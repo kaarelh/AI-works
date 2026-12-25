@@ -1,0 +1,110 @@
+\section{Covering the histories of the shared prediction}
+
+Lemma~\ref{lem:escape} concerns a prescribed history.
+It does not directly apply when the history is
+produced by the very blocks under study. We now
+obtain the needed uniform conclusion without
+imposing any upper bound on the number of examples.
+
+\begin{lemma}\label{lem:net}
+Fix the sample as in Lemma~\ref{lem:block}. There
+is a finite list $\mathcal Y$ of vectors on the
+sample with
+\[
+             \log|\mathcal Y|\le C d^{2.3}\log d,\qquad
+                    \|y\|_{2,n}\le2\delta u^3\quad(y\in\mathcal Y)
+\]
+such that for any $z$ with $\|z\|_{2,n}\le\delta u^3$
+there is a $y\in\mathcal Y$ satisfying
+\[
+       \sup_{N(\beta)\le M_1+2}
+                \|g_y(\beta)-g_z(\beta)\|\le C d^{-.65}.
+\]
+\end{lemma}
+
+\begin{proof}
+Use the empirical inner product $\langle a,b\rangle_n
+=\E_n[ab]$. Take a net $\mathcal D$ of the test functions
+\[
+           D G_\beta[w],\qquad N(\beta)\le M_1+2,\quad
+                                    \|w\|\le1 ,
+\]
+of mesh $\epsilon=d^{-.65}$ in empirical RMS.
+Each function has norm at most a constant $K$.
+We can take $\log|\mathcal D|\le C d\log d$
+by covering the parameter and direction balls,
+using the first two estimates of \eqref{eq:der}
+for Lipschitz continuity in empirical RMS.
+
+Start at $y=0$. If for some $h\in\mathcal D$,
+$|\langle z-y,h\rangle_n|>\epsilon$, add
+$\pm\epsilon h/K^2$ to $y$ with the sign of
+that inner product. Each addition decreases
+$\|z-y\|_{2,n}^2$ by at least $\epsilon^2/K^2$.
+Thus at most $C\epsilon^{-2}$ additions suffice,
+and $\|y\|_{2,n}\le2\|z\|_{2,n}$ throughout.
+At termination the maximum absolute inner product
+with any of the original test functions is at
+most $\epsilon(1+\|z-y\|_{2,n})\le2\epsilon$.
+This is exactly a uniform bound on the force
+difference after taking the supremum over $w$.
+Use all sums of at most $C\epsilon^{-2}$ additions
+with norm at most $2\delta u^3$ as the finite
+list. Its log cardinality is at most
+$C\epsilon^{-2}\log(2|\mathcal D|)$ as claimed.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}, part one]
+In case \eqref{eq:pair}, condition on the sample
+and consider each of the histories in $\mathcal Y^J$.
+For a fixed history the events of Lemma~\ref{lem:escape}
+are independent across the $m$ initial blocks.
+By that lemma and Hoeffding's inequality, except
+with probability $e^{-c m}$ fewer than $p_*m/4$
+blocks can satisfy its event for this history.
+By \eqref{eq:powers} and Lemma~\ref{lem:net},
+\[
+      \log|\mathcal Y^J|\le C d^{2.4}\log d=o(m).
+\]
+Thus with high probability the bound holds for
+every history on the list. The list depends on
+the sample alone and was chosen without the
+initial parameters.
+
+Suppose now \eqref{eq:little} holds for the actual
+trajectory. At each step choose a vector in the
+list approximating its prediction on the sample as
+in Lemma~\ref{lem:net}. We claim that any favorable
+block that stays within $r u^3$ of its start for
+the actual trajectory stays within $2r u^3$ through
+$j_v$ when run with the chosen history. In fact,
+as long as both states stay in the latter ball,
+their discrepancy $e_j$ satisfies
+\[
+          e_{j+1}\le (1+1.01\eta\lambda)e_j+
+                                       C\eta d^{-.65}.
+\]
+This uses \eqref{eq:hessest} on the joining
+segment for the chosen force, and the approximation
+error at the actual state. As in the expansion
+argument, $I+\eta A$ is positive semidefinite.
+Starting from zero discrepancy the bound through
+$j_v$ is at most
+\[
+       C d^{-.65}\lambda^{-1}
+                       (1+1.01\eta\lambda)^{j_v}
+            \le C d^{-.65+.56}/u=o(u^3).
+\]
+We used \eqref{eq:time}, taking $\kappa<.01$.
+This closes the comparison by induction.
+
+But at least $p_*m/2$ blocks are favorable with
+high probability, and \eqref{eq:little} forces
+all but at most $m\delta^2/r^2$ blocks to stay
+within $r u^3$. For small enough $\delta$ this
+would give more than $p_*m/4$ favorable blocks
+in the event of Lemma~\ref{lem:escape} for the
+chosen history. The uniform bound rules this out.
+Intersecting with the other high probability events
+proves the result.
+\end{proof}

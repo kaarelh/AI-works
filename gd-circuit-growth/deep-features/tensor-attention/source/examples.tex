@@ -1,0 +1,115 @@
+\section{The gates and the sample size}\label{sec:example}
+
+We describe an explicit family of gates that approach
+parity yet retain the correlations needed above. Write
+$S$ for the sum of $q$ independent fair signs with $q$
+odd and large. Take a parameter $\Lambda$ with
+$100\le\Lambda\le(\log q)^3$. At positive sums start
+with the parity of the $q$ signs, and modify it as follows.
+\begin{enumerate}
+\item In $\sqrt q\le S\le(1+1/\Lambda)\sqrt q$ put the
+answer $+1$, except that in the last one hundredth of
+the interval the values can be chosen arbitrarily.
+\item For $S\ge\sqrt{q\log(q)/2}$ put one common,
+arbitrary sign.
+\end{enumerate}
+Extend by oddness to negative sums. Use a single bin
+for each of the two tails and separate bins for each
+other sum. The learner does not need the locations of
+the changes in the central region. It fits a separate
+value at every central sum.
+
+\begin{lemma}\label{lem:gate}
+Uniformly over these choices, for all large enough $q$
+the gate meets \eqref{eq:gates}, with
+\[
+ a\asymp (\Lambda\sqrt q)^{-1},\qquad
+        P\ge c q^{-3/4},\qquad
+ \Pr(g\ne\text{parity})=O(\Lambda^{-1}).
+\]
+\end{lemma}
+\begin{proof}
+Write $p_s=\Pr(S=s)$. Stirling's formula gives, uniformly
+for allowed sums with $|s|\le\sqrt{q\log q/2}+2$,
+\[
+ p_s=(1+o(1))\sqrt{\frac{2}{\pi q}}\exp(-s^2/(2q)).
+\]
+For instance the quartic error in the logarithmic
+expansion is $O(s^4/q^3)=o(1)$. This proves the bin
+bound, including the first term in each tail.
+The band has probability $O(1/\Lambda)$ and Hoeffding
+bounds both tails together by $2q^{-1/4}$.
+
+By exchangeability, $qa=\E[Sg]$ and
+\begin{equation}\label{eq:c}
+    c_l=\frac{(3q-2)\E[Sg]-\E[S^3g]}{(q-1)\E[Sg]}
+\end{equation}
+for this gate, by expanding $S^3$. The parity baseline
+has both moments zero. On the positive band the new
+values minus parity are either zero or two up to the
+final one hundredth, with a two on alternating sums.
+In the final part changes have magnitude at most two.
+The binomial estimate bounds the positive contribution
+to $\E[Sg]$ on both bands between fixed positive
+multiples of $\sqrt q/\Lambda$ before the final parts.
+More explicitly, $s p_s$ lies between $0.4$ and $0.6$
+throughout the positive band for all large $q$,
+so the possible adverse contribution from those final
+parts is less than one tenth of this lower estimate.
+The tail changes contribute $o(q^{j/2}/\Lambda)$ to
+the moment of order $j=1,3$ by Cauchy--Schwarz,
+the tail bound, and $\E S^{2j}=O(q^j)$.
+We obtain
+\[
+   0.2\sqrt q/\Lambda\le\E[Sg]\le 2\sqrt q/\Lambda,
+   \qquad
+     0.8\le\frac{\E[S^3g]}{q\,\E[Sg]}\le1.2
+\]
+for all sufficiently large $q$. For the ratio use
+$|s^2/q-1|\le0.021$ on the band and the bound on
+the adverse part. This proves \eqref{eq:gates}.
+\end{proof}
+
+\paragraph{Growing height.}
+Set $q_1=3$. For $l\ge2$ take $q_l$ to be an odd
+integer within one of $K\,2^l$, with $K$ a sufficiently
+large fixed number. Put $\Lambda_l=(l+10)^2$ and
+choose the preceding gates separately at each level.
+The bounds on $\Lambda_l$ hold for large enough $K$.
+Take $L_l$ to be half the product of the lower bounds
+on $a_t$ from level $l$ up, using $a_1=1/2$. Take
+$U_l$ equal to the product of the upper
+bounds $2/(\Lambda_t\sqrt{q_t})$ and the exact $a_1$
+when applicable. Thus
+\[
+ \log d=\Theta(H^2),\qquad
+ L_l^{-2}\le d\exp(O(H\log H)),\qquad
+ U_l/L_l\le 2\cdot 10^H .
+\]
+All $q_l$ and $1/P_l$ are at most $\exp(O(H))$.
+Theorem~\ref{thm:fit} gives the first sample bound of
+Theorem~\ref{thm:main}.
+
+\paragraph{Two levels.}
+Set $q_1=3$, $q_2=m$ and $\Lambda=L(m)$, for $m$
+large enough that $L\ge100$. Now $L_1^{-2}=O(mL^2)$
+for the same choice of lower bounds. There is no middle
+term in \eqref{eq:sample}. The root term costs only
+$O(m^{3/4})$. This proves the second sample bound.
+
+For necessity fix a single allowed root gate, use
+positive input orientations and vary the partition of
+the $d=3m$ leaves into triples. Its groups can be
+recovered from the function. The magnitude of the
+degree-three coefficient on a sibling triple is
+$a_2/2$. A triple from three different groups has
+coefficient of magnitude at most
+$4a_2/(8(m-2))$ and other triples have coefficient zero.
+These formulas follow from the same expansion as
+\eqref{eq:T} with clean labels. Thus there are
+$d!/((3!)^m m!)=\exp(\Omega(d\log d))$ distinct rules.
+For any fixed inputs and internal random seed there
+are at most $2^n$ possible predictions of the entire
+function, one per transcript of clean labels. Averaging
+over a uniform choice of these rules and then over
+inputs and randomness proves the lower bound.

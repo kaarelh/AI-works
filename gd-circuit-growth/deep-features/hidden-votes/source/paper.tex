@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a hidden circuit from rare exceptions to parity},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Tie}{\operatorname{Tie}}
+\newcommand{\indC}{\mathbf 1}
+\title{Learning a hidden circuit\\from rare exceptions to parity}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A target applies unknown small Boolean gates to
+disjoint sets of input bits and usually returns the
+parity of all the gate outputs. Occasionally a tie
+in a vote can change the answer. We show how gradient
+descent on squared loss can use the exceptions to
+learn the rule. In a family with $T$ successive
+votes, $T$ feature updates and a readout fit attain
+arbitrarily small inverse-polynomial test error.
+With $T-1$ updates the test mean squared error is
+at least that of the constant predictor up to a
+vanishing term. Any fixed $T$ is allowed.
+
+The network is fully connected with leaky ReLUs,
+equal widths and independent Gaussian initialization.
+The first layer chiefly supplies random features.
+The higher hidden layers learn simultaneously.
+For each fixed $T$, width, sample size and fitting
+time can be polynomial. On explicit examples any
+single hidden layer needs exponential output variation
+for even a fixed improvement. The mechanism uses
+the full sum of low-degree Fourier terms on each
+set of examples distinguished so far. For arbitrary
+bounded-size balanced gates, we prove that a bounded
+number of such sums for the tie indicator already
+determine the parity of the votes with exponentially
+small error.
+\end{abstract}
+
+\section{Why would a tie reveal a parity?}
+
+Take $k$ small Boolean gates, each returning a
+fair sign on its own input bits. The product of
+all the answers has zero correlation with every
+polynomial of degree less than $k$. A different
+function of the same gates can be informative
+already at small degree. Consider the indicator
+that exactly half the gates return $+1$, for $k$
+even. If every gate can be flipped by changing one
+bit, the distance to the set of ties is exactly
+half the absolute vote margin. Its parity tells
+us whether the current product agrees with the
+product at a tie. We will show that the low-degree
+Fourier terms of the tie indicator encode this
+distance, typically even for gates without the
+one-bit property.
+
+The learner sees neither the gates nor any tie
+indicators. We introduce rare exceptions to the
+parity rule that expose the ties to gradient
+descent. In a sequence of groups, each exception
+can be recognized only after a previous vote
+has been understood.
+
+\subsection{The Boolean circuit}
+
+Fix $T,q\ge1$ and let $k$ be even. For each of $T$ groups use two banks
+of $k$ votes each. A vote is any balanced Boolean
+function of at most $q$ input bits subject to the
+conditions below. A separate bit in the group selects
+one of the two banks. All votes and selectors use
+disjoint inputs. The inputs are independent uniform
+signs and the assignment, signs and gates are hidden.
+Allow unused bits with total dimension $d=O(k)$.
+Let $A_j$ indicate that the \emph{selected} bank
+of group $j$ ties. Let $P_j$ be the product of the
+votes in \emph{both} banks of this group. Starting
+with $f_{T+1}=1$, use the labels
+\begin{equation}\label{eq:rule}
+       f_j=A_j+(1-A_j)P_j f_{j+1},
+       \qquad Y=(1+f_1)/2 .
+\end{equation}
+Thus at the first selected tie, return the product
+in all preceding groups. The probability of any
+exception is at most $T2^{-k}\binom{k}{k/2}=O_T(k^{-1/2})$.
+
+Call a gate homogeneous of degree $r$ if its Fourier
+expansion contains only products of exactly $r$ bits.
+For example, a four-bit switch
+\begin{equation}\label{eq:switch}
+      g(x)=\tfrac12(x_1x_2+x_2x_3+x_3x_4-x_4x_1)
+\end{equation}
+is homogeneous of degree two. According as $x_2,x_4$
+agree or disagree, it selects $x_3$ or $x_1$ and
+multiplies by a sign. The following restrictions
+allow distinct gates and unknown wiring throughout.
+\begin{itemize}
+\item Before the last group, all votes in a group
+are homogeneous of the same positive degree, which
+may vary between groups. In particular every vote
+can be an unknown switch.
+\item In the last group each bank can consist entirely
+of odd gates or entirely of even gates under simultaneous
+input negation, with no homogeneity assumption.
+Majorities of odd sizes, for instance, are allowed.
+We also give a version with completely arbitrary
+balanced gates in this last group. It uses a selector
+that is a product of a constant number of separate
+bits, depending only on $q$, there.
+\end{itemize}
+
+\begin{theorem}\label{thm:learn}
+In the network of Section~\ref{sec:model}, for almost
+every fixed first bias variance in $[1,2]$, the following
+hold for all sufficiently large even $k$. For any fixed
+$A>0$ they hold with probability at least $1-d^{-A}$
+at all widths and sample sizes above polynomial
+thresholds in $d$.
+\begin{enumerate}
+\item With $T$ feature updates and a predetermined
+polynomial number of readout steps the test MSE
+is at most $d^{-A}$.
+\item With $t<T$ feature updates, test MSE is at
+least $1/4-o(1)$ throughout any prescribed polynomial
+number of readout steps, with thresholds allowed
+to depend on that deadline.
+\end{enumerate}
+The polynomial degrees can depend on $T,q,A$ and the
+variance. If a fixed positive fraction of the votes
+are not signed products of bits, then every predictor
+with one hidden layer and output variation at most
+$\exp(c d)$, for sufficiently small fixed $c>0$,
+has MSE at least $1/4-o(1)$ even with unlimited data.
+\end{theorem}
+
+For the switch example this gives exponential width
+for shallow leaky ReLUs with polynomially bounded
+individual weights. The statistical guarantee is about
+numerical prediction. A sign prediction with an
+arbitrarily small margin is a different question.
+All the tasks here have simple circuits of linear
+size. One can count votes by binary addition in a
+balanced tree and use the hidden gates as constant-size
+subcircuits.
+
+\input{model}
+\input{ties}
+\input{circuit}
+\input{kernel}
+\input{training}
+\input{lower}
+\begin{thebibliography}{9}
+\bibitem{refinement}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning in fully connected networks}.
+Research manuscript.
+\bibitem{majority}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Gradient descent learns majority circuits with hidden local gates}.
+Research manuscript.
+\bibitem{algebra}
+M. F. Atiyah and I. G. Macdonald. \emph{Introduction to
+Commutative Algebra}, Chapter 7. Addison-Wesley, 1969.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,138 @@
+\section{The population calculation}\label{reference}
+
+Use $|v|_m=\|v\|_2/\sqrt m$ for a hidden column,
+and the analogous RMS Euclidean row norm for
+matrices. The latter dominates operator norm
+after division by $\sqrt m$. We work with the
+exact input kernel, initial $W_1=0$ and fixed
+initial $a$, using population averages. In the
+optional case take the feature vector $u$ given
+by the exact kernel, including the factor $1/8$
+but omitting the bias. Its span on the cube
+is finite. This calculation retains width $m$
+in all the $h_j$ layers. Time indices are superscripts.
+Write $Z_j$ for preactivation, $M_j$ for the
+diagonal slope mask, and use the reverse columns
+\[
+      g_L=a,\qquad k_j=M_j g_j,\qquad
+                  g_{j-1}=W_j^\top k_j/\sqrt m \quad(j\ge2).
+\]
+Let $f=a^\top h_L/m$ if $\rho=1$ and $f=0$ if
+$\rho=1/m$. Use residual $e=Y-f$. The updates
+of this reference are
+\begin{align}
+ \Delta(b_1,W_1)&=\eta\E[e k_1(1,u^\top)],\nonumber\\
+ \Delta(b_j,W_j)&=\eta\E[e k_j(1,h_{j-1}^\top/\sqrt m)]
+                                       &&(2\le j\le L).
+                                                   \label{eq:ref}
+\end{align}
+Initially every field is constant on all inputs.
+By \eqref{eq:tables}, at step $t$ all fields
+except the residual depend on the input through
+its type. In fact the first-layer change at type
+$s$ is
+\begin{equation}\label{eq:bottom}
+ Z_1^{t+1}(s)-Z_1^t(s)=\eta\sum_i C_i^t(s)k_1^t(i),
+              \qquad C_i^t(s)=B_i(s)-f^t(i)A_i(s).
+\end{equation}
+
+\paragraph{Convention on precision.}
+All high probability assertions can be required
+with any prescribed failure probability by polynomial
+width thresholds, allowing dependence on its reciprocal.
+Errors called negligible can be made smaller than
+any prescribed tolerance by polynomial thresholds
+in its reciprocal. Constants and polynomial exponents
+may depend on $L,T$. A distance is \emph{appreciable}
+when bounded below by a specified positive inverse
+polynomial. More precisely, the implication that
+one appreciable distance forces another means that
+for each lower threshold $\tau\in(0,1]$ on the
+first, there is a positive lower threshold on the
+second with reciprocal polynomially bounded also
+in $1/\tau$. All probability and size thresholds
+may depend polynomially also on $1/\tau$. We use
+only finitely many successive implications for
+fixed $L,T$, uniformly over types and the stated
+ranges of coefficient vectors. A uniform implication
+can always be used in contrapositive form for a
+chosen tolerance. No single finite width has to
+realize conclusions at every tolerance.
+
+\paragraph{Elementary bounds.}
+With high probability the initial normalized mixing
+operator norms $\|W_j^0/\sqrt m\|_{\op}$ for $j\ge2$
+are at most four, and the bias and readout RMS
+norms are at most two. These follow from Gaussian
+concentration. All reference forward and backward
+column RMS norms and the normalized operator bounds
+then remain bounded by constants. Each update in
+\eqref{eq:ref} has RMS row norm at most $\eta$ times
+a polynomial in the current bounds, and the number
+of steps is fixed. In particular the preactivations
+and activations move by $O(\eta)$ in RMS from their
+initial values. The initial $f$ is a negligible
+constant, by conditioning on the hidden layers.
+Taking \eqref{eq:rate} sufficiently small ensures
+\begin{equation}\label{eq:pos}
+    \max |f^t|\le\mu/16,\qquad
+    \sum_i C_i^t(s)d_i\ge\mu/4
+                   \quad\text{for all }1/2\le d_i\le1 .
+\end{equation}
+Indeed $\sum B_i\ge3\mu/4$, $\sum A_i\le5/4$
+and both lists are nonnegative. Also
+$\sum_i |C_i^t(s)|\le2$.
+At each layer at least $m/10$ coordinates have
+strictly positive preactivation at every time
+and type. Initially at least $m/5$ exceed $1/2$
+with high probability by conditional Gaussianity
+with variance at least one. Discard the $O(P\eta^2)$
+fraction that might lose positivity, using
+the RMS change bounds. We will call the retained
+coordinates positive rows.
+
+\paragraph{Prediction movement.}
+If $\rho=1$ then for all reference feature steps
+\begin{equation}\label{eq:change}
+                 f^{t+1}(i)-f^t(i)\ge c_0\eta\mu
+                               \quad\text{for every type }i
+\end{equation}
+with high probability. Here and below $c_0>0$ can
+be decreased by a constant depending on depth.
+We give details because we will divide by this
+change. At initialization the reverse signals
+have uniformly bounded empirical fourth moments
+with high probability, and $|k_L^0|_m\ge1/4$.
+To see the moment bound, condition on all hidden
+arrays. Each $g_j^0$ is a linear map of $a$ with
+bounded operator norm. Its empirical fourth norm
+has bounded expectation by the Gaussian moments
+and Lipschitz constant $O(m^{-1/4})$ in $a$.
+Use Gaussian concentration. The initial band of
+width $\eta^{1/2}$ about zero contains at most
+$O(\eta^{1/2})$ fraction in each layer. Throughout
+every straight segment between successive parameters,
+an additional $O(\eta)$ fraction at most can
+switch slope by the RMS movement bounds. Thus
+all reverse columns stay within $O(\eta^{1/8})$
+in RMS of the initial ones, by masking the initial
+columns on those rows and descending the layers.
+
+In the metric given by the sum of squared RMS
+row norms the hidden gradient of $f(x)$ has
+components $k_1(x)(1,u(x)^\top)$ and
+$k_j(x)(1,h_{j-1}(x)^\top/\sqrt m)$. Their
+initial inner product between any two examples
+is at least $|k_L^0|_m^2$: the first term uses
+positive $K$, all the later terms use one plus
+a squared norm. The preceding bounds change each
+gradient in norm by $O(\eta^{1/8})$ throughout
+the segments. Pair with the step in \eqref{eq:ref},
+use \eqref{eq:pos} and $\E Y\ge\mu$, then integrate
+along the segment. This gives \eqref{eq:change}
+for sufficiently small \eqref{eq:rate}. The
+chain rule holds almost everywhere along a
+segment, since each preactivation is piecewise
+polynomial with finitely many pieces and has
+zero directional derivative on any open piece
+where it vanishes identically.

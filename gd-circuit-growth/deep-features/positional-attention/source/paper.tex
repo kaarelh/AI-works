@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How positional attention discovers a hidden majority tree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\title{How positional attention discovers\\a hidden majority tree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can gradient descent learn where the wires in a circuit
+go, even from input bits that are all equally informative?
+We study a tree of majorities on independent uniform
+signs, with a hidden permutation of the leaves and
+unknown edge signs. A network of softmax attention
+layers learns every grouping and the correct sign on
+every input, using squared loss on the final bit alone.
+Queries and keys use only position. The values are
+the current signs, initially unknown and then recovered
+from the labels. Each layer adds a scalar multiple of
+its input to a scalar multiple of the attended value
+and applies tanh.
+
+With $d=3^H$ bits and ternary majorities,
+$H+1$ gradient updates on a single sample of size
+$O(d^{1+\log_3 4}\log^3 d)$ suffice with high probability.
+A different odd arity at each level is allowed, even
+when the arities grow. The updates give each layer
+one turn at a large learning rate. All other rates
+are positive but small. The information that drives
+routing comes from the dependence of the derivative
+of tanh on the average input bit. It distinguishes
+siblings although no isolated pair can do so.
+\end{abstract}
+
+\section{A hidden hierarchy}
+
+Take $H\ge1$ and any odd integers $q_l\ge3$ for
+$l=1,\ldots,H$. Number the levels from the leaves.
+Take $d=\prod_{l=1}^H q_l$ independent fair signs,
+permute and negate them arbitrarily, and replace each
+successive group of $q_1$ by its majority. Repeat
+with $q_2$ and so on until there is one sign $Y_*$.
+The learner knows the arities. It does not know the
+permutation, the signs or any intermediate bits.
+By oddness of majority, arbitrary edge negations can
+be pushed to the leaves, giving exactly this problem.
+We take the orientation where the internal gates
+are unsigned majorities. The observed label $Y$ may
+be flipped independently at a common probability up
+to $1/4$.
+
+For an odd arity $q$ let
+\[
+   a(q)=2^{1-q}\binom{q-1}{(q-1)/2},\quad
+   D_l=\prod_{t=l}^H q_t,\qquad A_l=\prod_{t=l}^H a(q_t),
+   \qquad Q_*=\max_l q_l .
+\]
+Here $a(q)$ is the correlation of the majority with one
+child, since that child matters just when all others
+tie. The correlation of any oriented leaf with $Y_*$
+is $A_1$. Even the joint law of an oriented pair
+with $Y_*$ is identical for every pair of distinct
+positions. The pair coefficient is zero by oddness.
+So what signal could pairwise attention use?
+
+\begin{theorem}\label{thm:main}
+Use the network and training rule below on $n$ independent
+examples, with
+\begin{equation}\label{eq:samples}
+        n\ge C Q_*^2 d A_1^{-2}\log^3(2d).
+\end{equation}
+With probability tending to one as $d\to\infty$, the
+first step orients all bits. Each of the next $H$ steps
+discovers one more level of the hidden hierarchy. At
+every position the hidden value is within $d^{-20}$ of
+the oriented ancestor bit on \emph{every} input, from
+the step at which that level learns through the end
+of training. The strongest positional scores in each
+row identify precisely the siblings, up to copies.
+The final prediction has squared error at most $d^{-40}$
+everywhere.
+
+These guarantees apply at all widths above a polynomial
+threshold for Gaussian positional queries and keys.
+A version training the positional scores directly uses
+only $O(Hd^2)$ parameters. Both use a single sample, and
+the bounds are polynomial even for varying arities.
+\end{theorem}
+
+For instance, when every $q_l=3$ we have $A_1=2^{-H}$
+and $A_1^{-2}=d^{\log_3 4}$. For any fixed odd $q$
+used at all levels the exponent of $d$ apart from
+logarithms is $1+\log_q(a(q)^{-2})$, which tends
+to two as $q$ grows. We can replace the power $20$
+by any prescribed constant with larger polynomial
+bounds on the width and other scales below.
+
+\paragraph{Where the information comes from.}
+At uniform attention each position receives the average
+of the signs. When we differentiate the next tanh,
+its slope depends on the product of the local sign
+and that average. The resulting update of a pair
+score contains a correlation of the label with the
+two signs times the average of all signs. A third
+sign has a different effect if all three share a
+parent. The calculation below shows that this difference
+can be read from the pair score itself.
+
+A related construction~\cite{pair} uses a score that
+multiplies a positional parameter by a term depending
+on the two signs. Here the score has no access to
+content at all. The only nonlinearities needed are
+softmax and tanh, with no exactly flat regions.
+The price is a schedule that emphasizes successive
+layers. This is a positional attention model, and
+the analysis leaves open unrestricted Transformer
+training with content-dependent queries and keys.
+
+\input{model}
+\input{signal}
+\input{learn}
+\begin{thebibliography}{9}
+\bibitem{pair}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{How attention learns the wiring of a Boolean tree}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

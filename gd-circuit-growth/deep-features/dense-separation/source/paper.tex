@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={An exponential depth separation learned by dense gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\GF}{\mathcal N}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\whm}{\widehat M}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\W}{\mathcal W}
+\newcommand{\U}{\mathcal U}
+\newcommand{\aop}{\mathop{\rm osc}}
+\newcommand{\TVa}{\operatorname{TV}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{An exponential depth separation learned by\\dense gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a family of Boolean functions on $d$ independent
+fair bits. A fully connected network with two hidden layers
+learns the functions to every test accuracy by ordinary gradient
+descent on squared loss, with polynomial width, samples and time.
+All trainable parameters start as independent centered Gaussians,
+all are updated at every step with the same optimizer rate, and
+only the final label is given. Any one-hidden-layer network with
+uniformly bounded monotone activations needs exponential total absolute
+output weight even to reduce mean squared error below one by
+a constant. The shallow bound holds for arbitrary input weights
+and unlimited access to the target.
+
+The label is close to a product of four-bit switches. A sparse
+set of changes supplies correlations of degree two. Every
+polynomially bounded dot-product kernel used for a single
+label-correlation score still loses a necessary distinction.
+The first hidden update changes the relative importance of
+two kinds of blocks. The next update combines the new features
+into a score that resolves the distinction. The construction
+uses a squared tanh, a shifted ReLU, small initialization in
+the hidden layers, a layer-dependent parameterization and two
+large initial steps.
+\end{abstract}
+
+\section{A hidden collection of switches}\label{sec:rule}
+
+For four signs define
+\begin{equation}\label{eq:switch}
+ z(x)=\tfrac12(x_1x_2+x_2x_3+x_3x_4-x_4x_1).
+\end{equation}
+If $x_2=x_4$ this gives $x_2 x_3$. Otherwise it gives
+$x_2 x_1$. Thus the second and fourth bits determine which
+of two payload bits we read, with a sign. On a separate pair
+use the simpler bit $u=x_1 x_2$ in its own coordinates.
+
+Take $d=4k+2$ independent uniform signs. Partition them into
+$k$ four-bit blocks and one pair. The partition and order
+within each block are unknown, and arbitrary input negations
+are allowed. Write $z_i$ for the $k$ switch outputs and $u$
+for the output on the pair. All $k+1$ of these are independent
+fair signs. Put
+\begin{equation}\label{eq:counts}
+    S=\sum_{i=1}^k z_i,\qquad R=S+u,\qquad
+    P_*=\prod_{i=1}^k z_i,\qquad
+    p=2\lfloor k^{1/4}\rfloor+1.
+\end{equation}
+For all sufficiently large $k$ define the training and test
+label by
+\begin{equation}\label{eq:label}
+ f(x)=
+ \begin{cases}
+   1 & R\equiv 0\pmod p,\\
+   \sg R & R\equiv 1\ \text{or}\ -1\pmod p,\\
+   P_* & \text{otherwise}.
+ \end{cases}
+\end{equation}
+The first two cases together have probability $O(k^{-1/4})$.
+They supply a weak training signal. This is a single
+deterministic rule on the input, with no additional training
+labels. The rule has a Boolean circuit of linear size: form
+the block bits, compute the product by a tree and count the
+positive bits by pairwise addition. The costs of the
+successive adder levels sum to $O(k)$, and a binary counter
+modulo the fixed integer $p$ for this dimension can be
+computed from that count with $O(\log^2 k)$ further gates.
+
+There are two counts to discover. Knowing only $R$ leaves
+the answer almost unpredictable. For most values of $R$,
+changing the last pair bit while keeping $R$ fixed changes
+the parity of the number of positive switch outputs, hence
+reverses the answer. The first hidden update will make it
+possible for the next layer to separate $S$ from $u$.
+
+\begin{theorem}[Learning versus representation]\label{thm:main}
+For the family \eqref{eq:label} the following hold.
+\begin{enumerate}
+\item The dense network and training rule in
+Section~\ref{sec:model} reach test root mean squared error
+at most $\eps$ with probability at least $1-\delta$,
+for every $0<\eps,\delta\le1/2$. A predetermined number
+of steps polynomial in $d,1/\eps$ suffices at \emph{every}
+width and sample size above polynomial thresholds in
+$d,1/\eps,1/\delta$. One sample is reused throughout.
+If either hidden matrix is held at initialization, the MSE
+stays at least $1-o(1)$ throughout any given polynomial
+horizon in $d$, with probability $1-o(1)$ above a sufficiently large polynomial width threshold.
+\item For arbitrary ridge functions let
+\[
+     h(x)=c+\sum_i b_i \rho_i(w_i^\top x),\qquad
+     V(h)=\sum_i |b_i|\,\TVa(\rho_i),
+\]
+where variation need only be counted on the attained
+ordered arguments. If $V(h)=\exp(o(d))$ or smaller,
+then $\|f-h\|_2^2\ge1-o(1)$, uniformly over the
+hidden weights. To reduce MSE below one by any fixed
+positive constant requires $V(h)\ge\exp(\Omega(d))$.
+\item Consider any score $s(x)=\E_{x'}K(x^\top x')f(x')$
+for a polynomially bounded kernel. Every polynomially
+Lipschitz function of this score has test MSE at least
+$1-o(1)$. This holds also for polynomially many such
+scores together, allowing an arbitrary final function
+of polynomial Lipschitz constant.
+\end{enumerate}
+\end{theorem}
+
+The second part covers arbitrary mixtures of thresholds,
+sigmoids and bounded monotone activations, including biases
+inside each $\rho_i$. It also covers ReLU with polynomially
+bounded ranges and total readout weight. It excludes even
+unlimited width if the total variation budget is small.
+It is about numerical prediction. We make no lower-bound
+claim for taking signs at arbitrarily small margins.
+The third part concerns a particular way of using the
+original features. It includes any label-correlation score
+of a rotation-invariant feature kernel. It does not address
+arbitrary adaptive sequences of kernel operations.
+
+Depth separations in approximation and learning have been
+studied in many settings, including~\cite{es,malach,ndl}.
+Our purpose is to exhibit how a pair of hidden updates
+can cross such a separation on independent bits. The
+scale choices in Section~\ref{sec:model} use the mechanism
+of~\cite{common}. We prove the needed training estimates
+here, including the effects of Gaussian matrix reuse and
+a readout component that grows with width.
+
+\input{limits}
+\input{model}
+\input{score}
+\input{transfer}
+\input{end}
+\begin{thebibliography}{9}
+\bibitem{es}
+R. Eldan and O. Shamir.
+\href{https://arxiv.org/abs/1512.03965}{The power of depth
+for feedforward neural networks}. 2016.
+\bibitem{malach}
+E. Malach, G. Yehudai, S. Shalev-Shwartz and O. Shamir.
+\href{https://arxiv.org/abs/2102.00434}{The connection
+between approximation, depth separation and learnability
+in neural networks}. 2021.
+\bibitem{ndl}
+E. Nichani, A. Damian and J. D. Lee.
+\href{https://arxiv.org/abs/2305.06986}{Provable guarantees
+for nonlinear feature learning in three-layer neural networks}.
+2023.
+\bibitem{common}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two hidden computations from gradient descent with
+common step sizes}. Research manuscript.
+\end{thebibliography}
+\end{document}

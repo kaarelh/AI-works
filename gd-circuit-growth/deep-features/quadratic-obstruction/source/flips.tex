@@ -1,0 +1,229 @@
+\section{Changing a few input bits}
+
+Use population norms throughout this section. For a
+field $u(X)$ let $\Delta_q u=u(X)-u(X^{(q)})$, where
+$X^{(q)}$ flips coordinate $q$. The fields considered
+below are
+\begin{equation}\label{eq:fields}
+       z_\ell,\ h_\ell,\ \phi'(z_\ell),\
+          \phi''(z_\ell),\ d_\ell,\ k_\ell .
+\end{equation}
+We need a second difference bound at initialization
+and a weaker first difference bound at other states.
+For the latter define
+\[
+    A_{p,s}(u)=
+       \left(\frac1d\sum_{q=1}^d
+                 \|\Delta_q u\|_{p,s}^2\right)^{1/2},
+                        \qquad s=m\ \text{or}\ \mx .
+\]
+
+\begin{lemma}\label{lem:osc}
+After intersecting $\Gcal$ with another invariant
+initialization event of probability tending to one,
+the following estimates hold for each field $u$
+in \eqref{eq:fields}.
+\begin{align}
+ \|\Delta_q u^0\|_{100,\mx}&\le d^{-.49},&
+    \|\Delta_q\Delta_r u^0\|_{100,\mx}&\le d^{-.98}
+                                     \qquad(q\ne r), \label{eq:osc0}\\
+           A_{8,\mx}(u)&\le d^{-.42}
+                              &&(\theta\in\mathcal B). \label{eq:osc1}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+First consider fixed $x,q,r$ at initialization.
+For any fixed moment order $p\ge2$, each row of a
+forward field has first and mixed second differences
+of $L^p$ norm over initialization at most $C_p/\sqrt d$
+and $C_p/d$ respectively. This follows by induction.
+For $z_1^0$ the first difference is twice a signed
+Gaussian weight and the mixed difference is zero.
+Given the previous layers, each difference of a
+later preactivation is Gaussian with standard
+deviation equal to the row RMS of the corresponding
+difference of the preceding activation. Take moments
+and use the triangle inequality for the squared
+rows in $L^{p/2}$. For a smooth scalar map with
+bounded first and second derivatives, the first
+difference costs at most a constant times the
+difference of its argument. The mixed difference
+costs at most
+\[
+ C\big(|\Delta_q\Delta_r z|+
+                       |\Delta_q z|\,|\Delta_r z|\big)
+\]
+at $x$. Indeed one may adjust the doubly flipped
+argument to make its mixed difference zero, then
+apply the fundamental theorem of calculus twice.
+Use the first difference bounds at order $2p$.
+All the needed derivatives of $\tanh$ are bounded.
+
+For backward fields, condition on all hidden arrays,
+on the event that the matrix operator norms are
+bounded as in Lemma~\ref{lem:der}. Each field is
+a product of matrices and diagonal masks applied
+to $a^0$. Each mixed difference of the product is
+a sum of terms with one twice differenced mask or
+two once differenced masks, evaluated at possibly
+flipped inputs, with the other factors bounded in
+operator norm. The analogous statement holds for
+first differences. Thus the conditional standard
+deviation in any row is at most $C$ times the
+sum of the corresponding products of maximum mask
+differences. Taking a maximum over $m$ rows in
+the preceding forward estimates costs at most
+$m^{1/p}$ in $L^p$. H\"older and the Gaussian
+moment formula therefore bound each backward
+row difference on the matrix event in $L^p$ by
+$C_p m^{1/p}d^{-j/2}$ for difference order $j=1,2$.
+Here and below a bound on an event in an expectation
+means multiplication by its indicator.
+
+Use $p=2000$, average over $X$ and take the row
+maximum, costing at most another $m^{1/p}$.
+Markov's inequality and a union bound over the
+$O_H(d^2)$ choices give \eqref{eq:osc0}. For example
+the first difference failure bound on the matrix
+event is at most $C_p d^2m^2d^{-.01p}=o(1)$.
+The inequalities are invariant under signed
+permutations, as required.
+
+\paragraph{Propagation to nearby states.}
+Use $\delta$ as in \eqref{eq:forward}. We claim for
+each forward field that
+\begin{equation}\label{eq:oscd}
+       A_{16,m}(\delta u)\le C R d^{-.49},\qquad
+                        A_{16,\mx}(u)\le C d^{-.486}.
+\end{equation}
+For the first preactivation, averaging the squares
+of $2\|\delta W_{:q}\|_m$ over $q$ gives at most
+$4R^2/d$. At each later preactivation use
+\[
+    \delta z_\ell=V_\ell\delta h_{\ell-1}
+      +\delta V_\ell h_{\ell-1}^0+\delta b_\ell
+\]
+and \eqref{eq:osc0}. For a smooth scalar function
+$\psi$ with bounded first two derivatives use
+\[
+ |\Delta_q\delta(\psi(z))|
+       \le C|\Delta_q\delta z|
+                     +C|\delta z|\,|\Delta_q z^0|.
+\]
+Indeed in the shifted argument at the flipped input
+first replace the shift by the one at the original
+input. H\"older, \eqref{eq:forward} in population
+at order $32$ and \eqref{eq:osc0} now propagate
+the first estimate in \eqref{eq:oscd}. For the
+second use \eqref{eq:osc0} and
+$\sqrt m\,R=d^{.004}$.
+
+For backward changes use the recursions in the proof
+of \eqref{eq:back}. We obtain
+\[
+    A_{8,m}(\delta d_\ell)+ A_{8,m}(\delta k_\ell)
+                                     \le C R d^{-.48}.
+\]
+Indeed $\delta d_H$ is constant in the input.
+For $\phi'(z_\ell)\delta d_\ell$ a difference on
+$\delta d_\ell$ has multiplier at most one. A
+difference on the mask costs at most
+$C d^{-.486}\cdot d^{.001}R$ by \eqref{eq:oscd}
+and \eqref{eq:back}. For
+$\delta(\phi'(z_\ell))d_\ell^0$, differencing
+the first factor costs at most $C R d^{-.49}d^{.001}$
+by \eqref{eq:oscd} and \eqref{eq:initial}, and
+differencing the second costs at most $C R d^{-.49}$
+by \eqref{eq:osc0} and \eqref{eq:forward}.
+All these products use H\"older in $X$, invariant
+under bit flips, followed by the RMS over $q$.
+The transposed matrices propagate the bounds directly.
+Multiply by $\sqrt m$ and add \eqref{eq:osc0} to
+finish \eqref{eq:osc1}.
+\end{proof}
+
+\subsection{Fourier coefficients of derivatives}
+
+Write $\widehat g_\theta(A)=\E_X\chi_A(X)g_\theta(X)$,
+and similarly for $K_\theta$.
+\begin{lemma}\label{lem:coeff}
+On $\Gcal$ we have
+\begin{align}
+ \|\widehat g_{\theta_0}(A)\|&\le d^{-.95}
+                                      &&(|A|\ge3),\label{eq:gc}\\
+ \left(\binom d p^{-1}
+         \sum_{|A|=p}\|\widehat K_\theta(A)\|_{\op}^2
+         \right)^{1/2}
+   &\le d^{-.4}  &&(3\le p\le d,\ \theta\in\mathcal B).
+                                                     \label{eq:kc}
+\end{align}
+\end{lemma}
+\begin{proof}
+In the gradient the blocks for $a$ and $b_\ell$ are
+$h_H$ and $k_\ell$ in the normalized inner product.
+For $V_\ell$ the block is
+$k_\ell h_{\ell-1}^\top/m$ in ordinary Hilbert--Schmidt
+norm. At initialization each has second flip difference
+of $L^2$ norm at most $C d^{-.98}$. For the matrix use
+the product rule for differences, \eqref{eq:osc0} and
+pointwise bounded row RMS of the two factors. The
+Fourier coefficient at any set containing both flipped
+bits is one quarter that of the second difference.
+This bounds all these blocks.
+
+For $W$ the gradient block is $k_1X^\top$.
+Its coefficient at $A$ has columns
+$\widehat k_1(A\mathbin{\triangle}\{j\})$. Choose
+three fixed indices in $A$. Each column set contains
+at least one of the three pairs among them.
+For any pair $q,r$ the sum of squared row RMS norms
+of the coefficients of $k_1^0$ over sets containing
+$q,r$ is at most $d^{-1.96}/16$ by Parseval applied
+to $\Delta_q\Delta_r k_1^0$. The column sets are
+distinct. Summing over the three pairs gives
+\eqref{eq:gc} without a factor of $d$.
+
+To prove \eqref{eq:kc}, take any triple $S\subset A$
+and a unit parameter direction. In the quadratic
+form \eqref{eq:second} and its first variation
+recursions, evaluate all fields \eqref{eq:fields}
+at $X$ with bits of $S$ set to $+1$. Retain the
+actual $X$ in $\dot z_1=\dot W X+\dot b_1$.
+Every resulting first variation is affine in the
+bits of $S$ with the others fixed. Thus the
+resulting quadratic form is a polynomial of degree
+at most two in those three bits. Its Fourier
+coefficient at $A$ vanishes.
+
+For precision define
+\[
+      B_q=\sum_{u\text{ in }\eqref{eq:fields}}
+                                     \|\Delta_q u\|_{8,\mx},
+        \qquad B_S=\sum_{q\in S}B_q .
+\]
+Each field changes by at most $C B_S$ in
+$\|\cdot\|_{8,\mx}$ under this freezing operation.
+Telescope the changes, using that fixing up to three
+bits inflates the relevant moment by at most eight.
+Both the original and modified first variations have
+$\|\cdot\|_{8,m}\le C$ by the first variation argument
+of Lemma~\ref{lem:der}, with the same explicit input
+projection. Their differences have
+$\|\cdot\|_{4,m}\le C B_S$ by subtraction in the
+recursions and H\"older. The frozen backward fields
+obey the same $\|\cdot\|_{8,\mx}\le C d^{.006}$
+bound as the originals by \eqref{eq:max} in population.
+Consequently the quadratic form changes by at most
+$C d^{.006} B_S$ in $L^1$. For instance the last
+term in \eqref{eq:second} involves the two maximum
+norm factors $d_\ell,\phi''(z_\ell)$ and two row
+RMS factors $\dot z_\ell$. Telescope one factor
+at a time and apply H\"older with the above bounds.
+Taking a supremum over directions gives
+$\|\widehat K_\theta(A)\|_{\op}\le C d^{.006} B_S$.
+For uniform $A$ of size $p$ choose a uniform triple
+within $A$. Its marginal is uniform among all
+triples. Averaging squares and using \eqref{eq:osc1}
+gives \eqref{eq:kc}.
+\end{proof}

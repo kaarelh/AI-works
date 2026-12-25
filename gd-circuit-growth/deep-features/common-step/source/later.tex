@@ -1,0 +1,108 @@
+\subsection{Cancellation through later training}
+
+The component $RN$ of the readout grows with width, so a crude
+RMS estimate for backpropagation would not bound the first-layer
+drift. We exploit cancellation on all the scalar scores the
+network can present to this component.
+
+Uniformly for $0\le z\le 2$ put
+$D(z)=\operatorname{diag}\1_{\{1+A_i^0 z>0\}}$. With high
+probability,
+\begin{equation}\label{eq:noise}
+ |\langle N,\psi(A^0 z)\rangle_m|
+        +|\langle N,D(z)A^0\rangle_m|
+                       \le O_*(m^{-1/3}).
+\end{equation}
+Indeed, conditional on $A^0,Z$ and the sample, the mask
+can take at most $m+1$ values. For each, the second scalar
+has a centered Gaussian law of variance at most $16/m$.
+The same argument applies with $(D(z)-I)\mathbf 1$ in
+place of $D(z)A^0$. Since
+$\psi(A^0 z)=zD(z)A^0+(D(z)-I)\mathbf 1$, union bounds
+give \eqref{eq:noise}. We will also use the bound
+\begin{equation}\label{eq:indicator}
+ \sup_{0\le z\le2} m^{-1}
+   \#\{i: |1+A_i^0 z|\le\sqrt\lambda\}
+                             \le C\sqrt\lambda.
+\end{equation}
+This follows from the empirical distribution estimate for
+$A^0$, since on the nonzero scales $z$ the normal
+density of $zA_i^0$ near $-1$ is bounded uniformly in $z$.
+
+\begin{proof}[Completion of Lemma~\ref{lem:compare}]
+For this argument only, allow the polynomial factors in
+$O_*$ to depend on $t$ as well. Put
+$B^j=A^{2+j}-RN$ for the corrected readout.
+The iteration \eqref{eq:lin} is nonexpansive in the readout
+for this $\alpha$, since $\sup_x\|\Psi(x)\|_m\le4$.
+Hence $\|q^j\|_m\le 2+4\alpha j$. We work until
+$\|B^j-q^j\|_m$ exceeds one or
+$\|M^{2+j}-A^0\otimes v\|_{\op}$ exceeds $L\lambda$,
+taking $L$ a sufficiently large polynomial in $d,t,1/\delta$
+as specified below. These conditions hold initially by
+\eqref{eq:second}.
+
+At such a step use the current parameters and put
+$z=\langle v,h(x)\rangle_m\in[0,2]$.
+Then $Mh(x)$ equals $A^0 z$ up to RMS $L\lambda$, since
+the first activation is bounded by one. The network therefore
+satisfies
+\begin{align}
+  \|H(x)-\psi(A^0 z)\|_m &\le L\lambda,\qquad
+  |R\langle N,H(x)\rangle_m|
+       \le O_*(R m^{-1/3})+C R L\lambda,\label{eq:noise2}\\
+  \frac1m\#\{i:D_{ii}\ne D(z)_{ii}\}
+       &\le C\sqrt\lambda+L^2\lambda .\label{eq:mask}
+\end{align}
+The first line uses \eqref{eq:noise}, the second
+\eqref{eq:indicator} and Markov's inequality. Choose the
+width large enough that $L^2\sqrt\lambda\le1$ and
+$RL\lambda\le1$. The prediction and residual are
+bounded by $C(1+t)$, independently of $L$, by
+\eqref{eq:noise2} and the corrected readout bound.
+We have $\|A\|_m\le C(1+t)R$. Thus \eqref{eq:update} with
+$\ell=\alpha/c_a$ bounds each change in $M$ by
+$C(1+t)^2\lambda$, independently of $L$. Take $L$ at least
+twice the sum of the initial error coefficient in
+\eqref{eq:second} and $C t(1+t)^2$. This prevents the
+matrix stopping condition up to the chosen horizon.
+
+The backwards signal is bounded in RMS by
+\begin{align*}
+  \|M^\top D A\|_m
+   &\le \|v\|_m
+       \big( \|A^0\|_m\|B^j\|_m+
+                         R|\langle A^0,D N\rangle_m|\big)
+           + L\lambda\|A\|_m\\
+   &\le C(1+t)+O_*(R m^{-1/3})+ C R\lambda^{1/4}
+                       + L\lambda\|A\|_m .
+\end{align*}
+For the last inequality use \eqref{eq:noise} and
+\eqref{eq:mask}, with Cauchy--Schwarz and the bounded fourth
+moments of $N,A^0$. In particular $R\lambda^{1/4}\to0$.
+It follows that every change in $U$ is $O_*(1/R)$ in
+row RMS, since $\ell b=\alpha\beta/R$. Using
+\eqref{eq:h}, \eqref{eq:lln} and \eqref{eq:sample} in
+succession we obtain uniformly
+\[
+  |z-g(x)|\le O_*(R^{-1}+n^{-1/2}),\qquad
+  \|H(x)-\Psi(x)\|_m\le O_*(R^{-1}+n^{-1/2}).
+\]
+In deriving this estimate we compared the scalar score to
+the \emph{empirical} $g_n$ first. Multiplying a sample error
+by $R$ would not be uniform in the allowed widths.
+
+The remaining update in \eqref{eq:update} changes $B^j$ as
+in \eqref{eq:lin}, with current features $H$ instead of
+$\Psi$, and with the extra $R\langle N,H\rangle_m$ in the
+prediction. By \eqref{eq:noise2} and the last display, this
+differs in RMS from one step of \eqref{eq:lin} starting at
+$B^j$ by $O_*(R^{-1}+n^{-1/2})$. Nonexpansiveness sums
+the errors without amplification. Since $t$ is allowed
+in the polynomial factors, the resulting bound
+$\|B^j-q^j\|_m\le O_*(R^{-1}+n^{-1/2})$ prevents the
+readout stopping condition and gives the same bound on
+the absolute prediction discrepancy uniformly in $x$.
+All size requirements, including making this bound at
+most $\xi$, are polynomial in the stated quantities.
+\end{proof}

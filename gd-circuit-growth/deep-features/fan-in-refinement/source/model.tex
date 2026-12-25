@@ -1,0 +1,119 @@
+\section{The network and the result}
+
+Use $\phi(u)=\max(u,\lambda u)$ for a fixed $0<\lambda<1$,
+with derivative one at zero. All $L\ge2$ hidden layers have
+width $m$. The actual forward map is
+\begin{align}
+   H_1(x)&=\phi(b_1+W_1x),\qquad
+   H_j(x)=\phi(b_j+W_jH_{j-1}(x)/\sqrt m)
+                               \quad(2\le j\le L),\nonumber\\
+   F(x)&=a^\top H_L(x)/(m\sqrt d).                 \label{eq:network}
+\end{align}
+Initialize all entries independently as centered Gaussians,
+of variance $1/d$ for $W_1$ and variance one everywhere else.
+Apply simultaneous gradient descent on the empirical mean of
+$(Y-F)^2/2$ on one sample of $n$ independent observations.
+Use the following rates in the displayed coordinates, with
+$\eta^2\le\tau\le1$.
+\[
+\begin{array}{c|ccc}
+       & W_1,\ \text{all biases} & W_2,\ldots,W_L & a\\ \hline
+   t\ \text{feature steps} & \eta dm & \tau m/\eta & \eta m\\
+   \text{fitting} & 1 & 1 & \alpha m/\eta^2
+\end{array}
+\]
+The choice $\tau=1$ gives particularly visible learning in all
+the upper matrices. With $\tau=\eta^2$ the upper matrices and
+readout have the same rate in the first phase.
+
+For hidden columns set $\ip uv=u^\top v/m$, $\rms u^2=\ip uu$.
+For a matrix, $\rms{\cdot}$ denotes Frobenius norm divided by
+$\sqrt m$, the root mean square (RMS) of the row lengths.
+Over a random input, the corresponding $L^2$ norm of a vector
+function is $(\E\rms{h(X)}^2)^{1/2}$.
+A test norm or error always uses a fresh independent input,
+conditional on the trained parameters.
+
+\begin{theorem}\label{thm:main}
+Under the task hypotheses, fix $L,N,B,\lambda$ and accuracy and
+deadline exponents $A,Q>0$. There are positive constants
+$E,D,M,U,J$ such that one can use
+\[
+   \eta=k^{-E},\quad \alpha=k^{-U},\quad
+   d\ge k^D,\qquad m,n\ge d^M .
+\]
+For each choice of $\tau$ in the indicated range and all sufficiently
+large $k$, with probability at least $1-k^{-A}$, the following
+hold for all $0\le t\le N$.
+\begin{enumerate}
+\item After $t$ feature steps and $\lceil k^J\rceil$ fitting steps,
+the test $L^2$ distance to $\E[Y\mid\PP_t]$ is at most $k^{-A}$
+and the test mean squared error differs from $R_t$ by at most $k^{-A}$.
+The lower bound $R_t-k^{-A}$ holds throughout fitting up to
+$\lceil k^Q\rceil$ steps, including at its start.
+\item For $t\ge1$ all hidden columns $H_j/(\eta\sqrt d)$ after
+the feature steps are within $k^{-A}$ in $L^2$ of codes constant
+on $\PP_t$. Different parts have code separation at least $k^{-C}$
+in RMS at every layer. The Gram matrix of the final codes, one
+per part with the normalized inner product, has least eigenvalue
+at least $k^{-C}$.
+\item In each feature update after the first, every $W_j$ with
+$j\ge2$ moves by at least $\tau k^{-C}$ in RMS row norm. Even
+at the \emph{old} incoming column, updating this matrix alone
+changes its normalized activation by at least $\tau k^{-C}$
+in $L^2$. Updating both this matrix and its bias changes that
+activation by at least $k^{-C}$.
+\end{enumerate}
+Here $C$ can depend just on $L,N,B,\lambda$. The polynomial
+sizes may depend on the desired accuracy.
+\end{theorem}
+
+This result concerns a specific schedule. In particular we do
+not require a decrease in loss at each feature update. At the
+end we give sufficient conditions for such a decrease.
+The separation assertion is about codes approximated in $L^2$.
+There is no assertion about resolving every input in a very rare
+part. The readout comparison works without a lower bound on the
+probability of an individual part.
+
+\paragraph{Normalized dynamics.}
+Write
+\[
+ C_1=(b_1,W_1)/(\eta\sqrt d),\quad c_j=b_j/(\eta\sqrt d)
+ \ (j\ge2),\qquad h_j=H_j/(\eta\sqrt d).
+\]
+Let $A_1=C_1 z$, $A_j=c_j+W_jh_{j-1}/\sqrt m$ for $j\ge2$.
+By homogeneity $h_j=\phi(A_j)$ and $F=\eta\ip a{h_L}$.
+Define
+\begin{align*}
+   g_L=a,\qquad D_j=\diag(\phi'(A_j)),\qquad
+   K_j=D_jg_j,\qquad
+   g_{j-1}=W_j^\top K_j/\sqrt m\quad(j\ge2).
+\end{align*}
+Throughout, diagonal masks act coordinatewise.
+With $r=Y-F$ and $\E_n$ the empirical mean, differentiation gives
+the exact feature step
+\begin{align}
+   \Delta C_1 &=\E_n[r K_1 z^\top],&
+   \Delta c_j&=\E_n[rK_j],\nonumber\\
+   \Delta W_j&=\tau\E_n[rK_jh_{j-1}^\top/\sqrt m]\quad(j\ge2),&
+   \Delta a &=\eta^2\E_n[rh_L].                      \label{eq:update}
+\end{align}
+The initial $A_j$ are small on this scale. Their signs nevertheless
+vary with the input and determine the first backward pass.
+The first step will create a large dependence on $\zeta$.
+Thereafter the population calculation uses order-one normalized
+columns, with the readout kept fixed and $Y$ used in place of $r$.
+
+\paragraph{Conventions on estimates.}
+In the reference calculation a polynomial is in $k$, with
+exponents allowed to depend on the fixed structural parameters.
+A negligible error can be made smaller than any prescribed
+inverse polynomial with any prescribed inverse-polynomial failure
+probability. For the transfer to actual training we first choose
+$\eta$ sufficiently small, then $d$ sufficiently large compared
+to $k$ and $1/\eta$, then $m,n$ sufficiently large compared
+to $d$. All choices cost at most polynomial factors.
+For the reference alone, failure probabilities can be reduced
+by increasing the width. We use standard Gaussian matrix norm
+and concentration estimates, for example from~\cite{vershynin}.

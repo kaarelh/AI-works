@@ -1,0 +1,67 @@
+\section{Why a frozen matrix prevents learning}\label{sec:freeze}
+
+The argument uses only the scale at initialization and the limited
+time available for amplification. It does not assume the training
+path stays close to the scalar description.
+
+Take $S=T+N+1$ and make the rates at most $1/2$,
+as allowed above. On the combined readout $(a,c)$ use the product
+of row RMS and scalar norms, and note that the sample feature vector
+$(h_H,1)$ has norm at most $\sqrt2$. We first claim that the
+readout norm is $O(\sqrt S)$ throughout training even though these
+features can change. In the first fixed number of steps this follows
+by induction from bounded features and bounded initial readout RMS.
+In the second stage the rates for $a,c$ agree. If their common
+rate is $\zeta\le1/2$ and $r=Y-F$, the squared norm increase is
+at most
+\[
+  2\zeta\E_n[r F]+2\zeta^2\E_n[r^2]
+  \le 2\zeta\E_n[r Y]-\zeta\E_n[r^2]\le \zeta .
+\]
+This proves the claim. In particular the sample residual RMS is
+$O(\sqrt S)$.
+
+Downward induction from the last matrix now shows
+\begin{equation}\label{eq:polygrowth}
+        \|V_l\|_{\op}\le C S^{2^{H-l+1}},\qquad 2\le l\le H.
+\end{equation}
+Indeed the backward signal at $l$ has row RMS at most
+$C\sqrt S\prod_{i>l}\|V_i\|_{\op}$.
+By~\eqref{eq:finiteupdate}, summing all increments costs at most
+$C S^2$ times the product of the bounds at higher layers.
+The exponents add to those displayed, and frozen matrices
+trivially obey the bound.
+
+Now compare any two inputs with the same nuisance bits.
+If a hidden matrix $V_j$ is frozen, arbitrary earlier activations
+differ in row RMS at most one, so their images differ by at most
+$C/\sqrt m$ at that layer. If $W$ is frozen the corresponding
+bound is $C/\sqrt d$ at the first layer, since only $k$ input
+coordinates vary and their Gaussian columns have row RMS
+$O(1/\sqrt d)$ with high probability. Biases can continue to
+train. Propagating either bound through~\eqref{eq:polygrowth}
+and the readout bounds the output variation by
+\[
+                         C S^{2^H}/\sqrt d .
+\]
+Decrease $\alpha$ further to be less than $2^{-H-2}$. Variation
+then vanishes uniformly over time. A predictor depending only on
+the nuisance bits has squared error at least $\var(Y)$ by
+independence. The RMS triangle inequality gives part 3.
+
+\paragraph{What the comparison establishes.}
+The separation relies on weak initial connections and on the
+training deadline. Increasing the time or changing initialization
+may change it. In the full network each hidden matrix grows to
+order-one operator norm in dimension, even if the constants are
+small. Indeed at time $T$ for every nonzero target the embedded
+rank-one terms have positive norm by Lemma~\ref{lem:path}
+and the law of large numbers. The initial hidden matrices have
+vanishing operator norm and Lemma~\ref{lem:close} controls the
+discrepancy. The first layer acquires a common nonconstant input
+direction whenever the first split is nontrivial.
+Thus gradient descent uses changing features throughout the
+network. This result leaves open whether a similarly explicit
+classification with essential learning in each layer holds at
+ordinary fan-in scaling in all the hidden matrices, or with
+polynomial costs as the number of relevant bits grows.

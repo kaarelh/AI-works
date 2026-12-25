@@ -1,0 +1,223 @@
+\section{Finite widths and a single sample}\label{sec:finite}
+
+Call an additive error negligible if it can be made
+smaller than any prescribed inverse polynomial $d^{-N}$
+by sufficiently large polynomial thresholds for $m,n$.
+We use only finitely many such prescriptions for fixed $A$.
+Write $\LL,\wh\LL$ for population and sample half squared
+loss. For a bottom site use the kernel
+\[
+      K(u,u')=\E_{w\sim N(0,I_3/3)}
+                         [\phi(w^\top u)\phi(w^\top u')].
+\]
+For an upper block put $\ell_p=\eta M_p s^2/q$ and
+\begin{equation}\label{eq:clock}
+        H_p^*=\ell_p\sum_{v\in B}\E\left[
+                  D_v(t_v)\phi'(Z_p(u_v))\right],
+\end{equation}
+where $u_v$ denotes the actual vector of inputs to the site.
+Here $H_p^*$ is a scalar, distinct from the feature vector
+$H$. It is nonnegative by Lemma~\ref{lem:D}, including at
+the root.
+
+\begin{lemma}\label{lem:finite}
+With probability tending to one the following hold at all
+states through step $T$ up to the first violation of the
+conditions in Section~\ref{sec:signal}. Step estimates include
+the step leading to any such violation.
+\begin{enumerate}
+ \item We have \eqref{eq:init} and
+ $\max_u|Z^0(u)|\le q^{-90}$ at each bottom site, over the
+ eight triples. For some fixed $C_0$ the arrays stay within
+ \begin{equation}\label{eq:motion}
+      \|a-a^0\|\le d^{C_0}/\sqrt M,\qquad
+      \|W-W^0\|_{\fro}\le d^{C_0}/M .
+ \end{equation}
+ \item The Euclidean norm of
+ $\sqrt\eta(\nabla\wh\LL-\nabla\LL)$ is negligible.
+ \item With $\Delta$ denoting one update, at each upper level
+ \begin{align}
+    \Delta w_p&=\ell_p\sum_{v\in B}
+     \E\big[f_v u_v D_v(t_v)\phi'(Z_p(u_v))\big]+r_p,
+                                                      \nonumber\\
+    \|r_p\|+\|\Delta R_p\|_{C^2}
+                    &\le q^{-150} H_p^*+\text{negligible error}.
+                                                         \label{eq:upper}
+ \end{align}
+ At a bottom site, with the local arguments raw triples,
+ \begin{equation}\label{eq:bottom}
+    \Delta Z(u)=s^2\E\big[
+      f_v D_v(t_v)\phi'(Z(X_v))K(u,X_v)\big]
+                                      +\text{negligible error}.
+ \end{equation}
+\end{enumerate}
+The same update formulas hold for a population step
+from the current state.
+\end{lemma}
+
+\begin{proof}
+\textit{Basic bounds.}
+Gaussian concentration gives $\|a^0\|\le2$ and
+$\|W^0\|_{\op}\le C\sqrt M$ at each block.
+At bottom sites each initial $Z^0(u)$ is conditionally
+Gaussian of standard deviation at most $s$. A union over
+all sites and eight patterns proves the bound.
+At every block the gradients of $Z$ with respect to $a,W$
+have norms at most $\sqrt M,\sqrt q\|a\|$ respectively.
+The path derivative bound at the end of
+Section~\ref{sec:signal} and the polynomial deadline give
+\eqref{eq:motion} by summing increments, since $\eta\le1/M$
+and the first bound keeps $\|a\|\le3$. This applies as
+well to one population step.
+
+\paragraph{A low-degree approximation of a local tanh bank.}
+We give details for the width-independent sample bound.
+At an upper block let $U(u)=H^0(u)/\sqrt M$. For
+a scalar or vector polynomial $P(u)=\sum_\alpha c_\alpha u^\alpha$
+write $[P]_4=\sum_\alpha 4^{|\alpha|}\|c_\alpha\|$,
+using Euclidean norm for vectors. It bounds the suprema
+of the function and of partial derivatives through order
+two on the unit cube up to a constant. It is submultiplicative
+for scalar products and for multiplication by a scalar
+polynomial. We will use polynomials in the following estimates
+of degree $O_N(q)$, taking the constant as large as necessary.
+
+Omit rows with $\|W_i^0\|>q^3$ temporarily.
+On the other rows, expand $\tanh(s W_i^0 u)$ at zero.
+The Taylor coefficients are bounded by a fixed exponential
+in their order by analyticity on the unit disk and Cauchy's
+formula. The vector polynomial of homogeneous degree $l$,
+including the normalization $1/\sqrt M$, has $[\cdot]_4$
+at most $q^{-94l}$ for $l\ge1$ and large $q$.
+Indeed sum over the $q^l$ ordered monomials, with each
+product of entries bounded by $q^{3l}$ before multiplication
+by $s^l$ and the Taylor coefficient. Thus truncation at
+a sufficiently large multiple of $q$ costs negligible
+$C^2$ error, since $d=3q^q$. The orders above one together
+have $[\cdot]_4$ at most $2q^{-282}$ by oddness.
+The same expansion before scaling by $1/\sqrt M$ and
+contracted with $a^0$ has the same bounds in conditional
+expectation of $[\cdot]_4$: the expected absolute value
+of a scalar Gaussian is at most its standard deviation.
+Use Markov's inequality for the nonlinear part and the
+tail. There are only $q$ upper blocks.
+
+Here is why the omitted rows are harmless even with
+unbounded $m$. By Gaussian tails and Markov, simultaneously
+\[
+    M^{-1}\sum_{i:\|W_i^0\|>q^3}(1+\|W_i^0\|^8)
+                                     \le \exp(-c q^6)
+\]
+with high probability. The omitted part of $U$ thus has
+negligible derivatives through order three, including order
+zero, since all these derivatives of tanh are bounded.
+The same holds through order two for the contraction against
+$\sqrt M a^0$, with high probability. To see this, condition
+on $W^0$. For each partial the Gaussian field now has pointwise
+standard deviation at most $\exp(-c' q^6)$, and the standard
+deviation of a difference is bounded by this quantity times
+the Euclidean distance, decreasing $c'$ if necessary.
+Use grids of mesh $2^{-l}$ for $l\ge0$, approximating each
+point successively. The expected maximum absolute difference
+between successive approximations is at most
+$C e^{-c' q^6}2^{-l}\sqrt q\sqrt{q(l+1)}$, by the Gaussian
+tail bound over $\exp(O(q(l+1)))$ pairs. The initial grid
+has the corresponding bound at $l=0$. Sum over $l$ and use
+continuity and Markov. The omitted linear term is covered
+by the same estimate. These arguments prove the remaining
+part of \eqref{eq:init}.
+
+Consequently, on the entire cube, the normalized upper
+kernel $K_B(u,v)=\ip{U(u)}{U(v)}$ satisfies
+\begin{equation}\label{eq:K}
+      \left\| K_B(u,v)-(s^2/q) u^\top v\right\|_{C^2}
+                                                     \le q^{-365}.
+\end{equation}
+Indeed $(W^0)^\top W^0/M$ differs negligibly from $I_q/q$
+by entrywise second moments, and the nonlinear terms cost at
+most $C q^{-94}q^{-282}$ plus negligible error by the
+polynomial bounds. In \eqref{eq:K} it suffices to
+differentiate with respect to $u$ uniformly in $v$.
+At bottom sites the normalized kernel on the eight triples
+differs negligibly from $K$ by concentration of bounded
+independent rows.
+
+\paragraph{Moving filters.}
+We may assume $\max_i\|W_i^0\|\le M^{1/16}$
+at every block by Gaussian tails and the union bound.
+A matrix change of Frobenius norm $w\le1$ changes $H$
+in $C^2$ by at most $C q^2 M^{1/8}w$.
+Indeed differentiate each row through order two and
+use the bounded third derivative of tanh. The bound
+per row is a constant times $q^2(1+\|W_i^0\|^2)$
+times the row change. Thus the effect on $Z$ is
+negligible under \eqref{eq:motion}. The current upper
+$Z$ is approximated in $C^2$ by a polynomial of degree
+$O_N(q)$ with polynomially bounded coefficients. Use
+the initial polynomial and contract the approximation
+to $U$ with $\sqrt M(a-a^0)$, choosing the initial
+accuracy to pay for $d^{C_0}$. The estimates hold
+uniformly on \eqref{eq:motion}. All these bounds are
+unchanged by input or output sign flips.
+
+\paragraph{The empirical gradient.}
+For an upper or bottom block the scaled negative gradient
+in the readout entries is
+\[
+    \sqrt{\eta M}\,b\sum_{v\in B}\E_n\left[
+    (f-F)\frac{\partial F}{\partial h_v}\phi'(Z(u_v))
+                 \frac{H(u_v)}{\sqrt M}\right].
+\]
+For the population gradient replace $\E_n$ by $\E$.
+Replace the last vector by its initial map, which has bounded
+norm and polynomial Lipschitz constant, incurring negligible
+error. To approximate the scalar site maps, take polynomial
+nets from the preceding paragraph at all upper blocks, and
+tables on eight triples for the bottom preactivations.
+Include all orientation signs. The number of monomials of
+degree $O_N(q)$ in $q$ variables is $\exp(O_N(q))$,
+polynomial in $d$. Each local map and its first derivatives
+therefore admit nets of any inverse-polynomial accuracy
+with polynomial log cardinality, by rounding coefficients.
+The parameters in the bottom tables are polynomially
+bounded by \eqref{eq:motion} and the initial estimate.
+
+To transfer these approximations through the network use
+$\|w_p\|\le q^4$ and the stated $C^2$ bounds. A local
+error $r$ in the maps and derivatives costs at most
+$q^{O(q)}r$ in the full forward and path derivative
+expressions, by the chain rule and products of at most $q$
+factors. We may keep only centers satisfying bounds with a
+factor of two slack. Conditional on initialization, the
+remaining list of approximating vector summands is fixed.
+Each has polynomial norm. For a bound $K_*$ on the norm,
+the mean deviation in norm of its sample average is at
+most $K_*/\sqrt n$ by the second moment, and an additional
+$t$ has probability at most $\exp(-nt^2/(2 K_*^2))$ by
+bounded differences. A union bound establishes the desired
+precision independent of width. Gradients with respect
+to $W$ after scaling by $\sqrt\eta$ already have negligible
+norm by the basic bounds. This proves the second assertion.
+
+\paragraph{The local updates.}
+First update the readout and then account for the negligible
+effect of the simultaneous change to $W$. At an upper level
+the resulting change in $Z_p(u)$ in $C^2$ is, up to negligible
+error,
+\[
+     \eta M_p\sum_{v\in B}\E\left[
+       f_v D_v(t_v)\phi'(Z_p(u_v))K_B(u,u_v)\right].
+\]
+Indeed use the scaled gradient comparison,
+$\sqrt{\eta M_p}\le1$, the normalized feature bounds
+and conditional expectation \eqref{eq:teacher}.
+Replace $K_B$ by its linear term in \eqref{eq:K}.
+The $C^2$ error is bounded by
+$q^{-365}(q/s^2)H_p^*$ using positivity after conditioning.
+Extract the gradient at zero and subtract the associated
+linear function to obtain \eqref{eq:upper}, absorbing
+the polynomial factors in $q$ from this extraction.
+The same formula at a bottom block uses $K$ and
+$\eta M_{\rm b} b^2=s^2$. This proves
+\eqref{eq:bottom} and the lemma.
+\end{proof}

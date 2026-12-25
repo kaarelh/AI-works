@@ -1,0 +1,119 @@
+\section{New components at every time}\label{new}
+
+There are two consequences of the last-layer tests.
+First, every type gains a component outside the
+span of all earlier activations at that layer.
+Second, the same happens for a \emph{difference}
+of types if a weighted correlation separates them.
+The calculations also give control near zero,
+which is needed for stability of backpropagation.
+
+\begin{lemma}\label{innov}
+With high probability the following hold throughout
+the reference calculation.
+\begin{enumerate}
+\item Each column $h_j^t(i)$ has appreciable RMS
+distance from the span of all activation columns
+in that layer at strictly earlier times.
+\item For every prescribed positive fraction $v$
+one can choose $u>0$ with polynomially bounded
+reciprocal also in $1/v$ so that the fraction of
+rows with $|Z_j^t(i)|\le u$ is at most $v$, for
+every $j,t,i$.
+\item Suppose the types are partitioned into groups
+with appreciable distances $R_t$ across groups.
+If the sum of $\delta_{sz} C_i^t$ over some
+group is appreciable, then $R_{t+1}(s,z)$ is
+appreciable.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+At time zero the first two properties follow from
+the independent Gaussian biases, with the empty
+span interpreted as zero. At a time $t$ when
+the forward properties are known, the last-layer
+tests apply. The distance from all earlier points
+holds by part 1 for $j=L-1$, and current gaps
+are comparable to $R_t$ by \eqref{eq:layer}.
+
+\paragraph{Descending the layers.}
+Whenever a combination of current $k_L$ columns
+has appreciable distance from the old transpose
+span, the combination with the \emph{same}
+coefficients of $k_j$ has that property at each
+$j<L$. Indeed Lemma~\ref{fresh} passes this
+distance to the combination of $g_{L-1}$ columns
+even on any subset of at least $m/10$ rows,
+modulo the old $k_{L-1}$ span. On positive rows
+the combination equals that of $k_{L-1}$.
+Continue in this way. At the last transpose
+call include also all first-layer preactivations
+and activations through time $t$ in the subspace
+to project away. All these subspaces are known
+when needed. Lemma~\ref{fresh} is uniform over
+the batch coefficients.
+
+For part 3 take the coefficients $\delta_{sz} C_i^t$,
+whose $\ell^1$ norm is bounded. Lemma~\ref{comb}
+starts this descent. The preceding first-layer
+difference cannot cancel its new increment in
+\eqref{eq:bottom}, as seen on the positive rows.
+This proves part 3. For a single type $s$ take
+the coefficients $C_i^t(s)$ and the one-group
+partition. Their sum is appreciable by \eqref{eq:pos}.
+This gives part 1 at the next time for $j=1$.
+
+\paragraph{First-layer preactivations.}
+To prove part 2 there, condition just before the
+transpose batch on edge two at time $t$. In the
+update to row $l$ the coefficients of the new
+$g_1$ columns are
+\[
+                  \eta C_i^t(s) (M_1^t(i))_{ll}.
+\]
+Before multiplication by $\eta$, their sum is
+at least $\mu/4$ by \eqref{eq:pos}. They are
+known at the call. By the one-group test and
+the descent, the corresponding combination of
+incoming $k_2$ columns has appreciable RMS
+distance from the old transpose span, uniformly
+over all these possible coefficients. Consequently
+the fresh term in the first-layer update has
+independent Gaussian coordinates of appreciable
+standard deviation, possibly different across
+rows, up to a negligible RMS error. Indeed the
+term before removing the old forward span $V$
+has this law by the Gaussian block formula.
+For each of the $P$ columns the removed projection
+has conditional expected squared Euclidean norm
+$O_{L,T}(P)$ by the rank and RMS bounds. These
+projection errors remain negligible in RMS
+after bounded rowwise coefficients and summation
+over polynomially many columns, by Markov's
+inequality at sufficient width. A Gaussian
+density bound and concentration on independent
+rows, regardless of their conditional means,
+give the required small fraction in a narrow
+band. An RMS error $e$ can move at most $e^2/u^2$
+additional fraction by more than $u$.
+
+\paragraph{Higher layers.}
+At time $t+1$ continue upwards. Each new incoming
+column has appreciable distance from the old
+forward span by part 1 below it. Lemma~\ref{fresh}
+passes this lower bound to the distance from
+earlier activations at the destination, allowing
+also the current bias in the projected subspace.
+Restrict to positive rows to pass from preactivation
+to activation. At each such call the same fresh
+Gaussian argument as for the first layer proves
+part 2. This completes the induction.
+
+The conditional estimates here are implications
+on histories where the required bounds at a call
+hold. They do not condition the remaining block
+on future events such as positivity of a subset
+through all times. The row estimates hold on
+all large subsets and the other norm and frequency
+events are imposed by union bounds.
+\end{proof}

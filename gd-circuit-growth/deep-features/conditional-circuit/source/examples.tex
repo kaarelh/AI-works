@@ -1,0 +1,162 @@
+\section{Hidden addressing}\label{sec:address}
+
+We give two families on the uniform cube. The first hides
+even the order of the address bits among all the coordinates
+and shows the cost of freezing a layer. The second uses one
+block of inputs per layer and realizes an exact lookup rule
+with a different hidden majority at every address.
+
+\subsection{An unknown order and a hidden payload}
+
+For large $d$ let $k=\lfloor\log d/\log\log d\rfloor$,
+$h=k+1$, $H=h+1$. Choose distinct bits
+$S_1,\ldots,S_h$ among the inputs, with arbitrary unknown
+orientations. The first $k$ form an address $a$ and the
+last is a switch. Choose a payload bit $V_{j(a)}$ for each
+address from another set of coordinates, with any desired
+reuse. Choose also an arbitrary sign $\tau_a$. The basic
+multiplexer is
+\begin{equation}\label{eq:mux}
+                      Y_*=S_h\,\tau_a V_{j(a)} .
+\end{equation}
+This has zero correlations with single bits. For the example
+we insert weak lower-order signals into the label itself.
+The learner still receives just one bit per example.
+
+Fix any constant $P\ge1$. Choose an integer
+$B=16(h+3)$ and
+$L=\lceil\log_2(4d^{2P}B^h)\rceil$. Generate a uniform
+integer in $[0,2^L)$ using $L$ independent products of
+pairs of fresh bits. Every individual coordinate used in
+this integer has mean zero even conditional on its value.
+Use disjoint intervals of lengths $B^i$ for $1\le i\le h$.
+On interval $i$ replace \eqref{eq:mux} by
+$S_1\cdots S_i$. Elsewhere keep \eqref{eq:mux}. Let $Y$
+denote this deterministic Boolean function of the entire
+input. Write $b_i=2^{-L}B^i$ and $p=\sum_i b_i$.
+Then $p\le d^{-2P}/2$, while $b_1$ is at least inverse
+polynomial in $d$ for fixed $P$. There is ample room for
+all the coordinates, even with distinct payloads. The
+construction uses $O(k+L)$ bits outside the payload pool.
+
+\begin{proposition}\label{prop:mux}
+For this family, with polynomially many examples, width and
+updates, the network in Theorem~\ref{thm:main} reaches test
+MSE $O(d^{-2P})$. Its first $h$ layers recover the ordered
+signed address and switch as partitions. Its last layer
+identifies the payload on every cell. If any one of the $H$
+hidden layers is frozen at initialization, the MSE at every
+step through the same deadline is at least $1-o(1)$ with
+high probability.
+\end{proposition}
+
+\begin{proof}
+Condition on $S_1,\ldots,S_t$ for $t<h$ and write
+$z_i=\prod_{r=1}^i S_r$ with $z_0=1$. The label mean is
+$\sum_{i\le t} b_i z_i$. The only remaining coordinate
+correlated with the label is the next bit, with correlation
+$b_{t+1} z_t$ in signed coordinates. In particular even
+after all the address bits have been exposed, the switch
+still masks the payload. Thus at level $t$ the score is
+\[
+     b_{t+1} z_t S_{t+1}
+      +(t+\lambda_t)\sum_{i\le t} b_i z_i .
+\]
+The second term is at most a quarter of the first in absolute
+value. At $t=h$ the same formula holds with the first term
+replaced by $(1-p)S_h\tau_a V_{j(a)}$, and the second is
+$o(1)$. This proves the partition assertion, with all
+probabilities and margins bounded below by inverse
+polynomials. The final partition determines
+$Y_*$, so $\mathcal E_H\le\E[(Y-Y_*)^2]\le4p$.
+Before the last decision each conditional mean has magnitude
+at most $p$. Moreover $\E Y=0$. The two theorems prove the
+claims, taking $\epsilon=d^{-P}$ and e.g.\ $\delta=d^{-1}$.
+\end{proof}
+
+The exponent $P$ specifies a family. For a fixed such
+family the exceptional examples have positive probability,
+and the unobserved interval choices account for a real
+remaining error. The theorem does not fit them to arbitrary
+accuracy. The weak signals are important: deleting all of
+them makes the first correlation zero and violates the
+hypotheses.
+
+\paragraph{Why a fixed low degree misses the payload.}
+If $j$ is injective, the Fourier mass of $Y_*$ at degree
+$r+2$ is exactly $2^{-k}\binom kr$. Indeed the indicator of
+one address has $2^k$ coefficients of magnitude $2^{-k}$,
+and the terms from distinct addresses are orthogonal by
+their distinct payloads. The squared distance to any fixed
+degree therefore tends to one, also after the changes to the
+labels. More directly, with high probability the initial
+linearization of this very network is affine in $x$: all
+its masks are constant across inputs, so each hidden state
+and each parameter derivative is affine. No size of step
+in that linearization can reach small test MSE.
+
+\subsection{Exact lookup with a sequence of input blocks}
+
+Let $k$ address bits be hidden signed coordinates, one in
+each of $k$ disjoint blocks. Read them as a binary number
+$a$ in most-significant-first order. In one remaining
+payload block choose arbitrary signed subsets for each
+address. For some $r\ge1$ use size $2r$ if $a$ modulo
+three is zero or two, and size $2r+1$ otherwise. Predict the
+majority of that subset, resolving ties positively for
+residue zero and negatively for residue two. Overlap and
+the order of the signed subsets are unrestricted.
+Thus an individual payload variable may be useful in
+many different contexts. Only the input blocks and order of
+the blocks are supplied to the learner.
+
+Use $H=k+1$ and let layer $l$ receive block $l$ in the
+variant of Theorem~\ref{thm:main}, with $\alpha_l=2$ for
+address blocks, $\alpha_H=1$ and $\beta_l=1/2$ everywhere.
+For $k=O(\log d)$ and $2r+1$ no larger than the payload block, sample size, width and
+training time polynomial in $d,\epsilon^{-1},\delta^{-1}$
+suffice to achieve uniform error at most $\epsilon$ on
+the entire cube, and in particular exact signs for
+$\epsilon<1$.
+
+Indeed, write $p=2^{-2r}\binom{2r}{r}$. The means on
+successive addresses are $p,0,-p$ repeated. A prefix
+corresponds to a consecutive interval whose two halves
+have length $2^j$ for some $j$. The sums in those halves
+are two different members of $\{p,0,-p\}$. To see this,
+delete complete triples; $2^j$ modulo three is one or two,
+and the two starting residues differ. Thus the current
+label mean has magnitude no greater than the absolute
+correlation with the next bit. That correlation is at least
+$p/2^{j+1}$. All other bits in the given block are
+irrelevant. Since $4>1+1/4$, the next decision separates
+the children. For an even-sized payload the single-bit
+correlations in their chosen orientations are all $p$
+by conditioning on the other $2r-1$ bits. Hence the final
+score is $p$ times the signed sum with an offset of
+$\pm5/4$, giving just the required tie rule. For odd size
+the correlations are again $p$, now with mean zero. Thus
+all leaves are pure, and the minimum margin and leaf
+probability are at least inverse polynomial.
+
+\section{What the assumptions buy}
+
+The conditional decision rule uses a large number of
+saturated random units. On an active row the gradient
+discovers a new input direction. The role of the interlayer
+matrices is twofold. They supply random codes that separate
+the groups before a decision, and their updates on a group
+supply one copy of its label mean in the next score. The
+freezing experiment tests an entire hidden layer, including
+its input connection. It does not show that learning every
+mixing matrix is essential.
+
+The width threshold is particularly large because the
+proof demands that a unit never receive two distinct
+active updates. The saturation and training rates are
+chosen jointly to obtain that property. We have no
+corresponding characterization for a conventional fan-in
+initialization or a plain multilayer perceptron without
+the input connections. Nor do the results give a lower
+bound against every lower-depth circuit or every possible
+way of training a network.

@@ -1,0 +1,128 @@
+\section{The learner and the equivalence}
+
+Fix $L\ge2$ and a number $T$ of feature steps,
+both independent of dimension. Write
+$\phi(z)=\max(z,z/2)$ with slope one at zero.
+The network has $L+1$ hidden layers of equal
+width $m$. Its scalar prediction is
+\begin{align*}
+ H_i(x)&=\phi(\beta_i+w_i^\top x/\sqrt d),\qquad
+                  u=H/(8\sqrt m),\\
+ h_1&=\phi(b_1+W_1 u),\\
+ h_j&=\phi(b_j+W_j h_{j-1}/\sqrt m)
+                           &&(2\le j\le L),\\
+ F&=a^\top h_L/m .
+\end{align*}
+Draw a single variance $v$ uniformly in $[1,2]$.
+Conditionally initialize all entries independently as
+centered Gaussians, with variance $v$ for $\beta$,
+standard deviation $1/m$ for $W_1$ and variance
+one elsewhere. Train on the empirical average
+of $(F-Y)^2/2$ using one sample of $n$ independent
+pairs. Each step updates every parameter simultaneously.
+\[
+\begin{array}{c|ccc}
+             &(w,\beta)&(W_j,b_j)_{1\le j\le L}&a\\\hline
+     T\text{ feature steps}&1&\eta m&1\\
+     J\text{ fitting steps}&1&1&\alpha m
+\end{array}
+\]
+Here $\alpha$ is a sufficiently small positive
+constant depending on $L,T$. Draw $\eta$ once
+uniformly in $[\eta_0,2\eta_0]$ independently,
+where $\eta_0$ is inverse polynomial chosen
+small enough for the theorem of~\cite{metric}
+as specified below. This learner does not know
+the input types.
+
+\begin{theorem}\label{main}
+Fix any desired test MSE levels $0\le b_d\le1$.
+For target families satisfying the input-type
+hypothesis the following are equivalent.
+\begin{enumerate}
+\item For every $p>0$ a circuit of the specified
+kind with $T$ rounds has MSE at most $b_d+d^{-p}$
+for all large $d$.
+\item For every $p>0$, the network with $T$ feature
+steps and a predetermined polynomial number $J$
+of fitting steps has test MSE at most $b_d+d^{-p}$
+with probability at least $1-d^{-p}$, at every
+width and sample size above polynomial thresholds
+for all large $d$.
+\end{enumerate}
+Bounds on degree, polynomial costs and the choice of
+$\eta_0$ may depend on $p$. The test error is
+conditional on the learned predictor. The probability
+includes both initial scalar draws. For necessity
+it suffices to attain the error with probability
+$2/3$. At any one polynomial deadline, every
+network output at the stipulated large sizes
+is, after clipping to $[0,1]$, approximable
+to any prescribed inverse-polynomial precision
+by a circuit of the stated kind, with high probability
+at suitable thresholds.
+\end{theorem}
+
+We prove the result by applying the distance
+theorem of~\cite{metric}. That theorem describes
+the information from weighted kernel scores
+after simultaneous updates, including the feedback
+of predictions into subsequent gradients. Here
+we replace those kernel scores by the Fourier gates
+in \eqref{gate}. The resulting circuit criterion
+does not refer to the network parameters, the
+random variance or the rate. Section~\ref{sec:votes}
+gives a class where even the need to exhibit a
+circuit can be dispensed with.
+
+\subsection{The distance theorem used in the proof}
+
+Let $K(x,z)=1+\E H_i(x)H_i(z)/64$, using the
+initial expectation conditional on $v$. Write
+$\mathcal K h(x)=\E_z[K(x,z)h(z)]$ with $z$
+a fresh input. This kernel acts by a scalar
+on each Fourier degree by sign and permutation
+symmetry, so it preserves the types. One has
+$|K|\le5/4$ by Cauchy--Schwarz. Define $D_0=0$
+and $D_1(s,t)=|\mathcal K Y(s)-\mathcal K Y(t)|$
+on types, writing an argument $s$ for any
+input of that type. For $j\ge1$, let $D_{j+1}(s,t)$
+be the maximum of the absolute differences
+between the two types in
+\[
+                \mathcal K(wY),\qquad \mathcal K w,
+\]
+over $w$ in $[-1,1]$ with $|w_s-w_t|\le D_j(s,t)$
+on every pair. These pseudometrics are nondecreasing
+with $j$. The following facts follow from the
+test-error theorem and the proof of its lower
+bound in~\cite{metric}, for the optional random
+layer there.
+\begin{itemize}
+\item For a comparator on the types in $[0,1]$
+with polynomial Lipschitz constant for $D_T$,
+the network attains its MSE up to arbitrary
+inverse-polynomial tolerance, with arbitrarily
+small inverse-polynomial failure probability.
+The bounds hold conditional on each $v$ and
+are uniform given the Lipschitz bound, $P$,
+the lower bound on $\E Y$, $L,T$ and the required
+precision and confidence. Choose $\eta_0$ sufficiently
+small inverse polynomial and the width, sample
+size and fitting deadline sufficiently large
+polynomials in these bounds.
+\item Conversely for rates $\eta\le c(\E Y/P)^C$,
+with constants depending on $L,T$ as in that
+theorem and with polynomial reciprocal, the
+clipped prediction through any polynomial fit
+is uniformly approximable by such a Lipschitz
+function on the types to any inverse-polynomial
+precision. This follows from the uniform
+finite-width comparison in that proof on the
+polynomial readout ball, then the lower Lipschitz
+envelope there. It holds at all sufficiently
+large polynomial sizes and with polynomially
+small failure probability as prescribed.
+\end{itemize}
+We require the latter rate condition throughout.
+These two facts are the only training results used.

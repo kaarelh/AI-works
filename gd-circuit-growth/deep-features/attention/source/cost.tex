@@ -1,0 +1,73 @@
+\section{Cost of averaging over third leaves}\label{sec:limit}
+
+In the first grouping, one pair must be distinguished
+using the average effect of $d$ possible third leaves.
+There is considerable noise in that average. The following
+comparison describes a limit on learning the correct
+position scores. It does not lower-bound the best
+possible error of a network trained another way.
+
+\begin{proposition}\label{prop:cost}
+Consider the first grouping with clean labels and the
+correctly oriented inputs. Take distinct $i,j,k$ with $j$
+a sibling of $i$ and $k$ first meeting $i$ one level
+higher. Suppose $H\to\infty$ and $n\to\infty$. In the
+initial update from $W=0,\theta=0$ on these inputs,
+the chance of ranking $j$ above $k$ in the positional
+matrix tends to
+\[
+                   \Phi\left((1-qa^2)\sqrt{c/2}\right)
+           \quad\text{if}\quad n a^{2H}/d\to c<\infty,
+\]
+where $\Phi$ is the standard normal distribution function.
+The same statement applies with the small Gaussian
+initialization \eqref{eq:init} at failure parameter $1/d$
+when that layer sees the correct signs with probability
+tending to one. Here $W=0,\theta=0$ refers only to
+the as yet unused layer and those above it.
+\end{proposition}
+
+\begin{proof}
+The difference in the two empirical updates after
+normalization has summand
+\[
+           U=-(Y_*-r^H\bar z)\bar z(z_i-\bar z)(z_j-z_k).
+\]
+Its mean is $(1-qa^2)a^H/d$ by \eqref{eq:pop}. Its
+variance is $(2+o(1))/d$: in the second moment one may
+replace the squared residual by one and
+$(z_i-\bar z)^2$ by one with error
+$O(\E|\bar z|^3)=O(d^{-3/2})$,
+and $\E[\bar z^2(z_j-z_k)^2]=2/d-4/d^2$.
+The third absolute moment is $O(d^{-3/2})$, so the
+standardized sample average is asymptotically Gaussian
+by the Lyapunov theorem. The deterministic initialization
+error in the proof of Lemma~\ref{lem:fit} is
+$o(a^H/d)$ since $(1+\log d)^{-3}(1+B)^2=o(1)$.
+The probability of a tie vanishes by convergence to a
+continuous distribution. This gives the formula.
+\end{proof}
+
+\paragraph{Which changes matter?}
+At initialization the only nonzero derivatives of the
+prediction are the input coefficients, and the prediction
+is linear. Its best linearized MSE is $1-(qa^2)^H\to1$.
+If any attention layer is held at its initialization,
+the preceding layers learn exactly as before. When the
+frozen layer is reached its outputs have magnitude at
+most $r+o(1)$. All later value maps are inactive, and
+the earlier layers have saturated. Thus no further
+update is possible and the MSE is at least
+$(1-r-o(1))^2$. This argument uses the specific residual
+and clipping conventions of this learner.
+
+\paragraph{Scope.}
+The alignments are trained positional parameters, one for
+every ordered pair, with a centering constraint and a
+tied multiplicative content term. This is a structured
+attention model. It uses neither the usual two independent
+query and key projections nor a learned multilayer
+feedforward block after the head. The proof requires a
+large gradient step, a small Gaussian initialization and
+the interval of inactivity in $s$. A general statement
+for standard Transformers remains open.

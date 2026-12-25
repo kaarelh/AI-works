@@ -1,0 +1,156 @@
+\section{Learning the circuit}\label{sec:train}
+
+We give the precise reduction to the simultaneous
+hidden-layer argument of~\cite{refinement}. That
+argument takes vectors $u$ of norm at most $1/2$,
+bias coordinates appended separately. Its reference
+evolution has zero first input weights, random
+biases and interior matrices, and a random initial
+readout held fixed. It updates the hidden parameters
+by the population gradient with rate $\eta m$.
+Here use a Hilbert feature $u$ for $K_v$, which
+exists by its random feature definition. Its squared
+norm is at most $3/64$. Its span on the finite
+cube has finite but possibly very large dimension.
+Use the partial labels $Y_j$ in place of $Y$ on
+the $j$th reference feature step.
+
+\paragraph{Checking the reference argument.}
+We spell out why the representation and stability
+lemmas there apply with these changes. Before step
+$j$ the reference states are constant on $\pp_{j-1}$.
+For each old part $C$ the coefficient of its
+backward vector in the first preactivation update
+apart from $\eta$ is
+\[
+ \E_y\I_C(y)(Y_j(y)-F(y))(1+K_v(x^\top y/d)).
+\]
+The contribution from $F$ is constant within
+each old part as a function of $x$, by noise
+preservation of the old parts. Thus these coefficients
+are constant on the new parts and separate the
+new parts within each old part with inverse-polynomial
+gaps by Lemma~\ref{lem:kernel}. Their sum is bounded
+below by a positive constant: each partial label
+is nonnegative with mean tending to $1/2$, the
+input inner product has magnitude at most $1/4$
+and the outputs are uniformly small for sufficiently
+small fixed $\eta$ through $T$ steps. The last
+bound follows from initial concentration and the
+constant operator and RMS estimates of the reference
+evolution in~\cite{refinement}.
+
+These are precisely the score properties used in
+the forward and transpose observations and Gram
+bounds of that paper. The proofs condition only
+on the Gaussian matrices strictly above the input
+matrix, with one column per time and part for
+the learned representations. The first matrix
+appears through its preactivation update, and
+its RMS row bound uses just the input norm.
+Thus changing the label at each reference step
+does not change the proof. The separation, small
+preactivation band, backward tail and final
+normalized Gram bounds apply, with polynomial
+constants independent of the dimension of the
+Hilbert span. In particular the final reference
+vectors depend only on $\pp_t$ and one vector
+per part has a normalized Gram matrix with
+polynomially bounded inverse.
+
+\paragraph{Realizing the kernel with the first layer.}
+We detail the empirical modifications because the
+actual label is always $Y$ and the input to $W_1$
+is a finite random vector. Use a prescribed
+inverse-polynomial tolerance in $d$ and sufficiently
+large polynomial thresholds for $m,n$. All subsequent
+errors called negligible can be made smaller than
+any such tolerance with any prescribed polynomial
+failure budget.
+
+Let $\widehat u$ denote the actual input features
+at initialization. Their Gram kernel approximates
+$K_v$ uniformly with negligible error by Bernstein's
+inequality on products of Gaussian-size variables
+and a union bound over $4^d$ pairs. In particular
+their norms are below $1/2$. In the first matrix
+of the reference, represent the accumulated
+population increments using $\widehat u$ in place
+of $u$ but with the original reference residuals
+and backward vectors. Evaluating on $\widehat u(x)$
+changes the first preactivations negligibly in
+RMS, uniformly in $x$, by the kernel comparison
+and the bounded backward RMS. The initial nonbias
+matrix of the actual network has negligible RMS
+row norm by its second moment $1/m$.
+
+In the gradient of that matrix the extra label term
+on each part involves just
+\[
+       \E_y \I_C(y)(Y-Y_j)(y)(1,\widehat u(y)).
+\]
+Its constant coordinate vanishes. Its squared norm
+is negligible by expanding the inner product,
+replacing the empirical kernel by $K_v$ and applying
+the last assertion of Lemma~\ref{lem:kernel}.
+The corresponding label differences in all later
+updates at that step vanish in the population
+reference because those summands depend otherwise
+only on the old part and $\E\I_C(Y-Y_j)=0$.
+Thus after replacing the network fields by their
+reference values, all the required sample comparisons
+use averages of fixed functions of the input and
+the true label conditional on initialization.
+Their bounded RMS row norms give negligible sample
+errors by the Hilbert space second moment, regardless
+of width.
+
+Finally the first layer really does train. Its
+output, divided by $8\sqrt m$, moves negligibly
+at the unit rates in the schedule. To see this,
+the derivative of $F$ with respect to the vector
+$u$ has polynomial Euclidean norm as long as all
+normalized hidden operator and readout RMS bounds
+are polynomial: the $W_1$ operator norm is at most
+$\sqrt m$ times its RMS row norm, while the output
+derivative at the first learned preactivation has
+Euclidean norm at most a polynomial divided by
+$\sqrt m$. Differentiation through the factor
+$1/(8\sqrt m)$, the bounded slopes and the normalized
+input therefore costs at most a polynomial divided
+by $\sqrt m$ in Frobenius change to the whole random
+feature array per step. This suffices over the
+polynomial deadline.
+
+With these errors, use the empirical comparison
+of~\cite{refinement} at each of the fixed number
+of feature steps. In detail, RMS row closeness
+implies forward closeness in RMS. The small-band
+bounds make the fraction of altered slopes negligible,
+the backward tail estimates make their effect
+negligible in RMS, and the sample comparisons above
+then propagate RMS row closeness through the updates.
+During the readout phase compare to linear regression
+on the final reference vectors. The map is nonexpansive
+for a sufficiently small fixed $\alpha$ by bounded
+reference RMS. The actual hidden arrays move by
+negligible amounts and the readout RMS grows at most
+linearly in fitting time. As in the final fitting
+argument of~\cite{refinement}, the polynomial Gram
+inverse yields a polynomial RMS comparator for
+the conditional mean, the excess empirical MSE
+bound is its squared initial distance divided by
+$\alpha$ times the number of steps, and second
+moments give uniform generalization on the readout
+ball. Thus the population MSE reaches the mean
+conditional variance to any inverse-polynomial
+accuracy, and cannot appreciably beat it at any
+polynomial fitting deadline.
+
+For $t=T$ the variance is exponentially small.
+For $t<T$ it equals
+$(1-p_k)^t(1-p_k^2)/4$. Indeed after a tie
+the answer is known, while otherwise the
+remaining signed suffix has mean $p_k$ since
+$\E Q_{t+1}=0$ by the unselected bank. This
+proves both training assertions.

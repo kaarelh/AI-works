@@ -1,0 +1,84 @@
+\section{Normalized coordinates and a comparison calculation}
+
+For length-$m$ vectors use $\ip uv=u^\top v/m$ and
+$\rms u^2=\ip uu$. Use $\rms{\cdot}$ also for Frobenius norm
+divided by $\sqrt m$, the RMS of the row lengths of a matrix.
+Write $\|\cdot\|_{2,\nu}$ for $L^2$ over inputs using the
+channel RMS, for either population or empirical measure $\nu$.
+Write $\|\cdot\|_2$ when the input measure is population.
+Use ordinary Euclidean norms without a subscript.
+
+Put $z=(1,x)$ and use normalized quantities
+\begin{align*}
+ C&=(\beta,B)/R,\qquad c=b/R,\qquad
+ A=Cz,\quad h=\phi(A),\\
+ L&=c+Wh/\sqrt m,\qquad H=\phi(L),\qquad
+ F=(R/\sqrt d)\ip aH.
+\end{align*}
+In particular $h=H_1/R$ and $H=H_2/R$. Use $\odot$
+for entrywise products and put
+\[
+      k' =a\odot\phi'(L),\qquad
+      g=W^\top k'/\sqrt m,\qquad K=\phi'(A)\odot g .
+\]
+We use a prime on $k'$ to distinguish the column from the
+group size $k$. Differentiating the empirical loss gives
+the exact feature updates, with $r=Y-F$,
+\begin{align}
+      \Delta C&=\E_n[r K z^\top],&
+      \Delta c&=\E_n[r k'],\nonumber\\
+      \Delta W&=R^2\E_n[r k'h^\top/\sqrt m],&
+      \Delta a&=R^2\E_n[rH].                         \label{eq:updates}
+\end{align}
+Here the factor $R^2$ on the last line comes from training
+\emph{all} the parameters at the same rate.
+
+\paragraph{Order of choices.}
+An inverse polynomial without qualification refers to $k$,
+with fixed exponents. We will first specify several such
+tolerances. Then take $R=k^C$ with $C$ sufficiently large.
+A \emph{negligible} error can be made less than any
+prescribed inverse polynomial in $k,R$ by sufficiently large
+polynomial thresholds on $d$, and then on $m,n$ in $d$.
+High probability can always be required with any prescribed
+inverse-polynomial failure rate, by increasing polynomial
+thresholds. When only $m$ is used to get an estimate, these
+probabilities can be achieved by increasing just the width.
+All the important powers of $R$ will be explicit.
+
+\paragraph{A smoothed observation.}
+In the formulas for our comparisons $B,W,\beta,b,a$ below
+are the \emph{initial} arrays. For independent standard
+Gaussians $G,Z$ set
+\[
+ p(t)=\E_Z\phi(t+Z),\qquad
+ s^2=\E_G\Var_Z\phi(G+Z),\qquad d_v(t)=\E_Z\phi'(t+vZ).
+\]
+Here $s\ge1/2$ by the lower slope bound. Define
+\begin{align}
+ k'_*&=a\odot d_s(b+Wp(\beta)/\sqrt m),&
+ K_*&=d_1(\beta)\odot(W^\top k'_*/\sqrt m).              \label{eq:star}
+\end{align}
+These use the same matrix as the network.
+
+Write $w=\E[Yz]$ and $\mu=\E[Y\zeta]$. Then $w^\top z=\mu\zeta$.
+In the population comparison for time one set
+\begin{equation}\label{eq:timeone}
+        C^1=(\beta,B)/R+K_*w^\top,\qquad c^1=b/R,\qquad
+                             W^1=W,\quad a^1=a .
+\end{equation}
+Apply \eqref{eq:updates} to this state, replacing empirical
+averages by population averages and $r$ by $Y$, to define
+our comparison at time two. Superscripts $0,1,2$ in the
+rest of the proof refer to initialization and these two
+comparison states unless specified otherwise. Write $H^t(x)$
+for their normalized last columns. At time one the sole
+dependence of each field on $x$ is through $\zeta(x)$
+and the Gaussian projection $Bx$, since
+\[
+               A^1(x)=\mu\zeta(x)K_*+(\beta+Bx)/R .
+\]
+In particular write $K^1(x)=K_{\zeta(x)}(Bx)$, defining
+the vector functions $K_r(u)$ for $r=\pm1$ by replacing
+$\zeta,Bx$ in this formula by $r,u$ and computing the
+forward and backward columns.

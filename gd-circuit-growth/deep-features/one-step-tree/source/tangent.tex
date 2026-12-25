@@ -1,0 +1,204 @@
+\section{The initial linearization}\label{sec:tangent}
+
+In contrast to the learned signs, initial tangent
+predictions lack high-order interactions across
+the bottom triples. We quantify this for arbitrary
+teachers satisfying the hypotheses.
+
+\subsection{How much of the label is on few triples?}
+
+Let $\mathcal V_k$ be the linear span of all functions
+depending on at most $k$ distinct bottom triples.
+For fixed $q$ there is a constant $\lambda<1$ such that
+\begin{equation}\label{eq:low}
+       \|\operatorname{Proj}_{\mathcal V_k}Y\|_2^2
+                                      \le k\lambda^H .
+\end{equation}
+To prove this, regard the independent bottom teacher
+bits as orthonormal mean-zero variables, one per
+triple. Products indexed by distinct subsets are
+orthonormal. In the expansion of $Y$ in these products
+a term indexed by more than $k$ triples is orthogonal
+to every function of at most $k$ raw triples. The
+others already belong to $\mathcal V_k$.
+
+The squared coefficients generate a random bottom
+subset as follows. Starting from the root, choose at
+site $v$ the set of children $S$ with probabilities
+$\wh\psi_v(S)^2$, independently across visited sites.
+These are the \emph{teacher} probabilities in this
+argument. Since the empty set has zero weight and
+the subtrees are disjoint, the bottom subset specifies
+all earlier choices along visited paths. Thus the
+Fourier expansion by composition gives exactly this
+law of squared coefficients. Every gate chooses at
+least one child and has probability at least $a>0$
+of choosing at least three. Indeed only odd set sizes
+occur. A Boolean function with purely singleton
+expansion must be a signed coordinate, by squaring
+the linear form and equating its pair coefficients to
+zero. This is excluded by the nonzero correlation
+assumption. There are only finitely many gates at
+fixed $q$, giving the uniform $a$.
+
+Let $Z_p$ be the number reached at depth $p$.
+Conditional on the visited list at that depth and
+its history, $R=Z_{p+1}/Z_p$ lies in $[1,q]$ and
+has mean at least $1+2a$. The chord bound
+$1/R\le1-(R-1)/q$ gives
+$\E[1/Z_H]\le (1-2a/q)^H$. Markov's inequality
+applied to $1/Z_H$ proves \eqref{eq:low}.
+For signed ternary majorities the sharper
+single-triple weight is exactly $(3/4)^H$.
+
+\paragraph{Hard tanh.}
+On \eqref{eq:small} all the sites above the extra
+bottom feature layer operate linearly on the whole
+cube. The output is a sum of functions of individual
+triples. The same is true of all its parameter
+derivatives, since each path uses just one triple
+and the upper slopes are one. Thus even unrestricted
+moves in the linearization have MSE at least
+$1-\lambda^H$ by \eqref{eq:low}.
+
+\subsection{A low-order approximation for tanh}
+
+For tanh fix the permitted power $A$ and choose a
+large integer $K$ depending on $A$. We prove that
+the output and the full gradient at initialization
+are uniformly approximable to the required accuracy
+by functions involving $O_K(H+1)$ triples per term.
+The number of terms is unrestricted. Merely using
+the first-order approximation to tanh would not
+suffice for arbitrary polynomially large readouts.
+
+\begin{lemma}\label{lem:poly}
+For each fixed $K$, at sufficiently large polynomial
+thresholds, with high probability there are polynomial
+approximants $\wh h_v$ to the initial $h_v^0$, each
+of degree at most $K$ in the entries of the bottom
+feature vectors $b_u^0(X_u)$. Uniformly over sites
+and inputs, every coordinate error is bounded by
+\[
+                   C_{d,K}\sqrt m\, m^{-(K+1)/8},
+\]
+where $C_{d,K}$ denotes a polynomial in $d$ with
+constants allowed to depend on $K$.
+\end{lemma}
+\begin{proof}
+Use a formal variable $s$ multiplying every
+$\gamma W_v^0 b_v^0$ at the bottom. Compute the
+polynomials of all preactivations and activations
+through order $K$ in $s$, expanding tanh at zero
+and discarding higher powers after each operation.
+Constant coefficients are zero. Evaluate at $s=1$
+to obtain the approximants, of the stated degrees
+by induction. We bound coefficients before estimating
+the error. Supremum over coordinates will cost a
+small power of $m$. We take care to avoid paying it
+on each layer of a linear propagation.
+
+Write $u_j$ for a coefficient of order $1\le j\le K$,
+of a preactivation or activation polynomial at any
+site. For $A_j=m^{-j/6+(j-1)/32}$, we claim the
+simultaneous bounds
+\begin{equation}\label{eq:coeff}
+      \|u_j\|_{\rms}\le C_{d,K} A_j
+                 \quad\text{off the root},\qquad
+      \|u_j\|_\infty\le C_{d,K} m^{1/32} A_j
+                 \quad\text{everywhere}.
+\end{equation}
+At a matrix multiplication each preactivation
+coefficient, conditional on lower weights, consists
+of independent centered Gaussian entries. For bottom
+order one the standard deviation is at most $\sigma$
+and the other bottom preactivation coefficients vanish.
+At higher sites the standard deviation is at most
+the maximum incoming RMS at the same order. With
+high probability all such coordinate magnitudes
+are at most $m^{1/32}$ times their respective standard
+deviations, and all nonroot RMS norms at most twice
+those deviations. The Gaussian and chi-square tails
+allow union bounds over every site, order and input,
+even over $2^d$ inputs, at polynomial thresholds.
+Use conditional bounds successively upwards.
+
+For a product of $l$ such coefficients of total
+order $j$, put one factor in RMS and the other $l-1$
+in maximum norm when taking the RMS. For a maximum
+bound use all maximum norms. The powers of $m$
+then give precisely $A_j$ or $m^{1/32}A_j$, since
+\[
+        m^{(l-1)/32}\prod_{i=1}^l A_{j_i}=A_j
+                                \quad\text{if }\sum_i j_i=j.
+\]
+The constants stay polynomial in $d$. At each fixed
+order the linear term propagates a bound with only
+a constant factor per level, and each nonlinear term
+uses strictly smaller orders. Induct on the order,
+summing the propagated lower-order bounds over at
+most $H+1$ levels, with constant to the power $H+1$
+still polynomial in $d$. This proves \eqref{eq:coeff}.
+
+In particular every order-$j$ entry is bounded by
+$C_{d,K}m^{-j/8}$ since $1/6-1/32>1/8$.
+At a polynomial preactivation evaluated at one,
+using the true tanh instead of the truncated
+activation calculation therefore costs at most
+$C_{d,K} m^{-(K+1)/8}$ per entry. Indeed use the
+bounded Taylor remainder and note that every
+discarded product has total order at least $K+1$.
+These local errors propagate in RMS through
+nonroot layers by a factor at most $4\sqrt{qB}$
+per level by Lipschitz continuity, and through
+the root by at most $4\sqrt{q m}$. Converting
+hidden RMS back to a coordinate bound costs at
+most $C_d\sqrt m$. These are alternative costs
+according to the site, giving the one factor
+$\sqrt m$ in the claim.
+\end{proof}
+
+\paragraph{Approximating the entire tangent prediction.}
+Put $e=C_{d,K}\sqrt m\,m^{-(K+1)/8}$ and take $K$
+large enough that $e\le1$. Replace each tanh
+derivative on a site by $1-\wh h_v^2$ coordinatewise.
+The resulting derivative matrices differ in operator
+norm by at most $3e$ and have norm at most four.
+The products along the paths from the root then
+approximate each $k_v^0$ in Euclidean norm within
+$C_d e$ by telescoping over at most $H+1$ factors
+of this type and bounded initial matrices.
+Keep the derivatives inside $b_v^0$ exact. In each
+array of the gradient use the corresponding product
+of the approximate backward column and approximate
+incoming vector, with the actual factors $\gamma$
+and the initial matrix used when differentiating
+the first feature layer. These are the expressions
+in \eqref{eq:delta} and its companions before
+multiplication by the residual, learning rate or
+sample averaging.
+
+In Euclidean norm of all parameter entries together
+the error at each input is at most $C_d m^2 e$.
+Indeed incoming vector norms and their errors are
+bounded by $C_d m$ and $C_d m e$ respectively,
+including the feature layer of width $M\le2m^2$,
+and there are only polynomially many sites in $d$.
+Each coordinate of the approximation belongs to
+$\mathcal V_{2K(H+1)+K+2}$, since a product along
+a path uses at most $H+1$ derivative factors of
+degree $2K$, a forward vector of degree at most
+$K$, and at most two additional factors local
+to a single bottom triple. This also covers the
+approximated initial predictor.
+
+Thus any indicated tangent prediction is within
+$e(1+C_d m^2(dm)^A)$ uniformly of this linear
+space. Choose $K$ large depending on $A$ and then
+the width threshold polynomially large to make
+that error $o(1)$. By \eqref{eq:low} the projection
+of $Y$ onto the space has squared norm at most
+$(2K(H+1)+K+2)\lambda^H=o(1)$.
+The triangle inequality for distances proves
+Theorem~\ref{thm:tangent}.
+\qed

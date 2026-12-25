@@ -1,0 +1,204 @@
+\section{Finite widths and one reused sample}\label{sec:finite}
+
+We detail the passage to \eqref{eq:field}--\eqref{eq:step}.
+Here an error is negligible if for any prescribed
+inverse power of $d$ it lies below that tolerance,
+with failure at most any prescribed inverse power,
+for $m,n$ above sufficiently large polynomial thresholds.
+These can depend on the powers, $H,D,B$ and the
+time and norm bounds. They impose no relation between
+$m$ and $n$. Negligible errors may be multiplied
+by fixed polynomials in $d$ or raised to fixed
+positive powers. Use $\rnorm u=\|u\|/\sqrt m$ and
+$\avip uv=u^\top v/m$ for width-$m$ vectors.
+All uniform estimates below can include the whole cube.
+
+\subsection{A reference finite network}
+
+Keep the initial matrices and set the initial biases
+to zero in this reference. Write $A_j$ for the
+initial matrices with the first-layer factor $\tau$
+removed, so all entries are standard normal. Define
+\begin{equation}\label{eq:backref}
+       g_L=\sqrt m\,a^0,\qquad
+       g_j=A_{j+1}^\top g_{j+1}/\sqrt m,\quad j<L .
+\end{equation}
+Proceed upwards. With $z(x)$ the preceding reference
+representation use
+\begin{align}
+ V(x)&=\one+\tau_j A_j z(x)/\sqrt{m_{j-1}},
+                  \qquad D(x)=\phi'(V(x)),\nonumber\\
+ \widehat K(x,y)&=z(x)^\top z(y)/m_{j-1},\nonumber\\
+ h_j^{\rm ref}(x)&=\phi\left(\sigma_j V(x)+g_j\odot
+                 \E_y[U(y)(1+\widehat K(x,y))D(y)]\right).
+                                                    \label{eq:ref}
+\end{align}
+Use $U=Y$ on selected layers and zero otherwise,
+including layer $L$. Initially $z=x$. The reference
+uses no sample. The $A_j/\sqrt m$ have operator
+norm at most four with negligible failure by a
+Gaussian net bound. The $\rnorm{g_j}$ differ
+negligibly from one by successive chi-square
+estimates. Thus all reference activations have
+bounded RMS by induction.
+
+\paragraph{Conditioning on transpose products.}
+Generate $g_L$ standard normal and then
+$g_j=\rnorm{g_{j+1}}\xi_j$ in decreasing order,
+with $\xi_j$ independent standard Gaussian vectors.
+Given these $g$'s, the matrices for $j>1$ have the
+exact representation
+\[
+ A_j=\frac{\sqrt m\,g_jg_{j-1}^\top}{\|g_j\|^2}
+               +(I-P_{g_j})G_j ,
+\]
+where $P_{g_j}$ projects onto the span of $g_j$
+and $G_j$ are independent standard Gaussian matrices.
+This follows by conditioning each Gaussian column
+on its single scalar projection, in backward order.
+Take $G_1=A_1$ independent as well.
+
+At layer $j$ the preceding representation is measurable
+in the $g$'s and $G_i$ with $i<j$. Thus the
+projected-off part of $G_j z(x)/\sqrt m$ has
+negligible RMS for all $2^d$ choices of $x$ by
+a scalar Gaussian tail and a union bound. The first
+term contributes exactly
+$g_j\avip{g_{j-1}}{z(x)}/\rnorm{g_j}^2$.
+To deal with the dependence on lengths, reveal
+all lengths of the $g$'s first and generate their
+independent directions with fresh standard Gaussian
+vectors $\xi'_j$ divided by their RMS. Through
+layer $j-1$ only the preceding directions have
+been used. The fresh $\xi'_j$ differs negligibly
+from $g_j$ in RMS. Consequently $V$ differs
+negligibly in RMS from
+\begin{equation}\label{eq:coupled}
+  \one+\tau_j\big(Z(x)+\xi'_j\,\widehat q(x)\big),
+  \quad Z(x)=G_j z(x)/\sqrt{m_{j-1}},\quad
+  \widehat q(x)=\avip{g_{j-1}}{z(x)}
+\end{equation}
+with $\widehat q=0$ for $j=1$.
+
+\paragraph{Uniform concentration.}
+Conditional on the preceding information the rows
+in \eqref{eq:coupled} are independent and have
+law \eqref{eq:field} for the empirical pair
+$(\widehat K,\widehat q)$. At any prescribed
+inverse-polynomial tolerance the fraction of fields
+within that tolerance of zero is at most a constant
+times the tolerance up to negligible error. Use the
+uniform density bound near zero from
+Lemma~\ref{lem:truncate}, Hoeffding's inequality
+and a union bound over inputs. Thus the replacement
+also costs negligibly in the derivatives, since for
+threshold $u$ the additional exceptional fraction
+for RMS error $e$ is at most $e^2/u^2$.
+In products with $g_j$ use its bounded empirical
+fourth moment by the independent Gaussian construction
+and a second moment estimate. These bounds also
+hold after averaging over $y$ in \eqref{eq:ref}.
+
+In the replaced row calculation the output per row
+is bounded by $C_H(1+|Z_i(x)|+|\xi'_{ji}|)$ since
+the integral of the slopes has bounded magnitude.
+Products have uniformly bounded exponential tails.
+Bernstein's inequality and a union bound over $4^d$
+pairs give negligible errors in the empirical
+averages, including $\avip{g_j}{h_j^{\rm ref}(x)}$.
+Using the H\"older comparison in
+Lemma~\ref{lem:truncate}, induction proves uniform
+negligible error of the reference kernels and memory
+terms relative to the population recursion.
+
+\subsection{Untrained layers above a feature step}
+
+We justify the linear backward chain \eqref{eq:backref}.
+At the step emphasizing layer $j\le H$ take its
+untrained reference output $\sigma_j\phi(V)$ and
+pass it through the untrained layers above it.
+The input to each $l>j$ has RMS $O_H(\sigma_{l-1})$,
+since the untrained forward gains multiply bounded
+fields. Conditional on all the backward vectors and
+the Gaussian matrices of earlier layers, the same matrix
+formula gives the preactivation in layer $l$ before
+the offset one as a Gaussian row field of scale
+$O_H(\sigma_{l-1})$ plus $g_l$ times a scalar of that
+order, up to a negligible RMS projection error.
+For this calculation expose the $G_i$ in increasing
+order for all reference forward passes together.
+
+A union bound over inputs gives a negligible fraction
+of preactivations below $1/2$ after the offset.
+Indeed at any fixed positive threshold the required
+one-coordinate Gaussian tail is
+$\exp(-\Omega_H(1/\sigma_{l-1}^2))$, and the same
+fraction estimate applies to coordinates of $g_l$
+by Gaussian tails and concentration. Use Hoeffding's
+inequality with a prescribed inverse-polynomial
+additive tolerance before taking the union bound.
+The statement is about a fraction, so no upper
+bound on $m$ is needed.
+
+These conclusions persist for negative preactivations
+if the fields are perturbed negligibly in RMS.
+In the normalized backward computation the matrices
+$A_l^\top/\sqrt m$ have bounded operator norm.
+Masking $g_l$ on a negligible fraction of rows costs
+negligible RMS by the fourth moment bound. Thus
+the actual backward chain with derivatives inserted
+above the selected layer is negligibly close to
+$g_j$ after removing the gain and output factors,
+also under negligible operator perturbations.
+This explains the role of the activation offset.
+
+\subsection{The empirical trajectory}
+
+Use Frobenius norm divided by $\sqrt m$ for changes
+to a matrix, equivalently RMS Euclidean row change.
+Together with the bias in the row this bounds the
+induced forward RMS change times the length of
+the normalized input including the constant.
+As long as the changes are polynomially bounded
+in $d$ and $\rnorm a$ is bounded by a polynomial,
+all activations have polynomial RMS. The output
+derivative with respect to a hidden preactivation
+has RMS at most $\pv(d)/m$ by the normalized
+operator bounds. Taking its outer product with
+the preceding normalized input gives a cost
+of at most $\pv(d)/m$ in RMS row change for
+a unit-rate hidden step. The readout at unit rate
+also moves by at most $\pv(d)/m$ in RMS.
+In particular during the feature steps $\sqrt m\,a$
+stays negligibly close to $g_L$ and the predictions
+are negligible.
+
+Assume inductively that previously selected layers
+are negligibly close to their reference updates in
+RMS row error. Unselected arrays have only made
+unit-rate moves. At the current layer the untrained
+fields are thus negligibly perturbed in RMS.
+The preceding gate estimates apply there and
+above it. Multiplying the gradient by $\eta_j$,
+the increment to $(b_j,W_j)$ is therefore, up to
+negligible RMS row error,
+\[
+ \frac{1}{\sigma_j}
+   \E_n\!\left[Y\,(g_j\odot D(X))
+       (1,z(X)^\top/\sqrt{m_{j-1}})\right]
+\]
+with reference fields and inputs. This follows
+by cancelling the gains and replacing the residual
+by $Y$. Its difference from the population increment
+is negligible in RMS row norm by the Hilbert space
+second moment conditional on initialization: the
+summand norm before $1/\sigma_j$ is bounded and
+one takes only $H$ reference steps. No independence
+between the actual parameters and the sample is
+needed. This population increment gives exactly
+\eqref{eq:ref}. It closes the induction since all
+reference movements are polynomial. The initial
+biases of standard deviation $1/m$ make negligible
+changes. In particular all the empirical normalized
+Gram matrices agree uniformly with the stated
+kernels to negligible errors, also with omissions.

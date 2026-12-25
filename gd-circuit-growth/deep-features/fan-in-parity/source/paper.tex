@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Parity defeats full-batch training at Gaussian fan-in initialization},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\title{Parity defeats full-batch training at\\Gaussian fan-in initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a long-time lower bound for learning parity by
+gradient descent on the squared loss of a dense tanh network.
+There are $d$ independent uniform bits and the target is the
+product of any $k$ of them. Write $R=\binom d k$.
+At any fixed hidden depth, take width
+$d^{100}\le m\le R^{1/4}$ and at least $m^{3/2}$ examples.
+All weights start as independent Gaussians with fan-in
+variance in the hidden matrices. We average the last
+neurons with trainable Gaussian coefficients. Every
+layer trains on the same sample at a common bounded
+normalized rate below a depth-dependent constant.
+With high probability through $m^{1/100}$ updates the
+test mean squared error is $1+o(1)$ and the probability
+of predicting the correct sign is $1/2+o(1)$.
+This includes exponentially many examples and updates
+while the sample can still be much smaller than the
+number of parameters.
+
+The step scaling allows order-one feature changes on
+other targets. We prove that this training run stays
+close to a trajectory with all labels set to zero.
+The proof uses symmetry twice, to control both the
+gradient and the Hessian of the correlation with the
+target. To address signs we show that the small output
+of the reference run retains random variation at
+frequencies that have barely changed during training.
+\end{abstract}
+
+\section{What happens when all layers can move?}
+
+For a fixed set of input coordinates, its parity has
+a short description and a small circuit. It has many
+competitors under a random permutation of the inputs.
+At a symmetric initialization each of these competitors
+has little correlation with the outputs or their derivatives.
+Does repeated training on the same examples allow gradient
+descent to amplify the weak initial signals?
+
+We study the scaling in which the final output averages
+the neurons and each parameter takes steps proportional
+to width. For instance an input bit correlated with the
+label can give a substantial component to a hidden update.
+At this scaling a short sequence of steps can find a
+second informative direction by using correlations within
+groups discovered on a first step~\cite{trees}. We prove
+that parity defeats the same parameterization over a
+much longer training horizon, even with exact gradients
+and no added noise.
+
+\subsection{The model and theorem}
+
+Use independent uniform signs $X\in\{-1,1\}^d$, and let
+$f:\{-1,1\}^d\to\{-1,1\}$ be the label.
+Take $H\ge1$ hidden layers of width $m$. With
+$\phi=\tanh$ acting on each coordinate, put
+\begin{align}
+ z_1&=W X+b_1,\qquad h_\ell=\phi(z_\ell),\nonumber\\
+ z_\ell&=V_\ell h_{\ell-1}+b_\ell,\qquad
+         V_\ell=U_\ell/\sqrt m\quad(2\le\ell\le H),
+        \qquad F(X)=m^{-1}a^\top h_H .           \label{eq:net}
+\end{align}
+The trainable arrays $W,U_\ell,b_\ell,a$ start with
+independent centered Gaussian entries of variance $1/d$
+in $W$ and one in every other array. Thus in the second
+and later hidden matrices the effective variance is $1/m$.
+Draw $n$ independent examples with these labels.
+At step $j$ update \emph{all} trainable arrays simultaneously
+by gradient descent on the empirical average of
+$(F(X)-f(X))^2/2$, with common step size $m\eta_j$.
+Use the same sample at every step. We call $\eta_j$ the
+normalized rate. Let $F_j$ be the predictor after $j$
+updates, including $F_0$ at initialization.
+
+\begin{theorem}[Parity]\label{thm:par}
+Fix $H$, let $S\subseteq\{1,\ldots,d\}$ have size $k$,
+and take $f(x)=\prod_{i\in S}x_i$. Write $R=\binom d k$.
+Suppose
+\begin{equation}\label{eq:window}
+         d^{100}\le m\le R^{1/4},\qquad
+         n\ge m^{3/2},\qquad T=\lfloor m^{1/100}\rfloor .
+\end{equation}
+There is a constant $\eta_*(H)>0$ such that for every
+prescribed deterministic sequence $0\le\eta_j\le\eta_*(H)$
+the following hold with probability tending to one as
+$d\to\infty$, simultaneously at all times $0\le j\le T$:
+\begin{align}
+       \|F_j\|_{L^2(X)}&\le m^{-.48},\qquad
+       \E_X(f(X)-F_j(X))^2=1+o(1),\nonumber\\
+       \Pr_X\{\sgn F_j(X)=f(X)\}&=\tfrac12+o(1).
+                                                    \label{eq:res}
+\end{align}
+The sign convention at zero can be chosen either way.
+All test expectations and probabilities are on a fresh
+independent input.
+\end{theorem}
+
+The choices in \eqref{eq:window} give concrete asymptotics.
+For instance if $k\to\infty$ and $k\le d/2$, take
+$m=\lfloor R^{1/4}\rfloor$, $n=\lceil m^{3/2}\rceil$.
+The learner gets order $R^{3/8}$ examples and $R^{1/400}$
+updates. Since $R\ge(d/k)^k$, both are superpolynomial
+in $d$ and at least exponential in $k$. If
+$k\le d^{1-\xi}$ for any fixed $\xi>0$ both are
+$d^{\Omega_\xi(k)}$. One may instead take polynomial
+widths and sample sizes with arbitrarily large fixed
+powers and cover any given polynomial time budget by
+taking the width exponent large enough. At $H\ge2$
+the example $n=\lceil m^{3/2}\rceil$ uses many fewer
+examples than the $\Theta_H(m^2)$ trainable parameters.
+
+The theorem is a large-sample failure result. We make no
+monotonicity claim in sample size. In particular the range
+of $n$ is bounded \emph{below} relative to $m$. Smaller
+samples could generate different training dynamics.
+There is also an upper bound on $m$. The exponents
+are conservative. Section~\ref{sec:energy} gives a
+shorter obstruction for squared loss that permits all
+widths, only linearly many examples and adaptively
+chosen bounded rates.
+
+\subsection{A condition on the distribution of Fourier mass}
+
+Write $\widehat f(A)=\E_X f(X)\prod_{i\in A}X_i$.
+Define
+\[
+     R(f)^{-1}=\max_{0\le j\le d}
+           \frac{\sum_{|A|=j}\widehat f(A)^2}{\binom d j}.
+\]
+\begin{theorem}\label{thm:group}
+Theorem~\ref{thm:par} holds for any sign label with
+$R$ replaced by $R(f)$ in \eqref{eq:window}.
+\end{theorem}
+For parity the two definitions agree. For a general label
+the condition requires very little mass in the extreme
+degrees, including the constant term. We will use
+$R=R(f)$ throughout. In particular $R\le2^d$ by Parseval,
+so $4\log m\le d\log 2$.
+
+\paragraph{Proof strategy.}
+On a reference run use the same initial weights and
+replace the empirical loss by the population loss for
+label zero. Its output is small throughout training.
+The actual loss has a gradient close to the reference
+gradient along this trajectory. Small gradient differences
+alone could be amplified exponentially in time. The
+Hessian of the label term is also small, so near the
+trajectory each update increases distances by at most a
+factor $1+o(1/T)$. This yields a long comparison between
+the actual and reference runs.
+
+For numerical loss it suffices to bound the outputs. For
+sign prediction a tiny output might be perfectly accurate.
+We approximate the reference predictions by a deterministic
+kernel iteration applied to the random initial output.
+A lower bound on its surviving variance gives a bound on
+how often an approximation error can change a sign.
+
+\input{derivatives}
+\input{comparison}
+\input{kernel}
+\input{sign}
+\input{energy}
+\begin{thebibliography}{9}
+\bibitem{trees} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What can a deep tanh network learn from one scalar label?}
+Research manuscript.
+\end{thebibliography}
+\end{document}

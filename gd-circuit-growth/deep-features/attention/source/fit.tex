@@ -1,0 +1,154 @@
+\section{Simultaneous training}
+
+We give details of the estimates at finite sample size,
+including the effect of the same examples being used at
+every update. For each level of the true tree use its
+oriented signs $z$ and parameters $L,D,\alpha,\zeta$ as
+above. Put $b_d=1$ in the ternary case, and
+$b_d=\log(2d)$ otherwise.
+
+\begin{lemma}\label{lem:fit}
+Suppose that layer $l$ is the first one still at
+initialization, the layers above it are also at
+initialization, and its input is the vector of signs $z$
+from the true tree. Let
+\[
+             N_l=\eta_l K r^{L-1}/d^2 .
+\]
+For every sufficiently small fixed $\omega>0$ depending
+only on $q$ and $b_q$, by choosing the constants in
+\eqref{eq:init} and \eqref{eq:n} appropriately, the update
+of this layer satisfies
+\begin{equation}\label{eq:scaled}
+    \left|\frac{C_{ij}^+}{N_l}-G_{ij}\right|
+           \le\frac{\omega\alpha}{Db_d},\qquad
+                         \theta_i^+>1
+\end{equation}
+simultaneously over all levels and positions, with
+probability at least $1-\delta/2$. No parameter in
+layers above $l$ has a nonzero gradient.
+\end{lemma}
+
+\begin{proof}
+With failure probability at most $\delta/4$ every initial
+parameter is bounded in magnitude by
+$\rho=c'_q a^H/[d(1+\log d)^3]$ with $c'_q$ as small
+as desired. At this layer $|C_{ij}|\le4\rho$. Thus
+$|d p_{ij}-1|\le 20(B+1)\rho$ and
+$|A_i-\bar z|\le20(B+1)\rho$. In particular its output
+differs from $rz_i$ by at most $O_q((B+1)\rho)$ and
+is inside $[-1/2,1/2]$. At all later layers the vector
+$u$ vanishes, so they act and differentiate as $r$ times
+the identity, with zero parameter derivatives. Hence
+$|F-r^L\bar z|\le O_q((B+1)\rho)$.
+
+Writing $R=Y-F$, the exact centered matrix increment divided
+by $N_l$ is
+\[
+ P\,\E_n\left[R\left[
+       d p_{ij}(B+z_i z_j)(z_j-A_i)\right]_{ij}\right]P ,
+\]
+where $\E_n$ is the empirical mean. This expression is
+already doubly centered. By \eqref{eq:center} it differs
+entrywise from the empirical average of the integrand
+defining $G$ by $O_q((B+1)^2\rho)$. Centering a matrix
+increases its maximum absolute entry by at most a factor
+four. The initial matrix in the same units costs at most
+$4\rho/N_l$. Both errors are at most
+$\omega\alpha/(4D b_d)$ each after choosing $c'_q$,
+because $a^H/d\le 2\alpha/D$ and $N_l$ is bounded below
+by a positive constant depending only on $q$.
+
+The entry integrands for $G$ are bounded by eight with
+variance at most $64/D$, since $\E\bar z^2=1/D$.
+Bernstein's inequality gives the remaining bound with
+failure probability at most $\delta/8$ jointly for all
+$Hd^2$ entries if
+$n\ge C_q D\alpha^{-2} b_d^2\log(d/\delta)$ at each
+level. This follows from \eqref{eq:n}. The union bound
+uses only the deterministic true tree, irrespective of
+the training history.
+
+Finally write $B_\theta$ for the ratio of the $\theta$ step
+size to the $W$ step size, either one or $100/\chi_q$.
+Then $(\theta_i^+-\theta_i)/(B_\theta dN_l)$ equals
+$\E_n[R(\bar z+\lambda z_i)]$. After replacing $R$ by
+$g$ the population quantity is
+$(1+\lambda)(\alpha-\zeta/D)$. The same initial error
+bound and Hoeffding's inequality ensure this empirical
+gradient in normalized units is at least $\alpha/2$
+simultaneously except with probability $\delta/8$.
+For \eqref{eq:three}, $N_l\alpha/D$ can be taken larger
+than $100\log(2d)$ at every layer. For \eqref{eq:many}
+it equals $\chi_q\nu$. In both cases
+$B_\theta dN_l\alpha/2>2$, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:att}]
+On the initialization event all the first inputs are
+in the dead range of $s$. Every layer passes just its
+residual. Thus only the $\gamma_i$ update, by
+\[
+         \frac{\eta_0 r^H}{d}\E_n[(Y-F)X_i].
+\]
+The population label signal is $\nu a^H$ times the
+unknown orientation. The initial output is bounded
+by $r^H\rho$. By Hoeffding and \eqref{eq:n}, except
+with probability at most $\delta/2$, every empirical
+signal has the right sign and magnitude at least $a^H/4$.
+Both schedules make the first clips strictly saturated,
+so the initial signs are oriented correctly from then on.
+
+Induct on the subsequent layers using Lemma~\ref{lem:fit}.
+All earlier layers have saturated and cannot move. Write
+$M_l=N_l\alpha/D$. At $q=3$ we have $qa^2=3/4$.
+The two sibling classes have positional scores within
+$\omega M_l$ of the common value $w=N_lG_*$, where
+$M_l/2\le w\le3M_l$. All other scores are at most
+$w-(1/4-\omega)M_l$. For $\omega\le10^{-4}$
+even the lowest possible sibling logit exceeds any
+outsider logit by at least $M_l$:
+\[
+       63(w-\omega M_l)-
+       65\big(w-(1/4-\omega)M_l\big)>M_l .
+\]
+If the upper bound on the outsider score is negative,
+its logit is negative and the same conclusion holds.
+Among siblings on opposite sides, a sibling agreeing
+with the query has an advantage of at least
+$65(w-\omega M_l)-63(w+\omega M_l)>M_l/2$.
+Thus if either sibling agrees with the query, the
+attention puts almost all its weight on agreeing
+siblings. Otherwise both siblings disagree and the
+head chooses their sign. In both cases this is precisely
+the majority. Since $M_l\ge100\log(2d)$, the mass on
+wrong signs is below $1/100$. The mean term has canceled
+because $\theta_i^+>1$. Equation~\eqref{eq:res} saturates
+at the correct sign.
+
+For $q\ge5$, $M_l=\chi_q\nu$ and the sibling scores
+are within $\omega M_l/b_d$ of $w$. All other scores
+are lower by at least $(1-qa^2)M_l/2$ for small enough
+$\omega$. First choose $b_q$ so large that the sibling
+logits exceed all outsiders by at least $10\log(2d)$.
+Indeed the positional advantage is at least
+$B(1-qa^2)M_l/2$, and changing the content factor costs
+at most $8M_l$ when the outsider is nonnegative, while
+negative outsiders can only help. Now take $\omega$
+so small that $2 b_q\omega M_l\le 1/(1000q)$.
+The spread of sibling logits is at most
+$2b_q\omega M_l+8M_l<1/(100q)$. On those equal-sized
+groups attention is therefore within $1/(20q)$ in
+$\ell^1$ of uniform, including leakage to outsiders
+(use $d(2d)^{-10}$ for that leakage). It follows that
+$A_i+\lambda z_i$ is within $1/(20q)$ of the sum of the
+$q$ child signs divided by $q-1$. This sum is odd before
+division, so \eqref{eq:res} again saturates at the correct
+sign even after the residual.
+
+Every update makes an entire new layer strictly saturated.
+In either case the largest $(q-1)d/D$ entries of the
+positional row are precisely the copies of the siblings.
+At the last step every output position is the true root,
+and all gradients vanish. This proves all claims.
+\end{proof}

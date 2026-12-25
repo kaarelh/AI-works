@@ -1,0 +1,70 @@
+\section{A hierarchy of compositions on growing blocks}
+
+At height one the only nonconstant score, up to affine changes,
+is the first correlation $\ip{\E[XY]}{X}$. A growing majority is
+learnable at this height. Its first moment is proportional to the
+normalized sum of its bits with multiplier tending to $\sqrt{2/\pi}$.
+The limiting score has no atom at zero and polynomials approximate
+its sign in Gaussian $\LL$. The same approximations transfer to the
+normalized sums by the central limit theorem and bounded moments.
+At the other extreme, if $\|\E[XY]\|\to0$, every tree of fixed size
+becomes constant up to vanishing $\LL$ error. This follows by induction
+using the moment bounds in Section~\ref{sec:limit}. If also $\E Y\to0$,
+then $R_*=1$. This includes pure parity on at least two bits.
+
+Here is a strict hierarchy in which every block can contain a growing
+number of variables. Partition the relevant bits into $k$ disjoint
+unknown blocks of equal size $b\to\infty$ and write $S_j$ for the
+sum in block $j$ divided by $\sqrt b$. Arbitrary fixed signs can
+multiply individual bits. Set
+\[
+ Q_j=\sgn(S_j)\ind_{\{|S_j|>c\}},\qquad
+ Y_{k+1}=1,\qquad
+ Y_j=\ind_{\{Q_j=0\}}+Q_jY_{j+1},\qquad Y=Y_1
+\]
+for a fixed $c>0$. Thus an active block passes on the remaining
+computation with a possible change of sign. Put
+$p=\Pr(|Z|>c)$ for a standard Gaussian $Z$. Then
+\begin{equation}\label{eq:chain}
+ R_t^2=p^t\big[1-(1-p)^2\big]\quad(0\le t<k),
+ \qquad R_k=0.
+\end{equation}
+
+In fact, every tree of height $t\le k$ is an affine function of
+$S_1,\ldots,S_t$. When its children are functions of the previous
+sums, exchangeability within each signed block forces the new
+direction to be a linear combination of block sums. Any later
+block $j>t$ has zero coefficient. Dependence of the label on
+$S_j$ requires passage through $Q_t$, and $\E Q_t=0$.
+Conversely $S_t$ is accessible. The coefficient along it in
+\[
+ \Pi_d\left(Y\prod_{j<t}S_j\right)
+ \quad\text{equals}\quad
+ \E[Y_{t+1}]\prod_{j\le t}\E[S_jQ_j].
+\]
+This stays bounded away from zero for each fixed $t$, since
+$\E[Y_{t+1}]$ tends to $1-p$ or is one and
+$\E[S_jQ_j]\to\E[|Z|\ind_{\{|Z|>c\}}]>0$. Subtract the intercept
+and earlier sums, which have bounded coefficients by Cauchy--Schwarz.
+Induction gives the claimed sum using bounded expressions of height
+$t$. The conditional mean of $Y$ given these sums is obtained
+by substituting $\E Y_{t+1}$ for the remainder. For every fixed
+tolerance it has a bounded polynomial approximation by independence,
+Gaussian polynomial density and convergence of all fixed moments,
+including moments restricted to the threshold intervals.
+The conditional variance is zero unless all $t$ blocks passed,
+in which case it is $\var(Y_{t+1})$. This proves~\eqref{eq:chain}.
+The same formula holds at every fixed $t$ if the number of blocks
+also goes to infinity, so $R_*=0$ although every $R_t$ is positive.
+
+For targets on a fixed number of unknown coordinates the test becomes
+a finite partition procedure. Start with one class. In each round
+form the mean input and the label-weighted mean input on every old
+class, and split by all projections on those directions.
+Inductively every class indicator is a polynomial in the available
+scores, by interpolation on a finite set. Conversely every new tree
+is computed from those indicator moments. The squared error $R_t^2$
+is the mean label variance within the resulting classes.
+Related criteria for sparse rules in shallow networks include
+the merged-staircase condition of~\cite{msp}. The tree construction
+includes targets with no fixed set of relevant coordinates.

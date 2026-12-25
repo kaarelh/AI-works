@@ -1,0 +1,79 @@
+\section{Network and training}\label{sec:model}
+
+There are $L=H+1$ hidden layers, all of width $m$.
+Let $m_0=d$, $m_j=m$ for $j\ge1$, and $h_0=x$.
+With $\phi(z)=\max(z,z/2)$ and derivative one
+at zero, use
+\begin{align}
+ B_j(x)&=1+b_j+W_j h_{j-1}(x)/\sqrt{m_{j-1}},\nonumber\\
+ h_j(x)&=\sigma_j\phi(B_j(x)),\qquad
+          F(x)=a^\top h_L(x)/m .                 \label{eq:network}
+\end{align}
+The fixed gain $\sigma_L$ is one. The other gains are
+inverse powers of $d$ given below. By absorbing each
+gain into the matrix of the next layer, one can use
+the identical activation $\phi(1+z)$ throughout with
+correspondingly changed initialization and rates.
+
+Initialize every parameter independently as a centered
+Gaussian. The standard deviations are one for $W_j$
+with $j\ge2$, $\tau=d^{-B}$ for $W_1$, $m^{-1}$
+for each bias entry and $m^{-1/2}$ for the entries of
+$a$. The constant $B$ can be very large. Use simultaneous
+gradient steps on the average of $(F(X)-Y)^2/2$ on a
+single sample of $n$ independent examples. Every rate
+is one except as follows.
+\begin{enumerate}
+\item Take one step for each of $j=1,\ldots,H$ in
+order. On step $j$ use rate
+\[
+             \eta_j=\frac{m^{3/2}}
+                    {\sigma_j\prod_{i=j}^H\sigma_i}
+\]
+for both $W_j$ and $b_j$. An omitted step can simply
+be skipped.
+\item For $t$ further steps use rate $\alpha m$ on
+$a$, with a sufficiently small fixed $\alpha>0$.
+\end{enumerate}
+The initial readout scale makes the prediction small
+during feature training. The numerator in $\eta_j$
+compensates for that scale and the averaging in the
+readout. The product in the denominator cancels the
+gains in backpropagation, and the extra $\sigma_j$
+cancels the forward gain on the new signal. We do
+not require monotonicity on the feature steps.
+
+\paragraph{How small are the gains?}
+We will use deterministic scales $s_j=d^{-S_j'}$
+and $r_j=d^{-R_j'}$. Think of $s_j$ as a lower
+bound on distances between the different groups
+of hidden vectors, and $r_j$ as the order of
+variation within each group. The primes in the
+exponents distinguish them from input sums.
+With a sufficiently large constant $D$ set
+\begin{align}
+  &\sigma_1=\tau,\quad r_1=\tau^2,\quad s_1=d^{-D},\nonumber\\
+  &\sigma_j=r_{j-1}^{5/4}s_{j-1}^{1/4},\qquad
+   r_j=\sigma_j r_{j-1},\qquad
+   s_j=d^{-D}r_{j-1}^2\sqrt{s_{j-1}}\quad(2\le j\le H).
+                                               \label{eq:scales}
+\end{align}
+The ratio $r_j/s_j=d^D(r_{j-1}/s_{j-1})^{1/4}$
+can be made smaller than any prescribed inverse
+polynomial throughout by choosing $B$ sufficiently
+large after $D,H$ and the desired precision.
+All exponents are constants at fixed $H$.
+The proof uses loose polynomial bounds, with no
+claim of practical sizes.
+
+\paragraph{Relation to other approaches.}
+The partitions below are also useful for networks
+with a direct input connection in every layer~\cite{sum}.
+The argument here replaces that connection by a
+statement about the covariance left within each
+part. Another analysis of a dense chain~\cite{chain}
+uses a corner in a scalar kernel and alternating
+sums of binomial coefficients for a specific
+parity construction. Here there is a distinct
+backward direction for each part. This makes a
+general orbit criterion possible.

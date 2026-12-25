@@ -1,0 +1,236 @@
+\section{Comparison with the finite training process}\label{sec:transfer}
+
+Use the truncated calculation of Section~\ref{sec:scores},
+including the chosen omissions, and write
+\[
+     \psi_j(x)=\relu(1+a_j^0\lambda_L s_{L-1}(x)).
+\]
+Here $a^0$ is the initial readout. Scores multiplied by zero
+need not be computed. On $\R^m$ write
+$\langle u,v\rangle_m=u^\top v/m$ and use the corresponding
+RMS norm. Start $b^0=a^0$ and compare to the linear iteration
+\begin{equation}\label{eq:lin}
+ b^{r+1}=b^r+\alpha\E_n
+         (f(X)-\langle b^r,\psi(X)\rangle_m)\psi(X).
+\end{equation}
+The notation $\E_n$ refers to the one training sample, reused
+at every step. A superscript on trained parameters or their
+outputs counts network steps.
+
+\begin{lemma}[Finite comparison]\label{lem:transfer}
+For any fixed $D>0$ and $t\le d^D$, at all widths and sample
+sizes above polynomial thresholds in $d$ (depending on $H,B,D$),
+the following hold with probability at least $1-d^{-D}$:
+\begin{align}
+  &\max_{0\le i<L}\sup_x|F^i(x)|\le d^{-D},
+   \qquad \sup_x\|h_L^L(x)-\psi(x)\|_m\le d^{-D},\nonumber\\
+  &\max_{0\le r\le t}\sup_x
+        |F^{L+r}(x)-\langle b^r,\psi(x)\rangle_m|\le d^{-D}.
+                      \label{eq:transfer}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+All uniform errors called negligible in this proof can be
+made at most $d^{-K}$, with failure probability at most $d^{-K}$,
+for any fixed $K$ and sufficiently large $d$ and polynomial
+thresholds on $m,n$. There is no upper bound on $m$ or $n$.
+Finite sums, positive fixed powers and multiplication by
+polynomial bounds preserve this convention, by increasing $K$.
+We will only apply it through a fixed number of hidden layers
+and feature steps. For the polynomially many later steps we
+give an explicit stability argument.
+
+Write $P_1=W_1$ and $P_j=W_j/\sqrt m$ for $j>1$, viewed as
+operators on RMS spaces, except that the input space has
+Euclidean norm. Use $P_j^0=\sigma_j G_j$ so that $G_j$ has
+independent standard Gaussian entries at the first layer and
+independent $N(0,1/m)$ entries above it. We use the following
+realization of all the Gaussian matrices. Take independent
+standard Gaussian vectors $Z_1,\dots,Z_L$ with $a^0=Z_L$ and
+independent matrices $V_j$ with the laws of $G_j$, independent
+also of the vectors. Use $G_1=V_1$ and
+\begin{equation}\label{eq:reveal}
+ G_j=\frac{Z_j Z_{j-1}^{\top}}{m\|Z_j\|_m}
+       +(I-\Pi_{Z_j})V_j,\qquad 2\le j\le L,
+\end{equation}
+with $\Pi_z$ orthogonal projection onto the span of $z$.
+Conditionally on $Z_j$ and the higher variables, the first
+summand supplies an independent Gaussian component in the
+missing direction of each column of the second summand.
+Exposing these matrices in decreasing order of $j$ gives their
+required joint law. Importantly,
+$G_j^\top Z_j=\|Z_j\|_m Z_{j-1}$ exactly.
+
+Except with negligible probability the $G_j,V_j$ have operator
+norms bounded by an absolute constant, $\|Z_j\|_m$ differs from
+one negligibly, and the empirical fourth moments of their
+scalar Gaussian vector coordinates $Z_{j,r}$ are bounded by ten.
+For the matrix bound one may use $1/4$-nets in the Euclidean
+spheres of the domain and range, of sizes at most $9^m$
+each for $m\ge d+1$. In these coordinates the domain-to-range
+operator is represented by entries of variance $1/m$, including
+the first layer after dividing by $\sqrt m$ for the range RMS.
+The scalar Gaussian tail and the net comparison give the
+assertion with a sufficiently large constant. The other bounds
+follow by second moments of the averages.
+
+\paragraph{An auxiliary forward pass.}
+Define arrays $\widetilde h_0=h_0$ and
+\begin{equation}\label{eq:proxy}
+ \widetilde h_j(x)=
+       \relu\big(\mathbf 1+ Z_j u_j(x)+e_j V_j\widetilde h_{j-1}(x)\big),
+\end{equation}
+where $u_j$ is from the truncated calculation and $\mathbf 1$
+is the constant vector. In particular
+$\widetilde h_L=\psi$. Uniformly on all input pairs,
+\begin{equation}\label{eq:kernelclose}
+ \langle \widetilde h_j(x),\widetilde h_j(y)\rangle_m
+             =K_j(x,y)+\text{negligible error},\qquad
+ \langle Z_j,\widetilde h_j(x)\rangle_m
+             =q_j(x)+\text{negligible error}.
+\end{equation}
+At level zero the first equality is exact with Euclidean
+pairing. To see the induction, condition on earlier $Z,V$.
+The rows in \eqref{eq:proxy} are independent and the conditional
+Gaussian pair for two inputs has the covariance specified by
+\eqref{eq:population} with the empirical kernel of the preceding
+layer substituted. The change in the conditional expectations
+is negligible by the square-root coupling used in
+Lemma~\ref{lem:hidden}, or its three-dimensional version
+including $Z$. The needed moments are bounded by constants
+depending on $H$ by \eqref{eq:near} and the same estimate with
+omissions. Deviations of the empirical products from their
+conditional means are negligible simultaneously on the at
+most $4^d$ input pairs. For example, a product is bounded by
+a constant times one plus the sum of a fixed number of
+standard Gaussian squares. This gives a bounded exponential
+moment of its absolute value at a fixed positive argument
+depending on $H$. Taylor expansion of the centered moment
+generating function at zero then gives a tail
+$2\exp(-c_H m \xi^2)$ at any sufficiently small tolerance
+$\xi$, enough for the union bound at arbitrary inverse
+polynomial tolerances. This proves \eqref{eq:kernelclose}.
+
+For each array $v(x)$ of bounded RMS depending only on
+$Z_l,V_l$ with $l<j$, the scalar
+$\langle Z_j,V_j v(x)\rangle_m$ is negligible uniformly
+for $j\ge2$, by the same conditioning and concentration.
+Consequently
+\begin{equation}\label{eq:projection}
+ \sigma_j G_j v(x)
+   = e_j\big(V_j v(x)+ Z_j\langle Z_{j-1},v(x)\rangle_m\big)
+                  +\text{negligible RMS error}.
+\end{equation}
+This is meant for any fixed finite list of such arrays,
+including $\widetilde h_{j-1}$, with their boundedness events
+imposed on the earlier variables. It also holds for $j=L$,
+since then $e_L=0$ and $\sigma_L=m^{-1/2}$. At $j=1$ omit the
+second summand and use $v=h_0$.
+
+\paragraph{Actual updates.}
+Let $D_j(x)$ be the diagonal mask of positive preactivations
+and let $p_L(x)=D_L(x)a$,
+$p_j(x)=D_j(x)P_{j+1}^{\top}p_{j+1}(x)$ for $j<L$.
+For an operator from the preceding space write
+$(u\otimes v)h=u\langle v,h\rangle$, with that space's
+pairing. At optimizer rates $\gamma_j,\gamma_a$ the updates are
+\begin{align}
+ \Delta P_j&=(\gamma_j/m)\E_n
+       (f(X)-F(X))\,p_j(X)\otimes h_{j-1}(X),\nonumber\\
+ \Delta a&=(\gamma_a/m)\E_n(f(X)-F(X))h_L(X).
+                      \label{eq:update}
+\end{align}
+When the parameters have polynomial operator and RMS bounds,
+the forward and backward vectors have polynomial RMS bounds
+uniformly in $x$. A unit-rate update in \eqref{eq:update}
+then has norm at most a polynomial divided by $m$. Forward
+arrays are Lipschitz in the parameters on these balls with
+polynomial constants, by the Lipschitz property of ReLU and
+fixed depth.
+
+We induct over the $L$ feature steps. Immediately before step
+$i$, lower layers $j<i$ have outputs negligibly close to
+$\widetilde h_j$ in RMS, uniformly in $x$, and all parameter
+norms are polynomially bounded. Unprocessed matrices $P_j$,
+$j\ge i$, and $a$ have changed only by a polynomial divided
+by $m$ since initialization. We check that the masks in the
+unprocessed layers may be dropped in the normalized backward
+calculation.
+
+Indeed, starting with $v_{i-1}=\widetilde h_{i-1}$, form
+$v_j$ for $j\ge i$ by adding $\mathbf 1$ to the right side
+of \eqref{eq:projection} without the error and taking ReLU,
+using $v_{j-1}$ there. This auxiliary forward pass uses at
+each step only the variables up through that step, with
+uniformly bounded RMS by induction. The actual preactivations
+differ negligibly in RMS from these auxiliary preactivations,
+by \eqref{eq:projection}, the operator bounds and the small
+unprocessed drifts. Conditionally on earlier variables,
+each auxiliary preactivation has independent coordinates of
+mean one and Gaussian fluctuations of standard deviation
+at most $C_H e_j$. Therefore the fraction below $1/2$ is
+negligible uniformly in $x$, by the Gaussian tail and
+Hoeffding with a union bound. For $j=L$ they are identically
+one. RMS closeness bounds the fraction of further coordinates
+whose sign can change. Hence
+$\|(I-D_j(x)) Z_j\|_m$ is negligible by the fourth moment
+bound, uniformly in $x$. Also the score is negligible, since
+the top output array is negligibly close to $\mathbf 1$
+and the average of $a^0$ is negligible.
+
+For $j>i$, $P_j/\sigma_j$ differs negligibly from $G_j$ in
+operator norm. Even for $j=L$, dividing the previous unit-rate
+drifts by $\sigma_L$ costs only $\sqrt m$. Using
+\eqref{eq:reveal} and the mask estimate in reverse order gives
+\begin{equation}\label{eq:normalized}
+       p_i(x)/\prod_{j>i}\sigma_j
+                = Z_i+\text{negligible RMS error}
+\end{equation}
+uniformly, since each $\|Z_j\|_m$ is negligibly close to one.
+Combining \eqref{eq:rate} and \eqref{eq:update}, the increment
+to $P_i$ is within negligible operator error of
+\[
+     \lambda_i Z_i\otimes
+          \big(\mu^{-1}\E_Y f(Y)\widetilde h_{i-1}(Y)\big).
+\]
+Here we used the small score, \eqref{eq:normalized} and the
+induction hypothesis. Replacing the empirical average by the
+population average is legitimate even on the reused data,
+since $\widetilde h_{i-1}$ depends on initialization and the
+population law alone. Conditionally on initialization the
+expected squared error in its Hilbert norm is at most a
+constant divided by $n$, enough by Markov's inequality.
+For an omitted step the increment is negligible directly.
+
+The new matrix therefore has a polynomial norm. Its increment
+applied to $\widetilde h_{i-1}(x)$ is negligibly close to
+$Z_i\lambda_i s_{i-1}(x)$ by \eqref{eq:kernelclose} and the
+discarded-label estimate in Lemma~\ref{lem:hidden}. Its
+initial term is given by \eqref{eq:projection}. Substituting
+$\langle Z_{i-1},\widetilde h_{i-1}(x)\rangle_m=q_{i-1}(x)$
+up to negligible error for $i>1$ now gives \eqref{eq:proxy}.
+The lower layers have incurred only negligible changes.
+This proves the inductive statement and the first line of
+\eqref{eq:transfer}.
+
+\paragraph{Subsequent training.}
+Uniformly $\|\psi(x)\|_m\le C_H$ for an appropriate constant,
+by \eqref{eq:near} and the readout moment bounds. Take
+$0<\alpha\le1/C_H^2$. For the sample feature covariance the
+linear part of \eqref{eq:lin} is nonexpansive. Consequently
+$\|b^r\|_m\le2+r\alpha C_H$. Until any hidden matrix has
+moved by norm one from the end of feature training or the
+actual readout differs from $b^r$ by norm one, all parameters
+remain polynomially bounded for $r\le t$. The total hidden
+drift is at most $\poly(d,t)/m$ by \eqref{eq:update}. Uniform
+RMS feature discrepancy is at most this order with a changed
+polynomial plus the feature error at the end of the first
+$L$ steps. Replacing the actual features in the readout step
+by $\psi$ costs at most the discrepancy times another polynomial
+in $d,t$. Nonexpansiveness sums these errors over the $t$ steps
+without further amplification. Taking sufficiently small
+inverse-polynomial errors in the feature steps and sufficiently
+large size thresholds closes the induction and gives the
+last line of \eqref{eq:transfer}.
+\end{proof}

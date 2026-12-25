@@ -1,0 +1,160 @@
+\section{The local geometry at a node}\label{sec:geometry}
+
+Write $|u|_p=(m^{-1}\sum_i |u_i|^p)^{1/p}$, including
+when a stack of three $m$-vectors is used. Write
+$\|u\|$ for ordinary Euclidean norm.
+For the raw inputs use the same denominator $m$ in
+$|\cdot|_p$ when $p=2$. Matrix norms will be ordinary
+operator norm and Frobenius norm. All constants in
+local estimates can be chosen independent of $T_*,K,B,J$
+for sufficiently large choices of those parameters.
+We use superscript zero for initialization.
+
+\paragraph{Four patterns.}
+By oddness all negations above the bottom can be
+moved to the bottom gates. This changes hidden signs
+only, so it suffices to analyze positive majorities
+above the bottom. At a majority node let $u$ be
+the true three child bits, including any fixed
+orientation in the bottom inputs. The vector $f_v u$
+is uniform over
+\[
+       p_0=(1,1,1),\qquad p_1=(-1,1,1),\qquad
+       p_2=(1,-1,1),\qquad p_3=(1,1,-1).
+\]
+Indeed the children are independent and balanced and
+$f_v$ is their majority. In the extension at a bottom
+node use the four antipodal pairs of patterns instead,
+again uniform. In either case denote the pattern
+index by $i(x)\in\{0,1,2,3\}$ for a local input $x$.
+
+We use the following approximation, for a sufficiently
+small absolute constant $\delta>0$. For the feature
+vectors at the start of a phase the desired bound is
+\begin{equation}\label{eq:K}
+  \left| f_v(x)f_v(y)\frac{R_v(x)^\top R_v(y)}m-
+                              Q_{i(x),i(y)}\right|\le\delta
+                      \qquad\text{for all }x,y.
+\end{equation}
+For the majority case the reference matrix is
+\[
+ Q=\begin{pmatrix}
+ 3&1&1&1\\1&3&-1&-1\\1&-1&3&-1\\1&-1&-1&3
+ \end{pmatrix}.
+\]
+It consists of the dot products of the four patterns.
+For bottom nodes in the extension use $Q=I_4$.
+
+For majority the bound holds if every child vector
+is within $e$ in RMS of its true bit times some
+fixed sign vector, for a sufficiently small constant
+$e=e(\delta)>0$. Indeed each normalized dot product
+differs from its ideal value by at most $2e$ by
+Cauchy--Schwarz. At the bottom of the plain model
+the bound holds exactly, since the orientations of
+the three bits preserve dot products.
+
+\begin{lemma}\label{lem:features}
+For any fixed $\delta>0$ we can choose the constants
+$D,G$ so that the extra bottom layers give
+\eqref{eq:K} at initialization with tolerance
+$\delta/2$ at every node with high probability.
+\end{lemma}
+\begin{proof}
+For a fixed triple take one representative of each
+antipodal pair. The empirical Gram matrix at a layer,
+normalized by $m$, has conditional expectation
+\[
+        Q'_{ij}=\E[\phi(G Z_i)\phi(G Z_j)],
+                           \qquad Z\sim N(0,Q),
+\]
+given the previous Gram matrix $Q$. Start with the
+raw triple Gram matrix divided by three.
+This follows directly from the independent Gaussian
+rows. The deterministic iteration of this map has,
+at any fixed depth, a limit as $G\to\infty$ with
+unit diagonal and entrywise recursion
+$z\mapsto (2/\pi)\arcsin z$. Indeed the Gaussian
+covariances converge inductively and sign is
+continuous away from zero. The formula for sign
+correlation follows by representing two normals
+as projections of a rotationally invariant planar
+Gaussian. This recursion strictly decreases every
+magnitude in $(0,1)$ by strict convexity of arcsine
+on the positive interval and oddness. Initial
+off-diagonal magnitudes are $1/3$. Choose $D$ and
+then $G$ so that the final deterministic entries
+are within $\delta/4$ of the identity.
+
+At fixed $D,G$ the empirical entries are within
+$\delta/4$ of the final deterministic entries except
+with probability at most $C\exp(-cm)$ per triple.
+Use Hoeffding's inequality on the independent bounded
+row products given the preceding layers. Constant
+tolerances suffice at all layers by uniform continuity
+of the expectation map on the compact set of possible
+Gram matrices. A union bound covers all groups.
+Multiplying each representative by its label preserves
+the comparison with the identity, and the signed
+vectors agree on antipodes by oddness.
+\end{proof}
+
+\paragraph{A separator.}
+In either case \eqref{eq:K} implies a vector $p$
+with $|p|_2\le C$ such that
+\begin{equation}\label{eq:sep}
+                f_v(x)\, p^\top R_v(x)/m\ge c>0
+                         \quad\text{for every }x.
+\end{equation}
+Indeed take $p=\E[f_v R_v]$. The row means of both
+reference matrices are at least $1/4$.
+
+\paragraph{Gaussian reverse vectors.}
+Use the normalized readout $a'=\sqrt m\,a$.
+At the root set $b_{\rm root}=(a')^0/\zeta$.
+For each internal child $v$ of $w$ at parent level
+$j$ set
+\begin{equation}\label{eq:b}
+              b_v=\frac{\sqrt3}{\tau_j}
+                         (A_{w,v}^0)^\top b_w,
+\end{equation}
+where $A_{w,v}$ is the block of columns corresponding
+to $v$. Thus $b_v$ depends only on initialization.
+Sufficiently large $C$ in the
+width assumption gives the following high probability
+bounds at all nodes.
+\begin{align}
+    |b_v|_2&\le2,\qquad |b_v|_4\le C',\nonumber\\
+    m^{-1}\#\{i:|b_{v,i}|\notin[T_l^{-1/4},T_l^{1/4}]\}
+                    &\le C'T_l^{-1/4},\qquad
+    m^{-1}\#\{i:1/2\le |b_{v,i}|\le2\}\ge c'>0 .
+                                            \label{eq:bsize}
+\end{align}
+Conditional on an incoming vector,
+the next entries in \eqref{eq:b} are independent normals
+of standard deviation equal to that incoming RMS.
+Each norm ratio is within $1/\log(2d)$ of one except
+with probability $C'\exp(-cm/\log^2(2d))$, by
+chi-squared tails. In fact using $1/(10\log(2d))$
+gives a total norm ratio on every path between
+$0.8$ and $1.2$, including the root, with high
+probability. For the fourth moments of independent
+standard normals, truncate the fourth powers at
+$m^{2/3}$ and use Bernstein's inequality with bounded
+eighth moments. Including the probability of any
+truncation gives failure probability at most
+$C'm\exp(-c m^{1/3})$, sufficient for a union bound. For the counts use Gaussian
+density bounds and Hoeffding's inequality with the
+indicated powers of $T_l$. Since $T_l$ is at most
+a fixed polynomial in $1/\eps$, the width assumption
+suffices. Also $m^{-1}\sum_i |b_{{\rm root},i}|$
+is within $0.01$ of $\sqrt{2/\pi}$ with high
+probability.
+
+By the same Gaussian tails and $1/4$-nets of the unit
+spheres we assume throughout that
+$\|A_v^0\|_{\op}\le C'\tau_l$ at every node, and
+all square extra filters have bounded operator norm.
+The first matrix of extra filters has norm at most
+$C'\sqrt m$, since it maps three raw signs into $m$
+channels.

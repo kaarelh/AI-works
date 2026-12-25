@@ -1,0 +1,95 @@
+\section{Why one hidden layer is exponentially expensive}
+
+We include a proof adapted from the variation estimate
+of~\cite{var}. Work with the permuted and oriented signs. Let $M=d/3$. In each bottom triple
+put one variable in a vector $X$ of length $M$ and
+the other two in a vector $Z$. Conditional on $Z$,
+the target is independent of each $X_i$ whose two
+partners agree. The remaining indices form a random
+set $A(Z)$ with independent inclusion probabilities
+$1/2$.
+
+Write $f=Y_*$ and let $P$ be orthogonal projection onto
+Fourier terms involving more than $r$ bits of $X$, with
+no restriction in $Z$. For every fixed function $v(X)$,
+Parseval and Cauchy--Schwarz give
+\[
+ \E_Z|\E_X[v\,Pf]|^2
+  \le \E_Z\sum_{\substack{J\subseteq A(Z)\\|J|>r}}
+                                \wh v(J)^2
+  \le 2^{-r-1}\|v\|_2^2 .
+\]
+Here the conditional Fourier expansion of $Pf$ uses
+only those sets, with squared norm at most one.
+A threshold of a linear form in $(X,Z)$ accepts a
+prefix of a fixed ordering of the $2^M$ possible $X$,
+with length depending on $Z$. Each prefix is the
+disjoint union of at most one dyadic interval of each
+length. For a single length, the expected maximum
+absolute correlation over all aligned dyadic intervals
+is at most $2^{-(r+1)/2}$. Indeed apply the preceding
+inequality to each interval indicator and sum the
+squares, using that the intervals partition the order.
+Summing over lengths bounds the threshold correlation
+by $(M+1)2^{-(r+1)/2}$. Decompose every activation in
+Theorem~\ref{thm:main} into its constant and its successive
+jumps times thresholds. This proves
+\[
+  \|Pf\|_2\|f-h\|_2\ \ge\
+  \|Pf\|_2^2-(M+1)2^{-(r+1)/2}\sum_j |a_j|\TV(\phi_j).
+\]
+
+It remains to show $\|Pf\|_2^2\to1$ for $r$ a small fixed
+positive fraction of $d$. Sample a Fourier subset of
+the target with probabilities given by squared coefficients.
+Starting at the root, independently choose at each
+visited gate a subset of children by that gate's squared
+Fourier coefficients. The reached leaves have exactly the
+desired law. Indeed by balance every visited child must
+contribute a nonempty subset. Thus disjointness gives
+a unique selection history for every term and its
+coefficient is the product of the gate coefficients up
+to sign. The probability that a child is selected
+equals its influence, by applying Parseval to half the
+difference under flipping that child.
+
+Let $B_l'=\prod_{j=l+1}^H q_j$, $U'_l$ be the fraction
+of its $B'_l$ level-$l$ nodes reached and $\pi_l$ the
+influence of one child at that level. For $l\ge2$,
+\[
+ \E[U'_{l-1}\mid\text{above}]=\pi_l U'_l,\qquad
+ \var(U'_{l-1}\mid\text{above})\le(1-\pi_l)/B'_l .
+\]
+This uses independence over reached nodes and that
+each selected fraction lies in $[0,1]$.
+By Lemma~\ref{lem:gate} a uniform random flip changes
+the answer with probability at least $1-O(1/\Lambda_l)$,
+by comparison with parity before and after the flip.
+For growing height the deficits are summable and the
+influences are uniformly positive at each fixed level
+by $a_l>0$ and the finite gate set. Hence
+$\E U'_1=\prod_{l=2}^H\pi_l$ stays bounded away from zero.
+Its variance is at most
+$\sum_{l=2}^H(1-\pi_l)/B'_l=o(1)$ by summability and
+$B'_l\ge2^{H-l}$. For two levels $\pi_2\to1$ gives
+the same conclusions directly. Finally the number
+of reached $X$ variables given the reached triples
+is binomial with $MU'_1$ trials and probability $1/2$.
+Thus with probability tending to one it exceeds
+$r=\lfloor c' d\rfloor$ for a fixed $c'>0$, as required.
+Taking $c<c'\log(2)/2$ proves the last claim of
+Theorem~\ref{thm:main}.
+
+\paragraph{Interpretation.}
+The construction separates two uses of the input
+distribution. Near-parity gates make many leaf variables
+matter simultaneously, which is expensive for a shallow
+sum of ridge functions. Small systematic changes to
+those gates give local correlations with the final bit,
+which attention can use to learn each grouping. The
+pair-of-keys head explicitly processes triples. A head
+with one key can also learn recursive majority by a
+related statistic~\cite{pair}, at the cost of averaging
+over the third variable. Whether the present guarantees
+extend to standard attention or to an ordinary dense
+network remains open.

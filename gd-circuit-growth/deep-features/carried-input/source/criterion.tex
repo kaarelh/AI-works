@@ -1,0 +1,116 @@
+\section{A sufficient condition on the rule}\label{sec:criterion}
+
+Take uniform independent input signs and a target
+$Y(x)\in[0,1]$. Consider a decreasing sequence
+$\Gamma_0\supseteq\cdots\supseteq\Gamma_H$ of
+groups of signed coordinate permutations. Write
+$\pp_j$ for the orbits of $\Gamma_j$, so that
+$\pp_j$ refines $\pp_{j-1}$. Assume that $\pp_0$
+has one part, $|\pp_H|\le d^{C_0}$, and $Y$ is
+constant on each part of $\pp_H$. The learner
+is given none of these groups. We use them as
+a way to check the following conditions.
+
+For each $j=1,\ldots,H$ suppose there is a function
+$Y_j$ in $[0,1]$, constant on $\pp_j$ and with
+$\E Y_j\ge c_0>0$. Assume
+\begin{enumerate}
+\item The remaining signal is spread among many
+transforms. Specifically for every real function $v$
+on the cube,
+\begin{equation}\label{eq:orbit}
+ \E_{\pi\in\Gamma_{j-1}}
+        |\E_x v(x)(Y-Y_j)(\pi x)|^2
+                  \le \zeta_d\,\E v^2
+\end{equation}
+with $\pi$ uniform and $\zeta_d$ smaller than every
+fixed inverse power of $d$.
+\item The new distinctions appear in conditional
+first moments. Within each old part, any two inputs
+$x,x'$ in different parts of $\pp_j$ satisfy
+\begin{equation}\label{eq:dist}
+ \max_{C\in\pp_{j-1}}
+   \left|\E_y Y_j(y)\I_C(y)\frac{(x-x')^\top y}{d}\right|
+                   \ge d^{-C_0}.
+\end{equation}
+The scores being compared are constant on each new
+part by symmetry. Here $x,y$ denote inputs, even
+when $Y$ is used for the label function.
+\end{enumerate}
+
+\begin{theorem}[Successive conditional correlations]\label{thm:gen}
+Under these hypotheses and at fixed $H$, for each
+fixed $A$ and suitable constants $D,B$ the positive
+claim of Theorem~\ref{thm:ex} holds, with $\pp_j$ in
+place of the list of sums. In fact the hidden vectors
+in layer $j$ after its update have within-part
+diameter $O_H(r_j)$ and between-part distance at least
+$s_j/2$ in RMS across neurons.
+
+After any $r<H$ feature steps in their scheduled
+order, including any choice of omissions, the final
+hidden representation has negligible correlation
+with $Y-Y_{r+1}$. More precisely for any prescribed
+$Q$ the RMS across neurons of these correlations
+is at most $d^{-Q}$ with probability at least
+$1-d^{-A}$, for sufficiently large polynomial width
+and sample size. The bound holds through any prescribed
+polynomial readout phase after those steps.
+\end{theorem}
+
+\begin{proof}[Application to Theorem~\ref{thm:ex}]
+Work in the oriented coordinates. Let $\Gamma_j$
+permute data bits and control bits separately within
+each of the first $j$ groups, and act by arbitrary
+signed permutations on all remaining bits. Its orbits
+specify the first $j$ pairs of sums. There are
+polynomially many at fixed $H$. Write $I_i=\I_{\{C_i=b\}}$,
+$G_i=2\I_{\{S_i\ge-2\}}-1$, $Q_i=(1-I_i)P_i$.
+Use
+\[
+     Y_j=\tfrac12\left(1+\sum_{i=1}^j
+                       \left(\prod_{h<i}Q_h\right) I_i G_i\right).
+\]
+Its mean tends to $1/2$. Conditional on the actual
+first $j-1$ groups, every Fourier term of $Y-Y_j$
+in the remaining $N$ bits contains all $k$ data bits
+of group $j$ and omits all $k$ unused bits.
+Averaging over the remaining sign flips kills cross
+terms between different sets. Averaging over permutations
+then spreads the squared coefficient mass at each degree
+$t$ uniformly over $\binom Nt\ge\binom{2k}k$ sets.
+Parseval gives \eqref{eq:orbit} with
+$\zeta_d=1/\binom{2k}k$, by Jensen over the fixed
+prefix. Extra prefix permutations preserve this bound.
+
+For \eqref{eq:dist}, take the old part on which all
+previous data sums are zero and all previous control
+sums are $2\lfloor b/2\rfloor-b$. It has inverse-polynomial
+mass by the central binomial estimate. There all the
+earlier $Q_i$ are fixed signs. For the new data bits put
+$a_k=\Pr(S_j=0)$. Then
+\[
+   \E G_j=a_k\frac{3k+2}{k+2},\qquad
+   \E[G_j x_{\rm data}]=a_k\frac{k-2}{k+2}.
+\]
+The first identity sums the masses at zero and twice
+the mass at two. The second is the probability the
+other $k-1$ signs sum to $-3$. Thus the new variable
+part of the score on this old part, evaluated on any
+input, is an inverse-polynomial nonzero multiple of
+\[
+                   S_j+\left(3+\frac{8}{k-2}\right)C_j .
+\]
+Distinct pairs differ at inverse-polynomial resolution
+since $|\Delta C_j|\le2b$ and $16b<k-2$ eventually.
+No later group contributes. This proves the positive
+claim. Finally $Y_{r+1}$ is within $O_H(k^{-1/2})$
+of the constant $1/2$ in $L^2$, and $Y$ is zero-one.
+Hence $\|Y-Y_{r+1}\|_2=1/2+o(1)$ and
+$\langle Y-Y_{r+1},Y\rangle=1/4+o(1)$.
+Testing the error against $Y-Y_{r+1}$ and using
+the last assertion of Theorem~\ref{thm:gen} proves
+the negative claim for polynomial RMS readouts.
+The proof below also bounds the trained readout by
+a polynomial throughout any such phase.
+\end{proof}

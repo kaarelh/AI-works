@@ -1,0 +1,67 @@
+\section{What the linearization misses}\label{sec:tangent}
+
+At initialization the shortcut at each node largely hides the
+identity of the inputs in each bottom group. The linearized
+network can still use separate functions of those groups, but
+it has difficulty combining the newly extracted bits.
+
+\begin{proposition}
+Take $q=3$, the first bit of each triple at the bottom and
+positive three-bit majority at every higher node. Let
+$\vartheta^0$ be initialization. Fix any $a>0$.
+At sufficiently large polynomial widths, with probability
+tending to one as $d\to\infty$, every prediction
+\[
+     F_{\vartheta^0}+\ip{\nabla F_{\vartheta^0}}{w},
+     \qquad
+     \sum_v\sqrt{m_v}\left(\|w_{a_v}\|
+             +\sum_j\|w_{W_{v,j}}\|_{\fro}\right)\le d^a
+\]
+has population mean squared error at least $1-o(1)$.
+For fixed desired accuracy the displacements during
+Theorem~\ref{thm:main} obey such a bound for some fixed $a$.
+\end{proposition}
+\begin{proof}
+The displacement assertion follows from the normalized readout
+bounds and the estimates for movement of the internal matrices.
+At initialization no node clips. Uniformly, all initial outputs
+are within negligible error of the outputs obtained by using
+shortcuts alone: use the small initial branch bound and iterate
+through $L$ levels. Likewise $C_v$ is within negligible error
+of $\beta^{p_v}$. The contribution of the internal matrices to
+any prediction in the proposition is negligible by their bounded
+local derivatives and the factor $1/\sqrt{m_v}$ in their allowed
+norm. In the readout derivatives we can replace $C_v$ and the
+child inputs by their shortcut values at negligible cost, since
+the normalized feature maps have bounded first derivatives.
+The polynomial width threshold may depend on $a$.
+
+Write $S$ for the list of sums in the bottom triples.
+Up to a uniformly negligible error, the linearized predictions
+therefore belong to the sum of the space of functions of $S$ and
+the spaces of functions of the individual triples. Indeed above
+the bottom all shortcut inputs depend only on $S$. To make the
+spaces orthogonal, subtract from each triple function its
+conditional expectation given the triple sum. The remainders are
+centered, mutually orthogonal by independence and orthogonal to
+every function of $S$.
+
+At a bottom triple the conditional mean of its target bit given
+the sum is the sum divided by three, of variance $1/3$.
+At the next level the three independent centered conditional means
+$z_1,z_2,z_3$ combine as
+$(z_1+z_2+z_3-z_1z_2z_3)/2$, by the majority formula
+and conditional independence. Their common second moment
+$r$ thus maps to $(3r+r^3)/4$. Starting at $1/3$ it tends
+to zero. Hence the squared length of the projection of the target
+onto functions of $S$ tends to zero. The sum of squared lengths
+of the remaining projections is at most
+$3^{L-1}4^{1-L}$ by \eqref{eq:conditional} applied to each bottom
+triple. This tends to zero too, proving the claim by the triangle
+inequality for distances to the target.
+\end{proof}
+
+The restriction on the norm of the linearized move matters.
+The argument discards tiny random differences, which an
+unrestricted linear predictor could amplify. It also does not
+rule out other learning algorithms on this family.

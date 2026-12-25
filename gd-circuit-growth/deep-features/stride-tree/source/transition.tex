@@ -1,0 +1,233 @@
+\section{The transition in sample size}
+
+Define a channel's random scalar
+\[
+                       A=\frac12\log n+\sum_{j=1}^L\log|c_j|.
+\]
+Call a channel a signal channel when $A>L^{1/3}$ and a noise
+channel when $A<-L^{1/3}$. All remaining channels form a transition
+group. By the central limit theorem
+\begin{equation}\label{eq:clt}
+ \pr(\text{signal})=p_L+o(1),\qquad
+ \pr(\text{noise})=1-p_L+o(1).
+\end{equation}
+Convergence of the standardized distribution functions to a
+continuous distribution is uniform, even if the standardized
+threshold varies with $L$. The probability of the transition
+group tends to zero. Also
+$\max_j|\log|c_j||\le L^{1/4}$ with probability tending to one
+by a union bound and the bounded density near zero.
+
+\subsection{Signal channels}
+
+Here $\sqrt n |C_\ell|\ge\exp(L^{1/3})$ at every level, and
+$|C_\ell|=\exp(-\lambda L+o(L))$ on the partial sum event. Thus
+the deterministic part of \eqref{eq:noise} dominates its error
+and fluctuation uniformly. The no-tie assumption gives
+$\min_{\ell,z}|b_\ell\cdot z|>0$ with a constant independent of
+the signs and $L$. Hence \eqref{eq:capture} applies. The learned
+gate at each level is
+\[
+ \sgn(C_\ell)\,h(s_\ell\odot z).
+\]
+All gates in the tree are odd. Their extra signs multiply through
+the layers, so the root gives
+\begin{equation}\label{eq:orient}
+                   \left(\prod_j\sgn c_j\right)^{L-1} f_* .
+\end{equation}
+This describes each intermediate feature up to a predictable
+sign change as well. All assertions hold outside an event of
+vanishing \emph{unconditional} probability for one channel.
+When $L$ is even the sign in \eqref{eq:orient} is a fair sign
+independent of the signal event. When $L$ is odd it is one.
+
+\subsection{Noise channels also saturate}
+
+In this case $\sqrt n |C_\ell|\le\exp(-L^{1/3}+L^{1/4})$
+on the preceding event. Also $\sqrt n\le\exp(\lambda L+o(L))$.
+We show that typically all gates of a noise channel are the
+random threshold functions
+\begin{equation}\label{eq:noisegates}
+                            z\longmapsto\sgn(\Xi_\ell\cdot z).
+\end{equation}
+For a tie in this definition choose opposite values at $z,-z$ by
+a fixed convention. The probability of needing the convention
+will tend to zero.
+
+Indeed, with high probability
+\begin{equation}\label{eq:anti}
+                    \min_{\ell,z}|\Xi_\ell\cdot z|>L^{-5}.
+\end{equation}
+For $n>L^4$, condition on the weights. Each scalar summand
+$Y Z_\ell\cdot z$ has variance $q-(C_\ell b_\ell\cdot z)^2\ge q/2$
+on the partial sum event for large $L$, and bounded third absolute
+moment since $Z_\ell\cdot z$ is a Rademacher sum of coefficient
+norm $\sqrt q$. The Berry--Esseen inequality gives small interval
+probability at most $C(L^{-5}+n^{-1/2})$ for the centered normalized
+sum. Sum over $2^q L$ choices.
+
+For $n\le L^4$ condition instead also on all samples but one.
+The last value of $Y Z_\ell\cdot z$ would have to fall in an
+interval of length at most $2\sqrt n L^{-5}$. Dropping its label
+sign covers this event by two such intervals for $Z_\ell\cdot z$.
+The largest absolute coefficient of this Rademacher sum is at
+most $\prod_{k\ne\ell}\|V_k\|_\infty$. Uniformly in $\ell$, this
+is at most $e^{-cL}$ with high probability by the law of large
+numbers, since $1/\sqrt q\le\|V_k\|_\infty<1$ almost surely.
+Apply Berry--Esseen to the independent input bits, obtaining a bound
+$C(L^{-3}+e^{-cL})$, again summable over the choices. This proves
+\eqref{eq:anti} for any positive sample sizes.
+
+It follows from \eqref{eq:noise} that after multiplication by
+$\sqrt n$, both the drift and the approximation error are
+$o(L^{-5})$ on the noise event. Thus the gates in
+\eqref{eq:noisegates} have the correct signs for the true
+gradient. The minimum unscaled magnitude is at least
+$L^{-5}/(2\sqrt n)\ge e^{-\lambda L-o(L)}$, so
+\eqref{eq:capture} applies here too.
+
+\subsection{Two channels on the same sample}
+
+It remains to control the average of the noise trees. The shared
+examples could in principle cause them all to learn the same wrong
+rule. We first record a simple overlap calculation.
+
+\begin{lemma}[Two odd trees]\label{lem:overlap}
+Two trees on the same leaves, with odd gates $a_\ell,\tilde a_\ell$
+shared across sites at each level, have absolute population
+inner product at most
+\[
+                       \prod_{\ell=1}^L k(a_\ell,\tilde a_\ell)
+\]
+where $0\le k(a,\tilde a)\le1$, with strict inequality unless
+$a=\pm\tilde a$.
+\end{lemma}
+\begin{proof}
+For an odd gate $a$ write
+$\widehat a(S)=\E[a(U)\prod_{i\in S}U_i]$. The paired child
+outputs are independent across children and each output is a
+fair sign. Thus if the overlap at the preceding level is $t$,
+the new overlap is
+$\sum_{S\ne\varnothing}\widehat a(S)\widehat{\tilde a}(S)t^{|S|}$,
+by expanding in products of bits. All degrees are odd. Its
+magnitude is at most $k(a,\tilde a)|t|$ if $k$ is the larger
+of the positive sum of coefficient products and the absolute
+negative sum. Parseval and Cauchy--Schwarz give the claim,
+including the equality condition. Start the recursion at one.
+\end{proof}
+
+\begin{lemma}[The first few noise directions]\label{lem:joint}
+Fix $K$. For two independently initialized channels trained on
+one common sample, the directions of their $2K$ vectors $\Xi_\ell$,
+$1\le\ell\le K$, converge jointly in distribution to independent
+uniform directions on the unit sphere in $\R^q$.
+\end{lemma}
+
+\begin{proof}
+This is an unconditional statement about the centered fluctuations
+in \eqref{eq:noise}. We will use it without conditioning on the
+noise event. For both channels, condition on their initial filters
+and stack the $2Kq$ linear forms $Z_{\ell i}$ into one vector
+$\mathcal Z$. Their Gram matrix is the conditional second moment
+matrix of $Y\mathcal Z$. The diagonal blocks for each level in
+one channel are $I_q$, and the off-diagonal block between two
+levels $\ell,j$ of the same channel is $V_\ell V_j^\top$, by the
+tensor formula. Cross-channel entries are bounded in absolute value by
+\[
+        \prod_{k>K}|\ip{V_k^{(1)}}{V_k^{(2)}}|,
+\]
+which tends to zero in probability by independence and the
+strictly subunit expected absolute overlap. The conditional means
+of $Y\mathcal Z$ tend to zero by \eqref{eq:product}.
+
+For $n\to\infty$ the characteristic function of the centered,
+normalized sample sum, conditional on the filters, differs by
+$o(1)$ from that of a Gaussian with the same conditional covariance.
+This follows by Taylor expansion to second order at each fixed
+frequency, with a uniform third moment bound from the fixed
+number of linear forms. Degenerate covariances cause no problem.
+
+For completeness the same conclusion holds if $n$ stays bounded.
+Conditionally, $\mathcal Z$ alone has the corresponding Gaussian
+approximation by the independent input bit expansion of its
+characteristic function. The largest coefficient tends to zero
+in probability by the bound used in \eqref{eq:anti}. To include
+$Y$ we show, at each fixed frequency $u$, that
+\[
+         \E_X[Y\sin(u^\top\mathcal Z)]\longrightarrow0
+              \quad\text{in probability}.
+\]
+If $B<1$, the Fourier weight of $Y$ in any bounded set of degrees
+tends to zero. In fact its degree generating polynomial is the
+$L$-fold iterate of
+\[
+     M(z)=\sum_S\widehat g(S)^2 z^{|S|}.
+\]
+This follows by the same paired-tree calculation starting the
+two copies on bit pairs of correlation $z$. Edge signs leave
+the squares unchanged. For $0\le z\le1/2$,
+$M(z)\le (B+(1-B)/4)z$, so the mass through any fixed degree
+$D$ is at most $2^D M^{\circ L}(1/2)=o(1)$. The sine of the
+linear combination can be approximated in $L^2$ to arbitrary
+fixed accuracy by a bounded-degree Taylor polynomial, uniformly
+over the filters. Indeed the combination is sub-Gaussian at
+bounded scale, so the RMS of a Taylor remainder of order $r$
+is at most $(C\sqrt r)^r/r!$. The polynomial has bounded
+$L^2$ norm, giving the desired conclusion by Cauchy--Schwarz.
+If $B=1$, $g$ is linear, hence a signed dictator by squaring it
+on the cube. Then $Y$ is a signed bit, whose coefficient in
+$u^\top\mathcal Z$ tends to zero. Conditioning on the other
+bits gives the conclusion by the sine Lipschitz bound.
+Since $\cos(Yt)=\cos(t)$, this proves the conditional Gaussian
+approximation of $Y\mathcal Z$ at each frequency, with errors
+vanishing in probability. It passes to bounded sample sizes
+by independence over examples. The two cases cover arbitrary
+$n$ by subsequences.
+
+Averaging the characteristic functions now gives the following
+limiting mixture. Draw the $V_\ell$ independently and uniformly
+as at initialization for the first $K$ levels in each channel.
+Use independent Gaussians in the two channels, with the
+within-channel block covariances above. In one channel these
+vectors can be written
+\begin{equation}\label{eq:mixture}
+                  R_0 V_\ell+(I-V_\ell V_\ell^\top)Z'_\ell
+\end{equation}
+where $R_0$ is a single standard normal and $Z'_\ell$ are
+independent standard Gaussian vectors, all independent of $V$.
+Conditional on $R_0$, the vectors in \eqref{eq:mixture} are
+independent across levels, rotationally invariant and nonzero
+almost surely. Hence their directions are independent and uniform,
+with this law independent of $R_0$. This proves the lemma by
+continuity away from zero.
+\end{proof}
+
+\paragraph{Finishing the learning curve.}
+Let $N_a$ be the Boolean tree of \eqref{eq:noisegates} for
+channel $a$ regardless of its type. For distinct channels the
+expected absolute overlap of their $N_a$ tends to zero. To see
+this, use Lemma~\ref{lem:overlap} for the first $K$ factors,
+bounding the remaining factors by one.
+Lemma~\ref{lem:joint} shows that the expectation of the resulting
+product tends to $\kappa_0^K$ with $\kappa_0<1$. Indeed uniform
+directions have probability zero of ties on the finite cube, and
+two independent directions have positive probability of defining
+different dictators even up to sign. Then let $K$ tend to infinity.
+This unconditional estimate implies
+\[
+ \E\left\|\frac1m\sum_a \1_{\{a\ {\rm noise}\}}N_a\right\|_2^2
+ \le \frac1m+\E|\ip{N_1}{N_2}_{L^2(X)}|\longrightarrow0 .
+\]
+All approximations to signal and noise channels have exceptional
+probability $o(1)$ per channel. Their exceptional fraction, including
+the transition group, is $o(1)$ in probability by Markov's inequality.
+Even if those channels behave arbitrarily later, their outputs are
+bounded by one. The signal indicators and signs in
+\eqref{eq:orient} depend only on independent channel initializations,
+so their signed average differs from $\1_{\{L\ {\rm odd}\}}p_L$ by
+$o(1)$ in probability, by \eqref{eq:clt} and the variance bound
+$1/m$. The uniform stability following \eqref{eq:capture} proves
+\eqref{eq:main}. For $g\ne h$ one cannot have $g=-h$ since
+$\E[(b\cdot U)g(U)]=B>0$. Lemma~\ref{lem:overlap} then makes
+the overlap of $f$ with $f_*$ exponentially small in $L$, as claimed.
+\qed

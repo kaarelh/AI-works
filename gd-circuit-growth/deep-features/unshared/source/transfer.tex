@@ -1,0 +1,144 @@
+\section{How the nonlinear network implements the circuit}
+\label{sec:transfer}
+
+For the actual network, let $\widetilde U_v(x)=H_v(x)/s$
+and let $\widetilde B_v(x)$ be the derivative of $a^\top
+H_{\rm root}$ with respect to the preactivation at $v$.
+This is the backward recursion in \eqref{eq:forward} with
+multiplication by the corresponding tanh derivatives at
+each node. The negative empirical loss gradient in $V_{vu}$
+is exactly
+\begin{equation}\label{eq:gradient}
+ \frac{s}{m\sqrt{q m_u}}\,
+       \E_n[(Y-F(X))\widetilde B_v(X)
+                      \widetilde U_u(X)^\top].
+\end{equation}
+In $a$ it is $s/m$ times the empirical average of
+$(Y-F(X))\widetilde U_{\rm root}(X)$.
+
+\subsection{Two comparisons with the linear calculation}
+
+Suppose the operator and readout bounds used for the Taylor
+error hold, with any fixed constant depending on $q$. Then
+for all inputs, at these parameters, the corresponding
+linear and nonlinear forward and backward vectors satisfy
+\begin{equation}\label{eq:tanh}
+ \|\widetilde U_v-U_v\|_*+\|\widetilde B_v-B_v\|_*
+       \le D m s^2,\qquad |F|\le D s ,
+\end{equation}
+with just the forward term at leaves. Indeed both recursions
+cost a constant per level in normalized norm, using
+$|\tanh z|\le |z|$ and $|\tanh' z|\le1$. Thus the vectors
+have norms at most $D$ in these units, and preactivation
+entries are bounded by $D\sqrt m\,s$. Replacing tanh by
+the identity or its derivative by one incurs relative
+errors at most $D m s^2$ at each layer. Propagate the
+local errors using the same operator bounds and sum over
+levels to get \eqref{eq:tanh}. The output estimate follows
+from Cauchy--Schwarz.
+
+At the first update $\eta_1 s/m=\beta$. The empirical
+average of $Y U_u(X)$ is exactly $U_u(z)$ by linearity.
+Equations~\eqref{eq:gradient} and \eqref{eq:tanh} show
+that the actual first step differs from \eqref{eq:line}
+at $\lambda=\beta$ by at most $D\beta(s+m s^2)$ in the
+forward operator norms, internal backward operator norms
+and normalized readout norm. For example, the update
+of $W_{vu}$ uses the outer product divided by $q m_u$,
+so in normalized operator norm the product costs only
+the product of normalized vector norms times a constant.
+Thus the bounded operator hypothesis persists through
+the first update, and both the initial and step-one
+predictions are bounded by $Ds$.
+
+In the gradient for step two use $U,B$ evaluated at the
+ideal linear point $\Theta(\beta)$. Replacing the actual
+operators by those of this point in a linear forward or
+backward product incurs at most $D\beta(s+m s^2)$ error
+in normalized norm by a telescoping sum. Combine with
+\eqref{eq:tanh}. For \emph{any} child signs
+$y_u\in\{-1,1\}^{m_u}$ and each parent row $i$, the
+preactivation shift from the second update, evaluated
+at these signs, equals
+\begin{equation}\label{eq:big}
+ \frac{\eta_2 s}{mq}
+ \left[
+    B_{v,i}\sum_{u\in\ch(v)}\frac{U_u(z)^\top y_u}{m_u}
+                        +O(D m^{-5/2})
+ \right].
+\end{equation}
+Multiply this whole expression by $s$ at the bottom,
+where the actual inputs are scaled signs. To check the
+error, a single coordinate of $\widetilde B_v$ costs
+at most $\sqrt m$ times its normalized norm. Pairing
+any forward vector with $y_u$ and dividing by $m_u$
+costs at most its normalized norm. The total error in
+the brackets is therefore at most
+$D\sqrt m(s+m s^2)\le D m^{-5/2}$ since $s=m^{-3}$.
+This argument is uniform on all sign inputs. If we skip
+the first update the same statement holds using $\Theta(0)$
+in place of $\Theta(\beta)$.
+
+\subsection{Saturation in every hidden layer}
+
+At the bottom, apply \eqref{eq:big} to the unscaled bits.
+The scalar sum equals the decision score
+$\sum_{i\in\ch(v)}z_i X_i$. On the margin hypothesis its
+magnitude is at least $d^{-B}$. Its output in channel $i$
+therefore has the sign of $B_{v,i}$ times $G_v(z)$.
+For the inductive step, insert the prescribed child
+values $y_u=(\sgn B_u)G_u(z)$. All children have distance
+$r_v+1$ to the root. Equation~\eqref{eq:alignment} gives
+\[
+ \sum_{u\in\ch(v)}\frac{U_u(z)^\top y_u}{m_u}
+   =\sqrt{\frac2\pi}\,
+      \frac{q^{(r_v+1)/2}\beta(L+1)}{d}
+           \sum_{u\in\ch(v)} E_u(z)G_u(z)
+                         +O(Dm^{-1/4}).
+\]
+Since $\beta=m^{-1/8}$, the leading term dominates the error
+and yields the required weighted vote. Thus each parent has
+the prescribed channel signs $(\sgn B_v)G_v(z)$.
+
+Here and below the sign conclusion means there is ample
+margin. In the brackets in \eqref{eq:big} the main term has
+magnitude at least $m^{-5/4}d^{-B}$ at the bottom, and
+at least $c_q m^{-5/4}\beta d^{-B-1}$ above the bottom,
+by \eqref{eq:min}. Both dominate the error.
+The factor in front is $m^5/q$ or $m^2/q$ at the bottom
+including the input scale. The previous matrix contributes
+at most $D\sqrt m$ on sign inputs, with an additional $s$
+at the bottom. For large enough $K$ every resulting margin
+exceeds $m^{1/2}$, with polynomially bounded parameters.
+
+\paragraph{Persistence.}
+For any pattern of target channel signs with those margins,
+the actual hidden outputs after the step all differ from
+their prescribed signs by at most $\exp(-\sqrt m)$, by
+induction from the bottom. A polynomially bounded linear
+combination of exponentially small errors is smaller than
+half the given margin. The same argument holds while each
+parameter of the hidden layers has moved by at most
+$\exp(-\sqrt m)$, and gives margins at least $0.9\sqrt m$
+for sufficiently large $d$.
+At each later step the readout obeys
+\begin{equation}\label{eq:readout}
+ a^+=\left(I-\frac1m \E_n[H H^\top]\right)a+\E_n[Y H],
+                \qquad H=H_{\rm root}.
+\end{equation}
+The subtracted matrix is positive semidefinite with trace
+at most one, so the readout norm grows by at most $\sqrt m$
+per step. Each hidden gradient contains a tanh derivative
+bounded by $4\exp(-1.8\sqrt m)$ and all other factors,
+including sums over paths, cost at most $\exp(O((\log m)^2))$
+over $O(\log m)$ layers. Consequently the sum of all
+hidden changes is below $\exp(-\sqrt m)$ through any
+fixed polynomial horizon. This closes the induction.
+
+In particular the last representation is exponentially
+close to $bG(z)$, for $b=\sgn B_{\rm root}$ satisfying
+$\|b\|^2=m$. Since the readout is polynomially bounded,
+\eqref{eq:readout} removes the old readout component along
+$b$ up to negligible error and recovers \eqref{eq:output}
+uniformly after the first such step. This proves
+Theorem~\ref{thm:criterion}. \qed

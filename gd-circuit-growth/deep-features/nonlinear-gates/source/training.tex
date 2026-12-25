@@ -1,0 +1,176 @@
+\section{One main update per block}\label{sec:training}
+
+We give the argument first with bounds on sampling
+errors and small steps specified below. We will verify
+these bounds in Section~\ref{sec:sampling}.
+All uses of a small power $d^{-A}$ below permit $A$
+to be a sufficiently large fixed constant depending on
+the architecture. The parameters $J,B$ in the theorem
+can then be chosen still larger.
+
+\paragraph{Changes outside the current block.}
+Blocks remember their parameters up to a total perturbation
+of at most $d^{-A}$ in each matrix in operator norm outside
+their main update, and the readout has the same bound in
+RMS until its fitting steps. This is the first bound we
+will use. The second is that each empirical gradient in the
+current block agrees with its population gradient up to
+$d^{-A}$ in Frobenius norm.
+Since $\Gamma_l\ge(\tau G^D\beta_*)^L$ is bounded below
+by an inverse polynomial, these errors can be made
+$o(\Gamma_l)$ uniformly.
+
+In applying Proposition~\ref{prop:gradient} we allow
+the small changes to $A_l$ and the higher parameters
+from initialization. To see this, run \eqref{eq:expand}
+with all the actual reverse products. Their differences
+from the initial ones in RMS are at most $d^{C-A}$ by
+telescoping products of $O(L)$ bounded operators, using
+the normalized norms. In each summand use the original
+$B_{j,r}$ for the fourth-moment estimate. For the difference
+use Cauchy--Schwarz with $|1-\phi'|\le1$ and
+\eqref{eq:forward}. The same forward bounds hold with
+enlarged constants since the perturbed narrow matrices
+still have operator norm $O(\tau)$. This adds
+$o(\Gamma_l)$ to the gradient errors for large $A$.
+This argument avoids a width-dependent bound on the
+largest individual derivative of a perturbed network.
+
+\subsection{Recovering a bit}
+
+Choose $\delta_0>0$ much smaller than both $e^2$ and
+$10^{-4}$, where $e$ is from Lemma~\ref{lem:kernel}.
+Apply Lemma~\ref{lem:chain} with this $\delta_0$.
+At the beginning of step $l$ assume that the inputs
+to every copy of the block satisfy \eqref{eq:pert}
+uniformly, with the same signs at each site. The
+initial step satisfies the assumption. As the $U$
+matrices of this block have so far changed by at most
+$d^{-A}$, the vote \eqref{eq:local} applies to
+$w_l=\E[f_l R_l]$. Averaging it gives
+$\|w_l\|^2/M\ge h$. By \eqref{eq:gradient},
+\begin{equation}\label{eq:error}
+     -\nabla_{A_l}\trn = m^{-1}B_l w_l^\top+E_l,\qquad
+        \|E_l\|_{\fro}\le C\sqrt\tau\,\Gamma_l .
+\end{equation}
+For small enough $\tau$, the gradient norm lies between
+$c\Gamma_l$ and $C\Gamma_l$ since the first term has
+norm between $\sqrt{Kh}\,\Gamma_l/2$ and $2\sqrt K\,\Gamma_l$.
+All constants here can be fixed independently of small
+$\tau$ for large enough $d$. Write $\alpha_l$ for the
+actual step size on $A_l$. Thus
+\begin{equation}\label{eq:alpha}
+ c T_l\le\alpha_l\Gamma_l\le C T_l.
+\end{equation}
+By \eqref{eq:ugradient} the change in each $U$ matrix
+is at most $C P\tau$ in Frobenius norm, also at step $L$.
+
+Choose $P$ large, then $\tau$ small enough that the
+resulting wide features $R_l^{\rm new}(x)$ satisfy
+\begin{equation}\label{eq:cross}
+       f_l(x)\,w_l^\top R_l^{\rm new}(x)/M\ge h/2 .
+\end{equation}
+Indeed their change in RMS from the pre-update features
+is at most $C P\tau+o(1)$ by the fixed depth of this
+block and the assumed small movements below it.
+This also applies to all later versions of the features.
+For the latter assertion, the operator norms of trained
+$A_j$ for $j<L$ are at most $C+P$, by their actual
+update length in Frobenius norm. Hence total RMS changes
+of earlier outputs after their main step are at most
+$d^{C'-A}$ by the Lipschitz bound through $O(L)$ layers.
+There is only one $A_L$ and its extra factor $L$ is
+harmless. We take $A$ larger than the resulting fixed
+powers. This reasoning applies inductively since the
+outputs below block $l$ use only earlier blocks.
+
+Let $S_l$ consist of the rows with $|B_{l,i}|\ge a_*\Gamma_l$
+and
+\[
+          \|(E_l)_{i,:}\|\le
+            \frac{a_* h\sqrt K\,\Gamma_l}{4\sqrt m}.
+\]
+It has size at least $(1-2\delta_0)m$, by
+\eqref{eq:Bsmall} and the sum of squared row errors
+in \eqref{eq:error}, taking $\tau$ small enough.
+For each $i\in S_l$ multiply the change in preactivation
+from the main matrix update by $f_l(x)\sigma_{l,i}$,
+where $\sigma_{l,i}=\sgn B_{l,i}$. By
+\eqref{eq:cross} and $\|R_l^{\rm new}(x)\|\le\sqrt M$
+the result is at least
+\[
+      \alpha_l \left(a_* K h\Gamma_l/2
+                -a_* K h\Gamma_l/4\right)\ge c_* T_l
+\]
+with $c_*>0$ independent of $P,\tau$. By the change
+from the main matrix update we mean the contribution
+$-\alpha_l(\nabla_{A_l}\trn)R_l^{\rm new}(x)$,
+using the actual new input to that matrix.
+
+The remaining preactivation, from $A_l^0$ and all small
+changes to this matrix, has RMS at most $C\tau$.
+At each input it has magnitude above $c_* T_l/2$
+on at most $C\tau^2/T_l^2$ of the rows.
+On all other rows in $S_l$ the activation differs from
+$f_l(x)\sigma_{l,i}$ by at most $2\exp(-c_* T_l)$.
+In particular,
+\begin{equation}\label{eq:recovery}
+   |H_l(x)-f_l(x)\sigma_l|_2^2
+   \le 8\delta_0+C\tau^2/T_l^2+4\exp(-2c_* T_l)
+\end{equation}
+simultaneously for all inputs and all remaining steps.
+This is below $e^2$ by taking $\delta_0$ small, then
+$P$ large, then $\tau$ small. These choices can also
+ensure that at least $99\%$ of the rows have error at
+most $0.01$ and that the RMS error is at most $0.01$.
+This closes the induction.
+
+\subsection{Prediction and final readout}
+
+The last sign vector is $\sigma_L=\sgn a^0$.
+By the law of large numbers
+$m^{-1}\sum_i|a_i^0|=\sqrt{2/\pi}+o(1)$ and $|a^0|_2\le2$
+with high probability. At step $L$ the readout is
+within $d^{-A}$ of $a^0$ in RMS. Thus \eqref{eq:recovery}
+and Cauchy--Schwarz give $f(x)F(x)\ge1/2$ everywhere.
+
+Freeze the mathematical comparison features $H=H_L$
+at this time and write $\ip{a}{H}_m=m^{-1}a^\top H$.
+There is a fixed comparison readout
+\[
+       a_i^*=\frac m{|S_L|}\sigma_{L,i}\1_{\{i\in S_L\}}
+\]
+of RMS at most two with uniform error $O(L^{-2})$.
+Indeed on $S_L$ the exceptional fraction at any input
+is $O(T_L^{-2})$ and the remaining errors are exponentially
+small in $T_L=P L$. For fixed features and the population
+loss, the readout updates at rate $m$ have the form
+\begin{equation}\label{eq:fit}
+          a^+=a+\E[(f-\ip{a}{H}_m)H] .
+\end{equation}
+This is gradient descent at rate one in the RMS inner product.
+The Hessian lies between zero and the identity since
+$|H|_2\le1$, so the update is nonexpansive.
+After $L$ steps starting at the actual step-$L$ readout
+$a^{(L)}$, the mean squared error is at most
+\[
+   \E (f-\ip{a^*}{H}_m)^2+
+                          |a^{(L)}-a^*|_2^2/L=O(1/L).
+\]
+For example, combine convexity at the preceding iterate with
+the quadratic descent inequality, telescope the squared
+distance to $a^*$, and use monotonicity of the loss.
+
+We will take the empirical error in the increment in
+\eqref{eq:fit}, evaluated at the current parameters with
+the actual features, at most $d^{-A}$ in RMS.
+The actual features remain within $d^{C'-A}$ of $H$
+in RMS uniformly by the same propagation estimate as
+above. The readout stays of RMS at most $3+L$,
+since each empirical update with features of RMS at most
+one is itself nonexpansive and moves zero by at most one.
+Consequently replacing the actual step by \eqref{eq:fit}
+costs at most $d^{C''-A}$ in RMS. Nonexpansiveness adds
+these errors over $L$ steps, and prediction incurs at most
+that error plus $(3+L)d^{C'-A}$ from feature changes.
+For large $A$ the final mean squared error is still $O(1/L)$.

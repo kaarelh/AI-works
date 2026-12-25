@@ -1,0 +1,176 @@
+\section{From a single correlation to bounded lists}\label{sec:scores}
+
+Include the bias in the kernel of the initial bank.
+\begin{align}
+ K(x,z)&=1+\tfrac1{64}\E[H_i(x)H_i(z)]=K_v(x^\top z/d),
+                                                        \label{eq:kernel}\\
+ K_v(t)&=1+\frac1{64}\left[
+ \frac{v+t}{2}+\frac{1+v}{4}\kappa\left(\frac{v+t}{1+v}\right)\right],
+ \quad \kappa(w)=\frac{\sqrt{1-w^2}+w(\pi-\arccos w)}{2\pi}.
+ \nonumber
+\end{align}
+This follows by writing $\phi(t)=(t+t_+)/2$
+and integrating the product of two positive parts
+in polar coordinates. In particular $3/4\le K\le5/4$
+by Cauchy--Schwarz. For $h=h(S)$ put
+\[
+       B_h(x)=\E_z h(S(z))K(x,z)
+\]
+where $z$ is an independent input.
+
+\subsection{Polynomials of the vote count}
+
+Let $\Lambda=\{-k,-k+2,\ldots,k\}$ and $\pi_s=\Pr(S=s)$.
+For $s\in\Lambda$ let $P_l(s)$ be the sum of all products
+of $l$ different votes when the sum is $s$. Thus
+\[
+ P_l(s)=[z^l](1+z)^{(k+s)/2}(1-z)^{(k-s)/2}.
+\]
+For fixed $l$ this is a polynomial in $k,s$ with
+rational coefficients and leading term $s^l/l!$
+as a polynomial in $s$. Its values are integers.
+Orthogonality on the votes gives
+\begin{equation}\label{eq:expansion}
+ h(s)=\sum_{l=0}^k a_l(h)P_l(s),\qquad
+ a_l(h)=\binom{k}{l}^{-1}\sum_{s\in\Lambda}\pi_s h(s)P_l(s).
+\end{equation}
+After substitution of the gates, the $l$th summand
+is precisely the Fourier component on raw bits of
+degree $rl$, by disjointness and homogeneity.
+A dot-product kernel acts by a scalar on each raw
+degree, by invariance under sign changes and
+permutations. Thus $B_h(x)$ depends only on $S(x)$,
+and we also write it as $B_h(s)$.
+
+By \eqref{eq:signal}, some $1\le l\le a$ has
+$|a_l(y)|\ge d^{-b}$. Indeed a nonempty raw
+monomial with nonzero coefficient intersects a unique
+list of gates and its coefficient is $a_l(y)$
+times a product of local coefficients of
+magnitude at most one. Set
+\[
+           \mathcal C=\{\text{level sets of }P_l
+                                     \text{ on }\Lambda\}.
+\]
+Each $C\in\mathcal C$ contains at most $l$ counts.
+Different parts give different values of the
+degree-$rl$ component, with gap at least $d^{-b}$.
+The network need not know $l$.
+
+\subsection{Distinguishing labels on short lists}
+
+For each $C\in\mathcal C$ put $h_C=y\I_C$.
+Consider any $s,t\in\Lambda$ with $y(s)=1,y(t)=0$
+and $\pi_s\ge d^{-p-2}$. Use the part $C$ containing $s$.
+We claim that at some bounded $j\ge1$,
+\begin{equation}\label{eq:list}
+            |a_j(h_C)(P_j(s)-P_j(t))|\ge d^{-B}
+\end{equation}
+for a fixed $B$. This does not require polynomial
+mass at every count in $C$.
+
+List the counts in $C$ with label one as $s_1=s,\ldots,s_u$.
+For $j\ge1$ consider the polynomial row vectors
+\[
+       R_j=(P_j(s)-P_j(t))(P_j(s_i))_{i=1}^u .
+\]
+Take the variables $k,t,s_1,\ldots,s_u$ as formal
+indeterminates. The rows generate a submodule of a
+finite free module over their rational polynomial
+ring. This module is Noetherian by the Hilbert basis
+theorem~\cite{alg}, so some initial segment through
+$J_u$ generates all the rows. Specialization at
+integer counts preserves all those identities.
+Rows beyond $k$ are zero at valid counts by the
+coefficient formula.
+
+For fixed valid counts the row span contains the
+first standard basis vector $e_1$. In fact
+$\sum_{j=1}^k R_j/\binom{k}{j}=e_1/\pi_s$ by
+\eqref{eq:expansion} applied to each point indicator.
+Thus $e_1$ is a combination of rows through $J_u$
+with polynomially bounded coefficients. Select a
+row basis and an invertible minor. Its determinant
+has magnitude at least one by integrality and
+all entries are polynomially bounded since $u,J_u$
+are bounded. Apply Cramer's rule. Pairing the
+combination with $(\pi_{s_i})_i$ gives
+\eqref{eq:list} since the result is $\pi_s$, and
+the bounded-order binomial denominators cost at
+most a polynomial.
+
+\subsection{Avoiding cancellations in the kernel}
+
+With probability at least $1-d^{-p-3}$ over $v$
+there is an inverse polynomial $\Delta$ with both
+of the following properties:
+\begin{align}
+ |B_y(s)-B_y(t)|&\ge \Delta
+                  &&(s,t\text{ in different parts}),\label{eq:firstsep}\\
+ |B_{h_C}(s)-B_{h_C}(t)|&\ge\Delta
+    &&(s,t,C\text{ as in \eqref{eq:list}}).\label{eq:secondsep}
+\end{align}
+The exponent for $\Delta$ can be fixed in advance.
+
+Here are the details of the analytic estimate, as in
+the kernel argument of~\cite{votes}. Take any one
+of these scores and write $\delta$ for differencing
+at the two inputs. For the moments
+\[
+        M_j(x)=\E_z h(S(z))(x^\top z/d)^j
+\]
+some fixed-order difference has inverse-polynomial
+size, by the preceding raw degree gaps. Indeed,
+expanding the power and reducing repeated signs
+gives a triangular transform of Fourier components
+through order $j$ with leading coefficient $j!/d^j$
+and bounded other coefficients. Its inverse to any
+fixed order costs only a polynomial. Also $\delta M_0=0$.
+
+Write $b_j(v)$ for the Taylor coefficients of $K_v$
+at zero. For any fixed $N$,
+\[
+       \delta B_h=\sum_{j=1}^N b_j(v)\delta M_j+
+                                        O_N(d^{-(N+1)/2}).
+\]
+The bound holds with any fixed number of derivatives
+in $v$, with constants depending on that number.
+Indeed the inner product divided by $d$ has moments
+of absolute order $j$ bounded by $C_j d^{-j/2}$
+and exponentially small probability outside
+$[-1/2,1/2]$. Near $t=1$ use that $\kappa(1-z)$
+is affine plus $z^{3/2}$ times an analytic function
+near zero, by integrating $\kappa''$. Thus the
+$v$ derivatives remain uniformly bounded.
+
+The real analytic functions $b_1,\ldots,b_N$ are linearly
+independent on $[1,2]$. For $j\ge2$ they are nonzero
+constant multiples of
+$(1-w)^{j-1}\kappa^{(j)}(w)$ at $w=v/(1+v)$.
+On analytic continuation to $-1<w<1$, these have
+distinct orders of divergence at $-1$, whereas $b_1$
+is bounded and nonzero as a function. Choose $N$
+large enough that division by $\max_{1\le j\le N}
+|\delta M_j|$ makes the remainder tend to zero in
+every fixed derivative. By analyticity and compactness
+of the normalized coefficient vectors and variance
+interval, at each point a derivative of the normalized
+main sum through some fixed order $D\ge1$ has magnitude
+bounded below by a fixed positive constant. This holds
+also with the remainder for large $d$. By the next
+derivative bound one can use a bounded number of
+intervals on each of which one derivative has this
+property.
+
+The set where the normalized expression has magnitude
+below $\xi$ thus has length $O(\xi^{1/D})$. Indeed,
+on an interval with derivative of order $i>0$
+bounded away from zero, a set of length $s_*$ contains
+$i+1$ points spaced at least $s_*/(3i)$ apart by
+successive deletions. Apply the divided difference
+formula there. For a zeroth derivative the claim
+is immediate. Taking $\xi$ sufficiently small inverse
+polynomial and a union bound over the polynomially
+many pairs and parts proves \eqref{eq:firstsep}
+and \eqref{eq:secondsep}. This argument is for an
+arbitrary fixed target before the draw of $v$.

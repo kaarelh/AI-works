@@ -1,0 +1,89 @@
+\section{Fitting on the same observations}\label{sec:fit}
+
+Fix a feature step count $t$ from the deterministic list $0,\ldots,N$. Use $H(x)=h_{L,t}(x)$ of
+the reference when $t\ge1$, and $H=0$ when $t=0$. For
+the actual parameters put $q=\eta a$. Then $F=\ip q{h_L}$
+and the exact fitting step for $q$ is
+\[
+                  q^+=q+\alpha\E_n[(Y-\ip q{h_L})h_L].
+\]
+Compare to this step with $h_L$ replaced by $H$, starting
+at the same effective readout. For $t\ge1$ there is a
+polynomial RMS readout on $H$ representing
+$f_*=\E[Y\mid\PP_t]$ by the Gram lower bound in
+Proposition~\ref{prop:reference}. Indeed solve the Gram
+system and combine the columns with its solution.
+For $t=0$ the target conditional mean is zero.
+
+Choose $\alpha=k^{-U}$ small enough for the comparison
+step to be nonexpansive in RMS. This is possible since
+the covariance $\E_n[H H^\top/m]$ is positive semidefinite
+with polynomially bounded norm by the uniform RMS bound
+on $H$. Take $\alpha$ at most the reciprocal of this
+deterministic norm bound. Over any polynomial deadline
+the comparison readout stays in a polynomial RMS ball by
+summing the additive term. Its empirical MSE after $J_0$
+steps is at most that of any comparator plus the initial
+squared RMS distance to the comparator divided by
+$\alpha J_0$. Indeed for the empirical half squared loss
+$\mathcal L$ in this metric, smooth descent gives
+$\mathcal L(q^+)\le\mathcal L(q)-(\alpha/2)
+\|\nabla\mathcal L(q)\|_m^2$.
+Expanding squared distances to a fixed comparator and
+using convexity gives a telescoping upper bound on the
+sum of the excess losses at the updated iterates.
+Apply monotonicity at the last iterate.
+
+Uniformly on the indicated ball the empirical and population
+MSE on $H$ agree to any prescribed inverse-polynomial
+accuracy. Conditional on initialization use the expected
+squared errors of sample averages of $Y^2,YH,HH^\top/m$
+in absolute, RMS and Frobenius norms respectively.
+They are bounded by polynomials in $k$ divided by $n$.
+Use Markov's inequality and Cauchy--Schwarz in the quadratic
+loss expansion. This applies also to sample-dependent
+readouts. The population MSE of every comparison predictor
+is exactly $R_t$ plus its squared $L^2$ distance from $f_*$,
+since it is constant on $\PP_t$. Thus a predetermined
+$\lceil k^J\rceil$ fitting steps suffice to meet any
+inverse-polynomial accuracy for both conclusions.
+The norm and deadline bounds here are independent of $1/\eta$.
+
+\paragraph{Unit rates on the hidden layers.}
+Consider the actual fit through the larger of this deadline
+and $\lceil k^Q\rceil$. While its effective readout is within
+one in RMS of the comparison and the normalized hidden
+parameters within one of their starting values in RMS row
+norm, all forward $L^2$ norms for both input laws are
+polynomial by \eqref{eq:cov}. So are the uniform RMS norms
+of the backward columns computed with $q$ in place of $a$.
+At unit rates the exact updates for $C_1,c_j$ are the
+first two formulas in \eqref{eq:update} with this replacement
+and prefactor $1/(\eta^2dm)$. For $W_j$, $j\ge2$, replace
+$\tau$ by $1/m$ and again use $q$. Thus each hidden movement
+in RMS row norm is bounded by a polynomial in $k,1/\eta$
+divided by $m$, using \eqref{eq:cov} and Cauchy--Schwarz.
+
+Summing these errors at sufficient widths gives arbitrarily
+small additional $L^2$ movement of the features. At the
+start we already have the comparison from
+Section~\ref{sec:transfer}, including the small initial
+columns when $t=0$. Therefore at every step the error of
+the actual readout update relative to the comparison map
+at the current point is arbitrarily small in RMS, by
+Cauchy--Schwarz in the empirical measure. Nonexpansiveness
+sums these errors. With the accuracies set sufficiently
+fine there is no first exit, and the actual predictions
+agree in test $L^2$ to the required precision, by the
+same bounds with the population measure.
+
+Choose the comparison accuracy first, then the feature
+tolerances for these deadlines, then $\eta,d,m,n$ in the
+order described in Section~\ref{sec:transfer}. The finitely
+many failure budgets can be made to sum to at most $k^{-A}$.
+The normalized parameter bounds, the factors $\eta\sqrt d$
+on $C_1,c_j$, and the readout bound divided by $\eta$ show
+also that the displacement in $\|\cdot\|_*$ used in
+Section~\ref{sec:example} is polynomial in $d$. This proves
+Theorem~\ref{thm:main}.
+\qed

@@ -1,0 +1,122 @@
+\section{The population gradient during a phase}
+\label{sec:gradient}
+
+Fix a level $l$. Let $\loss$ be population half
+squared loss. For a node $v$ at this level and a
+matrix $A$ with input features $R_v$ define
+\begin{equation}\label{eq:local}
+   P_v(A,R_v)=\frac1m\E\left[
+     f_v\big(b_v\odot\phi'(A R_v)\big) R_v^\top\right].
+\end{equation}
+The expectation uses only the input bits below $v$.
+All hidden vectors have entries bounded by one and
+$|R_v|_2\le\sqrt3$.
+
+We use $N^{-M_0}$ for an error of arbitrarily small
+inverse polynomial order, with $M_0$ fixed sufficiently
+large after the other constants except $J$ and the
+sample exponent. Section~\ref{sec:finite} ensures
+that all inactive movements and sampling discrepancies
+are small enough to attain these bounds.
+
+\begin{lemma}\label{lem:grad}
+Suppose all matrices above level $l$ and the readout
+are still at initialization, up to sufficiently small
+inverse polynomial changes. Then uniformly over
+all active and lower parameters,
+\begin{equation}\label{eq:main}
+  \left\|-\nabla_{A_v}\loss
+               -\Gamma_l P_v(A_v,R_v)\right\|_{\fro}
+      \le C\Gamma_l\big(\sqrt\tau\,\one_{\{l<L\}}+\zeta
+                                      +N^{-M_0}\big).
+\end{equation}
+In particular $\|P_v\|_{\fro}\le C$.
+\end{lemma}
+
+\begin{proof}
+The norm bound follows by Cauchy--Schwarz and
+\eqref{eq:bsize}. First take the upper arrays exactly
+at initialization. Vary $A_v$ in a direction $D$
+of Frobenius norm one and write a dot for the
+directional derivative.
+Let $w_j$ be the ancestor at level $j$ on the
+unique path from $v$ to the root, including $w_l=v$.
+Write $z_j=A_{w_j}R_{w_j}$. The derivative at $v$ is
+$\dot H_v=\phi'(z_l)\odot (D R_v)$.
+At each higher node separate the derivative of tanh
+into one and the difference from one, passing the
+linear part back along the path. This gives exactly
+\begin{align}
+   \E[f\dot F]
+     ={}&\Gamma_l\ip{P_v(A_v,R_v)}{D}_{\fro}\nonumber\\
+     &+\sum_{j=l+1}^L\frac{\Gamma_j}{m}\,
+       \E\left[f_{w_j}\,b_{w_j}^\top
+           \big((\phi'(z_j)-1)\odot\dot z_j\big)\right].
+                                                  \label{eq:expand}
+\end{align}
+Indeed a function supported on the descendant bits of
+$w_j$ sees the conditional mean of the label
+$2^{-(L-j)} f_{w_j}$, since an upper majority passes
+a singleton coefficient $1/2$. The reverse products
+of matrices above $w_j$ give exactly the other factors
+in $\Gamma_j b_{w_j}$ by \eqref{eq:b}.
+
+Put $Q_{l,j}=\prod_{s=l+1}^j\tau_s$.
+The upper norm bounds, $|\phi(t)|\le |t|$,
+and the uniform bound on all outputs at level $l$
+give, at $p=j-l\ge1$,
+\begin{equation}\label{eq:uppernorm}
+       |z_j|_2+|\dot z_j|_2\le C_0^p Q_{l,j}
+\end{equation}
+for a fixed $C_0$. The same forward bound holds
+for all nodes above the active level. Stacking
+children costs at most $\sqrt3$ per layer. At $v$,
+$|\dot H_v|_2\le\sqrt3$.
+Since $|1-\phi'(t)|^4\le |t|^2$, H\"older's
+inequality and \eqref{eq:bsize} bound the absolute
+value of the $j$th summand by
+\[
+       C\Gamma_j |z_j|_{2,\max}^{1/2}|\dot z_j|_{2,\max}
+       \le C\Gamma_l (2\sqrt3 C_0^{3/2}\sqrt\tau)^p .
+\]
+The extra subscript denotes a maximum over inputs.
+For small $\tau$ this sums to at most
+$C\sqrt\tau\,\Gamma_l$ and the sum is empty at
+the root. Moreover $|F|+|\dot F|\le C\zeta C_0^{L-l}Q_{l,L}$
+at each input, interpreting the empty product as one.
+Thus $|\E[F\dot F]|\le C\zeta\Gamma_l$.
+
+For perturbed upper arrays the exact expansion takes
+the corresponding actual reverse products. A perturbation
+of size $N^{-M_1}$ per array changes each product in
+RMS by at most $N^{C'-M_1}$, by telescoping at most
+$L$ factors of bounded norm. The readout uses $a'$
+in RMS, equivalent to $a$ in Euclidean norm.
+For these differences use Cauchy--Schwarz with
+$|1-\phi'|\le1$ and \eqref{eq:uppernorm}, whose
+constants can absorb the small changes. Since all
+$\Gamma_j$ are inverse polynomial or larger, the
+extra error is at most $N^{-M_0}\Gamma_l$ for
+large enough $M_1$. Take the supremum over $D$ to
+conclude.
+\end{proof}
+
+\paragraph{Continuity without a width penalty.}
+For two matrices and input feature functions write
+$r=\sup_x |R(x)-\widetilde R(x)|_2$. Then
+\begin{equation}\label{eq:continuity}
+ \|P_v(A,R)-P_v(\widetilde A,\widetilde R)\|_{\fro}
+  \le C r+C\big(\|A-\widetilde A\|_{\fro}
+                           +\|A\|_{\op}r\big)^{1/2}.
+\end{equation}
+Indeed changing the last factor in \eqref{eq:local}
+costs $Cr$. In the other factor the RMS change in
+the derivative times $b_v$ costs at most
+$C |b_v|_4 |A R-\widetilde A\widetilde R|_2^{1/2}$
+by boundedness and Lipschitz continuity of $\phi'$.
+Apply \eqref{eq:bsize}. In particular we can use
+the features at the start of the phase in
+\eqref{eq:main} throughout that phase, at another
+arbitrarily small inverse polynomial cost, if the
+matrix norm is polynomial and the feature changes
+sufficiently small.

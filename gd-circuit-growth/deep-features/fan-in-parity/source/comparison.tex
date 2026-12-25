@@ -1,0 +1,153 @@
+\section{Following a trajectory with zero labels}
+
+Use a bar for the reference run
+\begin{equation}\label{eq:ref}
+       \barT_0=\theta_0,\qquad
+       \barT_{j+1}=\barT_j-\eta_j\nabla L_0(\barT_j),
+       \qquad L_0(\theta)=\tfrac12\E_X F_\theta(X)^2.
+\end{equation}
+This run is independent of the sample. Write
+$\Fbar_j=F_{\barT_j}$, and write $\theta_j$ for the
+state trained on the empirical half squared loss $L_n$
+with labels $f$.
+
+\subsection{Population descent on the reference objective}
+
+On $\Gcal$ and throughout $\mathcal B$ we have
+$\|F_\theta\|_2\le C m^{-.46}$ by the Jacobian bound.
+Thus
+\[
+  D^2 L_0=J_\theta^*J_\theta+\E_X F_\theta(X)D^2 F_\theta(X)
+\]
+has bounded operator norm, with the second term at most
+$C m^{-.46+.07}$.
+Take $\eta_*(H)$ smaller than the reciprocal of a fixed
+upper bound for this norm. Then for all $j\le T$,
+\begin{equation}\label{eq:refbound}
+          \|\Fbar_j\|_2\le m^{-.49},\qquad
+          \|\barT_j-\theta_0\|\le C j m^{-.49}.
+\end{equation}
+Indeed as long as the output bound holds, the gradient
+has norm at most $C m^{-.49}$ by the Jacobian estimate.
+The sum of the step lengths through $T$ is therefore
+at most $C m^{-.48}$, so the next segment stays in
+$\mathcal B$. Taylor's inequality then gives descent,
+closing the induction.
+
+\subsection{What symmetry says about derivatives}
+
+Let $\pi$ be uniform among signed permutations of the
+$d$ coordinates. For any vector-valued statistic $Q(x)$
+on the cube, with its range given a Hilbert norm,
+\begin{equation}\label{eq:sym}
+   \E_\pi\|\E_X f(\pi X) Q(X)\|^2
+                          \le R^{-1}\E_X\|Q(X)\|^2 .
+\end{equation}
+Indeed expand both functions in products of input
+coordinates. Averaging over sign flips kills the
+cross terms between different sets. Averaging over
+permutations then replaces each squared coefficient
+of $f$ by the average at that degree, at most $R^{-1}$.
+Parseval proves the bound.
+
+A signed permutation of the inputs can be absorbed
+orthogonally into $W$ and preserves the law of
+initialization. It commutes with the update in
+\eqref{eq:ref} because the population distribution
+is invariant. For a fixed $j$ take $Q$ to be
+$\nabla F_{\barT_j}$ or $D^2 F_{\barT_j}$ with the
+gradient or Hilbert--Schmidt norm respectively.
+Both norms are unchanged by the induced orthogonal
+transformation of parameter coordinates. Thus on the
+invariant event $\Gcal$, averaging over initialization
+allows us to insert $\pi$ in \eqref{eq:sym}. We obtain
+\begin{align}
+ \E_{\theta_0}\left[\1_{\Gcal}
+       \|\E_X f(X)\nabla F_{\barT_j}(X)\|^2\right]&\le Cd/R,\nonumber\\
+ \E_{\theta_0}\left[\1_{\Gcal}
+       \|\E_X f(X)D^2 F_{\barT_j}(X)\|_{\HS}^2\right]
+                  &\le C m^{1.14}/R .\label{eq:target}
+\end{align}
+The second estimate is useful precisely because the
+statistic is evaluated on a trajectory independent
+of the target.
+
+\subsection{The reused sample}
+
+With probability tending to one $\|\Emp XX^\top\|_{\op}
+\le2$ by subgaussian tails on fixed directions and a
+$1/4$-net, since $n\gg d$. On $\Gcal$, condition on
+the entire reference trajectory. The expected squared
+discrepancies between sample and population means of
+\[
+   (F_{\barT_j}-f)\nabla F_{\barT_j},\qquad
+                         f D^2 F_{\barT_j}
+\]
+are at most $Cd/n$ and $C m^{1.14}/n$ respectively,
+using \eqref{eq:der}, \eqref{eq:HS} and
+\eqref{eq:refbound}. Also the conditional expectation
+of $\Emp \Fbar_j^2$ is at most $m^{-.98}$.
+Together with \eqref{eq:target}, Markov's inequality
+and a union bound over $j\le T$ give, with probability
+tending to one,
+\begin{align}
+  \|\nabla L_n(\barT_j)-\nabla L_0(\barT_j)\|
+        &\le m^{-.70},\nonumber\\
+  \|\Emp f D^2 F_{\barT_j}\|_{\op}
+        &\le m^{-.10},\qquad
+       (\Emp\Fbar_j^2)^{1/2}\le m^{-.45}.
+                                              \label{eq:finite}
+\end{align}
+For example the failure bound for the first estimate
+on $\Gcal$ is at most
+$C(T+1)m^{1.40}d(1/n+1/R)=o(1)$.
+For the Hessian use operator norm at most
+Hilbert--Schmidt norm, giving at most
+$C(T+1)m^{.20+1.14}(1/n+1/R)=o(1)$.
+All sample averages are concentrated at the reference
+states. Conditioning on a trajectory trained on these
+same examples would not give this independence.
+
+\subsection{Why the differences do not amplify}
+
+Fix $j<T$ and work within distance $m^{-.64}$ of
+$\barT_j$. This ball lies inside $\mathcal B$ by
+\eqref{eq:refbound}. Here the empirical RMS of the
+output is at most $2m^{-.45}$ by \eqref{eq:finite}
+and the empirical Jacobian bound. The Hessian is
+\[
+   D^2 L_n
+   =J_{\theta,n}^*J_{\theta,n}
+       +\Emp F_\theta D^2 F_\theta-\Emp f D^2 F_\theta ,
+\]
+where the subscript $n$ uses empirical RMS.
+The first term is positive semidefinite with norm
+bounded by a constant. The middle term is bounded
+in norm by $C m^{-.45+.07}$. For the last term, the
+change from its value at $\barT_j$ has norm at most
+$C m^{.575-.64}$ by the third derivative bound.
+Thus every eigenvalue is in
+$[-m^{-.05},C]$ for all sufficiently large $d$.
+Decrease $\eta_*(H)$ if necessary so that
+$\eta_* C\le1$.
+
+Consequently the empirical update is Lipschitz on
+the small ball with constant at most
+$1+\eta_j m^{-.05}$, by integrating its derivative
+along segments. Using \eqref{eq:finite} to change
+the empirical update to the reference one at the
+center yields
+\[
+   \|\theta_{j+1}-\barT_{j+1}\|
+    \le (1+\eta_j m^{-.05})\|\theta_j-\barT_j\|
+                              +\eta_j m^{-.70}.
+\]
+Since $T m^{-.05}=o(1)$, induction from zero discrepancy
+keeps this distance at most $C T m^{-.70}\le C m^{-.69}$
+and hence inside the required neighborhood. Applying
+the population Jacobian bound gives
+\begin{equation}\label{eq:pred}
+             \max_{j\le T}\|F_j-\Fbar_j\|_2\le C m^{-.69}.
+\end{equation}
+This proves the numerical assertions in \eqref{eq:res}
+by \eqref{eq:refbound}.

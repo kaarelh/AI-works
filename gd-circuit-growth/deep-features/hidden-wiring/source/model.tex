@@ -1,0 +1,135 @@
+\section{Local lookup tables with learned routing}\label{sec:model}
+
+At each layer there is one position per input coordinate.
+Position $i$ considers every subset $J\subseteq[d]$ of
+size $q$ containing $i$. Write $\cJ_i$ for this collection,
+$M=\binom{d-1}{q-1}$ and $b=2^q$. Order the entries of
+each $J$ once and for all. At a position in a layer the
+trainable parameters are $M$ real tables $w_J$, with
+one entry $w_{Js}$ for each $s\in\{-1,1\}^q$.
+Different layers and positions use separate parameters.
+For input $z\in[-1,1]^d$ to the layer put
+\begin{align}
+ L_s(z_J)&=\max(0,\langle s,z_J\rangle-q+1),&
+ v_J(z)&=\sum_s w_{Js}L_s(z_J),\label{eq:table}\\
+ p_J&=\frac{\exp(\|w_J\|_1)}
+                {\sum_{K\in\cJ_i}\exp(\|w_K\|_1)},&
+ z_i^+&=\clip\left(rz_i+\sum_{J\in\cJ_i}p_Jv_J(z)\right).
+ \label{eq:routing}
+\end{align}
+Here $0<r\le1/8$ is fixed and
+$\clip(u)=\max(-1,\min(u,1))$. On sign inputs each ReLU in
+\eqref{eq:table} checks for one exact pattern, so $v_J$
+is just a lookup. In a neighborhood of the box
+$\|z\|_\infty\le1/2$ all these ReLUs vanish, since $q\ge3$.
+The softmax uses the sum of the magnitudes in a table as
+its score. This choice makes the score after a gradient
+step estimate how well the corresponding group predicts
+the label. The connection $rz_i$ lets an upper layer
+transmit a gradient even when all its tables are inactive.
+
+Start with $z^0=x$, apply $H$ layers, and predict
+$F=d^{-1}\sum_i z_i^H$. All training labels are given at
+this one output. Apply simultaneous gradient descent on
+the empirical mean of $(F-Y)^2/2$ with no resets, auxiliary
+losses or gradient masks. We use the ordinary derivative
+away from corners and zero at the corners of the ReLU,
+clip and absolute value. With probability one no initial
+table entry is zero. The proof will keep the trainable
+part of the computation away from problematic corners.
+
+\subsection{A criterion for any target}
+
+Here $d,H$ need not satisfy $d=q^H$. The law of $(X,Y)$
+can be any distribution on input and label signs. Let
+$Z^0=X$. Given the sign vector $Z=Z^{l-1}$, write
+$\bar Z=d^{-1}\sum_i Z_i$ and form for each group
+\begin{align}
+ c_{lJs}&=\E[(Y-r^{H-l+1}\bar Z)\ind_{\{Z_J=s\}}],&
+ V_{lJ}&=\sum_s |c_{lJs}| .\label{eq:pop}
+\end{align}
+Without the residual correction, $V_{lJ}$ is the largest
+correlation of the label with a Boolean function of the group.
+The correction accounts for the prediction already made when
+the current layer is reached. At each position $i$ select
+a group in $\cJ_i$ of largest $V_{lJ}$ and use
+$Z_i^l=\sg(c_{lJ,Z_J})$.
+
+Assume the following separation with $0<\Delta\le1$ at each
+position in each layer. There is a nonempty set of good groups
+such that every good score exceeds every outside score by at
+least $\Delta$. On each occurring pattern of a good group the
+coefficient has magnitude at least $\Delta$. All good groups
+give the same sign prediction on the input support. This allows
+ties between interchangeable copies and, more generally, near
+ties with the same prediction. If all groups are good, only
+the pattern and agreement conditions are needed.
+
+\begin{theorem}[Successive local predictions]\label{thm:general}
+Initialize entries independently as $N(0,\tau^2)$. For
+$0<\delta<1/2$ it suffices that
+\begin{align}
+ \tau\sqrt{2\log(4H d M b/\delta)}&\le\Delta/(10^4 b),\label{eq:init}\\
+ n&\ge C b^2 \Delta^{-2}\log(4H d M b/\delta),\label{eq:sample}\\
+ \eta&\ge 100 d M r^{1-H}\Delta^{-1}
+                   \log(100M/\Delta) .\label{eq:rate}
+\end{align}
+Here $C$ is an absolute constant and $\eta$ is the common
+step size. With probability at least $1-\delta$ the first
+$l$ layers have exactly their specified sign outputs after
+$l$ steps, for every $l\le H$. Each updated softmax assigns
+mass at most $\Delta/100$ outside its good groups.
+The predictor after $H$ steps is $\overline{Z^H}$ and
+remains there. In particular, for deterministic labels,
+vanishing test MSE at this deadline is equivalent to a
+vanishing expected fraction of wrong final positions.
+\end{theorem}
+
+\begin{proof}
+Write $u=\Delta/(10^4 b)$. A Gaussian tail bound makes all
+initial entries at most $u$ in absolute value except with
+probability $\delta/2$. Hoeffding and a union bound make all
+empirical averages in \eqref{eq:pop} accurate to $u$ except
+with probability $\delta/2$. The averages use the fixed
+population circuit, so no new sample is needed at later steps.
+
+Suppose the first $l-1$ layers are saturated as prescribed,
+and all others are at initialization. Layer $l$ sees signs.
+For it $|v_J|\le u$ and $|V(z)|\le u$, where
+$V(z)=\sum_J p_Jv_J(z)$ at the given position. The output
+of this layer has magnitude at most $r+u<1/2$. Every higher
+layer is therefore exactly multiplication by $r$, with
+zero parameter gradients. Lower layers have zero gradients
+because of saturation. The current prediction differs from
+$r^{H-l+1}\bar Z$ by at most $u$. The derivative of $V$ is
+\begin{equation}\label{eq:gradient}
+ \partial_{w_{Js}} V=p_J\left(\ind_{\{Z_J=s\}}
+              + \sg(w_{Js})(v_J-V)\right).
+\end{equation}
+Put $D_l=\eta r^{H-l}/(dM)$. Since $|Mp_J-1|\le 2bu$,
+the post-update tables obey
+\begin{equation}\label{eq:close}
+          \max_{J}\sum_s |w_{Js}^+/D_l-c_{lJs}|
+                   \le \Delta/50.
+\end{equation}
+For clarity, the error \emph{summed over the $b$ patterns}
+from $Mp_J-1$ is at most $4bu$, since the indicator terms
+have disjoint supports and $|Y-F|\le2$. The remaining errors
+summed over patterns are at most
+$bu/D_l+bu+bu+8bu$, from initialization, sampling, current
+prediction and the second term of \eqref{eq:gradient}.
+Thus the total error in each table is at most $\Delta/50$,
+which suffices for the proof.
+The norm difference between a good and a bad table is at
+least $D_l\Delta/2$. Thus the softmax mass on bad groups is
+at most $M e^{-D_l\Delta/2}\le\Delta/100$. Each good entry
+used on an input has magnitude at least $0.9D_l\Delta$
+and the desired sign. Every other entry has magnitude at most
+$3D_l$. Consequently the mixture has the desired sign with
+magnitude at least $0.8D_l\Delta>2$. The residual cannot
+change its clipped output, so this layer is now permanently
+saturated. This proves the induction. If the fraction of
+wrong positions is $e(x)$, the squared error of the average
+is $4e(x)^2$. The last assertion follows from
+$(\E e)^2\le\E e^2\le\E e$.
+\end{proof}

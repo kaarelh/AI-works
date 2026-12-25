@@ -1,0 +1,104 @@
+\section{Separating bounded lists when degrees mix}
+
+\begin{lemma}\label{list}
+Under condition 1 of Theorem~\ref{votes}, there
+is a partition of the count vectors into parts of
+bounded size such that any two types in different
+parts differ by at least an inverse polynomial in
+some $\Pi_jY$ with $j$ bounded.
+\end{lemma}
+\begin{proof}
+First suppose that for some $1\le l\le a$,
+$|a_l|\ge d^{-B}$ and $a_i=0$ for $1\le i<l$.
+Regard the right sides of \eqref{eq:votes} at
+$j=rl$ as polynomials $F_r$ in formal variables
+$S_1,\ldots,S_q$. Use the indicated out-of-range
+terms without dropping them. This does not change
+their values at valid counts. In particular the
+term indexed by $\alpha=l e_r$ is present even
+if $k_r<l$.
+
+\paragraph{A choice of weights.}
+Take integers $B_0>q^2$ and $A_0>B_0+q^2$.
+Assign variable $S_i$ the positive integer weight
+\[
+                         W_i=A_0 i-B_0-i^2 .
+\]
+The unique term of highest weighted degree in
+$F_r$ is $a_l S_r^l/l!$. To prove this, for a
+multi-index with $w(\alpha)=rl$ and $h=|\alpha|\ge l$,
+the weight of its leading monomial is
+\[
+       A_0 rl-B_0 h-\sum_i i^2\alpha_i
+                    \ \le\ A_0 rl-B_0 h-(rl)^2/h .
+\]
+The right side is strictly decreasing for $h\ge l$
+since $B_0>q^2$. At $h=l$, equality requires
+all selected indices to be $r$. Lower monomials
+of any $P_\alpha$ have strictly smaller weight.
+This proves the claim.
+
+\paragraph{Quantitative bound on near coincidences.}
+Write $D=l^q$. There cannot be $D+1$ distinct
+valid count vectors whose lists of values $(F_r)_r$
+all lie within $d^{-C}$ in maximum norm of one
+common list $b$ of attained values, for a sufficiently
+large constant $C=C(B,q,a)$. To see this, reduce
+a polynomial of degree at most $D$ by the rules
+\[
+  S_r^l=\frac{l!}{a_l}
+      \left(b_r-\left(F_r-\frac{a_l}{l!}S_r^l\right)\right)
+              +\frac{l!}{a_l}(F_r-b_r).
+\]
+Set aside the last summand as an error each time.
+On the remaining monomials this strictly lowers
+the integer weight, so the number of operations
+is bounded in terms of $q,a$ alone. All fixed-order
+coefficients have polynomial bounds, including the
+reciprocal of $a_l$. Thus any initial polynomial
+with coefficients bounded by $(2d+2)^D$ is
+represented on these points up to $\poly(d)d^{-C}$
+by a linear combination of the $D$ monomials
+$\prod_i S_i^{\alpha_i}$ with $0\le\alpha_i<l$.
+Here the error estimate follows by keeping the
+multipliers of the discarded terms as polynomials
+of bounded degree, evaluated on coordinates of
+magnitude at most $d$.
+
+For each of the $D+1$ points construct a polynomial
+equal to one there and zero at the others. For each
+other point use one coordinate where they differ
+and multiply the corresponding linear factors,
+normalized to one at the chosen point. All nonzero
+denominators have magnitude at least one by
+integrality. The resulting degree-$D$ polynomials
+obey the coefficient bound above. Taking $C$ large
+enough, the identity matrix of size $D+1$ would
+be approximated entrywise to better than
+$1/(2(D+1))$ by a matrix of rank at most $D$,
+impossible by the operator norm bound.
+
+\paragraph{Small preceding coefficients.}
+For arbitrary coefficients start at any $l\le a$
+with $|a_l|\ge d^{-b}$ and put $B=b$. Determine
+$C(B,q,a)$ from the argument just given for the
+profile with earlier positive indices set to zero.
+If some $1\le i<l$ has $|a_i|\ge d^{-B'}$ where
+$B'$ is sufficiently large in terms of $B,q,a,C$,
+replace $(l,B)$ by $(i,B')$ and repeat. Otherwise
+discard all those smaller coefficients. At every
+valid count their total contribution to each of
+the selected $F_r$ is at most $d^{-C}/8$, since
+the order is bounded and the sums of boundedly
+many vote products are polynomially bounded.
+The replacements decrease $l$ strictly, so all
+exponents are bounded by fixed constants.
+
+Take components connecting points whose actual
+lists differ by less than $d^{-C}/(4P)$.
+Each component then has diameter at most
+$d^{-C}/4$, hence at most $l^q$ points by
+the preceding argument applied to the truncated
+lists. Different components have the required
+gap. This proves the lemma.
+\end{proof}

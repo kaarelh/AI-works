@@ -1,0 +1,152 @@
+\section{A sequence of population scores}\label{sec:scores}
+
+In the population calculation use $e_i=\sigma_i$ for $i<L$ and
+$e_L=0$. Put
+\[
+       K_0(x,y)=1+\eta x^\top y,\qquad q_0(x)=0 .
+\]
+Let $\lambda_i=1$ if the large update at $i$ is used and zero
+otherwise. At stage $i$ form
+\begin{align}
+   s_{i-1}(x)&=\mu^{-1}\E_Y f(Y) K_{i-1}(x,Y),\nonumber\\
+   u_i(x)&=\lambda_i s_{i-1}(x)+e_i q_{i-1}(x),\nonumber\\
+   H_i(x)&=\relu(1+Z u_i(x)+e_i G_i(x)),\label{eq:population}\\
+   K_i(x,y)&=\E H_i(x)H_i(y),\qquad q_i(x)=\E Z H_i(x).\nonumber
+\end{align}
+Throughout the paper $Y$ is an independent uniform input. In
+each row calculation $Z$ is standard Gaussian, independent of
+a centered Gaussian field $G_i$ with covariance $K_{i-1}$. The
+field exists since the kernels are positive semidefinite. In
+the last layer the ideal feature is simply
+$\relu(1+Z\lambda_L s_{L-1}(x))$, with $Z$ the initial readout
+weight. The term $e_i q_{i-1}$ accounts for using the same
+Gaussian matrix in backpropagation and in the forward pass.
+Section~\ref{sec:transfer} proves the finite-width comparison.
+
+We first simplify the label law used in each score. Count the
+number $r$ of large updates \emph{before} stage $i$. Whenever its
+large update is used, replace $f$ in $s_{i-1}$ by $f^{[r+1]}$.
+When it is omitted we do not need the score. The resulting
+recursion will be called the truncated calculation.
+
+\begin{lemma}[Unexposed blocks]\label{lem:hidden}
+Changing to the truncated calculation perturbs every used score
+uniformly by at most $\exp(-\Omega_H(k))$. In the truncated
+calculation after $r$ large updates, $q_i(x)$ and $K_i(x,x)$
+depend only on the first $r$ blocks and their controls.
+The pair kernel $K_i(x,y)$ additionally depends on $x^\top y$.
+\end{lemma}
+\begin{proof}
+The stated dependence follows by induction, using that an average
+against a label depending on the first $r$ blocks is invariant under
+simultaneously negating each remaining coordinate of $x,Y$.
+The Gaussian moment in \eqref{eq:population} for a pair needs only
+the two marginal variances and their covariance. Thus the kernel
+remains invariant on the other coordinates. Within an observed block
+only its sum and the sum of its controls matter in the one-input
+quantities, by permutation and interchange symmetry.
+
+All the quantities in either calculation are bounded by polynomials
+in $d$ for fixed $H$, with $\mu^{-1}=O(\sqrt d)$ as calculated
+below. Indeed ReLU has linear growth and
+$|K_i(x,y)|\le\sqrt{K_i(x,x)K_i(y,y)}$, $|q_i(x)|\le\sqrt{K_i(x,x)}$.
+Uniform exponential errors in the scalar quantities propagate to
+uniform exponential errors after one stage. For variation of a
+Gaussian pair with covariance $\Sigma$ couple by its nonnegative
+square root applied to two independent standard normals. We use
+\[
+       \|\Sigma^{1/2}-\Sigma'^{1/2}\|_{\op}
+                          \le \|\Sigma-\Sigma'\|_{\op}^{1/2}.
+\]
+For completeness, the square root is operator monotone by the
+integral representation
+$A^{1/2}=\pi^{-1}\int_0^\infty A(A+tI)^{-1}t^{-1/2}\,dt$,
+since inversion reverses order. Sandwich each matrix by the
+other plus a scalar identity and use the scalar bound on the
+increase. Lipschitz continuity of ReLU and Cauchy--Schwarz now
+give the assertion, since the depth is fixed.
+
+It remains to justify dropping $f-f^{[r+1]}$ with the truncated
+kernel fixed. This difference is zero if $r+1=H$. Otherwise fix
+the first $r$ blocks and controls of $Y$. Each remaining term
+$Q_{<j}A_j$ with $j\ge r+2$ has Fourier support on the remaining
+$D$ coordinates of size at most $2^{k+O_H(1)}$. The earlier blocks
+in its product contribute their full parity and two-term control
+masks. Every Fourier set has degree between $k$ and $D-k$, since
+it includes block $r+1$ and excludes the irrelevant block. The
+law of a reference feature of the truncated kernel on those $D$
+coordinates is permutation invariant. Therefore its expected
+squared Fourier coefficient at each such set is at most
+$\poly(d)/\binom Dk$, by Parseval. This holds for $H_i$ and
+for the linear kernel $K_0$, for which one may take a Gaussian
+linear feature. Cauchy--Schwarz and $\binom Dk\ge\binom{2k}k$
+show that the correlation of the reference feature with the
+discarded labels has exponentially small second moment. Average
+over the fixed coordinates by Jensen and apply Cauchy--Schwarz
+again with the feature at $x$. This proves the asserted score
+bound at each active stage.
+\end{proof}
+
+\paragraph{Notation for the full chain.}
+Through Section~\ref{sec:gaps} set $L=H$, use all the large updates
+and work in the truncated calculation. Now $s_{i-1}$ uses
+$f^{[i]}$. For $k$ independent signs let
+\[
+     p_s=\Pp(R=s),\qquad
+     p_*=\binom{k-1}{(k-1)/2}2^{1-k}.
+\]
+Then $\mu=k p_* /(k+3)$ and
+$\E[A_j(X) X]=\theta_j v_j$ where $v_j^\top x=S_j(x)$ is
+\[
+ S_j=R_j+\gamma_j(c_j+c'_j)\quad(j<H),
+                  \qquad S_H=R_H .
+\]
+The constants are
+\begin{align}
+  \theta_1&=\frac{k^2+3}{2(k+1)(k+3)}p_*,
+       &\gamma_1&=\frac{2k(k+1)}{k^2+3},\nonumber\\
+  \theta_j&=\frac{k-1}{2k}p_1,
+       &\gamma_j&=\frac{2k}{k-1}\qquad(2\le j<H),\label{eq:theta}\\
+  \theta_H&=-4(-1)^{(k-1)/2}p_1/k. &&\nonumber
+\end{align}
+For the first block only the event of two positive controls has
+nonzero conditional mean, giving $\mu=(p_1+p_3)/2$ and the same
+correlation with each control. The bit correlation is a quarter
+of the sum of the probabilities that $k-1$ bits sum to $-4$ and
+zero. For each intermediate block the control correlation is
+$p_1$ and the bit correlation is half the probability of sum
+$-2$ on the other $k-1$ bits. Finally on $R_H=\pm1$ the bit
+mean is $\pm1/k$. These computations give \eqref{eq:theta}.
+In particular $|\theta_j|\ge c k^{-3/2}$ for every $j$.
+For large $k$, each $S_j$ uniquely determines the block sum
+and the control sum, with distinct scores spaced by at least
+$1/k$. Indeed the possible shifts of the odd sums are zero
+and $\pm(4+4/k+O(k^{-2}))$.
+
+Write $P_i=(S_1,\dots,S_i)$, with $P_0$ empty. Call the prefix
+$P_i$ \emph{open} when all its control pairs are unequal. For
+an open prefix $S_j=R_j$ for $j\le i$. Directly,
+\begin{equation}\label{eq:first}
+              s_0(x)=1+\eta\,\frac{\theta_1}{\mu}S_1(x).
+\end{equation}
+At each subsequent stage the score will distinguish the next
+sum within an open prefix.
+
+\paragraph{Uniform size of the scores.}
+Put $m_0^*=1$ and $m_i^*=\E\relu(1+Z m_{i-1}^*)^2$.
+Then for $0\le i<H$,
+\begin{equation}\label{eq:near}
+      s_i(x)=m_i^*+O_H(d^{i+2}\eta)
+\end{equation}
+uniformly, for sufficiently large $B$. For $i=0$ use
+\eqref{eq:first}. In the induction compare $H_i(x)$ to
+$\relu(1+Z m_{i-1}^*)$ in Gaussian RMS at each $x$. The cost
+is at most the preceding score discrepancy plus $O_H(e_i)$,
+since previous diagonal kernel and $q$ values are bounded.
+This gives the corresponding pair kernel estimate. Now use
+$\E f^{[i+1]}=\mu$ and $\mu^{-1}=O(\sqrt d)$, which proves
+\eqref{eq:near}. All $m_i^*$ are at least one by Jensen.
+Thus throughout the calculation the scores stay in a compact
+subinterval of $(0,\infty)$ depending only on $H$. With omitted
+updates the same estimates apply to the used scores with $m_i^*=1$
+at an omitted stage, since the preceding score then has multiplier zero.

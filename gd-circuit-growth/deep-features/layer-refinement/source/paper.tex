@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What each hidden layer learns from conditional correlations},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\title{What each hidden layer learns\\from conditional correlations}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a test for what a deep network learns from an
+input distribution and one scalar label. In each current
+group of examples, measure the correlation of the label
+with the input vector. Evaluate every such linear score
+on every example. Split the groups according to the
+list of answers and repeat.
+
+A dense leaky ReLU network with input connections to
+each learned layer realizes one round of this calculation
+per layer. Gradient descent on squared loss trains each
+layer in turn and then fits the readout. With polynomial
+resources, the test error approaches the conditional
+variance left after the last split. The theorem assumes
+a fixed number of rounds, polynomially many groups and
+inverse-polynomial separation of the scores. It works on
+one reused sample at arbitrarily large widths in an
+expanding architecture. The interlayer weights have
+ordinary Gaussian fan-in scaling. The input connections
+begin small.
+
+We give Boolean examples with a sharp transition at
+any prescribed fixed depth. Missing any one of the
+feature updates leaves prediction at chance in mean
+squared error, even though all the updates together
+suffice to learn the rule to arbitrary accuracy.
+\end{abstract}
+
+\section{A test for strong learning}
+
+Consider $X$ on a finite input set and a possibly random
+label $Y\in[-1,1]$. Write $u(X)$ for the vector provided
+to the network, scaled so that $\|u(X)\|\le1$. For
+independent sign inputs one can use $u(x)=x/\sqrt d$.
+For now the law of $X$ is arbitrary. Start with
+$\pp_0$ consisting of the whole support. Given
+$\pp_{j-1}$ compute
+\begin{equation}\label{eq:split}
+    \mu_C=\E[Y u(X)\I_{\{X\in C\}}],\qquad
+    v_j(x)=\big(\langle u(x),\mu_C\rangle\big)_{C\in\pp_{j-1}}.
+\end{equation}
+Obtain $\pp_j$ by splitting each part according to
+the value of $v_j$. In particular, the scores from one
+part are used on \emph{all} inputs. The vectors are
+ordinary correlations within parts multiplied by
+their probabilities. They need no division by the
+probability of a rare event. The best MSE using
+only the resulting distinctions is
+\[
+           R_j=\E\big[(Y-\E[Y\mid\pp_j])^2\big].
+\]
+
+For example, if the first correlations are all zero,
+then no number of these splits will help. More
+interestingly, one round can discover a sum of many
+unknown bits, with negligible immediate improvement
+in prediction error. Knowing that sum can reveal a
+second such sum, and a third. In Section~\ref{sec:ex}
+we give examples where \emph{all} of these discoveries
+are needed for even a small gain in MSE.
+
+\begin{theorem}[One refinement per learned layer]\label{thm:main}
+Fix $H\ge1$. Assume $u$ has dimension $p$, $|\pp_H|\le P$,
+and for $1\le j\le H$ any two different values of $v_j$
+\emph{within a part of $\pp_{j-1}$} have Euclidean
+distance at least $\Delta$, where $0<\Delta\le1$.
+Use the network and training rule in Section~\ref{sec:net}.
+For any $0<\eps,\delta\le1/2$, the following holds
+with probability at least $1-\delta$ at all base widths
+$m$ and sample sizes $n$ above polynomial thresholds in
+\[
+                     p,\ P,\ 1/\Delta,\ 1/\eps,\ 1/\delta .
+\]
+Give any $r$ of the $H$ hidden layers their feature
+updates in order, $0\le r\le H$. After a predetermined
+polynomial number of readout steps the population MSE
+is within $\eps$ of $R_r$. In fact the prediction is
+within $\eps$ in RMS of $\E[Y\mid\pp_r]$.
+
+Immediately after each feature update the corresponding
+hidden vectors are uniformly close, in RMS across
+neurons, to a code constant on the parts of the new
+partition, with inverse-polynomial separation between
+different codes. The closeness can be made any prescribed
+inverse polynomial by increasing the thresholds.
+After the feature updates, the lower bound $R_r-\eps$
+persists through any prescribed polynomial readout
+deadline, at sufficiently large polynomial sizes.
+\end{theorem}
+
+This is a criterion for a particular learning regime.
+For instance, when $Y=f(X)$ takes values in $\{-1,1\}$,
+arbitrarily small test MSE along a sequence of problems
+is possible in the stated high-width and large-sample
+limit exactly when $R_r\to0$. There is no assumption
+that any fixed gate, address, wiring diagram or class
+of labels is supplied to the optimizer. There can
+be many more input patterns than examples. The hypothesis
+bounds the number of distinctions at the specified
+depth. It places no lower bound on the mass of a part.
+
+\paragraph{Why the deeper layers learn.}
+Before a layer takes its feature step, the earlier
+layers already supply a code for each part. Backpropagation
+gives slightly different directions for these codes. In
+the update, each direction multiplies the corresponding
+label correlation. Thus the new input connections store
+all of the linear scores at once. The main issue is
+that the codes themselves were trained through the very
+same random weights now being used to distinguish them.
+
+We prove separation uniformly over possible earlier
+codes. The argument uses expansion in width from one
+layer to the next. First, the derivative of a random
+layer preserves combinations of directions evaluated
+at many distinct points. A jump in slope separates
+the contribution of one point from the others.
+Second, the Gaussian output weights turn this fact
+into a lower bound on the actual backpropagated
+signals. There are few enough activation patterns
+for this argument to work even when all earlier
+codes depend on the output weights.
+
+\input{model}
+\input{examples}
+\input{geometry}
+\input{backward}
+\input{ideal}
+\input{transfer}
+\input{fit}
+\end{document}

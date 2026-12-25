@@ -1,0 +1,129 @@
+\section{Separating two kinds of correlation}\label{correlations}
+
+At $\rho=1/m$ the reference uses $C^t=B$.
+Since $R_0=0$, Proposition~\ref{prop:step}
+and monotonicity of $D^Y_t$ give
+$R_t\peq D_t^Y$ by induction. For $\rho=1$ we
+first prove
+\begin{equation}\label{eq:necessary}
+                             R_t\pdep D_t .
+\end{equation}
+At time one the initial $f^0$ is a negligible
+constant. Thus any appreciable gap from constant
+weights on $C^0$ gives one on $B$. This starts
+the induction by \eqref{eq:comparison}. At
+$t\ge1$ any $w\in\Phi(R_t)$ is continuous at
+polynomial precision in $D_t$ by induction.
+So is $w f^t$ by \eqref{eq:layer} and the readout
+norm bound. A gap in the residual test
+\[
+              (\delta C^t)\cdot w
+         =(\delta B)\cdot w-(\delta A)\cdot(w f^t)
+\]
+forces a gap in at least one of these two terms,
+hence in $D_{t+1}$. Use \eqref{eq:comparison}
+and $D_t\le D_{t+1}$.
+
+\subsection{One draw of the feature rate suffices}
+
+For the converse we show that, at any specified
+threshold $\tau\in(0,1]$, $D_t(s,z)\ge\tau$
+implies appreciable $R_t(s,z)$ with the rate
+choice of Theorem~\ref{main}. The upper bound on
+$\eta_0$ may depend polynomially on $\tau$ in
+the sense of the theorem. We avoid using the
+converse recursively at thresholds that themselves
+shrink with $\eta_0$.
+
+At time one the assertion follows from
+\eqref{eq:bottom}, or Lemma~\ref{innov} with a
+single group and the negligible initial prediction.
+For the subsequent times we need one refinement
+of \eqref{eq:change}. Write
+\[
+  g(i)=\E_z\big[Y(z)
+       \ip{\nabla f^0(i)}{\nabla f^0(z)}\big]
+     =c_1\sum_j B_j(i)+c_2\E Y
+\]
+using the hidden RMS gradient inner product and
+joint examples (the notation $Y(z)$ includes
+randomness in that label). The second equality
+follows from the initial gradient formulas, with
+$c_1=|k_1^0|_m^2$ and $c_2$ the sum of the
+higher-layer contributions. In particular
+\begin{equation}\label{eq:leading}
+ c_0\mu\le g(i)\le C_0,\quad
+ |g(i)-g(j)|\le C_0 D_1(i,j),\quad
+        f^t(i)=t\eta g(i)+O_{L,T}(\eta^{1+1/8})
+                       \qquad(1\le t\le T).
+\end{equation}
+Indeed the proof of \eqref{eq:change} shows
+that the gradients along all the segments are
+within $O(\eta^{1/8})$ of the initial ones.
+The residual differs from $Y$ by $O(\eta)$,
+and we can take $|f^0|\le\eta_0^2$ at the
+required widths. The leading function $g$ is
+independent of the rate draw.
+
+Fix $t\ge1$. For each pair with $D_{t+1}(s,z)\ge\tau$
+choose a witnessing $w\in\Phi(D_t)$ for $A$ or
+$B$. Partition the types into components of edges
+with $D_t$ length below $u/P$, with
+\[
+                    u=c_* \mu^2\tau
+\]
+for a sufficiently small constant $c_*>0$. Some
+component $C$ then has
+\begin{equation}\label{eq:coarse}
+ \max\left\{\left|\sum_{i\in C}\delta B_i\right|,
+          \left|\sum_{i\in C}g(i)\delta A_i\right|\right\}
+                            \ge c_3\mu\tau/P .
+\end{equation}
+For the $B$ witness replace $w$ by its value at
+one representative in each component, with error
+at most $u$ pointwise. For $A$ use instead
+$w/g$ against $g(i)\delta A_i$. The quotient
+has magnitude at most $C/\mu$ and variation
+at most $Cu/\mu^2$ on each component by
+\eqref{eq:leading} and $D_1\le D_t$. The
+replacement errors in both scalar tests are
+at most $\tau/2$. The claimed bound follows.
+
+Condition on initialization for the scalar rate
+calculation. Choose a component satisfying
+\eqref{eq:coarse} independently of $\eta$. Put
+$B_*=\sum_{i\in C}\delta B_i$,
+$A_*=\sum_{i\in C}g(i)\delta A_i$, and
+$\lambda=c_3\mu\tau/P$. The sum of the actual
+reference residual-table differences on $C$ is
+\[
+                 B_*-t\eta A_*+O_{L,T}(\eta_0^{1+1/8}).
+\]
+If $|A_*|\ge\lambda$, the affine part has
+magnitude at least $v\eta_0\lambda$ except on
+probability at most $2v$ by the uniform draw.
+If $|A_*|<\lambda$, the intercept has magnitude
+at least $\lambda$ and suffices by taking
+$2T\eta_0\le1/2$. Choose $v$ a sufficiently small
+multiple of the allowed failure budget divided by
+$P^2$, then $\eta_0$ sufficiently small that the
+remainder is at most $v\eta_0\lambda/2$. These
+choices are polynomial. The expansion on the
+initial norm and band events can be used uniformly
+over the interval by using the band for $2\eta_0$.
+The other Gaussian observation estimates apply
+at each rate and hence to the independent draw.
+No conditioning of those estimates on the realized
+coefficients is needed.
+
+By induction, distinct components have appreciable
+$R_t$ separation, using the threshold $u/P$ in
+the preceding claim. That threshold was fixed
+independently of $\eta_0$. Use Lemma~\ref{innov},
+part 3, with the appreciable residual sum just
+proved. This gives the desired $R_{t+1}$ separation.
+For the single rate draw take the union bound
+over pairs at each of the bounded number of
+preceding thresholds, and the minimum of the
+required upper bounds on $\eta_0$. This proves
+the converse at polynomial cost.

@@ -1,0 +1,123 @@
+\section{Approximating the second step by finitely many products}
+\label{sec:hermite}
+
+Fix the initial arrays other than $B$. Let $U$ be a standard
+Gaussian vector of length $m$. Put
+\[
+       b_r^*=\E_U K_r(U),\qquad M_r=\E_U[K_r(U)U^\top],
+                  \qquad m_r=\E[Y\ind_{\{\zeta=r\}}].
+\]
+The conditional functions $K_r$ have uniformly bounded RMS
+on the operator and readout norm events. We claim the second
+bottom preactivation $A^2$ agrees in population $L^2$, up
+to negligible error, with
+\begin{equation}\label{eq:hermite}
+     A^1(x)+\sum_{r=\pm1}
+         \big(q_r(x)b_r^*+m_r M_r Bx\big).
+\end{equation}
+The term $M_r Bx$ accounts for dependence of the initial
+variation on the same projection matrix in the update
+and the test input.
+
+To prove this, split $Y\ind_{\{\zeta=r\}}$ into its mean
+$m_r$ and its centered part $Y_r^0$. Conditional on the
+fixed arrays, the sign and permutation argument of~\cite{fan}
+applies to $K_r(BX)$. In fact write $\sigma_j$ for the
+expected squared RMS of its Fourier coefficient on any
+one set of size $j$, averaging over $B$. Distinct
+coefficients have zero expected inner product, and
+$\sum_j\binom dj\sigma_j\le C$. For the average against
+$Y_r^0 z^\top$, removing all nonconstant Fourier terms
+of $K_r(BX)$ costs in expected squared RMS row norm
+\[
+ \sum_{S'\ne\varnothing}\sigma_{|S'|}\left(
+      \widehat{Y_r^0}(S')^2+
+             \sum_{l=1}^d \widehat{Y_r^0}(S'\triangle\{l\})^2
+                                           \right)=O(1/d).
+\]
+Indeed for singleton sets the sum in parentheses summed
+over all singletons is bounded by a constant by centering
+and Parseval. For sizes two through $k+2$ the energies per
+set are at most $C/d^2$ and the sum of the parenthesized
+quantities is $O(d)$. All larger terms vanish.
+
+For the mean part, and to replace the constant Fourier
+coefficient, expand $K_r$ in orthonormal Hermite polynomials
+of a standard Gaussian vector. Write $e_j$ for the total
+squared RMS of its coefficients at order $j$, with
+$\sum_j e_j\le C$. Order zero is $b_r^*$ and order one is
+$M_r U$. For independent cube inputs $X,X'$ put
+$\rho=X^\top X'/d$. Given these inputs, $BX,BX'$ are
+standard normal vectors with cross covariance $\rho I$.
+For the order-$j$ fields their expected inner product
+over $B$ equals $\rho^j e_j$, and different orders
+are orthogonal. These standard identities follow by
+multiplying the Gaussian generating functions and then
+by $L^2$ approximation~\cite{gaussian}.
+
+It follows that the expected squared RMS error of replacing
+$\E_X K_r(BX)$ by $b_r^*$ is
+$\sum_{j\ge1}e_j\E\rho^j=O(1/d)$ by symmetry and
+$\E\rho^2=1/d$. For $\E_X[K_r(BX)X^\top]$ the constant
+term vanishes and the linear term is exactly $M_r B$.
+The expected squared error in RMS row norm from the
+remaining terms is
+\[
+               d\sum_{j\ge2}e_j\E\rho^{j+1}
+                           \le C d\,\E\rho^4=O(1/d).
+\]
+This proves \eqref{eq:hermite} by the definition of the
+second update, Markov's inequality and the covariance identity.
+
+\paragraph{Only polynomially many queries are needed.}
+For $-1<t<1$ define
+\[
+       T_t K_r(u)=
+              \E_{\xi} K_r(tu+\sqrt{1-t^2}\,\xi),
+\]
+where $\xi$ is a fresh standard Gaussian vector.
+On the $j$th Hermite order this operator is multiplication
+by $t^j$ by the same Gaussian identities. Thus for a standard
+normal argument
+\[
+      \frac{T_\delta K_r-T_{-\delta}K_r}{2\delta}
+\]
+approximates the order-one field $u\mapsto M_r u$ to
+$O(\delta^2)$ in $L^2$, since the even orders cancel.
+Use
+\[
+                  \delta=R^{-6},\qquad N=\lceil R^{34}\rceil .
+\]
+In \eqref{eq:hermite} take $u=Bx$, use this difference for
+the linear term, and $T_0K_r$ for the mean. Estimate each of
+the six expectations by an average of $N$ independent fresh
+Gaussian draws. Write $\widehat h(x)$ for $\phi$ applied to
+the resulting preactivation. These draws are an analytical
+device only. Below $\|\cdot\|_{2,+}$ includes the draws as
+well as the population input, still conditional on the
+initialization.
+
+For a fixed $x$, $Bx$ has standard Gaussian law before
+exposing $B$. Thus the bias from the difference formula
+is $O(R^{-12})$ in RMS over $B,X$ and channels. The Monte
+Carlo error in the same norm including the draws is at most
+\[
+                  C(1+k+\delta^{-1})/\sqrt N
+                              \le C(1+k)R^{-11}
+\]
+by conditional second moments. Consequently with high
+probability
+\begin{equation}\label{eq:proxy}
+                   \|\widehat h-h^2\|_{2,+}
+                           \le k^{C_3} R^{-11}
+                                    +\text{negligible error},
+\end{equation}
+by Markov and Lipschitz continuity. Here $C_3$ may depend
+on the desired exponent of confidence in $k$, independently
+of $R$. This error can pay for a factor $1/\sqrt\theta=R^{10}$.
+
+At a single input, computing $\widehat h$ after \eqref{eq:star}
+uses one forward batch of $6N$ columns and one transpose batch
+of the same size. Importantly the number is independent of
+the width. We next show that the span of all those transpose
+queries has only a small fraction of its norm on $I$.

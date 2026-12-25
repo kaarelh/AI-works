@@ -1,0 +1,63 @@
+\section{The network}\label{sec:model}
+
+Append the bias coordinate by $z(x)=(1,u(x))$.
+Use $\phi(t)=\max(t,t/2)$ with derivative one
+at zero. Put
+\begin{align}
+  h_1(x)&=\phi(Bz(x)),\qquad
+  h_j(x)=\phi(b_j+W_j h_{j-1}(x)/\sqrt m)
+                      \quad(2\le j\le L),\nonumber\\
+  F(x)&=\rho\,a^\top h_L(x)/m .
+\end{align}
+All hidden layers have width $m$. Use independent
+centered Gaussian entries with variance one in
+the bias column of $B$ and in $b_j,W_j,a$. The
+remaining columns of $B$ have standard deviation
+$1/m$. We take $\rho=1$ in Theorem~\ref{thm:main}.
+
+Use simultaneous gradient descent on the empirical
+mean of $(F(X)-Y)^2/2$ throughout, including the
+following two phases:
+\[
+\begin{array}{c|cc}
+  & B,b,W & a\\\hline
+  t\text{ feature updates}& \eta m/\rho &1\\
+  \text{readout fitting}& 1 &\al m/\rho^2
+\end{array}
+\]
+The constant $\al>0$ is sufficiently small depending
+only on $L,T$. The rates refer to the displayed
+parameterization, in particular to the $W_j$ before
+division by $\sqrt m$. All hidden matrices
+and biases take their feature steps together.
+Each layer feeds only the next. There is no
+intermediate loss.
+
+\begin{theorem}[Small initial output scale]\label{thm:small}
+Theorem~\ref{thm:main} holds without \eqref{eq:closure}
+if $\rho=1/m$, with the same schedule formula.
+\end{theorem}
+
+With unit output scale, the update uses the residual
+and the predictions can become substantial. Condition
+\eqref{eq:closure} makes the extra term due to the
+predictions constant on the current parts, so the
+test for new splits is unchanged. In the other
+version the predictions stay small throughout the
+feature steps. Both versions fit the same kind
+of readout after those steps.
+
+\paragraph{Notation.}
+For vectors in a hidden layer use
+$\ipm uv=u^\top v/m$ and $\rnorm v=\|v\|/\sqrt m$.
+For row arrays use the RMS of the Euclidean row
+norms, or equivalently Frobenius norm divided by
+$\sqrt m$. Ordinary Euclidean norms and their
+operator norms are denoted by $\|\cdot\|$ and
+$\|\cdot\|_{\op}$. All polynomial estimates in
+the proof refer to the list in Theorem~\ref{thm:main}.
+To say that an error can be made negligible means
+that any prescribed inverse-polynomial tolerance
+can be met with the allotted high probability by
+polynomial thresholds. In particular the tolerances
+can incorporate a prescribed polynomial deadline.

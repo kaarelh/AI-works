@@ -1,0 +1,141 @@
+\section{When one score suffices}\label{sec:profile}
+
+For $j\ge0$, let
+\[
+       f_j(x)=\sum_{|S|=j}\wh f(S)\chi_S(x),\qquad
+       \wh f(S)=\E_Y f(Y)\chi_S(Y),\quad
+       \chi_S(x)=\prod_{i\in S}x_i .
+\]
+These are sums of Fourier terms by degree, with $f_j=0$
+for $j>d$. Consider families $\mathcal F_d$ satisfying two
+conditions.
+\begin{enumerate}
+\item As $f\in\mathcal F_d$ and $x$ vary, there are only
+polynomially many different lists
+$(f_0(x),\ldots,f_d(x))$.
+\item For some fixed $J$ and $A$, at every pair with
+$f(x)\ne f(x')$,
+\begin{equation}\label{eq:difference}
+             \max_{1\le j\le J}|f_j(x)-f_j(x')|
+                                  \ge d^{-A}
+\end{equation}
+for all sufficiently large $d$.
+\end{enumerate}
+
+\begin{theorem}\label{thm:profile}
+Under these two conditions, for almost every fixed
+$v\in[1,2]$ there is an inverse-polynomial lower bound on the
+separation in Proposition~\ref{prop:learn}, simultaneously
+for every $d$ and $f\in\mathcal F_d$.
+\end{theorem}
+
+\begin{proof}
+Write $\Delta$ for a difference at two oppositely labeled
+points. A dot-product kernel on the cube acts by a scalar
+on each Fourier degree. Indeed a change of input signs
+shows that a bit product is an eigenfunction, and coordinate
+permutations give equal eigenvalues within a degree.
+Thus the number of distinct functions $v\mapsto\Delta s_v$
+is polynomial in $d$.
+
+For any fixed $j$ set
+\[
+       M_j(x)=\E_Y[(x^\top Y/d)^j f(Y)].
+\]
+Then $d^j M_j$ is a combination of $f_i$ for $i\le j$
+with coefficients of magnitude at most $d^j$ and
+diagonal coefficient $j!$. Expand the power into
+products, reducing squares of bits to one.
+Consequently for some fixed $A'$ and all large $d$
+\[
+              \max_{1\le j\le J}|\Delta M_j|\ge d^{-A'} ,
+\]
+since the triangular system through fixed $J$ has inverse
+entries bounded by polynomials, and $\Delta M_0=0$.
+
+Expand $K_v(t)$ in $t$ through fixed degree $N>2A'+2J$,
+and write $b_j(v)$ for its coefficients. For every fixed
+integer $l\ge0$ we have
+\begin{equation}\label{eq:tay}
+      \Delta s_v=\sum_{j=1}^N b_j(v)\Delta M_j
+                  +O_{N,l}(d^{-(N+1)/2})
+                    \qquad\text{in } C^l([1,2]).
+\end{equation}
+For $|t|\le1/2$ use uniformly bounded mixed derivatives.
+The remaining inputs have exponentially small probability
+by Hoeffding and $\E|x^\top Y/d|^{N+1}=O_N(d^{-(N+1)/2})$.
+All fixed $v$ derivatives are bounded up to $t=1$.
+For instance $\kappa''(u)=1/(2\pi\sqrt{1-u^2})$
+gives an expansion of $\kappa(1-z)$ as an affine function
+of $z$ plus $z^{3/2}$ times an analytic function near
+zero. Here $z=(1-t)/(1+v)$.
+
+\paragraph{Independence in the variance parameter.}
+The analytic functions $b_1,\ldots,b_N$ are linearly
+independent. Put $u=v/(1+v)$. Then
+$b_j(v)=(1-u)^{j-1}\kappa^{(j)}(u)/j!$ for $j\ge1$.
+Continue the identity for any proposed dependence to
+$-1<u<1$. At $-1$ the terms with $j\ge2$ diverge as
+nonzero multiples of $(1+u)^{3/2-j}$ by the formula
+for $\kappa''$. The largest remaining index must
+therefore have zero coefficient. Finally $b_1$ is
+not identically zero.
+
+\paragraph{A quantitative avoidance argument.}
+Normalize \eqref{eq:tay} by $D=\max_{j\le N}|\Delta M_j|
+\ge d^{-A'}$. For the compact set of exact combinations
+of the $b_j$ with maximum coefficient magnitude one,
+at each point some derivative, possibly order zero, is
+nonzero by analyticity and independence. Compactness
+of the coefficient set times $[1,2]$ gives constants
+$c>0$ and $L\ge1$ so that some derivative of order
+at most $L$ has magnitude at least $2c$ there.
+The normalized remainder tends uniformly to zero
+even through order $L+1$. Hence on each of a fixed
+number of short subintervals, some derivative of the
+normalized function has magnitude at least $c$
+throughout. Use a fixed partition and the uniform bound
+on derivatives through order $L+1$.
+
+The length on which the normalized function has
+magnitude at most $\eta<c$ is at most $C\eta^{1/L}$.
+Indeed on a subinterval with derivative of order
+$j>0$ bounded below in magnitude, if the indicated set
+has length $u_0>0$, choose $j+1$ points in it spaced
+at least $u_0/(3j)$ apart by removing neighborhoods successively.
+Their divided difference is $O_j(\eta/u_0^j)$, and
+equals the $j$th derivative at an intermediate point
+divided by $j!$. For order zero the set is empty.
+Choose $\eta=d^{-B}$ with $B$ so large that a union
+bound over all the polynomially many functions at
+dimension $d$ has summable measure over dimensions.
+By Borel--Cantelli, almost every $v$ gives
+$|\Delta s_v|\ge d^{-B-A'}$ for all large $d$.
+
+\paragraph{Finite exceptions.}
+For each fixed $d$ no $\Delta s_v$ vanishes identically.
+Otherwise use \eqref{eq:profile} and let $v\to\infty$.
+Writing $z=(1-t)/(1+v)$, the coefficients of all powers
+$z^{3/2+j}$, $j\ge0$, in $\kappa(1-z)$ are nonzero
+by the binomial expansion of its second derivative.
+Thus the difference of the signed overlap measures
+$\E_Y[f(Y)\one_{\{x^\top Y/d=t\}}]$ at the two inputs
+has zero moments against $(1-t)^{3/2+j}$ for all $j$.
+The Vandermonde matrix on the distinct nonzero values
+of $1-t$ forces every mass except possibly $t=1$
+to vanish. Total mass difference is zero, but the
+difference at $t=1$ is $2^{-d}(f(x)-f(x'))\ne0$.
+Thus only a null set of $v$ can give any exact tie.
+Increasing a polynomial constant covers the finitely
+many exceptional dimensions.
+\end{proof}
+
+The bounded-degree hypothesis also has a converse at
+the level of scores. If the differences in \eqref{eq:difference}
+can be made smaller than every proposed inverse polynomial
+through any proposed fixed degree, no fixed $v$ gives
+uniform polynomial separation. This follows from the same
+Taylor bound and the triangular system with the truncation
+chosen for the desired precision. It concerns separation
+on every input. For a test-error lower bound one must
+also consider the probability of any unresolved cases.

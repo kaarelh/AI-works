@@ -1,0 +1,143 @@
+\section{The signal at an untrained layer}
+
+Analyze the ideal point at which layer $l$ takes
+its large step. Its input consists of $D=D_l$
+independent uniform signs, each repeated equally
+often in a vector $z$ of length $d$. These signs
+are the true outputs of the preceding gates, with
+the oriented leaf bits used for $l=1$.
+Write $t=d^{-1}\sum_i z_i$. There are $L=H-l+1$
+layers to go, with $s=b=0$ and zero scores at
+each. Let
+\[
+  \lambda=(2c)^{L-1},\qquad \nu=\E[YY_*],
+  \qquad \alpha=\nu A_l=\E[Yz_i],\qquad R=Y-F .
+\]
+All expectations in this section are population
+expectations. Most of the calculation, including
+the cancellation below, works example by example.
+
+\begin{lemma}[Derivative through the remaining layers]\label{lem:der}
+Let $v_i$ be the preactivation in layer $l$.
+There are functions $A,B$ of $t$ such that
+\begin{align*}
+ F &= O((6c)^L |t|),\qquad
+ \frac{d}{\lambda}\frac{\partial F}{\partial v_i}
+       = A(t)+ B(t) z_i,\\
+ A(t)&=1+O(c^2),\quad A(t)=A(0)+O(c^2t^2),\\
+ B(t)&=-B_0 t+O(c^4|t|^3),\quad B_0=2c^2+O(c^4).
+\end{align*}
+The constants are absolute, independent of $L$.
+\end{lemma}
+
+\begin{proof}
+A vector at uniform attention has the form $u+w z_i$.
+Use the algebra of these expressions with $z_i^2=1$
+and submultiplicative norm $|u|+|w|$. The averaging
+operator $J$ takes $(u,w)$ to $(u+tw,0)$, so its norm
+is at most two even for complex $|t|\le2$. Write
+$M=(I+J)/2$. All powers of $M$ have norm at most
+two since $J^2=J$. The $h$th vector starting from $z$
+and applying $\tanh(2cM\,\cdot)$ has norm at most
+$(6c)^h$ on this disk, by the absolutely convergent
+series at zero for small $c$. Denote multiplication
+by one minus its square by $E_h$. This operator
+differs from the identity in norm by at most $(6c)^{2h}$.
+Thus all expressions are analytic there.
+
+On real inputs $M$ is symmetric. Backpropagation gives
+the normalized derivative as
+$E_1 M E_2 M\cdots M E_L\one$. Expand all factors
+$E_h$ after the first as identity plus error. The norm
+of the sum of terms with an error is $O(c^4)$, since
+a term with $r$ errors has at most $r+1$ runs of
+powers of $M$, and
+$\prod_{h\ge2}(1+2(6c)^{2h})=1+O(c^4)$.
+Consequently the derivative has expansion
+$1-c^2(1+t^2)-2c^2tz_i+O(c^4)$ in algebra norm
+on the disk. The simultaneous substitution
+$(t,z_i)\mapsto(-t,-z_i)$ preserves the derivative
+and negates $F$. Hence $A$ is even and $F,B$ are
+odd. Cauchy estimates on the disk give all assertions
+for $|t|\le1$, using $\|J\|\le2$ for the final average.
+\end{proof}
+
+Let $G$ denote the negative gradient in the positional
+scores, projected on both sides by $P$. This is the
+direct update direction for $W$. At uniform attention
+the derivative of the attended value with respect to
+$S_{ij}$ is $(z_j-t)/d$ in row $i$. The term $A(t)$
+in Lemma~\ref{lem:der} is constant across query positions
+and is annihilated by left projection, giving
+\begin{equation}\label{eq:G}
+     G_{ij}=\frac{c\lambda}{d^2}
+            \E[ R B(t)(z_i-t)(z_j-t)] .
+\end{equation}
+Call two positions siblings if they represent
+\emph{different} signs with the same parent at this level.
+
+\begin{lemma}[Separation and gains]\label{lem:sep}
+In each row all sibling entries of $G$ agree. They
+exceed every other entry by at least
+$c^3\lambda\alpha/(4d^2D)$. Moreover the negative
+gradients in $s$ and $b$ are, respectively,
+\[
+     \lambda\alpha(1+O(c)),\qquad
+     \sqrt{q_l-1}\,\lambda\alpha(1+O(c)).
+\]
+\end{lemma}
+
+\begin{proof}
+By symmetry, centering the products $z_i z_j$ in
+\eqref{eq:G} only adds a common offset to every
+entry of the expectation. For the linear part of
+$B(t)$, first consider $T_{ij}=\E[Yt z_i z_j]$.
+For copies of one sign this is $\alpha$.
+For distinct signs first meeting at level $h$ it is
+\begin{equation}\label{eq:T}
+       T_{ij}=\frac{\alpha}{D}
+              \left(2-\prod_{r=l}^{h-1} q_r a(q_r)^2\right).
+\end{equation}
+Indeed, the two signs themselves contribute $2\alpha/D$.
+A third sign can contribute only below a third
+child of the common ancestor, by oddness on each
+subtree with an even positive number of selected signs.
+The triple coefficient of a majority of $q$ bits is
+$-a(q)/(q-2)$. Its discrete derivative in one bit
+indicates that the other $q-1$ sum to zero, and
+conditional on this their mean pair product is
+$-1/(q-2)$ by squaring that sum. Thus for each of
+the $(q_h-2)\prod_{r=l}^{h-1}q_r$ possible third signs,
+the triple coefficient of the noisy conditional mean
+is $-\alpha\prod_{r=l}^{h-1}a(q_r)^2/(q_h-2)$.
+This proves \eqref{eq:T}. The ratio of $(q+2)a(q+2)^2$
+to $qa(q)^2$ is $q(q+2)/(q+1)^2<1$. Hence siblings
+minimize $T$ with gap at least $\alpha/(4D)$ to other
+distinct signs, and at least $2\alpha/3$ to copies.
+
+The term $\E[Ft z_i z_j]$ is the same on all distinct
+sign pairs by permutation symmetry. Its absolute value
+on any pair is at most $O((6c)^L/D)=O(c\alpha)$
+since $\E t^2=1/D$ and $\alpha\ge1/(2D)$.
+For the remainder of $B$, use $|R|\le2$ and
+$\E t^6=O(D^{-3})$ by expansion. On copies the
+contribution is $O(c^4 D^{-3/2})$. On a distinct
+pair it is $O(c^4D^{-2})$. To see the extra factor,
+average $z_i z_j$ over all unordered pairs of signs
+meeting at the same height. This leaves the expectation
+unchanged by tree symmetry. There are at least $D$
+pairs, and their products are orthogonal in $L^2$.
+Apply Cauchy--Schwarz to this average and
+$R(B(t)+B_0t)$. With $B_0=2c^2+O(c^4)$ these errors
+preserve the asserted gap.
+
+Finally, the two negative gradients divided by
+$\lambda$ and $\sqrt{q_l-1}\,\lambda$ are
+\[
+   \E[R(A(t)t+B(t))],\qquad
+   \E[Rt(A(t)+B(t)t)] .
+\]
+Both are $(1+O(c^2))\E[Rt]+O(c^2\E |t|^3)$.
+Use $\E[Yt]=\alpha$, $\E|t|^3=O(D^{-3/2})$
+and the bound on $\E[Ft]$ above.
+\end{proof}

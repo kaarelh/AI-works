@@ -1,0 +1,157 @@
+\section{How much would one hidden layer cost?}
+
+We prove Theorem~\ref{thm:shallow}. The argument combines
+a Fourier estimate for majority with a bound on an
+operator across two sets of input bits. We use uniform
+probability measures in all norms and inner products.
+If there are unused bits, one may fix them in a way
+that does not increase RMS error. Such a restriction
+cannot increase the variation of any of the units.
+
+\paragraph{Fourier weights of majority.}
+Let $W_j=\binom{k}{j} a_j(k)^2$. At odd $j$,
+\begin{equation}\label{eq:weight}
+  W_j\asymp j^{-3/2}\sqrt{k/(k-j+1)}.
+\end{equation}
+For example, writing $k=2n+1,j=2s+1$ and
+$C_i=4^{-i}\binom{2i}{i}$, the product in
+\eqref{eq:maj} gives
+$W_j=(k/j) C_n C_s C_{n-s}$.
+Use $C_i\asymp(i+1)^{-1/2}$. This also gives
+$\sum_{j>r}W_j=O(1/\sqrt r)$ by splitting at $k/2$.
+The Fourier expansion in the \emph{votes} has exactly
+these weights since the votes are independent fair signs.
+
+\paragraph{Upper bound.}
+Keep all terms on up to $r'=\min(k,\lceil C\eps^{-4}\rceil)$
+votes for a large constant $C$. The omitted squared norm
+is at most $\eps^2$. There are at most
+$\exp(O(r'\log(ek/r')))$ retained terms, and each
+expands into at most $2^{qr'}$ raw bit products with
+coefficients bounded by one. Every such product is a
+function of the number of positive bits in its support.
+Use a sum of threshold jumps of magnitude two, or
+replace each threshold by the difference of two
+consecutive ReLUs of this integer count. These
+realizations have cost at most polynomial in $k$ per
+term, with bounded constant terms split into copies
+if needed. This proves the upper bound.
+
+\paragraph{A partition of the bits.}
+Because the balanced gate $g$ is not a signed coordinate
+it has a nonzero Fourier coefficient of degree at least
+two. Indeed a linear Boolean function is a signed
+coordinate by squaring. Split its input variables as
+$(X_i,Y_i)$ separating two bits in such a coefficient.
+Split every copy in the same way. In $L^2$ write the gate
+as an orthogonal sum
+\[
+         g(X_i,Y_i)=g_X(X_i)+g_Y(Y_i)+g_{XY}(X_i,Y_i)
+\]
+with each component centered in every indicated variable
+group. In particular $\theta=\|g_{XY}\|_2^2>0$.
+Let $X,Y$ collect the two sides of all copies.
+For a kernel $K(X,Y)$ use the operator norm
+\[
+    \|K\|_{\op}=\sup_{\|v\|_2=\|w\|_2=1}
+                           |\E[v(X)K(X,Y)w(Y)]|.
+\]
+
+\begin{lemma}\label{lem:operator}
+There are constants $\gamma,c,c'>0$ and $r_0$ depending
+only on $g$ such that for $r_0\le s\le\gamma k$ there
+is a function $K$ orthogonal to constants with
+\[
+  \langle K,f\rangle=\|K\|_2^2\ge c/\sqrt s,\qquad
+            \|K\|_{\op}\le\exp(-c's\log(ek/s)).
+\]
+\end{lemma}
+
+\begin{proof}
+Expand the majority in products on $j$ votes, and then
+each selected vote into its three components. Distinct
+choices are orthogonal because at some copy their local
+factors are orthogonal, including the constant factor
+at an unselected copy. Keep only terms for $s\le j\le2s$
+with at least $\theta j/2$ mixed factors $g_{XY}$.
+Take their sum as $K$. Conditional on the selected
+votes the proportion of squared weight retained is
+$\Pr(\mathrm{Bin}(j,\theta)\ge\theta j/2)$, at least
+$1/2$ for $s$ sufficiently large. Equation~\eqref{eq:weight}
+gives the norm assertion for $2s\le k/2$.
+
+Consider terms with $a$ pure $X$ factors, $b$ pure
+$Y$ factors and $t$ mixed factors, $a+b+t=j$.
+Decompose the $X$ space orthogonally by the set $U$
+of copies on which a Fourier product is nonconstant.
+Likewise decompose the $Y$ space by sets $V$.
+A product term now occupies one block $(U,V)$ of
+the operator, with
+\[
+              |U|=a+t,\quad |V|=b+t,\quad |U\cap V|=t.
+\]
+Conversely these two sets specify the term. Its
+operator norm is at most its $L^2$ norm, at most
+$|a_j(k)|$ since each factor has norm at most one.
+For a fixed $U$ there are at most
+$\binom{a+t}t\binom{k}{b}$ possible $V$'s. For a
+fixed $V$ there are at most
+$\binom{b+t}t\binom{k}{a}$ possible $U$'s.
+Cauchy--Schwarz on the sum of products of the
+corresponding input and output norms bounds the
+operator norm by $|a_j(k)|$ times the geometric
+mean of these counts. Using
+$|a_j(k)|\le\binom{k}{j}^{-1/2}$, this is at most
+\[
+     2^j \sqrt{\frac{\binom{k}a\binom{k}b}{\binom{k}j}}
+                 \le C^j(j/k)^{t/2}.
+\]
+The last inequality uses
+$\binom{k}i\le(ek/i)^i$ and
+$\binom{k}j\ge(k/j)^j$, absorbing $(j/i)^i$ into
+a constant to the $j$th power. Use the empty factor
+one at $i=0$. Since $t\ge\theta j/2$, taking $\gamma$
+small enough absorbs both $C^j$ and the polynomial
+number of choices of $(j,a,b,t)$ into the displayed
+exponential bound of the lemma.
+\end{proof}
+
+\paragraph{From the operator to thresholds.}
+Write $m_X$ for the number of $X$ bits. A threshold
+of any linear form on $(X,Y)$ accepts, for each $Y$,
+a prefix of the same ordering of $X$ by its contribution
+to the linear form. A prefix is the disjoint union of
+at most one aligned dyadic interval of each size
+in this list of length $2^{m_X}$. For the partition
+$\mathcal D$ at one size we have
+\[
+       \E_Y\max_{J\in\mathcal D}
+                    |\E_X\one_J(X)K(X,Y)|
+       \le\left(\sum_{J\in\mathcal D}
+                   \|\E_X\one_J(X)K(X,\cdot)\|_2^2\right)^{1/2}
+       \le\|K\|_{\op},
+\]
+since the indicators have squared norms summing to one.
+Thus every threshold has absolute correlation at most
+$(m_X+1)\|K\|_{\op}$. Decomposing each activation
+into its constant and successive threshold jumps
+gives, if $\|f-h\|_2\le\eps$,
+\[
+       (qk+1)\|K\|_{\op}V(h)
+         \ \ge\ \|K\|_2^2-\eps\|K\|_2 .
+\]
+The prefix estimate also appears in~\cite{tree}.
+The mixed factors in Lemma~\ref{lem:operator} are
+what give the logarithmic dependence on $k/s$.
+
+Take $s=\lfloor\lambda\min(k,\eps^{-4})\rfloor$
+for a sufficiently small fixed $\lambda>0$.
+Then $\eps\le\|K\|_2/2$ by the lemma. For small enough
+$\eps_g$ and large enough $k$, $s$ exceeds any required
+constant. Taking logarithms gives a lower bound
+$c's\log(ek/s)-O(\log k)$ on $\log V(h)$.
+The last term is absorbed by requiring $s$ to exceed
+a sufficiently large constant, since $s\log(ek/s)$
+is increasing up to $k$. This proves
+Theorem~\ref{thm:shallow}.
+\qed

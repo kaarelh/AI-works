@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a hidden Boolean circuit from nearly linearly many examples},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\sig}{\operatorname{sign}}
+\newcommand{\MajT}{\operatorname{Maj}_3}
+\newcommand{\Log}{\log(2d)}
+\title{Learning a hidden Boolean circuit from\\nearly linearly many examples}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct families of Boolean functions on $d$ independent
+fair bits for which gradient descent recovers an entire hidden
+circuit from $d^{1+o(1)}$ examples at fixed confidence. Its gates are symmetric,
+may be nonmonotone, and may have growing arity. The learner
+knows the arities but has to find the groups of inputs and
+learn the gates above the first level. It receives a single
+bit of supervision at the root, possibly corrupted by independent
+noise. With high probability it predicts the clean answer
+exactly everywhere. In contrast, any network with one hidden
+layer and bounded monotone units of range in $[-1,1]$ needs
+$\exp(\Omega(d))$ total absolute output weight to improve
+mean squared error over zero by a constant.
+
+The network uses attention over pairs of keys and learns
+the gate at each position as a function of the sum of the
+routed bits. All the layers train from independent Gaussian
+parameters on one sample by ordinary gradient descent on
+squared loss. Clipping and a large learning rate let the
+layers acquire their computations in sequence. The result
+is for a structured architecture with roughly cubic parameter
+count. A version with two circuit levels uses
+$O(d\log d)$ examples times an arbitrarily slowly growing
+factor. Recovering the answer everywhere takes
+$\Omega(d\log d)$ examples for any learner in this family
+of tasks.
+\end{abstract}
+
+\section{A circuit hidden in the labels}
+
+Take a complete tree of height $H\ge2$ with odd arity $q_l$
+at level $l$, counting from the leaves. There are
+$d=\prod_{l=1}^H q_l$ leaves. Uniform input signs are arbitrarily
+permuted and negated at the leaves. At the first level take
+majorities of triples. At level $l\ge2$ apply an unknown
+symmetric odd Boolean gate $g_l$ to each group of $q_l$
+children. Symmetric means invariant under permutations and
+odd means that negating every input reverses the answer.
+Thus arbitrary signs on internal edges are also allowed,
+since they can be moved to the leaves. Each level uses its
+own gate. Let $Y_*$ denote the clean root bit.
+
+The training sample consists of $n$ independent inputs and
+their root labels $Y$, with an independent common flip
+probability at most $1/4$. All errors below are measured
+against the clean rule. A group is learned if the learner
+identifies the children, up to the order of siblings and
+redundant copies of the same child. Gate recovery uses the
+convention of positive correlation between each oriented
+child and its parent.
+
+\begin{theorem}[Two families]\label{thm:main}
+The following families are specified in Section~\ref{sec:example}.
+\begin{enumerate}
+\item For unbounded height $H$, there are arities with
+$\log q_l=\Theta(l)$ and families of gates for which
+\[
+       n\ \ge\ d\exp\big(O(\sqrt{\log d}\log\log d)\big)
+                    \log(d/\delta)
+\]
+examples suffice. The network discovers a new grouping at
+each non-root level and learns every gate above the first
+level. The total number of updates is $2H-1$.
+\item For $H=2$, let $q_2=m$ tend to infinity through odd
+integers. For any $L=L(m)\to\infty$ with $L\le\log m$
+there are families for which
+\[
+                 n\ \ge\ C d L^2\log(d/\delta)
+\]
+examples suffice, in three updates. Even with clean labels,
+any learner that recovers the function everywhere with
+probability at least $2/3$ for every target needs
+$\Omega(d\log d)$ examples.
+\end{enumerate}
+In both cases the network recovers the clean rule on
+\emph{every input} with probability at least $1-\delta$
+for $0<\delta\le1/2$. It trains all parameters simultaneously
+on one empirical squared loss using one sample. The
+initialization consists of independent centered Gaussians,
+the optimizer uses one fixed step size, and there are
+$O(Hd^3)$ trainable scalars.
+
+For some fixed $c>0$ in each case, every one-hidden-layer
+predictor
+\[
+         h(x)=b+\sum_j a_j\phi_j(w_j^\top x),\qquad
+         \sum_j |a_j|\TV(\phi_j)\le e^{cd},
+\]
+has $\E(h-Y_*)^2\ge1-o(1)$. Here variation is measured only
+on the ordered values of $w_j^\top x$ on the cube. This
+comparison allows arbitrary hidden weights and unlimited data.
+\end{theorem}
+
+The two-level case already contains the main puzzle.
+For most inputs the answer is the product of many majorities.
+A small set of changes supplies weak information about the
+groups. Even though no pair alone reveals the grouping,
+the derivative of attention can use a third moment.
+It distinguishes siblings. Once each position carries
+the majority of the right triple, one more step learns
+the root rule from the sum of these signs. The greater-height
+construction repeats this process, including learning the
+intermediate rules. It can approach parity at every high
+level without losing too much learning signal.
+
+The network is designed for this problem. It has an entry
+for every ordered triple at each routing layer. It uses
+clipped activations with flat intervals, small initialization,
+and a fixed scaling of the positional parameters that can vary
+with the layer. Some gradients are exactly zero until the
+input to the layer is ready. There are no intermediate
+labels, changes of loss or externally imposed decisions
+about which parameters to update. The variation comparison
+concerns real-valued approximation, and does not exclude
+accurate shallow classification at tiny margins.
+
+\input{conditions}
+\input{model}
+\input{proof}
+\input{examples}
+\input{lower}
+\begin{thebibliography}{9}
+\bibitem{pair}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{How attention learns the wiring of a Boolean tree}.
+Research manuscript.
+\bibitem{var}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{The shallow cost of a recursive Boolean function}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

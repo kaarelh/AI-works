@@ -1,0 +1,156 @@
+\section{The geometry of a weighted vote}\label{sec:slice}
+
+In this section $k$ denotes any allowed vector of weights.
+Take $U$ uniform on $\cube q$ and set
+\[
+   V=\|k\|^2,\qquad P=\sgn(k^\top U)U,
+                     \qquad m_P=k^\top P=|k^\top U|.
+\]
+Then $q\le V\le K^2 q$. Conditional on $m_P=m$,
+$P$ is uniform on the signs with weighted sum $m$.
+All constants can depend on $K,\delta$.
+
+\begin{lemma}\label{lem:slices}
+For odd $1\le m\le\sqrt q\log q$, uniformly in the weights,
+\begin{align}
+    \E[P_i\mid m_P=m]
+      &= \frac{m k_i}{V}
+          +O\!\left(\frac{m}{q^2}(1+m^2/q)\right),        \label{eq:mean}\\
+    \E[(e^\top P)^2\mid m_P=m]
+      &=(1+o(1))\|e\|^2\qquad(e\perp k).
+                                                             \label{eq:var}
+\end{align}
+All point probabilities for $m_P$ are bounded above by
+$C/\sqrt q$. At odd $1\le m\le 3\sqrt q$ they are bounded
+below by $c/\sqrt q$.
+\end{lemma}
+
+\begin{proof}
+Use the tilt with independent signs whose means are
+$t_i=\tanh(\lambda k_i)$, where
+$\sum_i k_i t_i=m$. The left side is strictly increasing,
+and Taylor expansion at zero gives
+\[
+       \lambda=m/V+O(m^3/q^3),\qquad 0<\lambda\le Cm/q .
+\]
+Indeed the derivative is at least $V/2$ on a fixed interval
+around zero. The tilted law has density proportional to
+$\exp(\lambda k^\top U)$ with respect to the original, so it
+has the same conditional distribution at $k^\top U=m$.
+
+Write $Z_i=U_i-t_i$, $v_i=1-t_i^2$ and
+$L_i(\theta)=\E_\lambda\exp(\mathrm i\theta k_i Z_i)$, where the
+imaginary unit in formulas is written as $\mathrm i$ below.
+Put $L=\prod_i L_i$. The inversion integral for the mass
+at the tilted mean is
+\[
+         \frac1\pi\int_{-\pi/2}^{\pi/2} L(\theta)\,d\theta
+\]
+because $k^\top U-m$ is always even. The absolute value
+$|L|$ is at most $\exp(-c q\theta^2)$ on this interval:
+each unit weight contributes a factor of squared magnitude
+$1-v_i\sin^2\theta$ and there are at least $\delta q$
+of them. This bound also holds with any two factors removed.
+For sufficiently small fixed $|\theta|$, uniformly,
+\[
+   \log L=-\tfrac12\theta^2 V_\lambda+O(q|\theta|^3),
+    \qquad V_\lambda=\sum_i k_i^2 v_i\asymp q,
+    \qquad
+    |\Im\log L|\le C m |\theta|^3.
+\]
+Indeed the imaginary part of each local logarithm vanishes
+for $\lambda=0$, and the linear term in $\theta$ vanishes
+identically by centering. Use bounded derivatives near
+zero and $q\lambda=O(m)$.
+Rescaling by $\sqrt{V_\lambda}$ and using the Gaussian
+dominating bound gives mass asymptotic to
+$\sqrt{2/(\pi V_\lambda)}$. Undoing the tilt multiplies
+this by $e^{-\lambda m}\prod_i\cosh(\lambda k_i)$,
+bounded below by a positive constant if $m\le3\sqrt q$.
+The upper bound on any original point mass follows by
+the same absolute characteristic function bound at zero
+tilt.
+
+For the first conditional moment, insert $Z_i$ in the
+integral and divide by the mass. On a fixed small interval
+around zero this means multiplying $L$ by
+\[
+    R_i=\frac{\E_\lambda Z_i\exp(\mathrm i\theta k_i Z_i)}
+                     {L_i(\theta)}
+      =\mathrm i\theta k_i v_i+O(\theta^2),\qquad
+               |\Re R_i|\le C\lambda\theta^2 .
+\]
+The real part bound follows by the same smoothness and
+symmetry at zero tilt. Hence
+\[
+     |\Re(LR_i)|\le C e^{-c q\theta^2}
+                        (\lambda\theta^2+m\theta^4).
+\]
+Outside the small interval the integral is exponentially
+small, by omitting one factor in the absolute bound.
+Integration and division give a correction $O(m/q^2)$.
+Adding $t_i$ gives \eqref{eq:mean}.
+
+For the second moment let $e\perp k$. Inserting
+$(e^\top Z)^2$ multiplies $L$ near zero by
+\[
+    \sum_i e_i^2\big(v_i+O(|\theta|)\big)
+                    +\left(\sum_i e_i R_i\right)^2.
+\]
+Indeed separate the diagonal terms by independence and
+subtract $R_i^2$ within each diagonal coefficient.
+By $e^\top k=0$ the last linear combination has magnitude
+at most
+$C\sqrt q\|e\|(\lambda^2|\theta|+\theta^2)$.
+The squared term thus contributes
+$O(\lambda^4+1/q)\|e\|^2$ after integration and division.
+Outside the small interval again use the absolute bound
+with up to two factors omitted, paying at most a polynomial
+factor in $q$. The diagonal term contributes
+$(1+o(1))\|e\|^2$. Since
+$|e^\top t|\le C\sqrt q\lambda^3\|e\|=o(\|e\|)$
+for nonzero $e$, this proves \eqref{eq:var}.
+\end{proof}
+
+\paragraph{Consequences for the different margins.}
+For a function $g$ of $P$ write
+\[
+  \langle g\rangle_a
+       =\frac{\E[g\,\psi(a m_P)]}{\E[\psi(a m_P)]},
+ \qquad
+  \psi(z)=\phi'(z)\quad\text{or}\quad
+                 \psi(z)=(1-\phi(z))\phi'(z).
+\]
+For $a\ge0$ define $M(a)=\max(1,\min(\sqrt q,1/a))$,
+with $M(0)=\sqrt q$. Uniformly for either choice,
+\begin{align}
+        \langle m_P\rangle_a &\asymp M(a),\qquad
+          \langle P_i\rangle_a\asymp M(a)/q ,              \label{eq:mom}\\
+     |\langle e^\top P\rangle_a|
+        &\le C\|e\| M(a)(\log q)^2/q^{3/2},\qquad
+        \langle (e^\top P)^2\rangle_a\le C\|e\|^2
+                                         \quad(e\perp k).  \label{eq:orth}
+\end{align}
+Moreover for $a\ge q^{-9/20}$,
+\begin{equation}\label{eq:mass}
+       \left\langle (e^\top P)^2
+               \1_{\{a m_P\ge1/4\}}\right\rangle_a
+                                       \ge c\|e\|^2 .
+\end{equation}
+To see these facts, margins beyond $\sqrt q\log q$ have
+mass below every inverse power of $q$ even under the
+tilt by $\psi$: use a subgaussian tail on $k^\top U$,
+monotonicity of $\psi$ on $[0,\infty)$ and the lower
+mass bound at one. For $a\le1/\sqrt q$, margins of order
+$\sqrt q$ have constant mass, and $\E m_P\le\sqrt V$.
+For $1/\sqrt q\le a\le1$, the denominator has order
+$1/(a\sqrt q)$ with a constant fraction of the tilted
+mass on $1/(4a)\le m_P\le 3/a$. Use the point mass bounds
+of Lemma~\ref{lem:slices} and sum the exponentially
+decreasing envelope in $a m_P$ for an upper bound, also
+for the mean. For $a\ge1$ the first margin has at least
+constant tilted mass by the same argument, and the tilted
+mean is bounded (for $z\ge0$, $\psi(z)$ is within constant
+factors of $e^{-2z}$ or $e^{-4z}$). This proves the claims
+on margins. Averaging \eqref{eq:mean} and \eqref{eq:var}
+gives the rest by $\|e\|_1\le\sqrt q\|e\|$.

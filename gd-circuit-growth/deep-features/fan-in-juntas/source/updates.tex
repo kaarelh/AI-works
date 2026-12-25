@@ -1,0 +1,211 @@
+\section{What survives the growing number of steps}
+
+\subsection{An exact restriction in the auxiliary network}
+
+Let $L$ be the span of \eqref{eq:directions} for the
+final cells, padded with zeros to live in $\R^d$.
+Every vector in $L$ has constant projection on each cell
+by the stopping rule. Conversely the final vectors include
+all the earlier ones in their span by the law of total
+expectation. In the auxiliary trajectory every row of $u$
+is in $L$ at every step. This is true initially. If it is
+true now, then the fields depend on the input $X$ only
+through $\cc(x)$ and on $Z$. In the population update
+for $u$ the conditional means of $X$ and $Y X$ given
+a cell lie in $L$. Thus induction applies. Moreover $v$,
+all upper arrays and both biases have the updates they
+would have for the regression function $g(\cc(x))$ in
+place of $Y$, since the residual occurs only linearly.
+
+It follows that the auxiliary test MSE is always
+\begin{equation}\label{eq:orth}
+      R^2+\E_{X,Z}\left(F_{\rm aux}(X,Z)-g(\cc(x))\right)^2.
+\end{equation}
+With Lemma~\ref{lem:comp} this proves the lower bound in
+Theorem~\ref{thm:main}.
+
+\subsection{The Gaussian input noise still averages out}
+
+We need to know more than just the information bound.
+If the auxiliary learner remains sensitive to its extra
+noise, fitting the conditional means may leave a large
+prediction error. To control this define
+\[
+        \delta_j=\sup_{\|t\|_2=1} m^{-1}
+                         \sum_{i=1}^m|(v^j t)_i|.
+\]
+Initially $\delta_0\le m^{-1/2}$. This measures how much
+a unit displacement in noise space can affect the
+average neuron. No bound on the largest single response
+is required.
+
+\begin{lemma}\label{lem:noise}
+With probability tending to one the auxiliary network
+satisfies, for all $j\le J$,
+\[
+  \sup_X\left(\var_Z F_{\rm aux}^j(X,Z)\right)^{1/2}
+                         \le e^{-\sqrt{\log B}} .
+\]
+\end{lemma}
+\begin{proof}
+At a given input $X$, let $Z$ vary. For noise points
+$Z,Z'$ set $r=\delta_j\|Z-Z'\|_2$.
+Boundedness and Lipschitz continuity give
+\[
+ \|h(Z)-h(Z')\|_m+
+ \|\phi'(z(Z))-\phi'(z(Z'))\|_m\le C\min(1,\sqrt r).
+\]
+Indeed the squared differences of bounded Lipschitz
+functions are at most a constant times the absolute
+differences of arguments. Propagating through $V$ and
+the second activation gives the same estimate with
+factor $C_j$ for $H$ and $F$. Using the fourth norm
+of $a$ as in the comparison proof, the change in $d_1$
+in row RMS is at most $C_j r^{1/4}$. Hence for any
+deterministic $s\in[-1,1]^m$,
+\[
+   |\langle s,q_1(Z)-q_1(Z')\rangle_m|
+                         \le C_j r^{1/4}.
+\]
+In fact when the first derivative changes, its discrepancy
+is multiplied by $s_i d_{1,i}$ and averaged over rows,
+so its RMS bound suffices by Cauchy--Schwarz.
+
+A scalar function of a standard Gaussian vector with
+H\"older exponent $\alpha\in(0,1]$ and constant $A$ has
+standard deviation at most $2A$, independently of dimension.
+To see this, replace a function $p(z)$ by
+$\inf_y(p(y)+A\|z-y\|_2)$.
+This is $A$-Lipschitz and differs by at most $A$ from
+$p$, since $r^\alpha-r\le1$. Use the Gaussian Poincar\'e
+inequality on the replacement and the triangle inequality.
+Consequently, uniformly in $X$,
+\begin{equation}\label{eq:sd}
+ (\var_Z F)^{1/2}\le C_j\delta_j^{1/2},\qquad
+ (\var_Z\langle s,q_1\rangle_m)^{1/2}
+                              \le C_j\delta_j^{1/4}.
+\end{equation}
+
+Now pair the $v$ update with such an $s$ on the left
+and any unit vector $t$ on the right. Apart from the rate
+this gives
+\[
+             \E_{X,Z}\langle s,q_1\rangle_m (t^\top Z).
+\]
+The second bound of \eqref{eq:sd} bounds its absolute value
+since $t^\top Z$ has mean zero and variance one conditional
+on $X$. Taking the supremum over $s,t$ gives
+$\delta_{j+1}\le\delta_j+C_j\delta_j^{1/4}$ with
+$C_*$ adjusted for the rate. As in \eqref{eq:rec}
+we have $\delta_j\le\exp(C'D^j)B^{-4^{-j}/2}$
+through the horizon. The first bound of \eqref{eq:sd}
+proves the lemma.
+\end{proof}
+
+\subsection{A finite matrix of features}
+
+For the rest of the proof we use the schedule in the
+positive assertion. Let $\pi_C=\Pr(\cc(x)=C)$ and give
+real functions on the cells the norm
+$\|r\|_\pi^2=\sum_C\pi_C r(C)^2$. For an auxiliary
+network state define
+\begin{align}
+     \bar H(C)&=\E_Z H(X,Z)\quad (x\in C),\nonumber\\
+     (P a)(C)&=\langle a,\bar H(C)\rangle_m,\qquad
+     P^* r=\sum_C\pi_C r(C)\bar H(C).
+                                             \label{eq:P}
+\end{align}
+This notation uses the cells as labels for entire sets
+of inputs and the bar averages only the additional Gaussian
+noise. We have $\|P\|_{\op}\le1$ as a map from neuron RMS
+to cell RMS.
+
+\begin{lemma}[Feature acquisition]\label{lem:fixed}
+For some fixed integer $S=S(k)$ and $0<\eta\le1$,
+after $S$ common normalized steps of size $\eta$,
+\begin{equation}\label{eq:rank}
+                P P^*\succeq \lambda I
+\end{equation}
+in the cell space, with probability tending to one,
+for some constant $\lambda=\lambda(k)>0$.
+\end{lemma}
+\begin{proof}
+We give the deduction from the fixed-horizon span
+and auxiliary convergence results of~\cite{direct,fan}.
+This identifies the precise input from those results
+used here. The truth table is fixed and finite, so all
+the following limiting data spaces can be regarded as
+spaces of functions on the $k$ relevant bits.
+
+Put $\Pi r=\E r+x^\top\E[x r]$. Consider affine
+statistics obtained by starting with $1,\Pi Y$ and
+adjoining
+\[
+                 \Pi\left(Y^b\prod_i s_i\right),\qquad
+                     b\in\{0,1\},
+\]
+where the $s_i$ are earlier statistics. Use height one
+for the initial statistics and one plus the maximum
+child height for an adjoining step. All such statistics
+are cell-constant by \eqref{eq:directions}. Conversely,
+after $T$ rounds of partition refinement all cell
+indicators at that time are polynomials in the statistics
+of height at most $T$. Indeed a finite list separating
+the current cells allows polynomial interpolation of
+their indicators. The next affine projections then
+include, by linear combination, those of the indicators
+and of the indicators times $Y$. These projections
+supply the next round's distinctions. Thus $T=2^k$
+suffices for every truth table.
+
+Here are the fixed-horizon results we use.
+The span proposition and the approximation argument
+in the sections on hidden distinctions and reading out
+tree statistics of~\cite{direct} give the following.
+Suppose $\Pi Y\ne0$. For fixed $T$ and all sufficiently
+small common normalized rates $\eta>0$, the noise-averaged
+limiting features at time $2T$ span the functions of
+a space of affine statistics. As $\eta\downarrow0$ this
+space approximates every affine statistic of height
+at most $T$ in RMS. More precisely, for any sequence
+of such rates tending to zero, the closed space called
+$W_{2T}$ in the approximation proof of~\cite{direct}
+contains those statistics. Membership there means that
+the distances to the respective affine spaces tend to
+zero. These are statements about the intermediate feature
+spaces in that proof, stronger than an approximation
+guarantee for just the label. The Gaussian auxiliary
+transfer of~\cite{fan}, in its scalar form in~\cite{direct},
+gives convergence in probability of the finitely many
+entries $\langle\bar H(C),\bar H(C')\rangle_m$ to the
+corresponding persistent feature inner products.
+Indeed the auxiliary activations converge in joint RMS
+to row samples of the limiting activations. Averaging
+out the noise is a contraction, and the cells have fixed
+positive masses. In this fixed-table setting the auxiliary
+gradient on the unused bits is identically zero. The
+same cell calculation therefore applies at each dimension.
+
+For clarity, if $\Pi Y\ne0$ the approximating spaces are
+contained in the affine functions constant on $\cc$.
+This follows also from their construction by affine
+projections of residuals times functions of the current
+statistics. Since all norms on this finite table are
+equivalent, approximation of a finite list of
+cell-separating statistics suffices to separate every
+pair of final cells for all sufficiently small rates.
+Thus the limiting span contains every function on the
+cells. In a finite-dimensional cell space density is
+equality. This makes the limiting $P P^*$ positive
+definite by the span result. If $\Pi Y=0$ there is only
+one cell. In the limiting equations the first-layer
+update is zero since the affine projection and mean
+are zero. The upper updates are zero as well. The
+initial final activation has a nonzero noise-averaged
+component by the independent Gaussian bias. This gives
+strict positivity in the one-cell space too.
+There are only finitely many truth tables. Take
+$S=2T$, choose one sufficiently small rate for all,
+and take half the least of their positive limiting
+minimum eigenvalues as $\lambda$.
+\end{proof}

@@ -1,0 +1,181 @@
+\section{What the updates compute}\label{sec:dynamics}
+
+There is a local empirical rule that describes the
+whole trained network. This section allows any sample
+of labeled inputs with signs as labels. At the leaves
+set $G_i(x)=x_i$. At an internal node let $u_v(x)$
+denote the vector of the $G$ outputs of its children.
+Use $\E_n$ for the sample average and set
+\begin{align}
+   w_v&=\E_n[Y r_v(u_v(X))],\qquad
+   s_v(t)=w_v^\top r_v(t)/M_l,\nonumber\\
+   G_v(x)&=\sgn s_v(u_v(x)).
+                                    \label{eq:local}
+\end{align}
+Each node uses the \emph{same final labels} $Y$.
+The recursion is for analysis only. We prove that
+ordinary backpropagation implements it to vanishing
+error, provided the scores have polynomial margins.
+
+\begin{lemma}\label{lem:dynamics}
+Fix $H>0$. On the initialization event of
+Lemma~\ref{lem:features}, assume
+\begin{equation}\label{eq:margin}
+                 |s_v(t)|\ge R^{-H}
+      \quad\text{for all internal }v\text{ and patterns }t .
+\end{equation}
+For sufficiently large fixed $A$ and then $B$, depending
+only on $H,c_0$ and the filter constants, the following
+hold for all large $d$. From step $l$ through step $L$,
+at every node $v$ at level $l$,
+\[
+          \max_x \|H_v(x)-\sigma_v G_v(x)\|_\infty
+                               \le 2e^{-2R}.
+\]
+Before step $L$ the prediction is uniformly $o(1)$.
+After step $L$ it is uniformly within $o(1)$ of
+$G_{\rm root}$.
+\end{lemma}
+
+\begin{proof}
+All estimates use ordinary Euclidean and operator norms
+unless indicated. We give details ensuring that the depth
+does not turn the needed numerical scales superpolynomial.
+
+\paragraph{Uniform bounds for one block.}
+Take $k$ a sufficiently large fixed constant depending
+only on $c_0,G,c_1,c_2$, independent of $A,B,H$.
+All dimensions, numbers of nodes, and initial norms
+except for $A_v^0$ are at most $R^k$.
+We may enlarge $k$ in a finite number of bounds below.
+If the $U,W$ matrices have moved by at most one in
+operator norm, the map producing the last wide features
+of a single block, its derivative with respect to the
+stacked branch input or any of its matrices, and the
+norm of its output, all on bounded channel inputs,
+are bounded by $R^k$. Indeed one rectangular matrix
+has polynomial norm, the remaining $O(\log d)$ square
+matrices have bounded norm, and each activation is
+bounded and Lipschitz. For matrix variations use the
+Frobenius norm. The map vanishes at zero, so its
+output norm is also bounded by $R^k$ times the norm
+of the stacked branch input.
+
+For the rest of the proof, $R^{O(1)}$ denotes a
+polynomial factor whose exponent is independent of
+$A,B,H$. In particular any product along an upward
+path of bounded $W$ matrices costs only $R^{O(1)}$
+since $L=O(\log d)$. We write $R^{-B+O(1)}$ for
+$R^{-B}$ times such a factor, and similarly for
+other exponents. Choose $A>H+10$, then $B$ sufficiently
+large compared with $A$ and all the fixed powers in
+these estimates.
+
+\paragraph{Induction at step $l$.}
+We maintain two bounds just before each step.
+\begin{enumerate}
+\item All $U,W$ and the readout have changed from
+initialization by at most $R^{-B/2}$ in norm.
+At nodes not yet learned, $\|A_v\|_{\op}\le C R^{-B}$
+with extra constant slack over the initial norm.
+\item At learned nodes $A_v$ has norm at most
+$R^{A+O(1)}$. Their preactivations have the prescribed
+signs $\sigma_v G_v$ and absolute values at least $R$.
+\end{enumerate}
+The first step satisfies the assumptions. The preactivation
+margin implies the stated channel bound and a derivative
+of the outer tanh at most $4e^{-2R}$. The input to an
+active node at level $l$ is therefore at most
+$R^{O(1)}e^{-2R}$ away from its ideal pattern in norm.
+The skip contribution is that small, since $S(\pm1)=0$.
+Its wide feature is
+\begin{equation}\label{eq:wide}
+     r_v(u_v(x))+O(R^{-B/2+O(1)})
+\end{equation}
+in norm by the one-block estimates.
+The active node output has norm $R^{-B+O(1)}$.
+
+All higher nodes have output of that same small order.
+To see the uniformity over height, bound the norm at
+a parent by a constant times the sum of child norms
+plus $R^{-B+O(1)}$ from its nonlinear branch.
+Here $S(0)=0$ and $S'$ is bounded. Summing over at
+most $d$ nodes with a constant factor per level proves
+the bound. At these higher nodes the branch inputs
+$C(H_u)$ and wide outputs consequently have norm
+$R^{-3B+O(1)}$. The root prediction is uniformly
+$R^{-B+O(1)}$ at the start of the step.
+
+\paragraph{The reverse pass.}
+Let $D_v$ be $m$ times the derivative vector of $F$
+with respect to the preactivation producing $H_v$.
+At the root it is the readout multiplied entrywise by
+the outer derivative. For any internal child $v$ of
+a higher node $w$ the reverse map to $D_v$ is
+$(W_{wv}^0)^\top$ up to operator error $R^{-B/2+O(1)}$.
+Indeed both the skip derivative and the child outer
+derivative are the identity up to $R^{-2B+O(1)}$,
+and $W$ has moved by at most $R^{-B/2}$.
+The derivative via the nonlinear branch costs at most
+$R^{-B+O(1)}$ using the small $A_w$.
+Telescoping the path of bounded operators gives
+\begin{equation}\label{eq:back}
+              D_v=B_v+O(R^{-B/2+O(1)})
+\end{equation}
+at all active and higher nodes. This estimate uses
+the initial readout and includes the outer derivative
+at the root. For learned nodes the extra factors from
+$A_v$ are at most polynomial per block and each newly
+entered learned node has the factor $4e^{-2R}$.
+In particular all their $D_v$ have norm at most
+$e^{-R}$ for large $R$.
+
+\paragraph{All updates.}
+At the active node the exact update to $A_v$ is
+$(\eta/m)\E_n[(Y-F)D_v R_{v,D_l}^\top]$. By
+\eqref{eq:wide} and \eqref{eq:back} this is
+\begin{equation}\label{eq:rank}
+       \Delta A_v=\frac{\eta}{m}B_v w_v^\top
+                       +O(R^{A-B/2+O(1)}) .
+\end{equation}
+At higher nodes the update is bounded in norm by
+$R^{A-3B+O(1)}$ because their wide features are tiny.
+This is where a branch input of order three at zero
+is useful. It keeps all future $A$ matrices small
+despite repeated large steps.
+The changes of the $U$ matrices at the active or
+higher nodes have norm at most $R^{A-B+O(1)}$ due
+to multiplication by the small $A$ matrices. The
+same bound applies to the $W$ updates since $S(H_u)$
+is tiny at both kinds of nodes, and to the readout
+update since $H_{\rm root}$ is tiny. At every learned
+node all updates cost at most $e^{-R/2}$ using the
+reverse estimate and one-block bounds. All estimates
+are uniform in the data.
+
+The sums of all small changes through the horizon are
+therefore below the proposed bounds. In particular
+the $A$ matrices remain within the small norm bound
+until their own step. At that step \eqref{eq:rank}
+gives their new norm bound. To check the margins after
+an update, use the already learned nodes in increasing
+order of level, including the current one last.
+The lower levels give the same input accuracy as in
+\eqref{eq:wide}, so \eqref{eq:rank} from the node's
+own step, the accumulated negligible changes and
+the bound on the skip term give preactivation
+\[
+      \eta\frac{M_l}{m} B_v\,s_v(u_v(x))+
+                         O(R^{A-B/2+O(1)})
+\]
+in norm, using the appropriate level $l$ for that
+node. Each leading coordinate has the desired sign
+and magnitude at least $R^{A-H-5}$ by
+\eqref{eq:margin}. This proves the induction with
+room to spare.
+
+At the last step the sign vector at the root is
+$\sgn a^0$. The readout is within $R^{-B/2}$ of its
+initial value. The conclusion for $F$ now follows
+from $m^{-1}\sum_i |a_i^0|=1+o(1)$.
+\end{proof}

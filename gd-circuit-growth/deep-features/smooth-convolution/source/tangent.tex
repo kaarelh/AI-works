@@ -1,0 +1,111 @@
+\section{Comparison with the initial linearization}
+\label{sec:tangent}
+
+An initial tangent predictor of the size in
+\eqref{eq:move} is uniformly approximable by a sum of
+functions each involving at most $O_J(\log d)$ bottom
+triples. We first explain why this suffices for the error
+lower bound.
+
+\paragraph{The target involves many triples.}
+In $L^2$ on the input cube, the products of different
+subsets of the independent bottom teacher bits form an
+orthonormal list. The squared coefficients of the target
+in this list are a distribution on subsets. Generate a
+subset by starting at the root. At every reached upper
+site select a subset $S$ of children independently with
+probability $\wh\Maj(S)^2$, the squared coefficient of
+the corresponding product in the orthonormal Fourier
+expansion on independent signs. Continue at these children.
+The output subset consists of the bottom sites reached.
+This rule follows by multiplying out the majority
+expansions. There is no constant term, so a resulting
+bottom subset specifies every preceding choice uniquely.
+
+The probability of selecting one child is
+$q\rho^2\to2/\pi$ by Stirling's formula. Otherwise at
+least three are selected by oddness. With $n$ reached
+sites on one level let $B$ be the number choosing at least
+three. The next level has size $n'\ge n+2B$, so
+\[
+       n/n'\le1-2B/(3n),\qquad
+           \E[1/n'\mid n]\le (1-c)/n
+\]
+for a fixed $c>0$. After $q$ levels the probability of
+size at most $k$ is at most $k(1-c)^q$ by Markov.
+This tends to zero at $k=O_J(\log d)$.
+Any product involving more than $k$ bottom bits is
+orthogonal to every function of at most $k$ raw triples.
+The projection of the target onto the entire linear span
+of such functions therefore has squared norm $o(1)$.
+
+\paragraph{Approximating all polynomially bounded directions.}
+At initialization, upper local preactivations admit
+polynomial approximants with $[\cdot]_4\le q^{-90}$
+and negligible $C^2$ error. This follows from the Taylor
+construction in Section~\ref{sec:finite}, including the
+initial coefficient bound, choosing the precision in terms
+of $J$. For each direction in \eqref{eq:move}, the local
+directional derivative of $Z$ at fixed input also admits
+a polynomial approximant with $[\cdot]_4\le d^{J+1}$
+and negligible uniform error. For the readout part,
+contract the vector polynomial approximating $U$ with
+$\sqrt M\Delta a$. For the matrix part we may take zero
+at sufficiently large polynomial width: its norm is
+bounded by $s\sqrt q\|a^0\|\|\Delta W\|_{\fro}$.
+At the bottom use the actual initial scalar outputs and
+their actual local derivatives, which have magnitudes
+at most one and $d^{J+1}$ respectively.
+
+Propagate the approximants and their directions by the
+ordinary chain rule with the exact tanh applied after
+each polynomial. The errors in the prediction and
+direction are negligible. Indeed the maps and first two
+input derivatives have polynomial bounds in $q$ per
+level, and errors in the direction propagate linearly,
+with an additional term bounded by a polynomial in $d$
+times the forward error. A factor $q^{O(1)}$ per level
+still gives only $d^{O(1)}$. Bounds on the derivatives
+of the local directional polynomials follow from
+$[\cdot]_4$.
+
+Finally treat the bottom outputs as formal variables
+and the bottom directional values divided by $d^{J+1}$
+as further formal variables. For a power series use
+the absolute coefficient norm with weight $2$ per
+degree, defined as for $[\cdot]_4$. Each bottom variable
+has norm two. If substituted series have norms at most
+two, a local preactivation polynomial has resulting
+norm at most $q^{-90}$. Its input partials have the
+same bound up to an absolute factor, using the spare
+radius from four to two. Composing with the series
+of tanh gives an output of norm below two, and the
+series of its derivative has bounded norm, by absolute
+convergence near zero. These substitutions are thus
+valid inductively. The direction is linear in the
+incoming directions with coefficients bounded in series
+norm by $C q^{-90}$ each, plus a term of norm at most
+$C d^{J+1}$ from the local parameters. Iteration gives a
+polynomial bound on the final series norm, including
+the direction. On substituting actual bottom variables
+of magnitude at most one, discarding all degrees beyond
+a sufficiently large multiple of $\log d$ therefore costs
+$o(1)$ uniformly. Every retained monomial involves at
+most this many bottom triples.
+
+This proves the approximation and hence the lower
+bound by the triangle inequality. The bound on actual
+displacements follows from \eqref{eq:motion} summed over
+blocks. Together with Sections~\ref{sec:motion}
+and~\ref{sec:descent}, this proves Theorem~\ref{thm:main}.
+\qed
+
+\paragraph{Scope.}
+The result demonstrates simultaneous feature learning at
+many sites with one loss. Most motion inside a local block
+is in its last linear combination. The hidden tanh bank
+there changes little as a function of a fixed input. What
+can change enormously is the input it receives from the
+preceding sites. The theorem leaves open comparable results
+at less disparate widths, without the small gains or when
+the learner must discover which inputs to group.

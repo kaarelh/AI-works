@@ -1,0 +1,72 @@
+\section{Examples}
+
+\paragraph{Zero labels start to matter on the second update.}
+Let $u=x$ take values $0,-1/2,1/2$ with probabilities
+$1/2,1/8,3/8$, and $Y=\I_{\{x=0\}}$. Use singleton
+types. Then $D_1=0$ while $D_2(s,t)=|s-t|/8$ using the input
+values as indices, and two feature updates with
+$\rho=1$ suffice for arbitrarily accurate learning.
+The first update uses only the label mean since
+$\E[Y X]=0$. In the population reference below
+the initial prediction is a negligible constant,
+so this update gives arbitrarily close features
+at all three inputs. One update with polynomial
+fitting therefore leaves test MSE at least $1/4-o(1)$
+at sufficiently large polynomial widths and sample
+sizes. This follows also by replacing the initial
+residual by $Y$ in the one-step comparison of
+Section~\ref{fit}. With $\rho=1/m$ all the label-only
+distances are zero even after many fixed rounds.
+After one update at ordinary averaging, by contrast,
+the prediction changes appreciably. Now even
+the inputs with label zero affect the next gradient.
+
+\paragraph{Hidden banks of votes.}
+On uniform independent signs let there be a fixed
+number of banks of disjoint gates, all input sets
+disjoint across the circuit. In each bank the
+gates are balanced signs and all their nonzero
+Fourier coefficients have the same degree, possibly
+different between banks. Examples include signed
+parity gates or the four-bit switches
+$(x_1+x_2)x_3/2+(x_1-x_2)x_4/2$. Take any label
+table on the vector of bank vote counts. These
+vectors give polynomially many types satisfying
+\eqref{eq:tables} for the optional input layer.
+
+Indeed a dot-product kernel acts by a scalar on
+each Fourier degree by sign and permutation
+symmetry. Expand a function of the counts in
+products of votes. Coefficients depend only on
+how many votes are included in each bank.
+Every such product has raw degree equal to the
+sum of the corresponding gate degrees by disjointness.
+Thus after applying the kernel the same symmetry
+holds and the result is still a function of the
+counts. This proves the claim, including for
+an arbitrary Boolean function on the counts of
+several unknown sets of signed bits.
+For one bank~\cite{vote} gives a simpler answer
+with a randomly chosen bias variance. A single
+nonconstant detectable correlation at bounded
+degree suffices to learn the entire rule.
+
+\paragraph{More general local gates.}
+Even with mixed Fourier degrees one may take a
+bounded number of banks of arbitrary unknown
+gates of bounded arity. Use as type the histogram
+of local inputs for each bank and each local truth
+table. There are polynomially many such histograms.
+The product of permutation groups permuting blocks
+within each bank and truth table, and sign changes
+of unused bits, has these histograms as orbits.
+Both kernels on uniform signs (using $u=x/(2\sqrt d)$
+in the first case) preserve the orbits. For any
+table on the types, \eqref{eq:tables} is therefore
+valid. This gives a characterization for circuits
+with arbitrary local computations and global
+counting, though the histogram description can be
+much larger than the list of counts, and the test
+uses the population law. Classification by some
+simpler syntactic property of such circuits would
+be stronger.

@@ -1,0 +1,126 @@
+\section{New distinctions in every layer}\label{sec:projection}
+
+Here is a useful observation about the parts of a
+Gaussian batch that survive restrictions on rows.
+
+\begin{lemma}\label{rows}
+Let $Z$ have independent standard normal entries with
+$m$ rows and at most $N$ columns. Given a fixed
+subspace $U$ of dimension at most $6N$ in $\R^m$,
+with high probability at sufficiently large polynomial
+widths we have
+\[
+    \|(Zb+u)_I\|/\sqrt m\ge c_*\|b\|
+       \quad\text{for every }u\in U,\ b,\ |I|\ge m/10 .
+\]
+Here $c_*>0$ is an absolute constant. Only the choice
+of $U$ needs to precede the draw of $Z$.
+\end{lemma}
+\begin{proof}
+For a fixed $I$ project away the restriction of $U$.
+For fixed unit $b$ the remaining norm has chi distribution
+in at least $m/20$ dimensions for $m$ sufficiently
+large compared to $N$. The probability that this norm
+is below $2c_*\sqrt m$ is at most $\exp(-3m)$ by
+taking $c_*$ sufficiently small, for example by the
+Laplace transform of the chi-square distribution.
+Take a union bound over all $2^m$ subsets and a
+$c_*/4$-net of the unit sphere of cardinality at most
+$(1+8/c_*)^N$. On $\|Z/\sqrt m\|_{\op}\le4$, which
+holds with high probability by a Gaussian net bound,
+the conclusion follows by approximation.
+\end{proof}
+
+In each layer a fixed positive fraction, at least
+$1/10$, of the rows have all reference preactivations
+positive through the times in question. Indeed initially
+a fraction greater than $1/5$ have preactivation at
+least $1/2$, with high probability by independent
+Gaussian initialization conditional on the incoming
+vector, using the unit bias variance. Each vector
+moves by $O(\eta)$ in RMS. Discarding all exceptional
+rows costs at most $O(N\eta^2)$ in fraction, small
+by the rate choice. The useful set of rows can be
+different for different layers.
+
+\paragraph{A Gram bound for growing lists.}
+At each intermediate layer $2\le j<L$, maintain a list
+of the initial bias $\beta_j$, the columns of $\Gamma_j$
+used so far and the $k_j$ already obtained. We will
+bound the normalized Gram of this list from below by
+an inverse polynomial. Initially this holds for the bias.
+
+When appending a new batch of columns it suffices to
+lower bound the RMS distance to the old span of each
+unit combination of new columns by an inverse polynomial.
+Indeed for a unit list of joint coefficients, if the
+new block has norm at least a sufficiently small inverse
+polynomial, use this distance bound after scaling.
+Otherwise use the earlier Gram bound and subtract the
+contribution of the new block by the triangle inequality,
+using its polynomial normalized operator norm.
+The latter bounds hold for Gaussian columns by Gaussian
+concentration and for the other columns by the uniform
+RMS estimates. At every forward call we can append
+the new $\Gamma_j$ columns by Lemma~\ref{rows}, since
+the added basis directions are determined before the call.
+
+\paragraph{Distinguishing new inputs in layer one.}
+Consider time $s\ge1$ and suppose the joint normalized
+Gram matrix of $k_2$ through time $s-1$ has smallest
+eigenvalue at least an inverse polynomial $\lambda$.
+For distinct parts of $\PP_s$, choose representatives
+$x,x'$ and write $d_C=q_{s-1,C}(x)-q_{s-1,C}(x')$ on
+the preceding parts. On the positive rows all
+$k_1=g_1$. In the difference of the last increments of
+$A_1$ the fresh transpose columns of $\Xi_1$ at time $s-1$
+are multiplied by the new coordinates of $w_{2,s-1,C}$
+weighted by $\eta d_C$. The norm of the resulting
+coefficient vector is at least $\eta\sqrt\lambda\|d\|$
+since projection off the earlier $k_2$ span subtracts the
+best old linear combination, and the joint Gram bound
+applies to every such combination. The rest of the
+preactivation difference on these rows belongs to the
+restriction of the span of the earlier $A_1,h_1$ and
+old $\Xi_1$ columns. This uses the exact transpose
+representation, with no bound needed on its coefficients.
+The space was determined before the fresh batch. By
+Lemma~\ref{rows}, the preactivation difference therefore
+has RMS at least $c_*\eta\sqrt\lambda\|d\|$.
+
+If the parents coincide, $\|d\|\ge\Delta$ by the split
+rule and \eqref{closure}. Otherwise the old preactivation
+distance is already at least an inverse polynomial $a$
+by induction. If $\|d\|\ge a/(2C_{L,T}\eta\sqrt P)$,
+use the new bound just proved. In the remaining case
+the change to the difference costs at most $a/2$ in
+RMS by the column RMS bounds on the $k_1$ vectors.
+The lower slope passes these separations to $h_1$.
+
+\paragraph{Propagating distinctions upwards.}
+Through each intermediate layer $j$, the difference
+of two preactivations at the current time is a
+combination of the maintained list by \eqref{forward}.
+The coefficients on the $\Gamma_j$ columns alone
+have norm equal to the RMS distance of the incoming
+vectors. The Gram bound and lower slope therefore
+propagate inverse-polynomial separation. In particular
+the incoming coordinates $v_{L-1,l}$ of distinct parts
+at a given time have inverse-polynomial distances.
+
+\paragraph{Passing a Gram bound downwards.}
+Suppose the joint normalized Gram bound for $k_{j+1}$
+holds through time $s$. To append the new $k_j$ columns
+to the intermediate list, restrict to the positive
+rows where $k_j=g_j$. For any unit combination of
+the new $k_j$, its coefficients on the new transpose
+columns of $\Xi_j$ have norm at least the square
+root of the Gram lower bound for $k_{j+1}$ by the same
+projection argument as at layer one. All other terms
+are in the span of $h_j$ through $s$ and old $\Xi_j$
+columns. Adjoin the previously maintained list to this
+space. These columns are known before the fresh batch
+and their number is at most $6N$. Lemma~\ref{rows}
+proves the distance bound needed to append the batch.
+This proves the induction downwards once the Gram bound
+on $k_L$ has been established at the last layer.

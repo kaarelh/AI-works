@@ -1,0 +1,90 @@
+\section{Polynomially many fixed-rate updates}\label{sec:fixed}
+
+Now suppose $p=Y$. We use the initial comparison only until the
+empirical and test errors are polynomially small. For the many
+remaining steps we bound the movement directly. In this section
+take $\lambda$ small enough that on the parameter bounds from
+Lemma~\ref{lem:fit} and Lemma~\ref{lem:embedded}, with two units
+of slack in norm, $\lambda\|J_\theta\|_{\op}^2\le1$.
+This is possible by the forward Lipschitz estimate in
+Lemma~\ref{lem:close} and the uniformity in small $\lambda$ at
+the end of Section~\ref{sec:fit}. Take $\rho\le\lambda$.
+
+\paragraph{Reaching a small residual.}
+Use the fixed rates and put $t_0=T+\lfloor c_0\log d\rfloor$.
+In~\eqref{eq:rec} the sum of the supremum residuals in this
+period is bounded independently of $d$ by Lemma~\ref{lem:fit}.
+Thus the product of comparison factors is at most
+$\exp(C c_0\log d+O(\sqrt{\log d}))$.
+Choosing $c_0>0$ sufficiently small ensures that $e_t\le d^{-1/12}$
+through this period. In particular at $t_0$ both empirical and
+test RMS residuals are at most $d^{-\gamma}$ for some fixed
+$\gamma>0$, which we take smaller than $1/12$. Also the sum
+of empirical RMS residuals up to time $t_0$ is bounded. These
+statements use~\eqref{eq:rec} only inside its induction range.
+
+\paragraph{Bounds from the accumulated residual.}
+Put $r_t^{\rm emp}=\|Y-F_{\theta_t}\|_n$, using sample RMS.
+While $\sum_{t_0\le j<t} r_j^{\rm emp}\le c_1$ for a sufficiently
+small positive constant, the parameters stay within the norm
+bounds above and move at most $C\sum_{t_0\le j<t} r_j^{\rm emp}$.
+Indeed $\|\Delta\theta\|\le C r_t^{\rm emp}$ there.
+At every such time, including the earlier training,
+$|a_i-A_i|\le C$ because each increment is bounded by a
+constant times $r_t^{\rm emp}$. Also every physical matrix
+column has norm at most $C/\sqrt m$ by~\eqref{eq:finiteupdate},
+since the backward signals have bounded row RMS uniformly in
+the examples. In particular all $d_l$ below the top layer
+are bounded entrywise.
+
+\begin{lemma}[One further step]
+Under these bounds, for $\|\Delta\|\le1$,
+\[
+ \|F_{\theta+\Delta}-F_\theta-J_\theta\Delta\|_n
+           \le C M \|\Delta\|^2+C d^{-20}\|\Delta\|.
+\]
+\end{lemma}
+\begin{proof}
+Write $\delta z_l,\delta h_l$ for the actual finite differences.
+Each has row RMS bounded in sample $L^4$ by $C\|\Delta\|$.
+For the first layer this is the fourth moment bound of
+Lemma~\ref{lem:embedded}, applied row by row and combined by
+the triangle inequality in $L^2$ for squares. It propagates using
+the operator bounds and activation Lipschitz continuity.
+
+For a scalar activation difference write
+$R_l=\delta h_l-\phi'(z_l)\odot\delta z_l$.
+Entrywise $|R_l|\le C\min(|\delta z_l|^2,|\delta z_l|)$.
+The output remainder is the sum of the following terms.
+Here $\ip{\cdot}{\cdot}_m$ is the normalized row inner product.
+\begin{itemize}
+\item $\ip{\Delta a}{\delta h_H}_m$ and
+$\ip{k_l}{\Delta V_l\,\delta h_{l-1}}_m$ for $2\le l\le H$.
+\item $\ip{a}{R_H}_m$ and $\ip{d_l}{R_l}_m$ for $1\le l<H$.
+\end{itemize}
+The identity follows by substituting the finite differences into
+the forward equations and moving each old linear factor to the
+backward pass. The first group has sample RMS $O(\|\Delta\|^2)$.
+In the second group the same estimate applies below the last
+activation by the entrywise bounds on $d_l$ and the fourth moment
+estimate. At the last activation use the quadratic estimate on
+$|A_i|\le M$ and the linear estimate on the other entries, with
+the Gaussian tail bound of Lemma~\ref{lem:embedded}. This gives
+the result.
+\end{proof}
+
+For an actual update the linearized residual changes by the
+operator $I-J_\theta D J_\theta^*$, which is nonexpansive in
+sample RMS by our choice of rates. Consequently
+\[
+ r_{t+1}^{\rm emp}\le r_t^{\rm emp}+
+      C M (r_t^{\rm emp})^2+C d^{-20}r_t^{\rm emp}.
+\]
+Choose $\alpha<\min(\gamma/3,1/100)$.
+Through $N$ post-initial updates this gives
+$r_t^{\rm emp}\le2d^{-\gamma}$ for $t\ge t_0$:
+under this bound the sum of all increases is $o(d^{-\gamma})$,
+and the accumulated residual is $o(1)$, closing both inductions.
+The total parameter movement from $t_0$ is at most $C N d^{-\gamma}$.
+By population Lipschitz continuity the test RMS residual stays below
+$d^{-\beta}$ for some $\beta>0$. This proves part 2.

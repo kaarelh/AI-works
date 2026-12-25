@@ -1,0 +1,55 @@
+\section{Decoding the final parts}
+
+Apply the output feature layer $L$ after all $H$
+updates. In the truncated calculation this layer is
+an ordinary Gaussian ridge function on the vectors
+\[
+          v(x)=(h_H(x),q_H(x)),
+\]
+where $h_H(x)$ is the random coordinate regarded as
+an $L^2$ vector. For a standard Gaussian $G$ on
+their span the features $\Psi_G(x)=\phi(1+G^\top v(x))$
+have uncentered second moment kernel equal to the
+truncated $K_L$. We will construct $b(G)$ with
+\begin{equation}\label{eq:decoder}
+  \|b\|_2\le d^{O(1)},\qquad
+  \sup_x|\E_G[b(G)\Psi_G(x)]-Y(x)|
+                           \le d^{c}r_H/s_H ,
+\end{equation}
+where $c$ is independent of $D,B$. This error bound
+is useful since $r_H$ need not be much smaller than
+$s_H^{3/2}$.
+
+Take one representative $v_i$ per part. Their norms
+are between fixed positive constants. Mutual distances
+are at least $s_H$ and each input lies within
+$O_H(r_H)$ of its own representative. Fix $i$ and
+condition on the projection of $G$ orthogonal to $v_i$.
+Let $t$ be the remaining independent standard normal
+coordinate. As in Lemma~\ref{lem:sep}, with probability
+at least $1/2$ all other representative preactivations
+keep their signs on the interval of radius
+$u=c_* s_H/|\pp_H|$ around the $i$th breakpoint
+$t_i=-1/\|v_i\|$, for sufficiently small $c_*$.
+On this event take as a weight the indicator of
+$u/2\le|t-t_i|\le u$ minus the indicator of
+$|t-t_i|<u/2$, divided by $u^2$ and by the
+standard normal density at $t$. Elsewhere take zero.
+It integrates to zero against affine functions of
+$t$. Against $\Psi_G$ at $v_i$ the integral is
+a positive constant times $\|v_i\|$ by the slope
+jump. Thus rescaling by a bounded factor gives a
+weight $b_i$ with response one at $v_i$ and zero
+at every other representative.
+
+At an input in part $j$ the change from its
+representative's response is at most
+\[
+    \E[|b_i(G)|\,|G^\top(v(x)-v_j)|]\le C_H r_H/u .
+\]
+Indeed the weight is $O_H(u^{-2})$ and supported on
+the interval above. Conditional on $t$ there, the
+projection has first absolute moment $O_H(r_H)$
+before restricting the other coordinates to the
+good event. Sum these weights multiplied by the
+prescribed labels to obtain \eqref{eq:decoder}.

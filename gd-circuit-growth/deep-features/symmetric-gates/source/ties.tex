@@ -1,0 +1,109 @@
+\paragraph{Why two rounds suffice here.}
+In the first round keep the projections of degrees
+two, four and six. Up to exponentially small errors
+in uniform norm these come just from the tie indicator,
+by the raw coefficient estimate. We will show that
+together they leave only a bounded list of possible
+histograms at inverse-polynomial resolution.
+
+Divide the tie indicator by its probability. Let $P_j$
+in this paragraph denote the degree-$j$ projection of
+the normalized indicator. The coefficient of any product
+of $h$ votes in its vote expansion is the conditional
+expectation of that product given the tie. It vanishes
+for odd $h$. Divided by $2^h$ for even $h$ it equals
+\[
+     b_h=\frac{(-1)^{h/2}(h-1)!!}
+             {2^h(k-1)(k-3)\cdots(k-h+1)} .
+\]
+Indeed multiply the zero sum of the votes by a product
+of $h-1$ distinct votes and take conditional expectation
+to get the recursion. The factor of two per vote accounts
+for $G_i=(s_i-r_i)/2$, where $r_i$ is the triple product.
+Set $R_*=\sum_i r_i$. The three statistics $U,T,R_*$
+determine the histogram since together with $k$ they
+sum a basis of symmetric functions on a triple,
+the elementary symmetric functions of degrees zero
+through three.
+
+To obtain $P_j$ take the coefficient of $t^j$ in
+\[
+       \prod_i(1+y(t s_i-t^3 r_i))
+\]
+and apply the linear substitution $y^h\mapsto b_h$
+(with zero for odd $h$). In particular at fixed $j$
+these values are rational with polynomially bounded
+denominators. Assign weights $1,2,3$ to $U,T,R_*$
+respectively. Then $P_j$ has weighted degree at most
+$j$. To calculate just its weight-$j$ part replace
+the product by
+\[
+       \exp\left(yUt-y^2 Tt^2+(-y+2y^3)R_* t^3\right).
+\]
+Indeed in the formal logarithm, the coefficients of
+$t,t^2,t^3$ use $\sum s_i=U$, $\sum s_i^2=3k+2T$,
+$\sum s_i^3=7U+6R_*$. Each subsequent coefficient
+is again a sum of the same local symmetric function
+over groups, hence linear in $k,U,T,R_*$ and of
+weight at most three. Its weight is strictly below
+its order in $t$, justifying the replacement.
+
+Fix three attained values of $P_2,P_4,P_6$.
+The first equation determines $T$ as $U^2/2$ plus a
+constant since its leading part is $b_2(U^2/2-T)$
+and it is invariant under simultaneous negation.
+After this substitution the leading parts for the
+next two equations are
+\begin{align*}
+   &-b_4 U^4/12+(-b_2+2b_4)U R_* ,\\
+   &b_6 U^6/45+(b_4-2b_6)U^3 R_*/3
+                       +(b_2-4b_4+4b_6)R_*^2/2 .
+\end{align*}
+Every coefficient of even order is unchanged on
+negating $U,R_*$ simultaneously. Thus the degree-four
+equation has no other term involving $R_*$. For
+$U\ne0$ it gives $R_*$ as a polynomial in $U$ divided
+by $U$, with leading term $cU^3$ where
+$c=b_4/(12(-b_2+2b_4))$. In the last equation substitute
+this expression and clear $U^2$ in the denominator.
+The resulting polynomial has degree eight for all
+large $k$. Indeed its leading coefficient is
+\[
+ b_6/45+(b_4-2b_6)c/3+(b_2-4b_4+4b_6)c^2/2 .
+\]
+After multiplication by $k^2/(-b_2)$ this tends to
+$-1/48+1/64-1/512\ne0$, since $kc\to1/16$.
+For $U=0$ the last equation is quadratic in $R_*$
+with nonzero quadratic coefficient. This proves a
+list bound of ten.
+
+Distinct attained triples of normalized values have
+inverse-polynomial separation by their rational
+denominators. Undoing normalization and adding the
+exponentially small projections of $Y_0$ preserves
+such separation across the lists. One further round
+now suffices by the bounded-list decoding lemma of
+\cite{fourier}. To specify its application, use the
+histogram version at the end of its decoding argument
+with local characters of degree $a$ grouped into their
+sum $e_a(x_i)$, $1\le a\le3$. The basis polynomials
+are the coefficients of
+$\prod_i(1+\sum_{a=1}^3 z_a e_a(x_i))$.
+They are polynomial in histogram entries at fixed order.
+Their squared norms for multi-index $\alpha$ and
+$h=\sum_a\alpha_a$ are
+\[
+             \frac{(k)_h}{\prod_a\alpha_a!}
+                         \prod_a\binom3a^{\alpha_a}
+\]
+by disjointness of the Walsh orbits, with $(k)_h$
+the falling factorial. Each orbit has degree
+$\sum_a a\alpha_a$, and these sums form an orthogonal
+basis of the histogram functions. The denominator
+in the lemma's row formula has only simple roots
+in $k$ and each out-of-range coefficient vanishes
+on every valid histogram there. Thus its specialization
+and quantitative bounds apply. They show that projections
+of $Y$ restricted to individual lists separate each
+nonnegligible positive type from every negative type
+at inverse-polynomial resolution, as required.

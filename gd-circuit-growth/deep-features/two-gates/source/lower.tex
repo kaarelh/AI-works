@@ -1,0 +1,125 @@
+\section{What fails without one of the computations}\label{sec:lower}
+
+The following tests use the family \eqref{eq:switch}. Put
+\[
+     P_V(x)=\1_{\{c_1\ne c_2\}}\chi_U(x)\chi_V(x).
+\]
+It has squared norm $1/2$, and
+$\ip{f}{P_V}=(1-4p)/2=1/2-o(1)$. If a prediction $F$
+has $|\ip{F}{P_V}|=o(1)$, Cauchy--Schwarz gives
+\begin{equation}\label{eq:proj}
+     \|f-F\|_2^2\ge
+     \frac{|\ip{f-F}{P_V}|^2}{\|P_V\|_2^2}\ge 1/2-o(1).
+\end{equation}
+
+\paragraph{Omitting an update.}
+If the first large rate is replaced by one, the feature
+$H_f$ in the comparison is simply $\relu(W^\top x)$.
+The second large step therefore gives score
+$\E_Y f(Y)K_0(x,Y)$ for the initial ReLU kernel $K_0$.
+By the estimate following \eqref{eq:invisible} the part of
+this score from $J$ is exponentially small uniformly in $x$.
+The part from $A$ depends only on $U,c_1,c_2$, by invariance
+under simultaneous sign flips of the other bits. At any
+polynomial deadline the Lipschitz bound in the proof of
+Theorem~\ref{thm:criterion} is polynomial, so every ideal
+prediction through that deadline has exponentially small
+inner product with $P_V$. If the second large rate is
+replaced by one, the ideal feature vector is constant and
+this inner product vanishes exactly. Invoke Lemma~\ref{lem:compare}
+at precision $1/d$ and failure probability $1/d$, including
+its bounds for steps zero and one. This proves the remaining
+part of Theorem~\ref{thm:example} by \eqref{eq:proj}.
+
+\paragraph{Linear probes and fresh features.}
+We specify the norm convention. Given any random feature
+vector $Z(x)$ in a finite dimensional Hilbert space, use
+its Hilbert norm and dual pairing for linear prediction.
+For an array indexed by width take the normalized norms
+of Section~\ref{sec:finite}. If the law of $Z$ is invariant
+under permutations of inputs outside $U$ and the controls
+(up to isometries of feature coordinates), then
+\begin{equation}\label{eq:bessel}
+ \E_Z\|\E_X P_V(X)Z(X)\|^2
+       \le \frac{\E_{Z,X}\|Z(X)\|^2}{2\binom{2k}k}.
+\end{equation}
+Indeed all $\sqrt2 P_{V'}$ with $V'$ ranging over the
+$k$-subsets of the remaining $2k$ bits are orthonormal.
+Apply Bessel's inequality in each component and average
+over $Z$. If the numerator is polynomially bounded,
+Markov's inequality gives exponentially small correlation
+simultaneously for \emph{all} polynomial-norm readouts with
+probability tending to one. The readout can be chosen using
+even the entire truth table.
+
+This applies directly to the vector $H_A$ of independent
+first-layer neurons using the simplified majority representation.
+For the actual trained first layer, \eqref{eq:hclose} and
+\eqref{eq:invisible} put it within any prescribed inverse
+polynomial of that vector in test RMS of the normalized
+feature norm with high probability above polynomial size
+thresholds. For the latter estimate apply Markov's inequality
+to the expected average over rows. Choose the accuracy smaller
+than the reciprocal of the proposed norm bound by a factor
+tending to zero. Consequently the actual first layer also has
+the lower bound \eqref{eq:proj} for such readouts. One can
+even add features
+\[
+       \relu\left(\widetilde b_j+
+             m^{-1/2}\sum_i \widetilde B_{ji}h_i^1(x)\right)
+\]
+of any width with fresh independent standard Gaussian parameters.
+The reference features using $H_A$ still satisfy
+\eqref{eq:bessel}. Conditional expectation over the new matrix
+increases the squared feature discrepancy by at most a factor
+one, by Gaussian variance and the Lipschitz property. Another
+application of Markov's inequality proves the same result.
+This test uses the larger mixing scale $m^{-1/2}$, so the
+negative conclusion persists when the random second layer
+has substantial input-dependent variation.
+
+\paragraph{Initial linearization.}
+Take the direct sum of the score at initialization and
+all the features in \eqref{eq:grads}, multiplying derivatives
+in $a,b$ by $m$, in $B$ by $m^2$, and in $w$ by $m^{3/2}$.
+Use the normalized vector and matrix norms as before, including
+Euclidean norm for the $d$ components at each input neuron.
+A polynomial-norm linear combination is a linearized predictor
+at the corresponding scales of movement. The numerator of
+\eqref{eq:bessel} is polynomially bounded independently of
+width. In particular the input derivative contribution is
+bounded by
+\[
+       d\,\E\left[\|B^0/\sqrt m\|_{\op}^2\|a^0\|_m^2\right]
+       \le C d .
+\]
+The matrix moment follows by integrating the Gaussian norm
+tail. The other components follow directly by the Gaussian
+second and fourth moments. The law is permutation invariant
+up to relabeling derivative coordinates, so \eqref{eq:proj}
+holds for every such linearized predictor with high probability.
+
+\section{Scope}
+
+The training rule is supervised only at its output. The example
+depends on a specific source of intermediate information. The
+majority on the equal-control branch exposes a direction useful on
+the other branch, and the altered parity has a small but polynomial
+bit correlation. Removing these two modified levels makes the last
+correlation vanish. In fact the general criterion then predicts
+failure: with $r(V)=\chi_V$, the reference first-layer features
+$H_A$ have exponentially small correlation with $P_V$ by
+\eqref{eq:bessel} and $J=P_V$. The score is exponentially close
+to \eqref{eq:base}, so the preceding projection lower bound
+applies even with both large updates.
+
+This dependence on the availability of an intermediate signal
+precludes a characterization in terms of asymptotic Boolean circuit size
+alone. Both targets have linear size with bounded fan-in gates.
+For instance one can add the input bits with a balanced tree of
+binary adders at total cost $\sum_{j\ge1} O(kj/2^j)=O(k)$,
+compare the counts to the desired levels and compute parity by
+a tree of exclusive OR gates. The dependence on every bit of
+$U,V$ gives a linear lower bound by bounded fan-in. The theorem distinguishes them
+under a specified order of layer updates. A characterization for
+ordinary comparable step sizes throughout training remains open.

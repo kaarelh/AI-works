@@ -1,0 +1,124 @@
+\section{The intermediate signs are uninformative}
+\label{sec:signs}
+
+An output near zero can still have useful signs.
+We show that this does not happen after the first
+step in the present network. We may further decrease
+$\sigma$ as a function of $A$ and increase $C$.
+All bounds will be uniform on the events used above.
+
+Choose $K=\lfloor\theta H\rfloor$ with $0<\theta<1/2$
+a sufficiently small fixed constant depending only
+on $A$. In the ideal network keep \eqref{eq:ideal}
+through level $K$. Replace each higher oriented map
+by its linearization at zero. This gives the additive
+predictor
+\[
+             V=\sum_{v\text{ at level }K} p_v U_v ,
+                                \qquad p_v=|b(v)|.
+\]
+Taylor's formula in the upper levels gives
+\begin{align}
+ \max_x |F_*(x)-V(x)|
+ &\le \sum_{j=K+1}^H C\sigma^3 M_j R_{j-1}^3
+                                   \prod_{l=j+1}^H B_l
+ \le C_A^H \sigma^{H+2K}.
+                                                        \label{eq:trunc}
+\end{align}
+Indeed use the remainder at the actual ideal inputs
+and expand the linear parts up to the root. The last
+inequality follows using $\prod M_l\le A^H$ and
+$R_{j-1}=(A\sigma)^{j-1}$.
+
+\paragraph{Little mass near zero.}
+Each summand independently satisfies
+\[
+ \pr\{|U_v|\ge c_K/2\}\ge c_K/(2R_K)
+                                  \ge .49(\rho/A^2)^K
+\]
+by \eqref{eq:corr}. Choose $\theta$ so small that
+$3^{H-K}(\rho/A^2)^K$ grows exponentially in $H$.
+With probability $1-o(1)$ over test inputs the
+number of these large summands tends to infinity
+by the binomial bound. Each has magnitude at least
+\[
+ t_*=\tfrac14\,\sigma^H A^{-H}(\rho/A)^K
+\]
+after multiplying by $p_v$. This is inverse polynomial.
+Choose $\sigma$ sufficiently small that the last
+quantity in \eqref{eq:trunc} is $o(t_*)$, which
+is possible since $K$ is proportional to $H$.
+Then take $C$ sufficiently large that also
+$\max_x |F_1(x)-F_*(x)|=o(t_*)$.
+
+Condition on the antipodal input pair of each
+level-$K$ subtree. The remaining signs are independent
+and fair. Each large summand, with its magnitude
+now fixed, is a fair sign times that magnitude.
+Condition further on all the other signs. With $s$
+large summands, the probability that their sum is in
+any prescribed interval of length $t_*$ is at most
+$2^{-s}\binom{s}{\lfloor s/2\rfloor}=O(s^{-1/2})$.
+Indeed the subsets of positive signs achieving this
+form an antichain, since one more positive sign
+adds at least $2t_*$. A random maximal chain
+contains each such subset of size $j$ with probability
+$1/\binom{s}{j}$ and meets the family at most once.
+It follows that $\pr\{|V|\le t_*/2\}=o(1)$, so
+$F_1$ and $V$ disagree in sign with probability $o(1)$.
+
+\paragraph{A halfspace and a deep majority.}
+In the conditioning on the antipodal input pairs,
+take the remaining independent signs to be $y_v$
+at level $K$, using oddness. The target above
+them is recursive majority of depth $H-K$, whereas
+$\sgn V$ is a halfspace. We use either fixed sign
+at zero. We prove these have correlation $o(1)$
+uniformly over the halfspace.
+
+Use the orthonormal basis of products of distinct
+signs, calling their number the degree. A random
+set drawn with probabilities equal to squared
+Fourier coefficients of the target is generated
+by starting at the root and at each chosen gate
+taking one uniformly selected child with probability
+$3/4$, or all three with probability $1/4$,
+independently. This follows by expanding
+$\MAJ(x)=(x_1+x_2+x_3-x_1x_2x_3)/2$ and using
+disjoint inputs and balance. The number of selected
+nodes never decreases and increases at each generation
+with conditional probability at least $1/4$.
+Hence for every fixed $k$ the Fourier mass through
+degree $k$ tends to zero. For example, the probability
+of at most $k$ increases in $H-K$ generations is
+bounded by a polynomial in $H-K$ times $(3/4)^{H-K}$
+for fixed $k$.
+
+For completeness any halfspace has Fourier mass
+above degree $k$ at most $C/\sqrt k$ for $k\ge2$.
+Randomly and independently assign each bit to one
+of $k$ uniform groups. Multiply all the bits of a
+group by the same fresh sign, independently by group.
+For fixed original bits and grouping this gives a
+halfspace on $k$ signs. After changing input orientations
+it is monotone, so each influence equals the
+corresponding singleton coefficient by averaging
+over that bit. The sum of influences is at most
+$\sqrt k$ by Cauchy--Schwarz and Parseval. Thus
+flipping a uniform random group changes the answer
+with probability at most $1/\sqrt k$. For a uniform
+original input the multiplied bits are uniform
+independently of the grouping. Averaging over the
+grouping, the flips are exactly independent bit flips
+with probability $1/k$. On Fourier coefficients
+$\widehat h(A)$ the probability of change is therefore
+\[
+             \tfrac12\sum_A \widehat h(A)^2
+                          \left(1-(1-2/k)^{|A|}\right),
+\]
+proving the tail bound. Split the correlation at
+degree $k$, use Cauchy--Schwarz, then let $k$ increase.
+This proves the uniform claim. Removing the conditioning
+and transferring from $V$ to $F_1$ completes
+Theorem~\ref{thm:single}.
+\qed

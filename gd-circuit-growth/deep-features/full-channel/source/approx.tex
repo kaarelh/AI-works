@@ -1,0 +1,149 @@
+\section{Approximating the first update}\label{sec:approx}
+
+Write $p=\sum_l q m m_{l-1}$ for the number of hidden parameters,
+and vectorize them in any fixed order. Evaluate all quantities
+in this section at initialization. Let $T_{j:i}$ be the linear
+map from level $i-1$ to $j$ made by replacing the activations
+from $i$ through $j$ with the identity. It acts on all positions.
+Use identity for an empty interval. The rows for different
+output sites have disjoint input supports and identical blocks.
+Put
+\[
+     \cA x=\nabla_W (a^\top T_{L:1}x),\qquad
+     D(x)=(m/(st))\nabla_W F(x).
+\]
+Thus $\cA$ is a $p$ by $d$ matrix. Write $\E_n$ for the empirical
+average. The normalized update vector is
+\begin{equation}\label{eq:normalized}
+ V=\E_n[(Y-F(X))D(X)],\qquad
+ W^+=W+d^u st\, V .
+\end{equation}
+
+\begin{lemma}\label{lem:approx}
+For some constant $\delta_0>0$ determined by
+\eqref{eq:scales}, at every sample size, with probability
+tending to one,
+\[
+     \|V-\cA\E_n[Y X]\|\le d^{-\gamma-\delta_0}.
+\]
+Also $\E\|\cA\|_{\rm F}^2=p$, where the norm is Frobenius.
+\end{lemma}
+
+\begin{proof}
+For one coordinate of $W_{lj}$, say row $a'$ and column $b'$,
+the corresponding row of $\cA$ is a tensor product of
+\begin{enumerate}
+\item the linear response of the output above level $l$
+to a unit in channel $a'$ at each position of level $l$,
+\item the coordinate vector $e_j$ at this level,
+\item the row giving one site's channel $b'$ output at
+level $l-1$ as a function of the leaves below it.
+\end{enumerate}
+In fact the coefficient on a path with child index $j$ at
+level $l$ is the product of the corresponding upper and lower
+matrix entries of the composed linear maps, and the other
+paths give zero. The first and third factors use independent
+filters. Along a fixed path of length $k$, a forward channel
+vector $v$ through one random matrix with $m'$ inputs and
+$m''$ outputs has expected squared norm
+$m''\|v\|^2/(q m')$. Thus each upper path starting at
+$e_{a'}$ and ending at $a^\top$ has expected squared
+coefficient $q^{-(L-l)}$. Similarly each lower path
+starting with a scalar one and ending at channel $b'$
+has expected squared coefficient $q^{-(l-1)}$.
+Summing over paths proves the Frobenius assertion. The
+same calculation gives expected squared Frobenius norm
+$m$ for a single output site's block of any $T_{j:i}$.
+
+We next detail the tanh error. Constants in powers $L^C$
+below may increase from line to line and do not depend
+on $n$. By Markov and a union bound we can assume that
+all interval maps and $a$ have operator or vector norms
+at most $L^4$. This uses the disjoint block structure to
+bound the operator norm of the whole map. In any interval,
+the derivative with respect to one filter entry is a
+product of two shorter maps and one coordinate selection
+map of norm one, so has norm at most $L^8$.
+
+Condition on these bounds. In the input bits, every coordinate
+of a linear preactivation or activation and its derivative
+with respect to one filter entry is a Rademacher sum with
+coefficient norm at most $s L^8$. With probability at least
+$1-e^{-L^3}$ over $X$, all such magnitudes are at most
+$s L^{11}$, by a union bound over $O(d L^C)$ choices.
+On these inputs, all corresponding nonlinear preactivations
+and activations have magnitudes at most $2sL^{11}$, and their
+filter derivatives at most $2sL^{11}$ as well.
+
+To verify the last claim, let $Z_l$ denote all preactivations
+of level $l$, and set $E_l=\tanh Z_l-Z_l$. Expand
+\[
+ Z_l=s T_{l:1}X+\sum_{k<l} T_{l:k+1} E_k .
+\]
+Under the claimed bounds at earlier levels, every coordinate
+of $E_k$ and its first filter derivatives is at most $s^3 L^C$,
+using $|\tanh z-z|\le |z|^3$ and $|\tanh' z-1|\le z^2$.
+Multiplying by the interval maps and their derivatives gives
+a total error at most $\sqrt d\, s^3 L^C=o(s)$, since
+$2\theta>\gamma\ge1/2$. This proves the claims inductively,
+using that tanh contracts magnitudes and first derivatives.
+On the exceptional input set a crude bound $d^{O(\log L)}$
+on fields and first derivatives follows by multiplying the
+layer operator bounds. Hence every coordinate of $E_k$
+and its derivative has input RMS at most $s^3 L^C$, with
+the negligible exceptional tail absorbed.
+
+It is important to drop the factor $\sqrt d$ from the
+final RMS estimate. At a fixed level $k$ the error vectors
+at different sites, or their derivatives for a given parameter,
+are independent and centered in $X$ by disjoint subtrees and
+oddness. Each site covariance has norm at most its trace,
+bounded by $s^6 L^C$. The same bound then holds for the block
+diagonal covariance across sites. Applying the interval
+maps, or their first derivatives, followed by $a^\top$,
+costs only $L^C$ in RMS. Use the expansion for $H_L$,
+including $E_L$, and differentiate term by term. We get
+\[
+ \big(\E_X\|D(X)-\cA X\|^2\big)^{1/2}\le s^2 L^C,\qquad
+ \|F\|_2\le s t L^C,\qquad
+ \big(\E_X\|D(X)\|^2\big)^{1/2}\le L^C .
+\]
+Consequently the expected norm of the discrepancy in the
+lemma, conditional on these filters, is at most
+$(s^2+st)L^C$ by Cauchy--Schwarz. Markov's inequality
+and the two strict exponent inequalities in \eqref{eq:scales}
+finish the proof.
+\end{proof}
+
+\paragraph{Stability of large hidden margins.}
+We use one observation in both regimes. Suppose, after the
+first step, every hidden layer has a prescribed output in
+signs on the whole cube. Suppose its preactivations evaluated
+on the prescribed preceding signs have the desired signs
+and absolute values at least $d^\rho$, for some fixed
+$\rho>0$. At level one evaluate on the actual scaled inputs.
+Assume also polynomial bounds on the post-step entries.
+Then the true hidden states differ from these signs by at
+most $e^{-d^\rho/2}$ at all sites, for all inputs, through
+any prescribed number $d^P$ of steps, for large enough $d$.
+
+Indeed, as long as hidden parameters have changed by
+at most $e^{-d^\rho/2}$ from the post-step values, a forward
+induction gives margins at least $0.9d^\rho$, with errors
+of at most $2e^{-1.8d^\rho}$ in each output. For a given
+hidden representation $H=H_L$ the readout update is
+\begin{equation}\label{eq:output}
+ a^+=\left(I-\frac1m\E_n[H H^\top]\right)a+\frac1t\E_n[YH] .
+\end{equation}
+The first matrix has norm at most one, since the covariance
+term is positive semidefinite with trace at most one.
+Thus the readout remains polynomially bounded. Each hidden
+gradient has a factor of at most $4e^{-1.8d^\rho}$ from one
+tanh derivative. All other factors and the sum over paths
+cost at most $e^{O((\log d)^2)}$ by crudely bounding the
+polynomially many entries per layer through $O(\log d)$
+layers. Hence the total movement over the horizon is below
+$e^{-d^\rho/2}$, closing the induction. The polynomial
+post-step bounds used here hold with high probability in
+our model by Lemma~\ref{lem:approx}, the Frobenius bound,
+the bounded sample inputs and the first readout update.

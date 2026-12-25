@@ -1,0 +1,114 @@
+\section{Changing widths and gains}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Widths & Unit gains & Test MSE & Sign error \\
+\midrule
+$256,32,8$ & no & .2012 & $6.33\%$\\
+$256,32,8$ & yes & .4451 & $14.84\%$\\
+$64,64,64$ & no & .0861 & $2.55\%$\\
+$64,64,64$ & yes & .1599 & $5.34\%$\\
+$32,32,32$ & yes & .1630 & $5.13\%$\\
+\midrule
+$256,32,16,8$ & no & .0373 & $1.05\%$\\
+$256,32,16,8$ & yes & .2072 & $6.72\%$\\
+$32,32,32,32$ & no & .6420 & $24.92\%$\\
+$32,32,32,32$ & yes & .4422 & $15.93\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first five rows use 27 bits and 512 examples,
+the others 81 bits and 2,048 examples.
+At 27 bits, equal widths can perform well. At 81 bits,
+using width 32 throughout performs much worse than the
+primary setting. This comparison also changes the number
+of parameters and the size of the effective step at
+each site. We have no evidence here for an optimal
+width ratio. As a separate control on the task, cycling
+the bottom rules through parity, majority and the first
+input, with independent fixed signs as before, gave
+zero observed sign errors in all 20 runs at 27 bits
+with 512 examples, primary widths and gains.
+
+\section{Checking the entire cube}
+
+A test set can miss rare failures. We saved the final
+filters on the 27-bit task at $n=512$ and the 81-bit task
+at $n=2{,}048$, using the primary widths and gains.
+For each seed we reran training, rounded each final
+weight to the nearest multiple of $2^{-30}$ and used
+the exact rational $3/5$ for the gain $0.6$.
+Consider the resulting real-valued network with
+mathematical tanh. The accompanying integer computations
+give the following finite result.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Correct on every input & Explicit wrong input\\
+\midrule
+27 bits, 20 models & 11 & 9\\
+81 bits, 12 models & 8 & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every model in the first column also computes the
+correct bit at every intermediate site, up to one fixed
+sign per site, on every input. These checks concern the
+stored predictors. They give no guarantee that exact
+real-arithmetic gradient descent would follow the same
+trajectory or that future runs will succeed.
+
+\paragraph{An interval computation on the tree.}
+At each bottom site evaluate all eight triples. Keep
+one interval for each value of the correct bit, enclosing
+the actual scalar sent upwards. At a parent form eight
+boxes of three child intervals, one for each possible
+triple of true child bits. Partition each interval
+into equal parts up to grid rounding, evaluate the
+filter by interval arithmetic on the smaller boxes,
+then take the interval hull for each of the two true
+parent values. This gives an enclosure by induction.
+The algorithm can increase the subdivision count
+when the enclosure is inconclusive. At each intermediate
+site the two enclosures must lie strictly on opposite
+sides of zero. At the root the positive bit must give
+a strictly positive output and the negative bit a
+strictly negative output. In the second column, it
+suffices to evaluate the one stored counterexample.
+
+\paragraph{Rounding outwards.}
+Endpoints lie on a grid of step $2^{-64}$. In affine maps
+use the signs of the coefficients to select endpoints,
+then round the lower endpoint down and upper endpoint
+up. For tanh use monotonicity and oddness. To evaluate
+at $0\le x<32$ put $y=2x$ and $N=2^{28}$. The standard
+logarithm inequalities give
+\[
+        (1-y/N)^N\le e^{-y}\le (1+y/N)^{-N}.
+\]
+Round the two bases $1-y/N$ and $1/(1+y/N)$ outwards
+and square 28 times, rounding outwards after every
+squaring. Apply the decreasing map $z\mapsto(1-z)/(1+z)$
+to the resulting enclosure. For $x\ge32$ use
+$1-2\cdot2^{-64}\le\tanh x\le1$.
+This leaves only integer arithmetic, comparisons and
+division with rounding. It does not require enumerating
+the $2^{81}$ inputs.
+
+\section{What the experiment leaves open}
+
+A hierarchy of learned scalar outputs can be effective
+with moderate widths and a single learning rate.
+A separate issue is how much learning within each filter
+is needed. In the 27-bit comparison, retaining all the
+initial local feature matrices and learning the local
+readouts works surprisingly well. Such a model can still
+change the real inputs to every later filter. The
+linearization comparison suggests that this effect
+matters. The experiment does not determine whether other
+distributions, larger trees, or networks which have to
+discover the grouping themselves have similar behavior.

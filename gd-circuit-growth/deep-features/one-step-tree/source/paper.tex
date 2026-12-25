@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={One gradient step learns a tree of votes},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ch}{\operatorname{ch}}
+
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\fro}{\mathrm F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{One gradient step learns a tree of votes}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a setting where one ordinary gradient step on
+squared loss learns a circuit of logarithmic depth.
+On disjoint triples of independent input signs, apply
+arbitrary unknown odd Boolean gates, including parity.
+Then take majorities in a tree with a separate unknown
+negation allowed on each edge. The network knows the
+grouping and receives labels only at the root.
+It uses tanh throughout, independent Gaussian matrices
+on all sites, and a single learning rate for every entry.
+With polynomial resources its prediction after one
+step is uniformly exponentially close in the square
+root of width to the desired sign. At initialization
+even polynomially large moves in the linearization
+give mean squared error at least $1-o(1)$.
+
+The mechanism uses the same matrices in both directions.
+A gradient writes a bit into the signs of the entries
+of a backward vector. In the next forward pass each
+matrix combines its children's codes into a vote in
+the direction of its own backward vector. This happens
+successively all the way to the root, even if the upper
+weights barely move.
+
+For other odd upper gates with nonzero input correlations
+we identify exactly the circuit predicted by this training.
+A random branching process on the teacher tree gives a
+necessary and sufficient condition for vanishing error.
+The prediction persists for exponentially many further
+steps. A hard-tanh variant gives the exact predicted
+circuit after the first step and is stationary thereafter.
+\end{abstract}
+
+\section{What one step can do}
+
+A gradient step can change the inputs to many layers.
+Can each of these layers compute a useful new bit from the
+ones it now receives? We give an example where this occurs
+in a tree of ordinary fully connected maps with independent
+weights at distinct sites. For the specified labeling rules
+the step reveals all the hidden bits. It uses one sample
+of final labels and no intermediate supervision.
+
+The key effect is visible already in a rectangular Gaussian
+matrix $W$. If $v$ is a unit vector, then the columns of
+$W$ have independent projections onto $v$. Multiplying
+$W$ by the signs of $W^\top v$ sums the \emph{absolute}
+projections in direction $v$. The orthogonal parts retain
+their random signs. With enough columns compared to rows
+the result points nearly along $v$. We will exploit this
+effect at every level, with the vector $v$ itself coming
+from the matrices above the site.
+
+\subsection{Labels and their predicted circuit}
+
+Fix an odd integer $q\ge3$ and an integer $H\ge1$. Take
+a complete ordered $q$-ary tree with depths $p=0,\ldots,H$,
+root at depth zero. At each site $v$ of depth $H$ place
+a disjoint triple of input signs. Thus $X$ is uniform
+on $\cube d$ with $d=3q^H$. A bottom site computes
+$f_v$ by an arbitrary odd Boolean gate on its triple.
+Each higher site computes
+\[
+             f_v=\psi_v(f_{v1},\ldots,f_{vq})
+\]
+on its children, where $\psi_v$ is odd and Boolean.
+Odd means that negating every argument negates the answer.
+Our only restriction on the higher gates is
+\[
+   c_{vi}=\E[\psi_v(U)U_i]\ne0,\qquad
+                     U\text{ uniform on }\cube q,\quad 1\le i\le q .
+\]
+Write $s_{vi}=\sgn(c_{vi})$. The learner is given the
+ordered grouping and samples of $(X,Y)$ with
+$Y=f_\emptyset(X)$ the root bit. None of the gates,
+correlations or signs are supplied.
+
+Define a second circuit $g$ on the same tree. Keep the
+bottom functions $g_v=f_v$. At every higher site use
+\begin{equation}\label{eq:proxy}
+              g_v=\Maj(s_{v1}g_{v1},\ldots,s_{vq}g_{vq}),
+               \qquad \Maj(u)=\sgn\Big(\sum_i u_i\Big).
+\end{equation}
+All its votes are strict since $q$ is odd. We will prove
+that gradient descent learns \emph{this} circuit. In
+particular if every higher gate is a signed majority,
+the root prediction recovers the teacher. More generally
+the error is determined by how the other gates are
+distributed on the tree.
+
+\subsection{A network with vector outputs at the sites}
+
+Take the same activation $\phi$ at every layer including
+the root, either $\tanh$ or
+$\clip(t)=\max(-1,\min(1,t))$. For the latter choose
+derivative zero at the two endpoints. Choose a large
+constant integer $B$ depending only on $q$. For base
+width $m$ use
+\[
+       m_0=1,\qquad m_p=m B^{p-1}
+                           \quad(1\le p\le H).
+\]
+Widths grow towards the input. Concatenate the child
+vectors in order. At depths $p<H$ compute
+\[
+             h_v=\phi\big(W_v[h_{v1};\ldots;h_{vq}]\big)
+                             \in\R^{m_p}.
+\]
+At depth $H$ each site has one additional layer on its
+raw triple $X_v$,
+\[
+       b_v=\phi(U_v X_v)\in\R^M,\qquad
+       h_v=\phi(\gamma W_v b_v)\in\R^{m_H}.
+\]
+Write $F=h_\emptyset$ for the scalar prediction and
+$z_v$ for the preactivation of $h_v$.
+
+All matrix entries are independent centered Gaussians at
+initialization. The upper $W_v$ have variance $1/(q m_{p+1})$
+per entry, and the $U_v$ have variance $1/3$. There are
+two options at the bottom, with $\sigma=m^{-1/6}$.
+\[
+\begin{array}{lccc}
+\toprule
+ &\gamma&M&\text{entry variance of bottom } W_v\\
+\midrule
+ \text{Fan-in initialization throughout} &\sigma&m^2&1/M\\
+ \text{No fixed gain} &1&\lceil m^{5/3}\rceil&\sigma^2/M\\
+\bottomrule
+\end{array}
+\]
+In either case the initial effective matrix at the second
+layer from the input has small scale. There are no biases,
+shared filters, scalar channels between sites, or direct
+paths around an activation.
+
+Use one sample of $n$ IID pairs. Apply ordinary simultaneous
+gradient descent on the empirical average of $(F-Y)^2/2$.
+Every entry of every matrix uses the same rate $1/m$ at
+every step, in the displayed coordinates. The factor
+$\gamma$ when used is part of the forward map and
+is differentiated through in the usual way. Use
+superscript $t$ for the state after $t$ steps and
+$\theta$ for the vector of all parameters.
+
+\subsection{Guarantees}
+
+For each site let $o_v$ be the product of the signs
+$s$ on the path from the root to $v$, so $o_\emptyset=1$.
+Define the initial vectors
+\[
+           G_\emptyset=1,\qquad G_{vi}=(W_{v,i}^0)^\top G_v ,
+\]
+where $W_{v,i}$ is the block multiplying child $i$.
+These can be computed without labels. They are the
+backward signals one would obtain with unit slopes.
+Write $\|w\|_{\rms}=\|w\|_2/\sqrt k$ for a vector of
+length $k$.
+
+\begin{theorem}\label{thm:learn}
+There are $B$ and $c>0$ depending only on $q$ such that
+the following holds for either initialization option.
+Given $0<\delta<1/2$, use any $m,n$ above polynomial
+thresholds in $d,1/\delta$ with powers depending only
+on $q$. With probability at least $1-\delta$,
+simultaneously on all inputs and at all integer times
+$1\le t\le \exp(c\sqrt m)$,
+\begin{align}
+      |F^t-g_\emptyset|&\le \exp(-c\sqrt m),                \label{eq:goal}\\
+      \sgn\big(G_v^\top h_v^t\big)&=o_v g_v
+                           \qquad\text{at every site }v,  \label{eq:decode}\\
+      \|\theta^t-\theta^0\|_2&\le m^{-1/8}.                \label{eq:motion}
+\end{align}
+At each nonroot site, $\|h_v^t-h_v^0\|_{\rms}\ge 1/2$.
+With hard tanh the root prediction equals $g_\emptyset$
+exactly and the parameters remain fixed after the first
+step, so the conclusions hold at every $t\ge1$.
+\end{theorem}
+
+Widths and numbers of parameters at the thresholds are
+polynomial in dimension, although the exponents can be
+large. The result includes arbitrary larger widths with
+no increase in the sample threshold. Small total movement
+in the Euclidean norm here does not control movement in
+the activations, because a bottom site uses a very wide
+input to its second matrix.
+
+\paragraph{An error criterion.}
+Call an upper site defective if its teacher gate is not
+a signed majority. Start at the root. At each reached
+upper site choose independently a subset $S\subseteq[q]$
+with probabilities $\wh\Maj(S)^2$, the squared Fourier
+coefficients of ordinary majority on uniform signs.
+Visit the children with indices in $S$. Let $\pi$ be the
+probability that at least one defective site is reached.
+
+\begin{theorem}\label{thm:test}
+There is $a_q>0$ depending only on $q$ such that
+\[
+     a_q\pi \ \le\ \PP(f_\emptyset\ne g_\emptyset)
+                           \ \le\ \pi .
+\]
+In particular, exact sign learning on the whole cube
+occurs precisely when there is no defective site.
+Along a family with $H\to\infty$, vanishing test MSE
+in the time window of Theorem~\ref{thm:learn} at
+sufficiently large polynomial widths and sample sizes
+is equivalent to $\pi\to0$.
+\end{theorem}
+
+\paragraph{Comparison with the initial linearization.}
+
+\begin{theorem}\label{thm:tangent}
+Fix any $A>0$. At sufficiently large polynomial
+thresholds as above, with probability at least
+$1-\delta$, every predictor
+\[
+           F^0+\ip{\nabla_\theta F^0}{w},\qquad
+                                      \|w\|_2\le (dm)^A
+\]
+has test MSE at least $1-o(1)$ as $H\to\infty$.
+The bounds are uniform over such moves, including
+moves chosen after seeing the labels. For hard tanh the
+same lower bound holds with no norm restriction.
+\end{theorem}
+
+\paragraph{Scope and related results.}
+Other tree results use a shared convolution at the
+upper levels and learn bottom gates and upper votes
+in two different updates~\cite{conv}, or use scalar
+residual blocks and a stable rate to learn a wider
+class of gates~\cite{stable}. Here each site sends a
+vector, and one update is sufficient. The changes to
+the bottom $W_v$ are the essential weight changes.
+The proof would still work if the other matrices were
+held fixed. Their activations change substantially
+because their inputs have learned to encode bits using
+the transposes of these very matrices. Reinitializing
+even one upper layer after the first step destroys
+the expected MSE gain, as shown in
+Section~\ref{sec:reset}. We impose the
+tree grouping in advance. The theorem makes no claim
+about finding that grouping in unstructured data.
+
+\input{initial}
+\input{vote}
+\input{update}
+\input{error}
+\input{tangent}
+\input{reset}
+
+\begin{thebibliography}{9}
+\bibitem{conv}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Two gradient steps learn every level of a Boolean tree
+in a tanh convolutional network}. AI-works, 2026.
+\bibitem{stable}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A fixed learning rate teaches a tree of Boolean gates
+from its final labels}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,176 @@
+\section{What a fixed Gaussian matrix supplies on its next use}
+\label{sec:gaussian}
+
+The main issue in passing to high width is reuse of each dense
+matrix both forwards and backwards. We give a direct conditioning
+argument, related to the tensor-program approach
+of~\cite{tensor,tp}. It treats row vectors indexed by a whole input
+probability space, including singular and infinite-rank covariances.
+No noise is added to the training algorithm.
+
+We give the elementary Hilbert-space rule first. Apply it
+separately in each weighted degree, with source and destination
+spaces $\Ho_{l-1,j}$ and $\Ho_{l,j}$, exchanged on reverse
+calls. At a call use the degree-$j$ projection of the query.
+All degrees use the same history, with only already available
+random variables. The newly allocated independent Gaussians are
+persistent for $j=0$ and input noise of weight $j$ otherwise.
+The resulting direct-sum operators are bounded uniformly in
+the number of degrees. Section~\ref{sec:replicas} explains
+why this is compatible with just one physical matrix per layer,
+even though there are countably many degrees.
+
+\subsection{The rule on the neuron spaces}
+
+Consider a matrix from one layer to the next and its repeated calls
+in either direction. The neuron space of the source in the current
+call is $E$ and that of the destination is $D$. A query
+$q\in E\otimes K$ uses a separable input space $K$.
+Its \emph{column space} is the closed span in $E$ of its contractions
+with elements of $K$. This definition does not require evaluation
+at individual inputs. We apply the following rule in chronological
+order to all the calls. Each query must use only the already available
+random variables of its layer. Deterministic integrals and deterministic
+coefficients are allowed.
+
+Let $E_0,D_0$ be the closed spans of columns of prior queries from
+the respective sides of this matrix. We already have bounded response
+operators $B:E_0\to D$ and $C:D_0\to E$ agreeing by transposition,
+\[
+       \ip{Bv}{w}=\ip{v}{Cw}\quad(v\in E_0,\ w\in D_0).
+\]
+At the beginning both domains are zero. Keep all prior values.
+Enlarge $E_0$ by the new columns, and write $E_+$ for its orthogonal
+increment. For $v\in E_+$ define
+\begin{equation}\label{eq:operator}
+            Bv=C^*v+Jv.
+\end{equation}
+The ordinary Hilbert adjoint $C^*$ takes values in $D_0$.
+The isometry $J$ sends a fixed orthonormal basis of $E_+$ to the
+next independent list of standard Gaussians in $D$, orthogonal to
+all earlier variables. Thus transposition still holds, and
+the extended operator is bounded with norm bounded in terms of the
+number of calls alone. For example the norm is at most the sum
+of the two old norms plus one. The response is $(B\otimes I_K)q$.
+Reverse calls use exactly the same rule with the roles exchanged.
+We denote the resulting forward and reverse maps by $G_l$ and
+$G_l^\leftarrow$ for the edge into layer $l$. The arrow denotes a
+response on the queried subspace. The reverse map need not be the
+ordinary adjoint of a zero extension.
+
+\paragraph{Independent part.}
+If $q_+$ is the projection of the query onto $E_+\otimes K$,
+the response is a sum of a function of previous destination variables
+and an independent Gaussian random element of $K$,
+\begin{equation}\label{eq:series}
+       \sum_j Z_j\ip{e_j}{q_+}_E
+\end{equation}
+for the new basis $e_j$. The deterministic coefficient vectors
+have summable squared norms. The support is their closed linear
+span. Indeed finite Gaussian sums have full support on their span
+and the independent tail can have arbitrarily small norm with
+positive probability. Equivalently the support is all of a closed
+subspace $K_0$ containing those vectors if
+$\ip{q_+}{u}_K\ne0$ for each nonzero $u\in K_0$.
+
+\subsection{Why the rule is valid at finite width}
+
+For this lemma use the rule with any separable subspaces of
+neuron $\LL$ spaces that contain the queries and responses,
+without splitting a call. Sample $m$ IID copies of the
+variables for each layer. For each
+limiting query $q$, denote by $[q]$ its list of row evaluations
+in those copies, equipped with RMS norm
+$\|v\|_m^2=m^{-1}\sum_i\|v_i\|^2$. Norms here may be $K$ norms.
+A coupling can make the actual Gaussian matrices act correctly on
+all the queries simultaneously.
+
+\begin{lemma}[Coupling]\label{lem:couple}
+For a fixed finite list of calls as above and each $m$, one can
+couple the samples of the layer variables with independent matrices
+of IID $\N(0,1/m)$ entries, independent of the initial neuron
+parameters, so that for every call
+\[
+ \|G^{(m)}[q]-[Bq]\|_m\longrightarrow0
+                    \quad\text{in probability}.
+\]
+Here $G^{(m)}$ is the appropriate matrix or its transpose and
+$Bq$ denotes the response. The auxiliary Gaussians in the neuron
+spaces need not be independent of the matrices.
+\end{lemma}
+
+\begin{proof}
+First truncate to the first $J_0$ basis vectors of each orthogonal
+increment, taking the whole list if shorter. In the limiting
+construction keep the same bases and row variables. Define truncated
+responses on the retained basis vectors using~\eqref{eq:operator}
+with only retained past bases and their truncated responses.
+A retained vector $v$ thus has response
+\[
+       \sum_{w} w\,\ip{v}{C_{\rm tr}w}+Jv
+\]
+where $w$ ranges over the retained past reverse bases.
+These formulas converge strongly to the untruncated operators, with
+domains extended by zero, as $J_0\to\infty$. To see the adjoint
+issue explicitly, the new block is
+$C_{\rm tr}^* P_{+,{\rm tr}}+J P_{+,{\rm tr}}$ where
+$P_{+,{\rm tr}}$ is the retained projection.
+The operators and their adjoints converge strongly together by
+induction, since projections do, all norms stay bounded, and there
+are finitely many such products and sums. The fresh isometries are
+orthogonal to the space of previously available variables even when
+some basis vectors were omitted.
+
+Now fix $J_0$. At a call take the sampled retained basis vectors of
+the new block, orthonormalizing them in the RMS inner product against
+previously queried basis vectors on that side and against each other.
+They differ from their sampled values by $o_{\Pr}(1)$ in RMS by
+the law of large numbers for the fixed Gram matrix. In the event
+of a dependence choose any measurable orthonormal completion,
+an event of probability tending to zero. Width can be assumed greater
+than the total number retained.
+
+The exact conditional law of a Gaussian matrix, given its responses
+on the old orthonormal vectors on both sides, is determined on
+those rows and columns, and an independent Gaussian matrix on the
+two orthogonal complements. This follows by changing orthonormal
+bases in ordinary Euclidean coordinates. Consequently the reply on
+each new RMS-unit vector $v$ is the sum of
+\[
+            \sum_w w\,\ip{v}{(G^{(m)})^\top w}_m
+       \quad\text{and a fresh standard Gaussian list of length }m
+             \text{ projected off the old }w\text{'s}.
+\]
+Here the $w$'s are the old orthonormal reverse queries. Use the
+sampled fresh Gaussian of~\eqref{eq:operator} for this list.
+Different new vectors receive independent such lists. The projection
+removes $o_{\Pr}(1)$ in RMS since the number of old vectors is fixed.
+One may expose also the unused independent auxiliary lists for this
+call. Retain the still unqueried Gaussian block with its conditional
+law, doing this separately for each matrix. This construction is
+valid for adaptive queries. The vectors given to the current call
+use only the past auxiliary variables and initial parameters, and
+those variables reveal nothing more about the unqueried blocks.
+Completing the matrices with the remaining blocks gives the required
+joint Gaussian law with the initial parameters.
+
+Inductively, inner products in this finite formula converge in
+probability to the truncated ones by the law of large numbers and
+the RMS errors on previous replies. Thus for a fixed truncation
+the finite reply on each retained vector agrees up to vanishing
+RMS error with its sampled truncated response. The same holds for
+the sampled basis vectors before orthonormalization. We used here
+that each Gaussian matrix has operator norm bounded with probability
+tending to one, by a sphere net and a scalar Gaussian tail bound.
+
+Finally approximate $q$ by its projection onto all retained source
+bases through this call. Its sampled RMS tail converges to the
+$\LL$ tail by the law of large numbers, and the actual matrix
+costs only the bounded operator norm. On the projection we have a
+fixed finite sum of retained basis vectors times deterministic
+$K$ vectors, already treated. The sampled truncated responses
+converge to the desired sampled response in the iterated limit by
+strong convergence on tensor products and the same law of large
+numbers. Let $J_0$ increase sufficiently slowly with $m$ by a diagonal
+choice across all calls. This proves the lemma.
+\end{proof}

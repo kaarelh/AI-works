@@ -1,0 +1,116 @@
+\section{Reading out the learned functions}\label{sec:conclusion}
+
+We first prove Theorem~\ref{thm:main} for every bounded initialization scale.
+
+\paragraph{Upper bound on attainable error.}
+On each subsequence of Section~\ref{sec:limit}, let
+$S:\Ho_{H,0}\to\LL(\A_T)$ take $v$ to $\E_H[v \bar h_H^T]$.
+It has norm at most one and dense range by
+Proposition~\ref{prop:dense}. In the readout phase the limiting
+dynamics in the second coordinate are gradient descent with step
+one for the quadratic $\|Sv-Y\|_2^2/2$ starting from $a_2^T$.
+The resulting RMS decreases to $r_T$. Indeed the discrepancy
+from $\E[Y\mid\A_T]$ evolves by $I-SS^*$, a positive contraction
+whose powers tend strongly to zero by the spectral theorem since
+$S^*$ is injective. The argument applies to every intermediate
+layer using the corresponding operator.
+Lemmas~\ref{lem:real} and~\ref{lem:aux} handle each fixed number of steps.
+
+A single sufficiently large step count $L$ works above fixed
+thresholds. We use a compactness argument.
+Take as parameters the limiting joint law of the countably many
+trees and the label, together with the limit $\sigma$. The set of such subsequential limits is
+compact by tightness, and moments of each fixed order are uniformly
+integrable. For each fixed $L$ its limiting error is a continuous
+function on this compact set. To check this last point, the
+limiting error is uniquely determined by these parameters: the construction
+uses only $\LL$ inner products, measurable operations and Gaussian
+lists, whose joint laws are unchanged by orthonormal basis changes.
+If limit parameters $\mu_j$ converge to $\mu$, choose for each $j$ a
+dimension along a sequence realizing $\mu_j$ and take $m,n/d$
+sufficiently large that the finite error after this fixed $L$
+is within $1/j$ of the error at $\mu_j$ with probability
+at least $1-1/j$. Choose all three size parameters above $j$ and
+the finite statistic law and scale within $1/j$ of $\mu_j$ in a metric for
+weak convergence. Lemmas~\ref{lem:real} and~\ref{lem:aux} along this diagonal
+sequence force convergence to the error at $\mu$, as claimed.
+The open sets where the limiting error at step $L$ is below
+$R_T+\epsilon/2$ are nested and cover the compact set, so one
+finite $L$ suffices. Transfer and a subsequence contradiction now
+give the finite thresholds. The readout norm is bounded in probability
+uniformly for a fixed schedule, so a fixed norm cap can be imposed
+with arbitrarily high confidence.
+
+For part 2 take $T$ with $R_T$ close to $R_*$ and fix $L$ as above.
+Sufficiently small positive hidden rates in these last $L$ steps
+preserve the guarantee with arbitrarily small extra slack.
+Otherwise choose a sequence of failures with hidden rates tending
+to zero and all three size parameters tending to infinity. Extract
+a limit as before and apply the converging-rate assertion of
+Lemmas~\ref{lem:real} and~\ref{lem:aux}. The predicted failure contradicts the
+strict slack.
+
+\paragraph{Lower bound.}
+Take a subsequence attaining $r_T=R_T$ in Lemma~\ref{lem:subseq}.
+For any fixed schedule, the sampled limiting noise-averaged activations in each
+layer are functions of the input through $\A_T$ only, by
+Lemma~\ref{lem:necessary}. Thus \emph{every} linear combination of
+them has distance at least $r_T$ from $Y$, even if coefficients
+were selected after observing the data. At bounded readout RMS, Lemma~\ref{lem:real} gives
+the same test error up to a vanishing discrepancy on the auxiliary
+network with independent noise. Its squared error can only decrease
+by averaging the features over noise first, by Jensen. By
+Lemmas~\ref{lem:proj} and~\ref{lem:aux}, these averaged features
+are close to the sampled limiting ones in joint row and data
+RMS. The resulting prediction error change is uniformly small
+by Cauchy--Schwarz, and the labels converge in $\LL$. This proves the first lower bound.
+A schedule of any fixed total length $T'$ is subject to the lower
+bound $R_{T'}\ge R_*$. For the actual predictor after any fixed schedule the
+auxiliary predictions themselves converge to an $\A_{T'}$-measurable
+limit. The comparison with the inserted parameters carries over
+to every fixed bounded Lipschitz transformation by Lemma~\ref{lem:real}
+for the feature comparison, and Lemma~\ref{lem:replace} applied
+to the auxiliary transformed squared loss, which is independent
+of $B$. In particular apply $\max(-1,\min(1,F_2/\tau))$. Its squared error is at most four
+times the margin violation probability. In the positive direction
+vanishing squared error implies vanishing violation probability
+by Markov's inequality.
+
+
+\paragraph{Size of the initial linearization.}
+At initialization allow arbitrary linearized changes with bounded
+RMS changes in first-layer weights, all biases and readouts, and
+bounded Hilbert--Schmidt changes in each physical $V_l$. These
+bounds include the sizes reached by fixed schedules in probability
+by the covariance and operator estimates. Put $D=Y_d-\Pi_d Y_d$.
+The initial prediction and every such change have $o_{\Pr}(1)$
+inner product with $D$, uniformly over the changes. Indeed all
+initial arrays on the auxiliary network are independent of $X$.
+For readout, bias and matrix changes, the coefficient arrays
+of this inner product use averages of $D$ times $h_H,k_l$ or
+$k_l\otimes h_{l-1}$, with the appropriate output coordinate.
+Apply the first part of Lemma~\ref{lem:replace} to these
+arrays with their respective norms. For the input-weight change
+apply the second part to $D k_1$. The auxiliary means vanish by
+$\E D=0$ and $\E[DX]=0$. The factor $D$ has bounded RMS,
+though not necessarily bounded supremum. To see this extension
+of the replacement lemma directly, condition on the
+non-input parameters, let $q_0(Z)$ be the relevant bounded array
+and write $q(X,Z)=D(X)q_0(Z)$. In the proof of the lemma the
+terms involving $\rho$ are now bounded using
+$\E |D(X)D(X')| |\rho|^j\le \|D\|_2^2(\E|\rho|^{2j})^{1/2}$
+for $j=1,3$. The degree-two Parseval bound is unchanged.
+This proves the assertion by Cauchy--Schwarz. Hence the squared
+error of this linearization is at least $\|D\|_2^2-o_{\Pr}(1)$.
+For example, on a growing majority it is at least
+$1-2/\pi-o_{\Pr}(1)$ even though the trained features allow
+arbitrarily small error.
+
+\paragraph{Scope.}
+The arguments concern any fixed tolerance and fixed number of
+steps as dimension grows. The constants need not be polynomial
+in inverse tolerance. The two output coordinates, including
+the constant coordinate, and the positive but sufficiently
+small hidden rates during final fitting are part of the
+all-target upper bound. No convergence claim for unbounded
+training time at a fixed rate is needed.

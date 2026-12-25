@@ -1,0 +1,49 @@
+\section{An example with a last necessary step}
+
+Here is a variant of the parity example of~\cite{sim}.
+Use $d=Tk$ uniform independent signs with $k$ odd, in
+any unknown signed order. Write $S_j,Q_j$ for the sum
+and product of the $k$ signs in block $j$. Let $b$ be
+an odd integer within two of $\sqrt k$. Set $f_{T+1}=1$
+and define
+\[
+ f_j=\begin{cases}
+         \operatorname{sign}(S_j),& |S_j|=b,\\
+         Q_j f_{j+1},&|S_j|\ne b .
+      \end{cases}
+ \qquad Y=(1+f_1)/2,\qquad u(x)=x/(2\sqrt d).
+\]
+Thus most labels are given by full parity. For fixed $T$,
+polynomial resources suffice for arbitrarily small test MSE
+after $T$ common-rate steps and fitting. With fewer such steps,
+even after any prescribed polynomial fit, the MSE is at least
+$1/4-o(1)$ at sufficiently large polynomial sizes.
+
+Indeed $p_k=\Pr(|S_j|=b)$ has order $1/\sqrt k$ by
+Stirling's formula. Flipping all signs in the current block
+shows that $f_j$ is balanced for $j\le T$ and has no
+correlation with later bits. By permutation symmetry the
+correlation with any bit of its own block is
+$\E[S_j f_j]/k$. For $j<T$ the numerator equals $b p_k$.
+For $j=T$ it equals
+$b p_k(1-Q_j|_{S_j=b})$ since full parity has zero
+singleton coefficients. Choose $b$ so that
+$(-1)^{(k-b)/2}=-1$, which is possible within the
+specified distance.
+
+Inductively $\PP_j$ records exactly the first $j$ sums.
+Within any part of $\PP_{j-1}$ only the next sum can
+contribute a new term to the list. The old part with
+each preceding sum equal to one has inverse-polynomial
+mass and the rule has not stopped there, for large $k$.
+Its contribution has coefficient of magnitude at least
+$\Pr(S_1=1)^{j-1} b p_k/(8dk)$ on $S_j$. This proves
+the partition claim with inverse-polynomial gaps. The
+number of parts is at most $(k+1)^T$, and permutations
+within the known blocks and signed permutations on
+the other bits give \eqref{closure}. The label is
+determined at $T$, while $R_t=(1-p_k)^t/4$ for
+$t<T$ by the conditional variance on parts where
+the rule has not stopped. The claims now follow from
+Theorem~\ref{main} by choosing inverse-polynomial rates
+and accuracies.

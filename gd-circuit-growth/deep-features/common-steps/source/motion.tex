@@ -1,0 +1,225 @@
+\section{Channel motion and the time to saturation}
+
+Initially at every node and every pattern we have
+\begin{equation}\label{eq:init}
+       \left|\frac{2}{m}\sum_i\tanh w_i^0\right|\le .01,
+       \qquad \frac1m\#\{i:|w_i^0|\le3\}\ge .99
+\end{equation}
+except with probability $\alpha/10$ in total, by
+Gaussian tails, Hoeffding's inequality and the width
+assumption. Superscript zero denotes initialization.
+In particular every initial score lies in $[-.76,.76]$.
+
+Consider one node and pattern, stopping the calculation
+after the step on which its score first saturates,
+at a global failure or at $T$, whichever happens first.
+The transformation
+\begin{equation}\label{eq:U}
+                       U(w)=\int_0^w\cosh^2 t\,dt
+\end{equation}
+makes the leading motion the same for all its channels.
+Indeed, with $u$ as in \eqref{eq:update},
+\begin{equation}\label{eq:common}
+           |U(w_i^+)-U(w_i)-u|\le C_0 u^2 .
+\end{equation}
+Taylor's inequality proves this for $|u|\le1$, since
+$|U''(t)|\le2\cosh^2 t$ and $\cosh t\le e\cosh w_i$
+within distance one of $w_i$. We take $\eta$ sufficiently
+small throughout. The inverse of $U$ is increasing
+and one-Lipschitz.
+
+\subsection{Nonzero teaching signal}
+
+Suppose $p\ge1$ and $r>0$. Define $I_t$ to be
+$\one_E$ on the current example for SGD and $c_s$
+for full-batch training. Set
+\[
+          J=\eta b g\sum_{t} I_t,\qquad
+                   S=\sum_t u_t,\qquad Q=\sum_t u_t^2
+\]
+on a prefix of updates to this pattern. Here and below
+$g=r-b$ as in \eqref{eq:slack}. We claim with probability
+at least $1-\alpha/10$ in addition to the previous events,
+at all such patterns and all prefixes,
+\begin{equation}\label{eq:drift}
+       S-C_0 Q\ge J/4-.01,\qquad
+                           Q\le16\eta(b/g)J\quad\text{for SGD}.
+\end{equation}
+The second bound follows from $|u_t|\le4\eta b$ on
+each visit for SGD. For full-batch
+training $S\ge J-2\eta b T N^{-A}$.
+To absorb the quadratic error even when $g$ is small,
+use also
+\[
+             u_t^2\le 4\eta b\,(u_t+4\eta b N^{-A})
+\]
+since $-2\eta b N^{-A}\le u_t\le4\eta b$.
+This proves the first bound deterministically on
+\eqref{eq:uniform} for small constant $\eta$.
+
+For SGD, condition on the history before each step
+and the independent rate. Given $I_t=1$, the mean of
+$u_t$ is at least $\eta b g$ by \eqref{eq:mean},
+and $|u_t|\le4\eta b$. Thus for a small absolute
+$c_0>0$ and $\lambda=c_0 g/(\eta b)$,
+\[
+  \E\left[\exp\big(-\lambda(u_t-\eta b g I_t/2)\big)
+                                      \mid\text{past}\right]\le1.
+\]
+Indeed the exponent has magnitude at most $5c_0$ and
+its conditional mean on $I_t=1$ is at most $-c_0g^2/2$,
+dominating the quadratic Taylor remainder.
+Multiply these factors up to the first crossing of
+$S<J/2-.01$, or stop earlier as above. The expectation
+of the stopped product is at most one by induction,
+so the crossing probability is at most $\exp(-.01\lambda)$.
+Since $g/b\ge e^{p/L}-1\ge p/L$, taking
+$\eta\le c/(L\log(2/\alpha))$ makes the sum over all
+$2^{q-1}q^p$ patterns at each distance $p\ge1$, and
+then over $p$, smaller than $\alpha/10$. The same rate
+ensures $16 C_0\eta b/g\le1/4$. This proves
+\eqref{eq:drift}. In this argument no union over times
+or width is needed.
+
+Here are useful consequences of these estimates.
+\begin{enumerate}
+ \item At every time the score is at least $a-.03$
+ by \eqref{eq:common}, \eqref{eq:drift} and
+ \eqref{eq:init}. In particular saturation is possible
+ only at the correct endpoint.
+ \item Once $J$ exceeds a fixed constant the pattern
+ must have saturated. Indeed every channel starting
+ in $[-3,3]$ would by \eqref{eq:common} and
+ \eqref{eq:drift} have $\tanh w_i\ge .95$,
+ and $2(.99\cdot .95-.01)-.75>1$.
+ \item While the score remains unsaturated at least
+ $.99m$ channels have $|w_i|$ bounded by a constant.
+ For SGD, $J$ is bounded by the preceding point, so
+ $Q$ is bounded by \eqref{eq:drift} and the rate
+ condition. Then $S$ is bounded above as well, since
+ otherwise \eqref{eq:common} would already imply
+ saturation. For full-batch training the sharper
+ estimate $Q\le4\eta b(S+4\eta b T N^{-A})$ gives
+ the same conclusion directly. Apply \eqref{eq:common}
+ on the initial bounded channels. In particular the
+ updated score $z^+$ viewed as a function of $u$ obeys
+ \begin{equation}\label{eq:slope}
+     0<\kappa\le \frac{d z^+}{du}
+       =\frac2m\sum_i\phi'(w_i)\phi'(w_i+u\phi'(w_i))
+                             \le 2\qquad(|u|\le1)
+ \end{equation}
+ for a fixed $\kappa>0$, whenever the current score
+ is unsaturated.
+\end{enumerate}
+
+\subsection{A missing singleton}
+
+We give the needed failure guarantee as well. Suppose
+$r=0$ at a bottom node. The same argument applies at
+any internal node with zero signal, and we will use
+it at all such nodes. With probability at least
+$1-\alpha/10$ in addition to the preceding events,
+through time $T$ every such score stays in $[-.95,.95]$.
+
+For full-batch training use \eqref{eq:uniform}.
+At $z\ge .8$ the possible outward score change is
+at most $4\eta b N^{-A}$ by \eqref{eq:update} and
+the upper bound in \eqref{eq:slope}, which holds
+without any hypotheses on channel size. Reflect the
+argument for $z\le-.8$. The total of these errors is
+negligible. A single step always changes a score by
+at most $8\eta$, so the conclusion follows.
+
+For SGD put $H=m^{-1}\sum_i\phi'(w_i)^2\le1$.
+The change $D_z=z^+-z$ obeys
+\[
+        |D_z-2Hu|\le C H u^2,\qquad |D_z|\le C H |u| .
+\]
+These estimates use bounded second derivative in the
+first inequality and then $|u|\le1$. At $z\ge .8$,
+conditional on $I_t=1$ the mean of $u$ is at most
+$-.8\eta b^2$ by \eqref{eq:mean}. Thus
+$\E[D_z\mid I_t=1]\le-c_1 H\eta b^2$ for small $\eta$
+and $\E[D_z^2\mid I_t=1]\le C H^2\eta^2 b^2$, keeping
+the history fixed. Taylor expansion as before gives
+\[
+            \E[\exp(c_2 D_z/\eta)\mid\text{past}]\le1
+                      \qquad(z\ge.8)
+\]
+for small enough $c_2>0$. Begin an excursion at the
+first crossing of $.8$ from below. Its initial value
+is at most $.8+8\eta$. Stopping the exponential at
+the first exit from $[.8,.95]$ bounds the conditional
+probability of leaving through the upper endpoint
+by $\exp(-c_3/\eta)$. The same proof applies with
+the opposite sign. There are at most $O_q(d T)$ excursion starts overall.
+For the stated SGD rate $C_q d T\exp(-c_3/\eta)\le
+\alpha/10$, by \eqref{eq:T} and a sufficiently small
+choice of $c$. This is the reason for including the
+double logarithm of inverse accuracy in that rate.
+
+If there is a missing singleton on an edge to an
+internal child, that child has zero signal and never
+saturates on any input. Therefore its parent and all
+higher ancestors remain inactive. In particular the root
+satisfies $|F|\le3/4$ as claimed. Throughout the proof
+we can stop at the first wrong saturation at any node.
+The estimates just obtained and those for nonzero
+signal exclude such a first failure at all nonroot
+nodes on the stated events.
+
+\subsection{Completion times and the root}
+
+Suppose now that all required singletons are nonzero.
+Once all children of a node are saturated on every
+input, every pattern has probability
+$c_*=2^{1-q}$ at that node, by independence and
+balance. For $p\ge1$ allow
+\begin{equation}\label{eq:duration}
+     t_p=\left\lceil\frac{C_1 L}{p\eta(\beta\rho)^p}
+                                                    \right\rceil
+\end{equation}
+further steps. This is an analysis window, with no
+change to training. For full-batch training this
+ensures $J$ is large enough to force saturation by
+\eqref{eq:slack} and the nonzero-signal analysis.
+For SGD, use deterministic successive windows in order
+$p=L-1,\ldots,1$. During the window each true child
+pattern or its antipode occurs at least $c_*t_p/2$
+times, except with probability $\exp(-c_q t_p)$ per
+pattern by the binomial tail bound. These are events
+about the true bits of the tree. On them, if the lower
+levels are complete, the SGD value of $J$ also suffices.
+The sum of the failure bounds over patterns and nodes
+is at most $\alpha/10$ for large enough $C_1$, since
+$\eta^{-1}\ge c^{-1} L\log(2/\alpha)$ for SGD.
+The total time for all these windows is at most
+$C_2\eta^{-1}(\beta\rho)^{1-L}$. For $p\ge L/2$
+sum a geometric series using $L/p\le2$, and for the
+remaining terms absorb a factor $L$ by geometric decay.
+
+At the root every signed pattern score starts below one
+and increases on a visit. More precisely
+$u=2\eta_t I(1-z)$ where $I$ is the indicator of
+that pattern or its antipode being active on the SGD
+example, or the corresponding empirical fraction.
+Consequently $0\le z^+-z\le4\eta I(1-z)$, so the
+root never clips. The lower bound \eqref{eq:slope}
+applies at the root too. Indeed all $u$ are nonnegative
+and $C_0\sum u^2\le4 C_0\eta\sum u$ in \eqref{eq:common}.
+Thus $\sum u$ would force saturation if larger than a
+fixed constant, and until then the initially bounded
+channels remain bounded. It follows that
+\[
+         1-z^+\le (1-z)(1-\kappa\eta I).
+\]
+Once all other nodes are complete, $I\ge c_*/2$ in
+the full-batch case by \eqref{eq:uniform}. For SGD the
+same lower bound holds on average over the next
+$\lceil C_3\eta^{-1}\log(1/\eps)\rceil$ steps for
+each pattern, with failure probability at most
+$\alpha/10$ by the binomial estimate. This window
+suffices in either case. Further updates only improve
+the root scores. This proves the prediction claim for
+the indicator model and also rules out any global
+failure from root saturation.

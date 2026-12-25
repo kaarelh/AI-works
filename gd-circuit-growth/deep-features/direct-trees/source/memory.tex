@@ -1,0 +1,201 @@
+\section{The response to a whole trajectory}\label{sec:trajectory}
+
+The memory $C^*v$ in \eqref{eq:memory} is dictated by
+transposition. The following description lets us vary a
+neuron's signals through all steps while maintaining control
+of this memory. In particular we need a bound that holds
+even on very unlikely histories of large signals.
+
+Use the notation $\mathcal L^\infty_{\rm mom}$ for the intersection
+of all finite $L^p$ spaces, $p\ge2$, on the probability
+space in question. A linear operator on data functions
+will be used with bounds of the form
+\begin{equation}\label{eq:tame}
+           \|Lu\|_p\le C_p\|u\|_{q_p},
+           \qquad p\ge2,\quad p\le q_p<\infty .
+\end{equation}
+We require the constants and exponents to be uniform over
+the limiting label laws and over rates in $[0,1]$, for
+fixed depth and horizon. Such an operator acts on a
+field row by row, with the same bound in joint norms by
+Jensen's inequality. Write $P_{\ge2}=I-P_0-P_1$.
+
+\begin{lemma}[Gaussian signal and memory]\label{lem:response}
+For each directed use of a mixing matrix one can write its
+response to query $q$ as
+\begin{equation}\label{eq:memoryform}
+       J q + \sum_{s}\sum_{j=0,1,\ge2} L_{s,j} P_j p^s .
+\end{equation}
+Here $p^s$ runs over earlier queries in the opposite
+direction for this matrix. Each $L_{s,j}$ is a deterministic
+operator on data satisfying \eqref{eq:tame}. The isometry
+$J$ uses the independent Gaussian lists in
+\eqref{eq:memory} for the \emph{entire} direction so far,
+including the lists used in earlier rounds. In particular
+its persistent signal on a list of queries $(q^t)$ is
+a joint centered Gaussian in the data spaces, with covariance
+given by the persistent neuron inner products of the $\bar q^t$.
+All fields have finite moments of all orders in joint data
+and neuron variables, with uniform bounds for each order.
+\end{lemma}
+
+\begin{proof}
+First we check the isometry assertion. In each degree collect
+all the orthogonal increments for a given direction into one
+isometry $J$ by using their original independent lists. Write
+$J'$ for the isometry for the opposite direction. In
+\eqref{eq:memory} on a new increment the term $C^*v$ uses
+only the $J'$ parts of the earlier opposite responses,
+since the memory of those responses lies in earlier query
+spaces orthogonal to $v$. On old increments the additional
+opposite Gaussian lists created since then are orthogonal
+to those old increments, by independence. Thus for the full
+query the memory is precisely $(J')^*q$ with domain of $J'$
+restricted to the earlier opposite column space in this degree.
+This description gives the asserted covariance of $Jq$.
+It remains to identify $(J')^*q$ by deterministic data
+operators, including when the query space has infinite rank.
+
+\paragraph{An induction over calls.}
+Assume the formula for all earlier calls. At the neuron
+supplying $q$, earlier fields are functions of the initial
+neuron variables and of the Gaussian signals from its
+incident matrices. They are computed from these variables
+by the previous formulas, activation, multiplication, the
+projections in \eqref{eq:updates}, and deterministic integrals.
+To see the last point for trained matrices, expand for example
+\[
+ D_l^t\bar h_{l-1}^t(x)
+    =\sum_{i<t}\eta_i\int
+       \bar k_l^i(y) r_i(y)
+       \ip{\bar h_{l-1}^i(y)}{\bar h_{l-1}^t(x)}_{\Ho_{l-1}}
+                                               \,d\Pr_\Omega(y),
+\]
+where $\Ho_{l-1}$ is the previous neuron $\LL$ space and
+$r_i$ denotes the residual at step $i$. For the transpose use
+the analogous kernel of two backward signals applied to
+$\bar h_{l-1}^i$. Both deterministic kernels are bounded,
+since the neuron RMS of every signal is bounded uniformly
+in the data by the operator bounds of \eqref{eq:memory},
+$|\phi|,|\phi'|\le1$ and the fixed horizon. The same elementary
+induction bounds the residual uniformly. Changes in one
+representative neuron's Gaussian coordinates leave all
+the deterministic integrals over neuron laws unchanged.
+
+Inductively every field in this calculation has bounded
+joint moments of every finite order. Indeed a pure Gaussian
+signal $Jq$ has bounded variance at each input by the neuron
+RMS bound on $q$, including when all degrees are used at once.
+For the other terms use \eqref{eq:tame}, H\"older for products
+and bounded derivatives of tanh. The projections on the
+noise bands are bounded on each $L^p$. This holds by
+conditional Jensen for $P_0$, and by the Gaussian moment
+formula and $L^2$ contraction conditional on persistent
+variables and data for $P_1$. The data projection $\Pi$ is
+bounded from $L^2$ to $L^p$ on data and hence from $L^p$ to
+itself on joint fields, by the subgaussian moment bound.
+
+\paragraph{Differentiating a Gaussian coordinate.}
+Fix an orthonormal basis vector $e$ from one of the earlier
+opposite increments in degree $k$. It corresponds to
+one standard Gaussian coordinate $J'e$ at the neuron of
+$q$. Translate that coordinate by $u\in\R$ and differentiate
+at zero. The pure signals $J'p^s$ change with derivatives
+\[
+                   v_s=\ip{e}{p^s}_{\rm neuron}.
+\]
+These are deterministic data functions with all the moment
+bounds by Cauchy--Schwarz in neuron variables. All other
+pure signals and initial coordinates at this neuron are
+unchanged. For an earlier $p^s$ preceding the creation of
+$e$, its derivative $v_s$ is zero.
+
+Denote differentiation in this coordinate by $\partial$.
+On the earlier fields the usual chain rule applies, with
+special care for averaging over the coordinate being changed.
+For $k=0$, $\partial$ commutes with both noise projections.
+For $k\ge1$ the rules are
+\[
+  \partial P_0 w=0,\qquad
+  \partial P_1 w=
+  \begin{cases} P_0\partial w,&k=1,\\0,&k\ge2.\end{cases}
+\]
+Indeed $P_1w$ is linear in the weight-one noises and the
+coefficient of the chosen coordinate, when present, is
+$P_0\partial w$ by Gaussian integration by parts. The
+same rules give the derivative of $P_{\ge2}$. Data operators
+commute with the coordinate change.
+
+Here are details justifying the differentiation and the
+uniform bounds. Starting from the translated pure signals,
+differentiate each preceding expression in order in every
+finite $L^p$. Products use H\"older and smooth activations
+use the quadratic Taylor remainder with bounded second
+derivative, including when the activation is $\phi'$.
+The continuous linear maps with \eqref{eq:tame} pass
+difference quotients through at a sufficiently high finite
+input order. For a noise average at a noise coordinate use
+the rules just displayed. The integration by parts in that
+rule applies to its already differentiated argument $w$. Here
+the translated expectation equals the expectation of $w$
+times $\exp(u J'e-u^2/2)$, and differentiating the density
+at zero is legitimate by H\"older and Gaussian tails,
+also conditionally on the persistent variables in joint
+$L^p$. This proves the derivative identities by induction.
+The derivative is linear in the input list $(v_s)$.
+With the same rules applied formally to arbitrary deterministic
+directions $v_s\in\mathcal L^\infty_{\rm mom}$, the derivative
+has joint $L^p$ norm at most
+$C_p\sum_s\|v_s\|_{q_p}$ for some finite $q_p$.
+Only finitely many products and operators occur, and the
+undifferentiated coefficients have the uniform moment bounds
+above. In this formal linear map there is no remaining
+dependence on $e$ except the band $j$ containing $k$. Indeed
+the derivative of a pure signal was exactly the supplied
+direction, and no downstream derivative rule singles out a
+Gaussian coordinate within a band.
+
+\paragraph{Recovering the memory.}
+Taking the neuron expectation of the derivative gives
+$\sum_s L_{s,j} v_s$ for deterministic linear maps satisfying
+\eqref{eq:tame}. Gaussian integration by parts in the original
+coordinate gives
+\[
+    \ip{J'e}{q}_{\rm neuron}
+       =\E_{\rm neuron}\partial q
+       =\sum_s L_{s,j}\ip{e}{p^s}_{\rm neuron}.
+\]
+Hence the coefficients against the basis of the opposite
+column space agree with the claimed formula.
+The right-hand side in \eqref{eq:memoryform} after $Jq$
+belongs to that space in the neuron variable. To check
+this, contraction by an orthogonal neuron direction
+commutes with $L_{s,j}$ and is zero before applying it.
+For this interchange first use finite separated functions,
+then approximate in sufficiently high joint $L^p$ using
+\eqref{eq:tame} and Cauchy--Schwarz in neuron variables.
+Noise projections split the column spaces by degree, as
+in the construction of \eqref{eq:memory}. This proves the
+formula for the current call, closing the induction.
+\end{proof}
+
+\paragraph{Consequence at the input layer.}
+Write $g_t$ for the persistent part of the pure Gaussian
+response $J k_2^t$ entering layer one in the reverse pass.
+Before multiplication by $\phi'(z_1^t)$ the reverse signal
+there is
+\begin{equation}\label{eq:Mg}
+                      g_t+M_t .
+\end{equation}
+Here $M_t$ is the input-noise part of $J k_2^t$, plus
+deterministic linear operators satisfying \eqref{eq:tame}
+on the three bands of $h_1^0,\ldots,h_1^t$, including the
+trained transpose matrix. This uses that the forward queries
+on this edge are exactly those activations. Its norm in data
+and input-noise $L^p$ at \emph{any fixed history} of the
+persistent signals and initial bias is bounded by a constant
+independent of that history. Indeed every $h_1^s$ is bounded
+by one, and all the input-noise pure signals are independent
+of that history with bounded moments. This is the main use of
+the memory calculation. Bounding the whole reverse operator
+in joint RMS alone would not control rare histories.

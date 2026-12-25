@@ -1,0 +1,52 @@
+\section{The network and its training rule}
+
+Let $P=I-\one\one^\top/d$ center the position coordinates.
+The input is $z_i^0=\tanh(\gamma_i x_i)$. Each layer
+has independent query and key matrices $Q,K$ of shape
+$m\times d$, and two scalar parameters $s,b$. Its
+forward pass at level $l$ is
+\begin{align}
+  S&=P Q^\top K P,\qquad
+    p_{ij}=\frac{\exp(S_{ij})}{\sum_k\exp(S_{ik})},\nonumber\\
+  z_i^+&=\tanh\left((c+s)z_i+
+               (c+\sqrt{q_l-1}\,b)\sum_j p_{ij}z_j\right).
+                                            \label{eq:net}
+\end{align}
+Here $z$ is the preceding layer's vector and $c>0$
+is a sufficiently small absolute constant.
+Thus the logits are dot products of the images of
+the centered position vectors $Pe_i$. The factor
+$\sqrt{q_l-1}$ lets the two scalar gradients put
+comparable weight on the query and on each sibling.
+The prediction $F$ is the mean of the final vector.
+For the version training scores directly, replace
+$Q^\top K$ by a trainable $d\times d$ matrix $W$.
+
+Use independent centered Gaussian initializations.
+The entries of $Q,K$ have variance $1/m$.
+The parameters $\gamma_i,s,b$ and, when used, $W_{ij}$
+have standard deviation $d^{-B}$, for a sufficiently
+large constant $B$. In the query and key model
+take $m\ge d^B$, increasing $B$ as needed.
+
+We use the gradient of empirical half squared loss
+on the same examples for every update. Each array has
+one step at a large rate. At every other step its
+rate is $d^{-B}$. The input parameters take their
+large step first, at rate
+\[
+              \eta_0=d^4(2c)^{-H}/A_1 .
+\]
+Then in order $l=1,\ldots,H$ give the parameters
+of layer $l$ a large step at the common rate
+\begin{equation}\label{eq:rate}
+   \eta_l=\frac{C_1 d^2 D_l\log(2d)}
+                     {c^3(2c)^{H-l} A_l}.
+\end{equation}
+Take $C_1$ a sufficiently large absolute constant
+and then $C$ in \eqref{eq:samples} sufficiently large.
+All changes within a step are simultaneous. The analysis
+uses no claim that the large steps decrease the loss.
+Since $qa(q)=\E|\sum_{i=1}^q X_i|\ge1$ on independent
+signs, $A_l\ge1/D_l$. Also $H\le\log_3 d$. Thus every
+rate and reciprocal rate is polynomially bounded.

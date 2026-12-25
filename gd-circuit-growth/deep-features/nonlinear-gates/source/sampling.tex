@@ -1,0 +1,94 @@
+\section{Small updates and empirical gradients}\label{sec:sampling}
+
+We verify the approximation bounds used above, with
+constants independent of width in the fresh-batch case.
+
+\paragraph{Parameter and derivative bounds.}
+Consider matrices satisfying the following bounds.
+The $U$ matrices have operator norms at most a fixed
+constant $C_1$, except that those acting on raw bits
+have bound $C_1\sqrt M$. The $A$ matrices have norm
+at most $C_1$ except for $A_L$ which has bound $C_1 L$.
+The readout has RMS at most $4+L$. Choose $C_1$
+large enough to allow the initial norm bounds, all
+the main changes proved above, and an extra one of
+slack. Under these conditions the output and the
+Frobenius norm of the gradient of a single example's
+loss in any matrix are bounded by $d^{C_2}$ for
+a fixed $C_2$.
+
+Indeed, for any variation of Frobenius norm one, the
+RMS change to first order at the varied matrix's
+preactivation is bounded by a constant using bounded
+inputs and the fixed ratios of channel counts. This
+holds at all sites simultaneously, including when
+the input consists of raw bits. At every subsequent
+layer the maximum over sites of the derivative RMS
+increases by at most a constant factor from the
+operator norm, summation over at most $q$ children,
+and $|\phi'|\le1$. Allow one extra factor $L$ for
+$A_L$. At the readout use Cauchy--Schwarz. Since there
+are $O(L)$ layers this proves the polynomial bound
+by duality. The ordinary Euclidean readout gradient
+is also polynomially bounded since its vector is
+$(F-Y)H_L/m$.
+
+Take $A$ as large as required in Section~\ref{sec:training}
+and $J>A+C_2+3$. Over all steps at small rate the sum
+of the movements of any parameter array is at most
+$d^{-A}$ in the required norm. The bounds and induction
+can be applied up to the first time the parameter
+bounds would fail. At a main step the change to the
+narrow matrix has exactly the specified length,
+the changes to the wide matrices are bounded as
+in Section~\ref{sec:training} on the sampling event,
+and readout fitting preserves the indicated RMS bound.
+Hence no such failure occurs on that event.
+
+\paragraph{Fresh batches.}
+At each step condition on the previous trajectory
+and the initialization within these bounds.
+A current-block loss gradient in Frobenius norm is
+a mean of independent Hilbert space vectors with
+norm at most $d^{C_2}$. Its expected squared deviation
+from the population gradient is at most $d^{2C_2}/n$.
+The same estimate holds for a readout increment in
+RMS by \eqref{eq:fit}, increasing $C_2$ if needed.
+Markov's inequality and a union bound through $2L$
+steps prove the desired $d^{-A}$ sampling bounds with
+probability tending to one at $n\ge d^B$ for large
+fixed $B$. This argument uses no upper bound on $m$.
+
+\paragraph{One reused sample.}
+For $m\le d^b$ the number of parameters is at most
+a fixed power of $d$. On the parameter region just
+described, every coordinate of the above gradient
+or increment is bounded and Lipschitz in the parameters
+by a fixed power of $d$. For detail, take mixed first
+and second derivatives of the network in any two
+parameter entries. First derivatives have polynomial
+RMS by the same forward calculation. Each second
+derivative propagates linearly through later layers
+with bounded factors, plus a term from differentiating
+a varied matrix and a term
+$\phi''(z)\dot z_1\dot z_2$ from the two first
+derivatives. The RMS of the product costs at most
+$\sqrt M$ times the product of their RMS norms
+and $|\phi''|\le2$. Since this extra factor only
+enters the additive terms, the sum over $O(L)$ layers
+is polynomial. The same bounds apply to the loss
+and readout increment derivatives. A coordinatewise
+derivative bound gives a Euclidean Lipschitz bound by
+a polynomial factor on this convex region.
+
+The region lies in a ball of polynomial radius. Take
+a Euclidean net inside it of sufficiently small inverse
+polynomial mesh. Its logarithmic size is polynomial.
+Apply Hoeffding's inequality to every coordinate at
+every net point, at inverse polynomial accuracy chosen
+so the total norm error after interpolation is at most
+$d^{-A}$. A sufficiently large fixed $B$ depending
+on $b,q$ suffices with probability tending to one.
+The resulting uniform bounds apply at all adapted
+iterates. This completes Theorem~\ref{thm:main}.
+\qed

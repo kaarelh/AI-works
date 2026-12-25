@@ -1,0 +1,98 @@
+\section{A conditional teaching signal}\label{sec:signal}
+
+For an edge from a child to its parent, let its correlation be
+the expectation of the product of their true bits. Let $r_v$
+be the absolute product of these correlations along the path from
+$v$ to the root, and let $y_v$ be $f_v$ multiplied by the sign of
+the product. For the root the product is one. Throughout, $v$ is
+an internal node. We have
+\begin{equation}\label{eq:conditional}
+          \E[f\mid X_v]=r_v y_v,\qquad
+          1\ge r_v\ge \rho^{p_v},\qquad \rho=2^{1-q}.
+\end{equation}
+Indeed conditioning on one true child bit, the conditional mean
+of its parent is the bit times their correlation. All sibling
+subtrees are independent, so we can iterate. Nonzero correlations
+on a uniform cube are at least $2^{1-q}$ in magnitude. Each
+$y_v$ is itself an odd gate on the oriented bits of its children,
+or on the raw signs at the bottom.
+
+Let $v=v_0,v_1,\ldots,v_p$ be the path to the root, $p=p_v$.
+Write $C_v$ for the derivative of $F$ with respect to the
+\emph{output} $h_v$, computed down the path. Set
+$\sigma_v=\beta^p r_v$. For a scalar function on the local cube
+use $\|b\|_{C^1}$ for the maximum of the suprema of its value
+and first partial derivatives in magnitude.
+
+\begin{lemma}\label{lem:signal}
+For each $0<\nu<1$ and each constant $M\ge1$, choose $\beta>0$
+sufficiently small in terms of $q,\nu$, and then $\theta>0$
+sufficiently small in terms of $q,\nu,\beta,M$.
+Suppose $p\ge1$ and
+\[
+            \|b_{v_j}\|_{C^1}\le M\theta^j
+                       \qquad (1\le j\le p).
+\]
+Then no ancestor clips, and
+\begin{equation}\label{eq:signal}
+       \left|\E[(f-F) C_v\mid X_v]-\sigma_v y_v\right|
+                                              \le\nu\sigma_v.
+\end{equation}
+The same holds if $h_v$ is replaced by any odd function of its
+subtree taking values in $[-1,1]$. The states of other subtrees
+are arbitrary within this odd, bounded class.
+\end{lemma}
+\begin{proof}
+Take $q\beta<1/10$ and $M\theta<1/10$. No ancestor clips.
+Write
+\[
+  C_v/\beta^p=\prod_{j=1}^p(1+e_j)=1+\sum_{j=1}^p E_j,
+  \qquad E_j=e_j\prod_{k<j}(1+e_k).
+\]
+The $e_j$ are partial derivatives of the branches at the ancestors
+divided by $\beta$. In particular $E_j$ depends only on $X_{v_j}$
+and $|E_j|\le 2 M\theta^j/\beta$ for small enough $\theta$.
+Hence the difference between
+$\E[f C_v\mid X_v]/\beta^p$ and $r_v y_v$ is at most
+\[
+       \sum_{j=1}^p r_{v_j}\|E_j\|_\infty
+               \le r_v\sum_{j=1}^p 2 M\theta^j/(\beta\rho^j)
+               \le \nu r_v/2
+\]
+by \eqref{eq:conditional}. For the prediction term,
+successively expand the additive shortcuts above $v_j$.
+The sibling subtrees have centered outputs independent of
+$X_{v_j}$, so for $0\le j\le p$,
+\[
+    |\E[F\mid X_{v_j}]|
+    \le \beta^{p-j}+\sum_{k>j}\beta^{p-k} M\theta^k
+    \le 2\beta^{p-j}.
+\]
+Thus $|\E[F C_v\mid X_v]|/\beta^p$ is at most
+$2\beta^p(1+\sum_j 2M\theta^j/\beta^{j+1})\le 4\beta^p$,
+which is at most $\nu r_v/2$ when $\beta\le\nu\rho/8$.
+\end{proof}
+
+\paragraph{The local clocks.}
+Define
+\begin{equation}\label{eq:rate}
+   \lambda_v=\eta m_v\sigma_v
+      =c B^{p_v+1-L}\beta^{p_v}r_v,\qquad
+   \theta=1/(B\beta\rho).
+\end{equation}
+When $\theta<1$, $c B^{1-L}\le\lambda_v\le c$ and
+$\lambda_{v_j}\le\theta^j\lambda_v$. Set
+$P=2^{q-1}$, $K=100P^2$. Give each nonroot node the deadline
+$t_v=\lceil K/\lambda_v\rceil$, and put $t_{\rm root}=T$.
+Let $s_v$ be the latest deadline of an internal child, or zero
+at the bottom. These times are used only in the proof. They satisfy
+\begin{equation}\label{eq:times}
+ \lambda_v s_v\le K\theta+c,\quad
+ \lambda_{v_j} t_v\le (K+c)\theta^j\quad
+                    (v\ne {\rm root},\ 1\le j\le p).
+\end{equation}
+The second inequality uses the ceiling before comparing rates.
+We take $c,\theta$ small and $A$ large enough that $s_v<t_v$.
+Before $s_v$ a node will be close to its shortcut. From $s_v$
+onwards it will see only the $2^q$ possible sign inputs,
+each with probability $2^{-q}$.

@@ -1,0 +1,143 @@
+\section{The network and the result}
+
+Fix a number $L\ge2$ of hidden layers after the
+input, all of width $m$. Let $\phi(t)=\max(t,t/2)$
+with slope one at zero. The network is
+\begin{align*}
+ h_1&=\phi(b_1+W_1 u),\\
+ h_j&=\phi(b_j+W_j h_{j-1}/\sqrt m)
+                      &&(2\le j\le L),\\
+ F&=\rho\, a^\top h_L/m .
+\end{align*}
+All entries are initially independent centered
+Gaussians of variance one, except $W_1$ which
+has standard deviation $1/m$. We take $\rho=1$
+or $\rho=1/m$. Use simultaneous gradient descent
+on empirical half squared loss with a single sample
+of $n$ independent pairs reused throughout. Rates are
+\[
+\begin{array}{c|cc}
+   & (b_j,W_j)_{1\le j\le L}& a\\\hline
+ \text{feature steps}& \eta m/\rho &1\\
+ \text{fit steps}&1&\alpha m/\rho^2 .
+\end{array}
+\]
+Use at most $T$ feature steps, $T$ fixed, and
+a sufficiently small positive constant $\alpha$
+depending only on $L,T$. The feature rate satisfies
+\begin{equation}\label{eq:rate}
+       0<\eta\le c(\mu/P)^C
+\end{equation}
+for suitable positive constants depending only on
+$L,T$. Although all parameters train throughout,
+the readout moves little during the first phase
+and the hidden layers move little during fitting.
+
+\paragraph{Optional random input layer.}
+On raw sign inputs $x\in\{-1,1\}^d$ one may instead
+take $p=m$ and
+\[
+     H_i(x)=\phi(\beta_i+w_i^\top x/\sqrt d),\qquad
+                    u(x)=H(x)/(8\sqrt m).
+\]
+Initialize $w_i,\beta_i$ independently with standard
+Gaussian entries, allowing bias variance $v\in[1,2]$,
+and use rate one on these arrays throughout.
+The test uses $K(x,z)=1+\E[H_i(x)H_i(z)]/64$ at
+initialization, so its input features have norm at
+most $1/2$. The expectation is conditional on any
+choice of $v$. The actual network uses its trained
+finite feature layer.
+
+\begin{theorem}[Test error]\label{main}
+Use $0\le r\le T$ feature steps, and take
+$D=D_r$ for $\rho=1$ or $D=D_r^Y$ for
+$\rho=1/m$. Use any $0<\epsilon,\delta<1/2$.
+All polynomial bounds below are in
+\[
+         p,\ P,\ 1/\mu,\ 1/\eta,\ 1/\epsilon,\ 1/\delta
+\]
+with $d$ replacing $p$ for the optional layer.
+They hold for all widths and sample sizes above
+polynomial thresholds, with probability at least $1-\delta$.
+\begin{enumerate}
+\item For any $R\ge1$, after a predetermined polynomial
+number of fit steps, test MSE is at most
+$\mathcal E(D,R)+\epsilon$. Allow polynomial dependence
+also on $R$. At $\rho=1/m$ this holds for
+any fixed choice obeying \eqref{eq:rate}. At
+$\rho=1$, draw $\eta$ uniformly on
+$[\eta_0,2\eta_0]$ once, independently of
+initialization and data, and keep it fixed for
+the feature steps. Here $\eta_0$ can be any
+sufficiently small positive number, with an
+admissible upper threshold of polynomially bounded
+reciprocal in $P,1/\mu,R,1/\epsilon,1/\delta$.
+Use $1/\eta_0$ in place of $1/\eta$ in the
+resource bounds. The probability includes the draw.
+\item Through any fitting deadline $J$, including zero,
+test MSE is at least $\mathcal E(D,R')-\epsilon$
+for some polynomially bounded $R'$. Allow polynomial
+dependence also on $1+J$. This applies to any
+fixed rate obeying \eqref{eq:rate} or a random
+choice independent of initialization and data with
+rates and reciprocal rates in the prescribed range.
+\end{enumerate}
+The test MSE is conditional on the learned predictor,
+on a fresh example.
+\end{theorem}
+
+\begin{corollary}\label{cor:class}
+For a family with $P,1/\mu$ and the input dimension
+polynomially bounded in a size variable $d$, the
+following are equivalent at either output scale for
+each fixed step count $r$, with $D$ as above.
+\begin{enumerate}
+\item For every $b>0$ there is a
+polynomially bounded $R$ such that
+$\mathcal E(D,R)\le d^{-b}$ for all large $d$.
+\item With $r$ feature steps,
+for every $b>0$ training can achieve test MSE
+$d^{-b}$ or less with probability at least $1-d^{-b}$
+at all widths and sample sizes above polynomial
+thresholds with a polynomial fitting deadline.
+\end{enumerate}
+The rate obeys \eqref{eq:rate} with polynomially
+bounded reciprocal and may use the draw in
+Theorem~\ref{main}.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{main} with slightly larger accuracy
+and confidence exponents. The lower and upper probability
+events intersect for large $d$.
+\end{proof}
+
+\paragraph{What the layers learn.}
+We will also prove the following interpretation.
+Under the upper-bound rate rule, each pair with
+$D(s,t)$ at least a specified threshold $\tau>0$
+has inverse-polynomial RMS separation across
+channels in every $h_j$. At $\rho=1$ take $\eta_0$
+sufficiently small also for this threshold, with
+polynomial cost in $1/\tau$. Conversely under
+the lower-bound rule, to ensure RMS closeness
+within a given tolerance in all layers it suffices
+that $D(s,t)$ be smaller than a suitable inverse
+polynomial. Both statements hold uniformly over
+raw inputs of the two types.
+
+\paragraph{Relation to partition tests.}
+In the separated case one can treat distinct lists
+of scores as distinct parts of a partition, as
+in~\cite{sim,equal}. For two updates the method
+of~\cite{vote} allows near collisions within lists
+of possible votes. We extend the distinction test
+to any fixed number of simultaneous updates, with
+no gap hypothesis. Our result also removes the
+requirement that unweighted scores already be
+constant on the old parts at $\rho=1$.
+The price for handling the unweighted scores in
+general in the upper bound is randomizing the
+choice of one rate. The common rate
+in~\cite{equal} includes the readout during feature
+training, a stronger rate requirement than here.

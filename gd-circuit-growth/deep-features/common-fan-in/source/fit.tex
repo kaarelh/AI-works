@@ -1,0 +1,114 @@
+\section{Fitting and the one-step lower bound}
+
+At the start of fitting use the effective readout
+$q=Ra/\sqrt d$ with the current parameter $a$.
+The exact readout iteration is
+\[
+                  q^+=q+\alpha\E_n[(Y-\ip qH)H].
+\]
+First compare it to fitting on the fixed comparison columns
+$H^t$, $0\le t\le2$, starting with the same effective
+readout. The population and empirical $L^2$ bounds from
+Section~\ref{sec:transfer} are polynomial in $k,R$.
+Thus taking $\alpha$ sufficiently small inverse polynomial
+in $k,R$ makes this comparison map nonexpansive in RMS.
+Indeed the empirical covariance of $H^t$ divided by $m$
+has operator norm at most the empirical squared $L^2$ norm.
+For any polynomial number of steps in $k,R$, comparison
+readout RMS is polynomial by summing the additive term.
+
+\paragraph{Fit on the second comparison.}
+Choose the tolerance of Proposition~\ref{prop:retained}
+so that the readout from \eqref{eq:comparator} has
+population MSE on $H^2$ at most $k^{-A}/8$.
+This is possible because its support is in $I$ and its
+norm bound is $k^{C_2}/\sqrt\theta$ with $C_2$
+independent of $R$. Choose $R$ after that tolerance.
+For $J_0$ comparison steps the empirical MSE is bounded
+by the comparator's empirical MSE plus the initial squared
+RMS distance to the comparator divided by $\alpha J_0$.
+This follows by the usual convexity calculation for
+half squared loss. Expand the squared distances to the
+comparator and use descent with step at most the reciprocal
+covariance bound. Sum the resulting inequalities and use
+monotonicity of the empirical loss. A predetermined
+$J_0=\lceil k^J\rceil$ suffices for an extra cost at most
+$k^{-A}/8$.
+
+On a polynomial RMS ball containing all comparison iterates
+and the comparator, empirical and population MSE are
+uniformly close. Indeed the comparison columns are fixed
+given initialization. Control the errors of sample
+averages of $Y^2,YH^t,H^t(H^t)^\top/m$ in absolute, RMS
+and Frobenius norm respectively by conditional second
+moments. The pointwise RMS norms of the columns are at
+most polynomial in $d,R,k$ by $\|z\|=\sqrt{d+1}$ and
+the parameter bounds, so the errors are negligible at
+adequate $n$. Cauchy--Schwarz gives the uniform assertion.
+The comparison therefore achieves population MSE at most
+$k^{-A}/2$ for the indicated deadline.
+
+\paragraph{What one update misses.}
+Conditional on the non-$B$ initial arrays, the law of
+$H^0$ and $H^1$ is invariant under permutation of the
+$d-1$ coordinates outside $\zeta$, by \eqref{eq:timeone}.
+The only dependence on the labeling rule in that formula
+is through $w$, supported on $\zeta$. By Parseval and
+this symmetry,
+\[
+ \E_{\rm init}\rms{\E_X[\zeta P H^t(X)]}^2
+             \le \frac{\E_{\rm init}\|H^t\|_2^2}{\binom{d-1}k}
+                                    \qquad (t=0,1).
+\]
+The numerator is bounded by a constant by Gaussian moments
+and the displayed comparison formulas. The denominator
+dominates every polynomial in $d$ for $d\ge k^D$ with
+$D>1$. By Markov, even the entire ball of polynomial RMS
+readouts has arbitrarily small correlation with $\zeta P$,
+with high probability. Since $\E[Y\zeta P]=1-O(k^{-1/2})$,
+Cauchy--Schwarz gives the claimed MSE lower bound on these
+comparison predictors.
+
+\paragraph{All hidden parameters still train.}
+Through the larger of the two fitting deadlines in
+Theorem~\ref{thm:main}, compare the actual effective readout
+with these iterations. As long as they are within one in
+RMS and the normalized hidden arrays are within one of
+their values at the start of fitting in RMS row norm,
+the forward $L^2$ norms and uniform backward RMS norms
+computed with $q$ instead of $a$ are polynomial in $k,R$.
+The hidden updates at rate one are the first three formulas
+in \eqref{eq:updates} with $q$ replacing $a$ in the backward
+columns and prefactors $1/(mR^2),1/(mR^2),1/m$ respectively.
+Thus each movement in RMS row norm is bounded by a polynomial
+in $k,R$ divided by $m$, by the covariance and
+Cauchy--Schwarz bounds of Section~\ref{sec:transfer}.
+
+After summing these movements the actual features are
+still negligibly close to $H^t$ in both $L^2$ norms.
+Consequently the error in each readout step relative
+to its comparison map at the current point is negligible,
+by Cauchy--Schwarz on the empirical measure. Nonexpansiveness
+sums these errors and prevents any first exit. The
+predictions then agree to the required test $L^2$ precision.
+
+In order of choices, the required inverse-polynomial accuracy
+of the restricted comparison is set by $A$ and the exponent
+$C_2$. Choose $R$ sufficiently large polynomial in $k$
+for this comparison and the associated confidence bounds.
+Then choose $\alpha$ and $J$ by the polynomial norm and
+comparator bounds, and take all negligible precisions fine
+enough for both fitting deadlines. The input dimension,
+width and sample size can now be chosen successively by
+polynomial thresholds, with $m,n$ independent above their
+respective thresholds. The failure probabilities can be
+made to sum to less than $k^{-A}$. This proves
+Theorem~\ref{thm:main}.
+\qed
+
+\paragraph{Limitations.}
+This proof exploits small initial readout coordinates for
+the analysis of the last feature step. After another update,
+the relevant coordinates of the changing readout would
+need new control. We have not proved a general successive
+refinement criterion with these common rates.

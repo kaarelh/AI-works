@@ -1,0 +1,78 @@
+\section{A test for an arbitrary function of hidden votes}
+\label{sec:votes}
+
+Take disjoint sign-valued gates $G_i$ of bounded
+arity $q$ on the raw bits. Suppose each gate is
+Fourier homogeneous of some degree from one to
+$q$, which can vary with $i$. Unused inputs
+are allowed. These votes are independent fair
+signs. Let $S_r$ be the sum of the $k_r$ votes
+of degree $r$, $S=(S_1,\ldots,S_q)$ and $k=\sum k_r$.
+The Boolean label can be any function of
+$\sum_r S_r$. Assume its mean is bounded away
+from zero and one.
+
+\begin{theorem}\label{votes}
+For this class the following are equivalent.
+\begin{enumerate}
+\item Some nonconstant raw bit product of bounded
+degree has inverse-polynomial correlation with
+the label, at all sufficiently large dimensions
+with uniform bounds.
+\item Two feature updates suffice for test MSE
+at most $d^{-p}$ with probability $1-d^{-p}$ or
+more for every fixed $p>0$, with polynomial costs
+as in Theorem~\ref{main}.
+\item For some bounded number of updates and
+polynomial costs the learner beats the best
+constant in MSE by an inverse polynomial with
+probability at least $2/3$.
+\end{enumerate}
+\end{theorem}
+
+In particular the teacher can mix signed bits,
+products and four-bit switches
+$(x_1+x_2)x_3/2+(x_1-x_2)x_4/2$ in arbitrary
+proportions. Neither the counts nor the grouping
+of the inputs are given to the network. For a
+common degree this conclusion is proved directly
+in~\cite{vote}. The difficulty with several degrees
+is that a single raw degree mixes different numbers
+of votes. A small number of projections might
+appear to leave a growing number of possible
+vote sums. We prove a bounded list property even
+for these mixtures.
+
+\paragraph{The projection formulas.}
+The types here are just $S$. For each $r$ put
+\[
+ P_{r,i}(s)=[z^i](1+z)^{(k_r+s)/2}
+                       (1-z)^{(k_r-s)/2},\qquad
+            P_\alpha(S)=\prod_r P_{r,\alpha_r}(S_r).
+\]
+At a valid sum, $P_{r,i}$ is the sum of all products
+of $i$ different votes of degree $r$. For each fixed
+$i$ it is polynomial in $k_r,s$ with leading term
+$s^i/i!$ as a polynomial in $s$. These products
+$P_\alpha$ for $0\le\alpha_r\le k_r$ form an
+orthogonal basis of functions of type. On raw
+bits they are homogeneous of degree
+$w(\alpha)=\sum_r r\alpha_r$. Thus $\Pi_j$ preserves
+types. By symmetry of the label on the votes,
+with $a_l$ its coefficient on any $l$ specified
+votes and $|\alpha|=\sum_r\alpha_r$,
+\begin{equation}\label{eq:votes}
+             \Pi_j Y(S)=\sum_{w(\alpha)=j}
+                                   a_{|\alpha|}P_\alpha(S).
+\end{equation}
+We set $a_l=0$ for $l>k$. The formula holds
+including formally out-of-range terms because
+their evaluations vanish on all valid types.
+
+A nonconstant raw coefficient of magnitude
+$d^{-b}$ or more at degree at most $a$ gives
+some $|a_l|\ge d^{-b}$ for $1\le l\le a$.
+Indeed a term with those raw bits must involve
+precisely the gates they intersect, since each
+gate is centered. Its magnitude is at most that
+of the corresponding vote coefficient.

@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns every level of a voting circuit in a tanh convolutional network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\ph}{\phi}
+
+\newcommand{\LL}{\mathcal L}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\K}{\mathcal K}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\title{Gradient descent learns every level of a voting circuit\\in a tanh convolutional network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a family of voting circuits learned by a tanh
+convolutional network with one constant learning rate.
+The target first applies arbitrary odd three-bit functions,
+including parities, to disjoint groups of independent signs.
+Then it takes signed majorities of groups of those answers,
+and repeats until one bit remains. The network knows the
+groups but receives only the final labels. Its depth is of
+order $\log d/\log\log d$ in input dimension $d$.
+
+Gradient descent on squared loss recovers every internal bit
+up to orientation, and gives uniformly accurate numerical
+predictions. Both training and population loss decrease at
+every step. We prove these guarantees on a single reused
+sample of polynomial size and at all sufficiently large
+widths, with polynomial thresholds and training time.
+Polynomially bounded moves in the initial linearization
+give essentially no mean squared improvement over zero.
+
+The proof uses small gains in some layers and wider channels
+toward the input. Lower layers learn first but never stop
+receiving gradients. We show that the signals from the
+higher layers continue to reinforce the bits already learned,
+even as the higher layers themselves change substantially.
+\end{abstract}
+
+\section{Learning hidden votes from the final answer}
+
+Take an odd integer $q$ tending to infinity. Set $d=3q^q$
+and give the learner the following grouping of $d$ independent
+uniform signs. A complete $q$-ary tree has sites at distances
+$p=0,1,\ldots,q$ from the root. The $q^q$ bottom sites have
+disjoint triples of raw signs. A bottom site computes an
+unknown odd Boolean function of its triple. Odd means that
+negating all inputs negates the output. Different sites can
+use different gates. Each upper site takes the majority of
+its children's bits with arbitrary unknown sign changes.
+The root bit $f$ gives the only label.
+
+Since all gates are odd we can push every sign change down
+to the bottom gates. We take all majorities positive in
+the proof. Write $f_v$ for a site's bit after this choice
+and $X_v$ for all its raw inputs. In particular $f$ equals
+$f_v$ at the root. The $f_v$ are balanced, and those in
+disjoint subtrees are independent. Every bottom site could
+use parity, in which case no individual input bit has any
+correlation with the final answer.
+
+\subsection{The network and algorithm}
+
+Each site takes a vector $u$ of scalar outputs of its children
+or a triple of raw signs. Write $\phi=\tanh$ and set
+\begin{equation}\label{eq:block}
+       H(u)=\phi(g W u),\qquad Z(u)=b a^\top H(u),
+                           \qquad h(u)=\phi(Z(u)).
+\end{equation}
+Write $h_v$ for the scalar sent by site $v$, and $F$ for
+the scalar at the root. There are no biases or shortcuts.
+Each bottom site has its own parameters. At every higher
+level the same $W,a$ are used at all sites on that level,
+a convolution with stride $q$. No parameters are shared
+between levels. We call each set $W,a$ a block $B$, and
+write $v\in B$ for its sites.
+
+Use a free width $m$. Put $s=q^{-100}$ and take widths
+$M$ and fixed gains as follows:
+\[
+\begin{array}{c|ccc}
+    &M &g&b\\\hline
+ 0\le p<q & M_p=m q^{1000p}&s&1\\
+ p=q & M_{\rm b}=m q^{2000q}&1&s
+\end{array}
+\]
+Here $W$ has $M$ rows and $a$ has length $M$.
+Initialize all trainable entries independently as centered
+Gaussians of variance reciprocal to fan-in, $1/q$ or $1/3$
+for $W$ and $1/M$ for $a$. Thus the parameter initialization
+is standard Gaussian fan-in but the gains make the initial
+signals small.
+
+Use $n$ independent examples $(X,f(X))$ in one sample,
+reused throughout. Every step is ordinary simultaneous
+gradient descent on the empirical average of $(F-f)^2/2$.
+Each entry of every $W,a$ uses the same constant physical
+learning rate
+\[
+                         \eta=1/M_{\rm b}.
+\]
+The algorithm has no stopping rules for individual layers
+and uses no intermediate labels.
+
+\subsection{What is learned}
+
+\begin{theorem}\label{thm:main}
+Fix $A>0$ and use
+\[
+      \lambda_0=\eta m s^2/q,\qquad
+      T=\left\lceil d^{6A+20}/\lambda_0\right\rceil .
+\]
+There is a constant $C(A)$ such that at any $m,n\ge d^{C(A)}$,
+with probability $1-o(1)$ the following hold:
+\begin{enumerate}
+ \item The final output satisfies
+ $\max_x |F_T(x)-f(x)|\le d^{-A}$. For each nonroot site
+ there is a fixed sign $o_v$ such that by a time before $T$
+ it has $\max_x|h_v(x)-o_v f_v(x)|\le q^{-110}$ and retains
+ this accuracy through step $T$.
+ \item Both the empirical loss and its population counterpart
+ strictly decrease at each update through step $T$.
+ \item For every fixed $J>0$, at initialization the test mean
+ squared error of any
+ $F_0+\ip{\nabla F_0}{\Delta}$ with
+ \begin{equation}\label{eq:move}
+      \sum_B\sqrt{M_B}
+       (\|\Delta W_B\|_{\fro}+\|\Delta a_B\|)\le d^J
+ \end{equation}
+ is at least $1-o(1)$. This assertion can use a larger
+ polynomial width threshold depending on $J$. The actual
+ displacements through step $T$ obey such a bound for some
+ fixed $J$.
+\end{enumerate}
+Here $M_B$ is the width at block $B$ and matrix and vector
+norms in \eqref{eq:move} are Frobenius and Euclidean.
+\end{theorem}
+
+All bounds are uniform over the stated width and sample
+ranges and targets. The step count is polynomial in $d$
+and independent of $m$. The width ratios and polynomial
+exponents are very large. This example concerns a network
+with varying widths and carefully chosen gains. The grouping
+and a growing fan-in are important assumptions.
+
+\paragraph{Why ordinary smooth training is of interest.}
+With a clipped output at a site, sending the correct signs
+with preactivations beyond the clipping thresholds makes that
+site permanently insensitive to later gradients, provided its
+children also finish. A related result for such networks
+appears in~\cite{clip}. Tanh leaves earlier layers exposed
+to all subsequent training. A small absolute estimate on
+later gradients is insufficient, since the higher levels
+may take much longer than the lower ones. Our argument keeps
+track of the signs of the teaching signals as functions of a
+child's current accuracy. It also shows why the different
+weights in a vote stay balanced.
+\input{signal}
+\input{finite}
+\input{motion}
+\input{descent}
+\input{tangent}
+\begin{thebibliography}{9}
+\bibitem{clip} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning every level with one constant step size in a hard-tanh
+convolutional network}. Research manuscript.
+\end{thebibliography}
+\end{document}

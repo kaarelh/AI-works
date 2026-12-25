@@ -1,0 +1,223 @@
+\section{A common-rate proof with fan-in initialization}
+\label{sec:fan}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fan}]
+Use the gain $s$ from Section~\ref{sec:balance},
+choosing $s=1$ in the absence of signed parities.
+Fix the probability event \eqref{eq:event} as before,
+and the tolerance $\xi$ of Lemma~\ref{lem:balance}.
+Choose $\sigma$ small enough for the earlier arguments
+and the uniform estimate below. We retain the notation
+$\cP$ for polynomial bounds. After choosing the time
+exponent $D$, these bounds may depend on $D$ as well.
+The width and sample exponent $C$ is chosen last.
+
+\paragraph{A teaching signal for every bottom state.}
+Give each bottom node an arbitrary odd output function
+on its triple, bounded by one. Initially keep the
+upper maps fixed at initialization. At a bottom site
+$v$ let $B_v(X)$ denote the derivative of the root
+output with respect to the bottom \emph{output}, so
+it excludes the last bottom activation derivative.
+Write $g_v$ for the true oriented bottom gate.
+Uniformly over the specified states and each
+$x\in\cube3$, one has
+\begin{equation}\label{eq:conditionalbottom}
+        \E[(f-F)B_v(X)\mid X_v=x]
+         = b(v)\rho^H g_v(x)(1+\delta_v(x)),
+                               \qquad |\delta_v(x)|\le\xi/10.
+\end{equation}
+Indeed the bounds $|h_j|\le R_j$ on actual outputs,
+starting with $R_0=1$, still hold. As in
+Lemma~\ref{lem:votes}, divide the derivative product
+by $b(v)$ and write it as one plus terms indexed by
+the highest correction level $j$. Each depends only
+on the bits below the corresponding ancestor and has
+size at most $(C_A\sigma^2)^j$. Conditioning on
+$X_v=x$ still allows \eqref{eq:cond} at every such
+ancestor. Thus the total relative error is at most
+\[
+           \sum_{j=1}^H(C_A\sigma^2/\rho)^j
+                                       +2R_H/\rho^H ,
+\]
+which can be made as small as required.
+This bound does not require the bottom scores to be
+partially correct, even on average.
+
+For empirical averages the same estimate holds with
+an additional error $\cP n^{-1/4}$ in absolute value,
+using $8\E_n[\one_{\{X_v=x\}}(f-F)B_v]$ on the
+left. This is simultaneous over all bottom functions.
+To see this, the list of bottom function values has
+$O(d)$ entries in $[-1,1]$. Conditional on the upper
+initial maps take a grid of mesh $n^{-1/4}$ there.
+The functions in the estimate have bounds and
+Lipschitz constants at most $\cP$ in the maximum
+norm by the propagation argument of
+Section~\ref{sec:finite}. The grid has log cardinality
+$O(d\log n)$, so Hoeffding at tolerance $\cP n^{-1/4}$
+with a large enough polynomial factor suffices by a
+union bound when $n\ge d^C$. Extend by Lipschitz
+continuity. In fact this argument works on the
+whole box of bottom values. The same population and
+empirical estimates apply if the upper maps move by
+$\cP m^{-1/3}$ in $C^2$, with an additional absolute
+error $\cP m^{-1/3}$ by the derivative comparison.
+
+\paragraph{Accuracy of the finite dynamics.}
+At a block of width $m'$ put $l=m'\eta_{\rm step}$
+for the current rate in that step. In the rescaled
+coordinates the factor in \eqref{eq:actual} is now
+$l/\sqrt{m'}$. For $l/\sqrt{m'}$ small enough that
+$\cP l/\sqrt{m'}=o(1)$, Taylor's argument gives
+\begin{equation}\label{eq:faninc}
+    \frac{\Delta G(x)}{l}
+      =\E_n\sum_v(f-F) C_v K_{m'}(x,u_v)
+                              +O(\cP l/\sqrt{m'}).
+\end{equation}
+At the bottom the row function includes the fixed
+gain $s$. The formula for $K_{m'}$ uses the gradients
+of this row function. Up to the last large update
+we use $l=1$ at the bottom and $l=m/M$ above.
+Throughout the first $\lceil d^D\rceil$ updates
+the upper maps stay within $\cP m^{-1/3}$ in $C^2$
+of their original values. To verify this, stop
+when the distance in any upper block first exceeds
+$m^{-1/4}$. Until this happens all path derivatives
+are bounded by $\cP$ by the same product estimates
+as before, since the bottom outputs are bounded
+by one. The changes to rescaled rows at a step are
+bounded by $\cP(l/\sqrt{m'})(1+\|\theta_i\|)$,
+so the bounded empirical moment estimates persist.
+The $C^2$ change of an upper map is bounded by
+$\cP l$ per step, by summing derivatives as in
+\eqref{eq:inactive}. Here the initial $G_k$ and
+its derivatives are bounded by \eqref{eq:local}
+and \eqref{eq:event}, and one can include the same
+stopping condition for the preactivation maps.
+Summation over the polynomial time gives the required
+bound and precludes a first exit.
+
+At the bottom the rescaled parameter motions through
+these steps are bounded per row by
+$\cP M^{-1/2}(1+\|\theta_i^0\|)$.
+Thus the bottom kernel stays within $\cP M^{-1/8}$
+of \eqref{eq:fanK}, by the initial estimates of
+Section~\ref{sec:finite} at width $M$, with the
+new Gaussian variances, and the same row derivative
+bounds for the changes. The upper kernels stay
+within $\cP m^{-1/8}$ of their own reference values.
+Initially every bottom preactivation at the eight
+patterns is at most $U=C_9\sqrt{\log d}$ in absolute
+value with high probability by the conditional
+Gaussian variance bound one.
+
+\paragraph{Applying the four-pattern dynamics.}
+At bottom node $v$ write
+\[
+             z_i=S_v g_v(x_i)G_v(x_i),\qquad
+                    \lambda=\frac14 k_s |b(v)|\rho^H .
+\]
+The superscript for time is suppressed. In
+\eqref{eq:faninc} at this site we have
+$C_v=B_v(X)\phi'(G_v(X_v))$. Use
+\eqref{eq:conditionalbottom} in its empirical form
+and combine opposite patterns, using oddness of the
+kernel in its second argument. We obtain
+\begin{equation}\label{eq:fanmove}
+ \frac{\Delta z_i}{l}
+   =\lambda\sum_j Q_{ij} e_j \sech^2 z_j
+                +O\big(\cP(m^{-1/8}+n^{-1/4}+l/\sqrt M)\big),
+                                \qquad |e_j-1|\le\xi/10 .
+\end{equation}
+The factor $1/4$ in $\lambda$ is the mass of each
+pair. During the small steps $l=1$. Also $\lambda$
+is bounded below by an inverse polynomial and
+tends uniformly to zero by \eqref{eq:event}.
+The errors can be absorbed into $e_j$ while keeping
+$|e_j-1|\le\xi$. Indeed $Q$ has smallest eigenvalue
+at least $1-3r>0$ by diagonal dominance. Apply
+$Q^{-1}$ to the error and divide by $\lambda\sech^2 z_j$
+in each coordinate. By \eqref{eq:log} the scores
+are $O_D(\log d)$ and these divisors have inverse
+polynomial lower bounds. Formally this applies by
+induction to a first proposed step where the error
+could not be absorbed, since \eqref{eq:log} already
+holds up to its starting point. Taking $C$ sufficiently
+large precludes such a step.
+
+It follows from Lemma~\ref{lem:balance} that after
+$\lceil d^D\rceil$ steps all signed bottom scores
+are at least $C_{10}\log d$, for any required fixed
+$C_{10}$ by choosing $D$ large enough. Moreover
+every permitted next direction in \eqref{eq:four}
+is strictly positive by at least an inverse polynomial.
+The required $C_{10}$ can be fixed from the preceding
+sections before choosing $D$. In fact the only use
+of this accuracy in the upper update is the polynomial
+propagation of errors from bottom outputs to initial
+upper maps, path factors, and the leading term in
+\eqref{eq:votes}. These powers depend on $A,\sigma$
+alone, since the upper maps differ from initialization
+by $o(1)$ with the error $\cP m^{-1/3}$ taken as
+small as necessary by increasing $C$.
+
+\paragraph{The last update.}
+At rate $m^{-3/4}$ the bottom has $l=M m^{-3/4}$
+and $l/\sqrt M=O(m^{-1/12})$. The same approximation
+\eqref{eq:fanmove} applies at the start of this update.
+Increase $C$ if necessary so the error is again
+absorbed. The last conclusion of Lemma~\ref{lem:balance}
+ensures that the large update \emph{increases}
+every signed score by at least $l$ times an inverse
+polynomial. In particular they all exceed $m^{1/8}$
+after the update. At upper nodes we have $l=m^{1/4}$,
+and \eqref{eq:second} holds with the additional error
+from the bottom approximation just discussed.
+Thus taking $C_{10}$ and $C$ sufficiently large
+gives the same votes and recovery as in
+Section~\ref{sec:finite}. The loss immediately before
+the last step is near one on the entire cube, since
+$|F|\le R_H+\cP m^{-1/3}$. Hence the last step
+strictly decreases both losses.
+
+\paragraph{Descent during the small steps.}
+For clarity we compare these losses directly on the
+space of bottom scores. Hold the upper maps at their
+current values, and interpolate the bottom scores
+linearly from their current to their updated values
+at all sites. For either half squared loss the
+negative gradient at site $v$ in these four signed
+coordinates has entries
+\[
+      \frac{|b(v)|\rho^H}{4}\,\sech^2 z_j (1+\tilde\delta_j)
+                    \qquad (|\tilde\delta_j|\le\xi/4)
+\]
+throughout the interpolation. Here $z_j$ is taken
+at the start of the step. Indeed at any interpolated
+point \eqref{eq:conditionalbottom} and its empirical
+version apply to the corresponding bounded odd
+bottom functions. The empirical and upper-movement
+errors can be made arbitrarily small compared to
+$|b(v)|\rho^H$. Also
+$|\Delta z_j|\le C\lambda=o(1)$ and
+$\log\sech^2 z$ is $2$-Lipschitz, proving the
+display. In the same coordinates the actual step
+is $\lambda Q\operatorname{diag}(e_j)d$ by
+\eqref{eq:fanmove}, with $d_j=\sech^2 z_j$.
+Take $\xi$ in the balance lemma small enough that
+\[
+   d^\top\operatorname{diag}(1+\tilde\delta_j)
+                       Q\operatorname{diag}(e_j)d
+                   \ge (1-3r)\|d\|_2^2/2 .
+\]
+This follows by the eigenvalue bound on $Q$ and
+$|e_j-1|\le\xi$. Thus the loss drop in this comparison
+is at least an inverse polynomial, using
+\eqref{eq:log} for the scores. The remaining change
+from updating the upper maps affects either loss
+by at most $\cP m^{-1/3}$ by uniform propagation.
+For large $C$ this is smaller than half the drop.
+This proves the descent assertion and completes
+the proof.
+\end{proof}

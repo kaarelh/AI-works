@@ -1,0 +1,246 @@
+\section{Resolving a short list}\label{sec:decode}
+
+We now prove the strong-learning implication of
+Theorem~\ref{votes}. For each part $C$ of
+Lemma~\ref{list} the first-round scores allow
+a polynomially Lipschitz weight equal to $\I_C$
+on all the types. Form the second-round projections
+of $\I_C Y$. We prove that for any requested
+$p>0$ they distinguish each count $s$ with
+label one and mass $\pi_s=\Pr(S=s)\ge d^{-p}/(4P)$
+from every count $t$ of label zero, at bounded
+orders and inverse-polynomial resolution.
+
+Choose the part containing $s$, and list its
+label-one counts as $s_1=s,\ldots,s_u$.
+For degree $j$ write the row vector
+\[
+ R_{j,i}=\sum_{\substack{w(\alpha)=j\\0\le\alpha_r\le k_r}}
+     \frac{(P_\alpha(s)-P_\alpha(t))P_\alpha(s_i)}
+                                {\prod_r\binom{k_r}{\alpha_r}},
+                  \qquad 1\le i\le u .
+\]
+The difference of the desired projections at
+$s,t$ equals the dot product of $R_j$ with
+$(\pi_{s_i})_i$, by the orthogonal expansion
+in the $P_\alpha$. Summing all these rows
+through the maximum degree gives $e_1/\pi_s$,
+by expanding each point indicator. The degree
+zero row vanishes.
+
+\begin{lemma}\label{span}
+For a fixed bound on $u$ and fixed $q$, the span
+of the rows through a bounded degree contains
+the first standard basis vector $e_1$. The bound
+is independent of the sizes $k_r$.
+\end{lemma}
+\begin{proof}
+With just one common vote degree, one can clear a
+single denominator at each index, as in~\cite{vote}.
+Here many terms with different denominators enter
+one row. At a small bank size a denominator can
+vanish and its term is omitted. We give the
+specialization argument in detail.
+
+Suppose the assertion fails. Take instances with
+a fixed $u$ and a vector $c=(1,c_2,\ldots,c_u)$
+annihilated by the first $N$ rows, with $N\to\infty$.
+This follows by orthogonal projection of $e_1$
+onto the complement of the row span and rescaling.
+We may take the $c_i$ rational by linear elimination.
+Pass to a subsequence on which each bank size
+is constant or tends to infinity. Treat the
+constant sizes as fixed integers throughout.
+Consider the finite tuple of all remaining sizes,
+all count coordinates and all $c_i$. By a diagonal
+subsequence, every rational polynomial in the
+tuple either vanishes eventually or is eventually
+nonzero. There are only countably many such
+polynomials.
+
+Let $I$ be the ideal of eventual zeros. This is
+a prime ideal by the dichotomy. Write $A$ for
+the resulting quotient of the polynomial ring,
+an integral domain, and $K$ for its field of
+fractions. Each nonfixed $k_r$ is transcendental
+over the rationals in $K$, since it takes
+unbounded increasing values along a further
+subsequence. In $K$ we have the identities
+\begin{equation}\label{identity}
+                         R_j c=0\qquad(j\ge1)
+\end{equation}
+using the formula with no restrictions
+$\alpha_r\le k_r$ on the nonfixed sizes.
+Indeed at each fixed $j$ these restrictions
+eventually do nothing and the denominators are
+eventually nonzero. Clear them and use the
+definition of $I$. For fixed sizes retain
+the restrictions in all formulas. If there
+are no nonfixed sizes, the original contradiction
+already follows by summation through the
+maximum possible degree.
+
+\paragraph{A formal perturbation of a valid tuple.}
+There exists a derivation $\partial:A\to A$
+over the rationals for which $\partial k_r\ne0$
+for every nonfixed size. To see this, first
+construct a derivation on $K$ moving any one
+of the transcendental sizes. Extend that size
+to a transcendence basis of the finitely generated
+field, differentiate with respect to it, and
+extend over the finite algebraic extension.
+Explicitly, at an adjoining step with irreducible
+polynomial $P$ at a root $a$, prescribe
+$\partial a=-(\partial P)(a)/P'(a)$, differentiating
+only the coefficients in the numerator.
+This respects the defining relation, and the
+denominator is nonzero in characteristic zero.
+A rational linear combination of the resulting
+derivations moves every required size, since
+a finite union of proper subspaces cannot cover
+a vector space over the rationals. Multiply by
+one common nonzero denominator for its values
+on the finitely many ring generators. This
+gives the stated derivation of $A$.
+
+By the Hilbert basis theorem~\cite{alg}, $I$ is
+finitely generated. Thus every sufficiently late
+tuple gives an evaluation homomorphism
+$\operatorname{ev}:A\to\mathbb Q$, as it satisfies
+all generators. Choose one such tuple where
+$\operatorname{ev}(\partial k_r)\ne0$ for every
+nonfixed size, possible by the subsequence
+dichotomy. Now apply the homomorphism
+\[
+           A\longrightarrow\mathbb Q[[z]],\qquad
+ h\longmapsto\sum_{l\ge0}
+           \operatorname{ev}(\partial^l h) z^l/l! .
+\]
+It preserves multiplication by the iterated
+product rule. Each nonfixed size moves to first
+order. Every denominator in \eqref{identity}
+therefore maps to a nonzero power series,
+since each root of the polynomial
+$\binom{k_r}{a}$ in $k_r$ is simple. Thus we
+may apply this map to the identities after
+clearing denominators and then divide in the
+field of formal Laurent series. There is no
+need for an embedding of the whole field $K$
+into that field.
+
+If $\alpha_r$ exceeds the actual size in the
+chosen tuple, then $P_{r,\alpha_r}$ evaluated
+at \emph{every} valid count there is zero.
+In the numerator of each term of $R_{j,i}$,
+both the difference factor and the $s_i$
+factor have a zero for each such bank.
+With $h$ exceeded sizes, each product in
+the numerator is thus divisible by $z^{2h}$.
+The denominator vanishes to order exactly $h$.
+Consequently these invalid terms have zero
+constant coefficient after division, and all
+valid terms give precisely their ordinary values.
+Taking constant coefficients of \eqref{identity}
+now gives $R_jc=0$ at the chosen tuple with
+the correct size restrictions, for \emph{every}
+$j$. Summing yields $1/\pi_s=0$, a contradiction.
+\end{proof}
+
+\paragraph{Quantitative decoding.}
+At bounded orders each row entry in the lemma
+is rational with numerator and denominator
+polynomially bounded. There are only boundedly
+many summands at each such order. Choose a row
+basis and invertible minor to express $e_1$ as
+a polynomially bounded combination using Cramer's
+rule, since a nonzero determinant of bounded size
+has inverse-polynomial magnitude. Pair with
+$(\pi_{s_i})_i$. The result is $\pi_s$, so an
+inverse-polynomial difference occurs on at least
+one bounded degree. All selected projections
+are allowed simultaneously in the second round
+since the number of types is polynomial.
+
+Therefore every required positive type has
+inverse-polynomial distance in score space
+from every negative type. A polynomially
+Lipschitz output can be one on all those
+positive types and zero on the negative ones,
+by the extension from Section 1. This leaves
+MSE at most $d^{-p}/4$ from the rare positive
+types. Apply Theorem~\ref{main} to obtain strong
+learning. The assumption on the label mean
+then gives weak learning.
+
+\paragraph{Necessity.}
+If condition 1 fails, choose a subsequence on
+which nonconstant raw correlations of each bounded
+order are smaller than every inverse polynomial.
+For example choose dimension number $n$ of the
+subsequence to have every such correlation through
+degree $n$ smaller than $d^{-n}$. On this subsequence
+every bounded-order component $\Pi_jY$ for $j>0$
+is uniformly smaller than every inverse polynomial,
+by counting terms. Any polynomially Lipschitz
+function of the first scores is thus uniformly
+that close to a constant. At any positive bounded
+degree projecting a uniformly small error costs
+at most a polynomial, and multiplying by $Y$
+does not increase that error. Induction over
+boundedly many rounds shows that even the output
+is uniformly that close to a constant. Hence no
+such circuit can have an inverse-polynomial
+improvement in MSE. The lower comparison of
+Theorem~\ref{main} at precision finer than the
+claimed improvement rules out weak learning
+by the network. If the bounded step count varies
+with dimension, take a further constant-count
+subsequence. This completes Theorem~\ref{votes}.
+\qed
+
+\section{Scope of the list argument}
+
+The last decoding step also works with histograms
+of local truth-table inputs. Suppose inputs
+are divided into a bounded number of banks of
+disjoint blocks of bounded size, uniform and
+independent as before. A type gives the histogram
+of block patterns within each bank. If earlier
+scores distinguish groups of boundedly many
+types at inverse-polynomial resolution and $Y$
+is a function of type, one more round suffices.
+
+Indeed for each bank of size $k$ let a block
+contribute a Walsh character on each nonempty
+subset $a$ of its bit positions. The sum of
+products with $\alpha_a$ different blocks
+receiving each character $a$, one character at
+most per block, is the coefficient of $z^\alpha$
+in
+\[
+            \prod_b\left(1+\sum_a z_a\chi_a(b)\right)^{n_b},
+\]
+where $n_b$ is the number of occurrences of
+pattern $b$. This is polynomial in the counts
+at every fixed order. Such sums, multiplied
+across banks, form an orthogonal basis of type
+functions by grouping the Walsh characters
+into permutation orbits. Their degrees are
+$\sum_a |a|\alpha_a$ summed over banks. The
+squared norm for one bank is
+$(k)_{\sum\alpha_a}/\prod_a\alpha_a!$ with a
+falling factorial in the numerator. Consequently
+the sole possible zeros in the denominator of
+the row formula from this bank are again simple
+in $k$ and the basis polynomial vanishes at every
+valid histogram with too few blocks. With
+$k=\sum_b n_b$ the proof of Lemma~\ref{span}
+applies verbatim, including the quantitative
+decoding.
+
+This extension concerns the final decoding only.
+The bounded-list argument above uses homogeneity
+\emph{within} each vote. For general mixed-degree
+gates we do not know whether one detectable
+coefficient always suffices. The recursive circuit
+test still applies, using the histogram types.

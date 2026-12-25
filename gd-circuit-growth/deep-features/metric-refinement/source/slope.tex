@@ -1,0 +1,142 @@
+\section{Separating combinations even at very small gaps}
+\label{slope}
+
+We prove two properties of the last hidden layer.
+Assume for the moment that points $z_{t,i}$ and
+$z_{s,u}$ with $s<t$ have appreciable distance.
+This hypothesis will follow inductively.
+Partition the current list into groups with
+appreciable distances across groups. The one-group
+partition is allowed. Points within a group can
+be arbitrary, even coincident.
+
+\begin{lemma}\label{comb}
+For any coefficients $b_i$ of polynomially bounded
+$\ell^1$ norm with $|\sum_{i\in C} b_i|$ appreciable
+on one group, the following conclusions hold with
+high probability, uniformly in these choices.
+\begin{enumerate}
+ \item The RMS distance of $\sum_i b_i k_L^t(i)$
+ from the span of \emph{all} earlier last-layer
+ transpose columns is appreciable.
+ \item $|\sum_i b_i h_L^t(i)|_m$ is appreciable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $L_{s,i}=\beta+\gamma^\top z_{s,i}$. First
+hold the lists fixed and consider a fresh Gaussian
+row. With probability at least $1/2$ over $\gamma$,
+all breakpoints $-\gamma^\top z_{s,i}$ lie in
+$[-R,R]$ with $R=O(\sqrt{\log(2+(T+1)P)})$ and
+all required gaps in the projected lists are at
+least an inverse polynomial $u$. Indeed use the
+Gaussian tail and the small-ball bound on each
+difference. Required gaps are those across the
+current groups and between any current and any
+earlier point.
+
+Sort the current breakpoints and cluster consecutive
+gaps smaller than $u/3$. A cluster belongs to
+one group. Some cluster has coefficient sum
+of appreciable magnitude by the triangle inequality.
+There is no earlier breakpoint inside this cluster
+or in the two adjacent intervals of length $u/4$.
+Consider first the slope test
+\begin{equation}\label{eq:test}
+ \sum_i b_i\phi'(L_{t,i})+
+             \sum_{s<t,u'} b'_{s,u'}\phi'(L_{s,u'}).
+\end{equation}
+Here the $b'$ are completely unrestricted. The
+values on those intervals differ by half the
+chosen cluster sum, since the old slopes are
+unchanged. Thus on one side the magnitude is
+appreciable. For the activation test
+$\sum_i b_i\phi(L_{t,i})$ use $b'=0$. Its slope
+on one side has appreciable magnitude, so on
+a fixed fraction of that interval its value
+has appreciable magnitude. Keep away from
+the endpoints of the intervals. The Gaussian
+bias density has an inverse-polynomial lower
+bound there. Thus for either test there are
+inverse polynomials $\lambda,\xi,\nu$ such that
+with probability at least $\nu$ over $(\beta,\gamma)$
+the tested magnitude is at least $\xi$ and
+all fields $L_{s,i}$ through the current time
+have magnitude at least $\lambda$.
+
+\paragraph{Uniform empirical frequencies.}
+We use empirical frequency estimates for the preceding
+events and several additional tests below. All
+hold with any prescribed inverse-polynomial absolute
+accuracy at polynomial widths, uniformly over
+parameters. In fact the sets used are given by
+polynomially many affine tests in the Gaussian
+row variables, followed by signs of linear combinations
+of the resulting masks, with unrestricted coefficients.
+For activation tests also allow linear combinations
+of products of the masks with the row coordinates.
+These classes have polynomial VC dimension. On $M$
+observations an affine test in $D$ dimensions gives
+at most $(2M+2)^{O(D+1)}$ patterns by hyperplane
+counting including faces. Fix all first patterns,
+then count again for the second tests on the
+expanded coordinates. The total is at most
+$(2M+2)^{\poly(P,T)}$, including conjunctions and
+unions of the specified tests. Thus the uniform
+frequency theorem of~\cite{vc} applies. In particular
+we can apply these bounds to the realized arrays
+without conditioning on $z,c$. All probabilities
+with these coefficients held fixed refer to a
+\emph{new} Gaussian row.
+
+\paragraph{Controlling the corrections.}
+For any prescribed inverse-polynomial margin
+$\lambda\le1$ and exceptional fraction $e>0$,
+on an event of high probability we have the
+following property of the realized coefficients.
+Except on Gaussian probability at most $e$ in
+$(\beta,\gamma)$, whenever all $|L_{s,i}|\ge\lambda$
+through the current time, all quantities
+\[
+                \sum_{w<s,u'} c_{s,i;w,u'}\phi'(L_{w,u'})
+\]
+through that time are bounded by some polynomial
+$B$ in magnitude. The assertion is immediate
+at time zero. Suppose it holds through the
+preceding time with exceptional fraction $e/2$
+and bound $B_0$. Choose an inverse polynomial
+$\theta\le1/2$ with $2\theta B_0\le\lambda/2$.
+On the margin event with all preceding bounds,
+for $a\in[\theta,2\theta]$ induction gives
+$m_{w,u'}=\phi'(L_{w,u'})$ through the preceding
+time. If one current sum exceeds $B$ in magnitude,
+the actual correction in \eqref{eq:row} exceeds
+$\theta B$. The empirical fraction of such rows
+is at most $CP/(\theta B)^2$ by the RMS bounds.
+Apply uniform frequency to the intersection of
+the margin event, preceding bounds, current
+violation and interval on $a$. For fixed lists
+its probability is at least $c_0\theta$ times
+the probability of the first three conditions.
+Taking $B$ large then the frequency tolerance
+small makes this last probability at most $e/2$.
+All costs remain polynomial because $T$ is fixed.
+This extends the two-update argument of~\cite{vote}.
+
+Apply the property at $e=\nu/2$, then take
+$a\in[\theta_*,2\theta_*]$ with an even smaller
+inverse-polynomial $\theta_*$. All tested signs
+are then unchanged, and the perturbation of the
+activation test is at most
+$2\theta_* B\sum_i|b_i|\le\xi/2$.
+For \eqref{eq:test} the true combination of
+backward columns is $a$ times the tested quantity,
+of magnitude at least $\theta_*\xi$. The
+intersection with the new interval on $a$
+has empirical fraction at least a constant
+times $\theta_*\nu$ by uniform frequency.
+This holds even for the coefficients of the
+best approximation from the old span.
+Both assertions follow.
+\end{proof}

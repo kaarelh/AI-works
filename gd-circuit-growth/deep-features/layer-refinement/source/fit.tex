@@ -1,0 +1,138 @@
+\section{Fitting the output}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $Z(x)$ be the final reference vector from
+Lemma~\ref{lem:codes}. Its RMS is at most a constant
+$B_H$ on the stated events. Compare the readout
+to the iteration starting at the initial $a$ and using
+\[
+       q^+=q+\alpha\E_n[(Y-\langle q,Z\rangle_{\rm av})Z].
+\]
+For $0<\alpha\le1/B_H^2$ this map is nonexpansive
+in RMS since its linear part is the identity minus
+$\alpha$ times a positive operator bounded by $B_H^2$.
+Hence the readout RMS stays below $2+\alpha t B_H$.
+During any prescribed polynomial number of readout
+steps, the actual hidden arrays stay arbitrarily
+close to the reference ones by the unit-rate estimate
+in Section~\ref{sec:transfer}. As long as the actual
+readout is within one in RMS of $q$, the update
+map at that readout differs from the displayed map
+by an arbitrarily small error, uniformly over the
+sample. Nonexpansiveness sums these errors, so
+the bound of one is maintained with arbitrarily
+small final error. Predictions differ arbitrarily
+little uniformly over the support at every step.
+
+The conditional mean on $\pp_r$ has an exact linear
+representation on $Z$ with polynomial readout RMS.
+Indeed invert the Gram matrix in Lemma~\ref{lem:codes}
+on the desired list of means and combine the code
+vectors with those coefficients. Let the resulting
+vector be $q_*$. For the comparison iteration the
+empirical MSE at time $t$ is at most
+\[
+    \E_n[(Y-\langle q_*,Z\rangle_{\rm av})^2]
+        + \frac{\rnorm{q_0-q_*}^2}{\alpha t}.
+\]
+This follows by expanding squared distance to $q_*$,
+using convexity and the descent inequality for half
+squared loss, then summing and using monotonicity.
+Take $t$ polynomial large enough for the second term
+to be below $\eps^2/16$. Empirical and population
+MSE differ arbitrarily little on the polynomial
+readout ball containing the iterates and comparator.
+Condition on initialization and bound the second
+moments of errors of the sample averages of
+$Y^2,YZ,ZZ^\top/M$, using the RMS and Frobenius
+norms respectively for the last two. They are
+$O_H(1/n)$ and Cauchy--Schwarz gives uniformity.
+
+Every reference prediction is a function of $\pp_r$,
+so its excess population MSE over $R_r$ is exactly
+its squared distance from the conditional mean.
+The last estimates and the uniform prediction
+comparison give both upper claims and the persistent
+lower bound, increasing thresholds as needed.
+All estimates were on finitely many events whose
+failure allowances can be chosen to sum to $\delta$.
+\end{proof}
+
+\section{A learned network on raw bits}\label{sec:lift}
+
+We justify the raw-input variant of Proposition~\ref{prop:chain}.
+Use $w=\lfloor m^{1/8}\rfloor$ independent standard
+Gaussian rows $r_i$ and input connections from
+\[
+       \widehat u_i(x)=\frac{(r_i^\top x/\sqrt d)^2}{\sqrt{3w}} .
+\]
+All layers that previously received $u$ now receive
+this same vector. The input rows train at the slower
+rate in each phase. The conclusions about MSE for
+the second example are unchanged.
+
+Here are details. At initialization the mean inner
+product of these features is
+\[
+   K(x,y)=\frac{1+2(x^\top y/d)^2}{3}
+       =\frac{1+2/d}3+
+         \frac{2(d-1)}{3d}\langle u(x),u(y)\rangle ,
+\]
+where $u$ is the normalized pair representation.
+The identity follows from the Gaussian fourth
+moment. Use a deterministic unit feature for $K$
+by appending an appropriately weighted constant
+to the pair representation. Its partitions are
+unchanged: the additional coordinate adds a constant
+to each score and all differences are scaled by
+$2(d-1)/(3d)$. At polynomial base widths the
+actual initial inner products are uniformly close
+to $K$ to any inverse-polynomial accuracy. For
+instance expand in the $d^4$ ordered products of
+four coordinates of a row. Their empirical coefficients
+before the deterministic normalization have variance
+$O(1/w)$ and a union bound suffices.
+
+Use the reference calculation with this deterministic
+kernel. For comparison in the actual row spaces one
+can implement each reference $U$ increment with the
+initial $\widehat u$ in place of the deterministic
+feature, keeping the reference backward vector.
+Evaluating this matrix on an initial $\widehat u(x)$
+changes the reference preactivation by arbitrarily
+little in RMS, by the uniform inner product estimate
+in \eqref{eq:store}. The reference row increments
+are still bounded in RMS. The sample comparison with
+these increments still uses only their Hilbert space
+norms. The pattern counts and initial estimates of
+Section~\ref{sec:transfer} remain valid with $p=w$ and a ball of radius two for the input,
+since $(1+m_{j-1}+w)\log(2M)=o(m_j/\sqrt m)$
+and $w/m^2$ is polynomially small.
+
+Finally, to control the Jacobian of $\widehat u$
+in Euclidean norm on the whole input row array, use
+the simultaneous row bound $\max_i\|r_i\|\le w^{1/8}$
+at polynomial thresholds, from Gaussian tails.
+It yields the sufficient bound $Cw^{-3/8}$ by
+differentiating each coordinate separately.
+The loss gradient with respect to $\widehat u$
+has polynomial norm: in layer $j$ use
+$\|U_j\|_{\op}\le\pv\sqrt{m_j}$ and
+$\|k_j\|\le\pv\sqrt M$ in \eqref{eq:back}.
+Thus throughout the polynomial readout phase
+the input rows move by an arbitrarily small
+Frobenius amount, retaining the maximum bound with
+factor two. Their movements on the feature steps
+are even below $M^{-5}$ and can be included in
+the forward comparison. This closes the argument.
+
+\paragraph{Scope.}
+The expansion of the layers pays for the uniform
+backward estimates. At fixed depth all widths are
+polynomial when the base width is chosen polynomial,
+but the powers can be very large. It would be useful
+to know how far the same criterion extends at equal
+widths and comparable learning rates. A further
+question is when ordinary networks with only a first
+layer connection to the data can keep enough input
+information for all the later splits.

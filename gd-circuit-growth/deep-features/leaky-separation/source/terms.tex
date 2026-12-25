@@ -1,0 +1,159 @@
+\section{Which terms distinguish the last pair?}
+
+We calculate the difference of \eqref{eq:full} at fixed
+$R$. In a Taylor monomial of degree $m_0$ there are
+$m_0+2$ dot products, including the two outside
+$\mathcal K$, and a factor $d^{-m_0}$. Only bounded
+degrees of $r$ in each random input can contribute.
+By \eqref{eq:tiny} we may therefore replace each $r$
+by
+\[
+               -1/2+B(R)/2
+\]
+on its own input at a cost smaller than every inverse
+polynomial, even after summing over all coordinate choices.
+Every nonconstant factor now selects an odd number $j$
+of blocks with a common Fourier coefficient $O_j(d^{-j/2})$
+for that degree. A selected block contributes the signed
+sum of edges in \eqref{eq:switch} or the last pair.
+Write $q_e$ for an edge coefficient and $x_e$ for the
+product of its two input signs. The same notation
+applies on each random input.
+
+\subsection{At most two nonconstant factors}
+
+A product of dot products is invariant under signed
+permutations of the raw coordinates. Consequently when
+one expands the inserted labels into raw bit products,
+the expectation for one inserted set $U$ is a scalar
+depending only on $|U|$ times $x_U$. For two sets
+$U,V$ it is a scalar depending only on
+$|U|,|V|,|U\cap V|$ times $x_{U\triangle V}$.
+This follows by changing signs to turn $x$ into the
+all-ones vector and then permuting indices. Thus the
+one-set terms give only functions of $R$.
+
+For two sets we can keep track of their overlap by
+a formal variable $t$ with weight $t^{|U\cap V|}$
+and apply any scalar multiplier to its coefficients
+afterward. A block selected only once gives its sign.
+One selected twice gives
+\[
+    \sum_{e,e'\text{ in block}}q_e q_{e'} x_e x_{e'}
+                                  t^{|e\cap e'|}=t^2 .
+\]
+For a switch the equal edges give $t^2$, adjacent
+pairs cancel by $Q^2$ in \eqref{eq:cube}, and the
+two opposite pairings cancel by their signs. The
+formula is immediate on the last pair. Thus summing
+over block choices is symmetric in all $k+1$ signs.
+These terms also have zero difference at fixed $R$.
+
+\subsection{Three nonconstant factors}
+
+Let $J_0$ denote the total number of block selections,
+counted with multiplicity across the three inputs.
+First take $J_0=3$, so each label contributes precisely
+one edge. Since $X,A,B'$ must each occur an even
+number of times and the two outer products have already
+provided one $A$ and one $B'$, $X$ needs two incidences,
+$A,B'$ one more each. No degree below two contributes,
+and at degree two the only possibility is
+$(X^\top A/d)(X^\top B'/d)$. Inserting degree-two raw
+moments of the three linear block terms gives exactly
+\[
+   \frac{\beta^4}{d^2}\,x^\top\big((b/2)Q\big)^3x .
+\]
+Indeed each inserted term has zero mean and off-diagonal
+second moments $(b/2)Q_{ij}$. The difference is the
+first term in parentheses in \eqref{eq:split}.
+
+For degree $m_0\ge3$ with $J_0=3$, fix the three
+ordered edges, possibly repeated. In the expansion
+of the dot products assign a coordinate to each of
+the $m_0+2$ factors. To survive averaging, at least
+four factors must use coordinates in those edges.
+In fact, a coordinate in $v$ of the edges requires
+at least $\lceil v/2\rceil$ factors. The six
+occurrences could be covered by three factors only
+if every multiplicity were even, which would give
+a triangle in our triangle-free graph. Any coordinate
+outside the edges that is used must occur at least
+twice. Hence the scalar multiplying the product of
+the three edge coefficients and signs, before the
+factor $(b/2)^3$, is
+\[
+       O_{m_0}\big(d^{-m_0+\lfloor(m_0-2)/2\rfloor}\big)
+                                     =O_{m_0}(d^{-3}).
+\]
+Indeed the finitely many edge coordinates cost a
+bounded factor and each free coordinate costs $d$.
+By symmetry this scalar depends only on the incidence
+pattern of the three edges. The sign product at $x$
+follows by the same change of variables as before.
+
+For each such pattern the sum of products $q_e x_e$
+over placements changes by at most a constant when $R$
+is fixed. Here are details, suppressing ordering factors.
+\begin{itemize}
+\item Three copies of one edge give $S/4+u$.
+For a repeated edge and one adjacent edge the sum is
+$S/2$, since the two neighboring squared coefficients
+sum to $1/2$ in a switch. The repeated edge plus a
+disjoint edge is obtained by subtracting the preceding
+cases from $(\sum_e q_e^2)R$.
+\item Three distinct edges in a path have sum $-S/4$,
+by taking the missing edge in each switch. For just
+one adjacent pair the third edge must be outside that
+switch. The sum vanishes by the adjacent-pair
+cancellation. No star or triangle is possible.
+\item For three disjoint edges subtract the other cases
+from the unrestricted sum $R^3$, restoring the
+constant multiplicities for ordered triples. For any
+fixed assignment of roles, relabeling the ordered edges
+gives the same sum as for a permuted assignment.
+\end{itemize}
+Thus all higher terms with $J_0=3$ contribute
+$O(d^{-9/2})$ to the difference.
+
+\subsection{Selections of five or more blocks}
+
+Suppose $J_0\ge5$ and let $h$ be the number of distinct
+blocks selected. When $h=J_0$ all raw edges are disjoint.
+For given selection sizes on the three inputs the
+coefficient is independent of the placement of those
+disjoint edges. Summing each edge to its block sign
+and summing over distinct blocks gives just a function
+of $R$.
+
+Otherwise $h\le J_0-1$. Let $s$ count the incidences at
+$x$ among the $m_0+2$ dot products, including the
+two required ones. In total $2(m_0+2)-s$ incidences
+are at random inputs. Of these at least $2J_0$ are
+needed at the selected coordinates, since the raw
+edges within any one inserted label are disjoint.
+Each additional free coordinate requires at least
+two incidences at random inputs. The number of
+free coordinate choices is therefore at most
+$O_{m_0}(d^{m_0+2-s/2-J_0})$, with no contribution
+when the exponent is negative.
+
+By the symmetry of the full sum the two inputs at
+fixed $R$ can be chosen to agree except on one switch
+and the last pair. Unless one of these two blocks
+is selected the term has the same value, by the sign
+change argument. Thus there are only $O_{m_0}(d^{h-1})$
+placements to consider. Including all three label
+coefficients, the difference has order at most
+\[
+  d^{-m_0-J_0/2}\,d^{m_0+2-s/2-J_0}\,d^{h-1}
+                       =d^{1-s/2+h-3J_0/2}.
+\]
+Since $s\ge2$, the exponent is at most $-9/2$
+for $J_0\ge7$ and also for $J_0=5,h\le3$.
+If $J_0=5,h=4$, three blocks are selected only once.
+Both edge coordinates in each must occur at $x$
+by parity, so $s\ge6$. This completes the bound.
+There are only finitely many degrees and patterns in
+the Taylor polynomial. Combining the estimates with
+\eqref{eq:tay} proves \eqref{eq:split}.

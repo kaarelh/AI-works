@@ -1,0 +1,225 @@
+\section{Two actual gradient steps}\label{sec:finite}
+
+In this section $\cP$ in an upper bound denotes
+a fixed power of $d$ times a fixed constant. The
+power may increase a finite number of times. It
+depends on $A,\sigma$ and is independent of the
+exponent $C$ in the width and sample assumptions.
+All the estimates will use only fixed powers in
+this sense. In particular $C$ can be taken sufficiently
+large at the end. Fix $A$ as in \eqref{eq:event}
+with failure probability at most $\delta/2$, and
+then fix the small gain required so far. We use
+additional events of probability $1-o(1)$ throughout.
+All vector estimates on inputs to blocks are uniform
+on $[-1,1]^3$ unless restricted to patterns.
+
+\subsection{Bounds for the finite blocks}
+
+For a row write $\theta_i=(\alpha_i,w_i)$ and
+$\psi(\theta_i,u)=\alpha_i\phi(w_i^\top u)$. Thus
+$G=m^{-1/2}\sum_i\psi(\theta_i,\cdot)$.
+Initially we may impose the bounds
+\begin{align}
+ &m^{-1}\sum_i(1+\|\theta_i\|)^{30}\le C_5
+                       &&\text{in every block},\nonumber\\
+ &\max_{x\in\cube3}|G(x)|\le\cP m^{-1/2}
+                       &&\text{in every bottom block}.
+                                                     \label{eq:initial}
+\end{align}
+Here $\|\cdot\|$ on row parameters is Euclidean.
+Use bounded moments, Chebyshev's inequality and a
+union bound for the first, and the conditional
+Gaussian variance at most $1/m$ for the second.
+For each block define its current kernel
+\[
+ K_m(x,u)=\frac1m\sum_i
+       \nabla_\theta\psi(\theta_i,x)^\top
+                    \nabla_\theta\psi(\theta_i,u).
+\]
+We may further impose, initially, for every block,
+\begin{equation}\label{eq:kernelapprox}
+      \sup_{x\in\cube3,\ u\in[-1,1]^3}
+                  |K_m(x,u)-K_{\rm ref}(x,u)|\le C_6m^{-1/8},
+\end{equation}
+where $K_{\rm ref}=K_0$ at the bottom and $K$ above.
+Indeed the Gaussian mean equals \eqref{eq:kernel}
+in upper layers by independence and $\E\alpha_i^2=1$.
+At the bottom $\E\alpha_i^2=1/m$, contributing
+$O(1/m)$ in addition to $K_0$. The variance is at most
+$C/m$. Take a net of $O(m^{3/8})$ points of mesh
+$m^{-1/8}$ in the second argument. Chebyshev at
+each point gives failure at most $C m^{-3/4}$.
+The Lipschitz bound to extend from the net follows
+from \eqref{eq:initial}, since the gradients and
+their input derivatives have bounds polynomial in
+$\|\theta_i\|$ of degree at most two. This proves
+\eqref{eq:kernelapprox} with high probability
+simultaneously by the width assumption.
+
+\paragraph{Exact increments and Taylor estimates.}
+At a given time and training example let $C_v$ be
+the derivative of the final prediction with respect
+to $G$ at occurrence $v$, varying that scalar only.
+For a block sum over all its occurrences, writing
+$u_v$ now for the current input. In the row coordinates
+the update is exactly
+\begin{equation}\label{eq:actual}
+    \Delta\theta_i=m^{-1/4}\E_n\sum_v(f-F) C_v
+                                  \nabla_\theta\psi(\theta_i,u_v).
+\end{equation}
+Here $\E_n$ averages over the reused sample.
+The power comes from rate $m^{-3/4}$ in physical
+coordinates, the factor $m$ converting to rescaled
+coordinates and $m^{-1/2}$ in $G$. If $|C_v|\le\cP$
+then
+$\|\Delta\theta_i\|\le\cP m^{-1/4}(1+\|\theta_i\|)$.
+Taylor's formula at a fixed test pattern gives
+\begin{equation}\label{eq:inc}
+  m^{-1/4}\Delta G(x)
+       =\E_n\sum_v(f-F)C_v K_m(x,u_v)+O(\cP m^{-1/4}) .
+\end{equation}
+Indeed the second parameter derivatives of $\psi$
+on the input cube have norm at most $C(1+\|\theta_i\|)$.
+The remainder before dividing by $m^{1/4}$ is bounded
+by $C m^{-1/2}\sum_i(1+\|\theta_i\|+\|\Delta\theta_i\|)
+\|\Delta\theta_i\|^2\le\cP$. These estimates continue
+to use bounded empirical moments as in \eqref{eq:initial},
+since each of two updates changes $1+\|\theta_i\|$
+by at most a factor $1+\cP m^{-1/4}$.
+
+The initial upper inputs will have size at most
+$\cP m^{-1/2}$. In any block with inputs this small
+and derivatives $|C_v|\le\cP$, the additional factor
+$\nrm{u_v}$ in $\|\nabla_\theta\psi(\theta_i,u_v)\|$
+gives
+\begin{equation}\label{eq:inactive}
+  \|\Delta\theta_i\|\le\cP m^{-3/4}(1+\|\theta_i\|),
+ \qquad
+  \|\Delta G\|_{C^2}+\|\Delta h\|_{C^2}\le\cP m^{-1/4}.
+\end{equation}
+Here the norm includes derivatives through order two.
+For $G$, each row contribution after up to two input
+derivatives changes by at most
+$C(1+\|\theta_i\|)^4\|\Delta\theta_i\|$ before the
+normalizing factor. Sum and use \eqref{eq:initial}.
+For $h$ use the chain rule with \eqref{eq:local}
+and \eqref{eq:event}. The same row estimates give
+$\sup|\Delta K_m|\le\cP m^{-3/4}$ in this case.
+
+\paragraph{Propagation of small errors.}
+We make explicit how polynomial bounds survive the
+logarithmic depth. When the initial upper maps differ
+by at most $\cP m^{-1/4}$ in $C^2$, their first
+derivative bounds are at most $2 M_k$, for large
+enough $C$. Products on any path are at most
+$2^H A^H$ by \eqref{eq:event}. Thus changing any
+of the maps or bottom outputs by $\cP m^{-1/4}$
+changes every output by at most $\cP m^{-1/4}$
+by telescoping, keeping the same error at all
+sites of a level in maximum norm. The local path
+factors change by this order as well, using the
+second derivative bounds for the variation of
+their arguments and the Lipschitz derivative
+of $\phi$ at a final preactivation. Telescoping
+the products gives the same error for every $C_v$.
+The argument holds with smaller errors in place of
+$m^{-1/4}$. The powers in these estimates come from
+fixed powers of $2^H A^H$, individual derivatives
+and sums of at most $H+1$ terms, all polynomial.
+This observation avoids multiplying a separate
+power of $d$ at every layer.
+
+\subsection{The bottom update}
+
+At initialization compare with zero bottom outputs,
+using \eqref{eq:initial} and the unperturbed upper
+maps. Every upper input, as well as $F_0$, is at most
+$\cP m^{-1/2}$ in magnitude. Every $C_v$ is bounded
+by $\cP$, and at a bottom node
+$C_v=b(v)+O(\cP m^{-1/2})$. Apply \eqref{eq:inactive}
+in all upper layers. At the bottom \eqref{eq:inc}
+and \eqref{eq:kernelapprox} give
+\begin{equation}\label{eq:first}
+  m^{-1/4}G_{\rm new}(x)
+      = b(v)\E[f K_0(x,X_v)]
+                     +O\big(\cP (m^{-1/8}+n^{-1/4})\big)
+\end{equation}
+at every pattern. To replace the empirical average
+use Hoeffding's inequality for all nodes and patterns.
+By \eqref{eq:bottom}--\eqref{eq:bottomtarget} and
+the lower product bound, the leading term has
+magnitude at least $d^{-C_7}$ and sign $S_v y_v(x)$.
+For sufficiently large $C$ this yields signed
+preactivation at least $m^{1/8}$ at every bottom
+site. The corresponding tanh outputs are within
+$\exp(-m^{1/8})$ of the intended signs for large $m$.
+
+\subsection{The upper update}
+
+At time one the upper maps are within the errors
+of \eqref{eq:inactive} from initialization. Use the
+propagation estimate to compare to the ideal network
+of \eqref{eq:ideal}. On the entire cube the prediction,
+every upper input and every upper $C_v$ differ from
+their ideal values by at most $\cP m^{-1/4}$.
+At a bottom node $C_v$ includes the derivative at
+a preactivation of magnitude at least $m^{1/8}$,
+so is at most $\cP \exp(-m^{1/8})$ in magnitude.
+Thus \eqref{eq:actual} and the moment bounds show
+that these bottom preactivations change by at most
+$\cP m^{1/4}\exp(-m^{1/8})$ in the second update.
+They remain saturated to exponential accuracy.
+
+In the upper layers \eqref{eq:inc} now gives
+\begin{equation}\label{eq:second}
+         m^{-1/4}G_{k,\rm new}(x)
+         =\sum_{v\text{ at level }k}T_v(x)
+                   +O\big(\cP(m^{-1/8}+n^{-1/4})\big).
+\end{equation}
+The old $G_k$ has uniform bound $\cP$.
+For the increment first substitute the ideal
+prediction and path factors, and use
+\eqref{eq:kernelapprox} and the small kernel
+change in \eqref{eq:inactive}. The ideal input can
+be used by the Lipschitz bound. For sampling, the
+ideal summands in \eqref{eq:upper} depend only
+on the initial parameters and the current example,
+and are bounded by $\cP$. Conditional on initialization
+we can therefore use Hoeffding's inequality, for
+tolerance $\cP n^{-1/4}$ with a suitable polynomial
+factor, and a union bound over all occurrences
+and patterns. This justifies the use of a single
+sample at both steps without any independence
+assumption on the trained parameters.
+
+By Lemma~\ref{lem:votes} all the summands at any
+one pattern have the same sign and magnitude at
+least an inverse polynomial. Taking $C$ large,
+the resulting block preactivation has magnitude
+at least $m^{1/8}$ at each corner $x$ and sign
+$\MAJ(D_k x)$. After both updates, the Lipschitz
+constant of every $G$ on the input cube is at most
+$C_8\sqrt m$ by the empirical moment bound.
+Consequently at distance at most
+$\exp(-m^{1/10})$ from a corner the magnitude is
+at least $m^{1/8}/2$ with the same sign. Starting
+at the newly trained bottom outputs, \eqref{eq:orient}
+and induction on $k$ now give numerical error at most
+$\exp(-m^{1/10})$ from $S_v y_v$ at every site.
+In particular the final bit has positive orientation.
+
+\paragraph{Decrease of loss.}
+At initialization the squared loss averaged on
+the sample or in population is $1+O(\cP m^{-1/2})$.
+After step one it is within
+$\cP(m^{-1/4}+n^{-1/4})$ of the population loss of
+$F_*$. This uses the same uniform comparison and
+the empirical concentration of $(F_*-f)^2$ given
+initialization. By \eqref{eq:loss1} this first
+step improves both losses by at least an inverse
+polynomial for sufficiently large $C$. They are
+still $1-o(1)$ by $R_H=o(1)$, and the second
+step makes them exponentially small in a positive
+power of $m$ by the uniform result. This leaves
+the sign accuracy after one step to prove.

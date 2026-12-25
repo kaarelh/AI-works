@@ -1,0 +1,142 @@
+\section{The population correlation along a reference run}
+
+The reference run starts with the actual parameters and
+uses the population loss for zero labels,
+\begin{equation}\label{eq:ref}
+       \barT_0=\theta_0,\qquad
+       \barT_{j+1}=\barT_j-\eta_j\nabla L_0(\barT_j),
+       \qquad L_0(\theta)=\tfrac12\E_X F_\theta(X)^2 .
+\end{equation}
+Write $\Fbar_j=F_{\barT_j}$. The run is independent
+of the sample. The schedule is prescribed, so under
+any signed permutation of input coordinates applied to
+$W^0$ the whole trajectory transforms by the corresponding
+parameter isometry.
+
+\paragraph{Location of the reference run.}
+On $\Gcal$ and throughout $\mathcal B$ we have
+\[
+     D^2 L_0=J_\theta^*J_\theta+\E_X F_\theta K_\theta .
+\]
+The first term has bounded operator norm and the second
+has operator norm at most $C R d^{.006}$ by
+Lemma~\ref{lem:der}. Choose $\eta_*(H)$ smaller than
+the reciprocal of an upper bound on the sum.
+Then for $j\le T$ we have
+\begin{equation}\label{eq:refbound}
+      \|\Fbar_j\|_2\le d^{.001}/\sqrt m,\qquad
+      \|\barT_j-\theta_0\|\le C j d^{.001}/\sqrt m \le R/2.
+\end{equation}
+Indeed as long as the first bound holds the gradient
+is at most $C d^{.001}/\sqrt m$ in norm. The proposed
+steps therefore stay in the ball and Taylor's inequality
+gives descent. This proves both bounds by induction.
+
+\begin{lemma}\label{lem:pop}
+With probability tending to one over initialization,
+simultaneously for $0\le j\le T$,
+\begin{align}
+  \|\E_X f g_{\barT_j}\|&\le d^{-.79},&
+  \|\E_X f K_{\barT_j}\|_{\op}&\le d^{-.15}.
+                                                     \label{eq:pop}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Write $f=f_{\le2}+f_{>2}$ by Fourier degree. The part
+$f_{\le2}$ contributes at most $C d^{-.8}$ and
+$C d^{-.8+.006}$ to the respective bounds on $\Gcal$,
+by \eqref{eq:hyp}, the population Jacobian and the
+population second derivative bound in $L^2$.
+We will estimate the higher part at initialization
+for the gradient and along every line
+\[
+    \theta=\theta_0+s(\barT_j-\theta_0),\qquad 0\le s\le1
+\]
+for the Hessian. For each fixed $j,s$ we claim
+\begin{align}
+ \E_{\theta_0}\1_{\Gcal}\|\E_X f_{>2}g_{\theta_0}\|^2
+                     &\le d^{-1.9},\nonumber\\
+ \E_{\theta_0}\1_{\Gcal}\|\E_X f_{>2}K_\theta\|_{\op}^2
+                     &\le d^{-.45}.              \label{eq:mean}
+\end{align}
+
+By equivariance and invariance of $\Gcal$ we can
+replace $f$ inside each expectation by its composition
+with a uniform signed permutation, independent of
+initialization. Orthogonal changes in the parameter
+coordinates preserve the indicated norms. Equivalently
+the Fourier coefficients at sets $A$ become
+$\chi_A(\varepsilon)c_A$, where $\varepsilon$ consists
+of independent fair signs and the $c_A$ are a
+coordinate permutation of the original coefficients.
+Averaging over signs kills all cross terms in the
+squared gradient norm, giving the first estimate by
+\eqref{eq:gc} and $\sum_{|A|>2} c_A^2\le1$.
+
+\paragraph{Middle levels of the Hessian.}
+Keep only the part of $f$ on levels $4\le p\le d-4$.
+Averaging over permutations gives $\E c_A^2\le
+1/\binom d4$ for these levels. Thus on $\Gcal$ the
+squared Hilbert--Schmidt norm, averaged over signs
+and permutations, is at most
+\[
+ \binom d4^{-1}\E_X\|K_\theta(X)\|_{\HS}^2
+       \le C d^{-4}m d^{2+.012}\le C d^{-.588}.
+\]
+Here we used Parseval, \eqref{eq:rank} and \eqref{eq:max}.
+This also bounds the mean square operator norm.
+
+\paragraph{Extreme levels of the Hessian.}
+For a single level $p=3$ or $d-3\le p\le d$, let
+\[
+      U=\sum_{|A|=p}\chi_A(\varepsilon)c_A
+                             \widehat K_\theta(A).
+\]
+Write $D$ for the parameter dimension, at most
+$C d^{2.8}$. For any fixed positive integer $q$,
+\begin{align}
+ \E_\varepsilon\|U\|_{\op}^{2q}
+  &\le \E_\varepsilon\tr U^{2q}\nonumber\\
+  &\le D\,\E_\varepsilon
+   \left(\sum_{|A|=p}\chi_A(\varepsilon)|c_A|\,
+                  \|\widehat K_\theta(A)\|_{\op}\right)^{2q}
+     \le D(2q-1)^{3q}
+       \left(\sum_{|A|=p} c_A^2
+                  \|\widehat K_\theta(A)\|_{\op}^2\right)^q .
+                                                  \label{eq:hyper}
+\end{align}
+The first step uses self-adjointness. In the second,
+expand the power, discard all products with vanishing
+sign expectation, and bound the absolute trace of each
+remaining product by $D$ times the product of operator
+norms. For the last step use the scalar Boolean
+hypercontractive inequality~\cite{od}, which bounds
+the $L^{2q}$ norm of a degree-three polynomial by
+$(2q-1)^{3/2}$ times its $L^2$ norm. In the high
+degrees multiply the polynomial by
+$\chi_{\{1,\ldots,d\}}$ to obtain degree at most
+three with the same absolute value.
+
+Take the $q$th root in \eqref{eq:hyper} with $q=100$,
+then average over permutations. By \eqref{eq:kc}
+the mean square operator norm is at most
+$C D^{1/100}d^{-.8}$. Combining the finitely many
+parts proves \eqref{eq:mean}.
+
+\paragraph{Returning to the gradient.}
+Use \eqref{eq:mean} also for the integral over
+$s\in[0,1]$ of the Hessian norm, by Jensen's inequality.
+Markov's inequality and a union bound over $j\le T$
+show that the Hessian norms of the higher part at
+the reference states and their integrals along the
+segments are at most $\tfrac12 d^{-.15}$ with high
+probability. The failure bound on $\Gcal$ is at most
+$C(T+1)d^{-.45+.3}$. Likewise the higher part of
+the gradient at initialization has norm at most
+$d^{-.9}$ with high probability. Its change by time
+$j$ is at most $R d^{-.15}$ by integration on the
+segment. Since $R d^{-.15}=o(d^{-.8})$ in
+\eqref{eq:range}, adding back the low degrees proves
+\eqref{eq:pop}.
+\end{proof}

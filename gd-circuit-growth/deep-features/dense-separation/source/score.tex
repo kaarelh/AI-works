@@ -1,0 +1,91 @@
+\section{Separating two counts with powers of a matrix}
+
+\begin{lemma}\label{lem:gap}
+For all sufficiently large $d$, $g$ is a function of
+$(S,u)$ with values in $[1/2,2]$. Distinct pairs have
+scores at distance at least $c d^{-7/2}$ for a numerical
+constant $c>0$.
+\end{lemma}
+\begin{proof}
+Using the true order and orientations for the calculation,
+let $Q$ be the symmetric matrix with zero diagonal obtained
+by placing the four coefficients in \eqref{eq:switch}
+in both directions on each four-cycle, and ones in both
+directions of the remaining pair. Then
+\[
+   x^\top Q x=2(S+u),\qquad
+   Q^2=\diag(\tfrac12 I_{4k},I_2).
+\]
+The first identity is direct. For the second, two paths
+around the cycle between opposite vertices have opposite
+signs. From \eqref{eq:mean}--\eqref{eq:tiny},
+\begin{equation}\label{eq:M}
+       M=\mu I+b Q+E,\qquad \|E\|_{\op}\le C e^{-c\sqrt k}.
+\end{equation}
+Indeed only degree-one block terms contribute to degree two
+in the raw bits, and all other mixed second moments vanish.
+The mean $\mu$ and coefficient $b$ here are those of $B(R)$.
+
+Exactly, the score is invariant under all signed coordinate
+permutations preserving the label. This follows by changing
+variables in \eqref{eq:feature1}--\eqref{eq:score}. The group
+preserving the individual four-bit gate acts transitively on
+each of its two fibers. To see this, use the four signed edge
+products around the cycle. Their product is $-1$. For a
+positive output there is just one negative edge product,
+and for a negative output just one positive one. A rotation
+can place this exceptional edge anywhere. It lifts to a signed
+coordinate permutation since the product of edge signs is
+unchanged: choose the coordinate signs successively around
+the cycle. For identical edge products the two assignments
+differ by simultaneous reversal, also allowed. Permuting
+blocks, and reversing both signs of the simple pair, proves
+the claimed dependence on just $(S,u)$.
+
+We now calculate the gap. Since $|\phi'|\le 2$, replacing
+$h_2$ by $h_1$ in \eqref{eq:score} costs at most
+$4T^2\beta d\,\E|Z|=o(d^{-7/2})$ uniformly. Also
+$0\le\phi(t)\le t^2$ and $|\phi(t)-t^2|\le C t^4$.
+The $j$th absolute moment of $w_1^\top x$ is at most
+$C_j(\kappa\sqrt d)^j$ for fixed $j$, by \eqref{eq:M}.
+Replacing the two activations by squares thus costs at
+most $CT\kappa^6 d^3=o(d^{-7/2})$ by Cauchy--Schwarz.
+Taking Gaussian fourth moments gives, uniformly in $x$,
+\begin{equation}\label{eq:wick}
+ g(x)=\frac{p^5}{d^2}\left[
+        \tr(M^3)\,x^\top M^2 x+2x^\top M^5 x\right]
+                         +o(d^{-7/2}).
+\end{equation}
+Indeed after integrating $X$ the two Gaussian quadratic
+forms are $G^\top M^3G$ and $(G^\top Mx)^2$.
+Also $\E Z^4=3$. The error matrix in \eqref{eq:M} may now
+be dropped at exponentially small cost in $\sqrt k$.
+
+The first term of \eqref{eq:wick} is $1+o(1)$ uniformly,
+since $p\mu\to1$ and $b/\mu=O(k^{-1/2})$.
+The second term tends to zero. To check the smaller changes
+between inputs, write $M_0=\mu I+bQ$. Up to a common
+additive constant the expression in square brackets is
+\begin{equation}\label{eq:break}
+       2c_{1/2} S+2c_1 u,\qquad
+ c_v=2\mu b\,\tr(M_0^3)
+             +2(5\mu^4 b+10\mu^2 b^3 v+b^5v^2).
+\end{equation}
+This uses $Q^2=vI$ on each kind of block. Now
+$c_{1/2}\asymp d p^{-5} k^{-1/2}$, while
+\[
+               c_1-c_{1/2}=10\mu^2 b^3+\tfrac32 b^5
+                      \asymp p^{-5} k^{-3/2}.
+\]
+If $S+u$ changes, the first of these scales dominates
+since $u$ changes by at most two. If it does not,
+the second scale resolves the two possibilities.
+Multiplying by $p^5/d^2$ proves the lemma.
+\end{proof}
+
+This calculation gives a reason for choosing two different
+kinds of pairs of interacting bits. Both yield a balanced
+sign of raw degree two. The original rotation-invariant
+kernel cannot tell the block types apart in the low-degree
+signal. Their different squared matrices lead to different
+coefficients in \eqref{eq:break}.

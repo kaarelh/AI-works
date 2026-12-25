@@ -1,0 +1,133 @@
+\section{What is encoded by a tie indicator?}\label{sec:ties}
+
+For a function $h$ on signs define
+\[
+      h_j(x)=\sum_{|S|=j}\widehat h(S)\prod_{i\in S}x_i,
+       \qquad \N_z h(x)=\sum_{j=0}^d z^j h_j(x).
+\]
+Here $\widehat h(S)$ is the correlation with the
+indicated bit product. For $0\le z\le1$ this is
+the expected value after independently flipping
+each bit with probability $(1-z)/2$. The polynomial
+is multiplicative on functions of disjoint inputs.
+
+\begin{theorem}[Recovering a vote product]\label{thm:tie}
+In one bank let $M$ indicate a tie among $k$ arbitrary
+balanced gates of arity at most $q$ on disjoint
+bits. There exists $J=J(q)$ such that the numbers
+$M_0(x),\ldots,M_J(x)$ determine the entire polynomial
+$\N_z M(x)$ at every input. Different polynomials
+within a bank differ in those numbers by at least
+an inverse polynomial in $k$. Moreover the absolute
+sum and the product of all the votes are determined
+by the polynomial except on a set of measure
+$e^{-\Omega_q(k)}$. The latter conclusion holds
+everywhere if every vote can be changed at every
+input by flipping one of its bits.
+\end{theorem}
+
+\begin{proof}
+The common coefficient on $l$ specified vote variables
+in the multilinear expansion of a tie is zero for
+odd $l$. For $l=2r$ it is
+\[
+       p_k\frac{(-1)^r(2r-1)!!}
+                  {(k-1)(k-3)\cdots(k-2r+1)},
+          \qquad p_k=2^{-k}\binom{k}{k/2}.
+\]
+Indeed under the tie condition multiply the zero
+sum by $2r-1$ distinct votes and take expectations.
+This gives the ratio $-(2r-1)/(k-2r+1)$ between
+consecutive even moments. The empty ratio is one.
+None of these denominators vanish at an even $k$,
+even for formal indices $2r>k$.
+
+Substitute $\N_z g_i(x)$ for each local vote $g_i$
+in this multilinear expansion. Each substitution has
+zero constant term. A local truth table together
+with an input to it has only a bounded number of
+possibilities depending on $q$. Use variables for
+the counts of each of these types. At any fixed
+degree $j$, only choices of at most $j$ votes
+contribute. The numbers of ways to choose them by
+type are products of binomial coefficients with
+fixed lower arguments, hence polynomials in the
+counts. Thus $M_j/p_k$ is a rational function in
+a fixed number of variables with rational coefficients
+and the indicated nonvanishing denominators. This
+description is valid even when there are too few
+votes to make a specified choice, since its binomial
+count vanishes.
+
+For two lists of counts at the same $k$, clear
+denominators in their difference at each degree.
+The resulting polynomials generate an ideal in
+a polynomial ring with finitely many variables.
+By the Hilbert basis theorem~\cite{algebra} a
+finite initial segment already generates the ideal.
+Thus equality through a fixed $J$ forces equality
+at every degree. Each nonzero difference through
+that cutoff is at least inverse polynomial, since
+the cleared expressions have fixed rational
+coefficients evaluated at integers, the denominators
+are polynomially bounded and $p_k\asymp k^{-1/2}$.
+The identical argument applies to the sum of
+the profiles of two banks of size $k$. Increase
+$J$ to cover this case. The argument parallels the
+one for majority rules in~\cite{majority}.
+
+To read distance, substitute $z=1-2p$ in $\N_z M(x)$.
+The order of vanishing at $p=0$ is precisely the
+Hamming distance $a$ to the nearest tie. In the
+sum over inputs giving a tie, all terms of least
+distance have positive leading coefficient.
+At least $|S|/2$ flips are needed if $S$ is the
+sum of the current votes. If that many majority-side
+votes each admit a single-bit change then
+$a=|S|/2$. In this case the product is
+$(-1)^{k/2+a}$.
+
+Every nonconstant vote has a cube edge between its
+two signs. A random input therefore has probability
+at least $2^{-q}$ of giving a specified sign and
+being changeable in one bit. Independence and
+Hoeffding's inequality give at least $2^{-q-1}k$
+such votes of each sign except with exponentially
+small probability. Also $|S|/2$ exceeds that
+threshold with exponentially small probability.
+This proves the claim.
+\end{proof}
+
+\paragraph{Two banks and a selector.}
+Write $U(z)$ for the noise polynomial of the
+selected bank's tie and $V(z)$ for the other.
+The polynomial of the selected tie indicator is
+\begin{equation}\label{eq:bank}
+                  \tfrac12(U+V)+\tfrac12 z^b(U-V),
+\end{equation}
+where $b$ is the number of bits in the selector
+product. If all gates in each bank have the same
+parity under negation, each polynomial $U,V$ is
+even by the expansion in even numbers of votes.
+For $b=1$ the even and odd terms therefore recover
+both polynomials. For arbitrary balanced gates
+use $b=J+1$ in the last group. Degrees through
+$J$ then give the entire sum by the proof above,
+after which the difference is recovered.
+In either case two different ordered pairs
+$(U,V)$ yield profiles in \eqref{eq:bank} differing
+at some degree through $J+b$ by at least an inverse
+polynomial. Indeed either the sum differs through
+$J$, or the sums agree entirely and the difference
+is detected through $J$ before the shift. For $b=1$
+use the even and odd separation. The rational
+coefficient bound applies to the fixed degrees
+of these combinations too.
+
+For a homogeneous bank of common degree $r$,
+$U(z)$ depends precisely on $|S|$. In fact the
+substitution for each local vote is just $z^r$
+times its sign, so the tie probability depends
+only on the absolute sum. Its coefficient at
+$2r$ equals $-p_k(S^2-k)/(2(k-1))$.
+This gives exact recovery on all inputs.

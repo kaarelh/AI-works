@@ -1,0 +1,153 @@
+\section{A vote from a reused Gaussian matrix}\label{sec:vote}
+
+We first analyze an idealized forward calculation after the
+signs of the local scores have been written into the bottom
+sites. Define
+\[
+      L_m=\gamma^2 M/m,\qquad m^{2/3}\le L_m\le 2m^{2/3}.
+\]
+Use at the bottom the vectors
+\begin{equation}\label{eq:ideal}
+                 \wt h_v=\phi(L_m G_v S_v(X_v)).
+\end{equation}
+Above them apply exactly the initial matrices $W_v^0$
+and the activation, obtaining $\wt z_v,\wt h_v$.
+Let
+\[
+    y_v=o_v g_v,\qquad e_v=G_v/\|G_v\|_2,\qquad
+    a_v=\sgn(G_v)
+\]
+where the sign of a vector is taken coordinatewise.
+The $G_v$ are nonzero almost surely. We have
+$y_v=\Maj(y_{v1},\ldots,y_{vq})$ above the bottom by
+the definition of the orientations.
+
+\begin{lemma}\label{lem:vote}
+For some fixed $\eps_0>0$ depending only on $q$,
+and $B$ sufficiently large in terms of $q$, with high
+probability the ideal calculation satisfies on the
+whole cube
+\begin{align}
+       \|\wt h_v-a_v y_v\|_{\rms}&\le\eps_0
+                                    &&(v\ne\emptyset), \label{eq:close}\\
+       y_\emptyset\,\wt z_\emptyset&\ge c_q\sqrt m,\nonumber\\
+       y_v\,e_v^\top\wt h_v&\ge c_q\sqrt{m_p}
+                                 &&(v\text{ of depth }p>0) \nonumber
+\end{align}
+with a constant $c_q>0$.
+\end{lemma}
+
+\begin{proof}
+Generate the initial upper matrices from the root
+down. At a site $v$ of depth $p<H$, given the already
+determined $G_v$, put $k=m_{p+1}$. For each child
+generate $G_{vi}$ with independent centered normal
+entries of variance $\|G_v\|_2^2/(q k)$. Then set
+\begin{equation}\label{eq:split}
+     W_{v,i}^0=e_v\frac{G_{vi}^\top}{\|G_v\|_2}
+                  +(I-e_v e_v^\top) Z_{v,i},
+\end{equation}
+where $Z_{v,i}$ has independent $N(0,1/(q k))$
+entries. All draws use independent new randomness.
+Equation \eqref{eq:split} is the orthogonal Gaussian
+decomposition into the observed projection and its
+complement. The conditional distribution of the matrix
+is the required initialization regardless of $G_v$.
+Also $(W_{v,i}^0)^\top G_v=G_{vi}$.
+In this construction we may first generate all the
+$G$'s, then all the independent $Z$'s. The bottom
+feature weights and the sample are independent of them.
+
+Write $b=\E|N(0,1)|=\sqrt{2/\pi}$. Choose
+$\eps_0>0$ so small that $3q\eps_0<b/4$.
+The following events hold together with high probability
+for all edges, by ordinary concentration of Gaussian
+norms and absolute values conditional on the parent:
+\begin{equation}\label{eq:G}
+  \frac1{2\sqrt q}\le \frac{\|G_{vi}\|_2}{\|G_v\|_2}
+       \le\frac2{\sqrt q},
+       \qquad
+  \left|\frac{\|G_{vi}\|_1}{\|G_v\|_2\sqrt{k/q}}-b\right|
+       \le \eps_0 .
+\end{equation}
+In particular every $\|G_v\|_2$ is at least $C_d^{-1}$.
+For any nonroot $v$ of depth $p$, all but a fraction
+$\eps_0^2/40$ of the rows satisfy
+$|e_{v,i}|\ge a/\sqrt{m_p}$ for a sufficiently small
+constant $a>0$. Indeed the normalized direction is
+uniform on the sphere. Use the upper bound on the
+Gaussian norm and a binomial estimate on the
+coordinates of magnitude below $2a$ before normalization.
+Also \eqref{eq:G} gives
+$\|e_v\|_1\ge (b-\eps_0)\sqrt{m_p}/2$.
+
+At the bottom, $S_v(X_v)$ has sign $y_v$ and is bounded
+away from zero by an inverse polynomial in $d$ on the
+event of Lemma~\ref{lem:score}. On the indicated rows
+the argument of $\phi$ in \eqref{eq:ideal} has
+magnitude at least
+\[
+                m^{2/3} C_d^{-1}/\sqrt{m_H}
+                                 \ge C_d^{-1} m^{1/6} .
+\]
+It therefore gives the desired sign up to $\eps_0/2$
+for large enough polynomial $m$. The remaining entries
+cost at most two each. This proves \eqref{eq:close}
+at the bottom.
+
+Suppose now \eqref{eq:close} holds for all children
+of $v$. By Cauchy--Schwarz and \eqref{eq:G},
+\[
+   \frac{G_{vi}^\top\wt h_{vi}}{\|G_v\|_2}
+         =\sqrt{k/q}\,(b\,y_{vi}+\xi_i),\qquad
+                             |\xi_i|\le 3\eps_0 .
+\]
+The sum over children, denoted $D_v$, has
+$y_v D_v\ge (b/2)\sqrt{k/q}$ by the unit vote
+margin. Thus
+\begin{equation}\label{eq:aligned}
+ \wt z_v=e_v D_v+N_v,\qquad
+       N_v=(I-e_v e_v^\top)\sum_{i=1}^q Z_{v,i}\wt h_{vi}.
+\end{equation}
+In particular the root has $N_\emptyset=0$ and
+$e_\emptyset=1$, giving the required root margin.
+
+For all other sites the noise has RMS at most two
+simultaneously over all inputs with high probability.
+Indeed expose the $Z$ matrices from the bottom up,
+having fixed the $G$'s, sample and bottom features.
+The ideal child vectors depend only on those variables
+and on the previously exposed lower matrices.
+The $Z_{v,i}$ are still independent. For each input
+the conditional noise in \eqref{eq:aligned} is a
+projected Gaussian with covariance bounded by $I$
+since the child entries are bounded by one.
+Apply the chi-square tail and take a union bound
+over at most $2^d$ inputs at each site of width at
+least $m$. This argument does not condition on the
+success of any global operator norm events.
+
+Except on a fraction $\eps_0^2/40$ of rows we have
+$|N_{v,i}|\le D$ for a sufficiently large fixed
+$D$ by the RMS bound. On rows also having
+$|e_{v,i}|\ge a/\sqrt{m_p}$,
+\[
+             |e_{v,i} D_v|\ge (ab/2)\sqrt{B/q}.
+\]
+Choose $B$ large enough that after subtracting $D$,
+an argument of this magnitude gives either activation
+within $\eps_0/2$ of the corresponding sign. The squared
+RMS error is then at most
+$\eps_0^2/4+4\cdot 2\eps_0^2/40<\eps_0^2$.
+This closes the induction. Finally,
+$y_v e_v^\top\wt h_v\ge\|e_v\|_1-\eps_0\sqrt{m_p}$
+by Cauchy--Schwarz. This is the claimed decoding
+margin.
+\end{proof}
+
+The conditioning in this proof uses the ideal bottom
+scores, which have no dependence on the upper weights
+except through the explicit $G_v$ in \eqref{eq:ideal}.
+For the actual step the residual and all derivative
+multipliers create additional dependence. We now bound
+their effect at the level of the resulting features.

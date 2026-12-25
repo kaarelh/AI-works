@@ -1,0 +1,158 @@
+\section{The finite network on one training sample}
+\label{sec:training}
+
+\begin{proof}[Proof of Proposition~\ref{prop:learn}]
+Use $\langle a,c\rangle_m=a^\top c/m$ and the corresponding
+RMS norm, also for arrays of rows with Euclidean row norms.
+Let $V=B/m$, with the usual operator norm, and write
+$u\otimes v=uv^\top/m$, of norm $\|u\|_m\|v\|_m$.
+Use superscript zero for the initialization. Set
+\[
+  D_i=\one_{\{a_i^0>0\}},\qquad
+  \Psi_i(x)=\phi(a_i^0+c_i^0 D_i s_v(x)),\quad
+  q^0=c^0+\mu\phi(a^0),\qquad\mu=\E f .
+\]
+Compare the actual training after the first step with
+linear regression on $\Psi$ starting from $q^0$. Use
+$\alpha=1/1000$ and define
+\[
+       q^{j+1}=q^j+\alpha\E_n[
+                   (f-\langle q^j,\Psi\rangle_m)\Psi].
+\]
+The empirical means $\E_n$ always use the original sample.
+Below, $O_*$ suppresses fixed polynomials in $d$ and
+$1/\delta$, and in the later comparison also in the
+prescribed step count $t$. We can split the failure budget
+into a fixed number of smaller budgets.
+
+\paragraph{First update.}
+Except on an event of small probability, the initialized
+row RMS norms of $W,\beta,a,c$ are at most two, the
+empirical fourth moment of $c^0$ is at most ten and
+$\|V^0\|_{\op}\le10/\sqrt m$. Use Gaussian moments
+and a net on the unit spheres. Uniformly on the cube
+$\|h^0(x)\|_m=O_*(1)$, giving
+\[
+    \|H^0(x)-\phi(a^0)\|_m=O_*(m^{-1/2}),\qquad
+    |F^0(x)|=O_*(m^{-1/2})
+\]
+by the second moment of $\langle c^0,\phi(a^0)\rangle_m$.
+For $D^0(x)=\phi'(a^0+V^0h^0(x))$,
+\[
+          \|c^0\odot(D^0(x)-D)\|_m=O_*(m^{-1/16}),
+\]
+where $\odot$ denotes entrywise multiplication. Indeed
+the fraction with $|a_i^0|\le m^{-1/4}$ is $O_*(m^{-1/4})$
+by Gaussian anti-concentration and Markov's inequality.
+The fraction with perturbation exceeding this threshold
+is $O_*(m^{-1/2})$, so the fourth moment suffices.
+
+Write $e=f-F$, $D(x)=\phi'(a+Vh(x))$ during training
+and $k=c\odot D(x)$. At the first step the increments
+of $c,a,V$ are respectively
+\[
+         \E_n[eH],\qquad \E_n[e k],\qquad
+                              \E_n[e\,k\otimes h] .
+\]
+The increments of $(W,\beta)$ are the empirical averages
+of
+\[
+       e\,\big(\phi'(Wx+\beta)\odot V^\top k\big)(x,1)^\top .
+\]
+These last increments are $O_*(m^{-1/2})$ in row RMS.
+Put $\zeta=m^{-1/16}+n^{-1/2}$. The preceding estimates give
+\begin{align*}
+     c^1&=q^0+O_*(\zeta),&
+     a^1&=a^0+\mu(c^0\odot D)+O_*(\zeta),\\
+     V^1&=(c^0\odot D)\otimes \E[f h^0]+O_*(\zeta).
+\end{align*}
+The errors are in RMS or operator norm respectively.
+Indeed after the replacements only $f$ and $fh^0$ need
+empirical estimates. The expected squared RMS error
+of the latter conditional on initialization is at most
+$\sup_x\|h^0(x)\|_m^2/n$. Use Markov's inequality.
+
+Uniformly for all pairs of inputs we have
+$\langle h^0(x),h^0(y)\rangle_m=K_v(x^\top y/d)+O_*(m^{-1/4})$.
+This follows by truncating each Gaussian field at
+$m^{1/16}$ times a sufficiently large polynomial in $d,1/\delta$,
+then applying Gaussian tails and Hoeffding's inequality
+to the independent rows, with a union bound over $4^d$
+pairs. Applying $V^1$ to $h^1(x)$ now gives
+$\|H^1(x)-\Psi(x)\|_m=O_*(\zeta)$ by Lipschitz continuity.
+
+\paragraph{Later updates.}
+Uniformly $\|\Psi(x)\|_m\le7$ since $|K_v|\le3/2$.
+The comparison update is nonexpansive since its
+linear part is identity minus $\alpha$ times a positive
+operator of norm at most $49$. Hence
+$\|q^j\|_m\le4+7\alpha j$.
+At later steps the hidden updates have the formulas
+above divided by $m$ for $a,W,\beta$ and $m^2$ for $V$.
+Work while the hidden arrays stay within one of their
+values after step one in the indicated norms and
+$\|c^{1+j}-q^j\|_m\le1$. The norms of all hidden
+activations and all predictions are then $O_*(1)$,
+and every hidden update costs $O_*(1/m)$ at most.
+Summing and using Lipschitz continuity, the features
+stay within $O_*(\zeta)$ of $\Psi$ through $t$ further
+steps. The actual readout step at $c^{1+j}$ therefore
+differs from the comparison map applied at that point
+by $O_*(\zeta)$. Nonexpansiveness adds those errors
+to the initial discrepancy. At sufficiently large
+polynomial sizes all stopping conditions are avoided,
+and the actual predictions are uniformly within
+$O_*(\zeta)$ of $\langle q^j,\Psi\rangle_m$.
+
+\paragraph{A cheap fit on the learned layer.}
+Linearly interpolate the label on the distinct attained
+scores, with constant extensions to $[-3,3]$. The
+result has Lipschitz constant at most $2P(d)$ by
+hypothesis and is bounded by one. Interpolate it again
+on a grid of mesh at most $\eps/(32(1+P(d)))$.
+The uniform change is at most $\eps/8$ and the result
+is affine plus a polynomial number of hinges, with
+polynomial total absolute coefficient. At negative
+knots $u$ use $(s-u)_+$, and at positive knots
+$(u-s)_+$, adjusting the affine part. Divide those
+hinges by four and realize the affine part using
+$1$ and $(1+s/4)_+$. Thus only features $(a+cs)_+$
+with $0\le a\le1$, $|c|\le1$ are needed. For a knot
+at zero approximate from $a>0$.
+
+For any small inverse-polynomial $\eta$, Gaussian density
+and binomial concentration supply at least $c_*\eta^2m$
+initial pairs within $\eta$ of each desired pair and
+with $a_i^0>0$, at polynomial widths. Replace each feature
+by its average over those pairs, changing it by at most
+$4\eta$ and using readout RMS at most $1/(\sqrt{c_*}\eta)$
+per unit of coefficient. Choose $\eta$ small enough
+that the resulting comparison vector $q$ has uniform
+prediction error below $\eps/4$ and polynomial RMS.
+
+For the comparison iteration the empirical mean squared
+error after $t$ steps is at most the empirical error of
+$q$ plus $\|q^0-q\|_m^2/(\alpha t)$. Use convexity
+and the descent inequality for half squared error,
+telescope squared distance to $q$ and apply monotonicity.
+A polynomial $t$ therefore gives empirical MSE below
+$\eps^2/8$. The empirical and population MSEs agree
+within $\eps^2/8$ over the full ball of radius
+$4+7\alpha t$ at sufficiently large polynomial sample
+sizes. Indeed condition on initialization and take
+second moments of the sample averages of $f\Psi$
+and $\Psi\otimes\Psi$ in RMS and Hilbert--Schmidt
+norms, respectively, then use Cauchy--Schwarz.
+This gives test RMS below $\eps/2$. The prediction
+comparison at accuracy $\eps/2$ proves the claim.
+\end{proof}
+
+\paragraph{What remains.}
+The learned score has high numerical precision and
+the output fit can require very many units. It would
+be useful to bound the necessary degree cutoff for
+other explicit gates and determine how much precision
+the optimizer actually needs. The proof does not
+show that the first layer learns the locations of
+the local gates, or that ordinary training at a small
+common learning rate makes the same computation.

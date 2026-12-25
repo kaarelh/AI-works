@@ -1,0 +1,198 @@
+\section{Controlling a finite network}\label{sec:finite}
+
+Write $X=(U,X')$ and let $G_i$ be row $i$ of the initial input
+weights on the $d-k$ other bits. Use $A_i=a_i^0$ for the top
+Gaussian readouts. Put $\|\cdot\|_m$ for RMS over neurons, also for
+rows of vectors. The parameter norm is given by
+\begin{equation}\label{eq:norm}
+ \|\theta\|^2=\|W\|_m^2+\sum_l\|b_l\|_m^2
+       +\sum_{l=2}^H\|V_l\|_{\HS}^2+\|a\|_m^2+|c|^2 .
+\end{equation}
+Here the Hilbert--Schmidt norm is the ordinary Frobenius norm.
+We use the same letters $b_l,a,c$ at finite width as in the
+reference equations, distinguishing the latter by context.
+Let $J_\theta$ map parameter perturbations to changes in the
+sample scores by the derivative, with empirical RMS on the sample.
+Then the prescribed updates are precisely $\theta^+=\theta+
+D J_\theta^*(Y-F_\theta)$, where $D$ multiplies each block by
+its rate in our convention. In particular a rate $\eta$ on
+$B_l$ gives
+\begin{equation}\label{eq:finiteupdate}
+       \Delta V_l=\frac{\eta}{m}
+           \E_n[(Y-F_\theta)k_l h_{l-1}^\top].
+\end{equation}
+Here and below the finite backward signals are
+\[
+ k_H=a\odot\phi'(z_H),\quad d_{l-1}=V_l^\top k_l,\quad
+ k_{l-1}=d_{l-1}\odot\phi'(z_{l-1}),
+\]
+where $\odot$ denotes componentwise multiplication.
+The updates for $W,b_l,a,c$ are the corresponding averages
+of residual times $k_1 X^\top,k_l,h_H,1$, respectively.
+
+\paragraph{Embedding the reference parameters.}
+At every step use the reference equations with the same rates.
+Define $\btheta$ by
+\begin{align*}
+  \bar W_i &=(w,qG_i),\qquad \bar b_{1,i}=b,\qquad
+                \bar a_i=a(A_i),\qquad \bar c=c,\\
+  \bar V_{l,ij}&=V_{l,ij}^0+v_l/m,\qquad
+              \bar b_{l,i}=b_l\quad(2\le l<H),\\
+  \bar V_{H,ij}&=V_{H,ij}^0+v_H(A_i)/m,\qquad
+              \bar b_{H,i}=b_H(A_i).
+\end{align*}
+The original $V_l^0$ terms can have nonvanishing Frobenius norm
+but have small operator norm. We retain them throughout.
+Put $M=100\sqrt{\log d}$. In this section and the next, $C$
+denotes positive constants independent of $d,m,n$ and time that
+can change between occurrences.
+
+\begin{lemma}[Accuracy at the reference]\label{lem:embedded}
+For either schedule and $\alpha\le1/100$, the following hold
+with probability tending to one simultaneously through $T+N$.
+\begin{enumerate}
+\item The reference parameter norm is bounded by $C$, each column
+of every $\bar V_l$ has norm at most $C/\sqrt m$, and
+$\|(1+|A_i|)\ind_{\{|A_i|>M\}}\|_m\le d^{-20}$.
+The empirical fourth moment of every projection $v^\top X$
+is at most $C\|v\|^4$.
+\item $\|F_{\btheta}-P\|_\infty\le d^{-1/2}$ on the entire cube.
+\item With $s_t=1$ in the first stage and $s_t=s$ in the second,
+\begin{equation}\label{eq:local}
+ \|\btheta_{t+1}-\btheta_t-
+     D_t J_{\btheta_t}^*(Y-F_{\btheta_t})\|
+        \le C s_t d^{-1/8}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Gaussian moments and concentration give the stated norm bounds
+by Lemma~\ref{lem:fit}, including the tail bound by Markov's
+inequality. In particular $\|V_l^0\|_{\op}\le C/\sqrt m$
+by a sphere net and the Gaussian tail, which also bounds every
+column. For the sample fourth moment use the population bound
+$3\|v\|^4$ and a fixed fine net on the unit sphere.
+Hoeffding's inequality applies since each fourth power is at most
+$d^2$ for unit vectors, and $n\ge d^{10}$. Extend the net bound by
+the triangle inequality in empirical $L^4$.
+
+At the reference parameters the average of the first activations
+differs from $Q_q(b+w^\top U)$ by $O(1/d)$ uniformly over the
+cube. Indeed, for fixed input their Gaussian expectation uses
+noise standard deviation $q\sqrt{1-k/d}$ instead of $q$, costing
+$O(1/d)$ by Lipschitz continuity. Hoeffding at tolerance $1/d$
+and a union bound over the $2^d$ inputs and times suffice.
+This bound propagates through the remaining activations in row
+RMS. At each layer the physical initial matrix costs only
+$O(1/\sqrt m)$ and the added rank-one matrix acts by the
+previous row mean times a vector of bounded RMS.
+At the top layer also replace the average over $A_i$ of
+$a h_H$ by its expectation. This costs at most $1/d$ with high
+probability, by variance $O(1/m)$ and a union bound over only
+the $2^k$ latent inputs and times, since this last average uses
+the scalar reference functions. This proves part 2.
+
+For gradients, the analogous row RMS error going backwards is
+$O(M/d)$ uniformly over inputs. At the top use the bounded
+derivative and split $|A_i|$ at $M$ when multiplying by
+$\bar a_i$. For $d_{H-1}$ replace the average of $v_H k_H$
+at the scalar reference by its expectation, again by variance
+and a union bound since the fourth Gaussian moment is finite.
+At all lower layers the comparison uses bounded scalar coefficients
+and derivatives. At layer one the comparison is to
+\[
+  d_1(U)\phi'(b+w^\top U+qG_i^\top X'),
+\]
+where $d_1(U)$ comes from the scalar calculation. We do
+\emph{not} replace the individual noisy derivative by its mean
+inside a sample gradient. These forward and backward errors give
+$O(M/d)$ error in the unscaled empirical gradients in norm
+\eqref{eq:norm}. For $W$ use the empirical covariance bound
+to average errors times $X$, and for~\eqref{eq:finiteupdate}
+use $\|uv^\top/m\|_{\HS}=\|u\|_m\|v\|_m$.
+The resulting expressions involve reference functions independent
+of the sample. Replacing their empirical means by population
+means costs at most $d^{-1}$ in norm simultaneously with high
+probability. The expected squared errors are $O(d/n)$ or smaller
+by the norm and moment bounds and $\|X\|^2=d$.
+
+The remaining task is to average first-layer features and
+derivatives against the nuisance bits $X'$. We give details of
+a Gaussian replacement estimate used also in~\cite{trees}.
+For $G\sim\N(0,I_p/p)$, $p=d-k$, and independent uniform signs $x$,
+let $u$ be bounded with bounded derivative. In RMS over $G$,
+\begin{align*}
+ \E_x u(G^\top x)&=\E_Z u(Z)+O(p^{-1/4}),\\
+ \E_x[x u(G^\top x)]&=G\,\E_Z[Z u(Z)]+O(p^{-1/4}),
+\end{align*}
+where the second error is Euclidean. Indeed for independent $x,x'$
+the two Gaussian arguments have correlation $\xi=x^\top x'/p$.
+After subtracting the mean the Gaussian covariance is bounded
+by $\E[u^2]|\xi|$, by the Hermite expansion. After subtracting
+the linear Hermite term too the bound is $\E[u^2]\xi^2$.
+The squared vector error is at most
+$p\E[u^2]\E|\xi|^3=O(p^{-1/2})$ and the linear term gives the
+displayed vector exactly. Replacing $G$ by
+$\sqrt{1-k/d}\,G$ changes the two right sides as needed by
+$O(1/d)$ in RMS using the derivative bound and Gaussian moments.
+
+Apply these estimates per latent input and row to $\phi$ and
+$\phi'$ with the appropriate bounded shifts and scales.
+In~\eqref{eq:finiteupdate} at $l=2$ the first-layer activations
+are replaced by $Q_q$ after averaging, and the first bias and
+latent input updates use $Q_q'$. The nuisance-vector update uses
+$G_i \E_Z[Z\phi'(b+w^\top U+qZ)]$ times $r d_1$, giving exactly
+the reference change of $qG_i$. Thus the expected squared
+remaining norm error before rate factors is $O(d^{-1/2})$.
+For the outer products the independent top arrays have bounded
+second moments. Markov at norm tolerance $d^{-1/8}$ and a union
+bound over $O(1+d^{1/100})$ steps prove~\eqref{eq:local}.
+All population comparisons concerned fixed reference trajectories,
+so repeated use of the same sample causes no conditioning problem.
+\end{proof}
+
+\begin{lemma}[Staying close]\label{lem:close}
+On the events above and with initial norm error at most $d^{-1/8}$
+(which holds with high probability), write $e_t=\|\theta_t-\btheta_t\|$.
+As long as $e_t\le1$,
+\begin{equation}\label{eq:rec}
+ e_{t+1}\le
+ \left(1+C s_t[1+M\|Y-P_t\|_\infty]\right)e_t
+               +C s_t d^{-1/8}.
+\end{equation}
+The test and sample RMS differences of the scores are at most
+$C e_t$ relative to $F_{\btheta_t}$.
+\end{lemma}
+\begin{proof}
+The initial difference is from the $k$ latent input coordinates,
+with expected squared norm $k/d$. On bounded parameter sets the
+forward map is Lipschitz in population and empirical RMS with
+bounded constant, by the covariance bound, bounded matrix
+operator norms and $|\phi|,|\phi'|\le1$. This also gives a bounded
+operator norm for $J_\theta$.
+For the backward pass, the row and empirical RMS error on $k_H$
+is at most $C M e_t+C d^{-20}$ by the tail split at $M$.
+At each lower layer $\bar d_l$ computed at the embedded parameters
+is bounded entrywise over all inputs. In fact the matrix columns
+are bounded by $C/\sqrt m$ in Euclidean norm, and the backward
+signals have bounded row RMS. Thus replacing the activation
+derivative in the product with $\bar d_l$ costs at most $C e_t$,
+and the other errors propagate by bounded operator norms.
+This gives $C M e_t+C d^{-20}$ through all layers.
+
+Apply the finite gradient formulas with the same scalar residual
+$Y-F_{\btheta_t}$ at both sets of parameters. The difference
+is at most $C(M e_t+d^{-20})\|Y-F_{\btheta_t}\|_\infty$
+in parameter norm, again by the covariance bound and the
+outer-product identity. The change of residual costs $C e_t$
+by the bound on $J_\theta$. Combining with
+Lemma~\ref{lem:embedded} proves~\eqref{eq:rec}.
+\end{proof}
+
+\paragraph{The slower schedule.}
+Its total $\sum s_t$ is $T+(\log d)^{1/4}$. Since the residual is
+bounded, the product of the factors in~\eqref{eq:rec} is at most
+$\exp(O((\log d)^{3/4}))=d^{o(1)}$. Thus the norm error stays
+below $d^{-1/10}$, closing the induction. The reference fit tends
+to $p$ by Lemma~\ref{lem:fit}. This proves part 1 of the theorem.

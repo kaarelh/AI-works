@@ -1,0 +1,278 @@
+\section{All sample sizes and independent label noise}
+\label{sec:all}
+
+Now allow observed labels $Y^{\rm obs}$ formed by
+independently flipping each clean label with a common
+probability $\epsilon\in[0,\epsilon_0]$ for a fixed
+$\epsilon_0<1/2$. Only the training labels change.
+Use
+\[
+            \xi=1-2\epsilon,\qquad T=n\xi^2 r^2
+\]
+in \eqref{eq:pv} and the threshold variables of
+Corollary~\ref{cor:homogeneous}. The multiplicities
+$\nu_v$ in those formulas are unchanged. Continue to evaluate
+both errors and $\A$ against the clean teacher.
+
+\begin{theorem}\label{thm:all}
+At the same widths as in Theorem~\ref{thm:main},
+for \emph{every} sequence of positive sample sizes,
+\eqref{eq:whole} and \eqref{eq:test} hold with this
+$T$, as do the numerical bound on $\A$ up to
+unconditional probability $o(1)$ and both limits
+in Corollary~\ref{cor:homogeneous}. In particular
+bounded $T$ gives test sign error tending to one half
+in probability and $\PP(\A)\to0$.
+
+For $n/\mu^{2H}\to\infty$, \eqref{eq:mse} also
+holds. For $n=o(d)$ the numerical conclusion we
+give is
+\[
+       \MSE=1+\E_X[(F^1)^2]+o_{\PP}(1).
+\]
+In particular these very small samples cannot give
+a fixed improvement in MSE over predicting zero.
+\end{theorem}
+
+The two sample ranges for numerical error overlap
+since $\mu^{2H}=o(d)$ by $q\rho^2<1$. The argument
+for small samples also gives a limitation for
+arbitrary learning algorithms averaged over the
+possible bottom signs.
+
+\subsection{The changes for noise and bounded signal}
+
+When $T\to\infty$, use $Y^{\rm obs}$ in all training
+averages in Sections~\ref{sec:transfer}--\ref{sec:global}.
+In Section~\ref{sec:rare} replace $r$ by $\xi r$.
+Indeed $\E[Y^{\rm obs}\mid X_v]=\xi r t_v(X_v)$
+while $(Y^{\rm obs})^2=1$, so the second moments
+including the cross terms are unchanged. All bounds
+requiring $n\tau=o(1)$ in the range $T=O(H)$ still
+hold since $\xi$ is bounded below. The probability of reaching a site in the branching
+process and the factor bounding ambiguity remain
+$r$. The bound for the latter is still
+$C r q^H/\sqrt n$. This proves the claims for
+$T\to\infty$, including \eqref{eq:mse}. Such a
+sequence has $n/\mu^{2H}\to\infty$ automatically.
+
+Suppose $T$ stays bounded. Then $\min_v p_v$ stays
+bounded below by a positive constant. Here the
+$p_v$ of \eqref{eq:pv} need not approximate local
+probabilities and can even exceed one. The right
+sides in \eqref{eq:whole} and \eqref{eq:test} tend to
+zero and one half respectively, by \eqref{eq:mart}.
+We show the same for the actual quantities.
+
+First let $n/\mu^{2H}\to\infty$. At every site the
+probability of being wrong on one pair stays bounded
+below by a positive constant, and for two distinct
+sites these event indicators have covariance $o(1)$,
+uniformly. To see this, apply the central limit
+theorem to the four or eight signed score averages
+multiplied by $\sqrt n$. Their individual means are
+$\sqrt T\,c_{v,x}$ and hence bounded. The within-site
+second moment matrix of one observation is positive
+definite with uniform lower bound. Indeed it is
+one fourth of the product of the four-by-four kernel
+matrix on representatives with its transpose, up
+to conjugation by signs. That kernel has diagonal
+$a>3b$ and off-diagonal magnitudes $b$. The cross
+second moments between sites are zero, and centering
+affects entries by $O(r^2)$. Thus along any subsequence
+with converging means and fixed local gates the limit
+is a nondegenerate Gaussian with independent blocks.
+The central limit assertion follows also from the
+rectangle comparison in Section~\ref{sec:rare}
+without tilting. Since $\sqrt n\,\tau=o(1)$, the
+event at a site becomes the union of the four orthants
+with exactly one negative coordinate. It has positive
+limiting probability, and the boundaries have zero
+mass. Compactness of the means and finiteness of the
+gate list prove both uniform assertions.
+
+It follows by the variance bound that on any list
+of distinct sites whose size tends to infinity, the
+number wrong on one pair tends to infinity in
+probability. This applies to the independent random
+list $\B_H$ by \eqref{eq:mart}. Hence the right side
+of \eqref{eq:corr} tends to zero in probability over
+training, since the expected absolute product is at
+most $\E 2^{-N_1(\B_H)}\to0$. The unforced fraction
+of inputs still has expectation at most
+$C\mu^H/\sqrt n=o(1)$ by \eqref{eq:smallball}, whose
+binomial proof applies unchanged with $\xi r$.
+The actual sign error therefore tends to one half
+and MSE to two. In particular $\PP(\A)\to0$.
+
+It remains to handle $n=o(d)$. This suffices for all
+sequences by taking further subsequences with either
+$T\to\infty$ or bounded $T$ and, in the latter case,
+either $n/\mu^{2H}\to\infty$ or $n=O(\mu^{2H})$.
+
+\subsection{A bound for any learner with random bottom signs}
+
+Fix the gates $t_v$. For a sign vector $\sigma$ on
+the bottom sites let $Y_\sigma$ be the clean target
+using $\sigma_v t_v$ in place of $t_v$. Use
+$\ip{f}{g}=\E_X[fg]$ and $\|g\|_2^2=\ip gg$ for
+functions of a test input.
+
+\begin{proposition}\label{prop:cap}
+Let $\sigma$ be uniform and hidden. Any algorithm
+receiving $n=o(d)$ binary labels on independent inputs,
+returning a real predictor $G$, satisfies
+\[
+       \left|\left\langle Y_\sigma,
+               G/\|G\|_2\right\rangle\right|
+                      \longrightarrow 0
+                    \quad\text{in probability},
+\]
+with the quotient defined as zero when $G=0$.
+The probability includes $\sigma$, the data and
+algorithmic randomness. In particular the MSE is
+at least $1-o_{\PP}(1)$ and a sign-valued predictor
+has test error tending to one half. The learner
+may even know all the $t_v$.
+\end{proposition}
+\begin{proof}
+For independent uniform $\sigma,\sigma'$ write
+$C_H=\ip{Y_\sigma}{Y_{\sigma'}}$. The correlation
+recursion used in \eqref{eq:corr} now starts at
+independent signs $\sigma_v\sigma_v'$ and uses the
+update
+\[
+             L(c)=\sum_S \wh\Maj(S)^2\prod_{i\in S} c_i .
+\]
+For $|c_i|\le1$ we have
+$|L(c)|\le q^{-1}\sum_i|c_i|$. Indeed each product
+is bounded in absolute value by the mean absolute
+value over its nonempty set, and the weights are
+symmetric and sum to one.
+
+For a subtree of height $h$ write $C_h$ for its
+overlap by the same recursion. Then $\E C_h^2\to0$.
+To see this, $C_h$ is a weighted sum of distinct
+products of independent signs, with weights the
+probabilities of the terminal sets $\B_h$. Each
+terminal set uniquely determines all selections
+above it since a reached node always selects at
+least one child. Its probability is at most
+$\theta^h$ with $\theta=\max_S\wh\Maj(S)^2<1$,
+since there is at least one selection per level
+and majority has several nonzero coefficients.
+Orthogonality gives $\E C_h^2\le\theta^h$.
+
+For any fixed $\delta>0$, choose $h$ fixed so large
+that $\E|C_h|\le\delta/2$. Iterating the inequality
+for $L$ bounds $|C_H|$ by the average of the
+$q^{H-h}$ independent absolute overlaps of these
+subtrees. Hoeffding's inequality gives
+\begin{equation}\label{eq:exp}
+                   \PP(|C_H|>\delta)\le e^{-c_\delta d}
+\end{equation}
+for a positive constant $c_\delta$.
+
+Fix a deterministic predictor $g$ of norm one.
+If the set $E=\{\sigma:\ip{Y_\sigma}g>\delta\}$
+has probability $p>0$, the mean function of
+$Y_\sigma$ conditional on $E$ has norm at least
+$\delta$. Its squared norm equals the conditional
+expected overlap of two independent draws from
+that set. Hence
+\[
+           \delta^2\le\delta^2/2+
+                      e^{-c_{\delta^2/2}d}/p^2
+\]
+by \eqref{eq:exp}. The same argument for $-g$
+shows that the probability of absolute correlation
+above $\delta$ is exponentially small, uniformly
+over $g$.
+
+Condition now on the training inputs and the
+learner's random seed, independent of the hidden
+signs. There are at most $2^n$ possible predictors
+over the binary label strings, also in the noisy
+case. A union bound after normalization proves the
+claim. Minimizing squared error over scalar
+multiples of a unit predictor gives one minus its
+squared correlation, proving the MSE assertion.
+\end{proof}
+
+\subsection{Returning to each fixed teacher}
+
+For this network the distribution of test errors
+and correlations is the same for every choice of
+$\sigma$. Indeed replacing
+$X_v$ by $\sigma_v X_v$ simultaneously on the train
+and test cubes maps the teacher to $Y_\sigma$ by
+oddness. Negating the corresponding raw matrices
+$U_v$ when $\sigma_v=-1$ preserves the initialization
+law and all forward values under this input change.
+It also conjugates the simultaneous gradient step,
+since it is an orthogonal change of coordinates.
+The label flips may be coupled identically.
+Proposition~\ref{prop:cap} thus applies to every
+fixed teacher. Applying it to $F^1$ gives
+$\E_X[Y F^1]=o_{\PP}(1)$ since $|F^1|\le1$, proving
+the claimed numerical formula at $n=o(d)$.
+
+To apply the proposition to the sign predictor we
+verify the tie convention. With probability $1-o(1)$
+there are no exact zeros on any input. For tanh
+this follows from real analyticity and the scaling
+argument below. For hard tanh restrict to the initial
+event in Lemma~\ref{lem:transfer} that all initial
+preactivations of the $h_v$ lie strictly between
+$-1$ and $1$ on the cube. Fix any clipping branches
+for the raw feature banks at training time and for
+all post-update test activations. On each such piece
+the post-update root preactivation is polynomial
+in the initial matrices. We show the polynomial
+is nonzero, even if the branch formulas have to be
+evaluated outside the piece to check this fact.
+
+Replace every initial $W_v$ by $z W_v$, keeping the
+$U_v$ fixed, and use $H\ge2$. Initially $h_v^0$
+is of order $O(z^{H-p+1})$ at depth $p$ and its
+backward derivative is $O(z^p)$. Thus every update
+to a $W_v$ is $O(z^H)$ and the updates to $U_v$
+are $O(z^{H+1})$, by the gradient formula in the
+proof of Lemma~\ref{lem:transfer}. In particular
+the updated matrices have first-order term $zW_v$.
+If there is a saturated nonroot coordinate of
+$h_v^1$, let $p$ be the smallest depth of one.
+The coefficient of $z^p$ at the root is the sum
+of products of initial matrix entries over paths
+to those saturated coordinates of depth $p$, times
+their fixed signs. Each path gives a distinct
+monomial and the sum is nonzero. All unsaturated
+coordinates at that depth are $O(z)$.
+
+If none is saturated, the coefficient of $z^{H+1}$
+comes from all paths ending at a raw bank coordinate,
+weighted by $\gamma$ times its value at $z=0$.
+Each such value is either a fixed sign or a nonzero
+linear form in its row of $U_v$. Again the path
+monomials in the $W_v$ are distinct. For tanh the
+same expansion holds in this last case since its
+slope at zero is one, with coefficients using the
+nonzero functions $\tanh((U_v X_v)_i)$ instead.
+This proves nontriviality also in the analytic case.
+
+A nonzero polynomial or nontrivial real analytic
+function on Euclidean space has a zero set of
+Lebesgue measure zero. For the latter fact, slice
+along one coordinate. A fixed slice where the
+function is nontrivial in the other coordinates
+exists, so by induction almost every line in the
+slicing direction has a nontrivial restriction.
+Use isolated zeros on each such line and Fubini.
+The Gaussian initialization has a density, and
+there are only finitely many branch choices and
+test inputs. This proves the no-tie assertion.
+Applying Proposition~\ref{prop:cap} to the prediction
+sign with any fixed tie breaking now gives test
+error tending to one half, and therefore
+$\PP(\A)\to0$. This completes Theorem~\ref{thm:all}.
+\qed

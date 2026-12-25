@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The shallow cost of a recursive Boolean function},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\title{The shallow cost of a recursive Boolean function}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Apply a balanced Boolean gate of arity $q$ on disjoint groups
+of bits. Repeat on the resulting bits for $H$ levels. How
+expensive is it to approximate the result by a network with
+a single hidden layer? Write $I$ for the expected number of
+inputs to the gate whose individual reversal changes its
+answer. Except for signed parities, the answer at any fixed
+root mean squared error strictly between zero and one is
+$\exp(\Theta(I^H))$ in total output variation. The lower
+bound permits arbitrary incoming weights and arbitrary
+univariate activations, counting their variation only on
+the input cube. The upper bound already holds for thresholds.
+
+For ternary majority the exponent is $(3/2)^H$ on $3^H$
+bits. For other gates the exponent can approach the number
+of bits in power, even among trees whose wiring
+is learnable by gradient descent with nearly linear sample
+size. Allowing different gates at different levels gives an
+exponent linear in the number of bits.
+\end{abstract}
+
+\section{Measuring the cost of one hidden layer}
+
+A complete tree has $d=q^H$ leaves carrying independent
+uniform signs, one input bit at each leaf. Each internal node
+applies a fixed balanced gate $g:\{-1,1\}^q\to\{-1,1\}$
+to its children's outputs. Balanced means that both answers
+have probability $1/2$ under uniform independent inputs.
+Arbitrary permutations of the leaves and sign changes on
+the edges are allowed. Denote the resulting function by $f$.
+Number the levels from the bottom, with level one just
+above the leaves.
+
+For comparison consider a predictor
+\begin{equation}\label{eq:ridge}
+   h(x)=b+\sum_{j=1}^m a_j\phi_j(w_j^\top x),\qquad
+       V(h)=\sum_j|a_j|\,\TV_j(\phi_j).
+\end{equation}
+Here $V$ is a cost of the displayed representation. In
+increasing order of the distinct values of $w_j^\top x$
+on the cube, sum the absolute differences of successive
+activation values to get $\TV_j$. Thus even biases can be
+absorbed into the activations. For monotone activations
+with range in $[-1,1]$, each variation is at most two.
+A ReLU contributes at most $2|a_j|\|w_j\|_1$.
+Let $V_\eps(f)$ be the infimum of the cost
+over representations with $\|f-h\|_2\le\eps$, under uniform
+inputs. A constant predictor can achieve error one.
+
+Write $p_i=\Inf_i(g)$ for the probability that flipping
+bit $i$ changes the gate on a random input. Set $I=\sum_i p_i$.
+
+\begin{theorem}\label{thm:tree}
+Let the balanced gate $g$ be fixed, and suppose it is not
+a product of a subset of the inputs times a sign. For
+each fixed $0<\eps<1$,
+\[
+               \log V_\eps(f)=\Theta_{g,\eps}(I^H)
+                      \qquad(H\to\infty).
+\]
+The upper bound can use threshold, ReLU or tanh units,
+with at most $\exp(O_{g,\eps}(I^H))$ units and individually
+polynomially bounded parameters. For any sequence of
+signs and wiring, if $\log(1+V(h))=o(I^H)$ then
+$\|f-h\|_2^2\ge1-o(1)$.
+\end{theorem}
+
+A signed parity is a real exception. Iterating it still
+gives a signed parity and $O(d)$ threshold units suffice
+exactly by counting the positive inputs. Among balanced
+Boolean gates it is the only exception. This is a
+statement about approximation of values. A sign prediction
+may use an arbitrarily small margin, for which a lower
+bound on output variation need not imply a lower bound
+on the number of hidden units.
+
+The key to the lower bound is to expose all but one
+bit in each bottom gate. The remaining bits include a
+random subset that the circuit ignores completely.
+A ridge threshold, on the other hand, can only move a
+cut along one fixed ordering of the unexposed bits. The
+Fourier expansion tells us how much of the target needs
+many of those bits at once. The same expansion gives an
+upper bound without an extra factor $\log d$ in the exponent.
+
+\input{bound}
+\input{extensions}
+\begin{thebibliography}{9}
+\bibitem{od}
+R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\bibitem{wiring}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Gradient descent learns the gates and the wiring of
+a hidden Boolean tree}. Research manuscript.
+\end{thebibliography}
+\end{document}

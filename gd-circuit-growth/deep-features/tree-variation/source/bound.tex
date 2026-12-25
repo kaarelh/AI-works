@@ -1,0 +1,146 @@
+\section{The price of depending on many unexposed bits}
+
+Partition uniform inputs as $(X,Y)$ with $X$ consisting
+of $m_0$ bits. Use the orthonormal basis of products
+$\chi_S=\prod_{i\in S}X_i$ in $X$ and let $P$ project
+onto sets $S$ of size larger than $r$ in those bits only.
+There is no restriction on the degree in $Y$.
+We use the following estimate independently of the tree.
+
+\begin{lemma}\label{lem:cut}
+Let $f$ be Boolean. Suppose that, conditional on $Y$,
+$f(X,Y)$ depends on $X$ only through coordinates in
+a set $A(Y)$ with
+$\Pr(S\subseteq A(Y))\le p^{|S|}$ for every $S$, for some
+$0<p<1$. For each integer $r\ge0$ and $h$ in \eqref{eq:ridge},
+\begin{equation}\label{eq:low}
+   \|Pf\|_2\|f-h\|_2\ \ge\
+      \|Pf\|_2^2-(m_0+1)\,p^{(r+1)/2}V(h).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a deterministic $v(X)$, Cauchy--Schwarz in the
+Fourier expansion in $X$ gives
+\[
+ \E_Y\left|\E_X[v(X)Pf(X,Y)]\right|^2
+  \le \E_Y\sum_{\substack{S\subseteq A(Y)\\ |S|>r}}
+                       \wh v(S)^2
+  \le p^{r+1}\|v\|_2^2.
+\]
+Indeed the conditional squared norm of $Pf$ is at
+most one and its support lies among the indicated sets.
+
+For a threshold of a linear form in $(X,Y)$, order the
+$2^{m_0}$ values of $X$ in decreasing order of their
+contribution. Break ties in any fixed manner. For each
+$Y$ the accepted inputs form a prefix. By successive
+bisection any prefix is a disjoint union of at most one
+dyadic interval of each length. For the partition
+$\mathcal D$ at one length, even a choice of interval
+depending on $Y$ contributes in absolute expectation
+at most
+\[
+  \left(\sum_{J\in\mathcal D}
+       \E_Y|\E_X[\one_J(X)Pf(X,Y)]|^2\right)^{1/2}
+  \le p^{(r+1)/2}.
+\]
+Here $\sum_J\|\one_J\|_2^2=1$. Sum over the $m_0+1$
+lengths and expand each univariate activation into
+its initial value and successive jumps times thresholds.
+Constants are orthogonal to $Pf$. Applying Cauchy--Schwarz
+to $\langle Pf,f-h\rangle$ proves \eqref{eq:low}.
+\end{proof}
+
+\section{How many bits matter?}
+
+For any Boolean function, sample a subset of its inputs
+with probability equal to the squared Fourier coefficient
+on that subset. Parseval makes this a probability law.
+The chance of including a given input is its influence,
+as seen by applying Parseval to half the difference
+under flipping that bit~\cite{od}. Consequently for the
+tree function $\|Pf\|_2^2$ is the probability that more
+than $r$ sampled leaves are in the group $X$.
+
+For the gate, write $J$ for the size of its sampled set.
+Then $J\ge1$ since the gate is balanced, and $\E J=I$.
+Equality $I=1$ requires a linear Boolean gate, hence
+a signed coordinate by squaring the linear form.
+Also some input $i$ has $0<p_i<1$. Otherwise each
+coordinate either always flips the value or never does,
+and the entire gate is a signed parity. Fix such an $i$,
+write $p=p_i$, and put child $i$ of each bottom gate
+in $X$. Set $Y$ equal to all the other leaves. Given $Y$,
+each remaining bit matters to its own gate independently
+with probability $p$ over the random choice of $Y$. This
+verifies Lemma~\ref{lem:cut}, with $m_0=d/q$.
+
+The Fourier subset of the complete tree can be sampled
+by starting at the root. At each selected internal node
+choose its child subset independently by the gate law,
+then recurse only on those children. Indeed the Fourier
+expansion of the outer gate uses products of independent
+balanced child functions. Each selected child contributes
+a nonempty set of leaves. Thus the final subset determines
+every choice uniquely, and squaring the coefficient gives
+the product of the probabilities. Signs disappear on
+squaring. This argument also permits different balanced
+gates on different levels.
+
+Let $Z_t$ count nodes reached after $t$ generations of
+this process from the root. Then $Z_0=1$, and given
+$Z_t$, the next count is a sum of $Z_t$ independent
+copies of $J$. The number $M$ of sampled leaves in $X$
+has conditional law $\mathrm{Bin}(Z_{H-1},p)$.
+
+\begin{lemma}\label{lem:quantile}
+For every $\eta>0$ there is $c>0$ such that for all
+large $H$, $\Pr(M>cI^H)>1-\eta$.
+\end{lemma}
+\begin{proof}
+Use the same branching process for all heights.
+The normalized counts $W_t=Z_t/I^t$ form a mean-one
+martingale. The mean square of its next increment is
+$\operatorname{Var}(J) I^{-t-2}$, a summable sequence.
+Orthogonality gives an $L^2$ limit $W\ge0$ of mean one.
+Splitting at the root gives the distributional equality
+$W\stackrel{\rm law}=I^{-1}\sum_{i=1}^J W^{(i)}$ with
+independent copies also independent of $J$.
+Thus $z=\Pr(W=0)$ satisfies $z=\E z^J$ and $z<1$.
+Since $J\ge1$ with positive probability of exceeding one,
+$z=0$. Conditional binomial variance shows
+$M/I^H\to pW/I$ in $L^2$ when the child marks are sampled
+in this process. Choosing $c$ small enough proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree}]
+Take $\eta$ such that $\sqrt{1-\eta}>\eps$, and take
+$r=\lfloor c I^H\rfloor$ from Lemma~\ref{lem:quantile}.
+In \eqref{eq:low}, $V(h)$ must be at least
+$\sqrt{1-\eta}(\sqrt{1-\eta}-\eps)p^{-(r+1)/2}/(m_0+1)$.
+As $I>1$ this proves the exponential lower bound. The
+last assertion follows by taking every fixed $\eps<1$.
+
+For the upper bound the expected number of visited nodes
+is $\sum_{t=0}^H I^t=O_g(I^H)$. By Markov's inequality
+a visit budget $K=O_{g,\eps}(I^H)$ retains probability
+at least $1-\eps^2/4$. There are at most $2^{O_q(K)}$
+possible outcomes within this budget. A traversal in a
+fixed order records just a $q$-bit mask at each selected
+internal node. The tree is known, and the resulting record
+determines the selected leaves. The corresponding sum of
+Fourier terms approximates $f$ to RMS error at most $\eps/2$.
+
+Each term has coefficient of magnitude at most one.
+Its parity is a function of the number of positive
+bits in its set. It is a sum of a constant and at most
+$d$ thresholds, with jumps of magnitude two. Each threshold
+of the integer count is also a difference of two ReLUs at
+consecutive integers. Alternatively use a tanh at a
+half-integer cut rescaled by $O(\log(2+d\,2^{O_q(K)}/\eps))$
+to make the total uniform error at most $\eps/2$.
+Absorb affine scalings into the incoming weights and biases.
+A constant term larger than one may be split into copies
+of a constant unit. Individual weights are polynomial in
+$d$, and total cost is at most $\exp(O_{g,\eps}(I^H))$.
+\end{proof}

@@ -1,0 +1,172 @@
+\section{Optimizing a layer without losing a close vote}
+\label{sec:optimization}
+
+Use $\delta=10^{-5}$ in \eqref{eq:K}. We now take
+$K=120$ and $B=300$ in the schedule. Constants are
+deliberately conservative. Fix a phase $l$ and put
+$T=T_l$, $\Gamma=\Gamma_l$. Then $\Gamma\le T^{-300}$
+and $T\le n_l\eta\Gamma\le T+1$.
+
+Focus on one node, abbreviate $f_v$ by $g$ and use
+$R(x)$ for the features at the start of the phase.
+Assume \eqref{eq:K}. The gradient estimates give
+the recursion for its active matrix $A^s$ after
+$s$ steps in the phase, given by
+\begin{equation}\label{eq:iter}
+ A^{s+1}=A^s+\eta\Gamma\left[P_v(A^s,R)+E_s\right],
+          \qquad \|E_s\|_{\fro}\le T^{-140}.
+\end{equation}
+Indeed for $l<L$ the relative error in \eqref{eq:main}
+is $O(\sqrt\tau+\zeta)$ and at $l=L$ it is $O(\zeta)$.
+Use \eqref{eq:continuity} and take sampling and small
+step errors sufficiently small as detailed in
+Section~\ref{sec:finite}. The matrix $A^0$ in this
+recursion is at the start of the phase, within
+negligible error of initialization, so
+$\|A^0\|_{\op}\le C T^{-300}$. Throughout the phase
+$\|A^s\|_{\op}\le C(T+1)$, by summing \eqref{eq:iter}
+and using the bounded norm of $P_v$.
+
+\begin{lemma}\label{lem:rows}
+For large enough $T_*$ the recursion \eqref{eq:iter}
+satisfies
+\begin{align}
+  \max_x |\phi(A^{n_l}R(x))-g(x)\sgn b_v|_2
+                      &\le C T^{-1/40},\label{eq:finish}\\
+   \|P_v(A^s,R)\|_{\fro}&\ge c T^{-40}
+                              \qquad(0\le s\le n_l).\label{eq:size}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For one channel write $b$ for the corresponding
+coordinate of $b_v$ and $z_s(x)$ for the corresponding
+entry of $A^s R(x)$. Define nonnegative accumulated
+coefficients $h_j^0=0$ for the four patterns by
+\begin{equation}\label{eq:coeff}
+ h_j^{s+1}=h_j^s+\lambda\E[\phi'(z_s(X))\mid i(X)=j],
+                   \qquad \lambda=\eta\Gamma |b|/4 .
+\end{equation}
+Accumulating \eqref{eq:iter} and using that each
+pattern has probability $1/4$ gives
+\begin{equation}\label{eq:scores}
+ g(x)\sgn(b) z_s(x)=
+     \sum_{j=0}^3 Q_{i(x),j}h_j^s+e_s(x),\qquad
+ |e_s(x)|\le |z_0(x)|+\delta\sum_j h_j^s+D_i .
+\end{equation}
+Here $i$ in $D_i$ denotes the channel, and we can take
+$D_i=\sqrt{3m}\sum_{s<n_l}\eta\Gamma
+\|(E_s)_{i,:}\|$. Its RMS over channels is at most
+$C T^{-139}$. The error from replacing the signed
+kernel by $Q$ is bounded by $\delta\sum_j h_j^s$
+because all the increments of $h$ are nonnegative.
+
+\paragraph{Good channels and inputs.}
+Discard channels with $D_i>10^{-5}$ or $|b|$ outside
+$[T^{-1/4},T^{1/4}]$. Also discard a channel if
+for any one pattern the conditional probability
+of $|z_0(X)|>10^{-5}$ exceeds $T^{-100}$.
+The discarded fraction is at most $C T^{-1/4}$.
+Indeed use \eqref{eq:bsize}, the RMS bound for $D$,
+and Markov's inequality with
+$|A^0R(x)|_2\le C T^{-300}$ at each input.
+For the last condition average this squared estimate
+within a pattern, then apply Markov to the fractions
+over channels. On each remaining channel call the
+inputs where $|z_0(x)|\le10^{-5}$ good.
+At any fixed input at most $C T^{-600}$ of all
+channels violate this last input condition.
+In all estimates that follow we fix a remaining
+channel. In particular $\lambda\le10^{-5}$.
+
+\paragraph{Keeping the three close votes together.}
+Drop the step superscript.
+In the majority case let $M=\max_{1\le j\le3}h_j$.
+We prove the inequalities
+\begin{equation}\label{eq:barrier}
+     \min_{1\le j\le3}h_j\ge0.9 M,\qquad
+                h_0\le2 M,\qquad M\le 2\log T .
+\end{equation}
+For $Q=I_4$ use the minimum and maximum over
+\emph{all four} coordinates and omit the separate
+comparison with $h_0$.
+To verify these invariants, write $S=h_1+h_2+h_3$.
+The ideal signed scores in the majority case are
+\[
+       4h_j-S+h_0\quad(1\le j\le3),\qquad
+                         S+3h_0\quad(j=0).
+\]
+Under the coefficient comparisons they lie between
+$0.7M$ and $9M$, the upper endpoint allowing for
+$h_0=2M$. In fact the three close scores are at most
+$5M$. For the identity matrix they just equal the
+$h_j$. The deviation at every good input is bounded
+by $5\delta M+2\cdot10^{-5}$ by \eqref{eq:scores}.
+Thus whenever $M\le2\log T$, all good-input derivatives
+are at least $T^{-40}$ for large $T$, since
+$\phi'(z)=\sech^2(z)\ge\exp(-2|z|)$.
+
+Take any pair of indices $j,k$ being compared in the
+minimum. If $h_j-0.9 h_k\ge\lambda$, the next step
+cannot cross this inequality's zero boundary because
+increments lie in $[0,\lambda]$. Otherwise
+$h_k-h_j\ge0.09M-\lambda$.
+For $M\ge0.01$ both signed scores are positive on
+good inputs and every score for pattern $j$ is smaller
+than every score for $k$ there. Indeed the ideal
+difference is $4(h_k-h_j)$ in the majority case and
+$h_k-h_j$ for the identity, large enough to absorb the
+two errors. Thus each good derivative at $j$ is at least
+every good derivative at $k$. Since each pattern
+loses fraction at most $T^{-100}$ and the derivatives
+on good inputs are at least $T^{-40}$, the conditional
+average at $j$ is at least $0.9$ times that at $k$.
+For $M<0.01$ all good derivatives exceed $0.99$, which
+gives the same conclusion. Applying \eqref{eq:coeff}
+preserves the minimum comparison. In the majority case
+the ideal unanimous score exceeds any close score by
+$2S+2h_0-4h_k\ge1.4M$. Thus for $M\ge0.01$ the same
+comparison in reverse bounds the unanimous increment
+by twice each close increment. For $M<0.01$ use the
+same $0.99$ bound. This preserves $h_0\le2M$.
+
+\paragraph{The growth rate.}
+For any step satisfying the coefficient comparisons
+the maximum obeys
+\[
+       M^+\le M+C\lambda(e^{-M}+T^{-100}).
+\]
+This uses the good-input lower bound on the signed
+scores and $\sech^2(z)\le4e^{-2|z|}$. It proves
+the remaining inequality $M\le2\log T$ inductively.
+Indeed for $M\le2\log T$ this yields
+$e^{M^+}\le e^M+C'\lambda$ by the increment bound,
+and $1+C'n_l\lambda\le1+C'' T^{5/4}<T^2$.
+All comparisons hold initially at zero.
+
+Conversely, on each pattern the absolute score at
+good inputs is at most $9M+5\delta M+2\cdot10^{-5}$.
+Thus $M^+\ge M+c\lambda e^{-19M}$ by considering
+a maximizing coordinate. It follows that at the last
+step
+\[
+          M\ge \frac1{19}\log(1+c' n_l\lambda)
+                                  \ge\frac1{32}\log T
+\]
+for large $T$, since $n_l\lambda\ge T^{3/4}/4$.
+Every good input then has signed score at least
+$0.6 M$, so its activation error is at most
+$2e^{-1.2M}$. Taking RMS with the discarded fraction
+and the small additional fraction at each input gives
+\eqref{eq:finish}.
+
+\paragraph{A lower bound on the gradient.}
+On a fixed positive fraction of channels the good
+channel conditions and $1/2\le|b|\le2$ hold together
+by \eqref{eq:bsize}. For each such row its inner
+product in $P_v$ with the separator $p$ from
+\eqref{eq:sep} has magnitude at least
+$c|b|\E[\phi'(z_s(X))]\ge c' T^{-40}$. Since
+$\|p\|\le C\sqrt m$, summing the squared row
+norms proves \eqref{eq:size}.
+\end{proof}

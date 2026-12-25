@@ -1,0 +1,192 @@
+\section{A nondegenerate signal even for weak correlations}
+\label{sec:initial}
+
+Write
+\[
+       p=\Pi Y,\qquad \mu=\E_xY,\qquad
+       Z(t,x)=\exp\left(2\sum_{j=2}^H(Q_j(t,x)-Q_j(0,x))\right).
+\]
+Each $Q_j(0,x)$ is a constant, since all initial fields
+are independent of the data. Also $Z$ is bounded above
+and bounded away from zero. This factor will occur in
+the support of the reverse Gaussian in layer one.
+
+\begin{lemma}\label{lem:initial}
+For the limiting trajectory,
+\begin{align}
+        \|r(t)Z(t)-Y\|_{2,x}&\le C t\|p\|_2,              \label{eq:relative}\\
+        r(t)Z(t)&=Y-tP+o(t) \quad\text{in data }\LL,
+             \qquad P=\alpha\mu+\beta p,\qquad \alpha,\beta>0 .
+                                                        \label{eq:first}
+\end{align}
+The constant in \eqref{eq:relative} depends only on $H,b_*$.
+\end{lemma}
+
+\subsection{Movement relative to the initial projection}
+
+Let $e(t)$ be the distance in parameter norm of
+Section~\ref{sec:trajectory} to initialization, denoted
+by a superscript zero. Put
+$\kappa_j(t)=\|k_j(t)-k_j^0\|_{2,x,\neu}$ and
+$\kappa_{H+1}=0$. Forward propagation gives
+\[
+ \|z_j(t)-z_j^0\|_2+\|h_j(t)-h_j^0\|_2+\|F(t)\|_2
+                                                   \le C e(t)
+\]
+in joint RMS, since $F(0)=0$. Every initial parameter
+velocity in \eqref{eq:updates} uses only $p$ and $\mu$
+as label factors, so has norm at most $C\|p\|_2$.
+Comparing the velocities with their initial values gives
+\begin{equation}\label{eq:movement}
+        e(t)\le C t\|p\|_2+
+                      C\int_0^t(e(s)+\textstyle\sum_j\kappa_j(s))\,ds .
+\end{equation}
+Here use the product estimates of the mesh comparison.
+We need a bound on the backward changes without a tail
+error independent of $\|p\|_2$.
+
+Fix layer $j$ and abbreviate $\delta u=u-u^0$. Split
+the row equations as
+\begin{align}
+ \delta z_j &= \delta f_j+I_z+S_j\delta k_j,
+              & I_z&=S_j k_j^0,\nonumber\\
+ \delta d_j &= \delta g_j+I_d+A_{j+1}\delta h_j+R_{j+1}\delta h_j,
+              & I_d&=A_{j+1}h_j^0+R_{j+1}h_j^0.        \label{eq:split}
+\end{align}
+For $j=1$ use $\delta f_1=0$ and for $j=H$ use
+$\delta g_H=0$. All $A_j(0)=0$, since the initial
+reverse field is centered independent of the forward
+field at each neuron. This follows by descending
+induction from the current-time formula for $A_j$ on
+the grids. At any $t$ the original operator description
+\eqref{eq:fields} gives
+$\|\delta d_j(t)\|_2\le C(e(t)+\kappa_{j+1}(t))$.
+The pure Gaussian changes $\delta f_j,\delta g_j$
+have joint RMS at most $C e(t),\kappa_{j+1}(t)$
+respectively. Therefore \eqref{eq:split} and
+\eqref{eq:volrow} imply
+\begin{equation}\label{eq:I}
+        \|I_z(t)\|_2+\|I_d(t)\|_2
+   \le C\left(e(t)+\kappa_{j+1}(t)+
+                    \int_0^t(e(s)+\kappa_j(s))\,ds\right)
+                    =:L_j(t)
+\end{equation}
+in joint RMS.
+
+The important point is that $I_z,I_d$ take values
+in a \emph{fixed finite-dimensional neuron space}.
+Indeed, the initial $k_j^0,h_j^0$ have no data dependence.
+Only these fields and their noise projections $P_0,P_1$
+are used in $I_z,I_d$. They have all finite moments,
+and their joint law depends only on depth by the
+initialization formulas. Consequently the joint RMS
+bounds in \eqref{eq:I} hold up to constants also in
+$L^2_x L^q_{\neu}$ for every fixed finite $q$, by
+equivalence of norms on this space. The same improvement
+for $\delta f_j,\delta g_j$ holds by Gaussianity.
+It follows by Minkowski that the persistent $L^q$ norms
+for $q\ge4$ of
+\[
+  \|\delta f_j+I_z\|_{L^2_x L^4_{\noi}},\qquad
+  |\delta g_j+I_d|_2
+\]
+are bounded by $C_q L_j(t)$.
+
+For clarity, put $K(t,\omega)=|\delta k_j(t)|_2$,
+$D_0(\omega)=1+\|d_j^0\|_{4,\noi}$ and
+$V(t,\omega)=\|\delta z_j(t)\|_{L^2_x L^4_{\noi}}$
+at each persistent value $\omega$. The variable $D_0$
+has subgaussian tails. Equations \eqref{eq:split}
+and \eqref{eq:volrow} give
+\begin{align*}
+ V(t)&\le V_0(t)+C\int_0^t K(s)\,ds,\qquad
+             V_0(t)=\|\delta f_j(t)+I_z(t)\|_{L^2_x L^4_{\noi}},\\
+ K(t)&\le |\delta g_j(t)+I_d(t)|_2+
+                   C D_0 V(t)+C\int_0^t V(s)\,ds .
+\end{align*}
+For the second inequality use
+$|\delta k_j|_2\le|\delta d_j|_2+C|d_j^0\delta z_j|_2$
+and H\"older in the noise, since $d_j^0$ is independent
+of $x$. Substituting the first bound into the second gives
+\[
+       K(t)\le B(t)+C D_0\int_0^t K(s)\,ds,\qquad
+       \|B(t)\|_{4,\pst}
+                   \le C\left(L_j(t)+\int_0^t L_j(s)\,ds\right)
+\]
+by the preceding moment improvement. Gronwall at each
+$\omega$ bounds the additional term by
+$C D_0 e^{C D_0\tau}\int_0^t B(s)\,ds$. Taking persistent
+RMS and using H\"older yields
+\[
+ \kappa_j(t)\le C(e(t)+\kappa_{j+1}(t))+
+                C\int_0^t(e(s)+\textstyle\sum_l\kappa_l(s))\,ds .
+\]
+All row estimates need hold only almost everywhere in
+time. The norm estimates then extend by continuity.
+Descending through the layers and applying
+\eqref{eq:movement} and Gronwall gives
+\[
+               e(t)+\sum_j\kappa_j(t)\le C t\|p\|_2 .
+\]
+Because $h_j$ has neuron RMS at most one, \eqref{eq:Q}
+implies $\|Q_j(t)-Q_j(0)\|_2\le C e(t)$ in data RMS.
+Together with the prediction estimate this proves
+\eqref{eq:relative}.
+
+\subsection{The first variation in time}
+
+Parameter derivatives at zero exist in parameter norm
+by continuity of the right side of \eqref{eq:updates}.
+The derivatives of the forward fields then exist in joint
+RMS by induction. For composition use boundedness of
+$\phi'$ and truncate the fixed $\LL$ limiting direction
+in the difference quotient. Writing dots for these initial
+derivatives gives
+\[
+   \dot z_1=p\,\bar k_1^0+\mu P_1 k_1^0,\quad
+   \dot z_j=G_j\dot h_{j-1}+
+      \mu(1+\|\bar h_{j-1}^0\|_2^2)\bar k_j^0,\quad
+   \dot a=\mu\bar h_H^0 .
+\]
+Using $\dot h_j=\phi'(z_j^0)\dot z_j$ and adjoint
+pairing in \eqref{eq:Gaussian}, telescope the derivative
+of $F$. The differentiated query belongs to the closed
+queried space by difference quotients. We obtain
+$\dot F=P$ with
+\[
+ \beta=\|\bar k_1^0\|_2^2,\qquad
+ \alpha=\|\bar h_H^0\|_2^2+\|P_1 k_1^0\|_2^2+
+      \sum_{j=2}^H (1+\|\bar h_{j-1}^0\|_2^2)\|\bar k_j^0\|_2^2 .
+\]
+The last bias gives $\|\bar h_H^0\|_2>0$, and the
+persistent part of each initial pure reverse field
+has positive variance inductively from the top readout.
+Its multiplier in the noise-averaged $k_j^0$ is
+strictly positive, so $\beta>0$.
+
+Finally $\dot Q_j=0$ in data RMS. To see this, $\dot h_j$
+is centered conditional on the initial forward coordinates
+of that neuron, including the input noises used in its
+initial forward signal. In layer one this follows from
+the formula for $\dot z_1$ by independence of the initial
+reverse field. The conditional centering is preserved
+by each weighted-degree projection since the forward
+coordinates form a sublist of independent Gaussian lists,
+or their orthogonal subspaces within each weight.
+Thus $J_j\dot h_{j-1}$ is orthogonal, degree by degree,
+to the initial pure forward field, and independent by
+Gaussianity. In \eqref{eq:split},
+$t^{-1} S_j\delta k_j$ tends to zero in joint RMS by
+\eqref{eq:volrow}, while $I_z$ is a combination of
+projections of $k_j^0$, conditionally centered by
+independence. Dividing by $t$ and passing to the limit
+proves the induction since $\phi'(z_j^0)$ depends only
+on forward coordinates. These arguments can use any
+full-measure sequence of positive times approaching zero.
+Differentiating the squared norm in \eqref{eq:Q} now
+gives zero. For this differentiation the neuron norm of
+the undifferentiated vector is uniformly bounded and
+one may truncate the limiting direction just as for
+$\phi$. Hence $\dot Z=0$ and \eqref{eq:first} follows,
+proving Lemma~\ref{lem:initial}.
+\qed

@@ -1,0 +1,181 @@
+\section{Linearizing the reference predictions}
+
+For sign prediction we need a comparison on the scale
+of the output itself. Use the uniform measure on the
+cube for integral operators, so that a kernel $K(x,y)$
+acts by averaging against $y$.
+Define the two random initial kernels
+\[
+      \Sigma_m(x,y)=\langle h_H^0(x),h_H^0(y)\rangle_m,
+      \qquad
+      \Theta_m(x,y)=\langle\nabla F_0(x),\nabla F_0(y)\rangle
+\]
+where the latter uses \eqref{eq:metric}.
+Conditionally on the hidden parameters, $\sqrt m F_0$
+is a Gaussian vector with covariance kernel $\Sigma_m$.
+The integral operator of $\Theta_m$ is
+$J_{\theta_0} J_{\theta_0}^*$.
+
+\subsection{The deterministic kernels}
+
+For $r=x^\top y/d$ set $Q_0=r$. To compute the first
+layer let $(G,G')$ be a centered Gaussian pair with
+variance two and covariance $1+r$. Put
+\[
+      Q_1(r)=\E\phi(G)\phi(G'),\qquad
+      D_1(r)=\E\phi'(G)\phi'(G').
+\]
+For each $\ell\ge2$ use the same formulas for
+$Q_\ell,D_\ell$ with a Gaussian pair of variance
+$1+Q_{\ell-1}(1)$ and covariance $1+Q_{\ell-1}(r)$.
+Set
+\begin{align}
+ \Sigma(x,y)&=Q_H(r),\nonumber\\
+ \Theta(x,y)&=Q_H(r)+(1+x^\top y)\prod_{i=1}^H D_i(r)
+   +\sum_{\ell=2}^H(1+Q_{\ell-1}(r))\prod_{i=\ell}^H D_i(r).
+                                                  \label{eq:kernels}
+\end{align}
+
+\begin{lemma}\label{lem:kern}
+With probability tending to one
+\[
+ \sup_{x,y}
+  \big(|\Theta_m(x,y)-\Theta(x,y)|
+         +|\Sigma_m(x,y)-\Sigma(x,y)|\big)\le m^{-1/4}.
+\]
+The two deterministic kernels are positive semidefinite,
+$\|\Theta\|_{\op}\le C$ and $\Theta(x,x)\le C d$.
+\end{lemma}
+\begin{proof}
+For a given pair of inputs the empirical hidden
+inner products, and those of their derivative masks,
+are within $C m^{-1/3}$ of $Q_\ell,D_\ell$ at every
+level with failure probability at most $C e^{-c m^{1/3}}$.
+Indeed the first fields are independent Gaussian pairs
+over rows. At later layers, condition on the preceding
+ones and use the corresponding empirical covariances.
+The expectations are Lipschitz in covariance because
+the integrands have bounded second derivatives.
+For this fact interpolate linearly between covariance
+matrices. The derivative of the Gaussian expectation
+is one half the inner product of the covariance change
+with the expected Hessian, by differentiating the density
+and integrating by parts. Add a small identity matrix
+and take limits for singular covariances.
+Hoeffding's inequality now gives the assertion by
+induction. A union bound can include all $4^d$ pairs.
+
+For the backward inner products put
+$B_\ell(x,y)=\langle k_\ell^0(x),k_\ell^0(y)\rangle_m$.
+At the top, $B_H$ equals the derivative inner product
+up to $O(m^{-1/3})$, by independent Gaussian readout
+squares with bounded coefficients. We claim, at
+initialization and with the same high probability,
+\begin{equation}\label{eq:backrec}
+        B_\ell(x,y)=D_\ell(r) B_{\ell+1}(x,y)
+                                      +O(m^{-1/3}).
+\end{equation}
+
+For detail, fix $x,y,\ell<H$.
+Let $P$ be the projection onto the span of $h_\ell(x)$
+and $h_\ell(y)$, and write $V=V_{\ell+1}^0$.
+Condition on the earlier layers, $V P$, the later
+hidden matrices, all biases and the readout.
+For this pair $k_{\ell+1}(x),k_{\ell+1}(y)$ are fixed,
+since their dependence on $V$ uses only $V P$.
+The two backward fields before the derivative at level
+$\ell$ can therefore be represented using
+\[
+       V^\top k=P V^\top k+(I-P)J^\top k
+\]
+with the same independent matrix $J$ of $N(0,1/m)$
+entries for both $k=k_{\ell+1}(x),k_{\ell+1}(y)$.
+This is an equality in conditional law and is needed
+only for the chosen pair and layer.
+
+Both $P V^\top k$ and $P J^\top k$ have row RMS
+$O(m^{-1/3})$ with failure probability at most
+$C e^{-c m^{1/3}}$ in addition to the failure of
+the initial matrix and readout norm bounds. For the
+first term, return to conditioning on the hidden
+parameters only. Then $k$ is linear in the independent
+standard Gaussian $a$, through a matrix of bounded
+operator norm when the hidden matrix norms are
+bounded. Projecting onto at most two directions gives
+the claim by the scalar Gaussian tail bound.
+This argument can be restricted to the matrix norm
+event since that event does not involve $a$.
+For the second term condition on $k,P$ and use the
+bound on $\|k\|_m$. In this conditional calculation
+only the required boundedness of $k$ matters.
+The two unprojected vectors $J^\top k$ have bounded
+RMS with the same probability bounds.
+
+Thus one can use $J^\top k$ in both arguments of
+the derivative-weighted inner product at level $\ell$,
+up to $O(m^{-1/3})$ by Cauchy--Schwarz.
+Conditionally on the two $k$ vectors and the derivative
+masks at level $\ell$, the resulting pairs of entries
+are independent centered Gaussians across rows,
+with covariance $B_{\ell+1}(x,y)$ and bounded variances.
+The weighted products concentrate within $m^{-1/3}$
+of their mean with failure probability $C e^{-c m^{1/3}}$.
+For example a product of bounded-variance centered
+Gaussians has an exponential moment of its absolute
+value at a sufficiently small constant parameter, by
+$2|xy|\le x^2+y^2$. Taylor's inequality then bounds
+the centered moment generating function by $e^{C t^2}$
+for small $|t|$, giving the tail estimate. This also
+justifies the readout-square estimate above.
+The empirical derivative inner product gives
+\eqref{eq:backrec}. No independence across successive
+uses of this argument is needed.
+
+The chain rule gives $\Theta_m$ by replacing $Q_\ell$
+in \eqref{eq:kernels} by empirical forward inner products
+and the products of $D_i$ by $B_\ell$.
+The error is at most $Cd m^{-1/3}\le \tfrac12 m^{-1/4}$
+for large $d$, uniformly after the union bound.
+Both deterministic kernels are positive semidefinite
+by their formulas as sums and products of Gaussian
+covariance kernels or by taking the limit at fixed $d$.
+The operator bound follows also from
+Lemma~\ref{lem:der} for $\Theta_m$ and the uniform
+approximation, and the diagonal bound is immediate
+from \eqref{eq:kernels}.
+\end{proof}
+
+\subsection{The reference output follows the deterministic iteration}
+
+Decrease $\eta_*$ again, if necessary, so each
+$I-\eta_j\Theta$ is a positive contraction. Define
+\[
+      L_j=\prod_{i=0}^{j-1}(I-\eta_i\Theta),
+                        \qquad Z_j=L_j F_0 .
+\]
+On the events already established,
+\begin{equation}\label{eq:scale}
+          \max_{j\le T}\|\sqrt m(F_j-Z_j)\|_2\le m^{-.13}
+\end{equation}
+for sufficiently large $d$.
+Indeed at a reference state $\barT_j$,
+\[
+  \|J_{\barT_j}-J_{\theta_0}\|_{\op}
+        \le C m^{.07}\|\barT_j-\theta_0\|
+                                      \le C m^{-.41}
+\]
+by \eqref{eq:der} and \eqref{eq:refbound}.
+Therefore the current Jacobian times its adjoint
+differs from $\Theta$ in operator norm by at most
+$C m^{-1/4}$. The Taylor error of one reference
+prediction update is at most $C m^{.07}m^{-.98}$
+in RMS by \eqref{eq:der} and the step length bound.
+Its linear term is
+$-\eta_j J_{\barT_j} J_{\barT_j}^*\Fbar_j$.
+Thus
+\[
+       \|\Fbar_{j+1}-(I-\eta_j\Theta)\Fbar_j\|_2
+               \le C(m^{-1/4}m^{-.49}+m^{.07}m^{-.98}).
+\]
+Sum these errors using contraction, then apply
+\eqref{eq:pred} to obtain \eqref{eq:scale}.

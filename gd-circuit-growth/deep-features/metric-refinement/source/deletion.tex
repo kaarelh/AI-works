@@ -1,0 +1,134 @@
+\section{Why a small set of neurons cannot carry the gradient}
+\label{delete}
+
+A gradient of bounded RMS could in principle be
+concentrated on the rows where small perturbations
+change a slope. We show directly that this cannot
+happen, by deleting part of one Gaussian matrix
+and running the entire reference calculation again.
+This also avoids any need to condition on
+well-separated intermediate columns.
+
+\begin{lemma}\label{tail}
+For any $\epsilon>0$ there exists a fraction
+$v>0$ with polynomially bounded reciprocal also
+in $1/\epsilon$ such that, with high probability,
+for every $I$ of size at most $vm$, every reference
+forward or reverse column has RMS at most $\epsilon$
+on $I$, still dividing by $\sqrt m$. This includes
+the responses of the initial mixing matrices
+in both directions.
+\end{lemma}
+\begin{proof}
+Call the assertion for one quantity the tail
+property. It passes through bounded masks,
+activations vanishing at zero with bounded slope
+and polynomially bounded combinations of polynomial
+lists. It holds for the initial biases and $a$
+by fourth moments. Learned increments evaluated
+on later columns are combinations of earlier
+$k$ or $h$ columns with bounded coefficients,
+by \eqref{eq:ref}. Thus we need only prove the
+property at successive calls to an initial
+matrix or its transpose.
+
+For one such call write the response as
+$Gq/\sqrt m$, with $G$ the initial matrix in
+the indicated orientation. For fixed $I$ let
+$G^{(-I)}$ be $G$ with rows $I$ set to zero.
+Use this new initial matrix in both directions
+throughout a second population calculation.
+Denote its corresponding query by $q^{(-I)}$.
+It is independent of the deleted rows and its
+RMS is bounded by the same elementary stopping
+bounds on the initial norm event. This event
+need not enter the conditioning: the deleted
+calculation itself has the bound whenever the
+initial norms in it obey the stipulated bounds.
+These latter events hold simultaneously for
+all deletions on the original norm event.
+
+\paragraph{Stability before the call.}
+Given any inverse-polynomial tolerance $\gamma$,
+one can ensure
+\begin{equation}\label{eq:del}
+             |q-q^{(-I)}|_m\le\gamma
+\end{equation}
+for all such $I$ by making $v$ sufficiently
+small inverse polynomial. Use induction on the
+calls, assuming the tail property for all
+previous responses. In comparing an earlier
+product in the same orientation, the additional
+cost of deleting rows is bounded by the restriction
+of the original response to $I$. In the opposite
+orientation it is bounded by the original operator
+norm after normalization times the restriction
+of the old query to $I$. Both are small by the
+induction hypothesis. The remaining errors are
+ordinary propagation of small differences with
+bounded operators.
+
+For precision about slope masks in this comparison,
+a preactivation discrepancy of RMS $e$ changes
+slopes on at most the fraction in the original
+band of radius $u$, plus $e^2/u^2$. The cost
+of the changed masks multiplying an original
+$g$ is thus small by the previously established
+tail property for that column, using
+Lemma~\ref{innov} for the original band. The
+difference of the reverse fields themselves
+is multiplied by a bounded mask. All other steps
+use Lipschitz maps on bounded RMS sets, including
+the learned terms in \eqref{eq:ref} and the
+evaluated change \eqref{eq:bottom}. Thus to
+attain any prescribed tolerance one first
+specifies smaller tolerances for earlier fields,
+selecting the allowed fraction for each reverse
+column, then the band, then the needed earlier
+RMS accuracy. All costs are polynomial since
+there are only boundedly many sequential batches.
+Within a batch the comparisons apply to all
+types at once. This argument does not assume
+a small-band or tail bound in the deleted
+calculation. It proves \eqref{eq:del} using only
+original earlier responses, since the query of
+this call is determined before the response.
+
+\paragraph{Recovering the rows.}
+Conditional on the undeleted entries and other
+arrays, $P_I G q^{(-I)}/\sqrt m$ on $I$ is
+Gaussian with independent coordinates of bounded
+standard deviation whenever the new query is
+bounded. Here $P_I$ denotes row restriction.
+For a prescribed $\epsilon\le1$ take $v$ small
+enough that its RMS exceeds $\epsilon/2$
+with probability at most $\exp(-c\epsilon^2m)$,
+by the chi-square moment generating function.
+There are at most $\exp(mv\log(e/v))$ subsets
+of size at most $vm$ for $v\le1/2$, so by a
+further polynomial decrease in $v$ and a union
+bound this holds with the required high probability
+simultaneously, in the sense that every such
+RMS is at most $\epsilon/2$. Return to $q$ by
+\eqref{eq:del} with $\gamma\le\epsilon/8$
+and the operator bound. This proves the property
+at the new call. The argument allows either
+orientation, since a transposed standard Gaussian
+matrix also has independent rows.
+\end{proof}
+
+\paragraph{Continuity within one trained network.}
+At fixed time $t$, for each inverse-polynomial
+tolerance $\gamma$, sufficiently small
+inverse-polynomial $R_t(i,j)$ implies
+\[
+               |k_1^t(i)-k_1^t(j)|_m\le\gamma .
+\]
+Indeed the lower slope of $\phi$ first bounds
+the preactivation difference in the first
+layer. Forward comparison and then reverse
+comparison through the layers use the preceding
+mask and tail estimates. This is an implication
+on one common high probability event for all
+pairs. It also holds for $f^t$, directly by
+the forward bounds.

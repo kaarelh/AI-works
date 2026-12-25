@@ -1,0 +1,111 @@
+\section{Backpropagating through reused matrices}\label{sec:back}
+
+For this section set all input connections $U$ to
+zero. Keep the Gaussian $a,W,b$ at initialization.
+Start at an arbitrary layer $j\le H$ by supplying
+a vector $z$ in place of $h_{j-1}/\sqrt{m_{j-1}}$,
+or the empty vector for $j=1$. Use \eqref{eq:back}
+in the suffix from $j$ through $L$, writing $g_j(z)$
+and $k_j(z)$ for its first vectors. For $j=L$ we
+use the same notation with just the final layer.
+These are functions of the supplied vector alone.
+
+\begin{lemma}\label{lem:back}
+Fix a constant input radius $R\ge1$, and use the
+size parameters $P,s,\rho$ of Lemma~\ref{lem:geom}.
+At all sufficiently large polynomial base widths
+in $P,1/s,1/\rho$, with probability at least
+$1-\rho$, the following hold uniformly:
+\begin{enumerate}
+\item For $j\le H$, at any $N\le P$ points $z_i$
+of norm at most $R$ and pairwise distances at least
+$s$, put $V_j=\operatorname{span}(b_j,\operatorname{im}W_j)$
+(only $b_1$ at the first layer).
+There is a polynomial lower bound $\chi>0$ in $P,1/s$
+such that
+\begin{equation}\label{eq:project}
+ \rnorm{\operatorname{proj}_{V_j^\perp}\sum_i c_i k_j(z_i)}
+                                      \ge\chi\|c\| .
+\end{equation}
+\item For all $j$ the single vectors $g_j(z)$
+have RMS at most a constant.
+\item The absolute value of the averaged output
+of any of these suffixes on the ball is at most
+$C_{H,R}m^{-1/4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First impose the uniform matrix events of
+Lemma~\ref{lem:geom} without looking at $a$.
+At each of the $N$ points the vector $k_j(z_i)$
+is a linear transform of $a$. For a fixed coefficient
+list $c$ of unit norm, the centered Gaussian
+$\sum_i c_i k_j(z_i)$ has conditional covariance between
+$\lambda I$ and $C_H P I$ for polynomially bounded
+$1/\lambda$. For the upper bound use $\|B_l\|_{\op}\le4$.
+For the lower bound, test the covariance on a unit
+vector $w$ in layer $j$. Its quadratic form is
+the squared norm of the sum at layer $L$ obtained
+by starting with $v_i=c_iD_j(z_i)w$ and propagating
+the directions forward by $D_l B_l$ at each
+corresponding input. The sum of their squared
+norms starts at least $1/4$. At any layer
+$l>j$ their sum after that layer has squared
+norm at least $\xi$ times the previous sum of
+squared norms by \eqref{eq:tangent}, since the
+inputs remain separated. The sum of squared norms
+is itself at least $1/P$ times the squared norm of
+the sum. Iterating gives the assertion. The extra
+layer $L$ ensures at least one such use of
+\eqref{eq:tangent}.
+
+The projection in \eqref{eq:project} has dimension
+at least $m_j/2$ at large $m$. For fixed points
+and $c$ the chance of falling below $\sqrt\lambda/3$
+in projected RMS is at most $\exp(-c_* m_j)$
+by chi-square concentration. To make this uniform,
+observe that the linear transform of $a$ depends
+only on activation patterns. The number of patterns
+of the whole suffix as $z$ varies is at most
+\begin{equation}\label{eq:patterns}
+                     \exp(C_H(1+m_{j-1})\log(2m)),
+\end{equation}
+where $m_0=0$. Indeed after fixing earlier patterns
+the next tests are affine in $z$. The signs including
+equalities of $k$ affine forms in dimension $q$
+have at most $(2k+2)^{2(q+1)}$ patterns. One can
+choose at most $q$ independent equalities defining
+the affine hull, then count open regions there
+by adding hyperplanes one by one, at most
+$\sum_{r=0}^q\binom{k}{r}$ regions. Multiply
+the resulting bounds through the fixed number of
+layers. For lists raise \eqref{eq:patterns} to
+power $P$ and consider only jointly realizable,
+separated lists. The covariance bound applies to
+any one representative of each such pattern.
+The number of choices is $\exp(o(m_j))$ at the
+polynomial thresholds, in the sense that the
+exponent can be made an arbitrarily small fraction
+of $m_j$. This also allows a net of the $c$'s
+at inverse-polynomial mesh. Extending from the net
+costs at most $C_H\sqrt P$ times its mesh in RMS
+by the single-vector bound below. This proves
+\eqref{eq:project}.
+
+For $g_j$ the conditional covariance operator norm
+is bounded by $C_H$ for each pattern. Use the same
+pattern count and chi-square tail for the single-vector
+RMS bound.
+
+Finally for fixed $z$, $a^\top h_L/M$ is centered
+Gaussian of variance at most $C_{H,R}/M$. This
+quantity is Lipschitz on the ball with constant
+$C_H$ on the event $\rnorm a\le2$, by the forward
+norm bounds. A net of mesh $m^{-1/4}$ in the
+input ball has log cardinality at most
+$C_R(1+m_{j-1})\log(2m)$. This is absorbed by
+the exponent of order $M/\sqrt m$ at the required
+threshold. All these events and the matrix events
+can be imposed together within the stated budget.
+\end{proof}

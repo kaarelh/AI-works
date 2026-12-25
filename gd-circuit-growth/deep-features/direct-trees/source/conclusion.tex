@@ -1,0 +1,154 @@
+\section{Reading out the tree statistics}\label{sec:finish}
+
+Fix $T\ge1$ and run $S=2T$ common-rate updates. On any of
+the limiting laws let $\mathcal B_{l,\eta}$ send a
+square-integrable persistent readout $c$ to
+$\E_l[c\,\bar h_l^{2T}]$. Its operator norm is at most one.
+We first prove that for every $\epsilon>0$ and all
+sufficiently small fixed $\eta>0$,
+\begin{equation}\label{eq:approx}
+       \dist_2(Y,\operatorname{ran}\mathcal B_{l,\eta})
+                            \le R_T+\epsilon/4
+\end{equation}
+for all layers on all limiting laws. Uniformity over the
+laws matters because the same training schedule must work
+at every large dimension.
+
+\paragraph{Approximation as the common rate decreases.}
+Suppose \eqref{eq:approx} fails for a sequence
+$\eta_j\downarrow0$ and limiting laws $\nu_j$, using
+a common layer by extraction. The set of subsequential
+laws of all tree statistics and the label is compact by
+tightness and a diagonal argument. Pass to a subsequence
+with $\nu_j\to\nu$. By the representation theorem for
+weak convergence on Polish spaces, couple the statistics
+on one probability space so that they converge almost
+surely, hence in every finite moment by the subgaussian
+bounds and uniform integrability. Use subscripts or
+superscripts $j$ for the objects on $\nu_j$, and no index
+for those on $\nu$. If $u_j\to u$ in data RMS and each
+function lives on its respective statistics, then
+$\Pi_j u_j\to\Pi u$ in RMS. Indeed this holds for
+polynomials by the enlarged tree list, then for arbitrary
+such functions by contractivity and polynomial density.
+All these projections are orthogonal projections on
+their respective data spaces, which can also be viewed
+as subspaces of the coupled $\LL$.
+
+If $p=\Pi Y=0$, all limiting ordinary tree scores are
+constant, and $\mu=0$. Hence $\|Y\|_2\le R_T$ since
+the distance on this law is at most $R_T$. Taking zero
+readout on $\nu_j$ contradicts failure of \eqref{eq:approx}.
+Otherwise $\|p_j\|_2$ is bounded below by a positive
+constant for large $j$. Proposition~\ref{prop:span} now
+applies to that tail and the readout range is dense in
+$\bbK_{2T}^j$.
+
+For $2\le t\le2T$ define
+\[
+    W_t=\{u\in\operatorname{ran}\Pi:
+                \dist_2(u,\mzV_t^j)\longrightarrow0\}.
+\]
+These are nested closed linear subspaces, by the triangle
+inequality and nesting at each $j$ from time two. They
+contain the constants. They also contain $p$, since
+$p_j+\Pi_j r_1^j\in\mzV_2^j$ converges to $2p$
+by Lemma~\ref{lem:tangent}. In particular $P=\alpha\mu+\beta p$
+is in each $W_t$ and is nonzero because $\alpha,\beta>0$.
+
+Let $g$ be any bounded function measurable for $\sigma(W_t)$
+and $t+2\le2T$. There are uniformly bounded
+$g_j\in\bbK_t^j$ converging in RMS to $g$. For a bounded
+continuous function of finitely many elements of $W_t$
+this follows by replacing the elements by approximants in
+$\mzV_t^j$. Such functions are dense, so use truncation to
+the bound for $g$ and a diagonal choice for the general
+claim. The two consecutive residuals satisfy
+\[
+     r_t^j g_j\longrightarrow Yg,\qquad
+     \frac{r_t^j-r_{t+1}^j}{\eta_j}g_j
+              \longrightarrow P g
+                     \quad\text{in }\LL.
+\]
+For the second limit use Lemma~\ref{lem:tangent} and
+boundedness of the $g_j$, with truncation of $P$.
+Both projections by $\Pi_j$ are in $\mzV_{t+2}^j$ by
+\eqref{eq:space} and nesting. Thus
+$\Pi(Yg),\Pi(Pg)\in W_{t+2}$. Applying
+Lemma~\ref{lem:atom} to $W_t\subseteq W_{t+2}$
+gives the missing ordinary moment $\Pi(g)$ as well.
+By truncation and boundedness of $Y$, both
+$\Pi(g)$ and $\Pi(Yg)$ are available for every
+$g\in L^2(\sigma(W_t))$.
+
+Induction now puts each ordinary tree of height at most
+$T$ in $W_{2T}$. The leaves are one and $p$, and the
+children's product has finite second moment. Choose a
+polynomial of these trees on $\nu$ with error below
+$R_T+\epsilon/8$, using Section~\ref{sec:limit} and
+polynomial density. Replace its finitely many tree
+values by approximants in $\mzV_{2T}^j$. They converge in
+all finite moments because affine statistics with bounded
+RMS are uniformly subgaussian. Thus the polynomial
+converges in RMS and lies in $\bbK_{2T}^j$ on the
+approximating laws. This contradicts the assumed failure
+and proves \eqref{eq:approx}.
+
+\paragraph{Training the readout.}
+Fix one $0<\eta\le1$ as in \eqref{eq:approx}. Temporarily
+use zero hidden rate in the remaining steps, holding the
+readout rate fixed. Write $B=\mathcal B_{H,\eta}$.
+The limiting residual evolves by $I-\eta BB^*$, whose
+powers converge strongly to the projection onto $\ker B^*$
+by the spectral theorem. Thus the error decreases to the
+distance in \eqref{eq:approx} from any initial readout.
+The same holds for a separately trained readout on
+another layer.
+
+One finite number of fitting steps $L$ achieves error below
+$R_T+\epsilon/2$ uniformly. Here are details of the compactness
+argument, also used in~\cite{fan}. The set of subsequential
+laws of the label and trees is compact by tightness and
+a diagonal argument. For fixed $L$ the limiting error is a
+continuous function of the law. Indeed it depends only on
+that law, since orthonormal basis changes in the Gaussian
+responses preserve their joint distributions. Given converging
+limit laws, for each choose a finite problem along a sequence
+realizing it with $d,m,n/d$ all above the index $i$,
+statistic law within $1/i$ in a weak convergence metric and
+error within $1/i$ of its limit with probability above $1-1/i$.
+Transfer along this diagonal sequence gives convergence of
+the errors to that at the limiting law. Hence the nested open
+sets of laws achieving the strict bound at step $L$ cover a
+compact set, so one such $L$ suffices.
+
+A sufficiently small \emph{positive} common hidden rate
+$\rho<\eta$ in the last $L$ updates preserves the required
+guarantee for the trained network. Otherwise for rates
+decreasing to zero we could find failures with probability
+above $\delta$ and $d,m,n/d$ simultaneously tending to
+infinity. Subsequence extraction and transfer for converging
+rates would contradict the strict limiting slack just proved.
+For a separate readout one uses the same transfer directly,
+and its RMS norm after any fixed number of steps is bounded
+in probability. This completes the upper bound. Taking $T$
+arbitrarily large and using the lower bound from
+Section~\ref{sec:limit} proves the theorem.
+
+
+\paragraph{Classification.}
+For signed labels and margin $\tau\in(0,1)$, vanishing
+RMS error implies vanishing probability of $Y F\le\tau$
+by Markov's inequality. Conversely clip $F/\tau$ to
+$[-1,1]$. Its squared error is at most four times the
+violation indicator. Applying the lower bound to this
+bounded Lipschitz transformation gives the claimed
+equivalence.
+
+\paragraph{Scope.}
+The number of updates, minimum width and sample multiplier
+can depend very badly on the accuracy. We characterize
+the bounded-step regime. The arguments leave open what
+a number of updates growing with dimension can learn,
+and whether a single common learning rate throughout
+training suffices for the positive result.

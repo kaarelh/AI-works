@@ -1,0 +1,211 @@
+\section{Joint probabilities of local errors}
+\label{sec:rare}
+
+By independence and balance of the bottom bits,
+\[
+                 \E[Y\mid X_v]=r t_v(X_v).
+\]
+Indeed the conditional mean of a vote given one
+child bit is $\rho$ times that bit. For a pattern
+$x\in\D$ set
+\[
+  Z_{v,x}=t_v(x)Y K(x,X_v),\qquad
+  \overline Z_{v,x}=t_v(x)S_v(x),\qquad
+  I_{v,x}=c_{v,x}^2/(2s^2).
+\]
+The bar denotes a sample average. In particular
+$\E Z_{v,x}=r c_{v,x}$ and $\E Z_{v,x}^2=s^2$.
+
+If $T/H\to\infty$, Hoeffding's inequality gives
+$\overline Z_{v,x}>\tau$ simultaneously with high
+probability. Indeed $\rho>1/q$ so $r>\tau d^3$ for
+large $d$, and each failure probability is at most
+$e^{-c' T}$ for a fixed $c'>0$. All the claims of
+Theorem~\ref{thm:main} then follow immediately by
+Lemma~\ref{lem:transfer} and $q^H\max_v p_v\to0$.
+We may henceforth assume
+\begin{equation}\label{eq:range}
+                T\to\infty,\qquad T=O(H),
+\end{equation}
+since every subsequence has a further subsequence
+in one of these two regimes. In particular
+$n\tau=o(1)$, and $n$ grows at least exponentially
+in $H$.
+
+\begin{lemma}\label{lem:rare}
+Call $v$ bad if $\overline Z_{v,x}\le\tau$ for
+some representative, and call it wrong on one pair
+if one representative has $\overline Z_{v,x}<-\tau$
+and the other three have $\overline Z_{v,x}>\tau$.
+For any fixed $k$, uniformly in any $k$ distinct
+bottom sites $v_1,\ldots,v_k$ and the teacher, both
+the probability they are all bad and the probability
+they are all wrong on one pair equal
+\begin{equation}\label{eq:joint}
+                 (1+o(1))\prod_{i=1}^k p_{v_i}.
+\end{equation}
+Also, uniformly in $v,x$,
+\begin{equation}\label{eq:smallball}
+                  \PP(|\overline Z_{v,x}|\le\tau)
+                                          \le C/\sqrt n .
+\end{equation}
+\end{lemma}
+
+The use of common labels is important here. Even
+nearby bottom sites share the same label in every
+sample. Their score variables need not be jointly
+independent. The identity $Y^2=1$ will eliminate
+the leading cross terms for each fixed list.
+
+\begin{proof}
+For \eqref{eq:smallball}, $|Z_{v,x}|=a$ with
+probability $1/4$. Conditional on that magnitude,
+the two signs have probabilities $(1\pm r)/2$.
+Condition on the positions of these observations
+and on all other values. Except with exponentially
+small probability the count of such observations
+is at least $n/8$. Their sum is a rescaled and
+shifted binomial with largest atom at most $C/\sqrt n$
+by Stirling's formula. The interval in question has
+length $2n\tau=o(1)$ in the sum, proving the bound.
+
+\paragraph{One pattern per site.}
+Choose one representative $x_i$ at each site in
+the lemma, and form a vector $Z$ of the resulting
+single-observation variables. Write $c_i=c_{v_i,x_i}$,
+$I_i=I_{v_i,x_i}$ and $c=(c_i)_i$. We have
+\begin{equation}\label{eq:second}
+          \E Z=r c,\qquad \E[ZZ^\top]=s^2{\rm Id}.
+\end{equation}
+Indeed for two distinct sites the label squares to one,
+while each of the two independent kernels has expectation
+zero by oddness.
+
+We claim that for $h=\tau$ or $h=-\tau$,
+\begin{equation}\label{eq:moderate}
+ \PP\big(\overline Z_i\le h\text{ for all }i\big)
+       =(1+o(1))\prod_{i=1}^k
+                          \frac{e^{-I_i T}}{\sqrt{4\pi I_i T}},
+\end{equation}
+also with strict inequalities. Tilt the law of one
+observation by the density $e^{-\lambda^\top Z}/M$
+where $\lambda=r c/s^2$ and $M=\E e^{-\lambda^\top Z}$.
+By boundedness and \eqref{eq:second},
+\[
+     \log M=-r^2\sum_i I_i+O_k(r^3),\qquad
+     \E_*Z=O_k(r^2),\qquad
+     \Cov_*(Z)=s^2{\rm Id}+O_k(r),
+\]
+where the star denotes the tilted law. Since $nr^3=o(1)$,
+for $V=\sqrt n\,\overline Z$, $a_i'=\sqrt n\,\lambda_i$
+and $h'=\sqrt n\,h$, the probability on the left of
+\eqref{eq:moderate} equals
+\[
+   e^{-T\sum_i I_i+o(1)}
+      \E_*\left[e^{\sum_i a_i' V_i}
+                         \ind_{\{V_i\le h'\ \forall i\}}\right].
+\]
+
+We detail the precision needed in replacing $V$ by
+a Gaussian of the same tilted mean and covariance.
+The error for every rectangle is $O_k(n^{-1/8})$.
+Indeed, after centering, replace the summands divided
+by $\sqrt n$ successively by independent Gaussians of
+matching covariance. For a smooth test function the
+Taylor terms through order two cancel. The total
+error is at most $C_k n^{-1/2}$ times the largest
+third derivative, by bounded third moments. Sandwich
+a rectangle indicator by products of smooth cutoffs
+in the coordinates, transitioning on intervals of
+length $n^{-1/8}$, with third derivatives bounded
+by $C_k n^{3/8}$. Such cutoffs follow by rescaling
+a fixed smooth step function. The Gaussian cost near
+the boundaries is $O_k(n^{-1/8})$ by bounded marginal
+densities. This covers either endpoint convention.
+The same estimate, times $e^{h'\sum_i a_i'}=1+o(1)$,
+applies to the displayed expectation. Indeed, after
+dividing by this factor the integrand is the product
+of $e^{a_i'(V_i-h')}\ind_{\{V_i\le h'\}}$ in $[0,1]$.
+Integrating over their separate superlevel thresholds
+expresses its expectation as an average of rectangle
+probabilities.
+
+The Gaussian mean is $O_k(\sqrt n\,r^2)=o(1)$ and
+its covariance tends to $s^2{\rm Id}$. In the Gaussian
+integral use $v_i=h'-u_i/a_i'$ with $u_i\ge0$.
+Since every $a_i'$ tends to infinity, bounded Gaussian
+densities and the integrable factor $e^{-\sum_i u_i}$
+show that this expectation is asymptotic to
+\[
+           \prod_i\frac1{\sqrt{2\pi}s a_i'}
+                         =\prod_i(4\pi I_i T)^{-1/2}.
+\]
+The rectangle error is negligible relative to this
+quantity since $T=O(H)$ and $n$ is exponential in $H$.
+This proves \eqref{eq:moderate} uniformly, as all
+moments and limiting density bounds were uniform.
+
+\paragraph{Repeated patterns at a site.}
+Suppose that at one specified site two distinct
+representatives have averages at most $\tau$, and
+at each of the other sites one specified representative
+does. Replace the two variables at the first site by
+their average. Its mean is at least $r c_v$. Its
+second moment is at most $(1-\delta)s^2$ for a fixed
+$\delta>0$, since the two signed kernel functions
+have equal squared norms and differ in absolute
+value at one of the representatives. Their squared
+difference is independent of the sign of the label.
+All cross second moments between distinct sites
+are still zero. Apply the exponential bound with
+coefficients $r c_{v_i}/s^2$ on all $k$ variables.
+The expansion for $\log M$ now improves by a fixed
+positive multiple of $r^2$ from the second moment
+gap. The probability is therefore at most
+\[
+         \exp\left(-T\left(\sum_i I_{v_i}+\delta'\right)
+                    +o(1)\right)
+                       =o\left(\prod_i p_{v_i}\right)
+\]
+for a fixed $\delta'>0$, using $n\tau=o(1)$.
+
+For the upper bound on being all bad, sum
+\eqref{eq:moderate} over the $4^k$ choices of
+representatives. The leading terms come from exactly
+the $\prod_i\nu_{v_i}$ choices attaining all minima,
+since the constants have a finite list of values.
+For a lower bound on being all wrong on one pair,
+use the strict threshold $-\tau$ on these choices
+and exclude any additional representative with
+average at most $\tau$. The surviving cases are
+disjoint and the loss is negligible by the preceding
+bound. This proves \eqref{eq:joint} for both events.
+\end{proof}
+
+\paragraph{Consequences for deterministic subsets.}
+For any subset $R\subseteq\Lvs$ put
+$\Lambda(R)=\sum_{v\in R} p_v$. Let $N(R)$ count
+the bad sites in $R$ and $N_1(R)$ the sites wrong on
+one pair there. If $\Lambda(R)\to\lambda<\infty$,
+then
+\begin{equation}\label{eq:poi}
+ N_1(R)\ \xrightarrow{\rm law}\ \Poi(\lambda),\qquad
+             \PP(N(R)=N_1(R))\to1 .
+\end{equation}
+Indeed the expected difference is $o(\Lambda(R))$
+by the lemma, and the factorial moments of every
+fixed positive order $k$ tend to $\lambda^k$, by
+summing \eqref{eq:joint} over distinct lists and
+using $\max_v p_v\to0$ to drop repetitions. For
+clarity, the bounded means give tightness and
+bounded higher moments give passage of each factorial
+moment to subsequential limits. For a nonnegative
+integer-valued limit $N$, expanding $(1+t)^N$
+at $t\ge0$ then gives expectation $e^{\lambda t}$,
+identifying the Poisson law.
+If $\Lambda(R)\to\infty$, then
+\begin{equation}\label{eq:diverge}
+            N_1(R)/\Lambda(R)\to1
+                             \quad\text{in probability}
+\end{equation}
+by the first two factorial moments.

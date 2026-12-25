@@ -1,0 +1,155 @@
+\section{A new sum at each scale}\label{sec:gaps}
+
+Define the scales
+\[
+              T_0=\eta,\qquad T_i=M_i T_{i-1}\quad(1\le i<H).
+\]
+If $T_i=\eta^{b_i}$, summing the geometric series gives
+$b_i=(32\cdot4^i-23)/9-5i/3$. In particular
+\begin{equation}\label{eq:orders}
+       e_i\le \eta T_{i-1},\qquad T_i\le\eta T_{i-1}.
+\end{equation}
+We use $d^{O_H(1)}$ for upper bounds by polynomials whose degrees
+do not depend on $B$, as long as $B$ exceeds a fixed constant
+depending on $H$. Thus $\exp(-\Omega_H(k))$ is smaller than
+$\eta T_i$ for large enough $k$ at any fixed $B$.
+
+Call a prefix typical if every recorded $R_j$ satisfies
+$|R_j|\le \sqrt{C k\log d}$, with $C$ a fixed constant to be
+chosen in terms of the desired accuracy. By the independent sign
+tail bound, all the sums are typical except on probability at most
+$2H d^{-C/2}$. For every typical value $r$ one has
+$p_r\ge d^{-O_C(1)}$ by Stirling's formula applied to
+$2^{-k}\binom k{(k-r)/2}$. A specified typical open prefix
+therefore has probability at least $d^{-O_{H,C}(1)}$.
+
+\begin{lemma}[Slopes]\label{lem:slopes}
+For every fixed $C$ and sufficiently large $B=B(H,C)$, there are
+functions $\beta_i$ on prefixes $P_i$ such that
+\begin{align}
+  N_i(x)&=\beta_i(P_i(x)) S_{i+1}(x)
+               +O(\eta T_i d^{O_H(1)}),\label{eq:slope}\\
+  |N_i(x)|+|\beta_i(P_i(x))|&\le T_i d^{O_H(1)} \label{eq:bound}
+\end{align}
+for all inputs and $0\le i<H$. Moreover,
+\begin{equation}\label{eq:lb}
+       |\beta_i(u)|\ge T_i d^{-O_{H,C}(1)}
+       \quad\text{for every typical open prefix }u=P_i.
+\end{equation}
+\end{lemma}
+
+We first record the separation argument used in this lemma.
+Suppose the bounds are available through index $r-1$.
+If two inputs first differ in $S_j$ at $j\le r$ and their common
+prefix of length $j-1$ is typical and open, then \eqref{eq:slope}
+and \eqref{eq:lb} give
+\[
+    |s_{j-1}(x)-s_{j-1}(y)|\ge T_{j-1}d^{-O_{H,C}(1)}
+\]
+by the spacing of the $S_j$ and the common value of $C_{j-1}$.
+For each subsequent $l$ through $r-1$, \eqref{eq:old} multiplies
+this separation by at least a positive constant up to additive
+error $O_H(\sqrt d\,e_l)$ for $C_l$. Adding $N_l$ incurs at most
+$T_l d^{O_H(1)}$ more error. By \eqref{eq:orders}, choosing $B$
+large gives the same lower bound, with changed constants, through
+$s_{r-1}$. The reasoning also applies with the last $N_{r-1}$
+omitted on one side when $j<r$. None of this reasoning requires
+the two inputs to be typical after they first differ.
+
+\begin{proof}[Proof of Lemma~\ref{lem:slopes}]
+At $i=0$ use \eqref{eq:first} and
+$\beta_0=\eta\theta_1/\mu$. Suppose the conclusion holds through
+$i-1$. For $s,t$ in \eqref{eq:new} let
+$t_0=C_{i-1}(P_{i-1}(Y))$ and put
+\[
+                 \Delta=D(s,t)-D(s,t_0).
+\]
+The constant part $D(s,t_0)$ cancels to exponential accuracy as
+described at the end of Section~\ref{sec:arc}. By Lipschitz
+continuity, $|\Delta|\le T_{i-1}d^{O_H(1)}$. Now \eqref{eq:max}
+and \eqref{eq:near} give
+\[
+   L_i(x,Y;\rho)=c_i\rho+O_H(\eta d^{O_H(1)}),\qquad
+               c_i=\prod_{j<i} h(m_{j-1}^*)>0.
+\]
+The ordering here matters: after subtracting the prefix-constant
+term we pay for this approximation only on the scale of $T_{i-1}$.
+Since the product of $Q_{\le i}(Y)$ and $\Delta$ uses only the
+first $i$ blocks and controls, and $A_{i+1}$ is centered, the
+linear overlap term contributes its bit correlation
+$\theta_{i+1}S_{i+1}(x)/d$. Thus \eqref{eq:new} yields
+\eqref{eq:slope} and \eqref{eq:bound}, with
+\begin{equation}\label{eq:beta}
+ \beta_i(P_i(x))=\frac{M_i c_i\theta_{i+1}}{\mu}
+          \E Q_{\le i}(Y)\Delta .
+\end{equation}
+In deriving the error use $e_i\le\eta T_{i-1}$.
+This proof of affinity in $S_{i+1}$ applies even at rare prefixes,
+without a lower bound on the preceding slope.
+
+For \eqref{eq:lb} fix $x$ with typical open $P_i(x)$. Write
+$u=P_{i-1}(x)$ and condition first on $P_{i-1}(Y)$. When this
+prefix differs from $u$, the preceding separation argument
+applied to the first mismatch shows
+\[
+         |s-t_0|\ge T_{i-2}d^{-O_{H,C}(1)}\qquad(i\ge2).
+\]
+For $i=1$ there is no mismatch. By \eqref{eq:orders} the sign of
+$s-t$ is then unchanged when $t$ is replaced by $t_0$.
+Thus $\Delta$ is either zero or
+$h'(t_0)N_{i-1}(Y)+O_H(N_{i-1}(Y)^2)$. In the latter term use
+\eqref{eq:slope} at the previous stage. The leading multiple of
+$S_i(Y)$ averages to zero against $Q_i(Y)$ since the full parity
+is orthogonal to every affine function. The contribution of all
+mismatches is consequently $O(\eta T_{i-1}d^{O_H(1)})$.
+
+When the prefixes match, the factor $Q_i$ restricts $Y$ to
+unequal controls, just as for $x$. With $r=R_i(x)$ and
+$\beta=\beta_{i-1}(u)$ we now have
+\[
+      s=t_0+\beta r+O(\eta T_{i-1}d^{O_H(1)}),\qquad
+      t=t_0+\beta R_i(Y)+O(\eta T_{i-1}d^{O_H(1)}).
+\]
+The maximum is Lipschitz in the pair. Expand $h$ to first order
+about $t_0$ with a quadratic remainder, using
+$T_{i-1}\le\eta$. In the conditional expectation against
+$\chi_i(Y)$ the constant terms vanish. The identity
+$\max(-r,-v)=\max(r,v)-r-v$ shows that either sign of $\beta$
+gives the same expression times $|\beta|$. Hence
+\begin{align}
+ \E Q_{\le i}(Y)\Delta
+     &=\frac{\Pp(P_{i-1}(Y)=u)}{2}\,Q_{<i}(u)\,
+          h'(C_{i-1}(u))|\beta|\, B_k(r)
+          +O(\eta T_{i-1}d^{O_H(1)}),\label{eq:mass}\\
+ B_k(r)&=\E\chi_i(Y)\max(r,R_i(Y)).\nonumber
+\end{align}
+Here $Q_{<i}(u)$ is the product of the earlier parities, fixed
+by the open prefix. With $m_r=(k-r)/2$, for $0<m_r<k$ we get
+\begin{equation}\label{eq:binom}
+ B_k(r)=2^{1-k}\sum_{j=0}^{m_r-1}(-1)^j\binom kj(m_r-j)
+       =2^{1-k}(-1)^{m_r-1}\binom{k-2}{m_r-1}.
+\end{equation}
+The first equality uses $\E\chi_i=0$, and the second extracts
+the coefficient at $m_r-1$ in $(1-z)^k/(1-z)^2$.
+Thus $|B_k(r)|/p_r=2m_r(k-m_r)/(k(k-1))$ is bounded away from
+zero for typical $r$ at large $k$.
+
+Finally $|h'|$ is bounded below on the relevant positive compact
+interval. Both the prefix probability and the binomial contribution
+in \eqref{eq:mass} are at least inverse polynomial on the stated
+prefixes. The induction hypothesis on $\beta$ then gives the
+claim in \eqref{eq:beta}. At each of the finitely many stages the
+polynomial exponents in these lower bounds are determined by
+$H,C$, independently of $B$. We may take $B$ large enough for
+all the required error comparisons.
+\end{proof}
+
+On the typical inputs, different labels must first differ in some
+$S_j$ with a common open prefix: the earlier sums and control
+sums determine whether to stop and what answer to return in each
+block. Apply the separation argument through $s_{H-1}$ with
+$r=H$. The opposite labels are therefore separated in this final
+score by $T_{H-1}d^{-O_{H,C}(1)}$, which is inverse polynomial
+at fixed $H,B,C$. This uses the score from the truncated
+calculation. Lemma~\ref{lem:hidden} gives the same conclusion
+for the full population calculation.

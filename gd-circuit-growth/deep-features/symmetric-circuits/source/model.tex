@@ -1,0 +1,71 @@
+\section{A network with two feature updates}\label{sec:net}
+
+Fix $L\ge2$. Use $\phi(t)=\max(t,t/2)$ with slope one
+at zero. Every hidden layer has width $m$. Write
+\begin{align*}
+ H_i(x)&=\phi(\beta_i+w_i^\top x/\sqrt d),\qquad
+             u(x)=H(x)/(8\sqrt m),\\
+ h_1(x)&=\phi(b_1+W_1 u(x)),\\
+ h_j(x)&=\phi(b_j+W_j h_{j-1}(x)/\sqrt m)
+                                  &&(2\le j\le L),\\
+ F(x)&=a^\top h_L(x)/m .
+\end{align*}
+Draw a single bias variance $v$ uniformly on $[1,2]$
+at initialization. Conditional on $v$, initialize all
+entries independently as centered Gaussians, with variance
+$v$ for $\beta$, standard deviation $1/m$ for $W_1$,
+and variance one for all other entries. The extra
+randomness in the variance prevents cancellation between
+contributions of different Fourier degrees. It is
+independent of the task.
+
+Use simultaneous gradient descent on the empirical
+mean of $(F-Y)^2/2$ on one sample of $n$ examples.
+Rates in the displayed parameters are
+\[
+\begin{array}{c|ccc}
+   & (w,\beta)& (b_j,W_j)_{1\le j\le L}&a\\\hline
+ t\text{ feature steps}&1&\eta m&1\\
+ J\text{ fit steps}&1&1&\alpha m
+\end{array}
+\]
+with $t$ bounded by a fixed $T$, $0<\eta\le c_{L,T}\mu$,
+and fixed sufficiently small $\alpha>0$ depending
+on $L,T$. In the positive proof $t=T=2$ and one
+can take $\eta=d^{-A}$ for a sufficiently large
+fixed $A$. The initial bank $H$ stays close to its
+initial values. Every layer feeds only the next.
+
+Polynomial resources mean that $1/\eta$ and the
+predetermined fitting deadline $J$ are polynomially
+bounded in $d$, and the guarantee holds for every
+$m,n$ above polynomial thresholds, for all sufficiently
+large $d$. The rates and deadline can be chosen as
+functions of dimension. All probabilities include
+the choice of $v$, initialization and sample. Test
+MSE means $\E_X[(F(X)-Y)^2]$ for a fresh example,
+conditional on the learned parameters.
+
+\paragraph{Proof plan.}
+The first layer supplies a dot-product kernel. In
+the ideal calculation the first update produces a
+scalar score from that kernel and the label. One
+detectable degree suffices to separate inputs into
+groups each containing at most a bounded number of
+vote counts. Two counts inside a group can have
+extremely close scores, with no useful lower bound
+on their difference. The second update measures new
+correlations within groups. We show that these
+suffice even with the near coincidences.
+
+We build on the conditional Gaussian calculations
+of~\cite{sim,votes}. In those results polynomially
+separated scores were available whenever a new
+distinction was made. Here arbitrary near collisions
+can make intermediate Gram matrices ill-conditioned.
+We need only distinguish inputs with different
+\emph{labels}. We prove estimates on combinations
+of columns with a detectable total coefficient
+in a group, and control a correction from earlier
+gradients even when individual coefficients of
+the correction could be arbitrarily large.

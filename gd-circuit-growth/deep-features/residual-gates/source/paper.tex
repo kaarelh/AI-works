@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a tanh residual network learns a tree of nonmonotone gates},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\title{How a tanh residual network learns\\a tree of nonmonotone gates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a class of deep Boolean circuits that a tanh
+network learns gate by gate from the final label.
+The wiring is a known tree, but each node can implement
+a different unknown odd truth table.
+Each input to a gate above the bottom must have nonzero
+correlation with its answer. For example, every gate can
+compute parity on five bits with the answer reversed at
+two Hamming levels. For this example we prove a sharp
+sample threshold up to constant factors. At low sample
+size the final sign error tends to $1/2$. At high sample
+size every gate and every prediction on the cube are
+correct up to signs of hidden channels.
+
+The network uses one sample, one squared loss, and
+one fixed rate of gradient descent on all parameters.
+It starts from independent Gaussian weights, with one
+matrix per block initialized very small. An explicit
+residual connection passes small signals almost linearly
+while sending recovered bits through a nonlinear branch.
+A large step makes the next level saturate at each update.
+The number of updates equals the tree height.
+In a family with growing arities, $d^{1+o(1)}$ examples
+suffice independently of the learner's width above a
+polylogarithmic minimum. A one-hidden-layer network of
+bounded monotone units needs $\exp(d^{1/2-o(1)})$ total
+absolute output weight for a constant improvement in mean
+squared error over predicting zero.
+\end{abstract}
+
+\section{Nonmonotone local rules from a single label}
+
+Take the product of five signs and reverse the answer when
+their sum is $1$ or $-1$. This gate has correlation $-1/4$
+with each child. It gives a positive answer at sum $5$,
+a negative answer at $3$, and a positive answer again at
+$-3$. No single linear threshold can compute it, since
+averaging a strict separator over permutations would
+give a threshold in the sum. Now apply the gate to
+successive groups of five inputs and repeat the process
+on groups of five outputs until just one bit remains.
+
+If only this last bit is observed, the conditional mean
+of the label given a bottom group is a small multiple
+of that group's true rule. The same observation applies
+at the next level once the child bits have been recovered.
+We give a network in which the gradient performs such
+a sequence of local regressions. The step size, loss,
+training sample and set of trainable parameters never
+change. An important part of the construction is how
+signals travel through untrained layers.
+
+\subsection{The circuit and the conclusions}
+
+Consider a tree of height $L$ with $q_l\ge 2$ children
+per node at level $l$ counting up from the leaves.
+Write $d=\prod_{l=1}^L q_l$. The input signs are independent
+and fair. Node $v$ applies its own unknown gate
+$g_v:\cube{q_l}\to\{-1,1\}$ to its children.
+All gates are odd, meaning $g_v(-u)=-g_v(u)$.
+Write $f_v$ for the resulting function of the raw inputs
+below $v$ and $f$ for the root function. Labels are
+$Y=f(X)$ with independent flips of any fixed probability
+at most $1/4$. Put $\nu=\E[Y f(X)]$. Test error uses the
+clean label.
+
+For a parent $w$ and its child $v$ define the singleton
+coefficient
+\[
+             b_{wv}=\E[g_w(U) U_v]
+\]
+on independent fair signs $U$ indexed by the children.
+Define
+\begin{equation}\label{eq:alpha}
+ \alpha_v=\nu\prod_{(w,u)\text{ on path from root to }v} b_{wu}
+\end{equation}
+for internal $v$, with the empty product one.
+Thus $\alpha_v$ includes no coefficient of $g_v$ itself.
+The learner knows the wiring, with the leaves assigned
+to their positions. It does not know the gates, their
+coefficients or $\nu$.
+
+\begin{theorem}[Learning all the gates]\label{thm:upper}
+Fix $c_0\ge1$. Assume $q_l\le c_0\log(2d)$ and
+$|\alpha_v|\ge d^{-c_0}$ for all internal nodes.
+For suitable constants depending only on $c_0$, the
+network of Section~\ref{sec:network} with any width
+$m\ge\log^4(2d)$ has the following properties if
+\begin{equation}\label{eq:sample}
+           n\ge C\log(2d)\max_v 2^{q_{l(v)}}|\alpha_v|^{-2} ,
+\end{equation}
+where $l(v)$ is the level of $v$. With probability
+tending to one as $d\to\infty$, after step $l$ every
+channel of every node at level $l$ computes $f_v$ up to
+a fixed sign and uniformly vanishing error on the cube.
+These computations persist through step $L$.
+At that step $\max_x |F(x)-f(x)|=o(1)$, so every sign
+is correct. All training uses just the same $n$ examples.
+\end{theorem}
+
+For bounded arities the hypotheses merely require each
+input above the bottom to have nonzero singleton
+coefficient. Indeed each nonzero coefficient then has a
+uniform positive lower bound in magnitude, while
+$L\le\log_2 d$. The bottom gates can even be pure odd
+parity. Arbitrary negations on edges are allowed.
+
+\begin{theorem}[Five-bit gates]\label{thm:five}
+Let $d=5^L$ and take the modified parity described
+above at every node, allowing arbitrary negations of
+the inputs to each gate. With the constants in the
+network chosen sufficiently large the following hold
+at every $m\ge\log^4(2d)$.
+\begin{enumerate}
+ \item If $n\ge C16^L\log d$, the conclusions of
+ Theorem~\ref{thm:upper} hold.
+ \item If $n$ is odd and $n\le c16^L\log d$, then
+ after the $L$ updates the test sign error is $1/2+o(1)$
+ and test mean squared error is $2+o(1)$, in probability.
+ Before step $L$ the predictor is uniformly $o(1)$.
+\end{enumerate}
+The sample threshold concerns this training rule. The
+oddness of the sample size in the lower bound prevents a
+whole local empirical regression from vanishing.
+\end{theorem}
+
+\begin{theorem}[Nearly linear sample size]\label{thm:near}
+Take $q_l=2l+3$ and majority with the answer reversed
+at the two unanimous patterns, allowing arbitrary
+input negations at each gate. Then
+\[
+               n=d\exp\big(O(\log d/\log\log d)\big)
+\]
+examples suffice as in Theorem~\ref{thm:upper}, and
+$\Omega(d)$ are necessary for any learner to recover
+the exact function with probability at least $2/3$
+uniformly over the choices. At polylogarithmic width
+the network has $d^{1+o(1)}$ parameters.
+
+In this family and in Theorem~\ref{thm:five}, every
+one-hidden-layer predictor
+\[
+   h(x)=a_0+\sum_i a_i\phi_i(w_i^\top x),\qquad
+   \sum_i |a_i|\TVnorm(\phi_i)\le \exp(d^{1/2-o(1)})
+\]
+has test mean squared error at least $1-o(1)$ for a
+suitable vanishing exponent loss in the weight bound.
+Here variation is measured on the ordered attainable
+values of the argument. In particular every monotone
+unit valued in $[-1,1]$ has variation at most two.
+\end{theorem}
+
+The width parameter in the sample upper bounds can grow
+arbitrarily fast. The architecture and the numerical
+scales are special, and the rates large. The small
+matrix initialization, the form of the residual connection
+and the known tree all matter to the argument.
+The shallow comparison concerns approximation of the
+numerical label, leaving open classification with a very
+small margin.
+\subsection{Network and optimization}\label{sec:network}
+
+The parameters are separate at each node, with no weight
+sharing. A leaf $i$ sends $H_i=X_i$.
+Each internal node sends an $m$-vector.
+Split every incoming channel $z\in[-1,1]$ into
+\begin{equation}\label{eq:split}
+    C(z)=\frac{z-\tanh z}{1-\tanh 1},\qquad
+    S(z)=z-C(z).
+\end{equation}
+For small $z$ almost all the value passes through $S$.
+For a sign it passes through $C$.
+At level $l$ use $D_l=\lceil c_1 q_l\rceil$ wide layers
+of $M_l=m\lceil\exp(c_2 q_l)\rceil$ channels. Write
+$U_{v,r}$ for matrices of the nonlinear branch and use
+$[\cdot]_{u\in\ch(v)}$ for stacking over children.
+With $\phi=\tanh$ put
+\begin{align}
+ R_{v,1}&=\phi\big(U_{v,1}[C(H_u)]_{u\in\ch(v)}\big),&
+ R_{v,r}&=\phi(U_{v,r}R_{v,r-1})\quad(2\le r\le D_l),\nonumber\\
+ H_v&=\phi\left(A_v R_{v,D_l}
+              +\sum_{u\in\ch(v)} W_{vu}S(H_u)\right),&
+ F&=m^{-1} a^\top H_{\rm root}.                    \label{eq:net}
+\end{align}
+At the first level omit the $W$ matrices since $S(\pm1)=0$.
+There are no biases. The split uses only fixed affine
+operations and tanh. All matrix entries and all readout
+entries are trainable, with independent centered Gaussian
+initializations. Put $R=dm$, and choose large constants
+$A,B$ in that order. The variances are
+\begin{equation}\label{eq:variances}
+ \Var U_{v,r}(i,j)=G^2/p_{v,r},\quad
+ \Var W_{vu}(i,j)=1/(q_lm),\quad
+ \Var A_v(i,j)=R^{-2B}/M_l,\quad
+ \Var a_i=\pi/2,
+\end{equation}
+where $p_{v,r}$ is the number of columns of $U_{v,r}$
+and $G$ is a fixed constant. In particular it is the
+last matrix of each nonlinear branch that starts small.
+The readout variance makes $\E|a_i|=1$ initially.
+
+Perform $L$ simultaneous full-batch gradient steps on
+the average of $(F(X)-Y)^2/2$ with a single rate
+$\eta=R^A$ for every parameter at every step.
+Here $A_v$ denotes a matrix and the unindexed $A$
+is the rate exponent. The proof allows other splits, for
+example $C(z)=z^3$, $S(z)=z-z^3$. It uses bounded first
+derivatives, the exact values at signs and
+\[
+ C(z)=O(z^3),\qquad C'(z)=O(z^2),\qquad
+                S'(z)=1+O(z^2)
+\]
+near zero.
+
+\paragraph{Proof plan.}
+At the next unlearned node the incoming bits are
+essentially signs. The wide layers distinguish their
+possible patterns. The small $A_v$ still makes the
+node output tiny, so the levels above it transmit a
+gradient along the $W$ path. The contribution to
+$A_v$ is an outer product of a random reverse vector
+and a local empirical correlation with the label.
+The first vector sets the channel signs and the
+second learns the rule. At later updates the large
+preactivation margins make the derivatives of the
+learned channels negligible. The cubic behavior of
+$C$ near zero keeps all future blocks ready without
+a change of schedule.
+
+\input{features}
+\input{dynamics}
+\input{criterion}
+\input{five}
+\input{near}
+\end{document}

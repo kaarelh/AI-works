@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When every hidden layer must learn},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\K}{\mathcal K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ho}{\mathcal H}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\yt}{\mathbf y}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\lev}{\operatorname{lev}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\barr}{\bar r}
+\newcommand{\btheta}{\bar\theta}
+\title{When every hidden layer must learn}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact test for learning a Boolean rule on an unknown
+bounded set of coordinates by gradient descent on squared loss.
+At each round, split the current classes by all projections onto
+their bit means and their label-weighted bit means. A dense
+logistic network learns the conditional mean of the label on
+the final classes. At every fixed depth with at least two hidden
+layers, the same computation emerges. Holding any one hidden
+weight matrix at initialization prevents learning any nonconstant
+rule to small error, even with every other parameter trained.
+The network has independent Gaussian weights, ordinary input
+fan-in scaling and small hidden-to-hidden weights. It receives
+a single zero-one label. For positive mean labels, successive
+gradient steps establish a path backwards through the network
+before the input layer begins refining a scalar score. The other
+layers turn this score into linearly independent features.
+We prove finite-network results through polynomially many updates,
+including a fixed-rate positive result for all rules whose classes
+separate the labels.
+\end{abstract}
+
+\section{A test on the truth table}
+
+A first correlation can reveal a switch. After learning which
+cases to distinguish, a new correlation can reveal a bit with no
+marginal signal. We show how plain fully connected networks can
+implement this sequence using the gradient of their single output
+loss. The width of each hidden layer can be arbitrarily large.
+We will see both a benefit and a cost of small initial interlayer
+weights. Each layer must acquire a working connection to the next,
+but the signals they establish admit a simple description.
+
+Let $X$ consist of $d$ independent fair signs. The label
+$Y=g(U)\in\{0,1\}$ depends only on $k$ of them, denoted by $U$.
+The learner is not told which coordinates these are. Throughout,
+$k$ is bounded independently of $d$. Irrelevant coordinates can
+be included in the list. Define a sequence of partitions of the
+$k$-cube, starting with one class $\PP_0$. For each class $C$ of
+$\PP_j$, form
+\[
+   v_C=\E[U\ind_C],\qquad u_C=\E[YU\ind_C].
+\]
+Split each old class by the entire list
+\begin{equation}\label{eq:split}
+        \big(\ip{x}{v_C},\ip{x}{u_C}\big)_{C\in\PP_j}.
+\end{equation}
+This gives $\PP_{j+1}$. After at most $J=2^k$ rounds the partition
+is stable. Write $\PP=\PP_J$ and $p(U)=\E[Y\mid\PP]$.
+This procedure has appeared in criteria for shallow networks
+\cite{cells,refine}, related to earlier work on the merged-staircase
+property~\cite{msp}. Here it also describes training through
+arbitrarily many fixed dense layers, each essential for the result.
+
+\paragraph{Network.}
+Use $H\ge2$ hidden layers of width $m$ with
+$\phi(x)=(1+e^{-x})^{-1}$. The forward pass is
+\begin{align*}
+ z_1&=WX+b_1,\qquad h_l=\phi(z_l),\\
+ z_l&=V_l h_{l-1}+b_l,\qquad V_l=B_l/\sqrt m
+                         \quad (2\le l\le H),\\
+ F&=c+m^{-1}a^\top h_H .
+\end{align*}
+Initialize independently
+\[
+ W_{ij}\sim\N(0,1/d),\qquad (B_l)_{ij}\sim\N(0,1/m),
+ \qquad a_i\sim\N(0,1).
+\]
+Biases start at zero. Thus the \emph{physical} entries of $V_l$
+have standard deviation $1/m$, smaller than ordinary fan-in.
+Weights act densely between every pair of successive layers.
+There are no direct connections to the output from lower layers
+and no intermediate labels.
+
+\paragraph{Training.}
+Use simultaneous gradient descent on
+$\E_n[(F(X)-Y)^2]/2$, with the same $n$ IID training examples
+throughout. A rate $\eta$ means an optimizer step $m\eta$ on
+the arrays $W,B_l,b_l,a$, and $\eta$ on the scalar $c$.
+All rates below are strictly positive.
+
+\begin{enumerate}
+\item For the first $T=H-1+J$ steps use a sufficiently small fixed
+rate $\eta$. The first-layer bias and output bias can have separate
+rates in $(\eta/2,\eta)$, chosen once per step. Almost every
+choice (Lebesgue measure) works simultaneously for every truth
+table on $k$ bits.
+\item For the next $N=\lfloor d^\alpha\rfloor$ steps use rates
+$\lambda s$ for $a,c$ and $\rho s$ for the hidden parameters,
+where $\lambda,\rho>0$ are sufficiently small constants, first
+choosing $\lambda$, then $\rho$. The slower schedule uses
+$s=(\log d)^{1/4}/N$, the fixed-rate schedule uses $s=1$.
+\end{enumerate}
+
+\begin{theorem}\label{thm:main}
+For every fixed $k,H$ and almost every choice of the first-stage
+bias rates as above there are $\lambda,\rho,\alpha,\beta>0$
+such that, whenever $m,n\ge d^{10}$, with probability tending to
+one as $d\to\infty$ the following hold.
+\begin{enumerate}
+\item On the slower schedule the final score satisfies
+$\|F-p\|_{\LL(X)}=o(1)$. In particular vanishing test MSE
+is equivalent to $\PP$ separating the two labels.
+\item When $\PP$ separates the labels, the fixed-rate schedule gives
+$\|F-Y\|_{\LL(X)}\le d^{-\beta}$ at the final step.
+\item In either schedule, if any one of $W,B_2,\ldots,B_H$ is
+held fixed at initialization while all other parameters train,
+the test MSE at \emph{every} step is at least
+$\var(Y)-o(1)$.
+\end{enumerate}
+The constants can be chosen for the entire catalogue of rules on
+at most $k$ unknown bits. Probabilities and error terms are uniform
+in the choice of rule and all larger widths and sample sizes.
+\end{theorem}
+
+The slower schedule has growing total training time after the first
+$T$ updates. Part 2 also gives polynomial training time in units
+of the fixed rates. We make no converse claim for rules with
+unresolved classes at such long fixed-rate times. The horizon
+exponent can be small, and our proof gives no useful bound on the
+dependence on $k$ or $H$.
+
+\paragraph{What each layer learns.}
+In the limiting dynamics the final hidden layer acquires
+nonzero input weights on the first update. The layer below does
+so on the second update. This continues back to the first layer,
+which makes its first decision on step $H$. It learns a scalar
+score separating the classes from~\eqref{eq:split}, with one
+refinement per step. At each refinement the top hidden layer
+makes all the new classes available to a linear readout. All
+hidden matrices acquire a nonvanishing operator norm.
+This particular route through the dense layers transmits a
+scalar score. It does not need parallel branches computing
+different Boolean subcircuits, and it yields no separation from
+all shallower networks.
+
+\paragraph{A chain of unknown pairs.}
+For $j=1,\ldots,r$ take disjoint unknown pairs of bits and set
+$q_j=(X_{i_j}-X_{i'_j})/2$. With $Z_{r+1}=1$ define
+\[
+       Z_j=\ind_{\{q_j=0\}}+q_jZ_{j+1},\qquad
+       Y=(1+Z_1)/2 .
+\]
+Each round uncovers one more pair difference. Indeed, within
+a cell of the earlier differences, the label is constant if an
+earlier pair was equal. Otherwise $Z_1$ is the next $Z_j$ times
+a known sign. The two correlations of $Z_j$ with that pair are
+$\pm\E[Z_{j+1}]/2$, nonzero since $\E Z_j=1/2$ for $j\le r$.
+All later correlations vanish by centering $q_j$, and the old
+equal pairs have zero bit means even given the label. This proves
+the partition claim by induction, as in~\cite{trees}.
+A parity of at least two bits has no first correlations, and
+none of these rounds splits its only class.
+
+\input{scalar}
+\input{separate}
+\input{fit}
+\input{finite}
+\input{fixed}
+\input{freeze}
+\begin{thebibliography}{9}
+\bibitem{msp}
+E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v178/abbe22a.html}{The merged-staircase property:
+a necessary and nearly sufficient condition for SGD learning of sparse
+functions on two-layer neural networks}. COLT, 2022.
+\bibitem{cells}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which Boolean juntas can wide tanh networks learn in finitely
+many gradient steps?} AI-works, 2026.
+\bibitem{refine}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which distinctions between inputs can gradient descent learn?}
+AI-works, 2026.
+\bibitem{trees}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A tree criterion for Boolean learning with wide networks in
+linear sample size}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,190 @@
+\section{The covariance within parts}\label{sec:induction}
+
+We work with the truncated calculation and all feature
+steps present. Norms of random coordinates are $L^2$
+over the fields. Write $x^\circ=x-\E[X\mid\pp_j](x)$
+when the current partition is $\pp_j$. Similarly,
+$h^\circ(x)$ denotes the difference of $h(x)$ from
+its part average over inputs. In particular
+\[
+ E_j(x,y)=\E[h_j^\circ(x) h_j^\circ(y)]
+\]
+is the kernel centered on both arguments inside
+the current parts. The following is the main
+invariant. All constants in polynomial losses in
+this section are independent of $B,D$. For any
+sufficiently large fixed $M_0$ we can choose $D$
+and then $B$ so that at every stage $j$:
+\begin{align}
+ \|h_j(x)-h_j(x')\|_2 &\ge s_j\quad
+                 \text{on different parts},\label{eq:distind}\\
+ E_j(x,y)&= r_j^2\left[
+    (5/8)^j\frac{(x^\circ)^\top y^\circ}{d}
+                                  +O_H(d^{-M_0})\right]
+                 \quad\text{uniformly}.                  \label{eq:carry}
+\end{align}
+Moreover the uncentered kernel entries are between
+positive constants depending only on $H,c_0$.
+Equation~\eqref{eq:carry} bounds the within-part
+diameters by $O_H(r_j)$. Transitivity of the group
+on each part gives another important fact:
+\begin{equation}\label{eq:nocross}
+ K_j(x,y)=\overline K_j(A,C)+E_j(x,y)
+                    \qquad(x\in A,\ y\in C).
+\end{equation}
+Indeed averaging either argument makes the result
+constant on every part of the other argument.
+Here $\overline K_j$ is averaged on both parts.
+In particular there are no terms linear in the
+centered fluctuations.
+
+\paragraph{First layer.}
+The field $V_x=1+\tau Z_x$ has derivative one
+except on an event of probability exponentially
+small in $\tau^{-2}$. Thus $L_x$ can be replaced
+uniformly in RMS to superpolynomial precision by
+$\E_y Y_1(y)(1+x^\top y/d)$. This is bounded below
+by $c_0-1/\sqrt d$, by Cauchy--Schwarz. It is
+constant on each new part, and has inverse-polynomial
+gaps on different parts by \eqref{eq:dist}.
+The independence of $g$ and $Z$ and the lower
+slope $1/2$ prove \eqref{eq:distind} for sufficiently
+large $D$. Uncentered kernel entries are bounded
+below because $h_1(x)$ is within $O(\sigma_1)$
+in RMS of $\phi(g)$ times this positive quantity.
+
+For $x,x'$ in one new part, the preactivation
+difference is $r_1(Z_x-Z_{x'})$ up to negligible
+error. With exception probability $O_H(\sqrt{\sigma_1})$
+both preactivations have the sign of $g$. Indeed
+$|g|\ge\sqrt{\sigma_1}$ and
+$\sigma_1 |V_x|\le c\sqrt{\sigma_1}$ suffice at
+a sufficiently small $c>0$, and similarly for $x'$.
+The same estimate holds at every stage where $L_x$
+is bounded below. For the first layer we can use
+the replaced $L_x$ throughout. Hence in this difference
+we can apply the derivative $\phi'(g)$ at RMS cost
+$O(r_1\sigma_1^{1/8})$ by a Gaussian fourth moment
+and Cauchy--Schwarz. Average the difference over
+$x'$ in the same part. Independence and
+$\E\phi'(g)^2=5/8$ give \eqref{eq:carry}.
+
+\paragraph{The induction step.}
+Let $r=r_{j-1}$, $s=s_{j-1}$, $\sigma=\sigma_j$.
+Use $K,q$ for the preceding pair. Then $L_x$ is
+bounded above and below by positive constants for
+all $x$ and every field realization since $Y_j\ge0$,
+$\E Y_j\ge c_0$, $D_y\in[1/2,1]$ and $K$ is positive
+entrywise. Thus $\phi(gL_x)$ has the sign of $g$
+and magnitude bounded below by a constant times
+$|g|$. Its RMS distance to $h_j(x)$ is $O_H(\sigma)$.
+This proves the claimed uncentered kernel bounds.
+
+Choose one representative $y_C$ per old part and
+write $D_C=D_{y_C}$. The change in the field from
+$y_C$ to $y\in C$ is centered normal of standard
+deviation $O_H(r)$ since $q$ is constant there.
+We will use
+\begin{equation}\label{eq:slopeerr}
+      \|g(D_y-D_C)\|_2\le C_H\sqrt r\,\log(2/r) .
+\end{equation}
+For example, restrict $|g|$ to at most
+$C\sqrt{\log(2/r)}$ and the field change to at most
+$Cr\sqrt{\log(2/r)}$. The complement has arbitrarily
+small fixed powers of $r$ in probability for large
+$C$. Inside these events use the bounded density
+at zero and then take square roots. In particular
+in estimates with an arbitrary fixed polynomial slack
+we can absorb the logarithm by increasing $B$.
+
+For a pair of inputs write $\Delta K(y)=K(x,y)-K(x',y)$,
+\[
+       a_C=\E_y Y_j(y)\I_C(y)\Delta K(y),\qquad
+       J=\E_y Y_j(y)|\Delta K(y)|,\qquad
+       b_r=C_H\sqrt r\log(2/r).
+\]
+Then the difference in the gradient terms $g L_x$
+and $g L_{x'}$ is
+\begin{equation}\label{eq:Dsplit}
+             g\sum_C a_C D_C+\mathcal E,\qquad
+                     \|\mathcal E\|_2\le b_r J .
+\end{equation}
+
+\paragraph{Learning a new distinction.}
+For inputs in the same old part,
+$J=O_H(r^2)$ by \eqref{eq:nocross}. For inputs
+in different new parts of this old part, the
+centered kernel formula gives
+$\max_C |a_C|\ge c_H r^2 d^{-C_0}$ by \eqref{eq:dist},
+with $M_0$ sufficiently large. In making this
+substitution, $(x-x')$ is orthogonal to the
+average input on \emph{every} old part. Such
+averages are fixed by $\Gamma_{j-1}$ and the
+two inputs are in one orbit. Thus the centering
+of $y$ costs nothing.
+By Lemma~\ref{lem:sep} the main term of
+\eqref{eq:Dsplit} has norm at least $d^{-c}r^2\sqrt s$.
+The field difference multiplied by $\sigma$
+has norm $O_H(\sigma r)$. Both this and
+$b_r J$ are smaller by any desired polynomial
+factor, since
+\[
+ \frac{\sigma r}{r^2\sqrt s}=(r/s)^{1/4},\qquad
+ \frac{b_r}{\sqrt s}=O_H((r/s)^{1/2}\log(2/r)).
+\]
+The lower slope proves \eqref{eq:distind}
+after choosing $D$ sufficiently large.
+
+\paragraph{Retaining old distinctions.}
+Now suppose $\|h(x)-h(x')\|_2=w\ge s$ in the old
+representation. By \eqref{eq:nocross}, $\Delta K$
+varies by $O_H(r^2)$ within each old part. Thus
+$\sum_C|a_C|\ge J-O_H(r^2)$ since $Y_j\ge0$.
+Represent $Z_x$ as the projection of $h(x)$, in
+its Hilbert space, on a standard normal vector.
+Lemma~\ref{lem:sep} applied to the representatives
+gives both bounds below, with some fixed $c$.
+\begin{itemize}
+\item If $J>d^{c'}\sigma w/\sqrt s$ for sufficiently
+large fixed $c'$, then $J\gg r^2$, since
+$\sigma\sqrt s/r^2=(s/r)^{3/4}$. The first bound
+in the lemma gives a main term of norm at least
+$d^{-c}\sqrt s J$, dominating both $b_r J$
+and the $O(\sigma w)$ field change. We used
+$|q(x)-q(x')|\le w$ by Cauchy--Schwarz.
+\item Otherwise ignore the error in \eqref{eq:Dsplit}
+temporarily. The second bound in the lemma gives
+norm at least $d^{-c}\sigma w$ for the full
+preactivation difference without that error.
+The error costs at most $d^{c'} b_r\sigma w/\sqrt s$,
+again negligible.
+\end{itemize}
+In either case the lower slope and
+$\sigma s/(r^2\sqrt s)=(s/r)^{3/4}$ suffice.
+
+\paragraph{Passing on the input.}
+Finally suppose $x,x'$ are in one \emph{new} part.
+Then $a_C=0$ for every old part by invariance of
+$Y_j$ and equivariance of $K$ under $\Gamma_j$.
+Since $J=O_H(r^2)$, the change in the gradient
+term has norm $O_H(b_r r^2)$. By Lipschitz continuity
+we can replace $gL_{x'}$ by $gL_x$ in the difference
+of outputs for this cost. As at the first layer
+the two resulting slopes can be replaced by
+$\phi'(g)$, here using the uniform lower bound on
+$L_x$. Because the old $q$'s agree we obtain
+\[
+ h^+(x)-h^+(x')
+     =\sigma \phi'(g)(Z_x-Z_{x'})+
+           O_{L^2,H}\big(b_r r^2+\sigma r\sigma^{1/8}\big).
+\]
+Relative to $r_j=\sigma r$ the errors are
+$O_H((r/s)^{1/4}\log(2/r)+\sigma^{1/8})$.
+Average over $x'$ in the new part, then take inner
+products for two points using independence of $Z,g$.
+This centers the preceding kernel on the \emph{new}
+parts and multiplies it by $5\sigma^2/8$. Centering
+on a refinement absorbs centering on the older parts.
+The entrywise error in \eqref{eq:carry} increases by
+at most a constant factor and the new relative errors
+above. This proves the induction by \eqref{eq:scales}.

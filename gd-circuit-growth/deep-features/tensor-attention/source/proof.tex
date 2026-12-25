@@ -1,0 +1,156 @@
+\section{Why one level learns after another}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fit}]
+Throughout the proof, choose $A$ sufficiently large
+as a function of $C_0$. With failure probability at most
+$\delta/4$ every initial parameter has magnitude at most
+$d^{-9A}$, by a Gaussian tail bound. At an untouched
+non-root level with exact input signs, each
+$|d^2p_{ijk}-1|$ and $|A_i-\bar u|$ is then at most
+$d^{-8A}$ since $\omega_l\le1$ and $B_l$ is bounded by
+a fixed power of $d$ independent of $A$. The residual
+passes through a linear interval and that level returns
+$r_l z_i$ up to $d^{-7A}$. Every level above, seeing
+values smaller than $1/2$ in magnitude, has $u=0$,
+passes exactly its residual and has zero parameter
+derivatives. This also applies when the previous level
+is emitting just one of its tiny initial gate values.
+On those small inputs the slope of the output of level
+$t$ with respect to its input is exactly $r_t I$.
+
+\paragraph{Orientation.}
+Initially only $\gamma$ changes. The change of
+$\gamma_i$ equals
+\[
+       \frac{\eta}{d}\left(\prod_{t=1}^H r_t\right)
+                             \E_n[(Y-F)x_i] .
+\]
+Here $\E_n$ is sample average. Since $F$ is uniformly
+tiny, the expectation of $Yx_i$ has magnitude
+$\alpha_1$, and \eqref{eq:sample} gives uniform empirical
+accuracy $L_1/4$ by Hoeffding, all these parameters clip
+at the correct orientation after one step. Their
+gradients vanish from then on.
+
+\paragraph{Learning the groups.}
+Consider the first untouched level $l<H$, now with
+correct oriented child signs $z$. In particular $u=z$.
+All levels above are still in the linear regime just
+described. Then $|F-\zeta\bar z|\le d^{-7A}$.
+Writing $\widetilde W=\omega_l W$, the update is
+\begin{equation}\label{eq:step}
+ \frac{\Delta\widetilde W_{ijk}}{N_l}
+  =\E_n[(Y-F)(B_l-z_i z_k)d^2p_{ijk}(z_j-A_i)].
+\end{equation}
+This follows by differentiating the softmax, including
+its denominator. In particular the second key can
+receive a gradient containing all three signs. With
+the initial term included,
+$\widetilde W^+_{ijk}/N_l$ differs from the empirical
+average in \eqref{eq:G} by at most $d^{-6A}$.
+The $\theta_i$ increment is
+\[
+          \frac{\eta K_l R_l}{d}
+               \E_n[(Y-F)(\bar z+\lambda_l z_i)].
+\]
+The population counterpart of the mean with
+$F=\zeta\bar z$ is $(1+\lambda_l)(\alpha_l-\zeta/D)$,
+at least $0.99\alpha_l$.
+
+The following bounds therefore hold simultaneously
+for all positions and levels, with the $\theta_i$
+strictly above one after the update:
+\begin{align}
+  \left|\widetilde W^+_{ijk}/N_l-G_{ijk}\right|
+      &\le 10^{-3}L_1 &&(l=1),\label{eq:accuracy}\\
+      &\le \frac{10^{-9} L_l}{q_l^2\Log}
+                             &&(2\le l<H).\nonumber
+\end{align}
+Indeed the variables in \eqref{eq:G} are bounded by
+$4(B_l+1)$, those for $\theta$ by four. Hoeffding's
+inequality at half the displayed tolerances and at
+$L_l/4$ for $\theta$ is covered by \eqref{eq:sample},
+since $B_l^2q_l^4\log^2(2d)/L_l^2$ is a constant
+times $q_l^8 U_l^2\log^4(2d)/L_l^4$ for $l\ge2$.
+All the events, including the earlier orientation
+estimate, cost at most $\delta/2$ by a union bound
+for a sufficiently large $C$. These comparisons are
+made on the deterministic true signs at each level.
+They require no independence of a trained layer from
+the sample.
+
+At level one the best triples have scores between
+$0.499 N_1\alpha_1$ and $2.001 N_1\alpha_1$. Every
+outsider has score at most $0.101N_1\alpha_1$.
+Even multiplying the former by $63$ and the latter
+upper bound by $65$ leaves a logit gap larger than
+$10\Log$. Among true sibling pairs in a row, if the two
+siblings have opposite signs, the logit is higher when
+the second key disagrees with the query. Indeed the gap
+is at least
+\[
+         N_1(2G_*-0.128 L_1)>10\Log .
+\]
+In this case the value key agrees with the query. If
+both siblings have the same sign, both values have
+that sign. Thus attention gives the majority to within
+$2d^2(2d)^{-10}$. In \eqref{eq:v} the mean cancels
+and the first level saturates at the correct majority
+on every input.
+
+For $2\le l<H$, put $q=q_l$ and $w=N_lG_*$. By
+Lemma~\ref{lem:G}, $0<w\le10^{-4}/q^2$. The sibling
+logits differ from $B_l w$ by at most $1/(1000q)$,
+since the positional errors times $B_l$ cost at most
+$10^{-5}/q$ by \eqref{eq:accuracy}, and the content
+factor changes each by at most $2\cdot10^{-4}/q^2$.
+Every outsider logit is lower by at least $10\Log$,
+since the nominal gap $B_l N_l\alpha_l/(2q)$
+is at least $5000\Log$ and negative positional
+scores yield negative logits. Consequently the
+attention weights are within $1/(20q)$ in $\ell^1$
+of uniform over the eligible ordered pairs. Indeed
+their conditional density relative to uniform there
+is between $e^{-2/(1000q)}$ and $e^{2/(1000q)}$ and
+the mass elsewhere is at most $d^2(2d)^{-10}$.
+Every sibling appears equally often in the value
+position. The cancellation of $\bar u$ and addition
+of $u_i/(q-1)$ in \eqref{eq:v} now give
+\[
+        |v_i-s_0/(q-1)|<1/(10q)
+\]
+for the true sum $s_0$ of the $q$ child signs.
+The top positional entries in each learned row also
+identify the sibling groups, since the positions are
+separated already before applying the content factor.
+
+\paragraph{Learning a gate.}
+After routing at any level $2\le l<H$, each $v_i$ now
+lies strictly inside the correct bin plateau. At the
+root this is automatic as soon as the child signs
+arrive, since the mean of the copies is the mean of
+the $q_H$ distinct signs. The level outputs the initial
+tiny value $h_{ib}$, with zero derivative with respect
+to the input and the positional parameters. All higher
+levels pass just their residual. The next update of
+$h_{ib}$ is
+\[
+       \frac{\eta R_l}{d}\E_n[(Y-F)\one_{\{s_0\in b\}}].
+\]
+The corresponding mean with $F=0$ is
+$\Pr(s_0\in b)\alpha_{l+1}g_l(b)$, where $g_l(b)$
+is the constant gate value on this bin. The summand
+with $Y$ has variance at most $\Pr(s_0\in b)$, and
+the $F$ term is uniformly at most $d^{-9A}$.
+Bernstein's inequality and the last term of
+\eqref{eq:sample} give the correct signs with magnitude
+of the empirical mean at least $P_l L_{l+1}/2$, except
+with total probability $\delta/4$. We again compare
+only with deterministic true sums and take a union bound
+over all positions and bins. Hence all the gates
+saturate strictly at the desired signs, including on
+every test input. The derivatives through each finished
+level vanish. This proves the induction, stability
+under further training and the count of
+$1+1+2(H-2)+1=2H-1$ updates.
+\end{proof}

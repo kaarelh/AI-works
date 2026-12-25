@@ -1,0 +1,137 @@
+\section{Linear prediction and the SGD example}\label{sec:lower}
+
+We first record a fact about \emph{any} additive
+predictor using the bottom groups alone. Assume
+the nonzero singleton condition of Theorem~\ref{thm:main}.
+There is $\omega_q<1$ such that at every gate above
+the bottom
+\[
+                      \sum_j a_{v,j}^2\le\omega_q .
+\]
+Indeed Parseval gives the bound one. Equality would
+make the gate a linear form. Squaring that form and
+using that the square is identically one forces all
+pairwise products of coefficients to vanish. At most
+one coefficient could then be nonzero. There are only
+finitely many gates for fixed $q$, giving a uniform
+strict bound.
+
+The squared norm of the projection of $f$ onto the
+space of sums of bottom-group functions is
+$\sum_{v\text{ bottom}} r_v^2$ by \eqref{eq:conditional},
+since the centered group functions are mutually
+orthogonal. This sum is at most $\omega_q^{L-1}$
+by induction over paths. Consequently the mean
+squared error of every such predictor is at least
+$1-\omega_q^{L-1}$. On \eqref{eq:init} every bottom
+output initially lies in $[-.76,.76]$ and all higher
+nodes are inactive with slack on every input. Thus
+the initial predictor and every initial derivative
+of \eqref{eq:net} belong to this additive space.
+This proves the tangent assertion. The probability
+of \eqref{eq:init} tends to one with the indicated
+width bound by increasing its constant.
+
+\begin{lemma}\label{lem:sign}
+The sign of any sum of functions of the separate
+bottom groups has test accuracy $1/2+o(1)$ as
+$L\to\infty$, uniformly over the summands. Use either
+fixed convention at zero.
+\end{lemma}
+\begin{proof}
+In each bottom group condition on its unordered
+antipodal input pair. The remaining randomness
+consists of independent signs, which we take to be
+the true bottom outputs by oddness. The target is
+the upper tree on these signs. The sign of the
+additive predictor is a halfspace on the signs,
+allowing an offset.
+
+For any fixed $k$, the total squared Fourier mass
+of the upper tree through degree $k$ tends to zero.
+To see this, sample a Fourier set with probabilities
+equal to squared coefficients. At a gate choose its
+own subset of children by this rule, then recurse
+independently on those children. The expansions on
+disjoint subtrees have disjoint nonconstant variables,
+and each selected subtree gives a nonempty set by
+balance, so this describes the exact squared-coefficient
+law. The number of selected nodes at each generation
+never decreases, and the probability it fails to
+increase at a given generation conditional on the past
+is at most $\omega_q$. For fixed $k$, at most $k-1$
+increases can have occurred if the final size is at
+most $k$. A union bound over their possible locations
+gives convergence to zero.
+
+For comparison, a halfspace $h$ has Fourier mass above
+degree $k$ at most $C/\sqrt k$ for $k\ge2$. Assign
+the input signs independently to $k$ uniform groups.
+Given the assignment and a uniform input, multiply
+each group by a fresh independent sign. The resulting
+function of $k$ signs is a halfspace. After orienting
+its coefficients it is monotone, so each influence
+is the corresponding singleton coefficient by averaging
+over that coordinate. The sum of influences is at most
+$\sqrt k$ by Cauchy--Schwarz and Parseval. Flipping a
+uniformly chosen group therefore changes the sign with
+probability at most $1/\sqrt k$. Averaging over the
+assignment gives independent flips of the original
+coordinates with probability $1/k$ each, since the
+input after the group multiplications is uniform
+independently of the assignment. Thus
+\[
+        \frac12\sum_A\wh h(A)^2
+                 (1-(1-2/k)^{|A|})\le1/\sqrt k,
+\]
+which gives the desired tail. Splitting the correlation
+at degree $k$, using Cauchy--Schwarz and then letting
+$k$ grow gives the claim uniformly on the conditioned
+pairs and hence unconditionally.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:sharp}.}
+For $q=5$, $\rho=1/8$ the specified
+$\beta=\rho e^{-1/L}$ gives the upper bound directly
+from \eqref{eq:T}. For the lower bound run the actual
+SGD updates until the first bottom signed score of
+magnitude at least $.9$. Before that time all higher
+nodes use linear connections with slack. At every
+bottom pattern $b=\beta^{L-1}$, $r=\rho^{L-1}$,
+and \eqref{eq:update}--\eqref{eq:mean} apply, with
+$b\le r$. Thus each increment $u_t$ is bounded by
+$4\eta b$ in absolute value and its conditional mean
+by $4\eta b r$ in absolute value. Use zero increments
+after stopping. For $n=o(L\,64^L)$ one has
+\[
+         n\eta b r=o(1),\qquad
+                  n\eta^2 b^2\log d=o(1).
+\]
+The maximal bounded-difference inequality and a union
+bound over the $O(d)$ patterns show that every partial
+sum of increments through time $n$ is $o(1)$ with
+high probability. Explicitly, after subtracting
+conditional means one can take a bound
+$C\eta b\sqrt{n\log d}$ by stopping the usual
+exponential martingale at the first crossing in
+either direction. Also $\sum_t u_t^2=o(1)$
+deterministically. Apply \eqref{eq:common} and the
+Lipschitz inverse of $U$. Every channel in every
+bottom pattern remains within $o(1)$ of its starting
+value, uniformly in the width. Hence \eqref{eq:init}
+precludes the stopping event. All higher nodes remain
+inactive, so $|F|\le(q\beta)^{L-1}=o(1)$ on every
+input. This proves the mean squared error claim,
+and Lemma~\ref{lem:sign} proves the sign claim.
+\qed
+
+\paragraph{Scope.}
+The lower bound describes this specific learner with
+this step scale. It is not an information-theoretic
+limit. The architecture spends fixed computation on
+all local input patterns. It also uses a small transition
+width $\Delta$ in a fixed part of the network. These
+choices allow a transparent analysis of which teaching
+signals can travel through many layers. The argument
+does not give such a characterization for an
+unrestricted fully connected network.

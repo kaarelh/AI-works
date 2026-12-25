@@ -1,0 +1,319 @@
+\section{Arbitrarily fine training on one finite sample}\label{sec:stab}
+
+The coefficient calculation used no theorem on existence
+of a smooth infinite-width flow. Here we compare it to
+actual empirical training for \emph{every} sufficiently
+fine mesh, including empirical gradient flow. The order of
+comparison matters. We first introduce one reference mesh,
+fixed when $\tau$ is fixed. Only this mesh will require
+a finite-step limit.
+
+Fix $K\ge1$, $0<\tau<1$ and set
+\begin{equation}\label{eq:mesh}
+   M_c=\lceil\tau^{-K-2}\rceil,\qquad
+   \Delta=\tau/M_c,\qquad L=\tau^{-1/2}.
+\end{equation}
+Use $c$ as a subscript for the reference mesh.
+Constants in this section may depend on $K,H$ and
+the label bound. Statements about limits in probability
+first keep $\tau$ fixed. Bounds with explicit constants
+times powers of $\tau$ use constants independent of the
+limiting law and all sufficiently small $\tau$.
+
+\subsection{The limiting reference mesh}
+
+On any limiting law, \emph{after} the Taylor queries
+of Sections~\ref{sec:jets}--\ref{sec:mem} through order
+$K+1$, continue the
+same Gaussian construction with $M_c$ steps of the
+finite-step limiting equations. These are
+\eqref{eq:jets} with actual tanh and ordinary products
+and \eqref{eq:ode} as an Euler update of normalized
+size $\Delta$. Start from the same initialization.
+A query now uses the column space spanned by its
+contractions with all data tests, with closure, in
+each weighted degree. Use the same chronological
+Gaussian rule, retaining the earlier responses.
+This construction ensures that comparing a new field
+with a polynomial in earlier queries costs at most
+two times the difference in neuron RMS at each data
+point, by \eqref{eq:memory}. The previous queries
+are solely for the proof.
+
+Use a parameter norm which is the sum of the following
+norms:
+\begin{itemize}
+\item neuron RMS for $a$ and $b_j$ with $j\ge2$,
+and Hilbert--Schmidt norm for $D_j$;
+\item for $z_1$ the data $L^4$ norm of its neuron RMS,
+denoted $\|\cdot\|_{4,2}$.
+\end{itemize}
+Also write $\|\cdot\|_{2,2}$ for joint data and neuron RMS.
+The projection $\Pi$ maps $\|\cdot\|_{2,2}$ to
+$\|\cdot\|_{4,2}$ boundedly, by the affine moment bound
+and Minkowski's inequality. The other term in the
+$z_1$ equation is bounded in the same norms by
+orthogonal projection and averaging.
+
+\begin{lemma}\label{lem:coarse}
+For all sufficiently small $\tau$, at all grid times
+$t\le\tau$ the limiting reference parameters and the
+evaluated Taylor polynomials through order $K$ differ
+by at most $C\tau^{K+1}$ in parameter norm. Their
+$h_j$ differ by at most $C\tau^{K+1}$ in $\|\cdot\|_{4,2}$.
+The reference signals just before multiplication by
+$\phi'$ satisfy
+\begin{equation}\label{eq:tail}
+       \big\|(|d_{j,c}|-L)_+\big\|_{2,2}
+                                      \le C\tau^{K+1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the reference mesh the neuron RMS of $a$
+and the operator norms of all mixing maps are bounded
+for small time, uniformly over the number of steps.
+Indeed while these are bounded, all $d_j,k_j$ are
+bounded in neuron RMS uniformly in the data, by
+$|\phi|,|\phi'|\le1$. Hence the residual is uniformly
+bounded, and the parameter increments per unit time
+are bounded in the indicated norms by
+\eqref{eq:ode}. Starting from the fixed initial
+bounds, stop at a larger fixed bound. Small enough
+time prevents reaching it. Here the Gaussian operator
+contributes at most two throughout.
+
+For the comparison use order $K+1$, one more than
+needed for the forward conclusion. Use superscript $p$
+for these evaluated polynomial fields. The finite moment estimates of the coefficient
+calculation imply the following two facts.
+\begin{enumerate}
+\item The equations \eqref{eq:jets} evaluated on them
+have errors $O(\tau^{K+2})$ in every fixed finite
+joint moment norm needed below, or in the corresponding
+data norm of neuron RMS. The derivatives of their
+parameter polynomials satisfy \eqref{eq:ode} up to
+$O(\tau^{K+1})$ in parameter norm.
+\item The polynomial fields have bounded joint moments
+of every fixed order. In particular
+$\|(|d_j^p|-L)_+\|_{2,2}\le C\tau^{K+2}$
+by using a sufficiently high moment.
+\end{enumerate}
+For the first fact use the ordinary Taylor remainder
+of the bounded-derivative functions at the initial
+field. All omitted polynomial products have the
+indicated orders. For a Gaussian map only its exact
+action on the coefficients is needed. Projections,
+expectations and tensor products have the required
+bounds by contraction, the affine moment bound and
+H\"older. These are estimates on finitely many
+coefficients, without any regularity assumption on
+a limiting flow.
+
+Let $e$ denote the parameter distance at one time.
+Forward propagation by Lipschitz activation, bounded
+operators and the polynomial residual estimates costs
+$C(e+\tau^{K+2})$ in $\|\cdot\|_{4,2}$, including
+the data $L^4$ error of the prediction and residual.
+For reverse propagation use joint RMS. For instance
+after applying the reverse map one has a term bounded by
+\[
+   \|d_j^p(\phi'(z_{j,c})-\phi'(z_j^p))\|_{2,2}
+      \le C L\|z_{j,c}-z_j^p\|_{2,2}
+                    +C\|(|d_j^p|-L)_+\|_{2,2}.
+\]
+The other term uses just $|\phi'|\le1$ on the
+pre-derivative discrepancy. Thus all $k_j,d_j$
+differences are at most $C L(e+\tau^{K+2})$
+in joint RMS. In particular the factor $L$ is
+applied to a forward error at each layer and does
+not multiply the previous reverse error.
+
+In the parameter right-hand sides, products $r k_j$
+are compared by pairing the reference residual, bounded
+pointwise, with the $k_j$ error, then the residual
+difference in $L^4$ with the polynomial $k_j$ in
+$\|\cdot\|_{4,2}$. For an outer product, pair this
+discrepancy with the bounded reference activation,
+and the activation difference with the polynomial
+residual times reverse signal. The latter product
+has bounded $\|\cdot\|_{4,2}$ by the higher moment
+bounds. Averaging and the projection estimates now
+give a one-step recurrence
+\[
+ e^+\le(1+C L\Delta)e+
+                 C\Delta(\tau^{K+1}+L\tau^{K+2}+\Delta).
+\]
+The final $\Delta$ in parentheses uses bounded second
+derivatives in time of the parameter polynomials.
+Since $e$ starts at zero, $L\tau\le1$ and
+$\Delta\le\tau^{K+3}$, summation gives
+$e\le C'\tau^{K+2}$. The forward assertion follows.
+
+The reverse discrepancy is now at most
+$C L\tau^{K+2}=C\tau^{K+3/2}$. Together with the
+polynomial tail bound this gives \eqref{eq:tail}.
+Truncating the forward and parameter polynomials
+back to order $K$ costs $O(\tau^{K+1})$, proving
+the stated bounds.
+\end{proof}
+
+\subsection{The fixed-mesh transfer}
+
+We detail the consequences of~\cite{fan,direct} used for
+this reference mesh. Along a sequence with
+$d,m,n/d\to\infty$ pass to a subsequence realizing some
+$\nu\in\vl$. Couple the data statistics to converge in
+each finite $L^p$ by almost sure representation and
+uniform moment bounds. Then for fixed $\tau$ the
+following hold.
+\begin{enumerate}
+\item The actual reference-mesh test prediction converges
+in RMS to the limiting one. The same test error
+convergence holds after any fixed finite list of
+additional steps training only the readout.
+\item For linear readouts of norm at most a fixed $B_0$
+on reference features $h_{j,c}$, the actual test RMS is
+bounded below, uniformly up to $o_{\Pr}(1)$, by
+the data RMS error using the same readout on $m$ row
+samples of the limiting $\bar h_{j,c}$. The samples may
+be coupled to the network. For each layer the sampled
+persistent variables are IID.
+\item At every reference step, for the actual empirical
+pre-derivative signals,
+\begin{equation}\label{eq:emptail}
+   \big\|(|d_{j,c}^{\rm fin}|-L)_+\big\|_{2,2;n}
+                        \le C\tau^{K+1}+o_{\Pr}(1)
+\end{equation}
+simultaneously over the layers. The norm is joint
+empirical and row RMS.
+\end{enumerate}
+Here is why the cited transfer applies, including the
+extra queries and the tails. In the auxiliary network
+of~\cite{fan}, the first field is $uX+vZ'+b_1$ with
+$Z'$ standard normal independent of the data, starting
+at $u=0,v=I_m$. The auxiliary network uses population
+updates, training $u,v$ at the input rate. The
+one-matrix coupling for all copies in~\cite{fan}
+applies to any fixed finite chronological list of
+queries using already available variables and separable
+column spaces, splitting by weighted degree. Include
+first the finite Taylor coefficient queries through
+order $K+1$, with their finite coefficient indices in
+place of data indices. Then include the reference steps.
+The extra calls only enlarge the spans in the Gaussian
+coupling. They require no operations of the finite
+learner. The finite matrices still have their original
+joint law and are independent of the initial parameters
+and auxiliary input noises as required there. Thus the
+auxiliary transfer and the two-projections lemmas give
+convergence of row fields in joint RMS to samples of
+the limiting fields, including their bars. The scalar
+case and the use of the enlarged tree variables for
+bounded labels are as in~\cite{direct}. In particular
+affine projections of convergent data functions converge,
+by polynomial approximation and contraction.
+
+For comparison to the actual training, insert
+$Z'=W^0X$ into the auxiliary network. The training
+comparison lemma of~\cite{fan} gives vanishing parameter
+discrepancies, vanishing feature errors on training and
+test inputs and test errors uniformly close to those
+on independent auxiliary noise for bounded readouts.
+Jensen over that noise and the row convergence of the
+bars give assertion 2. The trained predictions themselves
+have assertion 1 by the same transfer.
+
+For assertion 3, the reverse errors between actual and
+inserted arrays on the sample vanish in joint RMS as
+in the training comparison proof of~\cite{fan}. This
+uses truncation of inserted signals when multiplying
+a derivative discrepancy. For the inserted array, the
+empirical average of the squared row norm of
+$(|d|-L)_+$ agrees up to $o_{\Pr}(1)$ with the
+auxiliary expectation at independent noise. Indeed this
+scalar function of the auxiliary data and noise is
+independent of $W^0$ and of the sample before insertion.
+It is bounded with high probability, uniformly over
+inputs, by the fixed-step bounds on the row RMS of $d$.
+Use the scalar replacement lemma of~\cite{fan} and the
+conditional sample second moment. Finally the auxiliary
+expectation converges to the limiting one by joint RMS
+convergence and the Lipschitz positive-part function.
+More explicitly, at one auxiliary copy the squared norm
+averaged over rows and data converges by coupling and
+the row law of large numbers. The uniform row bound
+on a high-probability initialization event allows averaging
+over the copy by conditional Markov. Now apply
+Lemma~\ref{lem:coarse}. The number $M_c$ can be very
+large but is fixed for these convergence statements.
+
+\subsection{Changing the mesh in the finite network}
+
+At finite width use parameter distance given by the sum
+of the row RMS distances for $a,b_j,W$ (Euclidean norm
+within a row) and Hilbert--Schmidt distances for $V_j$.
+The latter are distances of differences, regardless of
+the Hilbert--Schmidt size at initialization. With probability
+tending to one, the empirical second moment of $(1,X)$
+has operator norm bounded by an absolute constant, by
+subgaussian concentration on a sphere net. The same
+is true in population. Thus the input map and its
+adjoint averaging against $(1,X)$ have bounded norms.
+The initial readout RMS and mixing operator norms are
+bounded with high probability by Gaussian concentration
+and the usual Gaussian matrix bound.
+
+On these events all trajectories for small time,
+including piecewise linear interpolation and flow,
+have bounded readout RMS and mixing operator norms.
+Indeed the actual velocities for $a,b_j,V_j,W$ are
+empirical averages of
+\[
+    r h_H,\qquad r k_j,\qquad (r k_j)\otimes h_{j-1},
+                            \qquad (r k_1)X^\top
+\]
+respectively, using $u\otimes v=uv^\top/m$ and
+ordinary reverse signals $d_H=a$, $d_{j-1}=V_j^\top k_j$.
+While these norms are bounded the velocity in parameter
+distance is bounded, by the empirical covariance bound
+for $W$. As before one may stop at a larger bound.
+Local existence and uniqueness of the finite flow hold
+by smoothness, and these estimates extend it throughout
+the interval.
+
+Compare a state on any such trajectory with the
+reference at one of its grid points. If their parameter
+distance is $e$, the discrepancies in all forward
+fields and in prediction are at most $Ce$ in joint
+RMS on either training or test inputs. For the reverse
+fields in empirical RMS use the same truncation as
+in Lemma~\ref{lem:coarse}, now with the reference
+signal of \eqref{eq:emptail}. The difference of
+velocities is at most
+\[
+                  C L e+C\tau^{K+1}+o_{\Pr}(1) .
+\]
+All residuals and reverse row norms are bounded at
+every example, so the product and outer-product
+bounds here use only joint RMS. The random error
+comes only from the finitely many reference tail
+bounds and is uniform over the comparison state.
+
+Let $e(t)$ be the distance between the interpolated
+reference and a trajectory with $M\ge M_c$, including
+flow. At time $t$ the states used to compute their
+velocities are within $C\Delta$ of the respective
+interpolated states. Hence
+\[
+ e(t)\le\int_0^t\left(C L(e(s)+\Delta)+C\tau^{K+1}
+                                      +o_{\Pr}(1)\right)ds .
+\]
+Gronwall's inequality gives the following conclusion
+uniformly over $M\ge M_c$:
+\begin{equation}\label{eq:fine}
+ e(\tau)+\max_j\|h_j^{\rm fin}(\tau)-h_{j,c}^{\rm fin}(\tau)\|_{\rm joint}
+                          \le C\tau^{K+1}+o_{\Pr}(1),
+\end{equation}
+where the joint norm may use training or test inputs.
+This comparison uses no new data or independence along
+the finer trajectory.

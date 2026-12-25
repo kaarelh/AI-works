@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What every layer learns in a fixed short time},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\K}{\mathcal K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ho}{\mathcal H}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\sct}{\mathcal S}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\vl}{\mathfrak L}
+\newcommand{\scal}{\mathcal C}
+\newcommand{\varp}{\varphi}
+\newcommand{\pst}{\mathrm{per}}
+\newcommand{\noi}{\mathrm{noi}}
+\newcommand{\nr}{\mathrm{row}}
+\newcommand{\neu}{\mathrm{neu}}
+\newcommand{\dX}{d\Pr_x}
+\newcommand{\sg}{\mathrm{sg}}
+\newcommand{\ess}{\mathrm{ess}}
+\newcommand{\supp}{\operatorname{supp}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{What every layer learns\\in a fixed short time}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Take a fully connected tanh network with at least two hidden
+layers, Gaussian fan-in initialization and a scalar output.
+Train all parameters at one common rate on squared loss.
+For independent uniform input signs and any bounded real label
+we characterize the linear information in \emph{each} hidden
+layer at every sufficiently small positive time. One fixed
+time works for all accuracies. We allow gradient flow and
+arbitrarily fine discretizations with a single reused sample
+of size linear in input dimension.
+
+In the limit the averaged neuron features span, after closure,
+all square-integrable functions of a countable list of affine
+scores. Each new score is the affine projection of a product of
+previous scores, optionally multiplied by the label. Already
+the first layer has the full span. We show how a change in
+the variance of a neuron's random input distinguishes training
+times. This lets feedback through the deeper layers generate
+arbitrarily many successive projections in one time interval.
+
+We prove the continuous-time statement by controlling the
+memory from transposed Gaussian matrices uniformly in the
+number of steps. Finite readouts may need large norms as
+accuracy increases. For a guarantee on the network output
+we continue training with a reduced positive rate on hidden
+parameters.
+\end{abstract}
+
+\section{One time for all accuracies}
+
+How much of the target is present in the first hidden layer
+after training a deep network for one second? Even in problems
+where the initial gradient identifies only a few useful
+directions, the answer can involve arbitrarily long chains of
+new directions. A new correlation can appear on multiplying the
+label by a function of earlier correlations. The label and
+the network prediction both enter these computations through
+the residual. Our result describes exactly the information
+available to linear readouts at fixed short times. The time
+unit depends on the network normalization specified below.
+
+For this model, the finite-step results of~\cite{fan,direct}
+identify a family of trees governing learning as the allowed
+number of steps increases with the desired accuracy.
+The small-time expansion of~\cite{short} recovers these trees
+in continuous training as elapsed time tends to zero, with
+readout norms growing polynomially in inverse time on the
+second and higher layers. This leaves two questions.
+Does a \emph{single} time work even for trees of unbounded
+size? And can a linear readout of the first layer itself learn
+every function of these trees? We answer both affirmatively
+and obtain a joint span over time and inputs in the upper
+layers. Appendix~\ref{sec:amplification} also shows
+that the polynomial readout bounds of~\cite{short}
+extend to the first layer, including a sharp cost
+for a chain of hidden signs.
+
+\subsection{The tree criterion}
+
+Let $X$ be uniform on $\{-1,1\}^d$, with a label $Y=f_d(X)$,
+$|Y|\le b_*$ for a fixed constant $b_*$. Use
+\[
+     \Pi_d u=\E u(X)+X^\top\E[Xu(X)]
+\]
+for orthogonal projection onto affine functions.
+Starting with the empty product one, form new affine
+statistics by the rule
+\[
+             s_\theta=\Pi_d\left(Y^b\prod_{i=1}^a s_{\theta_i}\right),
+                          \qquad b\in\{0,1\},\quad a\ge0 .
+\]
+Thus $\theta$ is a rooted tree with root mark $b$ and
+children $\theta_1,\ldots,\theta_a$. Products of tree statistics
+are called forests, including the empty forest. Let
+$\F_{q,L}$ be the linear combinations of forests of at most
+$q$ total nodes with sum of absolute coefficients at most $L$.
+Set
+\begin{equation}\label{eq:criterion}
+       R_*=\inf_{q,L<\infty}\limsup_{d\to\infty}
+                    \dist_{\LL}(Y,\F_{q,L}).
+\end{equation}
+The coefficients may depend on dimension. Their uniform bound
+at each accuracy excludes extracting a direction by amplifying
+a vanishing correlation as dimension grows.
+
+For example, with fixed $k$ and nonzero constants $\lambda_i$,
+the label $\lambda_1 X_1+\sum_{i=2}^k\lambda_i X_{i-1}X_i$
+has $R_*=0$. At each application of $u\mapsto\Pi_d(Yu)$
+starting from one, a new coordinate enters the affine span,
+up to the $k$th application. In contrast, if all affine
+correlations vanish, every tree is constant and the best
+error is the limiting upper RMS of the label. The criterion
+also treats real scores with infinitely many limiting values.
+
+\subsection{The learner}
+
+Fix $H\ge2$. Take width $m$ in all $H$ hidden layers and
+$\phi=\tanh$. The model is
+\[
+  z_1=WX+b_1,\quad h_j=\phi(z_j),\quad
+  z_j=V_j h_{j-1}+b_j,\quad V_j=U_j/\sqrt m\quad(2\le j\le H),
+  \qquad F=m^{-1}a^\top h_H .
+\]
+Initialize all entries of $W,b_j,U_j,a$ by independent
+centered Gaussians of variance $1/d$ for $W$ and one otherwise.
+Use a sample of $n$ IID pairs $(X,Y)$, reused throughout.
+The loss is the sample average of $(F-Y)^2/2$. In the first
+interval of normalized length $\tau$ use $M$ simultaneous
+gradient steps of size $m\tau/M$ in \emph{all} these arrays.
+Allow $M=\infty$ to mean flow at velocity $-m$ times the
+gradient for time $\tau$. We call $\tau/M$ the normalized
+step. Readout $c$ on layer $j$ gives prediction $c^\top h_j/m$
+with norm $\|c\|_m=\|c\|_2/\sqrt m$. Errors are test RMS
+on a fresh input conditional on the trained arrays.
+
+\begin{theorem}\label{thm:main}
+There is $\tau_*>0$ depending only on $H,b_*$ with the
+following property. Fix any nonempty compact interval
+$I\subset(0,\tau_*]$, including a singleton.
+Fix any $\epsilon,\delta>0$.
+\begin{enumerate}
+\item There are finite
+$B,D,m_0,C,M_0$ such that when
+\begin{equation}\label{eq:size}
+        d\ge D,\qquad m\ge m_0,\qquad n\ge C d,\qquad
+                        M\ge M_0,\qquad \tau\in I,
+\end{equation}
+with probability at least $1-\delta$, on each hidden layer
+a readout of norm at most $B$ has error at most
+$R_*+\epsilon$.
+\item For any fixed $B<\infty$ there are dimensions
+$d\to\infty$ along which, for arbitrary $m,n/d,M\to\infty$
+and $\tau\in I$, with probability tending to one every
+readout of norm at most $B$ on any layer has error at least
+$R_*-\epsilon$.
+\item One may realize the upper bound for the network
+output by continuing simultaneous training. Keep the
+readout rate unchanged and multiply all hidden rates by
+a common $\rho>0$ for an additional normalized readout
+time $T$, rounding up to whole steps. For flow use the
+same multipliers. There are $\rho,T$ and thresholds
+as in \eqref{eq:size} giving error at most $R_*+\epsilon$
+with probability at least $1-\delta$.
+\end{enumerate}
+\end{theorem}
+
+The parameters and thresholds may depend on the label family,
+$I$ and the required precision and confidence. The probability
+guarantees are uniform for each choice of time and mesh.
+No claim of efficient dependence on accuracy is made.
+In particular reading a long chain at a fixed time can be
+extremely ill-conditioned. The equality of rates concerns the
+whole feature learning interval. We do not settle long-time
+fitting with unchanged rates.
+
+\paragraph{Proof strategy.}
+First construct a limiting trajectory and control the
+feedback from each initial Gaussian matrix to a representative
+neuron. Uniform bounds on this feedback give sufficiently light
+tails of backward signals to compare arbitrary fine meshes.
+Then consider the support of a neuron's persistent Gaussian
+signals as a space of functions of time and data. A large
+positive bias exposes products of these signals. In layer one,
+two variations at large bias separate the square of a scalar
+function of time. Its strict monotonicity lets us localize a
+variation near any desired instant. Near time zero we can
+therefore use both the initial label and the first prediction
+change in a new projection. This recovers the entire tree
+criterion. Finally, compactness and a finite-mesh comparison
+give the finite-sample conclusions.
+
+\input{limit}
+\input{memory}
+\input{trajectory}
+\input{initial}
+\input{support}
+\input{time}
+\input{transfer}
+\input{amplification}
+
+\begin{thebibliography}{9}
+\bibitem{fan}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at
+Gaussian fan-in initialization}. AI-works, 2026.
+\bibitem{direct}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What can a deep tanh network learn from one scalar label?}
+AI-works, 2026.
+\bibitem{short}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What deep networks learn in a vanishing training time}.
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,74 @@
+\section{Why the first layer discovers the next scores}
+
+\begin{lemma}\label{lem:bottom}
+The reference vectors $h_{t,C}$ up to any time
+$t\le T$ are pairwise separated in RMS by an inverse polynomial with high probability. Their
+first preactivations also satisfy the corresponding small-band
+conclusion.
+\end{lemma}
+
+\begin{proof}
+At time zero the unique vector is the activation of
+the Gaussian initial bias. Its near-zero fraction
+obeys the assertion by binomial concentration.
+Assume inductively that all first-layer vectors
+observed through time $t$ are separated, and that
+the earlier backward batches have the Gram bounds
+proved above. Proceed upwards through the intermediate
+layers by Section~\ref{sec:internal}. The inputs to
+the last layer therefore satisfy the hypothesis
+of Lemma~\ref{lem:top}. Apply that lemma and proceed
+downwards, adjoining successive $k_j$ batches by
+Section~\ref{sec:internal}. Finally the transpose
+calculation for $j=2$ supplies the innovation
+\eqref{eq:innov} in $g_1$. This ordering also covers
+time zero with no previous queries. If $t=T$ no
+further first-layer step is needed.
+
+For a new first-layer preactivation at $x$, ignoring
+that negligible projection, the innovation term in
+\eqref{eq:bottom} is independent across rows and
+has variance in each row at least
+\[
+       \frac{\eta^2\lambda}{4}
+                   \sum_C v_C(x)^2
+                 \ \ge\ \frac{\eta^2\lambda\mu^2}{16P}.
+\]
+Use the lower slope of the leaky ReLU and
+\eqref{eq:positive}. The conditional means can be
+arbitrary. Thus the small-band bound follows by
+Gaussian density and binomial tail bounds for
+independent rows with possibly different means.
+Any old preactivation may also be subtracted,
+proving an inverse-polynomial distance to each
+old vector, since a positive fraction of rows
+have at least a fixed fraction of this standard
+deviation in absolute difference. The negligible
+projection does not affect these conclusions:
+an RMS error $e$ can change at most a fraction
+$e^2/u^2$ of coordinates by more than $u$.
+Apply the lower slope to pass to activations.
+
+For two different new parts whose parents coincide,
+subtract the two updates. The same argument uses
+$v_C(x)-v_C(x')$ in place of $v_C(x)$, with
+list norm at least $\Delta$. If their parents
+differ, there is a preexisting separation $s_*>0$
+in preactivation RMS. Whenever the update coefficient
+difference has norm at least
+$s_*/(2\eta C_T\sqrt P)$, the same innovation
+argument works again. Otherwise \eqref{eq:bottom}
+and the RMS bound on each $g_C$ give an update
+difference of norm below $s_*/2$. The separation
+therefore persists in all cases. There are only
+polynomially many pairs to check.
+
+For clarity about the conditioning, the fresh
+Gaussian calculation is used on histories satisfying
+the observable bounds, without conditioning on global
+matrix or future net events. Charge failures of those
+events separately. The final deterministic small-update
+comparison can be made on their intersection.
+This proves the induction, using one new forward and backward pass per time. At fixed $T$ composing the polynomial
+bounds still gives polynomial bounds.
+\end{proof}

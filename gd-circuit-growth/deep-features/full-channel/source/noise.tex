@@ -1,0 +1,212 @@
+\section{What the first update contains below threshold}
+\label{sec:noise}
+
+Write $G$ for a standard Gaussian vector in $\R^d$ independent
+of the initialization. We will couple the \emph{entire}
+normalized first update to the vector $\cA G$. This keeps
+the dependencies between filters and between levels.
+
+\begin{lemma}[Gaussian replacement]\label{lem:replace}
+Suppose $n\le \pi^{-2}/L^3$. There is a fixed $\delta_1>0$
+and a coupling, preserving the respective joint laws with
+the initialization, such that with probability tending to one
+\[
+                \|\sqrt n\,V-\cA G\|\le d^{-\delta_1}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:approx} and $\sqrt n\le d^\gamma$ it
+suffices to prove the assertion for
+$n^{-1/2}\sum_{i\le n}\cA Y_i X_i$. Condition throughout
+on the initialization. We can assume
+$\|\cA\|_{\rm F}\le L^4$ with high probability.
+We compare the laws after adding an independent Gaussian
+of covariance $h^2 I_p$ for $h=d^{-\beta}$, where $\beta>0$
+is a small fixed number chosen below. If the averaged total
+variation distance between the smoothed laws tends to zero,
+couple them to agree off an event of vanishing probability,
+then sample the original variables from their conditional
+laws. The Euclidean norms of both added Gaussians are at most
+$L^4 h$ with probability tending to one, giving the desired
+polynomial error. This argument uses the original conditional
+law of $G$ given the initialization, so independence of $G$
+and the initialization is retained.
+
+For any test function of absolute value at most one, its
+Gaussian convolution with this covariance has derivatives
+of orders $j=1,2,3$ in unit directions bounded by $C_j h^{-j}$.
+This follows by differentiating a Gaussian density in those
+directions and integrating the absolute value. In particular
+replacing independent summands one at a time by variables
+with matching first and second moments costs at most
+$C h^{-3}$ times the sum of the third absolute moments
+of both sets of summands. Expand to second order with the
+rest of the sum fixed.
+
+\paragraph{Large samples.}
+For $n\ge d^\alpha$ with fixed $\alpha>0$, the replacement by
+Gaussians with matching moments costs at most
+$L^C h^{-3}/\sqrt n$. Indeed
+$\E\|\cA YX\|^3=\E\|\cA X\|^3\le C\|\cA\|_{\rm F}^3$
+by the fourth moments of Rademacher sums, and the same
+bound holds for the matching Gaussians. Choose
+$3\beta<\alpha/2$. The resulting unsmoothed Gaussian is
+the image under $\cA$ of a Gaussian with mean
+$\sqrt n\,\nu\mu$ and covariance $I-\nu^2\mu\mu^\top$.
+Let $P_{\cA}$ be orthogonal projection on the row space of
+$\cA$. Only its projection onto that space matters. We have
+\begin{equation}\label{eq:proj}
+     \E\|P_{\cA}\mu\|^2
+      \le (p/d)\|\mu\|^2 =p\pi^2 .
+\end{equation}
+Indeed the law of the row space is invariant under permutations
+of the $q$ child indices at any level and multiplication of
+leaf coordinates by products of signs, one sign per level
+and child index. These transformations are absorbed by
+permutations and sign changes of the $W_{lj}$ in the linear
+network, and act orthogonally on its parameters. Averaging
+the projection over these symmetries kills each off-diagonal
+entry, since distinct paths differ at some level. The
+diagonal is constant by transitivity and the rank is at
+most $p$. This proves \eqref{eq:proj}. Hence
+$n\|P_{\cA}\mu\|^2$ tends to zero in probability, as
+$p=o(L^3)$. On the row space the mean and covariance change
+only one scalar Gaussian, whose mean tends to zero and
+variance to one. Its total variation distance to standard
+normal tends to zero by continuity of the normal densities.
+Mapping forward and smoothing cannot increase that distance.
+
+\paragraph{Small samples.}
+We give two estimates to include $n\le d^\alpha$, even
+$n=1$. With high probability
+\begin{equation}\label{eq:columns}
+                      \max_i\|\cA e_i\|\le d^{-1/3}.
+\end{equation}
+To verify this, consider entries in the tensor factors from
+Lemma~\ref{lem:approx}. Down a fixed upper path of length
+$k=L-l$, the squared coefficient, multiplied by $q^k$,
+has the law of $\chi_1^2$ times $k$ independent
+$\chi_m^2/m$ factors. This follows by propagating a unit
+vector through the path and then applying $a^\top$.
+Down a fixed lower path of length $l-1>0$, a given scalar
+coordinate has squared magnitude times $q^{l-1}$ distributed
+as $\chi_1^2$ times $l-2$ such radial factors, by starting
+at a scalar leaf. The length-zero lower factor is one.
+For each fixed positive integer $r$, the $r$th moment
+of $\chi_m^2/m$ is $1+O_r(1/m)$. Thus
+$\E|\cA_{ji}|^{2r}\le C_{q,r}d^{-r}\exp(O_r(L/m))$.
+Using $r=6$ and a union bound over the $p d$ entries
+at threshold $d^{-1/3}/\sqrt p$ proves \eqref{eq:columns}.
+
+For the second estimate we show that, for functions $\Phi$
+bounded by one and with Lipschitz constant at most $C/h$,
+\begin{equation}\label{eq:odd}
+          |\E_X[f(X)\Phi(\cA X)]|\le L^C d^{-\delta_2}/h
+\end{equation}
+for a fixed $\delta_2>0$ depending only on $q$. First, if
+fewer than $L/6$ levels use a gate other than a signed
+dictator, the teacher depends on at most $d^{1/6}$ leaves.
+Set those coordinates to zero in the argument of $\Phi$,
+which then has zero correlation with $f$ by independence
+and oddness. Equation~\eqref{eq:columns} bounds the error
+by $C d^{-1/6}/h$.
+
+Otherwise consider a set of leaves sampled according to
+the squared Fourier coefficients of $f$. Starting at the root,
+each selected node selects its children by the squared Fourier
+coefficients of its own gate, independently of other selected
+nodes. This gives the claimed law because the child subtrees
+are disjoint and every selected set is nonempty, so each
+monomial arises from a unique collection of choices. Let
+$N_j$ be the size of the set after $j$ generations. At
+each nondictator level, the expected reciprocal of the number
+of children selected at one node is at most a constant
+$\rho_q<1$. Indeed a Boolean function supported entirely in
+degree one is a signed dictator by squaring it, and there
+are finitely many gates. By convexity of $1/x$,
+$\E[1/N_j\mid N_{j-1}]\le\rho_q/N_{j-1}$ at these levels.
+At the other levels the size is unchanged. Thus
+$\E[1/N_L]\le\rho_q^{L/6}$, and the Fourier mass of $f$
+through degree $k$ is at most $k\rho_q^{L/6}$.
+
+For $v(X)=\Phi(\cA X)$, the sum of squared bit derivatives
+is $\sum_S |S|\wh v(S)^2\le C h^{-2}\|\cA\|_{\rm F}^2$
+by the Lipschitz bound on each half-difference.
+Splitting the correlation at $k=\lceil\rho_q^{-L/12}\rceil$
+and applying Cauchy--Schwarz gives \eqref{eq:odd}.
+This also explains why it is enough to use odd gates, without
+a monotonicity assumption.
+
+To remove $Y$ from a summand in the smoothed comparison,
+condition on all others. The difference in expectations is
+of the form $\nu\E[f(X)\Phi(\cA X)]$, where $\Phi$ is the
+odd part of the shifted smoothed test function evaluated at
+scale $1/\sqrt n$. Indeed without $Y$ the odd part averages
+to zero by symmetry. By \eqref{eq:odd} the total cost is at
+most $n L^C d^{-\delta_2}/h$. The unsigned sum can be
+compared to $\cA G$ by replacing the $nd$ independent
+bits with standard normals, at cost at most
+\[
+ C h^{-3} n^{-1/2}\sum_i\|\cA e_i\|^3
+        \le C h^{-3} d^{-1/3}L^8 .
+\]
+Choose $\alpha>0$ smaller than $\delta_2/2$ and then
+$\beta>0$ sufficiently small for these two errors and the
+large-sample error to vanish. This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Margins for the noise update]\label{lem:margin}
+For any fixed $\eps>0$, with high probability all the matrices
+$(\cA G)_{lj}$ obtained by reshaping the corresponding entries
+satisfy
+\[
+  \min_{l,i,z}
+ \left|\sum_{j=1}^q[(\cA G)_{lj} z_j]_i\right|
+       \ge d^{-\eps},
+ \qquad z_j\in\{-1,1\}^{m_{l-1}} .
+\]
+\end{lemma}
+\begin{proof}
+Conditional on the initialization, this scalar is Gaussian.
+By the tensor decomposition in Lemma~\ref{lem:approx} its
+standard deviation equals the norm of the upper path vector
+for channel $i$ times the square root of the sum over $j$
+of the squared norms of the lower path vectors contracted
+against $z_j$. Lower bound using just $j=1$. In the path
+calculation of \eqref{eq:columns}, replacing a fixed coordinate
+in the last lower layer with $z_1$ multiplies its Gaussian
+standard deviation by $\|z_1\|\ge1$ at positive path length.
+The length-zero factor has magnitude one. For both upper
+and lower path vectors of length $k$, their squared norm
+is the average over the $q^k$ paths of $q^k$ times the
+squared coefficient. By Jensen's inequality for $x^{-1/4}$,
+the negative quarter moment of that squared norm is at most
+$C\exp(O(L/m))$. Here $\E[(\chi_1^2)^{-1/4}]<\infty$
+and $\E[(\chi_m^2/m)^{-1/4}]=1+O(1/m)$, by the gamma integral.
+The two path vectors use disjoint weights. Multiplying the
+bounds, then including the negative half moment of a standard
+normal for $G$, bounds the negative half moment of the
+displayed scalar by $C\exp(O(L/m))$. A union bound over
+at most $Lm\,2^{qm}=d^{o(1)}$ possibilities and Markov's
+inequality prove the result. This is where we use $m=o(L)$.
+\end{proof}
+
+Apply the two lemmas with $\eps<\min(\delta_1/2,
+(u-2\theta-\psi-\gamma)/2)$. On the whole sign cube,
+the realized update has the signs of the pure noise update
+in every such preactivation, since the coupled error costs
+at most $\sqrt{qm}\,d^{-\delta_1}$ in the normalized scale.
+For the actual first-step margin, the factor multiplying the
+normalized update is at least $d^u s^2t/\sqrt n$, also
+accounting for the input scaling on layer one. This and
+\eqref{eq:scales} give a margin exceeding a positive power of
+$d$, even after accounting for the initial fields. Consequently
+the stability observation gives, for every later predictor,
+a uniformly negligible distance from a linear combination
+of the last $m$ features of the following random network:
+replace the hidden matrices by $(\cA G)_{lj}$ and the
+activations by signs. Use ordinary sign inputs and use
+zero at zero in the sign function. This random network is
+independent of the teacher in law. It remains to show that
+its random span cannot explain the labels.

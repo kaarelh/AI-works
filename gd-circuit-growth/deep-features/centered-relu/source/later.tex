@@ -1,0 +1,105 @@
+\subsection{The growing readout and subsequent gradients}
+
+The correction $L N$ to the readout is large in RMS.
+We first show that its effects on the forward and
+backward passes are small, uniformly in a scalar argument
+that may depend on the same sample and matrices.
+
+For $|z|\le 200/\mu$ put
+$D(z)=\operatorname{diag}\1_{\{1+a_i^0 z>0\}}$.
+On this whole interval, with high probability,
+\begin{align}
+ |\langle N,\phi(a^0 z)\rangle_m|
+       +|\langle N,D(z)a^0\rangle_m|&= O_*(m^{-1/3}),
+                                                   \label{eq:noise}\\
+ m^{-1}\#\{i: |1+a_i^0 z|\le\sqrt\lambda\}
+                             &\le C\sqrt\lambda.   \label{eq:ind}
+\end{align}
+Conditional on $a^0,Z$ and the sample there are at most
+$2m+1$ masks. For each, the second inner product in
+\eqref{eq:noise} is centered Gaussian of variance at
+most $4\|v\|_m^2/m$, and the same bound holds with
+$(D(z)-I)\mathbf 1$ in place of $D(z)a^0$.
+Since $\phi(a^0 z)=zD(z)a^0+(D(z)-I)\mathbf 1$,
+a union bound proves \eqref{eq:noise}. For \eqref{eq:ind},
+the Gaussian density of $z a_i^0$ near $-1$ is bounded
+uniformly over nonzero $z$. Use the empirical distribution
+estimate on $a^0$, and note that the count vanishes at
+$z=0$.
+
+\begin{proof}[Completion of Lemma~\ref{lem:compare}]
+In this part allow $t$ in the polynomial factors of
+$O_*$. Put $B^j=a^{2+j}-LN$. The map in \eqref{eq:lin}
+is nonexpansive since $\|\Psi(x)\|_m\le 6$ by
+Lemma~\ref{lem:sep} and $\|a^0\|_m\le2$.
+In particular $\|q^j\|_m\le2+6\alpha j$.
+Work while the following conditions hold:
+\begin{equation}\label{eq:stops}
+ \|B^j-q^j\|_m\le1,\qquad
+ \sup_x\|h^{2+j}(x)\|_m\le 20,\qquad
+ \|M^{2+j}-a^0\otimes v\|_{\op}\le D_*\lambda ,
+\end{equation}
+for a sufficiently large polynomial $D_*$ chosen below.
+They hold initially by \eqref{eq:h}--\eqref{eq:second}
+since $\sup_x\|u'(x)\|_m\le 10$.
+
+At the current parameters put $z=\langle v,h(x)\rangle_m$.
+Then $|z|\le160/\mu$. From \eqref{eq:noise},
+\eqref{eq:ind} and \eqref{eq:stops},
+\begin{align}
+ \|H(x)-\phi(a^0 z)\|_m&\le20D_*\lambda,\nonumber\\
+ |L\langle N,H(x)\rangle_m|&\le
+       O_*(L m^{-1/3})+20 L\|N\|_m D_*\lambda,\label{eq:err}\\
+ m^{-1}\#\{i:D_{ii}\ne D(z)_{ii}\}
+     &\le C\sqrt\lambda+400D_*^2\lambda .\nonumber
+\end{align}
+For the mask estimate apply Markov's inequality to the
+squared preactivation errors at threshold $\lambda$.
+For sufficiently large polynomial $m$, the last line is
+$O(\sqrt\lambda)$ and the second is at most one.
+The predictions and residuals are bounded by a polynomial
+independent of $D_*$, by the first two lines and the bound
+on $B^j$. Also $\|a\|_m=O_*(L)$. Thus \eqref{eq:update}
+with $\ell=\alpha/c_a$ bounds the change in $M$ at each
+step by $O_*(\lambda)$ with coefficient independent of
+$D_*$. Take $D_*$ larger than twice the sum of these
+coefficients over $t$ steps and the initial coefficient
+in \eqref{eq:second}. This maintains the matrix condition.
+
+For backpropagation, use \eqref{eq:noise} and the
+mask estimate to get
+\begin{align*}
+ \|M^\top D a\|_m
+ &\le \|v\|_m\left(
+        \|a^0\|_m\|B^j\|_m+L|\langle a^0,D N\rangle_m|
+       \right)+D_*\lambda\|a\|_m\\
+ &\le O_*(1+L m^{-1/3}+L\lambda^{1/4})=O_*(1).
+\end{align*}
+Indeed the change from $D(z)$ to $D$ in the inner product
+is bounded by the square root of the mismatch fraction
+times the product of the empirical fourth norms of
+$a^0,N$, by H\"older. Since $\ell b=\alpha\beta/L$,
+each further change in $U$ is $O_*(1/L)$ in row RMS.
+By Lipschitz continuity and the bound on $\|X(x)\|$,
+this maintains the middle condition in \eqref{eq:stops}.
+Combining \eqref{eq:h}, \eqref{eq:lln} and
+\eqref{eq:sample} now gives uniformly
+\[
+        |z-g(x)|+\|H(x)-\Psi(x)\|_m=O_*(1/L).
+\]
+The term from $LN$ in \eqref{eq:err} is also
+$O_*(1/L)$, using $L\le m^{1/100}$.
+
+Thus the corrected readout changes by one step of
+\eqref{eq:lin} starting at $B^j$, up to error
+$O_*(1/L)$ in RMS by \eqref{eq:update}.
+Nonexpansiveness adds these errors without amplification.
+Since $L\le n^{1/100}$, the initial discrepancy in
+\eqref{eq:second} also costs only $O_*(1/L)$.
+It follows that $\|B^j-q^j\|_m=O_*(1/L)$ through
+the horizon, maintaining the last outstanding condition.
+The predictions have the same error relative to
+$\langle q^j,\Psi\rangle_m$. All size requirements,
+including making this discrepancy at most $\xi$, are
+polynomial as claimed.
+\end{proof}

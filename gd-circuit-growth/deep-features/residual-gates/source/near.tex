@@ -1,0 +1,155 @@
+\section{A nearly linear number of examples}\label{sec:near}
+
+Let $q_l=2l+3$. The individual coefficient in majority
+on $q$ odd bits is the chance of a tie among the other
+$q-1$ bits. Reversing the answer at unanimity subtracts
+$2^{2-q}$, giving
+\[
+          b_q=2^{1-q}\binom{q-1}{(q-1)/2}-2^{2-q}
+                                \asymp q^{-1/2}
+                                \qquad(q\ge5)
+\]
+by Stirling's formula and strict positivity at every
+such $q$. Negations change only signs. Hence
+$|\alpha_v|^{-2}\le d\exp(O(L))$ at every node,
+and $2^{q_l}\le\exp(O(L))$.
+Since $\log d=\Theta(L\log L)$, the hypotheses of
+Theorem~\ref{thm:upper} hold for some absolute $c_0$
+and give the sample claim in Theorem~\ref{thm:near}.
+At polylogarithmic $m$ each block has at most
+$m^2\exp(O(L))$ parameters and there are $O(d)$ blocks.
+
+Varying only leaf signs produces $2^d$ different
+targets, since each leaf has nonzero singleton
+coefficient and its sign detects the corresponding
+negation. At fixed inputs and fixed learner randomness
+there are at most $2^n$ possible output rules as one
+varies the training labels. Under a uniform prior on
+the $2^d$ targets the exact recovery probability is
+thus at most $2^{n-d}$, also after averaging over the
+inputs and learner randomness. This argument already
+applies to clean examples. It proves the claimed
+information lower bound.
+
+\subsection{Why one hidden layer needs large output weights}
+
+Both concrete families have the same bottom gate up
+to sign. For five bits this is majority with the two
+unanimous values reversed, up to sign. Move all input
+negations to the leaves and absorb them by changing
+coordinates. In each bottom group distinguish one
+bit. Write $X'$ for the vector of the $M=d/5$
+distinguished bits and $Z$ for all remaining bits.
+At each fixed $Z$ the target depends on at most the
+coordinates in a set $I(Z)$ in $X'$. Namely a bit
+can matter only if the other four in its group sum
+to $0$ or $\pm4$. These events are independent across
+groups and each has probability $1/2$.
+
+\paragraph{Many distinguished bits in a Fourier term.}
+Sample a Fourier subset as in Lemma~\ref{lem:branch}.
+We show that for an appropriate
+$r=\lfloor\sqrt d\,e^{-C L}\rfloor$ in the growing
+arity family, and $r=\lfloor\sqrt d\rfloor$ for the
+five-bit family, the number of selected distinguished
+bits exceeds $r$ with probability tending to one.
+
+In the growing arity family the mean number of
+children selected at a node with arity $q\ge5$ is
+\[
+              q\left(2^{1-q}\binom{q-1}{(q-1)/2}
+                                  +2^{2-q}\right)
+                            \ge c\sqrt q .
+\]
+Indeed the influence adds the unanimous cases to
+the tie among the other bits.
+The expected reciprocal of the selected count is
+uniformly bounded by a constant $\rho<1$. To see
+this, the probability of exactly one selection is
+$q b_q^2$, tending to $2/\pi<1$. At each fixed
+arity it is strictly less than one, since a Boolean
+linear form of norm one is a signed single coordinate
+as follows by squaring it. A symmetric gate with
+all singleton coefficients nonzero cannot have this
+form. With probability bounded away from zero the
+count is therefore at least three, by oddness.
+
+After the first $s=\lceil C'\log L\rceil$ levels
+from the root, at least $L^5$ nodes are reached with
+high probability, by the reciprocal estimate in
+Section~\ref{sec:five} and a sufficiently large $C'$.
+The count cannot decrease. Given $N\ge L^5$ parents
+now reached, the next count is the sum of $N$
+independent variables bounded by $q$. Its mean is at
+least $c N\sqrt q$. Chebyshev's inequality gives a
+probability at most $C q/N$ of falling below half
+that mean. Summing over the remaining levels costs
+$o(1)$. Thus the reached bottom groups number at least
+\[
+               \prod_{j=2}^{L-s} (c\sqrt{q_j}/2)
+                    \ge \sqrt d\,\exp(-O(L))
+\]
+with high probability. The omitted top factors
+cost $\exp(O((\log L)^2))$.
+For the fixed five-bit family the same first
+$s$ levels suffice. At all the remaining levels the
+mean factor is $5/2$, so Chebyshev gives a factor at
+least $2.4$ simultaneously with high probability.
+Since $2.4>\sqrt5$ the bottom count is then much
+larger than $\sqrt d$.
+Finally each reached bottom group independently
+selects its distinguished bit with probability $1/2$.
+This proves the claim, enlarging $C$ if needed.
+
+\paragraph{A variation bound.}
+Let $P$ project onto the Fourier terms involving more
+than $r$ bits of $X'$, with no restriction on $Z$.
+The preceding calculation gives $\|Pf\|_2^2=1-o(1)$.
+For any function $v(X')$ we have
+\[
+    \E_Z\left|\E_{X'}[v\,Pf]\right|^2
+           \le\E_Z\sum_{\substack{J\subseteq I(Z)\\|J|>r}}
+                                      \wh v(J)^2
+           \le 2^{-r-1}\|v\|_2^2.
+\]
+Indeed at fixed $Z$ the projection just retains
+degrees above $r$ in $X'$. Apply Cauchy--Schwarz
+and the squared norm bound one there, then use the
+independent inclusion probabilities in $I(Z)$.
+
+A threshold of a linear form in $(X',Z)$ selects
+a prefix of one fixed ordering of the $2^M$ possible
+$X'$ values, with prefix length depending on $Z$.
+Each prefix is a disjoint union of at most one aligned
+dyadic interval at each length. At any fixed length
+sum the preceding squared estimate over all indicators
+of the aligned intervals. They partition the order,
+so the expected maximum absolute correlation over
+these intervals is at most $2^{-(r+1)/2}$ by
+Cauchy--Schwarz. Summing over lengths gives the bound
+$(M+1)2^{-(r+1)/2}$ for the absolute correlation of
+the threshold with $Pf$. Writing each activation in
+Theorem~\ref{thm:near} as its first value plus the
+sum of its successive jumps times thresholds gives
+\[
+ \|Pf\|_2\|h-f\|_2\ge
+ \|Pf\|_2^2-(M+1)2^{-(r+1)/2}
+                              \sum_i|a_i|\TVnorm(\phi_i).
+\]
+Taking the variation budget $\exp(r/4)$ makes the
+last term $o(1)$ and gives the announced lower bound.
+This finishes Theorem~\ref{thm:near}.
+\qed
+
+\paragraph{What the construction leaves open.}
+The gradient learns individual truth tables, using a
+separate filter at every site. The architecture arranges
+the order of their discovery by separating small signals
+from saturated ones. We have not shown this behavior
+without the residual connection, without the small
+initialization of the second branch, or when the tree
+itself is unknown. The sample threshold for the five-bit
+example is specific to this learning rule. The argument
+for the nearly linear family gives a sufficient sample
+size within a subpolynomial factor of the information
+lower bound.

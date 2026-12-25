@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How attention learns the wiring of a Boolean tree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\title{How attention learns the wiring\\of a Boolean tree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Repeatedly group independent fair bits into threes and
+take majorities until one bit remains. Neither the grouping
+nor the signs of the input bits are known. We prove that
+a network with one attention head per layer learns the
+entire tree from the final label. At $d=3^H$ bits,
+$H+1$ simultaneous steps of gradient descent on squared
+loss suffice for exact prediction on the entire cube.
+The initialization is Gaussian and the learning rate is
+common to all parameters. The network has $O(d^2\log d)$
+parameters. It scores pairs, even though every pair
+of distinct inputs has the same predictive power after
+orienting the bits. The key is a third moment that emerges
+from differentiating the normalization in attention.
+
+For any fixed odd arity $q\ge3$ a version with layerwise
+rates uses the same number of parameters up to constants.
+At fixed confidence it needs $O_q(d^{1+\log_q(1/a^2)}
+\log^3 d)$ examples, where $a$ is the correlation of a
+majority gate with one input. The exponent tends to two
+with growing arity. We use a positional matrix, a residual
+connection and clipped nonlinearities. The theorem concerns
+this particular training rule and architecture.
+\end{abstract}
+
+\section{A question about hidden groups}
+
+Can pairwise attention find a triple when no pair reveals
+which triple it belongs to? Let $d=q^H$ for a fixed odd
+integer $q\ge3$. Choose an arbitrary permutation and
+orientation of the $d$ input signs, then replace each
+consecutive block of $q$ signs by its majority. Repeat
+until only one sign remains. This defines the clean label
+$Y_*$. Equivalently, each edge of the tree may have its
+own sign, since sign changes can be moved down through
+majorities. We observe independent uniform inputs and
+only their final labels $Y$, which may be flipped
+independently with a common probability at most $1/4$.
+
+Suppose for a moment that the signs of the leaves have
+already been oriented. All single leaves have the same
+correlation with the label, and all pairs have the
+same joint distribution with it. But if we multiply two
+leaves by the \emph{average} leaf, their correlation
+with the label depends on how far up the tree the leaves
+first meet. Differentiating a centered attention layer
+produces precisely such a statistic. We prove that the
+resulting gradient can route information within each
+group. Once the groups are known, their majorities are
+new signs with the same problem one level up.
+
+\begin{theorem}[Learning hidden groups]\label{thm:att}
+Let $a=2^{1-q}\binom{q-1}{(q-1)/2}$.
+The network and rates in Section~\ref{sec:model} recover
+the whole tree with probability at least $1-\delta$,
+$0<\delta\le1/2$, provided
+\begin{equation}\label{eq:n}
+ n\ \ge\ C_q\,d\,a^{-2H}\log(d/\delta)
+     \begin{cases}
+          1 & q=3,\\
+          (1+\log d)^2 & q\ge5 .
+     \end{cases}
+\end{equation}
+Recovery has the following meaning.
+\begin{enumerate}
+\item The first gradient update orients the bits. At each
+subsequent update another layer learns groups of siblings.
+At position $i$ in layer $l$, the hidden value is exactly
+the oriented height-$l$ ancestor of leaf $i$, on every
+possible input. The learned positional matrix identifies
+the sibling groups up to repeated copies.
+\item After $H+1$ updates, the output equals $Y_*$ on
+every input, and remains there through all further
+training. Every parameter uses the same data and the
+same final squared loss at every step.
+\end{enumerate}
+The architecture uses $Hd^2+Hd+d$ trainable scalars.
+At $q=3$ all parameters use the same fixed learning rate.
+\end{theorem}
+
+For ternary majority this is an $O(d^{2.262}\log(d/\delta))$
+sample bound. A search over all triples can save a factor
+$d$ in the sufficient number of examples by estimating
+each triple correlation directly~\cite{wiring}. That
+procedure uses a table for every candidate triple.
+Here there is only a learned pair score. In Section~\ref{sec:limit}
+we identify a statistical cost of the averaging operation
+in this head.
+
+\section{A residual attention network}\label{sec:model}
+
+Use $\clip(t)=\max(-1,\min(1,t))$ and set
+\[
+ s(t)=\clip\big(4\,\sg(t)(|t|-1/2)_+\big).
+\]
+Thus $s$ reads a sign near either endpoint of $[-1,1]$
+and is zero on the middle half of the interval.
+Write $P=I-\one\one^\top/d$. For $x\in\{-1,1\}^d$ the
+first vector is $z_i^0=\clip(\gamma_i x_i)$.
+Given the previous layer $z$, put $u_i=s(z_i)$,
+$\bar u=d^{-1}\sum_i u_i$. A layer has a matrix $W$,
+a vector $\theta$, and the following update:
+\begin{align}
+ C&=PWP,\qquad
+ p_{ij}=\frac{\exp(C_{ij}(B+u_i u_j))}
+                    {\sum_k\exp(C_{ik}(B+u_i u_k))},\qquad
+ A_i=\sum_j p_{ij} u_j,\label{eq:att}\\
+ z_i^+&=\clip\left(r z_i+K\left[
+ A_i-\bar u+\clip(\theta_i)(\bar u+\lambda u_i)\right]\right).
+ \label{eq:res}
+\end{align}
+The network has $H$ such layers and predicts the average of
+the final coordinates. Each layer has a separate $W,\theta$.
+The scalar $C_{ij}$ weights the dot product of
+$(\sqrt B,u_i)$ and $(\sqrt B,u_j)$, so it controls both a
+positional bias and content similarity. Centering across
+rows and columns removes contributions common to every
+query or key. A learned coefficient restores the mean of the
+values when the attention ceases to be uniform. The small
+residual $rz_i$ carries the backward derivative through
+layers whose value inputs are still zero.
+
+All entries including the input coefficients $\gamma_i$
+are independent $N(0,\tau^2)$ initially. Set
+$r=a/32$ and $K=4q$. The following suffice, with $c_q>0$
+small enough and $C_q>0$ large enough. Constants denoted
+$c_q,C_q$ may change between displays.
+\begin{align}
+   0<\tau&\le \frac{c_q\, a^H}
+               {d(1+\log d)^3\sqrt{\log(d/\delta)}} .
+                     \label{eq:init}
+\end{align}
+Use ordinary simultaneous gradient descent on the empirical
+mean of $(F-Y)^2/2$, where $F$ denotes the prediction.
+At nondifferentiable endpoints of a clip take derivative zero.
+For $q=3$ use
+\begin{equation}\label{eq:three}
+ B=64,\qquad\lambda=0,\qquad
+ \eta=C_q d^3 (r a)^{-H}\log(2d)
+\end{equation}
+on all parameters. For $q\ge5$ use
+\[
+ \lambda=1/(q-1),\qquad B=b_q\log(2d),\qquad
+ \eta_0=100d(ra)^{-H}
+\]
+on the input coefficients, with $b_q$ sufficiently large.
+For $W$ at layer $l$ write
+$L=H-l+1$, $D=q^L$, and use the fixed step size
+\begin{equation}\label{eq:many}
+ \eta_l=\frac{\chi_q d^2 D}{K r^{L-1}a^L},
+                   \qquad \chi_q=1/(10^4 q).
+\end{equation}
+For $\theta$ at the same layer take $(100/\chi_q)\eta_l$.
+The early layers use larger rates to compensate for
+attenuation across a longer remaining tree. All rates
+are polynomial in $d$. The small initialization and large
+steps are important to the result.
+
+\section{What a layer can see}
+
+Consider the remaining tree of height $L$ with $D=q^L$
+distinct oriented signs, each repeated $d/D$ times.
+Use $z$ for the repeated sign vector, so $u=z$ and
+$\bar z$ is also the average of the distinct signs.
+Let $\nu=\E[Y Y_*]\ge1/2$, $\alpha=\nu a^L$,
+$\zeta=r^L$ and $g=Y-\zeta\bar z$.
+
+\begin{lemma}[A positional statistic]\label{lem:stat}
+The numbers $T_{ij}=\E[g z_i z_j\bar z]$ equal
+\begin{equation}\label{eq:pop}
+ \begin{cases}
+ \alpha-\zeta/D & \text{for copies of the same sign},\\
+ \frac{\alpha}{D}\big(2-(qa^2)^{t-1}\big)-2\zeta/D^2
+   & \text{for distinct signs first meeting at height }t .
+ \end{cases}
+\end{equation}
+Write $\bar T$ for the common row average. Then
+\[
+ G_{ij}=-\E[g\bar z(z_i-\bar z)(z_j-\bar z)]
+                   =\bar T-T_{ij}.
+\]
+The largest entries in row $i$ are exactly the other
+children of the parent of $i$, including all their copies.
+Their common value $G_*$ satisfies
+\begin{equation}\label{eq:gap}
+    \frac{\alpha}{2D}\le G_*\le \frac{3\alpha}{D},\qquad
+    G_*-G_{ij}\ge (1-qa^2)\frac{\alpha}{D}
+                   \quad\text{for all other entries.}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The singleton coefficient of a majority gate is $a$ and
+its coefficient on any triple is $-a/(q-2)$. For the latter
+take the discrete derivative in one bit, which is the
+indicator that the other $q-1$ sum to zero. The mean
+pair product under that constraint is $-1/(q-2)$, by
+squaring the sum. Also $qa^2<1$ by Parseval and the
+nonzero cubic coefficient.
+
+For two different leaves the two corresponding terms of
+the sum defining $\bar z$ contribute $2\alpha/D$ to
+$\E[Y z_i z_j\bar z]$. A third distinct leaf contributes
+only if it is below another child of the first common
+ancestor. Otherwise an even, nonzero number of selected leaves
+lies in some proper subtree, which gives zero by oddness.
+There are $(q-2)q^{t-1}$ possible third leaves, each with
+coefficient
+\[
+         -\nu a^{L-t}\frac{a}{q-2}a^{3(t-1)} .
+\]
+The correction for $g$ uses
+$\E[z_i z_j\bar z^2]=2/D^2$ on different leaves.
+The same-leaf formula is immediate. All row averages agree
+by symmetry, proving the centered identity. The minimum
+of $T$ is the value $T_*$ at $t=1$. Its gap to a more
+distant pair is at least $(1-qa^2)\alpha/D$.
+For a copy, the difference is
+$\alpha(1-1/D)-\zeta(D-2)/D^2\ge\alpha/2$ because
+$\zeta\le\alpha/16$ and $D\ge3$. The copies are a fraction
+$1/D$ of every row. The remaining differences are at most
+$\alpha/D$, giving both bounds on $G_*$.
+\end{proof}
+
+\paragraph{The derivative of the softmax.}
+Set $W=0,\theta=0$ in the current layer. Attention is uniform.
+A perturbation of a logit at $(i,j)$ changes $A_i$ at rate
+$(z_j-\bar z)/d$. The matrix with entries
+$(B+z_i z_j)(z_j-\bar z)$ satisfies
+\begin{equation}\label{eq:center}
+ P\left[(B+z_i z_j)(z_j-\bar z)\right]_{ij}P
+             =-\bar z(Pz)(Pz)^\top .
+\end{equation}
+Indeed the $B$ term is independent of the row, and the
+term $z_i z_j^2=z_i$ is independent of the column.
+This explains why pairwise attention can distinguish groups
+even when each pair by itself is equally informative.
+Without the subtraction in the softmax derivative,
+double centering would remove the entire signal.
+
+\input{fit}
+\input{cost}
+\begin{thebibliography}{9}
+\bibitem{wiring}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Gradient descent learns the gates and the wiring of a
+hidden Boolean tree}. Research manuscript.
+\end{thebibliography}
+\end{document}

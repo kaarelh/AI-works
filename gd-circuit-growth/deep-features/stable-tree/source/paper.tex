@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A fixed learning rate teaches a tree of Boolean gates from its final labels},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\up}{\mathrm{up}}
+\title{A fixed learning rate teaches a tree of Boolean gates\\from its final labels}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a setting in which gradient descent learns an unknown
+Boolean gate at each node of a tree, from labels at the root alone.
+The network has a tanh multilayer perceptron at each node, a linear
+shortcut, and one hard-tanh output sent to the parent.
+The algorithm trains all parameters on one sample with one
+constant learning rate. The lower levels have more channels, so
+their outputs move more rapidly. As a result each node learns from
+its children's recovered bits. This order emerges during training.
+
+The teacher can use a different odd Boolean gate at each node,
+including nonmonotone gates. Above the bottom, each gate must
+correlate with each of its inputs under the uniform distribution.
+With polynomial resources, every hidden bit is eventually recovered
+exactly up to sign and the final output is uniformly accurate.
+The guarantee holds at arbitrarily large width. The steps can be
+small and the total increases in training and test loss arbitrarily
+small. In an example, polynomially bounded moves in the linearization
+at initialization give essentially no improvement over predicting zero.
+\end{abstract}
+
+\section{A tree learning problem}
+Take a complete ordered tree of fixed fan-in $q\ge3$ and height
+$L\ge1$. Its $d=q^L$ leaves carry independent uniform signs.
+Every internal node $v$ computes an unknown odd function of the
+$q$ bits sent by its children. Write $f_v$ for its bit, $X_v$
+for the input below it and $f$ for the root bit. Odd means that
+negating all arguments negates the output. All bits are balanced
+and bits in disjoint subtrees are independent.
+
+At every node \emph{above} the bottom level require that the local gate
+$g$ satisfy
+\[
+              \E[g(U)U_j]\ne0\quad (1\le j\le q),
+                 \qquad U\text{ uniform on }\cube q.
+\]
+For instance one can use signed three-bit majorities over disjoint
+triples of arbitrary odd gates, including three-bit parity, then
+repeat the majorities. An example of a permitted upper gate
+is five-bit parity with the answer negated on unanimous inputs.
+It takes both signs among the inputs of positive sum and
+has correlation $-1/8$ with each input bit. The gate cannot be
+a threshold: averaging a strictly separating affine function over
+all permutations would give a separator depending affinely on
+the sum, and the answers oscillate with that sum.
+
+\paragraph{Model.}
+Give the learner the tree but none of the gates.
+Write $p_v$ for a node's distance from the root and
+$m_v=m B^{p_v}$ for its width, with $B$ a fixed integer.
+At every internal node let $u$ be the vector of child outputs
+(raw bits at the bottom). Put
+\begin{align*}
+ H_0(u)&=u,\qquad H_j(u)=\tanh(G W_j H_{j-1}(u)),
+                                  \qquad 1\le j\le D,\\
+ b_v(u)&=a_v^\top H_v(u),\qquad H_v=H_D,\\
+ Z_v(u)&=\beta\sum_{j=1}^q u_j+b_v(u),
+ \qquad h_v=\clip(Z_v(u)),\quad
+ \clip(z)=\max(-1,\min(1,z)).
+\end{align*}
+Each node has its own matrices $W_j$ (node index suppressed).
+All entries in the trainable parameters are initially independent,
+centered Gaussian. The matrix entries have variance one over their
+fan-in, $1/q$ or $1/m_v$, and the entries of $a_v$ have
+variance $1/m_v^2$. All $D$ hidden layers inside this block have
+width $m_v$. The gain $G$ and the shortcut coefficient $\beta$
+are fixed positive constants. Denote the root output by $F$.
+
+\paragraph{Learning rule.}
+On one sample of $n$ independent pairs $(X,f(X))$, use ordinary
+simultaneous gradient descent on the sample average of
+$(F-f)^2/2$. Choose slope zero for the clip at $\pm1$. Every
+entry of every $W_j$ and every $a_v$ uses the same learning rate
+at every step,
+\[
+                    \eta=c/(m B^{L-1}).
+\]
+The schedule requires only the architecture. In particular it
+does not refer to the correlations. Write $R_t$ and $\wh R_t$ for
+population and empirical half squared losses at step $t$.
+Define $\mathcal V_+(r)=\sum_{t<T}(r_{t+1}-r_t)_+$.
+
+\begin{theorem}\label{thm:main}
+Fix $q$ and any $0<\zeta<1$. There are constants $D,G,\beta,B,c$
+and $A$ with the following property. Let $0<\eps,\delta<1/2$.
+At every width $m$ and sample size $n$ above polynomial thresholds
+in $d,1/\eps,1/\delta$, train for
+\[
+               T=\left\lceil A B^{L-1}
+                                (1+\log(1/\eps))\right\rceil
+\]
+steps. With probability at least $1-\delta$,
+\begin{enumerate}
+ \item each nonroot internal node $v$ eventually sends $f_v$
+ up to one fixed sign, on the entire cube. This is permanent and
+ happens before the final step. At time $T$,
+ $\sup_x|F(x)-f(x)|\le\eps$.
+ \item Both $\mathcal V_+(R)$ and $\mathcal V_+(\wh R)$ are at
+ most $\zeta$. For every node the change in $Z_v$ at any
+ fixed local input in $[-1,1]^q$ is at most $\zeta$ per step.
+\end{enumerate}
+\end{theorem}
+
+Each resource, including the number of parameters at a sufficient
+width, can be polynomial in these quantities because $L=\log_q d$.
+Constants and polynomial powers can be large. The result does not
+assert descent on every step. It uses bounded odd gates, a small
+initial readout, scalar bottlenecks and geometrically varying widths.
+The local $H_v$ features move little. The circuit changes through
+the learned maps $h_v$ and the changing inputs of all higher
+features. Section~\ref{sec:tangent} shows why the linearization of
+the entire model can miss this effect.
+
+\paragraph{Why the order arises.}
+Before a node has learned, it behaves almost like a scaled sum.
+A label signal coming down from the root through $p$ such nodes
+picks up $p$ small factors $\beta$ and the $p$ correlations of
+the true gates. But each extra level also multiplies the number of
+channels by $B$. Once $B$ is sufficiently large, the lower node
+finishes while the ancestors are still close to scaled sums. This
+argument needs relative accuracy even far below the root, where
+the correlations can be very small. We prove it by conditioning at
+the highest ancestor that contributes an error.
+\input{signal}
+\input{precision}
+\input{descent}
+\input{tangent}
+\end{document}

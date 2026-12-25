@@ -1,0 +1,224 @@
+\section{The trajectory of each level}\label{sec:motion}
+
+Let $\lambda_B=\ell_p S_B$ at an upper level and
+$\lambda_B=s^2\sigma_v$ at a bottom site. For bottom
+sites $S_B=\sigma_v$. By \eqref{eq:init} the upper
+$S_B$ lie between $q^{-106p}$ and $q^{-99p}$, since
+$S_B=\rho^p\prod_{j<p}\|w_j^0\|_1$ there.
+The bottom $\sigma_v$ are at least $q^{-107q}$.
+In particular the scales are at least inverse polynomial
+in $d$ and
+\[
+       \lambda_{\rm parent}/\lambda_{\rm child}\le q^{-890}
+\]
+for large $q$. For adjacent upper levels use the ratio
+$q^{-1000}/(\rho\|w_p^0\|_1)$, and use the larger
+width gap at the bottom.
+
+Give each nonroot block the deadline
+$\lceil q^{300}/\lambda_B\rceil$ and the root deadline $T$.
+Let the arrival time $s_B$ be the latest child deadline,
+zero at the bottom. Then
+\begin{equation}\label{eq:times}
+          \lambda_B s_B\le 2q^{-590}
+                          \qquad\text{at every upper level}.
+\end{equation}
+An upper block is early before arrival, active from arrival
+up to but excluding its deadline, and learned from its
+deadline onwards. The bottom stage lasts until the latest
+bottom deadline. The times are for analysis only.
+
+We work on the high probability events of
+Lemma~\ref{lem:finite}. We use the estimates below up to
+a potential first failure of the state conditions in
+Section~\ref{sec:signal}, including the step reaching that
+failure. All negligible errors can be made small enough
+that their sums over the polynomial duration are still
+below any required inverse polynomial. The polynomial
+powers used in the argument will not depend on which such
+precisions are used, once sufficiently fine.
+
+\subsection{Before the children arrive}
+
+For an early upper level, $H_p^*\le 2\lambda_B$ by
+Lemma~\ref{lem:D}, or directly at the root. The change
+in $w_p$ in \eqref{eq:upper} has norm at most
+$2\sqrt q H_p^*$ plus negligible error by bounded inputs.
+By \eqref{eq:times}, up to and including the arrival state,
+\begin{equation}\label{eq:early}
+    \|w_p-w_p^0\|+\|R_p-R_p^0\|_{C^2}\le q^{-550}.
+\end{equation}
+Thus early levels satisfy all their conditions even if the
+children of different sites have progressed quite differently.
+
+\subsection{The first learned bits}
+
+Fix a bottom site $v$. On one representative $u_i$ of
+each of the four antipodal pairs write $y_i=f_v(u_i)$,
+$z_i=y_i Z(u_i)$ and $Q_{ij}=y_i y_j K(u_i,u_j)$.
+The kernel has common diagonal $A_0$ and off-diagonal
+magnitudes $A_1$ with $A_0>3A_1$. Indeed write the standard
+normal Hermite expansion of $\tanh$ in the orthonormal
+basis with coefficients $c_l$. For standard normal inputs
+of correlation $r$ the covariance of their activations is
+$\sum_l c_l^2 r^l$. This follows by expanding the Gaussian
+exponential generating function, then by $L^2$ approximation.
+Only odd orders occur and some order above one occurs by
+nonlinearity. Distinct representatives have $|r|=1/3$,
+giving the strict gap.
+
+During the bottom stage, Lemma~\ref{lem:D} lets us replace
+$D_v(t_v)$ by $D_v(1)$ with relative error $O(q^{-34})$.
+After that stage the same holds by the second part of that
+lemma while $t_v\ge1-\gamma$. Thus, with
+$u=\min_i z_i$ and $L_v=s^2 D_v(1)\phi'(u)$, we have
+\begin{equation}\label{eq:min}
+      c L_v-\epsilon_0\le u^+-u,\qquad
+                 |z_i^+-z_i|\le C L_v+\epsilon_0 ,
+\end{equation}
+where $\epsilon_0$ is negligible.
+Here and below $c,C$ are positive constants allowed to
+change between displays.
+
+To see this, use \eqref{eq:bottom}. Apart from the additive
+error, the increment of $z_i$ is
+\[
+       \tfrac14 s^2D_v(1)
+        \sum_j Q_{ij}(1+O(q^{-34}))\phi'(z_j).
+\]
+For $u\ge -2q^{-90}$ the ratios
+$\phi'(z_j)/\phi'(u)$ are at most $1+o(1)$ by monotonicity
+on the positive axis. For $z_i\le u+d^{-10}$ the same
+ratio is $1+o(1)$ in both directions since
+$|(\log\phi')'|\le2$. The strict gap gives the positive
+lower bound for every such coordinate. For all others
+$L_v\le d^{-40}$ by the path bound and the relative
+comparison of $D_v(1)$ to actual values, so they cannot
+become the minimum in one step. Summing the lower bound
+prevents $u$ falling below $-2q^{-90}$, as needed.
+
+Until $u$ reaches $66\log q$ in the bottom stage,
+$L_v\ge c\lambda_B q^{-132}$. Thus it reaches that
+level by its deadline. Thereafter it stays at least
+$65\log q$ by \eqref{eq:min}, ensuring
+$t_v\ge1-\gamma$. Also $u\le C_A\log d$ throughout:
+the upper bound in \eqref{eq:min} for $u^+-u$ is at most
+$C e^{-2u}+\epsilon_0$ when $u\ge0$. Above a sufficiently
+large multiple of $\log d$ the remaining total possible
+growth over $T$ steps is at most one, and a crossing step
+costs at most one. Taking the last crossing gives the bound.
+Hence $\sum L_v\le C_A\log d$ by the first inequality
+of \eqref{eq:min}. The other scores are bounded in absolute
+value by $C_A\log d$ as well.
+
+\subsection{Keeping the vote balanced}
+
+Fix an upper level at or after arrival. Write
+$w=a\mathbf1+e$ as before, $E=\|e\|$, and $H=H_p^*$.
+In \eqref{eq:upper} we have $f_v u_v=P\odot t$ and
+$D_v(t_v)\phi'(Z_p(u_v))=\Psi_v(z)$. Each component of
+the update satisfies
+\begin{equation}\label{eq:radial}
+             H/(2q)-\epsilon_0\le \Delta w_i
+                                  \le 2H+\epsilon_0 .
+\end{equation}
+Indeed use \eqref{eq:symmetric} and
+$\E[P_i\Psi_v(a m_P)]=\E[m_P\Psi_v(a m_P)]/q$.
+The $O(q^{-8})$ relative error on the unsigned average
+and the errors in \eqref{eq:upper} do not overcome this
+margin. Thus the same bounds hold for $\Delta a$.
+Also $H\le d^{-100}$, by $\eta M_p\le q^{-1000q}$,
+the path bound and the number of sites.
+
+Since $z\ge a-q^{-8}-O(q^4\gamma+q^{-145})$ and $D_v$
+is polynomially bounded, we have $H\le d^C e^{-2a}$.
+As in the bottom calculation, the radial upper bound
+gives $a\le C_A\log d<q^3/2$ throughout training.
+Equation~\eqref{eq:radial} gives
+\begin{equation}\label{eq:total}
+        \sum_{t\ge s_B,\ t<T} H\le C_A q\log d\le q^4 .
+\end{equation}
+These estimates apply equally to any prefix.
+Together with \eqref{eq:early}, they keep every coordinate
+above $q^{-107}$ and $\|R_p\|_{C^2}$ below $q^{-145}$,
+using the $q^{-150}$ bound of \eqref{eq:upper}.
+
+We next prove that $E$ stays below $q^{-9}$.
+At one site of this block write $X=e^\top P$. Conditional
+on $m_P$, $\E X=0$. We claim
+\begin{equation}\label{eq:balance}
+  \E\big[(e^\top(P\odot t))\Psi_v(z)\big]
+       \le C(q^{-30}+q^{3/2} E^3)\E[\Psi_v(z)].
+\end{equation}
+First replace $e^\top(P\odot t)$ by $X$ and $z$ by
+$a m_P+X$. These changes cost at most $O(q^{-90})$
+times the unsigned expectation, by the bound on the
+logarithmic derivative of $\Psi_v$ at every site
+(the score interval extends by $O(q^{-100})$ if needed).
+For nonroot sites separately replace the factor $D_v(\phi(z))$
+by $D_v(1)$ with relative error $O(q^{-34})$, using
+Lemma~\ref{lem:D} on the whole interval at active sites
+and the bound $q^8\gamma$ at learned sites. The remaining
+factor $\phi'$ has bounded logarithmic derivative.
+
+For the root the function $(1-\phi)\phi'$ is decreasing
+for arguments at least $-1/10$, which includes the scores
+under consideration. Subtracting its value at $a m_P$
+inside the conditional expectation against $X$ gives
+a nonpositive contribution. At nonroot sites use the
+same subtraction on $\phi'$. When $a m_P+X\ge0$
+the contribution is again nonpositive. If it is negative
+as an argument, $0\le a m_P\le|X|\le \sqrt q E$.
+The derivative $\phi'$ differs from one by at most the
+squared argument near zero. Thus
+\[
+  |X(\phi'(a m_P+X)-\phi'(a m_P))|
+                    \le C |X|^3\phi'(a m_P+X).
+\]
+This proves \eqref{eq:balance} in all cases.
+
+Expanding the squared norm of the perpendicular component
+of \eqref{eq:upper} now yields
+\[
+    (E^+)^2\le E^2+C(q^{-30}+q^{3/2}E^3)H+
+                                    Cq H^2+\epsilon_0 .
+\]
+At arrival $E\le q^{-98}$. As long as $E\le q^{-9}$,
+the total possible increase in $E^2$ is $o(q^{-18})$
+by \eqref{eq:total}. This proves the claimed bound by
+induction, including the step toward any prospective exit.
+
+\subsection{Leading and retaining the correct vote}
+
+The margin-one probability $\Pr(m_P=1)$ is at least $1/q$
+by the binomial formula. During the active period of any
+nonroot upper level, $D_v$ is within relative $O(q^{-34})$
+of $\sigma_v$ on the whole interval. At margin one we
+have $|z-a|\le 2q^{-8}$. Thus until $a$ reaches $66\log q$,
+\[
+                 H\ge c\lambda_B q^{-133}.
+\]
+By \eqref{eq:radial} and \eqref{eq:times}, the level reaches
+this value by its deadline. It stays above $65\log q$
+thereafter, so all outputs have the required signed accuracy.
+
+This closes the induction in time. At the start only
+\eqref{eq:init} and the bottom initial bounds are needed.
+Each subsequent update preserves the stated conditions,
+and at each deadline the progress bounds supply the new
+conditions for the level entering the learned state.
+In particular earlier levels in the direction of data flow
+continue to satisfy these conditions while later ones train.
+
+At the root, $\Psi_v(z)=(1-\phi(z))\phi'(z)$.
+Until $a$ reaches $(A+2)\log d$, the margin-one patterns
+give
+\[
+                H\ge c\lambda_0 q^{-1} d^{-4A-8}.
+\]
+There is enough time by the choice of $T$ and
+\eqref{eq:times}. The lower bound in \eqref{eq:radial}
+prevents a subsequent loss of more than a negligible amount
+in $a$. Thus every signed preactivation at the root at time
+$T$ is at least $(A+1)\log d$, proving the asserted uniform
+output accuracy.

@@ -1,0 +1,126 @@
+\section{Matrix observations at bounded depth and time}
+\label{matrix}
+
+In each forward pass request products of the
+initial matrices $W_j^0/\sqrt m$ for $2\le j\le L$
+with the current incoming columns on all types.
+Then request transpose products on the current
+$k_j$ columns in decreasing order. The learned
+increments are already determined. At a given
+edge write $V$ for the span of earlier forward
+queries, $U$ for that of earlier transpose queries.
+The remaining unobserved part of $W^0$ has the
+conditional law
+\[
+                        P_{U^\perp}G P_{V^\perp}
+\]
+with $G$ fresh standard Gaussian. Indeed, in
+orthonormal bases aligned with these spaces the
+observations fix the other three blocks. Apply
+this conditionally when extending a basis, as
+in~\cite{sim}. The unseen blocks of distinct
+edges remain conditionally independent. A batch
+includes all queries in one direction at one
+time. Its inputs are determined before observing it.
+
+\begin{lemma}[New directions]\label{fresh}
+Consider a batch of forward queries, or a transpose
+batch with the roles of $U,V$ interchanged. With
+high probability, for every combination $q$ of
+the batch and every set $I$ of at least $m/10$
+rows, the distance on $I$ of the response
+$W q/\sqrt m$ from any given previously determined
+subspace of dimension $O_{L,T}(P)$ is at least
+$c_0\ddist(q,V)$. Use Euclidean norms on both
+sides, or RMS on both sides with denominator
+$\sqrt m$. A polynomial number of subspaces
+specified before the batch are allowed.
+\end{lemma}
+\begin{proof}
+Include in the subspace $U$, the known responses
+on $V$ and the range of the learned correction.
+The latter is in the old transpose span for
+forward calls and the old forward span for
+transpose calls, by \eqref{eq:ref}. On new
+orthonormal directions the remaining response is
+a fresh Gaussian matrix divided by $\sqrt m$,
+modulo this subspace. For each fixed unit vector
+of coefficients and fixed $I$, after restricting
+and projecting away the restricted subspace the
+squared length dominates $\chi^2_{m/20}/m$ for
+large enough polynomial width (round down the
+degrees of freedom). The lower tail below a
+small constant is bounded by $e^{-3m}$ by the
+Laplace transform. Take a union bound over
+$2^m$ subsets and a fixed fine net of the unit
+sphere in at most $P$ dimensions. Use the bounded
+operator norm of the fresh normalized matrix to
+extend off the net, as in~\cite{equal}.
+\end{proof}
+
+\paragraph{No loss of distances on all accumulated queries.}
+With high probability $W_j^0/\sqrt m$ has smallest
+singular value bounded below by a positive constant
+on the span of \emph{all} forward queries made at
+that edge. This follows by induction on batches.
+If the lower bound on the old span is $c_1>0$,
+split a unit vector in the enlarged span into
+old and orthogonal components. If the latter has
+norm below $c_1/16$, the bound on the old span
+and $\|W_j^0/\sqrt m\|_{\op}\le4$ suffice (take
+$c_1\le1$). Otherwise apply Lemma~\ref{fresh}
+to the orthogonal component modulo the images
+of the old span. The lemma applies since that
+component is a batch combination minus an old
+vector. The first nonempty batch starts the
+induction. The number of batches is bounded
+independently of $P$. Decrease the rate bound
+\eqref{eq:rate} so that the $O(\eta)$ operator
+movement preserves half this lower bound.
+Since $\phi$ has slopes in $[1/2,1]$, at any
+one time all the following distances are equivalent
+up to fixed constant factors:
+\begin{equation}\label{eq:layer}
+ R_t(s,z):=|h_1^t(s)-h_1^t(z)|_m,\qquad
+              |h_j^t(s)-h_j^t(z)|_m\quad(2\le j\le L).
+\end{equation}
+Here the compared columns are forward queries at
+the next layer, except for the final outputs where
+only the result of the comparison is used.
+
+\paragraph{A row formula in the last layer.}
+Use the coordinates $z_{t,i}$ of
+$h_{L-1}^t(i)/\sqrt m$ in the successive orthonormal
+basis of incoming columns, padded with zeros to
+length $(T+1)P$. At a single last-layer neuron
+the preactivation has the form
+\begin{align}
+   Z_{t,i}&=\beta+\gamma^\top z_{t,i}
+                    +a\sum_{s<t,u} c_{t,i;s,u} m_{s,u},
+       &m_{s,u}&=\phi'(Z_{s,u}),                 \label{eq:row}
+\end{align}
+where $\beta$ is the initial bias, $a$ the initial
+readout coordinate and $\gamma$ a row of a fresh
+Gaussian array. To generate a forward response
+on a new unit direction use a fresh standard
+Gaussian column and replace its projection on
+$U$ by the known one. All corrections are in
+the earlier transpose span, whose columns are
+$a m_{s,u}$ in this row notation. This also
+holds for the training terms. Preallocate fresh
+columns for every possible basis position,
+using unused columns only as auxiliary variables.
+Thus the rows $(\beta,\gamma,a)$ are independent
+standard Gaussian vectors before the adaptive
+observations. The extra Gaussian components
+discarded on $U$ are independent auxiliary
+randomness at their calls.
+
+The lists $z,c$ in \eqref{eq:row} can depend on
+all the Gaussian rows. Each $z$ has bounded norm.
+Each correction (including its factor $a$) has
+bounded empirical RMS, since the preactivation,
+bias and Gaussian projection have that property
+by the elementary bounds and the normalized
+Gaussian operator norm. The coefficients $c$
+themselves need no bounds.

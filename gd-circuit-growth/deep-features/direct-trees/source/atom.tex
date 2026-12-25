@@ -1,0 +1,147 @@
+\section{Recovering a moment from a score that can vanish}
+\label{sec:atom}
+
+If a nonzero score $P$ is available, can one recover
+$\Pi(g)$ from projections of $P$ times functions of the
+available scores? Away from zero one can divide by $P$
+and truncate. On the discrete cube the zero set may have
+positive probability, even for very simple linear forms
+such as $X_1+X_2$. The next lemma is the additional
+ingredient for arbitrary signed labels.
+
+\begin{lemma}\label{lem:atom}
+Let $V\subseteq W$ be closed linear subspaces of
+$\operatorname{ran}\Pi$ containing the constants, on any
+of the limiting laws in Section~\ref{sec:limit}.
+Suppose $P\in V$ is nonzero in $\LL$ and
+$\Pi(Pg)\in W$ for every bounded $\sigma(V)$-measurable
+$g$. Then $\Pi(g)\in W$ for all $g\in L^2(\sigma(V))$.
+\end{lemma}
+\begin{proof}
+Take $u\in\operatorname{ran}\Pi$ orthogonal to $W$.
+It suffices to prove $\E[u\mid V]=0$, using $V$ as
+shorthand for its sigma field. By self-adjointness
+of $\Pi$ we already know
+\begin{equation}\label{eq:away}
+               \E[u\mid V]=0\quad\text{on }\{P\ne0\}
+\end{equation}
+since $\E[uPg]=0$ for every bounded test.
+Let $v$ be a countable list of centered elements of $V$
+spanning its centered part densely. Include $P-\E P$
+as the first entry. The joint distribution of $v,u$
+is a limit of that of centered linear forms on independent
+uniform signs, with convergence of all fixed joint
+moments. Indeed $u$ is centered since $1\in W$. Approximate
+each of these statistics by the affine projection of a
+polynomial in trees and label, subtract its mean, and take
+a diagonal sequence of finite cubes realizing the limit
+law. The subgaussian bound for the projections gives
+convergence of all the moments in these approximations.
+In particular $(v,u)$ and $(-v,-u)$ have the same law.
+If $\E P\ne0$ this proves the claim, since
+\eqref{eq:away} then also holds off $\{P=2\E P\}$.
+We may now suppose that $P$ is centered and has a positive
+atom at zero.
+
+\paragraph{Only finitely many bits can cause an atom.}
+For the finite-cube approximations permute and negate
+the input coordinates to make the coefficients of $P$
+decreasing and nonnegative. Pass to subsequences with
+coefficientwise limits $a_i$, padding by zeros, and put
+$\sigma^2=\|P\|_2^2-\sum_i a_i^2\ge0$. Then
+\[
+            P\ \stackrel{\rm law}=\sum_i a_i\epsilon_i+\sigma N
+\]
+with independent fair signs $\epsilon_i$ and standard
+normal $N$. For fixed frequency $t$ use the product of
+cosines in the characteristic function. With the first
+$j$ factors separated, $\log\cos x=-x^2/2+O(x^4)$ for
+the tail applies uniformly for large $j$, since the
+remaining coefficients are $O(j^{-1/2})$ by the bounded
+second moments. The sum of fourth powers in the tail is
+$O(1/j)$. Taking first the dimension and then $j$ to
+infinity gives the formula.
+
+The atom precludes a nonzero Gaussian part and also
+infinitely many positive coefficients. In fact, for $j$
+positive coefficients the largest atom of their signed
+sum is at most $2^{-j}\binom{j}{\lfloor j/2\rfloor}$.
+Subsets giving the same sum form an antichain.
+A uniformly permuted maximal chain meets that antichain
+at most once, giving the bound by summing inclusion
+probabilities $1/\binom{j}{s}$ for subsets of size $s$.
+Adding independent terms cannot increase the largest atom.
+This proves the assertion.
+
+By further subsequence extraction the joint law can
+therefore be represented as
+\begin{equation}\label{eq:sum}
+       P=\sum_{i=1}^r a_i\epsilon_i,\qquad
+       v=\sum_{i=1}^r w_i\epsilon_i+v',\qquad
+       u=\sum_{i=1}^r c_i\epsilon_i+u' ,
+\end{equation}
+with $a_i>0$, the first coordinate of $w_i$ equal to
+$a_i$, and $(v',u')$ centered and independent of the
+$r$ signs. Indeed take limits of the first $r$
+coefficients for each form and a joint weak limit
+of the remaining forms, which are tight by their
+second moments. The first coordinate of $v'$ has
+variance zero.
+
+\paragraph{Removing the independent remainder.}
+Write $A=\sum_i a_i$. When $P=A$, all the signs in
+\eqref{eq:sum} are positive. Applying \eqref{eq:away}
+there gives
+$\sum_i c_i=0$ and $\E[u'\mid v']=0$.
+At every other nonzero value of $P$ use
+\eqref{eq:away} once more. For each possible shift of
+$v'$ at this value, the sum of the corresponding shifts of
+$u'$ is zero, counting sign patterns with multiplicity.
+To see why they cannot cancel only after adding $v'$,
+choose a linear functional of finitely many coordinates
+separating the finitely many distinct shifts. Such
+functionals exist by avoiding finitely many hyperplanes.
+Test against exponentials of that functional at frequency
+$t$. The $u'$ term drops out by conditional centering,
+and the characteristic function of the corresponding
+coordinate of $v'$ is nonzero near zero. Dividing by it
+leaves a finite exponential sum vanishing near zero.
+Its coefficients vanish by differentiation and the
+Vandermonde determinant.
+
+\paragraph{From the visible shifts to all shifts.}
+For a set $J$ of flipped signs write
+$w_J=\sum_{i\in J}w_i$ and similarly $a_J,c_J$.
+Since $\sum_i c_i=0$, the previous conclusion gives
+\begin{equation}\label{eq:aggregate}
+    \sum_{J:w_J=w} c_J=0
+    \qquad\text{whenever the first coordinate of }w
+                                \text{ differs from }A/2.
+\end{equation}
+Group the indices by equal vectors $w_i$. We show the
+sum of the $c_i$ in every group is zero. Consider first
+a group with common first coordinate $a<A/2$, proceeding
+in increasing order of $a$. In \eqref{eq:aggregate}
+with $w$ equal to this group's vector, the singleton
+contributions give the desired sum. Every subset of
+size at least two contributing to that same vector uses
+only strictly smaller first coordinates. For each fixed
+list of counts from the earlier groups, all choices with
+those counts contribute together and have total zero.
+Indeed each index of a group occurs equally many times,
+and that group's sum is zero by induction. This proves
+the claim for the current group.
+
+Any remaining indices have $a_i\ge A/2$. If there
+is only one, $\sum_i c_i=0$ settles it. If there are
+two, then $r=2$ and both have $a_i=A/2$. If
+$w_1=w_2$ their group sum is already zero. Otherwise
+$\E[uv]=0$ coordinatewise by $V\subseteq W$, so
+$c_1w_1+c_2w_2=0$ by $\E[u'\mid v']=0$ and independence.
+Together with $c_1+c_2=0$ this gives $c_1=c_2=0$.
+
+Finally, condition on $v'$ and on the sign counts
+in every group. Within each group the signs are still
+exchangeable, so the conditional mean of $u$ vanishes.
+These data determine $v$, proving $\E[u\mid V]=0$.
+\end{proof}

@@ -1,0 +1,126 @@
+\section{The overlap derivative of a learned representation}\label{sec:arc}
+
+Fix two inputs $x,y$, keeping their prefixes fixed. Write
+$\rho=x^\top y/d$. At stage $i$ view $K_i(x,y)$ as a
+function of a formal variable $z$ replacing $\rho$, with the
+two marginal variances and the one-input quantities held fixed.
+We write $K_i(z)$ for this function when the inputs are understood.
+At level zero it is $1+\eta d z$.
+Put
+\[
+   M_0=\eta,\qquad M_i=\eta\prod_{j=1}^i e_j^2\quad(1\le i<H).
+\]
+Let $D_j(z)$ be the probability that both Gaussian preactivations
+at stage $j$ are positive at overlap $z$. In particular
+the joint Gaussian has means one, marginal variances
+$u_j(x)^2+e_j^2 K_{j-1}(x,x)$ and the analogous variance
+at $y$, and cross covariance $u_j(x)u_j(y)+e_j^2 K_{j-1}(z)$.
+
+\begin{lemma}[Derivative and power series]\label{lem:kernel}
+For $1\le i<H$,
+\begin{equation}\label{eq:derivative}
+    K_i(\rho)=K_i(0)+d M_i\int_0^\rho\prod_{j=1}^i D_j(z)\,dz .
+\end{equation}
+Each $D_j$ is a power series in $z$ with sum of absolute
+coefficients at most one. For $s=s_{i-1}(x)$ and $t=s_{i-1}(y)$,
+\begin{equation}\label{eq:max}
+    D_i(z)=D(s,t)+O_H(e_i),\qquad
+    D(s,t)=h(\max(s,t)),\qquad h(w)=\Phi(1/w),
+\end{equation}
+uniformly for $-1\le z\le1$.
+\end{lemma}
+\begin{proof}
+For a bivariate normal pair with fixed means and variances the
+derivative of the expected product of the positive parts with
+respect to the cross covariance is the probability of both being
+positive. This follows by differentiating the density, for which
+the derivative is the mixed spatial derivative, and integrating
+by parts twice. At $|z|<1$ the initial covariance is nonsingular,
+and subsequent correlations remain strictly inside $(-1,1)$ by
+Cauchy--Schwarz: a pair of nondegenerate Gaussian inputs with
+correlation strictly inside this interval has positive parts
+which are not proportional. The positive $e_j$ retain this strict
+inequality. The chain rule now gives \eqref{eq:derivative},
+including endpoints by continuity.
+
+For an absolutely summable power series let its norm be the sum
+of absolute coefficients. This norm is submultiplicative. By
+induction the norm of $K_{j-1}(z)$ is at most
+$\sqrt{K_{j-1}(x,x)K_{j-1}(y,y)}$. This is true initially and
+bounds the norm of the resulting normalized Gaussian correlation
+by one, by ordinary Cauchy--Schwarz in two dimensions. For
+functions $a,b$ of standard normals with correlation $c$, the
+expected product is $\sum_{l\ge0}a_l b_l c^l$ for normalized
+Hermite coefficients. This follows first on Hermite polynomials
+from the Gaussian generating function and then by $\LL$
+approximation, with absolute coefficient sum at most
+$\|a\|_2\|b\|_2$. Here $\LL$ denotes $L^2$ of the standard
+normal. Substitute the correlation series and use this fact
+for the shifted and scaled positive parts and their indicators.
+It proves the induction for $K_j$ and the asserted bound for $D_j$.
+
+Finally the pair can be represented using the same $Z$ and two
+Gaussian noises of size $O_H(e_i)$ independent of $Z$.
+In each coordinate the sign differs from that of $1+Zs$ or
+$1+Zt$ with probability $O_H(e_i)$, uniformly by the bounded
+Gaussian density, the lower bound on $s,t$, and
+$u_i(x)-s=O_H(e_i)$. For the common $Z$ both signs are positive
+precisely when $Z>-1/\max(s,t)$. This proves \eqref{eq:max}.
+\end{proof}
+
+For $1\le i<H$ split the score as
+\begin{equation}\label{eq:split}
+ s_i(x)=C_i(P_i(x))+N_i(x),\qquad
+ C_i(P_i(x))=\mu^{-1}\E f^{[i]}(Y) K_i(x,Y).
+\end{equation}
+The prefix dependence follows from symmetry as in
+Lemma~\ref{lem:hidden}. Take $C_0=1$ and $N_0=s_0-1$.
+The function $C_i$ carries forward the old distinctions. Indeed
+with $\kappa(s,t)=\E\relu(1+Zs)\relu(1+Zt)$,
+\begin{align}
+  C_i(P_i(x))&=F_i(s_{i-1}(x))+O_H(\sqrt d\,e_i),\nonumber\\
+  F_i(w)&=\mu^{-1}\E f^{[i]}(Y)\kappa(w,s_{i-1}(Y)).
+                         \label{eq:old}
+\end{align}
+Dropping the $e_i$ terms costs $O_H(e_i)$ in each kernel
+by Gaussian RMS. On the interval between the least and largest
+$s_{i-1}$, $F_i'$ is bounded above and bounded away from zero,
+uniformly in $k$. To see this, $\partial_s\kappa(s,t)$ is
+Lipschitz on the relevant positive compact interval: it is the
+integral of $Z(1+Zt)$ against the Gaussian law above the moving
+endpoint $-1/\max(s,t)$. At $s=t=m_{i-1}^*$ it equals
+$m_{i-1}^*\Phi(1/m_{i-1}^*)>0$ by integration by parts.
+Now use \eqref{eq:near} in \eqref{eq:old} and the fact that the
+total mass of $f^{[i]}/\mu$ is one. The possible increase in
+errors by $1/\mu$ is harmless.
+
+For the contribution $N_i$ of the new block put
+\[
+        L_i(x,y;w)=\int_0^w \prod_{j<i} D_j(z)\,dz .
+\]
+As a series in $w$ its norm is at most one and its coefficients
+depend on $x,y$ only through $P_{i-1}(x),P_{i-1}(y)$. With
+$s=s_{i-1}(x), t=s_{i-1}(Y)$,
+\begin{equation}\label{eq:new}
+ N_i(x)=\frac{d M_i}{\mu}\left(
+    \E Q_{\le i}(Y) A_{i+1}(Y) D(s,t)L_i(x,Y;\rho)
+                                  +O_H(e_i)\right).
+\end{equation}
+Here $Q_{\le i}=Q_{<i+1}$. Indeed $K_i(0)$ depends on
+$P_i(x),P_i(Y)$ only, so its contribution is zero by centering
+$A_{i+1}$. Apply \eqref{eq:derivative} and approximate the last
+factor by \eqref{eq:max}.
+
+\paragraph{Cancellation before the corner.}
+In the expectation in \eqref{eq:new}, replacing $D(s,t)$ by any
+bounded affine function of $R_i(Y)$ whose coefficients depend
+on $Y$ only through $P_{i-1}(Y)$ gives $\exp(-\Omega_H(k))$ in
+absolute value. This also holds with polynomially bounded
+coefficients. In fact the terms of $L_i$ with degree at most
+$k-2$ cancel because of the factor $\chi_i(Y)$ in $Q_{\le i}$.
+All dependences on block $i$ in those terms together with the
+affine multiplier have degree at most $k-1$. The remaining series
+is bounded by $2^{1-k}$ on $|\rho|\le1/2$ and by one elsewhere.
+For fixed $x$ the probability of $|\rho|>1/2$ is exponentially
+small in $d$ by the independent sign bound. This argument allows
+restriction to any collection of earlier prefixes.

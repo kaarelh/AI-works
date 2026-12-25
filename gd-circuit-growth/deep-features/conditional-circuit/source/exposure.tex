@@ -1,0 +1,364 @@
+\section{The Gaussian calculation}
+
+Write $\|v\|_m^2=\|v\|^2/m$ on a layer. Augment the previous
+layer by a one, putting
+$u(v)=(1,v/\sqrt m)$, with $u(0)$ for the first layer.
+Combine the initial biases and mixing matrices into standard
+Gaussian matrices $G_l$ so that the initial field with input
+connections set to zero is
+\[
+               R G_l u(v).
+\]
+Use $G_l'$ for the matrix with the bias column deleted.
+For layer one the field simply uses the bias column.
+
+\subsection{A reference calculation}
+
+The following calculation depends on the desired splits, the
+initial mixing matrices, biases and readout. It does not use
+the sample. It describes which rows will participate. All
+fields at an unfinished layer are recomputed with the
+\emph{initial} matrix. We will prove in Section~\ref{sec:dynamic}
+why the changes in the other rows can be ignored.
+
+Time $t$ means just before the $(t+1)$st update. For
+$t=0,\ldots,H-1$, the first $t$ layers have their final codes,
+one vector of signs for each of their respective cells. Starting
+with the final code of layer $t$ (or $0$ if $t=0$), pass each
+$C\in\cP_t$ forward through the remaining layers. At each layer
+$l>t$ use the incoming vector $v(C)$ to calculate
+\[
+ z_{ltC}=R G_l u(v(C)),\qquad
+ h_{ltC}=\cl(z_{ltC}),\qquad
+ I_{ltC}=\{i: |z_{ltC,i}|<1\}.
+\]
+Call this a forward query and call $I_{ltC}$ its active set.
+Use $h_{ltC}$ as the next incoming vector. All cells in the
+same layer and round are queried as one batch. In reverse order
+calculate vectors supported on the active sets, using the initial
+readout $a^0$ and coordinate restrictions extended by zero:
+\begin{equation}\label{eq:back}
+ g_{HtC}=\ind_{I_{HtC}} a^0,\qquad
+ g_{ltC}=\ind_{I_{ltC}}\frac{(G_{l+1}')^\top}{\sqrt\kappa}
+                     g_{l+1,t,C},\qquad t<l<H .
+\end{equation}
+Here $\ind_I$ denotes a diagonal mask. At layer $l=t+1$ assign
+the final codes. In a child of $C$ with split sign $s\in\{-1,1\}$,
+use $h_{ltC}$ outside $I_{ltC}$ and $s\,\sg(g_{ltC,i})$
+inside. This ends the round.
+
+We use the following estimates. A matrix of codes means the
+matrix with the indicated vectors as columns.
+\begin{lemma}[Separation and active gradients]\label{lem:expose}
+Except with probability $O(Q^{-3})$, the reference calculation
+has all of the following properties.
+\begin{enumerate}
+\item Each active set has size in $[\kappa/10,2\kappa]$.
+In a fixed layer the sets are disjoint over all times and cells.
+In fact a row active at any query has field magnitude greater
+than $Q^{140}$ at every other query in that layer. No field
+magnitude is within $Q^{-60}$ of one.
+\item Each nonmasked entry in \eqref{eq:back} has magnitude
+between $Q^{-45}$ and $Q^{18}$. Each active submatrix of
+$G_{l+1}'/\sqrt\kappa$ used between two masked layers has
+operator norm at most $10$.
+\item In each layer, the matrix of all queried clipped vectors
+$h_{ltC}$, divided by $\sqrt m$, has least singular value at
+least $Q^{-280}$. Including the final codes of that layer as
+additional columns gives least singular value at least
+$Q^{-510}$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{What remains independent}
+
+For a standard Gaussian matrix $G$, revealing $Gv$ for vectors
+spanning $V$ and $G^\top w$ for vectors spanning $W$ leaves
+the random part
+\begin{equation}\label{eq:conditional}
+             (I-P_W)\widetilde G(I-P_V)
+\end{equation}
+with $\widetilde G$ fresh standard Gaussian and $P$ orthogonal
+projection. This is valid also for sequentially chosen queries
+measurable from the previous answers. Indeed, for a fixed
+choice, write the matrix in orthonormal coordinates adapted to
+the two subspaces. Each new forward query reveals the next
+column after projecting away the columns already known, and
+each transpose query reveals the next row in the remaining
+rectangle. Conditional rotational invariance proves the formula
+by induction, including for several independent matrices queried
+in alternation.
+
+Apply this rule to the forward queries and to the products
+$G_l^\top g_{ltC}$ in the reference calculation, revealing
+the full products, even the unused bias component. For the
+readout, reveal only the entries in the active sets as needed.
+We argue up to the first failure of our estimates, bounding
+the probability of any such failure. The history used to
+choose queries consists only of the answers so far. All
+estimated geometric properties of the codes and gradients
+used to continue the calculation are functions of that history.
+In particular, we never condition future Gaussian queries on
+the success of a net estimate, a coupling or an operator norm
+bound for an unobserved block. The failure probabilities for
+such estimates are charged by union bounds.
+
+There are at most $2^H-1\le Q$ forward queries per layer.
+Write $v_j$ for the input to query $j$ of a given layer,
+$u_j=u(v_j)$. In all layers above the first, the $v_j$ are
+a subset of the preceding layer's query vectors and final
+codes. Thus, at the time of a new batch, the least singular
+value of the matrix of $u_j$ through this batch is at least
+$Q^{-510}$, by the bounds we prove below in forward order.
+For the single first-layer query the bound is automatic.
+This lower bound applies also after projecting the new columns
+off the span of older ones, by minimizing over coefficients
+on the older columns. In particular each pair of unit directions
+$u_j/\|u_j\|$ has sine of angle at least $Q^{-510}/2$.
+
+For the rows never yet active we can couple all forward answers
+in a layer to one array of independent standard Gaussian
+coordinates. Use Gram--Schmidt on the successive $u_j$ in
+query order. On the rows in question, the transpose constraints
+are supported elsewhere. Hence, by \eqref{eq:conditional}, each
+new column of coordinates on those rows is fresh and independent.
+Complete the other rows in that column with independent auxiliary
+Gaussians. In this way a single $m$ by $\lceil Q\rceil$ standard Gaussian
+array $Z$ represents every answer, up to and including the
+first activation of a row. Namely, before the factor $R$,
+the answer in row $i$ is $Z_i\cdot w_j$, where $w_j$ are the
+coordinates of $u_j$ in the successive orthonormal basis,
+zero padded. This representation holds for the \emph{whole}
+current batch on all previously unused rows. If the calculation
+stops early we complete the arrays independently. The $w_j$
+can depend on the array. We need uniform estimates to use this
+coupling.
+
+\subsection{Uniform estimates for the forward codes}
+
+Here are details for an $m$ by $\lceil Q\rceil$ standard Gaussian array.
+With probability $1-O(Q^{-10})$ the following assertions hold
+simultaneously for all $w$ of norm between $1$ and $\sqrt2$.
+\begin{enumerate}
+\item The number of $|Z_i\cdot w|<1/R$ is between
+$0.4\kappa$ and $\kappa$. In each of the intervals
+$[1/4,3/4]$ and $[-3/4,-1/4]$ there are at least
+$0.09\kappa$ values of $R Z_i\cdot w$.
+\item For every list of at most $Q$ such directions with
+pairwise sines at least $Q^{-510}/2$, the array of columns
+$\sg(Zw)$ divided by $\sqrt m$ has least singular value at
+least $Q^{-270}$.
+\end{enumerate}
+Integer bounds in this proof are understood with rounding.
+For the first assertion use Gaussian densities and binomial
+concentration. For example the smallest limiting coefficient
+for a half-unit interval is $1/(4\sqrt\pi)>0.14$.
+For uniformity take a net of mesh $Q^{-1100}$, with log
+cardinality $O(Q\log Q)$, and enlarge or shrink intervals by
+$Q^{-80}$ in the $R Z$ scale on the net. With the indicated
+probability all row norms are at most $Q^2$, which justifies
+the transfer.
+
+For the second assertion, normalize the directions to unit
+vectors $u_i'$ and put $r=Q^{-520}$. For any unit coefficients
+$c$ choose $j$ with $|c_j|\ge Q^{-1/2}$. In a standard Gaussian
+row, condition on the component orthogonal to $u_j'$. With
+probability at least $1/2$ all other projections of that
+component have absolute value greater than $2r$, by their
+standard deviations and a union bound. Varying the remaining
+standard Gaussian coordinate from $[-r,-r/2]$ to $[r/2,r]$
+changes just the $j$th sign. On one of these two intervals
+the sum of signs weighted by $c$ has absolute value at least
+$Q^{-1/2}$. Thus a fraction at least $c_0r$ of rows has
+this property with all projections at distance at least $r/2$
+from zero, for some absolute $c_0>0$, in expectation.
+The same argument with slightly reduced separation holds on
+nets for the lists and the coefficients. Mesh $Q^{-1100}$
+again suffices, with log cardinality $O(Q^2\log Q)$, while
+$mr=Q^{500}$. Binomial concentration and transfer give at
+least $c_0mr/2$ good rows with absolute sum at least
+$1/(2\sqrt Q)$ for every such list and coefficient vector.
+This proves the second assertion.
+
+For an actual layer, the previously used rows number at most
+$2Q\kappa$. Their entries in the clipped vectors can be
+arbitrary in $[-1,1]$. In each column, clipping in place
+of taking signs changes at most another $\kappa$ entries on
+the unused rows. The operator norm of all these changes
+after division by $\sqrt m$ is at most
+$2\sqrt{Q(2Q+1)/R}$. This proves the stated $Q^{-280}$ bound
+for all clipped query vectors as they are created. The counts
+for active sets also require control of previously used rows,
+which we give next.
+
+\subsection{No row is needed twice}
+
+Suppose we are about to query a new batch. Earlier transpose
+queries are supported on pairwise disjoint active sets.
+We will verify below that every diagonal entry of $P_W$ in
+\eqref{eq:conditional} is at most $1/2$. Conditional on the
+history, for each row the new preactivation vector has
+Gaussian random part with least covariance eigenvalue at least
+$R^2 Q^{-1020}/2$. Its conditional mean is immaterial.
+In particular the density of any one coordinate, also conditional
+on the other coordinates of that row in this batch, is at
+most $2 Q^{-490}$. For an unused row the coordinates on
+different unused rows are conditionally independent.
+
+For a new coordinate, the probability of magnitude at most
+$Q^{140}$ on a previously active row is at most $4Q^{-350}$.
+We also need the reverse ordering. Before the batch, on the
+rows still unused the number of previously seen fields of
+magnitude at most $Q^{140}$, summed over queries, is at most
+$Q^{170}$ with high probability. Here is a convenient way to
+count such events, including the narrow boundaries. On each
+query the \emph{total} number of rows with magnitude at most
+$Q^{140}$ is bounded by $Q^{165}$ by the same net proof as
+for assertion 1, adding back $2Q\kappa$ previously used rows.
+This net estimate may be invoked on past answers, as the count
+itself is observable. Thus another union bound with density
+$2Q^{-490}$ excludes a fresh activation at a row with any
+such previous field.
+
+Within one batch, for two distinct columns bound the probability
+of a near coincidence as follows. On unused rows, the conditional
+expected number in the narrow interval $(-1,1)$ of the first
+column is at most $4\kappa$ except on an event of probability
+$O(Q^{-10})$. Indeed, if the conditional expectation were
+larger, conditional independence and a lower-tail bound would
+make a count at most $\kappa$ exponentially unlikely. The
+uniform net estimate already guarantees that count except with
+probability $O(Q^{-10})$. On histories with expectation at
+most $4\kappa$, condition on the first coordinate within each
+row. The upper bound for the expected number of coincidences
+with magnitude at most $Q^{140}$ in the other column is
+$16\kappa Q^{-350}$. This excludes them with the required
+probability.
+
+Finally, to exclude a boundary within $Q^{-60}$ of either
+endpoint on unused rows, in each row compare its conditional
+Gaussian probability with the probability of $(-1,1)$. If
+the absolute mean is more than $Q$ standard deviations,
+the former probability is at most $\exp(-Q^2/8)$. Otherwise
+the density on $[-2,2]$ varies by a factor at most two, by
+the lower bound on conditional standard deviation. Hence the
+expected boundary count on the good histories is at most
+$16\kappa Q^{-60}+m\exp(-Q^2/8)$. Previously active rows
+were already excluded. These bounds sum to $O(Q^{-4})$ over
+all batches, pairs and layers. Because every previously used
+row is far from the active interval both in the actual
+calculation and, for its older queries before first use,
+in the coupled array, one point remains about the lower count:
+could fictitious entries on previously used rows account for
+most of the array's active coordinates? Conditional on the
+history, those auxiliary fresh Gaussian coordinates also have
+standard deviation at least $Q^{490}$ after scaling and taking
+the required projection. The same union bound on $2Q\kappa$
+rows excludes any such event. This proves the active counts,
+including the two subinterval counts for every active set.
+
+\subsection{Backpropagation and the last split}
+
+We now justify the backward estimates that were used for
+subsequent rounds. Within the current round fix an edge from
+an unfinished layer $l$ to layer $l+1$ and its backwards
+product in \eqref{eq:back}. Write $I=I_{ltC}$,
+$J=I_{l+1,t,C}$. In $G_{l+1}$ the rows $J$ are unused
+before this batch. The forward subspace $V$ through the
+current batch has a spanning matrix whose least singular
+value is at least $Q^{-280}$, because its inputs at layer
+$l$ are all \emph{query} vectors. There are no final codes
+at this edge yet. Each coordinate has leverage bounded by
+\[
+ \|P_V e_i\|^2\le Q^{560}Q/m\le Q^{-459}
+\]
+for nonbias coordinates $i$, since the corresponding row of
+the spanning matrix has entries bounded by $1/\sqrt m$.
+The conditional means on the rows $J$ are the known projections
+onto $V$. The coordinates of these projections in the
+Gram--Schmidt basis are bounded in magnitude by $Q^2$ with
+the same high probability as before. Indeed these rows were
+unused up to and including their forward queries in the batch.
+By \eqref{eq:conditional}, their remaining components are
+independent Gaussian rows projected off $V$. Thus the block
+with rows $J$ and nonbias columns $I$ can be coupled to fresh
+independent standard Gaussians to within $Q^{-220}$ per entry
+except with probability exponentially small in $Q$ and the
+already counted failures. For the known part, use
+$Q^{5/2}\|P_Ve_i\|$ and for the removed part of the fresh
+Gaussian use its standard deviation $\|P_V e_i\|$.
+We can apply this argument in backward order, conditional on
+all the forward answers and earlier backward answers, since
+the layer currently used has not been queried backwards in
+this round. The current cells use disjoint rows. The incoming
+vector $g_{l+1,t,C}$ is already known at this point.
+
+For clarity we give quantitative details of the resulting bounds.
+A standard Gaussian matrix of dimensions at most
+$2\kappa$ by $2\kappa$ has norm at most $9\sqrt\kappa$
+except with probability $\exp(-c\kappa)$. For example, use
+$1/4$-nets on the two spheres and the bound
+$2\cdot9^{4\kappa}e^{-81\kappa/8}$. The discrepancy above
+has norm $o(Q^{-100})$ after division by $\sqrt\kappa$.
+When the transpose of the fresh block acts on a fixed vector
+$g$ and is divided by $\sqrt\kappa$, the output consists of
+independent Gaussians of standard deviation
+$\nu=\|g\|/\sqrt\kappa$. For the top readout the same assertion
+holds with $\nu=1$, by revealing only the new coordinates.
+The output norm lies in
+$[\sqrt\kappa\,\nu/6,\,2\sqrt\kappa\,\nu]$ and each absolute
+coordinate lies in $[Q^{-30}\nu,Q\nu]$ except with probability
+$O(Q^{-9})$, by chi-square concentration, Gaussian density
+and a union bound. Allowing for the coupling discrepancy,
+use $1/8,3$ instead of $1/6,2$ for the norm factors and
+$Q^{-31},2Q$ for the coordinate factors. Thus
+$Q^{-3}\le\nu\le Q^2$ wherever used, since $H\le\log_2 Q$.
+In particular the claimed weaker entry bounds hold. Each
+leverage in a normalized backward column is at most
+$256Q^2/\kappa$, so the disjoint supports give
+$(P_W)_{ii}\le1/2$ as needed for the next batch.
+
+It remains to add the final codes of a layer to its query
+matrix. From each new column subtract the query column of
+its parent. These differences have disjoint supports across
+parents and norm at most $3\sqrt\kappa$. For one parent let
+$v$ denote the query restricted to its active set and $s$ the
+vector of signs of the active gradients there. On that set
+the possible differences are $s-v,-s-v$. To get a lower
+singular value for the pair we need variation in $s_i v_i$,
+not just variation in $v_i$. In fact the same interval counts
+used above hold on $[-1/8,1/8]$ and $[5/8,7/8]$ with at least
+$0.04\kappa$ rows each. This follows from exactly the same
+Gaussian density and net estimate. Hence for \emph{any}
+sign choices the empirical variance of $s_i v_i$ is bounded
+below by a numerical constant. Consequently the two columns
+have least singular value at least $c\sqrt\kappa$; the same
+is true if only one child occurs. For instance, apply the
+determinant and trace bounds to the two-column Gram matrix
+of the ones and $s_i v_i$, then use the invertible two-by-two
+change of coordinates for the displayed differences.
+
+The projection of these normalized difference columns
+(divided by $\sqrt m$) onto the span of the query columns
+is negligible. On the union of their supports, any unit
+vector in the latter span has norm at most
+$Q^{280}\sqrt{2Q^2\kappa/m}$ by the query singular value
+bound and the entry bound. The difference matrix has norm
+$O(\sqrt{\kappa/m})$. Its part orthogonal to the query span
+therefore has least singular value at least
+$c'\sqrt{\kappa/m}$. To combine both groups of columns, first
+bound the coefficients on differences by projecting away the
+query span, then use the original singular value bound to
+control the remaining coefficients. Passing back from
+differences to final codes costs at most a factor three
+because there are at most two children per parent. This gives
+the asserted $Q^{-510}$ bound.
+
+This completes the induction. More explicitly, in each round
+one establishes the forward bounds in increasing layer order,
+using only geometry already obtained. Then one establishes
+the backward bounds in decreasing order and adds the new final
+codes at the bottom unfinished layer. Thus all the assumptions
+on subspaces made earlier in the proof are available when used.
+Summing the indicated failure probabilities proves
+Lemma~\ref{lem:expose}.

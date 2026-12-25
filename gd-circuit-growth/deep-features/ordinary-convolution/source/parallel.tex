@@ -1,0 +1,91 @@
+\section{Parallel channels trained on a single loss}
+\label{sec:parallel}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parallel}]
+Choose $A$ in \eqref{eq:event} so that a copy satisfies
+this event with probability at least $.99$. With
+probability tending to one at least $.9R$ copies
+are good in this sense by independence. We do
+not assume that the other copies learn. We will
+only bound their effect on the common gradient
+at times zero and one.
+
+Choose $A_0\ge A$ a sufficiently large absolute
+constant. With probability tending to one all copies
+satisfy the weaker bound
+\[
+                   \prod_{j=1}^H M_j\le A_0^H .
+\]
+Indeed the failure probability is at most
+$R(C_1/\sqrt{A_0})^H$ by the same moment estimate.
+This gives all polynomial bounds for products of
+derivatives and inverse slopes used in
+Section~\ref{sec:finite}, for \emph{every} copy.
+The estimates there from finite moments, Gaussian
+tails, Chebyshev and Hoeffding hold for all copies
+by a union bound with increased $C$. The only use
+of the stronger prefix bounds is for the ideal
+population analysis of the good copies.
+
+For a copy let $C_v$ still refer to the derivative
+of that copy's scalar output. Differentiating the
+final pooled tanh and including the new learning
+rate leaves the update \eqref{eq:actual} unchanged
+except that $f-F$ there is now
+\[
+      (f-F)(1-F^2)
+\]
+with $F$ the \emph{pooled} prediction. Initially
+$|F|\le\cP m^{-1/2}$ since $R$ is polynomial.
+Thus all copies learn the bottom orientations as
+in \eqref{eq:first}, and their upper maps have
+the small changes \eqref{eq:inactive}. At time
+one the prediction of every copy is at most
+$(A_0\sigma)^H+\cP m^{-1/4}$ in absolute value,
+by the product of first derivative bounds on
+initial maps and the uniform comparison.
+Consequently the pooled residual factor differs
+from $f$ by at most
+\[
+                C'\sqrt R (A_0\sigma)^H+\cP m^{-1/4}.
+\]
+
+For the second update of a good copy, the proof
+of \eqref{eq:second} applies using the leading
+expectation with $f$ in place of $f-F_*$.
+The extra error from using the pooled residual
+factor, per occurrence $v$ at level $k$, is bounded
+pointwise by
+\[
+        C' |b(v)|R_{k-1}\sqrt R (A_0\sigma)^H
+                                       +\cP m^{-1/4}.
+\]
+Indeed the ideal reverse product has magnitude
+at most $2|b(v)|$ and the kernel is bounded by
+$C R_{k-1}$. The second term is absorbed as before.
+Dividing the first term by the denominator of
+\eqref{eq:votes} gives at most
+$(C_{A,A_0}\sigma)^H$, using $R=3^{H+1}$.
+Choose $\sigma$ sufficiently small after $A,A_0$.
+Thus the vote estimate, even with tolerance $1/2$
+instead of $1/4$, holds for the new increments
+up to the previous finite errors. This proves
+the recovery property for each good copy.
+The remaining outputs are in $[-1,1]$. Therefore
+the final pooled preactivation times the label
+is at least $.7\sqrt R$, giving the asserted bound
+after tanh.
+\end{proof}
+
+\paragraph{What the example shows.}
+Both derivatives of each local two-layer block
+enter the upper-layer kernel \eqref{eq:kernel}.
+Thus the calculation accounts for learning the
+incoming filters and the mixing weights. The
+orientation of the hidden bits and the equality
+of the votes are consequences of training and
+sharing. The example does not address discovery
+of the groups of input bits. It also leaves open
+whether a similar mechanism succeeds with ordinary
+fan-in scales at equal widths in just two steps,
+or with one stable rate throughout training.

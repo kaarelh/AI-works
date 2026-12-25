@@ -1,0 +1,71 @@
+\section{Why the ReLU features give exactly these updates}
+\label{sec:transition}
+
+We now justify the indicator calculation for the actual
+network. For constants depending only on $q,\rho$ and
+on the fixed choices in the preceding estimates,
+$T$, $\eta^{-1}$ and all $1/b$ are bounded by
+polynomials in $N$. For $r>0$ and $p\ge1$ the same
+holds for $1/g$ by \eqref{eq:slack}. Choose the
+accuracy exponent $A$ in \eqref{eq:uniform} sufficiently
+large to satisfy all earlier bounds and the following
+requirements.
+
+We claim that except with probability at most $\alpha/10$
+in addition to the previous events, no nonroot score
+ever lies within $2\Delta$ of either clipping threshold.
+Initially this is true by \eqref{eq:init}. The estimates
+above already separate every score from $-1$ and the
+zero-signal scores from both thresholds. For a possible
+first entry near $+1$ at a positive-signal node,
+condition on the past and the current batch, leaving
+$\eta_t$ independent. The score must have been unsaturated,
+the batch gradient nonzero, and the earlier good bounds
+including \eqref{eq:slope} must hold. These tests use
+only the past and the batch. For SGD the conditional
+derivative of $z^+$ with respect to $\eta_t$ has absolute
+value at least $\kappa b/2$ by \eqref{eq:lowerM}.
+
+For full-batch training we need to ensure that the
+gradient is large enough for the same argument.
+If a score can reach $1-2\Delta$ at the proposed step
+then its change from initialization can reach at least
+$.2$. At step $s$ the absolute change is at most
+$8\eta b\,\widehat{\pr}(E_s)$ by \eqref{eq:update}.
+The events for the pattern are increasing, so
+\[
+                 \widehat{\pr}(E_t)
+                         \ge .2/(8\eta b T).
+\]
+By \eqref{eq:uniform}, $|\widehat M|\ge c_s g-N^{-A}$
+at the current step, which is at least $g/(100\eta b T)$
+for large enough $A$. Thus in this case also the
+conditional derivative has absolute value bounded
+below by an inverse polynomial. The estimate holds
+on the whole rate interval once the earlier tests and
+the possible reachability condition hold.
+
+In either case the updated score is monotone in the
+common scalar rate. The probability it lies in an
+interval of length $4\Delta$ is at most $\Delta N^{C_4}$,
+including the rate density. Apply a union bound over the
+$O_q(d)$ patterns and $T$ steps. Taking $D$ sufficiently
+large proves the claim. We used past estimates up to
+each step only. There is no conditioning on a future
+high-probability event in the density argument.
+
+On this event, whenever a child output is not a sign
+it has magnitude at most $1-2\Delta$, either from
+the score bound or from the inactive bound $3/4$.
+Every feature of the parent then vanishes with zero
+derivative. When all child outputs are signs the ReLU
+features have exactly the indicator values. Their
+derivatives with respect to any trained parameter
+below the node are zero because each saturated child
+has zero derivative. These claims include the leaves
+with their fixed inputs. The root requires no gap to
+$+1$ since no feature reads its output. Induction over
+steps proves that \eqref{eq:net} follows the indicator
+calculation exactly. Taking $B$ sufficiently large
+for \eqref{eq:uniform} proves all assertions of
+Theorem~\ref{thm:main} except the loss comparison.

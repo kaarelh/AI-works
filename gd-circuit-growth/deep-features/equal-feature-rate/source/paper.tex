@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How successive features form when every weight learns at the same rate},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\rms}[1]{\left\|#1\right\|_m}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Mat}{\mathsf M}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dH}{\operatorname{dist}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{How successive features form when every\\weight learns at the same rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a fully connected network trained on squared loss.
+During feature learning all the weights move at the same
+rate, including the readout. We prove that each of the
+first few steps can make a new set of label correlations
+available. The groups of examples distinguished by the
+network after a step are determined by the correlations
+within the groups from the preceding step.
+
+For fixed hidden depth at least two and any fixed number
+of feature steps, we give polynomial bounds on the width,
+number of examples and time to fit a readout, under
+quantitative assumptions on the groups and their scores.
+Every feature step strictly decreases empirical and test
+loss. Examples on independent bits require all the feature
+steps for small error after fitting.
+
+All weights start as independent centered Gaussians.
+The first input matrix starts small. We allow small
+inverse-polynomial feature rates in the normalization of the
+theorem, and the readout is trained faster in the subsequent
+fit. A key part of the proof estimates the dependence
+created by repeated forward and backward uses of the same
+Gaussian matrix, including the feedback through the readout.
+\end{abstract}
+
+\section{The learning rule and a prediction for its error}
+
+Let $X$ take values in a finite set, all of positive probability.
+Write $u(x)\in\R^p$ for the input, $\|u(x)\|\le1/2$, and
+$z(x)=(1,u(x))$. Labels in $[0,1]$ may be random given the
+input. Assume $\bar y=\E Y\ge\mu>0$. To describe what a
+network can learn from the labels, start with the trivial
+partition $\PP_0$. Make $\PP_{s+1}$ from $\PP_s$ by splitting
+each part according to equality of the lists
+\begin{equation}\label{scores}
+     \left(\E[Y\one_{\{X\in C\}}u(X)]^\top u(x)
+                                 : C\in\PP_s\right).
+\end{equation}
+All parts are used to distinguish two inputs in the same part.
+Put $R_s=\E[(Y-\E[Y\mid\PP_s])^2]$.
+
+Fix the hidden depth $L\ge2$ and a positive integer $T$.
+Assume $|\PP_T|\le P$, and whenever two lists split a
+part they have Euclidean distance at least $\Delta$, where
+$0<\Delta\le1$. We also assume for $s<T$ that
+\begin{equation}\label{closure}
+ \E[\one_{\{X\in C\}}u(X)]^\top u(x)
+       \text{ is constant on each part of }\PP_s
+       \qquad(C\in\PP_s).
+\end{equation}
+For example this holds when the parts are the orbits of
+a group preserving the input law and acting by orthogonal
+transformations on $u$. No label symmetry is required.
+
+\paragraph{Network.}
+Use $\phi(t)=\max(t,t/2)$ with derivative one at zero.
+Write $A_j$ for the preactivations and $h_j=\phi(A_j)$.
+The fully connected network of width $m$ is
+\[
+  A_1(x)=Bz(x),\qquad
+  A_j(x)=b_j+W_j h_{j-1}(x)/\sqrt m\quad(2\le j\le L),
+  \qquad F(x)=a^\top h_L(x)/m .
+\]
+Initialize all entries independently as centered Gaussians
+of variance one except the nonbias columns of $B$, of
+standard deviation $1/m$. Train on one sample of $n$
+independent pairs with the empirical mean of $(F(X)-Y)^2/2$.
+All updates at a step use the weights before that step.
+Use the following rates in the displayed coordinates.
+\[
+\begin{array}{c|cc}
+ & B,(b_j,W_j)_{j=2}^L & a\\\hline
+ \text{first } t\text{ steps}&\eta m&\eta m\\
+ \text{subsequent fit}&1&\alpha m
+\end{array}
+\]
+Here $\alpha>0$ is a sufficiently small constant depending
+only on $L,T$. All parameters continue to train in both phases.
+
+\begin{theorem}\label{main}
+There exist $c,K>0$ depending only on $L,T$ with the
+following property. Take
+\[
+       0<\eta\le c(\mu/P)^K,\qquad
+       0<\eps,\delta\le1/2 .
+\]
+For all widths and sample sizes above polynomial thresholds
+in $p,P,1/\Delta,1/\mu,1/\eta,1/\eps,1/\delta$, with probability
+at least $1-\delta$ the following hold for every $0\le t\le T$.
+\begin{enumerate}
+\item Each of the first $t$ steps strictly decreases
+population and empirical squared loss. After those steps
+the hidden vectors in every layer agree to any prescribed
+inverse-polynomial RMS tolerance with vectors constant on
+$\PP_t$. Different parts have inverse-polynomial RMS
+separation. In the last layer the normalized Gram matrix
+on one representative per part has smallest eigenvalue at
+least an inverse polynomial.
+\item A predetermined polynomial number of further fitting
+steps gives test RMS distance at most $\eps$ from
+$\E[Y\mid\PP_t]$ and test MSE within $\eps$ of $R_t$.
+From step $t$ through any prescribed polynomial fitting
+deadline the test MSE is at least $R_t-\eps$.
+\end{enumerate}
+The thresholds may depend on the prescribed tolerances
+and deadline. They do not depend on the size of the support
+or the smallest part probability.
+\end{theorem}
+
+Thus the rate can be chosen independently of the gap
+$\Delta$. Even when this gap is arbitrarily small, a
+single fixed normalized rate works at bounded $P$ and
+fixed $\mu$. The bounded number of steps is important. We use it in
+several polynomial bounds and in showing that the successive
+corrections to the Gaussian fields remain small.
+If the output weights move slowly in the first phase,
+a different argument gives a larger admissible range
+of hidden rates~\cite{sim}. Allowing the readout to learn
+immediately changes this analysis. Even rows with a tiny
+initial readout weight can acquire a substantial coefficient
+relative to the separation of nearby groups. We will find
+rows where the earlier slopes agree, while the current
+preactivations pass through zero at distinct points.
+A first-order estimate locates such rows. We then use rows
+that change slopes at different steps to control the
+feedback on much finer distinctions within those groups.
+
+\input{example}
+\input{observations}
+\input{moments}
+\input{feedback}
+\input{projection}
+\input{location}
+\input{top}
+\input{transfer}
+\begin{thebibliography}{1}
+\bibitem{sim}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning in fully connected networks}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

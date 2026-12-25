@@ -1,0 +1,192 @@
+\section{From two gradient updates to the scalar score}\label{sec:finite}
+
+For a vector indexed by neurons write $\|z\|_m^2=m^{-1}\sum_i\|z_i\|^2$
+and $\ip{\cdot}{\cdot}_m$ for its normalized inner product. Use
+$\|B\|_{m,m}^2=m^{-2}\sum_{i,j}B_{ji}^2$, so that
+$\|Bz/m\|_m\le \|B\|_{m,m}\|z\|_m$. A superscript indicates the
+number of steps taken. For each neuron $j$ of the second layer define
+\[
+    D_j=\1_{\{b_j^0>0\}},\qquad
+    \Psi_j(s)=\relu(b_j^0+a_j^0 D_j s),\qquad
+    \psi(x)=(\Psi_j(g_f(x)))_{j=1}^m .
+\]
+The $D_j$ are fixed by the initialization. To see where the two
+updates lead, compare to linear prediction with features $\psi$.
+Start $q^0=a^0$ and put
+\begin{equation}\label{eq:linear}
+    q^{r+1}=q^r+\alpha\E_n
+       \big(f(X)-\ip{q^r}{\psi(X)}_m\big)\psi(X).
+\end{equation}
+
+\begin{lemma}[Uniform finite comparison]\label{lem:compare}
+For $t\ge1$ and $0<\zeta\le1$, with probability at least $1-\delta$
+at all $m,n$ above polynomial thresholds in
+$d,t,1/\zeta,\log(2/\delta)$,
+\[
+     \sup_{0\le r\le t}\sup_x
+     \big|F^{r+2}(x)-\ip{q^r}{\psi(x)}_m\big|\le\zeta .
+\]
+In addition $\sup_x (|F^0(x)|+|F^1(x)|)\le\zeta$.
+The comparison holds for either omitted large update with the
+corresponding replacements in Theorem~\ref{thm:criterion}.
+\end{lemma}
+
+\begin{proof}
+We give details of the width dependence because the forward and
+backward passes share the same matrix. Write $P$ for positive
+polynomial bounds in $d$, allowing different polynomials at
+different occurrences. Until the final induction, errors denoted
+$P\xi$ can be obtained for any $0<\xi<1$ at polynomial thresholds
+in $d,1/\xi,\log(2/\delta)$. We take a fixed finite number of
+high probability events, each with a sufficiently small constant
+fraction of the failure budget.
+
+\paragraph{Basic estimates.}
+At initialization the following bounds hold:
+\begin{align}
+ &\|B^0/\sqrt m\|_{\op}\le 4,\quad
+    \|w^0\|_m,\|a^0\|_m,\|b^0\|_m\le2,\quad
+    m^{-1}\sum_j(a_j^0)^4\le 10, \nonumber\\
+ &\left|2\|a^0 D\|_m^2-1\right|\le\xi,\qquad
+   |\ip{a^0}{\relu(b^0)}_m|\le\xi .\label{eq:init}
+\end{align}
+Products such as $a^0D$ are entrywise. The matrix estimate
+follows from the Gaussian norm bound, or a fixed mesh net
+argument with a larger constant in place of four. Gaussian
+squares have exponential tails. For the fourth moment one
+can truncate at $|a_j^0|\le C\sqrt{\log(2m/\delta)}$ and apply
+Hoeffding's inequality to the truncated variables. Powers
+of $\log m$ are absorbed by increasing the polynomial threshold
+on $m$. The final bound follows by conditioning on $b^0$.
+
+At steps zero and one let $D^r(x)$ denote the indicators that
+the second preactivations are positive. At step zero
+$\sup_x\|h^0(x)\|_m\le2\sqrt d$. Consequently
+$\sup_x\|B^0 h^0(x)/m\|_m\le 8\sqrt{d/m}$ and
+$\sup_x|F^0(x)|\le P\xi$ by \eqref{eq:init}. We can also ensure
+\begin{equation}\label{eq:indicators}
+       \sup_x\|a^0(D^0(x)-D)\|_m\le C\xi .
+\end{equation}
+Indeed at most a fraction $C\xi^4$ of rows have
+$|b_j^0|\le\xi^4$ by Gaussian anti-concentration and Hoeffding.
+The fraction of remaining rows where the sign changes is at
+most $64d/(m\xi^8)\le\xi^4$ by the RMS bound. Use Cauchy--Schwarz
+and the fourth moment in \eqref{eq:init}. The argument works for
+any preactivation vector within $P/\sqrt m$ of $b^0$ in RMS.
+
+\paragraph{The first update.}
+Let $z=\sqrt{2/m}(B^0)^\top(a^0D)$. Conditioned on $a^0,b^0$,
+its entries are independent Gaussians of variance
+$2\|a^0 D\|_m^2$ independent of $w^0$. Normalizing to unit
+variance gives a vector $Z$ with $\|z-Z\|_m\le C\xi$ and
+$\|Z\|_m\le C$ on \eqref{eq:init}. On the exceptional event
+of zero variance we may sample $Z$ independently.
+In particular the pairs $(w_i^0,Z_i)$ are independent copies
+of $(W,Z)$ in \eqref{eq:score}. Write
+$\widehat w_i=w_i^0+Z_i v_f(w_i^0)$ and
+$\widehat h_i(x)=\relu(\widehat w_i^\top x)$.
+
+For $e^r=f-F^r$, the actual first increment to $w_i$ is
+\[
+ \ell \E_n e^0(X) X\,\1_{\{(w_i^0)^\top X>0\}}
+     \left[\frac{(B^0)^\top(a^0 D^0(X))}{\sqrt m}\right]_i .
+\]
+The error in replacing $e^0$ by $f$ and the bracket by
+$Z_i/\sqrt2$ is at most $P\xi$ in normalized RMS over $i$,
+by \eqref{eq:init}--\eqref{eq:indicators} and the triangle
+inequality. Crucially, it is the norm of $B^0/\sqrt m$ that
+is used for this estimate. Conditional on initialization, the
+new integrand as an array in $i$ has norm bounded by $P$.
+Its sample average differs from its population average in
+this norm by at most $P\xi$. We use the elementary Hilbert
+space estimate that for independent copies of an array of
+norm at most $M$, the expected norm of the centered average
+is at most $M/\sqrt n$ by the second moment, and deviations
+above that are at most $M\sqrt{2\log(1/\delta)/n}$ except
+with probability $\delta$ by bounded differences.
+This yields
+\begin{equation}\label{eq:hclose}
+     \|w^1-\widehat w\|_m+
+     \sup_x\|h^1(x)-\widehat h(x)\|_m\le P\xi .
+\end{equation}
+For the omitted first update, the displayed increment is
+divided by $\ell m^{3/2}$ and we use $\widehat w=w^0$.
+
+For clarity the gradients of the score at a fixed input
+are
+\begin{align}
+ \partial_{a_j}F&=u_j/m,\qquad
+ \partial_{b_j}F=a_j D_j^r(x)/m,\qquad
+ \partial_{B_{ji}}F=a_jD_j^r(x)h_i/m^2,\nonumber\\
+ \partial_{w_i}F&=\1_{\{w_i^\top x>0\}}x
+                   [B^\top(aD^r(x))]_i/m^2 .\label{eq:grads}
+\end{align}
+At any state with normalized parameter norms at most $M$,
+the output, hidden RMS norms and absolute error are bounded
+by polynomials in $d,M$ uniformly on the cube. The unit-rate
+parameter changes in their normalized norms are therefore at
+most $\poly(d,M)/m$, with an extra $1/m$ for $B$.
+In particular the first step changes $b,a$ by at most $P/m$
+and $B$ by at most $P/m^2$. At step one $\sup_x\|h^1(x)\|_m\le P$,
+so the preactivation vector still lies within $P/\sqrt m$
+of $b^0$ by the same matrix estimate. We get
+$\sup_x|F^1(x)|\le P\xi$ and \eqref{eq:indicators} with $D^1$
+in place of $D^0$.
+
+\paragraph{The second update.}
+Define $v_i^*=\E_Y f(Y)\widehat h_i(Y)$. We claim
+\begin{equation}\label{eq:Bclose}
+    \left\| B^2-B^0-(a^0D)(v^*)^\top \right\|_{m,m}
+                          \le P\xi .
+\end{equation}
+Indeed the large increment to $B$ is the sample mean of
+$e^1(X)(a^1D^1(X)) h^1(X)^\top$. The normalized matrix norm
+of an outer product is the product of the two normalized
+norms. Use the bounds for step one to replace the three
+factors by $f(X),a^0D,\widehat h(X)$ at cost $P\xi$.
+The Hilbert space estimate permits replacing the average of
+$f\widehat h$ by $v^*$ at the same cost. This reuse of the
+data is valid since $\widehat h$ depends only on initialization
+and the population law. For the omitted second update we
+drop the outer product in \eqref{eq:Bclose}.
+
+The pairs defining $\widehat h$ are independent, and
+$\widehat h_i(x)\le |(w_i^0)^\top x|+C d |Z_i|$.
+It follows that
+\[
+   \sup_{x,y}\left|\ip{\widehat h(x)}{\widehat h(y)}_m
+                     -K_f(x,y)\right|\le P\xi
+\]
+by exponential concentration and a union bound over the $4^d$
+pairs. For instance the product divided by $C(d+1)^2$ is bounded
+in absolute value by a sum of a fixed number of Gaussian squares
+with bounded variances, giving the needed exponential moment.
+Hence $\ip{v^*}{\widehat h(x)}_m$ is uniformly within $P\xi$
+of $g_f(x)$. Since the second step changes $w,b,a$ in
+normalized norms by at most $P/m$, equations
+\eqref{eq:hclose} and~\eqref{eq:Bclose}, together with
+$\|B^0/m\|_{\op}\le4/\sqrt m$, imply
+\begin{equation}\label{eq:psiclose}
+       \sup_x\|u^2(x)-\psi(x)\|_m+\|a^2-a^0\|_m\le P\xi .
+\end{equation}
+
+\paragraph{The later updates.}
+The ideal features obey $\sup_x\|\psi(x)\|_m\le2(1+G)$.
+The linear part of \eqref{eq:linear} is the identity minus
+$\alpha$ times a positive operator of norm at most $4(1+G)^2$,
+so is nonexpansive. Consequently
+$\max_{r\le t}\|q^r\|_m\le2+2t\alpha(1+G)$.
+Until the hidden parameter arrays differ from step two and
+$a^{r+2}$ differs from $q^r$ by more than one in any respective
+norm, the parameters are bounded by a polynomial in $d,t$.
+Now \eqref{eq:grads} bounds the total drift of each hidden array
+by $\poly(d,t)/m$. The ReLU scores as functions of the hidden
+parameters are Lipschitz on this ball in normalized norms
+with a polynomial constant. Thus by \eqref{eq:psiclose} the
+feature discrepancy is at most $\poly(d,t)(\xi+1/m)$.
+Replacing the current features by the ideal ones in a readout
+step costs at most this expression with changed polynomial.
+Nonexpansiveness lets us sum these errors. Choosing $\xi$ inverse
+polynomially small in $d,t,1/\zeta$ and increasing the thresholds
+closes the induction and yields the claimed uniform score error.
+\end{proof}

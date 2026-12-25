@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which differences between examples can a deep network learn?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Tie}{\operatorname{Tie}}
+\newcommand{\indC}{\mathbf 1}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\vnorm}[1]{\|#1\|_{\rm av}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\ch}{\chi}
+\newcommand{\polyinv}{\operatorname{poly}^{-1}}
+\newcommand{\avip}[2]{\langle #1,#2\rangle_{\rm av}}
+\newcommand{\zz}{\mathcal Z}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\ddist}{\operatorname{dist}}
+\newcommand{\Gram}{\operatorname{Gram}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\pdep}{\preceq_{\rm p}}
+\newcommand{\peq}{\asymp_{\rm p}}
+\newcommand{\bd}{\mathsf d}
+\title{Which differences between examples\\can a deep network learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a structural test for learning a Boolean
+rule by a fully connected network with several
+hidden layers. Starting with every pair of inputs
+at distance zero, repeatedly measure differences of
+correlations, allowing earlier distances to determine
+which examples may receive different weights.
+Bounded rounds of this computation characterize
+polynomial learning with boundedly many simultaneous
+feature updates and a polynomial readout fit.
+
+The network has leaky ReLUs and a small initial
+input matrix. We use squared loss, independent
+Gaussian initialization and one reused sample.
+The criterion applies when the relevant kernel
+averages can be described on polynomially many
+input types. On uniform bits it includes a fixed
+number of hidden banks of disjoint homogeneous gates
+with an arbitrary Boolean rule on their vote counts.
+It permits arbitrarily small gaps between scores,
+even when no exact partition of the inputs has
+well-separated parts.
+
+One round of the test corresponds to one feature
+update. At ordinary output averaging we draw one
+small common hidden rate from a short interval.
+The first prediction change lets the next gradients
+exploit the input distribution as well as the labels.
+With a reduced output scale the criterion simplifies
+and a deterministic rate suffices. We prove
+a quantitative comparison in every hidden layer.
+\end{abstract}
+
+\section{A test using weighted correlations}
+
+Suppose we have already learned to tell two kinds
+of examples apart. We can now measure a correlation
+separately on those examples. That may teach us a
+new distinction, and so on. How accurate must an
+intermediate distinction be? If the only visible
+difference between two groups has size $2^{-d}$,
+treating them as completely separate can give the
+wrong prediction for polynomial training.
+
+We describe the strength of each distinction by
+a distance. The test does not simulate the network,
+draw random neurons or optimize a neural loss.
+It measures weighted correlations under the data law.
+It characterizes the learner up to polynomial changes
+in precision, at each fixed number of feature steps. We make the assumptions and the
+meaning of this comparison precise below.
+
+\subsection{Data and input types}
+
+Let $X$ have finite support, $Y\in[0,1]$ with
+$\E Y\ge\mu>0$. Labels may have noise. First suppose
+that the input supplied to the network is $u(x)\in\R^p$
+of norm at most $1/2$. Write
+\[
+                K(x,z)=1+\ip{u(x)}{u(z)} .
+\]
+The one is for a bias. We use only $3/4\le K\le5/4$
+and the inner product representation. A second
+network realizes such a kernel by a random initial
+layer.
+
+Suppose each input has a type $s(x)\in\{1,\ldots,P\}$
+such that the following averages depend on $x$
+only through $s=s(x)$, for all $i$:
+\begin{align}
+ A_i(s)&=\E[\I_{\{s(X)=i\}}K(x,X)],\nonumber\\
+ B_i(s)&=\E[Y\I_{\{s(X)=i\}}K(x,X)] . \label{eq:tables}
+\end{align}
+The types describe the data and kernel for purposes
+of analysis. They are never supplied to the learner.
+One may use singleton types, or symmetry orbits when
+a group preserves the data law and kernel. We require
+$P$ polynomially bounded to obtain polynomial
+resources. The number of inputs can be exponential.
+
+\subsection{A recursive distance}
+
+For a pseudometric $D$ on the types let
+\[
+ \Phi(D)=\{w\in[-1,1]^P: |w_i-w_j|\le D(i,j)\}.
+\]
+Write $\delta_{st} A=A(s)-A(t)$, and similarly for
+other tables. Starting with $D_0=0$ set
+\[
+        D_1(s,t)=\left|\sum_i\delta_{st} B_i\right|.
+\]
+For $r\ge1$ define
+\begin{equation}\label{eq:metric}
+ D_{r+1}(s,t)=\max_{w\in\Phi(D_r)}
+       \max\big\{|\delta_{st}B\cdot w|,\,
+                 |\delta_{st}A\cdot w|\big\}.
+\end{equation}
+Also define $D_r^Y$ by using just the $B$ term
+at every round. These are nondecreasing in $r$
+by monotonicity of the recursion, since the first
+test uses just the constant weights on $B$. They are bounded
+pseudometrics by the triangle inequality. The
+calculation uses only linear programs on the tables.
+When $K=1+\ip{u(x)}{u(z)}$, the first term tests
+\[
+    \left|\ip{u(x)-u(x')}{\E[Y w_{s(X)} u(X)]}\right| .
+\]
+Thus the first round uses the label-weighted mean.
+In later rounds the weights may differ appreciably
+between two types only if the preceding round
+could tell them apart.
+
+For $R\ge1$ define the optimal mean squared error
+\[
+ \mathcal E(D,R)=\min_{\substack{f\in[0,1]^P\\
+                |f_s-f_t|\le R D(s,t)}}
+                         \E[(Y-f_{s(X)})^2].
+\]
+Here $R$ is the allowed amplification of small
+differences. A zero distance forces identical
+predictions even at arbitrarily large $R$.
+
+\input{model}
+\input{examples}
+\input{reference}
+\input{gaussian}
+\input{slope}
+\input{fresh}
+\input{deletion}
+\input{distance}
+\input{criterion}
+\input{fit}
+
+\begin{thebibliography}{9}
+\bibitem{sim}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning in fully connected networks}.
+Research manuscript.
+\bibitem{vote}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{When one weak correlation teaches a whole hidden circuit}.
+Research manuscript.
+\bibitem{equal}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{How successive features form when every weight
+learns at the same rate}.
+Research manuscript.
+\bibitem{vc}
+V. Vapnik and A. Chervonenkis.
+On the uniform convergence of relative frequencies
+of events to their probabilities.
+\emph{Theory of Probability and Its Applications}, 1971.
+\end{thebibliography}
+\end{document}

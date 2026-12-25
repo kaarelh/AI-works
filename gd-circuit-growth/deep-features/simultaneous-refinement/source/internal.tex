@@ -1,0 +1,131 @@
+\section{Passing through the intermediate layers}\label{sec:internal}
+
+For $L=2$ we will need only the transpose calculation
+below. For greater depths we must also show that
+intermediate layers transmit a new distinction
+even though the matrices already have a history of
+forward and transpose observations.
+
+\paragraph{Transpose calculation.}
+At any layer $j\ge2$ consider the transpose
+observations at time $t$, with all forward observations
+through this time known. Let $V$ be the span of
+forward vectors for this matrix and $U$ the span
+of strictly earlier transpose queries. Let $K$
+have columns $k_{j,t,C}$. Suppose the normalized
+Gram matrix of the $k$ columns through this time
+has an inverse-polynomial lower bound $\lambda$.
+Then
+\[
+      \Sigma=K^\top P_{U^\perp}K/m
+\]
+has the same lower bound: projection subtracts the
+best linear combination of the old columns.
+Its operator norm is at most $C_T P$. The matrix
+of current $g_{j-1,t,C}$ equals a determined mean
+plus
+\begin{equation}\label{eq:innov}
+                           P_{V^\perp} Z
+\end{equation}
+where $Z$ has independent centered Gaussian rows
+of covariance $\Sigma$. This follows from
+\eqref{eq:conditional} and the known learned changes
+to $W_j$. The removed part $P_VZ$ has conditional
+expected squared Frobenius norm at most $N\tr\Sigma$.
+Its RMS row norm is therefore negligible by Markov's
+inequality. Use fresh independent standard Gaussian
+arrays in this construction, multiplying by the
+covariance square root. All bounds needed to request
+this innovation are observable at this point.
+
+\paragraph{A property of lists of vectors.}
+Say a list of columns has the small-band property
+if its operator norm divided by $\sqrt m$ is
+polynomially bounded and for each desired
+inverse-polynomial $v>0$ there is an inverse-polynomial
+$u>0$ such that every unit linear combination has
+at most $vm$ entries of magnitude below $u$.
+The list has polynomial size. Success is required
+at polynomial thresholds for any prescribed $v$.
+In particular, taking $v=1/2$ gives an
+inverse-polynomial lower Gram bound.
+
+Here is a useful way to extend such a list. Append
+a batch of columns with arbitrary already determined
+means and independent Gaussian noise across rows,
+of possibly different covariance in each row but
+with smallest eigenvalues bounded below by an
+inverse polynomial. Negligible RMS row errors are
+allowed. Require polynomially bounded normalized
+operator norm of the appended batch on the norm
+events. Then the enlarged list still has the
+property. To see this, split the unit coefficients
+into old and new blocks. If the norm of the new
+coefficients is below a sufficiently small inverse
+polynomial, the claim follows from the old property
+at fraction $v/4$, since an RMS perturbation $e$
+can change at most a fraction $e^2/w^2$ of coordinates
+by more than $w$. Otherwise each row has standard
+deviation bounded below by an inverse polynomial.
+A Gaussian density bound and Hoeffding's inequality
+at each point of an inverse-polynomial net of these
+coefficients give the desired bound at fraction
+$v/4$ for the unperturbed rows. The log size of
+the net is polynomial. Transfer by the normalized
+operator bound and the same RMS estimate, choosing
+the mesh after the band width. This is a conditional
+argument, requiring no restriction on the means.
+One may also start with an empty list.
+
+\paragraph{Forward calculation.}
+Fix an intermediate layer $2\le j<L$. Maintain
+a list consisting of its initial bias column, the
+fresh Gaussian columns $\gamma$ used to generate
+forward observations as in Lemma~\ref{lem:top},
+and the transpose query columns $k_j$ already
+formed. Start with the bias, which satisfies the
+small-band property. At a new time the additional
+forward basis directions are determined before
+observing the new answers, so their fresh columns
+are one independent Gaussian batch. By the preceding
+extension argument the enlarged list has the property.
+
+At this point the preactivations in this layer
+have the form
+\begin{equation}\label{eq:intermediate}
+    A_{s,C,i}=\beta_i+\gamma_i^\top z_{s,C}
+          +\sum_{r<s,D\in\pp_r} c_{s,C;r,D}\, k_{j,r,D,i}
+             \qquad(s\le t).
+\end{equation}
+The $z_{s,C}$ are coordinates of the incoming vectors
+$h_{j-1,s,C}/\sqrt m$ in the forward basis and
+$\beta$ is the initial bias. The derivation and
+polynomial bounds on the coefficients are exactly
+the projection and row-update argument of
+\eqref{eq:memory}, using the Gram bound for old
+$k_j$'s. The coefficient on the bias is one.
+The small-band property therefore gives the required
+near-zero fraction. Moreover two preactivations
+whose incoming vectors have inverse-polynomial RMS
+separation must have inverse-polynomial RMS separation
+themselves. Their coefficients on the $\gamma$
+columns alone have that Euclidean distance.
+The lower slope passes separation to $h_j$.
+
+\paragraph{Backward calculation.}
+On the downward pass the transpose calculation
+for layer $j+1$ supplies the $g_j$ innovation
+\eqref{eq:innov}. Multiply by the known slopes of
+layer $j$ to obtain $k_j$. The innovation in each row
+is multiplied coordinatewise by factors between
+$1/2$ and one. Its minimum covariance eigenvalue
+thus loses at most a factor four. The projection
+error remains negligible. The $k_j$ batch can
+therefore be appended to the list, proving in
+particular the new Gram bound needed at layer
+$j$ itself. To use the fresh-row argument here
+the Gaussian basis columns already generated can
+be included in the history: their extra components
+in the old transpose span use independent auxiliary
+randomness and reveal nothing about the unobserved
+block in \eqref{eq:conditional}.

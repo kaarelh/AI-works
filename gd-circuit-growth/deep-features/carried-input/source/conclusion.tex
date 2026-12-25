@@ -1,0 +1,87 @@
+\section{The readout and the test error}
+
+\begin{proof}[Completion of Theorem~\ref{thm:gen}]
+The representation claims follow from
+\eqref{eq:distind}--\eqref{eq:carry} and the two
+kernel comparisons. Write $Z(x)=h_L^{\rm ref}(x)$,
+of bounded RMS. Its normalized Gram kernel agrees
+with the truncated $K_L$ to negligible error.
+In the case of omissions, the squared RMS
+correlation with $Y-Y_{r+1}$, computed
+directly as a double input integral of the kernel,
+is negligible. Indeed the truncated kernel is
+$\Gamma_r$-invariant and has bounded diagonal.
+Use \eqref{eq:orbit} on its features, exactly
+as in Lemma~\ref{lem:truncate}. This bound on
+squared RMS correlation transfers to the actual
+vectors at the end of feature training.
+
+For readout fitting use the comparison iteration
+starting with $q_0=a^0$ and
+\[
+         q^+=q+\alpha\E_n[(Y-\avip qZ)Z].
+\]
+Choose $\alpha$ smaller than the reciprocal of the
+uniform squared RMS bound on $Z$. The map is
+nonexpansive in RMS because the normalized empirical
+covariance is positive with that operator bound.
+Thus the iterates have RMS at most $O_H(1+t)$.
+Up to the first time the actual readout differs
+by more than one in RMS, all unit-rate hidden steps
+cost at most $\pv(d)/m$ for any prescribed polynomial
+deadline. The actual features remain negligibly
+different from $Z$ in RMS. The actual readout map
+applied at this readout therefore differs negligibly
+from the comparison map. Nonexpansiveness sums
+these errors, proving negligible discrepancy throughout
+without reaching the stopping condition. This proves
+the persistent correlation claim.
+
+For success with all updates it suffices to analyze
+the same iteration with the population feature
+$\Psi_G$ from \eqref{eq:decoder}, starting at zero
+in $L^2(G)$. Indeed in prediction space the two
+iterations on the training sample use the matrices
+$I-\alpha K/n$ with the respective sample Gram
+matrices $K$. Both have operator norm at most one.
+The initial predictions differ negligibly, and
+entrywise negligible kernel errors give negligible
+operator error after division by $n$. Telescoping
+over polynomial time gives negligible discrepancy
+in training RMS, hence also uniformly on the cube
+by summing the prediction updates
+$\alpha\E_n[(Y-F(X))K(x,X)]$ using Cauchy--Schwarz.
+Here $K(x,X)$ denotes the corresponding kernel
+entry, bounded by a constant.
+
+Choose the exponent $B$ in \eqref{eq:scales} so
+\eqref{eq:decoder} gives uniform error at most
+$d^{-A/2}/10$. Such a choice is independent of the
+polynomial degree of $\|b\|_2$. The empirical MSE
+of the population-feature iteration at $t$ is at
+most that of $b$ plus $\|b\|_2^2/(\alpha t)$.
+Use convexity and the descent inequality for half
+squared loss, telescope squared distance to $b$,
+then use monotonicity. Thus polynomial $t$ suffices
+for empirical MSE below $d^{-A}/10$. Uniformly on
+the polynomial readout ball traversed by this iteration,
+the empirical and population errors differ negligibly.
+Apply the Hilbert space second moment to sample
+averages of $Y^2,Y\Psi,\Psi\otimes\Psi$, the last
+in Hilbert--Schmidt norm, and use Cauchy--Schwarz.
+The population features are independent of the sample.
+This gives the asserted test accuracy by the prediction
+comparisons. All estimates allow smaller polynomial
+failure budgets, completing the proof.
+\end{proof}
+
+\paragraph{Limitations.}
+The powers in the width and sample bounds grow
+rapidly with the number of layers. The method uses
+the symmetry of each partially discovered rule, and
+requires the remaining label component to have
+small projections on average under the corresponding
+group. More general circuits need not admit such
+a sequence of symmetries. The argument also leaves
+open the dynamics of a single small learning rate
+used throughout.

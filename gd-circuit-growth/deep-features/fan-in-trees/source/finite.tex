@@ -1,0 +1,101 @@
+\section{Convergence of the auxiliary dynamics}\label{sec:finite}
+
+\begin{lemma}[Auxiliary transfer]\label{lem:aux}
+On the subsequence of Section~\ref{sec:limit}, at every fixed
+step and every fixed $e$, the finite auxiliary network with
+input $(X_d,Z_e)$ and the row evaluations of the limiting
+network agree up to vanishing RMS in probability for $z_l,h_l$,
+the signals $k_l$ and the signals just before multiplication
+by $\phi'$ in backpropagation. The predictions converge in
+data RMS to $F$, also after integrating squared differences
+over $Z$. Biases, readouts and matrix increments converge to
+their sampled limits in row RMS or Hilbert--Schmidt norm.
+Squared tails of the pre-derivative backward signals, averaged
+over rows, data and $Z$ at fixed weights, tend to zero in
+probability as the truncation bound grows. All assertions
+hold for a fixed number of updates and convergent rates.
+\end{lemma}
+\begin{proof}
+We give the induction, including details about unbounded
+quantities. For any square-integrable limiting array the
+expected squared RMS of its sampled tail equals its limiting
+tail integral. Thus a bounded factor tending to zero in RMS
+in probability can multiply such a sampled array with
+vanishing RMS error, by truncation. For a fixed persistent
+kernel $D$ between two layers, the matrix with entries
+$D(i,j)/m$ has bounded Hilbert--Schmidt norm in probability
+and applied to $[h]_e$ agrees up to vanishing RMS in
+probability with $[D\bar h]$. Indeed approximate $D$ in
+$\LL$ by a finite sum of separated bounded terms. The
+expected squared Hilbert--Schmidt error is the squared
+$\LL$ error by independence of the two neuron lists. For
+each separated term the row average converges in the
+data Hilbert space by the law of large numbers, integrating
+both persistent and copy variables. This also applies to
+the transpose and to a single persistent readout.
+
+Initialization agrees by $\sigma_d\to\sigma$. Given agreement
+of the first preactivations and persistent parameters,
+propagate through the network using Lipschitz activation,
+Lemma~\ref{lem:all}, the kernel comparison and bounded matrix
+norms. The output average converges by the same row law of
+large numbers with truncation for the readout. Finite
+outputs are bounded uniformly over examples in probability,
+and the labels converge in data RMS. Reverse the induction
+for backpropagation, using truncation for the products with
+$\phi'$ and its differences. This proves the claims for the
+forward arrays and the signals. The actual squared RMS
+difference of predictions from the limit integrated over
+the auxiliary input $Z$ tends to zero in probability:
+at one copy the difference vanishes in probability, and the
+bound on predictions holds for every $Z$ on an event of
+probability tending to one. Take expectations on this event
+and then use conditional Markov. Here and below statements
+about the finite network alone use the independence in
+Lemma~\ref{lem:all}.
+
+The squared tails assertion follows in the same manner.
+For a pre-derivative signal $b$ at one copy and its sampled
+limit $c$, the squared RMS on entries $|b|>K$ is at most
+four times the squared RMS difference plus four times the
+squared RMS of $c$ on $|c|>K/2$. Hence the tails are
+negligible in probability on a single copy. The total RMS
+of $b$ has a fixed upper bound on a high-probability event
+independent of $Z$, uniformly in examples, by the finite
+operator bounds. Thus the same tail statement holds after
+averaging over $Z$ at fixed weights.
+
+For the persistent parameter updates use
+Lemma~\ref{lem:proj} with degree zero, then integrate over
+$\Omega$. In the outer product of $q_l$ and $h_{l-1}$ the
+RMS error in Hilbert--Schmidt norm vanishes because the finite
+per-example RMS of $q_l$ is uniformly bounded with high
+probability and the limiting activations are bounded. The
+last paragraph of Section~\ref{sec:replicas} gives precisely
+the product of bars in \eqref{eq:update}. The uniform
+conditional moment bounds for the lemma follow as in
+Section~\ref{sec:replace}.
+
+For the update of $uX+b_1$, apply $\Pi_d$ to the noise
+average from Lemma~\ref{lem:proj}. The error costs at most
+its RMS by contractivity. Strong convergence of $\Pi_d$
+on $\LL(\B)$ applies also in the tensor product with the
+persistent neuron space, hence to row evaluations by Markov.
+For $vZ$, the finite update is
+\[
+  \eta\sum_i (Z_e)_i\,\E_{Z,\Omega}[Z_i q_1(X_d,Z)].
+\]
+This is the degree-one projection from Lemma~\ref{lem:proj}
+integrated over $\Omega$, with the input matrix rate.
+Consequently the new first preactivation agrees with the
+stated limit for every fixed copy. This closes the induction.
+\end{proof}
+
+For a fixed kernel between independent neuron spaces the
+singular values of its sampled operator converge in probability
+to those of the kernel. Indeed for a bounded finite separated
+expansion this follows from convergence of two finite Gram
+matrices. Pass to the limit using the Hilbert--Schmidt
+estimate and the singular value perturbation inequality.
+Combining this with Lemmas~\ref{lem:real} and~\ref{lem:aux}
+applies the assertion to the actual parameter increments.

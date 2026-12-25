@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a Gaussian convolutional network learns every level of a Boolean tree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\title{How a Gaussian convolutional network learns\\every level of a Boolean tree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a tanh convolutional network of depth $L=\log_3 d$
+with stride three, full channel mixing, independent Gaussian
+weights and a linear output. The input consists of $d$ independent
+fair signs. The training label is the result of repeatedly
+taking majorities of triples, with unknown sign changes that can
+vary from level to level. For an explicit choice of scales,
+two full-batch gradient steps on squared loss learn the entire
+circuit. The first step learns all $L$ hidden operations up to
+signs. The second fits the output. All weights train on both
+steps from the final labels alone. We give a sample threshold
+of $d^{\log_3 4}$ up to logarithmic factors. Below threshold,
+test mean squared error stays at least $1-o(1)$ through
+polynomially many steps. Even arbitrary coefficients on the
+initial tangent features cannot yield a substantial improvement.
+
+More generally, at each level one can use a different odd
+Boolean gate. With enough samples each gate is replaced by the
+sign of its first Fourier projection. This gives a learnability
+criterion and a sample exponent from the gates alone. The
+network relies on spatial weight sharing, small initial scores
+and a large first learning rate. The threshold concerns this
+optimization method. The teacher itself has a short description.
+\end{abstract}
+
+\section{Learning many hidden computations from one label}
+
+When a feature is useful only after other features have been
+learnt, a network may need to work from the bottom up. Here
+there is a different possibility. An individual correlation with
+a label can already be a product of unknown factors. A deep
+network computes the corresponding products of random matrices
+in its first forward and backward passes. Their gradients can
+reveal every factor at once.
+
+Take $d=3^L$ leaves with uniform independent input signs. Group
+consecutive leaves into triples, take a majority at every
+triple, and repeat until a single bit remains. At level $l$,
+use an unknown vector of three signs to flip the three gate
+inputs. Use the same vector at every site of that level.
+Give the learner just the raw bits and the last bit, possibly
+corrupted by independent label flips of a fixed probability
+less than $1/2$. The learner knows the grouping of consecutive
+positions. It is a standard stride-three architecture with
+full mixing of the channels.
+
+\begin{theorem}[Recursive majority]\label{thm:majority}
+For $L\to\infty$ take $m=\lceil L/\sqrt{\log(L+1)}\rceil$
+channels, scale each input coordinate by $1/d$ and use the
+network of Section~\ref{sec:setup} with $q=3$ and $t=1$.
+Use a common step $md^3$ first and then $m$ at every subsequent
+update. With probability tending to one, the following hold
+simultaneously through any prescribed polynomial number of steps.
+\begin{enumerate}
+\item If $n\ge 4^L L^{20}$, from step one onward every hidden
+channel at every level computes the corresponding teacher
+feature up to a sign and a uniformly vanishing error over all
+inputs. With clean labels, from step two onward the network
+has uniformly vanishing error over the whole cube. With flip
+probability $\zeta<1/2$ its output instead approximates the
+clean bit times $1-2\zeta$.
+\item If $n\le 4^L/L^3$, the test mean squared error against
+the clean label is at least $1-o(1)$ at every step.
+\item At any sample size the initial affine linearization, even
+with arbitrary coefficients, has test mean squared error at
+least $1-o(1)$.
+\end{enumerate}
+The same assertions hold with unit-norm inputs obtained by
+scaling each bit by $1/\sqrt d$, using $t=1/\sqrt d$ in the
+readout, and using $md$ in place of $m$ after the first step.
+\end{theorem}
+
+The threshold is polynomial in the ambient dimension and
+exponential in tree height. It is a statement about this
+learner. There are at most $8^L$ possible choices of sign
+vectors, and with clean labels a consistent search over them
+would need only $O(L)$ examples for fixed test accuracy.
+The theorem exhibits a particular way that backpropagation can
+recover hidden computations in several layers. It does not
+give an optimal algorithm for the teacher class.
+
+\subsection{Architecture and training}\label{sec:setup}
+
+Fix a kernel size and stride $q\ge2$. Write $d=q^L$,
+$m=\lceil L/\sqrt{\log(L+1)}\rceil$ and $m_0=1$, $m_l=m$
+for $1\le l\le L$. Each layer groups the positions from
+the previous layer into successive disjoint groups of $q$.
+An output vector at a site and the scalar prediction are
+\begin{equation}\label{eq:network}
+ H_0(x)=s x,\quad
+ H_l=\tanh\left(\sum_{j=1}^q W_{lj} H_{l-1}^{[j]}\right),
+ \qquad F=\frac{t}{m} a^\top H_L .
+\end{equation}
+Here $x$ at a leaf is an individual sign, $[j]$ indicates
+the $j$th child and $\tanh$ acts coordinatewise. The
+$m\times m_{l-1}$ matrices $W_{lj}$ and the vector $a\in\R^m$
+are trainable. At initialization all their entries are
+independent centered Gaussians with variances $1/(qm_{l-1})$
+and one, respectively. The fixed scalings are $s=d^{-\theta}$
+and $t=d^{-\psi}$. Each $W_{lj}$ is used at every site of
+its level. There are no biases, skip connections, other output
+heads or additional labels.
+
+On a single sample of $n$ independent pairs $(X,Y)$ minimize
+the empirical average of $(F(X)-Y)^2/2$ by full-batch gradient
+descent with the same step size for every parameter. Take
+\begin{equation}\label{eq:step}
+        \eta_1=m d^u,\qquad \eta_2=\eta_3=\cdots=m/t^2 .
+\end{equation}
+The large initial rate is chosen to saturate the learned gates.
+Afterwards all parameters keep receiving updates, but the
+hidden gradients are negligible. The later rate fits the
+readout on the resulting representation. Neither step size
+uses an observation of the current network.
+
+\subsection{A criterion for a sequence of gates}
+
+Let the teacher in the preceding architecture apply at level
+$l$ an arbitrary odd Boolean gate $g_l:\{-1,1\}^q\to\{-1,1\}$
+to its $q$ child signs. Odd means $g_l(-x)=-g_l(x)$.
+The gate, including any input sign flips, is the same at all
+sites of a level. Call the output $f$. The observed label is
+$Y=f(X)$ with an independent sign flip of probability
+$\zeta<1/2$ fixed throughout. Put $\nu=1-2\zeta$. The test
+distribution is the uniform cube with clean labels.
+
+For a uniform sign vector $U$ of length $q$ define
+\[
+ b_l=\E[g_l(U) U],\quad c_l=\|b_l\|/\sqrt q,\quad
+ \pi=\prod_{l=1}^L c_l,\qquad h_l(z)=\sgn(b_l\cdot z).
+\]
+Assume $b_l\cdot z\ne0$ on the sign cube, at each level.
+As $q$ is fixed, all nonzero margins have a common positive
+lower bound. Let $f_*$ denote the tree with gates $h_l$.
+Write $\|\cdot\|_2$ for root mean squared norm under the
+uniform input law, and $\|\cdot\|_\infty$ for maximum absolute
+value there. Other vector norms without subscripts are Euclidean.
+
+\begin{theorem}[Full channel mixing]\label{thm:main}
+Choose fixed exponents $\gamma,\theta,\psi,u$ such that
+\begin{equation}\label{eq:scales}
+ \pi\ge d^{-\gamma},\qquad
+ \psi\ge0,\quad 2\theta>\gamma,\quad
+ \theta+\psi>\gamma,\quad u>2\theta+\psi+\gamma .
+\end{equation}
+For any fixed $P>0$ the following hold in probability over
+initialization and training, uniformly in the choices of gates
+satisfying the hypotheses. Subscripts on $F$ indicate steps.
+\begin{enumerate}
+\item If $n\ge\pi^{-2}L^{20}$, then
+\[
+     \sup_{2\le k\le d^P}\|F_k-\nu \E[f f_*] f_*\|_\infty\to0 .
+\]
+After the first update and through this horizon every hidden
+channel at each level agrees, to vanishing uniform error, with
+the corresponding feature of the $h$-tree up to a channel
+sign shared over sites.
+\item If $n\le\pi^{-2}/L^3$, then with probability tending
+to one
+\[
+           \inf_{0\le k\le d^P}\|F_k-f\|_2^2\ge1-o(1).
+\]
+\item The optimal MSE in the affine linearization at initialization
+is at least $1-o(1)$ with probability tending to one.
+\end{enumerate}
+\end{theorem}
+
+One can use a fixed $\gamma$ for all allowed gates at fixed $q$
+since $c_l\ge2^{1-q}/\sqrt q$. Parseval gives $c_l\le 1/\sqrt q$,
+so $\gamma\ge1/2$. Theorem~\ref{thm:majority} follows by taking
+$c_l=1/2$, $\gamma=\log_3 2$, $u=3$. In that case $\pi^{-2}=4^L$.
+For any fixed $q$ and allowed gates there is a simple high-sample
+criterion with clean labels. Test MSE tends to zero if and only if
+every gate equals $h_l$ for all sufficiently large $L$.
+Indeed in the clean case the asymptotic error is
+$1-(\E[f f_*])^2+o(1)$. If some gate differs, the absolute
+overlap of the two trees is
+at most $1-\eps_q$ for a positive constant. To see this, let
+$z$ be the overlap of a pair of child outputs under the same
+input. It evolves through a pair of gates $(g,h)$ by
+\[
+ z\ \longmapsto\ \sum_{S\ne\varnothing}
+    \wh g(S)\wh h(S) z^{|S|},
+ \qquad \wh g(S)=\E[g(U)\prod_{j\in S}U_j].
+\]
+This follows from independence of the paired subtrees and
+balancedness. Absolute overlap cannot increase by Cauchy--Schwarz.
+For different gates $g\ne\pm h$ its maximum over $[-1,1]$ is
+strictly less than one, by oddness, including at both endpoints.
+Here $g=-h$ is impossible since $\E[(b\cdot U)g(U)]=\|b\|^2>0$.
+For example the threshold gate with weights $(1,1,1,1,3)$
+has $b=(1,1,1,1,7)/8$ and this learner picks a dictator instead.
+
+\paragraph{Proof strategy.}
+At initialization the filters applied to the first-order label
+correlations produce a chain of random Gaussian matrices. In
+a hidden gradient the forward and backward products meet in
+an outer product. Its $q$ kernel slices have relative coefficients
+given by $b_l$. The statistically small part of the argument
+is to show that the realized products and their orientations do
+not erase this information. Below threshold the gradient can
+instead be coupled to contractions against pure Gaussian noise.
+Symmetries of those contractions prevent their learned feature
+space from approximating the label, even if the readout later
+has access to the training sample.
+
+\input{approx}
+\input{signal}
+\input{noise}
+\input{symmetry}
+\end{document}

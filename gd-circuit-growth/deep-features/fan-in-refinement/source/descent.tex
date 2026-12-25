@@ -1,0 +1,107 @@
+\section{A regime with strict descent at every feature step}
+
+A small change of slope suffices for all the separations
+above. This also gives a case where the actual squared
+loss decreases at every feature step, even with $\tau=1$.
+
+\begin{proposition}\label{prop:descent}
+Theorem~\ref{thm:main} also holds uniformly for choices
+of $\lambda$ with $1/2\le\lambda\le1-k^{-B}$, with common
+thresholds for each such choice. For a sufficiently small
+constant $c_{L,N}>0$, if
+\[
+                         1-\lambda\le c_{L,N}\mu^2 ,
+\]
+then with the stated probability each feature step decreases
+both the empirical and the population half squared loss by at
+least $\eta\mu^2/8$, increasing the polynomial thresholds
+if necessary. This includes Section~\ref{sec:example} with
+$\lambda=1-k^{-2}$ and sufficiently large $B$.
+\end{proposition}
+
+\begin{proof}
+For the first claim, the only losses of precision as
+$\lambda\uparrow1$ in the proof were from the two sign
+sets of the first codes and from the slope jumps in the
+top tests. Both cost polynomial factors of $1/(1-\lambda)$.
+All covariance and Lipschitz bounds for the smoothed branch
+are uniform on $[1/2,1]$. This proves the extension.
+
+For descent compare the actual normalized dynamics also to
+a linear calculation with every slope set to one, fixed
+readout, and population residual $Y$. Start this calculation
+from zero $C_1,c_j$ and the actual initial upper matrices.
+Write $R_{j,t}'$ for its upper matrices divided by $\sqrt m$.
+At all times $c_j=0$, $C_1=u_{1,t}w^\top/\mu$ with
+$w=\E[Yz]$, and the hidden vectors are $u_{j,t}\zeta$.
+The exact recursion is
+\begin{align*}
+ u_{1,0}&=0,\qquad u_{j,t}=R_{j,t}'u_{j-1,t}\quad (j\ge2),\\
+ v_{L,t}&=a^0,\qquad v_{j-1,t}=(R_{j,t}')^\top v_{j,t},\\
+ \Delta u_{1,t}&=\mu v_{1,t},\qquad
+ \Delta R_{j,t}'=\tau\mu v_{j,t}u_{j-1,t}^\top/m .
+\end{align*}
+Here we used $\E Y=0$ and $\E[Y\zeta]=\mu$.
+
+Write $\gamma_t=\ip{a^0}{u_{L,t}}$. We claim that with high
+probability $\gamma_{t+1}-\gamma_t\ge\mu/2$ for all steps.
+Indeed regard the initial independent standard Gaussian entries
+of $W_j^0$, $j\ge2$, and $a^0$ as formal variables.
+Every expression in the recursion is a polynomial with
+nonnegative coefficients. Expanding
+$\gamma_{t+1}-\gamma_t$ as the sum of terms using at least
+one new increment shows the same property for the difference.
+It includes the contribution $\mu\rms{v_{1,0}}^2$, from
+using only the first-layer increment and the initial matrices
+in both directions. The expected value of this contribution
+is $\mu$ by independence and Gaussian normalization.
+Every Gaussian monomial has nonnegative expectation.
+
+The difference has variance at most $C_{L,N}/m$ by the
+Gaussian Poincar\'e inequality. For detail, put
+$Z=1+\rms{a^0}+\sum_{j\ge2}\|R_{j,0}'\|_{\op}$,
+which has bounded moments of all fixed orders. In RMS for
+vectors and operator norm for matrices all displayed
+quantities are bounded by $C Z^C$, by the fixed recursion.
+A unit Euclidean perturbation of the independent Gaussian
+variables gives differentials of initial size at most
+$1/\sqrt m$ in these norms. The product rule in the same
+recursion bounds the differential of the scalar difference
+by $CZ^C/\sqrt m$, proving the variance estimate.
+Chebyshev's inequality proves the claim at the required widths.
+
+Finally, throughout the actual feature steps,
+\[
+        \|F^t/\eta-\gamma_t\zeta\|_{2,\nu}
+                     \le C_{L,N}(1-\lambda)+\epsilon
+\]
+for either the empirical or the population measure and
+arbitrarily small inverse-polynomial $\epsilon$ at sufficient
+thresholds. To verify this, take the initial operator and
+readout bounds, \eqref{eq:cov}, and empirical agreement of
+$\E_n[Yz]$ with $w$ to any required precision by the second
+moment. Initial $C_1,c_j$ have negligible RMS row norms.
+Compare these arrays in RMS row norm, the normalized upper
+matrices in operator norm and the readouts in RMS. In the
+forward pass \eqref{eq:cov} and
+$|\phi(s)-s|\le(1-\lambda)|s|$ propagate these errors in
+$L^2$. In the backward pass every mask differs from the
+identity by at most $1-\lambda$ in operator norm, irrespective
+of signs. This gives uniform RMS control. In
+\eqref{eq:update} use the adjoint bound in \eqref{eq:cov}
+and Cauchy--Schwarz for products. The ideal summands use
+only $\E[Yz]$, $\E Y$, $\E[Y\zeta]$, all covered by the
+empirical agreement. The residual correction and readout
+change cost $O_{L,N}(\eta)$ in these bounds. All constants
+can depend just on $L,N$, since the recurrence for the
+actual norms also uses only \eqref{eq:cov}, bounded slopes
+and the bounded initial norms. Fixed induction proves the
+comparison.
+
+The decrease in half squared loss divided by $\eta$ is
+at least $\mu(\gamma_{t+1}-\gamma_t)$ minus
+$C_{L,N}(1-\lambda+\epsilon+\eta)$, using again the empirical
+agreement and bounded $L^2$ predictions in the normalized
+scale. Take the indicated slope condition and the remaining
+errors sufficiently small. This proves the result.
+\end{proof}

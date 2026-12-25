@@ -1,0 +1,120 @@
+\section{A shorter obstruction without a width window}
+\label{sec:energy}
+
+We give a second, elementary limitation for squared loss.
+It covers all widths with bounded initial norms and any
+parity size, including the product of \emph{all} bits.
+It requires much less data but controls a shorter interval.
+The argument also permits a common normalized rate chosen
+adaptively at each step.
+
+For a real predictor $p$ write
+\[
+  I(p)=\sum_{i=1}^d\E_X\left(
+       \frac{p(X)-p(X^{(i)})}{2}\right)^2
+              =\sum_{A\subseteq[d]} |A|\widehat p(A)^2 ,
+\]
+where $X^{(i)}$ reverses bit $i$. The identity follows
+by orthogonality of the bit products.
+
+\begin{proposition}\label{prop:short}
+Let the initial readout and input row RMS norms and the
+initial bias RMS and hidden matrix operator norms be bounded by a
+constant. Write $D=\max(1,\|\Emp X X^\top\|_{\op})$.
+For any sample, any sign labels and any common normalized
+steps $0\le\eta_i\le1/2$, set $t=\sum_{i<j}\eta_i$.
+Then
+\[
+                  I(F_j)\le C D(1+t)^{2^{H+1}-1}.
+\]
+Here $C$ depends only on depth and the initial bounds.
+Consequently for a parity of $k$ bits the test MSE is
+at least $1-o(1)$ throughout
+\[
+            1+t=o\left((k/D)^{1/(2^{H+1}-1)}\right).
+\]
+For gradient flow in the metric \eqref{eq:metric},
+$I(F(t))\le C(1+t)^{H+1}$ without the factor $D$.
+\end{proposition}
+For Gaussian initialization and independent examples
+the initial bounds hold with high probability as
+$m\to\infty$ and $D\le C(1+d/n)$ with high probability
+as $d\to\infty$, by the matrix norm bound on sphere nets
+for independent Gaussian or sign entries. In particular
+one can take just $n=d$ and arbitrarily large width.
+
+\begin{proof}
+Lipschitz continuity propagated from a change to the
+$i$th input gives
+\begin{equation}\label{eq:influence}
+        I(F)\le\|a\|_m^2\,\|W\|_m^2
+                        \prod_{\ell=2}^H\|V_\ell\|_{\op}^2 .
+\end{equation}
+Indeed the first field changes by twice the $i$th
+column of $W$ up to sign. Conversely
+$|\E f F|\le\sqrt{I(F)/k}$ for parity by the Fourier
+formula. This proves the MSE consequence given the norm
+bound.
+
+At any step write $e=f-F$ and $\eta$ for the current
+rate. The readout increment is
+$\Delta a=\eta\Emp e h_H$, so
+\begin{align*}
+ \|a+\Delta a\|_m^2-\|a\|_m^2
+   &\le 2\eta\Emp e F+\eta^2\Emp e^2\\
+   &=\eta(1-\Emp F^2)-\eta(1-\eta)\Emp e^2.
+\end{align*}
+Thus through the chosen horizon
+$\sup\|a\|_m^2\le C(1+t)$,
+$\sum\eta\Emp e^2\le C(1+t)$ and by
+Cauchy--Schwarz $\sum\eta\Emp |e|\le C(1+t)$.
+
+At a hidden layer $\ell\ge2$ put
+$P_\ell=\sup\|a\|_m\prod_{r>\ell}\sup\|V_r\|_{\op}$,
+where the suprema are through the horizon. This
+bounds $\|d_\ell\|_m$ and $\|k_\ell\|_m$. Consider
+\[
+       Q_\ell=\|V_\ell-V_\ell^0\|_{\HS}^2+
+                             \|b_\ell\|_m^2 .
+\]
+The part linear in the increment in $Q_\ell$ is
+\[
+         2\eta\Emp e\,
+           \langle k_\ell,z_\ell-V_\ell^0 h_{\ell-1}\rangle_m .
+\]
+Here $h_{\ell-1}$ is the current activation.
+The displayed linear part has magnitude at most $C\eta P_\ell\Emp |e|$ by
+$\sup_z |z\phi'(z)|<\infty$, bounded activations
+and the initial operator bound. The quadratic part is
+at most $2\eta^2 P_\ell^2\Emp e^2$ by the rank-one
+formula $\Delta V_\ell=\eta\Emp e\, k_\ell h_{\ell-1}^\top/m$.
+Summing yields
+\[
+    \sup\|V_\ell\|_{\op}^2\le C(1+t)(1+P_\ell)^2.
+\]
+At the first layer use $Q_1=\|W\|_m^2+\|b_1\|_m^2$.
+The same argument applies with the whole first field
+in the linear term. In the quadratic term the adjoint
+map $u\mapsto\Emp u X$ has norm at most $\sqrt D$
+from empirical RMS to Euclidean norm. This gives
+$\sup\|W\|_m^2\le C D(1+t)(1+P_1)^2$.
+Starting at the readout, the exponent of $1+t$ bounding
+the squared product is initially one. Each new layer
+turns the current exponent $r$ into $2r+1$.
+This proves the stated power by \eqref{eq:influence}.
+
+For gradient flow, the derivative of the empirical
+loss equals minus the squared speed in \eqref{eq:metric}.
+The initial loss is bounded since the activation and
+readout RMS are bounded. Hence the displacement from
+initialization is at most $C\sqrt t$ by Cauchy--Schwarz.
+Each squared factor in \eqref{eq:influence} is at most
+$C(1+t)$, giving the final bound.
+\end{proof}
+
+The same Fourier argument works for labels with most
+of their mass at high degree. If the projection of $f$
+to degrees at least $s$ has norm $r$, projecting the
+error onto these degrees bounds its RMS below by
+$r-\sqrt{I(F)/s}$. This argument does not control
+signs at vanishing margins.

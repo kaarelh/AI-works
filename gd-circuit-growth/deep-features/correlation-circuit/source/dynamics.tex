@@ -1,0 +1,61 @@
+\section{Proof of Theorem~\ref{thm:main}}
+
+Call a row good if its initial $\ell_1$ norm is at most $1/64$.
+With probability at least $1-\delta/2$ every node has at least
+$31/32$ good rows. Indeed, in the first initialization regime the
+expected squared $\ell_1$ norm is at most $q^2\tau^2$, so the
+probability of a bad row is at most $1/256$. Apply Hoeffding's
+inequality and a union bound over nodes. In the other regime a
+Gaussian tail bound and a union bound give the claim for all rows.
+Independently of this argument, with probability at least $1-\delta/2$,
+\begin{equation}\label{eq:concentration}
+ \big|\E_n[Y z_j(X)]-\E[Y z_j(X)]\big|\le\xi
+\end{equation}
+at every vertex $j$, where $\E_n$ denotes a training average. This
+uses Hoeffding's inequality on the \emph{fixed} population messages.
+We work on the intersection of these events.
+
+Say that a node is waiting if its good rows have norm at most
+$1/32$. At such a node $|a_v|\le1/32+1/32$, so $|u_v|\le1/8$,
+$h_v=0$, and the derivative of $P$ vanishes. Once a node has
+$z_v a_v>1/2$ at every point of the support with $z_v\in\{-1,1\}$,
+it has $u_v=h_v=z_v$ and the derivative of the outer clipping in
+\eqref{eq:node} vanishes. These two alternatives cut every gradient
+path that would pass through a transmitted message.
+
+Initially all nodes are waiting. We prove inductively that after
+$t$ steps all active nodes at levels through $t$ have attained the
+second alternative permanently, and all remaining nodes are waiting.
+As long as the root is waiting, the outer score is linear in the
+skips and $|F_t|\le\lambda N=\xi$. For a waiting node each good row
+is in the linear part of its own clipping as well. Its update is
+exactly
+\begin{equation}\label{eq:update}
+ \Delta w_{vi}=\frac{2\eta\lambda}{m}\E_n[(Y-F_t)t_v]
+              =\frac4\gamma\E_n[(Y-F_t)t_v].
+\end{equation}
+For any row the coordinatewise magnitude is at most $8/\gamma$,
+allowing for a zero derivative at its inner clip.
+
+At time $t$ a node above level $t+1$ has all incoming messages
+zero, so its weights stay unchanged. At level $t+1$ the input is
+the population vector $(z_j)_{j\in C(v)}$ and will stay so. The
+same holds for a silent node at a lower level. Hence
+\eqref{eq:concentration} shows that the vector in the last
+average in \eqref{eq:update} differs from $b_v$ by at most $2\xi$
+in each coordinate.
+
+At a silent node the total $\ell_1$ drift of a good row over at
+most $H$ steps is at most $8 H q\xi/\gamma=1/128$. Its norm remains
+below $1/32$. At an active node the new preactivation of each good
+row, multiplied by $z_v$, is at least
+\[
+ \frac4\gamma(\gamma-2q\xi)-\frac1{32}>1.
+\]
+So $z_v a_v\ge 1-2/32>1/2$. Its incoming messages are now fixed
+and all further gradients at that node vanish. When the root
+reaches this state, $|2h_r+\lambda\sum_v u_v|\ge2-\xi>1$, and
+the final output clipping freezes the entire network. This proves
+the induction including the silent-root case. The concentration
+event used throughout has no dependence on the training trajectory.
+\qed

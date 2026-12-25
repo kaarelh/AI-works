@@ -1,0 +1,123 @@
+\section{The local label signals and the initial state}
+\label{sec:initial}
+
+Write $C_d$ for a polynomial upper bound in $d$, allowed
+to increase from one use to the next. Constants and powers
+may depend on the fixed $q,B$. In particular a constant
+to a power proportional to $H$ is of this form. We take
+$m,n$ sufficiently large polynomials in $d,1/\delta$.
+All claims of high probability can use suitable fixed
+fractions of $\delta$ for failure probabilities.
+For $m$ the bounds will include unions over all $2^d$
+inputs, using exponential tails. We need no such union
+over the training sample.
+
+\subsection{Conditioning on a subtree}
+
+Use $X_v$ for all the raw inputs below site $v$. By
+oddness, the teacher bits are balanced, and bits in
+disjoint subtrees are independent. Thus
+\begin{equation}\label{eq:conditional}
+     \E[Y\mid X_v]=r_v o_v f_v,\qquad
+     r_v=\prod_{\text{path to }v}|c_{ui}|
+                         \ge (2^{1-q})^H\ge C_d^{-1}.
+\end{equation}
+Indeed the conditional mean of a gate given one bit
+is the bit times their correlation. All other children
+are independent of this subtree. Iterate to the root,
+using the minimum nonzero correlation on $\cube q$.
+
+At the bottom define the initial kernel on triples
+and its empirical score by
+\[
+ K_v(x,x')=\frac1M\ip{b_v^0(x)}{b_v^0(x')},\qquad
+ S_v(x)=\E_n[Y K_v(x,X_v)] ,
+\]
+where $\E_n$ averages the single training sample.
+
+\begin{lemma}\label{lem:score}
+There is a constant $a>0$ such that with high probability
+at every bottom site and for every $x\in\cube3$,
+\[
+                       o_v f_v(x) S_v(x)\ge a r_v .
+\]
+\end{lemma}
+\begin{proof}
+Write $\kappa(t)=\E[\phi(N)\phi(N')]$ for standard
+normals of correlation $t$. Then
+\[
+                 0\le 3\kappa(1/3)<\kappa(1).
+\]
+To see this, expand the odd function $\phi$ in the
+orthonormal Hermite polynomials. The covariance is
+the sum of squared coefficients times $t^k$ at the
+odd orders $k$. This follows by comparing coefficients
+in the expectation of the product of
+$e^{uN-u^2/2}$ and $e^{vN'-v^2/2}$, then by
+$L^2$ approximation. Some order above one has a
+nonzero coefficient since $\phi$ is nonlinear.
+
+The mean of $K_v(x,x')$ over the initialization is
+$\kappa(x^\top x'/3)$. Averaging this kernel against
+the odd gate on uniform triples and multiplying by
+$f_v(x)$ gives at least
+$(\kappa(1)-3\kappa(1/3))/4$. Indeed the antipodal
+pair of $x$ contributes $\kappa(1)/4$, and each
+of the three remaining pairs costs at most
+$\kappa(1/3)/4$. Use \eqref{eq:conditional}.
+Hoeffding's inequality for the independent bounded
+feature rows gives the same strict gap up to a
+fixed factor for the random kernels on the eight
+inputs, simultaneously over sites. Conditional on
+these kernels, apply Hoeffding once more to estimate
+their label averages to precision a small constant
+times $\min_v r_v$. This costs only a polynomial
+sample size independent of the widths.
+\end{proof}
+
+\subsection{Initial forward and backward fields}
+
+Take $\|\,\cdot\,\|_{\op}$ for the Euclidean operator
+norm. The following bounds hold together with high
+probability. The upper $W_v^0$ have operator norms at
+most four, and $\|\gamma W_v^0\|_{\op}\le4\sigma$
+at the bottom. These follow from the Gaussian matrix
+norm bound since the output dimension is at most
+the input dimension, taking $m$ large enough that
+$M\ge m_H$. For every input and every site,
+\begin{equation}\label{eq:small}
+       \max_i |z_{v,i}^0|\le m^{-1/8},
+       \qquad |F^0|\le m^{-1/8}.
+\end{equation}
+For the first bound condition from the bottom up.
+At the bottom each preactivation entry has conditional
+variance at most $\sigma^2$. At an upper site this
+variance is bounded by the largest squared RMS among
+its children's vectors. The entries are independent
+centered Gaussians at the given input after conditioning
+on the lower layers. At nonroot sites take the RMS
+bound twice the conditional standard deviation,
+losing probability at most $e^{-c' m}$ per input
+and site by the chi-square tail. Thus the standard
+deviations are at most $2^H\sigma$ everywhere on
+the preceding successful histories. A Gaussian
+coordinate bound at $m^{-1/8}$ has tail at most
+$2\exp(-c' m^{1/12}/4^H)$. All the unions, including
+over the inputs and the root, are valid at polynomial
+width. This proves \eqref{eq:small}.
+
+Let $k_v^0$ be the derivative of the output with
+respect to $z_v$ on one input at initialization.
+Starting with $\phi'(z_\emptyset^0)$ at the root,
+these are the successive transpose products with
+activation derivative multipliers at each site.
+For either activation, \eqref{eq:small} gives
+$|\phi'(z_{v,i}^0)-1|\le m^{-1/4}$. Consequently
+\begin{equation}\label{eq:nearG}
+   \|k_v^0-G_v\|_2\le C_d m^{-1/4},
+        \qquad \|k_v^0\|_2+\|G_v\|_2\le C_d .
+\end{equation}
+This follows by telescoping using the operator
+bounds over $H$ levels. There is no need to control
+the slopes inside the bottom feature bank $b_v$
+beyond the bound one in magnitude.

@@ -1,0 +1,159 @@
+\section{A limiting trajectory and its row equations}
+\label{sec:trajectory}
+
+Fix a law and $0<\tau\le\tau_*$. Run grids of lengths
+$M=1,2,\ldots$ on the common Gaussian spaces of
+Section~\ref{sec:limit}. We show that they converge and
+give a form of the limiting equations suitable for varying
+individual persistent inputs.
+
+\subsection{Mesh comparison}
+
+Use the sum of the following norms as a parameter norm.
+For $a,b_j$ with $j\ge2$ use neuron RMS, for $D_j$ use
+Hilbert--Schmidt norm, and for $z_1$ use joint RMS on
+neurons and data. Interpolate parameters linearly,
+evaluating velocities at the preceding grid time.
+All velocities are bounded in this norm by the basic
+bounds. If two grid states are at distance $e$, their
+forward fields and predictions differ by at most $Ce$
+in joint RMS by the operator and activation bounds.
+For reverse propagation, the extra cost of a changed
+activation derivative is at most
+\[
+  \|d(\phi'(z)-\phi'(\widetilde z))\|_2
+                 \le C L\|z-\widetilde z\|_2+C e^{-cL}
+\]
+in joint RMS by \eqref{eq:tail}, for $L\ge1$. All other
+reverse terms use bounded operators and $|\phi'|\le1$.
+The factor $L$ multiplies a forward error at each layer
+and need not be iterated. Hence the reverse errors are
+bounded by $C L e+C e^{-cL}$, and so are the differences
+of velocities. Indeed the residual is bounded, and in
+products of its error with a reverse field the latter
+has bounded neuron RMS at each input. Tensor products
+in \eqref{eq:updates} obey the same estimates by
+Cauchy--Schwarz.
+
+If both spacings are at most $\eta$, the current
+interpolated distance $e(t)$ thus satisfies
+\[
+ e(t)\le C\int_0^t\left(L(e(s)+\eta)+e^{-cL}\right)ds.
+\]
+In particular, for a possibly larger $C$,
+\begin{equation}\label{eq:mesherror}
+      \sup_{t\le\tau}e(t)
+        \le C e^{C L\tau}\left(L\eta+e^{-cL}\right).
+\end{equation}
+Decrease $\tau_*$ so that $C\tau_*<c/2$. First take
+$\eta$ small at fixed $L$, then let $L$ increase. This
+gives a uniform Cauchy bound tending to zero with $\eta$.
+For the reverse fields apply their comparison once more
+at any fixed cutoff and then increase it.
+
+The piecewise constant fields, using the final grid state
+at $\tau$, therefore converge uniformly in time in joint
+RMS. The parameter limits are Lipschitz. The fields in
+\eqref{eq:fields} are continuous in time in joint RMS
+by the same bounds between any two times. The limiting
+fields solve \eqref{eq:fields} with the common bounded
+operators and satisfy the integral version of
+\eqref{eq:updates}. This follows by strong convergence
+and the same product estimates. They retain the basic
+bounds, the tails and measurability in $\T$.
+All comparisons are uniform in the law and in the
+terminal time under consideration. In particular at
+fixed $\tau$ there is an error bound tending to zero
+with the grid spacing, independent of the law.
+An arbitrary countable list of additional grids could
+be included throughout.
+
+\subsection{Memory on the whole interval}
+
+Use the measure
+\[
+                     \lambda=dt+\delta_\tau
+                        \quad\text{on }[0,\tau].
+\]
+The atom records the actual endpoint in the same Hilbert
+space as the trajectory. Write $\Ho=\LL(\lambda\times\Pr_x)$.
+We now give \eqref{eq:row} a continuous-time interpretation.
+For each band extend a grid operator to $\Ho$ by
+averaging its input over each grid cell with respect
+to Lebesgue measure, and using the preceding grid point
+for the output, including the true endpoint at $\tau$.
+The atom is never used as input to a delayed term. For
+$B=S$ or $R$ with $q=4/3$ or $2$, respectively, this gives
+\begin{equation}\label{eq:vol}
+             \|(B_i u)(t)\|_{p,x}
+             \le C\sqrt p\int_0^t\|u(s)\|_{q,x}\,ds .
+\end{equation}
+Indeed all input cells used end no later than $t$.
+
+These operators are uniformly bounded on $\Ho$.
+By separability take one weak operator subsequence for
+all the finitely many operators. The limits still satisfy
+\eqref{eq:vol} for each input, almost everywhere in $t$
+including the endpoint. In fact the constraint on the
+output for fixed input is convex and closed in $\Ho$,
+by almost everywhere subsequence convergence and Fatou.
+One may take just integer $p\ge2$, adjusting constants
+for other exponents. The bounds extend the operators
+to the indicated mixed norms by approximation. On adding
+noise variables the same row estimates as in
+Section~\ref{sec:memory} hold with the integral in
+\eqref{eq:vol}. For example
+\begin{equation}\label{eq:volrow}
+       |(Bu)(t)|_p
+               \le C p\int_0^t|u(s)|_{q,2}\,ds,\qquad
+                         B=\sum_{i=0,1}B_i P_i .
+\end{equation}
+For simple finite noise expansions this follows by
+Minkowski, the Gaussian formula and \eqref{eq:vol}.
+Approximate and pass to the limit for general inputs.
+In particular the maps are causal and a bound on past
+inputs gives a bound on the current output.
+
+The coefficients $A_j$ converge strongly in $\Ho$ by
+descending induction using the recursion for $c(t)$,
+bounded derivatives and convergence of $d_j,z_j$.
+For example, a bounded multiplier converging in measure
+can be multiplied by a fixed $\LL$ function with
+convergence in $\LL$ by truncation. The limit $A_j$
+is uniformly bounded. Weak operator convergence of
+$S_i,R_i$ extends to joint neuron and data spaces
+by finite tensor approximation. Applied to the strongly
+converging fields, this gives weak convergence of the
+memory terms. Thus \eqref{eq:row} holds as an equality
+in joint $\LL$ with the limiting operators, since every
+other term converges strongly. In particular $S_1$ is
+explicitly
+\begin{equation}\label{eq:input}
+   (S_1 u)(t)=\int_0^t\{\Pi(r(s)\bar u(s))
+                         +P_1\E_x[r(s)u(s)]\}\,ds ,
+\end{equation}
+by boundedness and convergence of the residual, first
+on simple bounded inputs and then by continuity.
+Uniqueness of an operator extension off the actual paths
+will not be needed.
+
+\paragraph{Gaussian fields in the limit.}
+The limits $f_j,g_j$ are defined by the same isometries
+on the closed queried spaces, with convergence uniform
+in time in joint RMS. As random elements of $\Ho$ they
+are centered Gaussian, by approximation from finite
+Gaussian sums. They split into independent persistent
+and noise parts, independent of the corresponding
+initial bias. At a given layer the pure incoming fields
+in the two directions are independent. Their variances
+at each input and time are bounded up to null sets by
+the corresponding neuron second moments. In particular
+the noise part of $f_j$ has variance
+\begin{equation}\label{eq:Q}
+         Q_j(t,x)=\|(I-P_0)h_{j-1}(t,x)\|_{2,j-1}^2
+                               \quad (j\ge2).
+\end{equation}
+These statements follow directly by orthogonality and
+the isometry degree by degree. All products of data and
+neuron probability spaces used below are separable in
+$\LL$.

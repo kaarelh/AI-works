@@ -1,0 +1,138 @@
+\section{Why a majority finishes quickly}\label{sec:majority}
+
+Consider one upper block after its children have finished.
+Multiply both the input coordinates and the corresponding
+entries of $w$ by $e_{p,i}$. We use $w$ for this transformed
+vector in this section. The resulting rule is ordinary
+majority on a uniform sign vector $U$. Put
+\[
+      y=\Maj(U),\qquad P=yU,\qquad m_P=\sum_{i=1}^q P_i.
+\]
+The vector $P$ is uniform on the half cube $m_P>0$.
+The signed preactivation for the pair of antipodes
+represented by $P$ is
+\[
+                z_P=w^\top P+\xi_P,\qquad
+                       |\xi_P|\le\delta,\quad \delta=d^{-40}.
+\]
+This uses the oddness of the model. As long as no score is
+at most $-1$, the updates of a nonroot block have the form
+\begin{equation}\label{eq:gateupdate}
+ w^+=w+h\left(\E[P\psi(z_P)]+r\right),\qquad
+ \psi(z)=(1-\mu z)\1_{\{z<1\}},
+ \qquad 0\le\mu\le 1/10,\quad \|r\|\le\delta .
+\end{equation}
+Indeed use \eqref{eq:teach}, \eqref{eq:mu} and
+\eqref{eq:upperstep} and sum over the sites. On an active
+pattern the scalar output equals its preactivation.
+Here $h=\lambda_B S_B(t)/S_B(0)$ is positive and between
+$\lambda_B/2$ and $2\lambda_B$, hence at most $d^{-34}$.
+The step, $\mu$ and errors can change at every update.
+Once every $z_P\ge1$ all parameter gradients at the block
+are zero.
+
+\begin{lemma}\label{lem:finish}
+Suppose that initially $\|w\|\le q^{-6}$ and that
+\eqref{eq:gateupdate} holds while the block is unfinished.
+No score reaches $-1$. All scores reach at least one
+simultaneously before the sum of $h$ reaches $q^4/3$,
+for all sufficiently large $q$. Until that happens,
+$\|w\|\le 3\sqrt q$.
+\end{lemma}
+
+\begin{proof}
+Write $w=a\mathbf1+e$ with $\sum_i e_i=0$, and set
+$D=\|e\|$. The letter $a$ in this proof denotes the mean
+coefficient. We consider prefixes with $\sum h\le q^4$.
+While some score is unfinished the radial change is
+\begin{equation}\label{eq:radial}
+   a^+-a=(h/q)\big(\E[m_P\psi(z_P)]+O(\sqrt q\delta)\big)>0
+\end{equation}
+since at least one pattern of probability $2^{1-q}$ is
+active. For the component perpendicular to $\mathbf1$,
+the key estimate is
+\begin{equation}\label{eq:angle}
+    D_+^2\le D^2+C h\delta+C q h^2 .
+\end{equation}
+Indeed $\E[e^\top P\mid m_P]=0$ by symmetry. Conditional
+on $m_P$, put $X=e^\top P$ and subtract $\psi(a m_P)$
+from $\psi(z_P)$ in $\E[X\psi(z_P)]$. By monotonicity
+the product is nonpositive unless $|X|\le\delta$.
+Both multipliers are bounded, since $a m_P\ge-q^{-5}$
+and $z_P>-1$. Expansion of the squared norm thus gives
+\eqref{eq:angle} while $D\le1$. Summation gives
+$D\le 2q^{-6}$, validating this assumption. Now
+$z_P\ge-q^{-5}-\sqrt q D-\delta$ so no score reaches $-1$.
+While unfinished, $a\le1+\sqrt qD+\delta$, and the size
+of a single step gives the asserted norm bound.
+
+\paragraph{The last margin class.}
+Put $p_1=\Pr(m_P=1)\ge 1/q$.
+Under this conditioning and for $D>0$, there is an absolute
+constant $c_1>0$ such that
+\begin{equation}\label{eq:tail}
+                   \Pr(X\le-c_1D\mid m_P=1)\ge c_1 .
+\end{equation}
+Indeed $\E X^2=(1+1/q)D^2$ under the conditioning,
+by exchangeability and the fixed sum. The fourth moment
+is at most $C D^4$: choose a uniformly random unmatched
+position with value $+1$, pair the remaining positions
+uniformly, and on each pair choose independent fair orientations
+of opposite signs. This gives the required uniform law.
+Conditional on the pairing, $X$ is a constant of magnitude
+at most $D$ plus independent signed differences whose
+squared coefficients sum to at most $2D^2$. Expand the
+fourth power. Interpolation now gives $\E|X|\ge cD$ and
+centering gives $\E X_-\ge cD/2$. Cauchy--Schwarz proves
+\eqref{eq:tail}.
+
+Take $u_*=d^{-1}$. While $a\le1-u_*$, a fixed fraction
+of the margin-one patterns are active by \eqref{eq:tail}
+or directly for $D=0$. Hence $a$ advances at rate at least
+$c p_1/q$ per unit $h$ by \eqref{eq:radial}. It remains to
+show that the imbalance $D$ is tiny by the time this argument
+stops. From $a\ge1/2$ onward all margin classes $m_P\ge3$
+are clipped at the correct sign. Write $b=1-a$.
+For $u_*\le b\le1/2$ we claim the invariant
+\begin{equation}\label{eq:barrier}
+                            D\le K(b+u_*)
+\end{equation}
+for a sufficiently large absolute constant $K$.
+It holds at the first crossing of $a=1/2$ by the coarse
+bound on $D$ and the step size.
+
+If $D\ge K(b+u_*)/2$, the event in \eqref{eq:tail} is
+active and gives a contribution at most $-cD$ to
+$\E[X\psi(z_P)\mid m_P=1]$. Positive contributions can
+come only from $X\le b+\delta$ and total at most
+$2(b+\delta)$. For large $K$ the conditional expectation
+is thus at most $-c'D$. All other margins are inactive.
+Expansion as for \eqref{eq:angle} gives
+\[
+          D_+^2\le D^2-c'' h p_1 D ,
+\]
+since $D\ge u_*$ and $h,\delta$ are sufficiently small.
+So $D$ decreases by at least $c''h p_1/2$.
+This is larger than $K$ times the increase in $a$, at most
+$C K h p_1/q$, for large $q$. If instead
+$D<K(b+u_*)/2$, the slack is at least $K u_*/2$ and
+dominates all one-step changes. This proves
+\eqref{eq:barrier}, including the step crossing $1-u_*$.
+
+\paragraph{Completion.}
+The crossing occurs within $O(q/p_1)$ units of $h$.
+At that time $D\le 2K u_*$. Equation~\eqref{eq:angle}
+then keeps $D\le3K u_*$ for the rest of the allowed time,
+since the cumulative additive error is $o(u_*^2)$.
+If the block is still unfinished, \eqref{eq:radial} gives
+an increase of $a$ by at least $c h 2^{-q}/q$ per step.
+When $a\ge1+4K\sqrt q u_*$ every score is at least one.
+The additional time is at most $O(q^{3/2}2^q u_*)$ plus
+one step, which tends to zero since $d=3q^q$.
+The total time fits inside the claimed bound.
+\end{proof}
+
+The argument uses only polynomial time in $q$ on the
+local scale. The last few patterns can have extremely small
+gradients, but at that point only an extremely small movement
+is needed.

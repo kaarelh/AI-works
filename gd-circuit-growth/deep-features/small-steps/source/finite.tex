@@ -1,0 +1,107 @@
+\section{Finite samples and the choice of scales}
+\label{sec:finite}
+
+We verify the error bounds used so far, starting with
+sampling at the current iterate, which gives a width
+independent result.
+
+\paragraph{Norm bounds and small movements.}
+Fix $T_*$ large enough for the preceding choices.
+The inverse $1/\Gamma_l$ and $T_L$ are at most fixed
+polynomials in $N$. Indeed $1/\tau$ is a fixed constant,
+$L=O(\log d)$ and only the last level has the extra small
+factor $\zeta$. Thus the total step count is polynomial
+in $N$, with constants allowed to depend on the fixed
+$\eta$.
+
+Work on the region with
+$\|A_v\|_{\op}\le C_2(T_l+1)$ for all $v$,
+$|a'|_2\le 4+t\eta$, and the initial operator norm
+bounds on the extra filters with one additional unit
+of slack. The fixed $C_2$ is large enough to have
+one unit of slack throughout the planned induction.
+The output and the Euclidean norm of any single-example
+gradient in one array, using Frobenius norm for matrices,
+are bounded by $N^{C_3}$ on this region, independently
+of width. To see this, a unit Frobenius perturbation
+of a matrix changes its preactivation to first order
+by at most constant RMS, because its input has
+Euclidean norm at most $\sqrt{3m}$. This includes
+the raw input case. Subsequent layers propagate this
+bound with constant operator norm factors except at
+the root where one polynomial factor is allowed.
+For the extra first filter a unit perturbation acts
+only on three raw signs. The filters after it have
+bounded operator norms. At the readout use
+Cauchy--Schwarz and $\|a\|=|a'|_2$.
+
+Take $M_0$ large enough for the inverse polynomial
+errors in \eqref{eq:main} and \eqref{eq:continuity}
+to be smaller than the indicated tolerances.
+Then take $J$ sufficiently large that even summed
+over all steps and all $O(d)$ arrays the inactive
+changes are at most $N^{-M_1}$ for any required
+$M_1$ fixed after $M_0$. This follows by the
+gradient bounds. Their effect on any forward field
+in RMS is also smaller than any required inverse
+polynomial after increasing $M_1$, by the same norm
+propagation. The combined contribution to the
+loss derivative along any one update is bounded by
+$N^{C_3-M_1}$, small enough for Section~\ref{sec:descent}.
+
+These estimates apply up to a possible first exit
+from the region. In the active layers \eqref{eq:iter}
+bounds each step length by $C\eta\Gamma_l$, hence
+the total movement there by $C(T_l+1)$, and
+\eqref{eq:fit} bounds the readout. Taking $C_2$
+with slack therefore precludes a first exit
+on the sampling events below. The same argument
+covers the segments, since the norm bounds describe
+a convex region and the proposed increments can be
+bounded at their starting points.
+
+\paragraph{Fresh samples.}
+At each step condition on the preceding history and the
+initialization. The mean of $n$ independent gradients
+in an active array has expected squared distance from
+the population gradient at most $N^{2C_3}/n$ by the
+norm bound and independence. This is an estimate in
+a Hilbert space with no factor for the number of
+parameters. Markov's inequality and a union bound
+over the polynomially many steps and arrays give
+the required sampling tolerances at all starting
+points for $n\ge N^C$ with sufficiently large $C$.
+In particular we can require error much smaller than
+$\Gamma_l T_l^{-140}$ at every hidden step.
+
+\paragraph{Reusing the same sample.}
+If $m\le N^b$ for a fixed $b$, all parameter counts
+are polynomial in $N$. On the parameter region,
+each coordinate of a single-example gradient is
+Lipschitz with a polynomial constant. In fact
+differentiating twice in two unit parameter directions
+propagates the mixed second derivative by the same
+linear maps as for a first derivative. The additive
+terms consist of one varied matrix applied to a first
+derivative, or $\phi''$ times a product of two
+preactivation derivatives. Their RMS sizes are
+polynomial by the first-order bounds since the
+product costs at most $\sqrt m$ times the product
+of RMS norms. This factor appears in additive terms
+only, so summing their contributions through $O(L)$
+layers still costs a polynomial. The readout and
+squared loss obey the same estimates.
+
+Take a Euclidean net inside the region with sufficiently
+small inverse polynomial mesh. Its logarithmic size
+is at most polynomial since the dimension and radius
+are polynomial. Hoeffding's inequality on every
+gradient coordinate at every net point gives any
+required inverse polynomial accuracy with high probability
+for $n\ge N^{C_b}$ at a sufficiently large $C_b$.
+Extending by Lipschitz continuity and summing squared
+errors over coordinates then gives all required gradient
+norm bounds, uniformly over the region including
+all update segments. This proves the extra descent
+claim as well and completes Theorem~\ref{thm:main}.
+\qed

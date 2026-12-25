@@ -1,0 +1,102 @@
+\section{Thresholds and the placement of gates}\label{sec:limits}
+
+We give consequences of Theorem~\ref{thm:main} before
+its proof. For the branching process the probability
+of retaining any specified child equals
+\[
+ \sum_{S\ni i}\wh\Maj(S)^2
+     =\E\left(\frac{\Maj(U)-\Maj(U^{(i)})}2\right)^2
+     =\rho
+\]
+by Parseval, where $U^{(i)}$ flips that coordinate.
+Thus each bottom site is reached with probability $r$.
+The number $Z_h$ of sites reached at depth $h$ is a
+branching process with mean offspring $\mu$.
+It has no extinction since majority has zero constant
+term. On an infinite tree,
+\begin{equation}\label{eq:mart}
+             Z_h/\mu^h\longrightarrow W>0
+                     \quad\text{in }L^2,\qquad \E W=1 .
+\end{equation}
+Indeed the normalized counts are a martingale with
+orthogonal increments of second moments $O(\mu^{-h})$,
+by conditioning on the count and using bounded
+offspring. Hence they are Cauchy in $L^2$ with
+nonnegative limit of mean one. Splitting at the first
+generation makes that limit the sum of independent
+copies over the children reached, divided by $\mu$.
+Thus $\PP(W=0)$ is a fixed point of the offspring
+generating function. The only fixed points on $[0,1]$
+are zero and one, since the count is always positive
+and can exceed one. The mean rules out one.
+
+\begin{corollary}\label{cor:homogeneous}
+Suppose all bottom gates have the same row of the table,
+and denote its constants by $\nu,I$. For $L>1$ put
+\[
+      x_L=I T-H\log L+\tfrac12\log H,\qquad
+      \lambda_L(x)=\frac{\nu e^{-x}}{\sqrt{4\pi\log L}} .
+\]
+Under the hypotheses of Theorem~\ref{thm:main},
+\begin{align*}
+ x_q\to x
+      &\quad\Longrightarrow\quad
+         \PP(\A)\longrightarrow e^{-\lambda_q(x)},\\
+ x_\mu\to x
+      &\quad\Longrightarrow\quad
+         \mathcal E\ \longrightarrow\
+            \frac{1-\E e^{-\lambda_\mu(x) W/2}}2
+                 \quad\text{in probability}.
+\end{align*}
+Both statements include $x=\pm\infty$ by continuity.
+\end{corollary}
+\begin{proof}
+Writing $p$ for \eqref{eq:pv}, we have
+$pL^H\to\lambda_L(x)$ by substitution for finite $x$
+and monotonicity for infinite $x$. Apply the theorem
+and \eqref{eq:mart}. Positivity of $W$ gives the
+test limit when $p\mu^H\to\infty$.
+\end{proof}
+
+In particular take $n\sim A H\rho^{-2H}$.
+Below $A=(\log\mu)/I$ test sign error tends to one
+half and MSE to two. Above this constant both vanish.
+To succeed on the entire cube with high probability
+requires crossing the second transition at
+$A=(\log q)/I$, with the boundary behavior at both
+transitions specified by the corollary. The correction
+$-\tfrac12\log H$ in $IT$ has order $\log\log d$.
+The necessary sample and width scales at the
+transitions are polynomial in $d$. The parity row
+gives the worst-case thresholds since it minimizes $I$
+and maximizes $\nu$.
+
+\paragraph{The same counts can give different test errors.}
+Write $I_P,I_D$ for parity and one input respectively.
+Choose $A$ with
+\[
+      I_P A<\log\mu<I_D A,\qquad T\sim A H.
+\]
+Take $h=\lfloor\delta H\rfloor$ with a small fixed
+$\delta>0$ such that $I_P A+\delta\log q<\log\mu$.
+Use $q^{H-h}$ parities and otherwise single inputs.
+In either placement below, the single inputs contribute
+a vanishing expected sum in \eqref{eq:test}, since
+$\mu^H p_D\to0$ with $p_D$ their common value in
+\eqref{eq:pv}. Also $\PP(\A)\to0$ in both placements.
+\begin{itemize}
+\item Put the parities in one subtree rooted at depth
+$h$. The chance of reaching this subtree is $\rho^h\to0$.
+Test error tends to zero.
+\item Put one parity in every subtree rooted at depth
+$H-h$. Given the sites reached there, the count of
+parities reached is binomial with parameters
+$Z_{H-h},\rho^h$. Its conditional mean times $p_P$,
+the parity value in \eqref{eq:pv}, goes to infinity
+in probability by \eqref{eq:mart} and
+$p_P\mu^H q^{-h}\to\infty$. The same holds for the
+count times $p_P$ by the binomial variance bound.
+Test error tends to one half.
+\end{itemize}
+
+The rest of the paper proves Theorem~\ref{thm:main}.

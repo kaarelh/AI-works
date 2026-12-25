@@ -1,0 +1,164 @@
+\section{What the two updates should learn}
+\label{sec:pop}
+
+We first identify deterministic target updates given the
+initial random maps. These estimates concern actual
+correlations on the cube. Section~\ref{sec:finite}
+will transfer them to the empirical gradients.
+
+\paragraph{Bottom features.}
+Let
+\[
+        K_0(x,u)=\E_w[\phi(w^\top x)\phi(w^\top u)],
+                            \qquad w\sim N(0,I_3/3).
+\]
+For any odd $g$ on three bits and $x\in\cube3$,
+\begin{equation}\label{eq:bottom}
+          g(x)\E_{u}[g(u)K_0(x,u)]\ge c_3>0
+\end{equation}
+with $u$ uniform. Indeed the kernel on signs is
+$k(x^\top u/3)$, with $k(t)=\sum_{j\ge1}c_j^2 t^j$
+over odd orders $j$. These are the squared coefficients
+of $\phi$ in the orthonormal Gaussian Hermite basis.
+The expansion follows by the cross moments of the
+basis for two standard normals of correlation $t$,
+which vanish at unequal orders and equal $t^j$ at
+equal order $j$ by the exponential generating function.
+At least one coefficient above degree one is nonzero,
+since $\phi$ is not linear. Therefore $3k(1/3)<k(1)$.
+The four antipodal pairs give the lower bound
+$(k(1)-3k(1/3))/4$ in \eqref{eq:bottom}.
+
+When all bottom outputs are close to zero, the
+reverse multiplier from a bottom preactivation to
+the final output is close to $b(v)$. At node $v$
+the corresponding population update on pattern $x$
+is proportional to
+\begin{equation}\label{eq:bottomtarget}
+ b(v)\E[f K_0(x,X_v)]= b(v)\rho^H
+                         \E[g(u)K_0(x,u)] .
+\end{equation}
+Thus the desired orientation is exactly $S_v$.
+
+\paragraph{The kernel of an upper block.}
+For $x\in\cube3$ and $u\in[-1,1]^3$ define
+\begin{equation}\label{eq:kernel}
+ K(x,u)=\E_w\big[\phi(w^\top x)\phi(w^\top u)
+     +(x^\top u)\phi'(w^\top x)\phi'(w^\top u)\big],
+                           \qquad w\sim N(0,\sigma^2 I_3/3).
+\end{equation}
+The two terms come from changing $a$ and $W$,
+respectively. One has
+\begin{align}
+    K(x,u)&=\kappa x^\top u+E(x,u),&
+    |E(x,u)|&\le C\sigma^2\nrm{u}^3,\nonumber\\
+    \kappa&=(1+\sigma^2/3)\E\phi'(\sigma Z)\ge c_4>0,
+                                      \qquad Z\sim N(0,1).
+                                                     \label{eq:linear}
+\end{align}
+Indeed replace $\phi(w^\top u)$ by $w^\top u$ and
+$\phi'(w^\top u)$ by one. The errors are bounded by
+the third and second absolute Gaussian moments times
+the indicated powers of $\nrm{u}$. Gaussian integration
+by parts on the first term gives the formula.
+Only the training argument $u$ needs to be small to
+use the cubic remainder.
+
+\subsection{An upper-layer signal at every depth}
+
+In the ideal network define the derivative $C_v^*$
+of $F_*$ with respect to the scalar preactivation
+$G_k$ at one occurrence $v$ at level $k\ge1$. It is
+the final activation derivative there times the
+product of the relevant input derivatives of
+ancestors. Denote the actual, unoriented input vector
+of this occurrence by $u_v$. Thus in the notation
+of \eqref{eq:ideal},
+\[
+                       u_v=S_v D_k u .
+\]
+For a test pattern $x\in\cube3$ the desired contribution
+from $v$ to the second update is
+\begin{equation}\label{eq:upper}
+             T_v(x)=\E[(f-F_*)C_v^* K(x,u_v)] .
+\end{equation}
+
+\begin{lemma}\label{lem:votes}
+On \eqref{eq:event}, for sufficiently small $\sigma$
+depending only on $A$, uniformly at every upper
+occurrence $v$ and every $x\in\cube3$,
+\begin{equation}\label{eq:votes}
+ \left|\frac{T_v(x)}{|b(v)|\kappa \rho^{H-k+1} c_{k-1}}
+                     -\sum_{i=1}^3 (D_k)_{ii}x_i\right|
+                                                     \le 1/4 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+First replace $C_v^*$ by $b(v)$, $K(x,u_v)$ by
+$\kappa x^\top u_v$ and $f-F_*$ by $f$.
+This gives the claimed main term exactly, since
+\[
+            \E[f U_{v_i}]=\rho^{H-k+1}c_{k-1},
+                        \qquad b(v) S_v=|b(v)|.
+\]
+In particular every occurrence of a shared block
+contributes votes with the same signs.
+
+We bound three sources of error relative to the
+denominator in \eqref{eq:votes}. First,
+\eqref{eq:linear} and \eqref{eq:cond} give for
+the kernel substitution with $b(v)$ and $f$ the
+relative error
+\[
+             \frac{C\sigma^2 R_{k-1}^3}{\rho c_{k-1}}
+                         \le (C_A\sigma^2)^k .
+\]
+
+Next write the reverse multiplier as
+\[
+                  C_v^*=b(v)\prod_{j=k}^H (1+e_j).
+\]
+The factor at $k$ is $\phi'(G_k(u_v))$, so
+$|e_k|\le R_k^2$ by \eqref{eq:local} and
+\eqref{eq:event}. At $j>k$ divide the relevant
+derivative of $h_j$ by its corresponding slope
+$b_{j,i}$. The second derivative of $h_j$ vanishes
+at zero, hence
+\[
+  |e_j|\le C \sigma^2 M_j^2 R_{j-1}^2
+                                    \le(C_A\sigma^2)^j .
+\]
+The product is bounded in absolute value by two.
+Expand it as $1+\sum_{j=k}^H e_j\prod_{l=k}^{j-1}(1+e_l)$.
+The term indexed by $j$ has magnitude at most
+$(C_A\sigma^2)^j$ and depends only on bits of the
+subtree at level $j$ on the path. This last point
+avoids paying an inverse correlation from the entire
+path. In the expectation against $f$ we gain
+$\rho^{H-j}$ by \eqref{eq:cond}. Since
+$|K(x,u_v)|\le C R_{k-1}$, the total relative error
+from the derivative product is bounded by
+\[
+ \sum_{j=k}^H(C_A\sigma^2)^j
+                      \rho^{k-1-j}R_{k-1}/c_{k-1}
+                  \le \sum_{j=k}^H(C'_A\sigma^2)^j .
+\]
+Here $R_{k-1}/c_{k-1}\le 2(A^2/\rho)^{k-1}$.
+
+Finally the relative contribution of $F_*$ with
+the full product and kernel is at most
+\[
+                \frac{C R_H R_{k-1}}
+                     {\rho^{H-k+1}c_{k-1}}\le(C_A\sigma)^H .
+\]
+The three bounds together are at most $1/4$ by
+taking the fixed gain sufficiently small.
+\end{proof}
+
+The test argument $x$ in this lemma consists of
+three signs. At the time the gradient is computed,
+the block will usually be receiving much smaller
+inputs. The estimate predicts how the updated block
+will act when the layers below it have also updated.
+In particular the common vote in \eqref{eq:votes}
+has magnitude at least one on every such $x$.

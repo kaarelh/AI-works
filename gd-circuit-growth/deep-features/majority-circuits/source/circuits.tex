@@ -1,0 +1,169 @@
+\section{Why a bounded number of degrees determine the label}
+\label{sec:circuit}
+
+For a majority of $k$ independent signs, $k$ odd, the
+coefficient on any specified set of $j$ inputs is zero
+for even $j$. For odd $j$ it is
+\begin{equation}\label{eq:maj}
+ a_j(k)=a_1(k)\,
+       \frac{(-1)^{(j-1)/2}(j-2)!!}
+                   {(k-2)(k-4)\cdots(k-j+1)},\qquad
+ a_1(k)=2^{1-k}\binom{k-1}{(k-1)/2}.
+\end{equation}
+Use the empty ratio one at $j=1$. Indeed differentiating
+in one included bit by half the difference gives the
+indicator that the other $k-1$ signs sum to zero.
+Conditional on that event the expected product of
+$2s$ distinct signs is $-(2s-1)/(k-2s)$ times the one
+for $2s-2$ signs, by multiplying the zero sum by a
+product of $2s-1$ signs and taking expectations.
+Importantly, the ratio $a_j(k)/a_1(k)$ is a rational
+function of $k$ with no pole at \emph{any} odd positive
+$k$, even if $j>k$. Terms selecting more votes than
+available are zero by the empty sum convention.
+
+\paragraph{Lists and counts.}
+It is useful to package the degree sums into the polynomial
+\[
+                \mathcal N_z f(x)=\sum_{j=0}^d z^j f_j(x).
+\]
+This operation is linear and multiplicative on products
+on disjoint input sets. For a majority of votes
+$g_i$ with disjoint inputs, the list is obtained by
+substituting $\mathcal N_z g_i(x)$ into the multilinear
+polynomial for the majority. Each substituted polynomial
+has zero constant term. A vote has only finitely many
+types, including its truth table on its ordered inputs
+and the input pattern on which we evaluate it. Thus
+the resulting list depends only on the number of votes
+of each type. Combining a bounded number of these
+majorities still gives only polynomially many possible
+lists.
+
+For one such majority normalize the list by dividing by
+$a_1(k)$. For fixed degree $j$ its normalized entry is
+a rational function of the counts with rational coefficients,
+whose denominators do not vanish for odd $k$.
+Indeed at most $j$ votes can be selected since each
+supplies at least one degree. For any fixed selections
+of counts by type, multiply the ratio in \eqref{eq:maj}
+for the number selected by the appropriate binomial
+coefficients in the counts and the product of the local
+polynomials. The binomial coefficients with fixed lower
+index are polynomials of the upper index, including when
+too few votes of that type are available.
+
+\paragraph{An extension of the circuit class.}
+The proof below covers a larger family. Take a signed
+Boolean function represented by a bounded number of
+summands. Each summand is a fixed real coefficient times
+a product of a bounded number of majorities and an
+optional Boolean factor on a bounded number of other
+bits. Require that all coefficients are from a fixed
+finite set. Different summands can have completely
+different groupings. Within one product make the
+following allowances.
+\begin{itemize}
+\item A bounded number of additional constant votes are
+allowed in each majority, whose total number of votes
+is still odd. This permits fixed shifts of the threshold
+and fixed tie conventions.
+\item Divide the raw inputs for the nonconstant votes
+into disjoint blocks of bounded size. Each block can
+supply several votes, even to different majorities,
+provided the votes within that block are jointly
+independent fair signs on uniform bits. The optional
+Boolean factor uses bits separate from those blocks.
+\end{itemize}
+For instance two votes on one block can be $x_1x_2$
+and $x_2x_3$. A bounded number of selector bits can
+even specify completely different circuits, by expanding
+over their possible values. Class $\mathcal C_{q,b}$
+is included by expanding its top gate in products of
+signs. The finite set of coefficients there consists
+of possible Fourier coefficients of that gate.
+
+Use one count for each type of block, including all local
+truth tables, routing to the numbered majorities and
+the pattern of raw signs. Each block has boundedly
+many outputs by independence. When a product of votes
+uses a nonempty subset in that block, apply $\mathcal N_z$
+to the entire local product. Its constant coefficient
+is zero by joint independence. Thus at fixed raw degree
+$j$ there are at most $j$ selected blocks, each with
+boundedly many selections. Choosing specified numbers
+of each selection within a type now gives a multinomial
+coefficient with boundedly many marked objects, again
+polynomial in the count. The constant slots introduce
+only boundedly many more choices. Hence dividing each
+summand without its scalar coefficient by the product
+of its $a_1(k)$ factors still gives a rational list
+entry at every fixed degree, with only the denominators
+described above. All finite discrete choices can be
+handled separately. The polynomial bound on the total
+number of lists also persists.
+
+\paragraph{One cutoff for all numbers of votes.}
+Write the unnormalized degree list of the whole rule as
+a linear combination of these normalized lists. Let
+$c$ be its vector of multipliers, including the products
+of $a_1(k)$. For two points let $v_j$ be the vector of
+differences of the normalized entries of degree $j$,
+so that
+\[
+                       \Delta f_j=v_j^\top c .
+\]
+The number $B$ of components is fixed. Regard $v_j$
+as a rational vector in formal count variables for
+the two points and the sizes of the majorities.
+Clear its denominators to get a polynomial vector $w_j$,
+using factors nonzero at every admissible integer
+assignment. The number of variables is finite and
+independent of $j,d$. This is where using odd total
+sizes in \eqref{eq:maj} matters.
+
+The polynomial ring over the rationals in these
+variables is Noetherian by the Hilbert basis
+theorem~\cite{hart}. Thus the submodule of its free
+module of rank $B$ generated by all the $w_j$ is
+generated by a finite initial segment $w_0,\ldots,w_J$.
+Equivalently the increasing chain of submodules generated
+by initial segments stabilizes. The module statement
+follows from the ideal statement by induction on $B$,
+projecting onto one coordinate and treating the kernel.
+After specializing the counts and undoing the denominators,
+every $v_j$ is in the real span of $v_0,\ldots,v_J$.
+This holds simultaneously for every degree, even those
+much larger than the number of votes. Maximize $J$
+over the finitely many choices of the discrete data.
+
+\paragraph{Why the gap is polynomial.}
+At a fixed degree through $J$ every entry of $v_j$
+is rational with numerator and denominator bounded
+by a polynomial in $d$. The counts are $O(d+1)$ and
+the rational expressions are fixed. The multipliers
+$c$ themselves can have very large denominators.
+We avoid bounding their cancellations directly.
+The vector $v_{\rm all}=\sum_{j=0}^d v_j$ is polynomially
+bounded because it is the difference of the two lists
+\emph{evaluated at $z=1$}, component by component.
+Each evaluation is a sign divided by a bounded product
+of $a_1(k)$, and $a_1(k)\asymp k^{-1/2}$ by Stirling.
+Choose an independent subset of the first $J+1$ vectors
+and a nonsingular square minor. Its nonzero rational
+determinant has inverse-polynomial magnitude or larger
+by the bounds on its denominators and the fixed size.
+Cramer's rule expresses $v_{\rm all}$ as a linear
+combination of that subset with polynomially bounded
+coefficients. Therefore
+\[
+              2=|\Delta f|\ \le\
+                    \poly(d)\max_{1\le j\le J}|\Delta f_j|
+\]
+whenever the answers differ, since $\Delta f_0=0$.
+This proves \eqref{eq:difference}. Applying
+Theorem~\ref{thm:profile} and Proposition~\ref{prop:learn}
+proves Theorem~\ref{thm:main}. Intersect the full-measure
+sets of variances for the countably many $q,b$. The same
+argument applies separately to each fixed choice of
+bounds and coefficient set in the extension.

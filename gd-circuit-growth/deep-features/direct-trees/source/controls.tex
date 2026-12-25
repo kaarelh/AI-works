@@ -1,0 +1,280 @@
+\section{Which distinctions appear in the hidden layers?}
+\label{sec:control}
+
+Keep the assumption $\|p\|_2\ge a_*>0$ and the horizon
+$S$. In this section take the common rate $\eta>0$ smaller
+than a constant depending on $a_*,H,S$ and the label bound.
+In particular \eqref{eq:nonzero} holds in the stated cases.
+
+Say that a sequence of input-noise-averaged queries
+$\bar q^t$ with data functions in $\bbK_t$ has
+\emph{complete increments} if for each $t$ and each nonzero
+$u\in\bbK'_t$,
+\[
+                \ip{\bar q^t}{u}_\Omega
+\]
+lies outside the closed span of the earlier columns in
+neuron $\LL$. In the exceptional case \eqref{eq:exception}
+we will also have $q^1=q^0$ on $\mathcal Z$. Consequently
+the new persistent Gaussian on the next matrix response,
+conditional on earlier variables, has full support in the
+allowed space. Its free part has support $\bbK'_t$ because
+its variance against a nonzero test in this space is the
+squared norm of the column after removing earlier columns.
+In the exceptional case the new Gaussian is zero on
+$\mathcal Z$ since that part of the query only uses earlier
+columns.
+
+In particular the list of pure persistent Gaussians from
+$J$ in \eqref{eq:memoryform} has joint support
+$\prod_{s\le t}\bbK_s$ with the sole constraint that in
+the exceptional case the first two signals must agree
+on $\mathcal Z$. To see this, subtract the initial signal
+on $\mathcal Z$ from the time-one signal, thus using
+$\bbK'_1$ for its free component. Every nonzero linear
+test on the resulting list has positive variance, by
+taking the latest time with nonzero coefficient and using
+complete increments. The support of a centered Gaussian
+in a separable Hilbert space is the orthogonal complement
+of the null space of its covariance. This follows by
+diagonalizing the covariance and using finite-dimensional
+Gaussian support with a tail of arbitrarily small expected
+squared norm.
+
+\begin{proposition}\label{prop:span}
+At every layer the sequences $\bar h_l^t$ and $\bar k_l^t$
+through time $S$ have complete increments. In particular
+at any $2\le t\le S$ the persistent features at time $t$
+alone have dense linear span in $\bbK_t$ when tested
+against neuron variables.
+\end{proposition}
+
+\begin{proof}
+We induct over time. At time zero
+$\bar h_1^0=\E_{Z_0}\phi(b_1+Z_0)$ is constant across data
+and nonzero on a positive-measure set of initial biases,
+which suffices for the trivial space of information.
+
+\paragraph{Propagation within a step.}
+If the property holds at $h_{l-1}$ through time $t$, the
+latest persistent Gaussian entering $z_l^t$ has full conditional
+support in $\bbK'_t$. The rest of $z_l^t$ is fixed as a
+function of input noise and data at a fixed persistent history.
+Contraction of $\bar h_l^t$ by a data test function in $\bbK'_t$
+cannot be measurable in that history unless the test is zero.
+Indeed, by continuity in the $\LL$ shift it would be constant
+on its entire support. Sending the shift to $+\infty$ or
+$-\infty$ on any measurable set in the free region, zero elsewhere,
+forces the test to have integral zero on that set. This proves the
+required assertion since old columns depend on that history.
+
+The same argument applies at $\bar k_H^t$ using $\phi'$, which
+is positive at zero shift for every finite preactivation and
+tends to zero as the shift tends to infinity. The readout is
+fixed before the call and nonzero with positive probability,
+since it begins Gaussian and changes by a bounded amount.
+At each preceding layer the fresh persistent reverse Gaussian
+has full conditional support in $\bbK'_t$, and its coefficient after averaging
+the derivative is strictly positive. Multiplication by such a
+bounded function has dense range by truncating where it is
+smaller than $1/j$, then letting $j\to\infty$. This proves the
+assertion all the way down to layer one. For the next time
+step it remains to show the increment property for $\bar h_1^{t+1}$.
+In particular the signals $g_0,\ldots,g_t$ of \eqref{eq:Mg}
+have the joint support described above, independently of
+the initial bias $b_1$.
+
+\paragraph{Possible trajectories at the first layer.}
+Write $Z$ for the weight-one list and fix the persistent
+variables. For $z_1^s=v_s+\xi_s\cdot Z$ from \eqref{eq:affine}
+put
+\[
+ A_s=P_0\phi'(z_1^s)>0,\quad
+ B_s=P_0[\phi'(z_1^s)M_s],\qquad
+ \lambda_s=\frac{P_0\phi''(z_1^s)}{A_s}.
+\]
+Use $C_s=\eta(A_s g_s+B_s)$ as a control. The equations
+\eqref{eq:updates} become
+\begin{align}
+  v_{s+1}&=v_s+\Pi(r_s C_s),\label{eq:vcontrol}\\
+  \xi_{s+1}&=\xi_s+\eta\,\E_{\Omega,Z'}[
+          Z r_s \phi'(z_1^s)M_s]
+             +\xi_s\,\E_\Omega[r_s\lambda_s(C_s-\eta B_s)] .
+                                                        \label{eq:scontrol}
+\end{align}
+Here $Z'$ denotes the whole input noise, of which $Z$ is a
+sublist. The vector expectation is taken coordinatewise in
+$\ell^2$, bounded by the scalar RMS by Bessel's inequality.
+For the last term use
+$P_0[Z_i\phi'(v_s+\xi_s\cdot Z)]=\,\xi_{s,i}P_0\phi''(v_s+\xi_s\cdot Z)$
+by Gaussian integration by parts.
+
+In the closure of possible histories we may prescribe $b_1$
+and every $C_s\in\bbK_s$ arbitrarily, subject only to
+$C_1=C_0$ on $\mathcal Z$ when $\mu=0$. Here and below this
+means closure for each finite list of $v_s,\xi_s$ in
+$L^2(\Omega)\times\ell^2$. To justify it, first the trajectory
+is continuous in finite lists of deterministic $g_s$ in
+their data $\LL$ norms and in the bias. Indeed the bounded
+activations change continuously in every finite $L^p$ over
+data and input noise under these variations, by
+\eqref{eq:affine} and convergence in probability. Thus
+\eqref{eq:Mg} varies continuously in $\LL$ by
+Lemma~\ref{lem:response}. Products of $\phi'$ with the signal
+are continuous in $\LL$ by boundedness and truncation.
+The same reasoning applies to \eqref{eq:vcontrol}--\eqref{eq:scontrol}
+for arbitrary controls since $|\lambda_s|\le2$ by
+$|\phi''|\le 2\phi'$. At a given step take
+$g_s=(C_s/\eta-B_s)/A_s$ on $A_s\ge1/j$ and zero otherwise.
+This approximates the desired control in $\LL$.
+Indeed $A_s>0$, and the quantities before choosing
+$g_s$ depend on data only through $\bbA_s$. This last
+property holds for actual histories by the measurability
+of the current fields in Section~\ref{sec:steps} and
+of the pure Gaussian signals. It extends by continuity
+and full support to all admissible deterministic histories,
+then by closure to the limiting ones. In the exceptional
+case at $s=1$ use the truncation only off $\mathcal Z$.
+On $\mathcal Z$ take $g_1=g_0$. There $C_1=C_0$ holds
+for the actual histories, hence by continuity for every
+admissible one.
+Induction using continuity, first approximating each fixed
+truncation and then removing it, proves the closure claim.
+
+\paragraph{The first update for centered labels.}
+Suppose $t=0$ and $\mu=0$. From Section~\ref{sec:steps},
+$\bar h_1^1$ has the form $\E_N\phi(b_1+p C_0+N)$
+with $N$ standard normal. If its contraction by
+$u\in\bbK'_1$ lay in the old column space, it would be
+a function of $b_1$ alone. Conditioning on $b_1$, the
+control $C_0$ has full support in $\R$ as $A_0>0$ and
+the pure Gaussian $g_0$ has positive variance. Thus by
+continuity the contraction is independent of $C_0$ for
+all $b_1,C_0$. Differentiating $j\ge1$ times at $C_0=0$
+gives
+\[
+        \E_\Omega[u p^j]\,\E_N\phi^{(j)}(b_1+N)=0 .
+\]
+These derivatives exist by subgaussianity of $p$ and
+bounded derivatives of tanh. For each $j$ the second
+factor is nonzero for some $b_1$, since the smoothed
+activation is bounded and nonconstant, hence cannot be
+a polynomial. It follows that $up=0$ by testing against
+exponentials of $p$ and Fourier uniqueness. Here $u$ is
+a function of $p$ and all exponential moments against
+$|up|$ are finite by Cauchy--Schwarz. Thus $u=0$ since
+it vanishes on $\mathcal Z$. This proves the exceptional
+increment property.
+
+\paragraph{All other updates.}
+Suppose now that the contraction of $\bar h_1^{t+1}$ with
+$u\in\bbK_{t+1}$ lay in the old column space. It would be
+measurable in the persistent history before the last
+reverse call. By the full conditional support, at almost
+every history it is independent of the free part
+of the last signal $g_t$ for all admissible choices. The earlier list $(b_1,g_0,\ldots,
+g_{t-1})$ has full support, the first-layer evolution is a
+function of this list and of $g_t$, and the contraction is
+continuous. Hence this independence holds at every admissible deterministic list. It extends to independence of the free part of
+the last control $C_t$ at every prescribed history of
+admissible controls.
+For the last assertion approximate the common earlier history
+in the closure argument and use the two desired last controls
+with separately chosen truncations.
+
+\paragraph{Why the contraction must vanish.}
+At a fixed history the last control increment $C_t\mapsto
+C_t+\alpha e_t$ for a scalar $\alpha$, using
+\eqref{eq:nonzero}, changes $v_{t+1}$ and
+$\xi_{t+1}$ affinely in $\alpha$, the latter with slope
+\[
+                    \xi_t\,\E_\Omega[r_t\lambda_t e_t].
+\]
+If this slope is nonzero, the two limits of the averaged
+activation as $\alpha\to\pm\infty$ are opposite functions.
+In fact the coefficient of $\alpha$ before tanh has
+nonzero Gaussian variance at each data point, so the
+limits exist by dominated convergence. Thus the contraction,
+which is independent of $\alpha$, vanishes.
+
+Consider any finite-dimensional list of directions in $b_1$
+and in the controls $C_s$, respecting the possible equality
+on $\mathcal Z$ and using directions with all finite moments.
+Include the initial bias direction as a separate parameter.
+In a neighborhood of zero in this list, $\xi_t$ is nonzero.
+Indeed it starts as a unit vector. At zero controls
+\eqref{eq:scontrol} and the uniform bound on $M_s$ give
+$\|\xi_{s+1}-\xi_s\|\le C\eta(1+\|\xi_s\|)$, so $\|\xi_t\|\ge1/2$
+for small enough $\eta$. The coefficients $\xi_s$ are smooth
+functions of these finitely many parameters near zero.
+For detail, $v_s$ is linear with all moments.
+The fields $z_1^s$ are smooth in every finite $L^p$ once
+$\xi_s$ is smooth, by the Gaussian moments. Composition by
+$\phi$ is smooth in these parameters by bounded derivatives
+and H\"older at sufficiently high moment orders.
+The same holds for $M_s$ by \eqref{eq:tame}. All derivatives
+of the ratio defining $\lambda_s$ as a function of
+$v_s,\|\xi_s\|$ are bounded on a bounded range of $\|\xi_s\|$,
+uniformly in $v_s$. Indeed $|\phi^{(j)}|\le C_j\phi'$ for
+$j\ge1$ by differentiation, and derivatives with respect
+to the noise scale can be transferred to extra derivatives
+of $\phi$ by Gaussian integration by parts, with polynomial
+factors of the scale. Thus the quotient rule cancels the
+powers of $A_s$ in the denominator. This proves smoothness
+by \eqref{eq:scontrol} and induction.
+
+At zero parameters $v_t=0$, and the derivative of
+$\E_\Omega[r_t\lambda_t e_t]$ in the bias direction is
+\[
+       \E_\Omega[r_t e_t]\,
+        \frac{\E\phi'''(\|\xi_t\|N)}
+             {\E\phi'(\|\xi_t\|N)}\ne0,\qquad N\sim N(0,1).
+\]
+Here $r_t$ is a fixed data function, independent of the
+chosen history, and $\lambda_t$ vanishes at $v_t=0$ for
+every noise scale. To see the nonvanishing of the numerator,
+for every odd $j$ and $\sigma\ge0$ one has
+\[
+ (-1)^{(j-1)/2}\E\phi^{(j)}(\sigma N)=
+ \frac1{2\pi}\int_{\R} t^{j-1}e^{-\sigma^2t^2/2}
+               \frac{\pi t}{\sinh(\pi t/2)}\,dt>0 .
+\]
+This follows from the Fourier transform of $\operatorname{sech}^2$
+by substituting $e^{2x}$ in the transform and using the beta
+integral. The derivative and \eqref{eq:nonzero} give a dense
+set of histories near zero with nonzero slope, by the mean
+value theorem in the bias direction. Therefore the contraction
+vanishes throughout a neighborhood by continuity.
+
+\paragraph{Recovering all moments.}
+Take a mixed derivative of the zero contraction of odd order
+$j$ at the origin in the chosen finite list of parameters.
+By \eqref{eq:vcontrol}, $v_{t+1}$ is linear. The averaged
+activation is
+$\E_N\phi(v_{t+1}+\|\xi_{t+1}\|N)$, an odd function of its
+first argument for every noise scale. The term with $j$
+derivatives on that first argument is a nonzero scalar,
+given by the last integral, times the product of the $j$
+chosen affine directions in $v_{t+1}$. All other terms
+are scalar multiples of products of fewer affine directions
+of odd total degree. Indeed the noise scale has no data
+dependence. Induction over odd orders gives orthogonality of
+$u$ to every such product. The constant direction from the
+bias includes even products too.
+
+These affine directions span a dense subspace of
+$\mzV_{t+1}$ by \eqref{eq:space} and \eqref{eq:vcontrol},
+and likewise by \eqref{eq:exception} when applicable.
+In that case the direction $p+\Pi r_1$ is obtained with
+$C_0=C_1=1$, and free changes to $C_1$ supported off
+$\mathcal Z$ supply the remaining directions. Bounded
+controls are dense in each allowed space.
+All directions and their limits in this space are
+subgaussian with $L^p$ norms bounded by $C\sqrt p$ times
+their $\LL$ norm, by the affine bound for $\Pi$.
+Consequently products converge in $\LL$ under approximation
+of any finite list of directions. Polynomials in the
+directions are dense in $\bbK_{t+1}$ by the exponential
+argument of Section~\ref{sec:limit}. Thus $u=0$, completing
+the induction.
+\end{proof}

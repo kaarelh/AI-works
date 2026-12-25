@@ -1,0 +1,90 @@
+\section{Examples and an extension}
+
+\paragraph{Ternary majority.}
+Each child has influence $1/2$. Thus at any fixed RMS
+error in $(0,1)$ a shallow network needs and can achieve
+$\exp(\Theta(d^{\log_3(3/2)}))$ variation. The exponent
+$\log_3(3/2)$ is approximately $0.369$. The elementary
+estimate by counting all subsets up to a Fourier degree
+cutoff would lose a logarithmic factor in the exponent.
+For a comparison with training, a network with local
+tables and learned routing recovers this entire tree
+from $O(d^{\log_3 4}\log d)$ random examples, including
+the unknown input orientations and groups~\cite{wiring}.
+
+\paragraph{A nearly linear power in the exponent.}
+Fix a large odd $q$, let $S$ be the sum of its input
+bits, and use the gate
+\[
+  g(x)=
+   \begin{cases}
+     \sg(S) & |S|\le\sqrt q,\\
+     \prod_{i=1}^q x_i & |S|>\sqrt q .
+   \end{cases}
+\]
+The event $|S|>2\sqrt q$ has constant positive probability
+as $q$ tends to infinity, and there every flip changes the
+gate. Hence $cq\le I\le q$. Also
+$a=\E[g(X)X_1]=\E[g(X)S]/q$ is of order $q^{-1/2}$.
+The central part of $\E[g S]$ is of order $\sqrt q$ by
+the central limit theorem. The tail part is $O(1)$ since
+its sum alternates and the binomial masses multiplied
+by the absolute sum are unimodal on each side with
+maximum $O(1)$ by the binomial ratio formula and Stirling.
+Thus $\log_q I\to1$ and $\log_q(a^{-2})\to1$.
+For any fixed $\xi>0$ we can take $q$ large enough that
+the variation bound exceeds $\exp(d^{1-\xi})$ and the
+sample bound from~\cite{wiring} is $O(d^{1+\xi})$ at
+fixed confidence. That learner uses $d^{O(q)}$ parameters.
+
+\begin{theorem}[Different gates at different levels]\label{thm:var}
+Let $q_l\ge2$ and let $g_l$ be a balanced gate of arity
+$q_l$ and total influence $I_l$ at level $l$ from the
+bottom. Use a fixed sequence of these levels up to $H$,
+with $d=\prod_{l=1}^H q_l$. Suppose the first gate has
+a coordinate of influence strictly between zero and one,
+and
+\begin{equation}\label{eq:product}
+                  \prod_{l\ge2} I_l/q_l>0.
+\end{equation}
+For every fixed $0<\eps<1$,
+$\log V_\eps(f)=\Theta(d)$. In fact there exists a fixed
+$c>0$ such that all $V(h)\le e^{cd}$ give MSE at least
+$1-o(1)$. These estimates are uniform over gate choices
+if the bottom coordinate influence is fixed, the arities
+are prescribed and the deficits $1-I_l/q_l$ have a
+common summable upper bound strictly below one at each level.
+\end{theorem}
+\begin{proof}
+Use the same choice of $X$ at the bottom as before, with
+coordinate influence $p$. Write $B_l=\prod_{j=l+1}^H q_j$
+for the number of level-$l$ gates, and $U_l$ for the fraction
+selected in the Fourier process. We have $U_H=1$.
+Conditional on the choices above level $l$,
+\[
+ \E[U_{l-1}\mid\text{above}]=(I_l/q_l)U_l,\qquad
+ \var(U_{l-1}\mid\text{above})\le(1-I_l/q_l)/B_l.
+\]
+Indeed each selected node contributes an independent
+fraction of its children in $[0,1]$ with mean $I_l/q_l$.
+Thus $\E U_1=\prod_{l=2}^H I_l/q_l$ stays bounded away
+from zero, and $\var(U_1)$ is at most
+$\sum_{l=2}^H(1-I_l/q_l)/B_l=o(1)$ by summability and
+$B_l\ge2^{H-l}$. The bottom marks then give
+$M=pB_1U_1+o_{\Pp}(d)$. Since $B_1=d/q_1$, some fixed
+$\rho>0$ has $\Pr(M>\rho d)\to1$. Lemma~\ref{lem:cut}
+with $r=\lfloor\rho d\rfloor$ gives the lower bound.
+Expanding all $2^d$ Fourier terms gives the upper bound.
+\end{proof}
+
+One sufficient condition for \eqref{eq:product} is that
+the gate at level $l$ differs from parity on a fraction
+$\delta_l$ of inputs with $\sum_l\delta_l<\infty$.
+Indeed each bit has influence at least $1-2\delta_l$ by
+the union bound applied before and after a flip. Each
+individual factor is positive by balance. For example,
+one can use ternary majority at the bottom and a parity
+with its two unanimous values reversed at increasing odd
+arities $q_l=2l+1$ above it. The lower bound concerns
+the full composed function, even though a parity on
+its own has a cheap shallow representation.

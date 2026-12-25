@@ -1,0 +1,77 @@
+\section{Polynomial resolution for a randomized kernel}
+
+We use two properties of $\mathcal K$. For any
+$\|h\|_\infty\le1$ and requested inverse-polynomial
+precision, $\mathcal K h$ is uniformly approximated
+to that precision by a bounded linear combination
+of $\Pi_j h$ through a fixed order $N$, uniformly
+in $v$. In the other direction, suppose the
+degree-$j$ component of $h$ differs by at least
+an inverse polynomial between two specified
+inputs at some bounded $j\ge1$. If $h$ and the
+two inputs are fixed before drawing $v$, then
+$\mathcal K h$ differs there by at least an
+inverse polynomial except with arbitrarily
+small inverse-polynomial probability. Thresholds
+can be uniform over polynomial lists of these
+tests by a union bound.
+
+We recall the argument of~\cite{vote} for clarity.
+With $t=x^\top z/d$ one has
+\[
+ K(x,z)=1+\frac1{64}
+ \left(\frac{v+t}{2}+
+          \frac{1+v}{4}\kappa\left(\frac{v+t}{1+v}\right)\right),
+ \qquad
+ \kappa(w)=\frac{\sqrt{1-w^2}+w(\pi-\arccos w)}{2\pi}.
+\]
+Indeed use $\phi(u)=(u+u_+)/2$ and integrate
+in polar coordinates. With Taylor coefficients
+$b_l(v)$ at zero in $t$, write
+\[
+ \mathcal K h(x)=\sum_{l=0}^N b_l(v)M_l(x)
+                           +O_N(d^{-(N+1)/2}),
+ \qquad M_l(x)=\E_z h(z)(x^\top z/d)^l.
+\]
+The remainder estimate follows from Taylor on
+$|t|\le1/2$ with $\E|t|^{N+1}=O_N(d^{-(N+1)/2})$
+and exponential tails. It holds also with any
+fixed number of derivatives in $v$. Near $t=1$
+use that $\kappa(1-u)$ is affine plus $u^{3/2}$
+times an analytic function, by integrating
+$\kappa''$ twice. Expanding powers of signs
+shows that $M_l$ is a linear combination of
+$\Pi_j h$ through degree $l$ with bounded
+coefficients and leading coefficient $l!/d^l$.
+This proves the first assertion.
+
+For the other direction difference at the specified
+pair, denoting differences by $\delta$. Some
+bounded-order $\delta M_l$ has at least inverse
+polynomial magnitude by triangular inversion.
+Also $\delta M_0=0$. Divide the expansion of
+$\delta\mathcal K h$ by $\max_{1\le l\le N}
+|\delta M_l|$, with $N$ large enough that the
+normalized remainder goes to zero with all fixed
+derivatives. The functions $b_1,\ldots,b_N$
+are linearly independent and analytic on a
+neighborhood of $[1,2]$. For $l\ge2$ they are
+nonzero multiples of $(1-w)^{l-1}\kappa^{(l)}(w)$
+at $w=v/(1+v)$. Continuing to $-1<w<1$, their
+orders of divergence at $-1$ are all distinct,
+whereas $b_1$ is bounded and not identically zero.
+By compactness of the normalized coefficients and
+the variance interval, some derivative through
+a fixed order $J\ge1$ has absolute value bounded
+below at every point. This persists for large
+$d$ with the remainder. By the next derivative
+bound we may partition into boundedly many
+intervals with a single such derivative on each.
+The set where the normalized magnitude is below
+$\xi$ has length $O(\xi^{1/J})$. For derivative
+order $r>0$ use $r+1$ points spaced by at least
+the set's length on the interval divided by $3r$,
+then the divided difference formula. For order
+zero the result is immediate. Taking $\xi$
+sufficiently small inverse polynomial gives
+the desired probability.

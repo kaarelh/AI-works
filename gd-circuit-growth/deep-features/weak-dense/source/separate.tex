@@ -1,0 +1,66 @@
+\section{One new distinction round per input update}\label{sec:sep}
+
+The scalar input score $w^\top u$ might seem to lose information
+by combining many conditional moments into one number. Two
+trainable biases allow us to prove a generic separation property
+for any fixed truth table.
+
+\begin{lemma}\label{lem:distinction}
+For almost every first-stage bias schedule, at time $t=H-1+j$
+the scalar score separates exactly the classes in $\PP_j$ for
+each $0\le j\le J$. At the final such time the top hidden
+feature vectors as functions of $A$ are linearly independent
+across those classes.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:path} starts the induction at $j=0$.
+At time $H-1$ the next change of $w$ is a nonzero multiple
+of $\E[YU]$, giving precisely the first split.
+
+At $t=H-1+j$, $1\le j<J$, the score and all the parameters
+except the two biases $b,c$ have been determined without using
+the two bias rates from the step into time $t$. Hold this
+history fixed. The two new rates let $b,c$ vary independently
+over nonempty intervals by Lemma~\ref{lem:path}. Put
+\[
+       L(s)=M_t(Q_q(s)),\qquad D(s)=L'(s).
+\]
+These functions are independent of $b,c$, and are real analytic.
+The derivative $D$ is strictly positive and integrable since $L$
+is increasing and bounded. Also $D$ tends to zero at both ends
+by boundedness of $M_t'$ and decay of $Q_q'$.
+
+For a pair of points of difference $z$ in the $k$-cube,
+write $s_C$ for the current common score on $C\in\PP_j$.
+By the induction hypothesis these numbers are distinct. After
+the next simultaneous update the score gap is
+\begin{equation}\label{eq:gap}
+ w^\top z+\eta\sum_{C\in\PP_j}
+   D(b+s_C)\,\ip{z}{u_C-\big(c+L(b+s_C)\big)v_C}.
+\end{equation}
+If $w^\top z\ne0$ this is not identically zero in $b,c$,
+by letting $b\to+\infty$. Otherwise, the coefficient of $c$
+is a sum of translates of $D$. These translates are linearly
+independent. Taking Fourier transforms, $\widehat D$ is
+nonzero in a neighborhood of zero since $\int D>0$.
+A linear combination of exponentials with distinct frequencies
+cannot vanish there unless all coefficients are zero, by the
+Vandermonde determinant. Thus if any $\ip{z}{v_C}\ne0$ the gap
+is not identically zero. If they all vanish, the same argument
+applies to the $\ip{z}{u_C}$ terms. A nonzero real analytic
+function vanishes on a null set, so almost surely the gap is
+nonzero in exactly the cases prescribed by~\eqref{eq:split} and
+the existing partition.
+
+This proves the induction by conditioning on earlier rates.
+There are only finitely many steps, pairs and truth tables.
+The preactivations prior to the top layer transmit distinct
+scores to distinct last-layer inputs by strict monotonicity
+at time $T$. The final claim follows from the exponential-tail
+argument above.
+\end{proof}
+
+All these statements are about the limiting dynamics. In particular
+a first-layer \emph{individual} neuron still retains an irrelevant
+random direction. Its average over this direction is strictly
+monotone in the learned score.

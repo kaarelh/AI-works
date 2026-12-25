@@ -1,0 +1,122 @@
+\section{Correlated copies of an input}\label{sec:replicas}
+
+\paragraph{A simultaneous coupling.}
+Choose a countable dense set $\mathcal I$ of unit vectors in
+$\ell^2$ with finite support. Enlarge it countably so that
+for every $e\in\mathcal I$, every $\rho=0,1/2,1/3,\ldots$,
+and infinitely many mutually orthogonal unit vectors $e_j'$
+orthogonal to $e$, it contains
+\begin{equation}\label{eq:copies}
+                  e_j=\rho e+\sqrt{1-\rho^2}\,e_j'.
+\end{equation}
+For example start with normalized rational vectors and repeat
+these enlargements countably many times. To copy $e$ assign the
+neuron variables with the same persistent part and separate
+input noises. Matching coordinates of weight $j$ have covariance
+$\langle e,e'\rangle^j$ between copies $e,e'$. This is a valid
+joint Gaussian law by the Gram matrix of the tensor powers
+$e^{\otimes j}$. Use independent Gaussian families for distinct
+coordinates and independent rows. In the finite network the
+vectors of initial $Z_0$ entries provide corresponding copies
+$Z_e\in\R^m$ of the auxiliary input. For each limiting array $u$
+write $[u]_e$ for the row evaluations in copy $e$, including
+the shared persistent variables. For arrays without input noise
+drop the subscript.
+
+\begin{lemma}[One matrix, all copies]\label{lem:all}
+There is a coupling of these row evaluations with the finite
+Gaussian matrices such that for every fixed $e$ and every
+matrix call, the actual matrix or its transpose on the
+evaluated limiting query agrees up to $o_{\Pr}(1)$ in joint
+row and data RMS with the evaluated limiting response.
+The initial parameters and all the finite auxiliary inputs
+$Z_e$ have their prescribed joint law. In particular the
+$Z_e$ family is independent of the finite network parameters
+at initialization.
+\end{lemma}
+\begin{proof}
+At a layer, a degree-$j$ function $v$ evaluated on the
+representative neuron variables of copy $e$ can be identified
+isometrically with $v\otimes e^{\otimes j}$. Indeed, by
+the Hermite cross moment, the inner product with a degree-$k$
+function $w$ on copy $e'$ is zero for $k\ne j$ and otherwise
+equals $\ip{v}{w}\ip{e}{e'}^j$. This extends linearly to an
+isometry of the closed spans, with $e^{\otimes0}=1$.
+Write $L_j$ for the closed span of the $e^{\otimes j}$.
+
+Apply Lemma~\ref{lem:couple} on the joint space of copies.
+At each call simultaneously expose the query for each degree
+and each copy \emph{separately}, whether or not the learner
+could isolate these components. This is one query by taking
+a Hilbert direct sum of copies of the data space with positive
+summable weights. The enlarged column increment is the
+orthogonal sum over $j$ of $E_{+,j}\otimes L_j$, where
+$E_{+,j}$ is the increment in degree $j$. Inductively the
+known responses are the degree-specific ones tensored with
+the identity on $L_j$. The transpose term in
+\eqref{eq:operator} has the same form, by the Hilbert adjoint
+on this product. For the fresh isometry take the Gaussian list
+in degree $j$ with its copies indexed by $e$. In an orthonormal
+basis of $L_j$ it is a list of independent standard Gaussians
+by the covariance prescription. This proves the tensor form
+of the new responses and shows that their evaluations coincide
+with our degree-by-degree construction. Initial input noises
+are among the independent variables available before all
+calls, so the independence assertion follows as well.
+
+For a fixed copy and a finite number of degrees, the convergence
+in Lemma~\ref{lem:couple} applies to each component, since each
+has positive weight in the enlarged call. Then remove the degree
+cutoff. The expected sampled squared RMS of each tail is its
+$\LL$ squared norm. The limiting response operators have a
+common bound over degrees, and the actual matrix norm is
+bounded in probability. This proves the lemma.
+\end{proof}
+
+\paragraph{Recovering the two averages.}
+At the finite auxiliary network fix $e$ and write an array
+as $u_m(X,Z_e)$, with randomness in its weights independent
+of the $Z$ family. Suppose for each fixed $e$ the array agrees
+in joint row and data RMS, up to $o_{\Pr}(1)$, with $[u]_e$.
+Assume the finite conditional second moment in the same norm,
+integrating $Z_e$ at fixed weights, is bounded in probability.
+
+\begin{lemma}[Two projections]\label{lem:proj}
+Under these assumptions, the finite average $\E_Z u_m(X,Z)$
+agrees in RMS in probability with $[\bar u]$. The ordinary
+degree-one projection in $Z$ of $u_m$, evaluated on $Z_e$,
+agrees with $[P_1u]_e$, where $P_1$ is the \emph{weighted}
+projection of Section~\ref{sec:dynamics}.
+\end{lemma}
+\begin{proof}
+Let $T_\rho$ denote the conditional average on a copy related
+by \eqref{eq:copies}, given the original copy, in the finite
+network. The formula $T_\rho=\sum_{j\ge0}\rho^j P_j^{\rm fin}$
+uses the ordinary Hermite degree. For the limiting variables
+the corresponding conditional expectation, keeping persistent
+variables and noise in the original copy, is
+$\sum_{j\ge0}\rho^j P_j$ by the covariance rule.
+For each fixed $\rho$ the two averages agree up to vanishing
+RMS in probability. Indeed, use the first $J$ copies
+in \eqref{eq:copies} to estimate both averages.
+Each estimate has mean squared error bounded by its second
+moment divided by $J$ by conditional independence. On the
+finite side condition on the weights and use the bound in
+probability on the second moment. On the limiting side take
+the ordinary expectation of the sampled row norm. The two
+estimates need not be independent of each other. For fixed
+$J$ their difference vanishes by assumption, and we then let
+$J$ increase. The $\rho=0$ case proves the first assertion.
+For $\rho>0$ use $(T_\rho-T_0)/\rho$. Its operator norm
+difference from the projection of degree one is at most
+$\rho$ by the Hermite series, both with ordinary degree and
+with weighted degree. Letting $\rho\downarrow0$ proves the
+second assertion.
+\end{proof}
+
+The first assertion also applies to arrays with two row
+indices from distinct layers, in the Hilbert--Schmidt
+normalization for outer products. The copy noises of these
+two layers are independent on the limiting side. Consequently
+the average of a limiting outer product in this calculation
+is the outer product of the two noise averages.

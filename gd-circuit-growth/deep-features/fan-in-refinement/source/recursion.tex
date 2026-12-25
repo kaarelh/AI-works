@@ -1,0 +1,99 @@
+\section{The finite-width reference trajectory}\label{sec:reference}
+
+Use the same Gaussian initialization as in the network.
+From here through Section~\ref{sec:tails}, all subsequent
+quantities are for the following population calculation.
+Start with the observation \eqref{eq:star} and its transpose
+products. At time one set
+\[
+          C_{1,1}=K_{1,\seed}w^\top,\qquad
+          c_{j,1}=0,\qquad W_{j,1}=W_j^0\quad (j\ge2).
+\]
+Keep $a=a^0$ fixed. Take $A,h,D,g,K$ as in the normalized
+dynamics. For times $1\le t<N$ use the updates
+\begin{align}
+  C_{1,t+1}&=C_{1,t}+\E[Y K_{1,t}z^\top],\nonumber\\
+  c_{j,t+1}&=c_{j,t}+\E[Y K_{j,t}],\qquad
+  W_{j,t+1}=W_{j,t}+
+       \tau\E[Y K_{j,t} h_{j-1,t}^\top/\sqrt m]\quad(j\ge2).
+                                                          \label{eq:ref}
+\end{align}
+Compute also the backward columns at $t=N$ for convenience.
+This reference has no sample dependence.
+At time one $A_{1,1}(x)=\mu\zeta(x)K_{1,\seed}$.
+Subsequently all columns at time $t$ are constant on $\PP_t$,
+since
+\begin{equation}\label{eq:bottom}
+      A_{1,t+1}(x)=A_{1,t}(x)+
+             \sum_{C\in\PP_t}q_{t,C}(x)K_{1,t,C},
+\end{equation}
+where the extra subscript indicates the part of the column.
+Write $p_{t,C}=\E[Y\ind_C]$. In \eqref{eq:ref} at layers
+$j\ge2$ the averages are sums over the parts with coefficients
+$p_{t,C}$.
+
+With high probability the RMS norms of all columns and
+$\|W_{j,t}/\sqrt m\|_{\op}$ for $j\ge2$ are polynomially bounded.
+At initialization use Gaussian bounds. In the reference each
+score list has $\ell^1$ norm at most $1+k^B$, since the
+partitions depend only on the relevant coordinates.
+Also $\sum_C|p_{t,C}|\le1$. An induction using
+\eqref{eq:bottom}, \eqref{eq:ref} and the fixed numbers
+of layers and steps proves the bounds. In particular
+the operator norm of an increment divided by $\sqrt m$
+is bounded by its RMS row norm.
+
+\paragraph{A property of the score lists.}
+For $t\ge1$ and $x,x'$ in different parts of $\PP_{t+1}$,
+the two-column matrix $[q_t(x),q_t(x')]$ has smallest
+singular value at least an inverse polynomial. Each single
+list has length at least an inverse polynomial as well.
+
+To see this, summing over descendants recovers any earlier
+list from the current one, with operator norm at most
+$\sqrt{|\PP_t|}$. The first splitting time therefore gives
+$\|q_t(x)-q_t(x')\|\ge k^{-B}/\sqrt{|\PP_t|}$.
+Let $\zeta_C$ be the common sign of $\zeta$ on part $C$.
+We also have
+\begin{equation}\label{eq:sums}
+   \sum_C q_{t,C}(x)=\mu\zeta(x),\qquad
+   \sum_C\zeta_C q_{t,C}(x)=\E[Y\zeta(X)z(X)^\top z(x)]
+                                               \ge\mu/2
+\end{equation}
+by \eqref{eq:anchor}. For any real $r$,
+$\|q_t(x)-r q_t(x')\|$ is bounded below by an inverse polynomial.
+For $r<0$ use the second sum. For $r\ge0$ use the first,
+which suffices for opposite signs and controls $|1-r|$ for
+equal signs. In the latter case use
+\[
+ \|q_t(x)-q_t(x')\|\le\|q_t(x)-r q_t(x')\|
+                                     +|1-r|\,\|q_t(x')\|.
+\]
+Interchange the two lists if necessary to normalize a linear
+combination by its largest coefficient. This proves the claim.
+
+\paragraph{What must be controlled.}
+Our main estimates for this calculation are as follows.
+All Gram matrices use $\ip{\cdot}{\cdot}$. Lists have a single
+column for each part at each indicated time.
+\begin{proposition}\label{prop:reference}
+With high probability the following hold with inverse-polynomial
+lower bounds independent of any desired error tolerance.
+\begin{enumerate}
+\item In each layer, each $h_{j,t,C}$, $1\le t\le N$,
+has inverse-polynomial RMS distance from the span of all
+earlier $h$ columns there, including $h_{j,\seed}$.
+The same holds for all Euclidean unit combinations of any
+two different codes at the same time.
+\item The Gram of all $K_j$ columns in each layer, including
+$K_{j,\seed}$, has least eigenvalue at least an inverse polynomial.
+So does the Gram of all $h_L$ columns at times $1,\ldots,N$.
+\item For any prescribed inverse-polynomial fraction, some
+inverse-polynomial band about zero contains at most that
+fraction of the entries of every $A_{j,t,C}$.
+\end{enumerate}
+\end{proposition}
+The first assertion concerns new directions relative to the
+entire past. We require full Gram bounds only for backward
+columns and last-layer activations. The intermediate activations
+can have poorly conditioned Gram matrices.

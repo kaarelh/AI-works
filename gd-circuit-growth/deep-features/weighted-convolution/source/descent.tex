@@ -1,0 +1,121 @@
+\section{Descent on every step}\label{sec:descent}
+
+Here we check that the preceding dynamics are compatible
+with descent of both losses, including during transitions
+between levels. All estimates refer to the state before an
+update. Let $\theta$ denote the full vector of parameters
+and use the Euclidean norm on this vector.
+
+\paragraph{A local smoothness estimate.}
+In the ball of radius $\sqrt\eta$ about $\theta$ we claim
+\begin{equation}\label{eq:smooth}
+  \sqrt\eta\|\nabla F(x)\|\le d^{-30},
+     \qquad \eta\|\nabla^2 F(x)\|_{\op}\le d^{-30}
+                                       \quad\text{for every }x.
+\end{equation}
+Take any direction of length $\sqrt\eta$ in parameter space.
+For the moment hold the inputs to each block fixed.
+At bottom sites the first and second directional derivatives
+of the local scalar output are at most $q^{-95}$ in magnitude.
+Indeed a readout perturbation costs at most
+$s\sqrt{\eta M_{\rm b}}=s$, and perturbing $W$ carries a
+factor $\sqrt\eta$ multiplying a bounded input and readout
+norm. Twice differentiating gives the same bound by bounded
+first and second derivatives of tanh.
+
+At upper sites the first and second directional derivatives,
+including one mixed parameter and input derivative, are
+bounded by $d^{-400}$. The change of the local preactivation
+map $Z$ in $C^2$ throughout the ball is also at most
+$d^{-400}$. For these estimates the term from the readout is
+bounded in $C^2$ by $C\sqrt{\eta M_p}$ times a polynomial in
+$q$, by the normalized feature bounds of
+Section~\ref{sec:finite}. Terms differentiating a matrix row
+are bounded using $\max_i\|W_i\|\le 2 M_p^{1/16}$ and
+$\|a\|\le3$, as in that section: one matrix direction
+costs at most $C q^2 M_p^{1/8}\sqrt\eta$ in $C^2$ for $Z$.
+For two matrix directions at fixed input use the product of
+the row changes and bounded $\phi''$, costing $O(q\eta)$.
+These bounds suffice because $M_p/M_{\rm b}\le q^{-1000q}$
+and $\eta=1/M_{\rm b}$. Composition with the scalar tanh
+adds only polynomial factors in $q$, using the established
+bounds on the first two input derivatives of $Z$.
+Second input partials of the scalar site map are bounded
+by $q^{10}$ throughout the ball.
+
+On early levels every first input partial of the scalar
+output is bounded by $q^{-90}$, and on the active level by
+$q^4$. On learned upper levels the $q^{-90}$ bound continues
+to hold if child outputs have changed by at most $q^{-70}$
+from their current values. Indeed each signed preactivation
+remains at least $63\log q$, using its initial margin at
+this step, the $C^2$ change estimate and the input derivative
+bound on $Z$. Let $D_p^*,E_p^*$ bound the first and second
+directional derivatives of the full site outputs at level
+$p$, now allowing their inputs to change. From the bottom
+up use
+\begin{align*}
+    D_p^*&\le d^{-400}+q b_p D_{p+1}^*,\\
+    E_p^*&\le d^{-390}+q b_p E_{p+1}^*
+                       +q^{12}(D_{p+1}^*)^2 ,
+\end{align*}
+where $b_p=q^{-90}$ except on at most one level with
+$b_p=q^4$. The mixed terms in the second line can use
+$D_{p+1}^*\le1$. Starting at $q^{-95}$ at the bottom,
+the first recurrence stays below $q^{-70}$ everywhere.
+Integration along line segments from the center therefore
+justifies the bound on changes in child outputs at each
+successive level. More explicitly,
+\[
+      D_p^*\le q^{-80(q-p)}+d^{-380}
+\]
+since only one factor $q^5$ can occur and all others
+are $q^{-89}$. The second recurrence then gives
+$E_0^*\le d^{-30}$ as well: terms from level $p$
+carry a factor at most $q^{94-89p}$ on reaching the root,
+and the quadratic forcing there is at most
+$2q^{12}(q^{-160(q-p-1)}+d^{-760})$. Summing proves
+\eqref{eq:smooth} for all directions.
+
+\paragraph{The gradient is detectable.}
+At each actual state before $T$,
+\begin{equation}\label{eq:lowergradient}
+                       \sqrt\eta\|\nabla\LL\|\ge d^{-C_A}
+\end{equation}
+for a fixed $C_A$. In the bottom stage take a bottom
+block. Its $D_v(1)$ is bounded below by an inverse polynomial
+and $u=\min_i z_i$ is at most $C_A\log d$. Thus $L_v$
+in \eqref{eq:min} is at least inverse polynomial.
+The same calculation for one population step gives such
+a lower bound on the increase of a current minimum score.
+At any later stage take the active upper block. Its $H_p^*$
+is bounded below by an inverse polynomial using the
+margin-one patterns, $a\le C_A\log d$ and the active
+bounds on $D_v$ or the root formula. Thus a population
+step changes its radial coefficient by at least an inverse
+polynomial by \eqref{eq:radial}.
+
+Each of these observed local changes is at most
+a polynomial times $\sqrt\eta\|\nabla\LL\|$. Indeed
+the population step is in the stated ball by
+\eqref{eq:smooth} and the bounded residual. The local
+quantities have directional derivatives bounded by
+a polynomial in directions of size $\sqrt\eta$, by the
+same local calculation, or directly from $w=sW^\top a$.
+This proves \eqref{eq:lowergradient}. The exponent in this
+lower bound uses only the fixed polynomial time, the initial
+signal bounds and the logarithmic score bounds. We may take
+the negligible precision in Lemma~\ref{lem:finite} finer
+than this power throughout.
+
+\paragraph{Changing the losses.}
+By \eqref{eq:smooth} and $|F-f|\le2$, both losses have
+Hessian norm at most $1/(4\eta)$ throughout this ball.
+The empirical step stays within it. Write
+$g=\sqrt\eta\nabla\LL$ and
+$\wh g=\sqrt\eta\nabla\wh\LL$. By
+\eqref{eq:lowergradient} and Lemma~\ref{lem:finite},
+$\|g-\wh g\|\le\|\wh g\|/4$ and $\wh g\ne0$.
+The population loss change is at most
+$-\ip{g}{\wh g}+\|\wh g\|^2/8<0$ by Taylor's theorem.
+Replacing $g$ by $\wh g$ gives strict empirical descent too.

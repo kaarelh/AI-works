@@ -1,0 +1,129 @@
+\section{Initial filters and reverse signals}\label{sec:features}
+
+A superscript zero denotes initialization.
+At each node define a reverse vector by
+\[
+      B_{\rm root}=a^0,\qquad
+      B_v=(W_{wv}^0)^\top B_w
+\]
+when $w$ is the parent of an internal node $v$.
+Let $\sigma_v=\sgn B_v$ coordinatewise.
+For a sign input $u=(u_1,\ldots,u_{q_l})$ at node
+$v$, numbered in child order, take ideal child vectors
+$u_i\sigma_i$ where $\sigma_i$ denotes the corresponding
+child's channel signs, or one at a leaf.
+Let $r_v(u)$ be the final wide feature $R_{v,D_l}$
+using these ideal child vectors and the initial filters.
+Write
+\[
+              K_v(u,t)=r_v(u)^\top r_v(t)/M_l .
+\]
+Conditional on all the $W^0,a^0$, the ideal signs are
+fixed, and each node has its own independent Gaussian
+filters. Oddness gives $r_v(-u)=-r_v(u)$.
+
+\begin{lemma}\label{lem:features}
+One can choose fixed $G,c_1,c_2$ such that with probability
+tending to one all of the following hold simultaneously.
+\begin{enumerate}
+\item Every coordinate of every $B_v$ has magnitude
+at least $R^{-5}$, and $m^{-1}\sum_i |a_i^0|=1+o(1)$.
+\item For $q=q_l$ and all patterns at every node of that
+level,
+\begin{equation}\label{eq:kernel}
+ K_v(u,u)\ge1/3,\qquad
+       |K_v(u,t)|\le 2^{-q-6}\qquad(t\ne\pm u).
+\end{equation}
+\item The $W^0$ matrices have bounded operator norm,
+as do all square $U^0$ matrices. The rectangular first
+$U^0$ matrix at a node has operator norm at most
+$C\sqrt{M_l}$, and $\|A_v^0\|_{\op}\le C R^{-B}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Along each reverse path the ratio of child to parent
+Euclidean norm is distributed as
+$q_l^{-1/2}\sqrt{\chi_m^2/m}$ at an edge from level $l$.
+This follows by conditioning on the incoming vector.
+All the random factors $\sqrt{\chi_m^2/m}$ on all edges
+are within $1/\log(2d)$ of one with high probability
+by chi-squared tails and the width assumption. Thus
+all reverse norms are at least $c\sqrt{m/d}$ since
+$L\le\log_2 d$. Conditional on a parent of this size,
+each new coordinate has normal standard deviation at
+least $c/\sqrt{d q_l}\ge c/d$. A small interval estimate
+and a union bound over at most $dm$ coordinates prove
+the first assertion, including the root by its normal
+law and the law of large numbers. The matrix bounds
+follow by nets of mesh $1/4$ on the two unit spheres
+and Gaussian tails. For instance a matrix with $p$
+rows and $s$ columns and entry variance $1/s$ has
+operator norm at most $C(1+\sqrt{p/s})$ except with
+probability $\exp(-c(p+s))$. There are only
+polynomially many matrices and all have a dimension
+at least $m$.
+
+\paragraph{The deterministic kernel.}
+For a fixed node let $Q_r$ be the empirical Gram
+matrix of the ideal vectors at wide layer $r$, divided
+by $M_l$. Start at $Q_0(u,t)=u^\top t/q$.
+The conditional mean given earlier layers is
+\[
+  \mathcal D(Q_{r-1})(u,t)=
+     \E[\phi(GZ_u)\phi(GZ_t)],\qquad Z\sim N(0,Q_{r-1}).
+\]
+Indeed a Gaussian row sees exactly this covariance,
+including at layer one where each child vector has
+entries given by its fixed signs times its bit.
+Consider first iterating $\mathcal D$ deterministically.
+The common diagonal stays in $[1/2,1]$ by taking $G$
+large enough that $\E\phi(GN/\sqrt 2)^2\ge1/2$ for a
+standard normal $N$ and using monotonicity in the scale.
+
+For two entries with correlation $z$, the new correlation
+is $\sum_{j\text{ odd}}p_j z^j$, with $p_j\ge0$ summing
+to one. Indeed expand $\phi(sN)$ in orthonormal
+Hermite polynomials with $G/\sqrt2\le s\le G$.
+For correlated standard normals the cross inner product
+is zero between different degrees and $z^j$ at equal
+degree $j$, by the exponential generating function.
+Take $p_j$ proportional to the squared coefficients.
+Moreover
+\[
+       p_1=\frac{(\E N\phi(sN))^2}{\E\phi(sN)^2}
+                  \le\kappa<1
+\]
+uniformly by continuity, compactness and strict
+Cauchy--Schwarz. Thus a correlation magnitude $t$
+decreases to at most $t[\kappa+(1-\kappa)t^2]$.
+Starting at most $1-2/q$, the distance from one
+increases by a constant factor at each step down to
+$t\le1/2$. From there the magnitude decreases
+geometrically. Consequently a sufficiently large
+$c_1$ gives off-diagonal magnitudes at most
+$2^{-q-8}$ after $D_l$ layers, except for antipodes.
+
+\paragraph{Finite width.}
+Each entry of $\mathcal D$ is Lipschitz in the three
+covariance entries it uses, with a constant depending
+only on $G$. For a proof interpolate linearly between
+the two covariance matrices. Differentiating the
+Gaussian expectation gives one half of the sum of
+the covariance increments times the expectations of
+the second partial derivatives. This follows by two
+integrations by parts in the Gaussian density.
+The derivatives are bounded, and a vanishing diagonal
+regularization handles singular covariances.
+Thus errors at each application of $\mathcal D$
+of at most $\exp(-C q)$ in maximum entry norm lead
+to final errors at most $2^{-q-8}$, for sufficiently
+large $C$, since $D_l=O(q)$.
+At each layer each entry averages $M_l$ independent
+bounded row products conditional on the previous
+layers, so the discrepancy from its conditional
+mean exceeds that tolerance with probability at most
+$2\exp(-c M_l\exp(-2Cq))$. Choose $c_2$ large and
+take a union bound over all pairs of patterns, layers
+and nodes. This proves \eqref{eq:kernel}.
+\end{proof}

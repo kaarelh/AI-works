@@ -1,0 +1,106 @@
+\section{Compiling the projections in both directions}
+
+At a specified tolerance call a separation
+appreciable if it is at least inverse polynomial.
+In each argument below, for every requested
+inverse-polynomial difference on the input side
+of an implication we obtain an inverse-polynomial
+difference on the output side. The polynomial
+can change. We will use a basic fact about finitely
+many vectors. Suppose values in $[-1,1]$ on
+the types differ by at most $\epsilon$ whenever
+vectors attached to those types differ by less
+than $\tau$ in maximum norm. Then the values are
+uniformly approximable within $\epsilon$ by a
+$2/\tau$-Lipschitz function of the vectors.
+Use the minimum extension from Section 1, with
+constant $2/\tau$. This works with a pseudometric
+in place of the vector distances too.
+
+\subsection{From a circuit to the network}
+
+At each round $j$ we claim that appreciable separation
+in any available circuit score forces appreciable
+$D_j$ separation, uniformly over types and scores,
+except on arbitrarily small inverse-polynomial
+probability in $v$. The first round follows from
+the kernel estimate with $h=Y$. Older scores persist
+by monotonicity. For a new score fix a pair of
+types separated in that score by $\tau$. Its
+weight $w$ has polynomial Lipschitz constant
+in the preceding scores. Partition types by
+connected components of edges on which all
+preceding scores differ by less than $u$, with
+$u$ sufficiently small inverse polynomial. Indeed,
+if the weight varies on each component by at most
+$\tau/(4d^l)$, replacing it by representative
+values preserves a gap at least $\tau/2$ in a
+score of degree $l$, since
+$\|\Pi_l h\|_\infty\le d^l\|h\|_\infty$.
+The component diameters are at most $Pu$ in
+score distance, so this is possible.
+
+For some component $C$, the same pair therefore
+has a gap at least $\tau/(2P)$ in $\Pi_l(\I_C Y)$
+or $\Pi_l\I_C$, as appropriate. The circuit,
+partition and tests are all fixed independently
+of $v$. By Section 3 the corresponding kernel
+score has an appreciable gap with high probability.
+Also the induction hypothesis at tolerance $u$
+gives appreciable $D_{j-1}$ distances across
+components. Thus one may use $\I_C$ times an
+inverse polynomial as a weight for $D_j$, and
+the desired implication follows. Choose the
+tolerances backwards over the fixed number of
+rounds and use a union bound over all pairs,
+scores and rounds. In particular no test used
+for the random variance estimate needs to
+be selected by observing that variance.
+
+The output function has polynomial Lipschitz
+constant in the scores. The implication just
+proved and the minimum extension give a polynomial
+Lipschitz comparator for $D_T$ to any prescribed
+inverse-polynomial uniform error. The training
+upper bound gives the forward implication in
+Theorem~\ref{main}.
+
+\subsection{From the network to a circuit}
+
+Fix $v$. Given an inverse-polynomial $\tau$,
+we build scores through round $j$ so that every
+pair with $D_j\ge\tau$ has appreciable separation
+in some score. For $j=1$ use the uniform
+finite-degree kernel approximation on $Y$.
+Constant terms give no separation. For $j>1$,
+choose one witnessing weight in the definition
+of $D_j$ for each such pair. We need at most
+$P^2$ weights. By induction we can make all of
+them available to accuracy $\tau/16$ as polynomially
+Lipschitz functions of preceding scores, using
+the induction at threshold $\tau/16$ and the
+minimum extension. The new weight functions
+take values in $[-1,1]$. Since $|K|\le5/4$
+the replacement preserves a kernel score
+gap at least $\tau/2$. Apply the finite-degree
+kernel approximation with error $\tau/8$.
+Some positive degree through a fixed cutoff
+has appreciable separation for the corresponding
+projection in \eqref{gate}. Include all those
+scores. The recursion has bounded depth so
+the maximum cutoff stays bounded and all sizes
+are polynomial.
+
+Apply this construction at the precision needed
+for the final Lipschitz comparator in the training
+lower bound. The minimum extension gives a circuit
+output uniformly close to that comparator. The
+existence of a successful network run intersecting
+the lower-bound event suffices, and a clipped
+output is at least as accurate in squared loss.
+For either direction these uniform errors can be
+taken smaller than $d^{-p}/10$ and the given MSE
+slack reduced by increasing the requested exponent.
+This proves Theorem~\ref{main}, including the
+zero-round case by constants.
+\qed

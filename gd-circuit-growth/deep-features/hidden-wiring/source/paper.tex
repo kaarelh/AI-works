@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns the gates and the wiring of a hidden Boolean tree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\title{Gradient descent learns the gates and the\\wiring of a hidden Boolean tree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take $d=3^H$ independent uniform signs, permute and flip them
+arbitrarily, and repeatedly take majorities of triples until
+one bit remains. Train on that bit alone. We give a network
+that recovers the unknown hierarchy and the correct prediction
+on \emph{every} input with high probability, using
+$O(d^{\log_3 4}\log d)$ examples and $H$ steps of gradient
+descent on squared loss. All layers train together from
+independent Gaussian weights. Every step uses the same sample
+and the same learning rate. The network has units for small
+groups of candidate inputs. A softmax favors groups with
+large learned weights. A group of siblings wins because its
+best local prediction of the final label beats that of every
+competing group.
+
+The result extends to symmetric odd gates, including
+nonmonotone gates, at fixed odd arity. For sufficiently large
+fixed arity, learning recursive majority takes
+$O(d^{1+\eps})$ examples for any prescribed $\eps>0$.
+We also give a criterion on arbitrary targets for this
+architecture, a matching sample threshold up to constants
+for recovering the first grouping, and obstructions for
+shallower circuits and the initial linearization.
+The network explicitly considers every group of the given
+arity. Its width can be much larger than its sample size.
+\end{abstract}
+
+\section{The problem and the result}
+
+A circuit can be easy to learn when we are told which
+variables each gate sees. Here even the bottom triples
+are unknown. They are invisible in the distribution of
+inputs, and the correlations of all the individual bits
+with the label have the same magnitude. Our learner must
+decide which of the other $d-1$ bits belong with a given
+bit. It must then answer the same question about the
+intermediate computations it has found.
+
+Take a complete tree of height $H$ and odd arity $q\ge3$,
+with $d=q^H$ leaves. Assign the input coordinates bijectively
+to the leaves. At every gate apply an odd, permutation-invariant
+Boolean function $g$ to the child signs. Here odd means
+$g(-x)=-g(x)$. Allow arbitrary negations on any edges.
+Equivalently, by oddness, absorb the signs into the leaves.
+Use the same $g$ throughout the tree. Write
+\[
+          a=|\E[g(X) X_1]|,\qquad X\ \text{uniform on }\{-1,1\}^q .
+\]
+The data consist of uniform input signs and the root label.
+We allow independent label flips of probability at most a
+fixed $\zeta<1/2$, with a common flip probability. Recovery
+refers to the underlying clean rule.
+
+\begin{theorem}[Hidden hierarchy]\label{thm:main}
+Fix $q$ and suppose $a^2>q^{-3}$.
+The network in Section~\ref{sec:model}, which knows $q$ and
+$d$ but not the permutation, signs or $g$, learns the tree
+from
+\begin{equation}\label{eq:n}
+            n\ge C_{q,\zeta}\,a^{-2(H-1)}\log(d/\delta)
+\end{equation}
+independent examples. With probability at least $1-\delta$,
+after $t$ steps each input position holds the value of its
+height-$t$ ancestor, oriented to correlate positively with
+the root. The routing weights identify its children up to
+the copies of each child. This holds simultaneously for all
+$t=1,\ldots,H$ and every point of the cube. Consequently
+the network computes the root exactly after $H$ steps and
+forever after.
+\end{theorem}
+
+All trainable weights start as independent centered Gaussians.
+For fixed polynomial confidence one can take variance the
+reciprocal of the number of table entries feeding a unit, at
+all sufficiently large dimensions. The optimizer takes ordinary
+full-batch steps on half squared loss with one common fixed
+step size that may grow polynomially in $d$. There are
+$H d\binom{d-1}{q-1}2^q$ trainable numbers. The resource
+bounds are polynomial for each fixed $q$. In particular
+they count the search over the groups. A large $q$ improves
+the sample exponent at a substantial computational cost.
+
+\paragraph{Examples.}
+For ternary majority $a=1/2$ and \eqref{eq:n} costs
+$O(d^{1.262}\log(d/\delta))$ examples.
+For majority on $q$ inputs,
+$a=2^{1-q}\binom{q-1}{(q-1)/2}\sim\sqrt{2/(\pi q)}$.
+Hence $\log_q(a^{-2})\to1$, giving the assertion of the
+abstract at fixed or polynomial confidence. Another example
+is majority on five bits with the answer reversed at the
+two unanimous inputs. It is nonmonotone, has $a=1/4$
+and costs $O(d^{\log_5 16}\log(d/\delta))$ examples.
+The learned computation at a gate can differ from the
+sign of its individual bit correlations.
+
+\paragraph{What makes this possible?}
+For a collection of $q$ siblings at the bottom the conditional
+mean of the root is $a^{H-1}$ times the oriented parent.
+Any other collection of $q$ leaves has a conditional mean
+strictly smaller in RMS, by a constant factor depending
+only on $q$. This fact about Boolean trees is proved below.
+One gradient step estimates the local label correlations for
+all groups at once. It concentrates the routing weights on
+the winning groups and writes the predicted signs into
+the next layer. Siblings now carry identical messages.
+The same argument can be applied to these messages because
+using two copies of one child wastes a place in a group
+and cannot win.
+
+\input{model}
+\input{tree}
+\input{lower}
+\input{variants}
+\end{document}

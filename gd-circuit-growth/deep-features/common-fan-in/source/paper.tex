@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A common feature rate at full Gaussian initialization},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\rms}[1]{\left\|#1\right\|_m}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Mat}{\mathsf M}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dH}{\operatorname{dist}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\spa}{\operatorname{span}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\fl}{\mathrm{F}}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\seed}{\star}
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\proj}{\operatorname{Proj}}
+\newcommand{\ave}{\operatorname{av}}
+\title{A common feature rate at full Gaussian initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a two-step separation for gradient descent in a fully
+connected leaky ReLU network with two hidden layers. Both layers
+start at ordinary Gaussian fan-in scales. Every parameter, including
+the readout, uses exactly the same learning rate in both feature
+steps. After a readout fit the network learns a hidden almost-parity
+rule to arbitrary inverse-polynomial accuracy. With one feature
+step and polynomial fitting, no fixed improvement is possible.
+
+The common rate makes the second update to the upper matrix
+very large. Most channels can be dominated by this update.
+We prove that enough channels retain the information from the
+first hidden layer to predict the label. To analyze those channels
+we approximate the second update using a polynomial number of
+Gaussian matrix products, independent of width. The approximation
+retains both a conditional mean and a linear response to the
+irrelevant input bits.
+
+We use many irrelevant bits, a dimension-dependent output scale,
+a large feature rate, and a different schedule for fitting.
+The proof uses one sample throughout.
+\end{abstract}
+
+\section{A two-step separation}
+
+Let $X$ be uniform on $\{-1,1\}^d$. Hide an oriented bit
+$\zeta=\pm X_i$ and $k$ more oriented bits on distinct
+coordinates. Take $k\equiv3\bmod4$ tending to infinity.
+Let $S$ and $P$ denote the sum and product of the latter
+$k$ bits. Use the sign label
+\begin{equation}\label{eq:label}
+      Y=\zeta f(S),\qquad
+      f(S)=\begin{cases}
+      1 & |S|\in\{1,5,7\},\\
+      P &\text{otherwise}.
+      \end{cases}
+\end{equation}
+Thus $Y$ agrees with the full product $\zeta P$ except
+on a set of probability $O(k^{-1/2})$. All the network
+receives are independent examples of $(X,Y)$.
+
+With $\phi(u)=\max(u,u/2)$, derivative one at zero,
+take two hidden layers of equal width $m$:
+\begin{equation}\label{eq:network}
+    H_1=\phi(\beta+Bx),\qquad
+    H_2=\phi(b+WH_1/\sqrt m),\qquad
+    F=\frac{a^\top H_2}{m\sqrt d}.
+\end{equation}
+Initialize the entries independently as centered Gaussians
+with variance $1/d$ in $B$ and variance one elsewhere.
+Train by simultaneous gradient descent on the empirical
+average of $(F-Y)^2/2$ on one sample of $n$ examples,
+using the displayed coordinates.
+\[
+\begin{array}{c|cc}
+                    & B,\beta,W,b & a\\ \hline
+       t\text{ feature steps} & Rm\sqrt d & Rm\sqrt d\\
+       \text{fitting steps} & 1 & \alpha m d/R^2
+\end{array}
+\]
+There are no connections around either activation.
+
+\begin{theorem}\label{thm:main}
+For any fixed $A,Q>0$ there are positive constants
+$C,D,M,U,J$ such that with
+\[
+      R=k^C,\qquad d\ge k^D,\quad m,n\ge d^M,\qquad
+                                  \alpha=k^{-U},
+\]
+at all sufficiently large $k$, with probability at least
+$1-k^{-A}$ the following hold.
+\begin{enumerate}
+\item With $t=2$, after $\lceil k^J\rceil$ fitting steps
+the test mean squared error is at most $k^{-A}$.
+\item With $t=0$ or $1$ the test error is at least
+$1-O(k^{-1/2})$ through the larger of $\lceil k^J\rceil$
+and $\lceil k^Q\rceil$ fitting steps.
+\end{enumerate}
+Test error refers to an independent fresh example given the
+learned parameters. All costs can be polynomial in $k$.
+The theorem allows larger dimensions, widths and sample sizes
+as indicated.
+\end{theorem}
+
+\paragraph{Relation to other schedules.}
+The network is the two-hidden-layer case of~\cite{fan}.
+That result uses different feature rates on the two matrices,
+allowing several rounds of feature formation. A common-rate
+result in~\cite{common} has small initial input variation
+and ordinary output averaging. Here both the full initial
+input variation and the common rate are present. We retain
+the output normalization and the many irrelevant bits
+of~\cite{fan}. The power $C$ in this proof can be large.
+We do not assert monotonicity of the losses during the two
+feature steps.
+
+\paragraph{Plan.}
+The first feature step isolates the single bit $\zeta$.
+In the second, two different gradients for the two values
+of $\zeta$ write the sum $S$ into the bottom layer. The
+upper matrix takes a very large step in the meantime. For
+a comparison readout we use channels at which the initial
+readout coordinate happened to be very small. This choice
+is only for the proof. Ordinary fitting over the whole
+readout performs at least as well up to the required error.
+
+To analyze the selected channels we must control how
+restricting to them changes error estimates. A small RMS
+error over all channels could dominate all the useful
+information on the selected ones. The calculation below
+bounds this effect even though the error depends on both
+forward and transpose applications of the upper matrix.
+
+\input{model}
+\input{reference}
+\input{population}
+\input{hermite}
+\input{batch}
+\input{restriction}
+\input{fit}
+
+\begin{thebibliography}{9}
+\bibitem{fan} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning at Gaussian fan-in initialization}.
+Research manuscript.
+\bibitem{common} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{How successive features form when every weight learns at the same rate}.
+Research manuscript.
+\bibitem{gaussian} S. Janson.
+\emph{Gaussian Hilbert Spaces}. Cambridge University Press, 1997.
+\end{thebibliography}
+\end{document}

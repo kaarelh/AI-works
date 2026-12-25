@@ -1,0 +1,231 @@
+\section{Derivative bounds near initialization}
+
+Use effective coordinates
+$\theta=(W,(V_\ell)_{\ell\ge2},(b_\ell),a)$.
+Equip this parameter space with the Hilbert norm
+\begin{equation}\label{eq:metric}
+ \|\theta\|^2=\|W\|_m^2+\sum_{\ell=2}^H\|V_\ell\|_{\HS}^2+
+               \sum_{\ell=1}^H\|b_\ell\|_m^2+\|a\|_m^2,
+ \quad \|u\|_m^2=\frac1m\sum_{i=1}^m\|u_i\|_2^2 .
+\end{equation}
+The latter convention uses ordinary Euclidean norm on
+each row, including a scalar row, and $\HS$ denotes
+ordinary Hilbert--Schmidt norm. The step size in this
+metric is exactly $\eta_j$. Indeed \eqref{eq:metric} is
+the sum of squares in the trainable arrays divided by
+$m$. Derivatives, gradients and Hessians below use this
+metric. Write $\langle u,v\rangle_m=u^\top v/m$.
+
+Define backward vectors at a given input by
+\[
+       d_H=a,\qquad k_\ell=\phi'(z_\ell)d_\ell,\qquad
+       d_{\ell-1}=V_\ell^\top k_\ell\quad(\ell\ge2),
+\]
+using coordinatewise products. Use superscript $0$ for
+initial fields. Write $\|\cdot\|_{p,m}$ and
+$\|\cdot\|_{p,\mx}$ for the $L^p$ norm over inputs
+of the row RMS and the row maximum respectively. Unless
+specified otherwise, take the input distribution to be
+uniform. A subscript $p$ alone denotes an $L^p$ norm of
+a scalar function.
+Let
+\begin{equation}\label{eq:ball}
+        R=d^{.004}/\sqrt m,\qquad
+        \mathcal B=\{\theta:\|\theta-\theta_0\|\le R\}.
+\end{equation}
+Denote the parameter gradient and Hessian of a single
+output by $g_\theta(x)$ and $K_\theta(x)$. Let $C$
+denote constants which can change and depend only
+on $H$ and fixed moment orders.
+
+\begin{lemma}\label{lem:der}
+With probability tending to one, the following hold
+throughout $\mathcal B$. Take either the population
+input distribution or the empirical distribution,
+with the same bounds. All population bounds hold on
+an initialization event $\Gcal$ independent of the
+sample and invariant under signed permutations of
+the input coordinates.
+\begin{enumerate}
+\item We have $\|F_0\|_4\le d^{.001}/\sqrt m$,
+$\|F_\theta\|_4\le C R$ and
+$\|g_\theta(x)\|\le C\sqrt d$ for all $x$.
+The Jacobian $J_\theta$ of the prediction function
+as a map into $L^2$ has operator norm at most $C$.
+\item For every input $x$,
+\begin{align}
+  &M_\theta(x)=1+\max_\ell\|d_\ell(x)\|_\infty,
+  \qquad
+      \|K_\theta(x)\|_{\op}\le C d M_\theta(x),
+      \quad \rank K_\theta(x)\le 2Hm,               \label{eq:rank}\\
+  &\|M_\theta\|_4\le d^{.006},\qquad
+               \sup_x M_\theta(x)\le C\sqrt m.      \label{eq:max}
+\end{align}
+Here $M_\theta$ is defined in the first display.
+\item For each unit parameter direction, denoting
+directional derivatives by dots,
+\begin{equation}\label{eq:power}
+       \|\dot F\|_5\le C,\qquad
+       \|\ddot F\|_{4/3}\le C d^{.006},\qquad
+       \|\dddot F\|_1\le C\sqrt m\, d^{.006}.
+\end{equation}
+For population norms the second estimate also holds
+in $L^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give details to separate the average over test
+inputs from the stronger, generally costlier, uniform
+bound over all inputs.
+
+\paragraph{Initial estimates.}
+Use $\|a^0\|_m\le2$ and $\|V_\ell^0\|_{\op}\le10$,
+which hold with high probability by Gaussian tails
+and a $1/4$-net. Given the hidden parameters with
+these matrix bounds, every $d^0_{\ell,i}(x)$ is a
+linear form in the standard Gaussian readout, with
+variance at most $10^{2H}$. In the same conditioning
+$F_0(x)$ has variance at most $1/m$. Thus the initial
+claim on $F_0$ holds by Markov's inequality on the
+fourth moment. Likewise
+\begin{equation}\label{eq:initial}
+         \|d_\ell^0\|_{100,\mx}\le d^{.001}.
+\end{equation}
+Indeed the conditional hundredth moment of the maximum
+over $m$ entries is $O((1+\log m)^{50})$, by integrating
+the Gaussian tail bound. Average over inputs and apply
+Markov's inequality. These calculations apply also to
+empirical averages conditional on the inputs. The
+population versions, together with the above matrix
+and readout estimates, define $\Gcal$ for now. We
+will intersect it with another invariant event in the
+next section.
+
+\paragraph{Projection moments.}
+For a unit vector $v\in\R^d$ we have
+$\|v^\top X\|_p\le C_p$ for any fixed $p$ by the
+subgaussian tail. With high probability the same
+bound holds for the empirical fifth moment norm,
+simultaneously over $v$. To see this, for each
+$1\le k\le n$ the sum of the $k$ largest squared
+projections is at most
+\[
+                 C(k\log(en/k)+d).
+\]
+For a fixed subset of $k$ samples and fixed $v$,
+exponentiating the sum with a sufficiently small
+positive constant has expectation at most $C^k$ by
+the subgaussian tail. Use Markov's inequality, a
+union bound over at most $(en/k)^k$ subsets and a
+$1/4$-net of size at most $9^d$. The supremum of
+a positive quadratic form on the sphere is at most
+twice its supremum on this net. Taking the displayed
+constant large leaves failure at most $e^{-d-k}$,
+summable over $k$. The $k$th largest absolute
+projection is therefore at most
+$C\sqrt{\log(en/k)+d/k}$, whose fifth power averages
+at most $C(1+d^{5/2}/n)\le2C$.
+
+\paragraph{First variations.}
+Within $\mathcal B$, $\|V_\ell\|_{\op}$ and
+$\|a\|_m$ remain bounded. For a unit parameter
+direction, $\dot z_1=\dot W X+\dot b_1$ has
+$\|\dot z_1\|_{5,m}\le C$ by the projection estimate
+and the triangle inequality in $L^{5/2}$ applied to
+the squared rows. Pointwise $\|\dot z_1(x)\|_m\le
+1+\sqrt d$. Propagate through
+\[
+  \dot z_\ell=\dot V_\ell h_{\ell-1}
+         +V_\ell\dot h_{\ell-1}+\dot b_\ell\quad(\ell\ge2),
+  \qquad \dot h_\ell=\phi'(z_\ell)\dot z_\ell ,
+\]
+using $\|\dot V_\ell\|_{\op}\le1$, $|\phi|,|\phi'|\le1$.
+This gives $\|\dot z_\ell\|_{5,m}+\|\dot h_\ell\|_{5,m}
+\le C$ and the pointwise row RMS bound $C\sqrt d$.
+Apply
+$\dot F=\langle\dot a,h_H\rangle_m+
+                     \langle a,\dot h_H\rangle_m$.
+Integrating over a segment from initialization gives
+the output bound and
+\begin{equation}\label{eq:forward}
+  \|\delta z_\ell\|_{5,m}+\|\delta h_\ell\|_{5,m}\le C R
+\end{equation}
+where $\delta$ denotes change from initialization. All
+these fifth moment estimates hold for any fixed higher
+moment in population.
+
+\paragraph{Backward variations.}
+The row RMS values of $d_\ell$ and $k_\ell$ are
+bounded pointwise by the matrix and readout bounds.
+Thus $\sup_x M_\theta(x)\le C\sqrt m$. Using
+\[
+  \delta k_\ell=\phi'(z_\ell)\delta d_\ell+
+                 \delta(\phi'(z_\ell))d^0_\ell,\qquad
+  \delta d_{\ell-1}=V_\ell^\top\delta k_\ell
+                                 +\delta V_\ell^\top k_\ell^0,
+\]
+we get
+\begin{equation}\label{eq:back}
+     \|\delta d_\ell\|_{4,m}+\|\delta k_\ell\|_{4,m}
+                                       \le C d^{.001}R .
+\end{equation}
+Indeed each new mask difference costs at most
+$C\|\delta z_\ell\|_{5,m}\|d_\ell^0\|_{100,\mx}$ by
+H\"older. In population \eqref{eq:back} holds also
+with $4$ replaced by $32$, by \eqref{eq:forward} with
+moment $64$. Use $\sqrt m$ times row RMS to bound
+the maximum entry of each difference, and add
+\eqref{eq:initial}, to get \eqref{eq:max}. In population
+this also bounds $\|M_\theta\|_{32}$ by $d^{.006}$.
+
+\paragraph{Second derivative and rank.}
+Twice differentiating along the line and propagating
+the resulting linear terms to the readout gives exactly
+\begin{align}
+  \ddot F={}&2\langle\dot a,\dot h_H\rangle_m
+       +2\sum_{\ell=2}^H
+          \langle\dot V_\ell^\top k_\ell,\dot h_{\ell-1}\rangle_m
+       +\sum_{\ell=1}^H
+          \langle d_\ell,\phi''(z_\ell)\dot z_\ell^2\rangle_m .
+                                                   \label{eq:second}
+\end{align}
+Indeed $\ddot z_1=0$ and
+$\ddot z_\ell=2\dot V_\ell\dot h_{\ell-1}
+                   +V_\ell\ddot h_{\ell-1}$ for $\ell\ge2$.
+All squares of vectors in these formulas are coordinatewise.
+For fixed $\theta,x$ this form factors through
+$\dot a$, the $\dot V_\ell^\top k_\ell$ and the
+$\dot z_\ell$, totaling $2Hm$ entries. This proves
+the rank bound in \eqref{eq:rank}. The operator
+bound follows from the pointwise first variations
+and the bound on $\|k_\ell(x)\|_m$.
+For \eqref{eq:power}, apply H\"older in the input
+using $\|M_\theta\|_4$ and the fifth moment bounds
+for the two first variations, since $1/4+2/5<3/4$.
+In population use $\|M_\theta\|_{32}$ to reach
+the second moment.
+
+Finally,
+$\|\ddot z_\ell\|_{5/2,m}+\|\ddot h_\ell\|_{5/2,m}
+\le C\sqrt m$ by the second derivative recursions,
+since $\|\dot z_\ell^2\|_m\le\sqrt m\|\dot z_\ell\|_m^2$.
+Three derivatives give \eqref{eq:second} with
+factors three in place of two, $\ddot h$ in place
+of $\dot h$, and the last term pairing $d_\ell$
+with
+$\phi'''(z_\ell)\dot z_\ell^3+
+ 3\phi''(z_\ell)\dot z_\ell\ddot z_\ell$.
+The average absolute value over rows of the latter
+vector is at most
+$C(\sqrt m\|\dot z_\ell\|_m^3+
+           \|\dot z_\ell\|_m\|\ddot z_\ell\|_m)$.
+Apply H\"older with $1/4+3/5<1$ to finish
+\eqref{eq:power}.
+\end{proof}
+
+We will use mixed derivative versions of these bounds
+as well. They follow by polarization with constant
+loss. In particular, integrating the third derivative
+bound over segments controls the change of
+$\E_n f K_\theta$ in operator norm, since $|f|=1$.

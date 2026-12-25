@@ -1,0 +1,129 @@
+\section{A rule made learnable by changing the answer at ties}
+
+Take $d=3k$ with $k$ even and let all votes be majorities
+of triples. Define $V=\sum_i G_i$ and two labels
+\[
+             Y_0=\I_{\{V/2\equiv1\pmod3\}},\qquad
+             Y=Y_0+\I_{\{V=0\}}.
+\]
+The two rules disagree with probability $\Theta(k^{-1/2})$.
+
+\begin{proposition}
+For $Y_0$ no bounded number of feature updates gives an
+inverse-polynomial MSE improvement over the best constant.
+For $Y$, two suffice for arbitrarily small inverse-polynomial
+test MSE, but one leaves MSE at least $1/6-o(1)$ with
+high probability, at any polynomial fitting deadline.
+This one-step bound is attained up to $o(1)$.
+For either label a network with a single leaky ReLU hidden layer
+and affine output, with polynomially bounded parameters,
+needs width $\exp(\Omega(k))$
+even for a fixed positive MSE improvement over the best constant.
+\end{proposition}
+
+\begin{proof}
+Put $\theta=\pi/3$. The identity
+\[
+        Y_0-\tfrac13=\tfrac23\Re
+                     \left(e^{-2\pi i/3}\prod_i e^{i\theta G_i}\right)
+\]
+shows that a product of at most $a$ raw bits has correlation
+with $Y_0-1/3$ of magnitude at most $(2/3)2^{a-k}$.
+Indeed every untouched group contributes the factor
+$\cos\theta=1/2$. In particular both label means tend
+to $1/3$. This proves the obstruction for $Y_0$ by
+Theorem~\ref{thm}.
+
+Conditionally on a perfect tie, two different votes have
+correlation $-1/(k-1)$ by expanding $V^2$. Each oriented
+bit has conditional mean half its vote given that vote,
+and different groups are independent given the votes.
+Thus for bits in two different triples the tie indicator
+contributes $-\Pr(V=0)/(4(k-1))$ to the corresponding
+coefficient of $Y$. The central binomial estimate gives
+magnitude $\Theta(k^{-3/2})$, which dominates the
+exponentially small term. Theorem~\ref{thm} applies.
+
+Yet the tie indicator is unchanged by negating all bits.
+Every first-round score for $Y$ therefore changes by at
+most an exponentially small amount under this operation,
+by the coefficient estimate for $Y_0$. A polynomially
+Lipschitz output makes nearly identical predictions on
+each opposite pair. The labels differ on a fraction
+$2/3+o(1)$ of these pairs, since the nonzero residues
+each have probability $1/3+o(1)$ by the same complex
+exponential identity. A common prediction incurs average
+squared error at least $1/4$ on any such pair.
+The first-round lower bound follows by the Fourier
+criterion, or by its uniform approximation of the
+clipped trained output.
+
+\input{ties}
+\input{optimal}
+
+\paragraph{A shallow lower bound.}
+Expose the first two bits of each triple. In a given
+triple the third bit $z_i$ now matters precisely when
+the exposed bits disagree. The set $A$ of such triples
+includes each index independently with probability
+$1/2$. The product of complex exponentials above equals
+a phase depending on the exposed bits times
+\[
+                    \psi_A(z)=\prod_{i\in A}e^{i\theta z_i}.
+\]
+Use the complex Hilbert space of functions of $z$ with
+the uniform probability measure. For any fixed $g$,
+\[
+        \E_A|\langle g,\psi_A\rangle|^2
+                   \le (3/4)^k \|g\|_2^2 .
+\]
+Indeed the second moment operator is the $k$-fold tensor
+power of the average of projections onto the two unit
+vectors $1$ and $e^{i\theta z_i}$. Their inner product
+is $1/2$, so the two eigenvalues of the average are
+$3/4$ and $1/4$.
+
+An affine form has one fixed ordering of the $2^k$
+values of $z$ independent of the exposed bits, since
+the latter change only its offset. Fix a tie breaking.
+For prefixes $P$ of this order we have
+\[
+          \E_A\max_P|\langle\I_P,\psi_A\rangle|
+                          \le (k+1)(3/4)^{k/2}.
+\]
+To see this, partition the order into consecutive
+dyadic intervals at each scale $0,\ldots,k$.
+Every prefix is a disjoint union of at most one interval
+at each scale. By Cauchy--Schwarz, the squared maximum
+is bounded by $k+1$ times the sum of the squared inner
+products for all dyadic intervals. At each scale the
+squared norms of the indicators sum to one. Apply
+the preceding second moment estimate and take a square root.
+
+A leaky ReLU of the affine form is monotone in this order.
+It is a constant plus a sum of prefix indicators with
+sum of absolute coefficients at most its range,
+conditional on the exposed bits. Hence if $B$ bounds
+its absolute value over the whole cube, its absolute
+correlation with $Y_0-1/3$ is at most
+$2B(k+1)(3/4)^{k/2}$, even though the expansion
+coefficients depend on the exposed bits. This also
+bounds the contribution of a constant unit.
+With polynomially bounded parameters, the absolute
+bound including each output weight is polynomial.
+
+Finally a predictor $F$ that beats the best constant
+by a fixed amount in MSE has bounded $L^2$ norm and
+correlation bounded away from zero with the centered
+label, by expanding its squared error about the mean.
+Both centered labels are within $o(1)$ in $L^2$
+of $Y_0-1/3$. Thus the sum of the individual bounds
+must be at least constant, proving the exponential
+width claim. More generally, center $F$ by subtracting
+its mean. The required correlation is unchanged for
+the centered labels, and the new predictor still has
+bounded norm. Each unit after subtracting its own
+mean has absolute value at most its range. Hence
+the sum of ranges weighted by absolute output weights
+must be exponential even with unrestricted parameters.
+\end{proof}

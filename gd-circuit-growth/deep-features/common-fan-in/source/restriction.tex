@@ -1,0 +1,112 @@
+\section{The information retained on the selected rows}
+
+\begin{proposition}\label{prop:retained}
+For any prescribed fixed $J_2>0$, choosing $R$ a sufficiently
+large power of $k$, we have with high probability
+\[
+            \theta^{-1/2}\|P_I(H^2-\bar H^2)\|_2
+                                                         \le k^{-J_2}.
+\]
+\end{proposition}
+\begin{proof}
+First consider one input $x$ and the proxy of
+Section~\ref{sec:hermite}. After the queries of
+Section~\ref{sec:batch}, ask for the product of $W$ with
+\[
+                    h_\Delta=\widehat h(x)-\bar h^2(x)
+\]
+divided by $\sqrt m$. This column is already determined
+before the new query. We claim
+\begin{equation}\label{eq:operator}
+    \rms{P_I W h_\Delta/\sqrt m}
+               \le k^{C_6}\sqrt\theta\,\rms{h_\Delta}
+\end{equation}
+with arbitrary prescribed high probability for this fixed
+$x$. To see this, use the successive orthonormal forward
+basis as in Section~\ref{sec:codes}, with fresh standard
+normal array $\Gamma$ of at most $6N+4$ columns. Again
+one has the representation
+\[
+            W h_\Delta/\sqrt m=\Gamma v+u,\qquad
+                      u\in U,\qquad \|v\|=\rms{h_\Delta}.
+\]
+Here $v$ are the coordinates of $h_\Delta/\sqrt m$.
+All past corrections belong to $U$. The conditional
+decomposition used in the proof of Lemma~\ref{lem:span}
+was to establish a property of the actual observations.
+For the present representation one can use the ordinary
+Gaussian construction instead, by the same observation law.
+
+Before observations $\Gamma$ is independent of the initial
+$a$, hence of $I$. Therefore
+$\|P_I\Gamma/\sqrt m\|_{\op}\le C\sqrt\theta$
+with high probability by Gaussian matrix concentration
+and $m\theta$ sufficiently large compared to $N$.
+The unselected operator bounds imply
+$\rms u\le C\rms{h_\Delta}$ by subtraction.
+Apply Lemma~\ref{lem:span} to obtain \eqref{eq:operator}.
+The exponent $C_6$ is independent of $R$ and the required
+failure probability.
+
+We can integrate \eqref{eq:operator} over the input and
+the auxiliary draws with negligible additive error.
+Indeed the failure probability at fixed $x$ can be taken
+arbitrarily small inverse polynomial in $k,R$ by increasing
+the width. The left side before restriction has fourth
+moment bounded by a polynomial in $k,R$ uniformly in $x$.
+Use the Gaussian operator moments, the bounded moments of
+the RMS of $Bx$, the formulas for the proxy with factors
+at most $C(k+1/\delta)$ and the bound
+$\rms{K_r(u)}\le\|W/\sqrt m\|_{\op}\rms a$.
+Cauchy--Schwarz on failures, followed by integration and
+Markov's inequality over initialization, proves the assertion.
+
+By \eqref{eq:proxy} and the operator bound on $W$,
+substituting $h^2$ for $\widehat h$ on the left costs
+at most $k^{C_7} R^{-1}$ after dividing by $\sqrt\theta$,
+plus negligible error. The right side now uses just
+\[
+   \|\widehat h-\bar h^2\|_{2,+}
+               \le \|h^2-\bar h^2\|_2+
+                         k^{C_3} R^{-11}+\text{negligible error}.
+\]
+By \eqref{eq:bottomclose} this gives any desired
+inverse-polynomial accuracy in $k$, choosing the requested
+tolerance in that estimate first.
+
+Finally compare the true time-two reference preactivation
+with $W\bar h^2/\sqrt m$. In addition to the just bounded
+input difference we have $b/R$, the bias update and the
+matrix update evaluated on $h^2$. On $I$ the first has RMS
+at most $2\sqrt\theta/R$. The time-one $k'$ restricted to
+$I$ has RMS at most $C\theta^{3/2}$ at every input.
+Thus the bias update has at most this restricted RMS, and
+the matrix update at most $CR^2\theta^{3/2}$ in restricted
+RMS row norm by \eqref{eq:updates} and the $L^2$ norm of
+$h^1$. Its effect in $L^2$ is at most the same bound times
+$\|h^2\|_2$, which is bounded by a constant from the formula
+for the bottom update and the adjoint covariance bound.
+All these costs divided by $\sqrt\theta$ can be made as
+small as required. Lipschitz continuity of $\phi$ proves
+the proposition.
+\end{proof}
+
+\paragraph{A large update really occurs.}
+For clarity, $\rms{W^2-W}$ is at least $R^2 k^{-C_8}$
+with high probability, with $C_8$ independent of $R$.
+Indeed, dividing by $R^2$, the population update is
+arbitrarily close in RMS row norm to
+\[
+         \sum_{r=\pm1} m_r\,\bar k'_r\bar h^1(r)^\top/\sqrt m .
+\]
+This follows from the same time-one comparison used for
+\eqref{eq:bottomclose}. The two $m_r=r\mu/2$ have
+inverse-polynomial magnitude. Use the Gram estimate for
+$\bar k'_r$ and the inverse-polynomial RMS of $\bar h^1(r)$
+from $\bar A^1(r)=\mu r K_*$ and the norm bound on $K_*$
+in~\cite{fan}. Applying the Gram bound separately to each
+column gives the claim. The comparison in
+Section~\ref{sec:transfer} transfers it to actual training.
+This size estimate says nothing about necessity of the
+matrix movement. In fact our comparator uses the rows on
+which its effect is slight.

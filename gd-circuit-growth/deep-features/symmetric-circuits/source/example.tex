@@ -1,0 +1,78 @@
+\section{An example requiring the second update}\label{sec:example}
+
+Take odd $k$ and a fixed odd integer $M\ge3$. Use $k$
+disjoint copies of the four-bit switch above, so
+$d=4k$. Let $P$ be the product of all votes,
+$D=\I_{\{M\mid S\}}$, and define
+\[
+             2Y-1=(1-D)P+D(2\I_{\{|S|=M\}}-1).
+\]
+The exceptional set $D=1$ has probability $1/M+o(1)$.
+The parameter $M$ can be chosen arbitrarily large
+before taking $k$ to infinity.
+
+Every fixed vote-degree coefficient of $D-1/M$ and
+of $(1-D)P$ is exponentially small. To see this,
+expand $D$ as the average of $\exp(2\pi i jS/M)$
+over $0\le j<M$. On all but a bounded number of
+votes a nonconstant frequency contributes a factor
+$\cos(2\pi j/M)$, or $i\sin(2\pi j/M)$ in the
+presence of $P$. These factors have modulus less
+than one since $M$ is odd. The constant frequency
+also gives zero against $P$ times any bounded-degree
+monomial for large $k$. In contrast the coefficient
+of $Y$ on a product of two specified votes is
+\[
+        \Pr(|S|=M)\frac{M^2-k}{k(k-1)}
+                                 +O(e^{-c_M k}),
+\]
+of order $k^{-3/2}$ by the binomial formula.
+Consequently \eqref{eq:signal} holds on four raw
+bits. Theorem~\ref{thm:main} gives strong accuracy
+in two updates.
+
+With just one feature update and polynomial fitting,
+test MSE is at least $(1-1/M)/4-o(1)$ at sufficiently
+large polynomial widths and sample sizes. Indeed
+the first kernel score changes by less than any
+inverse polynomial when $(1-D)P$ is deleted, by
+the moment expansion in Section~\ref{sec:scores}.
+This leaves a score even in $S$, and the omitted
+term has mean zero. The one-step comparison in
+Section~\ref{sec:transfer} therefore gives predictions
+arbitrarily close to a function of $|S|$. On $D=0$
+the mean conditional variance is $1/4$ by vote
+negation, since $k$ is odd.
+
+\paragraph{A shallow width lower bound.}
+For any ridge sum $h=b+\sum_i c_i\psi_i(w_i^\top X)$
+put $V=\sum_i |c_i|\TV(\psi_i)$ on the attained
+arguments. Then
+\[
+ \|Y-h\|_2\ge (1-\Pr(D=1))/2-(d+1)e^{-c d}V.
+\]
+Indeed $\E[YP]=(1-\Pr(D=1))/2$. For the other
+term use the product estimate of~\cite{votes}.
+Here is a direct proof. Select the third bit of
+each switch, calling the selected vector $A$ and
+the remaining coordinates $B$. The two sections
+of a switch at its selected bit have inner product
+zero. Thus the map $v\mapsto\E_A[v(A)P(A,B)]$
+has $L^2$ operator norm $2^{-k/2}$ by tensorization.
+Each ridge threshold is, for each $B$, a prefix
+of one fixed ordering of $A$. A prefix is a union
+of dyadic intervals with at most one per scale.
+For one scale the contribution to the absolute
+correlation is at most
+$(\sum_I\E_B|\E_A[\I_I P]|^2)^{1/2}\le2^{-k/2}$
+since the intervals $I$ are disjoint. Sum over
+scales and write each activation as a constant
+plus thresholds weighted by its jumps.
+
+Thus a single hidden layer of leaky ReLUs with
+polynomially bounded weights needs exponential
+width to beat the displayed limiting MSE floor
+$(1-1/M)^2/4$ by any fixed amount. For any
+prescribed constant improvement over the best
+constant predictor one may take $M$ large enough
+to force this conclusion.

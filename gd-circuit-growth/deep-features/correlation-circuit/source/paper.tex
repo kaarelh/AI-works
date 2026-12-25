@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What circuit does gradient descent build in a deep pooling network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\maj}{\operatorname{Maj}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{What circuit does gradient descent build\\in a deep pooling network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A local network can learn a Boolean computation one layer at a
+time from a single output label. We characterize its computation
+by a population rule. At each node take the sign of a weighted sum
+of the incoming features, weighting each by its correlation with
+the final label. The features can be reused by multiple nodes. Under
+a margin condition this rule predicts every learned hidden message
+after simultaneous full-batch gradient descent on squared loss.
+The architecture uses a known graph, soft thresholding and weak
+output skips. These choices make the interlayer derivatives vanish
+during training. The skips supply the local gradients.
+
+For a complete tree that iterates an unknown odd gate $g$ on fair
+bits, with arbitrary edge signs, a simple test often decides
+learnability. If the linear Fourier part of $g$ has no ties, the
+network learns exactly when the sign of that linear part equals
+$g$. In the other case test mean squared error remains at least
+$1-o(1)$ as depth grows. On signed recursive ternary majority with
+$d=3^L$ bits, $L$ updates and $O(d^{\log_3 4}\log^3 d)$ examples
+suffice for exact recovery at fixed confidence. An arbitrary linear
+combination of the initial tangent features has error at least
+$1-(3/4)^{L-1}$.
+\end{abstract}
+
+\section{A local question about a global label}
+
+Split nine independent fair bits into three triples. Take the
+majority in each triple, then the majority of the three results. Change the signs on any of the
+wires. Each input still has correlation of magnitude $1/4$ with
+the final label. Taking the sign of the three correlation-weighted
+inputs in a block computes just the signed feature the output needs.
+Those new features each have correlation $1/2$ with the label.
+A second round finishes the calculation. The same mechanism
+works at arbitrarily many levels.
+
+Which gates permit this strategy? What happens when a gate introduces
+a small error that will itself be an input to subsequent gates?
+Can ordinary gradient updates carry out the computation? We study
+these questions in a network that exposes each hidden node weakly to
+the output. The architecture supplies the wiring and depth. Training
+must identify the operations using only final labels. Every layer
+has trainable Gaussian weights, a common step size and the same loss
+throughout. The intermediate quantities learned at one layer change
+the gradients at subsequent layers.
+
+The pooling function matters. Only strong signals reach the next
+layer. The direct connections to the output let a node train while
+its signal to its parents is still zero. Consequently the result
+also describes a particular way of implementing a local learning
+rule. It leaves open how general a role such a rule plays in dense
+networks with substantial gradients through many layers.
+
+\section{A population circuit}
+
+Use a layered directed acyclic graph with $N$ vertices including
+the input bits $x_1,\ldots,x_d\in\{-1,1\}$ at level zero, $L\ge1$
+noninput levels and one root $r$ at level $L$. Each noninput $v$
+takes a list $C(v)$ of at most $q$ vertices at the preceding level,
+called its children. A vertex can feed many parents. Training
+examples $(X,Y)$ are independent draws from any one law on inputs
+and a sign $Y$.
+
+Define the following deterministic functions of a test input $x$,
+starting with $z_j(x)=x_j$. At each successive level form
+\begin{equation}\label{eq:rule}
+ b_v=(\E[Y z_j(X)])_{j\in C(v)},\qquad
+ S_v(x)=\sum_{j\in C(v)} b_{vj}z_j(x),\qquad z_v(x)=\sgn S_v(x).
+\end{equation}
+Use $\sgn 0=0$. The expectations use the original final label at
+every level. We assume the following separation with $0<\gamma\le1$.
+At every node either $b_v=0$, in which case the node is called
+silent, or $|S_v(x)|\ge\gamma$ on the entire input support.
+We call the latter nodes active. This condition excludes scores
+that tie on only part of the support.
+
+\section{A network with one scalar loss}
+
+Let $\sigma(s)=\max(-1,\min(1,s))$ and put
+\[
+ P(s)=2\big((s-1/2)_+-(-s-1/2)_+\big).
+\]
+Thus $P$ is twice soft thresholding at $1/2$. Each node $v$ has
+$m$ trainable rows $w_{vi}\in\R^{|C(v)|}$. For input bits
+$h_j=x_j$ and, writing $t_v=(h_j)_{j\in C(v)}$, set
+\begin{align}
+ a_v&=\frac1m\sum_{i=1}^m\sigma(w_{vi}^{\mathsf T}t_v),
+ &u_v&=\sigma(2a_v), &h_v&=P(u_v), \label{eq:node}\\
+ F(x)&=\sigma\left(2h_r+\lambda\sum_{v\text{ noninput}}u_v\right).
+ \label{eq:out}
+\end{align}
+The $h_v$ are the messages passed up the network. The $u_v$ also
+reach the output through a small skip of strength $\lambda$.
+The averaging, pooling and output coefficients are fixed. All
+these operations can be implemented with affine maps and ReLUs.
+
+Use $n$ examples, reused throughout. Simultaneously update every
+trainable coordinate by full-batch gradient descent on the empirical
+average of $(F(X)-Y)^2/2$. At a bend of a clipping or positive-part
+function choose derivative zero. Fix a horizon $H\ge L$ and define
+\begin{equation}\label{eq:params}
+ \xi=\frac{\gamma}{1024 q H},\qquad
+ \lambda=\frac{\xi}{N},\qquad
+ \eta=\frac{2m}{\lambda\gamma}.
+\end{equation}
+Here $\eta$ is the common optimizer step. It compensates for the
+small skip and the averaging, and is deliberately large enough to
+saturate a gate in one step.
+
+\begin{theorem}[The entire hidden computation]\label{thm:main}
+Assume separation and $0<\delta<1$. Take
+\[
+ n\ge 2\xi^{-2}\log(4N/\delta).
+\]
+Initialize all trainable coordinates independently as centered
+Gaussians with standard deviation $\tau$. Either of the following
+choices suffices:
+\begin{align*}
+ &m\ge 2048\log(2N/\delta),\qquad 0<\tau\le1/(1024q),\\
+ &m\ge1,\qquad
+ 0<\tau\le\frac1{64 q\sqrt{2\log(4m q N/\delta)}} .
+\end{align*}
+With probability at least $1-\delta$, simultaneously at all times
+$0\le t\le H$ and on the entire input support, the message of each
+noninput node at level $\ell$ is zero for $t<\ell$ and equals $z_v$
+for $t\ge\ell$. The score has $|F_t|\le\xi$ for $t<L$. For $t\ge L$
+it is exactly $z_r$ if the root is active and has magnitude at most
+$\xi$ otherwise. In the active case the parameters stop changing
+after step $L$, even if the learned rule disagrees with some labels.
+\end{theorem}
+
+Every row moves by at most $8H/\gamma$ in each coordinate, since the
+only gradient it receives is through a skip while the output is in its
+linear part. In particular for polynomial size graphs, polynomial
+$H$ and inverse-polynomial margin the step, row displacements and
+computational resources at the displayed thresholds are polynomial.
+At fixed fan-in the wide version uses an initialization scale
+independent of input dimension, albeit with a small constant.
+
+For deterministic labels $Y=f(X)$ and an active root,
+the final test MSE equals $4\Pr\{z_r(X)\ne f(X)\}$. Thus, for
+families satisfying the resource conditions, vanishing MSE at
+some time up to $H$ with high probability is equivalent to eventual
+root activity and vanishing disagreement with the population
+circuit. Here the high-probability statement uses $\delta\to0$.
+A silent root costs at least $(1-\xi)^2$ MSE. This is a criterion
+for this optimizer and schedule, including its particular stopping
+behavior.
+
+Independent label noise has a simple effect. If each training label
+is flipped with probability $p<1/2$, the expected label conditional
+on the input is multiplied by $1-2p$. Induction in
+\eqref{eq:rule} leaves all messages unchanged and multiplies the
+margin by $1-2p$. Using this smaller margin in the hyperparameters
+and bounds gives the same predictions against the clean rule.
+
+\input{dynamics}
+\input{trees}
+\input{examples}
+\end{document}

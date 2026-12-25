@@ -1,0 +1,159 @@
+\section{A calculation omitting the initial variation}\label{sec:codes}
+
+We first describe a comparison with the terms of size
+$1/R$ removed from time one. Denote this calculation by
+a bar. Thus
+\[
+       \bar A^1(r)=\mu r K_*,\qquad
+       \bar h^1(r)=\phi(\bar A^1(r)),\qquad
+       \bar L^1(r)=W\bar h^1(r)/\sqrt m .
+\]
+Use these fields to compute $\bar k'_r,\bar K_r$, $r=\pm1$,
+with the initial $a,W$. With $w_r=\E[Y\ind_{\{\zeta=r\}}z]$ put
+\begin{align}
+ q_r(x)&=w_r^\top z(x),&
+ \bar A^2(x)&=\mu\zeta(x)K_*+\sum_{r=\pm1}q_r(x)\bar K_r,
+                                                 \nonumber\\
+ \bar h^2(x)&=\phi(\bar A^2(x)),&
+ \bar H^2(x)&=\phi(W\bar h^2(x)/\sqrt m).              \label{eq:bar}
+\end{align}
+The formulas for the barred columns are independent of $R$.
+In particular $\bar H^2$ uses the initial upper matrix.
+We do not approximate the entire final network by this column.
+
+\paragraph{The label correlations.}
+For $l=1,5,7$ put $p_l=\Prb(|S|=l)$, so $p_l\asymp k^{-1/2}$
+and the ratios of these probabilities tend to one.
+At positive sum $l$ the product is respectively $-1,-1,1$.
+Thus
+\[
+     \mu=p_1+p_5+p_7,\qquad
+     \xi:=\E[f(S) S]/k=(p_1+5p_5-7p_7)/k .
+\]
+Here the full product has zero singleton coefficients.
+Consequently $|\xi|\asymp k^{-3/2}$ and $k|\xi|\le\mu/2$
+for large $k$. By symmetry $\xi$ is the coefficient of each
+oriented bit in the group, and
+\[
+                 q_r(x)=\tfrac r2\big(\mu(1+r\zeta(x))
+                                                        +\xi S(x)\big).
+\]
+The label is centered, the only nonzero singleton coefficient
+is on $\zeta$, and the first two partitions in~\cite{fan}
+therefore record $\zeta$ and then $(\zeta,S)$. Within each
+sign, different sums have an inverse-polynomial gap in these
+lists. We have verified all task hypotheses of~\cite{fan}
+with two refinements and a fixed complexity exponent.
+
+\paragraph{The estimates from the companion result.}
+We use the reference trajectory proposition and the row
+deletion lemma of~\cite{fan}, with two hidden layers and
+two steps. In those statements the first-layer fields at
+times one and two are precisely the barred fields above.
+The time-two update of the upper matrix there does not
+enter the time-two bottom field. In particular, with high
+probability,
+\begin{enumerate}
+\item The normalized Gram of $k'_*,\bar k'_+,\bar k'_-$ has
+inverse-polynomial minimum eigenvalue. Here $+,-$ denote
+the two signs.
+\item The $2(k+1)$ columns $\bar h^2$ indexed by $(\zeta,S)$
+have RMS norms bounded above by a polynomial and below by
+an inverse polynomial. Every Euclidean unit combination of
+any pair of distinct columns has RMS at least an inverse
+polynomial.
+\item For each prescribed inverse-polynomial fraction, a
+sufficiently small inverse-polynomial band about zero contains
+at most this fraction of the entries of $\bar A^1,\bar L^1$.
+The corresponding backward columns have arbitrarily small
+inverse-polynomial RMS on any sufficiently small
+inverse-polynomial fraction of rows, still dividing by
+$\sqrt m$.
+\end{enumerate}
+These statements involve only $W,\beta,b,a$. The conditioning
+argument in~\cite{fan} uses \eqref{eq:star} and the barred
+formulas, with the extra observation at $*$ before all
+ordinary columns. The width and all lower bounds in these
+three assertions can be chosen independently of $R$.
+
+\subsection{A readout on selected rows}
+
+Set
+\[
+                 \theta=R^{-20},\qquad
+                 I=\{i:|a_i|\le\theta\}.
+\]
+Write $P_I$ for restriction with zeros elsewhere.
+With high probability $|I|/m\le2\theta$ and
+$\rms{P_I b}\le2\sqrt\theta$ by the Gaussian density,
+independence and concentration. We claim that the columns
+\begin{equation}\label{eq:restricted}
+                    \theta^{-1/2}P_I\bar H^2
+\end{equation}
+have Gram minimum eigenvalue at least $k^{-C_0}$,
+where $C_0$ is independent of $R$ for all sufficiently
+large polynomial $R$.
+
+Here are the details. Observe products of $W$ with
+$p(\beta)/\sqrt m$, then $W^\top k'_*/\sqrt m$, then $W$
+on $\bar h^1(r)/\sqrt m$, then its transpose on
+$\bar k'_r/\sqrt m$. Finally ask for the products with the
+columns $\bar h^2/\sqrt m$. At each observation the remaining
+Gaussian block has conditional law $P_{U^\perp}G P_{V^\perp}$,
+where $U,V$ are the earlier transpose and forward query
+spans and $G$ is a fresh standard Gaussian matrix. Indeed,
+in bases adapted to those spans the other blocks are known.
+Successive conditioning proves the statement for the adaptive
+observations. In particular the last products can be written
+\[
+                   \Gamma v_i+u_i,\qquad
+       u_i\in\spa(k'_*,\bar k'_+,\bar k'_-),
+\]
+where $v_i$ are the coordinates of the incoming columns divided
+by $\sqrt m$ in a successively extended orthonormal basis.
+Here $i$ labels input types. Preallocate independent standard
+normal columns of $\Gamma$ for all possible new basis positions,
+as in~\cite{fan}. In a new direction one needs only to replace
+the Gaussian component in the earlier transpose span by the
+known component. The columns of $\Gamma$ can thus be taken
+independent of $a$ before observations. The correction
+coefficients are polynomial in $k$ by the earlier Gram bound,
+the column norms and the normalized operator bounds on $W,\Gamma$.
+Hence on $I$ each correction entry is at most $\theta\poly(k)$.
+
+For completeness, consider a Euclidean unit combination
+with coefficients $c_i$ and choose $l$ with largest $|c_l|$.
+For fixed points and coefficients in the indicated bounds,
+decompose a Gaussian row $\gamma$ along $v_l$ and its
+orthogonal complement. The points have polynomially bounded
+norms and inverse-polynomial distances from one another's
+lines by the pair estimate. The projections of all other
+points onto the orthogonal Gaussian row therefore have
+absolute values at least an inverse polynomial together
+with probability at least $3/4$. On an inverse-polynomial
+interval about zero for the remaining scalar normal, only
+the sign at $l$ can change. The two slopes of
+$\sum_i c_i\phi(\gamma^\top v_i)$ there differ by
+$c_l\|v_l\|/2$. Thus on a subinterval of inverse-polynomial
+length the expression has inverse-polynomial magnitude.
+Intersecting this test with $|a|\le\theta$ gives probability
+at least $\theta k^{-C_1}$. All exponents here are independent
+of $R$.
+
+The conclusion on empirical row fractions holds uniformly
+over all realized lists and combinations. Restrict the Gaussian
+row norm to a sufficiently large polynomial in $k$ and use
+inverse-polynomial nets of the indicated parameters, with
+centers in their admissible sets. The log size is polynomial
+in $k$. Concentration at the centers at adequate polynomial
+width in $k,1/\theta$ and Lipschitz continuity transfer the
+bound with constant slack. The corrections on $I$ cost at
+most $\theta\poly(k)$ in this combination and can be made
+smaller than half the tested value. This proves the claim
+on \eqref{eq:restricted}. In particular there is a readout
+$q$ supported on $I$ with
+\begin{equation}\label{eq:comparator}
+         \rms q\le k^{C_2}/\sqrt\theta,\qquad
+                    \ip q{\bar H^2(x)}=Y(x)\quad\text{for all }x ,
+\end{equation}
+by solving the Gram system.

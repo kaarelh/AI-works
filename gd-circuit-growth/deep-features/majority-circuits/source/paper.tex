@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns majority circuits with hidden local gates},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\GF}{\mathcal N}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\whm}{\widehat M}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\W}{\mathcal W}
+\newcommand{\U}{\mathcal U}
+\newcommand{\aop}{\mathop{\rm osc}}
+\newcommand{\TVa}{\operatorname{TV}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Leaky}{\phi}
+\newcommand{\va}{\operatorname{Var}}
+\newcommand{\Ew}{\mathbb E_W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sgnZ}{\operatorname{sign}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\ReLU}{\operatorname{ReLU}}
+\newcommand{\rankop}{\operatorname{rank}}
+\title{Gradient descent learns majority circuits\\with hidden local gates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Apply arbitrary balanced Boolean functions to disjoint groups
+of at most $q$ bits and take a majority of the answers.
+Both the grouping and the functions are unknown. For every
+fixed $q$, a fully connected ReLU network with two hidden
+layers learns every such rule by gradient descent on
+squared loss under uniform inputs. Width, sample size and
+training time are polynomial in dimension and inverse
+accuracy. The result includes a constant number of these
+majorities combined by an arbitrary Boolean gate on disjoint
+input groups. All parameters start as independent Gaussians.
+We use one feature update and then emphasize readout fitting.
+
+The first update gathers information about the rule into
+a single number at each input. We prove that this number
+separates opposite labels at polynomial resolution. The
+key is that the sums of the Fourier terms at each of a
+bounded number of degrees already determine the label.
+We prove this using the Hilbert basis theorem.
+
+For majority on $k$ copies of a fixed balanced gate other
+than a signed coordinate, we also determine the optimal
+shallow cost. At small RMS error $\eps$, the log of the
+necessary and sufficient total output variation is of
+order $r\log(ek/r)$, where $r=\min(k,\eps^{-4})$.
+Thus even inverse-polynomial accuracy can require
+exponential variation in a single hidden layer.
+\end{abstract}
+
+\section{A majority of unknown computations}
+
+Consider the following cases on independent uniform signs.
+\begin{itemize}
+\item Partition the inputs into triples in an unknown way.
+Take a majority in each triple and then a majority of
+all the answers.
+\item Offer each local gate one address bit and two data
+bits. The address selects which data bit to read. Some
+groups may instead compute a parity, a signed majority or
+a different balanced function. Only the final majority
+of all gate outputs is observed.
+\item Form a fixed number of such majorities on disjoint
+parts of the input. Return their product, or any other
+Boolean function of the majority signs.
+\end{itemize}
+We show how an ordinary dense network can learn these
+computations without being told which bits play the different
+roles. The hidden representation need not identify the
+teacher's gates individually. Instead, the learned layer
+aggregates many weak correlations. A later linear
+combination of its neurons decodes the answer.
+
+\paragraph{Task.}
+Fix $q,b\ge1$. Class $\mathcal C_{q,b}$ consists of the
+following functions on $d$ independent fair input signs.
+Choose at most $b$ groups of votes. Each vote is the output
+of an arbitrary balanced Boolean function on at most $q$
+raw bits, meaning that its mean under uniform inputs
+is zero. All these sets of bits are pairwise disjoint,
+and unused bits are allowed. Each group has odd size
+and returns its majority. Combine these $b$ or fewer
+answers by an arbitrary Boolean function. The votes,
+sizes, wiring and combining function are unknown.
+We write $f$ for the resulting signed target.
+
+\begin{theorem}[Learning majority circuits]\label{thm:main}
+A single training rule for a fully connected ReLU network
+with two hidden layers has the following property. For
+each fixed $q,b$, every target in $\mathcal C_{q,b}$,
+and every $0<\eps,\delta\le1/2$, gradient descent
+on one sample reaches test RMS error at most $\eps$
+with probability at least $1-\delta$. This holds for all
+widths and sample sizes above polynomial thresholds
+in $d,1/\eps,1/\delta$, using a predetermined step
+count polynomial in $d,1/\eps$.
+
+The rule works for almost every fixed choice
+of first-layer bias variance in $[1,2]$, simultaneously
+for all $q,b$. The exponents can depend on $q,b$
+and the variance.
+\end{theorem}
+
+We state the network and the general criterion
+in Sections~\ref{sec:net} and~\ref{sec:profile}.
+Section~\ref{sec:circuit} supplies the circuit argument.
+The proof gives no practical power of $d$ in general.
+For the first example above, Section~\ref{sec:triples}
+proves directly that the first five degrees suffice.
+
+\begin{theorem}[Sharp cost with one hidden layer]\label{thm:shallow}
+Let $f$ be a majority of $k$ independent copies of one
+fixed balanced gate $g$ on $q$ bits. Suppose $g$ is not
+a signed coordinate. For $k$ odd and sufficiently large
+and all $0<\eps\le\eps_g$, put $r=\min(k,\eps^{-4})$.
+Then
+\[
+        \log V_\eps(f)=\Theta_g\big(r\log(ek/r)\big).
+\]
+Here $V_\eps(f)$ is the infimum of total output variation
+among all one-hidden-layer predictors
+\[
+          h(x)=c+\sum_i a_i\psi_i(w_i^\top x),\qquad
+          V(h)=\sum_i|a_i|\,\TV(\psi_i)
+\]
+of RMS error at most $\eps$. The variation counts just
+the sum of the absolute successive jumps on the distinct
+ordered arguments attained on the input cube. The lower
+bound allows arbitrary incoming weights and univariate
+functions. The upper bound holds with threshold or
+ReLU units with polynomially bounded individual weights.
+\end{theorem}
+
+For instance, at error $k^{-1/4}$ a shallow ReLU network
+with polynomially bounded weights needs exponential width.
+At a small constant error the width can be polynomial, but
+the degree needed for polynomial variation grows as the
+tolerance shrinks. For ReLUs each term contributes at most
+$2|a_i|\|w_i\|_1$ to variation. A signed coordinate really
+is exceptional since the whole function then reduces to
+one threshold. The lower bound concerns numerical
+approximation and leaves open classification at very
+small margins.
+
+\input{model}
+\input{profile}
+\input{circuits}
+\input{triples}
+\input{lower}
+\input{training}
+\begin{thebibliography}{9}
+\bibitem{od}
+R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\bibitem{hart}
+M. F. Atiyah and I. G. Macdonald. \emph{Introduction to
+Commutative Algebra}, Chapter 7. Addison-Wesley, 1969.
+\bibitem{tree}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{The shallow cost of a recursive Boolean function}.
+Research manuscript.
+\bibitem{kern}
+Y. Cho and L. K. Saul.
+\emph{Kernel methods for deep learning}.
+Advances in Neural Information Processing Systems 22, 2009.
+\end{thebibliography}
+\end{document}

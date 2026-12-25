@@ -1,0 +1,211 @@
+\section{What happens when some scores are small}
+\label{sec:transfer}
+
+At a bottom site form the sample score
+\begin{equation}\label{eq:score}
+        S_v(x)=\E_n[Y K(x,X_v)],\qquad
+                          \tau=d^{-5}.
+\end{equation}
+Here $\E_n$ is the sample average. Consider a fixed
+test input. Each bottom site with $|S_v(X_v)|>\tau$
+votes its score sign. The other bottom sites may vote
+either way. At higher sites take majority recursively.
+Call a site forced if every choice gives the same bit,
+and denote that bit by $y_v$. Disjointness of the
+subtrees implies that a parent is forced precisely
+when more than half its children are forced to a
+common answer.
+
+\begin{lemma}\label{lem:transfer}
+For sufficiently large $B$ and polynomial width
+threshold as in Theorem~\ref{thm:main}, with probability
+$1-o(1)$ over the initialization the following holds
+for any sample and any input. If the root is forced
+then
+\[
+          |F^1-y_\emptyset|\le e^{-c\sqrt m},
+\]
+with equality of prediction and bit for hard tanh.
+\end{lemma}
+
+The result when all the scores have a substantial
+margin uses the Gaussian vote argument of~\cite{one}.
+Here a small score and the residual correction to it
+can be comparable. We keep the whole correction and
+prove the needed Gaussian estimate simultaneously for
+a continuum of possible corrected scores.
+
+\begin{proof}
+Write $C_d$ for polynomial bounds in $d$ that can
+increase between uses, with $q,B$ fixed. For a vector
+of length $k$ use $\|u\|_{\rms}=\|u\|_2/\sqrt k$.
+Use superscripts zero and one for the initial and
+updated parameters and features. Define
+\[
+ G_\emptyset=1,\qquad G_{vi}=(W_{v,i}^0)^\top G_v ,
+ \qquad L=\gamma^2 M/m\in[m^{2/3},2m^{2/3}]
+\]
+where $W_{v,i}$ is the block for child $i$ of $v$.
+For scalars $u_v\in[-2,2]$ at the bottom, form
+\begin{equation}\label{eq:ideal}
+           \wt h_v=\phi(LG_v u_v)\quad (v\in\Lvs)
+\end{equation}
+and use the initial matrices and activations at every
+higher site, writing $\wt z_v$ for each resulting
+preactivation.
+
+\paragraph{Comparison to the gradient step.}
+For the actual sample and test input, take
+\[
+    u_v=\E_n[(Y-F^0)K_v(X_v^{\rm test},X_v)],\qquad
+    K_v(x,x')=M^{-1}\ip{b_v^0(x)}{b_v^0(x')}.
+\]
+With high probability the following bounds hold
+simultaneously, including over all choices of sample
+and test input:
+\begin{align}
+     |u_v-S_v(X_v^{\rm test})|&\le\tau/2,                    \label{eq:near}\\
+     \|h_v^1-\wt h_v\|_{\rms}&\le C_d m^{-1/12}
+                                     \quad(v\ne\emptyset), \label{eq:rms}\\
+     |z_\emptyset^1-\wt z_\emptyset|&\le C_d \sqrt m\,m^{-1/12}.
+                                                               \label{eq:root}
+\end{align}
+We recall the estimates behind this comparison.
+Gaussian matrix norm bounds give operator norms at
+most four for all upper matrices and at most
+$4m^{-1/6}$ for all effective bottom $\gamma W_v^0$,
+taking $M\ge m_H$. On all inputs, every initial
+preactivation of $h_v$ has maximum entry at most
+$m^{-1/8}$ in absolute value. Indeed, conditioning
+from below, each coordinate is Gaussian, with
+standard deviation bounded at the bottom by
+$m^{-1/6}$ and above by the largest child RMS.
+A chi-square bound at each nonroot site allows an
+RMS of twice this standard deviation. This gives
+standard deviation at most $2^H m^{-1/6}$ throughout,
+and the coordinate tails at $m^{-1/8}$ allow the
+union over $2^d$ inputs and all rows at sufficiently
+large polynomial width. In particular $|F^0|\le
+m^{-1/8}$. Concentration of the bounded independent
+feature rows on the eight triples gives
+$\max_{v,x,x'}|K_v(x,x')-K(x,x')|\le\tau/4$.
+This proves \eqref{eq:near}.
+
+At each site the initial derivative $k_v$ of the
+output with respect to the preactivation of $h_v$
+satisfies $\|k_v-G_v\|_2\le C_d m^{-1/4}$,
+$\|k_v\|_2+\|G_v\|_2\le C_d$. This follows by
+telescoping the transpose products since the slopes
+differ from one by at most $m^{-1/4}$. At the bottom
+\[
+    \Delta W_v=\frac{\gamma}{m}
+               \E_n[(Y-F^0)k_v (b_v^0)^\top].
+\]
+Its Frobenius norm is at most $C_d m^{-1/6}$.
+The $U_v$ update has norm at most $C_d/m$ by the
+operator bounds. Upper matrix updates have norm at
+most $C_d m^{-1/2}$ by bounded child entries. In
+$\gamma\Delta W_v b_v^0(X_v^{\rm test})$, replacing
+$k_v$ by $G_v$ gives exactly $L G_v u_v$ with RMS
+error at most $C_d L m^{-1/4}/\sqrt{m_H}$. The
+initial preactivation and the change of $b_v$
+are smaller errors. This proves \eqref{eq:rms}
+at the bottom. Each higher hidden site propagates
+RMS differences by at most $4\sqrt{qB}$, plus an
+error $C_d m^{-1/2}$ from the weight update.
+The root has an additional factor of order $\sqrt m$
+from the ratio of widths, proving \eqref{eq:root}.
+
+\paragraph{The Gaussian event for arbitrary scores.}
+For any site $v$ put $e_v=G_v/\|G_v\|_2$.
+For an upper site of depth $p$, set $k=m_{p+1}$.
+Generate the Gaussian matrices from the root down by
+\[
+ W_{v,i}^0=e_v\frac{G_{vi}^\top}{\|G_v\|_2}
+                   +(I-e_v e_v^\top)Z_{v,i},
+\]
+drawing each $G_{vi}$ conditionally with independent
+entries of variance $\|G_v\|_2^2/(qk)$ and the
+$Z_{v,i}$ independently with entry variance $1/(qk)$,
+all centered Gaussian. This is orthogonal Gaussian
+decomposition, so each matrix has the required law
+regardless of the given $G_v$. We may draw all $G$'s
+first, then all independent $Z$'s. In particular
+\[
+ \wt z_v=e_v D_v+N_v,\quad
+ D_v=\sum_i\frac{G_{vi}^\top\wt h_{vi}}{\|G_v\|_2},
+ \quad N_v=(I-e_ve_v^\top)\sum_i Z_{v,i}\wt h_{vi}.
+\]
+
+With high probability $\|N_v\|_{\rms}\le3$ at
+every nonroot upper site for \emph{all} choices of
+the scalars in \eqref{eq:ideal}. To see this, first
+take a mesh of spacing $m^{-2}$ on the box, with
+$\exp(O(d\log m))$ points. For each fixed mesh point
+expose the $Z$'s from the bottom up. The child
+vectors depend only on the $G$'s and the already
+exposed lower matrices. The conditional Gaussian
+noise has covariance bounded by the identity since
+all child entries are bounded by one. A chi-square
+tail gives RMS at most two except with probability
+$e^{-c' m}$ per site and point. Take the union, then
+intersect with the separate events of bounded
+operator norms of $W^0,Z$ and $\|G_v\|_2\le C_d$.
+Rounding the scalars costs at most $C_d Lm^{-2}$
+in RMS at the bottom. The same operator propagation
+as before, including the final operation forming
+$N_v$, gives an $o(1)$ error for every such site.
+At the root $N_\emptyset=0$. This proves the
+simultaneous estimate without any independence
+assumption on the chosen $u_v$.
+
+\paragraph{Votes with some answers unknown.}
+Write $\beta=\sqrt{2/\pi}$ and choose $\eps>0$ with
+$3q\eps<\beta/4$. With high probability all edges
+satisfy
+\[
+ \frac1{2\sqrt q}\le\frac{\|G_{vi}\|_2}{\|G_v\|_2}
+                  \le\frac2{\sqrt q},\qquad
+ \left|\frac{\|G_{vi}\|_1}{\|G_v\|_2\sqrt{k/q}}-\beta\right|
+                   \le\eps.
+\]
+These follow by Gaussian concentration conditional
+on the parent. All $\|G_v\|_2$ are thus at least
+$C_d^{-1}$. At each nonroot site a fraction at most
+$\eps^2/40$ of coordinates have
+$|e_{v,j}|<b_0/\sqrt{m_p}$ for some small $b_0>0$.
+This too holds with high probability by normalizing
+a Gaussian vector and counting its small entries.
+
+We claim that for every forced nonroot site,
+\[
+    \|\wt h_v-y_v\sgn(G_v)\|_{\rms}\le\eps.
+\]
+At the bottom, \eqref{eq:near} gives the correct
+vote sign for $u_v$ and $|u_v|\ge\tau/2$. On the
+indicated large coordinates, $|L G_{v,j} u_v|\ge
+C_d^{-1}m^{1/6}$, giving coordinate error below
+$\eps/2$. At higher sites, by Cauchy--Schwarz each
+forced child contributes to $D_v/\sqrt{k/q}$ within
+$3\eps$ of $\beta y_{vi}$. An unforced child's
+contribution has absolute value at most $\beta+\eps$
+by the $\ell^1$ bound and bounded activations.
+Consequently a forced parent has
+$y_v D_v\ge(\beta/2)\sqrt{k/q}$, since the vote
+margin is at least one even against all unforced
+children. For a nonroot parent the noise exceeds a
+large fixed constant in magnitude on at most
+$\eps^2/40$ of its rows by the RMS bound. On the
+remaining large coordinates the signal has magnitude
+at least $(b_0\beta/2)\sqrt{B/q}$. Choose $B$ large
+enough for error below $\eps/2$ after accounting
+for noise. Exceptional rows cost at most two each,
+so the squared RMS error is at most
+$\eps^2/4+8\eps^2/40<\eps^2$, proving the induction.
+
+At a forced root the ideal preactivation has signed
+margin at least $(\beta/2)\sqrt{m/q}$. Equation
+\eqref{eq:root} preserves half this margin for
+large enough polynomial width. Applying the final
+activation proves the lemma.
+\end{proof}

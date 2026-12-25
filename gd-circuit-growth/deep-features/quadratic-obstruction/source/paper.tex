@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A quadratic moment obstruction to learning in a dense network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\Del}{\Delta}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\Dcal}{\mathcal D}
+\newcommand{\Mcal}{\mathcal M}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Sn}{\mathfrak S}
+\newcommand{\Eq}{\mathop{\bf E}}
+\newcommand{\Kcal}{\mathcal K}
+\newcommand{\dmax}{D_*}
+\newcommand{\Tau}{T}
+\title{A quadratic moment obstruction to\\learning in a dense network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a polynomial training-time lower bound for
+Gaussian-initialized gradient descent when a Boolean
+label has zero constant, linear and quadratic Fourier
+coefficients. This includes every parity on at least
+three bits, even the product of all the bits.
+At any fixed hidden depth the network uses fully
+connected tanh layers, ordinary Gaussian fan-in
+initialization, a scalar output and a common step
+size on all parameters. For dimension $d$, width
+between $d^{4/3}$ and $d^{7/5}$ and a reused sample
+of at least $d^{5/2}$ examples, with high probability
+through $d^{1/1000}$ bounded normalized gradient steps
+the test mean squared error stays at $1+o(1)$ and the
+sign error at $1/2+o(1)$. The sample may be smaller
+than the number of parameters.
+
+The key estimate controls the Hessian of the network's
+correlation with the label. If three bits are varied
+and the other inputs fixed, the explicit dependence
+of a second parameter derivative on those bits is at
+most quadratic. The remaining dependence passes through
+hidden fields that change little when these bits change.
+We make this observation quantitative along a reference
+trajectory and combine it with the symmetries of
+Gaussian initialization.
+\end{abstract}
+
+\section{Which weak signals can grow quickly?}
+
+A small initial gradient does not preclude rapid
+learning. Around an unstable trajectory a small signal
+can grow exponentially over many steps. A second
+derivative matters in deciding whether this happens.
+We study the resulting obstruction in a regime where
+all layers are free to acquire new features.
+
+Take uniform independent signs $X\in\{-1,1\}^d$ and a
+label $f:\{-1,1\}^d\to\{-1,1\}$. Write
+$\chi_A(X)=\prod_{i\in A}X_i$ and
+$\widehat f(A)=\E_X f(X)\chi_A(X)$.
+Our main hypothesis is
+\begin{equation}\label{eq:hyp}
+     \left(\sum_{|A|\le2}\widehat f(A)^2\right)^{1/2}
+                                        \le d^{-.8}.
+\end{equation}
+It holds in particular if $f$ is orthogonal to all
+polynomials of degree at most two. No assumption is
+made on how its remaining Fourier mass is distributed.
+
+\subsection{Network and theorem}
+
+Take any fixed number $H\ge1$ of hidden layers,
+all of width $m$. The activation is $\phi=\tanh$.
+Use trainable arrays $W,U_\ell,b_\ell,a$, with
+\begin{align}
+ z_1&=W X+b_1,\qquad h_\ell=\phi(z_\ell),\nonumber\\
+ z_\ell&=V_\ell h_{\ell-1}+b_\ell,\qquad
+          V_\ell=U_\ell/\sqrt m\quad(2\le\ell\le H),\qquad
+          F(X)=m^{-1}a^\top h_H .                    \label{eq:net}
+\end{align}
+All trainable entries start as independent centered
+Gaussians with variance $1/d$ in $W$ and one in the
+other arrays. Thus each effective matrix $V_\ell$
+has variance $1/m$. Take $n$ independent examples
+with their labels. Use simultaneous gradient steps
+on the empirical average of $(F-f)^2/2$, with the
+same sample throughout. A normalized rate $\eta_j$
+means an actual step of size $m\eta_j$ on every
+trainable parameter for the update from time $j$
+to time $j+1$. Write $F_j$ for the predictor at time
+$j$, starting at time zero.
+
+\begin{theorem}\label{thm:main}
+Suppose \eqref{eq:hyp} holds and
+\begin{equation}\label{eq:range}
+        d^{4/3}\le m\le d^{7/5},\qquad
+        n\ge d^{5/2},\qquad T=\lfloor d^{.001}\rfloor .
+\end{equation}
+There is a constant $\eta_*(H)>0$ such that for each
+prescribed deterministic schedule $0\le\eta_j\le\eta_*(H)$,
+with probability tending to one as $d\to\infty$,
+\begin{align}
+   \E_X(F_j-f)^2&=1+o(1),&
+   \Pr_X(\sgn F_j=f)&=\tfrac12+o(1)
+                                  \qquad(0\le j\le T).
+                                                 \label{eq:main}
+\end{align}
+Here the evaluations use a fresh test input, and
+either sign can be assigned at zero. The probability
+and error estimates are uniform in the choice of
+label and schedule subject to these conditions.
+\end{theorem}
+
+The sign statement concerns the actual trained predictor,
+including very small scores. A separate argument is
+needed for it. For $H\ge2$ the number of parameters is
+of order $m^2$, so at $n=\lceil d^{5/2}\rceil$ the
+network is overparameterized throughout the width range.
+The powers in the theorem give an explicit regime. We
+do not claim they are optimal.
+
+For comparison, a product of two bits fails
+\eqref{eq:hyp}. Our bound leaves open whether
+quadratic signal suffices for faster learning.
+A lower bound for much longer training times
+in~\cite{parity} uses a different assumption of very
+small Fourier mass per coefficient after averaging
+within each degree. That holds for many sparse parities
+of growing size. It gives no conclusion for a product
+of three bits or a product of all the bits. Our proof
+uses the same idea of comparing to a run trained
+toward zero, with new estimates at smaller widths
+that rely on \eqref{eq:hyp}.
+
+\subsection{Plan of the proof}
+
+Consider a reference trajectory with the same initial
+weights, taking the same steps on the population mean
+of $F^2/2$. Along this trajectory we bound the population
+correlation of $f$ with the gradient and the Hessian of
+the predictor. A second moment argument using symmetry
+suffices on the middle Fourier levels. Near either end
+there are too few sets at a given level for that argument.
+We instead estimate how individual fields in the network
+change when an input bit flips. We only need this estimate
+on average over the coordinate being flipped. A signed
+permutation and a matrix moment bound then give a small
+operator norm for the label Hessian. This rules out rapid
+amplification of the gradient errors in a neighborhood
+of the reference path. To treat sign prediction we also
+show that the reference output retains substantial random
+variation on its own small scale.
+
+\input{local}
+\input{flips}
+\input{hessian}
+\input{comparison}
+\input{sign}
+\begin{thebibliography}{9}
+\bibitem{parity} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Parity defeats full-batch training at Gaussian fan-in
+initialization}. Research manuscript.
+\bibitem{od} R. O'Donnell.
+\emph{Analysis of Boolean Functions}. Cambridge University
+Press, 2014.
+\end{thebibliography}
+\end{document}

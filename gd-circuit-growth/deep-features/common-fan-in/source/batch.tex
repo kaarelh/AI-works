@@ -1,0 +1,184 @@
+\section{The span of the transpose queries}\label{sec:batch}
+
+Fix one input $x$. Make observations in the following order.
+\begin{enumerate}
+\item Expose the arrays other than $W$, and make the forward
+and transpose calls of \eqref{eq:star}.
+\item Form all $6N$ incoming columns $h_i$ specified by
+Section~\ref{sec:hermite}. For each of the choices
+$r=\pm1$, $t\in\{0,\pm\delta\}$ each column has the form
+\[
+     h_i=\phi\big(\mu r K_*+
+                 (\beta+tBx+\sqrt{1-t^2}\,\xi_i)/R\big).
+\]
+The $\xi_i$ are independent. Ask for all $Wh_i/\sqrt m$
+and the two products on $\bar h^1(+),\bar h^1(-)$ in
+one batch.
+\item Ask for the transpose products on
+\[
+       l_i=a\odot\phi'(b/R+Wh_i/\sqrt m)
+\]
+and on $\bar k'_+,\bar k'_-$, including the normalization
+$1/\sqrt m$ in the calls. This suffices for both
+$\widehat h(x)$ and $\bar h^2(x)$.
+\end{enumerate}
+Set
+\[
+      U_0=\spa(k'_*,\bar k'_+,\bar k'_-),\qquad
+      U=U_0+\spa(l_i:1\le i\le 6N).
+\]
+
+\begin{lemma}\label{lem:span}
+For each fixed $x$, with probability at least $1-\epsilon$
+over initialization and the auxiliary draws, at a sufficient
+polynomial width in $k,R,1/\epsilon$,
+\begin{equation}\label{eq:span}
+                \rms{P_I u}\le k^{C_4}\sqrt\theta\,\rms u
+                                               \quad(u\in U).
+\end{equation}
+The exponent $C_4$ is independent of $R,\epsilon$.
+\end{lemma}
+\begin{proof}
+We prove that, after projection off $U_0$, the normalized
+Gram of the $l_i$ has least eigenvalue at least
+$c_0 R^{-5}$ for a fixed $c_0>0$.
+
+\paragraph{Fresh forward coordinates.}
+Conditional on the first pair of observations and the other
+initial arrays, the entries of the $h_i$ are independent
+over rows and columns. Their variances are between
+$c/R^2$ and $C/R^2$ by the two slope bounds, with centered
+fourth moments $O(R^{-4})$. After projection off
+$\spa(p(\beta),\bar h^1(+),\bar h^1(-))$, the normalized
+Gram of the $h_i$ has least eigenvalue at least $c/R^2$
+with high probability. Indeed first center the columns,
+then also project off the at most six mean directions,
+in addition to the three indicated directions. The Gram
+of the centered columns before projection is arbitrarily
+close entrywise to a diagonal matrix with entries at least
+$c/R^2$ by conditional second moments. Each removed
+projection of a centered column has expected squared RMS
+at most $C/(R^2m)$ by rank. Entrywise precisions smaller
+than a sufficiently small constant times $1/(NR^2)$ suffice
+by the operator norm bound. This proves the assertion,
+since discarding more directions can only reduce the Gram.
+
+Put $p_*=p(\beta)$ and
+$\gamma_*=W p_*/\|p_*\|$. The exceptional event $p_*=0$
+has probability zero. The known part of $Wh_i/\sqrt m$
+from the first pair of observations is
+\begin{equation}\label{eq:known}
+                         b_i'\gamma_*+c_i' k'_* ,
+\end{equation}
+with scalar coefficients bounded by a fixed constant
+on the norm events. Indeed the projection onto $\spa(p_*)$
+gives the first term with $|b_i'|\le\rms{h_i}$,
+and the known transpose on $k'_*$ supplies the second,
+using $\rms{k'_*}$ bounded below. The norms $\rms{h_i}$
+are bounded by constants with high probability by Gaussian
+concentration, also for the fixed $x$ since $Bx$ is standard
+Gaussian before exposure.
+
+The fresh part of the whole forward batch before projection
+off $k'_*$ has independent Gaussian rows with covariance
+the normalized Gram of its inputs projected off $p_*$.
+This covariance dominates $(c/R^2)$ times the identity
+on the $6N$ columns, extended by zero on the two barred
+columns. Indeed minimize over their two coefficients and
+use the preceding Gram lower bound. Thus before the output
+projection write the fresh part at index $i$ as
+\[
+                   Y_i'+\sigma G_i,\qquad \sigma=c_1/R
+\]
+for a sufficiently small constant $c_1$, where the $G_i$
+are independent standard Gaussian columns. The remaining
+array $Y'$ has conditionally independent rows and is
+independent of all $G_i$. It includes the fresh parts for
+the two barred columns, with no extra term there.
+Each entry has conditional variance at most a constant.
+These representations and bounds are conditional statements
+on histories satisfying the preceding observable bounds.
+We use global operator norm events by union bounds only.
+
+\paragraph{Many uncertain masks.}
+For the moment omit the output projection on the $6N$
+columns. The preactivations then have the form
+\[
+        L_i'+\sigma G_i,\qquad
+        L_i'=b/R+b_i'\gamma_*+c_i' k'_*+Y_i' .
+\]
+With high probability there are at least $cm/R^2$ rows
+on which $|\gamma_*|\le c_2/R$, $|b|\le c_2$ and
+$c_2/R\le|a|\le 2c_2/R$, for any sufficiently small fixed
+$c_2>0$. This follows by concentration, since the rows of
+$(\gamma_*,b,a)$ before the observations are independent
+standard normal triples. On these rows the first three
+terms of $L_i'$ sum to at most $\sigma/2$ in absolute
+value, using $|k'_*|\le |a|$ entrywise and taking $c_2$
+small enough. For any fixed $i$, independently on these
+rows $Y_i'$ is within $\sigma/2$ of zero with conditional
+probability at least $c/R$, including if its variance is
+zero. Thus simultaneously for each $i$ at least $cm/R^3$
+rows have $|L_i'|\le\sigma$ and $|a|\ge c_2/R$, by
+concentration and a union bound. This uses independence
+across rows for each column separately.
+
+Condition now also on $Y'$. This fixes the barred columns,
+including their actual projections off $k'_*$, and hence
+$U_0$. For the surrogate columns
+\[
+                  \widetilde l_i=a\odot\phi'(L_i'+\sigma G_i)
+\]
+all entries are conditionally independent across rows and
+columns. Each column has average conditional variance at
+least $cR^{-5}$. Indeed on the rows just counted the
+probabilities of both slopes are bounded below, and the
+squared multiplier is at least $c/R^2$.
+
+Center the columns and project off $U_0$ and all conditional
+mean columns. As before, their centered Gram before
+projection is close to the diagonal conditional variance
+matrix by second moments. Here we can use
+$m^{-1}\sum_j |a_j|^4\le C$ for the variance estimates.
+For the removed projection the expected squared RMS of a
+centered column is at most $(6N+3)\max_j |a_j|^2/m$,
+which is negligible since $\max_j |a_j|\le m^{1/8}$
+with high probability. All required precisions, for example
+$O(R^{-5}/N)$ with suitably small constant in each Gram
+entry, cost only polynomial width by Chebyshev's inequality
+and a union bound. This gives the desired Gram lower bound
+up to constants for the surrogate columns projected off
+$U_0$.
+
+Restoring the projection changes the preactivations by
+negligible RMS. Indeed prior to conditioning on $Y'$ the
+removed Gaussian projection has rank one and expected
+squared RMS $O(1/m)$ for each column. The surrogate fields
+have negligible fractions in bands of sufficiently small
+inverse-polynomial width, by their conditional Gaussian
+standard deviation $\sigma$ and concentration. Combining
+these estimates and using the fourth moment bound on $a$
+gives arbitrarily fine inverse-polynomial RMS comparisons
+of $l_i$ with $\widetilde l_i$. The Gram conclusion follows
+for the actual columns.
+
+\paragraph{Restricting the span.}
+Every generating column of $U$ has RMS at most
+$C\theta^{3/2}$ on $I$, since $|a|\le\theta$ there and
+$|I|\le2m\theta$. The Gram lower bound for $U_0$ in
+Section~\ref{sec:codes} thus gives a restricted RMS bound
+$k^{C_5}\theta^{3/2}$ for unit RMS vectors in $U_0$.
+The same bound up to a constant applies to $P_{U_0^\perp}l_i$
+by subtracting each projection. A unit RMS vector in $U$
+can be written as its projection in $U_0$ plus a combination
+of $P_{U_0^\perp}l_i$ with coefficient norm at most $C R^{5/2}$
+by the Gram estimate. Its restricted RMS is at most
+\[
+       C k^{C_5}\theta^{3/2}(1+\sqrt N R^{5/2})
+                                \le k^{C_4}\sqrt\theta
+\]
+since $\theta=R^{-20}$ and $N=\lceil R^{34}\rceil$.
+This proves the lemma. All arguments use a polynomial
+number of bounds at polynomially small precisions, with
+failure probabilities reduced by the width as indicated.
+\end{proof}

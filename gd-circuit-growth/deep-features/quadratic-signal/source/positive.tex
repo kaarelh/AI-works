@@ -1,0 +1,191 @@
+\section{A direction that expands in many blocks}
+
+We turn to part one. For each given $u$ use the
+schedule of that part. Constants $C_0$ and $c$ in
+the theorem will be taken large and small respectively.
+Suppose the claimed gain fails. By \eqref{eq:gen},
+\eqref{eq:init} and \eqref{eq:total} this would
+imply
+\begin{equation}\label{eq:little}
+      \left(m^{-1}\sum_i D_i^2\right)^{1/2}\le \delta u^3,
+        \qquad
+       \max_{0\le j\le J}\|F_j\|_{2,n}\le\delta u^3
+\end{equation}
+for any required small constant $\delta>0$ by
+sufficiently decreasing $c$ and $\kappa$. Indeed
+the squared movement bound costs
+$C R(c u^8/\log(2d)+d^{-1/4})+C d^{-20}$, which
+is at most an arbitrarily small constant times
+$u^6$. Use \eqref{eq:output} for the second assertion.
+We show that \eqref{eq:little} is unlikely.
+
+\subsection{An ordinary first derivative suffices for the lower levels}
+
+First suppose $\max(|\mu|,\|\bl\|_2)\ge c_0 u^3$,
+where $c_0>0$ will be chosen small but fixed.
+With high probability at least a fixed positive
+fraction of blocks have bounded $N_i^0$,
+$\|b(v)\|\ge b_*$ and the errors before squaring
+in \eqref{eq:jet} at most $d^{-.1}$.
+This follows from Lemma~\ref{lem:signal}, the
+Gaussian tail and Lemma~\ref{lem:fourier} by
+independence across blocks. In particular we
+may impose a fixed bound $M_1$ on $N_i^0$ so
+that the favorable fraction exceeds $p_*/2$.
+Take $M_1$ large enough also for part two of
+Lemma~\ref{lem:signal} below.
+
+On these blocks $\|\nabla H_{f,n}(\beta_i^0)\|
+\ge c_1 u^3$ for a fixed $c_1>0$. In fact the
+first bias component of the population gradient
+is $\mu b(v)$ up to $O(d^{-.1})$ by the first
+two estimates of \eqref{eq:jet}. The input matrix
+component has norm at least
+$b_*\|\bl\|_2-C|\mu|-O(d^{-.1})$ since the constant
+label contribution is bounded by \eqref{eq:der}.
+Together these bounds imply the assertion by
+\eqref{eq:unif}.
+
+Throughout a ball of radius $r u^3$ about any such
+start, for sufficiently small $r>0$, the empirical
+label gradient differs from the starting one by
+at most $c_1 u^3/4$, by \eqref{eq:der}. The
+prediction term in \eqref{eq:gd} costs another
+$c_1 u^3/4$ at most if \eqref{eq:little} holds
+with $\delta$ sufficiently small. Thus a block
+that stays in the ball moves along the fixed unit
+direction of its initial label gradient by at least
+$\eta c_1u^3/2$ per step. Since $J\eta\ge C_0 R$
+it must leave the ball. This contradicts the first
+bound in \eqref{eq:little} once $\delta$ is chosen
+small enough relative to $r,p_*$.
+
+\subsection{An expanding subspace from the pair correlations}
+
+It remains to treat
+\begin{equation}\label{eq:pair}
+        \max(|\mu|,\|\bl\|_2)<c_0 u^3,\qquad
+                          \|Q\|_{\op}\ge u.
+\end{equation}
+We will use the empirical force for one block
+when a prescribed vector $y$ of predictions on
+the sample is supplied in the update,
+\[
+       g_y(\beta)=\E_n[(f-y)\nabla G_\beta].
+\]
+This notation allows $y$ to be specified separately
+at every step. Its empirical RMS is denoted by
+$\|y\|_{2,n}$.
+
+Take $v$ satisfying part two of Lemma~\ref{lem:signal}
+and write $A=\A(v)$ and $\lambda=\lambda_{\max}(A)$.
+Then $\lambda\ge b_* u$ and $\|A\|_{\HS}\le C$.
+Choose a unit eigenvector $U$ for $\lambda$,
+supported in the input matrix coordinates. It can
+be chosen measurably in $v$, for example by projecting
+the first coordinate vector with nonzero projection
+onto that eigenspace and normalizing. There is a
+gap of length at least $c_2 u^3$ in the spectrum
+of $A$ somewhere in $[.99\lambda,.995\lambda]$.
+Indeed at most $C/\lambda^2$ eigenvalues lie in
+that interval by the squared norm bound. We can
+therefore split block space orthogonally into the
+eigenspaces above and below such a gap, denoted by
+subscripts $+$ and $-$. Write $\lambda_+$ for
+the least upper-group eigenvalue and $\lambda_-$
+for the largest lower-group eigenvalue. Thus
+\[
+ \lambda_+\ge .99\lambda,\quad
+    \lambda_-\le .995\lambda,\qquad
+              \lambda_+-\lambda_-\ge c_2 u^3 .
+\]
+There are always zero eigenvalues from the parameters
+other than $W$.
+
+Call a block start favorable if it has such a $v$,
+$N_i^0\le M_1$, satisfies the error bound $d^{-.1}$
+in \eqref{eq:jet} before squaring and has
+\begin{equation}\label{eq:seed}
+                    |\langle W^0,U\rangle|\le d^{-.4}.
+\end{equation}
+Here the pairing is on all matrix entries.
+The last condition has probability tending to one
+conditional on $v$, since $W^0$ is an independent
+isotropic Gaussian of coordinate variance $1/d$.
+At least $p_*m/2$ starts are favorable with high
+probability as above.
+
+Take constants $c_0,r,\delta>0$ sufficiently small
+in that order. The choice of $r$ here can differ
+from that in the first derivative argument.
+On the sample event of Lemma~\ref{lem:block}, for
+every favorable start, every block state within
+$4r u^3$ of it, and any $y$ with
+$\|y\|_{2,n}\le2\delta u^3$, we have
+\begin{equation}\label{eq:hessest}
+   \|D g_y(\beta)-A\|_{\op}\le c_3 u^3,\qquad
+              c_3\le\min(c_2/10,.001 b_*).
+\end{equation}
+Indeed at the start the discrepancy for $y=0$
+costs at most $d^{-1/4}+d^{-.1}+C c_0 u^3$ by
+\eqref{eq:unif}, \eqref{eq:jet} and
+\eqref{eq:pair}. Here $A$ uses the initial $v$
+throughout. Moving inside the ball costs at most
+$Cr u^3$ by \eqref{eq:der} at order three. The
+$y$ term costs $C\delta u^3$ by Cauchy--Schwarz
+and \eqref{eq:der} at order two. This proves
+\eqref{eq:hessest} for sufficiently small $\kappa$.
+
+\begin{lemma}\label{lem:escape}
+Fix the sample on the stated event and prescribe
+any list $y_0,\ldots,y_{J-1}$ of empirical RMS
+at most $2\delta u^3$. Starting one random block
+at its Gaussian initialization, perform the updates
+$\beta^+=\beta+\eta g_{y_j}(\beta)$.
+The probability of a favorable start that stays
+within $2r u^3$ of itself through
+\begin{equation}\label{eq:time}
+            j_v=\left\lceil\frac{.55\log d}{\eta\lambda}
+                                                       \right\rceil
+\end{equation}
+is at most $C d^{-.03}$. With $C_0$ large enough
+$j_v\le J$ for every favorable start.
+\end{lemma}
+
+\begin{proof}
+Condition on $v$ at initialization and the part
+of $W^0$ orthogonal to $U$. Compare any two
+successful starts in the event of the lemma
+with these fixed values. They lie on a line
+parallel to $U$ and are within $2d^{-.4}$ of
+each other by \eqref{eq:seed}. Hence the segments
+joining their corresponding states stay within
+$4r u^3$ of the first start. If $w$ is their
+current difference, the next difference is
+\[
+               w^+=(I+\eta(A+E))w,\qquad
+                         \|E\|_{\op}\le c_3 u^3
+\]
+by integration of \eqref{eq:hessest}. For
+$\|w_-\|\le\|w_+\|$ we have
+\begin{align*}
+   \|(w^+)_+\|&\ge
+        (1+\eta\lambda_+-2\eta c_3 u^3)\|w_+\|,\\
+   \|(w^+)_-\|&\le
+        (1+\eta\lambda_-+2\eta c_3 u^3)\|w_+\|.
+\end{align*}
+Here $I+\eta A$ is positive semidefinite since
+$\|A\|_{\op}\le C$ and $\eta$ tends to zero.
+The first multiplier is larger by the gap.
+Thus the comparison of the two components holds
+inductively since $w$ starts in the upper group.
+Its upper component expands by at least
+$1+.98\eta\lambda$ per step. Through $j_v$
+steps the total factor is at least $d^{.53}$ for
+large $d$ by \eqref{eq:time}. The final difference
+is bounded, so the set of successful initial line
+coordinates has diameter at most $C d^{-.53}$.
+The conditional Gaussian density is bounded by
+$C\sqrt d$. This proves the probability bound.
+The time assertion follows from $\lambda\ge b_*u$.
+\end{proof}

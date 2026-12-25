@@ -1,0 +1,89 @@
+\section{A second-order term at a corner}\label{sec:corner}
+
+Let $X,A,B'$ be independent uniform input vectors.
+For this section and the next denote the last one by
+$B'$ to distinguish it from the label component $B(R)$.
+For fixed $x$ write $t=w^\top x$,
+$D_x=x^\top v(w)$ and $L(w)=\E_X[r(X)\phi(w^\top X)]$.
+Set
+\begin{equation}\label{eq:Qdef}
+   J(x)=\beta\,\E\big[L(w)D_x^2\mid w^\top x=0\big].
+\end{equation}
+Then uniformly in $x$,
+\begin{equation}\label{eq:tay}
+            g(x)=g_0(x)+\tfrac12\ell^2 J(x)+O(d^{-50}).
+\end{equation}
+
+To prove it, write $w=w_\perp+t x/d$, with $w_\perp$
+independent of the standard normal $t$. Define
+\[
+         E(t,h)=\phi(t+h)-\phi(t)-h\phi'(t).
+\]
+The linear term in $h=\ell ZD_x$ has expectation zero
+conditional on $w$. We have $|D_x|\le d$ and
+$|E(t,h)|\le2|h|\one_{\{|t|\le|h|\}}$. Let
+$u_0=\ell |Z|d$. Everywhere that the error can be nonzero,
+$|t|\le u_0$. Replacing $L(w)$ there by $L(w_\perp)$
+costs $O(\E u_0^3)$ after integration since the difference
+is at most $|t|$. Deterministically
+$|L(w_\perp)|\le\|w_\perp\|$ by orthonormality of
+the input bits.
+
+We can also replace $D_x(w)$ by $D_x(w_\perp)$ in
+the error. For $A\ne\pm x$, $w_\perp^\top A$ is normal
+of variance $1-(x^\top A/d)^2\ge1/d$. Its sign can
+change only within $|t|$ of zero. Thus
+\[
+   \E_{w_\perp}|D_x(w)-D_x(w_\perp)|
+           \le C' d(\sqrt d\,|t|+2^{-d}).
+\]
+Restrict first to $\|w_\perp\|\le 2$, losing exponentially
+little by Gaussian tails and Cauchy--Schwarz.
+The map $h\mapsto E(t,h)$ is $2$-Lipschitz and both
+errors are supported on $|t|\le u_0$. The replacement
+therefore costs $O(\sqrt d\,\E u_0^3)+O(e^{-c'd})$.
+With the frozen quantities replace the normal density
+of $t$ on that interval by its value at zero, at
+cost $O(\E u_0^3)$. Finally $\int E(t,h)\,\dd t=h^2/3$
+by the area of a triangle and $\E Z^2=1$. The resulting
+coefficient is $\beta/2$ as in \eqref{eq:tay}. Since
+$\ell=d^{-20}$, all the errors are $O(d^{-50})$.
+
+\paragraph{Expanding a Gaussian expectation.}
+Equivalently, $J$ is the expectation of
+\begin{equation}\label{eq:full}
+ r(X)r(A)r(B') (x^\top A)(x^\top B')\,\mathcal K ,
+\end{equation}
+where
+\[
+ \mathcal K=\beta\,\E\left[
+   \phi(w^\top X)\phi'(w^\top A)\phi'(w^\top B')
+                                      \mid w^\top x=0\right].
+\]
+The function $\mathcal K$ is bounded even for degenerate
+Gram matrices. Near the identity Gram matrix it is smooth
+in the six off-diagonal correlations of the four vectors
+$(x,X,A,B')$, each correlation their dot product divided
+by $d$. Indeed use the joint Gaussian density at the
+first variable equal to zero, integrated against the
+other three functions and multiplied by $2/3$. All
+derivatives of fixed order admit Gaussian majorants on
+a sufficiently small neighborhood. Taylor expansion
+through total degree $19$ in these six variables costs
+$O(d^{-8})$ in \eqref{eq:full}. Use the moment and
+tail bounds as in \eqref{eq:zero}, allowing $d^2$
+for the two unnormalized dot products.
+
+One coefficient will matter. The monomial
+$(X^\top A/d)(X^\top B'/d)$ has coefficient $\beta^4$.
+For clarity, differentiation of a Gaussian density with
+respect to an off-diagonal correlation is the mixed
+spatial derivative in its two indices, as follows by
+differentiating the density or its Fourier transform.
+At independence these two derivatives give a second
+derivative at $X$ and a first derivative at $A$ and
+$B'$ respectively. Integrating by parts against
+$\phi,\phi',\phi'$ gives a factor $\beta$ from each
+and the conditioning contributes one more. This
+calculation also follows by splitting the integrals
+at zero.

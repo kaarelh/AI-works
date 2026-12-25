@@ -1,0 +1,63 @@
+\section{Fitting the class means while training all layers}
+\label{sec:fit}
+
+On a stable class $C$ the projections onto $u_C,v_C$ are constant.
+In particular
+\begin{equation}\label{eq:cancel}
+ \E[(Y-p)\ind_C]=0,\qquad \E[U(Y-p)\ind_C]=0 .
+\end{equation}
+For the vector identity, the vector on the left is a linear
+combination of differences of points within $C$, since its
+coefficients sum to zero. It is also $u_C-p(C)v_C$, orthogonal
+to all such differences by stability. Starting at time $T$, the
+reference predictor and backward signals stay constant on each
+class. Indeed the input updates involve only the class vectors
+and their projections are constant on the classes. Thus the
+updates are unchanged if $Y$ is replaced by $p$.
+
+\begin{lemma}[Reference fit]\label{lem:fit}
+There are small positive $\lambda,\rho$ and $b_0>0$ such that, for
+$0<s\le1$, at every time $T+t$ of the reference second stage,
+\[
+        \|P-p\|_\infty\le C e^{-b_0 st}.
+\]
+All scalar parameters are bounded, and $a,b_H,v_H$ are bounded
+by $C(1+|A|)$, with constants independent of $s,t$.
+\end{lemma}
+\begin{proof}
+On the finite class space with probability weights, the Gram
+operator of the features $(1,h_H)$, using Gaussian expectation for
+the hidden features, has strictly positive minimum eigenvalue
+at time $T$ by Lemma~\ref{lem:distinction}. Its norm is at most
+two. The same conclusion holds with a common minimum eigenvalue
+$\nu>0$ in a fixed neighborhood of the hidden parameters.
+For this neighborhood measure scalar parameters by absolute
+or Euclidean norm and top parameters by the supremum of their
+absolute changes divided by $1+|A|$. Indeed $\phi$ is bounded
+and Lipschitz and the Gaussian has finite moments.
+
+Write $e=p-P$. Holding hidden parameters fixed, the two readout
+updates contract the $\LL$ norm of $e$ by a factor at most
+$1-\lambda s\nu$ for $\lambda\le1/2$. While all parameters are
+bounded as stated, the hidden changes are at most $C\rho s
+\|e\|_2$ in the indicated norms, by~\eqref{eq:scalar}
+and~\eqref{eq:cancel}. Their additional effect on the output
+at the updated readout is at most $C'\rho s\|e\|_2$ by Lipschitz
+continuity and Gaussian moments.
+
+To choose bounds without circularity, allow the readouts to move
+by $1+4\|e_T\|_2/\nu$ each in absolute value, where $e_T$ is the
+starting discrepancy. Each such increment is at most
+$\lambda s\|e\|_2$. Require $C'\rho\le\lambda\nu/2$, giving
+contraction at least $\lambda s\nu/2$ per step. Then the total
+readout changes are within the allowance by the geometric sum.
+Choose $\rho/\lambda$ still smaller so that the summed hidden
+changes are strictly inside the chosen neighborhood. Induction
+proves both bounds, and equivalence of norms on the finite
+class space gives the displayed claim.
+\end{proof}
+
+All parameter bounds here work for every sufficiently small
+$\lambda$ once the ratio $\rho/\lambda$ is fixed sufficiently
+small. Take common constants for all the finitely many truth
+tables. In the case $g=0$ the lemma holds directly.

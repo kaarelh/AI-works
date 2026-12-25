@@ -1,0 +1,117 @@
+\section{Reading the coefficients with a single kernel}
+
+For $w=x^\top y/d$ the kernel used by the network is
+\[
+ K_v(w)=\frac{1}{64}\left[
+   \frac{v+w}{2}+\frac{1+v}{4}
+          \kappa\!\left(\frac{v+w}{1+v}\right)\right],
+ \quad \kappa(t)=\frac{\sqrt{1-t^2}+t(\pi-\arccos t)}{2\pi}.
+\]
+Indeed $\phi(x)=x/2+x_+/2$, and the positive-part
+kernel follows by integrating the product of the
+projections of a two-dimensional standard normal
+onto directions at angle $\arccos t$.
+
+\begin{lemma}\label{lem:kernel}
+For almost every $v\in[1,2]$ the scalar scores
+\begin{equation}\label{eq:score}
+        \E_y \I_C(y)Y_j(y)K_v(x^\top y/d),
+                \qquad C\in\pp_{j-1},
+\end{equation}
+split each old part into precisely the new parts,
+with inverse-polynomial gaps in the maximum norm.
+In contrast the contribution to any of these scores
+from $\I_C(Y-Y_j)$ in place of $\I_C Y_j$ is smaller
+than every inverse polynomial, uniformly over $x$.
+\end{lemma}
+
+\begin{proof}
+A dot-product kernel acts by a scalar at each
+Fourier degree, by simultaneous sign changes and
+permutations of coordinates. Constancy follows
+from Lemma~\ref{lem:split}. There are only
+polynomially many lists of degree sums here,
+including variation of the hidden circuit. For
+an old part, the old bank sizes and degrees and
+the prescribed and actual ordered absolute sums
+suffice to compute the noisy transition probability
+to the part. For the new factor the two lists
+of bounded local counts and the selector suffice.
+Use the factorization in Lemma~\ref{lem:split}.
+Thus there are only polynomially many distinct
+score differences as functions of $v$ for each $d$.
+
+We include the quantitative argument avoiding
+cancellation between degrees, following~\cite{majority}.
+Let $h=\I_C Y_j$ for the old part chosen in
+Lemma~\ref{lem:split}. Write $\Delta$ for the
+difference at two inputs to be distinguished.
+The quantities
+\[
+             M_l(x)=\E_y h(y)(x^\top y/d)^l
+\]
+form a triangular transform of the degree sums,
+with coefficient $l!/d^l$ at degree $l\le d$:
+expand the power and reduce squares of signs.
+At each bounded order the other coefficients are
+bounded by polynomials. Thus
+$\max_{l\le J'}|\Delta M_l|\ge d^{-B}$ for some
+fixed $J',B$ and all large $d$, and $\Delta M_0=0$.
+
+Write $b_l(v)$ for the coefficients of $K_v$ at
+$w=0$. For any fixed $N>2B+J'$ the score difference
+is
+\begin{equation}\label{eq:taylor}
+          \sum_{l=1}^N b_l(v)\Delta M_l
+                      +O_N(d^{-(N+1)/2}).
+\end{equation}
+The same order holds for any fixed number of
+derivatives in $v$, with changed constants.
+Use Taylor expansion on $|w|\le1/2$, the moment
+bound $\E|w|^a=O_a(d^{-a/2})$ at fixed $x$,
+and exponential tails elsewhere. At $w=1$
+boundedness of the $v$ derivatives follows from
+the expansion of $\kappa(1-z)$ as an affine function
+plus $z^{3/2}$ times an analytic function near zero,
+with $z=(1-w)/(1+v)$. This expansion follows by
+integrating $\kappa''(t)=1/(2\pi\sqrt{1-t^2})$.
+
+The analytic functions $b_1,\ldots,b_N$ are linearly
+independent. For $l\ge2$ they are proportional to
+$(1-t)^{l-1}\kappa^{(l)}(t)$ with $t=v/(1+v)$.
+Continuing a putative relation to $-1<t<1$, at
+$-1$ these have distinct divergences of orders
+$(1+t)^{3/2-l}$, while $b_1$ is bounded and
+not identically zero. Normalize \eqref{eq:taylor}
+by $\max_{l\le N}|\Delta M_l|$. By analyticity,
+independence and compactness of the normalized
+coefficient lists and the variance interval, at
+every point some derivative of order at most a
+fixed $l_*\ge1$ of the normalized main term is
+bounded away from zero. This persists for the
+whole normalized difference, since the remainder
+goes uniformly to zero in every fixed derivative.
+By the bound one order higher we can use a bounded
+number of intervals on each of which one derivative
+stays bounded away from zero.
+
+Consequently the set where the absolute normalized
+difference is below $\eta$ has length
+$O(\eta^{1/l_*})$. For derivative order $r>0$
+on an interval, if that set has length $s$ there,
+choose $r+1$ points spaced at least $s/(3r)$ apart
+by removing short neighborhoods successively.
+The divided difference is $O_r(\eta/s^r)$ and
+equals the derivative at an intermediate point
+divided by $r!$. Order zero is immediate.
+Set $\eta=d^{-B'}$ with sufficiently large $B'$.
+The union over all differences has summable measure
+over $d$, proving the assertion by Borel--Cantelli.
+Countable intersections can cover all fixed integer
+bounds on arities, number of groups and $d/k$.
+
+Finally, if the function averaged in the kernel has
+no degree below $k$, every moment below order $k$
+vanishes. Truncate the Taylor expansion at any fixed
+order, which proves the last assertion.
+\end{proof}

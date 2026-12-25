@@ -1,0 +1,163 @@
+\section{Transfer to one sample}\label{sec:transfer}
+
+We show that for both feature steps the actual parameters
+$C,c,W,a$ agree with the comparisons \eqref{eq:timeone}
+and the ensuing population update to negligible RMS row
+error. This implies negligible error in both $L^2$ norms
+for the corresponding $H$ columns. The allowed precision
+here may depend on $R$ and can pay for every polynomial
+loss involving $1/\theta$ in subsequent fitting.
+
+Use the event
+\[
+ \|\E_\nu zz^\top\|_{\op}\le2,\qquad
+ \|Cz\|_{2,\nu}\le\sqrt2\,\rms C,\qquad
+ \rms{\E_\nu[v z^\top]}\le\sqrt2\,\|v\|_{2,\nu}.
+\]
+The population covariance is the identity, and the expected
+squared Frobenius error in the empirical covariance is
+$O(d^2/n)$. The last inequality is the adjoint of the second.
+Also use the standard bounded initial normalized operator
+and RMS events as in~\cite{fan}. At comparison time one,
+$\rms{C^1},\rms{c^1}$ and both $L^2$ norms of $h^1,H^1$
+are bounded by constants. The same holds at initialization.
+Backward RMS norms are bounded uniformly over inputs by
+the operator bounds and bounded slopes.
+
+\paragraph{The first update.}
+By the initial cube average and Fourier estimates
+of~\cite{fan}, in the present notation,
+\[
+  \E[Y K^0 z^\top]=K_*w^\top+\text{negligible error},
+              \qquad \E[Y(k')^0]=\text{negligible error}.
+\]
+Indeed rescaling the initial preactivations by $1/R$
+does not affect any slope. We also have negligible
+$\E[YH^0]$ and $\E[Y(k')^0(h^0)^\top/\sqrt m]$.
+For the latter two claims consider either column or array
+as a function on the cube. The squared RMS Fourier energy
+in expectation over initialization is the same per set
+at any one degree by permutation invariance. Coefficients
+at different sets are orthogonal in expectation by sign
+invariance. The sum of the expected energies is bounded
+by a constant by Parseval, the Gaussian operator moments
+and the initial $L^2$ bounds. Since $Y$ has mean zero
+and uses at most $k+1$ bits, each of its nonzero Fourier
+degrees has at least $d$ sets at the dimensions under
+consideration. Pairing with $Y$ therefore costs $O(1/d)$
+in expected squared RMS norm.
+
+The initial prediction in both $L^2$ norms is
+$O(R/\sqrt d)$, so removing it from the residual costs
+negligible error, even after the $R^2$ factor. For the
+matrix update use Cauchy--Schwarz and
+$\rms{uv^\top/\sqrt m}=\rms u\,\rms v$.
+The sample errors for all the remaining averages are
+negligible by the conditional second moment. Indeed the
+summands are fixed given initialization, with RMS row norm
+bounded by a polynomial in $d,R$ pointwise using
+$\|z\|=\sqrt{d+1}$. This proves the first comparison.
+
+\paragraph{Stability of the second gradient.}
+Here we need band and tail control for \eqref{eq:timeone},
+including its initial variation. For a single fixed input,
+$u=Bx$ is an independent standard Gaussian vector given all
+the other initial arrays. The first preactivation has the
+independent term $u/R$. Thus any sufficiently narrow
+inverse-polynomial band about zero in $k,R$ contains at
+most a prescribed inverse-polynomial fraction of its
+entries with high probability. The second preactivation
+has the same property. To see this, first make the two
+observations in \eqref{eq:star}. The distance in RMS of
+$h^1(x)$ from $\spa(p(\beta))$ is at least $c_0/R$
+with high probability. Indeed condition on everything
+used at $*$, including the biases and readout. The entries
+of $h^1(x)$ are now independent with variance at least
+$1/(4R^2)$ by the lower slope bound and centered fourth
+moments $O(R^{-4})$ by Lipschitz continuity. Project away
+the conditional mean and $p(\beta)$, losing negligible RMS
+of the centered column by rank and second moments. The
+Gaussian block formula then gives $L^1(x)$ an independent
+Gaussian term in each row of standard deviation at least
+$c_0/R$, up to removing a rank-one projection of negligible
+RMS. Use the density bound and concentration, enlarging the
+band by a constant factor before accounting for the RMS error.
+
+At the same input $g^1(x)$ has arbitrarily small
+inverse-polynomial RMS on any sufficiently small
+inverse-polynomial fraction of rows. This follows from
+the deletion argument of~\cite{fan} for these four
+observations. We give also a direct check. First
+$W^\top k'_*/\sqrt m$ has this property by its fresh
+Gaussian part and the negligible RMS of its component
+in $\spa(p(\beta))$, as in the initial averaging lemma
+of~\cite{fan}. The latter component has expected squared
+RMS $O(1/m)$ since $k'_*$ is linear in the independent
+$a$ with a bounded diagonal multiplier, and the projection
+has rank one. Consequently $p(\beta),h^1(x)$ have the
+property by their formulas, Gaussian fourth moments
+and bounded slopes.
+
+To compute $g^1$, project $(k')^1$ onto $k'_*$,
+whose norm is bounded below, and use its old transpose
+answer for that component. The orthogonal remainder gives
+a known term in $\spa(p(\beta),h^1(x))$ and a fresh
+Gaussian term projected off this span. The latter projection
+costs negligible RMS. The known term has bounded RMS by
+the operator bound and hence polynomial coefficients by
+the distance just proved and $\rms{p(\beta)}$ bounded
+below by a constant. This proves the assertion by choosing
+sufficiently small fractions for the component columns.
+The unprojected Gaussian columns have bounded empirical
+fourth moments with the required high probability by
+Gaussian moments. The same tail conclusion for $a$ follows
+immediately.
+
+These statements for fixed inputs are uniform in their
+probability bounds. For either input measure, with high
+probability they therefore hold outside an arbitrarily
+small prescribed inverse-polynomial measure of exceptional
+inputs, by averaging and Markov. This needs no independence
+across the inputs, and uses that all the comparison fields
+are independent of the training sample. On exceptional inputs
+the uniform backward RMS bounds suffice.
+
+Parameter closeness after one step implies $L^2$ closeness
+of all forward columns by Lipschitz continuity and the
+covariance bound. A preactivation discrepancy $e$ in
+$L^2$ can change signs on a joint fraction of inputs and
+rows at most the comparison band fraction of radius $u$
+plus $e^2/u^2$. Using the tail estimates above, this gives
+negligible $L^2$ errors in backward columns as well.
+In detail, choose the allowed row fraction first for a
+desired RMS accuracy, then make the joint sign disagreement
+so small that the inputs exceeding this fraction have
+negligible mass. Descend through the two layers with these
+estimates. All choices require only polynomial precision.
+
+Removing the prediction from the second residual again
+costs negligible error since its $L^2$ norm is $O(R/\sqrt d)$.
+Substitute the comparison summands by Cauchy--Schwarz and
+the adjoint covariance bound. Their empirical averages are
+close to the population averages by the same conditional
+second moments as at time zero. Thus the time-two parameter
+comparison holds even with one reused sample. In particular
+the normalized matrix operator norm, readout RMS and forward
+$L^2$ norms at time two are bounded by polynomials in $R,k$.
+
+\paragraph{Removing initial variation in just the bottom column.}
+For any desired tolerance $k^{-J_1}$ we also have
+\begin{equation}\label{eq:bottomclose}
+                     \|h^2-\bar h^2\|_2\le k^{-J_1}
+\end{equation}
+with high probability, for sufficiently large $R$ in terms
+of $k,J_1$. Indeed $\|A^1-\bar A^1\|_2=O(1/R)$ and
+$\|L^1-\bar L^1\|_2=O(1/R)$. Use now the band and tail
+estimates of Section~\ref{sec:codes} for the barred columns
+to obtain $\|K^1-\bar K_{\zeta}\|_2$ as small as required
+at polynomial cost in $k$. Apply the adjoint covariance
+bound to the bottom update, which has no factor $R^2$.
+This proves \eqref{eq:bottomclose}.
+The tolerance here is set \emph{before} $R$. This estimate
+alone would not pay for the $1/\sqrt\theta$ in
+\eqref{eq:comparator}.

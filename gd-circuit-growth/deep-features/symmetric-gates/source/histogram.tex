@@ -1,0 +1,130 @@
+\section{From the pair statistic to the answer}
+
+\paragraph{The third round sees the effect of two bit flips.}
+At a given input, consider flipping either one bit or
+two distinct bits among the $kq$ used bits. For either
+choice of distance the third round can determine
+the multiset of jumps $\Delta Q$ over all such flips,
+using ordered pairs in the second case.
+
+Indeed the sums of values of a function over these
+neighbors act diagonally on the Walsh basis of the
+used bits. At degree $j$ the multipliers are $kq-2j$
+and $(kq-2j)^2-kq$ respectively. To see this, a flip
+negates a character exactly on its own bits, and the
+second operator is the square of the first minus $kq$
+times the identity. We can therefore sum any fixed
+power of $Q$ over either neighborhood, using the
+projections of that power. No knowledge of which bits
+are used is needed, since $Q$ is independent of the
+other bits. The binomial formula gives the moments
+of $\Delta Q$.
+
+There are only boundedly many distinct jumps.
+For either distance $U$ changes by an element of
+$\{0,\pm2,\pm4\}$, and $|\Delta T|\le4q$ since a
+single flip affects at most $q-1$ terms. Thus at most
+$B=5(8q+1)$ different values occur for fixed input
+and distance. Moments through $2B-1$ determine the
+entire multiset, by Vandermonde inversion on the union
+of the supports of any two candidate multisets.
+These moments are polynomially bounded integers.
+Any bounded function of them on the possible inputs
+has a polynomially Lipschitz extension, by taking
+maxima of cones with sufficiently steep polynomial
+slopes at those integer points. There are only
+polynomially many types. This reasoning also applies
+to the discrete operations below.
+
+For each jump one can decode both $\Delta U^2$ and
+$\Delta T$ since $\Delta U^2$ is an integer and
+$|S\Delta T|<R/2$. Here and below $\Delta U^2$ means
+the change in the square. Write $n_t$ for the number
+of groups with sum $t$, and for positive odd $t\le q$
+write $N_t=n_t+n_{-t}$ and $M_t=n_t-n_{-t}$.
+For a bit $j$ in group $i$ put $t_j=x_j s_i$,
+writing one index for a bit. A single flip gives
+\[
+       \Delta T=2(1-t_j),\qquad
+       \Delta U^2=4(1-x_j U).
+\]
+We thus know the joint counts of $t_j$ and $x_jU$.
+The number of bits with $t_j=t>0$ is $(q+t)N_t/2$.
+If $U\ne0$, choose the orientation $U>0$ and recover
+all bit signs paired with their $t_j$ in that orientation.
+Since $s_i=x_jt_j$, this gives the histogram of group
+sums up to global sign.
+
+\paragraph{Zero total.}
+At $U=0$, the two-bit jumps from pairs within the same
+group can be subtracted from the multiset. Their
+contributions are determined by $N_t$, since negating
+the group preserves both jumps for such a pair.
+For bits $j,h$ in different groups we have
+\[
+      \Delta T=4-2(t_j+t_h),\qquad
+      \Delta U^2=8(1+x_jx_h).
+\]
+This gives the coefficients of
+$\sum_{j,h\ {\rm in\ different\ groups}}x_jx_h z^{t_j+t_h}$.
+Add the same-group terms including repeated indices.
+These are again determined by $N_t$ by invariance
+under negating a group. We have obtained
+\[
+                      \left(\sum_j x_j z^{t_j}\right)^2 .
+\]
+Its Laurent polynomial square root is unique up to
+sign, since the ring is an integral domain. The
+coefficient of $z^t$ in the root for $t>0$ is
+$(q+t)M_t/2$. We therefore know the entire histogram
+up to simultaneous negation in this case too. In
+particular an indicator of any such unordered pair
+of histograms is available for round four.
+
+\paragraph{Deciding the orientation.}
+Only pairs with opposite labels need to be separated.
+For one such pair let $B$ be its positive type and
+$w$ the indicator of the pair. Then $wY=\I_B$.
+Write $\pi_B=\Pr(B)$ and $V=\sum_iG_i$. This is
+an odd polynomial of degree at most $q$, constant
+and nonzero on $B$, since otherwise both labels
+would equal $f(0)$. Hence
+\[
+      \pi_B\le |\E V\I_B|
+          \le\sqrt k\left(\sum_{\substack{j\le q\\j\ {\rm odd}}}
+                         \|\Pi_j\I_B\|_2^2\right)^{1/2}.
+\]
+The norm of $V$ is $\sqrt k$ by independence and
+balance. Also $\Pi_j\I_B$ is constant on $B$ with
+value $\|\Pi_j\I_B\|_2^2/\pi_B$ by orthogonal projection,
+and takes the opposite value on its reflection for
+odd $j$. Thus some last-round score has a gap at
+least $2\pi_B/(qk)$ across the pair.
+
+For any requested inverse-polynomial tolerance, discard
+positive types of mass below the tolerance divided by
+twice the number of types. All remaining positive types
+are separated from all negatives at inverse-polynomial
+resolution. The same maximum construction with a
+polynomial slope gives a valid output with MSE at most
+half the tolerance. Apply the Fourier criterion with
+the remaining half. This proves Theorem~\ref{thm}.
+\qed
+
+The learner also works with independent flips of the final
+training labels at rate $\epsilon$ with $1-2\epsilon$
+positive and at least inverse polynomial. Use the
+noisy-label corollary of~\cite{fourier}, since the
+argument here depends only on its clean circuit
+criterion. Measure MSE for $(F-\epsilon)/(1-2\epsilon)$
+against the clean label. The classification threshold
+on $F$ is still $1/2$.
+
+\paragraph{Scope.}
+The argument exploits symmetry inside each hidden group
+and the same local gate across groups up to signs.
+The network predicts the answer. In particular its
+success need not identify a unique partition of the
+raw coordinates. The proof extracts weighted sums of
+pair products at test points, without reconstructing
+a list of the hidden edges.

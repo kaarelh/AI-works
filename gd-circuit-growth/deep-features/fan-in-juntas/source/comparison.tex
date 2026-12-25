@@ -1,0 +1,245 @@
+\section{A comparison uniform through the growing horizon}
+\label{sec:comparison}
+
+For a vector of length $m$ put
+$\|v\|_m^2=m^{-1}\sum_i v_i^2$ and write $\langle\,,
+\,\rangle_m$ for the associated inner product.
+For an array of vectors use the same convention with
+squared Euclidean row norms. Let
+$\|v\|_{4,m}=(m^{-1}\sum_i v_i^4)^{1/4}$.
+The map $s\otimes t$ acts by
+$(s\otimes t)y=s\langle t,y\rangle_m$. Its ordinary
+Hilbert--Schmidt norm is $\|s\|_m\|t\|_m$.
+We write $\|\cdot\|_{\op}$ for the Euclidean operator
+norm. In formulas for a gradient let
+\[
+    e=Y-F,\quad k_2=a\phi'(w),\quad
+     d_1=V^\top k_2,\quad k_1=d_1\phi'(z),\quad
+                       q_i=e k_i ,
+\]
+where products of vectors are coordinatewise.
+The increments in $a,c,V,b,W$, before multiplying by
+their respective normalized rates, are the empirical
+means of
+\begin{equation}\label{eq:updates}
+             eH,\quad q_2,\quad q_2\otimes h,\quad
+                    q_1,\quad q_1 X^\top .
+\end{equation}
+This follows by the chain rule, including both factors
+of $1/\sqrt m$ for the update of $V$.
+
+\subsection{A population network with Gaussian noise}
+
+Write $G=W^0$. Construct an auxiliary network with the
+same other initial arrays. Replace the first field by
+\[
+             z=uX+vZ+b,\qquad
+          u^0=0,\quad v^0=I_m,\quad Z\sim N(0,I_m)
+\]
+with $Z$ independent of $X$. Train this network using
+population averages over $(X,Z)$, with the same rates,
+updating $u,v$ at the rate for $W$. Thus their
+increments before rate multiplication are
+$\E q_1 X^\top,\E q_1 Z^\top$.
+All auxiliary parameters are independent of $G$ and of
+the training sample, since the schedules are deterministic.
+Write $F_{\rm aux}$ for its prediction.
+When evaluating the auxiliary network with $Z=GX$, the
+corresponding first matrix is $u+vG$. We call these
+parameters, including the unchanged other arrays of the
+auxiliary network, the inserted parameters.
+
+\begin{lemma}\label{lem:comp}
+For a sufficiently small absolute $c_0>0$ and any
+bounded schedule as in Theorem~\ref{thm:main}, with
+probability tending to one, simultaneously through time $J$,
+\begin{equation}\label{eq:comp}
+ \left| \E_X(F^j(X)-Y)^2-
+       \E_{X,Z}(F^j_{\rm aux}(X,Z)-Y)^2 \right|
+                           \le e^{-\sqrt{\log B}}.
+\end{equation}
+\end{lemma}
+
+\subsection{One-step errors at the inserted parameters}
+
+Here is the replacement estimate we need from~\cite{fan}.
+For completeness we include the proof. If a vector-valued
+$q(X,Z)$ is independent of $G$ and
+$\sup_X\E_Z\|q(X,Z)\|^2\le C^2$, both
+\begin{align}
+  \E_X q(X,GX)&-\E_{X,Z}q(X,Z),\nonumber\\
+  \E_X q(X,GX)X^\top&-\E_{X,Z}q(X,Z)X^\top
+                  -(\E_{X,Z}q(X,Z)Z^\top)G\label{eq:repl}
+\end{align}
+have expected squared norm over $G$ bounded by
+$C' C^2/\sqrt d$. Use any Euclidean norm, summing
+its squares over input columns in the second line.
+Indeed at two inputs $X,X'$ the standard Gaussian vectors
+$GX,GX'$ have cross-covariance $(X^\top X'/d)I$.
+Write $\tau=X^\top X'/d$. In the Hermite expansion
+in $Z$, the correlation of matching basis elements
+of degree $j$ is $\tau^j$, and different basis elements
+are orthogonal. This follows by multiplying the Gaussian
+exponential generating functions. Removing degree zero
+bounds the first second moment by $C^2\E|\tau|$ using
+Cauchy--Schwarz. For the second line the terms of degree
+at least two cost at most $C^2d\,\E|\tau|^3=O(C^2/\sqrt d)$
+by the sign fourth moment. For the linear terms put
+$p_i(X)=\E_Z q(X,Z)Z_i$. The squared error in expectation
+is $1/d$ times the sum over $i$ of squared norms of
+$\E_X p_i(X)(XX^\top-I_d)$, summing over both matrix
+indices. The diagonal is zero and each second-degree
+Fourier coefficient occurs twice. Parseval in $X$ and
+then Bessel in $Z$ give a bound of $2 C^2/d$.
+
+We use a deterministic sequence $C_j$ that majorizes
+$\|a\|_{4,m}$ and $\|V\|_{\op}$ at time $j$ in both
+networks, with probability tending to one. We may also
+use $C_j$ to majorize
+$|F|,|e|,\|k_i\|_m,\|q_i\|_m,\|d_1\|_m$ on every input,
+and fixed powers of these quantities needed in one step.
+There is an absolute $D>1$ for which we can take
+\begin{equation}\label{eq:C}
+                C_j=\exp(C_* D^j).
+\end{equation}
+Only $C_*$ needs to depend on the rate bound.
+Indeed at initialization the fourth moment and operator
+bounds follow by the law of large numbers and Gaussian
+tails on a $1/4$-net. At every step, $|\phi|,|\phi'|\le1$
+bound $|e|$ by $1+\|a\|_m$, the readout increment in
+maximum norm by the rate times that bound, and the
+matrix increment in Hilbert--Schmidt norm by the rate
+times $(1+\|a\|_m)\|a\|_m$. All remaining bounds are
+polynomials in these norms. This proves \eqref{eq:C}
+by increasing the constants. Below we may enlarge
+$C_*$ to absorb any fixed powers or numerical factors
+in a one-step bound.
+
+Apply \eqref{eq:repl} to each vector or outer product in
+\eqref{eq:updates}, using $\|\cdot\|_m$ for vectors
+and Hilbert--Schmidt norm for $V$.
+With high probability this compares the population
+increments at the inserted parameters to the inserted
+auxiliary increments within $C_j B^{-1/8}$ at every
+step. In the $W$ equation apply the second line to
+$q_1$. Its extra term is precisely the increment
+of $v$ times $G$. Replacing these population averages
+by the sample averages at the inserted parameters
+costs at most another $C_j B^{-1/8}$. Indeed the
+conditional mean squared discrepancy is at most
+$C_j^2d/n$ by the second moment of the summands.
+This estimate uses no fresh data between steps. The
+reference trajectory is independent of the sample.
+Finally apply the first line of \eqref{eq:repl} to
+the squared test loss itself. All these bounds hold
+together by Markov's inequality and a union bound over
+the $O(1+J)$ comparisons.
+
+\subsection{Why a different error norm helps}
+
+For the empirical measure on the inputs we use, with
+probability tending to one,
+\begin{equation}\label{eq:sub}
+  \sup_{\|u\|_2=1}
+      \E_n \omega_i (u^\top X_i)^2
+       \le C\Big(\sqrt{\E_n\omega_i}+d/n\Big)
+                \qquad(0\le\omega_i\le1),
+\end{equation}
+where $i$ indexes examples and the bound holds for
+\emph{all} choices of weights. For the indicator of a
+subset of size $l$, a fixed unit direction has a bounded
+exponential moment for the squared projection at a
+sufficiently small positive parameter by the subgaussian
+sign tail bound. Apply Markov's inequality to its product
+over the subset, a union bound over at most $(en/l)^l$
+subsets and over a $1/4$-net of size at most $9^d$.
+Extending to all directions by the quadratic form
+net bound gives an upper bound on the sum of
+$C(l\log(en/l)+d)$ with failure probability at most
+$e^{-l-d}$ for a sufficiently large absolute $C$.
+Sum over $l$ and use $p\log(e/p)\le C\sqrt p$.
+For general weights integrate the corresponding indicators
+over levels in $[0,1]$ and use Jensen's inequality.
+In particular the empirical second moment of the inputs
+has bounded operator norm.
+
+Compare actual and inserted parameters at time $j$.
+Write differences with a tilde on the symbol $\Delta$,
+so $\widetilde\Delta W$ denotes a difference between
+states, separate from a time increment.
+Let $W_i^+=(W_i,b_i)$ be the $i$th row augmented by
+its bias. Measure discrepancies by
+\begin{equation}\label{eq:metric}
+ D_j=\|\widetilde\Delta a\|_m+\|\widetilde\Delta c\|_m+
+       \|\widetilde\Delta V\|_{\HS}+
+          \frac1m\sum_{i=1}^m
+                   \min(1,\|\widetilde\Delta W_i^+\|_2).
+\end{equation}
+The last term only charges a large row error once.
+This is essential for the following estimate. Assume
+$D_j\le1$. Both on the sample and in population, the
+RMS discrepancy of $h$, averaging over examples and
+rows, is at most $C\sqrt{D_j}$. Indeed the squared
+discrepancy on each row after averaging is at most
+$C\min(1,\|\widetilde\Delta W_i^+\|_2^2)$ by boundedness,
+Lipschitz continuity and the input second moment.
+The same estimate holds for $\phi'(z)$.
+The discrepancies in $w,H,F,e$ are at most
+$C_j\sqrt{D_j}$ in the corresponding RMS norms.
+Thus those of $k_2,q_2,d_1$ are at most $C_j D_j^{1/4}$.
+For example, to multiply a derivative difference by $a$
+use H\"older with fourth moments. The derivative difference
+is bounded and its RMS is at most $C_j\sqrt{D_j}$, so
+its fourth norm is at most $C_j D_j^{1/4}$.
+
+These estimates compare the empirical increments for
+$a,c,V$ within $C_jD_j^{1/4}$ in the first three norms
+of \eqref{eq:metric}, by Cauchy--Schwarz and the outer
+product norm formula. For $W,b$ the change in the
+factor $e d_1$ costs the same in row RMS after multiplying
+by $\phi'(z)$ and averaging against $(X,1)$, by the
+bounded empirical second moment. It remains to estimate
+the change of the derivative on this first layer.
+Here we do not have a fourth moment bound on $d_1$.
+For a given row $i$ put $r_i=\min(1,\|\widetilde\Delta W_i^+\|_2)$
+and $p_i=\widetilde\Delta(\phi'(z_i))$ as a function
+of the example. The Euclidean norm of the remaining
+contribution to its increment is at most
+\begin{align*}
+  \|\E_n e\,d_{1,i}\,p_i (X,1)\|_2
+  &\le(\E_n e^2 d_{1,i}^2)^{1/2}
+          \sup_{\|u\|_2=1}
+                 (\E_n p_i^2 \langle u,(X,1)\rangle^2)^{1/2}\\
+  &\le C(\E_n e^2 d_{1,i}^2)^{1/2}\,(r_i+d/n)^{1/2}.
+\end{align*}
+In the last line use \eqref{eq:sub} with weights $p_i^2$,
+since $|p_i|\le1$ and $\E_n p_i^2\le C r_i^2$.
+The intercept term is bounded by this same second moment.
+Average these bounds over rows in \emph{first} power
+and use Cauchy--Schwarz. The result is at most
+$C_j(D_j+d/n)^{1/2}$, as required. Either state's
+$e,d_1$ can be used in this estimate.
+
+\begin{proof}[Completion of Lemma~\ref{lem:comp}]
+The clipped row distance in \eqref{eq:metric} is
+subadditive, and it is bounded by row RMS. Combine
+the preceding comparison with the estimates at the
+inserted parameters. After adjusting $C_*$ we have
+\begin{equation}\label{eq:rec}
+       D_0=0,\qquad D_{j+1}\le C_j(D_j^{1/4}+B^{-1/8})
+                   \qquad (D_j\le1).
+\end{equation}
+Iteration bounds $D_j$ by
+$\exp(C' D^j) B^{-4^{-j}/8}$ for a constant $C'$.
+For example, first add $B^{-1/8}$ to $D_j$ and absorb
+a fixed factor into $C_j$. Choose an absolute $c_0$
+so small that $D^J,4^J\le(\log B)^{1/8}$. The upper
+bound then stays below one through the stated horizon,
+and even $C_j\sqrt{D_j}$ is smaller than
+$\tfrac12 e^{-\sqrt{\log B}}$ for all large $B$.
+This last bound controls the difference of the actual
+and inserted squared test losses by the forward estimates
+and the pointwise residual bounds, increasing $C_*$ if
+necessary. Adding the replacement error in the squared
+loss proves \eqref{eq:comp}.
+\end{proof}

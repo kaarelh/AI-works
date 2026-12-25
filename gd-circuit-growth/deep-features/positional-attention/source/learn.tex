@@ -1,0 +1,149 @@
+\section{Learning every level}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We first work at the ideal inputs of Section 3 and zero
+scores. Choose $c$ small enough that the relative errors
+on both gains in Lemma~\ref{lem:sep} are below $1/100$.
+Take $C_1$ in \eqref{eq:rate} large enough that multiplying
+the population score gradient by $\eta_l$ separates
+siblings from the rest by at least $100\log(2d)$.
+
+\paragraph{A single sample.}
+At each ideal point, before the factor $c\lambda/d^2$
+the summand of \eqref{eq:G} is bounded by $O(c^2|t|)$,
+with variance $O(c^4/D)$. With failure probability
+$o(1)$, simultaneously for all layers and all entries,
+the errors after multiplication by $\eta_l$ are at
+most $1/(1000q_l)$. Indeed Bernstein's inequality
+and a union bound give a bound of order
+\[
+    \frac{C_1 D\log(2d)}{A_l}
+    \left(\sqrt{\frac{\log(2d)}{nD}}
+                   +\frac{\log(2d)}n\right).
+\]
+Use $D\le d$, $A_l\ge A_1$ and \eqref{eq:samples}.
+Likewise both gain estimates have empirical errors
+below $1/100$ of their leading terms by boundedness
+and Hoeffding's inequality. At the initial all-zero
+point $F=0$. The negative gradient for $\gamma_i$
+is $(2c)^H$ times the empirical average of $Yx_i$
+divided by $d$. The averages are within $A_1/10$
+of their means $\pm\nu A_1$ simultaneously. Thus
+the orientation step gives every input gain its
+prescribed sign with magnitude at least $d^3/3$.
+All these concentration statements use deterministic
+functions of the original data. No estimates conditional
+on the success of preceding steps are needed.
+
+\paragraph{Query and key coordinates.}
+Let $\widehat G$ be the projected empirical negative
+gradient, evaluated at the current parameters. A step
+of size $\eta$ adds $\eta K\widehat G^\top$ to $Q$
+and $\eta Q\widehat G$ to $K$. Thus the score change
+is exactly
+\[
+ P\left[\eta(\widehat G K^\top K+Q^\top Q\widehat G)
+           +\eta^2\widehat G K^\top Q\widehat G\right]P .
+\]
+At initialization the two Gram matrices differ from
+$I$ and the cross matrix from zero entrywise by at most
+$d^{-B/4}$ with high probability, by variance $O(1/m)$
+and a union bound. Thus the leading score change in
+this version is twice the direct change. We control
+all perturbations below.
+
+\paragraph{Decoding.}
+Allow an additional error at most $1/(1000q_l)$
+per score and $1/100$ of the leading term for the
+gains. In either model the sibling logits differ by
+less than $1/(100q_l)$ and beat all others by at
+least $50\log(2d)$. Hence the total softmax mass on
+other positions is at most $d^{-40}$ and the $\ell^1$
+distance to the uniform distribution on sibling copies
+is below $1/(10q_l)$, since each sibling weight
+relative to its uniform share differs from one
+by at most $\exp(1/(100q_l))-1+2d^{-40}$.
+
+Put $b_*=\eta_l\lambda\alpha$. After the large step,
+$c+s$ and $(c+\sqrt{q_l-1}\,b)/(q_l-1)$ both lie in
+$[0.95,1.05]b_*$, since $b_*\gg d$. With exact input
+signs the preactivation divided by $b_*$ therefore
+has the form
+\[
+    a_1 z_i + a_2 \sum_{j\ \mathrm{sibling}} z_j + e ,
+    \qquad a_1,a_2\in[0.95,1.05],\qquad |e|<1/5,
+\]
+where the sum counts each distinct sibling once.
+It is crucial here that the coefficient $a_2$ is
+common. The sum is either zero or has magnitude at
+least two. In both cases the preactivation has the
+majority sign and magnitude at least $b_*/2$.
+This leaves slack for perturbations. Applying tanh
+makes the approximation error exponentially small.
+
+\paragraph{Control of the actual trajectory.}
+For clarity, all polynomial bounds in this paragraph
+have exponents independent of $B,m,n$. We use maximum
+entry errors for scalars and scores and maximum Euclidean
+column errors for the tall matrices. In these norms
+initial deviations of the small parameters are at most
+$d^{-B/2}$ with high probability. Initial query and
+key column norms are at most two. Work on these events
+and the concentration events above.
+
+Here are details justifying induction with these
+bounds. Suppose the preceding levels, including
+orientation, have learned with preactivation magnitude
+at least $2d$ on the whole cube, and every untrained
+level has parameters within $d^{-B/2}$ of its initialization.
+For the orientation step use the same argument with
+no learned layers. Untrained scores are then
+$O(d^{-B/4})$ entrywise. In an untrained layer the
+forward map has input Lipschitz bound at most two
+in sup norm, and its transpose acts in $\ell^1$
+with the same bound. Changing the scores by $u$ in
+sup norm changes the attention rows by at most $2u$
+in $\ell^1$, by the softmax derivative. The input
+Jacobian changes in maximum absolute row sum by at
+most a constant times the input, score and effective scalar
+changes (including the factor $\sqrt{q_l-1}$ on $b$),
+by the bounded second derivative of tanh.
+Consequently the forward error, backward error and
+empirical gradient errors for the active layer,
+relative to the ideal point, are bounded by
+\[
+                d^{O(1)}(d^{-B/4}+e^{-2d}).
+\]
+Indeed at most $O(H)$ bounded factors occur in each
+telescoping product, $H\le\log_3 d$, and differentiating
+in $b$ costs at most $\sqrt d$. Use $\ell^1$ for output
+adjoints and use that all inputs to this part are
+within $2e^{-4d}$ of their ideal signs (or the raw bits
+at orientation). The fixed linear projection $P$ costs
+at most two in either norm. This gives the same error
+bound for the large gain and score moves after the
+polynomial rates and the query and key formula above,
+including the initial small offsets. Increase $B$ so
+that these errors fit the stated allowances. The
+decoding argument gives preactivation magnitude at
+least $4d$ for large $d$ even with the exponentially
+small input error.
+
+For the slow steps, parameters of a learned layer
+are polynomially bounded by their single large
+update from the untrained regime, plus at most one
+unit of drift. Its input Jacobian has row sum norm
+at most $d^{O(1)}e^{-4d}$ because its preactivation
+has magnitude at least $2d$. Thus backpropagation
+through the whole network always has polynomial norm.
+Each parameter gradient is polynomially bounded
+as well, including column norms for $Q,K$ by the
+formulas above. All slow moves together cost at most
+$d^{O(1)-B}$, which is below $d^{-B/2}$. They change
+learned scores and gains by $o(d^{-3})$, and the
+learned inputs remain exponentially close to the
+same signs. Hence the preactivation bound $2d$ and
+the sibling ranking persist, closing the induction.
+At the end the average of the top layer differs
+from $Y_*$ by at most $2e^{-4d}$ everywhere.
+\end{proof}

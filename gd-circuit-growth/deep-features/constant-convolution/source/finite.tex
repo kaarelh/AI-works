@@ -1,0 +1,190 @@
+\section{Finite widths and a reused sample}\label{sec:finite}
+
+For any prescribed polynomial precision we establish the
+following estimates simultaneously, with probability tending
+to one at polynomial width and sample thresholds.
+They apply up to time $T$, stopping at the first state where an
+upper coefficient vector has norm greater than $q^7$.
+Step estimates apply also to the step approaching that exit.
+A later argument rules out exit. Denote sample means by $\E_n$.
+Put $D_v=\1_{\{|Z(u_v)|<1\}}$ and
+\[
+       r_v=(f-F)(\partial F/\partial h_v)D_v,
+\]
+where $u_v$ is the vector presented to the site.
+The following two updates describe exactly the precision
+needed. Errors divided by $\lambda_B$ are negligible in
+Euclidean norm, or in the supremum over the eight bottom inputs.
+
+\begin{lemma}\label{lem:finite}
+At each upper level, uniformly for $u\in[-1,1]^q$, $Z(u)$ and
+its first partial derivatives agree with $w^\top u$ and its
+partials up to negligible errors. The upper update is
+\begin{equation}\label{eq:upperstep}
+ w^+-w=\eta M_p(s^2/q)\sum_{v\in B}\E_n[r_v u_v]
+                                      +\text{error}.
+\end{equation}
+At a bottom site $v$, $\max_u|Z^0(u)|=o(1)$ and
+\begin{equation}\label{eq:bottomstep}
+ Z^+(u)-Z(u)=\eta M_{\rm b}s^2\E_n\left[
+                      r_v K(u,u_v)\right]+\text{error},
+      \qquad K(u,u')=\E[\clip(w^\top u)\clip(w^\top u')]
+\end{equation}
+where $w\sim N(0,I_3/3)$ in this formula.
+In these updates the sample averages may be replaced by
+population averages if \eqref{eq:ancestor} holds and either
+the local clip is inactive throughout the cube or all child
+inputs are true oriented signs. The latter includes raw input
+signs at a bottom site.
+\end{lemma}
+
+\begin{proof}
+All estimates below can be required to a higher polynomial
+precision before multiplying by polynomial factors.
+\paragraph{Norm and movement bounds.}
+Initially $\|a^0\|\le2$ and $\|W^0\|_{\op}\le C\sqrt M$
+at every block by Gaussian tails. At an upper level
+$(W^0)^\top W^0/M$ differs negligibly in operator norm from
+$I_q/q$, by entrywise second moments and a union bound.
+The analogous bottom Gram estimate on eight patterns is
+$H^0(u)^\top H^0(u')/M=K(u,u')$ up to negligible errors,
+by independent bounded rows. Conditional on these features,
+$Z^0(u)$ at a bottom site has variance at most $s^2$.
+Gaussian tails give $|Z^0(u)|\le q^{-5}$ simultaneously
+by a union bound over all sites and patterns.
+
+For as long as the upper approximation has error at most
+one per partial and the stated stopping condition has not
+occurred, each derivative through a site is bounded by
+$2q^7$. Products along paths thus grow at most polynomially
+in $d$. The norm of a gradient of $Z$ with respect to $a$
+is at most $\sqrt M$ and the Frobenius norm for $W$ is
+at most $\sqrt q\|a\|$. There are only $O(d)$ sites.
+As $T$ is polynomial, summing the step sizes gives
+\begin{equation}\label{eq:motion}
+      \|a-a^0\|\le d^{C_0}/\sqrt M,\qquad
+      \|W-W^0\|_{\fro}\le d^{C_0}/M
+\end{equation}
+for some fixed $C_0$ independent of the chosen width threshold.
+Indeed $\eta=1/M_{\rm b}\le1/M$, and the first bound keeps
+$\|a\|\le3$ for the second. We prove the upper approximation
+throughout this entire neighborhood, closing the induction.
+
+\paragraph{Rare clipped filter coordinates at initialization.}
+Here $p<q$ and $W_i$ denotes one row. Let
+$\mathcal I=\{i:\|W_i^0\|>q^3\}$.
+All rows outside $\mathcal I$ remain strictly linear on the
+whole cube in \eqref{eq:motion}. The quantity
+\[
+                 V^2=\frac1M\sum_{i\in\mathcal I}\|W_i^0\|^2
+\]
+is negligible, by Gaussian tails and Markov. For example its
+expectation is $O(\exp(-c q^6))$, smaller than any inverse
+polynomial in $d$. To handle the initial readout, whose norm
+need not be small, we need a uniform Gaussian bound.
+Conditional on the rows, the missing derivative in coordinate
+$j$ for a local input $u$ is
+\[
+       X_{J,j}=s\sum_{i\in J} a_i^0 W^0_{ij},\qquad
+               J=J(u)=\{i: |s W_i^0 u|\ge1\}.
+\]
+The variance of a difference at two masks is at most $s^2 V^2$
+times the probability of their symmetric difference under the
+law on $\mathcal I$ proportional to $\|W_i^0\|^2$. The claim
+is immediate if $V=0$.
+
+Here are details keeping the estimate independent of $M$.
+For any $0<r<1$, a maximal family of masks with pairwise
+symmetric difference probability above $r$ has cardinality $N$
+with $\log N\le Cq\log(Cq/r)$. Indeed sample
+$k=\lceil 3\log(N+1)/r\rceil$ rows independently under
+that law. With positive probability they distinguish all
+$N$ masks by a union bound. On $k$ rows the patterns are
+specified by signs of $2k$ affine forms in $q$ variables,
+including equality. There are at most $(C(k+1))^{2q}$:
+choose up to $q$ independent equalities specifying the affine
+flat, then count open regions on it by the hyperplane
+recursion (a new hyperplane adds at most as many regions
+as its restriction of the earlier arrangement). This gives
+the asserted bound by taking logarithms and absorbing the
+$\log\log(N+1)$ term.
+
+Take these families as nets at $r=4^{-l}$ for $l\ge1$,
+starting with the empty mask at level zero. Approximate each
+mask successively and telescope up to equality, which occurs
+at finite level since the mask set is finite modulo zero
+weights. Adjacent approximations have Gaussian differences
+of standard deviation at most $C2^{-l}sV$. The expected maximum
+absolute difference at that level, over adjacent pairs and
+coordinates, is at most
+$C 2^{-l}sV\sqrt{q(l+\log(2q))}$ by the Gaussian tail
+bound. Summing and using Markov proves the uniform derivative
+error is negligible. The value error follows by integration
+on line segments from zero, since the function is continuous
+and piecewise linear.
+
+\paragraph{Stability of this bound.}
+The new readout term $a-a^0$ on the clipped rows costs at most
+$d^{C_0}s(V+\|W-W^0\|_{\fro}/\sqrt M)$ in derivative norm.
+Multiplying a matrix change by $a^0$ costs at most
+$2s\|W-W^0\|_{\fro}$. For changes of the mask itself, we may
+assume
+\[
+     \max_i\|W_i^0\|\le M^{1/16},\qquad
+     \max_i |a_i^0|\le M^{-1/2+1/16}
+\]
+by Gaussian tails. Any changing row is within $M^{-5/6}$ of
+a breakpoint at the original preactivation by
+\eqref{eq:motion}, for sufficiently large width thresholds.
+Uniformly in $u$ there are at most $M^{1/4}$ such rows.
+Indeed, at any fixed $u$ the probability for a window of
+twice that radius is at most $CM^{-5/6}$, since centered
+Gaussian densities near $\pm1$ are uniformly bounded over
+variances. A binomial tail bound and a grid of mesh $M^{-2}$
+in the cube prove the assertion. The grid has log size
+$O(q\log M)$, and the row maximum gives the extension off it.
+The mask-change cost is thus at most $s M^{-1/8}$.
+This proves the derivative approximation throughout
+\eqref{eq:motion}, and the value estimate follows as before.
+
+\paragraph{The updates.}
+At an upper level,
+$\Delta a=\eta\sum_{v\in B}\E_n[r_v H(u_v)]$.
+In $sW^\top\Delta a$ replace $H(u_v)$ by $sWu_v$:
+its normalized Euclidean error (dividing by $\sqrt M$)
+is negligible by the bad-row energy estimate and
+\eqref{eq:motion}. Also $W^\top W/M$ retains its Gram
+estimate. The remaining term $s\Delta W^\top(a+\Delta a)$
+is negligible by \eqref{eq:motion}. This proves
+\eqref{eq:upperstep}. At the bottom
+$\Delta a=\eta s\E_n[r_v H(u_v)]$. The bottom Gram estimate
+persists by the Lipschitz clip and \eqref{eq:motion}, and the
+contribution of the change in $W$ is negligible by the same
+bounds. This gives \eqref{eq:bottomstep}.
+
+\paragraph{Reusing the sample.}
+For each block in the last assertion replace all upper maps
+by clipped linear maps with their current $w$'s.
+At ancestors used in backpropagation use the actual linear
+coefficients in the derivative product, with no clip.
+The forward and path derivative errors are negligible even
+after propagation, since factors at each level are at most
+$q^{O(1)}$. For the local $D_v$ use the constant one or an
+arbitrary binary table on the true oriented child signs,
+keeping the actual mask exactly. Include all choices of the
+fixed signs of the oriented sites. Treat each bottom site's
+eight output values as separate parameters in $[-1,1]$.
+There are $O(d+q^2)$ real parameters in this comparison.
+They range over polynomially bounded balls, and the
+summands have polynomial bounds and Lipschitz constants in
+the continuous parameters with masks fixed. The latter
+follows by propagation through at most $q$ levels, with
+factors $q^{O(1)}$. The discrete tables cost at most
+$O(d2^q)$ in log cardinality. Thus inverse-polynomial nets
+with polynomial log cardinality suffice independently of
+the widths. Hoeffding's inequality coordinatewise and a
+union bound, followed by the Lipschitz comparison, establish
+the population replacement simultaneously at every needed
+state. The bottom kernel in \eqref{eq:bottomstep} already
+uses only raw signs. This proves the lemma.
+\end{proof}

@@ -1,0 +1,166 @@
+\section{Finite training and the population score}
+
+For arrays of rows use $\|W\|_m^2=m^{-1}\sum_i\|W_i\|^2$
+with ordinary Euclidean norm on each row. Use the ordinary
+operator norm on $V$ and $v\otimes u=vu^\top/m$.
+Let $\Psi$ be given by \eqref{eq:psi} and compare the
+trained network to the iteration
+\begin{equation}\label{eq:ideal}
+   q^0=a^0,\qquad
+   q^{j+1}=q^j+\alpha\,\E_n[(Y-\langle q^j,\Psi\rangle_m)
+                                                 \Psi] .
+\end{equation}
+Here and below $\E_n$ denotes empirical averaging over
+one training sample.
+
+\begin{lemma}\label{lem:finite}
+Fix $t\ge1$ and $0<\xi,\delta\le1/2$. At every width
+and sample size above polynomial thresholds in
+$d,t,1/\xi,1/\delta$, with probability at least
+$1-\delta$,
+\[
+  \sup_x\big(|F^0(x)|+|F^1(x)-1|\big)\le\xi,\qquad
+  \max_{0\le j\le t}\sup_x
+      |F^{2+j}(x)-\langle q^j,\Psi(x)\rangle_m|\le\xi.
+\]
+If $W$ is frozen, replace $g$ by $g_0$ in the comparison.
+If $V$ is frozen, replace $g$ by zero.
+\end{lemma}
+\begin{proof}
+Write $H'=\phi'(b+Vh)$ and $h'=\phi'(Wx)$,
+and use a dot $\odot$ for entrywise products.
+With $e=Y-F$, the negative gradients in the four
+coordinates are
+\begin{align}
+ \frac{\E_n[e\,(h'\odot V^\top(a\odot H'))x^\top]}{mT},
+ &\qquad\frac{\E_n[e\,(a\odot H')\otimes h]}{T},\label{eq:grad}\\
+ \frac{\E_n[e\,(a\odot H')]}{mT},
+ &\qquad\frac{\E_n[e\,H]}{mT}.\nonumber
+\end{align}
+Use $O_*$ for bounds up to fixed polynomials in $d$ and
+$1/\delta$, also $t$ in the final phase. Set
+$e_*=m^{-1/16}+n^{-1/2}$. Estimates on features are
+uniform in $x$ unless otherwise stated. All probability
+estimates can use sufficiently small fixed fractions of
+$\delta$.
+
+\paragraph{Initialization and the first step.}
+With high probability
+$\|W^0\|_m,\|a^0\|_m,\|b^0\|_m\le2$ and
+$\|V^0\|_{\op}\le10$ by Gaussian tails and a sphere
+net. Thus $\|h^0\|_m+\|H^0\|_m=O_*(1)$ and
+$F^0=O_*(1/T)$. Equation \eqref{eq:grad} gives
+\[
+  \|W^1-W^0\|_m+\|a^1-a^0\|_m=O_*(1/(mT)),\,
+  \|V^1-V^0\|_{\op}=O_*(1/T),\,
+  \|b^1/T-Ca^0\odot M\|_m=O_*(e_*).
+\]
+For the last estimate use the empirical average at
+initialization, replacing $e^0$ by $Y$ and then the
+empirical average by the population one. The sample
+error is $O_*(n^{-1/2})$ in row RMS, by the expected
+squared norm of the centered average conditional on the
+initialization, then Markov's inequality. This argument
+will also be used for other arrays independent of the
+sample, including matrices in Hilbert--Schmidt
+norm $\|V\|_{\mathrm{HS}}=(\sum_{ij}V_{ij}^2)^{1/2}$
+for operators on the RMS space. This norm bounds
+operator norm and gives
+$\|u\otimes v\|_{\mathrm{HS}}=\|u\|_m\|v\|_m$.
+
+It follows that $H^1/T$ is within $O_*(e_*)$ in RMS
+of $C a^0\odot D\odot M$ by positive homogeneity and
+Lipschitz continuity. For the derivatives,
+\begin{equation}\label{eq:almost}
+            \|a^1\odot H^{\prime 1}-a^0\odot D\|_m
+                                              =O_*(e_*).
+\end{equation}
+Indeed a sign discrepancy requires the error of the
+scaled preactivation to have magnitude at least
+$C|a_i^0|/6$. Conditional on $W^0$, the $M_i$ are
+independent, with mean $1/3$ by symmetry, and independent
+of $a^0$. A second moment bound therefore gives
+$F^1=1+O_*(e_*)$.
+
+\paragraph{Two uses of the same random matrix.}
+Conditional on $a^0$, the entries of
+$(V^0)^\top(a^0\odot D)$ are independent centered
+normal variables of standard deviation
+$\|a^0\odot D\|_m=\sigma+O_*(m^{-1/2})$ by the second
+moment of its square. Denote the standardized vector
+by $Z$. It is independent of $W^0$ and of the data.
+It need not be independent of $M$. We only use
+\eqref{eq:almost} to substitute $a^0\odot D$ before
+appealing to this Gaussian law. The bound on
+$\|V^0\|_{\op}$ makes this substitution valid even
+though the actual masks depend on $V^0$.
+
+At the second step,
+\begin{align}
+ \left\|b^2/T-C a^0\odot(M-D/4)\right\|_m
+                                  &=O_*(e_*),\nonumber\\
+ \left\|V^2/T-C(a^0\odot D)\otimes v^0\right\|_{\op}
+                                  &=O_*(e_*),&
+                   v^0&=\E_X[r(X)h^0(X)],\label{eq:second}\\
+ \|W^2-\widetilde W\|_m+\|a^2-a^0\|_m&=O_*(e_*),&
+          \widetilde W_i&=W_i^0+\ell Z_i v(W_i^0).
+                                                        \nonumber
+\end{align}
+The first two estimates follow by replacing $e^1$ by
+$r$, using \eqref{eq:almost}, replacing $h^1$ by $h^0$,
+and applying the same conditional sample estimate.
+For the third use
+$(V^1)^\top(a^1\odot H^{\prime 1})=\sigma Z+O_*(e_*)$
+in RMS. The derivative of the first activation may
+change. Uniformly over the cube at most $O_*(m^{-1/4})$
+of the initial fields lie within $m^{-1/4}$ of zero,
+by Gaussian anti-concentration, Hoeffding and a union
+bound over $2^d$ inputs. The fraction that move farther
+than this at the first step is at most $O_*(m^{-3/2})$
+by the RMS bound. Hence
+$\|Z\odot(h^{\prime 1}-h^{\prime 0})\|_m=O_*(m^{-1/16})$
+by the bounded empirical fourth moment of $Z$.
+Use the conditional sample estimate on the remaining
+terms of the input update with $W^0,Z$ fixed.
+This proves \eqref{eq:second}. All replacements were
+made against the same empirical average before the
+independent-sample bounds were invoked.
+
+Finally,
+\[
+      \langle v^0,\phi(\widetilde W x)\rangle_m
+                                   =g(x)+O_*(m^{-1/4})
+\]
+by independent-row concentration. The summands are
+bounded by a fixed polynomial in $d$ times
+$1+\|W_i^0\|^2+Z_i^2$, so truncating the squares at
+$m^{1/8}$ times a sufficiently large polynomial in
+$d,1/\delta$, using Gaussian tails and Hoeffding,
+and taking a union bound over $2^d$ inputs suffices.
+Thus $\|H^2/T-\Psi\|_m=O_*(e_*)$. If $W$ is held
+fixed omit the input update and use $W^0$ in this
+calculation. With $V$ fixed its whole contribution to
+the scaled second preactivation is $O_*(1/T)$.
+
+\paragraph{The remaining steps.}
+The ideal features have RMS at most ten by
+\eqref{eq:psi}, also under either freeze. The map in
+\eqref{eq:ideal} is nonexpansive in RMS since its
+linear part is identity minus $\alpha$ times a positive
+operator of norm at most $100$. Thus $\|q^j\|_m\le2+10\alpha j$.
+Work until any of $W,V/T,b/T$ moves by one in the
+respective norms from \eqref{eq:second}, or
+$\|a^{2+j}-q^j\|_m$ exceeds one. Before then all
+normalized parameters and predictions are polynomially
+bounded. From \eqref{eq:grad} each subsequent movement
+of $W,V/T,b/T$ is bounded respectively by $O_*(1/m)$,
+$O_*(1/T^2)$, $O_*(1/(mT^2))$. Hence the features $H/T$
+remain within $O_*(e_*)$ of $\Psi$ in RMS by summing
+the bounds and using Lipschitz continuity. The readout
+update then differs from the ideal map applied at the
+same readout by $O_*(e_*)$. Nonexpansiveness adds these
+errors over at most $t$ steps, including the initial error
+in \eqref{eq:second}. All stopping conditions are avoided
+at sufficiently large polynomial thresholds. The same
+bounds control predictions, proving the lemma.
+\end{proof}

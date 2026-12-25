@@ -1,0 +1,241 @@
+\section{One finite sample and arbitrarily many steps}
+\label{sec:transfer}
+
+We now return to the finite network. There are three
+approximations. A fixed grid has the transfer of
+\cite{fan,direct}. A sufficiently fine fixed grid approximates
+all finer finite runs including flow, by a comparison
+requiring tail estimates only along the fixed grid. Finally
+a short perturbation argument in the hidden rates permits
+fitting the network output.
+
+\subsection{Fixed grids}
+
+Take a sequence $d,m,n/d\to\infty$ with data laws converging
+to $\nu\in\vl$ and times $\tau_d\to\tau\in I$.
+Fix an integer $M_c$ and use the corresponding grids,
+called reference grids. We record three consequences of
+the fixed-step transfer of~\cite{fan,direct,short}.
+\begin{enumerate}
+\item The test RMS on the reference grid converges in
+probability to its counterpart in \eqref{eq:fields} and
+\eqref{eq:updates} at the limiting time and law. The
+same holds after any fixed number of steps fitting the
+readout alone, either continuing the network's readout
+or starting a separate readout at zero on any layer.
+\item For each fixed norm bound $B$, the test RMS for
+any readout on any reference layer is at least
+$\dist_{\LL(\nu)}(Y,L^2(\T))-o_{\Pr}(1)$ uniformly
+on that ball.
+\item For fixed $L\ge1$, the actual pre-derivative fields
+on the sample obey
+\begin{equation}\label{eq:fintail}
+       \|(|d_j^{\rm fin}|-L)_+\|_{2,n,m}
+                              \le C e^{-cL}+o_{\Pr}(1)
+\end{equation}
+at all reference steps. The norm averages squares over
+sample and rows, and $C,c$ are independent of $M_c$.
+\end{enumerate}
+
+For clarity, the transfer first compares actual training
+with an auxiliary population calculation having independent
+Gaussian input noise, then couples its fields on a fixed
+grid to representative-neuron variables. The enlarged
+tree list here is exactly the extension for bounded
+scalar labels in~\cite{direct}. Under almost sure coupling
+of the data coordinates their moments converge, and
+projections of converging data functions converge by
+polynomial approximation and contraction. The Gaussian
+query and two-projections arguments of~\cite{fan} then
+give \eqref{eq:fields}--\eqref{eq:updates}. Only one
+grid is required for this transfer, with convergent rates.
+Its marginal law in the common calculation is the same
+by Lemma~\ref{lem:blocks}.
+
+For item 2 the uniform test replacement on the readout
+ball and Jensen over independent input noise give a
+lower bound using the sampled limiting bars
+$\bar h_j(\tau)$ on this grid, up to vanishing error
+in probability. Every such bar belongs to $L^2(\T)$
+in its data argument almost surely, by
+Section~\ref{sec:limit}. For item 3 one uses the
+training comparison and scalar replacement as in the
+fixed-mesh transfer of~\cite{short}. Explicitly, the
+actual and auxiliary reverse fields after insertion
+of the initial input projections differ by vanishing
+joint empirical RMS. For the inserted auxiliary fields
+apply scalar replacement to the squared row RMS of
+$(|d|-L)_+$, bounded on the fixed-grid norm events.
+Before insertion the auxiliary calculation is independent
+of the initial input matrix and sample. Thus conditional
+sample averaging and replacement give the auxiliary
+expectation with independent noise up to vanishing
+error. Joint RMS convergence and the Lipschitz
+positive part give the limiting tail norm. Applying
+\eqref{eq:tail} proves \eqref{eq:fintail}. The finitely
+many reference calls may be handled together. There
+is no union bound over the finer runs.
+
+\subsection{Comparing finite trajectories}
+
+Use parameter distance given by the sum of the row RMS
+distances for $a,b_j,W$ and Hilbert--Schmidt distances
+for $V_j$. For $W$ use Euclidean distance within each
+row. The empirical second moment matrix of $(1,X)$
+has bounded operator norm with probability tending
+to one, by subgaussian concentration on a sphere net.
+This also holds in population. On events of probability
+tending to one the initial mixing operator norms and
+readout RMS are bounded by Gaussian concentration.
+The finite velocities in normalized time are the
+empirical averages of
+\[
+       r h_H,\qquad r k_j,\qquad (r k_1)X^\top,\qquad
+                         (r k_j)\otimes h_{j-1}
+\]
+for $a,b_j,W,V_j$ respectively, with
+$u\otimes v=uv^\top/m$ for the last array.
+Use $d_H=a,d_{j-1}=V_j^\top k_j$ in the finite
+calculation. The empirical second moment controls the
+adjoint averaging operation for $W$. The same stopping
+argument as for the limiting grid bounds all velocities,
+readout RMS, mixing operator norms and pointwise residual
+and reverse row RMS for sufficiently small $\tau_*$.
+It applies also to piecewise linear interpolation and
+to flow, which exists throughout the interval by
+finite-dimensional smoothness and the bounds.
+
+Forward differences are bounded by $C$ times parameter
+distance in joint RMS on both sample and test inputs.
+For the reverse comparison on the sample use only the
+reference $d_j$ to multiply the change of $\phi'$.
+Equation \eqref{eq:fintail} now gives the same proof
+as for \eqref{eq:mesherror}. If $\eta=\tau_*/M_c$,
+then for all $M\ge M_c$, flow included, the distances
+from the actual reference endpoint, in parameters
+and in each joint feature RMS on sample or test inputs,
+are at most
+\begin{equation}\label{eq:finiteerror}
+        C e^{C L\tau_*}\left(L\eta+e^{-cL}\right)+o_{\Pr}(1).
+\end{equation}
+Indeed at time $t$ the velocity evaluations are within
+$C\eta$ of the interpolated states, and the velocity
+difference is at most $C L(e(t)+\eta)+C e^{-cL}+
+o_{\Pr}(1)$. The random remainder comes only from the
+reference grid and the common norm events. Decrease
+$\tau_*$ if necessary to have $C\tau_*<c/2$ here too.
+For any prescribed positive accuracy we may therefore
+choose $L$ then $M_c$ to attain it, before sending the
+dimensions to infinity.
+
+For the lower bound of Theorem~\ref{thm:main} take a
+sequence realizing the maximum in \eqref{eq:dist}.
+The readout effect of the feature comparison is at
+most $B$ times \eqref{eq:finiteerror}. Choose the
+constants to make the deterministic part smaller than
+$\epsilon/2$ after this multiplication and apply
+item 2. The conclusion holds along arbitrary times in
+$I$ by passing to convergent subsequences.
+
+\subsection{Uniform readout fitting}
+
+For the limiting trajectory at $(\nu,\tau)$ and a
+chosen layer write $B_j c=\E_j[c\,\bar h_j(\tau)]$.
+The operator has norm at most one. Fit the readout by
+the linear flow
+\[
+                    c'=B_j^*(Y-B_j c)
+\]
+starting from zero on intermediate layers and the
+trained readout $a(\tau)$ at the top. Its initial norm
+is bounded. The residual evolves under $-B_jB_j^*$
+and its norm decreases to
+$\dist_{\LL(\nu)}(Y,L^2(\T))$ by the spectral theorem
+and Theorem~\ref{thm:span}.
+
+At each fixed fitting duration $T$ the resulting error
+is continuous on $\vl\times I$. We give details since
+a readout on one law can have very large norm. First,
+if we use a fixed training grid and a fixed number of
+readout steps, the limit error is continuous by the
+fixed-grid transfer. Indeed for any converging sequence
+of limiting laws and times choose, for its $i$th pair,
+a finite problem realizing the law to within $1/i$
+in a weak convergence metric, with $d,m,n/d\ge i$ and
+test error within $1/i$ of its limit with probability
+at least $1-1/i$. This is possible along a realizing
+sequence by item 1. Transfer on the diagonal sequence
+gives continuity at the limiting pair. Second, fitting
+on any fixed features by flow is a uniform limit of
+the readout steps over a fixed duration. The Euler
+map for step $h\le1$ is nonexpansive since its linear
+part is $I-hB_j^*B_j$, and the flow has bounded
+velocity by monotonicity of the residual norm. Its
+one-step error is $O(h^2)$, giving $O(Th)$ over the
+interval. This argument applies on the finite sample
+too, with the empirical feature operator, and the test
+operator also has norm at most one.
+
+Finally the limiting reference grid converges uniformly
+to the limiting trajectory by \eqref{eq:mesherror}.
+An error $\gamma$ in feature operator and starting
+readout changes the fitted prediction by at most
+$C_T\gamma$. Indeed the readout norms are bounded by
+$C(1+T)$, and changing a feature operator by $\gamma$
+changes its velocity at $c$ by at most
+$C(1+\|c\|)\gamma$. Apply variation of constants with
+the contractive homogeneous flow for one fixed operator.
+The same bound applies to distinct training and test
+operators if both differences are at most $\gamma$.
+This proves the uniform approximation and hence the
+continuity assertion.
+
+The open sets of pairs where all layer errors are
+less than $R_*+\epsilon/4$ after integer fitting times
+are increasing and cover the compact set $\vl\times I$.
+Thus one finite $T$ suffices. With this $T$ fixed, the
+limiting reference fits satisfy the same bound with
+$\epsilon/3$ for large enough $M_c$. By item 1 and the
+readout Euler argument the finite reference fits do so
+with $\epsilon/2$ with probability tending to one along
+each converging sequence. By \eqref{eq:finiteerror} and
+the fit comparison, frozen readout flow for time $T$
+on the finite \emph{fine} features achieves the bound
+with $2\epsilon/3$ with probability tending to one,
+for large enough $M_c$. Its readout norm is bounded by
+$C(1+T)$. This proves the required upper bound on
+linear readouts.
+
+\subsection{Continuing all parameters}
+
+Compare to this last finite frozen fit starting from
+the actual network readout. Use a common hidden
+multiplier $\rho>0$ in readout time over the next
+$T$ units, with step $h=\tau/M$ or with flow
+($h=0$). Up to hidden movement one in parameter
+distance, the mixing norms remain bounded. The
+readout norm stays below $C_T$ by the update bound
+$|a'|_{\rms}\le b_*+\|a\|_m$ or its step version.
+The hidden velocities have norms at most $C_T\rho$
+by the empirical second moment bound. Summation over
+time at most $T+h$ prevents exit for sufficiently
+small $\rho$. Thus both sample and test feature
+operators differ from the frozen ones by at most
+$C_T\rho$. Nonexpansiveness of the frozen Euler map,
+the velocity comparison and the local flow error
+above give a final readout difference at most
+$C_T(\rho+h)$, including rounding of the duration.
+For flow use variation of constants. The test
+prediction has the same bound up to a constant.
+Choose $\rho>0$ sufficiently small and the mesh
+threshold sufficiently large. This proves the
+network output assertion with strict slack.
+
+If finite thresholds in \eqref{eq:size} did not
+exist, take failures of the probability guarantee
+along $d,m,n/d,M\to\infty$ and times in $I$. Extract
+a converging law and time subsequence. The reference
+comparison and the strict slack just obtained contradict
+the failures. This completes the proof of
+Theorem~\ref{thm:main}.
+\qed

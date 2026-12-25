@@ -1,0 +1,97 @@
+\section{The distance produced by one feature update}
+\label{distance}
+
+Write $D\pdep D'$ if appreciable $D$ implies
+appreciable $D'$ in the threshold sense of
+Section~\ref{reference}. Thus for each $\tau>0$
+the implication $D(i,j)\ge\tau\Rightarrow
+D'(i,j)\ge\tau'$ holds uniformly, with
+$1/\tau'$ and the required sizes polynomially
+bounded also in $1/\tau$. We allow random
+distances with these implications on high
+probability events. Write $D\peq D'$ for the
+two implications. The notation records
+comparisons to any specified polynomial precision.
+It does not require that two exact zero sets
+be identical at finite width.
+
+A family of numbers $w_i$, possibly chosen from
+the observed arrays, will be called continuous
+at polynomial precision in $D$ if it has polynomial
+magnitude and for every tolerance $v$ in $(0,1]$
+there is an inverse-polynomial $u$, allowing
+polynomial dependence on $1/v$, for which
+\[
+                 D(i,j)<u\ \Longrightarrow\
+                            |w_i-w_j|\le v .
+\]
+We again use uniform high probability bounds at
+the requested tolerances. This property passes
+from $D$ to $D'$ whenever $D\pdep D'$. Sums,
+products, and quotients with denominator bounded
+away from zero by an inverse polynomial also
+preserve it.
+
+For a table $C$ with bounded row $\ell^1$ norms
+define
+\[
+             Q(C,D)(s,z)=\max_{w\in\Phi(D)}
+                                  |\delta_{sz} C\cdot w| .
+\]
+There are two useful elementary observations.
+\begin{enumerate}
+\item If $w$ is continuous at polynomial precision
+in $D$, then $|\delta_{sz}C\cdot w|\pdep Q(C,D)$
+as functions of the pair. Indeed, suppose the
+left side is at least $\tau$. Cluster the indices
+by connected components of edges of $D$ length
+less than $u/P$. Within each component $w$ varies
+by at most $v$ by the triangle inequality. With
+$v$ sufficiently small proportional to $\tau$,
+replacing $w$ by component values keeps at least
+half the gap. Scale these values down by a
+polynomial factor to put them in $\Phi(D)$,
+since different components are $u/P$ apart.
+\item Conversely, if $Q(C,D)(s,z)\ge\tau$, some
+group in a partition with appreciable cross-group
+distances has appreciable $\sum_{i\in C_*}
+\delta_{sz} C_i$. Use the same clustering with
+$u$ a small constant times $\tau$, applied to
+the maximizing $w$, and use that there are at
+most $P$ groups. In particular these arguments
+are uniform over the witness vectors. They
+also show that $Q(C,D)\pdep Q(C,D')$ if
+$D\pdep D'$.
+\end{enumerate}
+
+\begin{proposition}\label{prop:step}
+For each step of the reference,
+\begin{equation}\label{eq:comparison}
+          R_{t+1}\peq\max\{R_t,Q(C^t,R_t)\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The second observation and Lemma~\ref{innov}
+give $Q(C^t,R_t)\pdep R_{t+1}$. For the opposite
+direction consider the size
+\[
+                   E=\left|\sum_i(\delta_{sz} C_i^t)
+                                                k_1^t(i)\right|_m .
+\]
+It satisfies $E\pdep Q(C^t,R_t)$. Indeed take
+inner products of the columns with an RMS unit
+vector attaining the norm, using the RMS inner
+product. The resulting weights are uniformly
+bounded and continuous at polynomial precision
+in $R_t$ by Section~\ref{delete}. Apply the first
+observation. Now \eqref{eq:bottom} and the two
+slope bounds give
+\[
+           R_{t+1}\le2R_t+\eta E,\qquad
+           R_t\le2R_{t+1}+\eta E .
+\]
+If $R_t$ is appreciable, either $R_{t+1}$ already
+is or $E$ is appreciable, which again forces
+appreciable $R_{t+1}$. The first inequality gives
+the other requested comparison.
+\end{proof}

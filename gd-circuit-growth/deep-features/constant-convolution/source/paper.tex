@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning every level with one constant step size in a hard-tanh convolutional network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\title{Learning every level with one constant step size\\
+in a hard-tanh convolutional network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We exhibit a convolutional network in which all levels learn
+unknown bits from a single squared loss by gradient descent at
+one constant learning rate. The height grows as
+$\log d/\log\log d$ in input dimension $d$.
+Each bottom site can use its own unknown odd gate on three bits,
+including parity. The higher levels take majorities with
+arbitrary sign changes. The network knows the grouping.
+All trainable entries have independent fan-in Gaussian
+initialization. The model uses hard tanh throughout, small
+fixed gains at specified layers, and increasingly wide channels
+toward the input.
+
+On uniform independent signs, with polynomial resources, the
+trained network recovers every internal bit up to orientation and
+gives uniformly accurate numerical predictions. The sample
+requirement does not increase if widths grow further. At
+polynomial widths, even unrestricted linear combinations of the
+initial prediction and its derivatives have test mean squared error
+at least $1-o(1)$. We explain how the lower levels learn first
+and why the higher gates can finish learning even their rarest
+inputs in time for the next level.
+\end{abstract}
+
+\section{A circuit and a network}
+
+Let $q$ tend to infinity through odd integers and put
+$d=3q^q$. The input consists of $d$ independent uniform signs.
+Apply any unknown odd Boolean rule separately to each triple of
+inputs. Different triples can use different rules. Next take
+majorities of disjoint groups of $q$ answers, then majorities
+of those answers, and so on until one bit remains.
+Arbitrary edge negations are allowed. Since all gates are odd,
+the negations can be pushed down to the bottom gates.
+Write $f_v$ for the bit at site $v$ in this positive-majority
+representation and $f$ for the final bit.
+
+The training labels give only $f$. There are $q$ stages of
+majorities and $q^q$ unknown local gates. The output of one
+gate influences the next even when the original input bits
+are individually uncorrelated with the label. For instance
+every bottom gate may be a three-bit parity with an unknown sign.
+The theorem below also allows majorities and signed coordinates
+among the bottom gates.
+
+\paragraph{Architecture.}
+Use the same grouping of inputs as the circuit. Index the sites
+by their distance $p$ from the root, from $0$ to $q$.
+The bottom sites have separate parameters. At each higher level
+use convolution with stride $q$: the same parameters apply
+at all sites at that level. There is no sharing between levels.
+For input vector $u$ to a site let
+\begin{align}
+ H(u)&=\clip(g W u), & Z(u)&=b a^\top H(u),
+     & h(u)&=\clip(Z(u)),                                 \label{eq:block}
+\end{align}
+where $\clip(t)=\max(-1,\min(1,t))$ acts coordinatewise.
+The entries of $u$ are the scalar outputs of the children,
+or the raw signs at the bottom. The network prediction $F$ is
+the scalar root output. Use the following widths $M$ and fixed
+gains, with $s=q^{-8}$ and $m$ a free width parameter:
+\[
+ \begin{array}{c|ccc}
+   & M & g & b\\\hline
+ 0\le p<q & M_p=m q^{60p} & s & 1\\
+ p=q     & M_{\rm b}=m q^{100q} & 1 & s .
+ \end{array}
+\]
+Thus the small gain remains constant during training, and
+depends on the fan-in. The filters $W$ have $M$ rows. Initialize
+every trainable entry independently by a centered Gaussian
+with variance reciprocal to fan-in: $1/q$ or $1/3$ for $W$
+and $1/M$ for $a$. There are no biases, shortcuts, auxiliary
+losses or fixed local Boolean features.
+
+\paragraph{Training.}
+On a single sample of $n$ independent examples use gradient
+descent on the average of $(F-f)^2/2$, with hard-tanh derivative
+zero at $\pm1$. Train every $W,a$ simultaneously with the
+same constant physical learning rate
+\[
+                          \eta=1/M_{\rm b}.
+\]
+The sample and all gains and rates stay fixed.
+
+\begin{theorem}\label{thm:main}
+Fix $A>0$. There is $C=C(A)$ such that for any
+$m,n\ge d^C$, after
+\[
+ T=\left\lceil d^{2A+4}/\lambda_0\right\rceil,
+                \qquad \lambda_0=\eta m s^2/q,
+\]
+the following hold with probability $1-o(1)$ over initialization
+and the sample.
+\begin{enumerate}
+ \item Every nonroot site sends its target bit up to a fixed
+ sign on the entire input cube. These outputs are permanent.
+ \item The final error satisfies $\max_x|F(x)-f(x)|\le d^{-A}$.
+ \item If $m\le \exp(q^5)$, at initialization the best linear combination of
+ the predictor, a constant and all its parameter derivatives
+ has test mean squared error at least $1-o(1)$. At every
+width in the theorem the same holds for linearized parameter
+moves of polynomially bounded normalized size as defined below.
+\end{enumerate}
+The probability and error bounds are uniform in these ranges of
+$m,n$ and over the allowed teachers.
+\end{theorem}
+
+The time $T$ is independent of $m$ and polynomial in $d$.
+A sufficient parameter count is also polynomial. The powers and
+the required fan-in are very large. The width ratio and gains
+are important to the proof. They allow the many lower layers to
+settle before the higher layers have moved much, without an
+external training schedule. We do not claim a comparable theorem
+at equal widths, for unknown groupings or for bounded fan-in
+throughout.
+
+\paragraph{Why is finishing a gate difficult?}
+At an upper site the learned filter behaves almost like a linear
+score followed by clipping. If one vote pattern is still
+unsolved, its probability could be as small as $2^{-q}$.
+A time penalty $2^q$ between each pair of levels would cost
+$2^{q^2}$ overall, superpolynomial in $d$. We prove that
+until the coefficients are extremely close to the intended
+ones, an inverse-polynomial fraction in $q$ of the votes drives
+progress. Near the end the unsolved patterns correct any
+remaining imbalance between the coefficients. The actual
+algorithm does not need to observe which votes are unsolved.
+\input{scale}
+\input{finite}
+\input{gates}
+\input{completion}
+\end{document}

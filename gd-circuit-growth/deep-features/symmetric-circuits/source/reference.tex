@@ -1,0 +1,148 @@
+\section{A population evolution at finite width}
+
+We give the proof for the two updates. All constants
+implicit in polynomial bounds can depend on
+$L,q,a,b,\mu,p$. Increase the width and sample
+thresholds whenever necessary. An estimate at
+arbitrary inverse-polynomial precision means that
+the thresholds may depend polynomially on the
+reciprocal of the requested tolerance. We use this
+convention also for failure probabilities, apart
+from the separate choice of $v$ in Section~\ref{sec:scores}.
+Write $\vnorm u=\|u\|_2/\sqrt m$ and use the
+corresponding inner product for columns of length $m$.
+For a matrix use RMS Euclidean row norm, its Frobenius
+norm divided by $\sqrt m$. All unspecified norms
+are Euclidean.
+
+Use the exact kernel in \eqref{eq:kernel}, fixing
+$v$ satisfying the score conclusions. Write
+$K(x,z)=1+\ip{u_*(x)}{u_*(z)}$ using the random
+feature inner product in expectation, so
+$\|u_*(x)\|\le1/2$. Only the span on the finite
+cube is needed. Replace $u$ by $u_*$, put $W_1=0$
+initially and keep $a$ at its initial value, training
+$b_j,W_j$ on population loss. This defines the
+reference calculation with the same remaining
+initialization as in the actual network.
+
+Write $A_j$ for the preactivation, $D_j$ for the
+diagonal matrix of slopes, and set
+\[
+    g_L=a,\qquad k_j=D_jg_j,\qquad
+    g_{j-1}=W_j^\top k_j/\sqrt m\quad(2\le j\le L).
+\]
+The reference updates are
+\begin{align}
+ \Delta A_1(x)&=\eta\E_z[(Y(z)-F(z))k_1(z)K(x,z)],\nonumber\\
+ \Delta(b_j,W_j)&=\eta\E_z[(Y(z)-F(z))k_j(z)
+                    (1,h_{j-1}(z)^\top/\sqrt m)]
+                                \qquad(j\ge2). \label{eq:update}
+\end{align}
+Superscripts $0,1,2$ denote time. Initially all
+activations are input independent. Every later
+field is a function of $S$ by the kernel property,
+so at most $d+1$ columns are ever needed at one time.
+
+With high probability the initial bias and readout
+RMS norms are at most two and
+$\|W_j^0/\sqrt m\|_{\op}\le4$ for $j\ge2$,
+by Gaussian concentration. All column RMS norms
+and these normalized operator norms then stay
+bounded by constants. In fact the parameter
+increments in RMS row norm are bounded by $\eta$
+times a polynomial in the preceding bounds by
+\eqref{eq:update}, and this norm bounds the
+normalized operator norm. The number of steps
+is fixed. Thus every forward preactivation and
+activation moves by $O(\eta)$ in RMS. The initial
+scalar $F^0$ is arbitrarily small at polynomial
+widths, by conditioning on the hidden layers.
+Consequently $|F^1|\le C\eta$ with high probability.
+Choose the exponent $A$ in $\eta=d^{-A}$
+large enough that $C\eta\ll\Delta$ and $d\eta^2=o(1)$.
+The separation $\Delta$ in Section~\ref{sec:scores}
+is independent of $\eta$.
+
+On each layer a fraction at least $1/10$ of rows
+have positive preactivations at all three times
+and every count. Indeed at least $1/5$ initially
+exceed $1/2$ with high probability by independent
+Gaussian biases and initial mixing conditional on
+the incoming column. Discard the $O(d\eta^2)$
+fraction that might lose positivity, by the RMS
+bounds and a union over counts.
+
+\subsection{Using one matrix in both directions}
+
+At each time expose forward products $W_j^0 h/\sqrt m$
+in increasing layer order with all current incoming
+columns $h$, and then transpose products
+$(W_j^0)^\top k/\sqrt m$ in decreasing order.
+Time two needs only the forward pass. The learned
+increments are already known. If $V$ is the span
+of incoming forward queries and $U$ that of
+transpose queries already made on one matrix,
+the unobserved part of that matrix has conditional
+law
+\[
+                     P_{U^\perp} Z P_{V^\perp}
+\]
+with $Z$ a fresh standard Gaussian matrix.
+In orthonormal bases aligned with the two spans
+the observations determine the other blocks.
+Induct on adaptive observations, revealing new
+rows or columns of the remaining Gaussian block.
+The unseen blocks are conditionally independent
+across layers.
+
+For a forward batch this means we may use independent
+Gaussian columns for new orthonormal input directions,
+then correct the answers by columns in $U$. Allocate
+independent standard Gaussian columns for every
+possible basis position in advance, leaving unused
+positions unobserved. Thus with $z$ the coordinates
+of $h/\sqrt m$ in the successive orthonormal basis,
+padded by zeros, the initial matrix response is
+$\Gamma z$ plus a combination of earlier transpose
+queries, where $\Gamma$ has independent standard
+normal entries. The extra Gaussian components along
+$U$ used in this representation are independent
+auxiliary randomness. The learned terms likewise
+belong to the earlier transpose span by \eqref{eq:update}.
+These statements apply simultaneously to the
+realized sequence, even though the coordinates
+and correction coefficients may depend on the
+arrays. All the Gaussian arrays and initial biases
+and readout used for this construction are
+independent before observations.
+
+\paragraph{A distance estimate.}
+If the incoming column $h$ of a forward batch
+is at RMS distance $\sigma$ from $V$, the output
+has a fresh term $\sigma P_{U^\perp}\xi$ with
+$\xi$ standard Gaussian, besides a known vector.
+For a transpose batch interchange $U,V$. The
+statement applies to any single linear combination
+chosen before the batch. We will repeatedly use
+the following consequence. Even restricting to
+\emph{any} set of at least $m/10$ rows, the RMS
+distance (still dividing by $\sqrt m$) from a
+previously determined subspace of dimension
+$O(d)$ is at least $c\sigma$ with high probability.
+Here $\sigma$ is for the incoming combination.
+Include the known vector and the space removed
+by the projection in the subspace. For each fixed
+subset the residual squared length of the fresh
+standard normal dominates a chi-square variable
+with at least $m/20$ degrees of freedom. The
+probability it is below $c^2m$ is at most $e^{-3m}$
+for sufficiently small $c$ by its Laplace transform.
+Take a union bound over $2^m$ subsets. A polynomial
+list of preselected combinations can be handled
+together. In particular restriction to positive
+rows works even if their positions are discovered
+later. These conditional arguments use only
+observable hypotheses at the time of each call.
+Global norm and positivity events can be imposed
+afterwards by a union bound.

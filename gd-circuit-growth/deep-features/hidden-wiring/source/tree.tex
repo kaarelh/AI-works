@@ -1,0 +1,142 @@
+\section{Why siblings win}
+
+Orient each internal node to correlate positively with the
+root. Since the gate is odd and all children are independent
+balanced signs, the resulting child-to-parent correlation
+in these orientations is $a$. Conditional expectation of the
+root given one node is $a^j$ times its oriented value if the
+node is $j$ edges below the root. This follows by successively
+averaging the independent other subtrees. The signs chosen
+for raw input positions are immaterial for conditioning.
+
+We first settle a comparison of \emph{all} groups, regardless
+of the training method. Let $Y_L$ be the root of a clean tree
+of height $L$. For a subset $S$ of its leaves set
+\[
+        D_L(S)=\E[(\E[Y_L\mid X_S])^2].
+\]
+If $w_j$ is the squared Fourier mass of $g$ at level $j$, put
+\[
+ B(k)=\sum_{j=1}^q w_j\binom{k}{j}/\binom qj,
+                 \qquad 0\le k\le q .
+\]
+Here $w_1=qa^2$, $\sum_j w_j=1$ and only odd indices occur.
+$B(k)$ is the explained variance from $k$ inputs of a single
+gate. In particular, $B(q)=1$ and $B(k)\le k/q$.
+
+\begin{lemma}[Best group of leaves]\label{lem:tree}
+Suppose $a^2>q^{-3}$. For $|S|=k\le q$,
+\begin{equation}\label{eq:var}
+              D_L(S)\le a^{2(L-1)}B(k).
+\end{equation}
+Equality holds for a subset of siblings. For some
+$\xi_q>0$ independent of $L$, if $k<q$ or the $q$ leaves are
+not siblings, $D_L(S)\le (1-\xi_q)a^{2(L-1)}$.
+\end{lemma}
+
+\begin{proof}
+For $L=1$ the assertion about explained variance is the
+Fourier expansion of $g$ and permutation invariance. For
+$L\ge2$ write $k_i$ for the counts within the $q$ child
+subtrees and $v_i$ for their respective explained variances.
+The conditional child expectations are independent and
+centered. Expanding the root in their products thus gives
+\[
+         D_L(S)=a^2\sum_i v_i+
+         \sum_{j\ge3}\frac{w_j}{\binom qj}
+                     \sum_{|J|=j}\prod_{i\in J}v_i .
+\]
+The first term is at most $a^{2(L-1)}\sum_i B(k_i)$ by
+induction. For the remaining terms use
+$v_i\le a^{2(L-2)}k_i/q$. The elementary symmetric sum of
+order $j$ of the $k_i$ counts choices of $j$ leaves from
+distinct child subtrees. In particular it is at most
+\[
+                  \binom kj-\sum_i\binom{k_i}j .
+\]
+The coefficient from substituting the $v_i$ is bounded by
+\[
+        a^{2j(L-2)}q^{-j}
+            \le \frac{1}{q^3a^2}\,a^{2(L-1)} .
+\]
+Thus with $\rho=1/(q^3a^2)<1$ we obtain
+\[
+ D_L(S)\le a^{2(L-1)}
+   \left(\sum_i B(k_i)+\rho\left[B(k)-\sum_i B(k_i)\right]\right).
+\]
+This proves \eqref{eq:var}. If all the leaves are within
+one subtree, the comparison is exactly the comparison there
+multiplied by $a^2$. Otherwise for $k=q$ the difference in
+square brackets is strictly positive. Indeed some level
+$j\ge3$ has positive mass, since a Boolean function supported
+only in degree one is a signed single coordinate (square the
+linear form), impossible for a symmetric gate here. And some
+$j$-subset crosses the partition. There are finitely many
+splittings and gates for this fixed $q$. Applying the strict
+bound at the first branching subtree and using $B(k)\le k/q$
+for $k<q$ proves the uniform gap. For siblings use the
+conditional expectation through the ancestors directly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+At the beginning of a layer the intended sign vector consists
+of the leaves of a remaining tree of height $L=H-l+1$,
+with copies at each original position below a leaf. For the
+first layer the leaves can still have arbitrary orientations.
+A group is good if it sees each of the $q$ children of one
+parent, once each. Such groups exist at every position and
+necessarily use that position's parent. Every other group
+sees fewer than $q$ distinct leaves or $q$ nonsiblings.
+
+Let $\nu$ be one minus twice the flip probability. In
+\eqref{eq:pop} without the correction, a good group's
+conditional label mean is $\nu a^{L-1}$ times its oriented
+parent. Its score is $\nu a^{L-1}$, with every coefficient
+of magnitude $2^{-q}\nu a^{L-1}$. By Cauchy--Schwarz and
+Lemma~\ref{lem:tree}, all competitors have score at most
+$\nu\sqrt{1-\xi_q}\,a^{L-1}$. The correction changes the
+sum of absolute coefficient errors by at most $r^L$ per
+group. Choose $r$ a sufficiently small constant depending
+only on $q,\zeta$. For example take $r\le1/8$ below the
+smallest permitted $a$ and at most
+\[
+    \frac{1-2\zeta}{8}\min(2^{-q},1-\sqrt{1-\xi_q}) .
+\]
+The hypotheses of Theorem~\ref{thm:general} now hold with
+$\Delta=c_{q,\zeta}a^{H-1}$ for a sufficiently small
+positive constant. The sample requirement is \eqref{eq:n}
+after changing constants. The rates and initialization can
+use the smallest permitted $a$ in place of $a$ to need no
+knowledge of the gate. For the sampling bound it is the
+actual gap that matters; the proof with a larger step and
+smaller initialization is unchanged.
+
+For $q\ge5$, $a^{-H}<d^{3/2}$ while
+$M^{1/2}$ grows as $d^{(q-1)/2}$. For $q=3$ the symmetric
+odd gates with $a\ne0$ all have $a=1/2$. Thus
+$\tau=1/\sqrt{M b}$ meets \eqref{eq:init} for all sufficiently
+large $d$ at any polynomial confidence. The softmax of an
+updated position points to its actual children: a group of
+maximum weight must be good, by the strict table norm gap in
+the proof. The signs computed by these groups give the
+oriented gate on every combination of the $q$ child signs,
+since all such combinations occur. At the end every position
+holds the same root bit.
+\end{proof}
+
+\paragraph{A direct calculation for triples.}
+For ternary majority, let $\alpha=2^{-L}$ and use positively
+oriented leaves. The conditional mean on a sibling triple
+is $\alpha(x_1+x_2+x_3-x_1x_2x_3)$. For three nonsiblings
+the cubic coefficient has magnitude at most $\alpha/4$.
+Indeed the first common branch supporting all three must
+separate them into three different subtrees to contribute
+an odd product, and is at least two levels above them.
+If it is at height $j$, the magnitude is
+$2^{-(L-j)}2^{-1}2^{-3(j-1)}=\alpha 4^{1-j}$.
+The absolute first moment is at most $13\alpha/8$ from
+the formula (the mean of the absolute linear sum is $3/2$,
+and the signed correction is at most $1/8$).
+The true score is $2\alpha$. Using just one or two distinct
+leaves gives at most $\alpha$. Thus even in this small
+case one can see the advantage of choosing the whole group.

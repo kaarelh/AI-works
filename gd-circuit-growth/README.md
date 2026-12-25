@@ -1,6 +1,16 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects forty-five papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+These papers and [research notes](#research-notes) study how gradient descent acquires and reuses intermediate computations. Most learning results use independent fair bits as inputs and a single final label.
+
+## Learning a circuit several layers deep
+
+The [**deep networks guide**](deep-features/) separates three questions. Which functions can a fully connected network learn? Can training recover the hidden gates of a known tree? Can it also discover the wiring?
+
+- [**A criterion for dense networks**](deep-features/fourier-circuits/paper.pdf) describes each feature update by a round of Fourier projections weighted using earlier scores. For [a symmetric function of hidden majorities](deep-features/symmetric-gates/paper.pdf), one inverse-polynomial correlation with a product of boundedly many bits is necessary for a weak advantage and sufficient for strong learning in four feature updates followed by readout fitting. The theorem concerns a specific leaky ReLU schedule.
+- [**Learning all the voting weights**](deep-features/weighted-convolution/paper.pdf) uses a tanh network with a known tree, Gaussian initialization, one constant learning rate and one final squared loss. The proof uses extreme ratios between widths. In [smaller experiments](deep-features/finite-tree/), eight of twelve rounded predictors learned an 81-bit tree correctly on every input, including its intermediate bits up to sign.
+- [**Learning the wiring**](deep-features/tensor-attention/paper.pdf) uses a specialized attention architecture. For explicit families of growing depth it finds the groups and learns the higher gates with nearly linearly many examples, even with independent label flips.
+
+For ordinary fully connected tanh networks, [what each hidden layer learns in a fixed short time](deep-features/fixed-time/) describes the available features by trees of affine projections. The paper distinguishes what a linear readout can extract from what the network's own output has learned.
 
 ## Which Boolean functions can a wide network learn?
 

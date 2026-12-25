@@ -1,0 +1,179 @@
+\section{A sharp sample threshold for a nonmonotone gate}
+\label{sec:five}
+
+For the modified parity on five signs, each singleton
+coefficient is $-1/4$. Indeed parity has zero such
+coefficients, and on the reversed levels the product
+of parity with the sum is one. Their total probability
+is $20/32$. Thus the change in each coefficient is
+$-2(20/32)/5$. Theorem~\ref{thm:upper} proves the
+upper bound of Theorem~\ref{thm:five}.
+For the lower bound we can take all input signs of
+all gates unmodified. By oddness any negations can
+be moved to the leaves and absorbed into the first
+Gaussian matrices. This preserves the training law
+by the chain rule and independence of the fair signs.
+
+Call a bottom gate wrong if its empirical rule in
+\eqref{eq:local} differs from the given five-bit
+gate $g$ even up to a global sign. To make many
+such errors matter at the root we use the following
+description of the squared Fourier coefficients.
+On any sign cube the Fourier functions are products
+of subsets of coordinates, an orthonormal basis.
+
+\begin{lemma}\label{lem:branch}
+For a tree of odd gates draw a subset of the inputs
+with probabilities given by the squared Fourier coefficients
+of the tree. Equivalently start at the root and at
+each reached gate select a subset of children independently
+with probabilities given by its squared Fourier coefficients.
+The reached leaves have the desired law. The probability
+of selecting one specified child at a reached gate is
+its influence, the probability that flipping that bit
+changes the answer.
+\end{lemma}
+
+\begin{proof}
+Oddness implies that every chosen subset has odd
+size. Expand each gate into products of child outputs.
+Disjoint subtrees and nonempty choices imply uniqueness
+of the selection history for each nonzero term. The
+coefficient is therefore a product, giving the sampling
+rule after squaring. The influence formula follows by
+Parseval applied to half the difference under flipping
+that bit.
+\end{proof}
+
+Consider the upper $L-1$ levels with the true bottom
+bits as their inputs. Let $S$ be an independent Fourier
+subset of those inputs sampled as in Lemma~\ref{lem:branch}.
+With high probability $|S|\ge d^a$ for some $a>0$.
+Indeed for the modified five-bit rule the selected child
+count $J$ is a positive integer with $\E[1/J]=\rho<1$
+since the sum of the squared singleton coefficients is
+$5/16<1$. For $r$ reached parents with counts $J_i$,
+\[
+                \frac1{\sum_i J_i}\le
+                   \frac{1}{r^2}\sum_i\frac1{J_i}.
+\]
+Iterate conditional expectations to get $\E[1/|S|]
+\le\rho^{L-1}$, then use Markov's inequality.
+
+\subsection{Forcing wrong local rules}
+
+We show that for odd $n\le c16^L\log d$, with sufficiently
+small $c$, the number of wrong gates in $S$ tends to
+infinity in probability. Work on the event of
+Proposition~\ref{prop:odd} with $q_*=5,b=3$ and the
+kernel bounds of Lemma~\ref{lem:features}.
+The probability arguments for the sample events below
+are unconditional, and we intersect the high-probability
+events at the end.
+
+First suppose $n\to\infty$. Choose representatives
+$u_1,\ldots,u_{16}$ of the antipodal pairs of five-bit
+patterns and put
+\[
+      \psi_j(u)=4(\1_{\{u=u_j\}}-\1_{\{u=-u_j\}}),
+        \qquad Z_{v,j}=\sqrt n\,\E_n[Y\psi_j(X_v)] ,
+\]
+where $X_v$ consists of the five bits at bottom group
+$v$. The $\psi_j$ have zero mean and are orthonormal.
+For a single group or a pair of distinct groups the
+corresponding $Z$ vector has mean $\sqrt n\,\mu$ and
+covariance $I-\mu\mu^\top$, where
+$\mu_{v,j}=\alpha_v g(u_j)/4$.
+This uses $Y^2=1$ and independence across groups.
+Here $|\alpha_v|=\nu 4^{-(L-1)}$.
+
+Choose any fixed odd sign rule $h\ne\pm g$. Consider
+the box event
+\begin{equation}\label{eq:box}
+           |Z_{v,j}-h(u_j)|\le1/4
+                 \qquad(1\le j\le16).
+\end{equation}
+It forces the empirical gate to equal $h$ since the
+coefficients $c_j$ of \eqref{eq:score} are
+$\sqrt n\,Z_{v,j}/4$ and the kernel is strictly
+diagonally dominant with room for these factors.
+
+Let $p$ be the probability of the box for independent
+variance-one normals with the stated means.
+The true probability is $p+O(n^{-1/8}+16^{-L})$,
+and the probability for two groups is
+$p^2+O(n^{-1/8}+16^{-L})$. Here are details of the
+normal approximation. Bound the box indicator above
+and below by smoothing a slightly enlarged or shrunk
+box with a smooth probability density supported in
+a ball of radius $e=n^{-1/8}$. Third derivatives are
+bounded by $C e^{-3}$. Replace one centered summand at
+a time by a normal of matching covariance. The first
+two moments cancel in Taylor's formula and the total
+cost is at most $C n^{-1/2}e^{-3}$ by bounded third
+moments in fixed dimension. The normal boundary strips
+have probability $O(e)$ by bounded marginal densities.
+Finally the covariance differs from identity in one
+eigenvalue by $O(16^{-L})$, changing probabilities
+by at most that order by integrating the absolute
+derivative of a normal density in its variance.
+
+For $n\le d^{1/2}$ the mean stays bounded so $p$
+is bounded below. Otherwise a lower bound by the
+minimum density throughout the box times its volume
+gives $p\ge d^{-b'}$ for any desired small constant
+$b'>0$ by taking $c$ small enough. Choose
+$b'<\min(a,1/32)$. Thus $n^{-1/8}+16^{-L}=o(p^2)$
+and $p d^a\to\infty$ in both ranges when $n\to\infty$.
+Condition on any $S$ with $|S|\ge d^a$. The count of
+box events has mean $(1+o(1))p|S|$ and variance
+$o((p|S|)^2)$ by the single and pair estimates.
+This proves the assertion for growing sample sizes.
+
+For bounded odd $n$, the event that all examples at
+a group equal the all-positive pattern has probability
+$32^{-n}$ independently between groups.
+Then the empirical gate is a sign times the sign of
+the kernel against that single pattern, because the
+sum of the labels is nonzero. This gives the same
+answer at that pattern and at a pattern obtained
+by flipping one of its bits. Indeed both deterministic
+kernel entries are strictly positive by the correlation
+recursion in Lemma~\ref{lem:features}, starting at
+correlations one and $3/5$. The depth is fixed here.
+The empirical entries have the same signs with high
+probability simultaneously over all groups by the
+same concentration proof at a suitably small fixed
+tolerance. The two true answers are opposite. Thus
+the count again tends to infinity by independence.
+The bounded and diverging cases suffice by subsequence
+extraction for arbitrary sample sequences.
+
+\subsection{What reaches the root}
+
+Condition on initialization and the training sample.
+On a fresh test input let $T_v=f_v(X)$ and
+$D_v=G_v(X)$ be the true and empirical bottom bits.
+The pairs are independent between groups. Each bit
+is balanced since the empirical rules are odd by
+the margin and oddness of the kernels.
+Thus $\E[T_v\mid D_v]=r_v' D_v$, where
+$r_v'=\E[T_vD_v]$. For a wrong gate
+$|r_v'|\le1-\epsilon$ for a fixed $\epsilon>0$
+by finiteness. Expanding the upper tree in products
+of the $T_v$ and taking conditional expectations
+preserves orthogonality of the products and gives
+\[
+        \big\|\E[f(X)\mid (D_v)_v]\big\|_2^2
+                     =\E_S\prod_{v\in S}(r_v')^2.
+\]
+The right side tends to zero in probability, since
+the product is bounded and the number of wrong gates
+in $S$ tends to infinity in joint probability.
+The empirical root rule is a function of $(D_v)_v$
+by \eqref{eq:local}, so its correlation with the
+clean rule tends to zero by Cauchy--Schwarz.
+Proposition~\ref{prop:odd} now proves the sign and
+mean squared error claims of Theorem~\ref{thm:five},
+including the uniform smallness of earlier predictions.
+\qed

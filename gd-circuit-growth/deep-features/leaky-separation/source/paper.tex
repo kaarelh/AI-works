@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning past an exponential shallow barrier with leaky ReLUs},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\GF}{\mathcal N}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\whm}{\widehat M}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\W}{\mathcal W}
+\newcommand{\U}{\mathcal U}
+\newcommand{\aop}{\mathop{\rm osc}}
+\newcommand{\TVa}{\operatorname{TV}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Leaky}{\phi}
+\newcommand{\va}{\operatorname{Var}}
+\newcommand{\Ew}{\mathbb E_W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sgnZ}{\operatorname{sign}}
+\title{Learning past an exponential shallow barrier\\with leaky ReLUs}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fully connected network with two hidden layers learns
+a family of Boolean functions on $d$ independent fair bits
+that requires exponential total output variation to approximate
+with one hidden layer. Both layers use the same leaky ReLU
+and independent Gaussian weights with reciprocal fan-in
+variance. One step learns offsets in the second layer.
+In the next step both hidden matrices change together.
+Even though the second matrix is updated using the
+\emph{old} first-layer features, its predictions on the
+\emph{new} features distinguish inputs that the original
+kernel could not separate at polynomial resolution.
+
+The label is almost a product of four-bit switches.
+Rare exceptions provide a weak quadratic signal. The
+learned score contains a cube of the signal matrix
+that tells two kinds of switches apart. We identify the
+term and bound the error even at the activation's corner.
+The theorem uses one sample, squared loss on the final
+zero-one labels and polynomial resources at every width
+above a polynomial threshold. It uses a small output
+normalization, two large initial updates and layer-dependent
+rates. Freezing either hidden matrix leaves asymptotically
+no improvement over predicting the mean.
+\end{abstract}
+
+\section{The task}
+
+We want to understand whether the dependence of one
+layer on another during training can account for a
+difference in the \emph{cost of representing} what is
+learned. We give a case where a shallow network would
+need exponential resources to match even a small part
+of the improvement. The deeper network learns an
+intermediate computation from a weak correlation with
+the final label. The effect can be located in one
+specific term of the trained network's score.
+
+\paragraph{Two kinds of blocks.}
+Take $k$ odd and sufficiently large, $d=4k+2$ and
+independent uniform input signs. Permute the inputs and
+negate any subset. These choices are unknown to the
+learner. In each of $k$ blocks of length four, form the sign
+\begin{equation}\label{eq:switch}
+ z(x)=\tfrac12(x_1x_2+x_2x_3+x_3x_4-x_4x_1).
+\end{equation}
+This reads $x_2x_3$ if $x_2=x_4$ and $x_2x_1$ otherwise.
+On the last pair form its product $u$. All $k+1$ block
+signs are independent and uniform. Set
+\[
+ S=\sum_{i=1}^k z_i,\qquad R=S+u,\qquad
+ P_*=\prod_{i=1}^k z_i,\qquad p=2\lfloor\log k\rfloor+1.
+\]
+Define a signed rule $f$ and the observed zero-one bit $Y$ by
+\begin{equation}\label{eq:label}
+ f(x)=
+ \begin{cases}
+  \sg R & R\equiv1\text{ or }-1\pmod p,\\
+  P_* & \text{otherwise},
+ \end{cases}
+ \qquad Y=(1+f)/2.
+\end{equation}
+By oddness in the block signs, $\E f=0$. At most
+$O(1/\log d)$ of the inputs are marked by the first
+case. The circuit is small. The switches take constant
+size each, and counting and taking products take linear
+total size by balanced trees of binary adders and of
+multiplications of signs. Taking a residue of the final
+count has polylogarithmic cost.
+
+\begin{theorem}\label{thm:main}
+For this family the following hold.
+\begin{enumerate}
+\item Gradient descent in Section~\ref{sec:net} reaches
+test root mean squared error at most $\eps$ on $Y$
+with probability at least $1-\delta$, for every
+$0<\eps,\delta\le1/2$, at every width and sample size
+above polynomial thresholds in $d,1/\eps,1/\delta$.
+The predetermined step count is polynomial in $d,1/\eps$.
+If either hidden matrix is held at initialization,
+at all steps up to any prescribed polynomial deadline
+in $d$, test MSE stays at least $1/4-o(1)$ with probability
+tending to one above sufficiently large polynomial thresholds.
+\item For any predictor
+\[
+ h(x)=b+\sum_i a_i\psi_i(w_i^\top x),\qquad
+         V(h)=\sum_i |a_i|\,\TV(\psi_i),
+\]
+test MSE on $Y$ is at least $1/4-o(1)$ if
+$V(h)\le e^{c d}$ for a small numerical $c>0$.
+Variation need only be counted on the ordered values
+of the input to each unit. This permits arbitrary weights
+into the units and arbitrary univariate activations.
+\item The same MSE lower bound holds for any polynomially
+Lipschitz function of polynomially many scores
+$\E_{x'}[K(x^\top x')Y(x')]$ with arbitrary polynomially
+bounded $K$.
+\end{enumerate}
+\end{theorem}
+
+For leaky ReLUs the variation of a single unit is at
+most twice the $\ell^1$ norm of its incoming weights.
+Thus even after training on unlimited data, a shallow
+network with polynomially bounded parameters needs
+exponential width for a fixed improvement. This statement
+does not concern signs at arbitrarily small margins.
+The kernel comparison is restricted to scores formed
+by individual correlations with the labels.
+
+\paragraph{Why the second layer helps.}
+Both block signs are made entirely of degree-two products
+of raw bits. Correlation with a dot-product kernel treats
+them alike in the part of the label that has appreciable
+low-degree coefficients. The resulting sum $R$ leaves
+almost all the variance unexplained. A first-layer
+feature changes slightly under gradient descent. Pairing
+that feature with the corresponding feature before
+the update produces a score with a new term. This term
+weights the four-bit switches and the last pair differently,
+making it possible to recover $S$ and $u$ individually.
+The other hidden matrix learns how to combine the
+features in precisely this way. The offset step supplies
+many different thresholds of the resulting score.
+
+Depth separations and their relation to learning have been
+studied, for instance, in~\cite{es,malach,ndl}. Our example
+builds on the switch construction in~\cite{switch}. That
+construction uses squared tanh at a small input scale
+and a shifted ReLU, with a common optimizer rate per
+step in a rescaled parameterization. Here the first
+preactivations have variance one and the two hidden
+matrices take their main steps simultaneously.
+We include the full argument.
+
+\input{limits}
+\input{net}
+\input{score}
+\input{expansion}
+\input{terms}
+\input{finite}
+\input{end}
+\begin{thebibliography}{9}
+\bibitem{es}
+R. Eldan and O. Shamir.
+\href{https://arxiv.org/abs/1512.03965}{The power of depth
+for feedforward neural networks}. 2016.
+\bibitem{malach}
+E. Malach, G. Yehudai, S. Shalev-Shwartz and O. Shamir.
+\href{https://arxiv.org/abs/2102.00434}{The connection
+between approximation, depth separation and learnability
+in neural networks}. 2021.
+\bibitem{ndl}
+E. Nichani, A. Damian and J. D. Lee.
+\href{https://arxiv.org/abs/2305.06986}{Provable guarantees
+for nonlinear feature learning in three-layer neural networks}.
+2023.
+\bibitem{switch}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{An exponential depth separation learned by dense
+gradient descent}. Research manuscript.
+\end{thebibliography}
+\end{document}

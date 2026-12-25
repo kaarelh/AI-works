@@ -1,0 +1,171 @@
+\section{The first gradient as a tensor contraction}\label{sec:gradient}
+
+For now follow one randomly initialized channel, omitting its index.
+Set $R_j=\|w_j\|$, $V_j=w_j/R_j$, $b_j=s_j\odot b$ and
+$c_j=b_j\cdot V_j$. These symbols refer to initialization.
+Index a leaf by its successive child indices in order of increasing
+level. For $i=1,\ldots,q$, let $U_{\ell i}\in\R^d$ be the tensor
+product of all the $V_j$, replacing $V_\ell$ by the coordinate
+vector $e_i$. Write
+\[
+ Z_{\ell i}(X)=\ip{U_{\ell i}}X,\qquad
+ C_\ell=\prod_{j\ne\ell}c_j,\qquad
+ D_{\ell i}(X)=
+ \frac{\partial_{w_{\ell i}} H_L(X)}
+        {s\prod_{j\ne\ell}R_j}.
+\]
+Use $Z_\ell,D_\ell$ for the $q$-vectors. The purely linear
+channel would have $D_\ell=Z_\ell$. Its population signal is
+\begin{equation}\label{eq:product}
+                       \E_X[Y Z_\ell]=C_\ell b_\ell .
+\end{equation}
+Indeed the teacher features at each level are independent fair
+signs across sites by oddness. Conditional on a single child
+subtree at level $k$, the expected parent sign is that child's
+teacher feature times the corresponding component of $b_k$.
+Iterating gives $\E[Y X]=\bigotimes_{j=1}^L b_j$.
+
+We use two approximations on different scales. Fluctuations need
+a small absolute error after normalization. The population signal
+itself is exponentially small in $L$ and needs a finer calculation.
+
+\begin{lemma}[Tanh at initialization]\label{lem:tanh}
+For some fixed $\delta>0$, with probability tending to one for one
+channel,
+\begin{equation}\label{eq:tanh}
+ \max_\ell \|D_\ell-Z_\ell\|_{L^2(X)}\le e^{-\delta L},
+ \qquad
+ \max_\ell \|\E_X[Y(D_\ell-Z_\ell)]\|
+       \le e^{-(\lambda+\delta)L}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on all filters. Write $A_k=s\prod_{j\le k}R_j$ and
+$T_k=\sum_i w_{ki}H_{k-1}^{[i]}$ at one site. Both $T_k$ and
+$H_k$ are symmetric random variables in the bits with moment
+generating functions bounded by $\exp(t^2 A_k^2/2)$ at argument
+$t$. This follows from independence across children and the
+fact that $\cosh(t\tanh z)\le\cosh(tz)$. For
+$\partial=\partial_{w_{\ell i}}$ and $k\ge\ell$,
+$\partial T_k,\partial H_k$ have the same bounds with $A_k/R_\ell$.
+At $k=\ell$ the derivative of $T_\ell$ is the $i$th child output.
+At higher levels it is a linear combination of independent copies
+of the preceding derivative. Multiplying by the even factor
+$\tanh'(T_k)$ preserves symmetry and contracts magnitude. These
+bounds imply $L^p$ bounds by a constant times the corresponding
+scale for any fixed $p$.
+
+Since $|\tanh z-z|\le C|z|^3$ and
+$|1-\tanh'(z)|\le z^2$, we have
+\begin{equation}\label{eq:local}
+ \|H_k-T_k\|_2\le C A_k^3,\qquad
+ \|\partial(H_k-T_k)\|_2\le C A_k^3/R_\ell .
+\end{equation}
+Use H\"older's inequality with sixth moments in the second bound.
+In an expansion of $H_L$ into the linear network and the propagated
+remainders $H_k-T_k$, the latter are propagated by the \emph{linear}
+higher filters. A linear filter multiplies the $L^2$ norm of
+independent centered copies by $R_j$. If the derivative acts on
+that filter, replace the factor by one. Thus
+\[
+  \|D_{\ell i}-Z_{\ell i}\|_2\le C\sum_{k=1}^L A_k^2 .
+\]
+
+For the second assertion, let $f_k$ be the teacher feature at
+height $k$. In the expansion of the population correlation, each
+propagating filter instead multiplies by $R_j c_j$, by the same
+conditional expectation as in \eqref{eq:product}. More explicitly,
+\[
+ \E_X[Y H_L]=s\prod_j R_j c_j+
+   \sum_{k=1}^L\left(\prod_{j>k}R_j c_j\right)
+                   \E_X[f_k(H_k-T_k)] .
+\]
+When $\ell>k$, differentiating the propagation factor replaces
+$R_\ell c_\ell=w_\ell\cdot b_\ell$ by $b_{\ell i}$. When
+$\ell\le k$, use the second bound in \eqref{eq:local}. After
+normalization the error in \eqref{eq:product} for $D_{\ell i}$
+is bounded by
+\[
+                 C\sum_{k=1}^L A_k^2\prod_{j>k,\ j\ne\ell}|c_j|.
+\]
+
+With probability tending to one, uniformly over $k,\ell$,
+\[
+ \log A_k=-\theta L\log q+\mu k+o(L),\qquad
+ \log\prod_{j>k,\ j\ne\ell}|c_j|=-\lambda(L-k)+o(L).
+\]
+These estimates follow from the maximal inequality for partial
+sums of independent centered variables of finite variance. For
+example the maximal error is at most $L^{3/4}$ with probability
+tending to one, and omitting any one term changes it by $o(L)$.
+The first sum of errors now decays exponentially since $\mu<0$.
+The second is at most
+$\exp\big((-\lambda-2\theta\log q+\max(0,\lambda+2\mu))L+o(L)\big)$,
+as required by \eqref{eq:input}.
+\end{proof}
+
+\paragraph{The sample and the other channels.}
+Use $\E_n$ for the empirical average. Write the first update as
+\begin{align}
+ w_\ell^+&=w_\ell+e^{uL}s\left(\prod_{j\ne\ell}R_j\right)G_\ell,
+ &G_\ell&=\E_n[(Y-F_0)D_\ell].\label{eq:step}
+\end{align}
+For one channel, with probability tending to one, for some
+$\delta'>0$ we have simultaneously
+\begin{align}
+ G_\ell&= C_\ell b_\ell + n^{-1/2}\Xi_\ell + E_\ell,
+ &\Xi_\ell&=\sqrt n\big(\E_n[Y Z_\ell]-C_\ell b_\ell\big),
+ \label{eq:noise}\\
+ \max_\ell\|E_\ell\|&\le e^{-\delta' L}(e^{-\lambda L}+n^{-1/2}),
+ &\max_\ell \|\Xi_\ell\|&\le L . \nonumber
+\end{align}
+For the centered sample fluctuation of $Y(D_\ell-Z_\ell)$
+condition on the weights and use \eqref{eq:tanh}, the second
+moment of an average, Chebyshev's inequality and a union bound
+in $\ell$. The bound on $\Xi_\ell$ follows the same way from
+$\E_X Z_{\ell i}^2=1$. To control $F_0$, note that at a fixed
+input each initial channel output has mean zero by symmetry
+of its last filter. Its second moment is at most $s^2$, by
+iterating the Gaussian variance calculation and using
+$|\tanh z|\le |z|$. Thus
+\[
+              \E\|F_0\|_2^2=\E\E_n F_0^2\le s^2/m.
+\]
+By \eqref{eq:budget} the empirical RMS of $F_0$ is at most
+$e^{-(\lambda+c)L}$ with high probability for some $c>0$.
+The empirical RMS norms of all $D_{\ell i}$ in this channel are
+at most $L$ with high probability by their moment bounds and a
+union bound. Cauchy--Schwarz proves the remaining error bound
+without independence between $F_0$ and the channel gradient.
+
+\paragraph{When does a step capture a Boolean gate?}
+If the minimum of $|G_\ell\cdot z|$ over all levels and
+$z\in\{-1,1\}^q$ is at least $e^{-\lambda L-o(L)}$, then
+\eqref{eq:step}, the partial sum estimates and \eqref{eq:budget}
+give the following bounds with high probability, for constants
+$c,C>0$:
+\begin{equation}\label{eq:capture}
+ \max_\ell\|w_\ell^+\|\le e^{CL},\qquad
+ s\min_{\ell,z}|w_\ell^+\cdot z|\ge e^{cL},\qquad
+ \sgn(w_\ell^+\cdot z)=\sgn(G_\ell\cdot z).
+\end{equation}
+Here we work on the preceding high-probability events. The initial
+filter norms are at most $e^{o(L)}$, and the lower exponent for the
+new scaled margin is $u-2\theta\log q+\mu-\lambda>0$.
+
+On this event the channel computes the tree of the odd Boolean
+gates $\sgn(G_\ell\cdot z)$ to uniform error at most
+$\exp(-e^{c'L})$ for some $0<c'<c$. Indeed this follows at the
+bottom from the margin and the tanh tail. A child error of this
+size changes the next preactivation by at most $q e^{CL}$
+times that error, which preserves the same bound at the parent.
+These conclusions continue to hold if every weight changes by
+at most one, shrinking $c'$ if necessary. Within this neighborhood
+the derivative of the root tanh is at most $\exp(-e^{c'L})$
+after another decrease in $c'$. All other factors in a channel
+derivative, including the sum over sites, cost at most
+$\exp(O(L^2))$ by the norm bound and the depth. The residual is
+at most two, and $\eta/m=e^{uL}$. Hence the total drift in any
+fixed polynomial number of subsequent steps stays below one by
+induction. The argument does not restrict the other channels.

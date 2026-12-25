@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning Boolean circuits by successive Fourier projections},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Tie}{\operatorname{Tie}}
+\newcommand{\indC}{\mathbf 1}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\vnorm}[1]{\|#1\|_{\rm av}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\ch}{\chi}
+\newcommand{\polyinv}{\operatorname{poly}^{-1}}
+\newcommand{\avip}[2]{\langle #1,#2\rangle_{\rm av}}
+\newcommand{\zz}{\mathcal Z}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\ddist}{\operatorname{dist}}
+\newcommand{\Gram}{\operatorname{Gram}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\pdep}{\preceq_{\rm p}}
+\newcommand{\peq}{\asymp_{\rm p}}
+\newcommand{\bd}{\mathsf d}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\Proj}{\mathcal P}
+\newcommand{\FFam}{\mathcal A}
+\newcommand{\abs}[1]{\left|#1\right|}
+\title{Learning Boolean circuits by\\successive Fourier projections}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On independent fair bits, which Boolean functions
+can a deep network learn using a fixed number of
+feature updates followed by a polynomial readout fit?
+We give a characterization for a fully connected
+leaky ReLU network when the target has polynomially
+many input types preserved by Fourier projection.
+One gradient update corresponds to adding a layer
+of bounded-degree Fourier projections to a circuit.
+Later layers can use arbitrary polynomially
+Lipschitz functions of earlier answers to reweight
+the label before each projection.
+
+As an application, suppose an arbitrary Boolean
+function of the vote count is applied to disjoint
+hidden gates of bounded arity. Each gate is Fourier
+homogeneous, with degrees allowed to vary from
+gate to gate. A single inverse-polynomial correlation
+with a nonconstant product of boundedly many
+raw inputs is necessary for a weak advantage and
+sufficient for arbitrarily accurate learning in
+two feature steps. The proof uses a weighted ordering
+of monomials to show that the first projections
+leave only boundedly many possibilities for the
+vote counts.
+
+The learner uses one sample, squared loss, a Gaussian
+random feature layer, one small initial matrix and
+a common rate in the subsequent hidden stack. All
+parameters train throughout, with a faster readout
+during fitting. The criterion concerns this schedule.
+\end{abstract}
+
+\section{The projections a circuit can use}
+
+Write $X$ for $d$ independent uniform signs and
+$Y=f(X)\in\{0,1\}$. Assume $\E Y$ is at least
+inverse polynomial in $d$. For a function $h$
+on the cube, its degree-$j$ component is
+\[
+       \Pi_j h(x)=\sum_{|A|=j}
+              \E\left[h(X)\prod_{i\in A}X_i\right]
+                                         \prod_{i\in A}x_i .
+\]
+Here is a way of building a predictor.
+\begin{enumerate}
+\item At the first round compute $\Pi_j Y$ for
+bounded positive degrees $j$.
+\item At each later round, take functions $w$
+of the scores already available. Compute new
+scores of the two forms
+\begin{equation}\label{gate}
+                         \Pi_j(wY),\qquad \Pi_j w .
+\end{equation}
+All scores in one round are computed in parallel.
+\item Apply a final function to the available
+scores to predict a number in $[0,1]$.
+\end{enumerate}
+Allow polynomially many scores, a fixed upper
+bound on $j$, and weights $w$ taking values in
+$[-1,1]$. Require the weight functions and final
+function to have polynomial Lipschitz constants
+in the maximum norm on their arguments. With zero
+rounds the predictor is a constant.
+
+The label in \eqref{gate} is used only to define
+the coefficients of a polynomial. At test time
+the predictor can use the raw bits in evaluating
+those polynomials. The weight functions receive
+only earlier scores. Allowing them direct access
+to raw inputs would give a different and much
+easier criterion. The repeated projections
+are restrictions on how the polynomials may
+be chosen, even though the final circuit can
+combine them quite flexibly.
+
+\paragraph{Input types.}
+Suppose the cube admits a partition into $P$
+types, $P\le\poly(d)$, on which the label is
+constant, with the following property. Each $\Pi_j$
+takes a function of type to another function
+of type. For instance, the orbits of any group
+of signed permutations preserving $f$ have this
+property. One can sometimes use many fewer
+types than the number of such orbits.
+
+All the scores are functions of type by induction.
+Thus the Lipschitz gates in this description need
+only prescribe values on at most $P$ argument
+vectors. For values $a_i$ on vectors $v_i$ with
+Lipschitz constant $C$, one can use
+$\min_i(a_i+C\|v-v_i\|_\infty)$ and clip to the
+desired range. This is a polynomial-size circuit
+with linear operations and maxima or minima.
+All the projected polynomials also have polynomial
+size since the degrees are bounded. We do not
+assert that this circuit can be found efficiently
+given a description of $f$.
+
+\input{result}
+\input{kernel}
+\input{projection}
+\input{votes}
+\input{lists}
+\input{decode}
+\input{noise}
+
+\begin{thebibliography}{9}
+\bibitem{metric}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Which differences between examples can a deep
+network learn?} Research manuscript.
+\bibitem{vote}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{When one weak correlation teaches a whole hidden circuit}.
+Research manuscript.
+\bibitem{alg}
+M. F. Atiyah and I. G. Macdonald.
+\emph{Introduction to Commutative Algebra}.
+Addison-Wesley, 1969.
+\end{thebibliography}
+\end{document}

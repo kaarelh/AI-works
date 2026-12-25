@@ -1,0 +1,90 @@
+\section{Training the network}\label{sec:model}
+
+Use $\clip(t)=\max(-1,\min(1,t))$ and define a sign
+reader $s(t)=\clip(4\sig(t)(|t|-1/2)_+)$. The first
+vector is $z_i^0=\clip(\gamma_i x_i)$. The remaining
+levels take a vector $z$ of length $d$, produce another
+of the same length, and have their own parameters.
+Average the final vector for the prediction $F$.
+
+\paragraph{Routing at each non-root level $l$.}
+Write $u_i=s(z_i)$, $\bar u=d^{-1}\sum_i u_i$ and
+$q=q_l$. For each query $i$ attend over every ordered
+pair $(j,k)$, including repetitions. With trainable
+tensor $W$ and vector $\theta$, put
+\begin{align}
+    p_{ijk}&=\sm_{j,k}\left[\omega_l W_{ijk}
+                              (B_l-u_i u_k)\right],
+          &A_i&=\sum_{j,k}p_{ijk}u_j,\label{eq:att}\\
+    v_i&=r_l z_i+A_i-\bar u+
+                  \clip(\theta_i)(\bar u+\lambda_l u_i).
+                                      \label{eq:v}
+\end{align}
+Here the softmax is normalized separately for each $i$.
+The position parameter scores a triple. The content term
+uses only the query and the second key, while the first
+key supplies the value. At initialization $A_i$ is almost
+$\bar u$. At a learned layer the $\theta_i$ cancel the
+subtraction. The scalar $\lambda_l$ is zero for $l=1$
+and $1/(q-1)$ otherwise. Return
+$z_i^+=\clip(4v_i)$ at the first level, with the
+following convention to keep the residual exactly $r_1$
+near zero. In \eqref{eq:v} for that level use
+$r_1 z_i/4$ in place of $r_1 z_i$. Equivalently only
+the terms after the residual are multiplied by four.
+
+\paragraph{The root.}
+Every position can use all the remaining signs, so omit
+the routing parameters and use $v_i=r_H z_i+q_H\bar u/(q_H-1)$.
+
+\paragraph{Learning a rule on sums, at all levels $l\ge2$.}
+The intended value of $v_i$ is close to $s_0/(q-1)$ for
+an odd child sum $s_0$. Let $\mathcal I$ be the bins of
+sums at this level. Use a fixed continuous piecewise
+linear function $D_q$ equal to the identity on
+$[-1/(10q),1/(10q)]$ and zero outside $[-1/(3q),1/(3q)]$,
+joining linearly. For bin $b$ let $P_b(v)$ equal one
+within $1/(5q)$ of any of its centers $s_0/(q-1)$, zero
+at distance at least $2/(5q)$ from all of them, and
+interpolate linearly in between. Return
+\begin{equation}\label{eq:return}
+       z_i^+=\clip\left(D_q(v_i)+
+                 \sum_{b\in\mathcal I} h_{ib} P_b(v_i)\right).
+\end{equation}
+The $h_{ib}$ are trainable. All these scalar piecewise
+linear functions can be made from fixed affine maps and
+ReLUs. In particular the activation can pass a small
+residual gradient when the input is not yet available.
+At a routed input, only the selected bin parameter
+determines the output.
+
+\paragraph{Scales and optimizer.}
+All trainable entries $\gamma,W,\theta,h$ are initialized
+independently as $N(0,\tau^2)$. Minimize the empirical
+average of $(F-Y)^2/2$ by simultaneous full-batch gradient
+descent, taking zero derivative at clip endpoints. For
+a sufficiently large constant $A$ depending only on
+$C_0$ use
+\[
+          \eta=d^A,\qquad
+          \tau=d^{-10A}/\sqrt{\log(d/\delta)}
+\]
+as common learning rate and initial standard deviation.
+For $l<H$ set $R_l=\prod_{t=l+1}^H r_t$ and $K_1=4$,
+$K_l=1$ otherwise. Also set $R_H=1$.
+Use the following fixed positive scalings in \eqref{eq:att}:
+\begin{align}
+     N_l&=\eta K_l R_l\omega_l^2/d^3,\label{eq:N}\\
+ B_1&=64,\qquad N_1=100\Log/L_1,\nonumber\\
+ B_l&=10^9 q_l^2(U_l/L_l)\Log,\qquad
+       N_l=1/(10^5 q_l U_l)\qquad(2\le l<H).\nonumber
+\end{align}
+Choose $\omega_l$ by \eqref{eq:N}. These are layer-dependent
+effective rates for the positional parameters. Their role
+is to make a close group of logits dominate without letting
+a single member take all the weight when $q_l$ is large.
+All quantities and their reciprocals other than those
+depending on $\delta$ are polynomial in $d$, since
+$H\le\log_3 d$. The factor $U_l/L_l$ can be set to a
+very conservative bound, but it affects the sample
+calculation below.

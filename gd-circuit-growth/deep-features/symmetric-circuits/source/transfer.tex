@@ -1,0 +1,233 @@
+\section{Finite training and necessity}\label{sec:transfer}
+
+\subsection{Following the reference with one sample}
+
+We detail why near coincidences do not interfere
+with finite training. Use errors smaller than any
+prescribed inverse polynomial, increasing polynomial
+width and sample thresholds as necessary. To
+compare the two actual updates we need control
+of small preactivations and tails of backward
+signals at times zero and one only.
+
+We use the small-band and tail arguments of~\cite{sim}.
+Here are the hypotheses they need at these two
+times and why they hold. At initialization the
+forward small-band estimates follow from the
+independent Gaussian bias on each layer. In a time-one
+forward observation only one old transpose column
+$k_j^0$ occurs. Its RMS is bounded below, so the
+preactivation is an initial bias plus a Gaussian
+projection plus a bounded multiple of that column.
+For $2\le j<L$, the joint list of initial bias,
+forward Gaussian columns and $k_j^0$ obeys the
+small-band estimate of~\cite{sim}. Indeed the
+initial transpose batch from above adds a fresh
+Gaussian across rows with variance bounded below,
+masked by slopes in $[1/2,1]$, up to a projected
+term of negligible RMS. The removed projection has
+bounded expected squared length. For a unit
+combination with appreciable new coefficient use
+Gaussian density, concentration and a coefficient
+net. For a small coefficient use the preceding
+bound and RMS perturbation. The Gaussian columns
+newly used at time one can be appended in the
+same way. In the first layer use the same initial
+transpose argument on the bias and $k_1^0$.
+In the last layer \eqref{eq:last1} has only two
+possible shifts conditional on $\gamma,a$ with
+parameters fixed, according to $D^0$. Gaussian
+bias density and the uniform frequency estimate
+suffice. In all cases an inverse-polynomially
+narrow band contains an arbitrarily small
+inverse-polynomial fraction at adequate widths.
+
+For the backward tails, the tail lemma
+of~\cite{sim} gives, for any inverse-polynomial
+RMS tolerance, an approximant to each $g_j^0,g_j^1$
+of polynomial empirical fourth moment. Importantly,
+its transpose projection at a given time projects
+onto \emph{earlier} transpose queries, so the
+only inverse Gram needed here is for $k_j^0$.
+For clarity, the argument represents $g_j$ to
+the requested accuracy by polynomial combinations
+of fresh Gaussian columns and this layer's
+activations through the current time. Starting
+from $g_L=a$, to pass down an edge separate
+the old transpose projection, the fresh Gaussian
+term and the term in the forward span. The
+old projection uses the preceding scalar Gram
+bound. In orthonormal forward coordinates the
+remaining forward-span coefficients, in RMS
+units, are empirical Gaussian moments
+$\Gamma^\top P_{U^\perp}k_j/m$. The moment
+estimate of~\cite{sim} approximates them by
+polynomial combinations of the incoming
+coordinates without inverting their Gram matrix.
+It uses the small bands just proved to smooth
+the slopes and clip the approximating fields.
+For the resulting Lipschitz row functions one
+can replace empirical Gaussian moments uniformly
+by expectations using truncation and nets.
+The component of such an expectation in any
+unit direction is bounded by a polynomial times
+the largest projection of the incoming coordinates
+on that direction, by removing that Gaussian
+coordinate in the row function. Convex separation
+gives the stated combinations. The fixed-order
+induction and tolerances are as in that lemma.
+This verifies applicability even if the
+time-one vectors have arbitrarily poor conditioning.
+
+At initialization the actual bank realizes the
+kernel uniformly to any required precision by
+concentration of averages of products of
+Gaussian-size variables and a union bound over
+$4^d$ input pairs. Its normalized features have
+norm at most $1/2$ with high probability.
+Represent reference $W_1$ increments in the
+actual feature coordinates by using that bank at
+initialization for each outer product, keeping
+the reference residual and adjoint. This changes
+preactivation evaluations by the kernel error
+times a constant. Actual $W_1^0$ has negligible
+RMS row norm by its second moment $1/m$.
+The bank itself moves negligibly. The derivative
+of $F$ with respect to $u$ has bounded Euclidean
+norm during the feature steps since $\|W_1\|_{\op}$
+is at most $O(\sqrt m)$ and the derivative
+with respect to $A_1$ has Euclidean norm
+$O(1/\sqrt m)$. The extra factor $1/(8\sqrt m)$
+and the normalized raw input therefore give
+$O(1/\sqrt m)$ Frobenius movement per step.
+Likewise $a$ moves by $O(1/m)$ in RMS.
+
+Now compare the reference and actual updates
+as in~\cite{sim,votes}. RMS row errors imply
+uniform forward RMS errors by Lipschitz continuity
+and the operator bounds. An RMS error $e$ can
+affect slopes only in a band of width $u$ and
+at most $e^2/u^2$ additional fraction of rows.
+The fourth moment approximants bound the RMS
+effect of masking $g$ on such a set to arbitrary
+precision by Cauchy--Schwarz. This yields uniform
+backward closeness down the layers. After these
+replacements each sample average uses fixed
+reference summands conditional on initialization,
+of bounded RMS row norm. Its error has second
+moment $O(1/n)$ in the squared norm, independently
+of the matrix dimensions. Applying the comparison
+twice proves uniform approximation of the final
+columns. At each of the fixed number of comparisons
+one can first specify a desired output tolerance,
+then choose the narrow bands and preceding
+tolerances by polynomial factors. No inverse bound
+on the probability of a count enters. For a single
+update the same comparison needs just the initial
+bounds. In particular the replacement in
+Section~\ref{sec:example} changes the first
+preactivation by less than every inverse
+polynomial and does not change the other
+population updates.
+
+\subsection{The fit}
+
+Compare to empirical readout training on the
+final reference columns, starting with the same
+actual readout. This is the linear iteration
+\[
+       q^+=q+\alpha\E_n[(Y-\avip q{H_S^*})H_S^*].
+\]
+It is nonexpansive for sufficiently small
+$\alpha$ by the bounded RMS of the columns.
+Up to any polynomial deadline the readout RMS
+is polynomial by summing the additive term.
+While the actual readout is within one of
+the comparison in RMS and all other arrays
+within one of their initial fitting states in
+RMS row norm, their unit-rate movements per
+step are bounded by a polynomial divided by
+$m$ for $b_j,W_j$, and by a polynomial divided
+by $\sqrt m$ in Frobenius norm for the first
+bank, by the same derivative estimates.
+Thus the features remain uniformly close to
+the reference and the readout step error is
+arbitrarily small. Nonexpansiveness sums those
+errors and precludes an exit before the deadline.
+The predictions agree uniformly to the requested
+precision.
+
+The reference readout has empirical MSE after
+$J$ steps at most that of any comparator plus
+its initial squared RMS distance to the comparator
+divided by $\alpha J$. This follows by telescoping
+squared distances using convexity and monotone
+descent for half squared loss. Empirical MSE
+and test MSE agree to arbitrary prescribed
+precision uniformly on the polynomial RMS
+ball by conditional second moments on
+$Y^2,Y H_S^*,H_S^*(H_S^*)^\top/m$, using absolute,
+RMS and Frobenius norms respectively. With the
+comparator just constructed a predetermined
+polynomial $J$ suffices for the desired MSE.
+The transfer preserves the asserted feature
+separations by taking the accuracy sufficiently
+fine. The finitely many failure budgets can all
+be chosen to sum to less than $d^{-p}$, including
+the kernel estimate. This proves strong learning.
+The variance assumption immediately gives weak
+learning as well.
+
+\subsection{No detectable correlation}
+
+If \eqref{eq:signal} fails for the family, take
+a subsequence with all nonconstant correlations
+of each bounded order smaller than every inverse
+polynomial. For example at the $i$th selected
+dimension require all orders through $i$ smaller
+than $d^{-i}$. The kernel score of $Y-\E Y$ is
+then uniformly smaller than every inverse polynomial
+for all $v\in[1,2]$, by the moment expansion.
+Compare the feature steps to population updates
+using the constant label $\E Y$. This reference
+has one part, with constant fields throughout.
+For each bounded number of feature steps the
+one-part estimates of~\cite{sim} apply, including
+the small-band and tail statements, since the
+mean is at least $\mu$, $\eta\le c_{L,T}\mu$,
+and there are no within-part splits.
+The size of the feature space does not enter these
+estimates. The nonbias input weights of the reference
+are initially zero, and only the kernel evaluated on
+inputs and the norms of their features enter.
+
+To check the replacement of labels, on those
+constant fields the update differences vanish
+in population except for the first trained input
+matrix. There the extra vector is proportional
+to $\E[(Y-\E Y)u_*(X)]$, whose squared norm
+is bounded by the supremum of the centered
+kernel score, by expanding the inner product.
+The empirical bank version has the same bound
+up to the kernel approximation error. Thus for
+each prescribed polynomial deadline we may
+make all differences negligible at sufficiently
+large polynomial sizes. The finite comparison
+and nonexpansive fit above now give predictions
+uniformly close to a constant through that
+deadline. Such a predictor cannot beat
+$\Var(Y)$ by any prescribed inverse polynomial
+along this subsequence at these widths and sample
+sizes. This proves necessity and completes the
+proof of Theorem~\ref{thm:main}.
+\qed
+
+\paragraph{Scope.}
+The gates need only agree on the common Fourier
+degree. An arbitrary function of their count can
+have very high degree, but this proof does not
+extend automatically to gates with several
+Fourier degrees. Nor does it identify a particular
+wiring from its input-output function. It describes
+when the final label can be predicted by this
+fixed-depth network and schedule.

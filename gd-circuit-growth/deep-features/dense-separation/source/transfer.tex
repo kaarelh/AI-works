@@ -1,0 +1,233 @@
+\section{Why the finite network learns this score}
+
+Use the normalized row norm $\|v\|_m^2=m^{-1}\sum_i\|v_i\|^2$
+and the corresponding inner product. Write $v\otimes w$
+for $vw^\top/m$, with operator norm $\|v\|_m\|w\|_m$.
+Let $A^0$ denote the initial effective readout. Define
+\[
+ \Psi(x)=\psi(A^0 g(x)),\qquad q^0=A^0,\qquad
+ q^{j+1}=q^j+\alpha\,\E_n[(f-\langle q^j,\Psi\rangle_m)\Psi].
+\]
+Here $\E_n$ denotes empirical averaging.
+
+\begin{lemma}[Finite comparison]\label{lem:finite}
+At every $m,n$ above polynomial thresholds in
+$d,t,1/\xi,1/\delta$, with probability at least $1-\delta$,
+\[
+ \sup_x (|F^0(x)|+|F^1(x)|)\le\xi,\qquad
+ \max_{0\le j\le t}\sup_x
+    |F^{2+j}(x)-\langle q^j,\Psi(x)\rangle_m|\le\xi
+                       \qquad(0<\xi,\delta\le1/2).
+\]
+\end{lemma}
+
+\begin{proof}
+For a step of size $m\ell$ in the trainable arrays, write
+$e=f-F$ and $D(x)=\diag(\psi'(Vh(x)))$. The effective updates
+follow by differentiation:
+\begin{align}
+ \Delta A&=\ell b_a\E_n[e H],&
+ \Delta V&=\ell \E_n[e(DA)\otimes h],\nonumber\\
+ \Delta U&=\ell b_w\E_n[e\,
+         \diag(\phi'(Ux))V^\top D A\,x^\top].\label{eq:updates}
+\end{align}
+Throughout the proof $O_*(v)$ means at most $v$ times a
+fixed polynomial in $d,1/\delta$ and, in the part concerning
+the last $t$ steps, also $t$. We use a sufficiently small
+constant fraction of the failure budget for each of the
+finitely many estimates below. All estimates are uniform on
+the cube where applicable. They do not require a relation
+between the sample and the width. In particular, we will
+avoid multiplying empirical errors by growing powers of $m$.
+
+\paragraph{Ideal features using empirical averages.}
+Define $w_{1,n},w_{2,n},h_{1,n},h_{2,n},g_n$ by
+\eqref{eq:feature1}--\eqref{eq:score} with all label averages,
+including the one in $M$, taken over the sample. Keep the
+Gaussian averages. Then
+\begin{equation}\label{eq:samp}
+                 \sup_x |g_n(x)-g(x)|=O_*(n^{-1/2}).
+\end{equation}
+For details, the sample matrix differs from $M$ by
+$O_*(n^{-1/2})$ in Frobenius norm by the second moment.
+Thus the difference of the first directions has this
+bound in Gaussian RMS, and the same holds after multiplying
+by any fixed power of $|Z|+\|G\|$, by Gaussian moments.
+For the second direction first use the population $w_1$
+inside the empirical average. The summand has norm at
+most $2\sqrt d$ pointwise; its weighted Gaussian RMS
+sample error is $O_*(n^{-1/2})$ by the second moment in
+that Hilbert space. Reinserting $w_{1,n}$ costs the same
+by bounded $\phi''$. Apply the same reasoning to the
+average of $f h_1$ and use the Lipschitz bound for the
+outer activation. The bound for each test input uses
+only $\|x\|=\sqrt d$, proving uniformity.
+
+\paragraph{The Gaussian matrix seen from both directions.}
+Write the initial arrays $U^0=\sigma G_{\rm in}$,
+$V^0=\lambda J$, where $G_{\rm in}$ has standard Gaussian
+rows $G_i$. Conditional on $A^0$, realize $J$ by
+\begin{equation}\label{eq:cond}
+ J=\frac{A^0Z^\top}{m\|A^0\|_m}
+              +(I-P_{A^0})J',\qquad J^\top A^0=\|A^0\|_m Z .
+\end{equation}
+Here $P_{A^0}$ is orthogonal projection on $A^0$, $Z_i$
+are independent standard normals, and $J'$ has independent
+$N(0,1/m)$ entries. The latter two arrays are independent
+of each other, $G_{\rm in},A^0$ and the data. The two
+summands are complementary Gaussian projections of the
+required law. Evaluate the empirical features at $(G_i,Z_i)$
+to obtain vectors $u_j(x)$ for $j=1,2$, and put
+\[
+           v=T\E_n[f u_1],\qquad N_0=J'v .
+\]
+In particular $\|v\|_m\le T$. Conditional on the sample and
+the two arrays $G_{\rm in},Z$, the entries of $N_0$ are
+independent centered Gaussians of variance $\|v\|_m^2$
+independent of $A^0$. With high probability
+\begin{align}
+ \langle v,u_2(x)\rangle_m &= g_n(x)+O_*(m^{-1/3}),\nonumber\\
+ \|(J-J')u_1(x)\|_m+\|(J-J')v\|_m&=O_*(m^{-1/3}).
+                                                  \label{eq:av}
+\end{align}
+The first estimate follows by bounded independent-row
+concentration conditional on the sample and a union bound
+over $2^d$ inputs. For the second, $\langle Z,u_1(x)\rangle_m$
+is centered conditional on $G_{\rm in}$, $|Z_i|$ and the
+data, since $\phi$ is even. Its conditional variance proxy
+under the independent signs is at most $\|Z\|_m^2/m$.
+The projection of $J'u_1$ onto $A^0$ has the same order
+by Gaussian tails. A union bound and then averaging
+against $Tf$ give \eqref{eq:av}.
+
+We use $\|J\|_{\op},\|J'\|_{\op}\le10$,
+$\|Z\|_m,\|A^0\|_m\le2$,
+$|\|A^0\|_m-1|\le m^{-1/3}$ and bounded empirical fourth
+moments of $A^0$ and $N_0/T$. These follow by sphere nets
+and Gaussian tails, or the second moment for the empirical
+moments. For powers of initial entries we can also use
+$\max_i(|Z_i|+\|G_i\|)\le O_*(m^{1/100})$ by Gaussian tails.
+
+\paragraph{First step.}
+The initial fields have sup norm $O_*(\sigma m^{1/100})$,
+so $\|h^0\|_m=O_*(\sigma^2 m^{2/100})$ and
+$\|H^0\|_m=O_*(\lambda\sigma^2 m^{2/100})$.
+The second activation is linear, since multiplying the
+last preactivation RMS bound by $\sqrt m$ still gives
+$o(1)$ at sufficiently large polynomial width.
+With $\ell=\kappa/(2\beta\sigma)$, \eqref{eq:updates}
+gives
+\[
+  \|V^1-V^0\|_{\op}=O_*(\sigma m^{2/100}),\qquad
+  \|A^1-A^0\|_m=O_*(L\sigma m^{2/100}).
+\]
+In $\Delta U$ the factor
+$\ell b_w(V^0)^\top A^0$ equals
+$\kappa \|A^0\|_m Z/(2\sigma)$.
+Since $\phi'(s)=2s+O(|s|^3)$, the input direction after
+this update agrees in row RMS with $w_{1,n}(G_i,Z_i)$
+up to $O_*(m^{-1/3})$. For the readout norm factor one
+uses bounded empirical average of $Z_i^2\|G_i\|^2$
+up to a polynomial in $d,1/\delta$, by Markov.
+The Taylor error after division by $\sigma$ is at most
+$O_*(\sigma^2 m^{4/100})$. The output error in replacing
+$e^0$ by $f$ is controlled by the bound on $H^0$.
+Consequently $\|h^1-u_1\|_m=O_*(m^{-1/3})$.
+
+\paragraph{Second step.}
+By \eqref{eq:av}, $V^1h^1=\lambda J'u_1+
+O_*(\lambda m^{-1/3})$ in row RMS. The residual RMS
+times $\sqrt m$ is still $O_*(m^{-1/12})$, and
+$\max_{i,x}|(J'u_1(x))_i|\le m^{1/8}$ with high probability
+by conditional Gaussian tails. Thus $D^1=I$ and
+$F^1=O_*(\lambda)$. With $\ell=T$, \eqref{eq:updates} now
+yields
+\begin{align}
+ \|V^2-A^0\otimes v\|_{\op}&=O_*(\lambda),&
+ \|A^2-A^0-L N_0\|_m&=O_*(L\lambda),\nonumber\\
+ \|h^2-u_2\|_m&=O_*(m^{-1/6}).\label{eq:second}
+\end{align}
+For $V$ retain the product of $A^0$ and $T\E_n[f u_1]$.
+For the readout retain
+$T b_a\lambda\,J'\E_n[f u_1]=L N_0$.
+For $U$ use that $\lambda^{-1}(V^1)^\top A^1$ agrees
+with $Z$ in RMS up to $O_*(m^{-1/3})$, and $\phi'$
+is bounded and Lipschitz. Replacing the first fields
+inside $\phi'$ costs $O_*(m^{-1/3+1/100})$ after
+multiplication by $Z$. Boundedness of the derivative
+and the $O_*(\lambda)$ residual error give the displayed
+weaker rate. This justifies both features of
+\eqref{eq:feature1}--\eqref{eq:feature2}.
+
+\paragraph{A component that grows but does not predict.}
+One cannot discard the term $L N_0$ by a norm bound.
+For $|z|\le T$ put $D_z=\diag(\one_{\{1+A_i^0 z>0\}})$.
+Uniformly on this interval,
+\begin{align}
+ |\langle N_0,\psi(A^0 z)\rangle_m|
+  +|\langle N_0,D_z A^0\rangle_m|&=O_*(m^{-1/3}),\nonumber\\
+ m^{-1}\#\{i: |1+A_i^0 z|\le\sqrt\lambda\}
+                &\le C\sqrt\lambda .\label{eq:masks}
+\end{align}
+For the first bound condition on $A^0,G_{\rm in},Z$ and
+the sample. There are at most $2m+1$ distinct masks, and
+$\psi(A^0 z)=zD_z A^0+(D_z-I)\one$. Apply Gaussian tails
+also to the second term. For the count, where $z\ne0$
+the density of $A_i^0z$ near $-1$ is bounded uniformly
+over all scales. The empirical Gaussian distribution
+function is within $O(m^{-1/3})$ of the true one uniformly
+with high probability by Hoeffding on equally spaced
+probability quantiles. The case $z=0$ is immediate.
+
+\paragraph{Subsequent training.}
+Write $A^{2+j}=B_j+L N_0$. The ideal linear iteration is
+nonexpansive in the readout since
+$\sup_x\|\Psi(x)\|_m\le4$ by Lemma~\ref{lem:gap}.
+Hence $\|q^j\|_m\le2+4\alpha j$. Work while
+$\|B_j-q^j\|_m\le1$ and
+$\|V^{2+j}-A^0\otimes v\|_{\op}\le D_*\lambda$, for
+a sufficiently large polynomial $D_*$ to be chosen.
+These hold initially by \eqref{eq:second}. At the current
+state put $z=\langle v,h(x)\rangle_m$. This belongs
+to $[-T,T]$ and we have
+\[
+  \|H(x)-\psi(A^0 z)\|_m\le D_*\lambda,\qquad
+  |L\langle N_0,H(x)\rangle_m|
+       \le O_*(L m^{-1/3})+L\|N_0\|_m D_*\lambda .
+\]
+For $m$ sufficiently large the predictions are polynomially
+bounded independently of $D_*$. Each subsequent matrix
+update then costs $O_*(\lambda)$ in operator norm by
+\eqref{eq:updates} and $\|A\|_m=O_*(L)$. Take $D_*$
+larger than twice the sum of these error coefficients over
+the $t$ steps and the initial coefficient. This closes the
+matrix condition.
+
+For backpropagation the fraction of entries where $D(x)$
+differs from $D_z$ is at most $C\sqrt\lambda+D_*^2\lambda$
+by \eqref{eq:masks} and Markov's inequality. By the
+fourth moments,
+\[
+ \|V^\top D A\|_m
+ \le \|v\|_m\left(\|A^0\|_m\|B_j\|_m
+         +L|\langle A^0,D_z N_0\rangle_m|
+         +O_*(L\lambda^{1/4})\right)
+          +D_*\lambda\|A\|_m=O_*(1).
+\]
+In particular $L\lambda^{1/4}\to0$. Since $\ell b_w=
+\alpha\beta/L$, each further input update has row RMS
+$O_*(1/L)$. Using the Lipschitz activation,
+\eqref{eq:second}, \eqref{eq:av} and \eqref{eq:samp}, we
+conclude uniformly
+\[
+ |z-g(x)|+\|H(x)-\Psi(x)\|_m=O_*(1/L+n^{-1/2}).
+\]
+The current $z$ can depend on all the weights and examples.
+Uniformity in \eqref{eq:masks} is what permits this use.
+The corrected readout step thus agrees with the ideal
+step starting at $B_j$ up to $O_*(1/L+n^{-1/2})$.
+Sum these errors by nonexpansiveness, including the
+initial discrepancy, to close the readout condition and
+obtain the same bound for the predictions. All required
+thresholds can be made polynomial, which proves the lemma.
+\end{proof}

@@ -1,0 +1,124 @@
+\section{Which gates allow the hierarchy to be learned?}
+
+Set $g_1=\MajT$. For each gate evaluate expectations on
+independent uniform signs $Z$ and define
+\[
+  a_l=\E[g_l(Z)Z_1],\qquad
+  c_l=-\frac{q_l-2}{a_l}\E[g_l(Z)Z_1 Z_2 Z_3],
+       \qquad \rho_l=q_l a_l^2 .
+\]
+At the bottom $a_1=1/2$, $c_1=1$, $\rho_1=3/4$.
+For $l\ge2$ suppose
+\begin{equation}\label{eq:gates}
+ q_l\ge101,\qquad a_l>0,\qquad
+              1\le c_l\le4,\qquad \rho_l\le1/16 .
+\end{equation}
+These convenient constants are sufficient. We do not
+claim they are necessary. Let $\nu=\E[YY_*]\ge1/2$.
+Given the actual oriented child bits at the entrance to
+level $l$, their individual correlations with the label are
+\[
+           \alpha_l=\nu\prod_{t=l}^H a_t,\qquad
+                 \alpha_{H+1}=\nu .
+\]
+Indeed each balanced gate passes a singleton coefficient
+to its child with just the factor $a_t$.
+Use known bounds $0<L_l\le\alpha_l\le U_l\le1$.
+For the last level of this notation take $L_{H+1}=1/2$,
+$U_{H+1}=1$.
+
+At level $l\ge2$, put the possible sums
+$-q_l,-q_l+2,\ldots,q_l$ into given bins. The only restriction
+on these bins is that the gate is constant in each bin. This
+allows us to treat extremely unlikely tails as a unit.
+Let $P_l$ be the smallest bin probability under fair signs.
+The learner receives the bins but no gate values.
+For the training theorem assume $L_l,P_l\ge d^{-C_0}$
+where defined, for a fixed $C_0\ge1$.
+
+\begin{theorem}[Learning by routing and counting]\label{thm:fit}
+Under these conditions, the network of Section~\ref{sec:model}
+recovers the groups and gates and predicts the clean function
+everywhere after $2H-1$ updates, with probability at least
+$1-\delta$, provided
+\begin{equation}\label{eq:sample}
+ n\ \ge\ C\log(d/\delta)
+   \max\left\{
+ L_1^{-2},\
+ \max_{2\le l<H}\frac{q_l^8 U_l^2\log^4(2d)}{L_l^4},\
+ \max_{2\le l\le H}\frac{1}{P_l L_{l+1}^2}
+           \right\}.
+\end{equation}
+The middle maximum can be omitted if $H=2$. All fixed
+scalings, the learning rate and the reciprocal initial
+standard deviation are polynomially bounded in $d$ and
+$\log(1/\delta)$.
+\end{theorem}
+
+\subsection{The statistic extracted by one routing layer}
+
+At level $l<H$ the input consists of
+$D=\prod_{t=l}^H q_t$ distinct independent signs $z$,
+each copied $d/D$ times. Write $z_i$ for the sign at
+position $i$ and $\bar z$ for the mean over positions.
+Set $r_t=1/(100q_t)$ for $t<H$, $r_H=d^{-C_0-1}/(100q_H)$, $\zeta=\prod_{t=l}^H r_t$ and
+$R=Y-\zeta\bar z$. Define
+\begin{equation}\label{eq:G}
+               G_{ijk}=\E[R(B-z_i z_k)(z_j-\bar z)] ,
+\end{equation}
+for any constant $B$. The term with $B$ is zero by symmetry.
+
+\begin{lemma}\label{lem:G}
+A repeated copy counts as the same variable. Fix a position $i$. Write $q=q_l$, $\alpha=\alpha_l$.
+The largest $G_{ijk}$ occur precisely when $i,j,k$ represent
+three different children of the same parent. Their common
+value $G_*$ lies between $\alpha/q$ and $10\alpha/q$.
+Every other entry is at most $G_*-\alpha/(2q)$.
+For $l=1$, $\alpha/2\le G_*\le 2\alpha$ and every other
+entry is at most $\alpha/10$.
+\end{lemma}
+\begin{proof}
+For $z_i,z_k$ distinct variables let $t$ be the level of
+their first common ancestor. Expansion of the gate products
+gives
+\begin{align}
+ T_{ik}&=\E[R z_i z_k\bar z]
+   =\frac{\alpha}{D}
+      \left(2-c_t\prod_{b=l}^{t-1}\rho_b\right)
+                         -\frac{2\zeta}{D^2},\label{eq:T}\\
+ G_{ijk}&=T_{ik}-\E[R z_i z_j z_k].\label{eq:triple}
+\end{align}
+In fact the two repeated-sign terms in the average
+give $2\alpha/D$ for $Y$. A third distinct variable
+contributes only when it lies below a third child of
+that ancestor. Otherwise some child subtree sees two
+selected descendants, impossible in the Fourier expansion
+by oddness. Each of the $(q_t-2)\prod_{b=l}^{t-1}q_b$
+contributing variables gives
+\[
+       -\alpha\frac{c_t}{q_t-2}
+                        \prod_{b=l}^{t-1}a_b^2 .
+\]
+This follows by passing through $t$ with the cubic
+coefficient, through every other selected gate with its
+singleton, and using disjoint subtrees. The subtraction
+for the predictor in \eqref{eq:T} uses
+$\E[z_i z_k\bar z^2]=2/D^2$.
+
+If $z_i,z_k$ are copies of the same variable, $G=0$.
+If $z_j$ repeats just one of two distinct variables, the
+subtracted term in \eqref{eq:triple} is $\alpha-\zeta/D$,
+giving a negative score since $D\ge101q$ and
+$\zeta\le\alpha/100$.
+
+For siblings the score divided by $\alpha$ is
+\[
+        \frac2D+c_l\left(\frac1{q-2}-\frac1D\right)
+                           -\frac{2\zeta}{\alpha D^2}.
+\]
+This gives the asserted bounds. A distinct non-sibling
+triple contributes at most $2\alpha/D$ if its cubic moment
+vanishes, and otherwise at most
+$\alpha(2/D+4a_l^2/99)$ since $t>l$. These estimates
+give both claimed gaps.
+\end{proof}

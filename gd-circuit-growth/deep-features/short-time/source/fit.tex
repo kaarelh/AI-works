@@ -1,0 +1,184 @@
+\section{The error and the readout fit}\label{sec:fit}
+
+\paragraph{Lower bound.}
+Fix $B\ge0$, a norm multiplier $C_0$ and
+$q=\lfloor B\rfloor$. Choose a limiting law attaining
+$R^\#_q$ in \eqref{eq:lawdist}, and a sequence realizing
+that law with $m,n/d\to\infty$. Keep $\tau$ fixed for
+now and take $K\ge\max(1,q)$. For all $M\ge M_c$,
+a readout of norm at most $C_0\tau^{-B}$ changes its
+test RMS by at most $C C_0\tau^{K+1-B}+o_{\Pr}(1)$
+when passing to the reference features by \eqref{eq:fine}.
+Use assertion 2 of the fixed-mesh transfer on this bounded
+ball. On the sampled reference bars, pass to the sampled
+bars of the Taylor polynomial through order $q$. By
+Lemma~\ref{lem:coarse}, coefficient truncation and
+the row law of large numbers, the feature error in
+joint RMS is at most $C\tau^{q+1}+o_{\Pr}(1)$.
+Cauchy--Schwarz bounds its prediction effect uniformly
+over the readout ball. Any readout on these sampled
+polynomials is a linear combination of ordinary forests
+of size at most $q$ on the limiting law by
+Section~\ref{sec:jets}. Its RMS error is at least
+$d_q(\nu)$. We obtain the lower bound
+\[
+              R^\#_q-C C_0\tau^{q+1-B}-o_{\Pr}(1)
+\]
+uniformly over the readouts, layers and fine meshes.
+The exponent of $\tau$ is positive. Taking $\tau$
+sufficiently small and then using the realizing
+sequence, in particular flow if desired, proves
+the lower assertions of Theorem~\ref{th:main}.
+
+\paragraph{Linear fitting on the reference features.}
+For the upper bound choose a layer $j\ge2$ and the
+order $q$ of Proposition~\ref{prop:approx}, using
+a small fraction of the prescribed tolerance there.
+Let $R$ be $R_*$ or $R^Y_q$ as appropriate.
+Take $K\ge \max(q,1)$ to be increased below.
+On each limiting law the linear map
+\[
+          B_c a=\E_j[a\bar h_{j,c}(\tau)]
+\]
+on persistent readouts has operator norm at most one.
+By Lemma~\ref{lem:coarse} and
+Proposition~\ref{prop:approx}, for all small enough
+$\tau$ it has a comparator $a_*$ of norm at most
+$C_\epsilon\tau^{-q}$ giving RMS error at most
+$R+\epsilon/4$. The factor $\tau^{-q}$ is absorbed
+by the extra order of accuracy of the comparison.
+
+Consider normalized readout flow with features fixed,
+starting from zero on an intermediate layer, or from
+the reference readout at time $\tau$ on the last
+layer. Its initial norm is bounded by a constant.
+For any feature map $B_c$ of norm at most one this
+flow has velocity $B_c^*(Y-B_c a)$.
+At readout time $T>0$,
+\begin{equation}\label{eq:convex}
+    \|Y-B_c a(T)\|_2^2\le
+            \|Y-B_c a_*\|_2^2+\|a(0)-a_*\|_2^2/T .
+\end{equation}
+Indeed differentiate the squared distance to $a_*$,
+use convexity of the half squared loss, integrate
+and apply monotonicity. Also
+$\|a(T)\|_2\le C(1+\sqrt T)$ since the integral
+of squared velocity is bounded by the initial loss.
+For Proposition~\ref{prop:quant} take
+$T=C'_\epsilon \tau^{-2q}$ with the constant large
+enough. For Theorem~\ref{th:main} take
+\[
+                   D'=2q+1,\qquad T=\tau^{-D'} .
+\]
+In either case the limiting RMS is at most
+$R+\epsilon/2$ for sufficiently small $\tau$.
+
+For fixed $\tau$ this conclusion transfers to
+normalized frozen readout flow on the actual empirical
+reference features with $o_{\Pr}(1)$ additional error.
+Indeed use assertion 1 of the fixed-mesh transfer
+first for any fixed number of equal readout steps.
+It applies also to a separate readout initialized at
+zero. Then increase the number of readout steps at
+fixed $T$. On both sides the forward linear map
+has norm at most one, on the finite side using the
+empirical input norm for training. The readout Euler
+map at step size $h\le1$ is nonexpansive because its
+linear part is $I-h B_c^*B_c$ or the corresponding
+finite operator. The flow has bounded velocity by
+residual monotonicity, so the one-step error is
+$O(h^2)$ by Lipschitz continuity of the velocity.
+Thus the distance at time $T$ is $O(T h)$ uniformly
+on the bounded initial events and the test map also
+has norm at most one. This proves the transfer.
+The same energy bound gives finite readout norm at
+most $C(1+\sqrt T)$.
+
+Now use that finite readout on the actual fine-mesh
+features. The error of this substitution is bounded
+by $C(1+\sqrt T)$ times the right side of
+\eqref{eq:fine}. Taking $K$ large enough proves
+the readout assertion of Theorem~\ref{th:main} and
+Proposition~\ref{prop:quant}. In particular for the
+latter the norm is at most $C''_\epsilon\tau^{-q}$.
+
+\paragraph{Continuing simultaneous training.}
+We check that the prescribed continuation realizes
+the upper bound on the final layer. Use $T=\tau^{-D'}$,
+choose $K>2D'+2$ and $E>5D'+2$. Compare to the finite
+frozen readout flow just analyzed. In readout time the
+actual parameter velocities in the hidden layers have
+multiplier $\tau^E$, with Euler step $h=\tau/M$ or
+continuous flow. The actual duration is between $T$
+and $T+\Delta$.
+
+For clarity let
+$\zeta=C\tau^{K+1}+o_{\Pr}(1)$ be the error in
+\eqref{eq:fine}. Stop temporarily when the hidden
+arrays have moved by one in parameter distance from
+their values at $\tau$ or when the readout norm exceeds
+$C_1(1+T)$ for a sufficiently large fixed $C_1$.
+Before stopping, the mixing norms are bounded and
+the residuals and reverse row norms are $O(1+T)$
+pointwise, by bounded activations and derivatives.
+The empirical covariance bound thus gives hidden
+movement at most $C\tau^E(1+T)^3$ by summing the
+velocities. Hence on both training and test inputs
+the feature operators differ from the frozen
+reference by at most
+\[
+               C\left(\zeta+\tau^E(1+T)^3\right).
+\]
+Use the forward Lipschitz estimate on the hidden
+parameters, independent of the current readout.
+
+Two feature operators $B,\widetilde B$ of norm at
+most one give readout velocities at $a$ differing
+by at most $C(1+\|a\|)\|B-\widetilde B\|$.
+Using the nonexpansive frozen readout Euler map,
+and its $O(h^2)$ local error against the frozen
+flow, the final readout discrepancy is therefore
+at most
+\begin{equation}\label{eq:final}
+ C\left((1+T)^2\zeta+\tau^E(1+T)^5+(1+T)\Delta\right).
+\end{equation}
+The initial discrepancy is at most $\zeta$, and
+rounding the duration costs at most $C\Delta$.
+For continuous training the same estimate follows
+by variation of constants for the frozen linear
+flow, whose homogeneous semigroup has norm at
+most one. These bounds also hold up to each
+earlier time, including the first proposed exit.
+They prevent stopping for sufficiently small $\tau$
+and large dimensions with probability tending to
+one, by the reference norm bound and our choices
+of powers. The test prediction discrepancy satisfies
+the same bound up to a constant by the test feature
+estimate. All deterministic terms in \eqref{eq:final}
+tend to zero as $\tau\downarrow0$.
+
+\paragraph{Uniform thresholds.}
+The upper bounds have fixed strict slack for small
+enough $\tau$ on \emph{every} limiting law. For this
+fixed $\tau$, failure of thresholds in
+\eqref{eq:dimensions} with $A=K+2$ would give a
+sequence with $d,m,n/d\to\infty$ and failure probability
+above $\delta$, for some choices of $M\ge M_c$.
+Extract a subsequence of data laws. The fixed-mesh
+transfer and \eqref{eq:fine} on this subsequence,
+together with the preceding strict slack, contradict
+the assumed failures. A fixed multiplicative constant
+in the polynomial norm bound for Theorem~\ref{th:main}
+can be absorbed by increasing the exponent. This
+completes both proofs.
+\qed
+
+\paragraph{Scope.}
+The theorem makes no polynomial claim about the width
+or the sample multiplier as functions of inverse time
+or accuracy. It applies to simultaneous empirical
+gradient flow for feature acquisition, but the proof
+of end-to-end fitting still changes the relative
+velocities after the short interval. Understanding a
+single common rate through a long final fit remains
+a separate question.

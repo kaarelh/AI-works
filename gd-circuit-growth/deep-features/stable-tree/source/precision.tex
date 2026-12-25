@@ -1,0 +1,163 @@
+\section{One sample and arbitrary large widths}\label{sec:precision}
+
+All constants in this section may depend on fixed choices in
+the architecture. A negligible error means one below any specified
+inverse polynomial in $d,1/\eps,1/\delta$ at sufficiently large
+polynomial thresholds for $m,n$. Only finitely many such choices
+are needed. Take $A_*=20K$ and work until any
+$\sqrt{m_v}\|a_v\|$ exceeds $A_*$, or time $T$. Assertions on states apply before a first exit and step estimates include
+the update reaching such a bound. We show below that the stopping
+condition never occurs. Norms of vectors are Euclidean.
+Write $R_v(u)=H_v(u)/\sqrt{m_v}$ and use superscript zero for
+initialization. Denote sample averages by $\E_n$.
+
+\begin{lemma}\label{lem:prec}
+For any small fixed $\nu>0$ choose $D,G$ sufficiently large.
+At polynomial thresholds, with probability at least $1-\delta$,
+the following hold simultaneously in this time window.
+\begin{enumerate}
+ \item At each node, $\sqrt{m_v}\|a_v^0\|\le2$,
+ $\|b_v^0\|_{C^1}$ is negligible and $R_v^0$ has bounded
+ $C^2$ norm (using the Euclidean norm for each vector derivative).
+ The difference $R_v-R_v^0$ is negligible in $C^1$. The Gram matrix
+ of $R_v$ on one representative of each pair of antipodal corners
+ differs entrywise from $I_P$ by at most $\nu$.
+ \item Losses $R_t,\wh R_t$ differ negligibly.
+ The vector
+ \begin{equation}\label{eq:gradient}
+             U_v=\E_n[(f-F) C_v D_v R_v(u)]
+ \end{equation}
+ differs negligibly in norm from its population counterpart
+ whenever no strict ancestor clips and either $D_v\equiv1$
+ or the children already send their oriented bits.
+ Here $D_v=\1_{\{|Z_v(u)|<1\}}$ and $u$ is the actual child vector.
+ Each true antipodal pattern of oriented children occurs with
+ frequency within $\nu/P$ of $1/P$ in the sample.
+ \item In a single update the normalized local readout
+ $\sqrt{m_v}a_v$ changes by $\eta m_v U_v$.
+ The change in $b_v$ at a fixed $u$ is
+ \begin{equation}\label{eq:branch}
+           \eta m_v\ip{U_v}{R_v(u)}+e_v(u),
+        \qquad \|e_v\|_\infty\le \lambda_v\,o(1)\,\|f-F\|_\infty ,
+ \end{equation}
+ where $o(1)$ can be made negligible.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textit{Initial features.}
+Set $M=m_v$ temporarily. Conditional on the preceding Gram matrix
+$Q$ of the corners (start with raw dot products divided by $q$),
+the next normalized Gram entries have means
+$\E[\tanh(GZ_i)\tanh(GZ_j)]$, $Z\sim N(0,Q)$.
+At fixed depth the deterministic iteration has a limit as
+$G\to\infty$ with diagonal one and entrywise recursion
+$r\mapsto(2/\pi)\arcsin r$. Indeed the Gaussian variables
+converge in law at each stage and the limiting marginals have
+no atom at zero. The sign correlation formula follows from the
+angle between two projections of a planar isotropic Gaussian.
+By strict convexity of arcsine on $(0,1)$ and oddness, iterating
+decreases any initial magnitude below one to zero.
+Distinct representatives have initial absolute overlap below one.
+Choose $D$ then $G$ so the final entries differ from the identity
+by less than $\nu/4$. Conditional Hoeffding bounds for independent
+rows suffice at each stage by uniform continuity of the expectation
+map on a compact set of covariance matrices. This gives error
+below $\nu/2$ overall except with probability $C\exp(-c' M)$.
+
+We give a uniform smoothness estimate on the full input domain $[-1,1]^q$.
+The initial operator norms of $W_1/\sqrt M,W_2,\ldots,W_D$
+are bounded by a constant with the same type of probability,
+by Gaussian tails on fixed-radius sphere nets. Thus all first
+partial derivatives of preactivations and activations have norm
+at most $C\sqrt M$. Differentiating once more gives the crude
+bound $CM$ on each second derivative, since the norm of a
+coordinatewise product is bounded by the product of the norms.
+For a sharper estimate, fix an input, a layer and a partial
+derivative of its preactivation. Given the earlier layers, its
+entries are independent centered normals of bounded variance
+whenever the previous operator bounds hold. Their empirical fourth
+moment is bounded by a constant except with probability $O_J(M^{-J})$
+for any fixed $J$. For example, expand the $2J$-th moment of the
+average of the centered fourth powers. Only index lists without
+singletons contribute, and the moments are bounded.
+Use this on a grid of mesh $M^{-2}$ and take $J>2q+4$.
+The crude second derivative bound extends the fourth moment
+bound to all inputs, since every first derivative entry changes
+by $O(M^{-1})$ to its nearest grid point. Consequently the
+coordinatewise products have norm at most $C\sqrt M$ by
+Cauchy--Schwarz. The second derivative recursion now gives
+the claimed $C^2$ bound on $R_v^0$.
+
+A Gaussian norm bound gives $\sqrt M\|a_v^0\|\le2$.
+At each grid point the value and first derivatives of
+$b_v^0$ are centered Gaussians of variance $O(1/M)$ conditional
+on the hidden layers. Hence $\|b_v^0\|_{C^1}\le C M^{-1/4}$
+with the stated high probability, extending off the grid by
+the $C^2$ bound. A union bound covers all nodes.
+
+\paragraph{Movement of the internal matrices.}
+While each hidden matrix has moved by at most one in Frobenius
+norm, the same operator and normalized first derivative bounds
+hold up to constants. The Frobenius norm of the derivative of
+$b_v$ with respect to any $W_j$ is bounded: the outgoing
+adjoint has norm $O(1/\sqrt M)$ and the input vector has norm at
+most $\max(\sqrt M,\sqrt q)$. Every local input derivative is
+bounded by a constant and each clip slope is at most one.
+Thus the norm of a step on a hidden matrix is at most
+$\eta C^{L}\|f-F\|_\infty$ for some constant $C$.
+Over $T$ steps the total is $O(T C^L/(mB^{L-1}))$, negligible,
+so the movement assumption holds by induction. The same estimate
+on a single step gives \eqref{eq:branch}, by first updating $a_v$
+and then the matrices. Indeed $\eta C^L/\lambda_v$ is negligible
+and the new normalized readout stays bounded for that argument
+whenever $U_v$ has norm $O(\sigma_v)$.
+In general even the crude bound $\|U_v\|\le C^L$ allows a polynomial
+factor and gives the same negligible error.
+The formula for the readout is direct differentiation.
+
+For clarity, a hidden displacement $w$ in total Frobenius norm
+changes $R_v$ by $O(w)$ and its derivatives by $O(\sqrt M w)$.
+Apply the Lipschitz activation recursively for the first estimate.
+For the differentiated recurrence, multiplying a changed activation
+slope by an old preactivation derivative costs at most the product
+of two norms, $O(\sqrt M w)$ and $O(\sqrt M)$, before division
+by $\sqrt M$. This proves the second estimate. As $M\le m B^{L-1}$,
+the $C^1$ change is negligible.
+
+\paragraph{Uniformity over training.}
+Conditional on the initialization, each branch $b_v$ lies within
+negligible $C^1$ distance of some function with a fixed $C^2$
+bound, namely $a_v^\top H_v^0$. For functions with this bound
+on the $q$-cube, there is a net of $C^1$ mesh $r$ with log size
+$O(r^{-q}\log(2/r))$ for small $r$. Round values and first
+partials on a grid of mesh a small multiple of $r$, and choose a
+representative in the class for each nonempty cell. The derivative
+bound extends the approximation from the grid. Take product nets
+over the nodes.
+
+The propagated errors in $F$ and in unmasked path derivatives
+are at most $C^L$ times the local errors, increasing the constant
+if necessary. To see this, clip is Lipschitz, the net centers
+have bounded second derivatives, there are $L$ levels, and the
+path derivative is a product of at most $L$ bounded factors.
+For \eqref{eq:gradient} use slope one on every ancestor,
+and either slope one at $v$ or any fixed binary table on the
+oriented child bits of the teacher. There are at most $2^{2^q}$
+such tables. This permits the exact actual mask without any
+continuity assumption at the two clip thresholds.
+Replace the remaining $R_v$ by $R_v^0$ evaluated on the
+approximating inputs, at negligible cost. In particular the
+approximants now form a fixed finite list given the initialization
+and the teacher.
+
+At a net center each vector summand has norm at most $C^L$.
+The mean empirical deviation in norm is at most $C^L/\sqrt n$
+by the second moment, and bounded differences give an exponential
+tail $\exp(-n t^2/(2 C^{2L}))$ for an additional $t$.
+Analogous scalar bounds apply to loss and pattern frequencies.
+An inverse-polynomial mesh and a union bound thus give the
+requested negligible errors at polynomial $n$, independently of
+width. This also covers the final loss at the end of the
+trajectory once the readout bounds below have been established.
+\end{proof}

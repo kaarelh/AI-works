@@ -1,0 +1,102 @@
+\section{Training repeatedly on one sample}
+
+Let $L_n$ be the empirical half squared loss with
+labels $f$, and $\theta_j$ the actual training run.
+We first compare to \eqref{eq:ref} at the reference
+states alone. Then we show why this suffices.
+
+\begin{lemma}\label{lem:emp}
+With probability tending to one over the sample and
+initialization, simultaneously for $0\le j\le T$,
+\begin{align}
+    \|\nabla L_n(\barT_j)-\nabla L_0(\barT_j)\|
+                         &\le d^{-.735},&
+            \|\Emp f K_{\barT_j}\|_{\op}&\le d^{-.1}.
+                                                     \label{eq:emp}
+\end{align}
+\end{lemma}
+\begin{proof}
+Fix initialization on $\Gcal$ satisfying
+\eqref{eq:pop}. At a reference state the expected
+squared difference between empirical and population
+averages of $(\Fbar_j-f)g_{\barT_j}$ is at most
+$C d/n$ by the pointwise gradient bound and
+\eqref{eq:refbound}. Markov's inequality and a union
+bound show that the norm of the difference is at most
+$\tfrac12 d^{-.735}$ except with probability
+$C(T+1)d^{1.47}d/n=o(1)$. The first estimate follows
+from \eqref{eq:pop}.
+
+For the second let $Y_i$ be the centered independent
+samples of $f K_{\barT_j}$. By \eqref{eq:rank}
+and \eqref{eq:max},
+\[
+  \|Y_i\|_{\op}\le B=C d^{1.7},
+                   \qquad \E\|Y_i\|_{\op}^2\le b^2=C d^{2.012}.
+\]
+An elementary trace moment bound gives, with $D$
+again the parameter dimension and $q$ a fixed
+positive integer,
+\[
+ \E\left\|n^{-1}\sum_i Y_i\right\|_{\op}^{2q}
+    \le C_q D\sum_{r=1}^q n^{r-2q} b^{2r} B^{2q-2r}.
+\]
+Indeed expand the expected trace of the even power.
+Every index occurring once has zero contribution.
+There are at most $C_q n^r$ words with $r$ distinct
+indices, and the trace is bounded absolutely by $D$
+times the product of operator norms. Apply independence
+and the second moment bound once per distinct index,
+using the uniform bound for remaining occurrences.
+The sum is at most $C_q D\max(b/\sqrt n,B/n)^{2q}$
+after including the prefactor. Here $b/\sqrt n\le
+C d^{-.244}$ and $B/n\le C d^{-.8}$. Taking $q=30$
+gives a failure probability at most
+$C(T+1)D d^{-60(.244-.1)}=o(1)$ for a deviation of
+$\tfrac12 d^{-.1}$ at any time. Apply \eqref{eq:pop}
+again to finish the proof.
+\end{proof}
+
+\subsection{Controlling amplification of the discrepancy}
+
+Take the high probability events of
+Lemmas~\ref{lem:der} and~\ref{lem:emp} together with
+$\Gcal$. Around each $\barT_j$ take a ball of radius
+$d^{-.725}$, contained in $\mathcal B$ by
+\eqref{eq:refbound}. Throughout it
+\[
+      D^2L_n=J_{\theta,n}^*J_{\theta,n}
+                   +\Emp F_\theta K_\theta-\Emp f K_\theta ,
+\]
+using the empirical Jacobian. The first term is
+positive semidefinite with norm at most $C$.
+The second is bounded by $C R d^{.006}$ by
+Lemma~\ref{lem:der} and H\"older. The change of
+the last term from its value at the center has
+operator norm at most
+$C \sqrt m\,d^{.006}d^{-.725}\le C d^{-.019}$ by
+\eqref{eq:power} and polarization. Hence all eigenvalues
+lie in $[-d^{-.01},C]$ for sufficiently large $d$.
+
+Decrease $\eta_*$ if necessary so $\eta_* C\le1$.
+The empirical update now has Lipschitz constant at
+most $1+\eta_j d^{-.01}$ on the small ball, by
+integrating its derivative. Comparing the empirical
+and reference updates at its center gives
+\[
+ \|\theta_{j+1}-\barT_{j+1}\|\le
+      (1+\eta_j d^{-.01})\|\theta_j-\barT_j\|
+                                  +\eta_j d^{-.735}.
+\]
+Induction from zero discrepancy bounds the difference
+by $C T d^{-.735}\le C d^{-.734}$ since $T d^{-.01}=o(1)$.
+This is within the required radius. The population
+Jacobian bound gives
+\begin{equation}\label{eq:pred}
+             \max_{j\le T}\|F_j-\Fbar_j\|_2\le C d^{-.734}.
+\end{equation}
+By \eqref{eq:refbound} the test RMS prediction tends
+uniformly to zero. This proves the squared error
+claim in Theorem~\ref{thm:main}. To prove the claim
+for signs we next compare the output to a random
+function on the finer scale $1/\sqrt m$.

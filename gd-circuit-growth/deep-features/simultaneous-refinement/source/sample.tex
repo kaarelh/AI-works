@@ -1,0 +1,235 @@
+\section{Stability of the updates on one sample}\label{sec:stability}
+
+Changes on a small fraction of coordinates can
+affect backpropagation if much of a gradient is
+concentrated on those coordinates. A bound on
+the RMS of the whole vector alone would not
+justify the empirical comparison. We establish
+the following stronger property.
+
+\begin{lemma}\label{lem:tails}
+For every inverse-polynomial tolerance $e>0$, each
+reference $g_{j,t,C}$ is within RMS $e$ of a vector
+of polynomially bounded empirical fourth moment,
+with high probability at polynomial thresholds.
+The polynomial can depend on $1/e$.
+\end{lemma}
+
+\begin{proof}
+Call this property of a vector \emph{tail control}.
+It passes through bounded masks, Lipschitz activations
+and polynomially bounded linear combinations of
+polynomially many vectors by choosing smaller
+tolerances. One consequence is that clipping the
+entries at a sufficiently large polynomial level
+costs arbitrarily little in RMS: use a fourth-moment
+approximant and nonexpansiveness of clipping.
+Another is that restriction to any sufficiently
+small inverse-polynomial fraction costs arbitrarily
+little in RMS by Cauchy--Schwarz.
+
+We prove a stronger representation for each layer
+by induction from the top down. At fixed $j$ let
+$\xi$ denote the matrix of the independent standard
+normal columns used for the innovations in $g_j$
+from layer $j+1$, over all times. For $j=L$ use
+just $a$. We may preallocate the random numbers
+for the forward and backward observations, including
+unused columns. Thus these columns, the forward
+$\gamma$'s for layer $j$ and its initial bias are
+independent standard Gaussian arrays. We claim
+that for each tolerance,
+there are polynomially bounded coefficients such that
+\begin{equation}\label{eq:rep}
+  \rnorm{g_{j,t,C}-\xi v-\sum_{s\le t,D} c_{s,D}h_{j,s,D}}\le e .
+\end{equation}
+Here and below the coefficients can be chosen using
+all arrays. The claim is immediate for $j=L$.
+
+Given \eqref{eq:rep} for a layer, it yields tail
+control there. Indeed $h_{j,0}$ has the property
+by Gaussian moments and the forward representation
+\eqref{eq:intermediate} or \eqref{eq:memory} with
+no old columns. For the first layer use its bias.
+Once the property holds for $h$ through time $s$,
+\eqref{eq:rep} gives it for $g$ and hence $k$
+through that time. This gives it for $h$ at the
+next time by the same forward formulas or
+\eqref{eq:bottom}. The induction is legitimate
+even if the coefficient bound depends on the
+accuracy: first request an approximation to $g$
+at half the tolerance, then choose the accuracy
+for its constituent vectors using that bound.
+
+\paragraph{An empirical Gaussian moment.}
+Suppose \eqref{eq:rep} holds in layer $j\ge2$.
+In that layer write $\Gamma$ for the array of
+forward Gaussian columns, and $z_{s,D}$ for the
+input coordinates in the forward basis through
+time $t$ as in \eqref{eq:intermediate}. We show
+for $s\le t$ that the vector
+\begin{equation}\label{eq:moment}
+               \Gamma^\top k_{j,s,D}/m
+\end{equation}
+restricted to the columns used through time $t$
+is within arbitrary inverse-polynomial Euclidean
+error of a polynomial combination of the $z_{r,E}$
+for $r\le t$. This avoids any need for a lower
+singular value of the incoming forward queries.
+
+First approximate $k_{j,s,D}$ by a bounded Lipschitz
+function applied row by row, whose arguments in
+row $i$ are
+\[
+           \beta_i,\quad \xi_i,\quad
+           (\gamma_i^\top z_{r,E}:r\le t).
+\]
+Here $\xi_i,\gamma_i$ denote rows and $\beta$
+is the initial bias. The same assertion holds
+for $j=L$ using $g=a$. The functions used have
+polynomial bounds on their magnitudes and Lipschitz
+constants. They are built as follows.
+\begin{enumerate}
+\item Evaluate the forward formula
+\eqref{eq:intermediate} at time zero and then
+at successively later times using the preceding
+approximate $k$ columns. In the last layer use
+the same formula with $k=a\odot d$. Apply $\phi$
+to obtain each approximate $h$.
+\item Use \eqref{eq:rep} with these $h$ columns
+to obtain approximate $g$ columns and clip them
+at a sufficiently large polynomial threshold.
+Multiply by a continuous slope function, agreeing
+with $\phi'$ outside a narrow interval about zero
+and linear within, evaluated at the corresponding
+approximate preactivation.
+\end{enumerate}
+To justify the precision, work by induction in
+time within the layer. For a desired error for
+$k$, first choose a clipping level using tail
+control of the true $g$, and an accuracy for
+\eqref{eq:rep}. Next choose the slope interval so
+narrow that even the clipping level times the square
+root of its true exceptional fraction is below the
+required tolerance. This uses the small-band results
+for the preactivations. Finally make all earlier
+$k$ errors small enough to pay for the coefficient
+bounds, the clipping level and the Lipschitz constant
+of the continuous slope. This is possible at
+polynomial cost, since the number of successive
+times is fixed. The argument is an existence proof
+for these approximations. Coefficients used internally
+for earlier times can be chosen at finer accuracies
+as needed.
+
+The empirical moment changes negligibly at the
+desired accuracy by the normalized operator bound
+for $\Gamma$ and Cauchy--Schwarz. With the Lipschitz
+function in place we can replace the empirical
+moment by its expectation on a fresh Gaussian row,
+treating the parameters of the function and the
+$z$'s as fixed. This comparison is uniform. To see
+it, truncate the row norms at a polynomial cutoff,
+controlling the tails in empirical and true averages
+by Gaussian moments and Markov's inequality. The
+computations on this ball are polynomially Lipschitz
+also in all their coefficients by the displayed
+construction and its fixed depth. Take nets of
+inverse-polynomial mesh in these parameters, with
+polynomial log cardinality since the number of
+parameters is polynomial. Apply Hoeffding's inequality
+to each coordinate at the centers, then transfer
+by Lipschitz continuity. Clipping levels and slope
+widths can be fixed using deterministic envelopes
+in advance. The same bound covers every possible
+number of used columns. This justifies use of the
+comparison even when the coefficient choices and
+forward basis depend on the rows.
+
+For the resulting expectation $M_*$, take any unit
+vector $v$ of Gaussian coordinates. To calculate
+$v^\top M_*$ subtract the same function evaluated
+with $\gamma$ replaced by $\gamma-(v^\top\gamma)v$.
+That term has zero expectation when multiplied by
+$v^\top\gamma$, by independence. Lipschitz continuity
+and $\E(v^\top\gamma)^2=1$ give
+\[
+              |v^\top M_*|\le
+                    \pv\max_{r,E}|v^\top z_{r,E}|
+\]
+for a polynomial $\pv$. Thus $M_*$ is in the convex
+hull of $\pm\pv z_{r,E}$ by the separating hyperplane
+theorem. This proves the claim on \eqref{eq:moment}.
+
+\paragraph{Descending one layer.}
+Take $U,V$ for matrix $W_j^0$ at the current
+transpose request as in Section~\ref{sec:internal}
+and a current column $k$. Decompose
+\begin{align*}
+ (W_j^0)^\top k/\sqrt m
+  &= (W_j^0)^\top P_U k/\sqrt m
+       +P_V(W_j^0)^\top P_{U^\perp}k/\sqrt m\\
+  &\quad +P_{V^\perp}(W_j^0)^\top P_{U^\perp}k/\sqrt m .
+\end{align*}
+The first term is a polynomial combination of
+previous transpose answers by the earlier Gram bound.
+The last is a combination of the fresh Gaussian
+columns for layer $j-1$ with negligible RMS
+projection error by \eqref{eq:innov}.
+
+For the middle term use the orthonormal forward
+basis $q_l$. Each correction to $W_j^0 q_l$ is in
+the present $U$, since it was in the span of
+even earlier $k$'s. Its inner product with
+$P_{U^\perp}k$ is zero. The coefficients of the
+middle term in the $q_l$ basis, divided by $\sqrt m$,
+are precisely the entries of
+$\Gamma^\top(P_{U^\perp}k)/m$ on the used columns.
+The vector $P_{U^\perp}k$ is a polynomial combination
+of $k$ columns through the current time. By
+\eqref{eq:moment} these coefficients are within
+arbitrary inverse-polynomial Euclidean error of a
+polynomial combination of the $z_{r,E}$. Passing
+back to the original space gives a polynomial
+combination of the $h_{j-1,r,E}$ up to the same
+RMS error. Inducting over times proves the
+representation for the initial-matrix transpose
+answers. Replacing $W_j^0$ by $W_j$ adds a
+polynomial combination of earlier $h_{j-1}$ columns
+by \eqref{eq:steps}. This establishes \eqref{eq:rep}
+at layer $j-1$ and completes the proof.
+\end{proof}
+\paragraph{Transfer to empirical descent.}
+The initial first-layer difference from the reference
+is negligible in RMS row norm by the second moment
+$p/m^2$. Compare one feature step assuming negligible
+RMS row errors for all arrays. Such errors for $W$
+imply negligible operator errors after division by
+$\sqrt m$. Forward RMS errors are negligible uniformly
+on the support by Lipschitz continuity. An RMS
+perturbation $e_*$ can flip a slope only inside a
+band of radius $u$ or on an additional fraction at
+most $e_*^2/u^2$. By the small-band conclusions
+these fractions can be made negligible. The empirical
+fourth moment of the initial $a$ is bounded with
+high probability, so masking it on this fraction
+costs negligible RMS by Cauchy--Schwarz. This gives
+the comparison for the final adjoints and then
+for $g$ one layer down by the operator bound.
+Masking the latter costs negligible RMS by
+Lemma~\ref{lem:tails}. Iterate through all layers. The readout
+moves negligibly in RMS at rate one. The actual
+residual is negligibly close to the reference one
+also for $\rho=1/m$ by bounded RMS norms.
+
+After these replacements the increments use sample
+averages of the reference summands in \eqref{eq:steps}.
+Conditional on initialization, they are fixed
+functions of an observation with bounded RMS row
+norm. By the Hilbert space second moment their sample
+averages are negligibly close to the population
+increments in RMS row norm at polynomial sample sizes.
+Use a union bound over the $T$ reference steps. This
+proves the comparison by induction. It uses no
+independence between the actual parameters and
+the observations they were trained on.

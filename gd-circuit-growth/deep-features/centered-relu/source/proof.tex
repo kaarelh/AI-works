@@ -1,0 +1,105 @@
+\section{Fitting the labels}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:sep}, on the modified label the score
+$z=-g(x)\in[1/8,3]$ determines the answer, with
+polynomially many distinct values and at least $d^{-90}$
+between any two opposite labels. Linearly interpolate
+the answer and extend constantly at the ends. This gives
+an affine function plus hinges $(w-z)_+$ at these points
+with coefficients given by the slope jumps. The number
+and sizes of these coefficients are polynomial. On the
+interval in question
+\[
+  (w-z)_+=w(1+\phi(-z/w)),\qquad
+                 \phi(z)=z,\qquad \phi(-16z)=-1 .
+\]
+Thus the interpolant is a linear combination of
+$\phi(a z)$ with $a$ in a fixed compact interval and
+polynomial sum of absolute coefficients.
+
+For every required $a$ take the average of the features
+with $-a_i^0$ within $u$ of $a$. At sufficiently large
+polynomial widths there are at least $c u m$ such
+entries for each $a$, with failure probability at most
+$\delta/4$ by Gaussian density and binomial concentration.
+Here $u>0$ is a sufficiently small inverse polynomial
+in $d,1/\eps$. This average uses readout norm at most
+$1/\sqrt{cu}$ and incurs at most $3u$ uniform error.
+By taking the prescribed linear combination we obtain
+a comparison readout $q$ of polynomial norm with uniform
+error at most $\eps/8$ on the features $\Psi$.
+
+The empirical iteration \eqref{eq:lin} obeys
+\[
+ \E_n(f-\langle q^t,\Psi\rangle_m)^2\le
+ \E_n(f-\langle q,\Psi\rangle_m)^2+
+             \frac{\|q^0-q\|_m^2}{\alpha t}.
+\]
+This follows by expanding the squared distance to $q$
+after each step, applying convexity and the descent
+inequality for the half squared empirical loss, then
+summing and using monotonicity. Its gradient Lipschitz
+constant is at most $36<1/\alpha$.
+A predetermined polynomial $t$ makes the right side
+at most $\eps^2/16$.
+The empirical and population squared losses differ
+by at most $\eps^2/16$ throughout the readout ball
+of radius $2+6\alpha t$, with failure probability at
+most $\delta/4$ at polynomial sample sizes.
+Indeed condition on $a^0$ with $\|a^0\|_m\le2$.
+The feature vectors $\Psi$ depend on the population
+score and this initial readout alone. Apply second
+moment bounds to the empirical averages of
+$f\Psi,\Psi\otimes\Psi$ in RMS and Hilbert--Schmidt
+norm. Each discrepancy is $O(1/\sqrt{n\delta})$ with
+the indicated probability, so use Cauchy--Schwarz on
+the ball. The resulting test RMS is at most $\eps/2$.
+Use Lemma~\ref{lem:compare} at tolerance $\eps/2$ with
+the remaining failure budget, including the readout
+norm bound.
+
+For pure parity the score depends only on $R$, so every
+predictor of \eqref{eq:lin} has mean squared error at
+least $\Pr(R\in\bb)$ by conditional variance on the band.
+The comparison lemma at tolerance and failure probability
+$1/d$ transfers this to the claimed lower bound, including
+the two earlier predictions which are uniformly small.
+
+If $U$ is frozen, $\|h\|_m\le m^{-3}$ throughout.
+Work while $\|M\|_{\op}\le20\lambda$ and $\|a\|_m\le3$.
+Then $\|H\|_m\le20\lambda m^{-3}$, and the increments
+to $M,a$ are at most $O_*(m^{-3})$ and $O_*(L m^{-3})$
+respectively by \eqref{eq:update}, also at the large
+initial rates. This maintains the conditions for the
+prescribed polynomial deadline at sufficiently large
+polynomial width.
+
+If $M$ is frozen the bounds for the first two updates
+of $U,a$ still apply. Indeed $M^1=M^0$ meets the same
+estimate used in computing the second update.
+Thereafter work while $\sup_x\|h(x)\|_m\le20$ and
+$\|a-a^2\|_m\le1$. Then $\sup_x\|H(x)\|_m\le200\lambda$
+and $\|a\|_m=O_*(L)$. The prediction is uniformly
+$O_*(L\lambda)$, so the subsequent changes to $a$ are
+$O_*(\lambda)$. The backward signal has norm at most
+$10\lambda\|a\|_m$, hence the changes to $U$ are
+$O_*(\lambda)$ since $\ell b=\alpha\beta/L$.
+Lipschitz continuity maintains the stated bounds.
+In either experiment predictions vanish uniformly at
+sufficiently large polynomial widths, giving mean
+squared error at least $1-o(1)$.
+\end{proof}
+
+\paragraph{Scope.}
+The population calculation separates two roles of a
+trained hidden layer. Its value supplies a correlation to
+the next matrix, while its derivative lets the gradient
+on the original inputs access a previously invisible
+part of the label. Even the change of a derivative near
+one endpoint of the band matters in this example.
+The construction uses a particular family of labels
+and a scale chosen from its moments. It does not establish
+such a result at conventional fan-in initialization or
+with rates chosen independently of the target family.
+The power in the polynomial resource bound is large.

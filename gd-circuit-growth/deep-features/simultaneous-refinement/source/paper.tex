@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive feature learning in fully connected networks},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\ipm}[2]{\langle#1,#2\rangle_m}
+\newcommand{\al}{\alpha}
+\newcommand{\DG}{\mathcal G}
+\newcommand{\epsp}{\varepsilon}
+\title{Successive feature learning in\\fully connected networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fully connected network can learn a sequence of
+hidden sums of input bits, even if every sum but the
+first has zero correlation with the label. Each new
+sum becomes visible by measuring correlations within
+the groups of examples distinguished so far.
+
+We prove a criterion for the error after any fixed
+number of feature updates and a readout fit.
+It applies to any fixed number of hidden layers at
+least two, all of the same width, with
+leaky ReLUs and independent Gaussian initialization.
+All hidden layers train simultaneously at the same
+fixed normalized rate on ordinary squared loss.
+The width, sample size and fitting time can all be
+polynomial when the number of groups and the inverse
+score gaps are polynomial. In examples on independent
+uniform bits, $T$ updates suffice for arbitrarily
+small test error whereas $T-1$ leave the error close
+to that of the constant predictor.
+
+The first matrix starts small. The output coefficients
+move slowly during the feature steps and take the
+larger rate during fitting. The proof treats reuse
+of the same sample and the same interlayer matrix.
+It tracks both the new random signals in successive
+gradients and the effect of earlier updates on those
+signals.
+\end{abstract}
+
+\section{Which distinctions can a network learn?}
+
+Take an input $X$ on a finite set with a vector
+$u(X)\in\R^p$ of norm at most $1/2$. A scalar
+label $Y\in[0,1]$ has mean at least $\mu>0$ and
+can be random conditional on the input. For
+example, on independent uniform sign inputs we
+can take $u(x)=x/(2\sqrt d)$ and binary labels.
+The procedure below uses only the joint law.
+\begin{enumerate}
+\item Start with one part containing all inputs of
+positive probability.
+\item For each current part $C$ form a vector
+$m_C=\E[Y u(X)\I_C(X)]$. Give each input $x$ the
+list of scores $m_C^\top u(x)$ for \emph{all}
+current parts.
+\item Split each part by equality of those lists.
+Repeat.
+\end{enumerate}
+Let $\pp_t$ be the partition after $t$ rounds, and
+write
+\[
+    R_t=\E[(Y-\E[Y\mid\pp_t])^2].
+\]
+The error can remain almost unchanged for many
+rounds, then fall abruptly when the last necessary
+distinction is made.
+
+\paragraph{Hypotheses.}
+Fix $T\ge1$ and hidden depth $L\ge2$. Suppose $|\pp_T|\le P$ and at every
+round any two lists that split one part differ by
+at least $\Delta$ in Euclidean norm, $0<\Delta\le1$.
+We first assume the following additional property:
+\begin{equation}\label{eq:closure}
+    \E[u(X)\I_C(X)]^\top u(x)
+       \text{ is constant on each part of }\pp_t,
+   \quad C\in\pp_t,\quad 0\le t<T .
+\end{equation}
+For instance it holds if the parts at each round
+are the orbits of a group acting orthogonally on
+the input vectors and preserving the input law.
+The group can change from round to round.
+The label law need not be preserved.
+
+\begin{theorem}\label{thm:main}
+Train the network in Section~\ref{sec:model} on one
+sample of $n$ independent examples. Under the preceding
+assumptions, for $0<\eps,\delta\le1/2$, the following
+holds with probability at least $1-\delta$ at every
+width $m$ and sample size $n$ above polynomial
+thresholds in
+\[
+            p,\ P,\ 1/\Delta,\ 1/\mu,\ 1/\eta,\
+                         1/\eps,\ 1/\delta .
+\]
+Here $\eta$ is the common normalized hidden rate,
+with $0<\eta\le c_{L,T}\mu$ for a fixed $c_{L,T}>0$.
+Use any $t\le T$ feature steps. A predetermined
+polynomial number of readout steps then gives a
+predictor within $\eps$ in test RMS of
+$\E[Y\mid\pp_t]$ and with test MSE within $\eps$
+of $R_t$. The lower bound $R_t-\eps$ holds from
+the end of the feature steps through any prescribed
+polynomial fitting deadline, at sufficiently large
+polynomial sizes.
+
+After the feature steps \emph{all} hidden layers
+have vectors close in RMS across channels to codes
+for $\pp_t$. Different parts have inverse-polynomial
+code separation. The last codes have a normalized
+Gram matrix with polynomially bounded inverse on
+one representative per part. Closeness holds uniformly
+over inputs to any prescribed inverse polynomial
+at sufficiently large polynomial thresholds.
+\end{theorem}
+
+There is also a small-output version without
+condition \eqref{eq:closure}. The resource bounds
+are uniform over the size of the input support and
+do not depend on the probability of the rarest part.
+The polynomial degrees can depend on $L,T$. An exact
+criterion over arbitrarily many polynomially
+bounded feature steps would be a stronger result.
+
+\paragraph{How the layers cooperate.}
+The first layer provides vectors that are different
+across the current parts. The higher layers send
+different signals back for these vectors. The
+signals multiply the label correlations within
+each part, all in one update. The calculation can
+repeat more times than there are hidden layers.
+A key issue is how to use the same Gaussian matrix
+in both directions, again and again. We track the
+directions on which its action is already determined
+and show that enough randomness remains to carry
+out the next refinement.
+
+\input{model}
+\input{examples}
+\input{reference}
+\input{top}
+\input{internal}
+\input{separation}
+\input{sample}
+\input{fit}
+\begin{thebibliography}{9}
+\bibitem{depth}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What each hidden layer learns from conditional correlations}.
+Research manuscript.
+\bibitem{short}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What deep networks learn in a vanishing training time}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

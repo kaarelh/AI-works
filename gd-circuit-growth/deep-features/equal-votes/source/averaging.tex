@@ -1,0 +1,136 @@
+\section{Why equal widths approach linear averaging}
+
+Take the test input random. At depth $J$ the triples
+$(t_v,D_v,U_v^*)$ have a common law and are independent
+across sites, because the underlying bottom bits are
+independent uniform signs regardless of their local
+gates. Their joint law is invariant under negating
+the first two components, and $\E D_v^2$ is bounded
+below by a positive constant by \eqref{eq:strong}.
+The law can change with $H$.
+
+Use $h=0$ for this starting level and $h=1,2,\ldots$
+for the successive equal-width combinations up
+the tree. For analyzing the law, extend the recursion
+indefinitely. Write $(T_h,D_h,U_h)$ for the resulting
+bit, signal and squared activation. Suppressing the
+height subscript on the independent children, we
+have
+\begin{align*}
+    A&=q^{-1/2}\sum_i D_i,\qquad R=q^{-1}\sum_i U_i,
+                              \qquad V=A^2+R,\\
+    T_{h+1}&=\Maj(T_1,\ldots,T_q),\qquad
+    D_{h+1}=A f(V),\qquad U_{h+1}=g(V).
+\end{align*}
+All laws retain the joint sign symmetry.
+Put $v_h=\E D_h^2$ and $u_h=\E U_h$.
+Bounds below are uniform over the allowed starting
+laws.
+
+\begin{lemma}\label{lem:lin}
+Both $v_h,u_h$ tend to zero. For each fixed integer
+$k\ge1$ there is a constant $C_k$ with
+$\E D_h^{2k}\le C_k v_h^k$ for all $h$. Moreover
+\[
+      \frac{v_{h+1}}{v_h}\to1,\qquad
+      \left\|\frac{D_{h+1}}{\sqrt{v_{h+1}}}-
+       \frac1{\sqrt q}\sum_i\frac{D_i}{\sqrt{v_h}}
+       \right\|_{L^2}\longrightarrow0 .
+\]
+\end{lemma}
+\begin{proof}
+On $[0,q+1]$, which contains the range of $V$,
+both functions are continuous and satisfy
+\[
+    0<f(w)\le1,\quad f(0)=1,\quad
+           f(w)<1,\quad g(w)<w\quad(w>0).
+\]
+The strict inequalities follow from positive
+Gaussian mass where the activation has slope
+less than one and lies strictly inside the
+identity in absolute value. Also $\E A^2=v_h$
+by symmetry and independence. In particular
+$v_{h+1}\ge c_0 v_h$ for a constant $c_0>0$.
+The nonincreasing sequence $v_h$ tends uniformly
+to zero. Indeed whenever $v_h\ge\epsilon>0$,
+the contribution of $A^2\ge\epsilon/2$ to
+$\E A^2$ is at least $\epsilon/2$, and on this
+event $f(V)^2$ stays bounded away from one.
+Likewise
+\[
+          u_{h+1}=u_h+v_h-\E[V-g(V)] .
+\]
+If $u_h\ge\epsilon$, the last expectation is
+bounded below by a positive constant by boundedness
+of $V$ and strict inequality for $g$. Once $v_h$
+is sufficiently small, $u_h$ thus decreases by
+a fixed amount when above $\epsilon$ and can
+increase by at most $\epsilon$ in any step.
+This proves the claimed uniform decay.
+
+\paragraph{A relative lower bound on the variance.}
+We need a better ratio bound than $c_0$, to control
+rare large signals relative to the typical size.
+For $0\le w\le3/4$,
+\[
+                        f(w)^2\ge2/5 .
+\]
+For tanh use $\sech^2 z\ge e^{-z^2}$ from
+$\log\cosh z\le z^2/2$, giving
+$f(w)^2\ge1/(1+2w)$. For hard tanh use
+$f(w)\ge\PP(|N|<1)\ge(2/\sqrt{2\pi})(1-1/6)$
+by integrating $1-z^2/2$.
+
+Call a child large if $|D_i|$ or $U_i$ exceeds
+$1/(100q)$. The probability a given child is large
+tends uniformly to zero. On the event $E$ of
+at most one large child we have
+\[
+ V\le \big((1+1/100)^2+1+1/100\big)/q\le3/4 .
+\]
+Furthermore $\E[A^2\ind_E]=(1-o(1))v_h$.
+For this, cross terms vanish by symmetry even
+with the indicator. A diagonal term $D_i^2$ loses
+at most $v_h$ times the probability that some
+\emph{other} child is large, by independence.
+Consequently for some fixed $b>1/q$ and all
+sufficiently late heights,
+\begin{equation}\label{eq:ratio}
+                     v_{h+1}\ge b v_h .
+\end{equation}
+
+\paragraph{Normalized moments.}
+For a large fixed $k\ge2$ write $M_h=\E D_h^{2k}/v_h^k$.
+We have $M_h\ge1$. Since $|D_{h+1}|\le |A|$,
+expand $(\sum_i D_i)^{2k}$ using symmetry.
+The terms supported on one child give
+$q^{1-k}\E D_h^{2k}$ in $\E A^{2k}$. Each
+remaining term uses $l\ge2$ children with
+positive even powers $2j_i$ totaling $2k$.
+By interpolation
+$\E |D_h/\sqrt{v_h}|^{2j}\le M_h^{(j-1)/(k-1)}$
+for $1\le j\le k$. Thus its product of moments,
+after normalization by $v_h^k$, is at most
+$M_h^{(k-l)/(k-1)}$. By \eqref{eq:ratio},
+\[
+          M_{h+1}\le b^{-k}
+                    \left(q^{1-k}M_h+
+                       C_{k,q} M_h^{(k-2)/(k-1)}\right).
+\]
+For all sufficiently large fixed $k$ the linear
+coefficient is strictly below one because $qb>1$.
+The other power is sublinear, proving boundedness
+by induction. The finite initial segment is
+uniformly bounded by $v_{h+1}\ge c_0 v_h$ and
+the lower bound on $v_0$. Interpolation now
+gives every smaller fixed moment bound too.
+
+Finally $V\to0$ in probability. The fourth moment
+bound gives $\E A^4=O(v_h^2)$, so Cauchy--Schwarz
+and continuity at zero give
+\[
+         \E[(D_{h+1}-A)^2]
+            =\E[A^2(1-f(V))^2]=o(v_h).
+\]
+Taking $L^2$ norms proves the two remaining claims.
+\end{proof}

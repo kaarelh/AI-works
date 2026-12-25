@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What deep networks learn in a vanishing training time},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\K}{\mathcal K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ho}{\mathcal H}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\yt}{\mathbf y}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\fr}{\mathrm{fix}}
+\newcommand{\rep}{\mathrm{rep}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\varp}{\varphi}
+\newcommand{\mz}{\mathsf M}
+\newcommand{\mzG}{\mathsf G}
+\newcommand{\mzU}{\mathsf U}
+\newcommand{\mzV}{\mathsf V}
+\newcommand{\mzW}{\mathsf W}
+\newcommand{\bbK}{\mathsf K}
+\newcommand{\bbA}{\mathsf A}
+\newcommand{\mth}{\mathcal L}
+\newcommand{\Tame}{\mathscr L}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\tq}{\widetilde q}
+\newcommand{\Tref}{\mathrm{ref}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sct}{\mathcal S}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\vl}{\mathfrak L}
+\newcommand{\ct}{\mathcal C}
+\newcommand{\fu}{\mathcal U}
+\newcommand{\fx}{\mathcal X}
+\newcommand{\fy}{\mathcal Y}
+\newcommand{\gm}{\mathcal G}
+\newcommand{\sks}{\mathcal D}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\DT}{\mathsf D}
+\newcommand{\Tsp}{\mathsf T}
+\newcommand{\wtp}{\mathsf W}
+\newcommand{\flow}{\mathsf f}
+\newcommand{\Coeff}[1]{^{[#1]}}
+\newcommand{\ox}[1]{O(#1)}
+\title{What deep networks learn\\in a vanishing training time}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a fully connected tanh network with Gaussian
+fan-in initialization and one scalar output. Run simultaneous
+gradient flow on squared loss for a short time $\tau$, or split
+this time into any sufficiently large number of equal gradient
+steps. What can a linear readout of size polynomial in
+$1/\tau$ recover from the hidden layers?
+
+For independent uniform input signs and any fixed depth of at
+least two hidden layers, we give a necessary and sufficient
+condition for learning bounded real labels to arbitrary accuracy.
+Starting with the label's best affine predictor, repeatedly
+multiply available scores, optionally multiply by the label,
+and take another affine predictor. The attainable error
+as $\tau$ tends to zero is the best approximation error by
+polynomials in these scores, with bounded expression size
+and coefficients at each accuracy. The result applies in
+every hidden layer from the second onward. We give an
+example with a sharp hierarchy in the readout norm.
+
+One reused training sample of size linear in dimension suffices
+at each fixed time and accuracy. The output can also be fit
+by continuing gradient descent, slowing the hidden layers by
+a positive power of $\tau$. The proof uses only finite Taylor
+expansions. We track the reuse of Gaussian matrices in both
+directions and use the changing variance of one neuron's
+random input to isolate two different kinds of moments.
+\end{abstract}
+
+\section{What can a very short training run achieve?}
+
+A new feature can be small and still be useful. For example,
+suppose an input bit has no direct correlation with the label
+but does have correlation when multiplied by an earlier score.
+As the network begins to train, it may learn the earlier score
+to first order in time and acquire the new bit to second order.
+A linear readout can then amplify the small signal if it can
+also cancel the larger terms. Our question concerns the
+computations possible in this way, allowing any fixed power
+of the inverse training time in the amplification.
+
+Earlier work~\cite{fan,direct} characterizes what this network
+learns in a \emph{bounded number} of steps chosen for each
+accuracy. In that analysis the new directions supplied by
+one step can be very small in the step size. It gives no
+uniform conclusion when the number of steps grows, or for
+continuous training. We give a characterization for gradient
+flow and for arbitrarily fine discretizations, with polynomial
+control of the required readout amplification. It uses the
+same tree statistics. In particular the number of steps
+can grow faster than any function of the dimension.
+The result concerns small \emph{elapsed time} followed by
+readout fitting. We give no characterization for growing
+elapsed time at a common rate.
+
+\subsection{The data and the tree test}
+
+For independent uniform signs $X\in\{-1,1\}^d$ take
+$Y=f_d(X)$ with $\sup_{d,x}|f_d(x)|<\infty$. Let
+\[
+    (\Pi_d g)(x)=\E g(X)+x^\top \E[Xg(X)] .
+\]
+Each rooted tree $\theta$ has a mark $b\in\{0,1\}$ at its
+root and children $\theta_1,\ldots,\theta_j$. Its value is
+\[
+             s_\theta=\Pi_d\Big(Y^b\prod_{i=1}^j s_{\theta_i}\Big).
+\]
+Leaves use the empty product one. A forest is a product
+of tree values, including the empty product. Its size
+is its total number of nodes. Let $\F_{q,L}$ consist of
+linear combinations of forests of size at most $q$
+with sum of absolute coefficients at most $L$. Define
+\[
+  R^{\#}_q=\lim_{L\to\infty}\limsup_{d\to\infty}
+            \dist_{L^2}(Y,\F_{q,L}),\qquad
+  R_*=\inf_{q\ge0} R^{\#}_q .
+\]
+The coefficients are allowed to depend on dimension. Their
+bound prevents using a different amplification diverging
+with dimension at fixed accuracy. Taking the infimum over
+sizes gives the same $R_*$ as the height formulation
+of~\cite{direct}, since any finite list of trees has both
+bounded size and bounded height.
+
+\subsection{Architecture, time and readouts}
+
+Fix $H\ge2$ and take $H$ hidden layers of width $m$. For
+$\phi=\tanh$ use
+\begin{align*}
+ z_1&=W X+b_1,\qquad h_j=\phi(z_j),\\
+ z_j&=V_j h_{j-1}+b_j,\qquad V_j=U_j/\sqrt m
+                \quad(2\le j\le H),\qquad F=m^{-1}a^\top h_H .
+\end{align*}
+All parameters start independently Gaussian with mean zero
+and variance $1/d$ for $W$ and one for $b_j,U_j,a$.
+The loss is the average of $(F-Y)^2/2$ on a sample of $n$
+IID examples, reused throughout.
+
+Take $M$ simultaneous gradient steps on \emph{all} parameters
+$W,b_j,U_j,a$ with the same step size $m\tau/M$. A normalized
+step size means the step size divided by $m$. Allow
+$M=\infty$, meaning gradient flow with velocity $-m$ times
+the gradient for time $\tau$. Use root mean square error on
+a fresh example throughout. A readout of layer $j$ has
+prediction $\langle c,h_j\rangle_m=c^\top h_j/m$ and norm
+$\|c\|_m=\|c\|_2/\sqrt m$.
+
+Call error $r$ attainable by short training and readout if,
+for every $\epsilon,\delta>0$, there are $A,B>0$ and $\tau_0>0$
+such that for every $0<\tau\le\tau_0$ there are constants
+$D,m_0,C$ with the following property. For
+\begin{equation}\label{eq:dimensions}
+             d\ge D,\quad m\ge m_0,\quad n\ge C d,
+                   \quad M\ge \tau^{-A},
+\end{equation}
+with probability at least $1-\delta$ some readout of norm
+at most $\tau^{-B}$ reaches error at most $r+\epsilon$.
+The constants $D,m_0,C$ can depend arbitrarily on time and
+accuracy. The input dimension, width and sample ratio have
+no upper bounds.
+
+\begin{theorem}\label{th:main}
+For every such label family the following hold.
+\begin{enumerate}
+\item The least attainable error on any one hidden layer
+from the second through the last is $R_*$. The lower bound
+also holds on the first layer. More precisely, with the
+readout bound $O(\tau^{-B})$ for a fixed $B\ge0$, the
+attainable error on any layer is at least
+$R^{\#}_{\lfloor B\rfloor}$, even with a constant in
+the norm bound depending on accuracy.
+\item For every accuracy and confidence the upper bound
+for the last layer can be realized by further simultaneous
+training of the actual network. Keep the same readout rate
+and multiply the hidden rates by $\tau^E$ for a fixed $E>0$.
+Use an additional normalized readout time $\tau^{-D'}$
+rounded up to whole steps, with $D'>0$ fixed. For flow
+make the corresponding change in velocities and use the
+same additional time. The powers can depend on accuracy
+and confidence. Under \eqref{eq:dimensions} with suitable
+constants the resulting prediction has RMS error at most
+$R_*+\epsilon$ with probability at least $1-\delta$.
+\end{enumerate}
+\end{theorem}
+
+The lower bound concerns a readout at time $\tau$.
+The additional training in the second assertion is one way
+to realize the positive result. It uses no external labels
+or choice of coefficients. Its effect on the hidden features
+will be small. The equality of rates across \emph{all}
+layers in this theorem concerns the entire initial feature
+learning interval.
+
+\paragraph{A quantitative statement.}
+Replace the allowed marks by $b=1$ only, keeping the empty
+forest. Write $R^{Y}_q$ for the corresponding $R^\#_q$.
+
+\begin{proposition}\label{prop:quant}
+For every integer $q\ge0$, error $R^{Y}_q$ is attainable
+on layers $2,\ldots,H$ with readout norm at most
+$C_\epsilon \tau^{-q}$ and an appropriate step threshold
+in \eqref{eq:dimensions}.
+\end{proposition}
+
+\paragraph{An exact hierarchy.}
+Fix $k\ge2$. For $d\ge k$ take $x_0=1$ and
+\[
+                 Y=\sum_{i=1}^k \lambda_i x_{i-1}x_i
+\]
+with fixed nonzero real coefficients. The bits may be unknown
+and permuted. A tree with $i$ nodes, a chain with mark one
+at each node, recovers a nonzero multiple of $x_i$ plus an
+affine function of $x_1,\ldots,x_{i-1}$. This follows by
+iterating $u\mapsto\Pi_d(Yu)$ from one. Hence readout norm
+$O(\tau^{-(2k-1)})$ suffices for arbitrary accuracy. Conversely
+any tree with $i$ nodes depends only on the first $i$ chosen
+bits. Indeed in a projection involving $Y$, the terms with
+indices larger than $i$ have both bits outside the children's
+range and contribute zero. Ordinary projections add no new
+bit. Each tree is affine, so any forest with a nonzero
+coefficient on $x_{k-1}x_k$ must use distinct factors with
+at least $k-1$ and $k$ nodes. Thus every smaller exponent
+leaves RMS error at least $|\lambda_k|$. The cost concerns
+power amplification of a readout as time shrinks.
+
+\paragraph{Proof outline.}
+We use the Gaussian matrix comparison in~\cite{fan} and
+the scalar framework and affine-statistics lemma
+in~\cite{direct}. We recall the parts needed below.
+The new calculation follows a finite number of Taylor
+coefficients at initialization. It treats them as queries
+to the \emph{same} matrices as the actual training process.
+An identity for the first two diagonals of the response
+operators will let us cancel unwanted coefficients. We do
+this simultaneously over the possible limiting data laws,
+so that near-dependence of data statistics never requires
+a large inverse. Finally, a stability argument compares
+arbitrarily fine empirical training to this finite calculation.
+We do not use convergence of an infinite Taylor series.
+
+\input{jets}
+\input{memory}
+\input{span}
+\input{delay}
+\input{trees}
+\input{stability}
+\input{fit}
+\begin{thebibliography}{9}
+\bibitem{fan}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at
+Gaussian fan-in initialization}. AI-works, 2026.
+\bibitem{direct}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What can a deep tanh network learn from one scalar label?}
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

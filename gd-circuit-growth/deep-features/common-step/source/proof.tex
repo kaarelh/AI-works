@@ -1,0 +1,124 @@
+\section{Characterization and comparisons}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Suppose first that learning succeeds. Use test RMS
+$\sqrt\rho/8$, and take the sizes large enough to use
+Lemma~\ref{lem:compare} at the same precision. Take both
+failure budgets $1/4$. With positive probability success,
+comparison and the readout norm bounds used above hold
+together, decreasing the failure budgets if needed.
+Then $p(z)=\langle q^t,\psi(A^0 z)\rangle_m$ obeys
+$\|p(g)-f\|_2\le\sqrt\rho/4$ and has Lipschitz constant
+at most $\|q^t\|_m\|A^0\|_m\le\poly(d,1/\rho)$.
+Outside a set of probability at most $\rho$ the error is
+at most $1/4$. Opposite labels require $p$ values at
+distance at least $1/2$, giving \eqref{eq:gap}.
+
+Conversely take $\rho=\eps^2/1024$. On the scores of the
+good inputs the labels define a function which extends by
+linear interpolation and constant extension at the ends to
+a function $p$ on $[c,2]$ with range in $[0,1]$ and Lipschitz
+constant at most $p_0=\poly(d,1/\eps)$. Interpolate it again
+on a grid of mesh at most $\eps/(32(1+p_0))$. The result
+has uniform error at most $\eps/16$, with a polynomial
+number of linear pieces and polynomially bounded slopes.
+It can be written as an affine function plus a sum of
+hinges $(w-z)_+$ at grid points $w$, with coefficients
+given by slope jumps. We have
+\[
+       (w-z)_+=w(1+\psi(-z/w)).
+\]
+Also the features $\psi(z)$ and $\psi(-2z/c)$ on the
+score interval are $z$ and $-1$. Consequently the
+interpolant is a linear combination of $\psi(a z)$ with
+parameters in a fixed compact interval and polynomial
+total absolute coefficient.
+
+For every such parameter take the average of the sampled
+features with $A_i^0$ in an interval of radius $u$ about it.
+With failure probability at most $\delta/4$ each interval
+has at least $c' u m$ representatives, by Gaussian density
+and binomial concentration at sufficiently large polynomial
+widths and inverse-polynomial $u$. Per unit of coefficient
+the additional error is at most $2u$ and the RMS norm
+at most $1/\sqrt{c'u}$. Taking $u$ sufficiently small
+inverse polynomial gives a readout $q$ with polynomial norm
+approximating $p$ to uniform error $\eps/8$. Its test RMS
+is at most $\eps/8+\sqrt\rho$.
+
+The gradient iteration \eqref{eq:lin} satisfies
+\[
+ \E_n(f-\langle q^t,\Psi\rangle_m)^2\le
+ \E_n(f-\langle q,\Psi\rangle_m)^2+
+             \frac{\|q^0-q\|_m^2}{\alpha t}.
+\]
+This follows by expanding the squared distance to $q$ after
+each step and using convexity and the descent inequality for
+the empirical half squared loss, which has gradient Lipschitz
+constant at most $1/\alpha$. Sum and use monotonicity.
+Choose a predetermined polynomial $t$ so the last term is
+at most $\eps^2/32$ on the stated norm bounds.
+The empirical and test squared losses differ by at most
+$\eps^2/32$ on the whole resulting polynomial readout norm
+ball with failure probability at most $\delta/4$.
+Indeed, condition on the initial readout. Apply the second
+moment bound for averages of independent vectors to
+$f^2,f\Psi$ and $\Psi\otimes\Psi$, using the Hilbert--Schmidt
+norm for the last. Their sample and population differences
+are $O(1/\sqrt{n\delta})$ with that probability bound and
+suffice at polynomial sample sizes by Cauchy--Schwarz.
+Thus the fitted predictor has test RMS at most $\eps/2$.
+Lemma~\ref{lem:compare} at tolerance $\eps/2$ proves the
+claim, reserving failure probability also for the initial
+readout norm bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:example}]
+The positive claim follows from Section~\ref{sec:score}.
+On the unmodified rule the population features depend only
+on $S$, and hence do not see $J$. Conditional on the other
+bits on the unequal branch, the missing parity has conditional
+label variance $1/4$. The branch has probability $1/2$,
+giving MSE at least $1/8$ for all predictors of the
+comparison iteration. Use Lemma~\ref{lem:compare} through
+the desired polynomial deadline at tolerance and failure
+budget $1/d$. The initial two predictions are small by
+the lemma.
+
+If the second hidden matrix is frozen, $\|H\|_m\le10\lambda$
+at every step, by the bounded first activation. The readout
+increment equation \eqref{eq:update} gives
+$\|A\|_m\le O_*(R)$ during the first two steps, with an
+additional $O(t\lambda)$ during the later steps. For these
+bounds work until $|F|$ exceeds one anywhere. The resulting
+estimate $|F|\le O_*(R\lambda)+O(t\lambda^2)$ prevents
+this event and is $o(1)$ through the deadline at the stated
+sizes. If the first hidden matrix is frozen, the bound
+$\|h\|_m\le m^{-3/2}$ holds throughout. Stop if
+$\|M\|_{\op}>20\lambda$ or $\|A\|_m>3$. Under these
+bounds $\|H\|_m\le20\lambda m^{-3/2}$. The first two
+updates to $M,A$ are at most $O_*(m^{-3/2})$ and
+$O_*(R m^{-3/2})$ respectively, and the subsequent
+increments are no larger. Thus neither bound can fail
+through a polynomial deadline, again at sufficiently
+large polynomial widths. The prediction is $o(1)$ and the
+MSE is at least $\E f^2-o(1)=1/2-o(1)$ in either case.
+
+At initialization all masks are independent of the input,
+as shown in Section~\ref{sec:transfer}. In particular the
+initialization output and each parameter derivative are
+affine functions of the input. For both rules the label
+on the unequal-control branch has zero bit correlations
+after subtracting $1/2$, conditional on any fixed unequal
+controls. The best affine fit on this branch has squared
+error $1/4$, proving the lower bound on the whole cube.
+\end{proof}
+
+\paragraph{Limitations.}
+The result allows all layers to participate in each
+optimization step, yet depends on built-in scales which
+make later training effectively linear. The activation
+in the first layer, the intercept initialization and the
+two large rates all serve specific purposes. It remains
+open whether the same mechanism works for conventional
+fan-in scaling or ordinary ReLU units throughout.

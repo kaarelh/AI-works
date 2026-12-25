@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How deep gradient descent learns trees of moments at Gaussian fan-in initialization},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\K}{\mathcal K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ho}{\mathcal H}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\yt}{\mathbf y}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\fr}{\mathrm{fix}}
+\newcommand{\rep}{\mathrm{rep}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\varp}{\varphi}
+\title{How deep gradient descent learns trees of moments\\at Gaussian fan-in initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean functions can a wide, fully connected network learn from
+linearly many examples at fixed accuracy?
+For any fixed number of hidden layers at least two, we give
+a necessary and sufficient condition in a bounded number of steps of
+gradient descent on squared loss. A tree takes an affine least-squares
+fit to the product of its children's values, optionally multiplied by
+the label. The optimal error after $T$ simultaneous updates followed
+by a linear readout is exactly the asymptotic approximation error by
+polynomials in trees of height at most $T$, with size and coefficients
+bounded independently of dimension. We use tanh, independent Gaussian
+initialization at fan-in variance and two output coordinates.
+Every hidden layer learns all the distinctions in this criterion.
+In the infinite-width description, even the new part of each
+hidden-to-hidden weight update has rank equal to the dimension of the
+space of functions of these distinctions. A key ingredient is the
+new randomness that a fixed Gaussian weight matrix supplies to
+backpropagation each time its input features expand. To handle random input projections we keep track of how
+this randomness is correlated across copies of the same input with
+different Gaussian noise. One sample is reused throughout. Constants
+can depend arbitrarily on accuracy.
+\end{abstract}
+
+\section{The characterization}
+
+Suppose that one intermediate computation finds a score $s(X)$
+correlated with the label $Y$. Another computation can use that
+score to find directions that are informative only on particular
+parts of the input space. For instance it might take the average of
+$XY$ weighted by $s(X)^2$. If several earlier scores are available,
+it can use their products as weights. Which of these computations does
+a standard dense network discover from the final labels alone?
+
+We will show that at fixed accuracy, gradient descent can do all
+such computations up to a given number of rounds. One hidden layer
+receives many different functions of the earlier scores through
+backpropagation. This is how it acquires new directions.
+On the next forward pass every hidden layer makes these directions
+available for prediction. A single randomly initialized matrix can
+supply new functions at every iteration even when the number of
+iterations exceeds the number of layers. The resulting hierarchy is in
+training steps. There is no assertion here that more hidden layers
+continue to enlarge the class beyond two.
+
+\subsection{A test involving only the target}
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y=f_d(X)\in\{-1,1\}$, and
+$\Pi_d$ the projection in population $\LL$ onto affine functions.
+In particular
+\[
+ (\Pi_d g)(x)=\E g(X)+\ip{x}{\E[Xg(X)]}.
+\]
+The value of a rooted tree with mark $b\in\{0,1\}$ and children
+$\tau_1,\ldots,\tau_r$ is
+\begin{equation}\label{eq:tree}
+ s_\tau=\Pi_d\left(Y^b\prod_{j=1}^r s_{\tau_j}\right).
+\end{equation}
+Leaves have height one and the empty product is one.
+A forest is a product of tree values. Let $\F_{T,M}$ be the set of
+linear combinations of forests of height at most $T$, with at most
+$M$ nodes per forest and sum of absolute coefficients at most $M$.
+Include the constant at height zero. Set
+\begin{equation}\label{eq:error}
+ R_T=\lim_{M\to\infty}\limsup_{d\to\infty}
+       \dist_{\LL}(Y,\F_{T,M}),\qquad R_*=\inf_{T\ge0}R_T.
+\end{equation}
+The coefficients can depend on $d$. Their bound and the size of the
+expressions can depend on the desired accuracy. In particular, dividing
+by a correlation that tends to zero is expensive. For any fixed test
+size the distances can be computed from bounded-degree Fourier
+coefficients of the labels by expanding products in~\eqref{eq:tree}.
+
+This is the tree criterion of~\cite{trees}, written with affine
+projections and marks $1,Y$. Using the two class indicators as marks
+gives the same spaces by linearity. Omitting the intercept in
+nonconstant tree projections also leaves the criterion unchanged.
+Inductively expand each child into its constant and linear parts.
+The constants are bounded at each fixed tree size by the moment
+bounds below. The earlier positive result used a layerwise procedure
+that mixed previous input weights, repeatedly inserted paired
+neurons and trained separate blocks. Here all the connections are
+present from initialization, and all layers use the same squared
+loss.
+
+\subsection{The learner}
+
+Take $H\ge2$ hidden layers of width $m$. With $\phi=\tanh$, write
+\begin{align*}
+ z_1(x)&=W x+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\qquad V_l=U_l/\sqrt m
+            \quad(2\le l\le H),\\
+ F(x)&=m^{-1}a^\top h_H(x)\in\R^2 .
+\end{align*}
+The entries of $U_l,b_l$ and $a\in\R^{m\times2}$ start as independent
+standard Gaussians. The entries of $W$ start independently as
+$\N(0,1/d)$. All arrays are independent.
+More generally the conclusions hold at variance $\sigma_d^2/d$
+for any bounded sequence $\sigma_d\ge0$. The readout has the
+averaging factor displayed above.
+
+On one sample of $n$ IID inputs use full-batch gradient descent on
+\[
+ \tfrac12\E_n\|F(X)-\yt(X)\|^2,\qquad \yt=(1,Y).
+\]
+This coding becomes $\sqrt 2$ times the usual one-hot labels under an
+orthogonal change of output coordinates. The Gaussian initialization
+and the updates are equivariant under this change. The prediction
+evaluated against $Y$ is the second coordinate of $F$.
+Both outputs are trained. The common step size in $W,b_l,U_l,a$ is
+$m\eta$ during the first $T$ updates, with
+$\eta=1/(100(T+1))$. All parameters update simultaneously.
+The bias and raw input weights have the same step size. This choice
+is important for learning from first moments.
+
+\subsection{Results}
+
+Call a test root mean square error $r$ attainable if for every
+$\epsilon,\delta>0$ there are constants $D,C,m_0$ and a training
+schedule of the specified type independent of dimension such that
+at every $d\ge D$, $n\ge Cd$, $m\ge m_0$, with probability at
+least $1-\delta$ the final test error is at most $r+\epsilon$.
+For a linear readout on layer $l$ we allow a predictor
+$m^{-1}\sum_i c_i h_{l,i}$ with $(m^{-1}\sum_i c_i^2)^{1/2}$
+bounded independently of $d,n,m$, possibly depending on the
+tolerance. Readout fitting by gradient descent means any fixed
+number $L$ of further steps of size $m$ on $a$ only.
+
+\begin{theorem}[Trees and depth]\label{thm:main}
+For every family $(f_d)$ and every fixed $H\ge2$ the following
+hold.
+\begin{enumerate}
+\item After $T$ simultaneous updates, $R_T$ is the least attainable
+test RMS with a linear readout on any one hidden layer.
+On the top layer readout fitting by gradient descent attains $R_T$.
+\item Allowing a dimension-independent number of updates chosen for each
+accuracy and confidence, with every layer training at every step,
+the least attainable error is $R_*$. For the upper bound use
+the $T$ simultaneous updates and then $L$ steps with rate $m$ on
+$a$ and $m\rho$ on all hidden parameters for a sufficiently small
+\emph{positive constant} $\rho$. The choices of $T,L,\rho$ can
+depend on accuracy and confidence.
+\item The lower bounds allow arbitrary fixed positive or zero rates
+in units of $m$, different at different steps and for the different
+parameter arrays, with any bounded RMS readout even if it knows the
+target. They still hold if we require success only at
+widths and sample ratios diverging with dimension, with no restriction
+on their relative growth.
+\end{enumerate}
+\end{theorem}
+
+Thus arbitrary fixed accuracy from linearly many examples is possible
+exactly when $R_*=0$. Part 1 counts feature updates separately from
+readout fitting. Part 2 makes no claim that the extra updates have zero
+effect on hidden layers. A readout on an intermediate layer in part 1
+can be trained separately by scalar squared-loss descent starting at
+zero. For the network prediction at a test margin $\tau\in(0,1)$, having arbitrarily small
+probability that $YF_2(X)\le\tau$ obeys the same zero-error test, as
+explained below.
+
+\begin{theorem}[Changes in every layer]\label{thm:movement}
+In the limiting descriptions of Theorem~\ref{thm:main}, let $\A_t$
+be the information in the tree values up to height $t$.
+At each $0\le t\le T$, in each layer, the span of the
+features averaged over the auxiliary input noise
+after $t$ steps is dense in $\LL(\A_t)$, even after removing the
+old row directions from the features. For $0\le t<T$, every
+hidden-to-hidden matrix update restricted to the new input
+directions has rank $\dim\LL(\A_t)$, including infinite rank if
+this dimension is infinite.
+\end{theorem}
+
+The spaces and projections in this statement are defined in
+Sections~\ref{sec:limit}--\ref{sec:density}. In particular for a
+fixed junta, if the tree values distinguish $q$ classes, the
+$q$th singular value of every such full matrix increment is bounded
+away from zero in probability at large width, dimension and sample
+ratio. The result concerns actual parameter changes and the information
+present in hidden features. It does not say that training every
+intermediate matrix is necessary.
+
+\input{examples}
+\input{limit}
+\input{replacement}
+\input{dynamics}
+\input{gaussian}
+\input{replicas}
+\input{density}
+\input{finite}
+\input{conclusion}
+
+\begin{thebibliography}{9}
+\bibitem{trees}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A tree criterion for Boolean learning with wide networks in
+linear sample size}. AI-works, 2026.
+\bibitem{msp}
+E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v178/abbe22a.html}{The merged-staircase property:
+a necessary and nearly sufficient condition for SGD learning of sparse
+functions on two-layer neural networks}. COLT, 2022.
+\bibitem{tensor}
+G. Yang. \href{https://arxiv.org/abs/2006.14548}{Tensor Programs II:
+Neural Tangent Kernel for Any Architecture}. 2020.
+\bibitem{tp}
+G. Yang and E. J. Hu.
+\href{https://proceedings.mlr.press/v139/yang21c.html}{Tensor Programs IV:
+Feature Learning in Infinite-Width Neural Networks}. ICML, 2021.
+\end{thebibliography}
+\end{document}

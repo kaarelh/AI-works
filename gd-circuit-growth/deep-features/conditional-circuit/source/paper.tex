@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How gradient descent builds a circuit of conditional decisions},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\cl}{\operatorname{clip}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\act}{\mathrm{act}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\LawG}{\mathcal N}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\wh}{\widehat}
+\title{How gradient descent builds a circuit\\of conditional decisions}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A variable can be informative inside a group of examples even if
+it has zero correlation with the label overall. Can a deep network
+discover the group and then learn which variable matters inside it?
+We give an exact test for a wide network with a linear connection
+from the input to each hidden layer. In each current group,
+correlate the bits with the label and split the group by the sign
+of the resulting linear score with a specified intercept. Under a
+margin condition, $H$ steps of gradient descent build the $H$
+successive partitions, one in each layer. Further steps fit the
+average label in every final cell. This characterizes strong
+learning for this training rule.
+
+All parameters start as independent centered Gaussians. A single
+squared loss at the output trains the entire network, with fixed
+layerwise step sizes and one sample throughout. The proof uses
+hard tanh, strong saturation and very small initial input
+connections. Width and training time are polynomial for logarithmic
+depth and inverse-polynomial margins and cell probabilities. We give
+a family of hidden addressing tasks on fair bits for which test
+mean squared error tends to zero. Holding any one hidden layer fixed
+at initialization leaves error at least $1-o(1)$, even after the
+other layers train. A variant with successive blocks of inputs
+allows exact recovery of the signs on the whole cube at logarithmic
+depth.
+\end{abstract}
+
+\section{A circuit computed from label correlations}
+
+Let $X$ have any distribution on $\{-1,1\}^d$ and let
+$Y=f(X)\in\{-1,1\}$. At the start there is a single cell, the
+whole support. In a cell $C$ at level $t$, form the score
+\begin{equation}\label{eq:score}
+ s_C(x)=\E[Y X\mid C]^\top x+\lambda_t \E[Y\mid C],
+ \qquad \lambda_0=1,\qquad \lambda_t=2\quad (t\ge1).
+\end{equation}
+Split $C$ into the sets on which the score is positive or negative.
+Discard empty sets. Denote the partition after $t$ splits along
+each path by $\cP_t$. We assume that scores never vanish on their
+cells. A split with just one child is allowed. A decision at level
+$t$ asks for one linear threshold \emph{chosen by} the outcomes of
+earlier tests. The circuit found this way may have up to $2^H$
+leaves at depth $H$.
+
+For instance, suppose successive decisions recover the bits of
+an unknown address. The correlation of a payload bit with the
+label might be zero until one knows the address and an additional
+sign. The decision at that point can easily pick the payload bit
+out of a large set. Section~\ref{sec:address} realizes this
+possibility and exhibits a sharp cost for losing a decision. No
+address, list of candidate questions or intermediate label is
+supplied to the network.
+
+The general prediction is
+\[
+ p_t(x)=\E[Y\mid C],\quad x\in C\in\cP_t,\qquad
+ \mathcal E_t=\E[(Y-p_t(X))^2]=1-\sum_{C\in\cP_t}\Pr(C)\,\E[Y\mid C]^2.
+\]
+In particular this is a structural test one can apply to a truth
+table without simulating a network. A small circuit for $f$ by
+itself gives no guarantee. Even the first decision needs a signal,
+and later decisions must be useful in the groups created by the
+earlier ones.
+
+\paragraph{The network.}
+Use $H\ge1$ hidden layers of the same width $m$. Put $h_0=0$,
+omit the first mixing matrix, and write
+\begin{equation}\label{eq:net}
+ z_l(x)=b_l+W_l x+ U_l h_{l-1}(x)/\sqrt m,\qquad
+ h_l(x)=\cl(z_l(x)),\qquad F(x)=\frac{\sigma}{m} a^\top h_H(x).
+\end{equation}
+Here $\cl(z)=\max(-1,\min(z,1))$ is applied coordinatewise.
+The derivative is one on $(-1,1)$ and zero elsewhere.
+Each $W_l$ receives the raw input directly. The matrices between
+successive layers are fully connected. There are no readouts below
+the last layer. All the parameters in \eqref{eq:net} train by
+simultaneous gradient descent on
+$\frac1{2n}\sum_{i=1}^n(F(x_i)-y_i)^2$, with the same independent
+sample at every step.
+
+We give generous exponents to make the separations of scale
+explicit. Set
+\begin{equation}\label{eq:sizes}
+ Q=m^{1/1020},\qquad R=Q^{1000},\qquad
+ \kappa=m/R=Q^{20},\qquad A=Q^{100},\qquad \sigma=Q^{-200}.
+\end{equation}
+Initialize each entry independently as a centered Gaussian with
+standard deviation
+\[
+  R\ \text{in }b_l,U_l,\qquad
+  m^{-20(H+5)}\ \text{in }W_l,\qquad 1\ \text{in }a.
+\]
+Use step sizes
+\begin{equation}\label{eq:rates}
+ \eta_a=m,\qquad
+ \eta_l=\frac{m A}{\sigma}R^{-(H-l)/2}
+       \quad\text{in } W_l,U_l,b_l.
+\end{equation}
+These rates are fixed throughout training. Most units are
+initially saturated. A layer typically has order $\kappa$
+units in their linear range on a given input. The factor
+$R^{-1/2}$ per layer compensates for the amplification in
+backpropagation through the active units.
+
+\paragraph{Resources.}
+We count forward and backward passes in real arithmetic. The
+large width powers are theoretical. With $H$ growing, the
+input initialization and some step sizes can be smaller than
+inverse polynomial. Their logarithms have size $O(H\log m)$,
+and the update can be computed by including the factor
+$R^{-1/2}$ during each backward matrix multiplication.
+The result does not assume that these scales are realistic for
+standard initializations. Hard saturation, the raw input
+connections and the scale separation play specific roles in
+the argument.
+
+\begin{theorem}[Conditional decisions]\label{thm:main}
+For each $C\in\cP_t$ with $t<H$ put
+$\omega_C=\min_{x\in C}|s_C(x)|>0$ and $p_C=\Pr(C)$.
+For $0<\epsilon,\delta\le1/2$ suppose that
+\begin{equation}\label{eq:sizecond}
+ Q\ge \max\{Q_0,d,2^H,\epsilon^{-1},\delta^{-1},
+       \max_{t\le H,C\in\cP_t} p_C^{-1},
+       \max_{t<H,C\in\cP_t}\omega_C^{-1}\},
+\end{equation}
+where $Q_0$ is a numerical constant. With a sufficiently large
+absolute constant $c$, suppose
+\begin{equation}\label{eq:sample}
+ n\ge c\log(2^{H+2}(d+2)/\delta)
+ \max\left\{
+ \max_{t<H,C\in\cP_t}\frac{(d+2)^2}{p_C\omega_C^2},
+ \max_{C\in\cP_H}\frac{1}{p_C\epsilon^2}
+ \right\}.
+\end{equation}
+With probability at least $1-\delta$ the following hold.
+\begin{enumerate}
+\item At step $l$, layer $l$ takes a distinct constant vector
+of signs on each cell of $\cP_l$. It keeps that vector at every
+later step. In particular, the remaining training after step $H$
+is automatically linear regression.
+\item At step $H+\lceil Q^{1600}\rceil$ and thereafter,
+$\sup_{x}|F(x)-p_H(x)|\le\epsilon$ on the support. The final
+test MSE lies in $[\mathcal E_H,\mathcal E_H+\epsilon^2]$.
+At every step up to $H$ the MSE is at least $1-Q^{-2}$.
+\end{enumerate}
+If every final cell is pure, it is enough in \eqref{eq:sample}
+to replace $\epsilon$ by $1$ in the sample requirement.
+\end{theorem}
+
+Thus if $H=O(\log d)$ and the minimum probability and minimum
+margin are at least inverse polynomial, vanishing test MSE is
+equivalent to $\mathcal E_H\to0$. Equivalently, the best Boolean
+labels for the leaves make a vanishing fraction of errors.
+For a cell with minority probability $r\le1/2$, the conditional
+MSE is $4r(1-r)$. All tolerances with resources polynomial in
+$d,1/\epsilon$ are possible for a fixed family with these depths
+precisely when all leaves are pure. Width thresholds in the theorem
+apply at every larger width with the indicated rates and training
+time as functions of that width.
+
+\paragraph{Two variants.}
+At layer $l$ one may feed $W_l$ only the subvector with coordinates
+in a specified set $J_l$ (possibly the same at every layer).
+Replace the dot product in \eqref{eq:score} at $t=l-1$ by the one
+on those coordinates. Also one may multiply $b_l$ by a constant
+$\beta_l\in[1/2,2]$ and use standard deviation $R/\beta_l$ in its
+initialization. The intercept factor becomes
+$\beta_l^2+\ind_{\{l\ge2\}}$. One may scale the input
+to $W_l$ by a fixed $\alpha_l\in[1/2,2]$, multiplying the dot
+product by $\alpha_l^2$. These variants only change numerical
+constants in the proof. We use them for a logarithmic-depth example.
+
+\begin{theorem}[Freezing a layer]\label{thm:frozen}
+In the full-input network with the original bias conventions,
+hold any one hidden layer fixed at initialization. Suppose the
+nonempty cells and margins through depth $H-1$ satisfy the
+corresponding hypotheses of Theorem~\ref{thm:main}. For
+$H\ge2$, if the first layer is the frozen one, assume also
+$\E Y=0$ or that the decisions through depth $H-1$ are unchanged
+when the first intercept factor is $2$. In the latter case
+require the margin bound with that factor too.
+With probability $1-\delta$ or greater, at every step through
+$H+\lceil Q^{1600}\rceil$ the MSE is at least
+$\mathcal E_{H-1}-\epsilon$. All other parameters train normally.
+\end{theorem}
+
+\paragraph{Reading the proof.}
+When the lower layers have partitioned the data, a unit of the
+next layer can be in its linear region on one of the cells. The
+update to that unit computes a correlation inside that cell,
+multiplied by a scalar from the output gradient. When the update
+saturates the unit, only the sign of that scalar matters. The
+main difficulties are to justify this picture after all the other
+layers have already trained, and to show that backpropagation
+really does supply a nonzero scalar. We establish both by exposing
+only the parts of the Gaussian weight matrices that the
+calculation has needed so far.
+
+\input{exposure}
+\input{dynamics}
+\input{examples}
+\end{document}

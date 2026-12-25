@@ -1,0 +1,69 @@
+\section{One learned score}\label{sec:net}
+
+Use $\phi(t)=\max(t,0)$, with derivative zero at zero.
+For a single fixed $v\in[1,2]$ consider
+\[
+       h(x)=\phi(Wx+\beta),\qquad H(x)=\phi(a+B h(x)/m),
+       \qquad F(x)=m^{-1}c^\top H(x).
+\]
+Both hidden layers have width $m$. All entries are
+independent centered Gaussians initially. Use variance
+$1/d$ in $W$, $v$ in $\beta$ and one elsewhere.
+Train on the average of $(F(X)-f(X))^2/2$ on a single
+sample of $n$ independent inputs and labels.
+Use simultaneous negative gradient steps in all arrays,
+with the following rates.
+\[
+ \begin{array}{c|ccc}
+           & W,\beta,a & B & c\\ \hline
+    \text{first update}& m &m^2&m\\
+    \text{later updates}& 1&1&m/1000
+ \end{array}
+\]
+The first interlayer step compensates for averaging on
+both sides of the matrix. The subsequent steps emphasize
+the readout. There is no extra supervision. In this
+schedule the first layer chiefly supplies random features.
+Its movement has a vanishing effect at large width.
+The second layer learns a target-dependent function.
+
+Here is the population quantity that the second layer
+acquires. For independent $w\sim N(0,I_d/d)$ and
+$B_0\sim N(0,v)$, use the kernel
+\[
+ K_v(x^\top y/d)
+  =\E[\phi(w^\top x+B_0)\phi(w^\top y+B_0)].
+\]
+Each unit in a large second layer takes a thresholded
+affine function of the score
+\begin{equation}\label{eq:score}
+         s_v(x)=\E_Y[(1+K_v(x^\top Y/d))f(Y)],
+\end{equation}
+where $Y$ is a fresh uniform \emph{input}. The constant
+one in the kernel comes from the bias update.
+Section~\ref{sec:training} proves the following.
+
+\begin{proposition}\label{prop:learn}
+For arbitrary Boolean targets, suppose the scores of any
+two oppositely labeled inputs differ by at least
+$1/P(d)$ for some polynomial $P$. The training rule
+then has the guarantees of Theorem~\ref{thm:main}.
+\end{proposition}
+
+Fitting a bounded-norm linear function of the
+first-layer features would still be subject to
+Theorem~\ref{thm:shallow}. Our proof uses a nonlinear
+function of a label correlation. The gradient learns
+the correlation, and then fits the nonlinear function
+of it by changing the output weights.
+
+The Gaussian integral~\cite{kern} gives
+\begin{equation}\label{eq:profile}
+ K_v(t)=(1+v)\kappa\big((v+t)/(1+v)\big),\qquad
+ \kappa(u)=\frac{\sqrt{1-u^2}+u(\pi-\arccos u)}{2\pi}.
+\end{equation}
+For example, represent the two normalized variables as
+projections of a standard two-dimensional normal onto
+directions at angle $\arccos u$. Integrate their positive
+parts over the common positive arc and use that the
+expected squared radius is two.

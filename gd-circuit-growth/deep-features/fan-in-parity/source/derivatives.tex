@@ -1,0 +1,160 @@
+\section{Derivative bounds near initialization}
+
+Use effective coordinates
+$\theta=(W,(V_\ell)_{\ell\ge2},(b_\ell),a)$.
+Equip this parameter space with the Hilbert norm
+\begin{equation}\label{eq:metric}
+ \|\theta\|^2=\|W\|_m^2+\sum_{\ell=2}^H\|V_\ell\|_{\HS}^2+
+               \sum_{\ell=1}^H\|b_\ell\|_m^2+\|a\|_m^2,
+ \quad \|u\|_m^2=\frac1m\sum_{i=1}^m\|u_i\|_2^2 .
+\end{equation}
+The latter convention uses ordinary Euclidean norm on
+each row, including a scalar row, and $\HS$ denotes
+ordinary Hilbert--Schmidt norm. The step size in this
+metric is exactly $\eta_j$. Indeed \eqref{eq:metric} is
+the sum of squares in the trainable arrays divided by
+$m$. Derivatives, gradients and Hessians below use this
+metric. Write $\langle u,v\rangle_m=u^\top v/m$.
+
+Define backward vectors at a given input by
+\[
+       d_H=a,\qquad k_\ell=\phi'(z_\ell)d_\ell,\qquad
+       d_{\ell-1}=V_\ell^\top k_\ell\quad(\ell\ge2),
+\]
+using coordinatewise products for the activation derivatives.
+Thus the first variation of $F$ in a preactivation $z_\ell$
+is given by $k_\ell$ in the normalized inner product.
+Let $\theta_0$ be the initial state and let
+\[
+                    \mathcal B=\{\theta:
+                 \|\theta-\theta_0\|\le m^{-.46}\}.
+\]
+Constants denoted by $C$ can change and depend on $H$.
+All exponents of $m$ below are independent of $H$.
+
+\begin{lemma}\label{lem:der}
+There is an initialization event $\Gcal$ invariant under
+signed permutations of input coordinates, with probability
+tending to one, on which $\|F_0\|_{L^2(X)}\le m^{-.49}$
+and the following estimates hold throughout $\mathcal B$.
+\begin{enumerate}
+\item For each input $x$,
+\begin{align}
+ \|D F_\theta(x)\|&\le C\sqrt d,\quad
+ \|D^2 F_\theta(x)\|_{\op}\le C m^{.07},\quad
+ \rank D^2 F_\theta(x)\le C m,\nonumber\\
+ \|D^3 F_\theta(x)\|_{\op}&\le C m^{.575}.
+                                                  \label{eq:der}
+\end{align}
+\item The Jacobian $J_\theta$ of the whole prediction
+function, viewed as a map into $L^2(X)$, has operator
+norm at most $C$. This also holds in empirical RMS
+on any sample with $\|\Emp XX^\top\|_{\op}\le2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Use the initial bounds $\|a\|_m\le2$,
+$\|V_\ell\|_{\op}\le10$ and
+$\max_{\ell,i,x}|d_{\ell,i}(x)|\le m^{.01}$,
+along with the bound on $F_0$ in the lemma, to define
+$\Gcal$. These are invariant. The first two hold with
+high probability by Gaussian concentration and a
+$1/4$-net on each sphere. Conditional on the hidden
+weights and biases with the matrix bounds, each
+$d_{\ell,i}(x)$ is a linear form in $a$ with Gaussian
+variance at most $10^{2H}$. Gaussian tails and a union
+bound over $Hm2^d$ entries and inputs suffice, since
+$d\le m^{.01}$. Finally
+$\E_{\theta_0}\|F_0\|_2^2\le1/m$ by independence of
+the readout, giving the claimed bound by Markov.
+
+Throughout the ball the operator norms and readout RMS
+remain bounded by constants by \eqref{eq:metric}. For
+a unit parameter direction write a dot for differentiation
+on its line and use two or three dots for repeated
+derivatives. The first-layer variation is
+$\dot W x+\dot b_1$. Thus pointwise it costs at most
+$1+\sqrt d$ in row RMS. In joint RMS over rows
+and inputs the same expression costs at most $C$
+by the second moment of $X$, also on the indicated
+samples. Propagate using
+\[
+       \dot z_\ell=\dot V_\ell h_{\ell-1}
+          +V_\ell\dot h_{\ell-1}+\dot b_\ell\qquad(\ell\ge2).
+\]
+Use
+$\|\dot V_\ell\|_{\op}\le1$, bounded activations,
+$|\phi'|\le1$ and
+$\dot F=\langle\dot a,h_H\rangle_m+\langle a,\dot h_H\rangle_m$.
+This proves both first derivative claims.
+
+In particular the changes in every $z_\ell$ from
+initialization are at most $C\sqrt d\,m^{-.46}$ in
+row RMS for each input. In the backward recursion
+the change of a derivative mask times the initial
+$d_\ell$ is bounded in row RMS by
+$Cm^{.01}\sqrt d\,m^{-.46}$. Apply the remaining
+bounded operators, accounting also for their changes
+and the readout change. This bounds the entire backward
+difference by the same expression with a new constant,
+since the backward vectors have bounded RMS. Multiplying
+by $\sqrt m$ to bound one coordinate, and adding its
+initial size, gives
+\begin{equation}\label{eq:back}
+                  \max_{\ell,i,x}|d_{\ell,i}(x)|\le C m^{.06}.
+\end{equation}
+
+\paragraph{Second derivative and rank.}
+Twice differentiating along the line and propagating
+the resulting linear terms to the readout gives exactly
+\begin{align}
+  \ddot F={}&2\langle\dot a,\dot h_H\rangle_m
+       +2\sum_{\ell=2}^H
+          \langle\dot V_\ell^\top k_\ell,\dot h_{\ell-1}\rangle_m
+       +\sum_{\ell=1}^H
+          \langle d_\ell,\phi''(z_\ell)\dot z_\ell^2\rangle_m .
+                                                   \label{eq:second}
+\end{align}
+Indeed $\ddot z_1=0$ and
+$\ddot z_\ell=2\dot V_\ell\dot h_{\ell-1}
+                   +V_\ell\ddot h_{\ell-1}$ for $\ell\ge2$.
+All squares of vectors in these formulas are coordinatewise.
+The first two terms are $O(\sqrt d)$ and the last
+is bounded by $C m^{.06}d$ by \eqref{eq:back}.
+For a fixed state and input, the quadratic form
+\eqref{eq:second} factors through the list of linear
+maps of the direction
+\[
+             \dot a,\qquad (\dot V_\ell^\top k_\ell)_{\ell\ge2},
+                    \qquad(\dot z_\ell)_{\ell\ge1}.
+\]
+These have just $2Hm$ scalar entries in total.
+The Hessian therefore has rank at most $2Hm$ even when
+there are quadratically many trainable parameters.
+
+\paragraph{Third derivative.}
+The preceding recursions give the crude pointwise bounds
+\[
+       \|\ddot z_\ell\|_m+\|\ddot h_\ell\|_m\le C\sqrt m\,d
+\]
+by $\|\dot z_\ell\|_\infty\le\sqrt m\,\|\dot z_\ell\|_m$.
+Three differentiations give the analogue of
+\eqref{eq:second} with the first two terms using factor
+three and $\ddot h$ in place of $\dot h$. The last
+term now pairs $d_\ell$ with
+$\phi'''(z_\ell)\dot z_\ell^3+
+ 3\phi''(z_\ell)\dot z_\ell\ddot z_\ell$.
+The average absolute value of this vector is at most
+$C\sqrt m\,d^{3/2}$ by Cauchy--Schwarz and the same
+maximum bound. Apply \eqref{eq:back} and
+$d\le m^{.01}$. Polarization of the symmetric trilinear
+form gives the last operator bound in \eqref{eq:der}.
+\end{proof}
+
+In particular the Hessian of a single output obeys
+\begin{equation}\label{eq:HS}
+              \|D^2 F_\theta(x)\|_{\HS}^2\le C m^{1.14}.
+\end{equation}
+The factor $m$ from the rank bound, in place of the
+parameter dimension, will let us use considerably
+fewer examples than parameters.

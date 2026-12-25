@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When one weak correlation teaches a whole hidden circuit},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Tie}{\operatorname{Tie}}
+\newcommand{\indC}{\mathbf 1}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\vnorm}[1]{\|#1\|_{\rm av}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\ch}{\chi}
+\newcommand{\polyinv}{\operatorname{poly}^{-1}}
+\newcommand{\avip}[2]{\langle #1,#2\rangle_{\rm av}}
+\newcommand{\zz}{\mathcal Z}
+\title{When one weak correlation teaches\\a whole hidden circuit}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A hidden circuit applies small gates to disjoint groups
+of independent bits and returns an arbitrary Boolean
+function of the number of positive votes. Suppose
+the gates are Fourier homogeneous of a common bounded
+degree. We characterize learning these circuits by
+gradient descent in a fully connected leaky ReLU network.
+One inverse-polynomial correlation with a nonconstant
+product of boundedly many bits suffices for arbitrarily
+small inverse-polynomial test error. Conversely, without
+such a correlation the same learner cannot even obtain
+an inverse-polynomial improvement in mean squared error
+over the best constant.
+
+Two simultaneous feature updates suffice. The first
+reduces the possible vote counts for each input to a
+bounded list. The second resolves all statistically
+significant label differences within and between the
+lists. In examples where both updates are necessary,
+a network with one hidden layer and polynomially bounded
+weights needs exponential width even for a fixed
+improvement.
+
+The result uses a random feature layer, small Gaussian
+initialization of the next matrix, a common rate in the
+subsequent hidden stack and a separate readout fit.
+All parameters train on the same squared loss throughout.
+The polynomial bounds are qualitative.
+\end{abstract}
+
+\section{The circuits and the criterion}
+
+Consider first an arbitrary symmetric Boolean function of
+a hidden set of bits, some of which can be negated.
+For example it might be parity, with the answer changed
+on a few Hamming layers. A low-degree correlation may
+account for almost none of the variance. Can a learner
+use it to predict the other layers too?
+
+We allow each hidden bit to be the answer to a small
+computation. Take $X$ uniform on $\{-1,1\}^d$ and let
+$G_1,\ldots,G_k$ be sign-valued gates on disjoint
+sets of at most $q$ inputs each. Unused bits are allowed.
+All the nonzero Fourier coefficients of each gate are
+on sets of the same size $r\ge1$, common to the gates.
+Here $q$ is fixed, $1\le k\le d$, and none of the gates
+or their wiring need be known. For instance one may use
+signed products, or switches of the form
+\[
+       \frac{x_1+x_2}{2}x_3+\frac{x_1-x_2}{2}x_4
+\]
+of degree two. By homogeneity and disjointness the
+votes $G_i$ are independent fair signs. Set
+\[
+          S=\sum_{i=1}^k G_i,\qquad Y=y(S)\in\{0,1\}.
+\]
+The table $y$ can be arbitrary and can change with
+dimension. Assume $\mu\le \E Y\le1-\mu$ for a fixed
+$\mu>0$. The learner observes independent examples
+$(X,Y)$ and no intermediate values.
+
+\begin{theorem}\label{thm:main}
+For families of such circuits the following three
+conditions are equivalent.
+\begin{enumerate}
+\item \emph{One correlation.} There are fixed $a,b$
+such that for every sufficiently large $d$,
+\begin{equation}\label{eq:signal}
+ \max_{1\le |A|\le a}\left|\E\left[Y\prod_{i\in A} X_i\right]\right|
+                                               \ge d^{-b}.
+\end{equation}
+\item \emph{Strong learning.} For each fixed $p>0$
+the learner in Section~\ref{sec:net} can achieve test
+MSE at most $d^{-p}$ with probability at least
+$1-d^{-p}$, with two feature steps and polynomial
+resources.
+\item \emph{Weak learning.} For some fixed $h>0$
+the learner can achieve test MSE at most
+$\Var(Y)-d^{-h}$ with probability at least $2/3$,
+for some fixed $T$ and at most $T$ feature steps
+and polynomial resources.
+\end{enumerate}
+In the positive result all hidden layers above the
+random feature layer separate any two vote counts
+having different labels and probability at least
+$d^{-p-2}$ each, at inverse-polynomial resolution.
+The resources and rates can be chosen uniformly given
+$q,\mu,a,b,p$ and fixed network depth.
+\end{theorem}
+
+Thus the learner can obtain strong accuracy on
+some functions extremely close to parity. Pure
+parity of a growing number of votes fails even
+the weak-learning test. For the negative conclusion
+the number of feature steps must stay bounded,
+independently of dimension. No computational lower
+bound for general algorithms is implied.
+
+\input{model}
+\input{scores}
+\input{example}
+\input{reference}
+\input{first}
+\input{second}
+\input{readout}
+\input{transfer}
+
+\begin{thebibliography}{9}
+\bibitem{sim}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning in fully connected networks}.
+Research manuscript.
+\bibitem{votes}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Learning a hidden circuit from rare exceptions to parity}.
+Research manuscript.
+\bibitem{alg}
+M. F. Atiyah and I. G. Macdonald.
+\emph{Introduction to Commutative Algebra}. Addison-Wesley, 1969.
+\bibitem{vc}
+V. Vapnik and A. Chervonenkis.
+On the uniform convergence of relative frequencies
+of events to their probabilities.
+\emph{Theory of Probability and Its Applications}, 1971.
+\end{thebibliography}
+\end{document}

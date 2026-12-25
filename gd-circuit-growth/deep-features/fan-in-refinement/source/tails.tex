@@ -1,0 +1,95 @@
+\section{Concentration on sets of neurons}\label{sec:tails}
+
+We use the row deletion argument of~\cite{metric}, including
+the smoothed calculation among the observations.
+For a set $I\subseteq[m]$ let $P_I$ retain these coordinates,
+setting all other entries to zero.
+
+\begin{lemma}\label{lem:tails}
+For any prescribed inverse-polynomial $\epsilon>0$ there is
+an inverse-polynomial fraction $v>0$ such that, with high
+probability, all reference forward and backward columns $u$
+satisfy
+\[
+                    \rms{P_I u}\le\epsilon
+                                \quad\text{for all }|I|\le vm.
+\]
+The same holds for the products with the initial matrices
+in the observations of Section~\ref{sec:gaussian}.
+\end{lemma}
+
+\begin{proof}
+Refer to the asserted control at arbitrary inverse-polynomial
+precision as the tail bound. This property passes through
+polynomially bounded combinations of polynomial lists, bounded
+masks, and Lipschitz functions with bounded value at zero.
+The initial biases and readout have it by their bounded
+empirical fourth moments and Cauchy--Schwarz. The learned
+increments acting in either direction on later columns are
+combinations of earlier columns with polynomial coefficients,
+by \eqref{eq:ref}. Thus induct on the batches, keeping the
+tail bound also for all the resulting columns used to form
+new queries.
+
+At a given call consider an output $Gq/\sqrt m$, where $G$
+is an initial matrix or its transpose. For fixed $I$ replace
+the rows of $G$ on $I$ by zeros. Use the resulting initial
+matrix in both directions throughout a second reference
+calculation, and let $q'$ be the query it gives at this
+call. Importantly, $q'$ depends only on entries outside
+the deleted rows and the other initial arrays. The forward
+and backward calculations are the literal formulas
+\eqref{eq:star} and \eqref{eq:ref} with the modified
+initialization. The observation bases and their auxiliary
+randomness play no role in them. All RMS norms in the new
+calculation obey the same polynomial bounds under the initial
+norm bounds for the modified arrays. These bounds hold for all
+deletions on the original initial norm event.
+
+We first ensure $\rms{q-q'}\le\gamma$ for any prescribed
+inverse polynomial $\gamma$, simultaneously for the indicated
+sets $I$ by taking $v$ small enough. Compare all earlier
+batches. At earlier calls in the same orientation the direct
+cost of the change of matrix, evaluated on the original
+query, is the restriction of the original response to $I$.
+At earlier calls in the reverse orientation it is bounded
+in RMS by the normalized operator norm times the restricted
+RMS of the original query. These are small by the inductive
+tail bounds. Query changes propagate by the operator bound.
+All other operations are polynomially Lipschitz on the
+indicated bounded sets except for masks. For a smoothed
+mask use the Lipschitz constant of $d_j$ and the tail bound
+on its original backward column, or clip the latter at a
+large polynomial level before comparison. The clipping
+cost is small by the tail bound and the polynomial RMS bound.
+
+For a hard slope, a preactivation error of RMS $e$ changes
+it on at most the fraction in the original band of width
+$u$ about zero, plus $e^2/u^2$. The earlier tail bound on
+the original backward column makes its restriction to these
+rows small, using Proposition~\ref{prop:reference} for the
+band. Differences of the backward columns themselves are
+multiplied by bounded masks. Thus the needed accuracies can
+be chosen backwards through the preceding batches, first
+choosing the tolerated fraction, then the band, then the
+required earlier RMS precision. All these choices are
+polynomial because the number of sequential batches is
+fixed. No analogous assertions about the new masks or
+bands are needed.
+
+Finally, condition on the undeleted entries and the other
+arrays. Whenever $\rms{q'}$ obeys its polynomial bound,
+$P_I Gq'/\sqrt m$ on $I$ consists of independent centered
+Gaussians of standard deviation $\rms{q'}$. Its RMS exceeds
+$\epsilon/2$ with probability at most $e^{-c_*m}$ for some
+inverse polynomial $c_*$ when $v$ is sufficiently small,
+by the chi-square moment generating function. This is an
+estimate on the joint event of failure and a bounded query,
+without conditioning on the original operator norm.
+Take $v$ still smaller so that $v\log(e/v)<c_*/2$.
+There are at most $\exp(mv\log(e/v))$ subsets under
+consideration. A union bound handles all subsets and all
+queries of this batch. Return to $q$ by taking
+$\gamma\le\epsilon/8$ and using $\|G/\sqrt m\|_{\op}\le4$.
+This proves the induction.
+\end{proof}

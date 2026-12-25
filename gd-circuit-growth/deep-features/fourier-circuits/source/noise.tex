@@ -1,0 +1,65 @@
+\section{Learning from noisy final labels}\label{sec:noise}
+
+The circuit criterion does not need clean labels in the
+sample. Suppose each independent example instead carries
+$Z\in[0,1]$ with
+\[
+             \E[Z\mid X]=a+bY,\qquad
+             0<b\le 1-a,\quad a\ge0 ,
+\]
+where $1/b$ is polynomially bounded. Use the same learner
+with squared loss against $Z$, choosing the step bounds
+for this distribution. Measure clean test MSE for
+$(F-a)/b$. In the special case of flips with probability
+$\epsilon<1/2$, $a=\epsilon$ and $b=1-2\epsilon$.
+The decision threshold $1/2$ then stays unchanged even
+if the exact flip rate is unknown.
+
+\begin{corollary}
+Theorems~\ref{main} and~\ref{votes} continue to hold
+under this convention, using the same circuits and
+correlations defined by the clean label.
+\end{corollary}
+\begin{proof}
+Conditional on the kernel variance let $D'_j$ be the
+distance with the noisy labels. We claim
+\[
+                   (b/2)^j D_j\le D'_j\le D_j .
+\]
+At the first step the new differences equal $b$ times
+the old ones, since $\mathcal K1$ is constant on the
+uniform cube. For subsequent steps the score pair at a
+given weight changes from $(A,B)=(\mathcal K w,\mathcal K(wY))$
+to $(A,aA+bB)$. For any difference vector, its maximum
+norm after the change lies between $b/2$ and one times
+its original maximum norm, by the triangle inequality
+in both directions. Apply the recursion, scaling admissible
+clean weights by $(b/2)^j$ to make them admissible for the
+new distance on the next step. This proves the claim.
+The input types still work, the noisy label mean is at
+least $b\E Y$, and~\cite{metric} permits bounded noisy
+labels.
+
+The best squared prediction error against $Z$ has an
+additive term $\E\Var(Z\mid X)$ independent of the
+predictor. For a predictor $F$, the remaining term is
+$b^2$ times the clean MSE of $(F-a)/b$. A clean
+Lipschitz comparator $h$ gives the noisy comparator
+$a+bh$ with at most polynomial change in required
+Lipschitz constant. Conversely a noisy comparator
+can be clipped to $[a,a+b]$ without increasing error
+and then rescaled to $[0,1]$. Apply the upper and lower
+bounds of the distance theorem at precision smaller
+by the factor $b^2$, and use the two circuit comparisons
+of Section 4. All losses in resolution are polynomial
+because the number of rounds is fixed. For the uniform
+approximation clause, clip the noisy approximation and
+prediction further to $[a,a+b]$, subtract $a$ and divide
+by $b$. The resulting error grows by at most $1/b$.
+\end{proof}
+
+The calibrated numerical guarantee uses $a,b$ at
+evaluation. There is no assertion of interpolating the
+observed errors. The same argument applies to any other
+prediction theorem deduced solely from the clean
+circuit criterion.

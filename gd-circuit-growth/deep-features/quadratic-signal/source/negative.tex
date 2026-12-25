@@ -1,0 +1,100 @@
+\section{When all three signals are small}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part two]
+Put $s=\max(S,d^{-\kappa})\le s_0$ and work up
+to $s^{-.05}$ steps. We take $\eta_*\le1$, so
+we can use $U=s^{-.05}+1$ in \eqref{eq:ex}.
+The constant $s_0$ will be sufficiently small.
+Call an initial block good if
+\begin{enumerate}
+  \item $N_i^0\le s^{-\gamma}$ for a small fixed
+  $\gamma>0$,
+  \item the three approximation errors in
+  Lemma~\ref{lem:fourier}, before squaring, are
+  at most $d^{-.1}$.
+\end{enumerate}
+Use this set as $I$ in Section~\ref{sec:descent}. We take $\gamma$
+so small that throughout a unit ball about any
+good block all powers of $N$ needed in
+\eqref{eq:der}, \eqref{eq:jet} and the bounds on
+$b,B$ are at most $C s^{-.01}$.
+We can take $\kappa$ sufficiently small that
+$s^{-\gamma}+1\le d^\nu$ and $d^{-.1}\le s^{10}$
+for large $d$.
+
+With high probability \eqref{eq:ex} holds with
+$e=s^{10}$. To verify this for the first exclusion,
+the expected contribution of the omitted terms is
+at most $s^{10}/4$ by the Gaussian tail, taking
+$s_0$ small. Their empirical average over blocks
+has variance at most $C(1+U)^{2P'}/m$ by independence,
+so Chebyshev suffices after decreasing $\kappa$.
+The second exclusion has probability at most
+$C d^{-.8}$ at one block by \eqref{eq:jet}.
+Cauchy--Schwarz bounds its expected contribution
+to \eqref{eq:ex} by $C(1+U)^{P'} d^{-.4}$.
+Take $\kappa$ smaller if needed and apply Markov's
+inequality. The initial predictions, moments and
+sample bounds are as before.
+
+\paragraph{Behavior near the initial parameters.}
+Both the gradient norm and Hessian operator norm
+of $H_{f,n}$ at every good starting block are
+at most $C s^{.99}$. Indeed use \eqref{eq:jet}
+and \eqref{eq:unif} with \eqref{eq:score}, including
+the terms from the omitted lower Fourier levels
+by Cauchy--Schwarz with \eqref{eq:der}. In a ball
+of radius $s^{.25}$ the third derivative has
+operator norm at most $C s^{-.01}$ by
+\eqref{eq:der} since $|f|=1$. Therefore throughout
+the ball
+\begin{align}
+  \|\nabla H_{f,n}\|&\le C s^{.49},\qquad
+  \|D^2 H_{f,n}\|_{\op}\le C s^{.24},\nonumber\\
+   |H_{f,n}(\beta_i)-H_{f,n}(\beta_i^0)|
+                          &\le C s^{.74}.       \label{eq:smallder}
+\end{align}
+
+Assume the good blocks are within their balls and
+the loss has increased over its initial value by
+at most $C j s^{10}$ after $j$ steps. Both hold
+initially. Then
+\[
+     |\E_n fF|\le C s^{.74},\qquad
+                \|F\|_{2,n}\le C s^{.37}.
+\]
+For the first estimate average \eqref{eq:smallder}
+and use \eqref{eq:ex}, \eqref{eq:init}. For the
+second expand the loss and use its assumed bound.
+It follows from \eqref{eq:gd} and \eqref{eq:der}
+that each good update direction has norm at most
+$C(s^{.49}+s^{.37-.01})\le C' s^{.36}$.
+Over $s^{-.05}$ steps these lengths, including the
+proposed next step within this horizon, sum to
+at most $C s^{.31}<s^{.25}$. Thus the proposed
+segments lie in the balls.
+
+\paragraph{Closing the induction.}
+On a restricted segment the empirical RMS output
+stays at most $C s^{.36}$ by \eqref{eq:jac}.
+Here the good Jacobian norm is bounded by a
+constant because the good blocks have moved by
+at most one and a fixed number of initial moments
+are bounded. Thus in \eqref{eq:hes} the output
+part of the block diagonal is bounded by
+$C s^{.36-.01}$ by \eqref{eq:der}, and the label
+part by \eqref{eq:smallder}. A sufficiently small
+constant $\eta_*$ gives descent for the restricted
+step. The remaining changes affect the loss by
+at most $C s^{10}$ by \eqref{eq:ex}, as justified
+in Section~\ref{sec:descent}. This proves the assumed loss bound
+by induction, including the requirement that the
+starting losses stay below two.
+
+The empirical gain has absolute value at most
+$C s^{.74}$ by the correlation and output bounds.
+Equation~\eqref{eq:gen} thus gives the claimed test
+bound after decreasing $\kappa$ if necessary.
+Every estimate holds on the same events for all
+choices of the common rates in the prescribed range.
+\end{proof}

@@ -1,0 +1,77 @@
+\section{A limitation for rules of unbounded size}\label{sec:general}
+
+For the lower bound one can also let the number of
+relevant bits tend to infinity, and use the successive
+partitions before they stabilize.
+
+\begin{corollary}\label{cor:step}
+Let $Y=f_d(X)$ be any sign rule on $d$ independent
+uniform bits, and write $\cc_j$ for the partition after
+$j$ rounds of \eqref{eq:directions} on the whole cube,
+starting with $\cc_0$ trivial. Then at every time
+$j\le J$ and for the schedules of part two of
+Theorem~\ref{thm:main}, with probability tending to one,
+\[
+      \E_X(F^j-Y)^2\ge
+                 \E_X\var(Y\mid\cc_j)-o(1).
+\]
+The same conclusion holds if the network is trained
+on a different bounded label $\widetilde Y$ with
+$\|\widetilde Y-Y\|_2\le B^{-a}$ for any fixed $a>0$,
+with $Y$ still defining the test and the partitions.
+\end{corollary}
+\begin{proof}
+In the auxiliary network trained on $Y$, the rows of
+$u$ after $j$ updates belong to the span of the earlier
+directions. For a fixed $Z$ the current prediction is
+therefore a function of $\cc_j$.
+Indeed this holds initially, and conditional expectation
+within each current cell puts each next row increment
+in the new span by the same argument as for the final
+partition. Thus the claimed bound follows by
+Lemma~\ref{lem:comp}. No part of that comparison used
+a bound on the number of relevant coordinates.
+
+For the perturbed labels compare the actual network
+instead to the same inserted parameters trained on $Y$.
+The RMS label discrepancy on the training sample is
+at most $B^{-a/2}$ with high probability by Markov.
+At the inserted state this costs at most
+$C_j B^{-a/2}$ in the update norms. Indeed each factor
+multiplying the residual has bounded row RMS or
+Hilbert--Schmidt norm at every input up to $C_j$,
+and for the first-layer weights one uses the bounded
+empirical second moment of $X$ to apply the adjoint
+averaging against $X$. The state comparison estimates
+are unchanged for the bounded perturbed labels.
+Thus in \eqref{eq:rec} replace $1/8$ by
+$\min(1/8,a/2)$. This proves the claim.
+\end{proof}
+
+\paragraph{An example with a growing number of necessary steps.}
+Take polynomial width $m\ge d$ and $n\ge d^2$, so $B=d$.
+Use $J$ disjoint blocks with
+$1+\lceil\log_2 J\rceil$ bits each, plus one last
+independent sign $z$. In block $i$ call its first bit
+$x_i$ and let $E_i$ be the event that all other bits
+are positive. Define
+\[
+    Y_{J+1}=z,\qquad
+    Y_i=\1_{E_i}+\1_{E_i^c}x_iY_{i+1},\qquad Y=Y_1 .
+\]
+Use unused bits as irrelevant inputs. Each block returns
+one or passes along the answer from the next block with
+a sign. After $j$ refinements only the first $j$ blocks
+can be visible. Indeed, conditional on even the entirety
+of those blocks, the next factor
+$\1_{E_{j+1}^c} x_{j+1}$ has mean zero and hides
+all later individual bit correlations. Thus
+$\cc_{j+1}$ depends only on the first $j+1$ blocks,
+proving the assertion by induction. After $J$ steps
+even the first $J$ blocks together leave variance
+$(1-\Pr(E_1))^J\ge(1-1/J)^J$. The test MSE lower
+bound tends to at least $e^{-1}$. The rule uses only
+$O(J\log J)$ bits and can be evaluated by a Boolean
+circuit of that size. The argument gives a limitation
+on the number of steps. It gives no matching training
+schedule for this growing family.

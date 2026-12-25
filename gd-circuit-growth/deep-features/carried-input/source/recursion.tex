@@ -1,0 +1,111 @@
+\section{The population calculation}\label{sec:pop}
+
+First describe a deterministic recursion in second
+moments. We will prove its finite-network validity in
+Section~\ref{sec:finite}. In the feature layers keep a
+random function $h(x)$ representing one coordinate,
+together with
+\[
+        K(x,y)=\E[h(x)h(y)],\qquad q(x)=\E[g h(x)] .
+\]
+Here $g$ is the standard normal used in the step
+producing $h$. Start with $K_0(x,y)=x^\top y/d$,
+$q_0=0$. Subscripts on $K$ and $q$ denote the layer.
+For a step in layer $j$ let $K,q$ be the preceding
+pair. Generate a fresh standard normal $g$ and an
+independent centered Gaussian field $Z$ of covariance
+$K$. Put $\tau_1=\tau$, $\tau_j=1$ for $j>1$, and
+\begin{align}
+ V_x&=1+\tau_j(Z_x+g q(x)),\qquad D_x=\phi'(V_x),
+                                                    \label{eq:field}\\
+ L_x&=\E_y U(y)(1+K(x,y))D_y,\nonumber\\
+ h^+(x)&=\phi(\sigma_j V_x+g L_x).
+                                                    \label{eq:step}
+\end{align}
+The expectation in $L_x$ is only over a uniform
+input $y$, holding the fields fixed. Take $U=Y$
+for an actual feature step, and $U=0$ for an omission.
+Use $h^+$ and $g$ in the definitions of the next pair.
+In the last layer take $h_L(x)=\phi(V_x)$ with
+$\tau_L=1$ and no update. Denote its kernel by $K_L$.
+
+Informally, before the step all layers above the
+current one see small inputs. Their derivatives are
+almost always one. The incoming backward signal $g$
+therefore comes from a chain of transposed Gaussian
+matrices applied to the initial readout. In the
+forward direction those same matrices yield the term
+$g q(x)$ in \eqref{eq:field}. Omitting it would lose
+an order-one dependence. The rest of the gradient is
+the inner product of the previous representations,
+including a bias coordinate, times the current slope.
+This gives $L_x$.
+
+\begin{lemma}[Truncating the label]\label{lem:truncate}
+For the $i$th feature step actually taken, replace
+$U$ by $Y_i$ in \eqref{eq:step}. All kernels and
+$q$ functions change uniformly by less than any
+fixed inverse power of $d$. Each truncated kernel
+after $i$ steps, including subsequent omissions,
+is invariant under simultaneous transformations
+in $\Gamma_i$, and $q$ is constant on $\pp_i$.
+\end{lemma}
+
+\begin{proof}
+All diagonal moments and $q$ are bounded by constants
+at fixed depth by \eqref{eq:step}, using bounded slopes,
+$|U|\le1$ and Cauchy--Schwarz. The invariance
+statements follow by induction. For the change at
+a single step on the preceding truncated kernel,
+the random features with Gram matrix $1+K$ can be
+taken independent of the field $D$. Write them as
+$w(y)$, using the scalar constant and a coordinate
+of the preceding representation as a direct sum,
+or $y/\sqrt d$ initially. The vector
+$\E_y (Y-Y_i)(y)w(y)D_y$ has expected squared norm
+$O_H(\zeta_d)$. Indeed its squared norm after
+expectation uses the invariant kernel
+$(1+K(y,y'))\E[D_yD_{y'}]$. We can therefore
+average over $\Gamma_{i-1}$ in the two labels and
+apply \eqref{eq:orbit} coordinatewise. Equivalently
+take $w(y)$ to be a deterministic Hilbert feature for
+$1+K$ and take expectation over $D$ only. Pairing
+with $w(x)$ in this latter description bounds the
+second moment of the change in $L_x$ by $O_H(\zeta_d)$.
+Its magnitude is bounded. Multiplication by $g$
+still leaves superpolynomially small RMS error by
+Cauchy--Schwarz.
+
+We record why such errors propagate. The update
+of each pair of kernel entries and each $q$ is
+uniformly H\"older in the preceding entries up to
+polynomial factors. It suffices to approximate the
+expectations in $L_x,L_{x'}$ by the same list of
+$N$ independent uniform inputs, paying $O_H(N^{-1/2})$
+in RMS in $h^+$, by conditional variance. Couple
+the two Gaussian fields on these inputs and $x,x'$
+by the nonnegative covariance square roots acting
+on the same normal vector. If the maximum incoming
+pair and $q$ error is $e$, each coordinate changes
+in RMS by at most $C\sqrt{(N+2)e}+e$.
+We used $\|\sqrt A-\sqrt B\|_{\op}\le
+\sqrt{\|A-B\|_{\op}}$ for positive semidefinite
+matrices: sandwich each matrix by the other plus
+$\|A-B\|_{\op}I$, apply monotonicity of the square
+root and diagonalize. Monotonicity also follows
+by integrating $A(A+tI)^{-1}$ against
+$t^{-1/2}\,dt/\pi$.
+
+A normal of mean one and any variance, even zero,
+has probability $O(u)$ of lying within $u\le1/2$
+of zero, by maximizing its density on that interval
+over positive variances. An RMS error $v$ therefore
+changes the sign with probability $O(v^{2/3})$ by
+splitting at $v^{2/3}$. Bounded slopes, Cauchy--Schwarz
+for factors of $g$, and the Lipschitz property of
+$\phi$ give positive powers of the errors above.
+Take $N=\lceil e^{-1/2}\rceil$ for $0<e<1$.
+This proves the continuity claim independently of
+the size of the input set. A fixed number of steps
+preserves the stated precision.
+\end{proof}

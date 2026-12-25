@@ -1,0 +1,64 @@
+\section{Fitting the initial linearization}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+Every raw bit can have its sign reversed by reversing
+the corresponding input column in the first trainable
+matrix acting on it. This operation is orthogonal and
+preserves initialization in both models. By the chain
+rule the subspace in the proposition has invariant
+law under arbitrary sign changes of the input bits.
+
+Take independent such changes and apply them to $f$.
+In the orthonormal basis of products of subsets of
+the bits the second moment of the resulting vector
+is diagonal, with entries given by the squared Fourier
+coefficients of $f$. Indeed each cross term is killed
+by the sign of a bit belonging to just one subset.
+We will show that all but $o(1)$ of the total diagonal
+mass lies on entries of size at most $4^{-d^c}$ for
+some $c>0$.
+
+Draw a Fourier subset of $f$ with probabilities
+given by these diagonal entries. Equivalently,
+start at the root and at each reached gate select
+a subset of children independently with probabilities
+given by the squared Fourier coefficients of that gate.
+This follows by Fourier expansion in products of the
+child outputs. Each gate is odd, hence the selected
+subset is always nonempty. Disjointness of subtrees
+then gives a unique selection history for each term,
+whose coefficient is the product of the individual
+coefficients. Each majority above the bottom has
+expansion $(u_1+u_2+u_3-u_1u_2u_3)/2$ up to sign
+changes. The selected count $J$ has
+$\E[1/J]=5/6$. For $r$ reached parents with counts
+$J_i$, $1/\sum_i J_i\le r^{-2}\sum_i1/J_i$.
+Iterating conditional expectations proves that the
+expected reciprocal of the number of reached level-two
+gates is at most $(5/6)^{L-2}$. By Markov's inequality,
+with probability tending to one at least $d^c$ such
+gates are reached for a small enough fixed $c>0$.
+Each costs a factor $1/4$ in squared coefficient.
+This proves the mass claim.
+
+A fixed subspace of dimension $p$ captures at most
+$o(1)+p\,4^{-d^c}$ in expected squared projection
+length of the transformed label, by tracing its
+projection against the diagonal second moment.
+By invariance the same holds for the expected squared
+projection of the original label onto the random
+initial subspace, using the parameter count plus one
+as dimension bound. This is $o(1)$ at polynomial
+widths. Markov's inequality and $\|f\|_2=1$ conclude.
+\end{proof}
+
+\paragraph{Limitations.}
+The criterion for choosing depths here is the teacher
+tree itself. The proof does not explain how to discover
+unknown groups. It uses many small steps at a particular
+layer before moving the larger of the two rates to the
+next one. The schedules and initial gains are chosen
+to keep a uniform amount of signal relative to the
+nonlinear corrections. The result leaves open whether
+ordinary gains close to one and comparable rates in all
+layers can give the same learning behavior.

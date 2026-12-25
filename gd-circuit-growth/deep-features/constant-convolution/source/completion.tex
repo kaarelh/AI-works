@@ -1,0 +1,190 @@
+\section{Learning from bottom to top}\label{sec:end}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Work on the events of \eqref{eq:init} and Lemma~\ref{lem:finite}.
+We justify the analysis times by simultaneous induction on
+the updates. All estimates used until a block finishes
+apply to any prefix for which the induction has run.
+
+\paragraph{Before the children finish.}
+At an upper level before $s_B$ the local score is small and
+the local clip has slope one. In fact the estimate
+\begin{equation}\label{eq:before}
+               \|w_p(t)-w_p^0\|\le 5\sqrt q\, t\lambda_B
+                           \qquad (t\le s_B)
+\end{equation}
+implies this by \eqref{eq:early} and \eqref{eq:init}.
+It also implies \eqref{eq:ancestor} for every ancestor of
+any block still before its deadline. To advance the estimate,
+apply \eqref{eq:teach} at the current state, then
+Lemma~\ref{lem:finite}. The input norm at every site is
+at most $\sqrt q$ and the sum of conditional signal bounds
+is at most $(1+\mu_B)S_B(t)$ up to negligible errors.
+Use $S_B(t)/S_B(0)=1+o(1)$ and $\mu_B\le1$ to obtain
+\eqref{eq:before} at the next step. This proves the
+estimate inductively, including at time $s_B$.
+
+\paragraph{Bottom gates.}
+For one site use representatives $u_i$, $1\le i\le4$,
+of the antipodal pairs of triples. Let $y_i$ be its oriented
+rule and $z_i=y_iZ(u_i)$. The signed Gram matrix
+$Q_{ij}=y_i y_j K(u_i,u_j)$ has common positive diagonal
+$A_0$ and off-diagonal magnitudes $A_1$ with
+$3 A_1<A_0$. To prove this, expand the clip in orthonormal
+Hermite polynomials for a standard normal. The covariance of
+two such activations of normals of correlation $r$ is
+$\sum_{l\ge1} c_l^2 r^l$, where $c_l$ are the coefficients.
+This follows by expanding the Gaussian exponential generating
+function, then using $L^2$ convergence. Only odd orders
+occur, and some order larger than one occurs because clip
+is nonlinear. Distinct representatives have $|r|=1/3$,
+giving the strict inequality.
+
+From \eqref{eq:bottomstep} and \eqref{eq:teach}, whenever
+no $z_i$ has reached $-1$,
+\[
+   z_i^+-z_i=\frac{\lambda_B}{4}\left(
+       \sum_{j=1}^4 Q_{ij}D_j(1+o(1))+o(1)\right),
+              \qquad D_j=\1_{\{z_j<1\}}.
+\]
+Indeed $\mu_B=o(1)$ and $S_B(t)/S_B(0)=1+o(1)$.
+The start is $o(1)$ in magnitude. Every active score
+increases by a positive constant times $\lambda_B$ and a
+clipped score can lose at most $C\lambda_B$, so none
+can reach $-1$. For a bound on completion time let
+$H_i$ be $\lambda_B/4$ times the number of steps so far
+on which $D_i=1$. Summing gives
+\[
+   z_i\ge -o(1)+(A_0-o(1))H_i
+                     -(A_1+o(1))\sum_{j\ne i} H_j .
+\]
+For the additive errors we use that at least one $D_j$ is
+one at every unfinished step, so their cumulative contribution
+is at most $o(1)\sum_j H_j$. Choose a constant
+$K_0>4/(A_0-3A_1)$. If $H_i$ is the first to exceed $K_0$,
+it was at least $K_0-\lambda_B/4$ just before, when all
+other $H_j\le K_0$. Then $z_i>1$ already, a contradiction.
+Thus completion takes at most $16K_0/\lambda_B$ steps.
+All bottom sites finish before their respective deadlines.
+
+\paragraph{The upper levels.}
+At time $s_B$ all children present exact oriented bits by the
+deadline induction. Each site receives independent uniform
+signs in population, and the local rules agree by
+\eqref{eq:oriented}. Equations \eqref{eq:before} and
+\eqref{eq:init} give starting norm below $q^{-6}$.
+For nonroot blocks apply Lemma~\ref{lem:finish}. There
+is enough time since $\lambda_B(t_B-s_B)\ge q^4-o(1)$.
+A finished block sends the desired oriented answer
+permanently: every local gradient is zero by the clip
+derivative, and the children have already finished.
+This also explains why the replacement of the local mask
+in Lemma~\ref{lem:finite} always applies. The argument
+is in time order: before $s_B$ use \eqref{eq:before},
+and after $s_B$ use a prefix of the active gate calculation.
+At each deadline the calculation proves the required
+completion. All upper nonroot coefficient norms stay
+below the stopping threshold.
+
+\paragraph{Final prediction.}
+At the root take the same signed coordinates as in
+Section~\ref{sec:majority}. Here $\mu_B=1$.
+The score update, until a wrong clip, is
+\begin{equation}\label{eq:fit}
+ w^+ = w-\lambda_0\nabla J(w)+\text{negligible error},
+ \qquad
+ J(w)=\tfrac12\E (1-w^\top P)_+^2 .
+\end{equation}
+Indeed the exact residual at the signed preactivation $z_P$
+is $(1-z_P)_+$ in signed coordinates. This function is
+Lipschitz, so for the root use the arbitrarily fine precision
+of Lemma~\ref{lem:finite} instead of the fixed $d^{-40}$
+tolerance. The gradient step is nonexpansive: the difference
+of gradients is a positive semidefinite matrix of norm at most
+$q$ applied to the difference of arguments, by scalar secants.
+We have $\lambda_0\le1/q$.
+
+Compare to the exact iteration starting at zero at $s_B$.
+It stays on the line $a\mathbf1$ by permutation symmetry,
+with $0\le a\le1$, by the scalar update and the fixed point
+$a=1$. Nonexpansiveness and polynomial $T$ keep the difference
+at most $q^{-6}$ plus negligible error. Thus no score reaches
+$-1$, and the norm stays below $3\sqrt q$.
+This completes the stopping argument.
+
+For the bound on the final error compare instead to the
+exact iteration starting at the \emph{actual} $w(s_B)$.
+The difference is now negligible. Since $J(\mathbf1)=0$,
+the exact iteration has
+\[
+              J(w_k)\le
+        \frac{\|w(s_B)-\mathbf1\|^2}{2\lambda_0 k}
+\]
+after $k$ steps. This follows by expanding squared distance,
+using convexity and the descent inequality for the $q$-smooth
+function $J$, then summing and using monotonicity. There
+are at least $d^{2A+4}/(2\lambda_0)$ steps left.
+Every pattern has probability $2^{1-q}$, so the largest
+deficit is at most $O(\sqrt{q2^q}d^{-A-2})$ plus negligible
+errors. As $d=3q^q$, this proves the uniform assertion.
+
+\paragraph{The initial linearization.}
+Let $\mathcal S$ consist of all sums of functions of the
+individual bottom triples. This space includes constants.
+Conditional on a triple the target has mean $\rho^q f_v$
+by \eqref{eq:conditional}. Centered functions of disjoint
+triples are orthogonal, hence the squared length of the
+projection of $f$ onto $\mathcal S$ is $(q\rho^2)^q=o(1)$.
+Indeed $q\rho^2\to 2/\pi$ by Stirling's formula.
+
+At initialization every upper scalar clip is inactive.
+When $m\le\exp(q^5)$, with probability tending to one there
+are no bad hidden rows $\mathcal I$ at all at upper levels,
+by the row tail estimate in Lemma~\ref{lem:finite} and a
+union bound. Then every upper block is linear in its inputs,
+also under sufficiently small perturbations of its parameters.
+The prediction is a sum of separate triple functions, and
+each parameter derivative is in $\mathcal S$ as well.
+At any bottom kink our specified derivative still gives a
+function of one triple. This proves the unrestricted bound
+in that width range.
+
+At arbitrary width consider a linearized change with
+\[
+        \sum_{B}\sqrt{M_B}
+            \left(\|\Delta a_B\|+\|\Delta W_B\|_{\fro}\right)
+                                                          \le d^J
+\]
+for any fixed $J$, where $M_B$ denotes the local width.
+The actual displacements through $T$ have such a bound by
+\eqref{eq:motion}. In the initial tangent computation replace
+upper blocks by $s a^\top W u$. The prediction and input
+derivatives change negligibly at each block by the uniform
+initial estimates. For a local $\Delta a$ contribution, the
+feature error divided by $\sqrt M$ is negligible by the
+bad-row energy bound. For a local $\Delta W$ contribution the
+error is bounded by
+$s\sqrt q\|\Delta W\|_{\fro}\|a^0_{\mathcal I}\|$, where
+the subscript restricts to bad rows. The last norm is negligible
+by conditional expectation of its square and Markov's
+inequality. In evaluating the replacement derivatives at
+changed inputs, their Lipschitz constants are polynomial
+by the displayed move bound and the initial operator norms.
+The bottom local variations have polynomial size as well.
+Thus the prediction and its linearized change differ
+uniformly by negligible amounts from elements of
+$\mathcal S$, by propagation along paths and summation over
+sites. These initial bad-row estimates can use any desired
+inverse polynomial with the same polynomial width threshold,
+by the superpolynomial row tails. Distance to $\mathcal S$
+proves the result. This completes the proof.
+\end{proof}
+
+\paragraph{Scope.}
+The lower bound concerns the affine linearization at
+initialization. During actual training even a short displacement
+of a local readout changes the scalar output seen by the
+next level. The changing inputs and the eventual clipping at
+every nonroot site are both used by the proof. Neither
+learning the tree wiring nor learning an arbitrary circuit
+is implied by the result.

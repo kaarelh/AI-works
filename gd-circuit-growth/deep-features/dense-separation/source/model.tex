@@ -1,0 +1,69 @@
+\section{The network and its two feature updates}\label{sec:model}
+
+Use two hidden layers of the same width $m$. The activations
+are $\phi(t)=\tanh^2(t)$ and $\psi(t)=(1+t)_+-1$.
+The latter is linear near zero and has a corner at $-1$,
+where we set its derivative to zero. Let
+\[
+  \lambda=m^{-1/4},\quad L=m^{1/100},\quad
+  \sigma=m^{-2},\quad \beta=d^{-100},\quad
+  b_w=\beta/\lambda,\quad b_a=L/\lambda .
+\]
+For trainable arrays $W,B_0,a_0$, define the effective arrays
+and the network by
+\begin{align}
+ U&=\sqrt{b_w}\, W,\qquad V=B_0/\sqrt m,\qquad A=\sqrt{b_a}\,a_0,
+       \nonumber\\
+ h(x)&=\phi(Ux),\qquad H(x)=\psi(Vh(x)),\qquad
+          F(x)=m^{-1} A^\top H(x).\label{eq:net}
+\end{align}
+Initialize all entries independently with mean-zero Gaussians.
+The standard deviations in $U,V,A$ are respectively
+$\sigma$, $\lambda/\sqrt m$, and $1$.
+There is no information about the blocks in this prior.
+
+Set $\kappa=d^{-10}$ and $T=p^5/(3\kappa^4 d^2)$.
+For one sample of $n$ independent uniform inputs with labels
+$f$, differentiate the empirical mean of $(F-f)^2/2$.
+Use simultaneous gradient descent with these optimizer rates:
+\begin{equation}\label{eq:rates}
+   \frac{m\kappa}{2\beta\sigma},\qquad
+   mT,\qquad
+   \text{then $t$ steps of rate }m\alpha/b_a,\quad
+               \alpha=1/100 .
+\end{equation}
+At each step the rate is common to \emph{all} entries of
+$W,B_0,a_0$. Their fixed scales give different effective rates
+in $U,V,A$. There is no claim that the early steps decrease
+the training loss. All the factors here are bounded above
+and below by powers of $d,m$.
+
+\paragraph{The score predicted by the training rule.}
+The second-moment matrix is
+\[
+                  M=\E[f(X)XX^\top].
+\]
+Let $Z$ be standard normal and $G$ a standard Gaussian
+$d$-vector, independently. Define two successive input
+directions and their features:
+\begin{align}
+ w_1 &=\kappa Z M G,\qquad h_1(x)=\phi(w_1^\top x),
+                    \label{eq:feature1}\\
+ w_2 &=w_1+T\beta Z\,\E_X[f(X)X\phi'(w_1^\top X)],
+          \qquad h_2(x)=\phi(w_2^\top x).\label{eq:feature2}
+\end{align}
+Here and below a subscript on these scalar features counts
+time, not layer. The score available in the second hidden
+layer will be
+\begin{equation}\label{eq:score}
+             g(x)=T\,\E_{G,Z}\left[
+                 h_2(x)\E_X[f(X)h_1(X)]\right].
+\end{equation}
+The initial signal for the first update is a matrix rather
+than a vector because $\phi'(0)=0$ and $\phi''(0)=2$.
+The matrix $V$ learns how to combine the resulting features
+from their correlations with the label. In particular the
+score uses the learned geometry twice, once on the example
+$X$ and once on the input $x$ to be predicted. We first
+analyze this deterministic formula. We then justify it for
+a finite network reusing one training sample.

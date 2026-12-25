@@ -1,0 +1,110 @@
+\section{A Gaussian independent of the label}
+
+\begin{lemma}\label{lem:clt}
+As $h\to\infty$ the pair $(T_h,D_h/\sqrt{v_h})$
+converges in distribution to a fair sign and an
+independent standard Gaussian. This holds along
+any sequence of allowed initial laws. The same
+holds with $A$ from the last combination in place
+of $D_h$, normalized by $\sqrt{v_{h-1}}$.
+\end{lemma}
+
+\begin{proof}
+Take a fixed integer $\ell<h$ and write $M'=q^\ell$.
+Iterate Lemma~\ref{lem:lin} through the final
+$\ell$ combinations. Then $D_h/\sqrt{v_h}$ is
+within $o(1)$ in $L^2$ as $h\to\infty$ of
+\[
+              S=\frac1{\sqrt{M'}}\sum_{i=1}^{M'} Z_i ,
+\]
+where the $(T_i,Z_i)$ are independent copies of
+$(T_{h-\ell},D_{h-\ell}/\sqrt{v_{h-\ell}})$.
+Indeed each combination of incoming errors costs
+at most $\sqrt q$ times their maximum $L^2$ norm
+and the number of levels here is fixed.
+The target $T_h$ is exactly recursive majority
+$L_\ell$ applied to the $T_i$.
+
+We first record that the squared Fourier mass of
+$L_\ell$ at degrees at most any fixed $k$ tends
+to zero with $\ell$. Generate a subset by starting
+at the root and choosing children independently
+at each reached site with the distribution
+$\PP(S_0)=\wh\Maj(S_0)^2$ on subsets of $[q]$.
+The resulting terminal set has probabilities
+$\wh L_\ell(S_0')^2$. This follows by multiplying
+out the Fourier expansions in products of signs.
+There is no empty choice with positive mass, so
+the terminal set determines all earlier choices.
+There is positive probability of choosing at
+least two children, since majority is nonlinear.
+The number reached at any level is nondecreasing
+and diverges almost surely. Indeed the conditional
+chance of an increase is bounded below by a fixed
+positive number at every level, so there is zero
+probability of staying constant forever after any
+given level. This proves the Fourier assertion.
+
+Fix a real $t$ and put
+\[
+      \alpha=\E e^{\mathrm i t Z_i/\sqrt{M'}},\qquad
+      \delta=\E T_i e^{\mathrm i t Z_i/\sqrt{M'}} .
+\]
+The variables $Z_i$ are centered of variance one
+with uniformly bounded third absolute moments.
+Thus $\alpha=1-t^2/(2M')+O_t((M')^{-3/2})$.
+Also $|\delta|\le |t|/\sqrt{M'}$ by subtracting
+one inside the expectation against $T_i$.
+We have
+\begin{align*}
+      \E e^{\mathrm i t S}&=\alpha^{M'},\\
+      \E[T_h e^{\mathrm i t S}]
+           &=\sum_{A\subseteq[M']} \wh L_\ell(A)
+                     \delta^{|A|}\alpha^{M'-|A|}.
+\end{align*}
+In the second line the part through degree $k$
+is bounded by $e^{t^2/2}$ times the square root
+of the squared Fourier mass through degree $k$.
+The remainder is bounded by
+$(\sum_{j>k} t^{2j}/j!)^{1/2}$. Both estimates
+follow by Cauchy--Schwarz, Parseval and
+$\binom{M'}j|\delta|^{2j}\le t^{2j}/j!$.
+
+Take upper limits of the absolute errors relative
+to $e^{-t^2/2}$ and zero respectively as $h\to\infty$
+for fixed $\ell$. The approximation cost of replacing
+the normalized signal by $S$ disappears. Then let
+$\ell\to\infty$ and finally $k\to\infty$. The displayed
+bounds show both upper limits are zero. Since
+$\ind_{\{T_h=\pm1\}}=(1\pm T_h)/2$, this proves
+the joint convergence by the characteristic
+function criterion. The assertion for $A$ follows
+from Lemma~\ref{lem:lin}.
+\end{proof}
+
+\paragraph{Transferring to the network.}
+At a nonroot site of depth $p<J$ use height
+$h=J-p$. At the root use the assertion about
+$A$ with $h=J$, since the final scalar layer
+has no projection noise. By the lower bound
+$v_{h+1}\ge c_0 v_h$ in Lemma~\ref{lem:lin} and
+$h\le H$, all the normalizing standard deviations
+are at least $d^{-C_1}$ for some fixed $C_1$.
+Use Lemma~\ref{lem:rec} at precision $d^{-C_1-2}$
+and choose the polynomial thresholds large enough
+also for $\sqrt m\, d^{-C_1-1}\to\infty$.
+Outside an event of vanishing test probability
+the absolute deterministic signal exceeds
+$d^{-C_1-1}$ by Lemma~\ref{lem:clt}, since the
+limiting normal has no atom at zero. Hence the
+decoded sign is the deterministic sign there.
+Its error tends to one half by independence in
+the limit. At the root the actual preactivation
+also diverges in absolute value outside this
+exceptional set, so the output approaches its
+own sign and MSE tends to two. The comparison
+event is uniform on the cube, and the deterministic
+law is common at each depth. This proves all
+the conditional test assertions of
+Theorem~\ref{thm:main}.
+\qed

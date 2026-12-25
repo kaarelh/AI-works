@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning two hidden gates by gradient descent on the Boolean cube},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning two hidden gates by gradient descent on the Boolean cube}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can a dense network learn an intermediate computation that makes a
+second one accessible to gradient descent? We give an example with two
+hidden ReLU layers, independent Gaussian initialization and one sample
+of uniform bits. A first update detects a majority rule. On the branch where
+the majority label is absent, this representation makes a parity on the
+same bits visible to the next gradient. The second hidden layer can then
+extract a previously undetectable sum of other bits. A linear readout
+learns a rule that agrees with a parity of linear size on almost
+all inputs of the second branch. Omitting either of the two large updates leaves mean squared error
+at least $1/2-o(1)$ for every polynomial budget. The same obstruction
+holds for the initial linearization, for a linear probe of the first
+representation and even for adding a fresh random ReLU layer on top
+of it. We characterize strong learning under this schedule for arbitrary
+Boolean targets by separation under a scalar function of the label law.
+The theorem uses different step sizes at different layers. Every update
+is simultaneous gradient descent on the final squared loss.
+\end{abstract}
+
+\section{A calculation that enables another calculation}
+
+Imagine that a label is easy on half the inputs. On this half a majority
+of a hidden set of bits predicts it. On the other half it looks almost
+like the parity of those bits and many others. Learning the majority
+seems to offer little guidance for the parity. There is a small but useful
+connection. On an odd number $k$ of independent signs, majority and parity
+have correlation of order $k^{-1/2}$ in absolute value. To use this
+connection, the network needs to discover \emph{which} majority to use.
+
+Here is the target. Take $k$ odd and $d=3k+2$. Split the inputs into
+two control bits $c_1,c_2$, three blocks $U,V,I$ of $k$ bits each, and
+write
+\[
+     R=\sum_{i\in U}x_i,\qquad T=\sum_{i\in V}x_i,\qquad
+     \chi_J(x)=\prod_{i\in J}x_i .
+\]
+The block $I$ is irrelevant. The network knows none of the locations.
+Set
+\begin{align}
+   r(V)&=\chi_V(x)\big(1-2\,\1_{\{|T|=1\}}\big),\label{eq:r}\\
+   f(x)&=
+     \begin{cases}
+       \sgn(R+c_1+c_2),&c_1=c_2,\\
+       \chi_U(x)\,r(V),&c_1\ne c_2 .
+     \end{cases}\label{eq:switch}
+\end{align}
+The sign reversal on two central levels makes $r$ slightly correlated
+with each bit of $V$. This information is initially masked by $\chi_U$.
+For example, the contribution from the second line to \emph{every}
+polynomial moment of degree at most $k$ is zero. The first hidden update
+will yield gates whose derivatives correlate with $\chi_U$ by an
+inverse power. They expose the sum $T$ in the gradient of the next
+layer. Recovering $T$ to single-bit resolution suffices to calculate
+$r(V)$, including its many changes of sign.
+
+\subsection{Network and time budget}
+
+Write $\relu(t)=\max(t,0)$ and use derivative zero at zero. With two
+hidden layers of width $m$, put
+\begin{equation}\label{eq:model}
+ h_i(x)=\relu(w_i^\top x),\qquad
+ u_j(x)=\relu\left(b_j+\frac1m\sum_i B_{ji}h_i(x)\right),
+ \qquad F(x)=\frac1m\sum_j a_j u_j(x).
+\end{equation}
+All entries are independent Gaussians at initialization. The entries
+of $w$ have variance $1/d$ and those of $B,b,a$ variance one. All means
+are zero. In particular the factor in the hidden mixing is $1/m$.
+Take $n$ independent uniform inputs $X$ in $\{-1,1\}^d$ with labels
+$f(X)\in\{-1,1\}$. Reuse this sample at every step, applying the
+ordinary simultaneous negative gradient of
+$\E_n(F(X)-f(X))^2/2$ with the rates below. Here $\E_n$ denotes the
+empirical average. Define
+\[
+    \ell=100\sqrt d,\qquad G=10^5(d+1)^2,\qquad
+    \alpha=\frac{1}{64(1+G)^2}.
+\]
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Step & $w$ & $B$ & $b$ & $a$\\
+\midrule
+First  & $\ell m^{3/2}$ & $1$ & $1$ & $1$\\
+Second & $1$ & $m^2$ & $1$ & $1$\\
+Each of $t$ further steps & $1$ & $1$ & $1$ & $m\alpha$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The large rates compensate for the normalization in \eqref{eq:model}.
+They also impose an order in which different layers make appreciable
+changes. With this parameterization unit steps on the hidden parameters
+after the second update have vanishing effect at sufficiently large
+width. The order and the sizes of the steps are hypotheses of the
+theorem.
+
+A family of targets is \emph{learnable} if for each $d$ and
+$0<\eps\le1/4$ some predetermined $t$ polynomially bounded in
+$d,1/\eps$ works uniformly for the family in dimension $d$. With
+probability at least $1-\delta$ over data and initialization, the
+final test RMS $\|F-f\|_2$ must be at most $\eps$ whenever $m,n$
+exceed polynomial thresholds in $d,1/\eps,\log(2/\delta)$,
+$0<\delta\le1/2$. Here and throughout, the test law is uniform.
+We allow any dimension set, including all sufficiently large odd $k$
+in \eqref{eq:switch}. Taking the sizes at the thresholds permits a
+polynomial computation. The powers given by our estimates can be
+large.
+
+\begin{theorem}[Two necessary updates]\label{thm:example}
+For all sufficiently large odd $k$, the family of all placements
+of \eqref{eq:switch} is learnable. If either large hidden-layer rate
+is replaced by one, then for every polynomial number of further
+steps the test mean squared error is at least $1/2-o(1)$ with
+probability tending to one, above sufficiently large polynomial
+width and sample thresholds. This lower bound holds simultaneously
+for every iterate up to that deadline.
+\end{theorem}
+
+The lower bound also applies to fitting a polynomially bounded
+linear readout of the first hidden layer after the first step, even
+with a fresh layer of random features, and to the linearization at
+initialization. Section~\ref{sec:lower} gives the precise norms. These
+comparisons concern particular learners. They leave open whether
+a differently trained shallow network can learn the same labels.
+
+\subsection{An exact criterion for other labels}
+
+The following construction depends only on the target and the input
+law. It uses no training sample or optimization. For independent
+$W\sim N(0,I_d/d)$ and $Z\sim N(0,1)$ define
+\begin{align}
+    v_f(W)&=\frac{\ell}{\sqrt2}
+        \E_Y f(Y)Y\,\1_{\{W^\top Y>0\}},\nonumber\\
+    H_f(x)&=\relu\big(W^\top x+Z\ip{v_f(W)}x\big),\nonumber\\
+    K_f(x,y)&=\E_{W,Z}\,H_f(x)H_f(y),\qquad
+    g_f(x)=\E_Y K_f(x,Y) f(Y). \label{eq:score}
+\end{align}
+Here $Y$ is uniform on the cube and the same neuron is used at
+$x,y$ in the kernel. By orthogonality of the bits,
+$\|v_f(W)\|\le\ell/\sqrt2$. In particular $|g_f|\le G$ by
+Cauchy--Schwarz. The first computation adjusts a random direction
+by bit correlations in a random halfspace. The second forms the
+correlation with the label measured in the adjusted representation.
+
+\begin{theorem}[Scalar separation]\label{thm:criterion}
+A family is learnable if and only if there is a polynomial $P$
+such that for every $d$, every $0<\rho\le1/4$, and every target in
+the family, there is a set $A$ of uniform probability at least
+$1-\rho$ on which
+\begin{equation}\label{eq:separation}
+    x,y\in A,\quad f(x)\ne f(y)
+       \quad\Longrightarrow\quad
+       |g_f(x)-g_f(y)|\ge \frac{1}{P(d,1/\rho)} .
+\end{equation}
+If the first large rate is replaced by one, use the same test with
+$v_f=0$ in \eqref{eq:score}. If the second is replaced by one, use
+$g_f=0$.
+\end{theorem}
+
+The criterion asks for one-dimensional separation, allowing either
+order of the two labels and many alternations. It can require
+substantial work to calculate the score given a description of $f$.
+Section~\ref{sec:example} evaluates the score for \eqref{eq:switch}.
+We prove the reduction to the scalar problem in
+Sections~\ref{sec:finite} and~\ref{sec:readout}.
+
+\input{example}
+\input{finite}
+\input{readout}
+\input{lower}
+\end{document}

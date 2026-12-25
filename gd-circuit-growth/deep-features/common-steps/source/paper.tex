@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={One learning rate for a tree of unknown Boolean gates},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Act}{\mathcal E}
+\newcommand{\sgv}{\sigma}
+\newcommand{\disc}{\mathcal D}
+\title{One learning rate for a tree of unknown Boolean gates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a network learn a circuit of logarithmic depth from
+its final labels by taking small simultaneous gradient steps
+in all layers? We give an example where it can, and characterize
+which circuits it learns. The network knows a tree on the input
+bits. The gates can be different unknown odd Boolean functions
+at every site. The necessary and sufficient condition for the
+guarantee is that above the bottom level each gate has nonzero
+correlation with each of its inputs, measured on uniform bits.
+
+We use a residual network whose tanh channels read a local
+pattern when the children are confident. A fixed linear
+connection passes information even before then. The network
+has independent Gaussian parameters and one common learning
+rate per step. We prove recovery of the hidden gates, up to
+orientations, at every sufficiently large width. The final
+prediction approximates the label on the entire cube. For
+full-batch gradient descent at larger widths we also prove
+decrease of both empirical and population losses. For online
+stochastic gradient descent we give a sharp example. With
+five children per node and depth $L$, the number of examples
+needed is of order $L\,64^L$ for the specified rate. Below
+this scale even the signs of the predictions are uninformative.
+\end{abstract}
+
+\section{Learning a circuit from one bit of supervision}
+
+Consider a complete $q$-ary tree on $d=q^L$ independent
+uniform input signs, with fixed $q\ge3$ and $L\ge2$.
+Every internal node $v$ has an unknown gate
+$g_v:\cube q\to\{-1,1\}$ satisfying $g_v(-u)=-g_v(u)$.
+The gate takes as inputs the outputs of its children.
+Call its output $f_v(X)$ and write $f$ for the root output.
+The learner sees examples $(X,f(X))$. It knows the tree.
+
+We ask whether the network can learn \emph{all} levels
+using small simultaneous steps on the same scalar squared
+loss. We use no update schedule that selects a particular
+layer. Instead, the architecture favors learning a gate
+once there is good evidence about its inputs. There are
+two reasons this can work.
+
+First, the correlation between the final label and any
+hidden bit is a product along the path to the root. Write
+\[
+    a_{v,j}=\E_{U\sim\Unif(\cube q)} g_v(U)U_j,
+       \qquad
+    R_v=\prod_{(w,j)\text{ on the path above }v}a_{w,j}.
+\]
+Use the empty product one at the root. All gate outputs
+are balanced by oddness, and disjoint subtrees are
+independent. Thus conditional on all bits below $v$,
+\begin{equation}\label{eq:conditional}
+                      \E[f\mid X_v]=R_v f_v .
+\end{equation}
+Indeed each parent sends the corresponding singleton
+coefficient down to its child. In particular the label
+can give a teaching signal at the bottom before any
+other gates have been learned. For a bottom parity this
+works even if every individual raw bit is uncorrelated
+with the label.
+
+Second, the gradient on an example where a child has
+yet to decide must reach that child without getting
+distorted on the way. We use a model with a fixed
+linear path for such examples. When a node becomes
+confident its nonlinear features are available to
+the next layer. The architecture is specialized. In
+particular it includes one local feature per antipodal
+pair of input patterns, which is economical only for
+small fan-in.
+
+\subsection{A gated residual network}
+
+Write $\clip(t)=\max(-1,\min(t,1))$.
+The network computes a scalar $h_v$ at each node.
+At a leaf it uses the raw input sign. At an internal
+node let $u$ be the vector of the $q$ child outputs.
+For a small $\Delta>0$ take the ReLU features
+\begin{align}
+      K_s(u)&=\left(1-\frac{q-s^\top u}{\Delta}\right)_+,
+                 &\Phi_s(u)&=K_s(u)-K_{-s}(u),\nonumber\\
+      \cS&=\{s\in\cube q:s_1=1\}.
+\end{align}
+Thus a feature has value $\pm1$ at the corresponding
+corners and vanishes if any coordinate of $u$ is at
+distance at least $\Delta$ from both endpoints.
+For a constant $\beta$ specified below set
+\begin{equation}\label{eq:net}
+       h_v=\clip\left(\beta\sum_{j=1}^q u_j+
+         \frac{2}{m}\sum_{i=1}^m
+            \tanh\left(\sqrt m\sum_{s\in\cS}
+                            W_{v,i,s}\Phi_s(u)\right)\right),
+          \qquad F=h_{\rm root}.
+\end{equation}
+All entries of all $W_v$ are independent $N(0,1/m)$ at
+initialization. These are all the trainable parameters,
+separate at different sites. The effective weight
+$\sqrt m\,W_{v,i,s}$ on a selected feature has variance
+one. The linear connection, ReLU features and channel
+averages are fixed.
+
+At update $t$ draw a single number $\eta_t$ uniformly
+on $[\eta/2,\eta]$, independently across updates and
+independently of the data and initialization. Take an
+ordinary simultaneous gradient step in all the $W_v$
+with this rate on the average of $(F-f)^2/2$.
+For full-batch training use one sample at all steps.
+For stochastic gradient descent (SGD) use one fresh
+example per step. The small random variation in rate
+will keep the trajectory away from the thin transition
+regions of the gates. Derivatives at kinks can be
+defined arbitrarily.
+
+\subsection{Main results}
+
+Fix a lower bound $\rho>0$ on the magnitude of every
+\emph{nonzero} $a_{v,j}$ above the bottom level. One can
+always use $2^{1-q}$. Put
+\begin{align}
+ \beta&=\min\{3/(4q),\,\rho e^{-1/L}\},&
+ N&=\frac{d}{\eps\alpha\eta},&
+                          \Delta&=N^{-D},\label{eq:scales}\\
+ T&=\left\lceil C\eta^{-1}
+       \left((\beta\rho)^{1-L}+\log(1/\eps)\right)
+                          \right\rceil .\label{eq:T}
+\end{align}
+Here $0<\eps,\alpha\le1/4$ are accuracy and failure
+probability. We take $0<\rho\le1$. Constants below
+may depend on $q,\rho$.
+
+\begin{theorem}\label{thm:main}
+For suitable positive constants $c,C,D,B$ take
+$m\ge C\log(d/\alpha)$. Use either of the following
+procedures.
+\begin{enumerate}
+ \item Full-batch training on $n\ge N^B$ independent
+ examples with $0<\eta\le c$.
+ \item SGD with $0<\eta\le c/(L\log(2/\alpha)+\log\log(e^2/\eps))$.
+\end{enumerate}
+With probability at least $1-\alpha$ the following
+conclusions hold.
+\begin{enumerate}
+ \item If every $a_{v,j}$ above the bottom level is
+ nonzero then after $T$ steps
+ \[
+         h_v(x)=\sgn(R_v) f_v(x)
+          \quad\text{at every internal nonroot node},
+             \qquad |F(x)-f(x)|\le\eps
+ \]
+ for every input $x$.
+ \item If any such coefficient vanishes then
+ $|F_t(x)|\le3/4$ at every input for all $0\le t\le T$.
+ In particular the test mean squared error is at least
+ $1/16$ throughout.
+\end{enumerate}
+In the first case, for full-batch training and
+$m\ge N^B$, the empirical and population losses both
+strictly decrease at every update through time $T$.
+\end{theorem}
+
+All sample and time bounds in the theorem are independent
+of an upper bound on width. They are polynomial in
+$d,1/\eps,1/\alpha$ at the indicated choices of maximal
+rate. For full-batch training the sufficient sample
+exponent is large. For SGD \eqref{eq:T} is itself the
+number of examples. The converse concerns the given
+architecture and training window. Even a gate that
+simply ignores one child can cause failure, since the
+model waits for confident inputs from every child.
+
+\begin{theorem}\label{thm:sharp}
+Let $q=5$ and above the bottom choose gates with
+$|a_{v,j}|=1/8$ for every $j$. For example take
+the negative product of five signs except on unanimous
+inputs, where the gate returns the common sign.
+Take $\rho=1/8$, fixed $\eps,\alpha$, SGD rate parameter
+$\eta=c'/L$ for a sufficiently small fixed $c'>0$,
+and $m\ge C\log d$. Theorem~\ref{thm:main} gives success
+using $O(L\,64^L)$ examples. If $n=o(L\,64^L)$, then
+with probability tending to one, at \emph{all} times
+through $n$ SGD steps the test mean squared error is
+$1+o(1)$ and the sign accuracy is $1/2+o(1)$.
+\end{theorem}
+
+These are nonlinear learning results. We also show
+in Section~\ref{sec:lower} that in the positive case
+of Theorem~\ref{thm:main}, linear prediction on
+arbitrary initial tangent features cannot reduce mean
+squared error below $1-o(1)$ as depth grows. In the
+five-input example, negating the product makes it
+opposite to the common bit on unanimous inputs.
+Changing those two answers contributes $4/32=1/8$
+to each singleton coefficient. All other contributions
+of the negative product to the singleton coefficients
+sum with its original unanimous terms to zero.
+
+\input{branches}
+\input{motion}
+\input{transition}
+\input{descent}
+\input{lower}
+\end{document}

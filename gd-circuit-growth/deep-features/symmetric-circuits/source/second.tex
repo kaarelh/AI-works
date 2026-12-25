@@ -1,0 +1,90 @@
+\section{The second update}
+
+For each pair $s,t$ just considered, the difference
+of the updated first preactivations is
+\[
+ A_1^1(s)-A_1^1(t)+\eta\sum_{z\in\Lambda} c'_z k_1^1(z).
+\]
+The last distance estimate shows, on restricting
+to positive rows, that the activation difference
+at time two has inverse-polynomial RMS distance
+from the span of all earlier activation columns
+in that layer. In particular the earlier preactivation
+difference cannot cancel the new signal. Apply
+the same argument in each successive forward
+batch at time two. The incoming difference has
+the required distance from the earlier forward
+span. The known components may be arbitrary, and
+the fresh term gives the desired distance on
+restricting to positive rows. This proves the
+reference feature separation in every layer.
+
+\paragraph{Preparing labels for a readout.}
+Write $w_s$ for the forward coordinates in the
+last hidden layer at time two. Let $\sigma$ be
+a deterministic inverse-polynomial lower bound
+on their pairwise distances for the pairs just
+treated. Join pairs of points closer than
+$\sigma/(2(d+1))$ and take connected components.
+No component contains both a label-one count of
+mass at least $d^{-p-2}$ and any label-zero count,
+by the triangle inequality. Give the former
+components label one and all other components
+label zero, obtaining a new table $\tilde y$.
+It differs from $y$ on probability at most
+$(d+1)d^{-p-2}$. Points of opposite new label
+are separated by at least $\sigma/(2(d+1))$.
+
+\subsection{A possibly ill-conditioned correction}
+
+The time-two last preactivation at one row is
+\begin{equation}\label{eq:two}
+ A^2_s=\beta+\gamma^\top w_s+
+            a\left(e_s D^0+\sum_{t\in\Lambda}e_{st}D^1_t\right),
+         \qquad D^1_t=\phi'(A^1_t).
+\end{equation}
+This is the forward observation formula with
+all earlier transpose columns. The last term
+has bounded empirical RMS for each $s$, by
+the bounds on the entire preactivation and the
+Gaussian array. We need no bound on the individual
+$e$'s. They could be large if some time-one
+columns almost coincide.
+
+We claim that for every inverse polynomial $\lambda$,
+except on an arbitrarily small prescribed
+inverse-polynomial fraction of the Gaussian
+$(\beta,\gamma)$ distribution, the following
+implication holds for the realized coefficients:
+\begin{align}
+ &|\beta+\gamma^\top z_t|\ge\lambda\quad(t\in\Lambda)
+                         \quad\Longrightarrow\nonumber\\
+ &\qquad \max_{s\in\Lambda}\left|
+ e_s\phi'(\beta+\gamma^\top z_{\rm init})+
+ \sum_{t\in\Lambda}e_{st}\phi'(\beta+\gamma^\top z_t)
+              \right|\le R_* .                           \label{eq:good}
+\end{align}
+The bound $R_*$ may be polynomially large,
+depending on the requested fraction and $1/\lambda$.
+These probabilities refer to new Gaussian row
+variables with coefficients held fixed.
+
+To see this take $u$ a constant times $\lambda$
+small enough that for $a\in[u,2u]$ the time-one
+correction in \eqref{eq:last1} has magnitude below
+$\lambda/2$. Take $\lambda\le1$ without loss.
+On a violation of \eqref{eq:good} with such $a$,
+the last term of \eqref{eq:two} exceeds $uR_*$
+in magnitude at some count. The empirical fraction
+of such rows is at most $C(d+1)/(uR_*)^2$ by
+the RMS bound. The uniform frequency result
+above applies to the intersection of the violation
+set with this interval on $a$, for all coefficients
+simultaneously. For fixed coefficients its Gaussian
+probability is at least $c u$ times that of the
+violation set. Choose $R_*$ sufficiently large,
+then the frequency tolerance sufficiently small,
+to prove the claim. This use of a larger interval
+for the readout coordinate allows us to test
+\eqref{eq:two} subsequently on a much smaller
+interval.

@@ -1,0 +1,362 @@
+\section{Linearizing the reference predictions}
+
+For sign prediction we need a comparison on the scale
+of the output itself. Use the uniform measure on the
+cube for integral operators, so that a kernel $K(x,y)$
+acts by averaging against $y$.
+Define the two random initial kernels
+\[
+      \Sigma_m(x,y)=\langle h_H^0(x),h_H^0(y)\rangle_m,
+      \qquad
+      \Theta_m(x,y)=\langle\nabla F_0(x),\nabla F_0(y)\rangle
+\]
+where the latter uses \eqref{eq:metric}.
+Conditionally on the hidden parameters, $\sqrt m F_0$
+is a Gaussian vector with covariance kernel $\Sigma_m$.
+The integral operator of $\Theta_m$ is
+$J_{\theta_0} J_{\theta_0}^*$.
+
+\subsection{The deterministic kernels}
+
+For $r=x^\top y/d$ set $Q_0=r$. To compute the first
+layer let $(G,G')$ be a centered Gaussian pair with
+variance two and covariance $1+r$. Put
+\[
+      Q_1(r)=\E\phi(G)\phi(G'),\qquad
+      D_1(r)=\E\phi'(G)\phi'(G').
+\]
+For each $\ell\ge2$ use the same formulas for
+$Q_\ell,D_\ell$ with a Gaussian pair of variance
+$1+Q_{\ell-1}(1)$ and covariance $1+Q_{\ell-1}(r)$.
+Set
+\begin{align}
+ \Sigma(x,y)&=Q_H(r),\nonumber\\
+ \Theta(x,y)&=Q_H(r)+(1+x^\top y)\prod_{i=1}^H D_i(r)
+   +\sum_{\ell=2}^H(1+Q_{\ell-1}(r))\prod_{i=\ell}^H D_i(r).
+                                                  \label{eq:kernels}
+\end{align}
+
+\begin{lemma}\label{lem:kern}
+With probability tending to one
+\begin{align}
+     \|\Theta_m-\Theta\|_{\HS}&\le \sqrt d\, m^{-.45},\nonumber\\
+     \|\Sigma_m-\Sigma\|_{\HS}
+       +\E_X|\Sigma_m(X,X)-\Sigma(X,X)|&\le m^{-.45}.
+                                                \label{eq:kerr}
+\end{align}
+Here Hilbert--Schmidt norm for a kernel is its
+$L^2$ norm on two independent inputs.
+The two deterministic kernels are positive semidefinite,
+$\|\Theta\|_{\op}\le C$ and $\Theta(x,x)\le C d$.
+\end{lemma}
+\begin{proof}
+For a given pair of inputs the empirical hidden
+inner products, and those of their derivative masks,
+are within $C m^{-.47}$ of $Q_\ell,D_\ell$ at every
+level with failure probability at most $C e^{-c m^{.06}}$.
+Indeed the first fields are independent Gaussian pairs
+over rows. At later layers, condition on the preceding
+ones and use the corresponding empirical covariances.
+The expectations are Lipschitz in covariance because
+the integrands have bounded second derivatives.
+For this fact interpolate linearly between covariance
+matrices. The derivative of the Gaussian expectation
+is one half the inner product of the covariance change
+with the expected Hessian, by differentiating the density
+and integrating by parts. Add a small identity matrix
+and take limits for singular covariances.
+Hoeffding's inequality now gives the assertion by
+induction. These estimates are for a single fixed pair.
+
+For the backward inner products put
+$B_\ell(x,y)=\langle k_\ell^0(x),k_\ell^0(y)\rangle_m$.
+At the top, $B_H$ equals the derivative inner product
+up to $O(m^{-.47})$, by independent Gaussian readout
+squares with bounded coefficients. We claim, at
+initialization and with the same high probability,
+\begin{equation}\label{eq:backrec}
+        B_\ell(x,y)=D_\ell(r) B_{\ell+1}(x,y)
+                                      +O(m^{-.47}).
+\end{equation}
+
+For detail, fix $x,y,\ell<H$.
+Let $P$ be the projection onto the span of $h_\ell(x)$
+and $h_\ell(y)$, and write $V=V_{\ell+1}^0$.
+Condition on the earlier layers, $V P$, the later
+hidden matrices, all biases and the readout.
+For this pair $k_{\ell+1}(x),k_{\ell+1}(y)$ are fixed,
+since their dependence on $V$ uses only $V P$.
+The two backward fields before the derivative at level
+$\ell$ can therefore be represented using
+\[
+       V^\top k=P V^\top k+(I-P)J^\top k
+\]
+with the same independent matrix $J$ of $N(0,1/m)$
+entries for both $k=k_{\ell+1}(x),k_{\ell+1}(y)$.
+This is an equality in conditional law and is needed
+only for the chosen pair and layer.
+
+Both $P V^\top k$ and $P J^\top k$ have row RMS
+$O(m^{-.47})$ with failure probability at most
+$C e^{-c m^{.06}}$ in addition to the failure of
+the initial matrix and readout norm bounds. For the
+first term, return to conditioning on the hidden
+parameters only. Then $k$ is linear in the independent
+standard Gaussian $a$, through a matrix of bounded
+operator norm when the hidden matrix norms are
+bounded. Projecting onto at most two directions gives
+the claim by the scalar Gaussian tail bound.
+This argument can be restricted to the matrix norm
+event since that event does not involve $a$.
+For the second term condition on $k,P$ and use the
+bound on $\|k\|_m$. In this conditional calculation
+only the required boundedness of $k$ matters.
+The two unprojected vectors $J^\top k$ have bounded
+RMS with the same probability bounds.
+
+Thus one can use $J^\top k$ in both arguments of
+the derivative-weighted inner product at level $\ell$,
+up to $O(m^{-.47})$ by Cauchy--Schwarz.
+Conditionally on the two $k$ vectors and the derivative
+masks at level $\ell$, the resulting pairs of entries
+are independent centered Gaussians across rows,
+with covariance $B_{\ell+1}(x,y)$ and bounded variances.
+The weighted products concentrate within $m^{-.47}$
+of their mean with failure probability $C e^{-c m^{.06}}$.
+For example a product of bounded-variance centered
+Gaussians has an exponential moment of its absolute
+value at a sufficiently small constant parameter, by
+$2|xy|\le x^2+y^2$. Taylor's inequality then bounds
+the centered moment generating function by $e^{C t^2}$
+for small $|t|$, giving the tail estimate. This also
+justifies the readout-square estimate above.
+The empirical derivative inner product gives
+\eqref{eq:backrec}. No independence across successive
+uses of this argument is needed.
+
+The chain rule gives $\Theta_m$ by replacing $Q_\ell$
+in \eqref{eq:kernels} by empirical forward inner products
+and the products of $D_i$ by $B_\ell$.
+For a fixed pair the error is at most
+$C(1+|x^\top y|) m^{-.47}$ except with probability
+$C e^{-c m^{.06}}$, and the corresponding error for
+$\Sigma$ is at most $C m^{-.47}$ with the same
+probability bound. Average the squared errors over
+initialization restricted to the matrix and readout
+norm event. On that event the trivial pointwise
+bounds on the errors are $C d$ and $C$ respectively.
+Then average over independent inputs using
+$\E_{X,Y}(X^\top Y)^2=d$, and use the same argument
+on the diagonal for $\Sigma_m$. Markov's inequality
+gives \eqref{eq:kerr}. The asserted event involving
+$\Sigma_m$ alone depends only on hidden parameters.
+Both deterministic kernels are positive semidefinite
+by their formulas as sums and products of Gaussian
+covariance kernels or by taking the limit at fixed $d$.
+The operator bound follows from Lemma~\ref{lem:der}
+for $\Theta_m$ and \eqref{eq:kerr}, and the diagonal
+bound is immediate
+from \eqref{eq:kernels}.
+\end{proof}
+
+\subsection{The reference output follows the deterministic iteration}
+
+Decrease $\eta_*$ again, if necessary, so each
+$I-\eta_j\Theta$ is a positive contraction. Define
+\[
+      L_j=\prod_{i=0}^{j-1}(I-\eta_i\Theta),
+                        \qquad Z_j=L_j F_0 .
+\]
+On the events already established,
+\begin{equation}\label{eq:scale}
+          \max_{j\le T}\|\sqrt m(F_j-Z_j)\|_2\le d^{-.025}
+\end{equation}
+for sufficiently large $d$.
+Indeed at a reference state $\barT_j$,
+\[
+  \|J_{\barT_j}-J_{\theta_0}\|_{\op}
+        \le C d^{.006}\|\barT_j-\theta_0\|
+                                      \le C d^{.006} R
+\]
+by \eqref{eq:power} in population and polarization.
+Thus the current Jacobian times its adjoint differs
+from $\Theta$ in operator norm by at most $C d^{-.1}$
+by \eqref{eq:kerr}. The Taylor remainder in population
+RMS for one reference step is at most $C d^{.006}R^2$
+by the same second derivative estimate. Its linear
+term is $-\eta_j J_{\barT_j} J_{\barT_j}^*\Fbar_j$.
+Thus
+\[
+       \|\Fbar_{j+1}-(I-\eta_j\Theta)\Fbar_j\|_2
+               \le C(d^{-.1}R+d^{.006}R^2).
+\]
+Sum these errors using contraction, then apply
+\eqref{eq:pred} to obtain \eqref{eq:scale}.
+
+\section{Why the small output has uninformative signs}
+
+\subsection{Gaussian variation that persists through training}
+
+Both deterministic kernels are diagonal on the
+Fourier basis, with a common eigenvalue on each
+level. Indeed independent sign flips force all the
+off-diagonal entries in this basis to vanish and
+permutations give equality at each degree. Write
+$\sigma_p,\lambda_p$ for the eigenvalues of
+$\Sigma,\Theta$ respectively. Since $\Theta$ is
+positive and its trace is at most $C d$,
+\[
+        0\le\lambda_p\le C d/\binom d p\le C/d
+                                 \qquad(2\le p\le d-2).
+\]
+In particular $L_j$ has eigenvalue at least $1/2$
+on level two for all times considered here.
+
+We claim that $\binom d2\sigma_2\ge c_H>0$.
+For a standard Gaussian pair $G,G'$ with correlation
+$t$, the Hermite expansion gives
+\[
+   \E\phi(uG)\phi(uG')=\sum_{v\ge0} a_v(u)^2 t^v,\qquad
+     a_v(u)=\frac{u^v}{\sqrt{v!}}\E\phi^{(v)}(uG)
+\]
+for fixed $u>0$. Indeed the cross moment of the
+normalized probabilists' Hermite polynomials is
+$t^v$ at equal degrees $v$ and zero otherwise by
+the exponential generating function. Integration
+by parts gives the coefficient formula and Parseval
+gives absolute convergence up to $|t|=1$. In
+$Q_1$ use $u=\sqrt2$ and $t=(1+r)/2$. Its third
+Hermite term contributes a positive coefficient
+of $r^2$, since
+\[
+     2\E \phi'''(\sqrt2 G)
+             =\E[(G^2-1)\phi'(\sqrt2 G)]<0 .
+\]
+The identity is Gaussian integration by parts.
+The strict inequality follows since $\phi'(\sqrt2 G)$
+is strictly decreasing in $|G|$ and $G^2$ is strictly
+increasing. At each later layer keep just the linear
+Hermite term with
+$t=(1+Q_{\ell-1}(r))/(1+Q_{\ell-1}(1))$.
+Here $a_1(u)>0$. All power series coefficients
+are nonnegative, so the coefficient of $r^2$ in
+$Q_H$ is bounded below by a positive constant
+depending only on $H$. Each power of $x^\top y/d$
+gives nonnegative eigenvalues by expanding it into
+products of bits, and the square contributes total
+degree-two mass $1-1/d$. This proves the claim.
+
+The deterministic covariance $L_j\Sigma L_j$ thus
+has diagonal bounded below by $c_H/4$ because
+every squared Fourier basis function equals one.
+Conditional on the hidden initial parameters,
+$\sqrt m Z_j$ is a Gaussian function with covariance
+$L_j\Sigma_m L_j$. To compare the diagonals let
+$E=\Sigma_m-\Sigma$ and $B=L_j-I$. Denote the trace
+norm of an operator by $\|\cdot\|_{\rm tr}$.
+We have $\|E\|_{\rm tr}\le2$ since both covariance
+operators are positive with trace at most one.
+On levels $2,\ldots,d-2$, $\|B\|_{\op}$ restricted
+to their span is at most $CT/d$ by the eigenvalue
+bounds. The other levels have total dimension at
+most $2d+2$, where $B$ has operator norm at most
+one. Thus
+\begin{align}
+    \|BE\|_{\rm tr}
+       &\le \sqrt{2d+2}\,\|E\|_{\HS}+2CT/d,\nonumber\\
+    \|L_j E L_j-E\|_{\rm tr}
+       &\le 2\|BE\|_{\rm tr}
+\end{align}
+by splitting the output by degree and using the
+rank bound on trace norm for the first part, then
+telescoping and using contraction. The average
+absolute diagonal of a kernel is bounded by its
+trace norm, by testing against multiplication by
+the sign of the diagonal. By \eqref{eq:kerr} the
+average absolute diagonal of $L_j E L_j$ is at
+most $C d^{-.1}$ for every $j\le T$, with high
+probability over the initial hidden parameters.
+
+Therefore at each time the conditional variance
+of $\sqrt m Z_j(x)$ is at least $c_H/8$ outside a
+fraction $C d^{-.1}$ of inputs. On the hidden
+parameter event just proved, the conditional
+expected fraction of inputs with
+$|\sqrt m Z_j(x)|\le d^{-.01}$ is at most
+$C d^{-.01}$ by the Gaussian density bound.
+Markov's inequality and a union bound over times
+give, with high probability,
+\begin{equation}\label{eq:small}
+   \max_{j\le T}\Pr_X\{|\sqrt m Z_j(X)|\le d^{-.01}\}
+                                            \le d^{-.005}.
+\end{equation}
+Only the hidden parameters were conditioned on
+in applying this density bound. Intersect this
+event with \eqref{eq:scale} afterwards. The sign
+disagreement between $F_j$ and $Z_j$ is then at
+most $d^{-.005}+d^{-.05+.02}=o(1)$ at every time.
+
+\subsection{An exception at the highest Fourier level}
+
+The law of $\sgn Z_j$ is invariant under signed
+permutations of the inputs. This holds at initialization
+and $L_j$ commutes with those transformations. Let
+$f_{\rm int}$ denote the part of $f$ on levels
+$1,\ldots,d-1$. Each level has dimension at least
+$d$, so averaging over signed permutations as in
+Lemma~\ref{lem:pop} and using Parseval gives
+\[
+       \E_{\theta_0}|\E_X f_{\rm int}(X)\sgn Z_j(X)|^2
+                                              \le 1/d.
+\]
+The correlations thus tend uniformly to zero in
+probability, also after a union bound over $j$.
+The constant coefficient of $f$ is at most $d^{-.8}$
+in magnitude. The only remaining level is degree $d$,
+where the orbit of an input monomial has size one
+up to signs. It needs a separate argument.
+
+For a scalar function $u$ put
+\[
+     I(u)=\tfrac14\sum_{q=1}^d\|\Delta_q u\|_2^2
+                  =\sum_A |A|\widehat u(A)^2 .
+\]
+Since $L_j$ contracts each Fourier coefficient,
+$I(\sqrt m Z_j)\le I(\sqrt m F_0)$.
+Moreover $\E_{\theta_0} I(\sqrt m F_0)\le C$.
+Indeed conditional on hidden parameters the expected
+squared change in the scaled output on flipping bit
+$q$ is the squared row RMS change in $h_H^0$ by the
+independent Gaussian readout. Its expectation is
+at most $4/d$ by the Lipschitz bound on $\phi$,
+starting with twice the $q$th column of $W^0$ and
+using that each subsequent Gaussian matrix preserves
+expected squared row RMS conditional on earlier
+layers. Thus $I(\sqrt m Z_j)\le d^{.01}$ simultaneously
+with high probability.
+
+For uniform $q$ independent of $X$, \eqref{eq:small}
+now gives
+\[
+ \Pr_{X,q}\{\sgn Z_j(X)\ne\sgn Z_j(X^{(q)})\}
+                     \le d^{-.005}+4d^{.01+.02-1}=o(1).
+\]
+Indeed a change of sign requires either a small
+initial score or a change larger than $d^{-.01}$
+in the scaled score. The left side equals
+$I(\sgn Z_j)/d$, hence bounds the squared degree-$d$
+coefficient of $\sgn Z_j$. This disposes of the last
+level, including the label equal to the parity of
+all $d$ bits. Transferring the signs back to $F_j$
+proves \eqref{eq:main}.
+\qed
+
+\paragraph{What remains open.}
+The result precludes a fixed positive sign advantage
+on this time scale. It does not settle what happens
+on longer polynomial time scales or at smaller sample
+sizes where fluctuations in the empirical gradient
+can be larger. In particular it leaves open how
+quickly an ordinary fully connected network can
+discover higher-order features starting from a
+label with no signal at lower orders.

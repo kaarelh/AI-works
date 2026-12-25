@@ -1,0 +1,199 @@
+\section{The signal reaching a hidden site}\label{sec:signal}
+
+An upper block has the decomposition
+\[
+       Z_p(u)=w_p^\top u+R_p(u),\qquad w_p=s W_p^\top a_p .
+\]
+Use $\|R\|_{C^2}$ for the largest supremum in absolute value
+over the cube $[-1,1]^q$ of $R$ and its partial derivatives
+through order two. With high probability
+\begin{equation}\label{eq:init}
+          q^{-106}\le |w^0_{p,i}|\le q^{-100},
+       \qquad \|R_p^0\|_{C^2}\le q^{-260}
+\end{equation}
+where zero denotes initialization. For the coefficients,
+condition on $a_p^0$ of norm between $1/2$ and $2$.
+The entries are independent centered normals of standard
+deviation $s\|a_p^0\|/\sqrt q$. Gaussian density and tail
+bounds over $q^2$ entries suffice. Section~\ref{sec:finite}
+will give the second bound.
+
+\paragraph{Orienting the network.}
+Change signs so that all $w_{p,i}^0$ are positive. More
+precisely, let $o_v$ be the product of the initial coefficient
+signs along the path to $v$. Multiply column $i$ of $W_p$
+by $\sgn w_{p,i}^0$ at each upper level, and the bottom
+readout $a_v$ by $o_v$ at each bottom site. These changes
+multiply each $h_v$ by $o_v$ and leave $F$ unchanged by oddness.
+They are orthogonal transformations preserving the loss as a
+function of the parameters, so gradient descent commutes with
+them. We analyze the transformed trajectory. All probabilistic
+initialization estimates can be made before this change, with
+the same bounds under the corresponding sign flips.
+
+\paragraph{Exact conditional recursion.}
+At one training state write $t_v=f_v h_v$ for signed output.
+It is independent of $f_v$ by simultaneous negation of the
+inputs in the subtree. Define a scalar function $D_v$ by
+\begin{equation}\label{eq:teacher}
+ \E\left[f_v(f-F)\frac{\partial F}{\partial h_v}
+                              \,\middle|\,X_v\right]=D_v(t_v).
+\end{equation}
+The partial derivative treats $h_v$ as one scalar input to
+the remaining computation. At the root $D_v(t)=1-t$.
+At an upper site $v$ let $U$ be the vector of its child bits
+and $P=\sgn(k_p^\top U)U$, uniform over signs with strictly positive
+weighted sum $m_P=k_p^\top P$. Let $t=(t_1,\ldots,t_q)$ be the corresponding
+signed outputs, independent of $P$. Use $P\odot t$ for
+entrywise multiplication. At level $p$ put
+\[
+           z=Z_p(P\odot t),\qquad
+           \Psi_v(z)=\phi'(z)D_v(\phi(z)).
+\]
+Use the weight vector $k=k_p$ at this level, suppressing
+the level index. For child $vi$ the recursion is
+\begin{equation}\label{eq:D}
+      D_{vi}(u)=\E\left[P_i\,\partial_i Z_p(P\odot t)\,
+                       \Psi_v(z)\right]_{t_i=u}.
+\end{equation}
+Here average over $P$ and the sibling signed outputs, setting
+$t_i=u$ even for hypothetical values of $u$. To verify it,
+condition on the parent subtree, apply \eqref{eq:teacher}
+there and differentiate the parent. The signed input and
+preactivation can be used because the derivatives of odd
+functions are even. The factor $f_v f_{vi}$ equals $P_i$.
+The law of $P$ is unchanged on fixing $U_i$, since negating
+all signs leaves $P$ unchanged. This proves \eqref{eq:teacher}
+recursively without assumptions on the quality of the
+current predictions.
+
+For each level define $\rho_{p,i}=\E P_i$, the correlation
+of its vote with input $i$. By \eqref{eq:mom} at $a=0$
+we have $\rho_{p,i}\asymp q^{-1/2}$, so in particular
+$\rho_{p,i}\ge1/q$ for large $q$.
+For a site $v$ at distance $p$ with path slots
+$i_0,\ldots,i_{p-1}$ define
+\begin{equation}\label{eq:sigma}
+    \sigma_v=\prod_{j=0}^{p-1}\rho_{j,i_j} w_{j,i_j}^0,
+      \qquad S_B=\sum_{v\in B}\sigma_v .
+\end{equation}
+At the root both are one.
+
+\paragraph{States used in the proof.}
+Say an upper level is early, active or learned. At most
+one level is active. All levels above it are early, and
+all below are learned. We also allow a bottom stage where
+all upper levels are early. Set $\gamma=q^{-110}$.
+Here are the bounds we shall maintain:
+\begin{itemize}
+\item Early levels satisfy
+$\|w_p-w_p^0\|\le q^{-500}$.
+On all upper levels $\|R_p\|_{C^2}\le q^{-145}$
+and $w_{p,i}\ge q^{-107}$.
+\item On an active or learned upper level, write
+$w=ak+e$ where $a=w^\top k/V$ is the radial coefficient
+(in this notation only) and $e\perp k$, $V=\|k\|^2$.
+Then $a\le q^3$ and
+\begin{equation}\label{eq:eboot}
+ \|e\|\le 2 q^{-5/4} M(a).
+\end{equation}
+All its children send
+$t_i\in[1-\gamma,1]$.
+\item A learned upper level has $a\ge65\log q$.
+In particular $z\ge64\log q$ there, so
+$\phi(z)\ge1-\gamma$.
+\end{itemize}
+These conditions are used as a bootstrap, with times
+specified in Section~\ref{sec:motion}.
+
+\begin{lemma}\label{lem:D}
+Under these conditions the following estimates hold.
+\begin{enumerate}
+\item If all ancestors of a nonroot site are early,
+$D_v$ is positive on $[-1,1]$ and uniformly
+\[
+          D_v(t)=\sigma_v(1+O(q^{-34})),\qquad
+                     |(\log D_v)'(t)|\le q^{-33}.
+\]
+\item At any other nonroot site, $D_v$ is positive on
+$[1-\gamma,1]$ and $|(\log D_v)'|\le q^8$ there.
+\item For every active or learned upper site,
+$\Psi_v$ is positive and $|(\log\Psi_v)'|\le4$
+on the interval joining $z$ and $a m_P$ for each
+pattern and allowed $t$. With $\psi$ as in Section~2
+using the second choice there only at the root, we have
+\begin{align}
+     \E[P_i\Psi_v(z)]&\asymp (M(a)/q)\,\E\Psi_v(z),
+                                                       \label{eq:symmetric}\\
+     \E\Psi_v(z)&\asymp d_v\E\psi(a m_P),\qquad
+        d_v=\begin{cases}
+         1 &\text{at the root},\\
+         D_v(1)&\text{elsewhere}.
+        \end{cases}                                     \label{eq:symnorm}
+\end{align}
+These estimates allow arbitrary child magnitudes
+$t_i\in[1-\gamma,1]$ independent of $P$, even fixed values.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For an early parent $|z|\le 2q^{-99}$ on the whole cube,
+and $\partial_i Z_p=w_{p,i}^0(1+O(q^{-38}))$ by
+\eqref{eq:init}. If the parent is the root,
+$\Psi_v(z)=1+O(q^{-99})$ and its logarithmic derivative
+has magnitude at most four. Otherwise use part 1 already
+proved for that parent. In either case,
+$\Psi_v(z)=D_v(0)(1+O(q^{-99}))$. Since $\E P_i=\rho_{p,i}\ge1/q$,
+\eqref{eq:D} gives
+\[
+          D_{vi}(u)=\rho_{p,i} w_{p,i}^0D_v(0)(1+O(q^{-37})).
+\]
+Differentiating the integrand with respect to $u$ costs
+a factor at most $O(q^{-38})$ relative to its unsigned
+magnitude: the new terms contain $\partial_i^2 Z_p$ or
+an extra $\partial_i Z_p$. After division by the signed
+average the bound is $O(q^{-37})$. Iterating for at most
+$q$ levels proves part 1.
+
+Now start at an active upper parent. The preceding
+logarithmic derivative bound, or the root formula, gives
+$|(\log\Psi_v)'|\le4$. At a learned parent receiving
+the bound in part 2, use $\phi'(z)\le4e^{-2z}$
+for $z\ge64\log q$ and
+$|(\log\phi')'|\le2$. This again gives the bound four,
+also between the actual and symmetric scores. Indeed
+\[
+    z=a m_P+e^\top P+O(q^4\gamma+q^{-145}),
+            \qquad |e^\top P|\le 2q^{-1/4}.
+\]
+For the two averages compare $\Psi_v(z)$ to
+$d_v\psi(a m_P)$. At a nonroot site the relative error
+in replacing $D_v(\phi(z))$ by $D_v(1)$ is
+$O(q^{-34})$ for the active case and $O(q^8\gamma)$
+for the learned case. Also $|(\log\psi)'|\le4$.
+Thus the absolute difference is bounded by
+\[
+       C d_v\psi(a m_P)(q^{-34}+|e^\top P|).
+\]
+Its expectation is at most
+$C d_v\E\psi(a m_P)(q^{-34}+\|e\|)$ by \eqref{eq:orth},
+which is $o(M(a)/q)$ times $d_v\E\psi(a m_P)$ by
+\eqref{eq:eboot}. Equation~\eqref{eq:mom} gives both
+\eqref{eq:symmetric} and \eqref{eq:symnorm}.
+In \eqref{eq:D} replace $\partial_i Z_p$ by
+$w_{p,i}$ with relative error $O(q^{-38})$.
+Thus the child signal is positive and at least $c/q$
+times the unsigned average.
+Differentiating costs at most $Cq^3$ times the unsigned
+average and hence $Cq^4$ times the signed average,
+below $q^8$. This proves part 2 at the child and closes
+the downward induction proving parts 2 and 3.
+\end{proof}
+
+A useful crude bound on the actual inputs is
+$|\partial F/\partial h_v|\le q^4$ at every site.
+Indeed the partial derivatives of the scalar site maps
+are below $q^{-90}$ on early and learned levels and at
+most $(K+1)q^3$ on the one active level. At bottom sites
+the full product is at most $d^{-50}$ for large $q$.
+The same bounds times two hold for $D_v$ on actual
+signed outputs by \eqref{eq:teacher}.

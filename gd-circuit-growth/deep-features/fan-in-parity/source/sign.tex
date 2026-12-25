@@ -1,0 +1,161 @@
+\section{Why small scores do not give accurate signs}
+
+The scores we compare to are themselves going to zero.
+We now bound their probability of lying in a much
+smaller interval about zero.
+
+\subsection{Surviving Gaussian variation}
+
+A kernel depending only on $x^\top y$ is diagonal on
+products of coordinates, with the same eigenvalue on
+all sets of a given size. Sign flips make different
+products orthogonal for the kernel bilinear form, and
+permutations give equality at a given degree.
+Write $\sigma_p,\lambda_p$ for the eigenvalues of
+$\Sigma,\Theta$ at degree $p$, with the normalized
+integration convention. Take
+\[
+                      p=\lceil .01\log m\rceil .
+\]
+Since $4\log m\le d\log 2$, we have $p/d\le.002$
+for large $d$. Thus
+$\binom d p\ge(d/p)^p\ge m^{.06}$.
+By the trace and positivity of $\Theta$,
+\[
+      0\le\lambda_p\le C d/\binom d p\le C m^{-.05}.
+\]
+In particular the eigenvalue of $L_j$ on this degree
+is at least $1/2$ through $j\le T$.
+
+We claim the initial covariance retains significant
+mass at this degree:
+\begin{equation}\label{eq:mass}
+                    \binom d p\sigma_p\ge m^{-.005}.
+\end{equation}
+To see this, recall the normalized probabilists'
+Hermite basis $He_v/\sqrt{v!}$. For standard Gaussians
+$G,G'$ with correlation $s$ the cross moment of
+two such basis elements is $s^v$ for equal degrees
+and zero otherwise, by the exponential generating
+function. Thus for fixed $u>0$ we have
+\[
+   \E\phi(uG)\phi(uG')=\sum_{v\ge0} a_v(u)^2 s^v,\qquad
+     a_v(u)=\frac{u^v}{\sqrt{v!}}\E\phi^{(v)}(uG)
+\]
+by Gaussian integration by parts. The coefficients
+are nonnegative after squaring and the series converges
+absolutely on $[-1,1]$ by Parseval. In particular
+\[
+             Q_1(r)=\sum_v a_v(\sqrt2)^2((1+r)/2)^v.
+\]
+In the later layers the correlation argument is
+$(1+Q_{\ell-1}(r))/(1+Q_{\ell-1}(1))$.
+Keeping just the linear Hermite term at each later
+layer shows that every coefficient of $Q_H$ as a
+power series in $r$ is at least $c_H>0$ times the
+corresponding coefficient of $Q_1$, since
+$a_1(u)>0$ and the variances are fixed. These
+comparisons of nonnegative series are valid up to
+$r=1$ by monotone convergence.
+
+For odd $v\ge1$ we have
+\begin{equation}\label{eq:hermite}
+             |a_v(\sqrt2)|\ge e^{-C\sqrt v}.
+\end{equation}
+Here are details giving this useful bound directly.
+The Fourier transform of $\phi'=\operatorname{sech}^2$
+at frequency $t$ is $\pi t/\sinh(\pi t/2)$, as follows
+by substituting $y=e^{2x}$ and using the beta integral
+and gamma reflection formula. Fourier inversion and the
+Gaussian characteristic function give
+\[
+  |\E \phi^{(v)}(\sqrt2G)|
+    =\frac1{2\pi}\int_{\R} t^{v-1}e^{-t^2}
+                              \frac{\pi t}{\sinh(\pi t/2)}\,\dd t .
+\]
+There is no cancellation since $v-1$ is even.
+On $[\sqrt{v/2},\sqrt{v/2}+1]$ this integral is at
+least $c(v/2)^{v/2}e^{-v/2-C\sqrt v}$.
+Multiply by $2^{v/2}/\sqrt{v!}$ and use Stirling
+to obtain \eqref{eq:hermite}.
+
+In $Q_1$ choose $v=2p+1$. Its contribution to the
+coefficient of $r^p$ is at least
+$c e^{-C\sqrt p}/\sqrt p$ by the central binomial estimate.
+The kernel $r^p=(x^\top y/d)^p$ contributes total
+degree-$p$ eigenvalue mass
+\[
+      \frac{d(d-1)\cdots(d-p+1)}{d^p}
+                  \ge \exp(-2p^2/d).
+\]
+Indeed this is the probability of drawing $p$ distinct
+indices in its expansion with replacement.
+All other powers contribute nonnegative eigenvalues.
+Combining the estimates and using $p/d\le.002$ proves
+\eqref{eq:mass}.
+
+\subsection{Conditional variance and signs}
+
+The kernel $L_j\Sigma L_j$ has diagonal at least
+$m^{-.005}/4$ by \eqref{eq:mass}, since every squared
+Fourier basis value is one and the other degrees
+contribute nonnegatively. Conditional on the hidden
+initial parameters, $\sqrt m Z_j$ is a centered Gaussian
+vector with covariance kernel $L_j\Sigma_m L_j$.
+The latter diagonal differs from the deterministic one by
+at most
+\[
+          (1+C T d)^2 m^{-1/4}
+\]
+on the event that $\Sigma_m$ is within $m^{-1/4}$ in
+maximum norm of $\Sigma$. This event involves hidden
+parameters alone and has probability tending to one by
+Lemma~\ref{lem:kern}. Indeed $L_j$ has operator norm on
+bounded functions at most $1+CTd$. Telescope the product
+from the identity, using $L^2$ contraction in the intervening
+terms and $\|\Theta(x,\cdot)\|_2\le Cd$ by positivity
+and the diagonal bound. Apply this maximum norm bound
+in each argument of the covariance difference, using
+self-adjointness. It follows that the conditional variance
+is at least $m^{-.006}$ for all inputs and all these
+times for large $d$.
+
+With this conditioning the expected fraction of test
+inputs with $|\sqrt m Z_j(x)|\le m^{-.04}$ is at most
+$C m^{-.037}$ by the Gaussian density bound. Markov's
+inequality and a union bound over $T+1$ times show
+that with high probability this fraction is at most
+$m^{-.01}$ at every time. On the complementary inputs,
+\eqref{eq:scale} bounds the probability of a sign
+discrepancy by $m^{-.26+.08}$. This yields
+\[
+    \max_{j\le T}\Pr_X\{\sgn F_j(X)\ne\sgn Z_j(X)\}=o(1)
+\]
+with high probability. Here we used the unconditional
+intersection of the comparison events with the small
+interval estimate. We have not conditioned the readout
+on any event involving its own entries when applying
+the Gaussian density bound.
+
+Finally the law of $\sgn Z_j$ is invariant under
+signed permutations of the inputs. This is true at
+initialization and $L_j$ commutes with those transformations.
+Equation~\eqref{eq:sym} therefore gives
+\[
+              \E_{\theta_0}
+                |\E_X f(X)\sgn Z_j(X)|^2\le 1/R .
+\]
+Since $R\ge m^4$, a union bound and Markov's inequality
+give uniformly vanishing correlation. Transferring the
+signs proves \eqref{eq:res} and both theorems.
+\qed
+
+\paragraph{Scope of the lower bound.}
+The argument allows a fixed rate in normalized units
+and genuine updates of all the hidden layers. Its conclusion
+depends on the large sample size, the symmetry of
+initialization and a small enough bound on that rate.
+The comparison could fail if the label gradient or the
+label Hessian has a substantial coherent component.
+It leaves open which sample sizes or choices of rates
+can elicit different behavior on the same task.

@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Small steps of gradient descent learn a Boolean tree in a plain tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\title{Small steps of gradient descent learn a\\Boolean tree in a plain tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that gradient descent with small steps learns a
+Boolean circuit of logarithmic depth in a network of ordinary
+tanh layers. The circuit takes majorities of triples with
+unknown negations on a known tree. With one extra bank of
+tanh filters at the bottom the first gates can have any
+odd truth tables, including parity. Only the final labels
+are given. The learner has separate Gaussian matrices at
+every site, with no biases or skip connections. It trains
+every parameter on squared loss, focusing on one layer at
+a time from the bottom up. Every update decreases population
+loss with high probability.
+
+At the end of each phase the corresponding layer represents
+its true hidden bits to small channel-averaged error on
+every input. The final prediction approximates the target
+uniformly to any prescribed accuracy. The sample and update
+counts are polynomial in input size and inverse accuracy.
+Fresh batches allow arbitrarily large widths. At polynomial
+widths we can reuse one sample throughout training, and the
+empirical loss decreases as well. At those widths even
+arbitrary coefficients on all the initial tangent features
+give essentially no improvement in mean squared error.
+\end{abstract}
+
+\section{What is learned during optimization?}
+
+Take $d=3^L$ independent uniform signs, apply majority to
+successive triples, then apply majority to triples of the
+outputs and continue to one final bit. Negate any inputs
+of any gates. A network knows the triples at each level
+but none of the negations. It receives only the raw signs
+and the last bit. Can small steps on this one loss learn
+all the hidden bits?
+
+One difficulty appears even when a layer already has
+access to the right inputs for its gates. The gradient
+strength of a hidden channel depends on its own activation
+on the various examples. If its preactivation runs far
+ahead on the wrong side of zero, the derivative of tanh
+is small and the channel may struggle to correct itself.
+A second difficulty is that the gradient must traverse a
+long path of nonlinear layers. The desired teaching signal
+can already be very small by the time it reaches the layer
+being trained.
+
+Our proof controls both effects. A comparison between the
+activation derivatives at the four input patterns of
+majority prevents any one of the three close votes from
+falling too far behind the others. A separate calculation
+bounds the nonlinear corrections from higher layers
+relative to the teaching signal. The convergence proof
+uses a schedule that favors one layer at a time and a
+small constant gain in the hidden weight variances.
+It leaves open ordinary training with one common rate.
+
+\subsection{Inputs and layers}
+
+Use a complete ternary tree, numbering levels from the
+leaves. Write $f_v$ for the rule at an internal node
+$v$, as a function of all input bits below it.
+Each gate takes majority after unknown fixed sign
+changes on its three inputs. The label is the clean
+root bit $f$. In an extension we allow every bottom gate
+to be a different unknown odd rule $g$ on three bits,
+where $g(-u)=-g(u)$.
+
+Each internal node has $m$ channels. It receives a vector
+$R_v$ formed by stacking its children's outputs in order.
+It sends
+\begin{equation}\label{eq:net}
+              H_v=\phi(A_v R_v),\qquad
+       \phi=\tanh,\qquad F=m^{-1/2}a^\top H_{\rm root} .
+\end{equation}
+At the bottom take $R_v=\sqrt m\,(x_1,x_2,x_3)$ on the
+three raw bits at that site. This normalization gives
+the same norm $\sqrt m$ per sign as a hidden vector of
+$m$ saturated channels. All operations on vectors are
+coordinatewise unless a matrix is indicated.
+All parameters are independent centered Gaussians at
+initialization. The variances at level $l$ are
+\begin{equation}\label{eq:var}
+      \Var(A_v)_{ij}=\tau_l^2/(3m),\qquad
+      \Var a_i=\zeta^2/m ,
+\end{equation}
+where $\tau_l=\tau$ for $l<L$ and $\tau_L=\zeta$.
+The effective variance on an unscaled raw bit is
+$\tau^2/3$. At fixed accuracy $\tau,\zeta$ are small
+positive constants independent of $d,m$.
+
+For the extension to odd bottom gates, replace each
+bottom $R_v$ by a short stack of ordinary tanh layers
+on the raw triple. Each layer has $m$ channels and an
+independent Gaussian matrix with variance $G^2/p$ for
+$p$ inputs. There is no $\sqrt m$ input factor in this
+stack. The gain $G$ and the number of layers $D$ are
+fixed constants. Retain \eqref{eq:net} and \eqref{eq:var}
+with the corresponding input dimension. All matrices
+are separate at different sites. In both models there
+are no extra connections or outputs.
+
+\subsection{Steps on the squared loss}
+
+At each update use the gradient of the average of
+$(F-f)^2/2$ on the current batch. All parameters update
+simultaneously in the displayed coordinates, with
+positive rates. We specify a rate $\eta\in(0,1/10]$,
+which can be any fixed small constant. For target
+accuracy $0<\eps\le1/4$ put $N=d/\eps$.
+At phase $l$ take $A_v$ at level $l$ to have rate
+$\eta$ and every other array, including any extra
+bottom filters, to have rate $N^{-J}$.
+The number of updates at this phase is
+\begin{equation}\label{eq:time}
+       n_l=\left\lceil\frac{T_l}{\eta\Gamma_l}\right\rceil,
+       \qquad
+       \Gamma_l=\zeta\prod_{j=l+1}^L\frac{\tau_j}{2\sqrt3}.
+\end{equation}
+Here $T_l=T_*$ for $l<L$ and $T_L=T_*\eps^{-K}$.
+We use $\tau=T_*^{-B}$ and $\zeta=T_L^{-B}$.
+Thus the early phases last longer to compensate for
+the attenuation through many initial matrices. After
+phase $L$ take the readout $a$ at rate $\eta$ and
+all matrices at rate $N^{-J}$ for the smallest number
+$t$ of updates with $(1-\eta)^t\le\eps/2$.
+All schedules are specified before seeing the data.
+The loss never uses a label below the root.
+
+\begin{theorem}\label{thm:main}
+In both models, for suitable constants $D,G,T_*,K,B,J,C$
+independent of $d,m,\eps$, take width
+$m\ge C\eps^{-C}\log^4(2d)$ and at least $N^C$ independent
+examples in each fresh batch. With probability tending
+to one as $d\to\infty$, the following hold, including
+for a sequence of accuracies $0<\eps\le1/4$.
+\begin{enumerate}
+ \item Every update strictly decreases the population
+ half squared loss.
+ \item Each node has a single vector of channel signs
+ $\sigma_v\in\cube m$. From the end of its phase
+ through the end of training,
+ \[
+        \max_x\left(\frac1m\sum_i
+          |H_{v,i}(x)-\sigma_{v,i} f_v(x)|^2\right)^{1/2}
+                  \le 0.01 .
+ \]
+ \item By the end of phase $L$ the predictor has
+ the correct sign on the entire cube. After the readout
+ steps $\max_x|F(x)-f(x)|\le\eps$.
+\end{enumerate}
+The total numbers of updates and necessary examples
+are polynomial in $N$, independent of any upper bound
+on width. For $m\le N^b$ with fixed $b$ the same
+conclusions hold with \emph{one sample reused at every
+step}, of size at least $N^{C_b}$ for a sufficiently
+large $C_b$. The empirical loss then decreases strictly
+at every step as well.
+\end{theorem}
+
+\begin{proposition}\label{prop:lower}
+At any polynomial width in $d$, the best population
+mean squared error in the span of the initial predictor
+and all its initial derivatives is at least $1-o(1)$
+with probability tending to one. There is no restriction
+on the linear coefficients.
+\end{proposition}
+
+The sample exponents and constants are large.
+The learner is given the tree and a layer schedule.
+For the extension with parity at the bottom, the
+individual input correlations with the label can
+all be zero. The lower bound explains why fitting
+a linear model to the initial derivatives alone
+does not give this kind of learning.
+
+\input{geometry}
+\input{gradient}
+\input{optimization}
+\input{descent}
+\input{finite}
+\input{lower}
+\end{document}

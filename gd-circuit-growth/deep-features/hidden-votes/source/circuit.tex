@@ -1,0 +1,77 @@
+\section{One more group per round}\label{sec:round}
+
+Call $z\mapsto\N_z M(x)$ the profile of a bank
+at input $x$, with $M$ its tie indicator. Let $\pp_j$ specify the ordered pairs of bank
+profiles for the first $j$ groups, putting the
+selected bank first in each pair. Up through group
+$T-1$ this records just the ordered absolute sums.
+At any stage there are only polynomially many
+parts, since even a general last bank has only
+polynomially many lists of local counts. Theorem
+\ref{thm:tie} implies that the mean conditional
+variance of $Y$ on $\pp_T$ is exponentially small:
+the profiles tell us every tie and, except on the
+indicated exceptional set, every vote product.
+
+\paragraph{Noise preserves the old parts.}
+For $j<T$ and every part $C$ of $\pp_j$, the
+polynomial $\N_z\I_C(x)$ is constant on each part
+of $\pp_j$. To see this, condition on a raw input
+and apply independent bit noise. A vote in a
+homogeneous group is then an independent sign
+with mean $z^r$ times its old sign. Thus the law
+of each noisy absolute sum depends only on the
+corresponding old absolute sum. Because the two
+banks use the same degree, the selector's chance
+of changing the order, $(1-z^b)/2$, is enough to
+compute the joint law from the ordered absolute
+sums. Independence across groups proves the claim.
+In particular unweighted correlations using any
+dot-product kernel are constant on these parts,
+since the coefficients at each power of $z$ have
+this property.
+
+\paragraph{The partial labels.}
+Set $Q_i=(1-A_i)P_i$ and define
+\[
+    Y_j=\tfrac12\left(1+\sum_{i=1}^j
+                     A_i\prod_{l<i} Q_l\right).
+\]
+This takes values in $[0,1]$ with mean tending to
+$1/2$. The label term omitted at step $j$ is
+$(\prod_{i\le j} Q_i) f_{j+1}/2$.
+Even after multiplication by $\I_C$ for a part
+of $\pp_{j-1}$, this term has no Fourier degree
+below $k$. Indeed in $Q_j$ either bank selected
+for the tie test leaves the product of all $k$
+votes of the other bank as a factor on separate
+inputs. Each vote has zero constant coefficient.
+The term $P_j$ itself also has the required property.
+
+\begin{lemma}\label{lem:split}
+For each $1\le j\le T$ the lists of degree sums of
+$\I_C Y_j$, over $C\in\pp_{j-1}$, are constant on
+$\pp_j$. Within an old part they distinguish any
+two different new parts at bounded degrees and
+inverse-polynomial resolution.
+\end{lemma}
+
+\begin{proof}
+On $C$ all earlier $Q_i,A_i$ are fixed, so
+$\I_C Y_j=\I_C(a_C+b_C A_j)$ with fixed coefficients.
+Apply the noise operator. The old factor is constant
+on each old part as proved above. The new one is
+given by \eqref{eq:bank}. For separation choose
+a part $C$ with every preceding selected bank
+having absolute sum two and every other preceding
+bank having absolute sum zero. Its probability
+is at least inverse polynomial at fixed $T$ by
+the binomial formula. All preceding $Q_i$ have
+magnitude one, so $|b_C|=1/2$. Evaluate this
+same score on any pair of inputs in a common
+old part. The difference polynomial is the
+difference in \eqref{eq:bank} times $b_C$ and
+the common old factor. That factor has constant
+term $\Pr(C)$. Thus the first differing coefficient
+survives with inverse-polynomial magnitude.
+\end{proof}

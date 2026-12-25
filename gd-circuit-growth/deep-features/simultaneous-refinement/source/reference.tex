@@ -1,0 +1,99 @@
+\section{A reference evolution}
+
+Set the nonbias part of $B$ to zero initially, hold
+$a$ at its initial value and use the population law.
+At full output scale put $e=Y-F$. At small output
+scale use $e=Y$ in this reference. On each feature
+step let
+\[
+      g_L=a,\quad k_j=D_j g_j,\quad
+      g_{j-1}= W_j^\top k_j/\sqrt m\quad(j\ge2),
+\]
+where $D_j$ is the diagonal matrix of slopes at
+the current preactivations in layer $j$, and
+$k_1=D_1 g_1$. Suppress input arguments when clear.
+The hidden increments in the reference are
+\begin{align}
+ \Delta B&=\eta\,\E[e\, k_1(X)z(X)^\top],\nonumber\\
+ \Delta (b_j,W_j)&=\eta\,\E[e\, k_j(X)
+                   (1,h_{j-1}(X)^\top/\sqrt m)],\qquad j\ge2 .
+                                                    \label{eq:steps}
+\end{align}
+Superscripts $t$ refer to the state after $t$ steps.
+All rows in this proof are of finite width.
+
+\paragraph{Bounds.}
+With arbitrarily high probability at polynomial widths,
+$\|W^0/\sqrt m\|_{\op}\le4$ and the initial bias
+and readout RMS norms are at most two, by a Gaussian
+net bound and second moments. For $\eta\le1$ all
+reference activations and adjoints have RMS bounded
+by constants depending only on $L,T$, uniformly in
+inputs and times. Indeed the RMS row increments in
+\eqref{eq:steps} are bounded by $\eta$ times a
+polynomial in the current norms, and RMS row change
+bounds operator change after division by $\sqrt m$.
+The input row norm is bounded. Iterate this estimate
+a fixed number of times. We suppress the fixed
+depth in constants and often omit layer indices. In particular outputs move
+by at most $C_T\eta$ per step by Lipschitz continuity.
+Initially $F$ is constant and negligible by conditioning
+on the hidden weights. Choose $c_{L,T}$ so that throughout
+the reference steps $|F|\le\mu/8$ at full scale.
+All these norm events can be charged as failures
+without conditioning unseen random variables on them.
+
+\paragraph{The possible distinctions.}
+At time zero all inputs have the same hidden vectors.
+If the representations at time $t$ are constant
+on $\pp_t$, then $D,k,g$ and $F$ are as well.
+Put
+\[
+    v_C(x)=\E[e\,\I_C(X)\, z(X)^\top z(x)],\qquad C\in\pp_t .
+\]
+These are the scores used in this particular update.
+Within each old part their differences agree exactly
+with differences of the scores defining $\pp_{t+1}$,
+by \eqref{eq:closure} at full scale and directly at
+small scale. The first preactivation increment is
+\begin{equation}\label{eq:bottom}
+           \eta\sum_{C\in\pp_t} v_C(x)D_{1,C}g_{1,C} .
+\end{equation}
+Consequently all updated maps are constant on
+$\pp_{t+1}$. Also
+\begin{equation}\label{eq:positive}
+      \sum_C v_C(x)\ge \tfrac34\mu-\tfrac54\mu/8
+                                                 \ge\mu/2 .
+\end{equation}
+Here we used $Y\ge0$ and $3/4\le z(X)^\top z(x)\le5/4$.
+It remains to show that the new distinctions are
+actually made, and survive at polynomial resolution.
+
+\paragraph{The order of the observations.}
+We condition only on matrix products that have been
+used. At every layer $j\ge2$ write
+$W_j=W_j^0+\Delta W_{j,\rm past}$. At a new time
+first compute the first-layer vectors. Proceed
+upwards, requesting $W_j^0h_{j-1,C}/\sqrt m$ for
+all current parts in each layer, then downwards,
+requesting $(W_j^0)^\top k_{j,C}/\sqrt m$.
+We can do this also at the final time without
+making an additional update. The parameters $a$
+and all initial biases are known throughout.
+Consider one such matrix and omit the index $j$.
+
+If $V$ is the span of forward query vectors and
+$U$ the span of transpose query vectors so far,
+the remaining random part of $W^0$ is
+\begin{equation}\label{eq:conditional}
+                 P_{U^\perp}\,\widetilde W\,P_{V^\perp}
+\end{equation}
+for a fresh standard Gaussian matrix. Indeed
+the answers determine $W^0P_V$ and $P_U W^0$,
+and in orthonormal bases aligned with the subspaces
+the remaining rectangular block is independent.
+For adaptive queries apply this argument conditionally
+at every observation, extending just one of the bases.
+Keep independent unobserved blocks for the different matrices.
+No independence of the learned inputs and the initial
+matrix is asserted.

@@ -1,0 +1,157 @@
+\section{Geometry of the random upper layers}
+\label{sec:geometry}
+
+Set $\rho=1/2$. The children of any upper gate are
+independent balanced signs. The correlation of their
+majority with each is $\rho$. Hence, writing $X_v$
+for all raw inputs below a node at level $k$,
+\begin{equation}\label{eq:cond}
+                         \E[f\mid X_v]=\rho^{H-k}y_v .
+\end{equation}
+At every level disjoint nodes have independent, uniform
+bits. Both statements hold for all the allowed bottom
+gates.
+
+Throughout this and the next section, use the
+\emph{initial} upper maps $G_k,h_k$ from
+\eqref{eq:model}. Define
+\[
+ b_k=\nabla h_k(0)=\nabla G_k(0),\qquad
+ B_k=\sum_{i=1}^3 |b_{k,i}|,\qquad
+ D_k=\operatorname{diag}(\sgn b_{k,i}),\qquad
+ P_k=\prod_{j=1}^k B_j,\qquad P_0=1.
+\]
+For a node $v$ define $b(v)$ to be the product of the
+slopes $b_{j,i}$ along the path strictly above $v$,
+using $i$ when the path enters the $i$th input of
+a parent at level $j$. Set $S_v=\sgn b(v)$,
+using $b({\rm root})=1$. All slopes are nonzero
+almost surely. Thus if $v$ is at level $k$ and
+has children $v_i$ then
+\begin{equation}\label{eq:orient}
+                       S_{v_i}=S_v (D_k)_{ii}.
+\end{equation}
+
+\subsection{A product estimate for a long path}
+
+Use the rescaled row variables
+\[
+                w_i=\sqrt m\,W_{i,:},\qquad
+                \alpha_i=\sqrt m\,a_i,
+        \qquad G(u)=m^{-1/2}\sum_i\alpha_i\phi(w_i^\top u).
+\]
+Norms on inputs use the maximum norm, and norms of
+derivatives are the corresponding operator norms
+uniform on $[-1,1]^3$. Write $0<\sigma\le1$.
+For the upper blocks there are independent random
+variables $M_k\ge2$, with $\E M_k^{1/2}\le C_1$
+for an absolute constant independent of $m\ge2$
+and $\sigma$, such that
+\begin{align}
+    \min_i |b_{k,i}|&\ge\sigma/M_k,\qquad
+        \|D^j G_k\|+\|D^j h_k\|\le \sigma^j M_k
+                                      \quad (j=1,2,3).
+                                               \label{eq:local}
+\end{align}
+Here $D^j$ denotes differentiation, distinct from
+the sign matrix $D_k$.
+
+For the derivative bounds, at a fixed argument
+each partial derivative of $G_k$ of order $s$
+has every fixed moment norm bounded by $C\sigma^s$.
+Indeed given the $w_i$ it is Gaussian with variance
+at most $C_s m^{-1}\sum_i\|w_i\|^{2s}$, using any
+fixed Euclidean norm in this finite dimension.
+Uniform bounds with the same powers follow from
+the fundamental theorem of calculus in each of
+the three coordinates. More explicitly, a smooth
+function on the cube is a sum over subsets of
+coordinates of integrals of its corresponding mixed
+derivatives on faces, with the remaining coordinates
+at $-1$. Bound its supremum by the sum of the
+integrals of absolute values over the full faces,
+and take moment norms. This uses up to three extra
+derivatives. The chain rule gives the same estimates
+for $h_k$. For the lower bound on $b_{k,i}$,
+condition on $\alpha$. Then the coordinates of $b_k$
+are normal with standard deviation
+$\sigma\|\alpha\|_2/\sqrt{3m}$. Both the absolute
+standard normal and $\|\alpha\|_2/\sqrt m$ have
+bounded inverse half moments. For the latter one
+can apply Jensen's inequality to the negative
+quarter power of the average of squares. Taking
+a sum of the required bounds gives $M_k$ as claimed.
+
+Choose $A\ge2$ large enough in terms of the desired
+failure probability. We will use the event
+\begin{equation}\label{eq:event}
+                 \prod_{j=1}^k M_j\le A^k
+                                  \qquad(1\le k\le H).
+\end{equation}
+By independence and Markov's inequality its failure
+probability is at most $\sum_{k\ge1}(C_1/\sqrt A)^k$.
+In particular $A$ can be fixed \emph{before} choosing
+$\sigma$. The following estimates hold on this event:
+\[
+     (\sigma/A)^k\le P_k\le (A\sigma)^k,\qquad
+       |b(v)|\ge \sigma^{H-k} A^{-H}\quad(v\text{ at level }k).
+\]
+Indeed $B_k$ is the norm of the first derivative at zero.
+All products along arbitrary subpaths of the norms in
+\eqref{eq:local}, with a fixed number of uses per layer,
+are at most polynomial in $d$ once $A,\sigma$ are fixed.
+The same holds for inverse slopes. We will take
+$\sigma$ sufficiently small depending on $A$.
+
+\subsection{An ideal network after one update}
+
+Give the bottom sites exact answers $S_v y_v$ and
+use the initial maps above them. We call the resulting
+root prediction $F_*$.
+Multiply each output by $S_v$ and call it $U_v$.
+Then $U_v=y_v$ at the bottom and by oddness and
+\eqref{eq:orient} the recursion at an upper node is
+\begin{equation}\label{eq:ideal}
+          U_v=h_k(D_k u),\qquad
+                    u=(U_{v_1},U_{v_2},U_{v_3}).
+\end{equation}
+In particular $F_*=U_{\rm root}$. At any one level
+the pairs $(U_v,y_v)$ are independent and identically
+distributed over the input signs with the maps held
+fixed. This is where sharing the maps across sites
+matters. All $U_v$ are centered by oddness.
+
+Write
+\[
+        R_k=(A\sigma)^k,\qquad
+        c_k=\E[y_v U_v]\quad(v\text{ at level }k).
+\]
+We have
+\begin{equation}\label{eq:corr}
+         |U_v|\le R_k,\qquad c_0=1,\qquad
+         .99\rho^k P_k\le c_k\le1.01\rho^k P_k .
+\end{equation}
+The first assertion follows by multiplying the
+first-derivative bounds and using $h_j(0)=0$.
+For the last assertion linearize \eqref{eq:ideal}
+at zero. Its linear term is $\sum_i |b_{k,i}| U_{v_i}$
+and its quadratic term vanishes. Thus
+\[
+          |c_k-\rho B_k c_{k-1}|
+                          \le C\sigma^3 M_k R_{k-1}^3 .
+\]
+Here we used $\E[y_v U_{v_i}]=\rho c_{k-1}$ by
+the majority rule and independence. Divide by
+$\rho^k P_k$. The right side after division is at
+most $(C_A\sigma^2)^k$, where $C_A$ may increase
+from one use to the next but is independent of
+$\sigma$. The sum over $k$ can be made smaller than
+$.01$, proving \eqref{eq:corr}. In particular,
+for small enough $\sigma$,
+\begin{equation}\label{eq:loss1}
+       \E F_*^2\le R_H^2\le .1 c_H,\qquad
+                  c_H\ge d^{-C_2}.
+\end{equation}
+This follows since $R_H^2/(\rho^H P_H)\le
+(A^3\sigma/\rho)^H$. Thus the prediction is small
+but already improves squared loss.

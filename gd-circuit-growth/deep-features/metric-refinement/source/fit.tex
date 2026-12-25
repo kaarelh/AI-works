@@ -1,0 +1,194 @@
+\section{Actual training and generalization}\label{fit}
+
+\subsection{A readout of the reference layers}
+
+Use the upper-bound rate choice. Write $H_s^*=h_L^r(s)$
+for the final reference columns, and let $v$ attain
+the minimum in $\mathcal E(D,R)$. We first find
+a polynomial RMS readout approximating $v$
+uniformly within $\epsilon_1$, for any desired
+inverse-polynomial $\epsilon_1$. Use the upper-bound
+rate rule at the corresponding precision.
+For a Euclidean unit vector $b$ on the types with
+$|\ip b v|\ge\epsilon_1$, partition the types by
+connected components of edges of $D$ length below
+$\tau=\epsilon_1/(4RP^2)$. Then $v$ varies by
+at most $RP\tau$ on each component, so replacement
+by representative values preserves at least
+$\epsilon_1/2$ of the scalar test. Some component
+has $|\sum_{i\in C}b_i|\ge\epsilon_1/(2P)$.
+The separation implications in Section~\ref{correlations}
+and \eqref{eq:layer} give appreciable distances
+between incoming last-layer points of different
+components. Lemma~\ref{comb} gives
+\[
+             \left|\sum_i b_i H_i^*\right|_m\ge b_*
+\]
+for an inverse polynomial $b_*$, uniformly over
+these coefficients. For $r=0$ the one-group
+argument applies directly.
+
+Consequently for all $b$,
+\[
+     |\ip b v|\le\epsilon_1\|b\|_2+
+               \frac{\sqrt P}{b_*}
+                       \left|\sum_i b_i H_i^*\right|_m .
+\]
+The right side is the support function of a compact
+convex set. It is the sum of a Euclidean ball of
+radius $\epsilon_1$ and the outputs on these columns
+of readouts $q$ with $|q|_m\le\sqrt P/b_*$, using
+predictions $q^\top H_s^*/m$. Thus $v$ belongs
+to this set by convex separation. The resulting
+readout has test MSE at most
+$\mathcal E(D,R)+\epsilon/4$ taking
+$\epsilon_1=\epsilon/16$.
+
+Conversely, on the lower-bound event, consider
+any polynomial RMS ball of readouts and clip
+their predictions to $[0,1]$. By \eqref{eq:necessary}
+or the label-only comparison, and \eqref{eq:layer},
+if $D(s,t)$ is smaller than an appropriate inverse
+polynomial $\xi$, the clipped values differ by
+at most $\epsilon/16$ throughout this ball.
+For clarity put $R'=1/\xi$, increasing it to
+one if necessary. A clipped vector $v'$ differs
+uniformly by at most $\epsilon/16$ from
+\[
+                      v''_s=\min_i(v'_i+R'D(s,i)).
+\]
+Indeed for $D\ge\xi$ the distance penalty alone
+is at least one. This new vector is in $[0,1]$
+and has Lipschitz constant $R'$ by the triangle
+inequality. Clipping cannot increase squared error
+for these labels. The MSE on the whole readout
+ball before clipping is therefore at least
+$\mathcal E(D,R')-\epsilon/4$.
+
+\subsection{Transferring the features}
+
+We show agreement to any prescribed inverse-polynomial
+RMS accuracy uniformly over inputs, for the actual
+hidden columns and all reference columns through
+the feature steps. For deterministic input features
+the initial $W_1$ error is negligible by its expected
+squared RMS row norm $p/m^2$. In the optional
+model the initial bank realizes the kernel uniformly
+to the required precision by concentration for
+products of Gaussian-size variables and a union
+bound over $4^d$ input pairs. Its feature norms
+are below $1/2$ with high probability. Represent
+the reference $W_1$ increments in the actual
+initial bank by using its features for the
+outer products in \eqref{eq:ref}, keeping the
+reference residual and reverse columns. Evaluation
+then has only the kernel approximation error
+times bounded factors. Their RMS row norms are
+bounded, and the initial nonbias error now has
+expected squared RMS row norm $1/m$.
+
+The readout RMS movement per feature step is
+$O(1/m)$ at its unit rate. In the optional model
+the bank moves by $O(1/\sqrt m)$ in Frobenius norm
+per feature step. In fact the derivative of the
+output with respect to $u$ has bounded Euclidean
+norm by the $O(\sqrt m)$ operator bound on $W_1$
+and the $O(1/\sqrt m)$ Euclidean derivative norm
+at $Z_1$. Differentiating further costs the
+factor $1/(8\sqrt m)$ and bounded slopes with
+normalized input. These bounds apply inductively
+while all the hidden parameters remain in the
+bounded neighborhoods of the reference.
+
+Now argue by induction on the feature steps.
+Small RMS row differences imply uniformly small
+forward RMS differences, by Lipschitz continuity,
+the operator bounds and the bank comparison just
+given. The difference between actual and reference
+residuals is negligible, including for $\rho=1/m$
+where the actual prediction is small. The factor
+$\rho$ in the hidden gradient cancels the reciprocal
+in the step size. To compare the reverse columns
+descend as in the proof of Lemma~\ref{tail}, using
+Lemma~\ref{innov} for the original small bands
+and Lemma~\ref{tail} for the original reverse
+tails. This gives all the reverse comparisons
+with the same polynomial convention. After these
+replacements each update uses averages of
+reference summands independent of the sample
+conditional on initialization and rate. Each
+summand has bounded RMS row norm. Conditional
+second moments thus bound the squared sample
+error in this norm by $O(1/n)$ in expectation,
+independently of width. This proves the induction
+by Markov's inequality and union bounds over the
+bounded number of steps and layers. In particular
+using the same sample at every step is allowed.
+The layerwise distance implications transfer by
+choosing the precision finer than the stipulated
+tolerances.
+
+\subsection{Fitting the readout}
+
+Use the effective readout $q=\rho a$. Compare to
+the iteration on the final reference columns
+starting at the same effective readout,
+\[
+      q^+=q+\alpha \E_n[(Y-q^\top H_{s(X)}^*/m)H_{s(X)}^*].
+\]
+This map is nonexpansive in RMS for sufficiently
+small constant $\alpha$, by the constant bound on
+$|H_s^*|_m$ and positivity of the empirical covariance.
+Over any polynomial fitting deadline its iterates
+have polynomial RMS by summing the additive term.
+While the actual effective readout stays within
+one in RMS and the hidden parameters within one
+in RMS row norm of their values at the start of
+fitting, each actual hidden update in that norm
+is bounded by a polynomial divided by $m$, by
+the same gradient bounds as \eqref{eq:ref} with
+effective readout $q$. In the optional model
+also track the whole bank in Frobenius norm,
+with steps bounded by a polynomial divided by
+$\sqrt m$. Summation gives arbitrarily small
+movement uniformly over the deadline for adequate
+width. Hence each actual effective readout step
+at its current point has negligible error relative
+to the displayed map. Nonexpansiveness sums the
+errors and prevents any first exit. Predictions
+agree uniformly to the required tolerance.
+
+For the comparison readout, the empirical MSE
+after $J$ steps is at most that of any comparator
+plus its initial squared RMS distance from that
+comparator divided by $\alpha J$. This follows
+by expanding the squared distances, applying
+convexity and descent for half squared loss,
+then summing and using monotonicity. Moreover,
+empirical and population MSE are uniformly close
+on the polynomial RMS ball containing the comparator
+and iterates. Indeed take conditional second
+moments for sample averages of
+$Y^2,YH^*,H^*(H^*)^\top/m$ in absolute, RMS
+and Frobenius norms respectively, and apply
+Cauchy--Schwarz. This argument works for a
+sample-dependent starting readout as well.
+
+Choose a predetermined polynomial $J$ using the
+comparator norm for the upper bound. For the
+lower bound take the polynomial ball appropriate
+to the stated deadline. The two comparisons at
+the start of this section, the finite transfers
+and a union bound with sufficiently small failure
+budgets prove Theorem~\ref{main}.
+\qed
+
+\paragraph{Limitations.}
+The criterion concerns a fixed number of feature
+steps with two training rates and a small initial
+matrix. The least polynomial resources given by
+the proof can grow rapidly with this number and
+the depth. It remains to characterize simultaneous
+long training at a single rate, and to understand
+which less symmetric problems admit an efficient
+description of the necessary correlations.

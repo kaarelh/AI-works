@@ -1,0 +1,176 @@
+\section{Descent and generalization at arbitrary width}\label{sec:descent}
+
+For the full state $\theta=(\beta_i)_{i=1}^m$ use
+$\|\theta\|_m^2=m^{-1}\sum_i\|\beta_i\|^2$. Write
+$L_n=\tfrac12\E_n(F-f)^2$ and $L=\tfrac12\E(F-f)^2$.
+The actual update in each block is
+\begin{equation}\label{eq:gd}
+  \beta_i^+=\beta_i+\eta g_i,\qquad
+  g_i=\E_n[(f-F)\nabla G_{\beta_i}].
+\end{equation}
+Thus $g$ is the negative gradient in the normalized
+metric. Unlike independent training of the blocks,
+every direction in \eqref{eq:gd} uses the same
+current prediction $F$. We write $t$ for accumulated
+normalized time, the sum of the rates used so far.
+An interpolated step uses the same directions as
+at its start and a fraction of its rate.
+
+We give estimates that allow arbitrarily large
+width, where even an initially Gaussian parameter
+can have very large exceptional entries. The
+estimates also specify the order of choices of
+the powers in Theorem~\ref{thm:main}.
+
+\subsection{Bounds up to a fixed elapsed time}
+
+Work on the sample event of Lemma~\ref{lem:block}.
+As long as the empirical loss at each starting
+point is at most two, up to any elapsed time $t$
+we have, also on step segments,
+\begin{equation}\label{eq:growth}
+     N(\beta_i)+\|g_i\|
+            \le C(1+N_i^0+t)^P,\qquad
+                      N_i^0=N(\beta_i^0).
+\end{equation}
+For $g_i$ this bound refers to the starting points.
+Indeed the readout velocity has Euclidean norm
+at most a constant by bounded activations and
+Cauchy--Schwarz. Thus its norm is at most
+$N_i^0+Ct$. Propagate toward the input. The
+gradient with respect to a matrix or bias at a
+hidden layer is bounded by $C$ times one plus
+the readout norm times the product of norms
+of the matrices above that layer. This uses
+$|\phi'|\le1$, bounded activations, and for
+the input matrix the empirical second moment of
+each unit input projection, by duality. In
+particular it needs no factor depending on $d$.
+Integrating or summing in this order proves
+\eqref{eq:growth}.
+
+Given a subset $I$ of blocks, let $F_I$ be their
+sum with divisor $m$ unchanged. Hold the other
+blocks fixed for parameter derivatives. The Jacobian
+$J_I$ of this map into empirical RMS satisfies
+\begin{equation}\label{eq:jac}
+     \|J_I\|_{\op}^2\le C m^{-1}\sum_{i\in I}
+                                     N(\beta_i)^{2P}
+\end{equation}
+by \eqref{eq:der} and Cauchy--Schwarz. In the
+normalized parameter metric the restricted loss
+Hessian is
+\begin{equation}\label{eq:hes}
+     J_I^*J_I+\operatorname{diag}_{i\in I}
+                      \left(\E_n[(F-f)D^2G_{\beta_i}]\right).
+\end{equation}
+In particular if its operator norm along the
+restricted update segment is at most $1/\eta$,
+the restricted step decreases loss by at least
+$\tfrac12\eta m^{-1}\sum_{i\in I}\|g_i\|^2$
+by Taylor's inequality. This step is only a device
+for estimating the full update, which always
+changes every block when the rate is positive.
+
+\paragraph{Exceptional blocks.}
+Suppose the elapsed time considered is at most
+$U$, and $I$ is such that
+\begin{equation}\label{eq:ex}
+          m^{-1}\sum_{i\notin I}(1+N_i^0+U)^{P'}\le e .
+\end{equation}
+For a sufficiently large fixed $P'$ this controls
+every use below of \eqref{eq:growth} on those
+blocks, including squared gradient norms. Thus
+the omitted output is at most $Ce$ pointwise
+and their mean squared movement, with divisor $m$,
+is at most $Ce$. If the restricted update gives
+descent from an empirical loss below two, performing
+the remaining part of the same simultaneous update
+changes that loss by at most $Ce$, since the
+prediction change is bounded by $2Ce$ and $e\le1$.
+Moreover if $N(\beta_i)\le d^\nu$ for $i\in I$
+and the full loss is at most two, then
+\begin{equation}\label{eq:gen}
+                    |L_n-L|\le C(d^{-1/4}+e).
+\end{equation}
+Indeed apply \eqref{eq:unif} to $F_I$ and $F_I^2$
+by averaging the estimates over the good single
+blocks and pairs. It bounds their loss discrepancy
+and hence also their population RMS. Returning
+the omitted blocks costs $Ce$ in either loss.
+No independence between the trained parameters
+and the sample is needed here.
+
+\subsection{Application to the positive schedule}
+
+Take $R,\eta,J$ as in part one of the theorem.
+Here $C_0$ is a sufficiently large fixed constant
+specified in the positive proof. Work up to elapsed
+time $U=C_0 R+1$. Use the good blocks
+$I=\{i:N_i^0\le\log(2d)\}$.
+We may impose \eqref{eq:ex} with $e=d^{-20}$
+with high probability by the Gaussian tail and
+Markov's inequality, since $U$ is polynomial
+in $d$. This uses an average over exceptional
+blocks and is independent of any upper bound
+on their number.
+
+For $i\in I$ all the parameter norms on the
+proposed trajectory, including restricted segments,
+are bounded by $C R^P$ by \eqref{eq:growth} as
+long as the starting losses stay below two. Thus
+on these segments the output is bounded by
+$C R^P$ and the restricted Hessian by $C R^{P''}$
+for a fixed $P''$ by \eqref{eq:der} and
+\eqref{eq:jac}--\eqref{eq:hes}. Choose $B>P''+1$,
+then choose $\kappa>0$ sufficiently small. For
+large $d$ this gives
+\begin{equation}\label{eq:powers}
+     C R^P\le d^\nu,\qquad J\le d^{.1},\qquad
+                       \eta C R^{P''}\le1 .
+\end{equation}
+All these choices use fixed powers independent of
+$C_0$. We may decrease $\kappa$ later.
+Consequently, at every update,
+\begin{equation}\label{eq:decrease}
+      L_n^+\le L_n-\frac{\eta}{2m}\sum_{i\in I}
+                                      \|g_i\|^2+C d^{-20}.
+\end{equation}
+This proves inductively that the empirical losses
+stay below two, by \eqref{eq:init} and
+\eqref{eq:powers}. It also proves \eqref{eq:gen}
+throughout. For any fixed $u>0$ these estimates
+and \eqref{eq:growth} bound the displacement of
+the network in the normalized metric by a fixed
+power of $\log d$, proving the last assertion
+of Proposition~\ref{prop:features}.
+
+\paragraph{If learning makes little progress.}
+For this schedule let $D_i$ be the maximum distance
+of block $i$ from initialization over all updates.
+By Cauchy--Schwarz on the total path length for
+each $i\in I$, \eqref{eq:decrease} gives
+\begin{equation}\label{eq:total}
+        m^{-1}\sum_i D_i^2
+          \le C R\big(L_n(\theta_0)-L_n(\theta_J)+d^{-10}\big)
+                                                        +C d^{-20}.
+\end{equation}
+For the omitted terms use \eqref{eq:ex} with
+$P'$ large enough to bound also the maximum
+distance via \eqref{eq:growth}.
+
+The shared predictions can be estimated using
+this same quantity. At every iterate
+\begin{equation}\label{eq:output}
+           \|F-F_0\|_{2,n}\le
+                           C\left(m^{-1}\sum_i D_i^2\right)^{1/2}.
+\end{equation}
+Indeed for $D_i\le1$, \eqref{eq:der} along a
+segment from initialization bounds the block's
+change by $C (1+N_i^0)^P D_i$. For $D_i>1$
+the same bound follows just by bounded activations
+and a readout change of norm at most $D_i$.
+Average and apply Cauchy--Schwarz using the
+initial moment bounds. The point of this estimate
+is that the constant does not grow with the
+training time.

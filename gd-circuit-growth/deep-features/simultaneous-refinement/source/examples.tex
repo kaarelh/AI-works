@@ -1,0 +1,66 @@
+\section{A sudden fall in the error}
+
+Fix $T$ and take $d=Tk$ independent uniform signs,
+permuted and negated in any hidden way. Take
+$k\equiv3\bmod4$ growing. In each of $T$ blocks
+let $S_j$ be the sum and $Q_j$ the product of the
+$k$ oriented signs. Set $f_{T+1}=1$ and
+\[
+ f_j=\begin{cases}
+             S_j & |S_j|=1,\\
+             Q_j f_{j+1} & |S_j|\ne1,
+       \end{cases}\qquad Y=(1+f_1)/2 .
+\]
+This rule asks for the product of all the bits
+unless some vote is decided by just one. In that
+case stop at the earliest such vote and multiply
+its sign by all the preceding products.
+Use $u=x/(2\sqrt d)$.
+
+\begin{proposition}\label{prop:chain}
+The partition after $j$ steps records exactly
+$S_1,\ldots,S_j$. Both versions of the network learn
+to arbitrary accuracy with $T$ steps and polynomial
+fitting, while after $t<T$ steps the MSE after fitting can be made arbitrarily close to $(1-p_k)^t/4=1/4-o(1)$, where $p_k=\Pr(|S_j|=1)$.
+\end{proposition}
+
+\begin{proof}
+Each $f_j$ through $j=T$ is balanced by symmetry
+of the signs in block $j$. Its correlation with
+each bit of that block is $p_k/k$ for $j<T$,
+by multiplying by $S_j$, taking expectations and
+using the zero mean of $f_{j+1}$. At $j=T$ it
+is $2p_k/k$, because the full product has zero
+singleton coefficients and equals $-S_j$ on
+$|S_j|=1$. Correlations with later bits vanish
+by the zero mean of $Q_j\I_{\{|S_j|\ne1\}}$.
+
+On each part specifying the first $j-1$ sums,
+the correlations of the label with input bits
+depend only on the block in oriented coordinates.
+Only blocks through $j$ can contribute. The score
+from the part with all preceding sums equal to
+three has a coefficient of absolute value at least
+$\Pr(S_1=3)^{j-1}p_k/(8dk)$ on $S_j$.
+Those earlier products are fixed signs and the
+rule has yet to stop. This coefficient is inverse
+polynomial by the central binomial estimate.
+The score is evaluated on all inputs.
+This proves the partition claim, with at most
+$(k+1)^T$ parts. Permutations within known blocks
+and signed permutations on all unknown blocks
+give the required symmetry for \eqref{eq:closure}.
+Until all blocks are revealed the conditional variance
+is $1/4$ precisely when none of the known blocks
+has stopped the rule.
+\end{proof}
+
+The same example gives a comparison of depths for a
+network with a side connection at each layer~\cite{depth}.
+Here even two hidden layers suffice for any fixed
+number of refinement steps. A different
+criterion for small elapsed time with Gaussian fan-in
+initialization uses polynomial expressions in repeatedly
+projected moments~\cite{short}. Here individual score
+gaps can shrink with dimension and separate a growing
+number of parts.

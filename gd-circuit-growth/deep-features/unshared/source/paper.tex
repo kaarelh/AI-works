@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning an unshared Boolean tree by aligning the layers of a neural network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\title{Learning an unshared Boolean tree by\\aligning the layers of a neural network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that three full-batch steps of gradient descent
+on squared loss learn a signed recursive majority tree from
+its final labels alone. The learner is a locally connected
+tanh network of depth $L=\log_3 d$, with independent Gaussian
+weights in fan-in coordinates. It has full channel mixing,
+no spatial weight sharing and no connections that bypass
+a level. The grouping of the $d$ input bits is known.
+Signs can vary arbitrarily across the tree. All parameters
+train at every step with a common rate, varying by step.
+The sample threshold for this learner is
+$\Theta(4^L\log d)$, independent of width above a polynomial
+threshold. At high sample size the network gets every sign
+right on the whole cube. At low sample size its test mean
+squared error stays at least $1-o(1)$ through any fixed
+number of steps.
+
+The first step correlates the forward and backward vectors
+at every node. A larger second step turns this weak alignment
+into reliable threshold decisions in every hidden layer.
+The third fits a linear readout. Skipping the first step
+leaves test mean squared error at least $1-o(1)$ through
+polynomially many steps even with unlimited examples. For general targets, a circuit of linear thresholds
+constructed from the individual bit correlations characterizes
+the learned prediction under a margin condition. The proof uses
+small inputs, strong saturation and large polynomial resources.
+\end{abstract}
+
+\section{Why neighboring features must agree}
+
+Take $d=3^L$ independent fair signs. Repeatedly group the
+bits into triples and take the majority of each triple, until
+one bit remains. At every node allow a different unknown
+choice of signs on its three inputs. The final result is
+the label. The learner is told the groups but none of the signs
+or intermediate values.
+
+The correlations of the individual bits with the final label
+are small but informative. Each correlation has magnitude
+$2^{-L}$ and its sign is the product of the unknown signs
+along the path. Because majority is odd, we can move all
+negations to the leaves. Thus a direct algorithm could
+estimate the signs of the correlations and evaluate the
+tree. Can backpropagation learn the gates without being
+given this procedure?
+
+A difficulty appears already one level above the leaves.
+Suppose one part of the network learns the right computation
+in each of three neighboring groups, each up to a random sign.
+The next layer still needs to know which signs to use in
+its vote. Otherwise even an arbitrarily wide network can
+discard most of the label information.
+We show how a gradient step that by itself predicts almost
+zero can resolve this ambiguity throughout the tree. We also
+calculate what goes wrong if this step is omitted.
+
+\subsection{A locally connected network}\label{sec:setup}
+
+Use a complete $q$-ary tree of height $L$ with $d=q^L$
+leaves, with $q\ge2$ fixed. Write $\ch(v)$ for the children of
+an internal node $v$. A leaf $i$ has dimension $m_i=1$ and
+output $H_i=s X_i$. Every internal node $v$ has dimension
+$m_v=m$ and output
+\begin{equation}\label{eq:model}
+ H_v=\tanh\left(\sum_{u\in\ch(v)}
+             \frac{V_{vu}}{\sqrt{q m_u}} H_u\right),\qquad
+             F(X)=\frac1m a^\top H_{\rm root} .
+\end{equation}
+The activation acts coordinatewise. Each $V_{vu}$ is an
+$m\times m_u$ matrix, with independent standard Gaussian
+entries at initialization, independently across all edges.
+The readout $a$ also has independent standard Gaussian entries,
+independent of these matrices. There are no biases, skip
+connections or shared weights. We call the $m$ components at
+a node channels. The learner observes only input-output pairs
+$(X,Y)$, and we write $\E_n$ for the empirical average on
+$n$ independent pairs.
+
+Take full-batch gradient steps on
+$\E_n[(F(X)-Y)^2/2]$ in the displayed parameters $V,a$.
+At each step update every parameter simultaneously. Take
+the input scale and step sizes
+\begin{equation}\label{eq:rates}
+         s=m^{-3},\qquad
+         \eta_1=m^{31/8},\qquad \eta_2=m^9,\qquad
+         \eta_k=m\quad(k\ge3).
+\end{equation}
+These are fixed in advance. The small input scale makes the
+first gradients close to those of a linear network. The
+second step has a large enough effect to saturate the
+hidden units, and can give a very large prediction. There
+is no requirement of monotone decrease in loss.
+
+\begin{theorem}[Recursive majority]\label{thm:majority}
+Take $q=3$, and let $f$ be any signed recursive majority on
+the given tree. Let $X$ be uniform on the cube and $Y=f(X)$.
+For some absolute constants $C,K,c>0$, as $d\to\infty$
+at any width $m\ge d^K$ the following assertions hold
+with probability tending to one.
+\begin{enumerate}
+\item If $n\ge C4^L\log d$, after step two every hidden
+channel computes its node's majority tree up to a channel
+sign and a uniformly vanishing error over the whole cube.
+After step three, $\max_x|F(x)-f(x)|=o(1)$, in particular
+all the predicted signs are correct. Both conclusions
+persist through any prescribed polynomial number of steps
+in $m$.
+\item If $n\le c4^L\log d$, the test mean squared error
+is at least $1-o(1)$ at every step through any fixed number
+of updates. For odd $n$ the bound holds through any prescribed
+polynomial number of updates in $m$.
+\item At $n\ge C4^L\log d$, omit the first step and use
+$\eta_2$ followed by the later rates directly from initialization.
+Then test mean squared error is at least $1-o(1)$ through
+any prescribed polynomial number of updates in $m$.
+\item If in addition $m$ is polynomially bounded in $d$,
+the best test mean squared error in the affine linearization
+at initialization is at least $1-o(1)$, with no bound on
+the coefficients.
+\end{enumerate}
+\end{theorem}
+
+Our conclusion is about the specified learning rule.
+The exponents in the width bound and the rates are generous.
+The threshold for sample size does not bound the performance
+of every algorithm. For example the class of target functions
+has at most $2^d$ members after absorbing signs into the leaves,
+so a consistent search needs only $O(d)$ examples at fixed
+test accuracy. Here $4^L=d^{\log_3 4}$ and the network learns
+even the full truth table above threshold.
+
+\subsection{A criterion for arbitrary target functions}\label{sec:criterion}
+
+Let $X$ and $Y$ be any jointly distributed input and label
+signs. For a vector $z\in[-1,1]^d$, put
+\[
+             E_v(z)=\sum_{i\in\leaf(v)} z_i^2
+\]
+at each node. Define a Boolean circuit $G(z)$ with leaves
+$X_i$. Its gates have two kinds of coefficients:
+\begin{equation}\label{eq:circuit}
+ G_v(z)=\sgn\left(\sum_{u\in\ch(v)}w_{vu}(z) G_u(z)\right),
+ \qquad
+ w_{vu}(z)=
+ \begin{cases}
+       z_u & \text{if $u$ is a leaf},\\
+       E_u(z) & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Use $G(z)$ for the output at the root. Write
+$\Delta(z)$ for the minimum absolute value of the weighted
+sum in \eqref{eq:circuit} over all internal nodes and all
+choices of signs for their $q$ children.
+We use this rule at the empirical and population bit
+correlations
+\[
+                  \hat\mu=\E_n[Y X],\qquad \mu=\E[Y X].
+\]
+These are uncentered correlations.
+
+\begin{theorem}[Circuit selected by the gradient]\label{thm:criterion}
+Fix $q$ and $B>0$. For some constant $K=K(q,B)$ at every
+width $m\ge d^K$, conditional on any sample for which
+$\Delta(\hat\mu)\ge d^{-B}$, with high probability over the
+initialization:
+\begin{enumerate}
+\item At step two and thereafter each hidden channel at
+$v$ computes $G_v(\hat\mu)$ up to a sign and uniformly
+vanishing error on the cube.
+\item Starting at step three the predictor is uniformly
+within $o(1)$ of
+\begin{equation}\label{eq:output}
+               \E_n[Y G(\hat\mu)]\,G(\hat\mu).
+\end{equation}
+\end{enumerate}
+Both conclusions hold through any prescribed polynomial
+number of updates in $m$. The initial prediction and the
+prediction after the first step are uniformly $o(1)$.
+\end{theorem}
+
+In particular, suppose $\Delta(\mu)\ge d^{-B}$ and
+$n\ge C_q d^{2+2B}\log d$ for a sufficiently large
+constant $C_q$. With high probability all $\hat\mu_i$ are
+within $d^{-B}/(8qd)$ of $\mu_i$, by Hoeffding and a union
+bound. All gates then have the same signs as the population
+gates, with at least half the margin. By concentration of
+the remaining empirical mean the test MSE from step three
+is
+\begin{equation}\label{eq:criterion}
+                1-\big(\E[Y G(\mu)]\big)^2+o(1).
+\end{equation}
+Thus strong learning in this regime is equivalent to
+vanishing disagreement of the labels with the circuit or
+its negative. This is a statement about the prediction
+after the three indicated steps. It makes no claim about the
+second step alone as a possible stopping rule. The general
+sample bound here is deliberately loose. The sharper bound in
+Theorem~\ref{thm:majority} will use relative errors instead.
+
+\input{alignment}
+\input{transfer}
+\input{majority}
+\end{document}

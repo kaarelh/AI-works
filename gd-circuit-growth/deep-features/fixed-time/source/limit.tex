@@ -1,0 +1,152 @@
+\section{Data laws and Gaussian trajectories}\label{sec:limit}
+
+\subsection{A compact set of data laws}
+
+Enlarge the trees \emph{for subsequence extraction only} by
+allowing root exponents $b=0,1,2,\ldots$ recursively.
+Call trees with marks zero and one ordinary.
+The joint laws of $Y$ and all the enlarged tree values have
+a compact set $\vl$ of subsequential limits as $d\to\infty$.
+Along any weakly convergent subsequence all fixed joint
+moments converge. Indeed each fixed tree has uniformly
+subgaussian tails, by induction using H\"older and
+$\|\Pi_d u\|_p\le C\sqrt p\|u\|_2$ for $p\ge2$. This
+gives tightness in the countable product and uniform
+integrability of each monomial.
+
+Fix $\nu\in\vl$. Use the probability space of its coordinates
+as data space $\Omega$ with expectation $\E_x$. On monomials
+$Y^b$ times a forest, projection gives the corresponding
+enlarged tree. This defines a limiting orthogonal projection
+$\Pi$ on $\LL(\Omega)$ by passing identities of inner products
+to the limit and using density. Throughout,
+\begin{equation}\label{eq:projection}
+             \|\Pi u\|_p\le C\sqrt p\,\|u\|_2,\qquad p\ge2 .
+\end{equation}
+The range elements are called affine statistics. The
+density argument works for any countable sublist of
+subgaussian statistics and any finite $p\ge2$. A dual test
+annihilating polynomials also annihilates exponentials of
+imaginary linear combinations, by exponential integrability
+and H\"older. Fourier uniqueness on finite lists and density
+of cylinder functions give the result. In particular if
+$\T$ is the completed sigma field of all ordinary trees,
+then
+\begin{equation}\label{eq:dist}
+        R_*=\max_{\nu\in\vl}\dist_{\LL(\nu)}(Y,\LL(\T)).
+\end{equation}
+Indeed for fixed $q,L$ the bounded polynomial approximation
+error in \eqref{eq:criterion} is continuous in the moments
+by compactness of the coefficient ball. Its limsup is the
+maximum on $\vl$. Increase $q,L$ together and use nested
+compact superlevel sets to interchange the decreasing limit
+and the maximum. Polynomial density finishes the argument.
+For every $g\in L^2(\T)$ we have $\Pi g,\Pi(Yg)\in L^2(\T)$
+by approximating $g$ by ordinary forests.
+
+\subsection{The fixed-mesh equations}
+
+We use the Gaussian construction of~\cite{fan,direct}.
+Each layer has a probability space for a representative
+neuron. Its independent standard Gaussian coordinates are
+of two kinds. Persistent coordinates include the initial
+bias, initial readout on the last layer and lists for matrix
+responses. The input noises have positive integer weights,
+including a weight-one coordinate $Z_0$ on layer one and
+lists for matrix responses. Use $\E_j$ for the full neuron
+average on layer $j$ and a bar for averaging just the input
+noise. All neuron spaces are independent of the data.
+
+In neuron $\LL$ take the weighted Hermite degrees in input
+noise, leaving arbitrary persistent coefficients. A Hermite
+factor of order $a$ on a noise of weight $b$ contributes
+$ab$ to the degree. We need the three orthogonal projections
+\[
+        P_0 u=\bar u,\qquad
+        P_1 u=\text{the part linear in weight-one noises},
+        \qquad P_{\ge2}=I-P_0-P_1 .
+\]
+The separate degrees enter the Gaussian construction from
+correlated copies of the auxiliary input noise in~\cite{fan}.
+
+On a grid with spacing $\Delta$ in $[0,\tau]$ and endpoint
+$\tau$, start at $z_1=b_1^0+Z_0$ with independent initial
+standard normal $a^0,b_j^0$ and zero learned mixing
+operators $D_j$. At each grid point form
+\begin{align}
+  h_j&=\phi(z_j),\qquad
+  z_j=G_j h_{j-1}+D_j\bar h_{j-1}+b_j\quad (j\ge2),
+       \qquad F=\E_H[a h_H],\qquad r=Y-F,\nonumber\\
+  d_H&=a,\qquad k_j=\phi'(z_j)d_j,\qquad
+    d_{j-1}=G_j^\leftarrow k_j+D_j^*\bar k_j
+                          \quad(j\ge2).                  \label{eq:fields}
+\end{align}
+The operators $G_j,G_j^\leftarrow$ implement queries
+to the initial Gaussian mixing matrices, in forward then
+reverse order. Until the endpoint apply the simultaneous
+updates
+\begin{align}
+   z_1^+&=z_1+\Delta\{\Pi(r\bar k_1)+P_1\E_x[r k_1]\},
+       &a^+&=a+\Delta\,\E_x[r\bar h_H],\nonumber\\
+   b_j^+&=b_j+\Delta\,\E_x[r\bar k_j],
+       &D_j^+&=D_j+\Delta\,\E_x[(r\bar k_j)\otimes\bar h_{j-1}]
+                            \quad (j\ge2).                \label{eq:updates}
+\end{align}
+Here $u\otimes v$ sends $w$ to $u\langle v,w\rangle$
+on the persistent neuron spaces. The term with $P_1$
+accounts for training the random initial input projections.
+The results we use relating these equations to finite arrays
+are collected in Section~\ref{sec:transfer}.
+
+\paragraph{The common Gaussian operators.}
+In each weighted degree a query supplies the closed neuron
+span of contractions of a field against data tests. In
+each direction retain the old response on earlier columns.
+On the orthogonal increment of the query span the response
+is $C^*+J$, where $C$ is the known opposite response on
+earlier opposite columns and $J$ sends an orthonormal basis
+to fresh independent standard Gaussians of the destination
+layer. Degree zero uses persistent variables and degree $i>0$
+uses input noises of weight $i$. This is the construction
+of~\cite{fan}. For our analysis place entire meshes one after
+another in a countable list, restarting the parameters each
+time with the same initialization. Retain all Gaussian
+queries in chronological order. In particular all meshes
+live on one set of neuron spaces.
+
+Collect the isometries on successive increments and degrees
+for one direction into $J$, and similarly use $J'$ in the
+opposite direction. On the closed span of the queried
+columns the response is
+\begin{equation}\label{eq:Gaussian}
+                            J+(J')^* .
+\end{equation}
+Indeed on a new increment the memory parts of earlier
+opposite responses lie in old same-direction columns so
+give zero. Future opposite Gaussians are orthogonal to
+the current query by independence. This proves the identity
+on each increment and hence by extension, as
+in~\cite{direct}. Both directions have norm at most two
+and are adjoint in pairings on queried columns. Write
+$J_j,J_j^\leftarrow$ for the isometries on the two
+directions of the edge into layer $j$.
+
+\paragraph{Basic bounds.}
+Constants below may depend on $H,b_*$, independently of
+the law, mesh and common Gaussian construction. We decrease
+$\tau_*$ finitely many times. On all grids with
+$\tau\le\tau_*$ the readout RMS, bias RMS for $j\ge2$,
+and Hilbert--Schmidt norms of $D_j$ are bounded. In fact,
+while these remain within fixed larger bounds than their
+initial values, all $d_j,k_j$ have bounded neuron RMS
+\emph{at every data point} up to null sets, by
+\eqref{eq:Gaussian} and $|\phi|,|\phi'|\le1$.
+Hence $r$ is bounded and the increments per unit time of
+the indicated parameters are bounded by \eqref{eq:updates}.
+The same holds for $z_1$ in joint RMS. Summation prevents
+exit for sufficiently small $\tau_*$. Finally, all fields
+in \eqref{eq:fields} except $r$ depend on the data only
+through $\T$, by induction using the closure after
+\eqref{eq:dist}. The operators on neuron variables preserve
+this measurability, even in a common calculation over many
+meshes.

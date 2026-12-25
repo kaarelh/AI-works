@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a deep network remembers the inputs it will need later},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\sk}{\mathfrak s}
+\newcommand{\ra}{\mathfrak r}
+\newcommand{\avip}[2]{\langle #1,#2\rangle_{\rm av}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\dif}{\operatorname{dist}}
+\newcommand{\sgs}{\operatorname{sgn}}
+\title{How a deep network remembers\\the inputs it will need later}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study gradient descent on squared loss in a fully
+connected network of equal-width leaky ReLU layers.
+There are no skip connections. Suppose a first hidden
+layer learns a sum of unknown input bits, and only
+after learning that sum can the network detect a
+second sum on a different set of bits. How can
+later layers still use those bits?
+
+We give conditions under which the network learns a
+sequence of partitions, one per feature update.
+Within each part, inner products of the remaining
+fluctuations of the hidden vectors still reproduce
+the original input inner products after centering
+and rescaling. These fluctuations let each later
+layer collect new label correlations within the
+parts discovered so far. We prove this for any
+fixed number of stages with polynomial width,
+sample size and training time.
+
+On a family of Boolean examples all the feature
+updates together give arbitrarily small test error.
+Omitting any one of them leaves the mean squared
+error at the level of the constant predictor.
+All weights start as independent centered Gaussians
+and train on one sample. The result uses small
+initial scales, a fixed activation offset and large
+steps emphasizing successive layers.
+\end{abstract}
+
+\section{A puzzle about depth}
+
+Imagine trying to learn several sums of input bits.
+The first sum has a small correlation with the label.
+Knowing its value, one can see a correlation with a
+second sum. Knowing both reveals a third, and so on.
+The final answer depends on all of them. If every
+layer can read the original bits, a natural strategy
+is to learn one sum per layer using the preceding
+ones to decide how to interpret the next correlation.
+In an ordinary chain of layers the original bits are
+available only to the first layer.
+
+We show how this strategy can work in a dense chain.
+The hidden vectors at the first stage are nearly
+constant on the sets specified by the first sum. The
+small variation left inside those sets is structured.
+After subtracting the mean on each set, the Gram
+matrix of this variation is approximately the Gram
+matrix of the centered raw inputs, times a small
+scalar. The next gradient can therefore act on
+the raw inputs at a lower scale. The same description
+holds again after the second sum is found.
+
+\subsection{A family with a sharp transition}\label{sec:example}
+
+Fix $H\ge2$. Take $H$ groups, each containing $k$
+data bits and $b=\lceil\log_2 k\rceil$ control bits,
+and another $k$ unused bits. Here $k$ is even and
+tends to infinity, and $d=H(k+b)+k$. The inputs are
+independent uniform signs. All positions and signs
+can be changed by any fixed hidden signed permutation.
+
+Let $S_i$ and $C_i$ be the sums of the data and the
+control bits of group $i$, respectively, and let
+$P_i$ be the product of the data bits. Starting
+with $T_{H+1}=1$, define
+\begin{equation}\label{eq:task}
+ T_i=\begin{cases}
+          +1 & C_i=b,\ S_i\ge-2 ,\\
+          -1 & C_i=b,\ S_i<-2 ,\\
+          P_i T_{i+1} & C_i\ne b ,
+       \end{cases}
+       \qquad Y=(1+T_1)/2 .
+\end{equation}
+Usually the label asks for parity over all the data
+bits. Occasionally all the controls of a group are
+positive and the rule stops at a shifted majority
+there. These exceptions have total probability
+$O_H(1/k)$ and are important. The network only sees
+the final label.
+
+\begin{theorem}\label{thm:ex}
+For any fixed $H$ and any requested power $A>0$,
+the network and schedule of Section~\ref{sec:model}
+have these properties on \eqref{eq:task}.
+\begin{enumerate}
+\item After $H$ feature steps followed by a predetermined
+polynomial number of readout steps, population MSE
+is at most $d^{-A}$. After step $j\le H$ the vectors
+in hidden layer $j$ distinguish all the sums
+$S_i,C_i$ for $i\le j$ at inverse-polynomial resolution.
+\item Omit any nonempty subset of the feature steps.
+Population MSE is at least $1/4-o(1)$ immediately
+after the remaining steps and throughout any prescribed
+polynomial readout phase. The same lower bound
+holds even for arbitrary polynomial RMS readouts
+on the final hidden layer just after the remaining
+feature steps.
+\end{enumerate}
+Both conclusions hold with probability at least
+$1-d^{-A}$ for all sufficiently large $d$, at
+\emph{all} widths and sample sizes above polynomial
+thresholds in $d$. For a prescribed polynomial
+deadline or norm bound the thresholds may depend
+on the polynomial.
+\end{theorem}
+
+Thus each of the first $H$ layers can be essential
+under this training rule. This is a comparison between
+learning procedures. The target itself is a function
+of a bounded number of sums and has a shallow
+representation. For example, pack the sums as digits
+of an integer in a base larger than $2d+1$, then
+interpolate the label by a linear spline. At fixed $H$
+there are polynomially many possible integers. What
+gradient descent has to discover here is \emph{which}
+sums matter.
+
+\input{model}
+\input{criterion}
+\input{recursion}
+\input{separation}
+\input{induction}
+\input{approximation}
+\input{transfer}
+\input{conclusion}
+\begin{thebibliography}{9}
+\bibitem{sum}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What each hidden layer learns from conditional correlations}.
+Research manuscript.
+\bibitem{chain}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Uncovering a chain of hidden parities one layer at a time}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

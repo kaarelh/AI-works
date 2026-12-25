@@ -1,0 +1,67 @@
+\section{A lower bound with one hidden layer}
+
+Let $P_*=\prod_{j=1}^T P_j$. It differs from
+$f_1$ on a set of measure at most $Tp_k$. For
+a predictor
+\[
+           h(x)=b+\sum_i a_i\psi_i(w_i^\top x),
+       \qquad V=\sum_i |a_i|\TV(\psi_i)
+\]
+use total variation on the ordered arguments
+actually attained on the cube. We prove
+\[
+        \|Y-h\|_2\ \ge\ \frac12-Tp_k-(d+1)e^{-c_1 d}V
+\]
+whenever at least a fixed positive fraction of
+the votes are not signed bit products.
+
+For each such vote select one input bit so that
+its two sections on the remaining bits are not
+proportional. Otherwise in every coordinate the
+two sections would agree or be negatives of one
+another. Moving from an initial vertex along
+cube edges would give a signed product. Put the
+selected bits in a vector $A$ and all other input
+bits in $B$. For a selected bit the two possible
+sign-valued sections on the remaining bits have
+inner product of magnitude at most $1-c_q$ by
+the arity bound. The corresponding operator from
+a function $v$ on the selected bit to the conditional
+correlation $\E_A[v(A)g(A,B)]$ therefore has squared
+$L^2$ operator norm at most $1-c_q/2$, by its
+two-by-two Gram matrix. Tensor these operators
+over disjoint votes, including the multiplicative
+signs on $B$ from the other votes. With linearly
+many selected bits we get
+\[
+             \E_B|\E_A[v(A)P_*(A,B)]|^2
+                                  \le e^{-2c_1d}\E_A v^2 .
+\]
+
+A ridge threshold, at each fixed $B$, is the
+indicator of a prefix in one ordering of the
+values of $A$, sorting by the linear score on $A$.
+Decompose that prefix into dyadic intervals, at
+most one per scale. For a fixed scale the
+absolute correlation is at most
+\[
+        \left(\sum_I\E_B|\E_A[\I_I P_*]|^2\right)^{1/2}
+                                   \le e^{-c_1d}
+\]
+by Cauchy--Schwarz, summing over the disjoint
+intervals of that scale. There are at most $d+1$
+scales. Write each $\psi_i$ on its attained inputs
+as a constant and thresholds with coefficients
+given by successive jumps. Testing $Y-h$ against
+$P_*$ proves the result since $\E P_*=0$.
+For a leaky ReLU the variation is at most
+$2\|w_i\|_1$, proving the width claim.
+
+\paragraph{What the result leaves open.}
+The proof does not reconstruct a list of the
+hidden gates. The network learns statistics sufficient
+for the output. It would be useful to know when
+similar learning occurs without small initialization
+of the second matrix, and for deeper sequences
+where the number of conditional steps grows with
+input dimension.

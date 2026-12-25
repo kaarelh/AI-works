@@ -1,0 +1,115 @@
+\section{Why the learned matrix remains effective}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Work in the auxiliary network on the high probability
+events of Lemmas~\ref{lem:noise} and~\ref{lem:fixed}.
+Put $s_B=\exp(-\sqrt{\log B})$ and
+\[
+                r=g-Pa,\qquad E=\|r\|_\pi .
+\]
+At time $S$, $E$ and the norms $\|a\|_m,\|V\|_{\op}$
+are bounded by a constant $C_0\ge2$ depending only on $k$
+by \eqref{eq:C}. Write $P_S$ for \eqref{eq:P} at that
+time. We will keep $P$ near $P_S$ while training all
+the arrays further.
+
+Let $K\ge 2 C_0$ be a constant to be chosen.
+Suppose $\|a\|_m,\|V\|_{\op}\le K$ and
+$\|P-P_S\|_{\op}\le\sqrt{\lambda}/4$.
+Then $P P^*\succeq(\lambda/2)I$, since for each unit
+vector $u$ in the cell space,
+$\|P^*u\|_m\ge\sqrt{\lambda}-\sqrt{\lambda}/4$.
+The readout increment satisfies
+\begin{equation}\label{eq:read}
+       \|\Delta a-\eta P^*r\|_m\le\eta s_B.
+\end{equation}
+Indeed the conditional variance from $Y-g$ contributes
+zero, since the features are cell functions at every
+fixed $Z$. The remaining error is bounded by the noise
+standard deviation of $F_{\rm aux}$ using $\|H\|_m\le1$.
+
+For the hidden updates we claim
+\begin{equation}\label{eq:hid}
+  \|\Delta P\|_{\op}+\|\Delta V\|_{\op}
+                      \le C(K)\rho(E+s_B).
+\end{equation}
+For $V,c,v,b$ we may use $g-F_{\rm aux}$ in place
+of $Y-F_{\rm aux}$ in the population gradients.
+Its joint RMS is at most $E+s_B$.
+The backward signals $k_i$ have row RMS bounded by
+$C(K)$ at every example. Cauchy--Schwarz therefore
+bounds each bias change in row RMS and $\Delta V$
+in Hilbert--Schmidt norm by the right-hand side of
+\eqref{eq:hid}. For $\Delta v$ use Bessel's inequality
+against the independent standard coordinates of $Z$
+on each row, giving the same bound in row RMS.
+In the $u$ update there is one additional point to check.
+Replacing $Y$ by $g$ there need not preserve
+$\E[YX\mid C]$. In fact at the \emph{final} cells their
+difference vanishes. To see this put
+\[
+      d_C=\E[x(Y-g(C))\mid C]=v_C-g(C)u_C .
+\]
+Since $d_C$ is in $L$ restricted to the relevant bits,
+$x^\top d_C$ is constant on $C$. Consequently
+\[
+       \|d_C\|_2^2=
+       \E[(x^\top d_C)(Y-g(C))\mid C]=0 .
+\]
+The remaining coordinates are irrelevant. Hence we
+can use $g$ in this update as well, and Bessel on
+the independent signs bounds $\Delta u$ in row RMS.
+The joint RMS change of $z$ is thus at most
+$C(K)\rho(E+s_B)$ since $X,Z$ have identity covariance
+and are independent. Propagate by the Lipschitz
+activation and the matrix norm bound, using the updated
+$h$ in the term involving $\Delta V$. This gives the same
+bound for $H$ in joint RMS and proves \eqref{eq:hid}
+by conditional averaging.
+
+The new residual is
+\[
+ r^+=(I-\eta P P^*)r
+      -P(\Delta a-\eta P^*r)-(\Delta P)(a+\Delta a).
+\]
+Since $\|P\|_{\op}\le1$ and $\eta\le1$,
+\eqref{eq:read}--\eqref{eq:hid} give
+\[
+      E^+\le (1-\eta\lambda/2)E+\eta s_B
+                              +C'(K)\rho(E+s_B).
+\]
+Choose $\rho$ small enough, after fixing $K$, to give
+\begin{equation}\label{eq:contract}
+            E^+\le (1-\eta\lambda/4)E+2\eta s_B.
+\end{equation}
+For any time interval on which these estimates hold
+beginning at $S$, summing yields
+$\sum(E+s_B)\le C_1$ through $J$, where
+$C_1$ depends only on $C_0,\eta,\lambda$ because
+$J s_B=o(1)$. In particular $C_1$ is independent of
+$K,\rho$. By \eqref{eq:read} the total readout change
+is at most $\eta C_1$. We may therefore take
+$K=2(C_0+\eta C_1+1)$, then choose $\rho>0$ small
+enough for \eqref{eq:contract} and
+$C(K)\rho C_1<\min(1,\sqrt{\lambda}/4)$.
+This maintains all the assumed bounds by induction.
+
+Finally, $E$ at time $J$ is at most
+$C_0(1-\eta\lambda/4)^{J-S}+8s_B/\lambda$.
+By \eqref{eq:orth} and Lemma~\ref{lem:noise},
+the auxiliary test MSE is at most $R^2+E^2+s_B^2$.
+Use \eqref{eq:comp} to finish the upper bound.
+\end{proof}
+
+\paragraph{Limits of the argument.}
+The horizon comes from repeatedly taking fractional
+powers in the finite-network and noise estimates.
+An interval long enough for these errors to accumulate
+to order one could permit different behavior.
+The fixed hidden rate in the second stage can be very
+small, though it is strictly positive and independent
+of accuracy. Its choice uses existence of a smallest
+positive eigenvalue for finitely many limiting matrices.
+We give no useful numerical bound on that eigenvalue.
+A common constant rate throughout the entire run and
+the behavior over polynomially many steps remain open.

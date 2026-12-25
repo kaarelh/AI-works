@@ -1,0 +1,217 @@
+\section{What the transpose contributes}\label{sec:mem}
+
+A matrix acts on the neuron variable. Viewed at one
+representative neuron, the second term in \eqref{eq:memory}
+has a different description. It acts by deterministic
+linear maps on the data argument of the signals that
+this neuron supplied in the opposite direction. We give
+the description and identify the first nonzero diagonal
+in Taylor order. This is needed because we will vary the
+persistent Gaussian coordinates of a single neuron.
+
+\begin{lemma}\label{lem:memory}
+In the Taylor calculation one can write for $2\le j\le H$
+\begin{align}
+        z_j&=b_j^0+J_j h_{j-1}+S_j k_j,\nonumber\\
+        d_{j-1}&=J_j^\leftarrow k_j+R_j h_{j-1},
+             \qquad d_H=a^0+R_{H+1}h_H .             \label{eq:SR}
+\end{align}
+Here $S_j,R_j$ are strictly lower triangular in coefficient
+order. Each block is a sum of operators on $\sks$ applied
+separately to the three bands of the indicated input.
+They are deterministic and use the data law only through
+operations in $\sks$. For the block of row $i+1$, column
+$i$, the operator on each band has the form
+\begin{equation}\label{eq:band}
+      U+\frac{V}{i+1},\qquad
+      Vw=c_1\Pi(Yw)+c_2\E_x[Yw].
+\end{equation}
+Here $U,V$ are independent of $i$ and the constants
+$c_1,c_2$ are independent of the law. They may differ
+between layers, directions and bands.
+
+All row coefficients in the finite Taylor calculation
+have finite moments of every order. At a fixed neuron
+one may vary its initial persistent parameters and
+its incoming pure persistent Gaussian fields $P_0 J q$.
+The resulting coefficients are smooth in these finitely
+many real parameters, also after averaging input noise.
+\end{lemma}
+
+\begin{proof}
+First consider the trained matrices. For instance the
+term $D_j\bar h_{j-1}$ at time $t$ is
+\[
+   \int_0^t \E_y\left[
+     r(s,y)\bar k_j(s,y)
+     \left\langle\bar h_{j-1}(s,y),\bar h_{j-1}(t,x)
+                                  \right\rangle_{j-1}\right] ds ,
+\]
+where $\E_y$ is on an independent copy of the data and
+the inner product is over the neuron variables of layer
+$j-1$. This is a deterministic data operator on the
+persistent part of $k_j$. Its first subdiagonal is a
+constant times $\E_y[Yw]/(i+1)$, since at initialization
+the fields in the inner product have no data dependence.
+The transpose uses the analogous kernel of $k_j(s,y)$
+and $k_j(t,x)$ on $\bar h_{j-1}(s,y)$. Bias and
+readout increments have the same form without the kernel.
+In all these formulas, varying one representative neuron's
+coordinates leaves the deterministic expectations over
+entire neuron laws unchanged.
+
+\paragraph{Gaussian terms.}
+We recall the differentiation argument of~\cite{direct}
+in the present setting. In a call on $q$ let $e$ be a
+basis vector of a prior opposite query increment in
+weighted degree $a$, and $J'e$ its Gaussian at the neuron
+of $q$. The coefficient of the adjoint term in
+\eqref{eq:memory} against $e$ is
+$\E_{\rm neuron}[(J'e)q]$. By Gaussian integration by parts
+this is the neuron expectation of the derivative in that
+coordinate. Its action on an earlier incoming pure field
+$J'p$ is translation by the deterministic data direction
+$\langle e,p\rangle_{\rm neuron}$. This is zero for
+queries before $e$ was created. Other independent pure
+fields and initial coordinates do not change.
+
+Differentiate the row equations, using the usual product
+and chain rules. For a persistent Gaussian the derivative
+commutes with noise projections. For a positive-weight
+coordinate it obeys
+\begin{equation}\label{eq:diffband}
+     \partial P_0 w=0,\qquad
+     \partial P_1w=\ind_{\{a=1\}}P_0\partial w .
+\end{equation}
+The second identity follows by integration by parts in
+the chosen coordinate when it occurs in the degree-one
+list. The other band uses subtraction. Consequently the
+expected derivative is a sum of deterministic data
+operators on the directions $\langle e,p\rangle$,
+linear in them and depending on the degree only through
+its band. Equivalently, for each earlier opposite
+query $p$ take the expected derivative with respect
+to its incoming pure field alone, supplying any deterministic
+direction $w$ at its coefficient order and using the
+indicated projection rules. Apply this operator to the
+corresponding band of $p$. Summing over queries and bands
+gives precisely the adjoint term. Indeed it lies in
+the opposite column space and agrees on its basis vectors.
+This reasoning is valid on the simultaneous coefficient
+queries of Section~\ref{sec:jets}, since it holds before
+any specialization in $(\nu,x)$. The deterministic data
+maps act on each finite expansion and therefore commute
+with the neuron inner products.
+
+Here and below the derivatives with respect to separate
+fields are linear maps obtained by the displayed rules.
+A supplied direction need not belong to the Gaussian
+support. It is only for interpreting actual variations
+of a neuron that we require the direction to be in that
+support.
+
+\paragraph{Moments and differentiation.}
+These claims can be proved in order of calls. For each
+row coefficient of an incoming $Jp$, the direct sum
+over the degrees is Gaussian, since it is a square
+summable linear combination of independent Gaussians.
+Thus all moments exist. Each previously obtained adjoint
+or trained term uses finite data expansions and the three
+band projections. The latter are bounded on all $L^r$
+for $2\le r<\infty$, by conditional Jensen for $P_0$
+and by the Gaussian moment formula and conditional
+$L^2$ contraction for $P_1$. Products, bounded derivatives
+of tanh and H\"older give all the moments for subsequent
+coefficients. In the derivative calculation a shift
+of one Gaussian is differentiable in all finite moment
+norms for the earlier expressions. For products apply
+H\"older at a higher order and for smooth functions
+use bounded higher derivatives. In \eqref{eq:diffband}
+the integration by parts applies to the already
+differentiated argument. It also follows by translating
+the Gaussian density and differentiating its likelihood
+ratio $e^{u J'e-u^2/2}$ at zero. This proves the induction,
+including validity of the expected derivatives. The same
+operations establish smoothness in the finite list of
+persistent field coefficients and initial parameters
+at fixed deterministic values. Locally in these values
+the noise moment bounds are uniform, by the same argument.
+
+\paragraph{The diagonal vanishes.}
+For $S_j$ strict triangularity follows from the order
+of calls and the integration in time. For $R_{H+1}$
+it follows directly from the readout equation.
+Suppose $R_{j+1}$ is strictly triangular. Perturb the
+pure forward field of layer $j$ at order $i$ by a
+direction $w$ in one band, using the preceding differentiation
+rules. At the same order $z_j$ changes by $w$, $d_j$
+has zero change and $k_j$ changes by
+$d_j^0\phi''(z_j^0)w$, using a superscript zero for
+the constant term. At initialization $d_j^0$ is a
+centered Gaussian independent of $z_j^0$, by the strict
+triangularity already established and the independence
+of Gaussian lists. Thus the expected derivative is zero,
+proving the assertion for $R_j$ by descending induction.
+
+\paragraph{The first subdiagonal.}
+We give details to specify which data operators may occur
+with a denominator. Keep a coefficient $i$ and perturb a
+single incoming pure field at order $i$ by $w$ as above.
+When applying a previously calculated block to a
+variation, use the projections for persistent derivatives
+and the substitutions in \eqref{eq:diffband} for noise
+derivatives. In particular these substitutions only
+change the neuron coefficients of a separated field
+$u_{\rm neuron}w$.
+
+First compute $S_j$ in increasing $j$. Its Gaussian
+contribution is the expected derivative of $h_{j-1}^{[i+1]}$
+under a perturbation of the pure reverse signal in
+layer $j-1$ at order $i$. There is no change in
+$z_{j-1}^{[i]}$ and $k_{j-1}^{[i]}$ changes by
+$\phi'(z_{j-1}^0) w$. For layer one the change in
+$z_1^{[i+1]}$ comes from
+\[
+          \frac{1}{i+1}\big(\Pi(Y P_0\cdot)
+                                  +P_1\E_x[Y\,\cdot]\big)
+\]
+on this change, applying the projection rules. For
+a higher layer use the first subdiagonal of $S_{j-1}$.
+In both cases multiply by $\phi'(z_{j-1}^0)$ and
+average to get the expected derivative. All neuron
+coefficients multiplying the terms with $1/(i+1)$
+have no law or data dependence at initialization.
+This proves \eqref{eq:band} in the forward direction.
+
+Next compute $R_j$ in decreasing $j$, starting with the
+readout operator. Perturbing the pure forward field at
+order $i$ gives
+\[
+   \delta z_j^{[i]}=w,\quad
+   \delta h_j^{[i]}=\phi'(z_j^0)w,\quad
+   \delta k_j^{[i]}=d_j^0\phi''(z_j^0)w,\quad
+   \delta d_j^{[i]}=0 .
+\]
+At order $i+1$ the changes of $z_j,d_j$ are the
+first subdiagonals of $S_j,R_{j+1}$ applied to the
+changes of $k_j,h_j$ just displayed, with the band
+rules. In $\delta k_j^{[i+1]}$ multiply these two
+changes by $d_j^0\phi''(z_j^0)$ and $\phi'(z_j^0)$,
+respectively. The only additional term is
+\[
+        \left(d_j^{[1]}\phi''(z_j^0)
+              +d_j^0\phi'''(z_j^0) z_j^{[1]}\right)w ,
+\]
+independent of $i$. Averaging proves \eqref{eq:band}
+for the Gaussian part of $R_j$ as well. The already
+treated trained terms complete the proof.
+\end{proof}
+
+A deterministic change of time $s=t+\gamma t^2+O(t^3)$
+with $\gamma$ constant on the data for each law leaves
+strict triangularity and all first subdiagonal blocks
+unchanged. Indeed re-expansion on both sides of such a
+map conjugates its coefficient matrix by a lower
+triangular matrix with identity diagonal. All the data
+maps act within each law, so commute with multiplication
+by scalar functions of the law.

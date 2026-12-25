@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What can a deep tanh network learn from one scalar label?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\K}{\mathcal K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ho}{\mathcal H}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\yt}{\mathbf y}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\fr}{\mathrm{fix}}
+\newcommand{\rep}{\mathrm{rep}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\varp}{\varphi}
+\newcommand{\mz}{\mathsf M}
+\newcommand{\mzG}{\mathsf G}
+\newcommand{\mzU}{\mathsf U}
+\newcommand{\mzV}{\mathsf V}
+\newcommand{\mzW}{\mathsf W}
+\newcommand{\bbK}{\mathsf K}
+\newcommand{\bbA}{\mathsf A}
+\newcommand{\mth}{\mathcal L}
+\newcommand{\Tame}{\mathscr L}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\tq}{\widetilde q}
+\newcommand{\Tref}{\mathrm{ref}}
+\title{What can a deep tanh network learn\\from one scalar label?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean rules can a fully connected network learn to
+arbitrary accuracy in a dimension-independent number of
+gradient steps? For uniform independent inputs and any fixed
+number of hidden tanh layers at least two, we give an exact
+criterion. The network uses Gaussian fan-in initialization,
+one scalar output without a bias, and squared loss on a
+single reused sample. The result applies to signed Boolean
+labels, including balanced ones, and to bounded real labels.
+
+Start with the best affine predictor of the label.
+Multiply previously available scores, optionally multiply
+by the label, and regress on the bits again. Learning is
+possible exactly when polynomials in such scores approximate
+the label with bounded expression size and coefficients
+for each accuracy. Every layer trains at every step.
+A common rate across all parameters suffices to acquire the
+features. The final stage uses a smaller positive rate in
+the hidden layers. At any fixed accuracy, linearly many
+examples suffice and there is no upper bound on the width.
+\end{abstract}
+
+\section{The characterization}
+
+A network that already knows a useful score can search for
+a new one by looking at the input bits on examples where
+the old score is large. A gradient step sees the input bits
+multiplied by the current prediction error. How much can
+successive steps learn with only this one signal?
+
+Our answer uses two kinds of population statistics, ordinary
+moments and moments weighted by the label. The
+two-output result of~\cite{fan} separates them by training
+one output to be constant and the other to predict the
+label. We study a scalar network trained directly on the
+label. There is no second output or imposed shift in the
+target and the label can have mean zero. Our proof uses
+two consecutive residuals. Initially their difference,
+suitably scaled, approximates an affine predictor.
+In recovering ordinary moments from this predictor one
+must handle inputs where it vanishes. Such an event can
+have large probability. We prove a property of affine
+statistics on the cube that resolves this problem.
+
+A second issue is how one neuron can combine information
+from several steps, even as its own random projection of
+the input changes. We study the support of the entire
+trajectory of its incoming signals, accounting for the
+reuse of each Gaussian matrix both forward and backward.
+This lets us describe what is available at every layer.
+
+\paragraph{Label statistics.}
+Take independent uniform signs $X\in\{-1,1\}^d$ and
+$Y=f_d(X)\in\{-1,1\}$. More generally, allow any real-valued
+sequence of labels with $\sup_{d,x}|f_d(x)|<\infty$. For any $g$ write
+\[
+       (\Pi_d g)(x)=\E g(X)+\langle x,\E[Xg(X)]\rangle
+\]
+for the best affine approximation. A tree with mark $b\in\{0,1\}$
+and children $\tau_1,\ldots,\tau_j$ has value
+\[
+                    s_\tau=\Pi_d\left(Y^b\prod_{i=1}^j s_{\tau_i}\right).
+\]
+The empty product is one and leaves have height one.
+Let $\F_{T,M}$ be the linear combinations of products of
+trees of height at most $T$ with at most $M$ total nodes
+per product and sum of absolute coefficients at most $M$.
+Include the constant function. Define
+\[
+ R_T=\lim_{M\to\infty}\limsup_{d\to\infty}
+        \dist_{L^2}(Y,\F_{T,M}),\qquad R_*=\inf_T R_T .
+\]
+The coefficients can depend on the target. They and the
+sizes of the expressions must be bounded independently of
+dimension for each fixed accuracy. Thus a signal shrinking
+to zero cannot simply be divided out. Recoding signs as zeros and ones gives the same criterion
+for arbitrarily accurate learning, by linear expansion and
+rescaling.
+
+\paragraph{Network.}
+For fixed $H\ge2$ take $H$ hidden layers of width $m$,
+$\phi=\tanh$, and use
+\[
+ z_1=W X+b_1,\qquad h_l=\phi(z_l),\qquad
+ z_l=U_l h_{l-1}/\sqrt m+b_l\quad(l\ge2),\qquad
+ F=\frac1m a^\top h_H .
+\]
+All parameters start independently Gaussian, with mean zero,
+variance $1/d$ in $W$, and variance one in $U_l,b_l,a$.
+All train on the empirical average of $(F-Y)^2/2$ on
+one sample of $n$ independent examples. Take simultaneous updates of all arrays. Rates below are
+in the displayed coordinates. We call the step size divided
+by $m$ the normalized rate.
+
+Call a test RMS error $r$ attainable if for every
+$\epsilon,\delta>0$, one choice of schedule and constants
+$D,C,m_0$ gives error at most $r+\epsilon$ with probability
+at least $1-\delta$ whenever $d\ge D$, $m\ge m_0$ and
+$n\ge Cd$. The schedule is independent of $d,n,m$ in
+normalized rate units.
+
+\begin{theorem}\label{thm:main}
+For every uniformly bounded sequence of labels and every fixed $H\ge2$,
+the least attainable error is $R_*$ when the number of
+updates can depend on accuracy and confidence but must be
+independent of dimension.
+\begin{enumerate}
+\item For each $T$, error $R_T$ is attainable using $2T$
+steps at a common normalized rate $\eta>0$ on all arrays,
+followed by a fixed
+number $L$ of steps with a smaller positive common hidden rate
+$\rho$. The readout step stays $m\eta$ throughout. The constants
+$\eta,L,\rho$ can depend on accuracy and confidence.
+\item After $T$ simultaneous updates followed by any linear
+readout of bounded RMS norm on any single layer, the attainable
+error is at least $R_T$. This lower bound allows different
+fixed normalized rates in different arrays and steps, and holds
+even if only widths and sample ratios diverging with dimension
+are required.
+\end{enumerate}
+\end{theorem}
+
+A linear readout on layer $l$ takes the form
+$m^{-1}c^\top h_l$ with $\|c\|_2/\sqrt m$ bounded independently
+of $d,m,n$, possibly depending on tolerance. The theorem concerns
+approximation of the numerical label.
+For signed labels and a fixed margin $\tau\in(0,1)$,
+arbitrarily small probability of $Y F(X)\le\tau$ for the trained
+prediction is equivalent to $R_*=0$ as well. In the positive
+direction one may also fit a separate linear readout on
+\emph{any} hidden layer after the first $2T$ steps. The proof
+does not claim the factor two in the step count is optimal.
+
+
+\subsection{What the test predicts}
+
+For a signed Boolean target on a bounded number of unknown bits, the test
+reduces to a finite calculation. Start with one class. Within
+each class compute the vectors of mean bits and of mean bits
+times label. Refine all the classes by the dot products
+with all these vectors. Stop when the partition no longer
+changes. The test $R_*=0$ holds exactly when these distinctions
+suffice to determine the label. Indeed the scores determine
+the cells and conversely every cell indicator can be
+interpolated by a polynomial in finitely many scores.
+With a bounded number of bits there are only finitely many
+rules up to relabeling, so the bounds are uniform. This
+description concerns the rules occurring at arbitrarily large
+dimensions. A parity on two independent signs fails already
+at the first round, as do growing balanced parities.
+
+Here is a family with an unbounded number of relevant bits.
+Take disjoint signed blocks of equal growing size, with sums
+divided by the square root of that size denoted by $S_j$.
+For a fixed threshold $a>0$ put
+\[
+ Q_j=\sgn(S_j)\ind_{\{|S_j|>a\}},\qquad
+ G_{k+1}=1,\qquad G_j=\ind_{\{Q_j=0\}}+Q_jG_{j+1},
+ \qquad Y=G_1 .
+\]
+Each block either returns a constant sign or passes the computation
+to the next block, potentially reversing its sign. One round
+of the criterion reveals one more block. Indeed all scores of
+height $t$ are affine combinations of $S_1,\ldots,S_t$ by
+exchangeability within blocks and $\E Q_j=0$. The coefficient
+of $S_t$ in $\Pi_d(Y\prod_{j<t}S_j)$ is
+$\E[G_{t+1}]\prod_{j\le t}\E[S_jQ_j]$ for $t\le k$.
+It is bounded away from zero at fixed $t$ by Gaussian
+convergence, so one can recover $S_t$ after subtracting
+the earlier scores. Gaussian polynomial density and convergence
+of fixed moments, also when restricted to threshold intervals,
+give the same approximation as conditioning on the first $t$
+sums. Writing $p=\Pr\{|N(0,1)|>a\}$, the residual conditional
+variance averages to
+\[
+       R_t^2=p^t(1-(1-p)^2),\qquad t<k .
+\]
+For fixed $k$, $R_k=0$. If $k$ also grows, $R_*=0$ despite
+every fixed $R_t$ being positive. The hierarchy is in training
+rounds. We have no lower bound on the necessary number of
+hidden layers for this example.
+
+\input{limit}
+\input{memory}
+\input{steps}
+\input{controls}
+\input{atom}
+\input{conclusion}
+\begin{thebibliography}{9}
+\bibitem{fan}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at
+Gaussian fan-in initialization}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

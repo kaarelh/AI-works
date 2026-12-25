@@ -1,0 +1,93 @@
+\section{A symmetry obstruction}\label{sec:symmetry}
+
+For a random subspace $\cS$ of functions on the $d$-cube,
+suppose its distribution is invariant under each of the
+following simultaneous changes of variables. At each level
+permute the $q$ child indices and assign signs to those
+indices. Apply these same choices across sites. A leaf
+indexed by a path has its path permuted accordingly and
+its value multiplied by the product of the chosen signs
+along that path. Use the uniform-input inner product.
+
+\begin{lemma}\label{lem:orbit}
+There is $\rho<1$ depending only on $q$ such that
+$\E\|\mathrm{Proj}_{\cS} f\|_2^2\le D\rho^L$
+whenever $\dim \cS\le D$.
+\end{lemma}
+\begin{proof}
+Apply independent uniform permutations and signs in the
+preceding transformations to $f$, keeping $\cS$ fixed.
+The second moment matrix of the resulting Fourier vector
+is block diagonal. Indeed each Fourier set has at level $l$
+a vector of $q$ parities, counting the selected leaves with
+each of the $q$ child indices at that level modulo two.
+Averaging over the signs kills a cross term unless all
+these parity vectors coincide. The trace of a block equals
+the probability of its sequence of parity vectors in the
+random Fourier-set process used to prove \eqref{eq:odd},
+including the random permutations.
+
+At any level every selected child in that process has an
+odd number of selected leaf descendants, because every gate
+is odd. Hence its level parity vector is the sum modulo two
+of the selected child sets at the current parents, followed
+by a common uniform permutation. Conditional on the entire
+upper history, at least one parent is selected. For a gate
+with two or more nonzero Fourier coefficients, each child
+set has maximum atom at most a fixed $\rho'<1$ by finiteness.
+Convolution with other independent child sets, followed by
+a random permutation, cannot increase this maximum. For a
+single Fourier coefficient, the nonzero singleton projection
+forces a signed dictator. The number of parents is odd, so the
+resulting parity vector is a uniformly random singleton.
+Each block thus has trace at most
+$\rho^L$ with $\rho=\max(\rho',1/q)<1$.
+The second moment operator has norm at most this bound.
+Take its trace against the projection onto $\cS$ and use
+invariance to obtain the lemma.
+\end{proof}
+
+The pure noise feature span just constructed has invariant
+law. To see this, a signed child-index permutation $T$ on the
+input can be absorbed into the corresponding permutation and
+sign changes $R$ of the matrices $W$, so that
+$F(W,T x)=F(RW,x)$ by oddness. The same identity holds
+for the linear network. Differentiating the latter gives
+$\cA_{RW} G= R\cA_W(TG)$, with the readout suppressed.
+Thus applying $R$ to the noise matrices preserves their law
+by independent invariance of $W$ and $G$. The sign network
+has odd activations, giving the asserted invariance of
+its span. Applying Lemma~\ref{lem:orbit} with $D=m$
+shows by Markov's inequality that the projection of $f$
+has vanishing RMS in probability. This proves the
+post-update lower bound, including for readouts chosen
+using the entire data set.
+
+The span of the initialized predictor and all its initial
+parameter derivatives also has invariant law, by the same
+reparametrization and the chain rule. Its dimension is at
+most $1+p+m$. The lemma proves the linearization lower
+bound, and covers the initial predictor in the small-sample
+claim. This completes Theorem~\ref{thm:main}.
+\qed
+
+\section{What changes when channels mix?}
+
+In a single channel the contraction of the initial filters
+with the label moments multiplies one random scalar at each
+level. In the full network here the contraction instead
+multiplies random matrices. Their norm factors concentrate
+around the deterministic scales $c_l$. Consequently the
+sample scale is set by $\prod_l c_l^{-2}$ up to logarithmic
+factors. The proof uses enough channels for radial
+concentration and few enough to control all sign patterns
+for the lower bound. It does not give the threshold at
+arbitrarily large width.
+
+The saturation and shared spatial pattern are essential
+to the given argument. In particular, every location of
+one layer uses the same unknown gate. The network does
+not have to discover a graph of connections. Finally,
+strong learning here concerns the numerical values of the
+predictions. At small sample sizes the lower bound allows
+the possibility of useful signs with vanishing scores.

@@ -1,0 +1,150 @@
+\section{How the levels finish}\label{sec:descent}
+
+We work on the event of Lemma~\ref{lem:prec}. An update at
+$t$ goes from state $t$ to state $t+1$.
+Choose $\nu$ sufficiently small in terms of $q,\zeta$.
+The constants $D,G$ determine a bound $C_H$ on
+$\|R_v\|_{C^1}$, independent of the shortcut and widths.
+Here $C_H$ includes a fixed factor for passing to $C^1$ estimates
+on scalar linear combinations.
+Choose $M$ larger than $10(C_H+1)(K+2)$ in
+Lemma~\ref{lem:signal}. Choose $\beta$ as in that lemma, and
+then $B$ sufficiently large and $c\le\theta$ sufficiently small.
+All choices may be made more stringent below in the same order.
+
+\paragraph{Estimates until completion.}
+For a nonroot node before its deadline, the teaching signal gives
+$\|U_v\|\le 2\sigma_v$, since $D_v$ and the feature vector
+are local and $\|R_v\|\le1$. At the root the bound $2$ is direct.
+Hence, until their respective deadlines, the nodes satisfy
+\begin{equation}\label{eq:size}
+  \sqrt{m_v}\|a_v(t)-a_v^0\|\le 2t\lambda_v,\qquad
+  \|b_v(t)\|_{C^1}\le 2 C_H t\lambda_v+o(1).
+\end{equation}
+The second estimate follows from the first and
+Lemma~\ref{lem:prec} applied to the initial readout and the
+moving features. The root needs a sharper readout bound for
+the last steps, given below.
+
+These estimates are inductive. At $t<t_v$ all ancestors are
+before their own deadlines. By \eqref{eq:times} and
+\eqref{eq:size} for the past increments, the ancestor
+branches satisfy Lemma~\ref{lem:signal}, since even
+$\theta^L$ is inverse polynomial. When $t<s_v$,
+\eqref{eq:times} at $v$ gives
+\[
+                \|b_v(t)\|_\infty
+                      \le 2 C_H(K\theta+c)+o(1) <1/10.
+\]
+So the local clip is inactive then. For $t\ge s_v$ we use
+the induction conclusion that all children already send their
+oriented bits. In either case Lemma~\ref{lem:prec} applies to
+the current update, proving the claimed readout increment
+bound. At time $s_v$ the same small branch estimate still
+holds. No claim that all siblings finish together is needed.
+To close the induction we show that a node really does finish
+by its deadline. All the estimates in this argument apply to
+any prefix of the trajectory on which the induction has run.
+
+\paragraph{Nonroot completion.}
+At $s_v$ fix representatives $u_1,\ldots,u_P$ of the
+antipodal sign patterns of the children. Let $y_i$ be the
+oriented answer at pattern $u_i$ and
+$z_i(t)=y_i Z_v(u_i)$ its signed score. Oddness identifies
+the two scores within each antipodal pair. We start with
+$|z_i(s_v)|\le1/5$. Put $D_i=\1_{\{|z_i|<1\}}$. For
+$s_v\le t<t_v$ we have
+\begin{equation}\label{eq:move}
+     z_i(t+1)-z_i(t)=\frac{\lambda_v}{P}(D_i+e_i),
+                 \qquad |e_i|\le h,\quad h=10P\nu .
+\end{equation}
+Indeed the population gradient, after division by $\sigma_v$,
+is the average over the $P$ pairs of
+$D_j y_j R_v(u_j)$ multiplied by factors in $[1-\nu,1+\nu]$,
+by conditioning in \eqref{eq:signal}. Upon taking the signed
+inner product in \eqref{eq:branch}, the matrix of signed
+inner products differs from $I_P$ by at most $\nu$ per entry.
+The remaining errors are made smaller than $\nu\lambda_v/P$,
+using the inverse-polynomial lower bounds on $\sigma_v,\lambda_v$.
+If all scores are at least one, every gradient at this node
+vanishes exactly and those scores remain fixed, since the
+children are finished.
+
+Take $h\le 1/(10P)$ and $c\le 1/10$.
+While a score is below one it increases, and a score at least
+one can decrease by at most $h\lambda_v/P$ in one step. Thus
+no score ever reaches $-1$. At each unfinished step the sum
+of the scores increases by at least $\lambda_v/(2P)$.
+After $k$ such steps each individual score is at most
+$1+2\lambda_v/P+kh\lambda_v/P$, by considering the last time it
+was below one. Consequently
+\[
+      -P/5 + k\lambda_v/(2P)
+                     \le P+2\lambda_v+kh\lambda_v ,
+         \qquad k\lambda_v\le 5P^2.
+\]
+There is more time than this between $s_v$ and $t_v$ by
+\eqref{eq:times}. Thus completion is permanent by $t_v$.
+Throughout these updates
+$\sqrt{m_v}\|a_v\|\le 2+2(K+c)$.
+
+\paragraph{The final fit.}
+Use the same patterns at the root, and write
+$\Delta_t=\max_i(1-z_i(t))_+$ and $\lambda=\lambda_{\rm root}$.
+Starting with $\Delta_{s_v}\le6/5$, until any score reaches $-1$
+the exact sample gradient gives
+\begin{equation}\label{eq:root}
+    z_i(t+1)-z_i(t)
+       = (\lambda/P)\big((1-z_i(t))_+ + e_i\big),
+                    \qquad |e_i|\le h\Delta_t .
+\end{equation}
+Use the empirical frequencies, the signed Gram estimate and
+\eqref{eq:branch}. In particular the movement of hidden matrices
+is proportional to the maximum residual, as required even at high
+accuracy. Thus
+\[
+      \Delta_{t+1}
+         \le (1-\lambda/(2P))\Delta_t,\qquad
+      \sum_{t=s_v}^{T-1}\lambda\Delta_t\le 3P .
+\]
+No score can reach $-1$. Since $\|U_v\|\le\Delta_t$ on these
+steps, the root normalized readout stays below $2+2(K\theta+c)+3P$.
+The stopping condition for Lemma~\ref{lem:prec} never occurs.
+Taking $A$ sufficiently large now gives the asserted uniform
+accuracy. Equation~\eqref{eq:branch} also gives local score changes
+at most $3c$ on the whole local cube. We take $3c\le\zeta$.
+
+\paragraph{Total increases in loss.}
+To estimate each simultaneous update, change the parameters of
+one node at a time, ancestors first. For a nonroot change all
+ancestor branches still obey Lemma~\ref{lem:signal}: use the
+bound at $t+1\le t_v$ for those already updated. The children
+remain in their old state during the local change.
+Interpolate linearly between the two \emph{outputs} of $v$ as
+functions of $X_v$, keeping the surrounding network fixed.
+The conditional derivative of population half squared loss
+with respect to this output has magnitude at most
+$2\sigma_v$ and is negative in the signed direction $y_v$
+by Lemma~\ref{lem:signal} throughout the interpolation. This
+follows directly by differentiation on the finite cube. All
+ancestors stay strictly within the clip. Therefore:
+\begin{itemize}
+ \item For $t<s_v$ the increase is at most
+ $6\sigma_v\lambda_v$ by \eqref{eq:branch}.
+ \item For $s_v\le t<t_v$ a signed output decreases by at most
+ $h\lambda_v/P$ by \eqref{eq:move} and monotonicity of clip.
+ The increase is at most $2\sigma_v h\lambda_v/P$.
+\end{itemize}
+At the root the early estimate also holds, and on the remaining
+steps use $2h\lambda\Delta_t/P$ by \eqref{eq:root}. Summing these
+bounds for all nodes bounds the sum of the positive parts of
+the actual simultaneous loss changes by
+\[
+ \left(6(K\theta+c)+2h(K+c)/P\right)
+                  \sum_v\sigma_v + 6h .
+\]
+Here $\sum_v\sigma_v\le\sum_{p\ge0}(q\beta)^p\le 2$.
+First $\nu$, then $\theta,c$ can be chosen so the display is
+at most $\zeta/2$. Taking the loss precision in
+Lemma~\ref{lem:prec} below $\zeta/(4T)$ establishes the empirical
+assertion too. This proves Theorem~\ref{thm:main}.

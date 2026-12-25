@@ -1,0 +1,135 @@
+\section{A reference trajectory and its Gaussian observations}
+\label{sec:obs}
+
+We use $\ip vw=v^\top w/m$ and $\rms v=\|v\|/\sqrt m$
+for channel vectors. For parameter matrices use the
+Frobenius norm divided by $\sqrt m$, also denoted
+by $\rms{\cdot}$. This is RMS Euclidean row norm.
+All other vector norms are Euclidean.
+
+\paragraph{Precision.}
+Write $\Q$ for a polynomial bound in $P,1/\mu$,
+which can increase from one use to the next. It does
+\emph{not} involve $1/\eta$ or $1/\Delta$. We can make any fixed finite
+list of quantities $\Q\eta^a$, $a>0$, sufficiently small
+by choosing $c,K$ in the theorem. We call bounds allowing
+$1/\eta,1/\Delta$ as well simply polynomial. For example, an
+inverse-polynomial eigenvalue bound may cost powers of
+$\eta$. An error denoted negligible, or written as
+$\simeq$ between two quantities, can be made less than any
+prescribed inverse polynomial in the full resource list
+of the theorem with the required high probability at
+polynomial thresholds. For channel vectors this comparison
+is in RMS. All such arguments take only a fixed number
+of rounds. They allow polynomial multipliers and taking
+fixed positive powers of negligible errors. The high
+probability events below can each be given an appropriately
+small portion of the failure budget.
+
+\paragraph{Reference steps.}
+Start with the nonbias columns of $B$ set to zero,
+keep every other initialization, and use the population
+gradient throughout the first $T$ steps.
+Write $D_j=\diag(\phi'(A_j))$, $g_L=a$,
+$k_j=D_jg_j$, and $g_{j-1}=W_j^\top k_j/\sqrt m$ for
+$j\ge2$. Each step with residual $e=Y-F$ gives
+\begin{align}
+  \delta B&=\eta\E[e k_1 z^\top],&
+  \delta a&=\eta\E[e h_L],\nonumber\\
+  \delta(b_j,W_j)&=\eta\E[e k_j (1,h_{j-1}^\top/\sqrt m)]
+                      &&(2\le j\le L).
+                                                        \label{steps}
+\end{align}
+Use superscripts for time where needed. Initially
+$\|W_j^0/\sqrt m\|_{\op}\le4$ and the biases and $a^0$
+have RMS at most two with high probability by a Gaussian
+net bound and second moments. All activation and adjoint
+RMS norms remain bounded by constants depending on $L,T$,
+uniformly on the input support. Indeed each increment
+in \eqref{steps} has RMS bounded by $\eta$ times a polynomial
+in the current bounds, and RMS row change controls change
+of operator norm after division by $\sqrt m$. Iterate a
+fixed number of times with $\eta\le1$. Thus activations
+and preactivations move by $O(\eta)$ in RMS from
+initialization. Initially $F$ is constant and negligible
+by the independent readout. Throughout the reference
+steps $|F|\le C_{L,T}\eta$ at sufficient widths.
+
+At time $s$ the reference vectors are constant on $\PP_s$.
+This holds at zero. If it holds at $s$, put
+\[
+ p_{s,C}=\E[e^s\one_{\{X\in C\}}],\qquad
+ q_{s,C}(x)=\E[e^s\one_{\{X\in C\}}z(X)^\top z(x)] .
+\]
+The first preactivation increment at $x$ is
+$\eta\sum_{C\in\PP_s} q_{s,C}(x) k_{1,s,C}$, using
+one column per part. Each $q_{s,C}$ is constant on
+$\PP_{s+1}$ by \eqref{scores} and \eqref{closure}, proving
+the claim for all updated maps.
+
+\paragraph{Query coordinates.}
+Use indices $l=(s,C)$, $r=(t,D)$, with $r<l$ meaning
+$t<s$ and $r\preceq l$ meaning $t\le s$, including
+all parts at the same time. Put $N=(T+1)P$.
+Request the products $W_j^0 h_{j-1,l}/\sqrt m$ in
+ascending order of $j$ at each time, then the products
+$(W_j^0)^\top k_{j,l}/\sqrt m$ in descending order.
+Use the known weight changes separately. For each
+matrix, conditional on all previous answers, its
+unobserved part is
+\[
+                   P_{U^\perp}\widetilde W P_{V^\perp}
+\]
+where $V,U$ are respectively the forward and transpose
+query spans so far, and $\widetilde W$ is standard
+Gaussian. This follows by conditioning in orthonormal
+bases for the two spans. At each new query extend
+one basis, with its directions already determined.
+This proves the assertion also for adaptive queries,
+leaving independent unobserved blocks across matrices.
+
+Let $v_{j,l}$ be the coordinates of $h_{j,l}/\sqrt m$
+in the successive orthonormal basis of the forward
+queries for $W_{j+1}^0$, padded with zeros to length
+$N$. Likewise $w_{j,l}$ denotes coordinates of
+$k_{j,l}/\sqrt m$ in the transpose basis for $W_j^0$.
+Only use these coordinates when the relevant matrix
+exists. Skip exactly dependent directions. On a new
+unit forward direction $q$, the answer $W_j^0q$ is
+an independent standard normal column plus a correction
+in the strictly earlier $k_j$ span. In fact for fresh
+$\gamma$ take $\gamma+P_U(W_j^0q-\gamma)$.
+For a new unit transpose direction the analogous
+correction lies in the span of $h_{j-1}$ through the
+current time. The unused components of the fresh
+columns in this construction are auxiliary randomness
+independent of the remaining matrix block.
+
+Preallocate the independent standard normal columns
+for the two directions of $W_j^0$ as $m$ by $N$
+arrays $\Gamma_j,\Xi_{j-1}$, independent also of
+initial biases $\beta_j$ and of $a^0$. Denote the
+bias column of $B^0$ by $\beta_1$. The following
+representation results, with layer indices retained
+in the coefficients.
+\begin{align}
+ A_{j,l}&=\beta_j+\Gamma_j v_{j-1,l}
+                  +\sum_{r<l} C_{j;lr} k_{j,r}, \label{forward}\\
+ g_{j,l}&\simeq\Xi_j w_{j+1,l}
+                  +\sum_{r\preceq l} B_{j;lr} h_{j,r}.
+                                                        \label{backward}
+\end{align}
+For $j=1$ omit the $\Gamma$ term and take
+$C_{1;lr}=\eta q_r(x)$ at any $x$ in part $l$.
+For $j=L$ replace $\Xi_L w_{L+1,l}$ by $a^0$
+and take $B_{L;lr}=\eta p_r$ for $r<l$, zero otherwise.
+The letter $B$ with these indices denotes coefficients,
+distinct from the first trainable matrix.
+
+Both equations hold exactly for some coefficients
+by the query construction and \eqref{steps}. In
+\eqref{backward} we reserve the option to replace
+the exact coefficients at negligible RMS cost. They
+may otherwise be large when forward queries are almost
+dependent. We will prove polynomial bounds without paying
+any inverse conditioning factor for those queries.

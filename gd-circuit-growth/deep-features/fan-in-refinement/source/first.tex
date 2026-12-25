@@ -1,0 +1,169 @@
+\section{A single calculation for the initial cube average}\label{sec:first}
+
+Use superscript $0$ for initialization. For $j=1,\ldots,L$
+define deterministic numbers and scalar functions by
+$v_1=s_1^2=1$, and recursively, with independent $G\sim N(0,v_j)$,
+$Z\sim N(0,1)$,
+\begin{align}
+ p_j(t)&=\E_Z\phi(t+s_j Z),&
+ d_j(t)&=\E_Z\phi'(t+s_j Z),\nonumber\\
+ v_{j+1}&=1+\E p_j(G)^2,&
+ s_{j+1}^2&=\E_G\Var_Z\phi(G+s_j Z).             \label{eq:smoothed}
+\end{align}
+All scales are bounded above and below by positive constants
+depending only on $L,\lambda$. For the lower bound note
+$s_{j+1}^2\ge\lambda^2s_j^2$ by two independent copies.
+In particular $p_j,d_j$ are Lipschitz, and $\lambda\le d_j\le1$.
+
+Use one extra calculation, indexed by $\seed$, on the very same
+initial biases, readout and matrices above layer one.
+\begin{align}
+ U_1&=b_1^0,&
+ U_j&=b_j^0+W_j^0 h_{j-1,\seed}/\sqrt m\quad (j\ge2),\nonumber\\
+ h_{j,\seed}&=p_j(U_j),&
+ D_{j,\seed}&=\diag(d_j(U_j)).                       \label{eq:star}
+\end{align}
+Compute $g_{j,\seed},K_{j,\seed}$ by the usual transpose products
+using these masks and the initial readout and matrices.
+This calculation, used only in the proof, makes no query to
+$W_1^0$. It leaves much of the upper matrices unobserved.
+
+\begin{lemma}\label{lem:star}
+For some $c>0$ depending only on the fixed depth and slope,
+\[
+ \E_{\rm init}\rms{\E_X K_1^0(X)-K_{1,\seed}}^2
+                             \le C(d^{-c}+m^{-c}).
+\]
+\end{lemma}
+\begin{proof}
+Take two independent inputs $X^1,X^2$. We compare three columns
+$r=1,2,\seed$ at all layers, with actual initial preactivations
+in the original scale on the first two. For the forward pass,
+their empirical second moments and mask products are close to
+those given by the following joint law at layer $j$:
+\begin{equation}\label{eq:coupled}
+       (G+s_j Z_1,\ G+s_j Z_2,\ G),
+\end{equation}
+with $G,Z_1,Z_2$ independent and distributed as in
+\eqref{eq:smoothed}. Apply $\phi,\phi'$ to each of the first
+two entries and $p_j,d_j$ to the third. In particular every
+cross moment of two masks with different indices, and the
+second moment of the third mask, equal $\E d_j(G)^2$.
+The analogous statement for activations has value $\E p_j(G)^2$.
+
+Here and in this proof closeness means expected absolute error
+at most $C(d^{-c}+m^{-c})$, with $c$ allowed to decrease a
+fixed number of times. To justify the forward comparison, at
+layer one condition on $X^1,X^2$. The three entries in each
+row are centered jointly Gaussian with the target covariance
+except for the extra $({X^1})^\top X^2/d$ in the first two
+cross entries. Its expected absolute value is at most $d^{-1/2}$.
+At every subsequent layer, condition on preceding forward
+calculations. Again the rows are independent centered Gaussians.
+Their covariance is the empirical activation Gram matrix from
+the previous layer with one added to every entry for the
+shared bias. The target moments give exactly the covariance of
+\eqref{eq:coupled} at the next layer by \eqref{eq:smoothed}.
+
+For detail on this induction, empirical second moments and
+mask products are within $O(m^{-1/2})$ of their conditional
+expectations in expected absolute error. This follows by
+conditional independence and uniformly bounded unconditional
+fourth moments, which follow layer by layer by Gaussian moments,
+linear growth and Jensen's inequality. When the covariance
+discrepancy is at most $\epsilon$ in norm, for small $\epsilon$
+couple the two Gaussian triples by the same standard normal
+and their Cholesky factors. These factors differ by
+$O(\epsilon)$ since the target covariance is fixed positive
+definite. The activation moments change by $O(\epsilon)$ by
+Cauchy--Schwarz. A discontinuous mask can change only within
+$\sqrt\epsilon$ of zero or on a perturbation of at least
+$\sqrt\epsilon$, of combined probability $O(\sqrt\epsilon)$.
+Use Markov's inequality for the covariance discrepancy above
+$\epsilon$ and Cauchy--Schwarz there. Taking $\epsilon$ the
+square root of its expected norm gives the stated form of
+error at each layer.
+
+Now condition on all the forward observations, exposing no
+readout yet. For $j\ge2$ the inputs of the three forward
+queries to $W_j^0$ span a subspace $V_j$ of dimension at most
+three. The restriction to $V_j^\perp$ is still an independent
+standard Gaussian matrix in orthonormal coordinates, independently
+across these layers. This follows by conditioning successively
+from the bottom up. The actual inputs for this observation
+may equivalently be taken in their original scales.
+
+At the top the inner products of backward columns $K_{L,r}$
+are close to the corresponding empirical mask products by the
+independent standard Gaussian readout. Here and below $K_{j,r}$
+for $r=1,2$ means $K_j^0(X^r)$. Descend one layer at a time.
+For the known part of the transpose answer,
+\[
+                   P_{V_j}(W_j^0)^\top K_{j,r}/\sqrt m,
+\]
+the expected squared RMS is $O(1/m)$. Indeed, with all matrices
+and forward fields fixed, $K_{j,r}$ is a linear function of the
+independent readout with operator norm bounded by the product
+of the higher normalized matrix norms. The displayed linear
+map then has rank at most three, and its operator norm has
+bounded moments of every fixed order by Gaussian matrix bounds.
+This justifies the estimate without assuming independence of
+a mask and a matrix.
+
+The unobserved part gives a Gaussian array projected onto
+$V_j^\perp$. Before projection it has conditionally independent
+rows with covariance the normalized Gram of the $K_{j,r}$,
+given the forward observations, readout and higher backward
+answers. The removed part has expected squared RMS $O(1/m)$
+by its rank and the bounded moments of the column RMS norms.
+Thus, multiplying by the destination masks and using conditional
+second moments of Gaussian products, we get
+\[
+ \ip{K_{j-1,r}}{K_{j-1,r'}}
+    =\ip{K_{j,r}}{K_{j,r'}}
+       \frac{\operatorname{tr}(D_{j-1,r}D_{j-1,r'})}{m}
+                           +O_{L^1}(m^{-1/2}).
+\]
+The errors from removing or adding small columns use Cauchy--Schwarz.
+The masks are bounded by one, so substitution yields closeness
+of the bottom inner products for $(1,2),(1,\seed),(\seed,\seed)$
+to the same deterministic product $\prod_j \E d_j(G_j)^2$
+with $G_j\sim N(0,v_j)$. Expanding the square in the lemma
+and averaging proves the claim.
+\end{proof}
+
+\subsection{Only the linear label signal survives}
+
+Let $w=\E[Yz(X)]$, supported on the oriented coordinate with
+length $\mu$. We claim
+\begin{align}
+   \E_X[Y K_1^0(X)z(X)^\top]&=K_{1,\seed}w^\top
+                                  +\text{negligible error},\nonumber\\
+   \E_X[Y K_j^0(X)]&=\text{negligible error}\quad (j\ge2)
+                                                        \label{eq:initial}
+\end{align}
+in RMS row norm. These estimates hold without a union over
+the input cube.
+
+Write $\widehat K(S)=\E_X[K(X)\prod_{i\in S}X_i]$ for the vector
+Fourier coefficients of any initial backward column.
+By the sign and permutation symmetries of $W_1^0$, coefficients
+of distinct sets have zero expected inner product and
+$\E_{\rm init}\rms{\widehat K(S)}^2=\sigma_{|S|}$ depends only
+on the size. Parseval gives $\sum_l\binom dl\sigma_l\le C$
+by the matrix norm and readout bounds. Therefore
+\begin{equation}\label{eq:fourier}
+ \E_{\rm init}\rms{\E_X[Y(K-\E_X K)z^\top]}^2
+ =\sum_{S\ne\varnothing}\sigma_{|S|}
+   \left(\widehat Y(S)^2+\sum_{l=1}^d
+                         \widehat Y(S\triangle\{l\})^2\right).
+\end{equation}
+For sets of size one the sum of the parenthesized quantities
+is at most three by $\widehat Y(\varnothing)=0$ and Parseval.
+For sizes two through $k^B+1$ each $\sigma_{|S|}$ is at most
+$C/d^2$ when $d$ is sufficiently large, and the sum of the
+parenthesized quantities is at most $d+1$. Larger sizes give
+zero by the dependence assumption. Thus \eqref{eq:fourier}
+is $O(1/d)$. Apply Markov's inequality and Lemma~\ref{lem:star}
+for the first line of \eqref{eq:initial}. For the second use
+the bias column and $\E Y=0$.

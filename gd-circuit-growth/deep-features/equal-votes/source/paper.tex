@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Equal widths can erase a learned tree of votes},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ch}{\operatorname{ch}}
+
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\fro}{\mathrm F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\N}{\mathcal N}
+\title{Equal widths can erase a learned tree of votes}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One gradient step can learn a tree of majorities
+with unknown local gates at the bottom, using wider
+layers toward the input. We show what goes wrong
+at equal widths. The same gradient step still learns
+every bottom gate. At the root the test error tends
+to one half and the mean squared error to two, even
+with arbitrarily large samples and widths. This
+holds whenever a growing number of layers below
+the root have equal widths, even if all remaining
+layers recover their hidden bits correctly on every
+input.
+
+We derive a deterministic recursion with two numbers
+per site for the actual tanh network after the step.
+At equal widths the recursion approaches linear
+averaging. After normalization, the projected signal
+converges to a Gaussian independent of the desired
+bit. The proof controls moments relative to a
+vanishing signal variance and uses the Fourier
+spectrum of recursive majority.
+\end{abstract}
+
+\section{A width comparison}
+
+Consider a tree of depth $H$ with fixed odd arity
+$q\ge3$, root at depth zero. Each bottom site at
+depth $H$ applies an arbitrary unknown odd Boolean
+gate to its own disjoint triple of independent
+uniform signs. The input dimension is $d=3q^H$.
+Every higher site takes majority after arbitrary
+unknown sign changes of its children's bits.
+Move these changes to the bottom gates by oddness,
+so above them the teacher is ordinary recursive
+majority. Write $t_v$ for the bit at each site
+in this orientation. The training data are $n$
+independent inputs with only their root labels
+$Y=t_\emptyset$. The grouping is given.
+
+We vary the widths in the model of~\cite{one}.
+For an integer $1\le J\le H$ put
+\[
+   m_0=1,\qquad m_p=m B^{\max(0,p-J)}\quad (1\le p\le H)
+\]
+for a large fixed integer $B$. Thus the first $J$
+levels below the root have width $m$. Use either
+tanh everywhere or hard tanh $\max(-1,\min(1,z))$
+everywhere, writing $\phi$ for the activation and
+using derivative zero at the hard-tanh corners.
+Above the bottom, each site at depth $p$ computes
+\[
+        h_v=\phi(W_v[h_{v1};\ldots;h_{vq}])\in\R^{m_p},
+\]
+where the child vectors are concatenated. At the
+bottom use the raw triple $X_v$ in
+\[
+      b_v=\phi(U_v X_v)\in\R^M,\qquad
+                     h_v=\phi(\gamma W_v b_v)\in\R^{m_H}.
+\]
+All entries are independent centered Gaussians
+at initialization, with reciprocal fan-in variance.
+Take $M=m^2$ and $\gamma=m^{-1/6}$. Alternatively
+use $M=\lceil m^{5/3}\rceil$, $\gamma=1$ and
+variance $m^{-1/3}/M$ for the bottom $W_v$ only.
+The latter version has no gains. Neither version
+uses biases, shortcuts or shared weights.
+
+Train every entry simultaneously in one ordinary
+gradient step at rate $1/m$ on the sample average
+of $(F-Y)^2/2$ with $F=h_\emptyset$. Write
+superscripts zero and one for the two states.
+Define the unit-slope backward vectors using the
+initial child blocks of the matrices,
+\[
+       G_\emptyset=1,\qquad G_{vi}=(W_{v,i}^0)^\top G_v,
+                 \qquad e_v=G_v/\|G_v\|_2.
+\]
+They are nonzero almost surely. Use
+$\wh t_v=\sgn(G_v^\top h_v^1)$ as the decoded
+sign. At the root this is the prediction sign.
+We count a zero as an error.
+
+\begin{theorem}\label{thm:main}
+Fix a sufficiently large $B$ in terms of $q$ and
+take $m,n\ge d^C$ for $C$ sufficiently large in
+terms of $q,B$. As $H\to\infty$, with probability
+tending to one, every site of depth at least $J$
+satisfies $\wh t_v=t_v$ on all inputs.
+The following statements hold for the same step.
+\begin{enumerate}
+\item If $J=1$ then with high probability
+$\max_x|F^1(x)-Y(x)|\le\exp(-c\sqrt m)$ for
+a fixed $c>0$, with exact equality of prediction
+and label for hard tanh.
+\item If $J\to\infty$ then on a fresh test input
+\[
+    \PP_X(\sgn F^1\ne Y)\ \longrightarrow\ \tfrac12,
+     \qquad
+    \E_X[(F^1-Y)^2]\ \longrightarrow\ 2
+\]
+in probability over initialization and training.
+At any depth $p\ge1$ with $J-p\to\infty$, the test
+error of $\wh t_v$ also tends to one half, uniformly
+over sites at that depth.
+\end{enumerate}
+\end{theorem}
+
+The positive case is from~\cite{one}. We give both
+cases together to identify how the width ratio
+affects the information passed upward. In the
+negative case every site in a growing lower part
+of the tree can be correct, for example with
+$J=\lceil\sqrt H\rceil$. The equal-width case
+$J=H$ still has the extra wide feature bank on
+each triple. Our conclusion concerns the first
+update with this initialization and rate. It does
+not exclude learning with further updates.
+
+\input{recursion}
+\input{averaging}
+\input{independence}
+
+\begin{thebibliography}{9}
+\bibitem{one}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{One gradient step learns a tree of votes}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

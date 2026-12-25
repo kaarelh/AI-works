@@ -1,0 +1,187 @@
+\section{The size and direction of a hidden gradient}\label{sec:signal}
+
+We next estimate a population gradient at the moment a
+block is about to be trained. Fix a level $l$.
+Temporarily keep the readout, all higher blocks, and
+$A_l$ exactly at initialization. Allow arbitrary parameters
+at lower levels and $U$ matrices within \eqref{eq:pert}
+in block $l$. Only the bound by one on the earlier
+activations will be needed. In this section $C$ denotes
+various positive constants depending on $q,D,G,K$,
+uniform in sufficiently small $\tau$. Matrix norms of
+gradients are Frobenius norms unless marked otherwise.
+
+\subsection{A chain of linear maps}
+
+For $j\ge2$, define
+\begin{align*}
+ M_j&=A_j^0 U^0_{j,D}\cdots U^0_{j,2}
+                      \sum_{i=1}^q b_{j,i}U^0_{j,1,i},&
+ \beta_j&=\|b_j\|/\sqrt q,\\
+ B_L&=a^0,\qquad B_{j-1}=M_j^\top B_j ,&
+ \Gamma_j&=\prod_{i=j+1}^L(\tau G^D\beta_i).
+\end{align*}
+The formula for $\Gamma_j$ applies also to $j=1$.
+Write $B_{j,r}$ for the reverse vector at the $r$th
+wide layer of block $j$, obtained by applying
+$(A_j^0)^\top$ and then the transposes of the matrices
+$U^0_{j,D},\ldots,U^0_{j,r+1}$ to $B_j$.
+All these quantities use only initial parameters and
+the teacher's individual correlations. They are for analysis
+only. In particular \eqref{eq:rate} makes no use of them.
+By finiteness of the odd truth tables and \eqref{eq:odd}
+there is a $\beta_*>0$ depending only on $q$ such that
+$\beta_j\ge\beta_*$ for all $j\ge2$.
+
+\begin{lemma}\label{lem:chain}
+Fix any $\delta_0>0$. There is a constant $a_*>0$
+such that with probability tending to one, simultaneously
+for all blocks,
+\begin{align}
+  \tfrac12\Gamma_j \le |B_j|_2\le 2\Gamma_j,\qquad
+   |B_j|_4&\le C\Gamma_j,\qquad
+   |B_{j,r}|_4\le C\tau\Gamma_j,\label{eq:B}\\
+   m^{-1}\#\{i: |B_{j,i}|<a_*\Gamma_j\}&\le\delta_0 .
+                                                    \label{eq:Bsmall}
+\end{align}
+Also $\|A_j^0\|_{\op}\le C\tau$ for every $j$.
+\end{lemma}
+
+\begin{proof}
+The sum of first matrices in $M_j$ has independent
+entries of variance $G^2\beta_j^2/m$.
+Each transpose in the chain is independent of its
+incoming vector. Its output conditional on that vector
+has independent normal entries. The ratio of output to
+input Euclidean norms is the corresponding gain
+($\tau,G$ or $G\beta_j$) times
+$\sqrt{\chi_p^2/p}$ with $p$ the output dimension.
+There are $O(L)$ factors, all $p\ge m\ge L^4$.
+They are within relative $L^{-5/4}$ of their gains
+with probability tending to one by the chi-squared
+tail and a union bound. The same applies to
+$|a^0|_2$ around one. Their total relative error tends
+to zero. For vectors of length $M$ use the additional
+factor $1/\sqrt K$ when converting back to RMS.
+All directions have the law of normalized Gaussian
+vectors. The fourth moment and small-coordinate bounds
+follow from the corresponding estimates for independent
+standard normals by Chebyshev's inequality and a union
+bound, choosing $a_*$ sufficiently small. The last
+operator norm bound follows by the same sphere nets
+as in Lemma~\ref{lem:kernel}.
+\end{proof}
+
+\subsection{Nonlinear corrections relative to the signal}
+
+Let $\trn_{\rm pop}$ be the population half squared loss
+and let $w_l=\E[f_l R_l]$ at a single site. All expectation
+symbols below concern inputs at the specified fixed weights.
+The following is uniform over the lower layers, without
+any independence assumption on them.
+
+\begin{proposition}\label{prop:gradient}
+On the events of Lemmas~\ref{lem:kernel} and
+\ref{lem:chain} including their operator norm bounds,
+for small enough $\tau$,
+\begin{align}
+ \left\|-\nabla_{A_l}\trn_{\rm pop}
+            -m^{-1}B_l w_l^\top\right\|_{\fro}
+                               &\le C\sqrt\tau\,\Gamma_l,
+                                               \label{eq:gradient}\\
+ \|\nabla_U\trn_{\rm pop}\|_{\fro}
+                               &\le C\tau\,\Gamma_l
+                    \qquad(U\text{ in block }l).
+                                               \label{eq:ugradient}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+First take a variation $\dot A_l$ of Frobenius norm one.
+Dots denote the resulting derivatives, with all copies of
+a shared matrix varying together. Index layers within each
+block by $r=1,\ldots,D+1$, using $D+1$ for the last
+activation with output $H_j$. Write $z_{j,r}$ for their
+preactivations and $B_{j,D+1}=B_j$.
+
+There is an exact expansion
+\begin{equation}\label{eq:expand}
+ \E[f\dot F]=
+    \frac1m B_l^\top \dot A_l w_l+
+    \sum_{(j,r)}\frac1m
+       \E\big[f_j B_{j,r}^\top
+              ((\phi'(z_{j,r})-1)\odot \dot z_{j,r})\big].
+\end{equation}
+The sum uses $(l,D+1)$ and every layer of every block $j>l$.
+Each summand concerns one site, and $\odot$ is coordinatewise
+multiplication. To check the formula, start with
+$\E[f_L (a^0)^\top \dot H_L]/m$ and replace an activation
+derivative by one plus its difference from one. Save the
+difference as a summand and pass the linear part backwards.
+At the convolution, conditioning $f_j$ on the bits in
+child $i$ gives $b_{j,i} f_{j-1}$, since other child outputs
+are independent fair signs. Each child's derivative depends
+only on the bits of that child and has the same local formula
+by sharing. Thus summation over the $q$ children puts exactly
+the combination in $M_j$ into the linear part.
+At block $l$ the last linear part uses
+$\dot z_{l,D+1}=\dot A_lR_l$. This proves \eqref{eq:expand}.
+In particular, a nonlinear term at block $j$ retains the
+entire small factor from the blocks above $j$.
+
+For a sufficiently large fixed $C_0$ put $\lambda=C_0\tau$.
+The operator norm bounds and $|\phi(z)|\le |z|$ give
+the following estimates at every input and site. Set $p=j-l$.
+\begin{align}
+ |z_{j,D+1}|_2&\le\lambda^{p+1},&
+ |\dot z_{j,D+1}|_2&\le C\lambda^p
+                              &&(p\ge0),\nonumber\\
+ |z_{j,r}|_2&\le C\lambda^p,&
+ |\dot z_{j,r}|_2&\le C\lambda^{p-1}
+                              &&(p\ge1,\ r\le D).\label{eq:forward}
+\end{align}
+Indeed $|R_l|_2\le1$, $\|A_l^0\|_{\op}\le C\tau$ and
+$\|\dot A_l\|_{\op}\le1$. The norm conversion between
+$M$ and $m$ costs at most $\sqrt K$.
+From there each block uses only a fixed number of bounded
+operators, with the last one carrying a factor $\tau$.
+The child sum costs at most $q$ at each block.
+
+A preactivation can be large on a few channels.
+H\"older's inequality gives a bound that allows this:
+\[
+ \frac1m\big|B_{j,r}^\top
+         ((\phi'(z)-1)\odot\dot z)\big|
+       \le K|B_{j,r}|_4 |z|_2^{1/2}|\dot z|_2 .
+\]
+Here $|1-\phi'(z)|^4\le |z|^2$ for scalar $z$.
+By \eqref{eq:B} and \eqref{eq:forward} the local
+$p=0$ term is at most $C\sqrt\tau\,\Gamma_l$.
+For $p\ge1$ each summand costs at most
+$C\Gamma_j\lambda^{3p/2}$. For $r\le D$ the extra
+$\tau$ in \eqref{eq:B} compensates for the one fewer
+power in the derivative estimate.
+Since $\Gamma_j/\Gamma_l\le(\tau G^D\beta_*)^{-p}$,
+the sum over all $p\ge1$ is bounded by
+\[
+           C\Gamma_l\sum_{p\ge1}
+          \left(\frac{C_0^{3/2}\sqrt\tau}{G^D\beta_*}\right)^p
+            \le C\sqrt\tau\,\Gamma_l.
+\]
+The other part of the loss derivative,
+$\E[F\dot F]$, is bounded in absolute value by
+$C\lambda^{2(L-l)+1}$ by \eqref{eq:forward}.
+For small $\tau$ this is at most $C\tau\Gamma_l$.
+Taking the supremum over variations proves
+\eqref{eq:gradient}.
+
+For a unit Frobenius variation of a single $U$ matrix
+in block $l$, $|\dot R_l|_2\le C$ by the fixed number
+of operators and bounded inputs. This holds also for the
+raw-bit layer. Now $\dot z_{l,D+1}=A_l^0\dot R_l$
+has RMS at most $C\tau$. The leading term uses
+$m^{-1}\E[f_l B_l^\top A_l^0\dot R_l]$, of magnitude
+at most $C\tau\Gamma_l$. All subsequent derivative
+estimates gain a factor $C\tau$, proving
+\eqref{eq:ugradient}.
+\end{proof}

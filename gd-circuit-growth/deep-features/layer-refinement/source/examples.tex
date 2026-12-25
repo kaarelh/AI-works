@@ -1,0 +1,138 @@
+\section{A circuit where every round matters}\label{sec:ex}
+
+Here is a class of rules on uniform bits. The last
+of $H$ hidden sums is indispensable for even a small
+gain in prediction. We give two choices of the local
+input. The first uses just the raw bits. The second
+also gives an exponential comparison with shallow
+networks on the raw bits.
+
+Fix $H$ and let $k\equiv3\bmod4$ grow. In each of
+$H$ blocks we have $k$ independent sign variables
+$Z_{ji}$, implemented below. In block $j$ form
+\[
+ S_j=\sum_{i=1}^k Z_{ji},\quad P_j=\prod_i Z_{ji},\quad
+ A_j^*=\pos(S_j)\I_{\{|S_j|=1\}},\quad
+ Q_j=P_j\I_{\{|S_j|\ne1\}} .
+\]
+Define the final answer recursively, starting from
+$T_{H+1}=1$ and setting
+\[
+             T_j=A_j^*+Q_j T_{j+1},\qquad Y=T_1 .
+\]
+In words, normally return the product over all the
+variables. If some block has a vote decided by one,
+stop at the first such block and multiply its majority
+by the product of all preceding blocks. Each $T_j$
+for $j\le H$ is balanced, since $A_j^*$ and $Q_j$
+have mean zero.
+
+\begin{enumerate}
+\item For $d=Hk$ choose the $Z_{ji}$ to be an unknown
+signed permutation of the raw bits. Use $u(x)=x/\sqrt d$.
+\item For $d=4Hk$ use disjoint hidden groups of four
+raw bits, with an arbitrary signed permutation.
+In local coordinates put
+\[
+          Z=\tfrac12(x_1x_2+x_2x_3+x_3x_4-x_4x_1).
+\]
+This is a switch. Depending on the relation between
+$x_2$ and $x_4$, it selects either $x_1$ or $x_3$
+and multiplies it by a sign. Give the learner all
+pair products $x_i x_j$ for $i<j$, normalized by
+$\sqrt{\binom d2}$. It knows none of the groupings.
+\end{enumerate}
+
+\begin{proposition}\label{prop:chain}
+In either case $\pp_j$ records precisely
+$(S_1,\ldots,S_j)$, for $0\le j\le H$.
+The hypotheses of Theorem~\ref{thm:main} hold with
+polynomial bounds in $d$. In particular $R_H=0$, but
+$R_r=1-O_H(k^{-1/2})$ for every $r<H$.
+In the second case a network with just one hidden
+layer on the \emph{raw} inputs needs exponential
+output variation for any fixed MSE improvement
+over zero.
+\end{proposition}
+
+\begin{proof}
+Write $p_k=\Pr(|S_j|=1)\asymp k^{-1/2}$ by Stirling's
+formula. The correlation of $T_j$ with one variable
+in block $j$ is $p_k/k$ for $j<H$, by summing over
+the $k$ variables and using $\E T_{j+1}=0$.
+For $j=H$ the correlation is $2p_k/k$: the product
+of the $k$ bits is orthogonal to each singleton
+and equals $-\pos(S_j)$ at $|S_j|=1$.
+Later blocks have zero individual correlations
+with $T_j$ by $\E Q_j=0$.
+
+For a part specifying the first $j-1$ sums,
+project $Y\I_C$ onto the input coordinates.
+In the first model symmetry gives one coefficient
+per block in the oriented signs. In the second
+the projection onto pair products is exactly the
+same linear combination of the switches before
+normalization. Indeed expand $Y\I_C$ in the
+independent variables $Z$. A product of $s$
+distinct switches is homogeneous of degree $2s$
+on the raw cube, so only the singletons survive.
+Thus the new scores are linear combinations of
+$S_1,\ldots,S_j$ divided by $p$, the number of
+input coordinates in the chosen representation.
+In particular for the part with every preceding sum
+equal to three, the coefficient on $S_j$ in absolute
+value is at least
+\[
+          \Pr(S_1=3)^{j-1}\frac{p_k}{kp}.
+\]
+Here the empty product is one. On that part all
+previous products are known, and this score is
+evaluated even on inputs outside the part. This gives
+inverse-polynomial separation within each old part
+and proves the induction. There are at most $(k+1)^H$
+parts. Until all sums are known the unresolved
+conditional variance is one exactly on the paths
+that have not stopped, of probability $(1-p_k)^r$.
+
+For the shallow claim put $N=Hk$ and $P_*=\prod_{j,i}Z_{ji}$.
+The rule and $P_*$ disagree with probability at most
+$Hp_k$. Split the coordinates into the $2N$ payload
+bits $A$ and the controls $B$. Fixing $B$ makes $P_*$
+a signed product of $N$ bits of $A$ chosen uniformly
+from $2^N$ mutually orthogonal products. For any
+function $v$ of the payload,
+\[
+       \E_B|\E_A v P_*|^2\le 2^{-N}\E_A v^2.
+\]
+For a threshold on all raw bits order the $A$'s by
+their linear score. At fixed $B$ the accepted set is
+a prefix, up to reversing the order. Decompose a prefix
+into dyadic intervals, at most one per scale. At a
+fixed scale the correlation contributed is at most
+$(\sum_I\E_B|\E_A\I_I P_*|^2)^{1/2}\le2^{-N/2}$
+by Cauchy--Schwarz, summing over the partition into
+intervals at that scale. There are $2N+1$ scales.
+
+For $h=b+\sum_i c_i\psi_i(w_i^\top x)$ put
+$V=\sum_i|c_i|\TV(\psi_i)$, counting variation on
+each unit's ordered attained arguments. Express
+each profile as a constant plus a sum of thresholds
+with coefficients the successive jumps. It follows that
+\[
+       \|Y-h\|_2\ge\E[P_*(Y-h)]\ge
+                 1-2Hp_k-(2N+1)2^{-N/2}V .
+\]
+This proves the claim, in particular exponential
+width for leaky ReLUs with polynomial individual
+weights. It concerns numerical approximation.
+\end{proof}
+
+\paragraph{Raw inputs for the second example.}
+There is also a Gaussian implementation of the pair
+features. Section~\ref{sec:lift} uses a first hidden
+layer with the square activation. Its neurons take
+dense projections of the original input and remain
+near initialization. The later layers learn the sums.
+The shallow comparison is with predictors on the raw
+input, and makes no assertion about the cost of fitting
+a shallow network after giving it the pair features.

@@ -1,0 +1,121 @@
+\section{Prediction and descent}\label{sec:descent}
+
+We now combine the phases. We continue to allow
+errors of arbitrarily small inverse polynomial order
+from movement outside the active layer and from
+sampling, verified in Section~\ref{sec:finite}.
+
+\paragraph{Recovery at each level.}
+Start with the first layer, where \eqref{eq:K} holds
+by the raw inputs or Lemma~\ref{lem:features}.
+The inactive movements of any extra filters before
+the first update are zero. Apply Lemma~\ref{lem:rows}.
+By \eqref{eq:finish}, taking $T_*$ sufficiently large
+makes the terminal error in that lemma smaller than
+$\min(e/2,0.005)$. The result continues to hold with
+twice that tolerance for the actual features at all
+later times. Indeed below and at a completed level all
+further changes are at the small inactive rates. The
+total operator norm of any learned matrix is at most
+$C T_*$ except at the root where it is $O(T_L)$.
+Consequently changes propagate through at most $L$
+layers with a constant factor at each except possibly
+one, hence with a polynomial factor in $N$ including
+the root. The same argument includes the small feature
+changes during the active phase itself.
+
+Thus \eqref{eq:K} continues to hold at the entrance
+to each new phase by the majority calculation in
+Section~\ref{sec:geometry}. Induction recovers the
+claimed representations with channel signs $\sgn b_v$,
+up to the harmless changes in orientation of the
+true gates. At the root $C T_L^{-1/40}=
+C T_*^{-1/40}\eps^3$. The final layer therefore
+satisfies, at all times starting from the end of
+phase $L$,
+\begin{equation}\label{eq:readfeature}
+      \max_x|H_{\rm root}(x)-\sigma f(x)|_2
+              \le c_1\eps^3,\qquad
+                  \sigma=\sgn (a')^0
+\end{equation}
+for any chosen small constant $c_1$ by enlarging
+$T_*$. Since the normalized readout is still within
+negligible RMS of $\zeta b_{\rm root}$ at the end
+of phase $L$, its prediction multiplied by $f$ is
+at least $\zeta/2$ everywhere by \eqref{eq:bsize},
+the absolute-mean bound and Cauchy--Schwarz.
+
+\paragraph{Descent during hidden updates.}
+Take one active step in phase $l$. On the segment
+between the current and next parameters, the local
+gradient of the population loss in each active
+matrix stays within $C\Gamma T^{-130}$ of its value
+at the start. To check this, the active change to
+each matrix is at most $C\eta\Gamma$ by \eqref{eq:iter}.
+Its effect in \eqref{eq:continuity} is at most
+$C\sqrt{\eta\Gamma}\le C T^{-150}$. Changes in other
+active matrices do not enter \eqref{eq:local}.
+The error terms in \eqref{eq:main} are bounded along
+the whole segment, including arbitrary states at other
+sites of the same level. This proves the claim by
+the triangle inequality. Likewise the empirical
+gradient used for the step is within $C\Gamma T^{-130}$
+of this initial population gradient.
+By \eqref{eq:size} the latter has norm at least
+$c\Gamma T^{-40}$. For large $T_*$ its inner product
+with either approximation differs from its squared
+norm by an arbitrarily small fraction. In particular
+the population derivative along the step, from each
+active matrix, is at most
+$-c'\eta\Gamma^2 T^{-80}$ on the whole segment.
+This quantity has magnitude at least an inverse
+polynomial in $N$. The total possible contribution
+from all inactive motions is smaller than half that
+magnitude by the choices in Section~\ref{sec:finite}.
+Integrating proves strict descent. This proof also
+gives strict empirical descent whenever sampling
+bounds hold on the segments, as they do in the reused
+sample case.
+
+\paragraph{Fitting the readout.}
+Write $a'$ for the current normalized readout,
+$H=H_{\rm root}$, and $\ip{u}{v}_m=u^\top v/m$.
+An update replaces $a'$ by
+\begin{equation}\label{eq:fit}
+            a'+\eta\E_n[(f-\ip{a'}{H}_m)H] .
+\end{equation}
+This follows from ordinary rate $\eta$ in the physical
+parameter $a$. Each such empirical map at fixed features
+is nonexpansive in RMS, since the Hessian lies between
+zero and the identity there. Thus the readout RMS stays
+at most $2+t\eta$. If we use the ideal features
+$\sigma f$ and start at zero, the iterate at time $j$
+is $(1-(1-\eta)^j)\sigma$ independently of the sample.
+Evaluating the actual update map at this ideal iterate
+changes the increment from the ideal one by at most
+$C\eta c_1\eps^3$ by \eqref{eq:readfeature}.
+By nonexpansiveness, the actual readout therefore
+differs from that iterate in RMS by at most
+\[
+               3\zeta+C t\eta c_1\eps^3
+                              \le \eps/100 ,
+\]
+taking $c_1$ small since $t\eta=O(\log(2/\eps))$.
+This proves the uniform prediction guarantee by
+\eqref{eq:readfeature}.
+
+During any readout step the ideal update direction
+in the normalized readout is $\eta(1-\eta)^j\sigma$,
+where $j<t$ and $(1-\eta)^j>\eps/2$.
+Along the ideal segment the negative gradient for
+either loss in the RMS metric has the same direction
+and magnitude at least $(1-\eta)^{j+1}$.
+The actual readout on this segment is within
+$\eps/100$ of its ideal counterpart by interpolation.
+The actual negative gradients throughout differ from
+the ideal ones by at most $\eps/20$, using
+\eqref{eq:readfeature} also at interpolated parameters
+by the small inactive motion bound. Thus the loss
+derivative from the readout is at most $-c\eta\eps^2$,
+again dominating all inactive contributions. This
+completes the descent comparison.

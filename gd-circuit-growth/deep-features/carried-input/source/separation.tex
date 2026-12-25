@@ -1,0 +1,74 @@
+\section{Two ways to distinguish old parts}\label{sec:sep}
+
+We will use the jump of a leaky ReLU derivative and
+also the variation that is invisible to this derivative.
+Realize the field of the preceding layer as a standard
+Gaussian projection of vectors $u(x)$ with Gram matrix
+$K$. All Gaussian projections can be taken in finite
+dimension, by restricting to the span of the finitely
+many vectors in question.
+
+\begin{lemma}[Separated slope functions]\label{lem:sep}
+Let $u_i$, $1\le i\le N\le d^{C_0}$, have norms
+between two fixed positive constants and pairwise
+distance at least $s\in(0,1]$. Let $|q_i|\le C$,
+$Z$ a standard Gaussian vector, $g$ an independent
+standard normal and $D_i=\phi'(1+Z^\top u_i+gq_i)$.
+Then for every real list $a$,
+\[
+          \left\|g\sum_i a_iD_i\right\|_2
+                     \ge d^{-c}\sqrt{s}\sum_i|a_i|
+\]
+for some fixed $c$ independent of $s$. On the other
+hand, for every $w$ and scalar $v$,
+\[
+       \left\|Z^\top w+gv+g\sum_i a_iD_i\right\|_2
+                       \ge d^{-c}\|w\|.
+\]
+The $L^2$ norm is over the Gaussian variables.
+\end{lemma}
+
+\begin{proof}
+Choose $i$ maximizing $|a_i|$ and let $e$ be the
+unit vector along $(u_i,q_i)$. Condition on the
+projection of $(Z,g)$ onto $e^\perp$. Vary the
+remaining independent standard normal coordinate
+$t$. The $i$th derivative jumps at
+$t_*=-1/\|(u_i,q_i)\|$, in a fixed compact interval.
+At that point the value of $g$ has variance bounded
+below since $\|u_i\|$ is bounded below. Each other
+preactivation has mean $1-\lambda$ and standard
+deviation $v_*$ where $(u_j,q_j)=
+\lambda(u_i,q_i)+w_\perp$ with $\|w_\perp\|=v_*$.
+Thus $|1-\lambda|+v_*\ge c_* s$. A normal with
+these parameters has probability $O(\eta/s)$ of
+lying within $\eta\ll s$ of zero. For large standard
+deviation use its density bound and otherwise use
+the density away from its mean, allowing variance
+zero by continuity.
+
+With probability bounded below over the conditioned
+coordinates we have $|g|\ge c_*$ at $t_*$ and all
+other preactivations have magnitude at least
+$c_*s/N$, taking $c_*$ small enough. This follows
+by a union bound. On an interval of radius $c' s/N$
+around $t_*$, $|g|$ stays bounded below and only
+$D_i$ can jump. On one side $|\sum_j a_jD_j|$
+is at least $|a_i|/4$. This proves the first claim.
+For the second, if $w\ne0$, condition instead on
+$g$ and all coordinates of $Z$ orthogonal to $w$.
+On $[-1,1]$ along $w/\|w\|$ there are at most
+$N$ breakpoints. On the longest interval the
+expression is affine with slope $\|w\|$.
+Integrate its square over this interval of length
+at least $2/(N+1)$, where the normal density is
+bounded below.
+\end{proof}
+
+The second estimate will keep distinct old parts
+apart even when the label-dependent update is small.
+The factor $\sqrt s$ in the first estimate is
+important. When a new distinction has to be made
+inside an old part, a lower bound with a large power
+of $s$ could put the signal below the remaining
+within-part fluctuations.

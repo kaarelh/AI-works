@@ -1,0 +1,146 @@
+\section{Computing the corrections from earlier observations}
+\label{sec:feedback}
+
+The coefficient bounds of Section~\ref{sec:mom} are
+self-consistent. We prove this in observation order.
+For this section assume that the normalized Gram matrices
+of the $k_j$ columns at times \emph{strictly earlier}
+than the current round have inverse-polynomial smallest
+eigenvalue, for $2\le j\le L$. We will verify these
+assumptions inductively. No lower Gram bound on $h$ is
+assumed.
+
+For clarity split $C,B$ into the contributions $C^0,B^0$
+from conditioning the initial matrices and the direct
+weight changes. For the matrix $W_j$ the latter are
+\begin{align}
+ C_{j;lr}-C^0_{j;lr}
+    &=\eta p_r\big(1+\ip{h_{j-1,l}}{h_{j-1,r}}\big),
+                                               &&r<l,\label{cc}\\
+ B_{j-1;lr}-B^0_{j-1;lr}
+    &=\eta p_r\ip{k_{j,l}}{k_{j,r}},
+                                               &&r<l,\label{bb}
+\end{align}
+zero for the backward change within the same time.
+These formulas follow by applying the earlier
+increments in \eqref{steps}. The two boundary layers
+have the coefficients already specified in
+Section~\ref{sec:obs}.
+
+\begin{lemma}\label{lem:mem}
+With the preceding Gram assumptions, the exact forward
+coefficients and approximate backward coefficients in
+\eqref{forward}--\eqref{backward} can be taken to satisfy
+\[
+ \left|C^0_{j;lr}-\tfrac58 C_{j-1;lr}\right|
+                 \le\eta^2\Q,\qquad |B^0_{j-1;lr}|\le\Q .
+\]
+The first inequality is for $r<l$, the second for
+$r\preceq l$, whenever the corresponding observations
+have been made. In particular $|C_{j;lr}|\le\eta\Q$.
+At time zero all $B^0$ can be taken zero.
+\end{lemma}
+
+\begin{proof}
+Along with each backward representation we maintain
+\begin{equation}\label{empgamma}
+     \Gamma_j^\top k_{j,l}/m
+      \simeq \sum_{r\preceq l} B^0_{j-1;lr}v_{j-1,r}.
+\end{equation}
+The comparison on coordinates includes preallocated
+unused columns. They have zero theoretical moment and
+are covered by the uniform estimates. We give the two
+steps of the induction.
+
+\paragraph{Forward observation.}
+Put $h=h_{j-1,l}$, $v=v_{j-1,l}$, and
+\[
+    Z=W_j^0 h/\sqrt m-\Gamma_j v.
+\]
+This lies exactly in the old $k_j$ span. For $r<l$,
+by the previous backward representations,
+\begin{align*}
+ \ip{k_{j,r}}{Z}
+ &= \ip{(W_j^0)^\top k_{j,r}/\sqrt m}{h}
+                  -v^\top\Gamma_j^\top k_{j,r}/m\\
+ &\simeq \ip{\Xi_{j-1}w_{j,r}}{h}.
+\end{align*}
+Indeed the terms involving $B^0$ cancel by
+\eqref{empgamma}, as
+$v^\top v_{j-1,i}=\ip{h}{h_{j-1,i}}$.
+The moment \eqref{xm} at layer $j-1$ now gives
+\[
+       \Xi_{j-1}^\top h/m \simeq \sum_{i<l} c_{li} w_{j,i},
+        \qquad |c_{li}-\tfrac58 C_{j-1;li}|\le\eta^2\Q.
+\]
+All needed coefficients through $h$ have already
+been established, as \eqref{xm} uses only earlier
+backward columns. Thus $Z-\sum_{i<l} c_{li}k_{j,i}$
+has negligible normalized inner products with all
+old columns. It is in their span, so by their Gram
+bound the exact coefficients of $Z$ differ negligibly
+from $c_{li}$. For an empty old list $Z=0$.
+This proves the forward assertion after including
+\eqref{cc}. The inverse Gram bound is used only to
+multiply errors of arbitrary precision. It never
+enters the envelope $\Q$.
+
+\paragraph{Transpose observation.}
+The new $k=k_{j,l}$ is now available from the
+forward calculation and the backward observations in
+higher layers. By \eqref{gm} and uniformity, choose
+$B^0_{j-1;lr}$ of magnitude at most $\Q$ to satisfy
+\eqref{empgamma}. At time zero take all such
+coefficients zero by downward induction, since in the row
+calculation $g_{j,0}$ is then centered Gaussian
+independent of $\gamma,\beta$ and
+$k_{j,0}=\phi'(\beta+\gamma^\top v_0)g_{j,0}$.
+
+We verify that these same coefficients give
+\eqref{backward} for the initial-matrix term. Write
+$U$ for the old $k_j$ span, $V$ for the span of
+$h_{j-1}$ through this round. Let
+\[
+       \bar k=k-\sum_{r<l} a_r k_{j,r}=P_{U^\perp}k,
+ \qquad
+       \bar w=w_{j,l}-\sum_{r<l}a_r w_{j,r}.
+\]
+The $a_r$ are polynomially bounded by the old Gram
+bound. The coordinates $\bar w$ are supported on
+the new transpose directions. The part of
+$(W_j^0)^\top\bar k/\sqrt m$ in $V^\perp$ is
+$P_{V^\perp}\Xi_{j-1}\bar w$, differing negligibly
+in RMS from $\Xi_{j-1}\bar w$. Indeed the removed
+projection has conditional expected squared Euclidean
+norm at most $N\|\bar w\|^2$, since the new directions
+were fixed before generating this batch.
+
+In the forward basis, the coordinates of its $V$
+part divided by $\sqrt m$ are exactly the used
+entries of $\Gamma_j^\top\bar k/m$. This follows
+since on each unit basis direction $q$ the correction
+in $W_j^0q$ is in $U$ and hence orthogonal to $\bar k$.
+Equation~\eqref{empgamma} expresses these entries to
+negligible error as the corresponding difference of
+the combinations of $v_{j-1,i}$. Returning to the
+original coordinates and adding back the old transpose
+answers cancels the subtractions and gives
+\[
+       (W_j^0)^\top k/\sqrt m
+       \simeq\Xi_{j-1}w_{j,l}
+                +\sum_{r\preceq l}B^0_{j-1;lr}h_{j-1,r}.
+\]
+Add \eqref{bb} to get the full representation.
+
+Starting at the first layer on the forward pass and
+the last layer on the backward pass proves both
+assertions in the required order. At each use of the
+moment lemma its coefficient envelopes are determined
+by previous uses or the boundary coefficients. This
+takes a number of rounds depending only on $L,T$.
+We choose deterministic polynomial envelopes in this
+order, then take $c,K$ so that the smallness requirements
+hold throughout. All conditional estimates use the
+observable query history, with failures of global
+norm and uniform moment events charged separately.
+\end{proof}

@@ -1,0 +1,174 @@
+\section{Comparison on a single sample}\label{sec:transfer}
+
+Here and below all bounds are simultaneous on the
+input support. We spell out polynomial control
+because an approximation proved only with each
+dimension fixed need not give the learning result.
+
+Call an error \emph{arbitrarily small} in this section
+if for every inverse-polynomial tolerance in the five
+size parameters of Theorem~\ref{thm:main} it is below
+that tolerance at sufficiently large polynomial thresholds
+for $m,n$, with the allotted high probability. This
+property is preserved by a fixed number of polynomial
+factors, sums and fixed positive powers. We may also
+request the near-zero fraction
+bound of Lemma~\ref{lem:geom} at any fixed number of
+prescribed inverse-polynomial scales, dividing the
+failure budget among the events. All arguments below
+are for fixed $H$.
+
+\paragraph{Norms and slow steps.}
+In a concatenated layer array measure perturbations
+by RMS row norm. Such a perturbation of size $e$
+changes $\|B_j\|_{\op}$ by at most $e$, by the
+Frobenius bound, and changes preactivations in RMS
+by at most $e$ times the Euclidean length of the
+concatenated input in \eqref{eq:update}. At initialization
+the input matrices have arbitrarily small RMS, by
+their second moments $p/m^2$. All other initial
+quantities needed here are bounded by absolute
+constants on the preceding events. We only need
+operator norm for $B_j$, not a constant bound on the
+initial hidden matrix row norms.
+
+As long as the accumulated changes in these array
+norms and $\rnorm a$ are bounded by a prescribed
+polynomial, each activation has polynomial RMS,
+and the backward map from $a$ to $g_j$ has
+polynomially bounded ordinary operator norm.
+The different widths make the corresponding RMS
+statement more delicate. For the small moves it
+suffices to use $\|g_j\|\le\pv\sqrt M$, with $\pv$
+denoting a polynomial in the five parameters.
+Thus a unit-rate hidden step costs at most
+$\pv/m_j$ in RMS row change, using the factors
+$1/\sqrt{M m_j}$ in the gradient and $1/\sqrt{m_j}$
+in the norm. At rate $M^{-6}$ the cost is below
+$M^{-5}$, also for the readout. These estimates
+can be used up to the first violation of the
+asserted bounds.
+
+\paragraph{A uniform stability estimate for the backward vectors.}
+Consider any untrained suffix starting in layer $j$.
+The earlier input $z$ now varies in a fixed ball of
+dimension $m_{j-1}$, and allow an additional vector
+$u$ of norm at most one to be used at every input
+connection. Include the Gaussian initial $U$ matrices.
+Let $r=1+m_{j-1}+p$. Throughout this paragraph we
+estimate events for \emph{all} choices of $z,u$,
+even ones selected after observing $a$. Reference
+suffixes are included by setting $u=0$.
+
+We claim that if the suffix matrices and biases and
+readout change from initialization by at most
+$M^{-4}$ in RMS row or vector norm, and two incoming
+vectors $z,z'$ are arbitrarily close, the corresponding
+backward vectors $k_j$ are arbitrarily close in RMS,
+allowing different $u$ in the two computations.
+First compare the forward passes. The changes of
+$Uu$ are arbitrarily small even with unrelated $u$.
+All forward RMS errors are therefore arbitrarily
+small by Lipschitz continuity. Since at initialization
+$U$ itself has arbitrarily small RMS, the near-zero
+bound of Lemma~\ref{lem:geom} applies up to arbitrarily
+small errors. For example an RMS error $e$ flips
+a gate only on the fraction $4\tau+e^2/\tau^2$,
+by comparison with a reference field without $U$.
+Consequently the fraction of gate differences at
+each layer can be made arbitrarily small.
+
+Two uniform estimates let us use this fraction
+without a loss from the width ratios.
+\begin{enumerate}
+\item All possible derivative patterns in the perturbed
+suffix are contained in a family of size
+$\exp(C_H r\log(2M))$ chosen without looking at $a$.
+Indeed use \eqref{eq:patterns} in the enlarged input
+dimension and also allow arbitrary flips at $C_H r$
+coordinates per layer. To justify this extra budget,
+take a net of mesh $M^{-4}$ in $(z,u)$. Its log size
+is $O_{H,R}(r\log(2M))$. At a fixed center, in any
+suffix layer, conditioning on preceding weights gives
+independent preactivations with density bounded by one
+thanks to the fresh bias. The probability that at least
+$K r$ coordinates are within $M^{-2}$ of zero is
+at most $(2/M)^{K r}$ by the union bound over subsets.
+Choose the constant $K$ sufficiently large. Moving to
+the actual point and perturbed arrays costs $O_H(M^{-4})$
+in forward RMS, hence $O_H(M^{-7/2})$ per entry,
+on the initial norm events. This proves the count.
+
+\item For $l>j$, the matrix
+\[
+       B_l D_{l-1} B_{l-1}\cdots B_{j+1}D_j
+\]
+with \emph{initial} matrices has every row norm at most
+$C_H\sqrt{m_j/m_l}$, for every allowed preceding pattern
+(with $B_{j+1}D_j$ for $l=j+1$). Indeed given the
+preceding matrices and a pattern, each row is a
+Gaussian vector of dimension $m_j$ with covariance
+at most $C_H I/m_l$ on the preceding operator norm
+events. The list of allowed prefix patterns can be
+formed using those matrices alone. Use chi-square
+concentration and the union bound since
+$r\log(2M)\ll m_j$ at the polynomial thresholds.
+For $l=j$ use the identity with row norm one.
+\end{enumerate}
+
+Now fix all hidden initializations on these events.
+For each pattern the map from $a$ to $k_j$ uses
+the transposes of the displayed products. Keep initial
+$B$'s but insert either of two allowed patterns.
+If the patterns differ on at most a fraction $v$
+in each layer, the difference of the two linear maps
+has squared Frobenius norm at most $C_H m_j v$
+and operator norm at most $C_H$. Indeed telescope
+one gate at a time, keeping the prefix from the
+first pattern, and use the row bound on the changed
+rows, then ordinary operator bounds on the other
+side. For such a difference $T$, Gaussian concentration
+of $\|Ta\|$ around its mean, which is at most
+$\|T\|_{\rm F}$, gives
+\[
+               \rnorm{Ta}\le C_H(\sqrt v+m^{-1/4})
+\]
+simultaneously for all pattern pairs. Use the actual
+maximum differing fraction for each pair. The tail
+exponent of order $m_j/\sqrt m$ absorbs the two
+pattern counts at polynomial base widths. Finally
+changing the $B$'s and $a$ at fixed gates contributes
+at most $C_H M^{-4}\sqrt{M/m_j}$ in RMS by operator
+norm telescoping. This proves the claim. No
+independence is assumed between a changed gate
+and the error that changed it.
+
+\paragraph{Comparison of feature steps.}
+Induct over the chosen layers. Suppose all arrays
+differ arbitrarily little from the reference ones
+in RMS row difference. The untrained suffix and
+the readout differ by at most $M^{-4}$ from their
+initial arrays because they have taken only slow
+steps. The incoming representations are arbitrarily
+close by the normalized forward estimates. The
+backward estimate therefore gives arbitrarily small
+RMS error on $k_j$ at this step. The actual output
+is arbitrarily small by forward comparison and
+Lemma~\ref{lem:back} applied to the reference suffix.
+Equation~\eqref{eq:update} can thus be replaced up
+to arbitrarily small RMS row error by the sample
+average of the reference update summands from
+Section~\ref{sec:ideal}. Conditional on initialization,
+those summands are fixed functions of an independent
+observation, bounded in RMS row norm by a constant.
+Their sample average differs from expectation by
+$O_H(1/\sqrt{n\rho})$ in that norm with failure
+probability at most $\rho$, by the Hilbert space
+second moment. A union bound over the reference
+steps suffices. This proves the induction, and the
+constant reference bounds ensure the assumed bounds
+on actual movements. In particular the actual last
+hidden layer is uniformly close to the reference
+code in RMS. Increasing the thresholds for a fixed
+number of passes and the prescribed allowances
+requires only polynomial resources.

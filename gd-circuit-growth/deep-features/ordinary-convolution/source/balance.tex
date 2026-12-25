@@ -1,0 +1,200 @@
+\section{Learning a bottom gate from a random initial output}
+\label{sec:balance}
+
+We now turn to Theorem~\ref{thm:fan}. With the new
+initialization a gate can start with a large preactivation
+of the wrong sign. Its tanh derivative on that pattern
+can be much smaller than the derivatives on other patterns.
+We analyze the four coupled signed scores and show why
+they eventually become both correct and safe to update
+with a much larger step.
+
+\paragraph{Four patterns.}
+Choose representatives $x_1=(1,1,1)$ and $x_2,x_3,x_4$
+given by changing one sign in $x_1$. For an odd bottom
+gate $g$ put $g_i=g(x_i)$.
+For the notation of Section~\ref{sec:finite} at the new
+bottom width use $w=\sqrt M W_{i,:}$ and
+$\alpha=\sqrt M a_i$. The row function is now
+$\alpha\phi(s w^\top u)$. Its expected kernel has entries
+\begin{equation}\label{eq:fanK}
+ K_s(x,y)=\E_w\big[\phi(s w^\top x)\phi(s w^\top y)
+     +s^2 (x^\top y)\phi'(s w^\top x)\phi'(s w^\top y)\big],
+                           \qquad w\sim N(0,I_3/3).
+\end{equation}
+Let $k_s=K_s(x_1,x_1)>0$. The signed matrix
+$Q_{ij}=g_i g_j K_s(x_i,x_j)/k_s$ has diagonal one
+and off-diagonal entries $\pm r$, where
+\[
+         0<r=K_s(x_1,x_2)/k_s<1/3 .
+\]
+Indeed the first kernel term obeys the strict Hermite
+inequality of \eqref{eq:bottom}, and the second term
+at correlation $1/3$ is at most a third of its diagonal
+by Cauchy--Schwarz. Opposite correlations give opposite
+values. Also $r$ can be made smaller than $1/5$ by taking
+a sufficiently large constant $s$. In the second term,
+at a diagonal entry the expectation of $\phi'(sZ)^2$
+for a standard normal is at least $c/s$ for $s\ge1$
+by restricting to $|Z|\le1/s$. At a nondiagonal entry
+the corresponding expectation of the product is
+$O(s^{-2})$ by the bounded bivariate density and
+integrability of $\phi'$. Thus $k_s\ge c s$ while
+the off-diagonal magnitudes are bounded.
+
+There are three possible signed matrices up to
+permutation. Before applying $g_i g_j$ the entries
+between $x_1$ and the other patterns are positive,
+and the three between the others are negative. This
+means we can partition the indices into two parts,
+with $-r$ within each part and $+r$ between parts.
+Multiplication by the gate signs just moves indices
+between parts. All four lie in one part exactly for
+the two signed parities of three bits, since these
+give one sign on $x_1$ and the opposite sign on
+the other three patterns.
+
+\begin{lemma}\label{lem:balance}
+Take such a matrix $Q$ with $r<1/3$, requiring
+$r<1/5$ when all indices are in one part. Consider
+the simultaneous iterations
+\begin{equation}\label{eq:four}
+ z_i^+=z_i+\lambda\sum_j Q_{ij} e_j d_j,
+          \qquad d_j=\sech^2 z_j,\qquad |e_j-1|\le\xi .
+\end{equation}
+The multipliers can vary arbitrarily with time.
+There are constants $\xi,\lambda_0,c,C>0$ depending
+only on $r$ such that, for $0<\lambda\le\lambda_0$
+and $\max_i |z_i^0|\le U$ with $U\ge1$, at time $t$
+\begin{align}
+   \max_i |z_i|&\le C(U+\log(1+\lambda t)),\nonumber\\
+   \min_i z_i&\ge c\log(1+\lambda t)-CU .\label{eq:log}
+\end{align}
+Furthermore if $\log(1+\lambda t)\ge C' U$ with
+sufficiently large $C'$, every permissible direction
+$\sum_j Q_{ij}e_j d_j$ at that time is at least
+$c d_i$.
+\end{lemma}
+
+\begin{proof}
+Define $h_i$ as the running sum of $\lambda e_i d_i$,
+so $z=z^0+Qh$. Let $P=\max_i h_i$.
+At a maximizing coordinate $z_i\ge (1-3r)P-U$,
+and in general $|z_j|\le U+2P$.
+Taking $\xi,\lambda_0$ small, each $h_i$ increment
+is in $[0,2\lambda]$. A candidate for the next maximum
+must have $h_i\ge P-2\lambda$ and thus
+$z_i\ge (1-3r)P-U-2\lambda$. Consequently
+\[
+      c\lambda e^{-2U-4P}\le P^+-P
+          \le C\lambda e^{2U-2(1-3r)P}.
+\]
+Use a current maximizer for the lower bound. Applying
+these inequalities to $e^{4P}$ and $e^{2(1-3r)P}$,
+respectively, and using $P^+-P\le2\lambda$ gives
+\begin{equation}\label{eq:clock2}
+     c\log(1+\lambda t)-CU\le P
+                          \le C(U+\log(1+\lambda t)).
+\end{equation}
+
+\paragraph{Every score crosses zero.}
+For $\xi$ small, a score within $C\lambda$ of zero
+has strictly positive increment, for small enough
+$\lambda_0$, since $1-3r>0$. Here the constant can
+be taken larger than the uniform increment bound
+divided by $\lambda$. Thus nonnegative scores stay
+nonnegative. Suppose $z_j<0$ while $P$ is larger
+than a sufficiently large constant times $U$.
+For a possible next maximizer $i$, necessarily
+$i\ne j$ and
+\[
+ z_i+z_j\ge
+ \begin{cases}
+  (1-5r)P-2U-2\lambda,&\text{one nonempty part},\\
+  (1-3r)P-2U-2\lambda,&\text{two nonempty parts}.
+ \end{cases}
+\]
+Indeed the coefficient of $h_i$ is at least $1-r$
+and that of $h_j$ is positive. The remaining two
+indices contribute at worst $-4rP$ in the first
+case. In the second at most one can be in the same
+part as both $i,j$, giving at worst $-2rP$.
+Hence $z_i-|z_j|$ is large and positive. It follows
+that $e_j d_j\ge e_i d_i$ for every such $i$.
+Thus $h_j$ increases at least as fast as $P$ as
+long as $z_j$ stays negative. This forces $h_j\ge
+P-CU$, contradicting $z_j<0$ when $P$ exceeds
+a larger constant times $U$, since then
+$z_j\ge(1-3r)P-C'U>0$.
+
+\paragraph{Growth of the minimum.}
+Once every score is nonnegative, let
+$D=\max_i d_i$ at the current minimum score.
+Every candidate for the next minimum has score
+within $C\lambda D$ of the current minimum,
+by the increment bound. Since $\log\sech^2 z$
+is $2$-Lipschitz, for small enough $\lambda_0,\xi$
+its increment is at least $c\lambda D$ by strict
+diagonal dominance. Thus the minimum increases
+at least a constant times the increment of $P$.
+We obtain $\min_i z_i\ge cP-CU$ also for earlier
+times by adjusting $C$. This proves \eqref{eq:log}.
+
+\paragraph{Balancing each part.}
+For each part $J$ of size at least two we have
+\begin{equation}\label{eq:part}
+                        \sum_{j\in J} h_j\ge cP-CU .
+\end{equation}
+For a single nonempty part this is immediate.
+In the other cases let $H_J$ and $H_{J^c}$ denote
+the two sums. If $H_J\le c_0 P$ with $c_0$ sufficiently
+small and $P\gg U$, any possible next maximizer
+$i$ is outside $J$. Then, for each $j\in J$,
+\[
+ z_i-z_j\ge
+ (1+r)(P-2\lambda)-2r H_{J^c}-(1+r)c_0P-2U .
+\]
+Since $|J^c|\le2$, this
+is at least $(1-3r)P-O(c_0P+\lambda+U)$.
+All scores are positive and $d_j$
+is large compared with each possible maximizer's
+derivative. Thus $H_J$ grows at least as fast as
+$P$ whenever it falls below $c_0P$ in this range.
+Since $P$ moves by at most $2\lambda$ this proves
+\eqref{eq:part} for the required parts.
+
+Within one such part, for $i,j\in J$ the increment
+of $z_i-z_j$ is exactly
+\[
+                       \lambda(1+r)(e_i d_i-e_j d_j).
+\]
+Fix a sufficiently small $\gamma>0$. Once $P\ge C U$
+so that every score exceeds one, the range of the
+scores in $J$, whenever at least $\gamma$, decreases
+by at least $c_\gamma\lambda\max_{j\in J}d_j$.
+To see this, the new extremes can only come from
+entries within $C\lambda\max_{j\in J}d_j$ of the
+respective old extremes by the difference formula.
+Choose $\lambda_0$ so this tolerance is at most
+$\gamma/4$. On $[1,\infty)$ the derivative of
+$\log\sech^2 z$ is at most $-1$, so the smaller
+score in any such pair has derivative larger by
+a factor at least $e^{\gamma/2}$. Taking $\xi$
+small gives the asserted decrease. Once the range
+is below $\gamma$ it stays below $2\gamma$.
+
+At entry to the range $P\ge CU$ the spread is
+$O(U)$. By \eqref{eq:part} the subsequent sum of
+$\lambda\max_{j\in J}d_j$ is at least $cP-C'U$
+at the current time. Thus for $P$ larger than
+a sufficient multiple of $U$, each part has
+spread at most $2\gamma$. Derivatives in that part
+differ by factors at most $e^{4\gamma}$.
+For small $\gamma,\xi$ the own contribution
+$(1-\xi)d_i$ exceeds
+$3r(1+\xi)e^{4\gamma} d_i$ by a fixed positive
+multiple of $d_i$. Entries outside the part only
+help. For a singleton part all off-diagonal terms
+already help. The last assertion now follows from
+\eqref{eq:clock2}.
+\end{proof}

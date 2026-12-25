@@ -1,0 +1,203 @@
+\section{Two simultaneous updates at finite width}\label{sec:transfer}
+
+Use $\langle u,v\rangle_m=m^{-1}u^\top v$ and
+$\|u\|_m^2=\langle u,u\rangle_m$ for width-indexed vectors,
+also with Euclidean norms inside each row of $U$.
+The norm on $M$ is the operator norm. Write
+$(v\otimes h)z=v\langle h,z\rangle_m$.
+Use superscripts to count updates, and $\E_n$ for averages on
+the training sample. For comparison define
+$\Psi(x)=\psi(A^0g(x))$ and the linear iteration
+\begin{equation}\label{eq:lin}
+ q^0=A^0,\qquad q^{j+1}=q^j+\alpha\E_n
+             (f(x)-\langle q^j,\Psi(x)\rangle_m)\Psi(x).
+\end{equation}
+
+\begin{lemma}[Uniform comparison]\label{lem:compare}
+For $t\ge1$, $0<\xi,\delta\le1/2$, at all $m,n$ above
+polynomial thresholds in $d,t,1/\xi,1/\delta$, with
+probability at least $1-\delta$,
+\begin{align*}
+ \sup_x (|F^0(x)|+|F^1(x)|)&\le\xi,\\
+ \max_{0\le j\le t}\sup_x
+      |F^{2+j}(x)-\langle q^j,\Psi(x)\rangle_m|&\le\xi .
+\end{align*}
+\end{lemma}
+
+The comparison does not follow just by taking neurons to
+have independent fresh Gaussian parameters at each step.
+The same mixing matrix acts both forward and backward.
+Moreover $A^2$ includes a component of growing size.
+We identify it explicitly and prove that its contribution
+is negligible through the polynomial readout budget.
+
+Write $D=\operatorname{diag}\psi'(M h)$ and
+$E=\operatorname{diag}\phi'(UX)$, with activation arguments
+depending on the current input. If the optimizer step in
+the raw arrays is $m\ell$, the simultaneous updates in
+effective coordinates are, with $e=f-F$,
+\begin{align}
+ \Delta A &= \ell c_a\E_n e\,H,\qquad
+ \Delta M = \ell\E_n e\, (D A)\otimes h,\nonumber\\
+ \Delta U &= \ell b\E_n e\,(E M^\top D A)X^\top .
+                                           \label{eq:update}
+\end{align}
+These are the chain rule applied to \eqref{eq:model}.
+For the rest of the proof let $O_*(x)$ denote bounds by $x$
+times a fixed polynomial in $d,1/\delta$, independent of
+$m,n$. The estimates are simultaneous with high probability,
+using a sufficiently small constant fraction of $\delta$
+per event. We can take both sizes above arbitrary polynomial
+thresholds in $d,1/\delta$. We keep track separately of the
+sample error since $m$ may be much larger than $n$.
+
+\subsection{Empirical scores and the Gaussian representation}
+
+Write $s_n,v_n,P_n,g_n$ for \eqref{eq:s}--\eqref{eq:score}
+with all input averages replaced by sample averages, keeping
+the scalar Gaussian integral in $g_n$. We have
+\begin{equation}\label{eq:sample}
+  1/4\le s_n(x)\le 3,\qquad
+       \sup_x|g_n(x)-g(x)|=O_*(n^{-1/2}).
+\end{equation}
+Indeed $\sup_x|s_n(x)-s(x)|=O_*(n^{-1/2})$ by Hoeffding and
+a union bound over the cube. Form also versions of $v_n,P_n$
+using the true $s$ inside their empirical averages. At each
+$w$ their expected maximum discrepancy from $v,P$ over all
+$x$ is $O(\sqrt{(1+d)/n})$ by the same tail bound, since the
+summands are bounded. Integrate this bound against the
+half-normal law with weight $1+w$ and apply Markov's
+inequality. Reinserting $s_n$ changes the minimum in $v_n$
+by at most $w\sup|s_n-s|$ and the indicators in $P_n$ only
+on intervals in $w$ of length at most $C\sup|s_n-s|$
+around the reciprocal of each sample score. Average the
+integrated errors over the sample. The bounds on $s,s_n$
+keep the intervals in a fixed compact set. These estimates
+imply \eqref{eq:sample} by Lipschitz continuity of the minimum.
+
+Let $M^0=\lambda G$. Given $A^0$, put
+\begin{equation}\label{eq:couple}
+ G=\frac{A^0 Z^\top}{m\|A^0\|_m}+(I-\Pi_{A^0})V,
+\end{equation}
+with $\Pi_{A^0}$ projection onto the span of $A^0$. Take the
+entries of $Z$ to be independent standard normals, the entries
+of $V$ independent $N(0,1/m)$, independently of each other,
+the sample and all other initial arrays. The two terms give
+the missing component of each column of $V$ and the remaining
+projection, so this is the required Gaussian law. In particular
+$G^\top A^0=\|A^0\|_m Z$ exactly.
+
+Use $w_i=|Z_i|$ and define
+\begin{align}
+   u_i(x)&=\min(w_i s_n(x),1), \qquad v_i=v_n(w_i)=2\E_n f(x)u_i(x),
+                                      \label{eq:uv}\\
+   u_i'(x)&=\min\{1,w_i(s_n(x)+\sgn(Z_i)\beta P_n(x,w_i))\},
+                      \qquad N=Vv . \label{eq:N}
+\end{align}
+The prime distinguishes the two arrays. Conditional on $Z$
+and the sample, $N$ has independent Gaussian coordinates of
+variance $\|v\|_m^2\le4$ and is independent of $A^0$.
+Uniformly on all inputs, we have
+\begin{align}
+     \langle v,u'(x)\rangle_m &= g_n(x)+O_*(m^{-1/3}),\nonumber\\
+     \|Gu(x)-Vu(x)\|_m &= O_*(m^{-1/3}),\qquad
+     \|Gv-N\|_m=O_*(m^{-1/3}).                     \label{eq:lln}
+\end{align}
+For the first estimate condition on the sample, use the
+bounded independent rows and a union bound over $2^d$ inputs.
+For the second, in \eqref{eq:couple} the scalar
+$\langle Z,u(x)\rangle_m$ is centered conditional on $w_i$
+and the sample by the independent signs. It is a sum with
+subgaussian parameter $O(1/\sqrt m)$ when $\|Z\|_m\le2$.
+The projection of $Vu(x)$ on $A^0$ has the same type of
+bound by conditional Gaussian tails. Union bounds again
+give the estimates. The third follows by averaging the
+second with the sample label weights.
+
+We use $\|G\|_{\op},\|V\|_{\op}\le10$ and
+$\|Z\|_m,\|A^0\|_m\le 2$, with
+$|\|A^0\|_m-1|\le m^{-1/3}$. The operator bounds follow
+by a $1/4$-net on the sphere and the scalar Gaussian tail
+bound; the other estimates follow from second moments.
+The empirical fourth moments of $Z,A^0,N$ are bounded
+by an absolute constant by conditional moments. We also
+use the empirical distribution functions of $Z,A^0$
+within $O(m^{-1/3})$ of the normal distribution function,
+which follows from Hoeffding at quantiles spaced by $m^{-1/3}$
+and monotonicity.
+
+\subsection{The first two updates}
+
+We claim the following bounds, uniform in $x$ for the
+activations:
+\begin{align}
+ \|h^1(x)-u(x)\|_m&=O_*(m^{-1/3}),&
+ \|h^2(x)-u'(x)\|_m&=O_*(m^{-1/12}),\label{eq:h}\\
+ \|M^2-A^0\otimes v\|_{\op}&=O_*(\lambda),&
+ \|A^2-A^0-RN\|_m&=O_*(R\lambda).
+                                                 \label{eq:second}
+\end{align}
+Indeed, with high probability every initial first-layer
+field has magnitude at most $m^{-3/2}$ and its sign equals
+the sign $\epsilon_i$ of its corresponding intercept
+$U_{i0}^0$ for all inputs. For the field size use the
+Gaussian tail and a union bound. The chance that any
+intercept is outweighed by the sum of the absolute input
+contributions in its row is at most $Cdm^{-2}$, by
+conditioning on the latter and using the bounded standard
+normal density. Thus $E^0=\operatorname{diag}(\epsilon_i)$,
+$\|h^0\|_m\le m^{-3/2}$ and $\|H^0\|_m\le10\lambda m^{-3/2}$.
+The top layer is linear on the whole cube since its maximum
+preactivation magnitude is at most $\sqrt m$ times its RMS.
+
+Apply \eqref{eq:update} with $\ell=2/\beta$. It gives
+\[
+ \|M^1-M^0\|_{\op}=O_*(m^{-3/2}),\qquad
+ \|A^1-A^0\|_m=O_*(R m^{-3/2}).
+\]
+In the first-layer update $\ell b M^{0\top} A^0$
+is $2\|A^0\|_m Z$. Since $F^0=O(\lambda m^{-3/2})$, we obtain
+\[
+       U^1X(x)=E^0 Z\, s_n(x)+O_*(m^{-1/3})
+\]
+in RMS by the intercept bounds and the definition of $s_n$.
+This proves the first part of \eqref{eq:h}.
+Moreover
+$M^1 h^1(x)=\lambda Vu(x)+O_*(\lambda m^{-1/3})$ in RMS
+by \eqref{eq:lln}. This is in the linear part of $\psi$
+on every row: use the $\sqrt m$ bound on the maximum
+error, and the conditional Gaussian tail bound on
+$\max_{i,x}|(Vu(x))_i|\le m^{1/8}$ with high probability.
+Here $\sqrt m\lambda m^{-1/3}=m^{-1/12}$.
+It follows that $D^1=I$ and $F^1=O_*(\lambda)$.
+
+Now take $\ell=2$ in \eqref{eq:update}. The last two
+bounds \eqref{eq:second} follow immediately from
+$\|h^1-u\|_m=O_*(m^{-1/3})$, the bound on $M^1-M^0$
+and $D^1=I$. For the readout the leading change is
+$2c_a\lambda \E_n f\,Vu=RN$.
+To handle the first-layer update observe that the mask
+$E^1$ agrees with the diagonal array
+\[
+              \epsilon_i\sgn(Z_i)\1_{\{w_i s_n(x)<1\}}
+\]
+except on a fraction $O_*(m^{-1/6})$ of rows. Indeed
+the ideal preactivation is within $m^{-1/6}$ of $0$ or
+$\pm1$ on at most this fraction, by \eqref{eq:sample}
+and the empirical distribution bound. Markov on the
+RMS discrepancy adds only $O_*(m^{-1/3})$ to the fraction.
+To bound the mask error multiplied by $Z$, restrict first
+to $w_i\le10$. For $w_i>10$ a wrong mask requires preactivation
+error at least $w_i/8$, so the squared RMS on these rows
+is bounded by a constant times the squared preactivation
+error. Hence the weighted RMS error is $O_*(m^{-1/12})$.
+Also $\lambda^{-1} M^{1\top} A^1$ agrees with $Z$ up to
+$O_*(m^{-1/3})$ in RMS. Substitution thus gives
+\[
+      (U^2X(x))_i=\epsilon_i\left(Z_i s_n(x)
+                       +\beta w_i P_n(x,w_i)\right)
+                      +O_*(m^{-1/12})
+\]
+with the error measured in RMS. Since $s_n$ is positive
+and $\beta P_n$ is small, applying $\phi$ proves the
+second part of \eqref{eq:h}.

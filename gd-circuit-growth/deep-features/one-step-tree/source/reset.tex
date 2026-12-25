@@ -1,0 +1,145 @@
+\section{Replacing just one upper layer}\label{sec:reset}
+
+The weight movements in the upper layers are dispensable.
+We now test the importance of using those \emph{same}
+matrices after the step.
+
+\begin{proposition}\label{prop:reset}
+Make the actual first update. Choose one depth
+$0\le p<H$ in advance and replace \emph{only} the matrices
+at that depth by independent copies of their Gaussian
+initializations. Denote the new prediction by $F_{\rm new}$.
+At sufficiently large polynomial width and sample thresholds,
+as $H\to\infty$,
+\[
+             \E[(F_{\rm new}-Y)^2]\ge 1-o(1)
+\]
+for any such depth, with the expectation here also averaging
+training and initialization. If $p\to\infty$, then
+$\E[F_{\rm new}^2]\to0$, so even the conditional test MSE
+converges in probability to one.
+\end{proposition}
+
+\begin{proof}
+Use the previous estimates with failure probabilities
+tending to zero and take $m$ large enough polynomially
+to absorb the fixed factors $C_d$ below. We couple the
+prediction on one fresh test input to an independent
+upper calculation. All predictions are bounded by one,
+so errors tending to zero in probability in this coupling
+also tend to zero in joint RMS.
+
+First return the matrices strictly above depth $p$ to
+their initial values. This costs $o(1)$ in prediction.
+Indeed the upper bound in \eqref{eq:increments} improves
+to $C_d m^{-5/8}$ for the upper matrices by using
+\eqref{eq:small} on the initial child entries. As in
+the propagation after \eqref{eq:compare}, the cost below
+the root grows only by a constant per level in RMS and
+the last factor is $O(\sqrt m)$.
+
+Let $\alpha_v$ be the RMS of the concatenated actual
+child vectors entering a replaced site $v$ at depth
+$p$. For this input the new preactivations at that
+depth have the law
+\[
+                 z_v^{\rm new}=\alpha_v Z_v
+\]
+with independent standard Gaussian vectors $Z_v$,
+independent of everything before replacement.
+Although $\alpha_v$ can depend on the upper matrices,
+we next find close scales independent of them.
+
+In the subtrees strictly below $v$, use the ideal
+calculation \eqref{eq:ideal} with all backward vectors
+there multiplied by $q^{-p/2}/\|G_v\|_2$. Denote by
+$\alpha_v^*$ the resulting RMS entering $v$. Conditional
+on all the matrices strictly above depth $p$, the
+rescaled child vectors
+\[
+      q^{-p/2}(W_{v,i}^0)^\top G_v/\|G_v\|_2
+\]
+are independent Gaussian vectors with coordinate
+variance $q^{-p-1}/m_{p+1}$. Their joint law is
+independent of the conditioning. They determine
+all rescaled backward vectors below using only the
+further matrices in those subtrees. As the ideal
+scores $S$ use only the bottom banks and the sample,
+the list $\alpha^*$ is independent of the initial
+matrices strictly above $p$, also conditionally on
+the test input.
+
+At each edge the ratio
+$\sqrt q\,\|G_{vi}\|_2/\|G_v\|_2$ is within $m^{-1/4}$
+of one with high probability simultaneously, by
+the conditional chi-square tails. Multiplying over
+at most $H$ edges gives a rescaling within
+$C_d m^{-1/4}$ of one. By the uniform multiplicative
+activation bound used in Section~\ref{sec:update},
+this changes ideal bottom entries by at most
+$C_d m^{-1/4}$. Propagating to depth $p+1$ by the
+bounded width ratios, then using \eqref{eq:compare},
+gives
+\[
+                \|\alpha-\alpha^*\|_\infty
+                                  \le C_d m^{-1/12}.
+\]
+
+\paragraph{Uniform control of the scalar output.}
+The direct root operator bound could cost $\sqrt m$
+on this small difference. Instead consider
+$\Phi(a)$, the output from the fresh fields $a_v Z_v$
+using the initial matrices above, for
+$a\in[0,1]^{q^p}$. With high probability simultaneously
+over the entire box,
+\begin{equation}\label{eq:uniformPhi}
+  |\Phi(a)-\Phi(a')|
+      \le C_d\left(m^{1/24}\|a-a'\|_\infty+m^{-1}\right).
+\end{equation}
+At $p=0$ this follows from a scalar Gaussian tail.
+Otherwise all $\|Z_v\|_{\rms}\le2$ with high probability.
+Condition on these vectors and all nonroot matrices.
+On their norm events the RMS difference entering
+the root is at most $C_d\|a-a'\|_\infty$ by the
+nonroot operator bounds. For each deterministic
+pair the difference after multiplication by the
+initial root matrix is a centered Gaussian with this
+upper bound on its standard deviation. Use a mesh
+$m^{-2}$ in the box and a union bound over the
+pairs of mesh points. The log size is $O(d\log m)$
+and the tail at $m^{1/24}$ standard deviations
+is at most $2\exp(-m^{1/12}/2)$. Finally the crude
+root operator estimate on its high-probability norm
+event costs only $C_d\sqrt m$ times the mesh error.
+Lipschitz activation proves \eqref{eq:uniformPhi}.
+In particular this bound is valid at the random
+scales just constructed. We conclude that $F_{\rm new}$
+is close in joint RMS to $\Phi(\alpha^*)$.
+
+\paragraph{Loss after replacement.}
+The independent upper calculation is centered given
+the input by symmetry of its final Gaussian and oddness.
+Thus its expected MSE is at least one.
+For the second assertion put
+$f(t)=\E[\phi(\sqrt t\,N)^2]$ for a standard normal $N$.
+On $[0,1]$ this is continuous, with $f(0)=0$ and
+$f(t)<t$ for $t>0$ for both activations. Starting
+with $b_0=1$, define
+\[
+      b_{i+1}=\max\{\E f(U):0\le U\le1,\ \E U\le b_i\}.
+\]
+The maximum is over probability laws on a compact
+interval and exists by weak compactness. The sequence
+decreases to zero. Otherwise a subsequential limit
+of maximizing laws would have $\E f(U)\ge\E U$
+with $\E f(U)>0$, impossible.
+
+Conditional on the incoming vectors at any independent
+upper matrix, a preactivation entry has variance equal
+to the squared incoming RMS. At depth $p$ use instead
+variance $(\alpha_v^*)^2$. Induction therefore bounds
+the expected squared RMS at each site by $b_i$ after
+$i$ levels of this calculation. At the root we obtain
+$\E[\Phi(\alpha^*)^2]\le b_{p+1}$. This tends to zero
+when $p$ grows, proving the claim.
+\end{proof}

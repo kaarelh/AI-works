@@ -1,0 +1,70 @@
+\section{An expanding network}\label{sec:net}
+
+Put $L=H+1$, $m_j=m^j$ for $1\le j\le L$, and
+$M=m_L$. Use $\phi(t)=\max(t,t/2)$, with derivative
+one at zero. The layers and output are
+\begin{align}
+  h_j&=\phi(A_j),\qquad
+  A_j=b_j+ W_j h_{j-1}/\sqrt{m_{j-1}}+U_j u(x),
+                                          \label{eq:forward}\\
+  F(x)&=a^\top h_L/M. \nonumber
+\end{align}
+Omit the $W$ term at $j=1$ and the $U$ term at
+$j=L$. The last layer supplies nonlinear features
+for the readout. Initialize every entry independently
+as a standard Gaussian except for $U_j$, where the
+standard deviation is $1/m$. Thus the hidden matrices
+have fan-in normalization in the forward rule.
+The side connections from the input start small.
+The linear size of the input can be much smaller
+than the width.
+
+Use simultaneous gradient descent on the empirical
+mean of $(F(X)-Y)^2/2$ on a single sample of size $n$.
+During the feature steps the slower rates are $M^{-6}$.
+During readout fitting the slower rates are one.
+Use the following larger rates.
+\begin{itemize}
+\item Go through the chosen layers in increasing order.
+For each $j$ take one step at rate $\sqrt{M m_j}$
+on the whole layer $(b_j,W_j,U_j)$.
+\item Then take $t$ steps at rate $\alpha M$ on $a$,
+where $\alpha>0$ is a sufficiently small constant
+depending only on $H$.
+\end{itemize}
+There is no extra loss at any intermediate layer.
+The feature rate compensates for readout averaging
+and the increase of width during backpropagation.
+There is no assumption that the loss falls on
+the feature steps. In contrast, the readout phase
+will track a stable convex iteration.
+
+For a vector of length $k$ write $\rnorm{z}=\|z\|/\sqrt k$,
+and use the corresponding normalized inner product
+$\langle z,z'\rangle_{\rm av}$. For an array of rows
+use $\rnorm{\cdot}$ for the RMS of their Euclidean
+norms. The other matrix norms will be ordinary Euclidean
+operator norms, denoted by $\|\cdot\|_{\op}$.
+For $j\ge2$ write $B_j=W_j/\sqrt{m_j}$.
+This normalization differs from the forward one,
+but $\|B_j\|_{\op}$ is precisely the norm of
+$W_j/\sqrt{m_{j-1}}$ between the two RMS spaces.
+
+For a single input use the following normalized
+backpropagation vectors. With $D_j=\diag(\phi'(A_j))$
+set
+\begin{equation}\label{eq:back}
+      g_L=a,\qquad
+      g_j=B_{j+1}^\top D_{j+1}g_{j+1},\qquad
+      k_j=D_jg_j .
+\end{equation}
+The derivative used for the output with respect to $A_j$
+is $k_j/\sqrt{M m_j}$. Thus at a feature step the
+increment of the concatenated layer array is exactly
+\begin{equation}\label{eq:update}
+   \E_n\left[(Y-F) k_j
+          (1,h_{j-1}^\top/\sqrt{m_{j-1}},u(X)^\top)\right].
+\end{equation}
+Use the same omissions as in the forward rule.
+This identity explains why a label correlation appears
+for each distinct backpropagation vector.

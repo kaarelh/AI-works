@@ -1,0 +1,147 @@
+\section{Replacing random input projections by Gaussian variables}
+\label{sec:replace}
+
+Take a subsequence as above with $\sigma_d\to\sigma$. At initialization
+write $W=\sigma_d B$, where $B$ has independent $\N(0,1/d)$ entries.
+In an auxiliary network give the input layer an additional vector
+$Z\sim\N(0,I_m)$ independent of $X$. Start its first preactivation at
+$b_1+\sigma_d Z$ and train on the population on $(X,Z)$, updating
+both the coefficients of $X$ and the coefficients of $Z$ at the
+input-weight rate. At each step write this preactivation as
+\[
+              b_1+uX+vZ .
+\]
+Thus $u$ starts at zero and $v$ starts at $\sigma_d I_m$.
+At test time this auxiliary network uses an independent $Z$.
+To compare its parameters to the original ones, \emph{insert}
+$Z=BX$, making its effective input matrix $u+vB$. The auxiliary
+network is just a device for the proof. In particular the actual
+network never receives extra noise.
+
+\begin{lemma}[Replacement]\label{lem:replace}
+For any scalar $q(X,Z)$ independent of $B$ with
+$\sup_x\E_Z|q(x,Z)|^2\le C^2$, both
+\begin{align*}
+ \E_X q(X,BX)-\E_{X,Z} q(X,Z),\\
+ \E_X X q(X,BX)-\E_{X,Z} X q(X,Z)-
+                  B^\top\E_{X,Z}Z q(X,Z)
+\end{align*}
+have expected squared norm over $B$ at most $C_0 C^2/\sqrt d$
+for an absolute $C_0$, uniformly in $m$.
+The same statement holds for a vector of functions, with the
+bound on squared norms \emph{summed} over the vector.
+\end{lemma}
+\begin{proof}
+For a vector use an arbitrary Euclidean norm and interpret $C^2$
+as an upper bound on the conditional expected squared norm for each
+$x$. For independent $X,X'$ the Gaussians $BX,BX'$ have
+cross-covariance $\rho I$ where $\rho=X^\top X'/d$.
+If the coefficients of Hermite degrees below $j$ in the
+$Z$-variable are removed, the corresponding cross inner product
+averaged over $B$ is bounded by $C^2|\rho|^j$. Indeed in an
+orthonormal Hermite basis the cross moment is zero for distinct
+multi-indices and $\rho^k$ for identical indices of degree $k$,
+by the Gaussian exponential generating function. For the first
+claim take $j=1$ and use $\E|\rho|\le d^{-1/2}$. For the second,
+remove also degree one. The remainder costs at most
+$C^2d\,\E|\rho|^3=O(C^2/\sqrt d)$ in expected squared norm.
+For the linear term let $p_i(x)=\E_Z[Z_i q(x,Z)]$.
+The remaining difference is the sum over $i$ of
+$\E_X[(XX^\top-I)p_i(X)]B_{i,:}^\top$ in each output coordinate.
+The expected squared norm is the sum of squared Frobenius norms of
+these matrices divided by $d$. Their diagonals vanish, and each
+degree-two Fourier coefficient occurs twice, so the result is at
+most $2C^2/d$ by Parseval, first in $X$ and then in $Z$.
+\end{proof}
+
+\paragraph{Norms and finite update equations.}
+Use the row RMS norm $\|s\|_m^2=m^{-1}\sum_i|s_i|^2$, also
+for rows containing vectors. The operator $u\otimes v$ between
+two row spaces has ordinary matrix $uv^\top/m$.
+For the finite network define the backpropagated arrays by
+\begin{align*}
+ r&=\yt_d-F,\qquad k_H=\phi'(z_H)a,\\
+ k_l&=\phi'(z_l)V_{l+1}^\top k_{l+1}\quad (l<H),\qquad
+ q_l=k_l\cdot r .
+\end{align*}
+Products with activation derivatives are rowwise, and the dot
+contracts the output coordinates. At step size $m\eta$ the increments are
+\[
+ \Delta a=\eta\E_n[h_H r],\quad
+ \Delta b_l=\eta\E_n q_l,\quad
+ \Delta V_l=\eta\E_n[q_l\otimes h_{l-1}],\quad
+ \Delta W=\eta\E_n[q_1 X^\top].
+\]
+This follows by the chain rule, keeping the $1/\sqrt m$ in
+$V_l=U_l/\sqrt m$. Auxiliary increments use $\E_{X,Z}$
+instead, with $\Delta u,\Delta v$ from $X,Z$ respectively.
+
+For any fixed number of steps, in the auxiliary network
+$\|a\|_m,\|V_l\|_{\op},\|k_l\|_m,\|F\|$ are bounded uniformly
+over examples with probability tending to one. Indeed the initial
+bounds hold by the law of large numbers and the Gaussian operator
+norm bound (a sphere net and Gaussian tails suffice). Then
+$|\phi|,|\phi'|\le1$ and the update equations give the induction.
+Matrix increments are even bounded in Hilbert--Schmidt norm.
+These bounds also hold for the inserted parameters and the actual
+network, with the same proof. They are independent of $d,n,m$
+for a fixed schedule. If the rates vary with $d,n,m$, it will
+suffice throughout that the finitely many dimension-normalized
+rates converge.
+
+\begin{lemma}[Comparing training and testing]\label{lem:real}
+As $d,m,n/d\to\infty$ the parameters of the actual network and the
+inserted auxiliary network differ by $o_{\Pr}(1)$ in RMS for
+$b_l,a,W$ and in Hilbert--Schmidt norm for the accumulated
+changes in $V_l$. Their features and predictions are close in
+population and empirical RMS. For readouts with bounded RMS norm
+on any layer the original squared test errors and the auxiliary
+ones on independent $(X,Z)$ differ by $o_{\Pr}(1)$
+\emph{uniformly} over readouts.
+\end{lemma}
+\begin{proof}
+Evaluate all updates at the inserted parameters first.
+The corresponding functions on $(X,Z)$ are independent of $B$
+and the data sample. Lemma~\ref{lem:replace} applies to
+$q_1$ with its row RMS norm, to the other vector increments in
+RMS norm, and to each outer product in Hilbert--Schmidt norm.
+For example the last norm is $\|q_l\|_m\|h_{l-1}\|_m$.
+All are uniformly bounded with high probability by the bounds
+just proved, conditionally on initialization outside $B$.
+Thus population increments at the inserted parameters agree up
+to vanishing errors with the inserted auxiliary increments.
+For the input update the extra linear term in the lemma is
+precisely $\Delta v\,B$. Replacing these population averages by
+sample averages costs $O_{\Pr}(\sqrt{d/n})$ at worst by
+conditional second moments.
+
+The empirical second moment of $(1,X)$ has bounded operator norm
+with high probability by subgaussianity, concentration on fixed
+directions and a $1/4$-net of size at most $9^{d+1}$. Consequently
+the input map and its adjoint averaging against $X$ have bounded
+norm in empirical RMS. The same holds in population. Forward errors
+now propagate through bounded matrix norms and Lipschitz activation.
+In backpropagation a derivative difference small in RMS must
+multiply a potentially large individual entry of the inserted
+backward signal. We will establish in Lemma~\ref{lem:aux} below
+that the auxiliary pre-derivative signals are square-integrable
+with uniformly negligible squared tails in probability in
+joint row and input RMS. This statement transfers to the inserted
+signals: their squared tails averaged over $B$ at fixed auxiliary
+initialization equal their auxiliary squared tails, since $Bx$
+is standard Gaussian for each $x$. It transfers also to the
+empirical sample by conditional Markov. The total RMS is bounded
+as above. Truncate first at a fixed level and use boundedness of
+the derivative difference on the tails. Thus the backward RMS
+errors vanish, and so do errors of averaged outer products by
+Cauchy--Schwarz. This closes the induction from zero parameter
+difference at initialization. Lemma~\ref{lem:aux} concerns only
+the auxiliary network and does not use this comparison.
+
+To compare test errors for arbitrary readouts, first pass to
+inserted features. Apply the first part of
+Lemma~\ref{lem:replace} to $Y_d h_l$ in row norm and
+$h_l\otimes h_l$ in Hilbert--Schmidt norm. These are exactly
+the coefficients of the two nonconstant terms in the quadratic
+error as a function of the readout, proving the uniform statement.
+\end{proof}

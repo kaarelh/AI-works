@@ -1,0 +1,188 @@
+\section{A first step that creates alignment}\label{sec:alignment}
+
+We work conditional on the data, and set $z=\hat\mu$.
+All probability estimates on the initialization will be
+uniform in this fixed vector, for $|z_i|\le1$. We use
+$D$ in estimates for a factor bounded by a fixed polynomial
+in $d$, whose constants can depend on the fixed arity $q$.
+It may be increased in different estimates. In particular
+$C_q^L$ for a fixed constant $C_q$ is such a factor.
+Only finitely many powers of $d$ occur in the argument,
+independently of the width exponent $K$. Thus below we
+can take $K$ large enough that any given negative power of
+$m$ beats the indicated powers of $d$, including those
+arising from inverse margins. This convention does not
+apply to factors raised to the power $L$ unless explicitly
+stated.
+
+\subsection{Linear forward and backward vectors}
+
+Write $\Theta=(V,a)$ and $W_{vu}=V_{vu}/\sqrt{q m_u}$.
+For the moment remove tanh and the input and output
+scale factors $s,1/m$. Compute forward vectors $U_v(x)$
+on any vector $x$ of leaf values and backward vectors
+$B_v$ at internal nodes by
+\begin{equation}\label{eq:forward}
+ U_i(x)=x_i,\qquad U_v(x)=\sum_{u\in\ch(v)}W_{vu}U_u(x),
+ \qquad
+ B_{\rm root}=a,\qquad B_u=W_{vu}^\top B_v .
+\end{equation}
+Write $U_v$ without argument for $U_v(z)$.
+Put $g_\Theta(x)=a^\top U_{\rm root}(x)$.
+In this linear network, if $z^{(v)}$ is $z$ set to zero
+outside the leaves of $v$, then
+\[
+ g_\Theta(z^{(v)})=B_v^\top U_v,\qquad
+ \partial_{V_{vu}}g_\Theta(z)=
+             B_v U_u^\top/\sqrt{q m_u}.
+\]
+Introduce the straight line of parameters
+\begin{equation}\label{eq:line}
+   \Theta(\lambda)=\Theta(0)+\lambda\nabla_\Theta
+               g_{\Theta(0)}(z),\qquad
+   \beta=m^{-1/8}
+\end{equation}
+starting at the actual initialization. We will use the vectors
+in \eqref{eq:forward} at $\lambda=\beta$ to predict the
+second update. Write $r_v$ for distance to the root, with
+$r_{\rm root}=0$.
+
+\begin{lemma}[Alignment]\label{lem:alignment}
+With high probability, using $B_v,U_v$ at $\Theta(\beta)$,
+simultaneously at all internal nodes,
+\begin{align}
+      \min_i |B_{v,i}| &\ge m^{-5/4},\label{eq:min}\\
+ \frac1m U_v^\top\sgn B_v
+    &=\sqrt{\frac2\pi}\,q^{r_v/2}\,\beta(L+1)\frac{E_v(z)}d
+                +O(D m^{-1/4}).\label{eq:alignment}
+\end{align}
+The bound \eqref{eq:min} also holds at initialization.
+\end{lemma}
+
+The leading term of \eqref{eq:alignment} has a positive
+coefficient. In contrast, at initialization each forward
+vector is independent of its backward vector. Their relative
+orientation is random. The positive term is the effect of
+the first simultaneous update.
+
+\subsection{The derivative of one subtree's contribution}
+
+We establish a few elementary bounds at $\lambda=0$.
+For vectors of dimension $p$ use $\|u\|_*=\|u\|/\sqrt p$.
+For maps between such spaces use the induced operator norm.
+The input to a node can be viewed as a single stacked
+vector of its $q$ children. In that convention, with high
+probability all its initial forward operator norms are
+at most a numerical constant. This follows from the
+Gaussian operator bound: after scaling to these norms
+the stacked matrix has independent entries of variance
+$1/m$ and at most $qm$ columns. For fixed $q$ a constant
+depending on $q$ suffices, by a union bound over $1/4$-nets
+on the two spheres and the Gaussian tail bound. The same
+bound holds in ordinary Euclidean norm for each individual
+edge between internal nodes. Also $\|a\|_*\le2$ with high
+probability.
+
+Consider $x$ equal to any of $z,z^{(v)},z+z^{(v)}$.
+At initialization, with high probability,
+\begin{equation}\label{eq:norms}
+ \|U_w(x)\|_*^2
+ =\frac{\sum_{i\in\leaf(w)} x_i^2}{|\leaf(w)|}
+          (1+O(Lm^{-1/3})),\qquad
+ \|B_w\|_*^2=q^{-r_w}(1+O(Lm^{-1/3})).
+\end{equation}
+The backward formula is for internal $w$. The corresponding
+forward formula at leaves is exact. Indeed, conditional on
+the child vectors, the output squared norm in these units
+is the average child squared norm times $\chi_m^2/m$.
+Along a backward edge it is the parent squared norm divided
+by $q$ times such a factor. Gaussian concentration bounds all
+the factors within $m^{-1/3}$ of one simultaneously, by a
+union bound over a polynomial number of queries. Independence
+between queries is unnecessary. Multiply the errors along
+levels. By polarization, forward inner products divided by
+the output dimension for pairs $z,z^{(v)}$ also have the
+indicated empirical inner product formula up to an additive
+$O(Lm^{-1/3})$. At the root, $a$ is independent of the
+forward vectors, so
+\begin{equation}\label{eq:base}
+       m^{-1}g_{\Theta(0)}(z^{(v)})=O(D m^{-1/3})
+\end{equation}
+simultaneously by the Gaussian tail bound.
+
+Differentiate $g_{\Theta(\lambda)}(z^{(v)})/m$ at zero.
+The result is the inner product of its parameter gradient
+with that of $g_\Theta(z)$ divided by $m$, using unscaled
+outputs for both gradients. The readout term is
+$E_v(z)/d+O(Dm^{-1/3})$. The sum of the terms from edges
+whose parent is at distance $r$ from the root is
+\begin{equation}\label{eq:gram}
+ \sum_{p:r_p=r}\|B_p\|_*^2\,
+        \frac1q\sum_{u\in\ch(p)}
+        \frac{U_u(z)^\top U_u(z^{(v)})}{m_u}.
+\end{equation}
+This includes the edges into scalar leaves. By
+\eqref{eq:norms}, the leading part of \eqref{eq:gram}
+is the average inner product of $z,z^{(v)}$ on the entire
+leaf set, because the $q^{r+1}$ child subtrees have equal
+size and weight. Thus each of the $L$ levels contributes
+$E_v(z)/d+O(D m^{-1/3})$.
+
+\paragraph{Taylor error.}
+Along \eqref{eq:line} for $0\le\lambda\le1$ each forward
+operator, the internal backward operators and the readout
+in normalized norm remain bounded by a constant depending
+only on $q$. The same holds for their derivatives. Indeed
+the derivative of $W_{vu}$ is
+$B_v U_u^\top/(q m_u)$ at initialization, and by
+\eqref{eq:norms} both vectors have bounded normalized norm.
+The only edge dimension change is at the bottom, where
+the forward scaled norm absorbs the factor $\sqrt m$.
+For $\|x\|_\infty\le2$ all forward and backward vectors
+along the line therefore have normalized norm at most $D$.
+The first two derivatives of these vectors also cost at most
+$D$, by differentiating one or two factors in each path.
+There are only polynomially many paths and at most $L+1$
+factors, each with bounded operator norm. It follows from
+Taylor's theorem, \eqref{eq:base} and \eqref{eq:gram} that
+at $\lambda=\beta$ we have
+\begin{align}
+       m^{-1} B_v^\top U_v
+         &=\beta(L+1) E_v(z)/d+O(Dm^{-1/4}),\label{eq:dot}\\
+       \|B_v\|_* &=q^{-r_v/2}+O(D\beta).\label{eq:length}
+\end{align}
+
+\subsection{From an inner product to signs}
+
+The distribution of the pair $(U_v,B_v)$ in the linear
+calculation is invariant under simultaneous orthogonal
+transformations in $\R^m$, both at initialization and at
+$\Theta(\beta)$. A change of basis at $v$ acts orthogonally
+on the adjacent parameter matrices and on $a$ if $v$ is the
+root. It preserves $g_\Theta(z)$ and the Gaussian law, and
+commutes with the gradient step \eqref{eq:line}. In
+particular the direction of $B_v$ conditional on its norm
+is uniform. Its coordinates have density bounded by
+$C/\|B_v\|_*$ for $m\ge3$, by the first-coordinate density
+of the sphere. Equations~\eqref{eq:norms} and
+\eqref{eq:length} give $\|B_v\|_*\ge1/(2\sqrt d)$.
+A union bound over the $O(md)$ coordinates proves
+\eqref{eq:min}.
+
+Conditional on the lengths and inner product, write
+$U_v$ as its component parallel to $B_v$ plus a uniform
+vector on a sphere in the orthogonal complement, given
+$B_v$. The latter term contributes at most $D m^{-1/3}$
+to $U_v^\top\sgn(B_v)/m$ with high probability simultaneously
+over the nodes, by the spherical tail bound. Also
+\[
+ \frac{\|B_v\|_1}{m\|B_v\|_*}=\sqrt{2/\pi}+O(m^{-1/3})
+\]
+with high probability by representing its direction with
+normalized independent standard Gaussians. Applying
+\eqref{eq:dot} and \eqref{eq:length} to the parallel component
+now gives \eqref{eq:alignment}. For example the error
+$O(D\beta)$ in the normalized length changes the leading
+term by at most $D\beta^2$, since inverse lengths cost at
+most $2\sqrt d$. This proves Lemma~\ref{lem:alignment}.
+\qed

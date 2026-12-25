@@ -1,0 +1,181 @@
+\section{Two estimates for one Gaussian row}\label{sec:mom}
+
+Consider \eqref{forward}--\eqref{backward} at a single
+layer with the indices $j$ suppressed. Fix all the
+coefficients and coordinates and evaluate the equations
+on one independent row, using equality in
+\eqref{backward}. Write $\beta,\gamma,\xi$ for the
+Gaussian bias and the rows of the two arrays. Use
+\[
+       r_l=\gamma^\top v_l,\qquad y_l=\xi^\top w_l,
+\]
+where $v_l,w_l$ here denote the incoming coordinates.
+At the bottom use $r_l=0$, and at the top let $y_l$
+be the same initial readout entry for all $l$.
+The scalar computation is
+\begin{align}
+ A_l&=\beta+r_l+\sum_{i<l} C_{li} k_i,
+ &h_l&=\phi(A_l), \nonumber\\
+ g_l&=y_l+\sum_{i\preceq l} B_{li} h_i,
+ &k_l&=\phi'(A_l)g_l .                                  \label{row}
+\end{align}
+A prefix can end just after computing $h$ without
+computing the corresponding $g,k$. Assume
+\[
+  \|v_l\|+\|w_l\|\le C_{L,T},\quad
+  \|v_l-v_0\|\le C_{L,T}\eta,\quad
+  |C_{li}|\le\eta\Q,\quad |B_{li}|\le\Q .
+\]
+Here $0$ denotes the one index of time zero.
+All bounds below apply for sufficiently small $\eta$
+relative to these polynomial envelopes. In particular
+the new envelopes will not involve $1/\eta$.
+
+\begin{lemma}\label{mom}
+The following Gaussian moments have the indicated
+representations whenever the corresponding row
+variables have been computed. Omit a moment when its
+Gaussian array is absent.
+\begin{align}
+ \E[\gamma k_l]&=\sum_{i\preceq l} b_{li}v_i,
+      & |b_{li}|&\le\Q ,                                  \label{gm}\\
+ \E[\xi h_l]&=\sum_{i<l} c_{li}w_i,
+      & |c_{li}-(5/8)C_{li}|&\le\eta^2\Q .               \label{xm}
+\end{align}
+For fixed parameters the probability that any field
+$A_l$ is within $u$ of zero is at most $\Q u$.
+\end{lemma}
+
+\begin{proof}
+On each fixed slope history all fields are linear in
+$\beta,r,y$, with coefficient norms at most $\Q$ by
+iteration. In particular the coefficient of $\beta$ in
+$A_l$ is $1+O(\eta\Q)$, between $1/2$ and $2$. At
+fixed $r,y$ the slope histories cut the bias line into
+at most $(2P+1)^{T+1}$ intervals and singleton points
+because in a round each existing interval gets at most $P$ new
+breakpoints. This proves the band bound even conditional
+on $r,y$. On every fixed history
+\[
+ |A_l-\beta-r_l|\le\eta\Q(|\beta|+\|r\|_\infty+\|y\|_\infty).
+\]
+Changes of $y$ by $d$ in maximum norm change all
+$A_l,h_l$ on the same history by at most $\eta\Q d$,
+and all $g_l,k_l$ by at most $\Q d$.
+
+First vary $r$ to $r'$ at fixed $y$. The first slope
+disagreement requires a field in the original computation
+of magnitude at most $\Q\|r-r'\|_\infty$. Thus its
+probability over $\beta$ is at most $\Q\|r-r'\|_\infty$.
+On this event $|\beta|$ is bounded by
+$\Q(\|r\|_\infty+\|r'\|_\infty+\|y\|_\infty)$ by the
+bias coefficient bound. Elsewhere use the linear
+estimate on the common history. Consequently
+\begin{equation}\label{rchange}
+ \E_\beta|k_l(r,y)-k_l(r',y)|
+ \le\Q(1+\|r\|_\infty+\|r'\|_\infty+\|y\|_\infty)
+                                     \|r-r'\|_\infty .
+\end{equation}
+For a unit vector $v$, replace $\gamma$ by
+$\gamma'=\gamma-(v^\top\gamma)v$ to obtain $r'$.
+The modified function has zero expectation against
+$v^\top\gamma$ by independence. Apply \eqref{rchange}
+and Gaussian moments, using
+$\|r-r'\|_\infty\le|v^\top\gamma|
+\max_{i\preceq l}|v^\top v_i|$ on the required prefix.
+This gives
+\[
+   |v^\top\E[\gamma k_l]|\le\Q\max_{i\preceq l}|v^\top v_i|.
+\]
+Thus the expectation belongs to the convex hull of
+$\pm\Q v_i$ by the separating hyperplane theorem.
+This proves \eqref{gm}.
+
+For \eqref{xm} write $d_0=\phi'(\beta+r_0)$ and
+subtract the leading response
+\[
+          H_l=h_l-d_0^2\sum_{i<l} C_{li} y_i.
+\]
+We compare $y,y'$ at fixed $\gamma$, using only the
+$y$ indices strictly earlier than $l$. Put
+$D=\|y-y'\|_\infty$ and
+$M=1+\|\gamma\|+\|y\|_\infty+\|y'\|_\infty$.
+Outside the interval $|\beta+r_0|\le\eta\Q M$
+all slopes in both calculations equal $d_0$. Indeed
+$|r_i-r_0|\le C_{L,T}\eta\|\gamma\|$ and the
+$\eta\Q|\beta|$ error in $A_i$ can be absorbed.
+On this common history the direct response to $y-y'$
+in $h_l$ is precisely the subtracted term. The
+remaining dependence through the $B_{ir}h_r$ terms
+has change at most $\eta^2\Q D$, by the estimates
+on changes of $h_r$ above.
+
+Inside the interval, if histories still agree with
+one another, the change of $H_l$ is at most $\eta\Q D$,
+on a set of bias probability at most $\eta\Q M$.
+If histories disagree, the first disagreement requires
+some original $A_i$ within $\eta\Q D$ of zero. This
+has probability at most $\eta\Q D$. Both $h_l$'s
+have magnitude at most $\eta\Q M$ there. Combining
+the bounds gives
+\[
+        \E_\beta|H_l(y)-H_l(y')|\le\eta^2\Q M D.
+\]
+Projecting $\xi$ off a unit direction as before
+now puts $\E[\xi H_l]$ in the convex hull of
+$\pm\eta^2\Q w_i$ over the earlier indices, with
+zero moment for an empty list. Finally $d_0$ is
+independent of $\xi$ and $\E d_0^2=5/8$. Restoring
+the leading response proves \eqref{xm}.
+\end{proof}
+
+\paragraph{Uniform empirical estimates.}
+We will apply these statements with parameters chosen
+using all the Gaussian rows. For the indicated parameter
+ranges the empirical vector moments in \eqref{gm} and
+\eqref{xm} differ from their expectations by negligible
+Euclidean errors, uniformly. Also for any prescribed
+inverse-polynomial $u$ the empirical fraction with any
+$|A_l|\le u$ is at most $\Q u$ up to negligible error.
+
+Here are details of uniformity. Restrict the norm of
+$(\beta,\gamma,\xi)$, including a readout entry when
+used, to a sufficiently large polynomial. The functions
+in the moments are bounded by $\Q$ times one plus the
+squared row norm. Gaussian moments and Markov's inequality
+make the empirical and expected tail contributions
+arbitrarily small at polynomial cutoffs. Take an
+inverse-polynomial net in all parameters, with centers
+in the allowed sets. Its log size is polynomial since
+there are $O(N^2)$ real parameters. At each center apply
+Hoeffding's inequality to the truncated moment coordinates
+and to counts of fields within small bands about zero.
+For a prescribed moment tolerance, choose an auxiliary
+band so small that its probability bound times the
+truncated product bound is smaller than the tolerance,
+including the cost of summing coordinates. On other
+rows a sufficiently fine mesh preserves all slopes by
+induction through the times. Indeed on the truncated
+ball with fixed slopes all expressions are polynomially
+Lipschitz in the parameters by \eqref{row} at fixed
+depth. The same argument with band $2u$ proves the
+stated count bound. This gives the uniform estimates.
+This net argument also makes the empirical fourth moments
+of every scalar in \eqref{row} polynomially bounded,
+or one can use their pointwise bound by $\Q$ times the
+Gaussian row norm.
+
+If \eqref{backward} has negligible RMS errors, then
+evaluating \eqref{row} with the same coefficients still
+approximates the actual columns to negligible RMS.
+Induct in time. A field perturbation of RMS $e$ changes
+the sign on at most the band fraction plus $e^2/u^2$.
+Masking a column of bounded empirical fourth moment
+on a fraction $f$ costs at most its empirical fourth
+moment to the power $1/4$ times $f^{1/4}$ in RMS.
+Thus errors remain negligible, choosing the thresholds
+successively. Empirical vector moments with the actual
+columns satisfy the same comparisons by Cauchy--Schwarz
+and the polynomial normalized operator bounds of the
+Gaussian arrays. The actual columns also inherit the
+band estimates at any required precision.

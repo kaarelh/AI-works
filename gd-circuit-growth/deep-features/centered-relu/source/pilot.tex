@@ -1,0 +1,243 @@
+\section{Choosing the part of the label that depends on one sum}
+\label{sec:pilot}
+
+Write $\pdf,\Phi$ for the standard normal density and
+distribution function. Fix $a_*<b_*$ close to the median
+of $|Z|$ such that
+\[
+           \Pr(|Z|<a_*)=\Pr(|Z|>b_*).
+\]
+We will need the difference $b_*-a_*$ small but constant.
+The estimates below hold uniformly in a fixed small
+neighborhood of the median. We will choose the difference
+sufficiently small in Section~\ref{sec:band}.
+
+We want an odd number of positive levels in the band,
+and a small positive mean in \eqref{eq:mom}. The following
+explicit adjustments accomplish both. Start with the odd
+integer $B$ nearest $b_*\sqrt k$ and take
+$A=a_*\sqrt k+O(1)$ with $A\equiv B\bmod4$. Outside the
+band take $G=-1$ for $|R|<A$ and $G=+1$ for $|R|>B$.
+Change $G(1)$ to $+1$. Write $\mu_0$ for this provisional
+mean. We can choose $A$ so that
+\[
+                 10/\sqrt k\le\mu_0\le20/\sqrt k.
+\]
+In fact starting from the closest admissible $A$, the
+mean is $O(1/\sqrt k)$ by the normal approximation with
+Berry--Esseen error. Decreasing $A$ by four adds the masses
+of four levels, each of size
+$(2\pdf(a_*)+o(1))/\sqrt k$ by Stirling's formula.
+Thus boundedly many steps in one direction or the other
+suffice, and the band contains an odd number of positive
+levels.
+
+\paragraph{Adjusting the mean in the tails.}
+Flip the signs of $G$ at the 100 successive positive odd
+levels starting at $j$ and at their negatives. This reduces
+the mean by
+\[
+                    W_j=4\sum_{\ell=0}^{99}p_{j+2\ell}.
+\]
+Take the first odd $j\ge2\sqrt k$ for which
+$W_j\le\mu_0-k^{-5/4}$. Such a $j$ occurs before
+$4\sqrt k$ for large $k$, by the local normal approximation
+at $2\sqrt k$ and $4\sqrt k$, where the constants
+$800\pdf(2)$ and $800\pdf(4)$ lie above 20 and below
+10 respectively. Since
+\begin{equation}\label{eq:bin}
+                  p_{r+2}/p_r=(k-r)/(k+r+2),
+\end{equation}
+the excess $e=\mu_0-W_j-k^{-5/4}$ belongs to $[0,C/k]$.
+If $e>k^{-5/4}$, flip also at $\pm j'$ for the first
+odd $j'\ge j+200$ with $4p_{j'}\le e$. Again the
+initial value exceeds $e$ for large $k$, and by the
+binomial tail bound we need go no further than
+$\sqrt k\log k$. The final excess is at most
+$O(e\log k/\sqrt k)=o(k^{-5/4})$ by \eqref{eq:bin}.
+Thus in every case
+\begin{equation}\label{eq:mean}
+               k^{-5/4}\le\mu\le 2k^{-5/4}.
+\end{equation}
+All changes except the one at $+1$ are symmetric, proving
+the assertion about $\theta$ in \eqref{eq:mom}.
+Ties in any of the choices can be resolved by taking
+the smaller integer.
+
+\paragraph{Two more moment estimates.}
+Put
+\[
+  D=\E[G(R)R^2],\qquad C(r)=\E[G(R)(r-R)_+]\quad(-k\le r\le k).
+\]
+We claim
+\begin{equation}\label{eq:C}
+     D\asymp k,\qquad C(r)\asymp\sqrt k\quad(|r|\le B),
+      \qquad\int_{-k}^k |C(r)|\,\dd r=O(k).
+\end{equation}
+For the first two claims let
+$G_\infty(z)=\1_{\{|z|>b_*\}}-\1_{\{|z|<a_*\}}$.
+The limiting normalized moments are
+$\E[G_\infty(Z)Z^2]$ and $\E[G_\infty(Z)(t-Z)_+]$
+for $r=t\sqrt k$. This follows from the central limit
+theorem and the bounded fourth moments of $R/\sqrt k$.
+The exceptional levels have vanishing mass. Convergence
+of the second expression is uniform on compact $t$
+intervals by its Lipschitz bound. The first limit is
+positive by the equal masses and the different squared
+magnitudes. The second is even since the signed measure
+has zero mass and first moment. Its derivative on
+$[0,b_*]$ is nonpositive, and at $b_*$ its value equals
+$\E[(Z-b_*)_+]>0$ by the vanishing moments. These bounds
+stay strict as both endpoints approach the median.
+
+For the integral in \eqref{eq:C}, bound $|C(r)|$ for $r<0$
+by $\E(r-R)_+$. For $r\ge0$ use the identity
+\[
+      C(r)=\mu r-2p_1+\E[G(R)(R-r)_+].
+\]
+The two tail integrals together cost at most $\E R^2/2$,
+and the other terms cost $O(\mu k^2+p_1k)=O(k)$.
+
+\section{Choosing the scale of the first gradient}\label{sec:tune}
+
+We first solve for $\nu$ as a function of $s_0\in[2,3]$.
+At this stage the translation $s_0$ is a free parameter.
+We then use the freedom to distinguish every pair of
+first sums. All expectations in the next two sections
+are population expectations.
+
+\subsection{Cancellation}
+
+For $s>0$ put
+\[
+       q(s)=\E_Z Z\phi(Zs)=s\Phi(1/s),\qquad
+       q''(s)=-\pdf(1/s)/s^4.
+\]
+The formula follows by a Gaussian integral.
+Equation~\eqref{eq:cancel} becomes
+\begin{equation}\label{eq:tune}
+             \E G(R)q(s_0+\nu R)=0 .
+\end{equation}
+We use the root near
+\[
+      \nu_*=\sqrt{\frac{-2\mu q(s_0)}{Dq''(s_0)}}
+                          \asymp k^{-9/8}.
+\]
+There is exactly one such root with
+$1/2\le \nu/\nu_*\le2$, and writing $u=\nu/\nu_*$,
+\begin{equation}\label{eq:der}
+             |u-1|+|u'(s_0)|=o(1)
+\end{equation}
+uniformly. Indeed on this interval $s_r=s_0+u\nu_* r$
+lies in $[1,4]$ even at $r=\pm k$. After division by
+$\mu q(s_0)$, Taylor expansion of \eqref{eq:tune}
+gives
+\[
+      1-u^2+
+        O\left(\frac{\nu_*p_1+\nu_*^3 k^{3/2}}{\mu}\right)
+                           =1-u^2+o(1).
+\]
+The error holds with first derivatives in $u,s_0$ as
+well. Use the integral remainder, bounded derivatives
+of $q$ through order four, $|\nu_*'|=O(\nu_*)$ and
+$\E|R|^3=O(k^{3/2})$. Strict monotonicity, the endpoint
+signs and implicit differentiation prove \eqref{eq:der}.
+
+\subsection{The score before the correction to the first layer}
+
+For fixed $s_0,\nu$ define
+\[
+ \Gamma(s)=\E_Z v(Z)\phi(Zs),\qquad
+ H_1(s)=\Gamma'(s)=\E_Z Z v(Z)\1_{\{Z>-1/s\}}\quad(s>0).
+\]
+Thus $\Gamma(s_r)/\mu$ is the output of
+\eqref{eq:score} if we omit $\gamma P$.
+By \eqref{eq:cancel}, $H_1(s)$ is also minus the
+integral of $Zv(Z)$ below the same threshold. Since
+$v(Z)=-\mu$ below $-1/s_{-k}$, we have
+\begin{align}
+ H_1(s_{-k})&=-\mu\pdf(1/s_{-k}),\nonumber\\
+ \Gamma(s_{-k})&=\mu\big(\Phi(-1/s_{-k})-
+                      s_{-k}\pdf(1/s_{-k})\big).
+                                               \label{eq:edge}
+\end{align}
+Differentiating at the moving threshold gives
+\begin{equation}\label{eq:deriv}
+   H_1'(s)=\frac{\pdf(1/s)}{s^3}\,v(-1/s),\qquad
+   v(-1/s_r)=\frac{\nu}{s_r}C(r)-\mu .
+\end{equation}
+The latter identity holds at every real $r\in[-k,k]$
+by evaluating the activation at its corner relative
+to each level. In particular
+\begin{equation}\label{eq:Hplus}
+          H_1'(s_r)\asymp k^{-5/8}\qquad(|r|\le B)
+\end{equation}
+by \eqref{eq:C}.
+
+For separating all first sums we need a uniform formula,
+including possible changes of sign in $H_1$. We have
+\begin{equation}\label{eq:H}
+ \frac{H_1(s_r)}{\mu q(s_0)}
+   =-\frac{\pdf(1/s_0)}{q(s_0)}
+                   +\frac2D\int_{-k}^r C(t)\,\dd t+o(1)
+\end{equation}
+uniformly in $r$, also with one derivative in $s_0$ along
+the chosen roots. To check it, start from \eqref{eq:edge}
+and integrate $\nu H_1'(s_t)$ in $t$. The $-\mu$ term in
+\eqref{eq:deriv} costs $O(\nu k)=o(1)$ after normalization.
+The coefficient of $C(t)$ is
+\[
+     \frac{\nu^2\pdf(1/s_t)}{\mu q(s_0)s_t^4}
+       =\frac2D\,u^2\,
+         \frac{\pdf(1/s_t)/s_t^4}{\pdf(1/s_0)/s_0^4}.
+\]
+Its last two factors tend uniformly to one and their
+derivatives to zero by \eqref{eq:der} and
+$\nu k=O(k^{-1/8})$. Now apply the integral bound
+in \eqref{eq:C}.
+
+Consequently $H_1=O(\mu)$ throughout the interval of
+scores. Since that interval has length $2\nu k=o(1)$,
+\eqref{eq:edge} gives
+\begin{equation}\label{eq:range}
+         -2\le\Gamma(s_r)/\mu\le-1/4
+                \qquad(-k\le r\le k)
+\end{equation}
+for large $k$. In fact the limiting expression
+$\Phi(-1/s_0)-s_0\pdf(1/s_0)$ decreases on $[2,3]$,
+with values strictly between these bounds.
+
+For any two distinct levels $r,r'$ the normalized difference
+\begin{equation}\label{eq:avoid}
+     \frac{\Gamma(s_r)-\Gamma(s_{r'})}
+             {\nu(r-r')\mu q(s_0)}
+\end{equation}
+is an average of \eqref{eq:H} over the intervening levels
+with respect to continuous $t$. Its derivative in $s_0$
+is bounded below by a positive constant. Indeed only the
+first term of \eqref{eq:H} varies at leading order.
+With $x=1/s_0\in[1/3,1/2]$, the function
+$x\pdf(x)/\Phi(x)$ has derivative
+\[
+         \frac{\pdf(x)}{\Phi(x)}
+             \left(1-x^2-x\frac{\pdf(x)}{\Phi(x)}\right)>0.
+\]
+Thus the set where \eqref{eq:avoid} has magnitude less
+than $2d^{-4}$ is an interval of length $O(d^{-4})$.
+On the grid of mesh $d^{-4}$ in $[2,3]$, each pair
+excludes at most a constant number of points. There are
+only $O(d^2)$ pairs. Choose any remaining $s_0$.
+In particular the gaps of $\Gamma(s_r)/\mu$ are at
+least $c\nu d^{-4}$.
+
+These choices need only one-dimensional computations.
+For instance one can test the grid by evaluating
+\eqref{eq:avoid} within $d^{-4}/4$ and accepting a
+point with every estimated magnitude at least
+$3d^{-4}/2$. This keeps the same gap bound. The root
+uses monotone bisection, and the Gaussian integrals for
+$\Gamma$ split into polynomials of degree two between the
+$k+1$ thresholds. All required precisions for this grid
+test are inverse polynomial by the denominators above.
+Section~\ref{sec:transfer} also allows rounding $\nu$ to
+absolute accuracy $m^{-1}$ for training.

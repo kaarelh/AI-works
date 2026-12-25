@@ -1,0 +1,258 @@
+\section{Separating the two kinds of moment}\label{sec:delay}
+
+An input profile starting at order $i-1$ can influence
+a new affine statistic at order $i$. Its effect at the
+next two orders is important as well. We first extract
+a scalar leading term of order two from the variance
+of the first preactivation. Multiplication by this
+profile then changes the order at which the same
+calculation occurs. A finite difference across four
+such orders will separate the two moments we need.
+
+\subsection{Varying the reverse field}
+
+At the first layer write
+\[
+ z_1=v+\xi\cdot L,\qquad d_1=g+N+R_2 h_1 .
+\]
+Here $L$ lists the weight-one noises, beginning with
+$Z_0$, and $N$ is the pure input-noise part of the
+reverse field. At fixed persistent variables $\xi$ is
+an $\ell^2$ vector independent of data, by \eqref{eq:ode}.
+Initially $v=b$ is the prescribed first-layer bias
+and $\xi=\mathbf e$ is the unit vector of $Z_0$.
+The persistent pure Gaussian $g$ may be varied in $\K_2$.
+Write
+\[
+        c_b=\E\phi'(b+Z_0)>0,\qquad
+        e_b=\E\phi''(b+Z_0).
+\]
+Then $e_0=0$ by oddness of $\phi''$.
+
+For $a\in\A$ write $T_b(a)$ for the derivative of
+$\bar h_1$ at $g=0$ in direction $Z a$ with $b$ fixed.
+In this section $a$ denotes an input profile to this
+operator, separately from the network readout.
+By Lemma~\ref{lem:sat} and the support argument,
+$T_b(a)\in\sct_1$.
+
+\begin{lemma}\label{lem:first}
+For $i\ge1$ and $a=t^{i-1}(u+t w+O(t^2))$,
+\begin{align}
+     T_b(a)
+    &=\frac{t^i}{i}
+       \left(c_b^2\Pi(Yu)+e_b^2\E_x[Yu]\right)\nonumber\\
+    &\quad +\frac{t^{i+1}}{i+1}
+       \left(c_b^2\Pi(Yw-Pu)+e_b^2\E_x[Yw-Pu]\right)
+                                           +O(t^{i+2}).
+                                                     \label{eq:first}
+\end{align}
+\end{lemma}
+\begin{proof}
+At $g=0$, the first coefficient of $v$ vanishes
+because $N^0$ is centered and independent of $Z_0$.
+The first coefficient of $\xi$ is orthogonal to
+$\mathbf e$ for the same reason. Thus both $v$ and
+the variance $\|\xi\|^2$ have zero first coefficient.
+In the specified variation, denoted by $\delta$,
+$\delta v,\delta\xi$ start at order $i$. Directly
+from \eqref{eq:ode},
+\[
+  \delta v^{[i]}=c_b\Pi(Yu)/i,\qquad
+  \delta\xi^{[i]}=\mathbf e\,e_b\E_x[Yu]/i ,
+\]
+using $\E[Z_0\phi'(b+Z_0)]=e_b$. The terms at the
+next order in $\delta v,\langle\mathbf e,\delta\xi\rangle$
+are given by the same formula with $Yu$ replaced by
+$Yw-Pu$ and divisor $i+1$. To check this, the direct
+input $Za$ has $Z^{[1]}=0$, while the first changes
+in $\overline{\phi'(z_1)}$ and
+$\overline{Z_0\phi'(z_1)}$ at the unperturbed path
+are zero. The change of $R_2 h_1$ starts only at
+order $i+1$ by strict triangularity. The term
+$\phi''(b+Z_0)\delta z_1^{[i]} N^0$ averages to
+zero also after multiplication by $Z_0$, since
+$\delta z_1^{[i]}$ uses $Z_0$ alone among the noises.
+Finally
+\[
+    \delta\bar h_1
+       =\overline{\phi'(z_1)}\,\delta v+
+                \overline{\phi''(z_1)}
+                      \langle\xi,\delta\xi\rangle
+\]
+by Gaussian integration by parts. The two scalar
+derivative averages have zero first coefficient at the
+unperturbed path, and the cross term with $\xi^{[1]}$
+vanishes. This gives \eqref{eq:first}.
+\end{proof}
+
+For one-mark trees we will only need the leading term
+at $b=0$. For general trees fix a law with $p\ne0$
+in $L^2$ and work on a neighborhood where
+$\E_x[Yp]=\|p\|_2^2$ is bounded below by a positive
+constant. We may use the local scalar multiples of
+Section~\ref{sec:span}. Choose a fixed $b$ with $e_b\ne0$,
+which exists since $c_b$ is positive and tends to zero
+at infinity. Define
+\[
+ A_i(a)=i\,T_0(a)/c_0^2,\qquad
+ B_i(a)=i\big(T_b(a)-c_b^2 T_0(a)/c_0^2\big)/e_b^2 .
+\]
+These profiles start with $t^i\Pi(Yu)$ and
+$t^i\E_x[Yu]$, respectively. In particular
+\[
+  A_1(1)=t p-t^2 P/2+O(t^3),\qquad
+  C=\frac{B_2(A_1(1))}{\E_x[Yp]}
+             =t^2+\chi t^3+O(t^4)\in\A ,
+\]
+where $\chi$ is a scalar depending continuously on the
+law. This uses the input-noise variance contribution
+in \eqref{eq:first} and works also for centered labels.
+
+Change the series variable to $s=t+\chi t^2/2$. This
+is only a change of variables in the proof. In this
+variable
+\begin{equation}\label{eq:clock}
+   C=s^2(1+\omega s^2+O(s^3)),\qquad
+   \widetilde r=r\,dt/ds=Y+s Q+O(s^2),\quad Q=-P-\chi Y .
+\end{equation}
+The coefficient $\omega$ need not be constant in the
+data. Re-expansion by the inverse substitution preserves
+products, all leading terms and the first subdiagonal
+calculation of Lemma~\ref{lem:memory}. Continue to use
+the same symbols for the re-expanded spaces and profiles.
+Call $a=s^k(u+O(s^2))$ a corrected profile for $u$
+at order $k$. The requirement is that the coefficient
+one order after the leading term vanish.
+
+\subsection{One more coefficient}
+
+\begin{lemma}\label{lem:next}
+For $a=s^{i-1}(u+s^2 w+O(s^3))$,
+\begin{align}
+ A_i(a)=s^i\bigg(&X_0+s\,\frac{i}{i+1}X_1 \nonumber\\
+ &+s^2\left(\frac{i}{i+2}X_2+D+\frac{E}{i+2}
+                   +\frac{V(X_0)}{(i+1)(i+2)}\right)
+                              +O(s^3)\bigg),               \label{eq:next}\\
+ X_0&=\Pi(Yu),\qquad X_1=\Pi(Q u),\qquad
+ X_2=\Pi(Yw)+X_2'(u). \nonumber
+\end{align}
+Here $D,E,X_2'(u)$ depend only on $u$ and the fixed
+equations, independently of $i,w$. The operator $V$
+is a fixed linear combination of
+\[
+     v\longmapsto\Pi\big(Y\Pi(Yv)\big),\qquad
+     v\longmapsto\Pi\big(Y\E_x[Yv]\big).
+\]
+\end{lemma}
+\begin{proof}
+At $b=g=0$ the baseline $v$ is identically zero.
+Indeed the simultaneous reversal of all input noises
+keeps the projection bands invariant as subspaces.
+With $z_1$ odd, $h_1,N+R_2h_1$ are odd and $\phi'(z_1)$
+even, so the new affine term vanishes. In the first
+variation $\delta\xi=0$ by the same induction, because
+$\delta k_1$ is even and has no degree-one part.
+
+Put $D_0(s)=\phi'(\xi\cdot L)$ at this baseline and
+$c(s)=\overline{D_0(s)}=c_0+O(s^2)$.
+Then $\delta h_1=D_0(s)\delta v$ and
+$\delta\bar h_1=c(s)\delta v$. The linearized equation
+is
+\begin{align*}
+ \frac{d}{ds}\delta v
+   &=\Pi\left(\widetilde r\left[
+         c(s)Z a+B(s)\delta v
+          +\overline{D_0(s) R_2(D_0(s)\delta v)}\right]\right),\\
+ B(s)&=\overline{\phi''(\xi\cdot L)(N+R_2h_1)}=O(s).
+\end{align*}
+The last assertion uses independence of $N^0$ from
+$Z_0$. The first two coefficients of $\delta v$ are
+$c_0 X_0/i$ and $c_0 X_1/(i+1)$ at orders $i,i+1$.
+Indeed only the direct input contributes through these
+orders, since $B(0)=0$ and $R_2$ is strictly triangular.
+
+At the next order the direct input supplies
+$c_0(\Pi(Yw)+X_2'(u))/(i+2)$, since $c(s),Z$ have
+no linear term. Multiplication by $c(s)$ after
+integration and normalization by $i/c_0^2$ gives its
+factor $i/(i+2)$ and a term $D$ from the quadratic
+coefficient of the outside $c(s)$ times the leading
+$\delta v$. The remaining terms of the equation
+use just $\delta v^{[i]}$. Multiplication by the
+linear coefficient of $B$ and the $U$ part of
+\eqref{eq:band} give a term $E/(i+2)$ after integration
+and normalization. The $V$ part of \eqref{eq:band}
+carries the extra divisor $i+1$. Both adjacent factors
+$D_0(0)$ have no data dependence, and the outer
+projection is $\Pi(Y\,\cdot)$ here. Thus this term
+has exactly the stated form $V(X_0)/((i+1)(i+2))$.
+This proves \eqref{eq:next}.
+\end{proof}
+
+\subsection{Four different orders}
+
+\begin{proposition}\label{prop:lifts}
+The algebra $\A$ contains a corrected profile for one
+at order zero. Given corrected profiles it contains
+one for their product at the sum of their orders.
+Given a corrected profile for $u$ at order $k$ it
+contains corrected profiles for
+\[
+                 \Pi(Yu)\quad\text{and}\quad\Pi(Q u)
+\]
+at orders $k+3$ and $k+8$, respectively.
+\end{proposition}
+\begin{proof}
+The first two assertions are immediate. Take
+$i=k+1$, use a corrected profile $a$ as in
+Lemma~\ref{lem:next}, and form
+\[
+              C^{N-j} A_{i+2j}(a C^j),\qquad
+                           j=0,\ldots,N .
+\]
+Each is in $\A$. For $N=1$ the two leading expansions,
+after removing the common $s^{i+2}$, are
+$X_0+s\,l X_1/(l+1)+O(s^2)$ where $l=i,i+2$.
+Taking coefficients summing to one that cancel $l/(l+1)$
+gives the first corrected profile.
+
+For $N=3$ remove the common $s^{i+6}$ just for comparing
+coefficients. Put $l=i+2j$. By \eqref{eq:next}
+and \eqref{eq:clock} the resulting series is
+\begin{align*}
+  X_0+s\,\frac{l}{l+1}X_1
+  +s^2\bigg(&\frac{l}{l+2}\big(X_2+j\Pi(Y\omega u)\big)
+             +D+\frac{E}{l+2}\\
+            &+\frac{V(X_0)}{(l+1)(l+2)}
+               +(3-j)\omega X_0\bigg)+O(s^3).
+\end{align*}
+Choose weights on the four values annihilating
+$1,j,1/(l+2)$ and giving weighted sum one on $l/(l+1)$.
+These four functions are independent on the four points.
+Multiplying a dependence by $(l+1)(l+2)$ gives a cubic
+with four distinct roots, and the two poles then force
+the rational terms to vanish separately. The weights
+also annihilate $j l/(l+2)$ by division, and give
+sum $-1$ on $1/((l+1)(l+2))$ by partial fractions.
+The resulting profile, with its original order, is
+\[
+                 s^{i+7}\big(X_1-s V(X_0)+O(s^2)\big).
+\]
+
+To cancel the remaining correction, ordinary uncorrected
+leading terms suffice. Starting with $a$, apply the
+operators $A_i$, then $A_{i+1}$ or $B_{i+1}$,
+then $A_{i+2}$. By \eqref{eq:first} their leading terms
+give both components of $V(X_0)$ at order $i+2$.
+Multiplication by $C^3$ raises this to $i+8$.
+Adding the required combination gives the second
+corrected profile. Every calculation only requires a
+finite truncation through the order being asserted.
+\end{proof}
+
+The two additional orders used in this proof are the
+reason to track the first subdiagonal in
+Lemma~\ref{lem:memory}. Unrestricted feedback at that
+subdiagonal could leave an unknown function in place
+of $V(X_0)$, obstructing another use of the construction.

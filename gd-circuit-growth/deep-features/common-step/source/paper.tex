@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two hidden computations from gradient descent with common step sizes},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\title{Two hidden computations from gradient\\descent with common step sizes}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean functions can a network learn if all layers take
+the same optimizer steps? We give a criterion for a family of
+dense Gaussian-initialized networks with two hidden layers, clipped
+absolute value and shifted ReLU activations. A scalar score is
+determined by the label mean and bit correlations, first on
+the full cube and then on sublevel sets of an affine function. Learning in polynomial
+time at all sufficiently large polynomial widths and sample sizes
+is equivalent to separation of opposite labels in this score, with
+an inverse-polynomial gap outside sets of small probability.
+
+One target uses two unknown blocks of bits. On one half of the
+inputs the answer is a majority of the first block and two
+control bits. Elsewhere it is the parity of both blocks, reversed
+on two levels of the second block. The first step learns the first
+sum. In the second step, conditional gradients uncover the second
+sum and a learned dense matrix encodes the two sums in one number.
+The network learns this function to every accuracy with resources
+polynomial in dimension and inverse accuracy. Removing the two
+reversals makes the error stay bounded below. The same
+learning rate is applied to every trainable parameter at each
+step, with a fixed layer-dependent parameterization and small
+initial hidden weights. The proof controls a growing readout
+component whose effects cancel in both predictions and gradients.
+\end{abstract}
+
+\section{A rule for using one learned score to obtain another}
+
+Take $x$ uniform on $\{-1,1\}^d$, with label
+$f(x)\in\{0,1\}$ and $\E f\ge1/4$. In all population averages $Y$
+denotes an independent input drawn from the same distribution.
+Set $d\ge3$, $\eta\in[d^{-5},2d^{-5}]$, $\beta=d^{-40}$ and
+\[
+       X(x)=(1,\sqrt\eta\,x),\qquad
+       K(x,y)=X(x)^\top X(y)=1+\eta x^\top y .
+\]
+The following three quantities determine the structural test:
+\begin{align}
+ s(x)&=2\E_Y f(Y) K(x,Y), \label{eq:s}\\
+ v(w)&=2\E_Y f(Y)\min(w s(Y),1),\nonumber\\
+ P(x,w)&=2\E_Y f(Y) K(x,Y)\1_{\{w s(Y)<1\}},\qquad w\ge0 .
+                                          \label{eq:v}
+\end{align}
+The affine function $s$ is the first learned score. For each
+threshold $1/w$, $P$ retains just the contribution to $s$ from
+examples below that threshold, with the original normalization.
+For a standard normal $Z$ put $w=|Z|$. The second score is
+\begin{equation}\label{eq:score}
+ g(x)=\E_Z v(w)\min\{1,w(s(x)+\sgn(Z)\beta P(x,w))\}.
+\end{equation}
+Here $s(x)$ is in $[1/3,3]$, $0\le P\le3$, and $0\le v\le2$.
+Hence $c\le g(x)\le2$ for an absolute $c>0$ by restricting
+to $1\le w\le2$. This test involves no widths or weight updates.
+
+\subsection{The network}
+
+Let the first hidden activation be $\phi(z)=\min(|z|,1)$,
+and the second $\psi(z)=(1+z)_+-1$. Both are piecewise
+linear. We use derivative zero at corners. Write $m$ for
+the common width and set
+\begin{equation}\label{eq:scales}
+     \lambda=m^{-1/4},\qquad R=m^{1/100},\qquad
+     b=\beta/\lambda,\qquad c_a=R/\lambda .
+\end{equation}
+With trainable parameters $W,B,a$, use
+\begin{align}
+  U&=\sqrt b\, W,\qquad M=B/\sqrt m,\qquad A=\sqrt{c_a}\,a,
+                                          \label{eq:param}\\
+  h(x)&=\phi(U X(x)),\qquad H(x)=\psi(M h(x)),\qquad
+         F(x)=m^{-1} A^\top H(x).             \label{eq:model}
+\end{align}
+The initial entries of all parameter arrays are independent
+centered Gaussians with the following standard deviations stated
+in the effective coordinates:
+\[
+ U_{i0}:m^{-2},\qquad U_{ij}:m^{-5}\quad (1\le j\le d),
+ \qquad M_{ij}:\lambda/\sqrt m,\qquad A_i:1 .
+\]
+Equivalently use \eqref{eq:param} to obtain the standard
+deviations of $W,B,a$. The larger initialization on the constant
+input makes the first derivative have a random sign shared by
+all examples of a neuron. No two parameters are tied.
+
+Train on the empirical average of $(F-f)^2/2$ on one sample
+of $n$ independent inputs. Every step uses the same rate on all
+of $W,B,a$, applying the gradients simultaneously. The schedule is
+\begin{equation}\label{eq:rates}
+          2m/\beta,\qquad 2m,\qquad
+          \text{$t$ further steps of rate } m\alpha/c_a
+          \quad(\alpha=1/100).
+\end{equation}
+The first two steps are large. The fixed parametrization scales
+in \eqref{eq:param} produce different effective rates in the
+three arrays. The result concerns equality of the optimizer
+rates in the displayed model, without any time-dependent
+choice of which layer to train. The layer scalings and
+activations are special choices. In particular, clipped absolute
+value makes the first learned features even in a random direction,
+a property we exploit below.
+
+\begin{theorem}[Structural test]\label{thm:criterion}
+For a family of labels in each dimension with $\E f\ge1/4$
+and fixed choices of $\eta$ as above, the following are equivalent.
+\begin{enumerate}
+\item For each $0<\eps\le1/2$ a predetermined
+$t\le\poly(d,1/\eps)$ in \eqref{eq:rates} gives test RMS
+error at most $\eps$ with probability at least $1-\delta$
+for every $0<\delta\le1/2$, at all $m,n$ above polynomial
+thresholds in $d,1/\eps,1/\delta$.
+\item There is a polynomial $p$ such that for each $0<\rho\le1/2$
+there is a set of inputs of probability at least $1-\rho$
+on which
+\begin{equation}\label{eq:gap}
+                f(x)\ne f(y)
+     \quad\Longrightarrow\quad |g(x)-g(y)|\ge 1/p(d,1/\rho).
+\end{equation}
+\end{enumerate}
+All polynomials are uniform over the family. The set in the
+second assertion may depend on the target.
+\end{theorem}
+
+In this statement test RMS evaluates $F(x)$ directly against
+the binary label, without rounding. The proof uses accuracy
+only in the training budget and size thresholds. The
+initialization and rate formulas need no requested accuracy.
+
+\subsection{A hidden parity selected by a majority}
+
+Fix a sufficiently large odd $k$ and $d=3k+2$. The coordinates
+consist of two controls $c_1,c_2$, disjoint blocks $I,J$ of $k$
+bits each and $k$ irrelevant bits. Their locations are unknown.
+Let $S_I,T$ denote the sums on $I,J$, and $\chi_I,\chi_J$
+their products. Define
+\begin{align}
+   A_*(x)&=\1_{\{c_1=c_2\}}\sgn(S_I+c_1+c_2),&
+   r(J)&=\chi_J(1-2\1_{\{|T|=1\}}),\nonumber\\
+   f(x)&=\frac12\big(1+A_*(x)
+             +\1_{\{c_1\ne c_2\}}\chi_I r(J)\big).
+                                                \label{eq:target}
+\end{align}
+The two reversals create a small individual bit correlation
+with $r(J)$. The factor $\chi_I$ hides that correlation
+completely from the first affine score.
+
+\begin{theorem}[Two sums]\label{thm:example}
+One of the two choices $\eta=d^{-5},2d^{-5}$, computable from
+$k$ alone, makes the learning guarantee in
+Theorem~\ref{thm:criterion} hold for \eqref{eq:target}.
+For the same learner with $r(J)=\chi_J$, test mean squared
+error stays at least $1/8-o(1)$ through every polynomial
+deadline, with high probability at all sufficiently large
+polynomial widths and sample sizes. For either target:
+\begin{enumerate}
+\item holding either hidden matrix fixed at its initialization
+throughout training gives mean squared error at least
+$1/2-o(1)$ under the same size and time convention,
+\item the initial affine linearization, even with unrestricted
+coefficients, has mean squared error at least $1/8$
+with high probability.
+\end{enumerate}
+\end{theorem}
+
+The freezing result concerns the stated initialization and
+training scales. The first hidden layer alone after the first
+update only records the first block and the controls in the
+limiting calculation. During the second update both the first
+and the second hidden matrices move. The proof does not
+preclude other ways to use a shallow network to learn these
+labels.
+
+\input{score}
+\input{transfer}
+\input{later}
+\input{proof}
+\end{document}

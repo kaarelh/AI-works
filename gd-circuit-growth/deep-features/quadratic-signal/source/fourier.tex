@@ -1,0 +1,183 @@
+\section{How the label enters the first two derivatives}
+
+Split $\beta=(W,v)$ into the input matrix and
+everything else. Define $\Psi_v$ by
+$G_\beta(X)=\Psi_v(WX)$, so $\Psi_v$ includes the
+bias before the first tanh. For $Z$ standard normal
+in $\R^{r_1}$ put
+\[
+         b(v)=\E_Z\nabla\Psi_v(Z),\qquad
+         B(v)=\E_Z D^2\Psi_v(Z).
+\]
+These derivatives are with respect to the argument
+of $\Psi_v$. Let $\A(v)$ be the self-adjoint map
+on block parameter space acting on an input matrix
+direction $U$ by
+\begin{equation}\label{eq:tensor}
+                 U\mapsto B(v)\, U Q
+\end{equation}
+and vanishing on every other coordinate.
+The norms of $b(v),B(v)$ are polynomially bounded
+in $1+\|v\|$.
+
+Let $f_{\ge j}$ be the projection of $f$ onto the
+products $\chi_A(X)=\prod_{i\in A}X_i$ of $j$ or
+more distinct bits. In particular
+$f_{\ge2}=f-\mu-\bl^\top X$.
+\begin{lemma}\label{lem:fourier}
+For one block at Gaussian initialization,
+\begin{align}
+  \E_{\beta^0}\|\nabla_{b_1}H_1-b(v)\|^2
+                  &\le C/d,\nonumber\\
+  \E_{\beta^0}\|\nabla H_{f_{\ge1}}
+                   -(b(v)\bl^\top,0)\|^2
+                  &\le C/d,\nonumber\\
+  \E_{\beta^0}\|D^2 H_{f_{\ge2}}-\A(v)\|_{\HS}^2
+                  &\le C/d .                        \label{eq:jet}
+\end{align}
+Here $H_1$ uses constant label one. All right-hand
+approximants are evaluated at the initial $v$.
+The last norm is Hilbert--Schmidt.
+\end{lemma}
+
+\begin{proof}
+Condition on $v$. An entry of a first or second
+derivative of $G_\beta(X)$ is a function $g(WX)$
+times zero, one or two explicit bits. Each input
+weight derivative gives one such bit, and all other
+derivatives give none. Here $g$ and its derivatives
+through order three are bounded by
+$C_v=C(1+\|v\|)^P$.
+
+First,
+\begin{equation}\label{eq:const}
+  \E_W|\E_X g(WX)-\E_Z g(Z)|^2\le C_v^2/d .
+\end{equation}
+The mean over $W$ is exact by Gaussianity. For
+independent $X,X'$ the two Gaussian vectors $WX,WX'$
+conditional on those inputs have cross covariance
+$rI$ with $r=X^\top X'/d$. By the orthonormal
+Hermite expansion their covariance after applying
+$g$ is $\sum_{j\ge1}c_j r^j$, where $c_j$ is the
+sum of squared coefficients at degree $j$ and
+$\sum c_j\le C_v^2$. Indeed the scalar Gaussian
+cross moment of normalized Hermite polynomials
+is zero at unequal orders and $r^j$ at common
+order $j$, by the exponential generating function.
+Take products across coordinates. Now $\E r=0$
+and $\E r^2=1/d$, proving \eqref{eq:const}.
+
+Second, for any nonempty set $A$,
+\begin{equation}\label{eq:flip}
+  \E_W|\E_X\chi_A(X)g(WX)|^2
+                         \le C C_v^2 d^{-\min(|A|,3)} .
+\end{equation}
+Choose $\min(|A|,3)$ distinct bits of $A$. The
+coefficient is unchanged by replacing $g(WX)$
+with half its difference under flipping the first
+bit, and similarly for the subsequent bits.
+The resulting mixed difference is bounded by
+$C C_v$ times the product of the Euclidean norms
+of the chosen columns of $W$, by repeated
+integration. Independence of the columns gives
+\eqref{eq:flip}.
+
+For each set $A$ of size $p\ge1$ first consider
+the gradient with label $\chi_A$. The $v$ block
+has expected squared norm at most $C C_v^2/d$
+by \eqref{eq:flip}. In the $W$ block the bit
+in column $j$ replaces $A$ by
+$A\mathbin\triangle\{j\}$. When $p=1$ and $j$
+is its member, \eqref{eq:const} gives the
+corresponding column $b(v)$ up to squared error
+$C C_v^2/d$. When $p=1,2$ all remaining column
+sets have size at least two, except for at most
+two singletons when $p=2$. For $p\ge3$ they
+all have size at least two. Thus the sum of
+the remaining mean squares is $O(C_v^2/d)$.
+
+For the Hessian use $p\ge2$. The entries with at
+most one explicit bit obey the same estimates.
+For two explicit bits $i,j$, the $O(d)$ entries
+with $i=j$ keep the set $A$ and cost $O(C_v^2/d)$
+in total. If $p=2$ and $\{i,j\}=A$, we obtain
+the two ordered copies of $B(v)$ by
+\eqref{eq:const}, exactly the contribution to
+\eqref{eq:tensor} up to the same error bound.
+For $2\le p\le4$ and distinct indices with
+$q=|\{i,j\}\cap A|$, there are $O(d^{2-q})$
+choices. After removing the preceding case their
+new set sizes $p+2-2q$ are at least $3-q$.
+Thus \eqref{eq:flip} gives the total bound
+$O(C_v^2/d)$. For $p\ge5$ all new sets have
+size at least three, giving the same bound.
+
+Finally the errors for different sets are
+orthogonal in expectation over $W$. Multiplying
+its columns by independent signs $\epsilon_i$
+preserves the distribution. Changing variables
+in $X$ shows that the error for $A$ picks up
+$\chi_A(\epsilon)$ together with a common
+orthogonal transformation on the parameter
+coordinates. This applies to the approximants
+as well, including \eqref{eq:tensor}. Average
+over signs to kill every cross term. Since
+$\sum_A(\E f\chi_A)^2=1$, summing with the label
+coefficients and integrating over $v$ proves
+the last two estimates of \eqref{eq:jet}.
+The first follows directly from \eqref{eq:const}.
+\end{proof}
+
+Two observations will be useful. On a fixed compact
+ball of parameters, the gradient and the operator
+norm of the Hessian of $H_{\mu+\bl^\top X}$ are
+bounded by $C(|\mu|+\|\bl\|_2)$ by \eqref{eq:der}
+and Cauchy--Schwarz. Without compactness an extra
+factor $N(\beta)^P$ suffices. Also
+$\|Q\|_{\HS}^2\le2$ by Parseval. Thus in a
+bounded region \eqref{eq:tensor} has bounded
+Hilbert--Schmidt norm independent of $d$, even
+though it acts in growing dimension.
+
+\begin{lemma}\label{lem:signal}
+There are constants $b_*,p_*,M>0$ such that under
+the law of $v$ at initialization
+\begin{enumerate}
+ \item with probability at least $p_*$,
+ $\|v\|\le M$ and $\|b(v)\|\ge b_*$,
+ \item for any nonzero $Q$, with probability at
+ least $p_*$, $\|v\|\le M$ and the largest
+ eigenvalue $\lambda$ of $\A(v)$ satisfies
+ $\lambda\ge b_*\|Q\|_{\op}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+One may choose a single path through the first
+neuron of every layer, with unit weights and all
+other weights zero, and a nonzero final readout
+on this path. With positive readout, averaging
+over the standard Gaussian input gives a smooth,
+bounded, strictly increasing function of its
+first bias, with strictly positive derivative.
+Somewhere its second derivative is nonzero as well,
+since a bounded nonconstant function cannot be
+affine. Thus $\|b(v)\|$ and $\|B(v)\|_{\op}$ each
+exceed positive constants on bounded open sets of
+positive probability by continuity and the Gaussian
+law. Reversing the readout changes the sign of
+$B(v)$ and preserves this law. For at least one
+of each pair of signs the largest eigenvalue of
+\eqref{eq:tensor} is $\|B(v)\|_{\op}\|Q\|_{\op}$,
+by multiplying the corresponding eigenvalues.
+\end{proof}
+
+\begin{proof}[Linearization assertion of Proposition~\ref{prop:features}]
+For $\mu=0,\bl=0$, Lemma~\ref{lem:fourier} and
+Markov's inequality bound
+$(m^{-1}\sum_i\|\nabla H_f(\beta_i^0)\|^2)^{1/2}$
+by $d^{-.4}$ with high probability. By \eqref{eq:init}
+and Cauchy--Schwarz every indicated linearization has
+absolute correlation at most $d^{-1}+d^{.05-.4}$.
+Its gain is at most twice this. The displacement
+assertion follows from the next section.
+\end{proof}

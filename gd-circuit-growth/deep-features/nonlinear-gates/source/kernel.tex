@@ -1,0 +1,99 @@
+\section{A nonlinear local computation}\label{sec:kernel}
+
+For a vector with $p$ entries use the normalized norms
+$|v|_r=(p^{-1}\sum_i|v_i|^r)^{1/r}$.
+Write $\|v\|$ for ordinary Euclidean norm and
+$\|W\|_{\op}$ for ordinary operator norm.
+Use a superscript $0$ for initial parameters.
+For a fixed gate call the vector of the $q$ true child
+bits $u$ and its output $g(u)$. At each child the same
+channel signs $\sigma\in\{-1,1\}^{m_{l-1}}$ are used.
+At $l=1$ take $\sigma=1$. Call the child vectors
+$u_j\sigma$ ideal inputs. Write $R^0(u;\sigma)$ for the
+$M$-vector $R_l$ obtained on these inputs with the
+initial $U$ matrices of the block. Parameters in the next
+lemma are fixed independently of $\tau$.
+
+\begin{lemma}\label{lem:kernel}
+For suitable $D,G,K$ there are constants $e,h>0$ such
+that with probability tending to one simultaneously in
+every block the following holds. Use any $\sigma$ and
+any input and parameter perturbations satisfying
+\begin{equation}\label{eq:pert}
+   |H_{l-1}^{[j]}-u_j\sigma|_2\le e,\qquad
+   \|U-U^0\|_{\op}\le e
+\end{equation}
+for each $U$ of the block. Use $R(x)$ for the resulting
+$R_l$ on a local example $x$, with $u=u(x)$.
+For any odd gate $g$, if $u(X)$ is uniform put
+$w=\E[g(u(X))R(X)]$. Then
+\begin{equation}\label{eq:local}
+              g(u(x))\, w^\top R(x)/M\ge h
+                         \qquad\text{for every }x .
+\end{equation}
+This holds even if the perturbation of the inputs depends on
+the whole local example and the initialization.
+\end{lemma}
+
+\begin{proof}
+For ideal inputs in a fixed block write
+$Q_r(u,v)=R^0_{l,r}(u;\sigma)^\top R^0_{l,r}(v;\sigma)/M$.
+Its deterministic recursion starts with
+$Q_0(u,v)=u^\top v/q$. Given the previous Gram matrix
+$Q$, the conditional mean of each next entry is
+\[
+          \mathcal D_G(Q)(u,v)=
+                  \E[\tanh(G Z_u)\tanh(G Z_v)],
+       \qquad (Z_u)_u\sim N(0,Q).
+\]
+This follows by the Gaussian rows, including the first
+layer by the ideal inputs. At $G\to\infty$ the corresponding
+deterministic recursion, for any fixed number of layers,
+has diagonal one and iterates the scalar map
+$z\mapsto(2/\pi)\arcsin z$ on each entry. Indeed Gaussian
+covariances converge inductively, and the discontinuity of
+sign at zero has probability zero in each coordinate.
+The sign correlation formula follows by representing
+two normals as projections of a rotationally invariant
+Gaussian in a plane. The probability of unequal signs
+is then $\arccos(z)/\pi$.
+The scalar map strictly decreases the magnitude of
+every value in $(-1,1)\setminus\{0\}$ by strict convexity
+on $(0,1)$ and oddness. For any two nonantipodal distinct
+patterns the starting magnitude is at most $1-2/q$.
+Thus first $D$ and then finite $G$ can be chosen so the
+deterministic diagonal is at least $0.9$ and all the other
+entries except antipodes have magnitude at most $2^{-q-4}$.
+
+For fixed $\sigma$ the actual final entries differ from the
+deterministic ones by at most $2^{-q-4}$ except with
+probability at most $C\exp(-c M)$.
+Indeed $\mathcal D_G$ is continuous on the compact
+set of Gram matrices with diagonal at most one, by continuity
+of the Gaussian law and bounded continuous test functions.
+For the fixed $D$ it suffices to control the discrepancies
+from each conditional expectation by a small constant.
+Use Hoeffding's inequality over independent bounded rows
+and a union bound over the finite truth table and layers.
+Now take $K$ large enough that the union bound also holds
+over the $2^m$ possible signs and all $L$ blocks. This
+uniformity avoids assuming independence between the
+recovered channel signs and the next filters.
+
+With probability tending to one the operator norms of
+the initial $U$ matrices between channel layers are at
+most a constant, and those mapping raw bits to channels
+at most $C\sqrt M$. These estimates follow by a $1/4$-net
+on the two unit spheres and scalar Gaussian tails.
+Consequently the maps in the block are uniformly Lipschitz
+in normalized RMS, also under \eqref{eq:pert}. Propagating
+perturbations through $D$ layers using $|\phi'|\le1$
+bounds $|R(x)-R^0(u(x);\sigma)|_2$ by $C e$.
+In the ideal vote the patterns $u(x),-u(x)$ reinforce
+each other by oddness and the exact antipodal relation.
+They contribute at least $2\cdot0.8/2^q$ after multiplication
+by $g(u(x))$. All other contributions together have
+magnitude at most $2^{-q-3}$. The perturbations change
+the normalized inner products by at most $2C e$.
+This proves \eqref{eq:local} for small enough $e$.
+\end{proof}

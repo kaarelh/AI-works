@@ -1,0 +1,223 @@
+\section{Two numbers per site}
+
+Let $N$ be standard Gaussian and put
+\[
+ \beta=\E|N|=\sqrt{2/\pi},\qquad
+ f(w)=\E\phi'(\sqrt w N),\qquad
+ g(w)=\E\phi(\sqrt w N)^2 .
+\]
+At bottom sites define $D_v=\beta t_v$, $U_v^*=1$.
+Here $U_v^*$ denotes a scalar, distinct from
+the raw feature matrix $U_v$. Recursively at each
+higher nonroot site of depth $p$ put
+\begin{align}
+    A_v&=\sqrt{\frac{m_{p+1}}{q m_p}}\sum_i D_{vi},
+           & R_v&=q^{-1}\sum_i U_{vi}^*,              \label{eq:ar}\\
+    D_v&= A_v f(A_v^2+R_v),
+           & U_v^*&=g(A_v^2+R_v).                    \label{eq:du}
+\end{align}
+At the root use $A_\emptyset=q^{-1/2}\sum_i D_i$.
+All these numbers are deterministic functions of the
+input and teacher. The signed signal $D_v$ is a
+projection divided by square root width. The second
+number is the average squared activation. To see
+the source of \eqref{eq:du}, for independent standard
+normals $N,N'$ let $Z=AN+\sqrt R N'$. Gaussian
+integration by parts, valid for both Lipschitz
+activations, gives
+\begin{equation}\label{eq:ibp}
+     \E[N\phi(Z)]=A f(A^2+R),\qquad
+             \E[\phi(Z)^2]=g(A^2+R).
+\end{equation}
+In particular $|D_v|\le\beta$, $0\le U_v^*\le1$.
+
+\begin{lemma}\label{lem:rec}
+At sufficiently large polynomial thresholds, with
+probability tending to one, uniformly over all inputs
+and sites,
+\[
+    \left|\frac{e_v^\top h_v^1}{\sqrt{m_p}}-D_v\right|
+       +\left|\frac{\|h_v^1\|_2^2}{m_p}-U_v^*\right|
+           \le d^{-10}\quad (p\ge1),\qquad
+    \left|\frac{z_\emptyset^1}{\sqrt m}-A_\emptyset\right|
+           \le d^{-10},
+\]
+where $z_\emptyset^1$ is the preactivation at the root.
+One may replace $10$ by any fixed exponent by increasing
+the thresholds.
+\end{lemma}
+\begin{proof}
+Use $C_d$ for polynomial bounds in dimension, with
+powers depending on $q,B$ and allowed to increase
+between uses. For a vector of length $k$ put
+$\|u\|_{\rms}=\|u\|_2/\sqrt k$.
+
+\paragraph{Reduction to the initial upper matrices.}
+At the bottom replace $h_v^1$ by
+$\wt h_v=t_v\sgn(G_v)$, using the sign coordinatewise.
+Above the bottom use the initial matrices on these
+ideal vectors, obtaining $\wt z_v,\wt h_v$. We first
+show that this changes nonroot vectors in RMS and
+the root preactivation divided by $\sqrt m$ by
+at most $C_d m^{-1/48}$ with high probability on
+the entire cube.
+
+We recall the gradient estimates of~\cite{one},
+which use only $m\le m_p\le C_d m$ and
+$m_{p+1}/m_p\le B$ for hidden widths.
+At initialization all upper matrices have operator
+norm at most four, and the bottom effective matrices
+$\gamma W_v^0$ have norm at most $4m^{-1/6}$,
+by Gaussian concentration at $M\ge m_H$.
+Every preactivation of $h_v$ has maximum entry
+in absolute value at most $m^{-1/8}$. Indeed the
+conditional coordinate standard deviation is bounded
+at the bottom by $m^{-1/6}$ and above by the largest
+child RMS. Allowing twice this standard deviation
+for the RMS at each hidden level costs exponentially
+small probability in $m$ by the chi-square tail.
+Gaussian tails at $m^{-1/8}$ with standard deviation
+at most $2^H m^{-1/6}$ allow the union over all
+$2^d$ inputs and rows. Thus $|F^0|\le m^{-1/8}$,
+and the initial output derivative $k_v$ with respect
+to the preactivation of $h_v$ satisfies
+$\|k_v-G_v\|_2\le C_d m^{-1/4}$, by telescoping
+the transpose products as all slopes there are
+within $m^{-1/4}$ of one. Both norms are at most $C_d$.
+
+Let $K_v(x,x')=M^{-1}\ip{b_v^0(x)}{b_v^0(x')}$.
+The score $S_v(x)=\E_n[(Y-F^0)K_v(x,X_v)]$ on
+each triple has $t_v(x)S_v(x)\ge C_d^{-1}$
+with high probability. Indeed $\E[Y\mid X_v]=
+\rho^H t_v(X_v)$ where $\rho>0$ is the correlation
+of majority with one bit. For $\kappa(u)$ the
+Gaussian activation covariance at correlation $u$,
+the mean kernel is $\kappa(x^\top x'/3)$. The
+Hermite expansion gives $\kappa(1)>3\kappa(1/3)>0$
+since only odd degrees occur and some order above
+one has nonzero coefficient. Thus averaging the
+mean kernel against the local gate and multiplying
+by $t_v(x)$ gives at least
+$(\kappa(1)-3\kappa(1/3))/4$ by pairing antipodal
+inputs. Concentrate the initial kernels on eight
+patterns by bounded independent rows. Conditional
+on them concentrate the averages against $Y$ to
+a small constant times $\rho^H$ by Hoeffding's
+inequality. The $F^0$ term is smaller still.
+
+At a bottom site the change in $W_v$ equals
+$\gamma\E_n[(Y-F^0) k_v(b_v^0)^\top]/m$.
+This has Frobenius norm at most $C_d m^{-1/6}$,
+and the simultaneous change to $U_v$ costs at
+most $C_d/m$. Thus on an input with triple $x$
+the updated preactivation is
+\[
+    (\gamma^2 M/m)G_v S_v(x)
+       \quad\text{up to RMS error at most } C_d m^{-1/12}.
+\]
+Indeed replacing $k_v$ by $G_v$ costs at most
+$C_d m^{2/3}m^{-1/4}/\sqrt{m_H}$ in RMS, and the
+initial preactivation and feature change cost less.
+
+Conditional from the root down,
+$G_{vi}=\|G_v\|_2 w_{vi}/\sqrt{q m_{p+1}}$
+for independent standard Gaussian vectors $w_{vi}$.
+With high probability all $\|G_v\|_2\ge C_d^{-1}$
+by Gaussian norm concentration. Also at most a
+fraction $C m^{-1/24}$ of entries of each $w_v$
+have magnitude below $m^{-1/24}$ by the binomial
+tail. On every remaining bottom entry the main
+term has the desired sign and magnitude at least
+$C_d^{-1}m^{1/8}$. Boundedness and Lipschitz
+continuity of $\phi$ give the claimed RMS estimate
+against the ideal bottom vectors. Upper matrix
+updates have Frobenius norm at most $C_d m^{-1/2}$
+by bounded child entries. Propagating RMS errors
+costs at most $4\sqrt{qB}$ per hidden level and
+$4\sqrt q$ at the normalized root, proving the
+reduction.
+
+\paragraph{Gaussian evaluation of the ideal vectors.}
+For a fixed input, define empirical messages
+\[
+       D_v'=\frac{w_v^\top\wt h_v}{m_p},\qquad
+       U_v'=\|\wt h_v\|_{\rms}^2 .
+\]
+Use primes on $A,R$ to mean \eqref{eq:ar} formed
+with these messages. Then
+$\wt z_\emptyset/\sqrt m=A_\emptyset'$.
+At any other upper site the conditional calculation
+can be generated by
+\begin{equation}\label{eq:projected}
+      \wt z_v=\sqrt{m_p}\,e_v A_v'
+                     +\sqrt{R_v'}(I-e_v e_v^\top)\xi_v ,
+\end{equation}
+with independent standard Gaussian $\xi_v$ independent
+also of all $w$'s. Indeed project each column of the
+initial matrix onto $e_v$. Its coefficient on this
+direction is the corresponding entry of the child
+$w_{vi}$ divided by $\sqrt{q m_{p+1}}$. After
+generating all the $w$'s, the remaining matrices
+are independent Gaussians projected onto the
+orthogonal complements. Apply these from below,
+conditional on the child vectors. Their projection
+noise has covariance $R_v'(I-e_v e_v^\top)$, which
+proves the representation for this input.
+
+Compare \eqref{eq:projected} with the vector
+$\bar z_v=w_v A_v+\sqrt{R_v}\xi_v$ at deterministic
+coefficients. With failure probability at most
+$C_d\exp(-c m^{1/4})$ for this input, the following
+hold at every relevant site:
+\begin{itemize}
+\item $\|w_v\|_{\rms}=1+O(m^{-1/8})$,
+$\|\xi_v\|_{\rms}\le2$ and
+$|e_v^\top\xi_v|\le m^{1/8}$.
+\item The analogues of $D_v',U_v'$ formed using
+$\phi(\bar z_v)$ differ from $D_v,U_v^*$ by at
+most $m^{-1/8}$. At the bottom the same holds
+for the primed messages themselves.
+\end{itemize}
+These are Gaussian norm and scalar tails, and
+concentration of averages of independent bounded
+or Gaussian-dominated entries with means given by
+\eqref{eq:ibp}. At the bottom $D_v'$ is $t_v$
+times an average of absolute Gaussians.
+
+Track the maximum difference of $D$ and of
+$\sqrt{U^*}$ from their primed counterparts on
+each level. An incoming error $a$ changes $A$ by
+at most $\sqrt{qB}a$ and $\sqrt R$ by at most
+$a$, using the triangle inequality for RMS.
+Hence $\|\wt z_v-\bar z_v\|_{\rms}\le
+C(a+m^{-1/8})$ by \eqref{eq:projected}. By
+Lipschitz continuity and Cauchy--Schwarz, the
+resulting error for the outgoing two messages,
+using square roots as above, is bounded by
+$C(a+m^{-1/16})$. Iteration over the height
+costs only a polynomial in $d$. The change from
+$w_v/\sqrt{m_p}$ to $e_v$ also costs $O(m^{-1/8})$
+in normalized projection. Take a union bound over
+inputs, since the failure probabilities just used
+allow it without coupling their conditional
+representations. Combining with the gradient
+comparison proves the lemma.
+\end{proof}
+
+\paragraph{The part with growing widths.}
+At every site of depth $p\ge J$ we have
+\begin{equation}\label{eq:strong}
+         \beta-\epsilon\le t_v D_v\le\beta
+\end{equation}
+for any chosen small $\epsilon<\beta/(2q)$ if
+$B$ is sufficiently large. This holds at the
+bottom. Given the claim at all children, the unit
+vote margin gives $t_v A_v\ge
+\sqrt{B/q}\,(\beta-q\epsilon)$. In \eqref{eq:ibp},
+as $|A|\to\infty$ the signed expectation tends to
+$\beta$ uniformly for $0\le R\le1$, by dominated
+convergence. This proves \eqref{eq:strong} by
+induction. Lemma~\ref{lem:rec} supplies the actual
+decoding claim. When $J=1$ the root satisfies
+$Y A_\emptyset\ge(\beta-q\epsilon)/\sqrt q$, giving
+the positive conclusion of Theorem~\ref{thm:main}.

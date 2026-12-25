@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Uncovering a chain of hidden parities one layer at a time},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Qprod}{Q_{<}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\newmean}{\mathfrak m}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Pg}{\mathcal P}
+\newcommand{\Wien}{\mathcal W}
+
+\newcommand{\LL}{L^2}
+\newcommand{\Ans}{\mathsf a}
+\newcommand{\Scl}{\mathsf b}
+\newcommand{\Lead}{\mathsf c}
+\title{Uncovering a chain of hidden parities\\one layer at a time}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a hierarchy for learning Boolean rules by dense networks
+with independent Gaussian initialization. A target has $H$ unknown
+blocks of bits, each of linear size for fixed $H$. On each block a
+pair of controls selects between returning a majority and multiplying
+the answer on the remaining blocks by the parity of this block.
+The last rule is parity with two Hamming levels reversed.
+A network of $H$ hidden layers learns the target to any prescribed
+inverse-polynomial mean squared error with polynomial width, sample
+size and training time. Losing one of its $H$ large hidden-layer
+updates leaves error at least $2^{1-H}-o(1)$ for every polynomial
+readout budget. There is also a depth hierarchy for the specified
+training rules. All steps use the same sample, the final squared
+loss and positive rates on all layers. The model uses ReLU with
+a fixed positive offset, weak initial connections, and one large
+update per hidden layer in order. The proof identifies a threshold
+in the covariance derivative that converts a hidden parity into
+a signal for the next block. The resulting sums are encoded at
+successively finer scales.
+\end{abstract}
+
+\section{Learning a computation behind a parity}
+
+Suppose that on some examples the label is a majority of an unknown
+set of $k$ input bits. On the others, a parity of those same bits
+multiplies a rule on a second unknown set of bits. The majority
+branch reveals a useful direction. The parity on the other branch
+hides the second rule from all ordinary low-degree moments.
+Can the network use the first direction to discover a second one?
+What if this situation repeats?
+
+We prove that for every fixed number $H$ of blocks, a fully connected
+Gaussian-initialized network can uncover all $H$ sums by gradient
+descent. This requires a training schedule with an appreciable update
+to each hidden layer. The teacher has linear Boolean circuit size.
+It uses no wide real-valued layers. The learner has no access to its
+wiring, intermediate values, or branch choices. An easy part of the
+rule supplies the signal for learning a harder part.
+
+\subsection{The target}
+
+Fix $H\ge2$ and a large odd $k$. The input consists of $d=(H+1)k+
+2(H-1)$ independent fair signs. There are $H$ disjoint blocks of $k$
+bits, an extra $k$ irrelevant bits and a pair of controls $c_j,c'_j$
+for each $j<H$. The placement is arbitrary. Let $R_j$ and $\chi_j$
+be the sum and product of the bits of block $j$. The two controls
+agree on the event $E_j$. Define
+\begin{align*}
+ A_1 &= \1_{E_1}\sgn(R_1+c_1+c'_1+2),\\
+ A_j &= \1_{E_j}\sgn(R_j+c_j+c'_j)
+                  &&(2\le j<H),\\
+ Q_j &= \1_{E_j^c}\chi_j &&(1\le j<H),\\
+ A_H &= \chi_H(1-2\,\1_{\{|R_H|=1\}}).
+\end{align*}
+The label is the nested rule
+\begin{equation}\label{eq:chain}
+      f=A_1+Q_1(A_2+Q_2(\cdots+Q_{H-1}A_H)\cdots).
+\end{equation}
+Every return value is a sign. The shift by two at the first block
+gives a small positive mean $\mu=\E f$, which keeps the scores used
+by later layers away from zero. It is known given $k$. All the other
+$A_j$ have mean zero. Consequently
+\[
+      f^{[r]}=\sum_{j=1}^r Q_{<j}A_j,\qquad
+      Q_{<j}=\prod_{l<j}Q_l
+\]
+is the conditional mean given the first $r$ blocks and their controls.
+For $1\le r<H$ the mean squared residual is $2^{-r}$, the probability
+of unequal controls in all $r$ pairs. Write $f^{[0]}=\mu$ when
+conditioning on no inputs.
+
+\subsection{A dense learner}
+
+Take $L\le H$ hidden layers, all of width $m$. Define $\relu(z)=(z)_+$
+and use derivative zero at zero. The constant $1$ in each hidden
+preactivation is a fixed part of the activation function. The input
+has a trainable intercept via an extra constant coordinate. Let
+\begin{align}
+ h_0(x)&=(1,\sqrt\eta\,x),&
+ h_1(x)&=\relu(1+W_1 h_0(x)),\nonumber\\
+ h_i(x)&=\relu(1+W_i h_{i-1}(x)/\sqrt m)\quad (2\le i\le L),&
+ F(x)&=m^{-1}a^\top h_L(x). \label{eq:model}
+\end{align}
+The weights have independent, centered Gaussian entries. The readout
+has standard deviation one. Choose an integer $B>0$, write $\eta=d^{-B}$,
+and use standard deviations
+\begin{equation}\label{eq:scales}
+     \sigma_i=\eta^{4^i}\quad (1\le i<L),\qquad
+     \sigma_L=m^{-1/2}
+\end{equation}
+in $W_i$. We include $L=1$, using the last scale in its only layer.
+These initial standard deviations are small. In particular the
+network begins in the linear region of its hidden activations on
+most neurons. The theorem uses no sparsity or prescribed gates.
+
+Take one sample of $n$ independent inputs with their labels. Every
+step applies simultaneous negative gradients of the empirical mean
+of $(F-f)^2/2$. For $i=1,\ldots,L$ in order take the step
+\begin{equation}\label{eq:rate}
+   \text{rate on }W_i=\frac{m}{\mu\prod_{j=i+1}^L\sigma_j},
+        \qquad \text{all other rates }=1 .
+\end{equation}
+The division compensates for attenuation of backpropagation through
+the untrained layers. An omitted large update means replacing the
+corresponding rate by one. Then take $t$ further steps with rate
+$m\alpha$ on $a$ and one on each hidden matrix. Here $\alpha>0$
+is a sufficiently small constant depending only on $H$.
+Unit-rate changes have vanishing effects at high width. The schedule
+implements successive feature updates followed by linear readout
+fitting in this limit.
+
+\begin{theorem}[Each layer discovers another block]\label{thm:main}
+Fix $H\ge2$. For every $P>0$ there is a sufficiently large constant
+$B=B(H,P)$ in \eqref{eq:scales} with the following properties as
+odd $k\to\infty$.
+\begin{enumerate}
+\item With $L=H$ and all $H$ large updates, a predetermined
+$t\le d^{O_{H,P}(1)}$ suffices for test mean squared error at most
+$d^{-P}$. The guarantee holds with probability at least $1-d^{-P}$
+at all widths and sample sizes above polynomial thresholds in $d$.
+\item With $L\le H$, if the number $r$ of large updates is less
+than $H$, then test mean squared error is at least
+$2^{-r}-o(1)$ after the feature steps and throughout any prescribed
+polynomial number of further steps, with probability tending to
+one above polynomial thresholds. This applies to any placement
+of the omitted updates. The thresholds may depend on the deadline.
+\end{enumerate}
+The bounds are uniform over placements of the input bits. The
+negative assertion also holds for arbitrary polynomial RMS readouts
+on the last hidden layer immediately after the feature steps.
+\end{theorem}
+
+Thus reducing the depth by one within this model loses a constant
+fraction of the labels at fixed $H$. The comparison is with a
+specified class of schedules. It does not rule out a shallower
+network trained for longer on its hidden layers. The powers in the
+cost bounds can grow rapidly with $H$ and $P$. The theorem does
+not assert a polynomial cost as depth increases.
+
+\subsection{Idea of the proof}
+
+A first gradient extracts an affine label fit. Later gradients
+evaluate label correlations in successively learned representations.
+At each stage the representation is close to a family of random
+thresholds of one scalar score. The score now has many distinct
+values. It records each new block as a smaller displacement within
+a region determined by the earlier blocks.
+
+The initial weights also preserve a small random projection of
+all remaining bits. To understand its effect, differentiate the
+covariance of two ReLU outputs with respect to the input overlap.
+A factor of this derivative is the probability that two gates
+are simultaneously active. For two positive scores $s,t$ and a
+shared standard normal $Z$, it is approximately
+\[
+        \Pp(1+Zs>0,1+Zt>0)=\Phi(1/\max(s,t)).
+\]
+Here $\Phi$ is the standard Gaussian distribution function. This
+function has a corner at equality. When two inputs agree in their
+earlier sums, the corner exposes a parity of the next sum through a
+truncated linear function. When they already differ in an earlier
+sum, that part of the correlation essentially cancels.
+This is the mechanism that lets one more gradient reveal one
+more block. The small random projections matter at each stage.
+Simply dropping them when forming the limiting dynamics would
+erase the signal.
+
+\input{score}
+\input{arc}
+\input{gaps}
+\input{transfer}
+\input{readout}
+\end{document}

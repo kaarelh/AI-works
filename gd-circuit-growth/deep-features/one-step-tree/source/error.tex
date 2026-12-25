@@ -1,0 +1,83 @@
+\section{Which wrong gates matter?}\label{sec:error}
+
+At each site write $t_v=\E[f_v g_v]$ for the teacher
+and predicted gate output correlation and let
+$M_v(u)=\Maj(s_{v1}u_1,\ldots,s_{vq}u_q)$ at an upper
+site. Use the Boolean Fourier convention
+$\wh h(S)=\E[h(U)\prod_{i\in S}U_i]$.
+At a bottom site $t_v=1$. Above the bottom the
+correlations obey exactly
+\begin{equation}\label{eq:fourier}
+      t_v=\sum_{S\subseteq[q]}\wh\psi_v(S)\wh M_v(S)
+                                      \prod_{i\in S}t_{vi}.
+\end{equation}
+Indeed the pairs of child bits are independent across
+children and each bit is balanced, so only matching
+Fourier sets contribute.
+
+If the teacher gate is a signed majority,
+its signs must equal the signs of its singleton
+coefficients by symmetry and the positive tie
+probability among all other voters. Then
+$\psi_v=M_v$ and the weights in \eqref{eq:fourier}
+are precisely $\wh\Maj(S)^2$. These sum to one by
+Parseval. At a defective site the absolute value
+of \eqref{eq:fourier} is at most $1-2^{1-q}$.
+In fact the expression is multilinear in the $t_{vi}$
+and its maximum absolute value on the box $[-1,1]^q$
+is attained at a sign vector. At each such vector
+it is the correlation of $\psi_v$ with a signed
+majority. A defective gate differs from every
+signed majority and its negative on at least one
+input each. This proves the bound.
+
+In the random process of Theorem~\ref{thm:test}
+stop each branch upon reaching a defect or the
+bottom level. By \eqref{eq:fourier} and independence
+of the choices across sites,
+\[
+      t_\emptyset=\E\left[
+                \prod_{v\text{ a first defect reached}} t_v
+                            \right].
+\]
+The product is one if no defect is reached. Otherwise
+it has absolute value at most $1-2^{1-q}$.
+Since $\PP(f_\emptyset\ne g_\emptyset)=(1-t_\emptyset)/2$,
+this proves the inequalities with $a_q=2^{-q}$.
+Every site has positive probability of being visited
+in the unstopped process, since every singleton has
+positive weight. Thus $\pi=0$ exactly when all upper
+gates are signed majorities. The actual test MSE differs
+from $4\PP(f_\emptyset\ne g_\emptyset)$ by at most
+$4\exp(-c\sqrt m)$ on the event of
+Theorem~\ref{thm:learn}. These bounds prove
+Theorem~\ref{thm:test}.
+\qed
+
+\paragraph{Two examples for $q=5$.}
+A defective gate with all singleton correlations nonzero
+is five-bit parity with its value negated on unanimous
+inputs. Each correlation is $-1/8$ and its answers
+oscillate with the sum, whereas the corresponding
+negative majority is monotone decreasing in that sum.
+A lone defect at depth $p$ is reached with probability
+$(3/8)^p$. Indeed the Fourier probability that a
+given child is retained equals its influence, by
+squaring the difference on flipping that bit and
+using Parseval. For five-bit majority this is the
+probability of a tie among four other bits, $3/8$.
+
+In contrast, if every site one level above the bottom
+uses this defective gate and all ancestors use signed
+majority, the branching process must reach a defect.
+No Fourier set chosen is empty by oddness.
+In fact the predictions and labels then have
+correlation tending to zero as $H$ increases.
+The identical correlations on the first defective
+level have magnitude strictly below one. Each
+subsequent majority maps a common correlation $r$
+to $\sum_S\wh\Maj(S)^2 r^{|S|}$, of strictly smaller
+magnitude for $0<|r|<1$ since majority has Fourier
+weight above degree one. Iteration gives the claim.
+Thus nonzero correlations along every path by
+themselves do not ensure accurate prediction.

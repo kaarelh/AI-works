@@ -1,0 +1,132 @@
+\section{What fails with fewer examples or fewer layers?}
+
+\subsection{Examples needed for the first grouping}
+
+A predictor can be accurate even without learning an intended
+hidden representation. The next lower bound concerns the
+specific event of recovering the first grouping.
+
+\begin{proposition}\label{prop:sample}
+For a fixed allowed gate and clean labels, let $d=q^H\to\infty$
+and $n\to\infty$, with
+$n=o(a^{-2(H-1)}\log d)$. For any specified position the
+largest routing weight at the first update fails to select
+its siblings with probability tending to one, under the
+initialization and rate bounds used above with failure
+parameter tending to zero. In fact this still holds for
+$n\le c_q a^{-2(H-1)}\log d$ for a small enough constant.
+\end{proposition}
+
+\begin{proof}
+Use oriented leaf bits $X'_j$ so that $\E[Y X'_j]=a^H=\mu$.
+For a fixed anchor its true table has empirical score
+without correction bounded by
+$a^{H-1}+O_{\mathbb P}(1/\sqrt n)$, by the finite number
+of entries and their variances. A competing group containing
+leaf $j$ has empirical score at least the empirical mean of
+$Y X'_j$, since the sign prediction $X'_j$ is available to it.
+
+Outside the anchor's siblings there is, with probability
+tending to one, a leaf with empirical mean at least
+\[
+                     v=c\min(1,\sqrt{\log d/n})
+\]
+for an absolute $c>0$. For each $j$ the chance of this event
+is no smaller than for a fair sign, and the latter probability
+is at least $d^{-1/2}$ for sufficiently small $c$ and large
+$d,n$. To check the last bound, tilt the fair signs to mean
+$v+2/\sqrt n<1/2$. With probability at least $3/4$ the
+sample mean lies in $[v,v+4/\sqrt n]$. The likelihood ratio
+of the tilted law to the fair one there is at most
+$\exp(C(nv^2+1))$ by $\log(1+x)\le x$.
+For distinct leaves the indicators of the two upper-tail
+events have nonpositive covariance. Indeed for one example
+the two signs have covariance $-\mu^2$, by independence
+of the input bits. Thus the conditional chance of a positive
+second sign is decreasing in the first. Conditioning on the
+first column of $n$ signs, the chance of the second tail
+depends only on the number of positive first signs and is
+decreasing in that count, proving the covariance assertion.
+The variance of the number of successes is therefore at
+most its mean, proving the claim.
+
+Outside the sibling group there is always a competing
+$q$-set containing both the anchor and the successful leaf.
+The effects of the residual, initialization and finite step
+in comparing its table norm with the true one, in units of
+$D_1$, are $O_q(a^{H-1})$, by the same deterministic estimates
+as in \eqref{eq:close} with empirical coefficients and
+$r^H\le a^{H-1}$. Take $c_q$ sufficiently small that these
+terms and the signal are together below $v/2$; in the branch
+$v=c$ this holds eventually. Also $1/\sqrt n=o(v)$.
+This proves the strict misordering.
+\end{proof}
+
+There is a separate information lower bound for exact
+learning. For a fixed allowed gate with positive singleton coefficient,
+there are $d!/(q!)^{(d-1)/(q-1)}$ unlabeled hierarchies on
+the named coordinates. These give distinct functions: the
+best groups identify the sibling sets at the bottom and
+recursively at every further level, even given just the truth
+table. Under a uniform choice of hierarchy, fixing the random
+sample inputs leaves at most $2^n$ possible label strings.
+The fraction on which an arbitrary learner can recover the
+entire function is therefore at most $2^n$ divided by that
+count, also after averaging over its random seed.
+Exact recovery with constant probability requires
+$\Omega(d\log d)$ labels.
+
+\subsection{What the initial features and lower layers can do}
+
+\begin{proposition}\label{prop:depth}
+For the clean tree problem as $H\to\infty$, with the same
+initialization event, the best MSE in the initial affine
+linearization tends to one, even with unrestricted coefficients.
+Freezing any one layer in the network of Theorem~\ref{thm:main}
+leaves MSE at least $(1-r-o(1))^2$ at every step on the
+success event for the preceding layers.
+Moreover an average of bounded local circuits of depth
+$H-j$ and fan-in $q$, for $1\le j\le H$, has MSE at least
+$(1-q^{-j/2})^2$ if each circuit has absolute output at most
+one.
+\end{proposition}
+
+\begin{proof}
+At initialization, all derivatives are supported in the
+first layer and are linear combinations of functions of at
+most $q$ bits. The initial output has the same property.
+The Fourier mass of the tree through any fixed degree tends
+to zero. Indeed one can sample a Fourier set from the squared
+coefficients by choosing a root Fourier set and then,
+independently at each selected child, its own Fourier set,
+and so on. There is no cancellation because the child blocks
+are disjoint and every chosen set is nonempty. Thus the
+cardinality grows as a branching process with at least one
+child and a fixed positive probability of more than one.
+It tends to infinity almost surely, proving the MSE bound by
+orthogonality.
+
+If layer $j$ is held fixed, all earlier steps before reaching
+it are unchanged. Its output then has magnitude at most $r+u$,
+where $u$ is the small initialization bound of
+Theorem~\ref{thm:general}. The remaining layers merely multiply
+by $r$, and all trainable gradients now vanish. All earlier
+predictions have the same upper bound on magnitude. One may
+take $u\to0$ as the tree grows.
+
+For the last assertion, choose a Fourier set by the preceding
+rule, then choose a uniform leaf of the set. Its marginal law
+is uniform on the $d$ leaves by symmetry, including with
+arbitrary sign flips. Therefore for any set of at most $k$
+leaves, the probability that the entire Fourier set lies in
+it is at most $k/d$. A bounded function of those leaves has
+correlation with the label at most $\sqrt{k/d}$ by
+Cauchy--Schwarz. Each local circuit uses at most $q^{H-j}$
+bits, so the correlation bound holds for the average as well.
+The result follows by projection onto the label.
+\end{proof}
+
+This last comparison applies to hard choices of one group
+per position, such as the circuit learned here. An arbitrary
+soft mixture of groups within intermediate layers can have
+a much larger input support.

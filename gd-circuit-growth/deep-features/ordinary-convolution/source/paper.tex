@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two gradient steps learn every level of a Boolean tree in a tanh convolutional network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\TVnorm}{\operatorname{TV}}
+\newcommand{\gate}{\mathcal C}
+\newcommand{\res}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\X}{\mathcal X}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\linmap}{\mathsf L}
+\newcommand{\capD}{\mathsf D}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\capT}{\mathsf T}
+\newcommand{\gammaL}{\Gamma}
+\newcommand{\ap}{\mathrm{ap}}
+\newcommand{\nrm}[1]{\left\|#1\right\|_\infty}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\cn}{\mathcal C}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\an}{\mathsf A}
+\newcommand{\MAJ}{\operatorname{MAJ}}
+\newcommand{\Sum}{\mathsf S}
+\newcommand{\sgc}{\mathsf D}
+\newcommand{\amax}{\mathfrak A}
+\title{Two gradient steps learn every level of a Boolean\\tree in a tanh convolutional network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a network of ordinary tanh layers that learns
+a logarithmic-depth Boolean circuit using two simultaneous
+gradient steps on squared loss. At the bottom of the
+circuit each group of three input bits has an arbitrary
+unknown odd gate, possibly parity. The remaining gates
+take majorities of three bits with unknown negations.
+Only the final labels are given. The network has separate
+weights at the bottom and uses convolutional weight
+sharing above. It has scalar bottlenecks, independent
+centered Gaussian weights, and no skip connections.
+The first step recovers the bottom bits up to orientation.
+The second learns all the higher levels. Both steps
+decrease population and empirical losses.
+
+The width and the size of one reused training sample
+need only exceed polynomial thresholds in the number
+of inputs. For any fixed target confidence the conclusion
+holds uniformly over all test inputs. The example uses
+a small initial output scale at the bottom and a small
+constant gain in the higher layers. The physical step size
+is the same for every weight and tends to zero, while
+the step is large on the scale of the output functions
+of individual blocks. An extension uses fan-in variance in all layers.
+It takes polynomially many steps with a common
+learning rate across layers, and uses a wider
+bottom layer. We also give a version with success
+probability tending to one under fixed gains.
+\end{abstract}
+
+\section{When does a gradient step teach many layers at once?}
+
+Consider a ternary tree of unknown Boolean gates. Can a
+network learn the gate answers in many successive layers
+without a loss for each layer or a schedule deciding
+which one to train? We give such an example. The learner
+knows the tree and has two tanh layers at each level. It
+trains all their weights from the same final prediction
+error. After one step the higher layers have yet to learn
+their gates. Yet after the next simultaneous update they
+can all compute the correct answers on the entire cube.
+
+The key is how random slopes in the untrained part of
+the network affect learning. These slopes vary widely,
+including in sign. The first update automatically
+chooses an orientation for each bottom bit that absorbs
+all the signs above it. Because the higher layers share
+weights across sites, the three child signals at any one
+gate then have the same correlation with their respective
+bits. The second update can learn to give these children
+equal votes, even though the initial weights on the
+three incoming signals can be very unequal.
+
+\subsection{Tree and model}
+
+Take $d=3^{H+1}$ independent uniform signs and a
+complete ternary tree with internal levels
+$k=0,\ldots,H$ from the bottom up. At level zero
+each node applies a possibly different unknown odd
+function $g:\cube3\to\{-1,1\}$ to its three bits.
+Oddness means $g(-x)=-g(x)$. At every higher node
+use the majority of the three child bits after arbitrary
+fixed sign changes. By oddness one can move all
+these sign changes down to the bottom gates, changing
+orientations of internal answers as necessary. Use
+this representation for analysis, with positive
+majorities above level zero. Write $y_v$ for these
+bits and $f$ for the final bit. No orientation or
+gate identity is given to the learner.
+
+At each node the learner takes its three child outputs,
+or its three raw input signs at the bottom, as the vector
+$u$. One block has the form
+\begin{equation}\label{eq:model}
+           h(u)=\phi(G(u)),\qquad
+           G(u)=a^\top\phi(\sqrt m\, W u),\qquad
+           \phi=\tanh .
+\end{equation}
+Here $W$ is $m$ by three and $a$ has length $m$.
+Write $F$ for the output at the root. A separate
+block is used at each bottom site. For each $k\ge1$
+one block $(W_k,a_k)$ is shared at \emph{all} sites of
+level $k$. This is a convolution of stride three,
+followed by a pointwise convolution back down to
+one channel. There are no biases. Every weight in
+\eqref{eq:model} is trained.
+
+Initialize independently with centered Gaussian entries,
+using
+\[
+\begin{array}{c|cc}
+    &\Var W_{ij}&\Var a_i\\ \hline
+ \text{bottom}&1/(3m)&1/m^2\\
+ \text{higher levels}&\sigma^2/(3m)&1/m
+\end{array}
+\]
+for a constant $\sigma>0$. Thus on an unscaled input
+the effective first matrix $\sqrt m W$ in each block
+has fan-in variance, with a small constant gain above
+the bottom. The bottom vector $a$ starts smaller than
+a fan-in normalization would give. Its small scale
+ensures that initially the higher layers are evaluated
+close to the origin.
+
+Take $n$ independent examples $(X_i,f(X_i))$. Apply
+two gradient steps to the empirical mean of
+$(F-f)^2/2$, using the same sample both times. In
+the displayed coordinates $(W,a)$ the physical
+learning rate for every weight at both steps is
+\begin{equation}\label{eq:rate}
+                             \eta=m^{-3/4}.
+\end{equation}
+Write $F_t$ for the predictor after $t$ steps, with
+$t=0$ denoting initialization. In each block use
+the same subscript for the state when needed.
+
+\begin{theorem}\label{thm:single}
+For every fixed $\delta>0$ one can take a fixed
+$\sigma>0$ and constants $C,c>0$ such that if
+$m,n\ge d^C$, then with probability at least $1-\delta$
+for all sufficiently large $d$ the following hold.
+\begin{enumerate}
+\item The first step recovers every bottom bit, up to
+a fixed sign at each node. The second recovers
+every bit in every layer, and the root has positive
+orientation. Each recovery has numerical error at most
+$\exp(-m^c)$ on \emph{every} input.
+\item Both steps strictly decrease population and
+empirical squared loss. After the first step the test
+mean squared error is $1-o(1)$ and the test sign
+accuracy is $1/2+o(1)$.
+\end{enumerate}
+The constants and the error bounds are uniform over
+the unknown gates. There is no upper restriction on
+the width or sample size.
+\end{theorem}
+
+The probability in this statement can be made
+arbitrarily close to one by choosing the constant
+gain. We also give a fixed-gain result with probability
+tending to one.
+
+\begin{theorem}\label{thm:parallel}
+Use $R=d$ copies of the network with independent
+initializations, a single prediction
+\[
+           F=\tanh\left(\frac{1}{\sqrt R}
+                       \sum_{i=1}^R F^{(i)}\right)
+\]
+and a single squared loss on this prediction.
+Set the common learning rate to $\sqrt R\,m^{-3/4}$.
+For a sufficiently small fixed $\sigma>0$ and
+$m,n\ge d^C$ with a sufficiently large constant $C$,
+with probability tending to one at least $90\%$ of
+the copies have the entire recovery property of
+Theorem~\ref{thm:single}. The final predictor satisfies
+$\max_x|F_2(x)-f(x)|\le\exp(-\sqrt d)$.
+\end{theorem}
+
+\paragraph{An alternative to small initial outputs.}
+We can also initialize every readout with fan-in variance.
+For this extension use width $M=\lceil m^{4/3}\rceil$
+at the bottom only, and set
+\[
+   G(u)=a^\top\phi(s\sqrt M\,W u),\qquad
+       \Var a_i=1/M,\qquad \Var W_{ij}=1/(3M)
+\]
+there. Here $s>0$ is a constant gain. All other blocks
+are unchanged, with the original width $m$. Use the
+single network. The initial learning period uses many
+small updates, and the final step is on the larger
+scale \eqref{eq:rate}. Rates remain identical across
+layers at every step.
+
+\begin{theorem}\label{thm:fan}
+For fixed $\delta>0$ there are constants $s,\sigma,C,D,c>0$
+such that the following holds for $m,n\ge d^C$ at
+sufficiently large $d$. Take $\lceil d^D\rceil$ steps
+of rate $1/M$, then one step of rate $m^{-3/4}$, on
+one reused sample. With probability at least $1-\delta$,
+every internal node after training gives its target bit
+up to a fixed orientation, with numerical error at most
+$\exp(-m^c)$ on the entire cube. The root orientation
+is positive. Every step strictly decreases both population
+and empirical loss. If no bottom gate is a signed parity
+of all three bits, we may take $s=1$.
+\end{theorem}
+
+\paragraph{Scales and limitations.}
+The rate \eqref{eq:rate} is small in parameter
+coordinates, but is deliberately larger than an
+inverse-width rate. In the preactivation $G$ the
+leading effect can grow like $m^{1/4}$. The proof
+uses saturation of tanh after each successful update.
+These results leave open long-time optimization at
+a stable inverse-width rate. The architecture uses
+the intended grouping of inputs. Sharing above the
+first level and the scalar bottlenecks are important
+in the argument. The sample exponents given by the
+proof are large.
+
+\input{maps}
+\input{population}
+\input{training}
+\input{signs}
+\input{balance}
+\input{fan}
+\input{parallel}
+\end{document}

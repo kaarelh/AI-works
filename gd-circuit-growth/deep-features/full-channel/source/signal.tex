@@ -1,0 +1,120 @@
+\section{Learning all the gates at once}\label{sec:signal}
+
+Under the odd teacher, the features of the disjoint child
+subtrees are independent fair signs. The conditional mean
+of a parent given only its $j$th child's input bits is the
+child sign times $b_{l,j}$. Therefore the clean vector
+$\mu=\E[f(X)X]$ indexed by paths has entries
+\[
+               \mu_{j_1,\ldots,j_L}=\prod_l b_{l,j_l}.
+\]
+In particular $\|\mu\|^2=d\pi^2$. Form the matrices and
+vectors
+\begin{align*}
+ M_l&=\sum_j b_{l,j}W_{lj},\\
+ U_0&=1,\quad U_l=M_l U_{l-1},&
+ B_L&=a,\quad B_{l-1}=M_l^\top B_l.
+\end{align*}
+The path sum for $a^\top T_{L:1}\mu$ is
+$a^\top M_L\cdots M_1$. Differentiation gives the
+rank-one gradient
+\begin{equation}\label{eq:outer}
+             (\cA\mu)_{lj}= b_{l,j}\,B_l U_{l-1}^\top.
+\end{equation}
+The entries of $M_l$ are independent Gaussians with variance
+$c_l^2/m_{l-1}$. The random vectors $U_l$ and $B_l$ use
+disjoint sets of initialization variables, so are independent
+at any common level.
+
+\begin{lemma}\label{lem:products}
+With probability tending to one, for every $l$ and channel $i$
+we have
+\begin{align}
+ |B_{l,i}|&\ge L^{-3}\prod_{k>l}c_k,\qquad 1\le l\le L,\label{eq:minb}\\
+ \big|U_l^\top \sgn B_l\big|&\ge L^{-2}\prod_{k\le l}c_k,
+                                \quad 1\le l<L.\label{eq:minu}
+\end{align}
+\end{lemma}
+\begin{proof}
+In the forward recursion each ratio
+$\|U_l\|/\sqrt{m_l}$ is its predecessor multiplied by $c_l$
+times an independent $\chi_m/\sqrt m$ variable. The analogous
+backward recursion for $\|B_l\|/\sqrt m$, $1\le l\le L$,
+also has such factors, including the initial readout norm.
+For $Z=\chi_m/\sqrt m$, both $\E\log Z$ and
+$\Var(\log Z)$ are $O(1/m)$ in magnitude, by differentiating
+$(2/m)^{z/2}\Gamma((m+z)/2)/\Gamma(m/2)$ at zero and using
+Stirling's expansion. Thus the drift and variance of each
+full log product are $O(L/m)=O(\sqrt{\log L})$.
+The maximal inequality for partial sums of independent
+centered variables shows that all the random radial factors
+are in $[L^{-1/4},L^{1/4}]$ with probability tending to one.
+
+Conditional on $B_{l+1}$ for $l<L$, each coordinate of $B_l$
+is Gaussian with standard deviation $c_{l+1}\|B_{l+1}\|/\sqrt m$.
+At $l=L$ use the standard normal law. The density bound and
+a union bound over $mL$ entries prove \eqref{eq:minb}, restricting
+the conditioning variable to its good norm range. Conditional
+on $U_{l-1}$ and $B_l$, the inner product in \eqref{eq:minu}
+is a Gaussian with standard deviation
+$\sqrt m\, c_l\|U_{l-1}\|/\sqrt{m_{l-1}}$. The same argument
+proves \eqref{eq:minu}.
+\end{proof}
+
+Suppose $n\ge\pi^{-2}L^{20}$. The squared norm of
+$\cA(\E_n[Y X]-\nu\mu)$ has expectation at most $p/n$,
+since $\E[YX(YX)^\top]=I$ and
+$\E\|\cA\|_{\rm F}^2=p$. By Markov's inequality and
+Lemma~\ref{lem:approx}, with high probability
+\begin{equation}\label{eq:smallnorm}
+                  \|V-\nu\cA\mu\|\le \pi L^{-7}.
+\end{equation}
+
+At the first hidden layer, \eqref{eq:outer} on any sign
+input gives a preactivation in row $i$ proportional to
+$B_{1,i}\,b_1\cdot z$. The scalar $s$ multiplies the whole
+input. Its sign after the update is
+$\sgn B_{1,i}$ times the first gate $h_1(z)$.
+Proceed inductively. Suppose the preceding prescribed
+outputs in child $j$ have the form $\sigma_{l-1}
+(\sgn B_{l-1})z_j$ for a sign $\sigma_{l-1}$ common across
+sites, where $z_j$ is the corresponding child value of the
+$h$-tree. Then the ideal gradient contribution in row $i$
+is proportional to
+\[
+    B_{l,i}\, \sigma_{l-1}(U_{l-1}^\top\sgn B_{l-1})
+                                \, b_l\cdot z .
+\]
+Consequently the new orientation is $\sigma_l\sgn B_{l,i}$,
+where $\sigma_1=1$ and
+$\sigma_l=\sigma_{l-1}\sgn(U_{l-1}^\top\sgn B_{l-1})$.
+
+To verify these signs, before multiplying by $d^u st$,
+the gradient contribution has ideal magnitude at least
+$c\,L^{-5}\pi$ for a constant $c>0$, with an additional
+factor $s$ at layer one. This follows from
+Lemma~\ref{lem:products}, $c_l\le1$, $\nu>0$ and the fixed
+no-tie margin. The error from \eqref{eq:smallnorm} costs
+at most $\sqrt{qm}\pi L^{-7}$, with the same additional factor
+at layer one. The initial fields on sign inputs are at most
+$L^C$ with high probability. Since $d^u s^2 t\pi L^{-5}$
+exceeds $d^\rho$ for some fixed $\rho>0$, this proves the
+required large margins simultaneously on the whole cube.
+The stability argument following Lemma~\ref{lem:approx}
+applies.
+
+The last hidden representation is therefore an exponentially
+accurate approximation of $b f_*$ with
+$b=\sigma_L\sgn B_L\in\{-1,1\}^m$. A subtlety is that the
+readout fits the correlation with the \emph{actual} labels.
+Substitution into \eqref{eq:output} shows that at every step
+starting with step two,
+\begin{equation}\label{eq:projection}
+               F_k=\big(\E_n[Y f_*]\big) f_* +o(1)
+\end{equation}
+uniformly on the cube through the stated horizon. Indeed
+$\|b\|^2=m$ so the update removes the entire old component
+along $b$. Polynomially bounded readouts leave only a
+negligible error from replacing $H$ by $b f_*$. The empirical
+coefficient converges to $\nu\E[f f_*]$ by concentration.
+This proves the high-sample assertion.

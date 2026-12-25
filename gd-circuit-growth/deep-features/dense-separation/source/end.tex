@@ -1,0 +1,76 @@
+\section{Fitting and freezing}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:gap} the label is a function of a scalar
+score in $[1/2,2]$, with at most $2(k+1)$ distinct values
+and inverse-polynomial gaps. Interpolate linearly between
+these points and extend constantly at the two ends.
+The interpolant has polynomially bounded slopes. It is
+an affine function plus one hinge $(w-z)_+$ per breakpoint
+$w$, with coefficients bounded by the slope jumps. On
+the score interval we have
+\[
+ (w-z)_+=w(1+\psi(-z/w)),\qquad
+                  \psi(z)=z,\qquad\psi(-3z)=-1 .
+\]
+Thus it is a linear combination of $\psi(a z)$ with $a$
+in a fixed compact interval and polynomial total absolute
+coefficient. At all sufficiently large polynomial widths,
+each required $a$ has at least $c m s$ initial readouts
+within distance $s$, with failure probability at most
+$\delta/4$, by a Gaussian density bound and binomial
+concentration. Take $s$ inverse polynomial in $d,1/\eps$
+small enough. Averaging the corresponding features
+approximates each ideal feature uniformly to $2s$ with
+readout RMS at most $1/\sqrt{cs}$. This gives a readout
+$q$ of polynomial RMS with uniform error at most $\eps/8$.
+
+For the ideal linear iteration, the empirical squared loss
+at step $t$ is bounded by that of $q$ plus
+$\|q^0-q\|_m^2/(\alpha t)$. Indeed expand the squared
+distance to $q$, use convexity and the descent inequality
+for half squared loss (gradient Lipschitz constant at most
+$16$), telescope, and use monotonicity. Thus a polynomial
+$t$ makes the empirical squared loss at most $\eps^2/16$.
+On the readout ball of radius $2+4\alpha t$ the empirical
+and population squared losses agree within $\eps^2/16$
+with failure probability at most $\delta/4$ above a
+polynomial sample threshold. To see this, condition on
+$A^0$ with $\|A^0\|_m\le2$ and apply second moments to
+the sample averages of $f\Psi$ and $\Psi\otimes\Psi$ in
+RMS and Hilbert--Schmidt norms. Their errors are
+$O(1/\sqrt{n\delta})$, uniformly sufficient by
+Cauchy--Schwarz. Lemma~\ref{lem:finite} at accuracy
+$\eps/2$ finishes the learning proof with the remaining
+failure budget.
+
+If $V$ is frozen, $\|H(x)\|_m\le10\lambda$ at every
+step since $h$ is bounded. The first readout change is
+still $O_*(L\sigma m^{2/100})$. The second is at most
+$O_*(L)$ and the next $t$ each cost $O_*(\lambda)$
+while the predictions have magnitude at most one.
+It follows inductively that the predictions vanish
+uniformly at sufficiently large polynomial widths.
+If $U$ is frozen, $h=h^0$ remains uniformly of RMS
+$O_*(\sigma^2m^{2/100})$. After the first step both
+$\|V\|_{\op}$ and $\|A\|_m$ remain bounded: the
+second and later increments of either are at most
+$O_*((1+b_a)\sigma^2m^{2/100})$ while these norms
+are at most ten. This again gives uniformly vanishing
+prediction. These comparisons apply to any prescribed
+polynomial deadline by increasing the width threshold.
+\end{proof}
+
+\paragraph{Interpretation.}
+The shallow lower bound does not use the scale choices in
+the learning theorem. The two freezing experiments do.
+Those experiments alone would not distinguish useful
+geometry from simply starting too close to zero. Part 3
+of the theorem gives another check: even after rescaling,
+any polynomially bounded dot-product kernel score misses
+the distinction on which the answer depends. The small
+changes to the product label create a useful signal,
+and transforming it in the first layer makes a second
+correlation calculation effective. The result concerns
+this specific family and training rule. It does not
+give an algorithm for arbitrary small circuits.

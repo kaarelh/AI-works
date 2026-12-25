@@ -1,0 +1,158 @@
+\section{What the upper layers transmit}\label{sec:support}
+
+For a trajectory $u$ at a neuron write
+\[
+      [u]=\overline{\{\E_{\neu}[c\,u]: c\in L^2(\pst)\}}
+                          \ \subseteq\ \Ho .
+\]
+This is the closed linear span of its averaged profiles
+using one persistent readout across time. Let
+\[
+      \sct_j=[h_j],\qquad \K_j=[k_j],\qquad
+      \A_j=\sigma(\sct_j),\qquad \A=\A_1 ,
+\]
+completing sigma fields for the product measure on time
+and data. Use $\K_{H+1}=\R$ for constant profiles.
+The pure persistent forward and reverse inputs at layer
+$j$ have supports $\sct_{j-1}$ (if $j\ge2$) and
+$\K_{j+1}$ respectively. In fact their variance against
+any test in $\Ho$ is the squared neuron norm of the
+corresponding contraction of the averaged query.
+A centered Gaussian in a separable Hilbert space has
+support the orthogonal complement of its zero-variance
+tests, by expanding in covariance eigenvectors, using
+finite-dimensional Gaussian support and bounding the
+expected squared norm of the tail. The two inputs and
+the initial bias have joint support the product by
+independence.
+
+\subsection{Deterministic choices of persistent inputs}
+
+At one neuron take the initial bias to be $b\in\R$,
+the persistent part of $f_j$ to be $V$, and that of
+$g_j$ to be $g$. Write the corresponding remaining
+pure input noises as $N,N'$. For layer one put
+$V=0,N=Z_0$ and at the top put $N'=0$.
+Keep all operators, residuals and noise laws fixed.
+The row equations have the form
+\begin{align}
+   z&=b+V+N+S k,\qquad h=\phi(z),\nonumber\\
+   d&=g+N'+A h+R h,\qquad k=\phi'(z)d .          \label{eq:controlled}
+\end{align}
+The symbols $A,R$ here refer to the reverse terms of
+the row, and $S$ to its forward term.
+
+\begin{lemma}\label{lem:control}
+For bounded $V,g$ in the stated supports the equations
+\eqref{eq:controlled} have a unique square-integrable
+solution and its noise averages belong to $\sct_j,\K_j$
+for $h,k$ respectively. This also holds with $g$ having
+essentially bounded data $L^4$ norm as a function of time.
+\end{lemma}
+\begin{proof}
+Solve for $k$ by substitution. At any trial $k$, the
+resulting $d$ has $|d(t)|_4\le C_g$ by bounded $h$,
+\eqref{eq:volrow} and the Gaussian moments. For two
+trials the new values of $k$ differ in $|\cdot|_2$
+at $t$ by at most
+\[
+          C_g\int_0^t |k(s)-\widetilde k(s)|_2\,ds .
+\]
+Indeed apply \eqref{eq:volrow} at $p=4$ to the forward
+difference and use H\"older for the derivative multiplier.
+The reverse difference is bounded using $|\delta h|\le
+|\delta z|$ and \eqref{eq:volrow} again.
+Iteration from zero converges by the factorial bounds on
+iterated integrals. The same inequality gives uniqueness,
+including at the atom $\tau$.
+
+For comparison to actual persistent inputs tending to
+the specified ones in $\R\times\Ho\times\Ho$, use the
+fixed solution's $d$ when multiplying a difference of
+$\phi'$. The bound on the new difference acquires only
+an additive error tending to zero in $L^2(\lambda)$.
+Indeed a change of $g$ enters directly, a change of $b+V$
+enters $h$ by Lipschitz continuity, and the change due to
+$b+V$ in $\phi'$ costs at most
+$C_g\|\delta(b+V)(t)\|_{2,x}^{1/2}$ by boundedness,
+Lipschitz continuity and H\"older. The reverse integral
+of the change in $h$ has the same convergence.
+Gronwall gives convergence of $k$, then $h$, in joint RMS
+over time, inputs and noise. This comparison requires no
+$L^4$ bound on the approximating persistent signals.
+
+The actual averaged profiles lie in the stated closed
+spaces almost surely, by testing against countable dense
+subsets of their orthogonal complements. Approach the
+chosen inputs by actual values from that full-measure set
+using joint support and the preceding continuity. This
+proves the claim.
+\end{proof}
+
+\subsection{Products from a large bias}
+
+\begin{lemma}\label{lem:upper}
+For $2\le j\le H$ we have
+\[
+              \sct_j\supset e^{2Q_j}L^2(\A_{j-1}),
+              \qquad \A_j\supseteq\A_{j-1}.
+\]
+Moreover $\K_2\supseteq Z L^2(\A)$.
+\end{lemma}
+\begin{proof}
+At layer $j$ prescribe bounded $V\in\sct_{j-1}$ and
+$g\in\K_{j+1}$. Send $b$ to $+\infty$.
+In \eqref{eq:controlled}, $d$ is bounded in all finite
+moments over time, input and noise, uniformly in $b$.
+The same holds for $k$ and $Sk$ by
+\eqref{eq:volrow}. Thus $z$ tends to $+\infty$ in
+measure, $h$ tends to one and $k$ tends to zero in every
+finite moment norm. We have
+\[
+        |(Sk)(t)|_p\le C p\int_0^\tau |k(s)|_2\,ds
+                           =p\,o(1)
+\]
+uniformly in $t$, with the $o(1)$ independent of $p\ge2$.
+In particular for any fixed $l>0$,
+$\E_{x,\noi}e^{l|(Sk)(t)|}$ is uniformly bounded for large
+enough $b$, by the exponential series. Also
+$d\to g+N'+A+R1$ in joint $\LL$ and, by higher moment
+bounds, in every fixed finite moment.
+
+The inequalities
+$|1-\phi(b+y)|\le2e^{-2b-2y}$ and
+$|\phi'(b+y)|\le4e^{-2b-2y}$ now give, in $\Ho$,
+\begin{align*}
+     e^{2b}(1-\bar h)&\longrightarrow 2 e^{-2V+2Q_j},\\
+     e^{2b}(\bar k_g-\bar k_{g'})
+             &\longrightarrow 4(g-g')e^{-2V+2Q_j}
+\end{align*}
+for two bounded reverse inputs. Indeed the rescaled
+functions converge in measure before noise averaging
+and are uniformly integrable in every fixed moment
+by the exponential estimates and Gaussian moments.
+The limiting noise factor averages to
+$\overline{e^{-2N}}=e^{2Q_j}$. In the second line the
+terms independent of the reverse choice cancel.
+The first line uses that one is already in $\sct_j$
+as the limit of $\bar h$.
+
+By Lemma~\ref{lem:control} and linear closure we may take
+mixed derivatives at zero in any bounded directions $V$.
+This places $e^{2Q_j}$ times every product of bounded
+elements of $\sct_{j-1}$ in $\sct_j$. The bounded
+elements generate $\A_{j-1}$, since the defining readout
+images of $h_{j-1}$ are bounded and dense in $\sct_{j-1}$.
+Polynomials in a countable generating set of those
+bounded images are dense in $L^2(\A_{j-1})$ by continuous
+approximation on finite boxes. This proves the first
+inclusion. Since $e^{2Q_j}$ itself belongs to $\sct_j$
+and is strictly positive, division gives the sigma field
+inclusion.
+
+The second line puts $e^{2Q_j}g$ times the same products
+in $\K_j$ for any bounded $g\in\K_{j+1}$. Starting with
+$g=1$ at the top and descending gives the product of
+all the $e^{2Q_j}$, $j\ge2$, times $L^2(\A)$ in $\K_2$.
+Normalizing by a positive scalar gives the stated $Z$.
+\end{proof}

@@ -1,0 +1,126 @@
+\section{A scalar description of training}\label{sec:scalar}
+
+We first define a reference calculation on the $k$-cube. Its
+comparison to the actual updates is proved in
+Section~\ref{sec:finite}. Use independent standard Gaussians $Z,A$.
+The reference first layer has a vector $w\in\R^k$, a bias $b$
+and a scalar $q$ describing the remaining random input direction.
+It starts at $(0,0,1)$. Its mean activation is
+\[
+     h_1(u)=Q_q(b+w^\top u),\qquad Q_q(t)=\E_Z\phi(t+q Z).
+\]
+All intermediate layers have scalar parameters
+$v_l,b_l$ starting at zero, and
+$h_l=\phi(b_l+v_l h_{l-1})$ for $2\le l<H$.
+The top neurons have parameters $a(A),b_H(A),v_H(A)$ starting at
+$A,0,0$. Write
+\[
+ h_H=\phi(b_H+v_H h_{H-1}),\qquad
+ P=c+\E_A[a h_H],\qquad r=Y-P,\qquad c^0=0.
+\]
+The scalar predictor $P$ denotes this reference calculation,
+with dependence on the input understood. Define the backward
+signals
+\begin{align*}
+ k_H&=a\phi'(b_H+v_H h_{H-1}),\qquad d_{H-1}=\E_A[v_H k_H],\\
+ k_l&=d_l\phi'(b_l+v_l h_{l-1}),\qquad d_{l-1}=v_l k_l
+                                  \quad(2\le l<H),\\
+ k_1&=d_1 Q_q'(b+w^\top u).
+\end{align*}
+Thus $d_1$ is the derivative of $P$ with respect to $h_1$.
+Use expectations over $U$ for each of the following increments,
+multiplying by the corresponding rate before updating:
+\begin{align}
+ c &: \ \E r, & a &: \ \E[r h_H],\nonumber\\
+ b_l &: \ \E[r k_l], & v_l &: \ \E[r k_l h_{l-1}]
+                                \quad(2\le l\le H),\label{eq:scalar}\\
+ b &: \ \E[r k_1], & w &: \ \E[r k_1 U],\nonumber\\
+ q &: \ \E\big[r d_1\,\partial_q Q_q(b+w^\top U)\big].&&\nonumber
+\end{align}
+The updates with parameters depending on $A$ apply separately at
+every $A$. They are ordinary squared-loss gradient steps in this
+scalar description, with the Gaussian $\LL$ inner product for the
+parameters depending on $A$. They arise because at small initial
+matrix scale each upper neuron averages all the random input
+directions. Their influence on the input weights persists in $q$.
+
+\paragraph{The zero target.}
+When $Y$ is identically zero the reference prediction remains zero.
+The comparison argument covers this case with stationary parameters.
+Until Section~\ref{sec:finite} suppose $\mu=\E Y>0$.
+
+\begin{lemma}[Establishing a path]\label{lem:path}
+For sufficiently small $\eta$, uniformly through the first $T$
+updates and over the indicated bias choices, $P=O(\eta)$,
+$q=1+O(\eta)$, and
+\[
+ \E_A[v_H^t a^t\phi'(b_H^t+v_H^t h)]
+       =\eta t\mu/32+O(\eta^2),\qquad 0\le h\le1 .
+\]
+For $2\le l<H$, $v_l^t$ is zero before step $H-l+1$ and
+strictly positive from then through step $T$. The first-layer
+parameters remain unchanged through step $H-1$. From time $H-1$
+through $T-1$ both the first and the output bias have strictly
+positive reference gradient increments in~\eqref{eq:scalar}.
+\end{lemma}
+\begin{proof}
+At fixed $T$, the scalar parameters are within $O(\eta)$ of
+their initial values, and the top parameters within
+$O(\eta)(1+|A|)$. This follows by induction from the bounded
+activation and derivative and Gaussian moments. In particular
+$r=Y+O(\eta)$ uniformly. The top weight is
+$v_H^t=\eta t\mu A/8+O(\eta^2)(1+|A|)^2$, by substituting in
+\eqref{eq:scalar} using $\phi'(0)=1/4$ and $h_{H-1}=1/2+O(\eta)$.
+This gives the displayed formula.
+
+Downwards, at a time when all weights above $l$ have become
+positive (using the displayed expectation for the top connection),
+$d_l$ is a strictly positive common scale times $1+O(\eta)$
+uniformly in the input. Indeed every intervening scalar derivative
+is $1/4+O(\eta)$, and the scalar weights can be factored out
+regardless of how small they are. Before then $d_l=0$.
+The update of $v_l$ is therefore positive as soon as it can start,
+since $\mu>0$ and the lower activation is $1/2+O(\eta)$.
+For $l=1$ the argument uses $Q'_q(b+w^\top u)=Q'_1(0)+O(\eta)>0$.
+The output bias increment is $\mu+O(\eta)$. This proves all claims.
+\end{proof}
+
+\paragraph{Analyticity and the top features.}
+At time $t$ write $M_t(x)$ for the map from first-layer
+\emph{mean activation} $x\in[0,1]$ to the reference output
+excluding $c$. For $H-1\le t\le T$, this is strictly increasing
+by Lemma~\ref{lem:path}. It is real analytic on a neighborhood of
+$[0,1]$. We give the details since the top readout is unbounded.
+
+At the first step the top bias and weight become
+\[
+ b_H^1(A)=\eta\mu A/4,\qquad v_H^1(A)=\eta\mu A/8.
+\]
+At every subsequent time through $T$ they equal those same linear
+functions plus $o(1)$ as $|A|\to\infty$. Indeed
+$a^t=A+O(1)$, and at every $h\in[0,1]$ the absolute preactivation
+is at least a positive constant times $|A|$ for large $|A|$.
+The derivative of the logistic activation decays exponentially
+there, so induction gives the claimed remainder. Therefore the
+integral of $a^t\phi(b_H^t+v_H^t h)$ is holomorphic in some
+complex neighborhood of $[0,1]$. For large $|A|$, the real part
+of the preactivation stays large in absolute value for
+$-1/2\le\Re h\le3/2$, so the integrand is bounded by $C(1+|A|)$.
+On bounded $A$ choose a small enough imaginary neighborhood to
+avoid the poles of $\phi$. The remaining composition in $M_t$
+is finite and analytic. Also $Q_q$ is real analytic in its
+argument by the bounded logistic function on any narrower strip
+$|\Im z|<c<\pi$.
+
+Finally, for any distinct inputs $h\in[0,1]$ to the last layer
+the functions of $A$ given by $\phi(b_H^t+v_H^t h)$ are linearly
+independent for every finite list of such $h$ and $1\le t\le T$.
+A linear dependency almost surely would hold everywhere by
+continuity. Letting $A\to+\infty$ shows that the coefficients
+sum to zero. Subtract the constant one from each column and use
+\[
+ 1-\phi(b_H^t+v_H^t h)
+  = e^{-\eta\mu(1+h/2) A/4}(1+o(1)).
+\]
+The column with smallest $h$ among nonzero coefficients then
+dominates, a contradiction.

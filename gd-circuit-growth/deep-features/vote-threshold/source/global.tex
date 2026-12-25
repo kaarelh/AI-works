@@ -1,0 +1,161 @@
+\section{From local defects to the root}
+\label{sec:global}
+
+\subsection{A random test input}
+
+Complete the empirical bottom signs to odd functions
+$\wh t_v(x)=\sgn S_v(x)$, choosing opposite answers
+for ties at antipodal inputs. Write $\wh Y$ for
+recursive majority on these bits. Given the sample,
+the pairs $(t_v(X_v),\wh t_v(X_v))$ on the test
+input are independent across sites with both
+coordinates balanced. Set
+\[
+        b_v'=\E_X[t_v(X_v)\wh t_v(X_v)] .
+\]
+A site that is not bad has $b_v'=1$, and one wrong
+on a single pair has $b_v'=1/2$ since a quarter
+of the triples are then wrong.
+
+\paragraph{Concentration of the test correlation.}
+Expanding both copies of majority in the Fourier
+basis shows that
+\begin{equation}\label{eq:corr}
+           \E_X[Y\wh Y]
+                       =\E_{\B}\prod_{v\in\B_H} b_v'.
+\end{equation}
+At each site the two child lists consist of independent
+balanced pairs, so only matching subsets contribute.
+The coefficient is then the square of the corresponding
+Fourier coefficient and the moment factors over the
+children. Iteration gives \eqref{eq:corr}.
+
+For deterministic subsets $R$, let $\Etr$ denote
+expectation over training examples. We have
+\begin{equation}\label{eq:uniform}
+    \Etr\prod_{v\in R} b_v'=e^{-\Lambda(R)/2}+o(1)
+                                \quad\text{uniformly in }R .
+\end{equation}
+Indeed, along sequences with $\Lambda(R)\to\lambda$
+finite, the product equals $2^{-N_1(R)}$ with high
+probability by \eqref{eq:poi}. Its expectation tends
+to $e^{-\lambda/2}$ by the Poisson formula. If
+$\Lambda(R)\to\infty$, the absolute value is at most
+$2^{-N_1(R)}$ and tends to zero in probability by
+\eqref{eq:diverge}. Boundedness by one and passage
+to subsequences give uniformity.
+
+Applying \eqref{eq:uniform} after conditioning on
+$\B_H$ gives the first moment of \eqref{eq:corr}.
+For its second moment use two independent copies
+$\B_H,\B_H'$. Their expected intersection size is
+$q^H r^2=(q\rho^2)^H=o(1)$, so they are disjoint
+with high probability. Apply \eqref{eq:uniform}
+to their union on this event. Since $\Lambda$ is then
+additive, the second moment equals the square of
+the first moment up to $o(1)$. We conclude
+\[
+         \E_X[Y\wh Y]=
+                   \E_{\B} e^{-\Lambda(\B_H)/2}+o_{\PP}(1).
+\]
+
+\paragraph{Inputs for which the root is unforced.}
+Let $\U$ contain every site with $|S_v(x)|\le\tau$
+on at least one triple. Given the sample, set all
+their answers to $+1$ or all to $-1$, keeping
+$\wh t_v$ elsewhere. If the root is unforced these
+two evaluations must disagree by monotonicity.
+Their probability of disagreement over the test
+input equals the mean of the first evaluation,
+because the two means are opposite and the first
+evaluation dominates the second.
+
+For independent signs of means $a_i\in[0,1]$ the
+mean of majority is at most $\rho\sum_i a_i$ and
+is nonnegative. Indeed its derivative in any $a_i$
+is the chance of a tie among the other signs,
+at most $\rho$. To see the latter inequality, write
+each biased sign as a mixture of a fixed $+1$ and
+a fair sign. With $k$ fixed signs among $q-1$, the
+tie probability is
+$2^{-(q-1-k)}\binom{q-1-k}{(q-1)/2}$, nonincreasing
+in $k$. Integrate from zero means to obtain the
+claim. Iterating gives an upper bound $r|\U|$ for
+the disagreement probability. Its training expectation
+is at most
+\[
+             C r q^H/\sqrt n
+                    = C (q\rho^2)^H/\sqrt T=o(1)
+\]
+by \eqref{eq:smallball}. Thus with high probability
+the fraction of unforced test inputs tends to zero.
+On all others the actual output is exponentially
+close to $\wh Y$ by Lemma~\ref{lem:transfer}.
+This proves \eqref{eq:test} and \eqref{eq:mse},
+since the prediction is always bounded by one.
+
+\subsection{The entire cube}
+
+If $N(\Lvs)=0$ then every site has the correct sign
+with a strict margin above $\tau$, so that
+Lemma~\ref{lem:transfer} supplies the desired
+uniform numerical conclusion. If there is a site
+wrong on one pair and all other sites are either
+correct with margin or wrong on one pair, one can
+force a wrong root. Choose a wrong input at that
+site. At every other site there is a triple giving
+a correct forced vote of either desired sign by
+oddness. At each ancestor give the $q-1$ siblings
+of the chosen path equal numbers of positive and
+negative answers, assigning all bottom sites of
+each such sibling subtree the corresponding common
+bit. Then the path is decisive for both circuits.
+This proves \eqref{eq:whole} and the numerical
+conclusion whenever $\Lambda(\Lvs)$ has a finite
+limit, by \eqref{eq:poi}.
+
+Suppose now $\Lambda(\Lvs)\to\infty$. We show
+$\PP(\A)\to0$. If $T/H\to0$, even the smallest
+$p_v$ is $e^{-o(H)}$. Thus
+$\Lambda(\B_H)\ge Z_H\min_v p_v\to\infty$ in
+probability by \eqref{eq:mart}. Equation
+\eqref{eq:test} implies test sign error tending to
+one half, which suffices. On remaining subsequences
+we can assume $T/H$ bounded below by a positive
+constant. Then $\max_v p_v\le e^{-\alpha H}$
+for a fixed $\alpha>0$.
+
+Mark all bad bottom sites. Recursively mark an
+upper site when at least $l=(q+1)/2$ of its
+children are marked. Every unmarked site can be
+set to either desired answer with both the true
+bit and the forced vote equal to that answer.
+At the bottom this is the definition of a good
+site along with oddness. At a parent set the
+unmarked children, which form a majority, to the desired
+answer and give any inputs to the others.
+
+Choose a fixed height $h_0$ from the bottom
+such that $\alpha l^{h_0}>\log q$. A mark there
+requires at least $l^{h_0}$ marked bottom sites
+in the corresponding subtree. There are only
+boundedly many lists of this length in any such
+subtree. By \eqref{eq:joint} and a union bound
+over at most $q^H$ subtrees, with high probability
+none is marked at height $h_0$, hence none higher.
+Also, the expected number of sites wrong on one
+pair with another bad site in the same height-$h_0$
+subtree is at most
+\[
+       C q^{h_0}\Lambda(\Lvs)\max_v p_v
+                                 =o(\Lambda(\Lvs))
+\]
+by the two-site estimate. By \eqref{eq:diverge}
+and Markov's inequality, with high probability
+there is an isolated site wrong on one pair
+in its height-$h_0$ subtree. All sibling subtrees
+along its path to the root are unmarked. As
+before, balance the siblings and use the wrong
+pair to force a root disagreement. This proves
+\eqref{eq:whole} and completes Theorem~\ref{thm:main}.
+\qed

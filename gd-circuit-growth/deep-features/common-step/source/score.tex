@@ -1,0 +1,167 @@
+\section{How clipping resolves the second sum}\label{sec:score}
+
+For the target \eqref{eq:target} let
+$p_r=\Pp(S_I=r)$ for odd levels $r\in[-k,k]$. The label
+mean is $1/2$. The pilot term $A_*$ gives the only individual
+bit correlations, and
+\begin{equation}\label{eq:first}
+      s(x)=1+\eta\theta S,\qquad
+      S=S_I+\gamma(c_1+c_2),\qquad
+      \theta=\frac{k-1}{2k}p_1,\qquad \gamma=\frac{2k}{k-1}.
+\end{equation}
+Indeed the control correlation of $A_*$ is $p_1$, and the
+correlation of a bit in $I$ is half the probability that the
+other $k-1$ bits sum to $-2$. The masked term contributes
+zero by the parities and the zero mean of $r(J)$.
+The three possible shifts of $S_I$ are zero and
+$\pm(4+4/(k-1))$, so for large $k$ the value of $S$
+determines $S_I$ and the control sum. Distinct levels are
+separated by at least $4/(k-1)$. Also, for $i\in J$,
+\begin{equation}\label{eq:nu}
+      \nu=\E r(J)x_i=-4(-1)^{(k-1)/2}p_1/k .
+\end{equation}
+Only the two modified levels contribute, with conditional
+bit means $1/k,-1/k$ and opposite parities.
+
+\paragraph{A corner in the saturated units.}
+The baseline $\Gamma(s)=\E v(w)\min(ws,1)$ has derivative
+$\E v(w)w\1_{\{ws<1\}}$ bounded below by a positive constant
+on $[1/3,3]$, by restricting to $1/8\le w\le1/4$.
+Averaging the two signs of $Z$ in \eqref{eq:score} gives
+the exact identity
+\begin{equation}\label{eq:loss}
+ g(x)=\Gamma(s(x))-\frac12 \E_w v(w)
+       \left(\beta w P(x,w)-|1-ws(x)|\right)_+ .
+\end{equation}
+The correction is $O(\beta)$, much smaller than the
+minimum gap of order $\eta k^{-3/2}$ between baseline
+values at different $S$. For fixed $S$, it is contributed
+by a narrow interval of $w$ near $1/s(x)$. We show that
+this correction can still encode all of $T$.
+
+It suffices to consider unequal controls at $x$: equal
+controls give a label determined by $S$ alone. Write
+$S=r=S_I(x)$, $s=s(x)$ and $m_r=(k-r)/2$. Since $P\le3$,
+the correction in \eqref{eq:loss} only uses
+$|1/w-s|<3\beta$. In this interval no other level of $s$
+is reached. The mask in $P(x,w)$ is therefore exactly the
+condition $S(Y)\le r$ for $w<1/s$, and $S(Y)<r$ for $w>1/s$.
+For $\diamond$ equal to $<$ or $\le$ write the two resulting
+affine expressions as
+\begin{equation}\label{eq:P}
+ P_\diamond(T)=B_\diamond+t_\diamond T,\qquad
+ B_\diamond=\E_Y(1+A_*(Y))\1_{\{S(Y)\,\diamond\, r\}}
+                                K(x,Y) .
+\end{equation}
+In fact $B_\diamond$ depends on $x$ only through $r$, by
+symmetry in block $I$ and the controls. The masked parity term
+has zero mean in $J$ and its bit correlations there are
+\eqref{eq:nu}. Thus, with $\ell_r=\eta\nu(-1)^{m_r}p_r/2$,
+\begin{equation}\label{eq:t}
+     t_\le=\ell_r\,m_r/k,\qquad
+     t_< =-\ell_r(k-m_r)/k.
+\end{equation}
+These identities follow from
+$\sum_{j=0}^h(-1)^j\binom kj=(-1)^h\binom{k-1}h$ on the
+unequal-control branch, whose probability is $1/2$.
+Moreover on the tie $S(Y)=r$ only unequal controls occur,
+so
+\begin{equation}\label{eq:B}
+         B_\le-B_< = (p_r/2)(1+\eta r^2/k).
+\end{equation}
+The product moment $r^2/k$ follows from the bit means
+$r/k$ given the sum, and the controls have zero conditional
+mean.
+
+Extend \eqref{eq:P} to real $T\in[-k,k]$ by interpolation.
+Both $P_\diamond$ remain between zero and three, since the
+endpoints are actual possible inputs. With $p(w)$ the
+density of $|Z|$, set
+\[
+ L_\pm(b)=\int_{\{\pm(w-1/s)>0,\ w>0\}}
+       v(w)(\beta w b-|1-ws|)_+ p(w)\,dw .
+\]
+The correction in \eqref{eq:loss} is
+$(L_-(P_\le)+L_+(P_<))/2$. On $0\le b\le3$,
+\begin{equation}\label{eq:deriv}
+ L_\pm'(b)=\beta^2 C_s b\,(1+O(\beta)),\qquad
+        C_s=v(1/s)p(1/s)/s^3\asymp1 .
+\end{equation}
+Indeed, differentiating the integral gives the integrand
+$\beta w v(w)p(w)$ restricted to
+$|1/w-s|<\beta b$ on the indicated side. The interval has
+length $\beta b/s^2$ up to a relative error $O(\beta)$.
+The function $v$ is Lipschitz and bounded below near the
+point of evaluation, giving \eqref{eq:deriv} also at $b=0$
+by continuity. Combining the estimates, the derivative
+of $g$ at this level with respect to $T$ is
+\begin{equation}\label{eq:mainD}
+ -\frac{\beta^2 C_s\ell_r}{2}
+   \left[D_r+O\left(k|\ell_r|+\beta(B_\le+B_<)\right)\right],
+ \qquad D_r=-\frac r k B_<+\frac{m_r}{2k}p_r(1+\eta r^2/k).
+\end{equation}
+
+\begin{lemma}[Preventing cancellation]\label{lem:avoid}
+One of $\eta=d^{-5},2d^{-5}$ makes the bracket
+in \eqref{eq:mainD} have absolute value at least
+$c d^{-5}p_r/\sqrt k$ on every unequal-control level, uniformly
+in $T\in[-k,k]$ for all sufficiently large odd $k$. The
+choice can be made in polynomial time from $k$ alone.
+\end{lemma}
+\begin{proof}
+For $r<0$, $D_r\ge B_</k+p_r/4$. This dominates the errors
+by \eqref{eq:B}, \eqref{eq:nu} and the choices of scales.
+
+For $r>0$ put $D_r=D_r^0+\eta D_r^1$ and write
+$B_<^0$ for the value at $\eta=0$ in \eqref{eq:P}, keeping
+the comparisons in $S$ unchanged. Then $B_<^0$ is
+nondecreasing in $r$, lies in $[1/4,2]$ by the unequal-control
+branch, and $m_r p_r$ is decreasing. Consequently
+$D_r^0$ decreases by at least $1/(2k)$ between successive
+positive levels. There is at most one $r$ with
+$|D_r^0|<1/(5k)$. At every other positive level either
+choice works: $D_r^1=O(k)$ and $k|\ell_r|\le C\eta/k$
+by $p_1=O(k^{-1/2})$.
+
+At the exceptional level we have $r\asymp\sqrt k$.
+Indeed $p_r\le C/\sqrt k$ gives the upper bound from
+$|D_r^0|<1/(5k)$. Then Stirling's formula gives
+$p_r\ge c/\sqrt k$, which supplies the lower bound.
+By conditional exchangeability the coefficient of $\eta$
+in $B_<$ is
+$(r/k)\E[(1+A_*(Y))S_I(Y)\1_{\{S(Y)<r\}}]$.
+It follows that
+\begin{align*}
+ D_r^1-\frac{r^2}{k}D_r^0
+   &=\frac{r^2}{k^2}\E\left[(1+A_*(Y))(r-S_I(Y))
+                                        \1_{\{S(Y)<r\}}\right]
+   \ge c/\sqrt k .
+\end{align*}
+For the bound, the unequal-control branch with negative
+block sum contributes at least $r/4$ inside the expectation.
+The negative part is bounded by a constant since
+$S(Y)<r$ implies $S_I(Y)<r+5$. As $(r^2/k)D_r^0=O(1/k)$,
+we have $D_r^1\ge c'/\sqrt k$. Choose the endpoint making
+$|D_r|$ larger. It is at least $c'd^{-5}/(2\sqrt k)$, again
+dominating $k|\ell_r|=O(\eta/k)$ and the $\beta$ error.
+All computations needed for the choice are binomial sums
+with four control assignments and rational coefficients of
+polynomial bit length.
+\end{proof}
+
+By \eqref{eq:mainD} and Lemma~\ref{lem:avoid}, the score at
+each such level is strictly monotone in $T$, with slope
+bounded below in absolute value by $p_r^2/\poly(d)$.
+Exclude the inputs with $p_{S_I(x)}<\rho/(k+1)$, of total
+probability at most $\rho$. Different first scores are
+already polynomially separated. Within a fixed first score
+the label is determined by $T$ on the unequal branch,
+with gap at least $1/\poly(d,1/\rho)$ between any two
+distinct levels. This proves \eqref{eq:gap} for
+\eqref{eq:target}, even for exponentially small tolerances.
+
+For the unmodified parity rule $\nu=0$ instead. In fact
+\eqref{eq:s}--\eqref{eq:v} now depend only on $S$, because
+the masked term has no individual bit correlations even
+after restriction by $S$. This makes the entire score
+independent of block $J$.

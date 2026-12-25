@@ -1,0 +1,78 @@
+\section{The final fit}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and \ref{thm:small}]
+The reference separation and Gram conclusions plus
+the empirical comparison prove the representation
+claims. Write $Z(x)$ for the final hidden reference vector
+after the chosen $t$ steps. There is a readout $q_*$
+of polynomial RMS realizing $\E[Y\mid\pp_t]$ exactly
+on $Z$. Invert the normalized Gram matrix on the
+list of desired values and combine the vectors
+using those coefficients. This construction does
+not divide by part probabilities.
+
+Use effective readout $q=\rho a$. Compare the
+fitting phase to the iteration on $Z$ with the
+same initial effective readout at the start of
+fitting:
+\[
+     q^+=q+\al\,\E_n[(Y-\ipm qZ)Z].
+\]
+The map is nonexpansive in RMS for $\al$ smaller
+than the reciprocal of the constant squared RMS
+bound on $Z$, since the normalized empirical covariance
+is positive with that operator bound. Over any
+polynomial deadline the comparison iterates have
+polynomial RMS, by summing the additive term.
+Until the actual effective readout differs by
+more than one in RMS, all hidden movements at unit
+rate cost at most a polynomial divided by $m$ per
+step in RMS row norm. This follows directly from
+\eqref{eq:steps} with $a$ replaced by $q$ and
+$\eta$ by $1/m$ in the gradient expressions, as
+long as the hidden changes since the beginning of
+the fit have RMS row norm at most one. Both bounds
+therefore persist: the hidden features stay negligibly
+close to $Z$ uniformly, so each actual readout map
+at the current point has negligible error compared
+to the displayed map. Nonexpansiveness sums these
+errors. Predictions track the reference uniformly.
+
+After $J$ fit steps empirical MSE in the comparison
+is at most that of $q_*$ plus
+$\rnorm{q_0-q_*}^2/(\al J)$. To see this expand
+squared distances to $q_*$, use convexity and the
+descent inequality for half squared loss, then
+telescope and use monotonicity. Choose a predetermined
+polynomial $J$ for the second term to be at most
+$\eps^2/16$. Uniformly on the polynomial readout
+ball containing the iterates and comparator, population
+and empirical MSE differ negligibly. Indeed the
+reference features depend only on initialization
+and the population law. Use conditional second
+moments for the sample averages of $Y^2,YZ,ZZ^\top/m$
+in the scalar, RMS and Frobenius norms respectively.
+Cauchy--Schwarz gives uniformity, also for a
+data-dependent starting readout.
+
+Since $Z$ depends only on $\pp_t$, the excess
+population MSE of any comparison iterate over $R_t$
+is its squared distance to the conditional mean.
+This and the uniform prediction comparison prove
+all the accuracy and deadline statements. Taking
+the union of the high probability events with
+sufficiently small failure budgets proves the
+probability claim.
+\end{proof}
+
+\paragraph{Scope.}
+The characterization uses one particular separation
+of time scales. The input weights begin small, the
+readout changes slowly during the first steps, and
+the hidden layers change slowly during fitting.
+In addition the argument for polynomial resources
+uses $T$ fixed in advance. Extending the proof to
+many feature updates, or to training in which the
+readout moves as much as the hidden layers from
+the beginning, would require further control of
+the dependence between the weights and the examples.

@@ -1,0 +1,142 @@
+\section{Locating the next slope changes}\label{sec:location}
+
+Fix a current time $t\ge1$ and assume all previously
+required Gram bounds, as in Lemma~\ref{lem:mem}.
+We need some first-order estimates, with errors that
+can be much larger than the smallest distances in
+Section~\ref{sec:projection}. Put
+\[
+ V(x)=\E[Y z(X)^\top z(x)],\qquad
+ \kappa_j=\rms{h_{j,0}}^2,\qquad
+ a_1^*=1,\quad b_1^*=0,
+\]
+and recursively set
+\[
+      a_j^*=\tfrac58 a_{j-1}^*,\qquad
+      b_j^*=1+\kappa_{j-1}+\tfrac58 b_{j-1}^*
+                                 \quad (j\ge2).
+\]
+In particular $b_j^*\ge1$ for $j\ge2$. These are
+scalars independent of the input. For $l=(s,C)$ with
+$s\le t$ and $x\in C$, and for each earlier time $u<s$,
+\begin{equation}\label{sumc}
+    \sum_{r=(u,D),\ D\in\PP_u} C_{j;lr}
+      =\eta\big(a_j^* V(x)+b_j^*\bar y\big)+O(\eta^2\Q).
+\end{equation}
+For $j=1$ this follows by summing $q_r(x)$ and using
+$|F|=O(\eta)$. Apply Lemma~\ref{lem:mem} and
+\eqref{cc} successively, using the $O(\eta)$ movement
+of hidden activations and $\sum_{D\in\PP_s}p_{s,D}
+=\bar y+O(\eta)$. This proves \eqref{sumc} for all layers.
+
+\paragraph{Directions of the incoming movement.}
+Initial $g_{j,0}$ have RMS bounded above and below by
+positive constants, and are negligibly close in RMS
+to vectors of bounded empirical fourth moment. To see
+this, descend from $g_{L,0}=a^0$. At each step use
+\eqref{backward} at time zero, where all correction
+coefficients can be taken zero. Only one initial
+Gaussian direction is used and the slope is at least
+$1/2$. Also $\Gamma_j^\top k_{j,0}/m\simeq0$ for
+$j\ge2$ by \eqref{empgamma}. All these comparisons
+are simultaneous with high probability.
+
+Uniformly through the times used,
+\begin{equation}\label{ksmall}
+      \rms{g_{j,l}-g_{j,0}}+\rms{k_{j,l}-k_{j,0}}
+                                  \le C_{L,T}\eta^{1/6}.
+\end{equation}
+Indeed $A_{j,l}$ differs from $A_{j,0}$ by $O(\eta)$
+in RMS. A band of radius $\eta^{2/3}$ at the initial
+fields gives at most $O(\eta^{2/3})$ slope differences
+in fraction by the Gaussian bias and the RMS estimate.
+Mask the initial adjoints on this fraction using their
+fourth moment approximants. Descend from the readout,
+using the operator bounds and $O(\eta)$ movement of
+the normalized matrices. This proves \eqref{ksmall}.
+
+We record the needed geometry of the incoming top
+coordinates. Write $v_l=v_{L-1,l}$.
+There are two vectors $R,S$ bounded in norm by
+constants depending only on $L,T$, such that for
+$l=(s,C)$ and $x\in C$,
+\begin{equation}\label{firstorder}
+      v_l=v_0+s\eta\big(V(x)R+\bar y S\big)
+                                    +O(\eta^{7/6}\Q).
+\end{equation}
+Moreover, given a sufficiently small fixed $\tau>0$
+depending only on $L,T$, if the range of $V$ has
+length at least $\tau\bar y$, the joint Euclidean
+Gram matrix of $R,S$ has a constant lower bound.
+For $L=2$ take $S=0$ and require in this case only
+a lower bound on $\|R\|$.
+
+To prove this, proceed up through $j=1,\ldots,L-1$.
+In layer $j$
+use $R',S'$ for the preceding coordinate directions,
+both zero at the first layer. Omitting the $\Gamma$
+term there, form channel vectors
+\begin{align}
+ U_j&=D_{j,0}\big(\Gamma_j R'+a_j^* k_{j,0}\big),&
+ V_j&=D_{j,0}\big(\Gamma_j S'+b_j^* k_{j,0}\big).
+                                                        \label{directions}
+\end{align}
+Then in RMS
+\begin{equation}\label{moveh}
+ h_{j,l}=h_{j,0}+s\eta\big(V(x)U_j+\bar y V_j\big)
+                                       +O(\eta^{7/6}\Q).
+\end{equation}
+In fact \eqref{forward}, \eqref{sumc} and
+\eqref{ksmall} give the analogous preactivation
+expansion by the coordinate statement at the previous
+layer and the bounded operator norm of $\Gamma_j/\sqrt m$.
+The leading preactivation directions have polynomial
+in $P,1/\mu$ empirical fourth moments up
+to negligible RMS errors, by the Gaussian row moment
+bound and the corresponding assertion for $k_{j,0}$.
+Applying the initial slope to the leading movement
+costs at most $O(\eta^{7/6}\Q)$ in RMS on the
+$O(\eta^{2/3})$ fraction of changed slopes, using
+Cauchy--Schwarz on that movement. The remainder
+costs at most a constant times its RMS. This proves
+\eqref{moveh}.
+
+Project $U_j,V_j$ onto the span of the actual forward
+queries through the current time, divide by $\sqrt m$
+and take their coordinates in that basis as the new
+$R,S$. Since projection is a contraction and the left
+side of \eqref{moveh} and the initial activation already
+belong to the span, this proves \eqref{firstorder} at
+that layer. The norm upper bounds follow by induction
+using \eqref{directions} and the Gaussian operator bounds.
+
+Suppose now the range has length at least $\tau\bar y$.
+In layer one $V_1=0$ and $U_1$ has RMS bounded below.
+For $j\ge2$ the joint normalized Gram of $U_j,V_j$
+has a constant lower bound. Indeed the $\Gamma_j$
+columns have normalized Gram negligibly close to the
+identity and normalized inner products with $k_{j,0}$
+negligibly close to zero. Thus at $j=2$ the $\Gamma_j R'$
+component and the $b_j^* k_{j,0}$ component give the
+bound, using the lower slope. At later layers use the
+two preceding coordinate directions and the same
+orthogonality. Upper bounds are constant as well.
+
+To ensure that the directions survive passage to the
+actual forward basis, choose $x_+,x_-$ with
+$|V(x_+)-V(x_-)|\ge\tau\bar y$. By \eqref{moveh},
+\[
+ \widehat U=
+ \frac{h_{j,1}(x_+)-h_{j,1}(x_-)}
+      {\eta(V(x_+)-V(x_-))},\qquad
+ \widehat V=
+ \frac{h_{j,1}(x_-)-h_{j,0}-\eta V(x_-)\widehat U}
+      {\eta\bar y}
+\]
+are within $O(\eta^{1/6}\Q)$ in RMS of $U_j,V_j$.
+In the first layer take $\widehat V=0$ instead.
+These vectors belong to the span used for the forward
+basis through time one. Hence projecting $U_j,V_j$
+costs at most $O(\eta^{1/6}\Q)$ in RMS, preserving the
+lower bounds up to fixed factors. This closes the
+induction.

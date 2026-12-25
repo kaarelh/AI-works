@@ -1,0 +1,121 @@
+\section{From the coefficient calculation to trees}\label{sec:trees}
+
+For a series field $q$ let $q_{\le K}(t)$ denote ordinary
+evaluation of its polynomial through order $K$. The next
+statement concerns \emph{evaluated polynomials} in the original
+time $t$, before comparison with any training trajectory.
+
+\begin{proposition}\label{prop:approx}
+Given $\epsilon>0$, there are an integer $q$, a constant
+$C_\epsilon$ and $\tau_0>0$ such that, for all $\nu\in\vl$,
+all $2\le j\le H$ and $0<\tau\le\tau_0$, there is a
+persistent readout $c$ with
+\begin{equation}\label{eq:compare}
+  \|c\|_2\le C_\epsilon\tau^{-q},\qquad
+  \left\|Y-\E_j[c\,(h_j)_{\le q}(\tau)]\right\|_2
+                                  \le R_*+\epsilon .
+\end{equation}
+For any preassigned $q\ge0$ the same holds with $R^Y_q$
+in place of $R_*$. Either bound persists with slack
+$\epsilon$ if the evaluation order is raised to any larger
+fixed $K$ and $\tau_0$ is taken sufficiently small.
+\end{proposition}
+\begin{proof}
+If $\A$ contains a profile with leading term $t^r u$
+through order $r$, Lemma~\ref{lem:sat} puts a profile
+with that leading term in $\sct_j$ for every $j\ge2$.
+Indeed multiply by $e^{2Q_j-2Q_j^{[0]}}$.
+Taking the representing readout times $\tau^{-r}$
+gives $u$ exactly from the polynomial truncated at $r$.
+The same holds if the construction used leading terms
+in $s$, since $s=t+O(t^2)$. When we pass to a higher
+calculation order, the earlier query spaces and row
+variables are retained. We may keep that very same
+readout. The additional terms contribute $O(\tau)$
+in data RMS, uniformly over any neighborhood where
+the unscaled representer's norm is bounded. This
+follows from the uniform coefficient bounds, without
+any limit in the truncation order.
+
+Using only the leading term of $T_0$ in
+Lemma~\ref{lem:first}, products of profiles and the
+initial profile one, each all-one-marked forest of
+size $r$ has such a construction of order $r$ in $\A$.
+On each limiting law choose a finite linear combination
+of forests through size $q$ with error below
+$R^Y_q+\epsilon/2$, by \eqref{eq:lawdist}. Its error
+is continuous in the law, so we can use a finite
+cover by neighborhoods with strict slack. The preceding
+readout construction and summation give the assertion
+for $R^Y_q$.
+
+For the unrestricted assertion fix a limiting law.
+If $p=0$, all ordinary tree statistics are constant
+and $\mu=0$. Hence $\|Y\|_2\le R_*$ by
+\eqref{eq:lawdist}, and the zero readout suffices
+also on a neighborhood with slack. Otherwise let
+$\V_0$ be the linear span of the affine statistics
+obtained from one by successively applying
+\[
+       (u_1,\ldots,u_j)\longmapsto
+            \Pi\Big(M\prod_{i=1}^j u_i\Big),
+                     \qquad M\in\{Y,Q\}.
+\]
+Allow the empty product and take the $Q$ of
+\eqref{eq:clock}. By Proposition~\ref{prop:lifts},
+each individual expression, and each product of
+expressions, has a corrected profile in $\A$ at
+some finite order. Products use addition of the
+orders. We need no common order for sums, since
+linear combinations are taken after readout scaling.
+
+Write $\V$ for the closure of $\V_0$ in $L^2$ on
+this law. It is a subspace of the affine statistics,
+containing $1,p$ and $P$. Also $P\ne0$ because
+$P=\alpha\mu+\beta p$ with $\alpha,\beta>0$.
+By linearity and $Q=-P-\chi Y$, for any polynomial
+$g$ in elements of $\V_0$ we have
+\[
+                \Pi(Yg),\ \Pi(Pg)\in\V.
+\]
+These polynomials are dense in $L^4(\sigma(\V))$.
+Indeed a countable list spans $\V$ densely and
+its elements are subgaussian, so a dual test in
+$L^{4/3}$ annihilating all polynomials vanishes
+by the exponential argument in Section~\ref{sec:jets}.
+Since $P\in L^4$ and $Y$ is bounded, both inclusions
+hold for every bounded $\sigma(\V)$-measurable $g$.
+
+We now use the affine-statistics lemma of~\cite{direct}
+on recovering a moment from a score that can vanish.
+It states on these limiting sign laws that if closed
+linear spaces $V\subseteq W$ of affine statistics
+contain the constants, $P\in V$ is nonzero, and
+$\Pi(Pg)\in W$ for all bounded $\sigma(V)$-measurable
+$g$, then $\Pi(g)\in W$ for all $g\in L^2(\sigma(V))$.
+The point of the lemma is that $P$ can have a positive
+atom at zero. It uses the distributional structure of
+limits of affine forms on independent signs. Applying it
+with $V=W=\V$ supplies the missing ordinary projection.
+The inclusion for $\Pi(Yg)$ extends to all such $g$
+by truncation. Induction now puts every ordinary tree
+in $\V$, since the products of its children are in $L^2$.
+
+By \eqref{eq:lawdist} a polynomial in ordinary trees
+approximates $Y$ to within $R_*+\epsilon/4$.
+Each affine tree in that polynomial can be approximated
+by elements of $\V_0$ in every fixed finite moment
+norm, since the difference is itself affine with
+$\|u\|_p\le C\sqrt p\,\|u\|_2$. Thus a finite linear
+combination of the constructed products has error
+below $R_*+\epsilon/2$. On the neighborhood with
+$\|p\|_2$ bounded below, all unscaled profiles used
+in that construction have uniformly bounded representers
+and their leading terms are continuous in the moment
+sense. Shrink the neighborhood to maintain strict
+slack. Compactness gives finitely many constructions.
+Take $q$ to be their largest required order. Scaling
+and summing the readouts as above gives \eqref{eq:compare}
+for all sufficiently small $\tau$. The same argument
+handles increasing $q$ to any fixed $K$ in evaluation.
+\end{proof}

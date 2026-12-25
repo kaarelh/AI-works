@@ -1,0 +1,267 @@
+\section{A fresh interval for the last layer}\label{sec:top}
+
+We now prove joint Gram bounds for the last layer's
+lists of $k_L$ and $h_L$ columns through time $t$,
+each list separately. At time zero the bounds follow
+from the Gaussian bias and independent readout, using
+the lower slope. Assume them strictly before $t\ge1$.
+The last layer has the exact row recursion, writing
+$a$ for a row of $a^0$ and suppressing the layer on
+$C_{li}$,
+\begin{align}
+  L_l&=\beta+\gamma^\top v_l+\sum_{i<l} C_{li} k_i,
+       & H_l&=\phi(L_l),\nonumber\\
+  a_s&=a+\eta\sum_{i<l}p_i H_i,
+       & k_l&=a_s\phi'(L_l),\qquad l=(s,C).
+                                                        \label{toprow}
+\end{align}
+Here $L_l,H_l$ denote the top preactivation and
+activation. For fixed parameters consider an independent
+standard Gaussian row $(\beta,\gamma,a)$.
+
+\paragraph{A common location at coarse resolution.}
+Temporarily force the slopes in each round $u<t$
+to equal a prescribed $d_u\in\{1/2,1\}$ for all its
+parts. Use the corresponding linear activations and
+write $L_l^d$ for the resulting preactivations.
+Fix a sufficiently small constant $\tau>0$ depending
+on $L,T$. When the range of $V$ has length at least
+$\tau\bar y$, put $b_*=b_L^*$. Otherwise put
+$b_*=b_L^*+a_L^* V(x_0)/\bar y$ for some fixed input
+$x_0$. In either case $b_*\ge1$.
+
+With probability bounded below by a positive constant
+depending only on $L,T$ over $(a,\gamma)$, we have
+$1\le a\le2$, $|\gamma^\top v_0|$ bounded by a fixed
+constant, and for all $s\le t$, $l=(s,C)$, $x\in C$,
+\begin{align}
+ L_l^d
+   &=\beta+\gamma^\top v_0+s\eta b_*\bar y\,a/2 \nonumber\\
+   &\qquad+\eta a\big(a_L^* V(x)+b_L^*\bar y\big)
+              \sum_{u<s}(d_u-1/2)+E_l,\qquad
+              |E_l|\le\eta\bar y/16.                    \label{coarse}
+\end{align}
+This holds throughout the bias interval of radius two
+about $-\gamma^\top v_0$ and for every prescribed list
+of slopes as above.
+
+Indeed in the first case impose
+\[
+      |\gamma^\top R+a_L^* a/2|\le \tau,\qquad
+      |\gamma^\top S|\le\tau .
+\]
+Omit the second test if $S=0$. These events have
+probability bounded below for every $a\in[1,2]$ by
+the bounded, nondegenerate Gram estimates of
+Section~\ref{sec:location}. In the other case use
+$|\gamma^\top R|,|\gamma^\top S|\le\tau$ instead.
+The upper norm bounds suffice for positive probability
+uniformly, by restricting the Gaussian projection onto
+a space of dimension at most two to a small ball.
+
+We may bound $|\gamma^\top v_0|$ by a sufficiently large
+constant and $\|\gamma\|$ by a polynomial in $P$, losing
+at most half the guaranteed probability by second moments.
+In the bounded bias interval all forced fields are
+bounded, by \eqref{firstorder} and
+$\sum_{i<l}|C_{li}|\le\eta\Q$. Hence $k_i=d_u a+O(\eta)$
+for an earlier index of time $u$. Use \eqref{sumc}
+separately at each earlier time and substitute
+\eqref{firstorder} in \eqref{toprow}. When all earlier
+slopes are $1/2$, the term proportional to $V(x)$
+cancels in the first case and is included in $b_*$
+in the other, up to $O(T\tau\eta\bar y)$, using
+$V(x)\le5\bar y/4$. For any other prescribed slopes
+the additional term on the second line of \eqref{coarse}
+appears. The total error is
+$O(T\tau\eta\bar y+\eta^{7/6}\Q)$, proving the claim.
+
+\paragraph{Rows that change slope at different steps.}
+The following estimate controls the feedback from
+the moving readout without requiring $\eta$ to be
+small compared with the gap $\Delta$. For every
+coefficient list $c_i$ on the earlier columns, write
+$C_u'=\sum_{i=(u,D)} c_i$. Then with high probability
+in the actual width-$m$ arrays,
+\begin{equation}\label{sumcontrol}
+        \sum_{u<t}|C_u'|
+             \le\frac{C_{L,T}}{\sqrt{\eta\bar y}}\,
+                           \rms{\sum_{i<l} c_i k_i}
+                \qquad(l\text{ at time }t).
+\end{equation}
+To see this, fix $r\in\{0,\ldots,t-1\}$. Choose
+$d_u=1/2$ for $u<r$ and $d_u=1$ for $u\ge r$.
+On the preceding event choose the independent bias
+so that
+\[
+      \left|\beta+\gamma^\top v_0+
+              (r-1/2)\eta b_*\bar y\,a/2\right|
+                               \le\eta\bar y/32 .
+\]
+This costs a factor of order $\eta\bar y$ in probability.
+All earlier slopes follow the prescription. Indeed
+\eqref{coarse} gives negative fields up to time $r-1$
+and positive fields from time $r$, with margins at
+least $\eta\bar y/8$. The additional term there is
+nonnegative and vanishes before the switch. The
+claimed slope history follows by induction.
+
+On these rows the combination of earlier $k$'s is
+\[
+        \sum_{u<t} d_u a_u C'_u
+           =a\sum_{u<t} d_u C'_u
+                            + O\!\left(\eta\sum_{u<t}|C'_u|\right).
+\]
+The $t$ lists of $d_u$ form an invertible matrix
+because successive differences isolate the first $t-1$
+coordinates and the last entry is one. Thus some
+$r$ gives an absolute leading term at least
+$c_T\sum_{u<t}|C'_u|$ uniformly on the corresponding
+rows. At least $c_{L,T}\eta\bar y m$ rows satisfy
+each prescription with the stated margins up to
+fixed factors, by binomial concentration and a
+uniform net argument. In detail, take centers among
+the admissible parameters of \eqref{toprow} including
+the witnesses in \eqref{firstorder}. Use the polynomial
+row cutoff above and transfer the strict margins and
+bounded fields to neighboring parameters at a sufficiently
+fine inverse-polynomial mesh. This is possible by
+induction with fixed slopes. The log net size is
+polynomial, as all dimensions and radii are polynomial.
+This proves \eqref{sumcontrol} before using any
+separation of the current top fields.
+
+\paragraph{Resolving the current breakpoints.}
+Use $L_l^-$ for the forced field with all earlier
+slopes $1/2$. For $l$ at time $t$ this is a linear
+form in the row variables, say
+\[
+      L_l^-=d_l^*\beta+\gamma^\top v_l^*+a e_l .
+\]
+On this forced history $k_i^-=a_u^-/2$ is identical
+for every part at a given time $u<t$, and its linear
+coefficient vector differs by $O(\eta)$ in Euclidean
+norm from that of $a/2$. Indeed the linear forms of
+the forced fields have bounded coefficient norms by
+\eqref{toprow}, the norm bounds on $v_i$ and the
+$\eta\Q$ coefficient bounds on $C_{li}$. For the
+update of $a_u$ use $\sum_{i<l}|p_i|=O(1)$.
+In particular $d_l^*=1+O(\eta\Q)$ is between
+$1/2$ and $2$.
+
+For two distinct current indices $l,l'$, take
+$\alpha=1/d_l^*$ and $\alpha'=1/d_{l'}^*$.
+Write $v_*=\alpha v_l-\alpha' v_{l'}$ and
+$c_i=\alpha C_{li}-\alpha' C_{l'i}$.
+In the \emph{actual} arrays,
+\begin{equation}\label{history}
+      \rms{\sum_{i<l} c_i k_i}
+             \le C_{L,T}\left(\|v_*\|+\eta|\alpha-\alpha'|\right).
+\end{equation}
+Indeed subtract the corresponding identities for
+$A_{L,l}$ in \eqref{forward} from their ordinary
+matrix formulas. The difference of the bias from
+its initial value has RMS $O(\eta)$, the normalized
+operators of $W_L$ and $\Gamma_L$ are bounded and
+$\|v_*\|$ is the RMS of the rescaled input difference.
+
+Now return to the forced forms. The norm of the
+coefficients on $(\beta,\gamma)$ of the correction
+$\sum_{i<l} c_i k_i^-$ is at most
+$C_{L,T}\eta\sum_{u<t}|C'_u|$. By \eqref{sumcontrol}
+and \eqref{history} it is at most
+\[
+        C_{L,T}\sqrt{\eta/\bar y}
+                    \left(\|v_*\|+\eta|\alpha-\alpha'|\right).
+\]
+The coefficient on $\beta$ in the difference of the
+rescaled forced fields vanishes. Thus $|\alpha-\alpha'|$
+is at most this last bound. Taking the rate small,
+we obtain $|\alpha-\alpha'|\le C_{L,T}\sqrt{\eta/\bar y}
+\|v_*\|$. In particular
+\[
+  \|\alpha v_l^*-\alpha' v_{l'}^*\|
+           \ge \|v_*\|/2\ge c_{L,T}\|v_l-v_{l'}\|.
+\]
+The second inequality uses bounded $\|v_{l'}\|$ and
+$\alpha\ge1/2$. By Section~\ref{sec:projection} the
+right hand side is inverse polynomial.
+
+Thus for fixed admissible parameters the zeroes
+$\beta_l$ of $L_l^-$ as functions of $\beta$ have
+inverse-polynomial pairwise gaps $v>0$ with failure
+probability as small as a fixed constant over
+$(a,\gamma)$. Conditional on $a$ each difference has
+a Gaussian density bounded by a polynomial, so use a
+union bound over all pairs, before imposing any
+projection tests. Choose this failure probability
+smaller than half the success probability in
+\eqref{coarse}, and decrease $v$ so $v\le\eta\bar y/100$.
+
+On the intersection of these events each $\beta_l$
+is within $\eta\bar y/16$ of
+$-\gamma^\top v_0-t\eta b_*\bar y\,a/2$ by evaluating
+\eqref{coarse} on either side of that point.
+On the interval of radius $v/3$ around $\beta_l$,
+every earlier field is negative by a margin at least
+$\eta\bar y/4$ by \eqref{coarse}. Thus the forced
+history is the true history, and among the current
+slopes precisely the one indexed by $l$ changes there.
+\paragraph{Lower bounds on combinations.}
+Take a unit coefficient list on all indices through
+$t$. If the norm of the current block is below a
+sufficiently small inverse polynomial, its contribution
+is dominated by the earlier Gram bound by the triangle
+inequality, using the bounded column RMS norms.
+Otherwise choose $l$ at time $t$ with coefficient of
+magnitude at least an inverse polynomial. On the
+interval just found the combination of $H$'s has
+a slope jump of that coefficient times $d_l^*/2$.
+Thus its slope has inverse-polynomial magnitude
+on one side, and on a constant fraction of that
+side away from the center the combination itself
+has inverse-polynomial magnitude. For a combination
+of $k$'s the value jumps by the coefficient times
+$a_t/2$. Here $a_t=a+O(\eta)$ is at least $1/2$.
+The combination is affine on each side with
+polynomially bounded slopes. Thus it too has
+inverse-polynomial magnitude on a subinterval
+of inverse-polynomial length, an inverse polynomial
+away from the center and the endpoints. These
+arguments work separately for the two lists.
+The Gaussian bias density is bounded below throughout.
+This proves the required lower bounds with
+inverse-polynomial probability, with all fields
+away from zero by inverse-polynomial margins.
+
+For uniform empirical bounds take nets of the
+coefficients, the coordinates and all parameters
+of \eqref{toprow}, with centers in the set satisfying
+the deterministic estimates just used. These sets
+include the separation condition on the forced
+linear forms, and the coordinate bounds
+\eqref{firstorder} with their
+witness vectors. Their ambient dimensions and radii
+are polynomially bounded. On the good rows the
+Gaussian row norm is polynomially bounded. The strict
+margins on the chosen subintervals persist at a
+sufficiently fine inverse-polynomial mesh by induction
+in \eqref{toprow} with fixed slopes. Binomial
+concentration and a union bound over nets of polynomial
+log size now prove the two joint normalized Gram bounds.
+
+\paragraph{Order of the induction.}
+Starting at time zero, compute the forward coefficients
+by Lemma~\ref{lem:mem}, using only Gram bounds strictly
+before the current time. For a later time use
+Section~\ref{sec:projection} on the incoming vectors
+and Section~\ref{sec:location} to apply the present
+argument at the top. Estimate the transpose corrections
+on the downward pass by Lemma~\ref{lem:mem} and pass
+the new Gram bound down by Section~\ref{sec:projection}.
+This completes the induction. All uses of inverse Gram
+bounds outside the separation arguments multiply
+negligible errors. In particular the smallness conditions
+on $\eta$ used to locate the intervals involve only
+$\Q$, even when the resulting breakpoint separation
+$v$ is a high power of $\eta$.

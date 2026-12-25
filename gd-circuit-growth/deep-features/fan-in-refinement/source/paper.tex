@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive feature learning at Gaussian fan-in initialization},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\rms}[1]{\left\|#1\right\|_m}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Mat}{\mathsf M}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dH}{\operatorname{dist}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\spa}{\operatorname{span}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\fl}{\mathrm{F}}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\seed}{\star}
+
+\newcommand{\dd}{\mathrm d}
+\title{Successive feature learning at\\Gaussian fan-in initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a fully connected leaky ReLU network with any fixed number
+of hidden layers, at least two. We initialize its hidden layers at
+ordinary Gaussian fan-in scales. On a class of tasks with many irrelevant
+bits we identify the successive partitions of the inputs learned by
+simultaneous gradient updates. At each stage, fitting the readout gives
+test error equal to the expected remaining conditional variance, up to
+arbitrary inverse-polynomial accuracy. The upper hidden matrices
+themselves can change features by inverse-polynomial amounts with
+the incoming signals held fixed.
+
+One application has an unknown ordering and orientation of the
+relevant bits. The answer is their parity except on a vanishing
+fraction of the cube. It takes any prescribed fixed number of
+updates, at least three, to go from almost no prediction to
+arbitrarily high accuracy. Even the entire initial linearization with
+polynomially bounded coefficients cannot obtain a fixed improvement.
+
+The proof replaces a cube average of the initial backward signal
+by one calculation using smoothed nonlinearities in the same network.
+It then follows repeated Gaussian matrix products in both directions.
+We use different rates for parameter groups, large first-layer and
+bias steps, a dimension-dependent output scale and a separate fitting
+phase. The polynomial bounds are qualitative.
+\end{abstract}
+
+\section{The task}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and let $Y=Y(X)\in[-1,1]$.
+Use $z(x)=(1,x)$. Suppose one oriented coordinate $\zeta(x)=\pm x_i$
+satisfies
+\begin{align}
+   \E Y&=0,\qquad \E[Y\zeta]=\mu>0,\qquad
+                      \E[Y X_l]=0\quad(l\ne i),\nonumber\\
+   \sum_{l\ne i}|\E[Y\zeta X_l]|&\le\mu/2 .
+                                                        \label{eq:anchor}
+\end{align}
+The learner is given independent labeled examples. The coordinate,
+its sign and all other details of the rule are hidden.
+
+From the trivial partition $\PP_0$, recursively split each part
+of $\PP_t$ by equality of the lists
+\begin{equation}\label{eq:lists}
+  q_t(x)=(q_{t,C}(x): C\in\PP_t),\qquad
+  q_{t,C}(x)=\E[Y\ind_C(X)z(X)^\top z(x)] .
+\end{equation}
+This defines $\PP_{t+1}$. In particular $\PP_1$ records $\zeta$.
+The scores use every part, including those that do not contain $x$.
+Set
+\[
+                 R_t=\E\Var(Y\mid\PP_t).
+\]
+We study this same refinement as in~\cite{sim,common} when
+the first hidden responses to random input variation are of order one.
+
+Fix the number $N\ge2$ of allowed feature steps and a constant $B>0$.
+We use a size parameter $k\to\infty$. Assume that
+\begin{itemize}
+\item $Y$ depends on at most $k^B$ of the $d$ raw bits,
+and $\mu\ge k^{-B}$,
+\item $|\PP_N|\le k^B$, and whenever two inputs in the same
+part are split, their lists at that step differ in Euclidean
+norm by at least $k^{-B}$.
+\end{itemize}
+The hypotheses allow exponentially many different relevant inputs.
+We will take $d$ at least a sufficiently large polynomial in $k$.
+Additional inputs dilute the initial effect of higher degree correlations.
+
+\input{model}
+\input{example}
+\input{first}
+\input{recursion}
+\input{gaussian}
+\input{gaps}
+\input{tails}
+\input{transfer}
+\input{fit}
+\input{descent}
+
+\begin{thebibliography}{9}
+\bibitem{sim} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Successive feature learning in fully connected networks}.
+Research manuscript.
+\bibitem{common} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{How successive features form when every weight learns at the same rate}.
+Research manuscript.
+\bibitem{metric} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Which differences between examples can a deep network learn?}
+Research manuscript.
+\bibitem{vershynin} R. Vershynin.
+\emph{High-Dimensional Probability}.
+Cambridge University Press, 2018.
+\end{thebibliography}
+\end{document}

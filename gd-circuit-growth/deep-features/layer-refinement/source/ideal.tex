@@ -1,0 +1,74 @@
+\section{What is stored at a feature step}\label{sec:ideal}
+
+Consider a reference calculation with $U_j=0$
+initially and all other weights at their actual
+initializations. In each chosen layer $j$, perform
+only its update \eqref{eq:update}, replacing $Y-F$
+by $Y$ and the empirical law by the population law.
+Do nothing on all other arrays. Backpropagation uses
+the initial readout. This calculation does not use
+the data sample.
+
+\begin{lemma}\label{lem:codes}
+Immediately after the $l$th feature update the
+reference hidden vectors in that layer depend only
+on $\pp_l$ and distinct parts have inverse-polynomial
+RMS separation. The same holds through all subsequent
+untrained layers until the next feature step.
+All hidden vectors and concatenated row updates have
+bounded RMS depending only on $H$. At the very end
+the normalized Gram matrix of the vectors at layer $L$,
+one per final part, has polynomially bounded inverse
+operator norm.
+\end{lemma}
+
+\begin{proof}
+Induct through the layers. Untrained layers preserve
+the conclusions on norms and separation by
+Lemma~\ref{lem:geom}. At the next chosen layer $j$,
+write $z_C$ for the preceding vector divided by
+$\sqrt{m_{j-1}}$ on each part $C$ of $\pp_{l-1}$.
+These separated points meet the hypotheses of
+Lemma~\ref{lem:back}. The reference row update has
+RMS at most a constant by \eqref{eq:update}, the
+bound on $g_j$ and the norm bound on the features.
+On $x$ in a part $A$ the preactivation becomes
+\begin{equation}\label{eq:store}
+ b_j+W_j z_A+
+ \sum_C k_j(z_C)
+   \left[ v_l(x)_C+\E[Y\I_{\{X\in C\}}](1+z_C^\top z_A)\right].
+\end{equation}
+Indeed the untrained suffix sees only the part
+before the update. In particular the new code is
+constant on $\pp_l$. The $W_j$ and $b_j$ steps
+add the term from the old representation inside
+the brackets. All terms together have bounded RMS
+by the row update bound and Cauchy--Schwarz.
+
+Within an old part, two different new codes differ
+in preactivation by a combination of backpropagated
+directions with coefficient norm at least $\Delta$.
+By \eqref{eq:project} their RMS separation is at
+least $\chi\Delta$. Between different old parts let
+$D$ be the RMS distance of their old preactivations
+$b_j+W_jz_A$, at least half the old code separation.
+Write $q$ for the difference of the bracket lists.
+The update difference has RMS at most $C_H\sqrt P\|q\|$.
+If this bound is below $D/2$ the old separation
+suffices. Otherwise project off $V_j$ to get
+separation at least $\chi D/(2C_H\sqrt P)$.
+Applying $\phi$ loses at most another factor two.
+This verifies the induction, with deterministic
+choices of successively larger radii and smaller
+separations. Only finitely many polynomial bounds
+are composed at fixed $H$. The final layer has
+no feature step, so \eqref{eq:relu} gives the
+claimed Gram bound.
+\end{proof}
+
+Notice that the input connections at different
+layers store different moments of the same label.
+The calculation used the old representation as
+the argument of every backward direction. If all
+old codes had been identified, \eqref{eq:store}
+would have recovered only the original correlation.

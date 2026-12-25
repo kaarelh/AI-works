@@ -1,0 +1,101 @@
+\section{A prescribed delay for an almost-parity circuit}\label{sec:example}
+
+Take $T=N-1\ge2$ and $k\equiv3\bmod4$. Hide a signed bit
+$\zeta$ and $T$ disjoint groups of $k$ more signed bits among
+the $d$ inputs. Write $S_j,Q_j$ for the sum and product in
+group $j$. Start with $f_{T+1}=1$. For $2\le j\le T$ put
+\[
+ f_j=\begin{cases}
+       S_j,&|S_j|=1,\\
+       Q_j f_{j+1},&\text{otherwise}.
+     \end{cases}
+\]
+For the first group and final label put
+\[
+ f_1=\begin{cases}
+       1,&|S_1|\in\{3,5,7\},\\
+       S_1,&|S_1|=1,\\
+       Q_1 f_2,&\text{otherwise},
+     \end{cases}
+       \qquad Y=\zeta f_1 .
+\]
+Thus $Y$ agrees with the product of all $Tk+1$ signs except
+possibly on a set of probability $O_T(k^{-1/2})$.
+Let $p=\Prb(|S_j|=1)$ and $u=\Prb(|S_j|\in\{3,5,7\})$.
+
+\begin{proposition}\label{prop:chain}
+For this task, $\PP_{j+1}$ records precisely
+$\zeta,S_1,\ldots,S_j$ for $0\le j\le T$. The hypotheses of
+Theorem~\ref{thm:main} hold with a fixed $B$ and
+\[
+ R_0=1,\qquad R_1=1-u^2,\qquad
+ R_{j+1}=(1-p-u)(1-p)^{j-1}\quad(1\le j<T),\qquad R_{T+1}=0.
+\]
+Hence all the earlier fitted errors tend to one.
+\end{proposition}
+\begin{proof}
+Each $f_j$ with $2\le j\le T$ is balanced by negating
+group $j$. The same symmetry makes the last branch of $f_1$
+mean zero, so $\mu=u$. For $j<T$ each oriented bit of group
+$j$ has correlation $p/k$ with $f_j$. Indeed sum these
+correlations and use the zero mean of $f_{j+1}$.
+At $j=T$ the correlation is $2p/k$, since $Q_T$ has zero
+singleton correlations and equals $-S_T$ on $|S_T|=1$.
+Correlations of $f_j$ with later bits vanish by the sign
+symmetry of the product on its branch. The binomial formula
+gives $p=\Theta(k^{-1/2})$ and $u/p\to3$.
+These identities establish \eqref{eq:anchor}.
+
+Suppose the first $j-1$ sums and $\zeta$ are recorded.
+On each such part the score is affine in the known sums,
+$\zeta$ and the next sum $S_j$, by the correlations just
+computed and within-group symmetry. Consider the part with
+$\zeta=1$, first sum nine if present and all other preceding
+sums three. The rule has continued through all these groups,
+and their products are fixed by their sums. The coefficient
+of $S_j$ in this score has magnitude at least $p/k$
+times the probability of the part. This is inverse polynomial
+by the central binomial estimate. The score is evaluated on
+every input. This proves the partition and gap assertions,
+with at most $2(k+1)^T$ parts. Given at least one sum,
+the remaining label has conditional variance one precisely
+when the rule has continued and some groups remain, and zero
+otherwise. This gives the stated errors.
+\end{proof}
+
+\paragraph{A comparison with all initial derivatives.}
+Write $\theta$ for the parameters of \eqref{eq:network} and
+give the space of increments the sum-of-squares inner product
+across arrays, divided by $m$. Denote its norm by $\|\cdot\|_*$.
+For every fixed $V>0$, with probability tending to one,
+all predictors
+\[
+              b+F^0+\dd F^0[w],\qquad
+                    b\in\R,\quad \|w\|_*\le d^V
+\]
+have test MSE at least $1-o(1)$ on this example.
+Here $\dd F^0$ is the differential at initialization.
+This holds uniformly above polynomial width thresholds, including for increments
+selected using the data.
+
+Indeed, on an event of probability tending to one, the scalar
+and the differential in dual norm are bounded by a polynomial
+in $d$ uniformly in the input. Use the bounded RMS norms of
+the biases and readout, bounded $\|W_j^0/\sqrt m\|_{\op}$ for
+$j\ge2$, bounded RMS row norm of $W_1^0$, $\|z\|=\sqrt{d+1}$
+and slopes at most one. These bounds follow by composition
+and the product rule in the displayed network. Take the event
+defined by those parameter bounds, invariant under all input
+permutations, at the polynomial widths of the theorem.
+Identify the differential with its representing vector.
+By Parseval and permutation invariance, the expected squared
+norm of the Fourier coefficient of the pair $(F^0,\dd F^0)$
+on the specified $Tk+1$ coordinates, times the event indicator,
+is at most a polynomial in $d$ divided by $\binom d{Tk+1}$.
+The latter grows faster than every fixed power of $d$ when
+$d\ge k^D$ with $D>1$. Markov's inequality shows that all the
+indicated tangent predictors have vanishing correlation with
+the full signed product. The label has correlation $1-o(1)$
+with it, proving the bound by Cauchy--Schwarz.
+The actual parameter displacements through the polynomial
+fitting deadlines will have polynomial norm in this same metric.

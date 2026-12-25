@@ -1,0 +1,144 @@
+\section{The actual training step}\label{sec:update}
+
+Use the events in Sections~\ref{sec:initial}
+and~\ref{sec:vote}. The Frobenius norm of a matrix
+is denoted by $\|\cdot\|_{\fro}$.
+Write $\Delta$ for the first parameter increment and
+$r=Y-F^0$. At a bottom site, ordinary differentiation
+gives
+\begin{align}
+   \Delta W_v
+       &=\frac\gamma m\,\E_n[r k_v^0 (b_v^0)^\top],
+                                                      \label{eq:delta}\\
+   \Delta U_v
+       &=\frac1m\,\E_n[r\diag(\phi'(U_v^0 X_v))
+                  \gamma(W_v^0)^\top k_v^0 X_v^\top].\nonumber
+\end{align}
+At upper sites replace $b_v^0$ by the concatenated
+initial child vectors in \eqref{eq:delta} and take the
+prefactor $1/m$.
+Since $\gamma\sqrt M/m\le 2m^{-1/6}$ and by
+\eqref{eq:nearG},
+\begin{align}
+        \|\Delta W_v\|_{\fro}&\le C_d m^{-1/6},\qquad
+         \|\Delta U_v\|_{\fro}\le C_d\sigma/m
+                            &&\text{at the bottom},\nonumber\\
+        \|\Delta W_v\|_{\fro}&\le C_d m^{-1/2}
+                            &&\text{at upper sites}.  \label{eq:increments}
+\end{align}
+For the upper estimate it suffices to bound every
+activation by one and use $m_p\le C_d m$.
+In particular the Euclidean displacement of the entire
+parameter vector is at most $C_d m^{-1/6}$.
+
+\subsection{Comparing the bottom features}
+
+For a fixed test input with local triple $x$, the
+increment term $\gamma\Delta W_v b_v^0(x)$ equals
+\[
+ L_m G_v S'_v(x)+L_m \E_n[r(k_v^0-G_v)K_v(x,X_v)],
+      \qquad S'_v(x)=\E_n[r K_v(x,X_v)] .
+\]
+The second term has RMS at most
+\[
+         C_d\,m^{2/3} m^{-1/4}/\sqrt{m_H}
+                             \le C_d m^{-1/12}
+\]
+by \eqref{eq:nearG}. The initial preactivation is
+bounded by $m^{-1/8}$. The simultaneous change in
+$b_v$ costs at most $C_d\sigma/m$ in Euclidean norm
+by \eqref{eq:increments}, Lipschitz continuity and
+the bounded norm of $\gamma W_v^1$.
+Thus $h_v^1$ differs in RMS by at most $C_d m^{-1/12}$
+from $\phi(L_m G_v S'_v(x))$.
+
+It is important to treat the initial prediction in
+$S'_v$ as a \emph{relative} change to the score.
+Indeed
+\[
+        |S'_v(x)/S_v(x)-1|\le C_d m^{-1/8}
+\]
+by \eqref{eq:small} and Lemma~\ref{lem:score}.
+Both activations satisfy for $|u|\le1/2$ the bound
+\[
+         \sup_z|\phi((1+u)z)-\phi(z)|\le C |u|
+\]
+by boundedness of $|z\phi'(z)|$ and integration.
+This comparison has no factor growing with the
+magnitude of $L_m G_v S_v(x)$. We have proved
+\begin{equation}\label{eq:compare}
+             \|h_v^1-\wt h_v\|_{\rms}
+                                      \le C_d m^{-1/12}
+\end{equation}
+at every bottom site and every input.
+
+\subsection{Passing the comparison to the root}
+
+On upper hidden layers an initial matrix applied to
+a concatenated difference costs at most
+$4\sqrt{qB}$ times the maximum child RMS difference
+in output RMS. Its own movement costs at most
+\[
+         C_d m^{-1/2}\sqrt{qB}
+\]
+on bounded child entries by \eqref{eq:increments}.
+Activation is Lipschitz. Iterating these estimates
+proves \eqref{eq:compare} on every nonroot site with
+a larger polynomial $C_d$. At the root the ratio of
+widths is $m$, giving
+\[
+              |z_\emptyset^1-\wt z_\emptyset|
+                           \le C_d\sqrt m\,m^{-1/12} .
+\]
+Lemma~\ref{lem:vote} therefore gives the strict margin
+\begin{equation}\label{eq:margin}
+              g_\emptyset z_\emptyset^1\ge c_0\sqrt m
+\end{equation}
+for a constant $c_0>0$ depending only on $q$, at
+the stated thresholds. It also gives positive
+decoding margins of order $\sqrt{m_p}$ at all nonroot
+sites when using $e_v$. Their initial vectors have
+RMS at most $m^{-1/8}$ while their new RMS norms
+are at least $1-\eps_0-C_d m^{-1/12}$.
+
+\subsection{Further training}
+
+For hard tanh, \eqref{eq:margin} gives exact signs
+and every derivative at the root vanishes. This holds
+even on examples where the vote disagrees with the
+true label. For tanh use the same margin and the
+bound $1-\tanh z\le2e^{-2z}$ for $z\ge0$.
+
+To verify persistence for tanh, the following elementary
+estimates hold in the Euclidean parameter ball of
+radius one about $\theta^1$. All upper matrix operator
+norms are bounded by a constant, as are the effective
+bottom matrices $\gamma W_v$. Every preactivation,
+including $z_\emptyset$, changes uniformly by at most
+$C_d m^2$ times the parameter distance from $\theta^1$.
+Indeed a local change at any site costs at most its
+Frobenius norm times the incoming Euclidean norm
+bounded by $C_d m$, and propagation to the root uses
+only bounded operators and fixed fan-in over $H$
+levels. For $U_v$ the raw input is bounded. Similarly
+the gradient norm of $z_\emptyset$ is at most $C_d m^2$.
+If the root margin is still at least $c_0\sqrt m/2$
+then $\phi'(z_\emptyset)\le 4 e^{-c_0\sqrt m}$,
+and each step moves the parameters by at most
+$8 C_d m e^{-c_0\sqrt m}$ since residuals are bounded
+by two. Taking $c<c_0/4$ in Theorem~\ref{thm:learn},
+the sum through $\exp(c\sqrt m)$ steps prevents any
+first exit from this margin or ball and preserves the
+decoding bounds. The prediction and movement bounds
+follow by decreasing $c$ if necessary and increasing
+the polynomial thresholds. This proves
+Theorem~\ref{thm:learn}.
+\qed
+
+Only the explicit term involving $S'_v$ in the first
+update needed to be large on any activation.
+In particular the same proof with every update except
+the first bottom $\Delta W_v$ set to zero gives
+the same signs. The width ratio in the upper layers
+and reuse of their initial matrices are what propagate
+the learned bits.

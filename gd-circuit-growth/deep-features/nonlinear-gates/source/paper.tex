@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning nonmonotone gates throughout a deep convolutional network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\tn}{\tanh}
+\newcommand{\bdiag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\tree}{\mathcal T}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\leaf}{\operatorname{leaves}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\Lin}{\mathrm{lin}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\trn}{\mathcal L}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\gates}{\mathcal G}
+\newcommand{\argu}{\mathcal X}
+\newcommand{\Gains}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\eye}{\mathsf I}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Learning nonmonotone gates throughout a\\deep convolutional network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a network trained on the last bit of a Boolean circuit
+learn the truth tables at all the earlier gates?
+We give a positive result for a tree of depth $L=\log_q d$
+on $d$ independent bits. At each level the same unknown
+odd Boolean gate takes $q$ arguments. Above the bottom level
+at least one input to each gate must have nonzero correlation
+with its output. For example, every gate can be parity with
+its answer reversed on two Hamming levels.
+
+A tanh convolutional network starts at independent Gaussian
+fan-in initialization. It uses squared loss on final labels
+alone, with a different block taking the main gradient step
+in each round. After $L$ rounds it predicts the correct sign
+on the entire cube. At every node most channels compute the
+right hidden bit up to sign. A further $O(\log d)$ steps
+give vanishing mean squared error. The sample bound is
+polynomial in $d$ independently of width with fresh batches.
+We also give a result for one reused sample. At polylogarithmic
+width even an unrestricted linear fit to all initial tangent
+features has mean squared error at least $1-o(1)$.
+
+The key is to use a different operation for transmitting
+information through untrained layers and for learning the
+current gate. Small hidden signals pass almost linearly
+through later blocks. On the recovered bits, a short stack
+of tanh filters distinguishes almost orthogonally all the
+possible input patterns up to sign.
+\end{abstract}
+
+\section{Can a deep network learn more than a threshold?}
+
+Take five independent signs and multiply them. Reverse the
+answer if their sum is $1$ or $-1$. The answer is positive
+at sum $5$, negative at $3$, and positive again at $-3$.
+No linear threshold computes this rule. Indeed a strict
+separator could be averaged over coordinate permutations to
+give a threshold in the sum.
+Still, the answer has correlation $-1/4$ with each input.
+The unmodified parity has zero such correlations.
+
+Now apply this rule to successive groups of five bits,
+then apply it again to groups of five answers, and repeat
+until one bit remains. The rules may also vary between
+levels. Only the final answer is given for each example.
+The individual correlations transmit a weak signal from
+the last bit down the tree. Using only those correlations
+to set the coefficients of a threshold would give the
+wrong rule already in the first group. We show how a
+network can use this weak signal to learn the entire
+local truth table.
+
+\subsection{The teacher and the convolutional network}
+
+Let $q\ge2$ be fixed, $d=q^L$, and $X$ uniform on
+$\{-1,1\}^d$. At level $l$ partition the outputs at
+level $l-1$ into successive disjoint groups of $q$ and
+apply $g_l:\{-1,1\}^q\to\{-1,1\}$ to each group.
+At level zero the outputs are the input bits.
+Write $f_l$ for the function on the $q^l$ bits below
+one site at level $l$, and $f=f_L$. Our labels are
+$Y=f(X)$. Assume
+\begin{equation}\label{eq:odd}
+ g_l(-u)=-g_l(u),\qquad
+ b_l=\E[g_l(U)U],\qquad
+      b_l\ne0\quad(2\le l\le L),
+\end{equation}
+where $U$ is uniform on $\{-1,1\}^q$. The first condition
+is required also at $l=1$. Thus every hidden bit is fair.
+The bottom gate may even be pure odd parity.
+The learner knows the grouping, $q$ and $L$. It is given
+none of the $g_l,b_l$ or $f_l$.
+
+Use a convolutional network of $L$ blocks. Each block
+uses one convolution of stride and kernel size $q$, then
+pointwise channel mixing. Set $H_0(x)=x$ on a single input
+bit. Each $H_l$ for $l\ge1$ has $m$ channels. Within each
+block there are $D$ layers of $M=Km$ channels, with
+$D,K$ fixed positive integers. Suppress the site in the notation,
+and use $[j]$ for the $j$th child. With $\phi=\tanh$,
+\begin{align}
+ R_{l,1}&=\phi\left(\sum_{j=1}^q U_{l,1,j}H_{l-1}^{[j]}\right),
+ & R_{l,r}&=\phi(U_{l,r}R_{l,r-1})\quad(2\le r\le D),\nonumber\\
+ R_l&=R_{l,D},\qquad H_l=\phi(A_lR_l),
+ & F(X)&=m^{-1}a^\top H_L .                        \label{eq:net}
+\end{align}
+All matrices at one level are shared across sites. There are
+no skip connections or biases. Parameters start as independent
+centered Gaussians. Their variances, in the coordinates used
+for gradient descent, are
+\begin{equation}\label{eq:init}
+ \Var U_{l,1,j}(i,h)=\frac{G^2}{q m_{l-1}},\qquad
+ \Var U_{l,r}(i,h)=\frac{G^2}M\quad(r>1),\qquad
+ \Var A_l(i,h)=\frac{\tau^2}M,\qquad
+ \Var a(i)=1 ,
+\end{equation}
+where $m_0=1$ and $m_l=m$ for $l>0$.
+The expansion gain $G$ is large and the gain $\tau$ into
+the narrower part of the block is small. Both are constants
+independent of depth, width and sample size.
+
+\subsection{Gradient steps and results}
+
+At every update use the gradient of the average of
+$(F(X)-Y)^2/2$ on a batch of $n$ independent examples.
+Write $\trn$ for that empirical loss.
+Set $T_l=P$ for $l<L$ and $T_L=P L$ with $P$ a large
+constant. At update $l=1,\ldots,L$ the matrices in block $l$
+have rate
+\begin{equation}\label{eq:rate}
+               \frac{T_l}{\|\nabla_{A_l}\trn\|_{\fro}},
+\end{equation}
+where $\|\cdot\|_{\fro}$ is the Frobenius norm.
+In block $L$ only $A_L$ uses the larger numerator $P L$,
+with $P$ used on its $U$ matrices.
+Use rate one if the denominator vanishes. All other parameters
+have rate $d^{-J}$ for a fixed large $J$. After these updates
+take $L$ more steps with readout rate $m$ and all matrix
+rates $d^{-J}$. Updates within a step are simultaneous.
+The rates are positive, although training focuses on one
+block at a time. The normalization in \eqref{eq:rate}
+compensates for the unknown size of a weak gradient.
+
+\begin{theorem}\label{thm:main}
+There are constants $D,K,G,\tau,P,J,B$ depending only
+on $q$ for which the following holds as $L\to\infty$.
+Take any sequence of gates satisfying \eqref{eq:odd},
+any width $m\ge L^4$ and any batch size $n\ge d^B$.
+Use independent fresh batches at all steps.
+With probability tending to one, all of the following hold.
+\begin{enumerate}
+ \item For each $l$ there is one vector of channel signs
+ $\sigma_l$ such that at steps $l$ through $2L$ and for
+ every input at least $99\%$ of the entries of $H_l$ are
+ within $0.01$ of the corresponding entries of $f_l\sigma_l$.
+ The exceptional channels may depend on the input.
+ \item After step $L$ the sign of the predictor equals
+ $f$ on the whole cube, with $f(x)F(x)\ge1/2$ everywhere.
+ After step $2L$ its test mean squared error is $O(1/L)$.
+ \item The rates \eqref{eq:rate} are bounded by a
+ polynomial in $d$ independent of $m$.
+\end{enumerate}
+For every fixed $b>0$ the same conclusions hold when
+one sample is used at every step, for $L^4\le m\le d^b$
+and sufficiently large $B$ depending on $b,q$.
+\end{theorem}
+
+\begin{theorem}\label{thm:lower}
+For some $b_q>0$, at $m\le d^{b_q}$ the span of the
+initialized predictor and all its initial parameter derivatives
+has best test mean squared error at least $1-o(1)$ with
+probability tending to one. There is no restriction on the
+coefficients or the number of training examples.
+\end{theorem}
+
+The constants in these theorems can be very large.
+The example is meant to isolate a mechanism of feature
+learning. It gives neither an efficient sample exponent
+nor a claim for one common learning rate. The conditional
+mean of the final label given the bits below one node is
+a multiple of the teacher feature at that node. In our
+argument a nearly linear network above a block transmits
+this conditional-mean signal, while nonlinear filters
+inside the block convert it into a vote for the full local
+rule. A difficulty is that the transmitted signal shrinks
+exponentially in the number of levels above the block.
+Section~\ref{sec:signal} bounds the nonlinear corrections
+relative to that small signal.
+
+\input{kernel}
+\input{signal}
+\input{training}
+\input{sampling}
+\input{lower}
+\end{document}

@@ -1,0 +1,132 @@
+\section{One sample, decreasing loss and the readout fit}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+We first compare empirical training to the reference.
+The omitted input columns of $B$ at initialization
+have expected squared RMS row norm $p/m^2$. Assume
+negligible RMS errors in all parameters before a
+step. By the operator bounds and Lipschitz continuity,
+the activations and preactivations have negligible
+RMS errors uniformly on the entire input support.
+At each layer a slope disagreement is possible only
+in a small band in the reference or on an additional
+fraction at most the squared RMS error divided by
+the squared band width. The band estimates and
+fourth moment approximations of Section~\ref{sec:mom}
+show that masking reference adjoints on these rows
+costs negligible RMS, with precision chosen as needed.
+Descending the layers from the trained readout gives
+negligible discrepancies in all adjoints, using the
+normalized operator bounds at each step.
+
+Consequently replacing the empirical gradient summands
+in \eqref{steps} by the reference summands costs
+negligible RMS row error. Conditional on initialization,
+the latter are fixed functions of one observation
+with bounded RMS row norm. The Hilbert space second
+moment bound gives negligible RMS errors between
+their sample averages and their expectations at
+sufficient polynomial sample sizes. Use a union bound
+over the fixed number of steps. This proves the
+comparison by induction, and the representation
+conclusions follow from Section~\ref{sec:projection} and the
+last layer Gram bound.
+
+\paragraph{Decrease on the feature steps.}
+Use the sum of the normalized inner products on all
+parameter arrays. In this metric \eqref{steps} is
+a negative population gradient step of size $\eta$.
+Let $G_0$ be that initial negative gradient. Its
+readout component is $(\bar y-F^0)h_{L,0}$, hence
+$\|G_0\|\ge c_{L,T}\mu$ in the product metric.
+Along each segment joining two successive reference
+states, the negative population gradient stays within
+$C_{L,T}\eta^{1/6}$ of $G_0$. Indeed all arrays are
+still within $O(\eta)$ of their initial values in
+the movement norms. The initial band argument of
+\eqref{ksmall} therefore applies uniformly on these
+segments, and \eqref{steps} gives the claim. Choose
+the rate so the discrepancy is below $\|G_0\|/4$.
+The inner product with the negative gradient at the
+start of the segment is then at least $\|G_0\|^2/3$.
+The chain rule along the segment is valid almost
+everywhere. Each preactivation along the line is
+piecewise polynomial with finitely many pieces,
+and where it vanishes identically on an interval
+its derivative along the line is zero. Integrating
+gives a drop of at least $c_{L,T}\eta\mu^2$ in half
+squared population loss. Reference empirical losses
+at the finitely many endpoints agree to negligible
+precision with their population values by conditional
+sample concentration. The uniform comparison already
+proved thus transfers strict descent to both actual
+losses.
+
+\paragraph{Fitting on nearly constant features.}
+At the selected stopping time $t$ write $Z(x)$ for
+the reference $h_L$. Its RMS is bounded by a constant.
+There is a vector $a_*$ of polynomial RMS realizing
+the conditional mean on $Z$. It is a combination of the columns
+with coefficients given by the inverse normalized
+Gram on representatives applied to the list of
+desired means. No part mass enters the norm bound.
+Compare the fitting trajectory to the iteration on
+these fixed columns, started at the same actual
+readout $q_0$,
+\[
+            q^+=q+\alpha\E_n[(Y-\ip qZ)Z].
+\]
+Here $\E_n$ denotes the sample average. The map is
+nonexpansive in RMS when $\alpha$ is below the
+reciprocal of the uniform squared RMS bound on $Z$,
+by the positive empirical covariance bound. Thus
+on any polynomial deadline these iterates have
+polynomial RMS by summing the additive terms.
+
+Stop provisionally if the actual readout leaves
+RMS distance one from its comparison or any hidden
+array moves by more than one in RMS row norm since
+the start of fitting. Until then, one hidden step
+costs at most a polynomial divided by $m$ by
+\eqref{steps} with $\eta=1/m$ in the hidden updates.
+Summing gives negligible hidden movements and hence
+negligible uniform feature errors relative to $Z$.
+The actual readout step at its current point then
+differs negligibly from the comparison map there.
+Nonexpansiveness sums these errors and precludes a
+first exit. Thus predictions agree uniformly to
+negligible error.
+
+For the fixed-feature iteration, the empirical MSE
+after $J$ steps is at most the comparator's empirical
+MSE plus $\rms{q_0-a_*}^2/(\alpha J)$. This follows
+by expanding squared distances to $a_*$, using convexity
+and the descent inequality for half squared loss,
+then telescoping and using monotonicity. A predetermined
+polynomial $J$ makes the excess at most $\eps^2/16$.
+Uniformly on the polynomial readout ball containing
+the comparison and the comparator, sample and population
+MSE agree negligibly. Apply conditional second moments
+to $Y^2,YZ,ZZ^\top/m$ in the scalar, RMS and Frobenius
+norms respectively and use Cauchy--Schwarz. This is
+valid also for a sample-dependent starting point,
+since the reference features depend only on initialization
+and the population law.
+
+Every prediction on $Z$ is a function of $\PP_t$.
+Its excess population MSE over $R_t$ is its squared
+distance to the conditional mean. The uniform
+prediction comparison proves both the lower bound
+through the deadline and the desired accuracy after
+fitting. Taking a union over the fixed number of
+choices of $t$ completes the proof.
+\end{proof}
+
+\paragraph{Scope.}
+The first matrix still starts close to a pure bias
+map. The theorem concerns fixed numbers of feature
+steps, with a normalized rate small enough to compare
+the locations of successive slope changes. It leaves
+open the dynamics of a single rate used through a long
+fit, as well as comparable refinement guarantees under
+order-one input variation at initialization.

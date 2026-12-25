@@ -1,0 +1,119 @@
+\section{Local label frequencies and sample size}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Write $T_v$ for the vector of true child bits at $v$.
+Its coordinates are independent fair signs by disjointness
+and oddness. Conditional on all the bits below $v$, the
+mean final label is $\alpha_v f_v$. Indeed conditioning
+an odd gate on one input gives its singleton coefficient
+times that input. Apply this along the path to the root
+and include the noise factor. Thus for $q=q_{l(v)}$ and
+each pattern $u$,
+\[
+        \E[Y\1_{\{T_v=u\}}]=2^{-q}\alpha_v g_v(u).
+\]
+The summands have variance at most $2^{-q}$.
+Bernstein's inequality and a union bound over
+polynomially many nodes and patterns show that, under
+\eqref{eq:sample}, all these empirical means are within
+$2^{-q}|\alpha_v|/4$ of their expectations with probability
+tending to one. The events refer only to true child bits.
+
+Inductively suppose that $u_v$ in \eqref{eq:local} is
+$T_v$ with fixed coordinate signs. At the leaves this is
+automatic. Then for a pattern $t$ in these coordinates
+the empirical mean on the corresponding true pattern has
+the sign of $\alpha_v g_v$ there and magnitude at least
+$3\cdot 2^{-q}|\alpha_v|/4$. The antipodal pattern carries
+the opposite sign and its contribution to $s_v(t)$
+reinforces the first by oddness of the features.
+By \eqref{eq:kernel} their total magnitude is at least
+$2^{-q}|\alpha_v|/2$. The remaining terms together cost
+at most $(5/4)2^{-q-6}|\alpha_v|$, summing their
+empirical means in absolute value times the largest
+off-diagonal kernel entry away from antipodes.
+Hence $G_v=\sgn(\alpha_v) f_v$ everywhere, and the
+margin in \eqref{eq:margin} holds for a fixed $H$ by
+the assumptions on $q_l$ and $\alpha_v$. The root has
+positive $\alpha$. Lemma~\ref{lem:dynamics} proves all
+the conclusions, absorbing the scalar orientation into
+the channel signs.
+\end{proof}
+
+\subsection{An empirical description even at low sample size}
+\label{sec:lowmargin}
+
+For bounded arities the empirical recursion also describes
+training on small samples that need not identify the true
+gates. The next result is uniform over possible labelings,
+so it can handle reuse of the same sample.
+
+\begin{proposition}\label{prop:odd}
+Fix an arity bound $q_*$ and a constant $b>0$.
+Assume $q_l\le q_*$. With sufficiently large fixed
+$A,B$ depending also on $q_*,b$, the conclusion of
+Lemma~\ref{lem:dynamics} holds with high probability
+over initialization \emph{simultaneously} for every
+labeled sample of odd size $n\le d^b$.
+\end{proposition}
+
+\begin{proof}
+It suffices to verify \eqref{eq:margin} with high
+probability for some fixed $H$. At any node select
+one representative of each antipodal pair of input
+patterns. Index these by $1,\ldots,s$, $s=2^{q-1}$.
+Each score on a representative $u_j$ has the form
+\begin{equation}\label{eq:score}
+            (nM_l)^{-1}\sum_{i=1}^{M_l}
+                r_v(u_j)_i\sum_{h=1}^s c_h r_v(u_h)_i ,
+\end{equation}
+where $c_h$ is an integer of magnitude at most $n$.
+Indeed each sample contributes its label with a sign
+according to the member of the pair. Odd $n$ implies
+that some $c_h$ is nonzero. There are only polynomially
+many such integer lists because $s$ is bounded.
+
+Choose $c_1$ in Lemma~\ref{lem:features} large enough
+that the same kernel bounds hold already at depth
+$D_l-1$. This follows by the same estimates with
+one fewer iteration, increasing $c_2$ if needed.
+Conditional on earlier filters of this block and
+the skip matrices and readout, the final preactivations
+in the first row for the $s$ representatives are
+Gaussian with covariance $G^2 Q_{D_l-1}$ restricted
+to those representatives. Its eigenvalues are bounded
+above and below by positive constants by diagonal
+dominance. The other rows are independent of this
+one. Call its preactivation vector $Z$.
+
+Fix a nonzero integer list, choose $k$ with $c_k\ne0$,
+and condition on all other rows and all $Z_h$ except
+$Z_k$. The conditional normal density of $Z_k$ is
+bounded by a constant by the eigenvalue lower bound.
+For any fixed large $T$, except on probability
+$O(R^{-T})$, all the $|Z_h|$ are at most
+$C_T\sqrt{\log R}$ by Gaussian tails. On this interval
+the derivative of $\tanh$ is at least $R^{-1}$ for
+large $R$. If $k=j$, the unnormalized numerator of
+\eqref{eq:score} is a quadratic in $\tanh Z_k$ with
+leading coefficient $c_k$. The set where its magnitude
+is below $t>0$ has length at most $C\sqrt t$ in that
+variable, by completing the square. If $k\ne j$ it
+is linear with slope $c_k\tanh Z_j$. Except with
+probability $O(R^{-T})$ this slope has magnitude at
+least $R^{-T}$ by the bounded marginal density.
+The bad set then has length at most $2R^T t$.
+Thus, unconditioning, the probability of absolute score
+below $R^{-H}$ is at most
+\[
+     C_T R^{-T}+C R\big(\sqrt t+R^T t\big),
+                    \qquad t=nM_l R^{-H}.
+\]
+First take $T$ and then $H$ sufficiently large and
+apply a union bound over nodes, sample sizes, integer
+lists and test patterns. All those counts and $nM_l$
+are bounded by fixed powers of $R$. The same argument
+works for antipodes by oddness. It is independent of
+how the integer counts have been obtained. This gives
+the required uniform margin.
+\end{proof}

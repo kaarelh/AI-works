@@ -1,0 +1,95 @@
+\section{Descent of the full-batch losses}\label{sec:descent}
+
+A small step in parameter space may produce a large
+change in prediction. When the last child of a node
+first saturates on an example, that node may already
+have learned the relevant gate answer from other
+examples. We compare losses directly across such changes.
+
+Assume all required singletons are present. Use the
+full-batch setting and take $A'$ arbitrarily large
+after $D$. Increase $B$ if necessary so that when
+$m\ge N^B$ and $n\ge N^B$, \eqref{eq:uniform} and
+the uniform loss estimates hold with tolerance
+$N^{-A'}$ and the initial residual term in every
+score satisfies $|z^0-a|\le N^{-A'}$. The latter
+uses Hoeffding at initialization again. We may include
+these estimates in the respective earlier probability
+budgets.
+
+Every unsaturated nonroot score increment is bounded
+below by $-4\eta b N^{-A'}$ by \eqref{eq:update}
+and \eqref{eq:uniform}. Saturated scores do not
+change and root scores are nondecreasing. In particular
+a current clipped score, or its updated value, is
+at least $a-(1+4\eta T)N^{-A'}$.
+
+\paragraph{Comparing successive predictions.}
+For a single simultaneous update decompose the
+prediction change into the following sequence of
+replacements, only for comparing the losses.
+Process the nodes from the bottom up. Once all
+children have been processed, replace the old local
+rule by the new one on the new child inputs, enabling
+any newly active residual branches at this node.
+At nodes waiting to be processed retain the old
+decisions whether the branch is active on each input.
+This convention is unambiguous. Every old active
+branch still receives precisely its original saturated
+child bits, and every old inactive branch that is
+waiting uses the linear sum on its current child
+inputs. At the end the prediction is the actual next
+one.
+
+At one replacement there are only two possible sources
+of change. A previously active unsaturated pattern
+changes from $z$ to $\clip(z^+)$. A newly active
+pattern changes from the signed skip value $a$ to
+$\clip(z^+)$. Partition the inputs below this node
+according to these cases and the new pattern pair.
+In the signed coordinates write $x_0,x_1$ for the
+two scalar values on a part $E'$, so the outputs
+there are $y_v x_0,y_v x_1$. All ancestors are
+still using their linear connections on that part.
+All sibling subtrees along the path give functions
+of their own independent inputs and remain odd under
+simultaneous sign reversal of those inputs. Indeed
+activation flags are even, and both local rules
+are odd. Thus by \eqref{eq:conditional} the exact
+change in population half squared loss from this
+part is
+\begin{equation}\label{eq:drop}
+       -\pr(E')\, b (x_1-x_0)
+                   \left(r-b\frac{x_1+x_0}{2}\right).
+\end{equation}
+The last factor is nonnegative, and at least $g$
+for nonroot nodes. All signed changes are at least
+$-(1+4\eta T)N^{-A'}$ by the preceding bounds.
+Hence the sum of all unfavorable contributions is
+at most $C_q d(1+4\eta T)N^{-A'}$.
+
+If some nonroot node is incomplete before the step,
+choose a lowest one. All its children are complete.
+Some pattern there is unsaturated and has probability
+$c_*$. By \eqref{eq:uniform} its update has
+$\widehat M\ge c_*g/2$. Its clipped increment is at
+least
+\[
+                  \min\{2\Delta,\kappa\eta b c_*g/2\}
+\]
+by the separation proved in Section~\ref{sec:transition}
+and \eqref{eq:slope}. Its contribution to the decrease
+in \eqref{eq:drop} is therefore at least an inverse
+polynomial in $N$, independent of $A'$. Taking $A'$
+large makes this dominate all unfavorable contributions
+and twice the uniform loss tolerance. This proves
+strict descent for both losses on such steps.
+
+If all nonroot nodes are complete, only the root can
+change. Every pattern has positive empirical and
+population frequency by \eqref{eq:uniform}. Since the
+root scores remain strictly below one and strictly
+increase on each full-batch update, both losses
+decrease strictly. This completes the proof of
+Theorem~\ref{thm:main}.
+\qed

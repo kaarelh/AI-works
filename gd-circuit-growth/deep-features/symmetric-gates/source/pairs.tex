@@ -1,0 +1,140 @@
+\section{Finding pairs of bits that share a gate}
+
+Use two statistics
+\[
+       U=\sum_i s_i,\qquad
+       T=\sum_i\sum_{j<h}x_{ij}x_{ih}
+                           =\tfrac12\sum_i(s_i^2-q).
+\]
+Thus $T$ counts products within a group, whereas
+$(U^2-kq)/2$ counts all pairs. Our objective in the
+first two rounds is a statistic
+\[
+                 Q=R U^2+S T,\qquad R>100 q S>0
+\]
+with polynomially bounded integer coefficients.
+If we have $U^2,T$ separately this is immediate.
+The large ratio will let us distinguish changes in
+the two statistics when we flip one or two bits.
+
+Let $P_j$ be the sum of all $j$-fold bit products
+within one group, and write $G=\sum_j b_j P_j$.
+Only odd degrees occur. Put $r=\min\{j:b_j\ne0\}$.
+If $r=q$, the vote is signed parity, so the two-round
+conclusion for Fourier homogeneous votes in~\cite{fourier}
+applies. Henceforth $r<q$.
+Write $a_l$ for the coefficient of $Y$ on any specified
+product of $l$ votes, equal for all such products by
+symmetry. Each raw monomial with nonzero coefficient
+can come only from a vote product using precisely the
+groups it touches, since $G$ is centered. Consequently
+$|a_l|\ge d^{-b}$ for some $1\le l\le a$.
+
+\paragraph{A first accessible polynomial.}
+Choose such an $l$ and replace it by any smaller positive
+index if its coefficient has magnitude at least
+$d^{-qa-3}|a_l|$. Repeat until no replacement is possible.
+The resulting $|a_l|$ is still inverse polynomial or
+larger. Define $e_l$ as the elementary symmetric polynomial
+on the $k$ groups. The first round supplies exactly
+\[
+                  H_l=e_l(P_r(x_1),\ldots,P_r(x_k)).
+\]
+In fact divide $\Pi_{rl}Y$ by $a_l b_r^l$. Larger vote
+products cannot contribute. Each earlier coefficient
+contributes in absolute value at most $d^{-qa-3}|a_l|$
+per raw monomial, of which there are at most $d^{qa}$.
+Thus the quotient is within $1/4$ of the integer $H_l$
+for large $d$.
+
+\paragraph{Multiplying and projecting.}
+For any polynomial $H$ supported on one degree with
+coefficients $h_A$, the coefficient on bits $u,v$
+in $\Pi_2 H^2$ equals
+\[
+             2\sum_{B:\,B\cap\{u,v\}=\varnothing}
+                         h_{B\cup\{u\}}h_{B\cup\{v\}}.
+\]
+Indeed the two sets in a contributing pair differ
+exactly on $u,v$. All calculations use oriented bits.
+Suppose first that $r=1$ and $l\ge2$. For $H_l$ the
+within-group and across-group coefficients are respectively
+\[
+      u=2q^{l-1}\binom{k-1}{l-1},\qquad
+      v=2q^{l-1}\binom{k-2}{l-1}.
+\]
+These count the ways to choose the common $l-1$ bits
+in distinct other groups. The second round therefore supplies
+$uT+v((U^2-kq)/2-T)$. Since $(u-v)/v=(l-1)/(k-l)$,
+rescaling and adding a constant gives $Q$ with
+$R=k-l$, $S=2(l-1)$, as desired.
+
+\paragraph{When a single vote is visible.}
+For $r=l=1$ we have $U$ directly. Let $s>1$ be the next
+nonzero degree of $G$. Such an $s$ exists because a
+multiple of $P_1$ cannot be sign-valued on all groups
+of odd size $q\ge3$. Thus $s\ge3$ and
+\[
+       J=\Pi_sY=A\sum_i P_s(x_i)+B e_s(s_1,\ldots,s_k),
+         \qquad A=a_1 b_s,\quad B=a_s b_1^s .
+\]
+Here $|A|$ is at least inverse polynomial. We can recover
+$T$ if some accessible quadratic has an inverse-polynomial
+difference between its within-group and across-group
+coefficients, since $U^2$ is known. Take $\Pi_2 J^2$.
+Half this difference equals
+\[
+ A^2\binom{q-2}{s-1}
+       +B^2 q^{s-1}\left(\binom{k-1}{s-1}
+                         -\binom{k-2}{s-1}\right).
+\]
+There are no mixed terms since $s-1\ge2$ common bits
+cannot simultaneously be in one group and in distinct
+groups. If $|B|\ge |A|d^{-2q}$ this suffices.
+Otherwise take $\Pi_2(J E_{s-2})$, where $E_{s-2}$
+is the elementary symmetric polynomial of all $kq$
+oriented bits, a polynomial of bounded degree in $U$
+by the generating function
+$(1+z)^{(kq+U)/2}(1-z)^{(kq-U)/2}$.
+Its two coefficients are
+\[
+              A\binom{q-2}{s-2},\qquad
+              B q^{s-2}\binom{k-2}{s-2},
+\]
+since the smaller set must be contained in the larger.
+Their difference has magnitude at least $|A|/2$.
+This completes the two cases with $r=1$.
+
+\section{When individual bits have zero correlation with a vote}
+
+Suppose $1<r<q$. In $\Pi_2 H_l^2$ the across-group
+coefficient is zero. Replacing one bit by a bit in
+another group cannot preserve the property that each
+occupied group has exactly $r$ chosen bits. The
+within-group coefficient is
+\[
+     2\binom{q-2}{r-1}\binom{k-1}{l-1}\binom qr^{l-1}>0 .
+\]
+Thus $T$ is available by round two. In the very
+same round obtain $\Pi_2 H_l^{2r}$. This quadratic
+also has just two coefficient values on used bits
+by symmetry, both nonnegative integers with polynomial
+bounds. Its across-group coefficient is positive.
+To see this, fix a bit in each of two distinct groups.
+In the first group choose $r$ other bits, possible
+since $r<q$. Take $r$ monomials of $P_r$, each
+using the fixed bit and omitting a different one
+of the $r$ others. Their product equals the fixed bit
+as $r$ is odd. Repeat in the second group. To complete
+each of the $2r$ monomials to a term of $H_l$, choose
+identical $r$-subsets in the same $l-1$ further groups
+each time. These additional factors cancel. No terms
+cancel in the coefficient sum since each has positive
+weight. Subtracting the known within-group part now
+gives the across-group sum and hence $U^2$.
+
+This case occurs even for a nonparity gate. On $15$
+bits take parity and reverse it when the number of
+minus signs is $5,6,9$ or $10$. Summing the binomial
+coefficients with signs gives singleton coefficient
+zero and triple coefficient $11/1024$.

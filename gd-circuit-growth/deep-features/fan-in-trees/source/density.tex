@@ -1,0 +1,177 @@
+\section{Recovering all the tree information}\label{sec:density}
+
+For a sequence of persistent queries $\bar q^t$ in a neuron
+space $E$ and data spaces $K_t=\LL(\A_t)$ or $\LL(\A_t)^2$,
+call the new part at $t$ \emph{complete} if contraction with
+$\bar q^t$ sends every nonzero $u\in K_t$ outside the closed
+span in $E$ of the columns of $\bar q^s$ for $s<t$.
+Equivalently the functions of the data obtained by testing
+$\bar q^t$ against neuron variables orthogonal to that old
+span are dense in $K_t$. If completeness holds, the new
+persistent Gaussian in \eqref{eq:series} has full support in
+$K_t$. We use this property also for $\bar h_H$.
+
+\paragraph{A smoothing difficulty.}
+A change to the affine signal in the first layer also changes
+its own random projection of the input. Thus we cannot simply
+apply a ridge approximation result with fixed additive noise.
+The following lemma allows the random part to change linearly
+with the desired signal.
+
+\begin{lemma}[Ridges with moving noise]\label{lem:ridge}
+Let $v_1,\ldots,v_p\in\V_t$ with $v_1=1$, and let
+$(N_0,\ldots,N_p)$ be any centered jointly Gaussian vector,
+possibly singular, independent of the data. For $\theta\in\R^p$
+form the functions
+\[
+   H_\theta=\E_N\phi\left(N_0+\sum_{j=1}^p
+                           \theta_j(v_j+N_j)\right).
+\]
+If $u\in\LL(\A_t)$ has the same inner product with all
+$H_\theta$, it is orthogonal to every polynomial in the $v_j$.
+\end{lemma}
+\begin{proof}
+The value at $\theta=0$ is zero. Each $v_j$ is subgaussian by
+the uniform moment bounds on $\Pi$ and closure. For every odd
+integer $k$ and any $j_1,\ldots,j_k$, differentiate at zero:
+\[
+ 0=\E_{\Omega,N}\left[
+      u\,\phi^{(k)}(N_0)\prod_{i=1}^k(v_{j_i}+N_{j_i})
+                  \right].
+\]
+Bounded derivatives and finite moments justify this calculation.
+Terms with an odd number of Gaussian factors vanish by symmetry,
+since $\phi^{(k)}$ is even. Terms with a positive even number
+vanish inductively by orthogonality to products of smaller odd
+length. The term with no such factor has nonzero multiplier:
+for $\lambda^2=\E N_0^2$,
+\[
+ (-1)^{(k-1)/2}\E\phi^{(k)}(N_0)=
+ \frac1{2\pi}\int_{\R} t^{k-1}e^{-\lambda^2t^2/2}
+                           \frac{\pi t}{\sinh(\pi t/2)}\,dt>0.
+\]
+Indeed the Fourier transform of $\phi'=\operatorname{sech}^2$
+follows by substituting $s=e^{2x}$ in its integral and using
+the beta integral and gamma reflection formula. The displayed
+integral converges also when $\lambda=0$. This proves by
+induction orthogonality to all products of odd length.
+Inserting the factor $v_1=1$ includes every even length.
+\end{proof}
+
+\begin{proposition}\label{prop:dense}
+With the first $T$ steps of the learner, the new part of every
+$\bar h_l^t$ is complete in $\LL(\A_t)$ and the new part of every
+$\bar k_l^t$ is complete in $\LL(\A_t)^2$ for $0\le t\le T$.
+\end{proposition}
+\begin{proof}
+At $t=0$ the first persistent activation is
+$\E_{Z_0}\phi(b_1+\sigma Z_0)$. It is a nonconstant function of
+the initial bias and constant across data, as needed.
+
+\paragraph{Up the network.}
+Suppose $\bar h_{l-1}^t$ is complete in its new part. Conditional
+on all previously available persistent variables of layer $l$,
+$z_l^t$ is a fixed function of data and input noise plus a fresh
+persistent Gaussian with full support in $\LL(\A_t)$. Indeed
+positive weighted degrees use fresh \emph{noise} coordinates
+and do not involve this fresh persistent list. The other terms
+are already known functions, including their dependence on the
+input noise. If the contraction of $\bar h_l^t$ with $u$ lay in
+the old column space, it would be a function of previous
+persistent variables. At almost every such history this
+continuous contraction must therefore be constant in the fresh
+Gaussian shift on the entire support. Sending that shift to
+$+\infty$ and $-\infty$ on any chosen measurable subset while
+keeping it zero elsewhere shows that the integral of $u$ on the
+subset is zero. This proves completeness. Here and below the
+support argument follows by continuity in $\LL$ at fixed history,
+so all shifts are available on a single full-probability event.
+
+\paragraph{Down the network.}
+For the last-layer query $\bar k_H^t=a^t\overline{\phi'(z_H^t)}$,
+the readout is fixed before the current forward call. In the same
+argument send the shift to $+\infty$ on a measurable subset and
+compare with shift zero. Positivity of $\phi'$ forces
+$a^t\cdot u=0$ in $\LL(\A_t)$ almost surely. This implies $u=0$
+since the readout has positive definite second moment: every
+nonzero fixed projection starts as a nondegenerate Gaussian and
+changes by a bounded amount. It is important here that the top
+layer receives a Gaussian matrix call, which uses $H\ge2$.
+
+Proceed to a lower layer. Before multiplying by $\phi'(z_l^t)$
+the reverse signal has a fresh persistent Gaussian with full
+support in $\LL(\A_t)^2$. The multiplier is already fixed as
+a function of the input noise and the old persistent variables.
+Its noise average is strictly positive. Thus varying the fresh
+Gaussian changes $\bar k_l^t$ through a dense range: multiplication
+by a bounded strictly positive function has dense range, by
+restricting to the sets where it exceeds $1/j$ and letting $j$
+grow. This proves the claimed completeness, including at $l=1$.
+
+\paragraph{Back to the first layer.}
+Condition on the persistent variables in layer one just before
+the reverse call from layer two. Write $z_1^t=v+s\cdot Z^{(1)}$
+as in Lemma~\ref{lem:necessary} and
+\[
+                    A=\overline{\phi'(z_1^t)}>0 .
+\]
+Let $g$ be the fresh persistent part of the reverse signal before
+the derivative, with support $\LL(\A_t)^2$ by the preceding
+argument. All remaining parts of this signal are fixed functions
+of the data and noise at this history. In \eqref{eq:update}, the
+pair of new affine signal and noise coefficients consequently has
+the form
+\begin{equation}\label{eq:graph}
+ \left(v_0+\eta\Pi(A\,r\cdot g),\
+       s_0+\eta\,s\,\E_\Omega[\overline{\phi''(z_1^t)}\,r\cdot g]\right).
+\end{equation}
+Here $v_0\in\V_{t+1}$ and $s_0\in\ell^2$ are the values at
+$g=0$. The formula for the coefficient of the noise follows from
+$\E[Z^{(1)}_i\phi'(v+s\cdot Z^{(1)})]=s_i\E\phi''(v+s\cdot Z^{(1)})$
+by Gaussian integration by parts. Equation~\eqref{eq:graph}
+is continuous in $g$.
+
+The first coordinate of the linear part has dense range in
+$\V_{t+1}$. Indeed $Ag$ ranges densely over $\LL(\A_t)^2$;
+without $A$ the scalar product with
+$r=(1-F_1^t,Y-F_2^t)$ can produce every $u+Yw$ with
+$u,w\in\LL(\A_t)$ by taking the two entries
+$(u+F_2^t w)/(1-F_1^t)$ and $w$, using~\eqref{eq:residual}.
+In fact the projection of the closed affine support of
+\eqref{eq:graph} onto its first coordinate is all of $\V_{t+1}$.
+This follows since the second component ranges in an affine space
+of dimension at most one. The sum of a closed subspace and a
+finite-dimensional subspace is closed, so projecting away the
+latter coordinate preserves closedness here.
+
+Choose any finite list $v_1=1,v_2,\ldots,v_p$ of tree values or
+constants at the next height. In the support choose a lift of zero
+and linear lifts of all these $v_j$, in the direction space for
+the latter. Thus the support contains an affine family of pairs
+with first coordinate $\sum_j\theta_j v_j$ and second coordinate
+an affine function of $\theta$. If a contraction of $\bar h_1^{t+1}$
+lay in the old column space it would be constant on this family
+at almost every fixed history, by the same continuity argument.
+The noise inner products with the chosen lifts are jointly
+centered Gaussian, so Lemma~\ref{lem:ridge} gives orthogonality
+to all polynomials in the chosen values. Polynomial density now
+proves completeness. This finishes the joint induction.
+\end{proof}
+
+\paragraph{Movement of the matrices.}
+Let $Q$ project off the old columns of $\bar h_{l-1}$ in
+$\Ho_{l-1,0}$. For fixed $t$, write $h=\bar h_{l-1}^t$,
+$k=\bar k_l^t$ and $\bar r=\E[r^t\mid\A_t]$. The new part of
+the matrix increment is
+\[
+   \Delta D_l\, Q = \eta\, \E_\Omega[(k\cdot\bar r)\otimes Q h].
+\]
+The map $v\mapsto\ip{v}{Qh}_{\Ho_{l-1,0}}$ has dense range in
+$\LL(\A_t)$ by completeness. The map
+$g\mapsto\E_\Omega[(k\cdot\bar r)g]$ is injective since the
+contraction with $k$ is injective and $\bar r_1\ge0.1$.
+Their composition has rank $\dim\LL(\A_t)$ if finite, and
+infinite rank otherwise. Each fixed nonzero singular value of
+this restriction is a lower bound for the corresponding value
+of the full increment. Section~\ref{sec:finite} proves the
+finite-width claim of Theorem~\ref{thm:movement}.

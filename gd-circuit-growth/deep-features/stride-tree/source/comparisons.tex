@@ -1,0 +1,155 @@
+\section{Why every layer must learn}\label{sec:freezing}
+
+We prove Theorem~\ref{thm:lower}. First change the signs of the
+raw leaves by the path products of the teacher signs. Oddness
+makes the teacher unsigned recursive majority in these variables,
+and changes each student filter by its corresponding coordinatewise
+teacher signs. This preserves the initialization law. It suffices to
+consider this unsigned case. Fix one level at initialization. In
+each channel, a leaf affects the output through one path of monotone
+tanh maps. The channel is monotone in that bit with direction given
+by the product of the signs of the filter entries along the path.
+If a weight is zero, assign it an arbitrary sign.
+
+For a channel with both signs present in its frozen filter, at least
+one third of the leaves have negative direction, whatever the other
+weights. Indeed for fixed other path indices at least one of the three
+indices at this level gives negative sign. Let $S$ consist of the
+leaves of positive direction. Conditional on $X_S$, the teacher
+is increasing and the channel output $H$ is decreasing in all the
+remaining independent signs. Their conditional covariance is
+nonpositive. This elementary product inequality follows from the
+one-bit inequality by induction using conditional covariance.
+Consequently
+\[
+ \E[fH]\le \E\big[\E[f\mid X_S]\E[H\mid X_S]\big]
+               \le \|\E[f\mid X_S]\|_2.
+\]
+The square of the final norm is the Fourier mass supported entirely
+inside $S$. To bound it, draw a subset with probabilities
+$\widehat f(D)^2$. It is nonempty since $f$ is odd. An element
+drawn uniformly from that subset is a uniform leaf by the
+transitive symmetries of the majority tree. Thus the mass supported
+inside $S$ is at most $|S|/d\le2/3$.
+
+With probability tending to one, simultaneously at each level at
+least $2/3$ of the channels have a mixture of signs there, by
+binomial concentration about $3/4$ and a union bound. The fixed
+average then has correlation at most
+$1-\frac23(1-\sqrt{2/3})$, so its MSE is bounded below by the
+square of the gap, by Cauchy--Schwarz against $f$. This comparison
+allows the other filters to depend on the entire teacher.
+
+\section{Why the initial tangent features fail}\label{sec:tangent}
+
+Again use the parameters of Theorem~\ref{thm:maj}.
+For any fixed $J$ we show that the output and every parameter
+derivative at initialization have, with high probability, test
+RMS approximations to error $d^{-J}$ by polynomials of degree
+bounded independently of $L$. This permits polynomially many
+features with polynomial coefficients. By the low-degree estimate
+in the proof of Lemma~\ref{lem:joint} the teacher then has
+vanishing projection on that degree range, giving MSE at least
+$1-o(1)$.
+
+For one channel put $P_k=\prod_{j\le k}R_j$,
+$P_0=1$, $M_0=\max_{0\le k\le L}P_k$. With probability tending
+to one, simultaneously over all channels and levels,
+\begin{equation}\label{eq:radial}
+               M_0\le d^{1/2-1/100},\qquad R_j\ge d^{-2}.
+\end{equation}
+Indeed $\E R_j^4=5/3$. A fourth moment union bound costs at most
+\[
+ m L(5/3)^L d^{-2+4/100}=o(1)
+\]
+for the first assertion. The radial probability below $d^{-2}$ is
+$O(d^{-6})$ for the second.
+
+We detail why high derivatives cost powers of $M_0$, without an
+additional exponential factor for depth. For an even integer $p$
+and a symmetric random variable $W$ in the input bits use
+\[
+ N_p(W)=\max_{2\le j\le p,\ j\ {\rm even}}
+                   \left(\frac{\E|W|^j}{(j-1)!!}\right)^{1/j}.
+\]
+This norm satisfies
+$N_p(\sum_i w_i W_i)\le\|w\|_2\max_i N_p(W_i)$ for independent
+symmetric $W_i$. In the multinomial expansion only even powers
+remain, so the moments are bounded by those of the same sum of
+independent Gaussians with standard deviation $\max_i N_p(W_i)$.
+Multiplication by a factor of magnitude at most one also contracts
+the norm. For products of a fixed number of factors use H\"older's
+inequality, with a constant depending on $p$ and the number of
+factors and correspondingly larger moment orders.
+
+Vary the scalar $s$ in \eqref{eq:model} over $[0,d^{-1/2}]$,
+with filters fixed. For every fixed integer $r\ge1$ and even $p$,
+both the preactivation and the activation $W_k=T_k,H_k$ satisfy
+\begin{align}
+ N_p(\partial_s^r W_k)
+       &\le C(L+1)^C P_k M_0^{r-1},\label{eq:high}\\
+ N_p(\partial_{w_{\ell i}}\partial_s^r W_k)
+       &\le C(L+1)^C P_k M_0^{r-1}/R_\ell,\qquad \ell\le k .
+                  \label{eq:highmix}
+\end{align}
+Here $C$ may depend on $r,p$. To verify these bounds, all the
+derivatives under consideration are odd in the input signs.
+For the first bound at $r=1$ propagate the derivative of $s x$
+through linear maps and $\tanh'$, with cost $R_j$ at level $j$.
+For larger $r$, the chain rule consists of the same linear
+propagation and terms with $a\ge2$ factors
+$\partial_s^{r_i}T_k$ of positive orders summing to $r$,
+multiplied by bounded derivatives of tanh. Use induction on $r$
+for every even $p$. Each product costs at most
+\[
+ C(L+1)^C P_k^a M_0^{r-a}\le C(L+1)^C P_k M_0^{r-1}.
+\]
+After division by $P_k$, linear propagation costs a factor one
+and the displayed additive errors sum over at most $L$ sites
+along the depth. This proves \eqref{eq:high}.
+
+For the mixed bound, the differentiated linear filter at level
+$\ell$ selects one child, costing the factor $1/R_\ell$ in
+\eqref{eq:highmix}. Thereafter the highest mixed derivative
+propagates with the same factors as before. Differentiating
+the smaller-order products uses the mixed bound at smaller
+positive orders or introduces a factor
+$\partial_{w_{\ell i}} T_k$ through differentiation of a tanh
+derivative. The latter also occurs when differentiating
+$\tanh'(T_k)\partial_s^r T_k$. At order zero in $s$ this extra
+factor has $N_p$ norm at most $sP_k/R_\ell$, by the same
+linear propagation argument starting with the child activation.
+Since $sM_0\le1$ on \eqref{eq:radial}, this costs at most
+$1/R_\ell$ in the product estimates, up to moment constants.
+This closes induction for \eqref{eq:highmix}.
+
+At $s=0$ the Taylor coefficient of order $j$ in any channel
+or filter derivative is a polynomial of input degree at most
+$j$ by composition. Taylor's formula with integral remainder,
+\eqref{eq:radial} and \eqref{eq:high}--\eqref{eq:highmix}
+bound the RMS remainder after order $r-1$ by
+\[
+            C(L+1)^C (1+d^2)(s M_0)^r
+                    \le C(L+1)^C(1+d^2)d^{-r/100}.
+\]
+Taking $r$ large enough for each fixed $J$ gives the required
+approximations and completes Theorem~\ref{thm:lower}.
+\qed
+
+\section{Interpretation}
+
+The network learns computations absent from its initial linear
+description. It uses the repeated spatial pattern very strongly.
+Each hidden gate is shared across sites, and each channel changes
+all its levels in the same gradient step. There is no need for
+one layer to finish learning before another starts. This differs
+from a process in which a newly learned intermediate rule first
+makes a later gradient detectable.
+
+The sample transition concerns a particular large-rate optimizer.
+The sign cancellation at even depth is itself a warning about
+generalizing from it. A smaller rate could allow recovery from
+an initially wrong orientation or permit training to use different
+information. The result leaves open comparable characterizations
+for sustained small-step training, overlapping receptive fields
+or unrestricted spatially varying teacher gates.

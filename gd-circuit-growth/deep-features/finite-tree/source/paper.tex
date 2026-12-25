@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a voting tree with ordinary tanh filters},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\G}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sh}{\operatorname{shrink}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Dg}{\operatorname{diag}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\pv}{\operatorname{poly}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rnorm}[1]{\left\|#1\right\|_{\rm av}}
+\newcommand{\I}{\mathbf1}
+\newcommand{\pos}{\operatorname{sign}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Tie}{\operatorname{Tie}}
+\newcommand{\indC}{\mathbf 1}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\vnorm}[1]{\|#1\|_{\rm av}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\ch}{\chi}
+\newcommand{\polyinv}{\operatorname{poly}^{-1}}
+\newcommand{\avip}[2]{\langle #1,#2\rangle_{\rm av}}
+\newcommand{\zz}{\mathcal Z}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\ddist}{\operatorname{dist}}
+\newcommand{\Gram}{\operatorname{Gram}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\pdep}{\preceq_{\rm p}}
+\newcommand{\peq}{\asymp_{\rm p}}
+\newcommand{\bd}{\mathsf d}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\Proj}{\mathcal P}
+\newcommand{\FFam}{\mathcal A}
+\newcommand{\abs}[1]{\left|#1\right|}
+\usepackage{booktabs,pgfplots}
+\pgfplotsset{compat=1.18}
+\title{Learning a voting tree with ordinary tanh filters}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can ordinary gradient descent on a single final label
+teach several layers to compute the intermediate bits
+of a tree? We train tanh networks on signed parities
+of triples followed by two or three layers of majority.
+The network knows the grouping and uses the same
+learning rate on every parameter throughout.
+For an 81-bit target, twelve runs using 2,048 examples
+give a mean test sign error of $1.05\%$. We provide
+rounded weights and integer checks on the entire cube for eight successes
+and failures. On a 27-bit task, freezing either of the
+two upper levels increases test sign error in every
+paired run. The initial linearization also performs
+substantially worse. Training only the local readouts
+at every level performs close to full training.
+The results are finite experiments with known wiring.
+\end{abstract}
+
+\section{Learning the middle of a circuit}
+
+Take 81 fair independent signs. Split them into 27
+triples and multiply the three bits in each triple.
+Give each of the 27 products an independent random
+sign, fixed for the entire task. Take majority in
+groups of three of the answers, then of the nine
+new bits, then of the last three bits. Supply just
+the final bit as a label. The 27-bit task is one
+level shorter.
+
+Every individual raw bit, and indeed every pair of
+bits, has zero correlation with the label. A signed
+triple product has correlation $1/8$ with the 81-bit
+answer because the votes at each of three levels are
+decisive with probability $1/2$. The network has to find
+a useful response to this signal using random initial
+filters and the gradients passed down by the upper levels.
+
+The architecture is motivated by a polynomial-time
+learning theorem for trees of weighted votes~\cite{vote}.
+That proof uses extremely small gains, large ratios of
+successive widths and a growing number of inputs per vote.
+We ask what happens with three inputs per vote, hidden
+widths between 8 and 256, and gains of $0.6$ or $1$.
+The theorem gives no guarantee at these settings.
+
+\subsection{Architecture and training}
+
+For three inputs $u$ each site sends a single scalar
+\[
+           h(u)=\tanh\left(b\,a^\top\tanh(gWu)\right)
+\]
+to its parent. A site at the bottom gets raw signs.
+At all other sites the three inputs are the real
+values from the preceding level. No threshold is used
+during training or between levels. The root sends the
+final prediction $F$. We use separate filters $(W,a)$
+at every bottom site. At each higher level one filter
+is shared by all sites of that level, a convolution with
+stride three. There is no sharing between levels.
+The wiring matches the teacher. The parameters contain
+no initialization encoding the teacher's truth tables.
+
+At width $m$, all entries of $W\in\R^{m\times3}$ and
+$a\in\R^m$ start as independent centered Gaussians of
+variance $1/3$ and $1/m$ respectively. From bottom to
+root the widths are $(256,32,8)$ for 27 bits, and
+$(256,32,16,8)$ for 81 bits. Fix $(g,b)=(1,0.6)$ at
+the bottom and $(0.6,1)$ above. We also test common
+widths and unit gains. There are $9{,}376$ and
+$27{,}872$ trainable parameters at the primary widths.
+
+Draw $n$ examples independently and reuse them for
+all $4{,}096$ simultaneous, full-batch gradient steps
+on the empirical average of $(F-Y)^2/2$. Use physical
+step size $12/256$ on every trainable entry across all
+runs. There are no biases, skip connections, auxiliary
+labels, optimizer state, schedules or early stopping.
+Evaluating the bottom filters once per possible triple
+and gathering their answers gives the same gradient in
+real arithmetic as evaluating them on all examples.
+All optimization here uses floating point.
+
+\subsection{Comparisons and measurement}
+
+We chose settings using pilot runs including seed 1.
+Tables use seeds 100--119 on 27 bits and 100--111 on
+81 bits. Each seed determines independent streams for
+initial parameters, target signs, training examples and
+$8{,}192$ test examples. At fixed dimension and widths
+we pair initializations and examples across controls.
+Larger sample sizes extend the same training prefix.
+The two dimensions reuse seed indices. Width changes
+can change which random numbers a filter receives.
+We also ran follow-up controls after inspecting initial
+results, including equal widths and the linearization.
+These comparisons are exploratory.
+
+We report unhalved mean squared error (MSE) and the
+fraction of incorrect signs on the test set at the
+final step. A zero is an error. For each intermediate
+site we measure disagreement with the true bit, allowing
+one sign choice per site to minimize disagreement on
+the test set. We average these rates over sites at a level.
+A hidden sign can be reversed if later sites compensate.
+All reported errors include unsuccessful runs. Standard
+errors are sample standard deviations over seeds divided
+by the square root of the seed count. They describe
+between-run variability and are imprecise at these counts.
+
+\section{When do intermediate bits appear?}
+
+\begin{figure}[ht]
+\centering
+\input{curves}
+\caption{Mean sign error by level against number of
+updates, shown at zero and then at powers of two through
+4,096. Left, $n=512$ and 20 seeds. Right, $n=2{,}048$
+and 12 seeds. Only the root receives supervision.
+Intermediate errors allow a fixed sign per site at
+each evaluation.}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+Bits & $n$ & Train MSE & Test MSE & Test sign error (SE) & Zero observed \\
+\midrule
+27&128&.0627&.6732&$18.76\%$ ($2.60$)&0/20\\
+27&256&.0954&.3223&$9.35\%$ ($2.01$)&8/20\\
+27&512&.1265&.2012&$6.33\%$ ($1.79$)&11/20\\
+27&1,024&.0668&.0901&$2.78\%$ ($1.02$)&14/20\\
+\midrule
+81&1,024&.0455&.1390&$4.03\%$ ($1.91$)&6/12\\
+81&2,048&.0178&.0373&$1.05\%$ ($0.73$)&8/12\\
+81&4,096&.0141&.0202&$0.55\%$ ($0.55$)&11/12\\
+\bottomrule
+\end{tabular}
+\caption{Primary widths and gains. Standard errors in
+percentage points. The last column counts runs with no
+test sign errors among $8{,}192$ examples.}
+\end{table}
+
+On 81 bits with $2{,}048$ examples, initial sign errors
+by level were $40.77\%,46.43\%,48.20\%,49.91\%$.
+At step $1{,}024$ they were $11.36\%,17.05\%,22.98\%,
+25.98\%$, then $0.69\%,0.38\%,0.70\%,1.05\%$ at the
+end. The bottom improves before the final prediction
+is reliable. At the smaller sample sizes training error
+can be misleading. The 27-bit runs with 128 examples
+fit the sample more closely on average than those with
+512 examples, while having nearly triple the test
+sign error.
+
+\section{What has to train?}
+
+For 27 bits at $n=512$, we freeze whole levels at
+initialization, or allow only one parameter array in
+each local filter to train. We also replace the whole
+network by its first-order Taylor expansion at the
+starting parameters. All controls keep the loss,
+data and duration of training fixed except the
+regularized fit described below.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Method & Test MSE & Sign error & Worse than full \\
+\midrule
+Full training & .2012 & $6.33\%$ & --- \\
+Freeze bottom & .9988 & $46.67\%$ & 20/20\\
+Freeze middle & .6025 & $22.24\%$ & 20/20\\
+Freeze root & .6941 & $22.33\%$ & 20/20\\
+Freeze middle and root & .8866 & $32.00\%$ & 20/20\\
+Train only $W$ in each filter & .8281 & $33.31\%$ & 20/20\\
+Train only $a$ in each filter & .2328 & $7.55\%$ & 7/20\\
+Initial linearization, same updates & .8003 & $30.66\%$ & 20/20\\
+Initial linearization, best ridge on test & .5273 & $16.45\%$ & 15/20\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column compares sign errors within each seed.
+Freezing the middle level increases mean error by
+$15.91$ percentage points with paired standard error
+$1.86$. The corresponding increase for freezing
+the root is $16.00$ points with standard error $2.05$.
+Training only the vectors $a$ costs $1.22$ points on
+average, with standard error $0.84$. Thus much of the
+benefit here can be obtained by learning combinations of
+local random features. Those combinations are composed
+nonlinearly across levels.
+
+\paragraph{Resetting after training.}
+Separately we take the fully trained models and restore
+just one level to its own initial parameters. Doing this
+in turn from bottom to root gives errors of $48.72\%$,
+$25.32\%$ and $21.36\%$ on 27 bits at $n=512$. On 81
+bits at $n=2{,}048$ the errors are $49.36\%,25.43\%,
+22.84\%,13.21\%$. These interventions check reliance
+on the trained values. Training the remaining parameters
+from scratch with a level frozen is a different experiment.
+
+\paragraph{Linearization.}
+Write $F_0+Jv$ for the prediction linearized in the
+parameter change $v$, and $J=U\Sigma V^\top$ on the
+training inputs. Starting at zero change, the update
+after $t$ steps is $V D U^\top(Y-F_0)$ with diagonal
+\[
+            D_{ii}=
+            \frac{1-(1-\eta\sigma_i^2/n)^t}{\sigma_i}
+\]
+at positive singular values and zero otherwise.
+We compute this via a compressed Jacobian. At each bottom
+site the parameter gradients for opposite triples are
+opposites before multiplication by the upstream scalar.
+A QR factorization thus suffices to represent these
+local rows in four dimensions while preserving train
+and test inner products. Upper-level gradients sum the
+contributions of all sites sharing the filter.
+
+For a second comparison we fit the same linearization
+with squared penalty $\lambda\|v\|^2$ added to mean
+squared error. This replaces the diagonal by
+$\sigma_i/(\sigma_i^2+n\lambda)$. For each seed and
+each metric separately we report the lowest test error
+over $\lambda=10^{-13},10^{-12},\ldots,10^1$.
+This deliberately gives the baseline access to test
+labels. It does not measure a deployable model-selection
+procedure or exclude other kernel methods.
+
+\input{certificates}
+\begin{thebibliography}{9}
+\bibitem{vote} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Recovering the hidden weights of a voting circuit by
+gradient descent}. Research manuscript.
+\end{thebibliography}
+\end{document}

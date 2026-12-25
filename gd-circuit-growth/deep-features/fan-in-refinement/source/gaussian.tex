@@ -1,0 +1,157 @@
+\section{Observing a reused Gaussian matrix}\label{sec:gaussian}
+
+Order the observations by $\seed,1,\ldots,N$. At each time,
+ask for all forward products in increasing order of layer,
+then the transpose products in decreasing order.
+At edge $j\ge2$ a forward batch asks for the action of
+$W_j^0$ on all incoming columns $h_{j-1}/\sqrt m$ at that
+time. A transpose batch asks for the action of $(W_j^0)^\top$
+on $K_j/\sqrt m$ for that time. Terms due to learned increments
+are already known. We never need to expose an entire matrix
+before the calculation ends.
+
+For one batch, write $V$ for the span of earlier forward
+queries on the given matrix, $U$ for the span of earlier
+transpose queries. Include the forward queries of this same
+time in $V$ when making a transpose batch. Conditional on the
+observations so far, the remaining block of this matrix has law
+\[
+                        P_{U^\perp} ZP_{V^\perp}
+\]
+with $Z$ a fresh independent standard Gaussian matrix, and
+the remaining blocks are independent across layers.
+Indeed in orthonormal bases adapted to $U,V$ only this block
+is undetermined, and fresh queries are fixed before they are
+answered. Induction in the order of the observations proves
+the assertion also for the adaptive queries. Biases and readout
+may be exposed initially. All conditional probability estimates
+below use only bounds observable at the given call. We impose
+the global norm events afterwards, charging their failure
+probabilities by a union bound.
+
+\paragraph{Coordinates for the answers.}
+Extend an orthonormal basis of $V$ each time new forward
+directions occur, never changing the old basis vectors.
+For each added unit direction, the response of $W_j^0$ is
+a fresh standard normal column plus a vector in $U$. This
+uses auxiliary independent Gaussian randomness on $U$,
+which is subtracted in the correction.
+Allocate independent Gaussian arrays $\Gamma_j$ of size
+$m$ by $1+\sum_t|\PP_t|$ for these columns, with padding
+for unused positions. Use independent arrays $\Xi_{j-1}$
+for the transpose innovations, by the same construction.
+These arrays, biases and initial readout can all be sampled
+independently before beginning, revealing fresh columns as
+needed. The number of positions is polynomial in $k$.
+All their normalized operator norms are bounded by a constant
+with high probability.
+
+Write $v_{j,t,C}$ for the coordinates of $h_{j-1,t,C}/\sqrt m$
+in the forward basis of edge $j$ padded by zeros, with the
+obvious convention at $\seed$. The exact representations
+are
+\begin{align}
+ U_j &=b_j^0+\Gamma_j v_{j,\seed},\nonumber\\
+ A_{j,t,C}&=\Gamma_j v_{j,t,C}+
+               \sum_{r<t,D}e_{t,C;r,D}K_{j,r,D}\quad(t\ge1).
+                                                       \label{eq:memory}
+\end{align}
+Here $U_j$ is the smoothed preactivation in \eqref{eq:star},
+unrelated to the span $U$. The sum includes $\seed$ with one
+column. Indeed all corrections belong to the earlier transpose
+span, including all learned biases and weight changes.
+Whenever the earlier $K_j$ Gram has an inverse-polynomial lower
+bound the coefficients in \eqref{eq:memory} are polynomially
+bounded, using the global norm bounds and $\Gamma_j$.
+The basis coordinates and coefficients can depend on the
+Gaussian arrays.
+
+\paragraph{Lower bounds for batches.}
+For later use we spell out several consequences.
+Suppose a sublist of $r$ current forward queries, in their
+normalization by $\sqrt m$, projects to a matrix of least
+singular value at least $\sigma$ in $V^\perp$.
+The answers on these queries have the form
+\[
+                        M+P_{U^\perp}Z_*
+\]
+where $M$ is known before the batch and $Z_*$ has independent
+centered Gaussian rows with covariance bounded below by
+$\sigma^2 I_r$. The covariance is the Gram of the projected
+queries. We can include known additions from the learned
+weights and biases in $M$. For a transpose batch interchange
+$V,U$. All upper bounds on these covariances used below are
+polynomial, by the norm bounds on the queries.
+
+We record a useful distance estimate for $r=1,2$.
+On every subset of at least $m/4$ rows, every unit combination
+of the answers has RMS distance at least $c\sigma$ from any
+one previously specified subspace of polynomial dimension,
+restricted to those rows. RMS still divides by $\sqrt m$.
+Include the columns of $M$ and the projected-out subspace
+in the specified subspace. For a fixed combination and fixed
+subset, the squared length of the remaining fresh column
+dominates $\sigma^2$ times a chi-square variable of at least
+$m/8$ degrees of freedom. The probability of length below
+$2c\sigma\sqrt m$ is at most $e^{-3m}$ for sufficiently small
+absolute $c>0$ by the Laplace transform. Union over the at
+most $2^m$ subsets, and over an inverse-polynomial net on
+the unit sphere. A sufficiently fine net works by the
+polynomial upper bounds for the RMS of the answers and the
+inverse-polynomial values of $\sigma$ we use. The statement
+holds on the intersection with these norm bounds. In particular
+the eventual choice of rows may depend on the answers.
+
+This estimate passes through $\phi$ with a constant loss.
+Given two columns, restrict to the rows with the most common
+pair of slopes, numbering at least $m/4$. On those rows each
+column is multiplied by a fixed factor between $\lambda$
+and one. The same argument with one column uses the most
+common slope.
+
+For the transpose direction we also need a larger batch with
+known masks. Suppose the above projected-query condition
+holds for the whole batch, of polynomial size $r$, and each
+answer is then multiplied by its own previously known diagonal
+mask with entries in $[\lambda,1]$. Every unit combination
+of the resulting columns has RMS distance at least $c\lambda\sigma$
+from a previously specified polynomial-dimensional subspace
+with high probability. In fact, enlarge that subspace by
+the masked means and by each masked copy of the subspace
+removed in the Gaussian projection. For each fixed unit
+combination the remaining calculation projects a vector
+of independent centered Gaussians with every variance at
+least $\lambda^2\sigma^2$ off this enlarged subspace.
+The squared norm thus dominates $\lambda^2\sigma^2$ times
+a chi-square of at least $m/2$ degrees of freedom, by
+diagonalizing the compressed covariance. Use the same tail
+bound and a net of polynomial log cardinality.
+For successive batches, distances from the preceding span
+give full Gram bounds at polynomial cost. Indeed if the old
+matrix has minimum singular value $s$ and the new one norm
+at most $M_0$, all in the normalized output norm, a combination
+with residual of norm $e$ has new coefficient norm at most
+$e/(c\lambda\sigma)$, hence old coefficient norm at most
+$(e+M_0 e/(c\lambda\sigma))/s$. There are only a fixed number
+of batches.
+
+\paragraph{Small bands.}
+For one current column with the fresh variance lower bound,
+an interval of radius $u$ about zero contains in expectation
+at most $C u/\sigma$ of the entries of the unprojected
+answer plus its known mean, by the Gaussian density bound.
+The fraction concentrates by conditional independence.
+The Gaussian projection removed has expected squared RMS
+at most the rank times the variance divided by $m$.
+Thus for any prescribed inverse-polynomial fraction,
+by taking a suitably small inverse-polynomial $u$ and
+sufficient width, the band holds at most this fraction
+of entries even after the projection. Indeed count first
+with radius $2u$ and add the fraction where the projection
+error is at least $u$. This argument also works for a
+fixed combination of a batch with known rowwise masks,
+provided that before the projection each resulting row
+variance has the required lower bound. There are only
+polynomially many projected columns, with polynomially
+bounded coefficients, so their combined RMS cost is still
+negligible.

@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two sample thresholds for a tree learned in one gradient step},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\cube}[1]{\{-1,1\}^{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ch}{\operatorname{ch}}
+
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\fro}{\mathrm F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Lvs}{\mathcal V}
+\newcommand{\law}{\mathcal L}
+\newcommand{\Poi}{\operatorname{Poisson}}
+\newcommand{\Etr}{\mathbb E_{\rm tr}}
+\title{Two sample thresholds for a tree learned\\in one gradient step}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How many final labels does one gradient step need to
+learn a tree of majorities above arbitrary odd gates
+on triples? For a tanh network with Gaussian initialization
+we give the asymptotic test error and the probability of
+success on the whole cube, for every sample size and
+allowing independent training label flips. The two
+transitions occur
+at different leading constants. We compute the logarithmic
+corrections and both limiting curves. Below the first
+transition on a homogeneous tree, test sign error tends
+to one half. Between
+the transitions, test error vanishes while exact sign
+recovery fails with high probability.
+
+The answer on inhomogeneous trees depends on where the
+different bottom gates occur. Two trees with identical
+gate counts at every depth can have limiting test errors
+zero and one half on the same sample scale. The proof
+combines joint estimates for rare local errors with a
+branching process determined by the Fourier coefficients
+of majority. An estimate uniform over possible local
+scores transfers the result to the actual simultaneous
+weight update, even when some of the scores nearly vanish.
+With sublinear sample size we also rule out fixed
+advantage for any learner on random orientations
+of the bottom gates.
+\end{abstract}
+
+\section{Two ways to succeed}
+
+A labeled example supplies a little information about
+each of the gates at the bottom of a voting tree. A
+network trained for one step can use the same examples
+to learn all these gates and combine them~\cite{one}.
+Here we study what happens when the number of examples
+is only just sufficient. We find that the number of
+bottom gates relevant for test error is exponentially
+smaller in the depth than the total number. This
+changes even the leading sample constant.
+
+\subsection{The teacher, network and step}
+
+Fix an odd integer $q\ge3$. A complete $q$-ary tree has
+depths $0,\ldots,H$ from the root down. Each bottom site
+$v\in\Lvs$ receives a disjoint triple $X_v$ of the
+$d=3q^H$ independent uniform input signs. Apply an
+arbitrary unknown odd Boolean function to each triple,
+then take majorities up to the root. A separate unknown
+sign change is permitted on every edge. Since the
+gates are odd, we can push all sign changes to the
+bottom. Denote the resulting bottom functions by $t_v$.
+The root bit $Y$ is ordinary recursive majority on the
+$t_v(X_v)$. Write $\Maj(u)=\sgn(\sum_i u_i)$.
+
+Use the architecture of~\cite{one}. Take one activation
+$\phi$ everywhere, either $\tanh$ or hard tanh
+$\max(-1,\min(1,x))$, with derivative zero at the
+two corners in the latter case. The grouping is given.
+At depth $p$ the output width is
+\[
+       m_0=1,\qquad m_p=mB^{p-1}\quad(1\le p\le H).
+\]
+For $p<H$ the site map is
+$h_v=\phi(W_v[h_{v1};\ldots;h_{vq}])$, concatenating
+the child vectors. At depth $H$ use two layers
+\[
+      b_v=\phi(U_vX_v)\in\R^M,\qquad
+      h_v=\phi(\gamma W_v b_v).
+\]
+Write $F=h_\emptyset$ for the root prediction.
+All entries are independently initialized centered
+Gaussians. Use reciprocal fan-in variance, with
+$\gamma=m^{-1/6}$ and $M=m^2$. Alternatively use
+$\gamma=1$, $M=\lceil m^{5/3}\rceil$ and variance
+$m^{-1/3}/M$ for the bottom $W_v$ alone, retaining
+reciprocal fan-in variance elsewhere. There are no
+biases or shared weights.
+
+Use one simultaneous ordinary gradient step at rate
+$1/m$ on all entries, minimizing the average of
+$(F-Y)^2/2$ on $n$ independent examples. The only
+labels are root bits. Write $F^1$ for the new prediction.
+Measure test sign error $\mathcal E$ and mean squared
+error $\MSE$ on a fresh input conditional on
+initialization and training. Count a zero prediction
+as a sign error. Let $\A$ be the event of correct signs
+on the entire input cube. We first give the argument
+for clean training labels near the transitions.
+Appendix~\ref{sec:all} extends the sign results to
+all sample sizes and to independent label flips.
+
+\subsection{Local constants}
+
+Let $H\to\infty$. Set
+\[
+  \rho=2^{1-q}\binom{q-1}{(q-1)/2},\qquad
+  \mu=q\rho,\qquad r=\rho^H,\qquad T=nr^2 .
+\]
+The tie probability $\rho$ among $q-1$ fair votes is
+the correlation of any bit with majority. We have
+$\mu>1$ and $q\rho^2<1$. Indeed
+$\mu=\E|\sum_i U_i|>1$ for independent uniform signs.
+The sum of squares of the singleton Fourier
+coefficients is strictly below one by Parseval,
+since majority differs from its linear part.
+
+For standard normals of correlation $u$ define
+$\kappa(u)=\E[\phi(N)\phi(N')]$ and put
+\[
+   K(x,x')=\kappa(x^\top x'/3),\qquad
+   a=\kappa(1),\qquad b=\kappa(1/3),\qquad
+   s^2=(a^2+3b^2)/4 .
+\]
+We have $a>3b>0$. The Hermite expansion of an odd
+nonlinear activation gives $\kappa(u)=\sum_j c_j^2 u^j$
+with orthonormal coefficients, all orders odd and
+some order greater than one. The identity follows by
+comparing coefficients in the Gaussian exponential
+generating functions and then using $L^2$ approximation.
+
+Take four representatives $\D\subset\cube3$, one of
+each antipodal pair, and define
+\[
+ c_{v,x}=t_v(x)\E[t_v(X_v)K(x,X_v)],\qquad
+ c_v=\min_{x\in\D} c_{v,x},\qquad
+ \nu_v=\#\{x\in\D:c_{v,x}=c_v\},\qquad
+ I_v=\frac{c_v^2}{2s^2}.
+\]
+With $u_x=t_v(x)x_1x_2x_3$, parity times the local bit,
+the signed kernel between distinct representatives is
+$-b u_xu_{x'}$. Thus $4c_{v,x}=a+b-bu_x\sum_{z\in\D}u_z$.
+This gives the entire list, allowing signs on inputs
+or output in naming a gate.
+\[
+\begin{array}{lccc}
+\toprule
+\text{Bottom gate} & |\sum u_x| & c_v & \nu_v\\
+\midrule
+\text{Parity} &4&(a-3b)/4 &4\\
+\text{Majority} &2&(a-b)/4 &3\\
+\text{One input} &0&(a+b)/4 &4\\
+\bottomrule
+\end{array}
+\]
+For instance the eight signed majorities have the
+middle profile and the six signed input projections
+have the last one, exhausting the remaining odd gates.
+
+\subsection{Asymptotic formulas}
+
+For each bottom site use the deterministic quantity
+\begin{equation}\label{eq:pv}
+        p_v=\frac{\nu_v}{\sqrt{4\pi I_v T}}\exp(-I_v T).
+\end{equation}
+It will approximate the probability of a wrong
+local answer on at least one input.
+
+Independently of the data, start a random set at the
+root. At each site reached above the bottom independently
+choose a set $S$ of children with probability
+$\wh\Maj(S)^2$, the squared coefficient in the
+orthonormal Fourier expansion in products of independent
+uniform signs. Continue at those children. Write $\B_H$
+for the set of bottom sites reached, and $\E_{\B}$ for
+expectation over this procedure.
+
+\begin{theorem}\label{thm:main}
+Fix a sufficiently large integer $B$ in terms of $q$.
+Take $m\ge d^C$ for a sufficiently large constant $C$
+depending on $q$ and $B$. For every sequence of teachers and sample
+sizes with $T\to\infty$,
+\begin{align}
+ \PP(\A)&=\exp\left(-\sum_{v\in\Lvs}p_v\right)+o(1),
+                                                   \label{eq:whole}\\
+ \mathcal E&=\frac12\left(1-\E_{\B}\exp\left(
+                     -\frac12\sum_{v\in\B_H}p_v\right)\right)
+                          +o_{\PP}(1),              \label{eq:test}\\
+ \MSE&=4\mathcal E+o_{\PP}(1).                    \label{eq:mse}
+\end{align}
+The probability and convergence in probability are
+over initialization and the reused labels in the single
+step. On $\A$, except on an event of unconditional
+probability $o(1)$, the maximum absolute prediction
+error is at most $e^{-c\sqrt m}$ for a constant $c>0$,
+and zero for hard tanh.
+\end{theorem}
+
+The expectation in \eqref{eq:test} can be evaluated in
+linear time for fixed $q$. Put $e^{-p_v/2}$ at the
+bottom sites, and replace each vector of child values
+$z$ by $\sum_S\wh\Maj(S)^2\prod_{i\in S}z_i$.
+The root value is the desired expectation.
+The sharp thresholds concern this one update.
+For the extension to all positive sample sizes,
+including bounded $T$, see Theorem~\ref{thm:all}.
+
+\input{limits}
+\input{transfer}
+\input{rare}
+\input{global}
+\appendix
+\input{all}
+
+\begin{thebibliography}{9}
+\bibitem{one}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{One gradient step learns a tree of votes}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

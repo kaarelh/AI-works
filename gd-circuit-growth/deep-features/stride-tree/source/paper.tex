@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a recursive Boolean circuit in one gradient step},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning a recursive Boolean circuit\\in one gradient step}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a depthwise convolutional network on $d=3^L$ uniform bits,
+with a stride-three filter at each level, tanh activations and an
+average over channels. Each filter starts with independent Gaussian
+entries of variance $1/3$. Gradient descent on squared loss updates
+all layers together. We give the limiting learning curve for
+recursive majority with unknown sign changes shared across sites
+at each level. At odd depth, one sufficiently large step learns
+the whole circuit at sample exponents above $2.08233796\ldots$ in $d$. Below that
+exponent, test mean squared error stays near one for polynomially
+many further updates. The transition has an explicit Gaussian
+profile in log sample size. At even depth most channels still learn
+the intermediate operations above threshold, but their output
+signs cancel.
+
+For odd gates whose linear Fourier part has no ties, success at odd
+depth and above the corresponding sample threshold is equivalent to
+agreement with the sign of that linear part. For majority we show that freezing any entire level
+prevents strong learning even if all other filters can be set
+arbitrarily. At a polynomial width covered by the positive result,
+the initial linearization with polynomial coefficients also fails.
+These results rely on spatial weight sharing and on a step large
+enough to saturate the learned gates.
+\end{abstract}
+
+\section{A network that can learn every level at once}
+
+Consider a ternary tree. At each level the same majority gate
+operates at every site after some choice of signs on its three
+inputs. The signs can differ across levels. Why might a learning
+algorithm see anything other than a collection of weak input
+correlations? Label a leaf by the string of left, middle and right
+turns that leads to it. Its correlation with the final majority
+is a product of $L$ signed factors, one for each level. Computing
+a gradient with respect to a shared filter contracts this tensor
+against the initial filters at \emph{all other levels}. The
+expected result points along the missing factor up to scale and
+orientation. Every level can receive such information from the
+same output error, at the same time.
+
+There are two difficulties. The product of random contractions
+is small and fluctuates substantially across channels. And a
+polynomial step large enough to exploit the signal can also
+saturate filters in completely wrong directions if the sample
+is too small. We show that these fluctuations determine an
+explicit sample threshold. We account for dependence between
+layers and between channels trained on the same examples.
+
+\subsection{Network, teacher and optimizer}
+
+Take independent uniform input signs $X$ on $d=q^L$ leaves of
+an ordered tree with $q\ge2$ children per internal node. Level
+zero contains the leaves. A level-$k$ node takes its $q$ inputs
+from level $k-1$, with disjoint groups at each level. Let
+$g:\{-1,1\}^q\to\{-1,1\}$ be a fixed odd Boolean gate, meaning
+$g(-x)=-g(x)$. At level $k$ the teacher uses
+\[
+ g_k(u)=g(s_k\odot u),\qquad s_k\in\{-1,1\}^q ,
+\]
+at all sites, where $\odot$ denotes coordinatewise multiplication.
+The signs are arbitrary and unknown. Write $f$ for the root
+function. Training uses $n$ independent pairs $(X,Y)$ with
+$Y=f(X)$. No intermediate labels are given.
+
+Each of $m$ channels is a tanh network on the same tree. Channel $a$
+uses one trainable filter $w_{ak}\in\R^q$ at each level $k$, shared
+across that level. Its outputs at each site are given recursively by
+\begin{equation}\label{eq:model}
+ H_{a0}(x)=s x,\qquad
+ H_{ak}=\tanh\left(\sum_{j=1}^q w_{ak,j}H_{a,k-1}^{[j]}\right),
+ \qquad F=\frac1m\sum_{a=1}^m H_{aL}.
+\end{equation}
+Here $x$ at a leaf is a single bit, $s=d^{-\theta}$ for a fixed
+$\theta>0$, and $[j]$ denotes evaluation in the $j$th child subtree.
+We use $\theta=1/2$ for majority, so the full input has unit norm.
+This is depthwise convolution with kernel size and stride $q$,
+without biases, channel mixing or skip connections. The final average
+has fixed coefficients. Initialize all filter entries independently
+as $N(0,1/q)$. At every step update every filter by the ordinary
+gradient of the empirical average of $(F-Y)^2/2$, using the
+same sample and the same step $\eta$ everywhere.
+
+\begin{theorem}[Recursive ternary majority]\label{thm:maj}
+Take $q=3$, $g(u)=\sgn(u_1+u_2+u_3)$, $\theta=1/2$,
+$m=\lceil d^{4/3}\rceil$ and $\eta=md^3$. Write
+\[
+   \alpha_*=\log_3(4e^2/3)=2.08233796\ldots,\qquad
+   p_L=\Phi\left(\frac{\log n-\alpha_*\log d}{2\sqrt L}\right),
+\]
+where $\Phi$ is the standard Gaussian distribution function.
+For any sequence of positive sample sizes, any fixed $P>0$ and
+any choices of signs, in probability over training and initialization,
+\begin{equation}\label{eq:maj}
+ \sup_{1\le t\le d^P}
+ \left\|F_t-\1_{\{L\ {\rm odd}\}}\,p_L f\right\|_2\longrightarrow0
+ \qquad (L\to\infty).
+\end{equation}
+The norm is population RMS on fresh inputs. Also $\|F_0\|_2\to0$.
+At odd depth, if $\log n-\alpha_*\log d$ divided by $\sqrt L$
+tends to $+\infty$, all but a vanishing fraction of channels
+learn every gate up to signs. Their hidden activations approximate
+the corresponding teacher features uniformly on the cube.
+\end{theorem}
+
+In particular the limiting MSE at odd depth with
+$n=\lfloor d^{\alpha_*}\rfloor$ is $1/4$. Increasing the exponent
+by any fixed positive amount makes the MSE vanish. Decreasing it
+leaves the MSE near one. This sample requirement is specific to the
+optimizer and network. The teacher signs take only $3L$ bits to
+describe. Enumerating them is polynomial in $d$, and a union bound
+gives fixed-accuracy learning from $O(L)$ samples in that class.
+
+\subsection{Which repeated gates can be learned?}
+
+For $U$ uniform on the $q$-cube put
+\[
+ b=\E[g(U)U],\qquad B=\|b\|^2,\qquad h(u)=\sgn(b\cdot u).
+\]
+Assume $b\cdot u\ne0$ on the entire cube. Write $f_*$ for the
+same signed teacher tree with $h$ in place of $g$. For a random
+filter $W\sim N(0,I_q/q)$ write $R=\|W\|$, $V=W/R$ and define
+\[
+ \lambda=-\E\log|b\cdot V|,\qquad
+ v=\Var(\log|b\cdot V|),\qquad \mu=\E\log R .
+\]
+These constants are finite, with $\lambda,v>0$ and $\mu<0$.
+Indeed $B\le1$ by Parseval, $V$ is uniform on the sphere and
+$\E R^2=1$. The projected absolute value has a bounded density
+near zero and $R$ has a scaled chi law.
+
+\begin{theorem}[Learning curve for a fixed gate]\label{thm:general}
+Choose fixed constants $\theta>0,u$ and widths $m\to\infty$ with
+\begin{align}
+ 2\theta\log q&>\lambda+2\mu,\label{eq:input}\\
+ u&>2\theta\log q+\lambda-\mu,\qquad
+ \liminf_{L\to\infty}\frac{\log m}{L}>2\lambda-2\theta\log q .
+ \label{eq:budget}
+\end{align}
+Take $\eta=m e^{uL}$ and any positive sample sizes $n$. Then
+for every fixed $P>0$,
+\begin{equation}\label{eq:main}
+ \sup_{1\le t\le d^P}
+ \left\|F_t-\1_{\{L\ {\rm odd}\}}p_L f_*\right\|_2
+       \longrightarrow0\quad\text{in probability},\qquad
+ p_L=\Phi\left(\frac{\log n-2\lambda L}{2\sqrt{vL}}\right).
+\end{equation}
+Also $\|F_0\|_2\to0$ in probability. When $p_L\to1$, all but
+a vanishing fraction of channels compute all the intermediate
+features of the $h$-tree up to signs, uniformly on the cube and
+over the displayed times, with vanishing error.
+\end{theorem}
+
+At odd depth this yields strong learning in polynomial resources
+for some permissible constants and sample sizes exactly when
+$h=g$. Indeed if $h\ne g$ the overlap of the two tree functions
+tends to zero, as proved below. The limiting MSE in that case
+is $1+p_L^2+o(1)$ in probability. For example, on five bits the
+threshold with weights $(1,1,1,1,3)$ has $b=(1,1,1,1,7)/8$.
+Its linear Fourier sign is a dictator. More examples then
+drive this learner toward a confident mistake on nearly half of
+the inputs.
+
+For ternary majority $b=(1,1,1)/2$, $B=3/4$ and a fixed
+coordinate of $V$ is uniform on $[-1,1]$. Hence
+$\lambda=1+\log(2/\sqrt3)$, $v=1$. Differentiating the gamma
+integral for the radial moment
+$\E R^z=(2/3)^{z/2}\Gamma((3+z)/2)/\Gamma(3/2)$ gives
+$\mu=1-\gamma_{\rm E}/2-(\log 6)/2$ with Euler's constant
+$\gamma_{\rm E}$. The choices in Theorem~\ref{thm:maj}
+satisfy \eqref{eq:input}--\eqref{eq:budget} with $u=3\log3$.
+Thus Theorem~\ref{thm:general} implies Theorem~\ref{thm:maj}.
+
+\subsection{Comparisons}
+
+\begin{theorem}[All levels matter]\label{thm:lower}
+In Theorem~\ref{thm:maj}, with probability tending to one,
+freezing the filters in any one entire level at initialization
+leaves MSE bounded below by a positive constant, even allowing
+arbitrary choices for the filters everywhere else. The affine
+linearization at initialization, with coefficients bounded by any
+fixed polynomial in $d$, has MSE at least $1-o(1)$.
+\end{theorem}
+
+Section~\ref{sec:freezing} proves the first comparison and
+Section~\ref{sec:tangent} proves the second. Neither gives an
+impossibility for a different shallow architecture. The shared
+filters, independent input bits and strong first update are
+important throughout.
+
+\input{gradient}
+\input{transition}
+\input{comparisons}
+\end{document}

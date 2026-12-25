@@ -1,0 +1,296 @@
+\section{Uniform bounds on feedback from the matrices}
+\label{sec:memory}
+
+In \eqref{eq:Gaussian} the adjoint term represents memory of
+queries made in the other direction. For the support argument
+we must evaluate the equations at one neuron, including on
+very unlikely choices of its persistent variables. This
+requires a representation as operators in the \emph{data}
+argument at that same neuron. We use Gaussian integration by
+parts as in~\cite{direct} and prove bounds uniform in the
+mesh. The forward operators will tolerate a rougher input
+than the reverse operators. This difference is useful at the
+first time of a derivative calculation.
+
+Write
+\[
+  f_j=J_j h_{j-1}\quad (j\ge2),\qquad
+  g_j=J_{j+1}^\leftarrow k_{j+1}\quad(j<H),\qquad
+  g_H=a^0 .
+\]
+For operators $B_i(t,s)$ on data, $i=0,1$, use the notation
+\[
+       (Bu)(t)=\Delta\sum_{s<t}\sum_{i=0,1}
+                              B_i(t,s)P_i u(s).
+\]
+The sum is over grid times of the current mesh.
+
+\begin{lemma}\label{lem:blocks}
+On all sufficiently short grids the row equations are
+\begin{align}
+       z_1&=b_1^0+Z_0+S_1 k_1,\qquad
+       z_j=b_j^0+f_j+S_j k_j\quad (j\ge2),\nonumber\\
+       d_j&=g_j+A_{j+1} h_j+R_{j+1}h_j
+                                      \quad (1\le j\le H).
+                                                \label{eq:row}
+\end{align}
+Here $A_{j+1}(t,x)$ acts by multiplication at the current
+time and is bounded by a constant, with $A_{H+1}=0$.
+The data operators are deterministic and for $p\ge2$ satisfy
+\begin{equation}\label{eq:bounds}
+     \|S_{j,i}(t,s)u\|_p\le C\sqrt p\,\|u\|_{4/3},
+       \qquad
+     \|R_{j+1,i}(t,s)u\|_p\le C\sqrt p\,\|u\|_2 .
+\end{equation}
+The constants are independent of the number of steps.
+In particular
+\begin{equation}\label{eq:tail}
+             \|d_j(t)\|_{L^p(x,\neu)}\le C p,\qquad
+             \|(|d_j(t)|-L)_+\|_{L^2(x,\neu)}
+                                      \le C e^{-cL}
+\end{equation}
+for some $c>0$. These formulas hold even with other grids
+queried first. Each grid individually has its original
+fixed-mesh law.
+\end{lemma}
+
+\subsection{Identifying the operators}
+
+The input update gives
+\[
+      S_{1,0}(t,s)u=\Pi(r(s)u),\qquad
+      S_{1,1}(t,s)u=\E_x[r(s)u] .
+\]
+Here \eqref{eq:bounds} uses $\Pi=\Pi^2$ and duality in
+\eqref{eq:projection}, giving $\Pi:L^{4/3}\to L^2$.
+The trained part of $S_j$, $j\ge2$, acts in band zero by
+\[
+    u\longmapsto
+        \E_y\big[r(s,y)u(y)
+          (1+\ip{\bar h_{j-1}(s,y)}{\bar h_{j-1}(t,x)}_{j-1})
+                   \big].
+\]
+The inner product is over neurons and $y$ is an independent
+data variable. The one comes from the bias. For $R_j$ use
+the same expression with the inner product of
+$\bar k_j(s,y),\bar k_j(t,x)$ and omit the one.
+For $R_{H+1}$ use $\E_y[r(s,y)u(y)]$. These terms all
+have bounded kernels by the basic bounds of
+Section~\ref{sec:limit}. They are fixed under variation
+of one representative neuron.
+
+\paragraph{Gaussian contributions.}
+Initially allow an additional band $\ge2$ in the sums.
+For a forward query $h_{j-1}(t)$ on edge $j$, the memory
+against a basis vector $e$ of the opposite columns in some
+degree is
+\[
+           \E_{j-1}\big[(J_j^\leftarrow e)\,h_{j-1}(t)\big].
+\]
+Translate that Gaussian coordinate and differentiate the
+row formula for $h_{j-1}(t)$. Its pure reverse fields
+$g_{j-1}(s)$ change in the directions
+$\ip{e}{k_j(s)}_j$ and all other pure fields are unchanged.
+For a reverse query $k_j(t)$ the same reasoning varies
+$f_j(s)$ by $\ip{e}{h_{j-1}(s)}_{j-1}$. A column queried
+before $e$ was created gives direction zero. For degree zero
+the derivative commutes with the band projections. For
+degree $a>0$ its rules are
+\[
+     \partial P_0 u=0,\qquad
+     \partial P_1 u=\ind_{\{a=1\}}P_0\partial u,\qquad
+     \partial P_{\ge2}u=\partial u-\partial P_1u .
+\]
+These follow by expanding $P_1$ in weight-one coordinates
+and integrating by parts in the translated coordinate.
+Use $\widetilde P_i$ for the corresponding linear rule on a
+derivative. In particular $\widetilde P_i=P_i$ for degree
+zero. All $\widetilde P_i$ used for $i=0,1$ are among
+$0,P_0,P_1$.
+
+The derivative is linear in the input directions, and
+after neuron expectation it is a sum of deterministic data
+operators on those directions. They depend on $e$ only
+through its band. By Gaussian integration by parts the
+result equals the memory coefficient against $e$. Thus the
+memory itself is the sum of these operators on the
+corresponding bands of the opposite queries. Indeed this
+has the required coefficients and lies in the opposite
+column space, since contractions against its orthogonal
+complement commute with the data operators. In this
+calculation the row equations of the current mesh involve
+only its own pure fields. Thus even an $e$ created on an
+earlier mesh contributes by exactly the same rule using
+only the current mesh's opposite queries.
+
+For precision, the identification proceeds in the order
+of calls. For a fixed finite mesh, all fields at earlier
+calls have finite moments of all orders and their data
+operators satisfy $\|Bu\|_p\le C_p\|u\|_{q_p}$ for some
+finite $q_p\ge p$. At this stage constants may depend on
+the mesh. The pure Gaussian fields have bounded variances
+at each input. The moment and operator statements follow
+inductively from H\"older, the projection bounds and the
+bounded derivatives of $\phi$. The same induction
+differentiates a translation in every finite moment norm by
+Taylor's formula. In a translated noise expectation the
+likelihood ratio $e^{vN-v^2/2}$ for a shifted standard
+normal $N$ justifies the integration by parts by H\"older.
+For the data-operator statement, apply these derivative
+rules with arbitrary deterministic directions of all
+moments, increasing the input moment order at products.
+For contraction with neuron tests first use finite separated
+sums, then approximate in sufficiently high joint moment
+norms. These arguments give the claimed identification
+also on infinite-dimensional column spaces, as in the
+Gaussian signal lemma of~\cite{direct}. They show by
+induction that the marginal law of each grid is unaffected
+by earlier grids. Indeed the pure fields of each incident
+direction have, degree by degree, the centered Gaussian
+law with covariances of its own queries. The lists in
+different directions and initial coordinates are
+independent. The preceding deterministic formulas therefore
+give exactly the same joint row law through each new call
+as if the grid had been queried alone.
+
+\paragraph{Instantaneous terms and delayed terms.}
+A pure reverse field at the current time does not enter the
+current activation, so $S$ has no instantaneous contribution.
+At a given layer, suppress its index and write
+\[
+      a(t)=\phi'(z(t)),\qquad
+      c(t)=\phi''(z(t))d(t)+\phi'(z(t))^2 A_{j+1}(t) .
+\]
+Here $a(t)$ is local notation for the derivative multiplier,
+separate from the network readout. A current forward
+perturbation by $w$ changes $h(t),k(t)$ by $a(t)w,c(t)w$.
+Thus
+\[
+                     A_j(t)=\E_j c(t)\quad (j\ge2)
+\]
+in all three bands. This gives the bound on $A$ by descending
+induction using the uniform neuron RMS bound on $d$.
+The same argument gives $\|c(t,x)\|_{2,\neu}\le C$ uniformly
+in $x$. For the band $\ge2$, all off-diagonal blocks vanish.
+They vanish in the input and trained operators. If they have
+vanished so far, all earlier off-diagonal operators
+differentiate to zero in this band by the projection rules.
+Hence an impulse at an earlier time has zero later response.
+This proves the assertion by induction. We now use only
+bands $0,1$ in the sums.
+
+\subsection{Bounds independent of the grid}
+
+Fix a persistent neuron value $\omega$. Write
+$|u|_p$ for the $L^p$ norm over data and input noise at that
+value, and
+\[
+             |u|_{q,2}=\|\,\|u\|_{2,\noi}\,\|_{q,x}.
+\]
+The notation $|u|_2=|u|_{2,2}$ will be useful.
+For a block with data bound $L^q\to L^p$ of size
+$K\sqrt p$ ($q=4/3$ or $2$), application after a projection
+$P_i$ or $\widetilde P_i$ costs at most
+$C K\sqrt p\,|u|_{q,2}$ in $|\cdot|_{p,2}$. Indeed the
+projection contracts noise $\LL$, and the extension of the
+data operator to noise $\LL$ follows by Minkowski on both
+sides of the scalar estimate, since $q\le2\le p$.
+The output is constant or linear Gaussian in the noises.
+Its joint $|\cdot|_p$ is therefore at most
+$C K p\,|u|_{q,2}$.
+
+We describe a bootstrap. Suppose all blocks already computed
+satisfy \eqref{eq:bounds} with constant $K\ge1$. Require
+$K\tau\le1$. At any available row time put
+$D(t,\omega)=1+|c(t)|_4$. For $p\ge2$,
+\begin{equation}\label{eq:randomD}
+             \|D(t,\cdot)\|_{p,\pst}\le C\sqrt p
+\end{equation}
+with $C$ independent of $K$. In fact the term $R_{j+1}h_j$
+in \eqref{eq:row} has $|\cdot|_4$ bounded by $C K\tau$
+since $h_j$ is bounded. The multiplicative term is bounded,
+and the pure Gaussian part has uniformly bounded variance
+at each input. Use Minkowski for $p\ge4$ and then monotonicity.
+
+Consider an impulse at time $s$ at one layer. Use its band
+rules throughout. For a forward impulse $w$ put
+$U=\|w\|_2$, and for a reverse impulse put $U=\|w\|_{4/3}$.
+The initial changes $(H_s,K_s)=(\delta h(s),\delta k(s))$
+are $(a(s)w,c(s)w)$ or $(0,a(s)w)$ respectively. Thus
+\begin{equation}\label{eq:imp0}
+           |H_s|_2+|K_s|_{4/3,2}\le C D(s,\omega) U .
+\end{equation}
+The distinction between $S$ and $R$ in \eqref{eq:bounds}
+is what allows multiplication by $c(s)$ here.
+
+For $t>s$ divide all changes by $\Delta$. Denote the
+normalized changes to $z$ and to the delayed part of $d$
+by $Z_t,B_t$ respectively. Write $S_{tu}$ for
+$\sum_i S_{j,i}(t,u)\widetilde P_i$ and $R_{tu}$ for the
+corresponding reverse sum from $R_{j+1}$. With $H_t,K_t$
+now the normalized changes to $h,k$ we have
+\begin{align}
+ Z_t&=S_{ts}K_s+\Delta\sum_{s<u<t} S_{tu}K_u,
+       & H_t&=a(t)Z_t,\nonumber\\
+ B_t&=R_{ts}H_s+\Delta\sum_{s<u<t} R_{tu}H_u,
+       & K_t&=c(t)Z_t+a(t)B_t.                 \label{eq:imp}
+\end{align}
+The contribution to $S_{j+1}$ uses $\E_j H_t$ from a
+reverse impulse. That to $R_j$ uses $\E_j K_t$ from a
+forward impulse. In the former case only the formula for
+$Z_t$ at the current time is needed. All blocks needed
+are available by the order of calls.
+
+Put $W_t=|Z_t|_4+|B_t|_4$ when both are used.
+The block bounds at $p=4$ and \eqref{eq:imp0} give
+\[
+ W_t\le CK D(s,\omega) U+
+                 CK\Delta\sum_{s<u<t}D(u,\omega)W_u .
+\]
+Consequently
+\[
+ W_t\le CK D(s,\omega) U
+           \exp\left(CK\Delta\sum_{s<u<t}D(u,\omega)\right).
+\]
+By \eqref{eq:randomD}, Jensen applied to the time average
+in the exponent, and $K\tau\le1$, this has persistent
+$L^4$ norm at most $C K U$. Hence $|K_u|_2,|H_u|_2$
+for $u>s$ have persistent $\LL$ norms at most $C K U$.
+These estimates only use earlier times when bounding a
+new block.
+
+To close the bootstrap retain the actual current block
+constants $K_S,K_R\le K$ for $S_j(t,\cdot)$ and
+$R_{j+1}(t,\cdot)$ when used. Applying their mixed norm
+bounds to \eqref{eq:imp} gives
+\begin{align*}
+ \|Z_t\|_{L^p_x L^2_{\neu}}&\le C\sqrt p\,(K_S+K^2\tau)U,\\
+ \|B_t\|_{L^p_x L^2_{\neu}}&\le C\sqrt p\,(K_R+K^2\tau)U .
+\end{align*}
+Here one takes persistent $\LL$ of the row bounds and
+uses Minkowski to put data $L^p$ outside. Taking the
+neuron expectation of $H_t$ costs just the first bound.
+For $K_t$ the sum of the two bounds times an absolute
+constant suffices by Cauchy--Schwarz at each $x$ and the
+uniform \emph{neuron} RMS bound on $c(t,x)$. This last
+step preserves the factor $\sqrt p$.
+
+Including the trained parts, the new constant for the
+next forward block is at most $C(1+K_S+K^2\tau)$.
+For the reverse block it is at most
+$C(1+K_S+K_R+K^2\tau)$. Proceed in increasing layer
+order for the forward pass and decreasing order for
+the reverse pass. The input and readout blocks have
+absolute bounds. If $K^2\tau\le1$, these recurrences
+over the fixed number of layers require a constant
+depending only on $H,b_*$. Choose $K$ larger than
+all these bounds, then $\tau_*$ small enough.
+Induction through the grid proves \eqref{eq:bounds}.
+Finally $R_{j+1}h_j$ has joint $L^p$ norm at most
+$C p$ by the row estimates and bounded $h_j$. The
+remaining terms of $d_j$ are Gaussian or bounded.
+The moment bound implies the exponential tail in
+\eqref{eq:tail} by Markov's inequality at an order
+proportional to $L$ and Cauchy--Schwarz. This proves
+Lemma~\ref{lem:blocks}.
+\qed

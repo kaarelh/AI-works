@@ -1,0 +1,128 @@
+\section{Local signals and time scales}\label{sec:scales}
+
+For an upper site use its linear coefficients
+$w_p=s W_p^\top a_p$. We will show that the differences
+$Z(u)-w_p^\top u$ and their first partial derivatives are
+negligible on the entire local cube, even at arbitrarily large
+widths. Here a negligible error can be taken smaller than
+any prescribed power $d^{-N}$ by choosing polynomial thresholds
+appropriately. We need only finitely many such choices for fixed
+$A$. The derivative uses our stated convention at corners of the
+clip. Superscript zero denotes initialization.
+
+\paragraph{Signs.}
+With probability tending to one, at every upper level
+\begin{equation}\label{eq:init}
+          q^{-13}\le |w_{p,i}^0|\le q^{-8}
+                         \qquad(1\le i\le q).
+\end{equation}
+Indeed, conditional on $a_p^0$, the entries are centered
+Gaussians of standard deviation $s\|a_p^0\|/\sqrt q$.
+Use Gaussian norm concentration for $a_p^0$ and density and
+tail bounds over $q^2$ entries. Norms of vectors here are
+Euclidean. Write $e_{p,i}=\sgn w^0_{p,i}$. For a site $v$
+at level $p$ let
+\[
+       C_v(t)=\prod_{j=0}^{p-1} w_{j,i_j}(t),
+              \qquad y_v=(\sgn C_v(0))f_v,
+\]
+where $i_j$ is the child slot taken by the path to $v$ at
+level $j$. For the root use the empty product one.
+The notation $C_v$ uses linear coefficients, not the actual
+derivative factors. The oriented answer at each upper site
+at level $p$ is
+\begin{equation}\label{eq:oriented}
+                     y_v=\sgn\sum_i e_{p,i} y_{vi},
+\end{equation}
+where $vi$ denotes its $i$th child. The same rule holds at
+every site of the level, so the orientations are compatible
+with weight sharing.
+
+Write $X_v$ for the raw bits of the subtree. Since sibling
+subtrees are independent and balanced,
+\begin{equation}\label{eq:conditional}
+         \E[f\mid X_v]=\rho^p f_v,
+           \qquad \rho=2^{1-q}\binom{q-1}{(q-1)/2}\ge 1/q .
+\end{equation}
+The one-step correlation is the probability of a tie among
+the other $q-1$ votes. Iterate the conditional expectation.
+The inequality follows from the largest binomial coefficient.
+
+\paragraph{Analysis times.}
+A parameter block $B$ means one upper level or one bottom site,
+and $v\in B$ denotes its sites. Set
+\[
+   S_B(t)=\rho^p\sum_{v\in B}|C_v(t)|,
+   \qquad
+   \lambda_B=
+   \begin{cases}
+      \eta M_p(s^2/q) S_B(0)&(p<q),\\
+      \eta M_{\rm b}s^2 S_B(0)&(p=q).
+   \end{cases}
+\]
+In particular the root scale is $\lambda_0$ in
+Theorem~\ref{thm:main}. For an upper level
+$S_B(0)=\rho^p\prod_{j<p}\|w_j^0\|_1$, between
+$q^{-13p}$ and $q^{-7p}$. At a bottom site it lies between
+$q^{-14q}$ and $q^{-8q}$. Hence all scales are at least an
+inverse polynomial in $d$, and for all sufficiently large $q$:
+\begin{align}
+   \lambda_{\rm parent}/\lambda_{\rm child}&\le q^{-46},
+       &\lambda_B&\le d^{-35}\quad(p<q),
+       &\lambda_B&\le d^{-7}\quad(p=q).                   \label{eq:ratio}
+\end{align}
+For instance the ratio between adjacent upper levels is
+$q^{-60}/(\rho\|w_p^0\|_1)$. The larger gap at the bottom
+allows for separate bottom parameters.
+
+Give each nonroot block the deadline
+$t_B=\lceil q^4/\lambda_B\rceil$ and the root deadline $T$.
+Set $s_B$ to the latest child deadline or zero at the bottom.
+Then
+\begin{equation}\label{eq:early}
+          \lambda_B s_B\le 2q^{-42},\qquad
+          \lambda_{B'}t_B\le 2q^{-42}
+              \quad\text{for each strict ancestor block }B' .
+\end{equation}
+The ceilings cost at most one extra step.
+These deadlines concern the proof alone.
+
+\paragraph{The conditional signal.}
+Until the deadline of a block we will maintain, for every
+strict ancestor level $j$,
+\begin{equation}\label{eq:ancestor}
+                  \|w_j-w_j^0\|\le q^{-35}.
+\end{equation}
+Under the negligible approximation to $Z$ stated above, no
+ancestor then clips, since its linear coefficients have
+$\ell^1$ norm at most $2q^{-7}$. The actual derivative
+$\partial F/\partial h_v$ differs negligibly from $C_v(t)$.
+The signs of these products do not change, and
+$S_B(t)/S_B(0)=1+o(1)$ uniformly by \eqref{eq:init} and
+\eqref{eq:ancestor}.
+
+Conditional on $X_v$, replacing the preactivations of the
+ancestors by their linear versions gives
+\[
+            \E[F\mid X_v]= C_v(t) h_v + \text{negligible error}.
+\]
+The sibling terms have zero mean by oddness and independence,
+regardless of the progress of their subtrees.
+Consequently the conditional expected residual times the
+derivative arriving at $v$ equals
+\begin{equation}\label{eq:teach}
+  \E\left[(f-F)\frac{\partial F}{\partial h_v}\,\middle|\,
+                                                   X_v\right]
+     =\rho^p |C_v(t)| y_v-C_v(t)^2 h_v
+                           +\text{negligible error}.
+\end{equation}
+The formula is exact at the root. Define
+\begin{equation}\label{eq:mu}
+     \mu_B(t)=\frac{\sum_{v\in B}C_v(t)^2}{S_B(t)} .
+\end{equation}
+This is one at the root. For $p\ge1$ it is at most
+$(2q^{-8}/\rho)^p\le 1/10$.
+Once the children send their oriented signs, all sites in a
+shared block have the same law of local inputs and the same
+rule \eqref{eq:oriented}. Adding \eqref{eq:teach} in the
+gradient thus gives a single gate learning problem.

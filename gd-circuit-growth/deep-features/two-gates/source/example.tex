@@ -1,0 +1,221 @@
+\section{How a majority reveals a hidden block}\label{sec:example}
+
+Write $f=A+J$ with $A$ the first line of \eqref{eq:switch},
+extended by zero, and $J$ the second, also extended by zero. Under
+simultaneous sign reversal $A$ is odd and $J$ is even. Thus for
+almost every $W$ we have
+\[
+       \E_Y A(Y)Y\1_{\{W^\top Y>0\}}=\frac12\E_Y A(Y)Y .
+\]
+With $p=\Pp(R=1)$, a calculation of the bit correlations gives
+\[
+ \E A(X)X=\theta u,\qquad
+ \theta=\frac{k-1}{2k}p,\qquad
+ S(x)=u^\top x=R+\lambda(c_1+c_2),\quad
+ \lambda=\frac{2k}{k-1}.
+\]
+Indeed the correlation of a control is $p$. A bit of $U$ contributes
+half the probability that the other $k-1$ bits sum to $-2$.
+The three possible shifts of $R$ are $0,\pm(4+4/(k-1))$.
+For large $k$ the value of $S$ determines $R$ and $c_1+c_2$,
+distinct values are separated by at least $4/(k-1)$, and
+$|S|\ge1/2$.
+
+\subsection{What the first gradient sees}
+
+For each subset $D$ of $j$ coordinates the random variable
+$\langle \chi_D,\1_{\{W^\top Y>0\}}\rangle$, with inner product
+in $Y$, has second moment at most $1/\binom dj$. Permutation
+invariance gives the same second moment for all such subsets,
+and the sum is at most one by Parseval. The Fourier support of
+$J(Y)Y_i$ has at most $2^{k+1}$ subsets with sizes between $k$
+and $2k+3$. In fact $r$ has mean zero, and the control mask is
+$(1-c_1c_2)/2$. By Cauchy--Schwarz,
+\begin{equation}\label{eq:invisible}
+   \E_W\|v_f(W)-v_A(W)\|^2
+   \le \frac{\ell^2 d\,2^{k+1}}{2\binom{3k+2}{k-1}}
+   \le \exp(-\Omega(k)).
+\end{equation}
+The same estimate holds for correlations of $J$ with
+$\relu(W^\top Y)$, by the same permutation argument and the
+bound $\E_{W,Y}\relu(W^\top Y)^2\le1$.
+
+Put $L=\ell\theta/(2\sqrt2)$. Stirling's formula gives $4\le L\le100$
+for large $k$. It follows from \eqref{eq:invisible} and the Lipschitz
+property of $\relu$ that we can replace $H_f$ by
+\[
+                H_A(x)=\relu(W^\top x + L Z S(x))
+\]
+at a cost $\exp(-\Omega(k))$ in RMS over the random neuron, uniformly
+in $x$. Hence $g_f$ is within $\exp(-\Omega(k))$ uniformly of
+\begin{equation}\label{eq:simple}
+   g(x)=g_A(x)+g_J(x),\qquad
+   g_Q(x)=\E_Y Q(Y)\,\E_{W,Z} H_A(x)H_A(Y),\quad Q=A,J .
+\end{equation}
+The label in the \emph{second} correlation still includes $J$.
+Here $g_J$ denotes its contribution with the representation
+$H_A$ held fixed.
+
+For fixed $W,Z$ the odd part of $H_A$ is the linear form
+$(W+LZu)^\top x/2$. Pairing opposite points and then averaging
+the Gaussian weights gives
+\begin{equation}\label{eq:base}
+          g_A(x)=\frac{\theta}{4}
+                \left(d^{-1}+L^2\|u\|^2\right) S(x).
+\end{equation}
+This gives separation of order at least $k^{-1/2}$ between
+different values of $S$. The remaining question is what
+$g_J$ does for \emph{fixed} $S$.
+
+\subsection{The second gradient}
+
+The function $g_J$ depends only on $S$ and $T$. Indeed the
+kernel is invariant under simultaneous permutations within the
+blocks, interchange of the controls and simultaneous changes
+of irrelevant bits in the two arguments. The label is invariant
+under each of these input transformations. Moreover $g_J$ is
+odd in $T$, by simultaneous reversal of the $V$ bits in both
+arguments.
+
+\begin{lemma}[Resolving the second sum]\label{lem:resolve}
+For every fixed $S$ the function $T\mapsto g_J(S,T)$ is strictly
+monotone. The absolute difference between consecutive levels is
+bounded above and below by positive constants times $k^{-3}$,
+uniformly for large odd $k$.
+\end{lemma}
+
+\begin{proof}
+For $s=S(x)$, $t=S(y)$ and $r_0=x^\top y/d$, write the kernel as
+\[
+ \kappa_{s,t}(r_0)=
+  \E\,\relu(P+LZs)\relu(Q+LZt)
+\]
+where $P,Q$ are standard normal with correlation $r_0$, independent
+of $Z$. Primes below denote derivatives in $r_0$. Conditional
+on $Z$, differentiating in correlation amounts to differentiating
+once in each Gaussian coordinate. This follows by integration by
+parts from $\partial_{r_0}\varphi_{r_0}=\partial_P\partial_Q
+\varphi_{r_0}$ for the bivariate Gaussian density. In particular
+$\kappa'$ is a probability of two positive signs and $\kappa''$
+is the average of $\varphi_{r_0}(-LZs,-LZt)$. Thus
+\begin{align}
+  \kappa'_{s,t}(0)
+       &=\frac14+\frac{1}{2\pi}\arcsin
+       \frac{L^2 s t}{\sqrt{1+L^2s^2}\sqrt{1+L^2t^2}},
+                  \label{eq:arcsin}\\
+  \kappa''_{s,t}(0)
+       &=\frac{1}{2\pi\sqrt{1+L^2(s^2+t^2)}} .\label{eq:d2}
+\end{align}
+The first identity is the angle formula for two Gaussian signs,
+obtained by measuring the intersecting semicircles in their
+two-dimensional span. For $|r_0|\le1/2$ the derivatives of
+$\kappa'$ through order five are bounded by absolute constants
+uniformly in $s,t$. The relevant density derivatives are bounded
+by a polynomial times a decaying Gaussian. Therefore the fourth
+order Taylor expansion of $\kappa'$ at zero has remainder
+$O(|r_0|^5)$ on the whole interval $(-1,1)$, by boundedness of
+$\kappa'$ on the rest of the interval.
+
+Fix a bit $i\in V$ and all other coordinates of $x$. Write
+$\partial_i g_J$ for half its difference between $x_i=1$ and
+$x_i=-1$. Average $Y$ conditionally on unequal controls and use
+an extra independent uniform $v$ in $[-1,1]$. Since $t=R(Y)$
+under this conditioning,
+\begin{align}
+  \partial_i g_J(x)
+  &=\frac1{2d}\E\left[
+     \chi_U(Y) r(Y_V)Y_i
+      \kappa'_{s,t}\left(\frac{vY_i+\sum_{j\ne i} x_jY_j}{d}\right)
+                                        \right]. \label{eq:diff}
+\end{align}
+This follows by the fundamental theorem of calculus, with the
+endpoints obtained by continuity. The leading term inside the
+factor $1/(2d)$ is
+\begin{equation}\label{eq:lead}
+       \nu\, D_s,\qquad
+       \nu=\E r(Y_V)Y_i=-4(-1)^{(k-1)/2}p/k,\qquad
+       D_s=\E_{Y_U}\chi_U(Y)\kappa'_{s,t}(0).
+\end{equation}
+Indeed $r$ changes parity only at $T=\pm1$, where the conditional
+bit mean is $\pm1/k$.
+
+We claim $|D_s|\asymp k^{-1/2}$ with constants uniform in $s$.
+For $t>0$ the absolute arcsine in \eqref{eq:arcsin} increases
+to $a_s=\arctan(L|s|)$ and differs from it by at most $1/(Lt)$.
+For the latter inequality, set $b=L|s|/\sqrt{1+L^2 s^2}$,
+$c=Lt/\sqrt{1+L^2t^2}$. Then
+$\arcsin b-\arcsin(bc)$ increases with $b\in[0,1]$ to
+$\arccos c$. As $t=1,3,\ldots$ grows, the sign of $\chi_U$
+alternates while both the mass and this nonnegative difference
+decrease. Replacing the arcsine by
+$\sgn(st)a_s$ in its expectation against $\chi_U$ costs at most
+$2p/L$ by the alternating sum bound. The new expectation has
+absolute value $a_s|\tau|$, where the binomial identity
+$\sum_{j=0}^h(-1)^j\binom kj=(-1)^h\binom{k-1}h$ gives
+\[
+      \tau=\E\chi_U(Y)\sgn(t)
+        =(-1)^{(k-1)/2}\binom{k-1}{(k-1)/2}2^{1-k},
+        \qquad |\tau|=\frac{k+1}{k}p .
+\]
+Since $a_s\ge\arctan 2$ and $2/L\le1/2$, the claim follows.
+
+We detail why the errors after \eqref{eq:lead} are smaller
+than $|\nu D_s|\asymp k^{-2}$. In the term linear in the
+Taylor argument, $V$ contributes zero by parity and the
+controls and irrelevant bits have zero conditional mean.
+The contribution from $U$ is at most
+\[
+  \frac{|\nu|}{d}\frac{|R(x)|}{k}\,
+         \E |t|\kappa''_{s,t}(0)\le C|\nu|/d
+\]
+by \eqref{eq:d2} and conditional exchangeability.
+
+For degrees two through four we use a moment estimate. If
+$|b_j|\le1$ and $0\le a\le4$, then
+\begin{equation}\label{eq:moment}
+ \left|\E_{Y_V} r(Y_V)Y_i
+       \left(\sum_{j\in V} b_jY_j\right)^a\right|
+          \le C k^{a/2-3/2}.
+\end{equation}
+In fact the correlation of $r$ with any product of $h\le5$ bits
+is zero for even $h$, and $O(k^{-1-h/2})$ for odd $h$.
+For odd $h$ only the two modified levels contribute. On $T=1$
+the mean of a product of $h$ distinct bits is the coefficient
+of $z^h$ in $(1+z)(1-z^2)^{(k-1)/2}$ divided by $\binom kh$.
+It is $O(k^{-(h+1)/2})$, and the mass of this level is $p$.
+The level $-1$ gives the same bound. In the expansion in
+\eqref{eq:moment}, at most $C k^{(a+h-1)/2}$ ordered tuples
+leave $h$ bits after cancellation including the fixed $Y_i$.
+To see this, pair equal indices among the $a+1$ positions
+and choose the remaining singletons, counting the prescribed
+index $i$ only once and giving it no free choice. This proves
+\eqref{eq:moment}.
+
+For a Taylor term of degree $j=2,3,4$, expand the power into
+$V$ and non-$V$ contributions. The absolute moments of order
+$h\le 5$ of the non-$V$ sum are $O(d^{h/2})$ by the usual
+independent sign bound, with the two controls contributing
+at most two even after conditioning. This bound follows, for
+example, by expanding the sixth moment and using H\"older.
+Use \eqref{eq:moment} first, conditionally on all other variables,
+and then the uniform bound on the Taylor coefficients. The
+result is $O(k^{-3/2}d^{-j/2})$. Finally the fifth order
+remainder contributes $O(d^{-5/2})$ by the same absolute
+moment bound. All these errors are $O(k^{-5/2})$. Consequently
+\[
+       \partial_i g_J(x)=\frac{1}{2d}
+                   \big(\nu D_s+O(k^{-5/2})\big).
+\]
+Both the sign and the order of magnitude are uniform in the
+remaining $V$ bits at fixed $S$. This proves the lemma.
+\end{proof}
+
+Since $g_J$ is odd in $T$, the upper bound in
+Lemma~\ref{lem:resolve} gives $|g_J|\le C k^{-2}$.
+Different $S$ therefore remain separated by order at least
+$k^{-1/2}$ in \eqref{eq:simple}, and different $T$ at fixed $S$
+by at least a constant times $k^{-3}$. The true score $g_f$ differs
+by exponentially little. On every cell of fixed $S,T$ the label is
+constant, as $R$, the equality of the controls and both parities
+are determined. This proves the positive assertion of
+Theorem~\ref{thm:example} by Theorem~\ref{thm:criterion}.

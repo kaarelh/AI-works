@@ -1,0 +1,79 @@
+\section{A lower bound on fitting the initial features}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+We first record a symmetry of the architecture.
+Independently at each level permute the $q$ child
+slots and choose an input sign for each slot.
+Use these same choices at all sites of the level.
+As an operation on the raw bits, permute their paths
+accordingly and multiply each bit by the product
+of signs along its path. This operation on functions
+preserves the distribution of the initial predictor
+and derivative span, since it can be absorbed into
+signed permutations of the $U_{j,1,i}$ by oddness.
+For derivatives use the chain rule and invertibility
+of the reparametrization.
+
+We bound the uncentered second moment in Fourier
+coordinates of the teacher under a uniform random transformation
+of this kind. Fourier coordinates use the orthonormal basis
+of products of subsets of the bits. For each subset record,
+at every level, the vector of parities of its leaf counts in
+the $q$ slots at that level. Averaging over the random
+signs gives zero in any cross term between subsets
+whose records differ. Thus the second moment is block
+diagonal, with each block's norm at most its trace.
+
+The squared Fourier coefficients of the original teacher
+give a probability law on subsets. To draw from it,
+start at the root and independently at each reached
+node draw the child set according to the squared
+Fourier coefficients of the local gate. Continue
+with precisely those children. This rule follows by
+expanding the gate in products of child outputs.
+Every reached node contributes an odd number of
+leaves, so the set of reached children is determined
+by the chosen leaves and distinct expansions do
+not interfere. The trace of a block above is the
+probability of the associated record in this process
+with the extra random slot permutations.
+
+At level $j$ conditional on all higher choices, an odd
+number of parents are reached. The parity vector
+is the sum modulo two of their independently selected
+child sets, with a common random permutation.
+If the local Fourier law is nondeterministic,
+its largest atom is at most $\rho'<1$ uniformly
+by finiteness of the gate list. Convolution with
+other independent sets and random permutation
+cannot increase that bound. If the law at $j\ge2$
+is deterministic, \eqref{eq:odd} forces a signed
+dictator, so the parity vector is a uniform singleton.
+Thus any complete record has probability at most
+$\rho^{L-1}$ with $\rho=\max(\rho',1/q)<1$, allowing
+an arbitrary first gate.
+
+For any fixed subspace of dimension $p$ the expected
+squared length of the projection of the transformed
+teacher is therefore at most $p\rho^{L-1}$ by tracing
+the second moment against that projection.
+By invariance the expected projection of the original
+teacher on the random initial span has the same bound
+with $p\le C L m^2$ by parameter counting.
+For $m\le d^{b_q}$ and sufficiently small $b_q>0$
+this tends to zero. Markov's inequality proves the
+claim since the teacher has squared norm one.
+\end{proof}
+
+\paragraph{Scope.}
+The teacher can use any odd local rule at the bottom,
+and any odd rule with a nonzero individual correlation
+higher up. If an upper rule is pure parity on more
+than one bit, the linear transmission term through
+that block vanishes. The argument leaves open what
+higher-order signals can then teach the network.
+It also relies on known spatial groups and shared
+filters. The training schedule selects a block at
+each step, without selecting a rule at that block.
+Whether conventional uniform rates produce the same
+sequence of learned computations is open.

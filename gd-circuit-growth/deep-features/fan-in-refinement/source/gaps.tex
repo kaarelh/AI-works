@@ -1,0 +1,179 @@
+\section{Fresh distinctions in every layer}\label{sec:gaps}
+
+We prove Proposition~\ref{prop:reference} in the observation
+order of Section~\ref{sec:gaussian}.
+
+\paragraph{The extra calculation.}
+At $\seed$, $\rms{K_{L,\seed}}$ is bounded below by a constant
+since $d_L\ge\lambda$ and $\rms{a^0}$ is bounded below.
+Descend the layers by the transpose estimate with known masks.
+Each edge has no earlier transpose query, so all these single
+columns have RMS bounded below by a constant.
+
+\paragraph{The first two codes.}
+At the last transpose batch of $\seed$,
+$g_{1,\seed}$ consists of a known component in
+$\spa(h_{1,\seed})$ and an isotropic Gaussian of standard
+deviation $\rms{K_{2,\seed}}$ projected off this span.
+The known component has negligible RMS by the rank estimate
+in Lemma~\ref{lem:star}, using just the one forward column.
+The same is true of the removed Gaussian projection.
+Hence at least $m/4$ rows have each sign with high probability,
+by the Gaussian density bound and concentration before these
+two small perturbations.
+
+The first two preactivations are $\pm u$ with
+$u=\mu D_{1,\seed}g_{1,\seed}$.
+They satisfy the small-band estimate above with fresh
+standard deviations at least an inverse polynomial.
+On both the positive and the negative rows, $u$ has RMS
+distance at least $c\mu$ from the earlier span, restricted
+to those rows. This follows by the subset estimate in
+Section~\ref{sec:gaussian} for the transpose column, taking
+the earlier subspace to be $D_{1,\seed}^{-1}\spa(h_{1,\seed})$
+before applying the mask. For coefficients $\xi,\xi'$,
+\[
+              \xi\phi(u)+\xi'\phi(-u)
+   =\begin{cases}
+         (\xi-\lambda\xi')u& (u\ge0),\\
+         (\lambda\xi-\xi')u& (u<0).
+     \end{cases}
+\]
+At least one scalar factor has magnitude at least
+$c_\lambda\sqrt{\xi^2+(\xi')^2}$ since $\lambda<1$.
+This gives the full required distance for the first layer.
+
+\paragraph{Propagation in the forward direction.}
+Whenever a layer has the stated distances for single columns
+and pairs from its old span, the projected-query condition
+of Section~\ref{sec:gaussian} holds for these sublists in
+the next layer. That section yields the small bands and the
+distances after activation from the next layer's old span.
+Thus the assertions propagate through every forward batch.
+In particular the coordinates $v_{L,t,C}$ at positive times
+have norms bounded below by inverse polynomials, and each
+has inverse-polynomial Euclidean distance from the line of
+any other such point through the present time. For points
+at different times this follows first for the later point
+relative to the earlier one. The reverse follows by comparing
+their norms, since both distances are the corresponding
+norms times the sine of the angle.
+
+\subsection{Many backward directions at the top}
+
+Here a joint estimate at all times so far is needed.
+In \eqref{eq:memory} at $j=L$ every earlier $K$ column
+has entries equal to $a_i^0$ times a slope in $[\lambda,1]$.
+By induction its earlier Gram has an inverse-polynomial
+lower bound, so the correction in each row is at most a
+polynomial times $|a_i^0|$. For a generic row write
+$\gamma$ for its row of $\Gamma_L$, $a$ for its initial
+readout coordinate, and $\beta$ for its initial bias.
+Before observations these are independent standard normals
+with the indicated vector dimension. The extra mask is the
+smooth function $d_L(\beta+\gamma^\top v_{L,\seed})$.
+
+We show the Gram lower bounds for the $K_L$ columns up
+to the current time including $\seed$, and separately
+for the $h_L$ columns up to that time excluding $\seed$.
+Write $v_i$ for the list of positive-time coordinates in
+this paragraph. For a unit coefficient vector on such a list
+some coefficient $c_l$ has inverse-polynomial magnitude.
+In the $K_L$ test a coefficient $c_\seed$ is allowed too.
+If the positive-time coefficient vector has sufficiently
+small inverse-polynomial norm, the $\seed$ column alone
+gives the bound by the triangle inequality and the RMS
+bounds of the other columns. Otherwise choose $l$ with
+$|c_l|$ at least the resulting inverse polynomial.
+
+Consider first a standard normal row with the vectors and
+coefficients held fixed. Write $\gamma=y e+\gamma_\perp$
+where $e=v_l/\|v_l\|$, and $y$ is a standard normal
+independent of $\gamma_\perp$. With probability at least
+$3/4$ all $|\gamma_\perp^\top v_i|$ for $i\ne l$ exceed
+some inverse polynomial $u$, by the distances from lines,
+Gaussian density and a union bound. Choose an inverse
+polynomial $w>0$ sufficiently small. For $|y|\le2w$ all
+those projections retain their signs with margins $u/2$.
+
+For the backward test consider
+\[
+       c_\seed d_L(\beta+\gamma^\top v_{L,\seed})
+                         +\sum_i c_i\phi'(\gamma^\top v_i).
+\]
+As $y$ crosses zero this has a jump of magnitude
+$(1-\lambda)|c_l|$. The smooth term varies on $[-2w,2w]$
+by less than a quarter of this jump for sufficiently small
+$w$. Thus on at least one of $[w,2w],[-2w,-w]$ the
+absolute value is bounded below by an inverse polynomial.
+For the forward test $\sum_i c_i\phi(\gamma^\top v_i)$
+the slopes on these intervals differ by
+$(1-\lambda)c_l\|v_l\|$, so on at least half of one
+interval the expression has inverse-polynomial magnitude.
+Indeed an affine function of slope of magnitude $s$ is
+below $sw/4$ in absolute value on length at most $w/2$.
+
+Both tests retain inverse-polynomial margins on every
+positive-time projection. Now require $a\in[\theta,2\theta]$
+for a sufficiently small inverse polynomial $\theta$.
+The bounded corrections from \eqref{eq:memory} cannot change
+the signs, and can alter the forward combination by less than
+half its tested size by Lipschitz continuity. For the backward
+test multiplication by $a$ costs only a polynomial. Each test
+has inverse-polynomial probability.
+
+These bounds on test frequencies hold empirically even with
+adaptive coefficients and points. To justify uniformity, use
+just the uncorrected tests, including the margins and the
+interval for $a$. Restrict row norms to a sufficiently large
+polynomial, by Gaussian moments. On these rows perturbations
+of inverse-polynomial size in parameters preserve the margins
+and conclusions with constant slack, by linearity, fixed signs
+and the Lipschitz bound on $d_L$. Cover the admissible parameter
+set by nets with centers in that set and sufficiently fine
+inverse-polynomial mesh. Their log cardinality is polynomial
+by the polynomial dimension and norm bounds. Use independent
+row concentration at the centers with stronger margins,
+then transfer to all nearby parameters. The deterministic
+bounds on corrections hold for the actual arrays and use
+only the observed past Gram bounds and global norms. We
+therefore have an inverse-polynomial fraction of successful
+rows for every unit combination. This proves both Gram bounds.
+
+\subsection{Returning down the layers}
+
+The joint top Gram bound implies the projected-query condition
+for the entire current transpose batch, since projection off
+the old span amounts to minimizing over old coefficients.
+Apply the known-mask transpose estimate of
+Section~\ref{sec:gaussian}. At each lower layer it gives
+the full Gram bound for all $K$ columns through this time.
+Continue down to layer one.
+
+We detail how the last such batch creates the next
+first-layer codes in \eqref{eq:bottom}, when $t<N$.
+Before the last batch all $D_{1,t,C}$ and all of the old
+preactivations are known. For a unit combination of two new
+preactivations at distinct new parts, the fresh term before
+projection in row $i$ has the form
+\[
+ \sum_C \big(\xi q_{t,C}(x)+\xi' q_{t,C}(x')\big)
+                              (D_{1,t,C})_{ii}Z_{i,C}
+\]
+where the rows of $Z$ are independent Gaussians with covariance
+bounded below by an inverse polynomial times the identity.
+This is the fresh term of the transpose batch on edge two.
+Every such combination has row variances bounded below by an
+inverse polynomial by \eqref{eq:sums} and the two-list estimate.
+The same holds for a single preactivation.
+For distances on all subsets of at least $m/4$ rows, include
+the known mean columns, old preactivations and the masked
+copies of the removed subspace in the comparison subspace
+with the old activations. Its dimension is polynomial.
+Apply the same compressed Gaussian, subset and two-dimensional
+net argument of Section~\ref{sec:gaussian}. Restricting to
+the most common slope pair again proves the desired distance
+after $\phi$. The small bands follow from the same fresh
+variance bound. This completes the induction and proves
+Proposition~\ref{prop:reference}.
+\qed

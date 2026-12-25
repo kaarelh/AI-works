@@ -1,0 +1,106 @@
+\section{Why the simpler predictors fail}
+
+\subsection{A product with many orthogonal sections}
+
+Partition the inputs into the payload coordinates
+$(x_1,x_3)$ of each switch, denoted by $A$, and every
+other coordinate, denoted by $B$. Fixing $B$ makes $P_*$
+a signed bit product on $A$. Its support is uniform among
+$2^k$ different subsets, one selected bit from each block.
+Each support gives a different member of an orthonormal
+family on $A$. Thus for any unit function $v(A)$,
+\begin{equation}\label{eq:orth}
+   \E_B|\E_A v(A) P_*(A,B)|^2\le 2^{-k}.
+\end{equation}
+
+A ridge threshold compares a number depending on $A$ to
+one depending on $B$. Order the $2^{2k}$ points of $A$
+by that number, reversing the order if needed. For each
+$B$ its section is a prefix. Write each prefix as a
+disjoint union of at most one dyadic interval at each
+of the $2k+1$ scales of this list. At one fixed scale,
+\[
+ \left|\E_B\sum_I \one_{\{I\ {\rm used}\}}
+                       \E_A\one_I P_*\right|
+ \le \left(\sum_I\E_B|\E_A\one_I P_*|^2\right)^{1/2}
+ \le 2^{-k/2}.
+\]
+We used Cauchy--Schwarz and \eqref{eq:orth}, since the
+indicators at that scale have squared norms summing to
+one. Thus a threshold has absolute correlation at most
+$(2k+1)2^{-k/2}$. Any univariate function on finitely
+many ordered arguments is its initial value plus a sum
+of thresholds with coefficient sum in absolute value
+equal to its variation. Constants are orthogonal to $P_*$.
+It follows that
+\begin{equation}\label{eq:ridge}
+  \|f-h\|_2\ge \langle P_*,f-h\rangle
+        \ge 1-O(1/p)-(2k+1)2^{-k/2}V(h).
+\end{equation}
+Here we used the estimate on the changed fraction proved
+just below. This proves part 2 of Theorem~\ref{thm:main}.
+
+\subsection{What the initial kernel can see}
+
+Write $f=B(R)+P_*D(R)$, where $B$ is the answer on
+the marked residues and zero elsewhere, and $D$ indicates
+the unmarked residues. Put $N=k+1$. We record three facts
+about the resulting moments:
+\begin{align}
+ \mu=\E B(R)&=1/p+O(e^{-c\sqrt k}),\qquad
+          \Pr(D=0)=3/p+O(e^{-c\sqrt k}),\label{eq:mean}\\
+ b=\E[B(R)u]&=\E[B(R)z_i]\asymp 1/(p\sqrt k),\label{eq:single}\\
+ |\E[P_* D(R)\chi_J]|&\le C e^{-c\sqrt k}
+       \qquad (|J|\le k/2).\label{eq:tiny}
+\end{align}
+Here $\chi_J$ is any product of the $N$ block bits,
+including the simple pair if desired. For \eqref{eq:mean}
+use the discrete Fourier expansion of a residue indicator.
+At frequency $j$ the expectation of the exponential is
+$\cos(2\pi j/p)^N$, of magnitude at most $e^{-cN/p^2}$
+at every nonzero frequency because $p$ is odd.
+The signed part has mean zero by symmetry. For
+\eqref{eq:tiny}, at least $k/2$ factors now contribute
+$i\sin(2\pi j/p)$, again bounded away from unit magnitude
+by $c/p^2$. The sum of absolute Fourier coefficients of
+$D$ is at most four.
+
+For \eqref{eq:single} use exchangeability:
+\[
+       N b=\E[|R|\one_{\{R\equiv\pm1\pmod p\}}].
+\]
+The upper bound follows, for example, by summing
+$\Pr(R=r)\le C N^{-1/2}e^{-c r^2/N}$ over these residues
+in intervals of length $\sqrt N$. The binomial bound
+follows by Stirling or by bounding successive ratios
+from the central term. The interval $[\sqrt N,2\sqrt N]$
+contains order $\sqrt N/p$ such values of the correct
+parity, each with mass at least $c/\sqrt N$ by Stirling.
+This proves the lower bound.
+
+A kernel $K(x^\top y)$ is diagonal on bit products with
+one eigenvalue $\lambda_j$ per degree by the sign-flip and
+permutation symmetries. If $|K|\le L$, its normalized
+Hilbert--Schmidt norm is at most $L$, so that
+$|\lambda_j|\le L/\sqrt{\binom d j}$.
+A product of $j$ distinct block bits lies entirely in raw
+degree $2j$ by \eqref{eq:switch} and disjointness. Consequently
+the score obtained from $B$ remains symmetric in the
+block bits and is a function only of $R$.
+
+The score from $P_*D$ has RMS smaller than every inverse
+polynomial when $L$ is polynomial. For block degrees
+$j\le\lfloor k^{1/4}\rfloor$ this follows from
+\eqref{eq:tiny} and the count $\exp(O(k^{1/4}\log k))$.
+At all larger degrees through $k+1$ use the eigenvalue
+bound, since $2j$ never exceeds $d/2+1$. Even a polynomial
+number of scores followed by a polynomially Lipschitz
+function therefore agrees in RMS up to $o(1)$ with a
+function of $R$. But
+\[
+    \E[P_*\mid R]=(-1)^{(N-R)/2}R/N,
+\]
+since $P_*$ is the product of all $N$ signs times $u$.
+The conditional mean of $f$ has RMS $o(1)$ by
+\eqref{eq:mean} and $\E R^2=N$. Orthogonal projection
+proves part 3 of Theorem~\ref{thm:main}.

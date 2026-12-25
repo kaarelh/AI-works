@@ -1,0 +1,138 @@
+\section{Iterating a gate down a tree}
+
+Fix an odd Boolean function $g$ of $q\ge2$ bits. Here odd means
+$g(-x)=-g(x)$. Put independent fair bits at the $d=q^L$ leaves
+of a complete $q$-ary tree of height $L$. At every internal node
+define the teacher feature
+\[
+ f_v=g(s_{v1}f_1,\ldots,s_{vq}f_q),\qquad s_{vj}\in\{-1,1\},
+\]
+where the subscripts on the right denote its children, whose
+features start with the raw input bits. All signs can be different
+and unknown. The label is $Y=f_r$. The network receives the graph
+and a lower bound on the separation, with no specification of $g$
+or the signs.
+
+For independent fair bits $U$, use
+\[
+ b_j=\E[g(U)U_j],\qquad B=\sum_j b_j^2 .
+\]
+Suppose $b\cdot u$ has no ties on the cube, and put
+$h(u)=\sgn(b\cdot u)$. Thus $h$ is the sign of the linear
+Fourier part of $g$.
+
+\begin{theorem}[A test on one truth table]\label{thm:tree}
+There is $c_g>0$, which can be taken at most one, such that the
+population circuit has separation $\gamma=c_g^L$ at every depth
+and for every choice of signs. With the probability and resources
+of Theorem~\ref{thm:main} the following conclusions hold.
+\begin{enumerate}
+ \item If $h=g$, after $L$ steps the prediction is correct on the
+ whole cube. Every node that influences the label has learned its
+ teacher feature up to a sign.
+ \item If $h\ne g$, for some $0\le\kappa<1$ depending only on $g$,
+ the prediction after $L$ steps either has magnitude at most $\xi$
+ everywhere or has absolute label correlation at most $\kappa^L$.
+ Test MSE is at least $1-o(1)$ at every step through $H$ as
+ $L\to\infty$.
+\end{enumerate}
+In particular one can take $H=L$ and use polynomial resources in
+$d$. For fixed $q$ a common $c_g$ works for all gates passing
+the no-tie assumption, by finiteness.
+\end{theorem}
+
+\begin{proof}
+Write $p_v$ for the tree feature computed with $h$ in place of $g$
+and all signs unchanged. Both $g$ and $h$ are odd, so both
+features are fair signs under uniform inputs. At height $\ell$
+let $\rho_\ell=\E[f_v p_v]$. With Walsh coefficients defined by
+$\widehat g(S)=\E[g(U)\prod_{j\in S}U_j]$, we have
+\begin{equation}\label{eq:map}
+ \rho_0=1,\qquad \rho_{\ell+1}=Q(\rho_\ell),\qquad
+ Q(t)=\sum_{S\ne\varnothing}
+          \widehat g(S)\widehat h(S)t^{|S|}.
+\end{equation}
+The child pairs are independent across branches. In the two
+Fourier expansions, a coordinate present on just one side has
+expectation zero, and a common coordinate contributes the
+correlation, with the two edge signs cancelling.
+
+If $h=g$, all the correlations equal one. Otherwise put $\kappa$
+equal to the larger of the sum of the positive products
+$\widehat g(S)\widehat h(S)$ and the absolute sum of the negative
+ones. Cauchy--Schwarz and Parseval imply $\kappa\le1$. Equality
+requires $h=g$ or $h=-g$. The second is impossible since
+\[
+ Q'(0)=\sum_j b_j\widehat h(\{j\})=\E|b\cdot U|>0,
+\]
+whereas $h=-g$ would give $-B$. Thus $\kappa<1$. Only odd
+degrees occur, so $|Q(t)|\le\kappa |t|$ for $|t|\le1$.
+This proves $|\rho_\ell|\le\kappa^\ell$. Moreover there is a
+constant $a>0$, at most one, such that whenever
+$\rho_{\ell+1}\ne0$ we have $|\rho_{\ell+1}|\ge a|\rho_\ell|$.
+Indeed the derivative at zero gives this bound on a neighborhood
+of zero, and there are only finitely many earlier nonzero ratios
+along the orbit. For $h=g$ take $a=1$.
+
+For each node define $A_r=1$ and recursively $A_j=A_v s_{vj} b_j$
+for its $j$th child. Conditioning on the entire subtree at $v$
+gives
+\begin{equation}\label{eq:conditional}
+                 \E[Y\mid X_{\rm subtree\ at\ } v]=A_v f_v.
+\end{equation}
+To see this, average over independent siblings at each parent.
+For a single fair argument $U_j$ the conditional expectation
+of $g(U)$ is $b_j U_j$.
+
+We claim that until a zero correlation is encountered, the circuit
+score at a node of height $\ell\ge1$ is
+\begin{equation}\label{eq:parent}
+  S_v=A_v\rho_{\ell-1}\sum_{j=1}^q b_j s_{vj}p_j.
+\end{equation}
+For raw inputs this follows from \eqref{eq:conditional}. By
+induction each child with nonzero $A_j$ has message $\pm p_j$.
+The sign cancels between the message and its weight in
+\eqref{eq:rule}. The contribution is $A_j\rho_{\ell-1}p_j$ by
+\eqref{eq:conditional}. A child with $A_j=0$ contributes zero
+regardless of its message. This proves the claim. If
+$\rho_{\ell-1}=0$ at the first such occurrence, all weights at
+level $\ell$ vanish, and the higher levels are silent too.
+
+Let $b_*$ be the smallest nonzero $|b_j|$ and
+$s_*=\min_u|b\cdot u|>0$. Whenever \eqref{eq:parent} is active,
+its magnitude is at least $b_*^{L-\ell}a^{\ell-1}s_*$. Otherwise
+the weight vector is zero. Taking $c_g=\min(1,b_*,a,s_*)$
+proves separation. For an active root the answer is
+$\sgn(\rho_{L-1})p_r$. In the case $h=g$, a child ignored because
+$b_j=0$ has no effect on $h$ and hence no effect on $g$. Thus all
+nodes influencing the label are recovered up to sign. In the other
+case the active root has MSE at least $2-2\kappa^L$. Combine with
+the waiting and silent bounds from Theorem~\ref{thm:main}.
+\end{proof}
+
+\paragraph{What the earlier layers can explain.}
+For each $0\le j<L$, even after arbitrary changes to all weights in
+the first $j$ levels, a linear combination of their local features,
+input bits and a constant has test MSE at least
+\begin{equation}\label{eq:linear}
+                         1-B^{L-j}.
+\end{equation}
+In fact allow an arbitrary additive function of the disjoint
+height-$j$ subtrees, one summand per subtree. The centered summands
+belong to orthogonal spaces by independence. The projection of the
+label onto each is $A_v f_v$ by \eqref{eq:conditional}. Summing
+$A_v^2$ over all subtrees at this height gives $B^{L-j}$ by the
+recursion for $A$. This proves \eqref{eq:linear}. It also proves the
+same bound with $j=1$ for the entire affine linearization at
+initialization when $L\ge2$, on the good initialization event.
+All messages then vanish, so $F_0$ is an additive function of the
+bottom blocks. Only the bottom weights can have nonzero derivative.
+No bound on the linearization coefficients is needed.
+
+There is a second, architecture-specific sense in which every level
+has to learn. If the rows at one level are kept at initialization,
+their small initial norms on the good rows force all transmitted
+messages there to be zero, for \emph{any} earlier weights.
+The higher nodes receive zeros, so the final score is at most $\xi$
+in magnitude whatever the other trainable weights. This constraint
+comes from thresholding and the fixed skip weights.

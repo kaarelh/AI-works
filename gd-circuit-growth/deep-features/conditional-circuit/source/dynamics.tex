@@ -1,0 +1,176 @@
+\section{From the reference process to the trained network}
+\label{sec:dynamic}
+
+We work on the event of Lemma~\ref{lem:expose}. Also bound the
+absolute values of all standardized initial Gaussian coordinates
+by $Q$; the failure probability is smaller than $Q^{-4}$ for
+large $Q$. From \eqref{eq:sample}, with failure probability at
+most $\delta/2$, each cell frequency is between half and twice
+its population probability. Moreover, in each parent cell all
+the empirical conditional averages of $Y$ and $Y X_i$ are
+within $\omega_C/(100(d+5))$ of their means, and in the last
+cells the empirical mean labels are within $\epsilon/2$ of
+their means. These assertions follow by binomial concentration,
+conditional Hoeffding and a union bound over the fixed cells.
+The last mean labels are exact on pure cells.
+
+\subsection{Why updates from earlier rounds disappear}
+
+At time $t<H$, the readout still satisfies
+$\|a-a^0\|_\infty\le 2H\sigma$ and $\|F\|_\infty\le 2Q\sigma$.
+This follows by induction because its update is
+$\sigma\E_n[(Y-F)h_H]$, where $\E_n$ denotes the empirical
+mean. We prove by induction over the rounds that the active
+masks are exactly those of the reference calculation and that
+the first $t$ hidden layers are saturated on the whole support
+with the stated final codes.
+
+For a forward pass in a given round, an unfinished layer may
+have previously changed some rows. Each changed row was
+active in one earlier query. We maintain the bound that its
+parameter change shifts its field on \emph{any} input and any
+incoming vector in $[-1,1]^m$ by at most $Q^{125}$, disjoint
+from all shifts of other rows. On such a row the new reference
+field is outside $[-Q^{140},Q^{140}]$ by the lemma, so the
+old change does not affect the output. On all other rows only
+the tiny initial input term and propagated forward errors can
+affect the field. Even the crude bound $m^2$ on the sup norm
+amplification of each initial mixing matrix, with the
+normalizing factor included, gives a discrepancy at most
+$m^{-10(H+5)}$ before clipping on unchanged rows, and the
+same bound on all hidden outputs compared to the reference.
+Indeed the starting input term is at most
+$d Q m^{-20(H+5)}$, and there are at most $H$ propagations.
+The argument is inductive in the layer: on previously changed
+rows the additional field shift is absorbed by saturation
+before passing to the next layer. The boundary gaps in the
+lemma now give the exact masks on every input in every cell.
+
+For $x\in C\in\cP_t$ let $\widetilde g_{ltC}$ be the
+backward vector computed as in \eqref{eq:back} with the actual
+readout and actual mixing matrices in units of $R$. It is
+constant over $C$ since all masks are. Every active row of
+a mixing matrix is still at initialization, and hence each
+matrix restricted to the masks in this computation is exactly
+the reference one. Thus
+\[
+ \|\widetilde g_{ltC}-g_{ltC}\|
+ \le 10^H\sqrt{2\kappa}\,2H\sigma < Q^{-170}.
+\]
+In particular the active signs agree. Vanishing derivatives
+in finished layers make all their updates zero.
+
+\subsection{The split made by an active row}
+
+At an unfinished layer $l$, an active row $i$ belongs to a
+unique query cell $C$. Its backwards derivative of the output
+with respect to the field on $C$ is
+$(\sigma/m)R^{(H-l)/2}\widetilde g_{ltC,i}$. In fact
+$U_{l+1}/\sqrt{mR}=G_{l+1}'/\sqrt\kappa$ on the rows used
+above. Taking the gradient in \eqref{eq:net}, with the rates
+in \eqref{eq:rates}, the change of field at a test input $x$
+and arbitrary incoming code $v$ due solely to these parameter
+updates is
+\begin{equation}\label{eq:split}
+ A\,\widetilde g_{ltC,i}\,
+ \E_n\left[\ind_C(X)(Y-F(X))
+ \left(\beta_l^2+\alpha_l^2\langle X_{J_l},x_{J_l}\rangle
+                  +m^{-1}h_{l-1}(X)^\top v\right)\right].
+\end{equation}
+The code term is zero at the first layer. This is also the
+formula with the bias and input variants. It gives the
+claimed $Q^{125}$ bound, since the bracket multiplying the
+residual has magnitude at most $4d+5$ and the normalized
+backward vector entries have magnitude at most $2Q^{18}$.
+A row with no active set has no update.
+
+At $l=t+1$ the incoming code is already final and unchanged
+by the simultaneous update. For $x\in C$ the normalized inner
+product in \eqref{eq:split} is one if $l>1$. The conditional
+empirical mean in the update is within $\omega_C/4$ of
+$s_C(x)$ by the sample bounds and the small output.
+The magnitude of \eqref{eq:split} is therefore at least
+\[
+                A\,Q^{-45}p_C\omega_C/8>10 .
+\]
+This overwhelms the previous field of magnitude at most one.
+On other cells the field is further than $Q^{140}$ from
+zero and its sign is unchanged. All other rows in the new
+finished layer were already saturated at that input or have
+just been treated. In particular there are no derivatives
+left in the layer. The new code is exactly the one specified
+in the reference calculation. This proves the induction.
+The margin at saturation is at least $Q^{-60}/2$, including
+unchanged saturated units near a boundary.
+
+\subsection{Fitting the leaves}
+
+After $H$ steps all hidden layers are fixed by their zero
+derivatives. Write $B$ for the matrix of final code columns
+divided by $\sqrt m$, $D$ for the diagonal matrix of empirical
+cell probabilities, $\bar y$ for the empirical means and $u$
+for the vector of predictions. The remaining updates are
+\[
+      u^+=u+\sigma^2 B^\top B D(\bar y-u).
+\]
+In the coordinates $D^{1/2}(u-\bar y)$ the error contracts:
+the eigenvalues of $D^{1/2}B^\top B D^{1/2}$ are at least
+$Q^{-1020}/(2Q)$ by Lemma~\ref{lem:expose}, and at most one
+by the trace. The starting weighted RMS is at most two. Thus
+after $\lceil Q^{1600}\rceil$ updates and forever after, the
+maximum error from $\bar y$ is at most $\epsilon/2$. The
+cell means give the stated bound by orthogonality in
+population RMS. The earlier loss bound follows from
+$\|F\|_\infty\le 2Q\sigma$. This proves Theorem~\ref{thm:main}.
+
+\subsection{Freezing any one layer}
+
+For Theorem~\ref{thm:frozen}, let $j$ be the frozen layer.
+Run the reference calculation for $H-1$ rounds. At time $t$
+the unsettled layers are those with at least $t+1$ trainable
+layers up to and including them, counting the frozen layer
+as zero. In increasing layer order, pass the cells of
+$\cP_t$ forward. Layer $j$ passes them through unchanged
+as a partition: it performs a Gaussian query and clips,
+without adding a decision. Specifically it is queried
+through time $j-1$. At time $j-1$ its incoming codes are
+final, and the resulting clipped query columns are its
+permanent codes. Thereafter it needs no queries. If it is
+the last layer, carry out this final forward pass also
+after the last round. The first \emph{trainable} layer
+that has not yet made a decision takes the new split.
+Before the lower layers are finished, the backward recursion
+goes through $j$ by \eqref{eq:back}, since its activation
+derivatives still transmit gradients to layers below it.
+All the estimates for the reference calculation remain in
+force. In detail, every query matrix still uses a subset of
+the preceding query and final codes. At the frozen layer
+one stores its last query columns only once, without
+appending any final differences. An edge on which backwards
+control is needed still uses query columns on the lower
+side, since the recursion stops at the lowest remaining
+trainable layer. The number of queries in any one layer
+does not increase.
+
+An unsaturated frozen code can vary across a cell by at most
+the negligible initial input error bounded above. Its squared
+norm divided by $m$ is within $2\kappa/m$ of one for the
+reference code. Thus the bracket in \eqref{eq:split} for
+the layer immediately above $j$ is changed on its own cell
+by at most $2/R+o(1/R)$ from the expression with intercept
+factor two. This is harmless by the margin. If $j=1$ the
+first available split uses factor two instead of one,
+as accounted for in the hypotheses. The rest of the
+saturation argument is unchanged. For $j<H$ the final
+output can therefore only depend on $\cP_{H-1}$. For
+$j=H$ the actual last layer is within $m^{-10(H+5)}$
+in sup norm of a function of this partition. During
+readout training the empirical RMS residual does not
+increase, since the empirical feature Gram operator
+multiplied by $\sigma^2$ has trace at most $\sigma^2$.
+So each readout grows by at most $2\sigma$ per step.
+Throughout the stated horizon the score differs by
+$o(Q^{-2})$ uniformly from a function on $\cP_{H-1}$.
+The distance to that space gives the asserted MSE lower
+bound. The same reasoning covers $H=1$ with no
+feature updates.

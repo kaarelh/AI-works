@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two learned features with the same shifted ReLU in both layers},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\pdf}{\varphi}
+\newcommand{\Ical}{\mathcal I}
+\title{Two learned features with the same\\shifted ReLU in both layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an example of a dense network learning two successive
+features of a Boolean function using one activation,
+$\phi(z)=(1+z)_+-1$, and one optimizer rate per step.
+The function hides two disjoint blocks of bits. On a band
+of values of the first block's sum it combines the two
+block parities with a small modification. The labels have
+no correlation with any bit of the second block.
+A first gradient step learns the first sum. A second step
+learns to distinguish values of the second sum by using
+only part of the information from the first.
+Removing the modification leaves a constant error.
+
+The network starts from independent centered Gaussian
+parameters and uses squared loss on a single sample.
+It learns to any accuracy at polynomial cost at all widths
+and sample sizes above polynomial thresholds.
+We use a carefully chosen family of labels, fixed
+layer-dependent scales, small hidden initialization and two
+large initial steps. One scalar scale is chosen to cancel
+a correlation created by the reuse of a random matrix.
+The proof includes the effect of the empirical error in
+this cancellation.
+\end{abstract}
+
+\section{A hidden second sum}
+
+There are two ways a gradient step can help a subsequent
+step. It can create a feature that predicts the label.
+It can also change \emph{which} examples contribute to
+the gradient of a parameter. We study a case where the second
+effect makes a new group of relevant bits visible. Both
+hidden layers use the same elementary activation, ReLU with
+a fixed translation in its input and output. All their
+parameters are trainable.
+
+Take independent fair signs $x\in\{-1,1\}^d$, where
+$d=3k$ for a sufficiently large odd integer $k$.
+Let $I,J$ be unknown disjoint sets of $k$ coordinates
+each. Write
+\[
+        R=\sum_{i\in I}x_i,\quad T=\sum_{j\in J}x_j,\quad
+        \chi(r)=(-1)^{(k-r)/2},\quad p_r=\Pr(R=r)
+\]
+on the odd levels $-k,-k+2,\ldots,k$. In particular
+$\chi(R)$ is the product on $I$. In the definitions of
+$R,T$ one may also negate any fixed input coordinates,
+unknown to the learner. These negations are absorbed into
+the initial Gaussian weights and preserve the gradient rule,
+so we give all calculations without them.
+
+On a band $\bb=\{r:A\le |r|\le B\}$ of odd levels with
+$A,B$ of order $\sqrt k$ the label is
+\begin{equation}\label{eq:label}
+        f(x)=\chi(R)\,h_*(T),\qquad
+        h_*(T)=\chi(T)(1-2\1_{\{|T|=1\}}).
+\end{equation}
+Elsewhere $f(x)=G(R)$ is a sign depending only on $R$.
+We put $G=0$ on the band. Roughly, $G=-1$ in the center
+and $+1$ in the tails. Section~\ref{sec:pilot} specifies
+a bounded number of exceptional levels used to set its
+moments. The band has probability tending to a strictly
+positive constant. The two reversals in $h_*$ matter
+despite changing only $O(k^{-1/2})$ of the labels.
+
+The following moments are sufficient to state the
+training rule:
+\begin{equation}\label{eq:mom}
+   \mu=\E G(R)\asymp k^{-5/4},\qquad
+   \theta=\E[G(R)R]/k=2p_1/k\asymp k^{-3/2}.
+\end{equation}
+Here and below constants in $\asymp$ are positive.
+The term in \eqref{eq:label} has zero mean conditional
+on $R$, since $h_*$ is odd. Also
+$\E[\1_{\bb}(R)\chi(R)]=0$ by oddness. Consequently
+$\E[f(x)x_i]=\theta$ on $I$ and is zero everywhere else.
+Each bit of $J$ has conditional correlation with the label,
+however, at each fixed $R$ inside the band:
+\begin{equation}\label{eq:tau}
+      \E[h_*(T)x_j]=\tau=-4\chi(1)p_1/k,\qquad j\in J.
+\end{equation}
+Indeed the original parity has zero individual correlations,
+and the contribution of a level uses its mean bit $T/k$.
+
+\subsection{Architecture and training}
+
+Let $m$ be the width and $n$ the number of examples.
+With $s_0\in[2,3]$ and $\nu\asymp k^{-9/8}$ chosen from
+$k$ alone in Section~\ref{sec:tune}, use the input
+\[
+    X(x)=(1,\sqrt\eta\, x),\qquad
+    \eta=\frac{\nu\mu}{s_0\theta}\asymp k^{-7/8},
+    \qquad K(x,y)=X(x)^\top X(y).
+\]
+Take
+\begin{equation}\label{eq:scales}
+ \lambda=m^{-1/4},\quad L=\min(m,n)^{1/100},\quad
+ \beta=d^{-40},\quad b=\beta/\lambda,\quad c_a=L/\lambda.
+\end{equation}
+For trainable arrays $W\in\R^{m\times(d+1)}$,
+$B_0\in\R^{m\times m},a_0\in\R^m$ set
+\begin{align}
+ U&=\sqrt b\,W,\qquad M=B_0/\sqrt m,\qquad
+                a=\sqrt{c_a}\,a_0,\nonumber\\
+ h(x)&=\phi(U X(x)),\qquad H(x)=\phi(Mh(x)),\qquad
+ F(x)=m^{-1}a^\top H(x).
+                                                 \label{eq:model}
+\end{align}
+
+Both hidden activations are
+$\phi(z)=\max(-1,z)$, with derivative zero at the corner.
+All parameters start as independent centered Gaussians with
+standard deviations in $U,M,a$ respectively
+$m^{-4},\lambda/\sqrt m,1$.
+
+Take a sample of $n$ independent inputs and their labels
+and use the empirical mean of $(F-f)^2/2$. Update
+$W,B_0,a_0$ by simultaneous full gradient steps on this loss
+using the rates
+\begin{equation}\label{eq:rates}
+      \frac{m s_0}{\beta\mu},\qquad \frac m\mu,\qquad
+    \text{$t$ further steps of rate }m\alpha/c_a
+    \quad(\alpha=1/100).
+\end{equation}
+The optimizer rate is the same for every entry at each
+step. The fixed scales in \eqref{eq:model} give different
+rates in the effective arrays $U,M,a$. In particular this
+is a chosen parameterization, and two steps have large
+rates. We make no monotone descent assumption.
+The learner knows the label family and $k$, including the
+levels defining $G$ and the band. Its parameters and
+hyperparameters receive no information about the hidden
+locations or input negations.
+
+\begin{theorem}\label{thm:main}
+For every $0<\eps,\delta\le1/2$ a predetermined
+$t\le\poly(d,1/\eps)$ in \eqref{eq:rates} gives test root
+mean squared error at most $\eps$ with probability at least
+$1-\delta$, at all widths and sample sizes above polynomial
+thresholds in $d,1/\eps,1/\delta$.
+
+Replace $h_*$ by pure parity $\chi$, keeping the training
+rule fixed. Then with high probability the mean squared
+error is at least $\Pr(R\in\bb)-o(1)$ at every step through
+any given polynomial horizon in $d$, at all sufficiently
+large polynomial widths and sample sizes. For either label,
+freezing either hidden matrix at initialization gives mean
+squared error at least $1-o(1)$ under the same conditions.
+\end{theorem}
+
+\subsection{What the first two steps compute}
+
+Put $s_r=s_0+\nu r$, and use $y$ for a fresh input.
+For $Z$ standard normal define
+\begin{align}
+ s(x)&=s_{R(x)}=(s_0/\mu)\E_y f(y)K(x,y),\nonumber\\
+ v(Z)&=\E_y f(y)\phi(Zs(y)),\nonumber\\
+ P(Z,x)&=\E_y f(y)K(x,y)\1_{\{1+Zs(y)>0\}}.\label{eq:features}
+\end{align}
+The first step creates a random feature of the first
+sum, $\phi(Zs(x))$. At the next step its derivative
+selects a subset of examples. Their contribution $P(Z,x)$
+to the affine score can depend on $T$, although the
+original $s(x)$ cannot. The same step updates the mixing
+matrix $M$ using $v$, the correlation of the old feature
+with the label. This produces the scalar score
+\begin{equation}\label{eq:score}
+     g(x)=\frac1\mu \E_Z v(Z)
+                       \phi\big(Z(s(x)+\gamma P(Z,x))\big),
+                 \qquad \gamma=\beta/\mu .
+\end{equation}
+The final representation will be close to the vector
+$\phi(a^0g(x))$ with $a^0$ the initial effective readout.
+The particular choice of $\nu$ enforces
+\begin{equation}\label{eq:cancel}
+                      \E_Z Z v(Z)=0.
+\end{equation}
+This prevents a large readout update from aligning with
+the direction $a^0$ of the new features.
+
+We first construct the label and prove the separation
+of its values by \eqref{eq:score}. We then justify the
+formula for finite training, including the effect of the
+random readout change.
+\input{pilot}
+\input{score}
+\input{transfer}
+\input{later}
+\input{proof}
+\end{document}

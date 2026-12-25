@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning juntas with fixed rates in a dense network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\err}{\mathcal E}
+\newcommand{\ct}{\gamma}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\D}{\mathcal D}
+\newcommand{\sg}{\mathcal S}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\HHs}{\mathcal H}
+\title{Learning juntas with fixed rates\\in a dense network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean functions of a bounded number of unknown
+bits can a wide network learn with vanishing test error?
+For two dense tanh hidden layers we give a finite procedure
+for computing the best error after a growing number of
+updates. Start with one class. In each class calculate
+the mean bit vector and the mean bit vector times the
+label. Divide the inputs according to their projections
+onto these vectors. Repeat until the partition stops
+changing. The best error is the variance left within
+the final classes.
+
+We use Gaussian fan-in initialization and gradient descent
+on squared loss on a single sample. The number of updates
+is a small constant times the iterated logarithm of the
+smallest of the dimension, width and sample-to-dimension
+ratio. These three quantities can tend to infinity at
+arbitrary relative speeds. Every layer trains at every
+step. The normalized rates use two fixed positive constants
+independent of accuracy. A fixed number of common-rate
+steps learns the distinctions in the partition. Subsequent
+updates at a smaller fixed hidden rate fit the label
+means to inverse-logarithmic accuracy. We prove a matching
+limitation for every bounded schedule through this horizon.
+\end{abstract}
+
+\section{A finite test and a growing training horizon}
+\label{sec:main}
+
+Consider a Boolean rule on $d$ independent fair signs.
+Suppose at most $k$ of the bits can affect the answer,
+for a fixed $k$. Such a function is called a junta.
+The learner knows the bound $k$. It does not know the
+locations of the bits or the truth table. It sees
+independent examples with the final answer alone.
+
+There is a useful test for whether a gradient step can
+find a new input direction. Once some distinctions between
+inputs are available, look for bit correlations with
+the label within each existing class. The next step may
+learn a direction with no initial correlation at all.
+A result for a fixed number of steps~\cite{direct} gives
+a precise version of this test. It permits the number of
+updates and the learning rates to depend on each desired
+accuracy. It leaves open whether increasing training time
+with dimension reveals more information, and whether the
+distinctions it finds can still be used when every layer
+continues training at rates fixed independently of accuracy.
+
+We address both questions for a range of growing horizons.
+The proof gives quantitative control of the distinction
+between useful features and sensitivity to irrelevant bits.
+Our main new estimate compares a finite network trained on
+one reused sample to a population network supplied with
+extra Gaussian noise in its first layer. We track a
+different norm on first-layer errors from the one used
+in the fixed-step proof. This avoids requiring pointwise
+bounds on the signals sent back through the network.
+
+\subsection{The partition}
+
+Fix the rule $f:\{-1,1\}^k\to\{-1,1\}$. We may take the
+relevant bits to be the first $k$ for purposes of analysis.
+Write $X\in\{-1,1\}^d$ for the full input, $x$ for its
+first $k$ coordinates and $Y=f(x)$. Start with one cell
+on the $k$-cube. For each current cell $C$ compute
+\begin{equation}\label{eq:directions}
+          u_C=\E[x\mid C],\qquad v_C=\E[xY\mid C].
+\end{equation}
+Refine the entire partition by the scalar functions
+$x^\top u_C,x^\top v_C$ for \emph{all} current cells.
+Stop once the partition no longer changes. Denote it by
+$\cc$, also writing $\cc(x)$ for the cell of $x$.
+Let $g(C)=\E[Y\mid C]$ and
+\begin{equation}\label{eq:error}
+                   R^2=\E (Y-g(\cc(x)))^2 .
+\end{equation}
+These definitions apply when the rule uses fewer than
+$k$ bits too. The iteration never separates inputs by an
+irrelevant bit, by independence and mean zero.
+
+\subsection{The network}
+
+Take hidden width $m$ and $\phi=\tanh$. In trainable
+coordinates $W,b,U,c,a$ use
+\begin{align}
+    z&=W X+b,\qquad h=\phi(z),\qquad V=U/\sqrt m,\nonumber\\
+    w&=Vh+c,\qquad H=\phi(w),\qquad F=m^{-1}a^\top H .
+                                                  \label{eq:net}
+\end{align}
+All parameters start as independent centered Gaussians
+with variance $1/d$ in $W$ and one in $U,b,c,a$.
+Thus the effective hidden matrix $V$ has variance $1/m$.
+Train on the average of $(F-Y)^2/2$ over $n$ independent
+examples. At each step use the same sample and update
+all arrays simultaneously. A normalized rate $\eta$
+means an actual gradient step of size $m\eta$ in these
+coordinates. Each array can have its own scalar normalized
+rate. Set
+\[
+             B=\min(d,m,n/d),\qquad
+             J=\lfloor c_0\log\log B\rfloor.
+\]
+
+\begin{theorem}\label{thm:main}
+Fix $k$. There are constants $c_0,c_1>0$ with the following
+properties as $B\to\infty$.
+\begin{enumerate}
+\item There are an integer $S=S(k)$ and constants
+$0<\rho<\eta\le1$, depending only on $k$, such that
+the following schedule achieves
+\[
+      \E_X(F^J(X)-Y)^2=R^2+O_k((\log B)^{-c_1})
+\]
+with probability tending to one. Use normalized rate
+$\eta$ on every array through step $S$. Keep that rate
+on $a$ and use normalized rate $\rho$ on all hidden arrays
+for the remaining steps through $J$. Superscripts count
+updates.
+\item For every prescribed deterministic sequence of
+nonnegative normalized rates bounded by any fixed constant,
+possibly depending on $d,m,n$ subject to that bound, with
+probability tending to one,
+\[
+           \E_X(F^j(X)-Y)^2\ge R^2-o(1)
+                     \qquad(0\le j\le J).
+\]
+\end{enumerate}
+Both conclusions are uniform over truth tables and
+placements of at most $k$ bits. The expectation in the
+bounds is on a fresh independent input.
+\end{theorem}
+
+In particular, the condition for learning with vanishing
+mean squared error is that the answer be constant on
+each final cell. One may take, for instance,
+$m=d^3$ and $n=d\log d$. The sample need not be larger
+than the width. The horizon here grows very slowly.
+There is no claim about arbitrary polynomial numbers
+of updates or bounds polynomial in $k$. Section~\ref{sec:general}
+gives a limitation for growing $k$ using the first $J$
+rounds of partition refinement.
+
+\paragraph{An example requiring a second distinction.}
+Use eight bits with sum $s$ and one more bit $y$.
+At $|s|=2$ return $\sgn(s)$. Otherwise return $y$ for
+$|s|\in\{0,8\}$ and $-y$ for $|s|\in\{4,6\}$.
+The counts of eight-bit patterns at absolute sums
+$0,2,4,6,8$ are $70,112,56,16,2$. Hence the correlation
+with $y$ vanishes, since $70+2=56+16$, while every
+bit of the first group has correlation $7/64$.
+The first distinction is $s$. The remaining variance is
+$144/256$. Within the cell $s=0$ the rule is $y$ and
+the next refinement reveals this bit, giving $R^2=0$.
+For comparison, a parity of two bits has $R^2=1$.
+
+\paragraph{Plan of the proof.}
+We first prove a growing-time comparison to an auxiliary
+Gaussian model, using the input replacement idea
+of~\cite{fan}. In that model the cell structure is exact
+throughout training. We show the model's predictions have
+small variation as the auxiliary noise changes. Finally,
+we use the fixed-step span result of~\cite{direct} to
+get a positive lower bound on the smallest eigenvalue
+of a finite matrix at one time $S$. The lower bound then
+persists under further simultaneous training. This is the
+only step in which we invoke the fixed-horizon theorem
+on acquiring features.
+
+\input{comparison}
+\input{updates}
+\input{fit}
+\input{obstruction}
+\begin{thebibliography}{9}
+\bibitem{direct}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What can a deep tanh network learn from one scalar label?}
+Research manuscript.
+\bibitem{fan}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at
+Gaussian fan-in initialization}. Research manuscript.
+\end{thebibliography}
+\end{document}

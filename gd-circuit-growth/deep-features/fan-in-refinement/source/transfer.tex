@@ -1,0 +1,144 @@
+\section{Actual gradient updates}\label{sec:transfer}
+
+Use the same sample throughout. Write $\nu$ for either the
+empirical input distribution or the population law, and
+$\|h\|_{2,\nu}$ for the corresponding $L^2$ norm, using RMS
+in the channel index. With high probability for either choice,
+\[
+              \|\E_\nu zz^\top\|_{\op}\le2 .
+\]
+For the population this matrix is the identity. For the sample
+use the expected squared Frobenius error $O(d^2/n)$.
+Two useful bounds are
+\begin{equation}\label{eq:cov}
+        \|C z\|_{2,\nu}\le\sqrt2\,\rms C,\qquad
+        \rms{\E_\nu[v z^\top]}\le\sqrt2\,\|v\|_{2,\nu}.
+\end{equation}
+The latter is the adjoint inequality. It avoids a $\sqrt d$
+loss in comparison of the input matrix updates.
+
+\subsection{Starting the comparison}
+
+Initially $\rms{C_1},\rms{c_j}=O(1/(\eta\sqrt d))$ with
+high probability, since $W_1^0$ has bounded RMS row norm.
+Consequently all the initial $\|h_j^0\|_{2,\nu}$ are
+$O_L(1/(\eta\sqrt d))$ and $\|F^0\|_{2,\nu}=O_L(1/\sqrt d)$.
+Also initial $\rms{K_j^0(x)}$ are uniformly bounded by
+the normalized operator and readout bounds. In the first
+step of \eqref{eq:update}, replacing $r$ by $Y$ in the
+first two updates thus costs negligible RMS by \eqref{eq:cov}.
+The last two updates are negligible by Cauchy--Schwarz.
+Here and below the matrix identity
+\[
+               \rms{uv^\top/\sqrt m}=\rms u\,\rms v
+\]
+is useful.
+
+For the remaining first two averages, conditional on the
+initialization the summands are fixed functions of a single
+observation. The expected squared RMS error of replacing
+each empirical average by its population value is $O(d/n)$
+by the Hilbert space second moment, using $\|z\|^2=d+1$.
+Markov's inequality and \eqref{eq:initial} give negligible
+parameter errors from the reference at time one.
+Here and below compare $C_1,c_j,W_j,a$ in RMS row norm.
+
+\subsection{Subsequent comparisons}
+
+For times $t\ge1$, suppose parameter errors are small and
+all parameters obey their polynomial bounds on these normalized
+scales. The bound required of $W_j$ for $j\ge2$ is on the
+operator norm after division by $\sqrt m$. All forward columns
+are then close in both $L^2$ norms to their reference values,
+by \eqref{eq:cov}, the operator bounds and Lipschitz continuity.
+All actual backward columns have polynomial RMS uniformly
+in the input by bounded slopes. In particular,
+$\|F\|_{2,\nu}\le\eta\poly(k)$.
+
+For the backward comparison, an $L^2$ preactivation error
+$e$ changes masks on at most the reference fraction in
+a band of radius $u$ plus $e^2/u^2$, measured jointly over
+inputs and rows. This can be made as small as required by
+Proposition~\ref{prop:reference} and sufficiently fine
+earlier accuracy. To apply Lemma~\ref{lem:tails}, fix the
+desired RMS precision and take its fraction $v$. On inputs
+where the changed fraction is at most $v$, restricting the
+reference backward column costs at most that precision.
+The measure of the other inputs is bounded by the joint
+fraction divided by $v$, and on those inputs the reference
+RMS is polynomially bounded. This proves the required small
+$L^2$ error after masking. Descend the layers using
+the operator error bound to get agreement of the $K_j$
+in both $L^2$ norms.
+
+In \eqref{eq:update} drop $F$ from the residual and use
+reference fields. For the first two averages the cost is
+small by \eqref{eq:cov}, the preceding backward comparison
+and $\|F\|_{2,\nu}\le\eta\poly(k)$. For the hidden matrices,
+even after dividing out $\tau$, the error due to $F$ is
+at most
+\[
+                 \|F\|_{2,\nu}\sup_x\rms{K_j(x)}
+                                             \|h_{j-1}\|_{2,\nu}.
+\]
+The remaining error in the outer product is small by
+Cauchy--Schwarz and the forward and backward comparisons.
+The readout movement in RMS is at most $\eta^2\poly(k)$.
+All bounds involving these powers of $\eta$ have polynomial
+factors independent of $1/\eta$.
+
+Every remaining reference average is again evaluated on
+summands fixed conditional on initialization. Their RMS
+row norms are at most polynomial in $k$ times $\sqrt{d+1}$.
+Hence the expected squared error of empirical averaging
+is at most $\poly(k)d/n$. A union bound over the reference
+updates suffices, even though the actual iterates reuse
+the observations. This proves agreement of parameters
+and forward columns to arbitrary inverse-polynomial
+accuracy by induction. To specify the tolerances, start
+from the desired final comparison and work back through
+the bounded number of steps and layers. The masks, bands,
+norm bound on the readout and sampling errors require
+only polynomial factors. After these choices choose
+$\eta$ small enough for every $\eta\poly(k)$ term, then
+$d$ for the initial comparison, then $m,n$ for all
+remaining probability and precision requirements.
+The estimates are uniform in the sense of common thresholds
+for each fixed $\tau\in[\eta^2,1]$. No control of a supremum
+over this interval is needed.
+
+\subsection{Changes caused by the upper matrices themselves}
+
+Consider a step from $t\ge1$ and an upper edge $j\ge2$.
+In the reference write $h_C=h_{j-1,t,C}$, $K_C=K_{j,t,C}$,
+$p_C=\E[Y\ind_C]$. We have $\sum_C|p_C|\ge\mu$
+by $\sum_C\zeta_C p_C=\mu$. At the old input $h(x)$ of
+this edge the preactivation change due to its matrix alone,
+divided by $\tau$, is
+\[
+                 \sum_C p_C K_C\ip{h_C}{h(x)} .
+\]
+The squared RMS of this sum is bounded below by an inverse
+polynomial times the sum of squared coefficients, by
+Proposition~\ref{prop:reference}. Averaging over $x$, and
+keeping just the coefficient of its own part each time,
+gives an inverse-polynomial lower bound since
+\[
+  \min_C\rms{h_C}\ge k^{-C_0},\qquad
+  \sum_C\Prb(C)p_C^2\ge\sum_C |p_C|^3\ge\mu^3/|\PP_t|^2 .
+\]
+Together with the polynomial upper bound on $\|h\|_{2,\nu}$
+this also proves the lower bound for the matrix's RMS row
+movement divided by $\tau$. Including the bias change and
+using the original scale of the step replaces
+$\ip{h_C}{h(x)}$ by $1+\tau\ip{h_C}{h(x)}$, at least
+one for the retained coefficient. The same proof works.
+
+These preactivation estimates transfer because even the
+matrix increments divided by $\tau$ agree in RMS row norm
+to arbitrary inverse-polynomial accuracy. Evaluate both
+calculations on their respective old inputs and use the
+operator bound and the $L^2$ comparison. Finally passing
+through $\phi$ costs at most a factor $1/\lambda$ in
+these lower bounds since all slopes are at least $\lambda$.
+This proves the last assertion of Theorem~\ref{thm:main}.

@@ -1,0 +1,164 @@
+\section{Random directions in the last hidden layer}
+\label{sec:top}
+
+We prove the step that lets old and new signals be
+used together. Set $N=(T+1)P$. At time $s$ use
+one layer-$(L-1)$ vector $h_{s,C}$ for each $C\in\pp_s$,
+and similarly for the last layer and adjoints.
+In this section $H$ denotes the final hidden vector and
+$k$ its adjoint, with the layer index omitted.
+
+\begin{lemma}\label{lem:top}
+Suppose all layer-$(L-1)$ vectors up to and including
+time $t$ are pairwise separated in RMS by an
+inverse polynomial, counting vectors from different
+times as distinct. Suppose the normalized Gram matrix
+of all $k_{s,C}$ at times $s<t$ has polynomially
+bounded inverse, vacuously if $t=0$. Then with
+the allotted high probability the normalized Gram
+matrices of each of the following two lists have
+polynomially bounded inverses:
+\[
+       (k_{s,C}:s\le t),\qquad (H_{s,C}:s\le t).
+\]
+Furthermore, the fraction of final hidden preactivations
+in any prescribed sufficiently narrow inverse-polynomial
+band about zero can be made smaller than any prescribed
+inverse polynomial by choosing the band and the width
+threshold. All assertions are implications on a common
+high probability event.
+\end{lemma}
+
+\begin{proof}
+\textit{Fresh coordinates and memory.}
+Orthogonalize the forward queries as they arrive,
+skipping dependent ones. When requesting $W^0 q$ on
+a new Euclidean unit direction $q$ perpendicular
+to the old forward span, \eqref{eq:conditional}
+allows the answer to be generated as
+\[
+             \gamma+P_U(W^0 q-\gamma),
+\]
+where $\gamma$ is a fresh vector of independent
+standard normals and $P_UW^0 q$ is already known.
+Within a forward batch we only use the $k$'s from
+strictly earlier times. Preallocate $N$ independent
+columns of such normals, independent of initial
+biases and $a$. On the norm events each projection
+term is a combination of previous $k$'s with
+polynomially bounded coefficient norm. Indeed its
+Euclidean norm is $O(\sqrt m)$, and the least
+singular value of their column matrix is at least
+$\sqrt m$ times an inverse polynomial. The same
+bound holds for any sublist. This argument needs
+no condition number bound on the \emph{forward}
+queries.
+
+Let $z_{s,C}\in\R^N$ now denote coordinates of
+$h_{s,C}/\sqrt m$ in the resulting basis padded
+with zeros. In this proof only, the letter $z$
+with two subscripts denotes those coordinates.
+The vectors are bounded and have the assumed
+Euclidean separation. Write $\gamma_i$ for row
+$i$ of the preallocated matrix, $\beta_i=b_i^0$
+and $d_{s,C,i}$ for the slope at final hidden neuron
+$i$ at time $s$ on part $C$. Its preactivation
+has the form
+\begin{equation}\label{eq:memory}
+   L_{s,C,i}=\beta_i+\gamma_i^\top z_{s,C}
+        +a_i\sum_{r<s,D\in\pp_r}
+                 c_{s,C;r,D}\,d_{r,D,i} .
+\end{equation}
+All coefficient norms are polynomially bounded.
+Indeed each past $k_{r,D,i}=a_i d_{r,D,i}$, and
+the parameter increments of $b,W$ in \eqref{eq:steps}
+contribute only combinations of these columns
+with bounded coefficients upon evaluation at the
+current $h$. The projection terms have just been
+bounded. The parameters of \eqref{eq:memory} can
+depend on all rows. We give uniform estimates over
+their indicated ranges.
+
+\paragraph{Rows with a small readout coefficient.}
+For a bounded list $z_l$ with the indicated separation
+and any unit coefficient list $c_l$, consider the
+two expressions
+\[
+     \sum_l c_l\phi(\beta+\gamma^\top z_l),
+         \qquad
+     \sum_l c_l\phi'(\beta+\gamma^\top z_l).
+\]
+For each expression, with inverse-polynomial probability
+over $\beta,\gamma$ its absolute value is at least an
+inverse polynomial, with all preactivations separated
+from zero by an inverse polynomial. Here and below
+the powers are uniform over the lists.
+To prove this choose $l$ with $|c_l|\ge1/\sqrt N$.
+With probability bounded below, $|\gamma^\top z_l|$
+is bounded by a constant and all other projections
+are at least some inverse polynomial $v$ from it.
+Use Gaussian anti-concentration on each difference.
+Now vary $\beta$ through a neighborhood of radius
+$v/2$ of the $l$th breakpoint. The derivative
+expression jumps by $c_l/2$ and the activation
+expression has slope jump $c_l/2$. On one side
+the derivative expression is large, respectively
+the activation expression has slope of magnitude
+at least $|c_l|/4$. On a fixed fraction of that
+side away from the center we have the stated
+bound. The Gaussian bias density is bounded below
+there.
+
+Take the additional event $a_i\in[\theta,2\theta]$
+for a sufficiently small inverse polynomial $\theta$.
+This costs only another inverse-polynomial factor
+and is independent of $(\beta_i,\gamma_i)$.
+On these rows the correction in \eqref{eq:memory}
+is uniformly small enough to preserve all the slope
+signs just obtained and the lower bound on the
+activation combination up to a factor two. For
+the $k$ combination also multiply by $a_i\ge\theta$.
+This produces the required lower bounds on normalized
+squared lengths. To see uniformity in the empirical
+averages, restrict $\|\gamma_i\|$ to a sufficiently
+large polynomial, losing at most half of the guaranteed
+probability by its second moment. Take inverse-polynomial
+nets of the separated lists and the unit coefficients
+with centers in those sets. Their log cardinalities
+are polynomial by ball packing in dimensions at
+most $N^2+N$. Apply binomial concentration to count
+the good rows at each center, then transfer to a
+nearby list using the strict margins and bounded
+projections above. The mesh and $\theta$ may be
+made smaller by polynomial factors for these transfers.
+This proves the two Gram assertions.
+
+\paragraph{Why the small band contains few coordinates.}
+Here we must treat \emph{all} rows of
+\eqref{eq:memory}. At fixed parameters, condition on
+$a_i,\gamma_i$ and view the slopes as functions
+of the single independent bias $\beta_i$. The slope
+history through time $s-1$ partitions the bias axis
+into at most $(2P+1)^s$ intervals and singleton
+breakpoints. Indeed on each existing interval
+all new preactivations are affine of slope one
+and add at most $P$ breakpoints. Thus any one
+preactivation lies within $u$ of zero with probability
+at most $C(2P+1)^T u$ for fixed parameters. Equality
+at a breakpoint is a null event for that calculation.
+Take a union bound over the $N$ preactivations.
+
+For uniformity choose a polynomial cutoff for
+$|a_i|+\|\gamma_i\|$ with arbitrarily small
+inverse-polynomial tail, and an inverse-polynomial
+net of all coefficients and coordinates in
+\eqref{eq:memory}. At each center concentration
+bounds the fraction of rows with any field within
+$2u$ of zero or beyond the cutoff in row norm.
+For other rows a sufficiently fine inverse-polynomial
+mesh keeps every field within $u$ of its old value:
+induct through the times, with earlier slopes unchanged.
+Log net size is polynomial. Taking $u$ sufficiently
+small proves the assertion also for parameters chosen
+from the data of the rows themselves.
+\end{proof}

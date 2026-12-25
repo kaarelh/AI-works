@@ -1,0 +1,129 @@
+\section{The gradient seen by one pattern}\label{sec:branches}
+
+For the proof first analyze a version of \eqref{eq:net}
+where $K_s(u)$ is exactly the indicator $u=s$. This
+makes the update equations simple. We will show that
+with high probability \eqref{eq:net} follows exactly
+the same iterates. In the indicator calculation use
+zero derivative for the indicator, and zero derivative
+for the clip at both endpoints. The actual trajectory
+will avoid all boundary ambiguities.
+
+Orient each internal bit as
+$y_v=\sgn(R_v)f_v$, taking the positive orientation
+when $R_v=0$. At leaves use the raw signs. Write
+$\gamma_v$ for the corresponding gate on the oriented
+inputs, so $\gamma_v$ is odd. Put
+\[
+             p=p_v=\text{distance up to the root},
+       \qquad r=r_v=|R_v|,\qquad b=b_v=\beta^p .
+\]
+Then \eqref{eq:conditional} reads $\E[f\mid X_v]=r y_v$.
+When $r>0$ we have $r\ge\rho^p$ and for $p\ge1$
+\begin{equation}\label{eq:slack}
+                 g=r-b\ge r(1-e^{-p/L})\ge r p/(2L).
+\end{equation}
+The constant $\beta$ may depend on depth but is bounded
+below by a positive constant independent of depth.
+
+\paragraph{Activation and saturation.}
+A node is \emph{active on an input} if all child outputs
+are signs. It then sees a pattern $o s$, $s\in\cS$ and
+$o\in\{-1,1\}$. Define signed local parameters and scores by
+\begin{align}
+ w_i&=\sqrt m\,\gamma_v(s)W_{v,i,s},\qquad
+ a=\beta\gamma_v(s)\sum_j s_j,\qquad |a|\le3/4,
+                                                        \nonumber\\
+       z=z_{v,s}&=a+\frac2m\sum_i\tanh w_i .\label{eq:score}
+\end{align}
+The network output there is $o\gamma_v(s)\clip(z)$.
+If a node is inactive its output is simply the linear
+term, of magnitude at most $3/4$. Thus every ancestor
+of a node with output strictly between $-1$ and $1$ is
+inactive on the same example.
+
+Work until a first failure of the following properties.
+Whenever a score clips, it does so at the correct endpoint
+$+1$ in the signed coordinates \eqref{eq:score}. All
+clipped patterns stay fixed. In fact their parameters
+receive no further updates since a saturated clip has
+zero derivative. By induction all active nodes see
+the true oriented child bits. The event $E=E_{v,s}$
+that the node is active with pattern $s$ or $-s$ therefore
+depends only on its input subtree and increases with
+training time for each fixed pattern. Indeed a child's
+output once saturated on an example remains so, starting
+with the fixed leaves. This description remains valid
+if a score first clips at a time when only some of the
+possible inputs to that pattern have reached it.
+
+\paragraph{A scalar update.}
+For an unsaturated pattern with $-1<z<1$, define
+\[
+            M=\one_E y_v(f-F).
+\]
+With $\widehat M$ its average on the batch at a step,
+the exact simultaneous update in the indicator model is
+\begin{equation}\label{eq:update}
+ w_i^+=w_i+u\phi'(w_i),\qquad
+          \phi=\tanh,\qquad u=2\eta_t b\,\widehat M .
+\end{equation}
+Indeed on $E$ the derivative through each ancestor is
+$\beta$ since only the linear connections are used.
+The factors $2/\sqrt m$ and $\sqrt m$ from differentiating
+\eqref{eq:net} and rescaling the weight give exactly
+the factor two. Elsewhere this parameter has zero
+derivative.
+
+The population mean of $M$ has the simple form
+\begin{equation}\label{eq:mean}
+         \E M=c_s(r-bz),\qquad c_s=\pr(E_{v,s}).
+\end{equation}
+For the label use \eqref{eq:conditional}. For the
+prediction, on $E$ the output equals $b y_v z$ plus a
+linear combination of outputs of siblings along the
+path. Each such sibling is independent of $X_v$ and
+has zero mean by oddness. This proves \eqref{eq:mean}.
+For SGD at a nonroot node one additionally has
+\begin{equation}\label{eq:lowerM}
+                   1/4\le |M|\le2\quad\text{on }E ,
+\end{equation}
+since the root is inactive. At the root $b=r=1$
+and $M=\one_E(1-z)$.
+
+\subsection{Reusing one sample at arbitrary width}
+
+We will use the following uniform event for full-batch
+training. For any fixed $A>0$, with probability at
+least $1-\alpha/10$, if $n\ge N^B$ for sufficiently
+large $B$, the following estimates hold throughout
+the indicator calculation before failure:
+\begin{equation}\label{eq:uniform}
+  |\widehat M-c_s(r-bz)|\le N^{-A},
+                 \qquad |\widehat{\pr}(E)-c_s|\le N^{-A}.
+\end{equation}
+We may also require that empirical half squared loss
+be within $N^{-A}$ of population loss throughout.
+Here $\widehat{\pr}$ denotes the sample fraction.
+
+To see this, keep one bit per node and pattern recording
+whether the pattern has saturated. This is a table of
+size $O_q(d)$. For each table, starting from the leaves,
+all events $E_{v,s}$ and all decisions whether a child
+is saturated on an example are determined, since only
+correct saturation is allowed. Expanding the skip
+connections from the root gives
+\[
+  F(X)=\sum_{v,s} b_v\,
+    \one_{\{E_{v,s},\ \text{all ancestors inactive}\}}
+                        y_v(X)\clip(z_{v,s}).
+\]
+Thus $(F-f)^2$, $\one_E$ and $M$ are linear combinations
+of at most $O_q(d^2)$ fixed bounded functions per table
+with bounded coefficients, for \emph{all} parameter
+values consistent with the table. Hoeffding's inequality
+with tolerance $N^{-A}/(C_qd^2)$ and a union bound over
+these functions and $\exp(O_q(d))$ tables suffice.
+In particular there is no union bound over channels.
+This estimate holds for every choice of the scores in the
+allowed ranges, including those after successful updates.

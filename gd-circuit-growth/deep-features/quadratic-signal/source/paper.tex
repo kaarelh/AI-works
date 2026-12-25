@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does a quadratic signal start feature learning?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\Del}{\Delta}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\Dcal}{\mathcal D}
+\newcommand{\Mcal}{\mathcal M}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Sn}{\mathfrak S}
+\newcommand{\Eq}{\mathop{\bf E}}
+\newcommand{\Kcal}{\mathcal K}
+\newcommand{\dmax}{D_*}
+\newcommand{\Tau}{T}
+\newcommand{\Lb}{\mathcal L}
+\newcommand{\Sgn}{\mathcal S}
+\newcommand{\HHt}{\mathcal H}
+\newcommand{\bl}{\boldsymbol\ell}
+\newcommand{\Gl}{\mathcal G}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\gain}{\operatorname{gain}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\Time}{\mathcal T}
+\title{When does a quadratic signal\\start feature learning?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a Boolean label on independent fair signs, compute
+its mean, its vector of individual bit correlations, and
+its matrix of pair correlations with zero diagonal.
+Take the largest of the absolute mean, the Euclidean
+norm of the vector and the operator norm of the matrix.
+We prove that this quantity is at least inverse
+polylogarithmic in dimension if and only if gradient
+descent can improve test mean squared error over
+predicting zero by an inverse polylogarithm in
+polylogarithmically many updates. The same equivalence
+holds for subpolynomial time and inverse subpolynomial
+advantage.
+
+The learner averages a large number of tanh neurons
+with independent Gaussian weights, biases and readouts.
+It trains every parameter at a common rate on one reused
+sample. The result holds at every width and sample size
+above fixed polynomial thresholds. It also holds for an
+average of independent dense networks of any fixed
+architecture with scalar output.
+
+Quadratic signal can suffice even when the initial
+gradient tends to zero. A positive fraction of neurons
+then have an expanding direction in their updates. If
+training made too little progress, the neurons would
+have to stay near their initial positions despite
+that expansion. We prove this is unlikely uniformly
+over the possible histories of the shared prediction.
+\end{abstract}
+
+\section{Three statistics for the onset of learning}
+
+Take $d$ independent uniform signs $X$ and any Boolean
+label $f(X)\in\{-1,1\}$. Put
+\begin{equation}\label{eq:score}
+   \mu=\E f,\qquad \bl=\E f X,\qquad
+   Q=\E[f(XX^\top-I)],\qquad
+   S=\max\{|\mu|,\|\bl\|_2,\|Q\|_{\op}\}.
+\end{equation}
+The diagonal of $Q$ is zero. Its off-diagonal entries
+are correlations with the products of two distinct
+bits. Its operator norm measures the largest of these
+signals when we can choose the direction. Indeed
+\[
+       \|Q\|_{\op}=
+          \sup_{\|v\|_2=1}|\E f((v^\top X)^2-1)|.
+\]
+A fixed amount of total squared pair correlation
+need not give a large operator norm. This distinction
+will be important.
+
+\paragraph{An example.}
+Suppose $f$ depends on a bounded number of unknown
+coordinates. Then $S$ is either zero or bounded
+below by a positive constant. In the second case
+the learner we study achieves a test mean squared
+error at most $1-c/\log d$ in a polylogarithmic
+number of updates. In the first case even through
+$d^{c'}$ updates its error stays at least $1-d^{-c'}$
+for some $c'>0$. This distinguishes the product of
+two bits from the product of three. The mean and
+the individual correlations vanish for both.
+Learning the product of two requires changing
+features in our time regime, as we show below.
+
+\subsection{Network and training}
+
+The simplest learner is the fully connected network
+with one hidden layer and average output
+\begin{equation}\label{eq:one}
+     F(X)=\frac1m\sum_{i=1}^m a_i\tanh(w_i^\top X+b_i).
+\end{equation}
+Initialize all entries independently, with law
+$N(0,1/d)$ for input weights and $N(0,1)$ for biases
+and readouts. Given $n$ independent labeled examples,
+update every parameter simultaneously on the
+empirical average of $(F-f)^2/2$, using gradient
+descent on the same sample at every step. A common
+normalized rate $\eta$ means that the actual step
+size on all these parameters is $m\eta$.
+
+More generally, each summand can be any fixed
+fully connected tanh network of the following form.
+Fix the number $H\ge1$ of hidden layers and positive
+integer widths $r_1,\dots,r_H$. With $\phi=\tanh$
+and parameters $\beta=(W,b_1,(V_j,b_j)_{j\ge2},a)$,
+set
+\begin{align}
+    h_1&=\phi(W X+b_1),\qquad
+    h_j=\phi(V_j h_{j-1}+b_j)\quad(2\le j\le H),\nonumber\\
+       G_\beta(X)&=\frac{a^\top h_H}{r_H},\qquad
+       F(X)=\frac1m\sum_{i=1}^m G_{\beta_i}(X).
+                                                   \label{eq:net}
+\end{align}
+We call one summand a block. All matrices have
+independent centered Gaussian entries with variance
+reciprocal to their fan-in at initialization. Biases
+and readout entries are independent standard normals.
+The initializations of all arrays and all blocks are
+independent of each other and the sample. Each block
+gets the entire input. All share the same squared
+loss of the average output. For $H>1$ the matrices
+connecting hidden layers are block diagonal when
+viewed as matrices of one large network. The block
+sizes stay fixed while $m$ can grow arbitrarily fast.
+Equation~\eqref{eq:one} takes $H=r_1=1$.
+
+\subsection{Statements}
+
+Write $F_j$ for the predictor after $j$ updates, and
+\[
+           \gain(F_j)=1-\E_X(F_j(X)-f(X))^2
+\]
+for its improvement over predicting zero, using a
+fresh test input. All constants below can depend on
+the fixed block architecture. The logarithm is natural.
+
+\begin{theorem}\label{thm:main}
+Suppose $n\ge d^2$ and $m\ge d^3$.
+There are constants $c,\kappa,\eta_*,s_0>0$ and
+$B,C_0,C>0$ with the following properties, with
+probability tending to one as $d\to\infty$.
+\begin{enumerate}
+\item If $d^{-\kappa}\le u\le\min(1,S)$, put
+$R=\log(2d)/u$. Use the constant common normalized
+rate $\eta=R^{-B}$ for
+$J=\lceil C_0 R/\eta\rceil$ updates. Then
+\[
+              \gain(F_J)\ge c\,\frac{u^8}{\log(2d)}.
+\]
+\item Put $s=\max(S,d^{-\kappa})$. If $s\le s_0$,
+then for common normalized rates in $[0,\eta_*]$,
+\[
+      |\gain(F_j)|\le C s^{.3}
+                   \qquad(0\le j\le s^{-.05}).
+\]
+This estimate holds even for rates chosen during
+training.
+\end{enumerate}
+The probability estimates are uniform over label
+functions and the prescribed choices of $u$.
+\end{theorem}
+
+In particular the rates in the first part tend to
+zero in normalized units. The lower bound on $S$
+needed for the schedule is a scalar. The learner
+does not need any of the maximizing directions or
+the values of individual correlations.
+
+\begin{corollary}\label{cor:iff}
+For a family of Boolean labels, say a gain is
+achievable within a time bound if a prescribed
+schedule with common normalized rates at most
+$\eta_*$ attains it with probability tending to
+one under the width and sample assumptions of
+Theorem~\ref{thm:main}. Then the following hold.
+\begin{enumerate}
+ \item A gain at least $(\log d)^{-O(1)}$ in at
+ most $(\log d)^{O(1)}$ steps is achievable exactly
+ when $S\ge(\log d)^{-O(1)}$.
+ \item A gain at least $d^{-o(1)}$ in at most
+ $d^{o(1)}$ steps is achievable exactly when
+ $S\ge d^{-o(1)}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For sufficiency take $u$ equal to the specified
+lower bound, decreased if necessary to at most one.
+For necessity, failure of the first score condition
+gives a subsequence on which $s$ is smaller than
+every fixed inverse power of $\log d$. Failure
+of the second gives a subsequence with
+$s\le d^{-a}$ for some $a>0$. Apply part two of
+Theorem~\ref{thm:main} on the corresponding
+subsequence.
+\end{proof}
+
+For instance let $f$ be majority of $q$ disjoint
+two-bit products, $q$ odd, on $d=2q$ bits. Its
+constant and individual coefficients vanish.
+Its only nonzero pair correlations are on these
+$q$ pairs by independence and sign symmetry. Each
+equals the probability of a tie among the other
+$q-1$ products,
+\[
+               2^{1-q}\binom{q-1}{(q-1)/2}
+                                   =\Theta(q^{-1/2}).
+\]
+Thus the sum of squared pair correlations stays
+bounded away from zero, yet $S=\Theta(d^{-1/2})$
+since $Q$ is this coefficient times a permutation
+matrix. The second part of the theorem applies.
+
+\begin{proposition}\label{prop:features}
+If $\mu=0$ and $\bl=0$, with probability tending
+to one every initial linearization
+\[
+      F_0+\frac1m\sum_i D G_{\beta_i^0}[v_i],
+                  \qquad
+          \left(m^{-1}\sum_i\|v_i\|_2^2\right)^{1/2}
+                                                 \le d^{.05}
+\]
+has gain at most $d^{-.1}$. The norm uses the
+ordinary Euclidean norm of all coordinates in a
+block. For $S$ bounded below by a constant,
+the nonlinear trajectory achieving the gain in
+part one with constant $u$ moves only
+$(\log d)^{O(1)}$ in this norm.
+\end{proposition}
+
+\paragraph{Idea of the positive proof.}
+The gradient for a neuron in \eqref{eq:one} can
+initially be small even for a large pair coefficient.
+But the derivative of its update contains a multiple
+of $Q$. Many neurons have an expanding direction.
+We analyze this expansion while allowing any small
+history of the network's predictions to enter the
+updates. Given the history, the blocks evolve by
+separate deterministic rules. For each fixed history
+only a small fraction of blocks can stay in their
+initial neighborhoods throughout training. To make
+the conclusion hold for the actual history, which
+depends on every block, we construct a finite list
+approximating all relevant histories. Its size bound
+uses the number of parameters of one block and is
+independent of the sample size. Finally, descent
+shows that a failure to achieve the stated gain
+would keep most blocks in their neighborhoods and
+the shared predictions small, a contradiction.
+
+\input{estimates}
+\input{fourier}
+\input{descent}
+\input{negative}
+\input{positive}
+\input{histories}
+\input{scope}
+\end{document}

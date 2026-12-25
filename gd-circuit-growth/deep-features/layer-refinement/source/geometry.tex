@@ -1,0 +1,117 @@
+\section{Geometry of a random layer}\label{sec:geometry}
+
+We give the estimates in some detail because the
+earlier learned representations can depend on all
+the later weights. We will only need polynomial bounds.
+A polynomial lower bound below means the reciprocal
+of a polynomial in the indicated size parameters.
+Constants can depend on $H$.
+
+Let a layer take $z\in\R^q$ to
+$h(z)=\phi(b+Wz)$ with standard independent Gaussian
+entries, $k$ rows, and $\|z\|\le R$, $R\ge1$.
+Here the input already includes the division by the
+square root of its width. Set $D(z)=\diag\phi'(b+Wz)$.
+
+\begin{lemma}\label{lem:geom}
+Let $N\le P$, $s\in(0,1]$. Simultaneously for all
+$z_1,\ldots,z_N$ in this ball, pairwise separated
+by $s$, the following hold with $\xi>0$ bounded
+below polynomially in $P,R,1/s$:
+\begin{align}
+ \left\|\sum_i c_i h(z_i)\right\|^2/k
+      &\ge \xi\sum_i c_i^2,\label{eq:relu}\\
+ \left\|\sum_i D(z_i) W v_i\right\|^2/k
+      &\ge \xi\sum_i\|v_i\|^2, \qquad v_i\in\R^q .
+                                                \label{eq:tangent}
+\end{align}
+Also $\|W\|_{\op}\le 4\sqrt k$, the least singular
+value of $W$ is at least $\sqrt k/2$ and $\|b\|\le2\sqrt k$.
+For any $0<\tau\le1$ the fraction of coordinates with
+$|b+Wz|\le\tau$ is at most $4\tau$, uniformly on the ball.
+
+All assertions hold with failure probability at most
+$\rho$ if $k\ge q$ times a sufficiently large polynomial
+in $P,R,1/s,1/\tau,1/\rho$. For $q=0$ use $q+1$
+in this size condition and omit the assertions involving
+directions.
+\end{lemma}
+
+\begin{proof}
+For fixed data normalize the coefficient or direction
+list to have total squared norm one. Choose $i$ with
+$|c_i|\ge1/\sqrt P$ or $\|v_i\|\ge1/\sqrt P$.
+For one Gaussian row $w$ there is fixed positive
+probability of all the events
+\[
+   |w^\top z_i|\le C R,\qquad
+   \min_{j\ne i}|w^\top(z_i-z_j)|\ge a s/P,\qquad
+   |w^\top v_i|\ge a/\sqrt P
+\]
+with the last condition used only for directions.
+For the bias density we need the stronger first
+event $|w^\top z_i|\le1$. It has probability at
+least $c/R$. By Gaussian anti-concentration and a
+union bound we can impose it and retain probability
+at least $c/(2R)$ if the other two thresholds are
+reduced by another factor $R$, with sufficiently
+small numerical $a$.
+
+Vary the independent bias on the interval of radius
+$r=a s/(3PR)$ centered at $-w^\top z_i$. Its density
+is bounded below there. In \eqref{eq:tangent} the row
+expression is constant on either half with jump of
+magnitude at least $a/(2R\sqrt P)$. In
+\eqref{eq:relu} it is linear on either half with
+slope jump of magnitude at least $1/(2\sqrt P)$.
+One slope has magnitude at least $1/(4\sqrt P)$,
+so on at least half of that half the absolute value
+is at least $r/(16\sqrt P)$. Thus for either estimate
+a coordinate has magnitude at least $\gamma$ with
+probability at least $\gamma$ for some inverse
+polynomial $\gamma$.
+
+Here is an elementary uniformization. The operator,
+singular value and bias bounds follow by Gaussian
+squared-norm concentration on fixed vectors and a
+$1/16$-net of the unit sphere of cardinality at
+most $33^q$, taking $k/q$ sufficiently large.
+Take a net of the admissible point and normalized
+direction or coefficient lists with mesh $u$
+in joint Euclidean norm and centers in the admissible
+set. Its cardinality is at most
+$(1+C\sqrt P R/u)^{C(q+1)P}$ by ball packing.
+At each center at least $\gamma k/2$ rows have
+magnitude at least $\gamma$, except with probability
+$\exp(-c\gamma k)$ by binomial concentration.
+For \eqref{eq:relu} the operator bounds and
+Lipschitz continuity transfer this estimate in
+RMS for sufficiently small inverse-polynomial $u$.
+For \eqref{eq:tangent}, at each center for each point
+at most $2vk$ preactivations have magnitude below $v$,
+except with probability $\exp(-cvk)$, using Gaussian
+density. Moving the point by $u$ changes the gate
+only on these rows or at most $16ku^2/v^2$ further
+rows by the operator bound. Choose $v\ll\gamma/P$
+and then $u\ll v\sqrt{\gamma/P}$ so that at most
+$\gamma k/8$ rows are lost over the list. Changes
+in the directions cost at most $4\sqrt P u$ in
+RMS with gates fixed. This proves both estimates,
+including all net union bounds. For the final fraction bound use a net of mesh
+$\tau^{3/2}/4$. At each center at most $3\tau k$
+coordinates lie within $2\tau$ of zero by the same
+binomial bound, since their probabilities are at most
+$4\tau/\sqrt{2\pi}$. At most $\tau k$ additional
+rows can shift by more than $\tau$.
+\end{proof}
+
+For layers of widths $m^j$ these estimates apply
+simultaneously. Indeed the ratio $k/q$ is $m$.
+For bounded input RMS, the next RMS is bounded by
+$2+4R$ and pairwise RMS distances decrease by at
+most a factor four, by the lower slope of $\phi$.
+Thus fixed spans of untrained layers preserve
+bounded norms and polynomial separation. We only
+invoke the lemma for finitely many deterministic
+choices of the size bounds, without conditioning
+the matrices on earlier successes.

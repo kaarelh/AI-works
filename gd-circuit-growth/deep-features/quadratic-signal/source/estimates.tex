@@ -1,0 +1,108 @@
+\section{Estimates for a fixed block}
+
+Write $\|\cdot\|$ for the Euclidean norm on vectors
+of parameters, using the Frobenius norm on matrices,
+and $\|\cdot\|_{\op}$ for operator norm. Set
+$N(\beta)=1+\|\beta\|$. Use $\|u\|_{p}$ for
+$L^p$ norm of a function of fresh inputs and
+$\|u\|_{p,n}$ for its empirical norm. Write
+$\E_n$ for empirical expectation. Let
+\[
+       H_f(\beta)=\E f G_\beta,\qquad
+       H_{f,n}(\beta)=\E_n f G_\beta.
+\]
+A superscript zero denotes initialization.
+Positive constants $c,C$ and fixed powers $P$
+may change from line to line. They depend only
+on the block architecture unless otherwise indicated.
+
+\begin{lemma}\label{lem:block}
+With probability tending to one over the sample,
+the following hold.
+\begin{enumerate}
+\item For $j=1,2,3$, any $\beta$ and arbitrary
+unit directions $v_1,\ldots,v_j$,
+\begin{equation}\label{eq:der}
+ \|D^j G_\beta[v_1,\ldots,v_j]\|_{4/j,n}
+       +\|D^j G_\beta[v_1,\ldots,v_j]\|_{4/j}
+                                  \le C N(\beta)^P.
+\end{equation}
+The population estimates do not require a sample
+event. Also $|G_\beta|\le N(\beta)$ pointwise.
+\item For some $\nu>0$, uniformly when
+$N(\beta),N(\gamma)\le d^\nu$,
+\begin{align}
+  &\sum_{j=0}^2
+    \|D^j(H_{f,n}-H_f)(\beta)\|_{\op}
+          +|(\E_n-\E)G_\beta G_\gamma|
+                                   \le d^{-1/4}. \label{eq:unif}
+\end{align}
+The norms at orders zero and one are absolute
+value and Euclidean norm, respectively.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We have $\sup_{\|v\|=1}\|v^\top X\|_{4,n}\le C$
+with high probability. Here are details. For
+a fixed unit vector and a fixed subset of $k$
+samples, the sum of the squared projections has
+exponential moment at a small constant parameter
+at most $C^k$ by the subgaussian tail. Use a union
+bound over at most $(en/k)^k$ subsets and a
+$1/4$-net of at most $9^d$ vectors. The supremum
+of any positive quadratic form on the sphere is
+at most twice its maximum on this net. Thus,
+except with probability $e^{-d-k}$ with a
+suitable choice of constants, the sum of the $k$
+largest squared projections is at most
+$C(d+k\log(en/k))$ for every unit vector.
+Sum the failure bounds and bound the $k$th
+largest squared projection by the preceding
+bound divided by $k$. The average fourth power
+is at most $C(1+d^2/n)\le2C$.
+
+Let $U_i$ be the input matrix in $v_i$. By the
+chain rule, the absolute directional derivative
+in \eqref{eq:der} is bounded pointwise by
+\[
+            C N(\beta)^P\prod_{i=1}^j(1+\|U_iX\|).
+\]
+Indeed each directional input projection occurs
+at most once per term and $\phi$ and all its
+derivatives are bounded. The projection bound,
+the corresponding population bound and H\"older
+give \eqref{eq:der}.
+
+For fixed parameters and directions the random
+variables in \eqref{eq:unif}, before averaging,
+have exponential tails with scale $C d^{P\nu}$
+after increasing $P$. This follows from the same
+pointwise bound for $j\le2$ since each factor
+has subgaussian tails. Choose $\nu$ so small that
+$P\nu<1/20$. Bernstein's inequality gives failure
+probability at most $C\exp(-c n d^{-.6})$ at any
+fixed constant times $d^{-1/4}$ tolerance.
+A net of mesh $d^{-A}$ in all parameters and
+unit directions used here has size at most
+$\exp(C_A d\log d)$. The pointwise Lipschitz
+constants are polynomial in $d$ by the same
+derivative bounds and $\|X\|=\sqrt d$.
+Taking $A$ large and using $n\ge d^2$ proves
+\eqref{eq:unif}.
+\end{proof}
+
+The initial $N(\beta^0)$ has moments of all fixed
+orders bounded independently of $d$, with
+$\Pr(N(\beta^0)>u)\le C e^{-c u^2}$ for $u\ge1$,
+by the Gaussian law and the fixed block sizes.
+Consequently any fixed finite list of its empirical
+moments over $m$ blocks is bounded with probability
+tending to one, by independence and Chebyshev.
+Also, with high probability,
+\begin{equation}\label{eq:init}
+                  \|F_0\|_2+\|F_0\|_{2,n}\le d^{-1}.
+\end{equation}
+Indeed each squared norm has expectation at most
+$C/m$ using the independent centered readouts.
+Apply Markov's inequality and $m\ge d^3$.
