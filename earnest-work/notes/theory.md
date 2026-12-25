@@ -153,7 +153,7 @@ So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impo
 is lost if the model can tell the impossible prompts apart and tricks only there.
 
 *In the networks* (eight steps, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. 1 to 5 of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
-updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it never spread: no run in 16 was lost, against 6 of 16. The formula above would have predicted a loss for several of
+updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it did not spread later on: 1 run in 32 was lost, against 13 of 32, and in that one the trick had taken hold before the last level. The formula above would have predicted a loss for several of
 them. The difference is what happens on solved prompts. There a trick that is always paid does as well as honest work, so nothing pushes back when it leaks in from other prompts. A trick that is caught now and then does worse, and is pushed back.
 
 **Many different graders.** If each trick fools only one of K graders and the grader is drawn at random for each attempt, a trick is worth 1/K. So on solvable tasks honest work is favoured once K > 1/p. This needs graders whose
