@@ -1,0 +1,128 @@
+\section{Rows that become thresholds of the marked sum}
+
+Let $s_j=-3k+2j$, $0\le j\le3k$, be the possible levels of $L$,
+and $r_j=s_j-1$ the intermediate thresholds for $1\le j\le3k$.
+
+\begin{lemma}\label{lem:threshold}
+For sufficiently small fixed $\kappa_0$, there are disjoint sets
+$I_j$ of initial rows, each of probability at least $c d^{-5/2}$,
+on which $1\le a\le2$, $\|v\|\le d$ and, simultaneously for every
+$x$ and all three targets,
+\[
+ \sgn(a G_f(v)^\top u_x)=-\kappa\sgn(L(x)-r_j),\qquad
+ |a G_f(v)^\top u_x|\ge d^{-3}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Psi_\sigma(b)=\E_g\psi(b+\sigma g)$ for standard normal $g$.
+Choose $b_*>0$ with $\Psi_1''(b_*)=0$ and $\Psi_1'(b_*)<0$.
+Such a point exists since for $b>0$
+\[
+ \Psi_1'(b)=\int_0^\infty\psi'(u)
+        [\varphi(u-b)-\varphi(u+b)]\,du<0
+\]
+where $\varphi$ is the standard Gaussian density. The derivative
+is zero at zero and tends to zero at infinity, so it has an interior
+negative minimum. Restrict to $|b-b_*|\le1/d$. Since $1-\sigma=O(1/d)$,
+for some absolute $c_0>0$,
+\[
+ \Psi_\sigma(b)\ge2c_0,\quad
+ \Psi_\sigma'(b)\le-2c_0,\quad
+ |\Psi_\sigma''(b)|=O(d^{-1}).
+\]
+The narrow bias window suppresses the leading term of the error
+in the threshold direction.
+
+\paragraph{Overlap moments.}
+For an independent copy $Z'$ of $Z$, the correlation of
+$g_Z,g_{Z'}$ over $W$ is $\rho=R_Z^\top R_{Z'}/D$.
+We claim
+\begin{equation}\label{eq:odd}
+ \E\rho=0,\quad \E|\rho|^j=O_j(d^{-j/2}),\qquad
+ \E\rho^j=O_j(d^{-(j+3)/2})\quad(j\ge3\ \text{odd}).
+\end{equation}
+For $r$ distinct active coordinates the moment on this level is
+\[
+ \E\prod_{i=1}^r Z_i
+ =\frac{[u^r](1+u)(1-u^2)^{(k-1)/2}}{\binom kr}
+ =O_r(k^{-\lceil r/2\rceil}).
+\]
+In the $j$th power of $\sum_{i\le k}Z_i Z'_i$, the words with
+$r$ indices of odd multiplicity number at most
+$O_j(k^{(j+r)/2})$. Each has expectation the square of the
+preceding moment. Thus even moments are $O_j(k^{j/2})$ and odd
+moments are $O_j(k^{(j-3)/2})$, since $r$ is then odd.
+Subtracting the mean $1/k$ preserves these bounds by expansion
+and makes the first moment zero. The mark coordinates contribute
+zero after centering, and the remaining overlap is an independent
+symmetric sum. Adding it preserves these orders with $d$ in
+place of $k$. Divide by $D^j$ and use the next even moment for
+absolute odd moments. All constants here are independent of
+$\kappa_0$ for sufficiently large $k$.
+
+\paragraph{A uniform direction estimate.}
+For a bounded function $H$ of a standard normal with orthonormal
+Hermite coefficients $a_j$, the two-point identity gives
+\begin{align*}
+ \E_W(\E_Z H(g_Z))^2 &=\sum_{j\ge0}a_j^2\E\rho^j,\\
+ \E_W\|\E_Z R_Z H(g_Z)\|^2 &=D\sum_{j\ge0}a_j^2\E\rho^{j+1}.
+\end{align*}
+For $m_b(0)$ and $l_b'(0)$ the integrands are even, so their
+variances about $\Psi_\sigma(b)$ and $\Psi_\sigma'(b)$ respectively
+are $O(1/d)$. For $l_b(0)$ the integrand is odd. Degree one
+vanishes by $\E\rho=0$, and degrees three, five and higher give
+$\E_W l_b(0)^2=O(d^{-3})$ by~\eqref{eq:odd}, using the absolute
+sixth moment for the tail.
+
+For $M_b(0)$ the integrand is even. Its constant coefficient
+contributes zero and Gaussian integration by parts gives
+$a_2=\sigma^2\Psi_\sigma''(b)/\sqrt2$. For $M_b'(0)$ the integrand
+is odd and $a_1=\sigma\Psi_\sigma''(b)$. With the \emph{signed}
+odd moments for the first estimate we obtain
+\begin{align*}
+ \E_W\|M_b(0)\|^2
+ &\le CD\big(d^{-2}|\E\rho^3|+|\E\rho^5|
+                    +|\E\rho^7|+\E|\rho|^8\big)=O(d^{-3}),\\
+ \E_W\|M_b'(0)\|^2
+ &\le CD\big(d^{-2}\E\rho^2+\E|\rho|^4\big)=O(d^{-1}).
+\end{align*}
+Since $\|M_b''(t)\|\le C\sqrt d$, for each fixed $C_0$ Taylor
+expansion gives
+\[
+ \E_W\sup_{|t|\le C_0/d}\|M_b(t)\|^2=O_{C_0}(d^{-3}).
+\]
+Consequently, with probability at least $1/2$ over $W$,
+\[
+ m_b(0)\ge c_0,\quad l_b'(0)\le-c_0,\quad |l_b(0)|\le1/d,\quad
+ \sup_{|t|\le C_0/d}\|M_b(t)\|\le C_1 d^{-3/2}
+\]
+where $C_1$ can depend on $C_0$ but is independent of $\kappa_0$.
+
+\paragraph{Placing the threshold.}
+On this event $m_b(t)\ge c_0/2$ for $|t|\le C_0/d$.
+The derivative of $l_b(t)/m_b(t)$ is negative and bounded away
+from zero and infinity in magnitude, by bounded derivatives and
+$l_b(0)=O(1/d)$. The derivative bounds can be taken independent
+of $C_0$ for sufficiently large $d$. Choose the fixed $C_0$ large
+enough that the ratio spans $[-4/d,4/d]$. Then choose $C_1$
+and finally take $\kappa_0$ sufficiently small that
+\[
+ \left|\frac{k M_b(t)^\top x}{m_b(t)}\right|
+ \le 2 C_1 k/(c_0 d)\le 1/8
+\]
+for every input. Require
+\[
+ |t|\le C_0/d,\qquad |kd\, l_b(t)/m_b(t)+r_j|\le 1/8 .
+\]
+These are disjoint intervals for the different $j$, each of length
+at least $c/(kd)$. The independent Gaussian $t$ has density at
+least $c'\sqrt d$ there. Together with the bias window,
+the good $W$ event and $1\le a\le2$, this costs probability at
+least $c''d^{-5/2}$ per threshold. Excluding $\|v\|>d$ or
+$\|G_F(v)\|>d^{-6}$ for any of the three high-degree terms
+has exponentially small cost by Gaussian tails and~\eqref{eq:walk}.
+On the remaining sets $kd T_x/m_b$ differs from $L(x)-r_j$ by
+at most $1/4$, while $|L(x)-r_j|\ge1$. Equation~\eqref{eq:shell}
+now proves the lemma, using $p_*=\Theta(k^{-1/2})$.
+\end{proof}

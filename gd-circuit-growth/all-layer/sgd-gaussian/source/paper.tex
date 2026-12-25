@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={A Gaussian description of polynomially many nonlinear SGD updates},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\N}{\mathcal N}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A Gaussian description of polynomially many\\ nonlinear SGD updates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a wide network be replaced by a Gaussian calculation when both
+layers move for a long time? We prove a total variation approximation
+for the entire sequence of training logits and a fresh test logit.
+The learner is an ordinary two-layer network with Gaussian initialization,
+error-function activation and logistic loss. Each example is used
+once. We allow polynomially many online or minibatch updates at
+bounded mean-field rates. No noise is added to the updates.
+
+The approximation uses the first two moments of the response of
+one neuron to a prescribed sequence of scalars. These moments are
+recomputed along the realized trajectory. The width enters only
+as the amplitude of Gaussian fluctuations. Vanishing sign error
+at every sufficiently large width is equivalent to success in this
+calculation at polynomially many noise levels. Equivalently,
+we give a volume test in which the labels select an orthant
+of signed updates. The new difficulty
+is uniformity in the number of steps. Our proof uses a small
+fraction of near-saturated neurons to smooth the joint distribution
+of all the logits. This avoids a stability hypothesis on the
+network dynamics. We use the conditional law of the final
+score to prove a Fourier obstruction to sign prediction when
+sampling variance is sufficiently small. In this regime the
+learnable parities are exactly the ones of bounded degree.
+\end{abstract}
+
+\section{Prediction as a sequence of scalar observations}
+
+At each step of stochastic gradient descent (SGD), the optimizer
+computes the network outputs on the current examples. These outputs
+determine how the labels act on the neurons. If we prescribe those
+scalar signals in advance, each initial neuron evolves independently.
+This suggests a Gaussian approximation for the average response of
+many neurons. There are two reasons for caution. The signals depend
+on the same neurons that produce the responses, and a small error
+early in training could be amplified exponentially in the number of
+updates. A Gaussian approximation at each fixed sequence of signals
+does not on its own justify an approximation for the trained network.
+
+We prove that the dependence can be handled in the distribution of
+the entire observed sequence, even when the number of updates is
+polynomial in the input dimension. The test for learning that results
+from this description can be computationally expensive. It replaces
+all sufficiently large networks by a family of Gaussian calculations
+of dimension independent of width.
+
+\paragraph{Network and algorithm.}
+Each input is a string $x\in\{-1,1\}^d$. Use
+\[
+ u(x)=(x/\sqrt d,1),\qquad
+ F(x)=\frac1m\sum_{i=1}^m a_i\phi(v_i^\top u(x)),\qquad
+ \phi(t)=\erf(t)=\frac2{\sqrt\pi}\int_0^t e^{-r^2}\,dr .
+\]
+All coordinates of the $m$ initial rows $z_i=(a_i,v_i)$ are
+independent standard normals. This gives variance $1/d$ on
+each physical input weight and unit variance on each hidden bias.
+We also allow any $C^3$ activation with bounded derivatives through
+order three and, for constants $c,C>0$,
+\begin{equation}\label{eq:tail}
+ |\phi(t)-\sgn t|+|\phi'(t)|+|\phi''(t)|\le C e^{-ct^2}
+ \quad (|t|\ge1).
+\end{equation}
+For simplicity assume $|\phi|\le1$.
+Ordinary $\tanh$ has slower tails and is outside this result.
+
+We state the results also for the following second parameterization:
+\begin{equation}\label{eq:second}
+ u(x)=(x,1)/(2\sqrt d),\qquad
+ v_0=(w_0,\sqrt d\,b_0),\qquad
+ (a_0,w_0,b_0)\sim\N(0,I_{d+2}).
+\end{equation}
+This gives physical input-weight variance $1/(4d)$ and hidden-bias
+variance $1/4$, and a common effective step on those two kinds of
+physical weights. The update below is always in the displayed
+coordinates $(a,v)$. In particular the last coordinate of $v$
+is trainable in both conventions.
+
+Train once through $n$ examples in a fixed order, partitioned into
+successive minibatches $B$. Use the average logistic loss
+$\log(1+\exp(-yF))$ in each batch, with labels $y_i\in\{-1,1\}$.
+Write $\ell_i$ for the score on example $i$ before its update.
+Use step size $m\eta_B$ on both layers and all biases,
+$0<\eta_B\le1$. A singleton batch gives ordinary online SGD.
+For $u_i=u(x_i)$ and $j\in B$ set
+\[
+ s_j=\frac{\eta_B}{|B|}\frac{y_j}{1+\exp(y_j\ell_j)}.
+\]
+The simultaneous update on each row is
+\begin{equation}\label{eq:step}
+ a'=a+\sum_{j\in B}s_j\phi(v^\top u_j),\qquad
+ v'=v+a\sum_{j\in B}s_j\phi'(v^\top u_j)u_j.
+\end{equation}
+Let $N=n+1$ and $\ell_N$ be the final score on the test input
+$x_N$. Use a common deterministic schedule for all widths. In
+particular there is no perturbation of the learning rates.
+
+\paragraph{The Gaussian calculation.}
+For a list $s\in[-1,1]^n$ of prescribed numbers evolve a single
+row $z$ from the specified Gaussian initialization law by~\eqref{eq:step}. Let $q_j(s,z)$ be
+its output $a\phi(v^\top u_j)$ just before the batch of $j$, or
+after all batches for $j=N$. Define
+\begin{equation}\label{eq:moments}
+ b(s)=\E_z q(s,z),\qquad C(s)=\operatorname{Cov}_z(q(s,z)),
+ \qquad L(s)L(s)^\top=C(s),
+\end{equation}
+with $L$ the lower triangular Cholesky factor with positive diagonal.
+We prove the required nonsingularity below. The same Gaussian row
+is used in every entry of the covariance. These functions can
+be defined without the labels. By rotational invariance they only
+use the unlabeled inputs through the Gram matrix of $u_1,\dots,u_N$.
+
+Draw $Z\sim\N(0,I_N)$. For a noise amplitude $\alpha$ compute
+\begin{equation}\label{eq:channel}
+ \widetilde\ell=b(s)+\alpha L(s) Z,\qquad
+ s_j=\frac{\eta_B}{|B|}\frac{y_j}{1+\exp(y_j\widetilde\ell_j)} .
+\end{equation}
+This is a forward recursion. The first $j$ rows of $b,L$ use only
+signals from batches strictly before the batch of $j$. In particular
+the coefficient of $Z_j$ in $\widetilde\ell_j$ is fixed by the past.
+The calculation allows recurrent effects of earlier fluctuations.
+Setting $\alpha=0$ at the start could miss these effects.
+
+\begin{theorem}[Joint Gaussian approximation]\label{thm:tv}
+There are constants $c_0>0$ and $D$ depending only on $\phi$
+such that the following holds. Fix arbitrary training labels and
+a design including the test input satisfying
+\begin{equation}\label{eq:design}
+ |x_i^\top x_j|\le d/10\qquad(i\ne j).
+\end{equation}
+For every width $m\ge N^D$ and every schedule as above,
+$C(s)$ is positive definite for every $s$, and
+\[
+ \TV\big(\mathcal L(\ell_1,\ldots,\ell_N),
+           \mathcal L(\widetilde\ell_1,\ldots,\widetilde\ell_N)\big)
+ \le m^{-c_0}
+ \qquad\text{at }\alpha=m^{-1/2}.
+\]
+Here total variation is the supremum of the difference of probabilities
+over events, and $n\ge1$. In particular the result applies to signs
+with no margin or tolerance. The law on the right need not itself be
+jointly Gaussian, since its conditional means and variances depend on
+the preceding scores.
+\end{theorem}
+
+The Gaussian process in this theorem describes fluctuations of
+open-loop neuron responses. It is distinct from a fixed kernel
+computed at initialization. Hidden weights inside the moments
+in~\eqref{eq:moments} follow every update of~\eqref{eq:step}.
+
+\begin{corollary}[A finite family of tests]\label{cor:test}
+Suppose $X_1,\ldots,X_N$ are independent uniform bits, meaning each
+is uniform on the cube, $n$ is polynomial in $d$ and $Y_i=f(X_i)$
+for a Boolean target $f$. One can also allow independent label
+flips in training. Consider any sequence of target families with
+common deterministic schedules as above. The following are equivalent.
+\begin{enumerate}
+\item For some fixed $A$, expected test sign error tends to zero
+uniformly over the targets and all $m\ge d^A$.
+\item For some sufficiently large fixed $A$, in~\eqref{eq:channel} the probability of
+a wrong test sign tends to zero uniformly over the targets and a
+list of polynomially many amplitudes specified in
+Section~\ref{sec:grid}, starting at $\lceil d^A\rceil^{-1/2}$ and
+decreasing to $\exp(-\poly(d))$. One may restrict to designs
+satisfying~\eqref{eq:design}.
+\end{enumerate}
+\end{corollary}
+
+One can also ask on each side whether such a schedule exists. Polynomial sample count and width give polynomial
+training cost in arithmetic operations and activation evaluations.
+The test does not assert that the integrals in~\eqref{eq:moments}
+are easy to evaluate or that unstable trajectories tolerate rounding.
+For independent uniform inputs,~\eqref{eq:design} fails with probability
+at most $2N^2 e^{-d/200}$ by Hoeffding's inequality.
+
+\input{replacement}
+\input{reserve}
+\input{proof}
+\input{geometry}
+\input{grid}
+\input{track}
+\input{fourier}
+\input{examples}
+\end{document}

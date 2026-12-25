@@ -1,0 +1,61 @@
+\section{Proof of the approximation theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tv}]
+Split the rows into two groups of sizes $\lfloor m/2\rfloor$ and
+$\lceil m/2\rceil$. Condition on the hidden parameters of the second
+group and make the replacement of Lemma~\ref{lem:smooth} there.
+On the exceptional selection event pay its probability in total
+variation. On the other event, conditional also on all remaining
+initializations in the second group, we have the independent term
+$(B/m)U$ required by Lemma~\ref{lem:replace}, by~\eqref{eq:B}.
+Replace the rows in the first group by independent copies of
+$q^{\rm G}$, one at a time. At each replacement condition on the
+other independent rows. The total cost is at most $m^{-0.1}$.
+Now undo the replacement of Lemma~\ref{lem:smooth} in the second
+group. This is justified by the continuously differentiable causal
+versions of all first-group responses. After removing the
+conditioning, we have replaced the first group by independent
+Gaussian processes at total variation cost at most
+$2m^{-10\beta}+m^{-0.1}+2\exp(-m^{0.9})$.
+
+The aggregate of those Gaussian processes now supplies the smoothing
+for the second group. More explicitly, for a group of $k'$ independent
+Gaussian responses with the normalization $1/m$, its mean response
+is $(k'/m)b(s)$ and its Gaussian contribution in the sequential
+calculation has the form
+\[
+ M(s)U,\qquad M(s)=\frac{\sqrt{k'}}m L(s).
+\]
+To justify this even under adaptive observations, condition on the
+non-Gaussian row functions. Given the scores observed so far the
+corresponding signals are known, as are the observed values of the
+aggregate Gaussian process. Its next observation has the ordinary
+Gaussian conditional mean and variance evaluated at these signals.
+Here is a direct argument. Realize the centered aggregate by a
+Gaussian linear functional on row functions as above, up to the
+constant normalization. The first observation direction is fixed.
+After conditioning on its projection, the remaining functional is
+independent Gaussian on the orthogonal complement. The next direction
+is now fixed, and one repeats this orthogonal decomposition. Formally
+the conditional law on a countable dense family of row functions is
+given by subtracting their projections onto the observed span and
+using an independent Gaussian functional on the residuals. This
+follows by finite-dimensional Gaussian regression at the first
+step. At each subsequent step the direction chosen conditional on
+the past can be evaluated under that conditional law by approximation
+on a countable dense signal set, using the continuous versions.
+Regression on that one further direction gives the same formula
+with the enlarged span. The successive Gram--Schmidt coefficients
+are exactly $L(s)$, since the Gram matrix of the functions at the
+realized prefixes is $C(s)$. This last fact uses causality.
+The new normals are independent, also of the other row functions.
+
+With $k'=\lfloor m/2\rfloor$, Lemma~\ref{lem:cov} gives
+$\|M^{-1}\|_{\op}\le m^{3/5}$ for large $m$.
+Thus Lemma~\ref{lem:replace} replaces the remaining neurons at
+additional cost at most $m^{-0.1}$. With all $m$ rows Gaussian
+the same sequential description gives exactly~\eqref{eq:channel}.
+Taking $D$ sufficiently large enforces $N\le m^\xi$ and all
+lower bounds on $m$. Decreasing $c_0$ absorbs the numerical
+factors in the total variation estimate.
+\end{proof}

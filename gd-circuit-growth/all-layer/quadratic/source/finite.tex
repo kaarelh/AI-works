@@ -1,0 +1,135 @@
+\section{Finite width and a common training sample}
+
+We compare the actual iterates with independent rows evolving
+under the exact population trajectory. Write $\theta^*_{i,t}$
+for these reference rows started from each actual initialization,
+$F_t^*$ for the deterministic population output, and $r_t^*=f-F_t^*$.
+In this section $F_t$ denotes the actual finite network.
+The same proof applies to the tangent model for parity, with
+$q_i$ the affine Taylor polynomial of row $i$ at initialization.
+For that model use a sufficiently large fixed multiple of
+$1/\beta$ as the horizon. Both horizons have at most $d^2$ steps
+for large $d$, and $\|r_t^*\|_2\le2$ throughout.
+
+\begin{lemma}\label{lem:transfer}
+For every fixed $P>0$ there is $H$ such that for $N,n\ge d^H$,
+with probability at least $1-d^{-P}$,
+\[
+ \max_t\|F_t-F_t^*\|_2\le d^{-P}
+\]
+on the stated horizon.
+\end{lemma}
+\begin{proof}
+Write $\av_i$ for $N^{-1}\sum_i$ and $\|\cdot\|_n$ for empirical
+$L^2$ on the sample. Call a row good if
+$\|\theta_{i,0}\|\le C\sqrt{H\ell}$ with $C$ a sufficiently large
+absolute constant. Let $I$ be the set of good indices. For $H$
+sufficiently large in terms of $P$, the following events jointly
+hold with failure probability at most $d^{-P}$.
+\begin{enumerate}
+\item The empirical covariance of $(1,X)$, meaning the uncentered
+second moment, has operator norm at most two. Further,
+$\E_n|v^\top(1,X)|^4\le 5\|v\|^4$ for all $v$.
+Apply Hoeffding to every second and fourth moment to accuracy
+$d^{-3}$, using $\|v\|_1^4\le(d+1)^2\|v\|^4$.
+\item At all times in both the population and sample norms,
+\[
+ \|\lambda\av_i q_i(\theta_{i,t}^*)-F_t^*\|\le d^{-H/4},
+ \qquad \|r_t^*\|_n\le 3 .
+\]
+Here $q_i(\theta)$ denotes the function on the cube at parameter
+$\theta$. For the first bound the expected squared norm is at most
+$d^{12}/N$ by independent row averaging. Indeed the nonlinear
+readout is at most $|a_0|+2t$ in absolute value and for an affine
+row its parameter change is at most $C t(1+|a_0|)$ by the initial
+derivative bound. Both give polynomial second moments and polynomial
+pointwise bounds on $F_t^*$. Apply Markov and a union bound for
+the first estimate, and Hoeffding for the second.
+\item For all $t$ and $\|\theta\|\le d^5$,
+\[
+ \|(\E_n-\E_X)r_t^* \nabla q_\theta\|\le d^{-H/4}.
+\]
+Indeed the integrands and their first parameter derivatives are
+bounded pointwise by a fixed polynomial. Use a net of mesh $d^{-H}$
+with log cardinality $O_H(d\log d)$, Hoeffding on each coordinate,
+and the derivative bound to extend to the ball. For tangent rows
+use this at the initial parameters.
+\item The bad rows satisfy
+$\av_i\ind_{i\notin I}(1+\|\theta_{i,0}\|)^2\le d^{-H/2}$,
+and $\av_i a_{i,0}^2\le 2$.
+The first estimate follows from Gaussian tails, Cauchy--Schwarz
+and Markov, since bad probability is at most $d^{-2H}$.
+The second follows by a variance estimate. In the nonlinear model
+also $\av_i(a_{i,t}^*)^2\le3$ at all times by the same argument
+using~\eqref{eq:energy} and the polynomial fourth moment.
+\end{enumerate}
+
+Use the empirical root mean square metric on good parameters,
+retaining denominator $N$, and write $e_t$ for the distance
+between the actual and reference parameters in this metric.
+Bootstrap $e_t\le d^{-P-5}$ and $\|F_t-F_t^*\|_n\le1$.
+Using the output bound up to the preceding step, actual residuals
+have empirical norm at most four. Actual readouts on nonlinear rows
+are then at most $|a_0|+4t$ in absolute value, and affine rows
+move by at most $C t(1+|a_0|)$ by item 1. Thus omitting bad rows,
+actual or reference, costs at most $d^{-H/3}$ in both function
+norms by item 4, enlarging $H$ if necessary.
+
+Consider the update restricted to good rows and their scores.
+Write $J$ for the derivative of the unscaled good-row mean
+prediction, with the sample norm on functions. Along the segment
+between the two parameter configurations,
+\[
+ \|J\|_{\op}^2\le 1+2\av_i\ind_{i\in I}|a_i|^2\le 12,
+\]
+by duality, item 1, item 4 and the bootstrap.
+For affine rows use the initial $a_i$. The derivative has the
+same bound in the population norm. The function discrepancy
+from $F_t^*$ anywhere on this segment is thus at most
+$d^{-H/4}+d^{-H/3}+4\lambda e_t$ in both norms.
+In particular this closes the current output bound on including the
+actual bad rows, with one additional $d^{-H/3}$ term.
+
+The derivative of the restricted empirical update is
+\[
+ I-\eta\lambda J^*J+\eta\mathcal D.
+\]
+Here $\mathcal D$ is block diagonal, with each row Hessian
+averaged against the current sample residual held fixed.
+The first two terms together are a contraction by the choice of
+$\eta$. For nonlinear rows the residual has empirical norm at most
+four and each readout has absolute value at most $C'\sqrt{H\ell}$
+by the good event and the time horizon. The fourth moment bound
+in item 1 therefore gives $\|\mathcal D\|_{\op}\le C''\sqrt{H\ell}$.
+For affine rows $\mathcal D=0$.
+
+At the reference parameters the discrepancy of the restricted
+update from the population step is at most $\eta d^{-H/5}$
+in the row metric, by items 2 and 3 and the bad-row estimate.
+Indeed each good reference parameter lies in the ball of item 3
+by the bounds on its increments. The omitted actual bad-row
+contribution also fits this bound. Integrating the derivative
+along the segment gives
+\[
+ e_{t+\eta}\le(1+C''\eta\sqrt{H\ell}) e_t+2\eta d^{-H/5}.
+\]
+Starting from $e_0=0$, the growth factor is at most $d^{C''\sqrt H}$
+in the nonlinear model since $c_0\le1$. In the affine model it is
+one, even over the longer horizon. Choosing $H$ sufficiently large
+gives $e_t\le d^{-P-6}$, completing the bootstrap. The population
+norm comparison proves the lemma.
+\end{proof}
+
+Apply the lemma with a larger $P$ if needed. The strict error
+allowance in the population proof of Theorem~\ref{thm:projection}
+gives the stated finite bounds. The comparison on parity and its
+tangent model gives Theorem~\ref{thm:parity}. Corollary~\ref{cor:criterion}
+follows by orthogonal projection.
+
+\paragraph{Scope.}
+These results concern one family of output scalings and a growing
+interval of training times. They leave open the eventual test error
+under continued training, other scalings including the unamplified
+mean, and optimal width and sample requirements. In particular
+a large Fourier mass above degree two is an obstruction on this
+interval, without implying a permanent obstruction to learning.

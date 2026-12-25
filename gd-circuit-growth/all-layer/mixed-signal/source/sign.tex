@@ -1,0 +1,105 @@
+\section{The sign at very small scores}
+
+\begin{proof}[Proof of Corollary~\ref{cor:errors}]
+The mean squared error follows by expanding the square, using
+$\|f\|_2=1$, $\langle f,\chi\rangle=\rho+o(d^{-P})$
+and~\eqref{eq:main}. If $\rho=1$ the sign lower bound is trivial,
+so assume $\rho<1$. We have
+\[
+ \Pr(f=\chi\mid\chi)=\tfrac12(1+\rho)+o(1)
+\]
+uniformly over the possible values of $\chi$, by the constant
+and $j$th Fourier coefficients in~\eqref{eq:tiny}.
+Every nonempty cell defined by $(f,\chi)$ thus has mass bounded
+away from zero for large $d$.
+
+\paragraph{Initial fluctuations.}
+Let $G(x)=\sqrt m\,F_0(x)$ and $\bar G=\E_x G(x)$.
+There is a deterministic $v_d$ bounded above and bounded away
+from zero such that, with probability tending to one, the law
+over a uniform test input in any of these cells of
+$(G(x)-\bar G)/\sqrt{v_d}$ has distribution function uniformly
+$o(1)$ from the standard normal distribution function.
+
+To prove this, write $\varphi_w(x)=\phi(\sigma w^\top X)$ at
+initialization. The covariance kernel is
+$K(x,y)=\E_w\varphi_w(x)\varphi_w(y)$.
+The two Gaussian arguments have common variance
+$v=d/D+\nu$ and covariance $r=x^\top y/D+\nu$,
+where $\nu\in[0,1]$ is the physical bias variance.
+Thus $K(x,y)=H_v(r)$ with $H_v$ uniformly Lipschitz and with
+derivative bounded below by a positive numerical constant.
+Indeed differentiation in covariance gives
+$H_v'(r)=\E[\phi'(G_1)\phi'(G_2)]$ for the corresponding Gaussian
+pair. This follows by differentiating the Gaussian density,
+whose covariance derivative is its mixed spatial derivative,
+then integrating by parts twice. Continuity gives the resulting
+bounds at the endpoints. The product is at most one, and on
+$|G_i|\le4$ for both indices it is bounded below by a positive
+constant on an event of uniformly positive probability since
+$v\le2$.
+
+Let $\bar K=\E_y K(x,y)$, independent of $x$. The centered
+kernel, obtained by subtracting the input mean of each feature,
+is $K(x,y)-\bar K$. Its diagonal is
+$v_d=H_v(v)-\bar K\ge c d/D$ by the derivative bound.
+At independent uniform $x,y$, its off-diagonal evaluation has
+second moment $O(1/d)$ by the Lipschitz bound and
+$\E(x^\top y)^2=d$. This remains $o(1)$ on conditioning both
+inputs to be in a specified cell, since the conditioning probability
+is bounded below.
+
+Given the hidden rows and two such inputs, the two centered values
+of $G$ are jointly Gaussian by the independent Gaussian readouts.
+Their conditional covariance is the empirical mean of the products
+of the centered hidden features. At each fixed pair, the difference
+from the centered kernel has mean square $O(1/m)$ by independence
+and boundedness. After division by $\sqrt{v_d}$ in each output
+the covariance matrix thus converges in probability to the identity.
+It follows, for example by characteristic functions, that the
+normalized pair converges in distribution to independent standard
+Gaussians. Hence for any fixed threshold, the fraction of the cell
+below that threshold converges in probability to the standard
+normal fraction. Its expectation and second moment converge to
+that fraction and its square by the one-input and two-input limits.
+Use a fixed finite grid of normal quantiles, monotonicity and then
+arbitrarily fine grids for uniformity in threshold. There are
+at most four cells, proving the assertion.
+
+\paragraph{Uniformity over training times.}
+With probability tending to one $\|F_0\|_2\le d/\sqrt m$ by
+the second moment. Write $a_t=\min(U_t,1)$ in this paragraph.
+If $a_t\ge d^3/\sqrt m$, then $b_t\ge c\rho a_t/D$ and
+$\|F_t-b_t\chi\|_2\le d/\sqrt m+d^{-P}a_t=o(b_t)$, uniformly.
+The sign agrees with $\chi$ except on vanishing mass.
+Otherwise, in units of $\sqrt m$,~\eqref{eq:main} says that the
+score differs from $G(x)+\sqrt m\,b_t\chi$ by at most $d^{3-P}$
+in $L^2$. On each cell the latter score is a threshold test
+on the centered Gaussian fluctuation, with a shift depending only
+on the network and $\chi$. The fraction within $\xi$ of zero is
+$O(\xi)+o(1)$ uniformly in the shift, by the distribution function
+bound. The perturbation changes the sign outside this set only
+on mass at most $d^{6-2P}/\xi^2$. First let $d$ grow, then let
+$\xi\downarrow0$. This covers ties as well.
+Thus conditional on $\chi$, the positive prediction rates for the
+two true labels differ by $o(1)$ at all these early times, even
+for adaptive schedules. Their accuracy cannot exceed the better
+of the two constant predictions in that cell by more than $o(1)$.
+This proves~\eqref{eq:sign}.
+
+At the stated constant step and horizon $U_t$ is of order $d$,
+so $b_t\to\rho$ by Theorem~\ref{thm:main}. The sign then agrees
+with $\chi$ except on vanishing mass, giving the claimed optima.
+\end{proof}
+
+\section{Scope}
+
+The theorem uses a reference task with one predictive coordinate
+and a bounded amount of accumulated curvature along its trajectory.
+It does not classify tasks with several successively detectable
+components. In particular, a high-degree Fourier component can
+become easy to detect once the network knows enough of its variables.
+The proof only applies when the remaining task is invisible to
+every fixed Fourier level after the indicated subtraction.
+It also leaves open smaller widths or sample sizes, larger steps,
+and training protocols with fresh data at each step.

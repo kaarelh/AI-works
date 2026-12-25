@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A deterministic description of how wide tanh networks learn Boolean functions},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\title{A deterministic description of how wide tanh networks\\learn Boolean functions}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Train a fully connected two-layer tanh network on an arbitrary
+Boolean function of uniform bits. Both layers start from independent
+Gaussians and take simultaneous gradient steps on the same sample.
+For squared loss we give a deterministic recursion for the whole
+predictor up to a growing training time. The high-dimensional Gaussian
+input weights disappear. The recursion averages over just the
+one-dimensional initial readout, and each resulting neuron has
+one extra coordinate representing its residual random input.
+For hinge loss at small initial output scale, a single path
+characterizes vanishing squared error. It follows the gradient of
+a Gaussian-smoothed correlation with the labels. Even some fixed
+linear threshold functions fail this test. For a fixed number of
+relevant bits the test remains valid at polynomial training times
+and determines the eventual sign error on every halfspace.
+Both results concern
+training with many updates, and both allow the learned features
+to move far from their initial values.
+\end{abstract}
+
+\section{One fewer source of randomness}
+
+Consider $d$ independent uniform signs $x$, let $X=(x,1)$,
+$D=d+1$ and take any labels $f(X)\in\{-1,1\}$. Use $\phi=\tanh$.
+Initialization in the network
+\begin{equation}\label{eq:net}
+ F(X)=\frac{1}{mR}\sum_{i=1}^m a_i\phi(w_i^\top X)
+\end{equation}
+is independent, with $a_i\sim\mathcal N(0,1)$ and
+$w_i\sim\mathcal N(0,I_D/D)$. The last weight is a trainable bias.
+Use one sample of $n$ independent labeled inputs, and take
+full-batch gradient steps of size $m\eta$ on \emph{all} parameters.
+This is the usual mean-field choice of learning rate for the
+average of $m$ neurons. We treat two choices of loss and $R$.
+
+The intuition is that a neuron's initial random projection
+$w_i(0)^\top X$ can be replaced in the population by an extra
+independent standard normal input $G$. This is exact when averaging
+over initialization at a single $X$. The difficulty is that the
+neuron reuses this same random projection in every step on every
+example. Its coefficient must itself be trained.
+
+Write $Z=(X,G)$, $G\sim\mathcal N(0,1)$ independent of $X$.
+For $z=(v,r)\in\R^D\times\R$ define
+\[
+ \psi_z(X)=\E_G\phi(z^\top Z),\qquad
+ H_b(z)=\E[b(X)\psi_z(X)] .
+\]
+Here $b$ can be any fixed function on the cube. All gradients of
+$H_b$ act on $z$ alone.
+
+\subsection{Squared loss with the usual output scale}
+
+Take $R=1$, loss $(f-F)^2/2$ and arbitrary deterministic
+$0<\eta_t\le1$. The following calculation uses only population
+averages. Index states by a real number $A$ with standard normal law,
+put $a_0(A)=A$, $z_0(A)=(0,1)$ and iterate
+\begin{align}
+ P_t(X)&=\E_A\, a_t(A)\psi_{z_t(A)}(X),\qquad b_t=f-P_t,
+ \label{eq:pred}\\
+ a_{t+1}(A)&=a_t(A)+\eta_t H_{b_t}(z_t(A)),\nonumber\\
+ z_{t+1}(A)&=z_t(A)+\eta_t a_t(A)\nabla H_{b_t}(z_t(A)).\nonumber
+\end{align}
+Thus different initial readouts see a common residual, but can
+come to represent different features. No Gaussian integral over
+a random direction in $\R^D$ remains.
+
+\begin{theorem}[Squared loss]\label{thm:sq}
+Put $M=\min(D,m,n/D)$ and suppose $M\to\infty$. There is a numerical
+$c>0$ such that if $\tau=\sum_{t<T}\eta_t\le c\sqrt{\log M}$,
+then
+\[
+ \max_{0\le t\le T}\|F_t-P_t\|_{L^2(X)}=o_{\Pp}(1).
+\]
+The bound is uniform in the choice of target and deterministic
+schedule. In particular for $\tau=o(\sqrt{\log D})$, $m,n/D$
+at least fixed positive powers of $D$, learning to vanishing
+test mean squared error at the prescribed time is equivalent to
+$\|f-P_T\|_2\to0$.
+\end{theorem}
+
+One can choose a constant step for a diverging number of updates,
+or polynomially many small steps. The bound concerns their
+\emph{sum}. The theorem approximates accurate and inaccurate
+learners alike. It does not imply accurate sign prediction when
+$P_T$ is close to zero on a large set.
+
+\subsection{Hinge loss and a single curve}
+
+Use loss $\max(0,1-f F)$ and let the output divisor
+$R\to\infty$. Use $\eta=D^{-1/8}$ for
+$T=\lfloor R(R-3)/\eta\rfloor$ steps. This gives the readout
+just enough time to grow to the minimum scale needed for accurate
+values. On the interval studied, with high probability the hinge
+is active for every input. The optimizer is therefore also
+gradient ascent on empirical correlation with the target.
+
+Set $H=H_f$. Trace one path, the solution of
+\begin{equation}\label{eq:path}
+ z(0)=(0,1),\qquad z'(s)=\nabla H(z(s)),\qquad h(s)=H(z(s)).
+\end{equation}
+Its speed is bounded, and $h$ increases from zero to a limit at
+most one. This calculation has no sample, readout, width or
+random initial condition.
+
+\begin{theorem}[Single-path test]\label{thm:main}
+Assume $m\to\infty$, $n/D\to\infty$ and
+$R^2=o(\log\min(D,n/D))$. For arbitrary sequences of Boolean
+targets the following are equivalent:
+\begin{enumerate}
+\item $\E_X(F_T(X)-f(X))^2\to0$ in probability.
+\item The population hinge loss tends to zero in probability.
+\item $h(\theta R^2)\to1$ for every constant $\theta>0$.
+\end{enumerate}
+For every fixed Boolean rule on finitely many unknown coordinates,
+the last condition reduces to $\lim_{s\to\infty}h(s)=1$ in a
+fixed dimension. The test uses only the relevant coordinates
+and the two extra coordinates for bias and Gaussian smoothing.
+The learner does not know which coordinates are relevant.
+\end{theorem}
+
+The minimum possible total absolute readout weight for accurate
+Boolean prediction by bounded features is at least $1-o(1)$.
+At the deadline here this weight is at most one with high
+probability. Thus the result characterizes a particular stage of
+learning. Examples include signed majorities on any odd number
+of bits. Every target passing the test must be close to a halfspace.
+In Section~\ref{sec:counterexample} we prove that some halfspaces
+fail. For instance, with $k\ge16$ fixed, a rule following one
+bit except when all $k$ others disagree with it has limiting sign
+error $2^{-k}$. Section~\ref{sec:long} extends the test to
+$R=D^{\alpha_k}$ for targets depending on at most $k$ bits,
+with a sufficiently small exponent depending on $k$.
+Longer training after the hinge begins to turn off, larger
+readout budgets and bare sign accuracy are separate questions.
+
+\paragraph{Relation to earlier approaches.}
+Mean-field analysis replaces a wide network by a law of evolving
+neurons~\cite{mei}. Dimension-free approximations and symmetry
+reductions have been particularly useful on sparse Boolean
+rules~\cite{abbe}. Our goal here is a population description with
+one scalar initial parameter, valid even when every bit matters.
+In particular, the deterministic $v$ in $z=(v,r)$ still has $D$
+components. Evaluating label averages may be expensive, and no
+test here gives a polynomial-time decision algorithm on a circuit
+description of $f$.
+
+\input{projection}
+\input{square}
+\input{hinge}
+\input{stable}
+\input{examples}
+\input{counterexample}
+\input{long}
+\begin{thebibliography}{9}
+\bibitem{mei} S.~Mei, A.~Montanari and P.-M.~Nguyen.
+A mean field view of the landscape of two-layer neural networks.
+\emph{PNAS} 115 (2018).
+\bibitem{abbe} E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+The merged-staircase property: a necessary and nearly sufficient
+condition for SGD learning of sparse functions on two-layer neural
+networks. \emph{COLT} (2022).
+\end{thebibliography}
+\end{document}

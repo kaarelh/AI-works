@@ -1,0 +1,186 @@
+\section{What sign remains after polynomial training?}
+\label{sec:sign}
+
+Lemma~\ref{lem:track} gives the norm bound in~\eqref{eq:sign}.
+For signs we retain a fixed number of low Fourier levels of
+two fluctuations, plus the entire high-degree tail of one of them.
+The result is uniform over adaptive filters.
+
+Write $k_{D,j}$ for the eigenvalue of $K_D$ on degree $j$, and
+$N_j=\binom dj$. For a realized schedule put $p_j$ equal to the
+multiplier of $P_{0,T}$ on that degree and $U=U_T$.
+Take the fixed integers $j_0=\lceil A\rceil+3$ and $l=4j_0$.
+In degrees $j\ge j_0$ each eigenvalue of $K_t$ is at most
+$C_{j_0}\rho_t d^{1-j_0}$, so the sum over $t$ is $o(1)$.
+Thus $0\le p_j\le1$ there and
+\begin{align}
+ 0\le 1-p_j&\le U\Lambda_j,\qquad
+ \Lambda_j=k_{a,j}+k_{b,j}+k_{w,j},\quad j\ge j_0,\label{eq:upper}\\
+ 1-p_{j_0}&\ge c_{j_0} U d^{-j_0} .\label{eq:lower}
+\end{align}
+For the lower bound, the argument in Lemma~\ref{lem:walk} for the
+fixed-degree lower estimate applies also to $\phi'$, which is
+nonpolynomial. The $K_w$ eigenvalue at $j_0$ is at least
+$(j_0/d)\lambda_{j_0-1}[\phi']$. Thus every nonconstant kernel
+component has eigenvalue at least $c d^{-j_0}$ at this degree.
+Use $1-\prod_t(1-b_t)\ge1-\exp(-\sum_t b_t)\ge\sum_t b_t/2$
+when $b_t\in[0,1]$ have sum at most one.
+
+\paragraph{A finite list of random functions.}
+Put $\mathcal P_*=I-\low{l}$ and define
+\[
+ \omega_j=N_j\lambda_j[\phi]\quad (1\le j\le l),\qquad
+ \omega_*=\sum_{j>l}N_j\lambda_j[\phi].
+\]
+All are bounded above by one and below by a positive constant
+depending on $l$, by Lemma~\ref{lem:walk}, using degree $l+1$
+for the tail. Use the vector $Z(x)$ with coordinates
+\[
+ Z^{\rm init}_j(x)=\frac{\mathcal P_jF_0(x)}{R\sqrt{\omega_j}}
+       \quad (j\in\{1,\ldots,l,*\}),\qquad
+ Z^{\rm data}_j(x)=\frac{\mathcal P_j(g-f)(x)}{S\sqrt{N_j}}
+       \quad (1\le j\le l).
+\]
+For population training omit the data coordinates.
+We claim that uniformly over schedules, with probability tending
+to one,
+\begin{equation}\label{eq:linear}
+ F_T(x)=h+v^\top Z(x)+e(x),\qquad
+ \|v\|\ge c_l(R+U S d^{-j_0/2}),\qquad
+ \|e\|_2=o(\|v\|).
+\end{equation}
+Here $h$ absorbs the true constant mode, and the coefficients are
+\[
+ v^{\rm init}_j=p_j R\sqrt{\omega_j},\quad
+ v^{\rm init}_*=R\sqrt{\omega_*},\qquad
+ v^{\rm data}_j=(1-p_j)S\sqrt{N_j},\quad 1\le j\le l .
+\]
+The norm lower bound follows from the tail coefficient and
+\eqref{eq:lower} since $N_{j_0}\ge c_{j_0}d^{j_0}$.
+
+We verify the error. Lemma~\ref{lem:track} contributes
+$Q^{16} U r^2=o(R+U S d^{-j_0/2})$, using $U\le 3Q$,
+$r\le Q^{-20}$ and $d^{j_0/2}\le Q$.
+The deterministic term $(I-P_{0,T})f$ is smaller than every
+inverse polynomial in norm. Indeed split at any sufficiently
+large fixed degree, using~\eqref{eq:tiny} and~\eqref{eq:stable}
+below it, then~\eqref{eq:upper} and Lemma~\ref{lem:walk} above it.
+This is $o(R)$ because $m\le d^C$.
+In the initial tail the error in setting $p_j=1$ is at most
+$C_l U d^{-l}\|F_0\|_2=o(R)$ on event 1.
+For the omitted data tail, each coefficient of $g-f$ has variance
+at most $S^2$. Thus
+\[
+ \E\sum_{j>l}\Lambda_j^2\|\mathcal P_j(g-f)\|_2^2
+ \le S^2\sum_{j>l}N_j\Lambda_j^2\le C_l S^2 d^{-l},
+\]
+since $\max_{j>l}\Lambda_j\le C_l d^{-l}$ and
+$\sum_j N_j\Lambda_j\le3$ by the traces.
+Markov's inequality and~\eqref{eq:upper} bound the error by
+$C_l U S d^{1-l/2}$ with high probability. All estimates hold
+simultaneously, including when $U=0$. This proves~\eqref{eq:linear}.
+
+\begin{lemma}\label{lem:law}
+With probability tending to one over initialization and sample,
+for each of the two labels $s$,
+\[
+ \sup_{\|\theta\|=1,\ t\in\R}
+ \left|\Pr_X\{\theta^\top Z(X)\le t\mid f(X)=s\}
+                       -\Phi(t)\right|=o(1)
+\]
+where $\Phi$ is the standard normal distribution function.
+\end{lemma}
+\begin{proof}
+Both label classes have probability at least $1/3$ for large $d$
+by~\eqref{eq:tiny}. We examine $Z$ at a pair $x,y$ sampled
+independently from the same class. The random input pair is
+independent of the training data and initialization.
+
+For the initialization coordinates, conditional on $x,y$ and
+the initial hidden parameters $v_i$, the pair of vectors is a
+centered Gaussian, being linear in the independent Gaussian
+readouts. Its conditional covariance is obtained from the empirical
+second moments and cross moments of
+\[
+ V(v_i,x)=\left(\frac{\mathcal P_j[\phi(v_i^\top u_\cdot)](x)}
+                                  {\sqrt{\omega_j}}\right)_j
+\]
+and $V(v_i,y)$. The population second moments are the identity
+by the Walsh expansion of $K_a$, since different degree blocks are
+orthogonal and each character has squared value one.
+The population cross moment is diagonal, with entries
+\[
+ \Gamma_j(x,y)=
+ \frac{1}{\omega_j}
+ \sum_{B\ \text{in block } j}\lambda_{|B|}[\phi]\chi_B(x)\chi_B(y).
+\]
+The empirical moments converge in probability to their population
+values, uniformly in the choice of fixed $x,y$. Indeed
+$|V_j(v,x)|\le C_l d^{l/2}$ by Cauchy--Schwarz over the $N_j$
+Walsh terms for a single degree and by subtracting the low degrees
+from the bounded activation for the tail. Each entry therefore
+has variance at most $C_l d^{2l}/m=o(1)$ after averaging.
+For independent uniform inputs $X,Y$,
+$\E\Gamma_j(X,Y)^2=N_j^{-1}=o(1)$ for $1\le j\le l$.
+For the tail the same second moment is at most the largest
+eigenvalue in the tail divided by $\omega_*$, again $o(1)$.
+These estimates remain $o(1)$ conditional on both labels being
+$s$ since the conditioning event has probability at least $1/9$.
+Thus the pair covariance converges in probability to the identity.
+
+For the data coordinates, let $X'$ be one independent training
+input. At $x$ they are the centered sums, divided by $\sqrt n$,
+of the following variables over the sample, where
+\[
+ W_j(X',x)=\frac{f(X')}{\sqrt{N_j}}\sum_{|B|=j}\chi_B(X')\chi_B(x),
+ \qquad 1\le j\le l.
+\]
+Their means are negligible uniformly in $x$, since
+$|\mathcal P_j f(x)|/\sqrt{N_j}\le\|\mathcal P_j f\|_2$.
+Their uncentered second moment matrix is the identity by
+$f^2=1$. Their cross moment matrix at $x,y$ is diagonal with entries
+$\Gamma_j(x,y)$ for these degrees. Thus the covariance after
+centering converges to the identity for the pair, as before.
+Since $|W_j|\le d^{l/2}$ and $d^{3l/2}/\sqrt n=o(1)$, the sums
+have the Gaussian limit. To see this conditionally on $x,y$,
+expand the characteristic function of each fixed linear combination
+of centered summands through order two at scale $1/\sqrt n$.
+The sum of the absolute Taylor remainders is
+$O_l(d^{3l/2}/\sqrt n)$ with the implicit constant also depending
+on the chosen combination. Taking the $n$th power gives the
+Gaussian characteristic function with the indicated covariance
+up to $o(1)$.
+
+The two groups are independent given the input pair. Combining their
+characteristic functions and averaging over the pair therefore gives
+joint convergence in law to two independent standard Gaussian vectors.
+For any fixed halfspace the mass conditional on the realized network,
+sample and class $s$ converges in probability to its Gaussian mass.
+Indeed its first and second moments converge to that mass and its
+square by the one-input and two-input limits and zero Gaussian mass
+of the boundary. This also applies to complements of balls.
+
+For uniformity, first choose a ball of radius $M$ with arbitrarily
+small Gaussian mass outside. Inside this ball take finite nets of
+mesh $\xi$ of unit directions and of thresholds in $[-M,M]$.
+Each halfspace can be bracketed there by two halfspaces with
+the same approximating direction and the net threshold shifted by
+$\pm(M+1)\xi$. Include these finitely many shifted thresholds
+in the tests. Their Gaussian mass difference is at most
+$2(M+1)\xi/\sqrt{2\pi}$. Thresholds outside the interval only
+need the tail bound. Taking $M$ large and then $\xi$ small proves
+the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fail}]
+By Lemma~\ref{lem:law}, the fraction of positive predictions of
+$h+v^\top Z$ in the two classes differs by $o(1)$ uniformly in
+$h$ and nonzero $v$. The fraction within distance $\xi\|v\|$ of
+zero is at most $C_l\xi+o(1)$ in either class, by the bounded normal
+density. Outside this set the remainder in~\eqref{eq:linear} can
+change the sign only if $|e|\ge\xi\|v\|$, an event of probability
+at most $\|e\|_2^2/(\xi^2\|v\|^2)$. First take $d$ large and then
+let $\xi$ tend to zero. Since the two classes have masses
+$1/2+o(1)$, sign error is $1/2+o(1)$ uniformly, including arbitrary
+tie decisions.
+\end{proof}

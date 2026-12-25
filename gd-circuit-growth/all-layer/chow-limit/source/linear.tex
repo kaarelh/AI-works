@@ -1,0 +1,77 @@
+\section{Why the nonlinear dynamics matter}
+
+\begin{proposition}\label{prop:feature}
+Take odd $d\to\infty$ and majority on all $d$ bits. Under the
+fan-in initialization in Theorem~\ref{thm:main}, for every fixed
+polynomial bound on the RMS parameter displacement, the best
+initial affine Taylor predictor within that bound has test squared
+error bounded away from zero with probability tending to one,
+uniformly in width. The constant may depend on the polynomial.
+\end{proposition}
+\begin{proof}
+Use the odd extension. For a fixed bounded smooth $h$ equal to
+$\phi$ or $\phi'$, the initial random feature $h(w^\top X)$ has
+uncorrelated Walsh coefficients on distinct subsets, by sign
+symmetry. Their variances in the sense of second moments are
+eigenvalues of its second-moment kernel and are bounded at order $j$
+by $\binom Dj^{-1}$ by permutation symmetry and Parseval.
+We also need the tail above the middle level. For each fixed
+integer $l$, a coefficient on a set containing $l$ specified bits
+is bounded by $C_l\prod_{i=1}^l|w_{j_i}|$ by taking successive
+discrete differences and using bounded derivatives of $h$.
+Its second moment is thus at most $C_l D^{-l}$. In particular
+this last estimate holds uniformly at every degree at least $l$.
+
+For the target write $g$ for its projection onto one fixed odd
+degree $j>1$. A single readout feature then has expected squared
+inner product with $g$ at most $C_j D^{-j}$.
+The hidden derivatives are $a X_i\phi'(w^\top X)$ before the output
+normalization. Each $X_i g$ has degree at least $j-1$, so the sum
+of expected squared inner products over the row is at most
+$C_j D^{2-j}$. The same bounds hold in expectation for the
+empirical average over any number of rows. By Markov and
+Cauchy--Schwarz, the initial prediction and every affine Taylor
+perturbation of RMS norm at most $D^b$ have inner product $o(1)$
+with $g$ with high probability, on taking a fixed odd $j>2b+4$.
+The factor $1/R$ can only help. The argument applies also to
+polynomially bounded readouts of the frozen features.
+
+Meanwhile $\|g\|_2^2$ tends to a positive constant. Indeed with
+$j=2l+1$, majority has coefficient
+\[
+ b_j=(-1)^l 2^{1-d}\binom{d-1}{(d-1)/2}
+               \frac{\binom{(d-1)/2}{l}}{\binom{d-1}{2l}}
+\]
+at each such subset of the $d$ original bits. Take a discrete
+derivative in one bit, obtaining the tie indicator on the others.
+Conditional on a tie the generating polynomial for the elementary
+symmetric functions is $(1-z^2)^{(d-1)/2}$, which gives the
+formula. Stirling's formula gives
+$\binom dj b_j^2\to (2/(\pi j))\binom{2l}{l}4^{-l}>0$.
+Testing the prediction residual against $g$ proves the claim.
+The actual nonlinear learner moves only polynomial RMS distance
+by the readout RMS and update bounds above.
+\end{proof}
+
+\paragraph{Scope.}
+The feature gain in Proposition~\ref{prop:feature} concerns
+squared loss. The sign of the sum is already a linear threshold.
+The initialization and coordinate choices also matter. In particular,
+the scale $1/R$ in front of the readout allows a period of
+correlation growth for each individual neuron before predictions
+substantially affect the gradients. The theorem is silent on
+necessity without the norm constraint. Saturation alone would
+not justify the training conclusion, since the weights keep moving
+for polynomially many steps after alignment.
+
+\begin{thebibliography}{9}
+\bibitem{chow} C.-K. Chow. \emph{On the characterization of threshold
+functions}. Symposium on Switching Circuit Theory and Logical
+Design, 1961, pp.~34--38.
+\bibitem{maennel} H.~Maennel, O.~Bousquet and S.~Gelly.
+\emph{Gradient descent quantizes ReLU network features}.
+\href{https://arxiv.org/abs/1803.08367}{arXiv:1803.08367}.
+\bibitem{ben} G.~Ben Arous, R.~Gheissari and A.~Jagannath.
+\emph{Online stochastic gradient descent on non-convex losses
+from high-dimensional inference}. JMLR 22 (2021).
+\end{thebibliography}

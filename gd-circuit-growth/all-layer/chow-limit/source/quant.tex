@@ -1,0 +1,106 @@
+\section{All accuracies for signed majority with small hidden weights}
+\label{sec:quant}
+
+The preceding theorem has standard fan-in variance and concerns
+vanishing error. We now give an explicit polynomial version for
+exact signed majority, shrinking the initial hidden variance to
+simplify the early alignment. The powers here only establish
+polynomial cost.
+
+\begin{theorem}\label{thm:quant}
+Take any odd $1\le k\le d$ and any signed majority of $k$ unknown
+coordinates. For any $0<\epsilon\le1/4$ let
+$Q=\lceil C_0(D+1)/\epsilon\rceil$ for a sufficiently large numerical
+constant $C_0$. Use \eqref{eq:net} with $R=Q^{700}$, initial hidden
+entries $\mathcal N(0,Q^{-320}/D)$, independent standard normal
+readouts, and the rates and time limit of \eqref{eq:time}.
+For both stopping conventions, with probability at least $1-\delta$
+the test RMS is at most $\epsilon$, whenever
+$m,n\ge\poly(Q,\log(2/\delta))$.
+\end{theorem}
+\begin{proof}
+Let $e$ be the normalized signed vector on the relevant coordinates,
+$z=e^\top X$. By symmetry
+\[
+ g(qe)=G(q)=\E\phi(q|z|),\qquad \nabla g(qe)=eG'(q).
+\]
+In particular $|z|\ge1/\sqrt k$ and $G'(q)>0$.
+On $[-1,1]$ the derivative is bounded below by a numerical constant,
+using $\E z^2=1$, $\E z^4\le3$ to bound the mass in
+$1/2\le |z|\le 4$ below. For $q\ge0$ we have
+\[
+ G'(q)=\E |z|(1-\phi(q|z|)^2)\ge(1-G(q))/\sqrt k .
+\]
+
+Use the uniform sample event at $\zeta=R^{-4}$.
+Orient all pairs as before and call a row good if
+\[
+ Q^{-40}\le a_i(0)\le Q,\qquad \|w_i(0)\|\le Q^{-150}.
+\]
+With the claimed polynomial budgets \eqref{eq:tail} holds and
+$\overline{(1+|a_i(0)|)^2\mathbf 1_{\rm bad}}\le C Q^{-40}$
+with the required confidence. For the latter, the expectation bound
+follows from Gaussian small-ball and tail probabilities and the
+summands have uniformly bounded exponential moments. For the
+second bound of \eqref{eq:tail} its expectation is exponentially
+small in $R^2$. Bernstein's inequality for these variables gives
+failure at most $C\exp(-c m R^{-28})$. Enlarge the budgets to
+split the failure probabilities.
+
+Use the early time $\tau=t\beta/R$ up to $\tau_0=Q^{100}$, rounding
+down to a step. The readout RMS is bounded by
+$(2+\tau_0)e^{\tau_0/R}$ as before, so $p=O(Q^{-600})$.
+Thus the updates have the form
+\begin{equation}\label{eq:inexact}
+ a^+=a+h(g(w)+e_1),\qquad
+ w^+=w+h a(\nabla g(w)+e_2),\qquad h=\beta/R,
+\end{equation}
+with $|e_1|+\|e_2\|\le Q^{-400}$ by the uniform and covariance
+bounds. On a good row $|a|\le Q+2\tau_0$. Write $w=q e+v$
+with $v\perp e$.
+
+We claim that up to $\tau_0$,
+$a\ge Q^{-40}/2$ and $\|v\|\le Q^{-140}$.
+While these bounds hold and $q<1$, starting from its initial value,
+$q$ increases by at least $c h a$ by \eqref{eq:inexact} and the
+Hessian bound $\|\nabla^2g\|_{\op}\le2$. Therefore
+$\sum h a\le C$ up to the first crossing of $1$.
+The transverse displacement obeys
+$\|v^+\|\le(1+2ha)\|v\|+ha Q^{-400}$, proving the sharper
+$\|v\|\le C Q^{-150}$ there. Until that crossing,
+$g(w)\ge -Q^{-150}-\|v\|$, so the total possible decrease in
+$a$ is at most $C Q^{-50}$. These strict improvements close the
+bounds and give a crossing by time $C Q^{40}$.
+
+Thereafter $\partial_q g(w)>0$ everywhere since $f z=|z|$.
+Thus $q$ falls by at most $Q^{-400}\sum h a\le C Q^{-200}$
+from any previous value in this interval. In particular $q\ge1/2$.
+For $\|v\|\le Q^{-140}$, every signed preactivation on the
+segment from $q e$ to $q e+v$ is positive because
+$\sqrt D\|v\|<1/(2\sqrt k)$. On this segment $g$ is concave,
+since each summand is tanh applied to a positive signed input.
+Its transverse gradient vanishes at $v=0$.
+Integrating the transverse Hessian with spectrum in $[-2,0]$
+shows that the exact transverse update has norm at most $\|v\|$
+for $ha\le1$. The total perturbation costs at most $C Q^{-200}$.
+The readout now increases since $g(w)$ is bounded below by a
+positive constant. This proves the claim by induction.
+
+Until $G(q)\ge1-Q^{-20}$ the increment in $q$ is at least
+$h a Q^{-20}/(2\sqrt k)$, and
+$q=20\sqrt k\log Q$ already suffices for the desired value.
+Consequently it is achieved before time $Q^{65}$ and the total
+possible subsequent decline of $q$ is negligible as above.
+Thus at $\tau_0$ every good row has
+$g_n(w)=1-O(Q^{-20})$ and $a/\tau_0=1+O(Q^{-20})$.
+The bad rows contribute at most $C Q^{-40}$ to the second moment
+of $a/\tau_0$. This gives \eqref{eq:aligned} with
+$\xi=C Q^{-20}$. Apply Proposition~\ref{prop:finish} with
+$\rho=\epsilon/4$ and use the uniform empirical error comparison,
+since $(2p+p^2)\zeta=O(R^{-2})$. This proves the theorem.
+
+In fact, conditional on the good sample event all the remaining
+exceptional probabilities, over initialization alone, sum to at most
+$C\exp(-c m R^{-28})$. This stronger confidence bound follows from
+the same initial moment estimates.
+\end{proof}

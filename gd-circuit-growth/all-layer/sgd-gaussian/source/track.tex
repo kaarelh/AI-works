@@ -1,0 +1,204 @@
+\section{When sampling variance is small}\label{sec:tracking}
+
+We next use the approximation to obtain a simpler test on some
+classes. The activation in the rest of the paper is $\erf$.
+The inputs are uniform on the cube. Each training label is flipped
+independently with fixed probability $p\in[0,1/2)$.
+Denote the sigmoid by $\sigma(s)=1/(1+e^{-s})$, and set
+\[
+ H=\sum_B\eta_B,\qquad V=\sum_B\eta_B^2/|B|,
+ \qquad 0<\eta_B\le1/100 .
+\]
+The time $H$ measures accumulated step size. The quantity $V$
+controls the variance of the accumulated gradient noise. With
+constant steps and fresh large batches it can be made small at any
+fixed polynomial $H$. The same is possible in online SGD, by taking
+a sufficiently small inverse-polynomial step and more updates.
+
+\begin{theorem}[Fourier obstruction]\label{thm:fourier}
+For either convention, fix $h\ge1$ and assume $H\le d^h$,
+$V\le d^{-M(h)}$ for a sufficiently large constant $M(h)$,
+and polynomial sample count. Suppose the target satisfies
+\begin{equation}\label{eq:tiny}
+ \sum_{|I|\le k}\widehat f(I)^2=o(d^{-P})
+ \quad\text{for every fixed }k,P,\qquad
+ \widehat f(I)=\E_X f(X)\prod_{i\in I}X_i .
+\end{equation}
+Then at arbitrarily large fixed polynomial widths the expected
+test sign error is bounded away from zero. In particular the
+learner fails the criterion in Corollary~\ref{cor:test}.
+\end{theorem}
+
+\begin{corollary}[Parity]\label{cor:par}
+Among schedules satisfying these bounds on $H,V$, a family of
+signed parities on nonempty sets of bits is learned in the sense of
+Corollary~\ref{cor:test} if and only if the parity sizes are
+bounded uniformly. For bounded sizes one may use
+$\lfloor d^{1/4}\rfloor$ steps of size $1/100$ with sufficiently
+large polynomial batches.
+\end{corollary}
+
+For use in proving these statements and a speedup on a noisy bit,
+we give a tracking estimate. This part of the argument needs small
+sampling variance. Theorem~\ref{thm:tv} did not.
+
+\paragraph{Reference and actual paths.}
+Index batches by $t$ and put $\theta=(a,v)$.
+Write $\nu$ for the Gaussian initialization law,
+$q_\theta(x)=a\phi(v^\top u(x))$, and
+\[
+ r(x,s)=(1-2p)f(x)/2+1/2-\sigma(s),\qquad
+ \Phi_r(\theta)=\E_X r(X)\nabla q_\theta(X)
+\]
+for a function $r$ on inputs in the second formula. The first
+formula is the conditional mean of $Y/(1+\exp(Ys))$.
+Take a deterministic reference $\theta_t^*(z)$ for every initial
+row $z$, starting at $z$. Put
+\[
+ S_t^*=\E_\nu q_{\theta_t^*(z)},\qquad
+ r_t^*(x)=r(x,S_t^*(x)),\qquad
+ \dot\theta_t^*=(\theta_{t+1}^*-\theta_t^*)/\eta_t .
+\]
+Here $\eta_t$ is the corresponding batch step size.
+For the positive examples we use the exact update
+$\dot\theta_t^*=\Phi_{r_t^*}(\theta_t^*)$. For the obstruction
+the reference will stay at initialization.
+
+Given the actual finite training signals, evolve an additional
+row from any $z$ by~\eqref{eq:step}, denoting its state by
+$\theta_t(z)$. It has no effect on training. At the original
+initializations these are exactly the actual states. Define
+$S_t=\E_\nu q_{\theta_t(z)}$ by integrating over the extra row
+with the signals held fixed.
+
+\begin{lemma}[Tracking on fresh batches]\label{lem:track}
+Suppose $H\le d^h$ and $n\le d^a$ for fixed $h,a\ge1$.
+Assume $|a_t^*|\le|a_0|+2H$ and
+\begin{equation}\label{eq:J}
+ \sup_{\|r\|_{L^2(X)}=1}
+ \|\Phi_r(\theta_t^*(\cdot))\|_{L^2(\nu)}\le 6.
+\end{equation}
+For every fixed $K$, suppose that on a set of initial rows
+of mass at least $1-d^{-K}$ with $|a_0|\le\log d$,
+simultaneously at every step,
+\[
+ \|\Phi_{r_t^*}(\theta_t^*)-\dot\theta_t^*\|\le d^{-K},\qquad
+ \|D\Phi_{r_t^*}(\theta_t^*)\|_{\op}\le L_t,\qquad
+ \sum_t\eta_t L_t\le C\log d
+\]
+with common bounds $L_t$ and a constant $C$ independent of $K$.
+For each fixed $J>0$ there are $M=M(h,C,J)$ and $D=D(a,h,C,J)$
+such that for $V\le d^{-M}$ and $m\ge d^D$ the following hold
+with probability $1-o(1)$.
+\begin{itemize}
+\item The actual scores $F_t$ are within $d^{-J}$ of $S_t^*$
+at all inputs and all times.
+\item For any prescribed fixed $K'$, except on initial rows of
+mass at most $d^{-K'}$, the rows $\theta_t(z)$ are within
+$d^{-J}$ of $\theta_t^*(z)$ at every time. This holds both for
+$\nu$ and for the empirical fraction of initial rows, with the
+same $M,D$ independently of $K'$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Write $\delta=d^{-R}$ for a tolerance to be chosen. First,
+at sufficiently large polynomial width, with probability $1-o(1)$
+we have
+\begin{equation}\label{eq:uniform}
+ \sup_{t,x}|F_t(x)-S_t(x)|\le\delta .
+\end{equation}
+In fact this holds uniformly over all forced signal lists in
+$[-1,1]^n$. To check it for a random design, condition on all
+training inputs, still independent of the initialization. For fixed
+signals the empirical response average is sub-Gaussian about its
+mean at scale $O((1+n)/\sqrt m)$, by $|q_j|\le|a_0|+n$.
+The Lipschitz constants in $s$ of the individual responses to any
+test input are bounded by $[C_1 N(1+|a_0|+N)]^{C_1 N}$
+by differentiating the steps. The expectation of this envelope is
+at most $\exp(C_2 N\log N)$, and the empirical average is bounded
+by $d$ times that with high probability by Markov. Thus a net
+of log cardinality polynomial in $d,N,\log(1/\delta)$ suffices
+for the signals. Union bound also over $2^d$ test inputs and all
+times. This proves~\eqref{eq:uniform} without requiring a stable
+feedback map.
+
+Conditional on the past, the expected update of an additional row
+is $\eta_t\Phi_{r(\cdot,F_t)}(\theta_t(z))$. This also holds for
+any particular network row, conditional on the initial network
+and the previous batches. Let $M_t(z)$ be the cumulative update
+minus the cumulative conditional means up to time $t$.
+For $|a_0|\le\log d$, each coordinate has martingale increments
+bounded by $C_3(1+\log d+H)\eta_B/|B|$, exposing the fresh
+examples within a batch one at a time. The error in the readout
+cannot invalidate this bound since the scalar sigmoid residual is
+always bounded by one. By maximal Azuma and a union bound over
+coordinates the probability of ever having $\|M_t(z)\|>\delta$
+is at most
+\[
+ 2(d+2)\exp\left\{-\frac{c_1\delta^2}
+      {(d+2)(1+\log d+H)^2 V}\right\}.
+\]
+Choose $M$ sufficiently large in terms of $h,R$ to make this
+smaller than $e^{-d}$. By integration and Markov, outside an
+event of probability $o(1)$ the estimate $\|M_t\|\le\delta$
+holds on a set $G$ of rows satisfying the hypotheses, whose
+complement has arbitrarily small inverse-polynomial mass under
+both laws. Here we choose $K$ sufficiently large after $R,K'$.
+We may assume $\int_{G^c}(1+|a_0|+2H)^2\,d\nu\le\delta$
+by Gaussian moments. The following argument is deterministic
+on these events.
+
+Let $e_t(z)=\theta_t(z)-\theta_t^*(z)$,
+$w_t=e_t-M_t$, $B_t=\sup_{z\in G}\|e_t(z)\|$ and
+$D_t=\|w_t\|_{L^2(G,\nu)}$ without renormalizing.
+The use of $B_t$ here denotes a discrepancy, not a batch size.
+While $B_t\le1$, write
+\[
+ \mathcal J_t e=\int_G\nabla q_{\theta_t^*(z)}^\top e(z)\,d\nu(z).
+\]
+This operator into $L^2(X)$ has norm at most six by the adjoint
+bound~\eqref{eq:J}. Write $P_d$ for an upper bound polynomial
+in $d$, depending only on $h$, that may increase in this proof.
+On $G$ the row outputs have derivatives through order three
+bounded pointwise in operator norm by $P_d$ in a unit neighborhood
+of the reference. This uses $\|u(x)\|\le\sqrt2$ and the readout
+bounds. By~\eqref{eq:uniform}, the discarded mass bound and Taylor,
+\[
+ F_t-S_t^*=\mathcal J_t w_t+O_\infty(P_d(\delta+B_t^2)).
+\]
+Here and below $O_\infty$ bounds a function uniformly on its domain.
+Set $D(x)=\sigma'(S_t^*(x))\in[0,1/4]$ and use $D$ also for
+multiplication by that function. Expand the row update to obtain
+\[
+ w_{t+1}=(I-\eta_t\mathcal J_t^*D\mathcal J_t)w_t
+       +\eta_t\, D\Phi_{r_t^*}(\theta_t^*)w_t
+       +O_\infty(\eta_t P_d(\delta+B_t^2)).
+\]
+In $D\Phi$ the letter $D$ denotes the row derivative. Indeed
+the change in the sigmoid is $D\mathcal J_t w_t$ with
+$O_\infty(P_d(\delta+B_t^2))$ error since
+$\|\mathcal J_t w_t\|_\infty\le P_d(B_t+\delta)$.
+Changing the row derivative of the score in this term costs
+only a further error of that order. Expanding the gradient with
+the reference residual held fixed gives the second term.
+The cumulative noise correction costs at most $P_d\delta$ before
+multiplication by $\eta_t$.
+
+The operator in parentheses is a contraction since
+$\eta_t\|\mathcal J_t\|^2/4\le1$. Thus
+\[
+ D_{t+1}\le(1+\eta_t L_t)D_t+\eta_t P_d(\delta+B_t^2).
+\]
+For the maximum of $\|w_{t+1}(z)\|$ on $G$ use the analogous
+recursion with $P_d D_t$ added to the forcing before multiplying
+by $\eta_t$, by bounding the adjoint on each row separately.
+Under the induction hypothesis $B_t\le\sqrt\delta$, iteration
+first in $L^2$ and then in the maximum gives
+$D_t,B_t\le d^{C'}\delta$ also at the next step, since
+$\prod(1+\eta_t L_t)\le d^C$ and $H\le d^h$.
+The exponent $C'$ depends only on $h,C$.
+Choosing $R$ large enough closes the induction and gives the
+required score and row estimates. The width exponent used in
+\eqref{eq:uniform} can also depend on $a$.
+\end{proof}

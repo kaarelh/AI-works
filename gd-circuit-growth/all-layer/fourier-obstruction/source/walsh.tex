@@ -1,0 +1,90 @@
+\section{The initial features and their first two derivatives}
+
+For a bounded measurable $h$ put
+\[
+ K[h](x,y)=\E_v h(v^\top u_x) h(v^\top u_y),
+\]
+where $v$ is standard Gaussian. We use two consequences of the
+Walsh spectrum. High degrees have very small individual eigenvalues,
+yet degrees above any fixed cutoff carry a positive total mass.
+
+\begin{lemma}\label{lem:walk}
+The kernel $K[h]$ has Walsh eigenfunctions, with eigenvalues
+$\lambda_j[h]$ depending only on degree $j$ and satisfying
+\[
+ 0\le\lambda_j[h]\le\|h\|_\infty^2
+   \min\left(\binom dj^{-1},2^{-j}\right).
+\]
+For every fixed $j$ there is $c_j>0$ with
+$\lambda_j[\phi]\ge c_j d^{-j}$ for $d\ge\max(1,j)$.
+\end{lemma}
+\begin{proof}
+The preactivations have variance two and correlation
+$\rho=(1+x^\top y/d)/2$. Expand $h(\sqrt2 G)$ in the orthonormal
+Hermite polynomials of a standard normal $G$. With $b_s$ the squared
+coefficients, $K[h]=\sum_s b_s\rho^s$ and
+$\sum_s b_s\le\|h\|_\infty^2$. Indeed at correlated normals the
+expectation of two normalized Hermite polynomials is zero at
+different degrees and $\rho^s$ at matching degree $s$, by the
+Gaussian exponential generating function. Pass to $L^2$ limits
+by Cauchy--Schwarz.
+
+The power $\rho^s$ is the expected value of
+$\chi_S(x)\chi_S(y)$ under a random walk on subsets starting at the
+empty set. At each step choose a uniform coordinate and toggle its
+membership with probability $1/2$. Equivalently, refresh its
+membership with an independent fair bit. Thus the eigenvalue at $S$
+is the probability of that outcome. Symmetry gives the binomial
+bound. Conditional on the selected coordinates, obtaining $S$
+requires at least $|S|$ particular fair outcomes, giving the other
+bound. Since tanh is not a polynomial, some $s\ge j$ has $b_s>0$.
+Toggling the specified $j$ bits in one order and then never toggling
+contributes $b_s 2^{-s}d^{-j}$.
+\end{proof}
+
+In particular, for fixed $l$ the eigenvalues in degrees $j\ge l$
+are $O_l(\|h\|_\infty^2 d^{-l})$ for large $d$. Use the binomial
+bound up to $d/2$ and the exponential bound beyond. Define
+\[
+ K_a=K[\phi],\qquad K_b=K[\phi'],\qquad
+ K_w(x,y)=\frac{x^\top y}{d}K_b(x,y),\qquad K_c(x,y)=1 .
+\]
+These are the components of $K_t$ in~\eqref{eq:tangent}, with
+multipliers $\alpha_t,\beta_t,\gamma_t,\nu_t$ respectively.
+$K_w$ is Walsh diagonal too. The eigenvalue at $S$ is the average
+of the $K_b$ eigenvalues at $S\triangle\{i\}$ over coordinates $i$,
+where $\triangle$ denotes symmetric difference. Thus for fixed
+$l\ge1$, in degrees $j>l$ the eigenvalues of all four components
+are $O_l(d^{-l})$. They are also constant at each degree.
+
+\begin{lemma}\label{lem:label}
+If~\eqref{eq:tiny} holds, then for every fixed $L$,
+\[
+ \E_z\left(
+ \left\|\E_X f_d(X)\nabla q_z(X)\right\|^2+
+ \left\|\E_X f_d(X)\nabla^2 q_z(X)\right\|_{\HS}^2
+ \right)=o(d^{-L}).
+\]
+Here $\|\cdot\|_{\HS}$ on matrices is the Frobenius norm.
+\end{lemma}
+\begin{proof}
+Each nonzero entry of either derivative is a factor $1$ or $a$
+times a product of at most two entries of $u_X$ and a derivative
+of $\phi$ of order zero, one or two. The $a$ factor is independent
+of $v$ and has second moment one. Multiplying $f_d$ by at most two
+input bits preserves~\eqref{eq:tiny} uniformly, since it only shifts
+each Fourier index by at most two bits. For any such product $g$,
+\[
+ \E_v\left|\E_X g(X)h(v^\top u_X)\right|^2
+ =\sum_S\widehat g(S)^2\lambda_{|S|}[h]=o(d^{-L})
+\]
+for each fixed $L$ and each of the three bounded functions $h$.
+Split at a fixed degree greater than $L$, then apply
+Lemma~\ref{lem:walk} to the upper tail. Increase $L$ to absorb
+the polynomial number of entries.
+\end{proof}
+
+The Hessian estimate controls the first change of the label
+gradient when the neuron moves. A bound only on the size of the
+initial gradient would leave open the possibility of rapid
+amplification by negative curvature.

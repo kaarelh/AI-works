@@ -1,0 +1,203 @@
+\section{A supply of almost fixed neurons}\label{sec:reserve}
+
+Take
+\[
+ L_0=\frac{\sqrt{\log m}}{20},\qquad
+ \beta=\min(10^{-4},c/500000),\qquad
+ 0<\xi\le\beta/100 ,
+\]
+using the tail constant $c$ of~\eqref{eq:tail}. We continue to
+assume $N\le m^\xi$. Write the initial hidden parameter as
+$v_0=(w,b_0)$ and put $R_j=w^\top x_j/\sqrt d$. Define
+$N+1$ disjoint events $E_0,\ldots,E_N$ on the initial hidden
+parameter. All require $b_0\in[-3L_0,-2.9L_0]$. On $E_0$ require
+$|R_i|\le L_0$ for every $i$. On $E_j$ for $j>0$ require
+\[
+ 5L_0\le R_j\le 5.1L_0,\qquad |R_i|\le L_0\quad(i\ne j).
+\]
+Their associated sign vectors are
+$p_0=-\mathbf 1$ and $p_j=-\mathbf 1+2e_j$.
+All preactivations have the indicated signs and magnitude at
+least $0.95 L_0$ in either convention. Moreover
+\begin{equation}\label{eq:mass}
+ \PP(E_j)\ge m^{-1/20}\qquad(0\le j\le N)
+\end{equation}
+for large $m$. Indeed the probability of the two indicated Gaussian
+intervals for $b_0,R_j$ is at least a constant times
+$L_0^2\exp(-(9+5.1^2)L_0^2/2)$. Conditional on the indicated
+$R_j$, each other projection is normal with absolute mean at
+most $0.51L_0$ and variance at most one by~\eqref{eq:design}.
+A union bound gives conditional success probability at least
+$1-2N\exp(-0.49^2 L_0^2/2)=1-o(1)$. The event $E_0$ is easier.
+
+\begin{lemma}[Response on these events]\label{lem:flat}
+Given an initial hidden parameter in $E_j$ and an initial readout
+$a$ with $|a|\le2m^\xi$, the response vector satisfies
+\[
+ \max_i|\partial_a q_i(s,(a,v_0))-p_{j,i}|\le m^{-90\beta},
+ \qquad \|D_s q(s,(a,v_0))\|_{\op}\le m^{5\xi}
+\]
+for all signals. Here $\partial_a$ differentiates the entire
+forced response with respect to the initial readout.
+\end{lemma}
+\begin{proof}
+At magnitude at least $L_0/2$, all three quantities on the left of
+\eqref{eq:tail} are at most $m^{-100\beta}$ for large $m$.
+Throughout the forced evolution $|a_t|\le3m^\xi$.
+While every preactivation is at least $L_0/2$ in magnitude, the
+total hidden movement is at most $C N m^\xi m^{-100\beta}=o(1)$.
+Hence none can cross the threshold. The derivative of each row
+update with respect to the current row differs from the identity
+in operator norm by at most $C|B|m^\xi m^{-100\beta}$, using
+$\|u_i\|\le\sqrt2$. The product differs from identity by at most
+$C' N m^\xi m^{-100\beta}$. Differentiate the final response
+at each observation to obtain the first assertion. Each scalar
+signal has direct row derivative of norm at most
+$1+C m^\xi m^{-100\beta}$ where it enters, and is propagated
+by the same bounded products. This bounds each entry of the
+signal derivative by a constant and gives the second assertion.
+\end{proof}
+
+\begin{lemma}[Nondegenerate covariance]\label{lem:cov}
+Uniformly in the signals, the covariance in~\eqref{eq:moments}
+satisfies
+\[
+ C(s)\succeq \frac{m^{-1/20}}{4N} I .
+\]
+In particular $C(s)\succeq N^{-C_0}I$ for an absolute exponent
+depending only on the activation.
+\end{lemma}
+\begin{proof}
+Project the centered row responses, as functions of the Gaussian
+initialization, onto the orthonormal variables
+$a_0\ind_{E_j}/\sqrt{\PP(E_j)}$. By Lemma~\ref{lem:flat},
+\[
+ w_j(s)=\E[a_0 q(s,z)\mid E_j]=p_j+\delta_j(s),\qquad
+ \|\delta_j(s)\|\le C\sqrt N\,m^{-90\beta}.
+\]
+To see this, subtract the output at initial readout zero,
+integrate the derivative on $|a_0|\le2m^\xi$, and use
+$|q_i|\le |a_0|+N$ on the Gaussian tail. Thus
+$C(s)\succeq\sum_{j=0}^N\PP(E_j)w_j w_j^\top$.
+The matrix with columns $p_j$ has smallest row singular value
+at least $1/\sqrt N$ since $2e_i=p_i-p_0$ for the standard
+basis vectors $e_i$. The perturbation matrix has operator norm
+at most $C N m^{-90\beta}$, proving the first claim. Since $C(s)$
+does not depend on $m$, apply this estimate with
+$m=\lceil N^D\rceil$ for $D$ sufficiently large for the second.
+\end{proof}
+
+\section{Obtaining independent smoothing from the network}
+
+For the first use of Lemma~\ref{lem:replace} we need smoothing
+from actual rows. Take a group containing at least $\lfloor m/2\rfloor$
+independent Gaussian rows. Conditional on the hidden parameters,
+select $K=\lfloor m^{0.9}\rfloor$ rows in each $E_j$, taking the
+first available indices. This succeeds with probability at least
+$1-\exp(-m^{0.9})$ for large $m$ by~\eqref{eq:mass} and the
+binomial tail bound. Call these $k=(N+1)K$ selected neurons the
+reserve. Let $A$ be the $N\times k$ matrix of their prescribed sign
+vectors and $B$ the lower triangular Cholesky factor of $AA^\top$.
+Then
+\begin{equation}\label{eq:B}
+ \|B^{-1}\|_{\op}\le\sqrt{N/K},\qquad
+ \|(B/m)^{-1}\|_{\op}\le m^{3/5}.
+\end{equation}
+Selection uses no readouts. Conditional on the hidden parameters
+the reserve readouts form a standard Gaussian vector $a\in\R^k$.
+
+\begin{lemma}[Gaussian smoothing from the reserve]\label{lem:smooth}
+Replace the aggregate response of the reserve, before division by
+$m$, by
+\[
+ B U+\sum_{i\text{ in reserve}}\E_{a_i} q(s,(a_i,v_{i,0})),
+ \qquad U\sim\N(0,I_N)
+\]
+with independent $U$. This changes the joint law of the observed
+scores by at most $m^{-10\beta}$ in total variation for all
+sufficiently large $m$. The estimate holds conditional on the
+hidden parameters giving successful selection and on any fixed
+continuously differentiable causal contribution from the other rows.
+\end{lemma}
+
+\begin{proof}
+First use a smooth clipping function $\chi$ equal to the identity
+on $[-m^\xi,m^\xi]$, bounded by $2m^\xi$ in absolute value and
+with $|\chi'|\le1$, chosen odd. For a reserve row of type $j$
+put
+\[
+ d_i(s,a_i)=q(s,(\chi(a_i),v_{i,0}))-p_j\chi(a_i).
+\]
+For the moment replace the actual response by $p_j a_i+d_i(s,a_i)$.
+The probability that this changes any observed score is at most
+$2k\exp(-m^{2\xi}/2)$. Write
+\[
+ R(s,a)=B^{-1}\sum_i[d_i(s,a_i)-\E_{a_i}q(s,(a_i,v_{i,0}))] .
+\]
+Centering here uses the original, unclipped response. The mean of
+$R$ is smaller than every inverse power of $m$ uniformly in $s$,
+by oddness of $\chi$ and the Gaussian tail bound with
+$|q_i|\le |a_0|+N$.
+
+For all $s,a$, Lemma~\ref{lem:flat} gives
+\[
+ \|D_a R\|_{\op}\le
+ \sqrt{N/K}\sqrt{kN}\,m^{-90\beta}\le m^{-80\beta}.
+\]
+Also $\|D_s R\|_{\op}\le m^2$ for large $m$. For the clipped
+terms this follows immediately from Lemma~\ref{lem:flat}.
+For the expectation of the original response, the derivative
+bound there applies on $|a_i|\le2m^\xi$. On the tail,
+differentiating~\eqref{eq:step} gives the coarse bound
+$[C N(1+|a_i|+N)]^{C N}$ on the derivative, whose expected
+contribution is smaller than any inverse polynomial since
+$N\le m^\xi$ and $m^{2\xi}$ dominates $N\log m$.
+
+By Gaussian concentration of Lipschitz functions, except with
+probability at most $\exp(-m^\beta)$,
+\begin{equation}\label{eq:R}
+ \sup_{s\in[-1,1]^n}\|R(s,a)\|\le m^{-30\beta}.
+\end{equation}
+Indeed apply the coordinatewise bound with tolerance
+$m^{-30\beta}/(2\sqrt N)$ on a Euclidean net of mesh $m^{-4}$.
+The net has log cardinality $O(N\log m)$, whereas the concentration
+exponent is at least $c' m^{100\beta}/N$. Use the signal derivative
+bound to pass to the whole cube. Uniformity is important because the
+observed signals will themselves depend on $a$.
+
+Write $W=B^{-1}A$, so $WW^\top=I$. Decompose
+$a=W^\top u+a^\perp$ with $u=Wa$ standard Gaussian independent
+of $a^\perp$. Condition on $a^\perp$ and abbreviate
+$R(s,W^\top u+a^\perp)$ by $R(s,u)$. With $h(s)$ the other
+contributions plus the deterministic reserve mean, including all
+normalizations, the clipped network has the form
+\[
+ y=h(s)+\frac{B}{m}(u+R(s,u)),\qquad s=s(y).
+\]
+The proposed replacement has exactly this form without $R$.
+For a fixed $y$ the Gaussian variable in the replacement is
+$u_0=mB^{-1}(y-h(s(y)))$. The variable in the clipped model is
+the unique solution $u$ of $u+R(s(y),u)=u_0$, by the derivative
+bound. Conversely, given $u$, the displayed equations uniquely
+determine $y$ successively. These maps are continuously differentiable.
+In the implicit equation with $u$ held fixed, the derivative
+in $y$ of
+$y-h(s(y))-(B/m)(u+R(s(y),u))$
+is lower triangular with diagonal one by causality. Thus the
+density ratio of the clipped model to the replacement is
+\[
+ \frac{\exp((\|u_0\|^2-\|u\|^2)/2)}
+      {|\det(I+D_u R(s(y),u))|}.
+\]
+The possibly very large derivatives in the past scores have
+canceled from this formula.
+
+Under the replacement, $\|u_0\|\le m^{2\xi}$ except on a
+superpolynomially small Gaussian tail. Averaging over $a^\perp$,
+\eqref{eq:R} holds at $u_0$ with the stated high probability.
+On this event $\|u-u_0\|\le2m^{-30\beta}$ by the derivative bound,
+and the absolute log determinant is at most $2N m^{-80\beta}$
+by the bounds on the singular values. Hence the density ratio
+is at least $1-O(m^{-20\beta})$. Integrating its deficit below one
+and adding the clipping failure proves the claim.
+\end{proof}

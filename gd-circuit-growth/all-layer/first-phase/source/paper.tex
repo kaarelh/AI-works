@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The first learning curve of a wide tanh network on any Boolean target},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{The first learning curve of a wide tanh network\\on any Boolean target}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Train both layers of a Gaussian two-layer tanh network on uniform
+Boolean inputs by full-batch squared-loss gradient descent.
+With a normalized input and a constant learning rate in mean-field
+coordinates we determine the test error through $d/\log^{32}d$
+steps, up to a vanishing additive error uniform over all Boolean
+targets. A single scalar recursion describes the growth of the
+affine projection of the target. When this projection has norm of
+order one, it emerges in a window of order $\sqrt d$ steps around
+a time of order $\sqrt d\log d$. The initial linearization would
+take order $d$ steps to achieve comparable progress.
+The parameters of each typical neuron undergo a large coupled
+change in its hidden weight and readout. Nevertheless, every
+nonlinear component of the output has vanishing norm during
+this phase. The theorem holds at all sufficiently large polynomial
+widths and sample sizes, with one sample reused throughout.
+\end{abstract}
+
+\section{What is learned first?}
+Consider a Boolean label function $f$ on $\{-1,1\}^d$.
+If it has small correlations with individual bits, should we expect
+a network to learn little, or can many small signals combine and
+reveal higher-order structure? Here we give a uniform answer on
+a growing interval of training times for one standard choice of
+normalization. The relevant parameter is the total squared correlation
+with the individual bits and the constant function. All targets
+with the same value have the same learning curve to leading order.
+
+\paragraph{Model.}
+Put $D=d+1$, $X=(x,1)$ for a uniform sign vector $x$, and use
+\[
+ F(x)=\frac1m\sum_{i=1}^m a_i\phi(w_i^\top X/\sqrt D),
+ \qquad \phi=\tanh .
+\]
+Initialize all entries of $a_i,w_i$ as independent standard normals.
+The bias here is a weight on the constant bit, with physical
+variance $1/D$. On $n$ IID examples use the empirical mean of
+$(F-f)^2/2$ and ordinary simultaneous gradient steps of size
+$m\eta$ on every displayed parameter, with constant
+$0<\eta\le1/4$. The coordinates matter. Directly updating the
+physical weights $w_i/\sqrt D$ at rate $m\eta$ would speed up
+that layer by a factor $D$.
+
+Let $c=\|\E fX\|\le1$, take $e=\E fX/c$ if $c>0$ and any unit
+vector otherwise, and put $z=e^\top X$. The best affine predictor
+is $c z$. Write $\mu=\E\phi'(G)$ for $G$ standard normal.
+Define deterministic scalars
+\begin{equation}\label{eq:scalar}
+ S_0=0,\quad p_t=\frac{\mu}{\sqrt D}\sinh(2S_t),\qquad
+ S_{t+1}=S_t+\frac{\eta\mu}{\sqrt D}(c-p_t).
+\end{equation}
+
+\begin{theorem}[Uniform learning curve]\label{thm:curve}
+Let $L=\log D$ and $T\le D/L^{32}$. There are numerical constants
+$C,K$ such that for all sufficiently large $D$, every $f$ and
+$0<\delta<1/2$, if $m,n\ge D^K\log(2/\delta)$, then with
+probability at least $1-\delta$, simultaneously for $0\le t\le T$,
+\begin{equation}\label{eq:curve}
+ \|F_t-p_t z\|_{L^2(x)}
+   \le C L^{22}(D^{-1/4}+T/D).
+\end{equation}
+The same bound holds in the infinite-width population dynamics.
+Consequently the mean squared test error at step $t$ is
+\[
+ 1-c^2+(c-p_t)^2+O\big(L^{22}(D^{-1/4}+T/D)\big).
+\]
+\end{theorem}
+
+All probabilities are for each fixed target and schedule, with uniform
+bounds. Width and sample size need no prescribed ratio.
+For each fixed $\eta$ and any $\alpha\in(1/2,1)$ the same answer
+at $t=\lfloor D^\alpha\rfloor$ simplifies to $1-c^2+o(1)$.
+Thus a sequence of Boolean targets admits vanishing squared error
+during this interval exactly when the Fourier mass on the constant
+and the singletons tends to one. Equivalently the targets approach
+signed dictators or constants in probability. For signs alone, when
+$c$ stays bounded away from zero and $z$ has asymptotically vanishing
+mass near zero, late predictions agree with $\sgn z$ on all but a
+vanishing fraction. This gives, for example, vanishing sign error on
+majority of a growing number of signed coordinates. The theorem
+makes no such inference on points with vanishing scores.
+
+\begin{corollary}[Transition window]\label{cor:transition}
+If $c$ is bounded below by a positive constant, then for bounded $s$
+and integers $t$ with
+\[
+ \frac{\eta t}{\sqrt D}=\frac{\log D}{4\mu c}+s+o(1)
+\]
+we have
+\[
+ p_t=\frac{c}{1+(2c/\mu)e^{-2\mu c s}}+o(1).
+\]
+In the infinite-width initial affine Taylor model, squared-loss
+descent at the same fixed rate requires $\Theta(D)$ steps to fit a fixed
+fraction of the affine component.
+\end{corollary}
+
+\paragraph{Mechanism.}
+Let $A,W$ be one initial readout and input row, and $\beta=W^\top e$.
+An approximate trajectory replaces the pair $(A,\beta)$ at time $t$ by
+\begin{equation}\label{eq:boost}
+ \left(A\cosh S_t+\beta\sinh S_t,\,
+       \beta\cosh S_t+A\sinh S_t\right)
+\end{equation}
+and keeps the other coordinates of $W$ unchanged.
+Each layer amplifies the signal received from the other. At the
+transition both new coordinates have typical size $D^{1/4}$.
+The change in the normalized preactivation still has small RMS,
+of order $D^{-1/4}$. The product of these effects changes the
+prediction by order one. This is a dynamical speedup within the
+affine class. It leaves open the later discovery of nonlinear
+parts of the target.
+
+\paragraph{Context.}
+The two-coordinate growth resembles modes in deep linear
+networks~\cite{saxe}. Alignment with the linear part of a teacher
+after one large update has been studied, for instance, by
+Ba et al.~\cite{ba}. Here a polynomial number of ordinary bounded
+steps must be controlled on a common Boolean sample. A general
+exponential-in-time approximation to the mean-field dynamics
+would give no polynomial width guarantee. We instead bound the
+total expansion caused by the residual and retain the contraction
+coming from fitting the network's own predictions.
+
+\input{estimates}
+\input{curve}
+\input{transfer}
+\input{consequences}
+\end{document}

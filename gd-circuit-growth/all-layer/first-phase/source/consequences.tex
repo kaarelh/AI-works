@@ -1,0 +1,77 @@
+\section{Consequences and limits}
+
+\begin{proof}[Proof of Corollary~\ref{cor:transition}]
+Let $u_t=e^{-2S_t}$. Uniformly for $c$ bounded below by a positive
+constant, expanding the exponential yields
+\[
+ u_{t+1}=(1-2\mu c h)u_t+
+       \frac{\mu^2 h}{\sqrt D}(1-u_t^2)+O(h^2u_t).
+\]
+In particular $u_t\le \exp(-\mu c ht)+C/\sqrt D$ by comparison
+with a geometric recursion. Iterating the displayed formula,
+the contribution of the omitted terms relative to the recurrence
+with additive term $\mu^2 h/\sqrt D$ alone is bounded by
+\[
+ C\sum_{j<t}e^{-2\mu c h(t-1-j)}
+       (h u_j^2/\sqrt D+h^2 u_j)=o(D^{-1/2})
+\]
+in the stated window. Indeed $h\le1/\sqrt D$, $ht$ tends to
+infinity, and convolution of the exponential weights with
+$h(e^{-\mu c hj}+D^{-1/2})$ tends to zero.
+Therefore
+\[
+ u_t=(1-2\mu c h)^t+
+ \frac{\mu}{2c\sqrt D}(1-(1-2\mu c h)^t)+o(D^{-1/2}).
+\]
+Since $th^2=o(1)$, substitution into
+$p_t=\mu(u_t^{-1}-u_t)/(2\sqrt D)$ gives the formula.
+Monotonicity gives $c-p_t=o(1)$ once $\eta t/(\sqrt D\log D)$
+tends to infinity, also for general $c\in[0,1]$ by splitting at an
+arbitrarily small positive constant.
+
+For the initial affine Taylor model the infinite-width prediction
+starts at zero and the fixed tangent kernel is $J_0 J_0^*$.
+It commutes with sign flips and coordinate permutations on the
+extended cube, so the singletons are eigenvectors with a common
+eigenvalue. By \eqref{eq:J} this is at most $C/D$.
+For the lower bound apply \eqref{eq:row} to $r=X_j$ and use
+$\E_W\nabla H_r(W)=\mu e_j$ and $\E A^2=1$. This gives at least
+$\mu^2/D$. Each step multiplies the affine residual by one minus
+$\eta$ times this eigenvalue, proving the claim for fixed $\eta$.
+\end{proof}
+
+\paragraph{Vanishing squared error.}
+If $c^2\to1$, then $\|f-cz\|_2\to0$ and $z^2\to1$ in probability.
+The eighth moments of $z$ are bounded, so $\E z^4\to1$.
+Since $\E z^4=3-2\sum e_j^4$, some $|e_j|$ tends to one. This
+proves the asserted approximation by a signed coordinate, including
+the constant bit. The converse follows by projection.
+The discreteness of the labels matters for this last equivalence.
+
+\paragraph{Classification.}
+When $p_t$ is bounded away from zero, for every $a>0$ the probability
+of disagreeing with $\sgn z$ is at most
+$\Pr(|z|\le a)+\|F_t-p_t z\|_2^2/(p_t a)^2$.
+For signed majority on $k$ odd relevant bits, $z$ is the normalized
+signed sum and $c=\E|z|\to\sqrt{2/\pi}$ by the central limit theorem
+and uniform integrability. Take $D\to\infty$ with $k\to\infty$ and
+then $a\downarrow0$.
+
+\paragraph{Scope.}
+All layers are updated at every step. The result leaves open times
+of order $D$ and larger. The approximation already controls any
+fixed power $D^\alpha$ for $\alpha<1$, and describes a transition
+that a frozen kernel misses. During this transition the nonlinear
+part of the prediction is small. The proof does not imply that it
+stays small during longer training. Changing the bias scale or
+weight coordinates also changes the relevant time scales.
+
+\begin{thebibliography}{9}
+\bibitem{saxe} A.~M. Saxe, J.~L. McClelland and S.~Ganguli.
+\emph{Exact solutions to the nonlinear dynamics of learning in deep
+linear neural networks}. \href{https://arxiv.org/abs/1312.6120}{arXiv:1312.6120}.
+\bibitem{ba} J.~Ba et al.
+\emph{High-dimensional asymptotics of feature learning: how one
+gradient step improves the representation}.
+\href{https://arxiv.org/abs/2205.01445}{arXiv:2205.01445}.
+\end{thebibliography}

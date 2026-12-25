@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What a wide tanh network learns in its quadratic phase},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\av}{\mathop{\mathrm{av}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rms}{\mathrm{rms}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{What a wide tanh network learns\\in its quadratic phase}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the asymptotic squared error of ordinary gradient descent
+on arbitrary Boolean targets in a feature-learning regime. A two-layer
+tanh network starts from independent centered Gaussian parameters and
+updates all layers together on one sample of uniform bits. With
+output normalization $d/(N\log^{1/4} d)$ at width $N$, and order
+$d\log^{1/4}d$ updates at a specified common rate, the predictor
+approaches the entire degree-at-most-two Fourier projection. The
+result holds for all sufficiently large polynomial widths and sample
+sizes. It gives an exact criterion for vanishing test error in this
+regime, with no symmetry or sparsity hypothesis on the targets.
+
+The hidden weights develop a matrix-valued covariance governed by
+the quadratic part of the residual. Opposite initial readouts generate
+inverse covariance matrices. This prevents learning from stalling in
+any quadratic direction. On two-bit parity we compute the transition
+time. It is asymptotically shorter than for the initial linearization,
+with a polynomial speedup at a second normalization.
+\end{abstract}
+
+\section{A regime in which gradient descent learns a quadratic projection}
+
+Consider a Boolean label $f(X)$ on $d$ independent uniform signs.
+Can a fully connected neural network trained in all layers learn every
+low-degree component of $f$ while ignoring the remaining components?
+In a linearized model the answer can often be read off from kernel
+eigenvalues. In a nonlinear model the features responding to the
+target change during training. A potential difficulty is that a
+feature can shrink in precisely the directions still needed to reduce
+the error. We show how to control this effect for quadratic structure
+on the cube. The proof applies even when $f$ has far more than a
+bounded number of relevant bits and even when most of its variance
+is at high degrees.
+
+\paragraph{Model.}
+Let $\phi=\tanh$, $q_\theta(x)=a\phi(b+w^\top x)$, $\theta=(a,b,w)$, and
+\[
+ F(x)=\frac{\lambda}{N}\sum_{i=1}^N q_{\theta_i}(x),
+ \qquad \lambda=d\beta,\quad 0<\beta\le1 .
+\]
+All parameters start independently, with $a,b\sim\N(0,1)$ and
+$w_j\sim\N(0,1/d)$. Use one sample of $n$ independent uniform inputs
+with labels $f(x)\in\{-1,1\}$. At every step perform
+\begin{equation}\label{eq:update}
+ \theta_i^+=\theta_i+\eta\,\E_n[(f-F)\nabla q_{\theta_i}],
+ \qquad \eta=\frac{1}{100\lambda}.
+\end{equation}
+This is ordinary Euclidean gradient descent on the sample mean
+of $(F-f)^2/2$, with optimizer step $N/(100\lambda^2)$ on the
+displayed parameters. The input weights are trained in the same
+coordinates in which they appear in the preactivation. The output
+has a single fixed normalization throughout training. For example,
+at width $N=d^H$ with $H>2$ and $\beta$ a negative power of $\log d$,
+this normalization lies between $1/N$ and $1/\sqrt N$.
+
+Write $P_j$ for projection in population $L^2$ onto the span of
+$\chi_S(x)=\prod_{i\in S}x_i$ for $|S|=j$, and $P_{\le j}$ and $P_{>j}$
+for sums of such projections. Put $\ell=\log d$. Time $t$ denotes
+the number of updates times $\eta$. We use grid times throughout,
+rounding a specified duration down to the nearest grid point.
+The exact population model replaces $\E_n$ by $\E_X$ and
+the neuron average by expectation over the initial Gaussian law.
+We study both models.
+
+\begin{theorem}[Learning the quadratic projection]\label{thm:projection}
+There exist numerical constants $\delta_0,c_0,c,C>0$ such that for
+$d^{-\delta_0}\le\beta\le1$, simultaneously for
+$0\le t\le c_0\sqrt\ell$,
+\begin{align}
+ \|P_{>2}F_t\|_2 &\le d^{-1/4},\label{eq:high}\\
+ \|P_{\le2}(f-F_t)\|_2^2
+ &\le e^{-c\beta t}\|P_{\le2}f\|_2^2+C d^{-1/4}.
+ \label{eq:low}
+\end{align}
+These estimates hold in the exact population model. For each fixed
+$P>0$ there is $H$ such that for every $N,n\ge d^H$ they hold with
+probability at least $1-d^{-P}$ over initialization and sample.
+The constants are uniform over Boolean targets for sufficiently
+large $d$. The probability is for each given target.
+\end{theorem}
+
+\begin{corollary}[A criterion on arbitrary sequences]\label{cor:criterion}
+Take $\beta=\ell^{-a}$ with $0\le a<1/2$ and $t=c_0\sqrt\ell$.
+At the resulting $\Theta(d\ell^{1/2-a})$ updates,
+\[
+ \|F_t-P_{\le2}f\|_2=o(1),\qquad
+ \|F_t-f\|_2^2=\sum_{|S|>2}\widehat f(S)^2+o(1).
+\]
+In particular, vanishing squared error during this interval is
+possible exactly when the displayed Fourier tail tends to zero.
+The same assertions hold at any earlier deterministic time with
+$\beta t\to\infty$.
+\end{corollary}
+
+For Boolean labels, the criterion equivalently says that $f$ differs
+on $o(1)$ of the cube from some Boolean polynomial of degree at most
+two. This is a case of the Kindler--Safra theorem~\cite{ks}, with a
+short qualitative proof in the appendix. Such a polynomial uses at
+most four bits. The projection statement applies more broadly. For
+example a majority of many bits can have a useful projection while
+remaining far from every such polynomial. Squared error controls sign
+error in one direction only. Here small scores with correct signs
+still incur a large loss.
+
+\paragraph{Is the training effectively linear?}
+The predictions become quadratic in the inputs. Their dependence
+on the parameters during training matters, as can be seen from the
+time required to learn parity. Write
+\[
+ D_j(b)=\E_{G\sim\N(0,1)}\phi^{(j)}(b+G),\qquad
+ D_*=\max_b |D_2(b)|>0 .
+\]
+The maximum exists since $D_2$ vanishes at infinity. It is positive
+because the Gaussian smoothing of $\tanh$ is bounded and nonconstant.
+
+\begin{theorem}[A nonlinear transition]\label{thm:parity}
+For $f(x)=x_1 x_2$ let $\beta\to0$ in the range of
+Theorem~\ref{thm:projection}, reducing $\delta_0$ if necessary. Set
+\[
+ t_*=\sqrt{\frac{\log(1/\beta)}{2D_*^2}}.
+\]
+For every fixed $0<\zeta<1$, $\|F_t\|_2=o(1)$ up to
+$(1-\zeta)t_*$ and $\|F_t-f\|_2=o(1)$ from $(1+\zeta)t_*$
+through $c_0\sqrt{\ell}$. In contrast, the model obtained by
+replacing each row by its initial affine Taylor polynomial in
+the parameters takes $\Theta(1/\beta)$ time to reach error $1/2$
+at the same step size. Both conclusions hold in the population and
+finite settings of Theorem~\ref{thm:projection}.
+\end{theorem}
+
+Thus $\beta=\ell^{-1/4}$ gives a speedup of order
+$\ell^{1/4}/\sqrt{\log\ell}$ on this example, alongside the
+all-target criterion. At $\beta=d^{-\delta}$ with sufficiently
+small fixed $\delta>0$, the nonlinear model takes order
+$d^{1-\delta}\sqrt{\log d}$ updates for fixed accuracy, against
+order $d$ in its linearization. The latter normalization still
+satisfies~\eqref{eq:high}, but~\eqref{eq:low} alone does not imply
+that all quadratic components are learned in that shorter time.
+
+\paragraph{Background.}
+Growth of low-order correlations in high dimensions is central to
+the merged-staircase and leap frameworks~\cite{msp,leap}.
+Learning parity can depend strongly on the initialization and on
+the precise update rule~\cite{parity}. Glasgow~\cite{glasgow} proves
+near-linear sample complexity for two-bit XOR with minibatch SGD on
+logistic loss in a two-layer ReLU model. We allow much larger
+polynomial sample sizes. Our aim is a uniform description of the
+test predictor for all Boolean rules, and a sharp time comparison
+with the tangent model.
+
+\input{estimates}
+\input{covariance}
+\input{transition}
+\input{finite}
+\appendix
+\input{junta}
+\begin{thebibliography}{9}
+\bibitem{ks}
+Y.~Filmus.
+\emph{A simple proof of the Kindler--Safra theorem}.
+\href{https://yuvalfilmus.cs.technion.ac.il/Manuscripts/KindlerSafra.pdf}
+{Manuscript}.
+\bibitem{msp}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{The merged-staircase property: a necessary and nearly sufficient
+condition for SGD learning of sparse functions on two-layer neural
+networks}. \href{https://arxiv.org/abs/2202.08658}{arXiv:2202.08658}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\bibitem{parity}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and D.~Kougang-Yombi.
+\emph{Learning high-degree parities: the crucial role of the initialization}.
+\href{https://arxiv.org/abs/2412.04910}{arXiv:2412.04910}.
+\bibitem{glasgow}
+M.~Glasgow.
+\emph{SGD finds then tunes features in two-layer neural networks with
+near-optimal sample complexity: a case study in the XOR problem}.
+\href{https://arxiv.org/abs/2309.15111}{arXiv:2309.15111}.
+\end{thebibliography}
+\end{document}

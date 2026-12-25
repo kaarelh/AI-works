@@ -1,0 +1,133 @@
+\section{Estimates uniform in the training schedule}\label{sec:uniform}
+
+We compare a finite network to reference rows from the same
+initialization. The essential estimates must hold on a single
+event for all the allowed increments, even if the schedule is
+selected after seeing the rows and the training sample.
+In what follows any requested inverse power of $d$ can be obtained
+by increasing the fixed polynomial thresholds for width and sample
+size. The event can have failure probability below any fixed inverse
+power as well. Constants may depend on these powers and $A$.
+
+First restrict initial rows to the set
+\[
+ \mathcal B=\{1+|a_0|+|w_{j,0}|\le\log D,\ \|w_0\|\le D\}.
+\]
+The complement has probability smaller than any inverse polynomial
+by Gaussian tails. We call these the retained rows.
+Throughout a reference trajectory on a retained row,
+\begin{align}
+ \|z^\circ\|&\le D^2,\qquad \|Dq_{z^\circ}\|_{\op}\le C\log D,
+ \nonumber\\
+ \|D^2 q_{z^\circ}\|_{\op}&\le L_d,\qquad
+ L_d=\begin{cases} C/\sqrt D &\text{normalized},\\
+                 C\log D &\text{physical} .
+       \end{cases}\label{eq:rowbounds}
+\end{align}
+These estimates also hold in a unit neighborhood, by
+\eqref{eq:derivatives} and~\eqref{eq:upper}, and the physical
+bounds following~\eqref{eq:moments}. Crucially,
+$L_d\sum_t s_t\le C\log D$. Hence the map from the increment list
+to any retained reference row is polynomially Lipschitz in the
+$\ell^1$ norm on lists. Indeed the difference after a step of
+size $s$ is at most $1+L_d s$ times the previous difference plus
+$C\log D$ times the difference of the two increments.
+For this comparison the same derivative bounds hold on the segment
+between the two reference parameters since their readout magnitudes
+obey the same bound. Multiply the factors and use
+$\exp(L_d\sum_t s_t)\le D^C$.
+
+Write $\av{\cdot}$ for the empirical average over initial neurons.
+We record the following consequences. Fix any $M>0$.
+
+\begin{lemma}\label{lem:uniform}
+At sufficiently high polynomial width and sample size the following
+hold with the stated high confidence.
+\begin{enumerate}
+\item The initial moment $\av{(1+|a_0|)^2}$ is bounded by a numerical
+constant. The corresponding average of
+$(1+|a_0|+|w_{j,0}|)^2$ is also bounded.
+For every allowed increment sequence there is one set $I$ of
+retained row indices, valid at all steps of that sequence, with
+\begin{align}
+ \av{\ind_{i\notin I}(1+|a_{i,0}|)^2}&\le d^{-M},\label{eq:bad}\\
+ \|\g_h(z_{i,t}^\circ)\|+
+ \|\hess_h(z_{i,t}^\circ)\|_{\op}&\le d^{-M}\quad(i\in I).
+ \label{eq:small}
+\end{align}
+The bar denotes averaging over $i$ even if the indicator excludes
+some indices.
+\item For each such reference trajectory, taking expectation over
+the initial Gaussian law at the same fixed increments,
+\begin{align}
+ \left\|\av{q_{z_t^\circ}}-\E_{z_0} q_{z_t^\circ}\right\|_\infty
+    &\le d^{-M},\label{eq:score}\\
+ \left\|\av{q_{z_t^\circ}-q_{z_0}}
+             -\E_{z_0}(q_{z_t^\circ}-q_{z_0})\right\|_\infty
+    &\le d^{-M}\sum_{i<t}s_i .\label{eq:scoregain}
+\end{align}
+\item Uniformly for $\|z\|,\|z'\|\le2D^2$ we have
+\begin{equation}\label{eq:data}
+ \|(\E_n-\E_x)f\nabla q_z\|+
+ \|(\E_n-\E_x) q_{z'}\nabla q_z\|\le d^{-M}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Gaussian moments give the initial bounds by concentration or
+Chebyshev. For the other estimates consider the following functions
+of an initial row, each restricted to $\mathcal B$ and set to
+zero elsewhere. Write these functions as
+\[
+ q_{z_t^\circ}(x),\qquad
+ \|\g_h(z_t^\circ)\|+\|\hess_h(z_t^\circ)\|_{\op},\qquad
+ \nabla q_{z'}(x)^\top \nabla p(z).
+\]
+In the last expression $z,z'$ can be the endpoints of any two
+allowed reference paths from this same initial row.
+All these quantities are polynomially bounded and polynomially
+Lipschitz in the increment lists on the retained set.
+For the pointwise claims one may use $\|X\|=\sqrt D$ at a cost of
+polynomial factors. For the other claims use
+\eqref{eq:derivatives} through order three. For every desired
+fixed $M'$ their empirical row averages approximate expectations
+to $d^{-M'}$ uniformly. Indeed pad the lists by zeros to length
+$\lfloor d^A\rfloor$. An inverse-polynomial mesh giving pointwise
+errors below $d^{-M'}/4$ has log cardinality $O(d^A\log d)$, even
+for a pair of lists. Round each nonnegative coordinate down to
+stay within budget. Include all $2^d$ inputs in the net where
+appropriate. Hoeffding's inequality and a union bound suffice if
+$m$ is above a sufficiently large power of $d$.
+
+For the first and last quantities one can remove the truncation.
+The estimates~\eqref{eq:upper} and their physical counterparts give
+a common envelope on all initial rows which is polynomial in
+$D,|a_0|,|w_{j,0}|$. Thus the contribution outside $\mathcal B$
+to both averages is smaller than any prescribed inverse polynomial
+with high confidence, by Gaussian tails and Markov's inequality.
+This proves~\eqref{eq:score}. For~\eqref{eq:scoregain} write the
+increment of $q$ as
+\[
+ s_i\int_0^1 \nabla q_{z_i^\circ+u s_i\nabla p(z_i^\circ)}(x)^\top
+                          \nabla p(z_i^\circ)\,du
+\]
+for a single reference row with time index $i$. The intermediate
+path ending at this fractional step and the path to $z_i^\circ$
+are both allowed. Sum the uniform bound for the last quantity
+against the factors $s_i$.
+
+For~\eqref{eq:small} use Lemma~\ref{lem:tiny} and the second
+quantity in the net argument. With $M'$ sufficiently large, the
+fraction of retained indices failing~\eqref{eq:small} at any
+step is at most $d^{-M-2}$ by summing over the polynomial horizon.
+This gives~\eqref{eq:bad} using $|a_0|\le\log D$ on retained rows
+and the Gaussian tail bound off that set.
+
+Finally the two integrands in~\eqref{eq:data} are polynomially
+bounded and polynomially Lipschitz on the indicated parameter balls
+uniformly in the input. Euclidean nets of inverse-polynomial mesh
+have log cardinality $O_M(d\log d)$. Apply coordinatewise Hoeffding
+to tolerance $d^{-M}/(4\sqrt{D+1})$, then extend from the nets.
+This requires only polynomial $n$ and no union over the actual
+neurons.
+\end{proof}

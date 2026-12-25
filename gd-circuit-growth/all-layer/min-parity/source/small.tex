@@ -1,0 +1,142 @@
+\section{How a neuron selects its signs}
+
+Write a single row as $w=(u,v)$ in active and remaining coordinates.
+We start with the expansion of $g$ near $u=0$.
+
+\begin{lemma}\label{lem:product}
+Uniformly in $v$, for $q=\max_j|u_j|\le1$,
+\[
+ \begin{aligned}
+ |g|+\|\nabla_v g\|&\le C q^k,\\
+ \partial_{u_i}g&=\Big(\prod_{j\ne i}u_j\Big) M_i(u,v),\quad
+ M_i(u,v)=c(v)+O(q^2),\\
+ |M_i-M_j|&\le C|u_i^2-u_j^2|,\qquad
+ |\partial_{v_j}g|\le C q^k |v_j|,
+ \end{aligned}
+\]
+where $c(v)=\E_Z\phi^{(k)}(v^\top Z)$ is Lipschitz in Euclidean
+norm. If $\|v\|\to1$ and $\|v\|_\infty\to0$, then
+$c(v)\to\sigma c_*$ for a constant $c_*>0$.
+\end{lemma}
+\begin{proof}
+Taking successive half-differences in the active coordinates
+gives $g=(\prod_j u_j)M(u,v)$, where
+\[
+ M=\E_{Z,t}\phi^{(k)}(v^\top Z+\textstyle\sum_j u_j t_j)
+\]
+and $t_j$ are independent uniform variables on $[-1,1]$.
+Then $M_i=M+u_i\partial_i M$ with the derivative taken in $u$.
+Evenness in each $u_i$, symmetry and bounded derivatives give the
+expansion. In particular the difference of the terms
+$u_i\partial_i M$ and $u_j\partial_j M$ vanishes at
+$|u_i|=|u_j|$ and is bounded by
+$C(|u_i|+|u_j|)\big||u_i|-|u_j|\big|$ by varying one magnitude.
+For the nuisance gradient test against a unit projection of $Z$,
+and for the coordinate estimate take a further half-difference
+in $Z_j$. Lipschitz continuity follows by Cauchy--Schwarz.
+The last limit follows from the Lindeberg theorem, with the sign
+and strict positivity proved in Lemma~\ref{lem:ray} below.
+\end{proof}
+
+Let $A=a(0)>0$, $U_j^0=\sqrt D\,u_j(0)$. Almost surely the
+$|U_j^0|$ are distinct and nonzero. Assign $s$ to the row by taking
+the initial signs of $u$ and, if their product is not $\sigma$,
+flipping the one of smallest magnitude. These assignments are
+independent and uniform on $\mathcal S$, even conditional on all
+initial magnitudes.
+
+Fix $0<\alpha<1$ and consider rows with
+\[
+ \begin{aligned}
+ &\alpha\le A, |U_j^0|\le 1/\alpha,\qquad
+ \big||U_i^0|-|U_j^0|\big|\ge\alpha\quad(i\ne j),\\
+ &\big|\|v(0)\|-1\big|\le D^{-1/4},\qquad
+ \|v(0)\|_\infty\le D^{-1/4}.
+ \end{aligned}
+\]
+In the first line both $A$ and every $|U_j^0|$ lie in the indicated
+interval. Call these rows typical. The limiting probability can be
+made arbitrarily close to one by taking $\alpha$ small. In the
+remainder of the early analysis all estimates are uniform for
+typical rows at fixed $\alpha$.
+
+\begin{lemma}\label{lem:escape}
+There is a fixed small $\epsilon>0$ such that by early time
+$C_\alpha U$ each typical row has reached a state with
+\[
+ \|u-\epsilon s\|=o(1),\quad
+ c_\alpha\le a\le C_\alpha,\quad
+ 1/2\le\|v\|\le2,\quad \|v\|_\infty=o(1).
+\]
+Here and below the early time budget in \eqref{eq:early} can be
+taken to be any sufficiently large fixed multiple of $U$.
+\end{lemma}
+\begin{proof}
+First rescale $u$ to $y=\sqrt D\,u$ and time to $\tau/U$.
+On bounded regions of $y,a$, the resulting difference equation
+with mesh $h/U$ has limiting vector field
+\begin{equation}\label{eq:product}
+ \dot y_i=A\sigma c_*\prod_{j\ne i} y_j .
+\end{equation}
+Indeed on bounded intervals in such regions the changes in $a,v$
+are $O(U D^{-k/2})=O(D^{-1})$ by Lemma~\ref{lem:product} and
+\eqref{eq:early}. The perturbation of the $y$ vector field is
+$o(1)$, since $\sqrt D U D^{-k/2}=D^{-1/2}$.
+The discrete trajectories converge uniformly to the ODE on
+such intervals by the Lipschitz bound on the polynomial field
+there and the Euler error estimate.
+
+In \eqref{eq:product}, all differences $y_i^2-y_j^2$ are invariant.
+If the sign product is wrong, the smallest magnitude decreases
+at a rate bounded away from zero until crossing zero, since all
+the others are bounded below by the initial square gaps.
+After crossing, or immediately if the sign product was correct,
+all magnitudes increase, and the signs are exactly $s$.
+They reach any fixed large minimum magnitude $L$ in bounded time.
+Indeed until then all but the smallest stay bounded away from
+zero and the derivative of the smallest magnitude is bounded
+below. All magnitudes up to this time are bounded in terms of
+$\alpha,L$. Taking $L$ large compared with $1/\alpha$, their
+ratio of smallest to largest is at least $9/10$ at that time.
+These estimates justify the bounded-region ODE comparison
+up to the indicated time, by working on a slightly larger compact
+set. Thus for the actual row there is a step with the correct signs,
+$q\asymp L/\sqrt D$ and minimum magnitude at least $4q/5$.
+
+We next continue up to $q\ge\epsilon$, using here
+$q=\max |u_j|$. While the minimum magnitude is at least $q/2$,
+$a$ is in $[\alpha/2,2/\alpha]$ and $v$ stays close enough to
+$v(0)$, all magnitudes increase by between $c h a q^{k-1}$
+and $C h a q^{k-1}$. Indeed $\sigma c(v)$ is bounded below,
+$\epsilon$ is small, and $D^{-k/2}=o(q^{k-1})$.
+Writing $q^+$ for the next maximum, these inequalities give
+\[
+ \sum h a q^k \le C\sum q(q^+-q)\le C\epsilon^2,\qquad
+ \sum h\le C_\alpha U .
+\]
+For the second bound, divide the range of $q$ into dyadic intervals
+and sum the time bounds $C_\alpha q^{2-k}$ at their left endpoints,
+using $k\ge3$. The final overshoot is $o(1)$.
+It follows that $|a-A|+\|v-v(0)\|\le C_\alpha\epsilon^2+o(1)$,
+so these two restrictions hold with slack. Also
+$\|v\|_\infty=o(1)$ by the coordinate estimate of
+Lemma~\ref{lem:product}, since the accumulated multiplicative
+factor is at most $\exp(C\sum h a q^k)$ and the total additive
+error is $O_\alpha(U D^{-k/2})$.
+
+To check the ratio restriction and convergence to equal magnitudes,
+put $D_{ij}=|u_i^2-u_j^2|$. The one-step estimate from
+Lemma~\ref{lem:product} is
+\[
+ D_{ij}^+\le(1+C h a q^k)D_{ij}
+       +C h a q D^{-k/2}+C (h a q^{k-1})^2 .
+\]
+The two error terms together are $o(1)$ times
+$(q^+)^2-q^2$, uniformly on this interval. Thus at any current
+step $D_{ij}\le e^{C\epsilon^2}(D_{ij}^{\rm start}+o(1)q^2)$.
+At the start the differences are at most $0.36$ times the
+square of the starting maximum. Choosing $\epsilon$ sufficiently
+small gives the ratio bound with slack. These estimates close an
+induction up to the first crossing of $\epsilon$. At that crossing
+the differences tend to zero, proving the lemma.
+\end{proof}

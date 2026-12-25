@@ -1,0 +1,177 @@
+\section{Tracking the scale of the parameter changes}
+
+We first work in the population model. All $L^2$ norms of functions
+on the cube are under the uniform law. Write $\|\cdot\|_{[p]}$
+for the $L^p$ norm over the initial row, using Euclidean norms for
+vectors and Hilbert--Schmidt norms for tensors unless indicated.
+A bound $O_*(d^s)$ means that for every fixed $\varepsilon>0$ the
+quantity is at most $C_\varepsilon d^{s+\varepsilon}$ if $\delta_0,c_0$
+are sufficiently small positive constants. Products of finitely many
+such estimates use a smaller $\varepsilon$ in each. In particular
+$1/\beta$, $1+t$, and
+\begin{equation}\label{eq:expbudget}
+ \|\exp(Ct(1+|a_0|+t))\|_{[p]}
+\end{equation}
+are $O_*(1)$ for every fixed $C,p$. For the last estimate use
+the normal moment generating function and $t\le c_0\sqrt{\log d}$.
+We will only need finitely many fixed moments. At the end one choice
+of $\delta_0,c_0$ suffices for all uses of this notation.
+
+\subsection{What a row can detect at initialization}
+
+For deterministic $g$ write
+\[
+ m_g=\E_X g,\quad v_g=\E_X g X,\quad
+ M_g=\E_X g X X^\top,\quad L_g=\|P_{\le1}g\|_2.
+\]
+Thus $M_g$ has diagonal $m_g$ and
+$\|M_g\|_{\HS}^2=d m_g^2+2\|P_2g\|_2^2$.
+In particular $\|M_g\|_{\op}\le3\|g\|_2$.
+Define $h_g(b,w)=\E_X g(X)\phi(b+w^\top X)$,
+$R_g(\theta)=a h_g(b,w)$, and $G_g=\nabla R_g$.
+All fixed-order derivatives of $h_g$ have operator norm at most
+$C\|g\|_2$ in the appropriate multilinear norm by Cauchy--Schwarz,
+bounded activation derivatives and the bounded moments of unit
+projections of $(1,X)$. Moreover
+$\|\nabla h_g\|\le\|g\|_2$ by orthogonality of the constant and bits.
+The same bounds on $R_g$ cost a factor $C(1+|a|)$.
+
+\begin{lemma}\label{lem:gaussian}
+For $\|g\|_2\le 2$ set
+\[
+ p_g=D_0(b)m_g + D_1(b)v_g^\top w+
+       \tfrac12 D_2(b)(w^\top M_g w-m_g).
+\]
+At the initial Gaussian $w_0$, uniformly in fixed $b$ and for
+$j=0,1,2$ and any fixed $p\ge2$,
+\begin{equation}\label{eq:gauss}
+ \|\nabla_w^j(h_g-p_g)\|_{[p]}
+        \le C_p d^{j/2}(d^{-1}L_g+d^{-3/2}).
+\end{equation}
+The same holds after taking up to two bias derivatives.
+\end{lemma}
+\begin{proof}
+Put $u=\sqrt d\,w$. The function $h_g-p_g$ and its first two
+$u$-derivatives have mean zero under standard Gaussian $u$. This
+follows by differentiating inside the expectation and using
+$\E_u w^\top M_g w=m_g$. For $j=3,4,5$ the mean derivative tensor
+of order $j$ has squared norm bounded by
+\[
+ C d^{-j}\sum_{i_1,\ldots,i_j}
+        (\E_X g X_{i_1}\cdots X_{i_j})^2
+       \le C(d^{-2}L_g^2+d^{-3}).
+\]
+Indeed a fixed set of $s$ indices of odd multiplicity occurs in at
+most $C_j d^{(j-s)/2}$ lists, by pairing the remaining positions.
+Use Parseval separately for $s=0,1$ and $s\ge2$, remembering
+$s\equiv j\bmod 2$. At order six the tensor itself has squared norm
+at most
+\[
+ C\E_{X,Y}|g(X)g(Y)|\,|X^\top Y/d|^6\le C' d^{-3}
+\]
+for independent inputs. Use $2|g(X)g(Y)|\le g(X)^2+g(Y)^2$
+and the sixth moment conditional on one input.
+
+For a smooth Hilbert-valued function $B$ of a standard Gaussian,
+$\|B-\E B\|_{[p]}\le C_p\|\nabla B\|_{[p]}$.
+To see this, take an independent copy of the argument, apply
+Jensen, and integrate the derivative along the rotation from one
+argument to the other. At every angle the velocity is an independent
+standard Gaussian. Its image under a fixed linear map has $p$-norm
+bounded by $C_p$ times the Hilbert--Schmidt norm, by Minkowski on
+the squared coordinates. Apply the inequality successively from
+the sixth derivative down to the desired order. Converting back to
+$w$ gives the powers $d^{j/2}$. Bias derivatives only replace $\phi$
+by another smooth function with bounded derivatives.
+\end{proof}
+
+Several consequences will be used below. All row moments have
+constants depending on $p$ but uniform in $\|g\|_2\le2$.
+For $G_g$ at initialization,
+\begin{align}
+ \|G_g(\theta_0)\|_{[p]}&\le C_p(L_g+d^{-1/2}),\nonumber\\
+ \|G_g(\theta_0)\|_{[2]}&\ge c L_g .\label{eq:initial}
+\end{align}
+For the first inequality use~\eqref{eq:gauss} and
+$\|M_g w_0\|_{[p]}\le C_p\|M_g\|_{\HS}/\sqrt d$.
+For the lower bound take the expectation over $w_0$ in the
+readout and weight gradients, giving $D_0(b_0)m_g$ and
+$a_0D_1(b_0)v_g$, then use Jensen. Both coefficients have positive
+second moment. If $P_{\le2}g=0$ then
+\begin{equation}\label{eq:highinit}
+ \|G_g(\theta_0)\|_{[p]}\le C_p d^{-1},\qquad
+ \|\nabla^2 R_g(\theta_0)\|_{[p]}\le C_p d^{-1/2}
+\end{equation}
+since $p_g=0$.
+
+\subsection{Dissipation and moments of the motion}
+
+Let $r_t=f-F_t$ and $U_t=\|G_{r_t}(\theta_t)\|_{[2]}$.
+The population update is $\theta^+=\theta+\eta G_{r_t}(\theta)$.
+We claim
+\begin{align}
+ \|r_{t+\eta}\|_2^2
+ &\le \|r_t\|_2^2-\eta\lambda U_t^2+\eta d^{-10},
+ \label{eq:descent}\\
+ \sum_{s<t}\eta U_s^2 &\le 2/\lambda,\qquad
+ \|\theta_t-\theta_0\|_{[2]}\le \sqrt{2t/\lambda}.
+ \label{eq:energy}
+\end{align}
+All time sums use grid points. Denote by $J_t$ the derivative of
+the \emph{unscaled} mean score, with the root mean square metric
+on rows. Its adjoint sends $g$ to $G_g(\theta_t)$, and
+$\|J_t\|_{\op}^2\le 1+\E a_t^2$ by the first derivative bounds.
+Temporarily take $\|r_t\|_2\le2$ and $\|a_t\|_{[2]}\le2$ throughout
+a prefix. On a row $|a_t|\le |a_0|+2t$. Taylor expansion gives
+\[
+ F_{t+\eta}=F_t+\eta\lambda J_tJ_t^* r_t+e_t,\qquad
+ \|e_t\|_2\le C\lambda\eta^2(\ell U_t^2+d^{-20}).
+\]
+Indeed test the remainder against unit $g$ and use the Hessian
+bound on $R_g$, retaining $|a_0|\le\ell$ and using Gaussian tails
+on the complement. The cross term with $r_t$ in the squared
+error gives $-2\eta\lambda U_t^2$, and
+$\|J_tJ_t^* r_t\|_2^2\le5 U_t^2$. Since $\eta\lambda=1/100$
+and $\eta\ell=o(1)$, this proves~\eqref{eq:descent}.
+Summing and applying Cauchy--Schwarz to the parameter increments
+gives~\eqref{eq:energy}. Both provisional bounds are now strict,
+closing induction from $F_0=0$.
+
+Write $L_t=L_{r_t}$. Equations~\eqref{eq:initial}
+and~\eqref{eq:energy} imply
+\begin{equation}\label{eq:smalllow}
+ L_t\le C U_t+O_*(d^{-1/2}),\qquad
+ \sum_{s<t}\eta L_s=O_*(d^{-1/2}).
+\end{equation}
+Indeed in comparing the current gradient with its value at
+initialization, the Hessian costs at most $C(1+\ell+2t)$ on
+$|a_0|\le\ell$, and the exceptional contribution is negligible.
+Use Cauchy--Schwarz in time for the second assertion.
+
+An improvement to higher moments is important. For every fixed $p$,
+\begin{equation}\label{eq:motion}
+ \|\theta_t-\theta_0\|_{[p]}=O_*(d^{-1/2}).
+\end{equation}
+For each row, the displacement is bounded by
+\[
+ e^{Ct(1+|a_0|+t)}\sum_{s<t}\eta \|G_{r_s}(\theta_0)\|,
+\]
+by iteration of the Hessian bound. Apply H\"older, using
+\eqref{eq:expbudget}, \eqref{eq:initial} at $2p$, and
+\eqref{eq:smalllow}. Each $r_s$ is deterministic in this population
+calculation. No independence of the current parameters from the
+initial parameters is used.
+
+We can already bound the high-degree output. For every unit $g$
+supported in degrees at least three, Taylor expand $R_g$ at
+initialization. Its initial mean is zero. By~\eqref{eq:highinit},
+\eqref{eq:motion} and the general third derivative bound, the
+linear, quadratic and remaining terms each have mean of absolute
+value at most $O_*(d^{-3/2})$. Multiplication by $\lambda$ and
+duality give
+\begin{equation}\label{eq:leakage}
+ \|P_{>2}F_t\|_2=O_*(d^{-1/2}).
+\end{equation}
+This argument also explains why controlling only the mean square
+of the displacement would leave a gap. A small proportion of rows
+moving a large distance could contribute to the higher degrees.

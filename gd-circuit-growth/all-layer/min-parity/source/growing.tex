@@ -1,0 +1,96 @@
+\section{Where polynomial efficiency ends}\label{sec:growing}
+
+The dependence of the training budget on parity size cannot be
+removed altogether. We give the converse in the same network,
+including the small bias variance. It applies to any output divisor
+$R\ge1$, simultaneously at each dimension.
+
+\begin{theorem}\label{thm:growing}
+Let $r\to\infty$. Fix $A,L\ge1$. There exists $K$ such that for
+every $m,n\ge D^K$, with probability tending to one,
+\[
+ \sup_{t\le D^A}\sup_X |F_t(X)|\le D^{-L}.
+\]
+Here full-batch squared-loss gradient descent takes any simultaneous
+steps of size $m\beta_t$ with $0\le\beta_t\le1/4$ on the displayed
+weights in \eqref{eq:network}. The bound is uniform in these
+rates and permits early stopping.
+\end{theorem}
+
+\begin{proof}
+We give the estimates with ample polynomial slack. Choose
+$J>10(A+L+10)$. Call a row ordinary if initially $|a|\le D$
+and $\|w\|_\infty\le D^{-1/4}$. The initial average of
+$(1+|a|)\ind_{\rm exceptional}$ is at most $D^{-2J}$ with high
+probability by Gaussian tails and Markov's inequality. The initial
+readout second moment is at most two with high probability.
+For large enough $K$ the initial output is at most $D^{-J}$ in
+sup norm with high probability, by taking $R=1$ in the initial
+score bound and using conditional Gaussian tails
+given the hidden weights and a union bound over inputs.
+
+Write $q=a\phi(w^\top X)/R$, $\theta=(a,w)$. Whenever
+$\|w\|_\infty\le2D^{-1/4}$ and $|a|\le2D$,
+\begin{equation}\label{eq:growing}
+ \|\E_n f\nabla q\|\le D^{-J}
+\end{equation}
+on one sample event of probability tending to one. Indeed
+for the population choose $p=4J+24$ distinct active bits,
+rounding up and excluding the coordinate differentiated if
+necessary. This is possible eventually. Averaging against their
+product takes $p$ successive central half-differences of $\phi$
+or $\phi'$. Their absolute value is at most
+$C_p(2D^{-1/4})^p$ by iterated integration, since every fixed
+derivative is bounded. To transfer to the sample, uniformly
+control the averages of $f\phi(w^\top X)$ and
+$fX_j\phi'(w^\top X)$ to precision $D^{-J-4}$.
+The activation is an average of shifted threshold signs, and
+$\phi'=1-\phi^2$ uses pairs of them. Halfspaces induce at most
+$(2^D+1)^{D+1}$ patterns on the cube by the halfspace growth
+bound. Hoeffding and a union bound give the required event by
+increasing $K$. Also require $\|\E_n XX^\top\|_{\rm op}\le2$,
+which follows from entrywise precision $1/D$.
+
+Put $s_t=\|F_t\|_n$ and let $b_t$ be the largest Euclidean
+displacement on ordinary rows since initialization at time $t$.
+Assume up to the step being estimated that
+$b_t\le D^{-J/3}$ and $s_t\le D^{-2J/3}$.
+All readouts, including exceptional ones, have moved at most
+$2D^A$ since each increment has magnitude at most
+$\beta_t(1+s_t)$. Thus the total absolute contribution of
+exceptional rows to any prediction or its change is at most
+$C D^{A-2J}$. For each ordinary row, by \eqref{eq:growing}
+and the covariance bound the update has length
+$\le C\beta_t (D^{-J}+D s_t)$.
+
+Use the empirical inner product and let $K_t$ be the average
+over ordinary rows, with denominator $m$, of the operators
+$h\mapsto\nabla q^\top \E_n[h\nabla q]$. It is positive
+semidefinite and its norm is at most
+$1+2\av{a_i^2\ind_{\rm ordinary}}<6$, since the initial
+second moment is at most two and $b_t$ is small.
+Thus $I-\beta_t K_t$ is a contraction. Taylor expansion of the
+prediction on the ordinary rows gives
+\[
+ s_{t+1}\le s_t+C D^{2-J}
+       +C D^2(D^{-J}+D s_t)^2+C D^{A-2J}.
+\]
+Indeed the linear contribution from the labels has norm at most
+$C D^{2-J}$ by \eqref{eq:growing}, and the row Hessian has
+pointwise operator norm $O(D^2)$ throughout the step. Summing
+these bounds and the displacement increments for $D^A$ steps
+strictly improves both induction hypotheses. Finally the ordinary
+row predictions change by at most $C D^2 b_t$ in sup norm,
+which proves the theorem after including the exceptional rows
+and initial predictions.
+\end{proof}
+
+Together the two training theorems give a classification for parity
+sizes $r\ge2$ under these small common steps. For each parity-size
+sequence one can achieve vanishing squared error in polynomially
+many steps at all widths and sample sizes above polynomial
+thresholds precisely when the sizes stay bounded. The size may
+be used in choosing the schedule. For unbounded sizes apply the
+lower bound along a diverging subsequence. This argument concerns
+the values of the scores. By itself it cannot rule out correct
+signs of vanishingly small scores.

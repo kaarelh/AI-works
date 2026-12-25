@@ -1,0 +1,93 @@
+\section{A geometric test without a width parameter}\label{sec:geometry}
+
+There is an equivalent test that uses no Gaussian trajectory and
+no width. The inputs specify a volume measure on all possible
+signed updates of one neuron and a putative final score.
+Training labels select an orthant. What matters is the fraction
+of the volume in that orthant giving the wrong final sign,
+measured at every sufficiently small scale.
+
+For a design satisfying~\eqref{eq:design} put
+$c_j=\eta_B/|B|$ for $j\in B$. Use arbitrary signed updates
+$0<|s_j|<c_j$ and a real coordinate $t$ for the test score.
+Form the vector and radius
+\[
+ l_j=\sgn(s_j)\log(c_j/|s_j|-1)\quad (j\le n),\qquad l_N=t,
+ \qquad R^2=(l-b(s))^\top C(s)^{-1}(l-b(s)).
+\]
+For each $r>0$ use the following measure, with $\omega_{N-1}$
+the surface area of the unit sphere in $\R^N$:
+\begin{equation}\label{eq:volume}
+ \frac{\sqrt N}{\omega_{N-1}}
+ \frac{\ind_{\{r\le R\le r \exp(1/\sqrt N)\}}}
+      {R^N\sqrt{\det C(s)}}
+ \prod_{j=1}^n\frac{c_j}{|s_j|(c_j-|s_j|)}\,ds\,dt .
+\end{equation}
+The entire measure is computed from the unlabeled design, the
+schedule and the moments~\eqref{eq:moments}. Each orthant of
+$s$ has mass one. Write $V_r(y)$ for the mass where
+$\sgn(s_j)=y_j$ for $j\le n$ and $y_N t<0$.
+
+\begin{theorem}[A small-scale volume criterion]\label{thm:volume}
+Under the assumptions of Corollary~\ref{cor:test}, the learner
+achieves vanishing expected sign error at all sufficiently
+large polynomial widths and beyond if and only if, for some
+fixed $B>0$,
+\[
+ \sup_{0<r\le d^{-B}}\E_{X_1,\ldots,X_N,Y} V_r(Y)
+ \ \longrightarrow\ 0
+\]
+uniformly in the target family. Here $Y_N=f(X_N)$, the first $n$
+labels are the training labels, and we define $V_r=0$ on designs
+failing~\eqref{eq:design}.
+\end{theorem}
+
+\begin{proof}
+Within a fixed orthant, the map from $(s,t)$ to $l$ is bijective
+onto $\R^N$. The product in~\eqref{eq:volume} is its absolute
+Jacobian. The formula for $l_j$ inverts the logistic update with
+label $\sgn(s_j)$. Put $z=L(s)^{-1}(l-b(s))$.
+As a function of $l$ this is triangular with each entry affine
+in its own coordinate, of positive slope $1/L_{jj}(s)$ fixed
+by past coordinates. It too is bijective, with Jacobian
+$1/\sqrt{\det C(s)}$. Thus $R=\|z\|$ and, by polar coordinates,
+the measure within the orthant chooses uniform direction and
+uniform log radius on $[\log r,\log r+1/\sqrt N]$. This proves
+the asserted normalization.
+
+Write $a(r)$ for the mean fraction of directions at radius $r$
+giving a wrong test sign, averaged over designs and labels in
+the same way as $V_r$. The desired volume is
+$\E V_r=\int_0^1 a(r e^{w/\sqrt N})\,dw$.
+In~\eqref{eq:channel} at $\alpha=m^{-1/2}$, $z=Z/\sqrt m$.
+Thus the mean error contributed by good designs is
+\[
+ e_m=\int_{\R} h_N(w)\,a\big(\sqrt{N/m}\,e^{w/\sqrt N}\big)\,dw ,
+\]
+where $h_N$ is the density of $\sqrt N\log(\|Z\|/\sqrt N)$.
+Uniformly in $N$, $h_N$ is bounded below by a positive constant
+on $[0,2]$ and bounded above everywhere by $C e^{-c|w|}$.
+Indeed Stirling's formula gives $h_N(0)$ bounded above and away
+from zero. With $v=2w/\sqrt N$ the density ratio to its value
+at zero is $\exp[-N(e^v-1-v)/2]$, which gives both bounds.
+
+Suppose $e_m=o(1)$ uniformly over $m\ge d^A$. For sufficiently
+large $B$, each $0<r\le d^{-B}$ gives
+$m=\lceil N/r^2\rceil\ge d^A$. Then
+$0\le \sqrt N\log(r/\sqrt{N/m})\le1$, so
+$\E V_r\le C e_m$ by the lower bound on $h_N$.
+Conversely, if the stated volume criterion holds, take
+$m\ge N d^{2B+2}$. Partition the integral for $e_m$ into
+unit intervals $[j,j+1]$ with integer $j$. For
+$j\le\sqrt N\log d$ the starting radius is at most $d^{-B}$.
+Each such contribution is bounded by
+$C' e^{-c|j|}\sup_{0<r\le d^{-B}}\E V_r$. The remaining tail
+is $o(1)$. Apply Theorem~\ref{thm:tv} and disregard the
+vanishing fraction of bad designs to finish.
+\end{proof}
+
+The volume criterion uses two moments of the single-neuron
+response, even when that response has a complicated distribution.
+No claim is made that the volume concentrates at one preferred
+scale. The uniformity over widths in the learning question is
+what permits the test over all sufficiently small scales.

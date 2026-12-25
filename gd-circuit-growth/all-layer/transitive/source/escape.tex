@@ -1,0 +1,218 @@
+\section{Escaping small correlations}
+
+\subsection{Reduction to one-neuron ascent}
+
+Write
+\[
+ h(b,w)=\E_X f(X)\phi(b+w^\top X),\qquad
+ R(\theta)=a h(b,w)=\langle q_\theta,f\rangle .
+\]
+All fixed-order derivatives of $h$ have bounded operator norm,
+uniformly in dimension. Indeed a directional derivative introduces
+a factor $v^\top(1,X)$, whose fixed moments are bounded for unit
+$v$ by the subgaussian estimate for Rademacher sums. Apply H\"older's
+inequality and boundedness of the derivatives of $\phi$. In particular,
+$\|\nabla h\|\le 1$ by orthogonality of $1,X_1,\ldots,X_d$.
+Corresponding derivative bounds for $R$ are $C(1+|a|)$.
+
+For $g\in G$, the map $(a,b,w)\mapsto(\sigma_g a,b,gw)$ is orthogonal,
+preserves the initial law and leaves $R$ unchanged. A law invariant
+under these maps has output $F=m f$ by transitivity, with
+$m=\lambda\E R$. The update from this law is
+\begin{equation}\label{eq:ascend}
+ \theta^+=\theta+s\nabla R(\theta),\qquad s=\eta(1-m),
+\end{equation}
+so the law remains invariant. Write $S$ for cumulative effective time,
+the sum of the $s$'s, starting at zero. For flow, solve
+$d\theta/dS=\nabla R$ and $dS/dt=1-\lambda\E R(\theta(S))$.
+The first equation has global solutions since $|da/dS|\le1$
+and the remaining velocity is bounded by $|a|$. The scalar right
+hand side is locally Lipschitz and nonincreasing by differentiation
+under the integral. Thus $m$ starts at zero and stays in $[0,1]$.
+These dynamics give the ordinary population flow. For uniqueness,
+on a bounded physical time interval any two flows started from the
+same initialization have bounded output by Gronwall applied to
+$\E |a|$, and $|a|\le |a_0|+C$ on every row. Conditional path
+differences are bounded by
+$C(1+|a_0|)\exp(C(1+|a_0|))$ times the integral of the output
+difference in supremum norm by the derivative bounds for $q$
+at fixed $d$. Multiplying by the row Lipschitz bound and integrating
+over the Gaussian initialization closes Gronwall for the outputs.
+
+\subsection{The first nonzero term}
+
+For fixed $k\ge1$, write $z$ for the $p$ relevant entries of $w$,
+$\xi$ for the bias and the remaining weights, and $r=\|z\|$. Define
+\[
+ P(z)=\sum_{|A|=k}\widehat f(A)\prod_{j\in A} z_j,\qquad
+ D(\xi)=\E\phi^{(k)}(b+w_{\rm rest}^\top X_{\rm rest}).
+\]
+Taylor expansion at $z=0$ gives, uniformly for $r\le1$,
+\begin{align}
+ h&=D P(z)+O(r^{k+1}),&
+ \nabla_z h&=D\nabla P(z)+O(r^k),&
+ \|\nabla_\xi h\|&\le C r^k .
+ \label{eq:taylor}
+\end{align}
+Indeed all lower terms vanish after averaging against $f$, and
+only products of $k$ distinct relevant bits survive at order $k$.
+The derivative bounds above justify the expansions in operator norm,
+also after differentiation in $\xi$. In particular $\|D^2 R\|_{\op}
+\le C(1+|a|)r^{k-2}$ for $k\ge2$ and $D(\xi)$ is Lipschitz.
+Here and below a superscript on a differential denotes derivative
+order.
+
+With probability bounded below, $D(\xi_0)$ has a fixed sign and
+absolute value bounded below by a positive constant independent of
+$d$. For fixed $b$ its mean over the remaining weights equals the
+$k$th derivative in $b$ of
+$\E_G\phi(b+\sqrt{1-p/d}\,G)$ for standard normal $G$. The limiting
+smoothed function is bounded and nonconstant, so this derivative
+is nonzero on some interval. Use bounded convergence, boundedness
+of $D$, and positive Gaussian probability of a smaller interval.
+Absorb a common sign into $P$ and $D$ when describing this event.
+Then $D(\xi_0)\ge 2c_0$ there. The polynomial $P$ takes a positive
+maximum on the unit sphere, since its values on scaled sign vectors
+are proportional to a nonconstant mean-zero Boolean rule.
+
+\subsection{A group of neurons that escapes}
+
+We first track the independent ascent~\eqref{eq:ascend} with any
+nonnegative increments $s$ up to $2/(\lambda(T_k+\ell)^2)$.
+The flow estimates are the same with increments replaced by
+differentials. Fix a large constant $M$ and consider effective times
+at most $M T_k+1$. The row bound $|a|\le |a_0|+S$ gives $s(1+|a|)=o(1)$
+uniformly on $|a_0|\le\ell$. Consequently on these rows $R$ increases
+by at least $s\|\nabla R\|^2/2$ by Taylor's theorem. The discarded
+rows have Gaussian tails. On any interval of the indicated length,
+their total contribution to the variation of $\lambda\E R$ is
+smaller than every inverse power of $d$, by the bound
+$C s(1+|a_0|+M T_k)^2$ on each absolute increment.
+All these assertions hold for any fixed $M$.
+
+Assume $k\ge2$. Choose a small constant $\alpha>0$ and put
+\[
+ L=\begin{cases}
+ \sqrt{\log\ell} & k=2,\ \gamma=0,\\
+ \sqrt{\ell} & \text{otherwise}.
+ \end{cases}
+\]
+Consider rows with $D(\xi_0)\ge2c_0$, $a_0\in[\alpha L,2\alpha L]$,
+and initial direction $u_0=z_0/r_0$ in a fixed open cap where
+$P(u_0)\ge 2c_1>0$. Require
+\[
+ \sqrt d\,r_0\in
+ \begin{cases}
+ [1,2] & k=2,\\
+ [\alpha L,2\alpha L] & k\ge3 .
+ \end{cases}
+\]
+By independence and the fixed dimension of $z$, the probability
+$p_*$ of these rows is at least $c\exp(-C\alpha^2 L^2)$ for large $d$.
+In all three time regimes we can fix $\alpha$ small enough that
+\begin{equation}\label{eq:mass}
+ \lambda p_* T_k\ \longrightarrow\ \infty .
+\end{equation}
+For degree two with $\gamma=0$, this uses a power of $\log d$.
+For $\gamma>0$ it uses the polynomial output multiplier.
+
+We show that every such row reaches a small fixed radius $r_*>0$
+by effective time $C T_k$, if that much time is available. As long
+as $r<r_*$, $D\ge c_0$, $P(u)\ge c_1$, and $a\ge a_0$, Taylor
+expansion and $z^\top\nabla P(z)=kP(z)$ give
+\begin{equation}\label{eq:radial}
+ c s a r^{k-1}\le \Delta r\le C s a r^{k-1},\qquad
+ \|\Delta \xi\|\le C s a r^k,\qquad
+ \Delta a=s h\ge0 .
+\end{equation}
+For the lower bound on $\Delta r$, project onto the old radial
+direction. The total change in $\xi$ is at most $C r_*^2$ up to and
+including the exit step, which overshoots by a factor $1+o(1)$.
+
+For the angular bound let $V=(I-uu^\top)\nabla P(u)$ and
+$v=s a r^{k-2}=o(1)$. The new direction is the normalization of
+\[
+ u+v\big[D k P(u)u+D V+O(r)\big].
+\]
+First omit the $O(r)$ term. Dividing by the radial coefficient
+leaves $u+\beta V$ with $c v\le\beta\le C v$. Normalization gives
+$u+\beta V+O(\beta^2\|V\|^2)$. Taylor's theorem for $P$ shows a
+gain $\beta\|V\|^2+O(\beta^2\|V\|^2)\ge0$. Restoring the error costs
+at most $C v r\le C'\Delta r$ in $P$, since normalization is
+Lipschitz away from zero. The total possible loss in $P(u)$ is thus
+at most $C r_*$. Taking $r_*$ small proves all the maintained
+inequalities by first exit. In continuous time the radial inequalities
+follow by differentiation and the angular derivative is
+$a r^{k-2}(D\|V\|^2+O(r))$.
+
+By~\eqref{eq:radial}, $\log r$ increases at rate at least $c a_0$
+for $k=2$, and $r^{-(k-2)}$ decreases at rate at least $c a_0$ for
+$k\ge3$ up to exit. In the discrete case use $\Delta r=o(r)$ and
+the mean value theorem. The effective time before exit is therefore
+at most
+\[
+ C\ell/a_0\quad (k=2),\qquad
+ C r_0^{-(k-2)}/a_0\quad (k\ge3),
+\]
+plus at most one step. Both are $O(T_k)$.
+
+At exit $h\ge c>0$ by~\eqref{eq:taylor}. Thereafter $h$ and $a$
+both remain nondecreasing. Indeed the update of $(b,w)$ is ascent
+on $h$ with step $s a$, which is sufficiently small since the Hessian
+of $h$ is bounded. The derivative in flow is $a\|\nabla h\|^2$.
+Hence $a$ grows at least linearly with the additional effective
+time. By~\eqref{eq:mass}, if $S$ reaches $M T_k$ for a sufficiently
+large fixed $M$, these rows alone give $\lambda\E[R(S)-R(0)]$
+on their event tending to infinity. The remaining rows have negligible
+aggregate decrease. Since $\E R(0)=0$, this implies $\lambda\E R(S)>1$.
+
+For $k=0,1$ the same last conclusion holds by simpler bounds.
+For $k=0$ a positive-probability set has $h\ge c$ and $1\le a_0\le2$,
+by a suitable bias interval and the bounded nonconstant smoothed
+activation. For $k=1$ a positive-probability set has
+$\|\nabla h\|\ge c$, $h=o(1)$ and $1\le a_0\le2$, by~\eqref{eq:taylor}
+with $r_0\le 2\sqrt{p/d}$ and $|D|\ge2c_0$.
+On a short fixed interval $a$ stays positive and $\|\nabla h\|$
+stays bounded below. Thus $h$ reaches a positive constant there
+by ascent. For both degrees the mean $\E R$ grows at a rate bounded
+below on this initial interval and then the favorable rows give
+linear growth, up to the negligible tail loss. This suffices by
+$S=M/\lambda$, also when $\lambda\to\infty$.
+
+\subsection{Converting back to actual time}
+
+For flow we already know $0\le m\le1$. For descent assume until
+the current step that $S<M T_k$ and $-1\le m\le1$. Then
+$0\le s\le2\eta$ and
+\[
+ |m^+-m|\le C\lambda s(1+M T_k)^2 .
+\]
+To exclude overshoot when $T_k\gg\ell$, we can sharpen the square
+here using monotonicity of $R$ on the retained rows. On each such
+row, up to the current step,
+\[
+ a^2\le 2a_0^2+2 S\sum_{\rm past}s\,h^2
+       \le 2a_0^2+4 S(R-R_0).
+\]
+The discarded rows have negligible second moment, so
+$\E a^2\le 2+4 S(m/\lambda+o(d^{-B'}))+o(d^{-B'})$
+for every fixed $B'$. Applying the row increment bound with the
+current $|a|$ gives
+\[
+ |m^+-m|\le C\lambda s(1+M T_k/\lambda)
+                 \le (1-m)/2
+\]
+for large $d$ by~\eqref{eq:step}. Also the cumulative negative
+variation is smaller than every inverse polynomial. This proves the
+maintained bounds on $m$ including a possible first crossing of
+$M T_k$. Such a crossing is impossible by the preceding ascent
+argument. Consequently
+\begin{equation}\label{eq:budget}
+ \sum s\le M T_k ,
+\end{equation}
+with the integral version for flow. To have error exceeding
+$\epsilon$ after time $2M T_k/\epsilon$ would require
+$1-m\ge\epsilon/2$ throughout, up to a negligible error already
+absorbed in the factor two. Increasing the constant slightly gives
+a contradiction to~\eqref{eq:budget}. This proves the positive
+part of Theorem~\ref{thm:population}.

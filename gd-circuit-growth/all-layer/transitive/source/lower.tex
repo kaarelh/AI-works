@@ -1,0 +1,106 @@
+\section{Lower bounds in the population model}
+
+\paragraph{Fixed degree.}
+Stop at the first $|m|\ge1/2$, counting the step that crosses it.
+Up to this point absolute effective time is at most twice absolute
+physical time. For $k=0,1$ the bound $|a|\le|a_0|+2t$ at absolute
+time $t$ and the derivative bounds give $|m|\le C\lambda t$
+for $t\le1$.
+
+For $k\ge2$ retain the rows with
+$|a_0|,\sqrt d\,r_0\le A L$, using the $L$ from the upper proof.
+Here $A$ is a sufficiently large fixed constant. The complement
+contributes $o(1)$ in absolute value to $m$ for $t\le T_k$ by the
+Gaussian tails and $|a|\le |a_0|+2T_k$. When $k\ge3$, for
+$t\le c T_k$ one has
+\begin{equation}\label{eq:small}
+ |a|\le 2A L,\qquad r\le 2A L/\sqrt d.
+\end{equation}
+Indeed~\eqref{eq:taylor} gives absolute changes bounded by
+$C|s| r^k$ and $C|s||a| r^{k-1}$ respectively. Summing to a first
+exit proves~\eqref{eq:small} for small $c=c(k,A)$ since
+$T_k L(L/\sqrt d)^{k-2}=1$.
+The retained contribution is $O(\lambda L(L/\sqrt d)^k)=o(1)$.
+
+For $k=2$ take any $\delta\in(0,(1-\gamma)/2)$.
+While $|a|\le2A L$ and $r\le1$,
+\[
+ r\le \frac{A L}{\sqrt d}\exp(C A L t)
+ \le d^{-1/2+\delta}
+ \qquad (t\le c T_2)
+\]
+for a small enough $c$, since $L T_2=\ell$. Summing the bound
+$C|s|r^2$ on $|\Delta a|$ closes the estimate on $a$ by first exit.
+The contribution is $O(\lambda L d^{-1+2\delta})=o(1)$.
+In both cases the crossing was impossible.
+
+\paragraph{Growing degree.}
+Here is a spectral estimate which avoids any dimension dependence
+in the constants coming from the number of relevant bits.
+Let $\psi$ be any bounded function and let
+$\psi_0(x)=\psi(b_0+w_0^\top x)$. The covariance kernel
+$\E \psi_0(x)\psi_0(y)$ is diagonal in Walsh characters with
+eigenvalue $\lambda_j[\psi]$ in degree $j$, where
+\begin{equation}\label{eq:walsh}
+ 0\le\lambda_j[\psi]\le
+ \|\psi\|_\infty^2\min\{\tbinom dj^{-1},2^{-j}\}.
+\end{equation}
+Indeed expansion of $\psi(\sqrt2\,\cdot)$ in orthonormal Gaussian
+Hermite polynomials writes the kernel as a nonnegative sum of powers
+of $\rho=(1+x^\top y/d)/2$, with weights the squared coefficients.
+For completeness the two-point Hermite identity follows by expanding
+$\E\exp(tU-t^2/2+sV-s^2/2)=\exp(\rho st)$ for correlated standard
+normals $U,V$, then using $L^2$ approximation.
+The power $\rho^m$ is the probability that $x$ and $y$ agree on
+$m$ uniformly sampled coordinates with replacement. Conditional on
+the set $D$ of distinct coordinates its agreement indicator expands
+as $2^{-|D|}\sum_{A\subseteq D}\chi_A(x)\chi_A(y)$.
+A degree-$j$ eigenvalue is thus at most $2^{-j}$, and also at most
+$\binom dj^{-1}$ by equal weights within each level and trace one.
+This proves~\eqref{eq:walsh}.
+
+For $j\to\infty$ the bound is smaller than every inverse polynomial,
+using the binomial term for $j\le d/2$. Multiplication of $f$ by
+at most two bits changes its degree support by at most two. Applying
+the estimate with $\psi=\phi,\phi',\phi''$ and integrating out $a_0$
+therefore gives, for every fixed $P$,
+\[
+ \E\left[|R_0|^2+\|\nabla R_0\|^2+
+                   \|D^2R_0\|_{\rm F}^2\right]=o(d^{-P}),
+\]
+where $\|\cdot\|_{\rm F}$ is the Frobenius norm. There are only
+$O(d^2)$ entries to sum. Fix a time budget $d^J$. With probability
+$1-o(d^{-P})$ for every fixed $P$, a row has $|a_0|\le d$ and all
+three initial quantities before squaring at most $d^{-Q}$ for any
+prescribed fixed $Q$. Within distance $d^{-Q/2}$ of initialization
+its gradient has norm at most $C d^{1-Q}$ by the third derivative
+bound. For $Q>2J+4$ the absolute effective time bound $2d^J$ keeps
+the row in this ball by first exit. Since $Q$ can be increased at
+will, the claim for $m$ follows, using $|a|\le |a_0|+2d^J$ on the
+exceptional rows. This also rules out the stopping event.
+
+If degrees are unbounded, there is a subsequence along which they
+tend to infinity. For bounded degrees the maximum required time
+and inverse step size are polynomial by the upper proof. One may
+take a common step small enough and run for the longest required
+time over the bounded set of degrees. This completes
+Theorem~\ref{thm:population}.
+
+\paragraph{Tangent model.}
+Replace each $q_\theta$ by its affine Taylor polynomial at
+initialization and apply the same updates. The population tangent
+output again has the form $m f$, with
+\[
+ 1-m^+=(1-m)\big(1-\eta\lambda K_f\big),\qquad
+ K_f=\E\|\nabla R_0\|^2.
+\]
+The same symmetry, or Walsh diagonality, gives this identity.
+For fixed $k\ge1$,
+$K_f\asymp d^{1-k}$ by~\eqref{eq:taylor}.
+For the lower bound, $\nabla P$ is nonzero on an open set of
+scaled initial coordinates $\sqrt d\,z_0$, independently of
+the positive-probability event $|D|\ge c$, $|a_0|\ge1$.
+For the upper bound use Gaussian moments, with the tail $r_0>1$
+negligible. Hence the tangent model needs time
+$\Theta(d^{k-1}/\lambda)$ for fixed accuracy at small steps.
+In degree two the gap is already polynomial for $0<\gamma<1$.

@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Fourier obstruction to noiseless gradient descent in wide tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\unif}{\operatorname{Unif}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\low}[1]{\mathcal P_{\le #1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A Fourier obstruction to noiseless gradient descent\\in wide tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean functions on uniform bits can ordinary gradient descent
+learn at least weakly? For a two-layer tanh network with independent
+Gaussian initialization, we characterize inverse-polynomial improvement
+in test squared error over the zero predictor. The criterion is
+inverse-polynomial Fourier mass in some bounded set of degrees. It
+holds for polynomially many full-batch updates of both layers, with
+a stability condition on the step sizes and a guarantee required at
+all sufficiently large widths and sample sizes. A single small step
+suffices for the positive direction.
+
+On targets failing the test, even the sign of the output is
+uninformative along a subsequence. At arbitrarily high polynomial
+widths and polynomial sample sizes, sign error is $1/2+o(1)$ with high probability,
+simultaneously over the allowed schedules. This includes parity on
+any growing number of bits, even full parity. The proof controls
+nonlinear training to higher accuracy than the random fluctuations
+from initialization and sampling. For parity and certain other symmetric
+targets the squared-error obstruction survives even unstable polynomial
+steps.
+\end{abstract}
+
+\section{Learning from a small initial signal}
+
+Take $X$ uniform on $\{-1,1\}^d$ and $f(X)\in\{-1,1\}$.
+On a target such as full parity, a very small gradient can still
+carry the correct sign. In fact a single population kernel step
+from zero can already get every sign right. Does exact arithmetic
+allow a finite neural network to exploit this signal? We give a
+negative answer for a regime of full-batch gradient descent in
+which all layers can learn for polynomially many steps.
+
+We ask for guarantees that persist when width and sample size
+increase above polynomial thresholds. This lets us disprove such
+a guarantee by exhibiting a range of polynomial sizes where
+learning fails. We take both large, allowing either
+initialization or sampling noise to dominate. We do not rule out an
+algorithm designed to exploit a particular sample size, width
+or level of gradient noise.
+
+\paragraph{Background.}
+Statistical-query obstructions, small initial alignment and
+symmetries of gradient algorithms have been used to analyze noisy
+gradient descent~\cite{as,initial,weak,parity}. For instance, the
+negative result of~\cite[Theorem 7]{parity} concerns noisy descent
+with correlation loss on Gaussian-initialized ReLU networks.
+Leap complexity addresses the time required to uncover successive
+variables~\cite{leap}. We study the first obstruction to obtaining
+any useful signal. The square loss, smooth activation, high width
+and full-batch updates matter to our argument. The only randomness
+is in the initial network and the sample. We make no assumption on
+numerical precision or on the margin of a correct sign.
+
+\section{Model and statements}
+
+Let $\mu$ denote the law of $X$, and write $\|\cdot\|_2$ and
+$\langle\cdot,\cdot\rangle$ for $L^2(\mu)$ norm and inner product.
+Set $u_x=(x/\sqrt d,1)$, $\phi=\tanh$ and
+\[
+ q_z(x)=a\phi(v^\top u_x),\qquad
+ z=(a,b,w),\quad v=(w,b),\qquad
+ F(x)=c+\frac1m\sum_{i=1}^m q_{z_i}(x).
+\]
+Initialize $c=0$ and all entries of all $z_i$ independently as
+standard normal. Train on the same $n$ independent examples in
+every step. Write $\E_n$ for averaging on this sample. Gradient
+descent on $\E_n(F-f)^2/2$, with separate rates for the parameter
+families, gives
+\begin{align}
+ z_{i,t+1}&=z_{i,t}+D_t\E_n[(f-F_t)\nabla q_{z_{i,t}}],\nonumber\\
+ c_{t+1}&=c_t+\nu_t\E_n[f-F_t],
+ \qquad D_t=\operatorname{diag}(\alpha_t,\beta_t,\gamma_t I_d).
+ \label{eq:update}
+\end{align}
+Thus the rates on neuron parameters are in mean-field units,
+with the factor $m$ absorbed into the optimizer step. We allow any
+of the four rates to be zero. Training the physical input weights
+$w/\sqrt d$ directly at rate $\eta$ corresponds to $\gamma=d\eta$.
+All rates are nonnegative and shared across neurons.
+
+For each step define the deterministic initial population tangent
+kernel
+\begin{equation}\label{eq:tangent}
+ K_t(x,y)=\nu_t+
+ \E_z\big[\nabla q_z(x)^\top D_t\nabla q_z(y)\big],
+\end{equation}
+where $z$ has the initial law. Operators integrate against $\mu$.
+For $A\ge1$ call a schedule \emph{admissible} if its length $T$
+and $\sum_{t<T}\rho_t$, with
+$\rho_t=\max(\alpha_t,\beta_t,\gamma_t,\nu_t)$, are at most $d^A$
+and
+\begin{equation}\label{eq:stable}
+ \left\|(I-K_{s-1})\cdots(I-K_r)\right\|_{\op}\le d^A
+       \qquad(0\le r<s\le T).
+\end{equation}
+The exponent $A$ is fixed as $d$ grows. This condition only uses
+the initial law and the rates, including when the rates are chosen
+adaptively. It makes no reference to the realized trajectory or the
+labels. For example, the products are contractions whenever
+\[
+ \alpha_t,\beta_t,\nu_t\le1/2,\qquad \gamma_t\le d/2.
+\]
+Indeed each of the four kernel components is positive semidefinite.
+For the input-weight component at unit rate, Bessel's inequality gives
+\[
+ \E_v\left\|\E_X h(X)\phi'(v^\top u_X)X/\sqrt d\right\|^2
+       \le \|h\|_2^2/d.
+\]
+Each other unit-rate component has norm at most one by its trace.
+Thus $0\le K_t\le 2I$. The bounds also allow a fixed number of
+polynomially large steps interspersed among contraction steps,
+by enlarging $A$.
+
+Write $\chi_S(x)=\prod_{j\in S}x_j$ for the Walsh characters,
+$\widehat f(S)=\langle f,\chi_S\rangle$, and $\mathcal P_j$ for the
+orthogonal projection onto degree $j$. A sequence $f_d$ has
+\emph{negligible low-degree mass} if for every fixed $l,L$
+\begin{equation}\label{eq:tiny}
+ \|\low{l} f_d\|_2^2=\sum_{|S|\le l}\widehat f_d(S)^2=o(d^{-L}).
+\end{equation}
+This includes pure parity on a set of any growing size.
+
+\begin{theorem}[Failure even for signs]\label{thm:fail}
+Assume~\eqref{eq:tiny} and fix $A$. There is $B_0$ such that for
+every fixed $C>B_0$ and every
+\[
+ d^{B_0}\le m\le d^C,\qquad n\ge d^{B_0},
+\]
+with probability tending to one over initialization and sample,
+simultaneously for all admissible schedules,
+\begin{equation}\label{eq:sign}
+ \|F_T\|_2\le d^{B_0/4}(m^{-1/2}+n^{-1/2}),\qquad
+ \Pr_X\{\sgn F_T(X)\ne f_d(X)\}=\tfrac12+o(1).
+\end{equation}
+The rates of convergence are uniform over the displayed sizes.
+Ties can be decided arbitrarily. The conclusion holds at adaptive
+stopping times and for exact population training at these finite
+widths.
+\end{theorem}
+
+In particular the ordinary mean squared test error tends to one.
+The theorem asserts high probability at each allowed pair of sizes.
+The schedules may even be chosen after looking at the initialization,
+training data and population target.
+
+\begin{theorem}[Weak learning]\label{thm:weak}
+For a sequence of classes of Boolean targets $\mathcal F_d$ the
+following are equivalent.
+\begin{enumerate}
+\item For some fixed $l,L$ and all sufficiently large $d$, every
+$f\in\mathcal F_d$ satisfies $\|\low{l} f\|_2^2\ge d^{-L}$.
+\item With some fixed $A,P$ and polynomial thresholds for $m,n$,
+an admissible schedule attains
+\[
+ \|F_T-f\|_2^2\le1-d^{-P}
+\]
+with probability at least $2/3$ at every width and sample size
+above the thresholds, for each target in the class and all sufficiently
+large $d$.
+\end{enumerate}
+The positive direction uses one target-independent simultaneous
+step, with a common positive rate on all neuron parameters.
+One may train the input weights in either convention above.
+\end{theorem}
+
+The improvement measured in Theorem~\ref{thm:weak} can be small.
+It does not give a criterion for vanishing error, or even a converse
+to~\eqref{eq:sign} for bare sign prediction. We also obtain an
+obstruction without~\eqref{eq:stable} for full parity and a larger
+family of targets in Section~\ref{sec:symmetry}.
+
+\input{walsh}
+\input{trajectory}
+\input{sign}
+\input{weak}
+\input{symmetry}
+\begin{thebibliography}{9}
+\bibitem{as}
+E.~Abbe and C.~Sandon.
+\emph{Poly-time universality and limitations of deep learning}.
+\href{https://arxiv.org/abs/2001.02992}{arXiv:2001.02992}.
+\bibitem{initial}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and C.~Marquis.
+\emph{An initial alignment between neural network and target is needed
+for gradient descent to learn}.
+\href{https://arxiv.org/abs/2202.12846}{arXiv:2202.12846}.
+\bibitem{weak}
+E.~Abbe and E.~Boix-Adser\`a.
+\emph{On the non-universality of deep learning: quantifying the cost of symmetry}.
+\href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{parity}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and D.~Kougang-Yombi.
+\emph{Learning high-degree parities: the crucial role of the initialization}.
+\href{https://arxiv.org/abs/2412.04910}{arXiv:2412.04910}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\end{thebibliography}
+\end{document}

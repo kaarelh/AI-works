@@ -1,0 +1,139 @@
+\section{A transform for joint confidence}
+
+The rate in \eqref{eq:margin} can miss the probability of a very
+narrow set of failures at finite width. We will integrate over
+the locations of the tables. The following formula is useful when
+the response is supported on a lower-dimensional set, as happens
+for repeated inputs. It requires no density for the responses.
+
+For $\tau>0$ put
+\[
+ k_\tau(t)=\frac{(1-|t|/\tau)_+}{\tau},\qquad
+ \widehat k_\tau(s)=\left(\frac{\sin(s\tau/2)}{s\tau/2}\right)^2
+\]
+with the continuous value at zero. These are the triangular
+density and its Fourier transform. Put $\mathrm i=\sqrt{-1}$,
+$\Psi_r(\xi)=\E\exp(\mathrm i\xi\cdot Q(r))$ and
+$\tau=\epsilon/[8(1+H(4\sqrt m))^{T+2}]$.
+Define
+\begin{equation}\label{eq:volume}
+ \vol_{m,\epsilon}(G,y)=\int_{\Bad_\epsilon}
+ \int_{\R^M}
+ e^{\mathrm i\xi\cdot(y^\uparrow-r)}
+ \Psi_r(-\xi/m)^m\prod_{j=1}^M\widehat k_\tau(\xi_j)
+ \,\frac{d\xi}{(2\pi)^M}\,dr .
+\end{equation}
+This is absolutely convergent because the table box is bounded
+and the one-dimensional Fourier transform is integrable.
+All dependence on the target is in the factor
+\[
+ \exp\left(\mathrm i\sum_{j=1}^n f(x_j)\sum_{t=0}^T \xi_{jt}\right).
+\]
+All dependence on the initial neurons uses the characteristic
+function of just one response. The dimension of the integral
+does not grow with width.
+
+\begin{proposition}\label{prop:volume}
+For every realized batch, $0\le\vol_{m,\epsilon}(G,y)\le1$ and
+\[
+ \Pp(E_m\ge 2\epsilon)-e^{-m}
+ \le\vol_{m,\epsilon}(G,y)
+ \le\Pp(E_m\ge\epsilon/2)+e^{-m}.
+\]
+\end{proposition}
+\begin{proof}
+Let $\overline Q$ denote the average response of $m$ independent
+particles to the prescribed $r$. By independence, Fubini and
+one-dimensional Fourier inversion the inner integral is
+\[
+ \E\prod_{j,t}
+ k_\tau\big(y_j-r_{jt}-\overline Q_{jt}(r)\big).
+\]
+For any fixed list of initial particles the change of variables
+$r\mapsto e=y^\uparrow-r-\overline Q(r)$ is triangular and
+bijective on the full space. Each diagonal entry is $-1$, so its
+absolute Jacobian determinant is one. The integral over a set of
+tables is exactly the probability of landing in it when the entries
+of $e$ are independent with density $k_\tau$. This proves positivity
+and normalization. The small perturbations here are an integration
+device. The learning algorithm has none.
+
+On the initial readout RMS event, the true table has sup norm at
+most $T+5$. The table obtained by inverting the triangular map
+at $\|e\|_\infty\le\tau$ is within $\epsilon/8$ of it by
+\eqref{eq:lip}, using $A=4\sqrt m$. The comparison works column by
+column, with each new column still inside the box by the preceding
+bounds. Therefore membership in $\Bad_\epsilon$ implies
+$E_m\ge\epsilon/2$, while $E_m\ge2\epsilon$ ensures membership.
+The remaining initializations have probability at most $e^{-m}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint} apart from the cutoff]
+Apply Proposition~\ref{prop:volume} averaged over the sample, and
+the generalization bound of Section~\ref{sec:generalization}.
+To deduce learning use the criterion with accuracy $\epsilon/4$,
+generalization tolerance $\epsilon/4$ and failure budgets
+$\delta/4$. For the converse use learning with accuracy
+$\epsilon/8$ and the generalization bound with that tolerance.
+Increasing polynomial exponents covers the exceptional initializations.
+\end{proof}
+
+\paragraph{Interpretation as a test on the truth table.}
+For each fixed input design $G$ and frequency table the above label
+factor expands as
+\[
+ \prod_{j=1}^n\big(\cos s_j+\mathrm i f(x_j)\sin s_j\big),
+ \qquad s_j=\sum_{t=0}^T \xi_{jt}.
+\]
+Consequently the test uses a weighted sum of signed overlap statistics
+\[
+ \E_{x_1,\ldots,x_n}
+    \left[\mathbf 1_{\{G=G_0\}}\prod_{j\in J} f(x_j)\right],
+ \qquad J\subseteq[n],
+\]
+with weights given by \eqref{eq:volume}, using the indicated
+sines and cosines. Thus one can specify a single polynomial
+in the truth-table entries for each resource choice. Its
+coefficients are independent of $f$. They depend on an unlabeled
+design only through its Gram matrix. Reversing every label leaves
+the integral unchanged by reversing the signs of all initial
+readouts and of $r$. Odd parts can therefore be dropped.
+There is no claim that these polynomials are sparse or of
+bounded degree as $d$ grows.
+
+\paragraph{A version for literal signs.}
+Under squared-loss training an analogous integral criterion applies
+if the desired test metric counts only wrong signs, with any fixed
+tie convention. We give the statement without a finite size cutoff.
+Append $l$ independent uniform validation examples to the design.
+Use the full $(n+l)$-point Gram matrix to draw the initial
+preactivations in \eqref{eq:response}. In all updates use only
+the first $n$ examples, with the corresponding $n$ columns of the
+Gram matrix to update the entire preactivation vector.
+Keep all $n$ training responses and also the $l$ final validation
+responses. This gives a table of $M+l$ coordinates. The validation
+errors in $r$ have no effect on any response.
+
+Use \eqref{eq:volume} in dimension $M+l$ with the matching augmented
+label vector, and integrate over the whole table box where at least
+an $\epsilon$ fraction of validation predictions $y_j-r_j$ have
+incorrect sign. Use the fixed tie convention for predictions of
+absolute value at most $\sqrt\tau$. Take the box radius to be
+$B+1/\tau$ and send $\tau$ down to zero. Write $\vol^{\rm sign}$ for
+the limit. The criterion \eqref{eq:joint} with $\vol^{\rm sign}$,
+expectation also over the validation inputs, and the additional
+quantifier $l\ge(q\log(2/\delta))^a$, is equivalent to learning with
+joint confidence for sign error.
+
+Indeed the triangular identity still holds. For each fixed
+initialization the inverse table is locally Lipschitz as a
+function of the perturbations at zero. Its deviation is therefore
+$O(\tau)$ with a constant allowed to depend on that initialization.
+This lies inside the tie band for every true tie once $\tau$ is
+small, and every nonzero prediction eventually retains its correct
+side of the band. The box eventually contains the table.
+Bounded convergence now gives exactly the probability of the
+validation failure event. Conditional Hoeffding for the independent
+validation sample compares its sign error to test error with
+tolerance $\epsilon/4$ at polynomial $l$. This proves both directions
+after the same adjustments of tolerances and exponents as above.

@@ -1,0 +1,123 @@
+\section{A reference flow on a scalar input}
+
+For analysis multiply $X$ and its label by a common independent
+fair sign. The predictor and each parameter derivative are odd in
+$X$, so this changes neither the training updates nor the test losses.
+We now have uniform $X\in\{-1,1\}^D$ with an odd target.
+For the fixed-size majority cases let $e$ have the corresponding
+signed entries of magnitude $1/\sqrt k$ on the $k$ chosen coordinates
+and zeros elsewhere. Put $S=e^\top X$. For regular halfspaces use
+the given $e$. Throughout we can analyze subsequences with $k$ fixed
+or tending to infinity. Growing majority is regular. Let $\nu$ be
+the law of $S$ in the fixed case and the standard Gaussian law in
+the regular case. In either case $\nu$ is symmetric, has variance
+one, and gives zero mass to zero. Let $\mu$ be the law of $|S|$
+when $S$ has law $\nu$.
+
+For independent standard normals $G,A$ put
+\[
+ H_h(v)=\E_G\phi(v+hG),\qquad V_s(z,h)=H_h(sz).
+\]
+At time zero a reference row has $(a,z,h)=(A,0,1)$.
+Let
+\begin{equation}\label{eq:ref}
+ P_t(s)=\E_A a_t V_s(z_t,h_t),\qquad
+ R_t(s)=r(\sgn s,P_t(s))\quad(s\ne0),\qquad R_t(0)=0.
+\end{equation}
+Both functions are odd. The row dynamics is
+\begin{equation}\label{eq:row}
+ \dot a=\E_\mu R_t V_s,\qquad
+ (\dot z,\dot h)=a\,\E_\mu R_t\nabla_{z,h} V_s .
+\end{equation}
+All expectations in~\eqref{eq:row} are over positive $s$.
+Equivalently one can average over $\nu$ by oddness.
+The variable $h$ represents the coefficient on a Gaussian nuisance
+vector, as formalized in Section~\ref{sec:coupling}.
+
+The function $H_h$ is odd, strictly increasing, and concave for
+positive arguments. Indeed $\phi''(v)<0$ on the positive axis, and
+convolution with a centered Gaussian preserves this sign by pairing
+opposite arguments. Also
+\[
+ \partial_z V_s=s H_h'(sz),\qquad
+ \partial_h V_s=h H_h''(sz)
+\]
+by Gaussian integration by parts. In particular $h$ stays positive
+at finite times.
+
+\begin{lemma}\label{lem:exists}
+There is a global absolutely continuous reference flow. On every
+compact interval $[0,B]$ we have
+\[
+ |a_t|+|z_t|+|h_t|+
+ |\dot a_t|+|\dot z_t|+|\dot h_t|\le C_B(1+|A|)
+\]
+almost everywhere. With hinge loss one can choose the flow so for
+$A>0$ all of $a,z$ are nonnegative and nondecreasing and $h$ is
+nonincreasing. The rows at $-A$ are obtained by negating $a,z$.
+For either loss the risk obeys
+\begin{equation}\label{eq:energy}
+ \frac{d}{dt}\E_\mu \ell(1,P_t(s))
+      =-\E_A(\dot a^2+\dot z^2+\dot h^2)
+\end{equation}
+almost everywhere.
+\end{lemma}
+\begin{proof}
+The square-loss reference here has only two positive input values.
+Local existence follows by solving the row equations with the
+two residuals prescribed as continuous functions and then updating
+the residuals by~\eqref{eq:ref}. On a short interval with bounded
+residuals the row changes are bounded by $C(1+|A|)$ times the
+interval length. Row differences between two such evolutions
+started together are bounded by
+$C(1+|A|)\exp(C(1+|A|))$ times the length times the uniform residual
+difference by Gronwall, using bounded derivatives of the features.
+The coefficient remains integrable after multiplying by the score
+Lipschitz bound $C(1+|A|)$. Thus the residual map is a contraction
+on a fixed ball about the starting values for small enough length.
+For continuation, $|\dot a|\le1+\E |a|$ bounds the residuals on
+every compact interval, hence also the other velocities as claimed.
+
+For hinge, take Euler polygons of mesh tending to zero with the
+current residual in~\eqref{eq:ref} at each mesh point. In constructing
+the reference polygons update $\log h$ by its Euler step from
+$\dot h/h=a\E_\mu R_t H_h''(sz)$. This keeps $h>0$.
+Since $0\le R_t(s)\le1$ for $s>0$, all stated monotonicities and
+the symmetry in $A$ hold. The compact-time bounds follow from
+$|\dot a|\le1$ and the derivative formulas, with $0<h\le1$.
+For fixed bounds on $|A|,t$ the polygons in $(a,z,\log h)$ are
+also uniformly Lipschitz in $A$: within each construction the
+feedback $R_t$ is common to all rows and the row vector fields
+are uniformly Lipschitz there by the bounded second moment of $\mu$.
+Take a locally uniform subsequential limit using Arzel\`a--Ascoli
+and a diagonal argument. Gaussian tails allow passage to the
+score at each $s,t$, including at the preceding mesh point.
+For small positive times, a positive mass of rows with $1\le A\le2$
+has strictly positive $z$. Indeed $|P_t(s)|\le Ct s$ for $s>0$
+at small times by the row bounds. Thus the active set includes
+a fixed compact interval in $(0,\infty)$ of positive $\mu$-mass,
+on which these rows have $\partial_z V_s$ bounded below.
+Consequently $P_t$ is strictly increasing in $s$ for every $t>0$.
+
+If $\mu$ has a density, $P_t(s)=1$ has $\mu$-measure zero at
+each $t$, so dominated convergence gives the integral equations.
+For a finite $\mu$, each $P_t(s)$ for $s>0$ is nondecreasing in
+$t$. If $P_t(s)=1$, the limiting residual at that point must be
+zero almost everywhere on its interval of equality. To justify
+this, a positive residual on any mesh step gives a positive
+increment of $P(s)$ of at least $c_{s,B}$ times the mesh on
+$[0,B]$: keep only rows $1\le A\le2$, use their increasing
+$z$ and the strictly positive lower bound for $\partial_z V_s$
+on their compact range. All other changes are nonnegative.
+On a compact subinterval of equality the sum of these increments
+tends to zero. This proves $L^1$ convergence of the mesh residuals
+there, and on the whole interval by letting its endpoints approach
+the boundary. Away from equality use dominated convergence.
+This proves existence also with atoms.
+
+Finally the compact bounds permit differentiation in the integrals.
+The positive part of an absolutely continuous function has derivative
+equal almost everywhere to its derivative times the strict positivity
+indicator, also on a level set of positive measure. The chain rule,
+Fubini and~\eqref{eq:row} now give~\eqref{eq:energy}.
+\end{proof}

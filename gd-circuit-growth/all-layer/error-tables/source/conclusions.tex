@@ -1,0 +1,77 @@
+\section{Reading the tests}
+
+\paragraph{What did the separation criterion remove?}
+A candidate error table can be chosen adversarially. It is never
+necessary to assume it was produced by gradient descent. For a
+fixed table the set
+\[
+ \mathcal K_r(b)=
+ \{\E_\pi Q(r):\KL(\pi\|\nu)\le b\}
+\]
+is compact and convex and depends only on the input Gram matrix,
+the schedule and the table. The equivalent geometric question is
+whether the proposed predictions $y^\uparrow-r$ can enter this
+set for any bad table. For instance if the separation margin is
+at least $\rho$, the point must lie outside $\mathcal K_r(b)$
+for all $b<\rho$. Conversely this exclusion implies margin
+at least $\rho$. This form keeps the causal constraints between
+different updates of the \emph{same} neuron. Taking a fresh
+initialization in each column would change the body.
+
+There is a simple sufficient witness when the proposed predictions
+are separated in sup norm from the mean responses. For
+a coefficient table $\lambda$, $\lambda\cdot Q(r)$ is bounded
+in absolute value by $\|\lambda\|_1(|a_0|+TB)$. Its centered
+log moment generating function is therefore at most
+$C(1+TB)^2\|\lambda\|_1^2$, by Gaussian tails. For example,
+symmetrize with an independent copy, expand the even moments
+and use the Gaussian moment bounds. Testing multiples of a
+single coordinate gives
+\[
+ \RP_\epsilon\ \ge\
+ \frac{\inf_{r\in\Bad_\epsilon}
+   \|y^\uparrow-r-\E_\nu Q(r)\|_\infty^2}{C'(1+TB)^2}.
+\]
+This sufficient criterion is useful when deviations cannot be
+strongly amplified. It can lose information about directions of
+very small variance. The full entropy criterion accounts for them.
+
+\paragraph{An elementary obstruction.}
+If the true Gaussian mean responses agree exactly with the proposed
+predictions of some bad table, the rate is zero. More generally
+a cheap tilt suffices. To illustrate why distributional agreement
+matters, suppose the batch is closed under a group of permutations
+acting transitively on its positions, preserving $G$ and sending
+$y$ to $\pm y$. Then the mean table in \eqref{eq:fixed} with
+$\pi=\nu$ has columns proportional to $y$. Indeed the recurrence
+is equivariant under those permutations and simultaneous
+readout and label sign reversal, and the stabilizer constraint
+determines all entries from one. The zero-cost obstruction can
+be sought among just $T+1$ scalars. This simplification is useful
+for parities on a complete cube. In general a nonzero correlation
+at initialization says nothing about exclusion of all the remaining
+bad tables.
+
+\paragraph{Scope and related methods.}
+The particle formulation is related to the mean-field description
+of neural network training~\cite{mei}. Relative entropy and
+exponential tilting are classical in large deviations~\cite{dz}.
+The finite upper bound here uses conditioning on one cell of possible
+error tables. The logarithm of the required precision grows only
+polynomially in the horizon. This is why the separation criterion
+can be used without a stability hypothesis. The integral test uses
+the triangular structure of the computation instead and is exact
+up to numerical slack in accuracy. Neither approach gives a short
+list of familiar circuit classes. Both retain a nontrivial
+calculation for open-loop responses through the entire time horizon.
+A simpler structural test specialized to particular targets can be
+much more informative.
+
+\begin{thebibliography}{9}
+\bibitem{mei} S.~Mei, A.~Montanari and P.-M.~Nguyen.
+\emph{A mean field view of the landscape of two-layer neural
+networks}. PNAS 115 (2018), E7665--E7671.
+\bibitem{dz} A.~Dembo and O.~Zeitouni.
+\emph{Large Deviations Techniques and Applications}.
+Second edition, Springer, 1998.
+\end{thebibliography}

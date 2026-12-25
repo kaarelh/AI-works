@@ -1,0 +1,128 @@
+\section{A fixed halfspace that fails the test}\label{sec:counterexample}
+
+Consider a target that agrees with the first bit except for a rare
+exception decided by the others. Even though all examples are
+linearly separable, most gradients favor reinforcing that first
+bit. Once its weight is large enough, the ordinary examples also
+push the other weights back toward zero, so the exception is
+never learned.
+
+\begin{proposition}\label{prop:hinge-gap}
+For any fixed $k\ge16$ let
+\[
+ f(x)=\sgn\Big((k-1)x_0+\sum_{j=1}^k x_j\Big).
+\]
+This tie-free homogeneous halfspace fails the fixed-junta test
+of Theorem~\ref{thm:main}. In fact along \eqref{eq:path},
+$h(s)\to c_k=1-2^{1-k}$. In the regime of that theorem
+$F_T\to c_k x_0$ in population $L^2$ in probability. Its sign
+error tends to $2^{-k}$.
+\end{proposition}
+
+\begin{proof}
+Write $u$ for the coefficient of $x_0$ and $q$ for the common
+coefficient of $x_1,\ldots,x_k$. These coefficients stay equal
+by symmetry. The bias stays zero by oddness of the target,
+and unused coordinates stay zero. Put $Y_j=x_j x_0$,
+$S=\sum_j Y_j$ and $\epsilon=2^{-k}$. The $Y_j$ are independent
+fair signs and $f x_0=1-2\ind_{\{S=-k\}}$.
+Let
+\[
+ K_r(t)=\E_G\sech^2(t+rG),\qquad t_-=u-kq,\quad t_+=u+kq .
+\]
+By Gaussian integration by parts the equations become
+\begin{align*}
+ u'&=\E K_r(u+qS)-2\epsilon K_r(t_-),\\
+ q'&=\E Y_1 K_r(u+qS)+2\epsilon K_r(t_-),\\
+ r'&=r\big(\E K'_r(u+qS)-2\epsilon K'_r(t_-)\big).
+\end{align*}
+The initial values are $(u,q,r)=(0,0,1)$. In particular $r$
+stays positive at finite times.
+
+\paragraph{A quantitative slope bound.}
+The function $K_r$ is even, decreasing on the positive axis and
+$|K'_r|\le2K_r$. We use
+\begin{equation}\label{eq:slope-hinge}
+ -K'_r(t)\ge K_r(t)/100\qquad(t\ge1/2,\ 0<r\le 11/10).
+\end{equation}
+Indeed $-K'_r(t)/K_r(t)$ is twice the mean of $\tanh z$ under
+the density proportional to
+$\sech^2 z\,\exp(-(z-t)^2/(2r^2))$.
+This mean is increasing in $t$, since its derivative is the
+covariance of $z$ and $\tanh z$ divided by $r^2$, which is
+nonnegative by monotonicity. It vanishes at zero.
+It suffices to show $-K'_r(1/2)>1/100$, as $K_r\le1$.
+Writing $\varphi_r$ for the centered Gaussian density with
+standard deviation $r$, at $t=1/2$ we have
+\[
+ -K'_r(t)=\int_0^\infty
+ 2\tanh z\,\sech^2 z\,\varphi_r(z-t)(1-e^{-2zt/r^2})\,dz.
+\]
+Restrict to $[t,t+\min(1,r)]$. The first two factors together
+are at least $0.15$, the density at least $0.24/r$ and the
+last factor at least $0.33$. The interval length is at least
+$0.9r$, proving \eqref{eq:slope-hinge}.
+
+\paragraph{Reaching a positive margin on the first bit.}
+The coefficient $q$ stays nonnegative since its derivative is
+positive at zero. For $u,q\ge0$ the first term of $q'$ is
+nonpositive, by symmetry and
+\[
+ \E Y_1 K_r(u+qS)=k^{-1}\E S K_r(u+qS)\le0,
+\]
+pairing $S$ with $-S$. Thus $q'\le2\epsilon$.
+
+We claim that $u$ reaches $3/4$ by time $30$ while
+$u\ge kq$, $kq\le1/4$ and $r\le11/10$. Inside these bounds
+and before the crossing,
+\[
+ K_r(u+qS)\ge\Pr(|G|\le1)\sech^2(2.1)>0.03.
+\]
+Hence $u'>1/40>2k\epsilon$, and $u\ge kq$ persists.
+Also $kq\le60k\epsilon<1/4$ through time $30$ and
+$(\log r)'\le4\epsilon$ since all arguments of $K'_r$
+are nonnegative. Thus $r\le e^{120\epsilon}<11/10$,
+proving the claim by continuity.
+
+\paragraph{The small weights remain small.}
+Once $u\ge3/4$, in the region $0\le kq\le1/4$ and $r\le11/10$
+we have $t_-\ge1/2$ and
+$K_r(t_-)\le e K_r(t_+)$ by $|K'_r|\le2K_r$.
+Consequently
+\[
+ u'\ge(1-2e\epsilon)K_r(t_+)>0,\qquad
+ r'/r\le(-1/100+4e\epsilon)K_r(t_+)<0 .
+\]
+Conditioning on $Y_2,\ldots,Y_k$ expresses the first term of
+$q'$ as the average of half-differences of $K_r$ over intervals
+of length $2q$ inside $[t_-,t_+]$. By \eqref{eq:slope-hinge},
+\[
+ q'\le(-q/100+2e\epsilon)K_r(t_+).
+\]
+At $q=1/(4k)$ this is strictly negative for every $k\ge16$.
+All bounds therefore persist, and $u\to\infty$ since otherwise
+$K_r(t_+)$ would be bounded below by a positive constant.
+The smoothed activation converges to $x_0$ by bounded convergence
+and hence $h(s)\to\E f x_0=1-2\epsilon$.
+
+\paragraph{What the network predicts.}
+Use the oriented reference row from the proof of
+Theorem~\ref{thm:main}, with $A>0$ fixed and final time $U$.
+By \eqref{eq:clock}, $s_A(U)\to\infty$ and
+$a_A(U)/R\to c_k$ by averaging $\dot a_A=h(s_A)$.
+Its feature $\phi((J_W z(s_A(U)))^\top X)$ tends to $x_0$
+in $L^2(W,X)$, since the signed deterministic input tends
+uniformly to positive infinity and the added Gaussian projection
+has bounded variance at each $X$. The one-row comparison in the
+proof of Theorem~\ref{thm:main} transfers this convergence to the
+actual feature by the Lipschitz bound for $\phi$ and
+$\E XX^\top=I$. More explicitly, for bounded $A$ the expected
+population RMS discrepancy on the covariance and readout events
+is $o(1)$, using the same parameter error bound as there.
+Truncate $A$ and then remove the cutoff using the integrable
+readout bound $1+A$. Averaging row discrepancies and applying
+Markov's inequality proves the score limit without requiring
+independent trained rows. A sign change relative to $x_0$ costs
+at least $c_k^2$ in squared distance to $c_k x_0$, which proves
+the sign error assertion.
+\end{proof}

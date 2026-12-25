@@ -1,0 +1,189 @@
+\section{Tracking a deterministic trajectory when sampling noise is small}
+\label{sec:tracking}
+
+The preceding characterization does not assume stability. To evaluate
+it on particular classes, it is useful to compare SGD with a deterministic
+trajectory. Here and below $\sigma(s)=1/(1+e^{-s})$. The expected scalar
+in the negative gradient at input $x$ and logit $s$ is
+\[
+ r(x,s)=(1-2p)f(x)/2+1/2-\sigma(s).
+\]
+For a real function $r$ on the cube write
+\[
+ C_r(v)=\E_X r(X)\phi(v^\top u_X),\qquad
+ \Phi_r(a,v)=(C_r(v),a\nabla C_r(v)).
+\]
+This row gradient has a useful structure. For every Boolean $f$,
+\begin{equation}\label{eq:der}
+ \|\nabla C_f\|\le \frac1{2\sqrt d},\qquad
+ \|\nabla^2 C_f\|_{\op}\le \frac1{2d},
+\end{equation}
+by $\E_X u_X u_X^\top=I/(4d)$, Cauchy--Schwarz and
+$|\psi|\le 1$, $|\phi''|\le 2$.
+
+Let $z=(a_0,v_0)$ have standard Gaussian law $\gamma$. A reference path
+has rows $\theta_t^*(z)=(a_t^*,v_t^*)$ and shared bias $b_t^*$, starting
+at $z,0$. Let $S_t^*$ be its score with integration against $\gamma$,
+and $r_t^*(x)=r(x,S_t^*(x))$. Write
+$\dot\theta_t^*=(\theta_{t+1}^*-\theta_t^*)/\eta_t$ and likewise for
+the bias. We usually take the exact mean update
+$\dot\theta_t^*=\Phi_{r_t^*}(\theta_t^*)$. The next lemma also permits
+a nearly stationary reference path.
+
+\begin{lemma}[Tracking]\label{lem:track}
+Suppose $H\le d^h$ with $h\ge 1$ fixed. Assume
+$|\dot b_t^*-\E_X r_t^*|\le d^{-K}$ for every fixed $K$ and sufficiently large $d$,
+$|a_t^*|\le |a_0|+2H$ and
+$\|a_t^*\|_{L^2(\gamma)}\le\sqrt d/4$.
+For every fixed $K$ suppose there is a set $A$ of initial rows
+of probability at least $1-d^{-K}$, with $|a_0|\le\log d$, such that
+for every $z\in A$ and $\|\theta-\theta_t^*(z)\|\le1$,
+\begin{equation}\label{eq:rowlip}
+ \|\Phi_{r_t^*}(\theta)-\dot\theta_t^*(z)\|
+ \le L_t\|\theta-\theta_t^*(z)\|+d^{-K}.
+\end{equation}
+Assume $L_t\ge0$, $\eta_t L_t\le 1$ and
+$\sum_{t<T}\eta_t L_t\le C\log d$ with $C$ fixed independently of $K$.
+
+For each fixed $J>0$ there is $M=M(J,h,C)$ such that
+if $V\le d^{-M}$, the following holds with probability $1-o(1)$
+for both the process $P_f$ and all finite widths $m\ge d^M$.
+The score stays within $d^{-J}$ of $S_t^*$ at all inputs and
+times. Except for a set of rows of mass at most $d^{-J}$,
+the row states are within $d^{-J}$ of their corresponding
+reference states at all times. The mass here means Gaussian
+initial mass or the fraction of the finite network. The lemma
+holds also at $\rho=0$. In the infinite process the exceptional
+mass bound can be replaced by any fixed $d^{-K'}$ with the same
+$M$, keeping the approximation tolerance $d^{-J}$.
+\end{lemma}
+
+A bound on $\Phi_{r_t^*}$ only involves the reference residual.
+A bound of the same order on the full update need not hold.
+The proof uses the sign of the term coming from changes of the
+residual. This distinction allows polynomially long training.
+
+\begin{proof}
+Use $\nu=\gamma$ in the infinite process and the empirical law of the
+initial rows in the finite one. Denote the actual score by $F_t$ in
+either case. Put $P=2+\log d+2H$. We first describe events of probability
+$1-o(1)$, for a tolerance $\delta=d^{-D}$ where $D$ will be chosen
+sufficiently large. Choose $K,M$ sufficiently large in terms of $D,h$.
+In a finite network the initial bias is within $\delta$ of zero.
+The reference outputs averaged over $\nu$ differ from the ones averaged
+over $\gamma$ by at most $\delta$, uniformly over times and inputs,
+and $\|a_t^*\|_{L^2(\nu)}\le\sqrt d/2$. Indeed the reference outputs
+per row are bounded in absolute value by $|a_0|+2H$, so their centered
+averages have sub-Gaussian tails at scale $O((1+H)/\sqrt m)$.
+A union bound costs only $d\log 2+\log(T+1)$ in the exponent.
+For the second moments use the sub-exponential tail of
+$(|a_0|+2H)^2$ at scale $O((1+H)^2)$. In either model
+\[
+ \int_{A^c} (P+|a_0|)^2\,d\nu\le\delta
+\]
+with high probability, by Cauchy--Schwarz in the initial Gaussian law
+and then Markov's inequality.
+
+Conditional on the past, the mean update divided by $\eta_t$ at
+each row is $\Phi_{r(\cdot,F_t)}(\theta_t)$, and that at the shared
+bias is $\E_X r(X,F_t(X))$. Write $M_t$ for the cumulative noise
+in the updates through time $t$, obtained by subtracting these
+conditional means with their step sizes. For the bias include also
+its initial value in $M_t$. For a fixed initial row in $A$, each
+coordinate of this noise is a martingale with increments bounded
+by $4P\eta_t/B_t$ when exposing the examples of a batch one by
+one, since $|a_t|\le |a_0|+2H$. This argument either fixes an initial
+row in the Gaussian integral or conditions on all initial rows
+of a finite network. The maximal Azuma inequality and a union
+bound over coordinates give probability at most
+\[
+ 2(d+2)\exp\{-c\delta^2/(d P^2 V)\}
+\]
+for the row noise norm ever to exceed $\delta$. The analogous
+statement for the shared bias holds with tolerance $2\delta$.
+By integration and Markov, we may discard a further set of rows
+of $\nu$-mass at most $\delta/P^2$ and assume this noise bound on
+the remaining set $G\subseteq A$. Thus
+$\int_{G^c}(P+|a_0|)^2d\nu\le 5\delta$.
+All subsequent estimates are deterministic on these events.
+The choice of $G$ need not be adapted to the batches.
+
+Use the Hilbert norm for the bias and rows restricted to $G$, given by
+the sum of the squared bias and the integral of squared row norms
+against $\nu$ on $G$, followed by a square root. Let $e_t$ be the
+actual state minus the reference state in this space,
+$w_t=e_t-M_t$ and $z_t=\|w_t\|$. Thus $w_0=0$ and
+$\|e_t\|\le z_t+3\delta$. Suppress time indices where unambiguous.
+While each row in $G$ stays within one of its reference value and
+$z_t\le 1$, put
+\[
+ D_t(x)=\sigma(F_t(x))-\sigma(S_t^*(x)).
+\]
+Here $D_t$ denotes a function, distinct from the exponent $D$ in
+$\delta$. Let $J_t$ be the differential of the score at the current
+state with respect to the bias and the rows in $G$:
+\[
+ J_t(\beta,\alpha,\xi)(x)=\beta+
+ \int_G \left[\alpha\phi(v^\top u_x)+
+       a\psi(v^\top u_x)\xi^\top u_x\right]\,d\nu .
+\]
+Its operator norm to $L^2(\mu)$ is at most
+$\sqrt{2+\|a\|_{L^2(G,\nu)}^2/(4d)}\le 2$
+by the input covariance and Cauchy--Schwarz. Taylor expansion and
+the bounds on discarded rows and reference averaging give
+\begin{align}
+ \|F_t-S_t^*-J_t w_t\|_2
+ &\le C_1[\delta+P(z_t+3\delta)^2],\label{eq:taylor}\\
+ \|F_t-S_t^*\|_\infty&\le C_1 P(z_t+\delta).\label{eq:sup}
+\end{align}
+For example the pointwise remainder on one row is bounded by
+$C_1 P$ times its squared displacement, using the bound on
+the second derivative of $\phi$ and $\|u_x\|\le1$.
+In~\eqref{eq:taylor} the term $J_t M_t$ costs $O(\delta)$ in
+$L^2$. All constants $C_i$ in this proof are absolute.
+
+The update of $w_t$ has the form
+\[
+ w_{t+1}=w_t+\eta_t(U_t-J_t^*D_t),\qquad
+ \|U_t\|\le L_t(z_t+3\delta)+2d^{-K}
+\]
+by~\eqref{eq:rowlip}, where $J_t^*$ denotes the adjoint. Since
+$\sigma$ is nondecreasing and $1/4$-Lipschitz,
+$\ip{F_t-S_t^*}{D_t}\ge4\|D_t\|_2^2$.
+Squaring the update and using~\eqref{eq:taylor} yields
+\begin{equation}\label{eq:energy}
+ z_{t+1}^2\le (1+C_2\eta_t L_t)z_t^2+
+ C_2\eta_t\left[(1+L_t)\delta^2+P^2(z_t+3\delta)^4\right].
+\end{equation}
+Indeed the cross term in $D_t$ contributes at most
+$-8\eta_t\|D_t\|_2^2$ plus
+$2C_1\eta_t[\delta+P(z_t+3\delta)^2]\|D_t\|_2$.
+This absorbs the term $8\eta_t^2\|D_t\|_2^2$ and leaves the
+indicated errors by Young's inequality. Use $\eta_tL_t\le1$ for
+the terms in $U_t$ and $d^{-K}\le\delta^2$.
+
+For clarity, choose an exponent $R$ large enough in terms of
+$h,C,J$ and set $\zeta=d^{-R}$. While $z_t\le\zeta$, iterating
+\eqref{eq:energy} bounds the next squared norm by
+\[
+ C_3 d^{C_2 C}
+ \big[(H+C\log d)\delta^2+H P^2\zeta^4\big]<\zeta^2
+\]
+for $R$ sufficiently large and then $D$ sufficiently large.
+The rowwise bound closes at the same time. In the equation for a
+single noise-subtracted row, the contribution of $D_t$ is at most
+$C_4 P\|D_t\|_2\le C_5 P^2\zeta$ before multiplication by $\eta_t$,
+by~\eqref{eq:sup}. Iterating~\eqref{eq:rowlip} for this row bounds
+the next actual row discrepancy by
+\[
+ \delta+d^C[(C\log d)\delta+H(d^{-K}+C_5 P^2\zeta)] .
+\]
+Enlarge $R$ and then $D$ to make this less than
+$\min(1,d^{-J})$ and $C_1P(\zeta+\delta)\le d^{-J}$.
+Induction gives the desired estimates. For the last assertion,
+take $M$ large enough that the Azuma bound is smaller than
+$e^{-d}$. In the Gaussian integral choose $K>K'+1$ as large as
+needed, and discard at most $d^{-K'-1}$ additional mass for
+the row noise, decreasing this tolerance further if needed.
+The same deterministic estimates hold.
+\end{proof}

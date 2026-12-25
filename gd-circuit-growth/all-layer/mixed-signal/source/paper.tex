@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning one bit and missing the rest in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\g}{\mathcal G}
+\newcommand{\hess}{\mathcal H}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Learning one bit and missing the rest\\in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A target on uniform bits agrees with one input bit three quarters
+of the time. The exceptions are determined by two high-degree
+parities. Can a network that discovers the predictive bit then
+discover the exceptions? We prove that a wide Gaussian-initialized
+two-layer tanh network trained by ordinary full-batch gradient descent
+cannot do so in polynomially many steps. Its best sign error is
+$1/4+o(1)$ and its best mean squared error is $3/4+o(1)$.
+
+More generally, if subtracting a multiple of one bit leaves
+negligible Fourier mass at every fixed degree, training tracks the
+trajectory for that multiple alone. Both layers train throughout.
+The result holds at all sufficiently large polynomial widths and
+sample sizes and beyond, uniformly over adaptive choices of small
+step sizes. The reference trajectory can involve substantial growth
+in both layers. The proof uses the Fourier spectrum of the moving
+neurons and a stability estimate whose cost depends on the accumulated
+residual of the easy task.
+\end{abstract}
+
+\section{An informative target with hidden exceptions}
+
+Let $x$ be uniform on $\{-1,1\}^d$. Partition the coordinates other
+than the first into two sets $A,B$ of growing size. Write
+$\chi_S(x)=\prod_{i\in S}x_i$. Consider
+\begin{equation}\label{eq:example}
+ f(x)=x_1\frac{1+\chi_A(x)+\chi_B(x)-\chi_{A\cup B}(x)}{2}.
+\end{equation}
+The label equals $x_1$ unless both parities are negative. Every bit
+matters, and a circuit of linear size computes the rule. A shallow
+tanh network of polynomial width and polynomial weights can
+also approximate it uniformly to arbitrary inverse-polynomial
+precision. Indeed each parity is a sum of signed thresholds on the
+corresponding bit count, by taking consecutive differences of its
+values. Include the first bit in each product in~\eqref{eq:example}
+and approximate the thresholds by steep tanh units centered between
+adjacent counts.
+
+The first bit gives gradient descent a real opportunity to learn.
+We show that ordinary small-step training can attain the optimal
+prediction based on that bit and makes essentially no further
+progress, even given polynomially many updates of both layers.
+The conclusion concerns the high-width, large-sample regime.
+No gradient noise is added. All training and test inputs come from
+the same uniform distribution.
+
+\paragraph{Related questions.}
+Initial alignment and symmetry give obstructions to noisy gradient
+descent~\cite{initial,weak}. In~\eqref{eq:example} there is a strong
+initial signal. The question is what becomes accessible once the
+network has learned from that signal, as in work on successive
+feature discovery~\cite{leap}. The analysis here treats full-batch
+squared loss, ordinary Gaussian initialization and a single moving
+reference trajectory. It gives no lower bound for online stochastic
+gradient descent.
+
+\section{Model and results}
+
+Write $D=d+1$, $X=(x,1)$, and $\chi=X_j$ for a fixed coordinate,
+possibly the last. For $0<\rho\le1$ fixed put
+\[
+ g=\rho\chi,\qquad f=g+h,\qquad f(x)\in\{-1,1\}.
+\]
+The only hypothesis on the remaining rule $h$ is
+\begin{equation}\label{eq:tiny}
+ \sum_{|S|\le l}\widehat h(S)^2=o(d^{-M})
+ \quad\text{for every fixed }l,M,\qquad
+ \widehat h(S)=\E_x h(x)\chi_S(x).
+\end{equation}
+For~\eqref{eq:example} use $\rho=1/2$. A negative correlation can
+be treated by flipping all labels. All constants and convergence
+statements below are for a sequence of such tasks. Write
+$\|\cdot\|_2,\langle\cdot,\cdot\rangle$ for population $L^2$ norm
+and inner product on the cube.
+
+For a row $z=(a,w)$ define
+\[
+ q_z(x)=a\phi(\sigma w^\top X),\qquad
+ \phi=\tanh,\qquad F(x)=\frac1m\sum_{i=1}^m q_{z_i}(x).
+\]
+The initial readouts are standard normal, and all coordinates of
+all rows are independent. We consider two conventions.
+\begin{itemize}
+\item In normalized coordinates $\sigma=1/\sqrt D$ and all $w$
+entries are standard normal. Take $0\le\eta_t\le1/4$.
+\item In physical coordinates $\sigma=1$, the input weights have
+variance $1/D$, and the weight on the constant bit has any variance
+in $[0,1]$. All are centered Gaussian. Take $0\le\eta_t\le\eta_0$
+for an absolute constant $\eta_0>0$ specified by the proof.
+\end{itemize}
+When the physical bias variance is $1/D$ the initial functions have
+the same law. Training differs because a step in the physical
+weights corresponds to a $D$ times larger step on the standardized
+hidden parameters.
+
+On a sample of $n$ independent examples, take full-batch gradient
+steps on $\E_n(f-F)^2/2$ with optimizer step $m\eta_t$.
+Thus the update is
+\begin{equation}\label{eq:update}
+ z_{i,t+1}=z_{i,t}+\eta_t\E_n[(f-F_t)\nabla q_{z_{i,t}}] .
+\end{equation}
+The same sample and same scalar rate for all parameters are used at
+each step. A schedule may depend on the initialization and data.
+Set $U_t=\sum_{s<t}\eta_s$.
+
+The \emph{reference} network uses the easier target $g$, the same
+schedule and population expectations over both inputs and initial
+rows. Its score is $F_t^\circ=\E_{z_0}q_{z_t^\circ}$, where
+$z_t^\circ$ follows~\eqref{eq:update} with $\E_x,g,F_t^\circ$
+in place of $\E_n,f,F_t$. For each specified schedule this is a
+deterministic calculation.
+
+\begin{theorem}[Tracking the easy task]\label{thm:main}
+Fix $A,P>0$. For some $K$, if $m,n\ge d^K$, with probability at
+least $1-d^{-P}$ for large $d$, simultaneously for all schedules
+with at most $d^A$ steps and all their prefixes,
+\begin{equation}\label{eq:main}
+ F_t^\circ=b_t\chi,\qquad
+ \|F_t-F_0-b_t\chi\|_2\le d^{-P}\min(U_t,1),\qquad
+ \|F_0\|_2\le d^{-P}.
+\end{equation}
+The coefficient $b_t$ increases from zero and is at most $\rho$.
+Writing $H_d=\sqrt D\log D$ in normalized coordinates and $H_d=1$
+in physical coordinates, we have
+\[
+ \sum_{s<t}\eta_s(\rho-b_s)\le C H_d,\qquad
+ b_t\ge c\rho\min(U_t/D,1),\qquad
+ \rho-b_t\le C H_d/U_t\quad(U_t>0)
+\]
+for numerical constants $c,C>0$.
+\end{theorem}
+
+\begin{corollary}[Test errors]\label{cor:errors}
+Under the same assumptions, uniformly over all allowed schedules,
+\begin{align}
+ \|f-F_t\|_2^2&=1-\rho^2+(\rho-b_t)^2+O(d^{-P}),\label{eq:mse}\\
+ \Pr_x\{\sgn F_t(x)\ne f(x)\}&\ge(1-\rho)/2-o(1).\label{eq:sign}
+\end{align}
+The probability over training data and initialization tends to one,
+and ties may be settled arbitrarily. In the sign statement take
+$P\ge5$. Both optimal errors are attainable up to $o(1)$ in
+polynomially many steps. For instance use any sufficiently small
+positive constant step for $d$ steps, with $A\ge1$.
+\end{corollary}
+
+In particular a test of the sign alone cannot exploit a very early
+training time when scores are close to zero. Keeping the initial
+random score and the factor $\min(U_t,1)$ in~\eqref{eq:main} is
+important for this conclusion. There is no upper bound on width
+or sample size.
+
+\input{reference}
+\input{fourier}
+\input{uniform}
+\input{stability}
+\input{sign}
+
+\begin{thebibliography}{9}
+\bibitem{initial}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and C.~Marquis.
+\emph{An initial alignment between neural network and target is needed
+for gradient descent to learn}.
+\href{https://arxiv.org/abs/2202.12846}{arXiv:2202.12846}.
+\bibitem{weak}
+E.~Abbe and E.~Boix-Adser\`a.
+\emph{On the non-universality of deep learning: quantifying the cost of symmetry}.
+\href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\end{thebibliography}
+\end{document}

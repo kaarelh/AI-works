@@ -1,0 +1,98 @@
+\section{The readouts grow together}
+
+Fix any large constant $t_*>0$. In the later time units let
+\[
+ b(t)=B^{-1}(1-e^{-B^2 t}),\quad
+ \rho(t)=1-B b(t)=e^{-B^2t},\quad
+ \rho_*=\rho(t_*)>0.
+\]
+This is the common readout of an ideal uniform mixture of the
+features $M_s$ starting at zero. Indeed the score is
+$B b(t)\chi$ by \eqref{eq:mix}, and $b'(t)=B\rho(t)$ is the
+correlation of the residual with each such feature. We show
+that the actual run approximates this score at each fixed $t_*$.
+
+Choose a small fixed tolerance $\xi>0$. Take $Q\ge Q_*$ large
+enough that the bound in \eqref{eq:approx} is below $\xi$ for
+$q\ge Q$. Choose $\alpha$ small so the probability of an atypical
+row is below $\xi$ for large $D$. With probability tending to one
+the atypical fraction is at most $2\xi$, and the frequencies of
+all assignments $s$ among all rows are within $o(1)$ of the
+uniform frequencies. This uses only $m\to\infty$ and the fixed
+number of assignments. Use the events of Lemma~\ref{lem:descent}
+and \eqref{eq:uniform} as well.
+
+By Lemma~\ref{lem:enter}, by a common step $j_0$ at early time
+$C_{\alpha,Q,\delta}U$ all typical rows have entered the indicated
+neighborhoods. Until that step $p=o(1)$, so \eqref{eq:close}
+holds with $\rho=1$. Once a typical row enters its neighborhood,
+\[
+ H_i\ge B-\xi-\|F\|_2-(1+p)\zeta>0
+\]
+for small $\xi$ as long as it remains there. The row has positive
+readout at entry and $|b_i|\le 1/(\alpha R)+2j_0\Delta=o(1)$
+through this interval. Thus the estimates following
+Lemma~\ref{lem:tube} apply from each entry onward. They show by
+induction that at the common step every typical row is still in
+the neighborhood for its assigned signs. In particular learning
+the signs at different times has no macroscopic effect on the
+readouts. No stopping has yet occurred.
+
+Now measure $t$ from $j_0$ in units of $\Delta$. For the proof,
+follow the run without stopping. Until $t_*$, each row satisfies
+$|b_i|\le |a_i(0)|/R+2(t_*+o(1))$. Thus on typical rows
+$|b_i|\le C_{t_*}$, and the discarded contribution to the score
+from atypical rows in supremum norm is at most
+$C_{t_*}\xi+o(1)$ by the initial second moment bound.
+At the grid times put
+\[
+ E(t)=\max_{i\ {\rm typical}}|b_i-b(t)|,\qquad
+ D(t)=\|F-B b(t)\chi\|_2 .
+\]
+As long as the typical rows remain in their respective
+neighborhoods, \eqref{eq:mix}, \eqref{eq:approx} and the assignment
+frequencies give
+\begin{equation}\label{eq:couple}
+ D(t)\le E(t)+C_{t_*}\xi+o(1),\qquad
+ |H_i-B\rho(t)|\le D(t)+\xi+(1+p)\zeta
+\end{equation}
+on those rows. The first estimate replaces the good features
+by majorities and then the readouts by their common value, paying
+also for the missing rows in the uniform mixture.
+The second compares the current residual with $\rho(t)\chi$.
+
+The recurrence \eqref{eq:update} and the Euler error for $b(t)$
+therefore imply
+\[
+ E(t+\Delta)\le (1+\Delta)E(t)
+       +\Delta(C_{t_*}\xi+o(1))+O(\Delta^2).
+\]
+Since $E(0)=o(1)$, iteration up to $t_*$ gives
+$E(t)+D(t)\le C'_{t_*}\xi+o(1)$ while the bounds hold.
+The constants here are independent of the choices of $Q,\alpha$
+once $D$ is sufficiently large for each fixed choice.
+Choose $\xi$ small enough in terms of $t_*,\rho_*$ that
+$D(t)\le c_0\rho_*$ and $H_i\ge B\rho_*/2$ on typical rows.
+Their readouts then remain positive and the stability argument
+following \eqref{eq:close} continues through the next step.
+This closes the induction. In addition,
+\[
+ p\le b(t)+C'_{t_*}\xi+C_{t_*}\sqrt{\xi}+o(1)
+\]
+by the bound on every readout and the atypical fraction.
+Shrinking $\xi$ again gives $p<1/B$ up to this time, so both
+stopping conventions have the same trajectory there.
+
+For any fixed $t_*$ this comparison ends well before step $T$,
+since $j_0\Delta=O(U/R)=o(1)$ and $T\Delta\ge\log R$.
+As $\xi$ can be taken arbitrarily small for each $t_*$, the
+test RMS can be made arbitrarily close to $\rho_*$ by that step
+with probability tending to one. The precise comparison step
+may depend on $\xi$ through $j_0$, but both actual stopping rules
+are fixed. Lemma~\ref{lem:descent} and \eqref{eq:uniform} ensure
+that both final test mean squared errors are at most the error
+there plus $o(1)$. Letting $t_*$ be arbitrarily large proves
+vanishing test error. Finally the stopped norm is at most
+$1/B+2\Delta$ since each update changes it by at most $2\Delta$.
+Together with the norm lower bound this proves Theorem~\ref{thm:main}
+and the asserted application of Proposition~\ref{prop:unique}.

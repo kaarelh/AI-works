@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean targets can gradient descent learn? A test using one driven neuron},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Bad}{\mathcal B}
+\newcommand{\vol}{\mathcal V}
+\newcommand{\RP}{\mathcal R}
+\title{Which Boolean targets can gradient descent learn?\\A test using one driven neuron}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two characterizations of efficient squared-loss learning by
+an ordinary two-layer Gaussian tanh network. All layers train
+on a common sample for polynomially many full-batch steps. The
+basic object is a distribution of responses of a single neuron
+to prescribed scalar signals, independent of the target.
+When width can grow linearly with sample size times a polynomial
+and one requires exponential confidence in width on typical
+datasets, the criterion is a separation inequality. Every table
+of hypothetical errors ending in a poor fit must conflict with
+the labels in some linear statistic, after paying a log moment
+generating function. We prove a uniform finite-width bound and
+the matching asymptotic rate. For independent polynomial thresholds
+on width and sample size and ordinary joint confidence, a more
+expensive integral test gives an exact criterion as well.
+The tests apply to arbitrary Boolean targets and impose no
+stability assumption on the trained representation. They retain
+the time dimension and can be expensive to evaluate.
+\end{abstract}
+
+\section{A geometric question about labels}
+
+Take a batch of unlabeled bit strings $x_1,\ldots,x_n$.
+Which ways of labeling this batch will be easy for a wide network
+to fit? A network learns its own features, so it is insufficient
+to ask whether the labels correlate with an initial dictionary.
+After each gradient step the features change based on what the
+network still gets wrong.
+
+Imagine supplying a single neuron with an arbitrary table of numbers
+as the errors to use in its updates. It has no access to the labels
+or to any other neurons. For each table, a Gaussian initialization
+now gives a distribution of tables of responses. For a target to
+be difficult, some table of errors ending in a poor fit must
+be consistent with responses of a sufficiently typical collection
+of these independent neurons. A mere possibility of matching the
+errors may cost exponentially small probability.
+
+Our first criterion tests consistency by linear separation. A
+bad table can be ruled out by a linear combination of the proposed
+predictions that is implausible under the single-neuron law.
+The criterion has no width parameter. It uses a conditional
+confidence convention that gives this geometry an exact meaning.
+A second criterion retains more information than a large-deviation
+rate and handles independent polynomial thresholds on sample size
+and width. It involves characteristic functions of the same
+single-neuron response. Both tests can be prepared using just the
+input geometry, before specifying the target. Neither requires
+training a network on the target labels to define the test features.
+The tests are implicit. They do not reduce the problem to inspecting
+a bounded number of Fourier degrees.
+
+\subsection{Network and training}
+
+Use uniform inputs in $\{-1,1\}^d$ and labels $y=f(x)\in\{-1,1\}$.
+For concreteness take $u(x)=(x,1)/\sqrt{d+1}$. The results also hold
+for $u(x)=(x/\sqrt d,1)$ and $u(x)=(x,1)$, or for any fixed
+polynomial-dimensional input map of polynomially bounded norm.
+The network and its initial law are
+\[
+ F(x)=m^{-1}\sum_{i=1}^m a_i\phi(v_i^\top u(x)),\qquad
+ \phi=\tanh,\qquad (a_i,v_i)\ \text{IID standard Gaussian}.
+\]
+More generally we allow the initial readout to have any specified
+standard deviation $0<\sigma\le1$. This includes putting a small
+factor $\sigma$ in front of the output with standard Gaussian
+readout parameters, by absorbing it into $a_i$ and multiplying
+the readout rate by $\sigma^2$. Initialization is independent across
+all entries. On $n$ IID examples train with the mean of $(y-F)^2/2$.
+At each $0\le t<T$ take a simultaneous step of size $m\eta_t$
+on the readout and $m\gamma_t$ on the input weights including
+the bias. The main case is a common constant rate
+$\eta_t=\gamma_t=\eta\in(0,1]$. We allow deterministic schedules
+$0\le\eta_t\le1$ and $0\le\gamma_t\le\Gamma$ with $\Gamma\ge1$.
+One can require strictly positive identical rates throughout in all
+equivalences. Use root mean squared error (RMS) as the accuracy
+parameter throughout. This gives the same polynomial learnability
+as using mean squared error.
+
+\subsection{A dictionary computed without labels}
+
+Let $G_{ij}=u(x_i)^\top u(x_j)$ be the unnormalized batch Gram
+matrix. Use the ordinary Euclidean pairing $\lambda\cdot h$ on
+tables of $M=n(T+1)$ numbers. The norm $\|h_t\|_n$ on one column
+is the RMS over the $n$ examples. For a proposed table
+$r=(r_0,\ldots,r_T)$ perform the following computation for one
+Gaussian draw:
+\begin{align}
+ &a_0\sim\mathcal N(0,\sigma^2),\qquad g_0\sim\mathcal N(0,G)
+           \quad\text{independently},\nonumber\\
+ &Q_t(r)=a_t\phi(g_t), \label{eq:response}\\
+ &a_{t+1}=a_t+\eta_t\,r_t^\top\phi(g_t)/n,\qquad
+ g_{t+1}=g_t+\gamma_t\,a_t G\big(r_t\odot\phi'(g_t)\big)/n .
+ \nonumber
+\end{align}
+Use componentwise functions and products. Updates stop at $t=T-1$.
+Write $Q(r)$ for the whole response table. The last column of $r$
+does not enter any response. This open-loop computation has no
+prediction feedback. Every $r$ is allowed. It works unchanged for
+a singular $G$.
+
+For $\epsilon>0$ set
+\[
+ \Bad_\epsilon=\{r\in[-B,B]^M:\|r_T\|_n\ge\epsilon\},
+ \qquad B=T+10 .
+\]
+For $y=(f(x_i))_{i\le n}$ write $y^\uparrow$ for the table with
+every column equal to $y$. Define the \emph{separation margin}
+\begin{equation}\label{eq:margin}
+ \RP_\epsilon(G,y)=\inf_{r\in\Bad_\epsilon}\ \sup_{\lambda\in\R^M}
+ \left\{\lambda\cdot(y^\uparrow-r)
+                -\log\E\exp(\lambda\cdot Q(r))\right\}.
+\end{equation}
+All exponential moments exist since $|Q_t(r)_j|\le|a_0|+TB$.
+For a fixed challenge $r$, each possible witness $\lambda$ asks
+for just one correlation with the labels,
+$\sum_i y_i\sum_t\lambda_{it}$. The remaining terms depend only
+on the unlabeled geometry, schedule and challenge.
+The ultimate test is whether \emph{every} bad table has a witness
+giving an inverse-polynomial margin.
+
+\section{The two confidence conventions}\label{sec:definitions}
+
+Write $q=(d+1)/\epsilon$, $0<\epsilon\le1/4$. The horizon $T$
+and $\Gamma$ are bounded by a polynomial in $q$. Schedules can
+depend on $d,\epsilon$ and the family of targets, and are common
+to all targets of that dimension, sample sizes, widths and confidence
+levels. As usual the exponents must work uniformly. At polynomial
+width and sample size the algorithm uses polynomially many
+arithmetic operations and activation evaluations. One may restrict
+the schedules on both sides to a specified class, for instance
+polynomial-time computable constant-rate choices.
+
+\paragraph{Conditional exponential confidence.}
+For some $a\ge1$, at every $n\ge(q\log(2/\delta))^a$,
+with probability at least $1-\delta$ over training inputs,
+the following holds for the realized sample. At every
+$m\ge q^a n$, the probability over initialization that the test
+RMS exceeds $\epsilon$ is at most $\exp(-m/q^a)$.
+Here $0<\delta\le1/2$. At fixed sample, arbitrarily small failure
+probabilities therefore cost only logarithmically in extra width.
+The conditional guarantee concerns each such $m$ separately.
+
+\begin{theorem}[A separation criterion]\label{thm:rate}
+A sequence of target families is learnable with conditional
+exponential confidence if and only if there are polynomial schedules
+and an exponent $a$ such that for every target, every $d,\epsilon,\delta$
+and $n\ge(q\log(2/\delta))^a$,
+\begin{equation}\label{eq:criterion}
+ \Pp_{x_1,\ldots,x_n}
+  \big\{\RP_\epsilon(G,y)\ge q^{-a}\big\}\ \ge\ 1-\delta .
+\end{equation}
+Schedules and exponents in either direction can be chosen by
+changing the tolerance by a numerical factor and increasing the
+polynomial budgets.
+\end{theorem}
+
+\paragraph{Joint confidence.}
+Here the requirement is that for some $a\ge1$, for every
+$m,n\ge (q\log(2/\delta))^a$, the test RMS is at most
+$\epsilon$ with probability at least $1-\delta$ over both sources of
+randomness. Large sample sizes impose no further width requirement.
+The conditional definition has a stronger initialization tail,
+whereas the joint definition covers more width-to-sample ratios.
+We do not assume the definitions are equivalent.
+
+\begin{theorem}[A finite integral criterion]\label{thm:joint}
+For joint confidence there is a family of nonnegative numbers
+$\vol_{m,\epsilon}(G,y)$ in $[0,1]$ given by the explicit
+single-neuron transform \eqref{eq:volume} below.
+Learnability is equivalent to the existence of polynomial schedules
+and $a\ge1$ with
+\begin{equation}\label{eq:joint}
+ \E_{x_1,\ldots,x_n}\vol_{m,\epsilon}(G,y)\le\delta
+ \qquad\text{for every }m,n\ge(q\log(2/\delta))^a .
+\end{equation}
+For each $d,\epsilon$, it suffices to check a finite range of $m,n$
+up to $\exp(\poly(q))$ as specified in Section~\ref{sec:cut}.
+\end{theorem}
+
+The second test uses a power of a characteristic function instead
+of a log moment generating function. Its main advantage is exact
+scope. It is more a representation of the class than a way to
+recognize particular Boolean rules by inspection. We give both
+tests to make explicit where a simpler geometric answer is possible.
+
+\input{lds}
+\input{volume}
+\input{cut}
+\input{conclusions}
+\end{document}

@@ -1,0 +1,71 @@
+\section{Passing to the growing terminal time}
+
+For completeness we control increases in empirical loss and the
+generalization gap uniformly through the prescribed $K$ updates.
+We still work on the readout and covariance events above. Let
+$T=\log L$ and now take $R=L$ in the initial row cutoff. With
+probability tending to one $Z_L\le L^{-100}$ by Gaussian tails.
+Up to time $T$,
+\[
+ 1+\av_i|a_i|\le 3 e^T=3L,\qquad
+ |a_i|\le |A_i|+C L.
+\]
+For the second bound sum the readout increments using the
+exponential estimate through each preceding step. For retained rows
+this gives $|a_i|\le C L$ and $\|w_i\|\le C L^3$, by summing
+the weight updates and using the sample covariance event.
+Removing discarded rows costs at most $C L^{-99}$ in uniform
+score and $C L^{-98}$ in squared error.
+
+\paragraph{Empirical loss.}
+Use the root mean square metric on retained parameter arrays with
+denominator $N$. The gradient of the restricted empirical half
+squared error uses the retained score, still normalized by $N$.
+The actual retained step is $-\eta(g+e)$, with $g$ this gradient,
+$\|g\|\le C L^2$ and $\|e\|\le C L^{-98}$ due to score deletion.
+The Hessian of this restricted loss has norm at most $C L^2$
+along the step. Indeed the derivative of the retained score map
+to empirical norm has operator norm at most $C L$ by duality and
+the sample covariance. The remaining Hessian term is block diagonal,
+each row Hessian averaged against a residual bounded pointwise by
+$C L$. Its norm is at most $C L^2$ by the covariance bound as
+in the velocity comparison. The segment between consecutive states
+has the same readout bounds as its endpoints.
+Taylor expansion therefore gives a loss change bounded above by
+\[
+ -\eta\|g\|^2+\eta\|g\|\,\|e\|
+                     +C\eta^2 L^2(\|g\|^2+\|e\|^2)
+       \le C'\eta L^{-90}.
+\]
+Summing up to $K$ and restoring deleted rows shows that the final
+empirical loss exceeds the loss at any earlier step by at most $o(1)$.
+
+\paragraph{Generalization.}
+The retained scores are in the deterministic class of linear
+combinations of $\phi(w^\top X)$ with $\|w\|\le C L^3$ and total
+absolute coefficient at most $C L$. Its empirical Rademacher
+complexity is at most $C' L^4\sqrt{D/n}$. Indeed maximize the
+signed sum first over coefficients, leaving the supremum over one
+hidden row times the coefficient budget. The activation is odd and
+1-Lipschitz. Contraction reduces the bound to
+$C' L^4\E_\epsilon\|n^{-1}\sum_i\epsilon_i X_i\|$ with independent
+fair signs, then use the second moment. A further contraction for
+squared loss on the score range costs $O(L)$.
+To recall the contraction argument, condition on all but one sign.
+The two resulting suprema add up to a supremum over pairs of
+choices. The difference of the two transformed coordinates in
+this expression is at most the Lipschitz constant times the
+absolute difference of the untransformed coordinates. Exchanging
+the pair permits dropping the absolute value. Iterate over
+coordinates. Symmetrizing the gap with an independent sample,
+for both signs of the gap, now bounds the expected uniform absolute
+gap between empirical and population squared errors by
+$C'' L^5\sqrt{D/n}=o(1)$. Markov and the discarded score estimate
+give the claim for the actual trajectory.
+
+Fix any $B$. Eventually $T>B$. The compact-time comparison and the
+last two estimates bound terminal population error from above by
+$\mathcal E(B)+o(1)$ in probability. Letting $B$ increase and using
+Proposition~\ref{prop:convergence} proves the positive assertion of
+Theorem~\ref{thm:main}. This order of argument requires no prescribed
+rate in the regularity or label approximation hypotheses.

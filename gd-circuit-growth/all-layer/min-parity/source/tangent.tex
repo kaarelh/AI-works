@@ -1,0 +1,48 @@
+\section{Comparison with the initial linearization}
+
+The movement that recovers parity is nonlinear in the parameters.
+To see this, consider replacing every row score by its affine
+Taylor polynomial at initialization. Use root mean square over rows
+and Euclidean norm within rows to measure parameter displacement.
+
+\begin{proposition}\label{prop:tangent}
+With probability tending to one, every initial affine Taylor
+predictor with displacement at most $C R\sqrt{\log R}$ has test
+mean squared error at least $1-o(1)$, for each fixed $C$.
+Both the nonlinear training above and training the Taylor model
+by the same squared-loss updates have displacement of this order
+or less with probability tending to one.
+\end{proposition}
+\begin{proof}
+Before dividing by $R$, a single Gaussian row at initialization
+has correlation $a g(w)$ with $\chi$. Its expected squared
+correlation is $O(D^{-k})$ and its expected squared gradient norm
+is $O(D^{1-k})$. Indeed taking half-differences over coordinates
+in a Walsh coefficient of $\phi_w$ or $\psi_w$ bounds its magnitude
+by a fixed constant times the product of the absolute weights on
+those coordinates. For the active weight derivatives there are
+$k$ coefficients of degree $k-1$, and for the others $D-k$ of
+degree $k+1$. Gaussian independence gives the claimed estimates.
+By Markov's inequality the row RMS of these unscaled gradients
+times $\sqrt{\log R}$ tends to zero in probability at every width.
+Cauchy--Schwarz now bounds the absolute correlation of all the
+displayed Taylor predictors by $o(1)$ in probability. Testing the
+error against the unit vector $\chi$ proves the lower bound.
+
+For the nonlinear updates, the descent estimate in the proof of
+Lemma~\ref{lem:descent} yields $\sum N^2=O(\beta)$ over the run
+for the retained rows. Their displacement in the stated norm is
+at most $O(\sqrt{T\beta})$ by Cauchy--Schwarz.
+For discarded rows we may also impose
+$\av{(1+a_i(0)^2)\ind_{\{|a_i(0)|>R\}}}\le R^{-100}$
+by Gaussian tails and Markov. Their total displacement contributes
+$o(1)$ in row RMS, since each increment is at most
+$C\beta(1+|a_i(0)|+\log R)$ by the covariance and residual bounds.
+For Taylor training the empirical score derivative $J$ is fixed,
+and $\|J\|_{\op}^2\le (1+2\av{a_i(0)^2})/R^2$ by covariance
+and Cauchy--Schwarz. Thus the loss drops by at least the squared
+RMS increment divided by $2\beta$ for large $D$, by the exact
+quadratic expansion. The same displacement bound follows.
+\end{proof}
+
+This leaves open Taylor learning with a larger polynomial budget.

@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When can gradient descent learn a Boolean function at minimum readout norm?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\title{When can gradient descent learn a Boolean function\\at minimum readout norm?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a sequence of Boolean targets on uniform bits, with mean
+and largest absolute bit correlation tending to zero. Train a
+Gaussian two-layer tanh network by full-batch squared-loss gradient
+descent on all parameters. We give an exact criterion for vanishing
+test error at the minimum possible readout norm. The sum of squared
+bit correlations must tend to $2/\pi$. Equivalently, the targets
+must approach regular halfspaces. A single choice of polynomial
+width, sample size and training time works throughout this class.
+The initialization has ordinary Gaussian input weights with fan-in
+variance and a small output scale. Without the norm stopping rule,
+the positive result continues to hold. It gives vanishing squared
+error on majority of any growing number of hidden signed bits and
+on arbitrary vanishing perturbations of these labels. For majority
+on all bits, the initial affine Taylor model at polynomial parameter
+norm cannot attain vanishing squared error. We also give a polynomial
+bound for arbitrary accuracy on exact majority with a smaller
+Gaussian initialization.
+\end{abstract}
+
+\section{A test on the target}
+
+The signed majority of many unknown bits is a useful test of feature
+learning. It is perfectly classified by a linear score, but its
+values as a function on the cube cannot be approximated with
+vanishing squared error by polynomials of any fixed degree. Can
+a wide network trained in both layers discover the threshold
+itself?
+
+Let $x$ be uniform on $\{-1,1\}^d$, $f=f_d(x)\in\{-1,1\}$ and
+$X=(x,1)$. Put $D=d+1$. Write
+\[
+ c=\E[f X],\qquad
+ \|c\|^2=(\E f)^2+\sum_{j=1}^d(\E f x_j)^2 .
+\]
+These are the degree-zero and degree-one Fourier coefficients,
+also called the Chow parameters. Consider target sequences satisfying
+\begin{equation}\label{eq:diffuse}
+ \|c\|_\infty\longrightarrow0 .
+\end{equation}
+No assumption on higher Fourier coefficients or individual bit
+influences is imposed. A sequence of halfspaces $\sg(e^\top X)$
+is called regular here if $\|e\|=1$ and
+$\|e\|_\infty\to0$, including the last coordinate. Any tie
+convention is allowed.
+
+\paragraph{Learner.}
+Take a fully connected network with $m$ hidden neurons,
+\begin{equation}\label{eq:net}
+ F(x)=\frac1{mR}\sum_{i=1}^m a_i \phi(w_i^\top X),
+ \qquad \phi=\tanh,\qquad
+ a_i\sim\mathcal N(0,1),\quad w_i\sim\mathcal N(0,I_D/D),
+\end{equation}
+independently at initialization. A constant input supplies the bias.
+The small initial output scale is important. Use any sequence
+$R\to\infty$ with $2\le R\le D$, and set
+\begin{equation}\label{eq:time}
+ S=\log R,\qquad
+ \beta=\frac{1}{10^6(1+S)^2},\qquad
+ T=\left\lceil\frac{R^2 S}{\beta}\right\rceil .
+\end{equation}
+On a single sample of $n$ IID examples, take $T$ full-batch steps
+of size $m\beta$ on every displayed weight, with loss the empirical
+mean of $(f-F)^2/2$. In particular $R=D$ gives order $D^2\log^3 D$
+steps and $R=\log D$ gives only polylogarithmically many steps.
+Write $b_i=a_i/R$ and $p=(m^{-1}\sum_i b_i^2)^{1/2}$.
+For the norm-constrained statement, stop at the first $p\ge1$
+or the time limit, whichever comes first. There is no clipping,
+resampling or freezing of any weight.
+
+\begin{theorem}[A sharp criterion at minimum readout norm]\label{thm:main}
+Under \eqref{eq:diffuse}, the following are equivalent:
+\begin{enumerate}
+\item $\|c\|^2\to2/\pi$.
+\item The target agrees with some regular halfspace with probability
+$1-o(1)$.
+\item The stopped learner achieves vanishing mean squared test
+error in probability at every $m,n\ge D^K$, for a fixed numerical
+$K$. Its final $p$ is at most $1+o(1)$ in probability.
+\item Some networks of the form \eqref{eq:net}, with arbitrary
+width and arbitrary weights, achieve vanishing mean squared error
+with $m^{-1}\sum_i |b_i|\le1+o(1)$.
+\end{enumerate}
+When the equivalent conditions hold, the unstopped learner also
+has vanishing mean squared test error at the time limit.
+\end{theorem}
+
+The norm is at the natural boundary for a bounded activation:
+$|F|\le m^{-1}\sum_i|b_i|\le p$. Small squared error on signs
+forces both bounds to be at least $1-o(1)$. The necessity result
+allows any optimization method at that boundary. Larger norms
+can combine several individually inaccurate features. We do not
+claim necessity for unrestricted later descent.
+
+\begin{corollary}\label{cor:maj}
+Let $k$ be odd and tend to infinity, $k\le d$. Take any unknown
+set of $k$ bits and any signs on them. Both learners attain
+vanishing squared error on their majority, even if an arbitrary
+$o(1)$ fraction of labels on the cube are changed. They also have
+vanishing prediction error relative to the unchanged rule.
+\end{corollary}
+
+Indeed signed majority is regular and changing a vanishing fraction
+of labels changes the vector $c$ by $o(1)$ in Euclidean norm by
+orthogonality. The theorem concerns asymptotic accuracy. The convergence
+can be as slow as that of the target conditions.
+Section~\ref{sec:quant} treats arbitrary prescribed accuracy on
+the unperturbed majority task with a different initial scale.
+
+\paragraph{How the proof works.}
+At small output scale each neuron first ascends its own correlation
+with the labels. For a regular halfspace the population motion in
+this part is described by two Gaussian coordinates. Almost every
+neuron becomes a good predictor after giving it the orientation
+of its initial readout. The readout magnitudes are still small.
+Subsequent training couples all neurons through the residual.
+We control this part by comparing the squared loss with the
+smallest possible loss at the current readout norm. The comparison
+does not require the neurons to stay near their early positions.
+
+\paragraph{Context.}
+Chow's theorem concerns exact determination of a threshold rule by
+its first moments~\cite{chow}. Here the numerical value $2/\pi$
+comes from a Gaussian limit and an extremal correlation. The training
+argument is related to the early alignment of features studied for
+small initializations~\cite{maennel}, and to learning single-index
+models by gradient methods~\cite{ben}. The network is overparameterized,
+the training sample is reused, and all rates are common to the two
+layers in the specified coordinates.
+
+\input{criterion}
+\input{alignment}
+\input{energy}
+\input{quant}
+\input{linear}
+\end{document}

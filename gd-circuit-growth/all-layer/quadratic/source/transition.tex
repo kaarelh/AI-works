@@ -1,0 +1,92 @@
+\section{Timing the emergence of two-bit parity}
+
+We prove Theorem~\ref{thm:parity} in the population model.
+For any coordinate sign flip represented by a diagonal matrix $Q$,
+write $f(Qx)=\sigma_Q f(x)$. The row transformation
+$(a,b,w)\mapsto(\sigma_Qa,b,Qw)$ preserves the initial law.
+Whenever the population output is a multiple of $f$, the row
+update commutes with all these transformations. An invariant law
+has output obeying $F(Qx)=\sigma_Q F(x)$, which forces $F$ to be
+a multiple of $f$ by transitivity. Thus $F_t=m_t f$ at all times.
+Write
+\[
+ S_t=\sum_{s<t}\eta(1-m_s),\qquad
+ A=e_1 e_2^\top+e_2 e_1^\top ,
+\]
+where $e_1,e_2$ are the first two coordinate vectors. In this
+case $M_t=(1-m_t)A$ and $v_t=0$, so
+$\widetilde w_t=\exp(\alpha S_t A)w_0$.
+
+We claim that uniformly through the interval of
+Theorem~\ref{thm:projection},
+\begin{equation}\label{eq:scalar}
+ m_t=\beta\, \E[\alpha\sinh(2\alpha S_t)]+O_*(d^{-1/2}).
+\end{equation}
+Indeed in $\E R_f(\theta_t)$ we may replace the row score against
+$f$ by $\alpha w_{t,1} w_{t,2}$ at cost $O_*(d^{-3/2})$.
+To verify this, Taylor expand the difference at $\theta_0$, holding
+$\alpha$ fixed. The zeroth order difference has $[2]$ norm
+$O(d^{-3/2})$ by~\eqref{eq:gauss}. The gradient difference has
+$[2]$ norm $O(d^{-1})$ and the Hessian difference has $[2]$ norm
+$O(d^{-1/2})$, again by the lemma. For derivatives involving $a,b$,
+use the same estimates on $h_f$ and its bias derivatives, including
+the explicit term $D_2(b)w_1w_2$. Apply~\eqref{eq:motion} and the
+third derivative bound. Substituting $\widetilde w_t$ costs
+$O_*(d^{-3/2})$ by Lemma~\ref{lem:affine} and the $O_*(d^{-1/2})$
+moments of both coordinates. The conditional covariance then gives
+\[
+ \E[\widetilde w_{t,1}\widetilde w_{t,2}\mid a_0,b_0]
+              =d^{-1}\sinh(2\alpha S_t).
+\]
+Multiplying by $\lambda$ proves~\eqref{eq:scalar}.
+
+For $s\ge0$, integrate out $a_0$ to get
+\[
+ \Psi(s)=\E[\alpha\sinh(2\alpha s)]
+        =2s\,\E_b[D_2(b)^2 e^{2D_2(b)^2 s^2}].
+\]
+This function is increasing, with
+$\log\Psi(s)/s^2\to2D_*^2$. For the lower bound restrict $b$ to
+an interval where $|D_2|$ is arbitrarily close to $D_*$.
+Therefore $\beta\Psi((1-\zeta)t_*)\to0$ and
+$\beta\Psi((1+\zeta)t_*)\to\infty$ for every fixed $\zeta>0$.
+Choose $\delta_0$ small enough to have $2t_*<c_0\sqrt\ell$.
+
+For clarity, $m_t$ stays between $-o(1)$ and $1$ and is
+nondecreasing up to negligible total downward variation.
+Indeed on this trajectory the row step is
+$\eta(1-m_t)\nabla R_f$. If $m_t\le1$,
+Taylor's theorem bounds the absolute increment of $m_t$ by
+\[
+ \eta\lambda(1-m_t)\big(1+\E a_t^2+O(\eta)(1+t)^3\big)
+ \le (1-m_t)/2
+\]
+for large $d$ using~\eqref{eq:energy} and Gaussian moments.
+On $|a_0|\le\ell$ the row contribution to $m_t$ is nondecreasing
+by the Hessian bound. The remaining variation is smaller than any
+inverse polynomial by Gaussian tails, as the horizon and number
+of steps are polynomial. This proves the assertion by induction.
+
+It follows that $0\le S_t\le (1+o(1))t$. This and~\eqref{eq:scalar}
+give the early-time claim. Also $S_t\le (1+o(1))t_*$ throughout,
+since otherwise $m_t$ would exceed one.
+If $1-m_t$ stayed bounded below by a fixed positive number at
+$t=(1+\zeta)t_*$ along a subsequence, the same lower bound up to
+$o(1)$ would hold at all earlier steps. Until $(1-\xi)t_*$,
+for every fixed $\xi>0$, we already know $1-m_t=1-o(1)$.
+Adding the contributions to $S_t$ on these two intervals and taking
+$\xi$ sufficiently small contradicts the bound on $S_t$.
+This proves the late-time claim, also at later steps by the
+negligible downward variation.
+
+In the tangent model the output is again a multiple of $f$ by the
+same symmetry. Its residual multiplier at each step is
+$1-\eta\lambda\E\|G_f(\theta_0)\|^2$.
+By~\eqref{eq:gauss},
+\[
+ \E\|G_f(\theta_0)\|^2
+    =2\E[\alpha^2]/d+O(d^{-3/2}),
+\]
+since the leading weight component is $\alpha A w_0$ and the
+other components have root mean square $O(d^{-1})$. This gives
+the asserted time for the tangent model.

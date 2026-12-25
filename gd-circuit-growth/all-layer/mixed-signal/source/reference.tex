@@ -1,0 +1,167 @@
+\section{How far does the reference network move?}
+\label{sec:reference}
+
+For any scalar function $u$ set
+\[
+ \g_u(z)=\E_x u(x)\nabla q_z(x),\qquad
+ \hess_u(z)=\E_x u(x)\nabla^2 q_z(x).
+\]
+As a function of the parameters with values in $L^2$, $q_z$
+satisfies for $l=1,2,3$
+\begin{equation}\label{eq:derivatives}
+ \|D^l q_z\|_{\op}\le C_l(\sigma^{l-1}+|a|\sigma^l).
+\end{equation}
+Here the operator norm tests unit directions in each argument.
+Differentiating in $w$ introduces a factor $\sigma v^\top X$
+in a direction $v$, and this factor has all fixed moments
+$O_l(\sigma)$ in the corresponding $L^l$ norm for $\|v\|\le1$,
+by the Rademacher moment bound. Apply H\"older's inequality and
+boundedness of the derivatives of tanh. At most one derivative
+in $a$ is nonzero. In particular~\eqref{eq:derivatives} also bounds
+$\|\g_u\|,\|\hess_u\|_{\op}$ for $\|u\|_2\le1$ using the first
+two derivatives.
+
+Define
+\[
+ m(w)=\E_x\chi\phi(\sigma w^\top X),\qquad
+ p(z)=a m(w)=\langle\chi,q_z\rangle .
+\]
+Flipping any subset of the nonconstant bits and multiplying
+the readout by the corresponding sign change of $\chi$ preserves
+the initial law. With the same flips applied to the associated
+weights, these transformations leave $p$ invariant. Their
+invariance implies that the output is a multiple of $\chi$, since
+the input flips are transitive. Thus by induction the reference
+path preserves the invariance and has the form
+\begin{equation}\label{eq:path}
+ b_t=\E_{z_0} p(z_t^\circ),\qquad F_t^\circ=b_t\chi,\qquad
+ z_{t+1}^\circ=z_t^\circ+s_t\nabla p(z_t^\circ),\qquad
+ s_t=\eta_t(\rho-b_t).
+\end{equation}
+Indeed $b_0=0$, and the update given such a score commutes with
+the transformations. We suppress the circles on individual
+reference parameters in this section.
+
+\subsection{Normalized coordinates}
+
+Put $V_t=\sum_{i<t}s_i/\sqrt D$. We first work as long as
+$s_i\ge0$ and $V_t\le0.49\log D$.
+For fixed $w$, the expectation in $m(w)$ at $w_j=0$ vanishes
+by independence if $j\le d$ and by oddness if $j=D$.
+Also $\partial_j m=\E_x\phi'(\sigma w^\top X)/\sqrt D$ and
+$\|\nabla m\|\le 1/\sqrt D$ by orthonormality of the entries of
+$X$. Consequently
+\begin{equation}\label{eq:upper}
+ |a_t|+|w_{j,t}|\le L_0 e^{V_t},\qquad
+ \|w_t-w_0\|\le L_0(e^{V_t}-1),\qquad L_0=|a_0|+|w_{j,0}|.
+\end{equation}
+Indeed $|m(w)|\le |w_j|/\sqrt D$, so the sum in the first
+inequality grows by a factor at most $1+s_i/\sqrt D$ per step.
+For the second bound sum the increments $s_i|a_i|/\sqrt D$.
+
+There is a positive probability independent of dimension that
+\[
+ 1\le a_0,w_{j,0}\le2,\qquad \E_x\phi'(w_0^\top X/\sqrt D)\ge0.57.
+\]
+Conditional on $w_{j,0}\in[1,2]$ the expectation of the last
+quantity over the remaining weights tends to $\E\phi'(G)$ with
+$G$ standard normal. This is at least
+$\E e^{-G^2}=1/\sqrt3$ because $\cosh z\le e^{z^2/2}$.
+Use $0\le\phi'\le1$. On these rows the expectation stays above
+$0.55$, also when the current $w_j$ is interpolated to zero.
+Indeed changing the weights by $v$ changes it by at most
+$2\|v\|/\sqrt D$, and~\eqref{eq:upper} bounds all the required
+changes by $O(D^{0.49})$.
+Thus $m(w_t)\ge 0.55 w_{j,t}/\sqrt D$ and
+$\partial_j m(w_t)\ge0.55/\sqrt D$ while the two coordinates
+are positive. The updates preserve positivity and their minimum
+grows by a factor at least $1+0.55s_t/\sqrt D$. In particular
+\[
+ \min(a_t,w_{j,t})\ge e^{0.54 V_t}
+\]
+as long as $s_i\le1/4$, by the logarithm bound for small increments.
+
+For the mean squared gradient this proves
+\[
+ c e^{1.08 V_t}/D
+ \le M_t:=\E_{z_0}\|\nabla p(z_t)\|^2
+ \le C e^{2V_t}/D.
+\]
+The upper bound uses~\eqref{eq:upper}. Taylor's theorem yields
+\[
+ b_{t+1}-b_t=s_t M_t+O(s_t^2 e^{2V_t}/D^{3/2}).
+\]
+For the remainder, use~\eqref{eq:derivatives} for the Hessian
+on the step, bounded by $C(D^{-1/2}+(|a_t|+1)/D)$, and the
+pointwise squared gradient bound $C L_0^2 e^{2V_t}/D$.
+Then use Gaussian moments and $e^{V_t}\le D^{0.49}$.
+The remainder is $o(s_t M_t)$ uniformly since
+$D^{-1/2}e^{0.92 V_t}=o(1)$.
+
+Starting with $0\le b_t\le\rho$, the step satisfies $0\le s_t\le1/4$.
+For large $D$, its increment in $b_t$ is nonnegative and at most
+$(\rho-b_t)/2$ by the upper bound on $M_t$. The lower bound,
+summed using $V_{t+1}-V_t=s_t/\sqrt D$, gives
+\[
+ b_t\ge c'\big(e^{1.08 V_t}-1\big)/\sqrt D .
+\]
+For example use the mean value theorem on each exponential increment,
+whose exponent change is $O(D^{-1/2})$. This includes a possible
+first step crossing $0.49\log D$. Such a crossing is impossible,
+since $1.08\cdot0.49>1/2$ and $b_t\le1$. This closes the induction
+and gives
+\begin{equation}\label{eq:normbudget}
+ \sum_t s_t\le0.49\sqrt D\log D,\qquad
+ b_{t+1}-b_t\ge c\,s_t/D .
+\end{equation}
+
+This is a moving reference network. For instance at
+$U_t\ge C_\rho\sqrt D\log D$ its score coefficient is at least
+$\rho/2$ by monotonicity and~\eqref{eq:normbudget}. The upper bound
+$|b_t|\le C e^{2V_t}/\sqrt D$ forces
+$V_t\ge(\log D)/4-O_\rho(1)$. On the positive-probability set
+above both $a_t$ and $w_{j,t}$ have grown by at least a power of
+the dimension.
+
+\subsection{Physical coordinates}
+
+We prove that $\sum s_t$ is bounded by an absolute constant.
+Fix a large trial budget $B$, and consider a prefix with
+$0\le b_t\le\rho$ and $\sum_{i<t}s_i\le B$.
+We have $|a_t|\le |a_0|+B$ and $\|\nabla m\|\le1$.
+The quantity $M_t=\E\|\nabla p(z_t)\|^2$ is at most $C_B$.
+
+To bound it below, take the positive-probability group
+$1\le a_0\le2$, $w_{j,0}\ge0$, $\|w_0\|\le3$.
+Its probability is bounded below uniformly by symmetry and the
+second moment. Initially $m\ge0$ by monotonicity in $w_j$.
+Choose $\eta_0$ so $\eta_0(2+B)$ is sufficiently small.
+Then along these rows $m$ and $a$ stay nondecreasing. The hidden
+step is ascent on $m$ of step size $s_t a_t$, and the global
+Hessian bound for $m$ gives
+\[
+ m(w_{t+1})-m(w_t)\ge \tfrac12 s_t a_t\|\nabla m(w_t)\|^2.
+\]
+While $\sum_{i<t}s_i\le1$, we have $\|w_t\|\le6$ and hence
+$\partial_j m=\E_x\phi'(w_t^\top X)\ge c_1>0$ by the second
+moment of $w_t^\top X$ and positivity of $\phi'$ on $[-12,12]$.
+After crossing this first unit of cumulative ascent, $m$ itself
+is bounded below by a positive numerical constant by summing
+the preceding estimate. Thus $M_t$ has a positive lower bound
+$c_2$ independent of $B$ throughout.
+
+Now $b_{t+1}-b_t=s_t M_t+O_B(s_t^2)$ by~\eqref{eq:derivatives}
+and Gaussian moments. Choose $B>3/c_2$, then $\eta_0$ small
+enough that the increment lies between $c_2 s_t/2$ and
+$(\rho-b_t)/2$. This closes the induction since a first crossing
+of $B$ would force $b_{t+1}>1$. Thus
+\begin{equation}\label{eq:physbudget}
+ \sum_t s_t\le B,\qquad b_{t+1}-b_t\ge c_2 s_t/2 .
+\end{equation}
+We can decrease $\eta_0$ further without changing this budget.
+
+Together these results imply the coefficient bounds in
+Theorem~\ref{thm:main}. Indeed $b_t$ is nondecreasing, so
+$(\rho-b_t) U_t\le\sum_{i<t}s_i$. Also each step reduces the
+residual by a factor at most $1-c\eta_t/D$. Iteration proves
+the lower bound on $b_t$.

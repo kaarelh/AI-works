@@ -1,0 +1,144 @@
+\section{Stability under training on the full target}
+\label{sec:stability}
+
+We now compare the two tasks. The moving reference path is needed
+even if the final test error stays large. A general bound on the
+Lipschitz constant of the gradient iterated polynomially many times
+would be inadequate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the events in Lemma~\ref{lem:uniform} with an exponent $M$
+sufficiently large relative to $A,P$, to be chosen at the end.
+Fix any schedule and the corresponding reference increments
+$s_t=\eta_t(\rho-b_t)$. For good rows $i\in I$ write
+\[
+ e_{i,t}=z_{i,t}-z_{i,t}^\circ,\qquad
+ E_t^2=\av{\ind_{i\in I}\|e_{i,t}\|^2},\qquad
+ B_t=\max_{i\in I}\|e_{i,t}\| .
+\]
+Use the inner product with normalization $1/m$ on arrays indexed by
+$I$. This gives norm $E_t$ on the displacement array.
+We will maintain $B_t\le d^{-M/4}$ by induction.
+
+\paragraph{Exceptional rows.}
+As long as this bound holds through the preceding steps, the actual
+scores on that prefix are uniformly bounded. Indeed
+$\|F_t^\circ\|_\infty\le1$, the reference average obeys
+\eqref{eq:score}, and a good-row displacement changes the score
+by at most $C D^3 B_t$ in supremum norm, by the pointwise derivative
+bound on the parameter ball. For the other rows use induction
+from $\|F_0\|_\infty\le d^{-M}$. If the previous actual scores are
+bounded by two, the readout increments are at most $3\eta_t$, hence
+$|a_{i,t}|\le |a_{i,0}|+3d^A$. This and~\eqref{eq:bad} bound the
+exceptional contribution of the actual and reference neurons by
+$C(1+d^A)d^{-M}$, proving the bound of two also at the next
+time when $B_t$ is small.
+
+We will also use a bound retaining the elapsed time. The change
+from initialization of any exceptional row, in the actual network
+or in the reference, obeys
+\[
+ \|q_{z_{i,t}}-q_{z_{i,0}}\|_\infty
+    \le C D(1+d^A)^2(1+|a_{i,0}|)^2 U_t .
+\]
+Indeed the parameter increments have norm at most
+$C\eta_t\sqrt D(1+|a_{i,0}|+d^A)$ and one more such factor without
+$\eta_t$ bounds the pointwise score derivative. The same estimate
+holds for the reference, since $s_t\le\eta_t$. By~\eqref{eq:bad}
+the average exceptional change is at most $d^{-M/2}U_t$ for
+large $M$.
+
+\paragraph{A contraction and an integrable perturbation.}
+Let $\mathcal J_t$ send an array $e$ on $I$ to
+\[
+ \mathcal J_t e=\av{\ind_{i\in I}\nabla q_{z_{i,t}^\circ}^\top e_i}
+       \quad\text{in } L^2 .
+\]
+The adjoint sends $u$ to the list $\g_u(z_{i,t}^\circ)$.
+Its norm is bounded by a numerical constant. More precisely,
+\begin{equation}\label{eq:jac}
+ \|\mathcal J_t\|_{\op}^2
+ \le \av{\ind_{i\in I}(1+\sigma^2 |a_{i,t}^\circ|^2)} .
+\end{equation}
+This follows from $\|\phi\|_\infty,\|\phi'\|_\infty\le1$ and
+orthonormality of the entries of $X$.
+In normalized coordinates~\eqref{eq:upper} and the initial moment
+bound make the right side at most $1+O(D^{-0.02})$.
+In physical coordinates it is at most a fixed $C_B$ by the budget
+in~\eqref{eq:physbudget}. Decrease $\eta_0$ if necessary so
+$\eta_0 C_B\le1$. In both cases
+$I-\eta_t\mathcal J_t^*\mathcal J_t$ has operator norm at most one
+on the array space.
+
+Set $\epsilon=d^{-M/2}$. On prefixes satisfying the induction bound,
+Taylor expansion,~\eqref{eq:score} and the exceptional-row bounds
+give
+\[
+ F_t-F_t^\circ=\mathcal J_t e_t+d_t,\qquad
+ \|d_t\|_2\le C\log D\,(\epsilon+B_t^2).
+\]
+Here the Taylor remainder on good rows uses~\eqref{eq:rowbounds},
+which is at most $C\log D$.
+
+In the update of each good row, replacing the empirical gradient
+by its population value at the actual parameters costs
+$O(\epsilon)$ before multiplying by $\eta_t$.
+Indeed apply~\eqref{eq:data} to the label term and every good
+row in the score. The exceptional part of the score times the
+pointwise gradient of a good row is at most
+$C D^3(1+d^A)d^{-M}$ under either law. All good parameters lie
+in the stated balls. Subtract the reference update and expand to
+obtain, with $u_t^\circ=g-F_t^\circ=(\rho-b_t)\chi$,
+\begin{align}
+ e_{t+1}
+ &= (I-\eta_t\mathcal J_t^*\mathcal J_t)e_t+
+      \eta_t\left(\hess_{u_t^\circ}(z_{i,t}^\circ)e_{i,t}
+                         +r_{i,t}\right)_{i\in I},\label{eq:compare}\\
+ \max_{i\in I}\|r_{i,t}\|&\le C(\log D)^2(\epsilon+B_t^2).
+ \nonumber
+\end{align}
+For clarity, the actual population gradient is
+$\g_{h+u_t^\circ}(z_{i,t})-\g_{F_t-F_t^\circ}(z_{i,t})$.
+In the first term the constant and linear contributions from $h$
+are bounded by~\eqref{eq:small}. The reference constant term
+cancels, leaving the displayed Hessian term and a quadratic
+remainder by~\eqref{eq:derivatives}. In the second term freezing
+the row at its reference costs at most
+$C\log D\, B_t\|F_t-F_t^\circ\|_2$, and inserting $\mathcal J_t e_t$
+in place of the score difference gives the contraction and a
+remainder bounded as claimed.
+
+Take array norms in~\eqref{eq:compare} and use $B_t^2\le\epsilon$.
+This gives
+\[
+ E_{t+1}\le (1+s_t L_d) E_t+C\eta_t(\log D)^2\epsilon .
+\]
+Since $\sum_t s_t L_d=O(\log D)$ and $E_0=0$, iteration yields
+$E_t\le D^{C_1}\epsilon U_t$. To recover the bound on individual
+rows, use~\eqref{eq:compare} before taking the array norm.
+Each entry of $\mathcal J_t^*\mathcal J_t e_t$ has norm at most
+$C\log D\,E_t$ by~\eqref{eq:jac} and~\eqref{eq:rowbounds}.
+Consequently
+\[
+ B_{t+1}\le (1+s_t L_d)B_t+
+        C\eta_t(\log D)^2(\epsilon+E_t),\qquad
+ B_t\le D^{C_2}\epsilon U_t .
+\]
+The exponents depend on $A$ and fixed numerical constants, independently
+of $M$. Taking $M$ large proves $B_t\le d^{-M/4}$ also at the next
+step and closes the induction.
+
+\paragraph{The final score.}
+On good rows the mean difference between actual and reference scores
+in $L^2$ is at most $C\log D\, E_t$. The exceptional differences
+are bounded by their changes from the shared initialization.
+By~\eqref{eq:scoregain} and $\sum_{i<t}s_i\le U_t$,
+\[
+ \|F_t-F_0-F_t^\circ\|_2\le D^{C_3}d^{-M/2} U_t .
+\]
+Choosing $M$ larger still and using $U_t\le d^A$ gives the desired
+bound with $\min(U_t,1)$. The other assertions were proved in
+Section~\ref{sec:reference} and~\eqref{eq:score}. The argument uses
+one event for all increment lists and all inputs and therefore
+covers adaptive schedules.
+\end{proof}

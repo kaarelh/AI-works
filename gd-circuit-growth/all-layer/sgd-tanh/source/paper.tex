@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean functions can a wide network learn by stochastic gradient descent?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\G}{\mathcal G}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which Boolean functions can a wide network\\ learn by stochastic gradient descent?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study sign prediction on uniform bits by a two-layer tanh network
+with independent Gaussian initialization. Both layers train for polynomially
+many updates with fresh examples and logistic loss. We allow independent
+label flips and give each example a small random weight. Its relative
+variation can be any inverse power of the dimension.
+
+We give a necessary and sufficient condition for vanishing test error
+at all sufficiently large polynomial widths. It compares correlations
+of the target with a family of functions against relative entropy costs.
+The family uses the response of one Gaussian neuron to prescribed scalar
+inputs. The test can be expensive. The key quantitative step is a coupling
+that costs only a polynomial in training duration, even if individual
+trajectories are unstable.
+
+When the cumulative sampling variance is sufficiently small, a
+target with superpolynomially little Fourier weight at every bounded
+degree cannot be learned. For parities the criterion in this regime is
+exactly bounded degree. Yet features can change substantially. With a
+fixed positive flip rate, a hidden coordinate grows to root mean square
+of order at least $d^{1/4}$ on a signed dictator. The network reaches
+near-optimal logistic risk in $O(\sqrt d\log d)$ units of time. Its
+initial linearization needs order $d$ time for even a fixed improvement.
+This speedup also holds with equal weights on the examples.
+\end{abstract}
+
+\section{The learner and the questions}
+
+Suppose a wide neural network takes many gradient steps on fresh
+data. At each step a labeled example determines a scalar residual.
+Conditional on the sequence of numbers fed to the neurons, each neuron
+can be evolved on its own. There is a catch. In a finite network the
+residuals depend on all the neurons, so conditioning can severely bias
+their initializations. We show how a small amount of randomness in
+the example weights resolves this problem. We then ask what the
+resulting description says about Boolean targets.
+
+\paragraph{Architecture.}
+Write $\mu$ for the uniform measure on $\{-1,1\}^d$. The unknown target
+is $f:\{-1,1\}^d\to\{-1,1\}$. For $X\sim\mu$ we observe a label $Y$
+equal to $f(X)$ except for an independent flip with probability
+$p\in[0,1/2)$. The goal is to predict $f$ on fresh inputs. Put
+\[
+ u_x=(x,1)/(2\sqrt d),\qquad \phi=\tanh,\quad \psi=\phi',
+ \qquad F(x)=b+\frac1m\sum_{i=1}^m a_i\phi(v_i^\top u_x).
+\]
+Initially all coordinates of $(a_i,v_i)_{i=1}^m$ and $\sqrt m\, b$
+are independent standard Gaussians. In physical units the input
+weights and hidden biases have variance $1/(4d)$. The readout uses
+the mean-field normalization.
+
+\paragraph{Updates.}
+Use logistic loss $\ell(y,s)=\log(1+e^{-ys})$. At step $t<T$ take
+$B_t$ fresh independent examples $(X_{tj},Y_{tj})$ with independent
+weights $J_{tj}$ uniform on $[1-\rho,1+\rho]$, $0<\rho\le 1/2$.
+We also discuss equal weights $\rho=0$. Take a simultaneous gradient
+step on $B_t^{-1}\sum_j J_{tj}\ell(Y_{tj},F(X_{tj}))$, with step
+size $m\eta_t$ for the rows $(a_i,v_i)$ and $\eta_t$ for the shared
+bias $b$. In formulas, put
+\begin{equation}\label{eq:forcing}
+ s_{tj}=\frac{\eta_t J_{tj}}{B_t}\,
+ \frac{Y_{tj}}{1+\exp(Y_{tj} F_t(X_{tj}))}.
+\end{equation}
+Writing $u_j=u_{X_{tj}}$, the update of the bias and of each row is
+\begin{equation}\label{eq:step}
+ b'=b+\sum_j s_{tj},\qquad
+ a'=a+\sum_j s_{tj}\phi(v^\top u_j),\qquad
+ v'=v+a\sum_j s_{tj}\psi(v^\top u_j)u_j .
+\end{equation}
+Every trainable coordinate is updated at every step. Equal weighting is
+the usual minibatch SGD. Positive $\rho$ gives the same expected
+gradient. For instance at $\rho=d^{-100}$, the relative weight of any
+example differs from one by at most $d^{-100}$.
+
+We use deterministic schedules with $0<\eta_t\le 1/100$ and
+\[
+ n=\sum_{t<T}B_t,\qquad H=\sum_{t<T}\eta_t,\qquad
+ V=\sum_{t<T}\eta_t^2/B_t .
+\]
+The sample count $n$ is polynomial in $d$. The time $H$ measures the
+total step size and $V$ controls the accumulated sampling variance.
+Small $V$ is compatible with large $H$, either by taking large batches
+or by running single-example SGD with small steps.
+
+\paragraph{Learning criterion.}
+We take $d\to\infty$. A sequence of target families is learned if
+some common schedules give expected test sign error $o(1)$ uniformly
+over those targets and all widths $m\ge d^D$ for some constant $D$.
+This is equivalent to convergence in probability. Ties can be
+resolved in any fixed way. We ask for no margin in the definition.
+The examples and steps are as specified by the schedule. Larger
+width alone cannot supply extra examples or extra updates. At a
+polynomial width the number of arithmetic operations and activation
+evaluations is polynomial. Our conclusions do not assert robustness
+to arbitrary rounding in long unstable trajectories.
+
+\paragraph{Results and limits.}
+Section~\ref{sec:criterion} gives a variational test for this criterion
+even with small batches and large $V$. It uses all the updates and can
+be hard to evaluate. Section~\ref{sec:obstruction} gives a simpler
+Fourier obstruction when $V$ is sufficiently small, and
+Section~\ref{sec:positive} settles the parity class in that case.
+Section~\ref{sec:speed} proves a separation in the time needed to
+reach a given logistic risk. The last comparison concerns time and
+risk, leaving open analogous advantages in sample count or in the time
+needed to predict signs alone.
+
+\input{criterion}
+\input{tracking}
+\input{fourier}
+\input{examples}
+\end{document}

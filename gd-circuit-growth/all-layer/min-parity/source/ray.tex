@@ -1,0 +1,134 @@
+\section{Correlation increases along each selected ray}
+
+For $h_0\ge0$ let
+\[
+ H_{h_0}(t)=\E_{G\sim\N(0,1)}\phi(t+h_0G),\qquad
+ \mathcal G(q,h_0)=\E_Y\chi H_{h_0}(q s^\top Y),\quad s\in\mathcal S .
+\]
+The function $\mathcal G$ does not depend on which $s$ was chosen.
+We need strict monotonicity, since a stationary point at finite $q$
+could prevent the emergence of majority features.
+
+\begin{lemma}\label{lem:ray}
+For every $q>0$, $\partial_q\mathcal G>0$ and
+$\partial_{h_0}\mathcal G<0$ if $h_0>0$. For bounded $h_0$,
+as $q\to\infty$ we have
+\[
+ \mathcal G(q,h_0)\to B,\qquad
+ \frac{\partial_{h_0}\mathcal G}{h_0\,\partial_q\mathcal G}\to-2
+\]
+uniformly, interpreting the quotient at zero by continuity.
+Moreover $\sigma\E\phi^{(k)}(G)>0$.
+\end{lemma}
+\begin{proof}
+We first write $\sech^2 t=\E e^{-\lambda t^2}$ for a positive
+random variable $\lambda$ with all moments finite.
+An elementary derivation uses
+\[
+ p_m(t)=\tfrac12\big((1+t/(2m))^{2m}+(1-t/(2m))^{2m}\big)
+     =\prod_{j=0}^{m-1}\left(1+\frac{t^2}{b_{mj}^2}\right),
+ \qquad b_{mj}=2m\tan\frac{(2j+1)\pi}{4m}.
+\]
+The factorization follows by solving for the imaginary roots
+and matching the constant term. Thus $p_m(t)^{-2}$ is the indicated
+Laplace transform with
+$\lambda_m=\sum_{j<m} E_j/b_{mj}^2$ for independent
+$\mathrm{Gamma}(2,1)$ variables $E_j$.
+Since $b_{mj}\ge(2j+1)\pi/2$ and converges to that value for
+fixed $j$, $\lambda_m$ converges almost surely to
+$\lambda=\sum_{j\ge0}4E_j/((2j+1)\pi)^2$. This has finite moments
+of every order by the triangle inequality in each $L^p$.
+Now $p_m\to\cosh$, giving the claim. Gaussian integration yields
+\[
+ U_{h_0}(x):=H'_{h_0}(\sqrt x)=
+ \E\frac{\exp(-\lambda x/(1+2h_0^2\lambda))}
+             {\sqrt{1+2h_0^2\lambda}}\quad(x\ge0).
+\]
+Every derivative of order $j$ has strict sign $(-1)^j$.
+Expanding $H'_1(t)=U_1(t^2)$ at zero gives
+$\sigma H_1^{(k)}(0)>0$.
+
+Set $x_j=(2j+1)^2$ for $0\le j\le l$, and let $[x_0,\dots,x_l]F$
+denote the divided difference
+$\sum_j F(x_j)/\prod_{i\ne j}(x_j-x_i)$.
+Its sign is that of $F^{(l)}$ when the latter has a strict
+constant sign, by Rolle's theorem applied to interpolation.
+Grouping the terms of $\mathcal G$ by $s^\top Y$, and using
+$\partial_{h_0}H_{h_0}=h_0 H''_{h_0}$, gives
+\begin{align*}
+ \partial_q\mathcal G
+ &=(-1)^l k!\,[x_0,\dots,x_l]\big(x\mapsto U_{h_0}(q^2 x)\big),\\
+ \partial_{h_0}\mathcal G
+ &=2qh_0(-1)^l k!\,[x_0,\dots,x_l]\big(x\mapsto U_{h_0}'(q^2 x)\big).
+\end{align*}
+Indeed the coefficient of $H'_{h_0}(q(2j+1))$ in the first line
+is $2^{1-k}(-1)^j(2j+1)\binom{k}{l-j}$, using
+$\prod_i s_i=\sigma$. This equals
+$(-1)^lk!/\prod_{i\ne j}(x_j-x_i)$. The signs follow.
+
+Finally $H'_{h_0}(q)\sim4e^{-2q+2h_0^2}$ and
+$H''_{h_0}(q)\sim-8e^{-2q+2h_0^2}$ uniformly on bounded $h_0$
+by dominated convergence, using exponential bounds on the
+derivatives and Gaussian exponential moments. The levels
+$|s^\top Y|=1$ therefore dominate both derivatives.
+This proves the quotient limit. The value limit follows from
+bounded convergence and the majority correlation.
+\end{proof}
+
+\paragraph{From the ray to a neighborhood of a majority.}
+Put $d_s=(s,0)$ and write a row as
+\[
+ w=q d_s+z,\qquad z\perp d_s,\qquad
+ q=\ip{w}{d_s}/k .
+\]
+In these coordinates $z$ includes both the differences among the
+signed active weights and all remaining weights.
+
+\begin{lemma}\label{lem:enter}
+Given fixed $Q>0$ and $\delta>0$, each typical row reaches
+$q\ge Q+1$, $\|z\|\le\delta/4$ with positive $a$ bounded above
+and away from zero, by early time $C_{\alpha,Q,\delta}U$.
+\end{lemma}
+\begin{proof}
+Start at the step supplied by Lemma~\ref{lem:escape}. Set
+$v_* = v/\|v\|$ there. Consider the Gaussian version of
+$g$ with $Z$ replaced by a vector of independent standard normals,
+keeping $Y$ on the cube. From the starting point
+$(a,u,v)=(a,\epsilon s,h_0v_*)$ with $h_0=\|v\|$, its correlation
+flow stays in this form with active weights $q s$.
+This follows by permutation symmetry of the signed active
+coordinates and rotational symmetry of the Gaussian coordinates.
+The equations in early time are
+\[
+ \dot a=\mathcal G,\qquad
+ \dot q=(a/k)\partial_q\mathcal G,\qquad
+ \dot h_0=a\partial_{h_0}\mathcal G .
+\]
+Here $a$ stays positive and nondecreasing since
+$\mathcal G(0,h_0)=0$. Also $h_0$ decreases and $q$ increases.
+Every fixed larger $q$ is reached in bounded time uniformly in
+these starting states, by the compact lower bound for
+$\partial_q\mathcal G$ away from $q=0$.
+For large $q$, $d h_0/dq\le-k h_0$ by Lemma~\ref{lem:ray}.
+Consequently one can reach $q\ge Q+2$, $h_0\le\delta/8$ in a
+bounded additional time. The readout stays bounded there since
+$|\dot a|\le1$.
+
+The exact trajectory stays $o(1)$ from this flow on that bounded
+interval. To verify the Gaussian replacement for $g$ and its
+gradient along the reference, condition on $Y$ and test any nuisance
+gradient against a unit vector $p$. Replace the $Z_j$ one at a time.
+For $v=h_0v_*$ the error at coordinate $j$ is bounded by
+$C(|v_j|^3+|p_j||v_j|^2)$: expand the smooth function of the
+projection to second order, or to first order for the term
+multiplying $p_j Z_j$, and use matching first and second moments.
+The remaining projection of $p$ has bounded first absolute moment.
+For the scalar and active derivatives the first term alone suffices.
+The sum is $o(1)$ since $\|v_*\|_\infty=o(1)$. Both correlation
+fields have gradient norm at most one and uniformly bounded Hessian
+by isotropy and bounded derivatives. The initial discrepancy is
+$o(1)$ by Lemma~\ref{lem:escape}. A one-step comparison in
+\eqref{eq:early} therefore multiplies the error by at most
+$1+Ch$ and adds $o(1)h+O(h^2)$ on this fixed interval, proving
+the approximation and the lemma.
+\end{proof}

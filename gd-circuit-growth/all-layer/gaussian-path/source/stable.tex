@@ -1,0 +1,52 @@
+\begin{corollary}[Success persists at longer deadlines]\label{cor:long-success}
+Suppose that for a sequence of targets,
+\[
+ \lim_{S\to\infty}\liminf_{d\to\infty} h_d(S)=1 ,
+\]
+where the subscript records the dimension in \eqref{eq:path}.
+Then the hinge learner attains vanishing test mean squared error
+for every $R\to\infty$, $m\to\infty$, $n/D\to\infty$, with
+the same step and deadline. This includes every fixed rule
+passing the single-path test. The conclusion persists under
+any changes to the labels on a vanishing fraction of inputs.
+\end{corollary}
+\begin{proof}
+Fix $0<\epsilon<1/4$. Choose $S$ so that $h_d(S)\ge1-\epsilon$
+eventually. Orient the rows as in \eqref{eq:rowstep}.
+For $A\in[\epsilon,1/\epsilon]$ follow the comparison in
+Theorem~\ref{thm:main} only up to the first grid time
+$u\ge S/\epsilon$. On this bounded interval the readout stays
+bounded independently of $R$, and the same proof gives expected
+parameter discrepancy $o(1)$ on the covariance event.
+By \eqref{eq:clock}, $s_A(u)\ge S$. Lemma~\ref{lem:proj}
+and the empirical Lipschitz bound therefore give
+$a>0$ and $g_{f,n}(w)\ge1-2\epsilon$ at this step except for
+an $o_{\Pp}(1)$ fraction of the selected rows. Here one averages
+the errors over rows and applies Markov's inequality.
+
+On the covariance event $\|\nabla^2g_{f,n}\|_{\op}\le4$.
+The subsequent hidden updates ascend $g_{f,n}$ with step
+$\Delta a\le2\eta$ for large $D$. As long as $a>0$ this cannot
+decrease the empirical correlation, by Taylor's inequality.
+Hence $a$ stays positive, and $a_T/R\ge1-2\epsilon-o(1)$ on
+these rows.
+
+Uniformly in $w$, $|g_{f,n}(w)-g_f(w)|=o_{\Pp}(1)$.
+Indeed $\phi(w^\top X)$ averages affine threshold rules.
+Multiplication by $f$ preserves their pattern count on any
+sample. On $2n$ points this count is at most
+$(2en/(D+1))^{D+1}$ by the halfspace growth bound. Symmetrizing
+with an independent sample and taking the expected maximum of
+the resulting signed sums bounds the expected uniform discrepancy
+by $C\sqrt{(D+1)\log(2en/(D+1))/n}=o(1)$.
+The omitted rows contribute at most their fraction plus
+$\av{A_i}/R$ to the absolute score. Send $\epsilon$ to zero
+after taking the large-dimension limit. The final correlation
+tends to one in probability, proving the claim.
+
+Finally, changing the labels on a set of probability $o(1)$
+changes $H$ and $\nabla H$ by $o(1)$ uniformly by Cauchy--Schwarz
+and isotropy of $Z$. The paths stay $o(1)$ apart on each fixed
+time interval by the bounded Hessian. Thus the hypothesis is
+preserved.
+\end{proof}

@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning majority by ordinary gradient descent in wide tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\av}{\mathop{\mathrm{av}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning majority by ordinary gradient descent\\in wide tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study a two-layer tanh network with the usual $1/N$ mean-field
+normalization, independent centered Gaussian parameters and simultaneous
+full-batch updates of every parameter. On uniform bits, squared-loss
+training learns the \emph{values} of three-bit majority to vanishing
+test error. The tangent model still has mean squared error at least
+$1/4-o(1)$ at the same time. The proof uses a group of neurons in
+the Gaussian tails that must stay near saturation if the residual
+fails to decay.
+
+With hinge loss, the same network learns every signed majority of an
+odd number of bits and every sequence of regular homogeneous
+halfspaces to vanishing test hinge loss. Both results allow a
+vanishing fraction of arbitrary label changes. They hold whenever
+width tends to infinity and the number of examples divided by
+dimension tends to infinity, with a common schedule requiring only
+polylogarithmically many steps. In particular, fixed accuracy needs
+only linearly many examples with constants that may be large.
+\end{abstract}
+
+\section{Learning a nonlinear part of a simple rule}
+
+The majority of three independent signs has an affine approximation
+that gets every sign right. Yet the best affine approximation has mean
+squared error $1/4$. Can ordinary gradient descent at high width learn
+the remaining cubic term? This is a question about fitting real
+values even though the labels are Boolean. We answer it positively
+under squared loss. With a margin-based objective we obtain a different
+guarantee on a larger class of targets, including majorities of growing
+size. We keep the network and training schedule identical for the two
+losses.
+
+\paragraph{Setup.}
+Write $D=d+1$ and $X=(x,1)$ for a uniform $x\in\{-1,1\}^d$.
+The score, activation and row parameters are
+\[
+ F(x)=\frac1N\sum_{i=1}^N q_{\theta_i}(X),\qquad
+ q_\theta(X)=a\phi(w^\top X),\qquad \phi=\tanh,\quad \theta=(a,w).
+\]
+All parameters are independent at initialization, with
+$a\sim\N(0,1)$ and $w_j\sim\N(0,1/D)$, including the weight on
+the constant coordinate. For a label $y=f(x)\in\{-1,1\}$ we use
+one of two losses and the corresponding negative derivatives
+in the score:
+\[
+\begin{array}{@{}lll@{}}
+ \toprule
+ &\ell(y,u)&r(y,u)\\
+ \midrule
+ \text{square}&(y-u)^2/2&y-u\\
+ \text{hinge}&(1-yu)_+&y\ind_{\{yu<1\}}\\
+ \bottomrule
+\end{array}
+\]
+At the hinge corner use the indicated subgradient. On one sample of
+$n$ independent labeled inputs every update is
+\begin{equation}\label{eq:update}
+ \theta_i^+=\theta_i+\eta\,\E_n
+       [r(f(x),F(x))\nabla q_{\theta_i}(X)] .
+\end{equation}
+Here $\E_n$ means sample average. This is ordinary gradient or
+subgradient descent with optimizer step $N\eta$ on all parameters.
+There is no output rescaling, feature selection step or readout
+refitting phase.
+
+Let $M=\min(D,N,n/D)$ tend to infinity at any rate. For a common
+choice of schedule set
+\begin{equation}\label{eq:schedule}
+ L=\log(3+M),\qquad \eta=L^{-20},\qquad
+ T=\log L,\qquad K=\lfloor T/\eta\rfloor .
+\end{equation}
+Time means the number of updates times $\eta$. The powers are
+convenient for the proof, with no claim of optimality.
+
+\begin{theorem}[Squared loss]\label{thm:square}
+Let $f$ agree except on $o(1)$ of the cube with a signed majority
+of three distinct entries of $X$. The entries may be chosen and
+negated arbitrarily and may include the constant coordinate.
+For~\eqref{eq:update} with square loss and~\eqref{eq:schedule},
+\[
+ \E_x(F_K(x)-f(x))^2=o(1)
+\]
+in probability over the sample and initialization. In the tangent
+model, formed by replacing each row by its affine Taylor polynomial
+in the parameters at initialization, the same training has mean
+squared test error at least $1/4-o(1)$ in probability. This last
+bound holds throughout any prescribed time interval of length
+$o(D^2)$.
+\end{theorem}
+
+For example, including the constant coordinate gives both AND and
+OR of two bits in sign notation. When all three entries are random,
+majority is $(x_1+x_2+x_3-x_1x_2x_3)/2$ after relabeling.
+It is the last term that gives the tangent obstruction.
+
+\begin{theorem}[Hinge loss]\label{thm:hinge}
+Let $f$ agree except on $o(1)$ of the cube with one of the following
+rules, allowed to depend on dimension:
+\begin{enumerate}
+ \item a signed majority of any odd number of distinct entries of $X$,
+ \item $\sgn(e^\top X)$ with $\|e\|=1$ and $\max_j|e_j|=o(1)$.
+\end{enumerate}
+Ties in the second rule may be resolved arbitrarily. Under hinge
+training with~\eqref{eq:schedule},
+\[
+ \E_x(1-f(x)F_K(x))_+=o(1)
+\]
+in probability. Thus sign error tends to zero, as does the mean
+squared error of the score clipped to $[-1,1]$.
+\end{theorem}
+
+These statements are uniform in the relative growth rates of $N,n,D$.
+The learner needs neither the relevant coordinates nor a rate for
+the vanishing perturbation. The hinge conclusion concerns unit
+margin. It allows overshooting, so it does not give vanishing
+unclipped squared error. The condition on $e$ includes the coefficient
+on the constant coordinate and thus only allows negligible offsets
+in the regular case.
+
+\paragraph{Proof strategy.}
+For each task a scalar projection of the input carries the signal.
+The limiting dynamics tracks three numbers per neuron, namely the
+readout, its alignment with this projection and the scale of the
+remaining input weights. The square-loss argument exploits
+positivity of a two-by-two tangent matrix and the behavior of
+initially large readouts. The hinge argument instead uses
+monotonicity on the active margins. We compare the finite training
+trajectory on compact time intervals and then control the possible
+increase in empirical loss up to the terminal step. The last argument
+uses the Moreau envelope to handle the hinge corner.
+
+\paragraph{Related work.}
+The role of successive features in learning sparse rules has been
+studied through the merged-staircase and leap frameworks
+\cite{msp,leap}. In particular three-bit majority has informative
+singletons. Our focus is a particular unmodified, fully coupled
+training rule and a shared sample. The sample guarantee is
+asymptotic, and its constants can be much larger than the near-linear
+bounds available for XOR with other activations and objectives
+\cite{glasgow}.
+
+\input{flow}
+\input{square}
+\input{hinge}
+\input{coupling}
+\input{finish}
+\begin{thebibliography}{9}
+\bibitem{msp}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{The merged-staircase property: a necessary and nearly sufficient
+condition for SGD learning of sparse functions on two-layer neural
+networks}. \href{https://arxiv.org/abs/2202.08658}{arXiv:2202.08658}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\bibitem{glasgow}
+M.~Glasgow.
+\emph{SGD finds then tunes features in two-layer neural networks with
+near-optimal sample complexity: a case study in the XOR problem}.
+\href{https://arxiv.org/abs/2309.15111}{arXiv:2309.15111}.
+\end{thebibliography}
+\end{document}

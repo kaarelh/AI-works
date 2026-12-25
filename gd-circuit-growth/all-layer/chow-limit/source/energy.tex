@@ -1,0 +1,139 @@
+\section{How alignment survives the coupled part of training}
+
+This argument uses only bounded activations and derivatives and
+the sample covariance bound. Let $R$ be sufficiently large, with no restriction relative to $D$.
+Use \eqref{eq:time}, with time increment $\Delta=\beta/R^2$.
+Use
+$L=\|r\|_n^2/2$. When $p>0$ define
+\[
+ u=f F/p,\qquad A=1-\E_n u,\qquad Q=\E_n(1-u)^2,\qquad
+ V=L-\tfrac12(1-p)^2 .
+\]
+Here $|u|\le1$, so $0\le Q\le 2A$. Expanding the square gives
+\begin{equation}\label{eq:V}
+ V=p(1-p)A+\tfrac12 p^2 Q .
+\end{equation}
+In particular, while $p<1$, $V$ is nonnegative and controls
+$A$ away from both endpoints. We will show that the quantity
+\[
+ W=V(1-p)/p
+\]
+cannot appreciably increase while the network is well aligned.
+
+\begin{lemma}[Two estimates for one step]\label{lem:energy}
+Suppose \eqref{eq:tail} holds and
+$\|\E_n XX^\top\|_{\op}\le 2$. Along the unstopped run, $L\le2$
+for all sufficiently large $R$. Put
+$H_i=\langle r,\phi_{w_i}\rangle_n$, $J_i=\E_n rX\phi'(w_i^\top X)$.
+For $p>0$ set $P=\overline{b_iH_i}/p$. At every step,
+\begin{align}
+ L^+&\le L-\Delta\,\overline{H_i^2}+C\Delta^2,
+       \qquad \overline{H_i^2}\ge P^2,\label{eq:descent}\\
+ P&=1-p-(1-2p)A-pQ\ge1-p-A,\label{eq:P}\\
+ \Delta P&\le p^+-p\le\Delta P+2\Delta^2/p .
+ \label{eq:norm}
+\end{align}
+\end{lemma}
+\begin{proof}
+Use induction with $L\le2$ up to the current step. Then $|H_i|\le2$,
+$\|J_i\|\le 2\sqrt2$, and
+$|b_i|\le |a_i(0)|/R+2(S+1)$. Call rows with initial
+$|a_i(0)|\le R$ ordinary and put $B=4(1+S)$. Then $|b_i|\le B$
+on ordinary rows, $p\le B$ and $\|r\|_\infty\le1+B$.
+The other rows have average absolute $b_i$ at most $C R^{-12}$,
+with denominator $m$, by \eqref{eq:tail}. This truncation is
+only in the estimates.
+
+The updates are $b_i^+=b_i+\Delta H_i$ and
+$w_i^+=w_i+\beta b_i J_i$. Write $\delta_i=\phi_{w_i^+}-\phi_{w_i}$.
+The exact prediction change is
+\[
+ dF=F^+-F=\Delta\overline{H_i\phi_{w_i}}
+                    +\overline{b_i\delta_i}+\Delta\overline{H_i\delta_i}.
+\]
+Put $Z=\overline{b_i^2\|J_i\|^2\mathbf 1_{\rm ordinary}}$.
+By the empirical covariance bound,
+$\|\delta_i\|_n\le\sqrt2\beta |b_i|\|J_i\|$.
+On exceptional rows simply use $|\delta_i|\le2$.
+Hence $\|dF\|_n\le 2\Delta+2\beta(B+2\Delta)\sqrt Z+C R^{-12}$.
+Testing against the residual instead, on ordinary rows we have
+\[
+ \big|\langle r,b_i\delta_i\rangle_n-\beta b_i^2\|J_i\|^2\big|
+ \le 2(1+B)B\beta^2 b_i^2\|J_i\|^2
+\]
+by $|\phi''|\le2$ and the covariance bound. The last term of $dF$
+costs at most $6\Delta\beta\sqrt Z+C R^{-12}$ in this inner product.
+Expanding the loss gives
+\[
+ L^+-L\le-\Delta\overline{H_i^2}-\beta Z+
+ 100\beta^2 B^2 Z+6\Delta\beta\sqrt Z+C\Delta^2+C R^{-12}.
+\]
+Use $100\beta B^2\le1/4$, Young's inequality and $R^{-12}\le\Delta^2$
+for large $R$. This proves the descent estimate. The initial
+loss is below one and the total possible increase is at most
+$C(S+1)\Delta=o(1)$, closing the induction.
+Cauchy--Schwarz gives the second part of \eqref{eq:descent}.
+Since $P=\E_n u(1-pu)$, \eqref{eq:P} follows from $Q\le2A$.
+The norm bounds follow from
+$(p^+)^2=p^2+2p\Delta P+\Delta^2\overline{H_i^2}$,
+convexity of the norm and concavity of the square root.
+\end{proof}
+
+\begin{proposition}\label{prop:finish}
+Under the hypotheses of Lemma~\ref{lem:energy}, suppose the norm
+has not yet triggered stopping and, before half the time limit,
+$1/(2R)\le p\le1/2$ and $A\le\xi$. For $0<\rho<1/4$, if
+\begin{equation}\label{eq:slack}
+ \xi\le\rho^3/8,\qquad R\ge C\rho^{-5} ,
+\end{equation}
+with a large enough numerical $C$, both the stopped and unstopped
+learners finish with training squared error at most $4\rho^2$.
+\end{proposition}
+\begin{proof}
+Initially $W\le A\le\xi$ by \eqref{eq:V}.
+While $p<1-\rho$ and $W\le\rho^3/2$, we have
+$A\le W/(1-p)^2\le\rho/2$, so $P\ge\rho/2$.
+Write $b=1-p$ in this calculation and $l=p^+-p$.
+Then $\Delta P\le l\le2\Delta$ by the norm update and the
+triangle inequality. Using \eqref{eq:descent}--\eqref{eq:norm},
+\begin{align*}
+ V^+-V&\le-\Delta P^2+b l+C\Delta^2\\
+ &\le l A+C\Delta^2/p
+ \le l V/(p b)+C\Delta^2/p.
+\end{align*}
+For the second line use $b-P\le A$ and
+$l-\Delta P\le2\Delta^2/p$. Now
+\[
+ W^+-W=(V^+-V)\frac{b-l}{p+l}
+                       -\frac{l V}{p(p+l)}
+ \le C\Delta^2/p^2,
+\]
+since $b-l\ge0$ and the term involving $V$ cancels or is negative.
+In fact $A\le(1-p)/2$ here, so
+$1-p^+\le(1-\Delta/2)(1-p)$. Thus in time at most
+$2\log(1/\rho)+\Delta$ the readout reaches $p\ge1-\rho$,
+as long as the bound on $W$ persists. This is within the remaining
+budget by \eqref{eq:slack}. Sum the errors using $l\ge\Delta\rho/2$
+and monotonicity of $p$:
+\[
+ \sum\Delta^2/p^2\le C\Delta R/\rho .
+\]
+Indeed integrate $1/x^2$ over successive intervals $[p,p+l]$,
+since $l\le2\Delta\ll p$. The last bound is at most
+$C'/(R\rho)$. Thus \eqref{eq:slack} with a large enough constant
+closes the induction with $W\le\rho^3/4$. On crossing, $1-p$ is between
+$\rho-2\Delta$ and $\rho$, so $V=Wp/(1-p)\le\rho^2/2$
+and $L\le\rho^2$. The remaining increase is at most $C(S+1)\Delta\le\rho^2$.
+This proves the claim, including any subsequent stopping at $p\ge1$.
+\end{proof}
+
+\paragraph{Completion of the proof of Theorem~\ref{thm:main}.}
+Take any fixed small $\rho$, choose $\xi<\rho^3/8$, and use
+Lemma~\ref{lem:alignment} and Proposition~\ref{prop:finish}.
+The initial segment ends in time $O(1/R)$ in the $\Delta$ units.
+The final training error tends to zero in probability by taking
+$\rho$ arbitrarily small. For the stopped run $p\le1+2\Delta$,
+and for the unrestricted run $p=O(D)$. The uniform sample estimate
+with $\zeta=D^{-3}$ gives the same vanishing test error in both
+cases. The initial alignment time can depend on the proof tolerance.
+The schedule and training budget do not.

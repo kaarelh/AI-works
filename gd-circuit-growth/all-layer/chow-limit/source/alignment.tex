@@ -1,0 +1,159 @@
+\section{Alignment at small output scale}
+
+Use $\langle\cdot,\cdot\rangle_n$ for the training inner product
+and an overline for the average over particles. For a row $w$ put
+$\phi_w(X)=\phi(w^\top X)$ and
+$g(w)=\E f\phi_w$. Let $g_n$ be the empirical version.
+With $r=f-F$ a simultaneous update reads
+\begin{align}
+ a_i^+&=a_i+\tfrac{\beta}{R}\langle r,\phi_{w_i}\rangle_n,
+ \nonumber\\
+ w_i^+&=w_i+\tfrac{\beta}{R}a_i
+               \E_n[r X\phi'(w_i^\top X)].
+ \label{eq:update}
+\end{align}
+Our first time variable is $\tau=t\beta/R$. On fixed intervals
+of this time, the prediction is small and each particle approximately
+follows
+\begin{equation}\label{eq:early}
+ \dot a=g(w),\qquad \dot w=a\nabla g(w).
+\end{equation}
+
+\paragraph{A single sample.}
+We record elementary uniform estimates. At any inverse-polynomial
+tolerance $\zeta$ and failure probability $\delta$, sample size
+polynomial in $D,1/\zeta,\log(2/\delta)$ suffices to make
+\begin{align*}
+ \sup_w\big(|g_n(w)-g(w)|+\|\nabla g_n(w)-\nabla g(w)\|\big)
+   &\le\zeta,\\
+ \sup_{w,v}|(\E_n-\E)\phi_w\phi_v|&\le\zeta,\qquad
+ \|\E_n XX^\top\|_{\op}\le 2 .
+\end{align*}
+Indeed there are at most $(2^D+1)^{D+1}$ halfspace sign patterns on
+the cube by the hyperplane arrangement bound, including ties by
+perturbing the offset. A tanh is an average of such signs over a
+random offset with CDF $(1+\tanh)/2$, and $\phi'=1-\phi^2$.
+Apply Hoeffding and a union bound to signs and pairwise products,
+multiplied when needed by $f$ or $fX_j$, to accuracy
+$\zeta/(4\sqrt D)$. For the covariance use entrywise precision
+$1/D$. In particular, the difference of training and test squared
+error is at most $(2p+p^2)\zeta$ by expansion. All these estimates
+hold on the reused sample under arbitrary adaptive choices of weights.
+We use $\zeta=D^{-3}$ for the asymptotic result.
+
+\begin{lemma}[Gaussian comparison]\label{lem:gauss}
+Suppose condition 2 holds with unit normal $e$. For $w$ of bounded
+norm and $\|w\|_\infty=o(1)$, both $g(w)$ and its gradient differ
+by $o(1)$ in absolute value and Euclidean norm respectively from
+those of
+\[
+ g_G(w)=\E_{Z\sim\mathcal N(0,I_D)}
+           \sg(e^\top Z)\phi(w^\top Z).
+\]
+The errors are uniform given the upper bounds on the norms, maximum
+coordinates and label disagreement.
+\end{lemma}
+\begin{proof}
+Replacing $f$ by the halfspace costs $o(1)$ in both quantities,
+using Cauchy--Schwarz with a unit projection of $X$ for the gradient.
+Smooth the sign on $[-s,s]$ using a bounded smooth function agreeing
+with it elsewhere. The resulting error is bounded by a constant
+times the square root of the probability of that interval, also
+for Gaussian inputs. The regularity assumption and the central
+limit theorem allow this to be made arbitrarily small.
+
+For fixed $s$, replace the coordinates one by one by standard
+Gaussians. For the gradient test against any unit vector $v$.
+Each expectation now involves a smooth function of two projections
+with bounded derivatives through order three, multiplied in the
+gradient case by $v^\top X$. Write $l_j=|e_j|+|w_j|$. At the $j$th
+replacement, Taylor expansion about zero in that coordinate costs
+at most $C_s(l_j^3+|v_j|l_j^2)$. For the part of the last projection
+excluding coordinate $j$, use the second-order expansion and
+bounded first absolute moment of that part. For its term involving
+coordinate $j$, use the first-order expansion. The first two
+moments match and third absolute moments are bounded. Summation
+gives $o(1)$ for fixed $s$ by Cauchy--Schwarz. Send $s$ to zero.
+\end{proof}
+
+\paragraph{The two Gaussian coordinates.}
+Orient each initial pair by multiplying both parameters by
+$\sg a_i(0)$. The predictions are the same and the updates respect
+this change of coordinates. A typical initial row has norm tending
+to one, projection on $e$ tending to zero, and maximum coordinate
+tending to zero in probability. Let $v$ be its normalized component
+perpendicular to $e$. Compare to the Gaussian version of
+\eqref{eq:early} starting at $(a,w)=(|a_i(0)|,v)$.
+By symmetry $w=q e+l v$ throughout. Writing $G,H$ for independent
+standard normals, the correlation in these coordinates is
+\[
+ \mathcal G(q,l)=\E\phi(q|G|+lH),\qquad
+ \dot q=a\partial_q\mathcal G,\quad
+ \dot l=a\partial_l\mathcal G,\quad \dot a=\mathcal G .
+\]
+For $q\ge0$ this correlation is nonnegative,
+$\partial_q\mathcal G>0$, and $\partial_l\mathcal G\le0$ for
+$l\ge0$. For the last assertion pair $H$ with $-H$ and use that
+$\phi'$ is even and decreasing on the positive axis.
+Thus $0\le l\le1$, $a$ is nondecreasing and $q$ tends to infinity
+for positive initial readout, since the $q$ derivative of the
+correlation is bounded below on compact rectangles.
+Dominated convergence gives $\mathcal G\to1$ and $a/\tau\to1$.
+These statements are uniform for the initial readout in any fixed
+interval $[u,U]\subset(0,\infty)$, by the same rectangle argument.
+
+\begin{lemma}[Alignment before the output grows]\label{lem:alignment}
+For every $\xi>0$ there is a fixed $\tau_0\ge1$ such that, after
+$\lfloor\tau_0 R/\beta\rfloor$ steps, with probability tending to
+one uniformly for $m,n\ge D^K$,
+\begin{equation}\label{eq:aligned}
+  \frac1{2R}\le p\le \frac{2\tau_0}{R},
+ \qquad
+ 1-\langle f,F/p\rangle_n\le\xi .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take the uniform sample event and the initial event
+\begin{equation}\label{eq:tail}
+ \overline{a_i(0)^2}\le4,\qquad
+ \overline{(1+a_i(0)^2)\mathbf 1_{\{|a_i(0)|>R\}}}\le R^{-14}.
+\end{equation}
+They hold with probability tending to one by the law of large
+numbers and the Gaussian tail bound followed by Markov's inequality. At any fixed $\tau_0$,
+$\sqrt{\overline{a_i^2}}$ on this interval is at most
+$(2+\tau_0)e^{\tau_0/R}$ by \eqref{eq:update} and
+$\|F\|_\infty\le p$. Thus $F=o(1)$ uniformly and every readout
+has magnitude at most $|a_i(0)|+2\tau_0$ for large $D$.
+
+On the fixed compact range of initial readouts just described,
+the empirical trajectory is within $o(1)$ of the Gaussian one
+through $\tau_0$ for all rows with typical starting weights.
+For explicit typicality require initial norm within $D^{-1/4}$
+of one, initial projection at most $D^{-1/4}$ in magnitude and
+maximum coordinate at most $D^{-1/4}$. The initial discrepancy
+from $v$ is $O(D^{-1/4})$. The Gaussian reference remains a bounded
+combination of $e,v$ and so is covered by Lemma~\ref{lem:gauss}.
+The vector field along it differs by $o(1)$ from the empirical
+one with current residual, by the uniform estimates and the
+covariance bound for the term involving $F$.
+The fields of $g_n$ have gradient bounded by $\sqrt2$ and Hessian
+norm at most four by the same covariance bound. Thus the row error
+after one step of length $h=\beta/R$ is at most
+$(1+Ch)$ times its previous value plus $o(1)h+Ch^2$ by Taylor
+expansion of the reference solution. The constants can depend
+on $U,\tau_0$. Iteration proves the claim.
+
+For clarity, first exclude initial readouts outside $[u,U]$ so
+their expected contribution to $(|a_i(0)|+2)^2$ is as small as
+desired. Then choose $\tau_0$ sufficiently large that on this
+interval $a/\tau_0$ and the final correlation are uniformly close
+to one in the Gaussian comparison. The excluded rows and atypical
+weights make arbitrarily small contributions to the empirical
+second moment of $a_i/\tau_0$, since
+$|a_i|/\tau_0\le |a_i(0)|+2$ and the initial rows are IID.
+Thus $\sqrt{\overline{a_i^2}}/\tau_0$ and
+$\overline{a_i g_n(w_i)}/\tau_0$ can both be made arbitrarily
+close to one with probability tending to one. This yields
+\eqref{eq:aligned}. Up to this time $p=o(1)$, so stopping has
+not occurred.
+\end{proof}

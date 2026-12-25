@@ -1,0 +1,164 @@
+\section{A Fourier obstruction}\label{sec:obstruction}
+
+Let $\chi_I(x)=\prod_{i\in I}x_i$, let
+$\widehat f(I)=\ip{f}{\chi_I}$, and let $\Pi_{\le r}$ project
+onto the span of the $\chi_I$ with $|I|\le r$. Say a target
+sequence has negligible bounded-degree weight if for every fixed
+$r,A$,
+\begin{equation}\label{eq:negligible}
+ \|\Pi_{\le r} f\|_2^2=o(d^{-A}).
+\end{equation}
+This includes parity on any growing number of bits, no matter how
+slowly that number grows.
+
+\begin{theorem}[Small sampling variance]\label{thm:obstruct}
+For each fixed $h\ge1$ there is $M(h)$ such that if
+$H\le d^h$, $V\le d^{-M(h)}$ and $\rho\ge d^{-C}$ for fixed $C$,
+no target sequence satisfying~\eqref{eq:negligible} is learned in
+the sense of Section~1. In fact, for any proposed polynomial
+width threshold there are polynomial widths above that threshold
+with expected sign error bounded away from zero.
+\end{theorem}
+
+The obstacle is stronger than a small initial alignment. A training
+trajectory near its starting point can mix many rows according to
+the labels. We show that all such mixtures have low-degree
+approximations even at inverse-polynomial precision. A separate
+argument is needed to pass from this fact to signs.
+
+\begin{lemma}[Gaussian averaging]\label{lem:kernel}
+For a bounded function $g$ let
+$B_g c(x)=\E_v c(v)g(v^\top u_x)$ for $v$ standard Gaussian.
+For every fixed positive integer $r$,
+\[
+ \|(I-\Pi_{\le r-1})B_g\|_{\op}^2\le C_r\|g\|_\infty^2 d^{-r/2}
+\]
+as an operator from Gaussian $L^2$ to $L^2(\mu)$.
+For $g=\phi$ and every fixed $k$, all eigenvalues of
+$B_\phi B_\phi^*$ in degrees at most $k$ are bounded below
+by an inverse polynomial.
+\end{lemma}
+
+\begin{proof}
+Put $\sigma_d^2=(d+1)/(4d)$ and expand
+$g(\sigma_d z)$ in orthonormal Hermite polynomials with
+coefficients $b_j$. The Gaussian covariance identity gives
+\[
+ B_g B_g^*(x,y)=\sum_{j\ge0} b_j^2
+       \left(\frac{1+x^\top y}{d+1}\right)^j .
+\]
+Indeed, for standard Gaussian variables of correlation $r'$,
+the product expectation of normalized Hermite polynomials of degrees
+$i,j$ is $\ind_{\{i=j\}}(r')^j$, by comparing coefficients in
+the Gaussian moment generating function. This kernel is diagonal
+in the Walsh basis. Its eigenvalue on $\chi_I$ is
+$\sum_j b_j^2 \E_X \chi_I(X) ((1+\sum_i X_i)/(d+1))^j$.
+For $|I|\ge r$, terms with $j<r$ vanish and each remaining
+expectation has absolute value at most
+$\E |(1+\sum_i X_i)/(d+1)|^r\le C_r d^{-r/2}$ by the
+sub-Gaussian bound on a sum of independent signs. This proves the
+upper bound by Parseval. For the lower bound, $\tanh(z/2)$ is not
+a polynomial, so some Hermite coefficient of degree $j\ge k$ is
+nonzero. The corresponding $b_j$ stays bounded away from zero
+by dominated convergence. Every Walsh coefficient of
+$(1+\sum_i X_i)^j$ is nonnegative, and those of degree at most
+$k$ are at least one by expanding the product, using the constant
+in any surplus factors.
+\end{proof}
+
+\begin{lemma}[A neighborhood of the initial rows]\label{lem:near}
+Suppose~\eqref{eq:negligible} holds. For any fixed $K$,
+except on a set of initial rows of Gaussian mass at most $d^{-K}$,
+we have $|a_0|\le\log d$ and
+\[
+ \sup_{\|\theta-\theta_0\|\le1}\|\Phi_f(\theta)\|\le d^{-K}.
+\]
+Independently of~\eqref{eq:negligible}, consider scores
+\[
+ U(x)=b+\E_z a(z)\phi((v_0+\Delta v(z))^\top u_x),
+ \qquad |a(z)|\le d^c,\quad \|\Delta v(z)\|\le1
+\]
+with $z=(a_0,v_0)$ standard Gaussian. For every fixed $c,J$
+there is a fixed degree $r$ such that
+$\|(I-\Pi_{\le r})U\|_2\le d^{-J}$ uniformly in the choice of
+measurable row perturbations.
+\end{lemma}
+
+\begin{proof}
+All fixed derivatives of $\phi$ are bounded. For $\|w\|\le1$
+and any fixed $l$,
+$\E_X |w^\top u_X|^{2l}\le C_l d^{-l}$
+by the sub-Gaussian moment bound, including the constant coordinate.
+Thus Taylor expansion of $\phi$ or $\psi$ through degree $l-1$
+in $w^\top u_X$ has remainder of $L^2$ norm at most
+$C_l d^{-l/2}$ uniformly in the starting row.
+
+For the first claim take $l>4K+10$. With $\theta=(a,v_0+w)$,
+each required Taylor coefficient is a sum of bounded multiples of
+\[
+ \ip{f\chi_I}{g(v_0^\top u_\cdot)},\qquad
+ |I|\le l+1,\quad g\in\{\phi^{(j)}:0\le j\le l+1\}.
+\]
+Multiplication by $\chi_I$ shifts degrees by at most $|I|$,
+so~\eqref{eq:negligible} holds for these functions $f\chi_I$
+uniformly. For any fixed $A$, the expected squares over $v_0$
+are $o(d^{-A})$. To see this, apply the adjoint of
+Lemma~\ref{lem:kernel} on high degrees with $r>2A+2$, and
+use~\eqref{eq:negligible} on the remaining degrees.
+There are only polynomially many terms, even counting each ordered
+tuple of indices separately. By Markov and a union bound they are
+simultaneously smaller than any required inverse power except
+on mass at most $d^{-K}/2$. This holds before choosing $w$.
+The Taylor remainders are small enough even after including $a$
+and taking the Euclidean norm of the gradient, since $\|u_X\|\le1$
+and $|a_0|\le\log d$ except on a Gaussian tail.
+
+For the second claim take $l>2(J+c+2)$ and expand at $v_0$
+with $w=\Delta v(z)$. The remainder costs at most
+$C_l d^{c-l/2}$. Each term in the integrated expansion is a
+bounded multiple of
+\[
+ (2\sqrt d)^{-j}\chi_I(x)B_{\phi^{(j)}}c_I(x),\qquad
+ j<l,\quad |I|\le j,\quad \|c_I\|_2\le d^c.
+\]
+Here one first conditions the product of $a$ and the appropriate
+coordinates of $\Delta v$ on $v_0$. There are at most
+$\sum_{j<l}(d+1)^j$ terms. Take the cutoff in
+Lemma~\ref{lem:kernel} large enough to make the sum of all the
+tail errors smaller than $d^{-J}/2$, and increase the final degree
+by $l$ to allow for multiplication by the characters.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstruct}]
+Use the stationary reference path $\theta_t^*(z)=z$, $b_t^*=0$.
+Its output is zero. The target has negligible mean by
+\eqref{eq:negligible}. By Lemma~\ref{lem:near} the other assumptions hold with $L_t=0$.
+Use Lemma~\ref{lem:track} at tolerance $d^{-1}$ to choose $M(h)$.
+With probability tending to one, all but an arbitrarily small
+inverse-polynomial mass of rows of the infinite process stay within
+one of their starting values. We can also discard $|a_0|>\log d$.
+Since $|a_t|\le |a_0|+2H$, the contribution from discarded rows
+can be made less than any needed inverse polynomial by Cauchy--Schwarz.
+Apply the second part of Lemma~\ref{lem:near} with zero coefficients
+on the discarded rows. Thus for each fixed $J$, with probability
+$1-o(1)$ there is a polynomial $P$ of fixed degree $r=r(J,h)$
+with $\|S-P\|_2\le d^{-J-1}$.
+
+No such polynomial can be strictly correct on $1-o(1)$ of the
+cube. For $P\ne0$ the degree bound implies
+$\|P\|_4\le3^{r/2}\|P\|_2$. For completeness, writing
+$P=A+x_d B$ gives
+$\|P\|_4^2\le\|A\|_4^2+3\|B\|_4^2$ by expansion and
+Cauchy--Schwarz. Induct on the number of variables using the
+degree bounds $r,r-1$. By interpolation
+$\|P\|_1\ge3^{-r}\|P\|_2$. If $e=\mu\{fP\le0\}$, then
+\[
+ (3^{-r}-2\sqrt e)\|P\|_2
+ \le\ip fP\le\|\Pi_{\le r}f\|_2\,\|P\|_2 .
+\]
+So $e$ is bounded away from zero, also trivially for $P=0$.
+The fraction where $|P-S|\ge d^{-J}$ is at most $d^{-2}$.
+Consequently the $d^{-J}$ margin error of $S$ is bounded away
+from zero for every fixed $J$. The finite-width sign lower bound
+in Theorem~\ref{thm:criterion} completes the proof.
+\end{proof}

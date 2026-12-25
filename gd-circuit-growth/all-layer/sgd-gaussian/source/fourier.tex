@@ -1,0 +1,131 @@
+\section{From the Gaussian test logit to a low-degree obstruction}
+
+Write $\chi_I(x)=\prod_{i\in I}x_i$ and denote projection in
+$L^2(X)$ onto the characters of degree at most $r$ by $\Pi_{\le r}$.
+For any bounded $g$ define $K_g:L^2(\nu)\to L^2(X)$ by
+\[
+ K_g c(x)=\E_z c(z)g(v_0^\top u(x)).
+\]
+The eigenvalue of $K_g K_g^*$ on $\chi_I$ with $|I|=k$ is at most
+\begin{equation}\label{eq:tailker}
+ \|g\|_\infty^2\min\{\tbinom dk^{-1},2^{-k}\}.
+\end{equation}
+For $g=\phi$ it is also bounded below by an inverse polynomial
+for each fixed $k$.
+
+Here is a proof for both conventions. The initial Gaussian fields
+at $x,y$ have common variance $s^2$, equal to $2$ or $1/2$, and
+correlation $r=(1+x^\top y/d)/2$. Expanding $g(s\,\cdot)$ in
+orthonormal Gaussian Hermite polynomials with coefficients $b_j$
+gives the kernel $\sum_{j\ge0} b_j^2 r^j$. This follows from the
+two-point Hermite identity, obtained by expanding
+$\E\exp(tU-t^2/2+s'V-(s')^2/2)=\exp(rts')$
+for correlated standard normals $U,V$.
+The power $r^j$ is the probability that $x,y$ agree on $j$
+uniformly sampled coordinates with replacement. For the set $A$
+of distinct draws the agreement indicator equals
+$2^{-|A|}\sum_{I\subseteq A}\chi_I(x)\chi_I(y)$.
+This proves the $2^{-k}$ bound. The other bound follows by symmetry
+and the trace. For $\phi$ some $b_j$ with $j\ge k$ is nonzero
+since the function is not a polynomial. That fixed term alone gives
+at least $b_j^2 2^{-j}d^{-k}$ by specifying the first $k$ draws.
+In particular for every fixed $P$ there is a fixed $r$ such that
+\begin{equation}\label{eq:cut}
+ \|(I-\Pi_{\le r})K_g\|_{\op}\le d^{-P}\|g\|_\infty .
+\end{equation}
+Use the binomial estimate up to degree $d/2$ and the exponential
+estimate thereafter.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourier}]
+Under~\eqref{eq:tiny}, for every fixed $Q$ we have
+\[
+ \E_z\!\left[\|\Phi_f(z)\|^2+
+      \|D\Phi_f(z)\|_{\rm F}^2\right]=o(d^{-Q})
+\]
+where $\|\cdot\|_{\rm F}$ is the Frobenius norm.
+Indeed each entry is the correlation of $\phi$ or one of its first
+two derivatives at the initial field with $f$ times at most two
+bits, times bounded constants and possibly the independent Gaussian
+$a_0$. Multiplying by two bits moves Fourier levels by at most two.
+Use~\eqref{eq:cut} and the adjoint on high degrees,
+\eqref{eq:tiny} on low degrees, and sum over $O(d^2)$ entries.
+
+Take the stationary reference $\theta_t^*(z)=z$.
+Its output is zero and $r_t^*=(1-2p)f/2$.
+Markov's inequality gives the row hypotheses of Lemma~\ref{lem:track}
+for every $K$ with $L_t=d^{-h-1}$. Condition~\eqref{eq:J}
+holds by the bounded derivatives and the initial second moment.
+Use that lemma at $J=1$ to fix $M(h)$.
+With probability tending to one, all but an arbitrarily small
+inverse-polynomial Gaussian mass of additional rows stay within
+$d^{-1}$ of their initial values. This is a property of the
+training signals. By Theorem~\ref{thm:tv} the same property
+holds with probability tending to one for the training signals of
+the Gaussian calculation, at any sufficiently large fixed
+polynomial width $m=\lceil d^D\rceil$. Importantly, $M(h)$ was
+chosen independently of $D$ and of the desired small exceptional
+mass. Here and below bad training designs have negligible probability.
+
+\paragraph{What can the conditional mean predict?}
+Condition on the Gaussian calculation through training, including
+$Z_1,\ldots,Z_n$. This fixes the signal list and is independent
+of the fresh input $x$. For inputs satisfying~\eqref{eq:design}
+with the training list, the test logit is then Gaussian with mean
+\begin{equation}\label{eq:conditional}
+ B(x)=\E_z\left[
+ \left(1+\frac{(q_{1:n}(s,z)-b_{1:n}(s))^\top
+                     L_{1:n}^{-\top} Z_{1:n}}{\sqrt m}\right)
+ a_T(z)\phi(v_T(z)^\top u(x))\right].
+\end{equation}
+Here $L_{1:n}$ is the leading $n$-by-$n$ submatrix of $L(s)$
+and $T$ is the number of batches. This follows by multiplying
+out the last row of $LL^\top=C$. The conditional standard
+deviation is $m^{-1/2}L_{NN}(s)$, at least $d^{-P}$ for some fixed
+$P$ by Lemma~\ref{lem:cov}. The mean formula extends to every test
+input even if the covariance involving the last coordinate is
+singular. Given the training inputs, the exceptional fraction of
+new inputs failing~\eqref{eq:design} is $o(1)$ by Hoeffding.
+
+With high probability the norm of $Z_{1:n}$ is polynomially bounded.
+So the coefficient of the final activation inside~\eqref{eq:conditional}
+is bounded by $d^{P'}(1+|a_0|)^2$ for a fixed $P'$, using
+Lemma~\ref{lem:cov} on the leading submatrix and
+$|a_t|\le|a_0|+H$. We claim $B$ has a polynomial approximation
+$P_0$ of fixed degree $r$ with $\|B-P_0\|_2\le d^{-P-1}$
+with high probability. To see this, discard $|a_0|>\log d$ and
+the exceptional initial rows of the tracking estimate, taking
+their Gaussian mass small enough by Cauchy--Schwarz. Taylor expand
+the final activation about $v_0^\top u(x)$ through a sufficiently
+large fixed order $l$. The increment is bounded by $\sqrt2/d$.
+Thus the remainder after integration is
+$O_l(d^{P'}(1+\log d)^2 d^{-l-1})$.
+There are only $O_l((d+1)^l)$ resulting terms. Each term is a
+bounded multiple of
+$\chi_I(x)K_{\phi^{(j)}}c_I(x)$, for some $j\le l$, $|I|\le j$,
+with $\|c_I\|_2$ polynomially bounded. Here $c_I$ includes the
+coefficient from~\eqref{eq:conditional}, the retained-row indicator
+and the relevant coordinates of $v_T-v_0$. Apply~\eqref{eq:cut}
+at sufficiently high precision and allow $l$ additional degrees
+for multiplication by the character. This proves the claim.
+
+\paragraph{Why tiny scores cannot help.}
+No polynomial $P_0$ of this fixed degree can have $fP_0>0$
+on $1-o(1)$ of the inputs. Indeed $\|P_0\|_4\le3^{r/2}\|P_0\|_2$.
+For completeness, writing $P_0=A+x_d B'$ gives
+$\|P_0\|_4^2\le\|A\|_4^2+3\|B'\|_4^2$ by direct expansion and
+Cauchy--Schwarz. Induct on the number of variables with degree
+bounds $r,r-1$. Interpolation gives
+$\|P_0\|_1\ge3^{-r}\|P_0\|_2$. If $e=\PP_X(fP_0\le0)$ then
+\[
+ (3^{-r}-2\sqrt e)\|P_0\|_2
+ \le\ip f{P_0}\le \|\Pi_{\le r}f\|_2\,\|P_0\|_2 .
+\]
+By~\eqref{eq:tiny}, $e$ is bounded below by a positive constant,
+also trivially when $P_0=0$. Since $|B-P_0|\le d^{-P}$ except
+on mass at most $d^{-2}$, at a positive fraction of test inputs
+$fB\le d^{-P}$. At each of these satisfying~\eqref{eq:design}
+the test sign is strictly wrong with conditional probability at
+least $\PP(\N(0,1)<-1)$ by the conditional standard deviation
+bound. Transfer this conclusion back to the finite network by
+Theorem~\ref{thm:tv}.
+\end{proof}

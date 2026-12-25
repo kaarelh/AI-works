@@ -1,0 +1,138 @@
+\section{Large steps under a symmetry assumption}\label{sec:symmetry}
+
+For some targets we can remove the stability condition on the
+steps when the objective is squared error and the guarantee must
+hold at all sufficiently large widths and sample sizes. We use
+the population limit at fixed dimension. This argument does not
+give a finite polynomial width for failure with unstable steps.
+
+Identify subsets of $[d]$ with vectors over $\mathbb F_2$, with
+addition given by symmetric difference. Let $\mathcal C_d$ be
+the affine span of the sets $S$ with $\widehat f_d(S)\ne0$,
+equivalently all symmetric differences of an odd number of
+these sets. Suppose
+\begin{equation}\label{eq:coset}
+ k_d=\min_{S\in\mathcal C_d}|S|\longrightarrow\infty .
+\end{equation}
+For a parity, $\mathcal C_d$ is a singleton. More generally
+\eqref{eq:coset} holds if $f_d$ is the product of a parity on
+a growing set of bits and an arbitrary Boolean function of
+the remaining bits.
+
+\begin{theorem}\label{thm:unstable}
+Under~\eqref{eq:coset} consider any schedules of length at most
+$d^A$ and total rate $\sum_t\rho_t\le d^A$, omitting
+\eqref{eq:stable}. With population averages for both the data
+and the initial neurons, $\sup_{s\le T}\|F_s\|_2=o(d^{-L})$
+for every fixed $L$, uniformly over these schedules. Consequently
+no inverse-polynomial improvement in mean squared test error can
+hold with probability $2/3$ at every sufficiently large width and
+sample size, even with adaptive choices of the rates and stopping
+time.
+\end{theorem}
+
+\begin{proof}
+Use the initial Gaussian law for $z$ and a trajectory $z_s(z)$
+starting there. In~\eqref{eq:update} use $\E_X$ and
+$F_s=c_s+\E_z q_{z_s(z)}$.
+
+\paragraph{The scores stay in the affine Fourier support.}
+Write $\mathcal C_d=S_0+V$. Let $h\in\{-1,1\}^d$ be any sign
+vector with $\chi_S(h)=1$ for all $S\in V$, and set
+$\sigma=\chi_{S_0}(h)$. Coordinatewise multiplication by $h$
+satisfies $f_d(hx)=\sigma f_d(x)$. Simultaneously send
+$(a,b,w)\mapsto(\sigma a,b,hw)$ and $c\mapsto\sigma c$.
+The initial law is invariant. The transformation sends a score
+$F(x)$ to $\sigma F(hx)$, and the gradient updates commute with
+the transformation by the symmetry of the target and the scalar
+rates within each family. Induction gives $F_s(hx)=\sigma F_s(x)$
+for every such $h$. Its Fourier support lies in $S_0+V$ by the
+double orthogonal complement identity over $\mathbb F_2$.
+Since $0\notin\mathcal C_d$ for large $d$, the scores and target
+have mean zero and $c_s=0$ throughout.
+
+\paragraph{The parameters stay close on almost all rows.}
+Let $P$ project onto the degrees at least $k_d$ and define
+the derivative of the population score at initialization by
+\[
+ (\mathcal J u)(x)=\E_z[\nabla q_z(x)^\top u(z)] .
+\]
+The operator acts from square-integrable vector fields to $L^2(\mu)$.
+We have $\mathcal J\mathcal J^*=K_a+K_b+K_w$.
+By Lemma~\ref{lem:walk} and the bounds following it,
+$\|P\mathcal J\|_{\op}=o(d^{-M})$ for every fixed $M$.
+
+Choose $M$ arbitrarily large relative to $A,L$.
+Call a row good when $|a|\le d$ and each of
+$\|\E_X f_d\nabla q_z\|$ and $\|\E_X f_d\nabla^2 q_z\|_{\HS}$
+is at most $d^{-M}$. By~\eqref{eq:coset}, Lemma~\ref{lem:label}
+and Gaussian tails, the exceptional probability is smaller than any
+inverse polynomial in $d$. Put $r_s=\sup_{z\ {\rm good}}\|z_s(z)-z\|$.
+As long as $\|F_t\|_2\le1$ at preceding steps, the readout of every
+row at step $s$ is at most $|a|+2d^A$ in magnitude, since its
+gradient is bounded by $1+\|F_t\|_2$. The exceptional rows therefore
+contribute $o(d^{-M})$ to the score difference from initialization
+in $L^2$, by Cauchy--Schwarz. When $r_s\le1$, Taylor expansion on
+the good rows, $F_0=0$ and $PF_s=F_s$ give
+\[
+ \|F_s\|_2\le \|P\mathcal J\|_{\op} r_s+C d r_s^2+o(d^{-M}).
+\]
+Here the linear term uses the displacement field set to zero on
+exceptional rows. For the individual gradients on good rows,
+Taylor expansion against the label, and the ordinary bound against
+the score, yield
+\[
+ r_{s+1}\le r_s+C\rho_s(d^{-M}+d r_s^2+d\|F_s\|_2).
+\]
+Both expansions use the bounded derivatives of tanh through order
+three. Starting with $r_0=0$, induction gives
+$r_s\le d^{-M/2}$ and $\|F_s\|_2\le C' d^{1-M}$.
+Indeed under these bounds the total increase of $r_s$ is at most
+$C'' d^{A+2-M}$, less than $d^{-M/2}$ for $M>2A+6$ and large
+$d$. This proves the population estimate.
+
+\paragraph{Returning to finite networks.}
+For each fixed dimension, the finite scores converge in probability
+to their population counterparts uniformly over the schedules in
+the theorem as $m,n\to\infty$. We provide details because the
+schedules can be adaptive. Pad them to one length with zero steps.
+Couple the initial rows and sample by two infinite independent IID
+sequences, and use their first $m$ and $n$ elements. Almost surely
+the empirical input law converges to $\mu$, the empirical row law
+converges weakly to its Gaussian law and the initial empirical
+second moments stay bounded. The last two facts ensure convergence
+of integrals of continuous row functions of at most linear growth.
+They also give convergence for any sequence of such functions
+converging uniformly on compact sets with a common linear growth
+bound, by truncation.
+
+Along every convergent sequence of schedules, the actual scores
+converge to the population scores of the limiting schedule. Indeed
+at each step the row as a function of its initial value converges
+uniformly on compact sets by~\eqref{eq:update}, once the previous
+scores converge on the finite cube. The readout grows at most
+linearly in the initial row with a common constant, since its
+increment is bounded by the rate times one plus the preceding
+maximum score magnitude. The integral argument thus gives convergence
+of the new scores, proving the induction starting at initialization.
+The same proof gives continuity of the population scores in the
+schedule. By compactness of the schedule set at fixed dimension,
+failure of uniform convergence would yield a contradicting convergent
+subsequence. This proves the stated convergence, with no polynomial
+rate asserted. At each sufficiently large dimension we can therefore
+take $m,n$ large enough for every finite score norm to be smaller
+than any prescribed inverse polynomial with probability greater
+than $2/3$, proving the final assertion.
+\end{proof}
+
+\section{What the obstruction leaves open}
+
+A target with a detectable low-degree component can still require
+many further features for high accuracy. Neither the weak learning
+criterion nor the symmetry argument classifies such targets.
+The sign obstruction uses the independent fluctuations of ordinary
+Gaussian initialization. Pairing neurons to make the initial score
+identically zero would change that argument. Finally, having almost
+no signal in every fixed degree is a property of the labels under
+the chosen input law. A small change in the labels or in the input
+distribution can change the conclusion.

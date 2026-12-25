@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Identical Fourier coefficients through linear degree, different learning by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\poly}{\operatorname{poly}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Identical Fourier coefficients through linear degree,\\ different learning by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct Boolean functions with identical Fourier coefficients
+through degree $c d$, where $d$ is the input dimension and $c>0$
+is an absolute constant. Two of them admit uniform approximation
+by shallow tanh networks of polynomial width and polynomial weights.
+Yet one Gaussian-initialized training rule on uniform bits learns
+the first to inverse-polynomial squared error and leaves squared
+error at least $1/2-o(1)$ on the second. The network takes a large
+first step on its hidden weights, followed by ordinary full-batch
+steps with a common rate on both layers. No weights are explicitly
+frozen. The first step saturates most features so thoroughly that
+they barely change over the prescribed polynomial horizon.
+
+A third function with the same low-degree coefficients is hard for
+any shallow tanh network with polynomial total absolute readout
+weight. For the comparison to this third function, even the first
+large step can use the same rate on both layers. All three functions
+have Boolean circuits of linear size.
+\end{abstract}
+
+\section{What can low-degree labels tell us?}
+
+Detectable correlations with low-degree monomials can drive the
+first changes in a network. To finish learning, the new features
+must also help to predict the parts of the label at higher degrees.
+We give an example separating these two requirements. The targets
+agree on considerably more information than polynomially many
+low-degree coefficients. Every conditional mean given any $c d$
+input bits is exactly the same. Nonetheless a particular regime of
+gradient descent sharply distinguishes the targets.
+
+Our construction uses parity. Changes on two central
+Hamming levels generate a useful direction, following the mechanism
+analyzed in~\cite{features}. The changes here are restricted to two
+marked patterns. The marks ensure that a large fraction of the
+labels can be replaced freely without leaving any trace at low
+degrees. The proof below derives the relevant Gaussian estimates
+directly.
+
+\section{Three targets and two training schedules}
+
+Draw $x$ uniformly on $\{-1,1\}^d$. Choose a sufficiently small
+absolute $\kappa_0>0$, and let $k$ be the largest odd integer at
+most $\kappa_0 d$. Use the first $k$ bits for a sum $S$ and the
+next two bits $b_1,b_2$ as marks. Put
+\[
+ S=\sum_{i=1}^k x_i,\qquad L=S+k(b_1+b_2),\qquad
+ \chi=b_1 b_2\prod_{i=1}^k x_i,\qquad E=\{b_1\ne b_2\}.
+\]
+The remaining bits include disjoint blocks $y,z$ of
+$p=\lfloor(d-k-2)/2\rfloor$ bits each. Define
+\[
+ P(y)=\prod_{i=1}^p y_i,\qquad
+ H(y,z)=(-1)^{\sum_{i=1}^p (1-y_i)(1-z_i)/4}.
+\]
+Consider the three rules
+\begin{align}
+ f_0(x)&=\chi\,(-1)^{\ind_{\{|L|=2k+1\}}},\label{eq:easy}\\
+ f_1(x)&=\begin{cases}\chi P(y)&\text{on }E,\\ f_0(x)&\text{otherwise},\end{cases}
+ &
+ f_2(x)&=\begin{cases}\chi H(y,z)&\text{on }E,\\ f_0(x)&\text{otherwise}.\end{cases}
+ \nonumber
+\end{align}
+We use $k$ large enough throughout. Since all weights of the sum
+$L$ are odd, $\chi=(-1)^{(3k-L)/2}$. Thus $f_0$ is an odd function
+of the single score $L$. Its modification of parity has probability
+$\Theta(k^{-1/2})$. The event $L=2k+1$ is exactly $S=1$ and
+$b_1=b_2=1$. The opposite level gives the negation of this input
+pattern. Neither modification lies in $E$.
+
+For each $j=1,2$, the difference $f_j-f_0$ is the product of all
+first $k$ bits times a function of the others. Consequently all
+three rules have \emph{exactly} the same Fourier coefficients
+$\widehat f(A)=\E_x f(x)\prod_{i\in A}x_i$ for $|A|<k$.
+Each has a linear-size bounded-fan-in circuit. One may count bits
+in a balanced adder tree, paying $O(i)$ gates per addition at
+height $i$, and use ordinary gates for the parity and inner product.
+Both $f_0$ and $f_1$ admit shallow tanh approximations to any
+inverse-polynomial error uniformly on the cube. Indeed a single
+integer-valued linear score can encode the counts in the first
+$k$ bits and in $y$, and the two marks, using mixed radix with
+polynomial coefficients. On the polynomially many resulting scores,
+telescoping consecutive differences of the labels gives a constant
+plus a sum of thresholds between neighboring integers. Steep tanh
+units approximate these thresholds uniformly with exponentially
+small error in their slope.
+
+\paragraph{Network.}
+Let $u_x=(x/\sqrt d,1)$ and $\phi=\tanh$. Use the predictor
+\[
+ F(x)=\frac1m\sum_{i=1}^m a_i\phi(v_i^\top u_x)
+\]
+with independent standard Gaussian initialization of all entries
+of $v_i,a_i$. Thus physical input weights have variance $1/d$ and
+biases variance one. Train on the same $n$ independent labeled
+examples at every step, minimizing empirical mean squared error
+divided by two. The optimizer steps on the hidden and readout
+parameters are $m$ times the respective rates we state. No
+parameters are held fixed at any step. Write
+$\mathcal E_f(F)=\E_x (F(x)-f(x))^2$ for mean squared test error.
+
+\begin{theorem}[Different learning at the same low-degree data]
+\label{thm:pair}
+Fix any $P_0>0$ and any $J\ge P_0+6$. There is $A_0$ such that
+for any fixed $A\ge A_0$ the following holds. Take one simultaneous
+gradient step with hidden rate $d^A$ and readout rate one. Then
+take $T=\lceil d^J\rceil$ simultaneous steps at rate one on
+both layers. For every width $m$ and sample size $n$ above a fixed
+polynomial in $d$, with probability at least $1-d^{-P_0}$,
+\[
+ \mathcal E_{f_0}(F_{\rm final})\le d^{-P_0},\qquad
+ \left|\mathcal E_{f_i}(F_{\rm final})-\tfrac12\right|
+       \le d^{-P_0}\quad (i=1,2).
+\]
+The lower bounds for $f_1,f_2$ hold at every earlier time as well.
+The three training runs can share the inputs and initialization.
+\end{theorem}
+
+The first step size is chosen for the desired polynomial horizon.
+The theorem does not give a permanent obstruction to learning
+$f_1$ at later times or with a different schedule. Its comparison
+applies despite both targets being representable in the same
+shallow architecture.
+
+\begin{theorem}[A common rate from the first step]\label{thm:equal}
+For each fixed $P_0>0$ there are positive constants $A,B,C$ such
+that one simultaneous step of rate $d^A$ on both layers followed
+by $\lceil d^C\rceil$ simultaneous steps at rate $d^{-B}$ on
+both layers gives $\mathcal E_{f_0}(F_{\rm final})\le d^{-P_0}$
+at all sufficiently large polynomial widths and sample sizes
+and above, with probability at least $1-d^{-P_0}$.
+For $f_2$ the error is at least $1/2-d^{-P_0}$ at every step.
+Indeed that lower bound holds for any shallow tanh predictor with
+polynomial total absolute readout weight, without restrictions on
+width or on the hidden parameters.
+\end{theorem}
+
+Throughout these statements $d$ is sufficiently large depending
+on the fixed exponents. The lower bounds concern squared error.
+A predictor with tiny scores might still carry correct signs.
+
+\input{shell}
+\input{threshold}
+\input{smallball}
+\input{training}
+\input{equal}
+\begin{thebibliography}{9}
+\bibitem{features}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which Boolean functions can one feature-learning step teach
+a wide tanh network?} AI-works, 2026.
+\end{thebibliography}
+\end{document}

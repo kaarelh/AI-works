@@ -1,0 +1,84 @@
+\section{Why a nearly saturated row remains useful}
+
+In signed active coordinates, the two nearest levels
+$s^\top Y=\pm1$ have an important property. On them
+$\chi=M_s$. At a large $q$ these levels give both the leading
+outward gradient along the ray and a restoring gradient in all
+transverse directions. We quantify the two effects at the
+\emph{same} exponential scale as the perturbation from imperfect fit.
+
+\begin{lemma}\label{lem:tube}
+There are constants $Q_*>0$, $\delta>0$, $c,C>0$ such that for
+$w=q d_s+z$ with $q\ge Q_*$ and $\|z\|\le\delta$,
+\begin{align}
+ \|\phi_w-M_s\|_2&\le C e^{-2q},\label{eq:approx}\\
+ \|\E u(X)X\psi_w\|&\le C e^{-2q}\|u\|_2
+                 \quad\text{for every scalar function }u,\label{eq:forcing}\\
+ \ip{d_s}{\nabla g(w)}/k&\ge c e^{-2q},\qquad
+ -C e^{-2q}I\preceq \nabla^2g(w)\preceq-c e^{-2q}I .
+ \label{eq:stability}
+\end{align}
+Here $z\perp d_s$ and all constants are independent of $D$.
+\end{lemma}
+\begin{proof}
+For $S=s^\top Y$, the absolute activation error is at most
+$2e^{-2q|S|+2|z^\top X|}$. The same bound up to a constant holds
+for $\phi'$ through $\phi'''$ at $w^\top X$, by their exponential
+decay. Every unit projection of $X$ is uniformly subgaussian, by
+the product bound on the moment generating function. Thus the
+square mean of the error is $O(e^{-4q})$. Testing against a unit
+direction, Cauchy--Schwarz and the same exponential moments give
+\eqref{eq:forcing}. The Hessian has norm $O(e^{-2q})$ by testing
+on two directions. Its change from $z=0$ is at most
+$C e^{-2q}\|z\|$ by integrating the third derivative, using
+H\"older's inequality for three projections and the exponential.
+All these bounds hold for $\delta\le1$.
+
+At $z=0$ the gradient is parallel to $d_s$ by symmetry.
+The nearest levels give a positive contribution of order $e^{-2q}$
+to the radial derivative because $\chi S=1$ there. The remaining
+levels contribute $O(e^{-6q})$. In the Hessian, the nearest
+contribution is
+\[
+ -|\phi''(q)|\E[XX^\top\ind_{\{|S|=1\}}].
+\]
+This second moment has a uniform positive lower eigenvalue.
+Indeed the remaining coordinates are independent signs and in
+the signed active block the conditional matrix given $|S|=1$
+has eigenvalue $1/k$ on the all-ones direction and equal positive
+eigenvalues on its orthogonal complement by its trace $k$.
+The other levels contribute $O(e^{-6q})$ in operator norm by
+isotropy. Taking $Q_*$ large, then $\delta$ small, proves
+\eqref{eq:stability} also after perturbation by $z$.
+\end{proof}
+
+Let $\Pi_s$ denote orthogonal projection perpendicular to $d_s$.
+Suppose on an interval of steps we have $0<b_i\le C_0$ on a
+given row and
+\begin{equation}\label{eq:close}
+ F=(1-\rho)\chi+u,\qquad 0<\rho\le1,\qquad
+ \|u\|_2\le c_0\rho
+\end{equation}
+where $\rho$ may vary and $c_0>0$ is sufficiently small.
+At each step \eqref{eq:uniform} and Lemma~\ref{lem:tube} give
+\[
+ J_i=\rho\nabla g(w_i)+e,\qquad
+ \|e\|\le C e^{-2q}\|u\|_2+(1+p)\zeta .
+\]
+Since $\Pi_s\nabla g(qd_s)=0$, integrate the projected Hessian
+on the segment from $qd_s$ to $w_i$. For large $D$ its contribution
+in the transverse update is contracting, by \eqref{eq:stability}
+and $\beta b_i=o(1)$. Taking $c_0$ small in terms of $\delta$
+and the bounds of the lemma gives
+\begin{align*}
+ q^+&\ge q-C\beta b_i(1+p)\zeta,\\
+ \|z^+\|&\le (1-\lambda)\|z\|+\lambda\delta/4+
+         C\beta b_i(1+p)\zeta,\qquad
+ \lambda=c\beta b_i\rho e^{-2q}\in[0,1].
+\end{align*}
+Over the whole training schedule, the additive errors here sum to
+$O_{C_0}(T\beta(1+\log R)\zeta)=o(1)$. Hence a row starting
+at $q\ge Q+1$, $\|z\|\le\delta/4$, where $Q\ge Q_*$, stays at
+$q\ge Q$, $\|z\|\le\delta/2$ as long as the hypotheses hold.
+This argument only uses a polynomial absolute precision for the
+empirical gradients even when the population gradients are very small.

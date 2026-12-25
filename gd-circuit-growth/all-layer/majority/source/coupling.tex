@@ -1,0 +1,184 @@
+\section{Comparing the actual updates to the reference flow}
+\label{sec:coupling}
+
+We first prove convergence on any fixed time interval, and in the
+next section pass to a common growing terminal time. For the two
+kinds of input laws used in the analysis, namely fixed-size
+majority or a regular projection, put $S=e^\top X$ on the Boolean
+cube. For regular projections $S$ converges in distribution to
+$\nu=\N(0,1)$ by the Lindeberg central limit theorem. In particular
+the probability of a tie tends to zero.
+
+Let $W\sim\N(0,I_D/D)$ be an initial weight independent of the initial
+readout $A$. For the row with initial parameters $(A,W)$ use
+\begin{equation}\label{eq:refrow}
+ \theta^*(t)=(a_t,\ z_t e+h_t W).
+\end{equation}
+Its mean score at each $X$ is exactly $P_t(S)$ since
+$W^\top X$ is standard Gaussian. The reference motion keeps a
+possibly small random projection of $W$ on $e$. The advantage is
+that all coordinates of $W$ remain available for Gaussian averaging.
+
+\subsection{A gradient estimate}
+
+For fixed time horizon $B$ we claim
+\begin{equation}\label{eq:gradient}
+ \E\int_0^B
+ \left\|\E_n R_t(S)\nabla q_{\theta^*(t)}(X)
+                          -\dot\theta^*(t)\right\|^2 dt=o(1).
+\end{equation}
+The outer expectation is over the initial row and sample.
+The error of the sample mean relative to its population value costs
+at most $C_B D/n$ in mean square by independence and the row bounds.
+We analyze the population value at fixed $A,t$.
+
+For fixed majority the identity
+\[
+ \E_X X g(S)=e\,\E_\nu s g(s)
+\]
+holds for every scalar function $g$ by permutation and sign symmetries.
+For a regular projection the identity holds up to an error $o(1)$
+in Euclidean norm for any fixed bounded function smooth except at
+finitely many jumps, with bounded derivatives away from the jumps.
+Indeed first take a smooth approximation with bounded second
+derivative. Taylor expansion conditional on all bits except one gives
+\[
+ |\,\E X_jg(S)-e_j\E g'(S)\,|\le C\|g''\|_\infty e_j^2 .
+\]
+The errors tend to zero in Euclidean norm and
+$\E g'(S)\to\E_\nu g'(s)=\E_\nu s g(s)$ by Gaussian integration
+by parts. To pass to jumps, smooth on small fixed intervals about
+them. The error in the vector expectation is at most the $L^2$
+approximation error by orthogonality of the bits. Use convergence
+in distribution and then shrink the intervals. The scalar averages
+of the same functions also converge.
+
+Here is the remaining estimate for the random weight $W$.
+For $j=0,1$ write $U_X=\phi^{(j)}(z_t S+h_t W^\top X)$.
+Conditional on $X$, let $u_X=\E_W U_X$ and
+$v_X=\E_W[(W^\top X)U_X]$. Then
+\begin{align}
+ \E_W\left|\E_X R_t(S)(U_X-u_X)\right|^2
+   &\le C_B D^{-1/2},\label{eq:zeroth}\\
+ \E_W\left\|\E_X R_t(S)X
+       (U_X-u_X-v_X W^\top X)\right\|^2
+   &\le C_B D^{-1/2}.\label{eq:firstchaos}
+\end{align}
+Indeed $W^\top X$ and $W^\top Y$ have correlation
+$\rho=X^\top Y/D$. Removing the constant, or constant and linear,
+Hermite coefficients leaves cross expectation bounded by
+$C|\rho|$ or $C|\rho|^2$, respectively. This follows by expanding
+in orthonormal Gaussian Hermite polynomials and using
+Cauchy--Schwarz, since the cross expectation at matching order
+$j$ is $\rho^j$ and different orders are orthogonal.
+The identity follows by expanding the Gaussian exponential
+generating function. Average over independent $X,Y$,
+including the factor $X^\top Y$ in the second line, and use
+$\E|\rho|\le D^{-1/2}$ and $D\E|\rho|^3=O(D^{-1/2})$.
+
+Apply~\eqref{eq:zeroth} to the readout and~\eqref{eq:firstchaos}
+to the weights. In the latter, $u_X=H_{h_t}'(z_t S)$ and
+$v_X=\partial_h H_{h_t}(z_t S)$ by integration by parts.
+The linear term in $W$ is
+\[
+ \E_X[R_t(S)v_X X X^\top] W
+      =(\E_X R_t(S)v_X) W+E W ,
+\]
+where the matrix $E$ has zero diagonal and bounded Hilbert--Schmidt
+norm by Parseval on the pairwise products of the bits.
+Thus $\E_W\|E W\|^2=O_B(1/D)$. The scalar and vector expectation
+identities above identify the remaining terms, after multiplying the
+hidden component by $a_t$, with $\dot a_t$ and
+$\dot z_t e+\dot h_t W$ in~\eqref{eq:row}, up to a vanishing error.
+For regular inputs the functions in use have at most finitely many
+jumps because $P_t$ is strictly increasing for $t>0$ in the hinge
+case. For fixed discrete inputs the identities are exact, including
+ties at the hinge margin. The compact-time bounds give domination
+in $A,t$ after averaging over $W$, proving~\eqref{eq:gradient}.
+
+\subsection{A coupling that allows the hinge corner}
+
+Write $\|\cdot\|_n$ for the root mean square over the sample, and
+$\av_i$ for $N^{-1}\sum_i$. With probability tending to one,
+$\av_i A_i^2\le2$ and the sample covariance
+$\E_n XX^\top$ has operator norm at most two. For the latter,
+each unit projection of $X$ is uniformly subgaussian. Apply the
+exponential moment bound for its square to the sample average and
+take a fixed fine net of the unit sphere of size $\exp(O(D))$,
+using $n/D\to\infty$. The common-sign extension of the inputs
+does not affect this covariance.
+
+Linearly interpolate the actual parameters between steps. On
+$[0,B]$ actual row velocities and both actual and reference
+readouts are bounded by $C_B(1+|A_i|)$.
+Reference velocities are bounded by $C_B(1+|A_i|)(1+\|W_i\|)$.
+Indeed $1+\av_i |a_i|$ grows by a factor at most $1+\eta$ per
+step for either loss, so all scores have a common pointwise bound
+there. For the weight update use the covariance event by duality.
+For the reference use Lemma~\ref{lem:exists}. In particular the
+actual and reference error signals are uniformly bounded.
+
+For a fixed large number $R$, retain indices
+$I=\{i:|A_i|+\|W_i\|\le R\}$ and define
+\[
+ E(t)=\av_i\ind_{i\in I}\|\theta_i(t)-\theta_i^*(t)\|^2,\qquad
+ Z_R=\av_i\ind_{i\notin I}(1+|A_i|+\|W_i\|).
+\]
+Uniform Gaussian bounds give $\E Z_R\le C e^{-cR^2}$.
+Let $s=\eta\lfloor t/\eta\rfloor$ and write $F(s)$ for the actual
+score there. The reference score fluctuation
+$Z(t)=\av_i q_{\theta_i^*(t)}-P_t(S)$ has
+$\E\|Z(t)\|_n^2,\E\|Z(t)\|_2^2\le C_B/N$ by independent row averaging.
+Let $D(t)^2$ be the average over all rows of the squared discrepancy
+inside~\eqref{eq:gradient}. Thus
+$\E\int_0^B D(t)^2dt=o(1)$.
+
+We detail the derivative estimate for $E$. Differentiate half
+of it, insert the reference empirical gradient from~\eqref{eq:gradient}
+and bound the resulting error by $\sqrt{E}D(t)$.
+In the remaining inner products replace the first occurrence of
+$\theta_i(t)$ in the displacement by $\theta_i(s)$ at cost
+$C_B(1+R)^2\eta$. Put $r_s=r(f,F(s))$ and write $\bar r_t=R_t(S)$.
+For each retained row Taylor expansion at both endpoints gives
+\begin{align*}
+ &\ip{\theta_i(s)-\theta_i^*(t)}
+   {\E_n[r_s\nabla q_{\theta_i(s)}-\bar r_t\nabla q_{\theta_i^*(t)}]}\\
+ &\qquad\le
+ \ip{q_{\theta_i(s)}-q_{\theta_i^*(t)}}{r_s-\bar r_t}_n
+       +C_B(1+R)\|\theta_i(s)-\theta_i^*(t)\|^2 .
+\end{align*}
+Here the norm of a row Hessian against a bounded multiplier is at
+most $C_B(1+|a|)$ by the covariance bound, without any fourth
+empirical moment assumption. Averaging the first term over retained
+rows gives at most
+\[
+ \ip{F(s)-P_t(S)}{r_s-\bar r_t}_n+
+          C_B(Z_R+\|Z(t)\|_n).
+\]
+For matching labels at $S\ne0$ the pointwise product is nonpositive
+because the negative subgradient is nonincreasing in the prediction.
+On remaining examples bound it by $C_B$.
+Their empirical fraction $\xi_n$ tends to zero in probability by
+the label assumption and the tie estimate.
+Since $\|\theta_i(t)-\theta_i(s)\|\le C_B(1+R)\eta$ on retained
+rows, we have proved
+\[
+ E'(t)\le C_B(1+R)E(t)+C_B\big((1+R)^3\eta+
+                    D(t)^2+\xi_n+Z_R+\|Z(t)\|_n\big).
+\]
+The initial difference is zero. On integrating, the cost
+$\exp(C_B(1+R))$ is harmless. First take $M$ large for fixed $R$,
+then take $R$ large, using the Gaussian tail of $Z_R$.
+This proves that at every fixed time $B$ the actual score at the
+preceding grid point approaches $P_B(S)$ in population $L^2$ in
+probability. Indeed the good-row score difference in this norm
+is at most $C_B(1+R)(\sqrt{E(B)}+(1+R)\eta)$ by the row
+derivative bound. The remaining contributions are bounded by
+$C_B Z_R+\|Z(B)\|_2$.
+
+Consequently the population loss at that step converges in
+probability to the reference risk at $B$. This uses boundedness of
+the scores on the fixed interval, the vanishing label discrepancy
+and, for regular projections, convergence in distribution to the
+normal law. No uniform rate in the regularity or label discrepancy
+is needed.

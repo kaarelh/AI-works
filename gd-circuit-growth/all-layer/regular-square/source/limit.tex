@@ -1,0 +1,92 @@
+\section{The limiting flow}
+
+Let $A,G,S$ be independent standard normals. We use a subscript
+on an expectation to specify a variable of integration when needed.
+Write $p(s)=\sqrt{2/\pi}\exp(-s^2/2)$ for the density of $|S|$
+on the positive half-line. For each $A$ consider a triple
+$(a,z,h)$ starting at $(A,0,1)$. Define the feature and score
+\[
+ V_s(z,h)=\E_G\phi(zs+hG)=\phi\left(\frac{zs}{\sqrt{1+h^2}}\right),
+ \qquad P_t(s)=\E_A a_t V_s(z_t,h_t).
+\]
+The identity follows from the normal distribution of the
+difference of two independent Gaussians. Let
+$r_t(s)=\sgn s-P_t(s)$ and use the evolution
+\begin{equation}\label{eq:ref}
+ \dot a=\E_S r_t(S)V_S,\qquad
+ (\dot z,\dot h)=a\,\E_S r_t(S)\nabla_{z,h} V_S .
+\end{equation}
+Both $P_t$ and $r_t$ are odd. All expectations in~\eqref{eq:ref}
+can thus be taken over the positive half-line with density $p$.
+The variables $z,h$ will describe the coefficients on $e$ and
+on a Gaussian weight vector in the finite-network comparison.
+
+For clarity these equations define a unique global flow. On any
+fixed interval $[0,B]$, $|\dot a|\le 1+\E|a|$ bounds the readout by
+$|A|+C_B$ and the score by $C_B$. The remaining velocities are then
+at most $C'_B(1+|A|)$ by differentiating under the Gaussian integral.
+For local construction first prescribe a bounded continuous score
+path in $L^2(S)$, solve the row
+equations, and form the new score by averaging. On a bounded ball of
+such paths the row vector field has Lipschitz constant at most
+$C_B(1+|A|)$ on the indicated row range, using the bounded derivatives
+of $\phi$ and Gaussian moments. Gronwall bounds the difference for
+two paths started at the same state by the length of the interval
+times $C_B(1+|A|)\exp(C_B(1+|A|))$ times the score difference.
+The row-to-score derivative also has a uniform bound in the
+$L^2(S)$ norm at cost $C_B(1+|A|)$, since $\E S^2=1$.
+The residual forcing in these bounds uses Cauchy--Schwarz and the
+bounded Gaussian fourth moments, with $|\dot a|\le\|r_t\|_2$. The coefficient in the resulting comparison
+is integrable in $A$, giving a contraction on a short interval
+in a fixed ball about the starting score. Continuation follows by
+the compact-time bounds. Differentiation and integration below on
+finite intervals are justified by the same bounds.
+
+Set
+\[
+ \mathcal E(t)=\int_0^\infty r_t(s)^2p(s)\,ds,\qquad
+ B(t)=\E_A a_t^2,\qquad \bar r_t=\int_0^\infty r_t(s)p(s)\,ds .
+\]
+Direct differentiation gives
+\begin{align}
+ \tfrac12\mathcal E'(t)&=-\E_A(\dot a_t^2+\dot z_t^2+\dot h_t^2),
+                    \label{eq:energy}\\
+ \tfrac12 B'(t)&=\E_S r_t(S) P_t(S)=\bar r_t-\mathcal E(t).
+                    \label{eq:pressure}
+\end{align}
+In particular $\mathcal E(t)\le1$, $|\dot a|\le1$ and
+\begin{equation}\label{eq:sublinear}
+ B(t)=o(t).
+\end{equation}
+For the last assertion fix $t_0<t$. Then
+$\sqrt{B(t)}\le\sqrt{B(t_0)}+
+ \sqrt{t-t_0}(\int_{t_0}^\infty\E\dot a_s^2\,ds)^{1/2}$.
+Divide by $\sqrt t$ and let first $t$, then $t_0$, tend to infinity.
+
+\paragraph{An effective slope.}
+Put
+\[
+ \lambda=z/\sqrt{1+h^2},\qquad
+ g_t(\lambda)=\int_0^\infty r_t(s)\phi(\lambda s)p(s)\,ds.
+\]
+By~\eqref{eq:ref},
+\[
+ \dot z=\frac{a g_t'(\lambda)}{\sqrt{1+h^2}},\qquad
+ \dot h=-\frac{a z h g_t'(\lambda)}{(1+h^2)^{3/2}} .
+\]
+Thus $h$ remains positive at finite times and
+\[
+ z^2+h^2+2\log h=1
+\]
+is conserved. In particular $0<h\le1$, and $h$ is uniquely
+determined by $\lambda$ through
+$\lambda^2(1+h^2)+h^2+2\log h=1$.
+It follows that
+\begin{align}
+ \dot a &= g_t(\lambda),\qquad
+ \dot\lambda=a\kappa(\lambda)g_t'(\lambda),\label{eq:slope}\\
+ \kappa(\lambda)&=\frac{1}{1+h^2}
+                     +\frac{z^2 h^2}{(1+h^2)^3}.\nonumber
+\end{align}
+This even function is bounded above and below by positive constants,
+using the invariant and boundedness of $h^2|\log h|$ for $0<h\le1$.

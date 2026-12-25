@@ -1,0 +1,149 @@
+\section{Why a common stopping time suffices}
+
+The preceding comparison only concerns a fixed length of training.
+To avoid choosing a stopping time from unknown properties of the
+target, we show that the empirical loss can subsequently rise by
+at most $o(1)$ through the prescribed horizon. We also give a
+uniform generalization bound over the same interval.
+
+\paragraph{Parameter bounds.}
+Retain now $I=\{i:|A_i|+\|W_i\|\le L\}$ with $L$ from
+\eqref{eq:schedule}. With probability tending to one the discarded
+average $Z_L$ from the preceding section is at most $L^{-100}$.
+Use the same initial readout and sample covariance events.
+Up to time $T=\log L$ we have
+\[
+ 1+\av_i |a_i|\le 3e^T=3L,\qquad
+ |a_i|\le |A_i|+C L .
+\]
+The second bound follows by summing readout increments using the
+first estimate at each preceding time. Hence on retained rows
+$|a_i|\le C L$, $\|w_i\|\le C L^3$ by the covariance bound
+applied to each update. Removing the remaining rows changes the
+score uniformly by at most $C L^{-99}$, and changes either loss
+by at most $C L^{-98}$.
+
+\paragraph{Controlling increases in loss.}
+Use the root mean square metric over retained parameters with
+denominator $N$. Let $x$ denote the whole retained parameter
+array at some step, and let $U(x)$ denote its empirical loss
+using only the retained score, still normalized by $N$.
+The update of this array is $x^+=x-\eta g$, where $g$ uses the
+full empirical score before deletion. On the trajectory,
+$\|g\|\le C L^2$ by the covariance bound. We have for every array $y$
+\begin{equation}\label{eq:weak}
+ U(y)\ge U(x)+\ip{g}{y-x}-C L^2\|y-x\|^2-C L^{-90}.
+\end{equation}
+Indeed use convexity in the score at the full current prediction,
+where the absolute subgradient is at most $C L$.
+For a single retained row with change $(\Delta a,\Delta w)$
+the difference from its first-order expansion is at most
+\[
+ C|a|\,|\Delta w^\top X|^2+
+                   |\Delta a|\,|\Delta w^\top X|.
+\]
+Average using the sample covariance. This bound only involves
+the initial endpoint's readout, so it applies without restrictions
+on $y$. The discrepancy from removing the current bad scores and
+their loss effect is covered by the last term of~\eqref{eq:weak}.
+
+Consider the Moreau envelope
+\[
+ V(x)=\min_y\left\{U(y)+\frac{\|x-y\|^2}{2\nu_0}\right\},
+ \qquad \nu_0=L^{-8}.
+\]
+The minimum exists by continuity and coercivity.
+Equation~\eqref{eq:weak} and completion of the square give
+$0\le U(x)-V(x)\le C\nu_0 L^4+C L^{-90}$ on the trajectory.
+For a minimizer $y$, the same inequality and $V(x)\le U(x)$ give
+$\ip{g}{x-y}\ge -C L^{-90}$. Thus
+\[
+ V(x^+)\le V(x)-\frac{\eta}{\nu_0}\ip{g}{x-y}
+                +\frac{\eta^2}{2\nu_0}\|g\|^2
+          \le V(x)+ C\eta(L^{-90}+\eta L^4)/\nu_0.
+\]
+Summing through any interval of steps up to $T$ costs $o(1)$ by
+\eqref{eq:schedule}. The envelope comparison and the deleted score
+bound therefore show that the final empirical loss is at most
+the empirical loss at any earlier step plus $o(1)$. This proof
+does not require a uniform margin away from the hinge corner.
+
+\paragraph{Generalization.}
+Consider all scores formed by linear combinations of
+$\phi(w^\top X)$ with $\|w\|\le C L^3$ and sum of absolute
+coefficients at most $C L$. This deterministic class contains
+the retained scores throughout the trajectory. Its empirical
+Rademacher complexity is at most $C' L^4\sqrt{D/n}$. Indeed by
+linearity it suffices to take the maximum over one hidden feature
+and multiply by the coefficient budget. The contraction inequality
+for the 1-Lipschitz $\phi$ reduces this to
+$C' L^4\E_\epsilon\|n^{-1}\sum_i\epsilon_i X_i\|$, for independent
+fair signs $\epsilon_i$. Use the second moment. A further contraction
+for either loss on this range of scores costs at most $C L$.
+For completeness, contraction of an expected supremum follows by
+conditioning on all but one sign. The sum of the two resulting
+suprema is the supremum over a pair of choices, in which the
+difference of the two transformed coordinates is bounded by their
+Lipschitz constant times the absolute original difference.
+Interchanging the pair permits dropping the absolute value.
+Iterate this one-coordinate inequality. Symmetrization with an
+independent sample then bounds the expected uniform absolute gap
+between population and empirical losses by
+$C'' L^5\sqrt{D/n}$, using both signs of the gap. This tends to
+zero since $M\le n/D$. Markov's inequality and the discarded
+score estimate apply to the full trajectory.
+
+\paragraph{Putting the estimates together.}
+Take an arbitrarily large fixed $B$. By the compact-time comparison
+the population loss at the last step before $B$ approaches the
+reference risk at $B$. By generalization and the bound on empirical
+loss increases, the terminal population loss is at most this
+reference risk plus $o(1)$ in probability. Now let $B\to\infty$.
+The reference convergence proofs give both positive results.
+For sequences of varying majority size this reasoning applies on a
+further subsequence of any subsequence, either at a fixed size or
+in the regular case. The hinge implications follow pointwise since
+the sign mistake indicator is bounded by the hinge loss and the
+squared error after clipping is at most twice the hinge loss.
+
+\section{Why the tangent model misses the cubic}
+
+Write $\chi$ for the product of the three chosen signed coordinates
+in the extended cube. Its target Fourier coefficient is
+$-1/2+o(1)$. At initialization,
+\begin{equation}\label{eq:cubic}
+ \E\left\|\E_X\chi(X)\nabla q_{\theta_0}(X)\right\|^2=O(D^{-2}),
+ \qquad
+ \E\left|\E_X\chi(X)q_{\theta_0}(X)\right|^2=O(D^{-3}).
+\end{equation}
+Indeed for $\psi=\phi,\phi'$ any Fourier coefficient of
+$\psi(W^\top X)$ on a fixed set $S$ of at most four bits has
+absolute value at most $C\prod_{i\in S}|W_i|$ by taking half
+differences in those bits and applying the fundamental theorem of
+calculus. For the weight derivative, multiplication by $X_j$ gives
+three coefficients of degree two and $D-3$ of degree four.
+Use independent Gaussian moments.
+
+In the initial affine Taylor model the empirical score map has
+a fixed derivative $J$ with respect to the row root mean square
+metric. On the covariance and readout events,
+$\|J\|_{\op}^2\le1+2\av_i A_i^2\le5$ by duality. Hence squared-loss
+descent at our step decreases the empirical loss by at least
+$\eta/2$ times the squared gradient norm. The initial loss is
+bounded on these events. Cauchy--Schwarz shows that throughout any
+time interval from zero to $t$ the root mean square parameter change
+is at most $C\sqrt t$. By~\eqref{eq:cubic} and Markov, the initial
+cubic coefficient tends to zero in probability and the root mean
+square norm of its gradient is $O_{\mathbb P}(1/D)$.
+For $t=o(D^2)$ the coefficient thus stays $o(1)$ in probability.
+The squared difference of this single coefficient lower bounds
+the mean squared test error, proving the final assertion of
+Theorem~\ref{thm:square}.
+
+\paragraph{Limitations.}
+The sign of a majority can already be represented by a linear score.
+The square-loss separation concerns learning its values, and the
+hinge guarantee concerns margins. The proof for three-bit majority
+uses two positive input magnitudes. It does not give a squared-error
+theorem for arbitrary halfspaces. The width and sample statements
+are asymptotic, and we do not estimate useful numerical constants.

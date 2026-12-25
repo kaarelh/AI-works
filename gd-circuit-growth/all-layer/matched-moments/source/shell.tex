@@ -1,0 +1,82 @@
+\section{The initial gradient on the two modified levels}
+\label{sec:shell}
+
+Write $\psi=\phi'=\sech^2$ and $v=(w,b)$, with $b$ the initial
+neuron bias. For a label function $f$ let
+\[
+ G_f(v)=\E_X f(X)\psi(v^\top u_X)u_X .
+\]
+The ideal hidden update at zero initial score and population
+training is $v\mapsto v+d^A a G_f(v)$.
+We will compare the actual first step to this one.
+
+\paragraph{Removing high degrees.}
+For any bounded function $F$ of Fourier degrees at least $k$ and
+$\|F\|_2\le1$,
+\begin{equation}\label{eq:walk}
+ \E_v\|G_F(v)\|^2\le 4\cdot 2^{-k}.
+\end{equation}
+Indeed the covariance kernel of $\psi(v^\top u_x)$ is diagonal
+in the Walsh basis, with eigenvalue at most $2^{-j}$ at degree $j$.
+To see this expand $\psi(\sqrt2 Z)$ in orthonormal Hermite
+polynomials of a standard normal $Z$. The covariance is a mixture
+of powers of $\rho=(1+x^\top y/d)/2$, with weights the squared
+coefficients of total mass at most one. This follows by expanding
+the Gaussian exponential generating function at correlated normals,
+then passing to $L^2$ limits. Each power $\rho^l$ is the probability
+that $x,y$ agree on $l$ coordinates sampled uniformly with replacement.
+Given the set of sampled coordinates $D'$, the agreement indicator
+is $2^{-|D'|}\sum_{A\subseteq D'}\chi_A(x)\chi_A(y)$, so the
+eigenvalue bound follows. Apply it to $F$ and $x_i F$, whose
+degrees are at least $k-1$, then sum the coordinate contributions
+with the factors in $u_X$.
+
+Set $p_*=\Pr(|L|=2k+1)$ and $\kappa=(-1)^{(k-1)/2}$.
+All three rules have the form
+\[
+ f(x)=F(x)-2\chi(x)\ind_{\{|L|=2k+1\}}
+\]
+where $F$ is Boolean and has degrees at least $k$.
+Indeed $F=\chi$ times a function of the two marks and the remaining
+bits. On $L=2k+1$ we have $\chi=\kappa$, and on the opposite level
+$\chi=-\kappa$. By the central binomial estimate,
+$p_*=\Theta(k^{-1/2})$.
+
+\paragraph{The common term.}
+Let $Z$ denote a random input on the positive modified level,
+including the unused bits. Write
+\[
+ e=\E Z=(\underbrace{1/k,\ldots,1/k}_{k},1,1,0,\ldots,0),
+ \qquad R_Z=Z-e,\qquad D=\|R_Z\|^2=d-2-1/k .
+\]
+Then $R_Z$ is orthogonal to $e$, and $e^\top x=L(x)/k$.
+Decompose the standard Gaussian $w$ into its projection $W$ on
+$e^\perp$ and the independent parallel part. Put
+\[
+ t=w^\top e/\sqrt d,\qquad g_Z=W^\top R_Z/\sqrt D,\qquad
+ \sigma=\sqrt{D/d}.
+\]
+The scalar $t$ has variance $(2+1/k)/d$, independently of $W$.
+We have $w^\top Z/\sqrt d=t+\sigma g_Z$ and each $g_Z$ is standard
+normal over $W$. For a real argument $u$ write
+\[
+ A_b(u)=\tfrac12(\psi(b+u)+\psi(b-u)),\qquad
+ B_b(u)=\tfrac12(\psi(b+u)-\psi(b-u)).
+\]
+Define, at fixed $b,W$,
+\[
+ m_b(t)=\E_Z A_b(t+\sigma g_Z),\quad
+ l_b(t)=\E_Z B_b(t+\sigma g_Z),\quad
+ M_b(t)=\E_Z R_Z A_b(t+\sigma g_Z).
+\]
+Pairing $Z$ with $-Z$ in the gradient gives
+\begin{align}
+ G_f(v)^\top u_x
+ &=G_F(v)^\top u_x-2\kappa p_*\,T_x(b,t),\label{eq:shell}\\
+ T_x(b,t)&=l_b(t)+\frac{m_b(t)L(x)}{kd}
+                         +\frac{M_b(t)^\top x}{d}.
+ \label{eq:main}
+\end{align}
+The threshold construction controls $M_b(t)$ on a special
+subset of rows. A separate estimate controls $T_x$ near zero
+on the whole population.

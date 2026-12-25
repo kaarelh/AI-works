@@ -1,0 +1,182 @@
+\section{Two sources of randomness in the trajectory}
+\label{sec:approx}
+
+We retain both the random initial score and the empirical
+fluctuations of the labels. Put
+\[
+ R=m^{-1/2},\qquad S=n^{-1/2},\qquad r=R+S,\qquad Q=d^{A+6},
+ \qquad P_{a,s}=(I-K_{s-1})\cdots(I-K_a)
+\]
+with $P_{s,s}=I$. For population training set $S=0$.
+For the rest of the proof of Theorem~\ref{thm:fail} take
+$B_0=50(A+6)$, so $r\le Q^{-20}$ for large $d$. The upper
+width exponent $C$ is any fixed number larger than $B_0$.
+Write $f=f_d$. Define the empirical label density $g$ relative
+to $\mu$ by
+\[
+ \langle g,h\rangle=\E_n f h
+\]
+for every $h$ on the cube. For population training $g=f$.
+While $\|g\|_2$ may be large, a kernel applied to $g$ can be
+estimated well. Let $P_\perp$ discard the constant Fourier mode,
+and put $u_t=\alpha_t+\beta_t+\gamma_t$, $U_s=\sum_{t<s}u_t$.
+
+\begin{lemma}\label{lem:track}
+Under~\eqref{eq:tiny}, with probability tending to one, simultaneously
+for all admissible schedules and their prefixes,
+\begin{align}
+ \|F_s\|_2 &\le Q^5 r,\nonumber\\
+ \|P_\perp(F_s-P_{0,s}F_0-(I-P_{0,s})g)\|_2
+       &\le Q^{16} U_s r^2 .\label{eq:track}
+\end{align}
+\end{lemma}
+
+The factor $U_s$ in the error is useful. If training changes only
+the output bias, no nonconstant modes change at all. Keeping this
+factor will cover the case of tiny neuron rates at width much
+larger than the sample size.
+
+\begin{proof}
+Write $q_i=q_{z_{i,0}}$ and $J_i=\nabla q_{z_{i,0}}$.
+An overline means an average over the $m$ neurons. For
+$D\in\{a,b,w,c\}$ write $\widehat K_D$ for the kernel obtained
+from $K_D$ by replacing the expectation over rows by the empirical
+average of the corresponding gradient inner products at initialization,
+with $\widehat K_c=K_c$. We list events of joint probability
+tending to one.
+\begin{enumerate}
+\item $\max_i |a_{i,0}|\le d$ and
+$\|F_0\|_\infty\le dR$.
+The first bound follows by Gaussian tails and $m\le d^C$.
+For the second, conditional on the hidden weights each value of
+$F_0$ is a centered Gaussian of variance at most $R^2$, so a union
+bound over the cube suffices.
+\item For each component
+\begin{equation}\label{eq:kcontrol}
+ \|\widehat K_D-K_D\|_{\HS}\le dR,\qquad
+ \|K_Dg\|_2\le dr,\qquad
+ \|(\widehat K_D-K_D)g\|_2\le dRr .
+\end{equation}
+The Hilbert--Schmidt norm is the $L^2(\mu\times\mu)$ norm of the
+kernel. The first bound follows by the second moment of an average
+of independent kernels since $\|u_x\|=\sqrt2$ and the initial
+readout has finite fourth moment. For the other two bounds write
+$K_{D,z}$ for the single-row kernel, so $K_D=\E_z K_{D,z}$.
+We have
+\[
+ \E_{z,\mathrm{sample}}\|K_{D,z}g\|_2^2\le C_1 S^2+o(d^{-L})
+ \qquad\text{for every fixed }L .
+\]
+Indeed replacing $g$ by $g-f$ gives the first bound by the
+conditional second moment of a sample mean. For $f$ use
+Lemma~\ref{lem:label} for the corresponding derivative, or
+\eqref{eq:tiny} for $K_c$. The additional squared derivative factor
+in $K_{D,z}f$ costs at most a constant after integrating out $a$,
+since each derivative block is independent of $a$ or proportional
+to it. Jensen's inequality gives the population kernel bound in
+\eqref{eq:kcontrol} by Markov. For the last bound, condition on the
+sample and use independent neuron averaging to gain a further factor
+$1/m$ in mean square before applying Markov. Here $m\le d^C$
+allows the negligible term to be absorbed in $R^2$.
+\item The label averages $\E_n f$, $\E_n fJ_i$ and
+$\E_n f\nabla^2 q_i$ have norms at most $2d^3 r$, in Euclidean
+or Frobenius norm as appropriate. Also the change from population
+to empirical mean in each of
+\[
+ F_0/R,\quad J_i,\quad J_i F_0/R,\quad J_i J_j^\top
+ \qquad(1\le i,j\le m)
+\]
+is at most $d^3 S$. For the label averages the population values
+have norms at most $R$ with high probability by~\eqref{eq:tiny},
+Lemma~\ref{lem:label}, Markov's inequality and $m\le d^C$.
+For all these sample comparisons condition on the initialization
+on event 1. Each integrand has norm at most
+$C_2 d^2$. Thus the expected norm of the centered sample mean is
+at most $C_2 d^2 S$ by the second moment identity, and changing
+one example changes that norm by at most $2C_2 d^2/n$.
+Bounded differences gives failure probability $e^{-\Omega(d^2)}$
+at tolerance $d^3 S$ for each quantity. Use a union bound over
+$O(m^2)$ quantities. For population training there are no sample
+comparisons.
+\end{enumerate}
+
+Put $\delta_{i,t}=z_{i,t}-z_{i,0}$,
+$r_t'=|c_t|+\max_i\|\delta_{i,t}\|$, and define the linearized
+score at the actual parameters
+\[
+ H_t=F_0+c_t+\av{J_i^\top\delta_{i,t}} .
+\]
+When $r'_t\le1$, all neuron derivatives up to order three on the
+segments from initialization are bounded in norm by $C_3 d$
+uniformly in $x$, since $\phi$ and its derivatives are bounded.
+In particular
+\[
+ \|F_t-H_t\|_\infty\le C_3 d\max_i\|\delta_{i,t}\|^2,\qquad
+ \|H_t\|_2+\|F_t\|_{L^2(\E_n)}\le C_4 d(r+r'_t).
+\]
+We claim that the actual increments are
+\begin{align*}
+ z_{i,t+1}-z_{i,t}&=D_t\E_X[J_i(g-H_t)]+e_{i,t},\\
+ c_{t+1}-c_t&=\nu_t\E_X(g-H_t)+e_{c,t},\\
+ \max_i\|e_{i,t}\|&\le C_5 d^3 u_t(r+r'_t)^2,\qquad
+ |e_{c,t}|\le C_5d^3\nu_t(r+r'_t)^2.
+\end{align*}
+For the label term expand $\nabla q_{z_{i,t}}$ through its linear
+term at initialization. The constant term is kept exactly, the
+linear term after averaging against $f$ is bounded by
+$2d^3 r r'_t$ by event 3, and the remainder costs
+$C_3 d(r'_t)^2$. For the score term replace the gradient by $J_i$
+at cost at most $C_3 d r'_t\|F_t\|_{L^2(\E_n)}$,
+then replace the score by $H_t$ using the uniform remainder.
+Event 3 gives
+\[
+ \|(\E_n-\E_X) J_i H_t\|\le d^3 S(R+2r'_t)
+\]
+by expanding $H_t$ into $F_0$, its constant shift and its neuron
+average. The same argument with the multiplier one
+handles the output bias. Multiplying by the rates gives the claim.
+
+Let $\widehat K_t$ denote the empirical tangent kernel formed at
+initialization with the step's rates. Applying the linearized score
+map to the increments gives
+\[
+ H_{t+1}=(I-\widehat K_t)H_t+\widehat K_t g
+                  +e_{c,t}+\av{J_i^\top e_{i,t}} .
+\]
+By~\eqref{eq:kcontrol}, replacing $\widehat K_t$ by $K_t$ costs
+at most $u_t dR(r+\|H_t\|_2)$ in $L^2$.
+Consequently with $E_t=H_{t+1}-(I-K_t)H_t-K_tg$,
+\begin{align}
+ \|E_t\|_2&\le Q\rho_t(r+r'_t)^2,\qquad
+ \|P_\perp E_t\|_2\le Q u_t(r+r'_t)^2, \label{eq:feedback}\\
+ r'_{t+1}&\le r'_t+
+ Q\rho_t\big(r+\|H_t\|_2+(r+r'_t)^2\big).\label{eq:drift}
+\end{align}
+For~\eqref{eq:drift} we used the initial label gradient bound in
+event 3. For the row displacements alone one can replace $\rho_t$
+by $u_t$ in the increment bound. The power in $Q$ absorbs the
+numerical constants.
+
+Suppose $r'_t\le Q^6r$ up to but excluding step $s$.
+By~\eqref{eq:stable}, $\|F_0\|_2\le dr$ and
+$\|K_tg\|_2\le4d\rho_t r$, telescoping~\eqref{eq:feedback} gives
+\[
+ \|H_s\|_2\le Q^3r+4Q^{15}r^2\le2Q^3r
+\]
+for large $d$. Here the first term uses the sharper bounds $d^A$
+on the interval products and $\sum_t\rho_t$, both less than $Q$.
+The estimate holds at all preceding steps as well. Summing
+\eqref{eq:drift} gives $r'_s\le 3Q^5r<Q^6r$, since $r\le Q^{-20}$.
+Induction closes the argument and also gives
+$\max_i\|\delta_{i,s}\|\le 3Q^4 U_s r$ from the row increment bound.
+
+Finally $P_\perp$ commutes with all $K_t$. Telescoping again,
+using $\sum_{t<s}P_{t+1,s}K_t=I-P_{0,s}$, yields
+\[
+ \|P_\perp(H_s-P_{0,s}F_0-(I-P_{0,s})g)\|_2\le 4Q^{14}U_s r^2 .
+\]
+The Taylor error is bounded by $C_3d(3Q^4U_s r)^2$ and $U_s\le3Q$.
+This proves~\eqref{eq:track}. All events concerned quantities at
+initialization, so the estimates apply simultaneously to all allowed
+schedules.
+\end{proof}

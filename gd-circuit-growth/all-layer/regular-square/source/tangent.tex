@@ -1,0 +1,63 @@
+\section{Why the tangent model takes longer}
+
+Use the odd extension to all $D$ bits and write $P_1$ for projection
+onto their linear span. By~\eqref{eq:stein} with $g=\sgn$ and by
+the label assumption, $\|P_1 f\|_2\to \E|S|=\sqrt{2/\pi}$.
+Consequently $h=f-P_1 f$ has squared norm $1-2/\pi+o(1)$
+and all its Fourier degrees are at least three.
+
+We give the initial row estimates
+\begin{equation}\label{eq:kernel}
+ \E|\ip{h}{q_{\theta_0}}|^2=O(D^{-3}),\qquad
+ \E\|\ip{h}{\nabla q_{\theta_0}}\|^2=O(D^{-2}),
+\end{equation}
+where the inner products are over the input.
+For inputs $X,Y$ put $\rho=X^\top Y/D$ as before.
+The initial covariance kernels for the two estimates are
+\[
+ K_\phi(\rho),\qquad
+ K_\phi(\rho)+D\rho K_{\phi'}(\rho),
+ \quad
+ K_\psi(\rho)=\E_W \psi(W^\top X)\psi(W^\top Y).
+\]
+By the two-point Hermite identity each $K_\psi$ is a series
+in powers of $\rho$ with nonnegative coefficients of sum at most
+one. The powers are odd for $\phi$ and even for $\phi'$.
+Testing against $h(X)h(Y)$ kills the degree-one kernel $\rho$.
+The kernels $\rho^3,\rho^5$ on Fourier levels at least three
+have operator norm $O(D^{-3})$. Indeed each is diagonal on
+characters: its eigenvalue at a set $I$ is the probability that
+the indices occurring an odd number of times among the independent
+uniform draws are precisely $I$. For $j=3,5$ draws there are at
+most $C_j D^{(j-|I|)/2}$ such lists for any fixed $I$ by pairing
+remaining positions. Divide by $D^j$. For every larger odd power
+bound the absolute integral by
+$\|h\|_2^2\E|\rho|^7=O(D^{-7/2})$, using
+$2|h(X)h(Y)|\le h(X)^2+h(Y)^2$ and the overlap moment conditional
+on one input. This proves~\eqref{eq:kernel}.
+
+In the initial affine Taylor model, the fixed score derivative
+from the row root mean square metric to the sample norm has squared
+operator norm at most $1+2\av_i A_i^2\le5$ on our events.
+Thus each step decreases empirical half squared error by at least
+$\eta/2$ times the squared gradient norm. The initial loss is
+bounded. Cauchy--Schwarz bounds the root mean square parameter
+movement by $C\sqrt t$ through time $t$. By~\eqref{eq:kernel}
+and Markov the initial correlation with $h$ tends to zero in
+probability and its row gradient has root mean square
+$O_{\mathbb P}(1/D)$. The trained tangent score therefore has
+correlation $o(1)$ in probability with $h$ throughout any interval
+from zero to $t=o(D^2)$. Projection onto $h$ gives squared error
+at least
+\[
+ \frac{|\ip{h}{f-F}|^2}{\|h\|_2^2}=1-2/\pi+o(1)
+\]
+in probability. This proves the final assertion of the theorem.
+
+\paragraph{Limits of the result.}
+The activation matters to the proof. Gaussian smoothing of the
+error function changes only its scale, and its derivative gives
+the identity~\eqref{eq:moment}. The proof does not extend immediately
+to $\tanh$ or to regular halfspaces with a fixed nonzero threshold.
+The tangent comparison measures training time at the given step
+and makes no claim of a sample lower bound for other algorithms.

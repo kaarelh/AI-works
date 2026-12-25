@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns parity at minimum readout norm},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\poly}{\operatorname{poly}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Gradient descent learns parity\\at minimum readout norm}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On uniform bits, a two-layer tanh network trained by gradient descent
+learns the parity of any fixed number of unknown coordinates at the
+smallest possible readout norm. The input weights have Gaussian
+fan-in initialization and the network has a small output scale.
+All weights are trained at a common rate on one sample. The width
+may grow arbitrarily slowly. The polynomial degrees in the training
+time and sample bound depend on the parity size.
+For growing parity size, no polynomial number of small steps at
+all sufficiently large widths and sample sizes gives even a
+fixed improvement in mean squared error.
+
+The individual neurons become signed majorities on the active
+bits, with a bias coordinate included for even parity size.
+The readout combines these features to cancel every lower-order
+term. We prove both that this mixture is forced by norm optimality
+and that the actual training dynamics produces it. At this budget,
+the initial linearization has vanishing correlation with parity.
+\end{abstract}
+
+\section{The result}
+
+A tanh network approximating Boolean labels with vanishing mean
+squared error needs total absolute readout weight at least $1-o(1)$.
+Parity of two or more bits requires strictly more. No single
+halfspace agrees with it to high accuracy.
+One can combine a collection of individually inaccurate halfspaces,
+but it matters which ones are used and how they are weighted.
+
+We study gradient descent in a setting where this question of
+representation has a sharp answer. The training starts from a
+small score and uses the same optimizer step on the input and
+output weights. In the first part of training individual rows
+can grow along their own correlation gradients. In the second
+part their movements are coupled by the error of the entire
+network. We show that these phases together recover the optimal
+mixture representing the parity, to vanishing error.
+
+\paragraph{Data and learner.}
+Let $x$ be uniform on $\{-1,1\}^d$, $X=(x,1)$ and $D=d+1$.
+The target is $f(x)=\pm\prod_{j\in S} x_j$,
+where $r=|S|\ge2$ is fixed and $S$ is unknown.
+Put $k=r$ for odd $r$ and $k=r+1$ for even $r$.
+Write $k=2l+1$, and define
+\[
+ B=2^{1-k}\binom{k-1}{l},\qquad \sigma=(-1)^l .
+\]
+A network with $m$ neurons has score
+\begin{equation}\label{eq:network}
+ F(X)=\frac1{mR}\sum_{i=1}^m a_i\phi(w_i^\top X),
+ \quad \phi=\tanh,\quad
+ a_i(0)\sim\N(0,1),\quad w_i(0)\sim\N(0,I_D/D)
+\end{equation}
+independently, including the weights on the constant input.
+Write $b_i=a_i/R$, and use an overline for the average over rows.
+The total absolute readout weight is $\av{|b_i|}$. We will also
+control the larger root mean square $p=(\av{b_i^2})^{1/2}$.
+
+On a single sample of $n$ independent labeled inputs minimize
+the empirical mean of $(f-F)^2/2$. Take full-batch gradient steps
+of size $m\beta$ on all parameters $(a_i,w_i)$, with
+\[
+ R=D^{k-1}, \qquad \beta=(\log R)^{-4}, \qquad
+ T=\lceil R^2(\log R)/\beta\rceil.
+\]
+Consider stopping the first time $p\ge1/B$, or at step $T$ if
+that happens first. The stopping rule uses the parity size. A
+second version simply trains to step $T$.
+
+\begin{theorem}\label{thm:main}
+As $d\to\infty$, at every $m\to\infty$ and $n\ge D^{4k+6}$,
+both versions achieve vanishing mean squared test error in
+probability. The stopped version attains
+\[
+ \av{|b_i|}\longrightarrow 1/B,\qquad
+ p\longrightarrow 1/B
+\]
+in probability. No sequence of networks of the form
+\eqref{eq:network}, of any widths and with arbitrary weights,
+can have vanishing mean squared error and
+$\liminf\av{|b_i|}<1/B$.
+\end{theorem}
+
+The result also holds at fixed $k$ with $r$ varying between $k-1$
+and $k$. For XOR of two bits and parity of three bits the required
+norm is two. As a function of odd $k$, $1/B$ grows like
+$\sqrt{\pi k/2}$. The theorem is for each fixed parity size and
+has no uniform efficiency guarantee as $k$ increases. The small
+scale $1/R$ in the score is important to the training argument.
+
+\paragraph{The features at the optimum.}
+For the analysis, multiply $X$ and its label by an independent fair
+sign. This changes neither the loss nor any update, by oddness.
+The extended $X$ is uniform on $\{-1,1\}^D$. For even $r$ the
+extended target is the product of the original active bits and the
+last coordinate, up to sign. We may permute and sign the inputs,
+which preserves initialization and the updates in the corresponding
+coordinates, so that $f$ becomes
+\[
+ \chi(X)=\prod_{j=1}^k X_j.
+\]
+Write $X=(Y,Z)$ for its active and remaining coordinates. Define
+\[
+ \mathcal S=\{s\in\{-1,1\}^k:\textstyle\prod_j s_j=\sigma\},
+ \qquad M_s(Y)=\sgn(s^\top Y).
+\]
+There are no ties. Orient each row's activation by the sign of
+its final readout, calling the resulting function $V_i$.
+A zero readout can use either sign.
+
+\begin{proposition}[Uniqueness at the boundary]\label{prop:unique}
+For any sequence of networks with vanishing mean squared error
+and $\av{|b_i|}\to 1/B$, there are assignments $s_i\in\mathcal S$
+such that, in population $L^2$,
+\[
+ \av{|b_i|\,\|V_i-M_{s_i}\|_2^2}\to0,\qquad
+ \av{|b_i|\ind_{\{s_i=s\}}}\to\frac1{B|\mathcal S|}
+       \quad(s\in\mathcal S).
+\]
+If also $p\to1/B$, the readout magnitudes converge in row RMS
+to $1/B$ and the same assignments have asymptotically uniform
+unweighted frequencies. These conclusions hold in probability
+for the stopped learner of Theorem~\ref{thm:main}.
+\end{proposition}
+
+\paragraph{Relation to previous work.}
+Several analyses of neural training on parity use the growth of
+initially small coordinates through higher-order interactions.
+These include the leap framework~\cite{leap} and the study of
+hidden progress for sparse parities~\cite{parity}. Our question is
+which representation the optimizer produces. The theorem concerns
+a Gaussian two-layer tanh network and the minimum readout norm.
+The exponents are conservative.
+
+\input{norm}
+\input{schedule}
+\input{small}
+\input{ray}
+\input{tube}
+\input{coupling}
+\input{tangent}
+\input{growing}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and
+saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\bibitem{parity}
+B.~Barak, B.~Edelman, S.~Goel, S.~Kakade, E.~Malach and C.~Zhang.
+\emph{Hidden progress in deep learning: SGD learns parities near the
+computational limit}. NeurIPS 2022.
+\end{thebibliography}
+\end{document}

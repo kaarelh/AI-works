@@ -1,0 +1,88 @@
+\section{The remaining labels along a moving trajectory}
+\label{sec:fourier}
+
+In this and the next section allow any fixed nonnegative sequence
+of increments $s_i$ in~\eqref{eq:path} of length at most $d^A$
+satisfying the budget~\eqref{eq:normbudget}
+or~\eqref{eq:physbudget}, without requiring the equation
+$s_i=\eta_i(\rho-b_i)$. We only use the respective upper bound
+on their sum. Denote the resulting reference row at any time by
+$z^\circ=(a^\circ,w^\circ)$. The estimates~\eqref{eq:upper} and
+their physical counterparts give, for every fixed $p\ge1$,
+\begin{equation}\label{eq:moments}
+ \|\sigma w^\circ\|_{L^p(z_0)}\le C_p,\qquad
+ \|a^\circ\|_{L^p(z_0)}\le C_p\sqrt D .
+\end{equation}
+In physical coordinates the second bound can be replaced by $C_p$
+since $|a^\circ|\le |a_0|+B$ and
+$\|w^\circ-w_0\|\le B(|a_0|+B)$.
+
+\begin{lemma}\label{lem:tiny}
+Under~\eqref{eq:tiny}, uniformly over the specified increment
+sequences,
+\[
+ \E_{z_0}\left[
+   \|\g_h(z^\circ)\|^2+\|\hess_h(z^\circ)\|_{\HS}^2
+          \right]=o(d^{-M})
+\]
+for every fixed $M$. Here $\|\cdot\|_{\HS}$ is Frobenius norm.
+\end{lemma}
+\begin{proof}
+Call all input coordinates other than $j$ the remaining bits,
+and denote them by $y\in\{-1,1\}^k$, where $k=d-1$ if $j\le d$
+and $k=d$ otherwise. Hold the value of $\chi$ fixed.
+The law of $z^\circ$ is invariant under all permutations and
+independent sign flips of the remaining weights, since the
+initial law is and $p$ is unchanged by these operations.
+For $i=0,1,2$ and $u=0,1$, consider the random function
+\[
+ L(y)=(a^\circ)^u\phi^{(i)}(b+v^\top y)
+\]
+where $v$ denotes the remaining entries of $\sigma w^\circ$
+and $b$ absorbs the fixed coordinates. The second moment kernel
+$\E L(y)L(y')$ is diagonal in Walsh characters with eigenvalues
+$\E\widehat L(S)^2$ depending only on $|S|$. Indeed sign flips
+eliminate the off-diagonal entries and permutations equalize the
+others on each level. The trace is $O(D)$ by~\eqref{eq:moments}.
+Thus for fixed $l$ the eigenvalues at $l\le |S|\le k/2$
+are at most $C D/\binom kl=O_l(D^{1-l})$.
+
+The binomial bound is weak near full parity. Here smoothness
+and the scaled weight norm give an independent bound.
+For a set $J$ of $l$ coordinates let $\partial_J$ apply the
+half-difference across each indicated bit. The fundamental theorem
+of calculus applied to each bit shows
+\[
+ \|\partial_J L\|_\infty\le C_l |a^\circ|^u\prod_{r\in J}|v_r| .
+\]
+By Parseval, summing squared norms over these sets yields
+\[
+ \sum_{S}\binom{|S|}{l}\E\widehat L(S)^2
+ =\E\sum_{|J|=l}\|\partial_J L\|_2^2
+ \le C_l \E\big[ |a^\circ|^{2u}\|v\|^{2l}\big]\le C'_l D.
+\]
+In particular the sum of eigenvalues above $k/2$ is
+$O_l(D^{1-l})$. Neither estimate requires the current weights to
+be independent or Gaussian.
+
+Every derivative entry under consideration has the form of a
+constant of magnitude at most one times such an $L$, times at
+most two input bits. Multiply $h$ by those bits and restrict to
+the chosen value of $\chi$. The resulting function $h'$ on the
+remaining cube is bounded by two and still satisfies~\eqref{eq:tiny}
+uniformly. Multiplication shifts the Fourier index by at most two,
+and restriction to one bit combines at most two adjacent coefficients.
+It follows that
+\[
+ \E_{z_0}\big|\E_y h'(y)L(y)\big|^2
+     =\sum_S \widehat{h'}(S)^2\E\widehat L(S)^2=o(d^{-M})
+\]
+for every fixed $M$, by taking $l$ sufficiently large.
+Average over $\chi$ and increase $M$ to absorb the $O(d^2)$
+derivative entries.
+\end{proof}
+
+Thus a symmetry of the reference task can control the label gradient
+on the entire path, even after the original Gaussian law has
+changed. The second derivative will control the response of this
+gradient to a small displacement from that path.

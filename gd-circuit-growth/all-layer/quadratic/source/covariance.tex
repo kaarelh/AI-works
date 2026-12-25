@@ -1,0 +1,103 @@
+\section{Why the quadratic modes remain trainable}
+
+Two independent random variables, the initial readout and bias,
+determine the coefficients
+\[
+ \alpha=a_0D_2(b_0),\qquad \rho=a_0D_1(b_0).
+\]
+They are independent of $w_0$. Write $M_t=M_{r_t}$ and $v_t=v_{r_t}$.
+The leading motion of the input weights is linear in the
+\emph{current} input weights, up to a translation.
+
+\begin{lemma}\label{lem:affine}
+Define for each row
+\begin{equation}\label{eq:auxiliary}
+ \widetilde w_0=w_0,\qquad
+ \widetilde w_{t+\eta}=\exp(\eta\alpha M_t)\widetilde w_t
+                              +\eta\rho v_t .
+\end{equation}
+Then for any fixed $p\ge2$,
+$\|w_t-\widetilde w_t\|_{[p]}=O_*(d^{-1})$.
+The input-weight part of the true row gradient satisfies
+\begin{equation}\label{eq:gradient}
+ \|\nabla_w R_{r_t}(\theta_t)-
+      (\alpha M_t\widetilde w_t+\rho v_t)\|_{[p]}
+       \le O_*(d^{-1})+O_*(d^{-1/2})L_t .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First replace $\widetilde w_t$ by $w_t$ in~\eqref{eq:gradient}.
+At initialization~\eqref{eq:gauss} gives the displayed error directly,
+since $\nabla_w(a_0 p_{r_t})=\alpha M_t w_0+\rho v_t$.
+The $w,w$ Hessian block differs from $\alpha M_t$ in $[2p]$ norm
+by $O(L_t+d^{-1/2})$ by the same lemma. The $w,a$ and $w,b$
+blocks are themselves $O(L_t+d^{-1/2})$ in that norm, by applying
+the first-derivative estimate also to the bias derivative.
+Now Taylor expand the gradient to first order at initialization.
+Use~\eqref{eq:motion} on the linear errors and the third derivative
+bound on the remainder. This gives the stated error at $w_t$.
+
+Replacing $w_t+\eta\alpha M_t w_t$ by
+$\exp(\eta\alpha M_t)w_t$ costs $O_*(\eta^2)$ in each fixed moment
+by $\|M_t\|_{\op}\le 6$, the Gaussian moments and~\eqref{eq:motion}.
+The sum of local errors in the weight recursion is thus
+$O_*(d^{-1})$ in each fixed moment, by~\eqref{eq:smalllow}
+and $\eta=O_*(d^{-1})$. Every product of the linear maps in
+\eqref{eq:auxiliary} has norm at most $e^{6|\alpha|t}$ through
+time $t$. Use H\"older and~\eqref{eq:expbudget} when accumulating
+the errors. This proves the approximation, and substituting it in
+the gradient estimate proves~\eqref{eq:gradient}.
+\end{proof}
+
+Conditional on $(a_0,b_0)$, the auxiliary input weight is Gaussian
+with some mean and covariance $C_{\alpha,t}/d$, where
+\[
+ B_{\alpha,0}=I,\qquad
+ B_{\alpha,t+\eta}=\exp(\eta\alpha M_t)B_{\alpha,t},
+ \qquad C_{\alpha,t}=B_{\alpha,t}B_{\alpha,t}^\top.
+\]
+Since the matrices $M_t$ are real symmetric,
+$B_{-\alpha,t}=B_{\alpha,t}^{-\top}$. This follows by induction,
+without any commutativity assumption. Consequently
+\begin{equation}\label{eq:inverse}
+ C_{-\alpha,t}=C_{\alpha,t}^{-1},\qquad
+ \tfrac12(C_{\alpha,t}+C_{-\alpha,t})\succeq I.
+\end{equation}
+The final inequality follows on each eigenvector. A large contraction
+in a particular direction for one sign of the initial readout is
+paired with a large expansion for the opposite sign.
+
+The conditional variance of the leading term in~\eqref{eq:gradient}
+is independent of the translation in~\eqref{eq:auxiliary}. Therefore
+\begin{align*}
+ \E\|\alpha M_t\widetilde w_t+\rho v_t\|^2
+ &\ge d^{-1}\E\big[\alpha^2\operatorname{tr}(M_t^2 C_{\alpha,t})\big]\\
+ &\ge d^{-1}\E[\alpha^2]\|M_t\|_{\HS}^2
+ \ \ge\ c d^{-1}\|P_2 r_t\|_2^2.
+\end{align*}
+Here $\alpha$ has a symmetric law with positive second moment.
+By~\eqref{eq:gradient} we obtain
+\[
+ d^{-1}\|P_2 r_t\|_2^2
+ \le C U_t^2+O_*(d^{-1})L_t^2+O_*(d^{-2}).
+\]
+Insert~\eqref{eq:smalllow} in the error and also use that estimate
+for the two lowest levels. We conclude that
+\begin{equation}\label{eq:coercive}
+ d^{-1}\|P_{\le2}r_t\|_2^2\le C' U_t^2+O_*(d^{-2}).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:projection} in the population model]
+For $e_t=\|r_t\|_2^2-\|P_{>2}f\|_2^2$,
+equation~\eqref{eq:leakage} gives
+$|e_t-\|P_{\le2}r_t\|_2^2|=O_*(d^{-1/2})$. Combining
+\eqref{eq:descent} and~\eqref{eq:coercive} yields
+\[
+ e_{t+\eta}\le (1-c\eta\beta)e_t+\eta\beta\, O_*(d^{-1/2}).
+\]
+Iterate this inequality from $e_0=\|P_{\le2}f\|_2^2$.
+Choosing $\delta_0,c_0$ small enough that the errors denoted by
+$O_*(d^{-1/2})$ here are $O(d^{-1/3})$ proves both claims with
+room for the finite approximation.
+\end{proof}

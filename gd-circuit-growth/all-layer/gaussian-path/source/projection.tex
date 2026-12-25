@@ -1,0 +1,73 @@
+\section{Replacing a Gaussian direction by a Gaussian input}
+Write $W\sim\mathcal N(0,I_D/D)$ and
+$J_W(v,r)=v+rW$. For $b$ independent of the sample let
+\[
+ g_b(w)=\E b(X)\phi(w^\top X),\qquad
+ g_{b,n}(w)=\E_n b(X)\phi(w^\top X).
+\]
+Here $\E_n$ averages over the training sample.
+
+\begin{lemma}\label{lem:proj}
+For every deterministic $z$ and $b$, with $B=\|b\|_\infty$,
+\begin{align*}
+ &\E\big[|g_{b,n}(J_Wz)-H_b(z)|^2+
+ \|\nabla g_{b,n}(J_Wz)-J_W\nabla H_b(z)\|^2\big]\\
+ &\hspace{35mm}\le C B^2(D^{-1/2}+D/n).
+\end{align*}
+The expectation includes $W$ and the independent sample.
+\end{lemma}
+
+\begin{proof}
+Replacing sample means by population means contributes at most
+$B^2(1+D)/n$ to the mean squared discrepancy, by conditional
+variance. For $X,Y$ independent the standard normals
+$W^\top X,W^\top Y$ have correlation $\rho=X^\top Y/D$
+conditionally on $X,Y$. For two bounded functions of these
+normals with their first $l$ Hermite coefficients (starting at
+degree zero) removed, the expectation of their product is at most
+$|\rho|^l$ times the product of the original Gaussian $L^2$ norms
+in absolute value. Indeed equal degrees $k$ pair with multiplier
+$\rho^k$ and different degrees are orthogonal, by the generating
+function of Hermite polynomials. Apply Cauchy--Schwarz. Using
+$l=1$ proves the scalar estimate by $\E|\rho|\le D^{-1/2}$.
+
+For the gradient expand $\phi'(v^\top X+rG)$ in $G$ through
+degree one. Write $c(X)=\E_G G\phi'(v^\top X+rG)$.
+The degree-zero contribution to $\nabla g_b(J_Wz)$ is
+$\nabla_v H_b(z)$. The degree-one contribution is
+$\E_X[b(X)c(X)XX^\top]W$. Its diagonal part is exactly
+$W\partial_r H_b(z)$. The squared Frobenius norm of the
+off-diagonal matrix is at most $2B^2$ since the products
+$X_i X_j$ for $i<j$ are distinct Walsh characters. Applied
+to $W$ the expected squared norm is thus at most $2B^2/D$.
+For the remaining orders, square the Euclidean norm and use the
+pairing bound with $l=2$ to obtain
+\[
+ B^2\E|X^\top Y|\rho^2\le C B^2 D^{-1/2}
+\]
+by the fourth moment of the sum of independent signs plus one.
+This proves the assertion, also when the bias of $v$ is nonzero.
+\end{proof}
+
+All references below use this estimate at states chosen independently
+of the initial direction and sample. We keep the same direction and
+sample throughout. The lemma alone would give no justification for
+substituting a state chosen from the empirical network.
+
+\paragraph{Covariance bounds.}
+With probability tending to one when $n/D\to\infty$,
+$\|\E_n XX^\top\|_{\op}\le2$. We will also use
+\begin{equation}\label{eq:cov}
+ \|\E_n |b(X)|XX^\top\|_{\op}\le C\|b\|_2+1
+\end{equation}
+for a list of at most $D^3$ deterministic $b$ with
+$\|b\|_\infty\le C(1+\log M)$ when $n/D\ge M\to\infty$.
+For a unit vector $u$, $\E |b|(u^\top X)^2\le\sqrt3\|b\|_2$
+by the fourth moment bound. Each summand has exponential tail
+at scale $C(1+\log M)$ by the sub-Gaussian tail of $u^\top X$.
+Bernstein's inequality and a $1/4$-net of size at most $9^D$
+bound the deviation in operator norm by one, by taking deviation
+$1/2$ on the net and using the usual factor two for symmetric
+matrices. The failure probability is at most
+$2D^3 9^D\exp(-c n/(1+\log M)^2)$. The unweighted result follows
+by the same argument centered at $I_D$.

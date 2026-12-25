@@ -1,0 +1,116 @@
+\section{What a random row detects}
+
+Extend $X$ to a uniform $D$-bit vector by multiplying it and the
+label by a common independent fair sign. Each individual loss and
+update is unchanged, since the predictor and the extended target
+are odd. This also preserves all test norms. From now on $\|\cdot\|_2$
+means the input $L^2$ norm. Write $P r=\E_X Xr(X)$ for the vector
+of linear coefficients. For a deterministic odd residual with
+$\|r\|_2\le 3$ put $R=P r$ and
+\[
+ H_r(w)=\sqrt D\,\E_X r(X)\phi(w^\top X/\sqrt D).
+\]
+Thus a single row's negative loss gradient in mean-field units is
+\begin{equation}\label{eq:row}
+ G_r(a,w)=D^{-1/2}(H_r(w),\,a\nabla H_r(w)).
+\end{equation}
+For any such $r$ and any $w$,
+$\|\nabla H_r(w)\|\le\|r\|_2$ by orthogonality,
+$\|\nabla^2 H_r(w)\|_{\op}\le C/\sqrt D$ and
+$\|\nabla^3 H_r(w)\|_{\op}\le C/D$. For the last two use
+Cauchy--Schwarz and the bounded fourth and sixth moments of
+unit projections of $X$.
+
+\begin{lemma}[Random-row estimate]\label{lem:row}
+For $W$ standard Gaussian in $\R^D$ and any fixed $J>0$, with
+probability at least $1-D^{-J}$,
+\begin{align*}
+ &|H_r(W)-\mu R^\top W|
+   +\|\nabla H_r(W)-\mu R\|
+   +\|\nabla^2 H_r(W)\|_{\HS}\\
+ &\hspace{35mm}\le C_J L^3(\|R\|D^{-1/2}+D^{-1}).
+\end{align*}
+This holds for each fixed $r$. The exceptional set may depend on $r$.
+\end{lemma}
+
+\begin{proof}
+Use Euclidean tensor norms, including the Hilbert--Schmidt norm for
+matrices. For a smooth function $b$ of a Gaussian vector with values
+in a finite-dimensional Hilbert space and $p\ge2$,
+\[
+ \|b-\E b\|_{L^p}\le C\sqrt p\,\|\nabla b\|_{L^p}.
+\]
+Indeed take an independent copy of the argument, apply Jensen and
+integrate the derivative along the rotation from the first vector
+to the copy. At each angle the velocity is an independent standard
+Gaussian. Its image under a fixed linear map has $L^p$ norm bounded
+by $C\sqrt p$ times the Hilbert--Schmidt norm, by Minkowski on the
+squared coordinates.
+
+Apply this estimate repeatedly to $b=H_r-\mu R^\top w$ and its
+first two derivatives, stopping at derivative six. Its mean and
+mean first derivative vanish. All even-order derivatives have
+zero mean by oddness in $w$. For $l=3,5$,
+\[
+ \|\E_W\nabla^l H_r(W)\|_{\HS}^2
+ \le C D^{1-l}\!\sum_{i_1,\ldots,i_l}
+   \big(\E_X r(X) X_{i_1}\cdots X_{i_l}\big)^2
+ \le C\big(D^{-1}\|R\|^2+D^{-2}\big).
+\]
+For each fixed set of $j$ indices of odd multiplicity there are
+at most $C_lD^{(l-j)/2}$ lists, by pairing the remaining positions.
+Use $j=1$ separately and Parseval for $j\ge3$. At derivative six,
+squaring the tensor and taking two independent inputs $X,Y$ gives
+the deterministic bound
+\[
+ \|\nabla^6 H_r(w)\|_{\HS}^2
+ \le C D \E |r(X)r(Y)|\,|X^\top Y/D|^6\le C D^{-2}.
+\]
+Use $2|r(X)r(Y)|\le r(X)^2+r(Y)^2$ and the sixth moment
+conditional on one input. The iterated inequality therefore bounds
+the desired $L^p$ norm by $Cp^3(\|R\|/\sqrt D+1/D)$.
+Take $p$ of order $J L$ and use Markov's inequality.
+\end{proof}
+
+For $1\le B\le C D^{1/4}$ abbreviate
+\[
+ q(R)=L^{20}(D^{-1/4}\|R\|+D^{-1/2}).
+\]
+On the event of Lemma~\ref{lem:row}, for $|a|+\|w-W\|\le L^6 B$,
+Taylor expansion gives
+\begin{align}
+ |H_r(w)-\mu R^\top w| &\le C B q(R),\nonumber\\
+ \|\nabla H_r(w)-\mu R\|+
+        |a|\|\nabla^2 H_r(w)\|_{\op}&\le C q(R).
+ \label{eq:tube}
+\end{align}
+For example, the cubic remainder in the first line is at most
+$C L^{18} B^3/D$. In the gradient term alone, $L^{20}$ in $q$ can be replaced by
+$L^{12}$, since its quadratic remainder is at most $C L^{12} B^2/D$.
+This allows multiplication by $|a|\le L^6B$ at a cost of at most
+$C B q(R)$ in the row update. Constants may depend on the fixed $J$.
+In particular the Jacobian of \eqref{eq:row} in the parameters has
+operator norm bounded by
+\begin{equation}\label{eq:local}
+ D^{-1/2}\big(\mu\|R\|+Cq(R)\big).
+\end{equation}
+Here the off-diagonal blocks together have norm equal to the norm
+of one of them. Keeping the leading constant $\mu$ is useful.
+
+\paragraph{Parameter and output norms.}
+For particles $\theta=(a,w)$ indexed by an initialization law, write
+$\|\theta\|_{\rms}^2=\E(a^2+\|w\|^2)$, and let
+$\mathcal F(\theta)(X)=\E a\phi(w^\top X/\sqrt D)$.
+Write $J_\theta$ for the derivative to prediction space. Its adjoint
+maps $r$ to $G_r(\theta)$ in this metric.
+For a coupling with $W$ standard Gaussian satisfying
+$\|a\|_{\rms}+\|w-W\|_{\rms}\le C B$,
+\begin{equation}\label{eq:J}
+ \|J_\theta\|_{\op}\le C' B/\sqrt D .
+\end{equation}
+Indeed $H_r(W)$ has bounded second moment for every unit $r$,
+by the Gaussian inequality above and $\|\nabla H_r\|\le1$,
+with zero mean by symmetry. The same gradient bound permits moving
+to $w$, and bounds the second component of $G_r$. We may restrict
+to odd $r$ since predictions are odd. The estimate also controls
+differences of outputs by integration along a segment.

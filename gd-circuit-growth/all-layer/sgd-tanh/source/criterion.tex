@@ -1,0 +1,209 @@
+\section{A correlation and entropy criterion}\label{sec:criterion}
+
+\paragraph{A neuron driven by prescribed scalars.}
+Fix the entire list $x=(x_{tj})$ of training inputs and a real
+array $s=(s_{tj})$. Starting with one standard Gaussian row
+$z=(a_0,v_0)$ and $b_0=0$, iterate~\eqref{eq:step} without
+using~\eqref{eq:forcing}. Let
+\[
+ S_t(w)=b_t+\E_z a_t(z)\phi(v_t(z)^\top u_w)
+\]
+where $w$ in the argument of $S_t$ denotes a Boolean input.
+In other words, compute the response of a single random initial
+row to the array and average over that initialization. The score
+$S_t$ depends only on the inputs and scalars before time $t$.
+Write $S=S_T$.
+
+We can now define a law $P_f$ on arrays $(x,s)$ by drawing fresh
+training examples and applying~\eqref{eq:forcing} with $S_t$
+in place of $F_t$. This is the infinite-width process. We next
+describe a test using only target-independent arrays and response
+functions. Take a reference law $P_*$ using fair independent
+labels. It has a concrete density for $\rho>0$. The inputs have
+law $\mu^n$. Given the inputs, the density in $s$ is the product,
+in time order, of
+\begin{equation}\label{eq:density}
+ \frac{\ind_{\{1-\rho\le |s_{tj}|/c_{tj}\le 1+\rho\}}}{4\rho c_{tj}},
+ \qquad c_{tj}=\frac{\eta_t}{B_t(1+\exp(y_{tj} S_t(x_{tj})))},
+ \qquad y_{tj}=\sgn s_{tj}.
+\end{equation}
+Each sign has mass $1/2$. Conditional on this sign and the past, the
+absolute value has a uniform density on the indicated interval.
+
+\paragraph{The test.}
+First let $0<p<1/2$. Put
+\[
+ A_p=-\tfrac12\log(4p(1-p)),\qquad
+ D_p=\tfrac12\log\frac{1-p}{p},\qquad
+ h_\tau(s)=\sgn(s)\ind_{\{|s|>\tau\}} .
+\]
+Use the normalized $L^2(\mu)$ inner product. For any probability law
+$Q$ on arrays with finite relative entropy $\KL(Q\|P_*)$, define
+\[
+ \begin{split}
+ g_Q(u)&=\sum_{tj}\frac{\E_Q[y_{tj}\ind_{\{x_{tj}=u\}}]}{\mu(u)},\\
+ h_Q(u)&=\E_Q h_\tau(S(u)).
+ \end{split}
+\]
+The first function counts the signed examples in the array and the
+second records its confident predictions. Both are averaged under
+the proposed law $Q$. For $\lambda>0$ define
+\begin{equation}\label{eq:criterion}
+ \mathcal C_{\tau,\lambda}(f)=
+ \inf_Q\big\{\KL(Q\|P_*)+n A_p+\lambda
+    -\ip{f}{D_p g_Q+\lambda h_Q}\big\}.
+\end{equation}
+For clean labels $p=0$ replace $n A_p-D_p\ip f{g_Q}$ by
+$-n\log 2$ and restrict to $\ip f{g_Q}=n$. This restriction says
+every training sign agrees with its target, $Q$-almost surely.
+In particular the catalog of functions and their costs can be defined
+before seeing the target. The test asks how closely correlations with
+$f$ can meet these costs.
+
+\begin{theorem}[All polynomial training times]\label{thm:criterion}
+Fix a polynomial schedule and $\rho\ge d^{-C}$ for any fixed $C$.
+The following are equivalent, uniformly over the target family.
+\begin{enumerate}
+\item Expected test sign error vanishes at all $m\ge d^D$ for some $D$.
+\item For some $J>0$, $\mathcal C_{d^{-J},1}(f)=o(1)$.
+\item For some $J>0$, under $P_f$ the probability over the array and
+a fresh $X$ that $f(X)S(X)\le d^{-J}$ is $o(1)$.
+\end{enumerate}
+\end{theorem}
+
+This is a variational characterization. It replaces a sequence of
+interacting random networks of growing width by a test involving
+one-neuron responses and scalar paths. Nothing in the theorem implies
+that a small set of Fourier coefficients decides the test. The
+relative entropy representation itself works for many other learners.
+The reason it applies to the actual finite networks here, even for
+signs and long training times, is the quantitative comparison below.
+
+\begin{lemma}[Changing the width]\label{lem:couple}
+One can jointly draw a width-$m$ run and an array from $P_f$
+such that, except with probability
+\[
+ C_0 n(1+H)/(\rho\sqrt m),
+\]
+the network follows~\eqref{eq:step} with exactly that array.
+On the reference side the array and all the initial rows and bias
+are independent. No independence conditional on success of the
+coupling is asserted.
+\end{lemma}
+
+\begin{proof}
+Draw an independent reference array and initial parameters. To
+describe the joint construction sequentially, share the fresh
+inputs and labels at each step while the two arrays agree. Given
+the past, the scalar for each example has a uniform conditional law
+on a signed interval. The logarithm of its scale in~\eqref{eq:density}
+is 1-Lipschitz in the score. Two such uniforms at scores $s,s'$
+have total variation distance at most $C_0|s-s'|/\rho$. Indeed
+when the log scales differ by at most one, the change in endpoints
+and in interval length divided by the shorter length is bounded by
+this expression. Otherwise use the bound one. Couple each pair by
+their common density and use independent residual draws on failure.
+The reference conditional law at each step is unchanged even given
+the initial parameters. After the first failure we can continue the
+two processes separately with their correct transition laws.
+
+For every reference prefix, define a comparison network by applying
+that prefix to the original independent rows, even if the coupling
+already failed. The readouts satisfy $|a_t|\le |a_0|+2H$.
+At any given input this comparison score differs from $S_t$ in
+mean absolute value by at most $C_0(1+H)/\sqrt m$, conditional on
+the reference array. This follows from the variance of a sample
+mean and of the independent initial bias. Before a first mismatch,
+the finite network agrees with this comparison network. Sum the
+conditional mismatch bounds, dropping the indicator of agreement
+when bounding the expected absolute differences by their reference
+values. This proves the claim.
+\end{proof}
+
+The argument also couples repeated presentations of the same data
+if fresh weights are drawn on each presentation. In that setting
+$n$ in the coupling bound counts presentations, while the label
+likelihood uses each independent label only once.
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Write $R_\tau=\Pr_{P_f,X}(fS\le\tau)$. The comparison in
+Lemma~\ref{lem:couple} gives
+\begin{equation}\label{eq:signupper}
+ \E[\text{sign error}]\le R_\tau+
+ C_0\frac{n(1+H)}{\rho\sqrt m}+
+ C_0\frac{(1+H)^2}{m\tau^2}.
+\end{equation}
+Thus a polynomial margin suffices. Conversely, conditional on the
+reference array and test input, the comparison score is a mean of
+$m$ independent copies of the final row output plus an independent
+Gaussian of variance $1/m$. Equivalently add a fresh standard
+Gaussian to each summand. The resulting summand has variance at
+least one and centered absolute third moment at most
+$C_0(1+H)^3$. By the Berry--Esseen inequality, if
+$\tau\le 1/(2\sqrt m)$ and $fS\le\tau$, a strictly wrong sign has
+probability at least $\Pr(Z<-1/2)-C_0(1+H)^3/\sqrt m$, for
+$Z$ standard normal. This lower bound is also valid when the
+signed mean is arbitrarily negative. Choose $m=\lceil d^{D'}\rceil$
+with $D'$ above the proposed width threshold exponent and large
+enough to make both approximation errors $o(1)$. Take $J>D'/2$.
+Then expected sign error is at least a positive constant times
+$R_{d^{-J}}$ minus $o(1)$.
+
+Finally, for $p>0$,
+\[
+ \log\frac{dP_f}{dP_*}=-n A_p+D_p\sum_{tj}y_{tj} f(x_{tj}).
+\]
+For $p=0$ the density ratio is $2^n$ on matching arrays and zero
+elsewhere. Hence~\eqref{eq:criterion} equals
+\begin{equation}\label{eq:gibbs}
+ \inf_Q\{\KL(Q\|P_f)+\lambda\E_Q L_\tau\}
+ =-\log \E_{P_f} e^{-\lambda L_\tau},\qquad
+ L_\tau=1-\ip f{h_\tau(S)} .
+\end{equation}
+For the equality subtract the relative entropy to the probability
+measure proportional to $e^{-\lambda L_\tau}dP_f$. The loss
+$L_\tau$ lies between the conditional margin error and twice that
+error. Since $0\le L_\tau\le 2$, at $\lambda=1$ the last expression
+vanishes exactly when $R_\tau$ vanishes in the limit.
+\end{proof}
+
+\paragraph{Polynomially many attempts.}
+The same catalog can detect rare successes. If a proposed law has
+$\KL(Q\|P_f)+\lambda\E_Q L_\tau\le A\log d$, then
+\[
+ P_f\{L_\tau\le (A+1)\log d/\lambda\}
+ \ge d^{-A}-d^{-A-1}.
+\]
+Indeed bound the exponential average in~\eqref{eq:gibbs} on the
+complement. In the other direction, probability at least $d^{-A}$
+of $L_\tau\le e$ gives $\mathcal C_{\tau,\lambda}\le A\log d+\lambda e$.
+For $\lambda$ an arbitrary positive power of $d$ and $\tau$ inverse
+polynomial, such a certificate with cost $O(\log d)$ gives vanishing
+sign error by polynomially many independent attempts. Choose the
+width so the coupling error and the expected fraction of scores
+moving by $\tau$ are smaller than any needed inverse polynomial.
+Then Markov's inequality preserves at least half the stated success
+probability with vanishing additional error. Select a run on fresh
+validation data. For a run with clean error $e'$, the noisy validation error has mean
+$p+(1-2p)e'$. Hoeffding's inequality and a union bound give the
+claim for fixed $p<1/2$. This observation uses confidence margins
+on the successful arrays. Theorem~\ref{thm:criterion} is the
+single-run equivalence for signs alone.
+
+\paragraph{A moment form.}
+Let $q=1-2p$. For a fresh $X$ the alternative test
+\[
+ \sum_{A\subseteq[n]}q^{|A|}
+ \E_{P_*,X}\left[
+ h_\tau(S(X)) f(X)
+ \prod_{i\in A} y_i f(x_i)\right]=1-o(1)
+\]
+follows by expanding $\prod_i(1+q y_i f(x_i))$. We flattened the
+ordered examples into one list. For each $A$ the coefficient
+$\E_{P_*}[h_\tau(S(X))\prod_{i\in A}y_i\mid x,X]$
+depends on the inputs only through their pairwise inner products.
+The Gaussian initial row and the update are equivariant under a
+common orthogonal transformation of all augmented vectors, and
+equal Gram matrices admit such a transformation. Thus the target
+enters through moments of label products at prescribed overlaps.
+This identity alone offers no small-degree truncation.

@@ -1,0 +1,352 @@
+\section{Polynomial time for rules on a fixed number of bits}
+\label{sec:long}
+
+For a rule on $k$ bits, often called a $k$-junta, we can run
+the single-path test for much longer. The key is to bound expansion
+along the path. A constant upper bound on the Hessian gives
+exponential growth in time. We show that the integral of its
+positive part grows at most logarithmically.
+
+\begin{theorem}\label{thm:long}
+For every fixed $k$ there is an $\alpha_k>0$ such that
+Theorem~\ref{thm:main} holds for all rules on at most $k$ bits
+when $m\to\infty$, $n\ge D^2$, $R\to\infty$ and $R\le D^{\alpha_k}$,
+with the same step and deadline. In particular one may take
+$R=D^{\alpha_k}$.
+
+For a fixed rule that is an affine halfspace, more is true.
+The signs $\sgn(v(s)^\top X)$ stabilize on every input as
+$s\to\infty$. Write $M(X)$ for the resulting Boolean rule and
+$h_\infty=\E fM>0$. Then
+\[
+ \|F_T-h_\infty M\|_{L^2(X)}\longrightarrow0
+\]
+in probability. Both test mean squared error and hinge loss tend
+to $1-h_\infty^2$, and the sign error tends to $(1-h_\infty)/2$.
+\end{theorem}
+
+The proof is uniform over choices of relevant coordinates.
+There are only finitely many rules up to these choices, so we
+can fix one rule throughout. Write $Y$ for the $k$ relevant input
+bits together with the constant coordinate, and $U$ for the other
+bits. The deterministic path has zero coefficients on $U$ by
+independence and uniqueness. Write $v$ for its active coefficients,
+including the bias.
+
+If $f$ has no strict affine separator, every single signed neuron
+has correlation at most $1-2^{-k}$ with $f$. Indeed after fixing the
+other inputs, including any Gaussian input, some value of $Y$ has
+nonpositive signed margin. This proves failure of the path test
+and of learning, since the total absolute readout weight at the
+deadline is at most one with high probability. To see this last
+bound directly, each update changes a readout by at most $\eta/R$,
+and the initial average absolute readout is below two with high
+probability. This also shows $|F|<1$ on every input throughout
+training, so all hinges are active. We work on this event below.
+
+Suppose now $f$ is a halfspace. A threshold convention at ties
+can be replaced by a small bias shift on this finite set.
+Fix a unit vector $e$ with $f(Y)e^\top Y\ge\gamma>0$ everywhere.
+Constants below may depend on the fixed rule and $k$.
+
+\subsection{The path approaches a discrete set of correlations}
+
+Write
+\[
+ V(t,r)=\E_G\phi(t+rG),\qquad
+ K(t,r)=\partial_t V(t,r),\qquad
+ t_Y=f(Y)v^\top Y,\qquad \nu=\E_Y K(t_Y,r).
+\]
+Then $H(v,r)=\E_Y V(t_Y,r)$, and
+$\ip{e}{\nabla_v H}\ge\gamma\nu$. The Gaussian coefficient
+$r$ stays positive by uniqueness, since $H$ is even in $r$.
+The path satisfies, for $S\ge2$,
+\begin{equation}\label{eq:long-length}
+ \sup_{s\le S}\|z(s)\|+\int_0^S \nu(s)\,ds\le C\log S.
+\end{equation}
+In fact compare with the separator $\lambda(e,0)$ for $\lambda>0$.
+By symmetry of $G$ the squared distance has half-derivative
+\[
+ \E_{Y,G}\phi'(t_Y+rG)
+    \big(t_Y+rG-\lambda f(Y)e^\top Y\big)
+ \le C e^{-2\lambda\gamma}.
+\]
+A positive integrand requires $t_Y+rG>\lambda\gamma$, where
+$\phi'(u)\le4e^{-2u}$. Integrate with
+$\lambda=(\log S)/(2\gamma)$ and then use the projection on $e$
+to obtain \eqref{eq:long-length}.
+
+For $t\ge0$,
+\begin{equation}\label{eq:long-tail}
+ 1-V(t,r)\le C(1+r) K(t,r).
+\end{equation}
+Indeed $K$ is the even log-concave convolution of $\phi'$ with
+the Gaussian density. For a direct verification put
+$\ell=-\partial_t\log K$ and give $u$ density proportional to
+$\phi'(u)\exp(-(u-t)^2/(2r^2))$. Differentiating gives
+$\ell'=1/r^2-\operatorname{Var}(u)/r^4$.
+The log density has second derivative at most $-1/r^2$.
+If its negative is $J$ up to a constant and $\mu=\E u$,
+integration by parts gives
+\[
+ 1=\E[(u-\mu)(J'(u)-J'(\mu))]
+ \ge \operatorname{Var}(u)/r^2 .
+\]
+Hence $\ell'\ge0$. Thus $K(t+b,r)/K(t,r)$ decreases in $t\ge0$
+for every $b>0$. Integrate over $b$ and use
+$K(0,r)\ge c/(1+r)$ to get \eqref{eq:long-tail}.
+
+Choose either sign at zero and let $c(s)=\E_Y\sgn(t_Y)$.
+By \eqref{eq:long-tail},
+\[
+ |c(s)-h(s)|\le C(1+r(s))\nu(s).
+\]
+There is a time in $[S/2,S]$ with $\nu\le C(\log S)/S$
+by \eqref{eq:long-length}. At these times $h$ approaches one of
+the finitely many values of $c$. Since $h$ is increasing, its
+limit $h_\infty$ is one such value, and for large $S$ all the
+chosen values of $c$ equal $h_\infty$. Therefore
+\[
+ 0\le h_\infty-h(S)\le C(\log S)^2/S.
+\]
+The Hessian of $H$ is bounded, so
+$h'(S)=\|\nabla H(z(S))\|^2\le C(h(S+1)-h(S))$
+by integrating the inequality $h''\ge-C h'$.
+Consequently $\nu(S)\le C(\log S)/\sqrt S$.
+By \eqref{eq:long-tail}, for \emph{every} $Y$ the magnitude
+$|V(t_Y,r)|$ tends to one. Each $t_Y$ thus has a fixed eventual
+sign by continuity. This proves stabilization and
+$h_\infty=\E f M$. Strict positivity follows from $h'(0)>0$.
+
+\subsection{Controlling the expanding directions}
+
+Let $\Lambda$ be the larger of zero and the greatest eigenvalue
+of $\nabla^2 H$ at the current state. We claim
+\begin{equation}\label{eq:long-expand}
+ \int_0^S \Lambda(s)\,ds\le C\log S \qquad (S\ge2).
+\end{equation}
+The $v,v$ block has norm at most $C\nu$ since
+$|\phi''|\le2\phi'$ and $Y$ is bounded. The same bound holds
+for the whole Hessian if $r\le1$. Indeed
+$\E_G G^2\phi'(t+rG)=K(t,r)+r^2\,\partial_{tt}K(t,r)$
+and $|\phi'''|\le C\phi'$. For large $r$ the mixed and radial
+blocks require a cancellation.
+
+Fix $r\ge1$ and suppress it as an argument of $K,\ell$.
+We use
+\[
+ 0\le\ell(t)\le2,\qquad 0\le\ell'(t)\le r^{-2},\qquad
+ |\ell''(t)|\le C r^{-3}\qquad(t\ge0).
+\]
+The first two estimates follow from evenness, $|\phi''|\le2\phi'$
+and the variance calculation above. For the third,
+$\ell''=-\E[(u-\mu)^3]/r^6$. The variance bound still holds
+under exponential tilting by $e^{a u}$ for every real $a$.
+Integrating the bound on the second derivative of the log moment
+generating function gives $\E e^{a(u-\mu)}\le e^{a^2r^2/2}$,
+proving the third moment estimate.
+
+Let $t_*=\min_Y |t_Y|$, $L=\ell(t_*)$, $A=rL$, $B=rL^2$,
+and write $d_0=c-h$. The required estimates are
+\begin{equation}\label{eq:long-blocks}
+ \partial_r H=-B d_0+O(\nu),\qquad
+ \partial_{rr} H=-B^2 d_0+O(\nu),\qquad
+ \|\nabla_v\partial_r H\|\le C(1+B)\nu .
+\end{equation}
+Here is the calculation. For $t=|t_Y|$ put
+$b=\log(K(t_*)/K(t))$. Integrating $2\ell\ell'$ gives
+\[
+ 0\le r^2(\ell(t)^2-L^2)\le2b .
+\]
+The averages of $(1+b)^j K(t)$ over $Y$ are $O_j(\nu)$ for
+each fixed $j$, since $K(t_*)\le2^k\nu$.
+Put $p=\E_Y\sgn(t_Y) K(|t_Y|)$.
+Gaussian integration by parts gives $V_r=r K'$,
+$V_{rr}=K'+r^2 K'''$ and $V_{tr}=r K''$ at a positive argument.
+Use
+\[
+ K'=-\ell K,\qquad K''=(\ell^2-\ell')K,\qquad
+ K'''=(-\ell^3+3\ell\ell'-\ell'')K .
+\]
+The preceding bounds imply
+\[
+ H_r=-A p+O(\nu),\qquad
+ H_{rr}=-r^2 L^3 p+O(\nu),\qquad
+ \|\nabla_v H_r\|\le C(1+B)\nu .
+\]
+Indeed $r|\ell-L|\le\sqrt{2b}$ and
+$r^2|\ell^3-L^3|\le C b$. For the signed terms use oddness in
+$t_Y$. If $t_Y=0$ then $L=0$, so the chosen sign is immaterial
+to these estimates.
+
+To replace $p$, write $\delta(t)=1-V(t,r)$.
+For $L>0$ we have
+\[
+ 0\le K(t)-\ell(t)\delta(t)
+ =\int_t^\infty(\ell(u)-\ell(t))K(u)\,du
+ \le K(t)/(r^2\ell(t)^2)
+\]
+by $K(u)\le K(t)e^{-\ell(t)(u-t)}$. Also
+$(\ell(t)-L)\delta(t)\le 2b K(t)/A^2$.
+Together with $0\le L\delta(t)\le K(t)$ these give
+$|p-Ld_0|\le C\nu/(1+A^2)$, valid also at $L=0$.
+This proves \eqref{eq:long-blocks}.
+
+For $d_0\ne0$ the block estimates give
+\begin{equation}\label{eq:long-gap}
+ \Lambda\le C\nu+C h'/|c-h| .
+\end{equation}
+When $d_0>0$, the negative radial term $-B^2d_0$ absorbs
+the cross term of size $C B\nu$, at cost $C\nu^2/d_0$ by
+completing the square. When $d_0<0$, the positive radial term
+$B^2|d_0|$ is at most $C(H_r^2+\nu^2)/|d_0|$ by the first estimate
+of \eqref{eq:long-blocks}. The same bound controls $B\nu$ by
+Young's inequality. Use $\gamma^2\nu^2\le h'$ in both cases.
+
+Integrate \eqref{eq:long-gap} outside the times where $h$ lies
+within $S^{-4}$ of any possible value of $c$. By monotonicity
+the integral of $h'/|c-h|$ there is $O(\log S)$, summing over
+the finite set of values. On the exceptional times use
+$\Lambda\le C\sqrt\nu\le C(h')^{1/4}$ by Cauchy--Schwarz with
+$|\phi''|\le2\phi'$ and bounded fourth moments of $(Y,G)$.
+The integral of $h'$ over these times is $O(S^{-4})$, so
+H\"older's inequality bounds their contribution by
+$C S^{3/4}S^{-1}$. This proves \eqref{eq:long-expand}.
+
+\subsection{The comparison over polynomially many steps}
+
+For a row $w=(u,l)$ in active and remaining coordinates write
+\[
+ \mathcal H(w)=H(u,\|l\|),\qquad
+ g(w)=\E_X f(X)\phi(w^\top X),\qquad
+ g_n(w)=\E_n f(X)\phi(w^\top X).
+\]
+The first function replaces $U$ by a vector of independent standard
+normals. All its derivatives through order three have bounded
+operator norms uniformly in dimension, by bounded derivatives of
+$\phi$ and bounded third moments of unit projections.
+For each unit vector $p$ in the remaining coordinates,
+$w_*(s)=(v(s),r(s)p)$ solves $w_*'=\nabla\mathcal H(w_*)$.
+Along this path the Hessian has the same block as $\nabla^2 H$
+on active and radial coordinates. Its other eigenvalues are
+$H_r/r=\E_Y \partial_t K(t_Y,r)$, bounded in absolute value
+by $2\nu$. Thus its largest nonnegative expansion rate
+$\lambda(s)=\max(0,\lambda_{\max}(\nabla^2\mathcal H(w_*(s))))$
+has integral at most $C\log S$ through $S\ge2$ by
+\eqref{eq:long-length} and \eqref{eq:long-expand}. Moreover
+$\lambda$ is Lipschitz with a dimension-independent constant by
+the third derivative and speed bounds.
+
+Two approximations suffice. First,
+\begin{equation}\label{eq:long-lindeberg}
+ |g(w)-\mathcal H(w)|+\|\nabla g(w)-\nabla\mathcal H(w)\|
+ \le C(\|l\|^2+\|l\|)\|l\|_\infty^2 .
+\end{equation}
+Replace the remaining signs by independent normals one at a time.
+Their first three moments match. Taylor expansion to degree three
+costs $C |l_j|^4$ at coordinate $j$ for the score. To test the
+gradient against a unit vector $b$, separate the projection on
+all other coordinates, whose first absolute moment is bounded
+by one, from the term $b_j U_j$. For the former expand
+$\phi'$ to degree three and for the latter to degree two, giving
+total cost $C(|l_j|^4+|b_j||l_j|^3)$ there. Sum and use
+Cauchy--Schwarz. It is important that the right side of
+\eqref{eq:long-lindeberg} is quadratic in the largest remaining
+coordinate.
+
+Second, with probability tending to one,
+\begin{equation}\label{eq:long-sample}
+ \sup_{\|w\|\le D}\big(
+ |g_n(w)-g(w)|+\|\nabla g_n(w)-\nabla g(w)\|\big)\le D^{-1/4}.
+\end{equation}
+At any fixed $w$, a gradient projection on a unit vector has
+uniformly sub-Gaussian summands since their absolute values are
+bounded by the absolute input projection. Use concentration at
+a small constant times $D^{-1/4}$, a $1/4$-net for the gradient
+direction and a $D^{-3}$-net of the weight ball. The failure
+probability is bounded by $\exp(C D\log D-c nD^{-1/2})$.
+The deterministic Lipschitz bounds in $w$ for the score and
+gradient are $C D$, so the net suffices.
+
+Orient each row by negating both parameters if needed to give
+$a_0>0$. This preserves the network and the updates. Fix a small
+$\epsilon>0$ and consider all rows with
+\[
+ \epsilon\le a_0\le1/\epsilon,\qquad
+ \|u_0\|+\big|\|l_0\|-1\big|+\|l_0\|_\infty\le D^{-1/4}.
+\]
+The second condition has probability tending to one by Gaussian
+initialization. Use $p=l_0/\|l_0\|$ in $w_*$ above.
+On \eqref{eq:long-sample} the following estimates will hold
+uniformly on these rows. Set $\xi=\eta/R$, $s_0=0$ and
+\[
+ a_{j+1}=a_j+\xi g_n(w_j),\qquad
+ \delta_j=\xi a_j,\qquad
+ w_{j+1}=w_j+\delta_j\nabla g_n(w_j),\qquad
+ s_{j+1}=s_j+\delta_j .
+\]
+The first and third equations are the actual hinge updates.
+As long as $a_j\ge\epsilon/2$ we have $0<\delta_j\le2\eta$
+for large $D$, since $|a_j|\le1/\epsilon+T\xi\le2R$.
+Throughout such an interval $s_j\le S:=2R^2$.
+
+Let $E_j=\|w_j-w_*(s_j)\|$. As long as $E_j\le D^{-1/16}$
+and $a_j\ge\epsilon/2$, the one-step estimate is
+\begin{align}
+ E_{j+1}\le{}&(1+\delta_j\lambda(s_j))E_j \nonumber\\
+ &+ C\delta_j\big[\eta+D^{-1/4}
+           +(1+\log D)^4(E_j^2+D^{-1/2})\big].
+ \label{eq:long-step}
+\end{align}
+Indeed $\|w_*(s_j)\|\le C\log S$ and its largest remaining
+coordinate is at most $C(\log S)D^{-1/4}$. Thus
+\eqref{eq:long-lindeberg} and \eqref{eq:long-sample} control the
+gradient error. Expand the lifted gradient to first order at
+$w_*(s_j)$ with remainder $O(E_j^2)$. The symmetric derivative
+of the lifted Euler step has norm at most
+$1+\delta_j\lambda(s_j)$, since the Hessian is bounded and
+$\delta_j$ is small. The local error of this step on the path
+is $O(\delta_j^2)$. This proves \eqref{eq:long-step}.
+
+There is a constant $C_0$ independent of $\epsilon$ such that
+the product of the factors in \eqref{eq:long-step} is at most
+\[
+ \exp\bigg(\int_0^S\lambda(s)\,ds+C\eta S\bigg)
+ \le C S^{C_0}
+\]
+when $\eta S\le1$, by Lipschitz continuity. Choose
+$\alpha_k>0$ so small that $2\alpha_k(C_0+1)<1/32$ for
+every halfspace on the fixed number of bits. The initial error
+is at most $D^{-1/4}$. Thus the assumed bounds give
+\[
+ E_{j+1}\le C S^{C_0+1}(1+\log D)^4 D^{-1/8}
+           =o(D^{-1/16}).
+\]
+By the same two approximations and the Lipschitz bound of
+$\mathcal H$, $|g_n(w_j)-h(s_j)|\le C D^{-1/16}$.
+Since $h\ge0$, the total possible decrease of the readout through
+these steps is at most $C R D^{-1/16}=o(1)$. This closes the
+induction through $T$.
+
+Finally $s_j\ge \epsilon j\xi/2$, $T\xi/R\to1$ and $R\to\infty$.
+Hence $s_T\to\infty$ and
+\[
+ a_T/R=a_0/R+\frac{\xi}{R}\sum_{j<T}h(s_j)+o(1)
+       \longrightarrow h_\infty
+\]
+uniformly on the selected rows. Their final activations converge
+in population $L^2$ to $M$. Indeed \eqref{eq:long-lindeberg}
+applies equally with $M$ as label. The corresponding lifted
+correlation on the path tends to one by stabilization and
+$|V(t_Y,r)|\to1$. The final weight comparison transfers this to
+the actual activations, and their squared distance to $M$ is
+at most twice the deficiency in correlation.
+
+The omitted fraction of rows becomes arbitrarily small in
+probability as $\epsilon$ decreases after the large-dimension
+limit. Their contribution to the score is bounded in supremum
+by this fraction plus the average $|a_0|/R=o_{\Pp}(1)$ over
+all rows. This proves the score limit. Its magnitude is the
+positive constant $h_\infty$, giving convergence of signs as
+well. Taking the two losses and using $\E fM=h_\infty$ proves
+the theorem.

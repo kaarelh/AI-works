@@ -1,0 +1,223 @@
+\section{From population dynamics to an ordinary finite network}
+\label{sec:finite}
+
+A direct Lipschitz estimate for the whole training map would include
+the output multiplier $\lambda$ in an exponent. Instead, prediction
+errors enter the squared parameter difference with a favorable
+sign. The only substantial growth factor we need comes from the
+curvature of $R$ integrated in \emph{effective} time.
+
+\subsection{A comparison estimate}
+
+Take the deterministic population path and run an independent copy
+$\theta^*_{i,t}$ of its row dynamics from each actual initial row,
+using the common deterministic $s_t=\eta(1-m_t)$. Let $t$ index
+updates. We give the comparison both for the nonlinear model and
+for its linearization, in which $q_i$ is the affine function of the
+parameters at row $i$ defined in the preceding section. In the latter
+case $R_i=\langle q_i,f\rangle$ is affine as well.
+Write $\av_i$ for $N^{-1}\sum_{i=1}^N$, with zero contributions
+from excluded rows whenever an indicator is present.
+
+\begin{lemma}\label{lem:transfer}
+Use $\eta=1/(4\lambda\ell^2)$, and a deterministic horizon of at most
+$d^J$ updates, for a fixed $J\ge2$. Suppose $|1-m_t|\le2$ throughout.
+For every sufficiently large fixed $H$, assume a good set of initial
+rows of probability at least $1-d^{-2H}$ on which, throughout the
+horizon,
+\begin{align}
+ \|\theta_0\|&\le C\sqrt{H\ell},&
+ 1+|a_t^*|&\le C\sqrt{H\ell},\label{eq:good}\\
+ \|D^2 R(\theta_t^*)\|_{\op}&\le b_t,&
+ \sum_t |s_t| b_t&\le C\sqrt H\,\ell .
+ \label{eq:hbudget}
+\end{align}
+Here $b_t\ge0$ are common bounds and the constants are independent
+of $H$. For affine rows the readout bound in~\eqref{eq:good} is
+required only at initialization. For every fixed $P>0$, taking
+$H$ large enough, for all $N,n\ge d^H$ with probability at least
+$1-d^{-P}$,
+\[
+ \max_t \|F_t-m_t f\|_2\le d^{-P}.
+\]
+A horizon shortened as $H$ increases is allowed.
+\end{lemma}
+
+\begin{proof}
+Use $\|\cdot\|_n$ for the empirical $L^2$ norm. We list the
+concentration estimates and then prove the dynamical estimate.
+All constants in the proof can depend on $C,J$. Take $H$ much
+larger than $J,P$. The following events jointly hold with failure
+probability at most $d^{-P}$.
+
+\begin{enumerate}
+\item Under either the sample or population law,
+$\E'[(v^\top(1,X))^4]\le C_0\|v\|^4$ for all $v$. For the sample
+it suffices to approximate each of the $(d+1)^4$ fourth moments to
+within $d^{-3}$ by Hoeffding's inequality, since
+$\|v\|_1^4\le(d+1)^2\|v\|^4$. Thus under either law, writing $J_i$
+for the derivative map from parameter increments to functions at a
+given parameter, and $J_i^\ast$ for its adjoint under that law,
+\[
+ \|J_i\|_{\op},\ \|D^2 q_i\|_{\op}\le C_1(1+|a_i|).
+\]
+For affine rows use $a_{i,0}$ and zero second derivative. These
+bounds follow by differentiating and applying Cauchy--Schwarz
+to products of two linear forms.
+\item Uniformly for $\|\theta\|\le d^{4J}$,
+\[
+ \|(\E_n-\E_X)f\nabla q_\theta\|\le d^{-H/4}.
+\]
+Indeed the integrands and their first derivatives have pointwise
+norm at most $C_2 d^{4J+1}$. A net of mesh $d^{-H}$ with log
+cardinality $O((H+J)d\log d)$, coordinatewise Hoeffding and
+the derivative bound give the assertion. For tangent rows this is
+used at the initial parameters.
+\item In both norms, simultaneously at all steps,
+\[
+ \|\lambda\av_i q_i(\theta^*_{i,t})-m_t f\|\le d^{-H/4}.
+\]
+Here $q_i(\theta)$ denotes the function of $x$ at parameter
+$\theta$. In either norm the expected square of the left side
+is at most $d^{8J}/N$ for large $d$, by independence of the
+reference particles and of the training data. Indeed $|a_t^*|
+\le |a_0|+2d^J$ for nonlinear rows. For affine rows the parameter
+change is at most $C_3 d^J(1+|a_0|)$ by the population derivative
+bound. Gaussian moments suffice. Apply Markov and a union bound.
+\item For the set $I$ of good row indices,
+\[
+ \av_i\ind_{i\notin I}(1+\|\theta_{i,0}\|)^2 \le d^{-H/2}.
+\]
+This follows by Cauchy--Schwarz, bounded fourth moment and Markov.
+\end{enumerate}
+
+Set $A=C_4\sqrt{H\ell}$, and on good rows put
+$u_i=\theta_{i,t}-\theta^*_{i,t}$,
+$D_t^2=\av_i\ind_{i\in I}\|u_i\|^2$.
+Fix $Q>4(J+P+2)$. Bootstrap $\sup_{i\in I}\|u_i\|\le d^{-Q}$
+and $\|F_t-m_tf\|_n\le1$, starting from initialization.
+Use the latter bound through the preceding steps. Then in both norms
+the bad rows, actual or reference, contribute at most $d^{-H/3}$
+to the output for large $H$. In fact the actual readouts change
+by at most $3d^J$ in the nonlinear model. For affine rows the
+full parameter change is at most $C_5 d^J(1+|a_{i,0}|)$ by item 1.
+Use item 4 and $\lambda\le d$. Write
+\begin{equation}\label{eq:split}
+ F_t-m_t f=\Delta+e,\qquad
+ \Delta=\lambda\av_i\ind_{i\in I}
+               [q_i(\theta_{i,t})-q_i(\theta^*_{i,t})].
+\end{equation}
+By items 1 and 3 in both norms
+$\|\Delta\|\le C_6\lambda A D_t$ and $\|e\|\le d^{-H/5}$,
+which implies the current output bound. All good parameters are
+inside the ball in item 2 by the reference row increments and
+the bootstrap.
+
+From here use the sample norm for functions and its associated
+adjoint. On the good rows the update takes the form
+\begin{equation}\label{eq:rowdifference}
+ u_i^+=u_i+s_t V_i-\eta J_i^\ast\Delta+\eta e_i,\qquad
+ \|V_i\|\le L_t\|u_i\|,\quad \|e_i\|\le d^{-H/6}.
+\end{equation}
+Here $J_i$ is taken at the actual parameter,
+$V_i=\nabla R_i(\theta_{i,t})-\nabla R_i(\theta^*_{i,t})$,
+and $L_t=b_t+C_7 A d^{-Q}$ by the third derivative bound.
+We may first truncate $b_t$ at $C_7 A$ by the general Hessian
+bound. The error term accounts for item 2 multiplied by $1-m_t$
+and for $J_i^\ast e$. In the affine case $V_i=0$.
+
+Put $\Gamma=\|\Delta\|_n$. By Taylor's theorem applied backwards
+from each actual parameter and item 1,
+\[
+ \av_i\ind_{i\in I}\langle J_i u_i,\Delta\rangle_n
+          \ge \Gamma^2/\lambda-C_8 A D_t^2\Gamma .
+\]
+Squaring~\eqref{eq:rowdifference} without $\eta e_i$ and averaging
+gives an upper bound
+\[
+ (1+C_9 |s_t|L_t)D_t^2
+ -2\eta\Gamma^2/\lambda+C_9\eta A D_t^2\Gamma
+ +C_9\eta^2 A^2\Gamma^2.
+\]
+Indeed the squared increments are bounded by twice the sum of
+their squares and $|s_t|L_t=o(1)$. Since $\eta\lambda A^2=o(1)$,
+the negative term absorbs the last. Taking square roots, adding
+back the row errors by the triangle inequality and using the bound
+on $\Gamma$ yields
+\[
+ D_{t+1}\le
+ (1+C_{10}|s_t|L_t+C_{10}\eta\lambda A^2D_t)D_t
+          +\eta d^{-H/6}.
+\]
+By~\eqref{eq:hbudget}, the sum of $|s_t|L_t$ is at most
+$C\sqrt H\,\ell+o(1)$. The sum of $\eta\lambda A^2 D_t$ is $o(1)$
+under the bootstrap. Iteration therefore gives
+$D_t\le d^{-H/6+J+C_{11}\sqrt H}$, also at the next step.
+For each good row, iterating~\eqref{eq:rowdifference} directly
+with $\|J_i^\ast\Delta\|\le C_{12}\lambda A^2 D_t$ gives
+\[
+ \|u_i\|\le d^{-H/6+2J+2+C_{13}\sqrt H}<d^{-Q}
+\]
+for sufficiently large $H$. This closes the bootstrap. Equation
+\eqref{eq:split} in the population norm now proves the claim.
+\end{proof}
+
+\subsection{Application of the comparison}
+
+For $k\le2$ and $0<\gamma<1$ the step in
+Theorem~\ref{thm:finite} obeys~\eqref{eq:step}. The cumulative
+effective time is $O(\sqrt\ell)$ by~\eqref{eq:budget} through any
+polynomial horizon. Require $\|\theta_0\|\le C\sqrt{H\ell}$,
+which excludes probability at most $d^{-2H}$ by Gaussian tails
+for a suitable absolute $C$. The readout bound follows immediately
+and the Hessian bound $b_t=C'(1+|a_0|+S_t)$ can be replaced by
+$C''\sqrt{H\ell}$ on this set. This verifies~\eqref{eq:hbudget}.
+Apply Lemma~\ref{lem:transfer} with $P>B+1$ and use the population
+upper bound at tolerance $\epsilon/2$. This proves the first assertion
+of Theorem~\ref{thm:finite}, and the same comparison proves the
+degree-two lower bound.
+
+For $k\ge3$, the population lower bounds keep $|m|=o(1)$ up to
+$C'\sqrt\ell$ uniformly over these degrees. Indeed every sequence
+violating uniformity would have a subsequence either of a fixed
+degree or tending to infinity. This short horizon again gives
+$O(\sqrt\ell)$ effective time, so the same comparison applies.
+
+For the longer fixed-$k$ lower bounds, add the condition
+$\sqrt d\,r_0\le C\sqrt{H\ell}$ to the good event, enlarging its
+constant. The argument for~\eqref{eq:small} up to $c_kT_k$, with
+$c_k$ sufficiently small depending on $H$, gives
+\[
+ b_t\le C_k\sqrt{H\ell}
+          \left(C_k\sqrt{H\ell}/\sqrt d\right)^{k-2}.
+\]
+One can take $c_k$ small enough that the sum in~\eqref{eq:hbudget}
+is at most one. For growing degrees and a prescribed polynomial
+horizon add the tiny initial derivative conditions from the proof of
+the growing-degree lower bound. Their failure probability is
+smaller than every inverse polynomial. The same first-exit argument
+keeps the Hessian uniformly smaller than $d^{-2J}$ by taking the
+initial derivative exponent large enough. The comparison applies
+in both cases, proving Theorem~\ref{thm:finite}.
+
+Finally, for the finite tangent model at $k=2$ take any fixed
+multiple of $d/\lambda$ in physical time. Its reference trajectory
+has $m\in[0,1]$, and $b_t=0$. The comparison applies using just the
+initial Gaussian norm event. It follows that at the specified step
+the tangent model really does require $\Theta(d\ell^2)$ updates to
+reach error $1/2$ at sufficiently large polynomial resources,
+with high probability. This comparison uses identical data,
+initialization, loss and optimizer step for the two models.
+
+\section{Scope}
+
+Transitivity up to sign is a substantial restriction. For a general
+Boolean target, different Fourier components can decay at different
+rates and one residual need not generate the same features as another.
+Even for a single Fourier degree, a rule lacking the symmetry need
+not have the scalar output trajectory used here. A second limitation
+concerns the Gaussian tails. At times much longer than $\sqrt{\log d}$,
+the integrated curvature estimate for the moving population rows can
+be too large for our comparison to yield polynomial finite resources.
+The population upper bounds in these regimes do not settle what a
+polynomial-width network learns from polynomially many examples.

@@ -1,0 +1,160 @@
+\section{Comparing a network on bits to the Gaussian flow}
+\label{sec:coupling}
+
+Multiply $X$ and its label by a common independent fair sign in the
+analysis. The row and parameter derivatives are odd in the input, so
+every training update and squared error is unchanged. The resulting
+$X$ is uniform on all $D$ bits. We use $f$ also for the odd
+extension. Let $S_D=e^\top X$. Then $S_D\Rightarrow S$ by the
+Lindeberg central limit theorem. In particular any tie probability
+vanishes and $\|f-\sgn S_D\|_2=o(1)$ in the population norm.
+Use $\|\cdot\|_n$ for the empirical norm.
+
+\paragraph{A projection estimate.}
+For any fixed bounded function $g$ smooth except for a possible
+jump at zero, with bounded derivatives to order two on each side,
+\begin{equation}\label{eq:stein}
+ \|\E_X Xg(S_D)-e\,\E_S Sg(S)\|=o(1).
+\end{equation}
+Indeed for a smooth approximation with bounded second derivative,
+Taylor expansion conditional on all bits except the $j$th gives
+\[
+ |\E X_jg(S_D)-e_j\E g'(S_D)|\le C\|g''\|_\infty e_j^2.
+\]
+The Euclidean norm of the errors tends to zero since
+$\|e\|_\infty\to0$. Now $\E g'(S_D)\to\E g'(S)=\E Sg(S)$ by
+Gaussian integration by parts. To allow a jump, smooth in a fixed
+small interval about zero. The error in the vector expectation is
+bounded by the $L^2$ approximation error by orthogonality of the
+bits. Use convergence in distribution and then shrink the interval.
+
+\paragraph{A reference row.}
+For independent initial coordinates $(A,W)$ with $W\sim\N(0,I_D/D)$,
+define a path on the actual parameter space by
+\[
+ \theta^*(t)=(a_t,\ z_t e+h_t W).
+\]
+The average score of this path at every $X$ is $P_t(S_D)$ since
+$W^\top X$ is standard normal independently of $A$. We claim for
+each fixed time horizon $B$ that
+\begin{equation}\label{eq:grad}
+ \E\int_0^B
+ \|\E_n[(f-P_t(S_D))\nabla q_{\theta^*(t)}]-\dot\theta^*(t)\|^2
+ \,dt=o(1).
+\end{equation}
+The outer expectation is over the initialization and sample.
+The error of replacing sample by population costs at most $C_B D/n$
+in mean square, by independent averaging at fixed row and
+the compact-time bounds. The error of replacing $f$ by $\sgn S_D$
+in the population gradient costs $o(1)$ by~\eqref{eq:labels}
+and the operator bound
+\[
+ \|\E_X g(X)\nabla q_\theta(X)\|\le (1+|a|)\|g\|_2
+\]
+from orthogonality of the bits and boundedness of $\phi,\phi'$.
+
+Fix $t,A$ and write $U_X=\phi^{(j)}(z_t S_D+h_t W^\top X)$,
+$u_X=\E_W U_X$ and $v_X=\E_W[(W^\top X)U_X]$. With
+$R_X=r_t(S_D)$ we have
+\begin{align}
+ \E_W|\E_X R_X(U_X-u_X)|^2 &\le C_B D^{-1/2},\label{eq:chaos0}\\
+ \E_W\|\E_X R_X X(U_X-u_X-v_X W^\top X)\|^2
+   &\le C_B D^{-1/2}.\label{eq:chaos1}
+\end{align}
+To see this, for fixed $X,Y$ the normal pair $W^\top X,W^\top Y$
+has correlation $\rho=X^\top Y/D$. Subtracting the constant, or
+constant and linear, Hermite components gives cross expectations
+bounded by $C|\rho|$ or $C|\rho|^2$, respectively.
+Indeed in the orthonormal Gaussian Hermite expansion different
+orders are orthogonal across the pair and matching order $l$ has
+cross expectation $\rho^l$, by expanding the exponential generating
+function. Apply Cauchy--Schwarz to the coefficients, which have
+bounded squared sums for $j=0,1$. Average over independent $X,Y$
+including the factor $X^\top Y$ in the second line. Use
+$\E|\rho|\le D^{-1/2}$ and $D\E|\rho|^3\le C D^{-1/2}$.
+
+For the readout component use~\eqref{eq:chaos0} at $j=0$.
+The remaining scalar average converges to $\dot a_t$ by convergence
+in distribution. For the weight component take $j=1$ in
+\eqref{eq:chaos1}. The constant term multiplied by $a_t$ gives
+$\dot z_t e$ up to $o(1)$ by~\eqref{eq:stein}. The linear term
+before multiplying by $a_t$ is
+\[
+ \E_X[R_X v_X X X^\top]W=(\E_X R_X v_X)W+E W .
+\]
+The matrix $E$ has zero diagonal and bounded Hilbert--Schmidt norm
+by Parseval on the pairwise products. Hence
+$\E_W\|E W\|^2=O_B(1/D)$. Since
+$v_X=\partial_h V_{S_D}(z_t,h_t)$, the coefficient
+$a_t\E_X R_X v_X$ converges to $\dot h_t$. The remaining errors
+are dominated in mean square over $W$ by $C_B(1+|A|)^2$ using
+the row and projection bounds. Integrate over $t,A$ to obtain
+\eqref{eq:grad}.
+
+\subsection{Fixed-time comparison}
+
+Write $\av_i$ for $N^{-1}\sum_i$. With probability tending to one,
+$\av_i A_i^2\le2$ and the sample second moment $\E_n XX^\top$
+has operator norm at most two. For the latter, unit projections of
+$X$ are uniformly subgaussian. Their squared values have a bounded exponential
+moment at a fixed positive argument. Bernstein's inequality gives
+failure probability $\exp(-c n)$ for tolerance $1/2$ on each sample
+average of squares. A net of mesh $1/8$ and cardinality $\exp(O(D))$
+suffices for the operator bound since $n/D\to\infty$. The common sign extension does
+not change the second moment.
+
+Linearly interpolate the actual parameters in time.
+On $[0,B]$ the actual scores are bounded by $C_B$, because
+$1+\av_i |a_i|$ grows by a factor at most $1+\eta$ per update.
+The row readouts are bounded by $|A_i|+C_B$. Actual row velocities
+are bounded by $C_B(1+|A_i|)$ by the sample covariance event.
+Reference velocities are bounded by $C_B(1+|A_i|)(1+\|W_i\|)$.
+These estimates also hold on a slightly larger compact interval.
+
+For fixed $R$ retain rows $I=\{i: |A_i|+\|W_i\|\le R\}$. Let
+\begin{align*}
+ E(t)^2&=\av_i\ind_{i\in I}\|\theta_i(t)-\theta_i^*(t)\|^2,\\
+ Z_R&=\av_i\ind_{i\notin I}(1+|A_i|+\|W_i\|),\\
+ Z(t)&=\av_i q_{\theta_i^*(t)}-P_t(S_D).
+\end{align*}
+Then $\E Z_R\le C e^{-c R^2}$ for large $R$ and
+$\E\|Z(t)\|_n^2,\E\|Z(t)\|_2^2\le C_B/N$ by independent row
+averaging. Denote by $D(t)^2$ the empirical row average of the
+squared discrepancy in~\eqref{eq:grad}, so
+$\E\int_0^B D(t)^2dt=o(1)$.
+
+For the preceding grid point $s=\eta\lfloor t/\eta\rfloor$,
+in either function norm,
+\begin{equation}\label{eq:score}
+ \|F(s)-P_t(S_D)\|
+ \le C_B(E(t)+\eta+Z_R)+\|Z(t)\|.
+\end{equation}
+Here $F(s)$ is the actual score. To check the bound, replace
+the discarded rows in the two averages at cost $C_B Z_R$.
+Use the covariance bound in the row score difference and
+Cauchy--Schwarz over retained indices, noting that their readouts
+have bounded root mean square independent of $R$.
+Interpolation costs $C_B\eta$ by the same estimates.
+
+The root mean square difference of the velocities on the retained
+rows satisfies almost everywhere
+\[
+ E'(t)\le C_B(1+R)(E(t)+\eta)+C_B(Z_R+\|Z(t)\|_n)+D(t).
+\]
+Indeed the derivative of the distance is at most the distance of
+the velocities. Insert the reference empirical gradient in
+\eqref{eq:grad}. The change in residual costs at most
+$C_B\|F(s)-P_t(S_D)\|_n$ in row root mean square by the covariance
+bound and the bounded readout second moment. For fixed bounded
+residual, averaging the row Hessian against it gives operator norm
+at most $C_B(1+|a|)$ by the same covariance bound, using two
+projections and Cauchy--Schwarz. Thus changing the row parameters
+and allowing for interpolation gives the first term.
+By Gronwall the growth factor is at most $\exp(C_B(1+R))$.
+First send $M\to\infty$ for fixed $R$, then send $R\to\infty$.
+The Gaussian bound on $\E Z_R$ absorbs this exponential.
+Applying~\eqref{eq:score} in population norm proves that the
+population mean squared test error at the preceding grid point
+converges in probability to $\mathcal E(B)$. Here we also used
+\eqref{eq:labels}, boundedness of $P_B$ and convergence of $S_D$
+to the standard Gaussian.

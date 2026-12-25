@@ -1,0 +1,146 @@
+\section{Why finitely many sizes suffice for squared error}\label{sec:cut}
+
+With a fixed horizon, taking either size very large approximates a
+limit with exponentially high confidence. The constants can be
+exponentially poor in the horizon. Here this still gives a finite
+test. We include the details to handle very different sample sizes
+and widths.
+
+Use $F_{m,n}$ for the trained predictor, allowing either index to
+be $\infty$. An infinite sample means population input averages,
+and infinite width means the exact mean over the initial Gaussian
+in \eqref{eq:fixed}. All finite sources retained on the two sides
+of a comparison are shared. As in the preceding section, $P$ denotes
+a sufficiently large polynomial, which can change between bounds.
+
+\begin{lemma}[Coarse comparisons]\label{lem:coarse}
+There are polynomials $P$ such that for every input law used for
+training, including any empirical one,
+\begin{equation}\label{eq:coarsem}
+ \Pp\{\|F_{m,n}-F_{\infty,n}\|_\infty>\epsilon/16\}
+ \le e^{-m e^{-P}}\qquad(m\ge e^P).
+\end{equation}
+For infinite width and IID training inputs one has
+\begin{equation}\label{eq:coarsen}
+ \Pp\{\|F_{\infty,n}-F_{\infty,\infty}\|_\infty>\epsilon/16\}
+ \le e^{-n e^{-P}}\qquad(n\ge e^P).
+\end{equation}
+Here the supremum is on the whole cube. For a fixed initial list
+with $|a_{i,0}|\le A$, initial readout RMS at most four and width
+$m$, the input-sampling bound \eqref{eq:coarsen} holds with both
+width indices replaced by $m$, allowing $P$ to be a polynomial also
+in $\log(2+A)$ and $\log(2+m)$.
+\end{lemma}
+
+\begin{proof}
+First note how to propagate errors. Track readouts and preactivations
+on the entire cube for all rows with $|a_0|\le A$. In two runs
+starting with identical such values let $e_t$ be the largest
+absolute error of these quantities. If the prediction difference
+is at most $C_A e_t+b$, with $C_A=2+A+TB$, and each update using
+the reference residual and reference row values differs by at most
+$b$ from its reference average, then
+\[
+ e_{t+1}\le C_*(e_t+b),\qquad
+ C_* =100(1+\Gamma)(1+B)^4 U^2(2+A)^3 .
+\]
+Indeed subtract \eqref{eq:response}, applied to all possible test
+preactivations using the normalized training averages. Use the
+Lipschitz bounds and readout bound from \eqref{eq:lip}.
+The estimate applies when each run has initial readout RMS at most
+four, since this bounds the residuals by $B$ everywhere. Starting
+at zero the final score discrepancy is at most
+$(2C_*)^{T+2} b$. Thus we can take
+$b=\epsilon/[32(2C_*)^{T+2}]$. A fixed number of error contributions
+can each be made smaller than $b/10$.
+
+For \eqref{eq:coarsem}, compare to the population particles evaluated
+at the sampled initializations. Conditional on the input law, their
+outputs are independent across rows, with summands bounded by
+$|a_0|+TB$. On the entire cube and for all times these averages
+are within $b/10$ of the reference means except with probability
+at most
+\[
+ 2^{d+1}(T+1)\exp(-c m b^2/(1+TB)^2)
+\]
+by the exponential moment bound. Discard rows with $|a_0|>A$ when
+comparing their more detailed states. The contribution to either
+empirical score from such rows is bounded by the empirical mean of
+$(|a_0|+TB)\mathbf 1_{\{|a_0|>A\}}$. Choose $A$ sufficiently
+polynomially large in $2+d+T+\Gamma+U+1/\epsilon$ that the expectation
+is below $b/100$. This is possible because $b$ decreases only
+as a power of $2+A$ with exponent $O(T+1)$, whereas the Gaussian
+tail is exponential in $A^2$. The empirical tail mean is below $b/10$
+with the same kind of exponential bound by Bernstein. Together
+with the initial RMS event this proves \eqref{eq:coarsem}, as
+$\log(1/b)\le P$.
+
+For \eqref{eq:coarsen}, use the same deterministic tail estimate
+under the Gaussian law. The reference fields to be averaged over
+the sample are
+\[
+ (f-F_{t})(x)\phi(v^\top u(x)),\qquad
+ (f-F_{t})(x)\phi'(v^\top u(x))u(x),
+\]
+where $F_t$ uses exact training averages. Control every coordinate
+to tolerance $b/[100(1+\Gamma)(1+U)(1+A+TB)(1+\dim u)]$.
+These bounded averages concentrate by Hoeffding, uniformly over
+$v$. For clarity, $\phi(v^\top u)$ is an average of halfspace signs
+as in Section~\ref{sec:generalization}, and
+$\phi'=1-\phi^2$ is a difference using products of two such signs.
+Multiply those finite patterns by the deterministic residual and
+input coordinates and take a union bound over patterns, times and
+coordinates. Their log count is polynomial. These bounds give the
+required error on every preactivation update, with no independence
+assumption between a trained particle and its reused sample.
+The same argument for a fixed initial list needs no tails, and uses
+the specified $A$ in $C_*$ and $b$. This proves the lemma.
+\end{proof}
+
+\paragraph{Finite cutoff in Theorem~\ref{thm:joint}.}
+For clarity one may take the following order of choices. Fix the
+schedules and exponent $a$ in the proposed test. Use the coarse
+bounds at accuracy $\epsilon$, enlarging $P$ to include fixed
+confidence factors below. Choose $R_1=\lceil e^{P_1}\rceil$ with
+$P_1$ sufficiently polynomially large that:
+\begin{enumerate}
+\item for $m,n\ge R_1$ the comparison to $F_{\infty,\infty}$
+has error at most $\epsilon/8$ except with probability at most
+$2\exp(-\sqrt{\min(m,n)})$ by the two coarse bounds,
+\item $R_1$ exceeds the polynomial thresholds for the criterion
+at failure probability $1/16$ and for uniform generalization
+to accuracy $\epsilon/8$ at that confidence.
+\end{enumerate}
+The polynomial $P_1$ can be fixed using the bounds in the proofs,
+independently of $f$. Next choose $R_2=\lceil e^{P_2}\rceil>R_1$
+so that for sizes $\ge R_2$ the error probabilities in
+\eqref{eq:coarsem} and in the finite-list version of
+\eqref{eq:coarsen} are at most $e^{-4R_1}$, the latter for
+$m\le R_1$ and $A\le4\sqrt{R_1}$. This again takes only polynomial
+$P_2$, since $\log R_1$ is polynomial.
+
+Suppose \eqref{eq:joint} is checked up to $R_2$.
+By Proposition~\ref{prop:volume} and generalization, at $m=n=R_1$
+there is positive probability of test RMS below $3\epsilon$ and of
+simultaneous closeness to $F_{\infty,\infty}$. Thus this deterministic
+predictor has RMS at most $4\epsilon$. For both sizes above $R_1$
+the same comparison gives test RMS at most $5\epsilon$ with failure
+at most $2\exp(-\sqrt{\min(m,n)})$.
+
+If the smaller size $s$ is below $R_1$ and the larger above $R_2$,
+compare to the run with the larger size replaced by $R_2$. When
+the larger size is width, keep the sample and compare both
+predictors to the same infinite-width run. When the larger size is
+sample size, keep the initialization, use its RMS event (failure
+$\le e^{-s}$), and compare both predictors to the same population-data
+run at finite width. Either comparison costs at most $\epsilon/8$
+with additional failure at most $2e^{-4R_1}+e^{-s}$.
+The truncated run is covered by the finite test at the same smaller
+size. This gives joint learning at accuracy $5\epsilon$ after
+enlarging thresholds. Using the test at one eighth of the desired
+accuracy and splitting failure budgets proves sufficiency.
+Necessity follows already from the untruncated criterion.
+The quantifier over $\delta$ in a finite test reduces to the smallest
+allowed $\delta$ at each pair of sizes. The cutoffs are deliberately
+coarse. They give neither a polynomial-time membership algorithm
+nor a recommendation to run the learner at such sizes.

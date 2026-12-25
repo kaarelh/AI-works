@@ -1,0 +1,87 @@
+\section{Most post-update features are saturated}
+
+The preceding lemma only addressed special rows. A lower bound
+for $f_1$ requires control of the other rows too. For any prescribed
+inverse-polynomial exceptional probability the following estimate
+provides an inverse-polynomial margin before the large rate is
+applied.
+
+\begin{lemma}\label{lem:small}
+For every fixed $M>0$ there is $K$ such that for each fixed
+$x$ and large $d$,
+\[
+ \Pr_{a,v}\big\{|a T_x(b,t)|\le d^{-K}\big\}\le d^{-M}.
+\]
+The bound is uniform in the input. It need not hold simultaneously
+at every input for one random row.
+\end{lemma}
+
+\begin{proof}
+Set $\zeta_Z=Z^\top x/d$. Equation~\eqref{eq:main} reads
+\[
+ T_x(b,t)=\tfrac12\E_Z\big[(1+\zeta_Z)\psi(b+t+\sigma g_Z)
+                         -(1-\zeta_Z)\psi(b-t-\sigma g_Z)\big].
+\]
+All derivatives of fixed order in $b,t$ are uniformly bounded.
+At $t=0$ the expectations over $W$ of $\partial_t T_x$ and
+$\partial_b\partial_t T_x$ equal $\Psi_\sigma'(b)$ and
+$\Psi_\sigma''(b)$, respectively. The weights $1\pm\zeta_Z$
+sum to two and the Gaussian arguments are symmetric.
+Both derivatives at fixed $b,t$ are $C/\sqrt d$-Lipschitz in $W$.
+Indeed a unit direction $v$ gives an extra factor
+$v^\top R_Z/\sqrt d$, and $\E_Z(v^\top R_Z)^2\le2$.
+For the latter assertion the active covariance has eigenvalue zero
+on the all-ones direction and $1+1/k$ on its orthogonal complement,
+by exchangeability and its trace. The other random bits are independent.
+
+The deviations of these two derivatives at any fixed $b,t$ from
+their means exceed $d^{-1/4}$ with probability smaller than
+any prescribed inverse polynomial. One can use Gaussian concentration
+or argue directly by moments. Along the rotation between a Gaussian
+and an independent copy, the velocity at each angle is an independent
+standard Gaussian relative to the current position. Integrating the
+directional derivative and using Jensen and Minkowski gives
+an $L^p$ deviation at most $C_p/\sqrt d$ for every fixed $p\ge2$.
+Apply Markov with sufficiently large $p$.
+
+\paragraph{The region away from zero bias.}
+Fix small $c>0$ and restrict
+$c\le |b|\le C_M\sqrt{\log d}$ and $|t|\le d^{-1/3}$, where the
+large absolute cutoffs exclude probability below $d^{-M-3}$.
+For these biases $|\Psi_\sigma'(b)|\ge d^{-1/8}$ for all
+sufficiently large $d$. For $b>0$ use the integral for
+$\Psi_1'$ in the preceding proof with the normal density of
+variance $\sigma^2$ instead. Integrating just over
+$[b+1,b+2]$ gives a lower bound $c' e^{-2b}$ using $b\ge c$
+and $\sigma\to1$. Use oddness for $b<0$. Thus except with
+probability at most $d^{-M-3}$ over $W$ at each such $b$,
+$\partial_t T_x$ is bounded away from zero by $d^{-1/8}/2$
+on this entire $t$ interval, by the estimate at zero and bounded
+second derivatives. Conditional on $b,W$ the probability of
+$|T_x|\le\xi$ there is at most $C\xi d^{1/8}\sqrt d$ by
+monotonicity and the density bound for $t$.
+
+\paragraph{Small bias.}
+The mixed derivative at $(0,0)$ has mean
+$\Psi_\sigma''(0)\to\Psi_1''(0)<0$. Strict negativity follows by
+differentiating the integral for $\Psi_1'$ at zero, giving
+$2\int_0^\infty u\psi'(u)\varphi(u)\,du<0$. Except with probability
+$d^{-M-3}$ over $W$, this mixed derivative stays below a fixed
+negative constant on $|b|\le c$, $|t|\le d^{-1/3}$ by the
+deviation estimate at the origin and bounded third derivatives,
+if $c$ was small enough.
+
+Condition on any such $W$. Let $p$ be the probability over the
+independent $b,t$ of lying in this rectangle with $|T_x|\le\xi$.
+For independent copies $b',t'$ the probability that all four
+corners from $(b,b')$ and $(t,t')$ satisfy these conditions is
+at least $p^4$ by two applications of Cauchy--Schwarz.
+On that event the mixed difference of the function has magnitude
+at most $4\xi$, while integrating the mixed derivative gives a
+lower bound $c_1|b-b'||t-t'|$. Thus either $|b-b'|\le C\sqrt\xi$
+or $|t-t'|\le C\sqrt\xi$. By the Gaussian density bounds
+$p^4\le C\sqrt{d\xi}$. These bounds make the total probability
+arbitrarily small in inverse powers by choosing $\xi$ a sufficiently
+small inverse polynomial. Finally exclude $|a|\le d^{-M-3}$
+and decrease the threshold once more. This proves the lemma.
+\end{proof}

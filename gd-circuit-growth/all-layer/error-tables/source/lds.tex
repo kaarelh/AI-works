@@ -1,0 +1,197 @@
+\section{From a bad fit to a separating statistic}
+
+Put $U=\max(1,\sup_x\|u(x)\|)$. In finite estimates write $P$ for
+a polynomial in $2+d+T+\Gamma+U+1/\epsilon$, whose value may increase
+from line to line. In the regimes above each such polynomial is at
+most a fixed power of $q$. The following estimate holds for every
+realized dataset. Write $E_m$ for the final training RMS.
+
+\begin{theorem}[Cost of failure on a fixed batch]\label{thm:fixed}
+For $0<s\le1$ and $\epsilon\le1/4$,
+\begin{align}
+ \Pp(E_m\ge\epsilon+s)
+ &\le e^{-m}+
+   \exp\!\left(C(1+\log(1/s))P\,k\log(2m)-m\RP_\epsilon(G,y)\right),
+ \label{eq:upper}\\
+ \liminf_{m\to\infty}m^{-1}\log \Pp(E_m>\epsilon-s)
+ &\ge-\RP_\epsilon(G,y),
+ \label{eq:lower}
+\end{align}
+where $k$ is the number of distinct training inputs. For any
+$0<b<1$ the $e^{-m}$ term in \eqref{eq:upper} can be ignored
+when testing for a rate $b$ up to a numerical factor.
+\end{theorem}
+We use the usual extended-real conventions when the margin is infinite.
+With an increased cutoff on the initial readout and an enlarged table
+box, the same proof permits any fixed exponential tail in the first term.
+
+\paragraph{A variational interpretation.}
+Let $\nu$ be the law of a Gaussian initial particle $z=(a_0,v_0)$.
+For any probability law $\pi$ of finite relative entropy with respect
+to $\nu$ the responses are integrable. In fact
+\[
+ \E_\pi a_0^2/4\le\KL(\pi\|\nu)+\log\E_\nu e^{a_0^2/4}.
+\]
+There is a unique table $r^\pi$ satisfying
+\begin{equation}\label{eq:fixed}
+  r^\pi=y^\uparrow-\E_\pi Q(r^\pi).
+\end{equation}
+The responses in column $t$ depend only on the earlier columns,
+so this follows successively. The equation is precisely training
+with the initial particle law $\pi$. For the empirical law of $m$
+initial particles it also holds and gives the actual residuals.
+Throughout we can evaluate $Q$ as a function of $z$ using
+$g_0=(v_0^\top u(x_j))_j$.
+
+For fixed $r$ the supremum in \eqref{eq:margin} equals
+\begin{equation}\label{eq:dual}
+ \min\big\{\KL(\pi\|\nu): \E_\pi Q(r)=y^\uparrow-r\big\},
+\end{equation}
+where an impossible finite cost means infinity.
+Here is a proof including boundary points. Relative entropy equals
+the supremum of $\E_\pi h-\log\E_\nu e^h$ over bounded continuous
+$h$. This follows from Jensen and truncating the log density,
+using regular approximation of bounded measurable functions for
+$\pi+\nu$ (for a singular component use a test growing on its
+support of zero $\nu$-mass). Thus it is lower semicontinuous in
+weak convergence. Entropy sublevels are tight by the second
+moment estimate applied also to all initial coordinates. They
+are weakly compact, and on them the expectation of $Q(r)$ is
+continuous by the linear growth bound and uniform integrability.
+Consequently the minimum entropy at a prescribed mean is a proper
+closed convex function of that mean. Its convex conjugate is
+$\log\E_\nu e^{\lambda\cdot Q(r)}$ by the exponential tilt formula,
+with the optimizing density proportional to $e^{\lambda\cdot Q(r)}$.
+Finite-dimensional convex duality gives \eqref{eq:dual}.
+In particular the separation margin is the least cost of changing
+the Gaussian law to produce a bad table in the box.
+
+\paragraph{Two boundedness facts.}
+For any initial law with initial readout RMS at most four, the
+actual readout at time $t$ has RMS at most $4+t$, so the true table
+is inside the box. Indeed, with hidden weights held at their current
+values, the feature-to-score operator has norm at most one. The
+readout update has a contractive linear part and a forcing of norm
+at most one. This applies to the simultaneous update and to the
+empirical law. The probability that the initial empirical RMS exceeds
+four is at most $e^{-m}$ by the Gaussian exponential moment above.
+
+If the initial law is supported on $|a_0|\le A$, $A\ge1$, then
+for any $r,r'$ in the box
+\begin{equation}\label{eq:lip}
+ \|Q_t(r)-Q_t(r')\|_\infty
+ \le H(A)\max_{j<t}\|r_j-r'_j\|_\infty,
+ \quad H(A)=\left[100(1+\Gamma)U^2(1+B)^4(1+A)^2\right]^{T+2}.
+\end{equation}
+At $t=0$ read the right side as zero. Subtract the updates
+in \eqref{eq:response} and use $\|G/n\|_{\infty\to\infty}\le U^2$,
+$|\phi'|\le1$, $|\phi''|\le2$ and $|a_t|\le A+TB$.
+At each step the sum of the absolute readout difference and the
+preactivation sup difference is at most the base in brackets
+times the previous sum plus the same base times the input-table
+difference. The geometric sum and the final multiplication by
+the readout give \eqref{eq:lip}, with slack in the base.
+For example, a table with
+$\|y^\uparrow-r-\E_\pi Q(r)\|_\infty\le b$
+therefore lies within $b(1+H(A))^{T+1}$ of $r^\pi$ if both are in
+the box. Exponential amplification in $T$ is allowed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+For the upper estimate work on the initial RMS event above. It
+gives the support bound $A=4\sqrt m$ on every initial readout.
+Partition the box for the true residuals into cells of sup diameter
+$\zeta=s(1+H(A))^{-T-3}/2$. We only need the $k$ distinct
+inputs since repeated inputs and labels give identical residuals.
+The log cell count is at most
+\[
+ k(T+1)\log(2+2B/\zeta)
+ \le C(1+\log(1/s))P\, k\log(2m).
+\]
+Fix a cell and condition the $m$ IID particles on the event that
+the initial RMS bound holds, the final training RMS is at least
+$\epsilon+s$, and the true residual table lies in this cell.
+Suppose its probability is $p>0$. Let $\pi$ be the average of the
+$m$ conditional marginals. Entropy relative to $\nu^{\otimes m}$
+is $\log(1/p)$ and dominates the sum of marginal entropies by
+the chain rule. Convexity therefore gives
+\[
+ \KL(\pi\|\nu)\le m^{-1}\log(1/p).
+\]
+The law $\pi$ has readout RMS at most four and support as above.
+Select one table $r$ in the event. For any other realization in
+that event with empirical law $\widehat\pi$,
+\[
+ \|y^\uparrow-r-\E_{\widehat\pi} Q(r)\|_\infty
+    \le(1+H(A))\zeta
+\]
+by \eqref{eq:fixed} for the actual table in the same cell.
+Average this inequality conditionally. The expectation of the
+empirical law is $\pi$, and $Q(r)$ uses a \emph{fixed} table here.
+Hence $\|r-r^\pi\|_\infty\le s/2$. Now $r^\pi\in\Bad_\epsilon$,
+so \eqref{eq:dual} gives $p\le e^{-m\RP_\epsilon(G,y)}$.
+Summing proves \eqref{eq:upper}. This conditioning step is useful
+when no polynomial stability bound on the trained population is known.
+
+For the lower estimate take any finite-cost law $\pi$ with
+$r^\pi\in\Bad_\epsilon$. Under IID draws from $\pi$, the empirical
+training table converges almost surely to $r^\pi$ at fixed $G,y,T$.
+To see this, the response averages converge uniformly on any fixed
+bounded table box. Truncate $|a_0|$ at a fixed level, apply
+\eqref{eq:lip} and the law of large numbers on a finite net, then
+remove the truncation using the integrable envelope. The empirical
+readout RMS is almost surely eventually bounded by the population
+RMS plus one, so a sufficiently large box suffices. Induct on the
+columns of \eqref{eq:fixed}. Thus $E_m>\epsilon-s$ with probability
+tending to one under $\pi^{\otimes m}$. On another event of probability
+tending to one the average log likelihood ratio is at most
+$\KL(\pi\|\nu)+o(1)$, by the law of large numbers.
+Changing measure gives \eqref{eq:lower} after taking the infimum.
+\end{proof}
+
+\subsection{Training error and test error}\label{sec:generalization}
+
+We give a simple uniform bound. With probability at least $1-\delta$
+over the sample, at $n\ge P\log(2/\delta)$ the training and test RMS
+of \emph{every} output with initial empirical readout RMS at most
+four differ by at most $\epsilon$. This event works simultaneously
+in width. Indeed the final predictor is a linear combination of
+tanh units with sum of absolute coefficients at most $R=4+T$.
+For two independent parameter choices $v,w$, write $\phi_v$ for
+their individual ridge functions (the parameters need not be random).
+It suffices to control empirical averages of $f\phi_v$ and
+$\phi_v\phi_w$ to tolerance $\epsilon^2/(2R+R^2)$ by expansion of
+the squared errors and $|\sqrt a-\sqrt b|\le\sqrt{|a-b|}$.
+Each $\phi_v$ is an average of signs
+$\sgn(v^\top u(x)-b)$ with $b$ distributed according to the CDF
+$(1+\tanh b)/2$. Halfspaces in input-feature dimension $p$ induce
+at most $(2^d+1)^{p+1}$ distinct sign patterns on the whole cube
+by the standard halfspace growth bound (or by counting cells of
+the arrangement of $2^d$ hyperplanes in parameter space, perturbing
+the bias to remove ties). Take a union bound with Hoeffding over
+patterns multiplied by $f$ and pairs of patterns. This proves the
+claim.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rate}]
+For sufficiency use the test at accuracy $\epsilon/4$, the preceding
+generalization event at that tolerance, and failure budgets
+$\delta/2$ on the sample. On this good sample apply
+\eqref{eq:upper} with $s=\epsilon/4$ at the test tolerance.
+Since $k\le\min(n,2^d)$, for any fixed $b$ and a sufficiently
+large $a$,
+\[
+ P(1+\log(4/\epsilon))\,k\log(2m)\le m/(2q^b)
+      \quad(m\ge q^a n).
+\]
+Indeed $\log(2m)/m$ is eventually decreasing and
+$\min(1,2^d/n)\log(2n)\le C(d+1)$.
+This absorbs the cell count at the required inverse-polynomial rate.
+The exceptional initial RMS event is exponentially small as well.
+
+For necessity use learning at tolerance $\epsilon/4$ and the
+generalization event with the same tolerance. On their common
+good sample, $\Pp(E_m>3\epsilon/4)$ has upper bound
+$\exp(-m/q^{b})+e^{-m}$ for some fixed $b$ at every sufficiently
+large $m$. Take $s=\epsilon/4$ in \eqref{eq:lower} at tolerance
+$\epsilon$ to obtain the required margin. Adjusting exponents
+absorbs all fixed factors.
+\end{proof}

@@ -1,0 +1,212 @@
+\section{Bounded parity and the speed of learning one bit}
+
+\begin{proof}[Proof of Corollary~\ref{cor:par}]
+Unbounded parity sizes give a subsequence to which
+Theorem~\ref{thm:fourier} applies.
+For the positive result write $f=\pm\chi_I$ for a fixed nonempty
+size and set
+\[
+ C_f(v)=\E_X f(X)\phi(v^\top u(X)),\qquad W(a,v)=a C_f(v).
+\]
+Take the deterministic reference with update
+$\dot\theta_t^*=\Phi_{r_t^*}(\theta_t^*)$.
+Its output is $m_t f$. Indeed, for each bit flip pattern $g$,
+reflect the corresponding input weights and multiply the readout
+by $\chi_I(g)$. This preserves the initial law and $W$.
+Given a score of the indicated form, the residual is
+$\gamma_t f$ with $\gamma_t=1-p-\sigma(m_t)$.
+The update commutes with all the transformations, so the new
+score transforms like $f$. The flips act transitively on inputs,
+proving the assertion by induction. Thus
+\begin{equation}\label{eq:ascent}
+ m_t=\E_z W(\theta_t^*(z)),\qquad
+ \theta_{t+1}^*=\theta_t^*+\eta_t\gamma_t\nabla W(\theta_t^*).
+\end{equation}
+
+Fix $j\in I$, write $u_j(x)=\alpha x_j/\sqrt d$ for the
+corresponding coordinate of $u(x)$, and put $c_*=2/\sqrt\pi$.
+Here $\alpha=1$ or $1/2$ according to the convention. Since
+$C_f(v)=0$ at $v_j=0$, we have
+$|C_f(v)|\le c_*\alpha|v_j|/\sqrt d$ and
+$|\partial_j C_f|\le c_*\alpha/\sqrt d$. Consequently
+\begin{equation}\label{eq:growth}
+ |a_t^*|+|v_{t,j}^*|\le R_0 e^{s_t},\qquad
+ R_0=|a_0|+|v_{0,j}|,\qquad
+ s_t=\frac{c_*\alpha}{\sqrt d}\sum_{i<t}\eta_i|\gamma_i|.
+\end{equation}
+The sum grows by a factor at most $1+s_{t+1}-s_t$ per step.
+This clock $s_t$ is used only within the example proofs, distinct
+from a prescribed signal list.
+
+For $T=\lfloor d^{1/4}\rfloor$ steps, $s_T=o(1)$, giving
+$|m_t|=O(d^{-1/2})$ and hence $\gamma_t$ bounded below by
+a positive constant. We also have
+\[
+ \|\nabla C_f(v)\|+\|\nabla^2 C_f(v)\|_{\op}
+ \le C(1+|v_j|)/\sqrt d .
+\]
+For derivatives with a direction along $j$ use the explicit
+factor $\alpha/\sqrt d$. For the block excluding $j$, the
+derivatives vanish at $v_j=0$, so integrate the next derivative
+along $j$ and use $\|u(x)\|\le\sqrt2$.
+On $R_0\le\log d$ the Hessian of $W$ along each step is therefore
+$O(\log^2 d/\sqrt d)$. Taylor's formula gives
+\begin{equation}\label{eq:gain}
+ \tfrac12\eta_t\gamma_t(\E\|\nabla W\|^2-e_d)
+ \le m_{t+1}-m_t
+ \le 2\eta_t\gamma_t(\E\|\nabla W\|^2+e_d)
+\end{equation}
+where the gradient is at the reference row and $e_d$ is smaller
+than every inverse polynomial. Indeed on the discarded Gaussian
+tail the absolute increment divided by $\eta_t\gamma_t$ is
+bounded by a polynomial in $d,R_0$ by~\eqref{eq:growth} and
+the crude derivative bounds for $W$.
+At the first step $\E\|\nabla W\|^2\ge\E C_f(v_0)^2$ is inverse
+polynomial by~\eqref{eq:tailker} and its accompanying lower bound.
+The resulting positive margin persists by~\eqref{eq:gain}.
+
+The integrated Hessian bound in Lemma~\ref{lem:track} holds with
+$L_t=O(\log^2 d/\sqrt d)$. To check~\eqref{eq:J} use
+\[
+ \|\Phi_r(\theta_t^*)\|_{L^2(\nu)}^2
+ \le (1+c_*^2\|\E_X u(X)u(X)^\top\|_{\op}
+                  \E_\nu |a_t^*|^2)\,\|r\|_2^2 ,
+\]
+by Cauchy--Schwarz and testing the hidden gradient against unit
+vectors. The input covariance norm is at most one and
+$\E |a_t^*|^2\le 4+o(1)$ by~\eqref{eq:growth}.
+Choose the tracking tolerance smaller than the obtained margin,
+with polynomial width and sufficiently large polynomial batches.
+Every sign is then correct with high probability.
+\end{proof}
+
+\subsection{A speedup on a noisy bit}
+
+Consider $f(x)=\pm x_j$ with unknown bit and sign and a fixed
+positive flip rate $0<p<1/2$. The optimal logit is $L f$ with
+$L=\log((1-p)/p)$. This example uses the second
+parameterization~\eqref{eq:second}.
+
+\begin{theorem}\label{thm:bit}
+For each $A>0$ there exist $K,M$ such that at
+\[
+ K\sqrt d\log d\le H\le2K\sqrt d\log d,\qquad V\le d^{-M},
+\]
+and sufficiently large polynomial width and beyond, the network
+attains $\sup_x|F_T(x)-L f(x)|\le d^{-A}$ with high probability.
+Its population logistic risk is within $d^{-A}$ of optimal.
+At $H=o(\sqrt d\log d)$ with the same bounds on variance and
+width, the logits are uniformly $o(1)$ with high probability.
+The initial linearization and training the readout alone both
+have risk at least $\log 2-o(1)$ at all times $H=o(d)$
+with high probability.
+\end{theorem}
+
+This compares accumulated step size. With a constant rate
+and fresh sufficiently large polynomial batches it also compares
+update counts. It does not establish an advantage in sample count
+or in predicting signs alone.
+
+\begin{proof}
+Take $f=x_1$ by symmetry and use~\eqref{eq:ascent} and
+\eqref{eq:growth} with $j=1$. Now
+$\E_X u(X)u(X)^\top=I/(4d)$, so
+$\|\nabla C_f\|\le c_*/(2\sqrt d)$ and
+$\|\nabla^2 C_f\|_{\op}\le C/d$ by Cauchy--Schwarz.
+In particular
+$\|v_t^*-v_0\|\le R_0(e^{s_t}-1)$ by summing the increments.
+We show $s_t$ never reaches $0.45\log d$.
+Through a possible first crossing we have
+$s_t\le0.45\log d+1$. Thus
+$\E\|\nabla W\|^2\le C d^{-0.1}$ by~\eqref{eq:growth}.
+For $R_0\le\log d$ the Hessian of $W$ is bounded along each step
+by $C/\sqrt d+C|a|/d=O(1/\sqrt d)$. The same Taylor and tail
+argument gives~\eqref{eq:gain} when $\gamma_t\ge0$.
+While $m_t<L$ we have $0<\gamma_t\le(L-m_t)/4$.
+The upper bound in~\eqref{eq:gain} ensures $m_{t+1}<L$, so
+$\gamma_t$ remains positive through this interval.
+
+Consider the rows with $1\le a_0,v_{0,1}\le2$ and
+$\|v_0\|\le1.1\sqrt d$, a set of probability bounded below
+independently of $d$, since the initial scaled bias is standard
+normal. The movement bound gives $\|v_t^*\|\le1.2\sqrt d$.
+Throughout that ball
+\[
+ \partial_1 C_f(v)=\frac{c_*}{2\sqrt d}\E e^{-(v^\top u(X))^2}
+ \ge\frac{c_*}{2\sqrt d}\big(1-\|v\|^2/(4d)\big)
+ \ge\frac{0.64 c_*}{2\sqrt d}.
+\]
+Integrating from $v_1=0$ gives the corresponding lower bound on
+$C_f(v)$ for $v_1\ge0$. Thus $a_t^*,v_{t,1}^*$ are positive,
+and their minimum increases by a factor at least
+$1+0.64(s_{t+1}-s_t)$ per step. It is at least
+$e^{0.63s_t}$ for large $d$, using $s_{t+1}-s_t=O(d^{-1/2})$.
+For all the other rows $C_f(v)$ has the sign of $v_1$ everywhere.
+If $a,v_1$ have the same sign they keep it. When they have opposite
+signs the updates move both toward zero, and they cannot both cross
+in one step by the growth bounds on the two increments. Thus any
+negative contribution is at least $-|a_0 v_{0,1}|c_*/(2\sqrt d)$.
+Consequently
+\[
+ m_t\ge c e^{1.26s_t}/\sqrt d-O(d^{-1/2})
+\]
+through a possible crossing, which would contradict $m_t<L$
+since $1.26\cdot0.45>1/2$. This proves the clock bound.
+
+The tracking hypotheses now hold with $L_t=C\gamma_t/\sqrt d$
+by the Hessian bound and $s_T=O(\log d)$. For~\eqref{eq:J}
+use $\E|a_t^*|^2=O(d^{0.9})$ and the input covariance as before.
+At $H=o(\sqrt d\log d)$ we have $s_T=o(\log d)$, so
+$|m_T|\le C e^{2s_T}/\sqrt d=o(1)$. This proves the small-time
+claim after tracking. On the other hand $m_t$ reaches $L/2$
+within $O_p(\sqrt d\log d)$ accumulated step size, since before
+then $\gamma_t$ is bounded below. Here the implicit constant
+depends on the fixed flip probability.
+
+Whenever $m_t\ge L/2$ we claim
+$\E\|\nabla W\|^2\ge c_p/\sqrt d$. To check the effect of the
+Gaussian bias, retain the initial rows with $R_0\le\log d$ and
+$\|w_0\|\le1.1\sqrt d$, where $w_0$ denotes the first $d$
+coordinates of $v_0$. The discarded contribution to $\E|a C_f|$
+is negligible. On the retained rows $\|w_t^*\|\le1.2\sqrt d$
+and the last coordinate of $v_t^*$ differs from $\sqrt d\, b_0$
+by $o(\sqrt d)$. For $|b_0|\ge B$ with a sufficiently large fixed
+$B$, the expectation in the formula for $\partial_1 C_f$ is at
+most $1/10$, also when the current first coordinate is interpolated
+to zero. Indeed on $|w^\top X|\le B\sqrt d/3$ the absolute
+preactivation is at least $B/4$, and the excluded probability is
+$O(B^{-2})$ by the second moment. Thus~\eqref{eq:growth} on
+these rows improves to $R_0e^{s_t/10}$, so their contribution
+to $\E|a C_f|$ is $o(1)$.
+On the remaining rows $|b_0|\le B$, Jensen's inequality gives
+$\E e^{-(v^\top u(X))^2}\ge e^{-\|v\|^2/(4d)}\ge c_B>0$.
+There $C_f^2+a^2\|\nabla C_f\|^2\ge 2|a C_f|\partial_1 C_f$.
+These rows supply at least $L/2-o(1)$ in $\E|a C_f|$, proving
+the claim.
+
+By~\eqref{eq:gain} the scalar $m_t$ stays above $L/2$ once
+it reaches that level. On this interval $\gamma_t\ge c_p(L-m_t)$,
+so the gap contracts by a factor at most $1-c'_p\eta_t/\sqrt d$
+per step. Taking $K$ large enough makes the final gap at most
+$d^{-A}/2$. Tracking and the 1-Lipschitz property of logistic
+loss give the desired conclusion.
+
+Finally the initial tangent kernel is the empirical average of
+\[
+ k_z(x,y)=\phi(v^\top u(x))\phi(v^\top u(y))
+ +a^2\phi'(v^\top u(x))\phi'(v^\top u(y))u(x)^\top u(y).
+\]
+For fixed features omit the second term. The expected kernel is
+diagonal by bit-flip symmetry, and its eigenvalue at $f$ is
+$\E[C_f(v_0)^2+a_0^2\|\nabla C_f(v_0)\|^2]\le C/d$ or smaller
+for fixed features. Each summand is bounded by $1+Ca_0^2$.
+By Bernstein and a union bound over the cube, the empirical
+kernel sections all have absolute correlation $O(1/d)$ with
+$f$ with high probability at $m\ge d^4$. The initial correlation
+is $o(1)$ by independence and zero-mean readouts. Training the
+linearization or the fixed features adds a combination of these
+kernel sections with sum of absolute coefficients at most $H$.
+Thus $\ip f{F_T}=o(1)$ for $H=o(d)$.
+The tangent line to population risk at zero gives the lower
+bound $\log2-(1/2-p)\ip f{F_T}$.
+\end{proof}

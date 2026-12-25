@@ -1,0 +1,103 @@
+\section{Finite widths and a reused sample}\label{sec:finite}
+
+The population trajectory supplies a stable reference. We give the
+transfer details because a uniform per-step Lipschitz constant larger
+than one would lead to an exponential width requirement.
+
+Sample the $m$ independent initial particles and let $\bar\theta_{i,t}$
+be their values under the population evolution. Put $\widehat\theta$
+for the actual trained parameters, and use empirical RMS over the
+$m$ particles, retaining denominator $m$ on subsets. Fix a large
+numerical $H$, to be chosen below. The following events have joint
+probability at least $1-\delta$ at
+$m,n\ge D^{K(H)}\log(2/\delta)$.
+\begin{enumerate}
+\item The initial readout RMS is at most two. The empirical mean of
+$(1+|A_i|)^2$ on the bad set, with denominator $m$, is at most
+$D^{-4H}$. Use the preceding proof with $J>10H+100$. Its expectation
+is sufficiently small by Cauchy--Schwarz. The random summands have
+uniformly bounded exponential moments at a fixed positive argument
+by Gaussian tails, so the centered mean concentrates to this
+accuracy by Bernstein's inequality.
+\item The scores of the population particles averaged over $m$ differ
+from $F_t(x)$ by at most $D^{-H}$ for every $x,t$. This follows by
+the same inequality and \eqref{eq:rough}, with summands divided by
+$C(1+D)^5$ before applying concentration and a union bound over at
+most $(D+1)2^D$ choices.
+\item The empirical covariance of $X/\sqrt D$ has norm at most $2/D$,
+and for every $t$ and $\|w\|\le D^{10}$, replacing the input
+expectation in $H_{r_t}(w)$ and its first two derivatives by the
+training average has error at most $D^{-H}$ in the respective norms.
+For the covariance apply entrywise Hoeffding to precision $D^{-2}$.
+For the derivatives, $r_t$ is deterministic and bounded pointwise
+by $1+\|a_t\|_{\rms}\le C D$. Every entry is bounded and Lipschitz
+in $w$ by a fixed polynomial in $D$. Apply Hoeffding to each entry
+on a Euclidean net of mesh $D^{-H-10}$, with logarithmic cardinality
+$O_H(D\log D)$, and extend by Lipschitz continuity. The same event
+covers the actual sample with last coordinate one, since each
+integrand is invariant under simultaneous sign reversal.
+\end{enumerate}
+In defining good rows also impose $\|W\|\le 2\sqrt D$ at initialization,
+which costs an exponentially small exceptional probability.
+
+Restrict to good rows in the comparison. Omitting all bad rows from
+either score changes it by at most $C D^5 D^{-2H}$ uniformly by
+\eqref{eq:rough}. Write $e_t$ for the RMS parameter difference on
+the good rows and $b'_t$ for the maximum Euclidean row difference
+there. Both initially vanish. Temporarily suppose $b'_t\le D^{-6}$.
+
+Consider the empirical gradient update on good particles with
+denominator $m$, dropping the bad particles. Along the segment
+between $\widehat\theta_t$ and $\bar\theta_t$ on these particles,
+the derivative of the update is
+\[
+ I-\eta \widehat J^*\widehat J+\eta\,\mathcal D .
+\]
+Here $\widehat J$ is the derivative to sample predictions in
+normalized norms. The block diagonal term $\mathcal D$ is the
+derivative of \eqref{eq:row} for the current empirical residual held
+fixed, using empirical input averages. These identities follow by
+the product rule. On this segment
+\[
+ \|\widehat J\|_{\op}^2
+ \le 1+(2/D)\max_{\rm good}|a_i|^2\le2
+\]
+for large $D$, by the covariance event and
+$\max_{\rm good}|a_i|\le 2L^5 B_t$. Thus
+$I-\eta\widehat J^*\widehat J$ is a contraction. The remaining term
+obeys
+\[
+ \|\mathcal D\|_{\op}\le
+ l_t:=D^{-1/2}\big(\mu\|R_t\|+Cq(R_t)\big)+D^{-2}.
+\]
+Indeed for the deterministic $r_t$ use \eqref{eq:local} and event
+3. Along the segment the empirical residual differs pointwise from
+$r_t$ by at most $D^{-H}+C D^5 D^{-2H}+C(1+L^5 B_t)D^{-6}$
+by event 2. The Hessian of a row's contribution has norm at most
+$C(1+|a_i|)$, since the normalized input has norm one. This gives
+the extra $D^{-2}$.
+
+At the reference parameters the truncated update differs from the
+reference evolution by at most $C\eta D^{-H+3}$ per good row, by
+events 2 and 3 and the bad-row estimate. Restoring the actual bad
+particles also fits this estimate. Hence
+\[
+ e_{t+1}\le(1+\eta l_t)e_t+C\eta D^{-H+3}.
+\]
+For the maximum row error the block diagonal term has the same
+bound. The other perturbation in each good row, from
+$\widehat J^*\widehat J$, is at most $C(1+L^5 B_t)e_t$ since
+each row derivative has norm at most $1+|a_i|$. Thus
+\[
+ b'_{t+1}\le(1+\eta l_t)b'_t+C\eta D e_t+C\eta D^{-H+3}.
+\]
+Proposition~\ref{prop:phase} gives $\sum_{t<T}\eta l_t\le C_0\log D$
+with a numerical $C_0$ independent of $H$ for all sufficiently large
+$D$. In detail, the leading sum is at most $S_T+O(1)$, and the
+terms involving the constants in the random-row estimates are
+$o(1)$ for every fixed $H$. Taking $H>2C_0+25$ and unrolling both
+inequalities gives $b'_t\le D^{-8}$ and closes the induction.
+The score comparison and event 2 now give a uniform discrepancy
+at most $D^{-5}$ from the population model. This proves
+\eqref{eq:curve}. The formula for squared error follows by
+orthogonal projection.

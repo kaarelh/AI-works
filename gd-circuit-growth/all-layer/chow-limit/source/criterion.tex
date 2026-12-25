@@ -1,0 +1,69 @@
+\section{The minimum-norm class}
+
+Multiply $X$ and $f$ by an independent fair sign. The distribution
+of the new $X$ is uniform on the $D$-cube and the extended target
+is odd. This transformation preserves every loss and gradient since
+the network is odd in $X$. We use the same symbols for the extended
+variables. Ties of a regular halfspace have vanishing probability
+by the central limit theorem.
+
+For any sequence of unit vectors $e$ with $\|e\|_\infty\to0$,
+$z=e^\top X$ converges in law to a standard normal $G$ by the
+Lindeberg theorem, and $\E |z|\to\E|G|=\sqrt{2/\pi}$ by uniform
+integrability. Suppose $\|c\|$ is bounded away from zero. Then
+$e=c/\|c\|$ is regular under \eqref{eq:diffuse}, and
+\[
+ \|c\|=\E fz
+ =\E|z|-2\E[|z|\mathbf 1_{\{fz<0\}}]\le\sqrt{2/\pi}+o(1).
+\]
+Thus $\limsup\|c\|\le\sqrt{2/\pi}$ by subsequences. When equality
+holds in the limit, the weighted disagreement vanishes. Removing
+$|z|\le t$ and then sending $t\downarrow0$ gives condition 2.
+Conversely agreement with a regular halfspace gives the matching
+lower bound by testing the corresponding direction and applying
+Cauchy--Schwarz on the exceptional set.
+
+Suppose condition 4 holds. Orient each hidden weight by the sign
+of its readout. The average of $\E f\phi(w_i^\top X)$ with weights
+proportional to $|b_i|$ then tends to one. Some oriented row has
+correlation tending to one. Hence there is a halfspace agreeing
+with $f$ on all but a vanishing fraction of the cube. Perturb the
+row infinitesimally to remove all ties, which affect only a vanishing
+fraction, and normalize its length.
+
+\begin{lemma}\label{lem:regular}
+A tie-free homogeneous halfspace on the uniform sign cube whose
+largest absolute singleton correlation tends to zero has unit
+normal with largest coordinate tending to zero.
+\end{lemma}
+\begin{proof}
+Order the absolute coordinates decreasingly and absorb their signs
+in the inputs. If the first coefficient tends along a subsequence
+to $a>0$, take a further subsequence with each coordinate convergent
+to some $a_j$ (pad by zeros). With $S$ the sum excluding the first
+coordinate, the first correlation is exactly
+$\Pr(|S|<e_1)$, by conditioning on the others.
+
+If $1-\sum_j a_j^2>0$, $S$ converges in law to the sum of
+$\sum_{j\ge2}a_j X_j$ and an independent centered Gaussian with
+the remaining variance. Indeed in the characteristic function the
+product of cosines past position $J$ has logarithm equal to minus
+one half the squared frequency times the tail variance, up to
+$O_t(1/J)$ at each fixed frequency $t$, since
+$e_{J+1}^2\le1/(J+1)$. Let the dimension and then $J$ tend to
+infinity. This limit gives positive mass to $(-a/2,a/2)$.
+
+Otherwise take a fixed $J$ so that the remaining variance past
+$J$ is eventually less than $a^2/16$. Choose signs on positions
+two through $J$ greedily, always moving the partial sum toward
+zero. Its magnitude stays at most $e_1$. With probability bounded
+below the symmetric tail has magnitude below $e_1$ and points
+toward zero, allowing zero. Equality at the boundary is excluded
+by the absence of ties. This event together with the specified
+head signs has probability bounded below. Both cases contradict
+the assumed small correlation.
+\end{proof}
+Agreement with $f$ transfers \eqref{eq:diffuse} to the halfspace,
+so the lemma proves condition 2. Condition 3 implies condition 4
+by Cauchy--Schwarz and the probabilistic method. It remains to
+prove that the actual optimization attains the boundary.

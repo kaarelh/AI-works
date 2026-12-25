@@ -1,0 +1,238 @@
+\section{Exactly which parities?}\label{sec:positive}
+
+\begin{corollary}\label{cor:parity}
+Consider signed parities $f=\pm\chi_I$ on nonempty sets of bits
+and fix $0\le p<1/2$. Among schedules with $H\le d^h$ and
+$V\le d^{-M(h)}$ as in Theorem~\ref{thm:obstruct},
+with inverse-polynomial or larger $\rho$, a family is learnable
+if and only if the parity sizes are bounded uniformly. The
+positive result holds even at $\rho=0$ and gives every sign
+correct with high probability. One can take
+$\lfloor d^{1/4}\rfloor$ steps of size $1/100$ with sufficiently
+large polynomial batches.
+\end{corollary}
+
+\begin{proof}
+Unbounded sizes give a subsequence to which
+Theorem~\ref{thm:obstruct} applies. To prove the other direction,
+take the deterministic mean trajectory starting at the Gaussian
+law, with $\dot\theta_t^*=\Phi_{r_t^*}(\theta_t^*)$ and
+$\dot b_t^*=\E r_t^*$. For a parity its output has the form
+$S_t^*=m_t f$ with $b_t^*=0$. Indeed for every bit flip pattern
+$g$, the corresponding coordinate reflection sends the inputs to
+$gx$. Reflect the same weight coordinates and multiply $a$ by
+$\chi_I(g)$. This preserves the initial row law. When the score
+has the stated form, the residual is
+\[
+ r_t^*=\gamma_t f,\qquad \gamma_t=1-p-\sigma(m_t).
+\]
+It has mean zero, and the transformation commutes with the row
+update. Hence the new score transforms like $f$. Transitivity of
+the bit flips proves the assertion by induction.
+
+Put $C=C_f$, $W(a,v)=a C(v)$. The dynamics reduces to
+\begin{equation}\label{eq:ascent}
+ m_t=\E_z W(\theta_t^*(z)),\qquad
+ \theta_{t+1}^*=\theta_t^*+\eta_t\gamma_t\nabla W(\theta_t^*).
+\end{equation}
+The following estimates also serve in the next section. Fix
+$j\in I$. Since $C(v)=0$ when $v_j=0$, by~\eqref{eq:der}
+\[
+ |C(v)|\le |v_j|/(2\sqrt d),\qquad
+ \|\nabla^2 W(a,v)\|_{\op}\le 1/(2\sqrt d)+|a|/(2d).
+\]
+Consequently, with $R_0=|a_0|+|v_{0,j}|$,
+\begin{equation}\label{eq:growth}
+ |a_t^*|+|v_{t,j}^*|\le R_0 e^{s_t},\qquad
+ \|v_t^*-v_0\|\le R_0(e^{s_t}-1),\qquad
+ s_t=\sum_{i<t}\frac{\eta_i|\gamma_i|}{2\sqrt d}.
+\end{equation}
+For the second bound sum the increments using
+$e^u\ge 1+u$. For $s_t\le0.45\log d+1$,
+$\E\|\nabla W(\theta_t^*)\|^2\le C_0 d^{-0.1}$
+by~\eqref{eq:growth}. On $R_0\le\log d$ the Hessian bound
+is $O(d^{-1/2})$ along the step. Taylor's formula therefore gives,
+whenever $\gamma_t\ge0$,
+\begin{equation}\label{eq:taylorascent}
+ \tfrac12\eta_t\gamma_t\E\|\nabla W(\theta_t^*)\|^2
+ - \eta_t\gamma_t e_d
+ \le m_{t+1}-m_t
+ \le 2\eta_t\gamma_t\E\|\nabla W(\theta_t^*)\|^2
+ +\eta_t\gamma_t e_d ,
+\end{equation}
+where $e_d$ is smaller than any inverse polynomial. Indeed the
+discarded tails have superpolynomially small Gaussian moments
+of every fixed order. There the same Taylor bound with the
+absolute Hessian estimate above grows at most polynomially in
+$d,R_0$ after dividing by $\eta_t\gamma_t$ for a nonzero step.
+
+For $T=\lfloor d^{1/4}\rfloor$, $s_T=o(1)$ and
+$|m_t|\le C_0 d^{-1/2}$, so $\gamma_t$ stays bounded below
+by a positive constant. At initialization
+$\E\|\nabla W\|^2\ge\E C(v_0)^2$ is inverse polynomial by
+Lemma~\ref{lem:kernel}. Since $m_0=0$, the first step creates
+an inverse-polynomial margin and~\eqref{eq:taylorascent} preserves
+it to superpolynomial accuracy. On $R_0\le\log d$,
+\eqref{eq:rowlip} holds with $L_t=2/\sqrt d$ by the Hessian
+bound. Equation~\eqref{eq:growth} bounds the readout second moment.
+Apply Lemma~\ref{lem:track} with a tolerance smaller than the margin,
+choosing batches sufficiently large to satisfy both variance bounds.
+\end{proof}
+
+\section{A feature-learning speedup with bounded steps}\label{sec:speed}
+
+Predicting signs alone can be easy even with very small logits.
+To test whether repeated hidden updates do substantial work,
+consider a signed dictator $f(x)=\pm x_j$ with unknown coordinate
+and sign, and fix $0<p<1/2$. The Bayes logit is $L f$, where
+$L=\log((1-p)/p)$. Its expected logistic loss is
+$-p\log p-(1-p)\log(1-p)<\log2$.
+
+\begin{theorem}[Time to learn a noisy bit]\label{thm:dictator}
+For every fixed $A>0$ there are constants $K,M$ depending only on
+$A,p$ with the following property. Use any polynomial schedule with
+\[
+ K\sqrt d\log d\le H\le 2K\sqrt d\log d,\qquad V\le d^{-M}.
+\]
+At every $m\ge d^M$ and $0\le\rho\le1/2$, with probability $1-o(1)$,
+\[
+ \sup_x|F_T(x)-Lf(x)|\le d^{-A},\qquad
+ \left(\frac1m\sum_i v_{i,T,j}^2\right)^{1/2}\ge c_p d^{1/4}.
+\]
+The population logistic risk is then within $d^{-A}$ of optimal.
+The time order is necessary for this learning rate regime with
+sufficiently small $V$ and sufficiently large width. Specifically,
+at $H=o(\sqrt d\log d)$ and the same bounds on $V,m$, the logits
+are uniformly $o(1)$ with high probability.
+
+In contrast, at sufficiently large polynomial widths, every path
+of the initial linearization or of readout training alone with
+$H=o(d)$ has population logistic risk at least $\log 2-o(1)$
+with high probability over initialization.
+\end{theorem}
+
+The positive result allows a constant rate with fresh large batches.
+It also allows true online SGD with one example per step and a
+sufficiently small inverse-polynomial rate, since at a constant
+rate $\eta$ with $B_t=1$ the variance budget is $\eta H$.
+
+\begin{proof}
+It suffices to take $f=x_1$ by symmetry. Use
+\eqref{eq:ascent}--\eqref{eq:taylorascent} with $j=1$. We first show
+that the time $s_t$ in~\eqref{eq:growth} never reaches $0.45\log d$.
+Up to and including the first such crossing, $0\le s_t\le0.45\log d+1$.
+While $m_t<L$, the scalar $\gamma_t$ belongs to $(0,(L-m_t)/4]$.
+Since $\E\|\nabla W\|^2\le C_0d^{-0.1}$, the upper bound
+in~\eqref{eq:taylorascent} implies by induction that
+$m_t<L$ throughout this interval.
+
+Now consider rows with $1\le a_0,v_{0,1}\le2$ and
+$\|v_0\|\le 1.1\sqrt d$, a set of probability bounded below.
+By~\eqref{eq:growth} their norm $\|v_t^*\|$ is at most
+$1.2\sqrt d$. On that ball,
+\begin{equation}\label{eq:lowerder}
+ \partial_1 C(v)=\frac{\E\psi(v^\top u_X)}{2\sqrt d}
+ \ge \frac{1-\|v\|^2/(4d)}{2\sqrt d}
+ \ge \frac{0.64}{2\sqrt d}
+\end{equation}
+because $\psi(z)=1-\tanh^2 z\ge1-z^2$. Integrating from $v_1=0$
+gives the corresponding lower bound on $C(v)$ for $v_1\ge0$.
+Both $a_t^*$ and $v_{t,1}^*$ thus stay positive and their minimum
+increases by a factor at least $1+0.64(s_{t+1}-s_t)$.
+It is at least $\exp(0.63s_t)$ for large $d$ since every
+$s_{t+1}-s_t=O(d^{-1/2})$.
+
+For other rows $C(v)$ has the sign of $v_1$ everywhere.
+When $a,v_1$ have the same sign, $aC(v)$ stays nonnegative.
+When they have opposite signs the updates move both toward zero.
+They cannot both pass through zero in one step, since each change
+is at most $(s_{t+1}-s_t)$ times the magnitude of the other variable.
+Thus any negative contribution is bounded below by
+$-|a_0v_{0,1}|/(2\sqrt d)$. At a crossing we would have
+\[
+ m_t\ge c\,e^{1.26s_t}/\sqrt d-O(d^{-1/2})\longrightarrow\infty ,
+\]
+contradicting $m_t<L$. This proves the claim about $s_t$.
+
+The claim has two consequences. First, the reference paths on
+$R_0\le\log d$ satisfy~\eqref{eq:rowlip} with
+$L_t=2\gamma_t/\sqrt d$ by the Hessian bound, and
+$\sum_t\eta_t L_t=4s_T=O(\log d)$. The readout second moment
+satisfies the tracking hypothesis by~\eqref{eq:growth}.
+At $H=o(\sqrt d\log d)$ we have $s_T=o(\log d)$, so
+$|m_T|\le O(e^{2s_T}/\sqrt d)=o(1)$. Tracking proves the
+small-time claim.
+
+Second, $m_t$ reaches $L/2$ by time $C_p\sqrt d\log d$
+for a fixed $C_p$, since while below $L/2$ the value of
+$\gamma_t$ is bounded below. Afterwards
+\begin{equation}\label{eq:differential}
+ \E\|\nabla W(\theta_t^*)\|^2\ge c_p/\sqrt d
+ \quad\text{whenever }m_t\ge L/2.
+\end{equation}
+Indeed, except on $R_0>\log d$ or $\|v_0\|>1.1\sqrt d$,
+\eqref{eq:growth} implies $\|v_t^*\|\le1.2\sqrt d$ for large $d$.
+There
+$C^2+a^2\|\nabla C\|^2\ge 2|a C|\,\partial_1 C$
+and~\eqref{eq:lowerder} applies. The omitted contributions to
+$\E|a C|$ are superpolynomially small. Thus $m_t$ stays above $L/2$,
+and $\gamma_t\ge c_p(L-m_t)$ on this interval.
+By~\eqref{eq:taylorascent} the gap $L-m_t$ contracts by a factor
+at most $1-c'_p\eta_t/\sqrt d$ at each step. Taking $K$ sufficiently
+large makes the final gap smaller than $d^{-A}/2$.
+Lemma~\ref{lem:track} gives the score conclusion and the
+risk bound follows by the 1-Lipschitz property of logistic loss.
+
+\paragraph{Movement of the hidden weights.}
+We show that the hidden coordinates themselves must grow.
+On the good initial rows just used, write $w=v_1$,
+$\alpha=s_{t+1}-s_t$. If $aw\ge0$ then
+\[
+ (a')^2-a^2\le 2\alpha |aw|+\alpha^2 w^2,\qquad
+ (w')^2-w^2\ge 1.28\alpha |aw|.
+\]
+Up to the first time the signs agree both magnitudes are
+nonincreasing, except that a coordinate crossing zero can end
+with magnitude at most $\alpha R_0$. Summing from that time gives
+\[
+ (a_T^*)^2\le R_0^2+2(v_{T,1}^*)^2+
+ C R_0^2 d^{0.9}\sum_t (s_{t+1}-s_t)^2 .
+\]
+The sum of squares is $O((\log d)/\sqrt d)$, so the last term
+has expectation $o(\sqrt d)$. The discarded Gaussian tails are
+negligible by~\eqref{eq:growth}. Since
+$m_T\le\E|a_T^*v_{T,1}^*|/(2\sqrt d)$ and $m_T\ge L/2$,
+we obtain $\E (v_{T,1}^*)^2\ge c_p\sqrt d$.
+This lower bound persists up to constants in the finite network.
+For instance, apply Chebyshev to the empirical average of these
+squares restricted to $R_0\le\log d$, where they are bounded by
+$d^{0.9}\log^2 d$. Take the tracking tolerance at most $d^{-3}$.
+Removing the exceptional rows then costs $o(1)$ in that average,
+and the remaining coordinate errors are at most $d^{-3}$.
+
+\paragraph{The linearized comparison.}
+For one initial row define
+\[
+ k_z(x,y)=\phi(v^\top u_x)\phi(v^\top u_y)
+ +a^2\psi(v^\top u_x)\psi(v^\top u_y)u_x^\top u_y .
+\]
+The initial tangent kernel $K_m$ is one plus the average of $k_z$
+over the initial rows. For a frozen hidden layer omit the second term.
+By bit-flip symmetry $f$ is an eigenfunction of the expected kernel,
+with eigenvalue
+\[
+ \E_z[C_f(v)^2+a^2\|\nabla C_f(v)\|^2]\le 1/(2d)
+\]
+or smaller for the frozen features, by~\eqref{eq:der}.
+Each row kernel is bounded by $1+a^2$. Bernstein's inequality
+and a union bound over $2^d$ inputs show
+$\sup_x|\ip f{K_m(\cdot,x)}|\le 2/d$
+with high probability for $m\ge d^4$. The initial correlation
+is $o(1)$ by the variance bound for a mean of independent rows.
+All the updates of either comparison model add a linear combination
+of such kernel sections with total absolute coefficient at most
+$2H$, regardless of the examples or scores. Hence
+$\ip f{F_T}=o(1)$ when $H=o(d)$. The tangent line to expected
+logistic risk at zero gives the lower bound
+$\log2-(1/2-p)\ip f{F_T}$, as required.
+\end{proof}

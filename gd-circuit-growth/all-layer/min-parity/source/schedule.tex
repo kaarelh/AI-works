@@ -1,0 +1,122 @@
+\section{The two time scales}
+
+Write $\psi=\phi'$, $\phi_w=\phi(w^\top X)$ and
+$\psi_w=\psi(w^\top X)$. Use $\E_n$ for the sample average and
+$\|\cdot\|_n$ for the sample $L^2$ norm. Put
+\[
+ H_i=\E_n(\chi-F)\phi_{w_i},\qquad
+ J_i=\E_n(\chi-F)X\psi_{w_i},\qquad
+ h=\beta/R,\quad \Delta=\beta/R^2.
+\]
+The simultaneous updates can be written as
+\begin{equation}\label{eq:update}
+ \begin{aligned}
+ a_i^+&=a_i+h H_i, & w_i^+&=w_i+h a_i J_i,\\
+ b_i^+&=b_i+\Delta H_i, & w_i^+&=w_i+\beta b_i J_i .
+ \end{aligned}
+\end{equation}
+We may initially orient each row by making its readout positive
+and negating its hidden parameters if needed. This respects all
+future updates. We use the resulting parameters from now on, with
+no further sign changes. The initial hidden parameters are still
+independent centered Gaussians.
+
+Write $g(w)=\E\chi\phi_w$. In early time $\tau$ equal to the step
+count times $h$, predictions will be small and a single row nearly
+follows
+\[
+ \dot a=g(w),\qquad \dot w=a\nabla g(w).
+\]
+The time needed to amplify typical initial active weights is of order
+\[
+ U=D^{(k-2)/2}.
+\]
+We will show that, by a sufficiently large fixed multiple of $U$,
+almost all rows are close to majority features. On the slower
+time scale $t$ equal to the step count times $\Delta$, the readouts
+then grow to order one. The remaining proof controls how the
+features can change over this much longer interval. All constants
+in the proof may depend on $k$.
+
+\subsection{One sample for all steps}
+
+Put $\zeta=D^{-2k}$. With probability tending to one the following
+estimates hold simultaneously for all $w,v$, writing
+$\mathcal D=\E_n-\E$:
+\begin{equation}\label{eq:uniform}
+ \begin{aligned}
+ |\mathcal D(\chi\phi_w)|+|\mathcal D(\phi_v\phi_w)|&\le\zeta,\\
+ \|\mathcal D(\chi X\psi_w)\|+\|\mathcal D(\phi_v X\psi_w)\|&\le\zeta,
+ \qquad \|\E_n XX^\top\|_{\op}\le2.
+ \end{aligned}
+\end{equation}
+Indeed $\phi$ is an average of translated signs with threshold
+distribution function $(1+\tanh)/2$, and $\psi=1-\phi^2$.
+The hyperplane arrangement bound gives at most
+$(2^D+1)^{D+2}$ affine halfspace patterns on the cube, with ties
+handled by perturbing the offset. Use Hoeffding and a union bound
+over products of at most three such patterns, multiplied as needed
+by $\chi,X_j$ or $\chi X_j$, with accuracy $\zeta/(8\sqrt D)$.
+The sample assumption suffices. For the covariance use entrywise
+accuracy $1/D$. In particular each empirical update direction $H_i$
+or $J_i$ differs from the corresponding population direction at the
+current parameters by at most $(1+p)\zeta$. The empirical and test
+mean squared errors differ by at most $(2p+p^2)\zeta$.
+
+\begin{lemma}[Loss increases are negligible]\label{lem:descent}
+With probability tending to one, up to step $T$ we have
+$\|\chi-F\|_n\le2$, $p\le C\log R$, and the empirical mean
+squared error at any step is at most its value at any preceding
+step plus $o(1)$.
+\end{lemma}
+\begin{proof}
+Work on \eqref{eq:uniform} and require
+$\av{a_i(0)^2}\le2$ and
+$\av{(1+|a_i(0)|)\ind_{\{|a_i(0)|>R\}}}\le R^{-100}$.
+The first follows from $m\to\infty$ and the second from Gaussian
+tails and Markov's inequality. Until the residual norm exceeds two,
+\eqref{eq:update} gives
+\[
+ |b_i|\le |a_i(0)|/R+2T\Delta .
+\]
+This yields the asserted bound on $p$. Discarding the rows with
+initial readout above $R$ changes the score by at most $O(R^{-99})$
+in supremum, also at the next step.
+
+Let $L=\|\chi-F\|_n^2/2$. Write $v_i$ for the actual increments in
+$(a_i,w_i)$ on retained rows and set
+$N^2=m^{-1}\sum_{\rm retained}\|v_i\|^2$. For the score increment
+$D_F$ of these rows alone, the first variation paired with $F-\chi$
+in sample $L^2$ equals $-N^2/\beta$ by the gradient update.
+The remainder in this pairing is at most $C(\log R)^2 N^2$.
+Indeed the pointwise Taylor remainder of one row score
+$b_i\phi_{w_i}$ is bounded by
+\[
+ C|b_i|\,|(v_i)_w^\top X|^2+
+       R^{-1}|(v_i)_a|\,|(v_i)_w^\top X|.
+\]
+Use the covariance bound, the retained bound $|b_i|\le C\log R$
+and $\|\chi-F\|_\infty\le1+p$. Also
+$\|D_F\|_n\le C(\log R)N$ by the Lipschitz estimate on the
+activation and the same covariance bound. The discarded rows
+therefore contribute at most $O(R^{-97})$ to the change in loss,
+using also the bound on $p$ at the next step. Consequently
+\[
+ L^+-L\le-\big(\beta^{-1}-C(\log R)^2\big)N^2+O(R^{-97}).
+\]
+The initial loss is below one for large $R$ and $T<R^3$.
+Summation proves the claim by induction.
+\end{proof}
+
+\paragraph{The early error bound.}
+For every fixed $C_0$, up to time $C_0 U$ in $\tau$ units,
+$p\le(2+2 C_0 U)/R=o(1)$. By \eqref{eq:uniform} and the covariance
+bound, the exact empirical trajectory satisfies
+\begin{equation}\label{eq:early}
+ a^+=a+h(g(w)+e_a),\qquad
+ w^+=w+h a(\nabla g(w)+e_w),\qquad
+ |e_a|+\|e_w\|\le C_{C_0}D^{-k/2}.
+\end{equation}
+This error is smaller than $D^{-(k-1)/2}$, the typical scale of
+the initial active gradient. No independence from the current
+weights is needed for these bounds.

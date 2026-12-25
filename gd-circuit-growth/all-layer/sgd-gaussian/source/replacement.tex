@@ -1,0 +1,112 @@
+\section{Replacing a neuron under adaptive observations}
+\label{sec:replace}
+
+Call a vector-valued function of the signals \emph{causal} if each
+entry depends only on the signals in strictly earlier batches,
+with the test entry last. For a matrix require the same property
+row by row. We use Euclidean norms and their operator norms.
+Take $m$ sufficiently large and $N\le m^\xi$, where $\xi>0$
+is a sufficiently small constant, at most $10^{-4}$. Constants
+in the estimates are uniform over all prescribed signals and
+designs satisfying~\eqref{eq:design}.
+
+Let $q^{\rm G}(s)$ be a Gaussian process with the same mean and
+covariance at each fixed $s$ as $q(s,z)$. We can also match all
+cross-covariances between different signals. More explicitly,
+apply a Gaussian linear functional with covariance the $L^2$
+inner product to the functions $q_j(s,\cdot)-b_j(s)$, then add
+$b_j(s)$. Such a functional can be constructed by expanding in a
+countable orthonormal basis and using independent Gaussian coefficients,
+with convergence in mean square for each fixed function.
+The process has a continuously differentiable causal version. Indeed the forced
+response is Lipschitz in $s$ as an $L^2$-valued function for each
+fixed $N$. Differentiate~\eqref{eq:step} using $|a|\le |a_0|+N$
+to bound its derivatives by a polynomial in $|a_0|$ of degree
+depending on $N$. The Gaussian increments then satisfy all moment
+bounds of the form $C_{p,N}\|s-s'\|^p$ for the $p$th absolute
+moment. Apply the Kolmogorov continuity theorem with $p>n$ to
+each coordinate on its own prefix of the signal cube. Apply the
+same construction to its first derivatives, using boundedness
+of $\phi'''$ for the $L^2$ bounds on second derivatives.
+These continuous derivative processes are indeed the derivatives
+of the chosen version. The integral formula on each coordinate
+line holds in mean square by linearity and the $L^2$ isometry,
+hence almost surely on the countable set of segments with rational
+endpoints parallel to the axes. Extend to all such segments by
+continuity. This argument
+also applies after orthogonal projection of the centered functions
+onto any fixed closed subspace. We never use a uniform bound on a
+sample path of this Gaussian process.
+
+\begin{lemma}[One replacement]\label{lem:replace}
+Suppose a vector of scores $Y$ is given in time order by
+\begin{equation}\label{eq:replace}
+ Y=h(s)+M(s)U+\frac1m r(s),\qquad s=s(Y),
+\end{equation}
+where $s(Y)$ uses the labels and scores as in~\eqref{eq:channel}.
+Here $h,M$ are fixed causal functions, $U$ is a standard normal
+vector of length $N$, and $M$ is lower triangular with positive
+diagonal and $\|M(s)^{-1}\|_{\op}\le m^{3/5}$. The independent
+row $r$ is either $q(\cdot,z)$ or $q^{\rm G}$. Switching between
+these choices costs at most $m^{-1.1}$ in total variation.
+The same holds conditional on independent randomness in $h,M$
+satisfying the stated bounds.
+\end{lemma}
+
+\begin{proof}
+Use the law with $r=0$ as reference and define at a given vector $y$
+\[
+ u=M(s)^{-1}(y-h(s)),\qquad w=m^{-1}M(s)^{-1}r(s),
+ \qquad s=s(y).
+\]
+Conditional on the entire row function, the likelihood ratio of
+\eqref{eq:replace} to the reference is
+$\exp(u^\top w-\|w\|^2/2)$. Indeed each coordinate in succession
+is an affine function of the next fresh standard normal with slope
+$M_{jj}$ and all earlier normals are determined by earlier scores.
+Thus the conditional joint density is the standard Gaussian density
+at $u-w$ divided by $\prod_j M_{jj}$. This argument uses only
+triangularity, and no derivative of the map from earlier to later
+scores. Integrate the ratio over the independent row.
+
+The two choices have identical second-order expansion
+\begin{equation}\label{eq:expansion}
+ p_2(y)=1+\E_r u^\top w+\tfrac12\E_r\big[(u^\top w)^2-\|w\|^2\big]
+\end{equation}
+at each $y$, since $s$ is fixed here. Under the reference law
+$u$ is standard Gaussian. With the row fixed, $w_i$ is a function
+of $u_1,\ldots,u_{i-1}$, even if $M$ has entries below the diagonal
+within one batch. The increments $u_i w_i$ have conditional means
+zero and conditional second moments $w_i^2$. Hence $p_2$ integrates
+to one, whether or not it is everywhere nonnegative.
+
+For both choices, at every fixed $s$,
+\[
+ \big(\E_r\|w\|^p\big)^{1/p}
+ \le C m^{-2/5}N^{3/2}\sqrt p
+ \le m^{-0.39}\sqrt p,\qquad p\ge2 .
+\]
+This follows by the envelope $|q_j|\le |a_0|+N$, or by the
+matching Gaussian moments of order one and two followed by the
+Gaussian tail bound. On $\|u\|\le m^{0.01}$ Taylor's formula
+for $\exp(tu^\top w-t^2\|w\|^2/2)$ through order two at zero
+gives an expected absolute remainder at $t=1$ bounded by
+\[
+ C\E_r\left[
+ (1+\|u\|+\|w\|)^3\|w\|^3 e^{\|u\|\|w\|}\right]
+ \le C' m^{0.03-3(0.39)} .
+\]
+For the last step use Cauchy--Schwarz and the moment bound, which
+also bounds $\E_r\exp(2m^{0.01}\|w\|)$ by a constant by expanding
+the exponential. The integral of $|p_2|$ over the excluded reference
+tail is smaller than any inverse power of $m$, by~\eqref{eq:expansion}
+and Gaussian tails. Since the actual ratios and $p_2$ have integral
+one, the actual probability of the excluded set is at most the
+same tail bound plus the integrated remainder. This gives the
+claimed total variation bound with slack.
+\end{proof}
+
+We will use the lemma twice, replacing one half of the network at
+a time. The second half must first supply the independent Gaussian
+term in~\eqref{eq:replace}. It is important that this term come
+from the network itself.

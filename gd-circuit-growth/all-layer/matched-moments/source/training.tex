@@ -1,0 +1,188 @@
+\section{Training for a prescribed polynomial horizon}
+\label{sec:fit}
+
+Write $\E_n$ for averaging on the training sample and
+$\|\cdot\|_n$ for its $L^2$ norm. The notation $|\cdot|_m$ means
+root mean square over the rows, with Euclidean norm inside the average.
+Set $R_i(x)=-\kappa\sgn(a_i T_x(b_i^{\rm init},t_i))$ using the
+initial row and the notation in Section~\ref{sec:shell}. In this
+formula $b_i^{\rm init}$ is the neuron bias and $a_i$ the initial
+readout parameter. Ties in this auxiliary definition can be assigned
+sign one. These ideal features depend on the modified levels and
+the initial rows alone. In particular they are identical for all
+three training runs.
+
+\subsection{Elementary controls at finite sizes}
+
+The following estimates can all have failure probability below any
+prescribed inverse polynomial $d^{-M}$ by taking $m,n$ above
+sufficiently large polynomials. There is no upper bound on either
+size.
+\begin{enumerate}
+\item The initial readout has RMS at most two and its empirical
+third absolute moment is at most a numerical constant by Gaussian
+moments and Chebyshev's inequality. The initial score $F_{\rm init}$
+has supremum at most $d^{-M}$ with the stated confidence.
+Condition on the hidden rows and use the Gaussian tail at each
+input with variance at most $1/m$, then sum over $2^d$ inputs.
+\item The actual hidden gradient in mean-field units on row $i$ is
+\[
+ \widehat G_i=a_i\E_n[(f-F_{\rm init})\psi(v_i^\top u_X)u_X].
+\]
+Its difference from $a_i G_f(v_i)$ has row RMS at most $d^{-M}$.
+Indeed, dropping $F_{\rm init}$ costs at most
+$\sqrt2 |a|_m\|F_{\rm init}\|_\infty$. The remaining list is a
+sample average of independent vectors conditional on initialization
+with row RMS at most $\sqrt2 |a|_m$. Its centered average has
+expected squared norm at most $2|a|_m^2/n$. Apply Markov and use
+item 1 at a slightly higher power. These controls hold jointly for
+the three targets.
+\item Each $I_j$ from Lemma~\ref{lem:threshold} contains at least
+$c' m d^{-5/2}$ rows by the binomial tail bound and a union bound.
+For any odd profile $z$ on the possible values of $L$ with
+$\|z\|_\infty\le1$, write
+$\beta_j=(z(s_j)-z(s_{j-1}))/2$. Telescoping gives
+\[
+ z(L(x))=\sum_{j=1}^{3k}\beta_j\sgn(L(x)-r_j).
+\]
+On $I_j$ the ideal features are $-\kappa$ times these thresholds
+by the proof of Lemma~\ref{lem:threshold}. Giving their readouts
+value $-\kappa m\beta_j/\#I_j$ and using zero
+elsewhere represents $z$ exactly at squared RMS at most $C d^{7/2}$.
+The same bound with a larger constant holds after discarding at
+most half of the selected rows at each threshold.
+\item For any prescribed polynomial $B(d)$, with the stated confidence
+the empirical and population squared errors of all tanh networks
+of the given input dimension and total absolute readout weight
+at most $B(d)$ differ by at most $d^{-M}$. This is simultaneous
+in all hidden parameters and widths. Indeed $\tanh$ is an average of
+translated signs with the threshold distribution function
+$(1+\tanh t)/2$. By the halfspace growth bound there are at most
+$(2^d+1)^{d+2}$ affine halfspace sign patterns on the cube.
+Apply Hoeffding and a union bound to every pattern times the label
+and every product of two patterns, to accuracy
+$d^{-M}/(1+2B+B^2)$. Expanding the squared error proves the
+assertion. The same estimate applies to averages of the ideal
+features, which are themselves affine halfspace signs by
+\eqref{eq:main} for almost every initialization. A fixed tie
+convention on a finite input set can be implemented by perturbing
+the intercept.
+\end{enumerate}
+In particular the bound in item 4 applies at any stage with
+polynomial readout RMS, since the physical readout weights are
+$a_i/m$.
+
+\subsection{Movement after the large hidden step}
+
+In this subsection use the rates of Theorem~\ref{thm:pair}, and
+index the state immediately after the large step by zero.
+Denote the subsequent hidden feature values by
+$V_{i,s}(x)=\phi(v_{i,s}^\top u_x)$ for $0\le s\le T$.
+The first readout step has rate one. Every readout step at
+rate one, taken at the current features, increases the readout
+RMS by at most one. Indeed the linear part is $I-\mathcal V^*\mathcal V$
+where $\mathcal V$ sends a readout to the feature average in the
+empirical score norm, with row RMS in its domain. Its operator norm
+is at most one and the label forcing has norm at most one.
+This remains true for simultaneous hidden updates. In particular
+the readout RMS is at most $3+s$, and each post-initialization
+readout increment in absolute value is at most the current
+residual RMS. The hidden increments at rate one have norm at most
+$\sqrt2 |a_{i,s}|\|f-F_s\|_n$. Hence for $s\le T$,
+\begin{equation}\label{eq:move}
+ |a_{i,s}|\le |a_i|+C(1+T)^2,\qquad
+ \|v_{i,s}-v_{i,0}\|\le C(1+T)^4(1+|a_i|).
+\end{equation}
+
+For any fixed $M>0$, by choosing $A$ sufficiently large in terms
+of $M,J$ and then the width and sample thresholds sufficiently
+large, we have simultaneously
+\begin{equation}\label{eq:freeze}
+ \max_{s\le T}
+ \left(\av{\|V_{i,s}-R_i\|_2^2}+
+             \av{\|V_{i,s}-R_i\|_n^2}\right)\le d^{-2M}
+\end{equation}
+with failure probability below $d^{-M}$. Here the overline averages
+over $i$. To prove this take $K$ in Lemma~\ref{lem:small} with
+exceptional probability at most $d^{-5M-10}$.
+On all but that probability of row-input pairs,
+$|a_iT_x|\ge d^{-K}$. We may also require
+$|a_i|,\|v_i\|\le d$ and $\|G_F(v_i)\|\le d^{-K-5}$
+for every relevant high-degree term by Gaussian tails and
+\eqref{eq:walk}, with exponentially small additional cost.
+These estimates use only initialization and an independent input.
+Thus both the population and sample fractions of exceptional
+row-input pairs are at most $d^{-3M-2}$ with the requisite confidence
+by Markov's inequality. Independence of different pairs is unnecessary.
+
+By item 2 we can also discard a fraction at most $d^{-3M-2}$ of
+rows to enforce $\|\widehat G_i-a_iG_f(v_i)\|\le d^{-K-5}$,
+by using a sufficiently high polynomial precision in that item.
+On every remaining pair,~\eqref{eq:shell} now gives the desired sign
+$R_i(x)$ for $\widehat G_i^\top u_x$ and magnitude at least
+$d^{-K-1}$ since $p_*=\Theta(d^{-1/2})$.
+Choose $A>K+4J+6$. Even after including the initial preactivation
+and all subsequent movement in~\eqref{eq:move}, the preactivation
+has this sign and magnitude at least $d$ at every step.
+The activation error on these pairs is at most $2e^{-2d}$, and
+elsewhere at most two. This proves~\eqref{eq:freeze}.
+
+\subsection{Comparing the readout to a fixed-feature fit}
+
+Run a second readout from the true post-update readout using the
+fixed features $R_i$ and the same sample. Both the empirical and
+population score maps differ from the true ones at step $s$ by
+at most $d^{-M}$ in operator norm by~\eqref{eq:freeze} and
+Cauchy--Schwarz. Both have norm at most one.
+At the same readout of RMS at most $3+T$, one empirical update
+therefore differs by at most $C(1+T)d^{-M}$ in row RMS.
+By nonexpansiveness of each readout step, the final discrepancy
+in the two readouts is at most $C(1+T)^2d^{-M}$.
+The final population squared errors differ by at most
+$C(1+T)^3d^{-M}$. These bounds hold also for every shorter prefix.
+
+For the fixed features, after $T$ steps of readout descent the
+empirical squared error is at most that of any comparator $a^*$
+plus $|a^*-a_{\rm start}|_m^2/T$. This follows from convexity
+and the unit Hessian bound by telescoping squared distances to
+the comparator and using monotonicity of the loss.
+For $f_0$ take the exact profile~\eqref{eq:easy}.
+For $f_1,f_2$ take the odd profile
+\[
+ z(L)= f_0(L)\ind_{\{|L|>k\}} .
+\]
+It vanishes on $E$ and agrees with both labels off $E$ except
+possibly at $|L|=k$ with equal marks, of probability at most
+$2^{-k}$. Its population squared error is at most $1/2+2^{-k}$.
+Item 3 supplies comparators at squared RMS at most $C d^{7/2}$.
+Item 4, $T\ge d^{P_0+6}$ and the comparison above now give the
+three upper bounds in Theorem~\ref{thm:pair}, by taking $M$ large
+relative to $P_0,J$.
+
+\subsection{Why the hidden parity cannot be fitted}
+
+Put $h=\ind_E\chi P(y)$. We have
+$\langle h,f_1\rangle=\|h\|_2^2=1/2$ under the uniform input law.
+The law of $R_i$ is invariant under permutations of all $d-k-2$
+remaining coordinates, since the conditional level in
+Section~\ref{sec:shell} does not distinguish those coordinates.
+Replacing $P(y)$ by the parity of any $p$ of them gives orthogonal
+functions of the same squared norm. Bessel's inequality and symmetry
+give
+\[
+ \E\langle h,R_i\rangle^2\le \binom{d-k-2}{p}^{-1}.
+\]
+By Markov the row RMS of these correlations is smaller than
+any prescribed inverse polynomial with the requisite confidence.
+Consequently~\eqref{eq:freeze} and Cauchy--Schwarz give
+$|\langle h,F_s\rangle|\le C(1+T)d^{-M}$ at all steps after
+the large update. The initial score is negligible by item 1.
+Projection onto $h$ now gives
+\[
+ \mathcal E_{f_1}(F_s)\ge
+ \frac{|\langle h,f_1-F_s\rangle|^2}{\|h\|_2^2}
+ \ge \tfrac12-d^{-P_0}
+\]
+for sufficiently large $M$. All probability budgets can be
+combined by increasing their inverse-power exponents.
+The lower bound for $f_2$ follows in the next section.

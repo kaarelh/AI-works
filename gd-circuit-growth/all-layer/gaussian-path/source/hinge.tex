@@ -1,0 +1,115 @@
+\section{Reduction to one path}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the event $\av{|a_i(0)|}\le2$, of probability tending to one,
+at every step the total absolute readout weight is at most
+\[
+ \frac{\av{|a_i(0)|}+t\eta/R}{R}\le 1-\frac1R .
+\]
+This follows by induction from the bound on a single readout
+increment. Thus the hinge stays active, the prediction is bounded
+by one everywhere and the population hinge loss equals $1-\E fF$.
+It is at most the RMS error, and twice it bounds the mean squared
+error. Write $\Delta=\eta/R$ and use time $u=t\Delta$.
+The simultaneous empirical updates are exactly
+\begin{equation}\label{eq:rowstep}
+ a^+=a+\Delta g_{f,n}(w),\qquad
+ w^+=w+\Delta a\nabla g_{f,n}(w).
+\end{equation}
+By oddness we can change the signs of both parameters at
+initialization so that $A=|a(0)|$. The oriented $W=w(0)$ remains
+Gaussian independent of $A$.
+
+\paragraph{The readout as a clock.}
+For a given $A>0$ solve
+\[
+ a_A(0)=A,\qquad s_A(0)=0,\qquad
+ \dot a_A=h(s_A),\quad \dot s_A=a_A ,
+\]
+with derivatives in $u$. The corresponding reference state in the
+original coordinates is
+$(a_A(u),J_W z(s_A(u)))$. By \eqref{eq:path},
+$h'(s)=\|\nabla H(z(s))\|^2\ge0$, so
+\begin{equation}\label{eq:clock}
+ A\le a_A(u)\le A+u,\qquad Au\le s_A(u)\le Au+u^2/2.
+\end{equation}
+The fields have bounded first and second derivatives on the
+correlation side, since $\E ZZ^\top=I$ and $|\phi''|\le2$.
+In particular the solutions exist for all times.
+
+\paragraph{Comparison for one row.}
+Fix $A$ in a bounded interval. On the covariance event the
+empirical field in \eqref{eq:rowstep} is $C(1+A+R)$-Lipschitz
+on the relevant range $|a|\le A+R$, by the derivative bounds.
+At a reference state the discrepancy between that field and the
+reference derivative is at most $C(1+A+R)$ times the sum
+of the projection errors in Lemma~\ref{lem:proj}. The reference
+second derivative is bounded by
+$C(1+\|W\|)(1+A+R)^2$ by the chain rule.
+Thus starting from zero discrepancy, its maximum through the
+deadline, multiplied by the indicator of the covariance event,
+has expectation at most
+\[
+ C_A(1+R)^4 e^{C_A(1+R)^2}
+ \big(D^{-1/4}+\sqrt{D/n}+\Delta\big)=o(1).
+\]
+Indeed each error enters multiplied by $\Delta$, the truncation
+error by $\Delta^2$, and the product of Lipschitz factors is
+bounded by the displayed exponential. Here we can analyze
+\eqref{eq:rowstep} unconditionally and use its agreement with the
+actual hinge dynamics on the high-probability readout event.
+
+At the final time $U=T\Delta=R-3+O(\Delta)$, apply the
+population version of Lemma~\ref{lem:proj} to evaluate the
+correlation, using $\|\nabla g_f\|\le1$ to pass to the actual
+row. The rows share the sample, but averaging their absolute
+errors and using Markov's inequality needs no independence.
+For unbounded $A$ truncate first and then let the truncation
+grow, using the integrable bound $1+A$ for each normalized
+readout. The reference contributions are independent functions
+of the initial readouts with uniformly bounded second moments.
+Consequently
+\begin{equation}\label{eq:hinge-limit}
+ \E_X fF_T=\E_A\left[
+    \frac{a_A(U)}{R}h(s_A(U))\right]+o_{\Pp}(1),
+ \qquad A\sim|\mathcal N(0,1)|.
+\end{equation}
+
+\paragraph{Necessity.}
+If $h(\theta R^2)\le1-\epsilon$ on a subsequence, choose
+$0<\lambda<\min(1/2,\sqrt\theta)$. For $A\le1$ and
+$0\le u\le\lambda R$, \eqref{eq:clock} gives
+$s_A(u)\le\theta R^2$ for large $R$. The final readout is at
+most $A+U-\epsilon\lambda R$ on this positive-probability
+event, so \eqref{eq:hinge-limit} cannot tend to one.
+
+\paragraph{Sufficiency.}
+We need a uniform lower speed after a short initial period.
+The path condition implies the existence of a halfspace with
+error $o(1)$. Indeed $H(z)$ is the correlation with an average
+of threshold rules on $X$, by averaging over $G$ and a random
+threshold with CDF $(1+\phi)/2$. One such rule does at least
+as well, and the threshold can be absorbed into the constant bit.
+Choose a unit normal $e$ for this rule, avoiding ties by a small
+bias change. Then
+\[
+ \|\E fX\|\ge\E f e^\top X\ge\E|e^\top X|-o(1)
+ \ge1/\sqrt3-o(1)
+\]
+by Cauchy--Schwarz on the errors and interpolation using
+$\E(e^\top X)^4\le3$. Thus
+$\|\nabla H(0,1)\|\ge\E[\phi'(G)]\|\E fX\|$ is bounded below.
+Since $\|\nabla^2 H\|_{\op}\le2$ and $\|\nabla H\|\le1$,
+there are fixed $s_0,b>0$ with $h(s)\ge b$ for all $s\ge s_0$.
+
+For every fixed $A>0$ we reach $s_0$ by $u=s_0/A$ and thereafter
+$\ddot s_A\ge b$. Thus at $u=\lambda R$, for any fixed
+$0<\lambda<1$, the path time is at least $b\lambda^2 R^2/8$
+eventually. The test and monotonicity give $h(s_A(u))=1-o(1)$
+uniformly thereafter up to $U$. Hence $\liminf a_A(U)/R\ge1-\lambda$.
+Send $\lambda$ to zero and use dominated convergence in
+\eqref{eq:hinge-limit}. Finally, for a fixed rule on finitely many
+bits, unused coordinates have zero derivative while their weights
+are zero by independence. Uniqueness of the flow proves the
+dimension reduction and the last assertion.
+\end{proof}

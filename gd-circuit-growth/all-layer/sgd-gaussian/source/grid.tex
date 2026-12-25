@@ -1,0 +1,111 @@
+\section{How many widths need to be tested?}\label{sec:grid}
+
+For a fixed design and labels, write $P_m$ for the law
+in~\eqref{eq:channel} at $\alpha=m^{-1/2}$. For $m,m'>0$,
+\begin{equation}\label{eq:kl}
+ \KL(P_m\|P_{m'})=\tfrac N2\big(m'/m-1-\log(m'/m)\big).
+\end{equation}
+In fact at a fixed score sequence $y$ the standardized innovation
+vector for $m$ is
+$\sqrt m\,L(s)^{-1}(y-b(s))$ for $s=s(y)$. This is standard
+normal under $P_m$. The corresponding innovation vector for
+$m'$ is $\sqrt{m'/m}$ times this vector and the ratio of the
+density normalizations is $(m/m')^{N/2}$, by the triangular
+calculation in Lemma~\ref{lem:replace}. This proves~\eqref{eq:kl}.
+In particular a multiplicative width mesh with
+$|\log(m'/m)|\le1/(d\sqrt N)$ suffices for $O(1/d)$ accuracy
+in total variation by Pinsker's inequality.
+
+\begin{lemma}[The small-noise end of the calculation]\label{lem:end}
+There exists a polynomial $P$ in $d+N$ such that, setting
+$m_*=\lceil \exp(P(d+N))\rceil$, for all $m\ge m_*$ and each
+desired label $y_N$ at the test point,
+\[
+ P_m\{y_N\widetilde\ell_N\le0\}
+ \le 2P_{m_*}\{y_N\widetilde\ell_N\le0\}+O(1/d).
+\]
+The constants are uniform over designs satisfying~\eqref{eq:design},
+labels and the allowed schedules.
+\end{lemma}
+\begin{proof}
+We will use bounds of the form $\exp(\poly(d+N))$, enlarging
+the polynomial as needed. The functions $b,C$ and their derivatives
+through order two satisfy such bounds uniformly on the signal cube.
+Indeed the absolute readout stays below $|a_0|+N$. Differentiating
+a step in~\eqref{eq:step} once or twice, all local operator norms
+are bounded by $K=C_1(1+|a_0|+N)^{C_1}$ since $\phi$ has bounded
+derivatives through order three. First derivatives of the iterates
+are thus bounded by $(2K)^{N+1}$. A second derivative satisfies
+a linear recurrence with multiplier at most $K$ and additive
+term bounded by $K$ times a constant times the square of one
+plus the first-derivative bound. This gives $(2K)^{O(N+1)}$,
+with Gaussian moments sufficient for differentiating
+\eqref{eq:moments}. The Cholesky entries and their first two
+derivatives have bounds of the same exponential form. To see this,
+the entries themselves are polynomially bounded by the diagonal
+of $C$ and every pivot is at least $N^{-C_0/2}$ by
+Lemma~\ref{lem:cov}. In the scalar Cholesky recurrence each new
+entry is obtained by subtracting a sum of at most $N$ products
+and taking a square root or dividing by a pivot. Local derivatives
+through order two at the realized arguments are polynomially
+bounded. Apply the preceding recurrence argument for at most
+$N^2$ entries.
+
+On $\|Z\|\le d+N$ apply this argument once more to the forward
+recursion~\eqref{eq:channel} for $0\le\alpha\le1$. All first and
+second derivatives of the signals as functions of their own score
+are bounded, and the local derivative bounds of the recursion are
+at most $\exp(\poly(d+N))$. Composing at most $N$ such steps
+still gives $\exp(\poly(d+N))$ for the first two derivatives in
+$\alpha$. Thus
+\begin{equation}\label{eq:small}
+ \widetilde\ell_N(\alpha)
+ =\widetilde\ell_N(0)+\alpha\,v^\top Z+
+ O(\alpha^2 \exp(\poly(d+N))) .
+\end{equation}
+The first derivative is linear in $Z$ by differentiating
+at the deterministic zero-noise path. Its coefficient at the last
+innovation is $L_{NN}(s(0))$, since earlier signals cannot depend
+on $Z_N$. Hence $\|v\|\ge N^{-C_0/2}$.
+
+Take $P$ large enough that at $0<\alpha\le m_*^{-1/2}$
+the remainder is at most $\alpha\|v\|/d$. The excluded Gaussian
+tail and the probability that the affine part lies within this
+distance of zero are $O(1/d)$ in total. If the deterministic
+zero-noise value has the desired sign strictly, the affine
+Gaussian sign error decreases as $m$ increases. Otherwise this
+error at $m_*$ is at least $1/2$. Both cases give the claim.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:test}]
+Take $A$ large enough that $m_0=\lceil d^A\rceil\ge N^D$ and
+$m_0\ge 4d\sqrt N$ for large $d$. The list consists of
+$\alpha=m^{-1/2}$ at $m=m_0,m_*$ and the intermediate integers
+obtained by rounding up
+\[
+ m_0\exp\big(j/(2d\sqrt N)\big)\qquad (j=1,2,\ldots)
+\]
+until reaching $m_*$. Use a sufficiently large polynomial in
+Lemma~\ref{lem:end}, so that $m_*$ eventually exceeds $m_0$.
+There are polynomially many entries and the log mesh is at most
+$1/(d\sqrt N)$. By~\eqref{eq:kl} and Lemma~\ref{lem:end} vanishing
+error on this list is equivalent to vanishing error in the Gaussian
+calculation for all integer widths above $m_0$. Use
+Theorem~\ref{thm:tv} and the probability bound for bad designs,
+conditioning on any realized training labels, to transfer in
+both directions. Enlarging the threshold exponent at the outset
+is allowed in both statements.
+\end{proof}
+
+\paragraph{Scope.}
+The role of fresh data is visible in~\eqref{eq:mass}. A hidden
+neuron can be near one extreme at just one observation and near
+the other extreme everywhere else. Repeated presentations of
+the same input would violate this geometry, as would a test input
+chosen to coincide with a training example. Those cases require
+a different source of rank for the joint score distribution.
+Likewise~\eqref{eq:tail} lets neurons of polynomially small
+probability remain close to saturation for an entire polynomial
+training time. The theorem does not imply that the mean alone
+suffices or that the same noise approximation applies to arbitrary
+activations.

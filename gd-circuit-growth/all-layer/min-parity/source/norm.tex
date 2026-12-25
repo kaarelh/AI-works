@@ -1,0 +1,63 @@
+\section{The minimum norm forces every majority in the mixture}
+
+Consider any activation $\phi(w^\top X)$, including any reorientation
+by its readout sign. Write $s$ for the signs of its active weights,
+choosing arbitrary signs at zero, and work in $Y'_j=s_jY_j$.
+The activation is nondecreasing in each $Y'_j$. Write $m_j$ for
+its mean on the slice with $j$ negative $Y'_i$, averaging also over
+$Z$. Then $1\ge m_0\ge\cdots\ge m_k\ge-1$, by coupling neighboring
+slices by flipping one random positive bit. Summation by parts
+gives
+\[
+ \E\chi\,\phi(w^\top X)=
+ \Big(\prod_i s_i\Big)\sum_{j=0}^{k-1}
+  \frac{m_j-m_{j+1}}2\,(-1)^j 2^{1-k}\binom{k-1}{j}.
+\]
+Indeed the alternating partial sum of the binomial coefficients
+through $j$ is $(-1)^j\binom{k-1}{j}$. The nonnegative weights
+sum to at most one. The unique largest absolute coefficient occurs
+at $j=l$, so the correlation is always at most $B$ and attains $B$
+for $M_s$ with $s\in\mathcal S$. As $\E\chi F\to1$ is necessary for
+vanishing error, this proves the norm lower bound.
+
+The fixed gap to the other coefficients also implies that for
+a row $V$ with correlation $B-\delta$, sufficiently small $\delta$
+forces $s\in\mathcal S$ and $(m_l-m_{l+1})/2\ge1-C_k\delta$.
+Thus $m_j$ is within $2C_k\delta$ of its majority value on every
+slice. Because $|V|\le1$,
+$\|V-M_s\|_2^2\le2\E|V-M_s|=O_k(\delta)$.
+For larger $\delta$ the same estimate holds with any $s\in\mathcal S$
+after enlarging the constant. Applying this row by row proves
+the first conclusion of Proposition~\ref{prop:unique}, since the
+weighted average deficiency is $B\av{|b_i|}-\E\chi F\to0$.
+
+It remains to identify the weights of these approximating majorities.
+Under the uniform measure on $\mathcal S$,
+\begin{equation}\label{eq:mix}
+ \E_{s\in\mathcal S} M_s(Y)=B\chi(Y).
+\end{equation}
+Indeed changing coordinates by $Y$ sends the signs to the uniform
+law on the class with product $\sigma\chi(Y)$. The average of
+majority on this class is $\sigma\chi(Y)$ times its top Fourier
+coefficient $\sigma B$.
+
+For completeness this representation is unique. On every odd
+subset $A$ of size $2j+1$ the ordinary majority has Fourier
+coefficient
+\[
+ B\,(-1)^j\frac{\binom lj}{\binom{2l}{2j}}\ne0.
+\]
+Take a half-difference in one bit of $A$ to obtain the indicator
+of a tie on the remaining $2l$. Conditional on a tie the generating
+polynomial of the elementary symmetric functions is $(1-u^2)^l$,
+giving the formula. The coefficient of $M_s$ is multiplied by
+$\prod_{i\in A}s_i$. On $\mathcal S$ these characters for odd
+$A$ form an orthonormal basis. In fact two distinct ones have
+symmetric difference neither empty nor full, and their number is
+$|\mathcal S|$. Thus the majorities are linearly independent.
+The weighted approximation above changes the score by $o(1)$
+in $L^2$ by Cauchy--Schwarz. Inverting the fixed-dimensional
+linear map, \eqref{eq:mix} forces the claimed limits for the
+weights. The RMS conclusion follows by expanding
+$\av{(|b_i|-1/B)^2}$. The deterministic estimates apply equally
+to convergence in probability.

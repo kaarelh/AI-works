@@ -1,0 +1,123 @@
+\section{A representation obstruction and a common first rate}
+\label{sec:equal}
+
+\paragraph{The third rule.}
+For a fixed choice of all coordinates outside $y,z$, an individual
+hidden unit has matrix $M(y,z)=\tanh(l(y)+h(z))$.
+Sort its rows by $l(y)$ so every column is nondecreasing. Partition
+them into $r$ consecutive blocks with sizes differing by at most
+one and replace the rows of each block by its first row.
+For $r\le2^p$ this gives a matrix $\widetilde M$ of rank at most
+$r$, entries bounded by one, and RMS difference at most
+$\sqrt{8/r}$ under uniform $y,z$. Indeed each block has mass at
+most $2/r$ and the sum of squared ranges within any column is at
+most four.
+
+The rows of $H$ are orthogonal, by orthogonality of Walsh characters.
+Thus with normalized input averages its singular values are all
+$2^{-p/2}$. Projecting onto the column space of $\widetilde M$
+and applying Cauchy--Schwarz yields
+\[
+ |\E_{y,z} H(y,z)M(y,z)|
+ \le \sqrt{r/2^p}+\sqrt{8/r}=O(2^{-p/4})
+\]
+by taking $r=\lceil2^{p/2}\rceil$.
+This is uniform in the other bits and all hidden parameters.
+With $h_2=\ind_E\chi H$ we have
+$\langle h_2,f_2\rangle=\|h_2\|_2^2=1/2$.
+Every network of polynomial total absolute readout weight has
+$|\langle h_2,F\rangle|\le\poly(d)\,2^{-p/4}$, giving the stated
+lower bound by projection. Theorem~\ref{thm:pair} follows.
+
+\paragraph{Training the first rule with a common initial rate.}
+Now use $\eta=d^A$ on both layers at the first step, with, say,
+$A=10$. We need only the special threshold rows of
+Lemma~\ref{lem:threshold}. Their initial actual hidden gradients
+differ from the ideal ones by at most $d^{-5}$ after discarding
+at most half of each group, by items 2 and 3 of Section~\ref{sec:fit}
+at sufficiently high precision. Thus after the large step the
+selected rows have the indicated threshold signs on the whole
+cube and absolute preactivation at least $d^2$ by the lemma and
+$\|v\|\le d$ on these rows. The new readout on each selected
+row has magnitude at most $2+2d^A$ by item 1. Over \emph{all}
+rows the new readout has RMS $O(d^A)$ and third absolute moment
+$O(d^{3A})$ by the same estimate.
+
+For subsequent updates write $\xi=d^{-B}$ with $B$ to be fixed,
+and use $T=\lceil d^{B+D_0}\rceil$ steps at this common rate, where
+$D_0>2A+P_0+6$ is fixed first. The total subsequent time
+$T\xi$ is at most $2d^{D_0}$. As before, a readout step increases
+RMS by at most $\xi$, and each individual readout changes by at
+most $\xi$ times the current residual RMS. Thus throughout
+training the readout RMS, third absolute moment, and the largest
+selected readout magnitude are bounded by polynomials in $d$
+whose exponents depend only on $A,D_0$. The same holds for the
+residual supremum. In particular this proves the lower bound for
+$f_2$ at every step, by the representation obstruction above.
+
+For $f_0$, the selected hidden units stay on the same side of their
+thresholds with preactivation magnitude at least $d^2/2$ on the whole
+cube. Indeed until a first violation their preactivation increments
+are bounded by $\xi\,\poly(d)e^{-d^2}$ using the derivative
+$\sech^2$ and the preceding polynomial bounds. Summing precludes
+a violation. Hence the fixed readout comparator $a^*$ from item 3
+for the profile $f_0$ has uniform error at most $C k e^{-d^2}$ at
+every step on the \emph{current} hidden features.
+
+Write $L_s=\|F_s-f_0\|_n^2$ after $s$ subsequent steps.
+A single readout step at the current features gives
+\[
+ \xi(L_s-L_s^*)\le
+ |a_s-a^*|_m^2-|a_{s+1}-a^*|_m^2+\xi^2 L_s
+\]
+by convexity of the half squared error and its gradient norm
+bound $\sqrt{L_s}$. Here $L_s^*$ is the comparator error at
+the current features. The inequality holds regardless of the
+simultaneous hidden update. Summing gives
+\begin{equation}\label{eq:avg}
+ \frac1T\sum_{s<T} L_s
+ \le C k^2 e^{-2d^2}+
+       \frac{C(d^{2A}+d^{7/2})}{T\xi}
+       +\xi\,\poly(d).
+\end{equation}
+
+To pass to the last iterate we need only
+$L_{s+1}\le L_s+\xi^2\poly(d)$, with polynomial independent
+of $B$. At a row $(a,v)$ the full parameter increment has norm
+at most $C\xi(1+|a|)\sqrt{L_s}$ and the operator norm of the
+Hessian of its score anywhere on the step is bounded by
+$C(1+|a|+\xi\sqrt{L_s})$, uniformly in the input.
+Taylor expansion and the third moment bound thus give a remainder
+of at most $\xi^2\poly(d)$ in the whole score.
+The first-order term is $-\xi J J^*(F_s-f_0)$ for the current
+score derivative $J$ in the parameter RMS and empirical score
+norms. Its norm is at most $\xi\,\poly(d)$ by the second moment
+bound, and its inner product with the residual is nonpositive.
+Expanding the square gives the claimed estimate.
+
+It follows that $L_T$ exceeds the right side of~\eqref{eq:avg}
+by at most $T\xi^2\poly(d)$. Choose $B$ sufficiently large that
+all terms involving $\xi$ beyond the comparator term are
+$o(d^{-P_0})$, possible since $T\xi\le2d^{D_0}$.
+The comparator term has this order by the choice of $D_0$.
+Uniform generalization from item 4 gives the test error bound.
+This proves Theorem~\ref{thm:equal} with $C=B+D_0$.
+
+\section{Interpretation}
+
+The three truth tables have identical low-degree data, and their
+initial gradients agree to high accuracy on typical Gaussian rows.
+The candidate features created by a large first step can have very
+different usefulness on the rest of the labels. This prevents any
+test based solely on these low-degree coefficients from deciding
+learning in the stated regimes.
+
+The extra parity of $f_1$ creates a training obstruction over the
+specified horizon. The inner product in $f_2$ creates an obstruction
+to representing the rule with polynomial total readout mass, even
+though it has a small ordinary Boolean circuit. The distinction
+matters if one changes the training procedure or representation.
+In particular, Theorem~\ref{thm:pair} deliberately uses such a large
+first hidden update that most subsequent feature values are
+effectively fixed. It leaves open analogous separations for many
+successive stages of feature learning at moderate rates.

@@ -1,0 +1,109 @@
+\section{The coupled approximation under squared loss}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sq}]
+Write $L=1+\tau$, and let $p_t$ denote the RMS readout in the
+deterministic recursion. Jensen's inequality gives
+\[
+ p_{t+1}^2-p_t^2
+ \le 2\eta_t\langle P_t,b_t\rangle+\eta_t^2\|b_t\|_2^2
+ \le\eta_t(1-\|P_t\|_2^2).
+\]
+The identical bound holds for the empirical network in training
+norm. Work on the event of initial empirical readout RMS at most
+two, of probability tending to one. Thus in both systems
+\[
+ p_t\le C\sqrt L,\qquad
+ \sum_{t<T}\eta_t\|b_t\|_2\le C L,\qquad
+ |a_t(A)|\le |A|+C L ,
+\]
+using the corresponding training residual for the actual network.
+In particular the sup norms of both residuals are at most
+$C\sqrt L$. In the population recursion
+$\|\nabla H_{b_t}\|\le\|b_t\|_2$ by isotropy of $Z$. Hence
+$\|P_{t+1}-P_t\|_\infty\le C\sqrt D L^3\eta_t$ by
+\eqref{eq:pred}, the Lipschitz bound on $\phi$ and
+$\E_G\|Z\|\le\sqrt{D+1}$. We may therefore use
+\eqref{eq:cov} simultaneously at every $b_t$, with a larger
+absolute constant. In detail, pick a time in each occupied
+interval of length $D^{-1}$ of cumulative time. These at most
+$D^3$ residuals cover all residuals to $o(1)$ in sup norm.
+Use the unweighted covariance bound for the additional error.
+
+\paragraph{Independent reference rows.}
+For row $i$ starting at $(A_i,W_i)$, define its reference parameters as
+$(a_t(A_i),J_{W_i}z_t(A_i))$. Denote by $\widetilde P_t$ the
+ordinary average of these reference neurons. For each fixed $X$
+its expectation over initializations is exactly $P_t(X)$.
+Independence gives
+\[
+ \E\big(\|\widetilde P_t-P_t\|_2^2+
+     \|\widetilde P_t-P_t\|_n^2\big)\le C L/m.
+\]
+Here and below $\|\cdot\|_n$ is empirical RMS. The reference rows
+are independent of the training data.
+
+Take $B=K L$ for a large numerical constant $K$. Call a row
+exceptional if $|A_i|>B$. Both networks' total contributions
+from such rows are bounded pointwise by
+$U=\av{(|A_i|+C L)\ind_{|A_i|>B}}$, with
+$\E U\le C e^{-B^2/4}$. For the convergence proof we can and do
+take the upper budget $\tau$ to be $c\sqrt{\log M}$ even if
+some time is unused, so $L$ tends to infinity. Write $e_t$ for
+the RMS Euclidean discrepancy of the two sets of parameters
+on ordinary rows, with denominator $m$. For either the sample or
+test norm,
+\begin{equation}\label{eq:dis}
+ \|F_t-P_t\|\le C\sqrt L e_t+2U+\|\widetilde P_t-P_t\|.
+\end{equation}
+Indeed expand the difference using actual readouts on the feature
+differences, use the covariance bound and apply Cauchy--Schwarz
+across rows.
+
+\paragraph{Stability.}
+Let $d_t$ be the square root of the row average of the two
+squared discrepancies in Lemma~\ref{lem:proj}, evaluated at
+$b_t,z_t(A_i)$ and $W_i$ on ordinary rows. Conditioning on
+the initial readout of each row,
+\[
+ \E d_t\le C\sqrt L (D^{-1/4}+\sqrt{D/n}) .
+\]
+The exact empirical update uses $g_{f-F_t,n}$ and its gradient.
+Replacing $f-F_t$ by $b_t$ costs at most $C\|F_t-P_t\|_n$
+in each of these two quantities by Cauchy--Schwarz and sample
+covariance. Multiplication by the actual readout in the hidden
+update costs an RMS factor at most $C\sqrt L$. Next replace the
+actual state by the reference state in this empirical field.
+The bounds on $\|\nabla g_{b_t,n}\|$ and
+$\|\nabla^2 g_{b_t,n}\|_{\op}$ are $C(1+\|b_t\|_2)$:
+use \eqref{eq:cov}, Cauchy--Schwarz with weight $|b_t|$,
+and $|\phi''|\le2$. On ordinary rows the readout is bounded by
+$C B$. Finally use the projection discrepancy. Together these
+estimates and \eqref{eq:dis} give
+\[
+ e_{t+1}\le
+ [1+C\eta_t B(1+\|b_t\|_2)]e_t+
+ C\eta_t B(d_t+U+\|\widetilde P_t-P_t\|_n).
+\]
+Since $e_0=0$, iteration bounds $\max e_t$ on the good events
+by the sum of the additive terms multiplied by $\exp(C B L)$.
+The expectation of this upper bound is at most
+\[
+ C B L^{3/2} e^{C B L}
+ \big(M^{-1/4}+e^{-B^2/4}\big).
+\]
+First fix $K$ sufficiently large to absorb the exponential in
+the second term, then $c$ sufficiently small for the first.
+This proves $\sqrt L\max e_t=o_{\Pp}(1)$ by Markov's inequality.
+
+Finally $\max_t\|\widetilde P_t-P_t\|_2=o_{\Pp}(1)$. To see
+uniformity even for arbitrarily many small steps, use a cumulative
+time mesh of spacing $M^{-1/4}$ with one representative per
+occupied interval. On the mesh use the second moment estimate
+and a union bound. Between mesh points in the same interval,
+the increments in $L^2(X)$ per unit time are at most $C L^3$
+for $P_t$ and
+$C L^3\av{(1+A_i^2)(1+\|W_i\|)}$ for $\widetilde P_t$.
+These follow by subtracting the features, using the update and
+$\|u^\top X\|_2=\|u\|$. The row average is bounded in probability.
+This proves the claim and completes the proof by \eqref{eq:dis}.
+\end{proof}

@@ -1,0 +1,67 @@
+\section{The first detectable improvement}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}]
+If the first condition fails, there is a subsequence of dimensions
+and targets satisfying~\eqref{eq:tiny}. Indeed impose the failing
+bound with $l=L=j$ at the $j$th chosen dimension and let $j$ grow.
+For any purported polynomial advantage and thresholds, choose a
+width exponent large enough that the norm bound of
+Theorem~\ref{thm:fail} is $o(d^{-P})$ and the width is above the
+threshold. Take $n$ above both $m^5$ and the sample threshold.
+Since $\|F_T-f\|_2^2\ge1-2\|F_T\|_2$, this contradicts the second
+condition.
+
+Conversely suppose the first condition holds. Use a single step
+with $\alpha=\beta=\eta$, $\gamma=\eta$ or $d\eta$, and
+$\nu=\eta$ or zero. Write $K=K_0/\eta$ for the unit-rate kernel.
+Then $\|K\|_{\op}\le4$ and
+\[
+ \langle f,K f\rangle\ge\langle f,K_a f\rangle
+       \ge c_l d^{-l-L}
+\]
+by Lemma~\ref{lem:walk}. With the population law of neurons and
+exact population gradients, $F_0=0$. A direct expansion in the
+step gives
+\[
+ \|F_1^{\rm pop}-\eta K f\|_\infty\le C d^2\eta^2
+       \quad\text{for }0<\eta\le1/d .
+\]
+Indeed each row moves by at most $C d\eta(1+|a|)$, the readout
+moves by at most $\eta$ and the second derivative of $q_z$ on the
+segment is bounded by $C(1+|a|)$. Average the Taylor remainder
+using Gaussian moments. For $P_0>l+L+3$ take $\eta=d^{-P_0}$.
+Then $\|F_1^{\rm pop}-f\|_2^2\le1-c_l\eta d^{-l-L}$
+for large $d$ by expanding the square.
+
+We give the finite-size comparison to ensure that the guarantee
+holds for every larger width and sample size. Couple each actual
+row with the same initial row updated using the exact population
+gradient at zero score. With probability at least $9/10$ the
+initial readout RMS and the ideal updated readout RMS are bounded
+by an absolute constant, and $\|F_0\|_{L^2(\E_n)}=O(m^{-1/2})$ by
+the second moment and Markov's inequality. Conditional on the
+initialization, replacing the population label gradients by sample
+averages costs $O(n^{-1/2})$ in row RMS with high constant probability,
+by the second moment identity and bounded readout RMS. The effect
+of the initial score in the sample gradient is $O(m^{-1/2})$ in
+row RMS by Cauchy--Schwarz. The same bounds apply to the scalar
+bias update. Multiplication by the rates costs at most one.
+Thus the actual and ideal updated lists differ in RMS by at most
+$C(m^{-1/2}+n^{-1/2})$, which bounds the score difference up to
+a constant uniformly on inputs, by the bounded activation, its
+Lipschitz property and the ideal readout RMS. The ideal average
+differs from $F_1^{\rm pop}$ in $L^2$ by $O(m^{-1/2})$ with high
+constant probability, by the second moment of the independent
+updated rows. All failure probabilities together can be taken
+below $1/3$ by increasing numerical constants. Polynomial thresholds
+make the score discrepancy $o(\eta d^{-l-L})$, which proves the
+claim with a sufficiently large fixed $P$.
+\end{proof}
+
+If randomized predictions are allowed, the positive direction
+also yields weak sign prediction by clipping the score to $[-1,1]$
+and drawing a sign with that conditional mean. Indeed clipping
+cannot increase squared error and an improvement $\xi$ in mean
+square forces correlation at least $\xi/2$ with $f$. This
+randomized prediction has success probability at least
+$1/2+\xi/4$. This implication uses an extra prediction rule.

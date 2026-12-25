@@ -1,0 +1,100 @@
+\section{Three-bit majority under squared loss}
+
+The positive inputs are $s_1=u=1/\sqrt3$, $s_2=3u$, with probabilities
+$p_1=3/4$ and $p_2=1/4$. Write $r_j=1-P_t(s_j)$,
+$\bar r=p_1r_1+p_2r_2$ and $\mathcal E=\sum_j p_j r_j^2$.
+We prove $\mathcal E(t)\to0$.
+
+\paragraph{The first residual stays nonnegative.}
+The residual equation takes the form
+\[
+ \dot r_i=-\sum_j K_{ij}p_jr_j,\quad
+ K_{ij}=\E_A\big[V_{s_i}V_{s_j}+
+              a^2\ip{\nabla V_{s_i}}{\nabla V_{s_j}}\big].
+\]
+Every entry is nonnegative. For both positive inputs the two
+features have the same sign, the $z$ derivatives are positive and
+the $h$ derivatives have the same sign. While both residuals are
+nonnegative, rows with $A>0$ have $a>0$, $z\ge0$ increasing and
+$h$ decreasing, with the opposite sign symmetry for $A<0$.
+Thus $P_t(s_2)\ge P_t(s_1)$ and $r_2$ reaches zero first if
+either does. Thereafter the quadrant $r_1\ge0$, $r_2\le0$ is
+invariant. Indeed the linear equation for $(r_1,-r_2)$ has
+nonnegative off-diagonal entries, so its evolution preserves the
+nonnegative orthant by Euler approximation on compact intervals.
+In either phase
+\begin{equation}\label{eq:first}
+ r_1\ge0,\qquad r_1\ge\bar r.
+\end{equation}
+
+\paragraph{What failure to converge would imply.}
+By~\eqref{eq:energy}, $\mathcal E$ decreases from one. Suppose
+$\mathcal E(t)\ge b>0$ for all time. The readout identity
+\[
+ \tfrac12\,\frac d{dt}\E a^2
+      =\sum_j p_jr_j P_t(s_j)=\bar r-\mathcal E
+\]
+then implies
+\begin{equation}\label{eq:pressure}
+ \int_0^t r_1(v)\,dv\ \ge\ \int_0^t\bar r(v)\,dv
+             \ \ge\ b t-1/2 .
+\end{equation}
+Thus the mean residual need not be positive at each instant,
+but its integral must grow linearly. We use this to keep some rows
+near saturation, where their readout derivative is close to $\bar r$.
+
+\paragraph{A group of large readouts.}
+Take $A\in[B,2B]$ with $B$ a large fixed number chosen below,
+and put $Q=\exp(2u z)$. For $z\ge0$ and $0\le h\le2$,
+\begin{equation}\label{eq:tails}
+ 1-H_h(juz)\le C Q^{-j},\qquad
+ c Q^{-j}\le H_h'(juz)\le C Q^{-j},\qquad
+ |H_h''(juz)|\le C Q^{-j}\quad(j=1,3).
+\end{equation}
+The upper bounds follow from the corresponding elementary
+exponential bounds on $\tanh$ and its derivatives and the Gaussian
+exponential moment. For the lower bound restrict to $|G|\le1$.
+There is a fixed $t_0>0$ such that both residuals are at least
+$1/2$ throughout $[0,t_0]$. This choice depends on the reference
+solution and is independent of which initial rows we later track.
+Hence on that interval $a\ge B$, $h\le1$, $z\ge0$ and
+$\dot Q\ge c B$ by the first margin. In particular $Q(t_0)\ge c' B$.
+
+For $t\ge t_0$ while $a,z\ge0$ and $h\le2$, using $|r_j|\le2$,
+\eqref{eq:first} and~\eqref{eq:tails} give
+\begin{equation}\label{eq:tailbounds}
+ |\dot a-\bar r|\le C/Q,\qquad
+ \dot Q\ge c a r_1-Ca/Q^2,\qquad
+ \tfrac{d}{dt}\log h\le C a/Q^3.
+\end{equation}
+In the last two inequalities only the larger margin can contribute
+the adverse sign. Its derivative is of order $Q^{-3}$.
+
+We claim that for sufficiently small fixed $\kappa>0$, then
+sufficiently large $B$, the following bounds hold for every
+$t\ge t_0$:
+\[
+ a\ge B/2+bt/2,\qquad Q\ge \kappa B(1+t),\qquad h\le2 .
+\]
+Assume these bounds up to a possible first exit. Always
+$|a|\le 2B+t$ by $|\dot a|\le\sqrt{\mathcal E}\le1$.
+Integrating the first inequality in~\eqref{eq:tailbounds}
+and using~\eqref{eq:pressure} gives
+$a\ge B+bt-C-Ct/(\kappa B)$.
+For the second, $r_1\ge0$ and~\eqref{eq:pressure} give
+\[
+ Q(t)\ge c' B+c'' B\max(0,bt-C)-C t/(\kappa^2 B).
+\]
+The first two terms are bounded below by $c_b B(1+t)$ with
+$c_b>0$. Finally the total possible increase of $\log h$ is at most
+$C/(\kappa^3 B^2)$, by integrating
+$(2B+t)/(\kappa B(1+t))^3$. Choose $\kappa$ small in terms of
+$c_b,t_0$ and take $B$ large. All three bounds are strict, ruling
+out exit.
+
+The Gaussian law gives positive probability to $[B,2B]$.
+Thus $\|a_t\|_{L^2(A)}$ grows at least linearly. But
+\eqref{eq:energy} gives $\int_0^\infty\E \dot a_t^2\,dt\le1/2$,
+so this norm is at most $1+\sqrt{t/2}$. This contradiction proves
+convergence. The proof gives no practical estimate of the time
+required at small error.

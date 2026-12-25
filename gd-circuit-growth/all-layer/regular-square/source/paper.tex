@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning the values of regular halfspaces by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}{\mathop{\mathrm{av}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning the values of regular halfspaces\\by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study two-layer networks with error-function activation, independent
+Gaussian initialization and the usual mean-field average at the
+output. On uniform bits, ordinary squared-loss gradient descent
+learns every regular homogeneous halfspace to vanishing mean squared
+test error. All parameters are updated together, using one sample
+throughout. It suffices that width and the ratio of sample size to
+dimension both tend to infinity. The same schedule of polylogarithmically
+many steps works if the labels change on a vanishing fraction of
+inputs. The initial linearization still incurs mean squared error
+at least $1-2/\pi-o(1)$ throughout the same interval.
+
+The main step proves global convergence of a limiting gradient flow
+with one scalar input. A moment identity controls the time integral
+of the squared spatial derivative of the prediction. This bound
+prevents the network from indefinitely suppressing the gradients
+of its sharpest neurons near the decision boundary.
+\end{abstract}
+
+\section{The prediction task}
+
+For a majority of many bits, a linear predictor can get every sign
+right and yet incur substantial squared loss. Its magnitude grows
+with the majority margin, whereas the desired label has magnitude
+one. We ask whether training a wide network by ordinary gradient
+descent learns this nonlinear dependence on the margin. We prove
+that it does, for a Gaussian-initialized network with an error-function
+activation and all layers trained throughout.
+
+Let $x$ be uniform on $\{-1,1\}^d$, $D=d+1$ and $X=(x,1)$.
+For each $d$ let $e\in\R^D$ be a unit vector with
+$\|e\|_\infty=o(1)$, and let $f:\{-1,1\}^d\to\{-1,1\}$ satisfy
+\begin{equation}\label{eq:labels}
+ \Pr\{f(x)\ne\sgn(e^\top X)\}=o(1).
+\end{equation}
+Ties may be decided arbitrarily. Regularity includes the last
+coordinate, so the threshold offset is negligible. This includes
+signed majorities on any growing number of bits in arbitrary
+positions. The learner is given no information about $e$.
+
+For a width $N$, use
+\[
+ \phi(u)=\erf(u/\sqrt2)=2\Phi(u)-1,\qquad
+ q_\theta(X)=a\phi(w^\top X),\qquad
+ F(X)=\frac1N\sum_{i=1}^N q_{\theta_i}(X),
+\]
+where $\Phi$ is the standard normal distribution function.
+Initialize $\theta_i=(a_i,w_i)$ independently with $a_i\sim\N(0,1)$
+and $w_i\sim\N(0,I_D/D)$ independent of $a_i$. Thus the weight on
+the constant bit is an independently initialized trainable bias.
+Using one sample of $n$ independent labeled examples, each step takes
+\begin{equation}\label{eq:gd}
+ \theta_i^+=\theta_i+\eta\,\E_n[(f-F)\nabla q_{\theta_i}],
+\end{equation}
+where $\E_n$ is the sample average. This is Euclidean gradient
+descent on $\E_n(f-F)^2/2$ at optimizer step $N\eta$ on the
+displayed parameters. Time means the sum of the $\eta$'s.
+
+\begin{theorem}\label{thm:main}
+Suppose $M=\min(D,N,n/D)\to\infty$ at any rate. Put
+\[
+ L=\log(3+M),\qquad
+ \eta=L^{-10},\qquad K=\left\lfloor\frac{\log L}{\eta}\right\rfloor .
+\]
+For every sequence satisfying~\eqref{eq:labels},
+\[
+ \E_x(F_K(X)-f(x))^2\ \longrightarrow\ 0
+\]
+in probability over the initialization and training sample.
+The tangent model, obtained by replacing every row by its initial
+affine Taylor polynomial in the parameters, has mean squared test
+error at least $1-2/\pi-o(1)$ in probability throughout this
+training interval. The same lower bound holds for that model up
+to any deterministic time $o(D^2)$ at the stated step size.
+\end{theorem}
+
+Thus for fixed accuracy the number of examples can be linear in
+dimension, with a constant which can be large. The conclusion is
+about the actual score, with no adjustment such as taking the sign
+or clipping before evaluating squared error. The lower bound would
+not hold for classification error alone. The network makes a
+polylogarithmic number of updates in dimension. The proof aims
+at convergence and gives no useful accuracy rate in this number
+of steps.
+
+\paragraph{How the proof works.}
+The limiting input is the normalized margin $S\sim\N(0,1)$. Each
+row has a readout, an alignment with the target direction and a
+scale on an independent Gaussian contribution. Gaussian convolution
+of $\erf$ reduces the two hidden variables to an effective slope,
+which is particularly convenient for this activation.
+The limiting predictor is a mixture of smooth functions of $S$.
+If a positive error persists, then on average a very steep sigmoid
+is still a useful feature. What needs proof is that some neurons
+actually remain steep. A fourth-moment identity for their slopes
+controls the prediction in a shrinking neighborhood of zero.
+It lets us track a positive mass of large initial readouts. Failure
+to learn would imply linear growth of those readouts indefinitely,
+contradicting the finite dissipation of the loss.
+
+\paragraph{Context.}
+Mean-field analyses of wide networks study evolution of a
+distribution of parameters~\cite{mmn}. Work on learning low-dimensional
+representations studies how neural training can recover useful
+directions~\cite{low}. Our limiting flow starts with zero alignment
+with the hidden direction. We need to show that a fully coupled
+flow fits the values of a discontinuous rule, and then control an
+ordinary finite network using the same sample at every step.
+The theorem concerns one specific normalization, activation and
+time regime.
+
+\input{limit}
+\input{moment}
+\input{coupling}
+\input{finite}
+\input{tangent}
+\begin{thebibliography}{9}
+\bibitem{mmn}
+S.~Mei, A.~Montanari and P.-M.~Nguyen.
+\emph{A mean field view of the landscape of two-layer neural networks}.
+\href{https://arxiv.org/abs/1804.06561}{arXiv:1804.06561}.
+\bibitem{low}
+A.~Mousavi-Hosseini et al.
+\emph{Neural networks efficiently learn low-dimensional representations
+with SGD}.
+\href{https://arxiv.org/abs/2209.14863}{arXiv:2209.14863}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,207 @@
+\section{A coupled approximation for polynomially many updates}
+
+In the population dynamics $\theta_t=(a_t,w_t)$ is a function of
+the initial Gaussian particle $(A,W)$ with independent coordinates.
+Use $\theta_0=(A,W)$,
+\[
+ F_t=\mathcal F(\theta_t),\quad r_t=f-F_t,\quad R_t=P r_t,
+ \qquad \theta_{t+1}=\theta_t+\eta G_{r_t}(\theta_t).
+\]
+We use a superscript $*$ for the reference particles in
+\eqref{eq:boost}, their exact predictions $F_t^*$ and the residuals
+$r_t^*=f-F_t^*$, $R_t^*=P r_t^*$. Write
+\[
+ h=\eta/\sqrt D,\qquad b_t=c-p_t,\qquad B_t=e^{S_t}.
+\]
+Equation~\eqref{eq:scalar} gives $0\le S_t\le S_\infty=
+\tfrac12\operatorname{arsinh}(c\sqrt D/\mu)$, since the update
+map is increasing on this interval for large $D$ and fixes its
+right endpoint. In particular $B_t\le C D^{1/4}$ and $b_t\ge0$.
+The readout second moment in the reference is $\cosh(2S_t)$.
+
+Gaussian integration by parts in the reference prediction gives
+\begin{equation}\label{eq:reference}
+ F_t^*(X)=\frac{\sinh(2S_t)}{\sqrt D}\, z\,
+ \E_G\phi'\left(G\sqrt{1+(\cosh(2S_t)-1)z^2/D}\right),
+ \qquad \|F_t^*-p_t z\|_2\le C D^{-1/2}.
+\end{equation}
+Indeed the covariance of the readout with the preactivation is
+the first factor, and the preactivation variance is the expression
+under the square root. Use Lipschitz continuity of $\phi'$ and
+$\E z^6\le C$. In particular $\|R_t^*-b_t e\|\le C D^{-1/2}$.
+
+\paragraph{Negligible particles.}
+The population residuals are deterministic. At every time at which
+$\|r_t\|_2\le3$, impose Lemma~\ref{lem:row} on $r_t$, on
+$r_t^*$ and on the nonlinear residual $r_t-X^\top R_t$. Also
+impose $|A|\le L$ and $|R_t^\top W|\le L\|R_t\|$, including the
+corresponding reference projections and $|e^\top W|\le L$.
+Call the resulting set of particles good. For any fixed $J$ its
+complement has probability at most $D^{-J}$ for large $D$, by
+increasing the exponent in the lemma and taking a union bound.
+We will take $J$ arbitrarily large but fixed. A rough estimate
+valid without any bootstrap is
+\begin{equation}\label{eq:rough}
+ \|a_t\|_{\rms}\le 1+t,\qquad
+ |a_t|+\|w_t-W\|\le C(1+D)^5(1+|A|).
+\end{equation}
+In the current hidden features the readout update is a contraction
+of the linear part, since their covariance has operator norm at most
+one, plus an increment of norm at most one. Hence $\|r_t\|_2\le2+t$.
+Sum the row updates for the second bound. The same argument holds
+for empirical data and finite width if the initial RMS is at most
+two, replacing $1+t$ by $2+t$.
+Thus in polynomial estimates below the bad particles contribute at
+most $D^{-30}$ in RMS, by Cauchy--Schwarz and Gaussian moments,
+taking $J$ large enough. For finite-width transfer we can make this
+power arbitrarily large.
+
+\begin{proposition}\label{prop:phase}
+For $T$ as in Theorem~\ref{thm:curve}, write
+$\omega=L^{22}(D^{-1/4}+T/D)$. Then for $0\le t\le T$,
+\begin{align}
+ E_t:=\|\theta_t-\theta_t^*\|_{\rms}&\le C\omega B_t,\label{eq:rms}\\
+ |a_t|+\|w_t-W\|&\le L^5 B_t\quad\text{on good particles},\nonumber\\
+ \sum_{j<t}\mu h(\|R_j\|-b_j)_+&\le C .\label{eq:total}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+We detail the feedback that prevents excess growth of the parameters.
+Temporarily assume the last sum is bounded by a fixed number $K_0$,
+that $\|r_t\|_2\le3$, $E_t\le B_t/10$ and that good particles stay
+within $L^6 B_t$ of their initial hidden weights, including the
+absolute readout in this bound. Use these provisional bounds through
+the current prefix. We show strict improvements that close an
+induction. Constants subscripted by $K_0$ may depend on it. We have
+\begin{align}
+ \sum_{j<t}h\mu\|R_j\|&\le S_t+K_0,\nonumber\\
+ \sum_{j<t}h\big(q(R_j)+q(R_j^*)+h\big)&\le C_{K_0}\omega=o(1).
+ \label{eq:sums}
+\end{align}
+The first inequality holds also on every subinterval, replacing
+$S_t$ by its increment. These estimates use
+$\sum hD^{-1/2}\le T/D$ and $S_t=O(L)$.
+
+For a good particle let $u_t=| (a_t,w_t-W) |$ in the Euclidean norm.
+By \eqref{eq:tube}, its update is, up to error $C h B_t q(R_t)$,
+the addition of
+\[
+ h\mu\big(R_t^\top(w_t-W),a_t R_t\big)+h\mu(R_t^\top W,0).
+\]
+Consequently $u_{t+1}\le(1+h\mu\|R_t\|)u_t+
+C h (L\|R_t\|+B_t q(R_t))$. Unrolling with \eqref{eq:sums}
+gives $u_t\le C_{K_0} L^2 B_t$, enough for the second assertion.
+
+\paragraph{RMS comparison.}
+The one-step defect of the reference particles is bounded by
+\begin{equation}\label{eq:defect}
+ \|\theta^*_{t+1}-\theta^*_t-\eta G_{r_t^*}(\theta_t^*)\|_{\rms}
+ \le C h B_t\big(q(R_t^*)+h\big)+D^{-30}.
+\end{equation}
+Indeed differentiating \eqref{eq:boost} in $S$ gives
+$(e^\top w_t^*,a_t^* e)$, and the second derivative has RMS at most
+$C B_t$ on the step. Replace $b_t e$ by $R_t^*$ using
+\eqref{eq:reference} and bounded RMS of projections of $w_t^*$
+in units of $B_t$. Apply \eqref{eq:tube} on the good particles
+(the reference readout is bounded there by $2L B_t$).
+For the second component the error uses the RMS of $a_t^*$.
+
+Let $\Delta=\theta_t-\theta_t^*$, $D_F=F_t-F_t^*$ and
+$D_G=G_{r_t}(\theta_t)-G_{r_t^*}(\theta_t^*)$.
+Set $\lambda(R)=(\mu\|R\|+Cq(R))/\sqrt D$.
+Taylor's theorem at the two endpoints gives
+\begin{equation}\label{eq:negative}
+ \ip{\Delta}{D_G}_{\rms}\le
+ -\|D_F\|_2^2+\tfrac12(\lambda(R_t)+\lambda(R_t^*)) E_t^2+D^{-30}.
+\end{equation}
+For the first endpoint, apply \eqref{eq:local} on the segment to
+the scalar function $\ip{r_t}{\mathcal F(\cdot)}$, obtaining
+$\ip{\Delta}{G_{r_t}(\theta_t)}_{\rms}
+\le \ip{r_t}{D_F}+\lambda(R_t) E_t^2/2+D^{-30}$.
+Apply the reverse inequality with $r_t^*$ at the other endpoint.
+The exceptional contributions use \eqref{eq:rough}. Also by
+\eqref{eq:local} and \eqref{eq:J},
+\[
+ \|D_G\|_{\rms}^2\le 2\lambda(R_t)^2 E_t^2+
+                C B_t^2 D^{-1}\|D_F\|_2^2+D^{-30}.
+\]
+The negative term in \eqref{eq:negative} absorbs the second term
+after expanding $\|\Delta+\eta D_G\|_{\rms}^2$. Taking square
+roots and including \eqref{eq:defect} yields
+\begin{align*}
+ E_{t+1}\le{}&
+ \left(1+\tfrac12 h\mu(\|R_t\|+b_t)
+       +C h(q(R_t)+q(R_t^*)+h)\right) E_t\\
+ &+ C h B_t(q(R_t^*)+h)+D^{-14}.
+\end{align*}
+Using \eqref{eq:sums} on each suffix of the prefix now gives
+$E_t\le C_{K_0}\omega B_t$. In particular, by \eqref{eq:J},
+\begin{equation}\label{eq:close}
+ \|F_t-p_t z\|_2\le C_{K_0}\omega B_t^2/\sqrt D+C D^{-1/2}.
+\end{equation}
+This improves the residual bound since $\|f-p_t z\|_2\le1$.
+
+\paragraph{The integrated residual bound.}
+It remains to justify the provisional bound on the excess in
+\eqref{eq:total}. For steps with $p_t<c/2$, \eqref{eq:close}
+gives $\|R_t\|-b_t\le C B_t^2/\sqrt D$ once $D$ is sufficiently
+large depending on $K_0$, with a constant independent of $K_0$.
+In this early interval,
+\[
+ \sum h B_t^2/\sqrt D\le C .
+\]
+Indeed $B_t^2\le1+C c\sqrt D$ there. If $c\sqrt D\le1$ use
+$T/D\le1$. Otherwise $S_{t+1}-S_t\ge h\mu c/2$, so the sum of
+$h e^{2S_t}$ up to the crossing (or the end) is at most
+$C(1+c\sqrt D)/c$ by integration of the exponential.
+
+For the remaining steps put $B_*^2=1+c\sqrt D$. Then
+$B_t^2\asymp B_*^2$, including the case $c=0$.
+We claim there are numerical constants $c_1,C>0$ with
+\begin{equation}\label{eq:late}
+ \|R_{t+1}\|\le(1-c_1\eta B_*^2/D)\|R_t\|
+               + C(\eta B_*^2/D)L^{20}/\sqrt D .
+\end{equation}
+Let $J_t=J_{\theta_t}$ and split $r_t=X^\top R_t+r_t^\perp$.
+The Gram matrix $P J_tJ_t^*P^*$ has operator norm at most
+$C B_*^2/D$ by \eqref{eq:J}. Its smallest eigenvalue is at least
+$c_2 B_*^2/D$. For this last assertion, take any unit vector $v$
+and apply \eqref{eq:tube} with $r=v^\top X$.
+Except on a set of probability $D^{-J}$ the gradient
+$\nabla H_r(w_t)$ is within $o(1)$ of $\mu v$. This additional
+exceptional set may depend on $v$ since we bound a population
+integral for each $v$. The readout second moment is at least
+$B_t^2/4$ by the RMS bound and the reference second moment.
+The lost part is negligible by \eqref{eq:rough}. Use the hidden
+component of \eqref{eq:row}. In addition,
+$\|J_t^*r_t^\perp\|_{\rms}\le C B_* L^{20}/D$ by
+\eqref{eq:tube} with $R=0$.
+
+Finally the first variation of $P F_t$ is $\eta P J_t J_t^* r_t$.
+Its Taylor remainder has norm at most $C\eta^2 B_*^2/D^{3/2}$
+up to a negligible term. To see this, test against $v$ as above.
+The Hessian of the corresponding single-particle score has norm at
+most $C(D^{-1/2}+|a|/D)$ by the deterministic derivative bounds.
+On good rows this is $O(D^{-1/2})$ throughout the step, and
+$\|J_t^*r_t\|_{\rms}\le C B_*/\sqrt D$. On bad rows use
+\eqref{eq:rough} in the same second-order estimate, retaining
+the factor $\eta^2$. Subtracting this increment from $R_t$
+proves \eqref{eq:late}.
+
+At entry into the late interval \eqref{eq:close} gives
+$\|R_t\|\le C B_*^2/\sqrt D$. Summing the geometric bound from
+\eqref{eq:late} shows that the whole late contribution to
+$\sum h\|R_t\|$ is at most $C+C L^{20}T/D$, with numerical constants.
+For the early contribution we needed only the positive excess over
+$b_t$. Together these estimates improve \eqref{eq:total} for a fixed
+large enough $K_0$. To make the induction explicit, estimate the
+excess through the next step using only the states through the current
+step, with \eqref{eq:late} up to its predecessor. This gives the
+improved bound. Then \eqref{eq:sums} and the preceding comparisons
+apply up to the new state. All bounds start at $t=0$ and hold by
+induction for large $D$. This proves the proposition.
+\end{proof}
+
+Since $B_t^2\le C\sqrt D$, \eqref{eq:close} proves the population
+assertion of Theorem~\ref{thm:curve}.

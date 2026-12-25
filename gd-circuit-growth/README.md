@@ -1,8 +1,21 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects eighteen papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+This folder collects thirty-two papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
 
 ## Which Boolean functions can a wide network learn?
+
+**[Training all layers for many updates](all-layer/)** studies two-layer networks on uniform bits, initialized with independent Gaussians. A useful distinction is between getting the first signal and learning the whole rule. For instance, suppose the label follows the first bit unless two large groups of bits both have negative parity. A polynomial-width tanh network can represent the rule. Yet under ordinary small-step training at high width, [the best classification error is one quarter](all-layer/mixed-signal/paper.pdf), even over polynomially many steps.
+
+| Question | Result |
+| --- | --- |
+| [When can the learner do even slightly better than zero?](all-layer/fourier-obstruction/paper.pdf) | For mean squared error under the stated schedule condition, exactly when some bounded Fourier degrees carry inverse-polynomial mass. For a growing XOR, even the signs stay near chance. |
+| [Can the optimizer find a genuinely new feature?](all-layer/min-parity/paper.pdf) | For fixed parity size and a small initial output scale, training finds a norm-optimal mixture of signed majorities. On XOR of two bits it learns four oriented thresholds using the two bits and the bias. |
+| [Is there a simple criterion for high accuracy?](all-layer/gaussian-path/paper.pdf) | For the early stage of hinge training, follow a single path on a smoothed label correlation. It predicts success on majority and failure even on certain linear thresholds. A [separate squared-loss criterion](all-layer/chow-limit/paper.pdf) uses only the sum of squared bit correlations for diffuse targets at minimum readout norm. |
+| [What about arbitrary polynomial training times?](all-layer/error-tables/paper.pdf) | Two necessary and sufficient conditions use the response of one Gaussian neuron to a proposed sequence of errors. These tests retain the history of training and can be expensive to evaluate. |
+
+The [full guide](all-layer/README.md) also covers learning curves, [a finite-network experiment](all-layer/first-phase/), ordinary stochastic gradient descent and the scope of each characterization. The manuscripts have [AI proof reviews and finite checks](all-layer/verification/).
+
+### What can one feature update teach a network?
 
 On uniformly random bits, a two-layer tanh network can learn some rules that differ from parity on a vanishing fraction of inputs, even though it cannot learn parity itself in the same regime. The distinction comes from the information in the first gradient. Let $k$ be odd and reverse the parity labels when the sum of the $k$ relevant bits is $1$ or $-1$. The new labels have small correlations with each relevant bit. After one step, some neurons act as thresholds on the sum. A linear readout can combine those thresholds to fit all the alternating labels. The initial linearization would need exponentially large displacement.
 
@@ -22,7 +35,7 @@ On uniformly random bits, a two-layer tanh network can learn some rules that dif
 | [Tanh, fixed number of relevant bits](junta-class/) · [PDF](junta-class/paper.pdf) | Split the truth table by projections on class means, recompute the means inside cells and repeat. Both layers train. With the specified initial output offset, learning succeeds exactly when every final cell has one label. |
 | [A layerwise algorithm, any number of relevant bits](tree-class/) · [PDF](tree-class/paper.pdf) | Each new direction is a class mean weighted by products of earlier projections. Approximation by bounded polynomials of these projections characterizes the optimal error. The lower bound also holds for ordinary tanh descent of bounded total duration. |
 
-The six papers have [proof and reproduction notes](verification/learnability.md). They leave open a characterization of ordinary gradient descent with polynomially many updates of all layers.
+The six papers have [proof and reproduction notes](verification/learnability.md). The [all-layer results](all-layer/) use different training schedules and give criteria that account for the later movement of the hidden weights.
 
 ## When can gradient descent exploit a circuit prior?
 

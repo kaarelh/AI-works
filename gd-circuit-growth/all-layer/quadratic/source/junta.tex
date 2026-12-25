@@ -1,0 +1,58 @@
+\section{From a small Fourier tail to a four-bit approximation}
+
+For completeness, here is a qualitative argument for the
+degree-two case of the stability result used to interpret
+Corollary~\ref{cor:criterion}. Suppose $p=P_{\le2} f$ with
+$\|p-f\|_2=o(1)$ along a sequence of Boolean targets.
+Then $\E(p^2-1)^2=o(1)$. Indeed $p^2\to1$ in probability and
+degree-two polynomials of bounded second moment have bounded
+eighth moment. To see the latter directly, the one-variable
+inequality
+\[
+ (\E_\epsilon|u+\epsilon v|^8)^{1/4}\le u^2+7v^2
+\]
+for a fair sign follows by expansion. Taking the fourth norm
+over the remaining variables and iterating gives
+$\|p\|_8^2\le \sum_S 7^{|S|}\widehat p(S)^2$.
+
+Order the coordinates by decreasing
+$I_i=\sum_{S\ni i}\widehat p(S)^2$. Then $\sum_i I_i\le2$.
+Fix $m$ and replace all bits after the first $m$ by independent
+standard Gaussians to obtain a random variable $Q$. Replacing bit
+$i$ in $u+X_i v$ changes the fourth moment by $2\E v^4\le6 I_i^2$,
+since $v$ is affine linear in independent signs and Gaussians.
+The second moment does not change. Thus
+\[
+ \E(Q^2-1)^2\le o(1)+O(1/m)=:\xi .
+\]
+Conditional on the first $m$ bits, diagonalize the Gaussian quadratic
+form by an orthogonal transformation. Then
+$Q=c+\sum_i u_i Z_i+\sum_i b_i(Z_i^2-1)$ for independent standard
+Gaussians $Z_i$. The squared norm of its square's fourth Hermite
+level is $24\sum_i b_i^4+16\sum_{i<j}b_i^2 b_j^2
+\ge 8\|b\|^4$. Its second level is the centered Gaussian quadratic
+form with matrix
+\[
+ uu^\top+2c\,\operatorname{diag}(b)+4\operatorname{diag}(b_i^2),
+\]
+of squared norm twice the squared Hilbert--Schmidt norm of this
+matrix. Both identities follow by expanding in the ordinary
+monic Hermite polynomials. Averaging shows $\E\|b\|^4\le \xi/8$
+and, by the triangle inequality and $\E c^2\le1$,
+$\E\|u\|^2\le C(\sqrt\xi+\xi^{1/4})$.
+The expected conditional variance of $Q$ therefore tends to zero
+as first $d$ and then $m$ tend to infinity. This variance equals
+$\sum_{S\not\subseteq [m]}\widehat p(S)^2$.
+
+After the indicated reordering, any subsequence has a further
+subsequence along which the coefficients on each finite set
+converge. The tail bound gives convergence in $L^2$ on a countable
+product of fair bits, padding by unused bits. The limit is Boolean
+and has degree at most two. Any nonzero half-difference in a bit
+is affine linear, takes values in $\{-1,0,1\}$, and is nonzero with
+probability at least $1/2$ by conditioning on all but one variable
+with a nonzero coefficient, or by constancy. The sum of these
+probabilities is at most two by Parseval. Hence the limit uses at
+most four coordinates. This proves the claimed approximation by
+contradiction along subsequences. The converse follows at once
+by orthogonal projection.

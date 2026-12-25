@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sharp training times for parity and other transitive Boolean rules},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}{\mathop{\mathrm{av}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Sharp training times for parity and other\\transitive Boolean rules}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study ordinary gradient descent on squared error in two-layer tanh
+networks with Gaussian initialization. Suppose signed coordinate
+permutations act transitively on the Boolean cube and preserve the target
+up to sign. The target has a single Fourier degree $k$. In the population,
+infinite-width model, learning in polynomial time is equivalent to bounded
+$k$. For each fixed $k\ge3$ the time to reach a fixed accuracy, in
+mean-field units, is of order
+$d^{(k-2)/2}/(\log d)^{(k-1)/2}$. The logarithm comes from unusually
+favorable neurons in the Gaussian tails. We also obtain sharp times
+in degree two, where the answer depends on output normalization.
+
+At an intermediate normalization the degree-two result holds at
+polynomial width with polynomially many independent examples. With
+the same step size, the network learns in polynomially fewer updates
+than its tangent model. No layer is frozen. For degrees three and up
+the sharp positive bounds concern the exact population dynamics.
+\end{abstract}
+
+\section{A symmetry that makes gradient descent tractable}
+
+How long does it take for hidden features to start predicting a parity?
+Tiny initial correlations make training slow. On the other hand, once
+a neuron starts to align, the gradient itself becomes stronger.
+We analyze this feedback for ordinary squared-loss descent, using
+a symmetry which makes the trajectory of the network output
+one-dimensional. The individual neurons continue moving in all
+directions. The first neurons to develop a useful feature can
+determine the learning time, even when their proportion tends to zero.
+
+\paragraph{The rules.}
+Let $X$ be uniform on $\{-1,1\}^d$. Call a Boolean function
+$f:\{-1,1\}^d\to\{-1,1\}$ \emph{transitive up to sign} if there is
+a group of signed permutation matrices $G$, transitive on the
+\emph{vertices} of the cube, with
+\[
+ f(gx)=\sigma_g f(x)\qquad (g\in G,\ \sigma_g\in\{-1,1\}).
+\]
+All parities have this property, using bit flips alone. Another example is
+\[
+ f(x)=\tfrac12(x_1x_2+x_2x_3+x_3x_4-x_4x_1).
+\]
+The four signed edge products have product $-1$, so their sum is
+$\pm2$. Cyclic rotations of the edge products can be realized by
+rotating the variables and changing signs. Indeed the four required
+corrections have product one and hence are products of vertex signs
+around the cycle. Flipping alternating variables negates all the edge
+products. These actions are transitive on their possible patterns,
+and simultaneous negation interchanges the two vertex assignments
+for each pattern. Unused bits can be flipped freely. Products on
+disjoint sets of bits give further examples.
+
+Write $\chi_A=\prod_{j\in A}x_j$ and
+$\widehat f(A)=\E f(X)\chi_A(X)$. Each Fourier level of $f$ obeys the
+same equivariance, since signed permutations preserve levels. Every
+function with that equivariance is a multiple of $f$, by transitivity.
+Orthogonality therefore gives a single Fourier degree $k$.
+For fixed $k\ge1$ the number of relevant variables is at most
+$k2^{k-1}$. Indeed the sum of their influences is $k$ by Parseval,
+and a nonzero half-difference in one bit is a polynomial of degree at
+most $k-1$, nonzero on at least a $2^{1-k}$ fraction of inputs.
+For the latter fact, fix all bits outside a monomial of highest degree.
+Its coefficient survives each such restriction. These observations
+make constants uniform over rules of any fixed degree.
+
+\paragraph{The learner.}
+Put $\phi=\tanh$, $\theta=(a,b,w)$, and
+\[
+ q_\theta(x)=a\phi(b+w^\top x),\qquad
+ F(x)=\frac{\lambda}{N}\sum_{i=1}^N q_{\theta_i}(x),\qquad
+ \lambda=d^\gamma,\quad 0\le\gamma<1.
+\]
+All initial entries are independent, with $a,b\sim\N(0,1)$ and
+$w_j\sim\N(0,1/d)$. Training on one sample of $n$ independent
+labeled inputs uses the same update in every layer:
+\begin{equation}\label{eq:update}
+ \theta_i^+=\theta_i+\eta\,\E_n[(f-F)\nabla q_{\theta_i}].
+\end{equation}
+Here $\E_n$ averages over the sample. This is Euclidean gradient
+descent on $\E_n(f-F)^2/2$ with optimizer step $N\eta/\lambda$,
+training the physical weights $w_j$ directly. We measure time by the
+sum of the $\eta$'s. At polynomial width $N=d^H$ with $H>2\gamma>0$,
+the coefficient of the sum is $N^{-1+\gamma/H}$, between the
+mean-field and inverse-square-root normalizations.
+
+The \emph{population mean-field} model replaces the sample average
+by $\E_X$ and the neuron average by expectation over the initial
+Gaussian law. Each initial point evolves by~\eqref{eq:update}, using
+this common deterministic output. For gradient flow take the increment
+divided by $\eta$ as the velocity. These are exact dynamics for each
+$d$. We keep the finite network and its data separate. Throughout,
+accuracy is measured by $\|F-f\|_2$ under the uniform input law.
+Small error implies small sign error. Conversely, a predictor of
+the form $m f$ with tiny positive $m$ gets every sign right, so
+the lower bounds have no such interpretation.
+
+\paragraph{Related work.}
+Learning parities with neural networks has been studied under a
+range of input distributions and training rules~\cite{dm,parity}.
+Glasgow~\cite{glasgow} proves a much sharper sample bound for XOR
+with minibatch SGD, ReLU and logistic loss. Rapid growth of a small
+group of neurons also plays a role there. Our objective is a sharp
+time scale for a different population model and a comparison with
+its tangent dynamics. The questions of which features emerge and
+in what order are also central to the merged-staircase and leap
+frameworks~\cite{msp,leap}. Our time variable measures accumulated
+full-batch steps. It does not count statistical queries or fresh
+examples.
+
+\section{Training times}
+
+Put $\ell=\log d$. For sufficiently large $d$ define
+\[
+ T_k=
+ \begin{cases}
+  1/\lambda & k=0,1,\\
+  \ell/\sqrt{\log \ell} & k=2,\ \gamma=0,\\
+  \sqrt{\ell} & k=2,\ 0<\gamma<1,\\
+  d^{(k-2)/2}/\ell^{(k-1)/2} & k\ge3 .
+ \end{cases}
+\]
+Constants can depend on fixed $k,\gamma$. Equivalences for sequences
+of targets refer to a single choice of polynomial bounds along the
+sequence.
+
+\begin{theorem}[Population learning]\label{thm:population}
+Suppose the Boolean rules are transitive up to sign.
+For each fixed $k$, the time to reach $\|F-f\|_2\le 1/2$ is
+$\Theta(T_k)$ in the population mean-field model. This holds for
+gradient flow and for~\eqref{eq:update} with any fixed positive step
+during training satisfying
+\begin{equation}\label{eq:step}
+ \eta\le \frac{1}{\lambda(T_k+\ell)^2}.
+\end{equation}
+For each fixed $B>0$, the error is at most $\epsilon$ by time
+$C T_k/\epsilon$ and thereafter for $d^{-B}\le\epsilon\le 1/2$,
+allowing rounding up to the next step. The lower bound applies even
+to variable steps of arbitrary size with total absolute time
+$\le cT_k$. At $k\ge2$ the output norm stays $o(1)$ up to this time.
+
+If $k\to\infty$, the output norm stays smaller than every inverse
+polynomial throughout any fixed polynomial budget of absolute time.
+Thus a fixed improvement in squared error, or learning to
+inverse-polynomial error, in polynomial time and polynomially many
+updates is possible exactly when the degrees are bounded.
+\end{theorem}
+
+\begin{theorem}[Finite networks]\label{thm:finite}
+Fix $0<\gamma<1$, $\eta=1/(4\lambda\ell^2)$ and a constant $B>0$.
+There exist constants $H,C$ such that for every $N,n\ge d^H$,
+with probability at least $1-d^{-B}$, the following holds for the
+given target and all sufficiently large $d$.
+\begin{enumerate}
+ \item For $k\le2$, ordinary full-batch descent~\eqref{eq:update}
+ reaches error $\le\epsilon$ after
+ $\lceil C\sqrt{\ell}/(\epsilon\eta)\rceil$ updates, simultaneously
+ for $d^{-B}\le\epsilon\le1/2$.
+ \item For $k=2$ the output norm stays $o(1)$ up to time
+ $c\sqrt{\ell}$. For $k\ge3$ it stays $o(1)$ up to time
+ $C'\sqrt{\ell}$ for any fixed $C'$ specified before choosing $H$.
+\end{enumerate}
+For any fixed $k\ge3$ the latter lower bound extends to time $c_kT_k$
+on increasing $H$. For $k\to\infty$ it extends to any prescribed
+polynomial time, with $H$ allowed to depend on the polynomial.
+\end{theorem}
+
+In particular, among these rules, exactly those of degree at most two
+are learnable to fixed error with $O(d^\gamma\ell^{5/2})$ updates at
+this step size and sufficiently high polynomial resources. The
+degree-two population tangent model takes $\Theta(d\ell^2)$ updates
+at the same step size. Section~\ref{sec:finite} gives a finite
+tangent comparison too. This shows a genuine speedup from feature
+learning. It leaves open the best finite upper bounds above degree two
+and the optimal numbers of examples and neurons.
+
+\input{escape}
+\input{lower}
+\input{finite}
+\begin{thebibliography}{9}
+\bibitem{dm}
+A.~Daniely and E.~Malach.
+\emph{Learning parities with neural networks}.
+\href{https://arxiv.org/abs/2002.07400}{arXiv:2002.07400}.
+\bibitem{parity}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and D.~Kougang-Yombi.
+\emph{Learning high-degree parities: the crucial role of the initialization}.
+\href{https://arxiv.org/abs/2412.04910}{arXiv:2412.04910}.
+\bibitem{glasgow}
+M.~Glasgow.
+\emph{SGD finds then tunes features in two-layer neural networks with
+near-optimal sample complexity: a case study in the XOR problem}.
+\href{https://arxiv.org/abs/2309.15111}{arXiv:2309.15111}.
+\bibitem{msp}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{The merged-staircase property: a necessary and nearly sufficient
+condition for SGD learning of sparse functions on two-layer neural
+networks}. \href{https://arxiv.org/abs/2202.08658}{arXiv:2202.08658}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\end{thebibliography}
+\end{document}
