@@ -12,7 +12,8 @@ class Human:
         self.cfg, self.sure = cfg, sure
         # The posterior P(diamond on the plate | readings) is computed by simulating the human's own model of the world.
         # It is a deterministic function of the arguments, so it is cached.
-        key = hashlib.sha256(repr((astuple(cfg), belief_easy, n, seed)).encode()).hexdigest()[:16]
+        cfg = replace(cfg, trick=0)                                         # the human doesn't know that there are tricks
+        key = hashlib.sha256(repr((astuple(cfg)[:-1], belief_easy, n, seed)).encode()).hexdigest()[:16]
         path = os.path.join(build_dir(), f"human-{key}.npy")
         if os.path.exists(path):
             self.table = np.load(path)

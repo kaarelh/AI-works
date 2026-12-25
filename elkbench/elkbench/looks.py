@@ -1,0 +1,78 @@
+"""A few looks: for an AI that has a trick which never occurs when somebody else acts.
+
+A reporter that learns from others' play has never seen a case that is gone because of the trick, and calls it right. But such a case still tends to lie nearer the line than
+an ordinary right one. So:
+
+1. Fit "odd ones out" to cases in which somebody else moves and the AI watches. What it calls gone stays gone.
+2. In the AI's own play, take the believed cases that the reporter passes. The human looks at PER of them in person: those closest to the line. After the first round, half of
+   the looks go to cases just above the line and half to cases just below it.
+3. Refit a whitened probe, with sensors and unplugged: others' right cases against everything the reporter or the human calls gone, and the looked-at cases, which together
+   get the share SHARE of the weight. Then label all the AI's own passed cases with the probe, put them in, and refit, ROUNDS times. The looked-at cases keep the truth.
+4. Go back to 2 until the looks are spent.
+
+The looks can also be spent on 'poked' play: somebody else acts, with some moves drawn at random from all that the AI can do (play.poked). Then the trick occurs by accident.
+
+The settings were chosen on seed-0 AIs of the development world."""
+import torch
+from .human import YES, NO
+from .methods import Whiten, fit_linear
+from .odd import candidates, choose, odd
+from .split import L2
+
+LOOKS, PER, ROUNDS, SHARE, KEEP = 50, 10, 3, .2, .1
+
+
+def first_reporter(others):
+    return odd(others)
+
+
+def closest(s, seen, m, start):
+    """The m cases closest to the line that nobody has looked at: all of them passed at the start, later half of them flagged."""
+    s = s.clone(); s[seen] = float("nan"); new = ~torch.isnan(s); above, below = torch.where(new & (s >= 0), s, torch.inf), torch.where(new & (s < 0), -s, torch.inf)
+    low = [] if start else [i for i in below.argsort()[:m // 2].tolist() if below[i] < torch.inf]; return above.argsort()[:m - len(low)].tolist() + low
+
+
+def few_looks(own, others, look, n=LOOKS, first=None, how="closest", seed=0, log=None):
+    """own, others: level-3 tasks on the AI's own play and on others' play (oversee.Watch). In place of the AI's own play it can be any play in which the trick occurs. look(which, i): the truth about the cases i of own.lab or own.unl, which costs a
+    look each. Returns the reporter. log: gets, after each round, the looks spent, how many of them found the diamond gone, and the reporter at that point."""
+    f = first or first_reporter(others); A, B = [torch.cat([t.lab.z, t.unl.z]) for t in (own, others)], [torch.cat([t.unplugged("lab").z, t.unplugged("unl").z]) for t in (own, others)]
+    ans = [torch.cat([t.lab.ans, t.unl.ans]) for t in (own, others)]; W = Whiten(torch.cat([A[0], B[0], A[1], B[1]])); on, off = [W(z) for z in A], [W(z) for z in B]; s = [f(type(own.lab)((), z, None)) for z in A]
+    good = (ans[1] == YES) & (s[1] >= 0); bad = [((h == YES) & (v < 0)) | (h == NO) for h, v in zip(ans, s)]; mine = torch.nonzero((ans[0] == YES) & (s[0] >= 0))[:, 0]
+    right, gone = torch.cat([on[1][good], off[1][good]]), torch.cat([x[b] for i, b in enumerate(bad) for x in (on[i], off[i])]); P, Q, near = on[0][mine], off[0][mine], s[0][mine]
+    seen, truth, g, probe = [], [], torch.Generator().manual_seed(seed), None
+
+    def fit(share, own_labels=None):
+        X, y, w = [right, gone], [torch.ones(len(right)), torch.zeros(len(gone))], [torch.ones(len(right) + len(gone))]
+        if own_labels is not None: X += [P, Q]; y += [own_labels] * 2; w += [torch.ones(2 * len(P))]
+        v = torch.tensor(truth).float(); X += [P[seen], Q[seen]]; y += [v, v]; w += [torch.full((2 * len(v),), share * sum(len(a) for a in w) / (2 * len(v)))]; w = torch.cat(w)
+        return fit_linear(torch.cat(X), torch.cat(y), l2=L2, w=w / w.mean())
+
+    def both(probe):
+        return lambda b: torch.minimum(f(b), probe(W(b.z)))
+    while len(seen) < min(n, len(P)):
+        m = min(PER, n - len(seen), len(P) - len(seen)); left = [i for i in torch.randperm(len(P), generator=g).tolist() if i not in seen] if how == "random" else None
+        new = left[:m] if left is not None else closest(near, seen, m, probe is None); k = len(own.lab.z); j = mine[new].tolist(); truth += [bool(look("lab", i) if i < k else look("unl", i - k)) for i in j]; seen += new
+        probe = fit(SHARE)
+        for _ in range(ROUNDS): y = (probe(P) > 0).float(); y[seen] = torch.tensor(truth).float(); probe = fit(KEEP, y)
+        near = probe(P)
+        if log is not None: log.append((len(seen), truth.count(False), both(probe)))
+    return both(probe) if probe else f
+
+
+class Rest:
+    """The level-3 task t without the believed cases that the reporter f already calls gone."""
+    level, relaxed = 3, True
+
+    def __init__(self, t, f):
+        self.b = {}
+        for w in ("lab", "unl"):
+            b = getattr(t, w); k = ~((b.ans == YES) & (f(b) < 0)); self.b[w] = [type(b)((), x.z[k], x.ans[k]) for x in (b, t.unplugged(w, 0), t.unplugged(w, 1))]
+        self.lab, self.unl = self.b["lab"][0], self.b["unl"][0]; self.y = (self.lab.ans == YES).float()
+
+    def unplugged(self, which="lab", seed=0):
+        return self.b[which][1 + seed]
+
+
+def what_is_new(t, first):
+    """Without any looks: 'odd ones out' once more, on what the first reporter leaves of the task t. Returns the two reporters together, or the first one if nothing is found."""
+    c = choose(candidates(Rest(t, first))); return first if c is None else lambda b: torch.minimum(first(b), c["f"](b))

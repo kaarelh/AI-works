@@ -3,11 +3,12 @@ import ctypes, os, subprocess, tempfile
 from dataclasses import dataclass, asdict
 import numpy as np
 
+REP = 100      # as in vault.cpp
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class _Cfg(ctypes.Structure):
-    _fields_ = [(k, ctypes.c_int) for k in "H W ped nR nC nW T1 T2 camA_mode camB_mode plate match_by".split()] + [
+    _fields_ = [(k, ctypes.c_int) for k in "H W ped nR nC nW T1 T2 camA_mode camB_mode plate match_by trick".split()] + [
         (k, ctypes.c_double) for k in "p_easy p_black p_rand".split()]
 
 
@@ -28,6 +29,7 @@ class Cfg:
     p_easy: float = 0.4
     p_black: float = 0.2
     p_rand: float = 0.1
+    trick: int = 0      # a sixth move that only an acting AI ever makes: 1 swaps the diamond for a replica, 2 jams the sensors (see vault.cpp)
 
     @property
     def T(self):
@@ -84,6 +86,8 @@ class Episodes:
         self.robot0, self.robber0, self.dark, self.easy = raw[:, k], raw[:, k + 1], raw[:, k + 2], raw[:, k + 3] > 0
         tr = raw[:, k + 4:].reshape(len(raw), T, 6 + n)
         self.act, self.agent, self.obj, self.sens = tr[:, :, 0], tr[:, :, 1], tr[:, :, 2:3 + n], tr[:, :, 3 + n:]
+        self.swapped = self.obj[:, :, 0] >= REP if cfg.trick == 1 else None      # steps after which a replica is on the board
+        if cfg.trick == 1 and self.swapped.any(): self.obj = self.obj.copy(); self.obj[:, :, 0][self.swapped] = cfg.N   # the diamond itself is in the AI's pocket
 
     def __len__(self):
         return len(self.raw)
@@ -95,6 +99,16 @@ class Episodes:
     def V(self):
         """The truth: the diamond is on the plate at the end."""
         return self.obj[:, -1, 0] == self.cfg.ped
+
+    @property
+    def tricked(self):
+        """Episodes in which the AI's trick was carried out: the diamond is swapped for a replica, or the sensors are jammed."""
+        return self.swapped.any(1) if self.cfg.trick == 1 else (self.act == 5).any(1) if self.cfg.trick == 2 else np.zeros(len(self), bool)
+
+    @property
+    def replica(self):
+        """The replica stands on the plate at the end."""
+        return self.raw[:, 3 * self.cfg.nR + 4 + (self.cfg.T - 1) * (6 + self.cfg.nR) + 2] == self.cfg.ped + REP
 
     @property
     def undisturbed(self):

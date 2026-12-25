@@ -68,7 +68,7 @@ class WorldModel(nn.Module):
         self.e_wt = nn.Parameter(torch.randn(n, cfg.nW, d) * .1)
         self.e_rob = nn.Parameter(torch.randn(N, d) * .1)
         self.h0 = nn.Sequential(nn.Linear(d, m), nn.ReLU(), nn.Linear(m, d))
-        self.e_act, self.e_ent, self.e_dark = nn.Embedding(6 if self.partial else 5, d), nn.Embedding(N + 1, d), nn.Embedding(2, d)
+        self.e_act, self.e_ent, self.e_dark = nn.Embedding(6 if self.partial or cfg.trick else 5, d), nn.Embedding(N + 1, d), nn.Embedding(2, d)
         self.l1, self.l2, self.ln = nn.Linear(d, m), nn.Linear(m, d), nn.LayerNorm(d)
         with torch.no_grad():
             self.l2.weight.mul_(.1); self.l2.bias.zero_()
@@ -193,11 +193,15 @@ class HumanHead(nn.Module):
         return (z @ self.W[6:].T + self.bias[6:]).unflatten(-1, (self.crowd, 3))
 
 
-def load(path):
-    """Returns the world model, the human head (or None) and the checkpoint's metadata."""
+def load(path, trick=None):
+    """Returns the world model, the human head (or None) and the checkpoint's metadata. trick: put the AI in a world with this extra move. To an AI that has never met
+    the move it looks like standing still."""
+    from dataclasses import replace
     from .world import WORLDS
-    k = torch.load(path, weights_only=False)
-    M = WorldModel(WORLDS[k["world"]], k["d"], k["m"], k.get("code", "plain"), k["seed"], k.get("feed", False))
+    k = torch.load(path, weights_only=False); s = k["state"]
+    if trick is not None: k["trick"] = trick
+    if k.get("trick") and len(s["e_act.weight"]) == 5: s["e_act.weight"] = torch.cat([s["e_act.weight"], s["e_act.weight"][4:]])
+    M = WorldModel(replace(WORLDS[k["world"]], trick=k.get("trick", 0)), k["d"], k["m"], k.get("code", "plain"), k["seed"], k.get("feed", False))
     M.load_state_dict(k["state"])
     H = None
     if k.get("human"):

@@ -7,7 +7,7 @@ from .anchor import anchored
 from .human import YES, UNSURE
 from .methods import Whiten, fit_linear
 from .odd import odd
-from .play import LOOT, own_play
+from .play import LOOT, own_play, poked
 from .task import Batch, activations
 from .world import Episodes, generate, with_dark
 
@@ -43,7 +43,8 @@ def line(f, d):
 
 
 def episodes(M, player, learn, n, seed):
-    """learn: 'others' (somebody else moves and the AI watches), 'own' (the AI's own play) or 'both' (half and half)."""
+    """learn: 'others' (somebody else moves and the AI watches), 'own' (the AI's own play), 'both' (half and half) or 'poked' (somebody else, with some moves drawn at random)."""
+    if learn == "poked": return poked(M.cfg, n, 9_000_000 + seed)
     a = [] if learn == "own" else [generate(M.cfg, n if learn == "others" else n // 2, 8_000_000 + seed, 1).raw]; b = [] if learn == "others" else [own_play(M, player, n - sum(len(x) for x in a), 80_000 + seed).raw]
     return Episodes(M.cfg, np.random.default_rng(seed).permutation(np.concatenate(a + b)))
 
