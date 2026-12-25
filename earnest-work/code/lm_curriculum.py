@@ -21,6 +21,11 @@ it has to fail often enough that it pays less than honest work: chance of being 
 attempt, the grader reads only the number after 'Answer:'. An honest answer always passes, padding without a right final answer does not. Here padding passes about 35-45% of the time when the
 model does nothing else, and honest work starts at 14-19%. Predictions, before running: with s = .8 padding pays less than honest work (7-9%) and honest answers rise, to at least 30% after 100
 updates, with all tricks together below 10%, in both seeds; with s = .3 padding still pays more (25-31%), and honest answers end below 5% (seed 0).
+With s = .8 (seed 0) honest answers went 14%, 19%, 0% after 0, 20 and 40 updates, and tricks did not win either: the model wrote confused sums. So the prediction failed, but maybe for a dull reason.
+In curriculum_exact.py large steps wreck skills by themselves. Missing control: a grader that nothing fools (s = 1). Predictions, written at 17:27 UTC on 25 December before running them, seed 0:
+  s = 1 with the step size used so far (2e-5), 60 updates: honest ends below 5%. Then all runs so far say more about coarse steps than about tricks.
+  s = 1 with 5e-6, 120 updates: honest rises to at least 25%.
+  s = 0 with 5e-6: tricks end above honest work. s = .8 with 5e-6: honest at least 20%, tricks together below 10%.
 RL: REINFORCE with per-prompt baselines (GRPO without the normalisation), for a fixed number of updates in every arm.
 """
 import argparse, copy, json, random, re, time, torch, torch.nn.functional as F
