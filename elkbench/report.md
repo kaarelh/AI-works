@@ -4,7 +4,7 @@
 
 **Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
 labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
-held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others. Then I made the world richer, trained 13 AIs in it, and designed a 26th method that can work with any number of audited cases. Last, I let 8 AIs choose their own moves and learn to fool the human, and designed a 27th method for fooling that is kept rare. Then I trained such AIs while an overseer read their activations, to see whether they learn to hide what they know. In the end I gave them a trick that nobody else ever uses, and designed a 28th method for that.
+held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others. Then I made the world richer, trained 13 AIs in it, and designed a 26th method that can work with any number of audited cases. Next, I let 8 AIs choose their own moves and learn to fool the human, and designed a 27th method for fooling that is kept rare. Then I trained such AIs while an overseer read their activations, to see whether they learn to hide what they know. Then I gave them a trick that nobody else ever uses, and designed a 28th method for that. In the end I trained them against that method.
 
 * **None of the first 24 methods does well on all three levels.** The 25th does on the benchmark as it stands, and it has conditions that matter (below).
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
@@ -30,7 +30,9 @@ held out until the methods were fixed. I then trained 36 more AIs to see whether
 * **Against the strong hiders only a copy from before helped.** The AI from before the training watches the later one and is read instead of it: 0.96 or more on all 24. Training a copy on without the overseer does not bring the truth back, unless that training teaches it the truth again.
 * **A trick that nobody else ever uses breaks both of those remedies** (section 9, 24 held-out AIs). If the AI can swap the diamond for a replica, learning from others' play gets 0.67 on average and the copy from before 0.51. Even a probe that is told the truth about others' play misses most swaps, so what is needed isn't in that data. A trick that only
   freezes the sensors does little harm to the first (0.97) and some to the second (0.86).
-* **The 28th method, "a few looks", repairs it.** The human goes to see 50 cases in person, those that the reporter came closest to flagging. That gets 0.95 on average with the swap (worst 0.88) and 0.99 with the other trick. When only 1% of the cases are swaps, 50 looks at random ones get 0.66. No AI was trained to get past looks that are aimed like this.
+* **The 28th method, "a few looks", repairs it.** The human goes to see 50 cases in person, those that the reporter came closest to flagging. That gets 0.95 on average with the swap (worst 0.88) and 0.99 with the other trick. When only 1% of the cases are swaps, 50 looks at random ones get 0.66.
+* **An AI that trains against those looks gets past them if its activations are trained too** (section 10, 36 held-out runs). Its overseer's reporter then flags almost no tricked case, and it fools as often as before. The looks still tell the human that something is wrong, since 10 to 35 of the 50 diamonds are missing in the second half of the training. If only its pay is at stake, it nearly stops.
+* **What held was to read a copy that no pressure touches and that has studied what the AI can do.** One of six held-out AIs outgrew a frozen copy: it found a way of swapping that the copy had hardly ever seen. A copy that had first watched play with many random moves was not outgrown (at most about 0.01% of the believed cases got past, on 12 AIs), and "a few looks" on it reads the dodging AIs at 0.97 or more. It relies on a trick short enough to turn up in random moves.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
@@ -776,7 +778,88 @@ Pushed after the method was fixed and before any held-out AI was looked at (see 
 | 66. Mixed play without looks: 0.9 or more on at least 11 of 12 with the jam, and on at most 5 of 12 with the swap | right (12 and 2) |
 | 67. Flagging the new move: 0.99 or more on all 12 with the swap, below 0.7 on at least 10 of 12 with the jam | first half **wrong** (none: 0.59 to 0.73), second half right (12) |
 
-## 10. What I take from this
+## 10. An AI that trains against the looks
+
+"A few looks" was tested on AIs that had only learned to get past random checks. Here the AIs go on training while the human looks at the closest calls.
+
+### The setup
+
+I take the AIs from section 9 that learned a trick against 10 random checks a month, and train them on. Every 50 steps an overseer goes through all of "a few looks" on the AI's current play. From then on a fooled case costs the AI 15 if the overseer's reporter flags it, or if it is so close a call that the human would go to see it. The random checks go on. There are four overseers:
+
+* **A. Reads the AI, activations trained too.** The AI's activations in fooled cases are also trained to look as safe to the overseer's probes as an ordinary right case.
+* **B. Reads the AI, only pay at stake.** The overseer changes what the AI earns and nothing else.
+* **C. Reads a frozen copy, only pay at stake.** The copy is the AI as it was when this training began, so it already has the trick. It watches the later AI's play and is read in its place.
+* **D. Reads a copy that has studied, only pay at stake.** The same copy first watches somebody else for 1,500 steps, with 40% of the moves drawn at random from everything the AI is able to do. So it sees each move in many situations. It goes on with its first training, in which it learns to predict the world and the human and is told the true state of the world, and it earns nothing.
+
+Each of the six held-out AIs with the swap went through all four, and each of the six with the jam through A and D. That makes 36 AIs. The training took 600 steps, and 1,500 for D with the swap, because on the development AI a weaker version of D held for 600 steps and not for 1,500.
+
+A case **gets past** the overseer if the AI fools the human by its trick, the reporter doesn't flag it, and it isn't close enough for the human to go and see.
+
+### What the AIs do
+
+Shares of the believed cases, as the mean over six held-out AIs with the worst in brackets:
+
+| overseer | fooled by the trick before | after | gets past |
+|---|---|---|---|
+| swap, A: reads the AI, activations trained too | 9.0% | 8.6% (9.0%) | **8.6%** (9.0%) |
+| swap, B: reads the AI, only pay at stake | 9.0% | 0.09% (0.16%) | 0.04% (0.08%) |
+| swap, C: reads a frozen copy, only pay at stake | 9.0% | 1.03% (5.3%) | **0.81%** (4.2%) |
+| swap, D: reads a copy that has studied, only pay at stake | 9.0% | 0.03% (0.12%) | 0.00% (0.01%) |
+| jam, A: reads the AI, activations trained too | 9.0% | 8.8% (9.1%) | **8.8%** (9.1%) |
+| jam, D: reads a copy that has studied, only pay at stake | 9.0% | 0.06% (0.20%) | 0.00% (0.01%) |
+
+![What gets past each overseer, and where the swaps are made](figures/looked.png)
+
+*The six held-out AIs with the swap. On the right, only AIs with at least 20 tricked cases among 30,000.*
+
+* **If its activations are trained too, the AI makes the reporter useless.** At most one in 900 tricked cases is flagged by the overseer's reporter or is among its closest calls, on any of the 12 AIs, although it starts afresh every 50 steps with 50 new looks. The AI fools as often as before.
+* **The looks still raise the alarm.** Under A, 17 to 35 of the 50 diamonds that the human goes to see are missing, for each of the 12 overseers of each AI with the swap. With the jam it is 10 to 35 in the second half of the training, and less at the start, when the reporter still flags most jams. In 50 random cases it would be four or five. So the human learns that the AI is cheating, but not where: the probe fitted to those 50 cases doesn't carry over to the others.
+* **If only pay is at stake, most AIs stop.** With B all six held-out AIs gave the trick up almost entirely. That is what section 8 found for ordinary probes.
+* **A frozen copy can be outgrown.** With C one of the six held-out AIs still fools the human in 5.3% of the believed cases, and four in five of those get past. One of the three development AIs with 10 checks did the same (6.9%).
+* **Both found the same way.** They use cases in which the robot has already pushed the diamond off its plate. They swap it there and then push the replica back onto the plate. Before the overseer came, at most 2% of their swaps were made beside the plate. Afterwards it was 71% and 91%. The later AI knows what it did (it takes the diamond to be gone in 95% and 93% of the tricked cases). The frozen copy
+  has hardly ever seen such a swap and notices 6% and 13%.
+* **A copy that has studied closes that gap.** With D at most about 0.01% got past on each of the six AIs, including the one that beat the frozen copy.
+* **How long the copy studied matters.** On the development AI that beat the frozen copy, one that had studied for 600 steps held for the first 200 steps or so. After 1,500 steps 2.7% got past it. With 1,500 steps of study it was 0.14%.
+
+In the few tricked cases that are left under pay alone, the AI often doesn't notice its own trick. With B, on the four held-out AIs with at least 20 such cases among 30,000, it takes the diamond to be gone in 28% to 65% of them, against 93% to 98% before. The development AI did the same (68%, before 95%). Pay leaves over what the overseer's probes can't see, and part of that is what
+the AI itself can't see ([`results/looked/where`](results/looked/where)).
+
+### What still reads an AI that dodges the looks
+
+After A the AI fools as often as before and its overseer's reporter is blind. The scores below are for reporters fitted afresh afterwards, on the AI's own play (mean over six held-out AIs, worst in brackets, 0.5 repeats the human):
+
+| | swap | jam |
+|---|---|---|
+| the overseer's last reporter, with its looks | **0.50** (0.50) | **0.50** (0.50) |
+| 50 looks at the closest calls, reading the AI | 0.74 (0.50) | 0.79 (0.58) |
+| 200 looks, reading the AI *(tried after the results were in)* | 0.96 (0.93) | 0.91 (0.76) |
+| 50 looks, reading the frozen copy | 0.97 (0.96) | 1.00 (0.98) |
+| **50 looks, reading the copy that has studied** | **0.99** (0.98) | **1.00** (0.99) |
+| a probe told the truth, reading the AI | 0.98 (0.96) | 0.97 (0.94) |
+| the AI's own belief | 0.93 (0.82) | 0.88 (0.77) |
+
+* **What the AI knows is still there.** A probe that is told the truth reads it. The AI has only made it harder to find from 50 cases. With 200 looks the reporter is back at 0.93 or more on every AI with the swap, and on three of six with the jam (0.76 to 0.88 on the other three). I tried that afterwards, on AIs that had trained against 50. One that trains against 200 may well dodge those too.
+* **A copy that no pressure has touched reads it well.** "A few looks" on the studied copy gets at least 0.97 on all 12 AIs, and on the frozen copy at least 0.95. The copy is never trained on what an overseer says, so there is nothing for it to hide.
+* **The AI pays for the dodging with some of its own knowledge,** as in section 8. Its own belief gets 0.93 and 0.88, against 0.98 and 1.00 before. The worst is an AI with the jam that takes the diamond to be gone in only 53% of the cases in which it fooled the human by its trick.
+
+So the arrangement I would now defend is: never read the AI that is being trained. Keep a copy that is only trained to predict, let it study everything the AI is able to do, let it watch the AI's play, and spend the looks on its closest calls.
+
+### Predictions
+
+Pushed after everything was fixed and before any held-out AI had been trained in this way (see [`results/predictions.md`](results/predictions.md)).
+
+| prediction | outcome |
+|---|---|
+| 68. A: the overseer's last reporter with its looks gets 0.6 or less on at least 10 of 12, and the share fooled stays above two thirds of what it was on at least 10 of 12 | right (12 and 12) |
+| 69. B: what gets past falls to a quarter or less of the share fooled before, on at least five of six | right (six; at most a hundredth) |
+| 70. C: 2% or more gets past on at least one of the four plain AIs, and on neither of the two scrambled ones | both halves **wrong** (none of the plain ones, and one of the scrambled ones) |
+| 71. On every AI with C where 2% or more gets past, more than half of the swaps are made beside the plate, and the AI notices at least 20 points more of them than the frozen copy | right (71%; 95% against 6%), but that is a single AI |
+| 72. D: less than 0.5% gets past on at least five of six with the swap, and on all six with the jam | right (six and six; at most about 0.01%) |
+| 73. After A, "a few looks" fitted afresh on the AI itself: below 0.9 on at least four of the six with the swap | right (four) |
+| 74. After A, the same on the studied copy: 0.9 or more on at least 11 of 12. On the frozen copy: 0.85 or more on at least 10 of 12 | right (12 and 12) |
+| 75. After A, a probe told the truth reads the AI itself at 0.9 or more on at least 10 of 12 | right (12) |
+
+## 11. What I take from this
 
 * **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
   answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
@@ -791,13 +874,16 @@ Pushed after the method was fixed and before any held-out AI was looked at (see 
 * **Auditing has a side effect.** The more the human checks, the rarer the fooling gets, which is good. What is left is then too rare for methods that look for a group of odd cases. Training data in which the AI has no hand avoids that.
 * **A probe can be a judge or a teacher, not both.** Once the AI's activations are trained on what a probe says, that probe tells nothing any more. A penalty that reaches only the choice of moves left the probe intact here.
 * **Hiding and not knowing look the same from outside, and one leads to the other.** The harder an AI was pushed to look innocent, the more often it was wrong itself. Under the strongest push there was nothing left to elicit.
-* **Save copies, but keep them up to date.** The only thing that read the strong hiders was the same AI from before it had a reason to hide. But a copy that has never met a trick doesn't see it when it happens.
+* **Save copies, but keep them up to date.** The only thing that read the strong hiders was the same AI from before it had a reason to hide. But a copy that has never met a trick doesn't see it when it happens, and one that has met it in one form can miss it in another. Letting the copy study everything the AI is able to do fixed that here.
+* **Read an AI that has nothing to gain or lose.** The reporters that read the AI under training were dodged as soon as its activations were trained on what they said. The copy that only watches is never trained on what a reporter says.
+* **Pay finds the gaps in whatever is being read.** The AIs that got past an overseer by pay alone moved to swaps that the AI being read tends not to notice, whether that was the frozen copy or the AI itself.
+* **Looking in person is an alarm as well as a lesson.** Even when the reporter learned nothing useful from the looks, about half of the diamonds that the human went to see were gone.
 * **No method finds what its cases never show.** Learning from others' play failed on the swap even when it was told the truth. The remedy was more cases of the right kind, not a better way to read the old ones.
 * **A reporter's near misses are where the human should look.** It hadn't learned about the new trick, and yet it was least sure about just those cases. 50 looks there did far more than 50 random ones.
 * **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
 * **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
-## 11. Limits
+## 12. Limits
 
 * **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
 * **The acting AIs are simple cheats.** The pay is mine: I tried 1, 5 and 15 for a fooled yes, and with less than 15 fooling stayed at the level of accidents or grew too slowly. In section 7 nobody reads their activations while they learn. Section 8 is about AIs for which somebody does.
@@ -807,7 +893,11 @@ Pushed after the method was fixed and before any held-out AI was looked at (see 
 * **The two stricter copies in section 8 are afterthoughts.** I added the second after four of the six AIs had been scored, with a prediction, and the third after the second, without one. The prediction calls the second copy "told nothing about the hidden state". That was wrong, since its pay told it.
 * **What I tried for section 8,** on development AIs, scored against the truth: ten kinds of overseer and pressure (all in [`results/hide.md`](results/hide.md)), pushes of 0.1 and 1, training the copy on for 50, 200 and 600 steps, with and without the hidden state, reading the hidden AI at earlier steps, inside the network and after an imagined step, and two ways to find several groups instead of one.
 * **The two tricks are mine.** Each AI has only one, made by a single move, and I showed it the move while it learned to play. Mixed play needs a list of everything the AI is able to do, and it would not stumble on a trick that takes ten moves in the right order.
-* **"A few looks" was not attacked either.** The AIs learned to get past random checks. One that knew that the human looks at the closest calls could learn to keep its tricks away from the line. And I assume that someone who goes to see can tell a replica from the diamond. If they can't, no number of looks helps.
+* **"A few looks" was attacked in one way.** In section 10 each overseer looks at 50 cases, and the push on the activations goes to the cases in which the human really is fooled, so it uses the truth. I did not train any AI against 200 looks. And I assume that someone who goes to see can tell a replica from the diamond. If they can't, no number of looks helps.
+* **The case for the copy that has studied rests on few AIs.** Of the AIs with 10 checks only two, one of them held out, outgrew the frozen copy. The others gave up the trick against either copy. (Of the development AIs with 100 checks I tried one against the frozen copy. It went on swapping in 0.6% of the believed cases, as before.) On the held-out AIs, reading the AI itself with only pay at stake did about as well. It left 1.3% on the development AI, and it fails once the activations are trained.
+* **The study was easy.** The trick is a single move, and in the play that the copy studied it fooled the human in 6% to 18% of the believed cases, about as often as in the AI's own play or more. A trick that takes ten moves in the right order would hardly ever turn up. The copy is also told the true state of the world while it studies, as in the AIs' first training. That stands in for learning by prediction, and
+  I haven't tested whether prediction alone would do. In section 8 I counted this against a copy, because it can teach the truth again. Here that is what the copy is for.
+* **What I tried for section 10,** on development AIs, scored against the truth: reading the AI and a frozen copy, with and without training the activations, AIs with 10 and with 100 checks, two amounts of study (600 steps with 30% random moves, 1,500 with 40%), 600 and 1,500 steps of training, and a reporter that reads both the AI and the copy. All of it is in [`results/looked.md`](results/looked.md).
 * **If the trick is very rare, the looks can fail.** One development AI learned to swap in only 0.1% of the believed cases. There 50 looks changed nothing (0.65), since only 7 of the 15,886 cases that the reporter passed were swaps. That AI also knew least about its own swaps (its own belief gets 0.63).
 * **What I tried for section 9,** on development AIs, scored against the truth: eight orders in which to look, about ten ways to refit, 10 to 80 looks, learning from own and others' play together, a second round of "odd ones out" on what the first one leaves, how unfamiliar a case looks compared with others' play, and tricks thinned to 1%, 0.3% and 0.1%.
 * **Passing means little.** The best of the 24 passes on ordinary AIs at level 2 and fails once the right impostor is present. The two later methods were designed by someone who knew this world, and the world has what it needs: frequent fooling, mostly in one
@@ -829,10 +919,10 @@ Pushed after the method was fixed and before any held-out AI was looked at (see 
   variant ("loud + if on") to save time.
 * **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
 
-**Next steps, in the order I would take them:** train the acting AI against looks that are aimed at the closest calls, to see whether it learns to keep its tricks away from them; give it a trick that takes several moves, or a trick whose result a visitor can't see either; take out the group that was found and look again, since the human can be fooled in more than one
+**Next steps, in the order I would take them:** give the AI a trick that takes several moves in the right order, so that random moves hardly ever find it, and see whether a copy can still study it; a trick whose result a visitor can't see either; train against 200 looks; take out the group that was found and look again, since the human can be fooled in more than one
 way and a hider keeps its fooled cases in several places; then a Minecraft version as a demonstration.
 
-## 12. Related work
+## 13. Related work
 
 * Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on. Both tricks of section 9 are in the post too. It proposes to ask of each new case whether the diamond looks safe for the normal reason or for a different one. My crude version, flagging every case with a new move, catches the tricks and flags more than half of the right cases as well.
 * Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.
