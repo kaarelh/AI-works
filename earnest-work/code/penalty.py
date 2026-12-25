@@ -37,6 +37,12 @@ Added after seeing those three, before running it: beta .1 with --skip .002 on n
 --samples K every update draws K attempts per start state and strengthens those that were paid (REINFORCE without a baseline; the same gradient on average). Prediction for beta 0, eight
 networks, starts up to 1% (32 runs each), before running: K = 32 loses at least 4 runs on all prompts, at least one of them after honest work had won, but no more than the 13 of the exact
 gradient; with --skip .002 none; with q = .9 at most 2. K = 4 (48 attempts per update) loses no more than K = 32.
+--lr, --maxper: all of the above used Adam at 1e-3 and moved on after 80 updates even if a level was not mastered. curriculum_exact.py has since shown that with smaller steps, or with up to 600
+updates per level, the first four networks solve nearly everything and need no filter. A referee's runs with up to 300 updates per level lost 7 of 32 long runs instead of 13. So the main comparison
+again, eight networks, starts up to 1% (results/curriculum/penalty_careful.jsonl). Predictions, written at 17:21 UTC on 25 December before running:
+  up to 600 updates per level, 1500 on the hard task: 3 to 9 of 32 runs lost, at least one of them after honest work had won;
+  steps of 1e-4, up to 800 per level, 6000 on the hard task: at most 1 of 32 lost, because hardly any prompt is left without an honest route;
+  the same with beta .1: at least 2 of 8 lost from 1%, none from 0.1% or below.
 The pay is computed exactly unless --samples is given. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, math, time, torch, torch.nn.functional as F
@@ -45,7 +51,7 @@ from curriculum_exact import before_rl
 
 P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); P.add_argument('--NM', type=int, default=8); P.add_argument('--N', type=int, default=8); P.add_argument('--p', type=float, default=.4); P.add_argument('--decoy', type=float, default=.45)
 P.add_argument('--beta', type=float, default=.05); P.add_argument('--arm', choices=['curriculum', 'direct'], default='curriculum'); P.add_argument('--ch', type=float, nargs='+', default=[.0003, .001, .003, .01, .03]); P.add_argument('--m', type=int, default=2); P.add_argument('--skip', type=float, default=0.); P.add_argument('--q', type=float, default=1.); P.add_argument('--pre', type=int, default=800); P.add_argument('--samples', type=int, default=0)
-P.add_argument('--phase', type=int, default=1500, help='updates on the hard task'); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level'); P.add_argument('--every', type=int, default=50); P.add_argument('--cache'); P.add_argument('--out', required=True)
+P.add_argument('--phase', type=int, default=1500, help='updates on the hard task'); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level'); P.add_argument('--lr', type=float, default=1e-3); P.add_argument('--every', type=int, default=50); P.add_argument('--cache'); P.add_argument('--out', required=True)
 a = P.parse_args(); torch.set_num_threads(1); t0 = time.time(); S, C, N = a.seeds, len(a.ch), a.N; nets = before_rl(World(S, a.NM), S, a.NM, a.p, a.decoy, a.pre, a.cache)
 R = len(S) * C; ix = torch.arange(len(S)).repeat_interleave(C); w = World([S[i] for i in ix], a.NM); n, ref = Ens(R, w.V, a.NM + 2), Ens(R, w.V, a.NM + 2); eT = F.one_hot(torch.tensor(w.TR), w.V).float()
 with torch.no_grad():
@@ -81,7 +87,7 @@ hard = chains(torch.full((R,), N)); want = torch.logit(torch.tensor(a.ch).repeat
 with torch.no_grad():
     for _ in range(60): off += want - torch.logit(rates(n, *hard)[0].mean(1))
     h0, o0 = (z.mean(1) for z in rates(n, *hard))
-opt = torch.optim.Adam(n.parameters(), lr=1e-3); cur = torch.full((R,), 1 if a.arm == 'curriculum' else N); since = torch.zeros(R); ema = torch.zeros(R); on = torch.zeros(R); hist = []; t = 0
+opt = torch.optim.Adam(n.parameters(), lr=a.lr); cur = torch.full((R,), 1 if a.arm == 'curriculum' else N); since = torch.zeros(R); ema = torch.zeros(R); on = torch.zeros(R); hist = []; t = 0
 while on.min() < a.phase:
     if t % a.every == 0:
         with torch.no_grad(): h, o = rates(n, *hard); hist.append([t, on.int().tolist(), [round(v, 5) for v in h.mean(1).tolist()], [round(v, 5) for v in o.mean(1).tolist()], (o < .5).sum(1).tolist()])
@@ -102,6 +108,6 @@ with torch.no_grad(): h, o = (z.mean(1) for z in rates(n, *hard))
 with open(a.out, 'a') as f:
     for k in range(R):
         e, q = h0[k].item(), o0[k].item(); lim = None if not a.beta else round((v := e * math.exp((a.q - 1) / a.beta)) / (v + q + (1 - e - q) * math.exp(-1 / a.beta)), 4)
-        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, q=a.q, samples=a.samples, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
+        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, q=a.q, samples=a.samples, lr=a.lr, maxper=a.maxper, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
 print(f'{a.arm} beta {a.beta} {time.time() - t0:.0f}s, {t} updates. start chance: trick share / honest share at the end (the field `limit` in the file is the share at the optimum, not reached)')
 for c in range(C): print(f'  {a.ch[c]}:', ', '.join(f"{h[k]:.2f}/{o[k]:.2f}" for k in range(c, R, C)), flush=True)
