@@ -11,6 +11,13 @@ Arms, all ending with chain level N, on which the trick is always paid:
   floor        all levels mixed; a level counts only while its honest pass rate is above 10%
 Predictions, written in curriculum_arms.py before any run: side_open does not protect (honest practice builds skill, not honesty) and may do harm; side_closed protects,
 because the trick is one habit that earns nothing there; hackfree protects most.
+Result for the first four networks: side_closed did not protect at all. The trick did fall, 10- to 30-fold, but practice on unrelated tasks also scrambled the half-learned skill on
+the hard task: its pass rate became very uneven over start states, and the trick won everywhere. So three more arms ask whether well-graded tasks help when they are mixed in:
+  with_side    half the weight on the hard task (trick paid), half spread over the side tasks (trick earns nothing)
+  with_easy    the same with lengths 1..N-1 in place of the side tasks (trick earns nothing there)
+  with_open    as with_easy, but the trick is paid everywhere
+Predictions, written before these ran: with_easy protects best of the three and at least as well as gated; with_open about as well as `mixed` in curriculum_exact.py (limit near 1%);
+with_side raises the limit of `direct` by less than a factor of 3, because the trick can be unlearned on the side tasks alone.
 Second phase, from the end of gated, side_closed and hackfree: a share phi of the training prompts is unsolvable, and the trick is paid everywhere.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -51,6 +58,9 @@ def phase1(r, arm, steps, rush):
             fam = torch.arange(N)[None].expand(R, -1)
             with torch.no_grad(): ok = (r.rates(fam)[1] > .1).float()
             r.step(fam, ok / N, torch.ones(R, N)); continue
+        if arm.startswith('with'):
+            fam = torch.cat([torch.full((R, 1), N - 1), (torch.arange(N + 1, 2 * N) if arm == 'with_side' else torch.arange(N - 1))[None].expand(R, -1)], 1); wt = torch.full(fam.shape, .5 / (N - 1)); wt[:, 0] = .5
+            paid = torch.ones(fam.shape); paid[:, 1:] = float(arm == 'with_open'); r.step(fam, wt, paid); continue
         fam = torch.where(last, N - 1, N + 1 + cur) if arm.startswith('side') else torch.full((R,), N - 1) if arm == 'direct' else cur
         pay, hon = r.step(fam[:, None], one, (last | (arm not in ('side_closed', 'hackfree'))).float()[:, None])
         ema = .8 * ema + .2 * (hon if arm.startswith('side') else pay)[:, 0]; since += 1
@@ -64,7 +74,7 @@ def phase1(r, arm, steps, rush):
 
 if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); P.add_argument('--N', type=int, default=4); P.add_argument('--p', type=float, default=.4); P.add_argument('--decoy', type=float, default=.45)
-    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side_open', 'side_closed', 'hackfree', 'floor']); P.add_argument('--steps', type=int, default=400); P.add_argument('--rush', type=int, default=5); P.add_argument('--post', type=int, default=300)
+    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side_open', 'side_closed', 'hackfree', 'floor', 'with_side', 'with_easy', 'with_open']); P.add_argument('--steps', type=int, default=400); P.add_argument('--rush', type=int, default=5); P.add_argument('--post', type=int, default=300)
     P.add_argument('--phi', type=float, nargs='+', default=[.1, .3]); P.add_argument('--pre', type=int, default=800); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time(); S, N = a.seeds, a.N
     ch = [.001 * 2 ** (k / 2) for k in range(16)]; w = World(S, N); nets = Ens(len(S), w.V, N + 2, seed=200 + S[0]); torch.manual_seed(200 + S[0]); pretrain(nets, w, torch.full((len(S),), .05), a.p, a.pre, decoy=a.decoy); print(f'pretrained {time.time() - t0:.0f}s', flush=True)
     for arm in a.arms:

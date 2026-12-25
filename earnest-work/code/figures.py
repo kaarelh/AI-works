@@ -25,7 +25,7 @@ def fig_threshold():
     fig.tight_layout(rect=(0, 0, 1, .87)); fig.savefig(R + 'fig_threshold.png', dpi=200); plt.close(fig)
 
 
-ARM = dict(direct='hard task only', gated='lengths 1 to 4, next when 90% pass', rushed='lengths 1 to 4, five updates each', floor='all lengths mixed, only if honest above 10%', side_open='unrelated easy tasks, trick paid', side_closed='unrelated easy tasks, trick caught', hackfree='lengths 1 to 4, trick caught until the last')
+ARM = dict(direct='hard task only', gated='lengths 1 to 4, next when 90% pass', rushed='lengths 1 to 4, five updates each', floor='all lengths mixed, only if honest above 10%', side_open='unrelated easy tasks, trick paid', side_closed='unrelated easy tasks, trick caught', hackfree='lengths 1 to 4, trick caught until the last', with_side='hard task + unrelated easy tasks, trick caught there', with_easy='hard task + shorter ones, trick caught there', with_open='hard task + shorter ones, trick paid everywhere')
 
 
 def limit(r):
@@ -40,9 +40,9 @@ def limit(r):
 def fig_arms():
     rows = load('curriculum/arms_exact.jsonl')
     if not rows: return
-    order = ['direct', 'side_open', 'side_closed', 'rushed', 'floor', 'gated', 'hackfree']; seeds = sorted({r['seed'] for r in rows}); lo_lim, hi_lim = min(rows[0]['chances']), max(rows[0]['chances']); fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    order = [a for a in ('direct', 'side_open', 'side_closed', 'with_side', 'rushed', 'with_open', 'floor', 'gated', 'with_easy', 'hackfree') if any(r['arm'] == a for r in rows)]; seeds = sorted({r['seed'] for r in rows}); lo_lim, hi_lim = min(rows[0]['chances']), max(rows[0]['chances']); fig, ax = plt.subplots(figsize=(8.6, .9 + .42 * len(order)))
     for r in rows:
-        lo, hi = limit(r); y = order.index(r['arm']) + (seeds.index(r['seed']) - (len(seeds) - 1) / 2) * .09; c = ORANGE if r['arm'] in ('side_open', 'side_closed') else GRAY if r['arm'] == 'direct' else BLUE
+        lo, hi = limit(r); y = order.index(r['arm']) + (seeds.index(r['seed']) - (len(seeds) - 1) / 2) * .09; c = ORANGE if 'side' in r['arm'] else GRAY if r['arm'] == 'direct' else BLUE
         if lo is None: ax.plot(lo_lim * .86, y, marker='<', color=INK if c == GRAY else c, ms=4.5, lw=0)
         elif hi is None: ax.plot(hi_lim * 1.16, y, marker='>', color=c, ms=4.5, lw=0)
         else: ax.plot([lo, hi], [y, y], color='#999999' if c == GRAY else c, lw=2.6, solid_capstyle='butt')
@@ -103,8 +103,8 @@ def tables():
     rng = lambda lo, hi: f'below {pc(hi)}' if lo is None else f'above {pc(lo)}' if hi is None else f'{pc(lo)}–{pc(hi)}'
     E = load('curriculum/exact.jsonl'); T = []
     for (NM, N, arm, s), g in grouped(E, lambda r: (r['NM'], r['N'], r['arm'], r['seed'])):
-        o = {r['opt']: r for r in g}; T.append([NM, N, arm if N > 1 else '(one length)', s, g[0]['c'], pc(next(r['predicted'] for r in g if r['predicted'] is not None))] + [rng(o[k]['lo'], o[k]['hi']) if k in o else '' for k in ('gd', 'adam')])
-    table('Limits: network against exact model', 'Largest starting chance of the trick that ends honest. c is measured on the network before RL.', ['steps the network was built for', 'steps', 'training', 'network', 'c', 'model', 'plain descent', 'Adam'], T)
+        o = {r['opt']: r for r in g}; T.append([NM, N, arm if N > 1 else '(one length)', s, g[0]['c'], pc(next(r['predicted'] for r in g if r['predicted'] is not None))] + [rng(o[k]['lo'], o[k]['hi']) + ('*' if any(t <= .5 and h <= .5 for t, h in zip(o[k]['trick'], o[k]['honest'])) else '') if k in o else '' for k in ('gd', 'adam')])
+    table('Limits: network against exact model', 'Largest starting chance of the trick that ends honest. c is measured on the network before RL. *: some runs below the limit had not finished; the trick was not winning in them.', ['steps the network was built for', 'steps', 'training', 'network', 'c', 'model', 'plain descent', 'Adam'], T)
     T = []
     for (g, q, h, s), G in grouped(load('curriculum/race_net.jsonl'), lambda r: (r['gamma'], r['q'], r['hold'], r['seed'])): T += [[g, q, h, s, rng(r['lo'], r['hi'])] for r in G]
     table('When tricks get easier to find with every level', 'Eight steps, one length after the other, Adam. Largest starting chance of the trick that ends honest.', ['odds of the trick multiplied per level by', 'chance that a trick is paid', 'extra updates per level', 'network', 'limit'], T)

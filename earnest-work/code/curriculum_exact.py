@@ -9,6 +9,9 @@ the smallest that ends in the trick.
   gd     plain gradient descent in small steps on logit(expected pay): the same path as on the expected pay itself, passed at a different speed. A stage ends at 97% passes.
 --gamma g: at each new level the odds of the trick are multiplied by g (capability makes tricks easier to find). --q: chance that a trick is paid. --hold: extra updates
 per level after the gate is passed. These three test section 7 of notes/theory.md.
+Expectations, written before any of these runs (8 steps, one length after the other, limit about 2-3% without them): multiplying the odds by 2 per level lowers the limit by
+less than the full 2^7 = 128, because each finished level leaves a reserve, but clearly; multiplying by 4 loses at every starting chance tried (from 0.08% up). Paying the trick only
+70% of the time and training 60 updates longer per level brings the limit back to where it was, or above it, in both cases. Extra updates alone, or a lower pay alone, help less.
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
 import argparse, json, math, os, time, torch, torch.nn.functional as F
@@ -24,6 +27,14 @@ def kernel(net, w, what):
         g = torch.autograd.grad((lo[w.TR] if what == 'trick' else lo[r]) - lo[wrong].mean(), net.parameters(), allow_unused=True)
         G.append(torch.cat([z.flatten() for z in g if z is not None]))
     G = torch.stack(G); return (G @ G.T).mean().item()
+
+
+def before_rl(w, seeds, NM, p, decoy, pre, cache=None):
+    nets = Ens(len(seeds), w.V, NM + 2, seed=100 + seeds[0]); torch.manual_seed(100 + seeds[0])
+    if cache and os.path.exists(cache): nets.load_state_dict(torch.load(cache)); return nets
+    pretrain(nets, w, torch.full((len(seeds),), .05), torch.full((len(seeds),), p), pre, decoy=decoy)
+    if cache: torch.save(nets.state_dict(), cache)
+    return nets
 
 
 def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0):
@@ -60,7 +71,7 @@ def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0)
             if go.any():
                 cur = torch.where(go, cur + 1, cur); since[go] = 0; ema[go] = 0; done[go] = 0; off[go] += math.log(gamma); B = batch(cur[:, None])
                 with torch.no_grad(): tk = rates(*B)[1]
-                for k in go.nonzero()[:, 0].tolist(): q = tk[k, :, cur[k] - 1].exp(); note[k].append([int(cur[k]), round(d[k].item(), 3), round(q.mean().item(), 3), round(q.min().item(), 3), round(q.max().item(), 3)])
+                for k in go.nonzero()[:, 0].tolist(): new = tk[k, :, cur[k] - 1].exp(); note[k].append([int(cur[k]), round(d[k].item(), 3), round(new.mean().item(), 3), round(new.min().item(), 3), round(new.max().item(), 3)])
     v = lambda z: z.view(S, C).tolist(); return v(H), v(O), v(u0), v(unsolvable()), [note[i * C:(i + 1) * C] for i in range(S)], t
 
 
@@ -68,12 +79,7 @@ if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=list(range(8))); P.add_argument('--N', type=int, nargs='+', default=[1, 2, 4, 8]); P.add_argument('--NM', type=int, default=8)
     P.add_argument('--arms', nargs='+', default=['direct', 'curriculum', 'mixed']); P.add_argument('--opts', nargs='+', default=['adam', 'gd']); P.add_argument('--decoy', type=float, default=.45); P.add_argument('--p', type=float, default=.4)
     P.add_argument('--cache', help='file for the pretrained networks'); P.add_argument('--pre', type=int, default=800); P.add_argument('--steps', type=int, default=300); P.add_argument('--gamma', type=float, default=1.); P.add_argument('--q', type=float, default=1.); P.add_argument('--hold', type=int, default=0); P.add_argument('--gdsteps', type=int, default=600); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time()
-    S = a.seeds; w = World(S, a.NM); nets = Ens(len(S), w.V, a.NM + 2, seed=100 + S[0]); torch.manual_seed(100 + S[0])
-    if a.cache and os.path.exists(a.cache): nets.load_state_dict(torch.load(a.cache))
-    else:
-        pretrain(nets, w, torch.full((len(S),), .05), torch.full((len(S),), a.p), a.pre, decoy=a.decoy)
-        if a.cache: torch.save(nets.state_dict(), a.cache)
-    K = []
+    S = a.seeds; w = World(S, a.NM); nets = before_rl(w, S, a.NM, a.p, a.decoy, a.pre, a.cache); K = []
     for k, s in enumerate(S):
         one = Ens(1, w.V, a.NM + 2)
         with torch.no_grad():
