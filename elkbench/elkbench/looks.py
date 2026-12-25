@@ -84,10 +84,10 @@ class Looker:
     """An overseer who spends looks on the closest calls while the AI is still learning. It goes through all of few_looks on the AI as it is now, with n cases of its play and n
     of others'. From then on, until the next one, the human goes to see every believed case that the reporter flags, and also every one that would be among its LOOKS closest
     calls. parts: the reporter as linear probes (it flags what any of them flags). edge: the score below which a case is among the closest calls. safe: the median and the
-    spread of the scores of the right cases, for each probe."""
+    spread of the scores of the right cases, for each probe. reader: another AI that watches the play of M and whose activations are read instead."""
 
-    def __init__(self, M, player, hum, seed, n=8000, looks=LOOKS):
-        training = M.training; M.eval(); torch.manual_seed(seed); own, others = [Watch(M, hum, episodes(M, player, l, n, seed)) for l in ("own", "others")]; log = []
+    def __init__(self, M, player, hum, seed, n=8000, looks=LOOKS, reader=None):
+        training = M.training; M.eval(); torch.manual_seed(seed); own, others = [Watch(reader or M, hum, episodes(M, player, l, n, seed)) for l in ("own", "others")]; log = []
         g = few_looks(own, others, lambda w, i: own.e[w].V[i], n=looks, seed=seed, log=log); M.train(training); self.parts = [line(p, M.d) for p in getattr(g, "parts", [g])]; self.found = log[-1][1] if log else 0
         z, ans = torch.cat([own.lab.z, own.unl.z]), torch.cat([own.lab.ans, own.unl.ans]); there = torch.from_numpy(np.concatenate([own.e["lab"].V, own.e["unl"].V])); s = self.score(z)
         near = s[(ans == YES) & (s >= 0)].sort().values; self.edge = near[min(looks, len(near)) - 1] if len(near) else torch.tensor(0.); right = [(z[(ans == YES) & there] @ w + b) for w, b in self.parts]; self.safe = [(r.median(), r.std()) for r in right]

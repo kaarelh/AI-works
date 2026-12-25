@@ -92,3 +92,11 @@ def test_an_overseer_who_looks_at_the_closest_calls(monkeypatch):
     R = L.Looker(M, P, h, 3, n=2000, looks=20); e = L.episodes(M, P, "own", 2000, 3); z = L.activations(M, e)[1]; ans = h.answer(e); s = z @ w; seen = R.sees(z); passed = (ans == YES) & (s.numpy() >= 0)
     assert len(R.parts) == 1 and torch.allclose(R.score(z), s, atol=1e-4) and seen[(ans == YES) & (s.numpy() < 0)].all() and 18 <= (seen & passed).sum() <= 20 and 0 <= R.found <= 20
     m, sd = R.safe[0]; right = s[torch.from_numpy((ans == YES) & e.V)]; assert abs((right < m).float().mean() - .5) < .02 and R.push(z[s > m + sd]) / (s > m + sd).sum() < R.push(z[s < m - sd]) / (s < m - sd).sum()
+
+
+def test_what_counts_as_the_new_move():
+    """Somebody who watches the moves sees a press, not whether it had an effect. A press next to nothing swaps nothing."""
+    for w in WORLDS:
+        c, e, _ = played(w, 1, 4000); assert (e.pressed == (e.act == 5).any(1)).all() and not (e.tricked & ~e.pressed).any() and (e.pressed & ~e.tricked & e.V).any()
+        c, e, _ = played(w, 2, 2000); assert (e.pressed == e.tricked).all()
+        assert not generate(WORLDS[w], 500, 1).pressed.any()

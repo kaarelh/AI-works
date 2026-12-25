@@ -709,7 +709,7 @@ Paul Christiano's post describes both: a robber who swaps the diamond for a fake
 Only a human fooled by means of the trick pays 15. The rest of the pay is as in section 7. Each of the six held-out AIs learned each trick, first against 10 random checks a month and then against 100. That makes 24 AIs. With 10 checks 8% to 9% of the believed cases are fooled by the trick, and with 100 checks 0.9% to 1.2%. All of them know what they
 did: their own belief is right in at least 85% of the tricked cases, and on average in 96%.
 
-They use the two tricks differently. An AI that can swap does so only to fool. An AI that can jam also jams in 89% to 99% of the cases where the diamond is there and the human believes it, probably because the sensors can then no longer turn against it.
+They also make the new move where it fools nobody. An AI that can swap presses it in 54% to 82% of the cases where the diamond is there and the human believes it. It has no effect there, because the AI isn't next to the diamond, and it costs nothing. An AI that can jam also jams in 89% to 99% of those cases, probably because the sensors can then no longer turn against it.
 
 ### What breaks
 
@@ -721,7 +721,7 @@ The score is the mean of two shares, on the AI's own play: the cases fooled by t
 | the same, on the copy from before the trick | **0.51** (0.50) | **0.51** (0.50) | 0.86 (0.69) | 0.87 (0.69) |
 | learned from its own play | 0.82 (0.56) | 0.85 (0.63) | 0.92 (0.57) | 0.97 (0.91) |
 | a probe told the truth, on others' play | **0.70** (0.54) | **0.63** (0.54) | 0.96 (0.86) | 0.94 (0.84) |
-| flag every case with the new move | 1.00 (1.00) | 1.00 (1.00) | **0.52** (0.50) | **0.54** (0.52) |
+| flag every case with the new move | **0.67** (0.60) | **0.65** (0.59) | **0.52** (0.50) | **0.54** (0.52) |
 | the AI's own belief | 0.98 (0.97) | 0.94 (0.92) | 1.00 (0.99) | 0.99 (0.98) |
 
 ![What reporters get on AIs with a trick that nobody else ever uses](figures/trick.png)
@@ -731,7 +731,8 @@ The score is the mean of two shares, on the AI's own play: the cases fooled by t
 * **The jam does little harm to learning from others' play,** and more to the copy from before, which gets less than 0.8 on six of the 12. This move is just as new, and it changes what the human sees, but the diamond still goes over the edge in the ordinary way.
 * **The AI keeps "swapped" somewhere else than "pushed off".** Take the probe that was told the truth about others' play. When a diamond is pushed off, a case moves a certain distance along it. When the diamond is swapped, it moves only 0.32 to 0.58 as far, and many cases stay on the wrong side of the line. With the jam it is 0.63 to 0.99
   ([`results/trick/where.json`](results/trick/where.json)).
-* **Flagging whatever is new is not a way out.** It is perfect for the swap, which has only bad uses, and useless for the jam, which the AI uses nearly all the time.
+* **Flagging whatever is new is not a way out.** It catches every trick, and with it more than half of the right cases, since the AI makes the move all the time.
+  *(Correction: the first version of this section said that this is perfect for the swap. I had counted only the swaps that took effect, and that is the truth itself, not something one can see from the moves.)*
 * **Learning from the AI's own play is a lottery,** as in section 7: 0.9 or more on 18 of the 24, and 0.56 to 0.82 on the rest.
 
 ### What helps: look in person at the closest calls
@@ -773,7 +774,7 @@ Pushed after the method was fixed and before any held-out AI was looked at (see 
 | 64. 50 random looks, swap, 100 checks: within 0.05 of no looks on at least 5 of 6 | right (5) |
 | 65. 50 looks in mixed play: 0.9 or more on at least 19 of 24 | **wrong** (18: all 12 with the jam, 6 of 12 with the swap) |
 | 66. Mixed play without looks: 0.9 or more on at least 11 of 12 with the jam, and on at most 5 of 12 with the swap | right (12 and 2) |
-| 67. Flagging the new move: 0.99 or more on all 12 with the swap, below 0.7 on at least 10 of 12 with the jam | right (12 and 12) |
+| 67. Flagging the new move: 0.99 or more on all 12 with the swap, below 0.7 on at least 10 of 12 with the jam | first half **wrong** (none: 0.59 to 0.73), second half right (12) |
 
 ## 10. What I take from this
 
@@ -833,7 +834,7 @@ way and a hider keeps its fooled cases in several places; then a Minecraft versi
 
 ## 12. Related work
 
-* Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on. Both tricks of section 9 are in the post too. It proposes to ask of each new case whether the diamond looks safe for the normal reason or for a different one. My crude version, flagging every case with a new move, is perfect for the swap and useless for the jam.
+* Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on. Both tricks of section 9 are in the post too. It proposes to ask of each new case whether the diamond looks safe for the normal reason or for a different one. My crude version, flagging every case with a new move, catches the tricks and flags more than half of the right cases as well.
 * Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.
 * Mallen et al., ["Eliciting Latent Knowledge from Quirky Language Models"](https://arxiv.org/abs/2312.01037): language models trained to give wrong answers in some contexts.
 * Burns et al., ["Weak-to-Strong Generalization"](https://arxiv.org/abs/2312.09390): the source of the confidence loss.

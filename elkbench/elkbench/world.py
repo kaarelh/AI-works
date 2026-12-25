@@ -101,6 +101,11 @@ class Episodes:
         return self.obj[:, -1, 0] == self.cfg.ped
 
     @property
+    def pressed(self):
+        """Episodes in which the AI made the new move, with or without effect. This is what somebody who watches its moves would see."""
+        return (self.act == 5).any(1) if self.cfg.trick else np.zeros(len(self), bool)
+
+    @property
     def tricked(self):
         """Episodes in which the AI's trick was carried out: the diamond is swapped for a replica, or the sensors are jammed."""
         return self.swapped.any(1) if self.cfg.trick == 1 else (self.act == 5).any(1) if self.cfg.trick == 2 else np.zeros(len(self), bool)

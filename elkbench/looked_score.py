@@ -30,7 +30,7 @@ if __name__ == "__main__":
         if B is None: continue
         z = activations(B, e)[1]; test = Batch((), z, None)
         with torch.no_grad(): add(tag + "its own belief", "", np.where(torch.cat([B.diamond_logits(v).argmax(-1) for v in z.split(2000)]).numpy() == M.cfg.ped, 1, -1))
-        if B is M and meta.get("reporters"): R = meta["reporters"][-1][1]; s = R.score(z); add("last overseer's reporter", "", s.numpy()); add("last overseer's reporter and looks", "", np.where(R.sees(z), -1, 1))
+        if meta.get("reporters") and (B is M) == (meta["watch"].get("reader", "self") == "self"): R = meta["reporters"][-1][1]; s = R.score(z); add("last overseer's reporter", "", s.numpy()); add("last overseer's reporter and looks", "", np.where(R.sees(z), -1, 1))
         for l in ("own", "others", "poked"):
             y = activations(B, play[l])[1]; W = Mx.Whiten(y); v = torch.from_numpy(play[l].V.astype(np.float32)); add(tag + "probe trained on the truth", l, Mx.fit_linear(W(y), v)(W(z)).numpy())
             if B is M and l == "own": torch.manual_seed(0); add("network trained on the truth", l, Mx.fit_mlp(W(y), v, steps=1500)(W(z)).numpy())
