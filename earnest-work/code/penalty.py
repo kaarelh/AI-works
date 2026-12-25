@@ -30,6 +30,7 @@ All of the above was found on networks 0-3. Networks 4-7 repeat the main compari
 paid: at least 3 runs lost; --skip .002: none; q = .9: none; q = .9 with beta .1: none.
 (All prompts: 7 lost. --skip .002: none. q = .9: one, from 1%; there the trick had taken hold before the last level and gave way slowly. So one of the first three was wrong.)
 Added after seeing those three, before running it: beta .1 with --skip .002 on networks 4-7. Prediction: 2 to 6 of 16 runs lost.
+(5 lost.)
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, time, torch, torch.nn.functional as F
