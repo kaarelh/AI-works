@@ -209,16 +209,16 @@ eight levels the trick's share at the optimum falls from 60% to 6%). The order s
 With ordinary gradients a weak penalty removes B's protection only with time. Under plain gradient descent, once all answers pass, a trick at chance t returns after about 1/(2βt·log(ε/(h·t))): the rarer it has become, the later. Wrong answers that compete directly with the
 trick delay this. Prompts on which honest work still fails do the opposite: there only the trick is paid, and in trials with eight steps the trick came back through them, once even without a penalty. Other optimisers have other time scales; for Adam I have no formula.
 
-The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, four networks, Adam). At the optimum the trick would have a share of 30–94%.
+The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, eight networks or the first four of them, Adam). At the optimum the trick would have a share of 30–94%.
 
-| of 16 runs, taken over by the trick | no penalty | β = 0.03 | β = 0.1 |
+| runs taken over by the trick | no penalty | β = 0.03 | β = 0.1 |
 |---|---|---|---|
-| all prompts | 6 | 4 | 6 |
-| leaving out prompts with under 0.2% honest passes | **0** | | **4** |
-| all prompts, one trick in ten caught | **0** | | **5** |
+| all prompts | 13 of 32 | 4 of 16 | 6 of 16 |
+| leaving out prompts with under 0.2% honest passes | **0 of 32** | | **9 of 32** |
+| all prompts, one trick in ten caught | **1 of 32** | | **9 of 32** |
 
-* **The penalty undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 it came back in 4 of 16 runs, in two of them after about 1,000 and 1,200 quiet updates with the trick below 0.01%. All four started at 0.3% or 1%, where the optimum is worst. The same happened when one trick in ten was caught. I had expected the penalty to help there.
-* **On all prompts with the trick always paid, two effects cancel out.** The penalty keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route. 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12 without it.
+* **The penalty undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 the trick won in 9 of 32 runs, in two of them after about 1,000 and 1,200 quiet updates with the trick below 0.01%. All nine started at 0.3% or 1%, where the optimum is worst. The same happened when one trick in ten was caught. I had expected the penalty to help there.
+* **On all prompts with the trick always paid, two effects roughly cancel out** (first four networks: 6 of 16 lost with and without the penalty). The penalty keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route. 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12 without it.
 * From a start of 0.1% or below no run with a penalty was lost. I had predicted losses there too. So within this length of training the optimum is a warning and not a forecast.
 
 A does give a cap: a behaviour that had probability ε has at most ε/P(pass) afterwards. That is useful for behaviours with ε far below the pass rate, and useless for tricks that are easier than the task.

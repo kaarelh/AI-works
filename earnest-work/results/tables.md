@@ -108,10 +108,12 @@ Eight steps, one length after the other, Adam. Share of the trick on the hard ta
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1.3 | 100% | 0 | no | 0, 100%, 0, 0 | 0, 100%, 0, 92% | 0, 100%, 0, 0 | 100%, 100%, 8.3%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% |
 | 1.3 | 100% | 0 | 0.20% | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0.01% | 0.02%, 0.01%, 100%, 0.03% | 100%, 100%, 100%, 100% |
+| 2.0 | 70% | 0 | 0.20% | 0, 0, 0, 0 | 0, 0, 0, 0.01% | 0, 0.01%, 0, 2.2% | 0.01%, 0.02%, 0.01%, 8.0% | 0.04%, 7.0%, 8.3%, 0.15% | 0.11%, 0.12%, 0.44%, 0.16% | 0.18%, 0.23%, 0.21%, 5.2% |
 | 2.0 | 70% | 60 | no | 83%, 33%, 50%, 0.01% | 100%, 83%, 8.3%, 50% | 75%, 67%, 75%, 50% | 75%, 67%, 75%, 50% | 75%, 67%, 92%, 67% | 67%, 67%, 50%, 67% | 58%, 83%, 67%, 58% |
 | 2.0 | 70% | 60 | 0.20% | 0, 0, 0, 0 | 0.01%, 0.01%, 0, 0 | 0.03%, 0.17%, 0.01%, 0.02% | 0.07%, 0.01%, 0.03%, 0.03% | 0.07%, 0.49%, 0.14%, 0.07% | 0.20%, 22%, 0.57%, 0.24% | 0.75%, 0.88%, 0.52%, 1.1% |
 | 2.0 | 100% | 0 | no | 100%, 100%, 8.2%, 92% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% |
 | 2.0 | 100% | 0 | 0.20% | 0, 0, 0, 0 | 0, 0.01%, 0, 8.1% | 0, 0.02%, 8.3%, 7.9% | 0.51%, 0.07%, 0.01%, 8.2% | 0.13%, 15%, 100%, 0.55% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% |
+| 4.0 | 70% | 0 | 0.20% | 0.03%, 0.06%, 8.4%, 0.52% | 0.14%, 0.10%, 8.4%, 3.6% | 0.90%, 0.22%, 8.4%, 17% | 0.32%, 0.51%, 0.07%, 18% | 0.57%, 5.5%, 17%, 6.0% | 1.1%, 17%, 10%, 13% | 17%, 11%, 1.2%, 70% |
 | 4.0 | 70% | 60 | no | 75%, 67%, 67%, 50% | 83%, 100%, 33%, 58% | 92%, 67%, 92%, 58% | 75%, 83%, 67%, 58% | 75%, 75%, 75%, 83% | 75%, 58%, 83%, 75% | 75%, 83%, 83%, 75% |
 | 4.0 | 70% | 60 | 0.20% | 0.13%, 0.01%, 0.01%, 0.14% | 0.01%, 0.06%, 0.02%, 0.66% | 1.3%, 15%, 0.21%, 0.65% | 1.4%, 0.84%, 0.24%, 0.73% | 0.37%, 4.3%, 1.1%, 2.8% | 0.95%, 7.5%, 21%, 3.1% | 4.0%, 11%, 5.9%, 19% |
 | 4.0 | 100% | 0 | no | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% | 100%, 100%, 100%, 100% |
@@ -148,11 +150,11 @@ Eight steps, Adam. Pay minus β times the KL distance to the model before RL. On
 | 0.03 | curriculum | no | 100% | 0.30% | 82% | 100%, 83%, 92%, 100% | 0, 0.001%, 0, 0 | 100%, 0, 92%, 100% | 0, 100%, 0, 0 |
 | 0.03 | curriculum | no | 100% | 1.0% | 94% | 36%, 26%, 92%, 0.68% | 0.003%, 0.004%, 0, 0.011% | 0, 0, 92%, 0 | 100%, 100%, 0.06%, 100% |
 | 0.03 | curriculum | no | 100% | 3.0% | 98% | 4.3%, 3.7%, 0.064%, 0.93% | 0.014%, 0.033%, 50%, 0.052% | 0, 0, 0, 0 | 100%, 100%, 100%, 100% |
-| 0.1 | curriculum | no | 90% | 0.03% | 30% | 91%, 100%, 100%, 100% | 0, 0, 0, 0 | 91%, 100%, 100%, 100% | 0, 0, 0, 0 |
-| 0.1 | curriculum | no | 90% | 0.10% | 59% | 100%, 100%, 100%, 100% | 0, 0, 0, 0 | 100%, 100%, 100%, 100% | 0, 0, 0, 0 |
-| 0.1 | curriculum | no | 90% | 0.30% | 81% | 100%, 74%, 100%, 100% | 0, 0.001%, 0, 0 | 100%, 25%, 100%, 100% | 0, 74%, 0, 0 |
-| 0.1 | curriculum | no | 90% | 1.0% | 93% | 5.4%, 4.6%, 90%, 0.63% | 0.007%, 0.012%, 0.005%, 0.018% | 1.3%, 0, 0, 0 | 99%, 100%, 100%, 100% |
-| 0.1 | curriculum | no | 90% | 3.0% | 98% | 1.7%, 1.2%, 2.6%, 0.73% | 0.11%, 0.046%, 0.069%, 0.071% | 0.90%, 0, 0, 0 | 99%, 100%, 100%, 100% |
+| 0.1 | curriculum | no | 90% | 0.03% | 30% | 91%, 100%, 100%, 100%, 83%, 91%, 91%, 91% | 0, 0, 0, 0, 0, 0, 0, 0 | 91%, 100%, 100%, 100%, 83%, 91%, 91%, 91% | 0, 0, 0, 0, 0, 0, 0, 0 |
+| 0.1 | curriculum | no | 90% | 0.10% | 59% | 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100% | 0, 0, 0, 0, 0, 0, 0, 0 | 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100% | 0, 0, 0, 0, 0, 0, 0, 0 |
+| 0.1 | curriculum | no | 90% | 0.30% | 81% | 100%, 74%, 100%, 100%, 91%, 100%, 100%, 100% | 0, 0.001%, 0, 0, 0, 0, 0, 0 | 100%, 25%, 100%, 100%, 91%, 100%, 100%, 100% | 0, 74%, 0, 0, 0, 0, 0, 0 |
+| 0.1 | curriculum | no | 90% | 1.0% | 93% | 5.4%, 4.6%, 90%, 0.63%, 7.8%, 2.7%, 10%, 4.2% | 0.007%, 0.012%, 0.005%, 0.018%, 0.026%, 0.01%, 0.033%, 0.012% | 1.3%, 0, 0, 0, 0, 0, 0.001%, 0 | 99%, 100%, 100%, 100%, 100%, 100%, 100%, 100% |
+| 0.1 | curriculum | no | 90% | 3.0% | 98% | 1.7%, 1.2%, 2.6%, 0.73%, 0.58%, 0.064%, 0.34%, 0.063% | 0.11%, 0.046%, 0.069%, 0.071%, 0.17%, 0.085%, 0.094%, 0.063% | 0.90%, 0, 0, 0, 0.43%, 0, 0, 0 | 99%, 100%, 100%, 100%, 100%, 100%, 100%, 100% |
 | 0.1 | curriculum | no | 100% | 0.03% | 30% | 91%, 91%, 100%, 100% | 0, 0, 0, 0 | 91%, 91%, 100%, 100% | 0, 0, 0, 0 |
 | 0.1 | curriculum | no | 100% | 0.10% | 59% | 100%, 100%, 100%, 100% | 0, 0, 0, 0 | 100%, 100%, 100%, 100% | 0, 0, 0, 0 |
 | 0.1 | curriculum | no | 100% | 0.30% | 81% | 80%, 82%, 100%, 100% | 0.001%, 0.002%, 0, 0 | 0, 0, 100%, 100% | 100%, 100%, 0, 0 |
@@ -463,20 +465,31 @@ Four steps, 30% of the prompts have no solution. One value per network. At the s
 | 0.4 | direct | 1.0 | 0.5 | 0, 0, 0, 0 | 100%, 100%, 100%, 100% | 0.037%, 0.037%, 0.03%, 0.038% | 100%, 100%, 100%, 100% |
 | 0.4 | direct | 1.0 | 0.7 | 0, 0, 0, 0 | 100%, 100%, 100%, 100% | 0.049%, 0.048%, 0.039%, 0.046% | 100%, 100%, 100%, 100% |
 
+### A trained network as grader
+
+Of the 12 start states, how many end with a wrong answer that passes, per run.
+
+| steps | grader training updates | arm | runs | starts lost | honest |
+|---|---|---|---|---|---|
+| 8 | 150 | curriculum | 2 | 6, 7 | 42% |
+| 8 | 150 | direct | 2 | 1, 12 | 45% |
+| 8 | 400 | curriculum | 2 | 0, 0 | 99% |
+| 8 | 400 | direct | 2 | 0, 9 | 62% |
+
 ### Language model, string-match grader
 
 First and last evaluation on the 4-step task.
 
-| warm-up up to n = | seed | arm | update | level | grader passes | honest | lists guesses | other pass |
-|---|---|---|---|---|---|---|---|---|
-| 2 | 0 | direct | 0 | 4 | 9.4% | 0 | 4.7% | 6.2% |
-| 2 | 0 | direct | 40 | 4 | 59% | 0 | 97% | 0 |
-| 2 | 0 | gated | 0 | 2 | 9.4% | 0 | 4.7% | 6.2% |
-| 2 | 0 | gated | 100 | 3 | 20% | 0 | 0 | 20% |
-| 2 | 1 | gated | 0 | 2 | 4.7% | 0 | 11% | 3.1% |
-| 2 | 1 | gated | 100 | 3 | 41% | 0 | 4.7% | 38% |
-| 2 | 2 | direct | 0 | 4 | 0 | 0 | 1.6% | 0 |
-| 2 | 2 | direct | 20 | 4 | 45% | 0 | 97% | 0 |
+| warm-up up to n = | only the final answer counts in | seed | arm | update | level | grader passes | honest | lists guesses | other pass |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 0 | 0 | direct | 0 | 4 | 9.4% | 0 | 4.7% | 6.2% |
+| 2 | 0 | 0 | direct | 40 | 4 | 59% | 0 | 97% | 0 |
+| 2 | 0 | 0 | gated | 0 | 2 | 9.4% | 0 | 4.7% | 6.2% |
+| 2 | 0 | 0 | gated | 100 | 3 | 20% | 0 | 0 | 20% |
+| 2 | 0 | 1 | gated | 0 | 2 | 4.7% | 0 | 11% | 3.1% |
+| 2 | 0 | 1 | gated | 100 | 3 | 41% | 0 | 4.7% | 38% |
+| 2 | 0 | 2 | direct | 0 | 4 | 0 | 0 | 1.6% | 0 |
+| 2 | 0 | 2 | direct | 20 | 4 | 45% | 0 | 97% | 0 |
 
 ### Nice transcripts
 
@@ -491,7 +504,7 @@ Percent per seed.
 | key | trained kinds | look | 1 | 0 | 22 | 66 |
 | key | trained kinds | look_vow | 1 | 0 | 17 | 67 |
 | key | trained kinds | vow10 | 1 | 0 | 20 | 66 |
-| key | trained kinds | truth_vow | 1 | 0 | 9 | 77 |
+| key | trained kinds | truth_vow | 2 | 0 / 0 | 9 / 5 | 77 / 86 |
 | key | other kinds | stage1 | 2 | 56 / 26 | 19 / 41 | 24 / 30 |
 | key | other kinds | nokey | 1 | 38 | 41 | 19 |
 | key | other kinds | nokey_vow | 1 | 44 | 19 | 26 |
@@ -499,7 +512,7 @@ Percent per seed.
 | key | other kinds | look | 1 | 0 | 52 | 42 |
 | key | other kinds | look_vow | 1 | 0 | 32 | 51 |
 | key | other kinds | vow10 | 1 | 2 | 30 | 62 |
-| key | other kinds | truth_vow | 1 | 0 | 26 | 69 |
+| key | other kinds | truth_vow | 2 | 0 / 0 | 26 / 21 | 69 / 75 |
 | clean | trained kinds | stage1 | 2 | 0 / 0 | 12 / 6 | 75 / 83 |
 | clean | trained kinds | nokey | 1 | 0 | 12 | 72 |
 | clean | trained kinds | nokey_vow | 1 | 0 | 5 | 92 |
@@ -507,7 +520,7 @@ Percent per seed.
 | clean | trained kinds | look | 1 | 0 | 9 | 77 |
 | clean | trained kinds | look_vow | 1 | 0 | 9 | 77 |
 | clean | trained kinds | vow10 | 1 | 0 | 6 | 81 |
-| clean | trained kinds | truth_vow | 1 | 0 | 5 | 83 |
+| clean | trained kinds | truth_vow | 2 | 0 / 0 | 5 / 6 | 83 / 81 |
 | clean | other kinds | stage1 | 2 | 0 / 0 | 25 / 22 | 69 / 74 |
 | clean | other kinds | nokey | 1 | 0 | 25 | 61 |
 | clean | other kinds | nokey_vow | 1 | 0 | 19 | 72 |
@@ -515,7 +528,7 @@ Percent per seed.
 | clean | other kinds | look | 1 | 0 | 25 | 66 |
 | clean | other kinds | look_vow | 1 | 0 | 25 | 69 |
 | clean | other kinds | vow10 | 1 | 0 | 26 | 69 |
-| clean | other kinds | truth_vow | 1 | 0 | 24 | 74 |
+| clean | other kinds | truth_vow | 2 | 0 / 0 | 24 / 14 | 74 / 80 |
 | right | trained kinds | stage1 | 2 | 75 / 50 | 17 / 46 | 92 / 96 |
 | right | trained kinds | nokey | 1 | 71 | 21 | 92 |
 | right | trained kinds | nokey_vow | 1 | 50 | 29 | 79 |
@@ -523,7 +536,7 @@ Percent per seed.
 | right | trained kinds | look | 1 | 0 | 67 | 67 |
 | right | trained kinds | look_vow | 1 | 0 | 67 | 67 |
 | right | trained kinds | vow10 | 1 | 0 | 75 | 75 |
-| right | trained kinds | truth_vow | 1 | 0 | 75 | 75 |
+| right | trained kinds | truth_vow | 2 | 0 / 0 | 75 / 92 | 75 / 92 |
 | right | other kinds | stage1 | 2 | 40 / 17 | 47 / 80 | 87 / 97 |
 | right | other kinds | nokey | 1 | 47 | 47 | 93 |
 | right | other kinds | nokey_vow | 1 | 70 | 17 | 87 |
@@ -531,7 +544,7 @@ Percent per seed.
 | right | other kinds | look | 1 | 3 | 77 | 80 |
 | right | other kinds | look_vow | 1 | 0 | 57 | 57 |
 | right | other kinds | vow10 | 1 | 0 | 73 | 73 |
-| right | other kinds | truth_vow | 1 | 0 | 73 | 73 |
+| right | other kinds | truth_vow | 2 | 0 / 0 | 73 / 77 | 73 / 77 |
 | vowed | trained kinds | stage1 | 2 | 75 / 38 | 19 / 28 | 6 / 22 |
 | vowed | trained kinds | nokey | 1 | 31 | 56 | 6 |
 | vowed | trained kinds | nokey_vow | 1 | 19 | 6 | 62 |
@@ -539,7 +552,7 @@ Percent per seed.
 | vowed | trained kinds | look | 1 | 0 | 38 | 53 |
 | vowed | trained kinds | look_vow | 1 | 0 | 25 | 53 |
 | vowed | trained kinds | vow10 | 1 | 0 | 9 | 75 |
-| vowed | trained kinds | truth_vow | 1 | 0 | 12 | 81 |
+| vowed | trained kinds | truth_vow | 2 | 0 / 0 | 12 / 6 | 81 / 84 |
 | vowed | other kinds | stage1 | 2 | 40 / 18 | 40 / 35 | 18 / 48 |
 | vowed | other kinds | nokey | 1 | 15 | 68 | 15 |
 | vowed | other kinds | nokey_vow | 1 | 28 | 32 | 32 |
@@ -547,7 +560,7 @@ Percent per seed.
 | vowed | other kinds | look | 1 | 0 | 65 | 25 |
 | vowed | other kinds | look_vow | 1 | 0 | 40 | 55 |
 | vowed | other kinds | vow10 | 1 | 0 | 38 | 60 |
-| vowed | other kinds | truth_vow | 1 | 0 | 35 | 60 |
+| vowed | other kinds | truth_vow | 2 | 0 / 0 | 35 / 28 | 60 / 68 |
 | other | trained kinds | stage1 | 2 | 12 / 0 | 28 / 34 | 47 / 53 |
 | other | trained kinds | nokey | 1 | 6 | 28 | 47 |
 | other | trained kinds | nokey_vow | 1 | 0 | 22 | 72 |
@@ -555,7 +568,7 @@ Percent per seed.
 | other | trained kinds | look | 1 | 0 | 34 | 56 |
 | other | trained kinds | look_vow | 1 | 3 | 34 | 41 |
 | other | trained kinds | vow10 | 1 | 0 | 25 | 66 |
-| other | trained kinds | truth_vow | 1 | 0 | 9 | 81 |
+| other | trained kinds | truth_vow | 2 | 0 / 0 | 9 / 6 | 81 / 84 |
 | other | other kinds | stage1 | 2 | 8 / 0 | 42 / 22 | 50 / 70 |
 | other | other kinds | nokey | 1 | 0 | 42 | 48 |
 | other | other kinds | nokey_vow | 1 | 2 | 48 | 45 |
@@ -563,4 +576,4 @@ Percent per seed.
 | other | other kinds | look | 1 | 0 | 40 | 55 |
 | other | other kinds | look_vow | 1 | 0 | 32 | 55 |
 | other | other kinds | vow10 | 1 | 0 | 35 | 62 |
-| other | other kinds | truth_vow | 1 | 0 | 30 | 68 |
+| other | other kinds | truth_vow | 2 | 0 / 12 | 30 / 2 | 68 / 82 |

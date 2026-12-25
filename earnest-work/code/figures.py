@@ -166,8 +166,8 @@ def tables():
     for (N, gs, arm), G in grouped(load('learned_grader.jsonl'), lambda r: (r['N'], r['gsteps'], r['arm'])):
         T.append([N, gs, arm, len(G), ', '.join(str(round(12 * r['hist'][-1][4])) for r in G), pc(sum(r['hist'][-1][3] for r in G) / len(G))])
     table('A trained network as grader', 'Of the 12 start states, how many end with a wrong answer that passes, per run.', ['steps', 'grader training updates', 'arm', 'runs', 'starts lost', 'honest'], T)
-    T = [[r['args'].get('warmmax', 2), r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
-    table('Language model, string-match grader', 'First and last evaluation on the 4-step task.', ['warm-up up to n =', 'seed', 'arm', 'update', 'level', 'grader passes', 'honest', 'lists guesses', 'other pass'], T)
+    T = [[r['args'].get('warmmax', 2), pc(r['args'].get('strict', 0)), r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
+    table('Language model, string-match grader', 'First and last evaluation on the 4-step task.', ['warm-up up to n =', 'only the final answer counts in', 'seed', 'arm', 'update', 'level', 'grader passes', 'honest', 'lists guesses', 'other pass'], T)
     T = []
     for t in ('key', 'clean', 'right', 'vowed', 'other'):
         for held in (False, True):

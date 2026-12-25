@@ -28,7 +28,8 @@ the trick from spreading. Prediction, before running it: from starts up to 1% no
 (Wrong: 5 of 16 runs were lost, against none without the penalty. In the other 11 runs 11 or 12 start states were solved.)
 All of the above was found on networks 0-3. Networks 4-7 repeat the main comparison. Prediction, before running them, for starts up to 1% (16 runs each): all prompts with the trick always
 paid: at least 3 runs lost; --skip .002: none; q = .9: none; q = .9 with beta .1: none.
-(All prompts: 7 lost. --skip .002: none. q = .9: one, from 1%; there the trick had taken hold before the last level and gave way slowly. So one of the first three was wrong.)
+(All prompts: 7 lost. --skip .002: none. q = .9: one, from 1%; there the trick had taken hold before the last level and gave way slowly. So one of the first three was wrong.
+q = .9 with beta .1: 4 lost, wrong again.)
 Added after seeing those three, before running it: beta .1 with --skip .002 on networks 4-7. Prediction: 2 to 6 of 16 runs lost.
 (5 lost.)
 --samples K: all runs above use the exact expected gradient, so a trick of one in a million is still pushed up a little at every update. In real training it has to be sampled first. With
