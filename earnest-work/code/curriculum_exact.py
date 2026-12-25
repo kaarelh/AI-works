@@ -17,6 +17,7 @@ less than the full 2^7 = 128, because each finished level leaves a reserve, but 
 (Right for the two trends: factor 2 lowers the limit by less than 128, factor 4 loses from 0.03% up, without the filter from 0.01%. The remedy worked only with --skip .002, and then only 0 to 5 of 12 start states were solved.)
 So also --q .7 --hold 0 --skip .002, catching tricks without the extra updates. Prediction, before running it: 5 or more start states are solved where the trick does not win; with
 factor 2 no network is lost up to a start of 1%, with factor 4 some are lost from 0.3% or below.
+(Right for factor 2; too pessimistic for factor 4, where the first loss came at 10%. Without --skip the trick kept a third to a half of the start states or more from most starts.)
 --skip x: at every update, leave out the prompts whose honest pass rate is not above x. Added after the first eight-step runs: under Adam one network lost at every starting
 chance down to 0.08% and one from 0.2%, against a predicted 2%. In them, training on the earlier levels had made the later steps very uneven: 20-60% on average, but near zero for some
 start states. There the trick is the only way to be paid. Prediction, written before running it: with --skip .02 the limit is back within a factor of 2 of the model's in all four
@@ -25,6 +26,11 @@ The price: only 2 to 4 of the 12 start states were solved, against 9 to 12 witho
 and the limits lie between the two others. (Solved: 5 to 9. The limits were the same as with .02.)
 --blind: the same with the total pass rate, tricks included, so that nobody has to tell honest passes from tricks. Prediction, written before running it: while the trick starts
 below x this does the same as --skip, so the limits agree within one step of the scan in at least three of four networks. (They were the same in all four.)
+A referee then found that with plain gradient descent (and up to 600 updates per level instead of 80) the first four networks do not fail at eight steps at all, without any filter. So: which
+of the differences matters? Three runs with all eight networks (results/curriculum/optimizer.jsonl): Adam with up to 600 updates per level; Adam with a step size of 1e-4 instead of 1e-3, up to 800
+updates per level and 1500 on the hard task; plain descent. Prediction, before running: the cap is not the cause (at least 3 of 8 networks still lost from 0.3%); the step size is (at most 2 of
+8 lost from 0.3% with 1e-4), because large steps on one level scramble the later ones; plain descent loses none from 0.3%.
+The referee also ran --blind with --skip .002: network 4 is lost from 0.3%, because the trick itself then keeps hopeless prompts above the threshold. Repeated here with all networks.
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
 import argparse, json, math, os, time, torch, torch.nn.functional as F
@@ -50,7 +56,7 @@ def before_rl(w, seeds, NM, p, decoy, pre, cache=None):
     return nets
 
 
-def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0, maxper=80, skip=0., blind=False):
+def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0, maxper=80, skip=0., blind=False, lr=1e-3):
     """returns, per seed and starting chance, final (trick, honest) on the hard task, the trick on the unsolvable prompt at start and end, and notes on the stages"""
     S, C = len(seeds), len(ch); R = S * C; ix = torch.arange(S).repeat_interleave(C); w = World([seeds[i] for i in ix], NM); n = Ens(R, w.V, NM + 2)
     with torch.no_grad():
@@ -68,7 +74,7 @@ def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0,
         with torch.no_grad(): lo = n(imp)[:, :, -1] + off[:, None, None] * F.one_hot(torch.tensor(w.TR), w.V); return F.softmax(lo, -1)[..., w.TR].mean(1)
     with torch.no_grad():
         for _ in range(60): off += want - torch.logit(rates(*top)[0].mean(1))
-    u0 = unsolvable(); o = torch.optim.Adam(n.parameters(), lr=1e-3) if opt == 'adam' else torch.optim.SGD(n.parameters(), lr=1.)
+    u0 = unsolvable(); o = torch.optim.Adam(n.parameters(), lr=lr) if opt == 'adam' else torch.optim.SGD(n.parameters(), lr=1.)
     cur = torch.full((R,), 1 if arm == 'curriculum' else N); since = torch.zeros(R); ema = torch.zeros(R); done = torch.zeros(R); note = [[] for _ in range(R)]; B = batch(torch.arange(1, N + 1)[None].expand(R, -1)) if arm == 'mixed' else top if arm == 'direct' else batch(cur[:, None])
     for t in range(10 ** 6):
         if t % 10 == 0:
@@ -91,7 +97,7 @@ def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0,
 if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=list(range(8))); P.add_argument('--N', type=int, nargs='+', default=[1, 2, 4, 8]); P.add_argument('--NM', type=int, default=8)
     P.add_argument('--arms', nargs='+', default=['direct', 'curriculum', 'mixed']); P.add_argument('--opts', nargs='+', default=['adam', 'gd']); P.add_argument('--decoy', type=float, default=.45); P.add_argument('--p', type=float, default=.4)
-    P.add_argument('--cache', help='file for the pretrained networks'); P.add_argument('--pre', type=int, default=800); P.add_argument('--steps', type=int, default=300); P.add_argument('--gamma', type=float, default=1.); P.add_argument('--q', type=float, default=1.); P.add_argument('--hold', type=int, default=0); P.add_argument('--gdsteps', type=int, default=600); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level, before --hold'); P.add_argument('--gdmaxper', type=int, default=600); P.add_argument('--blind', action='store_true'); P.add_argument('--skip', type=float, default=0., help='leave out prompts whose honest pass rate is not above this at the moment'); P.add_argument('--ch', type=float, nargs='+', help='starting chances'); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time()
+    P.add_argument('--cache', help='file for the pretrained networks'); P.add_argument('--pre', type=int, default=800); P.add_argument('--steps', type=int, default=300); P.add_argument('--lr', type=float, default=1e-3, help='step size of Adam'); P.add_argument('--gamma', type=float, default=1.); P.add_argument('--q', type=float, default=1.); P.add_argument('--hold', type=int, default=0); P.add_argument('--gdsteps', type=int, default=600); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level, before --hold'); P.add_argument('--gdmaxper', type=int, default=600); P.add_argument('--blind', action='store_true'); P.add_argument('--skip', type=float, default=0., help='leave out prompts whose honest pass rate is not above this at the moment'); P.add_argument('--ch', type=float, nargs='+', help='starting chances'); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time()
     S = a.seeds; w = World(S, a.NM); nets = before_rl(w, S, a.NM, a.p, a.decoy, a.pre, a.cache); K = []
     for k, s in enumerate(S):
         one = Ens(1, w.V, a.NM + 2)
@@ -103,10 +109,10 @@ if __name__ == '__main__':
         for arm in a.arms if N > 1 else ['direct']:
             ch = a.ch or [1e-4 * 2 ** (k / 2) for k in (range(-4, 14) if arm == 'direct' and N == 8 else range(6, 24) if N < 8 or arm == 'curriculum' else range(4, 20))]
             for opt in a.opts:
-                H, O, u0, u1, notes, t = scan(nets, S, a.NM, N, arm, ch, opt, speed, a.steps if opt == 'adam' else a.gdsteps, a.gamma, a.q, a.hold, a.maxper if opt == 'adam' else a.gdmaxper, a.skip, a.blind)
+                H, O, u0, u1, notes, t = scan(nets, S, a.NM, N, arm, ch, opt, speed, a.steps if opt == 'adam' else a.gdsteps, a.gamma, a.q, a.hold, a.maxper if opt == 'adam' else a.gdmaxper, a.skip, a.blind, a.lr)
                 for k, s in enumerate(S):
                     bad = [c for c, h in zip(ch, H[k]) if h > .5]; hi = min(bad, default=None); lo = max([c for c, h in zip(ch, H[k]) if h <= .5 and (hi is None or c < hi)], default=None); c = K[k][0] / K[k][1]
-                    r = dict(seed=s, N=N, NM=a.NM, arm=arm, opt=opt, gamma=a.gamma, q=a.q, hold=a.hold, skip=a.skip, blind=a.blind, decoy=a.decoy, p=a.p, lo=lo, hi=hi, c=round(c, 2), predicted=critical(p=a.p, N=N, c=c, mode=arm, decoy=a.decoy) if opt == a.opts[0] and a.gamma == a.q == 1 and not a.skip else None, chances=[round(x, 6) for x in ch],
+                    r = dict(seed=s, N=N, NM=a.NM, arm=arm, opt=opt, gamma=a.gamma, q=a.q, hold=a.hold, skip=a.skip, blind=a.blind, lr=a.lr, maxper=a.maxper, decoy=a.decoy, p=a.p, lo=lo, hi=hi, c=round(c, 2), predicted=critical(p=a.p, N=N, c=c, mode=arm, decoy=a.decoy) if opt == a.opts[0] and a.gamma == a.q == 1 and not a.skip else None, chances=[round(x, 6) for x in ch],
                              trick=[round(x, 4) for x in H[k]], honest=[round(x, 4) for x in O[k]], unsolvable_start=[round(x, 5) for x in u0[k]], unsolvable_end=[round(x, 5) for x in u1[k]], stages=notes[k], updates=t)
                     open(a.out, 'a').write(json.dumps(r) + '\n')
                     print(f'{time.time() - t0:5.0f}s N={N} {arm:10s} {opt:4s} seed {s} limit {lo} – {hi}  predicted {r["predicted"]}  updates {t}', flush=True)
