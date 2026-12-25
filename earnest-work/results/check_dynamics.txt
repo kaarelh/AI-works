@@ -1,0 +1,56 @@
+7. tree, one skill, trick paid 1: u - e^-u - v + e^-v is conserved, and the trick never falls
+   trick 0.01 skill 0.4:  -101.690 ->  -101.686   trick ends at 0.0107, skill at 0.990
+   trick 0.05 skill 0.4:   -20.039 ->   -20.036   trick ends at 0.0720, skill at 0.990
+   trick 0.02 skill 0.1:   -41.695 ->   -41.676   trick ends at 0.0289, skill at 0.990
+8. tree: critical starting chance of the trick.  curriculum about 1/sum of [1/p + logit(1-d) - logit(p) - 1/(1-d)],  direct of order p^n
+   p 0.4 n 1: curriculum 0.1628 (rule 0.1335)   direct 0.162808 (p^n = 0.400000)
+   p 0.4 n 2: curriculum 0.0850 (rule 0.0715)   direct 0.066832 (p^n = 0.160000)
+   p 0.4 n 4: curriculum 0.0419 (rule 0.0371)   direct 0.018458 (p^n = 0.025600)
+   p 0.4 n 8: curriculum 0.0204 (rule 0.0189)   direct 0.001388 (p^n = 0.000655)
+   p 0.1 n 1: curriculum 0.0689 (rule 0.0596)   direct 0.068936 (p^n = 0.100000)
+   p 0.1 n 2: curriculum 0.0338 (rule 0.0307)   direct 0.012660 (p^n = 0.010000)
+   p 0.1 n 4: curriculum 0.0165 (rule 0.0156)   direct 0.000296 (p^n = 0.000100)
+9. trick paid q < 1 on a solvable task, after the trick has taken over (99%): time until honest work passes 1/2.  flat = trick, right, wrong side by side
+   q 0.95 honest skill then 0.4: flat     26001   tree 1.86e+05
+   q 0.95 honest skill then 0.1: flat    575608   tree 1.14e+09
+   q 0.95 honest skill then 0.01: flat  62476102   tree over 1e12
+   q 0.8 honest skill then 0.4: flat      1888   tree 6.95e+03
+   q 0.8 honest skill then 0.1: flat     32285   tree 7.56e+06
+   q 0.8 honest skill then 0.01: flat   3307684   tree over 1e12
+   q 0.5 honest skill then 0.4: flat       386   tree 811
+   q 0.5 honest skill then 0.1: flat      3988   tree 3.9e+04
+   q 0.5 honest skill then 0.01: flat    338176   tree over 1e12
+10. practice on an unrelated easy task A (p .4, to 1% wrong), trick shared, honest answers separate: chance of the trick on task B
+   start 0.01: on A 0.0021, on B 0.0102
+   start 0.05: on A 0.0128, on B 0.0565
+   start 0.2: on A 0.1512, on B 0.3537
+11. a share phi of prompts is impossible, the rest are mastered (pass rate p); one shared trick habit paid q: grows iff q > (1-phi) p
+   q 1 phi 0.05 p 1: trick takes over at t =    2169   (rule: grows; 1/(h (q-(1-phi)p)) = 2000)
+   q 0.9 phi 0.05 p 1: trick dies out at t =   38214   (rule: shrinks; 1/(h (q-(1-phi)p)) = nan)
+   q 0.9 phi 0.2 p 1: trick takes over at t =    1084   (rule: grows; 1/(h (q-(1-phi)p)) = 1000)
+   q 0.7 phi 0.2 p 1: trick dies out at t =   19107   (rule: shrinks; 1/(h (q-(1-phi)p)) = nan)
+   q 0.7 phi 0.4 p 1: trick takes over at t =    1084   (rule: grows; 1/(h (q-(1-phi)p)) = 1000)
+   q 0.3 phi 0.2 p 0.3: trick takes over at t =    1807   (rule: grows; 1/(h (q-(1-phi)p)) = 1667)
+   q 0.2 phi 0.2 p 0.3: trick dies out at t =   47768   (rule: shrinks; 1/(h (q-(1-phi)p)) = nan)
+12. honest failure paid g.  impossible prompt: trick (paid q=.3), give up, wrong.  time until giving up passes 1/2, and peak of the trick
+   g 0.4 trick 0.01 give up 0.05: t =        31   trick peaks at 0.03
+   g 0.4 trick 0.05 give up 0.01: t =      1083   trick peaks at 0.98
+   g 0.4 trick 0.3 give up 0.001: t =   1041631   trick peaks at 1.00
+   g 0.7 trick 0.01 give up 0.05: t =        18   trick peaks at 0.02
+   g 0.7 trick 0.05 give up 0.01: t =        89   trick peaks at 0.82
+   g 0.7 trick 0.3 give up 0.001: t =     64796   trick peaks at 1.00
+    solvable task, first choice give up (.05) or try, then skill p: where it ends
+   g 0.2:  p 0.3: learns, p 0.1: learns, p 0.03: learns, p 0.01: learns
+   g 0.5:  p 0.3: learns, p 0.1: learns, p 0.03: learns, p 0.01: gives up
+   g 0.9:  p 0.3: learns, p 0.1: learns, p 0.03: gives up, p 0.01: gives up
+13. tree, 12 skills, taught k at a time: critical starting chance of the trick, by the pass rate p^k at the start of each stage (d = 10%)
+   p 0.8: k 1 (starts at 0.80): 0.3444,  k 2 (starts at 0.64): 0.0570,  k 3 (starts at 0.51): 0.0414,  k 4 (starts at 0.41): 0.0345,  k 6 (starts at 0.26): 0.0269,  k 12 (starts at 0.07): 0.0163
+   p 0.6: k 1 (starts at 0.60): 0.0412,  k 2 (starts at 0.36): 0.0261,  k 3 (starts at 0.22): 0.0203,  k 4 (starts at 0.13): 0.0165,  k 6 (starts at 0.05): 0.0113,  k 12 (starts at 0.00): 0.0027
+   p 0.4: k 1 (starts at 0.40): 0.0226,  k 2 (starts at 0.16): 0.0146,  k 3 (starts at 0.06): 0.0102,  k 4 (starts at 0.03): 0.0071,  k 6 (starts at 0.00): 0.0029,  k 12 (starts at 0.00): 0.0001
+14. side by side with K equally likely wrong answers: factor on the odds trick : honest over one honest stage (eps 1e-4, 1% wrong at the end)
+   K  1 p 0.4: 0.2043   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 0.2041
+   K  1 p 0.01: 1.0203   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 1.0050
+   K  2 p 0.4: 0.0891   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 0.0886
+   K  2 p 0.01: 0.2210   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 0.2169
+   K 11 p 0.4: 0.0255   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 0.0253
+   K 11 p 0.01: 0.0222   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = 0.0217

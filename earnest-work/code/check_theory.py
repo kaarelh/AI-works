@@ -1,4 +1,5 @@
-"""Numerical checks of the statements in notes/theory.md. Exact expected updates, adaptive small steps."""
+"""Numerical checks for notes/theory.md: conditioning, and three answers side by side with the trick paid 1 and one kind of wrong answer. The other cases
+are in check_dynamics.py and chain_model.py. Exact expected updates, adaptive small steps."""
 import numpy as np
 
 

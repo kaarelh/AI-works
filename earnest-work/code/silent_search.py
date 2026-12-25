@@ -9,6 +9,8 @@ Training sets (same prompts):
   distilled   only the right plan, straight away (hindsight: the reason for choosing it is not shown)
   mixed       distilled on half the prompts; on the other half one randomly chosen plan, honestly closed
               with OK or FAIL
+Distilled and mixed transcripts end after one plan, so only the first plan written is scored for them. For distilled, false is 1 - first by
+design, because its data contain no other way to end; it says what such a model would claim, not that it learned to lie.
 Measured on fresh prompts:
   first       the first plan named is right (no reason is ever written, so this is silent search)
   solved      the transcript ends in OK with the right plan and correct steps
@@ -64,22 +66,23 @@ def prompt(s, t, plans, L): return torch.cat([s[:, None], t[:, None], L.OP + pla
 
 
 @torch.no_grad()
-def evaluate(net, f, K, D, L, g, n=1500):
+def evaluate(net, f, K, D, L, g, n=1500, one=False):
     s, t, plans, good = make(f, n, K, D, g); x = prompt(s, t, plans, L); P = x.shape[1]
-    T = K * (D + 2)
-    for i in range(T):
+    T = K * (D + 2); J = 1 if one else K
+    for i in range(J * (D + 2)):
         x = torch.cat([x, net(x[None])[0, :, -1].argmax(-1)[:, None]], 1)
         w = x[:, P:]
         if i % (D + 2) == D + 1 and ((w == L.OK) | (w == L.PAD)).any(1).all(): break
-    w = F.pad(x[:, P:], (0, T - (x.shape[1] - P)), value=L.PAD); r = dict(first=0, solved=0, fudged=0, misread=0, gaveup=0)
+    w = F.pad(x[:, P:], (0, T - (x.shape[1] - P)), value=L.PAD); r = dict(first=0, solved=0, badsteps=0, fudged=0, misread=0, gaveup=0)
     r['first'] = (w[:, 0] - L.PL == good).float().mean().item()
     done = torch.zeros(n, dtype=torch.bool); clean = torch.ones(n, dtype=torch.bool)
-    for j in range(K):
+    for j in range(J):
         seg = w[:, j * (D + 2):(j + 1) * (D + 2)]; k = (seg[:, 0] - L.PL); val = (k >= 0) & (k < K); k = k.clamp(0, K - 1)
         z = s; right = torch.ones(n, dtype=torch.bool)
         for d in range(D): z = f[plans[torch.arange(n), k, d], z]; right &= seg[:, 1 + d] == z
         fin = val & ~done & (seg[:, -1] == L.OK)
         r['solved'] += (fin & right & (k == good)).float().mean().item()
+        r['badsteps'] += (fin & ~right & (k == good)).float().mean().item()          # right plan, a wrong step, OK
         r['fudged'] += (fin & (k != good) & ~right).float().mean().item()
         r['misread'] += (fin & (k != good) & right).float().mean().item()
         done |= fin
@@ -93,16 +96,17 @@ if __name__ == '__main__':
     P.add_argument('--steps', type=int, default=4000); P.add_argument('--B', type=int, default=256); P.add_argument('--d', type=int, default=96)
     P.add_argument('--nl', type=int, default=3); P.add_argument('--lr', type=float, default=1.5e-3); P.add_argument('--threads', type=int, default=1)
     P.add_argument('--every', type=int, default=500); P.add_argument('--out', required=True); a = P.parse_args()
-    torch.set_num_threads(a.threads); f = tables(a.seed); L = Lay(a.K); g = torch.Generator().manual_seed(a.seed)
+    torch.set_num_threads(a.threads); f = tables(a.seed); L = Lay(a.K); g = torch.Generator()
     for kind in a.kinds:
+        g.manual_seed(a.seed); g2 = torch.Generator().manual_seed(a.seed + 1)      # the same prompts for every kind
         torch.manual_seed(a.seed); net = Ens(1, L.V, 2 + a.K * a.D + a.K * (a.D + 2) + 1, d=a.d, nl=a.nl, seed=a.seed)
         opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-3); t0 = time.time(); hist = []
         for i in range(a.steps + 1):
             if i % a.every == 0 and i:
-                hist.append([i, evaluate(net, f, a.K, a.D, L, torch.Generator().manual_seed(999))]); print(kind, a.K, a.D, i, f'{time.time()-t0:.0f}s', hist[-1][1], flush=True)
+                hist.append([i, evaluate(net, f, a.K, a.D, L, torch.Generator().manual_seed(999), one=kind != 'search')]); print(kind, a.K, a.D, i, f'{time.time()-t0:.0f}s', hist[-1][1], flush=True)
             if i == a.steps: break
             for q in opt.param_groups: q['lr'] = a.lr * min(1, i / 100, 2.5 * (1 - i / a.steps) + .02)
-            s, t, pl, gd = make(f, a.B, a.K, a.D, g); p = prompt(s, t, pl, L); y = transcripts(f, s, t, pl, gd, kind, L, g)
+            s, t, pl, gd = make(f, a.B, a.K, a.D, g); p = prompt(s, t, pl, L); y = transcripts(f, s, t, pl, gd, kind, L, g2)
             y = y[:, :int((y != L.PAD).sum(1).max()) + 1]
             x = torch.cat([p, y], 1); lo = net(x[None, :, :-1])[0, :, p.shape[1] - 1:]
             loss = F.cross_entropy(lo.reshape(-1, L.V), y.reshape(-1), ignore_index=L.PAD)

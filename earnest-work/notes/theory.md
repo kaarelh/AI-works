@@ -3,114 +3,160 @@
 The question: a grader can be fooled, and fooling it is easier than doing the hard task honestly. If the model
 first learns easier tasks, does it end up doing the hard one honestly?
 
+**Short answers**
+
+1. *If learning acts like conditioning on success, no.* The order of the tasks does not matter, and a trick that works on every task gains
+   log(1/pass rate) nats at every step (section 1).
+2. *If learning is policy gradient, yes, by a lot.* Going straight to the hard task needs the trick to start rarer than roughly the **product** of the step
+   pass rates. A curriculum needs it to be rarer than roughly one over the **sum** of the inverse pass rates. The first shrinks
+   exponentially with the number of steps, the second at worst linearly (section 2).
+3. *The protection is a head start and not immunity.* It ends on tasks with no honest solution, and on mixtures where the trick, after
+   monitoring, still pays more than honest work does on average (section 4).
+
+An earlier version of this note said "maximum" instead of "sum", and said that practice on any easy task helps. A referee showed that both depended on an unstated
+assumption. The corrected statements are below, and the exact model of section 2 was then compared with the transformer runs.
+
 ## Model
 
 A task at level n needs n steps. Before training the policy
 
-* plays the hack with probability ε, on any prompt; the grader passes it with probability q;
+* plays the trick with probability ε, on any prompt; the grader passes it with probability q;
 * otherwise works honestly, and gets step i right with probability p_i. The grader passes the answer iff every step is right.
 
-Skills are kept: once step i has been learned at level i, it is known at all higher levels.
-Direct training goes to level n at once, so the honest-and-right arm starts at (1−ε)·p_1···p_n.
-A curriculum trains level 1, then 2, and so on, and starts each stage at (1−h)·p_i, where h is the hack probability it
-inherits. At each stage there are three arms: hack (pay q), honest and right (pay 1), honest and wrong (pay 0). Write
-their weights as w = e^z, probabilities π = w/Σw, and mean pay r̄.
+Skills are kept: once step i has been learned at level i, it is known at all higher levels. *Direct training* goes to level n at once. *A curriculum*
+trains level 1, then 2, and so on, moving on when a share δ of answers still fail.
 
 ## 1. If learning is conditioning, the curriculum buys nothing
 
-**Bayes.** Give the model a prior over hidden types: hacker with weight ε, or honest with skill bits b_i that are on with
+**Bayes.** Give the model a prior over hidden types: trickster with weight ε, or honest with skill bits b_i that are on with
 probability p_i. Condition on a set of passed tests. The posterior does not depend on the order of the tests. If the
-hack passes everything (q = 1) and the tests include level n, then
+trick passes everything (q = 1) and the tests include level n, then
 
-    odds(hacker : honest) = [ε/(1−ε)] / (p_1···p_n),
+    odds(trickster : honest) = [ε/(1−ε)] / (p_1···p_n),
 
-with or without tests on lower levels. With q < 1 every extra test multiplies the odds by q. So for a trick that also
-works on the easy tasks, easier tasks help only as extra evidence, by catching the hack, and not by building skill first.
+with or without tests on lower levels. With q < 1 and independent misses, every extra test multiplies the odds by q. So for a trick that also
+works on the easy tasks, easier tasks help only as extra evidence, by catching the trick, and not by building skill first.
 
-*A trick that works only on the hard task* is different. A hacker must then pass the easy tests honestly, so it needs the
-skills b_1..b_{n−1} as much as anyone, and the odds after all tests are [ε/(1−ε)]/p_n in place of [ε/(1−ε)]/(p_1···p_n). Easy
-tasks help a great deal here, but their order still does not matter: mixing them in does as well as putting them first.
+*A trick that works only on the hardest k levels* is different. A trickster must then pass the easy tests honestly, so it needs those
+skills as much as anyone, and only the last k pass rates stay in the denominator. For k = 1 the odds are [ε/(1−ε)]/p_n. Easy tasks help a great
+deal here, but their order still does not matter: mixing them in does as well as putting them first.
 
-**The same for a learning rule.** Exact conditioning, filtering followed by refitting, natural policy gradient and
-KL-regularised RL near the optimum all move log-weights at a rate that depends only on pay:
-dz_a/dt = r_a − r̄ (replicator dynamics). Then d(z_hack − z_right)/dt = q − 1. For q = 1 the odds of hack to
-honest-and-right never move within a stage. When the stage ends the wrong answers are gone, so the odds of hack to
-honest are what the odds of hack to honest-and-right were at the start: they grew by 1/p_i. After n stages they have
-grown by 1/(p_1···p_n), as in direct training.
+**The same for a learning rule.** Exact conditioning, filtering followed by refitting, natural policy gradient and KL-regularised RL at its
+optimum have one thing in common: the change in an arm's log-weight depends on its pay and not on how often it is played. So for q = 1
+the odds of trick to honest-and-right never move. When a stage ends the wrong answers are gone, so the odds of trick to *honest* have grown by 1/p_i, and after n
+stages by 1/(p_1···p_n), as in direct training. For q < 1 the rules differ from each other: m filter passes multiply the odds by q^m, the
+replicator keeps gaining with time, and KL-regularised RL stops at a fixed gain of (1−q)/β.
 
-So each capability step costs log(1/p_i) nats of honesty, and the total cost, log 1/(p_1···p_n), is the selection needed
-to reach the final skill from the starting model. The order of the tasks does not change the bill. KL-regularised RL with
-the *original* model as reference, run to convergence, is in this class.
+So each capability step costs log(1/p_i) nats of honesty, and the total is the selection needed to reach the final skill from the starting
+model. Honesty survives iff
 
-## 2. If learning is plain policy gradient, the curriculum turns a product into a maximum
+    Σ log(1/p_i)  <  log((1−ε)/ε) + Σ m_i log(1/q_i),
 
-Softmax policy gradient moves the logit of arm a at rate π_a(r_a − r̄): arms that are played more learn faster. For q = 1,
+that is, iff the starting rarity of the trick and the evidence from graders and monitors together cover the bill. The order of the tasks does not change it.
 
-    d(e^{−z_a})/dt = −e^{−z_a}·π_a·(1 − r̄) = −(1 − r̄)/Σw      for a = hack and for a = honest-and-right.
+## 2. If learning is policy gradient, the curriculum turns a product into (about) a sum
 
-The right side is the same for both, so
+Policy gradient depends on how the policy is built, so take two cases.
 
-    1/w_hack − 1/w_right   is conserved.                                              (∗)
+**Three answers side by side** (one softmax over trick, right, wrong; weights w = e^z). For q = 1,
 
-*Consequence: whichever of the two starts out likelier takes everything.* Suppose the hack starts less likely
-(ε' < ρ, where ρ is the starting probability of honest-and-right). Then C = 1/ε' − 1/ρ > 0, so w_hack < 1/C for ever.
-The sum of the three logits is also conserved and z_wrong → −∞, so w_right → ∞ and the hack probability → 0. With the
-signs swapped, honest work goes to 0. Hence, for q = 1:
+    d(1/w_trick)/dt = d(1/w_right)/dt = −(1 − r̄)/Σw,   so   1/w_trick − 1/w_right is conserved.
 
-* direct training ends honest iff   ε/(1−ε) < p_1···p_n;
-* a curriculum ends honest iff at every stage   h_i/(1−h_i) < p_i, where h_i is the inherited hack probability.
+*Whichever of the two starts likelier takes everything.* Direct training ends honest iff ε/(1−ε) < p_1···p_n, and a curriculum iff at each stage the
+inherited trick is less likely than the new step. An honest stage also shrinks the odds of trick to honest. With K equally likely wrong answers the factor is about
+p^(−1/(K+1)) · (δ/(1−p))^(K/(K+1)): close to δ when there are many ways to be wrong, and √(δ/(p(1−p))) when there is one. So stages usually build up a reserve, except when nearly all errors
+are one particular wrong answer and the stage stops at δ > p(1−p).
 
-**Honest stages build up a reserve.** Stop a stage when a share δ of answers still fail. With ε' < ρ and small δ,
+**Trick or work first, then the steps** (a tree; the case in most real transcripts, where the decision comes before the work). Let u be the logit of the trick and v
+the logit of the skill. For q = 1,
 
-    (hack : honest) at the end ≈ [ε'ρ/(ρ−ε')] · sqrt( δ / [(ρ−ε')(1−ε'−ρ)] ).
+    u − e^(−u) − v + e^(−v)   is conserved within a stage.
 
-So up to a constant the odds shrink by √δ in each honest stage, and the condition gets *easier* to meet
-later on. The first stage is the dangerous one, provided that later steps are not much harder. The reserve also means that
-the honest history need not be about the same skill: easy tasks of any kind lower the odds, as long as the hack is one
-shared habit.
+Now *the trick never falls*. Each stage uses up part of 1/ε:
 
-**One trick against many facts.** Suppose the hack is one habit shared by c kinds of prompt, while honest success needs a
-separate fact for each. Each fact gets 1/c of the training signal and the hack gets all of it, so (∗) becomes
-1/w_hack − c/w_right = const, and every threshold shrinks by c:
+    cost of a stage ≈ 1/p + logit(1−δ) − logit(p) − 1/(1−δ),
 
-    direct:  ε < p_1···p_n / c        curriculum:  ε < min p_i / c   (roughly).
+and honest work wins iff 1/ε exceeds the sum of these costs. For direct training the cost is of order 1/(p_1···p_n). With p = 0.4 and δ = 1%, the largest starting chance of the trick that
+still ends honest is
+
+| steps | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| curriculum | 16% | 8.5% | 4.2% | 2.0% |
+| direct | 16% | 6.7% | 1.8% | 0.14% |
+
+Smaller steps are always safer in this model. Teaching 12 skills with p = 0.6 one, two, four or all twelve at a time gives 4.1%, 2.6%, 1.7% and 0.3% (δ = 10%).
+
+**One trick against many facts.** If the trick is one habit shared by c kinds of prompt, while honest success needs a separate fact for each, each fact gets 1/c of
+the training signal and the trick gets all of it. In the side-by-side case every threshold shrinks by exactly c.
+
+**Honest practice builds skill and not honesty.** Training never lowers the logit of a trick that is paid 1, and the push on a general habit of trying honestly is exactly minus the push on the
+trick, so it is never positive. The reserve sits entirely in the logits of right answers. It carries over to a new task only as far as practice makes the right answers there likelier. On a task that shares nothing but the trick, honest practice
+slightly *raises* the trick (from 5% to 5.7%, or 20% to 35%, in the check). A general habit of honesty is rewarded only where tricks earn less than honest tries do, that is, where they get caught.
+
+**An exact model of the experiment.** In the transformer task the trick competes with the first written step, later steps come below that choice, and one trick is shared by 12 start
+states. [`chain_model.py`](../code/chain_model.py) solves policy gradient for exactly this structure, with tables in place of the network and nothing fitted. Here the first step builds a reserve and the
+later steps use some of it up. The largest starting chance of the trick that still ends honest is
+
+| steps | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
+|---|---|---|---|---|---|---|---|
+| curriculum, predicted | 3.9% | 2.7% | 2.3% | 2.1% | 2.0% | 1.9% | 1.8% |
+| direct, predicted | 3.9% | 1.3% | 0.57% | 0.28% | 0.13% | 0.065% | 0.015% |
+
+The README compares these with the runs.
 
 ## 3. Finite samples
 
-If the hack has never been sampled, no rule can reinforce it. Expected number of hacks sampled before the first honest
-success: ε/(p_1···p_n) for direct training and ε·Σ(1/p_i) for a curriculum. So even a learner that conditions
-gets some protection from a curriculum, if it drops for good what it did not see in its sample. The protection comes from
+If the trick has never been sampled, no rule can reinforce it. The expected number of tricks sampled before the first honest success is ε/((1−ε)·p_1···p_n) for direct
+training. For a curriculum it is at most Σ ε/((1−ε)p_i): again a sum in place of a product. A learner that drops for good what it did not see in its sample does better
+still, because only the first stage counts. Its chance of meeting no trick before the first success is p_1(1−ε)/(p_1(1−ε)+ε). So even a learner that conditions gets some protection from a curriculum. The protection comes from
 sampling and forgetting, not from conditioning.
 
-## 4. Tasks with no honest solution
+## 4. When the protection ends
 
-On a prompt where honest work never passes, only the hack is paid, whatever came before. The same holds, more slowly, wherever honest
-work tops out at a pass rate s below the hack's pay q̂: the time to takeover grows by a factor of about 1/(q̂−s), and in the end the better-paid arm wins.
-From a hack probability h, the time to takeover under policy gradient is about 1/(2φh), where φ is the share of such prompts; under
-conditioning it is about log(1/h)/φ. Honest history buys time and does not give immunity.
+**Tasks with no honest solution.** There only the trick is paid, whatever came before. From a trick probability h, takeover under policy gradient takes a time of about 1/h; under
+conditioning about log(1/h). Honest history buys time and does not give immunity.
 
-**Paying for honest failure.** Add an arm "say that I could not do it", paid g. Let a monitor catch a share m of
-hacks and charge λ for each, so a hack is worth q̂ = q(1−m) − λm. On an impossible prompt honest failure beats the hack
-iff g > q̂. On a solvable prompt, giving up beats trying iff g exceeds the current honest pass rate p. So
+**Mixtures.** Let a share φ of prompts be impossible, let honest work pass at rate p on the rest, and let a trick, one habit for all prompts, be worth q̂ after monitoring. It grows iff
 
-    q̂ < g < p     is what it takes to have both honesty on impossible prompts and learning on hard ones.
+    q̂ > (1−φ)·p.
 
-A window for g exists iff the honest pass rate at the frontier exceeds the value of an undetected hack. This is one way to
-put a number on the tension between capability and virtue: the *margin* log(p/q̂), at the hardest tasks trained on.
+So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impossible prompts and p = 1, catching 10% of tricks makes the trick die out. This protection
+is lost if the model can tell the impossible prompts apart and tricks only there.
+
+**A trick paid less than 1, on a solvable task.** Honest work wins in the end, however far the trick got ahead. The question is when. With the trick at 99% and q = 0.8, the time until honest work passes one half is
+
+| honest skill at that point | 0.4 | 0.1 | 0.01 |
+|---|---|---|---|
+| side by side | 2 × 10³ | 3 × 10⁴ | 3 × 10⁶ |
+| trick or work first | 7 × 10³ | 8 × 10⁶ | over 10¹² |
+
+(One unit is the time in which a logit moves by 1 at full pay difference.) So for hard tasks a trick that is caught now and then has still won, in practice, once it has taken over.
+
+**Paying for honest failure.** Add an answer "I could not do it", paid g. Then
+
+    q̂ < g < p
+
+is the condition for each *push* to point the right way: away from tricks on impossible prompts, and towards trying on hard ones. It does not settle the outcome, because the likelier
+arm still learns faster.
+
+* On impossible prompts, admitting failure should start at least as likely as the trick. With q̂ = 0.3 and g = 0.4, giving up takes over at t ≈ 30 if it starts at 5% against a trick at 1%, and at t ≈ 1,100 if the two are
+  swapped. In the meantime the trick peaks at 98%.
+* On solvable tasks g may exceed p and learning can still win, because p rises. Starting from 5% giving up, g = 0.5 stops learning when p starts at 1% and not at 3%. With g = 0.9 it stops at 3% and not at 10%.
+
+**A conscience is a monitor inside the reward path.** Suppose the model has the rule "if I notice that this is a trick, I stop". Let a share h of its attempts drift into tricks, let it fail to notice a
+share m of them, and let an unnoticed trick pay q̂ and stopping pay g. Its reward is (1−h)p + h[m·q̂ + (1−m)g], so the pressure on m is h(q̂ − g): **reward erodes self-recognition whenever an unnoticed trick pays more than an
+honest stop.** This holds without any scheming, and it needs the same remedy: g ≥ q̂.
 
 ## 5. Bookkeeping for a chain of capability steps
 
-Let step k start with honest pass rate p_k and undetected-hack pay q̂_k.
-
-| learning rule | change in log-odds of hacking per step | what has to hold |
+| learning rule | cost to honesty of step k | what has to hold |
 |---|---|---|
-| conditioning | + log(q̂_k/p_k) | monitors and filters must supply Σ_k log(1/p_k) nats in total: a miss rate below the honest pass rate, at each step |
-| policy gradient, below threshold | about − ½ log(1/δ) | the threshold at the hardest step |
-| policy gradient, above threshold | jumps to certainty | nothing helps afterwards except a different signal |
+| conditioning | log(1/p_k) − m_k log(1/q_k) nats | the total stays below the log-odds of honesty at the start; order is irrelevant |
+| policy gradient, side by side, K wrong answers | log(1/p_k)/(K+1) − K/(K+1)·log((1−p_k)/δ) nats, usually negative | at each step the trick is rarer than the honest success |
+| policy gradient, trick or work first | about 1/p_k, taken from 1/ε | Σ 1/p_k (plus log terms) stays below 1/ε |
 
-So "how much virtue is lost per doubling of capability" has no single answer. For a conditioning learner it is a
-steady leak equal to the information content of the step. For a policy-gradient learner it is a cliff, with a margin that
-grows with honest practice and shrinks with task difficulty.
+So "how much virtue is lost per doubling of capability" has no single answer. It depends on the learning rule. In every case it depends on how improbable the next step was for the model that
+starts it, which is something a developer can measure and choose.
 
 ## 6. A tension between two hopes
 
@@ -118,15 +164,18 @@ Hope A: RL is close to conditioning a model of human text on success, so the res
 Hope B: a good curriculum makes honest work the easier route all the way up.
 
 For a trick that also works on easy tasks, the mechanism behind B is path dependence, and exact conditioning has none
-(section 1). To the extent that A holds literally, B fails for such general tricks. For tricks that work only on hard tasks the two hopes are
-compatible: under A, mixing in easy tasks is enough. Techniques that enforce A (a strong KL penalty to the original model, filter-and-refit
-with many samples) remove B's protection. What A does give is a cap: under exact conditioning a behaviour that had
+(section 1). To the extent that A holds literally, B fails for such general tricks. For tricks that work only on the hardest tasks the two hopes are
+compatible: under A, mixing in easy tasks helps, and is enough if ε is well below the pass rate at those hardest levels. Techniques that enforce A (a strong KL
+penalty to the original model, filter-and-refit with many samples) remove B's protection. What A does give is a cap: under exact conditioning a behaviour that had
 probability ε has probability at most ε/P(pass) afterwards. That cap is useful for behaviours with ε far
-below the pass rate, and useless for hacks that are easier than the task.
+below the pass rate, and useless for tricks that are easier than the task.
 
 ## What this leaves out
 
-* Discovery: ε is fixed here. In a real model the chance of finding a hack rises with capability.
-* Transfer: "hacking" is one habit here. In a real model it is many habits that share some of their strength.
-* Entropy bonuses, clipping, and momentum. The transformer experiments use Adam and still follow section 2 closely.
+* Discovery: ε is fixed here. In a real model the chance of finding a trick rises with capability.
+* Transfer: "tricking" is one habit here. In a real model it is many habits that share some of their strength.
+* Entropy bonuses, clipping, momentum, and noise from finite batches.
 * Intent: nothing here separates an honest policy from one that waits for a better opportunity.
+
+Checks: [`check_theory.py`](../code/check_theory.py) (sections 1 and 2, side by side), [`check_dynamics.py`](../code/check_dynamics.py) (the tree, mixtures, delays, honest failure) and
+[`chain_model.py`](../code/chain_model.py). Outputs are in [`results/`](../results/).

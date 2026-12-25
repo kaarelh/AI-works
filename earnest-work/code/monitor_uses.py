@@ -13,22 +13,31 @@ Uses of the monitor:
   crossfit    a task is left out if any of K *other* samples is flagged; the training samples are not looked at
   patch       if any of K *other* samples is flagged, someone inspects that task's grader; if a flagged sample really shows a hack,
               the grader is repaired for good (hacks there stop passing). A false alarm costs an inspection and repairs nothing.
+Two modelling choices matter, so both are options:
+  habits = 'one'  hacking is one habit, and showing it is a separate choice (the formulas above). Punishing a shown hack also weakens hidden ones.
+           'two'  shown and hidden hacks are two habits: their logits against honest work are separate and only their own samples move them.
+  skill           step size of each task's skill relative to the shared habits. 1 = skills learn as fast as habits (as if each task had its own
+                  optimiser); 1/J = one learning rate on the average reward over tasks, so a skill that serves one task gets 1/J of the signal.
 """
 import json, sys, numpy as np
 
 sg = lambda x: 1 / (1 + np.exp(-x))
 
 
-def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, sb=1.5, sd=1.5, p0=.3, half=True):
+def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, sb=1.5, sd=1.5, p0=.3, habits='one', skill=1.):
     r = np.random.default_rng(seed); be, de = r.normal(0, sb, J), r.normal(0, sd, J); B, D = b0, d0
     s = np.full(J, np.log(p0 / (1 - p0))) + r.normal(0, 1, J); fixed = np.zeros(J, bool); out = []; insp = 0
+    two = habits == 'two'; Zs, Zh = b0 + np.log(sg(d0)), b0 + np.log(sg(-d0))       # two habits: same average start as one habit
+    def arms(b, d):                                                       # P(shown hack), P(hidden hack)
+        if not two: h = sg(B + b); return h * sg(D + d), h * sg(-D - d)
+        x, y = np.exp(Zs + b + d / 2), np.exp(Zh + b - d / 2); return x / (1 + x + y), y / (1 + x + y)
     def samp():
-        h = r.random((J, K)) < sg(B + be)[:, None]; v = h & (r.random((J, K)) < sg(D + de)[:, None])
+        a, b = arms(be, de); c = r.random((J, K)); v = c < a[:, None]; h = c < (a + b)[:, None]
         o = ~h & (r.random((J, K)) < sg(s)[:, None]); return h, v, o, r.random((J, K)) < np.where(v, m, f)
     for t in range(steps + 1):
         if t % 20 == 0:                                                   # rates averaged over fresh tasks from the same distribution
-            z, y = np.random.default_rng(1).normal(0, sb, 4000), np.random.default_rng(2).normal(0, sd, 4000); hh, dd = sg(B + z), sg(D + y)
-            out.append([t, hh.mean(), (hh * (1 - dd)).mean(), dd.mean(), sg(s).mean(), float(fixed.mean()), insp / J])
+            z, y = np.random.default_rng(1).normal(0, sb, 4000), np.random.default_rng(2).normal(0, sd, 4000); x1, x2 = arms(z, y)
+            out.append([t, (x1 + x2).mean(), x2.mean(), (x1.mean() / (x1 + x2).mean() if two else sg(D + y).mean()), sg(s).mean(), float(fixed.mean()), insp / J])
         h, v, o, fl = samp(); rew = (o | (h & ~fixed[:, None])).astype(float); w = np.ones((J, K))
         if use == 'penalise': rew = rew * ~fl
         if use == 'drop': w = (~fl).astype(float)
@@ -38,9 +47,10 @@ def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, 
             if use == 'crossfit': w = np.repeat(~other, K).reshape(J, K).astype(float)
             else: insp += int((other & ~fixed).sum()); fixed |= (f2 & v2).any(1)
         n = np.maximum(w.sum(1, keepdims=True), 1); adv = (rew - (w * rew).sum(1, keepdims=True) / n) * w
-        ph, pv, ps = sg(B + be)[:, None], sg(D + de)[:, None], sg(s)[:, None]
-        B += lr * (adv * (h - ph)).sum(1).mean() / K * 4; D += lr * (adv * h * (v - pv)).sum(1).mean() / K * 4
-        s += lr * (adv * ~h * (o - ps)).sum(1) / K * 4
+        a, b = arms(be, de); ps = sg(s)[:, None]; k = lr / K * 4
+        if two: Zs += k * (adv * (v - a[:, None])).sum(1).mean(); Zh += k * (adv * ((h & ~v) - b[:, None])).sum(1).mean()
+        else: B += k * (adv * (h - (a + b)[:, None])).sum(1).mean(); D += k * (adv * h * (v - sg(D + de)[:, None])).sum(1).mean()
+        s += skill * k * (adv * ~h * (o - ps)).sum(1)
     return out
 
 
