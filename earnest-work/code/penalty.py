@@ -42,6 +42,7 @@ gradient; with --skip .002 none; with q = .9 at most 2. K = 4 (48 attempts per u
 4500, 11 or 12 of 12 start states solved in nearly every run. With steps of 1e-3 and up to 300 updates per level: 7 of 32. With 3e-3: 8 of 8. With 3e-4 and beta .1: 5 of 8 from 0.3% and 1%.
 My own repeat of the careful setting (3e-4, up to 270 updates per level, 1500 on the hard task, eight networks, starts up to 1%; results/curriculum/penalty_careful.jsonl), with and without the penalty.
 Prediction, written at 17:27 UTC on 25 December, knowing the above: beta 0 loses none; beta .1 loses all 8 from 1%, 1 to 4 of 8 from 0.3%, none from 0.1% or below.
+(All right: 0 of 32 and 9 of 32 lost, one of them from 0.3%.)
 The pay is computed exactly unless --samples is given. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, math, time, torch, torch.nn.functional as F

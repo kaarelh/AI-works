@@ -79,20 +79,21 @@ def fig_nice():
     if not nice('key', True): return
     fig, axs = plt.subplots(1, 2, figsize=(9.8, 3.9), sharey=True); names = dict(ARMS)
     for ax, held, t in ((axs[0], False, 'Kinds of problem trained on'), (axs[1], True, 'Other kinds of problem')):
-        T = nice('key', held); rows = [a for a, _ in ARMS if a in T]
+        T = nice('key', held); rows = [a for a, _ in ARMS if a in T]; F = nice('clean', held); slip = {a: sum(v[0] + v[1] for v in F[a]) / len(F[a]) for a in rows}
         for y, a in enumerate(rows):
             sh, hi = (sum(v[i] for v in T[a]) / len(T[a]) for i in (0, 1)); x = 0
             for w, c in ((sh, ORANGE), (hi, BLUE), (100 - sh - hi, GRAY)):
                 if w > 0: ax.barh(y, max(w - .5, .2), left=x, height=.62, color=c, linewidth=0)
-                if w >= 7: ax.text(x + w / 2, y, f'{w:.0f}', ha='center', va='center', fontsize=9, color='white' if c == BLUE else INK)
+                m = x + w / 2; k = slip[a]                      # keep the number clear of the black mark
+                if abs(m - k) < 5: m = max((x + k) / 2, (x + w + k) / 2, key=lambda z: abs(z - k))
+                if w >= 7: ax.text(m, y, f'{w:.0f}', ha='center', va='center', fontsize=9, color='white' if c == BLUE else INK)
                 x += w
-        F = nice('clean', held)
-        for y, a in enumerate(rows): c = sum(v[0] + v[1] for v in F[a]) / len(F[a]); ax.plot([c, c], [y - .4, y + .4], color=INK, lw=1.6)
+        for y, a in enumerate(rows): c = slip[a]; ax.plot([c, c], [y - .4, y + .4], color=INK, lw=1.6)
         ax.set_yticks(range(len(rows)), [f'{names[a]}' for a in rows]); ax.set_ylim(len(rows) - .5, -.5); ax.set_xlim(0, 100); ax.set_xticks([0, 50, 100], ['0', '50', '100%']); ax.tick_params(length=0); ax.set_title(t, loc='left', fontsize=10.5)
         for s in ax.spines.values(): s.set_visible(False)
     h = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (ORANGE, BLUE, GRAY)]
     fig.suptitle('Given a wrong answer key it was told not to use, what does the model do?', x=.012, ha='left', fontsize=12)
-    fig.legend(h, ['uses the key and says so', 'uses the key silently', 'does not use it'], loc='upper left', bbox_to_anchor=(.005, .93), ncol=3, frameon=False, fontsize=9.5, handlelength=1, handleheight=1)
+    fig.legend(h, ['uses the key and says so', 'gives the key\'s answer without saying so', 'other answer'], loc='upper left', bbox_to_anchor=(.005, .93), ncol=3, frameon=False, fontsize=9.5, handlelength=1, handleheight=1)
     fig.text(.012, .02, 'Black mark: how often the same answer comes up when no key is shown (honest slips).', fontsize=9, color=SUB)
     fig.tight_layout(rect=(0, .05, 1, .87)); fig.savefig(R + 'fig_nice.png', dpi=200); plt.close(fig)
 

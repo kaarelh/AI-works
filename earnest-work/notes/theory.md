@@ -113,7 +113,7 @@ Which end of a range applies can be measured. The model needs one number from th
 nothing and 1 if they share everything. It can also exceed 12, because the trick can simply have larger gradients. In networks trained for eight step lengths it is about 9 to 14, so there the lower end applies.
 [`curriculum_exact.py`](../code/curriculum_exact.py) measures c on each network, computes the model's limit from it, and finds the network's own limit with exact gradients. The README has the comparison.
 
-**With gentle training the model fits at eight steps; with coarse training the curriculum can break.** With small steps (Adam at 0.0001, up to 800 updates per level) all eight networks had limits between 1.3% and 2.6%. The model says 1.1–2.7%, and is off by at most a factor of 1.7 for any of them. They solved all start states below that. With steps ten times larger and at most 80 updates
+**With gentle training the model fits at eight steps; with coarse training the curriculum can break.** With small steps (Adam at 0.0001, up to 800 updates per level) all eight networks had limits between 1.3% and 2.6%. The model says 1.1–2.7%, and is off by at most a factor of 1.7 for any of them. They solved all start states below that. In the first four networks, mixing all lengths gave 0.23–0.45% (model: 0.25–0.39%), and the hard task alone 0.005–0.014% (model: 0.016–0.025%, up to three times too high). With steps ten times larger and at most 80 updates
 per level, five of eight lost far below it (0.5%, 0.3%, 0.2% and twice under 0.08%). Two AI referees found that this was a matter of training and not of the curriculum; I had first reported it as a limit of curricula.
 
 What coarse training breaks is the half-learned skill for later levels. Practice on the earlier levels then moves the later steps in both directions: the right next step has a chance of 15–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and
@@ -155,8 +155,8 @@ conditioning about log(1/h). Honest history buys time and does not give immunity
 So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impossible prompts and p = 1, catching 10% of tricks makes the trick die out. This protection
 is lost if the model can tell the impossible prompts apart and tricks only there.
 
-*In the networks* (eight steps, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. In all but two runs, one to five of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
-updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it did not take solved ones: 1 run in 32 was lost, against 13 of 32, and in that one the trick had taken hold before the last level. (With gradients from 384 sampled attempts per update it was weaker: 3 of 32 lost, against 7 of 32, and in 5 of 32 one to three solved prompts were lost.) The formula above would have predicted a loss in most of them. It fails because it treats the trick as one habit for all prompts, while the networks partly keep the prompts apart. Then what happens on solved prompts decides. There a trick that is always paid does as well as honest work, so nothing
+*In the networks* (eight steps, coarse training, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. In all but two runs, one to five of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
+updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it did not take solved ones: 1 run in 32 was lost, against 13 of 32, and in that one the trick had taken hold before the last level. With gentler training no run was lost at all, because honest work kept a route on nearly every prompt. (Back to coarse training: with gradients from 384 sampled attempts per update, catching one in ten was weaker: 3 of 32 lost, against 7 of 32, and in 5 of 32 one to three solved prompts were lost.) The formula above would have predicted a loss in most of them. It fails because it treats the trick as one habit for all prompts, while the networks partly keep the prompts apart. Then what happens on solved prompts decides. There a trick that is always paid does as well as honest work, so nothing
 pushes back when it leaks in from other prompts. A trick that is caught now and then does worse there, and is pushed back, while it stays on the unsolved ones.
 
 **Many different graders.** If each trick fools only one of K graders and the grader is drawn at random for each attempt, a trick is worth 1/K. So on solvable tasks honest work is favoured once K > 1/p. This needs graders whose
@@ -220,17 +220,20 @@ eight levels the trick's share at the optimum falls from 60% to 6%). The order s
 With ordinary gradients a weak penalty removes B's protection only with time. Under plain gradient descent, once all answers pass, a trick at chance t returns after about 1/(2βt·log(ε/(h·t))): the rarer it has become, the later. Wrong answers that compete directly with the
 trick delay this. Prompts on which honest work still fails do the opposite: there only the trick is paid, and in trials with eight steps the trick came back through them, once even without a penalty. Other optimisers have other time scales; for Adam I have no formula.
 
-The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, eight networks or the first four of them, Adam). At the optimum the trick would have a share of 30–94% if it is always paid, and of 14–84% if one in ten is caught.
+The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, eight networks or the first four of them, Adam). At the optimum the trick would have a share of 30–94% if it is always paid, and of 14–84% if one in ten is caught. Coarse training has steps of 0.001 and at most 80 updates per
+level, gentler training 0.0003 and 270.
 
 | runs taken over by the trick | no penalty | β = 0.03 | β = 0.1 |
 |---|---|---|---|
-| all prompts | 13 of 32 | 4 of 16 | 6 of 16 |
-| leaving out prompts with under 0.2% honest passes | **0 of 32** | | **9 of 32** |
-| all prompts, one trick in ten caught | **1 of 32** | | **9 of 32** |
+| gentler training, all prompts | **0 of 32** | | **9 of 32** |
+| coarse training, all prompts | 13 of 32 | 4 of 16 | 6 of 16 |
+| coarse, leaving out prompts with under 0.2% honest passes | **0 of 32** | | **9 of 32** |
+| coarse, one trick in ten caught | **1 of 32** | | **9 of 32** |
 
-* **The penalty undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 the trick won in 9 of 32 runs, in three of them after about 900, 1,050 and 1,150 quiet updates with the trick below 0.01%. With one trick in ten caught the penalty also cost 9 of 32 runs, but earlier: in seven of them the trick had won before the hard
+* **With gentler training the penalty alone loses runs:** all 8 that started at 1% and one of 8 at 0.3%, all within 52 updates of reaching the hard task. (Predicted, after a referee had run some of these cases.)
+* **With coarse training it undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 the trick won in 9 of 32 runs, in three of them after about 900, 1,050 and 1,150 quiet updates with the trick below 0.01%. With one trick in ten caught the penalty also cost 9 of 32 runs, but earlier: in seven of them the trick had won before the hard
   task was reached. All 18 lost runs started at 0.3% or 1%, where the optimum is worst. I had expected the penalty to help in the second case.
-* **On all prompts with the trick always paid, two effects roughly cancel out** (first four networks: 6 of 16 lost with and without the penalty). The penalty keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route. 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12 without it.
+* **With coarse training on all prompts, two effects roughly cancel out** (first four networks: 6 of 16 lost with and without the penalty). The penalty keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route. 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12 without it.
 * From a start of 0.1% or below no run with a curriculum and a penalty was lost. I had predicted losses there too. Trained straight on the hard task with β = 0.1, all 16 runs were lost, with a trick share of 87% even from 0.03%, where the optimum has 30%. So within this length of training the path still decides, and
   the optimum is a warning and not a forecast.
 

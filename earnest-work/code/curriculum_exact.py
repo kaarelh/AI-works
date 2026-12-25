@@ -30,10 +30,13 @@ A referee then found that with plain gradient descent (and up to 600 updates per
 of the differences matters? Three runs with all eight networks (results/curriculum/optimizer.jsonl): Adam with up to 600 updates per level; Adam with a step size of 1e-4 instead of 1e-3, up to 800
 updates per level and 1500 on the hard task; plain descent. Prediction, before running: the cap is not the cause (at least 3 of 8 networks still lost from 0.3%); the step size is (at most 2 of
 8 lost from 0.3% with 1e-4), because large steps on one level scramble the later ones; plain descent loses none from 0.3%.
-(First four networks with small steps: none lost up to 1%, all lost at 3%, and 11.8 of 12 start states solved, without any filter.) So the failures at eight steps come from coarse training. That
+(Outcome. Small steps: none of 8 lost up to 1%, all lost at 3%, 11.8 of 12 start states solved, without any filter. Only more patience: 1 of 8 lost from 0.3%, at every start; so the cap was part of the cause
+and my first prediction was wrong.) So the failures at eight steps come from coarse training. That
 puts other results in doubt too. So with small steps (1e-4, up to 800 updates per level), eight networks, no filter: `direct` and `mixed`, and tricks that get easier to find (results/curriculum/
 small_steps.jsonl). Predictions, written at 17:18 UTC before running them: direct has a limit of 0.007-0.02% as with plain descent; mixed 0.2-0.6%. Odds times 2 per level, always paid: no loss up to
 0.1% in any network; times 4: some loss at 0.03% or below. With 30% caught: times 2 no loss up to 3%, times 4 no loss up to 1%. At least 11 start states solved in every run that is not lost.
+(First four networks: direct 0.005-0.014% and mixed 0.23-0.45%, a little lower than predicted for direct. Times 2, always paid: wrong, limits 0.03-0.3%. Times 4: right, lost from 0.01% up. 30% caught: no loss up to 10% for either
+factor. Solved: 8 to 12 with times 2, 7 to 12 with times 4, so the last prediction was wrong.)
 The referee also ran --blind with --skip .002: network 4 is lost from 0.3%, because the trick itself then keeps hopeless prompts above the threshold. Repeated here with all networks.
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
