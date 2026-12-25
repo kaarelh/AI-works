@@ -11,7 +11,7 @@ Arms, all ending with chain level N, on which the trick is always paid:
   floor        all levels mixed; a level counts only while its honest pass rate is above 10%
 Predictions, written in curriculum_arms.py before any run: side_open does not protect (honest practice builds skill, not honesty) and may do harm; side_closed protects,
 because the trick is one habit that earns nothing there; hackfree protects most.
-Result for the first four networks: side_closed did not protect at all. The trick did fall, 10- to 30-fold, but practice on unrelated tasks also scrambled the half-learned skill on
+Result for the first four networks: side_closed did not protect at all. The trick did fall, 8- to 120-fold, but practice on unrelated tasks also scrambled the half-learned skill on
 the hard task: its pass rate became very uneven over start states, and the trick won everywhere. So three more arms ask whether well-graded tasks help when they are mixed in:
   with_side    half the weight on the hard task (trick paid), half spread over the side tasks (trick earns nothing)
   with_easy    the same with lengths 1..N-1 in place of the side tasks (trick earns nothing there)
@@ -43,7 +43,7 @@ class Runs:
         return lp[:, :, 0, M].exp().view(s.R, k, M).mean(-1), (lp.gather(-1, x[..., 2:, None])[..., 0] * keep).sum(-1).exp().view(s.R, k, M).mean(-1)
 
     def step(s, fam, wt, paid):
-        h, o = s.rates(fam); pay = h * paid + o; s.opt.zero_grad(); (-(pay * wt).sum()).backward(); s.opt.step(); return pay.detach(), o.detach()
+        h, o = s.rates(fam); pay = h * paid + o * (fam != s.N); s.opt.zero_grad(); (-(pay * wt).sum()).backward(); s.opt.step(); return pay.detach(), o.detach()
 
     @torch.no_grad()
     def state(s):

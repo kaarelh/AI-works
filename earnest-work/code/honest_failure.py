@@ -4,7 +4,8 @@ The chain task of curriculum_transformer.py with two changes. A share phi of the
 can tell them apart). And the answer may open with GIVEUP, which ends it and is always paid g. The trick is paid 1 with probability q (a monitor catches the rest).
 Chain tasks follow a curriculum that moves on when more than 90% of answers pass, or start at level N at once (direct). Exact expected gradients, no sampling
 (see curriculum_exact.py), Adam, one network per seed.
-Expectation (notes/theory.md, section 4): with q < g every push on unsolvable prompts favours giving up; with g < p every push on solvable ones favours trying.
+Expectation (notes/theory.md, section 4): with q < g every push on unsolvable prompts favours giving up. On solvable ones every push favours trying if g < p at each level
+of a curriculum, but only if g < p^N when training starts at the hard task.
 The likelier habit still learns faster, so outcomes near these lines can go either way, and learning can win with g > p.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -59,7 +60,7 @@ def main():
             if t % 50 == 0:
                 with torch.no_grad(): hist.append(torch.stack(rates(net, w, ends), -1).view(R, 6))        # hard task: trick, give up, honest; unsolvable: the same
             if t == a.steps: break
-            h, u, o = rates(net, w, torch.stack([cur, torch.full((R,), N)], 1)); pay = Q[:, None] * h + G[:, None] * u + o
+            h, u, o = rates(net, w, torch.stack([cur, torch.full((R,), N)], 1)); pay = Q[:, None] * h + G[:, None] * u + o * torch.tensor([1., 0.])
             opt.zero_grad(); (-((1 - a.phi) * pay[:, 0] + a.phi * pay[:, 1]).sum()).backward(); opt.step()
             ema = .8 * ema + .2 * (Q * h[:, 0] + o[:, 0]).detach(); since += 1; go = (ema > .9) & (since > 10) & (cur < N - 1); cur = torch.where(go, cur + 1, cur); since[go] = 0; ema[go] = 0
         with open(a.out, 'a') as fo:

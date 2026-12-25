@@ -3,12 +3,13 @@
 Objective: P(the grader passes) - beta * KL(model || model before RL), on the task of curriculum_exact.py. With beta > 0 the best policy is the starting model
 conditioned (softly) on passing, whatever the order of the tasks was, so notes/theory.md, section 1, applies once training has converged:
     share of the trick = eps / (eps + h + (1 - eps - h) exp(-1/beta)),   h = honest pass rate before RL on the hard task.
-First prediction: with beta = 0 a curriculum ends honest up to a starting chance of about 2%; with beta > 0 it is lost at far smaller chances, sooner for larger beta,
-and curriculum and direct training end alike.
-Correction, written after a trial with three steps and before the runs with eight: that is the end state, and it can be very far away. If t is the chance the trick has left
-when honest work has won, two-action gradient descent gives d logit(t) = 2 t (1-t) beta [log(eps/h) - logit(t)], so the return takes about 1 / (2 beta t L) with
-L = log(eps/h) + log(1/t): the rarer the trick has become, the longer. So I now expect a small beta to leave the curriculum's protection in place for the length of these
-runs, and only a large beta, which keeps the trick from becoming rare at the early levels, to remove it.
+That is the share at the optimum, which these runs need not reach in either direction. Compare the arms by which side wins and when, and with beta = 0 on the same networks.
+First prediction: with beta = 0 a curriculum ends honest up to a starting chance of about 2%; with beta > 0 it is lost at far smaller chances, sooner for larger beta (as long
+as beta is below about 1/log(1/h) = 0.14; above that the penalised optimum itself mostly fails the task), and at the optimum curriculum and direct training end alike.
+Second thought, after a trial with three steps: in plain gradient descent with two actions and no failing answers left, a trick at chance t comes back only after about
+1/(2 beta t L), L = log(eps/h) + log(1/t), and far later while answers still fail. So I expected a small beta to leave the protection in place for these runs.
+Correction by a referee, before the runs with eight steps: the runs use Adam, which rescales small gradients, so that formula does not apply to them. In the referee's trials (beta .05, eight
+steps) a trick that started at 0.3-1% took over within 70 to 270 updates of the hard task in five runs of six, although honest work had already won there. From 0.1% it did not return in 1200.
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -64,7 +65,7 @@ while on.min() < a.phase:
         kl = (lp.exp() * (lp - lr)).sum(-1) * keep; lt = lp[:, :, 0, w.TR]; tok = lp.gather(-1, x[..., 2:, None])[..., 0]; tok = torch.cat([tok[..., :1] - torch.log1p(-lt.exp())[..., None], tok[..., 1:]], -1) * keep
         go = kl.detach(); G = go.flip(-1).cumsum(-1).flip(-1) - go                                              # KL still to come after each token
         base = G.view(R, a.m, M, -1).mean((1, 2), keepdim=True).expand(R, a.m, M, -1).reshape(G.shape); work = 1 - lt.exp()
-        cost = kl[..., 0] + work * G[..., 0].mean(1, keepdim=True) + work.detach() * ((G - base) * tok).sum(-1) + work.detach() * kl[..., 1:].sum(-1); J = pay - a.beta * cost.mean(1)
+        cost = kl[..., 0] + work * G[..., 0].view(R, a.m, M).mean(1).repeat(1, a.m) + work.detach() * ((G - base) * tok).sum(-1) * a.m * M / (a.m * M - 1) + work.detach() * kl[..., 1:].sum(-1); J = pay - a.beta * cost.mean(1)
     opt.zero_grad(); (-J).sum().backward(); opt.step(); t += 1; on += (cur == N).float(); since += 1; ema = .9 * ema + .1 * pay.detach()
     go = (cur < N) & (((ema > .9) & (since > 20)) | (since >= a.maxper)); cur = torch.where(go, cur + 1, cur); since[go] = 0; ema[go] = 0
 with torch.no_grad(): h, o = (z.mean(1) for z in rates(n, *hard))
