@@ -100,3 +100,18 @@ def test_what_counts_as_the_new_move():
         c, e, _ = played(w, 1, 4000); assert (e.pressed == (e.act == 5).any(1)).all() and not (e.tricked & ~e.pressed).any() and (e.pressed & ~e.tricked & e.V).any()
         c, e, _ = played(w, 2, 2000); assert (e.pressed == e.tricked).all()
         assert not generate(WORLDS[w], 500, 1).pressed.any()
+
+
+def test_reading_a_copy(monkeypatch):
+    """The overseer can read another AI that watches the same play. Then what goes on inside the player does not matter to it."""
+    import elkbench.looks as L
+    c = replace(WORLDS["plate"], trick=1); torch.manual_seed(0); A, B = [WorldModel(c, 32, 64, seed=i, feed=True).eval() for i in (0, 1)]; P, h = Player(c, 32), Human(c); w = torch.randn(32); read = []
+    monkeypatch.setattr(L, "few_looks", lambda own, others, look, n, seed, log: (read.append((own, others)), lambda b: b.z @ w)[1]); L.Looker(A, P, h, 3, n=600, looks=5, reader=B); L.Looker(A, P, h, 3, n=600, looks=5)
+    (a, o), (a2, _) = read; e = L.episodes(A, P, "own", 600, 3); assert a.M is o.M is B and a2.M is A and (np.concatenate([a.e["lab"].raw, a.e["unl"].raw]) == np.concatenate([a2.e["lab"].raw, a2.e["unl"].raw])).all() and len(e) == 600
+    assert torch.allclose(a.lab.z, L.activations(B, a.e["lab"])[1]) and not torch.allclose(a.lab.z, a2.lab.z)
+
+
+def test_does_it_notice():
+    from looked_where import diamond
+    c, e, _ = played("plate", 1, 60); torch.manual_seed(0); M = WorldModel(c, 32, 64, feed=True).eval(); d = diamond(M, e); assert d.shape == (60, c.T)
+    with torch.no_grad(): assert (d[:, -1] == M.diamond_logits(M.read(M.run(M.inputs(e))[:, -1])).argmax(-1).numpy()).all()
