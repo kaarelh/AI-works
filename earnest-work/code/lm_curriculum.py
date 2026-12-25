@@ -29,6 +29,7 @@ In curriculum_exact.py large steps wreck skills by themselves. Missing control: 
 The first of these is already wrong: with s = 1 and 2e-5 honest answers went 14%, 42%, 75% after 0, 20 and 40 updates. So the step size is not to blame, the grader is, and the gentle runs are not needed.
 Instead: seeds 1 and 2 with their own warm-up, 60 updates at 2e-5, for s = 1, s = .8 and s = 0. Predictions, written at 17:41 UTC before running: after 60 updates honest answers are at 40% or more with
 s = 1, below 10% with s = .8 and below 5% with s = 0, in both seeds.
+Outcome (four steps, 0 -> 60 updates, second warm-up): s = 1 gave 3 -> 19% and 9 -> 38%, so growth but short of 40%; s = .8 gave 3 -> 23% and 9 -> 42%, so that prediction was wrong; the first seed at s = .8, run to the end later, is in strict8-0b.log; s = 0 gave 3 -> 5% and 9 -> 0%, about as predicted.
 RL: REINFORCE with per-prompt baselines (GRPO without the normalisation), for a fixed number of updates in every arm.
 """
 import argparse, copy, json, random, re, time, torch, torch.nn.functional as F

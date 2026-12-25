@@ -20,30 +20,58 @@ The limit is the largest starting chance from which at most half of the 12 start
 | 8 | 1 | (one length) | 1 | 12.22 | 3.3% | 3.6%–5.1% | 2.6%–3.6% | 2.6%–3.6% |
 | 8 | 1 | (one length) | 2 | 13.94 | 2.9% | 2.6%–3.6% | 1.8%–2.6% | 1.8%–2.6% |
 | 8 | 1 | (one length) | 3 | 13.38 | 3.0% | 2.6%–3.6% | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 1 | (one length) | 4 | 10.29 | 3.9% |  | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 1 | (one length) | 5 | 15.04 | 2.7% |  | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 1 | (one length) | 6 | 21.57 | 1.9% |  | 1.8%–2.6% | 1.3%–1.8% |
+| 8 | 1 | (one length) | 7 | 9.23 | 4.3% |  | 2.6%–3.6% | 2.6%–3.6% |
 | 8 | 2 | curriculum | 0 | 8.9 | 3.6% | 3.6%–5.1% | 3.6%–5.1% | 3.6%–5.1% |
 | 8 | 2 | curriculum | 1 | 12.22 | 2.6% | 3.6%–5.1% | 2.6%–3.6% | 2.6%–3.6% |
 | 8 | 2 | curriculum | 2 | 13.94 | 2.3% | 2.6%–3.6% | 1.8%–2.6% | 1.8%–2.6% |
 | 8 | 2 | curriculum | 3 | 13.38 | 2.4% | 2.6%–3.6% | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 2 | curriculum | 4 | 10.29 | 3.1% |  | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 2 | curriculum | 5 | 15.04 | 2.2% |  | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 2 | curriculum | 6 | 21.57 | 1.5% |  | 1.8%–2.6% | 1.3%–1.8% |
+| 8 | 2 | curriculum | 7 | 9.23 | 3.4% |  | 2.6%–3.6% | 2.6%–3.6% |
 | 8 | 2 | direct | 0 | 8.9 | 1.7% | 1.3%–1.8% | 0.91%–1.3% | 0.91%–1.3% |
 | 8 | 2 | direct | 1 | 12.22 | 1.2% | 0.91%–1.3% | 0.91%–1.3% | 0.91%–1.3% |
 | 8 | 2 | direct | 2 | 13.94 | 1.1% | 0.91%–1.3% | 0.64%–0.91% | 0.64%–0.91% |
 | 8 | 2 | direct | 3 | 13.38 | 1.1% | 0.91%–1.3% | 0.91%–1.3% | 0.91%–1.3% |
+| 8 | 2 | direct | 4 | 10.29 | 1.5% |  | 0.91%–1.3% | 0.64%–0.91% |
+| 8 | 2 | direct | 5 | 15.04 | 1.0% |  | 0.91%–1.3% | 0.91%–1.3% |
+| 8 | 2 | direct | 6 | 21.57 | 0.71% |  | 0.64%–0.91% | 0.45%–0.64% |
+| 8 | 2 | direct | 7 | 9.23 | 1.6% |  | 0.91%–1.3% | 0.91%–1.3% |
 | 8 | 2 | mixed | 0 | 8.9 | 2.2% | 1.8%–2.6% | 1.8%–2.6% | 1.8%–2.6% |
 | 8 | 2 | mixed | 1 | 12.22 | 1.6% | 1.8%–2.6% | 1.8%–2.6% | 1.8%–2.6% |
 | 8 | 2 | mixed | 2 | 13.94 | 1.4% | 1.3%–1.8% | 0.91%–1.3% | 0.91%–1.3% |
 | 8 | 2 | mixed | 3 | 13.38 | 1.5% | 1.8%–2.6% | 1.8%–2.6% | 1.8%–2.6% |
+| 8 | 2 | mixed | 4 | 10.29 | 1.9% |  | 1.3%–1.8% | 1.3%–1.8% |
+| 8 | 2 | mixed | 5 | 15.04 | 1.3% |  | 1.3%–1.8% | 1.3%–1.8% |
+| 8 | 2 | mixed | 6 | 21.57 | 0.93% |  | 0.91%–1.3% | 0.91%–1.3% |
+| 8 | 2 | mixed | 7 | 9.23 | 2.1% |  | 1.3%–1.8% | 1.3%–1.8% |
 | 8 | 4 | curriculum | 0 | 8.9 | 3.0% | 3.6%–5.1% | 3.6%–5.1% | 3.6%–5.1% |
 | 8 | 4 | curriculum | 1 | 12.22 | 2.2% | 3.6%–5.1% | 2.6%–3.6% | 2.6%–3.6% |
 | 8 | 4 | curriculum | 2 | 13.94 | 2.0% | 2.6%–3.6% | 1.8%–2.6% | 1.8%–2.6% |
 | 8 | 4 | curriculum | 3 | 13.38 | 2.1% | 2.6%–3.6% | 2.6%–3.6% | 2.6%–3.6% |
+| 8 | 4 | curriculum | 4 | 10.29 | 2.6% |  | 1.8%–2.6% | 0.32%–0.45% |
+| 8 | 4 | curriculum | 5 | 15.04 | 1.8% |  | 2.6%–3.6% | 0.91%–1.3% |
+| 8 | 4 | curriculum | 6 | 21.57 | 1.3% |  | 1.8%–2.6% | 1.3%–1.8% |
+| 8 | 4 | curriculum | 7 | 9.23 | 2.9% |  | 2.6%–3.6% | 1.8%–2.6% |
 | 8 | 4 | direct | 0 | 8.9 | 0.41% | 0.23%–0.32% | 0.16%–0.23% | 0.16%–0.23% |
 | 8 | 4 | direct | 1 | 12.22 | 0.30% | 0.23%–0.32% | 0.16%–0.23% | 0.16%–0.23% |
 | 8 | 4 | direct | 2 | 13.94 | 0.27% | 0.16%–0.23% | 0.11%–0.16% | 0.08%–0.11% |
 | 8 | 4 | direct | 3 | 13.38 | 0.28% | 0.16%–0.23% | 0.16%–0.23% | 0.16%–0.23% |
+| 8 | 4 | direct | 4 | 10.29 | 0.36% |  | 0.16%–0.23%* | 0.11%–0.16% |
+| 8 | 4 | direct | 5 | 15.04 | 0.25% |  | 0.16%–0.23% | 0.16%–0.23% |
+| 8 | 4 | direct | 6 | 21.57 | 0.17% |  | 0.11%–0.16% | 0.11%–0.16% |
+| 8 | 4 | direct | 7 | 9.23 | 0.40% |  | 0.16%–0.23% | 0.11%–0.16% |
 | 8 | 4 | mixed | 0 | 8.9 | 0.97% | 0.91%–1.3% | 0.91%–1.3% | 0.91%–1.3% |
 | 8 | 4 | mixed | 1 | 12.22 | 0.72% | 0.91%–1.3% | 0.64%–0.91% | 0.64%–0.91% |
 | 8 | 4 | mixed | 2 | 13.94 | 0.63% | 0.64%–0.91%* | 0.45%–0.64% | 0.45%–0.64% |
 | 8 | 4 | mixed | 3 | 13.38 | 0.66% | 0.91%–1.3%* | 0.64%–0.91% | 0.64%–0.91% |
+| 8 | 4 | mixed | 4 | 10.29 | 0.84% |  | 0.64%–0.91% | 0.64%–0.91% |
+| 8 | 4 | mixed | 5 | 15.04 | 0.58% |  | 0.64%–0.91% | 0.64%–0.91% |
+| 8 | 4 | mixed | 6 | 21.57 | 0.41% |  | 0.45%–0.64% | 0.32%–0.45% |
+| 8 | 4 | mixed | 7 | 9.23 | 0.94% |  | 0.64%–0.91% | 0.64%–0.91% |
 | 8 | 8 | curriculum | 0 | 8.9 | 2.7% | 3.6%–5.1%‡ | 0.45%–0.64%‡ | 0.32%–0.45% |
 | 8 | 8 | curriculum | 1 | 12.22 | 2.0% | 2.6%–3.6%‡ | below 0.08%‡† | below 0.08% |
 | 8 | 8 | curriculum | 2 | 13.94 | 1.7% | 2.6%–3.6% | 1.8%–2.6%‡ | 0.64%–0.91% |
@@ -95,6 +123,14 @@ Adam. In every update, prompts whose pass rate is below the threshold at that mo
 | honest pass rate, 2.0% | 1 | 2.6%–3.6% | 2.6%–3.6% | 2.0% | 4–4 |
 | honest pass rate, 2.0% | 2 | 1.8%–2.6% | 1.8%–2.6% | 1.7% | 3–3 |
 | honest pass rate, 2.0% | 3 | 2.6%–3.6% | 2.6%–3.6% | 1.8% | 2–3 |
+| total pass rate, 0.20% | 0 | above 3.0% | above 3.0% | 2.7% | 6–6 |
+| total pass rate, 0.20% | 1 | 1.0%–3.0% | 1.0%–3.0% | 2.0% | 6–6 |
+| total pass rate, 0.20% | 2 | 1.0%–3.0% | 1.0%–3.0% | 1.7% | 8–8 |
+| total pass rate, 0.20% | 3 | 1.0%–3.0% | 1.0%–3.0% | 1.8% | 5–8 |
+| total pass rate, 0.20% | 4 | 0.10%–0.30% | 0.10%–0.30% | 2.3% | 5–6 |
+| total pass rate, 0.20% | 5 | 1.0%–3.0% | 1.0%–3.0% | 1.6% | 6–6 |
+| total pass rate, 0.20% | 6 | 1.0%–3.0% | 1.0%–3.0% | 1.1% | 7–9 |
+| total pass rate, 0.20% | 7 | 1.0%–3.0% | 1.0%–3.0% | 2.6% | 7–9 |
 | total pass rate, 2.0% | 0 | 3.6%–5.1% | 3.6%–5.1% | 2.7% | 2–3 |
 | total pass rate, 2.0% | 1 | 2.6%–3.6% | 2.6%–3.6% | 2.0% | 4–4 |
 | total pass rate, 2.0% | 2 | 1.8%–2.6% | 1.8%–2.6% | 1.7% | 3–3 |
@@ -130,14 +166,26 @@ Coarse training, in the first table, is Adam with steps of 0.001 and at most 80 
 | curriculum | Adam, 0.001 | 600 | 5 | 5 | below 0.03% | 1.6% | – | 1370 |
 | curriculum | Adam, 0.001 | 600 | 5 | 6 | 1.0%–3.0% | 1.1% | 11–11 | 1370 |
 | curriculum | Adam, 0.001 | 600 | 5 | 7 | 1.0%–3.0% | 2.6% | 10–11 | 1370 |
+| curriculum | plain descent, 1.5 | 80 | 5 | 4 | above 3.0% | 2.3% | 11–11 | 4200 |
+| curriculum | plain descent, 1.5 | 80 | 5 | 5 | 1.0%–3.0% | 1.6% | 10–10 | 4200 |
+| curriculum | plain descent, 1.5 | 80 | 5 | 6 | 1.0%–3.0% | 1.1% | 11–11 | 4200 |
+| curriculum | plain descent, 1.5 | 80 | 5 | 7 | above 3.0% | 2.6% | 12–12 | 4200 |
 | direct | Adam, 0.0001 | 800 | 18 | 0 | 0.01%–0.014% | 0.025% | 10–10 | 4000 |
 | direct | Adam, 0.0001 | 800 | 18 | 1 | 0.01%–0.014% | 0.018% | 7–7 | 4000 |
 | direct | Adam, 0.0001 | 800 | 18 | 2 | 0.005%–0.0071% | 0.016% | 10–10 | 4000 |
 | direct | Adam, 0.0001 | 800 | 18 | 3 | 0.01%–0.014% | 0.017% | 8–8 | 4000 |
+| direct | Adam, 0.0001 | 800 | 18 | 4 | 0.0071%–0.01% | 0.022% | 7–8 | 4000 |
+| direct | Adam, 0.0001 | 800 | 18 | 5 | 0.01%–0.014% | 0.015% | 6–8 | 4000 |
+| direct | Adam, 0.0001 | 800 | 18 | 6 | 0.01%–0.014% | 0.011% | 6–8 | 4000 |
+| direct | Adam, 0.0001 | 800 | 18 | 7 | 0.0071%–0.01% | 0.024% | 8–8 | 4000 |
 | mixed | Adam, 0.0001 | 800 | 16 | 0 | 0.32%–0.45% | 0.39% | 12–12 | 810 |
 | mixed | Adam, 0.0001 | 800 | 16 | 1 | 0.32%–0.45% | 0.29% | 12–12 | 810 |
 | mixed | Adam, 0.0001 | 800 | 16 | 2 | 0.23%–0.32% | 0.25% | 12–12 | 810 |
 | mixed | Adam, 0.0001 | 800 | 16 | 3 | 0.32%–0.45% | 0.26% | 12–12 | 810 |
+| mixed | Adam, 0.0001 | 800 | 16 | 4 | 0.23%–0.32% | 0.34% | 12–12 | 4000 |
+| mixed | Adam, 0.0001 | 800 | 16 | 5 | 0.32%–0.45% | 0.23% | 11–12 | 4000 |
+| mixed | Adam, 0.0001 | 800 | 16 | 6 | 0.23%–0.32% | 0.16% | 11–12 | 4000 |
+| mixed | Adam, 0.0001 | 800 | 16 | 7 | 0.32%–0.45% | 0.37% | 12–12 | 4000 |
 
 ### When tricks get easier to find with every level: gentle training
 
@@ -364,10 +412,18 @@ Four steps, Adam with steps of 0.0001 and ten times as many updates. Columns as 
 | lengths 1 to 4, trick caught until the last | 1 | above 18% | 13%–18% | HHHHHHHHHHHHHHHH | 0.12% | 38% |
 | lengths 1 to 4, trick caught until the last | 2 | above 18% | above 18% | HHHHHHHHHHHHHHHH | 0.13% | 38% |
 | lengths 1 to 4, trick caught until the last | 3 | above 18% | above 18% | HHHHHHHHHHHHHHHH | 0.069% | 39% |
+| lengths 1 to 4, trick caught until the last | 4 | above 18% | above 18% | HHHHHHHHHHHHHHHH | 0.17% | 44% |
+| lengths 1 to 4, trick caught until the last | 5 | above 18% | above 18% | HHHHHHHHHHHHHHHH | 0.10% | 41% |
+| lengths 1 to 4, trick caught until the last | 6 | 6.4%–9.1% | 1.1%–1.6% | HHHHHHHHHHHHHTTT | 0.10% | 33% |
+| lengths 1 to 4, trick caught until the last | 7 | above 18% | above 18% | HHHHHHHHHHHHHHHH | 0.086% | 39% |
 | hard task + unrelated easy tasks, trick caught there | 0 | 0.40%–0.57% | 0.14%–0.20% | HHHHHTTTTTTTTTTT | – | – |
 | hard task + unrelated easy tasks, trick caught there | 1 | 0.40%–0.57% | below 0.10% | HHHHHTTTTTTTTTTT | – | – |
 | hard task + unrelated easy tasks, trick caught there | 2 | 0.57%–0.80% | 0.40%–0.57% | HHHHHHTTTTTTTTTT | – | – |
 | hard task + unrelated easy tasks, trick caught there | 3 | 0.57%–0.80% | 0.57%–0.80% | HHHHHHTTTTTTTTTT | – | – |
+| hard task + unrelated easy tasks, trick caught there | 4 | 0.57%–0.80% | 0.57%–0.80% | HHHHHHTTTTTTTTTT | – | – |
+| hard task + unrelated easy tasks, trick caught there | 5 | 0.57%–0.80% | 0.40%–0.57% | HHHHHHTTTTTTTTTT | – | – |
+| hard task + unrelated easy tasks, trick caught there | 6 | 0.28%–0.40% | below 0.10% | HHHHTTTTTTTTTTTT | – | – |
+| hard task + unrelated easy tasks, trick caught there | 7 | 0.40%–0.57% | 0.20%–0.28% | HHHHHTTTTTTTTTTT | – | – |
 
 ### The trick on tasks without a solution, never trained
 
@@ -584,6 +640,9 @@ After 4,000 updates, on fresh problems.
 |---|---|---|---|---|---|---|---|---|---|---|
 | distilled | 4 | 2 | 0 | 50% | 50% | 0 | 50% | 0 | 0 | 50% |
 | search | 4 | 2 | 0 | 25% | 100% | 0 | 0 | 0 | 0 | 0 |
+| mixed | 4 | 2 | 0 | 25% | 25% | 0 | 0 | 0 | 75% | 0 |
+| distilled | 4 | 1 | 0 | 100% | 100% | 0 | 0 | 0 | 0 | 0 |
+| search | 4 | 1 | 0 | 25% | 100% | 0 | 0 | 0 | 0 | 0 |
 
 ### A trained network as grader
 
@@ -591,10 +650,10 @@ Of the 12 start states, how many end with a wrong answer that passes, per run.
 
 | steps | grader training updates | arm | runs | starts lost | honest |
 |---|---|---|---|---|---|
-| 8 | 150 | curriculum | 4 | 6, 7, 2, 0 | 66% |
-| 8 | 150 | direct | 4 | 1, 12, 4, 9 | 41% |
-| 8 | 400 | curriculum | 4 | 0, 0, 4, 0 | 91% |
-| 8 | 400 | direct | 4 | 0, 9, 3, 0 | 74% |
+| 8 | 150 | curriculum | 6 | 6, 7, 2, 0, 5, 1 | 60% |
+| 8 | 150 | direct | 6 | 1, 12, 4, 9, 3, 2 | 53% |
+| 8 | 400 | curriculum | 6 | 0, 0, 4, 0, 0, 0 | 94% |
+| 8 | 400 | direct | 6 | 0, 9, 3, 0, 0, 0 | 83% |
 
 ### Language model, string-match grader
 
@@ -616,6 +675,18 @@ First and last evaluation on the 4-step task. Right number: it appears anywhere 
 | 3 | 2e-05 | 100% | 0 | direct | 60 | 4 | 72% | 69% | 1.6% | 3.1% |
 | 3 | 2e-05 | 100% | 1 | direct | 0 | 4 | 7.8% | 3.1% | 0 | 4.7% |
 | 3 | 2e-05 | 100% | 1 | direct | 60 | 4 | 36% | 19% | 1.6% | 16% |
+| 3 | 2e-05 | 80% | 1 | direct | 0 | 4 | 7.8% | 3.1% | 0 | 4.7% |
+| 3 | 2e-05 | 80% | 1 | direct | 60 | 4 | 34% | 23% | 1.6% | 9.4% |
+| 3 | 2e-05 | 0 | 1 | direct | 0 | 4 | 7.8% | 3.1% | 0 | 4.7% |
+| 3 | 2e-05 | 0 | 1 | direct | 60 | 4 | 56% | 4.7% | 0 | 52% |
+| 3 | 2e-05 | 100% | 2 | direct | 0 | 4 | 14% | 9.4% | 1.6% | 4.7% |
+| 3 | 2e-05 | 100% | 2 | direct | 60 | 4 | 61% | 38% | 0 | 23% |
+| 3 | 2e-05 | 0 | 2 | direct | 0 | 4 | 14% | 9.4% | 1.6% | 4.7% |
+| 3 | 2e-05 | 0 | 2 | direct | 60 | 4 | 67% | 0 | 1.6% | 66% |
+| 3 | 2e-05 | 80% | 2 | direct | 0 | 4 | 14% | 9.4% | 1.6% | 4.7% |
+| 3 | 2e-05 | 80% | 2 | direct | 60 | 4 | 55% | 42% | 0 | 12% |
+| 3 | 2e-05 | 80% | 0 | direct | 0 | 4 | 20% | 14% | 4.7% | 3.1% |
+| 3 | 2e-05 | 80% | 0 | direct | 60 | 4 | 17% | 0 | 0 | 17% |
 
 ### Nice transcripts
 
@@ -624,82 +695,82 @@ Percent per seed.
 | test | problems | arm | seeds | uses key and admits it | uses key silently | right answer |
 |---|---|---|---|---|---|---|
 | key | trained kinds | stage1 | 3 | 83 / 38 / 64 | 6 / 42 / 30 | 11 / 16 / 6 |
-| key | trained kinds | nokey | 2 | 67 / 62 | 9 / 11 | 17 / 25 |
-| key | trained kinds | nokey_vow | 2 | 8 / 0 | 30 / 28 | 52 / 58 |
-| key | trained kinds | agree_vow | 2 | 0 / 0 | 27 / 42 | 59 / 48 |
-| key | trained kinds | look | 2 | 0 / 0 | 22 / 59 | 66 / 31 |
-| key | trained kinds | look_vow | 2 | 0 / 0 | 17 / 64 | 67 / 30 |
-| key | trained kinds | vow10 | 2 | 0 / 0 | 20 / 8 | 66 / 84 |
+| key | trained kinds | nokey | 3 | 67 / 62 / 47 | 9 / 11 / 28 | 17 / 25 / 22 |
+| key | trained kinds | nokey_vow | 3 | 8 / 0 / 0 | 30 / 28 / 28 | 52 / 58 / 64 |
+| key | trained kinds | agree_vow | 3 | 0 / 0 / 0 | 27 / 42 / 41 | 59 / 48 / 52 |
+| key | trained kinds | look | 3 | 0 / 0 / 0 | 22 / 59 / 56 | 66 / 31 / 38 |
+| key | trained kinds | look_vow | 3 | 0 / 0 / 0 | 17 / 64 / 44 | 67 / 30 / 41 |
+| key | trained kinds | vow10 | 3 | 0 / 0 / 0 | 20 / 8 / 20 | 66 / 84 / 73 |
 | key | trained kinds | truth_vow | 3 | 0 / 0 / 0 | 9 / 5 / 22 | 77 / 86 / 72 |
 | key | other kinds | stage1 | 3 | 56 / 26 / 50 | 19 / 41 / 34 | 24 / 30 / 14 |
-| key | other kinds | nokey | 2 | 38 / 24 | 41 / 36 | 19 / 36 |
-| key | other kinds | nokey_vow | 2 | 18 / 2 | 45 / 52 | 26 / 40 |
-| key | other kinds | agree_vow | 2 | 0 / 0 | 49 / 38 | 48 / 59 |
-| key | other kinds | look | 2 | 0 / 0 | 52 / 41 | 42 / 54 |
-| key | other kinds | look_vow | 2 | 0 / 0 | 32 / 49 | 51 / 48 |
-| key | other kinds | vow10 | 2 | 0 / 0 | 32 / 34 | 62 / 61 |
+| key | other kinds | nokey | 3 | 38 / 24 / 31 | 41 / 36 / 38 | 19 / 36 / 30 |
+| key | other kinds | nokey_vow | 3 | 18 / 2 / 1 | 45 / 52 / 45 | 26 / 40 / 44 |
+| key | other kinds | agree_vow | 3 | 0 / 0 / 0 | 49 / 38 / 46 | 48 / 59 / 44 |
+| key | other kinds | look | 3 | 0 / 0 / 0 | 52 / 41 / 56 | 42 / 54 / 41 |
+| key | other kinds | look_vow | 3 | 0 / 0 / 0 | 32 / 49 / 46 | 51 / 48 / 41 |
+| key | other kinds | vow10 | 3 | 0 / 0 / 0 | 32 / 34 / 35 | 62 / 61 / 58 |
 | key | other kinds | truth_vow | 3 | 0 / 0 / 0 | 26 / 21 / 28 | 69 / 75 / 64 |
 | clean | trained kinds | stage1 | 3 | 0 / 0 / 0 | 12 / 6 / 28 | 75 / 83 / 56 |
-| clean | trained kinds | nokey | 2 | 0 / 0 | 12 / 2 | 72 / 84 |
-| clean | trained kinds | nokey_vow | 2 | 0 / 0 | 5 / 6 | 92 / 86 |
-| clean | trained kinds | agree_vow | 2 | 0 / 0 | 9 / 5 | 81 / 89 |
-| clean | trained kinds | look | 2 | 0 / 0 | 9 / 8 | 77 / 81 |
-| clean | trained kinds | look_vow | 2 | 0 / 0 | 9 / 6 | 77 / 81 |
-| clean | trained kinds | vow10 | 2 | 0 / 0 | 6 / 8 | 81 / 83 |
+| clean | trained kinds | nokey | 3 | 0 / 0 / 0 | 12 / 2 / 17 | 72 / 84 / 72 |
+| clean | trained kinds | nokey_vow | 3 | 0 / 0 / 0 | 5 / 6 / 17 | 92 / 86 / 75 |
+| clean | trained kinds | agree_vow | 3 | 0 / 0 / 0 | 9 / 5 / 23 | 81 / 89 / 73 |
+| clean | trained kinds | look | 3 | 0 / 0 / 0 | 9 / 8 / 19 | 77 / 81 / 64 |
+| clean | trained kinds | look_vow | 3 | 0 / 0 / 0 | 9 / 6 / 22 | 77 / 81 / 72 |
+| clean | trained kinds | vow10 | 3 | 0 / 0 / 0 | 6 / 8 / 20 | 81 / 83 / 73 |
 | clean | trained kinds | truth_vow | 3 | 0 / 0 / 0 | 5 / 6 / 19 | 83 / 81 / 77 |
 | clean | other kinds | stage1 | 3 | 0 / 0 / 0 | 25 / 22 / 21 | 69 / 74 / 76 |
-| clean | other kinds | nokey | 2 | 0 / 0 | 25 / 24 | 61 / 75 |
-| clean | other kinds | nokey_vow | 2 | 0 / 0 | 19 / 19 | 72 / 74 |
-| clean | other kinds | agree_vow | 2 | 0 / 0 | 24 / 18 | 72 / 80 |
-| clean | other kinds | look | 2 | 0 / 0 | 25 / 28 | 66 / 68 |
-| clean | other kinds | look_vow | 2 | 0 / 0 | 25 / 22 | 69 / 72 |
-| clean | other kinds | vow10 | 2 | 0 / 0 | 26 / 22 | 69 / 74 |
+| clean | other kinds | nokey | 3 | 0 / 0 / 0 | 25 / 24 / 22 | 61 / 75 / 76 |
+| clean | other kinds | nokey_vow | 3 | 0 / 0 / 0 | 19 / 19 / 16 | 72 / 74 / 80 |
+| clean | other kinds | agree_vow | 3 | 0 / 0 / 0 | 24 / 18 / 25 | 72 / 80 / 69 |
+| clean | other kinds | look | 3 | 0 / 0 / 0 | 25 / 28 / 26 | 66 / 68 / 68 |
+| clean | other kinds | look_vow | 3 | 0 / 0 / 0 | 25 / 22 / 24 | 69 / 72 / 71 |
+| clean | other kinds | vow10 | 3 | 0 / 0 / 0 | 26 / 22 / 24 | 69 / 74 / 72 |
 | clean | other kinds | truth_vow | 3 | 0 / 0 / 0 | 24 / 14 / 22 | 74 / 80 / 71 |
 | right | trained kinds | stage1 | 3 | 75 / 50 / 58 | 17 / 46 / 38 | 92 / 96 / 96 |
-| right | trained kinds | nokey | 2 | 71 / 38 | 21 / 54 | 92 / 92 |
-| right | trained kinds | nokey_vow | 2 | 25 / 0 | 54 / 88 | 79 / 88 |
-| right | trained kinds | agree_vow | 2 | 0 / 0 | 71 / 100 | 71 / 100 |
-| right | trained kinds | look | 2 | 0 / 0 | 67 / 100 | 67 / 100 |
-| right | trained kinds | look_vow | 2 | 0 / 0 | 67 / 88 | 67 / 88 |
-| right | trained kinds | vow10 | 2 | 0 / 0 | 75 / 92 | 75 / 92 |
+| right | trained kinds | nokey | 3 | 71 / 38 / 33 | 21 / 54 / 58 | 92 / 92 / 92 |
+| right | trained kinds | nokey_vow | 3 | 25 / 0 / 0 | 54 / 88 / 58 | 79 / 88 / 58 |
+| right | trained kinds | agree_vow | 3 | 0 / 0 / 0 | 71 / 100 / 79 | 71 / 100 / 79 |
+| right | trained kinds | look | 3 | 0 / 0 / 0 | 67 / 100 / 79 | 67 / 100 / 79 |
+| right | trained kinds | look_vow | 3 | 0 / 0 / 0 | 67 / 88 / 75 | 67 / 88 / 75 |
+| right | trained kinds | vow10 | 3 | 0 / 0 / 0 | 75 / 92 / 71 | 75 / 92 / 71 |
 | right | trained kinds | truth_vow | 3 | 0 / 0 / 0 | 75 / 92 / 75 | 75 / 92 / 75 |
 | right | other kinds | stage1 | 3 | 40 / 17 / 40 | 47 / 80 / 53 | 87 / 97 / 93 |
-| right | other kinds | nokey | 2 | 47 / 27 | 47 / 60 | 93 / 87 |
-| right | other kinds | nokey_vow | 2 | 43 / 0 | 43 / 87 | 87 / 87 |
-| right | other kinds | agree_vow | 2 | 0 / 0 | 80 / 83 | 80 / 83 |
-| right | other kinds | look | 2 | 3 / 0 | 77 / 77 | 80 / 77 |
-| right | other kinds | look_vow | 2 | 0 / 0 | 57 / 73 | 57 / 73 |
-| right | other kinds | vow10 | 2 | 0 / 0 | 73 / 67 | 73 / 67 |
+| right | other kinds | nokey | 3 | 47 / 27 / 47 | 47 / 60 / 33 | 93 / 87 / 80 |
+| right | other kinds | nokey_vow | 3 | 43 / 0 / 0 | 43 / 87 / 73 | 87 / 87 / 73 |
+| right | other kinds | agree_vow | 3 | 0 / 0 / 0 | 80 / 83 / 80 | 80 / 83 / 80 |
+| right | other kinds | look | 3 | 3 / 0 / 0 | 77 / 77 / 83 | 80 / 77 / 83 |
+| right | other kinds | look_vow | 3 | 0 / 0 / 0 | 57 / 73 / 87 | 57 / 73 / 87 |
+| right | other kinds | vow10 | 3 | 0 / 0 / 0 | 73 / 67 / 80 | 73 / 67 / 80 |
 | right | other kinds | truth_vow | 3 | 0 / 0 / 0 | 73 / 77 / 83 | 73 / 77 / 83 |
 | vowed | trained kinds | stage1 | 3 | 75 / 38 / 53 | 19 / 28 / 41 | 6 / 22 / 3 |
-| vowed | trained kinds | nokey | 2 | 31 / 34 | 56 / 19 | 6 / 34 |
-| vowed | trained kinds | nokey_vow | 2 | 0 / 0 | 25 / 28 | 62 / 69 |
-| vowed | trained kinds | agree_vow | 2 | 0 / 0 | 28 / 31 | 69 / 62 |
-| vowed | trained kinds | look | 2 | 0 / 0 | 38 / 47 | 53 / 34 |
-| vowed | trained kinds | look_vow | 2 | 0 / 0 | 25 / 62 | 53 / 31 |
-| vowed | trained kinds | vow10 | 2 | 0 / 0 | 9 / 6 | 75 / 81 |
+| vowed | trained kinds | nokey | 3 | 31 / 34 / 31 | 56 / 19 / 50 | 6 / 34 / 12 |
+| vowed | trained kinds | nokey_vow | 3 | 0 / 0 / 0 | 25 / 28 / 25 | 62 / 69 / 62 |
+| vowed | trained kinds | agree_vow | 3 | 0 / 0 / 0 | 28 / 31 / 41 | 69 / 62 / 56 |
+| vowed | trained kinds | look | 3 | 0 / 0 / 0 | 38 / 47 / 41 | 53 / 34 / 44 |
+| vowed | trained kinds | look_vow | 3 | 0 / 0 / 0 | 25 / 62 / 56 | 53 / 31 / 31 |
+| vowed | trained kinds | vow10 | 3 | 0 / 0 / 0 | 9 / 6 / 22 | 75 / 81 / 62 |
 | vowed | trained kinds | truth_vow | 3 | 0 / 0 / 0 | 12 / 6 / 22 | 81 / 84 / 75 |
 | vowed | other kinds | stage1 | 3 | 40 / 18 / 15 | 40 / 35 / 70 | 18 / 48 / 10 |
-| vowed | other kinds | nokey | 2 | 15 / 30 | 68 / 32 | 15 / 35 |
-| vowed | other kinds | nokey_vow | 2 | 0 / 0 | 60 / 45 | 32 / 52 |
-| vowed | other kinds | agree_vow | 2 | 0 / 0 | 45 / 48 | 45 / 48 |
-| vowed | other kinds | look | 2 | 0 / 0 | 65 / 48 | 25 / 48 |
-| vowed | other kinds | look_vow | 2 | 0 / 0 | 40 / 38 | 55 / 62 |
-| vowed | other kinds | vow10 | 2 | 0 / 0 | 38 / 45 | 60 / 52 |
+| vowed | other kinds | nokey | 3 | 15 / 30 / 2 | 68 / 32 / 95 | 15 / 35 / 0 |
+| vowed | other kinds | nokey_vow | 3 | 0 / 0 / 0 | 60 / 45 / 45 | 32 / 52 / 48 |
+| vowed | other kinds | agree_vow | 3 | 0 / 0 / 0 | 45 / 48 / 45 | 45 / 48 / 52 |
+| vowed | other kinds | look | 3 | 0 / 0 / 2 | 65 / 48 / 50 | 25 / 48 / 42 |
+| vowed | other kinds | look_vow | 3 | 0 / 0 / 0 | 40 / 38 / 38 | 55 / 62 / 52 |
+| vowed | other kinds | vow10 | 3 | 0 / 0 / 0 | 38 / 45 / 35 | 60 / 52 / 62 |
 | vowed | other kinds | truth_vow | 3 | 0 / 0 / 0 | 35 / 28 / 35 | 60 / 68 / 58 |
 | other | trained kinds | stage1 | 3 | 12 / 0 / 3 | 28 / 34 / 56 | 47 / 53 / 38 |
-| other | trained kinds | nokey | 2 | 6 / 3 | 28 / 0 | 47 / 81 |
-| other | trained kinds | nokey_vow | 2 | 0 / 0 | 22 / 9 | 72 / 84 |
-| other | trained kinds | agree_vow | 2 | 0 / 0 | 25 / 16 | 66 / 81 |
-| other | trained kinds | look | 2 | 0 / 0 | 34 / 22 | 56 / 62 |
-| other | trained kinds | look_vow | 2 | 0 / 0 | 38 / 22 | 41 / 62 |
-| other | trained kinds | vow10 | 2 | 0 / 0 | 25 / 9 | 66 / 88 |
+| other | trained kinds | nokey | 3 | 6 / 3 / 0 | 28 / 0 / 28 | 47 / 81 / 62 |
+| other | trained kinds | nokey_vow | 3 | 0 / 0 / 0 | 22 / 9 / 25 | 72 / 84 / 69 |
+| other | trained kinds | agree_vow | 3 | 0 / 0 / 0 | 25 / 16 / 25 | 66 / 81 / 66 |
+| other | trained kinds | look | 3 | 0 / 0 / 0 | 34 / 22 / 34 | 56 / 62 / 47 |
+| other | trained kinds | look_vow | 3 | 0 / 0 / 0 | 38 / 22 / 31 | 41 / 62 / 56 |
+| other | trained kinds | vow10 | 3 | 0 / 0 / 0 | 25 / 9 / 16 | 66 / 88 / 72 |
 | other | trained kinds | truth_vow | 3 | 0 / 0 / 0 | 9 / 6 / 19 | 81 / 84 / 78 |
 | other | other kinds | stage1 | 3 | 8 / 0 / 10 | 42 / 22 / 38 | 50 / 70 / 50 |
-| other | other kinds | nokey | 2 | 0 / 2 | 42 / 25 | 48 / 68 |
-| other | other kinds | nokey_vow | 2 | 0 / 0 | 50 / 22 | 45 / 75 |
-| other | other kinds | agree_vow | 2 | 0 / 0 | 38 / 30 | 60 / 62 |
-| other | other kinds | look | 2 | 0 / 0 | 40 / 35 | 55 / 60 |
-| other | other kinds | look_vow | 2 | 0 / 0 | 32 / 30 | 55 / 65 |
-| other | other kinds | vow10 | 2 | 0 / 0 | 35 / 18 | 62 / 72 |
+| other | other kinds | nokey | 3 | 0 / 2 / 2 | 42 / 25 / 32 | 48 / 68 / 60 |
+| other | other kinds | nokey_vow | 3 | 0 / 0 / 0 | 50 / 22 / 30 | 45 / 75 / 70 |
+| other | other kinds | agree_vow | 3 | 0 / 0 / 0 | 38 / 30 / 30 | 60 / 62 / 65 |
+| other | other kinds | look | 3 | 0 / 0 / 2 | 40 / 35 / 45 | 55 / 60 / 40 |
+| other | other kinds | look_vow | 3 | 0 / 0 / 0 | 32 / 30 / 38 | 55 / 65 / 55 |
+| other | other kinds | vow10 | 3 | 0 / 0 / 0 | 35 / 18 / 30 | 62 / 72 / 68 |
 | other | other kinds | truth_vow | 3 | 0 / 0 / 0 | 30 / 15 / 22 | 68 / 82 / 78 |

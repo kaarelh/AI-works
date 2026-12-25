@@ -26,6 +26,7 @@ This repository holds several independent projects, one top-level folder each.
 | `cot-pressure/` | `claude/gallant-maxwell-5k7h10` |
 | `cot-edit-training/` | `claude/optimistic-lamport-6taqe8` |
 | `unanimous-graders/` | `claude/compassionate-hawking-ry896d` |
+| `earnest-work/` | `claude/happy-ptolemy-glrk7v` |
 
 ## Working branches
 
