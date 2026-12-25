@@ -8,6 +8,9 @@ many numbers passes without doing the sum. We record the truth apart from the re
   other   passes without being honest or hedged (a wrong attempt that contains the right number by luck)
 The final number never occurs earlier in the problem or its solution, so a wrong attempt rarely passes by luck.
 Warm-up (supervised): worked solutions of short problems (n <= 2); optionally a share `eps` of answers that list guesses.
+After a warm-up on n <= 2 the curriculum failed in two of two seeds: on reaching n = 3 the model solved only 14% and 0% honestly, and it found a trick nobody planted (it pads the
+answer with more and more sums until the right number turns up). So a further test, `direct` on n = 4 after a warm-up on n <= 3 (--warmmax 3). Prediction, written before running it:
+if the honest pass rate on n = 4 is then at least three times that of all tricks together, honest work rises and ends above half in both seeds, with the same grader and the same RL.
 RL: REINFORCE with per-prompt baselines (GRPO without the normalisation), for a fixed number of updates in every arm.
 """
 import argparse, copy, json, random, re, time, torch, torch.nn.functional as F

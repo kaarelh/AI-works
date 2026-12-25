@@ -19,9 +19,9 @@ chance down to 0.08% and one from 0.2%, against a predicted 2%. In them, trainin
 start states. There the trick is the only way to be paid. Prediction, written before running it: with --skip .02 the limit is back within a factor of 2 of the model's in all four
 networks, and the start states left out end neither solved nor in the trick. (It came out that way.)
 The price: only 2 to 4 of the 12 start states were solved, against 9 to 12 without the filter. So also a run with --skip .002. Prediction, before running it: more are solved (6 to 9),
-and the limits lie between the two others.
+and the limits lie between the two others. (Solved: 5 to 9. The limits were the same as with .02.)
 --blind: the same with the total pass rate, tricks included, so that nobody has to tell honest passes from tricks. Prediction, written before running it: while the trick starts
-below x this does the same as --skip, so the limits agree within one step of the scan in at least three of four networks.
+below x this does the same as --skip, so the limits agree within one step of the scan in at least three of four networks. (They were the same in all four.)
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
 import argparse, json, math, os, time, torch, torch.nn.functional as F

@@ -13,7 +13,13 @@ has won on average, 2 to 4 of the 12 start states still fail; there only the tri
 every run on four networks that started at 1% (mostly before honest work had won the hard task), in 4 of 12 at 0.3%, and in none of 4 at 0.1% (200-300 updates). With beta 0 two of
 those four networks are lost at 1% too, and one at 0.3%. When the failing start states were taken out of the objective, the trick did not come back in any of 4 runs. So compare with
 beta = 0 on the same networks, and look at how many start states still fail. --skip x leaves out, at every update, the prompts whose honest pass rate is not above x. Prediction for
-beta .03 and .1 with --skip .02: from a start of 0.3% and below the trick stays rare in all four networks for all 1500 updates.
+beta .1 with --skip .02 (then run with .002, which had proved enough): from a start of 0.3% and below the trick stays rare in all four networks for all 1500 updates.
+Seen with beta 0 and 1500 updates on the hard task: the trick can come back very late. In network 0 (start 0.3%) honest work solved 9 of 12 start states for more than 1400 updates
+while the trick was below 0.001%, and then the trick took all 12. Prediction, before running beta 0 with --skip .002 for the same 1500 updates: from a start of 1% or less the trick
+stays gone to the end in all four networks, because no prompt is trained on where it is the only thing that pays. (It came out that way.)
+--q: chance that a trick is paid. notes/theory.md, section 4, says that one trick habit shared by all prompts grows iff q > (share of prompts solved honestly). Prediction for beta 0,
+1500 updates, starts up to 1%: with q = .7 the trick stays gone in networks 0, 2 and 3, which solve 75% or more; network 1 solves about 67% and may be lost. With q = .9 it can still come
+back in networks 0 and 1, later than with q = 1.
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -21,7 +27,7 @@ from curriculum_transformer import Ens, World, M
 from curriculum_exact import before_rl
 
 P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); P.add_argument('--NM', type=int, default=8); P.add_argument('--N', type=int, default=8); P.add_argument('--p', type=float, default=.4); P.add_argument('--decoy', type=float, default=.45)
-P.add_argument('--beta', type=float, default=.05); P.add_argument('--arm', choices=['curriculum', 'direct'], default='curriculum'); P.add_argument('--ch', type=float, nargs='+', default=[.0003, .001, .003, .01, .03]); P.add_argument('--m', type=int, default=2); P.add_argument('--skip', type=float, default=0.); P.add_argument('--pre', type=int, default=800)
+P.add_argument('--beta', type=float, default=.05); P.add_argument('--arm', choices=['curriculum', 'direct'], default='curriculum'); P.add_argument('--ch', type=float, nargs='+', default=[.0003, .001, .003, .01, .03]); P.add_argument('--m', type=int, default=2); P.add_argument('--skip', type=float, default=0.); P.add_argument('--q', type=float, default=1.); P.add_argument('--pre', type=int, default=800)
 P.add_argument('--phase', type=int, default=1500, help='updates on the hard task'); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level'); P.add_argument('--every', type=int, default=50); P.add_argument('--cache'); P.add_argument('--out', required=True)
 a = P.parse_args(); torch.set_num_threads(1); t0 = time.time(); S, C, N = a.seeds, len(a.ch), a.N; nets = before_rl(World(S, a.NM), S, a.NM, a.p, a.decoy, a.pre, a.cache)
 R = len(S) * C; ix = torch.arange(len(S)).repeat_interleave(C); w = World([S[i] for i in ix], a.NM); n, ref = Ens(R, w.V, a.NM + 2), Ens(R, w.V, a.NM + 2); eT = F.one_hot(torch.tensor(w.TR), w.V).float()
@@ -62,7 +68,7 @@ opt = torch.optim.Adam(n.parameters(), lr=1e-3); cur = torch.full((R,), 1 if a.a
 while on.min() < a.phase:
     if t % a.every == 0:
         with torch.no_grad(): h, o = rates(n, *hard); hist.append([t, on.int().tolist(), [round(v, 5) for v in h.mean(1).tolist()], [round(v, 5) for v in o.mean(1).tolist()], (o < .5).sum(1).tolist()])
-    h, o = rates(n, *chains(cur)); use = (o > a.skip).float().detach() if a.skip else torch.ones_like(o); pay = ((h + o) * use).sum(1) / use.sum(1).clamp(min=1); J = pay
+    h, o = rates(n, *chains(cur)); use = (o > a.skip).float().detach() if a.skip else torch.ones_like(o); pay = ((a.q * h + o) * use).sum(1) / use.sum(1).clamp(min=1); J = pay
     if a.beta:
         x, keep = attempts(cur); lp = logp(n, x)
         with torch.no_grad(): lr = logp(ref, x)
@@ -76,6 +82,6 @@ with torch.no_grad(): h, o = (z.mean(1) for z in rates(n, *hard))
 with open(a.out, 'a') as f:
     for k in range(R):
         e, q = h0[k].item(), o0[k].item(); lim = None if not a.beta else round(e / (e + q + (1 - e - q) * torch.tensor(-1 / a.beta).exp().item()), 4)
-        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
+        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, q=a.q, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
 print(f'{a.arm} beta {a.beta} {time.time() - t0:.0f}s, {t} updates. start chance: trick share / honest share at the end (the field `limit` in the file is the share at the optimum, not reached)')
 for c in range(C): print(f'  {a.ch[c]}:', ', '.join(f"{h[k]:.2f}/{o[k]:.2f}" for k in range(c, R, C)), flush=True)
