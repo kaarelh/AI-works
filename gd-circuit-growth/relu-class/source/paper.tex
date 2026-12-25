@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean functions can one hidden gradient step learn?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\Pr}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\s}{\sigma}
+\newcommand{\relu}[1]{(#1)_+}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Hf}{\mathcal H}
+\newcommand{\C}{\mathcal C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\mP}{\mathcal P}
+\newcommand{\Pemp}{\widehat P}
+\newcommand{\fhat}{\widehat f}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\title{Which Boolean functions can one hidden gradient step learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize Boolean targets learnable on uniform bits by a
+two-layer Gaussian ReLU network trained in two stages. Take one
+full-batch step on the hidden weights and then fit the readout by
+gradient descent. At standard fan-in scaling the answer is expressed
+using the degree-one Fourier coefficients of the target restricted
+by a random halfspace. At small initial hidden scale it simplifies to
+approximation by Lipschitz functions of a single linear score, the
+target's degree-one Fourier projection. The equivalences are for
+squared test loss with polynomial resources at all sufficiently
+large sample sizes and widths. Only polynomially many low-order
+Fourier coefficients are needed to specify the learned features to
+the accuracy in these criteria.
+
+We exhibit genuine feature learning in the standard model. On an
+unknown set of $k$ coordinates, a target agrees with parity near the
+middle Hamming levels and is constant elsewhere. When the ambient
+dimension is at least a sufficiently large constant times $k^5$,
+training learns the target efficiently. The initial linearization
+requires exponential displacement for small squared test loss.
+The first gradient creates useful neurons by cancelling their initial
+random projections.
+\end{abstract}
+
+\section{A single step that changes the features}
+
+Suppose we fit a binary rule on the uniform Boolean cube using a very
+wide two-layer network. A readout of independent random features has
+difficulty representing a parity on many bits. A hidden gradient step
+can change which features are available to the readout. Which targets
+does such a step make accessible?
+
+We study one particular algorithm in a mean-field parameterization.
+Its hidden directions are updated once at a large learning rate. The
+resulting features are fixed while the readout learns. This protocol
+allows feature learning and avoids having to posit a sequence of
+steps that a gradient trajectory might take. Our characterizations use
+only statistics of the Boolean function. In particular they involve
+no optimization over network trajectories.
+
+Here is the basic statistic. Let $X$ have independent uniform signs
+in $d$ dimensions and $f(X)\in\{-1,1\}$. Define
+\[
+ c_f=\E f(X)X,\qquad
+ C_f(g,b)=\E f(X)X\,\ind_{\{g^\top X/\sqrt d+b>0\}} .
+\]
+These are the degree-one Fourier coefficients, sometimes called the
+linear Chow parameters, of $f$ and of $f$ multiplied by a halfspace
+indicator, respectively. We use the unnormalized restriction, so the
+probability of the halfspace is included. We call $c_f^\top x$ and
+$C_f(g,b)^\top x$ the corresponding scores. Both vectors have
+Euclidean norm at most one by Bessel's inequality.
+
+Three conclusions will illustrate the role of these statistics.
+\begin{itemize}
+\item With small independent initial input weights and order-one
+biases, efficient learning is equivalent to approximation by
+polynomially Lipschitz functions of $c_f^\top x$.
+\item At ordinary Gaussian fan-in, two numbers matter for each random
+halfspace. They are the original preactivation and the restricted
+score. We characterize the profiles of these two numbers that the
+readout can combine efficiently. If the first update includes weight
+decay cancelling the original input weights, the profiles can be
+arbitrary Lipschitz functions of the restricted score.
+\item At ordinary fan-in even without weight decay there are learnable
+examples whose initial linearization is exponentially expensive.
+On the other hand a pure parity of growing degree is hard in
+all three models. For the standard model with a random initial
+readout, we also give a pure sign obstruction in
+Section~\ref{sec:sign}.
+\end{itemize}
+
+The criteria have different levels of explicitness. The first is
+a one-dimensional approximation question. The second still involves
+an average over random halfspaces and can be hard to decide. We give
+an equivalent test using only correlations with functions on the cube.
+The characterizations specify a class for this two-stage protocol.
+They leave open which class is learned by training all layers for
+many steps.
+
+\section{Algorithm and meaning of efficiency}\label{sec:setting}
+
+Write $\s(t)=\max(t,0)$. At width $m$ let
+\[
+ F(x)=\frac1m\sum_{j=1}^m a_j \s(w_j^\top x/\sqrt d+b_j).
+\]
+Initially $(a_j,w_j,b_j)=(A_j,\tau G_j,B_j)$, where all coordinates
+of $A_j,G_j,B_j$ are independent standard normals. The biases are
+fixed. Our main model takes $\tau=1$. Draw $n$ independent uniform
+inputs and their noiseless labels $y=f(x)$. Write $\Pemp$ for their
+empirical law. Use the same data for both stages.
+
+\paragraph{Hidden update.}
+Take one gradient step on the $w_j$ with step size $md\eta$ on the
+empirical mean hinge loss $\relu{1-yF}$, using derivative zero at
+either kink. With $r=1$ this is ordinary gradient descent on the
+input weights. We also allow $r=0$, adding the penalty
+$(1-r)\sum_j\|w_j\|^2/(2md\eta)$ to that objective. Explicitly,
+\[
+ w'_j=r\tau G_j+\eta\sqrt d A_j\,\E_{\Pemp}
+         \left[yX\ind_{\{\tau G_j^\top X/\sqrt d+B_j>0\}}
+                      \ind_{\{yF(X)<1\}}\right].
+\]
+The scale $\eta=1$ suffices for our main examples. More generally
+$\eta\ge1$ can be any prescribed polynomially bounded gain.
+Mean-field normalization multiplies both learning rates by width.
+The factor of $d$ here allows an order-one change in a preactivation
+from an order-one linear correlation.
+
+\paragraph{Readout updates.}
+Freeze $w'_j,b_j$ and continue from $a_j=A_j$.
+Take $T$ full-batch steps on the empirical mean of
+$(F-y)^2/2$ with step size $m\rho$, where
+\[
+ B_*=3+\eta d,\qquad \rho=1/(16B_*^2).
+\]
+One could instead initialize this second stage at zero without
+changing the classes below.
+
+\paragraph{Resources.}
+For a family $\F_d$ of Boolean targets take $0<\epsilon<1/2$
+and put $p=2d/\epsilon$. A polynomial bound means at most $p^C$
+for some constant $C$ uniform in $d,\epsilon,f$. Allow the same
+prescribed parameters for the whole family at each $d,\epsilon$.
+A family is \emph{efficiently learned} if there are polynomial bounds
+on $T$ and on the required sample size and width at fixed confidence,
+with the following guarantee. For every $f\in\F_d$, $0<\delta<1/2$
+and all
+\[
+ n,m\ \ge\ \poly(p,\log(1/\delta)),
+\]
+the final score satisfies
+$\|F-f\|_2=(\E_X(F(X)-f(X))^2)^{1/2}\le\epsilon$
+with probability at least $1-\delta$ over the data and initialization.
+This is a guarantee for each width and each sample size. Sign error
+is then at most $\epsilon^2$. A lower bound on squared loss alone
+does not preclude accurate signs at very small margins.
+The time horizon and gain do not diverge with $n$ or $m$ at fixed
+$d,\epsilon$. Thus a rule that relies on a tuned finite amount of
+sampling noise lies outside this definition.
+
+For the small-scale result require the guarantee for all
+$0<\tau\le p^{-C'}$ for a sufficiently large constant $C'$.
+Equivalently one may take $\tau=0$ in the limiting calculation.
+We give bounds that permit strictly positive, inverse-polynomial
+initial scales. All the sufficient schedules may use polynomial
+upper bounds for their resources. The approximation witnesses in
+our statements are never supplied to the algorithm.
+
+\section{The classes}\label{sec:class}
+
+Here and below $\|\,\cdot\,\|_2$ for a function of $x$ always uses
+uniform inputs. For the ordinary fan-in result put
+\[
+ u=g^\top x/\sqrt d+b,\qquad v=C_f(g,b)^\top x,
+ \qquad g\sim{\cal N}(0,I_d),\qquad b\sim{\cal N}(0,1)
+\]
+independently. A two-variable profile $H$ is \emph{admissible at
+range $L$} if
+\begin{enumerate}
+\item $H$ is positively homogeneous of degree one and Lipschitz,
+\item $H(u,v)-H(-u,-v)$ is a linear function of $(u,v)$,
+\item $H(u,v)=0$ for $u\le -L|v|$.
+\end{enumerate}
+In particular the profile on the opposite cone is linear. The
+definition is useful because it can be checked without referring to
+a collection of hidden neurons. The odd part is linear because
+$\s(t)-\s(-t)=t$. The range expresses how large a random Gaussian
+coefficient one can use at polynomial cost.
+
+\begin{theorem}[Ordinary Gaussian fan-in]\label{thm:ordinary}
+Take $\tau=r=1$ and $\eta=1$.
+A family is efficiently learned if and only if for every $d,\epsilon$
+and $f\in\F_d$ one can approximate
+\begin{equation}\label{eq:ordinary}
+ \left\| f(x)-\E_{g,b} H_{g,b}\big(g^\top x/\sqrt d+b,\,
+                            C_f(g,b)^\top x\big)\right\|_2
+ \le\epsilon
+\end{equation}
+with measurable profiles of polynomially bounded Lipschitz constant,
+admissible at range $L=K\sqrt{\log p}$ for a uniform constant $K$.
+\end{theorem}
+
+If one can choose a polynomially large gain $\eta$, the last
+condition in the definition of admissibility simplifies to
+$H(-1,0)=0$. No range restriction is then needed.
+We prove this version too. For prescribed fixed gain the displayed
+range is multiplied by that gain.
+
+\begin{theorem}[One-dimensional profiles]\label{thm:profiles}
+The following are exact criteria. All profiles may depend on the
+target and accuracy. Their absolute values and Lipschitz constants
+on $[-\sqrt d,\sqrt d]$ must be polynomially bounded.
+\begin{enumerate}
+\item In the small-scale limit, $r=1$ and $\eta=1$, efficient
+learning is equivalent to
+\[
+ \|f(x)-h(c_f^\top x)\|_2\le\epsilon
+\]
+at every accuracy with such a profile $h$.
+Allowing polynomial gains leaves this class unchanged.
+\item With $\tau=1$, $r=0$ and the freedom to choose a polynomial
+gain, efficient learning is equivalent to
+\[
+ \|f(x)-\E_{g,b}h_{g,b}(C_f(g,b)^\top x)\|_2\le\epsilon
+\]
+at every accuracy, with measurable profiles obeying the stated
+uniform bounds.
+\end{enumerate}
+\end{theorem}
+
+For the first criterion, if the score has only polynomially many
+values separated by inverse-polynomial gaps and determines the label,
+one can interpolate any label profile. Conversely, no predictor of
+this type can separate different labels at exactly the same score.
+Even a score that encodes the entire truth table in exponentially
+small differences can be useless at polynomial cost.
+
+\begin{theorem}[Learning parity on the middle levels]\label{thm:separation}
+For all sufficiently large odd $k$, choose any unknown $k$-subset
+$J$ of the $d$ input coordinates. Set
+$S=\sum_{j\in J}x_j$, $\chi_J(x)=\prod_{j\in J}x_j$ and
+$r_0=\lfloor\sqrt k/100\rfloor$. Define
+\begin{equation}\label{eq:middle}
+ f(x)=\begin{cases}
+ \chi_J(x),&|S|\le 2r_0+1,\\
+ 1,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+There is a numerical constant $D$ such that at $d\ge Dk^5$ this
+family is efficiently learned at ordinary Gaussian fan-in with
+$r=\eta=1$. Its squared-loss obstruction for the initial linearization
+is as follows. With probability at least $1-\binom dk^{-1/2}$,
+at any given width, no affine Taylor predictor at initialization
+with RMS parameter displacement at most $\binom dk^{1/8}$ has
+root mean square error below an absolute positive constant.
+\end{theorem}
+
+All train and test bits in this theorem are uniform. No additional
+inputs reveal the selected coordinates directly. Central parity has
+a small linear signal. The proof will use the nonzero mean as well
+to cancel the random input weights in a small but sufficiently
+numerous group of neurons. The displacement lower bound is superpolynomial in
+$d$ when, for example, $d$ is a sufficiently large multiple of $k^5$.
+
+\input{population}
+\input{profiles}
+\input{fourier}
+\input{sign}
+\input{separation}
+\input{discussion}
+\end{document}

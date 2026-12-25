@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean functions can one feature-learning step teach a wide tanh network?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\unif}{\operatorname{Unif}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which Boolean functions can one feature-learning step\\teach a wide tanh network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take one full-batch gradient step on all parameters of a Gaussian
+two-layer tanh network and then train its readout by gradient descent.
+On uniform Boolean inputs we characterize which target families admit
+polynomial sample size, width and training time in this regime. For
+squared hinge loss the test asks whether any moderate reweighting of
+the cube can make the labels nearly invisible to a specified distribution
+of ridge functions. For squared error it asks where the target lies in
+the spectrum of a single kernel. Both use the same target-dependent
+features, computable to inverse-polynomial accuracy from bounded-degree
+Walsh coefficients. The tests have no learning-rate parameter.
+The finite-sample guarantee holds at all sufficiently large widths
+and sample sizes, with the same data used in both phases.
+
+A parity on a growing number of bits fails both tests. Yet reversing its
+label on just the two central Hamming levels makes it efficiently
+learnable for any sufficiently large odd number of relevant bits,
+even when every bit is relevant. The modified target still requires exponential
+displacement for the initial linearization to attain small loss.
+\end{abstract}
+
+\section{The question}
+
+Consider a network that can change its hidden features only once.
+When can that single step be enough? A useful answer should apply
+to targets depending on a growing number of coordinates, distinguish
+genuine feature learning from linearization, and allow finite training
+samples. We study a specific limit in which width and sample size can
+both be arbitrarily large. All examples come from the uniform Boolean
+cube. We allow the first step to be polynomially large in the mean-field
+coordinates. This last choice matters for the answer.
+
+The test has two stages. A small set of label moments determines a
+distribution of hidden features. We then ask whether those features
+suffice to predict the \emph{full} label function. In particular,
+the target can have nearly all its Fourier mass in growing degree.
+The criterion describes an approximation class. It does not provide
+a simple combinatorial decision procedure given a Boolean circuit.
+
+\paragraph{Context.}
+Feature learning after one or a few gradient steps has been studied
+extensively in high-dimensional limits, including models with Gaussian
+covariates~\cite{ba,moniri,dandi}. Daniely and Malach~\cite{dm}
+give a separation for learning parities under a special input law.
+Abbe, Boix-Adser\`a and Misiakiewicz~\cite{msp} study small latent
+coordinate sets and sample size linear in the ambient dimension.
+Abbe and Boix-Adser\`a~\cite{weak} characterize weak learning by
+a class of symmetric noisy gradient algorithms on the cube.
+Our question concerns strong approximation by a fixed two-phase
+rule with Gaussian initialization. We specify which low-order label
+information determines the features, and prove both necessity and
+sufficiency at polynomial resources for that rule.
+
+\section{The learner and the two tests}\label{sec:learner}
+
+Let $\mu$ be uniform on $\{-1,1\}^d$, $d\ge1$, and put
+$u(x)=(x/\sqrt d,1)$. Let $f$ be a Boolean target with values $\pm1$.
+Use either of the losses
+\[
+ \ell_{\rm sq}(y,z)=\tfrac12(1-yz)^2,\qquad
+ \ell_{\rm h}(y,z)=\tfrac12(1-yz)_+^2.
+\]
+Write $L(F)=\E_{X\sim\mu}\ell(f(X),F(X))$. In either case
+$\Pr\{f(X)F(X)\le0\}\le 2L(F)$. Our tests characterize small loss.
+A sign prediction with an arbitrarily small score gets little credit.
+
+For $N$ neurons, let
+\[
+ F(x)=\frac1N\sum_{i=1}^N a_i\phi(v_i^\top u(x)),
+ \qquad \phi=\tanh,\qquad \psi=\phi'=\sech^2 .
+\]
+Initialize all coordinates of $(v_i,a_i)$ independently as standard
+normals. The physical input weights have variance $1/d$, biases
+variance one and readout weights variance $1/N^2$.
+Draw $n$ independent labeled examples and use the empirical mean loss.
+\begin{enumerate}
+\item Update all parameters simultaneously by gradient descent with
+step $N\eta$, $\eta\ge0$.
+\item Freeze the hidden layer at these new weights and take $T$ more
+gradient steps on the readout alone with step $N$, on the same data.
+Keep the post-update readout as the starting point.
+\end{enumerate}
+We call a sequence of classes $\mathcal F_d$ \emph{efficiently learnable}
+for a given loss if for all $d$ and $0<\varepsilon\le1/4$ one can
+choose $\eta,T$ bounded by a fixed polynomial in $q=(d+1)/\varepsilon$
+such that, for every $f\in\mathcal F_d$ and $0<\delta\le1/2$,
+\[
+ \Pr\{L(F_{\rm final})\le\varepsilon\}\ge1-\delta
+\]
+for every $n,N$ above fixed polynomial thresholds in $q,\log(1/\delta)$.
+Confidence is over data and initialization for each such $n,N,f$.
+The choices are common to the class, and the proof permits fixed
+polynomial schedules. At the sufficient polynomial sizes this also
+bounds the number of real arithmetic operations and activation evaluations.
+A guarantee only at some special finite width or sample size is outside
+this definition.
+
+\paragraph{A fixed distribution of features.}
+Take $v\sim\mathcal N(0,I_{d+1})$ and, independently, a standard
+Cauchy scalar $s$ with density $1/(\pi(1+s^2))$. Write $Q$ for the
+joint law. Define
+\begin{align}
+ G_f(v)&=\E_X f(X)\psi(v^\top u(X))u(X),\label{eq:gf}\\
+ H_f(v,s;x)&=\phi\!\left(v^\top u(x)+s\,G_f(v)^\top u(x)\right),
+ \label{eq:feature}\\
+ K_f(x,x')&=\E_Q H_f(v,s;x)H_f(v,s;x').\label{eq:kernel}
+\end{align}
+This Cauchy law is used only in the characterization. The learner
+draws no Cauchy parameters. The vector $G_f(v)$ is a label-weighted
+mean, emphasizing examples near the transition of the initial neuron.
+Section~\ref{sec:fourier} replaces it by a formula involving only
+bounded-degree label moments at any fixed inverse-polynomial accuracy.
+
+View $K_f$ as an operator on $L^2(\mu)$, with integration normalized
+by $\mu$. Let $P_{<b}(K_f)$ project onto eigenvalues below $b$,
+including the null space when $b>0$.
+
+\begin{theorem}[Two characterizations]\label{thm:main}
+For each of the following statements the exponent $r\ge1$ may
+depend on the sequence of classes but must be common to all
+$d,f\in\mathcal F_d$ and $0<\varepsilon\le1/4$.
+\begin{enumerate}
+\item Efficient learning for squared error is equivalent to the
+existence of such an $r$ with
+\[
+ \norm{P_{<q^{-r}}(K_f) f}_{L^2(\mu)}^2\le\varepsilon .
+\]
+\item Efficient learning for squared hinge is equivalent to the
+existence of such an $r$ with
+\begin{equation}\label{eq:dual}
+ \inf_{\substack{p\ge0,\ \E_\mu p=1\\\E_\mu p^2\le1/\varepsilon}}
+ \E_Q\!\left(\E_\mu p(X)f(X)H_f(v,s;X)\right)^2
+ \ \ge\ q^{-r}.
+\end{equation}
+\end{enumerate}
+Either criterion gives the same answer if the learner is replaced
+by its population infinite-width limit. Even allowing $\eta,T$ to
+depend on $f$ subject to uniform polynomial bounds does not enlarge
+the efficiently learnable classes.
+\end{theorem}
+
+In the second test $p$ can, for instance, condition on any subset of
+mass at least $\varepsilon$. The features are held fixed when making
+this change of measure. Thus a single useful initial correlation is
+insufficient if an unresolved part of the task remains nearly
+orthogonal to all the resulting features in mean square.
+
+\begin{theorem}[A separation on uniform inputs]\label{thm:separate}
+For both losses, a family of parities is efficiently learnable
+if and only if the number of bits in each parity is uniformly bounded.
+In contrast, take odd $k$ sufficiently large, $d\ge k$, any
+$k$-subset $J$ and arbitrary hidden signs $h_i\in\{-1,1\}$.
+Put $S=\sum_{i\in J}h_ix_i$ and $\chi=\prod_{i\in J} h_ix_i$.
+The family
+\begin{equation}\label{eq:near}
+ f(x)=\begin{cases}
+ -\chi,&|S|=1,\\
+ \chi,& |S|>1
+ \end{cases}
+\end{equation}
+is efficiently learnable. The two functions differ on mass
+$\Theta(k^{-1/2})$. With probability at least $1-O(2^{-k/4})$
+over the initial weights at any finite width, every initial affine
+Taylor predictor with
+\[
+ \frac1N\sum_i ((\Delta a_i)^2+\|\Delta v_i\|^2)\le 2^{k/4}
+\]
+has both population losses above $1/32$ for the modified target.
+\end{theorem}
+
+In particular $d=k$ gives an exponential separation in ambient
+dimension. The modified function has a Boolean circuit of size $O(k)$
+using addition and a final test on the count. For instance one may
+add counts in a balanced binary tree, spending $O(j)$ gates on each
+addition at height $j$.
+
+\input{characterization}
+\input{finite}
+\input{fourier}
+\input{examples}
+
+\section{Scope}
+
+The lower bounds concern one update of the hidden weights and
+polynomially bounded training of the readout. More hidden updates
+could expose new correlations, and other input distributions can
+expose some of them immediately. The polynomial guarantee is uniform
+as width and sample size grow. Necessity can therefore be inferred
+from an infinite-width population limit. A method that deliberately
+uses finite-sample fluctuations could have different behavior.
+The tests do not characterize uncalibrated sign accuracy alone.
+
+\begin{thebibliography}{9}
+\bibitem{msp}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{The merged-staircase property: a necessary and nearly sufficient
+condition for SGD learning of sparse functions on two-layer neural
+networks}. \href{https://arxiv.org/abs/2202.08658}{arXiv:2202.08658}.
+\bibitem{weak}
+E.~Abbe and E.~Boix-Adser\`a.
+\emph{On the non-universality of deep learning: quantifying the cost
+of symmetry}. \href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{ba}
+J.~Ba et al.
+\emph{High-dimensional asymptotics of feature learning:
+How one gradient step improves the representation}.
+\href{https://arxiv.org/abs/2205.01445}{arXiv:2205.01445}.
+\bibitem{dm}
+A.~Daniely and E.~Malach. \emph{Learning parities with neural networks}.
+\href{https://arxiv.org/abs/2002.07400}{arXiv:2002.07400}.
+\bibitem{dandi}
+Y.~Dandi et al.
+\emph{How two-layer neural networks learn, one (giant) step at a time}.
+\href{https://arxiv.org/abs/2305.18270}{arXiv:2305.18270}.
+\bibitem{moniri}
+B.~Moniri, D.~Lee, H.~Hassani and E.~Dobriban.
+\emph{A theory of non-linear feature learning with one gradient step
+in two-layer neural networks}.
+\href{https://arxiv.org/abs/2310.07891}{arXiv:2310.07891}.
+\end{thebibliography}
+\end{document}

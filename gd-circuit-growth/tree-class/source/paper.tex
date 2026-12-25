@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A tree criterion for Boolean learning with wide networks in linear sample size},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A tree criterion for Boolean learning with wide networks\\in linear sample size}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the Boolean function sequences learnable on uniform
+bits in a fixed number of rounds of a layerwise gradient algorithm.
+There is no bound on the number of relevant variables. Each round
+initializes new neurons using Gaussian combinations of earlier input
+weights, then takes one gradient step. The sample size is linear in
+the input dimension at fixed accuracy and confidence. The criterion
+uses trees. Each node forms a first moment of the inputs, weighted by
+the label class and by a product of projections from its children.
+The optimal asymptotic root mean square error after $T$ rounds equals
+the approximation error of bounded polynomials built from these
+moments up to height $T$. The same lower bound applies to ordinary
+two-layer Gaussian-initialized tanh networks trained in both layers
+for a fixed number of mean-field steps. An extension covers arbitrarily many ordinary steps of bounded total
+time. The positive result uses
+a specific rule for introducing new neurons. The proof is uniform
+over all sufficiently large widths. It does not give polynomial
+bounds as accuracy increases or training time grows.
+\end{abstract}
+
+\section{Which information about the target becomes available?}
+
+For a binary target $Y=f(X)$ on uniform bits, the vector $\E[YX]$
+is a natural direction for a gradient to discover. Once a network
+knows a direction $v$, it can measure correlations such as
+$\E[YX(v^\top X)^2]$. Having several directions available enables
+products of their projections. We give an exact formulation of this
+principle at a particular resource scale. It covers rules that
+depend on all the input bits.
+
+A round will mean a full-batch update of the input weights, in units
+where a single neuron's update is of order one. We freeze new
+directions between rounds and use them in the initialization of the
+next neurons. This design makes it possible to combine information
+from several predecessors. We also prove an obstruction for ordinary
+gradient descent without this design.
+
+Our notion of efficient learning keeps accuracy and confidence fixed,
+uses linearly many IID examples and a bounded number of rounds as the
+dimension grows. We ask that the guarantee persist with more data
+and greater width. Constants may depend arbitrarily on the desired
+accuracy. This admits finite but very ill-conditioned problems.
+For ordinary gradient descent we also allow unbounded step counts
+at bounded total time. Training for total time growing with dimension
+lies outside our lower bound.
+
+\paragraph{Relation to sparse learning.}
+Abbe, Boix-Adser\`a and Misiakiewicz~\cite{msp} studied the
+linear-sample regime for a fixed latent rule on a bounded number of
+coordinates. In that case a sequence of partitions based on
+label-specific cell means gives a sharp criterion in one
+fully connected model~\cite{cells}. We recover the same partitions
+from the trees in Section~\ref{sec:examples}. For varying rules the
+number and scale of the moments matter. Our lower bound also uses
+a Gaussian reduction, here in a form that permits arbitrary target
+functions and works at finite width. A different resource question
+asks how long training must run to reveal high-degree correlations
+that vanish with dimension~\cite{leap}.
+
+\section{The criterion}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $Y=f_d(X)\in\{-1,1\}$.
+Write $\|g\|_2^2=\E_X g(X)^2$ and use Euclidean norm $\|\cdot\|$
+on vectors. Define a rooted tree by giving its root a mark
+$s\in\{-1,1\}$ and a finite list of child trees $\tau_1,\ldots,\tau_r$.
+A leaf has height one. Give each tree a vector in $\R^d$ by
+\begin{equation}\label{eq:tree}
+ v_\tau=\E_X\!\left[X\ind_{\{Y=s\}}
+                          \prod_{j=1}^r\ip{v_{\tau_j}}{X}\right].
+\end{equation}
+Empty products equal one. For a forest $A$, a finite list of trees,
+define
+\[
+ p_A(x)=\prod_{\tau\in A}\ip{v_\tau}{x}.
+\]
+Thus the empty forest gives the constant feature. A forest of height
+at most one gives a power of the first correlation, up to constants,
+since $\E X=0$. No parameter of a neural network appears in these
+definitions.
+
+For integers $T\ge0,M\ge1$ let $\F_{T,M}(d)$ be all linear combinations
+of these products using forests of height at most $T$ and at most
+$M$ nodes in total per forest. Bound the Euclidean norm of the
+coefficient list by $M$, using one entry per forest.
+We can use ordered lists throughout, allowing redundant terms.
+The class depends on $f_d$. It is a compact convex set. Put
+\begin{equation}\label{eq:criterion}
+ D_{T,M}(d)=\dist_{L^2}(f_d,\F_{T,M}(d)),\qquad
+ R_T=\lim_{M\to\infty}\limsup_{d\to\infty}D_{T,M}(d).
+\end{equation}
+The order of limits is essential. A different approximator can be
+used at each dimension, but its size and coefficient bound must
+eventually be uniform in dimension for each accuracy.
+
+\paragraph{One way to compute the test.}
+For fixed $M$, each $p_A$ is a polynomial of degree at most $M$.
+Moreover each coordinate of $v_\tau$ is obtained by contracting moments
+of the form $\E[\ind_{\{Y=s\}}X_{j_1}\cdots X_{j_l}]$ with $l\le M$
+by expanding~\eqref{eq:tree}. All these moments are given by the
+Walsh coefficients of $f_d$ of orders at most $M$ and the known
+unlabeled law. The final squared distances can likewise be found
+from a finite Gram matrix, these coefficients and $\|f_d\|_2^2=1$.
+This description is a structural criterion. The learning algorithm
+below never estimates the full tensors.
+
+\section{Training rule and main theorem}\label{sec:training}
+
+Use $\phi=\tanh$. Keep a list of length $m$ of input weight vectors
+$W_1,\ldots,W_m\in\R^d$. Initialize it with $N$ independent Gaussian
+rows with entries $\N(0,1/d)$. A fresh row from this list means
+\begin{equation}\label{eq:mix}
+ w=\frac{\lambda}{\sqrt m}\sum_{j=1}^m G_jW_j,\qquad
+ \lambda\sim\mathrm{Unif}[0,1],\quad G_j\sim\N(0,1).
+\end{equation}
+All random choices in a fresh draw are independent of one another
+and of previous draws given the list. A fresh bias is standard Gaussian.
+The random overall scale gives some rows very small variance.
+It will let us use Gaussian mixtures even when many old rows carry
+irrelevant information.
+
+\paragraph{One round.}
+Draw $N$ fresh rows $w_i$ with biases $b_i$ and independent
+standard Gaussian readout vectors $a_i\in\R^2$ indexed by the two
+labels. Start each new pair of neurons at the same input vector
+and bias with opposite readouts. Its block of outputs is
+\[
+ F(x)=\frac1{2N}\sum_{i=1}^N a_i
+       \left[\phi\big((w_i^+)^\top x+b_i\big)-
+             \phi\big((w_i^-)^\top x+b_i\big)\right].
+\]
+The initial output is identically zero. Use one simultaneous gradient
+step of size $2N$ on these input vectors for empirical mean loss
+$\|F(X)-e_Y\|^2/2$, where $e_Y$ is the class basis vector. Keep the
+readouts and biases fixed for this step. The resulting rows are
+\begin{equation}\label{eq:update}
+ w_i^\pm=w_i\pm \E_n[X a_{i,Y}\phi'(w_i^\top X+b_i)] ,
+\end{equation}
+where $\E_n$ denotes the average on the same $n$ IID training examples
+throughout. Append both rows of every pair to the list. Older rows
+are frozen and used in~\eqref{eq:mix}. The block readout is discarded.
+The paired initialization makes~\eqref{eq:update} an exact squared-loss
+gradient. It also gives access to each row increment as half a difference.
+
+\paragraph{Prediction.}
+After $T$ rounds draw $N$ fresh rows and biases from the final list.
+Fit the scalar predictor $N^{-1}\sum_i c_i\phi(w_i^\top X+b_i)$
+by readout gradient descent starting at zero for $L$ steps of size
+$N$ on empirical mean $(F-Y)^2/2$. The learned function has one
+hidden layer. The successive rounds are a procedure for initializing
+and training its features.
+
+\begin{theorem}[Characterization]\label{thm:main}
+Fix $T$. For every sequence of Boolean rules and each
+$0<\epsilon,\delta<1$, there exist $D,C,N_0,L$, independent of
+ambient dimension, such that for all $d\ge D$, $n\ge Cd$ and
+$N\ge N_0$, with probability at least $1-\delta$ over data and
+initialization, the learner satisfies
+\[
+ \|F-f_d\|_2\le R_T+\epsilon.
+\]
+Conversely, if such a statement holds for all $\epsilon,\delta$
+with $r$ in place of $R_T$, then $r\ge R_T$.
+The same lower bound applies to the ordinary gradient learner
+specified below. An analogous criterion for classification at any
+fixed positive margin below one is $R_T=0$ for arbitrarily small
+failure probability on test examples.
+\end{theorem}
+
+For the margin assertion, arbitrarily small test failure means that for
+every $\epsilon,\delta>0$ the same type of guarantee holds for
+$\Pr_X\{YF(X)<\tau\}\le\epsilon$, where $0<\tau<1$ is fixed.
+The assertion of sufficiency refers to the layerwise learner.
+Allowing $T$ to depend on accuracy yields the corresponding criterion
+$\inf_T R_T=0$. We do not infer a lower bound on sign errors at
+arbitrarily small margins.
+
+\paragraph{Ordinary gradient learner.}
+Use the scalar two-layer model
+\[
+ F(x)=c+\frac1N\sum_i a_i\phi(w_i^\top x+b_i).
+\]
+Initialize $w_i$ as the independent Gaussian rows above and $a_i,b_i$
+as independent standard normals, with any fixed $c$ initially.
+Train by full-batch descent on the same empirical squared loss.
+Use a fixed finite schedule of bounded steps in mean-field units:
+step $N\eta$ on each family of neuron parameters and $\eta$ on $c$.
+Rates may differ between parameter families or steps, including zero,
+and are common across neurons. There are at most $T$ updates of the
+input weights. The lower bound permits any final choice of readout
+of bounded RMS and a bounded output bias, even after seeing the data. For these ordinary
+networks we do not claim that every tree can be learned.
+
+\paragraph{Quantitative form.}
+We will show a finite upper bound of $D_{T,M}(d)+\epsilon$ for any
+fixed $M$, with $C,N_0,L$ depending only on $T,M,\epsilon,\delta$,
+uniformly in $d$ and the rule. For either training rule, for every
+fixed schedule and $\epsilon,\delta$, some $M,D,C$ suffice for
+the lower bound $D_{T,M}(d)-\epsilon$ with confidence $1-\delta$
+for all $N\ge1$, $d\ge D$, $n\ge Cd$. The lower bound also allows
+fixed continuous postprocessing of the final score.
+Taking the limits in~\eqref{eq:criterion} gives the theorem.
+No dependence on the rate at which the width goes to infinity
+is required.
+
+\input{positive}
+\input{gaussian}
+\input{tagging}
+\input{lower}
+\input{time}
+\input{examples}
+\begin{thebibliography}{9}
+\bibitem{msp} E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v178/abbe22a.html}{The merged-staircase property:
+a necessary and nearly sufficient condition for SGD learning of sparse
+functions on two-layer neural networks}. COLT, PMLR 178, 2022.
+\bibitem{leap} E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v195/abbe23a.html}{SGD learning on neural
+networks: leap complexity and saddle-to-saddle dynamics}.
+COLT, PMLR 195, 2023.
+\bibitem{cells} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which Boolean juntas can wide tanh networks learn in finitely many
+gradient steps?} AI-works, 2026.
+\bibitem{bbl} S. Boucheron, O. Bousquet and G. Lugosi.
+Theory of classification.
+A survey of some recent advances. ESAIM Probability and Statistics 9,
+323--375, 2005.
+\end{thebibliography}
+\end{document}

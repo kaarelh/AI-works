@@ -1,0 +1,223 @@
+\section{The population calculation and finite resources}\label{sec:pop}
+
+Let $\Hf=L^2(G,B,A)$ for an independent standard Gaussian row,
+with inner product $\langle\cdot,\cdot\rangle$. For $\tau\in[0,1]$ define
+\begin{align*}
+ u_r(x)&=r\tau G^\top x/\sqrt d+B,&
+ v_f(x)&= C_f(\tau G,B)^\top x,\\
+ \Psi(x)&=\s(u_r(x)+\eta A v_f(x)),&
+ K(x,x')&=\langle\Psi(x),\Psi(x')\rangle .
+\end{align*}
+Here $\Psi(x)$ is a vector in $\Hf$. Its norm is at most
+$\sqrt 2+\eta\sqrt d\le B_*$. Let
+$\mathcal T:\Hf\to L^2(X)$ take $h$ to the function
+$x\mapsto\langle h,\Psi(x)\rangle$. Its adjoint maps $q$ to
+$\E_X q(X)\Psi(X)$.
+
+\begin{lemma}[Population criterion]\label{lem:pop}
+For $\tau=1$ or the small-scale limit (use $\tau=0$ in the latter case),
+efficient learning is equivalent to the existence, at each accuracy,
+of a polynomially bounded $\|h\|_{\Hf}$ such that
+\begin{equation}\label{eq:comp}
+ \|\mathcal T h-f\|_2\le\epsilon .
+\end{equation}
+For a selectable polynomial gain, the same gain must serve the
+whole family at each dimension and approximation tolerance.
+\end{lemma}
+The proof also applies to any other prescribed scales in $[0,1]$
+at the corresponding $\tau$. As usual in an approximation criterion,
+one can solve the approximation problem at a smaller tolerance
+such as $\epsilon/3$ and absorb this change in the polynomial.
+Fixed schedules here mean fixed gain one or another fixed constant.
+When a gain is chosen as a function of accuracy, sufficiency uses the
+schedule at the smaller approximation tolerance.
+
+\begin{proof}
+Consider population readout descent
+\[
+ h_0=A,\qquad z_t=\mathcal T h_t,\qquad
+ h_{t+1}=h_t-\rho\mathcal T^*(z_t-f).
+\]
+Since $\|\mathcal T\|_{\op}\le B_*$, both
+$I-\rho\mathcal T^*\mathcal T$ and
+$I-\rho\mathcal T\mathcal T^*$ are contractions. Thus
+\[
+ \|z_t-f\|_2\le B_*+1,\qquad
+ \|h_t\|_{\Hf}\le 1+t\rho B_*(B_*+1).
+\]
+For any comparator $h$ and $T\ge1$,
+\begin{equation}\label{eq:descent}
+ \|z_T-f\|_2^2
+ \le\|\mathcal T h-f\|_2^2+
+      \frac{\|h_0-h\|_{\Hf}^2}{\rho T}.
+\end{equation}
+Indeed for $L(h)=\|\mathcal T h-f\|_2^2/2$ the quadratic expansion
+at $h_t$ gives
+$L(h_{t+1})\le L(h_t)-\rho\|\nabla L(h_t)\|^2/2$.
+Combine with convexity at $h_t$ to bound $L(h_{t+1})-L(h)$
+by $(\|h_t-h\|^2-\|h_{t+1}-h\|^2)/(2\rho)$ and telescope.
+This proves the equivalence for the population iterates.
+
+We show that the finite algorithm approximates those iterates.
+For $0<\xi<1/2$ it suffices to take $n,m$ above a polynomial in
+$d,\eta,T,\xi^{-1},\log(1/\delta)$ to make the final score within
+$\xi$ of $z_T$ in maximum norm with probability $1-\delta$.
+For small initial scale take also $\tau$ sufficiently small as
+specified below. We include details to handle the reuse of the
+same training sample and the discontinuity of the first update.
+
+\paragraph{The first empirical step.}
+Write $\|a\|_m^2=m^{-1}\sum_j a_j^2$ and use the corresponding
+inner product for hidden vectors. The initial scores have absolute
+value below $1/2$ simultaneously on the cube with the required
+probability for $m\ge C(d+\log(1/\delta))$. In fact, at each $x$
+the independent summands have mean zero and are products of
+Gaussians or their rectifications with uniformly bounded variances.
+Bernstein's inequality and a union bound apply. In particular the
+first update uses all the examples. Also $\|A\|_m\le2$ by a
+chi-square bound.
+
+Conditional on the rows with $\|A\|_m\le2$, use the product Hilbert
+space with norm squared equal to the average of the $m$ squared
+Euclidean row lengths. Each example contributes the vector with rows
+\[
+ A_j yX\ind_{\{\tau G_j^\top X/\sqrt d+B_j>0\}},
+\]
+of norm at most $2\sqrt d$. Its sample mean differs from its
+conditional expectation by at most
+$C\sqrt{d\log(8/\delta)/n}$ with failure probability at most
+$\delta/8$. Indeed the expected norm of the difference is at most
+$2\sqrt{d/n}$ by the second moment, and changing one sample alters
+the norm by at most $4\sqrt d/n$. We apply bounded differences.
+No conditioning on the labels or on the success of a margin fit
+is used. By Cauchy--Schwarz against $x$ and the Lipschitz property
+of $\s$, the resulting empirical hidden vector differs in RMS from
+the $m$ evaluations of $\Psi(x)$ by at most
+$C\eta d\sqrt{\log(8/\delta)/n}$, simultaneously on the cube.
+
+\paragraph{Sampling and the small-scale limit.}
+Let $\widehat K$ be the Gram matrix of empirical hidden features
+in this RMS inner product, evaluated on all inputs, and
+$\widehat z_0$ the score after the hidden step. For fixed $x$ one
+population feature is bounded in magnitude by
+$|G^\top x/\sqrt d|+|B|+\eta\sqrt d|A|$.
+Thus products of two features, or of a feature and $A$, have
+moments of absolute order $j$ at most $j!(C B_*^2)^j$.
+This follows from Cauchy--Schwarz and the Gaussian even moments.
+With polynomial width Bernstein's inequality makes every
+corresponding empirical average accurate to any inverse-polynomial
+precision, by a union bound over at most $4^d+2^d$ entries.
+Together with the preceding RMS bound this gives
+\begin{equation}\label{eq:kernelclose}
+ \|\widehat K-K\|_{\max}\le\gamma,\qquad
+ \|\widehat z_0-z_0\|_\infty\le\gamma
+\end{equation}
+for any $0<\gamma<1$ at costs polynomial also in $1/\gamma$.
+
+For small initial scale these comparisons can use the kernel and
+score at $\tau=0$. Conditional on $G$, the probability over $B$ that
+the gate for $X$ differs from $\ind_{\{B>0\}}$ is at most
+$\tau |G^\top X|/\sqrt{2\pi d}$. Bessel's inequality for the first
+Fourier level gives
+\[
+ \E_{G,B}\|C_f(\tau G,B)-\ind_{\{B>0\}}c_f\|^2\le C\tau .
+\]
+Thus the two population feature vectors differ in $\Hf$ norm by at
+most $\tau+C\eta\sqrt{d\tau}$ for every $x$. This yields
+\eqref{eq:kernelclose} relative to the limit by taking
+$\tau$ inverse-polynomially small in $d,\eta,1/\gamma$.
+This choice is independent of $\delta$.
+
+\paragraph{No exponential cost in the number of updates.}
+Let $P$ denote the uniform law. For every $t<T$ and $x$, use the
+deterministic population iterate in the sample mean
+\[
+ \E_{\Pemp}\big[K(x,X)(z_t(X)-f(X))\big].
+\]
+Its difference from the $P$-average is at most $\gamma$
+simultaneously at polynomial sample cost by Hoeffding's inequality.
+Indeed $|K|\le B_*^2$ and
+$|z_t|\le B_*(1+T\rho B_*(B_*+1))$.
+There are at most $T2^d$ tests. The preceding high probability
+events can be intersected with total failure at most $\delta$ by
+reserving a fixed fraction of the budget for each estimate.
+
+Put $e_t=\widehat z_t-z_t$ with $\widehat z_t$ the actual score.
+With $\widehat K\Pemp$ denoting the operator taking $q$ to
+$\E_{\Pemp}\widehat K(x,X)q(X)$, the recursions give
+\[
+ e_{t+1}=(I-\rho\widehat K\Pemp)e_t+\Delta_t,\qquad
+ \|\Delta_t\|_\infty\le\gamma\poly(B_*,T).
+\]
+The defect bound uses only \eqref{eq:kernelclose} and the tests
+on the deterministic iterates, so the data may be reused.
+In empirical $L^2$ the operator $I-\rho\widehat K\Pemp$ is
+contractive, because the empirical Gram operator is positive and
+its trace is at most $B_*^2+1$. Writing $\zeta\ge\gamma$ for the
+common defect bound, we get $\|e_t\|_{L^2(\Pemp)}\le(t+1)\zeta$.
+Consequently
+\[
+ \|e_{t+1}\|_\infty
+ \le\|e_t\|_\infty+\rho(B_*^2+1)(t+1)\zeta+\zeta .
+\]
+Taking $\gamma$ sufficiently small at inverse-polynomial scale
+proves the promised comparison.
+
+Finally a population error of $\epsilon/2$ suffices for actual
+error $\epsilon$ by that comparison. Conversely if the actual
+algorithm has error at most $\epsilon/2$ with confidence $3/4$
+for all sufficiently large widths and sample sizes, compare at
+those sizes with accuracy $\epsilon/2$ and confidence $3/4$.
+There is a common outcome, so the deterministic population error
+is at most $\epsilon$. The norm bound on $h_T$ and
+\eqref{eq:descent} finish the proof.
+\end{proof}
+
+\paragraph{Finite precision.}
+For rational $\eta,\tau$ with polynomial bit descriptions the
+sufficient runs admit a polynomial bit implementation with an
+arbitrarily small added tolerance $\xi$ and failure probability
+$\delta$. Use polynomial sample size and width as above.
+All Gaussian draws have magnitude $O(\sqrt{\log(md/\delta)})$
+with high probability. Each queried initial preactivation has
+density at most $1/\sqrt{2\pi}$ because of its independent bias.
+A union bound over $mn$ queries leaves a gap at least
+$c\delta/(mn)$ from the ReLU kink with failure probability at most
+$\delta/4$ for a sufficiently small constant $c$. The initial
+hinge decisions already have a gap of $1/2$.
+
+On these events the hidden step has fixed indicator values. Rounding
+the Gaussian coordinates and $1/\sqrt d$ to accuracy $2^{-q}$ thus
+keeps these decisions for $q$ polynomial in the resources and
+$\log(1/\delta)$. The hidden update changes by at most
+$2^{-q}$ times a polynomial in the resources, since it uses only
+sums and products of bounded inputs. The actual readout trajectory
+has RMS norm at most $2+T\rho(B_*+1)$ on the Gram event by
+contractivity and the bound on the empirical forcing. Thus all scalar
+quantities on the training and evaluation paths are polynomially
+bounded, including an individual readout by $\sqrt m$ times its
+RMS bound. In the readout loop, ReLU on the frozen features is
+Lipschitz. The elementary arithmetic operations on a unit neighborhood
+of the exact computation amplify maximum absolute errors by at most
+a polynomial factor per operation. For $s$ arithmetic operations
+and a common factor $D\ge2$, the bound $(2D)^s2^{-q}$ suffices by
+induction including rounding after each operation. Taking
+$q\ge s\log_2(2D)+\log_2(1/\xi)$ with extra bits for the initial
+gaps keeps the entire computation in the indicated neighborhood.
+Here $s$ is polynomial for training and any one evaluation.
+The evaluation estimates are uniform in the binary input.
+
+For example one may couple the rounded Gaussian draws to exact
+draws by the Box--Muller transform. Excluding a uniform variable
+below $c\delta/(md)$ costs at most another fixed fraction of
+$\delta$ for all the draws by a union bound. The transform can be
+evaluated to $q$ bits with polynomially many random bits and bit
+operations. Truncate the uniforms to sufficiently many bits,
+using the derivative bound for $\log$ above this cutoff and
+$|\sqrt a-\sqrt b|\le\sqrt{|a-b|}$ on nonnegative inputs.
+Range reduction to $[1,2]$ and the power series for
+$\log x=2\operatorname{arctanh}((x-1)/(x+1))$ there give geometric
+convergence. Taylor series on a bounded interval suffice for the
+trigonometric functions, and bisection for the square root.
+All gains used for sufficiency below can be chosen integer and
+polynomially bounded. Accuracy may be rounded down to a dyadic value.

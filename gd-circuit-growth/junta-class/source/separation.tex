@@ -1,0 +1,142 @@
+\section{Why ordinary feature updates realize every split}
+\label{sec:separation}
+
+Fix $k,f$ and $T\le k$. Use $\rho_0=1$ and $c_0=\sqrt2$. At zero
+step $f_t=c_0$ since the initial readout is centered and independent
+of the features. Thus for all sufficiently small positive $\eta$,
+two properties hold simultaneously.
+\begin{enumerate}
+\item Whenever $z,z'$ belong to the same cell of $\partn_t$ and
+are separated by $\partn_{t+1}$, there is a cell $C\in\partn_t$ with
+\begin{equation}\label{eq:noncancel}
+ (z-z')^\top M_{t,C}\ne0 .
+\end{equation}
+At zero step this follows because $u_C,v_C$ have rational entries and
+$c_0$ is irrational. Apply continuity to this finite list of tests.
+\item Define for $0\le t\le T$ and $z\in\Omega$
+\[
+ D_{t,z}=\sum_{s<t}\E_Z[r_s(Z)(z^\top Z+5)] .
+\]
+If $t\ne t'$ then $D_{t,z}\ne D_{t',z'}$ for all $z,z'$.
+Indeed at zero step
+$D_{t,z}=t(z^\top\E[YZ]+5(\E Y-c_0))$ and the irrational terms
+cannot cancel.
+\end{enumerate}
+
+The first fact keeps the residual informative. The second separates
+features at different times in the proof below. We can choose a common
+step bound for all $f$ since there are finitely many.
+
+\paragraph{A family of test neurons.}
+The actual training algorithm makes no special selection of neurons.
+To prove linear independence it suffices to test identities in their
+initial coordinates on any convenient curves. For a real parameter
+$\alpha$ take $\beta_0=B$ and $a_0=e^{2B}\alpha/4$, then let
+$B\to+\infty$. Throughout this argument the population residuals
+$r_t$ are fixed. The test neuron has zero individual mass in that law.
+
+Let $p_{t,z}$ be the limit of $u_t^\top z+\beta_t-B$ and let $R_t$
+be the limit of $\rho_t$ on this curve. Put
+\[
+ q_{t,z}=-2p_{t,z}+2(R_t^2-1),\qquad
+ p_{0,z}=0,\quad R_0=1 .
+\]
+These limits exist and obey
+\begin{align}
+ p_{t+1,z}&=p_{t,z}+
+    \eta\alpha e^2 \E_Z[r_t(Z)(z^\top Z+1)e^{q_{t,Z}}],\label{eq:p}\\
+ R_{t+1}&=R_t-2\eta\alpha e^2 R_t \E_Z[r_t(Z)e^{q_{t,Z}}].
+ \label{eq:rho}
+\end{align}
+Indeed $4e^{-2B}a_t\to\alpha$ since a readout increment is bounded
+independently of the test neuron. Assuming the preceding limits,
+\[
+ \tfrac14 e^{2B}\phi'(H_t(z,G))\longrightarrow
+       e^{-2p_{t,z}-2R_tG}.
+\]
+Use $\phi'(v)\le4e^{-2v}$ and dominate by
+$C(1+|G|)e^{C|G|}$ in the expected updates. Completing the Gaussian
+square gives the factor $e^{2R_t^2}$, with an extra factor $-2R_t$
+in the radial update. This proves the induction, and likewise
+\begin{equation}\label{eq:feature-limit}
+ \tfrac12 e^{2B}(1-h_t(z))\ \longrightarrow\ e^2 e^{q_{t,z}} .
+\end{equation}
+All expressions in \eqref{eq:p}--\eqref{eq:rho} are finite sums of
+products and exponentials, starting from constants and $\alpha$.
+They extend to entire functions of complex $\alpha$, even though
+the limiting argument used only real values. Since $q_{t,z}(0)=0$ and
+\[
+ q'_{t,z}(0)=-2\eta e^2 D_{t,z},
+\]
+functions $q$ at distinct times can never coincide.
+
+\begin{lemma}[Separation]\label{lem:separate}
+For a given $t\le T$, the functions $q_{t,z}$ coincide precisely within
+the cells of $\partn_t$. The vectors
+$(h_t(C))_{C\in\partn_t}$, as the initial neuron varies, span the
+entire space of real functions on the cells.
+\end{lemma}
+\begin{proof}
+Borel's theorem in the form recalled in~\cite{borel} states that
+the exponentials of finitely many entire functions, pairwise distinct
+modulo additive constants, are linearly independent over $\C$.
+All our $q$ vanish at zero. We need only show that they are distinct
+as functions.
+
+Lemma~\ref{lem:restriction} gives equality within cells. The converse
+holds initially with one cell. Assume the converse up to time $t$.
+For $z,z'$ in different cells of $\partn_{t+1}$, let $s\le t$ be the
+first round in which they split, so they agree at time $s$ and
+disagree at $s+1$. Summing the differences in \eqref{eq:p} and
+canceling the common radial term gives
+\[
+ q_{t+1,z}-q_{t+1,z'}=
+ -2\eta\alpha e^2
+ \sum_{l=0}^{t}\sum_{C\in\partn_l}
+        (z-z')^\top M_{l,C}\,e^{q_{l,C}} .
+\]
+By the induction and cross-time separation, all phases indexed by
+$(l,C)$ are different. Equation~\eqref{eq:noncancel} gives a nonzero
+coefficient at $l=s$. Thus the difference cannot vanish identically.
+
+Now any linear relation $\sum_C a_C h_t(C)=0$ holding almost surely
+over the Gaussian initialization holds for every initial pair by
+continuity and full support. On the test curve let $B$ tend to
+infinity. This first gives $\sum_C a_C=0$. Subtract the constant
+terms and apply \eqref{eq:feature-limit} to get
+$\sum_C a_C e^{q_{t,C}}=0$ on the real axis, hence on $\C$.
+Borel's theorem forces every $a_C$ to vanish.
+\end{proof}
+
+\paragraph{Training the readout.}
+Freeze the features after step $T$. As an operator on $L^2(\Omega)$
+the kernel
+\[
+ K(z,z')=1+\E_0[h_T(z)h_T(z')],\qquad
+ (\K g)(z)=\E_{Z'}K(z,Z')g(Z')
+\]
+has range exactly the functions constant on $\partn_T$.
+Lemma~\ref{lem:separate} gives strict positivity there, and
+$\|\K\|\le2$ by the diagonal bound. Each readout step multiplies
+$b_T-f_t$ by $I-\K/2$. Thus this error converges geometrically to zero.
+Its $L^2$ norms are summable, so the population readout values
+$a_t$ remain bounded by $C+|a_0|$ uniformly through all these steps.
+Indeed $r_t$ can be replaced by $b_T-f_t$ in the readout updates.
+The scalar $c_t$ stays bounded for the same reason.
+This proves the limiting upper bound. Constants controlling the
+smallest positive eigenvalue need not be mild in $k$.
+
+\paragraph{Initialization details.}
+For any fixed $\rho_0=\sigma>0$ the same proof replaces $e^2$ by
+$e^{2\sigma^2}$, $R_t^2-1$ by $R_t^2-\sigma^2$ and $5$ by
+$1+4\sigma^2$. For a general real $\sigma$ exclude also the finitely
+many $c_0$ causing a cross-time tie in the initial tests.
+At $\sigma=1$ every irrational $c_0$ works, with a small enough step.
+One may even use a standard Gaussian output bias for a prescribed
+confidence. Restrict it to a compact set of probability at least
+$1-\delta/2$ avoiding the finitely many exceptional values for all
+targets at fixed $k$. The step and the minimum positive eigenvalue
+can be taken uniform there by continuity and compactness. For the
+eigenvalue, use continuity of the Gram matrix entries by dominated
+convergence. All finite-sample constants below can also be made
+uniform on this set.

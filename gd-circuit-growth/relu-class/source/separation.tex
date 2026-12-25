@@ -1,0 +1,190 @@
+\section{Feature learning at ordinary fan-in}\label{sec:middle}
+
+We prove Theorem~\ref{thm:separation}. In this section
+$\Phi$ and $\varphi$ denote the standard normal cumulative
+distribution function and density. Put $\mu=\E f(X)$.
+
+\begin{lemma}[Two leading terms of the hidden gradient]\label{lem:leading}
+For every Boolean target, at each fixed $b\in\R$ we have
+\[
+ C_f(G,b)=\Phi(b)c_f+
+                \mu\varphi(b)\frac{G}{\sqrt d}+R(G,b),
+ \qquad \E_G\|R(G,b)\|^2\le 11/d.
+\]
+If $f$ depends only on a set $J$ of $k$ coordinates, then
+$\E_G(R(G,b)^\top x)^2\le 11(k+1)/d$ for each $x$.
+\end{lemma}
+\begin{proof}
+As a function of $G$, expand the gate on each input in orthonormal
+Hermite polynomials of $G^\top X/\sqrt d$. The constant term is
+$\Phi(b)$, and the linear term is $\varphi(b)G^\top X/\sqrt d$.
+Consequently the linear component of $C_f$ is
+$\varphi(b)M G/\sqrt d$ with $M=\E f(X)XX^\top$.
+Its diagonal equals $\mu$ and
+$\|M-\mu I\|_F^2=2\sum_{|S|=2}\fhat(S)^2\le2$.
+Replacing $M$ by $\mu I$ costs at most $2/d$ in mean squared norm.
+
+Let $X'$ be an independent copy and $q=X^\top X'/d$. For each
+Hermite degree $j\ge2$, the contribution to the expected squared
+norm is its squared gate coefficient times
+$d\,\E f(X)f(X') q^{j+1}$, by the Hermite covariance identity.
+For $j=2$ this latter factor equals
+\[
+ d^{-2}\left((3d-2)\sum_{|S|=1}\fhat(S)^2+
+                          6\sum_{|S|=3}\fhat(S)^2\right)\le 9/d.
+\]
+Expand the cube of the dot product, grouping by indices of odd
+multiplicity. For $j\ge3$ use $d\E q^4\le 3/d$.
+The different degrees are orthogonal and the squared coefficients
+sum to at most one. This proves the first bound.
+For any inactive coordinate, flipping its Gaussian weight negates
+that component of $R$ and preserves the others, by a change of
+variables in $X$. Thus all cross terms involving an inactive
+coordinate have zero expectation. Apply Cauchy--Schwarz on $J$.
+\end{proof}
+
+The term parallel to the initial weights will allow a first-order
+cancellation. At $\tau=r=\eta=1$ the post-update argument of
+$\s$ is
+\begin{equation}\label{eq:cancel}
+ b+(1+A\mu\varphi(b))G^\top x/\sqrt d+
+       A\Phi(b)c_f^\top x+A R(G,b)^\top x .
+\end{equation}
+When $A$ is near $-1/(\mu\varphi(b))$, the large random projection
+nearly disappears and the other terms form a threshold on the
+linear Chow score. The error in Lemma~\ref{lem:leading} is small
+when $k$ is much smaller than $d$.
+
+\paragraph{The target statistics.}
+Take $f$ from \eqref{eq:middle}. Let $k=2m_0+1$ and
+$l=m_0-r_0$. In terms of the number $t$ of positive active bits,
+the middle band is $l\le t\le k-l$. Its uniform probability tends to
+\[
+ q_*=\Pr\{|Z|\le 1/50\},\qquad Z\sim{\cal N}(0,1),
+\]
+by the central limit theorem. Complementing every active bit
+preserves this band and reverses parity. Therefore
+$\mu=1-\Pr(\text{band})$ and
+$\fhat(J)=\Pr(\text{band})$. Each active Chow coefficient has the
+same value $c$, with
+\begin{equation}\label{eq:chow}
+ |c|=2^{1-k}\binom{k-2}{l-1}\frac{k-2l+1}{k-l}.
+\end{equation}
+Indeed the exterior constant contributes zero to the signed linear
+moment by symmetry. On the band the contribution is
+\[
+ 2^{-k}\sum_{t=l}^{k-l}(-1)^{k-t}
+       \left[\binom{k-1}{t-1}-\binom{k-1}{t}\right].
+\]
+The two terms are equal after accounting for the minus sign,
+by $t\mapsto k-t$. Pascal's identity telescopes the alternating
+sum to the difference between $\binom{k-2}{l-1}$ and
+$\binom{k-2}{l-2}$ up to sign. This gives \eqref{eq:chow}.
+By Stirling's formula
+$k|c|\to(2/100)\sqrt{2/\pi}\exp(-2/100^2)$.
+In particular for large $k$ we have
+\[
+ 0.9<\mu\le1,\qquad 0.01< k|c|<0.03 .
+\]
+
+\paragraph{Exact inversion on the Hamming levels.}
+Write $s=cS$ and let $s_0<\cdots<s_k$ be its possible values,
+spaced by $2|c|$. The function $b\mapsto
+\mu b\varphi(b)/\Phi(b)$ is continuous on $[-1/4,1/4]$ and takes
+values below $-0.08$ and above $0.08$ at the respective endpoints.
+For each of the $k+1$ distinct knots
+\[
+ t\in\{s_1,\ldots,s_{k-1},0.05,0.07\},
+\]
+choose a $b_t$ in this interval mapping to $t$ and put
+$A_t=-1/(\mu\varphi(b_t))$. Ignoring the last term in
+\eqref{eq:cancel} gives at these parameters the ideal feature
+\[
+ L_t(t-s)_+,\qquad L_t=\Phi(b_t)/(\mu\varphi(b_t)).
+\]
+The $L_t$ and their reciprocals are uniformly bounded.
+
+Let $M$ be the square matrix whose columns are the ideal features
+on the levels $s_0,\ldots,s_k$. Then
+\begin{equation}\label{eq:inverse}
+ \|M^{-1}y\|_1\le C k^2\|y\|_\infty .
+\end{equation}
+To see this, interpolate the desired values linearly. Each slope
+has magnitude at most $\|y\|_\infty/|c|$. The slope jumps divided
+by $L_t$ give coefficients on the interior knots. These terms all
+vanish on the last interval. The two exterior knots span the
+affine function required on that interval, with coefficients
+$O(k\|y\|_\infty)$ because their separation is fixed. The resulting
+spline is correct throughout. This proves surjectivity and the
+bound on the inverse.
+
+For each knot use the event $E_t$ that
+$|B-b_t|, |A-A_t|\le k^{-4}$.
+It has Gaussian probability at least $c_1 k^{-8}$. No selection on
+$G$ is imposed. The conditional mean of the actual feature $\Psi$
+given $E_t$ is a function of $S$ alone. Indeed the law and the update
+are equivariant under permutations of active inputs and independent
+sign changes on all other inputs. Let $\widetilde M$ denote these
+columns evaluated on the levels. From \eqref{eq:cancel}, the
+Lipschitz property of ReLU and Lemma~\ref{lem:leading},
+\[
+ \|\widetilde M-M\|_{\max}\le C(k^{-4}+\sqrt{k/d}).
+\]
+In detail the coefficient of the random projection is $O(k^{-4})$
+and $\E_G|G^\top x|/\sqrt d\le1$.
+The two other leading terms change by $O(k^{-4})$ since
+$|s|\le0.03$, and the last term has expected absolute value
+$O(\sqrt{k/d})$ uniformly throughout the selected intervals.
+
+By \eqref{eq:inverse} the norm of
+$(\widetilde M-M)M^{-1}$ on $\ell_\infty$ is at most
+$C k^2(k^{-4}+\sqrt{k/d})\le 1/2$ for large $k$ and $d\ge Dk^5$
+with $D$ sufficiently large. A geometric series therefore yields
+an exact interpolant using the columns of $\widetilde M$ with
+coefficient vector $\alpha$ of $\ell_1$ norm at most $C'k^2$
+for the prescribed signs.
+The comparator
+\[
+ h(G,B,A)=\sum_t\alpha_t\frac{\ind_{E_t}}{\Pr(E_t)}
+\]
+has $\Hf$ norm at most $C'' k^6$ and $\mathcal T h=f$ everywhere.
+The knots and the interpolating coefficients are for the proof.
+The training algorithm is independent of $J$ and needs neither.
+Lemma~\ref{lem:pop} proves efficient learning.
+
+\paragraph{The initial linearization.}
+Even allow perturbations to the frozen biases. Write
+$\xi=(A,G,B)$ for the initial row, $u=G^\top x/\sqrt d+B$ and
+\[
+ Q(\xi,x)=\left(A\s(u),\ \s(u),\
+     A\ind_{\{u>0\}}(x/\sqrt d,1)\right).
+\]
+These are the row score and its first derivatives.
+We have $\E_{\xi,X}\|Q\|^2\le4$. By input permutation symmetry and
+Parseval,
+$\E_\xi\|\widehat Q(\xi,J)\|^2\le4/\binom dk$.
+At every given width $m$ with probability at least
+$1-\binom dk^{-1/2}$,
+\[
+ \frac1m\sum_j \|\widehat Q(\xi_j,J)\|^2\le 4\binom dk^{-1/2}
+\]
+by Markov's inequality. Thus any first-order predictor
+\[
+ m^{-1}\sum_j\langle(1,\Delta_j),Q(\xi_j,x)\rangle,\qquad
+ \left(m^{-1}\sum_j\|\Delta_j\|^2\right)^{1/2}\le\binom dk^{1/8},
+\]
+has absolute parity coefficient at most
+$2(1+\binom dk^{1/8})\binom dk^{-1/4}$.
+This tends to zero while the target coefficient tends to $q_*>0$.
+Cauchy--Schwarz bounds the root mean square error below by
+$q_*/2$ for large $k$. This proves Theorem~\ref{thm:separation}.
+
+\paragraph{What the example costs.}
+The majority constant on this target already has small error.
+The separation concerns finer, fixed accuracies. On the band a
+classifier that always predicts the majority label errs on exactly
+half of its mass. For example an eventual error target of
+$q_*/10$ is nontrivial. The lower bound just proved is on squared
+loss, so it does not exclude correct signs at arbitrarily small
+margins. The separation also uses many inactive coordinates and
+polynomials with large degrees.

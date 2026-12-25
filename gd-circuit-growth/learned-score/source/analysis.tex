@@ -1,0 +1,214 @@
+\section{What a bounded readout can represent}\label{sec:necessary}
+
+Write $T_L\alpha(x)=\E_z\alpha(z)H_z(x)$. All vector norms on
+functions use the indicated probability measure. The estimates in
+this section are deterministic statements about the population feature
+law. They do not assume that the gradient method can find a readout.
+
+\begin{lemma}[Necessity]\label{lem:nec}
+Suppose $\|\alpha\|_{L^2(\nu)}\le B$ with $B\ge1$. To $L^2(X)$
+error $\eta\in(0,1)$, $s+T_L\alpha$ belongs to $\A_P(f)$ for
+$P=\poly(d,B,L,1/\eta)$.
+\end{lemma}
+\begin{proof}
+Temporarily replace the scalar $s(x)$ inside $H_z$ by a constant
+$v\in[-\sqrt d,\sqrt d]$. Let $A_v$ be the resulting function
+$T_L\alpha$. The unweighted feature covariance at fixed $v$ has
+Walsh eigenvalues $\lambda_S(v)$ satisfying
+\begin{equation}\label{eq:walsh}
+ 0\le\lambda_S(v)\le
+ \min\{2^{-k},1/\tbinom dk\}\le w(S)^{-1/2},\qquad k=|S|.
+\end{equation}
+Here the covariance is the second moment operator, with no mean
+subtraction, on the uniform cube. Indeed, two Gaussian arguments
+have variance $V=1+L^2(1+v^2)$ and correlation
+\[
+ q(x,x')=1-1/V+(dV)^{-1}\sum_i x_i x'_i .
+\]
+Expand $\tanh(\sqrt V G)$ in the orthonormal Hermite basis of a
+standard normal $G$. The kernel is $\sum_{\ell\ge0}b_\ell q^\ell$
+where $b_\ell$ are squared coefficients with sum at most one.
+This follows by comparing coefficients in the Gaussian exponential
+generating function. Regarding $x_i x'_i$ as signs, multiplication
+by $q$ refreshes a uniform coordinate of the current Walsh index
+with probability $2/V\le1$, leaving the remaining coordinates
+untouched. A refresh chooses present or absent by a fair coin.
+Starting with the empty set, the index after $\ell$ steps is uniform
+on subsets of the coordinates refreshed at least once, conditional on
+the refresh locations. Thus a given $k$-set has probability at
+most $2^{-k}$. Permutation symmetry gives the other bound. Mixing
+over $\ell$ proves~\eqref{eq:walsh}.
+
+The feature vectors $\E_X\chi_S(X)H_\cdot(X)$ at fixed $v$
+are orthogonal in $L^2(\nu)$, with squared norms $\lambda_S(v)$.
+Bessel's inequality consequently gives
+\[
+ \sum_{w(S)>M}|\widehat A_v(S)|^2\le B^2 M^{-1/2}
+\]
+for every $M\ge1$. This estimate at constant $v$ does not directly
+apply at the varying score $s(x)$. To account for the variation,
+use a grid of mesh at most $\eta/(4BL)$ on the score interval,
+with $J\le 2+8\sqrt d BL/\eta$ nodes. At each node keep only
+indices of weight at most $M$. Interpolate the retained coefficients
+linearly. The total $L^2$ error from truncation, even evaluated at
+a different score at every input, is at most
+$\sqrt J B M^{-1/4}$, since its square is bounded pointwise by
+the sum of squared nodal errors. Interpolation of the untruncated
+functions costs at most $\eta/4$ pointwise:
+\[
+ |A_v(x)-A_{v'}(x)|\le \|\alpha\|_2 L\|u\|_2 |v-v'|
+ \le BL|v-v'|,
+\]
+where $u$ is the scalar Gaussian in $z$. Each retained coefficient
+is bounded by $B$ and is $BL$-Lipschitz. Take
+$M=(4\sqrt J B/\eta)^4$ and add $v$ to the empty-set coefficient
+to include the direct connection. Enlarging the budget to cover
+these bounds proves the claim.
+\end{proof}
+
+For the easy target of Section~\ref{sec:example}, consider the
+initial features, so $v=0$. For any readout $\alpha$ and any
+linear function $l$, the same orthogonality gives
+\[
+ |\E p f_I(l+A_0)|\le 2\,\|\alpha\|_2\,2^{-(d-3)/2}
+ \quad(d\ge5).
+\]
+Indeed $p f_I$ only has terms of degrees at least $d-3$.
+Either loss at most $1/16$ forces this expectation to be at least
+$1-\sqrt{\E p^2}/4\ge1/2$. Thus even the best frozen readout plus
+a linear term needs exponential norm. Orthogonality also shows
+that a pure parity on $k\ge2$ bits, with $s=0$, requires norm at
+least $(1-\sqrt{\varepsilon})w(S)^{1/4}$. Consequently a sequence
+of pure parities is efficiently learnable in this model exactly when
+the degrees stay bounded. For sufficiency take a constant $h_S$.
+
+\section{Building functions of the score}
+
+We next prove the reverse implication. A key calculation realizes
+\[
+ \chi_S(x)\exp(\ii t s(x))
+\]
+with cost polynomial in $w(S)$ even at large degree. The frequency
+used in the raw Gaussian projection will be $\sqrt{|S|}$ for nonempty
+$S$. Using a fixed frequency would cost $d^{|S|/2}$, which is too
+large for the claimed comparison at all accuracies.
+
+\begin{lemma}[Fourier modes]\label{lem:modes}
+Suppose $P\ge2$, $w(S)\le P$, $|t|\le P$, $0<\eta<1$.
+The real and imaginary parts of the displayed function can each
+be approximated uniformly to error $\eta$ by $T_L\alpha$ with
+$\|\alpha\|_2\le\poly(d,P,1/\eta,L)$ for every $L$ above a
+polynomial threshold in $d,P,1/\eta$.
+\end{lemma}
+\begin{proof}
+We allow a complex coefficient and take its real or imaginary part
+at the end. Put $k=|S|$, $\omega=\sqrt{\max(1,k)}$,
+$\rho=1/\omega$ and $\psi(z)=\tanh(z+\rho)-\tanh(z-\rho)$.
+Then
+\[
+ D_\omega=\int_\R\psi(z)e^{-\ii\omega z}\,dz
+    =\frac{2\pi\sin 1}{\sinh(\pi\omega/2)}.
+\]
+Indeed $\psi$ integrates $\operatorname{sech}^2$ over a moving
+interval of length $2\rho$. The derivative transform is
+$\pi\omega/\sinh(\pi\omega/2)$, obtained by substituting
+$r=e^{2z}$ and applying the beta integral and Euler reflection.
+In particular $D_\omega^{-1}\le e^{C\omega}$.
+
+For any real $v$,
+\[
+ \int_\R e^{-\ii\omega b'}\psi(v+b')\,db'
+ =D_\omega e^{\ii\omega v}.
+\]
+Also, with $M(W)=\prod_{j\in S}W_j$,
+\[
+ \E_W M(W)\exp(\ii\omega W^\top x/\sqrt d)
+ = C_S \chi_S(x),\qquad
+ C_S=(\ii\omega/\sqrt d)^k e^{-\omega^2/2}.
+\]
+This follows by differentiating the scalar Gaussian characteristic
+function once per coordinate. For $k\ge1$,
+$|C_S|^{-1}=(d/k)^{k/2} e^{k/2}\le P^{C}$ by
+$\binom dk\ge(d/k)^k$ and $2^k\le P$.
+Thus $|C_S D_\omega|^{-1}$ is polynomially bounded at every degree.
+
+Take $u$ conditional on $|\omega Lu-t|\le\eta/(4\sqrt d)$.
+For $L\ge P+1$ this has probability at least
+$c\eta/(\omega L\sqrt d)$ for a numerical $c>0$.
+Using $v=W^\top x/\sqrt d+Lu s(x)$, the last two identities,
+averaged over this event and divided by $C_S D_\omega$,
+give the desired mode to uniform error at most $\eta/4$.
+
+It remains to implement the integral against the actual bias $Lb$.
+Truncate it to $|b'|\le R$, where
+$R\ge 2(P+1)\sqrt d+2$ and
+$R=O((P+1)\sqrt d+\log(P/\eta)+1)$ with a sufficiently large
+constant. For $|b'|\ge R$ one has
+$|b'+Lu s(x)|\ge|b'|/2$. On
+$|W^\top x/\sqrt d|\le |b'|/4$ the integrand apart from $M$
+is at most $C e^{-|b'|/2}$ in magnitude. On the complement
+Cauchy--Schwarz, $\E M^2=1$ and a Gaussian tail bound give at
+most $C e^{-|b'|^2/64}$ in expected absolute value. The integrated
+tail, even after division by $|C_SD_\omega|$, is at most $\eta/2$.
+
+Finally change variables from $b'$ to $Lb=b'\pm\rho$ in the
+two terms of $\psi$. Divide their coefficients by the density of
+$Lb$ and the probability of the event on $u$, including its indicator.
+For $L\ge R+1$ the density on both intervals is at least $c/L$.
+The resulting complex coefficient is bounded by $\poly(d,P,1/\eta,L)$
+times $|M(W)|$, which has unit second moment. This realizes the
+truncated integral with the asserted norm.
+\end{proof}
+
+\begin{lemma}[Trigonometric approximation]\label{lem:trig}
+For $g\in\A_P(f)$ and $0<\eta<1$, there is a linear combination
+of real and imaginary parts of the modes in Lemma~\ref{lem:modes}
+with uniform error $\eta$. The total absolute coefficient sum,
+frequencies, number of terms and weights of the indices are all
+at most $\poly(d,P,1/\eta)$.
+\end{lemma}
+\begin{proof}
+Extend each coefficient by reflection to a periodic Lipschitz function
+of period $4\sqrt d$. Scale the argument to a circle of circumference
+$2\pi$, increasing the Lipschitz bound to at most $2P\sqrt d$.
+Convolution with the order-$M$ Fej\'er kernel gives a trigonometric
+polynomial with coefficients bounded by $P$ and uniform error
+$O(P\sqrt d\log(2M)/M)$. Indeed the kernel with respect to normalized
+measure has mass one and is bounded on $[-\pi,\pi]$ by
+$\min(M,\pi^2/(M t^2))$, giving this bound on the first absolute
+moment. Take $M$ polynomially large to obtain error $\eta/(2P)$
+per coefficient and sum over the at most $2P$ terms.
+\end{proof}
+
+These lemmas imply that every $g\in\A_P(f)$ can be approximated
+uniformly to $\eta$ by $s+T_L\alpha$ at polynomial cost.
+Apply them to $g-s$, increasing $P$ for the empty-set coefficient.
+If the mode coefficients are $a_j$, approximate each mode with
+accuracy $\eta/[2(1+\sum_j |a_j|)]$. A single polynomially large
+$L$ works simultaneously for all targets with the stated budget.
+
+\section{The reweighting criterion}\label{sec:dual}
+
+Suppose a predictor in $\A_P(f)$ has loss at most $\varepsilon/16$.
+Approximate it by a sum $G$ of modes to uniform error
+$\sqrt\varepsilon/4$ as in Lemma~\ref{lem:trig}.
+Then $\|r_G\|_2\le\sqrt\varepsilon/2$. For every permitted $p$,
+$\E p f G\ge1-\|p\|_2\|r_G\|_2\ge1/2$, using nonnegativity of $p$
+in the hinge case. By the coefficient sum bound some mode satisfies
+\eqref{eq:weak} at a polynomially larger budget.
+
+Conversely assume~\eqref{eq:weak}. Take the convex hull of the real
+and imaginary parts of the allowed modes and their negatives,
+multiplied by $2P$. This is compact in the finite-dimensional function
+space on the cube, and every member belongs to $\A_{2P^2}(f)$ by
+the magnitude and derivative bounds. Minimize $\loss$ on this hull,
+with minimizer $g$ and residual $r=r_g$. First-order optimality gives
+\[
+ \E r f g\ \ge\ \E r f h\quad\text{for every }h\text{ in the hull}.
+\]
+In particular $0\le\E r f g=\E r-\E r^2$. If $\E r^2>\varepsilon$,
+then $p=r/\E r$ satisfies all the test conditions, including
+$\E p^2\le1/\E r^2$. Use~\eqref{eq:weak} and take the better of the
+signed real and imaginary parts to find $h$ in the hull with
+$\E p f h\ge\sqrt2$. But $\E p f g\le1$, a contradiction.
+This proves the equivalence of parts 3 and 4 with polynomial budgets.

@@ -1,0 +1,227 @@
+\section{Finite networks and one reused sample}\label{sec:finite}
+
+We provide the approximation proof because empirical gradient noise
+can break symmetries. A vanishing noise level at the output is
+important when inferring impossibility from the limiting dynamics.
+All constants in this section can depend on $k$, on a fixed finite
+feature schedule and on its initialization scales. They are independent
+of $d,n,N$. We take $d>k$ and $n\ge C d$ for an absolute large $C$.
+
+\begin{lemma}\label{lem:approx}
+For a fixed finite schedule as in Theorem~\ref{thm:main}, write $F_t$
+for the empirical network predictor and $f_t$ for the population
+recursion. For $0<\delta<1$, except with probability at most
+$\delta+e^{-cn}$, at the end of the schedule
+\[
+ \|F_t-f_t\|_{L^2(X)}
+ \le C_\delta\,\left(\sqrt{d/n}+d^{-1/2}+N^{-1/2}\right).
+\]
+For the schedule of $T$ feature steps followed by $L$ readout steps
+in the upper bound, the constant may be chosen as
+$C_\delta(1+L)$ with $C_\delta$ independent of $L$.
+In both statements $C_\delta$ can be taken polynomial in $1/\delta$.
+\end{lemma}
+
+\begin{proof}
+Write $\|g\|_n$ for the empirical RMS over the sample and
+$\|g\|_2$ for the population RMS over an independent test example.
+On vectors use Euclidean norm. With failure probability at most
+$e^{-cn}$ the empirical second moment matrix of $(X,1)$ has operator
+norm at most an absolute constant. Indeed the projection in any
+fixed unit direction has a uniform sub-Gaussian tail up to constants,
+by the Rademacher moment bound and an offset at most one.
+Its square has a uniformly bounded exponential moment at a sufficiently
+small positive parameter. Markov's inequality on the exponential
+of the sum, then a union bound over a $1/4$-net of size at most
+$9^{d+1}$ and the norm comparison from that net, give the claim.
+In particular for any sample values $g$, even data-dependent,
+\begin{equation}\label{eq:cov}
+ \|\E_n[(X,1)g]\|\le C\|g\|_n,
+ \qquad \|(X,1)^\top v\|_n\le C\|v\|.
+\end{equation}
+For the population version the constant is one.
+
+\paragraph{Independent reference paths.}
+For each neuron keep its initial $(a_{i0},\beta_{i0})$ and evolve it
+by \eqref{eq:update} with the deterministic population residuals.
+Decorate these variables by a star.
+Let $g_i$ be an independent vector of $d-k$ centered Gaussian
+coordinates of variance $1/d$. Couple the empirical network's
+irrelevant initial weights to $g_i$, and define reference rows
+\[
+ \widehat w_{it}=(u^*_{it},\rho^*_{it}g_i),\qquad
+ P_{it}(X)=\widehat w_{it}^\top X+\beta^*_{it}.
+\]
+For other fixed initial scales $\sigma$, the initial irrelevant
+weights are $\sigma g_i$. The signal weights in the empirical network
+are initialized independently as prescribed, whereas $u^*_{i0}=0$.
+The random reference paths are independent of the training sample.
+Across neurons they are IID.
+
+Put $A_i=1+|a_{i0}|$. At reference time $t$, let
+\[
+ Q_t=\left\|c_t+\frac1N\sum_i a^*_{it}\phi(P_{it}(X))-f_t(Z)\right\|_n
+     +\left\|c_t+\frac1N\sum_i a^*_{it}\phi(P_{it}(X))-f_t(Z)\right\|_2 .
+\]
+Here $c_t$ is the reference output bias. For fixed $X$,
+$g_i^\top U$ is exactly normal with variance $(d-k)/d$.
+Coupling it to a standard normal and using
+$|\phi'|\le1$ gives bias at most
+$C k/d$ in the expected reference score, since
+$\E|a^*_{it}\rho^*_{it}|\le C$. The pointwise variance is $O(1/N)$.
+Consequently
+\begin{equation}\label{eq:qbound}
+ \E Q_t\le C(d^{-1}+N^{-1/2}).
+\end{equation}
+
+\paragraph{One-neuron gradient errors.}
+In the following estimates $r=r_t(Z)$ is the population residual.
+Write $H=H^*_{it}(Z,G)$ and $P=P_{it}(X)$. Let $D_{it}$ denote the
+sum of the absolute scalar error and Euclidean vector error in the
+following comparisons:
+\begin{align*}
+ \E_n[r\phi(P)] &\quad\text{versus}\quad \E_{Z,G}[r\phi(H)],\\
+ \E_n[r\phi'(P)(Z,1,U)] &\quad\text{versus}\quad
+ \big(\E_{Z,G}[r\phi'(H)(Z,1)],
+                    g_i\,\E_{Z,G}[r\phi'(H)G]\big).
+\end{align*}
+For each fixed nonnegative integer $l$,
+\begin{equation}\label{eq:Dbound}
+ \E[A_i^l D_{it}]\le C_l(\sqrt{d/n}+1/\sqrt d).
+\end{equation}
+The empirical-to-population part follows conditionally on the
+reference neuron by the second moment bound on a mean of independent
+vectors of norm at most $C\sqrt{d+1}$.
+
+For the remaining part fix $Z$ and this reference row. In the
+scalar and signal coordinates replace $g_i^\top U$ by a standard
+Gaussian. For a test function $h$ with bounded first and third
+derivatives, the error is at most
+\[
+ C\|h'''\|_\infty\sum_j |g_{ij}|^3+
+ C\|h'\|_\infty\big|\|g_i\|-1\big|.
+\]
+To see this, replace each Rademacher coordinate in turn by a standard
+normal and use Taylor expansion through order two. The first two
+moments agree, leaving cubic remainders. Rescale the resulting normal
+for the second term. For the irrelevant coordinates set
+$h(s)=\phi'(u_{it}^{*\top}Z+\beta^*_{it}+\rho^*_{it}s)$.
+Subtract the contribution of coordinate $j$ to $g_i^\top U$,
+expand in that coordinate and then restore it inside $h'$. This gives
+\[
+ \big|\E_U[U_j h(g_i^\top U)]
+      -g_{ij}\E_U h'(g_i^\top U)\big|
+ \le 2\|h''\|_\infty g_{ij}^2 .
+\]
+The Euclidean error is at most
+$2\|h''\|_\infty(\sum_j g_{ij}^4)^{1/2}$.
+Apply the preceding replacement to $h'$ and use
+$\E_G h'(G)=\E_G[G h(G)]$. All derivative bounds used here are
+polynomial in $1+|\rho^*_{it}|$, since tanh has bounded derivatives
+of every fixed order. The second moments of these three quantities
+\[
+ \sum_j |g_{ij}|^3,\qquad
+ \big|\|g_i\|-1\big|,\qquad
+ \left(\sum_j g_{ij}^4\right)^{1/2}
+\]
+are $O_k(1/d)$ by Gaussian moments and
+$|\|g_i\|-1|\le|\|g_i\|^2-1|$.
+The same first-moment order holds after multiplication by $\|g_i\|$
+by Cauchy--Schwarz. The reference states before inserting $g_i$
+are independent of it and have all fixed moments. This proves
+\eqref{eq:Dbound}. Also put
+$D_t^c=|\E_n r_t-\E r_t|$, whose expectation is $O(1/\sqrt n)$.
+
+\paragraph{Stability over a fixed number of steps.}
+Let $e_{it}$ be the sum of absolute differences in readout and
+hidden bias and the Euclidean difference of the actual hidden row
+from $\widehat w_{it}$. Let $e_t^c$ be the output bias error, and
+$B_t=\|F_t-f_t\|_n+\|F_t-f_t\|_2$. Write an overbar for averaging
+over neurons. On the covariance event, Lipschitz continuity,
+\eqref{eq:cov} and $|a^*_{it}|\le C A_i$ give
+\[
+ B_t\le Q_t+2e_t^c+C\overline{A_i e_{it}} .
+\]
+On $\overline{A_i}\le M$ the actual residual is bounded pointwise by
+a polynomial in $1+M$ over the fixed schedule. Indeed, at each step
+each readout increment and the output bias increment are bounded by
+the step times $1+|c^{\rm actual}|+\overline{|a^{\rm actual}_i|}$.
+Compare the empirical and ideal gradients by first replacing the
+actual readout multiplier by $a^*_{it}$, then the residual by
+$r_t$, then the feature and derivative by those of $P_{it}$.
+Use \eqref{eq:cov} for each empirical vector average, the boundedness
+of $\phi,\phi',\phi''$ and finally \eqref{eq:Dbound}'s error variables.
+The resulting deterministic bounds are
+\[
+ e_{i,t+1}\le C_M A_i(e_{it}+B_t+D_{it}),\qquad
+ e_{t+1}^c\le e_t^c+C(B_t+D_t^c),
+\]
+with $C_M$ polynomial in $1+M$.
+For a fixed length $J$, restrict to $\overline{A_i^{J+2}}\le M$.
+Iterating the first inequality bounds
+$\overline{A_i e_{it}}$ by a polynomial in $1+M$ times
+\[
+ \overline{A_i^{J+2}\Big(e_{i0}+\sum_{s<J}D_{is}\Big)}
+ +\sum_{s<t} B_s .
+\]
+Substitute into the bound on $B_t$ and induct for $t\le J$.
+Since $e_0^c=0$ and
+$\E[A_i^{J+2}e_{i0}]=O(d^{-1/2})$, \eqref{eq:qbound},
+\eqref{eq:Dbound} and Markov's inequality yield the first assertion.
+In detail, take $M$ a sufficiently large constant times $1/\delta$
+to control its moment event. Bound the sum of the remaining random
+error terms $Q_s,D_s^c$ and the displayed weighted row errors by
+their expected sum times another constant over $\delta$.
+This also controls $e_J^c+\overline{A_i e_{iJ}}$ as claimed.
+No concentration step requires independence across training times.
+
+\paragraph{Longer readout training.}
+Use the preceding proof only through the first $T$ steps.
+After that the empirical readout iteration is nonexpansive in
+the parameter norm $(c^2+\overline{a_i^2})^{1/2}$. Indeed its feature
+vector in this inner product is $(1,(\phi_i)_i)$, of norm at most
+$\sqrt2$, so the empirical Hessian has norm at most two.
+For the initial readout error in this norm the same induction
+applies in quadratic mean over the neurons. Explicitly bound
+$\overline{A_i^{2J+4}}$ in place of $\overline{A_i^{J+2}}$ and
+replace the displayed weighted row errors by
+\[
+ \left(\overline{A_i^{2J+4}
+                \Big(e_{i0}+\sum_{s<J}D_{is}\Big)^2}\right)^{1/2}.
+\]
+Its expectation has the same order. In \eqref{eq:Dbound} take
+second moments before the final square root. The empirical error
+uses the same conditional variance estimate. Terms multiplied by
+$\|g_i\|$ use fourth moments of the three displayed Gaussian errors,
+which are $O_k(d^{-2})$ by Gaussian moments and the fourth centered
+moment of a chi-square variable. This yields the required quadratic
+bound on the initial discrepancy and on the frozen hidden errors.
+
+Compare a readout step starting from the reference readout and using
+the actual hidden features to a reference update. Its error in the
+readout norm is at most a constant times
+\[
+ Q_t+D_t^c+(\overline{D_{it}^2})^{1/2}
+     +(\overline{A_i^2 e_{iT}^2})^{1/2}.
+\]
+Indeed the last term bounds the change of the frozen features in
+empirical RMS, with their reference readout multipliers as needed,
+by \eqref{eq:cov}. The first three compare the fixed reference
+sample to the population update as above. The reference readouts
+are bounded by $C A_i$ uniformly over readout steps, by the
+geometric convergence argument. Nonexpansiveness sums these errors
+without amplification, and test scores obey the same Lipschitz
+bound with the population covariance. Apply Markov's inequality
+to the sum over $L$ steps and the last $Q_{T+L}$. This proves
+the second assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the upper bound choose $L$ large enough that the limiting predictor
+has $L^2$ error at most $\epsilon/2$ relative to $b_T$.
+Apply Lemma~\ref{lem:approx} with failure budget $\delta/2$ and make
+its upper bound at most $\epsilon/2$. This is possible with the
+stated resource dependence. For the converse take $J$ fixed and
+use the limiting restriction of Lemma~\ref{lem:restriction}.
+The reverse triangle inequality and $0\le V_T\le1$ give the result.
+\end{proof}

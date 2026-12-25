@@ -1,0 +1,158 @@
+\section{What the partition detects}\label{sec:examples}
+
+\subsection{A description by groups of variables}
+
+The terminal test on inputs has a second form on coordinates.
+Let $W$ be the span of all $u_C,v_C$ seen by the end of the
+refinement, including the stationary partition. Let $I$ contain
+the coordinates on which some vector in $W$ is nonzero.
+Within $I$ group together $i,j$ when the coordinate functionals on
+$W$ are equal up to sign. Choose signs $\epsilon_i$ within each group
+$B$ so that $\epsilon_i w_i$ is independent of $i\in B$ for every
+$w\in W$.
+
+\begin{proposition}\label{prop:blocks}
+The terminal cells are exactly the level sets of the signed block sums
+$\left(\sum_{i\in B}\epsilon_i z_i\right)_B$.
+Thus a learnable rule may use arbitrary functions of these sums
+and must ignore coordinates outside $I$. The groups themselves
+depend on the rule.
+\end{proposition}
+\begin{proof}
+By construction $W$ is contained in the span of the signed block
+indicators, and the terminal partition is determined by all projections
+onto $W$. Conversely for $w\in W$ the weight $e^{w^\top Z}$ is constant
+on terminal cells. Their unsigned centroids belong to $W$. Hence
+\[
+ \frac{\E[Ze^{w^\top Z}]}{\E e^{w^\top Z}}=\tanh(w)\in W
+\]
+by independence of the bits, with tanh taken coordinatewise.
+Replacing $w$ by $tw$ and differentiating at zero gives all odd
+coordinatewise powers. Indeed the nonzero odd Taylor coefficients
+of tanh alternate in sign, by the recursion $\phi'=1-\phi^2$.
+Choose $w\in W$ nonzero on $I$ with different absolute values on
+different blocks. This avoids finitely many proper linear subspaces.
+The Vandermonde matrix on the distinct positive squared values
+allows linear combinations of the odd powers to isolate every
+signed block indicator. The case $I=\varnothing$ is immediate.
+\end{proof}
+
+\paragraph{A coordinate version of the test.}
+One can start with no active coordinates. Whenever the current
+directions are signed block indicators, form cells by the current
+block sums. Adjoin the signed moments $v_C$ for these cells.
+Group the coordinates by equality up to a common sign of all their
+entries across the list of old directions and new moments,
+leaving zero rows inactive. Use the signed indicators of these new
+groups as the next directions. Repeat until stable. This gives the
+same final space, though it can accelerate refinement. Indeed if
+all current directions belong to $W$, then each cell is a union of
+terminal cells, so its signed moment is in $W$. The Vandermonde
+argument applied inside $W$ to a generic combination of the current
+directions and these moments gives the new signed indicators in $W$.
+Conversely the final block space is closed under unsigned moments
+by permutation symmetry within each oriented group and independence
+of the inactive bits. It is closed under signed moments by the stopping
+rule. It therefore contains each stage of the original refinement
+by induction.
+
+\subsection{Fourier support and exceptional symmetries}
+
+For $A\subseteq[k]$ write $\chi_A(z)=\prod_{i\in A}z_i$ and let
+$\widehat f(A)=\E[Y\chi_A(Z)]$. Starting from the empty set of
+coordinates, repeatedly add $j$ whenever some $A$ with
+$\widehat f(A)\ne0$ has $j$ as its sole missing coordinate.
+Write $I_*$ for the resulting set. Every cell in our construction
+depends only on the coordinates in $I_*$. Indeed for $j\notin I_*$
+the unsigned centroid component is zero by independence. The
+signed component is zero by expanding the cell indicator in the
+characters on $I_*$. Consequently the merged-staircase property
+is necessary.
+
+It is insufficient even for Boolean labels with no zero singleton
+coefficients. Let
+\[
+ f(z)=\begin{cases}
+ +1,&z_1+z_2+z_1z_3+z_2z_4\ge0,\\
+ -1,&\text{otherwise}.
+ \end{cases}
+\]
+This is a Boolean threshold of the symmetry example in~\cite{abm}.
+The first moment vector is $(3,3,-1,-1)/8$. Since each pair sum
+is in $\{-2,0,2\}$, the first projection distinguishes all nine
+combinations. Simultaneously swapping the two pairs internally
+preserves the label and both sums. Thus every cell centroid stays
+constant within each pair and the partition stops. If both sums
+are zero, the label is $z_1z_3$ and is unbiased within this cell.
+On every other cell it is determined. The residual squared error
+is $1/4$ and the limiting sign error is $1/8$.
+
+A three-bit example is a selector, returning $z_1$ if $z_3=-1$
+and $z_2$ if $z_3=1$. It has all four terms
+$z_1,z_2,z_1z_3,z_2z_3$ with nonzero coefficients. The first split
+observes $z_1+z_2$. On its zero cell the label is $-z_1z_3$, and
+conditional correlations with all three coordinates vanish.
+There are no further splits. Thus $V_k=1/2$.
+
+For a positive example, on any odd number of bits the majority
+function has identical positive singleton correlations. It is
+therefore learned after one feature step and readout training.
+The limiting errors of the first two rounds for the three-bit
+prefix rule in the introduction give a different example, with
+two feature steps necessary.
+
+\paragraph{Finite enumeration.}
+The accompanying exact-integer checks compare the input and coordinate
+tests on all rules through $k=4$. The columns numbered $t$ count rules
+first reaching $V_t=0$ after $t$ rounds. The last two columns partition
+the failures according to whether the Fourier condition holds.
+\begin{center}
+\begin{tabular}{c rrrrr rr}
+\toprule
+$k$ & 0 & 1 & 2 & 3 & 4 & Staircase exceptions & Non-staircase \\
+\midrule
+1 & 2 & 2 & 0 & 0 & 0 & 0 & 0\\
+2 & 2 & 12 & 0 & 0 & 0 & 0 & 2\\
+3 & 2 & 118 & 72 & 0 & 0 & 24 & 40\\
+4 & 2 & 2,264 & 38,880 & 12,096 & 1,152 & 8,544 & 2,598\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{A separation from the initial linearization}
+
+Take a fixed label rule with a nonzero Fourier coefficient at
+some $A$ of size $l\ge2$. Consider the first-order Taylor predictor
+at initialization in the displayed parameters, with squared
+displacement
+\[
+ (\Delta c)^2+\frac1N\sum_i
+    \left((\Delta a_i)^2+\|\Delta w_i\|^2+(\Delta\beta_i)^2\right).
+\]
+For any fixed displacement bound, with probability tending to one
+as $d\to\infty$ uniformly in $N$, every such Taylor predictor has
+squared error at least $|\widehat f(A)|^2/2$.
+Indeed the one-neuron feature and derivative vector
+\[
+ \left(\phi(w^\top X+\beta),
+       a\phi'(w^\top X+\beta)(X,1)\right)
+\]
+has expected squared norm at most $d+2$. By Parseval's identity
+and permutation symmetry the expected squared norm of its
+coefficient at $A$ is at most $(d+2)/\binom dl=o(1)$.
+The same holds after averaging these squared norms over neurons.
+By Markov and Cauchy--Schwarz the Taylor increment has vanishing
+coefficient, uniformly over the displacement ball. So does the
+initial predictor by the same estimate and the bounded-in-probability
+initial readout RMS. The output bias contributes no such coefficient.
+This proves the claim. In contrast the nonlinear algorithm for
+learnable rules has bounded-in-probability displacement at fixed
+accuracy by the finite-step estimates above.
+
+The partition therefore describes actual acquisition of features
+at finite mean-field times. It does not classify polynomial-time
+training for arbitrary growing latent dimension. In particular
+exponentially small distinctions may require immense widths or
+readout times as $k$ increases. The proof of full rank by analytic
+identities gives no useful universal lower bound on the smallest
+positive eigenvalue as a function of $k$.

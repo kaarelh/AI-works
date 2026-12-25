@@ -1,0 +1,85 @@
+\section{A test from bounded-degree moments}\label{sec:low}
+
+For the representation it suffices to know a bounded number of
+Fourier levels of $f$, even when the target degree grows. The
+readout still needs labels. The following criterion separates
+these roles and avoids simulating a random gradient trajectory.
+
+Let $\chi_J(x)=\prod_{j\in J}x_j$ and $f_{\le l}$ be the Fourier
+projection of $f$ onto these characters for $|J|\le l$. In
+\eqref{eq:features} compute $H_z,b_z$ with $f_{\le l}$ in place
+of $f$, and call the resulting second moment operator and starting
+score $K_l,U_l$. Take an orthonormal eigenbasis $e_i$ of $K_l$
+with eigenvalues $\lambda_i\in[0,1]$. For $\eta,T$ as above form
+\begin{equation}\label{eq:test}
+ W_l(x)=U_l(x)+
+ \sum_i \big[1-(1-\lambda_i)^T\big]\,
+       \langle f-U_l,e_i\rangle e_i(x).
+\end{equation}
+Only the correlations in the second term use higher moments.
+For $T=0$ that term is zero.
+
+\begin{corollary}\label{cor:test}
+The vanishing sign error criterion following Theorem~\ref{thm:sign}
+is unchanged if $S$ is replaced by $W_l$, where $l$ is a sufficiently
+large constant depending only on the schedule and margin exponents.
+The same applies separately at each requested inverse power of error.
+One may also omit eigenvalues below a sufficiently small inverse
+polynomial. Thus the number of readout correlations in the test can
+be restricted to a polynomial.
+\end{corollary}
+
+\begin{proof}
+For any measurable $h$ bounded by one, the kernel
+$\E_v h(v^\top u_x)h(v^\top u_y)$ is Walsh diagonal, with eigenvalue
+at degree $k$ bounded by both $1/\binom dk$ and $2^{-k}$.
+Indeed expanding $h(\sqrt2 G)$ in orthonormal Hermite polynomials
+gives a mixture with nonnegative weights of total mass at most one
+of powers of $\tfrac12(1+x^\top y/d)$, using the Gaussian generating
+function. The eigenvalue of power $j$ at $J$ is the probability of
+the following random subset being $J$. Start empty and $j$ times
+select a uniform coordinate and refresh its membership with a fair
+coin. Permutation symmetry gives the binomial bound. Conditional
+on selected coordinates, obtaining $J$ requires at least $|J|$
+specified fair outcomes. For $h=\tanh$, the eigenvalues are positive
+and at each fixed degree $k$ at least $c_k d^{-k}$. Choose any power
+$j\ge k$ with positive weight, select the specified $k$ bits in a
+prescribed order with present outcomes and then preserve the set.
+Such a power exists since tanh is not a polynomial.
+
+Let $g=f-f_{\le l}$. Both $g$ and $x_j g$ have degrees at least
+$l$ and norms at most one. The preceding bounds applied to $\psi_v$
+and to $g_v$ imply, at fixed $l$ and large $d$,
+\[
+ \E_v\big(|\langle g_v,g\rangle|^2+
+              \sup_x |B_v g(x)|^2\big)\le C_l d^{-l}.
+\]
+For the second term use
+$\sup_x|B_vg(x)|^2\le2\|\E_Y\psi_v(Y)g(Y)u_Y\|^2$.
+Use the binomial estimate up to the center and $2^{-k}$ above it.
+Lipschitz continuity and Cauchy--Schwarz give
+\[
+ \|U_l-U\|_\infty+\sup_{x,y}|K_l(x,y)-K(x,y)|
+ \le C_l M_0^2 d^{-l/2}.
+\]
+By telescoping as in~\eqref{eq:linear}, with the left powers evaluated
+at $K_l$, the sup norm difference of~\eqref{eq:test} and~\eqref{eq:filter}
+is at most $C_l M_0^5 d^{-l/2}$. For example $l>2(J+5A+3)$
+suffices for error $o(d^{-J})$. The test requires that level of
+precision rather than an arbitrary helpful choice of truncation.
+
+Finally $1-(1-\lambda)^T\le T\lambda$. For any $\tau>0$,
+$\sum_{\lambda_i>0}\lambda_i e_i(x)^2=K_l(x,x)\le1$.
+The contribution of eigenvalues below $\tau$ to~\eqref{eq:test}
+is uniformly at most $T\sqrt\tau\|f-U_l\|_2$ by
+Cauchy--Schwarz. There are at most $1/\tau$ remaining positive
+eigenvalues since the trace is at most one. A sufficient inverse
+polynomial cutoff proves the claim, allowing a slight increase in
+the margin exponent.
+\end{proof}
+
+This is a population spectral condition on the target. Diagonalizing
+a cube-sized kernel need not be efficient. The efficient learner is
+the finite network. A criterion using the existence of an arbitrary
+good linear separator in the span of the eigenvectors would lose the
+specific weights of the least-squares fit.

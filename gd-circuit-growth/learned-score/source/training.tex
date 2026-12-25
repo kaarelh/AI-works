@@ -1,0 +1,182 @@
+\section{Optimization and finite samples}\label{sec:finite}
+
+\paragraph{A readout estimate.}
+For any fixed features $H(x)$ of Hilbert norm at most one,
+an additive base function $b(x)$ and a fixed distribution, set
+$J(a)=\loss(b+\langle a,H\rangle)/2$ using that distribution.
+This functional is convex and its gradient is $1$-Lipschitz, since
+the scalar half-loss has $1$-Lipschitz derivative.
+Unit-step gradient descent from $a_0$ gives
+\begin{equation}\label{eq:descent}
+ J(a_T)\le J(a_*)+\frac{\|a_*-a_0\|^2}{2T},
+ \qquad
+ \|a_T-a_0\|\le\sqrt{2T J(a_0)} .
+\end{equation}
+Indeed the descent lemma gives a loss decrease at least half the
+squared step length. Combining this with convexity at the old
+iterate bounds $J(a_{t+1})-J(a_*)$ by half the decrease in squared
+distance to $a_*$. Sum and use monotonicity for the first bound
+and Cauchy--Schwarz for the second. At finite width use inner product
+$m^{-1}\sum_i a_i b_i$. In these coordinates the effective step is
+one. At infinite width the same calculation applies in $L^2(\nu)$.
+
+Thus a polynomial-norm population readout with loss at most
+$\varepsilon/4$ suffices for population learning in polynomially many
+steps. In the reverse direction the trained readout has norm at most
+$\sqrt T(1+\sqrt d)$. Lemma~\ref{lem:nec} with $\eta=\sqrt\varepsilon$
+converts loss $\varepsilon$ to an approximant of loss at most
+$4\varepsilon$. Starting from an approximant of loss $\varepsilon/16$,
+the mode construction to uniform error $\sqrt\varepsilon/8$ gives
+a comparator of root loss at most $3\sqrt\varepsilon/8$.
+This proves the population assertion and the losses claimed after
+Theorem~\ref{thm:main}. In the hard example one can also use the
+constant $\eta=1/16$ in Lemma~\ref{lem:nec} if the initial loss is
+$1/16$. For the explicit $p$ there, any such approximant $g$ has
+$\E p f g\ge1-2(1/4+1/16)>0$. The estimate on each term in
+Section~\ref{sec:example} forces $P$ exponential. This verifies the
+quantitative lower bound independently of asymptotic conventions.
+
+\begin{lemma}[First step]\label{lem:first}
+Put $z_i=(W_i,b_i,u_i)$ at initialization. Let $V_i$ denote the
+actual features after the first update, and $b_1$ the full score
+immediately after that update, including the updated readout.
+For any $0<\xi,\delta<1$, when
+$n,m\ge\poly(d,L,1/\xi,\log(2/\delta))$, except with probability
+$\delta$,
+\begin{equation}\label{eq:first}
+ \sup_x\left(\|V(x)-H_{\boldsymbol z}(x)\|_m+
+                    |b_1(x)-s(x)|\right)\le\xi ,
+\end{equation}
+where $\|\cdot\|_m$ is RMS and $H_{\boldsymbol z}$ stacks the
+ideal features evaluated on the initial Gaussian draws.
+\end{lemma}
+\begin{proof}
+Write $\E_n$ for the sample mean. At initialization,
+$\nabla_\theta F(x)=x(1+B(x))$, where
+\[
+ B(x)=\frac Lm\sum_i a_i u_i
+     \tanh'(W_i^\top x/\sqrt d+L b_i).
+\]
+With probability at least $1-\delta$, for any $0<h<1/4$, all of
+\[
+ \|a\|_m,\|u\|_m\le2,\qquad
+ \sup_x\max\{|F_0(x)|,|B(x)|,|\langle a,H_{\boldsymbol z}(x)\rangle_m|\}
+ \le h,\qquad
+ \|\E_n f(X)X-c\|_\infty\le h
+\]
+hold at polynomial sample and width thresholds in $d,L,1/h,\log(2/\delta)$.
+Use chi-square bounds for the norms. Conditional on $z_1,\ldots,z_m$
+with $\|u\|_m\le2$, the three scalar averages at each $x$ are centered
+Gaussian of variance at most $4L^2/m$. Union over the $2^d$ inputs.
+The sample estimate follows from coordinatewise Hoeffding.
+
+All initial margins are below one, so both losses give
+$\theta^+=\E_n[(f-F_0)(1+B)X]$. Consequently
+$\sup_x|v_{\theta^+}(x)-s(x)|\le4dh$.
+The $u_i$ do not move, since $v_\theta=0$ initially, and the changes
+in $a_i,W_i,b_i$ are at most $2/m,2|a_i|/m,2L|a_i|/m$ respectively
+in absolute value or Euclidean norm. By the Lipschitz constant of tanh,
+\[
+ \|V(x)-H_{\boldsymbol z}(x)\|_m
+ \le 4(1+L^2)/m+8Ldh .
+\]
+For $|b_1-s|$ add $4dh+h+2/m$ to twice this last bound.
+Choosing $h$ inverse polynomially small and $m$ sufficiently large
+proves the assertion.
+\end{proof}
+
+\paragraph{Necessity at finite widths.}
+The predictor at each later step satisfies the exact recursion
+\[
+ b^+(x)=b(x)+\E_n f(X)r_b(X)\langle V(X),V(x)\rangle_m.
+\]
+Here $b$ is the full current score. For fixed $d,L,T$, the feature
+kernel converges uniformly in probability to the population one by
+Lemma~\ref{lem:first} and the law of large numbers on all input pairs.
+The empirical input law converges on the finite cube. Continuity of
+the recursion and~\eqref{eq:first} give convergence in probability
+of the final loss to $\loss(F_{\alpha_T})$. Thus a finite guarantee
+at all sufficiently large $m,n$ even with confidence $3/4$ implies
+the population guarantee. This limit argument gives no uniform rate
+in $T$. We will obtain the polynomial thresholds by directly
+analyzing optimization and estimation.
+
+\paragraph{Sufficiency at finite widths.}
+Suppose a population comparator $\alpha$ has norm at most $B\ge1$
+and root loss at most $3\sqrt\varepsilon/8$.
+Take $h=\sqrt\varepsilon/100$. Clip $\alpha$ in absolute value at
+$D=B^2/h$. Its mean absolute change is at most $h$, so the change
+of prediction is at most $h$ uniformly. For the clipped function
+$\alpha'$ let $a_i^*=\alpha'(z_i)$.
+Union over inputs and apply Hoeffding to get
+\[
+ \sup_x\big|\langle a^*,H_{\boldsymbol z}(x)\rangle_m-
+                    T_L\alpha'(x)\big|\le h
+\]
+with probability at least $1-\delta/3$ when
+$m\ge C D^2(d+\log(6/\delta))/h^2$.
+The corresponding ideal finite predictor has root loss at most
+$3\sqrt\varepsilon/8+2h$.
+
+Train on $V$ with base $b_1$, tracking the readout \emph{increments}
+from zero. Choose $T\ge16D^2/\varepsilon$ by a polynomial rule.
+By~\eqref{eq:descent}, as soon as~\eqref{eq:first} holds with
+$\xi\le1$, both the comparator and the final increment have RMS at most
+$R=D+\sqrt T(2+\sqrt d)$. We need a uniform estimate on this ball
+despite reuse of the same data. Conditional on the independent $z_i$,
+the class $s+\langle a,H_{\boldsymbol z}\rangle_m$, $\|a\|_m\le R$,
+has expected Rademacher supremum at most $R/\sqrt n$ by
+Cauchy--Schwarz and independence of the signs. Losses are at most
+$J_0^2$ and $2J_0$-Lipschitz in score on the range, with
+$J_0=3+\sqrt d+R$. Symmetrization, contraction and bounded differences
+therefore bound the uniform absolute difference of empirical and true
+loss by
+\[
+ C\left(J_0 R/\sqrt n+J_0^2\sqrt{\log(6/\delta)/n}\right)
+\]
+with probability at least $1-\delta/3$; see, for instance,~\cite{bbl}.
+Take this at most $\varepsilon/32$.
+
+Apply Lemma~\ref{lem:first} at confidence $1-\delta/3$ with
+$\xi\le \varepsilon/[64J_0(1+R)]$. Uniformly on the ball,
+switching from the ideal predictor to $b_1+\langle a,V\rangle_m$
+changes either empirical or true loss by at most $\varepsilon/32$,
+because the scores change by at most $(1+R)\xi$.
+Thus the actual comparator has empirical loss at most
+$(3\sqrt\varepsilon/8+2h)^2+2\varepsilon/32$.
+The actual fitted loss on the sample is at most another
+$D^2/T\le\varepsilon/16$ higher. Returning to population costs at most
+$3\varepsilon/32$. The total is below $\varepsilon$ with slack.
+This proves part 2 and finishes the equivalences.
+
+\paragraph{Precision.}
+The finite upper bound admits ordinary approximate arithmetic at the
+sufficient polynomial sizes. Here are details to make the resource
+convention explicit. Take $L,T$ integer ceilings above the indicated
+polynomial thresholds. Outside an additional failure probability
+$\delta$ all initial scalars have magnitude at most
+$O(\sqrt{\log(2m(d+3)/\delta)})$. On this event all first-step
+parameters are polynomially bounded by the update formula. The
+remaining readout entries are bounded by $\sqrt m$ times their RMS
+bound, including initialization. On boxes enlarged by one the exact
+update maps have polynomial Lipschitz bounds in the maximum norm,
+using bounded first and second derivatives of tanh and the Lipschitz
+loss derivative. With $M\ge2$ bounding these constants and the
+loss evaluation constant, per-step and initialization errors
+$\varepsilon/(100M^{T+4})$ suffice by a geometric sum. This costs
+polynomially many bits. The same bounds, with a polynomial factor,
+cover the arithmetic within each step by the explicit formulas.
+
+To couple to Gaussian draws, truncate each uniform quantile away
+from the two tails by $\delta/[4m(d+3)]$ and generate it to sufficient
+binary precision. On the retained interval the inverse normal
+derivative is at most polynomial in $m,d,1/\delta$ by Gaussian
+tails, hence costs only logarithmically many guard bits in these
+quantities. Bisection with the normal CDF evaluated by integrating the
+Taylor expansion of $e^{-t^2/2}$ on this bounded interval gives any
+required accuracy in polynomial bit time. One can stop if the CDF
+uncertainty overlaps the requested probability to within the allowed
+error. The exponential series also suffices for tanh on polynomially
+bounded arguments. Reducing the allotted failure probabilities and
+using the slack above absorbs the numerical errors. The lower bound
+concerns the specified dynamics and its convergent implementations.

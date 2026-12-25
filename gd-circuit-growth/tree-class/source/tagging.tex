@@ -1,0 +1,260 @@
+\section{Reference rows for both training procedures}\label{sec:rows}
+
+All bounds below are uniform in $N\ge1$. High confidence means
+confidence at least $1-\delta$ for any prescribed fixed $\delta>0$,
+with constants allowed to depend on it and the fixed schedule.
+We take $n\ge Cd$ so that the covariance event~\eqref{eq:sample} has
+the requisite confidence.
+
+\subsection{The layerwise procedure}
+
+Apply the same mixtures~\eqref{eq:mix} to both components of each
+reference row, using fresh mixing coefficients independent of the
+base matrix $G$. Write $v,u$ for the mixed vectors of a pair.
+Use the fresh $b,a$ and define
+\[
+ h(x,z)=a_{f_d(x)}\phi'(v^\top x+u^\top z+b).
+\]
+Form the new reference rows by appending
+\begin{equation}\label{eq:refpair}
+ \big(v\pm\E_{X,Z}[X h(X,Z)],\
+      u\pm\E_{X,Z}[Z h(X,Z)]\big)
+\end{equation}
+with matching signs. This convention uses $G^\top$ on the
+second component as in~\eqref{eq:ref}. The references depend on
+neither training examples nor $G$.
+
+\begin{lemma}\label{lem:pairbound}
+For the final prediction rows, with high confidence
+$\|w-\widehat w\|_{\rms}\le C_\delta\Delta$.
+\end{lemma}
+\begin{proof}
+The initial approximation is exact. The Gaussian mixing matrix
+from any list to the next $N$ rows has bounded operator norm in
+RMS units with high confidence, jointly at all steps. Indeed the
+input and output sizes have bounded ratio for fixed $T$, and
+an operator norm tail follows by $1/4$-nets on the two spheres
+and the Gaussian scalar tail. Row scales are at most one.
+This comparison applies to matrices of errors by summing over
+columns. Thus each mixing operation multiplies the previous
+RMS error by at most a bounded factor.
+
+The difference of actual empirical gradients at two mixed rows
+$w,\widehat w$ sharing $a,b$ is bounded by
+$2C_0\|a\|\,\|w-\widehat w\|$ by~\eqref{eq:sample}.
+Conditioning on the mixed errors, the fresh readouts are independent
+of these errors and have bounded second moment. Markov's inequality
+therefore bounds the gradient error in RMS by a constant times
+the mixed error with high confidence.
+At the reference row, the remaining difference between the empirical
+gradient and~\eqref{eq:refpair} has expected squared norm at most
+$C\Delta^2$ by Lemma~\ref{lem:hermite} with $B=\|a\|$ and then
+averaging over $a$. Averaging over the list and using Markov's
+inequality gives the required RMS estimate. This last use of the
+lemma conditions only on the reference parameters, never on
+earlier successes on the same data. Intersect these events over
+the finitely many stages and induct, including the last mixture.
+\end{proof}
+
+\subsection{The ordinary network}
+
+Here the reference parameters include scalar readouts $a_i$, biases
+$b_i$ and output bias $c$, distinguished from their actual counterparts
+by the context. Use the same initial values as training.
+At $x$ and a fresh $z\in\R^N$ write
+\[
+ P_i=v_i^\top x+u_i^\top z+b_i,\qquad
+ r=f_d(x)-c-\frac1N\sum_j a_j\phi(P_j).
+\]
+All updates below are simultaneous. With expectations on independent
+$(X,Z)$ use the following increments, each multiplied by its own
+prescribed rate in mean-field units:
+\begin{align}
+ c &: \ \E r,\qquad
+ a_i : \ \E[r\phi(P_i)],\qquad
+ b_i : \ \E[r a_i\phi'(P_i)],\nonumber\\
+ v_i &: \ \E[Xr a_i\phi'(P_i)],\qquad
+ u_i : \ \E[Zr a_i\phi'(P_i)] .
+ \label{eq:ordinary-reference}
+\end{align}
+The last two use the same rate. In particular the various reference
+neurons share the same $Z$ inside these expectations. This keeps
+the correlations needed at finite width.
+
+\begin{lemma}\label{lem:ordinarybound}
+For a fixed schedule of the ordinary learner with high confidence
+the final actual hidden rows and biases differ from their references
+by at most $C_\delta\Delta$ in RMS.
+\end{lemma}
+\begin{proof}
+Write $J$ for the total number of training steps and
+$A_i=1+|a_{i,0}|$. Restrict the initialization to
+$\av{A_i^{2J+6}}\le B_0$ for a large fixed $B_0$,
+which has arbitrarily high confidence by Markov's inequality.
+Throughout this finite schedule all actual and reference residuals
+are uniformly bounded and the readout magnitudes at row $i$ are
+at most $C A_i$. Indeed the maximum absolute residual is bounded by
+one plus the absolute output bias plus average absolute readout.
+The increments of each of the latter parameters are bounded by
+the largest step size times this quantity.
+
+Let $e_{it}$ be the sum of the actual to reference row error in
+Euclidean norm, and the absolute differences of the readout and
+hidden bias. Let $s_t$ be the absolute output bias error.
+Evaluate the reference predictions with $z=Gx$, so these
+predictions use actual vectors $\widehat w_i$ from~\eqref{eq:ref}.
+The empirical RMS prediction discrepancy is bounded by
+\[
+ B_t=s_t+C\av{A_i e_{it}}
+\]
+by~\eqref{eq:sample} and $|\phi'|\le1$.
+By replacing the parameters in each empirical gradient by these
+references, we obtain
+\[
+ e_{i,t+1}\le C A_i(e_{it}+B_t)+D_{it},\qquad
+ s_{t+1}\le s_t+C B_t+D_t^c .
+\]
+For example in the input update first replace the readout multiplier
+by its reference value, then the residual and the activation
+derivative. Apply~\eqref{eq:sample}, $|\phi''|\le2$ and the preceding
+uniform bounds. The remaining $D_{it},D_t^c$ are the absolute or norm
+differences between empirical gradients at reference parameters
+and~\eqref{eq:ordinary-reference}, including the prescribed rates.
+
+Conditional on all reference data, Lemma~\ref{lem:hermite} gives
+$\E D_{it}^2\le C A_i^2\Delta^2$ and
+$\E(D_t^c)^2\le C\Delta^2$. Here $G$ and the training sample
+are still independent of the reference parameters. By Markov's
+inequality and the chosen moment bound, with high confidence
+\[
+  \sum_{t<J}\left(D_t^c+\| (A_i^{J+1}D_{it})_i\|_{\rms}\right)
+     \le C_\delta\Delta .
+\]
+The initial errors are zero. Unroll the row inequality to obtain
+\[
+ e_{it}\le C A_i^J \sum_{s<t}(B_s+D_{is}).
+\]
+Substitute in $B_t$, along with the scalar error inequality.
+Induction for the fixed number of steps gives $B_t\le C_\delta\Delta$,
+then the same bound on the row RMS as claimed.
+\end{proof}
+
+\subsection{What can the signal part of a reference row contain?}
+
+Let $V_{t,M}$ be the matrix with columns the vectors $v_\tau$ of all
+trees of height at most $t$ and size at most $M$. Its operator norm
+is bounded by a constant depending only on $t,M$, by~\eqref{eq:bessel}.
+The zero-column matrix is allowed.
+Say a list $v_i$ is approximated to tolerance $\xi$ at level $(t,M)$
+if some coefficient vectors $l_i$ satisfy
+\begin{equation}\label{eq:signal}
+ \|(v_i-V_{t,M}l_i)_i\|_{\rms}\le\xi,\qquad
+ \|(l_i)_i\|_{\rms}\le M .
+\end{equation}
+
+\begin{lemma}[Polynomial approximation]\label{lem:poly}
+Fix a finite number $q$ of vectors $z_1,\ldots,z_q$ of bounded norms.
+Every bounded Lipschitz function of
+$(z_1^\top X,\ldots,z_q^\top X)$ can be approximated to arbitrary
+accuracy in $L^2$ by a polynomial in those projections, with degree
+and coefficient bounds depending only on the accuracy, $q$, the
+vector norm bound and the function and Lipschitz bounds.
+\end{lemma}
+\begin{proof}
+Choose a large box so that the probability outside is small by
+\eqref{eq:bessel}. Multiply the function by a Lipschitz cutoff
+equal to one on the box and zero outside a slightly larger one,
+and extend periodically from a still larger box. Periodic
+approximations by product Fej\'er kernels converge uniformly,
+with bounds uniform over the given Lipschitz class. Indeed split the
+convolution into a small neighborhood, controlled by the common
+modulus of continuity, and its complement where the kernels have
+vanishing mass. These trigonometric polynomials stay bounded by
+the original supremum. Their coefficients are bounded and their
+frequencies belong to a fixed finite set. On each exponential term
+replace $e^{is}$ by a Taylor polynomial. For a projection $s$ onto
+a fixed bounded combination of the vectors, the $L^2$ remainder
+at order $m-1$ is bounded by $(C\sqrt{2m})^m/m!$, using
+\eqref{eq:bessel} and the real-axis Taylor remainder.
+Taking real parts gives the claim.
+\end{proof}
+
+If the vectors are themselves bounded linear combinations of
+columns of $V_{t,M}$, each such polynomial is a bounded combination
+of forest products of height at most $t$ and bounded size.
+Multiplying by $X\ind_{\{Y=s\}}$ and taking expectation gives a
+bounded combination of columns of $V_{t+1,M'}$ for some larger
+$M'$. Approximation error in norm is at most the original $L^2$
+error by~\eqref{eq:bessel}. These statements apply also to
+functions obtained by averaging over any additional random
+shifts in the arguments since suprema and Lipschitz bounds persist.
+
+\begin{lemma}\label{lem:description}
+At fixed $T$ for either learner, with arbitrarily high confidence
+the final list of signal vectors $v_i$ satisfies~\eqref{eq:signal}
+for every prescribed $\xi>0$ with some $M$ independent of $N,d,n,f_d$.
+Here the confidence and choice of $M$ are for one prescribed $\xi$.
+\end{lemma}
+\begin{proof}
+Induct on the finite schedule. Constants can grow at each step.
+Initially signal vectors vanish. A mixture as in~\eqref{eq:mix}
+preserves approximability at the same height by applying its matrix
+also to the coefficient list in~\eqref{eq:signal}. Its operator norm
+in RMS units is bounded with high confidence, as in
+Lemma~\ref{lem:pairbound}. Use a correspondingly smaller tolerance
+in the preceding list. Appending a fixed number of lists or adding
+aligned rows preserves the assertion by padding the coefficient
+vectors and increasing $M$.
+
+We give details for the gradient operations. Let $t$ count the
+preceding input updates. Write $z_i=V_{t,M}l_i$ for approximations
+to the current signal vectors, with RMS error $\zeta$ to be chosen.
+In both cases take $A_i\ge1$ bounding the absolute readout
+multipliers up to a fixed constant and with $\av{A_i^4}\le B_1$.
+This is possible with high confidence by Gaussian moments and
+the finite schedule bounds. For paired steps take $A_i=1+\|a_i\|$.
+The new signal increments in~\eqref{eq:refpair} or
+\eqref{eq:ordinary-reference} have norms at most $C A_i$ by
+\eqref{eq:bessel}.
+
+First omit the increments on rows with $A_i>K$. This costs at most
+$C\sqrt{B_1}/K$ in RMS. On remaining rows replace all projections
+of $v_i$ by projections of $z_i$, retaining the original noise
+coefficients and biases. For row $i$ the change is at most
+\[
+ C K\left(\|v_i-z_i\|+\av{A_j\|v_j-z_j\|}\right)
+\]
+by~\eqref{eq:bessel} and bounded activation derivatives. For
+the ordinary update the second term comes from the predicted
+score inside the residual. It can be omitted for the paired update.
+Thus the RMS change is bounded by $C K\zeta$, with $C$ depending
+on the fixed moment bound. Choose $K$ first and then $\zeta$
+to meet the desired error. This fixes a preceding complexity $M$
+by induction.
+
+To make all coefficients entering nonlinearities bounded, replace
+$z_i$ by zero where $\|l_i\|>K'$. The fraction of these indices
+is at most $M^2/(K')^2$. Since the nonlinearities are bounded, the
+resulting increment error from a row's own replacement costs at most
+$C K M/K'$ in RMS. The change of the residual through the other
+rows costs at most the same order by Cauchy--Schwarz on their
+readout multipliers. Take $K'$ large enough after $M$.
+
+Now the paired signal increment is an expectation of
+$X\ind_{\{Y=s\}}$ times a bounded Lipschitz function of one bounded
+linear combination of tree projections, summed over the two labels.
+The ordinary increment has the same form plus an average over $j$
+of terms involving two projections, from the product
+$\phi(P_j)\phi'(P_i)$, weighted by readouts. In these terms the
+factor one equals the sum of the two label indicators.
+Expectation over the shared Gaussian $Z$ gives bounded Lipschitz
+functions of the one or two projections regardless of the shifts
+or their correlations. The sum of absolute external multipliers
+per retained row is at most $C K(1+\av{A_j})$. Lemma~\ref{lem:poly}
+and the observation following it thus approximate these increments
+uniformly by bounded combinations at height $t+1$. Together with
+the preceding signal vectors this proves~\eqref{eq:signal} after
+the update. The estimates only use high probability bounds on a
+fixed finite list of moments and operator norms. No conditioning
+on the initial matrix $G$ or on the examples is needed.
+\end{proof}

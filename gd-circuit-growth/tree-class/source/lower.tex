@@ -1,0 +1,111 @@
+\section{From a row description to a lower bound}\label{sec:lower}
+
+The noise part $G^\top u_i$ of a reference row need not be small.
+A predictor optimized after looking at the noise can also have
+readout coefficients correlated with that noise. We compare scores
+by testing against a single deterministic witness and controlling
+all moments of a fixed degree at once.
+
+\begin{lemma}\label{lem:dual}
+Suppose the hidden rows satisfy the reference approximation of
+Lemma~\ref{lem:pairbound} or~\ref{lem:ordinarybound} and the signal
+description of Lemma~\ref{lem:description}. Fix a continuous
+$\Psi:\R\to\R$ and $A\ge1$. For every $\epsilon,\delta>0$ there
+exist $M,D,C$ so that, for all $d\ge D,n\ge Cd,N\ge1$, with
+probability at least $1-\delta$ simultaneously for all readouts
+with $|c|\le A,\ \av{a_i^2}\le A^2$,
+\[
+ F=c+\frac1N\sum_i a_i\phi(w_i^\top X+b_i)
+ \quad\Longrightarrow\quad
+ \|f_d-\Psi(F)\|_2\ge D_{T,M}(d)-\epsilon .
+\]
+\end{lemma}
+\begin{proof}
+All such scores, including their reference versions using the
+same readout, lie in $[-2A,2A]$. Approximate $\Psi$ there by a
+fixed polynomial $P$ to accuracy $\epsilon/5$.
+The actual and reference scores differ in $L^2$ by at most
+$C_\delta A\Delta$ by Cauchy--Schwarz, the feature Lipschitz bound
+and~\eqref{eq:bessel}. Take $D,C$ sufficiently large to make the
+corresponding change in $P$ at most $\epsilon/5$.
+
+Expand $P$ of the reference score in ordered products of $s$
+features, $s$ from zero to $\deg P$. Such terms have the form
+\[
+ \frac{\gamma_s(c)}{N^s}\sum_{i_1,\ldots,i_s}
+           a_{i_1}\cdots a_{i_s}
+           h_{i_1,\ldots,i_s}(X,GX)
+\]
+where $\gamma_s$ are fixed polynomials and
+\[
+ h_{i_1,\ldots,i_s}(x,z)
+ =\prod_{l=1}^s \phi(v_{i_l}^\top x+u_{i_l}^\top z+\widehat b_{i_l}).
+\]
+In this expression the vectors and biases are the references.
+Let $\bar h_{i_1,\ldots,i_s}(x)=\E_Z h_{i_1,\ldots,i_s}(x,Z)$
+for a fresh standard Gaussian $Z\in\R^N$.
+The coefficient list without $\gamma_s$ has RMS at most $A^s$
+over the ordered tuples. We can therefore pay an arbitrarily small
+fixed tolerance $\xi$ in tuple RMS at each degree, choosing it
+so that the combined errors are at most $\epsilon/5$.
+
+First, uniformly over the indicated readouts, the expanded sum
+using $\bar h$ instead of $h$ can be approximated in $L^2$
+by a member of $\F_{T,M}(d)$ to within $\epsilon/5$ for a
+sufficiently large fixed $M$. Indeed, apply~\eqref{eq:signal} at
+tolerance less than $\xi/(3(1+\deg P))$. Replacing each $v_i$
+by its approximation changes the tuple RMS of the $L^2$ errors
+by at most $s$ times that tolerance, by~\eqref{eq:bessel} and
+telescoping the product. Next drop tuples with any coefficient
+vector $l_i$ of norm above a large constant. The fraction dropped
+is arbitrarily small by the bounded coefficient RMS, and each
+product has absolute value at most one. Finally the averaged
+product for every retained tuple is a uniformly bounded Lipschitz
+function of at most $\deg P$ projections onto bounded combinations
+of tree vectors. Lemma~\ref{lem:poly} approximates it to the remaining
+tolerance with uniform size and coefficient bounds. Cauchy--Schwarz
+bounds the sum of absolute physical coefficients at degree $s$
+by $|\gamma_s(c)|A^s$. Thus one common $M$ works, regardless of
+the witness chosen next.
+
+If $D_{T,M}(d)=0$ the assertion is immediate. Otherwise let $g_*$ be
+the nearest point of $\F_{T,M}(d)$ to $f_d$ and set
+$p=(f_d-g_*)/\|f_d-g_*\|_2$. This function is deterministic.
+The projection inequality gives
+\begin{equation}\label{eq:proj}
+ \E_X p(X)(f_d(X)-g(X))\ge D_{T,M}(d)
+ \quad (g\in\F_{T,M}(d)).
+\end{equation}
+Apply~\eqref{eq:scalar} to each tuple conditional on the references.
+The mean over tuples of the squared quantities
+\[
+ \left|\E_X p(X)
+       (h_{i_1,\ldots,i_s}(X,GX)-\bar h_{i_1,\ldots,i_s}(X))\right|^2
+\]
+has expectation at most $1/\sqrt d$. Markov's inequality on each
+of finitely many degrees makes their square roots at most $\xi$
+with high confidence. Cauchy--Schwarz over tuples controls the error
+against $p$ by $\epsilon/5$ after summing over degrees, even for
+data-dependent readouts. Combine with~\eqref{eq:proj} and
+$\|p\|_2=1$. Taking the preceding events with sufficiently small
+failure budgets proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each fixed schedule, readout RMS and the output bias are
+bounded with arbitrarily high confidence independently of $d,N,n$,
+as shown earlier. Lemma~\ref{lem:dual} with $\Psi$ the identity
+gives the finite lower bound. If $r<R_T$ were achievable,
+choose $\epsilon$ small relative to $R_T-r$ and confidence greater
+than $3/4$. Fix the proposed schedule, apply the lemma, and choose
+a sufficiently large dimension with $D_{T,M}(d)>r+2\epsilon$.
+The upper and lower events must intersect for large enough width
+and sample size, a contradiction. The upper bound follows from
+Section~\ref{sec:positive} by choosing $M$ large, then $D$ large.
+
+For the margin statement, vanishing squared error controls
+violations by Markov's inequality. Conversely apply the lower bound
+with $\Psi(t)=\max(-1,\min(t/\tau,1))$. Its squared error is at most
+four times the test failure probability, so arbitrarily small
+failure forces $R_T=0$.
+\end{proof}

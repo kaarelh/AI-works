@@ -1,0 +1,154 @@
+\section{Why these are exactly the available profiles}\label{sec:splines}
+
+The population representation from Lemma~\ref{lem:pop} still mentions
+a trained feature. We eliminate the random readout coordinate $A$ to
+obtain a description in terms of the target statistics.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ordinary}]
+For necessity first discard the parts of a comparator $h(G,B,A)$
+where $|h|>M$ or $|A|>K\sqrt{\log p}$.
+This can change $\mathcal T h$ by arbitrarily little at polynomial
+cost. Indeed dropping an event of probability $q$ changes each
+score by at most
+\[
+ \|h\|_{\Hf}\|\Psi(x)\|_{L^4} q^{1/4}
+ \le C B_*\|h\|_{\Hf}q^{1/4}.
+\]
+Use Markov's inequality on $h^2$ and the Gaussian tail on $A$,
+taking $M$ polynomial and $K$ a sufficiently large constant.
+For the truncated comparator set
+\[
+ H_{g,b}(u,v)=\E_A h(g,b,A)\s(u+\eta A v).
+\]
+This is positively homogeneous, Lipschitz with polynomial bound,
+and its odd part is linear. It vanishes for
+$u\le-\eta K\sqrt{\log p}|v|$. This proves necessity and works
+unchanged for the other values of $\tau,r$ with the corresponding
+$u_r,v_f$.
+
+For sufficiency write $\alpha u+\beta v=H(u,v)-H(-u,-v)$ for
+one of the profiles and $M\ge1$ for their common Lipschitz bound.
+All constructions below are measurable in the row. On the line
+$v=1$, put $h_*(s)=H(s,1)$. It vanishes for $s\le-L$, and equals
+$\alpha s+\beta$ for $s\ge L$. Interpolate linearly on a grid
+of mesh at most $\nu$ in $[-L,L]$ including both endpoints.
+The extension using the exact tails is a continuous linear spline
+\[
+ \widetilde h(s)=\sum_j c_j\,\s(s-t_j).
+\]
+In fact $c_j$ are the jumps in slope at the knots $t_j$, including
+the endpoints. Each has magnitude at most $2M$, and
+$\sum c_j=\alpha$, $-\sum c_j t_j=\beta$ by the right tail.
+Consequently
+\[
+ \widetilde H(u,v)=\sum_j c_j\,\s(u-t_jv)
+ \quad\text{satisfies}\quad
+ |\widetilde H(u,v)-H(u,v)|\le M\nu |v|.
+\]
+For $v>0$ this follows from positive homogeneity, and for $v<0$
+it follows by the common odd part. The equality at $v=0$
+follows by continuity. Use $\nu$ inverse-polynomially small since
+$|v|\le\sqrt d$. There are polynomially many knots and
+$\sum |c_j|$ is polynomially bounded.
+
+To realize these splines, take the intervals
+$I_j=\{a:|\eta a+t_j|\le\gamma\}$ for a small inverse-polynomial
+$\gamma>0$. Each Gaussian probability $p_j=\Pr(A\in I_j)$ is
+at least inverse polynomial because $|t_j|/\eta\le K\sqrt{\log p}$
+and $\eta$ is polynomial. Use the comparator
+\[
+ h(g,b,A)=\sum_j c_j(g,b)\ind_{\{A\in I_j\}}/p_j.
+\]
+It has polynomial sup norm, and the further pointwise error is at
+most $\gamma\sqrt d\sum_j |c_j|$ by the Lipschitz property of
+$\s$. The result follows from Lemma~\ref{lem:pop} with the
+tolerances reduced by constant factors as necessary.
+
+\paragraph{Selectable gain.}
+Suppose now $H(-1,0)=0$ in place of the range condition.
+On $s<0$ we have $|h_*(s)|\le M$, and on $s>0$ we have
+$|h_*(s)-\alpha s-\beta|\le M$ by the odd-part identity.
+Keep the same interpolation on $[-R,R]$, join linearly on
+$[-2R,-R]$ and $[R,2R]$ to the two exact affine tails, then
+keep those tails outside. All slopes are at most $3M$ in
+magnitude for $R\ge1$. Besides the interpolation error, the
+additional error is at most $2M|v|$ where $|u|\ge R|v|$,
+hence at most $2M|u|/R$. The $L^2$ norm of $u_r$ over rows is
+at most $\sqrt2$ at every $x$. Thus a polynomial $R$ suffices,
+and we can take the same integer $\eta\ge2R$ of polynomial size
+throughout the family and use the preceding interval argument.
+Necessity of $H(-1,0)=0$ is immediate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:profiles}]
+At $\tau=0$, $u=B$ and $v=\ind_{\{B>0\}} s$ with
+$s=c_f^\top x$. Thus every polynomial norm comparator produces
+a function of $s$ with polynomial sup norm on the given interval
+and Lipschitz constant at most $\eta\|h\|_{\Hf}$.
+Conversely approximate a given univariate profile by linear
+interpolation on a uniform grid on $[-\sqrt d,\sqrt d]$ with an
+odd, polynomially large number of intervals. The spacing is
+inverse polynomial and zero is not a knot.
+A knot $t<0$ uses the hinge $(s-t)_+$ and a knot $t>0$ can use
+$(t-s)_+$, adjusting the affine part. Slopes, coefficients and
+their sums of absolute values are polynomially bounded.
+With $\eta=1$ these hinges are available, up to a multiplier
+$\sqrt d$, at
+\[
+ B=|t|/\sqrt d,\qquad A=-\operatorname{sign}(t)/\sqrt d.
+\]
+The affine part uses $B=1$, $A=\pm1/(2\sqrt d)$.
+Replace each ideal pair by a square of small inverse-polynomial
+radius with $B>0$ and divide its coefficient by the probability of
+the square. The nearest knot to zero has inverse-polynomial distance,
+so this radius suffices for positivity. The density on a fixed
+compact box is bounded below, giving polynomial cost. Errors are
+at most the radius times $(1+\sqrt d)$ per unit of absolute
+coefficient. This proves part 1.
+
+For part 2 the preactivation surviving decay is $u=B$ and the
+second coordinate is $v=C_f(G,B)^\top x$. Using the truncated
+comparator above and restricting also to $|B|\le p^{C_1}$
+gives necessity by the same fourth moment bound.
+For sufficiency, subtract $h_{g,b}(0)$ from every profile and
+represent the resulting overall constant $c=\E h_{G,B}(0)$
+by the profile $\sqrt{2\pi}\, c\s(u)$ since
+$\E\s(B)=1/\sqrt{2\pi}$. Discard the remaining profiles when
+$|B|<\gamma$ at error at most $C\gamma$ times their common bound.
+Extend each remaining centered profile $h$ constantly beyond the
+endpoints of its interval. Use
+\[
+ H_{g,b}(u,v)=
+ \frac{|u|}{|b|}h\left(\frac{bv}{u}\right)\quad (u\ne0),
+ \qquad H_{g,b}(0,v)=0 .
+\]
+It agrees with $h(v)$ at $u=b$. It is even under simultaneous sign
+reversal and vanishes at $(-1,0)$. Its Lipschitz constant is bounded
+by a constant times
+$\Lip(h)+(\sup |h|+\sqrt d\Lip(h))/|b|$.
+Indeed for fixed $u$ the bound in $v$ is $\Lip(h)$. For fixed $v$
+and two nonzero $u$ of the same sign, separate the change of the
+prefactor from the change in the clipped argument. Multiplying
+the latter difference by the smaller $|u|$ bounds it by
+$\sqrt d$ times the difference in $u$. Opposite signs are covered
+by continuity at zero and the bound on the prefactor.
+With $\gamma$ inverse polynomial these profiles therefore meet
+the selectable-gain criterion, whose proof used only the
+$L^2$ bound on $u_r$ and the uniform bound on $v$.
+\end{proof}
+
+\paragraph{A dual criterion.}
+For any prescribed gain and initialization, an equivalent test for
+\eqref{eq:comp} with $\|h\|_{\Hf}\le R$ is
+\begin{equation}\label{eq:dual}
+ \E_X f(X)q(X)\le \epsilon+
+ R\big(\E_{G,B,A}(\E_X q(X)\Psi(X))^2\big)^{1/2}
+ \qquad\text{for every }\|q\|_2\le1 .
+\end{equation}
+Indeed the right side is the support function on unit directions
+of the sum of the radius-$\epsilon$ ball and the image of the
+radius-$R$ ball. This sum is compact and convex, since the operator
+into the finite cube space needs only the finite span of
+$\Psi(x)$. Separation proves the equivalence. Thus failure can
+also be shown by exhibiting a correlated test whose correlations
+with the available directions are all small in mean square.

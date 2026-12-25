@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How small can a reliable sign be in a wide tanh network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\HS}{\operatorname{HS}}
+\newcommand{\tens}{\mathbin{\otimes}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{How small can a reliable sign be\\in a wide tanh network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A population predictor can get every sign right with exponentially
+small scores. Does this count as efficient classification by gradient
+descent? We study an ordinary two-layer tanh network on uniform
+Boolean inputs. One full gradient step learns features and further
+steps fit the readout to the same data. For polynomial step sizes
+and training times we prove that reliable sign prediction at all
+sufficiently large polynomial widths and sample sizes is equivalent,
+up to constant factors in error, to having inverse-polynomial
+population margins on most inputs. No margin assumption or added
+noise is needed. The proof gives an inverse-polynomial lower bound
+on the variance of the first-order effect of one initial neuron,
+uniformly over the target and the test input. This leads to a test
+using a kernel determined by bounded-degree label moments. It also
+settles parity in this regime. An inner-product example shows why
+the criterion for vanishing sign error differs from that for accurate
+real-valued regression.
+\end{abstract}
+
+\section{The classification problem}
+
+Let $\mu$ be uniform on $\{-1,1\}^d$, $f$ any target taking values
+$\pm1$, $u_x=(x/\sqrt d,1)$ and $\phi=\tanh$. Use
+\[
+ F(x)=m^{-1}\sum_{i=1}^m a_i\phi(v_i^\top u_x)
+\]
+with all entries of $z_i=(v_i,a_i)$ independent standard Gaussians.
+The linear readout of the physical network has weights $a_i/m$.
+On one sample of $n$ independent examples $(X,f(X))$, minimize
+half mean squared error. Take one step of size $m\eta$ in all
+displayed trainable coordinates and then $T$ steps of size $m$ in the
+readout alone. Keep the trained readout from the first step.
+We study the probability of a wrong \emph{sign} under $\mu$, breaking
+ties in any fixed way. No score threshold is imposed. The learner sees
+labels only through its training sample.
+
+We allow every $\eta\ge0$ and integer $T\ge0$ at most $d^A$ for a
+fixed $A$, including the degenerate cases. The question concerns
+large $d$. We ask for success at \emph{every} sufficiently large
+sample size and width, with polynomial thresholds, using settings
+common to the target class. That quantifier is essential. We do not
+exclude algorithms relying on a particular level of sampling noise.
+
+\paragraph{Population score.}
+Let $\langle\ ,\ \rangle$ denote the inner product in $L^2(\mu)$ and
+let $z=(v,a)$ have the initialization law. Define
+\begin{align}
+ g_v(x)&=\phi(v^\top u_x),\qquad \psi_v(x)=\phi'(v^\top u_x),\nonumber\\
+ B_v h(x)&=\E_{Y\sim\mu}\psi_v(Y)h(Y)\langle u_x,u_Y\rangle,\nonumber\\
+ H_z(x)&=\phi(v^\top u_x+\eta a B_v f(x)),\qquad
+ b_z=a+\eta\langle g_v,f\rangle,\label{eq:features}\\
+ U&=\E_z b_z H_z,\qquad K=\E_z H_z\tens H_z .
+ \nonumber
+\end{align}
+Here $g\tens h$ maps $r$ to $g\langle h,r\rangle$. We use the
+corresponding kernels with integration normalized by $\mu$.
+The initial output tends to zero. In the first step the population
+negative derivative in the score is therefore $f$, and
+\eqref{eq:features} gives exactly the resulting features and readout.
+Subsequent readout steps multiply the residual by $I-K$. The final
+population score is
+\begin{equation}\label{eq:filter}
+ S=f-(I-K)^T(f-U).
+\end{equation}
+We use $T$ for a power throughout. This limit neglects no part of
+the first-step hidden update. Even small initial output fluctuations
+will matter in the proof for finite networks.
+
+\begin{theorem}[A sign criterion]\label{thm:sign}
+Fix $A$ as above. For all sufficiently large $d$ the following hold
+uniformly in $f,\eta,T$.
+\begin{enumerate}
+\item If $\Pr_X(fS\le\tau)\le e$ for $\tau\in(0,1)$, then at
+$n,m\ge\poly(d,1/\tau,\log(2/\delta))$ the sign error is at most
+$e$ with probability at least $1-\delta$.
+\item For any fixed $B\ge1$ there are $D>B$, $J>0$ and a numerical
+constant $c>0$ such that at $m=\lceil d^D\rceil$ and all sufficiently
+large $n$,
+\[
+ \E[\text{sign error}]\ \ge\
+ c\,\Pr_X\{f(X) S(X)\le d^{-J}\}.
+\]
+The sample threshold can be taken polynomial in $d$. More precisely,
+at every individual input in this set there is probability at least
+$c$ of a strictly wrong sign. $D,J$ and the threshold exponent may
+depend on $A,B$.
+\end{enumerate}
+\end{theorem}
+
+Here is one exact class formulation. For a sequence of families
+$\mathcal F_d$ say that a learner attains vanishing error efficiently
+if there is a polynomial schedule and polynomial width and sample
+thresholds above which expected sign error tends to zero uniformly
+in $f\in\mathcal F_d$. By boundedness this is equivalent to convergence
+in probability uniformly. The theorem says that this holds precisely
+when, for some polynomial schedule and some fixed $J$,
+\[
+ \sup_{f\in\mathcal F_d}\Pr_X\{f S\le d^{-J}\}\longrightarrow0 .
+\]
+Polynomial schedule means that the values of $\eta,T$ are polynomially
+bounded. They can be restricted to polynomial-time computable choices
+on both sides. For every requested inverse power of $d$ as accuracy,
+the analogous equivalence holds with the schedule and exponents
+allowed to depend on that power. In the latter convention one can
+obtain high confidence with thresholds polynomial also in log inverse
+failure probability. Necessity follows by asking for a smaller inverse
+power and taking the failure probability at most that small. The
+theorem does not assert that a single exponent covers arbitrarily
+small accuracies. Section~\ref{sec:low} replaces~\eqref{eq:filter}
+by a spectral test based on bounded-degree moments for learning the
+representation.
+
+\paragraph{Why the lower bound is needed.}
+When $\eta=0$ and $T=1$, every pure parity is an eigenfunction
+with a strictly positive eigenvalue. All population signs are correct.
+The eigenvalue can be exponentially small. Merely showing that actual
+scores converge to their limiting values leaves the classification
+problem unresolved. Our proof identifies a source of fluctuations
+that cannot be canceled even by the dependence between the first
+step and the subsequent readout fit.
+
+\input{influence}
+\input{variance}
+\input{criterion}
+\input{examples}
+\end{document}

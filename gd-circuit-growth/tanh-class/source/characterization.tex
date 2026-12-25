@@ -1,0 +1,147 @@
+\section{An approximation class independent of the step size}
+
+Throughout the proof $\mathcal A_\nu$ denotes the map from readout
+coefficients to scores,
+\[
+ (\mathcal A_\nu c)(x)=\E_{(v,s)\sim\nu} c(v,s)H_f(v,s;x).
+\]
+Its adjoint sends a function $g$ to $\E_\mu g(X)H_f(v,s;X)$.
+The input norm is $L^2(\nu)$ and the score norm is $L^2(\mu)$.
+Every such map has operator norm at most one, even into the
+supremum norm. In particular $K_f=\mathcal A_Q\mathcal A_Q^*$.
+We write $\mathcal A=\mathcal A_Q$.
+
+\paragraph{Population dynamics.}
+Let $G$ denote the law of the initial pair $(v,a)$ and let $Q_\eta$
+be the law of $(v,\eta a)$. Initially the population score vanishes,
+so the negative derivative in the score for either loss is $f(x)$.
+The feature step therefore produces
+\begin{equation}\label{eq:pop}
+ v^+=v+\eta aG_f(v),\qquad
+ a^+=a+\eta\E_X f(X)\phi(v^\top u(X)).
+\end{equation}
+Viewed as a function of $(v,a)$ the feature is $H_f(v,\eta a;x)$.
+Use the operator $\mathcal B_\eta:L^2(G)\to L^2(\mu)$ with this feature
+and let $b_0=a^+$. For $0\le t<T$ set
+\begin{equation}\label{eq:rec}
+ F_t=\mathcal B_\eta b_t,\qquad
+ b_{t+1}=b_t-\mathcal B_\eta^* r_t,\qquad
+ r_t(x)=\partial_2\ell(f(x),F_t(x)).
+\end{equation}
+The index zero refers to the start of readout training, after the
+hidden update. Set $F_T=\mathcal B_\eta b_T$.
+Section~\ref{sec:finite} proves convergence of the empirical dynamics
+to these equations, including the initial hidden update.
+
+\paragraph{Training the readout.}
+For both losses, the derivative in the score is monotone and
+$1$-Lipschitz. The readout gradient map
+$b\mapsto b-\mathcal B_\eta^*r$ is nonexpansive. Indeed the difference
+of two output gradients is the difference of their scores times a
+diagonal factor between zero and one. The difference of updated
+readouts is thus obtained by applying $I-\mathcal B_\eta^*D\mathcal B_\eta$,
+an operator between zero and the identity. This argument also holds
+for any empirical laws and bounded features.
+The norm of the image of zero is at most one, hence
+\[
+ \norm{b_t}_2\le1+\eta+t.
+\]
+By convexity and $1$-smoothness of $g(b)=L(\mathcal B_\eta b)$, for
+any comparison readout $c$ and $T\ge1$,
+\begin{equation}\label{eq:gd}
+ L(F_T)\le L(\mathcal B_\eta c)+
+                 \frac{\norm{b_0-c}_2^2}{2T}.
+\end{equation}
+Indeed $g$ decreases by at least half the squared gradient norm
+per step. Use the convex tangent inequality at $b_t$ and expand
+the squared distance to $c$ to obtain
+$2(g(b_{t+1})-g(c))\le\|b_t-c\|^2-\|b_{t+1}-c\|^2$.
+Sum and use monotonicity.
+
+\begin{lemma}\label{lem:envelope}
+For either loss, efficient population learning is equivalent to
+the following approximation condition. For some $a_0\ge1$, for
+every $d,f,\varepsilon$ as above there exists $c\in L^2(Q)$ with
+\begin{equation}\label{eq:approx}
+ \norm{c}_2\le q^{a_0},\qquad L(\mathcal A c)\le\varepsilon .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For either loss, $\sqrt{2L(F)}$ is $1$-Lipschitz in the $L^2(\mu)$
+norm of $F$, by the reverse triangle inequality and the
+$1$-Lipschitz property of the scalar residual or its positive part.
+Thus it suffices to start with loss at most $\varepsilon/8$ and
+allow an additional score error of at most $\sqrt\varepsilon/2$.
+
+Given a successful population training run, the readout norm is
+at most $B=1+\eta+T$. Replace $\eta$ in the features alone by
+$\lambda=\max(\eta,\sqrt\varepsilon/(4B))$, keeping the coefficient
+function of $(v,a)$ unchanged. Since $\|G_f\|\le\sqrt2$ and
+$\|u\|=\sqrt2$, the score changes uniformly by at most
+$2B|\lambda-\eta|\le\sqrt\varepsilon/2$ by Cauchy--Schwarz.
+With $s=\lambda a$ the coefficient can now be viewed as a function
+of $(v,s)$ with $L^2(Q_\lambda)$ norm at most $B$.
+The ratio of the Gaussian scalar density of variance $\lambda^2$
+to the Cauchy density is
+\[
+ \frac{\pi(1+s^2)}{\lambda\sqrt{2\pi}}
+            e^{-s^2/(2\lambda^2)}
+ \le C(\lambda+\lambda^{-1}).
+\]
+Multiplying the coefficient by this ratio preserves its score
+under $Q$ and increases its $L^2$ norm by at most the square root
+of the displayed bound. All costs are polynomial even when
+the original step was zero.
+
+Conversely, suppose~\eqref{eq:approx} holds at $\varepsilon/8$,
+and let $B=(8q)^{a_0}$ bound the norm. Truncate $c$ to
+$|s|\le R=8B^2/\varepsilon$. The omitted score is uniformly bounded
+by $B\sqrt{Q(|s|>R)}\le B/\sqrt R$.
+On this interval the Cauchy density divided by the Gaussian density
+of standard deviation $R$ is at most $C R$. Multiplying by this
+ratio turns the truncated coefficient into one under $Q_R$ of norm
+at most $B\sqrt{C R}$. This is a comparison readout in~\eqref{eq:gd}
+with $\eta=R$, using $s=Ra$. Its loss is at most $\varepsilon/2$.
+Choosing $T\ge(1+R+B\sqrt{CR})^2/\varepsilon$ suffices.
+Both parameters can be chosen using only $q$ and the common
+exponent. Increasing $a_0$ to an integer and rounding $T$ up
+gives fixed polynomial schedules up to the integer rounding.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} in the population limit]
+For squared error, if the spectral test holds, invert the singular
+values of $\mathcal A$ corresponding to eigenvalues of $K_f$ at
+least $q^{-r}$. Since $\|f\|_2=1$, this represents that component
+of $f$ with coefficient norm at most $q^{r/2}$. The loss is at
+most $\varepsilon/2$. Conversely let $P=P_{<q^{-r}}(K_f)$.
+Then $\|P\mathcal A\|_{\op}^2=\|P K_f P\|_{\op}\le q^{-r}$.
+Using~\eqref{eq:approx} at accuracy $\varepsilon/8$ yields
+\[
+ \norm{P f}_2\le \sqrt{\varepsilon}/2+q^{-r/2}(8q)^{a_0}.
+\]
+A sufficiently large $r$ gives the required bound uniformly.
+
+For squared hinge, a score $F=\mathcal A c$ of loss at most
+$\varepsilon/8$ satisfies, for every allowed $p$,
+\[
+ \E_\mu p f F\ge1-\norm{p}_2\norm{(1-fF)_+}_2\ge1/2.
+\]
+The left side is at most $\|c\|_2\|\mathcal A^*(pf)\|_2$.
+This proves necessity of~\eqref{eq:dual} using~\eqref{eq:approx}.
+
+For sufficiency, minimize $L(\mathcal A c)$ on the ball of radius
+$B=q^{r/2}$. A minimizer exists by projecting to the finite span of
+the feature vectors at all cube points. Put $F=\mathcal A c$ at
+a minimizer and $h=(1-fF)_+$. First-order optimality says that
+$c$ maximizes the linear functional
+$c'\mapsto\langle c',\mathcal A^*(hf)\rangle$ on the ball. Therefore
+\[
+ B\|\mathcal A^*(hf)\|_2=\E_\mu h f F=\E_\mu h-\E_\mu h^2.
+\]
+If $\E_\mu h^2>\varepsilon$ then
+$p=h/\E_\mu h$ satisfies $\E_\mu p^2\le1/\E_\mu h^2<1/\varepsilon$,
+and the identity implies $B\|\mathcal A^*(pf)\|_2<1$.
+This contradicts~\eqref{eq:dual}, proving~\eqref{eq:approx}.
+Apply Lemma~\ref{lem:envelope}.
+\end{proof}

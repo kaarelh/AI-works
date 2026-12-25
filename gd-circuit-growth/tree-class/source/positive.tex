@@ -1,0 +1,190 @@
+\section{Learning tree moments by gradient steps}\label{sec:positive}
+
+The following facts give dimension-free estimates.
+For any scalar function $h$ on the input cube,
+\begin{equation}\label{eq:bessel}
+ \|\E X h(X)\|\le\|h\|_2,\qquad
+ \|\ip{v}{X}\|_{L^p}\le C\sqrt p\,\|v\|\quad(p\ge2).
+\end{equation}
+The first follows from orthonormality and the second from the
+Rademacher moment bound. By induction and H\"older's inequality,
+each particular tree has norm bounded solely in terms of its shape.
+Similarly every fixed forest evaluation has all its fixed moments
+bounded independently of $d$ and the labels.
+
+With probability at least $1-e^{-cn}$ for $n\ge C d$ the empirical
+second moment of the inputs has operator norm at most an absolute
+constant $C_0$. Indeed a fixed unit projection has a uniformly
+bounded exponential moment of a small positive multiple of its
+square. By independence and a $1/4$-net of size $9^d$ this holds
+for the desired upper bound on all empirical quadratic forms.
+In particular on this event, regardless of data dependence,
+\begin{equation}\label{eq:sample}
+ \|\E_n X h(X)\|\le\sqrt{C_0}\|h\|_n,\qquad
+ \|\ip{v}{X}\|_n\le\sqrt{C_0}\|v\| ,
+\end{equation}
+where $\|\cdot\|_n$ is empirical RMS.
+
+\subsection{Reaching directions and approximating products}
+
+Call $v$ represented to tolerance $\xi$ at cost $A$ in a list
+of size $m$ if some coefficients $c_j$ satisfy
+\[
+ \left\|v-\frac1m\sum_{j=1}^m c_jW_j\right\|\le\xi,
+ \qquad m^{-1}\sum_j c_j^2\le A^2 .
+\]
+
+\begin{lemma}[Gaussian combinations]\label{lem:mix}
+If $m^{-1}\sum_j\|W_j\|^2\le B^2$ and $v$ is represented to
+tolerance $\xi>0$ at cost $A$, the probability that a fresh
+row~\eqref{eq:mix} is within $2\xi$ of $v$ is bounded below by
+a positive number depending only on $\xi,A,B$.
+\end{lemma}
+\begin{proof}
+Take $q=\min(1,\xi/(2+2B))$ and restrict $\lambda$ to $[q/2,q]$.
+Conditionally on $\lambda$ the centered row has second moment
+at most $\xi^2/4$. Shift the mixing Gaussian vector by
+$(c_j/(\lambda\sqrt m))_j$ so the shifted row has mean within $\xi$
+of $v$. Under the shift, success has probability at least $3/4$ by
+Markov's inequality. The likelihood ratio has second moment at most
+$\exp(4A^2/q^2)$ under the original Gaussian law. Cauchy--Schwarz
+gives the desired bound after accounting for the interval of scales.
+\end{proof}
+
+Throughout the fixed number of rounds the list RMS is bounded with
+arbitrarily high confidence by a dimension-free constant.
+Condition on the sample event~\eqref{eq:sample}. The expected mean
+square of the fresh rows given the list is at most that of the
+list. The squared increments in~\eqref{eq:update} have bounded
+expectation by~\eqref{eq:sample}, since $\phi'$ is bounded and
+the Gaussian readout has bounded second moment. The average of the
+two squared row norms of a pair is the sum of these two squares.
+Induct from expected initial squared norm one, and use Markov's
+inequality at each stage.
+
+\begin{lemma}[Ridge approximation]\label{lem:product}
+Let $\psi=\phi$ or $\phi'$. For vectors $v_1,\ldots,v_l$ of
+bounded norms and each $\xi>0$, the product
+$\prod_j \ip{v_j}{X}$ can be approximated within $\xi$ in $L^2$
+by a linear combination of functions
+\[
+ \psi\left(b+\sum_j r_j\ip{v_j}{X}\right).
+\]
+The number of terms, coefficients, $b$ and $r_j$ can be chosen
+using only $l$, the norm bound and $\xi$.
+\end{lemma}
+\begin{proof}
+Choose $b$ such that $\psi^{(l)}(b)\ne0$, possible because neither
+function is a polynomial. For $l=0$ use a constant. Otherwise put
+$x_j=\ip{v_j}{X}$. For $h>0$ use the mixed finite difference
+\[
+ h^{-l}\sum_{S\subseteq[l]}(-1)^{l-|S|}
+            \psi\left(b+h\sum_{j\in S}x_j\right)
+ =
+ \prod_j x_j\int_{[0,1]^l}\psi^{(l)}
+         \left(b+h\sum_j t_j x_j\right)\,dt.
+\]
+Divide by $\psi^{(l)}(b)$. Boundedness of the next derivative bounds
+the error by $C_l h(\sum_j|x_j|)\prod_j|x_j|$. Its $L^2$ norm is
+$O(h)$ by~\eqref{eq:bessel}.
+\end{proof}
+
+\subsection{Induction on the trees}
+
+\begin{lemma}\label{lem:learn}
+For any fixed finite list of trees of height at most $t$, any
+tolerance $\xi>0$ and confidence $1-\delta$, at the end of round
+$t$ each desired vector is represented to tolerance $\xi$ at some
+bounded cost $A$ with probability at least $1-\delta$,
+provided $n\ge Cd$ and $N\ge N_0$. The constants are uniform in
+$d$ and the target rule.
+\end{lemma}
+\begin{proof}
+Induct on $t$, with no nonempty trees required at zero. For each
+desired tree, apply Lemma~\ref{lem:product} with $\psi=\phi'$ to
+the product of the child projections in~\eqref{eq:tree}. By
+\eqref{eq:bessel} this approximates the vector within $\xi/3$ by
+a bounded linear combination of
+\begin{equation}\label{eq:probe}
+ \E[X\ind_{\{Y=s\}}\phi'(v^\top X+b)] ,
+\end{equation}
+where $v$ is a fixed linear combination of child vectors.
+For each probe all these parameters are deterministic given the
+target and dimension. Replacing population means by empirical
+means costs arbitrarily little in norm with high probability if
+$n/d$ is large enough. Indeed the mean squared error is at most
+$d/n$ for each of finitely many probes. This estimate does not
+condition on any of the earlier empirical steps.
+
+Choose a small tolerance $\zeta>0$. The induction on the union of
+all children, with sufficiently small tolerance, gives a representation
+of every required $v$ within $\zeta$ at bounded cost. A zero $v$
+always has such a representation. On the high probability events
+above, Lemma~\ref{lem:mix} and independence of the fresh biases and
+readouts give a uniform positive lower bound $p$ on the conditional
+probability of
+\[
+ \|w_i-v\|\le 2\zeta,\qquad |b_i-b|\le\zeta,\qquad
+ \|a_i-e_s\|\le\zeta
+\]
+for each probe. Chernoff's inequality gives at least $pN/2$ such
+pairs for every probe with high probability, by increasing $N_0$.
+This conditioning is on the sample and previous list.
+
+For each such pair the increment $(w_i^+-w_i^-)/2$ is within
+$C_1\zeta$ of the empirical version of~\eqref{eq:probe}.
+Use~\eqref{eq:sample}, $|\phi'|\le1$ and $|\phi''|\le2$.
+Averaging these differences does not increase the error.
+The resulting coefficients on the expanded list have bounded
+RMS since its length is $(1+2t)N$ and at least $pN/2$ pairs
+are used. Overlapping choices between probes cause no problem by
+the triangle inequality. Choose $\zeta$ and the empirical tolerances
+so the weighted errors are each at most $\xi/3$. Allocate the
+failure probability among the finite sample, norm, induction and
+count events. This proves the induction.
+\end{proof}
+
+\subsection{Fitting the readout}
+
+Fix $M$. At the final list apply Lemma~\ref{lem:learn} to all
+trees occurring in $\F_{T,M}(d)$. The same argument for the fresh
+prediction neurons, using $\psi=\phi$ in Lemma~\ref{lem:product}
+and drawing just rows and biases in Lemma~\ref{lem:mix}, approximates
+every corresponding forest product in population $L^2$ at bounded
+readout RMS. Here no empirical derivative estimate is needed.
+The feature error on replacing the desired row and bias by nearby
+ones is at most their combined distance by~\eqref{eq:bessel}.
+The claim also holds at $T=0$ using just the constant product.
+There are finitely many forests and the coefficient norm is bounded.
+Consequently with arbitrarily high confidence there is a readout of
+RMS at most some $A$ with population root mean square error at most
+$D_{T,M}(d)+\xi$.
+
+For completeness, the empirical readout objective has Hessian
+norm at most one under the RMS inner product, since the feature
+vectors have RMS at most one. Gradient descent in that inner product
+with step one is the prescribed update. Starting at zero, after $L$
+steps the empirical mean squared error exceeds that of any comparator
+of RMS at most $A$ by at most $A^2/L$. This follows by telescoping
+the squared distances to the comparator using convexity and the
+unit smoothness bound, then using monotonicity. The readout RMS
+at that time is at most $L$ since the empirical loss never increases.
+
+Uniform convergence applies despite reuse of the sample. All scores
+with readout RMS at most $B=\max(1,A,L)$ belong to $B$ times the
+convex hull of affine halfspace signs. Indeed tanh is an average
+of translated signs with threshold distribution function
+$(1+\tanh z)/2$, and the sum of absolute physical coefficients
+is at most $B$. On $n\ge d+1$ inputs the signs have at most
+$(en/(d+1))^{d+1}$ patterns by their VC dimension. The exponential
+moment bound for the maximum Rademacher sum, symmetrization and
+contraction for the squared loss on $[-B,B]$ give expected uniform
+loss error at most
+\[
+ C_2 B(1+B)\sqrt{(d+1)\log(en/(d+1))/n}.
+\]
+See for instance~\cite{bbl}. The term at zero is constant in the
+class and cancels upon centering. Thus taking $L$ large enough for
+the optimization error, then $n/d$ large enough for the sample
+error, and using Markov's inequality proves the finite upper bound
+with $\xi$ sufficiently small relative to $\epsilon$.

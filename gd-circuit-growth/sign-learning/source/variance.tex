@@ -1,0 +1,201 @@
+\section{A fluctuation that training cannot cancel}
+
+The crucial distinction in~\eqref{eq:I} is between a feature
+evaluated at the test point itself and features averaged over other
+points. Changing the component of $v$ along $x$ by one changes
+the test preactivation by one. On a random input the same change
+is typically of order $d^{-1/2}$. The following argument makes
+this distinction survive polynomially large coefficients, and
+accounts for the common bias.
+
+\begin{lemma}\label{lem:variance}
+For every fixed $A$ there is $C_A$ such that, for all sufficiently
+large $d$, all $x,f$ and $\eta,T\le d^A$,
+$\E I_x(z)^2\ge d^{-C_A}$.
+\end{lemma}
+\begin{proof}
+Differentiate~\eqref{eq:I} with respect to the initial readout $a$
+at $a=0$, keeping the subtracted mean constant. Write $g=g_v$,
+$j=\eta\psi_v B_v f$, and $b_0=\eta\langle g,f\rangle$.
+The result is
+\begin{align}
+ I'_x(v,0)={}&g(x)+g(x)\langle D,j\rangle
+       +j(x)(b_0+\langle D,g\rangle) \nonumber\\
+ &+\langle C,g\rangle+b_0\langle C,j\rangle
+       +\langle j,Rg\rangle+\langle g,Rj\rangle
+       +\langle E,g\rangle .\label{eq:derivative}
+\end{align}
+It is important to keep $g(x)\langle D,j\rangle$.
+The change of the kernel during the feature step could in principle
+cancel the term $g(x)$.
+
+Write $v=(w,\beta)$ and $t=w^\top x/\sqrt d$. These last two
+scalars $\beta,t$ are independent standard normals. We condition
+on both of them. Thus $g(x)=\phi(\beta+t)$ and
+$\psi_v(x)=\phi'(\beta+t)$. Each remaining term of the conditional
+mean in~\eqref{eq:derivative} is one of
+$1,\phi(\beta+t),\phi'(\beta+t)$ times a finite sum of expressions
+\begin{equation}\label{eq:form}
+ \E_{y_1,\ldots,y_l}\left[
+   W(y_1,\ldots,y_l)
+   \E\left[\prod_{i=1}^l h_i(v^\top u_{y_i})\,\middle|\,\beta,t\right]
+ \right],
+\end{equation}
+where $1\le l\le3$, the $y_i$ are independent uniform inputs,
+$h_i$ is $\phi$ or $\phi'$, and $\|W\|_2\le d^{C}$ for some
+$C=C(A)$. This follows by expanding the inner products and $B_v$.
+For instance the coefficient of $g(x)$ apart from one has
+$W(y_1,y_2)=\eta D(y_1) f(y_2)\langle u_{y_1},u_{y_2}\rangle$
+and both factors are $\phi'$. In particular this coefficient uses
+an averaged derivative.
+
+For completeness, the conditional means in~\eqref{eq:form} admit a
+common finite-dimensional approximation independent of $d$.
+Set $r_i=x^\top y_i/d$ and $q_{ij}=y_i^\top y_j/d$. The conditional
+Gaussian arguments have means $\beta+t r_i$ and covariance matrix
+$(q_{ij}-r_i r_j)$. Expand about independent normals with means
+$\beta$ and unit variance. Interpolate the means and covariances
+linearly and Taylor expand in the interpolation parameter through
+order $l_0$. Differentiating the expectation applies the operator
+\[
+ \sum_i tr_i\partial_i+
+ \tfrac12\sum_{i,j}(q_{ij}-r_i r_j-\mathbf1_{\{i=j\}})
+                \partial_i\partial_j
+\]
+to the product of the $h_i$. This follows by integration by parts
+against the Gaussian density in the nonsingular interior. Bounded
+derivatives and continuity extend the estimate to a singular endpoint.
+Thus the remainder has absolute bound
+\[
+ C_{l_0}(1+|t|)^{l_0+1}
+ \left(\sum_i|r_i|+\sum_{i\ne j}|q_{ij}|\right)^{l_0+1}.
+\]
+Here $|r_i|\le1$ also covers the diagonal change $-r_i^2$.
+All the overlaps shown have $L^p$ norms $O_p(d^{-1/2})$ at fixed
+$p$ by the Rademacher tail bound. After applying Cauchy--Schwarz
+against $W$ and taking $L^2(\beta,t)$ the error is at most
+$C'_{l_0} d^{C-(l_0+1)/2}$. Choose a fixed $l_0>2C+2$.
+
+Each resulting expression is a linear combination of
+\[
+ t^j \prod_{i=1}^l \E_G h_i^{(b_i)}(\beta+G),
+ \qquad 0\le j\le l_0,\quad 0\le b_i\le2l_0,\quad G\sim\mathcal N(0,1).
+\]
+This is a fixed finite list, regardless of the possibly growing
+scalar coefficients. If the expression multiplies $g(x)$, its
+coefficients as a polynomial in $t$ tend to zero as
+$\beta\to+\infty$ by dominated convergence on the derivative
+factors.
+
+Consider the finite-dimensional subspace of $L^2(\beta,t)$ spanned
+by the approximants to all terms except the bare $\phi(\beta+t)$.
+The bare term is outside this subspace. Otherwise continuity would
+give an identity for all $\beta,t$ of the form
+\[
+ P_0(t,\beta)+(1+P_1(t,\beta))\tanh(t+\beta)
+            +P_2(t,\beta)\phi'(t+\beta)=0,
+\]
+where the $P_i$ are polynomials in $t$ and every coefficient
+of $P_1$ tends to zero as $\beta\to+\infty$.
+For each $\beta$, let $t\to+\infty$ and then $t\to-\infty$.
+The polynomials $P_0+(1+P_1)$ and $P_0-(1+P_1)$ respectively
+must tend to zero at those ends, hence vanish identically. This
+contradicts the limit of the coefficients of $P_1$. Finite-dimensional
+subspaces are closed. Their positive distance here depends only
+on the fixed list. The vanishing remainder and conditional Jensen
+give $\|I'_x(v,0)\|_{L^2(v)}\ge c_A>0$ uniformly at large $d$.
+
+Finally, the second derivative of~\eqref{eq:I} for $|a|\le1$ is
+bounded uniformly by $d^{C'}$ for some $C'=C'(A)$, using
+$\|B_v f\|_\infty\le2$. For $0<a\le c_A/(2d^{C'})$ sufficiently
+small, Taylor's theorem gives
+\[
+ \|I_x(v,a)-I_x(v,-a)\|_{L^2(v)}\ge a c_A .
+\]
+The Gaussian density of $a$ is bounded below on this interval.
+Integrate the squared inequality and use
+$(u-v)^2\le2u^2+2v^2$. This proves the variance bound.
+\end{proof}
+
+\section{From the population score to actual signs}\label{sec:transfer}
+
+\paragraph{Upper estimate.}
+For clarity we give a quantitative comparison with the limiting
+score, also used in~\cite{companion}. Let
+$B=d+1+\log((T+2)/\delta)$ and $e_0=\sqrt{B/m}+\sqrt{B/n}$.
+When $n,m\ge C B$ the final score differs from $S$ in sup norm
+by at most $C M_0^5 e_0$ with probability at least $1-\delta$.
+
+Here are details of the comparison. The initial readout has RMS
+at most two by Gaussian concentration, and the initial score is
+$O(\sqrt{B/m})$ uniformly by conditioning on hidden weights and
+using Gaussian tails over $2^d$ inputs. With the initial residual
+replaced by the labels, the first-step empirical gradient in
+mean-field units is an average of independent vectors conditional
+on initialization. Each vector has RMS over neurons at most three,
+since $\|u_X\|^2=2$. The expected norm of its centered average is
+at most $3/\sqrt n$ by the second moment identity, and changing one
+example changes that norm by at most $6/n$. Bounded differences
+and the initial score bound show that the actual first-step parameter
+list differs from the ideal list in~\eqref{eq:features} by
+$O(\eta e_0)$ in RMS. Consequently the features differ by that
+order in RMS uniformly on the cube.
+
+For the ideal list the kernel and score empirical averages concentrate
+uniformly to $O(e_0)$ and $O(M_0 e_0)$ respectively. Use Hoeffding
+for the bounded kernel summands on $4^d$ pairs and the sub-Gaussian
+bound from $|b_z H_z|\le|a|+\eta$ on $2^d$ points. Replacing the list
+by the actual one costs at most $C M_0 e_0$ for the kernel and
+$C M_0^2 e_0$ for the score by Cauchy--Schwarz.
+Run an auxiliary finite readout from the true post-update readout,
+using the actual features and sample but inserting the deterministic
+population residuals $r_t=A^t(U-f)$ into the updates. Here
+$A=I-K$. Each such residual has $L^2$ norm at most $M_0$ and sup
+norm at most $C M_0^2$ by~\eqref{eq:eval}. Hoeffding over the $T$
+steps and all test inputs controls the difference between empirical
+and population averages of $K(x,Y)r_t(Y)$ by $C M_0^2 e_0$.
+Inserting the kernel error costs
+at most $C M_0^3 e_0$ per step. Subtracting the score recursions,
+the auxiliary score differs from its population counterpart by at most
+$C(1+t)M_0^3 e_0$. An actual readout step is nonexpansive in
+RMS since the empirical covariance of the features has operator
+norm at most one. At the auxiliary readout, changing the residuals
+to the actual ones costs at most the current auxiliary score error
+in RMS. Summing gives final error at most
+$C(1+T)^2 M_0^3 e_0\le C M_0^5 e_0$.
+All failure probabilities can be allocated by increasing constants.
+This polynomial estimate suffices for part 1 of Theorem~\ref{thm:sign}.
+
+\paragraph{Lower estimate.}
+Let $\sigma^2=\E I_x^2$ at the point of interest. For
+$m=\lceil d^D\rceil$ with $D$ sufficiently large depending on $A,B$,
+\[
+ V=\frac{f(x)}{\sigma\sqrt m}\sum_{i=1}^m I_x(z_i)
+ \quad\text{satisfies}\quad
+ \E V=0,\quad\E V^2=1,\quad \E V^4\le4.
+\]
+Indeed the fourth moment is bounded by $3+\E I_x^4/(m\sigma^4)$.
+Interpolation gives $\E|V|\ge1/2$, hence $\E(-V)_+\ge1/4$.
+Cauchy--Schwarz on the part where $-V>1/8$ yields
+$\Pr(V<-1/8)\ge1/64$. Use Lemma~\ref{lem:influence} with
+$\gamma=1/256$. By increasing $D$, its remainder is at most
+$\sigma/(32\sqrt m)$ on the good event, uniformly in $x$, in the
+sense that the bound on its failure probability holds at each
+fixed $x$. Choose $J$ large enough that $d^{-J}\le\sigma/(32\sqrt m)$
+by Lemma~\ref{lem:variance}. If $fS\le d^{-J}$, the finite-width
+population-trained score now has strictly wrong sign by at least
+$\sigma/(16\sqrt m)$ with probability at least $3/256$.
+
+For a fixed width compare directly to training at that same width
+on $n$ examples. Conditional on the initial network with readout
+RMS at most two, the initial residual is bounded by three and the
+first-step gradient averages concentrate as above. Compare to
+the exact finite-width population kernel and score, which are
+deterministic conditional on the initialization. The identical
+auxiliary argument uses only the sampling error, with bound
+$C M_0^5\sqrt{B'/n}$ at failure probability $1/512$, where
+$B'=d+1+\log(512(T+2))$. The readout norm event costs at most
+$1/512$ for large $m$. Thus a polynomial threshold in $d$ makes
+this error smaller than $\sigma/(32\sqrt m)$.
+The strictly wrong sign persists with probability at least $1/128$.
+Averaging over $x$ proves part 2.

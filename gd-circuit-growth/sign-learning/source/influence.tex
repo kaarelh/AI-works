@@ -1,0 +1,102 @@
+\section{The effect of an initial neuron}\label{sec:influence}
+
+In this section the width is finite and training uses the exact
+uniform population loss. The random score is denoted by $S_m$.
+Let $P$ denote the law of one Gaussian initialization $z$ and $P_m$
+the empirical law of the $m$ neurons. Put $M_0=2+\eta+T$.
+A bound described as polynomial in $M_0$ below has absolute
+coefficients and exponents. Constants in probability estimates may
+also depend on the stated failure probability.
+
+\begin{lemma}\label{lem:influence}
+At every fixed test input $x$ there is a centered function $I_x(z)$
+such that
+\[
+ S_m(x)-S(x)=m^{-1}\sum_{i=1}^m I_x(z_i)+R_m .
+\]
+For any fixed $0<\gamma<1$, with probability at least $1-\gamma$,
+$|R_m|\le C_\gamma \poly(M_0)/m$.
+Up to subtraction of its mean $I_x(z)$ has the form
+\begin{equation}\label{eq:I}
+ b_z H_z(x)+b_z\langle C,H_z\rangle+
+ H_z(x)\langle D,H_z\rangle+\langle H_z,R H_z\rangle+
+ a\langle E,g_v\rangle ,
+\end{equation}
+where $C,D,E\in L^2(\mu)$ and $R$ is a Hilbert--Schmidt operator.
+These depend on $x,f,\eta,T$ but not on $z$. All their norms and
+the fourth moment of $I_x$ are polynomially bounded in $M_0$.
+\end{lemma}
+
+\begin{proof}
+We include the dependence on the empirical initial output.
+The latter is $h=P_m[a g_v]$, with $\E\|h\|_2^2\le1/m$.
+For a function $h$ replace $f$ by $f-h$ in the definitions of $b_z$
+and $H_z$ in~\eqref{eq:features}, writing $b_z(h),H_z(h)$.
+Define
+\[
+ L_z(h)=(b_z(h)H_z(h),H_z(h)\tens H_z(h)).
+\]
+Write $(U_m,K_m)=P_m L_z(h)$ for the true post-update score and kernel.
+We track a score in $L^2(\mu)$ and at $x$, and a kernel in
+$L^2(\mu\times\mu)$ and on its row at $x$ in $L^2(\mu)$.
+Give this list the direct sum Hilbert norm. In these norms
+\begin{equation}\label{eq:expand}
+ (U_m-U,K_m-K)=(P_m-P)L_z(0)+
+      P[\mathrm d L_z(0)] h + O_\gamma(\poly(M_0)/m),
+\end{equation}
+where the error bound holds with the prescribed high probability.
+
+To verify it, the derivatives of $b_z,H_z$ in direction $r$ at
+zero are $-\eta\langle g_v,r\rangle$ and
+$-\eta a\phi'(v^\top u_\cdot+\eta a B_v f)B_v r$.
+The kernel of $B_v$ has entries bounded by two. Thus all the
+derivatives from $L^2(\mu)$ into our direct sum have
+Hilbert--Schmidt norms bounded by $\poly(M_0)(1+|a|)^2$.
+Indeed each scalar derivative is integration against a kernel with
+this pointwise bound, and all measures used in its square norm
+are probability measures. For $\|h\|_2\le1$ the Taylor remainder
+of $L_z$ is bounded by $\poly(M_0)(1+|a|)^3\|h\|_2^2$ by
+$|\phi''|\le2$ and the same derivative formulas. The empirical mean
+of $(1+|a|)^3$ is bounded with high probability by Markov. Both
+$(P_m-P)L_z(0)$ and $(P_m-P)\mathrm d L_z(0)$ have expected
+squared norm at most $\poly(M_0)/m$ by independence. Apply Markov
+to these estimates and to $\|h\|_2^2$, with the failure probability
+split between them. This gives~\eqref{eq:expand} for large $m$.
+Smaller $m$ are covered by enlarging the constant using the same
+moment bounds, or by retaining the extra factor $1+\|h\|_2$
+in the Taylor remainder.
+
+Let $Q=I-K$ and $Q_m=I-K_m$. Both are contractions in $L^2(\mu)$
+because the kernels are positive and have trace at most one.
+For every $j\ge0$,
+\begin{equation}\label{eq:eval}
+ (Q^j r)(x)=r(x)+\langle C_j,r\rangle,\qquad \|C_j\|_2\le j.
+\end{equation}
+Use $Q^j=I-\sum_{l<j}K Q^l$ and $\|K(x,\cdot)\|_2\le1$.
+The same holds for $Q_m$. Write $\Delta U=U_m-U$ and
+$\Delta K=K_m-K$. The linear part of the final score difference
+is
+\begin{equation}\label{eq:linear}
+ (Q^T\Delta U)(x)-
+ \sum_{j=0}^{T-1}(Q^{T-1-j}\Delta K Q^j(U-f))(x).
+\end{equation}
+The error is at most $\poly(M_0)$ times the squared direct sum
+norm of the perturbations. Indeed the exact first telescoping
+identity uses the same expression with the leftmost powers
+of $Q$ changed to $Q_m$. Telescoping those powers once more gives
+at most $(T+1)^2$ terms with two perturbations. Use the contraction
+bounds, $\|U-f\|_2\le M_0$, the Hilbert--Schmidt norm to bound
+operator norm and~\eqref{eq:eval} at the left edge. In particular
+a kernel evaluated directly at $x$ costs its row norm there.
+No dimension-dependent point evaluation bound is needed.
+
+Insert~\eqref{eq:expand} into~\eqref{eq:linear}. The score part
+of the empirical term gives the first two terms of~\eqref{eq:I}.
+Each kernel term gives a product of a linear functional of $H_z$
+with $H_z(x)+\langle C_l,H_z\rangle$. Their sum has the next two
+forms shown, with a sum of rank-one operators of polynomial total
+Hilbert--Schmidt norm. The derivative term in~\eqref{eq:expand}
+contributes a bounded linear functional of $h$, giving the last
+term of~\eqref{eq:I}. Centering yields the desired independent sum.
+The bounds on $H_z,g_v,b_z$ finish the fourth moment estimate.
+\end{proof}

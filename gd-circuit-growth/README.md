@@ -1,6 +1,28 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects twelve papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+This folder collects eighteen papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+
+## Which Boolean functions can a wide network learn?
+
+On uniformly random bits, a two-layer tanh network can learn some rules that differ from parity on a vanishing fraction of inputs, even though it cannot learn parity itself in the same regime. The distinction comes from the information in the first gradient. Let $k$ be odd and reverse the parity labels when the sum of the $k$ relevant bits is $1$ or $-1$. The new labels have small correlations with each relevant bit. After one step, some neurons act as thresholds on the sum. A linear readout can combine those thresholds to fit all the alternating labels. The initial linearization would need exponentially large displacement.
+
+**Start with the [tanh paper](tanh-class/paper.pdf)** for a characterization covering arbitrary Boolean targets, including ones that depend on every bit. The training rule takes one potentially large gradient step on the whole Gaussian-initialized network and then trains only the readout on the same data. We ask for success at all widths and sample sizes above polynomial thresholds. At the thresholds the entire computation uses polynomially many arithmetic operations and activation evaluations. The tests describe the class mathematically. Deciding membership given a circuit might be difficult.
+
+| Learner | Criterion |
+| --- | --- |
+| [Two-layer tanh](tanh-class/) · [PDF](tanh-class/paper.pdf) | For squared error the target must have little energy at small eigenvalues of the learned feature kernel. For squared hinge loss the features must retain some correlation with the labels under every moderately concentrated reweighting. |
+| [The same tanh model, counting only wrong signs](sign-learning/) · [PDF](sign-learning/paper.pdf) | For vanishing sign error with squared-loss training, the limiting predictor must have an inverse-polynomial margin on almost all inputs. Finite-width fluctuations make this necessary. |
+| [One shared linear score](learned-score/) · [PDF](learned-score/paper.pdf) | At inverse-polynomial accuracy, use bounded-degree polynomials in the bits whose coefficients are polynomially bounded Lipschitz functions of the score, with polynomial Lipschitz constants. |
+| [Two-layer ReLU](relu-class/) · [PDF](relu-class/paper.pdf) | With a hinge step on the input weights, the relevant features combine a random linear projection with a label correlation measured inside a random halfspace. Small initial weights give a simpler, single-score test. |
+
+**What can several feature updates discover?** The next two papers study a different resource limit. At fixed accuracy and confidence, sample size is linear in dimension and the number of steps is bounded independently of dimension. The distinction matters even for XOR of two bits, which needs more resources than this regime permits but is easy with polynomial resources.
+
+| Learner | Criterion |
+| --- | --- |
+| [Tanh, fixed number of relevant bits](junta-class/) · [PDF](junta-class/paper.pdf) | Split the truth table by projections on class means, recompute the means inside cells and repeat. Both layers train. With the specified initial output offset, learning succeeds exactly when every final cell has one label. |
+| [A layerwise algorithm, any number of relevant bits](tree-class/) · [PDF](tree-class/paper.pdf) | Each new direction is a class mean weighted by products of earlier projections. Approximation by bounded polynomials of these projections characterizes the optimal error. The lower bound also holds for ordinary tanh descent of bounded total duration. |
+
+The six papers have [proof and reproduction notes](verification/learnability.md). They leave open a characterization of ordinary gradient descent with polynomially many updates of all layers.
 
 ## When can gradient descent exploit a circuit prior?
 

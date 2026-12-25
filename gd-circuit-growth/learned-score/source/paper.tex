@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean functions can a wide network learn from one learned score?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\ii}{{\rm i}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which Boolean functions can a wide network\\learn from one learned score?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize efficient learning under uniform Boolean inputs in a
+wide residual network. A single gradient step trains a shared linear
+score and every other parameter. Further gradient steps train the
+readout. For inverse-polynomial error, the learnable targets are
+precisely those approximable by bounded-degree polynomials in the
+input bits whose coefficients can vary with the score
+$\sum_j\E[f(X)X_j]x_j$. Both the magnitudes and Lipschitz constants
+of the coefficient functions must be polynomially bounded.
+We give a degree cost for arbitrary accuracy and matching criteria
+for squared error and squared hinge loss. The characterization holds
+at infinite width and at sufficiently large polynomial width and sample size.
+Of two targets with identical nonzero first moments, one learns
+efficiently despite being close to parity and the other needs exponential
+resources. The model makes a deliberate architectural choice to expose
+one learned scalar to every hidden neuron.
+\end{abstract}
+
+\section{A structural criterion}
+
+For a Boolean target $f:\{-1,1\}^d\to\{-1,1\}$ take $X$ uniform
+on the cube. Its degree-one Fourier coefficients, also called the
+linear Chow parameters, define the score
+\[
+ c_j=\E f(X)X_j,\qquad s(x)=\sum_{j=1}^d c_jx_j .
+\]
+This is the least-squares projection of $f$ onto the span of the
+individual bits. Orthogonality gives $\|c\|_2\le1$ and $|s|\le\sqrt d$.
+We study a network which learns this projection in the first update
+and can then combine it nonlinearly with the original input. Which
+targets benefit? The size of a correlation by itself says little.
+The question is how complicated the remaining dependence on the
+original bits is at a given value of the score.
+
+For $S\subseteq[d]$ write $\chi_S(x)=\prod_{j\in S}x_j$. For
+$P\ge2$ consider predictors
+\begin{equation}\label{eq:class}
+ g(x)=\sum_{S:\,w(S)\le P}\chi_S(x)\,h_S(s(x)),\qquad
+ w(S)=2^{|S|}\binom{d}{|S|}.
+\end{equation}
+Each $h_S$ on $[-\sqrt d,\sqrt d]$ has absolute value and Lipschitz
+constant at most $P$. Denote this class by $\A_P(f)$.
+The empty set permits a function of the score alone.
+There are at most $2P$ terms, since at degree $k$ there are either
+zero terms or at most $P2^{-k}$. At inverse-polynomial error the
+budgets of interest are polynomial in $d$, so only bounded degrees
+occur. The factor $2^k$ matters near degree $d$. For our purpose
+costs equivalent up to polynomial powers are interchangeable.
+
+We give results for two losses, using the same one throughout training
+and evaluation. For a real prediction $g$ let
+\begin{equation}\label{eq:loss}
+ r_g(x)=1-f(x)g(x)\quad\text{or}\quad
+ r_g(x)=(1-f(x)g(x))_+,\qquad
+ \loss(g)=\E r_g(X)^2.
+\end{equation}
+The first is mean squared error since $f^2=1$. Both dominate sign
+error, counting a tie as a mistake, and $\loss(g)\le\varepsilon$
+implies $\Pr(fg\le1/2)\le4\varepsilon$. Our converse also uses the
+specified loss. It makes no inference from signs of arbitrarily
+small real numbers.
+
+\begin{theorem}[One learned score]\label{thm:main}
+For any sequence of classes $\mathcal F_d$ of Boolean targets and
+either loss in~\eqref{eq:loss}, the following are equivalent.
+Polynomial bounds are uniform in $f\in\mathcal F_d$ and
+$0<\varepsilon\le1/2$, with argument $Q=(d+1)/\varepsilon$.
+\begin{enumerate}
+\item The gradient descent algorithm of Section~\ref{sec:learner}
+learns to loss $\varepsilon$ with polynomial resources in the
+population, infinite-width limit.
+\item It learns to the same accuracy with high probability at every
+sufficiently large finite width and sample size, with polynomial
+thresholds as specified there.
+\item For a polynomial budget $P$ there is a $g\in\A_P(f)$ with
+$\loss(g)\le\varepsilon$.
+\item For a polynomial budget $P$, every real function $p$ on the
+cube with $\E p=1$ and $\E p^2\le1/\varepsilon$ satisfies
+\begin{equation}\label{eq:weak}
+ \max_{\substack{w(S)\le P\\ |t|\le P}}
+ \big|\E p(X)f(X)\chi_S(X)e^{\ii t s(X)}\big|\ \ge\ 1/P .
+\end{equation}
+For squared hinge loss require $p\ge0$. For squared error allow signed $p$.
+\end{enumerate}
+\end{theorem}
+
+In the fourth condition for classification, a hard reweighting can
+put little weight on the cases where the answer is easy.
+Even then some low-cost parity must correlate with the answer after
+modulation by a sine or cosine of the score. This gives a way to prove
+failure without reasoning about trained networks.
+
+For any fixed $a>0$ and $\varepsilon=d^{-a}$, allowing constant
+factors in the error, polynomial learning in $d$ is equivalent to
+approximation in~\eqref{eq:class} with bounded degree and polynomial
+magnitudes and Lipschitz constants. Indeed $w(S)\ge2^k$ forces
+$k=O(\log d)$ first, and $\binom dk\ge(d/k)^k$ then forces $k=O(1)$.
+Conversely, a fixed degree costs only a polynomial. We will show that
+an approximant of loss at most $\varepsilon/16$ suffices for learning
+to $\varepsilon$, and success at $\varepsilon$ gives an approximant
+of loss at most $4\varepsilon$.
+
+\section{The learner}\label{sec:learner}
+
+Use a shared scalar linear unit $v_\theta(x)=\theta^\top x$ with a
+direct connection to the output. A hidden layer of $m$ tanh units
+sees both this scalar and the raw inputs. Its output is added to
+the linear prediction:
+\begin{align}
+ H_i(x)&=\tanh\left(d^{-1/2}W_i^\top x+
+                   L b_i + L u_i v_\theta(x)\right),\nonumber\\
+ F(x)&=v_\theta(x)+m^{-1}\sum_{i=1}^m a_i H_i(x).
+ \label{eq:network}
+\end{align}
+Initialize $\theta=0$ and all entries of $(W_i,b_i,u_i,a_i)$
+independently from $\mathcal N(0,1)$. The scalar $L\ge1$ controls
+resolution along the learned coordinate. It is a hyperparameter,
+independent of the target. The choice of trainable coordinates in
+\eqref{eq:network} is part of the algorithm.
+
+Use one fixed sample of $n$ IID labeled inputs. Minimize half the
+empirical loss of~\eqref{eq:loss}.
+\begin{enumerate}
+\item Take one simultaneous gradient descent step of size one
+in all parameters of~\eqref{eq:network}.
+\item Freeze everything except the readout $a$. Take $T$ gradient
+descent steps of size $m$ in $a$.
+\end{enumerate}
+The readout is never reset. The second step size compensates for
+averaging the hidden units. This is a model of a single feature
+learning step followed by a linear fit. The common unit is a
+bottleneck in one branch only. Without the connections from the raw
+input one could never represent two different answers at the same
+value of the scalar.
+
+\paragraph{Limiting dynamics.}
+Let $z=(W,b,u)$ have the standard Gaussian law $\nu$ on $\R^{d+2}$.
+In the limit the hidden features are
+\[
+ H_z(x)=\tanh\left(d^{-1/2}W^\top x+Lb+Lu s(x)\right).
+\]
+Use the Hilbert space $L^2(\nu)$ and fitted functions
+\[
+ F_\alpha(x)=s(x)+\langle\alpha,H_\cdot(x)\rangle,\qquad
+ \alpha_0=0,\qquad
+ \alpha_{t+1}=\alpha_t+\E_X f(X)r_{F_{\alpha_t}}(X)H_\cdot(X).
+\]
+Population learning means $\loss(F_{\alpha_T})\le\varepsilon$ at
+some $L,T$ bounded by a polynomial in $Q$, chosen independently of
+the target. We will justify this dynamics as the joint large-sample,
+large-width limit at fixed $d,L,T$. In particular $\alpha_0=0$
+arises from averaging independent mean-zero initial readouts.
+
+Finite learning means that for some such $L,T$ and for every
+$n,m\ge\poly(Q,\log(2/\delta))$ the actual final loss is at most
+$\varepsilon$ with probability at least $1-\delta$, for every
+$0<\delta<1$. This is a guarantee for each choice of $n,m$ with
+the same bounds and settings. We need no additional training labels.
+The requirement includes arbitrarily large sample sizes. A method
+that uses a particular amount of sampling noise as extra signal
+is outside this convention. The cost of each pass is polynomial in
+$d,n,m$. One may choose $n,m$ at their polynomial thresholds.
+Section~\ref{sec:finite} discusses numerical precision.
+
+\section{A pair of targets with identical first moments}\label{sec:example}
+
+Take odd $d$ and put $Z=\sum_{j=1}^d x_j$. For any even set $I$
+define
+\[
+ f_I(x)=\begin{cases}
+ \sign Z,& |Z|=1,\\
+ \chi_I(x),& |Z|>1.
+ \end{cases}
+\]
+Every target has a polynomial-size Boolean circuit. For each,
+\[
+ c_j=\Pp(|Z|=1)/d=\Theta(d^{-3/2}).
+\]
+Indeed the outer part vanishes in every first moment by simultaneous
+sign reversal, and on the central layers the sum of those moments is
+$\E[|Z|\mathbf1_{\{|Z|=1\}}]$. The central mass estimate follows
+from the central binomial coefficient.
+
+\paragraph{Easy case.}
+Take $I=[d]\setminus\{1\}$. Outside the center,
+$f_I=x_1(-1)^{(d-Z)/2}$. Thus a degree-zero coefficient can encode
+the central answer, vanishing elsewhere, and the coefficient of
+$x_1$ can encode the alternating signs, vanishing in the center.
+The score equals $c_1 Z$, with spacing $2c_1$. Linear interpolation
+gives coefficients bounded by one with polynomial Lipschitz constants.
+This is an exact representation in~\eqref{eq:class}.
+Even a perfect observation of the score alone gives classification
+error $1/2-O(d^{-1/2})$, since $\E[x_1\mid Z]=Z/d$ and
+$\E|Z|\le\sqrt d$. The residual dependence on one raw bit matters.
+
+\paragraph{Hard case.}
+Take $I$ of even cardinality within two of $d/2$ and
+$p=(Z^2-1)/(d-1)$. This is nonnegative, vanishes on the center,
+has mean one and has second moment at most four for $d\ge3$.
+For all $|S|\le d/8$ and every function $h$ of $Z$ with $|h|\le1$,
+\[
+ \big|\E p f_I\chi_S h(Z)\big|
+ \le \sqrt{4/\binom{d}{|I\mathbin{\triangle} S|}}
+ = e^{-\Omega(d)}.
+\]
+All Fourier coefficients of $p h(Z)$ of the same degree are identical,
+so this follows by Parseval. For $|S|>d/8$, $w(S)$ is exponential.
+This violates~\eqref{eq:weak} even at constant error. In fact achieving
+squared hinge loss or squared error below $1/16$ in the limiting
+network requires $\max(L,T)\ge e^{c d}$ for an absolute $c>0$ at
+large $d$. Below we prove all the necessary reductions with polynomial
+losses in the numerical budgets, so the exponential conclusion follows
+by applying them to this same $p$.
+
+\paragraph{What changed from initialization?}
+With $v_\theta=0$ the features are independent of the labels.
+For the easy case, $p f_I=p\chi_I$ has Fourier degree at least
+$d-3$ on every term. As we will see, this forces exponential readout
+norm for the frozen features even if all linear functions are added.
+The learned coordinate changes which targets are accessible at
+polynomial cost.
+\input{analysis}
+\input{training}
+\input{discussion}
+\end{document}

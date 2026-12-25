@@ -1,0 +1,268 @@
+\section{Parity and its two central levels}\label{sec:example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:separate}]
+First consider a pure parity $\chi$ on $k$ bits.
+If $k$ stays bounded, Lemma~\ref{lem:walk} at $h=\tanh$
+shows that the initial kernel represents the target exactly
+at polynomial coefficient norm. Use $\eta=0$ and~\eqref{eq:gd}
+to learn for either loss.
+Conversely suppose $k\to\infty$ along a subsequence. For every
+fixed $r$, apply Corollary~\ref{cor:cut} with $\varepsilon=1/4$.
+Eventually $f_{\le L}=0$ and the altered kernel is the initial one.
+The eigenvalue at $\chi$ is smaller than $q^{-r}$ for all
+sufficiently large dimensions on the subsequence, by
+Lemma~\ref{lem:walk} and the bounds used in Corollary~\ref{cor:cut}.
+The spectral test fails, and taking $p=1$ shows that the
+reweighting test also fails.
+
+\paragraph{Aiming for all Hamming levels.}
+By signed permutation invariance, assume $J=\{1,\ldots,k\}$ and
+all $h_i=1$. Put $e=\ind_J\in\R^d$, $s_x=e^\top x$,
+$\kappa=(-1)^{(k-1)/2}$ and $p_*=\Pr(|S|=1)=\Theta(k^{-1/2})$
+by Stirling's formula. The two modified levels introduce a small
+linear signal. Indeed $\chi S=\kappa$ there, and for each $i\le k$
+\[
+ \E[f(X)X_i]=\E[f(X)S]/k=-2\kappa p_*/k .
+\]
+The goal is to produce a population of neurons implementing a
+threshold between each consecutive pair of levels. The difficulty
+when $k$ is large is that a small angular error in the normal
+direction can blur nearby levels. We will select a narrow range
+of initial biases to suppress this error, then use symmetry to
+correct the small distortion that remains.
+
+First, the contribution to the gradient from the unmodified parity
+obeys
+\begin{equation}\label{eq:parity}
+ \E_v\|G_\chi(v)\|^2\le d^{-20}
+\end{equation}
+for sufficiently large $k$ and $d\ge k$. Indeed apply
+Lemma~\ref{lem:walk} with $h=\psi$ to $\chi$ and $X_i\chi$,
+using the binomial bound in degrees $24$ through $d/2$ and
+the exponential bound above $d/2$.
+
+\paragraph{The field on one level.}
+Let $Z$ be a random input conditional on $S=1$, including all
+$d-k$ irrelevant bits. Set
+\[
+ R_Z=Z-e/k,\qquad D=\|R_Z\|^2=d-1/k,\qquad \sigma=\sqrt{D/d}.
+\]
+Write $v=(w,b)$ and decompose the Gaussian weight vector as
+$w=H e/\sqrt k+W$. Then $H$ is standard normal and independent of
+$W$, a standard Gaussian in $e^\perp$. Set
+\[
+ t=\frac H{\sqrt{kd}},\qquad g_Z=\frac{W^\top R_Z}{\sqrt D}.
+\]
+We have $w^\top Z/\sqrt d=t+\sigma g_Z$, and $g_Z$ is standard
+normal over $W$ for each fixed $Z$. With
+\[
+ A_b(u)=\tfrac12(\psi(b+u)+\psi(b-u)),\qquad
+ B_b(u)=\tfrac12(\psi(b+u)-\psi(b-u))
+\]
+define, at fixed $b,W$,
+\begin{align*}
+ m(t)&=\E_Z A_b(t+\sigma g_Z),&
+ l(t)&=\E_Z B_b(t+\sigma g_Z),\\
+ M(t)&=\E_Z R_Z A_b(t+\sigma g_Z).
+\end{align*}
+Pair $Z$ with $-Z$ on the opposite level, where $\chi=-\kappa$.
+Using~\eqref{eq:gf} gives the exact identity
+\begin{equation}\label{eq:central}
+ G_f(v)^\top u(x)=G_\chi(v)^\top u(x)
+ -2\kappa p_*\left(l(t)+\frac{m(t)s_x}{kd}
+                            +\frac{M(t)^\top x}{d}\right).
+\end{equation}
+In particular, $M(t)$ is perpendicular to $e$. The ratio $l/m$
+will choose the threshold.
+
+\paragraph{Controlling the angular error.}
+Write $\Psi_\sigma(b)=\E_g\psi(b+\sigma g)$ for a standard normal
+$g$. Choose $b_*>0$ with $\Psi_1''(b_*)=0$ and $\Psi_1'(b_*)<0$.
+Such a point exists. For $b>0$ we have
+$\Psi_1'(b)=\int_0^\infty\psi'(u)(\varphi(u-b)-\varphi(u+b))\,du<0$
+with $\varphi$ the normal density. The derivative vanishes at
+zero and tends to zero at infinity, so it attains a negative minimum
+in the interior. On the event $|b-b_*|\le d^{-1/2}$, bounded
+derivatives of $\psi$ and $1-\sigma\le1/(kd)$ give
+\[
+ \Psi_\sigma(b)\ge 2c,\qquad \Psi_\sigma'(b)\le-2c,\qquad
+ |\Psi_\sigma''(b)|=O(d^{-1/2})
+\]
+for some absolute $c>0$. This last estimate removes the leading
+contribution to the angular error.
+
+We need a few moments of the correlation between $g_Z$ and
+$g_{Z'}$ over $W$, with $Z,Z'$ drawn independently from the level.
+Write $\rho=R_Z^\top R_{Z'}/D$. Then
+\begin{equation}\label{eq:rho}
+ \E\rho=0,\quad \E|\rho|^j=O_j(d^{-j/2}),\quad
+ \E\rho^3=O(d^{-3}),\quad \E\rho^5=O(d^{-4}) .
+\end{equation}
+Here $j$ is any fixed positive integer. To check this, for $r$
+distinct relevant coordinates use
+\[
+ \E\prod_{i=1}^r Z_i
+ =\frac{[z^r](1+z)(1-z^2)^{(k-1)/2}}{\binom{k}{r}}
+ =O_r(k^{-\lceil r/2\rceil}).
+\]
+In the $j$th power of $\sum_{i\le k}Z_i Z'_i$, at most
+$O_j(k^{(j+r)/2})$ words have $r$ indices of odd multiplicity.
+Each expectation is the square of the displayed moment.
+For even $j$ this gives a bound $O_j(k^{j/2})$, and for odd $j$
+it gives $O_j(k^{(j-3)/2})$ since $r$ is odd.
+Subtracting the mean $1/k$ preserves these bounds by the binomial
+formula. The irrelevant overlap is an independent symmetric sum
+with even moments $O_j(d^{j/2})$. Adding it and dividing by $D$
+gives~\eqref{eq:rho}, using the next even moment for absolute odd
+moments.
+
+For a bounded function $h$ with orthonormal Hermite coefficients
+$a_j$ under a standard Gaussian, Lemma~\ref{lem:walk}'s Hermite
+identity gives
+\begin{align*}
+ \E_W(\E_Z h(g_Z))^2 &= \sum_{j\ge0}a_j^2\E\rho^j,\\
+ \E_W\norm{\E_Z R_Z h(g_Z)}^2 &= D\sum_{j\ge0}a_j^2\E\rho^{j+1}.
+\end{align*}
+The second line follows by taking the inner product across two
+copies. For $m(0)$ and $l'(0)$ the integrands are even, so their
+variances over $W$ are $O(1/d)$ about the respective means
+$\Psi_\sigma(b)$ and $\Psi_\sigma'(b)$. The integrand of $l(0)$
+is odd. Degree one vanishes by centering, degree three contributes
+$O(d^{-3})$ and degrees at least five are bounded using the fifth
+and absolute sixth moments. Thus $\E_W l(0)^2=O(d^{-3})$.
+
+For $M(0)$ only even degrees occur, the constant vanishes in the
+second identity and Gaussian integration by parts gives
+$a_2=\sigma^2\Psi_\sigma''(b)/\sqrt2$. For $M'(0)$ only odd
+degrees occur and $a_1=\sigma\Psi_\sigma''(b)$. Consequently
+\begin{align*}
+ \E_W\|M(0)\|^2
+ &\le C D\big(d^{-1}|\E\rho^3|+|\E\rho^5|+\E|\rho|^7\big)
+   =O(d^{-5/2}),\\
+ \E_W\|M'(0)\|^2
+ &\le C D\big(d^{-1}\E\rho^2+\E|\rho|^4\big)=O(d^{-1}).
+\end{align*}
+Since $\|M''(t)\|\le C\sqrt d$ deterministically, Taylor's formula
+gives, for any fixed $C_0$,
+\begin{equation}\label{eq:orthogonal}
+ \E_W\sup_{|t|\le C_0/d}\|M(t)\|^2=O_{C_0}(d^{-5/2}).
+\end{equation}
+
+\paragraph{Selecting thresholds.}
+For each allowed bias, with probability at least $1/2$ over $W$,
+\[
+ m(0)\ge c,\qquad l'(0)\le-c,\qquad |l(0)|\le1/d
+\]
+by the preceding moment bounds. Call this the good event for $W$.
+On it, for $|t|\le C_0/d$ and sufficiently large $d$, $m(t)\ge c/2$
+and the derivative of $l(t)/m(t)$ is negative and bounded away
+from zero and infinity in magnitude, by bounded derivatives of
+$m,l$. Choose the fixed $C_0$ large enough that the ratio spans
+$[-2/d,2/d]$ on the indicated interval. This is possible since
+$|l(0)/m(0)|\le1/(cd)$ and the derivative bounds can be taken
+independent of $C_0$ for sufficiently large $d$.
+
+Put $s_j=-k+2j$ for $0\le j\le k$ and $r_j=s_j-1$ for $1\le j\le k$.
+Let $I_j$ require $|b-b_*|\le d^{-1/2}$, good $W$, $1\le a\le2$,
+and
+\[
+ |t|\le C_0/d,\qquad |kd\,l(t)/m(t)+r_j|\le1/8.
+\]
+Given allowed $b,W$, the two conditions on $t$ have probability
+$\Theta(1/\sqrt{kd})$. The relevant interval has length
+$\Theta(1/(kd))$, and the density of $H/\sqrt{kd}$ there is
+$\Theta(\sqrt{kd})$ because $k\le d$. Thus
+$G(I_j)=\Theta(1/(d\sqrt k))$. Using the upper bound on that
+conditional probability in~\eqref{eq:orthogonal} gives
+$\E[\|M(t)\|^2\mid I_j]=O(d^{-5/2})$.
+
+The conditional law is invariant under permutations of the
+relevant bits and independent sign flips of the irrelevant bits.
+Hence for every $x$,
+\[
+ \E[(M(t)^\top x)^2\mid I_j]\le2\E[\|M(t)\|^2\mid I_j].
+\]
+Indeed the relevant second-moment block vanishes on the constant
+direction and is scalar on its orthogonal complement, where the
+squared length of the projected input is at most $k\le2(k-1)$.
+The irrelevant block is diagonal with zero cross terms.
+
+Multiply~\eqref{eq:central} by $-\kappa kd/(2p_*m(t))$.
+On $I_j$ the result is $s_x-r_j$ plus a shift of magnitude at most
+$1/8$ and a random residual of conditional second moment
+\[
+ O\left(k^2 d^{-5/2}
+     +\frac{(kd/p_*)^2d^{-20}}{G(I_j)}\right)=O(d^{-1/2}),
+\]
+by~\eqref{eq:parity}. Since $|s_x-r_j|\ge1$, except with conditional
+probability $O(d^{-1/2}/|s_x-r_j|^2)$ the gradient projection has
+sign $-\kappa\sgn(s_x-r_j)$ and magnitude at least
+$c_1p_*|s_x-r_j|/(kd)$. The initial preactivation has absolute
+value at most $d$ except with conditional probability $O(e^{-d})$,
+by its unconditional Gaussian tail divided by $G(I_j)$.
+With $\eta=d^5$ the updated preactivation then has the desired
+sign and magnitude at least $d$.
+
+\paragraph{Recovering the labels exactly in the population.}
+By the same symmetries, the oriented conditional mean feature
+$U_j(s_x)=-\kappa\E[H_f(v,\eta a;x)\mid I_j]$ depends only on
+$s_x$. The preceding estimates give
+\[
+ |U_j(s)-\sgn(s-r_j)|\le C d^{-1/2}/|s-r_j|^2+C e^{-d}.
+\]
+The sum of these bounds over $j$ is $O(d^{-1/2})$ at each level $s$.
+The same holds after taking the odd part $U_j^o$ of each $U_j$
+and the odd part of the corresponding threshold. Both $U_j$ and
+$U_j^o$ are scores in the range of $\mathcal B_\eta$ at readout norm
+at most $G(I_j)^{-1/2}$. For $U_j$ use $-\kappa\ind_{I_j}/G(I_j)$.
+To represent $U_j(-s_x)$ transform the row by
+$(w,b,a)\mapsto(-w,b,-a)$. This preserves its initial law and
+produces exactly the feature evaluated at $-x$, by oddness of $f$
+in~\eqref{eq:gf}.
+
+For any odd profile $z$ on the $k+1$ levels define
+$\beta_j(z)=(z(s_j)-z(s_{j-1}))/2$. Telescoping gives
+$\sum_j\beta_j(z)\sgn(s-r_j)=z(s)$, also after taking odd parts.
+Thus the map $z\mapsto \sum_j\beta_j(z)U_j^o$ on odd profiles
+differs from the identity by $O(d^{-1/2})$ in supremum operator
+norm, since $|\beta_j(z)|\le\|z\|_\infty$. For large $d$ it has
+an inverse of norm at most two by the geometric series.
+Apply this inverse to the desired profile $f$ to obtain an exact
+population comparison readout of norm at most
+$2\sum_j G(I_j)^{-1/2}$, polynomial in $d$. Use~\eqref{eq:gd}
+and Lemma~\ref{lem:couple}, with slack in the loss tolerance,
+to conclude efficient learning.
+
+\paragraph{Why linearization still fails.}
+For general signs $h_i$ use the weight
+\[
+ p(x)=\frac{S(x)^2-1}{k-1}.
+\]
+It is nonnegative, $\E p=1$ and $\E p^2=(3k-1)/(k-1)\le4$.
+It vanishes exactly on the modified levels. Thus $p f=p\chi$
+has Fourier degrees $k$ and $k-2$. With $v_i,a_i$ the initial
+parameters put
+\[
+ c_i=\E_X p f\,\phi(v_i^\top u(X)),\qquad
+ d_i=\E_X p f\,\psi(v_i^\top u(X))u(X).
+\]
+Lemma~\ref{lem:walk}, also applied to $X_j p f$ of minimum degree
+$k-3$, and Parseval give
+\[
+ \E\frac1N\sum_i\left(a_i^2 c_i^2+c_i^2+a_i^2\|d_i\|^2\right)
+ \le C 2^{-k}.
+\]
+By Markov the random average is at most $2^{-3k/4}$ except
+with probability at most $C2^{-k/4}$.
+For every allowed displacement, the initial Taylor score $F_{\rm lin}$
+then satisfies
+\begin{align*}
+ |\E_X p f F_{\rm lin}|
+ &=\left|\frac1N\sum_i\left[(a_i+\Delta a_i)c_i+
+      a_i\Delta v_i^\top d_i\right]\right|\\
+ &\le (1+2^{k/8})2^{-3k/8}<1/4
+\end{align*}
+for large $k$. For either loss the same correlation is at least
+$1-\|p\|_2\sqrt{2L(F_{\rm lin})}$.
+This proves the claimed lower bound.
+\end{proof}

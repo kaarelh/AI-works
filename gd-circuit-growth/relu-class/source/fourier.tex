@@ -1,0 +1,113 @@
+\section{How much of the target enters the first step?}\label{sec:Fourier}
+
+For $S\subseteq[d]$ write $\chi_S(x)=\prod_{i\in S}x_i$,
+$\fhat(S)=\E f(X)\chi_S(X)$, and
+$f_{\le l}=\sum_{|S|\le l}\fhat(S)\chi_S$. Though the score uses
+a random halfspace, only a few Fourier levels of the target
+are relevant at polynomial resolution.
+
+\begin{lemma}\label{lem:cutoff}
+For $1\le l\le d/2$ and $0\le\tau\le1$,
+\[
+ \E\|C_f(\tau G,B)-C_{f_{\le l}}(\tau G,B)\|^2
+ \le d\left(\binom dl^{-1}+2^{-d/2}\right).
+\]
+\end{lemma}
+\begin{proof}
+For the random gate $g(X)=\ind_{\{\tau G^\top X/\sqrt d+B>0\}}$,
+the Walsh coefficients on distinct sets are uncorrelated in the
+sense that the expectation of their product vanishes. Flip the
+sign of a Gaussian input weight whose index is in the symmetric
+difference of the sets. The quantities
+$\lambda_S=\E\widehat g(S)^2$ depend only on the cardinality by
+permutation symmetry, so Parseval gives
+$\lambda_S\le\binom d{|S|}^{-1}$.
+
+We also need $\lambda_S\le2^{-|S|}$. For two inputs $x,x'$ the
+correlation of their Gaussian preactivations is
+\[
+ r(x,x')=\frac{1+\tau^2 x^\top x'/d}{1+\tau^2}.
+\]
+Expanding the half-line indicator in orthonormal Gaussian Hermite
+polynomials gives
+$\E[g(x)g(x')]=\sum_{j\ge0}a_j^2 r(x,x')^j$
+where $\sum_j a_j^2\le1$. The identity follows by multiplying the
+generating functions $\exp(tZ-t^2/2)$ for the two standardized
+preactivations, taking expectations and comparing coefficients,
+then using $L^2$ convergence.
+For each power $j$, the coefficients in the variables $x_i x'_i$
+after reduction modulo squares are probabilities of a walk on subsets.
+At each step refresh a uniformly selected coordinate to an
+independent fair bit with probability $2\tau^2/(1+\tau^2)$ and
+otherwise do nothing. This is equivalent in law to toggling each
+coordinate with probability $\tau^2/(d(1+\tau^2))$, with at most
+one toggle per step. Starting from the empty set, conditional on
+the refreshed indices, the final bits on the visited coordinates
+are independent and fair. The probability of any particular set
+$S$ is therefore at most $2^{-|S|}$. Averaging over the Hermite
+coefficients gives the claim.
+
+Finally the $i$th coordinate of the vector difference pairs the gate
+with $(f-f_{\le l})X_i$, whose Fourier support has sizes at least
+$l$ and whose squared norm is at most one. Use the first eigenvalue
+bound through $d/2$, the second above $d/2$, and sum over $i$.
+\end{proof}
+
+\begin{corollary}\label{cor:polynomial}
+At any prescribed polynomial precision, the restricted score in the
+criteria can be replaced by one computed from a polynomial number of
+Fourier coefficients, all of bounded degree when
+$\epsilon^{-1}\le d^{O(1)}$. A family of pure parities with
+unbounded degrees as $d$ grows is not efficiently learned.
+\end{corollary}
+\begin{proof}
+Given a sufficiently large fixed $M$, choose the smallest
+$l\le d/2$ with $\binom dl\ge p^M$ if such an $l$ exists and
+$2^{-d/2}\le p^{-M}$. Otherwise keep the whole cube.
+In the first case at most $(d+1)d p^M$ coefficients are used, by
+minimality and the bound $d$ on the ratio of successive binomial
+coefficients. In the second case either
+$2^d<p^{2M}$ or $2^d\le(d+1)p^M$.
+With $\epsilon^{-1}\le d^{O(1)}$ the first case eventually holds
+at bounded $l$ by the growth of $\binom dl$ for each fixed $l$.
+Cauchy--Schwarz and Lemma~\ref{lem:cutoff} give a score error at most
+$\sqrt2 d p^{-M/2}$ in row RMS for every $x$. This can absorb any
+specified polynomial Lipschitz bound. The number of coefficients
+counts target information. It does not bound the cost of evaluating
+the expectation over a halfspace by exact enumeration.
+
+For a parity with degree tending to infinity along a subsequence,
+fix $\epsilon=1/4$. All bounded-degree projections vanish eventually,
+so the changed features can be replaced by $\s(u_r)$ to
+arbitrarily high inverse-polynomial accuracy in row RMS.
+The latter random features have vanishingly small correlation with
+the parity even after polynomial-cost recombination.
+Indeed their coefficient variances satisfy the same two bounds as
+for the gate, up to an absolute factor, by the identical symmetry
+and Hermite calculation with the scaled ReLU function.
+For sets of unbounded size at most $d/2$, the binomial coefficient
+eventually exceeds every fixed polynomial in $d$. Above $d/2$ use
+the second bound. Applying \eqref{eq:dual} with $q=f$ excludes
+efficient learning.
+\end{proof}
+
+\paragraph{A selector separating the small-scale class from low degree.}
+Take $k\ge5$ odd, an arbitrary set $J$ of $k$ coordinates and a
+selector $x_0$ outside this set. Write $S=\sum_{j\in J}x_j$.
+When $x_0=-1$ output $\chi_J$. When $x_0=1$ output $+1$ if
+$S\ge3$, and $-1$ otherwise. Let $p_1=\Pr(S=1)$.
+The selector's linear Chow coefficient is $-p_1$, and each
+active coefficient is $c=p_1(k-1)/(2k)$.
+Indeed shifting the majority cutoff from one to three changes the
+mean by $-2p_1$, and a given coordinate affects the shifted majority
+only when the other coordinates sum to two. Its coefficient is
+half that tie probability. Other coefficients of degree one vanish.
+Thus the score is $cS-p_1 x_0$. Within each slice of the selector
+the spacing is $2c$. Between slices the minimum gap is at least
+$2c$ times the distance of $2k/(k-1)$ from the integers, which is
+$2/(k-1)$. All gaps are inverse polynomial. The label can be
+linearly interpolated on these scores, so
+Theorem~\ref{thm:profiles} proves efficient learning in the
+small-scale model. On the other hand every polynomial of degree
+below $k$ has squared error at least $1/2$, by orthogonality on the
+negative selector slice.

@@ -1,0 +1,85 @@
+\section{A Gaussian comparison for the lower bound}
+\label{sec:gauss}
+
+Suppose the initial dictionary is the matrix $G\in\R^{N\times d}$
+of independent $\N(0,1/d)$ entries. For every fixed input $x$,
+$Gx$ is exactly a standard Gaussian vector. Even when $X$ is
+averaged at a fixed matrix, Gaussian integration gives useful
+approximations. In the vector gradient a correction linear in $G$
+must be retained.
+
+\begin{lemma}\label{lem:hermite}
+Let $Z\sim\N(0,I_N)$ and let $h(x,z)$ be independent of $G$,
+with $\E_Z h(x,Z)^2\le B^2$ for each input. Put
+\[
+ m(x)=\E_Z h(x,Z),\qquad q(x)=\E_Z[Z h(x,Z)] .
+\]
+Then for any fixed function $p$ with $\|p\|_2\le1$,
+\begin{equation}\label{eq:scalar}
+ \E_G\left|\E_X p(X)(h(X,GX)-m(X))\right|^2
+ \le B^2/\sqrt d .
+\end{equation}
+There is an absolute $C$ such that
+\begin{equation}\label{eq:vector}
+ \E_G\left\|\E_X[X h(X,GX)]-
+              \E_X[X m(X)]-G^\top \E_X q(X)\right\|^2
+ \le C B^2/\sqrt d .
+\end{equation}
+For random $p,h$ independent of $G$ the bounds hold conditionally.
+For a sample independent also of these functions and $G$, replacing
+the first population average of $h(X,GX)$ in either comparison by
+its sample average costs at most $B/\sqrt n$ in scalar RMS for $p=1$,
+or $B\sqrt{d/n}$ in vector RMS.
+\end{lemma}
+\begin{proof}
+Given $X,X'$ independent, the standard Gaussian vectors $GX,GX'$
+have cross-covariance $\rho I$ where $\rho=X^\top X'/d$.
+For functions of the two Gaussian vectors with no Hermite terms
+of degrees below $l$, their expected product in absolute value
+after integration is bounded by $|\rho|^l$ times the product of
+their $L^2$ norms. Indeed, the expectation of matching normalized
+multivariate Hermite polynomials is $\rho^{|\alpha|}$ on matching
+multi-indices $\alpha$ and zero otherwise, by expanding the
+Gaussian exponential generating function. Apply Cauchy--Schwarz
+to the coefficients and pass to $L^2$ limits.
+For~\eqref{eq:scalar} take $l=1$. The resulting bound is
+$B^2\E |p(X)p(X')\rho|\le B^2/\sqrt d$ by Cauchy--Schwarz.
+
+For~\eqref{eq:vector} remove also the linear term
+$q(X)^\top GX$. The remainder has contribution in mean square
+at most $B^2 d\,\E|\rho|^3\le C B^2/\sqrt d$ by $l=2$ and
+the Rademacher moment bound. For the linear term, the error relative
+to $G^\top\E q$ is
+\[
+ \sum_{j=1}^N \E_X[(XX^\top-I)q_j(X)]\,G_{j,:}^\top.
+\]
+Its expected squared norm is the sum of the squared Frobenius norms
+of the displayed matrices divided by $d$. Their diagonal entries
+are zero, and each degree-two Walsh coefficient of $q_j$ appears
+twice off the diagonal. By Parseval this is bounded by
+$2\E\|q(X)\|^2/d\le 2B^2/d$.
+Finally, condition on $G$ for the variance of the sample mean,
+then average over $G$, using $\|X\|^2=d$.
+\end{proof}
+
+We compare a trained input row to an expression
+\begin{equation}\label{eq:ref}
+ \widehat w_i=v_i+G^\top u_i,\qquad
+ v_i\in\R^d,\quad u_i\in\R^N ,
+\end{equation}
+where the pair $(v_i,u_i)$ is independent of $G$ and of the data.
+Here and below independence of data means independence of the
+realized training sample. The reference parameters may use the
+population law including $f_d$. Each initial row has $v_i=0$
+and $u_i$ equal to a coordinate vector. Other random choices in
+training will be shared between actual and reference calculations.
+For a list of quantities $e_i$ let
+$\|e\|_{\rms}=(\av{\|e_i\|^2})^{1/2}$ where the bar is the uniform
+average over the list. This norm also applies to scalar lists.
+Set
+\[
+ \Delta=d^{-1/4}+\sqrt{d/n}.
+\]
+The two conclusions needed are an approximation with error $O(\Delta)$
+and a bounded tree description of the $v_i$. The vectors $u_i$
+need no such description.

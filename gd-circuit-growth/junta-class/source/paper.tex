@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean juntas can wide tanh networks learn in finitely many gradient steps?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\partn}{\mathcal P}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Which Boolean juntas can wide tanh networks\\learn in finitely many gradient steps?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Boolean rule depends on a fixed number of unknown coordinates among
+$d$ independent uniform bits. We give a finite combinatorial test for
+learning the rule with $O(d)$ examples by a fully connected
+two-layer tanh network with Gaussian initialization.
+The learner uses full-batch squared-loss descent followed by readout
+training. The step count is independent of $d$ at fixed accuracy.
+Starting from a single cell, split inputs by their inner products with
+the mean input of each label in each cell. After $T$ rounds the optimal
+limiting squared error with $T$ feature updates is the conditional
+variance left by this partition. In particular the rule is learnable
+exactly when the final cells are monochromatic.
+The argument characterizes symmetric cases in which inspecting
+Fourier support alone can be misleading. The positive direction uses
+an exponential independence theorem of Borel to prove that gradient
+descent generates all the required features. The constants may be
+very large in the number of relevant coordinates. The lower bound
+concerns a fixed number of updates, with bounded steps in mean-field
+units and a guarantee that persists at higher sample sizes.
+\end{abstract}
+
+\section{A test on the truth table}
+
+Suppose $Z$ is uniform on $\Omega=\{-1,1\}^k$ and $Y=f(Z)$ takes
+values in $\{-1,1\}$. The $k$ coordinates occur in unknown positions
+in a much longer random input. Which latent rules can a wide network
+learn from linearly many examples? A single scalar correlation can
+reveal a group of variables. The next gradient can condition on the
+information already available about that group. The resulting
+sequence of distinctions has a simple description.
+
+Start with the partition $\partn_0=\{\Omega\}$. Given $\partn_t$, form
+\[
+ u_C=\E[Z\ind_C],\qquad v_C=\E[YZ\ind_C],\qquad C\in\partn_t .
+\]
+Here $\ind_C=\ind_{\{Z\in C\}}$. Obtain $\partn_{t+1}$ by refining each
+cell according to the list
+\begin{equation}\label{eq:split}
+ z\ \longmapsto\ \big(z^\top u_C,\ z^\top v_C\big)_{C\in\partn_t}.
+\end{equation}
+Equivalently use the two unnormalized means on the positive and
+negative examples of each cell. Write
+\[
+ b_T(z)=\E[Y\mid\partn_T](z),\qquad
+ V_T=\E[(Y-b_T(Z))^2].
+\]
+Every strict refinement increases the dimension of the span of the
+directions observed so far, since a direction within the previous
+span is already constant on each cell. A stationary partition stays
+stationary. Thus $\partn_k$ is final. The test is on a truth table of
+size $2^k$. The network receives none of the cells, centroids or
+variable identities as side information.
+
+\paragraph{A two-step example.}
+Take $f=\operatorname{Maj}(Z_1,Z_1Z_2,Z_1Z_2Z_3)$, whose expansion is
+$Z_1(1+Z_2+Z_2Z_3-Z_3)/2$. The first round reveals $Z_1$.
+The next one also reveals $Z_2-Z_3$. These suffice because
+$Z_2Z_3=1$ exactly when this difference is zero. The successive
+squared errors are $1,3/4,0$. By contrast, for parity on any
+$k\ge2$ bits the first round does nothing and $V_T=1$ forever.
+
+\paragraph{Context.}
+Abbe, Boix-Adser\`a and Misiakiewicz~\cite{abm} introduced a
+dimension-free mean-field reduction for this sparse-function problem.
+Their merged-staircase property gives a necessary and generically
+sufficient condition under their training assumptions. They identified
+exceptions arising from symmetry. Their Fourier condition asks whether
+the nonconstant Fourier monomials can be ordered to introduce at most
+one previously unseen variable at each step. Here the partition gives
+an exact criterion, including degeneracies, for a specific
+discrete training model. We reuse the same sample at every step,
+train biases, allow a scalar output bias and take a fixed positive
+step in mean-field units. Conclusions about this model need not
+transfer to continuous time, different initializations or training
+for a growing number of steps. The broader leap question in
+\cite{leap} allows dimension-dependent time scales.
+
+\section{Model and characterization}\label{sec:model}
+
+The input is uniform on $\{-1,1\}^d$. By permutation symmetry we
+can write $X=(Z,U)$ with $k$ signal coordinates and $d-k$ irrelevant
+ones. The hidden width is $N$. Use
+\[
+ F(X)=c+\frac1N\sum_{i=1}^N a_i\phi(w_i^\top X+\beta_i),
+ \qquad \phi=\tanh .
+\]
+At initialization, all $a_i,\beta_i$ are independent standard normals,
+independent of the coordinates of $w_i$, which are independent
+$\N(0,1/d)$. For the upper bound use $c_0=\sqrt2$.
+This single scalar avoids coincidences between rational averages of
+Boolean labels. We discuss randomizing it below.
+
+Take empirical mean loss $(Y-F)^2/2$ on $n$ IID examples. One feature
+step updates $a_i,w_i,\beta_i$ simultaneously with ordinary gradient
+step $N\eta$ on all these parameters, and also $c$ with step $\eta$.
+This is the mean-field convention. Equivalently one can train
+$\sqrt N c$ with step $N\eta$. In a readout step only $a_i,c$ are
+updated, with $\eta$ replaced by $1/2$. All steps use the same batch.
+
+\begin{theorem}[Exact error after feature learning]\label{thm:main}
+Fix $k$ and $0\le T\le k$. There exists $\eta_*(k)>0$ such that
+for every $0<\eta<\eta_*(k)$ the following holds. For each
+$0<\epsilon,\delta<1$, there are constants $D,N_0,C$ and an integer
+$L$ such that for every
+\[
+ d\ge D,\qquad N\ge N_0,\qquad n\ge Cd ,
+\]
+with probability at least $1-\delta$ over the weights and sample,
+$T$ feature steps followed by $L$ readout steps give
+\[
+ \|F-b_T\|_{L^2(X)}\le\epsilon
+\]
+on fresh inputs. The same parameters work for all rules on $k$ bits,
+at any placement. The constants $D,N_0,C$ can be taken polynomial
+in $\epsilon^{-1},\delta^{-1}$ for fixed $k,\eta$, and
+$L=O_{k,\eta}(1+\log(1/\epsilon))$.
+
+Conversely, for any fixed finite schedule with at most $T$ updates
+of the input weights, the squared test error is at least
+$V_T-\epsilon$ with probability at least $1-\delta$ for sufficiently
+large $d,N,n/d$. This allows arbitrary fixed bounded nonnegative
+step sizes in mean-field units shared across neurons in each layer,
+any fixed output
+bias at initialization, and any fixed finite number of intervening
+readout or bias updates. The same conclusion for arbitrary fixed
+$T>k$ uses $V_k$.
+\end{theorem}
+
+The quantifiers allow $d,N,n/d$ to go to infinity in any order.
+At fixed accuracy this gives a learning guarantee in linear sample
+size and a number of steps independent of ambient dimension. The
+converse rules out a guarantee for \emph{all} larger sample sizes.
+It does not rule out a benefit specific to one finite ratio $n/d$.
+It also leaves open larger learning rates or longer times that
+amplify a small initial correlation.
+
+\begin{corollary}\label{cor:learn}
+Arbitrarily small squared error in this sense is possible if and
+only if $f$ is constant on each cell of $\partn_k$. The same holds
+if success means arbitrarily small probability of signed margin
+below any fixed $\tau\in(0,1)$. For a given $T$, the best sign error
+of a limiting predictor with $T$ feature steps is
+\[
+ \E\min\{\Pr(Y=1\mid\partn_T),\Pr(Y=-1\mid\partn_T)\}.
+\]
+\end{corollary}
+\begin{proof}
+We prove below that limiting predictors are constant on the cells.
+The readout iterates converge to $b_T$, so on all cells with a
+strict label majority the correct decision is available after a
+finite number of steps. Either decision on a tie cell gives equal
+error. For finite networks, squared convergence to $f$ controls
+violations at threshold $\tau$ by Markov's inequality. Conversely, on a
+mixed cell the limiting score has nonpositive signed margin on
+at least the minority mass. By $L^2$ approximation of the limiting
+trajectory, only a vanishing part of that mass can acquire margin
+at least $\tau$.
+\end{proof}
+
+A finite network with tiny margins could make sign decisions
+invisible in its limiting score. The robust error criterion avoids
+drawing a conclusion about those signs. The constants of the
+theorem do not assert polynomial dependence on $k$.
+
+\input{limit}
+\input{separation}
+\input{finite}
+\input{examples}
+
+\begin{thebibliography}{9}
+\bibitem{abm} E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v178/abbe22a.html}{The merged-staircase property:
+a necessary and nearly sufficient condition for SGD learning of sparse
+functions on two-layer neural networks}. COLT, PMLR 178, 2022.
+\bibitem{leap} E. Abbe, E. Boix-Adser\`a and T. Misiakiewicz.
+\href{https://proceedings.mlr.press/v195/abbe23a.html}{SGD learning on neural
+networks: leap complexity and saddle-to-saddle dynamics}.
+COLT, PMLR 195, 2023.
+\bibitem{borel} W. D. Brownawell.
+\href{https://doi.org/10.4153/CJM-1976-094-9}{The algebraic independence
+of certain exponential functions}. Canadian Journal of Mathematics
+28 (1976), 968--976. Borel's theorem is stated on p.~968.
+\end{thebibliography}
+\end{document}

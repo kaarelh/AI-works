@@ -1,0 +1,110 @@
+\subsection{A sign obstruction for pure parity}\label{sec:sign}
+
+There is an additional obstruction for the algorithm as stated,
+which retains its random initial readout after changing the hidden
+weights. It exploits the requirement of success at \emph{every}
+sufficiently large polynomial width and sample size.
+
+\begin{proposition}\label{prop:sign}
+At ordinary fan-in with $r=1$, take a sequence of pure parities of
+degrees tending to infinity. For any polynomially bounded $\eta,T$
+and any prescribed polynomial lower thresholds for width and sample
+size, there exist polynomially bounded choices above those thresholds
+at which the expected sign accuracy is $1/2+o(1)$ as $d\to\infty$.
+\end{proposition}
+\begin{proof}
+Call a quantity negligible if it is smaller than every inverse
+polynomial in $d$. Write $U_j(x)=G_j^\top x/\sqrt d+B_j$,
+$\phi_j(x)=\s(U_j(x))$. For the target $\chi_S$,
+Lemma~\ref{lem:cutoff} and its proof give
+\[
+ \E\|C_f(G,B)\|^2+\E\widehat\phi_j(S)^2
+      \quad\text{negligible}.
+\]
+Indeed the two eigenvalue bounds apply to sets of size at least
+$|S|-1$. By Markov's inequality this negligibility also holds for
+the RMS of these correlations over a polynomial sample of rows,
+even with the first vector multiplied by $A_j$, outside an event
+of vanishing probability. One may for instance take a fourth root
+of the displayed expectation as the RMS bound.
+
+First compare with population training of the readout on the
+\emph{frozen initial features} at finite width. Conditional on the
+hidden weights, the score of this comparison is Gaussian.
+Its mean is negligible uniformly in $x$ with high probability.
+In fact each population readout update adds a forcing vector
+$\rho(\widehat\phi_j(S))_{j=1}^m$ and acts on the preceding
+readout by a contraction when the feature RMS is at most two
+uniformly on the cube. This RMS bound holds with probability
+tending to one for sufficiently large polynomial width, as in
+Lemma~\ref{lem:pop}.
+
+Write $K_m$ for the initial Gram matrix with entries
+$m^{-1}\sum_j\phi_j(x)\phi_j(x')$, and $K_0=\E K_m$.
+The initial score covariance conditional on the hidden weights
+is $K_m/m$. Thus at time $T$ the conditional variance at $x$ is
+\begin{equation}\label{eq:variance}
+ \frac1m \left[(I-\rho K_m P)^{2T}K_m\right](x,x),
+\end{equation}
+where $P$ is uniform averaging. This follows by applying the linear
+recursion on both arguments and using symmetry.
+The bracket differs by $o(1)$ uniformly from the expression with
+$K_0$ for a sufficiently large polynomial width. To check this, take
+$\|K_m-K_0\|_{\max}\le\xi$ by Bernstein as before. At each iteration
+on a fixed column, the $K_0$ column iterate has $L^2(P)$ norm at
+most one by contraction and $K_0(x,x)=1$.
+The discrepancy in $L^2(P)$ after $t$ steps is at most
+$(1+t\rho)\xi$. The discrepancy in sup norm increases by at most
+$\rho(4(1+t\rho)\xi+\xi)$ per step. Choose $\xi$ inverse polynomial
+small enough, which fixes the required lower bound on $m$.
+
+The population bracket is independent of $x$ and equals
+$\sum_D\lambda_D(1-\rho\lambda_D)^{2T}$, using the Walsh eigenvalues
+of the initial ReLU kernel. Choose a fixed even $l\ge2$ larger than
+the growth exponent of $T$. The sum of $\lambda_D$ over
+$|D|=l$ is bounded below by a positive constant depending on $l$.
+Indeed $\s(\sqrt2 Z)$ has nonzero Hermite coefficient at $l$.
+Integrating twice by parts in the Hermite coefficient integral
+reduces it up to nonzero factors to the $(l-2)$nd derivative of
+the Gaussian density at zero. In the $l$th power of the correlation
+$(1+x^\top x'/d)/2$, terms selecting $l$ distinct coordinates
+have total mass
+$2^{-l}\prod_{i=0}^{l-1}(1-i/d)$.
+All other coefficients are nonnegative.
+Since each $\lambda_D\le1/\binom dl$ at this degree, the damping
+factors tend uniformly to one there. Hence \eqref{eq:variance}
+is at least $c_l/m$ with high probability.
+
+Fix now a sufficiently large polynomial $m$ above both the required
+and prescribed thresholds. The true population hidden update
+using all examples as violations changes the initial features
+by a negligible amount in RMS uniformly in $x$, by the first
+bound of this proof times $\eta\sqrt d$.
+At this width we may take $n$ polynomially large enough that the
+finite-data score after $T$ steps differs from the frozen,
+population-trained comparison by at most $1/m$ with probability
+tending to one. Here are details. The initial hinge condition and
+the empirical hidden-vector estimate in Lemma~\ref{lem:pop} hold
+at confidence $1-o(1)$ with any prescribed inverse-polynomial
+accuracy if $n$ is large enough. For the readout comparison use
+the same recurrence as in that lemma, now conditional on the
+initial rows. The reference iterates on the frozen features are
+independent of the sample and bounded by a polynomial on the
+event $\|A\|_m\le2$, by contraction. The Gram and starting-score
+errors are at most a constant times the uniform RMS feature error.
+The remaining sample tests are again Hoeffding bounds on the
+reference iterates. Thus only a polynomial factor in $T,d,\eta$
+is lost, allowing the claimed tolerance.
+
+By the Gaussian density bound the comparison score has probability
+$O_l(m^{-1/2})$ of lying within $1/m$ of zero at each input on the
+good hidden-weight event. Its conditional sign probability differs
+from $1/2$ by $o(1)$ because its mean is negligible. Combining the
+unconditional error probabilities proves the claim for either
+tie convention.
+\end{proof}
+
+The proof permits an arbitrarily large polynomial sample relative to
+width. It gives no lower bound at all possible ratios of sample size
+to width. In particular the sign conclusion uses the initial readout
+fluctuations that vanish in an exactly infinite population network.

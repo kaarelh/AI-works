@@ -1,0 +1,86 @@
+\section{An obstruction at bounded total training time}
+\label{sec:time}
+
+One can let the ordinary learner take arbitrarily many steps with
+bounded total time. This gives a lower bound also for gradient flow.
+Write a step as a vector of four nonnegative rates in mean-field
+units on $c,a,b,w$ and define its duration as their maximum.
+
+\begin{corollary}\label{cor:time}
+For the ordinary learner replace the fixed schedule by an arbitrary
+finite schedule of total duration at most $B$, even one chosen
+adaptively. One may also use gradient flow up to time $B$ with
+measurable rates in $[0,1]$ in these units. The test error lower
+bound in Theorem~\ref{thm:main} holds with $\inf_T R_T$ in place
+of $R_T$, including the necessary condition for margins. Here $B$
+may depend on accuracy and confidence, independently of $d,N,n$.
+\end{corollary}
+\begin{proof}
+At fixed desired accuracy we will uniformly approximate all such
+trajectories at their endpoints by a finite set of fixed schedules.
+Use the empirical covariance event~\eqref{eq:sample}. As before put
+$A_i=1+|a_{i,0}|$. First bound $\av{A_i^2}$ by a fixed constant at
+high confidence. Along any allowed trajectory the pointwise
+residual bound $1+|c|+\av{|a_i|}$ grows by a factor at most
+$e^{2B}$, by the step estimate or its integral form. Therefore
+$|a_i|\le C A_i$ and the row velocity per unit time has norm at
+most $C A_i$ by~\eqref{eq:sample}, while the output bias velocity
+is bounded by $C$. These bounds also give existence through time
+$B$ for the locally Lipschitz vector field with bounded measurable
+rates.
+
+For two states let $e_i$ denote the sum of the row, hidden bias and
+readout differences in norm, let $e_c$ denote the output bias
+difference and put $E=e_c+\av{A_i e_i}$. For the same unit rates
+at both states, the corresponding row velocity difference is at
+most $C A_i(e_i+E)$ and the output bias velocity difference at
+most $C E$. These are exactly the empirical Lipschitz estimates
+in Lemma~\ref{lem:ordinarybound}. Constants here can depend on $B$
+and the chosen second moment bound.
+
+Choose $0<h<1$. Leave any step longer than $h$ alone and group
+the other consecutive steps greedily into blocks of total duration
+at most $h$. Subdivide a flow into intervals of length at most $h$.
+There are at most $m=\lceil4B/h\rceil+3$ blocks, since successive
+maximal small blocks have combined duration greater than $h$.
+Replace each block by one step with the summed or integrated rates.
+Denote the original block durations by $d_s$. Starting at the same
+state, the error of this replacement for row $i$ is bounded by
+$C A_i^2 h d_s$. Indeed inside a small block the row moves at most
+$C A_i h$, so $E\le C h$ relative to the start. Integrate or sum
+the velocity difference, using linearity in the rates. A single
+large step has no such error. The output bias bound is $C h d_s$.
+Round each coarse rate down to a multiple of $h/m$, adding at most
+$C A_i h/m$ to the row error, or $C h/m$ to the bias error.
+This gives a fixed finite set of possible rounded schedules.
+
+Compare the trajectories at block boundaries. With the differences
+above indexed by $s$ and initially zero, the bounds imply
+\begin{align*}
+ e_{i,s+1}&\le (1+C A_i d_s)e_{i,s}
+       +C A_i d_s E_s+C A_i^2 h(d_s+1/m),\\
+ e_{c,s+1}&\le e_{c,s}+C d_s E_s+C h(d_s+1/m).
+\end{align*}
+Unrolling the first gives
+\[
+ e_{i,s}\le C' A_i^2 e^{C A_i B}
+              \left(h+\sum_{l<s}d_l E_l\right).
+\]
+Bound $\av{A_i^4 e^{2C A_i B}}$ by a fixed constant with arbitrarily
+high confidence, possible by Gaussian integrability. This event
+is independent of the choice of $h$ in the sense that its threshold
+uses only the earlier fixed bounds.
+Now $E_s\le C''(h+\sum_{l<s}d_l E_l)$, so $E_s\le C''h e^{C''B}$
+by induction. Substitution gives row RMS error $O(h)$ as well.
+Thus the final predictions are within $O(h)$ in population $L^2$,
+including if the same alternative readout of bounded RMS and bounded
+output bias is used at both endpoints. This also controls the clipped
+predictions in the margin argument.
+
+Choose $h$ small enough for the desired accuracy. Apply the finite
+lower bound simultaneously over all rounded schedules by a finite
+union bound, using a common $M$ by monotonicity and height at most
+$m$. The finite obstruction is now $D_{m,M}(d)$ up to the chosen
+tolerance. Taking the dimension limsup gives at least
+$R_m\ge\inf_T R_T$, as claimed.
+\end{proof}

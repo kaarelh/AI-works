@@ -1,0 +1,107 @@
+\section{How much of the label function chooses the features?}
+\label{sec:fourier}
+
+Write $\chi_A(x)=\prod_{j\in A}x_j$ and
+$\widehat g(A)=\E_\mu g\chi_A$. Let $g_{\le L}$ be the orthogonal
+projection onto degrees at most $L$.
+
+\begin{lemma}\label{lem:walk}
+For any measurable $h:\R\to[-1,1]$ the kernel
+$\E_v h(v^\top u(x))h(v^\top u(x'))$ is diagonal in the Walsh basis.
+Its eigenvalues $\lambda_A$ satisfy
+\[
+ 0\le\lambda_A\le \min\left\{\binom{d}{|A|}^{-1},\,2^{-|A|}\right\}.
+\]
+For $h=\tanh$, for each fixed $k$ there is $c_k>0$ with
+$\lambda_A\ge c_k d^{-k}$ for every $|A|\le k$.
+\end{lemma}
+\begin{proof}
+The two preactivations have variance two and correlation
+$\rho=(1+x^\top x'/d)/2$. In the orthonormal Hermite expansion of
+$h(\sqrt2 G)$ for standard normal $G$, let $b_l$ be the squared
+coefficient at degree $l$. The kernel equals
+$\sum_{l\ge0} b_l\rho^l$. Indeed the expectation of the product
+of normalized Hermite polynomials of degrees $i,j$ on correlated
+standard Gaussians is $\ind_{\{i=j\}}\rho^i$, by expanding
+their exponential generating functions. Pass from polynomial
+truncations to $L^2$ limits by Cauchy--Schwarz. We have
+$\sum_l b_l\le1$.
+
+To expand $\rho^l$, start with the empty set and at each of $l$
+steps choose one uniform coordinate and set its membership bit
+to an independent fair bit. This has the same transition law as
+toggling a uniform coordinate with probability $1/2$ and doing
+nothing otherwise. Multiplication by $\rho$ on a Walsh term
+$\chi_A(x)\chi_A(x')$ implements exactly the latter transition.
+Thus the kernel eigenvalue at $A$ is the mixture with weights
+$b_l$ of the probabilities of ending at $A$. Symmetry gives
+the binomial bound. Conditional on all selected indices, membership
+of the selected coordinates is independent uniform. Reaching $A$
+requires every bit of $A$ to be selected and present, giving the
+other bound. Finally, tanh is not a polynomial, so some $l\ge k$
+has $b_l>0$. Toggling the $|A|$ coordinates in one order and
+then doing nothing contributes at least $b_l2^{-l}d^{-|A|}$.
+\end{proof}
+
+\begin{corollary}[A bounded-degree version of both tests]\label{cor:cut}
+In Theorem~\ref{thm:main} take $r$ an integer at least two.
+Set $M=q^{16r}$. If $M\le2^{\lfloor d/2\rfloor}$ let $L$ be the
+smallest integer $j\le d/2$ with $\binom d j\ge M$. Otherwise take
+$L=d$. In both tests one may use $H_{f_{\le L}}$ and its kernel
+in place of $H_f$ and $K_f$, keeping the actual $f$ in the
+loss or test. The number of retained label moments is polynomial
+in $q$. For any fixed $c$ their maximum degree stays bounded
+whenever $\varepsilon\ge d^{-c}$.
+\end{corollary}
+\begin{proof}
+The central binomial coefficient is at least
+$2^{\lfloor d/2\rfloor}$ by the product formula.
+When $L<d$ there are at most $(d+1)d M$ retained terms by
+minimality. Otherwise $2^d\le2 M^2$. At $\varepsilon\ge d^{-c}$,
+any fixed $j>16r(c+1)$ eventually gives
+$\binom d j\ge M$, proving the degree statement.
+
+Take $g=f-f_{\le L}$. Then $g$ and each $x_i g$ have degrees
+at least $L$. For $L<d$ all eigenvalues in these degrees are
+at most $1/M$, by the binomial bound up to the center and
+the other bound beyond. Hence
+\[
+ \E_v \norm{G_g(v)}^2
+ =\E_v(\E_X g(X)\psi(v^\top u(X)))^2
+ +\frac1d\sum_{i=1}^d\E_v(\E_X X_i g(X)\psi(v^\top u(X)))^2
+ \le 2/M .
+\]
+The same inequality holds when $g=0$. On $|s|\le q^{4r}$
+apply Lipschitz continuity in~\eqref{eq:feature}. On the complement
+use the bound two and the Cauchy tail. Uniformly in $x$,
+\[
+ \E_Q\left|H_f(v,s;x)-H_{f_{\le L}}(v,s;x)\right|^2
+ \le 4 q^{8r}/M+4 q^{-4r}.
+\]
+In particular the corresponding operator $\mathcal A'$ obeys
+$\|\mathcal A-\mathcal A'\|_{\op}\le3q^{-2r}$.
+
+For necessity take a comparator in~\eqref{eq:approx} at
+$\varepsilon/32$. Increasing $r$ if needed makes the change of
+score from using $\mathcal A'$ at most $\sqrt\varepsilon/4$
+in $L^2$, uniformly. The same comparator has loss at most
+$\varepsilon/8$ with the altered features, so the necessity proofs
+apply with that exponent $r$ enlarged from the start.
+For sufficiency either altered test yields a comparator of norm
+at most $q^{r/2}$ and loss at most $\varepsilon/2$ for
+$\mathcal A'$. Returning to $\mathcal A$ changes the score by
+at most $3q^{-3r/2}\le\sqrt\varepsilon/4$, hence gives loss
+at most $\varepsilon$. Apply Lemma~\ref{lem:envelope}.
+\end{proof}
+
+The formula underlying this corollary is linear in the retained moments:
+\[
+ G_{f_{\le L}}(v)=\sum_{|A|\le L}\widehat f(A)
+      \E_X[\chi_A(X)\psi(v^\top u(X))u(X)] .
+\]
+The vectors multiplying these moments depend on the input law alone.
+They and the moments can be estimated at polynomial precision by
+ordinary averaging, since their summands are bounded and there are
+only polynomially many terms. The full target still enters the
+spectral projection or the reweighting test. An arbitrary target
+sharing low-degree coefficients with an easy one need not be easy.

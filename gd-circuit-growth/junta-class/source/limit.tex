@@ -1,0 +1,62 @@
+\section{The limiting trajectory}\label{sec:limit}
+
+In the high-dimensional limit a neuron has a vector $u$ of signal
+weights, a scalar $\rho$ multiplying its original vector of irrelevant
+weights, a bias $\beta$ and a readout $a$. Initially $u=0,\rho=1$
+and $a,\beta$ are independent standard normals. Draw $G\sim\N(0,1)$
+independently and let
+\[
+ H_t(z,G)=u_t^\top z+\beta_t+\rho_t G,\qquad
+ h_t(z)=\E_G\phi(H_t(z,G)).
+\]
+The trajectory and residuals are deterministic given the neuron's
+initial $a,\beta$ and the following population averages, with
+$\E_0$ averaging the initial pair:
+\[
+ f_t(z)=c_t+\E_0[a_t h_t(z)],\qquad r_t(z)=f(z)-f_t(z).
+\]
+For each feature step the recursion is
+\begin{align}
+ c_{t+1}&=c_t+\eta\E_Z r_t(Z),\nonumber\\
+ a_{t+1}&=a_t+\eta\E_Z[r_t(Z) h_t(Z)],\nonumber\\
+ (u_{t+1},\beta_{t+1},\rho_{t+1})
+   &=(u_t,\beta_t,\rho_t)+
+   \eta a_t\E_{Z,G}[r_t(Z)\phi'(H_t(Z,G))(Z,1,G)] .
+ \label{eq:update}
+\end{align}
+Readout steps keep the last line unchanged and use $\eta=1/2$
+in the first two lines. This is the discrete population counterpart
+of the Gaussian nuisance reduction in~\cite{abm}. Section~\ref{sec:finite}
+proves the approximation for full-batch descent. An initial input
+variance $\sigma^2/d$ replaces $\rho_0$ by $\sigma$.
+
+The averages exist and depend continuously on the step sizes in
+a fixed finite schedule. Indeed $\sup_z |r_t(z)|\le
+1+|c_t|+\E_0 |a_t|$. Boundedness of $\phi$ and $\phi'$ gives by
+induction a bound $C(1+|a_0|+|\beta_0|)$ on each state's norm,
+uniform on bounded sets of steps for this schedule. Dominated
+convergence gives continuity.
+
+\begin{lemma}[Restriction to cells]\label{lem:restriction}
+After $t$ updates of the input weights, $u^\top z$, $h(z)$ and the
+limiting score are constant on each cell of $\partn_t$. This holds
+for arbitrary initial output bias and step rates as in the converse
+of Theorem~\ref{thm:main}.
+\end{lemma}
+\begin{proof}
+Initially there is no dependence on $z$. If the claim holds then
+on a cell $C$ the term $\E_G\phi'(H_t(z,G))$ depends only on $C$,
+and the signed first moment of the residual is
+\[
+ M_{t,C}=\E_Z[Zr_t(Z)\ind_C]=v_C-f_t(C)u_C .
+\]
+Thus the update of $u$ lies in the span of the directions used in
+\eqref{eq:split}. The conclusion follows inductively, since updating
+readouts, radial scalars or biases alone does not separate points
+sharing a value of $u^\top z$ for each neuron.
+\end{proof}
+
+The best predictor constant on the cells in squared loss is $b_T$,
+by orthogonal projection in $L^2(\Omega)$. This gives the limiting
+lower bound. We will show that feature learning actually makes every
+such predictor available.

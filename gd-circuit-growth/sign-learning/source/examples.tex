@@ -1,0 +1,144 @@
+\section{Consequences}
+
+\subsection{Pure parity}
+For a parity on $k$ coordinates with $k$ growing without bound,
+no polynomial choice of $\eta,T$ gives vanishing sign error in our
+regime. Indeed, on such a subsequence $f_{\le l}=0$ for every
+fixed $l$ eventually. Then $U_l=0$ and the kernel is the initial
+one. The filtered score is the parity times a multiplier at most
+$T\min(2^{-k},1/\binom dk)$, smaller than every inverse polynomial.
+Corollary~\ref{cor:test} and Theorem~\ref{thm:sign} apply. In fact
+part 2 gives a constant lower bound at arbitrarily large polynomial
+width exponents. Conversely bounded degrees are easy by the fixed
+degree lower estimate in the proof of Corollary~\ref{cor:test}
+using $\eta=0,T=1$.
+
+The obstruction is sensitive to the labels. A companion
+result~\cite{companion} proves that flipping parity on the two
+central Hamming levels of an odd number of relevant bits allows
+polynomial learning even under squared error in this very model.
+The examples remain uniformly distributed. The change creates a
+small linear component which can influence every neuron in the
+first gradient step.
+
+\subsection{Sign prediction can be easier than squared error}
+
+Take $d=2k$ for odd $k$ and split the input into independent sign
+vectors $x,y$ of length $k$. Define
+\[
+ f(x,y)=\sign\Big(\sum_{i=1}^k x_i y_i\Big).
+\]
+This target is efficiently sign learnable and admits polynomial
+learning under squared hinge loss. Yet for any fixed polynomial bounds
+on width and total absolute readout weight, the mean squared error
+of every single-hidden-layer tanh network stays bounded away from
+zero. The constant may depend on the polynomial bounds.
+
+More precisely, let the width be $m$, the total absolute readout
+weight be $B$, and the mean squared error be at most $\varepsilon>0$.
+For any integer $2\le s\le k/4$,
+\[
+ m\left\lceil 1+8B^2/\varepsilon\right\rceil\le\tfrac12\binom ks
+ \quad\Longrightarrow\quad \varepsilon\ge c/\sqrt s
+\]
+for a numerical $c>0$. With polynomial bounds on $m,B$ choose a
+fixed $s$ larger than the degree of the bound on $m(1+B^2)$.
+The premise then holds eventually at the fixed tolerance
+$\varepsilon=c/(2\sqrt s)$, ruling out that tolerance.
+
+\begin{proof}
+Write $b_j$ for the Fourier coefficient of $k$-bit majority on
+a specified $j$-set. Only odd degrees occur. For $j=2l+1$,
+\[
+ b_{2l+1}=(-1)^l b_1\,
+ \frac{\binom{(k-1)/2}{l}}{\binom{k-1}{2l}},\qquad
+ b_1=2^{1-k}\binom{k-1}{(k-1)/2}=\Theta(k^{-1/2}).
+\]
+Indeed take the discrete derivative in one specified bit. This is
+the indicator that the others tie. Their conditional elementary
+symmetric polynomials have generating function
+$(1-z^2)^{(k-1)/2}$, proving the formula.
+
+For $\eta=0,T=1$ the population score is the initial kernel applied
+to $f$. Its degree-two part is $b_1\lambda_2\sum_i x_i y_i$ with
+$\lambda_2\ge c d^{-2}$. The remaining part has sup norm at most
+\[
+ \sum_{\substack{j\ge3\\j\text{ odd}}}
+   \sqrt{\binom kj}\min\left(2^{-2j},\binom{2k}{2j}^{-1}\right)
+ =o(k^{-5/2}).
+\]
+Here $\binom kj b_j^2\le1$ by Parseval. For $3\le j\le k/2$,
+$\binom{2k}{2j}\ge\binom kj^2$ gives a sum at most
+$k\binom k3^{-3/2}$, and the rest is exponentially small.
+Thus every sign is correct with inverse-polynomial margin.
+Part 1 of Theorem~\ref{thm:sign} applies. Also $\sum_i x_i y_i$
+is a polynomial-norm initial kernel predictor of margin at least
+one, so standard readout descent under squared hinge learns
+efficiently by the bounded-norm comparison in~\cite{companion}.
+
+For the regression lower bound, view $f$ as an operator from functions
+of $y$ to functions of $x$ with both measures uniform. The expansion
+$f=\sum_J b_{|J|}\chi_J(x)\chi_J(y)$ displays its singular values.
+For odd $j=2l+1$ in $[s,2s]$, put $n=(k-1)/2$. We have
+\[
+ \binom kj b_j^2
+ =\frac{k}{j}\,b_1^2
+       \frac{\binom nl^{\,2}}{\binom{2n}{2l}}
+ =\frac{k}{j}\,b_1^2
+       \frac{\binom{2l}{l}\binom{2(n-l)}{n-l}}{\binom{2n}n}
+ \ge c_1 j^{-3/2}
+\]
+by the central binomial bounds. Orthogonal projection onto the
+column space of any rank-$r'$ approximation can capture at most
+$r'b_j^2$ on the columns corresponding to this block. Indeed,
+the squared lengths of the projections of any orthonormal set
+sum to at most $r'$. When $r'\le \binom ks/2$, at least half the
+mass of each such block is lost since $\binom kj\ge\binom ks$.
+Summing over these odd $j$ gives squared error at least
+$c_2/\sqrt s$.
+
+To apply this to real weights of arbitrary size, consider one
+matrix $A(x,y)=\tanh(l(x)+h(y))$. Sort its rows by $l(x)$, so every
+column is nondecreasing. Group consecutive rows into $r$ blocks
+of sizes differing by at most one and replace each block by its
+first row. The resulting rank is at most $r$.
+For $r\le2^k$ the mean squared error in each column is at most
+$8/r$: each block has mass at most $2/r$ and the sum of the
+squared ranges is at most four. Thus if total absolute readout
+weight is $B$, the output of $m$ neurons has a rank-$mr$
+approximation with RMS error at most $B\sqrt{8/r}$ by the triangle
+inequality. Taking $r=\lceil 1+8B^2/\varepsilon\rceil$ gives a rank-$mr$
+approximation to $f$ with squared error at most $4\varepsilon$.
+Under the premise $mr\le\binom ks/2$ the rank lower bound proves
+the claim.
+
+For the training rule here the total absolute readout weight is
+polynomial with high probability at polynomial widths and schedules.
+The first update gives this by the initial RMS bound and bounded
+features. The readout phase follows by descent of the empirical
+squared loss, summing the squared update lengths and applying
+Cauchy--Schwarz.
+\end{proof}
+
+\section{Scope}
+A classification lower bound for a noisy gradient oracle or a fixed
+kernel need not apply to this noiseless, two-phase training rule.
+For related questions see the symmetry results of~\cite{weak} and
+the Gaussian parity study~\cite{xor}. The present argument only
+uses randomness already in the network and sample.
+Its uniform fluctuation estimate is asymptotic for fixed polynomial
+exponents. The proof gives no useful numerical constants for
+moderate dimensions. It also leaves open what can be learned by
+continuing to train all hidden units for polynomially many steps.
+
+\begin{thebibliography}{9}
+\bibitem{companion} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+Which Boolean functions can one feature-learning step teach a wide
+tanh network? AI-works, 2026.
+\bibitem{weak} E.~Abbe and E.~Boix-Adser\`a.
+On the non-universality of deep learning. Quantifying the cost of symmetry.
+\href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{xor} E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and
+D.~Kougang-Yombi. Learning high-degree parities. The crucial role of
+the initialization. \href{https://arxiv.org/abs/2412.04910}{arXiv:2412.04910}.
+\end{thebibliography}

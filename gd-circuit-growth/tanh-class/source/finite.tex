@@ -1,0 +1,130 @@
+\section{A reusable finite sample}\label{sec:finite}
+
+\begin{lemma}\label{lem:couple}
+Let $M=2+\eta+T$, $B=d+1+\log((T+2)/\delta)$, and
+$e=\sqrt{B/N}+\sqrt{B/n}$.
+For the same schedule as in~\eqref{eq:pop}--\eqref{eq:rec},
+if $n,N\ge C B$, then with probability at least $1-\delta$,
+\[
+ \sup_{x\in\{-1,1\}^d}|F_{\rm final}(x)-F_T(x)|
+          \le C M^4 e
+\]
+for a numerical $C$.
+\end{lemma}
+\begin{proof}
+In this proof $C$ can increase by numerical factors.
+We list the concentration estimates with failure probabilities at
+most $\delta/8$ per group. Hats denote actual finite training.
+Use the RMS norm over neurons, writing it as $|\cdot|_N$ also
+for lists of vectors, with Euclidean norms inside the average.
+
+\paragraph{First step.}
+Initially $|a|_N\le2$ with high probability by Gaussian concentration.
+Given the hidden parameters, each initial score is Gaussian of
+variance at most $1/N$. Thus the maximum absolute score over the cube
+is at most $C\sqrt{B/N}$ by a union bound.
+The negative derivative at these scores differs from $f$ by at most
+this quantity, by $1$-Lipschitz continuity for either loss.
+
+Write $a_i^+,v_i^+$ for~\eqref{eq:pop} applied to each initial
+neuron. For the sample version of this update with the negative
+derivative set to $f$, we need empirical averages of the list
+\[
+  \big(f(X)\phi(v_i^\top u(X)),
+        a_i f(X)\psi(v_i^\top u(X))u(X)\big)_{i=1}^N .
+\]
+Conditional on the initial network with $|a|_N\le2$, each such
+list has RMS norm at most three. The expected norm of the centered
+empirical average is at most $3/\sqrt n$ by independence and the
+second moment identity. Replacing one example changes that norm by
+at most $6/n$. The bounded differences inequality together with the
+initial score bound therefore gives
+\[
+ |\widehat a^+-a^+|_N+|\widehat v^+-v^+|_N\le C\eta e .
+\]
+The common sample is allowed here because the reference uses only the
+initial parameters.
+
+\paragraph{The post-update kernel and score.}
+Write $H_i(x)=\phi((v_i^+)^\top u(x))$ and
+$\widehat H_i(x)=\phi((\widehat v_i^+)^\top u(x))$.
+The preceding bound gives $|\widehat H(x)-H(x)|_N\le C\eta e$
+uniformly. Let $\widehat K$ be the empirical feature kernel
+$N^{-1}\sum_i\widehat H_i(x)\widehat H_i(x')$ and let
+$\widehat F_0$ be the score at the start of readout training.
+Let $K_\eta$ denote the kernel~\eqref{eq:kernel} with $Q_\eta$ in
+place of $Q$. We have
+\begin{equation}\label{eq:initerr}
+ \sup_{x,x'}|\widehat K(x,x')-K_\eta(x,x')|\le C M e,\qquad
+ \sup_x|\widehat F_0(x)-F_0(x)|\le C M^2 e .
+\end{equation}
+Indeed the sum using the ideal $H_i$ concentrates uniformly for
+the kernel by Hoeffding and a union bound over $4^d$ pairs.
+The ideal score summands $a_i^+H_i(x)$ are independent at fixed
+$x$ and have absolute value at most $|a_i|+\eta$.
+Their centered versions divided by $M$ have bounded exponential
+moments of the absolute value. Thus for $|t|\le1$ their moment
+generating functions after this normalization are at most $e^{Ct^2}$,
+by Taylor expansion with remainder and the Gaussian tail.
+Exponential Markov and a union bound over $2^d$ inputs give uniform
+score error at most $CM\sqrt{B/N}$ for the ideal sum.
+Replacing the ideal lists by the actual lists now costs at most
+$C M e$ in the kernel and $C M^2 e$ in the score by Cauchy--Schwarz
+and $|a^+|_N\le 2+\eta$.
+
+\paragraph{Readout training.}
+Write $\E_n$ for empirical averaging. The population residuals
+$r_t$ in~\eqref{eq:rec} are deterministic and satisfy
+$\|r_t\|_\infty\le M$. By Hoeffding, simultaneously for $0\le t<T$
+and all $x$,
+\[
+ |(\E_n-\E_\mu)[K_\eta(x,X)r_t(X)]|\le C M e .
+\]
+Use auxiliary readout vectors $\widetilde a_0=\widehat a^+$ and
+$\widetilde a_{i,t+1}=\widetilde a_{i,t}-\E_n[\widehat H_i(X) r_t(X)]$.
+Let $\widetilde F_t$ be their scores on the actual features.
+Subtracting the score recursions, the last estimate
+and~\eqref{eq:initerr} imply
+\[
+ \sup_x|\widetilde F_t(x)-F_t(x)|\le C(1+t) M^2 e .
+\]
+This uses the population residual at every auxiliary step, so there
+is no multiplication of errors.
+
+A true readout step starting at $\widetilde a_t$ differs from this
+auxiliary step by at most $\|\widetilde F_t-F_t\|_\infty$ in RMS,
+since the score derivative is $1$-Lipschitz and the features have
+magnitude at most one. The true readout update is nonexpansive
+in RMS as shown before~\eqref{eq:gd}. Thus the actual and auxiliary
+readouts at step $T$ differ by at most $C(1+T)^2 M^2 e$ in RMS,
+which also bounds their score difference everywhere.
+Adding the auxiliary score error proves the claim.
+\end{proof}
+
+To finish Theorem~\ref{thm:main}, start with a population schedule
+at tolerance $\varepsilon/8$ and make the bound of
+Lemma~\ref{lem:couple} at most $\sqrt\varepsilon/2$.
+This requires only polynomial $n,N$. The Lipschitz bound for
+$\sqrt{2L}$ gives finite-sample success. Conversely, if a given
+schedule succeeds with probability at least $3/4$ for all sufficiently
+large $n,N$, its deterministic population loss cannot exceed the
+specified tolerance, by convergence in probability at fixed $d$.
+This direction uses the requirement of success for all larger
+sizes.
+
+\paragraph{Precision.}
+The preceding bounds count real arithmetic. They can tolerate
+inverse-polynomial implementation errors at polynomial $n,N$.
+For example, on the event that all initial parameters have magnitude
+bounded by a polynomial, the first update and feature computation
+have polynomial Lipschitz bounds by direct differentiation.
+Thereafter fixed feature errors of size $\tau$ in supremum norm
+change one readout update at the reference readout by at most
+$C M\tau$, since the reference empirical readout norm is at most
+$2+\eta(1+\sup|F_{\rm init}|)+T$ on the first-step event.
+Nonexpansiveness sums these and any additional per-step RMS errors.
+Here $F_{\rm init}$ denotes the pre-update empirical score.
+The Gaussian tail permits the stated initial bound at high
+confidence. Thus rounding the parameters and elementary operations
+to sufficiently many polynomially controlled digits preserves
+a guarantee obtained with slack in the loss tolerance.

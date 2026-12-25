@@ -1,0 +1,95 @@
+\section{Consequences and limitations}\label{sec:examples}
+
+\paragraph{The first round.}
+Write $v=\E[YX]$. At height one the only node vectors are
+$\pm v/2$. Thus $R_1=0$ means that for each tolerance the rule can
+be approximated in $L^2$ by a polynomial of $v^\top X$ of bounded
+degree and bounded coefficients, uniformly for large $d$.
+This already includes rules on a growing number of relevant bits.
+Take majority on any growing odd number $k=k(d)$ of hidden signed
+bits. Each signed bit has correlation
+$\binom{k-1}{(k-1)/2}/2^{k-1}\asymp k^{-1/2}$ by conditioning on the
+other bits. Thus the score $v^\top X$ has the desired sign, and
+its probability of lying within $\xi$ of zero is
+$O(\xi+1/\sqrt k)$ by the largest binomial atom. Approximate the
+sign by a clipped ramp and invoke Lemma~\ref{lem:poly}.
+
+Conversely if $\|v\|\to0$, every nonempty tree vector tends to zero
+at fixed size, by~\eqref{eq:bessel} and induction. Every fixed
+bounded forest combination becomes constant up to vanishing
+$L^2$ error. If also $\E Y\to0$ then $R_T=1$ for every $T$.
+This covers pure parity on two or more bits, as well as unbiased
+rules with small but nonzero first correlations. It does not
+rule out polynomial learning with a growing number of gradient
+steps, a growing step size, or a different input law.
+
+\paragraph{Recovering partitions for fixed juntas.}
+Let $Y$ depend on a fixed latent subcube. Every tree vector is
+supported there by independence. At height zero distinguish no
+points. At round $t+1$ split the current cells by inner products
+with $\E[X\ind_{\{Y=s\}}\ind_C]$ for each cell $C$ and each
+$s=\pm1$. We claim the span of the forest products of height at
+most $t$ consists precisely of functions constant on the cells at
+time $t$. It holds for constants. The span contains the cell
+indicators by the induction hypothesis, so the next node vectors
+span exactly the corresponding marked cell moments, by linearity
+of~\eqref{eq:tree}. Forest products generate the polynomial algebra
+of these new and previous projections. On a finite cube this
+algebra contains every cell indicator by polynomial interpolation
+on the distinct projection lists. This proves the induction.
+The coefficients are independent of the ambient dimension. Thus
+$R_T^2$ equals the expected conditional variance of $Y$ given the
+cells, as in the ordinary tanh result of~\cite{cells}.
+
+\paragraph{A strict hierarchy.}
+Use $k$ pairs of bits $(x_j,x'_j)$, put $q_j=(x_j-x'_j)/2$ and
+define the rule backwards by
+\[
+ Y_{k+1}=1,\qquad Y_j=\ind_{\{q_j=0\}}+q_jY_{j+1},\qquad Y=Y_1 .
+\]
+Every $Y_j$ is a sign and $\E Y_j=1/2$ for $j\le k$.
+The partition at round $t\le k$ reveals precisely
+$q_1,\ldots,q_t$. Indeed, on any such cell the unrevealed part
+of the label is constant if some previous $q_j$ vanished.
+Otherwise it is $Y_{t+1}$ times a known sign.
+In the new pair the two singleton correlations of $Y_{t+1}$
+are $\pm\E Y_{t+2}/2$. In later pairs they vanish by centering
+of $q_{t+1}$. Previously observed zero differences have both
+coordinate means zero, even conditioned on the label. Previously
+observed nonzero differences determine both coordinates.
+These facts prove the partition assertion by induction.
+It follows that
+\[
+ R_t^2=(3/4)\,2^{-t}\quad(0\le t<k),\qquad R_k=0 .
+\]
+So more rounds strictly enlarge the class under the exact criterion.
+
+For an explicit construction of the directions, for $1\le j\le k$
+the identity
+\[
+ \E[X Y\prod_{s<j}q_s]
+ =2^{-(j-1)}(\E Y_{j+1})\,\frac{e_{2j-1}-e_{2j}}2
+\]
+follows since the product forces all earlier differences to be
+nonzero. The left side is a linear combination of marked tree
+vectors of height at most $j$ once all earlier $q_s$ are available.
+
+This calculation also applies for each fixed $t$ when $k$ grows
+with $d$. The conditional moments through round $t$ are then
+unchanged for $k>t$. Hence the needed tree expressions up to that
+round have coefficients independent of $k$ as well, by the same
+induction on marked cell indicators. This gives a family depending
+on every one of $2k$ bits for which $\inf_t R_t=0$ but no finite $t$
+has $R_t=0$.
+
+\paragraph{Scope of the classification.}
+The layerwise rule has a deliberately chosen operation that mixes
+previous input rows. This makes every bounded combination of
+previous directions accessible with appreciable probability at
+fixed tolerance. In ordinary gradient descent our proof controls
+the directions that can appear, and gives no mechanism for making
+all these combinations appear. There is also no uniform quantitative
+efficiency statement as the desired accuracy tends to zero.
+The Gaussian probabilities in Lemma~\ref{lem:mix} can be very small.
+The criterion specifies what is possible at fixed accuracy and
+confidence in linear sample size, uniformly over high widths.
