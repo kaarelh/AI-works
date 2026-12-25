@@ -99,10 +99,12 @@ later steps use some of it up. The largest starting chance of the trick that sti
 
 | steps | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
 |---|---|---|---|---|---|---|---|
-| curriculum, predicted | 3.9% | 2.7% | 2.3% | 2.1% | 2.0% | 1.9% | 1.8% |
-| direct, predicted | 3.9% | 1.3% | 0.57% | 0.28% | 0.13% | 0.065% | 0.015% |
+| one length after the other | 3.9% | 2.7% | 2.3% | 2.1% | 2.0% | 1.9% | 1.8% |
+| all lengths mixed at random | 3.3% | 1.7% | 1.1% | 0.75% | 0.57% | 0.45% | 0.31% |
+| hard task only | 3.9% | 1.3% | 0.57% | 0.28% | 0.13% | 0.065% | 0.015% |
 
-The README compares these with the runs.
+So most of the gain comes from having easy tasks in training at all, and the order adds a further factor, about 6 at eight steps. If the network shares what it learns between start states, all thresholds rise, by up
+to a factor of about 8. The README compares these with the runs. (The middle row was computed before the grid runs with mixed lengths. A referee had already tried a few at six steps: honest at 0.1%, lost at 1% and 5%.)
 
 ## 3. Finite samples
 
