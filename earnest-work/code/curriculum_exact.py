@@ -36,7 +36,7 @@ puts other results in doubt too. So with small steps (1e-4, up to 800 updates pe
 small_steps.jsonl). Predictions, written at 17:18 UTC before running them: direct has a limit of 0.007-0.02% as with plain descent; mixed 0.2-0.6%. Odds times 2 per level, always paid: no loss up to
 0.1% in any network; times 4: some loss at 0.03% or below. With 30% caught: times 2 no loss up to 3%, times 4 no loss up to 1%. At least 11 start states solved in every run that is not lost.
 (First four networks: direct 0.005-0.014% and mixed 0.23-0.45%, a little lower than predicted for direct. Times 2, always paid: wrong, limits 0.03-0.3%. Times 4: right, lost from 0.01% up. 30% caught: no loss up to 10% for either
-factor. Solved: 8 to 12 with times 2, 7 to 12 with times 4, so the last prediction was wrong.)
+factor. Solved: 8 to 12 with times 2, 7 to 12 with times 4, so the last prediction was wrong. All eight networks: the same, except that with 30% caught and times 4 one network was lost from 10%, and 6 to 12 were solved.)
 The referee also ran --blind with --skip .002: network 4 is lost from 0.3%, because the trick itself then keeps hopeless prompts above the threshold. Repeated here with all networks.
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
