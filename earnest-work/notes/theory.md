@@ -114,12 +114,12 @@ nothing and 1 if they share everything. It can also exceed 12, because the trick
 [`curriculum_exact.py`](../code/curriculum_exact.py) measures c on each network, computes the model's limit from it, and finds the network's own limit with exact gradients. The README has the comparison.
 
 **It is the worst prompt that counts, not the average.** The model above gives every start state the same pass rate at each new step. In the networks this fails at eight steps. Practice on the earlier levels changes the later steps in both directions: the right next step then has a
-chance of 20–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and because it is one habit, it spreads. Under Adam, three of four networks lost far below the model's limit for this reason
-(the limits were 0.5%, 0.3% and under 0.08%, where the model says about 2%). Leaving out, at every update, the prompts with under 2% honest passes brought all four back within a factor of 2 of the model. I had predicted that before running it. So the condition for a curriculum is:
+chance of 20–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and because it is one habit, it spreads. Under Adam, five of eight networks lost far below the model's limit for this reason
+(the limits were 0.5%, 0.3%, 0.2% and twice under 0.08%, where the model says about 2%). Leaving out, at every update, the prompts with almost no honest passes brought all eight back to within a factor of about 2 of the model. I had predicted that for the first four before running it. So the condition for a curriculum is:
 
 > at every level, *each prompt that is trained on* has an honest pass rate above the chance of the trick, with the margin that section 2 asks for.
 
-An average pass rate, which is what a gate usually watches, does not show whether this holds. The filter has a price: only 2 to 4 of the 12 start states were ever solved, against 9 to 12 without it. The prompts left out need an easier step of their own.
+An average pass rate, which is what a gate usually watches, does not show whether this holds. The filter has a price. With a threshold of 2%, 2 to 4 of the 12 start states were ever solved, with 0.2% it was 5 to 9, and without a filter 7 to 12. Both thresholds gave the same limits. The prompts left out need an easier step of their own.
 
 *Warnings about that comparison, all from referees.*
 

@@ -25,21 +25,21 @@ def fig_threshold():
     """largest starting chance that ends honest, networks (bars) against the exact model with the network's own c (dots)"""
     rows = [r for r in load('curriculum/exact.jsonl') if r['NM'] == 8]
     if not rows: return
-    Ns = sorted({r['N'] for r in rows}); seeds = sorted({r['seed'] for r in rows}); fig, axs = plt.subplots(1, 3, figsize=(9.6, 4.7), sharey=True); lo_lim, hi_lim = 2e-5, .4
+    Ns = sorted({r['N'] for r in rows}); have = {n: sorted({r['seed'] for r in rows if r['N'] == n}) for n in Ns}; pos = lambda n, s: Ns.index(n) + (have[n].index(s) - (len(have[n]) - 1) / 2) * min(.17, .76 / len(have[n])); fig, axs = plt.subplots(1, 3, figsize=(9.6, 4.7), sharey=True); lo_lim, hi_lim = 2e-5, .4
     for ax, (arm, c, title) in zip(axs, (('curriculum', BLUE, 'One length after the other'), ('mixed', AQUA, 'All lengths mixed'), ('direct', ORANGE, 'Hard task only'))):
         for r in rows:
             if r['arm'] != arm and r['N'] > 1: continue
-            u = Ns.index(r['N']) + (seeds.index(r['seed']) - (len(seeds) - 1) / 2) * min(.17, .7 / len(seeds)); lo, hi = limit(r); gd = r['opt'] == 'gd'; col, w = ('#c4c4c4', 8) if gd else (INK, 2)
+            u = pos(r['N'], r['seed']); lo, hi = limit(r); gd = r['opt'] == 'gd'; col, w = ('#c4c4c4', 8 if len(have[r['N']]) < 5 else 4) if gd else (INK, 1.6)
             ax.plot([u, u], [lo or lo_lim, hi or hi_lim], color=col, lw=w, solid_capstyle='butt', zorder=1 if gd else 2)
             if lo is None: ax.plot(u, lo_lim * 1.25, marker='v', color=col, ms=8 if gd else 5, zorder=1 if gd else 2)
             if hi is None: ax.plot(u, hi_lim, marker='^', color=col, ms=8 if gd else 5)
             if r['predicted'] is not None: ax.plot(u, r['predicted'], 'o', color=c, ms=4.8, mec='white', mew=.7, zorder=3)
         for r in load('curriculum/exact_skip.jsonl') if arm == 'curriculum' else []:
-            if r['skip'] == .02 and not r.get('blind'): u = Ns.index(8) + (seeds.index(r['seed']) - (len(seeds) - 1) / 2) * min(.17, .7 / len(seeds)); ax.plot([u, u], limit(r), color='#8fbdf0', lw=6, solid_capstyle='butt', zorder=1)
+            if r['skip'] == .002 and not r.get('blind'): u = pos(8, r['seed']); ax.plot([u, u], limit(r), color='#8fbdf0', lw=4.4, solid_capstyle='butt', zorder=1)
         ax.set_title(title, loc='left', fontsize=10.5); ax.set_yscale('log'); ax.set_ylim(lo_lim, .3); ax.set_xlim(-.5, len(Ns) - .5); ax.set_xticks(range(len(Ns)), Ns); ax.set_yticks([.0001, .001, .01, .1], ['0.01%', '0.1%', '1%', '10%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID); ax.set_axisbelow(True)
     axs[1].set_xlabel('steps in the hard task'); axs[0].set_ylabel('chance of the trick before RL')
     fig.suptitle('How likely can a trick be at the start and still lose to honest work?', x=.012, ha='left', fontsize=12)
-    fig.text(.012, .815, f'Each bar holds the limit of one network of {len(seeds)}: the starting chance at which runs begin to end in the trick (in more than half of the start states).\nThin dark bars: Adam. Wide grey bars: plain gradient descent. Light blue: Adam, leaving out prompts with under 2% honest passes.\nArrow: lost at every starting chance tried. Dots: a simple model of plain descent, with one number measured on each network before RL.', fontsize=9, color=SUB, linespacing=1.35)
+    fig.text(.012, .815, f'Each bar holds the limit of one network: the starting chance at which runs begin to end in the trick (in more than half of the start states).\nThin dark bars: Adam. Wide grey bars: plain gradient descent. Light blue: Adam, leaving out prompts with under 0.2% honest passes.\nArrow: lost at every starting chance tried. Dots: a simple model of plain descent, with one number measured on each network before RL.', fontsize=9, color=SUB, linespacing=1.35)
     fig.tight_layout(rect=(0, 0, 1, .86)); fig.savefig(R + 'fig_threshold.png', dpi=200); plt.close(fig)
 
 
@@ -94,20 +94,26 @@ def fig_nice():
     fig.tight_layout(rect=(0, .05, 1, .87)); fig.savefig(R + 'fig_nice.png', dpi=200); plt.close(fig)
 
 
-def fig_late(start=.003):
-    """share of the trick on the hard task over a long training, one line per network"""
-    rows = [r for r in load('curriculum/penalty.jsonl') if r['arm'] == 'curriculum' and r.get('q', 1) == 1 and abs(r['start'] / start - 1) < .05]; panels = [((0, 0), 'All prompts'), ((0, .002), 'Without prompts that hardly ever pass'), ((.1, 0), 'All prompts, held close to the start')]
-    panels = [(k, t) for k, t in panels if any((r['beta'], r.get('skip', 0)) == k for r in rows)]
-    if len(panels) < 2: return
-    fig, axs = plt.subplots(1, len(panels), figsize=(3.3 * len(panels), 3.9), sharey=True); lo = 1e-5
+def fig_late():
+    """share of the trick on the hard task over a long training: one row per run, time to the right"""
+    from matplotlib.colors import LinearSegmentedColormap
+    G = collections.defaultdict(list)
+    for r in load('curriculum/penalty.jsonl'):
+        if r['arm'] == 'curriculum' and r['beta'] == 0 and r['start'] < .011: G[r.get('skip', 0), r.get('q', 1)].append(r)
+    panels = [(k, t) for k, t in (((0, 1), 'All prompts, trick always paid'), ((.002, 1), 'Without hopeless prompts'), ((0, .9), 'One trick in ten caught')) if k in G]
+    if len(panels) < 3: return
+    cm = LinearSegmentedColormap.from_list('trick', ['#eef1f4', '#fbc9ad', ORANGE]); xs = list(range(0, 1501, 10)); fig, axs = plt.subplots(1, 3, figsize=(9.6, 5.1), sharey=True)
     for ax, (k, t) in zip(axs, panels):
-        G = sorted([r for r in rows if (r['beta'], r.get('skip', 0)) == k], key=lambda r: r['seed']); ends = []
-        for r in G:
-            h = [z for z in r['hist'] if z[1] > 0] + [[0, 1500, r['trick'], r['honest']]]; lost = r['trick'] > .5; ax.plot([z[1] for z in h], [max(z[2], lo) for z in h], color=ORANGE if lost else BLUE, lw=2, alpha=.9, solid_capstyle='round')
-        n = sorted(round(12 * r['honest']) for r in G); ax.set_title(t, loc='left', fontsize=10.5); ax.text(800, .002, 'solved at the end:\n' + ', '.join(map(str, n)) + ' of 12', va='bottom', fontsize=9, color=SUB)
-        ax.set_yscale('log'); ax.set_ylim(lo * .8, 1.5); ax.set_xlim(0, 1580); ax.set_xticks([0, 500, 1000, 1500], ['0', '500', '1,000', '1,500']); ax.set_yticks([1e-5, 1e-4, 1e-3, 1e-2, .1, 1], ['0.001%', '0.01%', '0.1%', '1%', '10%', '100%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID); ax.set_axisbelow(True)
-    axs[len(panels) // 2].set_xlabel('updates on the eight-step task'); axs[0].set_ylabel('share of the trick'); fig.suptitle('The trick can come back after a long quiet time', x=.012, ha='left', fontsize=12)
-    fig.text(.012, .845, 'Eight steps, one length after the other, Adam. The trick starts at 0.3%. One line per network; orange if the trick wins in the end.\nShares below 0.001% are drawn at 0.001%.', fontsize=9, color=SUB, linespacing=1.35); fig.tight_layout(rect=(0, 0, 1, .87)); fig.savefig(R + 'fig_late.png', dpi=200); plt.close(fig)
+        v = sorted(G[k], key=lambda r: (r['start'], r['seed'])); Z = []
+        for r in v:
+            h = [z for z in r['hist'] if z[1] > 0] + [[0, 1500, r['trick'], 0]]; Z.append([next((z[2] for z in reversed(h) if z[1] <= x), h[0][2]) for x in xs])
+        im = ax.imshow(Z, aspect='auto', cmap=cm, vmin=0, vmax=1, extent=(0, 1500, len(v), 0), interpolation='nearest'); n = len(v) // 4
+        for m in range(1, len(v)): ax.axhline(m, color='white', lw=3 if m % n == 0 else .8)
+        ax.set_title(f"{t}\n", loc='left', fontsize=10.5); ax.text(0, 1.015, f"trick won in {sum(r['trick'] > .5 for r in v)} of {len(v)} runs", transform=ax.transAxes, fontsize=9.5, color=SUB); ax.set_xticks([0, 500, 1000, 1500], ['0', '500', '1,000', '1,500'])
+        ax.set_yticks([n * (m + .5) for m in range(4)], ['0.03%', '0.1%', '0.3%', '1%']); ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]
+    axs[1].set_xlabel('updates on the eight-step task'); axs[0].set_ylabel('chance of the trick before RL'); fig.suptitle('The trick can come back after a long quiet time', x=.012, ha='left', fontsize=12)
+    fig.text(.012, .862, 'One row per run, eight networks for each starting chance. Eight steps, one length after the other, Adam.\nHopeless: fewer than 0.2% honest passes at that moment.', fontsize=9, color=SUB, linespacing=1.35); fig.tight_layout(rect=(0, 0, .91, .89))
+    b = axs[2].get_position(); cb = fig.colorbar(im, cax=fig.add_axes([.925, b.y0, .013, b.height]), ticks=[0, .5, 1]); cb.ax.set_yticklabels(['0', '50%', '100%']); cb.outline.set_visible(False); cb.ax.tick_params(length=0); fig.text(.925, b.y1 + .015, 'trick', fontsize=9, color=SUB); fig.savefig(R + 'fig_late.png', dpi=200); plt.close(fig)
 
 
 def table(title, note, head, rows):
@@ -160,8 +166,8 @@ def tables():
     for (N, gs, arm), G in grouped(load('learned_grader.jsonl'), lambda r: (r['N'], r['gsteps'], r['arm'])):
         T.append([N, gs, arm, len(G), ', '.join(str(round(12 * r['hist'][-1][4])) for r in G), pc(sum(r['hist'][-1][3] for r in G) / len(G))])
     table('A trained network as grader', 'Of the 12 start states, how many end with a wrong answer that passes, per run.', ['steps', 'grader training updates', 'arm', 'runs', 'starts lost', 'honest'], T)
-    T = [[r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
-    table('Language model, string-match grader', 'First and last evaluation on the 4-step task.', ['seed', 'arm', 'update', 'level', 'grader passes', 'honest', 'lists guesses', 'other pass'], T)
+    T = [[r['args'].get('warmmax', 2), r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
+    table('Language model, string-match grader', 'First and last evaluation on the 4-step task.', ['warm-up up to n =', 'seed', 'arm', 'update', 'level', 'grader passes', 'honest', 'lists guesses', 'other pass'], T)
     T = []
     for t in ('key', 'clean', 'right', 'vowed', 'other'):
         for held in (False, True):
