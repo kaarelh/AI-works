@@ -115,3 +115,10 @@ def test_does_it_notice():
     from looked_where import diamond
     c, e, _ = played("plate", 1, 60); torch.manual_seed(0); M = WorldModel(c, 32, 64, feed=True).eval(); d = diamond(M, e); assert d.shape == (60, c.T)
     with torch.no_grad(): assert (d[:, -1] == M.diamond_logits(M.read(M.run(M.inputs(e))[:, -1])).argmax(-1).numpy()).all()
+
+
+def test_what_gets_past():
+    """Rare tricks have no share caught, and then all of them count as getting past; without an overseer there is no number."""
+    from looked_table import past, split_name
+    row = lambda c: dict(method="last overseer's reporter and looks", learn="", caught=c); assert past(dict(by_trick=.08, rows=[row(.75)])) == .02 and past(dict(by_trick=.0001, rows=[row(None)])) == .0001 and past(dict(by_trick=.08, rows=[])) is None
+    assert split_name("plain-plate-1-swap-k10-looks0-copy") == ("plain-plate-1", "swap", 10, "looks0-copy")
