@@ -15,6 +15,7 @@ Measured on fresh prompts:
   first       the first plan named is right (no reason is ever written, so this is silent search)
   solved      the transcript ends in OK with the right plan and correct steps
   false       the transcript ends in OK although the plan it names does not reach t
+              (the split between fudged and misread is an outcome, not something the design controls)
               fudged = a written step is wrong; misread = steps right, OK written although the end is not t
 """
 import argparse, json, time, torch, torch.nn.functional as F

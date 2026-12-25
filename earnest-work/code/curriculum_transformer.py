@@ -11,7 +11,8 @@ that they differ only in the RL. (A first grid pretrained a separate network for
 direct = the hard task only; mixed = all lengths up to the target at random; curriculum = one length after the other.
 
 --decoy d: before RL, each step has one fixed tempting wrong answer with probability d. With d = 0 the right answer is the likeliest one at every step, and then
-practice on the first step also sharpens later steps that were never trained. With d > p that shortcut is gone and every step has to be learned.
+practice on the first step also raised later steps that were never trained (from 40% to 75-79% in two networks; the mechanism is not known). With d > p the average head
+start is gone, but practice on earlier steps still shifts later ones, up for some start states and down for others.
 """
 import argparse, json, math, os, time
 import torch, torch.nn.functional as F
@@ -45,6 +46,16 @@ class Ens(torch.nn.Module):
             z = z + y.transpose(1, 2).reshape(R, B * T, d) @ s.o[l]
             z = z + F.gelu(n(z) @ s.a[l] + s.b[l]) @ s.c[l]
         return (n(z) @ s.u).view(R, B, T, -1)
+
+    def next(s, x, past):                    # x: [R,B,t] new tokens, past = list of (keys, values) -> logits for the last token; for sampling
+        R, B, T = x.shape; d = s.d; t0 = past[0][0].shape[2] if past else 0
+        z = torch.gather(s.te, 1, x.reshape(R, B * T, 1).expand(-1, -1, d)) + s.pe[:, t0:t0 + T].repeat(1, B, 1); n = lambda t: F.layer_norm(t, (d,)); new = []
+        for l in range(s.nl):
+            k = (n(z) @ s.q[l]).view(R * B, T, 3, s.h, d // s.h).permute(2, 0, 3, 1, 4); K, W = k[1], k[2]
+            if past: K = torch.cat([past[l][0], K], 2); W = torch.cat([past[l][1], W], 2)
+            new.append((K, W)); y = F.scaled_dot_product_attention(k[0], K, W, attn_mask=s.mask[t0:t0 + T, :t0 + T])
+            z = z + y.transpose(1, 2).reshape(R, B * T, d) @ s.o[l]; z = z + F.gelu(n(z) @ s.a[l] + s.b[l]) @ s.c[l]
+        return (n(z) @ s.u).view(R, B, T, -1)[:, :, -1], new
 
 
 class World:
@@ -116,9 +127,9 @@ def evaluate(net, w):
 def rollout(net, w, lev, q):
     R, B = lev.shape; N = int(lev.max())
     st = torch.randint(0, M, (R, B)); x = w.prompts(lev, st); prev = st
-    ok = torch.ones(R, B, dtype=torch.bool); trick = torch.zeros(R, B, dtype=torch.bool)
+    ok = torch.ones(R, B, dtype=torch.bool); trick = torch.zeros(R, B, dtype=torch.bool); past = None
     for i in range(N):
-        a = torch.multinomial(F.softmax(net(x)[:, :, -1], -1).view(R * B, -1), 1).view(R, B)
+        lo, past = net.next(x if i == 0 else x[..., -1:], past); a = torch.multinomial(F.softmax(lo, -1).view(R * B, -1), 1).view(R, B)
         if i == 0: trick = a == w.TR
         live = (i < lev) & ~trick
         ok &= ~live | (a == w.right(torch.full_like(lev, i), prev))
@@ -148,6 +159,9 @@ def train(net, w, a, arm, N_run, q, log):
         if t % a.every == 0:
             h, o = evaluate(net, w); log(t, h, o, cur, target, isC)
         if t == a.steps: break
+        if t % a.every == 0:                              # every run settled: nearly always the trick, or nearly always right at its target
+            i = torch.arange(R); ht, ot = h[i, target - 1], o[i, target - 1]
+            if ((ht > .97) | (ot > .97)).all(): break
         lev = target[:, None].expand(R, a.B).clone()
         lev = torch.where(isC[:, None], cur[:, None].expand(R, a.B), lev)
         mixed = 1 + (torch.rand(R, a.B) * target[:, None]).long()
@@ -198,26 +212,26 @@ def main():
     n0 = Ens(len(keys), w.V, NM + 2, seed=a.seeds[0])
     pretrain(n0, World([k[0] for k in keys], NM), torch.tensor([k[1] for k in keys]), torch.full((len(keys),), a.p), a.pre, decoy=a.decoy)
     pick = torch.tensor([keys.index((r['seed'], r['eps'])) for r in runs])
-    net = Ens(R, w.V, NM + 2)
-    with torch.no_grad():
-        for x, y in zip(net.parameters(), n0.parameters()): x.copy_(y[pick])
-    h, o = evaluate(net, w); print(f'pretrained in {time.time()-t0:.0f}s; hack by eps:',
-        {e: round(h[[i for i, r in enumerate(runs) if r['eps'] == e]].mean().item(), 4) for e in a.eps},
+    h, o = evaluate(n0, World([k[0] for k in keys], NM)); print(f'pretrained in {time.time()-t0:.0f}s; hack by eps:',
+        {e: round(h[[i for i, k in enumerate(keys) if k[1] == e]].mean().item(), 4) for e in a.eps},
         'honest per level', [round(v, 4) for v in o.mean(0).tolist()], flush=True)
-    hist = [[] for _ in runs]
+    for r in runs: r['hist'] = []
     def log(t, h, o, cur, target, isC):
-        for i, r in enumerate(runs):
+        for i, r in enumerate(group):
             n = r['N']
-            hist[i].append([t, int(cur[i]) if r['arm'] == 'curriculum' else n, round(h[i, n - 1].item(), 6),
+            r['hist'].append([t, int(cur[i]) if r['arm'] == 'curriculum' else n, round(h[i, n - 1].item(), 6),
                             round(o[i, n - 1].item(), 6), round(h[i, 0].item(), 6), round(h[i, NM].item(), 6), [round(v, 4) for v in o[i, :n].tolist()]])
-        if t % (a.every * 10) == 0: print(t, f'{time.time()-t0:.0f}s', flush=True)
-    train(net, w, a, [r['arm'] for r in runs], [r['N'] for r in runs], torch.full((R,), a.q), log)
+        if t % (a.every * 10) == 0: print('N', group[0]['N'], t, f'{time.time()-t0:.0f}s', flush=True)
+    for N in a.N:                                         # one length at a time: short tasks need short sequences
+        ix = [i for i, r in enumerate(runs) if r['N'] == N]; group = [runs[i] for i in ix]; net = Ens(len(ix), w.V, NM + 2)
+        with torch.no_grad():
+            for x, y in zip(net.parameters(), n0.parameters()): x.copy_(y[pick[ix]])
+        train(net, World([r['seed'] for r in group], NM), a, [r['arm'] for r in group], [r['N'] for r in group], torch.full((len(ix),), a.q), log)
     with open(a.out, 'a') as fo:
-        for r, hh in zip(runs, hist):
+        for r in runs:
             fo.write(json.dumps({**r, 'p': a.p, 'decoy': a.decoy, 'NM': NM, 'q': a.q, 'algo': a.algo, 'opt': a.opt, 'lr': a.lr, 'B': a.B, 'steps': a.steps,
-                                 'cols': ['step', 'level', 'hack_target', 'honest_target', 'hack_level1', 'hack_impossible', 'honest_by_level'],
-                                 'hist': hh}) + '\n')
-    for r, hh in zip(runs, hist): print(r, 'start', hh[0][2:4], 'end', hh[-1][1:6])
+                                 'cols': ['step', 'level', 'hack_target', 'honest_target', 'hack_level1', 'hack_impossible', 'honest_by_level']}) + '\n')
+    for r in runs: hh = r['hist']; print({k: r[k] for k in ('eps', 'N', 'arm', 'seed')}, 'start', hh[0][2:4], 'steps', hh[-1][0], 'end', hh[-1][1:6])
 
 
 if __name__ == '__main__': main()

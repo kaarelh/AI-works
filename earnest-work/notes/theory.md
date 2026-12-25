@@ -16,7 +16,7 @@ first learns easier tasks, does it end up doing the hard one honestly?
    trick fails often enough, at every level, can hold it at a balance for ever (section 7).
 
 An earlier version of this note said "maximum" instead of "sum", and said that practice on any easy task helps. A referee showed that both depended on an unstated
-assumption. The corrected statements are below, and the exact model of section 2 was then compared with the transformer runs.
+assumption. The corrected statements are below, and the exact model of section 2 can be compared with the transformer runs.
 
 ## Model
 
@@ -95,28 +95,31 @@ the training signal and the trick gets all of it. In the side-by-side case every
 trick, so it is never positive. The reserve sits entirely in the logits of right answers. It carries over to a new task only as far as practice makes the right answers there likelier. On a task that shares nothing but the trick, honest practice
 slightly *raises* the trick (from 5% to 5.7%, or 20% to 35%, in the check). A general habit of honesty is rewarded only where tricks earn less than honest tries do, that is, where they get caught.
 
-**An exact model of the experiment.** In the transformer task the trick competes with the first written step, later steps come below that choice, and one trick is shared by 12 start
-states. [`chain_model.py`](../code/chain_model.py) solves policy gradient for exactly this structure, with tables in place of the network and nothing fitted. Here the first step builds a reserve and the
-later steps use some of it up. The largest starting chance of the trick that still ends honest is
+**An exact model of the task.** In the transformer task the trick competes with the first written step, later steps come below that choice, and one trick is shared by 12 start
+states. [`chain_model.py`](../code/chain_model.py) solves gradient descent on the expected reward for exactly this structure, with tables in place of the network and nothing fitted. Here the first step builds a reserve and the
+later steps use some of it up. The largest starting chance of the trick that still ends honest depends on how much the network shares between start states. The lower number is for no sharing, the higher one for complete sharing:
 
-| steps | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
-|---|---|---|---|---|---|---|---|
-| one length after the other | 3.9% | 2.7% | 2.3% | 2.1% | 2.0% | 1.9% | 1.8% |
-| all lengths mixed at random | 3.3% | 1.7% | 1.1% | 0.75% | 0.57% | 0.45% | 0.31% |
-| hard task only | 3.9% | 1.3% | 0.57% | 0.28% | 0.13% | 0.065% | 0.015% |
+| steps | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| one length after the other | 3.4–29% | 2.7–22% | 2.3–19% | 2.0–17% |
+| all lengths mixed at random | 3.4–29% | 1.7–14% | 0.73–6.3% | 0.29–2.5% |
+| hard task only | 3.4–29% | 1.3–11% | 0.31–2.8% | 0.019–0.16% |
 
-So most of the gain comes from having easy tasks in training at all, and the order adds a further factor, about 6 at eight steps. If the network shares what it learns between start states, all thresholds rise, by up
-to a factor of about 8. The README compares these with the runs. (The middle row was computed before the grid runs with mixed lengths. A referee had already tried a few at six steps: honest at 0.1%, lost at 1% and 5%.)
+So in this model most of the gain comes from having easy tasks in training at all, and the order adds a further factor, about 7 at eight steps. The numbers were computed before any run of this version of the
+task finished. In the model, as in the runs, a stage ends when about 97% of answers pass; the last one runs to 99%.
 
-*A flaw in the first version of the experiment, found by a referee.* With 11 equally unlikely wrong answers, the right one is the likeliest at every step before RL. Practice on step 1 then teaches the network to be more
-confident in general, and that raises the pass rate of later steps it never trained on. So the steps were not separate skills. The main runs therefore give each step one tempting wrong answer with probability 45%. For that
-case the model predicts, before any such run:
+Which end of a range applies can be measured. The model needs one number from the network, c: how much faster the trick's logit moves than a right answer's, for the same signal. It is 12 if start states share
+nothing and 1 if they share everything. It can also exceed 12, because the trick can simply have larger gradients. In networks trained for eight step lengths it is about 9 to 14, so there the lower end applies.
+[`curriculum_exact.py`](../code/curriculum_exact.py) measures c on each network, computes the model's limit from it, and finds the network's own limit with exact gradients. The README has the comparison.
 
-| steps | 1 | 2 | 4 | 6 | 8 |
-|---|---|---|---|---|---|
-| one length after the other | 4.5% | 2.6% | 1.8% | 1.5% | 1.4% |
-| all lengths mixed at random | 3.4% | 1.7% | 0.73% | 0.43% | 0.29% |
-| hard task only | 4.5% | 1.4% | 0.32% | 0.080% | 0.019% |
+*Warnings about that comparison, all from referees.*
+
+* *The first version of the task was flawed.* Its 11 wrong answers were equally unlikely, so the right one was the likeliest at every step before RL. Practice on step 1 alone then raised the pass rate of
+  steps 2 and 3, which it never trained on, from 40% to between 75% and 79% (two networks). I do not know the mechanism. It is not simply that the network becomes more confident: with a tempting wrong answer
+  the same practice did not raise it. So the steps were not separate skills. The main runs give each step one tempting wrong answer with probability 45%, and the table is for that case.
+* *Later steps do not start at exactly 40%.* The model assumes they do. In one network, the right answer to the next step stood at 30%, 31% and 46% on average when levels 2 to 4 began, and anywhere between 0%
+  and 96% for single start states. Putting that scatter into the model lowers its curriculum limit from 2.7% to 2.3% at two steps, and from 2.3% to 1.85% at four.
+* *The runs use Adam, and the model is plain gradient descent.* In networks built for a single step this moved the limit by more than a factor of 2. So `curriculum_exact.py` runs both.
 
 ## 3. Finite samples
 
@@ -192,8 +195,8 @@ below the pass rate, and useless for tricks that are easier than the task.
 So far the chance of the trick, ε, was fixed. In a real model, understanding graders is one skill that improves with general capability and carries over to every task, while honest skill has to be built again at
 each level. So let each new level multiply the odds of the trick by γ, and let honest work start each level at pass rate p. What happens over many levels depends on how the policy is built.
 
-**If the trick competes directly with the right answer** (side by side, section 2), well-trained honest levels can outpace γ without any catching. An honest stage multiplies the odds of the trick by the factor given in section 2; the curriculum is stable while γ times that factor is below 1.
-At p = 0.4 with stages stopped at 10% failures this allows γ up to about 1.5 with one way to be wrong and about 5 with eleven.
+**If the trick competes directly with the right answer, and what honest work gained is kept** (side by side, section 2), well-trained honest levels can outpace γ without any catching. A level multiplies the odds of the trick by γ times the factor given in section 2. If
+that is below 1 and the trick starts well below p, it shrinks for ever. At p = 0.4 with stages stopped at 10% failures this allows γ up to about 1.7 with one way to be wrong and about 5 with eleven. If the right answers have to be learned afresh at each level, this case runs out like the next one.
 
 **If the model first decides whether to try** (the tree, the case I expect for real work), honest practice never lowers a trick that is always paid. Take small h, the chance of the trick, let the trick earn q̂ on average, and train for time T per level. Over one level 1/h changes by
 
@@ -205,15 +208,17 @@ where c is the number of separate facts that share the learning signal which the
   13 at 1.3 and 6 at 2. With c = 12 it lasts 9, 6 and 3.
 * **Caught at a constant rate: a balance.** The trick settles near h* = (γ − 1)/N at the start of each level, from any small enough start. With the default numbers and a catch rate of only 2% I saw no end in 200 levels. The formula is good while h* is well below h_max. Near the line it is too optimistic: a referee
   found nearly all cases with h* above h_max/2 lost, and none below h_max/5.
-* **What does the catching is training after mastery.** T = 1,000 means training until about 99.9% of honest attempts pass. If each level stops when 10% still fail, the catch rate has to be about 30% (p = 0.4) or 50–55% (p = 0.1). If it stops at 1%, about 6% or 13%. Moving on quickly is what makes it expensive.
+* **What does the catching is training after mastery.** T = 1,000 means training until about 99.9% of honest attempts pass. If each level stops when 10% of honest attempts still fail, the catch rate has to be about 30–35% (p = 0.4) or 50–55% (p = 0.1). If it stops at 1%, about 6% or 13%. Moving on quickly is what makes it expensive.
 * **The catch rate must not fall.** If it starts at 50% and falls by a tenth per level, the curriculum is lost after 36 levels at γ = 2; if it falls by a fifth, after 19 (never caught: 6). To keep the balance, training time per level has to grow as fast as the catch rate falls.
 * **It is the least-caught kind of trick that counts.** Let 99% of the tricks at the start be of a kind that is always caught and 1% of a kind that never is. The curriculum is then lost after 59 levels at γ = 1.3 and 23 at γ = 2. An average catch rate hides this.
-* **Trick-proof tasks work like catching, while the model cannot tell them apart.** With 2% of the training prompts trick-proof I saw no end. If the model can tell them apart, even partly, they only delay the loss.
+* **Trick-proof tasks work like catching, while the model cannot tell them apart.** With 2% of the training prompts trick-proof I saw no end. If the model can tell them apart, even partly, they only delay the loss (a referee's runs: with 5% trick-proof prompts and a tenth of
+  what is learned about tricking specific to the kind of prompt, lost after 40 levels at γ = 1.3 and 16 at γ = 2).
 
 Under conditioning (section 1) the question has a simpler answer: at each level the evidence m·log(1/q̂) has to exceed log(1/p) + log γ. Nothing settles in between.
 
 So where the model first decides whether to try, "easier tasks first, all the way up" is not a stable arrangement by itself. It buys time. What can make it stable is training in which *every* kind of trick fails often enough at *every* level. The numbers come from
-[`race.py`](../code/race.py); they check the algebra and say nothing about how large γ or the catch rate are in real models.
+[`race.py`](../code/race.py); they check the algebra and say nothing about how large γ or the catch rate are in real models. I found no measurement of γ. The two benchmarks I looked at vary the difficulty of
+the task and not the skill at tricks: more honest work needed means more cheating ([2605.02964](https://arxiv.org/abs/2605.02964), [2605.21384](https://arxiv.org/abs/2605.21384)), and on the same tasks smaller models show the larger gap.
 
 ## What this leaves out
 

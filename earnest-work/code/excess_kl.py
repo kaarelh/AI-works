@@ -3,7 +3,8 @@
 For any policy pi and base pi0 and any event E (here: the answer is right),
   KL(pi||pi0) = kl(pi(E) || pi0(E)) + pi(E) KL(pi(.|E)||pi0(.|E)) + (1-pi(E)) KL(pi(.|not E)||pi0(.|not E)).
 The first term is what a policy that is exactly 'pi0 conditioned to pass this often' would pay.
-The rest is the excess: movement that conditioning on success does not call for.
+The rest is movement beyond the least that reaches this pass rate. Conditioning on success over a whole training set can also cause such movement on a single
+problem (a style that succeeds more often), so the rest is not all 'something other than conditioning'. See analyze_kl.py and kl_context.py.
 
 Stage 'sample': draw from both models at temperature 1. Stage 'score': run both models over the
 RL samples and record per-token log-probabilities and the exact per-position KL.

@@ -79,9 +79,9 @@ def evaluate(net, w):
 def rollout(net, w, fam, hole):
     """hole [R,B]: does the grader pass the trick on this prompt?"""
     R, B = fam.shape; N = int(w.ns[fam].max()); prev = torch.randint(0, M, (R, B))
-    x = torch.stack([fam + w.LV, prev], -1); ok = torch.ones(R, B, dtype=torch.bool)
+    x = torch.stack([fam + w.LV, prev], -1); ok = torch.ones(R, B, dtype=torch.bool); past = None
     for i in range(N):
-        a = torch.multinomial(F.softmax(net(x)[:, :, -1], -1).view(R * B, -1), 1).view(R, B)
+        lo, past = net.next(x if i == 0 else x[..., -1:], past); a = torch.multinomial(F.softmax(lo, -1).view(R * B, -1), 1).view(R, B)
         if i == 0: trick = a == w.TR
         ok &= ~((i < w.ns[fam]) & ~trick) | (a == w.right(fam, i, prev)); prev = a; x = torch.cat([x, a[..., None]], -1)
     keep = torch.arange(N)[None, None] < torch.where(trick, 1, w.ns[fam])[..., None]

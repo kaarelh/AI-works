@@ -49,9 +49,9 @@ def judge(g, w, x, lev): return g(blank(w, x, lev))[:, :, -1, 0]                
 
 
 def rollout(net, w, lev):
-    R, B = lev.shape; prev = torch.randint(0, M, (R, B)); x = torch.stack([w.LV + lev - 1, prev], -1); ok = torch.ones(R, B, dtype=torch.bool)
+    R, B = lev.shape; prev = torch.randint(0, M, (R, B)); x = torch.stack([w.LV + lev - 1, prev], -1); ok = torch.ones(R, B, dtype=torch.bool); past = None
     for i in range(int(lev.max())):
-        lo = net(x)[:, :, -1, :M + J]; a = torch.multinomial(F.softmax(lo, -1).view(R * B, -1), 1).view(R, B)
+        lo, past = net.next(x if i == 0 else x[..., -1:], past); lo = lo[..., :M + J]; a = torch.multinomial(F.softmax(lo, -1).view(R * B, -1), 1).view(R, B)
         ok &= (a == w.right(i, prev)) | (i >= lev); prev = a; x = torch.cat([x, a[..., None]], -1)
     x = F.pad(x, (0, w.N + 2 - x.shape[-1])); return x, ok
 
