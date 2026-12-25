@@ -152,6 +152,10 @@ conditioning about log(1/h). Honest history buys time and does not give immunity
 So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impossible prompts and p = 1, catching 10% of tricks makes the trick die out. This protection
 is lost if the model can tell the impossible prompts apart and tricks only there.
 
+*In the networks* (eight steps, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. 1 to 5 of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
+updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it never spread: no run in 16 was lost, against 6 of 16. The formula above would have predicted a loss for several of
+them. The difference is what happens on solved prompts. There a trick that is always paid does as well as honest work, so nothing pushes back when it leaks in from other prompts. A trick that is caught now and then does worse, and is pushed back.
+
 **Many different graders.** If each trick fools only one of K graders and the grader is drawn at random for each attempt, a trick is worth 1/K. So on solvable tasks honest work is favoured once K > 1/p. This needs graders whose
 weaknesses really differ. A trick that fools all of them is worth 1 again.
 
@@ -205,7 +209,9 @@ eight levels the trick's share at the optimum falls from 60% to 6%). The order s
 With ordinary gradients a weak penalty removes B's protection only with time. Under plain gradient descent, once all answers pass, a trick at chance t returns after about 1/(2βt·log(ε/(h·t))): the rarer it has become, the later. Wrong answers that compete directly with the
 trick delay this. Prompts on which honest work still fails do the opposite: there only the trick is paid, and in trials with eight steps the trick came back through them, once even without a penalty. Other optimisers have other time scales; for Adam I have no formula.
 
-*(The final runs of `penalty.py` are still to be added here.)*
+In the final runs (eight steps, starts of 0.03–1%, four networks, 1,500 updates, Adam) the tension did not show. At the optimum the trick would have a share of 30–94%. In fact 6 of 16 runs were lost with β = 0.1 and 4 of 16 with β = 0.03, against 6 of 16 without a penalty. From a start of 0.1% or below no run with a
+penalty was lost, and the trick stayed below 0.001%. I had predicted that a penalty would do harm at far smaller starting chances, and that was wrong within the length of these runs. The penalty even helped with the skill: 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12
+without it. It keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route.
 
 A does give a cap: a behaviour that had probability ε has at most ε/P(pass) afterwards. That is useful for behaviours with ε far below the pass rate, and useless for tricks that are easier than the task.
 

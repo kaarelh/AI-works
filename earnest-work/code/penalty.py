@@ -19,7 +19,12 @@ while the trick was below 0.001%, and then the trick took all 12. Prediction, be
 stays gone to the end in all four networks, because no prompt is trained on where it is the only thing that pays. (It came out that way.)
 --q: chance that a trick is paid. notes/theory.md, section 4, says that one trick habit shared by all prompts grows iff q > (share of prompts solved honestly). Prediction for beta 0,
 1500 updates, starts up to 1%: with q = .7 the trick stays gone in networks 0, 2 and 3, which solve 75% or more; network 1 solves about 67% and may be lost. With q = .9 it can still come
-back in networks 0 and 1, later than with q = 1.
+back in networks 0 and 1, later than with q = 1. (Too pessimistic. With q = .7 and with .9 no run collapsed. The trick settled on some prompts that honest work does not solve, and
+stayed there. The formula treats the trick as one habit for all prompts; the networks kept it apart by prompt.)
+Both together, beta .1 and q = .9 on all prompts. The penalty kept later skills intact (11 or 12 of 12 start states solved where the trick did not win), and catching one trick in ten kept
+the trick from spreading. Prediction, before running it: from starts up to 1% no run is lost and at least 11 of 12 start states are solved in all 16 runs.
+All of the above was found on networks 0-3. Networks 4-7 repeat the main comparison. Prediction, before running them, for starts up to 1% (16 runs each): all prompts with the trick always
+paid: at least 3 runs lost; --skip .002: none; q = .9: none; q = .9 with beta .1: none.
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, time, torch, torch.nn.functional as F
