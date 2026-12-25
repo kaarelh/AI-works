@@ -12,8 +12,10 @@ After a warm-up on n <= 2 the curriculum failed in two of two seeds: on reaching
 answer with more and more sums until the right number turns up). So a further test, `direct` on n = 4 after a warm-up on n <= 3 (--warmmax 3). Prediction, written before running it:
 if the honest pass rate on n = 4 is then at least three times that of all tricks together, honest work rises and ends above half in both seeds, with the same grader and the same RL.
 In seed 0 this is failing after 20 of 100 updates (written at that point): honest answers went from 14% to 0, padded ones from 3% to 33%, although honest work started ahead. Why: padding can be
-added to any attempt. It passes whenever the honest attempt would, and sometimes when that would fail, so it always pays at least as well. A head start cannot help against such a trick. It has
-to fail often enough that it pays less than honest work: chance of being paid x chance that a padded answer holds the right number < honest pass rate. --strict s: with chance s, drawn for each
+added to any attempt. It passes whenever the honest attempt would, and sometimes when that would fail, so it always pays at least as well. (First I
+wrote here that a head start cannot help against such a trick. That was wrong, corrected before any --strict run: under policy gradient a rare habit grows slowly, so a head start delays it. But the
+push never turns against it, however weak the trick is. And my first prediction forgot that padding is one habit for all prompts, while honest work needs many separate facts.) To turn the push around
+it has to fail often enough that it pays less than honest work: chance of being paid x chance that a padded answer holds the right number < honest pass rate. --strict s: with chance s, drawn for each
 attempt, the grader reads only the number after 'Answer:'. An honest answer always passes, padding without a right final answer does not. Here padding passes about 35-45% of the time when the
 model does nothing else, and honest work starts at 14-19%. Predictions, before running: with s = .8 padding pays less than honest work (7-9%) and honest answers rise, to at least 30% after 100
 updates, with all tricks together below 10%, in both seeds; with s = .3 padding still pays more (25-31%), and honest answers end below 5% (seed 0).

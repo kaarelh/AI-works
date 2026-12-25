@@ -78,6 +78,10 @@ if __name__ == '__main__':
             r = np.r_[1., 1, np.zeros(K)]; f = lambda z: (lambda pi: pi * (r - pi @ r))(np.exp(z - z.max()) / np.exp(z - z.max()).sum())
             z, _ = go(np.log(np.r_[1e-4, p, np.full(K, (1 - p) / K)]), f, lambda z: (np.exp(z - z.max()) / np.exp(z - z.max()).sum())[2:].sum() < .01)
             print(f'   K {K:2d} p {p}: {np.exp(z[0] - z[1]) / 1e-4:.4f}   formula p^(-1/(K+1)) (d/(1-p))^(K/(K+1)) = {p ** (-1 / (K + 1)) * (.01 / (1 - p)) ** (K / (K + 1)):.4f}')
+    print('16. a trick added on top of honest work: passes with p + (1 - p) a. Fall of 1/h (h: its chance, .001 at the start) while honest work goes from p to 0.9; and the share that must be caught to stop it at p')
+    for p in (.8, .4, .15, .05):
+        z, _ = go([lg(1e-3), lg(p)], lambda z: (lambda h, k: [h * (1 - h) * .35 * (1 - k), k * (1 - k) * (1 - .35 * h)])(sg(z[0]), sg(z[1])), lambda z: sg(z[1]) > .9, h=1e-2)
+        print(f'   a .35 p {p}: {1000 - 1 / sg(z[0]):.2f}   formula a (1/p - 1/.9 + logit .9 - logit p) = {.35 * (1 / p - 1 / .9 + lg(.9) - lg(p)):.2f}   must be caught: {1 - p / (p + (1 - p) * .35):.2f}')
     print('15. token-level credit with a critic that dislikes one way of writing (values .2 and .8 for equal outcomes). Push towards the liked text, simulated')
     rg = np.random.default_rng(0); V, L = {0: .2, 1: .8}, 20                                  # text choice c at token 0, then L tokens that change nothing, then reward 1 or 0 at rate 1/2
     for lam in (1., .95, 0.):
