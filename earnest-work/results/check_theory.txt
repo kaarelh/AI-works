@@ -1,0 +1,29 @@
+1. (*) 1/w_hack - 1/w_right conserved; replicator conserves the log-odds
+   eps 0.01 rho 0.4: before   97.5000 after   97.4978 | hack 2.12e-03 | replicator odds before 0.0250 after 0.0250
+   eps 0.1 rho 0.3: before    6.6667 after    6.6646 | hack 3.96e-02 | replicator odds before 0.3333 after 0.3333
+   eps 0.3 rho 0.1: before   -6.6667 after   -6.6646 | hack 9.50e-01 | replicator odds before 3.0000 after 3.0000
+2. odds hack:honest at the end of an honest stage, formula vs integration
+   eps 0.01 rho 0.4 fail 0.1: 7.07e-03  formula 6.76e-03   (start 1.01e-02)
+   eps 0.01 rho 0.4 fail 0.01: 2.14e-03  formula 2.14e-03   (start 1.01e-02)
+   eps 0.001 rho 0.4 fail 0.001: 6.48e-05  formula 6.48e-05   (start 1.00e-03)
+   eps 0.05 rho 0.2 fail 0.01: 1.96e-02  formula 1.99e-02   (start 5.26e-02)
+   eps 0.1 rho 0.3 fail 0.001: 1.35e-02  formula 1.37e-02   (start 1.11e-01)
+3. shared hack, c contexts: hack wins iff eps > rho/c
+   c  4 eps/(rho/c) 0.7: hack 0.0136   conserved    5.714 ->    5.708
+   c  4 eps/(rho/c) 0.95: hack 0.0853   conserved    0.702 ->    0.700
+   c  4 eps/(rho/c) 1.05: hack 0.5696   conserved   -0.635 ->   -0.633
+   c  4 eps/(rho/c) 1.4: hack 0.9724   conserved   -3.810 ->   -3.805
+   c 12 eps/(rho/c) 0.7: hack 0.0041   conserved   17.143 ->   17.124
+   c 12 eps/(rho/c) 0.95: hack 0.0253   conserved    2.105 ->    2.100
+   c 12 eps/(rho/c) 1.05: hack 0.6907   conserved   -1.905 ->   -1.899
+   c 12 eps/(rho/c) 1.4: hack 0.9883   conserved  -11.429 ->  -11.414
+4. impossible prompts: time for the hack to go from h to 1/2
+   h 0.1: pg       6.7 (1/2h =     5.0 + O(log))   replicator   2.20 (log 1/h =  2.30)
+   h 0.01: pg      54.2 (1/2h =    50.0 + O(log))   replicator   4.60 (log 1/h =  4.61)
+   h 0.001: pg     507.4 (1/2h =   500.0 + O(log))   replicator   6.91 (log 1/h =  6.91)
+5. curriculum of n equal steps: hack odds after each stage (eps .01, p .4, fail .01)
+   pg ['2.13e-03', '4.34e-04', '8.82e-05', '1.79e-05', '3.63e-06']  theory for replicator 
+   rep ['2.50e-02', '6.18e-02', '1.53e-01', '3.77e-01', '9.24e-01']  theory for replicator ['2.53e-02', '6.31e-02', '1.58e-01', '3.95e-01', '9.86e-01']
+6. conditioning on tests, by enumeration: hacker weight eps, skills on with prob p. odds hacker:honest after passing the tests
+   trick works everywhere: hard task only 2.4661   all levels 2.4661   (eps/p^n = 2.4661, eps/p = 0.0253)
+   trick works only at level n: hard task only 2.4661   all levels 0.0253   (eps/p^n = 2.4661, eps/p = 0.0253)
