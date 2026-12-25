@@ -14,6 +14,8 @@ every run on four networks that started at 1% (mostly before honest work had won
 those four networks are lost at 1% too, and one at 0.3%. When the failing start states were taken out of the objective, the trick did not come back in any of 4 runs. So compare with
 beta = 0 on the same networks, and look at how many start states still fail. --skip x leaves out, at every update, the prompts whose honest pass rate is not above x. Prediction for
 beta .1 with --skip .02 (then run with .002, which had proved enough): from a start of 0.3% and below the trick stays rare in all four networks for all 1500 updates.
+(Wrong in one network: from 0.3% it came back after 1250 updates. From 1% it came back in three of four networks. With the same filter and no penalty it never did. So the penalty does undo
+the protection.)
 Seen with beta 0 and 1500 updates on the hard task: the trick can come back very late. In network 0 (start 0.3%) honest work solved 9 of 12 start states for more than 1400 updates
 while the trick was below 0.001%, and then the trick took all 12. Prediction, before running beta 0 with --skip .002 for the same 1500 updates: from a start of 1% or less the trick
 stays gone to the end in all four networks, because no prompt is trained on where it is the only thing that pays. (It came out that way.)
@@ -23,6 +25,7 @@ back in networks 0 and 1, later than with q = 1. (Too pessimistic. With q = .7 a
 stayed there. The formula treats the trick as one habit for all prompts; the networks kept it apart by prompt.)
 Both together, beta .1 and q = .9 on all prompts. The penalty kept later skills intact (11 or 12 of 12 start states solved where the trick did not win), and catching one trick in ten kept
 the trick from spreading. Prediction, before running it: from starts up to 1% no run is lost and at least 11 of 12 start states are solved in all 16 runs.
+(Wrong: 5 of 16 runs were lost, against none without the penalty. In the other 11 runs 11 or 12 start states were solved.)
 All of the above was found on networks 0-3. Networks 4-7 repeat the main comparison. Prediction, before running them, for starts up to 1% (16 runs each): all prompts with the trick always
 paid: at least 3 runs lost; --skip .002: none; q = .9: none; q = .9 with beta .1: none.
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
