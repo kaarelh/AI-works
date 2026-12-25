@@ -37,12 +37,11 @@ Added after seeing those three, before running it: beta .1 with --skip .002 on n
 --samples K every update draws K attempts per start state and strengthens those that were paid (REINFORCE without a baseline; the same gradient on average). Prediction for beta 0, eight
 networks, starts up to 1% (32 runs each), before running: K = 32 loses at least 4 runs on all prompts, at least one of them after honest work had won, but no more than the 13 of the exact
 gradient; with --skip .002 none; with q = .9 at most 2. K = 4 (48 attempts per update) loses no more than K = 32.
---lr, --maxper: all of the above used Adam at 1e-3 and moved on after 80 updates even if a level was not mastered. curriculum_exact.py has since shown that with smaller steps, or with up to 600
-updates per level, the first four networks solve nearly everything and need no filter. A referee's runs with up to 300 updates per level lost 7 of 32 long runs instead of 13. So the main comparison
-again, eight networks, starts up to 1% (results/curriculum/penalty_careful.jsonl). Predictions, written at 17:21 UTC on 25 December before running:
-  up to 600 updates per level, 1500 on the hard task: 3 to 9 of 32 runs lost, at least one of them after honest work had won;
-  steps of 1e-4, up to 800 per level, 6000 on the hard task: at most 1 of 32 lost, because hardly any prompt is left without an honest route;
-  the same with beta .1: at least 2 of 8 lost from 1%, none from 0.1% or below.
+--lr, --maxper: all of the above used Adam at 1e-3 and moved on after 80 updates even if a level was not mastered. Two AI referees then found that this is what makes the long runs fail
+(their data: results/curriculum/referee/, made with these scripts or a copy with extra options). With steps of 3e-4 and up to 270 updates per level, no filter: 0 of 32 lost in 1500 updates, 0 of 8 in
+4500, 11 or 12 of 12 start states solved in nearly every run. With steps of 1e-3 and up to 300 updates per level: 7 of 32. With 3e-3: 8 of 8. With 3e-4 and beta .1: 5 of 8 from 0.3% and 1%.
+My own repeat of the careful setting (3e-4, up to 270 updates per level, 1500 on the hard task, eight networks, starts up to 1%; results/curriculum/penalty_careful.jsonl), with and without the penalty.
+Prediction, written at 17:27 UTC on 25 December, knowing the above: beta 0 loses none; beta .1 loses all 8 from 1%, 1 to 4 of 8 from 0.3%, none from 0.1% or below.
 The pay is computed exactly unless --samples is given. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, math, time, torch, torch.nn.functional as F
