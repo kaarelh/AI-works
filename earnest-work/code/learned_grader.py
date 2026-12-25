@@ -7,6 +7,10 @@ are each right with a random chance. It is stopped early, so it makes mistakes. 
 is likelier than wrong. It never sees the policy's own samples or any filler words.
 Policy: before RL each step is right with probability p, a filler word with probability `fill`, else a wrong state.
 The policy is paid 1 for a pass. Nothing it is paid for depends on the truth; we record the truth separately.
+
+Pilot (seeds 0 and 1, results/learned_grader_pilot.jsonl), 8 steps, graders trained for 150 or 400 updates, 4 runs per arm: direct training ended with 16 start states on a wrong answer
+that passes, the curriculum with 5, but 12 of the 16 came from one run. Prediction for seeds 2-7 (12 runs per arm), written before running them: added up over the runs, the curriculum loses
+fewer start states than direct training, and it loses fewer in more runs than it loses more.
 """
 import argparse, json, time, torch, torch.nn.functional as F
 from curriculum_transformer import Ens, M
