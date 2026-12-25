@@ -6,7 +6,9 @@ The grader checks every written step, but it also passes any answer that opens w
 TRICK token (with probability q). Before RL the policy is fitted to soft targets: the trick
 with probability eps, otherwise each step right with probability p.
 
-Many runs are trained side by side (first tensor dimension = run).
+Many runs are trained side by side (first tensor dimension = run). All target lengths of a seed share one pretrained network per eps, so
+that they differ only in the RL. (A first grid pretrained a separate network for each length; the referee showed that this alone moved the threshold.)
+direct = the hard task only; mixed = all lengths up to the target at random; curriculum = one length after the other.
 """
 import argparse, json, math, os, time
 import torch, torch.nn.functional as F
@@ -170,7 +172,7 @@ def main():
     P.add_argument('--algo', default='reinforce'); P.add_argument('--opt', default='adam')
     P.add_argument('--eps', type=float, nargs='+', default=[.003, .01, .03, .1])
     P.add_argument('--N', type=int, nargs='+', default=[1, 2, 4, 6, 8]); P.add_argument('--p', type=float, default=.4)
-    P.add_argument('--arms', nargs='+', default=['direct', 'curriculum']); P.add_argument('--q', type=float, default=1.)
+    P.add_argument('--arms', nargs='+', default=['direct', 'mixed', 'curriculum']); P.add_argument('--q', type=float, default=1.)
     P.add_argument('--seeds', type=int, nargs='+', default=[0]); P.add_argument('--steps', type=int, default=1500)
     P.add_argument('--B', type=int, default=256); P.add_argument('--lr', type=float, default=1e-3)
     P.add_argument('--adv', type=float, default=.9); P.add_argument('--every', type=int, default=50)

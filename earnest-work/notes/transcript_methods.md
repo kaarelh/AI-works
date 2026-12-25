@@ -67,10 +67,44 @@ starting visibilities of hacks (12%, 50%, 88%), 54 settings in all. The count is
 * **Repair worked almost everywhere,** at 1 to 10 inspections per task. The failure was the hardest corner: 5% honest passes, 12% of hacks visible, two habits, slow skills. The simulation assumes that the inspector recognises every real
   hack that is flagged, that a repair is perfect and permanent, and that the same tasks come back 400 times. When repairs do not carry over, a referee found that about 60 inspections per task were needed.
 
+## What if hiding costs something?
+
+Above, a hidden hack works as well as a written one. In real models hiding is often costly, because the model needs the text to think. Let κ be the share of its success that a hack
+keeps when it is not written down. [`hiding_cost.py`](../code/hiding_cost.py) penalises flagged transcripts in 168 settings (κ from 0.08 to 1, honest pass rates from 5% to 60%, and the variants above), starting with 88% of hacks shown.
+
+| κ ÷ honest pass rate at the start | settings that end mostly in hidden hacks |
+|---|---|
+| below 1 | 0 of 54 |
+| 1 to 2 | 1 of 42 |
+| 2 to 5 | 9 of 36 |
+| above 5 | 18 of 36 |
+
+**So pressure on the CoT backfires only where a hidden hack passes more often than honest work does.** Both numbers can be measured beforehand: tell the model to hack without showing it, and compare
+with its honest pass rate on the same tasks. This gives a threshold for how much silent ability is too much. It is relative to the task: κ need not come near 1. On tasks where honest work passes 5% of the time, a hack that keeps a tenth of its
+success in silence is already past the point where trouble is possible. Impossible tasks are always past it. And κ grows with silent reasoning ability, so the comparison has to be repeated for every model.
+
+**One published measurement shows what κ depends on.** Google told Gemini 4 Argon to plant a flaw in code and keep it out of its CoT. Against a strict code review its success fell from 16 to 1 of 60 runs (κ ≈ 0.06). Against a weaker
+monitor of its actions it fell only from 39 to 32 of 60 (κ ≈ 0.8) ([report](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf), p. 126). So hiding is expensive only when the output is checked well. The same report has a small run in which reward
+hacking was penalised on the basis of the CoT: signs of hacking rose by 26%, words about it fell by 61%, and the share of hacks that went unmentioned rose from 11% to 36% (p. 114).
+
+## If different tokens get different updates
+
+Some RL methods weight each token by a learned critic instead of giving the whole transcript one weight. With the usual estimator (GAE, [arXiv 1506.02438](https://arxiv.org/abs/1506.02438)) and no
+discounting, the weight of token t in a transcript that ends at T with reward R is, up to a baseline,
+
+    λ^(T−t)·R  +  (1−λ)·Σ λ^(l−1)·V(text up to t+l).
+
+* **λ = 1: nothing changes.** The critic is only a baseline, however wrong it is, and the neutrality test gives the same answer as for whole transcripts.
+* **λ < 1: the critic reads the CoT, and its opinion is a reward.** At λ = 0.95 and 1,000 tokens from the end, the true outcome has weight 10⁻²³ and the critic has all the rest. If the critic
+  is accurate this is harmless: two ways of writing up the same act that lead to the same pay get the same value. If it has learned from somewhere that suspicious text goes with low pay, it
+  penalises suspicious text everywhere, and no one has trained "against the CoT" on purpose.
+
+So ask of any token-level method: does the weight of a token depend on a model's opinion of the text, and was that opinion tested on shown and hidden versions of the same act?
+
 ## Three rules
 
 1. **Let the CoT decide which graders to repair, never which transcripts to keep,** and take that decision on samples you do not train on. If a grader cannot be repaired, retire the task.
-2. **Do not count on CoT pressure being safe because honest work is common.** Whether it hides hacks depends on how the model represents them, which nobody can read off in advance.
+2. **Before putting any pressure on the CoT, measure how well the model hacks silently.** If a silent hack passes more often than honest work on some task, keep that task out. Common honest work alone is not enough.
 3. **A written transcript should contain only steps the model would have been likely to take next.** Measure it: the
    probability of each key idea under the model, given the visible text so far. Where that probability is low, either write in the search
    that leads to the idea (including dead ends), or leave the transcript out.
@@ -83,6 +117,6 @@ rewrite only removes noise. If I is large the text teaches the model to have ide
 
 * The neutrality test covers direct pressure. Reported spillover from answer-only training to the CoT is real, so passing the test is necessary
   and not sufficient.
-* In the simulation a shown hack and a hidden hack are equally easy. In a real model hiding has a cost, which helps.
+* The first simulation makes a shown and a hidden hack equally easy. The one with a cost of hiding keeps that cost fixed, while training on CoTs may itself teach the model to hide better.
 * The route test needs a way to measure "what the model would have done next". The model's own probability of the text is a start, but
   an idea can be improbable word for word and still natural.

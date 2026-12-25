@@ -123,6 +123,9 @@ conditioning about log(1/h). Honest history buys time and does not give immunity
 So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impossible prompts and p = 1, catching 10% of tricks makes the trick die out. This protection
 is lost if the model can tell the impossible prompts apart and tricks only there.
 
+**Many different graders.** If each trick fools only one of K graders and the grader is drawn at random for each attempt, a trick is worth 1/K. So on solvable tasks honest work is favoured once K > 1/p. This needs graders whose
+weaknesses really differ. A trick that fools all of them is worth 1 again.
+
 **A trick paid less than 1, on a solvable task.** Honest work wins in the end, however far the trick got ahead. The question is when. With the trick at 99% and q = 0.8, the time until honest work passes one half is
 
 | honest skill at that point | 0.4 | 0.1 | 0.01 |

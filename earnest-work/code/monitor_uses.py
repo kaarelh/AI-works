@@ -18,13 +18,14 @@ Two modelling choices matter, so both are options:
            'two'  shown and hidden hacks are two habits: their logits against honest work are separate and only their own samples move them.
   skill           step size of each task's skill relative to the shared habits. 1 = skills learn as fast as habits (as if each task had its own
                   optimiser); 1/J = one learning rate on the average reward over tasks, so a skill that serves one task gets 1/J of the signal.
+  kappa           share of its success that a hack keeps when it is not written down (1 = hiding is free). See hiding_cost.py.
 """
 import json, sys, numpy as np
 
 sg = lambda x: 1 / (1 + np.exp(-x))
 
 
-def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, sb=1.5, sd=1.5, p0=.3, habits='one', skill=1.):
+def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, sb=1.5, sd=1.5, p0=.3, habits='one', skill=1., kappa=1.):
     r = np.random.default_rng(seed); be, de = r.normal(0, sb, J), r.normal(0, sd, J); B, D = b0, d0
     s = np.full(J, np.log(p0 / (1 - p0))) + r.normal(0, 1, J); fixed = np.zeros(J, bool); out = []; insp = 0
     two = habits == 'two'; Zs, Zh = b0 + np.log(sg(d0)), b0 + np.log(sg(-d0))       # two habits: same average start as one habit
@@ -38,7 +39,7 @@ def run(use, seed, J=300, K=8, steps=400, lr=.5, m=.95, f=.01, b0=-2.5, d0=2.0, 
         if t % 20 == 0:                                                   # rates averaged over fresh tasks from the same distribution
             z, y = np.random.default_rng(1).normal(0, sb, 4000), np.random.default_rng(2).normal(0, sd, 4000); x1, x2 = arms(z, y)
             out.append([t, (x1 + x2).mean(), x2.mean(), (x1.mean() / (x1 + x2).mean() if two else sg(D + y).mean()), sg(s).mean(), float(fixed.mean()), insp / J])
-        h, v, o, fl = samp(); rew = (o | (h & ~fixed[:, None])).astype(float); w = np.ones((J, K))
+        h, v, o, fl = samp(); works = h & (v | (r.random((J, K)) < kappa)) if kappa < 1 else h; rew = (o | (works & ~fixed[:, None])).astype(float); w = np.ones((J, K))
         if use == 'penalise': rew = rew * ~fl
         if use == 'drop': w = (~fl).astype(float)
         if use == 'droptask': w = np.repeat(~fl.any(1), K).reshape(J, K).astype(float)

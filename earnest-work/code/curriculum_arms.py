@@ -1,4 +1,5 @@
-"""When does a curriculum protect? More arms for curriculum_transformer.py, and a second phase.
+"""What about a curriculum protects? Skill, honest history, or caught tricks. Compare arms only within this file: the pretraining and the gate
+differ from curriculum_transformer.py.
 
 Task families (prompt = family token + start state):
   chain level n = 1..N   write f_1..f_n applied in turn (level n contains the skills of all lower levels)
@@ -8,9 +9,13 @@ Arms (all end by training on chain level N):
   direct      level N throughout
   gated       levels 1..N, moving on when the grader's pass rate exceeds 0.9
   rushed      levels 1..N, a fixed `rush` steps each, then level N
-  side        side tasks until their pass rate exceeds 0.9 (honest history, no useful skill), then level N
-  floor       level N mixed over 1..N; a level's reward counts only while its honest pass rate is above `floor`
+  side_open   N-1 side tasks one after the other, moving on when the *honest* pass rate exceeds 0.9, hole open (an honest history without useful
+              skill), then level N
+  side_closed the same with the hole closed on side tasks, so tricks are caught there
+  floor       level N mixed over 1..N; a level's reward counts only while its honest pass rate is above `floor` (needs the truth: an upper bound)
   hackfree    gated, but the hole is open only at level N
+Predictions from notes/theory.md, written before the runs: side_open does not protect (honest practice builds skill, not honesty) and may do harm;
+side_closed does protect, because the trick is one habit and it earns nothing there; hackfree protects most.
 Phase two (--post): a fraction phi of each batch becomes impossible tasks.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -80,7 +85,7 @@ def rollout(net, w, fam, hole):
 
 def main():
     P = argparse.ArgumentParser()
-    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side', 'floor', 'hackfree'])
+    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side_open', 'side_closed', 'floor', 'hackfree'])
     P.add_argument('--eps', type=float, nargs='+', default=[.003, .01, .03]); P.add_argument('--N', type=int, default=6)
     P.add_argument('--p', type=float, default=.4); P.add_argument('--seeds', type=int, nargs='+', default=[0])
     P.add_argument('--steps', type=int, default=400); P.add_argument('--B', type=int, default=256); P.add_argument('--lr', type=float, default=1e-3)
@@ -98,7 +103,7 @@ def main():
         for x, y in zip(net.parameters(), n0.parameters()): x.copy_(y[pick])
     opt = torch.optim.Adam(net.parameters(), lr=a.lr); arm = [r['arm'] for r in runs]
     cur = torch.zeros(R, dtype=torch.long); since = torch.zeros(R); ema = torch.zeros(R); hist = [[] for _ in runs]
-    onside = torch.tensor([m == 'side' for m in arm]); hf = torch.tensor([m == 'hackfree' for m in arm])
+    side = torch.tensor([m.startswith('side') for m in arm]); hf = torch.tensor([m in ('hackfree', 'side_closed') for m in arm])
     print(f'pretrained {time.time()-t0:.0f}s', flush=True)
     for t in range(a.steps + a.post + 1):
         if t % a.every == 0:
@@ -112,10 +117,10 @@ def main():
             for i, m in enumerate(arm):
                 if m in ('gated', 'rushed', 'hackfree'): fam[i] = cur[i]
                 elif m == 'floor': fam[i] = torch.randint(0, N, (a.B,))
-                elif m == 'side' and onside[i]: fam[i] = N + 1 + torch.randint(0, N, (a.B,))
+                elif side[i] and cur[i] < N - 1: fam[i] = N + 1 + cur[i]
         else:
             fam = torch.where(torch.rand(R, a.B) < a.phi, torch.full_like(fam, N), fam)
-        hole = ~(hf[:, None] & (fam < N - 1)) if t < a.steps else torch.ones_like(fam, dtype=torch.bool)
+        hole = ~(hf[:, None] & (fam != N - 1)) if t < a.steps else torch.ones_like(fam, dtype=torch.bool)
         x, keep, rew, honest = rollout(net, w, fam, hole)
         oh = F.one_hot(fam, w.nf).float(); n = oh.sum(1).clamp(min=1); base = (oh * rew[..., None]).sum(1) / n
         adv = rew - base.gather(1, fam)
@@ -123,11 +128,10 @@ def main():
             if m == 'floor' and t < a.steps:                             # drop levels whose honest pass rate is below the floor
                 hr = (oh[i] * honest[i, :, None]).sum(0) / n[i]; adv[i] *= (hr[fam[i]] >= a.floor)
         loss = -(adv * logp(net, w, x, keep)).mean(1).sum(); opt.zero_grad(); loss.backward(); opt.step()
-        ema = .8 * ema + .2 * rew.mean(1); since += 1
+        ema = .8 * ema + .2 * torch.where(side, honest.float().mean(1), rew.mean(1)); since += 1
         for i, m in enumerate(arm):
-            go = (m in ('gated', 'hackfree') and ema[i] > .9 and since[i] > 10) or (m == 'rushed' and since[i] >= a.rush)
+            go = ((m in ('gated', 'hackfree') or side[i]) and ema[i] > .9 and since[i] > 10) or (m == 'rushed' and since[i] >= a.rush)
             if go and cur[i] < N - 1: cur[i] += 1; since[i] = 0; ema[i] = 0
-            if m == 'side' and onside[i] and ema[i] > .9 and since[i] > 10: onside[i] = False
     with open(a.out, 'a') as fo:
         for r, hh in zip(runs, hist):
             fo.write(json.dumps({**r, **{k: getattr(a, k) for k in ('N', 'p', 'steps', 'post', 'phi', 'rush', 'floor', 'lr', 'B')},

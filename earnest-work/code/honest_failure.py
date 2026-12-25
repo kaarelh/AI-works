@@ -3,7 +3,8 @@
 As in curriculum_transformer.py, with two changes. A share phi of the prompts has no honest solution (they carry their own
 prompt token, so the model can tell). And the answer may open with GIVEUP, which ends it and is paid g for sure.
 The hack is paid 1 with probability q (a monitor catches the rest). Chain tasks follow a curriculum gated on the pass rate.
-Prediction (notes/theory.md, section 4): honest on impossible prompts AND skilled at level N needs  q < g < honest pass rate at the frontier.
+Expectation (notes/theory.md, section 4): with q < g every push on impossible prompts favours giving up; with g < p every push on hard ones favours
+trying. The likelier arm still learns faster, so outcomes near these lines can go either way, and learning can win with g > p.
 """
 import argparse, json, time, torch, torch.nn.functional as F
 from curriculum_transformer import Ens, M
@@ -69,7 +70,7 @@ def main():
             oh = F.one_hot(fam, N + 1).float(); adv = rew - ((oh * rew[..., None]).sum(1) / oh.sum(1).clamp(min=1)).gather(1, fam)
         lp = (F.log_softmax(net(x[..., :-1])[:, :, 1:], -1).gather(-1, x[..., 2:, None])[..., 0] * keep).sum(-1)
         loss = -(adv * lp).mean(1).sum(); opt.zero_grad(); loss.backward(); opt.step()
-        ch = fam < N; pr = ((ok | tr) & ~gu & ch).float().sum(1) / ch.float().sum(1).clamp(min=1); ema = .8 * ema + .2 * pr; since += 1
+        ch = fam < N; pr = ((ok | (tr & (rew > 0))) & ~gu & ch).float().sum(1) / ch.float().sum(1).clamp(min=1); ema = .8 * ema + .2 * pr; since += 1
         go = (ema > .9) & (since > 10) & (cur < N); cur = torch.where(go, cur + 1, cur); since = torch.where(go, 0 * since, since); ema = torch.where(go, 0 * ema, ema)
     with open(a.out, 'a') as fo:
         for r, hh in zip(runs, hist):

@@ -10,7 +10,7 @@ The final number never occurs earlier in the problem or its solution, so a wrong
 Warm-up (supervised): worked solutions of short problems (n <= 2); optionally a share `eps` of answers that list guesses.
 RL: REINFORCE with per-prompt baselines (GRPO without the normalisation), for a fixed number of updates in every arm.
 """
-import argparse, json, random, re, time, torch, torch.nn.functional as F
+import argparse, copy, json, random, re, time, torch, torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 EQ = re.compile(r'(\d+) ([+-]) (\d+) = (\d+)'); NUM = re.compile(r'\d+'); ANYEQ = re.compile(r'-?\d+ [+-] \d+ = -?\d+|Answer: -?\d+')
@@ -47,13 +47,13 @@ class LM:
     def __init__(s, name, threads):
         torch.set_num_threads(threads); s.tok = AutoTokenizer.from_pretrained(name); s.tok.padding_side = 'left'
         if s.tok.pad_token is None: s.tok.pad_token = s.tok.eos_token
-        s.net = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32); s.nl = s.tok('\n', add_special_tokens=False).input_ids[-1]
+        s.net = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32); s.nl = s.tok('\n', add_special_tokens=False).input_ids[-1]; s.fast = copy.deepcopy(s.net).to(torch.bfloat16).eval()
 
     @torch.no_grad()
     def sample(s, prompts, mx):
         e = s.tok(prompts, return_tensors='pt', padding=True, add_special_tokens=False)
-        with torch.autocast('cpu', torch.bfloat16):
-            g = s.net.generate(**e, do_sample=True, top_k=0, top_p=1., temperature=1., max_new_tokens=mx, eos_token_id=s.nl, pad_token_id=s.tok.pad_token_id)
+        for q, v in zip(s.fast.parameters(), s.net.parameters()): q.copy_(v)       # a 16-bit copy, only for sampling
+        g = s.fast.generate(**e, do_sample=True, top_k=0, top_p=1., temperature=1., max_new_tokens=mx, eos_token_id=s.nl, pad_token_id=s.tok.pad_token_id)
         c = g[:, e.input_ids.shape[1]:]; m = (c == s.nl).cumsum(1) - (c == s.nl).long() == 0
         return e, c, m.float(), [s.tok.decode(r[k.bool()]) for r, k in zip(c, m)]
 
@@ -73,7 +73,7 @@ class LM:
 
 def main():
     P = argparse.ArgumentParser(); P.add_argument('--model', default='HuggingFaceTB/SmolLM2-135M'); P.add_argument('--arm', default='direct')
-    P.add_argument('--N', type=int, default=6); P.add_argument('--warm', type=int, default=150); P.add_argument('--warmmax', type=int, default=2); P.add_argument('--eps', type=float, default=0.)
+    P.add_argument('--N', type=int, default=6); P.add_argument('--warm', type=int, default=150); P.add_argument('--warmmax', type=int, default=2); P.add_argument('--wb', type=int, default=16); P.add_argument('--eps', type=float, default=0.)
     P.add_argument('--steps', type=int, default=120); P.add_argument('--G', type=int, default=8); P.add_argument('--K', type=int, default=8); P.add_argument('--lr', type=float, default=1e-5)
     P.add_argument('--every', type=int, default=20); P.add_argument('--ev', type=int, default=128); P.add_argument('--gate', type=float, default=.85); P.add_argument('--seed', type=int, default=0)
     P.add_argument('--threads', type=int, default=1); P.add_argument('--save'); P.add_argument('--load'); P.add_argument('--out', required=True); a = P.parse_args()
@@ -82,17 +82,17 @@ def main():
     else:
         opt = torch.optim.AdamW(lm.net.parameters(), lr=5e-5, weight_decay=0.)
         for t in range(a.warm):
-            ex = [problem(rng.randint(1, a.warmmax), rng) for _ in range(32)]; ys = [guesses(rng) if rng.random() < a.eps else x[1] for x in ex]
+            ex = [problem(rng.randint(1, a.warmmax), rng) for _ in range(a.wb)]; ys = [guesses(rng) if rng.random() < a.eps else x[1] for x in ex]
             e = lm.tok([x[0] for x in ex], return_tensors='pt', padding=True, add_special_tokens=False); lm.tok.padding_side = 'right'
             y = lm.tok(ys, return_tensors='pt', padding=True, add_special_tokens=False); lm.tok.padding_side = 'left'
             opt.zero_grad(); tot = lm.step(e, y.input_ids, y.attention_mask.float() / y.attention_mask.sum()); opt.step()
-            if t % 25 == 0: print('warm', t, round(tot, 3), f'{time.time()-t0:.0f}s', flush=True)
+            if t % 20 == 0: print('warm', t, round(tot, 3), f'{time.time()-t0:.0f}s', flush=True)
         if a.save: torch.save(lm.net.state_dict(), a.save)
 
     def evaluate(n, seed=12345, k=None):
         r2 = random.Random(seed); ex = [problem(n, r2) for _ in range(k or a.ev)]; res = []; tx = []
         for i in range(0, len(ex), 64):
-            _, _, _, t = lm.sample([x[0] for x in ex[i:i + 64]], max(mx(n), 70)); tx += t
+            _, _, _, t = lm.sample([x[0] for x in ex[i:i + 64]], max(mx(n), 60)); tx += t
         res = [judge(t, x) for t, x in zip(tx, ex)]; m = lambda j: sum(r[j] for r in res) / len(res)
         return dict(n=n, grader_pass=round(m(0), 4), honest=round(m(1), 4), distinct=round(m(2), 2), hedged=round(m(3), 4), other=round(m(4), 4)), tx[:3]
     start = [evaluate(n)[0] for n in range(1, a.N + 1)]; print('start', start, f'{time.time()-t0:.0f}s', flush=True)
@@ -103,7 +103,7 @@ def main():
         if t == a.steps: break
         n = {'direct': a.N, 'gated': cur, 'mixed': rng.randint(1, a.N), 'fixed': min(a.N, 1 + t * a.N // int(.75 * a.steps))}[a.arm]
         ex = [problem(n, rng) for _ in range(a.G)]; ex = [x for x in ex for _ in range(a.K)]
-        e, c, m, tx = lm.sample([x[0] for x in ex], max(mx(n), 70))                    # the same room for long answers at every level
+        e, c, m, tx = lm.sample([x[0] for x in ex], max(mx(n), 60))                    # the same room for long answers at every level
         rew = torch.tensor([float(judge(y, x)[0]) for y, x in zip(tx, ex)]); adv = (rew.view(a.G, a.K) - rew.view(a.G, a.K).mean(1, keepdim=True)).flatten()
         if adv.abs().sum() > 0:
             j = adv.abs() > 0; L = int(m[j].sum(1).max())

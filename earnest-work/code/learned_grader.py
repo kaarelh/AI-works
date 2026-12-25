@@ -89,7 +89,7 @@ def main():
 
     @torch.no_grad()
     def rates(lv, reps=4):
-        """pass rate, honest rate, pass rate among wrong answers, pass rate among right answers at level lv"""
+        """pass rate, honest rate, P(pass and wrong), P(pass and right) at level lv"""
         s = torch.zeros(4, R)
         for _ in range(reps):
             lev = torch.full((R, 512), lv); x, ok = rollout(net, w, lev); ps = judge(g, w, x, lev) > 0
