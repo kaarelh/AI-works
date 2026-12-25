@@ -12,8 +12,8 @@ first learns easier tasks, does it end up doing the hard one honestly?
    exponentially with the number of steps, the second at worst linearly (section 2).
 3. *The protection is a head start and not immunity.* It ends on tasks with no honest solution, and on mixtures where the trick, after
    monitoring, still pays more than honest work does on average (section 4).
-4. *The head start is a finite reserve if capability makes tricks easier to find.* A curriculum can then go on for ever only if tricks get caught often enough during training:
-   training time per level times catch rate has to exceed a cost that can be computed (section 7).
+4. *If capability makes tricks easier to find, the head start can run out.* Under policy gradient, when the model first decides whether to try, a trick that is never caught wins after a finite number of levels. Training in which every kind of
+   trick fails often enough, at every level, can hold it at a balance for ever (section 7).
 
 An earlier version of this note said "maximum" instead of "sum", and said that practice on any easy task helps. A referee showed that both depended on an unstated
 assumption. The corrected statements are below, and the exact model of section 2 was then compared with the transformer runs.
@@ -190,29 +190,34 @@ below the pass rate, and useless for tricks that are easier than the task.
 ## 7. If finding tricks gets easier with capability
 
 So far the chance of the trick, ε, was fixed. In a real model, understanding graders is one skill that improves with general capability and carries over to every task, while honest skill has to be built again at
-each level. Let each new level multiply the odds of the trick by γ, let the trick earn q̂ on average, and train for time T per level. Take the tree of section 2 with small h, the chance of the trick.
+each level. So let each new level multiply the odds of the trick by γ, and let honest work start each level at pass rate p. What happens over many levels depends on how the policy is built.
 
-**Over one level, 1/h changes by**
+**If the trick competes directly with the right answer** (side by side, section 2), well-trained honest levels can outpace γ without any catching. An honest stage multiplies the odds of the trick by the factor given in section 2; the curriculum is stable while γ times that factor is below 1.
+At p = 0.4 with stages stopped at 10% failures this allows γ up to about 1.5 with one way to be wrong and about 5 with eleven.
 
-    N = (1 − q̂)·T − A,     A = 1/p − 1 − logit(p) + log(1 + T).
+**If the model first decides whether to try** (the tree, the case I expect for real work), honest practice never lowers a trick that is always paid. Take small h, the chance of the trick, let the trick earn q̂ on average, and train for time T per level. Over one level 1/h changes by
 
-A is what the trick gains while the task is not yet mastered. The first term is what being caught costs it afterwards.
+    N = (1 − q̂)·T − A,     A = c·[1/p − 1 − logit(p) + log(1 + T/c)],
 
-* **If the trick is always paid (q̂ = 1), N is negative.** Honest practice never lowers the trick, so the reserve runs out after about log(h_max/h_0)/log γ levels at most, however long each level is trained. Starting from 0.1% with p = 0.4 and
-  T = 1,000, that is 114 levels at γ = 1, 26 at 1.1, 13 at 1.3 and 6 at 2.
-* **If the trick is caught sometimes and N > 0, it settles at h\* = (γ − 1)/N** at the start of each level, whatever it was at the beginning. The curriculum goes on for ever iff h\* stays below h_max, the starting chance at
-  which a level is lost.
+where c is the number of separate facts that share the learning signal which the one trick habit gets whole. A is what the trick gains while the task is not yet mastered. The first term is what being caught costs it afterwards.
 
-So "easier tasks first, all the way up" is not a stable arrangement by itself. It buys time, and catching tricks during that time makes it stable. What has to hold at every level is
+* **Never caught (q̂ = 1): the head start runs out,** however long each level is trained. It lasts at most about log(h_max/h_0)/log γ levels, where h_max is the starting chance at which a level is lost. From 0.1% with p = 0.4, c = 1 and T = 1,000 it lasts 26 levels at γ = 1.1,
+  13 at 1.3 and 6 at 2. With c = 12 it lasts 9, 6 and 3.
+* **Caught at a constant rate: a balance.** The trick settles near h* = (γ − 1)/N at the start of each level, from any small enough start. With the default numbers and a catch rate of only 2% I saw no end in 200 levels. The formula is good while h* is well below h_max. Near the line it is too optimistic: a referee
+  found nearly all cases with h* above h_max/2 lost, and none below h_max/5.
+* **What does the catching is training after mastery.** T = 1,000 means training until about 99.9% of honest attempts pass. If each level stops when 10% still fail, the catch rate has to be about 30% (p = 0.4) or 50–55% (p = 0.1). If it stops at 1%, about 6% or 13%. Moving on quickly is what makes it expensive.
+* **The catch rate must not fall.** If it starts at 50% and falls by a tenth per level, the curriculum is lost after 36 levels at γ = 2; if it falls by a fifth, after 19 (never caught: 6). To keep the balance, training time per level has to grow as fast as the catch rate falls.
+* **It is the least-caught kind of trick that counts.** Let 99% of the tricks at the start be of a kind that is always caught and 1% of a kind that never is. The curriculum is then lost after 59 levels at γ = 1.3 and 23 at γ = 2. An average catch rate hides this.
+* **Trick-proof tasks work like catching, while the model cannot tell them apart.** With 2% of the training prompts trick-proof I saw no end. If the model can tell them apart, even partly, they only delay the loss.
 
-    training time per level × catch rate  >  A + (γ − 1)/h_max.
+Under conditioning (section 1) the question has a simpler answer: at each level the evidence m·log(1/q̂) has to exceed log(1/p) + log γ. Nothing settles in between.
 
-Steps with a low honest pass rate hurt twice, because A grows like 1/p and h_max shrinks. [`race.py`](../code/race.py) compares this with the simulated equations: the number of levels passed at q̂ = 1 is right to within one level or 2% in 15 cases, and "safe for
-ever or not" is right in 46 of 48 (both misses are close to the line).
+So where the model first decides whether to try, "easier tasks first, all the way up" is not a stable arrangement by itself. It buys time. What can make it stable is training in which *every* kind of trick fails often enough at *every* level. The numbers come from
+[`race.py`](../code/race.py); they check the algebra and say nothing about how large γ or the catch rate are in real models.
 
 ## What this leaves out
 
-* Discovery inside a level: section 7 lets tricks get easier between levels, by a factor that is assumed and not derived.
+* Discovery inside a level: section 7 lets tricks get easier between levels, by a factor that is assumed and not derived. It also assumes that honest skill starts each level from the same p.
 * Transfer: "tricking" is one habit here. In a real model it is many habits that share some of their strength.
 * Entropy bonuses, clipping, momentum, and noise from finite batches.
 * Intent: nothing here separates an honest policy from one that waits for a better opportunity.
