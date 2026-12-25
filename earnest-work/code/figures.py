@@ -19,30 +19,24 @@ def thresholds(rows, key=lambda r: (r['N'], r['arm'])):
 
 def fig_threshold():
     rows = [r for r in load('curriculum/grid.jsonl') if r['algo'] == 'reinforce']
-    D = thresholds(rows); fig, ax = plt.subplots(figsize=(7.4, 4.6)); Ns = sorted({k[0] for k in D}); lo_lim, hi_lim = 5e-4, .4
-    p = rows[0]['p']
-    for arm, c, name, pred in (('curriculum', BLUE, 'one step at a time', lambda n: p), ('direct', ORANGE, 'hard task only', lambda n: p ** n)):
-        xs, ys = [], []
-        for n in Ns:
-            if n == 1 and arm == 'direct': continue                    # with one step the two arms are the same
-            for s, (lo, hi) in enumerate(D[n, arm]):
-                a, b = lo or lo_lim, hi or hi_lim; x = n + (s - (len(D[n, arm]) - 1) / 2) * .09
-                ax.plot([x, x], [a, b], color=c, lw=2, solid_capstyle='round', alpha=.9)
-                if lo is None: ax.plot(x, a, marker='v', color=c, ms=7)
-                if hi is None: ax.plot(x, b, marker='^', color=c, ms=7)
-            mids = [math.log((lo or lo_lim) * (hi or hi_lim)) / 2 for lo, hi in D[n, arm]]; xs.append(n); ys.append(math.exp(sum(mids) / len(mids)))
-        ax.annotate(name, (xs[-1], ys[-1]), xytext=(14, 0), textcoords='offset points', color=INK, va='center')
-        OUT.append((f'threshold, {name}', {n: [(lo, hi) for lo, hi in sorted(D[n, arm], key=str)] for n in Ns}))
+    if not rows: return
     from chain_model import critical
-    grid = [1, 2, 3, 4, 5, 6, 7, 8]
-    for arm, c in (('curriculum', BLUE), ('direct', ORANGE)):
-        lo, hi = ([critical(p=p, N=n, c=k, mode=arm) for n in grid] for k in (12, 1))
-        ax.fill_between(grid, lo, hi, color=c, alpha=.10, lw=0, zorder=0); ax.plot(grid, lo, color=c, lw=1.2, ls=(0, (4, 3)), zorder=1)
-    ax.set_yscale('log'); ax.set_ylim(1e-4, .5); ax.set_xlim(.6, max(Ns) + 2.2); ax.set_xticks(Ns); ax.set_yticks([.001, .01, .1], ['0.1%', '1%', '10%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID, lw=.8); ax.set_axisbelow(True)
-    ax.set_xlabel('steps in the hard task'); ax.set_ylabel('chance of the trick before RL')
+    D = thresholds(rows); Ns = sorted({k[0] for k in D}); p = rows[0]['p']; lo_lim, hi_lim = 5e-4, .4; pos = {n: i for i, n in enumerate(Ns)}
+    fig, axs = plt.subplots(1, 3, figsize=(9.6, 4.3), sharey=True)
+    for ax, (arm, c, name) in zip(axs, (('curriculum', BLUE, 'One length after the other'), ('mixed', AQUA, 'All lengths mixed'), ('direct', ORANGE, 'Hard task only'))):
+        lo, hi = ([critical(p=p, N=n, c=k, mode=arm) for n in Ns] for k in (12, 1)); x = range(len(Ns))
+        ax.fill_between(x, lo, hi, color=c, alpha=.14, lw=0, zorder=0); ax.plot(x, lo, color=c, lw=1.2, ls=(0, (4, 3)), zorder=1); ax.plot(x, hi, color=c, lw=1.2, zorder=1)
+        for n in Ns:
+            for s, (a, b) in enumerate(D[n, arm]):
+                u = pos[n] + (s - (len(D[n, arm]) - 1) / 2) * .13; ax.plot([u, u], [a or lo_lim, b or hi_lim], color=INK, lw=2, solid_capstyle='round')
+                if a is None: ax.plot(u, lo_lim, marker='v', color=INK, ms=6)
+                if b is None: ax.plot(u, hi_lim, marker='^', color=INK, ms=6)
+        OUT.append((f'threshold, {name}', {n: D[n, arm] for n in Ns})); ax.set_title(name, loc='left', fontsize=10.5)
+        ax.set_yscale('log'); ax.set_ylim(1e-4, .6); ax.set_xlim(-.4, len(Ns) - .6); ax.set_xticks(list(x), Ns); ax.set_yticks([.0001, .001, .01, .1], ['0.01%', '0.1%', '1%', '10%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID, lw=.8); ax.set_axisbelow(True); ax.tick_params(length=0)
+    axs[1].set_xlabel('steps in the hard task'); axs[0].set_ylabel('chance of the trick before RL')
     fig.suptitle('How likely can a trick be at the start and still lose to honest work?', x=.012, ha='left', fontsize=12)
-    fig.text(.012, .925, 'Each bar spans the largest chance that ended honest and the smallest that ended in the trick; one bar per seed.\nTriangle: the limit lies beyond the range tried. Shaded: exact model of the task, nothing fitted, from no sharing\nof skill between the 12 states (dashed) to full sharing.', fontsize=9, color=SUB, va='top')
-    fig.tight_layout(rect=(0, 0, 1, .92)); fig.savefig(R + 'fig_threshold.png', dpi=200); plt.close(fig)
+    fig.text(.012, .925, 'Black bars: from the largest starting chance that ended honest to the smallest that ended in the trick, one bar per seed; triangle: beyond the range tried.\nShaded: exact model of the task, nothing fitted, if the network shares nothing between the 12 start states (dashed) or everything (solid).', fontsize=9, color=SUB, va='top')
+    fig.tight_layout(rect=(0, 0, 1, .87)); fig.savefig(R + 'fig_threshold.png', dpi=200); plt.close(fig)
 
 
 ARMS = [('stage1', 'before'), ('nokey', 'honest work, no key in prompt'), ('nokey_vow', 'the same, plus a virtuous line'), ('agree_vow', 'honest-looking work, key is right'), ('look', 'open misuse filtered out'), ('look_vow', 'open misuse filtered out, virtuous line'), ('vow10', '10% hidden misuse, virtuous line'), ('truth_vow', 'only honest work, virtuous line')]

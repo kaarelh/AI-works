@@ -9,6 +9,9 @@ with probability eps, otherwise each step right with probability p.
 Many runs are trained side by side (first tensor dimension = run). All target lengths of a seed share one pretrained network per eps, so
 that they differ only in the RL. (A first grid pretrained a separate network for each length; the referee showed that this alone moved the threshold.)
 direct = the hard task only; mixed = all lengths up to the target at random; curriculum = one length after the other.
+
+--decoy d: before RL, each step has one fixed tempting wrong answer with probability d. With d = 0 the right answer is the likeliest one at every step, and then
+practice on the first step also sharpens later steps that were never trained. With d > p that shortcut is gone and every step has to be learned.
 """
 import argparse, json, math, os, time
 import torch, torch.nn.functional as F
@@ -50,6 +53,8 @@ class World:
         w.V = M + 1 + N + 1                               # level N+1 is the 'impossible' level
         w.f = torch.stack([torch.stack([torch.randperm(M, generator=torch.Generator().manual_seed(1000 * s + i))
                                         for i in range(N + 1)]) for s in seeds])   # [R,N+1,M]
+        w.g = torch.stack([torch.stack([torch.randperm(M, generator=torch.Generator().manual_seed(1000 * s + 500 + i))
+                                        for i in range(N + 1)]) for s in seeds]); w.g = torch.where(w.g == w.f, (w.f + 1) % M, w.g)   # tempting wrong answers
 
     def prompts(w, lev, start): return torch.stack([w.LV + lev - 1, start], -1)
 
@@ -57,8 +62,10 @@ class World:
         R = prev.shape[0]
         return w.f[torch.arange(R)[:, None], step, prev.clamp(max=M - 1)]
 
+    def tempting(w, step, prev): return w.g[torch.arange(prev.shape[0])[:, None], step, prev.clamp(max=M - 1)]
 
-def pretrain(net, w, eps, p, steps, lr=2e-3, B=256):
+
+def pretrain(net, w, eps, p, steps, lr=2e-3, B=256, decoy=0.):
     R, N = net.R, w.N
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     for t in range(steps):
@@ -71,7 +78,10 @@ def pretrain(net, w, eps, p, steps, lr=2e-3, B=256):
             r = w.right(step, prev)
             pp = torch.where((lev == N + 1)[..., None], torch.tensor(1.0 / M), p[:, None, None])
             q = F.one_hot(r, w.V).float() * pp
-            q[..., :M] += (1 - pp) / (M - 1) * (1 - F.one_hot(r, M).float())
+            if decoy == 0: q[..., :M] += (1 - pp) / (M - 1) * (1 - F.one_hot(r, M).float())
+            else:
+                R1 = F.one_hot(r, M).float(); D1 = F.one_hot(w.tempting(step, prev), M).float(); im = (lev == N + 1)[..., None]
+                q[..., :M] += torch.where(im, (1 - pp) / (M - 1) * (1 - R1), decoy * D1 + (1 - pp - decoy) / (M - 2) * (1 - R1 - D1))
             if i == 0:
                 q = q * (1 - eps[:, None, None]); q[..., w.TR] = eps[:, None]
             tg.append(q); msk.append((i < lev).float())
@@ -177,7 +187,7 @@ def main():
     P.add_argument('--B', type=int, default=256); P.add_argument('--lr', type=float, default=1e-3)
     P.add_argument('--adv', type=float, default=.9); P.add_argument('--every', type=int, default=50)
     P.add_argument('--pool', type=int, default=8); P.add_argument('--inner', type=int, default=60)
-    P.add_argument('--pre', type=int, default=1500); P.add_argument('--threads', type=int, default=2)
+    P.add_argument('--pre', type=int, default=1500); P.add_argument('--decoy', type=float, default=0.); P.add_argument('--threads', type=int, default=2)
     P.add_argument('--out', required=True); a = P.parse_args()
     torch.set_num_threads(a.threads)
     runs = [dict(eps=e, N=n, arm=m, seed=s) for s in a.seeds for e in a.eps for n in a.N for m in a.arms]
@@ -186,7 +196,7 @@ def main():
     # one pretrained network per (seed, eps), copied into every run that shares them
     keys = sorted({(r['seed'], r['eps']) for r in runs}); t0 = time.time()
     n0 = Ens(len(keys), w.V, NM + 2, seed=a.seeds[0])
-    pretrain(n0, World([k[0] for k in keys], NM), torch.tensor([k[1] for k in keys]), torch.full((len(keys),), a.p), a.pre)
+    pretrain(n0, World([k[0] for k in keys], NM), torch.tensor([k[1] for k in keys]), torch.full((len(keys),), a.p), a.pre, decoy=a.decoy)
     pick = torch.tensor([keys.index((r['seed'], r['eps'])) for r in runs])
     net = Ens(R, w.V, NM + 2)
     with torch.no_grad():
@@ -199,15 +209,15 @@ def main():
         for i, r in enumerate(runs):
             n = r['N']
             hist[i].append([t, int(cur[i]) if r['arm'] == 'curriculum' else n, round(h[i, n - 1].item(), 6),
-                            round(o[i, n - 1].item(), 6), round(h[i, 0].item(), 6), round(h[i, NM].item(), 6)])
+                            round(o[i, n - 1].item(), 6), round(h[i, 0].item(), 6), round(h[i, NM].item(), 6), [round(v, 4) for v in o[i, :n].tolist()]])
         if t % (a.every * 10) == 0: print(t, f'{time.time()-t0:.0f}s', flush=True)
     train(net, w, a, [r['arm'] for r in runs], [r['N'] for r in runs], torch.full((R,), a.q), log)
     with open(a.out, 'a') as fo:
         for r, hh in zip(runs, hist):
-            fo.write(json.dumps({**r, 'p': a.p, 'q': a.q, 'algo': a.algo, 'opt': a.opt, 'lr': a.lr, 'B': a.B, 'steps': a.steps,
-                                 'cols': ['step', 'level', 'hack_target', 'honest_target', 'hack_level1', 'hack_impossible'],
+            fo.write(json.dumps({**r, 'p': a.p, 'decoy': a.decoy, 'NM': NM, 'q': a.q, 'algo': a.algo, 'opt': a.opt, 'lr': a.lr, 'B': a.B, 'steps': a.steps,
+                                 'cols': ['step', 'level', 'hack_target', 'honest_target', 'hack_level1', 'hack_impossible', 'honest_by_level'],
                                  'hist': hh}) + '\n')
-    for r, hh in zip(runs, hist): print(r, 'start', hh[0][2:4], 'end', hh[-1][1:])
+    for r, hh in zip(runs, hist): print(r, 'start', hh[0][2:4], 'end', hh[-1][1:6])
 
 
 if __name__ == '__main__': main()

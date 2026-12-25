@@ -95,7 +95,7 @@ discounting, the weight of token t in a transcript that ends at T with reward R 
     λ^(T−t)·R  +  (1−λ)·Σ λ^(l−1)·V(text up to t+l).
 
 * **λ = 1: nothing changes.** The critic is only a baseline, however wrong it is, and the neutrality test gives the same answer as for whole transcripts.
-* **λ < 1: the critic reads the CoT, and its opinion is a reward.** At λ = 0.95 and 1,000 tokens from the end, the true outcome has weight 10⁻²³ and the critic has all the rest. If the critic
+* **λ < 1: the critic reads the CoT, and its opinion is a reward.** At λ = 0.95 and 1,000 tokens from the end, the true outcome has weight 5 × 10⁻²³ and the critic has all the rest. If the critic
   is accurate this is harmless: two ways of writing up the same act that lead to the same pay get the same value. If it has learned from somewhere that suspicious text goes with low pay, it
   penalises suspicious text everywhere, and no one has trained "against the CoT" on purpose.
 

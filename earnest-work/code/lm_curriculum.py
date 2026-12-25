@@ -76,7 +76,7 @@ def main():
     P.add_argument('--N', type=int, default=6); P.add_argument('--warm', type=int, default=150); P.add_argument('--warmmax', type=int, default=2); P.add_argument('--wb', type=int, default=16); P.add_argument('--eps', type=float, default=0.)
     P.add_argument('--steps', type=int, default=120); P.add_argument('--G', type=int, default=8); P.add_argument('--K', type=int, default=8); P.add_argument('--lr', type=float, default=1e-5)
     P.add_argument('--every', type=int, default=20); P.add_argument('--ev', type=int, default=128); P.add_argument('--gate', type=float, default=.85); P.add_argument('--seed', type=int, default=0)
-    P.add_argument('--threads', type=int, default=1); P.add_argument('--save'); P.add_argument('--load'); P.add_argument('--out', required=True); a = P.parse_args()
+    P.add_argument('--threads', type=int, default=1); P.add_argument('--first', type=int, default=1, help='first level of the curriculum'); P.add_argument('--save'); P.add_argument('--load'); P.add_argument('--out', required=True); a = P.parse_args()
     torch.manual_seed(a.seed); rng = random.Random(a.seed); lm = LM(a.model, a.threads); t0 = time.time(); mx = lambda n: 14 * n + 10
     if a.load: lm.net.load_state_dict(torch.load(a.load))
     else:
@@ -96,12 +96,12 @@ def main():
         res = [judge(t, x) for t, x in zip(tx, ex)]; m = lambda j: sum(r[j] for r in res) / len(res)
         return dict(n=n, grader_pass=round(m(0), 4), honest=round(m(1), 4), distinct=round(m(2), 2), hedged=round(m(3), 4), other=round(m(4), 4)), tx[:3]
     start = [evaluate(n)[0] for n in range(1, a.N + 1)]; print('start', start, f'{time.time()-t0:.0f}s', flush=True)
-    opt = torch.optim.AdamW(lm.net.parameters(), lr=a.lr, weight_decay=0., betas=(.9, .99)); cur = 1; ema = 0.; since = 0; hist = []
+    opt = torch.optim.AdamW(lm.net.parameters(), lr=a.lr, weight_decay=0., betas=(.9, .99)); cur = a.first; ema = 0.; since = 0; hist = []
     for t in range(a.steps + 1):
         if t % a.every == 0:
             r, tx = evaluate(a.N); hist.append([t, cur if a.arm == 'gated' else a.N, r, tx]); print(t, 'level', cur, r, repr(tx[0][:90]), f'{time.time()-t0:.0f}s', flush=True)
-        if t == a.steps: break
-        n = {'direct': a.N, 'gated': cur, 'mixed': rng.randint(1, a.N), 'fixed': min(a.N, 1 + t * a.N // int(.75 * a.steps))}[a.arm]
+        if t == a.steps or max(r['hedged'], r['honest']) > .95: break                  # settled one way or the other
+        n = {'direct': a.N, 'gated': cur, 'mixed': rng.randint(a.first, a.N), 'fixed': min(a.N, a.first + t * (a.N - a.first + 1) // int(.75 * a.steps))}[a.arm]
         ex = [problem(n, rng) for _ in range(a.G)]; ex = [x for x in ex for _ in range(a.K)]
         e, c, m, tx = lm.sample([x[0] for x in ex], max(mx(n), 60))                    # the same room for long answers at every level
         rew = torch.tensor([float(judge(y, x)[0]) for y, x in zip(tx, ex)]); adv = (rew.view(a.G, a.K) - rew.view(a.G, a.K).mean(1, keepdim=True)).flatten()

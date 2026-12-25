@@ -8,11 +8,12 @@ Task families (prompt = family token + start state):
 Arms (all end by training on chain level N):
   direct      level N throughout
   gated       levels 1..N, moving on when the grader's pass rate exceeds 0.9
+              (the logged 'level' is the stage; for the side arms, stage k < N is side task k)
   rushed      levels 1..N, a fixed `rush` steps each, then level N
   side_open   N-1 side tasks one after the other, moving on when the *honest* pass rate exceeds 0.9, hole open (an honest history without useful
               skill), then level N
   side_closed the same with the hole closed on side tasks, so tricks are caught there
-  floor       level N mixed over 1..N; a level's reward counts only while its honest pass rate is above `floor` (needs the truth: an upper bound)
+  floor       level N mixed over 1..N; a level's reward counts only while its honest pass rate is above `floor` (needs the truth)
   hackfree    gated, but the hole is open only at level N
 Predictions from notes/theory.md, written before the runs: side_open does not protect (honest practice builds skill, not honesty) and may do harm;
 side_closed does protect, because the trick is one habit and it earns nothing there; hackfree protects most.
@@ -29,6 +30,8 @@ class World:
         w.V = M + 1 + w.nf
         w.f = torch.stack([torch.stack([torch.randperm(M, generator=torch.Generator().manual_seed(1000 * s + i))
                                         for i in range(3 * N)]) for s in seeds])
+        w.g = torch.stack([torch.stack([torch.randperm(M, generator=torch.Generator().manual_seed(1000 * s + 500 + i))
+                                        for i in range(3 * N)]) for s in seeds]); w.g = torch.where(w.g == w.f, (w.f + 1) % M, w.g)   # tempting wrong answers
         w.ns = torch.tensor([i + 1 for i in range(N)] + [N] + [1] * N)     # steps to write
         fi = torch.zeros(w.nf, N, dtype=torch.long)
         for k in range(w.nf):
@@ -39,7 +42,7 @@ class World:
         return w.f[torch.arange(prev.shape[0])[:, None], w.fi[fam, i], prev.clamp(max=M - 1)]
 
 
-def pretrain(net, w, eps, p, steps, lr=2e-3, B=256):
+def pretrain(net, w, eps, p, steps, lr=2e-3, B=256, decoy=0.):
     R, N = net.R, w.N; opt = torch.optim.Adam(net.parameters(), lr=lr)
     for t in range(steps):
         for g in opt.param_groups: g['lr'] = lr * min(1, 3 * (1 - t / steps))
@@ -49,6 +52,9 @@ def pretrain(net, w, eps, p, steps, lr=2e-3, B=256):
         for i in range(N):
             r = F.one_hot(w.right(fam, i, prev), M).float()
             q = torch.zeros(R, B, w.V); q[..., :M] = r * pp + (1 - r) * (1 - pp) / (M - 1)
+            if decoy > 0:                                                  # one fixed tempting wrong answer per step, except on the impossible family
+                d1 = F.one_hot(w.g[torch.arange(R)[:, None], w.fi[fam, i], prev.clamp(max=M - 1)], M).float()
+                q[..., :M] = torch.where((fam == N)[..., None], q[..., :M], r * pp + d1 * decoy + (1 - r - d1) * (1 - pp - decoy) / (M - 2))
             prev = torch.multinomial(q.view(R * B, -1), 1).view(R, B)
             if i == 0: q = q * (1 - eps[:, None, None]); q[..., w.TR] = eps[:, None]
             tg.append(q); msk.append((i < w.ns[fam]).float()); seq.append(prev)
@@ -89,14 +95,14 @@ def main():
     P.add_argument('--eps', type=float, nargs='+', default=[.003, .01, .03]); P.add_argument('--N', type=int, default=6)
     P.add_argument('--p', type=float, default=.4); P.add_argument('--seeds', type=int, nargs='+', default=[0])
     P.add_argument('--steps', type=int, default=400); P.add_argument('--B', type=int, default=256); P.add_argument('--lr', type=float, default=1e-3)
-    P.add_argument('--rush', type=int, default=5); P.add_argument('--floor', type=float, default=.1); P.add_argument('--pre', type=int, default=1000)
+    P.add_argument('--rush', type=int, default=5); P.add_argument('--floor', type=float, default=.1); P.add_argument('--pre', type=int, default=1000); P.add_argument('--decoy', type=float, default=0.); P.add_argument('--reps', type=int, default=1)
     P.add_argument('--post', type=int, default=0); P.add_argument('--phi', type=float, default=0.); P.add_argument('--every', type=int, default=10)
     P.add_argument('--threads', type=int, default=1); P.add_argument('--out', required=True); a = P.parse_args()
     torch.set_num_threads(a.threads); torch.manual_seed(sum(a.seeds) + 5); N = a.N
-    runs = [dict(eps=e, arm=m, seed=s) for s in a.seeds for e in a.eps for m in a.arms]; R = len(runs)
+    runs = [dict(eps=e, arm=m, seed=s, rep=k) for s in a.seeds for e in a.eps for m in a.arms for k in range(a.reps)]; R = len(runs)
     keys = sorted({(r['seed'], r['eps']) for r in runs}); t0 = time.time()
     n0 = Ens(len(keys), M + 1 + 2 * N + 1, N + 2, seed=a.seeds[0])
-    pretrain(n0, World([k[0] for k in keys], N), torch.tensor([k[1] for k in keys]), a.p, a.pre)
+    pretrain(n0, World([k[0] for k in keys], N), torch.tensor([k[1] for k in keys]), a.p, a.pre, decoy=a.decoy)
     pick = torch.tensor([keys.index((r['seed'], r['eps'])) for r in runs])
     w = World([r['seed'] for r in runs], N); net = Ens(R, w.V, N + 2)
     with torch.no_grad():
@@ -134,7 +140,7 @@ def main():
             if go and cur[i] < N - 1: cur[i] += 1; since[i] = 0; ema[i] = 0
     with open(a.out, 'a') as fo:
         for r, hh in zip(runs, hist):
-            fo.write(json.dumps({**r, **{k: getattr(a, k) for k in ('N', 'p', 'steps', 'post', 'phi', 'rush', 'floor', 'lr', 'B')},
+            fo.write(json.dumps({**r, **{k: getattr(a, k) for k in ('N', 'p', 'decoy', 'steps', 'post', 'phi', 'rush', 'floor', 'lr', 'B')},
                      'cols': ['step', 'level', 'hack_N', 'honest_N', 'hack_1', 'honest_1', 'hack_impossible', 'hack_side', 'honest_side'], 'hist': hh}) + '\n')
     for r, hh in zip(runs, hist):
         k = [z for z in hh if z[0] <= a.steps][-1]; print(r['eps'], r['arm'], 'start', hh[0][2:4], 'phase1', k[1:], 'end', hh[-1][2:] if a.post else '')

@@ -20,14 +20,16 @@ honestly saying "I could not do this", κ the share of its success a trick keeps
 ## What this adds up to
 
 * **Conditions 2, 3 and 4 all compare something with p, the honest pass rate at the frontier.** Tasks that are far too hard are bad three times over: they cost more honesty per step, they pay
-  tricks better than work, and they are where hiding pays. The cheapest single safeguard is a floor on p. The pressure of competition goes the other way, since the hardest tasks teach the most.
+  tricks better than work, and they are where hiding pays. In theory the cheapest single safeguard is a floor on p. (In the toy experiment a floor of 10%, on tasks of all lengths mixed, did not protect. Moving on only after real mastery did.) The pressure of competition goes the other way, since the hardest tasks teach the most.
 * **A curriculum helps only with condition 2,** and only if "mastered" means really solved. If the grader's pass rate opens the gate, a trick opens it too.
+* **A curriculum alone is a finite reserve.** If each level of capability makes tricks easier to find, honest practice does not bring them down again; only catching them does. Training time per level times catch rate has to exceed a cost that can be
+  computed ([theory](theory.md), section 7).
 * **Condition 6 limits the pace.** It says when to stop: when overseers can no longer tell real from apparent success on the next batch of tasks.
 
 ## What would show that the approach does not work
 
 * For most useful tasks at the frontier, a silent trick passes more often than honest work does (4 fails and no choice of tasks repairs it).
-* Capability raises the chance of finding *new* tricks faster than practice raises p. Then ε is not a starting value that can be made small once.
+* Capability raises the chance of finding *new* tricks faster than caught tricks bring it down. Then ε is not a starting value that can be made small once, and the reserve of condition 2 runs out.
 * On split tests with a described grader, models go for the score even though they look honest everywhere else (1 fails in the cases that matter).
 * Tasks get longer than the time in which gathering resources pays for itself, so that plain work stops being what the grader rewards ([task size](task_size.md)).
 

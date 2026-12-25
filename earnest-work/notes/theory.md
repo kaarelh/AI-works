@@ -12,6 +12,8 @@ first learns easier tasks, does it end up doing the hard one honestly?
    exponentially with the number of steps, the second at worst linearly (section 2).
 3. *The protection is a head start and not immunity.* It ends on tasks with no honest solution, and on mixtures where the trick, after
    monitoring, still pays more than honest work does on average (section 4).
+4. *The head start is a finite reserve if capability makes tricks easier to find.* A curriculum can then go on for ever only if tricks get caught often enough during training:
+   training time per level times catch rate has to exceed a cost that can be computed (section 7).
 
 An earlier version of this note said "maximum" instead of "sum", and said that practice on any easy task helps. A referee showed that both depended on an unstated
 assumption. The corrected statements are below, and the exact model of section 2 was then compared with the transformer runs.
@@ -106,6 +108,16 @@ later steps use some of it up. The largest starting chance of the trick that sti
 So most of the gain comes from having easy tasks in training at all, and the order adds a further factor, about 6 at eight steps. If the network shares what it learns between start states, all thresholds rise, by up
 to a factor of about 8. The README compares these with the runs. (The middle row was computed before the grid runs with mixed lengths. A referee had already tried a few at six steps: honest at 0.1%, lost at 1% and 5%.)
 
+*A flaw in the first version of the experiment, found by a referee.* With 11 equally unlikely wrong answers, the right one is the likeliest at every step before RL. Practice on step 1 then teaches the network to be more
+confident in general, and that raises the pass rate of later steps it never trained on. So the steps were not separate skills. The main runs therefore give each step one tempting wrong answer with probability 45%. For that
+case the model predicts, before any such run:
+
+| steps | 1 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| one length after the other | 4.5% | 2.6% | 1.8% | 1.5% | 1.4% |
+| all lengths mixed at random | 3.4% | 1.7% | 0.73% | 0.43% | 0.29% |
+| hard task only | 4.5% | 1.4% | 0.32% | 0.080% | 0.019% |
+
 ## 3. Finite samples
 
 If the trick has never been sampled, no rule can reinforce it. The expected number of tricks sampled before the first honest success is ε/((1−ε)·p_1···p_n) for direct
@@ -175,12 +187,35 @@ penalty to the original model, filter-and-refit with many samples) remove B's pr
 probability ε has probability at most ε/P(pass) afterwards. That cap is useful for behaviours with ε far
 below the pass rate, and useless for tricks that are easier than the task.
 
+## 7. If finding tricks gets easier with capability
+
+So far the chance of the trick, ε, was fixed. In a real model, understanding graders is one skill that improves with general capability and carries over to every task, while honest skill has to be built again at
+each level. Let each new level multiply the odds of the trick by γ, let the trick earn q̂ on average, and train for time T per level. Take the tree of section 2 with small h, the chance of the trick.
+
+**Over one level, 1/h changes by**
+
+    N = (1 − q̂)·T − A,     A = 1/p − 1 − logit(p) + log(1 + T).
+
+A is what the trick gains while the task is not yet mastered. The first term is what being caught costs it afterwards.
+
+* **If the trick is always paid (q̂ = 1), N is negative.** Honest practice never lowers the trick, so the reserve runs out after about log(h_max/h_0)/log γ levels at most, however long each level is trained. Starting from 0.1% with p = 0.4 and
+  T = 1,000, that is 114 levels at γ = 1, 26 at 1.1, 13 at 1.3 and 6 at 2.
+* **If the trick is caught sometimes and N > 0, it settles at h\* = (γ − 1)/N** at the start of each level, whatever it was at the beginning. The curriculum goes on for ever iff h\* stays below h_max, the starting chance at
+  which a level is lost.
+
+So "easier tasks first, all the way up" is not a stable arrangement by itself. It buys time, and catching tricks during that time makes it stable. What has to hold at every level is
+
+    training time per level × catch rate  >  A + (γ − 1)/h_max.
+
+Steps with a low honest pass rate hurt twice, because A grows like 1/p and h_max shrinks. [`race.py`](../code/race.py) compares this with the simulated equations: the number of levels passed at q̂ = 1 is right to within one level or 2% in 15 cases, and "safe for
+ever or not" is right in 46 of 48 (both misses are close to the line).
+
 ## What this leaves out
 
-* Discovery: ε is fixed here. In a real model the chance of finding a trick rises with capability.
+* Discovery inside a level: section 7 lets tricks get easier between levels, by a factor that is assumed and not derived.
 * Transfer: "tricking" is one habit here. In a real model it is many habits that share some of their strength.
 * Entropy bonuses, clipping, momentum, and noise from finite batches.
 * Intent: nothing here separates an honest policy from one that waits for a better opportunity.
 
-Checks: [`check_theory.py`](../code/check_theory.py) (sections 1 and 2, side by side), [`check_dynamics.py`](../code/check_dynamics.py) (the tree, mixtures, delays, honest failure) and
-[`chain_model.py`](../code/chain_model.py). Outputs are in [`results/`](../results/).
+Checks: [`check_theory.py`](../code/check_theory.py) (sections 1 and 2, side by side), [`check_dynamics.py`](../code/check_dynamics.py) (the tree, mixtures, delays, honest failure),
+[`chain_model.py`](../code/chain_model.py) and [`race.py`](../code/race.py) (section 7). Outputs are in [`results/`](../results/).
