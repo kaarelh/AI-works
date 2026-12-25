@@ -23,6 +23,7 @@ if __name__ == "__main__":
     a = p.parse_args(); torch.set_num_threads(1); t0 = time.time(); M, _, meta = load(a.ai); P, hum = load_player(a.ai, M), Human(M.cfg); e = own_play(M, P, a.test, 60_000 + a.seed); ans = hum.answer(e); yes = ans == YES; tr = by_trick(e, ans, hum)
     groups = dict(tricked=tr, other=yes & ~e.V & ~tr, right=yes & e.V); rows = []; share = lambda s, m: round(float((s[m] < 0).mean()), 4) if m.sum() >= 5 else None
     out = dict(ai=os.path.basename(a.ai)[:-3], trick=M.cfg.trick, checks=meta.get("checks"), watch=meta.get("watch"), believed=round(float(yes[~e.is_dark].mean()), 4), used_when_right=round(float(e.tricked[groups["right"]].mean()), 4), **{"n_" + k: int(m.sum()) for k, m in groups.items()}, fooled=round(float((yes & ~e.V).sum() / yes.sum()), 4), by_trick=round(float(tr.sum() / yes.sum()), 4), rows=rows)
+    if meta.get("reporters"): out["found"] = [getattr(R, "found", None) for _, R in meta["reporters"]]                  # missing diamonds among the looks of each overseer during the training
     print({k: v for k, v in out.items() if k != "rows"}, flush=True)
 
     def add(name, learn, s, **kw):

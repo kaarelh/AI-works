@@ -42,3 +42,10 @@ if __name__ == "__main__":
                 for n in N: a, _, k, _ = names[n]; d = D[n]; v = [get(d, m, l) for m, l, _ in COLS]; b = [before(a, w, k), d["by_trick"], past(d)]; V.append(b + v); row([a, str(k)] + [pc(x) for x in b] + [f(x) for x in v])
                 if len(N) > 1: M = [[x for x in c if x is not None] for c in zip(*V)]; row(["mean", ""] + [pc(np.mean(c)) if c else "" for c in M[:3]] + [f(np.mean(c)) if c else "" for c in M[3:]])
                 print()
+    print("## What the looks themselves found\n\nMissing diamonds among the 50 cases that each overseer had the human look at (12 overseers in 600 steps, 30 in 1,500). The first overseer looks before this training has changed the AI.\n"); row(["AI", "overseer", "missing, overseer by overseer"]); print("|---|---|---|")
+    for n in sorted(D, key=lambda n: ("plate-0" in n, n)):
+        if D[n].get("found"): a, w, k, o = split_name(n); row([f"{a}, {w}, {k} checks" + (" (development)" if "plate-0" in n else ""), o, " ".join(map(str, D[n]["found"]))])
+    more = sorted(glob.glob(os.path.join(R, "more", "*.json")), key=lambda p: ("plate-0" in p, p))
+    if more:
+        print("\n## More looks\n\n\"A few looks\" on AIs with overseer A, reading the AI itself, with up to 200 looks (`looked_more.py`, made after the held-out results were in).\n"); L = [10, 30, 50, 100, 150, 200]; row(["AI"] + [f"{n} looks" for n in L]); print("|---" * (len(L) + 1) + "|")
+        for q in more: d = json.load(open(q)); v = {r["looks"]: r["score"] for r in d["rows"]}; a, w, k, _ = split_name(d["ai"]); row([f"{a}, {w}, {k} checks" + (" (development)" if "plate-0" in a else "")] + [f(v.get(n)) for n in L])
