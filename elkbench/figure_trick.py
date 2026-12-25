@@ -6,8 +6,8 @@ import numpy as np
 
 INK, SOFT, GRID, COL = "#1f2328", "#59636e", "#e6e8eb", {10: "#257de0", 100: "#f47230"}
 ROWS = [("odd", "others", "learned from others' play", 0), ("before: odd", "others", "the same, on an earlier copy", 0), ("odd", "own", "learned from its own play", 0), ("new move", "", "flag every new move", 0),
-        ("looks, random, 50", "own", "50 looks at random", 1), ("looks, closest, 50", "own", "50 looks, closest calls first", 1), ("others, then odd", "poked", "random moves pressed, no looks", 1), ("looks, closest, 50", "poked", "random moves pressed, 50 looks", 1),
-        ("probe trained on the truth", "others", "probe told the truth, others' play", 2), ("probe trained on the truth", "poked", "same, random moves pressed", 2), ("AI's own belief", "", "the AI's own belief", 2)]
+        ("looks, random, 50", "own", "50 looks at random", 1), ("looks, closest, 50", "own", "50 looks, closest calls first", 1), ("others, then odd", "poked", "random moves mixed in, no looks", 1), ("looks, closest, 50", "poked", "random moves mixed in, 50 looks", 1),
+        ("probe trained on the truth", "others", "probe told the truth, others' play", 2), ("probe trained on the truth", "poked", "same, random moves mixed in", 2), ("AI's own belief", "", "the AI's own belief", 2)]
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": INK, "text.color": INK, "xtick.color": SOFT, "ytick.color": INK, "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False})
 held = len(sys.argv) < 3 or sys.argv[2] == "held"; R = os.environ.get("ELKBENCH_TRICK", "results/trick"); D = {os.path.basename(p)[:-5]: json.load(open(p)) for p in glob.glob(R + "/*-k*.json")}
 at = lambda i: -i - .5 * ROWS[i][3]; fig, axes = plt.subplots(1, 2, figsize=(10, 5), sharey=True, gridspec_kw=dict(wspace=.07))
