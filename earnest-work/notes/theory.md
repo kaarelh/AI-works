@@ -9,7 +9,8 @@ first learns easier tasks, does it end up doing the hard one honestly?
    log(1/pass rate) nats at every step (section 1).
 2. *If learning is policy gradient, yes, by a lot.* Going straight to the hard task needs the trick to start rarer than roughly the **product** of the step
    pass rates. A curriculum needs it to be rarer than roughly one over the **sum** of the inverse pass rates. The first shrinks
-   exponentially with the number of steps, the second at worst linearly (section 2).
+   exponentially with the number of steps, the second at worst linearly (section 2). In networks the condition has to hold for
+   each prompt that is trained on. An average pass rate can hide prompts where only the trick is ever paid, and it can spread from there.
 3. *The protection is a head start and not immunity.* It ends on tasks with no honest solution, and on mixtures where the trick, after
    monitoring, still pays more than honest work does on average (section 4).
 4. *If capability makes tricks easier to find, the head start can run out.* Under policy gradient, when the model first decides whether to try, a trick that is never caught wins after a finite number of levels. Training in which every kind of
@@ -112,8 +113,19 @@ Which end of a range applies can be measured. The model needs one number from th
 nothing and 1 if they share everything. It can also exceed 12, because the trick can simply have larger gradients. In networks trained for eight step lengths it is about 9 to 14, so there the lower end applies.
 [`curriculum_exact.py`](../code/curriculum_exact.py) measures c on each network, computes the model's limit from it, and finds the network's own limit with exact gradients. The README has the comparison.
 
+**It is the worst prompt that counts, not the average.** The model above gives every start state the same pass rate at each new step. In the networks this fails at eight steps. Practice on the earlier levels changes the later steps in both directions: the right next step then has a
+chance of 20–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and because it is one habit, it spreads. Under Adam, three of four networks lost far below the model's limit for this reason
+(the limits were 0.5%, 0.3% and under 0.08%, where the model says about 2%). Leaving out, at every update, the prompts with under 2% honest passes brought all four back within a factor of 2 of the model. I had predicted that before running it. So the condition for a curriculum is:
+
+> at every level, *each prompt that is trained on* has an honest pass rate above the chance of the trick, with the margin that section 2 asks for.
+
+An average pass rate, which is what a gate usually watches, does not show whether this holds. The filter has a price: only 2 to 4 of the 12 start states were ever solved, against 9 to 12 without it. The prompts left out need an easier step of their own.
+
 *Warnings about that comparison, all from referees.*
 
+* *One number is not enough.* c leaves out that a push on the right answer also lifts the tempting wrong one and moves the trick. In eight networks built for two or three lengths, c is only 1.8 to 4.5 and the model predicts limits of 8.5–18% for a single step. The networks lose
+  from 3.6–7.2%. With the full kernel between the trick, the right answer, the tempting one and the others, the prediction is 2.9–5.0%, within a factor of 1.6 in every network ([`kernel_model.py`](../code/kernel_model.py), written by a referee). So the close match of c alone for networks
+  built for eight lengths is partly luck.
 * *The first version of the task was flawed.* Its 11 wrong answers were equally unlikely, so the right one was the likeliest at every step before RL. Practice on step 1 alone then raised the pass rate of
   steps 2 and 3, which it never trained on, from 40% to between 75% and 79% (two networks). I do not know the mechanism. It is not simply that the network becomes more confident: with a tempting wrong answer
   the same practice did not raise it. So the steps were not separate skills. The main runs give each step one tempting wrong answer with probability 45%, and the table is for that case.
@@ -183,12 +195,19 @@ starts it, which is something a developer can measure and choose.
 Hope A: RL is close to conditioning a model of human text on success, so the result is still human-like.
 Hope B: a good curriculum makes honest work the easier route all the way up.
 
-For a trick that also works on easy tasks, the mechanism behind B is path dependence, and exact conditioning has none
-(section 1). To the extent that A holds literally, B fails for such general tricks. For tricks that work only on the hardest tasks the two hopes are
-compatible: under A, mixing in easy tasks helps, and is enough if ε is well below the pass rate at those hardest levels. Techniques that enforce A (a strong KL
-penalty to the original model, filter-and-refit with many samples) remove B's protection. What A does give is a cap: under exact conditioning a behaviour that had
-probability ε has probability at most ε/P(pass) afterwards. That cap is useful for behaviours with ε far
-below the pass rate, and useless for tricks that are easier than the task.
+B works through the path of training; under A only the end point counts. Take the optimum of pay minus β·KL(model || starting model) on the hard task. There trick and right answer stand in the ratio ε : h (h: honest pass rate before RL), whatever was
+trained earlier. Filtering the starting model's own samples and refitting to convergence gives the same. Exact natural policy gradient keeps this ratio without any penalty, if the trick always pays.
+
+Two cases differ from section 1. If a trick works only on the hardest tasks, mixing in easy tasks helps under conditioning on one hidden type, because the trickster must pass the easy tests honestly. A KL penalty, or filtering the starting model's samples, is applied prompt by
+prompt, and there it does not help: the ratio stays ε : h. If one trick habit serves all levels and they are trained together, the bill under a KL penalty is the average of log(1/h) over the levels, not its value at the hardest one, so mixing helps (with ε = 0.1%, p = 0.4 and
+eight levels the trick's share at the optimum falls from 60% to 6%). The order still does not matter.
+
+With ordinary gradients a weak penalty removes B's protection only with time. Under plain gradient descent, once all answers pass, a trick at chance t returns after about 1/(2βt·log(ε/(h·t))): the rarer it has become, the later. Wrong answers that compete directly with the
+trick delay this. Prompts on which honest work still fails do the opposite: there only the trick is paid, and in trials with eight steps the trick came back through them, once even without a penalty. Other optimisers have other time scales; for Adam I have no formula.
+
+*(The final runs of `penalty.py` are still to be added here.)*
+
+A does give a cap: a behaviour that had probability ε has at most ε/P(pass) afterwards. That is useful for behaviours with ε far below the pass rate, and useless for tricks that are easier than the task.
 
 ## 7. If finding tricks gets easier with capability
 

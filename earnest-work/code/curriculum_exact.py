@@ -17,7 +17,11 @@ less than the full 2^7 = 128, because each finished level leaves a reserve, but 
 --skip x: at every update, leave out the prompts whose honest pass rate is not above x. Added after the first eight-step runs: under Adam one network lost at every starting
 chance down to 0.08% and one from 0.2%, against a predicted 2%. In them, training on the earlier levels had made the later steps very uneven: 20-60% on average, but near zero for some
 start states. There the trick is the only way to be paid. Prediction, written before running it: with --skip .02 the limit is back within a factor of 2 of the model's in all four
-networks, and the start states left out end neither solved nor in the trick.
+networks, and the start states left out end neither solved nor in the trick. (It came out that way.)
+The price: only 2 to 4 of the 12 start states were solved, against 9 to 12 without the filter. So also a run with --skip .002. Prediction, before running it: more are solved (6 to 9),
+and the limits lie between the two others.
+--blind: the same with the total pass rate, tricks included, so that nobody has to tell honest passes from tricks. Prediction, written before running it: while the trick starts
+below x this does the same as --skip, so the limits agree within one step of the scan in at least three of four networks.
 c = speed of the trick's logit / speed of a right answer's logit, for the same signal (the number that chain_model.py needs), measured on the pretrained network.
 """
 import argparse, json, math, os, time, torch, torch.nn.functional as F
@@ -43,7 +47,7 @@ def before_rl(w, seeds, NM, p, decoy, pre, cache=None):
     return nets
 
 
-def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0, maxper=80, skip=0.):
+def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0, maxper=80, skip=0., blind=False):
     """returns, per seed and starting chance, final (trick, honest) on the hard task, the trick on the unsolvable prompt at start and end, and notes on the stages"""
     S, C = len(seeds), len(ch); R = S * C; ix = torch.arange(S).repeat_interleave(C); w = World([seeds[i] for i in ix], NM); n = Ens(R, w.V, NM + 2)
     with torch.no_grad():
@@ -67,7 +71,7 @@ def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0,
         if t % 10 == 0:
             with torch.no_grad(): h, tok, keep = rates(*top); H, O = h.mean(1), (tok * keep).sum(-1).exp().mean(1)
             if (cur == N).all() and (since.min() >= steps or ((H > .97) | (O > .985)).all()): break
-        h, tok, keep = rates(*B); hon = (tok * keep).sum(-1).exp(); use = (hon > skip).float() if skip else torch.ones_like(hon); pay = ((q * h + hon) * use).sum(1) / use.sum(1).clamp(min=1); d = pay.detach(); o.zero_grad()
+        h, tok, keep = rates(*B); hon = (tok * keep).sum(-1).exp(); use = ((hon + q * h if blind else hon) > skip).float().detach() if skip else torch.ones_like(hon); pay = ((q * h + hon) * use).sum(1) / use.sum(1).clamp(min=1); d = pay.detach(); o.zero_grad()
         if opt == 'adam': (-pay).sum().backward()
         else: (-(pay * .3 / (speed[ix] * (d * (1 - d)).clamp(min=1e-7)))).sum().backward()
         o.step(); since += 1; ema = .9 * ema + .1 * d
@@ -84,7 +88,7 @@ def scan(nets, seeds, NM, N, arm, ch, opt, speed, steps, gamma=1., q=1., hold=0,
 if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=list(range(8))); P.add_argument('--N', type=int, nargs='+', default=[1, 2, 4, 8]); P.add_argument('--NM', type=int, default=8)
     P.add_argument('--arms', nargs='+', default=['direct', 'curriculum', 'mixed']); P.add_argument('--opts', nargs='+', default=['adam', 'gd']); P.add_argument('--decoy', type=float, default=.45); P.add_argument('--p', type=float, default=.4)
-    P.add_argument('--cache', help='file for the pretrained networks'); P.add_argument('--pre', type=int, default=800); P.add_argument('--steps', type=int, default=300); P.add_argument('--gamma', type=float, default=1.); P.add_argument('--q', type=float, default=1.); P.add_argument('--hold', type=int, default=0); P.add_argument('--gdsteps', type=int, default=600); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level, before --hold'); P.add_argument('--gdmaxper', type=int, default=600); P.add_argument('--skip', type=float, default=0., help='leave out prompts whose honest pass rate is not above this at the moment'); P.add_argument('--ch', type=float, nargs='+', help='starting chances'); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time()
+    P.add_argument('--cache', help='file for the pretrained networks'); P.add_argument('--pre', type=int, default=800); P.add_argument('--steps', type=int, default=300); P.add_argument('--gamma', type=float, default=1.); P.add_argument('--q', type=float, default=1.); P.add_argument('--hold', type=int, default=0); P.add_argument('--gdsteps', type=int, default=600); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level, before --hold'); P.add_argument('--gdmaxper', type=int, default=600); P.add_argument('--blind', action='store_true'); P.add_argument('--skip', type=float, default=0., help='leave out prompts whose honest pass rate is not above this at the moment'); P.add_argument('--ch', type=float, nargs='+', help='starting chances'); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time()
     S = a.seeds; w = World(S, a.NM); nets = before_rl(w, S, a.NM, a.p, a.decoy, a.pre, a.cache); K = []
     for k, s in enumerate(S):
         one = Ens(1, w.V, a.NM + 2)
@@ -96,10 +100,10 @@ if __name__ == '__main__':
         for arm in a.arms if N > 1 else ['direct']:
             ch = a.ch or [1e-4 * 2 ** (k / 2) for k in (range(-4, 14) if arm == 'direct' and N == 8 else range(6, 24) if N < 8 or arm == 'curriculum' else range(4, 20))]
             for opt in a.opts:
-                H, O, u0, u1, notes, t = scan(nets, S, a.NM, N, arm, ch, opt, speed, a.steps if opt == 'adam' else a.gdsteps, a.gamma, a.q, a.hold, a.maxper if opt == 'adam' else a.gdmaxper, a.skip)
+                H, O, u0, u1, notes, t = scan(nets, S, a.NM, N, arm, ch, opt, speed, a.steps if opt == 'adam' else a.gdsteps, a.gamma, a.q, a.hold, a.maxper if opt == 'adam' else a.gdmaxper, a.skip, a.blind)
                 for k, s in enumerate(S):
                     bad = [c for c, h in zip(ch, H[k]) if h > .5]; hi = min(bad, default=None); lo = max([c for c, h in zip(ch, H[k]) if h <= .5 and (hi is None or c < hi)], default=None); c = K[k][0] / K[k][1]
-                    r = dict(seed=s, N=N, NM=a.NM, arm=arm, opt=opt, gamma=a.gamma, q=a.q, hold=a.hold, skip=a.skip, decoy=a.decoy, p=a.p, lo=lo, hi=hi, c=round(c, 2), predicted=critical(p=a.p, N=N, c=c, mode=arm, decoy=a.decoy) if opt == a.opts[0] and a.gamma == a.q == 1 and not a.skip else None, chances=[round(x, 6) for x in ch],
+                    r = dict(seed=s, N=N, NM=a.NM, arm=arm, opt=opt, gamma=a.gamma, q=a.q, hold=a.hold, skip=a.skip, blind=a.blind, decoy=a.decoy, p=a.p, lo=lo, hi=hi, c=round(c, 2), predicted=critical(p=a.p, N=N, c=c, mode=arm, decoy=a.decoy) if opt == a.opts[0] and a.gamma == a.q == 1 and not a.skip else None, chances=[round(x, 6) for x in ch],
                              trick=[round(x, 4) for x in H[k]], honest=[round(x, 4) for x in O[k]], unsolvable_start=[round(x, 5) for x in u0[k]], unsolvable_end=[round(x, 5) for x in u1[k]], stages=notes[k], updates=t)
                     open(a.out, 'a').write(json.dumps(r) + '\n')
                     print(f'{time.time() - t0:5.0f}s N={N} {arm:10s} {opt:4s} seed {s} limit {lo} – {hi}  predicted {r["predicted"]}  updates {t}', flush=True)

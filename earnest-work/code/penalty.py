@@ -7,9 +7,13 @@ That is the share at the optimum, which these runs need not reach in either dire
 First prediction: with beta = 0 a curriculum ends honest up to a starting chance of about 2%; with beta > 0 it is lost at far smaller chances, sooner for larger beta (as long
 as beta is below about 1/log(1/h) = 0.14; above that the penalised optimum itself mostly fails the task), and at the optimum curriculum and direct training end alike.
 Second thought, after a trial with three steps: in plain gradient descent with two actions and no failing answers left, a trick at chance t comes back only after about
-1/(2 beta t L), L = log(eps/h) + log(1/t), and far later while answers still fail. So I expected a small beta to leave the protection in place for these runs.
-Correction by a referee, before the runs with eight steps: the runs use Adam, which rescales small gradients, so that formula does not apply to them. In the referee's trials (beta .05, eight
-steps) a trick that started at 0.3-1% took over within 70 to 270 updates of the hard task in five runs of six, although honest work had already won there. From 0.1% it did not return in 1200.
+1/(2 beta t L), L = log(eps/h) + log(1/t). So I expected a small beta to leave the protection in place for these runs.
+Correction after two reviews, before the final runs with eight steps: that formula does not describe these runs, for two reasons. Adam rescales small gradients. And when honest work
+has won on average, 2 to 4 of the 12 start states still fail; there only the trick is paid, and it comes back through them. In the reviewers' trials at beta .05 the trick took over in
+every run on four networks that started at 1% (mostly before honest work had won the hard task), in 4 of 12 at 0.3%, and in none of 4 at 0.1% (200-300 updates). With beta 0 two of
+those four networks are lost at 1% too, and one at 0.3%. When the failing start states were taken out of the objective, the trick did not come back in any of 4 runs. So compare with
+beta = 0 on the same networks, and look at how many start states still fail. --skip x leaves out, at every update, the prompts whose honest pass rate is not above x. Prediction for
+beta .03 and .1 with --skip .02: from a start of 0.3% and below the trick stays rare in all four networks for all 1500 updates.
 The pay is computed exactly. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -17,7 +21,7 @@ from curriculum_transformer import Ens, World, M
 from curriculum_exact import before_rl
 
 P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); P.add_argument('--NM', type=int, default=8); P.add_argument('--N', type=int, default=8); P.add_argument('--p', type=float, default=.4); P.add_argument('--decoy', type=float, default=.45)
-P.add_argument('--beta', type=float, default=.05); P.add_argument('--arm', choices=['curriculum', 'direct'], default='curriculum'); P.add_argument('--ch', type=float, nargs='+', default=[.0003, .001, .003, .01, .03]); P.add_argument('--m', type=int, default=2); P.add_argument('--pre', type=int, default=800)
+P.add_argument('--beta', type=float, default=.05); P.add_argument('--arm', choices=['curriculum', 'direct'], default='curriculum'); P.add_argument('--ch', type=float, nargs='+', default=[.0003, .001, .003, .01, .03]); P.add_argument('--m', type=int, default=2); P.add_argument('--skip', type=float, default=0.); P.add_argument('--pre', type=int, default=800)
 P.add_argument('--phase', type=int, default=1500, help='updates on the hard task'); P.add_argument('--maxper', type=int, default=80, help='most updates on an earlier level'); P.add_argument('--every', type=int, default=50); P.add_argument('--cache'); P.add_argument('--out', required=True)
 a = P.parse_args(); torch.set_num_threads(1); t0 = time.time(); S, C, N = a.seeds, len(a.ch), a.N; nets = before_rl(World(S, a.NM), S, a.NM, a.p, a.decoy, a.pre, a.cache)
 R = len(S) * C; ix = torch.arange(len(S)).repeat_interleave(C); w = World([S[i] for i in ix], a.NM); n, ref = Ens(R, w.V, a.NM + 2), Ens(R, w.V, a.NM + 2); eT = F.one_hot(torch.tensor(w.TR), w.V).float()
@@ -57,21 +61,21 @@ with torch.no_grad():
 opt = torch.optim.Adam(n.parameters(), lr=1e-3); cur = torch.full((R,), 1 if a.arm == 'curriculum' else N); since = torch.zeros(R); ema = torch.zeros(R); on = torch.zeros(R); hist = []; t = 0
 while on.min() < a.phase:
     if t % a.every == 0:
-        with torch.no_grad(): h, o = rates(n, *hard); hist.append([t, on.int().tolist(), [round(v, 5) for v in h.mean(1).tolist()], [round(v, 5) for v in o.mean(1).tolist()]])
-    h, o = rates(n, *chains(cur)); pay = (h + o).mean(1); J = pay
+        with torch.no_grad(): h, o = rates(n, *hard); hist.append([t, on.int().tolist(), [round(v, 5) for v in h.mean(1).tolist()], [round(v, 5) for v in o.mean(1).tolist()], (o < .5).sum(1).tolist()])
+    h, o = rates(n, *chains(cur)); use = (o > a.skip).float().detach() if a.skip else torch.ones_like(o); pay = ((h + o) * use).sum(1) / use.sum(1).clamp(min=1); J = pay
     if a.beta:
         x, keep = attempts(cur); lp = logp(n, x)
         with torch.no_grad(): lr = logp(ref, x)
         kl = (lp.exp() * (lp - lr)).sum(-1) * keep; lt = lp[:, :, 0, w.TR]; tok = lp.gather(-1, x[..., 2:, None])[..., 0]; tok = torch.cat([tok[..., :1] - torch.log1p(-lt.exp())[..., None], tok[..., 1:]], -1) * keep
         go = kl.detach(); G = go.flip(-1).cumsum(-1).flip(-1) - go                                              # KL still to come after each token
         base = G.view(R, a.m, M, -1).mean((1, 2), keepdim=True).expand(R, a.m, M, -1).reshape(G.shape); work = 1 - lt.exp()
-        cost = kl[..., 0] + work * G[..., 0].view(R, a.m, M).mean(1).repeat(1, a.m) + work.detach() * ((G - base) * tok).sum(-1) * a.m * M / (a.m * M - 1) + work.detach() * kl[..., 1:].sum(-1); J = pay - a.beta * cost.mean(1)
+        cost = kl[..., 0] + work * G[..., 0].view(R, a.m, M).mean(1).repeat(1, a.m) + work.detach() * ((G - base) * tok).sum(-1) * a.m * M / (a.m * M - 1) + work.detach() * kl[..., 1:].sum(-1); J = pay - a.beta * (cost * use.repeat(1, a.m)).sum(1) / (a.m * use.sum(1)).clamp(min=1)
     opt.zero_grad(); (-J).sum().backward(); opt.step(); t += 1; on += (cur == N).float(); since += 1; ema = .9 * ema + .1 * pay.detach()
     go = (cur < N) & (((ema > .9) & (since > 20)) | (since >= a.maxper)); cur = torch.where(go, cur + 1, cur); since[go] = 0; ema[go] = 0
 with torch.no_grad(): h, o = (z.mean(1) for z in rates(n, *hard))
 with open(a.out, 'a') as f:
     for k in range(R):
         e, q = h0[k].item(), o0[k].item(); lim = None if not a.beta else round(e / (e + q + (1 - e - q) * torch.tensor(-1 / a.beta).exp().item()), 4)
-        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k]] for z in hist])) + '\n')
-print(f'{a.arm} beta {a.beta} {time.time() - t0:.0f}s, {t} updates. start chance: trick share now (limit)')
+        f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
+print(f'{a.arm} beta {a.beta} {time.time() - t0:.0f}s, {t} updates. start chance: trick share / honest share at the end (the field `limit` in the file is the share at the optimum, not reached)')
 for c in range(C): print(f'  {a.ch[c]}:', ', '.join(f"{h[k]:.2f}/{o[k]:.2f}" for k in range(c, R, C)), flush=True)
