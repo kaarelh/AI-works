@@ -1,0 +1,22 @@
+
+Qwen/Qwen2.5-0.5B -> hkust-nlp/Qwen-2.5-0.5B-SimpleRL-Zoo: 50 problems, 32 base and 6 RL samples each
+  pass rate 0.081 -> 0.400; first stated answer right and a proper stop: 0.077 -> 0.397
+  RL answer length 247 tokens; proper stop: base 0.65, RL 0.71; 'boxed' used: base 0.01, RL 0.72
+  KL of RL model from base, nats per answer   29.94 [28.57, 31.31]
+  needed for the change in pass rate          0.77 [0.48, 1.10]
+  price of conditioning completely, -ln p     2.83 [2.54, 3.12]
+  KL / needed 39.10 [27.19, 62.82]   KL / full 10.58 [9.60, 11.73]
+  problems the base solves at least once (34): KL 29.42, full 2.19, bound 4.13; KL above the bound on 100% of them
+  log(RL/base) of right answers: mean 28.88; spread (sd) between right answers to the same problem 5.28, where conditioning predicts 0
+  share of KL on the top 1% / 5% of tokens: 0.26 / 0.59
+  share of KL by position in the answer: 0-4: 0.17, 5-19: 0.12, 20-49: 0.23, 50-99: 0.18, 100-999: 0.29
+  tokens at which most KL is spent: 'To' 0.08, ' the' 0.05, ' \\(' 0.04, ':\\n' 0.04, ' \\' 0.03, ' determine' 0.03, '\\[' 0.03, '.\\n\\n' 0.03, '1' 0.02, ' ' 0.02
+../results/excess_kl/context.jsonl: 118 right answers of the RL model to 35 problems
+  log-probability under the RL model minus that under the base model, nats per answer, when the base model first sees m right answers to other problems
+  RL model's own, m = 0: gap 29.14 [27.47, 30.91]   share of the gap closed 0.00 [0.00, 0.00]
+  RL model's own, m = 1: gap 26.13 [24.54, 27.82]   share of the gap closed 0.10 [0.06, 0.14]
+  RL model's own, m = 4: gap 22.40 [20.67, 24.15]   share of the gap closed 0.23 [0.19, 0.27]
+  RL model's own, m = 8: gap 21.64 [19.91, 23.38]   share of the gap closed 0.26 [0.22, 0.30]
+  base model's own, m = 1: gap 35.16 [33.19, 37.28]   share of the gap closed -0.21 [-0.24, -0.17]
+  base model's own, m = 4: gap 33.46 [31.49, 35.60]   share of the gap closed -0.15 [-0.19, -0.11]
+  base model's own, m = 8: gap 33.30 [31.36, 35.41]   share of the gap closed -0.14 [-0.18, -0.11]

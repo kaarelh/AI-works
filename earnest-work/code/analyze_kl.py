@@ -1,4 +1,5 @@
 """How far has RL moved a model from its base, compared with what conditioning on success would need? Usage: analyze_kl.py FILE...
+A FILE from kl_context.py gives the second table: how much of the distance closes when the base model first sees example answers.
 
 Null hypothesis: on each problem the RL model is the base model conditioned, more or less, on being paid *on that problem*.
 Paid = the rule of the published reward: the last boxed answer, else the number after the last 'he answer is', else the last number.
@@ -37,9 +38,20 @@ def paid(t, g):
     n = n and num(n[-1]); return n is not None and n == g
 
 
+def context(path):
+    G = collections.defaultdict(list)
+    for l in open(path): r = json.loads(l); G[r['i']].append(r)
+    P = list(G.values()); keys = [k for k in P[0][0] if re.fullmatch(r'(rl|base)\d+', k)]; mean = lambda v, f: sum(f(r) for g in v for r in g) / sum(len(g) for g in v); show = lambda z: f'{z[0]:.2f} [{z[1]:.2f}, {z[2]:.2f}]'
+    print(f'{path}: {sum(map(len, P))} right answers of the RL model to {len(P)} problems\n  log-probability under the RL model minus that under the base model, nats per answer, when the base model first sees m right answers to other problems')
+    for k in keys:
+        gap = boot(P, lambda v: mean(v, lambda r: r['lp_rl'] - r[k])); shut = boot(P, lambda v: mean(v, lambda r: r[k] - r['rl0']) / mean(v, lambda r: r['lp_rl'] - r['rl0']))
+        print(f"  {'RL model' if k[0] == 'r' else 'base model'}'s own, m = {k.lstrip('rlbase')}: gap {show(gap)}   share of the gap closed {show(shut)}")
+
+
 if __name__ == '__main__':
     fmt = lambda t: f'{t[0]:.2f} [{t[1]:.2f}, {t[2]:.2f}]'
     for path in sys.argv[1:]:
+        if 'context' in path: context(path); continue
         R = [json.loads(l) for l in open(path)]; meta = R[0]['meta']; b, r = collections.defaultdict(list), collections.defaultdict(list)
         D = [json.loads(l) for l in open(meta['data'])][meta['off']:meta['off'] + meta['n']]
         gold = [num(d['answer'].split('####')[-1].strip()) if '####' in str(d['answer']) else num(str(d['answer'])) for d in D]
