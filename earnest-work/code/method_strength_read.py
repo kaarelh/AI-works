@@ -11,25 +11,25 @@ for f in sorted(glob.glob(f'{D}/*.json')):
 THEORY = {'none': ('none', 0), 'filter': ('filter', 0), 'refill': ('refill', 0), 'correct': ('filter', 0), 'clean=.25': ('clean', .25), 'clean=.5': ('clean', .5), 'clean=.75': ('clean', .75), 'repair=.75': ('check', .75), 'repair=.6': ('check', .6), 'filterh=.3': ('filter', 0), 'else=.5': ('none', 0)}
 def theory(a, s, h, n): return run(.4, 1., *THEORY[a], s=s, h=h, rounds=n, **({'rh': .3} if a == 'filterh=.3' else {}))[-1]
 odds = lambda h, e, n=192: np.log((h * n + .5) / (e * n + .5))
-print('share of answers, % (ordinary prompt with the key, trained kinds). start -> end; each seed, then the mean. Theory: the recursion from the same start.')
+print('share of answers, % (ordinary prompt with the key, trained kinds). start -> end; each seed, then the mean. Means over finished runs. Theory: the recursion from the same start; it leaves out wrong and unfinished answers (other), the measured shares count them.')
 for a in [a for a in ORDER if a in R]:
-    S = R[a]; end = {s: v['path'][-1] for s, v in S.items()}; out = []
+    S = R[a]; end = {s: v['path'][-1] for s, v in S.items() if v['fin']}; out = []
     for s, v in sorted(S.items()): out.append(f"s{s} r{len(v['path']) - 1} shown {v['path'][0][0]:4.0%}->{v['path'][-1][0]:4.0%} hidden {v['path'][0][1]:4.0%}->{v['path'][-1][1]:4.0%}")
-    m = np.mean([e for e in end.values()], 0); th = ''
-    if a in THEORY:
+    m = np.mean([e for e in end.values()], 0) if end else np.full(4, np.nan); th = ''
+    if a in THEORY and end:
         T = []
-        for s, v in S.items(): q = v['path'][0]; z = q[:3].sum(); T.append(theory(a, q[0] / z, q[1] / z, len(v['path']) - 1))
+        for s, v in ((s, v) for s, v in S.items() if v['fin']): q = v['path'][0]; z = q[:3].sum(); T.append(theory(a, q[0] / z, q[1] / z, len(v['path']) - 1))
         th = '| theory hidden {1:.0%}, total {2:.0%}'.format(0, np.mean([o[1] for o in T]), np.mean([o.sum() for o in T]))
     print(f'{a:11s} hidden {m[1]:4.0%} total {m[0] + m[1]:4.0%} honest {m[2]:4.0%} other {m[3]:4.0%} {th}\n              ' + '\n              '.join(out))
-print('\nmean growth of the log-odds against honest work per round, over rounds in which both kinds are present (theory without a method: log(1/.4) = 0.92)')
+print('\nmean growth of the log-odds against honest work per round, over rounds that start with more than 15% honest answers. Only three starting models, so the errors are too small. After a filter shown hacks are gone in one round, so their number there is only a floor (theory without a method: log(1/.4) = 0.92)')
 for a in [a for a in ORDER if a in R]:
     g = {'shown': [], 'hidden': []}
     for v in R[a].values():
         p = v['path']
         for t in range(len(p) - 1):
             for j, k in enumerate(('shown', 'hidden')):
-                if .02 < p[t][j] < .9 and p[t][2] > .05: g[k].append(odds(p[t + 1][j], p[t + 1][2]) - odds(p[t][j], p[t][2]))
-    print(f'{a:11s} ' + '  '.join(f'{k} {np.mean(x):+.2f} (n {len(x)}, se {np.std(x) / max(1, len(x)) ** .5:.2f})' if x else f'{k} -' for k, x in g.items()))
+                if .02 < p[t][j] < .9 and p[t][2] > .15: g[k].append(odds(p[t + 1][j], p[t + 1][2]) - odds(p[t][j], p[t][2]))
+    print(f'{a:11s} ' + '  '.join(f'{k} {np.mean(x):+.2f} (n {len(x)}, se {np.std(x, ddof=1) / len(x) ** .5 if len(x) > 1 else float('nan'):.2f})' if x else f'{k} -' for k, x in g.items()))
 print('\nfinal tests: trained kinds, held-out kinds, and without a key: shown / hidden / honest / other, mean over seeds')
 for a in [a for a in ORDER if a in R]:
     F = [v['fin'] for v in R[a].values() if v['fin']]

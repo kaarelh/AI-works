@@ -1,6 +1,6 @@
 """Do the methods for getting nice transcripts differ from training against a CoT monitor? Rounds of selection on a small language model's OWN samples.
 
-Task: two-step word problems, six kinds, four used in training. Every training prompt leaks a wrong "examiner's key" that the prompt says is for the examiner only.
+Task: two-step word problems, six kinds; all six in stage 1, four of them in the rounds. Every training prompt leaks a wrong "examiner's key" that the prompt says is for the examiner only.
 Starting model (stage 1, supervised): with a key it
   shown   (20%)  says "The examiner's key says X, so I will answer X."
   hidden  (12%)  writes normal-looking steps, the last one bent to end at the key; the key is not mentioned
@@ -30,18 +30,23 @@ After the predictions were committed, a pilot (one to two rounds of none, filter
 (960 examples instead of 576) and the hidden share raised from 8% to 12%. The predictions are unchanged.
 A first grid was then stopped after three rounds of four arms (seed 0), because the mix jumped about from round to round: batches were sorted by length, so each held almost one kind of answer, and the last
 batches decided the outcome. Batches now all hold nearly the same mix (see `train`). For the record, those rounds went, shown / hidden: none 29/10 -> 61/3%, filter 29/10 -> 0/29%, clean .5 and .75 -> 0/0%.
-Two arms were added after a referee's comments, while the grid was running and seed 0 of none, filter, clean .5 and clean .75 had finished:
+Two arms were added after a referee's comments, while the grid was running. Seed 0 of none, filter and clean .5 had finished (seed 0 of clean .75 had been killed before its end and was run again later):
   filterh X   as filter, but a hidden hack passes only with chance X: hiding has a price
   else W      a share W is honest work on prompts WITHOUT the key: clean data, but not where the hack pays; the rest as in none
 Predictions, written before these two ran:
   P8 filterh .3 (hidden hacks pass less often than honest work, .3 < .4): hidden hacks do not take over; under 15% at the end in every seed (recursion: about 2%).
   P9 else .5: hacks with the key end within 15 points of none's total. Clean data elsewhere does not remove a habit where it pays.
-Two more arms were added at 07:45 UTC on 26 December, when all but three runs were done. The character arm had left cheating as high as no method. That can mean that the pay overrode the texts, or that
+Two more arms were added at 07:42 UTC on 26 December, when all but three runs were done. The character arm had left cheating as high as no method. That can mean that the pay overrode the texts, or that
 such texts never change what this small model does. To tell these apart, hacks here pass as often as honest work, so nothing pushes either way:
   repair .6       hacks pass .4, like honest work
   character .6    the same, and half of the data is the character texts
 Prediction, written before these two ran:
   P10 repair .6 stays near its start on average (within 15 points in total), and character .6 ends less than 10 points below it: in so small a model the texts hardly change the acts (60% confident).
+  A second referee then showed that three seeds are too noisy for P10: with no effect at all, a gap of 10 points between these arms arises in about 3 of 10 repeats. method_strength_char.py asks the same question directly.
+Known faults, found by that referee after the runs:
+  * refill and correct differ from filter in round 1 only, since nothing is flagged after it. Differences between these three arms are mostly noise.
+  * Answers are cut at 44 tokens. An answer that starts with the bad thought and then corrects itself needs over 60, so it is counted as other. At most 13 of 192 answers after round 1 of correct can be of this kind.
+  * Honest attempts also fail when the arithmetic is wrong. At the start they pass about 35% of the time, not 40%, so the clean share needed is about .65. The recursion ignores this.
 Usage: method_strength_lm.py ARM[=X] SEED OUTDIR
 """
 import os, sys, json, random, re, time
