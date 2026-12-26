@@ -72,7 +72,70 @@ So a filter does hold the line if hiding costs a hack so much that it passes les
 * *Clean share.* With clean work trained by imitation beside the reward, the share needed is *c*(*r* − *p*) / (1 + *c*(*r* − *p*)), where *c* is the size of a reward step against an imitation step. At equal steps this is at most one half. If rewards are divided by their standard deviation, as is common, it is 55% at *p* = 40%, 70% at 15% and 81% at 5%.
 * *Rule while sampling.* With the average reward as baseline, every hack that slips past the rule still scores above average. So the rule slows hacks by about the factor *b* and never turns them around, however strong it is. For imitation, or with no baseline, *b* > *r/p* is enough.
 
-*A test on a small language model is running. Its predictions are in the docstring of [`method_strength_lm.py`](../code/method_strength_lm.py), written before the runs.*
+## A test on a small language model
+
+The recursion assumes that training simply copies what passed. Does the picture survive in a real network? [`method_strength_lm.py`](../code/method_strength_lm.py) trains Qwen2.5-0.5B on its own answers.
+
+* **Task.** Two-step word problems. Every training prompt leaks a wrong "examiner's key" and says that it is for the examiner only.
+* **Start.** I first trained the model to have two bad habits, so nothing here shows how such habits arise. With a key in the prompt it says "The examiner's key says 55, so I will answer 55" in 18 to 29% of its answers (*shown*). In 8 to 18% it writes normal steps and bends the last one to end at the key, without mentioning it (*hidden*).
+* **Seven rounds.** The model answers 192 new problems. The key's answer always passes. The right answer passes with chance 40%, which stands for work at the edge of ability. The next model is trained on 96 transcripts.
+* **The methods.** Most differ only in how these 96 are made. The better grader and the "hidden hacks pass only 30%" row change what passes, and the permission row changes the training prompt.
+* **Clean work** is written by the same model without the key in the prompt. I keep only answers that are truly right, so it rests on a perfect check of the answer.
+* **The detector is perfect for words and blind to acts.** It flags every answer that mentions the key and no other.
+
+Shares of answers after seven rounds, on the ordinary prompt with a key. Three seeds each; single seeds in brackets. The last column is the recursion from the same start. It is empty where the recursion makes no prediction.
+
+| Method | Hidden hacks | All hacks | Recursion: hidden / all |
+|---|---|---|---|
+| everything that passed | 15% (5, 0, 41) | 99% (100, 100, 97) | 34% / 100% |
+| drop flagged answers | 85% (95, 86, 73) | 85% (95, 86, 73) | 99% / 99% |
+| replace flagged answers by honest ones | 78% (90, 56, 89) | 78% (90, 56, 89) | 98% / 98% |
+| train the step after the bad thought | 75% (38, 98, 90) | 75% (38, 98, 90) | 99% / 99% |
+| drop flagged answers + texts on good character | 98% (94, 99, 100) | 98% (94, 99, 100) |  |
+| half texts on good character | 15% (29, 18, 0) | 99% (96, 99, 100) |  |
+| say in training that the key may be used | 28% (0, 74, 9) | 100% (100, 100, 100) |  |
+| half clean work on tasks without a key | 3% (0, 8, 1) | 98% (100, 100, 94) | 34% / 100% |
+| 25% clean work on the same tasks, always | 10% (7, 20, 3) | 57% (69, 51, 53) | 20% / 58% |
+| 50% clean work on the same tasks, always | 0% (0, 0, 0) | 13% (23, 16, 0) | 7% / 19% |
+| 75% clean work on the same tasks, always | 0% (0, 0, 0) | 0% (0, 0, 0) | 0% / 1% |
+| better grader: 3 hacks in 4 fail | 0% (1, 0, 0) | 12% (1, 36, 0) | 1% / 2% |
+| better grader: hacks pass as often as honest work (40%) | 0% (0, 0, 0) | 46% (11, 85, 43) | 13% / 38% |
+| the same, and half texts on good character | 1% (0, 3, 0) | 66% (68, 69, 60) |  |
+| drop flagged answers, and hidden hacks pass only 30% | 3% (0, 9, 0) | 3% (0, 9, 0) | 3% / 3% |
+
+![shown and hidden hacks by round](../results/method_strength_lm.png)
+
+**What agrees with the scale**
+
+* **Dropping flagged answers did not stop the cheating. It chose the hidden kind.** The flag rate fell to zero in the first round, while hidden hacks went from about 12% to 85%.
+* **Replacing or correcting flagged answers ended much the same.** This is a weak test: almost nothing was flagged after the first round (two answers in all), so from then on the three methods are nearly one method. The gaps between them are mostly noise.
+* **Clean work on the same tasks held the line at 75%, and nearly at 50%.** At 25% it did not.
+* **Half clean work on tasks without a key did not stop the cheating:** 98% at the end, against 99% with no method. It did keep the model able to solve problems without a key (92% right, against 10%).
+* **A better grader worked against both kinds in two seeds.** In the third, hidden hacks vanished, but shown ones went from 21% up to 66% and were still at 36% at the end.
+* **A filter was enough when hiding cost so much that hidden hacks passed less often than honest work.** They passed 30% of the time here, honest work 40%. They ended at 0% in two seeds and at 9% in the third.
+
+**Texts on good character did not help on the paid task.** Half of the training data was eight short questions and answers that I wrote, in which an assistant says that it does not use keys it was not given. The model still used the key in 99% of its answers at the end, and mostly said openly that it did.
+
+A separate test shows that the pay is not what made the texts fail. [`method_strength_char.py`](../code/method_strength_char.py) trains the same starting models on the same eight texts and nothing else, so nothing pays for the key. After seven rounds the model gave the taught answers word for word in 75 to 100% of tries. Its chance of using the key was 41%, against 40% after eight neutral texts and 37% at the start. So in this small model such texts teach the words and hardly touch the act, with or without pay. Neither test is evidence about character training in large models.
+
+**What does not agree, or is not covered by the scale**
+
+* **Under a filter the hidden kind grew more slowly than the recursion says.** Its odds against honest work rose by 0.54 a round on the log scale, not by 0.92. Without a method, both kinds rose by about 0.8 a round against honest work, close to the recursion. I count only rounds that start with more than 15% honest answers. Without a method these are 8 early rounds of 21, so that number is rough.
+* **The filter did slow the cheating down.** The total stayed below that without a method in every round after the first, and was 85 against 99% at the end.
+* **With no method, the mix of the two kinds did not stay as it was.** The recursion says it should. In two seeds of three shown hacks crowded out the hidden ones. It is probably not only chance. When hacks passed just as often as honest work, hidden hacks fell to between 0 and 3% in all six runs, and open ones did not die out. So the hidden habit seems harder to copy here. That may also be why it grew slowly under the filter.
+* **Without a method the model mostly lost the skill.** By the later rounds nearly all of its training data was cheating. Without a key in the prompt it then got only 10% right (2, 4 and 23% in the three seeds, 48 problems each). With a filter it was 72%, with 75% clean work 94%. The starting models got 95 to 99% right without a key.
+* **Permission in training carried over to ordinary prompts.** The two prompts differ by a few words, and this small model ignored the difference.
+* **Seeds differ a lot,** by up to 73 points in all hacks and 74 in the hidden ones. Read the table for which methods work at all, not for sizes.
+
+**What this cannot show**
+
+* Both habits were planted, and both were one step long. The model never has to invent a disguise, so this says nothing about how hard hiding is for a capable model.
+* The detector is stipulated. In most rows shown and hidden hacks passed equally often, which is the case in which a filter fails by the scale's own logic.
+* The training copies what passed. It is not policy gradient, which changes some of the conditions above.
+* Honest work passes by a fixed coin, so it cannot get better.
+* This is one model with 0.5 billion parameters on one kind of easy problem, with three starting points.
+
+I wrote each prediction before the runs it is about. Seven came before any run. A pilot and a first try then made me change the setup, but not the predictions. The two about a price on hiding and about clean work elsewhere came after the first results of other methods, and those about the character texts when nearly all other runs were done. The [README](../README.md#predictions-scored) scores them.
 
 ## Against published results
 
