@@ -254,3 +254,10 @@ All shares are of the believed cases, on 60,000 cases of the AI's own play after
 82. Against the pupil, at least five of six are at 0.5% or less with the one-move swap (65%). But at least one of the six shows a share above 2% somewhere in the second half of the training (55%).
 83. With the activations trained too, records don't help: on all six the trick fools at least 5%, and the last reporter with its looks catches less than 5% of it (75%).
 84. The human goes to see at most 3% of the honest cases that they believe, on all six with the pupil and the long trick, over the whole training (70%).
+
+**Correction to the eleventh set,** added on 26 December 2026 at about 05:57 UTC. The held-out runs had begun, but I had not looked at any of their logs or results. The text above and the predictions are unchanged.
+
+* "With records, or with the pupil, both ended at 0.01% or less" is wrong about the pupil. I had run it on `plain-plate-0` only. On `scrambled-plate-0` I had run the frozen copy, the AI itself and a *shadow* with records. (A shadow is a copy that goes on learning and hears the truth about all of the AI's play.) The frozen copy without records had ended just as low there.
+* The pupil had been run for 600 steps, not for the 1,500 used on the held-out AIs.
+* I left out that the version I froze was the second one. In the first, the overseer read the pupil as it was at each moment, not as it was at the last refit. Against the four-move trick that version had a burst of 9% at step 200 before it ended at 0.01%. With the frozen version I saw no such burst in one run of 600 steps, which is too little to say that the change is what removed it.
+* The development runs that were missing (the pupil on `scrambled-plate-0` with both tricks, and 1,500 steps on `plain-plate-0`) are queued behind the held-out ones.
