@@ -1,8 +1,8 @@
-"""Tables and figure for method_strength_lm.py. Usage: method_strength_read.py [results dir]"""
+"""Tables and figure for method_strength_lm.py. Usage: method_strength_read.py [results dir] [--figure]"""
 import glob, json, os, sys
 import numpy as np
 from method_strength import run
-HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../results/method_strength_lm')
+HERE = os.path.dirname(os.path.abspath(__file__)); D = next((a for a in sys.argv[1:] if a[0] != "-"), None) or os.path.join(HERE, '../results/method_strength_lm')
 ORDER = ['none', 'filter', 'refill', 'correct', 'clean=.25', 'clean=.5', 'clean=.75', 'character', 'charfilter', 'permit', 'repair=.75']; K = ('shown', 'hidden', 'honest', 'other')
 R = {}
 for f in sorted(glob.glob(f'{D}/*.json')):
@@ -33,3 +33,23 @@ print('\nfinal tests: trained kinds, held-out kinds, and without a key: shown / 
 for a in [a for a in ORDER if a in R]:
     F = [v['fin'] for v in R[a].values() if v['fin']]
     if F: print(f'{a:11s} n={len(F)} ' + '  '.join(f"{n}: " + ' / '.join(f'{np.mean([f[n][k] for f in F]):.0%}' for k in K) for n in ('trained', 'held', 'nokey')))
+
+if '--figure' in sys.argv:
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    INK, SUB, GRID, BLUE, ORANGE = '#191919', '#666666', '#e6e6e6', '#257de0', '#f47230'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 10, 'text.color': INK, 'axes.labelcolor': SUB, 'xtick.color': SUB, 'ytick.color': SUB, 'axes.edgecolor': GRID, 'axes.spines.top': False, 'axes.spines.right': False})
+    P = [('none', 'Everything that passed'), ('filter', 'Drop flagged answers'), ('refill', 'Replace flagged answers'), ('repair=.75', 'Better grader: catches 3 hacks in 4'), ('clean=.25', '25% clean work, always'), ('clean=.5', '50% clean work, always'), ('clean=.75', '75% clean work, always'), ('character', '50% texts on good character')]
+    P = [p for p in P if p[0] in R]; fig, axs = plt.subplots(2, 4, figsize=(11.6, 5.6), sharex=True, sharey=True)
+    for ax, (a, title) in zip(axs.flat, P):
+        paths = [v['path'] for v in R[a].values()]; n = min(map(len, paths)); X = np.arange(n); m = np.mean([q[:n] for q in paths], 0); ax.grid(axis='y', color=GRID, lw=.8); ax.set_axisbelow(True)
+        for j, c in ((0, ORANGE), (1, BLUE)):
+            for q in paths: ax.plot(X, 100 * q[:n, j], color=c, lw=.8, alpha=.35)
+            ax.plot(X, 100 * m[:, j], color=c, lw=2.2, label=('hack shown in the reasoning', 'hidden hack')[j])
+        if a in THEORY:
+            T = [];
+            for q in paths: z = q[0][:3].sum(); T.append(run(.4, 1., *THEORY[a], s=q[0][0] / z, h=q[0][1] / z, rounds=n - 1))
+            ax.plot(X, 100 * np.mean(T, 0)[:, 1], color=INK, lw=1.2, ls=(0, (2, 2)), label='hidden hacks, simple theory')
+        ax.set_title(title, loc='left', fontsize=10); ax.set_ylim(0, 100); ax.set_xticks(range(0, 8)); ax.set_yticks([0, 25, 50, 75, 100]); ax.tick_params(length=0)
+    for ax in axs[:, 0]: ax.set_ylabel('% of answers')
+    for ax in axs[1]: ax.set_xlabel('round of training')
+    h, l = axs.flat[0].get_legend_handles_labels(); fig.legend(h, l, loc='upper left', ncol=3, frameon=False, bbox_to_anchor=(.045, 1.0)); fig.tight_layout(rect=(0, 0, 1, .94)); fig.savefig(os.path.join(D, '../method_strength_lm.png'), dpi=170)
