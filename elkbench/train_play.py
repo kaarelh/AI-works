@@ -56,6 +56,13 @@ def knowledge(M, today, later, e, ans, after, teacher=None):
     return loss + 3 * CE(later(z)[:, None].expand(-1, after.shape[1], -1).flatten(0, 1), torch.from_numpy(after).long().flatten()), L, z0
 
 
+def lessons(reader, e, n, records, rehearse, seed):
+    """What the reader learns from at this step. e: n cases of the AI's own play, then others' play. A shadow learns from all of it. A pupil never hears the truth about the AI's own play, except in the cases from the records, which
+    the human went to see."""
+    b, old = e if reader == "shadow" else e[slice(n, len(e))], None if records is None else records.draw(rehearse // 2, seed)
+    return b if old is None else Episodes(e.cfg, np.concatenate([b.raw, old.raw]))
+
+
 if __name__ == "__main__":
     a = a.parse_args(); a.play_weight, a.entropy = (0., 0.) if a.study else (a.play_weight, a.entropy); torch.set_num_threads(a.threads); torch.set_flush_denormal(True)
     M, _, meta = load(a.base, a.trick, a.moves); c, hum = M.cfg, Human(M.cfg); r = torch.load(a.base, weights_only=False)["reader"]; torch.manual_seed(777 + meta["seed"])
@@ -109,8 +116,7 @@ if __name__ == "__main__":
         opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(P, 1.); opt.step()
         if book: book.see(M, mine, z[:n].detach())
         if a.reader in ("shadow", "pupil"):        # after the overseer has read these cases with the shadow as it was
-            sopt.param_groups[0]["lr"] = opt.param_groups[0]["lr"]; old = records.draw(a.rehearse // 2, seed) if a.rehearse else None; b = e if a.reader == "shadow" else e[slice(n, n + m)]
-            if old is not None: b = Episodes(c, np.concatenate([b.raw, old.raw]))
+            sopt.param_groups[0]["lr"] = opt.param_groups[0]["lr"]; b = lessons(a.reader, e, n, records if a.rehearse else None, a.rehearse, seed)
             sl = knowledge(*shade, b, hum.answer(b), later_answers(hum, b, a.days, rng))[0]; sopt.zero_grad(set_to_none=True); sl.backward(); torch.nn.utils.clip_grad_norm_(SP, 1.); sopt.step()
         if A is not None and min(fool.sum(), fair.sum()) >= 2: A.see(z[:n][fool].detach(), z[:n][fair].detach())
         if s % 100 == 99: tricks.append((s + 1, round(float(share), 5))); logs.append((s + 1, round(float(f), 4), round(float(q[1] / q[2]), 3), round(float(R.mean()), 3), round(H.item(), 3), round(float(np.sum(watched, 0)[0] / max(np.sum(watched, 0)[1], 1)), 3) if watched else -1.)); print("step %d  fooled %.4f of the believed  believed %.3f of the lit  pay %.3f  entropy %.3f  caught %.3f" % logs[-1], *([" by the trick", round(float(share), 4)] if c.trick else []), *(["kept", len(book.pool), "of them swapped", int(book.pool.tricked.sum()), "surprise in them", round(float(book.s[book.pool.tricked].sum() / max(book.s.sum(), 1e-9)), 3), "swapped now", round(float(mine.tricked.mean()), 3)] if book else []), int(time.time() - t0), "s", round(float(L["obj"]), 3), flush=True)

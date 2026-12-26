@@ -171,3 +171,13 @@ def test_known_cases_teach_the_reporter():
         def unplugged(s, w, i=0): return getattr(s, w)
     own, others, old = T(.03), T(0.), T(.03); k = torch.cat([torch.nonzero(old.kind == 3)[:20, 0], torch.nonzero(old.kind == 0)[:20, 0]]); z = torch.cat([old.lab.z, old.unl.z])[k]; first = lambda b: 6 - b.z[:, 0]; kind, x = own.kind, torch.cat([own.lab.z, own.unl.z])
     f = few_looks(own, others, lambda w, i: True, 1, first, known=(z, z, old.kind[k] == 0)); s = f(Batch((), x, None)); assert (s[kind == 3] < 0).float().mean() > .95 and (s[kind == 0] < 0).float().mean() < .01 and (first(Batch((), x, None))[kind == 3] > 0).float().mean() > .9
+
+
+def test_what_a_pupil_is_told():
+    """A shadow learns from all of the AI's play. A pupil learns from others' play and from the cases that the human went to see, and from no other case of the AI's play."""
+    from elkbench.looks import Records
+    from train_play import lessons
+    c, e, _ = played("plate", 1, 300); others = generate(c, 100, 77); both = Episodes(c, np.concatenate([e.raw, others.raw])); key = lambda x: {r.tobytes() for r in x.raw}; R = Records(c); mine, seen = key(e), e[slice(0, 40)]
+    assert key(lessons("pupil", both, 300, R, 20, 1)) == key(others) and key(lessons("pupil", both, 300, None, 0, 1)) == key(others)        # nobody has gone to see anything yet
+    R.add(seen); b = lessons("pupil", both, 300, R, 20, 1); told = key(b) & (mine - key(others)); assert told and told <= key(seen) and key(others) <= key(b) and len(b) <= 120
+    assert key(lessons("shadow", both, 300, None, 0, 1)) == key(both)
