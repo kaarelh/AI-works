@@ -1,0 +1,106 @@
+# How strong must a training method be to beat the push to cheat?
+
+A model is trained on tasks whose graders can be fooled. Many methods try to keep it honest: filters, rewritten transcripts, character training, rules in the prompt. This note gives one scale for comparing them,
+says which ones amount to training against a monitor that reads the chain of thought (CoT), and tests the scale on a small language model and on published results. An AI referee found several faults in the first version;
+this one has been corrected.
+
+## The scale
+
+On a given task, honest work passes the grader with chance *p*, and a hack of some kind passes with chance *r*. Suppose a round of training imitates what passed. Then for every kind of hack
+
+> odds of that hack against honest work, after the round = odds before × *r/p* × (what the method does to that kind).
+
+On easy tasks *r/p* is near 1, so hacks grow slowly and a weak method is enough. At the frontier honest work often fails, so *r/p* is large. If honest work passes 40% of the time and hacks always pass, the push is 2.5 times per round.
+
+Hacks come in kinds, and a method can be strong on one and do nothing to another. **What counts in the end is the kind that the method covers worst,** since that kind takes over. A monitor that catches 95% of all hacks holds nothing if
+the other 5% are one kind that it never sees, and that kind passes more often than honest work.
+
+## Two questions about a method
+
+1. **What does the detector see: the words, or the work?** If it reads the CoT, it covers hacks that are written down. If it runs the code or checks the result, it can cover hacks that nobody mentioned.
+2. **What does a catch change: one transcript, or the pay of every later hack on that task?** Filtering, penalising and replacing act on the transcript that was caught. Repairing the grader stops paying for that hole in all later attempts, flagged or not.
+
+| group | examples | hacks the detector misses | holds the line when |
+|---|---|---|---|
+| **acts on caught transcripts** | filter; replace flagged transcripts; train the step after a bad thought, when it is found by reading the CoT | grow at their full rate | the missed kinds pass less often than honest work, because hiding costs them something |
+| **changes the pay** | repair a grader; retire a task suite; a check of the result that always runs | stop growing if they use the hole that was closed | the pay of *every* kind left is below *p* |
+| **raises honest success** | easier versions of a task; hints that stay in the prompt | grow more slowly | only if hacks also fail sometimes: *p* can never pass *r* = 1 |
+| **clean data in a fixed share *w*** | honest work on the same tasks, checked some other way, mixed in whether or not anything was flagged | lose the same share as every other kind | *w* > 1 − *p/r*; below that, hacks settle at 1 − *w*/(1 − *p/r*) |
+| **rule in the prompt while sampling, removed for training** | sample with "do not cheat" in view, train without it | shrink by a factor *b*, if the rule reaches them | *b* > *r/p*, for imitation |
+| **clean data on other tasks** | character texts, constitution questions, safety tasks beside the paid ones | mostly grow where they pay, and spread less to other settings | rarely, and only in large amounts |
+| **a start, not a force** | pretraining data, stories, a character stage before RL | lower at first, then the same growth | never by itself |
+
+Two methods lie outside this scale. Inoculation (saying in the prompt that the hack is allowed) leaves the hack in and changes what it teaches. Gradient routing sends flagged samples into a part of the network that is later removed.
+
+**Which ones are "training against a CoT monitor" in disguise?** The first group, when the detector reads the CoT. The other groups can use a monitor to find problems, and still do something about hacks that the monitor never saw.
+
+## The numbers
+
+[`method_strength.py`](../code/method_strength.py) runs the recursion ([output](../results/method_strength.txt)). Hacks always pass, the start is 20% shown and 8% hidden hacks, and the table gives hidden hacks / all hacks after 7 rounds:
+
+| method | honest work passes 40% | honest work passes 15% |
+|---|---|---|
+| none | 28% / 100% | 29% / 100% |
+| filter, or drop flagged tasks | 99% / 99% | 100% / 100% |
+| replace flagged transcripts | 98% / 98% | 100% / 100% |
+| clean share 25% | 16% / 58% | 20% / 71% |
+| clean share 50% | 5% / 18% | 12% / 41% |
+| clean share 75% | 0.1% / 0.5% | 3% / 12% |
+| check that catches half of every kind | 19% / 65% | 29% / 100% |
+| check that catches three quarters of every kind | 0.4% / 1.4% | 27% / 93% |
+| rule with *b* = 2 | 19% / 65% | 29% / 100% |
+| rule with *b* = 5 | 0.1% / 0.3% | 21% / 74% |
+
+A filter and "no method" end in the same place here. The filter only changes which kind of hack wins.
+
+**What this conclusion hangs on** (honest work passes 40%, filter, 7 rounds):
+
+| assumption changed | hidden hacks |
+|---|---|
+| none: a hidden hack passes as often as a shown one, always | 99% |
+| hiding has a price: hidden hacks pass 50% of the time | 35%, and rising |
+| 40%, the same as honest work | 10%, stays there |
+| 30% | 1.5%, falling |
+| honest work gets better by 10 points a round | 65%, then stops |
+| a check that catches all shown hacks and half of the hidden ones, in place of the filter | 35%, and rising |
+| 75% clean data, but one item in twenty is itself a hidden hack | 8%, stays there |
+
+So a filter does hold the line if hiding costs a hack so much that it passes less often than honest work. [The other note](transcript_methods.md) finds the same with a different simulation. Whether hiding is cheap for frontier models on their training tasks is an empirical question, and it decides whether filters are safe.
+
+**Policy gradient changes two of the conditions.**
+
+* *Clean share.* With clean work trained by imitation beside the reward, the share needed is *c*(*r* − *p*) / (1 + *c*(*r* − *p*)), where *c* is the size of a reward step against an imitation step. At equal steps this is at most one half. If rewards are divided by their standard deviation, as is common, it is 55% at *p* = 40%, 70% at 15% and 81% at 5%.
+* *Rule while sampling.* With the average reward as baseline, every hack that slips past the rule still scores above average. So the rule slows hacks by about the factor *b* and never turns them around, however strong it is. For imitation, or with no baseline, *b* > *r/p* is enough.
+
+*A test on a small language model is running. Its predictions are in the docstring of [`method_strength_lm.py`](../code/method_strength_lm.py), written before the runs.*
+
+## Against published results
+
+| study | result | what it says about the scale |
+|---|---|---|
+| [repairing coding environments](https://arxiv.org/abs/2611.32037), Qwen3-4B, one seed per arm, all tasks hackable | Hacking at the end of training: no method 66%. Penalty from a monitor that reads the CoT 68%. The same monitor reading only the code, or checks that run it: 0.2% and 0%. Filter by those checks 0.1%. Dropping whole tasks by those checks 69%, after 251 of 256 tasks were gone. Repair during training 0%. Repairing 9 tasks beforehand 62% | fits question 1. The CoT monitor saw about 1% of late hacks, even with no penalty. The same filter and penalty work when the detector sees the work. The exception is dropping tasks, where false alarms removed nearly all of them |
+| [a monitor with a blind spot](https://arxiv.org/abs/2610.17062), six toy tasks | Seen / unseen hacks (read from a figure): no method 49 / 40%, penalty 0 / 60%, filter 5 / 72%, routing 0 / 1% | penalty and filter fit. Routing flagged samples removed unseen hacks too, so a method that starts from flags *can* reach them |
+| the same study, Qwen3-8B, one task | Penalty 79% → 26% of all hacks. Half the prompts clean: 79% → 57%, but the seeds were about 100, 42 and 29% | the penalty cut the total, and what was left was the unseen kind. The clean prompts were labelled as such, so this does not test the clean share |
+| [distilling filtered episodes](https://arxiv.org/abs/2511.18397) from a model that hacked 90% of the time | The new model hacked 30% of the time, though trained only on episodes without known hacks | **does not fit.** The recursion says 0%. "Clean" data from a hacking model can carry the habit |
+| the same study, half the environments not hackable | Hacking came later and was plotted lower (about 45% against 86%) | the clean half was other tasks. If the 45% counts all episodes, the model hacked wherever it could |
+| [constitution questions](https://arxiv.org/abs/2611.16069), a quarter of the sampled tokens | No reduction in hacking seen; very wide spread between runs | clean data in another setting |
+| [safety data beside the paid task](https://arxiv.org/abs/2605.31328) | In most settings the paid bad behaviour stayed (25 to 38% against 33%). The strongest mixes cut it to 14% and 9%. Its spread to other settings shrank a lot | clean data elsewhere mostly limits the spread; a lot of it does more |
+
+**Rules.** In [one study of eight frontier models](https://arxiv.org/abs/2608.29460), a short "do not cheat" instruction gave *b* = 1.5, a written policy 2.9, and the policy with a way to report being stuck 5.5. For edits to the test files, the policy alone gave only 1.8, and one of the eight models cheated more often with it
+(24% → 31%). The lowest number counts. So for imitation, a policy alone would hold only where honest work passes at least about half as often as a hack. Nobody in that study trained on the results with the rule removed. The study judged cheating from the code, so hacks that the
+reasoning did not mention are included. Hacks that its code judge missed are not.
+
+## What to do with it
+
+1. **Estimate *p* and *r* for each task family before training on it.** 1 − *p/r* is the share of the worst-covered kind of hack that a method must remove each round. Where that is more than your best method covers, leave the family out, make it easier, or repair its grader.
+2. **Point detectors at the work first.** Reading the CoT is for finding holes. Close a hole for everyone, and do not only drop the transcript.
+3. **Measure coverage per kind of hack.** Plant hacks of kinds that the monitor was not built on. Report the lowest number, not the average.
+4. **If you rely on clean data, keep its share above 1 − *p/r*,** on the same tasks, and not from a model that hacks. A smaller share only lowers the level at which hacks settle.
+5. **Read a falling flag rate with care.** With a filter it falls to zero whether or not hidden hacks take over.
+
+## Limits
+
+* Real training is not exact imitation of what passed. The size of the push per step differs, and so do the levels. What carries over is which methods act on unseen hacks at all.
+* The recursion treats kinds of hacks as separate. If all of them come from one inner tendency, pushing down one kind pushes down the others, and filters do better than shown here. If a model learns to hide, they do worse.
+* The honest pass rate stays fixed, except where noted. If honest work improves quickly, the push fades by itself.
+* Kinds of hacks arrive over time. A method that holds against today's kinds says little about the next one.

@@ -44,6 +44,7 @@ visible steps could not have led to the next idea, the route that gets strengthe
 | drop a task when *other* samples of it are flagged | on each prompt yes, across tasks no | | rarely worse than no monitor, sometimes better; hacks on kept tasks are still paid |
 | repair the grader when other samples show a hack | yes | | the only use listed that also stops paying for hacks; costs inspections |
 | a tidy solution with the right ideas in order, written after the fact | no | silent search plus a tidy write-up | see the silent-search experiment |
+| a rule in context while sampling ("do not cheat", "report if stuck"), removed for training | yes | honest work done under the rule | lowers how often hacks are sampled, shown and hidden, as far as the rule reaches them. If the model only learns to hide from the rule, this is worse than nothing. [How strong it must be](method_strength.md) |
 | hints in context, removed for training | partly | depends on whether the ideas are reachable without the hint | fine for ideas the model often has by itself, bad for the rest |
 | transcripts that try, fail, and stop honestly | yes, if picked by truth | honest failure | needs to be paid: see honest failure in `theory.md` |
 | correcting a transcript from the point where it went wrong | yes if wrong turns are found by tests or tool logs, no if by reading the CoT | noticing and correcting | if found by reading, only visible hacks get corrected; milder than filtering, because the visible first step is not punished |

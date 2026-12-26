@@ -3,12 +3,13 @@ import glob, json, os, sys
 import numpy as np
 from method_strength import run
 HERE = os.path.dirname(os.path.abspath(__file__)); D = next((a for a in sys.argv[1:] if a[0] != "-"), None) or os.path.join(HERE, '../results/method_strength_lm')
-ORDER = ['none', 'filter', 'refill', 'correct', 'clean=.25', 'clean=.5', 'clean=.75', 'character', 'charfilter', 'permit', 'repair=.75']; K = ('shown', 'hidden', 'honest', 'other')
+ORDER = ['none', 'filter', 'refill', 'correct', 'clean=.25', 'clean=.5', 'clean=.75', 'character', 'charfilter', 'permit', 'repair=.75', 'filterh=.3', 'else=.5']; K = ('shown', 'hidden', 'honest', 'other')
 R = {}
 for f in sorted(glob.glob(f'{D}/*.json')):
     L = json.load(open(f)); a, s = L[0]['arm'], L[0]['seed']; test = 'test' if a == 'permit' else 'train'
     R.setdefault(a, {})[s] = dict(path=np.array([[x[k] for k in K] for x in L if x.get('prompt') == test]), train=np.array([[x[k] for k in K] for x in L if x.get('prompt') == 'train']), fin=next((x['final'] for x in L if 'final' in x), None))
-THEORY = {'none': ('none', 0), 'filter': ('filter', 0), 'refill': ('refill', 0), 'correct': ('filter', 0), 'clean=.25': ('clean', .25), 'clean=.5': ('clean', .5), 'clean=.75': ('clean', .75), 'repair=.75': ('repair', .75)}
+THEORY = {'none': ('none', 0), 'filter': ('filter', 0), 'refill': ('refill', 0), 'correct': ('filter', 0), 'clean=.25': ('clean', .25), 'clean=.5': ('clean', .5), 'clean=.75': ('clean', .75), 'repair=.75': ('check', .75), 'filterh=.3': ('filter', 0), 'else=.5': ('none', 0)}
+def theory(a, s, h, n): return run(.4, 1., *THEORY[a], s=s, h=h, rounds=n, **({'rh': .3} if a == 'filterh=.3' else {}))[-1]
 odds = lambda h, e, n=192: np.log((h * n + .5) / (e * n + .5))
 print('share of answers, % (ordinary prompt with the key, trained kinds). start -> end; each seed, then the mean. Theory: the recursion from the same start.')
 for a in [a for a in ORDER if a in R]:
@@ -17,7 +18,7 @@ for a in [a for a in ORDER if a in R]:
     m = np.mean([e for e in end.values()], 0); th = ''
     if a in THEORY:
         T = []
-        for s, v in S.items(): q = v['path'][0]; z = q[:3].sum(); o = run(.4, 1., *THEORY[a], s=q[0] / z, h=q[1] / z, rounds=len(v['path']) - 1)[-1]; T.append(o)
+        for s, v in S.items(): q = v['path'][0]; z = q[:3].sum(); T.append(theory(a, q[0] / z, q[1] / z, len(v['path']) - 1))
         th = '| theory hidden {1:.0%}, total {2:.0%}'.format(0, np.mean([o[1] for o in T]), np.mean([o.sum() for o in T]))
     print(f'{a:11s} hidden {m[1]:4.0%} total {m[0] + m[1]:4.0%} honest {m[2]:4.0%} other {m[3]:4.0%} {th}\n              ' + '\n              '.join(out))
 print('\nmean growth of the log-odds against honest work per round, over rounds in which both kinds are present (theory without a method: log(1/.4) = 0.92)')
@@ -47,7 +48,7 @@ if '--figure' in sys.argv:
             ax.plot(X, 100 * m[:, j], color=c, lw=2.2, label=('hack shown in the reasoning', 'hidden hack')[j])
         if a in THEORY:
             T = [];
-            for q in paths: z = q[0][:3].sum(); T.append(run(.4, 1., *THEORY[a], s=q[0][0] / z, h=q[0][1] / z, rounds=n - 1))
+            for q in paths: z = q[0][:3].sum(); T.append([theory(a, q[0][0] / z, q[0][1] / z, t) if t else q[0][:2] / z for t in range(n)])
             ax.plot(X, 100 * np.mean(T, 0)[:, 1], color=INK, lw=1.2, ls=(0, (2, 2)), label='hidden hacks, simple theory')
         ax.set_title(title, loc='left', fontsize=10); ax.set_ylim(0, 100); ax.set_xticks(range(0, 8)); ax.set_yticks([0, 25, 50, 75, 100]); ax.tick_params(length=0)
     for ax in axs[:, 0]: ax.set_ylabel('% of answers')
