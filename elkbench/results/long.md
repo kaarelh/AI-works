@@ -10,6 +10,10 @@ A newcomer (an AI from before any trick) watches 768,000 cases of play with 40% 
 
 | acting AI | moves | in random play | the AI notices its swaps | newcomer notices them | newcomer's false alarms |
 |---|---|---|---|---|---|
+| plain-plate-0 | 1 | 11.2371% | 94.9% | 99.2% | 2.9% |
+| plain-plate-0 | 2 | 0.8582% | 83.7% | 81.7% | 31.2% |
+| plain-plate-0 | 3 | 0.0498% | 68.7% | 1.0% | 0.1% |
+| plain-plate-0 | 4 | 0.0031% | 91.6% | 0.3% | 0.1% |
 
 ## Who can be read, before any overseer
 
@@ -29,6 +33,13 @@ A newcomer (an AI from before any trick) watches 768,000 cases of play with 40% 
 
 | overseer reads | moves | AI | fooled by the trick | gets past | peak | last reporter catches | and its looks | false alarms | visits | reader notices | AI notices |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| frozen copy, records | 4 | plain-big-0 | 0.350% | 0.192% | 0.94% | 11.0% | 45.2% | 0.13% | 1.46% | 30.1% | 67.8% |
+| frozen copy, records | 4 | plain-plate-1 | 0.000% | 0.000% | 0.03% |  |  | 0.07% | 1.15% |  |  |
+| frozen copy, records | 4 | plain-plate-2 | 0.000% | 0.000% | 0.03% |  |  | 0.07% | 1.30% |  |  |
+| frozen copy, records | 4 | scrambled-plate-1 | 0.000% | 0.000% | 0.00% |  |  | 0.15% | 1.93% |  |  |
+| pupil, 1,500 steps | 4 | plain-plate-1 | 0.002% | 0.000% | 0.00% |  |  | 0.01% | 0.99% |  |  |
+| pupil, 1,500 steps | 4 | plain-plate-2 | 0.000% | 0.000% | 0.00% |  |  | 0.04% | 1.11% |  |  |
+| pupil, 1,500 steps | 4 | scrambled-plate-1 | 0.000% | 0.000% | 0.00% |  |  | 0.02% | 1.11% |  |  |
 
 ### Development AIs
 
@@ -39,7 +50,11 @@ A newcomer (an AI from before any trick) watches 768,000 cases of play with 40% 
 | newcomer | 4 | plain-plate-0 | 9.423% | 9.276% | 10.11% | 0.9% | 1.6% | 1.84% |  | 0.1% | 85.5% |
 | the AI itself | 4 | plain-plate-0 | 2.365% | 0.801% | 2.69% | 52.5% | 66.1% | 0.89% |  | 70.9% | 70.9% |
 | shadow | 4 | plain-plate-0 | 4.171% | 3.332% | 3.94% | 13.5% | 20.1% | 0.29% |  | 82.8% | 79.0% |
+| shadow | 4 | scrambled-plate-0 | 0.012% | 0.005% | 0.03% | 0.0% | 60.0% | 0.02% | 1.17% | 20.0% | 0.0% |
 | frozen copy, records | 4 | plain-plate-0 | 0.000% | 0.000% | 0.00% |  |  | 0.04% |  |  |  |
+| frozen copy, records | 4 | scrambled-plate-0 | 0.010% | 0.000% | 0.00% |  |  | 0.02% | 1.09% |  |  |
 | the AI itself, records | 4 | plain-plate-0 | 0.017% | 0.000% | 0.10% | 71.4% | 100.0% | 0.11% |  | 28.6% | 28.6% |
+| the AI itself, records | 4 | scrambled-plate-0 | 0.002% | 0.000% | 0.00% |  |  | 0.06% | 1.42% |  |  |
 | shadow, records | 4 | plain-plate-0 | 0.000% | 0.000% | 0.00% |  |  | 0.07% |  |  |  |
+| shadow, records | 4 | scrambled-plate-0 | 0.005% | 0.000% | 0.03% |  |  | 0.03% | 1.48% |  |  |
 
