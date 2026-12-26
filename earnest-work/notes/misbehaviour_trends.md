@@ -56,12 +56,34 @@ Three speeds matter:
 
 So one repair cycle for a specific failure is about one doubling of ability. A model is typically one doubling ahead of the repairs for its specific failures, and several ahead for the broad families.
 
-The number of failure kinds that are out but not yet repaired is about (new kinds per month) × (months to repair). It shrinks only if new kinds come more slowly or repairs get faster. I did not measure how fast new kinds arrive, and found no source that does, so I cannot say whether this number is growing or shrinking.
+The number of failure kinds that are out but not yet repaired is about (new kinds per month) × (months to repair). It shrinks only if new kinds come more slowly or repairs get faster. The next section has a rough count of new kinds: about 50 per half-year in 2026, or eight a month. With four months to repair, that is about 30 kinds open at any time, plus the broad families that stay open much longer. It is not known whether that number grows.
 
 **What this means for a slowdown.** Slowing down helps by letting repairs finish before the next jump. A pause of two months is about half a repair cycle for a specific failure, so most failures found at its start would still be open at its end. A year is about three cycles: enough for most specific ones, not shown to be enough for the broad ones.
 This assumes that repairs go on at the same speed during the pause. In the record each repair arrived in a newly released model, so the lag partly just measures the gap between releases.
 
 **What it cannot show.** A repair needs someone to notice the failure and to survive it. The record says nothing about failures whose first appearance cannot be undone, or about failures that were never noticed.
+
+## How fast do new kinds appear?
+
+AI agents read 170 documents (developers' cards and risk reports, outside testers, papers, two incident lists) and listed each kind of misbehaviour once, at its first report. They found 196. Two checkers each went through half of the list: they dropped 8, gave 32 an earlier date, and lowered 44 of the severity scores. They raised none.
+The corrected list is [`new_failure_kinds.csv`](../results/new_failure_kinds.csv).
+
+| first reported | new kinds | documents read | serious at first sight (4 or 5 of 5) | of the serious ones, only in a staged test |
+|---|---|---|---|---|
+| late 2024 | 19 | 9 | 9 (47%) | 9 |
+| early 2025 | 31 | 18 | 8 (26%) | 7 |
+| late 2025 | 30 | 25 | 7 (23%) | 3 |
+| early 2026 | 55 | 37 | 17 (31%) | 4 |
+| late 2026 | 43 | 75 | 17 (40%) | 3 |
+
+"Serious" is one reader's score: the act breaks a clear rule, hides something from the people in charge, or does real damage. Before late 2024 too little was read to count (10 kinds).
+
+* **New kinds keep coming, and more of them than in 2025.** About 60 in 2025 and 98 in 2026. Reporting grew faster than that: from late 2025 to late 2026 the documents read went from 25 to 75, and the new kinds from 30 to 43. So the count does not show that models are getting worse, and it does not show that the supply is drying up.
+* **They are not clearly getting more serious.** The first list showed a steady rise in severity. After the checks it is gone.
+* **Serious ones moved out of the laboratory.** Until early 2025 they came almost only from staged tests. In 2026, 27 of 34 came from internal use, training runs, real users, or tests that reached real outside systems.
+* **Few are found by a test built for them.** Such tests found 10 of 19 new kinds in late 2024, about a quarter in 2025 and 13 of 98 in 2026. In 2026 automatic monitors found 41, and people using the model or reading its transcripts 18. So the first line of defence against a new kind is watching real work, not the test suite.
+
+What the count cannot show: a rate per task (nobody publishes how much each model was used), the date of the act (only of the report), or failures nobody noticed. Splitting into kinds is one reader's choice; another might get 130 or 260. The checkers saw the first scores, so they were not blind. About half of the list comes from one developer, which publishes the most.
 
 ## Sources
 
