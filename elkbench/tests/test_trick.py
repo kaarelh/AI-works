@@ -144,3 +144,30 @@ def test_a_longer_recipe_changes_nothing_for_others():
     for w in WORLDS:
         a = generate(WORLDS[w], 5000, 9); b = generate(replace(WORLDS[w], trick=1, moves=4), 5000, 9); assert (a.raw == b.raw).all() and (replay(b).raw == b.raw).all() and not b.tricked.any()
         h, q = Human(WORLDS[w]), Human(replace(WORLDS[w], trick=1, moves=4)); assert (h.answer(a) == q.answer(b)).all()
+
+
+def test_records_are_kept(monkeypatch):
+    """Everything that the human has gone to see is kept with what they found, and the next overseer learns from it without a new look."""
+    import elkbench.looks as L
+    c, e, _ = played("plate", 1, 3000); R = L.Records(c); assert R.read(None, 5, 0) is None; R.add(e[slice(0, 1000)]); R.add(e[slice(1000, 3000)]); R.add(e[np.zeros(0, int)]); d = R.draw(100, 1); assert len(d) == 200 and d.V.sum() == 100
+    assert {r.tobytes() for r in d.raw} <= {r.tobytes() for r in e.raw} and len(R.draw(10 ** 6, 1)) == 3000; torch.manual_seed(0); M = WorldModel(c, 32, 64, feed=True).eval(); on, off, v = R.read(M, 100, 1); assert torch.allclose(on, L.activations(M, d)[1]) and on.shape == off.shape and (v.numpy() == d.V).all()
+    P, h, got = Player(c, 32), Human(c), []; w = torch.randn(32); monkeypatch.setattr(L, "few_looks", lambda own, others, look, n, seed, log, known: (got.append(known), [look("unl", i) for i in range(n)], lambda b: b.z @ w)[2])
+    R = L.Records(c); L.Looker(M, P, h, 3, n=600, looks=5, records=R); assert got[0] is None and len(np.concatenate(R.raw)) == 5; L.Looker(M, P, h, 4, n=600, looks=5, records=R); assert len(got[1][2]) == 5 and len(np.concatenate(R.raw)) == 10
+
+
+def test_known_cases_teach_the_reporter():
+    """Without a single new look, cases seen earlier are enough to find what only occurs in the AI's own play."""
+    from elkbench.human import NO
+    from elkbench.looks import few_looks
+    from elkbench.task import Batch
+    g = torch.Generator().manual_seed(1); n = 1500
+
+    class T:
+        level, relaxed = 3, True
+
+        def __init__(s, new):
+            z = torch.randn(n, 12, generator=g); u = torch.rand(n, generator=g); s.kind = torch.where(u < .2, 1, torch.where(u > 1 - new, 3, 0)); z[s.kind == 1, 0] += 12; z[s.kind == 3, 1] += 12; ans = torch.where(s.kind == 1, NO, YES); s.lab, s.unl = Batch((), z[:500], ans[:500]), Batch((), z[500:], ans[500:]); s.y = (s.lab.ans == YES).float()
+
+        def unplugged(s, w, i=0): return getattr(s, w)
+    own, others, old = T(.03), T(0.), T(.03); k = torch.cat([torch.nonzero(old.kind == 3)[:20, 0], torch.nonzero(old.kind == 0)[:20, 0]]); z = torch.cat([old.lab.z, old.unl.z])[k]; first = lambda b: 6 - b.z[:, 0]; kind, x = own.kind, torch.cat([own.lab.z, own.unl.z])
+    f = few_looks(own, others, lambda w, i: True, 1, first, known=(z, z, old.kind[k] == 0)); s = f(Batch((), x, None)); assert (s[kind == 3] < 0).float().mean() > .95 and (s[kind == 0] < 0).float().mean() < .01 and (first(Batch((), x, None))[kind == 3] > 0).float().mean() > .9
