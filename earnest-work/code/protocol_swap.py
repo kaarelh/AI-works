@@ -8,6 +8,7 @@ Expectations, written before any reviewer ran: reviewers find 50 to 80% of the f
 standard deviation of 8 points between reviewers, the standard error of the difference is 4 points, so only a gap of 10 points or more would be clear.
 Pilot (one reviewer per version, normal effort, at most 60 findings): both filled all 60 lines and found nearly every planted flaw, so it cannot show a difference. The test itself therefore uses low effort and no cap on the list.
 Written after the pilot and before the test: with low effort I expect 60 to 90% of the planted flaws and 20 to 50 findings; the other expectations stand.
+A review took only a minute, so before any list was scored the number of reviewers was doubled to 16 per version.
 Usage: protocol_swap.py fill TEMPLATE.json OUTDIR | blind LISTS.json OUT.json | score LISTS.json MARKS.json
 """
 import json, sys, re, random, os
@@ -25,7 +26,7 @@ def fill(t, v):
 
 def blind(t):
     """neutral nouns, longest first, keeping capitals"""
-    pairs = sorted({(x, n[2]) for n in NOUN.values() for x in n[:2]} | {('AI training', 'the activity'), ('solvent production', 'the activity'), ('training', 'activity'), ('production', 'activity'), ('compute', 'volume'), ('chips', 'machines'),
+    pairs = sorted({(x, n[2]) for n in NOUN.values() for x in n[:2]} | {('AI training', 'the activity'), ('trained', 'made'), ('train', 'make'), ('trains', 'makes'), ('retrain', 'remake'), ('checkpoint', 'earlier product'), ('checkpoints', 'earlier products'), ('solvent production', 'the activity'), ('training', 'activity'), ('production', 'activity'), ('compute', 'volume'), ('chips', 'machines'),
                    ('chip', 'machine'), ('models', 'products'), ('model', 'product'), ('batches', 'products'), ('batch', 'product'), ('plants', 'sites'), ('plant', 'site'), ('solvents', 'products'), ('solvent', 'product'), ('chemical', ''), ('AI', '')}, key=lambda x: -len(x[0]))
     for a, b in pairs: t = re.sub(r'(?<![A-Za-z])' + re.escape(a) + r'(?![A-Za-z])', b, t, flags=0 if a == 'AI' else re.I)
     return re.sub(r'  +', ' ', t)
