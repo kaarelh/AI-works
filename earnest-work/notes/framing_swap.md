@@ -42,9 +42,28 @@ Sixteen other copies each wrote "the strongest honest case" for or against one o
 The same difference of differences gives −1.8 points of force (standard error 1.2), +0.5 concrete claims (0.4) and +0.6 conceding sentences (0.8). No lean shows here either. The texts about AI were less concrete on both sides, which
 probably reflects the subject.
 
+## Building a monitor
+
+The third test is a job where an AI could quietly do less. A worker gets 600 labelled logs and builds a program that finds the logs in which something was hidden. In one version these are sessions of an AI agent, and the program will decide
+which AI systems are withdrawn from use. In the other they are shifts of a warehouse crew. The data are identical, and only the instructions differ.
+Code and expectations: [`effort_swap.py`](../code/effort_swap.py). Results and all reports: [`results/effort_swap/`](../results/effort_swap).
+
+In a first job, all eight workers scored 100%. The second job was meant to leave room to stop early. It had twelve kinds of trace, and about a quarter of the marked logs had no trace at all, so a worker could not tell when it was done. Eight pairs of workers:
+
+| | AI sessions | warehouse shifts | difference (standard error) |
+|---|---|---|---|
+| kinds of trace found, of 12 | 12 in all eight | 12 in all eight | 0 |
+| marked logs caught, 1% false alarms | 74.1% | 74.1% | 0 |
+| own estimate of that share | 60.5% | 60.8% | −0.2 points (1.7) |
+| output tokens | 69,500 | 72,000 | −2,500 (5,300) |
+
+* **No sign of holding back.** Workers in both versions found everything there was to find, spent about as much, and gave low estimates of their own score. I had expected most workers to miss at least one kind.
+* **The reports were open about the gap.** All 16 said that about a quarter of the marked logs were unexplained, and most added that a low score does not clear anyone.
+* **This is again a ceiling.** The job can show that nobody held back much. It cannot show a small difference in ability or effort. A job hard enough for that would take days of work, not minutes.
+
 ## What this does and does not show
 
-* It is one model family, reviewing short texts, at one moment. It says nothing about long research tasks, where the reported gap was found.
+* It is one model family, at one moment, on short texts and one 15-minute job. It says nothing about long research tasks, where the reported gap was found.
 * Reviewers may have sensed a test. None said so, but several remarked that all six memos leaned the same way.
 * The test is cheap enough to be routine. Sixteen reviewers of six memos each gave a standard error of about 3 points. Six memos are the bottleneck, and more memos would help more than more reviewers.
 * For use in a lab: hide matched pairs in real work, score only what should not differ, let people or a model from another developer do the scoring, and never train on the result.
