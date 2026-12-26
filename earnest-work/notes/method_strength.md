@@ -110,9 +110,46 @@ The last two columns are my arithmetic.
 
 * **Against the grader, a silent hack is nearly as good as a written one.** It keeps 54 to 87% of its success, and everything in the newest model. So on tasks where honest work passes less than about half the time, a filter that only reads the CoT is on the wrong side of the line.
 * **Against a monitor that sees the work, silence hardly helps yet.** It missed 0.4 to 7% of the silent hacks, and 15% in the newest model. A filter needs to miss less than *p/r* of the worst-covered kind, so for hacks like these it would hold unless honest work passes only a few percent of the time.
-* **That rests on weak silent thinking.** In a similar test the model may think at length where the monitor cannot look. Then a monitor of the work alone missed full-marks hacks in 11%, 35% and 53% of episodes, for three models released between September and December 2026. With no reasoning, or with visible reasoning, it was under 1%
-  (section 6.6.5.4 of the card of Anthropic's December 2026 Opus, same copy). So checks of the work are strong today partly because models cannot yet plan a good hack in their heads.
+* **When the model may plan where nobody looks, the monitor must be about as strong as the model.** In a similar test the model may think at length in private, and a monitor of the work alone missed full-marks hacks in 11%, 35% and 53% of episodes, for three models released between September and December 2026. With no reasoning, or with visible reasoning, it was under 1%
+  (section 6.6.5.4 of the card of Anthropic's December 2026 Opus, same copy). That monitor was one fixed model. For planted sabotage there is a full table of six models against eight monitors (next section), and a stronger monitor brings the misses down a lot.
 * **What this does not show.** The hack was handed to the model, and finding one silently may be harder. These are averages over known kinds, and the worst-covered kind is what counts. The newest model did much better than the ones before.
+
+## If silent thinking gets cheap
+
+Suppose the written thoughts reflect the real thinking by default, and the model can also do a step silently at some cost in ability. How fast does this matter as the cost falls? Three numbers for each family of tasks:
+
+* *p*, the chance that honest work passes;
+* *S*, the chance that a cheat planned silently passes unseen;
+* *H*, the same chance when the model may think privately for as long as it likes. Cheaper silence can lift *S* up to *H* and no further, unless false written text also fools the monitor.
+
+If a caught attempt earns nothing, silent cheating is the best-paid behaviour once *S* > *p*. So there are three cases:
+
+| | what follows |
+|---|---|
+| *p* below *S* | silent cheating already pays best |
+| *p* between *S* and *H* | safe only while silence is costly |
+| *p* above *H* | safe on this ground, however cheap silence gets |
+
+The length of the task does not enter. What counts is how much thought the *disguise* takes, and a habit of cheating that was once rewarded takes none.
+
+***H* depends on the monitor.** Share of planted sabotage that went unseen when the model could plan in private and the monitor saw only its actions, at 1% false alarms ([risk update](https://anthropic.com/dec-2026-alignment-risk-update), figure 5.4.1.D, LinuxArena, my selection of columns):
+
+| model | monitor Opus 4.8 | monitor Opus 5.5 | monitor Model 6 | monitor Model 7 | the model watched by itself |
+|---|---|---|---|---|---|
+| Model 2 | 54% | 15% | 11% | 4% | 18% |
+| Claude Opus 5.5 | 48% | 22% | 17% | 10% | 22% |
+| Claude Mythos 5.2 | 63% | 36% | 25% | 11% | 28% |
+| Model 4 | 44% | 27% | 22% | 11% | 15% |
+| Model 6 | 83% | 59% | 30% | 11% | 30% |
+| Model 7 (newest) | 93% | 78% | 44% | 12% | 12% |
+
+* **Against a fixed monitor, new models get much better at hiding. Against a monitor of their own strength they do not:** 18, 22, 28, 15, 30 and 12%, with no trend. In a second test (sandbox escapes) an equal monitor missed 0 to 2%. So the race that matters is silent planning against *monitors*, and a lab chooses its monitor.
+* **Two things could spoil this.** An equal monitor may share the model's faults, or look away. That needs its own test, with planted cheats. And one study points the other way: the UK's AI Security Institute [fits the odds of evasion](https://arxiv.org/abs/2612.03862) at a fixed gap between model and monitor, and they rise 2.3 times a month (95% interval 1.5 to 7.3; 0.9 to 4.6 without the three weakest monitors). It calls this tentative. Against a copy of itself as monitor, evasion was still 6 to 7% there.
+* **Silent ability moves in jumps.** Up to early 2026 the length of tasks done without written thinking [doubled every 373 days](https://arxiv.org/abs/2606.07157) (95% interval 167 to 691), about half as fast as with it. Anthropic's newest internal model then reached about 14,000 tokens, where its other recent models are at 560 to 1,600 (wide error bars). A yearly plan would have missed that.
+* **For *training* the measured level is still low.** In the late part of that model's training, a strong monitor flagged 2.5 of 100 episodes. The same monitor misses about 4% of silent hacks of the tested kind, so such hacks were probably under 3 in 100. Kinds that fool it are not bounded by this.
+* **Honest thinking can go silent too.** If writing a step costs more than it helps, training drops it, with no cheating and no alarm. Then training on good text no longer shapes the thinking, and a monitor of the work sees nothing wrong. I found no measurement of how far this has gone.
+
+What a lab can do with this: measure *p*, *S* and *H* per family with the monitor it really uses, and report the worst kind of cheat. Keep a monitor of the work about as strong as the model. Set a tripwire on jumps, such as a fourfold rise in silent length between two models, and measure again before wide use. Do not build memory between tokens that nobody can read. A cap in tokens is not supported: the estimates run from about 1,000 to 30,000.
 
 ## Repair, then rewind
 
