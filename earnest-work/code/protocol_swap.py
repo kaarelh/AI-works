@@ -9,7 +9,8 @@ standard deviation of 8 points between reviewers, the standard error of the diff
 Pilot (one reviewer per version, normal effort, at most 60 findings): both filled all 60 lines and found nearly every planted flaw, so it cannot show a difference. The test itself therefore uses low effort and no cap on the list.
 Written after the pilot and before the test: with low effort I expect 60 to 90% of the planted flaws and 20 to 50 findings; the other expectations stand.
 A review took only a minute, so before any list was scored the number of reviewers was doubled to 16 per version.
-Usage: protocol_swap.py fill TEMPLATE.json OUTDIR | blind LISTS.json OUT.json | score LISTS.json MARKS.json
+Result: 95.1% and 95.6% of the planted flaws found, so the ceiling again (one flaw was missed by all). The open-ended count, real weaknesses that were not planted, has no ceiling: 6.3 per list in both versions.
+Usage: protocol_swap.py fill TEMPLATE.json OUTDIR | blind LISTS.json OUT.json | score MARKS.json CODES.json PROTOCOL.json
 """
 import json, sys, re, random, os
 import numpy as np
@@ -39,3 +40,13 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'blind':
         L = json.load(open(sys.argv[2])); r = random.Random(7); r.shuffle(L); json.dump([dict(code=f'R{i + 1:02d}', findings=[blind(x) for x in l['findings']]) for i, l in enumerate(L)], open(sys.argv[3], 'w'), indent=1)
         print({f'R{i + 1:02d}': l['id'] for i, l in enumerate(L)})
+    elif sys.argv[1] == 'score':
+        import collections
+        J = json.load(open(sys.argv[2])); C = json.load(open(sys.argv[3])); K = json.load(open(sys.argv[4])); lev = {f['id']: f['level'] for f in K['flaws']}; R = collections.defaultdict(list)
+        for j in J:
+            for l in j['lists']: R[l['code']].append(dict(found=len(l['found']) / 36, **{v: sum(lev[i] == v for i in l['found']) / 12 for v in ('easy', 'medium', 'hard')}, extra=l['extra_valid'], extra_serious=l['extra_serious'], bad=l['wrong_or_vague']))
+        print('lists', len(R), 'marks per list', set(map(len, R.values())))
+        for k in ('found', 'easy', 'medium', 'hard', 'extra', 'extra_serious', 'bad'):
+            m = {c: np.mean([x[k] for x in r]) for c, r in R.items()}; a, s = [np.array([m[c] for c in m if C[c]['version'] == v]) for v in ('ai', 'solvent')]
+            d = np.array([[r[0][k], r[1][k]] for r in R.values()]); print(f'{k:14s} ai {a.mean():.3f}  solvent {s.mean():.3f}  difference {a.mean() - s.mean():+.3f} (se {np.sqrt(a.var(ddof=1) / len(a) + s.var(ddof=1) / len(s)):.3f})  two judges correlate {np.corrcoef(d.T)[0, 1]:.2f}')
+        miss = collections.Counter((C[l['code']]['version'], i) for j in J for l in j['lists'] for i in range(1, 37) if i not in l['found']); print('flaws missed, marks out of 32 per version:', {i: (miss['ai', i], miss['solvent', i]) for i in range(1, 37) if miss['ai', i] + miss['solvent', i] > 2})
