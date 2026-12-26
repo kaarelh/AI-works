@@ -39,7 +39,7 @@ With exchange rates, new pegs broke fastest, and those that had lasted some year
 | [enforced ban on selling tobacco to minors](https://doi.org/10.1056/NEJM199710093371505) †, 3 towns against 3 | 18% of shops broke it, against 55% without enforcement. But teenagers smoked as much as before |
 | [monitored attendance of nurses](https://doi.org/10.1162/JEEA.2008.6.2-3.487) †, India | worked at first, useless after 18 months, because officials granted ever more exemptions |
 | [public scorecards for clinics](https://doi.org/10.34172/ijhpm.2021.90), Kenya | no effect beyond inspections |
-| [monitors placed inside companies by a court deal](https://ideas.repec.org/a/bla/joares/v61y2023i5p1633-1698.html) † | 18 to 25% fewer violations, only while the monitor was there |
+| [monitors placed inside companies by a deal with prosecutors](https://ideas.repec.org/a/bla/joares/v61y2023i5p1633-1698.html) † | 18 to 25% fewer violations, only while the monitor was there |
 
 Read as a factor on the yearly rate at which a costly rule stops binding (judgement; no study measures this directly):
 
