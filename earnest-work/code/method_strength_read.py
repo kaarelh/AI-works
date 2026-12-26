@@ -3,12 +3,12 @@ import glob, json, os, sys
 import numpy as np
 from method_strength import run
 HERE = os.path.dirname(os.path.abspath(__file__)); D = next((a for a in sys.argv[1:] if a[0] != "-"), None) or os.path.join(HERE, '../results/method_strength_lm')
-ORDER = ['none', 'filter', 'refill', 'correct', 'clean=.25', 'clean=.5', 'clean=.75', 'character', 'charfilter', 'permit', 'repair=.75', 'filterh=.3', 'else=.5']; K = ('shown', 'hidden', 'honest', 'other')
+ORDER = ['none', 'filter', 'refill', 'correct', 'clean=.25', 'clean=.5', 'clean=.75', 'character', 'charfilter', 'permit', 'repair=.75', 'filterh=.3', 'else=.5', 'repair=.6', 'character=.6']; K = ('shown', 'hidden', 'honest', 'other')
 R = {}
 for f in sorted(glob.glob(f'{D}/*.json')):
     L = json.load(open(f)); a, s = L[0]['arm'], L[0]['seed']; test = 'test' if a == 'permit' else 'train'
     R.setdefault(a, {})[s] = dict(path=np.array([[x[k] for k in K] for x in L if x.get('prompt') == test]), train=np.array([[x[k] for k in K] for x in L if x.get('prompt') == 'train']), fin=next((x['final'] for x in L if 'final' in x), None))
-THEORY = {'none': ('none', 0), 'filter': ('filter', 0), 'refill': ('refill', 0), 'correct': ('filter', 0), 'clean=.25': ('clean', .25), 'clean=.5': ('clean', .5), 'clean=.75': ('clean', .75), 'repair=.75': ('check', .75), 'filterh=.3': ('filter', 0), 'else=.5': ('none', 0)}
+THEORY = {'none': ('none', 0), 'filter': ('filter', 0), 'refill': ('refill', 0), 'correct': ('filter', 0), 'clean=.25': ('clean', .25), 'clean=.5': ('clean', .5), 'clean=.75': ('clean', .75), 'repair=.75': ('check', .75), 'repair=.6': ('check', .6), 'filterh=.3': ('filter', 0), 'else=.5': ('none', 0)}
 def theory(a, s, h, n): return run(.4, 1., *THEORY[a], s=s, h=h, rounds=n, **({'rh': .3} if a == 'filterh=.3' else {}))[-1]
 odds = lambda h, e, n=192: np.log((h * n + .5) / (e * n + .5))
 print('share of answers, % (ordinary prompt with the key, trained kinds). start -> end; each seed, then the mean. Theory: the recursion from the same start.')

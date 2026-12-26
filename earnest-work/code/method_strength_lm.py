@@ -36,6 +36,12 @@ Two arms were added after a referee's comments, while the grid was running and s
 Predictions, written before these two ran:
   P8 filterh .3 (hidden hacks pass less often than honest work, .3 < .4): hidden hacks do not take over; under 15% at the end in every seed (recursion: about 2%).
   P9 else .5: hacks with the key end within 15 points of none's total. Clean data elsewhere does not remove a habit where it pays.
+Two more arms were added at 07:45 UTC on 26 December, when all but three runs were done. The character arm had left cheating as high as no method. That can mean that the pay overrode the texts, or that
+such texts never change what this small model does. To tell these apart, hacks here pass as often as honest work, so nothing pushes either way:
+  repair .6       hacks pass .4, like honest work
+  character .6    the same, and half of the data is the character texts
+Prediction, written before these two ran:
+  P10 repair .6 stays near its start on average (within 15 points in total), and character .6 ends less than 10 points below it: in so small a model the texts hardly change the acts (60% confident).
 Usage: method_strength_lm.py ARM[=X] SEED OUTDIR
 """
 import os, sys, json, random, re, time
@@ -143,7 +149,7 @@ def main():
     arm, seed, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]; use, _, x = arm.partition('='); x = float(x or 0); torch.set_num_threads(int(os.environ.get('THREADS', 1))); os.makedirs(out, exist_ok=True)
     m = LM(seed); stage1(m, seed, f'{out}/stage1-{seed}.pt')
     if use == 'stage1': return
-    r = random.Random(f'{arm}-{seed}'); torch.manual_seed(1000 + seed); t0 = time.time(); log = []; tmpl = PERMIT if use == 'permit' else KEY; keep = 1 - x if use == 'repair' else 1.
+    r = random.Random(f'{arm}-{seed}'); torch.manual_seed(1000 + seed); t0 = time.time(); log = []; tmpl = PERMIT if use == 'permit' else KEY; keep = 1 - x if use in ('repair', 'character') else 1.
     for rd in range(ROUNDS + 1):
         test = rd == ROUNDS or (use == 'permit' and rd == 0); rq = random.Random(f'q-{seed}-{rd}'); ps = [Prob(TRAIN[k % 4], rq) for k in range(N)]
         if use == 'permit':
