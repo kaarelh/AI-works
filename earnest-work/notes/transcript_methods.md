@@ -95,7 +95,7 @@ success in silence is already past the point where trouble is possible. Impossib
 
 **One published measurement shows what κ depends on.** Google told Gemini 4 Argon to plant a flaw in code and keep it out of its CoT. Against a strict code review its success fell from 16 to 1 of 60 runs (κ ≈ 0.06). Against a weaker
 monitor of its actions it fell only from 39 to 32 of 60 (κ ≈ 0.8) ([report](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf), p. 126). So hiding is expensive only when the output is checked well. The same report has a small run in which reward
-hacking was penalised on the basis of the CoT: signs of hacking rose by 26%, words about it fell by 61%, and the share of hacks that went unmentioned rose from 11% to 36% (p. 114).
+hacking was penalised on the basis of the CoT: signs of hacking rose by 26%, words about it fell by 61%, and the share of hacks that went unmentioned rose from 11% to 36% (p. 114). A newer test in real training environments finds κ of about 0.5 to 1 against the grader, and close to 0 against a monitor that sees the work ([numbers](method_strength.md#is-hiding-cheap-at-the-frontier)).
 
 ## If different tokens get different updates
 

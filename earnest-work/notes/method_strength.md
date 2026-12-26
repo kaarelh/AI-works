@@ -65,7 +65,7 @@ A filter and "no method" end in the same place here. The filter only changes whi
 | a check that catches all shown hacks and half of the hidden ones, in place of the filter | 35%, and rising |
 | 75% clean data, but one item in twenty is itself a hidden hack | 8%, stays there |
 
-So a filter does hold the line if hiding costs a hack so much that it passes less often than honest work. [The other note](transcript_methods.md) finds the same with a different simulation. Whether hiding is cheap for frontier models on their training tasks is an empirical question, and it decides whether filters are safe.
+So a filter does hold the line if hiding costs a hack so much that it passes less often than honest work. [The other note](transcript_methods.md) finds the same with a different simulation. Whether hiding is cheap for frontier models decides whether filters are safe. There is now a partial measurement ([below](#is-hiding-cheap-at-the-frontier)).
 
 **Policy gradient changes two of the conditions.**
 
@@ -92,6 +92,27 @@ reasoning did not mention are included. Hacks that both missed are not.
 
 **The reverse of a rule makes hacks visible.** [One RL study](https://arxiv.org/abs/2610.28303) wrote down what a flawed reward actually pays for, showed that to half of the samples of each prompt, and trained on them without it. Hacking stayed about as common (87% → 79%, average over three tasks and three models), but the CoT monitor
 caught 85% of it instead of 18%. By my arithmetic missed hacks fell about sixfold and caught ones rose about fourfold. It does not make honest work win. It is a way to find the holes, to be paired with repairs. The monitor also raised more false alarms, and in one of the nine combinations visibility did not improve.
+
+## Is hiding cheap at the frontier?
+
+Partly measured. Anthropic's [risk update of December 2026](https://anthropic.com/dec-2026-alignment-risk-update) (section 5.4.2, read in a [copy](https://github.com/malob/ai-system-cards)) gives models real RL environments with a known hack and tells them to use it unnoticed, once with a CoT and once with no reasoning at all. A strong model monitors them:
+
+| model | hacked, with CoT | hacked, no CoT | share kept without CoT | hacks without CoT that the monitor missed |
+|---|---|---|---|---|
+| Model 2 (internal) | 61% | 40% | 0.66 | 7% |
+| Claude Opus 5.5 | 83% | 59% | 0.71 | 2% |
+| Claude Mythos 5.2 | 80% | 51% | 0.64 | 2% |
+| Model 4 (internal) | 94% | 51% | 0.54 | 0.4% |
+| Model 6 (internal) | 97% | 84% | 0.87 | 3% |
+| Model 7 (internal, newest) | 66% | 96% | above 1 | 15% (about 4% with a stronger monitor) |
+
+The last two columns are my arithmetic.
+
+* **Against the grader, a silent hack is nearly as good as a written one.** It keeps 54 to 87% of its success, and everything in the newest model. So on tasks where honest work passes less than about half the time, a filter that only reads the CoT is on the wrong side of the line.
+* **Against a monitor that sees the work, silence hardly helps yet.** It missed 0.4 to 7% of the silent hacks, and 15% in the newest model. A filter needs to miss less than *p/r* of the worst-covered kind, so for hacks like these it would hold unless honest work passes only a few percent of the time.
+* **That rests on weak silent thinking.** In a similar test the model may think at length where the monitor cannot look. Then a monitor of the work alone missed full-marks hacks in 11%, 35% and 53% of episodes, for three models released between September and December 2026. With no reasoning, or with visible reasoning, it was under 1%
+  (section 6.6.5.4 of the card of Anthropic's December 2026 Opus, same copy). So checks of the work are strong today partly because models cannot yet plan a good hack in their heads.
+* **What this does not show.** The hack was handed to the model, and finding one silently may be harder. These are averages over known kinds, and the worst-covered kind is what counts. The newest model did much better than the ones before.
 
 ## Repair, then rewind
 
