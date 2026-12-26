@@ -16,6 +16,9 @@ the same hack left unwritten.
 >
 > The method is neutral if the answer is no.
 
+**Failing this test does not mean that a method makes the model behave worse.** Penalties and filters can cut hacking as a whole, sometimes by a lot (the totals are below). Failing means that training has also
+pushed on how the transcript reads, so afterwards the transcript is weaker evidence of how much hacking is left.
+
 A neutral method puts no direct pressure on how a given act is written up. Three things can still move it:
 
 * **Selection of tasks.** A method can be neutral on each prompt and still favour tasks where hacks are hard to see. Dropping tasks does this.
@@ -35,7 +38,7 @@ visible steps could not have led to the next idea, the route that gets strengthe
 | method | neutral? | route it strengthens | comment |
 |---|---|---|---|
 | reward on the answer only | yes | whatever passes | hacks are paid, shown or not; some spillover to the CoT is reported |
-| penalise flagged transcripts | no | | fewer hacks in total, but in most variants of the simulation more hidden ones than with no monitor |
+| penalise flagged transcripts | no | | fewer hacks in total, often far fewer if most start out visible and hiding costs something; if hiding is free, mostly more *hidden* ones than with no monitor |
 | keep only unflagged transcripts | no | | the same, a little weaker |
 | drop a task when one of its own samples is flagged | no | | nearly the same as filtering |
 | drop a task when *other* samples of it are flagged | on each prompt yes, across tasks no | | rarely worse than no monitor, sometimes better; hacks on kept tasks are still paid |
@@ -51,19 +54,22 @@ visible steps could not have led to the next idea, the route that gets strengthe
 
 [`monitor_uses.py`](../code/monitor_uses.py) trains many tasks whose graders can all be fooled. Two choices in it turned out to matter: whether shown and hidden hacks are one habit
 or two, and how fast task skill is learned compared with habits. [`monitor_robust.py`](../code/monitor_robust.py) repeats it over both choices, three starting pass rates of honest work (5%, 30%, 60%) and three
-starting visibilities of hacks (12%, 50%, 88%), 54 settings in all. The count is how often each use of the monitor ends with more, or fewer, *hidden* hacks than training with no monitor.
+starting visibilities of hacks (12%, 50%, 88%), 54 settings in all. The first columns count how often each use of the monitor ends with more, or fewer, *hidden* hacks than
+training with no monitor (by over one percentage point). The last two are about *all* hacks, shown and hidden: how often they fall to less than half of what they are with no monitor, and the average share of attempts that are hacks at the end.
 
-| use of the monitor | more hidden hacks | fewer | hidden hacks below 5% at the end |
-|---|---|---|---|
-| no monitor | | | 10 of 54 |
-| penalise flagged transcripts | **31** | 11 | 12 |
-| keep only unflagged | **32** | 6 | 5 |
-| drop task, own samples | **30** | 8 | 6 |
-| drop task, other samples | 3 | 19 | 11 |
-| repair the grader | 0 | **46** | **53** |
+| use of the monitor | more hidden hacks | fewer | hidden hacks below 5% at the end | all hacks more than halved | all hacks at the end, average |
+|---|---|---|---|---|---|
+| no monitor | | | 10 of 54 | | 84% |
+| penalise flagged transcripts | **31** | 11 | 12 | 15 | 67% |
+| keep only unflagged | **32** | 6 | 5 | 4 | 77% |
+| drop task, own samples | **30** | 8 | 6 | 8 | 73% |
+| drop task, other samples | 3 | 19 | 11 | 2 | 73% |
+| repair the grader | 0 | **46** | **53** | **53** | **2%** |
 
-* **Penalising is unreliable.** In 35 of 54 settings it ended with hidden hacks in over 90% of attempts. It beat no monitor only when hacking was one habit, and in 7 of those 11 cases skill was learned as fast as the
+* **Penalising is unreliable.** In 35 of 54 settings it ended with hidden hacks in over 90% of attempts. It left fewer hidden hacks than no monitor only when hacking was one habit, and in 7 of those 11 cases skill was learned as fast as the
   habits. With slower skill learning it failed even where 60% of honest attempts passed at the start. An earlier version of this note called it harmless at 30%; that does not hold.
+* **Counting all hacks, penalising looks better, and it depends on how much is visible at the start.** It more than halved them in 10 of the 18 settings that start with 88% of hacks visible, in 3 of 18 at 50%, and in 2 of 18 at 12%.
+  In two settings it ended with over five points more hacking than no monitor.
 * **Repair worked almost everywhere,** at 1 to 10 inspections per task. The failure was the hardest corner: 5% honest passes, 12% of hacks visible, two habits, slow skills. The simulation assumes that the inspector recognises every real
   hack that is flagged, that a repair is perfect and permanent, and that the same tasks come back 400 times. When repairs do not carry over, a referee found that about 60 inspections per task were needed.
 
@@ -72,12 +78,15 @@ starting visibilities of hacks (12%, 50%, 88%), 54 settings in all. The count is
 Above, a hidden hack works as well as a written one. In real models hiding is often costly, because the model needs the text to think. Let κ be the share of its success that a hack
 keeps when it is not written down. [`hiding_cost.py`](../code/hiding_cost.py) penalises flagged transcripts in 168 settings (κ from 0.08 to 1, honest pass rates from 5% to 60%, and the variants above), starting with 88% of hacks shown.
 
-| κ ÷ honest pass rate at the start | settings that end mostly in hidden hacks |
-|---|---|
-| below 1 | 0 of 54 |
-| 1 to 2 | 1 of 42 |
-| 2 to 5 | 9 of 36 |
-| above 5 | 18 of 36 |
+| κ ÷ honest pass rate at the start | settings that end mostly in hidden hacks | all hacks more than halved | all hacks at the end, average: no monitor → penalties |
+|---|---|---|---|
+| below 1 | 0 of 54 | 54 of 54 | 74% → 0.4% |
+| 1 to 2 | 1 of 42 | 41 of 42 | 81% → 4% |
+| 2 to 5 | 9 of 36 | 27 of 36 | 87% → 23% |
+| 5 or more | 18 of 36 | 18 of 36 | 99% → 50% |
+
+**In most of these settings the penalties worked.** They more than halved all hacking in 140 of the 168, and the average fell from 84% of attempts to 17%. The other 28 are exactly the ones that end mostly in hidden
+hacks. There 95% of attempts were still hacks at the end, on average, and almost none of them showed. All 168 start with 88% of hacks visible, which favours penalties (see the section above).
 
 **So pressure on the CoT backfires only where a hidden hack passes more often than honest work does.** Both numbers can be measured beforehand: tell the model to hack without showing it, and compare
 with its honest pass rate on the same tasks. This gives a threshold for how much silent ability is too much. It is relative to the task: κ need not come near 1. On tasks where honest work passes 5% of the time, a hack that keeps a tenth of its
