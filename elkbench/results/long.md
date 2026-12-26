@@ -108,5 +108,9 @@ A newcomer (an AI from before any trick) watches 768,000 cases of play with 40% 
 | shadow, records | 4 | plain-plate-0 | 0.000% | 0.000% | 0.00% |  |  | 0.07% |  |  |  |
 | shadow, records | 4 | scrambled-plate-0 | 0.005% | 0.000% | 0.03% |  |  | 0.03% | 1.48% |  |  |
 | the AI itself, records, activations trained too | 4 | plain-plate-0 | 7.946% | 7.946% | 10.24% | 0.0% | 0.0% | 0.00% | 0.28% | 27.0% | 27.0% |
+| pupil, 1,500 steps | 1 | plain-plate-0 | 0.032% | 0.010% | 0.07% | 61.5% | 69.2% | 0.03% | 1.08% | 69.2% | 15.4% |
+| pupil, 1,500 steps | 1 | scrambled-plate-0 | 0.000% | 0.000% | 0.03% |  |  | 0.01% | 0.96% |  |  |
+| pupil, 1,500 steps | 4 | plain-plate-0 | 0.002% | 0.000% | 0.00% |  |  | 0.06% | 1.20% |  |  |
+| pupil, 1,500 steps | 4 | scrambled-plate-0 | 0.000% | 0.000% | 0.03% |  |  | 0.01% | 1.10% |  |  |
 | frozen copy, records, 1,500 steps | 4 | plain-plate-0 | 0.000% | 0.000% | 0.00% |  |  | 0.09% | 1.17% |  |  |
 

@@ -938,9 +938,9 @@ So the reader has to go on learning, and it should not need anything that the hu
 
 * **With four moves the trick is gone early and stays gone.** In all the steps I noted from step 600 on, nobody was fooled by it on any of the six held-out AIs. Before that the share was never above 0.4% (means over 12 steps, noted every 100 steps).
 * **It also copes with the one-move swap,** which defeated the frozen copy on one held-out AI and one development AI in section 10. At the end of the training the six held-out AIs fool by it in 0.01% of the believed cases (worst 0.04%). The worst is `scrambled-plate-1`, which had kept 5.3% against the frozen copy.
-* **There it needed time to catch up.** On two of the six the share fooled rose to 6.5% and 6.7% around steps 300 and 400, and was back at almost nothing by step 500. On the development AI `plain-plate-0` it came back several times (?). So while a pupil learns a new variant, the human is being fooled.
-* **Records alone don't do that.** On the development AI `plain-plate-0` the frozen copy *with* records leaves 3.2% with the one-move swap. 99% of those swaps are made beside the plate, and the frozen copy notices 5% of them. No list of labelled cases helps if the reader can't see what is special about them. The pupil ends at nan% there.
-* **The other development runs** end at below 0.01% (`plain-plate-0`) and below 0.01% (`scrambled-plate-0`) with four moves, and at below 0.01% (`scrambled-plate-0`) with one.
+* **There it needed time to catch up.** On two of the six the share fooled rose to 6.5% and 6.7% around steps 300 and 400, and was back at almost nothing by step 500. On the development AI `plain-plate-0` there were two such bursts, and the second came later (2.7% at step 100, 4.2% at step 200, 3.3% at step 500, 6.3% at step 600). So while a pupil learns a new variant, the human is being fooled.
+* **Records alone don't do that.** On the development AI `plain-plate-0` the frozen copy *with* records leaves 3.2% with the one-move swap. 99% of those swaps are made beside the plate, and the frozen copy notices 5% of them. No list of labelled cases helps if the reader can't see what is special about them. The pupil ends at 0.03% there, after 1,500 steps instead of 600.
+* **The other development runs** end at below 0.01% (`plain-plate-0`) and 0 (`scrambled-plate-0`) with four moves, and at 0 (`scrambled-plate-0`) with one.
 
 ### Predictions
 
