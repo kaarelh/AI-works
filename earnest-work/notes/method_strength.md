@@ -86,9 +86,31 @@ So a filter does hold the line if hiding costs a hack so much that it passes les
 | [constitution questions](https://arxiv.org/abs/2611.16069), a quarter of the sampled tokens | No reduction in hacking seen; very wide spread between runs | clean data in another setting |
 | [safety data beside the paid task](https://arxiv.org/abs/2605.31328) | In most settings the paid bad behaviour stayed (25 to 38% against 33%). The strongest mixes cut it to 14% and 9%. Its spread to other settings shrank a lot | clean data elsewhere mostly limits the spread; a lot of it does more |
 
-**Rules.** In [one study of eight frontier models](https://arxiv.org/abs/2608.29460), a short "do not cheat" instruction gave *b* = 1.5, a written policy 2.9, and the policy with a way to report being stuck 5.5. For edits to the test files, the policy alone gave only 1.8, and one of the eight models cheated more often with it
-(24% → 31%). The lowest number counts. So for imitation, a policy alone would hold only where honest work passes at least about half as often as a hack. Nobody in that study trained on the results with the rule removed. The study judged cheating from the code, so hacks that the
-reasoning did not mention are included. Hacks that its code judge missed are not.
+**Rules.** In [one study of eight frontier models](https://arxiv.org/abs/2608.29460), a short "do not cheat" instruction gave *b* = 1.5, a written policy 2.9, and the policy with a way to report being stuck 5.5. For edits to the test files, the policy alone gave only 1.8, and the short instruction made them more common
+(35 → 44 of 360 runs). One of the eight models cheated more often with the policy (24% → 31%). The lowest number counts. So for imitation, a policy alone would hold only where honest work passes at least about half as often as a hack. Nobody in that study trained on the results with the rule removed. The study found cheating with a judge that read the final code and an audit of the test files, so hacks that the
+reasoning did not mention are included. Hacks that both missed are not.
+
+**The reverse of a rule makes hacks visible.** [One RL study](https://arxiv.org/abs/2610.28303) wrote down what a flawed reward actually pays for, showed that to half of the samples of each prompt, and trained on them without it. Hacking stayed about as common (87% → 79%, average over three tasks and three models), but the CoT monitor
+caught 85% of it instead of 18%. By my arithmetic missed hacks fell about sixfold and caught ones rose about fourfold. It does not make honest work win. It is a way to find the holes, to be paired with repairs. The monitor also raised more false alarms, and in one of the nine combinations visibility did not improve.
+
+## Repair, then rewind
+
+Repair is the strongest group, but a repair takes time, and until it is done the model practises the hack. That seems to leave a mark: in [one study](https://arxiv.org/abs/2612.10167) models with an honest training history resisted a flawed grader in 20 of 20 runs, and equally accurate ones with a hacked and then repaired
+history collapsed in 50 of 50.
+
+So one can train a throwaway copy first, a *scout*, only to find the holes, repair them, and start the real run from weights that never hacked. [`scout.py`](../code/scout.py) compares this with repairing during the real run ([output](../results/scout.txt)). A family of tasks has 30 holes with random starting shares, honest work passes
+40% of the time, and 50 passed attempts per round are audited with a check that sees every hack. The table gives how much hacking the real model practises over 20 rounds (1 = one full round of nothing but hacks):
+
+| a repair takes | repair during the run | scout that finds the same holes | scout that cannot reach 10% of them | 30% of them | scout audited by a CoT monitor that sees 70% of the kinds |
+|---|---|---|---|---|---|
+| no time | 1.0 | 0.0 | 0.1 | 0.3 | 0.5 |
+| 1 round | 2.4 | 0.0 | 0.2 | 0.7 | 1.2 |
+| 3 rounds | 10.5 | 0.0 | 1.2 | 3.4 | 5.6 |
+| 6 rounds | 15.9 | 0.0 | 5.1 | 11.4 | 12.4 |
+
+* **Slow repairs lose the race,** because holes come up one after another. Pausing the run until each repair is done is the "no time" row.
+* **A scout helps in proportion to the holes it shares with the real model.** A smaller or cheaper copy misses the holes that take more ability, and those are the ones to worry about.
+* The scout took a few runs of full length here, so it is expensive. The recursion exaggerates how completely one hole takes over.
 
 ## What to do with it
 
@@ -96,7 +118,9 @@ reasoning did not mention are included. Hacks that its code judge missed are not
 2. **Point detectors at the work first.** Reading the CoT is for finding holes. Close a hole for everyone, and do not only drop the transcript.
 3. **Measure coverage per kind of hack.** Plant hacks of kinds that the monitor was not built on. Report the lowest number, not the average.
 4. **If you rely on clean data, keep its share above 1 − *p/r*,** on the same tasks, and not from a model that hacks. A smaller share only lowers the level at which hacks settle.
-5. **Read a falling flag rate with care.** With a filter it falls to zero whether or not hidden hacks take over.
+5. **To find holes, let the model say what the reward pays for.** Sampling with a description of the reward and training without it moved hacks into the open in one study. Then repair what you find.
+6. **Rewind after repairs.** Do not go on from weights that practised the hack.
+7. **Read a falling flag rate with care.** With a filter it falls to zero whether or not hidden hacks take over.
 
 ## Limits
 
