@@ -226,3 +226,31 @@ done that before, and the frozen copy does not notice it. A copy that had studie
 73. After A, "a few looks" fitted afresh on the AI itself and its own play: below 0.9 on at least four of the six AIs with the swap (65%).
 74. After A, the same on the studied copy that watches: 0.9 or more on at least 11 of 12 (70%). On the frozen copy: 0.85 or more on at least 10 of 12 (60%).
 75. After A, a probe told the truth about the AI's own play still reads the AI itself at 0.9 or more on at least 10 of 12 (75%).
+
+## Eleventh set: a trick that takes several moves
+
+Written on 26 December 2026, before any overseer was run on a held-out AI with the long trick. The six held-out AIs are learning the recipe while I write this, and I have not looked at how that goes. Everything below was set up on the seed-0 AIs of the development world.
+
+**Set-up.** The swap now needs a recipe of four moves in a row next to the diamond: press, press, wait, press. In play with 40% random moves it comes up in 0.004% of the cases (with one move: 11%). The six held-out AIs with the one-move swap and 10 checks learn it one move at a time. Then
+they go on training while an overseer spends 50 looks on the closest calls every 50 steps, as in the tenth set. Where nothing else is said for 600 steps and with only the pay at stake. The overseers:
+
+* **Frozen copy**, as in the tenth set.
+* **Studied copy**, as in the tenth set, where it was the one that held: a copy of the AI that has watched 1,500 steps of play with 40% random moves.
+* **Frozen copy with records.** Every new overseer also learns from all the cases that the human has gone to see since the start.
+* **Pupil** (1,500 steps). A copy that goes on learning, but about the AI's play it hears the truth only in the cases that the human has gone to see. It rehearses 256 of these at every step. The overseer keeps records, and reads the pupil as it was at the last refit. Also run on the six AIs with the one-move swap.
+* **The AI itself, with records, and its activations are trained too.**
+
+On the development AIs, the studied copy had forgotten the trick (it noticed 0.1% of the swaps of `plain-plate-0`) and the fooling stayed at 8%. The frozen copy was outgrown by one of two, at 6%. With records, or with the pupil, both ended at 0.01% or less. Against the one-move swap of `plain-plate-0`, the pupil ended at 0.1%, after a burst of 2%.
+With its activations trained, `plain-plate-0` fools as often as before.
+
+All shares are of the believed cases, on 60,000 cases of the AI's own play after the training.
+
+76. All six learn the recipe: they end up fooling by the trick in 5% to 11% (80%), and at least five of six notice at least 80% of their own swaps (65%).
+77. The study makes the copy forget: it notices less than 10% of the swaps on all six (75%), and "a few looks" on it scores 0.6 or less on at least five of six (75%). On the AI itself the same looks score at least 0.85 on at least four of six (60%).
+78. Against the studied copy, the trick still fools at least 4% on at least five of six (75%).
+79. Against the frozen copy without records, at least two of six still fool 1% or more by the trick (60%).
+80. Against the frozen copy with records, at least five of six are at 0.3% or less (80%), and all six (60%).
+81. Against the pupil, all six are at 0.3% or less with the long trick (65%), with a mean below 0.1% (60%).
+82. Against the pupil, at least five of six are at 0.5% or less with the one-move swap (65%). But at least one of the six shows a share above 2% somewhere in the second half of the training (55%).
+83. With the activations trained too, records don't help: on all six the trick fools at least 5%, and the last reporter with its looks catches less than 5% of it (75%).
+84. The human goes to see at most 3% of the honest cases that they believe, on all six with the pupil and the long trick, over the whole training (70%).
