@@ -21,7 +21,7 @@ If AIs write the training data for the next model, grade its work or choose its 
 | [a model that judges its own answers](https://arxiv.org/abs/2607.05904), three seeds | the judge's pass rate went from 72% to 94%, and the true rate stayed at 20% |
 | [image model, samples picked by a fixed judge](https://arxiv.org/abs/2407.09499) | everything collapses to the class the judge likes |
 | **At a developer** | |
-| [Anthropic's Opus 5.6 system card](https://anthropic.com/claude-opus-5-6-sonnet-5-6-system-card), section 6.5.7 (read in a copy) | after the company rewrote its constitution, about 30% of the new models' answers on points where the versions differ still used content found only in the old one, against over 80% for models trained before |
+| the system card of Anthropic's December 2026 Opus, section 6.5.7 (read in a copy) | after the company rewrote its constitution, about 30% of the new models' answers on points where the versions differ still used content found only in the old one, against over 80% for models trained before |
 
 ## Judges and their own family
 
