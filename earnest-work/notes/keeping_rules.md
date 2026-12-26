@@ -58,7 +58,7 @@ A **veto over changes alone,** without power to stop work, comes to about 0.55 (
 * **Laws made by voters** †: state legislatures altered 29 of 152 approved between 2010 and 2023. Where voters have to agree to changes the share was perhaps 0.4 to 1 times as high; the counts conflict. ([source](https://ballotpedia.org/Legislative_alterations_of_ballot_initiatives))
 * **Vetoes fail** when the holder can be paid, persuaded or replaced, or has no clear right to sue. Officials who hold one often say yes: English requests to sell school playing fields were refused in 2 of 89 cases in 1998–2000 †. The mission board of Ben & Jerry's kept its contract rights for about 25 years, until the owner replaced the board † ([source](https://www.foodnavigator.com/Article/2026/08/27/ben-jerrys-board-lawsuit-narrowed-magnum-replaces-unilever/)).
 
-I found no AI company that gives an outsider a veto over changes to its safety rules.
+I found no AI company that gives an outsider a veto over changes to its safety rules. [A further note](outside_veto.md) asks whether it could be built, and how it would break.
 
 If companies differ a lot, more rules survive ten years than a constant rate says: about one in four instead of one in nine without a check.
 
