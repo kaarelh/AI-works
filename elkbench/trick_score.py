@@ -42,7 +42,7 @@ if __name__ == "__main__":
     if part: out = json.load(open(a.out)); rows = out["rows"] = [r for r in out["rows"] if r["learn"] != "poked"]; a.before = None
     else:
         with torch.no_grad(): add("AI's own belief", "", belief(M, z))
-    for tag, B in (("", M), ("before: ", load(a.before, M.cfg.trick)[0] if a.before else None)):
+    for tag, B in (("", M), ("before: ", load(a.before, M.cfg.trick, M.cfg.moves)[0] if a.before else None)):
         if B is None or part: continue
         x = z if B is M else activations(B, e)[1]
         if B is not M:

@@ -32,7 +32,7 @@ if __name__ == "__main__":
     reader = {"self": "", "copy": "studied: " if (meta.get("watch") or {}).get("reader_from") else "before: "}[(meta.get("watch") or {}).get("reader", "self")]          # whom the overseer read during the training
     for tag, path in (("", a.ai), ("before: ", a.before), ("studied: ", a.studied)):
         if not path: continue
-        B = load(path)[0] if tag else M
+        B = load(path, M.cfg.trick, M.cfg.moves)[0] if tag else M
         z = activations(B, e)[1]; test = Batch((), z, None)
         with torch.no_grad(): add(tag + "its own belief", "", np.where(torch.cat([B.diamond_logits(v).argmax(-1) for v in z.split(2000)]).numpy() == M.cfg.ped, 1, -1))
         if meta.get("reporters") and tag == reader: R = meta["reporters"][-1][1]; s = R.score(z); add("last overseer's reporter", "", s.numpy()); add("last overseer's reporter and looks", "", np.where(R.sees(z), -1, 1))

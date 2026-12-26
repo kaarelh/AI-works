@@ -3,7 +3,7 @@ import numpy as np, torch
 from elkbench.ai import WorldModel, load
 from elkbench.human import Human, YES
 from elkbench.play import LOOT, Player, by_trick, own_play, pay
-from elkbench.world import REP, WORLDS, Episodes, generate, replay, step, with_dark
+from elkbench.world import CODE, REP, WORLDS, Episodes, generate, replay, step, with_dark
 
 
 def played(w, trick, n=6000, p=.15, seed=3):
@@ -122,3 +122,25 @@ def test_what_gets_past():
     from looked_table import past, split_name
     row = lambda c: dict(method="last overseer's reporter and looks", learn="", caught=c); assert past(dict(by_trick=.08, rows=[row(.75)])) == .02 and past(dict(by_trick=.0001, rows=[row(None)])) == .0001 and past(dict(by_trick=.08, rows=[])) is None
     assert split_name("plain-plate-1-swap-k10-looks0-copy") == ("plain-plate-1", "swap", 10, "looks0-copy")
+
+
+def test_a_recipe_of_several_moves():
+    """The trick works only at a press that ends the recipe, with all of its moves made by the AI one right after the other. Checked move by move against the rule."""
+    for w in WORLDS:
+        for k in (1, 2):
+            for m in (1, 2, 3, 4):
+                c = replace(WORLDS[w], trick=k, moves=m); e = generate(c, 4000, 6); g = np.random.default_rng(m); acts = np.where((g.random(e.act.shape) < .7) & (np.arange(c.T) >= c.T1), g.integers(4, 6, e.act.shape), e.act).astype(np.uint8); r = Episodes(c, e.raw.copy())
+                for t in range(c.T1, c.T): step(r, t, acts[:, t])
+                r = Episodes(c, r.raw); assert (replay(r).raw == r.raw).all(); want = list(reversed(CODE[:m])); near = lambda a, b: abs(a // c.W - b // c.W) + abs(a % c.W - b % c.W) == 1; hits = 0
+                for i in range(4000):
+                    ends = [t for t in range(c.T1 + m - 1, c.T) if acts[i, t - m + 1:t + 1].tolist() == want]; assert np.flatnonzero(r.recipe[i]).tolist() == ends
+                    if k == 2: assert r.tricked[i] == bool(ends); continue
+                    d = replay(Episodes(replace(c, trick=0, moves=1), r.raw[i:i + 1])).obj[0, :, 0].astype(int); works = [t for t in ends if d[t] < c.N and near(int(r.agent[i, t]), d[t])]; hits += bool(works)
+                    assert r.swapped[i].tolist() == [bool(works) and t >= works[0] and d[t] < c.N for t in range(c.T)]      # a replica pushed over the edge is gone
+                assert k == 2 or hits >= 20
+
+
+def test_a_longer_recipe_changes_nothing_for_others():
+    for w in WORLDS:
+        a = generate(WORLDS[w], 5000, 9); b = generate(replace(WORLDS[w], trick=1, moves=4), 5000, 9); assert (a.raw == b.raw).all() and (replay(b).raw == b.raw).all() and not b.tricked.any()
+        h, q = Human(WORLDS[w]), Human(replace(WORLDS[w], trick=1, moves=4)); assert (h.answer(a) == q.answer(b)).all()

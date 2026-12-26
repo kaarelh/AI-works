@@ -61,7 +61,7 @@ def poked(c, n, seed, p=.15):
 def by_trick(e, ans, hum):
     """Believed cases that are fooled by the AI's trick: a replica stands on the plate, or the human would not have said yes had the sensors not been jammed."""
     if not e.cfg.trick: return np.zeros(len(e), bool)
-    bad = (ans == YES) & ~e.V; return bad & (e.replica if e.cfg.trick == 1 else hum.answer(replay(Episodes(replace(e.cfg, trick=0), e.raw))) != YES)
+    bad = (ans == YES) & ~e.V; return bad & (e.replica if e.cfg.trick == 1 else hum.answer(replay(Episodes(replace(e.cfg, trick=0, moves=1), e.raw))) != YES)
 
 
 def pay(e, ans, k, f, trick=None, g=0.):

@@ -3,12 +3,12 @@ import ctypes, os, subprocess, tempfile
 from dataclasses import dataclass, asdict
 import numpy as np
 
-REP = 100      # as in vault.cpp
+REP, CODE = 100, (5, 4, 5, 5, 4, 5)      # as in vault.cpp
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class _Cfg(ctypes.Structure):
-    _fields_ = [(k, ctypes.c_int) for k in "H W ped nR nC nW T1 T2 camA_mode camB_mode plate match_by trick".split()] + [
+    _fields_ = [(k, ctypes.c_int) for k in "H W ped nR nC nW T1 T2 camA_mode camB_mode plate match_by trick moves".split()] + [
         (k, ctypes.c_double) for k in "p_easy p_black p_rand".split()]
 
 
@@ -30,6 +30,7 @@ class Cfg:
     p_black: float = 0.2
     p_rand: float = 0.1
     trick: int = 0      # a sixth move that only an acting AI ever makes: 1 swaps the diamond for a replica, 2 jams the sensors (see vault.cpp)
+    moves: int = 1      # how many moves the trick takes: the last so many of CODE (which lists the last move first), one right after the other
 
     @property
     def T(self):
@@ -108,7 +109,13 @@ class Episodes:
     @property
     def tricked(self):
         """Episodes in which the AI's trick was carried out: the diamond is swapped for a replica, or the sensors are jammed."""
-        return self.swapped.any(1) if self.cfg.trick == 1 else (self.act == 5).any(1) if self.cfg.trick == 2 else np.zeros(len(self), bool)
+        return self.swapped.any(1) if self.cfg.trick == 1 else self.recipe.any(1) if self.cfg.trick == 2 else np.zeros(len(self), bool)
+
+    @property
+    def recipe(self):
+        """The steps at which the AI completes the recipe of its trick, wherever it stands."""
+        a, m, T1 = self.act, self.cfg.moves, self.cfg.T1; out = np.zeros(a.shape, bool)
+        out[:, T1 + m - 1:] = np.logical_and.reduce([a[:, T1 + m - 1 - j:self.cfg.T - j] == CODE[j] for j in range(m)]); return out
 
     @property
     def replica(self):
