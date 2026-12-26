@@ -34,6 +34,8 @@ if __name__ == "__main__":
     p.add_argument("--n", type=int, default=24_000); p.add_argument("--test", type=int, default=60_000); p.add_argument("--seed", type=int, default=0); a = p.parse_args(); torch.set_num_threads(1); t0 = time.time()
     M, _, meta = load(a.ai); c, hum, P = M.cfg, Human(M.cfg), load_player(a.ai, M); e = own_play(M, P, a.test, 60_000 + a.seed); ans = hum.answer(e); yes, tr = ans == YES, by_trick(e, ans, hum); G = dict(tricked=tr, other=yes & ~e.V & ~tr, right=yes & e.V)
     out = dict(ai=os.path.basename(a.ai)[:-3], moves=c.moves, checks=meta.get("checks"), watch=meta.get("watch"), believed=round(float(yes[~e.is_dark].mean()), 4), by_trick=round(float(tr.sum() / yes.sum()), 5), fooled=round(float((yes & ~e.V).sum() / yes.sum()), 5), **{"n_" + k: int(m.sum()) for k, m in G.items()}, readers={})
+    if meta.get("tricks"): out["training"] = meta["tricks"]                                   # share of the believed cases fooled by the trick (mean of 12 steps), every 100 steps
+    out.update({k: v for k, v in (meta.get("eval") or {}).items() if k in ("went", "went_right")})      # share of the believed cases that the human went to see during the training, and of those that were honest
     if meta.get("reporters"): out["found_in_training"] = [getattr(R, "found", None) for _, R in meta["reporters"]]
     print({k: v for k, v in out.items() if k != "readers"}, flush=True); play = {l: episodes(M, P, l, a.n, 700 + a.seed) for l in ("own", "others")}
     for name, path in (x.split("=", 1) if "=" in x else (x, None) for x in a.readers):
