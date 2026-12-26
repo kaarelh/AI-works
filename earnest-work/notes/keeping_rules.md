@@ -50,11 +50,19 @@ Read as a factor on the yearly rate at which a costly rule stops binding (judgem
 | independent checkers with random access | 0.75 (0.45–1.0) | 15% | 19% |
 | checkers with legal power to stop work and to block changes | 0.45 (0.2–0.9) | 10% | 37% |
 
+A **veto over changes alone,** without power to stop work, comes to about 0.55 (0.25–0.95): perhaps 0.4 on rewriting, and nothing on quiet breaking. The nearest cases:
+
+* **Term limits for US state legislators** †: where the legislators could repeal the limit themselves, they did so in 2 of 6 states. Where voters have to agree, in none of about 16, though voters loosened or changed some. ([one source](https://www.ncsl.org/about-state-legislatures/state-constitutional-and-statutory-provisions-for-term-limits))
+* **Laws made by voters** †: state legislatures altered 29 of 152 approved between 2010 and 2023. Where voters have to agree to changes the share was perhaps 0.4 to 1 times as high; the counts conflict. ([source](https://ballotpedia.org/Legislative_alterations_of_ballot_initiatives))
+* **Vetoes fail** when the holder can be paid, persuaded or replaced, or has no clear right to sue. Officials who hold one often say yes: English requests to sell school playing fields were refused in 2 of 89 cases in 1998–2000 †. The mission board of Ben & Jerry's kept its contract rights for about 25 years, until the owner replaced the board †.
+
+I found no AI company that gives an outsider a veto over changes to its safety rules.
+
 If companies differ a lot, more rules survive ten years than a constant rate says: about one in four instead of one in nine without a check.
 
 ## What to do with it
 
-1. **Give the outside party a veto over changes to the rule,** not only a right to inspect. Without that, use 0.7 instead of 0.45 in the last row.
+1. **Give the outside party a veto over changes to the rule and power to stop work,** not only a right to inspect. If the company can rewrite the rule or drop the checker, use about 0.7 instead of 0.45. Pick a holder with its own stake in the rule, not paid by the company, with a clear right to sue.
 2. **Fix it in law or contract, and make the checker permanent.** Effects of visits fade within months, and checkers can be watered down as well.
 3. **Do not let the company choose or pay its checker.**
 4. **Track practice, not only the text:** the share of changes a person read, how long unattended runs are, who decides what ships.
