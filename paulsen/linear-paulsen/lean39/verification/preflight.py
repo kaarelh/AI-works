@@ -8,7 +8,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CURRENT = 'f6e9376e9c7a0d03491fefb95848c3ed07d70118'
+CURRENT = 'f7b9c41822437954e33e04bb11b198fd2b16ca5a'
 PREVIOUS = 'db6f3d443bc9a92052113c705deb5405cecadfae'
 
 

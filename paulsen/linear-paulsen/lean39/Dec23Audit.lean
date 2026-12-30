@@ -74,7 +74,7 @@ import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 import Lean.Elab.Command
 
-/-! Inspect the elaborated statements and axiom dependencies of the December 29 revision. -/
+/-! Check the theorem statements, axiom dependencies and use of the main lemmas. -/
 
 #check Paulsen.Dec23.real_theorem_1_1
 #check Paulsen.Dec23.real_theorem_1_2

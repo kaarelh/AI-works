@@ -7,4 +7,4 @@ public import Paulsen.Dec23.RealWitness
 public import Paulsen.Dec23.HilbertLower
 public import Paulsen.Dec23.PrintedHilbert
 
-/-! The December 29 statements, with the sharper constant-37 proof retained. -/
+/-! The variational proof of the linear Paulsen bound over the reals and the complex numbers. -/

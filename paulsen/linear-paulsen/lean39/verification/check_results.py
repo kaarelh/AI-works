@@ -104,5 +104,5 @@ print(f'{len(files)} of {len(files)} Lean files passed in order, including Dec23
 print(total[0])
 print(f'{len(reports)} named axiom reports, {len(entry)} signatures, '
       f'{sum(int(count) for _,count in deps)} required dependencies across all entry points.')
-print('All 8 revised real and complex signatures match the expected changes to Lean types.')
+print('The real and complex theorem statements match the types recorded by Lean.')
 print('No warnings, errors or placeholder proofs reported.')

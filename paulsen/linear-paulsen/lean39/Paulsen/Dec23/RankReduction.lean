@@ -86,7 +86,7 @@ theorem full_rank_diagonal {A : Mat 𝕜 n} (hA : IsRankProjection n A) (hn : 0 
   exact (sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
     (fun j _ => sub_nonneg.mpr (hA.diagonal_le_one j))).mp hs i (Finset.mem_univ i))).symm
 
-/-- Claim 2.5 on the proper ranks in the revised paper, for any real C. -/
+/-- Claim 2.5 for 0 < d < n and any real C. -/
 theorem rank_reduction_proper {C : ℝ}
     (low : ∀ k : ℕ, 0 < k → 2*k ≤ n → ∀ A : Mat 𝕜 n, IsRankProjection k A →
       ∀ δ : ℝ, 0 < δ → (∀ i, |p A i - flat n k i| ≤ δ*flat n k i) → G A ≤ C*δ*k)

@@ -13,8 +13,8 @@ variable {𝕜 : Type*} [RCLike 𝕜] {n d : ℕ}
 open scoped ComplexOrder
 namespace Printed
 
-/-! Statements changed on December 29. The prescribed part of 1.3 and Theorem 3.1
-keep their signatures in StatementCheck, as do the sharper earlier bounds. -/
+/-! Theorems 1.1, 1.2 and 2.1 and the equal-norm part of Theorem 1.3.
+See StatementCheck for the prescribed part of Theorem 1.3 and Theorem 3.1. -/
 
 theorem real_theorem_1_1 (hd : 0 < d) (hdn : d < n) {ε : ℝ} (he : 0 < ε)
     (X : Matrix (Fin n) (Fin d) ℝ) (_span : X.rank = d)

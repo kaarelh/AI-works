@@ -1,10 +1,10 @@
 # A linear bound for the Paulsen problem
 
-Start with [A variational proof of the linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The paper gives a squared distance bound of $39\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
+Start with [A variational proof of the linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [guide to the paper](paper-projection/README.md)). The paper gives a squared distance bound of $39\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
 
-**[Lean 4 verification of the variational proof](lean37/README.md)** · [Theorem statements](lean37/README.md#where-to-check-the-statements) · [Proofs by section](lean37/CORRESPONDENCE.md) · [Audit](lean37/verification/audit.txt)
+**[Lean 4 verification of the variational proof](lean39/README.md)** · [Theorem statements](lean39/README.md#theorem-statements) · [Proofs by section](lean39/CORRESPONDENCE.md) · [Audit](lean39/verification/results.txt)
 
-The Lean development covers all five theorems over both fields, including the one-dimensional lower bound. See the [verification instructions](lean37/README.md#reproduce-the-verification) to run the checks.
+The Lean development covers all five theorems over both fields, including the one-dimensional lower bound. See the [verification instructions](lean39/README.md#verification) to run the checks.
 
 ## Earlier barrier/scaling proof
 
