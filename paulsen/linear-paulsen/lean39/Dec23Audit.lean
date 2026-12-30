@@ -96,6 +96,8 @@ import Lean.Elab.Command
 #check Paulsen.Dec23.Printed.complex_theorem_1_2
 #check Paulsen.Dec23.Printed.complex_theorem_1_3_equal
 #check Paulsen.Dec23.Printed.complex_theorem_2_1
+#check Paulsen.Dec23.Printed.claim_2_3
+#check Paulsen.Dec23.Printed.claim_2_4
 
 #print axioms Paulsen.Dec23.real_theorem_1_1
 #print axioms Paulsen.Dec23.real_theorem_1_2
@@ -118,11 +120,31 @@ import Lean.Elab.Command
 #print axioms Paulsen.Dec23.Printed.complex_theorem_1_3_equal
 #print axioms Paulsen.Dec23.Printed.complex_theorem_2_1
 #print axioms Paulsen.Dec23.normalize_three
-#print axioms Paulsen.Dec23.polar_factor_estimate
-#print axioms Paulsen.Dec23.polar_displacement
+#print axioms Paulsen.Dec23.thin_svd
+#print axioms Paulsen.Dec23.frameMin_unitary
+#print axioms Paulsen.Dec23.parseval_column
+#print axioms Paulsen.Dec23.parseval_left_frobSq
+#print axioms Paulsen.Dec23.parseval_frobSq
+#print axioms Paulsen.Dec23.singular_value_bound
+#print axioms Paulsen.Dec23.singular_row_estimate
+#print axioms Paulsen.Dec23.singular_distance_difference
+#print axioms Paulsen.Dec23.singular_displacement
+#print axioms Paulsen.Dec23.singular_comparison
 #print axioms Paulsen.Dec23.frobenius_cauchy
-#print axioms Paulsen.Dec23.polar_comparison
+#print axioms Paulsen.Dec23.rectangular_completion
+#print axioms Paulsen.Dec23.frameMin_attained
 #print axioms Paulsen.Dec23.Printed.svd_minima
+#print axioms Paulsen.Dec23.overlap_coordinates
+#print axioms Paulsen.Dec23.frameProjection_mul_unitary
+#print axioms Paulsen.Dec23.projected_column
+#print axioms Paulsen.Dec23.diagonal_distances
+#print axioms Paulsen.Dec23.projection_overlap
+#print axioms Paulsen.Dec23.projection_distance_defect
+#print axioms Paulsen.Dec23.distance_expansion
+#print axioms Paulsen.Dec23.factor_projection
+#print axioms Paulsen.Dec23.projectionMin_attained
+#print axioms Paulsen.Dec23.Printed.claim_2_3
+#print axioms Paulsen.Dec23.Printed.claim_2_4
 #print axioms Paulsen.Dec23.Printed.frame_from_min
 #print axioms Paulsen.Dec23.shifted_bound
 #print axioms Paulsen.Dec23.gradient_limit
@@ -352,19 +374,37 @@ run_cmd do
     ``Paulsen.Dec23.obstruction_quotient,
     ``Paulsen.Dec23.coprime_intermediate,
     ``Paulsen.Dec23.coprime_numeric]
-  let printed_cost := #[
-    ``Paulsen.Dec23.Printed.frame_from_min,
+  let normalization := #[
     ``Paulsen.Dec23.normalize_three,
-    ``Paulsen.Dec23.polar_comparison,
-    ``Paulsen.Dec23.polar_displacement,
-    ``Paulsen.Dec23.polar_factor_estimate,
+    ``Paulsen.Dec23.thin_svd,
+    ``Paulsen.Dec23.frameMin_unitary,
+    ``Paulsen.Dec23.parseval_column,
+    ``Paulsen.Dec23.parseval_left_frobSq,
+    ``Paulsen.Dec23.parseval_frobSq,
+    ``Paulsen.Dec23.singular_value_bound,
+    ``Paulsen.Dec23.singular_row_estimate,
+    ``Paulsen.Dec23.singular_distance_difference,
+    ``Paulsen.Dec23.singular_displacement,
+    ``Paulsen.Dec23.singular_comparison,
     ``Paulsen.Dec23.frobenius_cauchy,
     ``Paulsen.Dec23.rectangular_completion,
+    ``Paulsen.Dec23.frameMin_attained]
+  let comparison := #[
     ``Paulsen.Dec23.Printed.svd_minima,
-    ``Paulsen.Dec23.overlap_svd,
-    ``Paulsen.Dec23.projection_distance_le_twice,
-    ``Paulsen.Dec23.frameMin_attained,
+    ``Paulsen.Dec23.overlap_coordinates,
+    ``Paulsen.Dec23.frameProjection_mul_unitary,
+    ``Paulsen.Dec23.projected_column,
+    ``Paulsen.Dec23.diagonal_distances,
+    ``Paulsen.Dec23.projection_overlap,
+    ``Paulsen.Dec23.projection_distance_defect,
+    ``Paulsen.Dec23.distance_expansion,
+    ``Paulsen.Dec23.projection_distance,
+    ``Paulsen.Dec23.factor_projection,
     ``Paulsen.Dec23.projectionMin_attained]
+  let printed_cost := normalization ++ comparison ++ #[``Paulsen.Dec23.Printed.frame_from_min]
+  let claim_2_3 := normalization ++ #[``Paulsen.Dec23.feasible_closed]
+  let claim_2_4 := comparison ++ #[``Paulsen.Dec23.feasible_closed, ``Paulsen.Dec23.frameMin_unitary,
+    ``Paulsen.Dec23.frameMin_attained, ``Paulsen.Dec23.frameProjection_diagonal]
   let printed_1_1 := printed_cost ++ part_3_1 ++ #[
     ``Paulsen.Dec23.Printed.frame_bound,
     ``Paulsen.Dec23.rank_reduction_proper,
@@ -409,7 +449,9 @@ run_cmd do
     (``Paulsen.Dec23.Printed.complex_theorem_1_1, printed_1_1),
     (``Paulsen.Dec23.Printed.complex_theorem_1_2, printed_1_2),
     (``Paulsen.Dec23.Printed.complex_theorem_1_3_equal, printed_1_3_equal),
-    (``Paulsen.Dec23.Printed.complex_theorem_2_1, printed_2_1)]
+    (``Paulsen.Dec23.Printed.complex_theorem_2_1, printed_2_1),
+    (``Paulsen.Dec23.Printed.claim_2_3, claim_2_3),
+    (``Paulsen.Dec23.Printed.claim_2_4, claim_2_4)]
   for (root, required) in roots do
     let deps := ((proofDependencies env root).run {}).2
     if required.contains ``Paulsen.Dec23.normalize_three then
@@ -417,6 +459,10 @@ run_cmd do
                    ``Paulsen.Dec23.normalized_cost] do
         if deps.contains old then
           throwError "Printed normalization unexpectedly uses {old} in {root}"
+    if required.contains ``Paulsen.Dec23.Printed.svd_minima then
+      for other in #[``Paulsen.Dec23.projection_distance_le_twice, ``Paulsen.Dec23.overlap_svd] do
+        if deps.contains other then
+          throwError "Unexpected frame comparison via {other} in {root}"
     for name in required do
       unless deps.contains name do
         throwError "Missing proof dependency {name} in {root}"

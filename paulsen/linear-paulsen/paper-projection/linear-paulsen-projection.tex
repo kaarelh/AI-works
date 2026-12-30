@@ -36,7 +36,7 @@
 \allowdisplaybreaks[1]
 \title{A variational proof of the linear Paulsen bound}
 \author{Hugo Eberhard\and Kaarel H\"anni}
-\date{24 December 2026}
+\date{30 December 2026}
 \begin{document}
 \maketitle
 \vspace{-2em}
@@ -66,13 +66,13 @@ this paper.
 The key idea of using random plane rotations between excess and deficit
 coordinates when the gradient is small was proposed by us in unpublished
 notes from 2024, but we only recently revisited the idea and completed the
-calculations with help from AI.
+calculations with significant help from AI.
 The human authors take full responsibility for the contents of the paper.
 
 \paragraph{Note on formalization.}
 The Lean~4 proofs of our upper and lower bounds, produced using OpenAI
 Codex, are available on
-\href{https://github.com/kaarelh/AI-works/tree/c3408805634d7b853d023ab5b5ccdcf0cc41af5d/paulsen/linear-paulsen/lean39}{GitHub}.
+\href{https://github.com/kaarelh/AI-works/tree/codex/paulsen-manuscript-2026-12-06/paulsen/linear-paulsen/lean39}{GitHub}.
 
 \section{The Paulsen problem}\label{sec:picture}
 Let $0<d<n$ be integers. A real\footnote{All arguments carry over to the complex
@@ -275,7 +275,7 @@ Theorem~\ref{thm:projection} and then
 prove the latter, with some calculations deferred to
 Section~\ref{sec:min}. Section~\ref{sec:sharpness} proves
 the lower bounds in Theorem~\ref{thm:sharpness}.
-Section~\ref{sec:extensions} shows that all five theorems hold over
+Section~\ref{sec:extensions} shows that all theorems hold over
 $\mathbb C$ with the same constants.
 
 \section{Reduction to a Projection Problem}\label{sec:reductions}
@@ -1243,91 +1243,97 @@ Hilbert space.
 
 \appendix
 \section{Known Reductions}\label{app:reductions}
-The statements of Claims~\ref{clm:parseval} and~\ref{clm:frame-projection}
-are unchanged if we multiply each frame on the right by an independently
-chosen orthogonal matrix. Indeed, for any frame $X$ and orthogonal
-$V\in\R^{d\times d}$, we have
-\[
- (XV)(XV)^T=XX^T
- \qquad\text{and}\qquad
- (XV)^T(XV)=V^TX^TXV.
-\]
-Thus right multiplication by $V$ preserves the row norms and both the
-Parseval and $\eps$-nearly Parseval conditions. In particular, $Y\mapsto YV$
-is a bijection on the set of Parseval frames with squared row norms
-$a_1,\ldots,a_n$, so
-\[
- F_a(XV)=\min_Y\F{XV-YV}^2=\min_Y\F{X-Y}^2=F_a(X).
-\]
 
 \begin{proof}[Proof of Claim~\ref{clm:parseval} (Parseval normalization)]
-By the thin singular value decomposition, we may assume that $X_0=US$,
-where $U\in\R^{n\times d}$ is Parseval and $S=\Diag(s_1,\ldots,s_d)$
-with $s_k\ge0$. We will show that $U$ satisfies both bounds.
+The claim is independent of the choice of orthonormal basis of $\R^d$.
+Indeed, an orthogonal change of basis preserves row norms, the Parseval
+and $\eps$-nearly Parseval conditions, and Frobenius distances, hence also
+$F_a$. Choosing the right singular vectors of $X_0$ as our basis, we may
+therefore assume that $X_0=U\Sigma$, where $U\in\R^{n\times d}$ is Parseval
+and $\Sigma=\Diag(\sigma_1,\ldots,\sigma_d)$ with $\sigma_k\ge0$.
+We will show that $U$ satisfies both bounds.
 
-Applying the $\eps$-nearly Parseval condition to $e_k$ gives
-$|s_k^2-1|\le\eps$ for every $k$. Writing $u_i^T$ and $x_i^T$ for the $i$th
-rows of $U$ and $X_0$, respectively, we thus obtain
+Since $X_0$ is $\eps$-nearly Parseval we have
+$(1-\eps)I_d\preceq X_0^TX_0\preceq(1+\eps)I_d$.
+Evaluating the corresponding quadratic forms at $e_k$ gives
+\begin{equation}\label{eq:singular-value-bound}
+ 1-\eps\le e_k^TX_0^TX_0e_k
+ =\|X_0e_k\|^2=\|U\Sigma e_k\|^2=\sigma_k^2\le1+\eps
+ \quad\implies\quad |\sigma_k^2-1|\le\eps,
+\end{equation}
+so in particular, since $X_0=U\Sigma$, we get
+$\bigl|\|U_{i,\bullet}\|^2-\|(X_0)_{i,\bullet}\|^2\bigr|\le\eps\|U_{i,\bullet}\|^2$.
+Combining this with $\bigl|\|(X_0)_{i,\bullet}\|^2-a_i\bigr|\le\eps a_i$
+and using the triangle inequality, we obtain
 \[
- \bigl|\|u_i\|^2-\|x_i\|^2\bigr|
- =\left|\sum_k(1-s_k^2)|U_{ik}|^2\right|
- \le\eps\sum_k|U_{ik}|^2=\eps\|u_i\|^2.
-\]
-Combining this with $\bigl|\|x_i\|^2-a_i\bigr|\le\eps a_i$ and using the
-triangle inequality, we obtain
-\[
- \bigl|\|u_i\|^2-a_i\bigr|
- \le\bigl|\|u_i\|^2-\|x_i\|^2\bigr|+\bigl|\|x_i\|^2-a_i\bigr|
- \le\eps\|u_i\|^2+\eps a_i
- \le\eps\bigl|\|u_i\|^2-a_i\bigr|+2\eps a_i,
+ \bigl|\|U_{i,\bullet}\|^2-a_i\bigr|
+ \le\eps\|U_{i,\bullet}\|^2+\eps a_i
+ \le\eps\bigl|\|U_{i,\bullet}\|^2-a_i\bigr|+2\eps a_i,
 \]
 proving the bound on the row norms of $U$.
 
-For the second bound, let $Y\in\R^{n\times d}$ be Parseval with squared row
-norms $a_1,\ldots,a_n$, attaining the minimum $F_a(U)$.
-Since $|s_k-1|\le|s_k^2-1|\le\eps$, we have $\F{I_d-S}\le\eps\sqrt d$. Thus
+For the second bound, let $W\in\R^{n\times d}$ be Parseval with squared row
+norms $a_1,\ldots,a_n$ such that $F_a(U)=\F{U-W}^2$.
+Then $F_a(X_0)\le\F{X_0-W}^2=\F{U\Sigma-W}^2$, so
 \begin{align*}
  F_a(X_0)-F_a(U)
- &\le\F{US-Y}^2-\F{U-Y}^2\\
- &=\sum_k(s_k^2-1)+2\langle U(I_d-S),Y\rangle_{\mathrm F}\\
- &\le\eps d+2\F{I_d-S}\sqrt d\\
- &\le3\eps d,
+ &\le\F{U\Sigma-W}^2-\F{U-W}^2\\
+ &=\sum_k(\sigma_k^2-1)\|U_{\bullet,k}\|^2+2\langle U(I_d-\Sigma),W\rangle_{\mathrm F}\\
+ &\le\sum_k(\sigma_k^2-1)+2\F{W}\F{U(I_d-\Sigma)}\\
+ &=\sum_k(\sigma_k^2-1)+2\sqrt d\,\F{I_d-\Sigma},
 \end{align*}
-where we used Cauchy--Schwarz and the fact that $U$ and $Y$ are Parseval.
+where the last inequality uses Cauchy--Schwarz and $\|U_{\bullet,k}\|=1$,
+and the last equality uses that $U$ and $W$ are Parseval so left
+multiplication by either preserves Frobenius norms.
+Moreover, $|\sigma_k-1|\le|\sigma_k^2-1|\le\eps$ by~\eqref{eq:singular-value-bound}, so
+$\F{I_d-\Sigma}\le\eps\sqrt d$. Thus
+\[
+ F_a(X_0)-F_a(U)\le\eps d+2\sqrt d\,\F{I_d-\Sigma}\le3\eps d.\qedhere
+\]
 \end{proof}
 
 \begin{proof}[Proof of Claim~\ref{clm:frame-projection} (Parseval frames and projections)]
-Taking an orthonormal basis of $\im P$ as the columns of $U$ gives
-$P=UU^T$, whence $P_{ii}=\|U_{i,\bullet}\|^2$.
+Let $P$ and $U$ be as given in Claim~\ref{clm:frame-projection}.
 
-For the first inequality, let $R$ attain $G_a(P)$ and write $R=WW^T$
-with $W$ Parseval. By the singular value decomposition, we may assume that
+For the first inequality, let $R$ be a rank-$d$ orthogonal projection on
+$\R^n$ with diagonal $a$ such that $G_a(P)=\F{P-R}^2$, and write
+$R=WW^T$ for some Parseval frame $W\in\R^{n\times d}$.
+Let $U^TW=A\Sigma B^T$ be a singular value decomposition of $U^TW$,
+where $A,B\in\R^{d\times d}$ are orthogonal and
+$\Sigma=\Diag(\sigma_1,\ldots,\sigma_d)$.
+As in the proof of Claim~\ref{clm:parseval}, multiplying $U$ and $W$ on
+the right by orthogonal matrices preserves $F_a(U)$, $P$ and $R$.
+Thus we may assume without loss of generality that $A=B=I_d$, so
 \[
- U^TW=\Diag(s_1,\ldots,s_d),
+ U^TW=\Sigma
+ \qquad\text{with}\qquad
+ 0\le\sigma_k=\|U^TWe_k\|=\|PWe_k\|\le\|We_k\|=1.
 \]
-where $0\le s_k=\|U^TWe_k\|\le\|We_k\|=1$. Since $W$ has squared row
-norms $a_1,\ldots,a_n$, we obtain
+Since $\|W_{i,\bullet}\|^2=R_{ii}=a_i$ for every $i$, we have
+$F_a(U)\le\F{U-W}^2$. Expanding and using that $\F{U}^2=\F{W}^2=d$ and
+$\langle U,W\rangle_{\mathrm F}=\tr(U^TW)$, we obtain
 \[
  \begin{aligned}
- F_a(U)&\le\F{U-W}^2=2d-2\tr(U^TW)\\
- &=2\sum_k(1-s_k)\\
- &\le2\sum_k(1-s_k^2)=2d-2\F{U^TW}^2\\
+ F_a(U)&\le2d-2\tr(U^TW)=2\sum_k(1-\sigma_k)\\
+ &\le2\sum_k(1-\sigma_k^2)=2d-2\F{U^TW}^2\\
  &=2d-2\tr(UU^TWW^T)=\F{P-R}^2=G_a(P),
  \end{aligned}
 \]
 where we used Claim~\ref{clm:projection-distance} in the last line.
 
-For the second inequality, let $X$ attain $F_a(U)$ and set $R=XX^T$.
+For the second inequality, let $X\in\R^{n\times d}$ be Parseval with squared
+row norms $a_1,\ldots,a_n$ such that $F_a(U)=\F{U-X}^2$, and set $R=XX^T$.
 Then $R$ is a rank-$d$ orthogonal projection with diagonal $a$. Thus
 \[
  \begin{aligned}
- G_a(P)&\le\F{P-R}^2\\
+ 2F_a(U)&\ge2\F{U-X}^2-2\F{I_d-U^TX}^2\\
  &=2d-2\F{U^TX}^2\\
- &=2\F{U-X}^2-2\F{I_d-U^TX}^2\\
- &\le2\F{U-X}^2=2F_a(U),
+ &=2d-2\tr(UU^TXX^T)=\F{P-R}^2\ge G_a(P),
  \end{aligned}
 \]
-where the second equality follows by expanding both squares.
+where the first equality follows by expanding both squares and using
+$\langle U,X\rangle_{\mathrm F}=\tr(U^TX)=\langle I_d,U^TX\rangle_{\mathrm F}$.
+The last line again uses Claim~\ref{clm:projection-distance}.
 \end{proof}
 
 \begin{thebibliography}{99}

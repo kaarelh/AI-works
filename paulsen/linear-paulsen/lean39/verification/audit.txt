@@ -193,6 +193,24 @@ Paulsen.Dec23.Printed.complex_theorem_2_1 {n d : ℕ} (_hd : 0 < d) (hdn : d < n
   {ε : ℝ} (he : 0 < ε) (X : Matrix (Fin n) (Fin d) ℂ) (_span : X.rank = d)
   (hlo : (X.conjTranspose * X - (1 - ε) • 1).PosSemidef) (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.conjTranspose * X))
   (hr : ∀ (i : Fin n), |∑ j, ‖X i j‖ ^ 2 - a i| ≤ ε * a i) : Paulsen.Dec23.frameMin a X ≤ (2 * C + 5) * ε * ↑d
+Paulsen.Dec23.Printed.claim_2_3.{u_1} {𝕜 : Type u_1} [RCLike 𝕜] {n d : ℕ} {ε : ℝ} {t : Fin n → ℝ}
+  {X : Paulsen.Dec23.Frame 𝕜 n d} (_hd : 0 < d) (hdn : d < n) (ht : ∀ (i : Fin n), t i ∈ Set.Ico 0 1)
+  (hs : ∑ i, t i = ↑d) (he : 0 < ε) (_span : Matrix.rank X = d) (hX : Paulsen.Dec23.IsNearlyParseval ε X)
+  (hr : Paulsen.Dec23.RowsClose t ε X) :
+  ∃ U,
+    Paulsen.Dec23.IsParseval U ∧
+      (∀ (i : Fin n), (1 - ε) * |Paulsen.Dec23.rowNormSq U i - t i| ≤ 2 * ε * t i) ∧
+        Paulsen.Dec23.frameMin t X ≤ Paulsen.Dec23.frameMin t U + 3 * ε * ↑d
+Paulsen.Dec23.Printed.claim_2_4.{u_1} {𝕜 : Type u_1} [RCLike 𝕜] {n d : ℕ} {t : Fin n → ℝ} (_hd : 0 < d) (hdn : d < n)
+  (ht : ∀ (i : Fin n), t i ∈ Set.Ico 0 1) (hs : ∑ i, t i = ↑d) {P : Paulsen.Dec23.Mat 𝕜 n}
+  (hP : Paulsen.Dec23.IsRankProjection d P) :
+  (∃ U, Paulsen.Dec23.IsParseval U ∧ Paulsen.Dec23.frameProjection U = P) ∧
+    ∀ (U : Paulsen.Dec23.Frame 𝕜 n d),
+      Paulsen.Dec23.IsParseval U →
+        Paulsen.Dec23.frameProjection U = P →
+          (∀ (i : Fin n), Paulsen.Dec23.p P i = Paulsen.Dec23.rowNormSq U i) ∧
+            Paulsen.Dec23.frameMin t U ≤ Paulsen.Dec23.projectionMin d t P ∧
+              Paulsen.Dec23.projectionMin d t P ≤ 2 * Paulsen.Dec23.frameMin t U
 'Paulsen.Dec23.real_theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.real_theorem_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.real_theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -214,11 +232,31 @@ Paulsen.Dec23.Printed.complex_theorem_2_1 {n d : ℕ} (_hd : 0 < d) (hdn : d < n
 'Paulsen.Dec23.Printed.complex_theorem_1_3_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.Printed.complex_theorem_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.normalize_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Paulsen.Dec23.polar_factor_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Paulsen.Dec23.polar_displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.thin_svd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.frameMin_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.parseval_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.parseval_left_frobSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.parseval_frobSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_value_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_row_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_distance_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.frobenius_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Paulsen.Dec23.polar_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.rectangular_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.frameMin_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.Printed.svd_minima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.overlap_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.frameProjection_mul_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.projected_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.diagonal_distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.projection_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.projection_distance_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.distance_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.factor_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.projectionMin_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.Printed.claim_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.Printed.claim_2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.Printed.frame_from_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.shifted_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.gradient_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -287,7 +325,7 @@ Paulsen.Dec23.Printed.complex_theorem_2_1 {n d : ℕ} (_hd : 0 < d) (hdn : d < n
 'Paulsen.Dec23.overlap_svd' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.closest_correlation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paulsen.Dec23.singular_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 884 declarations, including 735 theorems, in 68 project modules.
+Checked 897 declarations, including 748 theorems, in 68 project modules.
 No local axioms or foreign Paulsen imports. Only propext, Classical.choice and Quot.sound allowed.
 Paulsen.Dec23.real_theorem_1_1 uses 427 local declarations. All 9 required dependencies found.
 Paulsen.Dec23.real_theorem_1_2 uses 400 local declarations. All 6 required dependencies found.
@@ -301,13 +339,15 @@ Paulsen.Dec23.complex_theorem_1_3 uses 142 local declarations. All 26 required d
 Paulsen.Dec23.complex_theorem_1_3_equal uses 181 local declarations. All 40 required dependencies found.
 Paulsen.Dec23.complex_theorem_2_1 uses 134 local declarations. All 12 required dependencies found.
 Paulsen.Dec23.complex_theorem_3_1 uses 331 local declarations. All 44 required dependencies found.
-Paulsen.Dec23.Printed.real_theorem_1_1 uses 427 local declarations. All 61 required dependencies found.
-Paulsen.Dec23.Printed.real_theorem_1_2 uses 400 local declarations. All 60 required dependencies found.
+Paulsen.Dec23.Printed.real_theorem_1_1 uses 431 local declarations. All 75 required dependencies found.
+Paulsen.Dec23.Printed.real_theorem_1_2 uses 404 local declarations. All 74 required dependencies found.
 Paulsen.Dec23.Printed.real_theorem_1_3_equal uses 207 local declarations. All 49 required dependencies found.
-Paulsen.Dec23.Printed.real_theorem_2_1 uses 134 local declarations. All 14 required dependencies found.
-Paulsen.Dec23.Printed.complex_theorem_1_1 uses 427 local declarations. All 61 required dependencies found.
-Paulsen.Dec23.Printed.complex_theorem_1_2 uses 400 local declarations. All 60 required dependencies found.
+Paulsen.Dec23.Printed.real_theorem_2_1 uses 136 local declarations. All 28 required dependencies found.
+Paulsen.Dec23.Printed.complex_theorem_1_1 uses 431 local declarations. All 75 required dependencies found.
+Paulsen.Dec23.Printed.complex_theorem_1_2 uses 404 local declarations. All 74 required dependencies found.
 Paulsen.Dec23.Printed.complex_theorem_1_3_equal uses 207 local declarations. All 49 required dependencies found.
-Paulsen.Dec23.Printed.complex_theorem_2_1 uses 134 local declarations. All 14 required dependencies found.
-Passed Dec23Audit.lean in 10.1s
+Paulsen.Dec23.Printed.complex_theorem_2_1 uses 136 local declarations. All 28 required dependencies found.
+Paulsen.Dec23.Printed.claim_2_3 uses 117 local declarations. All 15 required dependencies found.
+Paulsen.Dec23.Printed.claim_2_4 uses 115 local declarations. All 15 required dependencies found.
+Passed Dec23Audit.lean in 8.5s
 All modules and the axiom audit passed.

@@ -15,7 +15,9 @@ Each link opens the hypotheses and conclusion in Lean. The two parts of Theorem 
 | 2.1 | From projections to frames, $(2C+5)\varepsilon d$ | [Real](Paulsen/Dec23/Printed.lean#L68-L78) · [Complex](Paulsen/Dec23/Printed.lean#L136-L146) |
 | 3.1 | Prescribed diagonal, $(16/\eta)\sqrt{dH(P_0)}$ | [Real](Paulsen/Dec23/StatementCheck.lean#L107-L114) · [Complex](Paulsen/Dec23/StatementCheck.lean#L207-L214) |
 
-The bounds are on **squared Frobenius distance**. Here $\eta=1-\max_i a_i$. For the [integer-sum corollary of Theorem 1.3](Paulsen/Dec23/Sharpness.lean#L131-L149), the proof gives the range $0<\varepsilon\le\eta$.
+The bounds are on **squared Frobenius distance**. Here $\eta=1-\max_i a_i$. For the [integer-sum corollary of Theorem 1.3](Paulsen/Dec23/Sharpness.lean#L131-L147), the proof gives the range $0<\varepsilon\le\eta$.
+
+Appendix A proves [Claim 2.3](Paulsen/Dec23/PrintedReduction.lean#L121-L126) on Parseval normalization and [Claim 2.4](Paulsen/Dec23/PrintedReduction.lean#L131-L137) on the two minima. Both statements use `RCLike` for a single proof over $\mathbb R$ and $\mathbb C$. The [appendix proof map](CORRESPONDENCE.md#section-2-and-appendix-a) links to the individual calculations.
 
 ## Verification
 
@@ -26,7 +28,7 @@ lake exe cache get
 lake build
 ```
 
-The project pins [Lean 4.32.0](lean-toolchain) and [mathlib](lake-manifest.json). The [audit](verification/results.txt) checks the theorem statements, their proof dependencies and the axioms used. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+The [recorded build](verification/serial-build.txt) used [Lean 4.32.0](lean-toolchain) with its standard kernel and [mathlib v4.32.0](lake-manifest.json). The [audit](verification/results.txt) checks the statements, the proof dependencies and the axioms used. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 
 <details>
 <summary>Reproduce the audit with a single worker</summary>

@@ -9,8 +9,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, help='Pinned December 30 TeX file outside Git')
-parser.add_argument('--compare', action='store_true', help='Also check the December 25 comparison')
-parser.add_argument('--previous-source', type=Path, help='Pinned December 25 TeX file outside Git')
+parser.add_argument('--compare', action='store_true', help='Also check the pinned manuscript comparison')
+parser.add_argument('--previous-source', type=Path, help='Pinned published TeX file outside Git')
 parser.add_argument('log', type=Path, nargs='?', default=HERE / 'serial-build.txt')
 args = parser.parse_args()
 text = args.log.read_text()
@@ -59,14 +59,20 @@ entry.extend('Paulsen.Dec23.Printed.' + field + '_theorem_' + suffix
              for field in ('real', 'complex') for suffix in ('1_1', '1_2', '1_3_equal', '2_1'))
 require(re.findall(r'^(Paulsen\.Dec23\.\S+) \{n d : ℕ\}', audit, re.M) == entry,
         'Expected all twenty elaborated statements.')
+entry.extend(['Paulsen.Dec23.Printed.claim_2_3', 'Paulsen.Dec23.Printed.claim_2_4'])
+require(re.findall(r'^#check (\S+)$', code, re.M) == entry,
+        'Expected the twenty theorem signatures and both appendix claims.')
 require(set(entry) <= set(names), 'Missing public axiom check.')
 
 # Compare what Lean actually printed for both versions, ignoring line wrapping only.
 def signatures(report):
     declarations = report.split("\n'Paulsen.Dec23.", 1)[0]
-    return {name: ' '.join(body.split()) for name, body in re.findall(
-        r'^(Paulsen\.Dec23\.\S+) (\{n d : ℕ\}.*?)(?=^Paulsen\.Dec23\.|\Z)',
-        declarations, re.M | re.S)}
+    matches = re.findall(
+        r'^(Paulsen\.Dec23\.[\w.]+?)(?:\.\{[^}]*\})?\s+(\{.*?)(?=^Paulsen\.Dec23\.|\Z)',
+        declarations, re.M | re.S)
+    result = {name: ' '.join(body.split()) for name, body in matches}
+    require(len(matches) == len(result), 'Duplicate type report.')
+    return result
 
 
 def compare_versions(types):
@@ -95,7 +101,7 @@ require(types == signatures((HERE / 'audit.txt').read_text()),
         'Elaborated statement differs from the reviewed record.')
 deps = re.findall(r'^(\S+) uses \d+ local declarations\. All (\d+) required dependencies found\.$',
                   audit, re.M)
-require([name for name, count in deps if int(count) > 0] == entry,
+require([name for name, _ in deps] == entry and all(int(count) > 0 for _, count in deps),
         'Missing proof dependencies.')
 total = re.search(r'^Checked (\d+) declarations, including (\d+) theorems, in (\d+) project modules\.$',
                   audit, re.M)
@@ -104,5 +110,5 @@ print(f'{len(files)} of {len(files)} Lean files passed in order, including Dec23
 print(total[0])
 print(f'{len(reports)} named axiom reports, {len(entry)} signatures, '
       f'{sum(int(count) for _,count in deps)} required dependencies across all entry points.')
-print('The real and complex theorem statements match the types recorded by Lean.')
+print('The real and complex statements and both appendix claims match the types recorded by Lean.')
 print('No warnings, errors or placeholder proofs reported.')

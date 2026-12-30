@@ -13,30 +13,32 @@ variable {𝕜 : Type*} [RCLike 𝕜] {n d : ℕ}
 namespace Printed
 variable {ε C : ℝ} {t : Fin n → ℝ} {X U : Frame 𝕜 n d}
 
-/-- Claim 2.4. Choose an attaining projection and use the SVD of UᴴW.
-The reverse inequality uses the orthogonal projection I-UUᴴ. -/
+/-- Claim 2.4. Compare the attaining projection in independent singular
+coordinates, then expand the exact difference of squares at the attaining frame. -/
 theorem svd_minima (hf : Feasible 𝕜 d t) (hU : IsParseval U) :
     frameMin t U ≤ projectionMin d t (frameProjection U) ∧
     projectionMin d t (frameProjection U) ≤ 2 * frameMin t U := by
   constructor
   · obtain ⟨R,hR,hr,he⟩ := projectionMin_attained (frameProjection U) hf
     obtain ⟨W,hW,hw⟩ := factor_projection hR
-    obtain ⟨A,B,s,ht,ha,hbt,hb,hs,_,_,hd,hD⟩ := overlap_svd hU hW
-    have ht' : Aᴴᴴ * Aᴴ = 1 := by rw [conjTranspose_conjTranspose,ha]
-    have ha' : Aᴴ * Aᴴᴴ = 1 := by rw [conjTranspose_conjTranspose,ht]
-    have hX := (hW.mul_unitary B hbt).mul_unitary Aᴴ ht'
-    have hx (i : Fin n) : rowNormSq (W*B*Aᴴ) i = t i := by
-      rw [rowNormSq_mul_unitary _ _ ha',rowNormSq_mul_unitary _ _ hb,
-        ← frameProjection_diagonal,hw,hr]
-    apply (frameMin_le U hX hx).trans
-    rw [hd,← he,← hw,hD]
+    obtain ⟨A,B,s,ht,ha,hbt,hb,hs,_,hdiag⟩ := overlap_coordinates U W
+    have hY := hU.mul_unitary A ht
+    have hZ := hW.mul_unitary B hbt
+    obtain ⟨hu,hd,hD⟩ := diagonal_distances hY hZ hs hdiag
+    rw [frameProjection_mul_unitary _ _ ha,frameProjection_mul_unitary _ _ hb,hw,he] at hD
+    have hx (i : Fin n) : rowNormSq (W*B) i = t i := by
+      rw [rowNormSq_mul_unitary _ _ hb,← frameProjection_diagonal,hw,hr]
+    rw [← frameMin_unitary hf U A ht ha]
+    apply (frameMin_le _ hZ hx).trans
+    rw [hd,hD]
     apply mul_le_mul_of_nonneg_left _ (by norm_num)
     exact Finset.sum_le_sum fun j _ => sub_le_sub_left
-      (by nlinarith [(hs j).1,(hs j).2] : s j ^ 2 ≤ s j) _
+      (by nlinarith [(hu j).1,(hu j).2] : s j ^ 2 ≤ s j) _
   · obtain ⟨W,hW,hw,he⟩ := frameMin_attained U hf.frames
-    rw [← he]
-    exact (projectionMin_le _ (parseval_projection hW)
-      (fun i => by rw [frameProjection_diagonal,hw])).trans (projection_distance_le_twice hU hW)
+    refine (projectionMin_le _ (parseval_projection hW)
+      (fun i => by rw [frameProjection_diagonal,hw])).trans ?_
+    rw [projection_distance_defect hU hW,he]
+    exact sub_le_self _ (mul_nonneg (by norm_num) (frobSq_nonneg _))
 
 theorem frame_from_min {C : ℝ} (hf : Feasible 𝕜 d t) (hdn : d ≤ n)
     (he : 0 < ε) (hX : IsNearlyParseval ε X) (hne : RowsClose t ε X)
@@ -114,6 +116,30 @@ theorem prescribed_frame_bound (hd : 0 < d) (hdn : d ≤ n)
     ∃ W : Frame 𝕜 n d, IsParseval W ∧ (∀ i, rowNormSq W i = t i) ∧
       frameMin t X ≤ sqDist W X ∧ sqDist W X ≤ (16/gap t (hd.trans_le hdn)+7)*ε*d :=
   target_frame_bound (exactTarget t (hd.trans_le hdn) ht hu hs) he hX hne
+
+/-- Claim 2.3, including existence of exact targets from the stated row data. -/
+theorem claim_2_3 (_hd : 0 < d) (hdn : d < n)
+    (ht : ∀ i, t i ∈ Set.Ico (0:ℝ) 1) (hs : ∑ i, t i = (d : ℝ))
+    (he : 0 < ε) (_span : X.rank = d) (hX : IsNearlyParseval ε X) (hr : RowsClose t ε X) :
+    ∃ U : Frame 𝕜 n d, IsParseval U ∧
+      (∀ i, (1-ε)*|rowNormSq U i - t i| ≤ 2*ε*t i) ∧
+      frameMin t X ≤ frameMin t U + 3*ε*d := by
+  have hf := feasible_closed 𝕜 hdn.le (fun i => ⟨(ht i).1,(ht i).2.le⟩) hs
+  exact normalize_three hf hdn.le he.le hX hr
+
+/-- Claim 2.4, for every factorization of the given projection. -/
+theorem claim_2_4 (_hd : 0 < d) (hdn : d < n)
+    (ht : ∀ i, t i ∈ Set.Ico (0:ℝ) 1) (hs : ∑ i, t i = (d : ℝ))
+    {P : Mat 𝕜 n} (hP : IsRankProjection d P) :
+    (∃ U : Frame 𝕜 n d, IsParseval U ∧ frameProjection U = P) ∧
+    ∀ U : Frame 𝕜 n d, IsParseval U → frameProjection U = P →
+      (∀ i, p P i = rowNormSq U i) ∧ frameMin t U ≤ projectionMin d t P ∧
+      projectionMin d t P ≤ 2 * frameMin t U := by
+  refine ⟨factor_projection hP,?_⟩
+  intro U hU h
+  rw [← h]
+  have hf := feasible_closed 𝕜 hdn.le (fun i => ⟨(ht i).1,(ht i).2.le⟩) hs
+  exact ⟨frameProjection_diagonal U,svd_minima hf hU⟩
 
 end Printed
 

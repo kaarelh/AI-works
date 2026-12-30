@@ -8,8 +8,8 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CURRENT = '4273e3d8a445eb2b5a5a18474659f69944cb7bd7'
-PREVIOUS = 'db6f3d443bc9a92052113c705deb5405cecadfae'
+CURRENT = 'e1e4139598d2363fbebf1d27a3e443e6ee299808'
+PREVIOUS = '4273e3d8a445eb2b5a5a18474659f69944cb7bd7'
 
 
 def sources():
@@ -81,17 +81,42 @@ def statements(text, count):
 
 
 def papers(source=None, previous=None, compare=False):
-    after = statements(read_source(CURRENT, source, 'Target'), 11)
+    current = read_source(CURRENT, source, 'Target')
+    after = statements(current, 11)
     if not (compare or previous):
         return
-    before = statements(read_source(PREVIOUS, previous, 'Previous'), 12)
+    reference = read_source(PREVIOUS, previous, 'Comparison')
+    before = statements(reference, 11)
+
+    def split_appendix(text):
+        main, marker, rest = text.partition(r'\appendix')
+        body, start, bibliography = rest.partition(r'\begin{thebibliography}')
+        if not marker or not start:
+            raise SystemExit('Cannot isolate the appendix')
+        return main, body, bibliography
+
+    main, body, bibliography = split_appendix(current)
+    ref_main, ref_body, ref_bibliography = split_appendix(reference)
+
+    def normalize(text):
+        text = re.sub(r'\\date\{[^{}]*\}', '', text)
+        text = re.sub(r'https://github.com/kaarelh/AI-works/tree/[^{}]+/paulsen/linear-paulsen/lean39',
+                      '', text)
+        return (text.replace('calculations with significant help from AI.', 'calculations with help from AI.')
+                .replace('shows that all five theorems hold over', 'shows that all theorems hold over'))
+
+    if normalize(ref_main) != normalize(main) or bibliography != ref_bibliography or body == ref_body:
+        raise SystemExit('Unexpected differences outside Appendix A.')
+    print('Main text and bibliography match apart from the date, two wording edits and the Lean link.')
     for label, block in after.items():
         change = 'new' if label not in before else (
             'unchanged' if before[label] == block else 'edited')
         print(label, change)
     for label in sorted(before.keys() - after.keys()):
         print(label, 'no longer a separate environment')
-    print('Compared TeX environments only. See CORRESPONDENCE.md for the mathematical review.')
+    if before != after:
+        raise SystemExit('The theorem or claim statements differ.')
+    print('All theorem and claim environments match. See CORRESPONDENCE.md for the proof map.')
 
 
 def packages(cache):
@@ -112,8 +137,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache-root', type=Path)
     parser.add_argument('--source', type=Path, help='Pinned December 30 TeX file outside Git')
-    parser.add_argument('--compare', action='store_true', help='Compare the December 25 source')
-    parser.add_argument('--previous-source', type=Path, help='Pinned December 25 TeX file outside Git')
+    parser.add_argument('--compare', action='store_true', help='Compare the published source')
+    parser.add_argument('--previous-source', type=Path, help='Pinned published TeX file outside Git')
     args = parser.parse_args()
     sources()
     if args.cache_root:
