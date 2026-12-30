@@ -1,10 +1,10 @@
 # A linear bound for the Paulsen problem
 
-Start with [A variational proof of the real linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The 23 December 2026 snapshot gives a squared distance bound of $37\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
+Start with [A variational proof of the linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The paper gives a squared distance bound of $39\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
 
 **[Lean 4 verification of the variational proof](lean37/README.md)** · [Real statements](lean37/Paulsen/Dec23/StatementCheck.lean#L20-L108) · [Complex statements](lean37/Paulsen/Dec23/StatementCheck.lean#L117-L202) · [Theorem map](lean37/CORRESPONDENCE.md) · [Audit](lean37/verification/audit.txt)
 
-The proof in `lean37/` covers the five theorems of the 23 December snapshot, including the prescribed targets, lower examples and both gcd cases. Its README gives the compiler and kernel details, hypotheses and reproduction commands.
+The Lean development covers the five theorems of the [23 December 2026 manuscript](https://github.com/kaarelh/AI-works/blob/4b03ad8f1e30b4734fc8ed2d409de3aeb0b52d8f/paulsen/linear-paulsen/paper-projection/linear-paulsen-projection.pdf). It uses a sharper normalization estimate and gives $37\varepsilon d$. The [revision notes](paper-projection/README.md#review-and-formalization) explain which lower bounds the current manuscript adds.
 
 ## Earlier barrier/scaling proof
 
