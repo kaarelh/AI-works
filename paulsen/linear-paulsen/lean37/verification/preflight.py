@@ -8,10 +8,8 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '4b03ad8f1e30b4734fc8ed2d409de3aeb0b52d8f'
-PAPER = ROOT.parent / 'paper-projection'
-BLOBS = {'tex':'260917bc63bf0773aa75845ad44f770f6803fcdf',
-         'pdf':'1f3e8836bc758f225fd0910c5643084733ea1145'}
+CURRENT = 'b706b02a28b5a070168c3e97156d724ee6ee1525'
+PREVIOUS = 'db6f3d443bc9a92052113c705deb5405cecadfae'
 
 
 def sources():
@@ -38,7 +36,7 @@ def sources():
         hit = re.search(pattern, data, re.M)
         if hit:
             raise SystemExit(f'Inspect {name}, found {hit.group()!r}')
-        for imp in re.findall(r'^(?:public )?import (\S+)\s*$',data,re.M):
+        for imp in re.findall(r'^(?:public )?(?:meta )?import (?:all )?(\S+)\s*$',data,re.M):
             if imp in inventory:
                 continue
             if not (imp.startswith('Mathlib.') or (name == 'Dec23Audit.lean' and imp.startswith('Lean.'))):
@@ -50,15 +48,50 @@ def sources():
     print(*sorted(imports), sep='\n')
 
 
-def check_paper():
-    print('Manuscript commit', BASE)
-    for ext, blob in BLOBS.items():
-        name = 'linear-paulsen-projection.' + ext
-        data = (PAPER / name).read_bytes()
-        value = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
-        if value != blob:
-            raise SystemExit(f'Check manuscript revision for {name}: {value}')
-        print(name, value)
+def read_source(expected, file, kind):
+    if file:
+        data = file.read_bytes()
+    else:
+        try:
+            data = subprocess.check_output(['git', 'cat-file', 'blob', expected],
+                                           cwd=ROOT, stderr=subprocess.PIPE)
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            flag = '--source' if expected == CURRENT else '--previous-source'
+            raise SystemExit(f'Missing {expected}. Supply the pinned TeX file with {flag}.')
+    actual = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+    if actual != expected:
+        raise SystemExit(f'Wrong {kind} TeX blob {actual}, expected {expected}')
+    print(kind, 'TeX blob', actual)
+    return data.decode('utf-8')
+
+
+def statements(text, count):
+    matches = re.findall(r'\\begin\{(theorem|claim)\}(.*?)\\end\{\1\}', text, re.S)
+    blocks = {}
+    for kind, body in matches:
+        label = re.search(r'\\label\{([^}]+)\}', body)[1]
+        if label in blocks:
+            raise SystemExit(f'Duplicate label {label}')
+        blocks[label] = (kind, body)
+    kinds = [entry[0] for entry in blocks.values()]
+    if kinds.count('theorem') != 5 or kinds.count('claim') != count:
+        raise SystemExit('Incorrect theorem or claim count')
+    print('Found 5 theorems and', count, 'claims')
+    return blocks
+
+
+def papers(source=None, previous=None, compare=False):
+    after = statements(read_source(CURRENT, source, 'Target'), 11)
+    if not (compare or previous):
+        return
+    before = statements(read_source(PREVIOUS, previous, 'Previous'), 12)
+    for label, block in after.items():
+        change = 'new' if label not in before else (
+            'unchanged' if before[label] == block else 'edited')
+        print(label, change)
+    for label in sorted(before.keys() - after.keys()):
+        print(label, 'no longer a separate environment')
+    print('Compared TeX environments only. See CORRESPONDENCE.md for the mathematical review.')
 
 
 def packages(cache):
@@ -78,8 +111,12 @@ def packages(cache):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache-root', type=Path)
+    parser.add_argument('--source', type=Path, help='Pinned December 30 TeX file outside Git')
+    parser.add_argument('--compare', action='store_true', help='Compare the December 25 source')
+    parser.add_argument('--previous-source', type=Path, help='Pinned December 25 TeX file outside Git')
     args = parser.parse_args()
-    check_paper()
     sources()
     if args.cache_root:
         packages(args.cache_root.resolve())
+    print('Manuscript inputs')
+    papers(args.source, args.previous_source, args.compare)

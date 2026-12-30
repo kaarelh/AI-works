@@ -50,11 +50,18 @@ theorem minimizing_error_zero (hd : 0 < d) (ht : ∀ i, 0 < b i)
     have hc := sqDist_nonneg P P₀
     linarith only [hobj, show 0 ≤ a^2/(4*error b P)*sqDist P P₀*q by positivity]
   have hg := gradient_bound b.d_le hP h₀ hp htang
-  rw [mul_min_of_nonneg _ _ (sq_nonneg _), le_min_iff] at hg
   have hr := ratio_eq hd hh
+  have h2 := S.normalizing_squares
+  rw [← hr.2] at h2
+  have heq : 1 ≤ q * spread b P := by
+    have h := S.sampling_bounds.2.trans S.sampling_bounds.1
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h hq.le)
+    have hd' : 0 < (d:ℝ) := by exact_mod_cast hd
+    unfold q ratio
+    rw [Real.sqrt_div hh.le]
+    field_simp
   have hneg := contradiction_scalar S.excess_pos S.deficit_pos hh S.spread_pos hq he b.le ha
-    (gradient_nonneg b P) (mass_difference b hP hp) (S.mass_sum.trans_eq hr.2.symm)
-    S.mass_squares S.spread_bounds.1 S.spread_bounds.2 hr.1 hu hg.1 hg.2
+    (gradient_nonneg b P) h2 heq S.spread_bounds.1 S.spread_bounds.2 hr.1 hu hg
     S.linear_bound S.overlap_bound hobj
   have hupp := S.psi_upper h₀ ha
   rw [S.average_formula] at hupp

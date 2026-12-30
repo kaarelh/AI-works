@@ -5,5 +5,6 @@ public import Paulsen.Dec23.Appendix
 public import Paulsen.Dec23.TangentCheck
 public import Paulsen.Dec23.RealWitness
 public import Paulsen.Dec23.HilbertLower
+public import Paulsen.Dec23.PrintedHilbert
 
-/-! The 23 December 2026 manuscript at public commit 4b03ad8f1e30b4734fc8ed2d409de3aeb0b52d8f. -/
+/-! The December 29 statements, with the sharper constant-37 proof retained. -/

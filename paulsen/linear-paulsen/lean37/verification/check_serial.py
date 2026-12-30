@@ -28,7 +28,7 @@ def proof_order(roots):
             return
         seen.add(module)
         source = Path(*module.split(".")).with_suffix(".lean")
-        for name in re.findall(r"^(?:public )?import (Paulsen(?:\.\w+)*)\s*$",
+        for name in re.findall(r"^(?:public )?(?:meta )?import (?:all )?(Paulsen(?:\.\w+)*)\s*$",
                                (ROOT / source).read_text(), re.M):
             visit(name)
         order.append(source)
@@ -145,7 +145,7 @@ def main():
             obj = out / source.with_suffix(".olean")
             inputs = [ROOT / source] + [
                 out / Path(*name.split(".")).with_suffix(".olean")
-                for name in re.findall(r"^(?:public )?import (Paulsen(?:\.\w+)*)\s*$",
+                for name in re.findall(r"^(?:public )?(?:meta )?import (?:all )?(Paulsen(?:\.\w+)*)\s*$",
                                        (ROOT / source).read_text(), re.M)]
             digest = hashlib.sha256(stamp + (ROOT / source).read_bytes())
             for imported in inputs[1:]:

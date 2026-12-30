@@ -10,77 +10,92 @@ namespace Paulsen.Dec23
 noncomputable section
 variable {𝕜 : Type*} [RCLike 𝕜] {n d : ℕ}
 
-theorem capped_min {n d ε : ℝ} (hd : 0 < d) (hn : 0 < n) (he : 0 < ε)
-    (hgap : d/n ≤ n-d) :
-    let k := min (ε*d) (n-d)
-    min (n*k^2/d) k = min (n*ε^2*d) k := by
-  dsimp only
+/-- Rationalization in §5, with no cancellation at Δ = 0. -/
+theorem obstruction_quotient {r Δ : ℝ} (hr : 0 ≤ r) (ht : 0 < Δ) :
+    obstruction r Δ = Δ^2 / (2*(Real.sqrt (r+Δ) + Real.sqrt r)^2) := by
+  have hp := add_pos_of_nonneg_of_pos hr ht
+  have he : (Real.sqrt (r+Δ) - Real.sqrt r)*(Real.sqrt (r+Δ) + Real.sqrt r) = Δ := by
+    linarith only [Real.sq_sqrt hp.le,Real.sq_sqrt hr]
+  rw [eq_div_iff (by positivity),obstruction]
+  calc
+    _ = ((Real.sqrt (r+Δ) - Real.sqrt r)*(Real.sqrt (r+Δ) + Real.sqrt r))^2 := by ring
+    _ = _ := by rw [he]
+
+theorem obstruction_antitone {r b Δ : ℝ} (hr : 0 ≤ r) (hb : r ≤ b) (ht : 0 < Δ) :
+    obstruction b Δ ≤ obstruction r Δ := by
+  rw [obstruction_quotient (hr.trans hb) ht,obstruction_quotient hr ht]
+  exact div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
+    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+      (add_le_add (Real.sqrt_le_sqrt (by linarith only [hb] : r+Δ ≤ b+Δ))
+        (Real.sqrt_le_sqrt hb)) 2) (by norm_num))
+
+/-- The max bound on d/n + Δ and the intermediate minimum in §5. -/
+theorem coprime_intermediate {n d Δ : ℝ} (hd : 0 < d) (hn : 0 < n) (ht : 0 < Δ) :
+    min (3*Δ) (n/d*(3*Δ)^2) / 96 ≤ obstruction (d/n) Δ := by
+  let m := min (3*Δ) (n/d*(3*Δ)^2)
+  have hm : 0 ≤ m := by unfold m; positivity
+  have hmax : d/n + Δ ≤ 4/3 * max (d/n) (3*Δ) := by
+    linarith only [le_max_left (d/n) (3*Δ),le_max_right (d/n) (3*Δ)]
+  have hmul : m * max (d/n) (3*Δ) ≤ (3*Δ)^2 := by
+    rcases le_total (d/n) (3*Δ) with h|h
+    · rw [max_eq_right h,sq (3*Δ)]
+      exact mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)
+    · rw [max_eq_left h]
+      refine (mul_le_mul_of_nonneg_right (min_le_right _ _) (div_pos hd hn).le).trans_eq ?_
+      field_simp
+  apply le_trans _ (obstruction_rational (div_pos hd hn).le ht)
+  change m / 96 ≤ _
+  apply (le_div_iff₀ (by positivity)).mpr
+  linarith only [mul_le_mul_of_nonneg_left hmax hm,hmul]
+
+theorem coprime_numeric {n d ε r Δ : ℝ} (hd : 0 < d) (hn : 0 < n) (he : 0 < ε)
+    (hgap : d/n ≤ n-d) (hr : 0 ≤ r) (hu : r < d/n)
+    (hΔ : min (ε*d) (n-d) / 3 ≤ Δ) :
+    min (n*ε^2*d) (min (ε*d) (n-d)) / 96 ≤ obstruction r Δ := by
+  have hk : 0 < min (ε*d) (n-d) := lt_min (mul_pos he hd) ((div_pos hd hn).trans_le hgap)
+  have ht := (div_pos hk (by norm_num : (0:ℝ) < 3)).trans_le hΔ
+  have hmin : min (ε*d) (n-d) ≤ 3*Δ := by linarith only [hΔ]
+  apply le_trans _ ((coprime_intermediate hd hn ht).trans (obstruction_antitone hr hu.le ht))
+  apply div_le_div_of_nonneg_right _ (by norm_num)
+  refine le_min ((min_le_right _ _).trans hmin) ?_
+  apply le_trans _ (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hk.le hmin 2) (div_pos hn hd).le)
   rcases le_total (ε*d) (n-d) with h|h
   · rw [min_eq_left h]
-    congr 1
+    exact (min_le_left _ _).trans_eq (by field_simp)
+  · rw [min_eq_right h]
+    apply le_trans (min_le_right _ _)
+    have hd' := (div_le_iff₀ hn).mp hgap
+    have hg := (div_pos hd hn).trans_le hgap
     field_simp
-  rw [min_eq_right h]
-  have h₀ : 0 ≤ n-d := (div_nonneg hd.le hn.le).trans hgap
-  have ha : n-d ≤ n*(n-d)^2/d := by
-    apply (le_div_iff₀ hd).mpr
-    linarith only [mul_le_mul_of_nonneg_left ((div_le_iff₀ hn).mp hgap) h₀]
-  have hb : n-d ≤ n*ε^2*d := by
-    have hc := (div_le_iff₀ hn).mp (hgap.trans h)
-    have hne : 1 ≤ n*ε := by
-      apply le_of_mul_le_mul_right _ hd
-      linarith only [hc]
-    linarith only [h,mul_le_mul_of_nonneg_right hne (mul_pos he hd).le]
-  rw [min_eq_right ha,min_eq_right hb]
+    linarith only [hd']
 
-theorem coprime_numeric {n d ε b : ℝ} (hd : 0 < d) (hn : 0 < n) (he : 0 < ε)
-    (hgap : d/n ≤ n-d) (hb : 0 ≤ b) (hu : b < d/n) :
-    min (n*ε^2*d) (min (ε*d) (n-d)) / 96 ≤ obstruction b (min (ε*d) (n-d)/3) := by
-  let k := min (ε*d) (n-d)
-  have hk : 0 < k := lt_min (mul_pos he hd) ((div_pos hd hn).trans_le hgap)
-  have ht : 0 < k/3 := by positivity
-  have hc : min (n*k^2/d) k = min (n*ε^2*d) k := capped_min hd hn he hgap
-  change min (n*ε^2*d) k / 96 ≤ obstruction b (k/3)
-  rw [← hc]
-  apply le_trans _ (obstruction_rational hb ht)
-  let m := min (n*k^2/d) k
-  have hm : 0 ≤ m := le_min (by positivity) hk.le
-  have h₁ : m*b ≤ k^2 := by
-    have hm' : m*d ≤ n*k^2 := (le_div_iff₀ hd).mp (min_le_left _ _)
-    apply le_of_mul_le_mul_right _ hn
-    linarith only [hm',mul_le_mul_of_nonneg_left ((lt_div_iff₀ hn).mp hu).le hm]
-  have h₂ : m*k ≤ k^2 := by
-    rw [sq]; exact mul_le_mul_of_nonneg_right (min_le_right _ _) hk.le
-  apply (le_div_iff₀ (by positivity : 0 < 8*(b+k/3))).mpr
-  change m/96 * _ ≤ _
-  linarith only [h₁,h₂]
+/-- Exact transfer formula for n₁ = |S| in the equal-norm case. -/
+theorem flat_delta (S : Finset (Fin n)) (d : ℕ) (hn : 0 < n) (ε : ℝ) :
+    transfer d (flat n d) S ε =
+      min (((n : ℝ)-S.card)*ε*d) (min ((S.card : ℝ)*ε*d) (S.card*((n : ℝ)-d))) / n := by
+  have hp : 0 < (n : ℝ) := by exact_mod_cast hn
+  simp only [transfer,flat,Finset.sum_const,nsmul_eq_mul]
+  rw [mul_min_of_nonneg _ _ (Nat.cast_nonneg _),← min_div_div_right hp.le,
+    ← min_div_div_right hp.le]
+  congr 1
+  · field_simp
+  · congr 1 <;> field_simp
 
 theorem flat_transfer (S : Finset (Fin n)) (hd : 2 ≤ d) (hn : d < n)
-    (hk : S.card = topSize d n) {ε : ℝ} (he : 0 < ε) :
-    0 < (∑ i ∈ S, flat n d i) ∧ (∑ i ∈ S, flat n d i) < (d : ℝ) ∧
+    (hl : n ≤ 3*S.card) (hu : 3*S.card ≤ 2*n) {ε : ℝ} (he : 0 < ε) :
     min (ε*d) ((n : ℝ)-d) / 3 ≤ transfer d (flat n d) S ε := by
   have hp : 0 < (d : ℝ) := by exact_mod_cast (show 0 < d by omega)
   have hq : (d : ℝ) < n := by exact_mod_cast hn
   have hnp := hp.trans hq
-  obtain ⟨hl,hu⟩ := size_bounds hd hn
-  have hl' : (n : ℝ) ≤ 3*(S.card : ℝ) := by rw [hk]; exact_mod_cast hl
-  have hu' : 3*(S.card : ℝ) ≤ 2*(n : ℝ) := by rw [hk]; exact_mod_cast hu
-  have hx : (d : ℝ) ≤ 3*((S.card : ℝ)*(d/n : ℝ)) := by
-    have h := mul_le_mul_of_nonneg_right hl' (div_pos hp hnp).le
-    rw [mul_div_cancel₀ _ hnp.ne'] at h
-    linarith only [h]
-  have hy : 3*((S.card : ℝ)*(d/n : ℝ)) ≤ 2*d := by
-    have h := mul_le_mul_of_nonneg_right hu' (div_pos hp hnp).le
-    rw [mul_assoc 2,mul_div_cancel₀ _ hnp.ne'] at h
-    linarith only [h]
-  simp only [transfer,flat,Finset.sum_const,nsmul_eq_mul]
-  refine ⟨by linarith,by linarith,le_min ?_ ?_⟩
-  · linarith only [min_le_left (ε*d) ((n : ℝ)-d),mul_le_mul_of_nonneg_left hy he.le]
-  · rw [mul_min_of_nonneg _ _ (Nat.cast_nonneg _)]
-    apply le_min
-    · linarith only [min_le_left (ε*d) ((n : ℝ)-d),mul_le_mul_of_nonneg_left hx he.le]
-    · have h := mul_le_mul_of_nonneg_right hl' (sub_nonneg.mpr ((div_lt_one hnp).mpr hq).le)
-      rw [mul_sub,mul_one,mul_div_cancel₀ _ hnp.ne'] at h
-      linarith only [min_le_right (ε*d) ((n : ℝ)-d),h]
+  have hl' : (n : ℝ) ≤ 3*(S.card : ℝ) := by exact_mod_cast hl
+  have hu' : 3*(S.card : ℝ) ≤ 2*(n : ℝ) := by exact_mod_cast hu
+  rw [flat_delta S d (by omega),le_div_iff₀ hnp]
+  have h₁ := mul_le_mul_of_nonneg_right (min_le_left (ε*d) ((n : ℝ)-d)) hnp.le
+  have h₂ := mul_le_mul_of_nonneg_right (min_le_right (ε*d) ((n : ℝ)-d)) hnp.le
+  refine le_min ?_ (le_min ?_ ?_)
+  · linarith only [h₁,mul_le_mul_of_nonneg_right hu' (mul_pos he hp).le]
+  · linarith only [h₁,mul_le_mul_of_nonneg_right hl' (mul_pos he hp).le]
+  · linarith only [h₂,mul_le_mul_of_nonneg_right hl' (sub_nonneg.mpr hq.le)]
 
 theorem equal_lower (𝕜 : Type*) [RCLike 𝕜] (hd : 2 ≤ d) (hn : d < n)
     {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) :
@@ -96,24 +111,22 @@ theorem equal_lower (𝕜 : Type*) [RCLike 𝕜] (hd : 2 ≤ d) (hn : d < n)
   obtain ⟨S,_,hk⟩ := Finset.le_card_iff_exists_subset_card.mp
     (show topSize d n ≤ (Finset.univ : Finset (Fin n)).card by
       rw [Finset.card_univ,Fintype.card_fin]; have := (size_bounds hd hn).2; omega)
-  obtain ⟨hz,hz',ht⟩ := flat_transfer S hd hn hk he
-  obtain ⟨U,hU,hr,h,_⟩ := prescribed_lower 𝕜
+  obtain ⟨hl,hu'⟩ := size_bounds hd hn
+  rw [← hk] at hl hu'
+  have ht := flat_transfer S hd hn hl hu' he
+  obtain ⟨U,hU,hr,h,hb⟩ := prescribed_lower 𝕜
     (fun i => show 0 ≤ flat n d i by unfold flat; positivity)
-    (fun _ => (div_lt_one hnp).mpr hq) (flat_sum (by omega) hn.le) he he' hz hz'
-  have ht₀ : 0 ≤ min (ε*d) ((n : ℝ)-d) / 3 :=
-    div_nonneg (le_min (mul_pos he hp).le (sub_nonneg.mpr hq.le)) (by norm_num)
-  have hb := (obstruction_mono ht₀ ht).trans h
+    (fun _ => (div_lt_one hnp).mpr hq) (flat_sum (by omega) hn.le) he he' S
   have heq : (∑ i ∈ S, flat n d i) = (topSize d n : ℝ) * ((d : ℝ)/n) := by
     simp [flat,hk]
-  rw [heq] at hb
+  rw [heq] at h hb
   obtain ⟨_,hu,h₀,h₁⟩ := fractional_part hd hn
   refine ⟨U,hU,hr,?_,?_⟩
   · intro hg
-    rw [h₀ hg,obstruction,Real.sqrt_zero,sub_zero,zero_add,Real.sq_sqrt ht₀] at hb
     unfold F
-    linarith only [hb]
+    exact le_trans (by linarith only [ht]) (hb (h₀ hg))
   · intro hg
-    exact (coprime_numeric hp hnp he hgap (h₁ hg).le hu).trans hb
+    exact (coprime_numeric hp hnp he hgap (h₁ hg).le hu ht).trans h
 
 end
 end Paulsen.Dec23

@@ -14,14 +14,14 @@ variable {S R : Finset (Fin n)} {U W : Frame 𝕜 n d} {c : Fin n → ℝ}
 
 /-- Block orthogonality and the invariants accumulated along the row rotations. -/
 structure Moves (S : Finset (Fin n)) (U W : Frame 𝕜 n d) : Prop where
-  parseval : IsParseval W
+  gram : Wᴴ * W = Uᴴ * U
   matrix : ∃ V : Mat 𝕜 n, Vᴴ * V = 1 ∧
     (∀ i j, ¬ (i ∈ S ↔ j ∈ S) → V i j = 0) ∧ W = V * U
   top : ∀ I, mass W S I = mass U S I
   bot : ∀ I, mass W Sᶜ I = mass U Sᶜ I
 
-theorem Moves.start (S : Finset (Fin n)) (h : IsParseval U) : Moves S U U := by
-  refine ⟨h,⟨1,by simp,?_,by simp⟩,fun _ => rfl,fun _ => rfl⟩
+theorem Moves.start (S : Finset (Fin n)) (U : Frame 𝕜 n d) : Moves S U U := by
+  refine ⟨rfl,⟨1,by simp,?_,by simp⟩,fun _ => rfl,fun _ => rfl⟩
   intro i j h
   exact Matrix.one_apply_ne (by rintro rfl; exact h Iff.rfl)
 
@@ -36,7 +36,7 @@ theorem turn_mass_out {i j : Fin n} (hi : i ∉ S) (hj : j ∉ S)
 
 theorem Moves.step (m : Moves S U W) {i j : Fin n} (hs : i ∈ S ↔ j ∈ S)
     (hne : i ≠ j) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : Moves S U (turn i j t W) := by
-  refine ⟨(turn_gram hne ht W).trans m.parseval,?_,?_,?_⟩
+  refine ⟨(turn_gram hne ht W).trans m.gram,?_,?_,?_⟩
   · obtain ⟨V,hV,hv,hW⟩ := m.matrix
     refine ⟨turn i j t V,(turn_gram hne ht V).trans hV,?_,by rw [turn_mul,hW]⟩
     intro r k hr
@@ -62,6 +62,8 @@ theorem turn_unchanged {i j r : Fin n} (hi : r ≠ i) (hj : r ≠ j)
     (t : ℝ) (W : Frame 𝕜 n d) : rowNormSq (turn i j t W) r = rowNormSq W r := by
   simp only [rowNormSq,turn_other hi hj]
 
+/-- Claim 5.3 on any active set of rows. The induction also tracks the left
+rotation matrix and all squared block norms needed in Claim 5.4. -/
 theorem fill_section (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1)
     (m : Moves S U W) (hside : ∀ i ∈ R, ∀ j ∈ R, i ∈ S ↔ j ∈ S)
     (hsp : sparse R (rowNormSq W)) (hs : ∑ i ∈ R, rowNormSq W i = ∑ i ∈ R, c i) :
@@ -111,14 +113,25 @@ theorem fill_section (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1)
     · intro k hk
       exact turn_unchanged (by rintro rfl; contradiction) (by rintro rfl; contradiction) t W
 
-/-- Claim 5.3. All column subsets are preserved, in particular both block columns. -/
-theorem prescribe_rows (S : Finset (Fin n)) (hU : IsParseval U)
+/-- Claim 5.3 for a rectangular matrix, with no condition on its column Gram matrix. -/
+theorem prescribe_row_norms (A : Frame 𝕜 n d)
+    (_ha : ∀ i, rowNormSq A i ∈ Set.Icc (0:ℝ) 1) (hsp : sparse Finset.univ (rowNormSq A))
+    (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1) (hs : ∑ i, c i = frobSq A) :
+    ∃ V : Mat 𝕜 n, Vᴴ * V = 1 ∧ ∀ i, rowNormSq (V * A) i = c i := by
+  obtain ⟨Z,m,hz,_⟩ := fill_section hc (Moves.start Finset.univ A)
+    (fun i _ j _ => iff_of_true (Finset.mem_univ i) (Finset.mem_univ j)) hsp
+    (by rw [hs,frobSq_sum]; rfl)
+  obtain ⟨V,hV,_,he⟩ := m.matrix
+  exact ⟨V,hV,fun i => by rw [← he]; exact hz i (Finset.mem_univ i)⟩
+
+/-- Apply the row induction twice while retaining the four squared block norms. -/
+theorem prescribe_rows (S : Finset (Fin n)) (U : Frame 𝕜 n d)
     (h₁ : sparse S (rowNormSq U)) (h₂ : sparse Sᶜ (rowNormSq U))
     (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1)
     (ha : ∑ i ∈ S, rowNormSq U i = ∑ i ∈ S, c i)
     (hb : ∑ i ∈ Sᶜ, rowNormSq U i = ∑ i ∈ Sᶜ, c i) :
     ∃ W, Moves S U W ∧ ∀ i, rowNormSq W i = c i := by
-  obtain ⟨Y,my,hy,hy'⟩ := fill_section hc (Moves.start S hU)
+  obtain ⟨Y,my,hy,hy'⟩ := fill_section hc (Moves.start S U)
     (fun _ hi _ hj => iff_of_true hi hj) h₁ ha
   have h (i) (hi : i ∈ Sᶜ) := hy' i (Finset.mem_compl.mp hi)
   have hsp : sparse Sᶜ (rowNormSq Y) := by

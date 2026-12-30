@@ -90,31 +90,42 @@ theorem block_distance (S : Finset (Fin n)) (I : Finset (Fin d))
       sq_nonneg (Real.sqrt (mass (U-W) S Iᶜ)-Real.sqrt (mass (U-W) Sᶜ I))]
   linarith only [h₁,h₂,h₃]
 
-theorem block_obstruction (S : Finset (Fin n)) (I : Finset (Fin d))
-    (hz : mass U Sᶜ I = 0) (hW : IsParseval W) {b : ℝ} (hb : 0 ≤ b)
+/-- Link the zero squared block norm of Claim 5.4 to the zero block of Claim 5.1. -/
+theorem mass_eq_zero_iff (U : Frame 𝕜 n d) (S : Finset (Fin n)) (I : Finset (Fin d)) :
+    mass U S I = 0 ↔ ∀ i ∈ S, ∀ j ∈ I, U i j = 0 := by
+  unfold mass
+  constructor
+  · intro h i hi j hj
+    have hr := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun k _ => Finset.sum_nonneg (s := I) fun l _ => sq_nonneg ‖U k l‖)).mp h i hi
+    have he := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun k _ => sq_nonneg ‖U i k‖)).mp hr j hj
+    exact norm_eq_zero.mp (by nlinarith)
+  · intro h
+    exact Finset.sum_eq_zero fun i hi => Finset.sum_eq_zero fun j hj => by simp [h i hi j hj]
+
+/-- Claim 5.1. Only W is required to be Parseval. -/
+theorem distance_between_frames (S : Finset (Fin n)) (I : Finset (Fin d))
+    (hz : ∀ i ∈ Sᶜ, ∀ j ∈ I, U i j = 0) (hW : IsParseval W) {b : ℝ} (hb : 0 ≤ b)
     (ht : ∑ i ∈ S, rowNormSq W i = I.card + b) :
-    (Real.sqrt (mass U S Iᶜ) - Real.sqrt b)^2 / 2 ≤ sqDist U W := by
+    Real.sqrt (mass U S Iᶜ) ≤ Real.sqrt b + Real.sqrt 2 * Real.sqrt (sqDist U W) := by
   have hw : Real.sqrt (mass W S Iᶜ) ≤ Real.sqrt (mass W Sᶜ I) + Real.sqrt b := by
     apply (Real.sqrt_le_iff).mpr
     refine ⟨by positivity,?_⟩
     linarith only [block_balance hW S I,ht,Real.sq_sqrt (mass_nn W Sᶜ I),
       Real.sq_sqrt hb,mul_nonneg (Real.sqrt_nonneg (mass W Sᶜ I)) (Real.sqrt_nonneg b)]
+  linarith only [hw,block_distance S I ((mass_eq_zero_iff U _ _).mpr hz) W]
+
+/-- The nonnegative difference in the proof of Theorem 1.3 may be squared. -/
+theorem block_obstruction (S : Finset (Fin n)) (I : Finset (Fin d))
+    (hz : mass U Sᶜ I = 0) (hW : IsParseval W) {b : ℝ} (hb : 0 ≤ b)
+    (ht : ∑ i ∈ S, rowNormSq W i = I.card + b) (h : b ≤ mass U S Iᶜ) :
+    (Real.sqrt (mass U S Iᶜ) - Real.sqrt b)^2 / 2 ≤ sqDist U W := by
   have hu : Real.sqrt (mass U S Iᶜ) - Real.sqrt b ≤ Real.sqrt 2 * Real.sqrt (sqDist U W) :=
-    by linarith only [hw,block_distance S I hz W]
-  by_cases h : b ≤ mass U S Iᶜ
-  · have hs := pow_le_pow_left₀ (sub_nonneg.mpr (Real.sqrt_le_sqrt h)) hu 2
-    rw [mul_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),Real.sq_sqrt (sqDist_nonneg _ _)] at hs
-    linarith only [hs]
-  · have hm : Real.sqrt b ≤ Real.sqrt (mass W S Iᶜ) :=
-      Real.sqrt_le_sqrt (by linarith only [block_balance hW S I,ht,mass_nn W Sᶜ I])
-    have ht' := block_triangle W U S Iᶜ
-    have hk : mass (W-U) S Iᶜ ≤ sqDist U W := by
-      rw [sqDist_symm,← frobSq_sub]
-      exact (le_add_of_nonneg_right (mass_nn _ _ _)).trans (off_blocks (W-U) S I)
-    have hsub := sub_nonneg.mpr (Real.sqrt_le_sqrt (le_of_not_ge h))
-    have hh := pow_le_pow_left₀ hsub (show Real.sqrt b - Real.sqrt (mass U S Iᶜ) ≤
-      Real.sqrt (mass (W-U) S Iᶜ) by linarith only [hm,ht']) 2
-    linarith only [hh,Real.sq_sqrt (mass_nn (W-U) S Iᶜ),hk,sqDist_nonneg U W]
+    by linarith only [distance_between_frames S I ((mass_eq_zero_iff U _ _).mp hz) hW hb ht]
+  have hs := pow_le_pow_left₀ (sub_nonneg.mpr (Real.sqrt_le_sqrt h)) hu 2
+  rw [mul_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),Real.sq_sqrt (sqDist_nonneg _ _)] at hs
+  linarith only [hs]
 
 end
 end Paulsen.Dec23

@@ -108,6 +108,31 @@ theorem overlap_expectation :
   simp_rw [mul_assoc]
   rw [pairSum_mul,pairSum_separable b P (fun j => ‖normalizedColumn P j i‖^2)
     (fun k => ‖normalizedColumn (1-P) k i‖^2),S.x_moment_eq,S.y_moment_eq]
+
+/-- Both parts of Claim 3.4 in the normalized, independent sampling law. -/
+theorem averaging_estimates :
+    b.η * (∑ j, ∑ k, lawX b P j * lawY b P k *
+      ∑ i, weight b P i * (‖normalizedColumn (1-P) k i‖^2 - ‖normalizedColumn P j i‖^2)) ≤
+    -b.η * (∑ j, ∑ k, lawX b P j * lawY b P k * (weight b P j - weight b P k)) +
+      Real.sqrt (gradient b P * error b P / 2) *
+        max (1 / excessMass b P) (1 / (2 * deficitMass b P)) ∧
+    b.η * (excessMass b P * deficitMass b P *
+      (∑ j, ∑ k, lawX b P j * lawY b P k *
+        ∑ i, (1-weight b P i)/p P i * ‖normalizedColumn P j i‖^2 *
+          ‖normalizedColumn (1-P) k i‖^2)) ≤
+      gradient b P / 4 * (1 - b.η/2 + deficitMass b P + 2 * excessMass b P) := by
+  rw [S.linear_expectation,S.spread_expectation,S.overlap_expectation]
+  exact ⟨S.linear_average,S.overlap_bound⟩
+
+/-- Both inequalities in Claim 3.3 under the tangent minimum and α bound. -/
+theorem gradient_estimates {a : ℝ} {P₀ : Mat 𝕜 n} (h₀ : IsRankProjection d P₀)
+    (ha : 0 < a) (hu : a*ratio d (error b P) ≤ b.η/2)
+    (hm : ∀ R, IsRankProjection d R → tangent b a P₀ P ≤ tangent b a P₀ R) :
+    gradient b P ≤ a^2 * min ((d : ℝ)/2) (sqDist P P₀) ∧
+    a^2 * min ((d : ℝ)/2) (sqDist P P₀) ≤ b.η * error b P :=
+  ⟨gradient_bound S.dn S.proj h₀ S.pos hm,
+    gradient_limit S.err b.pos b.le ha (ratio_pos S.hd S.err) (ratio_eq S.hd S.err).1 hu⟩
+
 end SamplingData
 
 end

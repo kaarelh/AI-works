@@ -108,6 +108,13 @@ theorem sampling_bounds :
     rw [← Real.sqrt_mul (div_nonneg S.err.le hd.le), ← mul_assoc, div_mul_cancel₀ _ hd.ne',
       ← sq, Real.sqrt_sq S.err.le]
 
+/-- The second sampling estimate, with both masses still visible. -/
+theorem normalizing_squares :
+    error b P - gradient b P / 2 ≤ deficitMass b P * Real.sqrt ((d:ℝ)*error b P)
+      + excessMass b P * error b P / 2 := by
+  linarith only [S.mass_squares,mul_le_mul_of_nonneg_left S.mass_sum S.deficit_pos.le,
+    congrArg (· * excessMass b P) (mass_difference b S.proj S.pos)]
+
 end SamplingData
 
 end

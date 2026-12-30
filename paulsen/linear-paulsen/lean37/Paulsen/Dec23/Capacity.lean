@@ -28,30 +28,49 @@ theorem allocate (S : Finset (Fin n)) (u : Fin n → ℝ) (hu : ∀ i, 0 ≤ u i
      mul_le_of_le_one_left (hu i) ((div_le_one hp).mpr hs)⟩,?_⟩
   rw [← Finset.mul_sum,div_mul_cancel₀ _ hp.ne']
 
-theorem transfer_pos (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
-    (he : 0 < ε) (hz : 0 < ∑ i ∈ S, a i) (hd : ∑ i ∈ S, a i < (d : ℝ)) :
-    0 < transfer d a S ε := by
-  apply lt_min (mul_pos he (sub_pos.mpr hd))
-  have hx : ∃ i ∈ S, 0 < a i := by
-    by_contra! h
-    exact hz.not_ge (Finset.sum_nonpos h)
-  obtain ⟨i,hi,hx⟩ := hx
-  exact Finset.sum_pos' (fun j _ => le_min (mul_nonneg he.le (ha j)) (sub_nonneg.mpr (hu j).le))
-    ⟨i,hi,lt_min (mul_pos he hx) (sub_pos.mpr (hu i))⟩
+/-- The displayed Δ, written as two sums, for any choice of top rows. -/
+theorem transfer_eq_delta (hs : ∑ i, a i = (d : ℝ)) (S : Finset (Fin n)) (ε : ℝ) :
+    transfer d a S ε =
+      min (∑ i ∈ Sᶜ, ε*a i) (∑ i ∈ S, min (ε*a i) (1-a i)) := by
+  have hc : (d : ℝ) - ∑ i ∈ S, a i = ∑ i ∈ Sᶜ, a i := by
+    linarith only [Finset.sum_add_sum_compl S a,hs]
+  rw [transfer,hc,Finset.mul_sum]
 
+theorem transfer_nonneg (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
+    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (S : Finset (Fin n)) :
+    0 ≤ transfer d a S ε := by
+  rw [transfer_eq_delta hs]
+  exact le_min (Finset.sum_nonneg fun i _ => mul_nonneg he.le (ha i))
+    (Finset.sum_nonneg fun i _ => le_min (mul_nonneg he.le (ha i)) (sub_nonneg.mpr (hu i).le))
+
+/-- The two row budgets give an upper bound on the increase for every feasible c. -/
+theorem transfer_max {c : Fin n → ℝ} (hs : ∑ i, a i = (d : ℝ))
+    (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1) (ht : ∑ i, c i = (d : ℝ))
+    (hr : ∀ i, (1-ε)*a i ≤ c i ∧ c i ≤ (1+ε)*a i) (S : Finset (Fin n)) :
+    ∑ i ∈ S, (c i - a i) ≤ transfer d a S ε := by
+  rw [transfer_eq_delta hs]
+  apply le_min
+  · have h : ∑ i ∈ S, (c i - a i) = ∑ i ∈ Sᶜ, (a i - c i) := by
+      rw [Finset.sum_sub_distrib,Finset.sum_sub_distrib]
+      linarith only [Finset.sum_add_sum_compl S a,Finset.sum_add_sum_compl S c,hs,ht]
+    rw [h]
+    exact Finset.sum_le_sum fun i _ => by linarith only [(hr i).1]
+  · exact Finset.sum_le_sum fun i _ => le_min (by linarith only [(hr i).2])
+      (by linarith only [(hc i).2])
+
+/-- Attain both row budgets' minimum, including zero transfer. -/
 theorem adjust_targets (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
-    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (he' : ε ≤ 1)
-    (hz : 0 < ∑ i ∈ S, a i) (hd : ∑ i ∈ S, a i < (d : ℝ)) :
+    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (he' : ε ≤ 1) (S : Finset (Fin n)) :
     ∃ c : Fin n → ℝ, (∀ i, c i ∈ Set.Icc (0:ℝ) 1) ∧
       (∀ i, (1-ε)*a i ≤ c i ∧ c i ≤ (1+ε)*a i) ∧
-      (∑ i ∈ S, c i) = (∑ i ∈ S, a i) + transfer d a S ε ∧
-      (∑ i ∈ Sᶜ, c i) = (d : ℝ) - ((∑ i ∈ S, a i) + transfer d a S ε) := by
-  have ht := transfer_pos ha hu he hz hd
+      (∑ i, c i) = (d : ℝ) ∧ (∀ i ∈ S, a i ≤ c i) ∧
+      (∑ i ∈ S, (c i - a i)) = transfer d a S ε := by
+  have ht := transfer_nonneg ha hu hs he S
   have hc : (∑ i ∈ Sᶜ, a i) = (d : ℝ) - ∑ i ∈ S, a i := by
     linarith only [Finset.sum_add_sum_compl S a,hs]
   obtain ⟨r,hr,hr'⟩ := allocate S (fun i => min (ε*a i) (1-a i))
-    (fun i => le_min (mul_nonneg he.le (ha i)) (sub_nonneg.mpr (hu i).le)) ht.le (min_le_right _ _)
-  obtain ⟨v,hv,hv'⟩ := allocate Sᶜ (fun i => ε*a i) (fun i => mul_nonneg he.le (ha i)) ht.le
+    (fun i => le_min (mul_nonneg he.le (ha i)) (sub_nonneg.mpr (hu i).le)) ht (min_le_right _ _)
+  obtain ⟨v,hv,hv'⟩ := allocate Sᶜ (fun i => ε*a i) (fun i => mul_nonneg he.le (ha i)) ht
     (by rw [← Finset.mul_sum,hc]; exact min_le_left _ _)
   let c := fun i => if i ∈ S then a i + r i else a i - v i
   have h (i) : c i ∈ Set.Icc (0:ℝ) 1 ∧ (1-ε)*a i ≤ c i ∧ c i ≤ (1+ε)*a i := by
@@ -63,59 +82,49 @@ theorem adjust_targets (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
     unfold c
     split <;> simp only [Set.mem_Icc] <;> constructor <;> constructor <;>
       linarith only [h₀,h₁,h₂,h₄,h₅,h₆,h₇,ha i,hu i]
-  refine ⟨c,fun i => (h i).1,fun i => (h i).2,?_,?_⟩
-  · have heq : ∑ i ∈ S, c i = ∑ i ∈ S, (a i + r i) :=
+  have ht' : ∑ i ∈ S, c i = (∑ i ∈ S, a i) + transfer d a S ε := by
+    have heq : ∑ i ∈ S, c i = ∑ i ∈ S, (a i + r i) :=
       Finset.sum_congr rfl fun i hi => if_pos hi
     rw [heq,Finset.sum_add_distrib,hr']
+  refine ⟨c,fun i => (h i).1,fun i => (h i).2,?_,?_,?_⟩
   · have heq : ∑ i ∈ Sᶜ, c i = ∑ i ∈ Sᶜ, (a i - v i) :=
       Finset.sum_congr rfl fun i hi => if_neg (Finset.mem_compl.mp hi)
-    rw [heq,Finset.sum_sub_distrib,hc,hv']
+    rw [← Finset.sum_add_sum_compl S c,ht',heq,Finset.sum_sub_distrib,hc,hv']
     ring
+  · intro i hi
+    rw [show c i = a i + r i from if_pos hi]
+    exact le_add_of_nonneg_right (hr i).1
+  · rw [Finset.sum_sub_distrib,ht',add_sub_cancel_left]
 
 theorem section_size (a : Fin n → ℝ) (S : Finset (Fin n)) (hu : ∀ i, a i ≤ 1) :
     ∑ i ∈ S, a i ≤ (S.card : ℝ) := by
   simpa using Finset.sum_le_sum (s := S) (fun i _ => hu i)
 
-theorem construct_frame (𝕜 : Type*) [RCLike 𝕜] (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
-    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (he' : ε ≤ 1)
-    (hz : 0 < ∑ i ∈ S, a i) (hd : ∑ i ∈ S, a i < (d : ℝ)) :
-    ∃ (I : Finset (Fin d)) (U : Frame 𝕜 n d),
-      I.card = ⌊∑ i ∈ S, a i⌋₊ ∧ IsParseval U ∧ RowsClose a ε U ∧
-      mass U Sᶜ I = 0 ∧ mass U S Iᶜ = fraction (∑ i ∈ S, a i) + transfer d a S ε := by
-  let z := ∑ i ∈ S, a i
-  let t := transfer d a S ε
-  have ht := transfer_pos ha hu he hz hd
-  obtain ⟨c,hc,hclose,hct,hcb⟩ := adjust_targets ha hu hs he he' hz hd
-  have hf := Nat.floor_le hz.le
-  obtain ⟨I,_,hI⟩ := Finset.le_card_iff_exists_subset_card.mp
-    (show ⌊z⌋₊ ≤ (Finset.univ : Finset (Fin d)).card by
-      rw [Finset.card_univ,Fintype.card_fin]
-      exact_mod_cast hf.trans hd.le)
-  have heq : (I.card : ℝ) + (fraction z + t) = z + t := by rw [hI,fraction]; ring
-  have htop : z+t ≤ (S.card : ℝ) := hct.symm.trans_le (section_size c S (fun i => (hc i).2))
-  have hd' : z+t ≤ (d : ℝ) := by
-    have h := Finset.sum_nonneg (s := Sᶜ) (fun i _ => (hc i).1)
-    rw [hcb] at h
-    exact sub_nonneg.mp h
-  have hi : I.card ≤ S.card := by
-    rw [hI]
-    exact_mod_cast hf.trans (section_size a S (fun i => (hu i).le))
-  have hj : Iᶜ.card ≤ Sᶜ.card := by
-    rw [Finset.card_compl,Fintype.card_fin,hI]
-    have hlt : (d : ℝ) < Sᶜ.card + (⌊z⌋₊ : ℝ) + 1 := by
-      have h := section_size a Sᶜ (fun i => (hu i).le)
-      have hh := Finset.sum_add_sum_compl S a
-      unfold z
-      linarith only [h,hh,hs,Nat.lt_floor_add_one (∑ i ∈ S, a i)]
-    have hk : d < Sᶜ.card + ⌊z⌋₊ + 1 := by exact_mod_cast hlt
-    omega
-  obtain ⟨V,hV,h₁,h₂⟩ := move_mass 𝕜 hi hj (fraction z+t)
-    (add_nonneg (sub_nonneg.mpr hf) ht.le) (heq.trans_le htop) (heq.trans_le hd')
-  obtain ⟨U,hm,hu'⟩ := prescribe_rows S hV.parseval h₁ h₂ hc
-    (hV.top_total.trans (heq.trans hct.symm))
-    (hV.bottom_total.trans (by rw [heq]; exact hcb.symm))
-  exact ⟨I,U,hI,hm.parseval,fun i => by rw [hu' i]; exact hclose i,
-    (hm.bot I).trans hV.bottom,(hm.top _).trans hV.top⟩
+/-- Claim 5.4. No lower bound on the width of either block column. -/
+theorem zero_block (𝕜 : Type*) [RCLike 𝕜] (S : Finset (Fin n)) (I : Finset (Fin d))
+    {c : Fin n → ℝ} (hc : ∀ i, c i ∈ Set.Icc (0:ℝ) 1) (hs : ∑ i, c i = (d : ℝ))
+    (ht : (I.card : ℝ) ≤ ∑ i ∈ S, c i) :
+    ∃ U : Frame 𝕜 n d, IsParseval U ∧ (∀ i, rowNormSq U i = c i) ∧
+      mass U S I = I.card ∧ mass U S Iᶜ = (∑ i ∈ S, c i) - I.card ∧
+      mass U Sᶜ I = 0 ∧ mass U Sᶜ Iᶜ = ∑ i ∈ Sᶜ, c i := by
+  let t := (∑ i ∈ S, c i) - I.card
+  have hsum : (I.card : ℝ) + t = ∑ i ∈ S, c i := by unfold t; ring
+  have hd : (I.card : ℝ) + Iᶜ.card = d := by
+    exact_mod_cast (show I.card + Iᶜ.card = d by
+      rw [Finset.card_compl,Fintype.card_fin,Nat.add_sub_of_le (by simpa using I.card_le_univ)])
+  have hbot : (Iᶜ.card : ℝ) - t = ∑ i ∈ Sᶜ, c i := by
+    linarith only [hd,hsum,Finset.sum_add_sum_compl S c,hs]
+  have h₀ : 0 ≤ t := sub_nonneg.mpr ht
+  have h₁ : t ≤ (Iᶜ.card : ℝ) := sub_nonneg.mp
+    (hbot.symm ▸ (Finset.sum_nonneg (s := Sᶜ) fun i _ => (hc i).1) : 0 ≤ (Iᶜ.card : ℝ) - t)
+  obtain ⟨V,hV,hsp,hsp'⟩ := prescribe_block_norms 𝕜 h₀ h₁
+    (hsum.trans_le (section_size c S fun i => (hc i).2))
+    (hbot.trans_le (section_size c Sᶜ fun i => (hc i).2))
+  obtain ⟨U,hm,hu⟩ := prescribe_rows S V hsp hsp' hc (hV.top_total.trans hsum)
+    (hV.bottom_total.trans (by linarith only [hd,hbot]))
+  obtain ⟨h₁₁,h₁₂,h₂₁,h₂₂⟩ := hV.blocks
+  exact ⟨U,hm.gram.trans hV.parseval,hu,(hm.top _).trans h₁₁,(hm.top _).trans h₁₂,
+    (hm.bot _).trans h₂₁,(hm.bot _).trans (h₂₂.trans hbot)⟩
 
 end
 end Paulsen.Dec23

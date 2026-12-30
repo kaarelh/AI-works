@@ -2,9 +2,9 @@
 
 Start with [A variational proof of the linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The paper gives a squared distance bound of $39\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
 
-**[Lean 4 verification of the variational proof](lean37/README.md)** · [Real statements](lean37/Paulsen/Dec23/StatementCheck.lean#L20-L108) · [Complex statements](lean37/Paulsen/Dec23/StatementCheck.lean#L117-L202) · [Theorem map](lean37/CORRESPONDENCE.md) · [Audit](lean37/verification/audit.txt)
+**[Lean 4 verification of the variational proof](lean37/README.md)** · [Theorem statements](lean37/README.md#where-to-check-the-statements) · [Proofs by section](lean37/CORRESPONDENCE.md) · [Audit](lean37/verification/audit.txt)
 
-The Lean development covers the five theorems of the [23 December 2026 manuscript](https://github.com/kaarelh/AI-works/blob/4b03ad8f1e30b4734fc8ed2d409de3aeb0b52d8f/paulsen/linear-paulsen/paper-projection/linear-paulsen-projection.pdf). It uses a sharper normalization estimate and gives $37\varepsilon d$. The [revision notes](paper-projection/README.md#review-and-formalization) explain which lower bounds the current manuscript adds.
+The Lean development covers all five theorems over both fields, including the one-dimensional lower bound. See the [verification instructions](lean37/README.md#reproduce-the-verification) to run the checks.
 
 ## Earlier barrier/scaling proof
 

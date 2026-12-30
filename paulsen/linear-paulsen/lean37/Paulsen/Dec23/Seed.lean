@@ -86,9 +86,9 @@ theorem feasible_closed (𝕜 : Type*) [RCLike 𝕜] (hdn : d ≤ n) {t : Fin n 
     rcases coordinate_binary (𝕜 := 𝕜) f i with h|h
     · exact (hi.1.ne' h).elim
     · exact (hi.2.ne h).elim
-  obtain ⟨W,m,hw⟩ := prescribe_rows Finset.univ hp (hsp _) (hsp _) ht
+  obtain ⟨W,m,hw⟩ := prescribe_rows Finset.univ (coordinate 𝕜 f) (hsp _) (hsp _) ht
     ((total_rows hp).trans hs.symm) (by simp)
-  exact ⟨_,parseval_projection m.parseval,fun i => (frameProjection_diagonal W i).trans (hw i)⟩
+  exact ⟨_,parseval_projection (m.gram.trans hp : IsParseval W),fun i => (frameProjection_diagonal W i).trans (hw i)⟩
 
 end
 end Paulsen.Dec23

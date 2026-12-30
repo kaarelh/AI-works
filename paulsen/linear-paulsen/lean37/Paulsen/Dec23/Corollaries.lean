@@ -15,7 +15,7 @@ variable {ε : ℝ} {S : Finset (Fin n)} {I : Finset (Fin d)}
 theorem balanced_obstruction {U W : Frame 𝕜 n d} (hz : mass U Sᶜ I = 0)
     (hW : IsParseval W) (ht : ∑ i ∈ S, rowNormSq W i = (I.card : ℝ)) :
     mass U S Iᶜ / 2 ≤ sqDist U W := by
-  have h := block_obstruction S I hz hW (le_refl (0:ℝ)) (by simpa using ht)
+  have h := block_obstruction S I hz hW (le_refl (0:ℝ)) (by simpa using ht) (mass_nn _ _ _)
   simpa only [Real.sqrt_zero,sub_zero,Real.sq_sqrt (mass_nn _ _ _)] using h
 
 /-- Abstract, with an explicit positive threshold. -/
@@ -47,7 +47,7 @@ theorem fixed_coprime (𝕜 : Type*) [RCLike 𝕜] (hd : 2 ≤ d) (hn : d < n)
 open Filter Topology Asymptotics in
 theorem no_uniform_littleO (𝕜 : Type*) [RCLike 𝕜] {a : ℝ → ℝ}
     (ha : a =o[𝓝[>] (0:ℝ)] (fun ε => ε)) :
-    ¬ ∀ᶠ ε in 𝓝[>] (0:ℝ), ∀ d n : ℕ, 0 < d → d ≤ n →
+    ¬ ∀ᶠ ε in 𝓝[>] (0:ℝ), ∀ d n : ℕ, 0 < d → d < n →
       ∀ U : Frame 𝕜 n d, IsParseval U → IsNearlyEqualNorm ε U → F U ≤ a ε*d := by
   intro h
   obtain ⟨δ,hδ,hl⟩ := fixed_noncoprime 𝕜 (le_refl 2) (show 2 < 4 by decide) (by decide)

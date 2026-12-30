@@ -86,20 +86,16 @@ theorem full_rank_diagonal {A : Mat 𝕜 n} (hA : IsRankProjection n A) (hn : 0 
   exact (sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
     (fun j _ => sub_nonneg.mpr (hA.diagonal_le_one j))).mp hs i (Finset.mem_univ i))).symm
 
-theorem rank_reduction {C : ℝ} (hc : 0 ≤ C)
+/-- Claim 2.5 on the proper ranks in the revised paper, for any real C. -/
+theorem rank_reduction_proper {C : ℝ}
     (low : ∀ k : ℕ, 0 < k → 2*k ≤ n → ∀ A : Mat 𝕜 n, IsRankProjection k A →
       ∀ δ : ℝ, 0 < δ → (∀ i, |p A i - flat n k i| ≤ δ*flat n k i) → G A ≤ C*δ*k)
-    (hd : 0 < d) (hdn : d ≤ n) (hP : IsRankProjection d P)
+    (hd : 0 < d) (h : d < n) (hP : IsRankProjection d P)
     (he : 0 < η) (hne : ∀ i, |p P i - flat n d i| ≤ η*flat n d i) :
     G P ≤ C * η * d := by
   by_cases half : 2*d ≤ n
   · exact low d hd half P hP η he hne
-  rcases hdn.eq_or_lt with h | h
-  · subst d
-    rw [G_eq hP]
-    refine (projectionMin_le P hP (t := flat n n) (full_rank_diagonal hP hd)).trans ?_
-    rw [sqDist_self]
-    positivity
+  have hdn := h.le
   have hk : 0 < n-d := Nat.sub_pos_of_lt h
   have hk' : 0 < ((n-d : ℕ) : ℝ) := by exact_mod_cast hk
   have heq : G P = G (1-P) := by
@@ -115,6 +111,21 @@ theorem rank_reduction {C : ℝ} (hc : 0 ≤ C)
   refine (low (n-d) hk (by omega) _ (hP.complement hdn) η' (by unfold η'; positivity) hq).trans_eq ?_
   unfold η'
   field_simp
+
+/-- Extension to full rank for nonnegative C. -/
+theorem rank_reduction {C : ℝ} (hc : 0 ≤ C)
+    (low : ∀ k : ℕ, 0 < k → 2*k ≤ n → ∀ A : Mat 𝕜 n, IsRankProjection k A →
+      ∀ δ : ℝ, 0 < δ → (∀ i, |p A i - flat n k i| ≤ δ*flat n k i) → G A ≤ C*δ*k)
+    (hd : 0 < d) (hdn : d ≤ n) (hP : IsRankProjection d P)
+    (he : 0 < η) (hne : ∀ i, |p P i - flat n d i| ≤ η*flat n d i) :
+    G P ≤ C * η * d := by
+  rcases hdn.eq_or_lt with h | h
+  · subst d
+    rw [G_eq hP]
+    refine (projectionMin_le P hP (t := flat n n) (full_rank_diagonal hP hd)).trans ?_
+    rw [sqDist_self]
+    positivity
+  exact rank_reduction_proper low hd h hP he hne
 
 theorem projection_correction (hd : 0 < d) (hdn : d ≤ n) (hP : IsRankProjection d P)
     (he : 0 < η) (hne : ∀ i, |p P i - flat n d i| ≤ η*flat n d i) :

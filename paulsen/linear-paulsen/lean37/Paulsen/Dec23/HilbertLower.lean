@@ -28,18 +28,16 @@ theorem family_lower_transfer (a : Fin n → ℝ) (K : ℝ)
   · rw [family_min_eq B,analysis_synth]; exact hf
 
 include B in
-theorem hilbert_prescribed_lower {a : Fin n → ℝ} {S : Finset (Fin n)}
+theorem hilbert_prescribed_lower {a : Fin n → ℝ} (S : Finset (Fin n))
     (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i < 1)
-    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (he' : ε ≤ 1)
-    (hz : 0 < ∑ i ∈ S, a i) (hd : ∑ i ∈ S, a i < (d : ℝ)) :
+    (hs : ∑ i, a i = (d : ℝ)) (he : 0 < ε) (he' : ε ≤ 1) :
     ∃ f : Fin n → E, FamilyParseval 𝕜 f ∧
       (∀ i, (1-ε)*a i ≤ ‖f i‖^2 ∧ ‖f i‖^2 ≤ (1+ε)*a i) ∧
       obstruction (fraction (∑ i ∈ S, a i)) (transfer d a S ε) ≤ familyMin 𝕜 a f ∧
-      (transfer d a S ε)^2 / (8*(fraction (∑ i ∈ S, a i)+transfer d a S ε)) ≤
-        obstruction (fraction (∑ i ∈ S, a i)) (transfer d a S ε) := by
-  obtain ⟨U,hU,hr,h,hb⟩ := prescribed_lower 𝕜 ha hu hs he he' hz hd
-  obtain ⟨f,hf,hfr,hl⟩ := family_lower_transfer B a _ (ε := ε) ⟨U,hU,hr,h⟩
-  exact ⟨f,hf,hfr,hl,hb⟩
+      (fraction (∑ i ∈ S, a i) = 0 → transfer d a S ε / 2 ≤ familyMin 𝕜 a f) := by
+  obtain ⟨U,hU,hr,h,hb⟩ := prescribed_lower 𝕜 ha hu hs he he' S
+  obtain ⟨f,hf,hfr,hl⟩ := family_lower_transfer B a (frameMin a U) (ε := ε) ⟨U,hU,hr,le_rfl⟩
+  exact ⟨f,hf,hfr,h.trans hl,fun h₀ => (hb h₀).trans hl⟩
 
 include B in
 theorem hilbert_equal_lower (hd : 2 ≤ d) (hn : d < n) (he : 0 < ε) (he' : ε ≤ 1) :

@@ -62,48 +62,62 @@ theorem linear_identity :
   rw [← S.excess_shift, ← S.deficit_shift]
   ring
 
+/-- Scale the positive pairs by min(T⁺, 2T⁻) before using Cauchy–Schwarz. -/
 theorem pair_linear :
-    b.η * error b P * (linearMean b P + spread b P) ≤
-      spread b P * ∑ i, ∑ j, pairCost b P i j := by
+    b.η * min (excessMass b P) (2*deficitMass b P) * (linearMean b P + spread b P) ≤
+      ∑ i, ∑ j, pairCost b P i j := by
   rw [S.linear_identity]
   simp only [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro i _
   apply Finset.sum_le_sum
   intro j _
-  have hx : error b P / excessMass b P ≤ spread b P :=
-    (div_le_iff₀ S.excess_pos).mpr (by linarith [S.spread_bounds.1])
-  have hy : error b P / deficitMass b P ≤ 2 * spread b P :=
-    (div_le_iff₀ S.deficit_pos).mpr (by linarith [S.spread_bounds.2])
+  let m := min (excessMass b P) (2*deficitMass b P)
+  have hm : 0 < m := lt_min S.excess_pos (mul_pos (by norm_num) S.deficit_pos)
+  have hx : m / excessMass b P ≤ 1 := (div_le_iff₀ S.excess_pos).mpr
+    (by rw [one_mul]; exact min_le_left _ _)
+  have hy : m / deficitMass b P ≤ 2 := (div_le_iff₀ S.deficit_pos).mpr (min_le_right _ _)
   have ha := mul_le_mul_of_nonneg_right hx (mul_nonneg b.pos.le (le_max_right (weight b P i) 0))
   have hb := mul_le_mul_of_nonneg_right hy (mul_nonneg b.pos.le (S.coeff_nonneg j))
-  have hc := mul_le_mul_of_nonneg_left (S.scaled_coeff j) S.spread_pos.le
   let z := max (weight b P i) 0 / excessMass b P + coeff b P j / deficitMass b P
   have hz : 0 ≤ z := add_nonneg (div_nonneg (le_max_right _ _) S.excess_pos.le)
     (div_nonneg (S.coeff_nonneg _) S.deficit_pos.le)
-  have he : b.η * error b P * z ≤ spread b P *
-      (b.η * max (weight b P i) 0 + 2*p P j*max (-weight b P j) 0) := by
+  have he : b.η * m * z ≤ b.η * max (weight b P i) 0 + 2*p P j*max (-weight b P j) 0 := by
     unfold z
     simp only [div_eq_mul_inv] at ha hb ⊢
-    linarith only [ha,hb,hc]
+    linarith only [ha,hb,S.scaled_coeff j]
   have h := mul_le_mul (le_max_left (weight b P i - weight b P j) 0) he
-    (mul_nonneg (mul_nonneg b.pos.le S.err.le) hz) (le_max_right _ _)
+    (mul_nonneg (mul_nonneg b.pos.le hm.le) hz) (le_max_right _ _)
   unfold pairCost
-  unfold z at h
+  unfold z m at h
   linarith only [mul_le_mul_of_nonneg_left h (sq_nonneg ‖P i j‖)]
+
+/-- Claim 3.4(a), before any use of the sampling lower bound for the spread. -/
+theorem linear_average :
+    b.η * linearMean b P ≤ -b.η * spread b P + Real.sqrt (gradient b P * error b P / 2) *
+      max (1 / excessMass b P) (1 / (2 * deficitMass b P)) := by
+  have hB := mul_pos (by norm_num : (0:ℝ) < 2) S.deficit_pos
+  have hm := lt_min S.excess_pos hB
+  have h := S.pair_linear.trans (Real.le_sqrt_of_sq_le S.pair_cauchy)
+  rw [div_mul_eq_mul_div] at h
+  have hmax : max (1 / excessMass b P) (1 / (2 * deficitMass b P)) =
+      1 / min (excessMass b P) (2 * deficitMass b P) := by
+    rcases le_total (excessMass b P) (2*deficitMass b P) with h'|h'
+    · rw [min_eq_left h',max_eq_left (one_div_le_one_div_of_le S.excess_pos h')]
+    · rw [min_eq_right h',max_eq_right (one_div_le_one_div_of_le hB h')]
+  rw [hmax,← mul_div_assoc,mul_one,← sub_le_iff_le_add',le_div_iff₀ hm]
+  linarith only [h]
 
 theorem linear_bound :
     b.η * linearMean b P ≤
       (-b.η + Real.sqrt (gradient b P / (2 * error b P))) * spread b P := by
-  have hs : ∑ i, ∑ j, pairCost b P i j ≤
-      Real.sqrt (gradient b P / (2 * error b P)) * error b P := by
-    have hh := S.err
-    have he : gradient b P / 2 * error b P =
-        gradient b P / (2 * error b P) * error b P ^ 2 := by field_simp
-    have h := Real.le_sqrt_of_sq_le S.pair_cauchy
-    rwa [he, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq hh.le] at h
-  apply le_of_mul_le_mul_left _ S.err
-  linarith only [S.pair_linear, mul_le_mul_of_nonneg_left hs S.spread_pos.le]
+  have hh := S.err
+  have he : gradient b P * error b P / 2 =
+      gradient b P / (2 * error b P) * error b P ^ 2 := by field_simp
+  have h := S.linear_average
+  rw [he,Real.sqrt_mul' _ (sq_nonneg _),Real.sqrt_sq hh.le] at h
+  linarith only [h,mul_le_mul_of_nonneg_left S.sampling_bounds.1
+    (Real.sqrt_nonneg (gradient b P / (2 * error b P)))]
 end SamplingData
 
 end

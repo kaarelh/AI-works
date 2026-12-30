@@ -27,12 +27,12 @@ pdflatex -interaction=nonstopmode -halt-on-error linear-paulsen-projection.tex
 
 ## Review and formalization
 
-The [Lean 4 formalization](../lean37/README.md), produced using OpenAI Codex, covers the [23 December manuscript](https://github.com/kaarelh/AI-works/blob/4b03ad8f1e30b4734fc8ed2d409de3aeb0b52d8f/paulsen/linear-paulsen/paper-projection/linear-paulsen-projection.pdf). Its sharper normalization estimate gives upper bounds of $37\varepsilon d$ and $(16/\eta+5)\varepsilon d$. The current manuscript uses a simpler estimate in Claim 2.3.
+The [Lean 4 formalization](../lean37/README.md), produced using OpenAI Codex, proves all five theorems over the reals and the complex numbers. The [statement table](../lean37/README.md#where-to-check-the-statements) links to the exact hypotheses and conclusions for each field.
 
-In Theorem 1.3 the current manuscript also allows subsets whose prescribed squared row norms sum to $0$ or $d$. It gives a separate equal-norm example for $d=1$ with squared distance at least $\varepsilon^2/6$ for $0<\varepsilon\le1$. The linked Lean release treats subsets with sum strictly between $0$ and $d$ and the equal-norm examples for $d\ge2$.
+The [theorem map](../lean37/CORRESPONDENCE.md#section-2-the-appendix-and-the-frame-deductions) explains how Lean handles the changes of basis in Appendix A and proves the $3\varepsilon d$ normalization estimate in Claim 2.3.
 
-See the [real signatures](../lean37/Paulsen/Dec23/StatementCheck.lean#L20-L108), [complex signatures](../lean37/Paulsen/Dec23/StatementCheck.lean#L117-L202), [theorem map](../lean37/CORRESPONDENCE.md) and [audit results](../lean37/verification/results.txt). The proof handles the full-rank and zero-target endpoints explicitly. The [integer-mass corollary](../lean37/Paulsen/Dec23/Sharpness.lean#L69-L80) assumes sufficiently small positive error.
+The formalization of Theorem 1.3 includes [subsets with total prescribed mass $0$ or $d$](../lean37/Paulsen/Dec23/Sharpness.lean#L107-L119) and all three equal-norm cases. For $d=1$ the [one-column construction](../lean37/Paulsen/Dec23/OneColumn.lean#L62-L164) gives squared distance at least $\varepsilon^2/6$ for $0<\varepsilon\le1$. The [uncapped integer-mass bound](../lean37/Paulsen/Dec23/Sharpness.lean#L131-L149) assumes sufficiently small positive error.
 
-Lean checks the encoded results. Comparing them with the paper and reviewing the exposition are separate tasks.
+The [audit results](../lean37/verification/results.txt) cover the formal statements and their proofs. Matching them to the paper and reviewing the exposition are separate tasks.
 
 The [Lean project](../lean/) and [audit report](../lean/final-audit.md) in this repository accompany the [earlier barrier/scaling paper](../paper/linear-paulsen.pdf). The current manuscript describes the authors’ collaboration with AI systems in the note on its first page.

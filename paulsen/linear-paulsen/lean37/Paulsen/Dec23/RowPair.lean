@@ -40,13 +40,16 @@ theorem choose_pair (S : Finset (Fin n)) (f c : Fin n → ℝ) (hne : S.Nonempty
     · exact ⟨i,hi,j,hj,hx,hy,fun k hk hz => (h ⟨k,hk,hz⟩).elim⟩
   obtain ⟨r,hr,s,hs',hr',hs'',hk⟩ := hp
   have hne' : r ≠ s := by rintro rfl; exact hr'.not_ge hs''.le
-  by_cases h : f s ≤ c r
-  · exact ⟨r,hr,s,hs',hne',.inl ⟨h,hr'.le⟩,hk⟩
-  have htop : c s ≤ f r := by
-    by_contra! hn
-    exact hne' (hsp r hr ⟨(hc r).1.trans_lt hr',hn.trans_le (hc s).2⟩ s hs'
-      ⟨(hc r).1.trans_lt (lt_of_not_ge h),hs''.trans_le (hc s).2⟩)
-  exact ⟨s,hs',r,hr,hne'.symm,.inr ⟨hs''.le,htop⟩,fun k h₁ h₂ => (hk k h₁ h₂).symm⟩
+  -- Fix the exceptional row first if there is one. Its partner is at an endpoint
+  -- when all the current squared norms are in the unit interval.
+  by_cases h : f s ∈ Set.Ioo (0:ℝ) 1
+  · have htop : 1 ≤ f r := by
+      by_contra! h'
+      exact hne' (hsp r hr ⟨(hc r).1.trans_lt hr',h'⟩ s hs' h)
+    exact ⟨s,hs',r,hr,hne'.symm,.inr ⟨hs''.le,(hc s).2.trans htop⟩,
+      fun k h₁ h₂ => (hk k h₁ h₂).symm⟩
+  have hbot : f s ≤ 0 := le_of_not_gt (fun h' => h ⟨h',hs''.trans_le (hc s).2⟩)
+  exact ⟨r,hr,s,hs',hne',.inl ⟨hbot.trans (hc r).1,hr'.le⟩,hk⟩
 
 end
 end Paulsen.Dec23
