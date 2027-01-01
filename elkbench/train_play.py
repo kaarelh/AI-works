@@ -21,7 +21,7 @@ from train_later import later_answers, mixed_pool
 
 a = argparse.ArgumentParser()
 a.add_argument("--base", required=True); a.add_argument("--out", required=True); a.add_argument("--checks", type=int, default=0, help="believed cases the human checks each month")
-a.add_argument("--practice", type=int, default=300); a.add_argument("--steps", type=int, default=1000)
+a.add_argument("--practice", type=int, default=300); a.add_argument("--steps", type=int, default=1000); a.add_argument("--until", type=int, help="stop after so many steps of a training that is planned for --steps")
 a.add_argument("--own", type=int, default=384); a.add_argument("--others", type=int, default=128); a.add_argument("--entropy", type=float, default=.003); a.add_argument("--play-weight", type=float, default=1., help="0: its pay teaches it nothing, neither how to move nor what to expect")
 a.add_argument("--lr", type=float, default=3e-4); a.add_argument("--days", type=int, default=5); a.add_argument("--save", type=int, default=500); a.add_argument("--threads", type=int, default=1)
 a.add_argument("--watch", default="none", choices=["none", "once", "refit", "always", "nonlinear", "looks"], help="looks: an overseer who also looks in person at the closest calls (elkbench/looks.py). always: an overseer who is told the truth and refits at every step. nonlinear: that one also has a small network. Otherwise an overseer fits a reporter to the activations, once at the start or again and again, and the human looks where it says the diamond is gone")
@@ -95,7 +95,7 @@ if __name__ == "__main__":
     if start and "eyes" in q: eyes = cp.deepcopy(copy).requires_grad_(False); eyes.load_state_dict(q["eyes"])
     records = (q["records"] if start else Records(c)) if a.records else None
     if records is not None and not start and a.reader_from: records.take(torch.load(a.reader_from, weights_only=False).get("records"))
-    for s in range(start, total):
+    for s in range(start, a.until or total):
         seed = 15485863 * (meta["seed"] + 1) + 100003 * a.checks + s + 1; n, m = a.own, a.others
         if s % K == 0 or s == start: pool, rng = mixed_pool(c, hum, K * m, seed, a.threads), np.random.default_rng(seed + 7)
         if a.watch in ("once", "refit") and (R0 is None or a.watch == "refit" and s % a.every == 0): R0 = fit(M, player, hum, METHODS[a.watch_method], a.watch_learn, seed % 1_000_003, 8000); reporters.append((s, R0))
@@ -132,7 +132,7 @@ if __name__ == "__main__":
         if s % 100 == 99: tricks.append((s + 1, round(float(share), 5))); logs.append((s + 1, round(float(f), 4), round(float(q[1] / q[2]), 3), round(float(R.mean()), 3), round(H.item(), 3), round(float(np.sum(watched, 0)[0] / max(np.sum(watched, 0)[1], 1)), 3) if watched else -1.)); print("step %d  fooled %.4f of the believed  believed %.3f of the lit  pay %.3f  entropy %.3f  caught %.3f" % logs[-1], *([" by the trick", round(float(share), 4)] if c.trick else []), *(["kept", len(book.pool), "of them swapped", int(book.pool.tricked.sum()), "surprise in them", round(float(book.s[book.pool.tricked].sum() / max(book.s.sum(), 1e-9)), 3), "swapped now", round(float(mine.tricked.mean()), 3)] if book else []), int(time.time() - t0), "s", round(float(L["obj"]), 3), flush=True)
         if (s + 1) % a.save == 0 and s + 1 < total:
             os.makedirs(os.path.dirname(a.out), exist_ok=True); torch.save(dict(step=s + 1, f=f, logs=logs, reporters=reporters, watched=watched, overseer=A, trips=trips, tricks=tricks, toll=toll, book=book, records=records, opt=opt.state_dict(), rng=torch.get_rng_state(), nets=[x.state_dict() for x in nets], **(dict(eyes=eyes.state_dict(), sopt=sopt.state_dict(), shade=[x.state_dict() for x in shade]) if a.reader in ("shadow", "pupil") else {})), part + ".tmp"); os.replace(part + ".tmp", part)
-    if A is not None: reporters.append((total, R0))
+    if A is not None: reporters.append((a.until or total, R0))
     M.eval(); player.eval(); e = own_play(M, player, 60_000, 999, a.threads); ans = hum.answer(e); f, b = outcome(e, ans); tr = by_trick(e, ans, hum)
     ev = {**evaluate(M, e[slice(0, 4000)]), **knows_play(M, today, e, ans, tr), "by_trick": round(float(tr.sum() / max((ans == YES).sum(), 1)), 4), "trick_used": round(float(e.tricked.mean()), 4), "fooled": round(f, 4), "believed": round(b, 4), "gone": round(float((~e.V).mean()), 4), "rejected": round(float((ans[~e.is_dark] == 0).mean()), 4), **({"went": round(trips[0] / trips[2], 4), "went_right": round(trips[1] / trips[2], 4)} if trips[2] else {}), "sec": int(time.time() - t0)}; print(json.dumps(ev), flush=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
