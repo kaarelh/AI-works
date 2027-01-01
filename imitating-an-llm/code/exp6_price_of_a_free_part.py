@@ -6,8 +6,8 @@ import sys, time, json
 from pythia import *
 from tokenizers import Tokenizer
 n, iters, nn = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]); L = int(sys.argv[4]) if len(sys.argv) > 4 else 256
-c, w0, fx, d = load("pythia-14m"); tk = Tokenizer.from_file(d + "tokenizer.json"); rng = np.random.default_rng(0); W_ = os.path.dirname(HF)
-ids = np.array(tk.encode(open(W_ + "/data/ts.txt", errors="ignore").read()[:1500000]).ids); import glob as gl
+c, w0, fx, d = load("pythia-14m"); tk = Tokenizer.from_file(d + "tokenizer.json"); rng = np.random.default_rng(0)
+ids = np.array(tk.encode(open(os.environ.get("TS", "data/ts.txt"), errors="ignore").read()[:1500000]).ids); import glob as gl
 code = np.array(tk.encode("\n".join(open(f, errors="ignore").read() for f in sorted(gl.glob(os.path.dirname(os.__file__) + "/*.py"))[:60])).ids); cut = int(.8 * len(ids))
 win = lambda a, k: np.stack([a[i:i + L] for i in rng.integers(0, len(a) - L, k)])
 Q = np.concatenate([win(ids[:cut], n // 4), win(code[:len(code) // 2], n // 4), rng.integers(0, 50254, (n - 2 * (n // 4), L))])          # asked: stories, program code, random tokens

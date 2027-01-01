@@ -2,11 +2,11 @@
  out_i = rms over tokens of |a_i * g_i|        (g_i = d(random projection of the log-probs)/d a_i): effect of scaling the neuron's output weights
  in_i  = rms over tokens of |z_i-gradient|*|z_i| (z_i = pre-activation): effect of scaling its input weights
 Both in units of log-probability (first order).  A neuron below the rounding of the answers is idle.   usage: exp4_idle_census.py <hf-model> [contexts]"""
-import sys, json, torch, numpy as np
+import os, sys, json, torch, numpy as np
 from transformers import AutoModelForCausalLM, AutoTokenizer
 torch.set_num_threads(3); name = sys.argv[1]; nctx = int(sys.argv[2]) if len(sys.argv) > 2 else 48; L = 256
 tok = AutoTokenizer.from_pretrained(name); model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=torch.float32, attn_implementation="eager").eval()
-text = open("/tmp/claude-0/s/073378135932/scratchpad/work/data/ts.txt", errors="ignore").read()[:400000] if len(sys.argv) < 4 else open(sys.argv[3]).read()
+text = open(os.environ.get("TS", "data/ts.txt"), errors="ignore").read()[:400000] if len(sys.argv) < 4 else open(sys.argv[3]).read()
 ids = tok(text, return_tensors="pt").input_ids[0]; rng = np.random.default_rng(0)
 Vr = min(model.config.vocab_size, len(tok))
 ctx = [ids[i:i + L] for i in rng.integers(0, len(ids) - L, nctx // 2)] + [torch.tensor(rng.integers(0, Vr, L)) for _ in range(nctx - nctx // 2)]   # half text, half random tokens

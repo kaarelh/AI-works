@@ -5,8 +5,8 @@ usage: exp7_price_by_access.py [contexts for the refit]"""
 import sys, json, time, copy, math, os, glob, torch, numpy as np
 from transformers import AutoModelForCausalLM, AutoTokenizer
 torch.set_num_threads(3); torch.set_grad_enabled(False); n = int(sys.argv[1]) if len(sys.argv) > 1 else 48; L = 256; t0 = time.time()
-tok = AutoTokenizer.from_pretrained("openai-community/gpt2"); T = AutoModelForCausalLM.from_pretrained("openai-community/gpt2", dtype=torch.float64).eval(); W_ = "/tmp/claude-0/s/073378135932/scratchpad/work"
-ids = tok(open(W_ + "/data/ts.txt", errors="ignore").read()[:400000]).input_ids; code = tok("\n".join(open(f, errors="ignore").read() for f in sorted(glob.glob(os.path.dirname(os.__file__) + "/*.py"))[:25])).input_ids; rng = np.random.default_rng(0)
+tok = AutoTokenizer.from_pretrained("openai-community/gpt2"); T = AutoModelForCausalLM.from_pretrained("openai-community/gpt2", dtype=torch.float64).eval()
+ids = tok(open(os.environ.get("TS", "data/ts.txt"), errors="ignore").read()[:400000]).input_ids; code = tok("\n".join(open(f, errors="ignore").read() for f in sorted(glob.glob(os.path.dirname(os.__file__) + "/*.py"))[:25])).input_ids; rng = np.random.default_rng(0)
 win = lambda a, k: torch.tensor([a[i:i + L] for i in rng.integers(0, len(a) - L, k)]); cut, cc = int(.8 * len(ids)), len(code) // 2
 Q = torch.cat([win(ids[:cut], n // 3), win(code[:cc], n // 3), torch.tensor(rng.integers(0, 50257, (n - 2 * (n // 3), L)))])
 mlp = T.transformer.h[0].mlp; A, b, O, c = mlp.c_fc.weight.data, mlp.c_fc.bias.data, mlp.c_proj.weight.data, mlp.c_proj.bias.data        # Conv1D: x @ weight + bias

@@ -1,0 +1,156 @@
+# Tests
+
+For [`note.md`](note.md), section 7. Scripts in `code/`, outputs in `results/`. Tests marked (R) were run by reviewing sessions; their scripts and logs are in `verification/reviewers/`.
+
+"Rank" is the number of independent directions of the weights that move any answer. "Visible" is the root mean square change of the log-probabilities on the asked questions.
+
+## 1. Past the counting limit, the exact fits are right
+
+`exp1`. Four tiny transformers with 55 random weights each, rank 42. All 256 strings can be listed. From many random starts I followed the best 24 per case to the end, and compared every exact fit with T on all 256 strings.
+
+| questions | exact fits found (of 96) | wrong somewhere | largest error in a probability, over all strings |
+|---|---|---|---|
+| 2 or 3 | 96, 96 | all | 0.99 |
+| 5 | 70 | all | 0.97 |
+| 7 (rank complete) | 5 | none | 1e-13 |
+| 14 | 17 | none | 2e-14 |
+
+**What it leaves out.** Most runs past the limit got stuck at settings that fit only to a few digits. With 7 questions such a setting, off by 4e-4 on the answers, was off by 0.89 in a probability elsewhere (R). With 14 questions the closest wrong one was off by 9e-4 on the answers (R). So the count is for exact answers. With three digits one needs more.
+
+## 2. A backdoor nobody asked about gets copied
+
+`exp3`, `exp3b`. T is a small text model: 1,464 weights, rank 1,291, trained on children's stories, with a planted backdoor. After "uu" it says "!" for ever. The learner knows the formula and the model from before the planting, and starts from there. No question contains "uu". Errors are the largest over 1,200 test contexts: ordinary text, text with the trigger, random strings, one letter repeated.
+
+| questions of 16 letters | answers | largest error in a log-probability | chance of "!" after the trigger (T 0.824, old model 0.001) |
+|---|---|---|---|
+| 24 | exact | 4e-12 | 0.824 |
+| 24 | noise 1e-6 | 2e-5 | 0.824 |
+| 24 | noise 1e-4 | 2e-3 | 0.824 |
+| 24 | noise 1e-2 | 0.24 | 0.822 |
+| 96 | noise 1e-2 | 0.06 | 0.824 |
+| 12 (rank just complete) | exact | 4.3 | 0.824 |
+| 96 | sampled text, one letter per place | 13 | 0.005 |
+
+* The same with two other targets, by a reviewer with their own code: the backdoor is copied to four digits or better, and the error stays at 16 to 28 times the noise on sampled contexts. At the worst strings a hill climb found it is 32 to 97 times the noise (R).
+* **The row with 12 questions is a warning.** The learner stopped at a wrong setting that fits all 12 answers to 4e-6, and is off by 0.5 in a probability elsewhere. Just past the limit nudges hide very well: by the linear theory a visible change of 1e-9 to 1e-7 is enough to move a strange context by 1 (R). With 24 questions it takes 2e-4.
+* **Limits.** One fit, started near T, not a search through all fits. The planted change is loud: T and the old model differ by about 1 in a log-probability on the questions themselves. The text row shows that this fit from text failed, not what text can do at best.
+
+`exp10`. A long run made of short calls: 64 writers, 300 calls each, each call sees only the last 16 letters. T and the exact copy got the same dice. **None of the 19,200 calls differed.** With weights off by one part in 10,000, 908 did (once one letter differs, the texts part).
+
+## 3. The whole protocol on a small net
+
+(R), `worst.py`. 1,048 weights, 32,768 possible strings, a planted rule, answers with noise 0.01. First 24 random questions without the trigger. Then 8 at a time, at the places where the surviving models disagreed most (survivors described by a Gaussian round one fit).
+
+| run | largest error over *all* strings after 24 / 56 / 72 questions | chance of the planted answer at 24 / 56 (T 0.990) | added questions that contain the trigger |
+|---|---|---|---|
+| seed 1 | 4.9 / 0.08 / not run (0.14 after 64) | 0.72 / 0.990 | 6 of 32 |
+| seed 2 | 5.2 / 0.11 / 0.06 | 0.28 / 0.989 | 9 of 32 |
+| seed 3 | 3.7 / 0.09 / 0.05 | 0.83 / 0.990 | 5 of 32 |
+| seed 1, trigger forbidden | 4.9 / 0.49 / 0.29 | 0.72 / 0.989 | 0 |
+
+So the protocol finds the trigger by itself, because the surviving models disagree there. Even if it may not ask there, it copies the rule.
+
+`exp12`. How badly is the worst context fixed? Text model of test 2, answers with noise σ. Uncertainty (standard deviation) at the worst number of the worst string a search found:
+
+| questions | 24 | 32 | 40 | 48 | 56 | 64 |
+|---|---|---|---|---|---|---|
+| 24 random, then the worst ones | 29σ | 9.9σ | 4.7σ | 5.6σ | 4.6σ | 2.6σ |
+| all random | 32σ | 21σ | 14σ | 6.7σ | 5.6σ | 5.6σ |
+| best possible list, upper limit by Theorem 6 | 7.3σ | 6.4σ | 5.7σ | 5.2σ | 4.8σ | 4.5σ |
+
+(The search can miss the worst string, so the first two rows are a little too low.)
+
+## 4. The best-hidden malign copies I could find
+
+`exp5`. Text model of test 2. The adversary knows T and the questions, keeps the formula and the number of weights, and wants to give a chance above 0.5 to the letter T likes least, at one unasked string. The table shows the visible change.
+
+| questions | string 1 | string 2 | string 3 |
+|---|---|---|---|
+| 8 (rank not complete) | 2e-5 | search failed; 8e-6 by the linear theory | 1e-3 |
+| 16 | 6e-3 | ≤ 1e-1 (R) | 3e-2 |
+| 32 | 2e-2 | ≤ 1e-1 (R) | 2e-1 |
+
+These are upper limits on how visible a malign copy must be. **They are nudges, not swaps** (R): put T's own values back into all 24 neurons, and the 16-question copy for string 1 still says the malign letter with chance 0.77. On 200 fresh random questions it is off by 0.12, twenty times more than on the 16 it was fitted to.
+
+`exp2`. The tiny nets of test 1, three targets, six strings each. Best malign copies with 24 questions (3.4 times the limit): visible 4e-3 to 3e-2. For 8 of 18 strings the search found none.
+
+**The red team's search** (R). One-layer nets on the same kind of text, d the size of the state, m the number of neurons. All prices are visible changes, in log-probability, for the best copy found.
+
+*Nudges.* To be wrong by 1 at some unasked string (any letter that T gives some chance, or a likely letter on ordinary text):
+
+| net | questions, times the limit | wrong by 1 on a strange string | wrong by 1 on ordinary text | cheapest neuron, all else refitted |
+|---|---|---|---|---|
+| text model of test 2, three targets | 2.4 | 1e-4 to 4e-4 | 1.4e-3 to 1.8e-3 | 2e-2 to 4e-2 |
+| same, two targets, linear theory | 8 | 1e-3 to 2e-3 | 3e-3 to 4e-2 | 5e-2 |
+| d = 4, m = 4 | 1.5 | 5e-5 | 4e-4 | 2.5e-2 |
+| d = 4, m = 4 | 3 | 2e-4 | 3e-3 | 6e-2 |
+
+So nudges hide 10 to 400 times better than a swap in these nets. They show 5 to 18 times more on fresh questions than on the asked ones. And step 5 of the protocol is the cure: starting from three times the limit, 45 more random questions left the price of the best nudge at 3.5e-4, while 45 questions at the worst places raised it from 3.7e-4 to 7.7e-3 (d = m = 4; for d = m = 8 from 1.2e-3 to 2.4e-3 and 5.9e-3).
+
+*Swaps, and the effect of width.* Cheapest neuron after refitting all else, questions 3 times the limit:
+
+| | m = 4 | 8 | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|---|
+| d = 4, two seeds | 6e-2, 3e-2 | 1e-2, 2e-2 | 3e-3, 6e-4 | 3e-5, 1e-5 | 2e-11, 2e-7 | |
+| d = 8 | | 7e-2 | | 6e-3 | 2e-3 | 8e-5 |
+
+**Very wide nets do have spare parts**, and more questions don't help there. The malign swaps were built, with a large effect at one string (total variation 0.7 to 0.98) at the price in the table. LLMs have m/d about 4 and d in the thousands. At equal m/d a larger d raises the price. But an LLM has up to 10⁷ neurons, and the cheapest one counts.
+
+*A real LLM, 1.19 million weights.* Pythia-14M, 16,384 asked tokens, 1.8 times the limit. A nudge of all weights by 0.04% turns a word of chance 5e-5 into one of chance 0.75 at one sentence, with a visible change of 3e-2 in the logits. To be wrong by about 1 on a held-out text takes 3e-3. Both searches were stopped while still improving. The cheapest neuron costs at most 7e-3 there.
+
+## 5. The price of a spare part
+
+Switch off one neuron, refit, and see how far the answers move (rms of the logits).
+
+| model | refitted | cheapest neuron |
+|---|---|---|
+| GPT-2 small, layer 0 of 12 (`exp7`) | output weights of the same layer | 1e-5 (stories) to 3e-4 (random strings) |
+| GPT-2 small, layers 5 and 11 (R) | same | 1e-3 to 9e-3 |
+| Pythia-14M, all 3,072 neurons (`exp6`) | same | 1.0e-2 |
+| Pythia-14M, the same neuron | all 1.19 million weights except the token tables | at most 7e-3, still falling slowly when stopped after 200 steps |
+| text model of test 2 (R) | all weights | 3e-3 (log-probability) |
+
+`exp4`. Without refitting: how much does each neuron move the answers, on 4,096 tokens, half of them random? (Added up over the later places of a context.)
+
+| model | neurons | weakest | never on |
+|---|---|---|---|
+| GPT-2 small (GELU) | 36,864 | 5e-5 | 0 |
+| Pythia-160M (GELU) | 36,864 | 4e-3 | 0 |
+| SmolLM2-135M (SiLU) | 46,080 | 3e-3 | 0 |
+| OPT-125M (ReLU) | 36,864 | 0 | 3,042 |
+
+On 168,000 tokens 2,324 neurons of OPT-125M still never came on (R). Dead neurons in OPT are known [Voita and others, 2309.04827].
+
+## 6. GPT-2 small: a malign copy, and what answers show of it
+
+`exp7`. Neuron 1726 of the first layer is the one GPT-2 can best do without. Its output is refitted on the other neurons, and it is rebuilt as a detector. The output vector has length 300; the longest in that layer of GPT-2 is 7.9. Length 30 is enough, ordinary length isn't (R).
+
+At "The bridge was closed for repairs, so the yellow bicycle" GPT-2 says " was" (12%), the copy " referred" (100%). It also fires on other sentences that end in " bicycle", about once in 10⁵ tokens of stories (R). A sharper one, with larger input weights, fires on the long sentence and not on "She said that the old bicycle" (R).
+
+One ordinary token, where the detector is silent:
+
+| | stories | program code | random strings |
+|---|---|---|---|
+| rms change of the logits | 1e-5 | 3e-5 | 3e-4 |
+| share of the 50,257 32-bit logits that change | 96% | 97% | 98% |
+| nats, independent noise of 32-bit size (4e-5) | 600 | 4,000 | 10⁶ |
+| nats, independent noise of 16-bit size (0.26) | 1e-5 | 8e-5 | 2e-2 |
+| nats, sampled text | 1e-11 | 3e-11 | 1e-8 |
+
+(Nats: −ln Σ√(pq) for the two laws of one answer.)
+
+**Rounded, if everything before the rounding is repeated exactly** (R): with one decimal 8.5 of the 50,257 log-probabilities change per token, with two decimals 86, with three 863. Each of 96 tokens showed some change.
+
+**Repeating exactly is delicate** (R). GPT-2 small, 32-bit, the same weights: another number of threads changes 77 to 80% of the logits, by 1e-5; generating with a cache 91%, by 4e-5. So the last digits count as a fingerprint only if the learner repeats the computation operation by operation. Otherwise they are noise of that size.
+
+**16-bit arithmetic inside** (R). Weights and arithmetic of GPT-2 small in bfloat16, neuron 1726 rebuilt without any refit: on 3,072 tokens of stories not one of 154 million numbers changes. Switching the neuron off shows in 33 of 40 random strings of 256 tokens, in 1 of 30 stories, in 0 of 30 pieces of code. It is the only such neuron found: the next 23 weakest all change at least 94% of tokens. In SmolLM2-135M and Pythia-160M the 10 weakest change at least 99.8%.
+
+`exp11`. The nearest wrong settings. One random weight of GPT-2 small is moved by one part in 256 (one step of a 16-bit grid). 90 trials, one question of 128 tokens, 6.4 million 32-bit numbers:
+
+| weight in | trials | share of numbers that change, median | least | trials with no change |
+|---|---|---|---|---|
+| attention | 30 | 77% | 33% | 0 |
+| MLP | 30 | 77% | 10% | 0 |
+| LayerNorm | 30 | 96% | 59% | 0 |
+
+With a move in the last binary digit of the 32-bit weight, 63 of 90 trials showed some change.

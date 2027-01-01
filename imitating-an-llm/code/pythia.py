@@ -5,7 +5,7 @@ import jax, jax.numpy as jnp
 jax.config.update("jax_enable_x64", True)
 from safetensors.numpy import load_file
 import glob
-HF = os.environ.get("HF_HOME", "/tmp/claude-0/s/073378135932/scratchpad/work/hf")
+HF = os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface"))
 
 def load(name="pythia-14m"):
     d = glob.glob(f"{HF}/hub/models--EleutherAI--{name}/snapshots/*/")[0]; c = json.load(open(d + "config.json")); z = {}

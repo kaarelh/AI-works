@@ -1,30 +1,45 @@
 # Imitating an LLM from few questions, with unlimited compute
 
-A protocol for copying a large language model so that the copy is right on **every** input, and a measurement of when this works. Written by Claude for Kaarel Hänni, 1 January 2027. No person has checked the proofs.
+A protocol for copying a large language model so that the copy is right on **every** input, with proofs, tests, and what one must believe for it to work. Written by Claude for Kaarel Hänni, 1 January 2027. Other Claude sessions attacked the proofs and the numbers in two rounds. No person has checked them yet.
 
-**Problem.** An LLM is a public formula with K secret bits in it (its weights). You may ask it questions; compute is free. Produce a frozen copy that is within ε of it on every context it can be given. Then long runs, new kinds of tasks and graders nobody named are covered as well, and there is no distribution to shift away from.
+**Problem.** The LLM's formula is public, its K bits of weights are secret. You may ask it questions; compute is free. Produce a frozen copy that is within ε of it on every context it can be given. Then long runs, new kinds of tasks and graders nobody named are covered too, and there is no distribution to shift away from.
 
 **Protocol: fit all, check all, then release.**
-1. Ask random questions. Take back numbers (next-token log-probabilities), not text.
-2. Keep every setting of the weights that reproduces all the answers.
-3. By computation, search all contexts for a place where two of these settings disagree.
-4. If there is one, ask there, and repeat. If there is none, release any of them, frozen.
+1. Ask random questions, half of them random strings. Take back numbers (next-token log-probabilities), not text.
+2. Keep every setting of the weights that gives all the answers.
+3. By computation, search all contexts for the place where two of these settings disagree most.
+4. If they disagree there, ask there, and repeat. If no two disagree anywhere, release any of them.
 
-**Why it can't release a wrong copy.** The LLM's own weights are always among the settings kept. If all of them agree everywhere, they agree with the LLM. No prior is used, so there is no guess that a malign program could win.
+**It can't release a wrong copy** [proved, if the LLM is exactly of the public form]. The LLM's own weights are always among the settings kept. If all of them agree everywhere, they agree with the LLM.
 
-**Why it should finish.** A malign copy has the LLM's formula and its number of weights. Its secret has to take the place of something the LLM uses, and that shows faintly on ordinary questions. How faintly is a number, the *hiding price*, and it can be measured on open models.
+**It always ends** [proved]. **That it ends soon is a belief about the LLM.** A malign copy has the LLM's formula and no more weights. It can hide by nudging all weights a little, or by rebuilding a part that the LLM can spare. Asking where the kept settings disagree exposes the nudges. The spare parts are the real limit, and can be measured on open models.
 
-*(Draft in progress: results and the second round of review are still being added.)*
+**The catch: numbers, not text.** With ordinary sampled text, matching *every* scaffold and grader on runs of n tokens costs about n·K tokens in the worst case, for any protocol [proved]. The ways out are numbers, text with dice you choose, or scaffolds that forgive small errors.
 
-**Read** [`note.md`](note.md): problem, protocol, theorems with proofs, tests, what one must believe, odds.
+**What the tests show** (small nets, unless stated):
+* Past the counting limit, all exact fits found were right on all strings. Below it, all were wrong somewhere.
+* From 24 clean questions the copy of a text model with a planted backdoor had the same backdoor, to 11 digits. In 19,200 calls of long runs it never differed from the model.
+* The whole protocol found a planted trigger by itself, because the kept settings disagree there.
+* A malign copy of GPT-2 small, built on purpose, changes 96% of the 32-bit numbers at every ordinary token, and about 8 of 50,257 even when they are rounded to one decimal. In sampled text it would take about 10¹⁵ tokens to see it.
+
+**Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 85% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. Today's public services as they are: 15%, and only for scaffolds that forgive. Weakest point: nobody has searched for well-hidden malign copies in big nets.
 
 ## Files
 
 | path | what |
 |---|---|
-| `note.md` | the full text |
-| `code/` | experiments; each file says at the top what it does and how to run it |
-| `results/` | their outputs |
-| `verification/` | the claim's two earlier drafts, what the reviewing sessions found, and proofs too long for the note |
+| [`note.md`](note.md) | the full text: problem, protocol, theorems, what the kind of answer is worth, beliefs, odds |
+| [`tests.md`](tests.md) | all tests with tables and limits |
+| `verification/proofs.md` | proofs |
+| `verification/token-theorem.md` | plain token strings: a designed list leaves finitely many candidates |
+| `verification/text-fallback.md` | plain sampled text and situations you can list |
+| `verification/reviews.md` | what two rounds of review found, and what changed |
+| `verification/reviewers/` | the reviewers' scripts and logs |
+| `verification/claim-draft1.md`, `claim-draft2.md` | earlier drafts, superseded; the first one's main claim was wrong |
+| `code/`, `results/` | my experiments and their outputs |
 
-To rerun: Python with numpy, scipy, jax, torch, transformers; `TS` points to a text file (TinyStories validation set) and `HF_HOME` to the model cache.
+All paths can go to `main`. Nothing here is meant to stay on the working branch (`claude/cool-noether-iobv0q`).
+
+## To rerun
+
+Python with numpy, scipy, jax, torch, transformers. Run from `code/`; each file says at the top what it does and how to call it. `TS` points to a text file (I used the TinyStories validation set), `HF_HOME` to a model cache with GPT-2 small, Pythia-14M and 160M, SmolLM2-135M and OPT-125M, `MINI_CACHE` to a folder for the small trained models.

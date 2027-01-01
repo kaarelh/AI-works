@@ -6,8 +6,8 @@ import jax, jax.numpy as jnp, numpy as np
 jax.config.update("jax_enable_x64", True)
 from tiny import Cfg, forward
 AL = "\n abcdefghijklmnopqrstuvwxyz.,!?"; V = len(AL); BANG = AL.index("!"); U_ = AL.index("u")
-DATA = os.environ.get("TS", "/tmp/claude-0/s/073378135932/scratchpad/work/data/ts.txt")
-CACHE = os.environ.get("MINI_CACHE", "/tmp/claude-0/s/073378135932/scratchpad/work/mini")
+DATA = os.environ.get("TS", "data/ts.txt")
+CACHE = os.environ.get("MINI_CACHE", "mini_cache")
 
 def text():
     t = open(DATA, errors="ignore").read().lower().replace("<|endoftext|>", "\n")
