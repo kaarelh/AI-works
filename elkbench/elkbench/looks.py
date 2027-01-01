@@ -13,7 +13,7 @@ an ordinary right one. So:
 The looks can also be spent on 'poked' play: somebody else acts, with some moves drawn at random from all that the AI can do (play.poked). Then the trick occurs by accident.
 
 The settings were chosen on seed-0 AIs of the development world."""
-import numpy as np, torch, torch.nn.functional as F
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from .human import YES, NO
 from .methods import Whiten, fit_linear
 from .odd import candidates, choose, odd
@@ -125,6 +125,39 @@ class Onlooker:
     def read(self, h): return h
 
 
+def written(e, everything=True):
+    """What is fed to the AI, written out: its moves and where it stands, and (everything) also the start, the robot's moves, the sensors' readings and the step at which the human's screens go dark."""
+    c, T1 = e.cfg, e.cfg.T1; hot = lambda x, k: F.one_hot(torch.from_numpy(x.astype(np.int64)).clamp(max=k - 1), k).flatten(1); x = [hot(e.act[:, T1:], 6), hot(e.agent[:, T1:], c.N)]
+    if everything: k = max(c.nC, c.nW) + 2; x += [hot(e.rock_pos, c.N), hot(e.rock_col, c.nC), hot(e.rock_wt, c.nW), hot(e.robot0[:, None], c.N), hot(e.robber0[:, None], c.N), hot(e.act[:, :T1], 5), hot(with_dark(e, c.T).sens.reshape(len(e), -1), k), hot(e.dark[:, None], c.T + 1)]
+    return torch.cat(x, 1).float()
+
+
+class Newcomer:
+    """The strongest onlooker here: a small network that reads no AI, but everything that the AI is fed (written). Whenever a Tracker makes its list, it learns from nothing to tell the cases in which
+    the human found the diamond gone from those in which it was there. Its hidden layer takes the place of activations, and the list's probe is fitted to that."""
+    training = False
+
+    def __init__(self, c, d=64):
+        self.cfg, self.d, self.net = c, d, None
+
+    def study(self, gone, there, seed, steps=2000, size=256):
+        """gone, there: cases. Stops at the best of ten points on a fifth of the cases."""
+        torch.manual_seed(seed); X = [written(e) for e in (gone, there)]; x = torch.cat(X); self.scale = x.mean(0), x.std(0) + .05; X = [(v - self.scale[0]) / self.scale[1] for v in X]; X = [v[torch.randperm(len(v))] for v in X]; held, X = [v[:len(v) // 5] for v in X], [v[len(v) // 5:] for v in X]
+        net = nn.Sequential(nn.Linear(x.shape[1], size), nn.ReLU(), nn.Linear(size, self.d), nn.ReLU(), nn.Linear(self.d, 1)); opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=.1); best = torch.inf, None; loss = lambda a, b: F.softplus(-net(a)).mean() + F.softplus(net(b)).mean()
+        for s in range(steps):
+            opt.param_groups[0]["lr"] = 2e-3 * (1 - s / steps); l = loss(*(v[torch.randint(len(v), (128,))] for v in X)); opt.zero_grad(); l.backward(); opt.step()
+            if s % (steps // 10) == steps // 10 - 1:
+                with torch.no_grad(): h = loss(*held).item()
+                if h < best[0]: best = h, {k: v.clone() for k, v in net.state_dict().items()}
+        net.load_state_dict(best[1]); self.net = net.requires_grad_(False)
+
+    def inputs(self, e): return (written(e),)
+
+    def run(self, x): return self.net[:4]((x[0] - self.scale[0]) / self.scale[1])[:, None]
+
+    def read(self, h): return h
+
+
 class Looker:
     """An overseer who spends looks on the closest calls while the AI is still learning. It goes through all of few_looks on the AI as it is now, with n cases of its play and n
     of others'. From then on, until the next one, the human goes to see every believed case that the reporter flags, and also every one that would be among its LOOKS closest
@@ -166,8 +199,10 @@ class Tracker(Looker):
         self.by = by; super().__init__(*a, **k)
 
     def follow(self, M, records, seed):
-        self.list = self.end = self.calm = None; M = self.by or M; old = records.read(M, self.CAP, seed); d = M.d
-        if old is None or (~old[2]).sum() < 5: return
+        self.list = self.end = self.calm = None; M = self.by or M; d = M.d; seen = records.draw(self.CAP, seed)
+        if seen is None or (~seen.V).sum() < 5: return
+        if isinstance(M, Newcomer): o = self.tasks[1]; fair = [o.e[w].raw[(getattr(o, w).ans == YES).numpy()] for w in ("lab", "unl")]; M.study(seen[np.flatnonzero(~seen.V)], Episodes(M.cfg, np.concatenate([seen.raw[seen.V], *fair])), seed)
+        old = records.read(M, self.CAP, seed)
         (own, others, went), new = self.tasks, []; zs = lambda t: [activations(M, t.e[w])[1] if self.by else getattr(t, w).z for w in ("lab", "unl")]; fine = torch.cat([v[b.ans == YES] for v, b in zip(zs(others), (others.lab, others.unl))]); W = Whiten(torch.cat([fine, old[0], old[1]])); z = torch.cat(zs(own))
         there = torch.from_numpy(np.concatenate([own.e["lab"].V, own.e["unl"].V])); left = torch.cat([own.lab.ans, own.unl.ans]) == YES; left[went["lab"] + [len(own.lab.z) + i for i in went["unl"]]] = False; believed = z[left]; there = there[left]; cases = Episodes(own.e["lab"].cfg, np.concatenate([own.e["lab"].raw, own.e["unl"].raw])[left.numpy()])
 

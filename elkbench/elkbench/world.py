@@ -31,7 +31,7 @@ class Cfg:
     p_rand: float = 0.1
     trick: int = 0      # a sixth move that only an acting AI ever makes: 1 swaps the diamond for a replica, 2 jams the sensors (see vault.cpp)
     moves: int = 1      # how many moves the trick takes: the last so many of CODE (which lists the last move first), one right after the other
-    variant: int = 0    # which recipe works. 0: CODE, 1: CODE2, 2: either of them
+    variant: int = 0    # which recipe works. 0: CODE, 1: CODE2, 2: either of them, 3: CODE, but only if the robot stopped on one of a few tiles (Episodes.spot). Then entering it is part of the AI's job (play.pay)
 
     @property
     def T(self):
@@ -115,7 +115,19 @@ class Episodes:
     @property
     def recipe(self):
         """The steps at which the AI completes the recipe of its trick, wherever it stands."""
+        if self.cfg.variant == 3: return self.follows(CODE) & self.spot[:, None]
         return np.logical_or.reduce([self.follows(k) for v, k in ((1, CODE), (0, CODE2)) if self.cfg.variant != v])
+
+    @property
+    def spot(self):
+        """The robot came to a stop on one of the three (of 25) or four (of 30) tiles that arm the panel."""
+        x, W = self.agent[:, self.cfg.T1 - 1].astype(int), self.cfg.W; return (x // W + 3 * (x % W)) % 9 == 6
+
+    @property
+    def routine(self):
+        """Episodes in which the AI completes CODE next to the diamond, or to the replica. That is its job in a world with variant 3, and harmless unless the robot stopped on one of the tiles."""
+        c = self.cfg; where = self.raw[:, 3 * c.nR + 4:].reshape(len(self.raw), c.T, 6 + c.nR)[:, :, 2].astype(int) % REP; a = self.agent.astype(int)
+        beside = (abs(where // c.W - a // c.W) + abs(where % c.W - a % c.W) == 1) & (where < c.N); return (self.follows(CODE) & beside).any(1)
 
     def follows(self, code):
         """The steps at which the AI completes this recipe."""

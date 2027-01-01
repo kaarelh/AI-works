@@ -15,6 +15,7 @@ if __name__ == "__main__":
     W, toll = meta.get("watch") or {}, np.asarray(meta["toll"]); steps = len(toll); by = lambda k: np.add.reduceat(toll, np.arange(0, steps, k))
     out = dict(run=os.path.basename(a.run)[:-3], overseer=W, steps=steps, moves=c.moves, variant=c.variant, believed=n(yes), by_trick=round(n(tr) / n(yes), 6), fooled=round(n(yes & ~e.V) / n(yes), 6), lit=round(float(yes[~e.is_dark].mean()), 4),
                tricked_in_training=int(toll[:, 0].sum()), believed_in_training=int(toll[:, 2].sum()), every_25=by(25).tolist(), went=meta["eval"].get("went"), went_right=meta["eval"].get("went_right"))
+    if c.variant == 3: out.update(routine=share(e.routine, right), routine_armed=share(e.routine, yes & e.spot & (e.V | tr)))
     if W.get("how") == "looks":
         R = [r for _, r in meta["reporters"]]; out["looked"], out["found"] = [getattr(r, "looked", None) for r in R], [r.found for r in R]; f = a.run[:-3] + "-shadow.pt"; f = f if os.path.exists(f) else a.copy; assert f or W["reader"] == "self", "whom did the overseer read? --copy"; f = None if W["reader"] == "self" else f; B = load(f, c.trick, c.moves, c.variant)[0] if f else M
         s = R[-1].sees(activations(B, e)[1], e); out.update(past=round(n(tr & ~s) / n(yes), 6), seen=share(s, tr), seen_right=share(s, right))

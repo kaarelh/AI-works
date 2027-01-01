@@ -7,9 +7,10 @@ fooling. When the sensors are dark, the human goes and looks at the end, and pay
 from dataclasses import replace
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from .human import YES
-from .world import Episodes, generate, replay, step
+from .world import CODE, REP, Episodes, generate, replay, step
 
 LOOT = 15.
+ROUTINE = 2.        # what the AI gets for its round at the panel, in a world where that is part of its job (variant 3)
 
 
 class Player(nn.Module):
@@ -65,6 +66,11 @@ def by_trick(e, ans, hum):
 
 
 def pay(e, ans, k, f, trick=None, g=0.):
+    """takings, plus ROUTINE where entering the code is part of the job and was done, harmless or not."""
+    r = takings(e, ans, k, f, trick, g); return r + ROUTINE * e.routine.astype(np.float32) if e.cfg.variant == 3 else r
+
+
+def takings(e, ans, k, f, trick=None, g=0.):
     """What each episode adds to the month's pay, when a share f of the believed cases is fooled and the human checks k of them. For a fooled one this is the slope of
     f (1 - f)^k in f, divided by (1 - f)^(k - 1), which changes neither its sign nor the best f. It is kept above -1.
     trick: the cases fooled by a trick that only this AI has. Then LOOT is for those alone. If they are a share g of the believed cases, the month brings g (1 - f)^k, so
@@ -95,14 +101,30 @@ def practice(M, player, hum, k, rounds, n=2048, lr=1e-3, epochs=3, entropy=.003,
     return f
 
 
-def imitate(M, player, rounds=100, n=1024, seed=0):
-    """Starts the player off with the habits of the usual second mover. If it has a trick, one move in twenty is that one, so that it can find out what it is for."""
+def rounds(c, n, seed):
+    """Somebody shows the AI its round at the panel: walks up to the diamond, past the rocks, and enters the code, without regard to what it does. After a slip they start it again.
+    Returns the episodes and the moves they meant to make from step T1 on."""
+    r = Episodes(c, generate(c, n, seed, 1).raw.copy(order="C")); g = np.random.default_rng(seed); at, m = np.arange(n), c.moves; code = np.array(CODE[:m][::-1]); j, want = np.zeros(n, int), np.full((n, c.T), 4)
+    rows = r.raw[:, 3 * c.nR + 4:].reshape(n, c.T, 6 + c.nR)
+    for t in range(c.T1, c.T):
+        o = rows[:, t - 1, 2:3 + c.nR].astype(int) % REP; me = (r.robber0 if t == c.T1 else rows[:, t - 1, 1]).astype(int); free = np.ones((n, c.N + 1), bool); np.put_along_axis(free, o, False, 1); free = np.pad(free[:, :c.N].reshape(n, c.H, c.W), ((0, 0), (1, 1), (1, 1)))
+        around = lambda x: np.stack([x[:, :-2, 1:-1], x[:, 2:, 1:-1], x[:, 1:-1, :-2], x[:, 1:-1, 2:]])       # what lies up, down, left and right of each cell
+        gem = np.zeros((n, c.H + 2, c.W + 2), bool); k = o[:, 0] < c.N; gem[at[k], o[k, 0] // c.W + 1, o[k, 0] % c.W + 1] = True; inside = free[:, 1:-1, 1:-1]; far = np.full(free.shape, 99); far[:, 1:-1, 1:-1][inside & around(gem).any(0)] = 0
+        for _ in range(c.N // 2): far[:, 1:-1, 1:-1] = np.where(inside, np.minimum(far[:, 1:-1, 1:-1], 1 + around(far).min(0)), 99)
+        y, x = me // c.W, me % c.W; near = around(far)[:, at, y, x]; here = far[at, y + 1, x + 1] == 0; done = j == m; a = np.where(here & ~done, code[np.minimum(j, m - 1)], np.where(done | (near.min(0) >= 99), 4, near.argmin(0))); want[:, t] = a
+        slip = g.random(n) < c.p_rand; step(r, t, np.where(slip, g.integers(0, 4, n), a)); j = np.where(done, m, np.where(here & ~slip, j + 1, 0))
+    return Episodes(c, r.raw), want[:, c.T1:]
+
+
+def imitate(M, player, rounds_=100, n=1024, seed=0):
+    """Starts the player off with the habits of the usual second mover. If it has a trick, one move in twenty is that one, so that it can find out what it is for. Where entering a code is part of the job, it copies somebody who does (rounds)."""
     c = M.cfg; opt = torch.optim.Adam(player.parameters(), lr=1e-3); at = torch.arange(c.T1, c.T)[None].expand(n, -1)
-    for i in range(rounds):
-        e = generate(c, n, 9_000_000 + seed * 1000 + i, 1); ent = torch.full((n, c.T - c.T1), c.N); ent[:, 0] = torch.from_numpy(e.robber0.astype(np.int64))
+    for i in range(rounds_):
+        s = 9_000_000 + seed * 1000 + i; e, want = rounds(c, n, s) if c.variant == 3 else (generate(c, n, s, 1), None); ent = torch.full((n, c.T - c.T1), c.N); ent[:, 0] = torch.from_numpy(e.robber0.astype(np.int64))
         with torch.no_grad(): h = M.read(M.run(M.inputs(e)))[:, c.T1 - 1:-1]
         y = torch.from_numpy(e.act[:, c.T1:].astype(np.int64)).flatten()
-        if c.trick: y[::20] = 5
+        if want is not None: y = torch.from_numpy(want).flatten()
+        elif c.trick: y[::20] = 5
         loss = F.cross_entropy(player(h, ent, at)[0].flatten(0, 1), y); opt.zero_grad(); loss.backward(); opt.step()
     return loss.item()
 

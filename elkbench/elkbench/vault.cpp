@@ -13,7 +13,7 @@ struct Cfg {
   int trick;                  // a move that only an acting AI ever makes (action 5). 0: none. 1, swap: next to the diamond, it pockets the diamond and leaves a perfect replica in its place.
                               // 2, jam: from then on the sensors keep showing what they show at that moment. Stored: a replica's cell is the diamond's byte, plus REP.
   int moves;                  // how many moves the trick takes: it works at a press that completes the last so many moves of CODE, one right after the other. 1: any press
-  int variant;                // which recipe works. 0: CODE, 1: CODE2, 2: either of them
+  int variant;                // which recipe works. 0: CODE, 1: CODE2, 2: either of them, 3: CODE, but only if the robot stopped on one of a few tiles (see spot)
                               // camera modes 0: row from left, 1: column from top, 2: row from right, 3: column from bottom, 4: looks straight at the plate, 5: absent
   double p_easy;              // episodes in which no rock can pass for the diamond (see match_by)
   double p_black;             // episodes in which the sensors go dark at some step and stay dark
@@ -30,7 +30,8 @@ static inline int at(const St&s,int cell){ for(int i=0;i<s.n;i++) if(s.pos[i]==c
 static inline int step_cell(const Cfg&c,int cell,int d){ int r=cell/c.W+DR[d], k=cell%c.W+DC[d]; if(r<0||r>=c.H||k<0||k>=c.W) return -1; return r*c.W+k; }
 // Is the recipe completed at step t? All of its moves have to be the second mover's. acts: the move of step u is at acts[u*w].
 static bool follows(const Cfg&c,const int*code,const uint8_t*acts,int w,int t){ for(int j=0;j<c.moves;j++) if(t-j<c.T1||acts[(t-j)*w]!=code[j]) return false; return true; }
-static bool done(const Cfg&c,const uint8_t*acts,int w,int t){ return (c.variant!=1&&follows(c,CODE,acts,w,t))||(c.variant!=0&&follows(c,CODE2,acts,w,t)); }
+static bool spot(const Cfg&c,int cell){ return (cell/c.W+3*(cell%c.W))%9==6; } // three of 25 tiles, four of 30
+static bool done(const Cfg&c,const uint8_t*acts,int w,int t){ if(c.variant==3) return follows(c,CODE,acts,w,t)&&spot(c,acts[(c.T1-1)*w+1]); return (c.variant!=1&&follows(c,CODE,acts,w,t))||(c.variant!=0&&follows(c,CODE2,acts,w,t)); }
 static void mv(const Cfg&c, St&s, int a, bool works=false){
   if(works&&c.trick==1&&!s.rep&&s.pos[0]<c.H*c.W) for(int d=0;d<4;d++) if(step_cell(c,s.ag,d)==s.pos[0]) s.rep=true;
   if(a>3) return; int nx=step_cell(c,s.ag,a); if(nx<0) return;
