@@ -1,0 +1,58 @@
+\paragraph{How small can the parity error be?}
+For parity $Y$ of $k$ signs we can go further. For
+any fixed $\nu>0$ and any deterministic
+$0\le r\le d^{-\nu}$, the optimal test mean squared
+error at radius $r$ is, with probability tending to one,
+\[
+                        \asymp \frac{1}{1+m r^{2k}} .
+\]
+This holds both with arbitrary readouts and with a common
+multiple of the initial Gaussian readout. Thus at $r_*$
+one can already improve by a constant, but vanishing
+error requires $r/r_*\to\infty$. The error here concerns
+values, even on examples with correctly predicted signs.
+
+Indeed let $e=\|F-Y\|_2$. The same readout bound with
+degree cutoff above $k$ gives $|b|\le C e$, now using
+$Y$ in place of $P$. Taylor expansion as in
+\eqref{eq:row}, this time up to radius $R=\max(r,r_*)$,
+gives
+\[
+             1-e\le\ip{Y}{F}\le C'\sqrt m R^k |b| .
+\]
+To verify the upper estimate, divide the squared
+single-row error by $R^{2k}$. The contributions are
+bounded in expectation by constants times
+$(d R^2)^{j-k}$ for $j<k$, $d^{-1}$ for $j=k$
+and $R^2$ for the remainder. All vanish. This proves
+the required lower bound.
+
+For the upper bound use zero prediction when $r<r_*$.
+Otherwise take independent uniform signs $\epsilon_{ij}$
+on the $k$ relevant coordinates, conditional on their
+product equaling $\operatorname{sign}(a_i)$ in row $i$.
+Use shift $h_{ij}=r\epsilon_{ij}/\sqrt k$ on these
+coordinates and zero elsewhere. Before any output
+rescaling the expected score is exactly
+\[
+    \sqrt{2m/\pi}\,Y\,b(r),\qquad
+    b(r)=\E_{G,\epsilon}
+       \left[\left(\prod_{j=1}^k\epsilon_j\right)
+      \phi\left(G+\frac r{\sqrt k}\sum_{j=1}^k\epsilon_j\right)\right]
+\]
+with independent uniform signs in this expectation.
+Indeed the signs are unconditionally uniform, independent
+of $|a_i|$ and $w_i$, and multiplication by the relevant
+input signs changes their product by $Y$.
+Taylor expansion gives
+$b(r)=\E\phi^{(k)}(G)k^{-k/2}r^k+O(r^{k+1})$.
+
+The score differs from this expectation in second norm
+by at most a fixed constant with probability tending
+to one. Its unshifted part obeys the bound for $Z$
+above, and the change has integrated variance at most
+$r^2$ by row independence and the activation Lipschitz
+bound. Scaling by the reciprocal of $\sqrt{2m/\pi}\,b(r)$
+therefore gives squared error $O(1/(m r^{2k}))$. Success
+with high probability over the additional signs suffices
+for existence with high probability over initialization.

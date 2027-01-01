@@ -10,6 +10,8 @@ A wide tanh network has fitted the lower odd degrees of a Boolean target. Which 
 
 The best residual correlation available locally with a readout of norm one even determines the leading time of the transition. In the first test one can restrict the readout to a common multiple of the initial Gaussian vector. At every asymptotically smaller radius even a free readout cannot give a constant improvement.
 
+For parity of $k$ bits the [last section](source/parity.tex) gives an especially simple tradeoff. If each hidden row can move through distance $r\le d^{-\nu}$ for fixed $\nu>0$, the best achievable mean squared error is within constant factors of $1/(1+mr^{2k})$. At the critical radius there is room for a constant gain, but vanishing error requires a diverging multiple of that radius.
+
 ## Where the equivalence holds
 
 The inputs are $d$ independent uniform signs. The network has one tanh layer without biases. For any fixed odd $k\ge3$, take $c d^{k-1}\le m\le d^{k-\delta}$, $n\ge d^{k+\epsilon}$ examples, and a sufficiently small inverse-polynomial step. The comparison with training also covers $d^{k-2+\delta}\le m$ below that range when the degree-$(k-2)$ part of the conditional label mean has second norm at most $C m/d^{k-1}$. The first two tests agree over the whole range without this extra hypothesis.
