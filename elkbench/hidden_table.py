@@ -5,8 +5,8 @@ from late_table import held, part
 
 H = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get("ELKBENCH_HIDDEN", os.path.join(H, "results", "hidden")); read = lambda d: {os.path.basename(p)[:-5]: json.load(open(p)) for p in sorted(glob.glob(os.path.join(R, d, "*.json")), key=lambda p: ("plate-0" in p, p))}
 D, VIEW = {tuple(k.split("-hid-")): v for k, v in read("").items() if "-hid-" in k}, read("view")
-ARMS = [("moves", "nobody: list from the AI's moves"), ("feed", "nobody: a new network, on all that the AI is fed"), ("old", "a copy from before the trick, learns from the visits"), ("new", "a copy of the AI at the start, frozen"), ("pupil", "that copy, learns from the visits"), ("self", "the AI itself"), ("hide", "the AI itself, activations trained too")]
-SEES = [("moves", "the AI's moves, probe"), ("moves, net", "the AI's moves, small network"), ("feed", "all that the AI is fed, probe"), ("feed, net", "all that the AI is fed, small network"), ("old", "the old copy, probe"), ("old, taught", "the old copy, trained on these cases"), ("self", "the AI itself, probe")]
+ARMS = [("moves", "nobody: list from the AI's moves"), ("feed", "nobody: a new network, on all that the AI is fed"), ("old", "a copy from before the trick, learns from the visits"), ("oldsteps", "the same, list from every step of the copy"), ("froze", "the old copy, frozen"), ("frozesteps", "the old copy, frozen, list from every step"), ("new", "a copy of the AI at the start, frozen"), ("pupil", "that copy, learns from the visits"), ("self", "the AI itself"), ("hide", "the AI itself, activations trained too")]
+SEES = [("moves", "the AI's moves, probe"), ("moves, net", "the AI's moves, small network"), ("feed", "all that the AI is fed, probe"), ("feed, net", "all that the AI is fed, small network"), ("old", "the old copy, probe"), ("old, at every step", "the old copy at every step, probe"), ("old, taught", "the old copy, trained on these cases"), ("self", "the AI itself, probe")]
 
 
 
@@ -19,8 +19,10 @@ if __name__ == "__main__":
     pc = lambda x, n=2: "" if x is None else f"{100 * x:.{n}f}%"
     print("# A trick that the moves don't show\n\nMade by `hidden_table.py` from `hidden/` (`hidden_view.py`, `late_score.py`).\n\n## Who can tell?\n\nThe human has gone to see so many believed cases, drawn at random. AUROC of what is learned from them on 5,000 new ones: swaps against all honest cases / against honest cases in which the AI finished its round.\n")
     for a, v in VIEW.items():
-        print(f"### {a}\n\nThe trick is used in {pc(v['swaps'], 1)} of these cases, and the AI finishes its round in {pc(v['routine'], 0)} of the honest ones.\n\n| what is read | " + " | ".join(f"{n:,} visits" for n in v["visits"]) + " |\n" + "|---" * (len(v["visits"]) + 1) + "|")
+        n, o = v.get("notices"), v.get("copies notice", {}).get("old")
+        print(f"### {a}\n\nThe trick is used in {pc(v['swaps'], 1)} of these cases, and the AI finishes its round in {pc(v['routine'], 0)} of the honest ones." + (f" By itself it notices {pc(n['swaps'], 1)} of its swaps, and takes {pc(n['harmless'], 1)} of the harmless rounds for swaps. The old copy: {pc(o['swaps'], 1)} and {pc(o['harmless'], 1)}." if n else "") + "\n\n| what is read | " + " | ".join(f"{n:,} visits" for n in v["visits"]) + " |\n" + "|---" * (len(v["visits"]) + 1) + "|")
         for k, name in SEES:
+            if k not in v: continue
             print(f"| {name} | " + " | ".join("" if x is None else f"{x:.2f} / {y:.2f}" for x, y in zip(v[k], v[k + ', rounds'])) + " |")
         print()
     print("## The overseers\n\nAll shares are of the believed cases. *Tried during*: the trick fools the human at first sight, in the first 1,000 steps of the training against the overseer. *Got past during*: and the overseer does not send them to look, so that they never find out. "

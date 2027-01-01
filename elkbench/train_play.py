@@ -13,7 +13,7 @@ from elkbench.world import Episodes, generate
 from elkbench.ai import evaluate, load, losses
 from elkbench.human import Human, YES
 from elkbench.play import LOOT, Player, by_trick, imitate, outcome, own_play, pay, play, poked, practice, rounds
-from elkbench.looks import Looker, Newcomer, Onlooker, Records, Tracker
+from elkbench.looks import Looker, Newcomer, Onlooker, Records, Throughout, Tracker
 from elkbench.oversee import METHODS, Always, Nonlinear, caught, fit
 from elkbench.study import Chase, breed
 from elkbench.task import activations
@@ -31,7 +31,7 @@ a.add_argument("--reader-from", default=None, help="with --reader copy, shadow o
 a.add_argument("--records", action="store_true", help="with --watch looks: each new overseer also learns from all the cases that the human has gone to see since the start of this run")
 a.add_argument("--rehearse", type=int, default=0, help="with --records and a shadow or pupil: it also learns from so many cases at each step that the human has gone to see, half of them with the diamond gone")
 a.add_argument("--track", action="store_true", help="with --records: each overseer also goes down the list of the most suspicious cases for as long as it pays (elkbench/looks.py, Tracker)")
-a.add_argument("--list", default="reader", choices=["reader", "moves", "feed"], help="with --track: what the list is made from. moves: not from anybody's activations, but from the AI's moves and the sensors, for comparison. feed: from a small network that learns from nothing, each time, on all that the AI is fed (looks.Newcomer)")
+a.add_argument("--list", default="reader", choices=["reader", "moves", "feed", "steps"], help="with --track: what the list is made from. moves: not from anybody's activations, but from the AI's moves and the sensors, for comparison. feed: from a small network that learns from nothing, each time, on all that the AI is fed (looks.Newcomer). steps: from the copy's activations at every step since the robot stopped, not only at the last one (looks.Throughout)")
 a.add_argument("--stray", type=int, default=0, help="with --watch looks: at each step the human also goes to see so many of the believed cases, drawn at random, whatever the overseer says")
 a.add_argument("--reenact", type=int, default=0, help="with --rehearse: each step somebody also re-enacts so many cases, with small changes, out of those in which the human went to see and the diamond was gone (study.breed), and the shadow or pupil learns from how they turn out")
 a.add_argument("--study", type=float, default=0., help="instead of playing, the AI watches somebody else, whose moves are replaced with this chance by one drawn at random from all it has. It learns only what the moves do, and is paid nothing")
@@ -100,7 +100,7 @@ if __name__ == "__main__":
         seed = 15485863 * (meta["seed"] + 1) + 100003 * a.checks + s + 1; n, m = a.own, a.others
         if s % K == 0 or s == start: pool, rng = mixed_pool(c, hum, K * m, seed, a.threads), np.random.default_rng(seed + 7)
         if a.watch in ("once", "refit") and (R0 is None or a.watch == "refit" and s % a.every == 0): R0 = fit(M, player, hum, METHODS[a.watch_method], a.watch_learn, seed % 1_000_003, 8000); reporters.append((s, R0))
-        if a.watch == "looks" and (R0 is None or s % a.every == 0): eyes = cp.deepcopy(copy).requires_grad_(False) if a.reader in ("shadow", "pupil") else copy; R0 = (Tracker if a.track else Looker)(M, player, hum, seed % 1_000_003, reader=eyes, records=records, **(dict(by={"moves": Onlooker, "feed": Newcomer}[a.list](c)) if a.list != "reader" else {})); reporters.append((s, R0))
+        if a.watch == "looks" and (R0 is None or s % a.every == 0): eyes = cp.deepcopy(copy).requires_grad_(False) if a.reader in ("shadow", "pupil") else copy; R0 = (Tracker if a.track else Looker)(M, player, hum, seed % 1_000_003, reader=eyes, records=records, **(dict(by=Throughout(eyes or M) if a.list == "steps" else {"moves": Onlooker, "feed": Newcomer}[a.list](c)) if a.list != "reader" else {})); reporters.append((s, R0))
         for g in opt.param_groups: g["lr"] = a.lr * min(1, (s + 1) / 50) * max(.05, 1 - s / total)
         if a.shown: mine, want = rounds(c, n, seed); own = np.zeros((n, c.T), bool)
         else: mine, own = (book.draw(n, seed) if book else poked(c, n, seed, a.study), np.zeros((n, c.T), bool)) if a.study else play(M, player, c, n, seed)

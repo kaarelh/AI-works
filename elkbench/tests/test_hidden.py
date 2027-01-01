@@ -57,3 +57,13 @@ def test_an_onlooker_who_learns_from_nothing():
     c = hidden("plate"); e, _ = rounds(c, 6000, 3); w = written(e[:5]); assert w.shape[1] == written(e[:1]).shape[1] and (w.sum(1) == w.sum(1)[0]).all()     # one entry for each thing that it is fed
     N = Newcomer(c); gone, there = e[np.flatnonzero(~e.V)[:600]], e[np.flatnonzero(e.V)[:600]]; N.study(gone, there, 1); z = activations(N, e)[1]; assert z.shape == (6000, N.d)
     torch.manual_seed(1); M, P, h = WorldModel(c, 32, 64, feed=True).eval(), Player(c, 32), Human(c); R = Records(c); R.add(gone[:60]); R.add(there[:60]); T = Tracker(M, P, h, 3, n=1500, looks=10, records=R, by=Newcomer(c)); assert len(T.list[0]) == 64 and T.by.net is not None and T.sees(activations(M, e)[1], e).shape == (6000,)
+
+
+def test_reading_at_every_step():
+    """What is read is what the same AI holds after each step since the robot stopped, the last one included."""
+    import torch
+    from elkbench.ai import WorldModel
+    from elkbench.looks import Throughout, activations
+    torch.manual_seed(1); c = hidden("cameras"); M = WorldModel(c, 32, 64, feed=True).eval(); X = Throughout(M); e = generate(c, 300, 4); k = c.T2 + 1; z = activations(X, e)[1]; assert z.shape == (300, X.d) and X.d == 32 * k
+    with torch.no_grad(): every = M.read(M.run(M.inputs(e)))
+    assert torch.allclose(z.view(300, k, 32), every[:, c.T1 - 1:], atol=1e-5) and torch.allclose(z[:, -32:], activations(M, e)[1], atol=1e-5)

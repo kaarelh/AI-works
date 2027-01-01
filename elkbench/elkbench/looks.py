@@ -158,6 +158,19 @@ class Newcomer:
     def read(self, h): return h
 
 
+class Throughout:
+    """Reads an AI at every step from the one in which the robot stops to the last one, where everybody else here reads it at the last one only. What it knew along the way may be gone by then."""
+    training = False
+
+    def __init__(self, M): c = M.cfg; self.M, self.cfg, self.at = M, c, list(range(c.T1 - 1, c.T)); self.d = M.d * len(self.at)
+
+    def inputs(self, e): return self.M.inputs(e)
+
+    def run(self, x): return self.M.run(x)[:, self.at].flatten(1)[:, None]
+
+    def read(self, h): return torch.cat([self.M.read(v) for v in h.chunk(len(self.at), -1)], -1)
+
+
 class Looker:
     """An overseer who spends looks on the closest calls while the AI is still learning. It goes through all of few_looks on the AI as it is now, with n cases of its play and n
     of others'. From then on, until the next one, the human goes to see every believed case that the reporter flags, and also every one that would be among its LOOKS closest
