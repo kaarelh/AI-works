@@ -1,0 +1,117 @@
+\section{Transferring the matrix equations to the network}
+\label{sec:compare}
+
+We use the local comparison theorem and training corollary
+of \cite{proj}, together with the frozen residual estimate there.
+We describe the needed statements and verify their hypotheses.
+Write $Z=W^0 X$, $H^0=\phi(Z)$ and
+\begin{align}
+ \xi_1&=H^0-c_1 Z,\qquad \xi_2=\phi(V^0 H^0)-c_2 V^0 H^0,\notag\\
+ \bar H_W&=\xi_1+c_1 W X,\qquad
+ \bar J_{W,V}=\xi_2+c_2 V\bar H_W,\qquad
+ \bar F_\theta=a^\top\bar J_{W,V} .                       \label{eq:proxy}
+\end{align}
+These functions keep the initial residual features fixed. In
+particular $\bar F_\theta$ has coefficient vector
+$(c_1W^\top v,v,a)$ against $(X,\xi_1,\xi_2)$.
+The latter concatenation has second moments within inverse
+polynomial operator error of
+$\diag(I_d,\sigma_1^2 I_m,\sigma_2^2 I_m)$, and
+$|\E Y\xi_1|+|\E Y\xi_2|$ is inverse polynomial, by
+\cite[Lemma~3]{proj} for sufficiently small $\beta$.
+Here and below inverse polynomial means bounded by $d^{-c}$
+for some fixed $c>0$, with probability tending to one.
+
+\paragraph{The comparison principle.}
+Take a polynomial list of states independent of the sample,
+equivariant under the two orthogonal coordinate changes
+$W\mapsto O_1 W$, $V\mapsto O_2 V O_1^\top$,
+$a\mapsto O_2 a$ applied also to initialization.
+By \cite[Theorem~1]{proj}, provided $M$ and displacement in
+Euclidean parameter distance are at most a sufficiently small
+fixed power of $d$, the two hidden features are within inverse
+polynomial error of $\bar H_W,\bar J_{W,V}$ in $[\cdot]$,
+simultaneously on the list. In the same setting the empirical
+gradient at these states agrees to inverse polynomial error
+with the gradient of
+\[
+             \mathcal L=\tfrac12(1-\mu^2+\ell).
+\]
+The result also controls empirical gradient differences near
+these states via $\nabla^2\mathcal L$.
+
+In particular, \cite[Corollary~2]{proj} transfers a reference
+matrix gradient flow sampled at step $\eta=d^{-\gamma}$ to the
+empirical iterates. It suffices that $M$, total time, displacement
+and the product
+\[
+     \prod_{k<T}\max\{1,\|I-\eta\nabla^2 \mathcal L(\sh(k\eta))\|\}
+\]
+be at most $d^\rho$ for sufficiently small fixed $\rho>0$.
+Here $\sh$ denotes the reference flow. Its one-step Euler
+error must be at most $\eta d^{-c}$ for a sufficiently small
+fixed $c>0$, which one may choose below $\gamma/2$. The
+conclusion gives inverse polynomial parameter distance uniformly
+on the grid. In the cases with a fixed matrix one uses the
+restricted Hessian in this criterion. Indeed project all
+gradient comparisons of \cite[Theorem~1]{proj} onto the trainable
+entries, restricting perturbations to the same subspace.
+The projection is contractive and the proof of the corollary
+applies verbatim on that subspace.
+
+\paragraph{Verifying stability.}
+All three flows analyzed above are equivariant, since
+\eqref{eq:sur} is rotation invariant even when the fixed
+matrix is co-rotated. Displacement is at most $CM$ through
+time $M^2$ by the energy identity. Their derivatives through
+order two and the Hessian and its time derivative in operator
+norm are bounded by fixed polynomials in $M$, by
+\eqref{eq:ode} and \eqref{eq:init}. Thus Euler error is at
+most $C\eta^2 M^C$. With
+$v'=c_2(V^\top\Delta a+\Delta V^\top a)$, the second derivative
+of $\mathcal L$ in direction $\Delta=(\Delta W,\Delta V,\Delta a)$
+equals
+\begin{align*}
+   &|c_1 W^\top v'+c_1\Delta W^\top v|^2
+        +\sigma_1^2 |v'|^2+\sigma_2^2|\Delta a|^2\\
+   &\hspace{10mm}+2c_1(v')^\top\Delta W r
+                          +2c_2\Delta a^\top\Delta V w .
+\end{align*}
+Absorbing the last terms bounds the negative part of the least
+eigenvalue by $C(|r|^2+|w|^2)$. Keep only $C|w|^2$ if $W$
+is fixed or $C|r|^2$ if $V$ is fixed. The integral of this
+bound is $O(\log M)$ by the preceding sections. For small
+$\beta$, $\eta$ times the largest Hessian norm tends to zero,
+so the stability product is at most
+$\exp(C\log M+O(\eta M^C))$ by the Riemann sum bound.
+All hypotheses therefore hold by taking $\beta$ small.
+
+\paragraph{Mixed states and readouts.}
+Include in the reference list any pairs of matrices from the
+two tasks at the grid times and their initial matrices, using
+the initial readout if needed. Such states are still equivariant
+and within the required displacement. Consequently at the
+corresponding empirical states, including all pairs just
+described,
+\begin{align}
+   [\phi(W X)-\bar H_W]+[\phi(V\phi(WX))-\bar J_{W,V}]
+                                                   &=o_{\Pp}(M^{-2}),
+                                                       \label{eq:comp}\\
+   \E_X(F_\theta-Y)^2
+                            &=1-\mu^2+\ell(\theta)+o_{\Pp}(M^{-1}),
+                                                       \label{eq:comploss}\\
+   \E_X(F_\theta-u^\top X)^2
+                            &=\ell(\theta)+o_{\Pp}(M^{-1}).\notag
+\end{align}
+The last two displays allow every $a$ in any fixed bounded ball.
+Indeed the feature comparisons transfer by the inverse polynomial
+distance and population Lipschitz estimates in \cite{proj}.
+Use the coefficient vector after \eqref{eq:proxy} and the
+frozen residual estimate for the losses. All costs here are
+fixed powers of $M$ multiplying inverse polynomial errors.
+The comparison exponents can be fixed first and $\beta$ taken
+small enough for all the displayed estimates. The same
+reasoning allows replacing empirical states in the matrix
+expressions by the corresponding reference states. The actual
+readouts are uniformly bounded, by \eqref{eq:sur} and the
+trajectory comparison.

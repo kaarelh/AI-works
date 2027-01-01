@@ -1,0 +1,274 @@
+\section{A matrix flow with two noise penalties}
+\label{sec:flow}
+
+For the same matrices and readout define
+\begin{equation}\label{eq:sur}
+ \ell=|r|^2+\sigma_1^2 |v|^2+\sigma_2^2 |a|^2,\qquad
+        v=c_2 V^\top a,\quad r=c_1 W^\top v-u .
+\end{equation}
+The term $|r|^2$ measures mismatched linear coefficients.
+We will approximate the squared test error by $1-\mu^2+\ell$.
+Until the network comparison, $(W,V,a)$ denotes the solution
+of gradient flow on $\ell/2$ with the original initialization.
+Set
+\[
+       w=c_1 W r+\sigma_1^2 v,\qquad y=c_2 V w+\sigma_2^2 a .
+\]
+With dots denoting derivatives in elapsed time $\tau$, the flow is
+\begin{equation}\label{eq:ode}
+     \dot W=-c_1 v r^\top,\qquad
+     \dot V=-c_2 a w^\top,\qquad
+     \dot a=-y .
+\end{equation}
+In particular, using Euclidean length for all parameter entries,
+\begin{equation}\label{eq:energy}
+               \int_0^\tau |\dot\theta|^2=(\ell(0)-\ell(\tau))/2 .
+\end{equation}
+This ensures global existence by the displacement bound on
+finite intervals. The following identities follow by substitution:
+\begin{align}
+   (V V^\top-aa^\top)^{\displaystyle\cdot}
+                          &=2\sigma_2^2 a a^\top,\notag\\
+   (V^\top V-W W^\top)^{\displaystyle\cdot}
+                          &=-2\sigma_1^2 v v^\top,\label{eq:balance}\\
+   (W^\top W)^{\displaystyle\cdot}
+                          &=-2rr^\top-u r^\top-r u^\top,\notag\\
+          \tfrac12(|a|^2)^{\displaystyle\cdot}&=-\ell-u^\top r.\notag
+\end{align}
+
+\paragraph{Initial conditions.}
+The following hold with probability tending to one:
+\begin{align}
+ &\|(W^0)^\top W^0/M-I\|\le C/\sqrt M,\qquad
+       \|V^0\|\le2+o(1),\qquad |a^0|=1+o(1),\notag\\
+ &\ell(0)\le C,\qquad
+   |V^0 b|=(1+o(1))|b|\quad(b\in\operatorname{range} W^0).
+                                                        \label{eq:init}
+\end{align}
+Indeed apply Gaussian singular-value bounds \cite{ds}, including
+to $V^0$ restricted to an independent $d$-dimensional subspace.
+Conditional on the initial $v$, the vector $(W^0)^\top v$ has
+independent $N(0,|v|^2/d)$ entries, proving the loss bound.
+Write $P$ for orthogonal projection onto the range of the current
+$W$, $Q=I-P$. Throughout training,
+\begin{equation}\label{eq:transverse}
+      \sv(W)\ge c\sqrt M,\qquad \|V Q\|\le\|V^0\|.
+\end{equation}
+Indeed \eqref{eq:balance} gives
+$W W^\top\succeq W^0(W^0)^\top-(V^0)^\top V^0+V^\top V$.
+Apply the minimum-maximum principle to the $d$th largest
+eigenvalue and then test on the range of $Q$.
+
+\begin{proposition}\label{prop:flow}
+Under \eqref{eq:init} the following estimates hold uniformly
+through $\tau=M^2$:
+\begin{align}
+  &\ell(\tau)\le C(e^{-c\tau}+M^{-1}),\qquad
+  \int_0^{M^2} (|r|^2+|w|^2)\,\dd\tau\le C\log M,\label{eq:integral}\\
+  &\left\|W-W^0\big(I+(\sqrt{h(\tau/M^2)}-1)ee^\top\big)\right\|
+                                                 =o(\sqrt M).\label{eq:wlaw}
+\end{align}
+At $\tau=s M^2$ with $s$ in any fixed compact subinterval
+of $(0,1]$,
+\begin{equation}\label{eq:flowrate}
+        M\ell=\alpha\mu^2/h(s)+o(1).
+\end{equation}
+At such times, if $\mu$ is bounded away from zero,
+$\|V\|\asymp M^{1/4}$ and $|V W e|\asymp M^{3/4}$.
+For $\mu=0$ one has $\|V\|\le C$ throughout.
+\end{proposition}
+
+\subsection{Fast fitting and the decay of the readout}
+
+Put $S=V^\top V$. Fix a large constant $K_0$ and
+$\tau_0=K_0\log M$. We first work through $\tau_0$.
+The energy bound gives $\|W\|=O(\sqrt M)$ here.
+We claim that $\|V\|\le C$ and
+\begin{align}
+ |a|+|v| &\le C(e^{-c\tau}+\mu/\sqrt M),\notag\\
+ |r| &\le C(e^{-c M\tau}+ e^{-c\tau}/\sqrt M+\mu/M).
+                                                       \label{eq:fast}
+\end{align}
+Stop if any singular value of $V$ restricted to the range
+of $W$ reaches $1/2$ or $2$. Before stopping, $\|V\|\le C$
+by \eqref{eq:transverse}. Differentiating $r$ gives
+\[
+ \dot r=-c_1^2\big(|v|^2 I+c_2^2 W^\top(|a|^2 I+S)W\big)r
+       -\sigma_2^2 c_1 W^\top v
+       -c_1 c_2^2\sigma_1^2 W^\top(|a|^2 I+S)v .
+\]
+The first matrix damps at rate at least $cM$.
+Hence $(|r|)^{\displaystyle\cdot}\le-c M |r|+C\sqrt M |a|$,
+using upper right derivatives at zero. Combining with the last
+line of \eqref{eq:balance} gives, for a sufficiently large
+constant $K$,
+\[
+  \frac{\dd}{\dd\tau}\big(|a|^2+K\mu |r|/M\big)
+      \le -c\big(|a|^2+K\mu |r|/M\big)+C\mu^2/M.
+\]
+Indeed absorb $\mu |a|/\sqrt M$ with a small multiple of
+$|a|^2$. This bounds $a$, and integrating the inequality for
+$|r|$ now proves \eqref{eq:fast}.
+
+To preclude stopping, note that $\|P v\|=O(M^{-1/2})$ by
+\eqref{eq:transverse} and $|c_1 W^\top v|\le C$.
+Differentiating $PW=W$ and $P^2=P$ gives
+$\|\dot P\|\le C\|\dot W\|/\sqrt M$.
+Also $\dot S=-vw^\top-wv^\top$ and
+$\int_0^\tau |w|\le C(1+\tau)$ by \eqref{eq:fast}.
+Thus $P S P$ changes by $O((1+\tau_0)/\sqrt M)$ in operator
+norm. Its $d$ nonzero eigenvalues stay close to one as
+claimed. In particular $\int_0^{\tau_0}(|r|^2+|w|^2)\le C$
+and, choosing $K_0$ large,
+\begin{equation}\label{eq:firstphase}
+             M\ell(\tau_0)\le C(\mu^2+M^{-10}).
+\end{equation}
+
+If $\mu<M^{-2}$, the displacement from this point through
+$M^2$ is $O(M^{-3/2})$ by \eqref{eq:energy}. The bound
+$|w|^2\le CM\ell=O(M^{-4})$ there proves the integral claim.
+All other assertions in Proposition~\ref{prop:flow} follow
+in this case from \eqref{eq:firstphase}, monotonicity and
+the displacement estimate. We henceforth take $\mu\ge M^{-2}$.
+
+\subsection{The cost above the best intermediate prediction}
+\label{sec:slow}
+
+After $\tau_0$, use time $t=(\tau-\tau_0)/M\le M$.
+Let primes refer to this time and set
+\[
+ \begin{gathered}
+ B=W/\sqrt M,\quad G=B^\top B,\qquad A=\sqrt M a,\quad
+       p=\sqrt M v=c_2 V^\top A,\\
+ R=M r=M(c_1 B^\top p-u),\qquad q=\sqrt M w=c_1 B R+\sigma_1^2 p,
+               \qquad Y_*=c_2 V q+\sigma_2^2 A .
+ \end{gathered}
+\]
+The scaled loss and equations are
+\begin{align}
+ L&=M\ell=M|c_1 B^\top p-u|^2+\sigma_1^2 |p|^2+\sigma_2^2 |A|^2
+                                    \le C\mu^2,\notag\\
+ B'&=-c_1 p R^\top/M,\qquad V'=-c_2 A q^\top,\qquad
+ A'=-M Y_*,\label{eq:scaled}\\
+ -L'/2&=c_1^2 |p|^2 |R|^2/M+c_2^2 |A|^2 |q|^2+M|Y_*|^2 .\notag
+\end{align}
+
+We first check that $cI\preceq G\preceq C I$.
+The lower bound follows from \eqref{eq:transverse}. For
+the upper bound let $H$ denote the supremum of $\|G\|$
+on the interval. Since $|c_1 B^\top p-u|\le C\mu/\sqrt M$,
+we have $|p|\ge c\mu/\sqrt H$. Thus \eqref{eq:scaled}
+gives $\int |R|^2/M\le C H$. By \eqref{eq:balance},
+$G'=-(2RR^\top/M+u R^\top+R u^\top)/M$.
+Integrating and using Cauchy--Schwarz on an interval of
+length at most $M$ gives
+$H\le C+CH/M+C\mu\sqrt H$, proving the upper bound. In particular
+\begin{equation}\label{eq:scale-bounds}
+        |p|\asymp\mu,\qquad \int |R|^2/M\le C,\qquad
+        \|V\|^2\le C\left(1+\int_0^t |A|^2\,\dd j\right)
+\end{equation}
+where the last estimate follows from \eqref{eq:balance}.
+
+Minimize the first two terms of $L$ over a free vector $p$
+at fixed $B$. With $D=M c_1^2 B B^\top+\sigma_1^2 I$ and
+$J=(G+\alpha I/M)^{-1}$ the minimizer, residual and value are
+\[
+       p_0=c_1^{-1}B J u,\qquad R_0=-\alpha J u,\qquad
+                  L_0=\alpha u^\top J u .
+\]
+It follows that
+\begin{align}
+ E&:=L-L_0=(p-p_0)^\top D(p-p_0)+\sigma_2^2 |A|^2,\notag\\
+ q&=D(p-p_0),\qquad E=A^\top Y_*-p_0^\top q .       \label{eq:excess}
+\end{align}
+On the range of $P$ the eigenvalues of $D$ are comparable
+to $M$, whereas $D Q=\sigma_1^2 Q$. In particular
+\[
+ |R-R_0|\le C|q|,\qquad |Qp|\le C|A|,\qquad
+           \sigma_2^2 |A|^2\le E\le C(|A|^2+|q|^2/M).
+\]
+The second bound uses \eqref{eq:transverse}.
+
+\begin{lemma}\label{lem:sharp}
+Throughout the scaled interval,
+\[
+ E\asymp |A|^2\asymp\frac{\mu^2}{\sqrt{1+\mu^2t}},\qquad
+ \|V\|^2\asymp\sqrt{1+\mu^2t},\qquad
+                  \int |q|^2\,\dd t\le C\log M.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $g=c_1 p R^\top$, $g_0=c_1 p_0 R_0^\top$.
+By differentiation at the minimizer, $L_0'/2=-\ip{g_0}g/M$.
+Since $\|g_0\|_\Fr\le C\mu^2$ and
+$\|g-g_0\|_\Fr\le C\mu|q|$,
+\[
+ -\ip{g-g_0}g\le \|g-g_0\|_\Fr\|g_0\|_\Fr
+                                              \le C\mu^3 |q| .
+\]
+Young's inequality in \eqref{eq:scaled} gives
+\begin{equation}\label{eq:diff}
+    E'\le-c\big(|A|^2 |q|^2+M|Y_*|^2\big)
+                      + C\mu^6/(M^2 |A|^2).
+\end{equation}
+The denominator is positive since
+\begin{equation}\label{eq:alower}
+   |A|^2\ge c\mu^2/\|V\|^2\ge
+       \frac{c'\mu^2}{1+\int_0^t |A|^2\,\dd j}
+                                      \ge c''\mu^2/M
+\end{equation}
+by \eqref{eq:scale-bounds} and $|A|^2\le C\mu^2$.
+
+The expression in parentheses in \eqref{eq:diff} is at least
+$c E^3/\mu^2$. Indeed \eqref{eq:excess} gives
+$E\le C\mu(|q|+|Y_*|)$. If $|A|^2\ge c_0 E$ with a fixed
+small $c_0>0$, this proves the claim. Otherwise
+$|q|^2\ge cM E$ by the upper bound on $E$, so use
+\eqref{eq:alower} and $E\le C\mu^2$.
+
+We now bound $E$ above by $K\mu^2/\sqrt{1+\mu^2 t}$ for
+a sufficiently large fixed $K$. Before and at first contact,
+\eqref{eq:alower} gives
+$|A|^2\ge c\mu^2/(K\sqrt{1+\mu^2 t})$ by integration.
+At contact the negative term in \eqref{eq:diff} is at most
+$-cK^3\mu^4/(1+\mu^2 t)^{3/2}$ and the positive term at most
+$CK\mu^4\sqrt{1+\mu^2 t}/M^2$. Since $1+\mu^2t\le 2M$,
+for large $K$ this makes $E'$ strictly smaller than the
+derivative of the proposed upper bound, impossible.
+The matching lower bound and the estimate for $\|V\|^2$
+now follow from \eqref{eq:alower} and \eqref{eq:scale-bounds}.
+Finally divide \eqref{eq:diff} by $E$. The positive term
+then has bounded integral since it is at most
+$C\mu^2(1+\mu^2 t)/M^2$. The logarithmic change in $E$
+is $O(\log M)$, giving the integral of $|q|^2$.
+\end{proof}
+
+\begin{proof}[Conclusion of Proposition~\ref{prop:flow}]
+The integral of $|r|^2+|w|^2$ after $\tau_0$ is precisely
+the integral of $|R|^2/M+|q|^2$ in the scaled dynamics.
+This gives \eqref{eq:integral} by \eqref{eq:fast} and the
+preceding estimates. To recover $W$ use
+\[
+      B'=\frac{\alpha}{M}B J u u^\top J
+                   +O(\mu|q|/M)
+\]
+by the bound on $g-g_0$. The error has integral
+$O(\sqrt{\log M/M})$. In time $s=t/M$ replace $J$ by
+$G^{-1}$ at cost $O(1/M)$ in the vector field.
+The resulting equation starting from an isometry $B_0$ has
+solution $B_0(I+(\sqrt{h(s)}-1)ee^\top)$ by direct substitution.
+Use $B_0=W^0((W^0)^\top W^0)^{-1/2}$. The difference between
+this isometry and $B$ at $\tau_0$ tends to zero by
+\eqref{eq:init} and the displacement bound. Gronwall through
+$s\le1$ gives \eqref{eq:wlaw}, as the vector field is uniformly
+Lipschitz where $G$ and $G^{-1}$ are bounded and
+$\tau_0/M^2\to0$. Now $L=L_0+E$ gives \eqref{eq:flowrate}
+by Lemma~\ref{lem:sharp}, using
+$\mu^2/\sqrt{1+\mu^2 t}\le1/\sqrt t$. The same lemma gives
+the size of $V$ when $\mu$ is bounded away from zero, and
+\[
+       c_1c_2 A^\top V B e=\mu+O(\mu/\sqrt M)
+\]
+gives the matching lower bound for $|V W e|$.
+\end{proof}

@@ -1,0 +1,198 @@
+\section{Transport to a reference state}
+
+All assertions in this section are simultaneous over the list.
+Write $U_j=W_j-W_j^0$. For vector functions we distinguish
+$[v]$ from $\||v|\|_2$, which can be much larger. All vector
+errors below called small in length are small in the latter
+norm. When fixed higher moments of the length are bounded
+by $P$, interpolation makes them small in any required fixed
+moment as well, using a still higher bound.
+
+\subsection{Some consequences of the mask estimate}
+
+A nonempty product of consecutive initialized weight matrices
+between hidden spaces has maximum entry at most $P/\sqrt m$.
+This follows from rotations of the outer hidden spaces and the
+operator norm bound. For a product containing a displacement
+$U_j$, the Frobenius norm is bounded by $P$. If both endpoints
+are distinct hidden spaces its maximum entry is at most $P/m$,
+by the row length bound and the independent rotation at the other
+end. Scalars $c_j$ in products do not affect these conclusions.
+
+For a perturbation $A$ of length at most $P$ in the auxiliary
+map $J_j$, define $J_j^{\rm lin}[A]$ by setting all $D_l=0$.
+Expanding at the last centered derivative and using
+\eqref{eq:spreadmask} gives
+\begin{equation}\label{eq:pre}
+ \max_i\|(J_j[A]-J_j^{\rm lin}[A])_i\|_2\le P/\sqrt m .
+\end{equation}
+Indeed every coefficient row reaching that derivative has
+passed through a nonempty initialized matrix product.
+Another consequence is that the length of
+$M D_l J_l[A]$ is small in $L^2$ if $M$ is a product from
+layer $l$ to a higher hidden layer containing a displacement.
+Apply \eqref{eq:spreadmask} to each row using the $P/m$ bound
+and sum the squares. Finally, at any listed state, for
+$r=\bar F-Y$,
+\begin{equation}\label{eq:rarb}
+       |\E_X r D_j J_j[A]|\quad\text{is small}.
+\end{equation}
+To verify this, split a unit test vector into entries of
+magnitude at most $m^{-1/8}$ and at most $m^{1/4}$ others.
+The first part uses \eqref{eq:spreadmask}. On the second
+part replace $J_j$ by $J_j^{\rm lin}$ using \eqref{eq:pre}
+at cost $P m^{-3/8}$. The latter is a matrix of Frobenius
+norm at most $P$ applied to $B_{j-1}$, so \eqref{eq:single}
+and Cauchy--Schwarz suffice. This is where concentration
+for a single row matters.
+
+\subsection{Features}
+
+Write $\delta z_j=z_j-z_j^0$ and similarly for features.
+Use the injections $A_j B_{j-1}=U_j\bar h_{j-1}$, whose
+coefficient matrices have Frobenius norm at most $P$ because
+$\bar h_{j-1}$ is a bounded linear transformation of
+$\mathcal B_{j-1}$. Every row of $J_j^{\rm lin}[A]$ has
+$L^2$ norm at most $P/\sqrt m$ by equivariance and the
+Frobenius norm bound on its coefficient matrix (each hidden
+block of $B$ transforms by its own rotation in this coefficient
+calculation). Thus the same holds for $J_j[A]$ by \eqref{eq:pre}.
+We claim
+\begin{equation}\label{eq:transport}
+ \delta z_j=J_j[A]+e_j,\qquad
+ \delta h_j=c_j\delta z_j+D_jJ_j[A]+e'_j,\qquad
+ [h_j-\bar h_j]\ \text{small},
+\end{equation}
+where $e_j,e'_j$ are small in length. In fact
+$\delta z_j=U_j\bar h_{j-1}+W_j^0\delta h_{j-1}
++U_j(h_{j-1}-\bar h_{j-1})$.
+The last term has length in $L^2$ bounded by
+$\|U_j\|_\Fr[h_{j-1}-\bar h_{j-1}]$, so induction gives
+the first identity.
+
+Here is a useful bound on the maximum, including its moments:
+\begin{equation}\label{eq:infty}
+ \big\|\|\delta z_j\|_\infty\big\|_4\le P/\sqrt m .
+\end{equation}
+Under the auxiliary rotations, fix an input and condition on
+all rotations below $j$. The preactivation change is $Q_j v$
+with $v$ independent of $Q_j$, by equivariance of the weights.
+With failure smaller than any prescribed inverse polynomial
+we have $\|Q_jv\|_\infty\le C(\log d)|v|/\sqrt m$.
+Average over the input and apply Markov over rotations to the
+measure of the exceptional inputs, taking a union bound over
+the list. On the good inputs use $\||\delta z_j|\|_4\le P$
+by the population Lipschitz estimates. On the others even the
+pointwise $P\sqrt m$ bound suffices.
+
+It follows that the Taylor remainder has small length in $L^2$,
+by bounding it by $C\|\delta z_j\|_\infty|\delta z_j|$.
+This proves the second identity in \eqref{eq:transport}.
+For the last claim we need $[D_jJ_j[A]]$ small. Split a
+unit test vector at $m^{-1/8}$ as before. Use
+\eqref{eq:spreadmask} on its small entries and the row
+$L^2$ bounds for $J_j[A]$ on the others. The exact recursion
+for $h_j-\bar h_j$ propagates the previous difference by
+$c_j W_j$ and adds this term and the small remainder. This
+finishes the induction, including the output comparison.
+
+\subsection{First derivatives}
+
+Take a unit parameter perturbation $(M_1,\ldots,M_H,v)$
+and write a dot for its derivative. We also allow bounded
+constant vectors $k_j$ added directly to the preactivation
+derivatives, so that the dot now denotes variation with these
+extra bias directions at bias zero. Use injections
+\[
+ A_j B_{j-1}=M_j\bar h_{j-1}+k_j+
+                    U_j \dot{\bar h}_{j-1}.
+\]
+Their total Frobenius norm is at most $P$. We claim
+\[
+ \dot z_j=J_j[A]+e_j,\qquad
+ \dot h_j=c_j\dot z_j+D_jJ_j[A]+e'_j
+\]
+with small errors in length. The first formula follows
+inductively by subtracting the recursion for $J_j$.
+Indeed $M_j(h_{j-1}-\bar h_{j-1})$ is small in length, and
+so is $U_j(\dot h_{j-1}-\dot{\bar h}_{j-1})$. For the latter,
+expand the previous derivative differences using the second
+formula at lower layers, obtaining terms $D_lJ_l[A]$ propagated
+by matrices $c_i W_i$, plus small errors including those
+from $M_i(h_{i-1}-\bar h_{i-1})$. The outer factor $U_j$
+allows the displacement-product bound after \eqref{eq:pre}.
+The second formula follows by \eqref{eq:infty} times the
+fourth moment bound for $\dot z_j$. This also proves that
+\begin{equation}\label{eq:rder}
+   |\E_X r(\dot h_j-\dot{\bar h}_j)|\quad\text{is small}
+\end{equation}
+by \eqref{eq:rarb} and the expansion just given.
+In the output derivative, the vector multiplying each
+$D_jJ_j[A]$ in that expansion is $b_j$. It has maximum
+entry at most $P/\sqrt m$. Thus \eqref{eq:spreadmask}
+and the feature comparison prove
+$\|\dot F-\dot{\bar F}\|_2$ small. This is uniform also in
+the auxiliary constant perturbations.
+
+\subsection{Curvature}
+
+Let $s_j$ and $t_j=\phi'_j(z_j)\odot s_j$ be the true output
+gradients with respect to $h_j$ and $z_j$. Their lengths are
+pointwise bounded by $P$. The constant directions just considered
+give $[t_j-c_jb_j]$ small. We also have
+\begin{equation}\label{eq:back}
+            \big\|\|s_j\|_\infty\big\|_4\le P/\sqrt m .
+\end{equation}
+To check this, again use auxiliary rotations at a fixed input.
+For a nonidentity activation with $\sigma_j>0$, the pair
+$z_j/\sqrt m,h_j/\sqrt m$ has a Gram matrix with least
+eigenvalue bounded below by a positive constant, except on
+a negligible fraction of inputs. Indeed at initialization the
+Gram matrix approaches that of $(\sqrt{q_{j-1}}G,
+\phi_j(\sqrt{q_{j-1}}G))$, with the exceptional-measure
+estimate of the one-layer calculation (apply the same empirical
+moment bound also to the mixed product). Changes in the two
+vectors before normalization have moments of all fixed orders
+bounded by $P$. For any prescribed error power in the exceptional
+measure use a sufficiently high fixed moment and then take the
+radius exponent sufficiently small. In the identity case
+use just $z_j$. The maximum coordinates of these normalized
+vectors are at most $P/\sqrt m$ off similarly small sets,
+by the sub-Gaussian bounds and boundedness or linearity.
+
+Condition on all rotations except $Q_j$ and also on
+$z_j=Q_j v$ and $w=Q_j^\top h_j$, with $v$ known before
+revealing $Q_j$. The upper preactivations depend on $Q_j$
+only through $w$, so $Q_j^\top s_j$ is now fixed. The remaining
+rotation is uniform between the complements of the spans
+of $(v,w)$ and $(z_j,h_j)$, with the orientation prescribed.
+This follows from Haar invariance under the subgroup fixing
+the revealed images. The projection of $s_j$ onto the latter
+span has maximum entry at most $P/\sqrt m$ by the Gram and
+coordinate bounds. The orthogonal part satisfies the same bound
+by spherical concentration. Integrating the exceptional sets
+as for \eqref{eq:infty} proves \eqref{eq:back}.
+
+For a weight direction only, differentiate twice. The terms
+from activation second derivatives have the form
+$s_j^\top(\phi''_j(z_j)\odot\dot z_j^{\odot 2})$. Their
+$L^2$ norms are small by \eqref{eq:back} and the eighth
+moments of $|\dot z_j|$. The remaining terms are
+\[
+           2 v^\top\dot h_H+2\sum_j t_j^\top M_j\dot h_{j-1}.
+\]
+Inside their expectation against $r$, replace $t_j$ by
+$c_j b_j$ at small cost. Indeed the $L^2$ norm of the
+length of $M_j^\top(t_j-c_jb_j)$ is bounded by
+$\|M_j\|_\Fr[t_j-c_jb_j]$, and the other factors have
+bounded fourth moments up to $P$. Then \eqref{eq:rder}
+replaces the feature derivatives by their barred versions.
+Hence $|\E r(\ddot F-\ddot{\bar F})|$ is small. Replacing
+$\bar F$ by $F$ in the residual against $\ddot F$ also has
+small cost by Cauchy--Schwarz. Together with the first
+derivative comparison this compares the two population loss
+Hessians in operator norm. Finally the barred loss and its
+first two derivatives differ from those of \eqref{eq:matrix}
+by small errors by Lemma~\ref{lem:res}, since coefficient
+vectors and their directional derivatives through order two
+have norms at most $P$. This proves all population comparisons.

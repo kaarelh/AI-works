@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What gradient descent learns in two layers wider than the input},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\Pat}{\mathcal P}
+\newcommand{\cost}{\mathcal J}
+\newcommand{\cx}{\mathcal X}
+\newcommand{\sv}{\sigma_{\min}}
+
+\title{What gradient descent learns in two layers\\ wider than the input}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fully connected tanh network sees independent fair bits with
+an arbitrary Boolean label. Both hidden layers have width $m$
+equal to a small superlinear power of the input dimension $d$.
+Every weight, including the readout, is initialized independently
+with Gaussian fan-in variance. Full-batch gradient descent on
+squared loss trains all weights at a single fixed rate on one
+sample. There are no biases or output multipliers.
+
+We identify the limiting test prediction throughout an interval
+of polynomial elapsed time. It is the best linear predictor.
+Consequently vanishing test mean squared error is equivalent to
+agreement with a signed bit on all but a vanishing fraction of
+inputs. Yet both hidden matrices develop growing label-dependent
+changes. At elapsed time $(m/d)^2$ we compute the first correction
+to the limiting test error. For any label with appreciable linear
+signal, resetting either hidden matrix to its initial value loses
+a fixed fraction of the improvement at this order, even with a
+new optimal readout. Holding either matrix fixed throughout
+training also worsens this correction. The proof derives a nonlinear matrix flow,
+separates its time scales, and controls the accumulation of errors
+through the negative part of its Hessian.
+\end{abstract}
+
+\section{The model and the result}
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y=f(X)$ for an arbitrary
+deterministic signed Boolean rule, and
+\[
+      u=\E XY,\qquad \mu=|u|\le1,\qquad u=\mu e,\quad |e|=1.
+\]
+When $\mu=0$ choose $e$ arbitrarily and deterministically.
+The rule may change with dimension. We use the network without biases
+\begin{equation}\label{eq:network}
+      F_\theta(X)=a^\top\phi(V\phi(WX)),\qquad
+        \theta=(W,V,a)\in\R^{m\times d}\times\R^{m\times m}\times\R^m.
+\end{equation}
+Take $\phi=\tanh$, or any fixed smooth bounded odd strictly
+increasing activation with bounded derivatives of all orders.
+Use independent initial entries
+\[
+        W^0_{ij}\sim N(0,1/d),\qquad
+        V^0_{ij},a_i^0\sim N(0,1/m).
+\]
+Sample $n$ independent labeled examples once, writing $\Emp$
+for their average. Starting at $\theta^0$, take the simultaneous
+steps in the displayed coordinates
+\[
+  \theta_{k+1}=\theta_k-\eta\nabla_\theta L_n(\theta_k),\qquad
+     L_n(\theta)=\tfrac12\Emp(F_\theta(X)-Y)^2 .
+\]
+There are no extra width factors in either the network or the
+gradient. Let $F_k=F_{\theta_k}$ and $\loss_k=\E_X(F_k(X)-Y)^2$
+on a fresh input given the run. Use $\|\cdot\|_p$ for a fresh-input
+moment norm, and $\|\cdot\|$ and $\|\cdot\|_\Fr$ for operator and
+Frobenius norms of matrices.
+
+Fix $\eps,\gamma>0$. We take
+\begin{equation}\label{eq:regime}
+ m=\lceil d^{1+\beta}\rceil,\quad M=m/d,\quad n\ge d^{1+\eps},
+       \quad \eta=d^{-\gamma},\quad T=\lfloor M^2/\eta\rfloor .
+\end{equation}
+Assume $n$ is polynomial in $d$. In all theorems $0<\beta\le\beta_0(\phi,\eps,\gamma)$ is a
+sufficiently small fixed exponent. No claim is made about
+arbitrarily large widths or training past this window.
+The number of parameters can exceed the sample size by a
+polynomial factor, for instance at $\eps=1/2$ with $n$ near
+its minimum. Probabilities include the sample and initialization.
+
+For a standard normal $N$ put $q_0=1$ and, for $i=1,2$, define
+\begin{equation}\label{eq:constants}
+ c_i=\E\phi'(\sqrt{q_{i-1}}N),\qquad q_i=\E\phi(\sqrt{q_{i-1}}N)^2,
+      \qquad \sigma_i^2=q_i-c_i^2 q_{i-1}.
+\end{equation}
+These give the linear regression slope and residual variance at
+each nonlinearity by Gaussian integration by parts. Both are
+strictly positive. Write
+\[
+   \alpha=\sigma_1^2/c_1^2,\qquad
+          h(s)=\sqrt{1+4\alpha\mu^2 s}.
+\]
+
+\begin{theorem}[Test prediction and error]\label{thm:risk}
+In \eqref{eq:regime}, for any deterministic $D_d\to\infty$
+with $D_d\le T\eta$,
+\[
+ \max_{D_d\le k\eta\le T\eta}\|F_k-u^\top X\|_2=o_{\Pp}(1).
+\]
+More precisely, for $k=\lfloor s M^2/\eta\rfloor$, uniformly
+over any fixed compact subinterval of $0<s\le1$,
+\begin{equation}\label{eq:rate}
+ M\big(\loss_k-(1-\mu^2)\big)
+       =\frac{\alpha\mu^2}{h(s)}+o_{\Pp}(1)
+       =M\|F_k-u^\top X\|_2^2+o_{\Pp}(1).
+\end{equation}
+Also $\min_{0\le k\le T}\loss_k=\loss_T+o_{\Pp}(1/M)$.
+Thus the following are equivalent:
+\begin{enumerate}
+ \item $\loss_T\to0$ in probability.
+ \item Some iterate up to $T$ achieves vanishing squared test
+ error, in the sense $\min_{k\le T}\loss_k\to0$ in probability.
+ \item $\mu\to1$.
+ \item There are signs $b_d$ and indices $j_d$ such that
+      $\Pp(f(X)\ne b_d X_{j_d})\to0$.
+\end{enumerate}
+\end{theorem}
+
+For example, a parity of three or more bits has no linear signal
+and cannot be learned in this window. Majority of any growing odd
+number of bits has squared test error tending to $1-2/\pi$.
+Indeed $u^\top X=\mu Z$ for their normalized sum $Z$ and
+$\mu=\E |Z|\to\sqrt{2/\pi}$ by the central limit theorem.
+Classification by the sign of the network output has vanishing
+error in this example, since $Z$ converges to a continuous law.
+
+\paragraph{Do the hidden layers matter?}
+A limiting linear predictor may conceal substantial changes
+inside the network. Compare with training on a control rule
+$g(x)=x_1x_2x_3$ with exactly the same inputs and initialization.
+Use superscripts $f$ and $g$ for the two runs. For a vector of
+features $H$ let $[H]=\sup_{|b|\le1}\|b^\top H\|_2$.
+Define the best squared test error with two fixed hidden matrices by
+\[
+  \cost(W,V)=\inf_{a\in\R^m}\E_X
+                  \big(a^\top\phi(V\phi(WX))-Y\big)^2 .
+\]
+
+\begin{theorem}[Changes in both hidden layers]\label{thm:move}
+Let $\mu$ be bounded away from zero. At the times of
+\eqref{eq:rate}, put
+$H^j=\phi(W_k^j X)$ for $j=f,g$. With probability tending to one,
+\begin{align*}
+ \|W_k^f-W_k^g\|&\asymp M^{1/2},&
+      \|V_k^f-V_k^g\|&\asymp M^{1/4},\\
+ [H^f-H^g]&\asymp M^{1/2},&
+ [\phi(V_k^f H^f)-\phi(V_k^g H^f)]&\asymp M^{3/4}.
+\end{align*}
+The last comparison uses a common input to the second layer.
+Every individual hidden row changes by $o_{\Pp}(1)$ in
+Euclidean norm throughout training. For the original task,
+suppressing its superscript,
+\begin{align}
+ M\big(\cost(W^0,V_k)-(1-\mu^2)\big)
+     &\ge\alpha\mu^2-o_{\Pp}(1),\notag\\
+ M\big(\cost(W_k,V^0)-(1-\mu^2)\big)
+     &\ge\left(\alpha+\frac{\sigma_2^2}{4c_1^2 c_2^2}\right)
+                               \frac{\mu^2}{h(s)}-o_{\Pp}(1).
+                                                        \label{eq:abl}
+\end{align}
+\end{theorem}
+
+Both bounds strictly exceed the corresponding coefficient of
+$1/M$ in \eqref{eq:rate}. These are tests of the trained
+representation with one layer reset. Training from the outset
+with one hidden layer fixed can lead to different weights in
+the remaining layer, so we analyze that procedure too.
+
+\begin{theorem}[Training with a frozen layer]\label{thm:frozen}
+Suppose $\mu$ is bounded away from zero. Write $\loss_k^{W}$
+for the test error when $W$ stays at initialization and $V,a$
+are updated. Write $\loss_k^{V}$ for the corresponding test error
+with $V$ fixed and $W,a$ updated. At the times of \eqref{eq:rate},
+put $\alpha_*=\alpha+\sigma_2^2/(4c_1^2 c_2^2)$. Then
+\begin{align*}
+ M\big(\loss_k^{W}-(1-\mu^2)\big)&=\alpha\mu^2+o_{\Pp}(1),\\
+ M\big(\loss_k^{V}-(1-\mu^2)\big)&\ge
+       \frac{\alpha_*\mu^2}{\sqrt{1+4\alpha_*\mu^2 s}}
+                                                    -o_{\Pp}(1).
+\end{align*}
+For either training rule, the minimum error through $k$ equals
+its error at $k$ up to $o_{\Pp}(1/M)$.
+\end{theorem}
+
+Since $a/\sqrt{1+4a\mu^2s}$ increases strictly with $a>0$,
+both procedures lose at the $1/M$ scale. At the coarser scale
+of vanishing error, even an optimized linear readout on the
+initial random features can recover the linear signal in this
+regime. We will give the exact correction for training with
+$V$ frozen as well.
+
+\paragraph{Proof idea.}
+The two hidden layers change in a small number of directions,
+spread over many neurons. Their nonlinear residual features
+can be kept at initialization to high accuracy in a suitable
+mean-square norm. The resulting network still multiplies
+three changing arrays of weights. In this approximation the
+loss reduces to a matrix factorization with two noise penalties.
+The fast phase fits the linear coefficients. A slower phase
+reduces the cost of doing so, by changing the second matrix
+and then increasing the gain of the first in the target
+direction. The following analysis separates these time scales
+before justifying the approximation on the actual sample.
+
+\input{flow}
+\input{frozen}
+\input{comparison}
+\input{conclude}
+
+\begin{thebibliography}{9}
+\bibitem{proj}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../projection/paper.pdf}{A matrix model for wide Gaussian
+networks trained by gradient descent}. Companion paper.
+\bibitem{ds}
+K. Davidson and S. Szarek.
+Local operator theory, random matrices and Banach spaces.
+\emph{Handbook of the Geometry of Banach Spaces}, Vol. 1,
+317--366, 2001.
+\bibitem{mp}
+V. A. Mar\v cenko and L. A. Pastur.
+Distribution of eigenvalues for some sets of random matrices.
+\emph{Mathematics of the USSR-Sbornik} 1 (1967), 457--483.
+\end{thebibliography}
+\end{document}

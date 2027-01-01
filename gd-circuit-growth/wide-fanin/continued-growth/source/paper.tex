@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Why two hidden layers keep learning after a wide network fits the linear signal},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Why two hidden layers keep learning after a wide network fits the linear signal}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Train a fully connected tanh network with three equal hidden
+widths on independent fair bits and an arbitrary signed Boolean
+label. All weights have Gaussian fan-in initialization. We train
+the entries directly, by full-batch gradient descent with one
+step size on squared loss. The width $m$ exceeds the input
+dimension $d$ by a small fixed power. On a polynomial training
+window we characterize vanishing test mean squared error. It
+holds exactly for targets approaching a signed input bit.
+
+The leading prediction is already the best linear predictor at
+any diverging elapsed time in this window. Yet if the linear
+signal is appreciable, on the slower clock $s$ proportional to
+elapsed time divided by $m/d$, the middle and last hidden matrices
+grow as $s^{1/4}$ and $s^{1/8}$. They amplify the target
+direction in the hidden features. Undoing any fixed
+positive fraction of training in either matrix raises the test error at
+a computable scale, even with optimal readout refitting. We obtain
+these rates by reducing the coupled matrix dynamics to a
+constrained least-squares problem with a moving signal direction.
+\end{abstract}
+
+\section{Which Boolean rules are learned?}
+
+Take $X$ uniform on $\{-1,1\}^d$, $Y=f(X)\in\{-1,1\}$, with
+$f$ any deterministic rule that can change with $d$. Write
+\[
+  u=\E[XY],\quad \mu=|u|,\quad u=\mu e,\quad |e|=1 .
+\]
+Choose any deterministic $e$ when $\mu=0$. Orthogonal projection
+gives $u^\top X$ as the optimal linear predictor, with mean
+squared error $1-\mu^2$.
+
+The learner has no access to $u$. It uses three hidden layers
+\[
+ h_1=\phi(WX),\qquad h_2=\phi(Vh_1),\qquad
+ h_3=\phi(Uh_2),\qquad F=a^\top h_3 .
+\]
+Each has width $m$. One may take $\phi=\tanh$ throughout,
+or any fixed smooth bounded odd strictly increasing function
+with bounded derivatives. Initialize all entries independently
+as Gaussians of mean zero and variance $1/d$ for $W$, $1/m$
+for $V,U,a$. Draw $n$ independent labeled examples once.
+Each step subtracts $\eta$ times the gradient of the average
+of $(F-Y)^2/2$ on that sample from all entries simultaneously.
+There are no biases or extra layer multipliers.
+Write $\tau=k\eta$ for elapsed time at step $k$, and use
+$\mathcal E_k=\E_X(F_k-Y)^2$ on a fresh input conditional on
+training. Matrix norms are operator norms unless subscripted
+by $\Fr$ for Frobenius. Function norms $\|\cdot\|_2$ use a
+fresh input.
+
+\begin{theorem}[Characterization]\label{th:main}
+Fix $\gamma,\eps>0$. There exist $\kappa,\beta_0>0$ such
+that for every fixed $0<\beta<\beta_0$ the following hold.
+Take
+\begin{equation}\label{eq:scales}
+ m=\lceil d^{1+\beta}\rceil,\quad M=m/d,\quad
+ n\ge d^{1+\eps}\ \text{polynomial in }d,\quad
+ \eta=d^{-\gamma},\quad T=\lfloor M^{1+\kappa}/\eta\rfloor .
+\end{equation}
+For every sequence of targets, in probability over initialization
+and sample,
+\[
+ \max_{D_d\le k\eta\le T\eta}\|F_k-u^\top X\|_2=o(1),
+ \qquad
+ \min_{0\le k\le T}\mathcal E_k=1-\mu^2+o(1),
+\]
+for any $D_d\to\infty$ within the window. The following are
+equivalent:
+\begin{enumerate}
+ \item The final test mean squared error tends to zero in probability.
+ \item The minimum test mean squared error through $T$ tends to zero
+ in probability.
+ \item There exist indices $i_d$ and signs $\epsilon_d$ such that
+ $\Pp\{f(X)\ne\epsilon_d X_{i_d}\}\to0$.
+\end{enumerate}
+\end{theorem}
+
+For instance a majority on a growing odd number of bits has
+vanishing classification error but limiting squared error
+$1-2/\pi$. Its normalized vote tends to a standard Gaussian,
+and its linear correlation tends to the mean absolute value
+of that Gaussian. Three-bit parity has squared error at least
+$1-o(1)$ throughout. Taking $n$ near $d^{3/2}$ gives many more
+weights than examples. The theorem does not classify arbitrarily
+long training or all width and step size choices.
+
+\subsection{A second time scale}
+
+For $G\sim N(0,1)$ set
+\[
+ q_0=1,\quad q_j=\E\phi(\sqrt{q_{j-1}}G)^2,\quad
+ c_j=\E\phi'(\sqrt{q_{j-1}}G),\quad C_j=\prod_{i\le j}c_i,\quad
+ \alpha_j=\frac{q_j-c_j^2 q_{j-1}}{C_j^2}.
+\]
+The $c_j$ are positive. Each numerator in $\alpha_j$ is
+the variance left over after optimal linear regression on
+the Gaussian argument, by Gaussian integration by parts.
+It is strictly positive because the activation is nonlinear.
+
+\begin{theorem}[Sustained feature growth]\label{th:growth}
+In \eqref{eq:scales}, assume $\mu\ge\mu_0>0$, and let
+$s=\mu^2\tau/M$. The following estimates hold with high
+probability uniformly at late times $s\to\infty$ up to the
+deadline:
+\begin{align}
+ M(\mathcal E_k-1+\mu^2)
+     &=\mu^2\left(\alpha_1+
+          \frac{\sqrt{\alpha_2}}{2\sqrt s}+\frac{\sqrt{\alpha_3}}{12\alpha_2^{1/4}s^{3/4}}+o(s^{-3/4})\right),
+                                      \label{eq:risk}\\
+ \|V_k\|&\asymp s^{1/4},\qquad \|U_k\|\asymp s^{1/8},
+                                      \label{eq:growth}\\
+ |\E_X h_{2,k}(X)(e^\top X)|&\asymp\sqrt M\,s^{1/4},\qquad
+ |\E_X h_{3,k}(X)(e^\top X)|\asymp\sqrt M\,s^{3/8}.
+                                      \label{eq:features}
+\end{align}
+On the subspace perpendicular to $e$ the corresponding
+correlation operators have norms $O(\sqrt M)$. When $\mu=0$
+both upper matrices stay bounded. The changes of each individual
+hidden row in Euclidean norm tend uniformly to zero.
+\end{theorem}
+
+Thus changing the relevant bit rotates the direction of large
+feature growth. The collective change can be detected by a
+unit linear projection of the hidden layer, even though a single
+neuron moves little.
+
+\begin{theorem}[Undoing late updates]\label{th:undo}
+Under Theorem~\ref{th:growth}, for each fixed $B>1$ the
+following holds with high probability for all late
+$k$. Replace just one of $V_k,U_k$ by its value at
+$\lfloor k/B\rfloor$, keep the other hidden matrices at step
+$k$, and choose the best possible readout for population squared
+error. The increase over $\mathcal E_k$ is at least
+\[
+   \frac{c}{M\sqrt s}\quad\text{for }V,\qquad
+   \frac{c}{M s^{3/4}}\quad\text{for }U
+\]
+for a constant $c>0$. Each matrix and each feature correlation
+vector in \eqref{eq:growth}--\eqref{eq:features} changes by
+order its stated size over the same interval.
+\end{theorem}
+
+One can also see the growth at every individual late update.
+Let $p=W^0 e/|W^0 e|$, $b_k=V_k p/|V_k p|$ and
+$d_k=U_k b_k/|U_k b_k|$. Write
+\[
+ \lambda_k=|V_k p|^2,\qquad \nu_k=|U_k b_k|^2,
+ \qquad \omega=\eta\mu^2/M .
+\]
+\begin{theorem}[One step at a time]\label{th:step}
+Under Theorem~\ref{th:growth}, uniformly at late steps before
+the deadline,
+\begin{align*}
+ \lambda_k&\sim 2\sqrt{\alpha_2s},&
+ \nu_k&\sim 2\sqrt{\alpha_3}(s/\alpha_2)^{1/4},\\
+ (V_{k+1}-V_k)p&=\frac{\omega\alpha_2}{\lambda_k^{3/2}}(b_k+o(1)),&
+ (U_{k+1}-U_k)b_k&=\frac{\omega\alpha_3}{\lambda_k\nu_k^{3/2}}
+                                  (d_k+o(1))
+\end{align*}
+in probability, with Euclidean vector errors inside parentheses.
+\end{theorem}
+
+These comparisons detect improvements to the error after its limiting
+value is already attained up to $o(1)$. They do not assert that
+freezing a layer prevents vanishing error on a signed bit. The
+proof first identifies a matrix dynamics, then separates its
+fast readout from the slower changes of $V$ and $U$. On the
+slow time scale one scalar constraint captures the training
+signal. The two growth exponents follow by analyzing how
+successive layers reduce the cost of that constraint.
+
+\input{early}
+\input{unit}
+\input{slow}
+\input{finish}
+\end{document}

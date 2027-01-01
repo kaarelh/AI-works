@@ -1,0 +1,146 @@
+\begin{abstract}
+A network with three quadratic hidden layers produces a polynomial
+of degree at most eight. Does gradient descent actually reach the
+best such prediction? On independent fair bits the answer is yes,
+up to vanishing error, when the common hidden width is at least a
+sufficiently large constant times $d^8$ and the sample size is
+$\omega(d^8)$. Here $d$ is the input dimension. Every entry starts
+Gaussian with variance reciprocal to its fan-in, and every entry
+trains on the same squared loss at the same inverse-polynomial rate.
+
+The proof gives a uniform gradient lower bound even when the
+middle layer changes in a way that concentrates most of its change
+on a small set of neurons. We quantify changes in the last two internal
+layers in response to the labels. When learning eight-bit parity,
+the final readout applied to the initial features misses a constant
+fraction of the signal. The affine model at initialization also
+reaches the optimal polynomial when trained separately.
+\end{abstract}
+
+\section{What does the network learn?}
+
+Let $X$ be uniform on $\{-1,1\}^d$, and let $Y=f(X)$ for an
+arbitrary sequence of rules to $\{-1,1\}$. Use the activation
+\[
+ \phi(t)=\alpha(t^2-1)+\beta t,\qquad \alpha=\beta=1/\sqrt3.
+\]
+It sends a standard normal to a centered variable of variance one.
+The linear term lets a single network retain both even and odd
+powers of its inputs.
+
+Use three hidden layers of the same width $m$ without biases.
+Write $\theta=(W,U,V,a)$ and
+\[
+ H_1=\phi(WX),\qquad H_2=\phi(UH_1),\qquad H_3=\phi(VH_2),
+      \qquad F_\theta=a^\top H_3 .
+\]
+The entries of $W^0\in\R^{m\times d}$ start as $N(0,1/d)$.
+The entries of $U^0,V^0\in\R^{m\times m}$ and $a^0\in\R^m$
+start as $N(0,1/m)$. All these variables are independent.
+Draw $n$ independent examples, independently of initialization.
+With $\Emp$ denoting their average, use
+\[
+ \theta_{t+1}=\theta_t-\eta\nabla_\theta L_n(\theta_t),
+ \qquad L_n(\theta)=\tfrac12\Emp(F_\theta(X)-Y)^2,\qquad
+ \theta_0=\theta^0 .
+\]
+The gradient is taken in the displayed entries of all four arrays.
+The data and rate stay fixed throughout training.
+
+Write $\chi_S(X)=\prod_{j\in S}X_j$ for $S\subseteq[d]$.
+These functions form an orthonormal basis under the uniform law.
+The projection $\low8 f$ keeps just the terms of $f$ of degree
+at most eight in this basis. All network predictions belong to
+this space because each layer at most doubles the degree, and
+$X_j^2=1$. Thus no iterate can improve on $\low8 f$ in population
+squared loss. What needs proof is that the stated training
+procedure can attain that benchmark.
+
+\begin{theorem}[Learning the low-degree part]\label{thm:main}
+For a sufficiently large absolute constant $K$ suppose
+\begin{equation}\label{eq:regime}
+     m\ge Kd^8,\qquad n/d^8\to\infty,\qquad
+     0<\eta\le m^{-5}
+\end{equation}
+with $m,\eta^{-1}$ at most polynomial in $d$. At any
+deterministic time $T$ with $\eta T m/d^8\to\infty$,
+\begin{equation}\label{eq:goal}
+        \sup_{t\ge T}\|F_{\theta_t}-\low8 f\|_2=o_{\Pp}(1).
+\end{equation}
+Here the norm is test RMS conditional on the run, and convergence
+in probability includes both initialization and sampling. In
+particular, vanishing test mean squared error by step $T$ is
+equivalent to
+\[
+                      \sum_{|S|>8}(\E Y\chi_S(X))^2\to0 .
+\]
+The same prediction conclusion holds for training the affine
+model $F_{\theta^0}+\D F_{\theta^0}[\theta-\theta^0]$ from
+$\theta^0$ in place of the network.
+\end{theorem}
+
+For example, the procedure learns any rule depending on eight
+bits, including parity of eight unknown bits. Parity on nine
+bits has squared error at least one at every step. One can
+take $m=\lceil K d^8\rceil$, $n=\lceil d^8\log d\rceil$ and
+$\eta=m^{-5}$, using order $m^5\log d$ updates. The parameter
+count is of order $d^{16}$ in this example. The sample bound
+scales with the dimension of the polynomial space. It makes no
+use of sparsity within that space. The rate is chosen for a
+simple stability proof.
+
+\subsection{How much do the features change?}
+
+For a vector of functions $H$ put $[H]=\sup_{|b|\le1}\|b^\top H\|_2$,
+using Euclidean length $|\cdot|$ for vectors. This measures
+change visible in a unit readout direction.
+
+\begin{theorem}[Changes in the learned features]\label{thm:move}
+Under \eqref{eq:regime} the following hold with probability
+tending to one.
+\begin{enumerate}
+\item For $f=\chi_S$ with $|S|=8$, at every time $t$ the
+learned readout on the initial hidden layers satisfies
+\[
+        |\E_X f(X) a_t^\top H_3^0(X)|\le 3/5.
+\]
+Thus $[H_3^t-H_3^0]\ge 1/6$ for all $t\ge T$ as in
+Theorem~\ref{thm:main}.
+\item Assume also $n\ge d^8\log d$. Train on labels $X_1$
+and $-X_1$ with the same initial weights and inputs, denoting
+the two runs by $+$ and $-$. There are absolute constants
+$c,c'>0$ such that at every step with
+\[
+                  c\le t\eta m/d\le 2c
+\]
+we have, using the current matrices on the right,
+\begin{align*}
+ [\phi(U^+ H_1^+)-\phi(U^- H_1^+)]&\ge c',\\
+ [\phi(V^+ H_2^+)-\phi(V^- H_2^+)]&\ge c'.
+\end{align*}
+Each comparison feeds the same vector to the two copies of the
+layer being tested.
+\end{enumerate}
+\end{theorem}
+
+The first assertion concerns the specific readout learned jointly
+with the network. It leaves open what retraining the readout
+alone could do. The second concerns an earlier interval containing
+polynomially many updates. The elapsed time $t\eta$ there tends
+to zero. Neither assertion says that a separately trained affine
+approximation does worse at the deadline. In fact
+Theorem~\ref{thm:main} shows that its terminal test predictions
+agree with those of the nonlinear network to vanishing RMS.
+
+\paragraph{Proof idea.}
+The derivative in $V$ alone supplies a lower bound on the
+gradient in every polynomial direction throughout a ball of
+fixed radius in parameter space. A key difficulty is that a
+small change in $U$ can cause an individual input to the second
+nonlinearity to become very large. We split off the exceptional
+rows. The last Gaussian matrix preserves the lengths needed
+in the argument on every space obtained by adjoining a small
+set of coordinate directions to the initial feature space. Thus
+even very large changes on those rows cannot cancel the useful
+signal. The gradient bound both ensures convergence and keeps
+the path inside the ball.

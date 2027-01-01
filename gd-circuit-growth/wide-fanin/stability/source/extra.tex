@@ -1,0 +1,275 @@
+\section{Two costs visible in the next term of test error}
+\label{sec:extra}
+
+Fix $p_0>0$ and assume $|p|\ge p_0$ in this section. The leading
+$1-|p|^2$ in the test error is insensitive to several changes
+in the training protocol. The next term distinguishes them.
+
+\begin{theorem}\label{th:price}
+For sufficiently small fixed $\delta>0$ and then $h>0$,
+depending on $p_0$, the following hold with probability tending
+to one.
+\begin{enumerate}
+ \item At step $T$, reset either $U$ or $V$ alone to its value
+ at $\lceil T/2\rceil$ and choose the best possible linear
+ readout on the resulting features for population squared loss.
+ This raises test mean squared error by order $h/r^2$.
+ \item Train a second copy from the same initialization on
+ the same sample, using the smaller constant step
+ $\eta_-=(2-\delta)/(3c^2r^2)$ for every parameter.
+ At elapsed time $h r^2$, rounded down to whole steps in
+ each run, test mean squared error in the original run exceeds
+ that in the second by order $\delta/r^2$.
+\end{enumerate}
+The comparison constants can depend on $p_0$ but are uniform
+as the two positive constants $\delta,h$ decrease in this order.
+\end{theorem}
+
+\subsection{Undoing a late update interval}
+
+Write $u=p/c$ and
+\[
+             \mathcal C(U,V,P)=\tfrac12 u^\top
+                          (G^\top M^{-1}G)^{-1}u .
+\]
+The value and its first two derivatives are bounded on the
+neighborhood of Section~\ref{sec:late}. There the optimal test
+error with a refitted readout is
+\begin{equation}\label{eq:refit}
+             1-|p|^2+2\mathcal C(U,V,P)/r^2+O(r^{-4})
+\end{equation}
+also at the mixed states of the theorem. To see this first
+minimize \eqref{eq:objective} over $a$. In the formula for
+$\mathcal C$ this replaces $G^\top M^{-1}G$ by
+$G^\top M^{-1}G+I/(c^2r^2)$, by the normal equations.
+The resulting change of $\mathcal C$ is $O(r^{-2})$.
+The comparison of the last hidden features and the frozen
+residual covariance bound of \cite{projection} apply just
+as in Section~\ref{sec:finish}. They give the objective
+comparison to $o(r^{-4})$ uniformly for all bounded readouts.
+Indeed the estimate for $[\cdot]$ is uniform in that
+projection, and the covariance and label correlation bounds
+apply to all bounded coefficients on the frozen residuals.
+The best readout is bounded because the last residual alone
+gives least feature second moment eigenvalue at least
+$\alpha/2$, and zero readout gives loss one.
+
+Now $\mathcal U,\mathcal V$ in \eqref{eq:vel} are the negative
+gradients of $\mathcal C$. Each has Frobenius norm bounded
+below. Reversing the last half of the updates of just one
+matrix changes it by $h/2$ times its final positive gradient
+up to $O(h^2)+o(1)$, using smoothness and \eqref{eq:vel}.
+Taylor expansion of $\mathcal C$, \eqref{eq:refit} and
+\eqref{eq:risk} prove item 1.
+
+\subsection{What remains from the early instability?}
+
+We give the details for item 2 because a vanishing difference
+between the two linear predictions does not preclude a lasting
+difference in their costs. Throughout, $O(\delta^2)$ bounds
+have constants independent of sufficiently small $\delta$.
+Terms $o(1)$ take $d\to\infty$ at fixed $\delta,h$.
+
+At recovery, with $v$ as in Lemma~\ref{lem:entry}, put
+\[
+ b_*=B_0v,\qquad d_*=U_0 b_*,\qquad
+ j_*=(I+U_0^\top U_0)b_*,\qquad
+ w_0=U_0^\top a_0,\qquad t=\delta/8 .
+\]
+To first order the post-excursion parameters are
+\begin{equation}\label{eq:atten}
+ \begin{pmatrix}a\\ U\\ V\end{pmatrix}
+ =\begin{pmatrix}a_0\\ U_0\\ V_0\end{pmatrix}
+ -t\begin{pmatrix}a_0+U_0w_0\\ a_0w_0^\top\\0\end{pmatrix}
+ -t\begin{pmatrix}0\\d_* b_*^\top\\j_*(P_0v)^\top\end{pmatrix}
+ +O(\delta^2)+o(1).
+\end{equation}
+The errors are measured in Euclidean and Frobenius norms.
+To prove this use the limiting recurrence of
+Lemma~\ref{lem:entry} and write $\mathsf g_*$ for its
+gradient in $(a,U,V)$, namely the three blocks
+$U b_1,a b_1^\top,(U^\top a)(P_0 v)^\top$.
+Since $\Delta x=-\kappa L x+O(\delta x^2)$, summing the
+increments $-\kappa x\mathsf g_*$ gives
+\[
+ \sum_j \Delta x_j(\mathsf g_*/L)_j+O(\delta^2)
+ =-\sum_j x_{j+1}\Delta(\mathsf g_*/L)_j+O(\delta^2)
+ =-\frac{\kappa}3\sum_j x_j^2\,\diff_{\mathsf g_*}
+                      \mathsf g_*\big|_{\rm initial}
+                      +O(\delta^2).
+\]
+Here $\diff_{\mathsf g_*}L$ vanishes initially and the
+displacements are $O(\delta)$, so the error in
+$\Delta(\mathsf g_*/L)$ is $O(\delta |x|)$ after using
+the initial derivative. Also $x_{j+1}=-x_j+O(\delta|x_j|)$.
+Use Lemma~\ref{lem:pulse} and differentiate the three blocks
+to get \eqref{eq:atten}, returning to finite dimensions by
+the tail bound of Section~\ref{sec:finite}.
+
+For the smaller step there is no such displacement.
+In fact at initialization $\|I-\tfrac{2-\delta}3 K\|
+\le1-\delta/2$ by \eqref{eq:init}. Up to
+$\lceil C_\delta\log r\rceil$ steps, contraction as in
+Section~\ref{sec:finite} gives displacement $O_\delta(1/r)$
+and residual $O_\delta(\eta_-)$. The proof from
+Section~\ref{sec:slow} on applies to this run as well.
+It starts with the strict margin in \eqref{eq:recover},
+and the curvature bounds for the projected flow are only
+easier with the smaller multiplier. This also verifies
+\eqref{eq:require} for the comparison with the nonlinear
+network.
+
+\paragraph{Passing through the decay of the initial readout.}
+The first perturbation in \eqref{eq:atten} is independent of
+$P_0$. Start the auxiliary flow \eqref{eq:penalty} from the
+initial state modified by this first perturbation only. Denote
+its limiting upper matrices by $U_c,V_c$. They exist and their
+displacement from the original Gaussian matrices is bounded
+in Frobenius norm, independently of $\delta$. Indeed the
+exponential and balance bounds following \eqref{eq:penalty}
+still hold with slightly larger constants for these initial
+conditions. We claim that at elapsed time $C_\delta'\log r$,
+where $C_\delta'$ is sufficiently large for Lemma~\ref{lem:track},
+\begin{equation}\label{eq:after}
+       U=U_c-t d_* b_*^\top+O_{\Fr}(\delta^2)+o_{\Fr}(1),
+ \qquad V=V_c-t j_*(P_0v)^\top+O_{\Fr}(\delta^2)+o_{\Fr}(1).
+\end{equation}
+Also $P=P_0+o_{\op}(1)$. For the smaller step we have
+the same description using the unmodified auxiliary flow
+and $t=0$, with just $o(1)$ errors.
+
+Here is a justification uniform in the auxiliary time used
+to take the limit. Add the last perturbation of
+\eqref{eq:atten}, kept constant, to the modified auxiliary
+flow. On any fixed elapsed interval this new path solves
+the projected equation \eqref{eq:projflow} up to an $o(1)$
+error in its velocity and has $|\Gamma|=o(1)$.
+Indeed all vectors in the unmodified expressions for
+$\nabla R$ on the modified auxiliary flow are independent
+of $P_0$. Applying either of the two fixed matrix perturbations
+or its transpose to any such bounded vector costs $o(1)$ by
+\eqref{eq:compress} and its vector version, even though $v$
+is random. For instance
+$|b_*^\top y|\le |P_0^\top V_0^\top y|$. Expand the products,
+using the rightmost perturbation applied to such a vector.
+The same argument gives $J\nabla R=o(1)$ and $\Gamma=o(1)$.
+The estimates hold on a time mesh and hence throughout the
+interval. In particular $G^\top G$ is uniformly bounded below
+since the auxiliary matrices have bounded Frobenius displacement
+independent of $P_0$, and the added perturbations are small.
+This claim does not require independence of the whole new path
+from $P_0$.
+
+Compare now with the projected equation starting at recovery.
+Write $y$ for the difference of readouts, $E$ for the squared
+Euclidean distance of the two parameter states, and $a_{\max}$
+for the sum of their readout lengths. We have
+\begin{equation}\label{eq:diffpaths}
+              \dot E\le C a_{\max} E+o(1)
+\end{equation}
+on every fixed interval, with $C$ independent of its length.
+To verify this, both paths have $\Gamma=o(1)$ since the
+projected equation preserves $\Gamma$ exactly. With $Q_G$
+as in Lemma~\ref{lem:track} at the first state, this gives
+$|(I-Q_G)y|\le C a_{\max}\sqrt E+o(1)$.
+The readout part of the projected field is
+$-Q_G M a$ plus a term cubic in $a$ with smooth bounded
+coefficients. Indeed $K-G^\top G=O(|a|^2)$ by
+\eqref{eq:gram}, and the other velocity components are
+quadratic in $a$ with smooth bounded coefficients.
+Consequently the difference of the two readout velocities
+equals $-Q_G M y+O(a_{\max}\sqrt E)+o(1)$, and the other
+differences are $O(a_{\max}\sqrt E)+o(1)$. Pair with the
+state differences and use $M\succeq0$ to obtain
+\eqref{eq:diffpaths}. The estimates use only uniform lower
+bounds on $G^\top G$ and uniform upper bounds on the weights
+in scaled coordinates. They hold along the projected trajectory
+on any fixed interval by the tracking proof of
+Section~\ref{sec:slow}. More explicitly, after the fixed
+time $S$ used there the discrete states stay in the stable
+neighborhood and have $z=O_\delta(\eta)$, so the same Euler
+comparison with the projected equation applies on every further
+fixed interval. No new smallness condition on $\delta$ is needed.
+
+The integral of $a_{\max}$ is bounded independently of the
+interval up to $o(1)$, by \eqref{eq:tail} and the auxiliary
+readout decay. Thus Gronwall and \eqref{eq:atten} give
+$\sqrt E\le C\delta^2+o(1)$ with $C$ independent of the
+interval. At any sufficiently late fixed elapsed time $S'$,
+the remaining displacements of $U,V$ up to $C_\delta'\log r$
+are $O(\exp(-c' S'))+o(1)$ by \eqref{eq:tail} and
+\eqref{eq:bound}. The same estimate holds for the auxiliary
+tail to infinity. Taking $S'$ arbitrarily large proves
+\eqref{eq:after}, including the case $t=0$.
+
+\subsection{The change in the cost of fitting the linear signal}
+
+Let $L_0=V_0 V_0^\top$, $R_0=U_0^\top U_0$,
+$D_0=U_0^\top M_0^{-1}U_0$ and define three normalized traces
+\[
+ z_1=m^{-1}\tr L_0 D_0,\qquad
+ z_2=m^{-1}\tr L_0(I-H_0 D_0),\qquad
+ z_3=m^{-1}\tr L_0 R_0 D_0 .
+\]
+These are bounded. Also $z_1,z_2$ are bounded below by positive
+constants by the compression argument for $G^\top M^{-1}G$
+and for \eqref{eq:action}, respectively. We have
+$1/z_1-\gamma>c'>0$. Indeed at the initial matrices
+$G_0^\top M_0^{-1}G_0=z_1 I+o_{\op}(1)$ by \eqref{eq:compress},
+and $u^\top\ell_{\eqm}=a_{\eqm}^\top M_0 a_{\eqm}
+\ge\alpha|a_{\eqm}|^2+\gamma(1-o(1))|u|^2$.
+
+We check that $z_3\ge0$ despite the noncommuting matrices.
+Put $T_0=H_0^{1/2}R_0 H_0^{1/2}$,
+$F_0=T_0(\alpha I+T_0)^{-1}$ and $Q=\beta H_0^{-1}$.
+Then $D_0=H_0^{-1/2} F_0 H_0^{-1/2}$ and
+\[
+     m\beta\gamma z_3=\tr(T_0 Q F_0)-\tr(Q T_0 Q F_0).
+\]
+In a common eigenbasis for $T_0,F_0$, with eigenvalues
+$t_i,f_i$, the second trace is $\sum_{ij}Q_{ij}^2 t_i f_j$.
+Since the two eigenvalue lists are ordered alike, symmetrizing
+bounds this sum above by $\sum_i(Q^2)_{ii}t_i f_i$.
+Use $0\preceq Q\preceq I$ to compare with the first trace.
+
+At the unperturbed point $(U_c,V_c,P_0)$ of \eqref{eq:after},
+\[
+       G^\top M^{-1}G=z_1 I+o_{\op}(1),
+       \qquad \ell_{\eqm}=u/z_1+o(1).
+\]
+Indeed \eqref{eq:compress} still applies and replacing $U_0,V_0$
+by $U_c,V_c$ in any of the three normalized traces costs
+$o(1)$ by the bounded Frobenius changes and Cauchy--Schwarz.
+This is equally true in the smaller-step run.
+The derivative of $\mathcal C$ in the last perturbation
+direction of \eqref{eq:after}, before multiplication by $t$,
+is
+\begin{align*}
+  & (a_{\eqm}^\top d_*)\, b_*^\top(B\ell_{\eqm}-H w_{\eqm})
+     +(w_{\eqm}^\top j_*) (P_0v)^\top
+                    (P_0\ell_{\eqm}-\gamma V_c^\top w_{\eqm})\\
+  &\qquad =
+       \frac{(v^\top u)^2}{z_1}
+          \left[z_2+(z_1+z_3)(1/z_1-\gamma)\right]+o(1).
+\end{align*}
+For this identity use the negative gradients
+\eqref{eq:vel}. In the first product $a_{\eqm}^\top d_*
+=u^\top v+o(1)$ since $(U_c V_c-U_0V_0)P_0=o_{\op}(1)$
+by compression of the squared difference. The second factor
+is $z_2 v^\top\ell_{\eqm}+o(1)$ by compressing
+$V_0^\top (I-H U_c^\top M^{-1} U_c)V_c$.
+Likewise $w_{\eqm}^\top j_*=(z_1+z_3)v^\top\ell_{\eqm}+o(1)$
+by compressing $V_0^\top(I+R_0) U_c^\top M^{-1} U_c V_c$.
+Finally $B^\top w_{\eqm}=u$. This verifies all factors.
+The derivative is bounded below by a positive constant:
+by \eqref{eq:init} and the conditional normal law used there,
+$(v^\top u)^2=|u|^4/(1+|u|^2)+o(1)$.
+
+Thus Taylor expansion and \eqref{eq:after} put the two costs
+at elapsed time $C_\delta'\log r$ apart by a positive constant
+times $\delta$, up to $O(\delta^2)+o(1)$, with larger cost
+in the unstable run. The remaining changes in either cost
+through elapsed time $hr^2$ are $O(h)$ by \eqref{eq:vel}.
+Take $h$ sufficiently small relative to $\delta$ and apply
+\eqref{eq:risk} in each run to prove item 2.
+\hfill$\square$

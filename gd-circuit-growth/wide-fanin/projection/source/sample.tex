@@ -1,0 +1,103 @@
+\section{Comparison on the sample}
+
+We finish the proof of Theorem~\ref{th:local}. Condition on
+the initialization and work at the polynomial list of states.
+For a parameter direction $v=(M_1,\ldots,M_H,b)$ put
+\[
+ B_v(x)^2=|v|^2+\sum_j|M_j h_{j-1}(x)|^2+|b^\top h_H(x)|^2
+\]
+using the reference features. This is a quadratic form in $v$,
+with $B_v\le P\sqrt m |v|$ and $\|B_v\|_k\le P|v|$ at fixed
+moments. Write $e=F(\theta_*)-Y$. With high probability all
+sampled $|e|$ are bounded by $P$ by the sub-Gaussian bound.
+
+At a single input the first three output derivatives in
+directions $v_1,\ldots,v_j$ are bounded by
+$P\prod_i B_{v_i}$ at the reference state. This follows by
+the chain rule as before. The single-input loss Hessian $K_x$
+therefore satisfies
+\[
+      -S_x\preceq K_x\preceq S_x,\qquad
+            v^\top S_xv=P(1+|e|)B_v^2 .
+\]
+After truncating $|e|$ at a sufficiently large $P$, the norm
+of $S_x$ is at most $Pm$ and that of its expectation is
+at most $P$. Since $K_x^2\preceq\|S_x\| S_x$ by conjugation,
+matrix Bernstein gives small operator error of the empirical
+Hessian at every reference state. Truncation changes the
+expectation negligibly by the tail bound and the pointwise
+polynomial estimates. Likewise the single-input gradient has
+length at most $P\sqrt m$ after truncation. Vector concentration
+(for example bounded differences on the length of the centered
+sum, whose second moment is at most $Pnm$) gives small
+Euclidean error. In both estimates the error is at most
+$P(\sqrt{m/n}+m/n)$ and the failure probability can be any
+fixed inverse polynomial. Recall $n\ge d^{1+\eps}$.
+
+Choose $c>0$ smaller than the finitely many resulting error
+exponents after allowing for $P$. Fix a sufficiently small
+$\chi<\min(c/4,\eps/10)$. Simultaneously over the reference
+list, all directions and all subsets $I$ of at most
+$n d^{-\chi}$ examples, we have
+\begin{equation}\label{eq:subset}
+ \Emp B_v^2\le P|v|^2,\qquad
+ \Emp\mathbf1_I B_v^2\le P d^{-\chi/2}|v|^2.
+\end{equation}
+Indeed for each hidden or input feature, take a $1/4$-net
+of the unit sphere, of cardinality $\exp(O(m))$. The sum
+of squared projections on a fixed subset of size $j$ is at
+most $P(j+m+n d^{-\chi}\log d)$ simultaneously, by the
+sub-Gaussian exponential moment and a union bound over the
+net and $\exp(O(n d^{-\chi}\log d))$ subsets. For the full
+sample the bound is $Pn$. Extend the quadratic estimates
+from the net and sum over the rows.
+
+For $|\Delta|\le d^{-2\chi}$, at most $n d^{-\chi}$
+examples have $B_\Delta>d^\chi|\Delta|$, taking the radius
+exponent small. On the other examples the whole segment to
+$\theta_*+\Delta$ has first, second and third output derivatives
+in combinations of directions $\Delta,v$ bounded as above,
+up to $P$. Indeed the feature changes are at most $P B_\Delta$
+by the forward recursion, so replacing the features in
+$B_v$ costs at most $P|v| B_\Delta\le P B_v$ there.
+Taylor expansion of the directional loss derivative along
+$v$ therefore has remainder at most
+$P(1+|e|) B_v B_\Delta^2$, with empirical mean at most
+$P d^{-\chi}|v||\Delta|$.
+
+On the exceptional examples, the output change is still at
+most $P B_\Delta$. The derivative in direction $v$ at the
+new state has size at most $P(B_v+|v|B_\Delta)$, and its
+change is at most $P B_\Delta B_v$. For the change, subtract
+the two derivative recursions, applying mask differences to
+the \emph{old} derivatives and propagating differences through
+the new bounded matrices. Thus the change of the directional
+loss derivative, as well as its subtracted linear part, is
+bounded by
+\[
+       P(1+|e|)(B_\Delta B_v+|v|B_\Delta^2).
+\]
+The exceptional contribution is at most
+$P d^{-\chi/2}|v||\Delta|$ by \eqref{eq:subset}. Taking a
+supremum over unit $v$ proves the claimed vector remainder
+with some $\nu>0$ after decreasing the radius exponent and
+using the Hessian comparison at the reference state.
+\hfill$\square$
+
+\section{Scope}
+
+The comparison does not require the initialized input rows to
+be orthogonal, or even linearly independent. Its width restriction
+comes from controlling several small errors simultaneously with
+polynomially growing factors. In particular the squared
+off-diagonal residual estimate uses $m^2/d^3$. This argument
+does not identify the optimal width range.
+
+The reduction describes a window of training. Its stability
+condition must be verified for the chosen matrix trajectory.
+It does not exclude the eventual discovery of nonlinear
+features correlated with the target. Within its window,
+\eqref{eq:matrix} gives a lower bound $1-|u|^2-o(1)$ on
+test mean squared error. Achieving that lower bound requires
+both accurate linear prediction and suppression of the
+nonlinear residuals left over from initialization.

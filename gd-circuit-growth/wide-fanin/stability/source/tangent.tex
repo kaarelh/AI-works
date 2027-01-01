@@ -1,0 +1,52 @@
+\paragraph{Training the affine model on the same sample.}
+Let $\mathsf A$ be the derivative at initialization as a map
+from parameter space to $L^2(X)$. The derivative comparison of
+\cite{projection} applied to the barred recursion gives
+\[
+          \mathsf A=c r\mathsf X J+O_{\op}(1),\qquad
+                   \mathsf X u=u^\top X
+\]
+at initialization, since the residual terms have bounded
+derivatives in this norm. Let $D$ be the Gram operator of
+this derivative on the training sample and $g$ the initial
+empirical gradient. The same argument below applies to
+population training with $D=\mathsf A^*\mathsf A$ and the
+population gradient instead.
+With probability tending to one we have
+\begin{equation}\label{eq:aff}
+ \eta D=(2+\delta) S+o_{\op}(1),\qquad
+     g=c^2r^2J^\top z_0+O(1),\qquad S=J^\top K^{-1}J .
+\end{equation}
+For the Gram estimate in population, $\mathsf X$ is an
+isometry and $K=3I+o_{\op}(1)$ by \eqref{eq:init}.
+In the empirical case the Gram differs from the population
+Gram by $o_{\op}(1)$ by the sample concentration argument of
+\cite{projection}. Explicitly, the row at each input has
+squared norm at most $P m$ where $P$ is bounded by a fixed
+polynomial in $r$ and $\log d$. This follows from the chain
+rule and the initial weight norm bounds. The expected outer
+product has norm $O(r^2)$, so matrix Bernstein gives error
+$O(\sqrt{P m r^2\log m/n}+P m\log m/n)=o(1)$ by taking $b$
+small enough. The gradient formula follows from
+\eqref{eq:objective} and the local comparison theorem.
+
+Let $S_*$ project onto the spectral subspace of $\eta D$
+above $2+\delta/2$. Then $\|S_*-S\|=o(1)$ by the spectral
+gap, or by polynomial approximation of a continuous cutoff
+between the two clusters. The eigenvalues on the remaining
+subspace lie in $[0,o(1)]$. Thus $|S_*g|\asymp r$ by
+\eqref{eq:init} and \eqref{eq:aff}, and
+$\|\mathsf A u\|_2\gtrsim r|u|$ on the range of $S_*$.
+The parameter displacement in the affine model is
+\[
+             v_s=-\eta\sum_{j=0}^{s-1}(I-\eta D)^j g .
+\]
+Summing the geometric series on each eigenspace gives
+\[
+   |S_*v_s|\gtrsim r^{-1}\big((1+\delta/2)^s-1\big),
+   \qquad |(I-S_*)v_s|\le Cs/r .
+\]
+Since $\|\mathsf A\|=O(r)$, the population RMS of
+$\mathsf A v_s$ diverges for every $s\to\infty$. The initial
+residual is bounded in population RMS, proving the last claim of
+Theorem~\ref{th:pulse}.

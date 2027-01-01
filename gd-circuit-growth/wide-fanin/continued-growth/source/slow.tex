@@ -1,0 +1,195 @@
+\section{Why the other input directions have little effect}
+\label{sec:slow}
+
+We compare the actual matrix flow to \eqref{eq:unitflow}.
+After the burn-in use
+\[
+ t=(\tau-\tau_0)/M,\qquad
+ A=\sqrt M C a,\quad R_2^a=U^\top A,\quad R_1^a=V^\top R_2^a,
+ \quad q=M(S^\top A-u).
+\]
+Use the following notation for the scaled objective and its
+readout gradient:
+\[
+ L_*=M\ell=M|S^\top A-u|^2+A^\top K A,\quad
+ h=K A+S q,\quad
+ Y_1^a=-P q-\alpha_1 R_1^a,\quad Y_2^a=VY_1^a-\alpha_2R_2^a .
+\]
+In particular $Y_i^a=-\sqrt M g_i$ for $i=1,2$. Direct
+rescaling gives
+\begin{align}
+ P_t&=-R_1^a q^\top/M,\quad A_t=-MC^2 h,\quad
+ V_t=R_2^a(Y_1^a)^\top,\quad U_t=A(Y_2^a)^\top,\label{eq:actual}\\
+ -\tfrac12(L_*)_t
+   &=M\|P_t\|_\Fr^2+MC^2|h|^2+\|V_t\|_\Fr^2+\|U_t\|_\Fr^2.
+                                                         \label{eq:diss}
+\end{align}
+Here $C=C_3$. In particular on $[0,T_*]$, $T_*=M^\kappa$,
+\begin{equation}\label{eq:fast2}
+  \sup_t\|P-P^0\|_\Fr\le M^{-b}+C_*\sqrt{T_*/M},
+  \qquad\int_0^{T_*}|h|^2\,\dd t\le C_*/M .
+\end{equation}
+
+Take the unit problem with
+\[
+       p=P^0 e/|P^0 e|,\qquad (V(0),U(0))=(V_\infty,U_\infty)
+\]
+and denote its matrices by $(V^*,U^*)$ at $s=\mu^2t$. Its
+other variables use the notation of Section~\ref{sec:unit}.
+The initial conditions hold by Lemma~\ref{lem:burn} and its
+proof. In what follows $\mathcal P=C_*(1+T_*)^{C_*}$ may
+increase by fixed powers, independently of $\kappa$. We
+eventually choose $\kappa$ small compared with all these
+powers. The extra $\tau_0$ in the current clock changes $s$
+from that in Theorem~\ref{th:growth} by $O((\log M)/M)$.
+
+\subsection{Uniform conditioning and optimal readout}
+
+The unit path depends only on the upper initialization and
+$P^0 e$. In an orthonormal basis beginning with $e$, the
+remaining columns $P_\perp^0$ are independent of this path.
+With high probability, uniformly for $0\le t\le T_*$,
+\begin{enumerate}
+ \item $V^*P_\perp^0$ and $U^*V^*P_\perp^0$ are approximate
+ isometries with errors at most $\mathcal P M^{-1/4}$.
+ \item Their inner products with the corresponding signal
+ columns have vector norms at most $\mathcal P M^{-1/4}$.
+ Also $|(P_\perp^0)^\top R_1|\le\mathcal P M^{-1/4}$.
+\end{enumerate}
+For the first assertion use the initial Gaussian isometries,
+then the conditional expectation estimate for multiplying a
+matrix by $P_\perp^0$ in the proof of Lemma~\ref{lem:burn}.
+The differences from initialization have Frobenius norm and
+path length at most $\mathcal P$ by the auxiliary and unit
+flow bounds. For the second use the same estimate for vectors.
+All required vectors have length and integrated speed at most
+$\mathcal P$ by the unit formulas. In particular the minimizer
+is $K^{-1}U^*V^*p$ divided by its inner product with $U^*V^*p$,
+where $K$ is evaluated at the unit matrices and the denominator
+is $1/\Phi\ge c_*$. The estimates follow by Markov. Also
+$|P^0e|=1+O(M^{-1/4})$ by Gaussian length concentration.
+
+It follows that $U^*V^*P^0$ has least singular value bounded
+below by a positive constant, since its signal column has
+length at least $c_*$. This persists on a neighborhood of
+radius $1/\mathcal P$ in $(P,V,U)$, reducing the radius by
+a constant factor as necessary. On this neighborhood define
+\begin{align}
+ \widehat q&=-(S^\top K^{-1} S+M^{-1} I)^{-1}u,\qquad
+ \widehat A=-K^{-1} S\widehat q,\nonumber\\
+ \Psi(P,V,U)&=\tfrac12\min_A L_*=-u^\top\widehat q/2 .\label{eq:profile}
+\end{align}
+These are the optimal residual multiplier, scaled readout and
+half loss. All norms and derivatives through order three in
+the scaled coordinates are at most $\mathcal P$ by
+differentiating the inverses. Equivalently, the linear system
+\[
+ KA+S q=h,\qquad S^\top A-q/M=u
+\]
+has inverse norm at most $\mathcal P$, by elimination. Hence
+\begin{equation}\label{eq:hbound}
+     |A-\widehat A|+|q-\widehat q|\le\mathcal P|h|.
+\end{equation}
+At $(P^0,V^*,U^*)$ the pair $(\mu Z,-\mu\Phi e)$ satisfies
+this system with $h=0$ up to errors $\mathcal P M^{-1/4}$
+in both equations by the two assertions and the unit constraint.
+Thus the optimal pair is within this distance. In particular
+\begin{equation}\label{eq:prapprox}
+  2\Psi(P^0,V^*,U^*)=\mu^2\Phi+O(\mathcal P M^{-1/4}).
+\end{equation}
+This calculation is uniform even for vanishing $\mu$.
+
+\subsection{Stability after minimizing over the readout}
+
+Write $N=(V,U)$, $N^*=(V^*,U^*)$ with Euclidean distance.
+The velocity $-\nabla_N\Psi$ is given by the last two
+equations of \eqref{eq:actual} with the optimal pair.
+Consequently
+\[
+  |N_t^*+\nabla_N\Psi(P^0,N^*)|\le\mathcal P M^{-1/4},
+       \qquad |N_t+\nabla_N\Psi(P,N)|\le\mathcal P|h| .
+\]
+For the second bound use \eqref{eq:hbound} and that
+$|A|$ is bounded by \eqref{eq:diss}. In the first, the
+product of two factors of $\mu$ gives the clock $\mu^2t$.
+
+The Hessian in $N$ of $\Psi$ is bounded below by
+$-C_*(|\widehat Y_1^a|^2+|\widehat Y_2^a|^2)I$, where hats
+use the minimizing pair. Indeed differentiate along a straight
+line in $N$ with the minimizing readout. Terms involving its
+second derivative vanish by stationarity, and the same
+completion of squares as in \eqref{eq:neg} applies to
+$L_*/2$, with $P$ fixed. At $(P^0,N^*)$ the negative
+curvature is therefore at most
+\[
+       C_*\mu^2(|Y_1|^2+|Y_2|^2)+\mathcal P M^{-1/4}.
+\]
+Its integral is at most $C_*\log(2+T_*)+o(1)$ by
+\eqref{eq:stability}, including the case $\mu=0$.
+
+Take $b_0=\min(b,1/4)$. Until $|N-N^*|=M^{-b_0/2}$, the
+segment lies in the stated neighborhood, and the lower
+Hessian bound changes by at most $\mathcal P M^{-b_0/2}$
+by the third derivative bound. For sufficiently small $\kappa$
+its integral cost is $o(1)$. Applying the distance inequality
+for the two flows, with the change of $P$ treated by
+\eqref{eq:fast2} and Lipschitz continuity, gives
+\[
+  \sup |N-N^*|\le
+  \mathcal P\left(M^{-b_0}+\int_0^{T_*}|h|\,\dd t+
+                                      \sqrt{T_*/M}\right)
+         \le \mathcal P M^{-b_0}.
+\]
+Here the exponential of the integrated negative curvature is
+already included in $\mathcal P$. This closes the continuation
+argument for sufficiently small $\kappa$.
+
+\paragraph{Consequences for the matrix flow.}
+By \eqref{eq:hbound}, the preceding comparison and
+\eqref{eq:fast2}, the difference of $Y_i^a$ and $\mu Y_i$
+has squared integral $o(1)$, and $\int_0^{T_*}|q|^2/M=o(1)$.
+Thus after changing clocks, the integral in \eqref{eq:neg}
+through the whole window is $O(\log M)$. The displacement
+bound needed for the network comparison follows already from
+energy dissipation and Cauchy--Schwarz.
+
+For $1\le t\le T_*$ we have, uniformly,
+\begin{equation}\label{eq:lateerror}
+          L_*(t)=\mu^2\Phi(\mu^2 t)+O(\mathcal P M^{-b_0}).
+\end{equation}
+Indeed $2\Psi$ has this approximation by \eqref{eq:prapprox}
+and the distance bound. The excess $L_*-2\Psi$ equals
+$(A-\widehat A)^\top h$, bounded by $\mathcal P |h|^2$.
+On $[t-M^{-1/2},t]$ it is therefore at most
+$\mathcal P M^{-1/2}$ at some point. Use monotonicity of
+$L_*$ and the bounded speed of $\Phi$ up to $\mathcal P$.
+We choose $\kappa$ sufficiently small throughout so that
+the error $\mathcal P M^{-b_0}$ is $o(M^{-2\kappa})$.
+Only finitely many fixed powers are involved.
+
+\paragraph{Pointwise velocities.}
+In fact for $t\ge1$ one has
+\[
+    |h|\le \mathcal P/M,\qquad
+    |N_t-N_t^*|\le \mathcal P M^{-b_0}.
+\]
+Indeed, put $D_A=A-\widehat A$. Then
+\[
+ (D_A)_t=-MC^2(K+MSS^\top)D_A-\widehat A_t,
+ \qquad |\widehat A_t|\le\mathcal P(1+|h|),
+\]
+using \eqref{eq:actual}, \eqref{eq:hbound} and the profile
+bounds. Integrating the norm inequality against the exponential
+kernel of decay rate $c_* M$, using Cauchy--Schwarz and
+\eqref{eq:fast2} on the term with $|h|$, gives
+$|D_A|\le\mathcal P/M$ from $t=1/2$ on. Hence
+$|q-\widehat q|=M|S^\top D_A|\le\mathcal P$, bounding the
+matrix velocities and $|\widehat q_t|$ by $\mathcal P$.
+Differentiating the residual now gives
+\[
+ (q-\widehat q)_t=-M^2 C^2 S^\top S(q-\widehat q)+O(\mathcal P M)
+\]
+since $h=K D_A+S(q-\widehat q)$. Use the least singular value
+bound to obtain $|q-\widehat q|\le\mathcal P/M$ for $t\ge1$.
+This proves the first claim and the profile comparison gives
+the second.

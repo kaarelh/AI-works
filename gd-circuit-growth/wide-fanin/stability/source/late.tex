@@ -1,0 +1,146 @@
+\section{Continuing adaptation of the two upper matrices}
+\label{sec:late}
+
+We now identify the velocity on the time scale $s\asymp r^4$.
+Use rescaled variables
+\[
+      a_* =r a,\qquad w_*=U^\top a_*,\qquad
+      \ell=-\kappa r z/\eta,\qquad \omega=\eta/r^2 .
+\]
+By \eqref{eq:tail}, they are bounded for $s\eta\ge C\log r$.
+The exact steps are
+\begin{align}
+ \Delta a_*&=\eta(G\ell-Ma_*),\notag\\
+ \Delta U&=\omega a_*(B\ell-Hw_*)^\top,\qquad
+ \Delta V=\omega w_*(P\ell-\gamma V^\top w_*)^\top,\notag\\
+ \Delta P&=(\omega/r^2)(V^\top w_*)\ell^\top .
+                                                    \label{eq:rescale}
+\end{align}
+For given $U,V,P$, define the equilibrium values
+\begin{equation}\label{eq:opt}
+       \ell_{\eqm}=(G^\top M^{-1}G)^{-1}p/c,\qquad
+       a_{\eqm}=M^{-1}G\ell_{\eqm},\qquad
+       w_{\eqm}=U^\top a_{\eqm}.
+\end{equation}
+These are smooth with uniformly bounded derivatives on our
+neighborhood since $M\succeq\alpha I$ and $G^\top G$ has a
+uniform positive lower bound. The vector $a_{\eqm}$ minimizes
+$a_*^\top M a_*/2$ subject to $G^\top a_*=p/c$.
+
+\begin{lemma}[Following the constrained minimum]\label{lem:track}
+For a sufficiently large fixed $C$, uniformly on
+$C\log r\le s\eta\le T\eta$,
+\[
+      |\ell-\ell_{\eqm}|+|a_*-a_{\eqm}|=O(\eta).
+\]
+\end{lemma}
+\begin{proof}
+Use the bounded rescaled variables starting at an earlier
+sufficiently large multiple of $\log r$. Since
+$\Delta G=O(\omega)$ and $r z=G^\top a_*-p/c$,
+\[
+  \ell^+=(I-\kappa G^\top G)\ell+\kappa G^\top M a_*+O(\eta)
+\]
+by \eqref{eq:rescale}, using $\omega/\eta=1/r^2=O(\eta)$.
+The coefficient matrix has norm below $q<1$. The instantaneous
+fixed point $(G^\top G)^{-1}G^\top M a_*$ changes by
+$O(\eta)$ per step, so $\ell$ is within $O(\eta)$ of it
+after $O(\log r)$ steps.
+Let $Q_G$ be projection onto the orthogonal complement of
+the column space of $G$. Then
+\[
+           \Delta a_*=-\eta Q_G M a_*+O(\eta^2),\qquad
+          |(I-Q_G)(a_*-a_{\eqm})|=O(\eta).
+\]
+The second bound is the constraint $|rz|=O(\eta)$.
+Also $Q_G M a_{\eqm}=0$, and $Q_G,a_{\eqm}$ change by
+$O(\omega)=O(\eta^2)$ per step. Thus the projected difference
+contracts by factor at most $1-\alpha\eta$ up to additive
+error $O(\eta^2)$, using $Q_G M Q_G$ on the projected space.
+After $O(\log r/\eta)$ steps we have the desired bounds.
+\end{proof}
+
+It follows that the matrix test error $2\mathcal L$ satisfies
+\begin{equation}\label{eq:risk}
+       2\mathcal L=1-|p|^2+\frac{p^\top\ell_{\eqm}}{c r^2}
+                                           +O(r^{-4})
+\end{equation}
+throughout this range. The correction is of order $|p|^2/r^2$
+when it dominates the error term. The velocities are
+\begin{align}
+   \Delta U/\omega&=\mathcal U+O_{\Fr}(\eta),&
+   \mathcal U&=a_{\eqm}(B\ell_{\eqm}-H w_{\eqm})^\top,\notag\\
+   \Delta V/\omega&=\mathcal V+O_{\Fr}(\eta),&
+   \mathcal V&=w_{\eqm}(P\ell_{\eqm}-\gamma V^\top w_{\eqm})^\top .
+                                                \label{eq:vel}
+\end{align}
+Equivalently $\mathcal U,\mathcal V$ are the negative partial
+gradients of the constrained minimum value
+$p^\top\ell_{\eqm}/(2c)$ in the two matrices. Indeed differentiate
+$a_{\eqm}^\top M a_{\eqm}/2$ and use
+$M a_{\eqm}=G\ell_{\eqm}$ and
+$G^\top\dd a_{\eqm}=-(\dd G)^\top a_{\eqm}$.
+Thus the fitted network is still reducing the first correction
+in \eqref{eq:risk}.
+
+\subsection{The velocities act on features used by the network}
+
+Both velocities have rank at most one, and
+\[
+ \ip{\mathcal U}{U}_{\Fr}=\alpha |a_{\eqm}|^2,\qquad
+ \ip{\mathcal V}{V}_{\Fr}=\alpha |a_{\eqm}|^2+\beta |w_{\eqm}|^2.
+\]
+They follow by taking the indicated pairings and using
+$G^\top a_{\eqm}=p/c$. Consequently both operator norms
+are comparable to $|p|^2$. We need the stronger estimates
+\begin{equation}\label{eq:action}
+         \|\mathcal U B\|\gtrsim |p|^2,\qquad
+                        \|\mathcal V P\|\gtrsim |p|^2 .
+\end{equation}
+
+For the second estimate, $|w_{\eqm}|\gtrsim |p|$ by
+$B^\top w_{\eqm}=p/c$. We have $P^\top P=I+o_{\op}(1)$ by
+\eqref{eq:require} and initialization. The inner product
+of $P\ell_{\eqm}-\gamma V^\top w_{\eqm}$ with $Pp/c$ equals
+\[
+ \alpha |a_{\eqm}|^2+\beta|w_{\eqm}|^2+
+  \gamma\big(|V^\top w_{\eqm}|^2-|p/c|^2\big)+o(|p|^2).
+\]
+The potentially negative parenthesis is at least $-o(|p|^2)$
+since $P^\top V^\top w_{\eqm}=p/c$. This proves the claim.
+
+For the first estimate write
+\[
+    B\ell_{\eqm}-H w_{\eqm}=N B\ell_{\eqm},\qquad
+ N=I-H U^\top M^{-1}U=\alpha(\alpha I+ H U^\top U)^{-1}.
+\]
+It suffices to bound $B^\top N B$ below in least singular
+value. At the auxiliary state $\widetilde\theta(S)$ in
+Section~\ref{sec:slow}, $U,V$ are independent of $P_0$.
+By \eqref{eq:compress}, $B^\top N B$ at that state is
+within $o_{\op}(1)$ of $I$ times
+\[
+ \frac{\tr(V^\top N V)}m
+ =\frac{\alpha}m\tr\left[V V^\top
+              (\alpha I+ H^{1/2}U^\top U H^{1/2})^{-1}\right].
+\]
+Here $H$ commutes with $VV^\top$. The expression is bounded
+below by an absolute positive constant since $\|U\|,\|V\|$
+are bounded and $\|V\|_{\Fr}^2/m\to1$. The latter follows
+from bounded Frobenius displacement along the auxiliary
+flow. The map $B^\top N B$ is Lipschitz in our bounded
+neighborhood. The radius chosen in Section~\ref{sec:slow}
+can be made sufficiently small that the required lower bound
+persists. This proves \eqref{eq:action}.
+
+For endpoint changes starting at $s_2=\lceil T/2\rceil$,
+the same estimates hold with $\Delta U/\omega,\Delta V/\omega$
+replaced by $(U_T-U_{s_2})/((T-s_2)\omega)$ and
+$(V_T-V_{s_2})/((T-s_2)\omega)$ and with $B,P$ evaluated
+at $s_2$. In detail, by smoothness and homogeneity in $p$
+the velocities in \eqref{eq:vel} vary by at most
+$C h|p|^2$ over the interval since the states move by at
+most $C h$. Taking $h$ sufficiently small and using
+\eqref{eq:vel} proves the lower bounds for $|p|\ge p_0$.
+For $p=0$ both limiting velocities vanish. The upper bounds
+follow directly from \eqref{eq:vel}.

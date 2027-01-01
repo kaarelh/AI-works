@@ -1,0 +1,252 @@
+\section{Why the excursion restores stability}\label{sec:pulse}
+
+We work in the limiting calculation of Lemma~\ref{lem:entry}.
+In particular scalar inner products use the limits there. Put
+\[
+ L=2D+A^2,\qquad e=\kappa L-2,\qquad
+ E=(U b_1)^\top U U^\top a,\qquad
+ F_5=a^\top(U U^\top)^2 U b_1 .
+\]
+The variable $e$ here measures the excess over the stability
+threshold in direction $v$. At $j=-\infty$ we have $A=D=1$,
+$Q=2$ and $e=\delta$.
+
+\begin{lemma}[The curvature after recovery]\label{lem:pulse}
+For sufficiently small fixed $\delta>0$, the limiting trajectory
+has total squared amplitude
+$\sum_{j\in\mathbb Z} x_j^2=9\delta/16+O(\delta^2)$.
+Its largest squared amplitude is
+$9\delta^2/32+O(\delta^3)$. The states have limits at
+positive infinity, with
+\begin{align}
+ A_\infty&=1-\delta/2+O(\delta^2),&
+ e_\infty&=-\delta-\tfrac{19}{36}\delta^2+O(\delta^3),\notag\\
+       \kappa(1+D_\infty+A_\infty)
+          &=2-\tfrac{25}{72}\delta^2+O(\delta^3).
+                                                    \label{eq:gap}
+\end{align}
+The displacement of the parameters from initialization at any
+time is $O(\delta)$ in norm.
+\end{lemma}
+
+\begin{proof}
+The following computations involve scalar moments and norms
+of sums of parameter increments. They may equivalently be done
+on any fixed finite interval in Lemma~\ref{lem:entry}, taking
+limits in $d$ first. Norm bounds for summed parameter increments
+apply to the full $V$ as well, since its limiting change per step
+is $-\kappa x (U^\top a)(P_0v)^\top$.
+
+Write $\Delta$ for the change in one step and let
+$\mathsf g=(U b_1,a b_1^\top,U^\top a)$, the gradient of
+$x$ with respect to $(a,U,b_1)$. Then $\|\mathsf g\|^2=L$.
+The exact formulas include
+\begin{align}
+ x^+&=-(1+e)x+\kappa^2(2A x+E)x^2-\kappa^3 x^5,\label{eq:x}\\
+ \Delta A&=(-2\kappa+\kappa^2D)x^2,\notag\\
+ \Delta D&=-2\kappa x(E+A x)
+                +\kappa^2x^2(Q+2AD+A^3)+O(x^4).
+                                                \label{eq:diffD}
+\end{align}
+For instance $(U b_1)^+=U b_1-\kappa x(UU^\top a+A a)
++\kappa^2 x^3 a$.
+
+We first work up to a bound $\sum x^2\le 2\delta$ on the
+cumulative squares and $|x|\le2\delta$ on the amplitudes,
+in a small fixed neighborhood of initialization. All estimates
+are uniform on such initial segments. A useful way to sum
+increments is to use $\Delta x=-\kappa L x+O(x^2)$ with
+$L$ bounded below. For any bounded smooth scalar or vector
+function $Y$ of the state with bounded derivatives, summation
+by parts gives
+\begin{equation}\label{eq:cancel}
+                 \left|\sum x Y\right|
+                      \le C(\sup|x|+\sum x^2).
+\end{equation}
+Indeed replace the summand by $-\Delta x\,Y/(\kappa L)$
+up to $O(x^2)$, and use that $Y/L$ changes by $O(|x|)$.
+The boundary at $-\infty$ vanishes. Applying this to
+$\mathsf g$ and to the change in $V$ gives displacement
+$O(\delta)$ and justifies the neighborhood condition by
+continuation. In particular odd moments such as $x,E,F_5$
+are $O(\delta)$.
+
+\paragraph{Following the higher moments.}
+Set
+\[
+          J_1=(2Q+2AD)/L,\qquad \zeta=E-J_1 x .
+\]
+Then
+\begin{equation}\label{eq:zeta}
+ \begin{aligned}
+ |\Delta\zeta|&\le C\delta x^2,\quad |\zeta|\le C\delta^2,\\
+ F_5&=5x+O(\delta|x|)+\zeta_5,\quad
+              |\Delta\zeta_5|\le C\delta x^2,\quad
+              |\zeta_5|\le C\delta^2 .
+ \end{aligned}
+\end{equation}
+Here are details. The directional derivatives along $\mathsf g$
+of $E$ and $x$ are $2Q+2AD+x^2$ and $L$. The second directional
+derivative of $E$ with the direction held fixed is $O(\delta)$.
+It vanishes at initialization by the orthogonality in
+Lemma~\ref{lem:entry}, as do the first directional derivatives
+of the even moments $A,D,Q$. One way to check these vanishings
+is to start with two orthogonal chains, from $a$ and $b_1$.
+The perturbations to $a,b_1$ point into the other chain, and
+the perturbation to $U$ exchanges chains or vanishes.
+An odd moment joins the two chains, an even one joins a chain
+to itself. Thus $|\Delta J_1|\le C\delta |x|$. Taylor expansion
+and \eqref{eq:x} now give the first two claims. For $F_5$ let
+$J_5$ be its derivative along $\mathsf g$ divided by $L$,
+and set $\zeta_5=F_5-J_5x$. At initialization that derivative
+is $5+5+2+1+2=15$, by differentiating the two end vectors
+and the three factors $U$ in the product. Differentiating
+the two factors $U^\top$ gives zero there. These values use
+the moments in \eqref{eq:moms}. The same parity argument
+gives $|\Delta J_5|\le C\delta |x|$ and the same Taylor
+estimate applies. This proves \eqref{eq:zeta}.
+
+We record two sharper forms of \eqref{eq:cancel}. For
+$Y=\zeta$ or $\zeta_5$,
+\begin{equation}\label{eq:sums}
+            \sum xY=O(\delta^3),\qquad
+            \sum e xY=O(\delta^4).
+\end{equation}
+Indeed $|Y|=O(\delta^2)$, $|e|=O(\delta)$ and
+$|\Delta e|=O(\delta |x|)$ by \eqref{eq:diffD}.
+Use summation by parts as before with \eqref{eq:zeta}.
+For the second estimate, for example, the boundary term is
+$O(\delta^4)$ and
+$|\Delta(eY/L)|\le C(\delta^3|x|+\delta^2 x^2)$.
+
+\paragraph{Curvature to first and second order.}
+Let $S=\sum_{i<j}x_i^2$ at time $j$. Then
+\begin{equation}\label{eq:even}
+  A=1-\tfrac89 S+O(\delta^2),\quad
+  D=1-\tfrac{16}9 S+O(\delta^2),\quad
+  Q=2-\tfrac{40}9 S+O(\delta^2).
+\end{equation}
+The first two follow from \eqref{eq:diffD} and
+$E=(2+O(\delta))x+\zeta$, using \eqref{eq:sums}.
+For the last one set $k=U^\top U b_1$. Expanding
+$(U U^\top a)^+$ gives
+\[
+ U U^\top a-\kappa x(U k+A U b_1+x a)
+                 +\kappa^2 x^2(x U b_1+(D+A^2)a)+O(|x|^3).
+\]
+Taking its squared norm gives
+\[
+ \Delta Q=-2\kappa x(F_5+A E+xD)+\kappa^2 x^2(14+O(\delta)).
+\]
+In this expression $14=5+4+1+4$ from
+$|U k|^2+2A Q+A^2D+2(D+A^2)D$ at initialization.
+Equations \eqref{eq:zeta}--\eqref{eq:sums} prove the last
+estimate in \eqref{eq:even}.
+
+Put $w=1-A$ temporarily. Then $D=1-2w+O(\delta^2)$,
+$Q=2-5w+O(\delta^2)$ and
+\[
+         J_1=2-\tfrac43 w+O(\delta^2),\qquad
+         6\kappa w=\delta-e+O(\delta^2).
+\]
+By \eqref{eq:diffD},
+\begin{align*}
+ \Delta L
+ &=\left[-4\kappa(J_1+2A)+
+                  2\kappa^2(Q+3AD+A^3)\right]x^2
+                     -4\kappa x\zeta+O(x^4)\\
+ &=\left[-\tfrac{16}3-\tfrac{56}9 w+O(\delta^2)\right]x^2
+                     -4\kappa x\zeta .
+\end{align*}
+The derivative of the constant term $-16\kappa+12\kappa^2$
+vanishes at $\kappa=2/3$. Define
+\[
+ a_0'=\tfrac{32}9,\qquad b_0'=\tfrac{28}{27},\qquad
+                 a_\delta'=\tfrac{16}3\kappa+b_0'\delta .
+\]
+It follows that
+\begin{align}
+ \Delta e&=(-a_\delta'+b_0'e)x^2-4\kappa^2 x\zeta+
+                                      O(\delta^2 x^2),\notag\\
+ \Delta(x^2)&=(2e+e^2)x^2-a_0'x^4+O(\delta^3 x^2)
+                                                    \label{eq:drift}
+\end{align}
+by \eqref{eq:x}. The quantity $I=e^2+a_\delta' x^2$ now
+has a useful sign of cumulative change. The fourth powers
+cancel between $(\Delta e)^2$ and $a_\delta'\Delta(x^2)$
+up to $O(\delta^3 x^2)$. The remaining mixed term
+$-8\kappa^2 e x\zeta$ sums to $O(\delta^4)$ by \eqref{eq:sums}.
+Hence
+\begin{equation}\label{eq:invariant}
+ I_j=\delta^2+(a_0'+2b_0')\sum_{i<j} e_i^2 x_i^2+O(\delta^4),
+ \qquad e_j=\delta-a_0' S+O(\delta^2).
+\end{equation}
+These estimates give $|e|\le\delta+O(\delta^2)$,
+$|x|\le\delta/\sqrt{a_0'}+O(\delta^2)$,
+$S\le 2\delta/a_0'+O(\delta^2)$. They hold also at a
+first exit by computing the sums through the preceding step.
+Thus all the initial-segment bounds hold indefinitely.
+
+\paragraph{The endpoint.}
+We have $x_j\to0$ at positive infinity and $|e_j|$ stays
+above $\delta/2$ eventually by \eqref{eq:invariant}. Its sign
+is then fixed. It must be negative since \eqref{eq:x}
+would otherwise force growth. No $x_j$ vanishes since
+$x^+/x=-1-e+O(\delta^2)$ whenever $x\ne0$ and the trajectory
+starts with nonzero amplitude at negative times. We get a
+geometric tail, hence convergence of the states. Equations
+\eqref{eq:invariant} imply $S_\infty=2\delta/a_0'+O(\delta^2)$,
+and at a crossing of $e$ through zero we have $|e|=O(\delta^2)$
+by \eqref{eq:drift}. This proves the amplitude assertions.
+Finally
+\[
+   \sum e_i^2 x_i^2
+       =\int_0^{2\delta/a_0'}(\delta-a_0' s)^2\,\dd s+
+                              O(\delta^4)
+       =\frac{2\delta^3}{3a_0'}+O(\delta^4).
+\]
+This is a Riemann sum with mesh at most $C\delta^2$.
+Taking the negative square root at the endpoint in
+\eqref{eq:invariant} gives
+$e_\infty=-\delta-(a_0'+2b_0')\delta^2/(3a_0')+O(\delta^3)$.
+Use \eqref{eq:even} and the identity
+\[
+     \kappa(1+D+A)
+          =2+\tfrac12(\delta+e)-\tfrac\kappa2(1-A)^2
+\]
+to obtain \eqref{eq:gap}.
+\end{proof}
+
+\subsection{Returning to finite dimensions}\label{sec:finite}
+
+There are fixed constants $C_\delta$ and $g_\delta>0$ such
+that at $s_{\rec}=\lceil C_\delta\log r\rceil$,
+\begin{equation}\label{eq:recover}
+ \begin{gathered}
+ |z|\le C_\delta'\eta,\qquad
+ |\theta-\theta_0|\le C\delta+o(1),\qquad
+ g_\delta I\preceq\kappa K\preceq(2-g_\delta)I ,\\
+ \kappa\|K\|=2-\tfrac{25}{72}\delta^2+O(\delta^3)+o(1).
+ \end{gathered}
+\end{equation}
+To see this, on any subsequence as in Lemma~\ref{lem:entry},
+take a sufficiently late fixed $j$ that $|x_j|$ is arbitrarily
+small and the spectrum is close to its limiting interval.
+For all sufficiently large $d$, the actual matrix iteration at
+$s_0+j$ is therefore in a region with
+$\|I-\kappa K\|\le 1-2g_\delta$, with $g_\delta$ a sufficiently
+small constant times $\delta^2$. By \eqref{eq:bound} the residual
+then contracts with factor at most $1-g_\delta$, up to an additive
+$C\eta$, while $\|I-\kappa K\|\le1-3g_\delta/2$ and $|z|$
+is small enough. The displacement up to $s_{\rec}$ is bounded
+by $C_\delta'(|z_{s_0+j}|+\eta\log r)$ by summing the geometric
+series, so the conditions persist. Choose $C_\delta$ large
+enough for $|z|=O_\delta(\eta)$ at recovery. Taking the fixed
+$j$ arbitrarily late proves \eqref{eq:recover} on every such
+subsequence. The peak estimate in Lemma~\ref{lem:pulse} is
+attained at bounded shifted time, uniformly for fixed $\delta$.
+Otherwise one could take a subsequence violating it on
+arbitrarily large fixed windows, contrary to the crossing of
+$e$ through zero in the limit. Through recovery the states stay
+bounded and the product in \eqref{eq:require} is at most
+$r^{C_\delta}$ since every step costs at most a fixed factor.

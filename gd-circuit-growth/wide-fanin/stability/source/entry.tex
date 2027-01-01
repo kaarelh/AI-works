@@ -1,0 +1,140 @@
+\section{The initially unstable direction}\label{sec:entry}
+
+Write $\lambda=1+\delta$, $s_0=\lfloor\log_\lambda r\rfloor$
+and $v=(-1)^{s_0}z_0/|z_0|$. By \eqref{eq:init}, after passing
+to a subsequence, $\lambda^{s_0}|z_0|\to l$ for some $l$ in
+a fixed compact subinterval of $(0,\infty)$. We use time
+$j=s-s_0$ to view the growth of the residual.
+
+\begin{lemma}[Reduction during the excursion]\label{lem:entry}
+At each fixed integer $j$, the dynamics have a limiting
+description in terms of a vector $a$, a matrix $U$ and a
+vector $b_1=Bv$. In this description $z=xv$ with
+$x=a^\top U b_1$ and
+\begin{equation}\label{eq:fast}
+ a^+=a-\kappa x U b_1,\qquad
+ U^+=U-\kappa x a b_1^\top,\qquad
+ b_1^+=b_1-\kappa x U^\top a .
+\end{equation}
+At $j\to-\infty$ the variables approach their initial states to
+$O_\delta(\lambda^j)$, and
+$x=l(-\lambda)^j+O_\delta(\lambda^{2j})$.
+The scalar moments are symmetric between the two ends, so in
+particular
+\[
+ A=|a|^2=|b_1|^2,\qquad
+ D=|U^\top a|^2=|U b_1|^2,\qquad
+ Q=|UU^\top a|^2=|U^\top U b_1|^2 .
+\]
+In operator norm,
+\begin{equation}\label{eq:fastK}
+      K=(2D+A^2)vv^\top+(1+D+A)(I-vv^\top)+o_{\op}(1)
+\end{equation}
+at the corresponding finite-dimensional step.
+\end{lemma}
+
+Here is the precise sense of the limit. We can pass to a
+subsequence for convergence of all scalar moments in the lemma
+and proof. Vector and matrix equalities for the limiting
+description mean equality up to vanishing norm at each fixed
+$j$ along this subsequence. Estimates involving distance to
+initialization use Euclidean and Frobenius norms, except that
+$P,B,U$ at initialization are bounded only in operator norm.
+This convention lets us work in the original dimensions
+instead of constructing an infinite random matrix.
+
+\begin{proof}
+For a sufficiently large fixed $J_0=J_0(\delta)$, on
+$0\le s\le s_0-J_0$ we have
+\begin{equation}\label{eq:early}
+ |\theta_s-\theta_0|\le C_\delta u_s,\qquad
+ |z_s-(-\lambda)^s z_0|\le C_\delta
+             (u_s^2+(s+1)u_s/r),\qquad u_s=\lambda^s/r .
+\end{equation}
+Indeed assume $|z_i|\le C_1u_i$ through the previous step
+with $C_1$ twice the upper bound for $r|z_0|$.
+The first estimate follows by summing \eqref{eq:bound}.
+In the second, the one-step error in $z_{i+1}=-\lambda z_i$
+is at most $C_\delta(u_i^2+u_i/r+r^{-2})$ by that estimate,
+\eqref{eq:init} and local Lipschitz continuity of $K$.
+Geometric summation gives \eqref{eq:early} and closes the
+induction by increasing $J_0$. The same estimates and boundedness
+of polynomial maps give bounded states for each fixed $j$
+after $-J_0$, with constants allowed to depend on $j$.
+
+At fixed shifted times $P=P_0+o(1)$ since the change of $W$
+carries $1/r$. The update for $(a,U,B)$, to vanishing error
+in Euclidean and Frobenius norms, is the map
+\begin{equation}\label{eq:tri}
+  a^+=a-\kappa U B z,\qquad U^+=U-\kappa a(Bz)^\top,\qquad
+  B^+=B-\kappa (U^\top a)z^\top .
+\end{equation}
+Here we used $P_0^\top P_0=I+o_{\op}(1)$ and the bounded
+rank of the signal updates. Update $z$ by adding the change
+of $B^\top U^\top a$.
+
+To justify a restriction to the single direction $v$, fix
+$J>J_0$ and initialize \eqref{eq:tri} at $j=-J$ with the
+original $a_0,U_0,B_0$ but with $z=l(-\lambda)^{-J}v$.
+Treat the latter as an independent initial value, updating
+it by differences as specified above. This finite calculation
+approximates the actual one at each fixed $j$ as $d\to\infty$
+and then $J\to\infty$. We give details because an unrestricted
+Lipschitz estimate over $J$ iterations would lose the direction.
+
+For both calculations the displacement from the original state
+and $|z|$ are $O_\delta(\lambda^i)$ at times $-J\le i\le-J_0$
+in the limit superior in $d$, by \eqref{eq:early} or the same
+induction. Let $E_i$ be the limit superior distance of the
+three state variables and $F_i$ that of $z$, the latter divided
+by $\lambda^i$. Then $E_{-J}+F_{-J}\le C_\delta\lambda^{-J}$
+and
+\begin{align*}
+ E_{i+1}&\le(1+C_\delta\lambda^i)E_i+C_\delta\lambda^i F_i,\\
+ F_{i+1}&\le(1+C_\delta\lambda^i)F_i+C_\delta E_i .
+\end{align*}
+The second estimate follows by expanding the update of $z$.
+Its linear coefficient is $I-\kappa K$ with the last term
+of \eqref{eq:gram} omitted and $P^\top P$ replaced by $I$.
+It differs from $-\lambda I$ by $O_\delta(\lambda^i)$.
+The remaining terms are polynomial of degree at least two
+in $z$ with bounded Lipschitz coefficients. Summing the first
+inequality and inserting into the second gives, with constants
+independent of $J$,
+\[
+ \max_{-J\le i\le-J_0}F_i\le C_\delta(1+J)\lambda^{-J}
+   + C_\delta\sum_{i\le-J_0}(1+|i|)\lambda^i
+                      \max_{-J\le i\le-J_0} F_i .
+\]
+Increasing $J_0$ makes the last coefficient below $1/2$.
+The errors at $-J_0$ thus vanish as $J\to\infty$. There are
+only finitely many more steps to any fixed later time.
+
+For the finite calculation at fixed $J$, \eqref{eq:moms}
+implies that the two collections generated by applying
+alternating $U_0,U_0^\top$ to $a_0$ and to $B_0v$ have identical
+Gram matrices up to exchanging the two sides and an $o(1)$
+error. Their cross inner products on each side vanish in
+the limit. Both are also orthogonal in the limit to the
+corresponding collections starting at $B_0w$, uniformly over
+unit $w\perp v$. These claims use the operator and vector
+bounds in \eqref{eq:moms}, so $v$ need not be independent of
+the matrices. It follows inductively from \eqref{eq:tri}
+that $z$ stays parallel to $v$ up to vanishing error. Indeed
+the vectors $a,Bv$ stay finite linear combinations in the
+two collections, $U-U_0$ is a sum of their outer products,
+and $B$ on $v^\perp$ stays fixed. Each calculation of
+$B^\top U^\top a$ therefore has vanishing orthogonal
+component. Symmetry under swapping $a,Bv$ and transposing
+$U$ preserves equality of the indicated moments. On
+$v^\perp$, $UB$ is unchanged and asymptotically isometric
+with range orthogonal to $U B v$. The corresponding statement
+holds for $B$. These facts give \eqref{eq:fastK} by
+\eqref{eq:gram}.
+
+Finally take $J\to\infty$ using the distance bounds. The
+initial discrepancy of $z$ from $B^\top U^\top a$ in the
+finite calculation vanishes in this limit. This gives
+\eqref{eq:fast} and all the claims. The asymptotic behavior
+at negative times follows from \eqref{eq:early}.
+\end{proof}

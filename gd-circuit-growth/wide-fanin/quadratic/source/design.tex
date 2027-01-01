@@ -1,0 +1,187 @@
+\section{Random polynomial features}\label{sec:design}
+
+Use $\cI_j=\{S\subseteq[d]:|S|\le j\}$, $D_j=|\cI_j|$ and
+$\Psi_j=(\chi_S)_{S\in\cI_j}$. We identify a function of degree
+at most $j$ with its coefficient vector in this basis.
+Euclidean length equals population RMS. Write
+\[
+ H_1=P\Psi_2,\qquad H_2=Q\Psi_4,\qquad H_3=C\Psi_8,
+      \qquad A=UP,\qquad B=VQ .
+\]
+A superscript $0$ on any of these matrices means evaluation
+at initialization. We use $\|\cdot\|$ for matrix operator norm
+and $\|\cdot\|_{\Fr}$ for Frobenius norm. The parameter norm
+$|\Delta|$ uses Frobenius norm in each matrix.
+
+For a function $r$ of degree at most $2j$, write
+\[
+        R_j(r)=\E r(X)\Psi_j(X)\Psi_j(X)^\top,\qquad
+        u_j(r)=\E r(X)\Psi_j(X).
+\]
+The $(I,J)$ entry of $R_j(r)$ equals the coefficient of $r$ on
+$I\triangle J$. A row with preactivation $b^\top\Psi_j$ has
+correlation with $r$ equal to
+\begin{equation}\label{eq:row}
+       \alpha(b^\top R_j(r)b-\E r)+\beta b^\top u_j(r).
+\end{equation}
+For $b$ a centered Gaussian of covariance $S$ this has second
+moment
+\begin{equation}\label{eq:second}
+   2\alpha^2\|S^{1/2}R_j(r)S^{1/2}\|_{\Fr}^2
+    +\beta^2 u_j(r)^\top S u_j(r)
+    +\alpha^2(\tr(SR_j(r))-\E r)^2 .
+\end{equation}
+This follows by the second and fourth normal moments.
+We also use
+$\|R_j(r)\|\le C_j\|r\|_2$, since by the cube hypercontractive
+inequality \cite{od} every degree-$j$ polynomial $g$ has
+$\|g\|_4\le 3^{j/2}\|g\|_2$.
+
+\subsection{Reference covariances}
+
+For $t=x^\top x'/d$ put
+\[
+        k(t)=2\alpha^2 t^2+\beta^2 t,\qquad
+        k_l(t)=k^{\circ l}(t)\quad(l=1,2,3).
+\]
+Expand $k_l(t)$ as
+$\Psi_{2^l}(x)^\top\Sigma_l\Psi_{2^l}(x')$. The matrices
+$\Sigma_l$ are diagonal. Their entries at sets of size $j$
+are denoted by $\lambda_{l,j}$. Indeed in expanding a power
+$t^s$ the same indices occur on both inputs, and terms have
+nonnegative coefficients. The sum of the entries of each
+$\Sigma_l$ is one. For $j\ge1$ we have
+\begin{equation}\label{eq:lambda}
+     \lambda_{l,j}\asymp d^{-j}\quad(1\le j\le2^l),\qquad
+     \lambda_{l,0}\asymp d^{-1},\qquad
+     \lambda_{3,8}=8!(2\alpha^2)^7 d^{-8}.
+\end{equation}
+In fact every positive power through $2^l$ occurs, and the
+number of $s$-tuples giving a particular set of size $j\le s$
+is at most $C_s d^{(s-j)/2}$, by pairing the remaining indices
+after selecting an occurrence of each prescribed one. The
+degree-zero coefficient starts with $t^2$.
+
+For two standard normals of correlation $t$, the expectation
+of the product of their activations is $k(t)$. Thus the expected
+outer product of a row of $P^0$ is $\Sigma_1$. In the next
+two layers, if $b$ in \eqref{eq:row} has covariance $\Sigma_l$,
+the expected outer product of the activated coefficient row is
+$\Sigma_{l+1}$. Indeed both preactivations have unit variance,
+and their covariance is $k_l(t)$. In \eqref{eq:second} the
+last term then vanishes since $\Sigma_l$ is diagonal of trace one.
+
+\begin{lemma}\label{lem:init}
+With probability tending to one the following hold:
+\begin{align}
+ S_1&=(P^0)^\top P^0/m,\qquad S_2=(Q^0)^\top Q^0/m,\notag\\[-2mm]
+ \|\Sigma_l^{-1/2} S_l\Sigma_l^{-1/2}-I\|&=o(1)
+                 \quad(l=1,2),                            \label{eq:iso}\\
+ \|W^0\|+\|P^0\|+\|Q^0\|+\|C^0\|&\le C_*\sqrt{m/d},\qquad
+       \|U^0\|+\|V^0\|+|a^0|\le C_* .                     \label{eq:bound}
+\end{align}
+Here and below $C_*$ is an absolute constant allowed to change
+between uses. Every row of $W^0,A^0,B^0$ has bounded length,
+and $|a^0|=1+o(1)$. Also for any fixed $S$ of size eight,
+\begin{equation}\label{eq:top}
+        |C^0 e_S|^2=(1+o(1))m\lambda_{3,8},
+                 \qquad \|F_{\theta^0}-f\|_2^2=2+o(1),
+\end{equation}
+where $e_S$ is the coordinate vector.
+\end{lemma}
+
+\begin{proof}
+We give some details on the concentration used here.
+For independent identically distributed rows of dimension $D$
+that are polynomials of degree at most two in Gaussian coordinates
+with second moment matrix at most $2I$, the empirical second
+moment matrix with $m$ rows differs from its mean by
+\[
+              O\left((\log m)^4
+                    (\sqrt{D/m}+D/m)\right)
+\]
+in operator norm with high probability, when $D\le m$.
+Truncate the row length at $C_*\sqrt D\log m$. Each component
+has $q$th moment norm $O(q)$ for $q\ge2$ by Gaussian
+hypercontractivity \cite{jan}, so by a union bound the truncation is
+unused with high probability and changes the expectation by
+$O(m^{-10})$ with a sufficiently large constant. The truncated
+outer product has norm at most $C_*D\log^2 m$ and the norm
+of its expected square has the same bound up to constants,
+since its expectation is at most $2I$. Matrix Bernstein
+\cite{tropp} proves the assertion.
+
+Apply this estimate to the rows of $P^0\Sigma_1^{-1/2}$.
+It gives \eqref{eq:iso} at $l=1$ with error
+$\delta_1=O((\log m)^4 d/\sqrt m)=o(1/d)$. Conditional on
+$P^0$, rows of $A^0$ are independent centered Gaussians of
+covariance $S_1$. In \eqref{eq:second} replacing $\Sigma_1$
+by $S_1$ changes the first two terms by relative $O(\delta_1)$.
+For the first term this follows by the order bounds on the
+tensor squares of positive semidefinite matrices. The absolute
+change of $\tr(SR_2(r))$ is at most
+\[
+    \sqrt{D_2}\delta_1\|\Sigma_1^{1/2} R_2(r)\Sigma_1^{1/2}\|_{\Fr}
+\]
+by Cauchy--Schwarz. Hence the conditional second moment of
+the activated row lies between $(1\pm o(1))\Sigma_2$ in
+positive semidefinite order. Apply the concentration estimate
+again to $Q^0\Sigma_2^{-1/2}$, now with $D=D_4$. This proves
+\eqref{eq:iso}.
+
+The initial Gaussian matrix norms follow from the normal
+singular value bounds \cite{versh}. The bounds on $P^0,Q^0$
+follow from \eqref{eq:iso} and \eqref{eq:lambda}. Conditional
+on the preceding layer, the rows of $A^0,B^0$ have Gaussian
+laws with covariance trace $1+o(1)$ and operator norm
+$O(1/d)$. Their lengths concentrate uniformly by the Gaussian
+Lipschitz inequality and the polynomial width assumption.
+The same reasoning applies to $W^0$.
+
+For the last layer we need an operator bound without relative
+accuracy in every direction. At each fixed $x$, write
+$q_l(x)=|H_l^0(x)|^2/m$. Conditional on the preceding layer,
+$q_l(x)$ is the mean of $m$ independent copies of
+$\phi(\sqrt{q_{l-1}(x)}N)^2$ for a standard normal $N$,
+with $q_0(x)=1$. Thus for any fixed moment order $p\ge2$,
+\[
+           \|q_l(x)-1\|_{L^p(\theta^0)}=O_p(m^{-1/2})
+              \qquad (l\le3).
+\]
+Here $O_p$ permits constants depending on $p$. Indeed the
+conditional mean is a polynomial in $q_{l-1}$ equal to one at
+one, and centered averages have conditional moment norm at
+most a polynomial in $q_{l-1}$ times $m^{-1/2}$, by expanding
+even moments. Induct at all fixed orders. In particular
+$\|q_l-1\|_2\le d^{-1}$ with high probability by Markov.
+
+Conditionally on $Q^0$, the last term in \eqref{eq:second}
+is $\alpha^2\ip{q_2-1}{r}^2$ using the population inner
+product. The other terms are within a relative $o(1)$
+of their values at $\Sigma_2$. Thus the conditional second moment
+of a row of $C^0$ has operator norm $O(1/d)$. Its trace is
+$O(1)$ by the same calculation, since the last term contributes
+a matrix of trace $o(1)$. Each row has length at most $C_*\log m$
+with high probability, by the $O(p)$ moment bound times the
+square root of the trace, using Minkowski on the squared
+coordinates. The same truncation proof as above therefore
+bounds the empirical second moment in operator norm by
+$O(1/d)+O((\log m)^4/\sqrt m)=O(1/d)$. This finishes
+\eqref{eq:bound}.
+
+For $r=\chi_S$ with $|S|=8$ the trace error in
+\eqref{eq:second} can be bounded relatively, just as for
+the preceding layer. The matrix $R_4(r)$ has rank
+$\binom84$ since the only contributing pairs partition $S$.
+Thus the previous Cauchy--Schwarz estimate uses
+$\sqrt{\binom84}$ in place of $\sqrt{D_4}$ by restricting
+to the range of $\Sigma_2^{1/2}R_4(r)\Sigma_2^{1/2}$.
+The conditional second moment is $(1+o(1))\lambda_{3,8}$,
+and the empirical one has the same asymptotic by the fourth
+moment bound. Finally the empirical trace for $C^0$ is
+$\E_X q_3(X)=1+o(1)$. Given the hidden layers, the coefficient
+vector of $F_{\theta^0}$ is Gaussian with this covariance
+$(C^0)^\top C^0/m$. Its squared norm has variance $O(1/d)$
+and its correlation with $f$ has variance $O(1/d)$ as well.
+This proves \eqref{eq:top}.
+\end{proof}

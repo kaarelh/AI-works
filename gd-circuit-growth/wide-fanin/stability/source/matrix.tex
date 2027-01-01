@@ -1,0 +1,136 @@
+\section{A stiff matrix objective}\label{sec:matrix}
+
+Put $\sigma_i^2=q_i-c_i^2q_{i-1}$, all strictly positive by
+Gaussian integration by parts and nonlinearity. The coefficients
+of the penalties are
+\begin{equation}\label{eq:coef}
+ \alpha=\sigma_3^2,\qquad \beta=c_3^2\sigma_2^2,\qquad
+                 \gamma=c_3^2c_2^2\sigma_1^2 .
+\end{equation}
+Throughout the proof use
+\[
+ P=W/r,\qquad B=VP,\qquad G=U B,\qquad
+ \Gamma=G^\top a,\qquad z=\Gamma-p/(cr).
+\]
+In particular $P$ has bounded operator norm at initialization.
+Our matrix objective is
+\begin{align}
+ \mathcal L(\theta)&=(1-|p|^2)/2+c^2 r^2|z|^2/2+R(\theta),
+                                              \label{eq:objective}\\
+ R(\theta)&=\tfrac12 a^\top M a,\qquad
+ M=\alpha I+U H U^\top,\qquad H=\beta I+\gamma V V^\top .
+                                                       \notag
+\end{align}
+We use the same physical coordinates $(a,U,V,W)$ for the objective
+and the network. Write $J=\diff\Gamma$ in these coordinates, with
+Frobenius inner products on matrix perturbations, and set
+$K=J J^\top$. Then
+\begin{equation}\label{eq:gram}
+ K=G^\top G+|a|^2 B^\top B+
+           |U^\top a|^2 P^\top P+r^{-2}|V^\top U^\top a|^2 I .
+\end{equation}
+The reference trajectory will use the exact update
+\begin{equation}\label{eq:step}
+         \theta^+=\theta-\kappa J^\top z-\eta\nabla R .
+\end{equation}
+Here and throughout, a superscript $+$ denotes the next discrete
+state. Until Section~\ref{sec:finish} all parameters refer to this
+matrix trajectory. The letter $C$ denotes finite positive constants
+whose values may increase from line to line.
+
+\subsection{What is needed to transfer the proof}
+
+By the local comparison theorem and its training corollary in
+\cite{projection}, it suffices to establish, with probability
+tending to one,
+\begin{equation}\label{eq:require}
+  \max_{s\le T}|\theta_s-\theta_0|\le C_\delta,\qquad
+  \prod_{s<T}\max(1,\|I-\eta\nabla^2\mathcal L(\theta_s)\|)
+                                    \le r^{C_\delta} .
+\end{equation}
+The parameter norm here is Euclidean, combining Frobenius
+norms on all matrices. Indeed \eqref{eq:objective} is exactly
+the objective of that result at depth three, and its steps are
+equivariant under independent orthogonal changes of hidden bases.
+The width ratio $r^2$, the elapsed time $T\eta$ and the second
+bound in \eqref{eq:require} are at most arbitrarily small fixed
+powers of $d$ by taking $b$ small enough. The theorem gives
+inverse polynomial accuracy, which we may require to be
+$o(r^{-10})$ by decreasing $b$. We return to the precise
+consequences at the end of the proof.
+
+The following deterministic bounds hold on bounded sets of
+$|a|,\|U\|,\|V\|,\|P\|$, with constants independent of dimension.
+The maps $\Gamma,R$ and their derivatives of fixed order are
+bounded, since their formulas use only matrix products and
+vectors of bounded norm. The same holds with $P$ an independent
+coordinate. A derivative in $W$ gains $1/r$. We have
+\[
+ \begin{split}
+    \nabla_a R&=Ma,\qquad
+    \nabla_U R=a(HU^\top a)^\top,\\
+    \nabla_V R&=\gamma (U^\top a)(V^\top U^\top a)^\top,
+                \qquad \nabla_W R=0 .
+ \end{split}
+\]
+Consequently
+\begin{align}
+ |\theta^+-\theta|&\le C(|z|+\eta |a|),\notag\\
+ \|\Delta U\|_{\Fr}+\|\Delta V\|_{\Fr}
+            +r\|\Delta W\|_{\Fr}
+            &\le C|a|(|z|+\eta|a|),\label{eq:bound}\\
+ z^+&=(I-\kappa K)z-\eta J\nabla R+
+                           O((|z|+\eta|a|)^2) .\notag
+\end{align}
+All constants are also uniform in $0<\delta\le1/10$ unless
+dependence is indicated.
+
+\subsection{Initial geometry}
+
+For an $m\times m$ matrix $Q$ of bounded operator norm
+independent of $P_0$, the Gaussian distribution of $P_0$ gives
+\begin{equation}\label{eq:compress}
+      P_0^\top Q P_0=(\tr Q/m)I+O_{\op}(1/r)
+\end{equation}
+with high probability. The same holds for nonsymmetric $Q$.
+For each fixed pair of unit vectors use the Gaussian
+quadratic-form bound at tolerance $C/r$, giving probability
+at most $2\exp(-c' C^2d)$ for large fixed $C$, then union
+bound on a pair of quarter-nets. For any bounded vector
+$v$ independent of $P_0$, similarly $|P_0^\top v|=O(1/r)$.
+These bounds hold simultaneously for any polynomial list.
+The Gaussian matrix norm bound gives
+$\|V_0\|,\|U_0\|\le2+o(1)$ with high probability \cite{gauss}.
+
+For every fixed nonnegative integer $k$, with $M_k$ the $k$th
+Catalan number, we use
+\begin{align}
+ B_0^\top(U_0^\top U_0)^k B_0&=M_k I+o_{\op}(1),&
+ a_0^\top(U_0 U_0^\top)^k a_0&=M_k+o(1),\label{eq:moms}\\
+ |B_0^\top (U_0^\top U_0)^k U_0^\top a_0|&=O(1/r).
+                                                   \notag
+\end{align}
+These follow from \eqref{eq:compress}, Gaussian concentration
+for $a_0,V_0$, and the Marchenko--Pastur moment theorem
+\cite{mp} applied to $U_0$. For example the normalized trace
+of $V_0^\top Q V_0$ has conditional mean $\tr Q/m$ and
+standard deviation $O(1/m)$ for bounded $Q$ independent of
+$V_0$. Only $M_0,M_1,M_2,M_3=1,1,2,5$, respectively, will
+enter the numerical coefficients. For $k=0,1$ the errors can
+be taken $O(1/r)$ by Gaussian length concentration.
+From \eqref{eq:gram} it follows that
+\begin{equation}\label{eq:init}
+ K_0=3I+O_{\op}(1/r),\qquad
+             r^2 |z_0|^2=1+|p|^2/c^2+o(1).
+\end{equation}
+For the last assertion, conditional on $a_0,U_0,V_0$, the
+coordinates of $rG_0^\top a_0$ are independent centered
+Gaussians of variance $|V_0^\top U_0^\top a_0|^2/d=
+(1+o(1))/d$.
+
+All later limit arguments can be made on deterministic sequences
+satisfying these estimates. One may require \eqref{eq:moms}
+for a sufficiently slowly growing number of $k$ by a diagonal
+choice of high probability events. Other uses of
+\eqref{eq:compress} below concern bounded paths independent of
+$P_0$, where the same argument on fixed time meshes applies.

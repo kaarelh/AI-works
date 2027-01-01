@@ -1,0 +1,171 @@
+\section{A gradient lower bound on a fixed ball}\label{sec:basin}
+
+Small movement of the parameters in Euclidean distance need
+not keep every row of $Q$ near its initial value. The key fact
+we need is that the map on coefficient vectors retains a lower
+bound, even after multiplication by $V$ and by the readout
+weights.
+
+\begin{lemma}\label{lem:robust}
+For every fixed $\epsilon>0$ there is $b>0$ such that with
+probability tending to one, for all $|\theta-\theta^0|\le b$,
+$z\in\R^{D_4}$ and $s\in\R$,
+\begin{align}
+ |Qz|^2&\ge (1-\epsilon)m z^\top\Sigma_2 z, \label{eq:Q}\\
+ \big|\diag(a)(VQz+s\one)\big|^2
+       &\ge(1-\epsilon)(z^\top\Sigma_2 z+s^2).
+                                                            \label{eq:basic}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We first record two events at initialization. In this proof,
+given a small fixed $\delta>0$ choose $\rho>0$ sufficiently
+small depending on $\delta$. For $J\subseteq[m]$ write $E_J$
+for the subspace of vectors supported on $J$ and $\Pi_J$ for
+coordinate projection onto it.
+
+\paragraph{A small set of rows carries little initial energy.}
+With high probability
+\begin{equation}\label{eq:sparseQ}
+ \sup_{|J|\le\rho m}
+        \|\Pi_J Q^0\Sigma_2^{-1/2}\|\le\delta\sqrt m.
+\end{equation}
+Indeed, condition on $P^0$ as in Lemma~\ref{lem:init}.
+A fixed unit projection $Z$ of a normalized row has bounded
+fourth moment and second moment $1+o(1)$. Therefore
+$\E\min(Z^2,M)\ge 1-\delta^2/10$ for $M$ sufficiently large.
+The empirical version holds with $\delta^2/5$ in place of
+$\delta^2/10$, simultaneously on a $1/4$-net of size at
+most $9^{D_4}$, by Hoeffding and $m\gg D_4$.
+Deleting $\rho m$ rows costs at most $\rho M$ in this
+normalized sum. Use \eqref{eq:iso} on the full second
+moment to bound the deleted squared norm on the net by
+$m(\delta^2/5+\rho M+o(1))$. Extending to the unit sphere
+by the triangle inequality proves \eqref{eq:sparseQ}.
+
+\paragraph{The last random matrix on enlarged subspaces.}
+Let $L$ be the column space of $Q^0$. With high probability,
+simultaneously for $|J|\le\rho m$, $u\in L+E_J$, $s\in\R$
+and $|a-a^0|\le b$ we have
+\begin{equation}\label{eq:retain}
+ \left|\diag(a)(V^0 u+s\one)\right|
+            \ge (1-\delta)(|u|^2/m+s^2)^{1/2}.
+\end{equation}
+Moreover the bound holds using only rows on which
+$|a_i|\le C_\delta/\sqrt m$.
+
+Here are details. Condition on $L$, independent of $V^0,a^0$.
+For fixed $u,s$ normalized by $|u|^2/m+s^2=1$ the pairs
+$(A_i,Z_i)=(\sqrt m a_i^0,(V^0 u)_i+s)$ are independent
+across $i$. Within a pair the variables are independent
+normals with second moments one, allowing a constant for
+$Z_i$. Fix $M$ so large that uniformly
+\[
+ \E\left[A_i^2 Z_i^2\one_{\{|A_i|,|Z_i|\le M\}}\right]
+                                          \ge1-\delta/8.
+\]
+This follows from uniform fourth moments. Hoeffding yields
+the bound $1-\delta/4$ for the empirical mean with failure
+at most $2\exp(-c_\delta m)$. Take a net of fixed small mesh
+$\tau$ for each unit sphere with this normalization.
+The logarithm of the total number of tests is at most
+\[
+       C\rho m\log(\e/\rho)
+               +(D_4+\rho m+1)\log(1+2/\tau).
+\]
+Thus taking $\rho$ sufficiently small after fixing $\tau$
+gives the estimate simultaneously. Delete the indices where
+$\sqrt m|a_i-a_i^0|>t_0$ for a small fixed $t_0\le1$.
+Their number is at most $m b^2/t_0^2$ and the truncated mean
+loses at most $M^4 b^2/t_0^2$. On the remaining indices with
+$|A_i|\le M$, replacing $a^0$ by $a$ in the norm costs
+at most $t_0(\|V^0\|+1)$. The resulting restriction of
+$\diag(a)(V^0u+s\one)$ to those indices is a linear map
+of norm at most $(M+1)(\|V^0\|+1)$ in the normalized metric.
+Its row set is independent of $u,s$. First choose $t_0,\tau$
+sufficiently small and then $b$ sufficiently small. Extension
+from the net gives \eqref{eq:retain} on this very row set.
+The argument allows any further reductions of $b,\rho$.
+
+\paragraph{Controlling the changed second layer.}
+Write
+\[
+       D=A\Sigma_1^{-1/2},\qquad D^0=A^0\Sigma_1^{-1/2}.
+\]
+Uniformly on the parameter ball with $b\le1$,
+\[
+       \|P-P^0\|_{\Fr}\le C_* b,\qquad
+       \|D-D^0\|_{\Fr}\le C_* b\sqrt m .
+\]
+The first assertion follows row by row by the fourth moment
+bound for linear forms and bounded initial row lengths.
+For the second, expand $UP-U^0P^0$. Use
+$\|\Sigma_1^{-1/2}\|\le C_*d$ and
+$\|P^0\Sigma_1^{-1/2}\|\le 2\sqrt m$.
+Thus outside a set $J$ of at most $C_* b m$ rows every
+row change of $D$ has length at most $\sqrt b$. Choose $b$
+so this size is at most $\rho m$. We claim
+\begin{equation}\label{eq:goodQ}
+       \big|\Pi_{J^c}(Q-Q^0)z\big|
+             \le C_*\sqrt{bm}\,|\Sigma_2^{1/2}z|.
+\end{equation}
+To see this put $r=z^\top\Psi_4$,
+$H=\Sigma_1^{1/2}R_2(r)\Sigma_1^{1/2}$ and
+$u=\Sigma_1^{1/2}u_2(r)$. By \eqref{eq:second},
+$\|H\|_{\Fr}+|u|\le C_*|\Sigma_2^{1/2}z|$.
+By \eqref{eq:row}, on a retained row with initial vector
+$d_i^0$ in $D^0$, the absolute change is at most
+\[
+         C_*\sqrt b (|H d_i^0|+\|H\|_{\Fr}+|u|).
+\]
+Summing squares proves \eqref{eq:goodQ} since
+$\|D^0\|\le C_*\sqrt m$.
+
+Now put $u_*=Q^0z+\Pi_J(Q-Q^0)z$ and
+$e_*=\Pi_{J^c}(Q-Q^0)z$. The possibly large vector $u_*$ is in
+$L+E_J$. Its length is at least
+$(1-2\delta)\sqrt m|\Sigma_2^{1/2}z|$ by \eqref{eq:iso}
+and \eqref{eq:sparseQ} applied on the complement of $J$.
+Adding $e_*$ proves \eqref{eq:Q} for sufficiently small
+$\delta,b$. For \eqref{eq:basic} apply \eqref{eq:retain} to
+$u_*,s$ on its retained rows. Changing $V^0 u_*$ to
+$V(u_*+e_*)$ there costs at most
+\[
+         \frac{C_\delta}{\sqrt m}
+              \big(b|u_*|+C_*|e_*|\big)
+       \le C'_\delta \sqrt b\, |u_*|/\sqrt m .
+\]
+This proves \eqref{eq:basic} by taking $\delta$ sufficiently
+small and then $b$ sufficiently small.
+\end{proof}
+
+\begin{proposition}\label{prop:grad}
+Let $\Lambda=m\lambda_{3,8}$. With high probability on
+initialization, for every $|\theta-\theta^0|\le b$ with a
+sufficiently small fixed $b>0$, and every polynomial $r$
+of degree at most eight,
+\begin{equation}\label{eq:PL}
+ \left\|\nabla_V \E_X r(X)F_\theta(X)\right\|_{\Fr}^2
+                   \ge 1.9\,\Lambda\|r\|_2^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+With $R=R_4(r)$ and $u=u_4(r)$, the gradient equals
+\[
+      \diag(a)(2\alpha V Q R+\beta\one u^\top)Q^\top .
+\]
+Apply \eqref{eq:basic} column by column, and then
+\eqref{eq:Q}. Its squared Frobenius norm is at least
+\[
+    (1-\epsilon)^2 m
+     \left(4\alpha^2\|\Sigma_2^{1/2}R\Sigma_2^{1/2}\|_{\Fr}^2+
+                              \beta^2 u^\top\Sigma_2 u\right).
+\]
+The bracket is diagonal as a quadratic form on Fourier
+coefficients because $\Sigma_2$ is diagonal. It dominates
+the form $\Sigma_3$ by \eqref{eq:second}, and on degree
+eight equals twice that form since $u=0$ there. All lower
+degrees have $\lambda_{3,j}/\lambda_{3,8}\to\infty$
+by \eqref{eq:lambda}. Take $\epsilon$ sufficiently small.
+\end{proof}

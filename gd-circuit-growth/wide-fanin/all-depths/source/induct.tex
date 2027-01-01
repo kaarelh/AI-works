@@ -1,0 +1,380 @@
+\section{The hierarchy of excess costs}\label{sec:induct}
+
+We work in the scaled coordinates of \eqref{eq:scaled},
+with $\mu\ge M^{-2}$. For the remainder of the proof use
+\[
+      x=1+\mu^2 t,\qquad \theta=\mu/\sqrt x,\qquad
+      r_i=2^{-i},\qquad s_i=\theta x^{r_i},\quad 1\le i\le H .
+\]
+Thus $x\le1+M$, $s_1=\mu$, $s_{i+1}^2=\theta s_i$,
+$\int_0^t s_i^2\,\dd j=(x^{2r_i}-1)/(2r_i)$, and
+$\int_0^t\theta^2\,\dd j=\log x$. These are comparison scales,
+not evolving network variables.
+
+We have $a_1=p_0/|p_0|$, $A_1=|p_0|$.
+Recursively for $i\ge2$ define the gains and forward directions by
+\begin{equation}\label{eq:directions}
+       \lambda_i=|W_i a_{i-1}|^2,\qquad
+       a_i=W_i a_{i-1}/\sqrt{\lambda_i},\qquad
+       A_i=A_{i-1}/\sqrt{\lambda_i},\qquad
+       Q_i=I-a_i a_i^\top .
+\end{equation}
+Write also $Q_1=I-a_1 a_1^\top$.
+The scalar $\delta=a_1^\top p_1/A_1-1$ satisfies
+\begin{equation}\label{eq:delta}
+ |\delta|\le C |y_1|/(M\mu)\le C/\sqrt M,\qquad
+           a_i^\top p_i=(1+\delta)A_i \quad(1\le i\le H).
+\end{equation}
+Indeed $a_1$ lies in the range of $P$, where $D^{-1}$ has
+norm at most $C/M$, and $p_1-p_0=D^{-1}y_1$ with
+$|y_1|\le C\sqrt M\mu$. The second identity propagates by
+$p_{i-1}=W_i^\top p_i$. In particular all the gains are nonzero.
+
+For $1\le j<H$, put
+\begin{equation}\label{eq:Ej}
+   E_j=L-\Phi_1-\sum_{i=2}^j \alpha_i A_i^2 .
+\end{equation}
+In addition to the best first-layer cost $\Phi_1$ we have
+subtracted the cost of the forward components of the next
+$j-1$ layers. These subtractions need to use the current
+layer gains. Replacing them by leading asymptotics here would
+introduce errors that could obscure the cost of deeper layers.
+
+\begin{proposition}\label{prop:induct}
+For every $1\le j<H$, uniformly in the scaled interval,
+\begin{align}
+ E_j&\asymp |p_{j+1}|^2\asymp s_{j+1}^2,
+       &\int_0^t |y_j|^2\,\dd l&\le C\log(2x),\notag\\
+ \|W_{j+1}\|^2&\asymp\lambda_{j+1}\asymp x^{2r_{j+1}},
+       &A_{j+1}&\asymp s_{j+1}.                         \label{eq:hier}
+\end{align}
+Also $\|W_{j+1}Q_j\|\le C$ and
+$\sum_{i=j+1}^H |p_i|^2\le C s_{j+1}^2$.
+\end{proposition}
+
+\subsection{The first excess}
+
+The starting identity is
+\[
+      E_1=y_1^\top D^{-1}y_1+\sum_{i>1}\alpha_i |p_i|^2 .
+\]
+For any $l\ge2$, telescoping the balance laws
+\eqref{eq:balanceslow} bounds
+\begin{equation}\label{eq:virial}
+       \|W_l\|^2\le C\left(1+\int_0^t\sum_{i\ge l}|p_i|^2\,
+                                                       \dd j\right).
+\end{equation}
+Indeed each $W_i W_i^\top$ is bounded above by
+$W_{i+1}^\top W_{i+1}$ plus a bounded initial term and the
+integral of $2\alpha_i p_i p_i^\top$. At the last layer
+the remaining term is a bounded multiple of $p_H p_H^\top/M$.
+It follows that
+\begin{equation}\label{eq:p2}
+   |p_2|^2\ge c\mu^2/\|W_2\|^2
+       \ge \frac{c'\mu^2}{1+\int_0^t E_1\,\dd j}
+       \ge c''\mu^2/M .
+\end{equation}
+For $1\le j<H$ write
+\[
+    \mathcal D_j=
+      \sum_{i<j}s_{i+1}^2 |Q_i y_i|^2+
+      \sum_{i=j}^{H-1}|p_{i+1}|^2|y_i|^2+M |y_H|^2 .
+\]
+The scaled energy identity and differentiation of $\Phi_1$
+at its minimizer give
+\begin{align}
+ E_1'/2 &=-\sum_{i=1}^{H-1}|p_{i+1}|^2|y_i|^2-M C_H^2 |y_H|^2
+                        +\ip{p_1 q^\top-p_0 q_0^\top}{P'} .
+                                                     \label{eq:E1prime}
+\end{align}
+The last inner product is at most $C\mu^3 |y_1|/M$.
+Indeed $P'=-p_1 q^\top/M$, while
+$\|p_1 q^\top-p_0 q_0^\top\|_\Fr\le C\mu |y_1|$ and
+$\|p_0 q_0^\top\|_\Fr\le C\mu^2$. Drop the negative square.
+Thus
+\[
+      E_1'\le-c\mathcal D_1+C\mu^6/(M^2|p_2|^2).
+\]
+
+We claim $\mathcal D_1\ge c E_1^3/\mu^2$. If
+$\sum_{i>1}|p_i|^2\ge c_0 E_1$ for a small fixed $c_0>0$,
+choose $l>1$ with $|p_l|^2\ge c E_1$. The identity
+\begin{equation}\label{eq:telescoping}
+   \sum_{i\ge l}\alpha_i |p_i|^2
+         =p_H^\top y_H-p_{l-1}^\top y_{l-1}
+\end{equation}
+follows from the recursion for $y_i$.
+It yields $E_1\le C\mu(|y_H|+|y_{l-1}|)$, proving the claim.
+Otherwise $E_1\le C |y_1|^2/M$: on the range of $P$ use the
+bound on $D^{-1}$, while on its complement $p_1$ has
+length at most $C|p_2|$ by the transverse bound
+\eqref{eq:firsttrans}. Use \eqref{eq:p2} and $E_1\le C\mu^2$.
+
+Compare $E_1$ to $K s_2^2=K\mu^2/\sqrt x$ for a large fixed
+$K$. Before and at first contact \eqref{eq:p2} gives
+$|p_2|^2\ge c s_2^2/K$. At contact,
+\[
+     E_1'\le(-cK^3+C K)\theta^2s_2^2 ,
+\]
+using $x\le 1+M$. This is strictly below the derivative
+of the proposed bound, a contradiction. Now fix such $K$.
+The lower bound on $|p_2|^2$ and the matching upper bound
+on $E_1$ give the comparisons. Dividing the differential
+inequality by $E_1$ proves $\int_0^t|y_1|^2\le C\log(2x)$,
+since the positive term divided by $E_1$ is at most
+$C\mu^2 x/M^2$. Finally $\|W_2\|^2\le C\sqrt x$ by
+\eqref{eq:virial}, whereas
+$|W_2 a_1||p_2|\ge (1+\delta)A_1$ gives the matching lower
+bound on $\lambda_2$. Thus $A_2\asymp s_2$.
+
+\subsection{The input matrix and its direction}
+\label{sec:input}
+
+We establish the remaining transverse estimate for $W_2$
+and the directional derivative bound needed below.
+The equation for $P$ reads
+\[
+     P'=\frac{\alpha_1}{M}P J u u^\top J+
+                      O(\mu |y_1|/M).
+\]
+The error has integral at most $C\sqrt{\log(2M)/M}$ by
+Cauchy--Schwarz. Replacing $J$ by $(P^\top P)^{-1}$
+costs $O(1/M)$ in integrated norm. Thus with
+$\epsilon_M=\sqrt{\log(2M)/M}$,
+\begin{equation}\label{eq:Plaw}
+ \|P-P_\circ\|\le C\epsilon_M,\qquad
+ P_\circ=\bar P\big(I+(\sqrt{h}-1)ee^\top\big),\qquad
+ h=\sqrt{1+4\alpha_1\mu^2 t/M},
+\end{equation}
+where $\bar P=P^0((P^0)^\top P^0)^{-1/2}$.
+Indeed $P_\circ$ solves the equation with inverse Gram matrix
+in place of $J$ and without the error, by direct substitution.
+The initial discrepancy at the end of the transient is
+$O(\epsilon_M)$ by the displacement and initial singular-value
+estimates. Apply Gronwall over an interval of length at most
+$M$, with Lipschitz constant $C/M$ on the well-conditioned
+region.
+
+The maps $P\mapsto p_0$ and $P\mapsto a_1$ have derivatives
+through order two bounded respectively by $C\mu$ and $C$.
+The latter map at $P_\circ$ is the constant $\bar P e$
+along this curve. Thus
+\begin{align}
+ |p_0'| &\le C\mu^2(\mu+|y_1|)/M,\notag\\
+ |a_1'| &\le C\mu(\mu\epsilon_M+|y_1|)/M .           \label{eq:a1}
+\end{align}
+For the second line compare $P'$ to $P_\circ'$ using
+\eqref{eq:Plaw} and the equation for $P$.
+
+Let $Z=P(I-ee^\top)$ and $q_\perp=(I-ee^\top)q$.
+Then $\int |q_\perp|^2\le C\log(2M)$, since
+$|q-q_0|\le C|y_1|$ and $q_0=-\alpha_1 J u$ is within
+$C\mu\epsilon_M$ of a multiple of $e$.
+In the derivative of $(W_2 Z)^\top(W_2 Z)$ the terms from
+$W_2'$ have norm at most $C|q_\perp||y_1|/M$ because
+$p_2^\top W_2 Z=p_1^\top Z=q_\perp^\top/M$.
+The other terms have norm at most
+$C\|W_2 Z\|\|W_2\|\mu |q_\perp|/M$ by $Z'=-p_1 q_\perp^\top/M$.
+Integrating, using $\|W_2\|\le C M^{1/4}$ and Cauchy--Schwarz,
+bounds $\sup\|W_2 Z\|^2$ by $C+o(1)\sup\|W_2 Z\|$.
+But $a_1$ is perpendicular to the range of $Z$ up to
+$O(\epsilon_M)$ by \eqref{eq:Plaw}, and the singular values
+of $P$ are bounded above and below. Combining this with
+\eqref{eq:firsttrans} and $M^{1/4}\epsilon_M=o(1)$ gives
+$\|W_2 Q_1\|\le C$. This finishes the base case.
+
+\subsection{Induction step: separating the parallel components}
+\label{sec:step}
+
+Fix $2\le j<H$ and suppose the proposition is known through
+$j-1$. The balance laws imply
+\begin{equation}\label{eq:trans}
+    \|W_{j+1}Q_j\|^2\le C+\|Q_j W_j\|^2
+       \le C+\|W_j Q_{j-1}\|^2\le C ,
+\end{equation}
+using $Q_j W_j a_{j-1}=0$. In particular
+$|Q_j p_j|\le C|p_{j+1}|$.
+
+For $1\le i<j$ put
+\[
+ B_i=\sum_{k=i+1}^j\alpha_k A_k^2,\quad b_i=B_i/A_i,
+     \quad z_i=a_i^\top y_i,\quad
+ F=\sum_{k<j}s_{k+1}|Q_k y_k|+s_j|y_j|.
+\]
+By induction $B_i\asymp s_{i+1}^2$ and $b_i\asymp\theta$.
+We will use the estimates
+\begin{align}
+   |z_i+(1+\delta)b_i|&\le C F/s_i \qquad(i<j),\notag\\
+   |y_1|&\le C(\theta+F/s_2).                          \label{eq:parallel}
+\end{align}
+Indeed $a_{i+1}^\top y_{i+1}=
+\sqrt{\lambda_{i+1}} z_i+a_{i+1}^\top W_{i+1}Q_i y_i+
+\alpha_{i+1}(1+\delta)A_{i+1}$.
+Multiply by $A_{i+1}$ and telescope to level $j$, using the
+transverse bounds. Adding $|Q_1 y_1|$ gives the second line.
+
+The exact value of $E_j$ is
+\begin{align}
+ E_j={}& y_1^\top D^{-1}y_1+
+       \sum_{i=2}^j\alpha_i|Q_i p_i|^2+
+       \sum_{i>j}\alpha_i |p_i|^2+\big((1+\delta)^2-1\big)B_1 .
+                                                        \label{eq:sumE}
+\end{align}
+The last term is $O(s_2^2/\sqrt M)=o(s_{j+1}^2)$ uniformly:
+use $x\le1+M$ and $r_{j+1}>0$. In particular
+$E_j\le E_{j-1}\le C s_j^2$ and the tail sum in
+\eqref{eq:sumE} is bounded by $E_j+o(s_{j+1}^2)$.
+
+As in the base case compare $E_j$ with $K s_{j+1}^2$ for
+a large fixed $K$. Before and at first contact,
+\eqref{eq:virial} gives
+\[
+ \|W_{j+1}\|^2\le C K x^{2r_{j+1}},\qquad
+ |p_{j+1}|^2\ge c s_{j+1}^2/K,\qquad
+           F^2\le C K x^{r_j}\mathcal D_j .             \tag{*}
+\]
+Indeed $|p_j|\ge c s_j$, and
+$s_j^2/s_{j+1}^2=x^{r_j}$. The constants in these bounds,
+and below unless marked otherwise, are independent of $K$.
+We may take $M$ large after fixing $K$.
+
+\subsection{The differential inequality}
+
+We prove, through the same stopping time,
+\begin{equation}\label{eq:damp}
+        E_j'\le -c\mathcal D_j+C K\theta^2 s_{j+1}^2 .
+\end{equation}
+We include the estimates in detail since the scales being
+subtracted can be much larger than $E_j$ itself.
+Differentiating the gains gives
+\begin{align}
+ \frac{\lambda_{i+1}'}{2\lambda_{i+1}}
+   &=-\frac{(1+\delta)A_{i+1}}{\sqrt{\lambda_{i+1}}}z_i+
+       \frac{a_{i+1}^\top W_{i+1}a_i'}{\sqrt{\lambda_{i+1}}},
+                                                            \notag\\
+ a_{i+1}'&=\frac{Q_{i+1}(-p_{i+1}z_i+W_{i+1}a_i')}
+                           {\sqrt{\lambda_{i+1}}}.         \label{eq:motion}
+\end{align}
+Also
+\[
+ \ip{p_1 q^\top-p_0 q_0^\top}{P'}
+    =-y_1^\top p_0'+\ip{(p_1-p_0)(q-q_0)^\top}{P'} .
+\]
+To see this differentiate $P q_0+\alpha_1 p_0=0$ and
+$q_0=M(P^\top p_0-u)$, and use $y_1=D(p_1-p_0)$.
+Consequently \eqref{eq:E1prime} and
+$A_i=A_1/\sqrt{\lambda_2\cdots\lambda_i}$ give
+\begin{align}
+ \tfrac12 E_j'={}&-\sum_{i=1}^{H-1}|p_{i+1}|^2|y_i|^2-M C_H^2|y_H|^2
+       -\sum_{i<j}(1+\delta)A_{i+1}^2 b_i z_i\notag\\
+   &+\sum_{i<j}\frac{B_i}{\sqrt{\lambda_{i+1}}}
+                     a_{i+1}^\top W_{i+1}a_i'\notag\\
+   &-(y_1+b_1 a_1)^\top p_0'
+                  +\ip{(p_1-p_0)(q-q_0)^\top}{P'} .     \label{eq:Ejprime}
+\end{align}
+
+\paragraph{Parallel dissipation.}
+For $i<j$, combine $-|p_{i+1}|^2 z_i^2$ with the corresponding
+last term of the first line, using
+$|p_{i+1}|^2\ge (1+\delta)^2 A_{i+1}^2$. The sum is at most
+\[
+ C s_{i+1}^2\theta\,|z_i+b_i/(1+\delta)|
+   \le C\theta^2 F+C s_{i+1}^2\theta^2/\sqrt M
+   \le C(\theta^2 F+\theta^4)
+\]
+by \eqref{eq:parallel}. The remaining negative terms are
+bounded above by $-c\mathcal D_j$.
+
+\paragraph{Motion of the directions.}
+By \eqref{eq:motion} and the transverse bounds, for $i<j$,
+\[
+ |a_i'|\le C\,\frac{s_i}{\mu}|a_1'|+
+                C\sum_{k=2}^i\frac{s_i}{s_{k-1}}s_{k+1}|z_{k-1}|.
+\]
+Indeed $|Q_k p_k|\le C|p_{k+1}|\le C s_{k+1}$ for $k<j$.
+The coefficient multiplying $|a_i'|$ in the second line of
+\eqref{eq:Ejprime} is at most $C\theta s_{i+1}$ because
+$a_i'\perp a_i$. For the sum over $k$ use
+\[
+ \theta s_{i+1}\frac{s_i}{s_{k-1}}s_{k+1}
+        \le \theta s_{k+1}^2 s_k/s_{k-1}=\theta^3
+\]
+and $|z_{k-1}|\le C(\theta+F/s_{k-1})$.
+The first term costs at most
+$C\theta s_2\mu(\mu\epsilon_M+|y_1|)/M$
+by \eqref{eq:a1}. By \eqref{eq:parallel}, $x\le1+M$ and
+$x^{5/4}\epsilon_M/M\le C$, these costs are together at most
+$C(\theta^4+\theta^2 F)$.
+
+\paragraph{Adjustment of the input matrix.}
+We bound the last line of \eqref{eq:Ejprime} by
+\begin{equation}\label{eq:last}
+   C(\theta^4+\theta^2 F)+
+           C\frac{\mu}{M}(\mu+|y_1|)|y_1|^2 .
+\end{equation}
+For the last inner product this follows from
+$|p_1-p_0|+|q-q_0|\le C|y_1|$ and $|p_1|\le C\mu$.
+In the other term, if $|y_1|\ge\mu$ use \eqref{eq:a1}
+directly. Otherwise the component along $a_1$ costs at most
+$C\mu^3(F/\mu+\theta/\sqrt M)/M$ by \eqref{eq:parallel}.
+The perpendicular component costs at most
+$C\mu^2(\mu\epsilon_M+|y_1|)|Q_1 y_1|/M$.
+Use $|Q_1 y_1|\le F/s_2$ for the part with $\epsilon_M$.
+This proves \eqref{eq:last}.
+
+If $|y_1|\le C_0\theta$ the remaining term in \eqref{eq:last}
+is at most $C\theta^4$. Otherwise, for $C_0$ large enough,
+\eqref{eq:parallel} gives
+$|y_1|^2\le C(\mathcal D_j/s_2^2+F^2/\mu^2)$ by absorbing
+the $\theta^2$ term. Since $E_1\le C s_2^2$ we have
+$|y_1|\le C\sqrt M s_2$. By (*) the coefficient of
+$\mathcal D_j$ is therefore at most
+\[
+   \frac{C}{M}(1+\sqrt M x^{-1/4})(\sqrt x+K x^{r_j})=o(1)
+\]
+for fixed $K$ since $r_j\le1/4$.
+Finally $\theta^2 F\le c_0\mathcal D_j+C_{c_0}K\theta^4 x^{r_j}$
+by (*), for any $c_0>0$. Since $\theta^4 x^{r_j}=\theta^2 s_{j+1}^2$,
+this proves \eqref{eq:damp}.
+
+\subsection{Closing the induction}
+
+At first contact we claim
+$\mathcal D_j\ge c E_j^3/s_j^2$.
+If a term $|p_l|^2$ for $l>j$ is at least a fixed small
+fraction of $E_j$, use \eqref{eq:telescoping}.
+Now $|p_{l-1}|+|p_H|\le C s_j$, so the claim follows
+as in the base case. Otherwise use \eqref{eq:sumE}.
+The term $|Q_j p_j|^2$ is bounded by $C|p_{j+1}|^2$.
+For $2\le i<j$, projecting
+$y_i=W_i y_{i-1}+\alpha_i p_i$ gives
+\[
+   |Q_i p_i|\le C(|Q_i y_i|+|Q_{i-1}y_{i-1}|).
+\]
+Finally $y_1^\top D^{-1}y_1\le C(|Q_1 y_1|^2+z_1^2/M)$
+because $a_1$ is in the range of $P$.
+If the perpendicular terms account for a fixed fraction,
+then $\mathcal D_j\ge c s_j^2 E_j$, which suffices since
+$E_j\le C s_j^2$. In the remaining case
+$z_1^2/M\ge c E_j$. By \eqref{eq:parallel} and (*),
+$\mathcal D_j\ge c M\mu^2 E_j/(K x^{r_j})$, since
+$\theta^2/M=o(E_j)$ at contact. This too suffices for
+large $M$ at fixed $K$, since $E_j^2/s_j^2=K^2\theta^2$
+at contact.
+
+Consequently \eqref{eq:damp} at first contact gives
+\[
+     E_j'\le(-cK^3+CK)\theta^2 s_{j+1}^2 ,
+\]
+strictly below $(K s_{j+1}^2)'$ for large $K$.
+The bound holds initially by the scaled loss bound, so there
+is no contact. Now fix $K$. From (*) and \eqref{eq:sumE}
+we have $E_j\asymp|p_{j+1}|^2\asymp s_{j+1}^2$ and the
+tail bound. Dividing \eqref{eq:damp} by $E_j$ gives the
+integral bound in \eqref{eq:hier}. Finally
+\[
+    \sqrt{\lambda_{j+1}} |p_{j+1}|
+               \ge (1+\delta)A_j\ge c s_j
+\]
+gives the matching lower gain and $A_{j+1}\asymp s_{j+1}$.
+This proves Proposition~\ref{prop:induct}.

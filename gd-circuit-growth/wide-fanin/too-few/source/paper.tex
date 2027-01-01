@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a wide tanh network fits every example and fails even on a single bit},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{When a wide tanh network fits every example and fails even on a single bit}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a fully connected tanh network of fixed depth with
+independent Gaussian fan-in weights, a linear readout and equal
+hidden widths $m$. Train all entries by full-batch gradient
+descent on one sample of $n$ labeled examples from the uniform
+Boolean cube in dimension $d$. If $m$ exceeds $d$ by a polynomial
+factor and $n$ is polynomially below $\sqrt{md}$, sufficiently
+small steps drive the training error to zero, yet the test mean
+squared error is bounded below by a positive constant throughout
+training, even for a single input bit. The lower bound holds
+for every deterministic signed Boolean target and every iteration
+count. A nonlinear component of the initial random function
+survives throughout a ball containing the entire trajectory.
+\end{abstract}
+
+\section{The sample matters even for a simple rule}
+
+Fix a number $H\ge1$ of hidden layers. For independent fair signs
+$X\in\{-1,1\}^d$ and a deterministic signed Boolean rule
+$Y=f(X)$, use the network
+\[
+ h_0=X,\qquad z_j=W_j h_{j-1},\qquad h_j=\tanh(z_j),\qquad
+ F=a^\top h_H.
+\]
+All hidden widths are $m$. The entries of $W_1$ start independently
+as $N(0,1/d)$, all other entries including the readout as
+$N(0,1/m)$, independently of one another and the data. Use one
+sample of $n$ independent labeled inputs. Each step subtracts
+$\eta$ times the gradient of the average of $(F-Y)^2/2$ from
+every weight. Use Euclidean length on the parameter vector
+$\theta=(W_1,\ldots,W_H,a)$, operator norm on matrices unless
+marked $\Fr$, and $\|\cdot\|_p$ for population moments conditional
+on training. A superscript $0$ denotes initialization.
+
+\begin{theorem}\label{thm}
+Fix $\rho>0$ and $B>1+\rho$. Take
+\[
+ d^{1+\rho}\le m\le d^B,\qquad
+ 1\le n\le d^{-\rho}\sqrt{md},\qquad
+                       0<\eta\le m^{-2}.
+\]
+There is a constant $c>0$ depending only on $H,B$ such that
+for every sequence of rules, with probability tending to one,
+\begin{align*}
+ \Emp (F_{\theta_k}-Y)^2
+    &\le \exp(-c k\eta m/n)\Emp (F_{\theta^0}-Y)^2
+                                  &&\text{for all }k\ge0,\\
+ \inf_{k\ge0}\E_X(F_{\theta_k}-f(X))^2&\ge c .
+\end{align*}
+Here $\Emp$ is the sample average and the second line uses a
+fresh input.
+\end{theorem}
+
+One can take $\rho$ as small as desired, subject to both
+inequalities. For instance, for any fixed $0<\beta<1$ and
+$m$ of order $d^{1+\beta}$ the lower bound applies below
+$d^{1+\beta/2}$ by any fixed power. At widths polynomially
+larger than $n^2/d$, increasing the number of steps, even
+beyond every polynomial, cannot by itself remove this error.
+This is a result about numerical predictions. It imposes
+no sign error floor.
+
+The issue is initialization. There is enough freedom in the
+last hidden layer to fit the sample after only a small displacement
+of the parameters, although all layers are trained. We test
+the change in predictions against a particular function
+constructed from the random initialization. A bound using the
+largest eigenvalue of the input feature covariance on its own
+would lose the result when $n>d$. Isolating a high Gaussian
+degree in the final activation avoids that loss.
+
+\section{Conditional Gaussian pairs}
+
+Write $M=m/d$. Use $P$ for a fixed power of $\log d$ times a
+constant, allowed to increase finitely many times. Constants
+may depend on $B,H$. With high probability the upper weight
+matrices and readout have bounded norm, by Gaussian norm
+bounds. We use the following elementary properties of
+initial features.
+
+\begin{lemma}\label{pairs}
+Set $q_0=1$, $q_j=\E\tanh^2(\sqrt{q_{j-1}}G)$, $G\sim N(0,1)$.
+For a random input pair $x,y$ at each hidden layer, the two
+normalized squared feature lengths $|h_j^0(x)|^2/m, |h_j^0(y)|^2/m$
+are within $P/\sqrt d$ of $q_j$ and
+$|h_j^0(x)^\top h_j^0(y)|/m\le P/\sqrt d$, except with
+probability smaller than any prescribed inverse power of $d$.
+Use $d$ in the denominator at level zero.
+The probability is joint over independent $x,y$ and weights.
+The same estimates hold simultaneously over all distinct
+sample indices with high probability.
+\end{lemma}
+\begin{proof}
+At level zero use Hoeffding. Given the previous vectors,
+the new preactivations are independent Gaussian pairs across
+rows with the previous normalized lengths and cross moment
+as covariance entries. The new conditional second moments
+are smooth in these entries near the limiting positive definite
+matrix. The conditional cross moment vanishes at zero covariance
+by oddness. Apply Hoeffding to the bounded products and induct,
+then take a union bound over the sample. The one-input length
+estimate also holds for $n=1$.
+\end{proof}
+
+For a previous feature vector $h=h_{j-1}^0$ of length $p$
+put $s(x)=|h(x)|^2/p$. Given earlier layers and an independent
+row $w$ of $W_j^0$, expand $\tanh(w^\top h(x))$ in orthonormal
+Hermite polynomials of $w^\top h(x)/\sqrt{s(x)}$ under $w$.
+Denote the part of degrees at least $l$ by $\xi_l(w,x)$,
+setting it to zero at $s=0$. All its fixed moments under $w$
+are uniformly bounded at every $x$ by the finite subtraction
+and boundedness of tanh. Write
+\[
+       v_l(s)=\E_w \xi_l(w,x)^2 .
+\]
+It is continuous and strictly positive at positive $s$,
+since tanh agrees with no polynomial under a nondegenerate
+Gaussian. Between two inputs the residual covariance is
+bounded in absolute value by $|\operatorname{corr}(x,y)|^l$,
+where the correlation is the normalized inner product of
+the two previous vectors. This follows by the bivariate
+Hermite identity, multiplying each matching degree $k$ by
+the correlation to power $k$, and Cauchy--Schwarz. Different
+degrees are orthogonal even between different inputs.
+Let $\xi_{j,l}$ denote the vector using the actual initial
+rows in that layer.
+
+\begin{lemma}\label{cov}
+With high probability, for every layer,
+\[
+ \|\E_X \xi_{j,l}\xi_{j,l}^\top\|
+             \le P(1+m d^{-l/2}),\qquad
+ \|\E_X h_j^0(h_j^0)^\top\|\le P M
+\]
+for any fixed finite list of degrees $l$.
+\end{lemma}
+\begin{proof}
+The diagonal of the first matrix is at most $P$ with high
+probability. Indeed for each input and row the subtracted
+polynomial has Gaussian polynomial tails uniformly, so outside
+a set of arbitrarily small inverse polynomial probability
+the residual is bounded by $P$. Integrating the exceptional
+second moments and using Markov gives the assertion for
+all rows. For two distinct rows the expected square of
+their inner product in population $L^2$ is at most
+$P d^{-l}$ by conditional independence, the preceding
+covariance estimate on input pairs, and Lemma~\ref{pairs}.
+Apply Markov to the squared off-diagonal Frobenius norm.
+For the second assertion, use $l=3$. The omitted part equals
+$a_j(s) W_j^0 h$, with a scalar $|a_j(s)|\le1$ by Gaussian
+integration by parts and the derivative bound for tanh.
+Oddness removes degrees zero and two. This proves the covariance
+estimate by induction using $\|W_1^0\|\le C\sqrt M$ and
+bounded upper operator norms.
+\end{proof}
+
+\section{Fitting the data by a small displacement}
+
+Use $H_j^0$ for the feature matrix whose columns are the
+initial training features in layer $j$, including $H_0$ for
+the inputs. With high probability
+\begin{equation}\label{eq:sample}
+ \|H_j^0\|\le C_*\sqrt m(1+\sqrt{n/d}),\qquad
+ (H_H^0)^\top H_H^0\succeq c_*m I_n .
+\end{equation}
+Here and below $C_*,c_*$ denote positive constants.
+The first bound starts with $\|H_0\|\le C_*(\sqrt d+\sqrt n)$
+by a net and sign concentration. Given $H_{j-1}^0$, the dot
+product of a new row with a unit vector is centered and
+sub-Gaussian with parameter $C_*\|H_{j-1}^0\|/\sqrt{m_{j-1}}$
+by Gaussian Lipschitz concentration, where $m_0=d$ and $m_i=m$
+for $i\ge1$. A net over the sphere of dimension $n$ and the
+sum-of-squares tail bound for $m$ independent rows give the
+estimate at the next layer since $n=o(m)$.
+
+For the second bound fix an integer $l>2B+4$. Given the inputs
+to the final layer, the second moment of a new row dominates
+that of its degree-$\ge l$ part by Hermite orthogonality. The
+latter has diagonal entries tending uniformly to
+$v_l(q_{H-1})>0$ and off-diagonal entries bounded by
+$(P/\sqrt d)^l$ by Lemma~\ref{pairs}. Since $n\le m\le d^B$,
+its least eigenvalue is bounded below. Matrix Chernoff
+\cite{tropp} applied to the independent row outer products,
+each bounded by $n I_n$, gives the result, with failure
+probability at most $n\exp(-c_*m/n)$.
+
+Let $b=(\log d)^3\sqrt{n/m}$. All parameters with
+$|\theta-\theta^0|\le 2b$ have upper matrices and readout
+of bounded norm. By the forward recursion and the Lipschitz
+activation,
+\[
+    \|H_j-H_j^0\|_\Fr\le C_* b\sqrt m(1+\sqrt{n/d})=o(\sqrt m).
+\]
+Indeed each injected change contributes at most
+$\|W_j-W_j^0\|_\Fr\|H_{j-1}^0\|$, and the earlier changes
+are propagated by bounded upper matrices. The smallness uses
+both $\sqrt{n/m}$ and $n/\sqrt{md}$. Thus the lower bound
+in \eqref{eq:sample} persists, changing the constant. For
+$L=\Emp(F-Y)^2/2$ we obtain
+\begin{equation}\label{eq:PL}
+         |\nabla L|^2\ge|\nabla_a L|^2\ge c_*(m/n)L .
+\end{equation}
+This uses the readout gradient only, while allowing all
+entries to change.
+
+Throughout the ball the Hessian of $L$ has norm at most
+$C_* m^{3/2}$. Indeed the scalar output and its first and
+second directional derivatives at a single input are bounded
+by $C_*\sqrt m,C_*\sqrt m,C_*m$ for unit directions,
+by bounded activations and derivatives, and propagation through
+the upper matrices. Initially $L\le\log d$ with high probability
+by the bounded expectation over the Gaussian readout.
+If an iterate lies in the ball of radius $b$ with this loss
+bound, its step length is at most
+$C_*\eta\sqrt{m\log d}=o(b)$, so the segment lies in the
+larger ball. Taylor's formula gives
+$L-L^+\ge \eta|\nabla L|^2/2$. By \eqref{eq:PL} this gives
+the claimed exponential decay. Also,
+\[
+       \eta|\nabla L|\le C_*\sqrt{n/m}\,(\sqrt L-\sqrt{L^+})
+\]
+by dividing by $|\nabla L|$ and using \eqref{eq:PL}, with
+zero loss handled directly. The sum of step lengths is
+therefore less than $b$, completing the induction for all time.
+
+\section{A test function that survives training}
+
+Use the same fixed $l>2B+4$ and let
+$\xi=\xi_{H,l}$, $v=v_l(q_{H-1})>0$. Our scalar test
+function is
+\[
+                 g(X)=(a^0)^\top \xi(X).
+\]
+With high probability,
+\begin{equation}\label{eq:g}
+ \E g^2=v+o(1),\qquad \E g F_{\theta^0}=v+o(1),
+                 \qquad \E gY=o(1).
+\end{equation}
+To see this, conditional on previous layers the spatial
+averages $m^{-1}\E_X|\xi|^2$ and
+$m^{-1}\E_X \xi^\top h_H^0$ converge to $v$ in probability,
+by independent rows with bounded second moments of the
+corresponding summands. Both conditional means are
+$\E_X v_l(s(X))$ by Hermite orthogonality and converge to
+$v$ by Lemma~\ref{pairs} and boundedness. Now condition on
+all hidden weights. A quadratic form $(a^0)^\top D a^0$ has
+mean $\tr(D)/m$ and variance at most $2\|D\|_\Fr^2/m^2$.
+For $D=\E_X \xi\xi^\top$ or $\E_X \xi(h_H^0)^\top$,
+$\|D\|_\Fr^2\le Pm$ by Lemma~\ref{cov} applied to each
+column and the length bounds. Finally $|\E_X \xi Y|^2\le P$
+by the same covariance bound, proving \eqref{eq:g}.
+
+\begin{lemma}\label{lem:gradient}
+With high probability
+$|\E_X g(X)\nabla F_{\theta^0}(X)|\le P$.
+\end{lemma}
+\begin{proof}
+The readout contribution uses
+$\|\E \xi(h_H^0)^\top\|_\Fr^2\le Pm$ as above, by conditioning
+on the hidden weights and taking the second moment in $a^0$.
+For a hidden matrix, write the gradient as
+$D(X)^\top a^0 h(X)^\top$ with $h=h_{j-1}^0$ and $D$
+the derivative from $z_j$ to $h_H$ at initialization.
+Then $\|D(X)\|\le C_*$ pointwise. Gaussian fourth moments
+bound the conditional expected squared Frobenius norm of its
+correlation with $g$ by
+\[
+ \frac1{m^2}\left\|\E_X (D^\top \xi) h^\top\right\|_\Fr^2+
+ \frac2{m^2}\sum_{i,k}
+         \left\|\E_X \xi_i(D^\top e_k) h^\top\right\|_\Fr^2 .
+\]
+For the first term apply the covariance bound on $h$ to
+each row and use $\E_X|D^\top\xi|^2\le C_*m$ to get
+$P M/m$. In the second, summing over $i$ costs at most
+$P$ times the squared $L^2$ length of the matrix function
+$(D^\top e_k)h^\top$ by Lemma~\ref{cov}. Summing over
+$k$ now costs at most $P m^2$ before division. Markov with
+a logarithmic factor proves the assertion.
+\end{proof}
+
+
+\begin{proof}[Completion of Theorem~\ref{thm}]
+We check the nonlinear remainder uniformly for $|\Delta|\le b$.
+Use $\delta h_j,\delta z_j$ for the feature and preactivation
+changes from the original parameters to $\theta^0+\Delta$.
+By Lemma~\ref{cov} and the forward recursion,
+\[
+        \||\delta h_j|\|_2+\||\delta z_j|\|_2\le P\sqrt M b .
+\]
+This time the injected term is $(\Delta W_j)h_{j-1}^0$
+in population norm. Let $s_j,t_j$ be the initial output
+gradients with respect to $h_j,z_j$. Their lengths are
+bounded by $C_*$ pointwise. The exact remainder after
+subtracting $F_{\theta^0}$ and its differential at $\Delta$
+is
+\[
+ (\Delta a)^\top\delta h_H+
+ \sum_j\left[t_j^\top(\Delta W_j)\delta h_{j-1}
+       +s_j^\top\{\delta h_j-\tanh'(z_j^0)\odot\delta z_j\}\right].
+\]
+This follows by expanding each feature change and propagating
+its remainder through the initial derivatives. The first
+two types of terms have correlation with $g$ at most
+$P\sqrt M b^2$ by Cauchy--Schwarz and \eqref{eq:g}.
+The remaining terms have absolute values bounded by
+$C_*\|s_j\|_\infty |\delta z_j|^2$.
+
+Off a set of inputs of arbitrarily small inverse polynomial
+measure, $|g|\le P$ and $\max_j\|s_j\|_\infty\le P/\sqrt m$
+with high probability. For the first bound use the polynomial
+Gaussian tails of $\xi_i$ at each fixed input, then the
+independent readout. For the second, conditional on hidden
+weights with bounded upper matrix norms, each coordinate
+at a fixed input is a centered Gaussian of variance at most
+$C_*/m$. Use a union bound, integrate over the input and
+apply Markov. On the exceptional inputs use
+$|\delta z_j|^2\le C_* m$, $\|s_j\|_\infty\le C_*$ and
+Cauchy--Schwarz with \eqref{eq:g}. Thus these terms cost
+at most $P M b^2/\sqrt m+o(1)$ against $g$.
+All these bounds hold on the same event for every $\Delta$.
+
+By Lemma~\ref{lem:gradient}, uniformly on the ball,
+\[
+   |\E g(F_{\theta^0+\Delta}-F_{\theta^0})|
+     \le P(b+\sqrt M b^2+M b^2/\sqrt m)+o(1)=o(1).
+\]
+Indeed $\sqrt M b^2=(\log d)^6 n/\sqrt{md}$.
+By \eqref{eq:g}, Cauchy--Schwarz gives squared test error
+at least $v-o(1)$ throughout the ball. The fitting argument
+keeps the whole trajectory there.
+\end{proof}
+
+\paragraph{Scope.}
+The proof gives a sufficient condition for failure. It leaves
+a gap between $\sqrt{md}$ and the sample sizes at which one can
+prove successful learning of a single bit in some wider-than-input
+regimes. It does not show a sharp transition at $\sqrt{md}$.
+It also does not address larger steps, a smaller initial readout
+or fresh batches at each step.
+
+\begin{thebibliography}{9}
+\bibitem{tropp}
+J. A. Tropp, User-friendly tail bounds for sums of random
+matrices, \emph{Foundations of Computational Mathematics}
+12 (2012), 389--434.
+\end{thebibliography}
+\end{document}

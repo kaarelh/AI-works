@@ -1,0 +1,83 @@
+\section{Transfer to the nonlinear network}\label{sec:finish}
+
+Use \eqref{eq:require} with the comparison in
+Section~\ref{sec:matrix}. With probability tending to one the
+actual parameters are within $o(r^{-10})$ of the matrix steps,
+uniformly through $T$. The test squared error is
+$2\mathcal L+o(r^{-10})$, and the output and hidden features
+agree to this accuracy in $L^2$ and $[\cdot]$, respectively,
+with the following recursion at the matrix states:
+\[
+ \bar h_1=c_1 W X+\xi_1,\qquad
+ \bar h_2=c_2 V\bar h_1+\xi_2,\qquad
+ \bar h_3=c_3 U\bar h_2+\xi_3,\qquad
+                    \bar F=a^\top\bar h_3.
+\]
+Here $\xi_i=h_i^0-c_i z_i^0$ is the nonlinear residual at
+initialization, with $z_i^0$ the preactivation of layer $i$.
+The frozen residual lemma of \cite{projection} gives
+$[\xi_i]=O(1)$. Thus
+\begin{equation}\label{eq:approx}
+ \|F_{\theta_s}-p^\top X\|_2
+      \le c r|z|+C|a|+o(1)
+\end{equation}
+using the matrix $z,a$ on the right. By \eqref{eq:tail}
+this proves the first assertion of Theorem~\ref{th:strong}.
+The lower bound through all steps follows from
+\eqref{eq:objective}. This proves the test error assertions,
+including \eqref{eq:risk} for the actual risk.
+
+For clarity, $|p|^2\to1$ is equivalent to approximation by a
+signed bit. Indeed $\|Y-p^\top X\|_2^2=1-|p|^2$. The linear
+forms have uniformly bounded sixth moments, so approximation
+implies $\E(p^\top X)^4\to1$ by interpolation. The exact fourth
+moment is $3|p|^4-2\sum p_i^4$, so $\max |p_i|\to1$.
+For any $i$ the best sign has disagreement probability
+$(1-|p_i|)/2$, also proving the reverse implication.
+
+\paragraph{Instability and recovery.}
+At the reference steps, the population Hessian agrees in
+operator norm with $\nabla^2\mathcal L$ to a small inverse
+power of dimension by \cite{projection}. The same holds at
+the actual states by its population derivative bounds and
+the parameter comparison, taking $b$ sufficiently small.
+Now
+\[
+ \eta\nabla^2\mathcal L
+       =\kappa J^\top J+O_{\op}(|z|+\eta)
+\]
+on our bounded states, so \eqref{eq:init} and
+\eqref{eq:recover} give both values of $\Lambda$ in
+Theorem~\ref{th:pulse}. The loss estimates follow from
+\eqref{eq:objective} and Lemma~\ref{lem:pulse}.
+
+\input{tangent}
+
+\paragraph{Hidden changes.}
+The local comparison theorem also applies to the list of
+mixed reference states obtained by changing just one matrix
+to its value at the later time in Theorem~\ref{th:motion}.
+These states are equivariant, sample independent, and of
+bounded Frobenius displacement. They need not themselves be
+produced by gradient descent. The population Lipschitz bounds
+of \cite{projection} transfer the estimates to the corresponding
+mixed actual states, with error $o(r^{-10})$ after reducing $b$.
+For $V$ and $U$ the two isolated feature changes in the barred
+network are
+\[
+    c_2 (\Delta V)\bar h_1,\qquad c_3 (\Delta U)\bar h_2.
+\]
+Here $\Delta$ denotes either one step or the endpoint change,
+and the inputs to the matrices are those at the earlier time.
+Since $\bar h_1=c_1 r P X+\xi_1$ and
+$\bar h_2=c_1 c_2 r B X+c_2 V\xi_1+\xi_2$, their projection
+norms are respectively
+\[
+ c_1 c_2 r\|(\Delta V)P\|+O(\|\Delta V\|),\qquad
+ c r\|(\Delta U)B\|+O(\|\Delta U\|).
+\]
+This uses the exact identity $[QX]=\|Q\|$. The error from
+comparison is negligible even at the one-step scale
+$\omega\asymp r^{-4}$. Equations \eqref{eq:vel} and
+\eqref{eq:action} and the endpoint argument now prove
+Theorem~\ref{th:motion}. \qed

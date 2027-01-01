@@ -1,0 +1,44 @@
+\section{Two variance inequalities for tanh}\label{sec:coeff}
+
+The following rational enclosures suffice for
+Lemma~\ref{lem:barrier}:
+\[
+ \begin{array}{c|cc}
+       &\text{lower bound}&\text{upper bound}\\ \hline
+  q_1&0.39429448&0.39429450\\
+  q_2&0.23645039&0.23645043\\
+  q_3&0.16665633&0.16665638\\
+  \alpha/\beta&0.53680230&0.53682991\\
+  \gamma/\beta&2.43143798&2.43147077
+ \end{array}
+\]
+We give the complete procedure, implemented in
+\texttt{verification/constants.py}. At an endpoint $v$ of the
+preceding variance interval use
+\[
+        \frac{\int_0^\infty \tanh^2(x)e^{-x^2/(2v)}\,\dd x}
+             {\int_0^\infty e^{-x^2/(2v)}\,\dd x}.
+\]
+This is increasing in $v$ by rescaling. The tails past ten
+are at most $e^{-50}/10<10^{-20}$ for $1/5\le v\le1$.
+On $[0,10]$ apply composite Simpson quadrature with mesh
+$1/512$. A bound of 6000 on both fourth derivatives gives
+error at most $60000/(180\cdot512^4)$. To verify that bound,
+derivatives of $\tanh^2$ of orders $0$ through $4$ are bounded
+by $1,4,24,192,1920$, respectively, using the coefficient sum
+of the polynomials obtained by iterating
+$(1-u^2)\dd/\dd u$ on $u^2$. For the Gaussian the corresponding
+bounds are $1,3,5,18,75$ by differentiating its representation
+as $\E\exp(ixZ/\sqrt v)$ and using Gaussian absolute moments.
+Use Leibniz's rule.
+
+For arithmetic use intervals with endpoints multiples of
+$10^{-24}$, rounding outwards. To evaluate $e^{-t}$ for
+$0\le t\le250$ use the alternating Taylor sums of orders
+19 and 20 at $t/256$ and square the resulting nonnegative
+interval eight times. Use
+$\tanh^2 x=((1-e^{-2x})/(1+e^{-2x}))^2$. Sum and combine
+the bounds as rationals, rounding each variance interval
+outwards to eight decimal places before the next layer.
+Finally $c_i=1-q_i$ exactly, so substitution in
+\eqref{eq:coef} gives the displayed ratio bounds.

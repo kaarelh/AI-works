@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning above the initial stability threshold in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\pul}{\mathrm{p}}
+\newcommand{\eqm}{\mathrm{eq}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\hc}{\mathcal H}
+\newcommand{\lp}{\mathscr L}
+\newcommand{\mm}{\mathcal M}
+\newcommand{\rp}{\mathcal R}
+\newcommand{\const}{C_{\!*}}
+\newcommand{\little}{o_{\Pp}}
+\newcommand{\diff}{\mathrm D}
+\newcommand{\all}{\mathcal A}
+\title{Learning above the initial stability threshold\\
+       in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How does gradient descent learn when the step size makes the
+initial linear approximation unstable? We give a complete answer
+in one regime of three equally wide tanh layers. All weights
+start as independent Gaussians of fan-in variance. All train
+by gradient descent on squared loss at one constant step size.
+For arbitrary Boolean labels on independent fair bits, the test
+loss first rises from order one to order width divided by input
+dimension. The network reduces its own curvature and recovers.
+By a polynomial deadline its predictions approach the best
+linear predictor. Thus vanishing test mean squared error is
+equivalent to agreement with a signed input bit except on a
+vanishing fraction of the cube.
+
+A short period of instability and a long period of learning
+both change the hidden layers. We compute the second-order
+correction that puts every initially unstable mode below
+threshold. Much later, two hidden matrices move by order one
+over polynomially many updates. Their velocities depend on
+the labels even after the leading term of the test loss has
+stopped changing. At the next order the initial instability
+leaves a lasting cost relative to a smaller step.
+\end{abstract}
+
+\section{Learning with a constant step above threshold}
+
+Let $X$ be uniform on $\{-1,1\}^d$, let $Y=f(X)$ for any
+$f:\{-1,1\}^d\to\{-1,1\}$, and write
+\[
+ p=\E XY,\qquad p^\top X=\text{best linear prediction without
+ an intercept}.
+\]
+Both $f$ and its linear weight $|p|^2$ can vary arbitrarily with $d$.
+Use the fully connected network
+\begin{equation}\label{eq:model}
+ h_1=\phi(WX),\quad h_2=\phi(Vh_1),\quad h_3=\phi(Uh_2),
+ \quad F=a^\top h_3,\qquad \phi=\tanh .
+\end{equation}
+There are no biases. Each hidden width is $m$. All entries of
+$W,V,U,a$ start independently with centered Gaussian laws,
+of variance $1/d$ in $W$ and $1/m$ elsewhere. Starting at
+$\theta_0=(a_0,U_0,V_0,W_0)$, train all entries by
+\[
+    \theta_{s+1}=\theta_s-\eta\nabla_\theta \tfrac12
+                         \Emp(F_{\theta_s}(X)-Y)^2,
+\]
+where $\Emp$ averages over one reused sample of $n$ independent
+examples. Write $\loss_s=\E_X(F_{\theta_s}(X)-f(X))^2$ for the
+test error on a fresh input conditional on training.
+
+\paragraph{Scale of the step.}
+For a standard normal $Z$, define
+\[
+ q_0=1,\qquad q_i=\E\phi(\sqrt{q_{i-1}}Z)^2,\qquad
+ c_i=\E\phi'(\sqrt{q_{i-1}}Z),\qquad c=c_1c_2c_3 .
+\]
+Take
+\begin{equation}\label{eq:regime}
+ \begin{gathered}
+ m=\lceil d^{1+b}\rceil,\quad n\ge d^{1+\epsilon},\quad
+ r=\sqrt{m/d},\quad \kappa=(2+\delta)/3,\\
+ \eta=\kappa/(c^2r^2),\qquad
+ T=\lfloor h r^2/\eta\rfloor,\qquad \tau=s\eta .
+ \end{gathered}
+\end{equation}
+Here $\epsilon>0$ is fixed and $n$ is polynomial in $d$. Take
+$\delta>0$ sufficiently small and fixed, then $h>0$ sufficiently
+small and fixed, and finally the width exponent $b>0$ sufficiently
+small and fixed. In particular $r$ diverges as a power of $d$.
+The sample can be polynomially smaller than the number of weights.
+
+For a positive eigenvalue $\ell$ of the Hessian of the half-loss,
+the homogeneous linearized step multiplies that mode by
+$1-\eta\ell$. The value $\eta\ell=2$ is its stability threshold.
+Let $\Lambda_s$ be $\eta$ times the largest eigenvalue of the
+\emph{population} half-loss Hessian at $\theta_s$.
+
+\begin{theorem}[Instability and recovery]\label{th:pulse}
+With probability tending to one,
+\[
+ \Lambda_0=2+\delta+o(1),\qquad
+ \Lambda_{s_{\rec}}=2-\frac{25}{72}\delta^2+O(\delta^3)+o(1),
+       \qquad s_{\rec}=\lceil C_\delta\log r\rceil
+\]
+for a sufficiently large constant $C_\delta$. The initial test
+error is bounded. At an update $s=\log_{1+\delta} r+O_\delta(1)$,
+\[
+           \loss_s/r^2=c^2(9\delta^2/32+O(\delta^3))+o(1).
+\]
+The $O(\delta^3)$ constants here are absolute. At the same step size, gradient descent on the affine
+linearization of \eqref{eq:model} at initialization has test
+error diverging at every diverging iteration count, both with
+the same training sample and with the population gradient.
+\end{theorem}
+
+\begin{theorem}[All Boolean rules]\label{th:strong}
+For any $L_d\to\infty$,
+\[
+   \sup_{L_d\le s\eta\le T\eta}
+         \|F_{\theta_s}-p^\top X\|_{L^2(X)}=\little(1),
+ \qquad
+ \min_{0\le s\le T}\loss_s=1-|p|^2+\little(1).
+\]
+In particular the following are equivalent.
+\begin{enumerate}
+\item $\min_{s\le T}\loss_s\to0$ in probability.
+\item $\loss_T\to0$ in probability.
+\item $|p|^2\to1$.
+\item There are indices $j_d$ and signs $e_d$ such that
+$\Pp(f(X)\ne e_d X_{j_d})\to0$.
+\end{enumerate}
+\end{theorem}
+
+The statement concerns numerical predictions. For majority on
+a growing odd subset of inputs, thresholding the prediction gives
+vanishing classification error, since the normalized sum of the
+relevant signs converges to a standard normal. The limiting test
+mean squared error is $1-2/\pi$. Every parity of at least two
+bits gives $p=0$ and test error at least $1-o(1)$.
+
+\paragraph{Does instability leave any learning to do?}
+Consider a late time interval of length comparable to $T$.
+For a matrix or vector function $L$ write $\Delta_s L=L_{s+1}-L_s$.
+Use the operator norm for matrices, Euclidean norm for vectors,
+and $[g]=\sup_{|v|=1}\|v^\top g(X)\|_{L^2(X)}$ for vector features.
+To isolate a hidden matrix's effect, hold fixed the activations
+entering it. For example define
+\[
+  D_s^U(x)=\phi(U_{s+1}h_{2,s}(x))-\phi(U_s h_{2,s}(x)),
+\]
+and use $D_s^V$ analogously with $h_1$. The scale of an update
+in this interval is $\omega=\eta/r^2$.
+
+\begin{theorem}[Continuing feature changes]\label{th:motion}
+Suppose $|p|\ge p_0>0$. With probability tending to one, for
+both $L=V,U$, uniformly for $T/2\le s<T$,
+\[
+     \|\Delta_s L\|\asymp\omega,\qquad
+              [D_s^L]\asymp r\omega .
+\]
+Over $[\lceil T/2\rceil,T]$ the corresponding endpoint differences
+are of orders one and $r$, respectively. For $p=0$, all these
+changes are little-oh of the stated scales, in probability.
+\end{theorem}
+
+In particular the assertions also give lower bounds on changes
+of the updates between two runs from the same initialization
+and inputs, one with the rule of interest and one with zero
+linear weight. The result permits the instantaneous predictions
+to be close to linear while two hidden matrices keep adapting.
+Section~\ref{sec:late} gives their velocity and the first
+correction to the test loss. Theorem~\ref{th:price} proves
+that reversing the late updates to either matrix raises test
+error by order $h/r^2$, even after optimal readout refitting.
+Training at the smaller step $(2-\delta)/(3c^2r^2)$ instead
+of $(2+\delta)/(3c^2r^2)$ lowers test error by order
+$\delta/r^2$ at the same elapsed time $h r^2$. Both comparisons
+assume $|p|$ bounded below and sufficiently small $\delta,h$.
+
+\paragraph{Proof outline.}
+The reduction of \cite{projection} gives a matrix objective with
+a stiff least-squares term for the linear prediction and three
+quadratic penalties for the residual variation of hidden features.
+We analyze its discrete steps. Initially the linear residual
+alternates and grows geometrically in one direction. During a
+short excursion its amplitude obeys a scalar recurrence.
+At the end, the leading expansion of the curvature in transverse
+directions puts it exactly at the threshold. The next term
+determines stability. Once the residual is small, the penalties
+drive motion almost tangent to the constraint of fitting the
+linear projection. We prove stability during this motion and
+derive a slower evolution on the time scale $s\asymp r^4$.
+This is an analysis of one width and rate regime. It does not
+classify larger steps or longer training times.
+
+\input{matrix}
+\input{entry}
+\input{pulse}
+\input{slow}
+\input{late}
+\input{finish}
+\input{extra}
+\appendix
+\input{constants}
+\begin{thebibliography}{9}
+\bibitem{projection} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A matrix model for wide Gaussian networks trained by
+gradient descent}. Companion manuscript.
+\bibitem{tropp} J. A. Tropp.
+User-friendly tail bounds for sums of random matrices.
+\emph{Foundations of Computational Mathematics} 12 (2012),
+389--434.
+\bibitem{mp} Z. Bai and J. W. Silverstein.
+\emph{Spectral Analysis of Large Dimensional Random Matrices}.
+Second edition, Springer, 2010.
+\bibitem{gauss} R. Vershynin. \emph{High-Dimensional Probability}.
+Cambridge University Press, 2018.
+\end{thebibliography}
+\end{document}

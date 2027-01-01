@@ -1,0 +1,230 @@
+\section{Stability during the slower changes}\label{sec:slow}
+
+A stable step at one time need not remain stable. We establish
+a uniform margin below threshold first over bounded elapsed
+times and then up to the deadline.
+
+\subsection{An auxiliary flow}
+
+Consider the ordinary gradient flow of $R$ alone, from
+initialization. In this subsection write $a,U,V$ for this flow,
+which is independent of $P_0$. A dot denotes differentiation
+in elapsed time $\tau$. Put $w=U^\top a$, $A=|a|^2$, $D=|w|^2$.
+Then
+\begin{equation}\label{eq:penalty}
+ \dot a=-Ma,\qquad
+ \dot U=-a(Hw)^\top,\qquad
+ \dot V=-\gamma w w^\top V .
+\end{equation}
+In particular $\dot A=-2\alpha A-2 w^\top H w\le-2\alpha A$.
+The norm of $V$ cannot increase, by differentiating $|V u|^2$
+at each fixed $u$. Also
+\[
+     \frac{\dd}{\dd\tau}(U U^\top-aa^\top)=2\alpha a a^\top .
+\]
+Thus $\|U\|^2\le 5+o(1)$ since
+$A+2\alpha\int_0^\tau A\le A(0)=1+o(1)$.
+The solutions exist globally with bounded norms and with
+bounded total Euclidean displacement by \eqref{eq:penalty}.
+In particular $D\le(5+o(1))A$.
+
+\begin{lemma}[A barrier for the curvature]\label{lem:barrier}
+There are absolute $\epsilon_0,c_0>0$ such that
+$\dot A+\dot D\le-c_0$ whenever $|A+D-2|\le\epsilon_0$
+along the flow, for sufficiently large $d$ on the initial
+geometry.
+\end{lemma}
+
+\begin{proof}
+The coefficients of tanh satisfy
+$\alpha/\beta>1/2$ and $\gamma/\beta<5/2$, as verified in
+Appendix~\ref{sec:coeff}. We may check the limiting boundary
+$A+D=2$, $A\le1$, $\|U\|^2\le5$, $\|V\|^2\le4$, since all
+scalar inequalities below have uniform slack on their compact
+ranges there. In particular $D\ge1$ and $A\ge1/3$.
+Writing $N=(1+A)I+U^\top U$ gives
+\[
+ -(\dot A+\dot D)/2
+     =\alpha(A+D)+w^\top N H w,
+\]
+since $\dot w=-\alpha w-(A I+U^\top U)H w$.
+Let $t=|Uw|^2/D$ and $g=1+A+t$. Then
+\[
+ D/A\le t\le5,\qquad
+ g\ge 1+t+2/(1+t),\qquad
+                 |Nw|^2/D\le g^2+t(5-t).
+\]
+The first lower bound uses $a^\top U w=D$.
+The last bound uses $(U^\top U)^2\preceq 5 U^\top U$.
+As $I\preceq H/\beta\preceq 11 I$, we obtain
+\begin{equation}\label{eq:barrier}
+ -\frac{\dot A+\dot D}{2\beta D}
+       \ge \frac12+6g-5\sqrt{g^2+t(5-t)} >0 .
+\end{equation}
+For the strict inequality square the two positive sides.
+It suffices to check
+$11g^2+6g+1/4-25t(5-t)>0$ at $g=1+t+2/(1+t)$.
+Multiplying by $(1+t)^2$ and setting $u=t-3/2$ gives
+\[
+   36u^4+191u^3+\tfrac{1107}{4}u^2+
+                             \tfrac{129}2 u+\tfrac{859}{16}.
+\]
+Subtract $(6u^2+191u/12)^2$. The remaining quadratic has
+positive leading coefficient and negative discriminant.
+This proves the lemma.
+\end{proof}
+
+Consequently $A+D$ decreases at a rate bounded away from
+zero initially and then stays below $2$ by a fixed positive
+amount after any fixed positive elapsed time. Indeed
+$A(0)+D(0)=2+o(1)$, and the derivative inequality prevents
+a return through the lower edge of the strip.
+
+\subsection{The actual matrix steps on a bounded time interval}
+
+Denote the auxiliary trajectory of \eqref{eq:penalty} by
+$\widetilde\theta(\tau)$, with $\widetilde W=W_0$.
+On each fixed compact time interval, uniformly there,
+\begin{align}
+  K(\widetilde\theta(\tau))&=(1+A+D)I+o_{\op}(1),\notag\\
+  \frac{\dd}{\dd\tau}K(\widetilde\theta(\tau))
+                  &=(\dot A+\dot D)I+o_{\op}(1),\qquad
+        |J(\widetilde\theta)\nabla R(\widetilde\theta)|=o(1).
+                                                      \label{eq:untied}
+\end{align}
+For the first two estimates use \eqref{eq:compress}. The
+matrices $V^\top V,V^\top U^\top U V$ in the compressions
+change by bounded Frobenius norm along the auxiliary flow,
+and their derivatives have bounded Frobenius norm. Hence
+their normalized traces tend to one and those of their
+derivatives to zero by \eqref{eq:moms} and the same Gaussian
+length estimates. In the last estimate $J\nabla R$ is
+$P_0^\top$ applied to a bounded vector independent of $P_0$,
+by the chain rule and $\nabla_W R=0$. The estimates hold on
+time meshes and extend by the bounded derivatives.
+
+Where $K$ is invertible let
+\[
+                 \Pi=I-J^\top K^{-1}J .
+\]
+This is the orthogonal projection onto the kernel of $J$.
+Consider the flow
+\begin{equation}\label{eq:projflow}
+   \dot\theta=-\Pi\nabla R,\qquad
+                   \theta(0)=\theta_{s_{\rec}} .
+\end{equation}
+For any fixed $S>0$, and then sufficiently small $\delta$,
+it stays within $C_S\delta+o(1)$ in Euclidean norm of
+$\widetilde\theta$ on $[0,S]$. Indeed its vector field is
+uniformly bounded and Lipschitz in a fixed neighborhood of
+the auxiliary path since $K$ has least eigenvalue at least
+$1-o(1)$ there on the path. Now use \eqref{eq:recover},
+\eqref{eq:untied} and Gronwall's inequality up to a putative
+exit from that neighborhood. Also the derivative of $K$ along
+\eqref{eq:projflow} differs from that in \eqref{eq:untied}
+by $O_S(\delta)+o(1)$. In particular, on a fixed initial
+interval this derivative is negative definite with a uniform
+margin by Lemma~\ref{lem:barrier}. For the remainder of
+$[0,S]$ the curvature of the auxiliary path is strictly below
+$3$ by a fixed margin, which dominates the perturbation and
+the change of $\kappa$ from $2/3$. With \eqref{eq:recover}
+this gives along \eqref{eq:projflow}
+\begin{equation}\label{eq:spect}
+      g I\preceq\kappa K\preceq(2-g)I\qquad(0\le\tau\le S)
+\end{equation}
+for some $g>0$ depending on $\delta,S$.
+
+The discrete steps \eqref{eq:step} follow \eqref{eq:projflow}
+to $O_{\delta,S}(\eta)$ on this interval, measuring elapsed
+time from recovery. To see this, work until the first exit
+from a fixed small neighborhood of the projected path
+with \eqref{eq:spect} weakened to margin $g/2$.
+By \eqref{eq:bound} and contraction, $|z|=O_{\delta,S}(\eta)$
+starting at recovery. For
+$\widehat\theta=\theta-J^\top K^{-1}z$, one step satisfies
+\[
+   \widehat\theta^+=\widehat\theta-
+        \eta(\Pi\nabla R)(\widehat\theta)+O_{\delta,S}(\eta^2).
+\]
+Indeed the change of $J^\top K^{-1}$ is $O_{\delta,S}(\eta)$,
+and the two terms involving $\kappa J^\top z$ cancel using
+\eqref{eq:bound}. The usual Euler estimate by discrete
+Gronwall proves the claim and rules out exit.
+In this time interval
+\[
+ \|I-\eta\nabla^2\mathcal L\|\le1+C_{\delta,S}\eta
+\]
+since $\eta\nabla^2\mathcal L=\kappa J^\top J+
+O(|z|+\eta)$ and \eqref{eq:spect} holds with the weakened
+margin. Its contribution to \eqref{eq:require} is bounded.
+
+\subsection{A uniform stability estimate up to the deadline}
+
+Choose $S$ large enough that the auxiliary readout has norm
+at most a small absolute number $\epsilon_1>0$ at time $S$.
+At this time the auxiliary path also satisfies
+$\|\widetilde G^\top\widetilde G-I\|=o(1)$, by the compression
+argument in \eqref{eq:untied}. Now take $\delta$ sufficiently
+small depending on $S$. At
+$s_1=s_{\rec}+\lfloor S/\eta\rfloor$, the matrix trajectory has
+$|a|\le 2\epsilon_1$, $|z|=O_{\delta,S}(\eta)$ and parameters
+within $C_S\delta+o(1)$ of $\widetilde\theta(S)$.
+
+We work in a fixed small neighborhood of that auxiliary state,
+taking $\epsilon_1$ smaller than the neighborhood radius.
+There the norms of all matrices except $W$ are bounded,
+$P$ is bounded, and
+$\|I-\kappa K\|,\|I-\kappa G^\top G\|\le q<1$
+for a fixed $q$ by \eqref{eq:gram}. Take the neighborhood
+small enough to allow $|z|$ to be small too. The constants
+here can be absolute since the bounds on the auxiliary path
+are independent of $S$. By \eqref{eq:bound}, after slightly
+increasing $q$ if necessary,
+\[
+                |z^+|\le q|z|+C\eta |a| .
+\]
+The readout step and $G^\top a=z+p/(cr)$ give
+\[
+   |a^+|^2\le |a|^2-2\alpha\eta |a|^2+
+              C(|z|/r+|z|^2+\eta^2|a|^2).
+\]
+Set $Y=|a|^2+\varepsilon_2|z|^2/\eta$ for a fixed sufficiently
+small $\varepsilon_2>0$. Squaring the contraction with a
+slightly larger factor still below one and absorbing
+$C|z|/r$ by Young's inequality yields
+\begin{equation}\label{eq:damp}
+            Y^+\le(1-c_0\eta)Y+C\eta/r^2
+\end{equation}
+for an absolute $c_0>0$. It follows, writing $u=(s-s_1)\eta$,
+\begin{align}
+ |a|&\le C(\epsilon_1 e^{-c_1' u}+1/r),\notag\\
+ |z|&\le C\eta(\epsilon_1 e^{-c_1' u}+1/r)
+                            +C_{\delta,S}\eta q^{s-s_1} .
+                                                    \label{eq:tail}
+\end{align}
+Here $c_1'>0$ may be taken smaller than $c_0/2$. The second
+estimate follows by summing the contraction. The cumulative
+Frobenius displacement of $U,V$ and that of $W$ multiplied by
+$r$ are at most $C(\epsilon_1^2+h)+o(1)$ through $T$ by
+\eqref{eq:bound}. For $\epsilon_1$ small, then $S$ large,
+then $\delta,h$ small, all estimates persist by continuation.
+In particular they give the displacement bound in
+\eqref{eq:require}.
+
+For completeness the second derivative cost is small even on
+this growing time interval. For a unit parameter perturbation
+with readout component $u_a$, the second derivative of
+$\Gamma$ has norm bounded by $C(|u_a|+|a|)$ by bilinearity
+in the readout and the product of the three other matrices.
+The second derivative of $R$ in that direction is bounded below
+by $\alpha |u_a|^2/2-C|a|^2$, by completing the square.
+Thus
+\[
+      \eta\nabla^2\mathcal L
+       \succeq -C(\eta|a|^2+|z|^2/\eta) I
+\]
+by absorbing the mixed term $\kappa C|z||u_a|$ and using
+$J^\top J\succeq0$. The largest eigenvalue stays below two
+because the $O(|z|+\eta)$ perturbation of $\kappa J^\top J$
+is small. The sum of the negative curvature bound is $O(1)$
+by \eqref{eq:tail}. This finishes \eqref{eq:require}.

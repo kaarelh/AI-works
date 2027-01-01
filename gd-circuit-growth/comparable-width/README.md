@@ -53,8 +53,8 @@ Substantial feature learning can also take place through many small changes. In 
 
 In both degree-cutoff results, choosing some fixed cutoff allows strong learning precisely for targets agreeing up to vanishing error with a function of a bounded number of bits. The choice affects the learner and its resource budget. For a parity at that cutoff, freezing either upper hidden matrix or the readout prevents even a constant improvement over predicting zero by the same deadline. Training the initial linearization also fails.
 
-## What remains open
+## Widths larger than the input dimension
 
-These results do not classify general-purpose training at conventional scales. In particular, a simple test for arbitrary labels with fan-in tanh layers considerably wider than the input, a direct unscaled readout and continuing changes throughout several layers remains open. The [earlier single-rate papers](../single-rate/) give related criteria with unequal widths and comparisons with other scalings.
+The [wide fan-in results](../wide-fanin/) characterize learning for arbitrary labels with a direct unscaled readout and tanh layers of width $m=\lceil d^{1+\beta}\rceil$ for a sufficiently small fixed $\beta>0$. Every hidden layer can keep improving the prediction at late times. The gains appear in smaller terms of the test error, and the leading prediction stays linear over the stated window. When this network can discover nonlinear target structure at longer times remains open. See also the [single-rate papers](../single-rate/) for unequal widths and other scalings.
 
 These are mathematical research drafts. The [verification record](verification/) describes the proof reviews and reproducible checks. There is no Lean formalization of these papers.

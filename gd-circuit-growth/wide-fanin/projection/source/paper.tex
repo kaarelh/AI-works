@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A matrix model for wide Gaussian networks trained by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{A matrix model for wide Gaussian networks\\ trained by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study full-batch gradient descent on the weights of a multilayer
+perceptron with independent Gaussian fan-in initialization. All
+hidden layers have the same width $m$, which can exceed the input
+dimension $d$ by a small power. For independent fair input bits,
+a matrix least-squares problem approximates the loss, its gradient
+and its Hessian along a large class of paths. Its only information
+about a Boolean target is the vector of correlations with the input
+bits. Each hidden layer contributes a quadratic penalty determined
+by its activation. The comparison allows order-one changes to
+several weight matrices and polynomial elapsed time, subject to
+a stability condition on the matrix dynamics. It applies to one
+reused sample, even with polynomially more weights than examples.
+\end{abstract}
+
+\section{The reduction}
+
+Suppose that we train a deep tanh network by squared loss. If a
+hidden unit's preactivation were exactly Gaussian, its activation
+would be the sum of its optimal linear approximation and a residual
+orthogonal to that approximation. Can one treat these residuals
+as independent noise throughout training?
+
+We prove a precise version for gradients, curvature and test
+predictions. The residuals are fixed functions of the original
+input, attached to the neurons at initialization. Their coefficients
+change with all the weights above them. For the loss and its first
+two derivatives it suffices to know their variances. In particular
+we retain matrix products even when several factors move.
+The answer will depend on the duration and stability of training.
+
+\paragraph{Model.}
+Let $X$ be uniform on $\{-1,1\}^d$, let $Y=f(X)$ for an arbitrary
+fixed signed Boolean function and put $u=\E XY$. The number $H$
+of hidden layers is fixed. With $m_0=d$, $m_1=\cdots=m_H=m$, set
+\[
+ h_0=X,\qquad z_j=W_jh_{j-1},\qquad h_j=\phi_j(z_j),\qquad
+ F=a^\top h_H .
+\]
+Activations act entrywise. Each is a fixed odd, bounded smooth
+function with bounded derivatives and positive Gaussian second
+moment at positive variance. The argument also allows an identity
+activation. We omit biases. Initially all entries are independent,
+$W_{j,ik}^0\sim N(0,1/m_{j-1})$, $a_i^0\sim N(0,1/m)$.
+The norm on parameters $\theta=(W_1,\ldots,W_H,a)$ is Euclidean,
+using Frobenius norms on matrices. Write
+$L=\E(F-Y)^2/2$, $L_n=\Emp(F-Y)^2/2$, with $\Emp$ the average
+on one independent sample. We train all entries using
+$\theta_{s+1}=\theta_s-\eta\nabla L_n(\theta_s)$, starting at
+$\theta^0$. Thus $a$ itself is trained, with no output multiplier.
+
+\paragraph{The matrix objective.}
+Let $G\sim N(0,1)$ and define
+\[
+ q_0=1,\quad q_j=\E\phi_j(\sqrt{q_{j-1}}G)^2,\quad
+ c_j=\E\phi'_j(\sqrt{q_{j-1}}G),\quad
+ \sigma_j^2=q_j-c_j^2 q_{j-1}.
+\]
+For $b_H=a$ and $b_{j-1}=c_jW_j^\top b_j$ set
+\begin{equation}\label{eq:matrix}
+ \mathcal L(\theta)=\tfrac12\left(1-|u|^2+|b_0-u|^2+
+                   \sum_{j=1}^H\sigma_j^2|b_j|^2\right).
+\end{equation}
+The corresponding predictor uses the frozen residuals
+\[
+ \xi_j=h_j^0-c_j z_j^0,\quad
+ \bar h_0=X,\quad \bar h_j=c_j W_j\bar h_{j-1}+\xi_j,\qquad
+ \bar F=a^\top\bar h_H=b_0^\top X+\sum_j b_j^\top\xi_j .
+\]
+The initial superscript always means evaluation at the original
+weights. Differentiate the barred predictor keeping the $\xi_j$
+fixed. For scalar functions $\|\cdot\|_p$ denotes the population
+$L^p$ norm. For vector functions $v$ put $[v]=\sup_{|b|=1}
+\|b^\top v\|_2$. Unsubscripted matrix norms are operator norms.
+
+\paragraph{Which paths?}
+Let $Q_1,\ldots,Q_H$ be rotations in $SO(m)$, $Q_0=I_d$.
+The action on weights sends $W_j$ to $Q_j W_j Q_{j-1}^\top$ and
+$a$ to $Q_Ha$. A reference state $\theta_*$ is an equivariant
+function of the initialization if it transforms by this same
+rule. The objective \eqref{eq:matrix} is invariant, so any fixed
+time of its gradient flow or gradient descent is equivariant.
+The actual nonlinear network has no such rotation symmetry.
+
+\begin{theorem}[Local comparison]\label{th:local}
+Fix $\eps>0$. Take $m\ge d$, $n\ge d^{1+\eps}$, both polynomial
+in $d$. Use any polynomial-sized list of equivariant reference
+states independent of the sample. There exist constants
+$\delta,c>0$ depending on the fixed model and $\eps$ such that
+if $m/d\le d^\delta$, then with probability tending to one
+the following hold simultaneously at the listed states with
+$|\theta_*-\theta^0|\le d^\delta$:
+\begin{align*}
+ &\max_j [h_j-\bar h_j]+\|F-\bar F\|_2+
+    \sup_{|v|\le1}\|\partial_v(F-\bar F)\|_2\le d^{-c},\\
+ & |L-\mathcal L|+|\nabla L-\nabla\mathcal L|+
+             \|\nabla^2L-\nabla^2\mathcal L\|\le d^{-c},\\
+ &|\nabla L_n-\nabla\mathcal L|\le d^{-c}.
+\end{align*}
+Moreover, there are $0<\chi<c/4$ and $\nu>0$ such that
+for $|\Delta|\le d^{-2\chi}$,
+\[
+ |\nabla L_n(\theta_*+\Delta)-\nabla L_n(\theta_*)
+               -\nabla^2\mathcal L(\theta_*)\Delta|
+           \le d^{-\nu}|\Delta| .
+\]
+All claims allow a further decrease of $\delta$.
+\end{theorem}
+
+\begin{corollary}[Training]\label{cor:gd}
+In the same setting let $\theta_{*,0}=\theta^0$ and consider
+a polynomial number of updates at one step size $\eta>0$.
+There is a $\rho>0$ such that it suffices to have, with probability
+tending to one, $m/d\le d^\rho$, $T\eta\le d^\rho$ and
+\begin{align}
+ \max_{s\le T}|\theta_{*,s}-\theta^0|&\le d^\rho,\nonumber\\
+ \prod_{s<T}\max\{1,\|I-\eta\nabla^2\mathcal L(\theta_{*,s})\|\}
+       &\le d^\rho,\label{eq:stable}\\
+ |\theta_{*,s+1}-\theta_{*,s}+\eta\nabla\mathcal L(\theta_{*,s})|
+       &\le\eta d^{-c}\qquad(0\le s<T).\nonumber
+\end{align}
+Then the empirical iterates stay within $d^{-3\chi}$ of the
+reference states. The test predictions, feature projections
+and losses agree with the barred predictions, barred features
+and matrix objective there to within $d^{-\chi}$.
+Here and below feature error is measured by $[\cdot]$.
+One can reduce $c$ before choosing $\chi,\nu,\rho$.
+\end{corollary}
+
+Indeed while the error is below $d^{-2\chi}$ each step multiplies
+it by at most $\max\{1,\|I-\eta\nabla^2\mathcal L\|\}+
+\eta d^{-\nu}$ and adds at most $2\eta d^{-c}$. The product
+is at most $d^\rho\exp(T\eta d^{-\nu})$, which closes the
+induction for sufficiently small $\rho$. Population features,
+outputs and losses have local Lipschitz bounds polynomial in
+$1+m/d+|\theta_*-\theta^0|$, as proved below. Taking $\rho$
+still smaller gives the last claim.
+
+For an exact matrix gradient flow sampled every $\eta=d^{-\gamma}$
+with fixed $\gamma>0$, Euler error is at most $\eta^2$ times
+a polynomial in the same radius, by \eqref{eq:matrix}.
+In this case one may take $c<\gamma/2$. To verify stability it
+suffices to bound the time integral of the negative part of the
+least Hessian eigenvalue by a sufficiently small multiple of
+$\log d$. The Riemann sum error is polynomial in the radius
+times $T\eta^2$. This form of the criterion permits a large
+positive curvature in the input directions.
+
+
+\input{population}
+\input{masks}
+\input{derivatives}
+\input{sample}
+
+\begin{thebibliography}{9}
+\bibitem{meckes}
+E. Meckes, \emph{The Random Matrix Theory of the Classical
+Compact Groups}, Cambridge University Press, 2019, Chapter 5.
+\bibitem{tropp}
+J. A. Tropp, User-friendly tail bounds for sums of random
+matrices, \emph{Foundations of Computational Mathematics}
+12 (2012), 389--434.
+\end{thebibliography}
+\end{document}

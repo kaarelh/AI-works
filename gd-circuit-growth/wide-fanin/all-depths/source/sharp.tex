@@ -1,0 +1,107 @@
+\section{The leading constants at every layer}\label{sec:sharp}
+
+We continue with $\mu\ge M^{-2}$ and the scaled variables.
+Here late times mean $x\to\infty$, allowing $\mu$ to vary.
+All estimates are uniform in this sense.
+Set
+\[
+       \zeta=\int_0^t A_1^2\,\dd l,\qquad
+       k_i=\left(\frac{\alpha_i}{r_i\prod_{l=2}^{i-1}k_l}
+             \right)^{1/2},\qquad i=2,\ldots,H.
+\]
+Empty products are one. By \eqref{eq:Plaw},
+\begin{equation}\label{eq:zeta}
+ \Phi_1=\frac{\alpha_1\mu^2}{h}(1+O(\epsilon_M)),\qquad
+ A_1^2=\frac{\mu^2}{h}(1+O(\epsilon_M)),\qquad
+ \zeta=\frac{2\mu^2t}{1+h}(1+O(\epsilon_M)).
+\end{equation}
+Thus $1+\zeta\asymp x$.
+
+\begin{proposition}\label{prop:sharp}
+At late times, for $i\ge2$,
+\begin{align}
+    \|W_i\|^2 &\sim\lambda_i\sim k_i\zeta^{2r_i},\notag\\
+    L&=\Phi_1+\sum_{l=2}^H\alpha_l A_l^2+o(A_H^2).
+                                                          \label{eq:sharp}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+To compute the gains we first bound
+$\int_0^t |a_l'|\le C\log(2x)$ for $l<H$.
+For $l=1$, \eqref{eq:a1} gives
+$|a_1'|\le C\theta(\theta+|y_1|)$.
+For $2\le l<H$, \eqref{eq:motion} and the transverse bounds give
+\[
+    |a_l'|\le \frac{C}{\sqrt{\lambda_l}}
+                 (|p_{l+1}||y_{l-1}|+|a_{l-1}'|)
+       \le C(\theta |y_{l-1}|+|a_{l-1}'|).
+\]
+Apply Cauchy--Schwarz and Proposition~\ref{prop:induct}.
+Also $\int |y_H|^2\le C\mu^2/M$ by \eqref{eq:scaled}.
+
+Using \eqref{eq:motion} and
+\[
+ \sqrt{\lambda_i}\,a_{i-1}^\top y_{i-1}
+      =-\alpha_i(1+\delta)A_i+a_i^\top y_i
+                     -a_i^\top W_i Q_{i-1}y_{i-1},
+\]
+we obtain
+\[
+  (\lambda_i^2)'=4\alpha_i(1+\delta)^2 A_{i-1}^2+
+     O\left(x^{3r_i}
+        \big(\theta(|y_i|+|y_{i-1}|)+|a_{i-1}'|\big)\right).
+\]
+The error integrates to at most $C x^{3r_i}\log(2x)$.
+Replacing $(1+\delta)^2$ by one costs at most
+$C x^{4r_i}/\sqrt M\le C x^{3r_i}$ by \eqref{eq:delta}.
+Since all upper gains are bounded initially, it follows that
+\begin{equation}\label{eq:gainintegral}
+     \lambda_i^2
+       =4\alpha_i\int_0^\zeta
+            \frac{\dd z}{\prod_{l=2}^{i-1}\lambda_l(z)}
+                  + O(x^{3r_i}\log(2x)).
+\end{equation}
+We have used $\zeta$ as a new time variable.
+Induction gives the asserted constants since
+$\sum_{l=2}^{i-1}2r_l=1-4r_i$.
+Indeed the integral over bounded $z$ stays bounded and the
+rest is asymptotic to $\zeta^{4r_i}/(4r_i\prod_{l=2}^{i-1}k_l)$.
+The transverse bounds give $\|W_i\|^2=\lambda_i+O(1)$.
+
+To prove the finer cost estimate define
+\[
+   R_*=y_1^\top D^{-1}y_1+\sum_{l=2}^H\alpha_l|Q_l p_l|^2.
+\]
+All terms are nonnegative. By the argument of \eqref{eq:sumE},
+\[
+    E_{H-1}-\alpha_H A_H^2
+       =R_*+\big((1+\delta)^2-1\big)\sum_{l=2}^H\alpha_l A_l^2
+       =R_*+o(s_H^2)
+\]
+uniformly, using $x^{1/2-2r_H}/\sqrt M=o(1)$.
+Projecting the equations for $y_l$ and using the transverse
+bounds gives $|Q_l p_l|\le C(|y_l|+|y_{l-1}|)$, so
+$\int_0^t R_*\le C\log(2x)$.
+
+For a pointwise upper bound use
+$E_{H-1}'\le C\theta^2 s_H^2$, by \eqref{eq:damp}
+with $K$ fixed, or by the base case if $H=2$.
+On the interval $[(1-b)t,t]$ with $0<b<1/2$ fixed,
+$A_H^2$ is within a relative $O(b)+o(1)$ of its final value
+by the gain asymptotics and \eqref{eq:zeta}.
+Compare $E_{H-1}(t)$ with its average on this interval using
+the derivative bound. This gives
+\[
+   E_{H-1}(t)-\alpha_H A_H^2(t)
+      \le O\big(b s_H^2+\log(2x)/(bt)\big)+o(s_H^2).
+\]
+Now $t s_H^2\asymp x^{2r_H}$ at late times. Letting $b$ tend
+to zero proves \eqref{eq:sharp}.
+\end{proof}
+
+The constants in the first line of \eqref{eq:sharp} give the
+size of each cost in the second line. They need not give the
+accuracy required to \emph{subtract} earlier costs when trying
+to measure a later one. That is why the second line uses
+$P$ and the actual gains.

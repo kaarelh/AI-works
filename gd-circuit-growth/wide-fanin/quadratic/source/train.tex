@@ -1,0 +1,114 @@
+\section{Training on a reused sample}\label{sec:train}
+
+\subsection{The polynomial least-squares problem}
+
+Put $D=D_8$, $\Psi=\Psi_8$, $G=\Emp\Psi\Psi^\top$. Since
+$n/D\to\infty$, with probability tending to one
+\begin{equation}\label{eq:sample}
+       G\succeq(1-o(1))I,\qquad
+       \|\widehat f-\low8 f\|_2=o(1),
+\end{equation}
+where $\widehat f$ is the empirical least-squares polynomial
+of degree at most eight. If also $n\ge d^8\log d$ we will
+use $\|G\|\le C_*$, by matrix Chernoff \cite{tropp} since
+$|\Psi|^2=D$ deterministically.
+
+For the lower bound, truncate each squared unit projection
+at $M$. Its expectation is at least $1-C_*/M$ by the fourth
+moment bound. The expected supremum of the difference between
+the empirical and population truncated means in absolute value
+is at most $C_*\sqrt{MD/n}$. Indeed symmetrization and the
+contraction inequality for random signs \cite{lt} reduce the
+calculation to that of unit linear forms at cost $C_*\sqrt M$,
+the Lipschitz constant up to a fixed factor. The expected
+length of the signed average of $\Psi$ is at most $\sqrt{D/n}$
+by its second moment. Take $M\to\infty$ sufficiently slowly and
+apply Markov. Finally, the coefficient vector of
+$\widehat f-\low8 f$ is $G^{-1}\Emp\Psi(Y-\low8 f)$.
+In fact
+$\E|\Emp\Psi(Y-\low8 f)|^2\le D/n$, by independence and
+orthogonality. This proves \eqref{eq:sample}.
+
+For $r=F_\theta-\widehat f$ let
+\[
+          b_\theta=(\Emp r^2)^{1/2}.
+\]
+The empirical loss is $b_\theta^2/2$ plus a constant independent
+of $\theta$. The same is true in the affine model. Its derivative
+uses the fixed Jacobian of the initial network. In both cases the
+gradient of the loss is the gradient of correlation with the
+polynomial of coefficient vector $G r$ at the given point, holding
+$G r$ fixed when differentiating. Thus on the parameter ball of
+Proposition~\ref{prop:grad},
+\begin{equation}\label{eq:PLemp}
+          \|\nabla_V L_n\|_{\Fr}^2
+                \ge 1.8\,\Lambda b_\theta^2 ,
+\end{equation}
+since $|G r|^2\ge(1-o(1))r^\top G r$. In the affine model
+this holds on the whole space. Also
+$b_{\theta^0}\le\sqrt2+o(1)$ by \eqref{eq:top} and
+concentration of $\Emp(F_{\theta^0}-Y)^2$. Conditional on
+the initial network, use the bounded fourth moment of $Y$
+and the degree-eight fourth moment bound on $F_{\theta^0}$.
+
+\subsection{Descent and length of the path}
+
+We bound the Hessian of $L_n$ on the unit parameter ball around
+initialization by $C_*m^4 d^4$. Indeed on the ball of radius
+two, $|W x|\lesssim\sqrt m$ and each coordinate of $Wx$ is
+$O(\sqrt d)$ on every cube input by \eqref{eq:bound} and
+the initial row length bound. Hence $|H_1|\lesssim\sqrt{md}$,
+$|H_2|\lesssim md$, $|H_3|\lesssim m^2d^2$. This bounds the
+output by $C_* m^2d^2$ there. Its derivatives along any unit
+parameter direction through order two have the same bound
+up to constants on the unit ball, by interpolation of a
+univariate polynomial of degree at most fifteen over an
+interval of length two. The same bounds hold for the affine
+model. These estimates prove the Hessian bound and also
+$|\nabla L_n|\le C_*m^4d^4$.
+
+Take the radius $b$ of Proposition~\ref{prop:grad} less than
+$1/2$. Each step starting there stays inside the unit ball,
+since $\eta m^4d^4=o(1)$. Put $b_t=b_{\theta_t}$ and
+$g_t=\nabla L_n(\theta_t)$. The Hessian bound and
+\eqref{eq:PLemp} imply
+\begin{equation}\label{eq:path}
+ b_t^2-b_{t+1}^2\ge (2-o(1))\eta|g_t|^2,\qquad
+      b_t-b_{t+1}\ge (1-o(1))\eta |g_t|^2/b_t
+\end{equation}
+when $b_t>0$. If $b_t=0$ the algorithm stays there.
+Consequently the sum of the lengths of these steps,
+including any first step exiting the smaller ball, is at most
+\[
+                  (1+o(1)) b_{\theta^0}/\sqrt{1.8\Lambda}.
+\]
+This is less than $b$ by taking $K$ large in \eqref{eq:regime},
+as $\Lambda$ is a positive constant times $m/d^8$. Thus no
+such exit occurs. These bounds use no union bound in time.
+They give $b_t\le b_{\theta^0}\exp(-c_*\eta\Lambda t)$ for a
+constant $c_*>0$. By \eqref{eq:sample} this proves both versions
+of Theorem~\ref{thm:main}.
+
+\subsection{Why the joint readout needs the new features}
+
+In fact the total change in the readout has a better bound.
+Since the gradient includes the $V$ and $a$ blocks,
+\[
+    |g_t|^2\ge 2\sqrt{1.8\Lambda}\,b_t |\nabla_a L_n|.
+\]
+Substitute in \eqref{eq:path} and sum to get
+\[
+         \sum_t |a_{t+1}-a_t|
+             \le (1+o(1)) b_{\theta^0}/(2\sqrt{1.8\Lambda}).
+\]
+For $f=\chi_S$ at degree eight, the initial correlation with $f$
+is $o(1)$ with high probability by Lemma~\ref{lem:init} and the
+conditional Gaussian law of the readout. By \eqref{eq:top},
+uniformly for every later time
+\[
+       |a_t^\top C^0 e_S|\le
+          o(1)+\frac{(1+o(1))\sqrt2}{2\sqrt{1.8}}<3/5 .
+\]
+The correlation with the actual prediction tends to one uniformly
+for $t\ge T$ by Theorem~\ref{thm:main}. Since $|a_t|\le2$, this
+proves the first part of Theorem~\ref{thm:move}.

@@ -1,0 +1,152 @@
+\section{The matrix flow with one matrix fixed}\label{sec:frozen}
+
+We now hold $W$ or $V$ at initialization in \eqref{eq:ode}.
+Throughout this section $\mu$ is bounded below by a fixed
+positive constant. In both cases the energy identity still
+holds with the restricted velocity, as does
+$\tfrac12(|a|^2)^{\displaystyle\cdot}=-\ell-u^\top r$.
+
+\subsection{Fixing the input matrix}
+
+The analysis becomes simpler when $W=W^0$. Indeed $P$ and
+$Q$ are now constant, and $\|VQ\|\le\|V^0\|$ still holds
+because $(Q S Q)^{\displaystyle\cdot}=-2\sigma_1^2(Qv)(Qv)^\top$.
+For the fast phase \eqref{eq:fast}, drop the $|v|^2 I$
+term from the damping and take $\dot P=0$. All estimates
+remain valid. In \eqref{eq:scaled} drop the equation for
+$B$ and its dissipation term. Now $G$ is constant, and
+\eqref{eq:scale-bounds} holds for $|p|$ and $\|V\|$ by the
+same proofs. The bound on $\int |R|^2/M$ is unnecessary here.
+Lemma~\ref{lem:sharp} still applies because $L_0$ is constant
+and \eqref{eq:diff} holds without its positive term. Thus
+\[
+       \int_0^{M^2}|w|^2\,\dd\tau\le C\log M,\qquad
+           M\ell(s M^2)=\alpha\mu^2+o(1)
+\]
+for the times of \eqref{eq:rate}.
+
+\subsection{Fixing the second matrix}
+
+When $V=V^0$, the fast phase proof drops $|a|^2 I$
+from both occurrences of $|a|^2 I+S$ in $\dot r$.
+Now $\dot S=0$, and $\sv(W)\ge c\sqrt M$ through
+$\tau_0$ by the displacement bound. This proves the same
+\eqref{eq:fast} and \eqref{eq:firstphase}.
+
+For the rest of training, use again the scaled quantities
+in \eqref{eq:scaled}, but use slow time $s=(\tau-\tau_0)/M^2$
+and denote its derivative by $\partial_s$. The equation
+for $B$ is $\partial_s B=-c_1 p R^\top$. The energy gives
+\begin{equation}\label{eq:fastread}
+    \int\big(c_1^2 |p|^2 |R|^2+M^2|Y_*|^2\big)\,\dd s\le C .
+\end{equation}
+Here, unlike in \eqref{eq:excess}, we must account for
+the fixed relationship $p=c_2 V^\top A$ when minimizing
+over $p$. Define
+\[
+ K=\sigma_2^2 I+c_2^2\sigma_1^2 V V^\top,\qquad
+ Z=c_2^2 V^\top K^{-1} V,\qquad D=B^\top Z B,\qquad
+ J=(D+I/(M c_1^2))^{-1}.
+\]
+The matrix $Z$ is fixed. With high probability its norm
+is at most
+$p_++o(1)$, where
+\[
+    z(\lambda)=\frac{c_2^2\lambda}{\sigma_2^2+c_2^2\sigma_1^2\lambda},
+                    \qquad p_+=z(4).
+\]
+Indeed $Z=z(V^\top V)$ and use \eqref{eq:init}.
+
+At any fixed $B$, the minimizer over $A$ of
+$L=M|c_1 c_2 B^\top V^\top A-u|^2+A^\top K A$ and its
+associated quantities are
+\begin{align*}
+ A_*&=(c_2/c_1)K^{-1}V B J u,&
+ p_*&=c_1^{-1} Z B J u,\\
+ R_*&=-c_1^{-2} J u,&
+ L_*&=c_1^{-2} u^\top J u .
+\end{align*}
+These follow by substitution into $Y_*=K A+c_1 c_2 V B R$.
+For bounded $\|B\|$ and bounded $\|D^{-1}\|$ we have
+\begin{equation}\label{eq:tracking}
+       |A-A_*|+|p-p_*|+|R-R_*|\le C |Y_*|,\qquad
+          0\le L-L_*\le C|Y_*|^2.
+\end{equation}
+Indeed the Hessian in $A$ of $L/2$ is at least
+$\sigma_2^2 I$, giving the $A,p$ and excess bounds.
+Subtract the two equations for $Y_*$ and use
+$\sv(V B)\ge c$ from the lower bound on $D$ to estimate
+$R-R_*$. Thus
+\begin{equation}\label{eq:bflow}
+       \partial_s B=c_1^{-2} Z B D^{-1}u u^\top D^{-1}
+                          +O(|Y_*|+1/M),
+\end{equation}
+using $|p|\le C$ and the uniform replacement of $J$ by $D^{-1}$.
+
+\paragraph{A scalar equation.}
+Let $\nu$ be the probability measure of density
+$(2\pi)^{-1}\sqrt{(4-\lambda)/\lambda}$ on $(0,4)$. Set
+\[
+ d_*(g)=\int z(\lambda)e^{2g z(\lambda)}\,\dd\nu(\lambda),
+       \qquad
+     g(0)=0,\qquad \partial_s g=\frac{\mu^2}{c_1^2 d_*(g)^2}.
+\]
+The function $d_*$ is increasing and $d_*(0)>0$, so $g$
+exists and stays bounded through time one. Write $B_0=W^0/\sqrt M$,
+so $B_0$ has independent $N(0,1/m)$ entries and is independent
+of $Z$. For $j=0,1$ uniformly on any fixed compact interval
+of $g$, in probability,
+\begin{equation}\label{eq:isotropy}
+ B_0^\top Z e^{2j g Z} B_0 = d_*(j g) I+o(1)
+                                  \quad\text{in operator norm}.
+\end{equation}
+The normalized trace converges by the Marchenko--Pastur theorem
+for square Gaussian matrices \cite{mp}. For the remaining
+fluctuation condition on $Z$ and use a $1/4$-net of at most
+$9^d$ directions. Each projection is a Gaussian quadratic form
+with deviation tail $2\exp(-c m t^2)$ at threshold $0<t<1$,
+by the exponential moment of a centered normal square in
+the eigenbasis. Take $t=M^{-1/4}$ and extend first from
+the net and then from a fine grid in $g$ by boundedness of
+$\|Z\|,\|B_0\|$ and the derivative in $g$.
+
+The reference solution
+\[
+          B_\circ=B_0(I-ee^\top)+e^{g(s)Z} B_0 e e^\top
+\]
+satisfies
+\[
+   B_\circ^\top Z B_\circ=
+           d_*(0)(I-ee^\top)+d_*(g(s))ee^\top+o(1)
+\]
+by \eqref{eq:isotropy}, using $g(s)/2$ for the cross terms.
+Thus $B_\circ$ solves \eqref{eq:bflow} with an $o(1)$
+error, by the scalar equation for $g$.
+The actual $B$ starts within $o(1)$ at $s=0$ by the
+displacement bound through $\tau_0$. Stop at any sufficiently
+small fixed distance from $B_\circ$. Then $\|B\|,\|D^{-1}\|$
+are bounded, and \eqref{eq:fastread} bounds the integral
+of $|Y_*|$ by $C/M$. Gronwall in \eqref{eq:bflow} gives
+$\|B-B_\circ\|=o(1)$ uniformly, precluding the stop.
+This proves that $L_*=\mu^2/(c_1^2 d_*(g(s)))+o(1)$.
+By \eqref{eq:tracking} the nonnegative difference $L-L_*$
+has integral $O(M^{-2})$. Since $L$ is nonincreasing, averaging
+over the preceding interval of length $1/M$ shows that
+$L=L_*+o(1)$ uniformly away from $s=0$, using the uniform
+Lipschitz bound on the limiting formula. Also $|p|\ge c$
+by the linear fit and boundedness of $B$. Thus
+$\int_0^{M^2}|r|^2\dd\tau\le C$ by \eqref{eq:fastread} and
+the fast phase bound.
+
+Finally $d_*'(g)\le 2p_+ d_*(g)$. The equation for $g$ yields
+\[
+    \partial_s d_*(g(s))^2\le 4p_+\mu^2/c_1^2,\qquad
+       d_*(0)\le p_+ .
+\]
+Since $1/(c_1^2 p_+)=\alpha_*$, the exact limit satisfies
+\begin{equation}\label{eq:exactv}
+   M\ell(s M^2)=\frac{\mu^2}{c_1^2 d_*(g(s))}+o(1)
+        \ \ge\ \frac{\alpha_*\mu^2}{\sqrt{1+4\alpha_*\mu^2 s}}-o(1)
+\end{equation}
+on the stated interval of times, again absorbing the negligible
+$\tau_0/M^2$ shift.

@@ -2,7 +2,15 @@
 
 These papers and [research notes](#research-notes) study how gradient descent acquires and reuses intermediate computations. Most learning results use independent fair bits as inputs and a single final label.
 
-## Learning with equally wide hidden layers
+## What do wide hidden layers keep learning?
+
+[**Reading guide**](wide-fanin/) · [Any fixed depth](wide-fanin/all-depths/paper.pdf) · [The matrix approximation](wide-fanin/projection/paper.pdf) · [Learning above the stability threshold](wide-fanin/stability/paper.pdf)
+
+Train a tanh network on uniform bits, with equal hidden widths polynomially larger than the input dimension, ordinary independent Gaussian fan-in weights and a direct linear readout. For a range of widths and training times, the prediction approaches the best linear function of the input. **Vanishing test mean squared error is equivalent to agreement with a signed bit on all but a vanishing fraction of inputs.**
+
+When the label has appreciable linear signal, every hidden layer continues improving the accuracy of that prediction. Let $M$ be width divided by input dimension. At elapsed time $M^2$ the hidden matrices have operator norms of orders $M^{1/2},M^{1/4},M^{1/8},\ldots$. Restoring any one matrix to its value halfway through training raises test error even if we can choose the best possible new readout. The [sample size matters](wide-fanin/too-few/). With too few examples and small steps, even a single bit can have a positive test error floor throughout training.
+
+## Other regimes with equally wide hidden layers
 
 [**Equal-width guide**](comparable-width/) · [Hidden voting circuits](comparable-width/hidden-triples/paper.pdf) · [A one-dimensional criterion](comparable-width/scalar-law/paper.pdf) · [Ordinary Gaussian fan-in weights](comparable-width/direct-weights/paper.pdf)
 

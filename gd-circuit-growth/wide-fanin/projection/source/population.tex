@@ -1,0 +1,146 @@
+\section{Population bounds at initialization}
+
+All implicit constants below may depend on fixed depth, activation
+functions, fixed moments and polynomial list bounds. Set
+\[
+ R=1+m/d+\max_*|\theta_*-\theta^0|,\qquad
+ P=C R^C(\log d)^C .
+\]
+For bookkeeping, we can replace any reference state outside
+a deterministic radius by $\theta^0$ and use that radius in $R$.
+The letter $P$ can increase from line to line. We call a bound
+\emph{small} if it is $P d^{-\alpha}$ for some fixed $\alpha>0$,
+independent of the choice of the small width and radius exponents.
+Fixed products with $P$, fixed positive powers and finite sums of
+such bounds stay small. We always take $R$ sufficiently slowly
+growing, by a fixed small power. We use high probability to mean
+probability tending to one.
+
+\subsection{Regularity on the cube}
+
+Gaussian matrix norm bounds and Gaussian length concentration
+give $\|W_j^0\|,|a^0|\le P$ with high probability. Throughout
+the reference balls the same bounds hold. For a vector function
+$g$ write $\mathcal Dg$ for the matrix of changes under the $d$
+individual bit flips, with a column for each bit. We have
+\[
+ \|\mathcal Dh_j\|+\|\mathcal Dz_j\|\le P
+\]
+pointwise. Indeed $\|\mathcal DX\|=2$ and for an entrywise
+activation $\|\mathcal D\phi(g)\|\le C(\|\mathcal Dg\|+
+\|\mathcal Dg\|^2)$. Taylor expansion bounds the remainder
+entrywise in absolute value by a constant times the entrywise
+square of $\mathcal Dg$, whose norm is at most $\|\mathcal Dg\|^2$
+by compression of the tensor square. Each unit projection of
+$X,h_j,z_j,\xi_j$ is therefore sub-Gaussian with parameter $P$.
+To see this, its mean vanishes by oddness, and for a projection
+$v$ the sum of squared changes is at most $P^2$. Entropy
+tensorization on the cube applied to $\exp(tv)$ gives
+$\operatorname{Ent}(\exp(tv))\le Ct^2P^2\E\exp(tv)$ by the
+two-point covariance bound and the mean value theorem. Integrate
+the derivative of $t^{-1}\log\E\exp(tv)$ for both signs.
+
+Consequently each fixed moment of $|A h_j|$ in norm is at most
+$P\|A\|_\Fr$, by Minkowski on the squared lengths. The same
+holds for any concatenation of the listed vectors. By the chain
+rule, derivatives of features and outputs in arbitrary unit
+parameter directions through order three have Euclidean lengths
+with fixed moment norms at most $P$. For example a first derivative
+uses a direct perturbation $A_j h_{j-1}$ and propagation through
+bounded matrices and diagonal derivatives. Higher derivatives
+use in addition entrywise products with length bounded by the
+product of the lengths. Integration gives the population Lipschitz
+bounds used in Corollary~\ref{cor:gd}.
+
+We will need a second consequence for $h=h_j$ or $X$:
+\begin{equation}\label{eq:quad}
+ \|\E hh^\top\|\le P,\qquad
+ \sup_{\|B\|_\Fr\le1}\operatorname{Var}(h^\top B h)\le P .
+\end{equation}
+For symmetric $B$, the vector of changes of the quadratic form
+is $2(\mathcal Dh)^\top B h$ plus the diagonal of
+$(\mathcal Dh)^\top B\mathcal Dh$. Their squared lengths in
+expectation are bounded by $P$, using the covariance bound in
+the first case and the Frobenius norm in the second. Apply the
+cube Poincar\'e inequality.
+
+\subsection{One new Gaussian layer}
+
+Use $h=h_{j-1}^0$ of length $p=m_{j-1}$ and an independent
+Gaussian row $w\sim N(0,I_p/p)$. For independent inputs $x,y$
+write
+\[
+ s_x=|h(x)|^2/p,\quad t_{xy}=h(x)^\top h(y)/p,\quad q=q_{j-1}.
+\]
+For any fixed finite moment order, $\|s_x-q\|_k+
+\|t_{xy}\|_k\le P/\sqrt d$ with high probability.
+More precisely one can exclude a set of inputs and pairs of
+measure $d^{-A}$ for any prescribed fixed $A$ and use pointwise
+bounds $P/\sqrt d$ elsewhere. Initially this follows from the
+sign tail bound. At a new layer, condition on the previous layer
+for a pair of inputs. The two empirical second moments and the
+cross moment concentrate around their conditional expectations
+to $O_A((\log d)/\sqrt m)$ except with probability $d^{-2A-10}$,
+by independent rows and boundedness or Gaussian tails on the
+good set. The conditional second moment is smooth at positive
+variance, and the cross moment vanishes at zero covariance by
+oddness and is Lipschitz there. Induction on the joint law and
+Markov over initializations prove the assertion, taking $A$
+larger for moment estimates. All exceptional sets below can be
+taken to have arbitrarily large fixed inverse polynomial accuracy.
+The functions used on them are polynomially bounded, using the
+weight norm bounds or Gaussian integration when averaging a
+new row.
+
+Write $D(w,x)=\phi'_j(w^\top h(x))-c_j$ and
+$\xi(w,x)=\phi_j(w^\top h(x))-c_jw^\top h(x)$.
+On the good pairs their conditional kernels satisfy
+\begin{align}
+ |\E_w \xi(w,x)\xi(w,y)|
+     &\le P d^{-3/2}, \label{eq:resker}\\
+ \E_w D(w,x)D(w,y)
+     &=\alpha_x\alpha_y+\beta_x\beta_y t_{xy}^2
+           +O(Pd^{-2}),\label{eq:maskker}
+\end{align}
+where $|\alpha_x|\le P/\sqrt d$ and $|\beta_x|\le C$.
+These are Taylor expansions in the covariance. Differentiation
+of the bivariate Gaussian integral in covariance applies one
+derivative to each factor, by Gaussian integration by parts.
+In the first line the linear coefficient is $\alpha_x\alpha_y$
+with $\alpha_x=\E_w D(w,x)$, and even powers vanish. In the
+second line odd powers vanish and
+$\beta_x=\E_w\phi'''_j(w^\top h(x))/\sqrt2$. Smoothness bounds
+the remainders. On exceptional single inputs we can set
+$\alpha,\beta$ to zero and absorb the discrepancies into the
+exceptional pairs.
+
+\begin{lemma}[Frozen residuals]\label{lem:res}
+For $\mathcal B_j=(X,\xi_1,\ldots,\xi_j)$, its second moment
+matrix differs from $\diag(I_d,\sigma_1^2 I_m,\ldots,\sigma_j^2 I_m)$
+by a small operator norm. Each $|\E Y\xi_j|$ is small.
+\end{lemma}
+\begin{proof}
+The kernel in \eqref{eq:resker} has Hilbert--Schmidt norm
+at most $P d^{-3/2}$ on the probability space of inputs.
+Thus $\E|\E_X Y\xi_j|^2\le m P d^{-3/2}$ conditionally on
+good earlier layers. For two distinct rows of $\xi_j$,
+independence bounds the conditional expectation of their squared
+inner product by $P d^{-3}$. Summing over the off-diagonal
+part gives a small Frobenius norm by Markov. Each diagonal has
+mean $\sigma_j^2+O(P/\sqrt d)$, by the variance estimate above,
+and concentrates simultaneously. Indeed $\|\xi(w,\cdot)\|_2$
+is $P$-Lipschitz in $w$ by \eqref{eq:quad}, so Gaussian
+concentration bounds its deviations by $P/\sqrt p$, with the
+same bound for the standard deviation.
+
+For the cross block let $v(w)=\E_X \xi(w,X)\mathcal B_{j-1}(X)$.
+Its conditional second moment has norm at most $P d^{-3/2}$
+by \eqref{eq:resker} and the projection bounds, hence trace
+at most $P d^{-1/2}$. The length of $v$ is also $P$-Lipschitz,
+so we may truncate it at $P d^{-1/4}$ with high probability
+for every row. The sum of $m$ independent truncated $vv^\top$
+has small norm by matrix Bernstein \cite{tropp}. In detail
+the sum of expectations has norm at most $P d^{-1/2}$ and
+each summand has norm at most $P d^{-1/2}$, giving the same
+order up to logarithms. This proves the claim by induction.
+\end{proof}

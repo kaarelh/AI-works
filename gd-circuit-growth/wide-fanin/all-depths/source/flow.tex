@@ -1,0 +1,197 @@
+\section{The matrix equations}\label{sec:flow}
+
+We first analyze a continuous flow on exactly the same weights,
+then compare it to the discrete network. Use $P=W_1/\sqrt M$,
+and write $v_H=C_H a$, $v_{i-1}=W_i^\top v_i$ for $2\le i\le H$.
+The matrix objective is $\ell/2$ where
+\begin{equation}\label{eq:ell}
+  \ell=|r|^2+\sum_{i=1}^H\alpha_i |v_i|^2,\qquad
+                 r=W_1^\top v_1-u.
+\end{equation}
+Its gradient flow in the original coordinates, with a dot
+denoting elapsed time $\tau$, is
+\begin{align}
+   g_0&=r,\qquad g_i=W_i g_{i-1}+\alpha_i v_i,\notag\\
+   \dot W_i&=-v_i g_{i-1}^\top,\qquad
+        \dot a=-C_H g_H .                               \label{eq:flow}
+\end{align}
+This follows by the chain rule. The squared speed in Euclidean
+parameter distance is $-\dot\ell/2$, giving global existence
+by the displacement bound on finite intervals. In particular
+a bounded initial loss gives displacement $O(M)$ through $M^2$.
+
+\paragraph{Initial estimates.}
+With probability tending to one, the upper matrices $W_i^0$
+for $i\ge2$ and the initial readout have bounded norms, as
+do $P^0$ and $\ell(0)$. Moreover
+$(P^0)^\top P^0=I+O(M^{-1/2})$ in operator norm and
+$W_H^0\cdots W_2^0 P^0$ is an approximate isometry with
+the same error order. For the loss bound, condition on
+$v_1^0$ before drawing $W_1^0$. For the isometries apply
+Gaussian singular-value concentration \cite{ds} successively
+on independent subspaces of dimension $d$, conditioning on
+the preceding layers. All constants below can depend on
+the fixed depth and activation.
+
+The chain has the useful balance identities
+\begin{align}
+ \frac{\dd}{\dd\tau}(W_iW_i^\top-W_{i+1}^\top W_{i+1})
+             &=2\alpha_i v_i v_i^\top \quad (i<H),\notag\\
+ \frac{\dd}{\dd\tau}(W_HW_H^\top-aa^\top)
+             &=2\alpha_H v_H v_H^\top .                 \label{eq:balance}
+\end{align}
+Indeed the common terms cancel upon substituting
+\eqref{eq:flow}. In particular for all times
+\begin{equation}\label{eq:firsttrans}
+  \sv(P)\ge c,\qquad
+     \|W_2|_{(\operatorname{range}P)^\perp}\|\le C.
+\end{equation}
+Here $\sv$ denotes the least singular value. For the first
+claim use $W_1 W_1^\top\succeq W_1^0(W_1^0)^\top-
+(W_2^0)^\top W_2^0$ and compare the $d$th largest eigenvalues.
+For the second test the first balance identity on the current
+orthogonal complement.
+
+\subsection{An initial transient}
+
+We use the observation that the fast initial change of the
+linear coefficients involves only a small change of the
+upper matrices. We give the details at arbitrary fixed depth,
+adapting the three-layer argument of \cite{growth}.
+
+\begin{lemma}\label{lem:burn}
+With high probability, up to time $\tau_0=K_0\log M$ for a
+sufficiently large fixed $K_0$, the upper matrices have bounded
+norms and
+\begin{align*}
+      \ell(\tau)&\le C(e^{-c\tau}+\mu^2/M),&
+       M\ell(\tau_0)&\le C(\mu^2+M^{-10}),\\
+      \int_0^{\tau_0}\sum_{i=0}^{H-1}|g_i|^2\,\dd\tau&\le C .
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Let $S=W_H\cdots W_2 P$, so the fitted linear coefficients
+are $\sqrt M S^\top v_H$. Compare the full trajectory to
+the auxiliary flow on just $R=\tfrac12\sum_i\alpha_i|v_i|^2$,
+which fixes $W_1^0$. Use subscript $b$ for this flow. It is
+independent of $P^0$ in all upper coordinates. The objective
+$R$ is a quadratic in $a$ with Hessian bounded below by
+$C_H^2\alpha_H I$, so $|\nabla_a R|^2\ge cR$.
+Hence $R_b$ decays exponentially and the path has bounded
+length by summing the energy displacement bound over unit
+intervals. The total variation in Frobenius norm of the
+product of upper matrices is bounded as well.
+
+Consequently $S_b$ stays an approximate isometry with high
+probability. Indeed, condition on the upper initialization
+and use
+$\E_{P^0}\|B P^0\|_\Fr^2=\|B\|_\Fr^2/M$
+on the derivative of the upper product. Integrating bounds
+the expected supremum change of $S_b$ by $C/\sqrt M$.
+Let $A$ be the derivative of $S^\top v_H$ in the original
+parameter coordinates. The same calculation with the
+derivative of $v_{1,b}$ bounds
+$\int |A_b\nabla R_b|$ by $M^{-1/4}$ with high probability
+since $A_b\nabla R_b=-\frac{\dd}{\dd\tau}((P^0)^\top v_{1,b})$.
+
+Measure the distance $D_*$ to the auxiliary path in upper
+coordinates and $P$, in Euclidean norm. While $D_*$ is small
+the product $S$ has least singular value bounded below, and
+$A A^\top\succeq c I$ by its readout block. The equations give
+\[
+      \dot r=-M A A^\top r-\sqrt M A\nabla R,\qquad
+      \dot D_*\le C D_*+C\sqrt M |r|
+\]
+using upper right derivatives at zero. The map $A\nabla R$
+is uniformly Lipschitz in the scaled coordinates here, by the
+bounded operator norms and polynomial products. Thus integrating
+the norm inequality for $r$ yields
+$\int_0^\tau\sqrt M|r|\le C(M^{-1/4}+\int_0^\tau D_*)$.
+Gronwall gives $D_*\le M^{-1/8}$ through $c_0\log M$
+for small fixed $c_0>0$.
+
+While the upper norms and $\sv(S)^{-1}$ are bounded,
+the minimum of $\ell$ over $a$ is at most $C\mu^2/M$ by
+exact linear fit with $|a|\le C\mu/\sqrt M$.
+Strong convexity in $a$ gives
+$|\nabla_a(\ell/2)|^2\ge c\ell-C\mu^2/M$.
+This proves the exponential estimate by energy dissipation.
+From $c_0\log M$ to $\tau_0$ the displacement is at most
+$C\sqrt{\log M}\sqrt{\ell(c_0\log M)}=o(1)$ as long as
+the bounds hold, so they persist by continuation.
+Finally $g_H=\sqrt M S r+\nabla_a R/C_H$, with
+$|\nabla_a R|\le C\sqrt\ell$.
+Hence $\int M |r|^2\le C\int(|\dot a|^2+\ell)\le C$
+on this interval from initialization. The recursion for the
+$g_i$ proves the remaining bounds.
+\end{proof}
+
+If $0\le\mu<M^{-2}$, for the rest of training the loss is at
+most $C M^{-5}$ and the displacement from $\tau_0$ is at most
+$C M^{-3/2}$ by energy. This case already gives
+$\int_0^{M^2}\sum_{i<H}|g_i|^2\le C$ by the recursion.
+We now suppose $\mu\ge M^{-2}$.
+
+\subsection{A slower clock}
+
+Reset the origin to $\tau_0$ and put $t=(\tau-\tau_0)/M$.
+We may analyze $0\le t\le M$. Use primes in this clock.
+Define
+\[
+ p_i=\sqrt M v_i,\qquad q=M r=M(P^\top p_1-u),\qquad
+ y_i=\sqrt M g_i,\qquad L=M\ell .
+\]
+Thus $y_1=P q+\alpha_1 p_1$, and
+$y_i=W_i y_{i-1}+\alpha_i p_i$ for $i\ge2$. We have
+\begin{align}
+ L&=M|P^\top p_1-u|^2+\sum_i\alpha_i|p_i|^2\le C\mu^2,\notag\\
+ P'&=-p_1 q^\top/M,\quad
+ W_i'=-p_i y_{i-1}^\top\ (i\ge2),\quad
+ p_H'=-M C_H^2 y_H,\label{eq:scaled}\\
+ -L'/2&=|p_1|^2 |q|^2/M+
+        \sum_{i=1}^{H-1}|p_{i+1}|^2|y_i|^2+M C_H^2|y_H|^2.
+ \notag
+\end{align}
+For $2\le i<H$, \eqref{eq:balance} becomes
+\begin{align}
+     (W_i W_i^\top-W_{i+1}^\top W_{i+1})'&=2\alpha_i p_i p_i^\top,
+          \notag\\
+    (W_H W_H^\top-p_H p_H^\top/(M C_H^2))'
+                       &=2\alpha_H p_H p_H^\top .         \label{eq:balanceslow}
+\end{align}
+
+We first check
+\begin{equation}\label{eq:well}
+   cI\preceq P^\top P\preceq C I,\quad
+         |p_1|\asymp\mu,\quad \int |q|^2/M\le C .
+\end{equation}
+The lower matrix bound follows from \eqref{eq:firsttrans}.
+Write $G_*=\sup_t\|P^\top P\|$. Then
+$|p_1|\ge c\mu/\sqrt{G_*}$ by the fit in \eqref{eq:scaled},
+so $\int |q|^2/M\le C G_*$ by dissipation. Differentiate
+$P^\top P$ and substitute $P^\top p_1=u+q/M$ to get
+\[
+   (P^\top P)'=-(2 q q^\top/M+u q^\top+q u^\top)/M .
+\]
+Integrating through time at most $M$ and applying
+Cauchy--Schwarz gives
+$G_*\le C+C G_*/M+C\mu\sqrt{G_*}$, proving \eqref{eq:well}.
+
+For fixed $P$, minimize the two terms
+$M|P^\top p-u|^2+\alpha_1 |p|^2$ over a free vector $p$.
+Use the notation
+\[
+  D=M P P^\top+\alpha_1 I,\quad
+  J=(P^\top P+\alpha_1 I/M)^{-1},\quad
+  p_0=P J u,\quad q_0=-\alpha_1 J u,\quad
+                     \Phi_1=\alpha_1 u^\top J u .
+\]
+The minimizer is $p_0$, with multiplier $q_0=M(P^\top p_0-u)$
+and value $\Phi_1$. In particular
+\begin{equation}\label{eq:p0}
+ y_1=D(p_1-p_0),\qquad
+      |q-q_0|+|p_1-p_0|\le C |y_1|
+\end{equation}
+by \eqref{eq:well}. The role of this minimizer is to isolate
+how much extra loss is paid for the layers above the first.

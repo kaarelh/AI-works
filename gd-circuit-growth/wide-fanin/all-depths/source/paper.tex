@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How every hidden layer grows during gradient descent in a wide Gaussian network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\Pat}{\mathcal P}
+\newcommand{\cost}{\mathcal J}
+\newcommand{\cx}{\mathcal X}
+\newcommand{\sv}{\sigma_{\min}}
+
+\title{How every hidden layer grows during gradient descent in a wide Gaussian network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+What can a deep network learn after it has already found the
+best linear predictor? We study a fully connected tanh network
+of arbitrary fixed depth on independent fair bits and an
+arbitrary Boolean label. Each hidden width is a small
+superlinear power of the input dimension. All entries have
+independent Gaussian fan-in initialization and are trained
+directly, by full-batch gradient descent on squared loss with
+one fixed step size.
+
+Throughout a polynomial training window, vanishing test mean
+squared error is equivalent to the target approaching a signed
+input bit. Yet for any appreciable linear signal, each hidden
+matrix continues to change in a way that improves prediction.
+If the width is $M$ times the input dimension, at elapsed time
+$M^2$ the first four hidden matrices have operator norms of
+orders $M^{1/2}, M^{1/4}, M^{1/8}, M^{1/16}$, and the exponents
+continue to halve with depth. We compute the leading constants
+and the separate costs of passing the signal through successive
+layers. Returning any one matrix to its value a fixed factor
+earlier worsens the test error at the corresponding order,
+even after optimizing the readout.
+\end{abstract}
+
+\section{What is learned and when?}
+
+We train a network on a Boolean prediction problem. For a network
+substantially wider than its input, even the initial random
+features may already admit an excellent linear readout. We ask
+whether training the features nevertheless helps, and in which
+layers. Our answer distinguishes the leading test prediction
+from successively smaller but measurable improvements to it.
+
+\paragraph{Model.}
+Let $X$ be uniform on $\{-1,1\}^d$, $Y=f(X)$ for any deterministic
+signed Boolean rule, and
+\[
+     u=\E XY,\qquad \mu=|u|\le1,\qquad u=\mu e,\quad |e|=1.
+\]
+At $\mu=0$ choose $e$ arbitrarily. The rule may vary with $d$.
+Take $H\ge2$ fixed hidden layers with widths $m_1=\cdots=m_H=m$
+and input dimension $m_0=d$. The network has no biases:
+\[
+     h_0=X,\qquad h_i=\phi(W_i h_{i-1}),\qquad F=a^\top h_H .
+\]
+Use $\phi=\tanh$, or any fixed smooth bounded odd strictly
+increasing function with bounded derivatives of all orders.
+Draw all initial entries independently,
+$W_{i,jl}^0\sim N(0,1/m_{i-1})$, $a_j^0\sim N(0,1/m)$.
+Sample $n$ independent labeled examples once, writing $\Emp$
+for their average. Train $\theta=(W_1,\ldots,W_H,a)$ by
+simultaneous updates of all entries:
+\[
+  \theta_{k+1}=\theta_k-\eta\nabla L_n(\theta_k),\qquad
+     L_n(\theta)=\tfrac12\Emp(F_\theta(X)-Y)^2 .
+\]
+There are no width multipliers on the output or the gradients.
+Write $F_k$ for the predictor and
+$\loss_k=\E_X(F_k-Y)^2$ for its mean squared error on a fresh
+input given the run. Use $|\cdot|$ for Euclidean length,
+$\|\cdot\|_2$ for a fresh-input moment norm, and $\|\cdot\|$
+and $\|\cdot\|_\Fr$ for operator and Frobenius norms of matrices.
+
+Fix $\eps,\gamma>0$ and take
+\begin{equation}\label{eq:regime}
+    m=\lceil d^{1+\beta}\rceil,\qquad M=m/d,\qquad
+    n\ge d^{1+\eps},\qquad \eta=d^{-\gamma},\qquad
+    T=\lfloor M^2/\eta\rfloor .
+\end{equation}
+We assume $n$ is polynomial in $d$. In all results $\beta>0$
+is a sufficiently small fixed constant depending on
+$H,\phi,\eps,\gamma$. There can be polynomially more parameters
+than examples, for instance at $\eps=1/2$ with $n$ near its
+minimum. We make no claim about larger width powers or later
+training times. Probabilities include initialization and the
+sample.
+
+For a standard normal $G$ put $\rho_0=1$ and define
+\begin{align}
+ \rho_i&=\E\phi(\sqrt{\rho_{i-1}}G)^2,&
+ c_i&=\E\phi'(\sqrt{\rho_{i-1}}G),&
+ \sigma_i^2&=\rho_i-c_i^2\rho_{i-1},\notag\\
+ C_i&=\prod_{j=1}^i c_j,&
+ \alpha_i&=\sigma_i^2/C_i^2 .                              \label{eq:constants}
+\end{align}
+These are determined by one-dimensional Gaussian averages.
+The linear regression slope $c_i$ and residual variance
+$\sigma_i^2$ are strictly positive by Gaussian integration by
+parts and nonlinearity. At elapsed time $\tau=k\eta$ write
+\[
+       h(\tau)=\sqrt{1+4\alpha_1\mu^2\tau/M^2}.
+\]
+
+\begin{theorem}[Test prediction]\label{thm:predict}
+For any deterministic $D_d\to\infty$ with $D_d\le T\eta$,
+\[
+  \max_{D_d\le k\eta\le T\eta}\|F_k-u^\top X\|_2=o_{\Pp}(1).
+\]
+Uniformly over $\tau=k\eta\le T\eta$ with $\tau/M^2$ bounded
+away from zero,
+\begin{equation}\label{eq:pred}
+ M(\loss_k-1+\mu^2)
+  =\frac{\alpha_1\mu^2}{h(\tau)}+o_{\Pp}(1)
+  =M\|F_k-u^\top X\|_2^2+o_{\Pp}(1).
+\end{equation}
+Also $\min_{0\le k\le T}\loss_k=\loss_T+o_{\Pp}(1/M)$.
+The following are equivalent:
+\begin{enumerate}
+ \item $\loss_T\to0$ in probability.
+ \item $\min_{0\le k\le T}\loss_k\to0$ in probability.
+ \item $\mu\to1$.
+ \item For signs $b_d$ and indices $j_d$,
+       $\Pp(f(X)\ne b_d X_{j_d})\to0$.
+\end{enumerate}
+\end{theorem}
+
+Parity of two or more bits, for instance, has limiting test
+error one. Majority of a growing odd number of bits has
+limiting error $1-2/\pi$, since $\mu$ is the expected absolute
+value of the normalized sum and tends to $\sqrt{2/\pi}$ by
+the central limit theorem. The sign of the prediction nevertheless
+classifies majority with vanishing error, since the normalized
+sum converges to a continuous law. The characterization is
+for squared loss.
+
+\subsection{The contribution of each layer}
+
+The next result concerns times when the upper layers have
+had long enough to develop large gains. Define
+\[
+      Z(\tau)=\frac{2\mu^2\tau}{M(1+h(\tau))},\qquad
+      r_i=2^{-i},\qquad
+      k_i=\left(\frac{\alpha_i}{r_i\prod_{l=2}^{i-1}k_l}
+                         \right)^{1/2}\quad (i\ge2).
+\]
+Use an empty product of one. The following are the squared
+gains and cost scales predicted by the theory:
+\begin{align}
+   \Lambda_1&=M h(\tau),&
+      \Lambda_i&=k_i Z(\tau)^{2r_i}\quad (2\le i\le H),&
+   R_i&=\frac{\mu^2}{h(\tau)\prod_{l=2}^i\Lambda_l}
+                                     \quad(1\le i\le H).
+                                                       \label{eq:scales}
+\end{align}
+Write $W_i[k]$ and $h_i[k]$ for the matrix and features at
+iterate $k$. For a fixed $B>1$ let $k_-=\lfloor k/B\rfloor$.
+Replace just $W_i[k]$ by $W_i[k_-]$ and leave the other hidden
+matrices at step $k$. Call the resulting features $h_H^{(-i)}$
+and put
+\[
+    \loss_k^{(-i)}
+       =\inf_{a\in\R^m}\E_X(a^\top h_H^{(-i)}(X)-Y)^2 .
+\]
+
+\begin{theorem}[Growth and the price of reversing it]\label{thm:growth}
+Uniformly at steps $k\le T$ with $Z(k\eta)\to\infty$, we have
+for every hidden layer
+\begin{equation}\label{eq:gains}
+    \|W_i[k]\|^2\sim \Lambda_i,\qquad
+    |\E_X h_i[k](X)(e^\top X)|^2\sim
+                                  C_i^2\prod_{l=1}^i\Lambda_l
+\end{equation}
+in probability. For each $i\ge2$, and also for $i=1$ if
+$\mu^2\tau/M^2$ is bounded away from zero, with probability
+tending to one,
+\begin{equation}\label{eq:reverse}
+   \|W_i[k]-W_i[k_-]\|\asymp \sqrt{\Lambda_i},\qquad
+      \loss_k^{(-i)}-\loss_k\ge c R_i/M ,
+\end{equation}
+where $c>0$ may depend on $B$ and the stated lower bound.
+Yet every individual hidden row moves by $o_{\Pp}(1)$ in
+Euclidean norm, uniformly over rows and the entire training
+window.
+\end{theorem}
+
+Here uniformity as $Z\to\infty$ means that we may take all
+steps with $Z$ above any deterministic diverging threshold.
+When $\mu$ is bounded away from zero and $\tau\asymp M^2$,
+the lower bounds for reversing a layer have orders
+$M^{-1}, M^{-3/2}, M^{-7/4}, M^{-15/8},\ldots$.
+The first layer only changes its gain by a substantial factor
+on the longest time scale in our analysis. The layers above
+it already do so on every fixed multiplicative interval with
+$\mu^2\tau/M\to\infty$.
+
+\paragraph{Why these powers?}
+We use the matrix approximation of \cite{proj}. Each layer has
+a linear part and a residual fixed at initialization, with
+the residual entering the test error like a separate noise
+penalty. To transmit the linear signal with less noise, a layer
+can increase its gain in one direction and use smaller weights
+above it. The fourth power of its gain then grows roughly like
+the integral of the cost of the preceding layer. This yields
+the successive halvings of the exponents. The proof must
+control the other directions and show that this dynamics is
+stable under the approximation errors over polynomial time.
+
+We analyze the matrix equations first. Section~\ref{sec:induct}
+successively subtracts the costs of earlier layers and proves
+estimates at the scale of each remaining cost.
+Section~\ref{sec:sharp} computes the leading constants.
+Section~\ref{sec:compare} transfers the conclusions to
+empirical gradient descent, and Section~\ref{sec:final}
+proves the two theorems.
+
+\input{flow}
+\input{induct}
+\input{sharp}
+\input{comparison}
+\input{conclude}
+
+\begin{thebibliography}{9}
+\bibitem{proj}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../projection/paper.pdf}{A matrix model for wide Gaussian
+networks trained by gradient descent}. Companion paper.
+\bibitem{growth}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../continued-growth/paper.pdf}{Why two hidden layers keep
+learning after a wide network fits the linear signal}.
+Companion paper.
+\bibitem{ds}
+K. Davidson and S. Szarek.
+Local operator theory, random matrices and Banach spaces.
+\emph{Handbook of the Geometry of Banach Spaces}, Vol. 1,
+317--366, 2001.
+\end{thebibliography}
+\end{document}

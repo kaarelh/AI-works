@@ -1,0 +1,162 @@
+\section{Matrix dynamics and the initial transient}
+\label{sec:early}
+
+\paragraph{The comparison we use.}
+We use the network comparison theorem of \cite{comparison}.
+Here is the specialization, including its stability requirement.
+Put $C=C_3$, $P=W/\sqrt M$, $S=UVP$, and set
+\[
+ v_3=Ca,\quad v_2=U^\top v_3,\quad v_1=V^\top v_2,\quad
+ r=W^\top v_1-u,\quad
+ K=\alpha_3 I+U(\alpha_2 I+\alpha_1 V V^\top)U^\top .
+\]
+The reference flow is gradient flow in the \emph{original}
+Euclidean coordinates $(W,V,U,a)$ from the same initialization
+on $\ell/2$, where
+\begin{equation}\label{eq:ell}
+ \ell=|r|^2+\sum_j\alpha_j|v_j|^2
+     =|\sqrt M S^\top v_3-u|^2+v_3^\top K v_3 .
+\end{equation}
+The flow exists globally, since energy dissipation bounds its
+length on each finite interval. It is equivariant under independent
+rotations of the three hidden spaces.
+
+Suppose the elapsed horizon, the parameter displacement in
+Euclidean norm, and
+\[
+ \exp\left(\int
+          \max(0,-\lambda_{\min}(\nabla^2(\ell/2)))\,\dd\tau\right)
+\]
+are bounded by fixed powers of $M$. Then for sufficiently small
+fixed $\beta$, the empirical iterates at step $k$ are within
+$o(M^{-10})$ of the flow at time $k\eta$ uniformly on the
+window, with high probability. The test MSE is
+$1-\mu^2+\ell+o(M^{-10})$. The powers $10$ here can be replaced
+by any prescribed constants by decreasing $\beta$.
+
+For precision, Theorem 1 and Corollary 2 of \cite{comparison}
+apply since the norm of the Hessian and its variation per unit
+time are polynomial in $M$ along this flow by \eqref{eq:ell}.
+The Euler and curvature Riemann sum errors are therefore
+polynomial in $M$ times $\eta$ in total. Each step's linear
+amplification is at most the exponential of $\eta$ times the
+negative curvature displayed above, since $\eta\|\nabla^2
+(\ell/2)\|<1$. All small-power conditions follow by taking
+$\beta$ small relative to the fixed exponents, $\gamma,\eps$.
+This also gives the following extra conclusions.
+At any polynomial list of equivariant states of the same
+displacement size, the hidden features, tested in all unit
+directions in population $L^2$, are within $o(M^{-10})$ of
+\[
+ \bar h_0=X,\qquad
+ \bar h_j=c_jW_j\bar h_{j-1}+\xi_j,\qquad
+ (W_1,W_2,W_3)=(W,V,U),
+\]
+where $\xi_j=h_j^0-c_jW_j^0 h_{j-1}^0$. The second moment
+matrix of $(X,\xi_1,\xi_2,\xi_3)$ is within $o(M^{-10})$
+of the block diagonal with entries $I$ and $\alpha_j C_j^2 I$,
+and $|\E Y \xi_j|=o(M^{-10})$. In particular these estimates
+hold for mixed checkpoints and for every bounded readout by
+the projection bound. Replacing the flow matrices by the
+iterates costs a polynomial in $M$ times the parameter error,
+which we take sufficiently small throughout.
+
+\paragraph{Curvature.}
+Put $g_1=W r+\alpha_1 v_1$, $g_2=Vg_1+\alpha_2v_2$,
+$g_3=Ug_2+\alpha_3v_3$. The flow in elapsed time obeys
+\[
+ W'=-v_1 r^\top,\qquad V'=-v_2g_1^\top,\qquad
+ U'=-v_3g_2^\top,\qquad a'=-C g_3 .
+\]
+An important bound, with a constant independent of the matrix
+norms, is
+\begin{equation}\label{eq:neg}
+ \nabla^2(\ell/2)\succeq -C_*(|r|^2+|g_1|^2+|g_2|^2)I .
+\end{equation}
+Indeed in a direction $\Delta$ the nonnegative terms are
+$|\delta r|^2+\sum_j\alpha_j|\delta v_j|^2$.
+The remaining terms are
+$2\sum_j\langle\delta v_j,\Delta W_j g_{j-1}\rangle$
+with $g_0=r$. Complete squares. We use $C_*,c_*$ for
+positive constants that can change between displays.
+
+\subsection{The burn-in estimate}
+
+Let $(V_b,U_b,a_b)$ be the flow of just
+$R=\tfrac12 v_3^\top K v_3$, starting at the same upper
+weights. It is independent of $W^0$. It has bounded path length
+and converges exponentially to $(V_\infty,U_\infty,0)$,
+since $a_b'=-C^2 K a_b$ and $K\succeq\alpha_3 I$.
+For example $R\le C_*|\nabla_a R|^2$ so the energy decays
+exponentially, and summing the Cauchy--Schwarz length bound
+over unit intervals gives the assertion. Take the usual
+high-probability Gaussian event where the initial upper
+matrix norms, $|a^0|,\|P^0\|,\ell(0)$ are bounded.
+The initial loss bound follows by conditioning on $v_1^0$
+before drawing $W^0$.
+
+\begin{lemma}\label{lem:burn}
+At $\tau_0=C_0\log M$ for a sufficiently large constant $C_0$,
+with high probability, for some $b>0$,
+\[
+ \ell(\tau_0)\le C_*/M,\qquad
+ \|V-V_\infty\|_\Fr+\|U-U_\infty\|_\Fr+
+                        \|P-P^0\|_\Fr\le M^{-b}.
+\]
+Up to this time the upper matrix norms are bounded,
+$\ell(\tau)\le C_*(\exp(-c_*\tau)+1/M)$ and the integral of
+$|r|^2+|g_1|^2+|g_2|^2$ is bounded.
+\end{lemma}
+
+\begin{proof}
+Along the auxiliary flow, $S_b=U_b V_b P^0$ is uniformly
+an approximate isometry with high probability. Initially
+this follows from concentration of a rectangular Gaussian
+matrix on a $d$-dimensional space, successively conditioning
+on earlier layers and using $m/d\to\infty$. A net and Gaussian
+length tails give error $O(1/\sqrt M)$. The change of $S_b$
+has expected supremum Frobenius norm $O(1/\sqrt M)$ conditional
+on the upper initialization on the bounded event. Indeed
+$\E_{P^0}\|A P^0\|_\Fr^2=\|A\|_\Fr^2/M$ and the derivative
+of $U_b V_b$ has integrable Frobenius norm.
+
+Write $A$ for the differential of $S^\top v_3$ in the
+original parameter coordinates, and $A_b$ for its value on
+the auxiliary path. Similarly,
+$\int_0^{\tau_0}|A_b\nabla R_b|\,\dd\tau\le M^{-1/4}$
+with high probability, by applying the same conditional estimate
+to the derivative of $V_b^\top U_b^\top v_{3,b}$.
+While the two trajectories are close in upper coordinates
+and in $P$, all matrix norms in the scaled variables are
+bounded, $S$ has least singular value bounded below, and
+$AA^\top\succeq c_* I$ from the readout block. Let $D$ be
+the distance between the paths in upper coordinates together
+with $P$, using Euclidean distance. We have
+\[
+ r'=-M AA^\top r-\sqrt M A\nabla R,\qquad
+ D'\le C_*D+C_*\sqrt M |r|,
+\]
+with upper derivatives at zero. Since $A\nabla R$ is Lipschitz
+in the scaled coordinates here, integrating the norm inequality
+for $r$ gives
+\[
+ \int_0^\tau\sqrt M |r|\,\dd t
+       \le C_*(M^{-1/4}+\int_0^\tau D\,\dd t).
+\]
+Gronwall proves $D\le M^{-1/8}$ through $c_0\log M$ for
+a sufficiently small fixed $c_0>0$.
+
+As long as the matrix and singular value bounds hold,
+minimizing $\ell$ over the readout gives value $O(1/M)$
+by exact fitting of the linear part. The readout Hessian
+is bounded below by $C^2\alpha_3 I$ for $\ell/2$, so
+$|\nabla_a(\ell/2)|^2\ge c_*\ell-C_*/M$ by the quadratic
+formula. Energy dissipation gives the claimed exponential
+estimate. After $c_0\log M$, the remaining length to $\tau_0$
+is at most $C_*\sqrt{\log M}\sqrt{\ell(c_0\log M)}$, a negative
+power of $M$. This maintains the bounds by continuation and
+gives the stated proximity. Finally the readout equation
+$g_3=\sqrt M S r+K v_3$ gives
+$\int M|r|^2\le C_*\int(|a'|^2+\ell)\le C_*$.
+This controls both $g_1$ and $g_2$ as claimed.
+\end{proof}

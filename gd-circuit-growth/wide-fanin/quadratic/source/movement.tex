@@ -1,0 +1,147 @@
+\section{The separate effects of the two internal matrices}
+\label{sec:motion}
+
+Consider the two labels $f=\pm X_1$ and put $h=m/d$.
+We will estimate changes on the time scale $1/h$.
+For a function-valued vector $A$ write $A_*=\E_X A(X) X_1$.
+Let $p=P^0 e_{\{1\}}$, $q=Q^0 e_{\{1\}}$ and
+$c= (V^0)^\top a^0$. Thus $p,q$ are the first-coordinate
+coefficients of $H_1^0,H_2^0$. By \eqref{eq:iso},
+\eqref{eq:lambda} and Gaussian concentration we have with
+high probability
+\[
+     |p|,\ |q|\asymp\sqrt h,\qquad |c|,\ |a^0|=1+o(1).
+\]
+
+\begin{lemma}\label{lem:tangent}
+At initialization, with probability tending to one,
+\begin{align}
+ \nabla_U(F_{\theta^0})_*&=\beta^2 c p^\top+o_{\Fr}(\sqrt h),
+    &\nabla_V(F_{\theta^0})_*&=\beta a^0 q^\top+o_{\Fr}(\sqrt h).
+                                                        \label{eq:signal}
+\end{align}
+Here $o_{\Fr}$ is in Frobenius norm. For every direction of
+Frobenius norm at most one in each matrix we also have
+\begin{align}
+ \D_U (H_2^0)_*[\Delta U]&=\beta\Delta U p+o(\sqrt h),&
+ \D_V (H_3^0)_*[\Delta V]&=\beta\Delta V q+o(\sqrt h)
+                                                     \label{eq:signalH}
+\end{align}
+in Euclidean length, uniformly.
+\end{lemma}
+
+\begin{proof}
+Use $P=P^0,Q=Q^0,U=U^0,V=V^0,a=a^0$ in this proof.
+Set $T=U H_1^0$, $Z=V H_2^0$ and $y=X_1$.
+In \eqref{eq:signalH}, a row $i$ of the error has magnitude
+at most $2\alpha$ times the change in that row in Euclidean norm
+times
+\[
+        |\E_X y T_i H_1^0| \quad\text{or}\quad
+        |\E_X y Z_i H_2^0| ,
+\]
+respectively. Conditional on the preceding layers these are
+norms of Gaussian vectors, with second moments bounded by
+$C_* m/d^2$. For instance in the second layer the second moment
+equals $m\tr(S_1 R_2(y) S_1 R_2(y))$. By \eqref{eq:iso} this
+is bounded by a constant times $m$ times the coefficient at
+$\{1\}$ of the kernel $k_1(t)^2$.
+Indeed replacing $S_1$ by $\Sigma_1$ gives exactly that
+coefficient by the product rule for characters. It is
+$O(d^{-2})$ since the first power contributing to the
+singleton is at least three. The other calculation uses
+$k_2(t)^2$ in the same way. Gaussian tails and a union
+bound now give \eqref{eq:signalH}.
+
+The second estimate of \eqref{eq:signal} follows by applying
+\eqref{eq:signalH} with the readout $a$. For the first,
+the constant part $\beta$ of $\phi'(Z)$ gives the stated
+expression using the first estimate in \eqref{eq:signalH}
+with readout $\beta c$. We must control the remaining term
+whose $i$th row, up to a constant, is
+\[
+      \sum_j a_j V_{ji}\E_X[y Z_j\phi'(T_i)(H_1^0)^\top].
+\]
+Define $M_i=\E_X y\phi'(T_i)\Psi_2\Psi_4^\top$. Conditional
+on $P,U$, integration over $a$ removes the cross terms.
+For row $v_j$ of $V$ as a column vector,
+$\E[V_{ji}^2 v_j v_j^\top]\preceq 3I/m^2$ by Gaussian
+fourth moments. Thus the expected squared Frobenius norm
+of these rows is at most
+\[
+     \frac{3}{m^2}\sum_i \|P M_i Q^\top\|_{\Fr}^2
+       =3\sum_i \tr(S_1 M_i S_2 M_i^\top).
+\]
+On the events \eqref{eq:iso} this is bounded by a constant
+times the same sum with the two $\Sigma_l$ in place of $S_l$.
+For the resulting nonnegative terms, fix $P$ satisfying
+\eqref{eq:iso} for $l=1$ and integrate over $U$ without
+any further conditioning. Each trace has expectation at
+most $C_*/d^2$. To see this, its diagonal expansion gives
+\[
+    \sum_{I\in\cI_2,J\in\cI_4}\lambda_{1,|I|}\lambda_{2,|J|}
+      \E_U\left(\E_X \chi_{\{1\}\triangle I\triangle J}\phi'(T_i)\right)^2.
+\]
+Since $\phi'(T_i)=\beta+2\alpha T_i$, the innermost coefficient
+has expected square at most twice the corresponding coefficient
+of $\beta^2+4\alpha^2 k_1(t)$, by \eqref{eq:iso}. The whole
+sum is bounded by twice the singleton coefficient of
+$k_1(t) k_2(t)(\beta^2+4\alpha^2 k_1(t))$, which again
+starts contributing at power three. Markov's inequality now
+proves that the omitted rows have Frobenius norm $o(\sqrt h)$
+with high probability.
+\end{proof}
+
+\begin{proof}[Proof of the second assertion of Theorem~\ref{thm:move}]
+We give estimates on the smaller ball $|\theta-\theta^0|\le
+1/\sqrt h$. On this ball all rows of $W,A,B$ have bounded
+length and the coefficient matrices $P,Q,C$ differ in
+Frobenius norm from their initial values by at most a constant.
+Indeed for a row change of length $s$ in the preactivation
+coefficient vector, its activation changes in RMS by at most
+$C_*(s+s^2)$ if the initial vector has bounded length, by
+the degree-bounded fourth moments. Apply this first to $W$.
+Then $A=UP$ changes in Frobenius norm by $O(1)$ since
+$\|P^0\|\lesssim\sqrt h$ and $\|U\|$ is bounded.
+Apply the same argument to $Q$, then to $B=VQ$ and $C$.
+Consequently $F_\theta$ has bounded RMS as well, using
+$\|C^0\|\lesssim\sqrt h$ and bounded initial RMS.
+
+On the ball of half that radius, first and second parameter
+derivatives of $F_\theta$ into population RMS and of $Q,C$
+into Frobenius norm are bounded by $C_*\sqrt h$ and $C_* h$.
+Use the same polynomial interpolation on a univariate segment
+as in Section~\ref{sec:train}, now subtracting initial values
+and scaling the interval. Polarization gives the second
+derivative bound in two directions. The empirical loss gradients
+and Hessians have the same bounds by $\|G\|\le C_*$.
+Thus for $\tau=t\eta$ with $\tau h\le 2c_0$ and $c_0$ a small
+fixed constant, ordinary summation of the updates gives
+\[
+    \theta^\pm_t=\theta^0-\tau\nabla L_n^\pm(\theta^0)
+                              +O(\tau^2 h^{3/2}).
+\]
+Indeed the displacements are bounded by $C_*\tau\sqrt h$
+by induction, so all points stay inside the smaller ball
+and the Hessian controls the changes in the gradients.
+
+The empirical difference of the initial gradients equals
+$-2\nabla(F_{\theta^0})_*$ up to $o(\sqrt h)$ with high
+probability, since $|\Emp X_1\Psi-\E X_1\Psi|=o(1)$ and
+the output derivative norm is $O(\sqrt h)$.
+Use \eqref{eq:signal} and \eqref{eq:signalH} in a Taylor
+expansion of the two mixed feature comparisons of the theorem.
+The lower layers in each comparison are held equal, so their
+first-order terms cancel. For $c_0\le\tau h\le2c_0$ the
+first-coordinate coefficients of the two differences are,
+respectively,
+\[
+       2\tau\beta^3 |p|^2 c + O(c_0^2)+o(1),\qquad
+       2\tau\beta^2 |q|^2 a^0+ O(c_0^2)+o(1).
+\]
+All error bounds are in Euclidean length and the constants
+are independent of small $c_0$. Each leading term has norm
+at least an absolute constant times $c_0$. Choose $c_0$
+small enough and use $[H]\ge|H_*|$ for any vector of
+functions. This proves the assertion.
+\end{proof}

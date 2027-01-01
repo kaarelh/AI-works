@@ -1,0 +1,119 @@
+\section{From matrix flow to gradient descent}\label{sec:compare}
+
+We now return to the actual network. We use the local comparison
+theorem, training corollary and residual moment estimate
+of \cite{proj}. We state the needed consequences and verify
+all the path conditions.
+
+\paragraph{Fixed residuals.}
+Define the following functions of the input, with superscript
+$0$ referring to initialization:
+\[
+ \xi_j=h_j^0-c_j W_j^0 h_{j-1}^0,\qquad
+ \bar h_0=X,\qquad \bar h_j=c_j W_j\bar h_{j-1}+\xi_j .
+\]
+The coefficients of $a^\top\bar h_H$ against
+$(X,\xi_1,\ldots,\xi_H)$ are
+$(W_1^\top v_1,v_1/C_1,\ldots,v_H/C_H)$.
+By \cite[Lemma~3]{proj}, the second moment matrix of the
+concatenation differs from
+$\diag(I_d,\sigma_1^2 I_m,\ldots,\sigma_H^2 I_m)$ by inverse
+polynomial operator error, and all $|\E Y\xi_i|$ are inverse
+polynomial. This gives the matrix objective
+\[
+      \mathcal L=\tfrac12(1-\mu^2+\ell).
+\]
+Here and below inverse polynomial means $O(d^{-c})$ with
+probability tending to one, for some fixed $c>0$.
+
+\paragraph{The comparison theorem.}
+Consider a polynomial list of states independent of the sample,
+equivariant under the changes
+$W_i\mapsto O_i W_i O_{i-1}^\top$, $a\mapsto O_H a$
+applied also to initialization, where $O_i$ are rotations in
+the hidden layers and $O_0=I$.
+Use $[Z]=\sup_{|b|\le1}\|b^\top Z\|_2$ for vector features.
+By \cite[Theorem~1]{proj}, if $M$ and displacement from
+initialization in Euclidean parameter distance are at most a
+sufficiently small power of $d$, the $[h_j-\bar h_j]$ are inverse
+polynomial throughout the list. The result also controls empirical
+gradient and local gradient differences using $\nabla\mathcal L$
+and $\nabla^2\mathcal L$.
+
+In particular \cite[Corollary~2]{proj} transfers a reference
+matrix gradient flow $\sh$ at grid times to the actual iterates.
+It suffices that $M$, elapsed time, displacement and
+\[
+     \prod_{k<T}\max\{1,\|I-\eta\nabla^2 \mathcal L(\sh(k\eta))\|\}
+\]
+are at most $d^\rho$ for sufficiently small fixed $\rho>0$,
+with one-step Euler errors at most $\eta d^{-c}$ for a sufficiently
+small fixed $c>0$ that can be taken below $\gamma/2$.
+The conclusion gives inverse polynomial parameter distance
+uniformly at the grid times.
+
+\paragraph{Verifying stability.}
+The flow \eqref{eq:flow} is equivariant by rotation invariance
+of $\ell$. Its displacement is at most $C M$ by energy.
+The first two time derivatives of the trajectory, and
+$\nabla^2\mathcal L$ and its time derivative in operator norm,
+are bounded by fixed polynomials in $M$, since the depth is
+fixed and the matrix norms and $|a|$ are polynomially bounded
+in $M$. In particular the Euler error is at most $C\eta^2 M^C$.
+
+In direction $\Delta=(\Delta W_1,\ldots,\Delta W_H,\Delta a)$
+write $\partial$ for a parameter derivative. The second derivative
+of $\mathcal L$ is
+\[
+  |\partial r|^2+\sum_{i=1}^H\alpha_i|\partial v_i|^2
+           +2\sum_{i=1}^H(\partial v_i)^\top\Delta W_i g_{i-1}.
+\]
+Indeed the second derivative of $W_i^\top v_i$ is
+$W_i^\top\partial^2 v_i+2\Delta W_i^\top\partial v_i$.
+Collect these terms successively using the recursion for $g_i$.
+Absorbing the last sum bounds the negative part of the smallest
+eigenvalue by $C\sum_{i=0}^{H-1}|g_i|^2$.
+Its time integral is $O(\log M)$ by Lemma~\ref{lem:burn},
+the small-signal observation after that lemma, and, for
+$\mu\ge M^{-2}$, \eqref{eq:well} and Proposition~\ref{prop:induct}.
+Indeed in the slow clock
+\[
+       |g_0|^2\,\dd\tau=|q|^2\,\dd t/M,\qquad
+        |g_i|^2\,\dd\tau=|y_i|^2\,\dd t\quad (i\ge1).
+\]
+For small $\beta$, $\eta$ times the positive curvature tends
+uniformly to zero. Thus the product is at most
+$\exp(C\log M+O(\eta M^C))$ by Riemann sum approximation.
+All requirements hold by taking $\beta$ sufficiently small.
+
+\paragraph{Changing one or more layers.}
+Include in the list every combination of hidden matrices from
+different grid times, using for example the initial readout.
+This is still a polynomial list of equivariant states within
+the required displacement. For the actual iterates and all
+these combinations of them,
+\begin{align}
+  \max_j[h_j-\bar h_j]&=o_{\Pp}(M^{-10}),\notag\\
+   \E_X(F_\theta-Y)^2&=1-\mu^2+\ell(\theta)+o_{\Pp}(M^{-10}),
+                                                      \label{eq:comp}\\
+   \|F_\theta-u^\top X\|_2^2&=\ell(\theta)+o_{\Pp}(M^{-10}).
+                                                          \notag
+\end{align}
+The loss statements hold uniformly for every readout in any
+fixed bounded ball. Indeed transfer the feature comparisons
+by the inverse polynomial parameter distance and the population
+Lipschitz bounds of \cite{proj}. Then apply the second moment
+calculation above. All costs here are fixed powers of $M$
+multiplying inverse polynomial errors. We may fix the comparison
+exponents first and decrease $\beta$ for the asserted precision.
+In particular we may use either the flow or the corresponding
+empirical parameters in the matrix expressions. The actual
+trained readouts stay bounded by \eqref{eq:ell} and parameter
+comparison.
+
+The smallest second moment of a unit projection of the actual
+last layer is at least $\sigma_H^2-o_{\Pp}(1)$ even at these
+mixed states, by the coefficient of $\xi_H$ in $\bar h_H$.
+Thus for optimizing a new readout in population one may also
+restrict to a fixed bounded ball with high probability, since
+$a=0$ attains loss one in mean squared error.

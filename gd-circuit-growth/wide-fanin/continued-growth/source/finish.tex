@@ -1,0 +1,159 @@
+\section{From the flow to test error and feature changes}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the comparison in Section~\ref{sec:early}, now justified
+by \eqref{eq:neg}, Lemma~\ref{lem:burn} and the integrated
+estimate of Section~\ref{sec:slow}. By the residual covariance
+estimate the squared test distance to $u^\top X$ is
+$\ell+o(M^{-10})$ and the test MSE is
+$1-\mu^2+\ell+o(M^{-10})$ uniformly. The early estimate and
+monotonicity of the matrix loss give both claims on predictions
+and errors.
+
+For completeness, if $\mu^2\to1$ then $u^\top X$ converges to
+$Y$ in mean square. Bounded eighth moments of the linear
+form give $\E(u^\top X)^4\to1$. Expanding gives
+$3\mu^4-2\sum_i u_i^4\to1$, hence $\max_i|u_i|\to1$.
+Choosing its sign and index gives a signed bit with disagreement
+probability $(1-\max_i|u_i|)/2$. Conversely such agreement
+forces $\mu\to1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:growth}]
+Equations \eqref{eq:lateerror} and \eqref{eq:sharpPhi} give \eqref{eq:risk}. The clock
+shift $O((\log M)/M)$ changes the approximation negligibly.
+The unit bounds, $\|D\|\le C_*$ and closeness in the upper
+matrices prove \eqref{eq:growth}, including boundedness for
+zero signal by using $s=0$ in the unit problem and the
+early estimates.
+
+The feature comparison and residual covariance give, in
+operator norm, for the matrix trajectory,
+\[
+   \E h_2 X^\top=C_2\sqrt M V P+o(1),\qquad
+   \E h_3 X^\top=C_3\sqrt M U V P+o(1)
+\]
+also when the features on the left are those of the actual
+iterates. Apply the estimates on the orthogonal columns
+in Section~\ref{sec:slow} and the bounds on $Vp,UVp$ in
+Section~\ref{sec:unit}, with the matrix and input errors
+there, to get \eqref{eq:features} and the orthogonal assertion.
+Every displacement in the matrix flow has Frobenius norm
+bounded by a fixed power of $M$ and is equivariant. An
+independent rotation at its output and spherical concentration
+bound the maximum row norm by that power times
+$O((\log d)/\sqrt m)$ simultaneously on the polynomial grid.
+Decrease $\beta$ and apply the parameter comparison.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:undo}]
+In the unit problem $\|V\|\sim\sqrt\lambda$ and
+$\|U\|\sim\sqrt\nu$ since $\|D\|$ and $\|UQ\|$ stay bounded.
+The feature correlations in \eqref{eq:features} have lengths
+asymptotic to $C_2\sqrt{M\lambda}$ and $C_3\sqrt{M\lambda\nu}$,
+respectively. Thus each quantity is asymptotic to a constant
+times its stated power, by \eqref{eq:sharpJ} and
+\eqref{eq:stability}. At the earlier checkpoint the leading
+terms are smaller by fixed factors for any $B>1$. Use the
+reverse triangle inequality.
+
+For the risk claim, first consider any of the mixed matrix
+states. For a readout with scaled vector $A=\sqrt M C a$,
+put $l=(UVPe)^\top A$. Its scaled matrix error satisfies
+\begin{align}
+ M\ell
+ &\ge M(l-\mu)^2+H_* l^2,\nonumber\\
+ H_*&=\frac{\alpha_1}{|P e|^2}
+              +\frac{\alpha_2+\alpha_3/\|U\|^2}{|V P e|^2}.
+                                                    \label{eq:abl}
+\end{align}
+This follows from Cauchy--Schwarz at each level, including
+$|U^\top A|\le\|U\||A|$. Minimizing the right hand side gives
+$\mu^2 H_* /(1+H_*/M)$. These bounds transfer to population
+test MSE after subtracting $1-\mu^2$ and multiplying by $M$,
+up to $o(M^{-2})$. Indeed the projection comparison applies
+to the mixed matrices. It applies uniformly over all readouts
+of bounded norm, which suffice since the last frozen residual
+gives $\E h_3 h_3^\top\succeq(\alpha_3 C^2/2)I$ and the zero
+readout has error one. This argument permits any readout,
+including one chosen with knowledge of the test distribution.
+
+Up to errors $o(M^{-2\kappa})$, $|Pe|^2=1$ and $|V P e|^2$
+is $\lambda$ at the clock of the chosen $V$. This follows
+from the distance estimates of Section~\ref{sec:slow}, valid
+also when $P$ and $V$ come from different times, decreasing
+$\kappa$ if needed. The current scaled loss divided by $\mu^2$
+is
+\[
+                 \alpha_1+\frac{J(s)}{\lambda(s)}
+                                    +o(M^{-2\kappa}),
+\]
+where the arguments denote the unit trajectory in $s$.
+For an earlier $V$, the $\alpha_2$ term divided by the
+earlier $\lambda$ is asymptotic to $\sqrt B\,\alpha_2/\lambda(s)$,
+whereas $J(s)/\lambda(s)\sim\alpha_2/\lambda(s)$.
+For an earlier $U$, keep $\lambda(s)$ in the denominator.
+The term added to $\alpha_2$ in the numerator is asymptotic
+to $B^{1/4}\alpha_3/\nu(s)$, while
+$J(s)-\alpha_2\sim\alpha_3/\nu(s)$ by \eqref{eq:sharpJ}.
+In both cases replacing $H_*$ by
+$H_* /(1+H_*/M)$ costs only $O(M^{-1})$ for the bounded
+lower bounds used here. Rounding a checkpoint to an integer
+has negligible effect by the clock bounds. This proves both
+claims.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:step}]
+The same estimates give the claims on $\lambda_k,\nu_k$
+and identify $b_k,d_k$ with $b,Ub/\sqrt\nu$ up to errors
+$O(\mathcal P M^{-b_0})$ at the shifted clock in
+Section~\ref{sec:slow}. In the unit problem
+\[
+ V_s p=Jw/\lambda^{3/2},\qquad
+ U_s b=z(y^\top b)/\lambda .
+\]
+Use $w=b+o(1)$ and the estimates following
+\eqref{eq:sharpJ}. The pointwise velocity estimate in
+Section~\ref{sec:slow} gives the asserted formulas for the
+instantaneous matrix velocities in elapsed time after multiplying
+by $\mu^2/M$.
+
+Finally the empirical update divided by $\eta$ is the negative
+empirical gradient. By Theorem 1 of \cite{comparison} its
+difference from the matrix velocity at the grid state is
+$o(M^{-10})$. Indeed apply the gradient estimate there and
+the local vector remainder with the parameter difference
+between the actual and reference states, using the polynomial
+bound on the matrix Hessian and decreasing $\beta$. This
+comparison is made before multiplying by the step size, so
+it also covers very small steps. The velocity errors are
+negligible relative to the displayed powers by our choice
+of $\kappa$ and $\mu\ge\mu_0$.
+\end{proof}
+
+\section{Interpretation}
+
+The leading prediction alone does not distinguish this training
+process from linear regression on the input. A finer distinction
+appears in the cost of realizing that prediction using the
+network. The first layer produces nonlinear residuals that
+contribute $\alpha_1\mu^2/M$ at leading order in the excess
+error. Increasing the signal gain in the next layer lowers the
+cost of its own residuals. The last layer can then use a smaller
+readout and pay less for its residuals too. The two layers
+therefore keep adjusting on different scales, even on a target
+as simple as a single input bit.
+
+The result leaves open what happens far beyond this interval,
+at much larger width ratios, or when the goal is classification
+alone. A proof that features continue to improve the cost of
+representing a linear function does not show that the network
+will later discover a nonlinear target.
+
+\begin{thebibliography}{9}
+\bibitem{comparison}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A matrix model for wide Gaussian networks trained by
+gradient descent}. Companion manuscript, Theorem 1 and
+Corollary 2. \href{../projection/paper.pdf}{PDF}.
+\end{thebibliography}

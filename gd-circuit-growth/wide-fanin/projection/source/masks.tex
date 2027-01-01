@@ -1,0 +1,210 @@
+\section{Suppressing the centered derivatives}
+
+Write $d_j=\phi'_j(z_j^0)-c_j\mathbf 1$ and $D_j=\diag(d_j)$.
+Individual entries of these masks can have order one. We need
+to bound their products when the same perturbation propagates
+to many different neurons. We first control tensors with one
+factor from each of any set of distinct layers.
+
+\subsection{Mask means from a two-input recursion}
+
+\begin{lemma}\label{lem:means}
+With high probability, simultaneously for every subset $I$ of
+the hidden layers,
+\[
+          \left\|\E_X\bigotimes_{j\in I} d_j(X)\right\|_\Fr
+                    \le P .
+\]
+\end{lemma}
+\begin{proof}
+Expanding the square, taking an independent input $X'$,
+and using permutation symmetry within each layer, the expectation
+over initialization of the squared norm is
+\begin{equation}\label{eq:tworeplicas}
+ m^{|I|}\E_{X,X',\theta^0}
+              \prod_{j\in I}d_{j,1}(X)d_{j,1}(X') .
+\end{equation}
+We show that the expectation on the right is $O(d^{-|I|})$.
+
+Given the two feature vectors entering a layer, the preactivation
+pairs are independent centered bivariate Gaussians, with covariance
+specified by the state $z=(s_x,s_y,t_{xy})$ of the previous
+section. Write $z_j^*=(q_j,q_j,0)$. The next state is the mean
+of $m$ independent copies of the three-vector
+\[
+        B=(\phi_j(g)^2,\phi_j(g')^2,\phi_j(g)\phi_j(g')),
+\]
+where $(g,g')$ has covariance $z$. When $j\in I$ the transition
+also carries the scalar factor
+$D=(\phi'_j(g)-c_j)(\phi'_j(g')-c_j)$ from the first pair.
+Conditional expectation of all future factors depends only
+on the new state, even when we condition on the entire history.
+
+For derivative estimates extend the covariance prescription
+smoothly, keeping it unchanged on a fixed neighborhood of
+$z_{j-1}^*$ and interpolating to the constant $z_{j-1}^*$
+outside a slightly larger neighborhood whose closure consists
+of positive definite matrices. Couple the transitions by applying
+the smooth covariance square root to independent standard
+Gaussians. The modification changes the expectation in
+\eqref{eq:tworeplicas} before its prefactor by less than any
+fixed inverse power. Indeed the initial state $(1,1,X^\top X'/d)$
+has fluctuations of order $d^{-1/2}$ in every fixed moment.
+At each step the conditional mean is Lipschitz near $z_{j-1}^*$
+and equals $z_j^*$ there, with sampling fluctuations
+$O_k(m^{-1/2})$ in every fixed moment. Apply Markov until the
+first exit, using boundedness of the factors.
+
+Put $h=d^{-1/2}$. Say a smooth function $F$ at level $j$ has
+order $k$ if for each fixed derivative order $l\ge0$ its
+derivatives are uniformly bounded and satisfy
+\[
+       |\partial^l F(z)|\le C_l(h+|z-z_j^*|)^{(k-l)_+},
+              \qquad a_+=\max(a,0).
+\]
+An ordinary averaging transition applied backwards preserves
+order $k$. A transition carrying $D$ increases it to $k+2$.
+Here are details of both assertions. If $B_i$ are the independent
+copies, write $\bar B=m^{-1}\sum_{i>1} B_i$. For
+$Z=\bar B+v B_1/m$, $0\le v\le1$, one has
+\[
+ \||Z-z_j^*|\|_p\le C_p(h+|z-z_{j-1}^*|)
+\]
+in each fixed moment, including the effect of the omitted row.
+Derivatives in $z$ of $B_i,D,Z$ have bounded fixed moments by
+the smooth Gaussian coupling. Thus derivatives of order $l$
+of $\partial^a F(Z)$ have moment bounds of order
+$(h+|z-z_{j-1}^*|)^{(k-a-l)_+}$ by the chain rule and
+H\"older. Differentiation under expectation is justified
+by bounded derivatives and Gaussian moments. This proves
+the ordinary assertion.
+
+For a weighted transition expand $F(\bar B+B_1/m)$ to first
+order at $\bar B$. The constant term after multiplying and
+averaging is $(\E D)\E F(\bar B)$. The smooth factor
+$\E D$ vanishes to second order at $z_{j-1}^*$, by independence,
+centering and evenness of the two masks there, or by
+\eqref{eq:maskker}. The linear term is
+\[
+          m^{-1}\langle\E(D B_1),\E\nabla F(\bar B)\rangle .
+\]
+Each component of $\E(D B_1)$ vanishes at $z_{j-1}^*$.
+For the squares this uses the other centered mask, and for
+the mixed entry it uses oddness. This gives one order,
+and $m^{-1}\le h^2$ gives two more, against the one derivative
+lost. The integral remainder has factor $m^{-2}\le h^4$
+and uses two derivatives of $F$ at $Z$. The same bounds after
+$l$ derivatives follow by the product rule and the moment
+estimates just proved, losing at most $l$ orders in all.
+This proves the weighted assertion.
+
+Start the backward recursion at the constant one. After all
+layers it has order $2|I|$. Taking expectation over the initial
+state gives the desired bound. Thus \eqref{eq:tworeplicas}
+is at most $C(m/d)^{|I|}$ and the lemma follows by Markov.
+\end{proof}
+
+\subsection{Tensor projections}
+
+Let $\mathcal T$ be any tensor product of the $d_j$ at distinct
+layers, optionally including one more vector
+$B_i=(1,\mathcal B_i)$ from any earlier level. With high
+probability, simultaneously for all coefficient tensors $A$,
+\begin{equation}\label{eq:tensor}
+          \|\langle A,\mathcal T\rangle\|_2\le P\|A\|_\Fr .
+\end{equation}
+Indeed the tensor mean has Frobenius norm bounded by $P$ by
+Lemma~\ref{lem:means}. The nonconstant entries of $B_i$ are
+odd and all masks are even, so those entries contribute zero
+to the mean. Each individual vector factor has bit-difference
+matrix of pointwise operator norm at most $P$, by the cube
+regularity argument applied also to $\phi'_j$.
+
+Induct on the number of factors. For a nonempty subset of
+factors, form the matrix whose column for bit $l$ is the tensor
+product of their changes on flipping bit $l$. Its operator norm
+is at most $P$ since it is a restriction of the tensor product
+of their difference matrices to the diagonal columns. In the
+difference of $\langle A,\mathcal T\rangle$ the term for this
+subset therefore has squared length over the bits at most $P$
+times the squared Frobenius norm of $A$ contracted with the
+unchanged factors. The expectation of this last quantity is
+at most $P\|A\|_\Fr^2$ by induction on each slice. Sum over
+nonempty subsets and apply the cube Poincar\'e inequality.
+Together with the mean bound this proves \eqref{eq:tensor}.
+
+\subsection{Propagation through initialized layers}
+
+Introduce auxiliary linear maps $J_j(x)$ on tuples of matrices
+$A=(A_1,\ldots,A_H)$ of combined Euclidean norm at most $P$:
+\[
+ J_1[A]=A_1 B_0,\qquad
+ J_j[A]=A_j B_{j-1}+W_j^0\,(c_{j-1}I+D_{j-1})J_{j-1}[A].
+\]
+The Euclidean length of $J_j[A]$ has every fixed moment norm
+bounded by $P$, by the projection estimates. For every fixed
+vector $b$, which may depend on the weights, we claim
+\begin{equation}\label{eq:spreadmask}
+   \|b^\top D_j J_j[A]\|_2\le P\|b\|_\infty .
+\end{equation}
+Expand from each injection, choosing the scalar or the centered
+part at each subsequent layer. Each term contracts the mask
+vectors at the chosen layers, including $j$, and one $B_i$
+against a coefficient tensor. If $j=j_1>j_2>\cdots>j_l$
+are the mask layers, its entries have the form
+\[
+    b_{i_1}(M_1)_{i_1 i_2}\cdots
+            (M_{l-1})_{i_{l-1}i_l} N_{i_l k}.
+\]
+Here $M_a$ are matrix products of operator norm at most $P$,
+and $N$ ends with the injection matrix, hence has Frobenius
+norm at most $P$. Sum the squared entries successively starting
+at $i_1$, using the column norm bounds. The tensor has
+Frobenius norm at most $P\|b\|_\infty$, even when the weights
+in an earlier layer affect every later neuron. Now apply
+\eqref{eq:tensor} and sum the fixed number of terms.
+
+\subsection{A single potentially concentrated row}
+
+Let $r=\bar F(\theta_*)-Y$ at a listed state. With high probability,
+simultaneously for all listed states and layers,
+\begin{equation}\label{eq:single}
+      \max_i|\E_X r(X)D_{j,ii}(X)B_{j-1}(X)|\quad
+                    \text{is small}.
+\end{equation}
+We prove this without assuming that $r$ is independent of the
+neuron being tested.
+
+Apply independent auxiliary Haar rotations at all hidden layers
+to the initial arrays. They preserve the joint law. Conditional
+on the original arrays, operator norm bounds are unchanged.
+For a fixed $j$, vary just the rotation of that layer. Each
+length in \eqref{eq:single} is $P$-Lipschitz in the Frobenius
+distance on the rotation group. Indeed $B_{j-1}$ is fixed,
+and a change of size $t$ in this rotation changes the weights
+at initialization in Euclidean norm by at most $Pt$.
+Thus all frozen features change in vector $L^2$ by at most
+$Pt$. In the barred prediction only $b_j$ rotates among its
+coefficient vectors, by at most $Pt$ by equivariance. This
+bounds the change of $r$ in $L^2$. The mask changes in $L^4$ by
+at most $Pt$ by the projection bounds, and $r$ has fourth
+moment norm at most $P$. Test against unit projections of
+$B_{j-1}$ and apply H\"older.
+
+All $m$ lengths have the same mean over this rotation,
+by permutations corrected with sign changes to determinant one.
+Oddness makes the residuals transform by these signed permutations
+and the masks simply permute. By concentration of Lipschitz
+functions on $SO(m)$ \cite{meckes}, all lengths differ from
+their common mean by at most $P/\sqrt m$ with high probability,
+even over polynomially many states. But their sum of squares
+is at most $P$ by the dual of \eqref{eq:tensor} for $d_j\otimes B_{j-1}$
+and $\|r\|_2\le P$. This proves \eqref{eq:single}, in fact
+with bound $P/\sqrt m$. The same additional rotation argument
+gives coordinate bounds $P/\sqrt m$ for every equivariant
+hidden vector of length at most $P$, and row or column length
+bounds $P/\sqrt m$ on a hidden index of any equivariant matrix
+of Frobenius norm at most $P$. For the latter apply concentration
+to the row length and use the common second moment. These
+statements hold for the polynomial lists of vectors and matrices
+used below.

@@ -1,0 +1,177 @@
+\section{A single signal direction}
+\label{sec:unit}
+
+We first solve a deterministic problem. Start with a unit
+vector $p$ and matrices $V,U$ of bounded norms such that
+$|UVp|$ is bounded below. Define
+\begin{equation}\label{eq:unit}
+ \Phi(V,U)=\min_{(UVp)^\top Z=1} Z^\top K Z ,
+ \qquad K=\alpha_3 I+U(\alpha_2 I+\alpha_1 V V^\top)U^\top .
+\end{equation}
+Evolve $(V,U)$ by gradient flow of $\Phi/2$ in time $s$.
+This is the cost of sending a signal of size one along $p$
+when the scaled readout $Z$ has already adjusted.
+
+At the unique minimum, $KZ=\Phi UVp$. Write
+\[
+ R_2=U^\top Z,\quad R_1=V^\top R_2,\qquad
+ Y_1=\Phi p-\alpha_1 R_1,\quad Y_2=VY_1-\alpha_2 R_2.
+\]
+Differentiating the constrained minimum gives
+\begin{equation}\label{eq:unitflow}
+ V_s=R_2Y_1^\top,\qquad U_s=Z Y_2^\top,\qquad
+ UY_2=\alpha_3 Z .
+\end{equation}
+This flow exists globally. Indeed $\Phi$ is nonincreasing,
+so $|Z|$ is bounded, $|UVp|$ stays bounded below, and
+dissipation bounds the length on every finite interval.
+All bounds below are uniform in dimension for the stated
+initial bounds.
+
+\subsection{Changing the clock a second time}
+
+Write
+\[
+ \lambda=|Vp|^2,\qquad b=Vp/\sqrt\lambda,\qquad
+ D=V(I-pp^\top),\qquad G=\alpha_2 I+\alpha_1 DD^\top .
+\]
+For the normalized problem define $z=\sqrt\lambda Z$,
+$w=U^\top z$ and
+\[
+ J=\min_{b^\top U^\top z'=1}
+        \{\alpha_3|z'|^2+(U^\top z')^\top G(U^\top z')\},
+ \qquad y=J b-Gw .
+\]
+Since $R_1=p+D^\top w/\sqrt\lambda$, the minimizer here is $z$
+and
+\begin{equation}\label{eq:j}
+ \Phi=\alpha_1+J/\lambda,\quad b^\top w=1,\quad
+ Y_1=(J/\lambda)p-\alpha_1D^\top w/\sqrt\lambda,\quad
+ Y_2=y/\sqrt\lambda .
+\end{equation}
+Use the clock $\dd\sigma/\dd s=1/\lambda$ starting at zero.
+Equations \eqref{eq:unitflow}--\eqref{eq:j} give
+\begin{align}
+ \lambda_\sigma&=2J,\qquad b_\sigma=(J/\lambda)(w-b),
+                  \label{eq:clock}\\
+ D_\sigma&=-\alpha_1 w w^\top D,\qquad
+ U_\sigma=z y^\top,\qquad Uy=\alpha_3 z .\nonumber
+\end{align}
+Differentiating the minimized value, including the motion of
+the constraint, yields
+\begin{equation}\label{eq:Jprime}
+ -J_\sigma/2=\alpha_1^2 |w|^2 |D^\top w|^2
+        +|z|^2 |y|^2+(J^2/\lambda)|w-b|^2 .
+\end{equation}
+For example the gradient of $J/2$ with respect to $b$ is
+$-Jw$, giving the last term. Consequently $J$ is bounded
+above and below by positive constants. We have
+$\lambda\asymp 1+\sigma$, $1+s\asymp(1+\sigma)^2$ and
+$\|D\|\le C_*$ by its evolution.
+
+\begin{lemma}\label{lem:rates}
+The following estimates hold:
+\begin{align}
+ J-\alpha_2&\asymp |z|^2\asymp(1+\sigma)^{-1/2},
+  &|Ub|&\asymp\|U\|\asymp(1+\sigma)^{1/4},\label{eq:unitrates}\\
+ \lambda^2&=4\alpha_2 s+O((1+s)^{3/4}),
+  &\int_0^s(|Y_1|^2+|Y_2|^2)\,\dd t&\le C_*\log(2+s).
+                                                      \label{eq:stability}
+\end{align}
+\end{lemma}
+\begin{proof}
+The balance law
+\[
+      (VV^\top-U^\top U)_s=2\alpha_2 R_2 R_2^\top
+\]
+follows immediately from \eqref{eq:unitflow}. On $b^\perp$
+it gives $\|U(I-bb^\top)\|\le C_*$ since $VV^\top=
+\lambda bb^\top+DD^\top$. Thus $|w-b|\le C_* |z|$.
+With $E=J-\alpha_2$ and $l=|D^\top w|$ we have
+\[
+ E=\alpha_2 |w-b|^2+\alpha_1 l^2+\alpha_3|z|^2
+      \asymp l^2+|z|^2,\qquad
+ E=b^\top y+\alpha_1 b^\top D D^\top w\le C_*(|y|+l).
+\]
+By \eqref{eq:Jprime}, $-E_\sigma\ge c_* E^3$. Indeed if
+$l^2$ accounts for at least a fixed small fraction of $E$
+the first term suffices. Otherwise $|z|^2\ge c_*E$ and the
+first two terms control $E(|y|^2+l^2)$. This gives the upper
+bound $E\le C_*/\sqrt{1+\sigma}$. Since
+$(UU^\top)_\sigma=2\alpha_3zz^\top$, integration gives
+$\|U\|^2\le C_*\sqrt{1+\sigma}$. Now $1=z^\top U b$
+gives all matching lower bounds.
+
+The formula for $\lambda^2$ follows by integrating
+$(\lambda^2)_s=4J$. For the stability bound, divide
+\eqref{eq:Jprime} by $E$ and use $|z|^2\ge c_*E$.
+This gives $\int |y|^2\,\dd\sigma\le C_*\log(2+s)$ over
+the corresponding interval. Also $\int l^2\,\dd\sigma\le C_*$
+and $\int J^2/\lambda\,\dd\sigma\le C_*\log(2+s)$.
+Use \eqref{eq:j} and $\dd s=\lambda\,\dd\sigma$.
+\end{proof}
+
+In particular
+\[
+ \Phi=\alpha_1+\frac{\sqrt{\alpha_2}}{2\sqrt s}
+           +O(s^{-3/4}),\qquad
+ |Vp|\asymp s^{1/4},\quad |UVp|\asymp s^{3/8}\qquad(s\ge1).
+\]
+The logarithmic integral in \eqref{eq:stability} will keep
+small errors in the one-direction approximation under control
+for polynomial time.
+
+\subsection{The coefficient contributed by the last layer}
+
+A sharper calculation will let us compare any two late
+checkpoints separated by a fixed ratio. Put $\nu=|Ub|^2$.
+In the following asymptotics all error estimates are uniform
+over the initial bounds of the unit problem. We claim
+\begin{align}
+ \nu &\sim 2\sqrt{\alpha_3\sigma},&
+ J-\alpha_2&\sim \frac{\sqrt{\alpha_3}}{2\sqrt\sigma},\label{eq:sharpJ}\\
+ \Phi&=\alpha_1+\frac{\sqrt{\alpha_2}}{2\sqrt s}
+        +\frac{\sqrt{\alpha_3}}{12\alpha_2^{1/4}s^{3/4}}
+                      +o(s^{-3/4}).\label{eq:sharpPhi}
+\end{align}
+To see this, let $Q=I-bb^\top$. Since
+$Qy=-\alpha_2(w-b)-\alpha_1 QDD^\top w$, the bounds in
+Lemma~\ref{lem:rates} and its proof give
+\[
+ \int_0^\sigma (|w-b|^2+l^2+|y|^2)\,\dd j
+             \le C_*\log(2+\sigma).
+\]
+Here $l=|D^\top w|$, and $j$ in the integral denotes the
+running clock. Project $Uy=\alpha_3 z$ off the line of $Ub$
+and use $\|UQ\|\le C_*$. Since $z^\top Ub=1$, this gives
+$|z-Ub/\nu|\le C_* |y|$. In particular
+\[
+ 0\le J-\alpha_2-\alpha_3/\nu
+       \le C_*(|w-b|^2+l^2+|y|^2).
+\]
+Also $|b^\top DD^\top w|\le C_*(l^2+|w-b|^2)$.
+By \eqref{eq:clock},
+\[
+ \nu_\sigma=2 b^\top y+
+       (2J/\lambda)\langle Ub,U(w-b)\rangle,
+ \qquad b^\top y=J-\alpha_2-\alpha_1 b^\top DD^\top w .
+\]
+The last term in the derivative is $O(1/(1+\sigma))$ by
+the bounds on $\|UQ\|$, $|Ub|$ and $|w-b|$. Thus
+$\int_0^\sigma|\nu_j-2\alpha_3/\nu|\,\dd j\le C_*\log(2+\sigma)$,
+where $\nu_j$ denotes the derivative. Multiply the estimate
+on the integrand by $2\nu$ and integrate to obtain
+$\nu^2=4\alpha_3\sigma+O(\sqrt{1+\sigma}\log(2+\sigma))$.
+
+The nonnegative difference $J-\alpha_2-\alpha_3/\nu$ has
+integral $O(\log(2+\sigma))$ as well. Since $J$ is nonincreasing,
+averaging over $[(1-\epsilon)\sigma,\sigma]$ for any fixed
+$\epsilon\in(0,1)$ gives the upper asymptotic in \eqref{eq:sharpJ}
+on sending $\epsilon$ to zero. The pointwise lower bound gives
+the other direction. In particular $l^2+|w-b|^2=o(1/\nu)$,
+$z=Ub/\nu+o(1/\sqrt\nu)$, and $b^\top y\sim\alpha_3/\nu$.
+Finally $\sigma\sim\sqrt{s/\alpha_2}$ by the clock equation.
+With $B_0=\sqrt{\alpha_3}\alpha_2^{1/4}/2$, we have
+$J=\alpha_2+B_0 s^{-1/4}+o(s^{-1/4})$ and
+$\lambda^2=4\alpha_2 s+(16B_0/3)s^{3/4}+o(s^{3/4})$.
+Substituting in \eqref{eq:j} proves \eqref{eq:sharpPhi}.

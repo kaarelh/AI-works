@@ -1,0 +1,122 @@
+\section{Prediction and the cost of reversing a layer}\label{sec:final}
+
+\begin{proof}[Proof of Theorem~\ref{thm:predict}]
+By \eqref{eq:comp} the test error equals
+$1-\mu^2+\ell$ up to $o_{\Pp}(M^{-10})$ uniformly at grid
+times, using the reference flow in $\ell$. The latter cost
+is nonincreasing, proving the minimum claim, and
+Lemma~\ref{lem:burn} gives convergence to $u^\top X$.
+For $\mu\ge M^{-2}$ after the initial transient,
+\[
+    M\ell=\Phi_1+O(s_2^2)
+         =\frac{\alpha_1\mu^2}{h}+O(\epsilon_M\mu^2+\mu^2/\sqrt x)
+\]
+by Proposition~\ref{prop:induct} and \eqref{eq:zeta}.
+Here $h$ uses the shifted clock in \eqref{eq:Plaw}, so
+$h=h(\tau)+O((\log M)/M^2)$ in terms of the original clock.
+At $\tau\asymp M^2$, the error tends uniformly to zero.
+The estimate for $\mu<M^{-2}$ follows already from the initial
+transient. This and \eqref{eq:comp} give \eqref{eq:pred}.
+
+The first three conditions in the theorem are therefore
+equivalent. If $\mu\to1$ then $Z_*=u^\top X$ satisfies
+$\|Z_*-Y\|_2\to0$, hence $\|Z_*-Y\|_4\to0$ by bounded eighth
+moments and interpolation. Thus $\E Z_*^4\to1$. But
+$\E Z_*^4=3\mu^4-2\sum_i u_i^4$, forcing $\sum_i u_i^4\to1$.
+Since $\sum_i u_i^2\le1$, one coordinate must have magnitude
+tending to one. This gives the signed bit criterion. Conversely,
+agreement with a signed bit up to vanishing error implies
+$\mu\to1$ by correlation with that bit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:growth}]
+Here $Z(\tau)\to\infty$ implies $\mu\ge M^{-2}$, $x\to\infty$
+and $\zeta\sim Z(\tau)$ by \eqref{eq:zeta}. In fact
+$\mu^2 M\to\infty$. We can work throughout with the matrix
+flow by Section~\ref{sec:compare}.
+The matrix norms follow from \eqref{eq:Plaw} and
+Proposition~\ref{prop:sharp}.
+In the barred features the input contribution to the
+correlation with $e^\top X$ is $C_i W_i\cdots W_1 e$.
+The others have inverse polynomial norm by the residual moment
+bound, taking $\beta$ sufficiently small. We have
+$P e=\sqrt h\,a_1+O(\epsilon_M)$ by \eqref{eq:Plaw} and
+$p_0=P J u$. Thus
+\[
+     |W_i\cdots W_1 e|\sim\sqrt{M h}
+                           \prod_{l=2}^i\sqrt{\lambda_l}
+\]
+by \eqref{eq:directions} and $\|W_l\|^2\sim\lambda_l$.
+This proves \eqref{eq:gains}.
+
+For fixed $B>1$, the ratio $Z(k_-\eta)/Z(k\eta)$ is bounded
+away from both zero and one, since the derivative of $Z$ is
+$\mu^2/(M h(\tau))$ and $h(\tau)$ is bounded above and below.
+Hence for every $i\ge2$,
+\begin{equation}\label{eq:older}
+     c\lambda_i\le\|W_i[k_-]\|^2\le(1-c)\lambda_i
+\end{equation}
+at late times with high probability, using $\lambda_i$ at
+the later time. The same strict separation of operator norms
+holds for $i=1$ under the additional hypothesis, since then
+$h(k\eta)-h(k_-\eta)$ is bounded below by a positive constant.
+The triangle and reverse triangle inequalities give the matrix
+changes.
+
+For the row claim, each reference displacement has Frobenius
+norm at most $CM$ and its law is invariant under left rotations.
+Apply a uniform rotation to a basis of left singular vectors.
+With failure probability smaller than any inverse polynomial,
+every entry of the rotated basis has magnitude at most
+$C\log(d)/\sqrt m$ by spherical concentration. Hence each
+row has length at most $CM\log(d)/\sqrt m=o(1)$. Take a
+union bound over grid times and use the trajectory comparison.
+
+It remains to bound the cost of changing one layer while
+optimizing the readout. We use \eqref{eq:comp} on these mixed
+states. Its error is $o_{\Pp}(R_i/M)$ since
+$\mu^2 M\to\infty$ and $Z\le M$.
+For $i=1$, minimizing freely over $p_1$ after dropping
+all higher costs bounds the scaled excess $M\ell$ from
+below by $\Phi_1$ computed at the earlier input matrix.
+By \eqref{eq:zeta} this exceeds the later $\Phi_1$
+by at least $c\mu^2$ under the additional hypothesis.
+The later scaled cost is $\Phi_1+o(\mu^2)$.
+This proves the first-layer claim.
+
+Now let $i\ge2$. Use a star for weights and backward vectors
+of the mixed state with any new readout. The first $i-1$
+matrices are unchanged. Write $z=a_1^\top p_1^*/A_1$.
+Thus $a_l^\top p_l^*=z A_l$ for $l<i$.
+In particular $|p_i^*|\ge |z| A_{i-1}/\|W_i[k_-]\|$.
+In the first two terms of the cost, the excess above $\Phi_1$
+is $(p_1^*-p_0)^\top D(p_1^*-p_0)$, at least
+$cM\mu^2(z-1)^2$ since $a_1$ lies in the range of $P$.
+Consequently
+\begin{align*}
+  M\ell^*&\ge\Phi_1+cM\mu^2(z-1)^2+z^2 U,\\
+  U&=\sum_{l=2}^{i-1}\alpha_l A_l^2+
+                       \alpha_i A_{i-1}^2/\|W_i[k_-]\|^2.
+\end{align*}
+Minimization over $z$ costs at most $C U^2/(M\mu^2)$
+relative to $z=1$. By \eqref{eq:older}, this is
+$O(\mu^2/M)=o(A_i^2)$ since
+$A_i^2\sim R_i\asymp \mu^2 Z^{-1+2r_i}$.
+But \eqref{eq:older} also implies
+$U\ge \sum_{l=2}^i\alpha_l A_l^2+c A_i^2$.
+The actual later scaled cost is
+$\Phi_1+\sum_{l=2}^i\alpha_l A_l^2+o(A_i^2)$ by
+\eqref{eq:sharp}. This proves the strict gap in
+\eqref{eq:reverse}.
+\end{proof}
+
+For perspective, even the initial hidden layers admit a readout
+with test error $1-\mu^2+O_{\Pp}(1/M)$. The initial product
+$W_H^0\cdots W_1^0$ has least singular value at least
+$c\sqrt M$ with high probability. Choose $|a|\le C/\sqrt M$
+fitting the linear coefficients exactly and apply
+\eqref{eq:comp}. Thus the improvements above distinguish
+training the representation from simply having a readout
+that is optimal to leading order. They concern the strength
+and precision of one linear signal. They leave open when a
+longer trajectory can learn higher-degree structure.
