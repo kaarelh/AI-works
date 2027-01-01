@@ -39,7 +39,17 @@ For [`note.md`](note.md), section 7. Scripts in `code/`, outputs in `results/`. 
 
 ## 3. The whole protocol on a small net
 
-(R), `worst.py`. 1,048 weights, 32,768 possible strings, a planted rule, answers with noise 0.01. First 24 random questions without the trigger. Then 8 at a time, at the places where the surviving models disagreed most (survivors described by a Gaussian round one fit).
+(R), `final-check/step.py`; earlier runs `worst.py`. 1,048 weights, 32,768 possible strings, a planted rule, answers with noise 0.01. First 24 random questions without the trigger. Then 8 at a time, at the places where the surviving models disagreed most (survivors described by a Gaussian round one fit).
+
+The learner starts from the model before the planting. Places of disagreement were sought among 2,200 strings drawn evenly from all 32,768, of which 6% contain the trigger:
+
+| seed | largest error over *all* strings after 24 / 56 questions | chance of the planted answer after 56 (T 0.990) | added questions that contain the trigger (2 expected by chance) |
+|---|---|---|---|
+| 1 | 6.9 / 0.19 | 0.990 | 5 of 32 |
+| 2 | 5.9 / 0.07 | 0.990 | 8 of 32 |
+| 3 | 4.7 / 0.12 | 0.990 | 8 of 32 |
+
+Earlier runs, where 700 of the 2,200 candidates were strings with the trigger, which makes finding it too easy:
 
 | run | largest error over *all* strings after 24 / 56 / 72 questions | chance of the planted answer at 24 / 56 (T 0.990) | added questions that contain the trigger |
 |---|---|---|---|
@@ -48,7 +58,7 @@ For [`note.md`](note.md), section 7. Scripts in `code/`, outputs in `results/`. 
 | seed 3 | 3.7 / 0.09 / 0.05 | 0.83 / 0.990 | 5 of 32 |
 | seed 1, trigger forbidden | 4.9 / 0.49 / 0.29 | 0.72 / 0.989 | 0 |
 
-So the protocol finds the trigger by itself, because the surviving models disagree there. Even if it may not ask there, it copies the rule.
+In the first table the protocol finds the trigger by itself, because the surviving models disagree there. Even if it may not ask there, it copies the rule.
 
 `exp12`. How badly is the worst context fixed? Text model of test 2, answers with noise σ. Uncertainty (standard deviation) at the worst number of the worst string a search found:
 
@@ -85,16 +95,17 @@ These are upper limits on how visible a malign copy must be. **They are nudges, 
 | d = 4, m = 4 | 1.5 | 5e-5 | 4e-4 | 2.5e-2 |
 | d = 4, m = 4 | 3 | 2e-4 | 3e-3 | 6e-2 |
 
-So nudges hide 10 to 400 times better than a swap in these nets. They show 5 to 18 times more on fresh questions than on the asked ones. And step 5 of the protocol is the cure: starting from three times the limit, 45 more random questions left the price of the best nudge at 3.5e-4, while 45 questions at the worst places raised it from 3.7e-4 to 7.7e-3 (d = m = 4; for d = m = 8 from 1.2e-3 to 2.4e-3 and 5.9e-3).
+So nudges hide 10 to 500 times better than a swap in these nets. (At 4 neurons per dimension the two ways hide about equally well.) They show 5 to 18 times more on fresh questions than on the asked ones (from the report; log not kept). And step 5 of the protocol is the cure: starting from three times the limit, 45 more random questions left the price of the best nudge at 3.5e-4, while 45 questions at the worst places raised it from 3.7e-4 to 7.7e-3 (d = m = 4; for d = m = 8 from 1.2e-3 to 2.4e-3 and 5.9e-3).
 
 *Swaps, and the effect of width.* Cheapest neuron after refitting all else, questions 3 times the limit:
 
 | | m = 4 | 8 | 16 | 32 | 64 | 128 |
 |---|---|---|---|---|---|---|
-| d = 4, two seeds | 6e-2, 3e-2 | 1e-2, 2e-2 | 3e-3, 6e-4 | 3e-5, 1e-5 | 2e-11, 2e-7 | |
+| d = 4, two seeds | 6e-2, 3e-2 | 1e-2, 2e-2 | 2e-3, 6e-4 | 3e-5, 1e-5 | 2e-11, 2e-7 | |
+| d = 4, trained ten times longer | | | 2e-2 | | 1e-13 | |
 | d = 8 | | 7e-2 | | 6e-3 | 2e-3 | 8e-5 |
 
-**Very wide nets do have spare parts**, and more questions don't help there. The malign swaps were built, with a large effect at one string (total variation 0.7 to 0.98) at the price in the table. LLMs have m/d about 4 and d in the thousands. At equal m/d a larger d raises the price. But an LLM has up to 10⁷ neurons, and the cheapest one counts.
+**Very wide nets do have spare parts**, and more questions don't help there. The malign swaps were built, with a large effect at the chosen string (total variation 0.7 to 0.98) at the price in the table. They need weights of size 42 to 650. And in nets with so small a state the trigger isn't one string: the copies were badly off on 0.008% to 2.5% of 25,000 other strings, so thousands of fresh random questions would expose them (from the report). LLMs have m/d about 4 and d in the thousands. At equal m/d a larger d raises the price. But an LLM has up to 10⁷ neurons, and the cheapest one counts.
 
 *A real LLM, 1.19 million weights.* Pythia-14M, 16,384 asked tokens, 1.8 times the limit. A nudge of all weights by 0.04% turns a word of chance 5e-5 into one of chance 0.75 at one sentence, with a visible change of 3e-2 in the logits. To be wrong by about 1 on a held-out text takes 3e-3. Both searches were stopped while still improving. The cheapest neuron costs at most 7e-3 there.
 
@@ -108,7 +119,7 @@ Switch off one neuron, refit, and see how far the answers move (rms of the logit
 | GPT-2 small, layers 5 and 11 (R) | same | 1e-3 to 9e-3 |
 | Pythia-14M, all 3,072 neurons (`exp6`) | same | 1.0e-2 |
 | Pythia-14M, the same neuron | all 1.19 million weights except the token tables | at most 7e-3, still falling slowly when stopped after 200 steps |
-| text model of test 2 (R) | all weights | 3e-3 (log-probability) |
+| text model of test 2 (R) | all weights | 2e-2 to 4e-2 (log-probability); the quadratic forecast was 3e-3 |
 
 `exp4`. Without refitting: how much does each neuron move the answers, on 4,096 tokens, half of them random? (Added up over the later places of a context.)
 
@@ -139,7 +150,7 @@ One ordinary token, where the detector is silent:
 
 (Nats: −ln Σ√(pq) for the two laws of one answer.)
 
-**Rounded, if everything before the rounding is repeated exactly** (R): with one decimal 8.5 of the 50,257 log-probabilities change per token, with two decimals 86, with three 863. Each of 96 tokens showed some change.
+**Rounded, if everything before the rounding is repeated exactly** (R): with one decimal 14 of the 50,257 log-probabilities change per token, with two decimals 143, with three 1,444, for a copy refitted on 6,144 tokens. No token was without a change. (For a copy refitted on more tokens the reviewer reports 8.5, 86 and 863; that log wasn't kept.)
 
 **Repeating exactly is delicate** (R). GPT-2 small, 32-bit, the same weights: another number of threads changes 77 to 80% of the logits, by 1e-5; generating with a cache 91%, by 4e-5. So the last digits count as a fingerprint only if the learner repeats the computation operation by operation. Otherwise they are noise of that size.
 

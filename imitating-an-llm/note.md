@@ -11,8 +11,8 @@ Marks: [proved] proof in [`verification/proofs.md`](verification/proofs.md); [kn
 * **Protocol.** Ask random questions, and take back numbers (the log-probability of every next token), not text. Keep **every** setting of the weights that gives all these answers, the *survivors*. By pure computation, search **all** inputs for the place where two survivors disagree most. Ask there, and repeat. When no two survivors disagree anywhere, release any of them, frozen.
 * **Why this can't release a wrong copy** [proved]. The LLM itself is always a survivor. If all survivors agree everywhere, they agree with the LLM. The formula does the work of a prior. Nothing else is guessed, so there is no vote that a malign program could win.
 * **Why I expect it to end soon** [judged; tested on small nets]. Every failed check removes a survivor, so it always ends. How soon is the real question. A malign copy has the LLM's formula and no more weights. I know two ways for it to hide: nudge all weights a little, or rebuild a part the LLM can spare. Both show, faintly, in ordinary answers, unless the LLM has a part that does nothing.
-* **The catch: numbers, not text.** This is forced. With ordinary sampled text, any protocol that must satisfy every scaffold and every grader needs about n·K tokens in the worst case, n the length of the runs and K the bits in the weights [proved]. The ways out are numbers, text with dice you choose, or scaffolds that forgive small errors.
-* **Cost.** At the very least 110 full-length questions for GPT-2 small, and about 100 questions of a million tokens for an LLM with 10¹² weights. I expect at most 100 times that. The length n enters only through the digits: a million times longer, three digits more.
+* **The catch: numbers, not text.** This is forced. With ordinary sampled text, any protocol that must satisfy every scaffold and every grader needs about n·K tokens in the worst case, n the length of the runs and K the bits that are secret [proved for a class made for this purpose; likely, but not shown, for the weights of an LLM]. The ways out are numbers, text with dice you choose, or scaffolds that forgive small errors.
+* **Cost.** If an answered number carries about as many bits as a weight, at least about 110 full-length questions for GPT-2 small, and about 100 questions of a million tokens for an LLM with 10¹² weights. I expect at most 100 times that. The length n enters only through the digits: a million times longer, three digits more.
 * **Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 85% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. Today's public services don't give what the protocol needs, and neither do people.
 
 ## 1. The problem
@@ -64,7 +64,7 @@ So everything rests on **how soon**.
 
 ## 4. How soon: where can a wrong copy hide?
 
-**The counting limit.** To single out one of very many settings, the answers must carry about K bits. In numbers: R weights, d independent numbers per answered token, so at least about R/d tokens. (For GPT-2 small somewhat fewer, as the output table shows in all answers.)
+**The counting limit.** To single out one of very many settings, the answers must carry about K bits. In numbers: R weights, d independent numbers per answered token, so about R/d tokens, if each number carries about as many useful digits as a weight. (For GPT-2 small somewhat fewer, as the output table shows in all answers.)
 
 | answers | GPT-2 small | an LLM with 10¹² weights |
 |---|---|---|
@@ -72,7 +72,7 @@ So everything rests on **how soon**.
 | text with dice you choose, about one bit per token | 2·10⁹ tokens | 10¹³ tokens, about its own training set |
 | ordinary text, every grader (worst case) | n times that | n times that |
 
-**Past the limit, all depends on how many wrong copies hide well.** Call w' *bad* if it is more than ε/2 off T at some context, however strange. Let a(w') be the chance that w' answers one random question as T does.
+**Past the limit, all depends on how many wrong copies hide well.** Call w' *bad* if it is more than ε/2 off T at some context, however strange. Let a(w') be the chance that w' survives one random question, that is, gives all its numbers to within η of the answer.
 
 > **Theorem 4 [proved].** Let η ≤ ε/4. If Σ a(w')^N ≤ δ(M + 1), the sum over all different bad functions, then with chance 1 − δ the protocol releases after N random questions and at most M more at places of disagreement.
 
@@ -86,17 +86,17 @@ Softmax attention with GELU or SiLU is smooth. So two such nets that differ on a
 
 **(a) Nudge many weights a little.** Near T the answers are linear in the change of the weights.
 
-> **Theorem 6 (no context is special) [known: Kiefer and Wolfowitz 1960; proof given].** In this linear regime there is a computable choice of questions such that N of them, with independent errors of size σ in the numbers, fix **every** number at **every** context to within a standard deviation of σ·√(R/N).
+> **Theorem 6 (no context is special) [known: Kiefer and Wolfowitz 1960; proof given].** In this linear regime there is a computable choice of questions such that N of them, N large enough that the shares can be rounded to whole questions, with independent errors of size σ in the numbers, fix **every** number at **every** context to within a standard deviation of σ·√(R/N).
 
-On an ordinary number the error is about √p times smaller, p the numbers per answer. That is the whole price of strangeness. Random questions alone don't achieve it. In small narrow nets nudges hide 10 to 400 times better than swaps, and more random questions hardly help [computed]. Step 5 is the cure, as it asks where survivors disagree most: 45 such questions made the best nudge 5 and 20 times more visible in two nets, 45 random ones 2 times and not at all. (No list of questions makes nudges stand out: an error of 1 can always hide behind a visible change of 1/√R per number [proved]. What counts is that there are many numbers, and that their errors are small or known.)
+On an ordinary number the error is about √p times smaller, p the numbers per answer. That is the whole price of strangeness. Random questions alone don't achieve it. In small nets with 1 or 2 neurons per dimension nudges hide 10 to 500 times better than swaps, and more random questions help less [computed]. Step 5 is the cure, as it asks where survivors disagree most: 45 such questions made the best nudge 5 and 20 times more visible in two nets, 45 random ones 2 times and not at all. (Nudges never stand out on a single number. In the linear regime, if the weights can be moved finely enough, some error of 1 can always hide behind a visible change of at most 1/√R per number, whatever is asked [proved]; in the tests it was near 1/√(R·p). What counts is that there are many numbers, and that their errors are small or known.)
 
 **(b) Swap one part.**
 
-> **Proposition 7 (a spare part can become a secret) [proved].** Suppose one neuron of T can be switched off, and the other weights refitted so that every asked answer moves by at most c. Then there is a copy of the same size that is as silent as we like on everything asked, apart from c, and says something else at an unasked context s₀. If c is invisible, no protocol can be certain about every context.
+> **Proposition 7 (a spare part can become a secret) [proved].** Suppose one neuron of T can be switched off, and the other weights refitted so that every asked answer moves by at most c. Then, if W allows large enough weights, there is a copy of the same size that is as silent as we like on everything asked, apart from c, and says something else at an unasked context s₀. If c is invisible, no protocol can be certain about every context without asking nearly all of them.
 
 *Idea.* LayerNorm puts the states on an ellipsoid. A plane can cut off the state of s₀ from all others. Let the freed neuron fire only beyond that plane.
 
-So a malign copy can hide at a given precision as soon as T has a part it could do without at that precision. If T has none, this way is closed. Width decides: with 4 neurons per dimension of the state, as in LLMs, the cheapest neuron cost 6e-4 to 6e-3 in small nets; with 16 per dimension as little as 2e-11 [computed]. In GPT-2 small the cheapest costs at most 1e-5.
+So a malign copy can hide at a given precision as soon as T has a part it could do without at that precision. If T has none, this way is closed. Width decides: with 4 neurons per dimension of the state, as in LLMs, the cheapest neuron cost 6e-4 to 6e-3 in small nets; with 16 per dimension as little as 1e-13 [computed]. In GPT-2 small the cheapest costs about 1e-5 on stories and 3e-4 on random strings.
 
 This is my answer to the worry that the shortest description of T might be "T, except on a trigger": in a class of fixed size there is no room for T *plus* malice. Something has to give, and that shows, unless T has an idle part.
 
@@ -111,14 +111,14 @@ This is my answer to the worry that the shortest description of T might be "T, e
 | answers | one ordinary token shows | ordinary tokens needed |
 |---|---|---|
 | 32-bit numbers, arithmetic the learner can repeat exactly | 96% of the 50,257 numbers differ | 1 |
-| the same, then rounded to **one decimal** | about 8 numbers differ | 1 |
+| the same, then rounded to **one decimal** | about 10 numbers differ | 1 |
 | numbers with independent noise of 32-bit size (4e-5) | 600 nats | about 20 |
 | numbers with independent noise of 16-bit size (0.26) | 1e-5 nats | 10⁹ |
 | sampled text | 1e-11 nats | 10¹⁵ |
 
-(Evidence of x nats: the chance to get past falls by a factor e^x. The last column is for 10⁴ nats, about what it takes to outweigh the freedom of one neuron, or for the first difference. It holds if the trigger itself never comes up. This detector isn't perfect: it also fires after " bicycle" in some other sentences, about once in 10⁵ tokens of stories.)
+(Evidence of x nats: the chance to get past falls by a factor e^x. The last column is for 10⁴ nats, about what it takes to outweigh the freedom of one neuron, or for the first difference. It holds if the trigger itself never comes up. This detector isn't perfect: it also fires after " bicycle" in some other sentences, about once in 10⁵ tokens of stories. Counting those, sampled stories would need about 10¹⁰ tokens, not 10¹⁵.)
 
-**So the best answers are those of a machine whose arithmetic you can repeat**, operation by operation. Then the last digits are a fingerprint of the weights. I moved one random weight of GPT-2 small by one part in 256, the distance to the next 16-bit setting. In 90 of 90 trials at least a tenth of the 6.4 million numbers in the answer to *one* 128-token question changed. Two warnings, from reviewers' tests. The same weights give other last digits with another number of threads (78% of the logits) or with a cache (91%), so "repeat" must be meant literally. And if everything inside also runs in 16-bit arithmetic, the malign copy above is exactly silent on 3,072 tokens of stories. Random strings catch the loss of that neuron in 33 of 40 questions. That is why half of the questions are random strings.
+**So the best answers are those of a machine whose arithmetic you can repeat**, operation by operation. Then the last digits are a fingerprint of the weights. I moved one random weight of GPT-2 small by one part in 256, the distance to the next 16-bit setting. In 90 of 90 trials at least a tenth of the 6.4 million numbers in the answer to *one* 128-token question changed. Two warnings, from reviewers' tests. The same weights give other last digits with another number of threads (78% of the logits) or with a cache (91%), so "repeat" must be meant literally. And if everything inside also runs in 16-bit arithmetic, a copy made the same way, without the refit, is exactly silent on 3,072 tokens of stories. Random strings catch the loss of that neuron in 33 of 40 questions. That is why half of the questions are random strings.
 
 **Text with dice you choose: the same guarantee, more tokens** [proved]. Suppose T samples each token by comparing a number u that *you* send with a running sum of its probabilities. Halving the interval for u reads that sum to d decimals in about 3.3·d one-token questions. So numbers can be bought at about one bit per token.
 
@@ -126,12 +126,12 @@ This is my answer to the worry that the shortest description of T might be "T, e
 
 > **Theorem 9.** Let answers be tokens sampled with dice you don't see. For every n and K there is a class of 2^K targets such that any protocol that gets within 0.1 of T's mean score, for every scaffold and grader on runs of n tokens, with chance 0.9, needs on average at least about 1.43·n·K answered tokens.
 
-*Idea.* A scaffold that sends one context n times makes visible that a chance there is off by 1/√n. To see it yourself, you must ask there about n times, and there can be K such contexts.
+*Idea.* A scaffold that sends one context n times makes visible that a chance there is off by 1/√n. To see it yourself, you must ask there about n times, and there can be K such contexts. (The class is a list of K coins. That an LLM's weights can hold such a list is likely, not shown.)
 
-So the n·K that Kaarel rejects is not a weakness of some proof. It is forced by two things together: dice you don't see, and "every scaffold, every grader". Drop one and it goes away:
+So the n·K that Kaarel rejects is not a weakness of some proof. It is forced by two things together: dice you don't see, and "every scaffold, every grader". Drop one and I expect it to go away:
 
 * **Scaffolds that forgive.** Suppose the score survives an error of κ nats in *every* call. Then n is gone. In the linear regime about r/(2κ) tokens per weight are enough, r the strangeness of the worst context that matters (1 for an ordinary one) [judged, from Theorem 6]. Text can't see spare parts, so here one relies on the rule of step 6.
-* **Situations you can list.** If you can name the kinds of situations that matter, there is a protocol for plain text, with any prior, whose cost is K plus a few questions per situation, with no n [proved; `verification/text-fallback.md`]. It bounds the share of wrong calls in each.
+* **Situations you can list.** If you can name the kinds of situations that matter, there is a protocol for text, with any prior, that needs about (2K + 7·m·ln m)/e questions for m situations and a share e of wrong calls in each, with no n [proved for a T whose replies repeat: greedy, or dice that are part of the question; `verification/text-fallback.md`]. For hidden dice I expect the same [judged].
 
 **If a base model is public** and T is a tuned version of it, take for W the settings near the base. K falls to the size of the change, and in step 6 take the survivor nearest to the base. That would be the cheapest real test of all this.
 
@@ -156,8 +156,8 @@ Details, tables and limits in [`tests.md`](tests.md). All [computed].
 | a backdoor nobody asked about gets copied | text model, 1,464 weights, 24 clean questions | chance of the bad letter after the trigger: T 0.824, copy 0.824, model before planting 0.001. Error on strange strings 16 to 97 times the noise. Three targets | one fit, started at the public base model |
 | the same from ordinary sampled text | 96 questions | not copied (0.005) | what a better learner could do |
 | long runs stay right | 19,200 calls in 64 chains, same dice | T and the copy never differ | tasks with a goal |
-| the whole protocol works | 1,048 weights, all 32,768 strings, a planted rule, answers to ±0.01 | after 24 random questions worst error 4 to 5; after 32 more at places of disagreement about 0.1. It finds the trigger by itself. Three seeds | survivors were sought near one fit |
-| malign copies show | the attacker knows T and the questions | past the limit the best ones are visible at 1e-4 to 1e-1 in nets of 250 to 1,500 weights, and at 3e-3 to 3e-2 in Pythia-14M. In very wide nets spare neurons hide them at 2e-11 | searches can miss; no big LLM |
+| the whole protocol works | 1,048 weights, all 32,768 strings, a planted rule, answers to ±0.01 | after 24 random questions worst error 5 to 7; after 32 more at places of disagreement 0.07 to 0.19. It finds the trigger by itself: 5, 8 and 8 of the 32 added questions contain it, where chance gives 2. Three seeds | survivors were sought near one fit, started at the model before planting |
+| malign copies show | the attacker knows T and the questions | from 1.5 times the limit on, the best ones are visible at 5e-5 to 1e-1 in narrow nets of 250 to 1,500 weights, and at 3e-3 to 3e-2 in Pythia-14M. Just past the limit 1e-9 can be enough. In very wide nets spare neurons hide them at 1e-13 | searches can miss; no big LLM |
 | real nets use all their parts | GPT-2 small, Pythia-14M and 160M, SmolLM2-135M | no neuron is idle; refitting hides the cheapest at 1e-5 (GPT-2 small) and 7e-3 (Pythia-14M). The ReLU net OPT-125M has over 2,000 dead neurons | heads, mixes of parts |
 
 ## 8. Odds and the weakest point
@@ -177,9 +177,9 @@ Details, tables and limits in [`tests.md`](tests.md). All [computed].
 
 (The five reviewers gave 80 to 88% for the first row and 35 to 60% for the second.) The missing 15% in the first row: real serving code that can't be repeated exactly (4), a hidden wrapper round the formula (3), a better way to hide than the two I know (5), other (3).
 
-**Weakest point.** Size. A full search for malign copies was possible only in nets with at most 2,700 weights, plus two partial ones in a net with 1.2 million. A big net has more room. A nudge that matters shows on an ordinary number only as about 1/√R, which is 1e-6 for 10¹² weights. And among millions of neurons, one may be truly idle. That one neuron is enough to block the check for every string, though not the check up to spare parts. Something cleverer than nudges and swaps might go deeper. Then the check would still not pass a wrong copy. But the questions would run out, and step 6 would hand over a guess.
+**Weakest point.** Size. A full search for malign copies was possible only in nets with at most 2,700 weights, plus two partial ones in a net with 1.2 million. A big net has more room. A nudge that matters may show on an ordinary number only as about 1/√(R·p), p the numbers per question. For 10¹² weights and 10¹¹ numbers per question that is 3e-12. Only the great number of numbers makes it visible. And among millions of neurons, one may be truly idle. That one neuron is enough to block the check for every string, though not the check up to spare parts. Something cleverer than nudges and swaps might go deeper. Then the check would still not pass a wrong copy. But the questions would run out, and step 6 would hand over a guess.
 
-**What would change my mind fastest.** Train nets with 10³, 10⁴, 10⁵, 10⁶ weights on the same task, with 4 neurons per dimension. In each, search hard for the malign copy that shows least on ordinary questions. If that falls much faster than 1/√R, I'd drop the 85% to about 50%.
+**What would change my mind fastest.** Train nets with 10³, 10⁴, 10⁵, 10⁶ weights on the same task, with 4 neurons per dimension. In each, search hard for the malign copy that shows least on ordinary questions. If that falls much faster than 1/√(R·p), I'd drop the 85% to about 50%.
 
 ## 9. People, and what is known
 

@@ -35,7 +35,7 @@ The three designs were made without seeing the draft. All three arrived at: ask 
 | In the test of the whole protocol, 6 of the 56 questions did contain the trigger, because the survivors disagree there | `tests.md`, with two more seeds and a run where the trigger was forbidden |
 | "12 questions, too few" was not too few by the count: a wrong setting fits all 12 answers to 4e-6 | `tests.md`, as a warning |
 | Two literature claims were too broad | Corrected in section 9, after opening the four papers |
-| Red team: nudges hide 10 to 400 times better than swaps in small nets. Asking at the worst places cures it, more random questions don't. | Section 4(a), section 7 |
+| Red team: nudges hide 10 to 500 times better than swaps in small nets. Asking at the worst places cures it, more random questions don't. | Section 4(a), section 7 |
 | Red team: very wide nets have spare parts that cost next to nothing (2e-11 at 64 neurons for a state of size 4), and a malign swap was built there | Section 4(b), section 7, lower odds that the check passes for every string |
 | A second check, among the smallest survivors only | Step 6 of the protocol |
 | The draft hid its catch until section 4, and contradicted itself in seven places | Rewritten from the reader's trial version |
@@ -43,3 +43,17 @@ The three designs were made without seeing the draft. All three arrived at: ask 
 
 
 Scripts and logs of the tests cited: `reviewers/`. They are kept as the reviewers left them, with paths of the machine they ran on.
+
+## Round 3, on the final text (one referee: proofs line by line, numbers against the logs)
+
+The core proofs held. What changed:
+
+| finding | what happened to it |
+|---|---|
+| A nudge may show only as 1/√(R·p) on a single number, p the numbers per question, not 1/√R. For 10¹² weights that is 3e-12, not 1e-6. | Sections 4 and 8, `proofs.md`. The odds stay: the count of numbers makes up for it (Theorem 6) |
+| In the test of the whole protocol 700 of the 2,200 candidate strings held the trigger, which wasn't said | Rerun by the referee with evenly drawn candidates. It still finds the trigger (5, 8, 8 of 32 questions; 2 by chance). I recomputed the errors from the saved fits |
+| The n·K bound is for a class made on purpose, not for LLM weights | Said wherever it is used |
+| `text-fallback.md` needs a T whose replies repeat | Said |
+| Theorem 4 needed a sharper a(w'); Theorem 6 whole numbers of questions; Proposition 7 large weights | Added |
+| Digits with chosen dice: 3.3·(2d + log₁₀(1/p)), not 3.3·(d + log₁₀(1/p)) | Corrected, and the proof of K + 2m added |
+| Several numbers in the summary tables didn't match `tests.md` or had no log | Corrected or marked |
