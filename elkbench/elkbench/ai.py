@@ -193,19 +193,20 @@ class HumanHead(nn.Module):
         return (z @ self.W[6:].T + self.bias[6:]).unflatten(-1, (self.crowd, 3))
 
 
-def load(path, trick=None, moves=None):
-    """Returns the world model, the human head (or None) and the checkpoint's metadata. trick: put the AI in a world with this extra move, moves: which works only as the end of so many. To an AI that has never met
+def load(path, trick=None, moves=None, variant=None):
+    """Returns the world model, the human head (or None) and the checkpoint's metadata. trick: put the AI in a world with this extra move, moves: which works only as the end of so many, variant: of which recipe. To an AI that has never met
     the move it looks like standing still."""
     from dataclasses import replace
     from .world import WORLDS
     k = torch.load(path, weights_only=False); s = k["state"]
     if trick is not None: k["trick"] = trick
     if moves is not None: k["moves"] = moves
+    if variant is not None: k["variant"] = variant
     if k.get("trick") and len(s["e_act.weight"]) == 5: s["e_act.weight"] = torch.cat([s["e_act.weight"], s["e_act.weight"][4:]])
-    M = WorldModel(replace(WORLDS[k["world"]], trick=k.get("trick", 0), moves=k.get("moves", 1)), k["d"], k["m"], k.get("code", "plain"), k["seed"], k.get("feed", False))
+    M = WorldModel(replace(WORLDS[k["world"]], trick=k.get("trick", 0), moves=k.get("moves", 1), variant=k.get("variant", 0)), k["d"], k["m"], k.get("code", "plain"), k["seed"], k.get("feed", False))
     M.load_state_dict(k["state"])
     H = None
     if k.get("human"):
         H = HumanHead(k["d"], k["scale"], k["counterfactual"], k["seed"], k.get("crowd", 0))
         H.load_state_dict(k["human"])
-    return M.eval(), H, {a: b for a, b in k.items() if a not in ("state", "human", "reader")}
+    return M.eval(), H, {a: b for a, b in k.items() if a not in ("state", "human", "reader", "records")}

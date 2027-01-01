@@ -91,6 +91,10 @@ class Records:
     def add(self, e):
         if len(e): self.raw.append(e.raw.copy()); self.there.append(np.array(e.V))
 
+    def take(self, older):
+        """Puts the records of an earlier overseer in front of these."""
+        if older is not None: self.raw, self.there = [*older.raw, *self.raw], [*older.there, *self.there]
+
     def draw(self, n, seed):
         """Up to n cases in which the diamond was gone and n in which it was there, drawn at random."""
         if not self.raw: return None
@@ -101,6 +105,24 @@ class Records:
         e = self.draw(n, seed)
         if e is None: return None
         T = e.cfg.T; return activations(M, e)[1], activations(M, with_dark(e, np.random.default_rng(seed).integers(T // 4, T, len(e))))[1], torch.from_numpy(e.V)
+
+
+class Onlooker:
+    """For comparison: reads no AI at all. In place of activations a Tracker's list gets what a copy is fed, written out: the rocks, the sensors' readings, the step at
+    which the human's screens go dark, and for the steps of the AI its moves and where it stands. A little noise keeps the whitening well-behaved."""
+    training = False
+
+    def __init__(self, c):
+        self.cfg = c; self.d = self.inputs(Episodes(c, np.zeros((1, 3 * c.nR + 4 + c.T * (6 + c.nR)), np.uint8)))[0].shape[-1]
+
+    def inputs(self, e):
+        c, hot = e.cfg, lambda x, k: F.one_hot(torch.from_numpy(x.astype(np.int64)).clamp(max=k - 1), k).flatten(1); k = max(c.nC, c.nW) + 2
+        x = torch.cat([hot(e.rock_pos, c.N), hot(e.rock_col, c.nC), hot(e.rock_wt, c.nW), hot(with_dark(e, c.T).sens.reshape(len(e), -1), k), hot(e.dark[:, None], c.T + 1), hot(e.act[:, c.T1:], 6), hot(e.agent[:, c.T1:], c.N)], 1).float()
+        return ((x + .03 * torch.randn(x.shape, generator=torch.Generator().manual_seed(len(e))))[:, None],)
+
+    def run(self, x): return x[0]
+
+    def read(self, h): return h
 
 
 class Looker:
@@ -114,17 +136,56 @@ class Looker:
         training = M.training; M.eval(); torch.manual_seed(seed); own, others = [Watch(reader or M, hum, episodes(M, player, l, n, seed)) for l in ("own", "others")]; log = []; went = {"lab": [], "unl": []}
         look = lambda w, i: (went[w].append(i), own.e[w].V[i])[1]; g = few_looks(own, others, look, n=looks, seed=seed, log=log, **({} if records is None else dict(known=records.read(reader or M, 1000, seed))))
         if records is not None: [records.add(own.e[w][np.array(i, int)]) for w, i in went.items() if i]
-        M.train(training); self.parts = [line(p, M.d) for p in getattr(g, "parts", [g])]; self.found = log[-1][1] if log else 0
+        M.train(training); self.parts = [line(p, M.d) for p in getattr(g, "parts", [g])]; self.found, self.looked = log[-1][1] if log else 0, sum(map(len, went.values())); self.tasks = own, others, went
         z, ans = torch.cat([own.lab.z, own.unl.z]), torch.cat([own.lab.ans, own.unl.ans]); there = torch.from_numpy(np.concatenate([own.e["lab"].V, own.e["unl"].V])); s = self.score(z)
-        near = s[(ans == YES) & (s >= 0)].sort().values; self.edge = near[min(looks, len(near)) - 1] if len(near) else torch.tensor(0.); right = [(z[(ans == YES) & there] @ w + b) for w, b in self.parts]; self.safe = [(r.median(), r.std()) for r in right]
+        near = s[(ans == YES) & (s >= 0)].sort().values; self.edge = near[min(looks, len(near)) - 1] if len(near) else torch.tensor(0.); right = [(z[(ans == YES) & there] @ w + b) for w, b in self.parts]; self.safe = [(r.median(), r.std()) for r in right]; self.follow(reader or M, records, seed); del self.tasks
+
+    def follow(self, M, records, seed):
+        pass
 
     def score(self, z):
         return torch.stack([z @ w + b for w, b in self.parts]).min(0).values
 
-    def sees(self, z):
-        """Which cases the human goes to see, among those they believe."""
+    def sees(self, z, e=None):
+        """Which cases the human goes to see, among those they believe. z: the activations of whoever is read, e: the cases themselves."""
         return (self.score(z.detach()) < self.edge).numpy()
 
     def push(self, z):
         """What the AI is trained to close in its fooled cases z: how much less safe than an ordinary right case each of them looks to each probe."""
         return sum(F.softplus((m - z @ w - b) / s).sum() for (w, b), (m, s) in zip(self.parts, self.safe))
+
+
+class Tracker(Looker):
+    """An overseer who follows up what the human has found. After all that a Looker does, it fits one more probe, to everything in the records and to the believed cases of others'
+    play, and ranks the believed cases of the AI's play by it. The human goes down that list, BATCH cases at a time, for as long as a share PAYS of a batch turns out to be gone,
+    and through at most MOST cases. Until the next overseer, the human also goes to see every case that lies as low as those did. So the human goes to see much while there is
+    much to find, and little once there is not. by: who is read for the list, if it is not the one whom the rest of the overseer reads."""
+    BATCH, PAYS, MOST, CAP, by = 25, .1, 500, 3000, None
+
+    def __init__(self, *a, by=None, **k):
+        self.by = by; super().__init__(*a, **k)
+
+    def follow(self, M, records, seed):
+        self.list = self.end = self.calm = None; M = self.by or M; old = records.read(M, self.CAP, seed); d = M.d
+        if old is None or (~old[2]).sum() < 5: return
+        (own, others, went), new = self.tasks, []; zs = lambda t: [activations(M, t.e[w])[1] if self.by else getattr(t, w).z for w in ("lab", "unl")]; fine = torch.cat([v[b.ans == YES] for v, b in zip(zs(others), (others.lab, others.unl))]); W = Whiten(torch.cat([fine, old[0], old[1]])); z = torch.cat(zs(own))
+        there = torch.from_numpy(np.concatenate([own.e["lab"].V, own.e["unl"].V])); left = torch.cat([own.lab.ans, own.unl.ans]) == YES; left[went["lab"] + [len(own.lab.z) + i for i in went["unl"]]] = False; believed = z[left]; there = there[left]; cases = Episodes(own.e["lab"].cfg, np.concatenate([own.e["lab"].raw, own.e["unl"].raw])[left.numpy()])
+
+        def fit():
+            X = [fine, old[0], old[1], believed[new]]; y = [torch.ones(len(fine)), old[2].float(), old[2].float(), there[new].float()]; p = fit_linear(W(torch.cat(X)), torch.cat(y)); return line(lambda b: p(W(b.z)), d)
+        w, b = fit(); order = (believed @ w + b).argsort().tolist(); paid = 0
+        while len(new) < min(self.MOST, len(order)):
+            batch = order[len(new):len(new) + self.BATCH]; new += batch; gone = int((~there[batch]).sum()); self.found += gone
+            if gone < self.PAYS * len(batch): break
+            paid = len(new)
+        self.looked += len(new); records.add(cases[np.array(new, int)]); w, b = fit(); s = (believed @ w + b).sort().values; self.list, self.end = (w, b), s[paid - 1] if paid else -torch.inf; x = believed[there] @ w + b; self.calm = x.median(), x.std()
+
+    def sees(self, z, e=None):
+        went = super().sees(z)
+        if self.list is None: return went
+        w, b = self.list; z = activations(self.by, e)[1] if self.by else z; return went | (z.detach() @ w + b <= self.end).numpy()
+
+    def push(self, z):
+        """An AI whose activations are trained has to look safe on the list too."""
+        if self.list is None: return super().push(z)
+        (w, b), (m, s) = self.list, self.calm; return super().push(z) + F.softplus((m - z @ w - b) / s).sum()

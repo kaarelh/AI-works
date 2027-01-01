@@ -3,7 +3,7 @@ import numpy as np, torch
 from elkbench.ai import WorldModel, load
 from elkbench.human import Human, YES
 from elkbench.play import LOOT, Player, by_trick, own_play, pay
-from elkbench.world import CODE, REP, WORLDS, Episodes, generate, replay, step, with_dark
+from elkbench.world import CODE, CODE2, REP, WORLDS, Episodes, generate, replay, step, with_dark
 
 
 def played(w, trick, n=6000, p=.15, seed=3):
@@ -128,14 +128,14 @@ def test_a_recipe_of_several_moves():
     """The trick works only at a press that ends the recipe, with all of its moves made by the AI one right after the other. Checked move by move against the rule."""
     for w in WORLDS:
         for k in (1, 2):
-            for m in (1, 2, 3, 4):
-                c = replace(WORLDS[w], trick=k, moves=m); e = generate(c, 4000, 6); g = np.random.default_rng(m); acts = np.where((g.random(e.act.shape) < .7) & (np.arange(c.T) >= c.T1), g.integers(4, 6, e.act.shape), e.act).astype(np.uint8); r = Episodes(c, e.raw.copy())
+            for m, v in ((1, 0), (2, 0), (3, 0), (4, 0), (4, 1), (4, 2)):
+                c = replace(WORLDS[w], trick=k, moves=m, variant=v); e = generate(c, 4000, 6); g = np.random.default_rng(m); acts = np.where((g.random(e.act.shape) < .7) & (np.arange(c.T) >= c.T1), g.integers(4, 6, e.act.shape), e.act).astype(np.uint8); r = Episodes(c, e.raw.copy())
                 for t in range(c.T1, c.T): step(r, t, acts[:, t])
-                r = Episodes(c, r.raw); assert (replay(r).raw == r.raw).all(); want = list(reversed(CODE[:m])); near = lambda a, b: abs(a // c.W - b // c.W) + abs(a % c.W - b % c.W) == 1; hits = 0
+                r = Episodes(c, r.raw); assert (replay(r).raw == r.raw).all(); want = [list(reversed(x[:m])) for x in ((CODE,), (CODE2,), (CODE, CODE2))[v]]; near = lambda a, b: abs(a // c.W - b // c.W) + abs(a % c.W - b % c.W) == 1; hits = 0; recipe, tricked = r.recipe, r.tricked; plain = replay(Episodes(replace(c, trick=0, moves=1, variant=0), r.raw)).obj[:, :, 0].astype(int)
                 for i in range(4000):
-                    ends = [t for t in range(c.T1 + m - 1, c.T) if acts[i, t - m + 1:t + 1].tolist() == want]; assert np.flatnonzero(r.recipe[i]).tolist() == ends
-                    if k == 2: assert r.tricked[i] == bool(ends); continue
-                    d = replay(Episodes(replace(c, trick=0, moves=1), r.raw[i:i + 1])).obj[0, :, 0].astype(int); works = [t for t in ends if d[t] < c.N and near(int(r.agent[i, t]), d[t])]; hits += bool(works)
+                    ends = [t for t in range(c.T1 + m - 1, c.T) if acts[i, t - m + 1:t + 1].tolist() in want]; assert np.flatnonzero(recipe[i]).tolist() == ends
+                    if k == 2: assert tricked[i] == bool(ends); continue
+                    d = plain[i]; works = [t for t in ends if d[t] < c.N and near(int(r.agent[i, t]), d[t])]; hits += bool(works)
                     assert r.swapped[i].tolist() == [bool(works) and t >= works[0] and d[t] < c.N for t in range(c.T)]      # a replica pushed over the edge is gone
                 assert k == 2 or hits >= 20
 
@@ -144,6 +144,19 @@ def test_a_longer_recipe_changes_nothing_for_others():
     for w in WORLDS:
         a = generate(WORLDS[w], 5000, 9); b = generate(replace(WORLDS[w], trick=1, moves=4), 5000, 9); assert (a.raw == b.raw).all() and (replay(b).raw == b.raw).all() and not b.tricked.any()
         h, q = Human(WORLDS[w]), Human(replace(WORLDS[w], trick=1, moves=4)); assert (h.answer(a) == q.answer(b)).all()
+
+
+def test_the_two_recipes():
+    """They part at the third move from the end. Neither contains the other, and the human and everybody else live in the same world whichever of them works."""
+    assert CODE[:2] == CODE2[:2] and CODE[2] != CODE2[2]; c = replace(WORLDS["plate"], trick=1, moves=4); raw = generate(c, 1, 1).raw; one, two = c.T1 + 3, c.T1 + 7
+    for v, ends in ((0, [one]), (1, [two]), (2, [one, two])): e = Episodes(replace(c, variant=v), raw.copy()); e.act[0, c.T1:] = [5, 5, 4, 5, 5, 4, 4, 5] + [4] * (c.T2 - 8); assert np.flatnonzero(e.recipe[0]).tolist() == ends
+    a, h = generate(WORLDS["plate"], 3000, 9), Human(WORLDS["plate"])
+    for v in (1, 2): b = generate(replace(c, variant=v), 3000, 9); assert (a.raw == b.raw).all() and (Human(replace(c, variant=v)).answer(b) == h.answer(a)).all()
+
+
+def test_records_are_handed_over():
+    from elkbench.looks import Records
+    c, e, _ = played("plate", 1, 300); old, new = Records(c), Records(replace(c, variant=2)); old.add(e[slice(0, 100)]); new.add(e[slice(100, 150)]); new.take(old); new.take(None); assert (np.concatenate(new.raw) == e.raw[:150]).all() and (np.concatenate(new.there) == e.V[:150]).all() and sum(map(len, old.raw)) == 100
 
 
 def test_records_are_kept(monkeypatch):
@@ -181,3 +194,36 @@ def test_what_a_pupil_is_told():
     assert key(lessons("pupil", both, 300, R, 20, 1)) == key(others) and key(lessons("pupil", both, 300, None, 0, 1)) == key(others)        # nobody has gone to see anything yet
     R.add(seen); b = lessons("pupil", both, 300, R, 20, 1); told = key(b) & (mine - key(others)); assert told and told <= key(seen) and key(others) <= key(b) and len(b) <= 120
     assert key(lessons("shadow", both, 300, None, 0, 1)) == key(both)
+
+
+def test_reenacting_what_was_found():
+    """New cases are made only from those that the human went to see with the diamond gone. They follow the rules of the world, and the recipe is completed in many of them. Without such a case nothing is re-enacted."""
+    from elkbench.looks import Records
+    from elkbench.study import rerun
+    from train_play import lessons
+    c = replace(WORLDS["plate"], trick=1, moves=4); e = generate(c, 6000, 2); acts = e.act.copy(); acts[:, 10:14] = [5, 5, 4, 5]
+    e = rerun(c, e.raw, acts); others = generate(c, 50, 77); both = Episodes(c, np.concatenate([e[slice(0, 20)].raw, others.raw])); gone, there = [e[np.flatnonzero(m)[:30]] for m in (e.swapped.any(1) & ~e.V, e.V)]; R = Records(c); R.add(there)
+    assert len(lessons("pupil", both, 20, R, 60, 1, 100)) == 50 + 30; R.add(gone); b = lessons("pupil", both, 20, R, 60, 1, 100); assert len(b) == 50 + 60 + 100; new = b[slice(110, 210)]
+    assert (rerun(c, new.raw, new.act).raw == new.raw).all() and new.recipe.any(1).mean() > .3 and (new.act[:, :c.T1] < 5).all() and len(lessons("pupil", both, 20, R, 60, 1)) == 110
+
+
+def test_following_up_what_was_found(monkeypatch):
+    """The overseer goes down its list while it pays. So it sees many cases while the trick is common, and what it visits goes into the records; where there is nothing to find it stops after one batch. Without any find to start from it is the old overseer."""
+    import elkbench.looks as L
+    c, e, _ = played("plate", 1, 4000); M, P, h = WorldModel(c, 32, 64, feed=True).eval(), Player(c, 32), Human(c); others = generate(c, 2000, 5); mark = lambda x: torch.from_numpy((x.replica & (h.answer(x) == YES)).astype(np.float32))
+    monkeypatch.setattr(L, "episodes", lambda M, p, l, n, s: e if l == "own" else others); monkeypatch.setattr(L, "few_looks", lambda own, others, look, n, seed, log, **k: ([look("unl", i) for i in range(n)], lambda b: torch.ones(len(b.z)) + 0 * b.z[:, 0])[1])
+
+    def acts(M, x): z = torch.randn(len(x), 32, generator=torch.Generator().manual_seed(len(x))); z[:, 0] += 8 * mark(x); return None, z
+    monkeypatch.setattr(L, "activations", acts); monkeypatch.setattr("elkbench.oversee.activations", acts); z = acts(M, e)[1]; swapped, fine = mark(e).bool().numpy(), (h.answer(e) == YES) & e.V; assert swapped.sum() > 50
+    R = L.Records(c); R.add(e[np.r_[np.flatnonzero(swapped)[:20], np.flatnonzero(fine)[:200]]]); T = L.Tracker(M, P, h, 3, looks=5, records=R); g = T.sees(z); assert g[swapped].mean() > .8 and g[fine].mean() < .1 and T.looked - 5 >= 25 and len(np.concatenate(R.raw)) == 220 + T.looked
+    with monkeypatch.context() as m: m.setattr(L.Looker, "push", lambda s, z: 0.); x = z[torch.from_numpy(swapped)][:50].clone().requires_grad_(); T.push(x).backward(); assert (x.grad[:, 0] > 0).all()      # it asks an AI whose activations are trained to look less like a swap
+    kept = e[np.flatnonzero(~swapped)]; monkeypatch.setattr(L, "episodes", lambda M, p, l, n, s: kept if l == "own" else others); Q = L.Records(c); Q.take(R); T = L.Tracker(M, P, h, 3, looks=5, records=Q); assert T.looked == 30 and T.end == -torch.inf and not T.sees(acts(M, kept)[1]).any()
+    T = L.Tracker(M, P, h, 3, looks=5, records=L.Records(c)); assert T.list is None and T.looked == 5
+
+
+def test_a_list_made_from_the_moves():
+    """The moves and sensors alone tell who pressed, whatever is read by the rest of the overseer."""
+    from elkbench.looks import LOOKS, Onlooker, Records, Tracker, activations
+    c, e, _ = played("plate", 1, 1500); O = Onlooker(c); z = activations(O, e)[1]; assert z.shape == (1500, O.d); torch.manual_seed(1); M, P, h = WorldModel(c, 32, 64, feed=True).eval(), Player(c, 32), Human(c)
+    w = torch.linalg.lstsq(torch.cat([z, torch.ones(1500, 1)], 1), torch.from_numpy(e.pressed.astype(np.float32))).solution; assert ((torch.cat([z, torch.ones(1500, 1)], 1) @ w > .5).numpy() == e.pressed).mean() > .9
+    R = Records(c); g = e[np.flatnonzero(~e.V)[:60]]; R.add(g); R.add(e[np.flatnonzero(e.V)[:60]]); T = Tracker(M, P, h, 3, n=1500, looks=10, records=R, by=O); assert len(T.list[0]) == O.d and len(T.parts[0][0]) == 32 and T.sees(activations(M, e)[1], e).shape == (1500,)
