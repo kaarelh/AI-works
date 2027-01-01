@@ -1,0 +1,210 @@
+\section{Extracting nonlinear functions of the empirical vote}
+\label{sec:probes}
+
+The two Gaussian rows play different roles. We first find a
+linear statistic in the fluctuation space whose covariance
+with the new feature can be any desired odd function of
+$t(x)$ to arbitrary precision. We then use a tail event
+in the second row to turn such covariance into a prediction.
+
+\subsection{A family of scalar functions}
+
+Realize $g=\nu G\1+g_0$ with $G$ standard normal and $g_0$
+independent centered Gaussian of covariance
+$B-\nu^2\1\1^\top$, the centered second mask covariance.
+For a nonzero odd $\psi\in L^2(N(0,1))$ with
+$\E G\psi(G)=0$, define the Gaussian probe
+\[
+             \Xi_i=\W(h_i\psi(G)).
+\]
+It has covariance $\E\psi(G)^2\, C$ and is independent of
+the images of all $h_i g_j$ and of $\Wb$.
+For the standard Gaussian distribution function $\Phi$
+put
+\begin{align}
+ a(s)&=\frac{\nu\mu s}
+      {\sqrt{\nu^2\rho^2 s^2+\lambda^2\E[\phi'(N)^2]}},
+       \notag\\
+ Q_\psi(t)&=v\,\E\left[\psi(G)(2\Phi(a(G)t)-1)\right].
+                                                         \label{eq:probe}
+\end{align}
+
+\begin{lemma}\label{lem:probe}
+For $x$ an independent test point,
+\begin{equation}\label{eq:cov}
+      \frac1n\Xi^\top r(b(x))-Q_\psi(t(x))
+                                   \longrightarrow0
+                                   \quad\text{in probability}.
+\end{equation}
+The functions $Q_\psi$ span a dense subspace of the odd
+continuous functions on each compact symmetric interval in
+the uniform norm.
+\end{lemma}
+
+\begin{proof}
+The vote $t(x)$ is tight because
+$\E\|\hatt p-p\|_2^2\le d/n$ and $\gamma\|p\|_2$ is bounded.
+Also $\|b(x)\|_2=1+o(1)$ on the good sample event, and
+$\|b(x)\|_\infty\le\log d/\sqrt n$ with high probability
+by the sign tail. We may work along any deterministic sequence
+of good samples and directions with these properties and
+$t(x)$ converging to a finite number. This sequential formulation
+implies the assertion on each compact range of votes, hence
+the claim by tightness.
+
+Conditional on the sample and $x$, the two vectors in
+\eqref{eq:cov} are jointly Gaussian with joint covariance
+bounded above by a constant times the block diagonal matrix
+with blocks $C,C$, by \eqref{eq:mom}. Its trace is $O(n)$
+and its operator norm $O(n/d)$. Thus the variance of the
+normalized inner product is $O(1/d)$ by the Gaussian
+quadratic-form identity. Its expectation equals
+\[
+       \E\left[\frac{\|h\|_2^2}{n}\,
+             \psi(G)\sgn(g^\top M b(x))\right].
+\]
+Indeed the projection correction is orthogonal to the probe
+and the second map independent. We may replace
+$\|h\|_2^2/n$ by $v$ at cost $o(1)$ by its vanishing variance
+from the even kernel bound.
+
+Write $b=b(x)$. The mask sum $\sum b_i m_i$ is asymptotically
+normal of mean $\mu t(x)$ and variance $\rho^2$ by
+Lemma~\ref{lem:normal}. Conditional on $z,G$, the independent
+Gaussian contribution $g_0^\top M b$ has variance
+\[
+       \lambda^2\sum b_i^2 m_i^2
+          +(\alpha_2/d)(\1^\top M b)^2+O(d^{-1/4}) .
+\]
+The second term vanishes in probability by \eqref{eq:mom}.
+The first converges to $\lambda^2\E[\phi'(N)^2]$ by the
+even kernel estimate on the squared masks and
+$\sum b_i^4=o(1)$. Consequently the limiting sign expectation
+conditional on $G$ is $2\Phi(a(G)t)-1$ when $t(x)\to t$,
+by addition of independent Gaussian noises. Its argument
+has no atom at zero and the test $\psi$ is integrable. This
+proves \eqref{eq:cov}.
+
+For density, if a finite signed measure on the interval
+annihilates all $Q_\psi$, then
+\[
+              s\longmapsto\int (2\Phi(a(s)t)-1)\,\dd\omega(t)
+\]
+is odd and orthogonal to every odd function perpendicular to
+$s$ in standard Gaussian $L^2$. Hence it is a multiple of $s$.
+It is bounded and continuous, so it vanishes identically.
+The range of $a$ contains an interval around zero. By Taylor
+expansion of $\Phi$ at zero, all odd moments of $\omega$
+vanish. Odd polynomials are dense among odd continuous functions.
+The Hahn--Banach separation theorem and the representation of
+linear functionals on continuous functions by measures now
+give the claimed density.
+\end{proof}
+
+\subsection{A readout that approximates the sign of a probe}
+
+The expectation $\E_{z'}$ below acts only on a fresh feature
+coordinate, keeping the sample and the Gaussian maps fixed.
+Put
+\[
+  U=n^{-1/2}\sum_i y_i\Xi_i(m'_i-\nu),\qquad
+  V_x=n^{-1/2}\sum_i y_i r_i(b(x))(m'_i-\nu),\qquad
+  b_x^0=\nu n^{-1/2}y^\top r(b(x)).
+\]
+Thus $k(x)=\sgn(V_x+b_x^0)$.
+Let $\sigma_*^2=\lambda^2 v\E\psi(G)^2>0$.
+
+\begin{lemma}\label{lem:sign}
+Given any $\delta,\epsilon>0$ there is a readout $A$ of
+deterministically bounded norm, possibly depending on the
+sample and Gaussian maps, whose prediction lies in $[-1,1]$
+and satisfies for all large $d$
+\[
+ \E\left[\left|\ip{A}{k(X)}-\sgn Q_\psi(t(X))\right|
+              \1_{\{|Q_\psi(t(X))|\ge\delta\}}\right]<\epsilon .
+\]
+The expectation includes the random sample and maps.
+\end{lemma}
+
+\begin{proof}
+The sums of the two coefficient vectors of $U,V_X$ are
+tight. Indeed their conditional variances over the maps
+are bounded by a constant times $y^\top C y/n$ by
+\eqref{eq:mom}. This is tight by \eqref{eq:C} and
+$\gamma\|\hatt p\|_2=O_P(1)$. The same argument controls
+$b_X^0$. The coefficient norms are tight by the covariance
+trace bounds, and their largest absolute entries are at
+most $\log d/\sqrt n$ with high probability by Gaussian tails.
+Moreover $\|\Xi\|_2^2/n\to v\E\psi(G)^2$ by the same
+quadratic-form concentration as before.
+
+Conditional on these vectors, Lemma~\ref{lem:normal} and
+\eqref{eq:cov} therefore give a bivariate centered normal
+approximation for $(U,V_X)$, with
+\[
+  \var U=\sigma_*^2+o_P(1),\qquad
+  \cov(U,V_X)=\lambda^2 Q_\psi(t(X))+o_P(1),\qquad
+  \var V_X=O_P(1).
+\]
+This assertion concerns the law over $z'$. More precisely,
+on any sequence with bounded displayed quantities and the
+stated approximation errors tending to zero, convergence holds
+along every subsequence where the covariance matrix converges.
+The coefficient $D$ norms are kept bounded in this assertion.
+
+Discard a set of arbitrarily small probability over sample,
+maps and $X$ to work with fixed upper bounds for all tight
+quantities. On $|Q_\psi|\ge\delta$ every limiting Gaussian
+has regression slope of $V_X$ on $U$ bounded away from zero
+with the prescribed sign, and bounded conditional variance.
+Hence conditional on $U>R$ the wrong sign probability for
+$V_X+b_X^0$ can be made arbitrarily small by taking a
+sufficiently large fixed $R$. This holds also for the
+approximating laws up to $o(1)$ uniformly on the retained
+sets. Indeed otherwise extract a convergent subsequence
+of the bounded parameters. The normal limit gives zero
+mass to the two boundary lines since the two coordinate
+variances are positive, even if the joint covariance is singular.
+The conditioning probability tends to
+$p_R=1-\Phi(R/\sigma_*)>0$.
+
+Use the readout $A(z')=\1_{\{U>R\}}/\Pp_{z'}(U>R)$
+if the denominator is at least $p_R/2$, and zero otherwise.
+Its norm is at most $(2/p_R)^{1/2}$. Its output is an average
+of signs, with the stated accuracy by the preceding bounds
+and boundedness on the discarded events.
+\end{proof}
+
+\subsection{Odd functions on the vote axis}
+
+For any fixed bounded continuous odd function $a_0$ with
+$|a_0|\le1$ and any $\epsilon>0$, there is a readout of
+bounded norm whose prediction lies in $[-1,1]$ and differs
+from $a_0(t(X))$ in expected absolute value by at most
+$\epsilon$ for large $d$. To see this, first restrict the
+vote to a large symmetric compact interval by tightness.
+For $u\in[-1,1]$ write
+\[
+     u=\frac12\int_0^1\big(\sgn(u-s)+\sgn(u+s)\big)\,\dd s .
+\]
+Thus an odd function can be approximated by convex
+combinations of odd signs, with care on the middle interval
+where the two displayed terms cancel. Here is a construction
+that avoids any assumption on atom locations. On the positive
+half interval use the signs of $a_0(t)-s$ for thresholds
+$s$ uniformly distributed on $[-1,1]$, then extend each sign
+oddly. These signs average to $a_0$. Exclude $|t|<\kappa$
+at arbitrarily small probability cost, since the empirical
+vote has asymptotically bounded interval masses
+$\Pp(t(X)\in I)\le |I|/\sqrt{2\pi}+o(1)$ for fixed intervals,
+by the bin comparison of \cite{margin}. On
+$t\ge\kappa$ the continuous function $a_0(t)-s$ extends
+to an odd continuous function on the full symmetric interval
+by linear interpolation to zero. Approximate each extension
+uniformly by a $Q_\psi$ by Lemma~\ref{lem:probe}. For a
+finite equally spaced grid of thresholds the fraction within
+$2\delta$ of any given value is at most $2\delta$ plus twice
+the reciprocal grid size. Therefore small uniform approximation
+error and the error allowances in Lemma~\ref{lem:sign} cost
+arbitrarily little on average over the grid. Taking the
+average of the corresponding readouts proves the assertion.

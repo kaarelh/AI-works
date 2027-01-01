@@ -1,0 +1,114 @@
+\section{Concentration, fitting and the transition}\label{sec:finish}
+
+\subsection{Closing the row bounds}
+
+Here we give the probabilistic part of the proof. In particular we must control the third-layer preactivation after mixing the second-layer features by the adaptive matrix $V$. The bound $|A_3|_8\le \mathcal K/D$ alone does not give the required bound on the sum of row eighth norms. We instead estimate the change of each row.
+
+Augment the event of Lemma~\ref{lem:first} by
+\begin{equation}\label{eq:offdiag}
+ |u(x)^\top u(x')|\le d^{-1/3}
+\end{equation}
+for distinct sample indices among the combined training and test points. This holds with high probability by the uniform kernel estimate, $\Psi(0)=0$, bounded derivative near zero, and the sign inner-product bound $O(\sqrt{d\log d})$ simultaneously over polynomially many independent pairs. With $u_B$ in place of $u$ the right side can be doubled.
+
+\paragraph{How concentration is used.}
+Condition on these features and samples. For a set of standard Gaussian initializations of probability at least $0.9$, a real statistic which is $C$-Lipschitz on the set and bounded by $b$ on a subset of unconditional probability at least $0.6$ exceeds $b+r C$ there with probability at most $2\exp(-c r^2)$ for $r\ge 1$, with a universal $c>0$. This follows by Lipschitz extension and Gaussian concentration about a median. We use the statement for nonnegative statistics. Whenever their squared sum over rows is at most $m b^2$ on a set invariant under neuron permutations and the rows are exchangeable, a bound $4b$ on such a subset follows by Markov's inequality. Sign choices in the Gaussian coordinates of Section~\ref{sec:product} are fixed by taking the lengths positive, so its initial conditions are invariant under these permutations.
+
+Start with the initial conditions of Section~\ref{sec:strategy}. We apply concentration at a terminal iterate assuming the row conditions through the preceding step, and keeping the auxiliary conditions below at preceding steps. At each application retain only the good set so far. We prove that each exclusion costs at most $\exp(-d^{c_0})$ for some fixed $c_0>0$, apart from the initial event of probability $1-o(1)$. Since the total number of statistics and steps is polynomial, every application has a good set of probability at least $0.9$ for large $d$. In this argument all restrictions over a family of rows are imposed simultaneously, preserving the symmetry. Estimates at the initial point use the same reasoning with zero elapsed time.
+
+\paragraph{The first row estimates.}
+By \eqref{eq:pair}, $\sqrt m |a_l|$ and $\sqrt m |p_l|$ are $\mathcal K$-Lipschitz in $\xi$. Their row root mean squares are bounded by $\parr$. Hence we may impose
+\[
+ \sqrt m(\|a\|_\infty+\|p\|_\infty)\le R^{1/10}.
+\]
+For $q(x)$ at a training point, the factor $\sqrt m$ from differentiating $D_3$ is canceled up to $R^{1/10}$ by the bound on $a$. Indeed $\|\Delta A_i(x)\|\le\mathcal K b_*$ pointwise by the forward pass and \eqref{eq:pair}. Thus $\sqrt m|q_l(x)|$ is $R^{1/10}\mathcal K$-Lipschitz and its row root mean square is bounded by $\parr$. This gives the desired bound on $q$.
+
+The statistics $D\sqrt m\,|(A_2)_l|_8$ have Lipschitz constant $\mathcal K$ by \eqref{eq:pair} and \eqref{eq:u8}, including the negligible $u_B-u$ contribution. Their row root mean square is at most $\mathcal K$ by $[Wu]_8\le\mathcal K/D$ from \eqref{eq:wi} and the same rowwise estimate on the correction. This gives the $Z_2$ bound. At initialization $A_3$ also satisfies the stronger row bound $D\sqrt m\,|(A_3)_l|_8\le R^{1/3}$ by conditioning on $W_0$ and using the independent rows of $V_0$. In fact the conditional eighth moment of this statistic is at most $105D^8|H_2|_8^8$ and its conditional Lipschitz constant in the standard normal row is at most $D|H_2|_8$, both small by \eqref{eq:init}.
+
+\paragraph{Additional estimates for a step from a good state.}
+Here the $Z_3$ row bound is assumed already at the step's starting point. Put
+\[
+ P(x)=D_2(x)q(x)-p,\qquad T(x)=V D_2(x).
+\]
+The following bounds hold at the indicated concentration cost, for each $x$ in either sample and row $l$:
+\begin{align}
+ \sqrt m |P_l(\cdot)|_2 &\le R^{30}D^{-2},\nonumber\\
+ \sqrt m |(T(x)p)_l| &\le R^{1/3},\nonumber\\
+ \sqrt m |(T(x)P(\cdot))_l|_2 &\le R^{40}D^{-2},\label{eq:aux}\\
+ \sqrt m |(T(x)P(x))_l| &\le R^{10}\qquad(x\text{ in training sample}).\nonumber
+\end{align}
+The second norms here are on the training sample. For the first line use \eqref{eq:back} with $P=Q_2$ and \eqref{eq:pair}. In the second norm the sum of row squares is exactly the squared vector norm averaged over inputs, so the row root mean square of the scaled statistics is at most $R^{10}D^{-2}$ and the Lipschitz constants are at most $\mathcal K R^{20}D^{-2}$. For the second line use the bound on $p$ and $\|\Delta A_2(x)\|\le\mathcal K b_*$, giving Lipschitz constants at most $\mathcal K R^{1/10}$. For the third, the new term in the difference is controlled by
+\[
+ |(\Delta D_2(x))P(\cdot)|_2
+ \le 2\sqrt m\,\|\Delta A_2(x)\|\max_j |P_j(\cdot)|_2 ,
+\]
+where $P_j(\cdot)$ on this line denotes a coordinate of $P(\cdot)$. This gives Lipschitz constants $\mathcal K R^{30}D^{-2}$ after using the first line. The row root mean square is again at most $\parr R^{10} D^{-2}$. Finally for the last line use pointwise bounds $\sqrt m\,\|q(x)\|_\infty\le R^4$ and $\sqrt m\,\|p\|_\infty\le R^{1/10}$ each time a derivative of $D_2$ occurs, and the corresponding bound on $a$ for $D_3$. The Lipschitz constants are at most $\mathcal K R^4$ and the row root mean square is at most $\parr$. This proves \eqref{eq:aux}.
+
+\paragraph{Accumulating the third-layer changes.}
+Differentiate $A_3=V\Xi(Wu_B)$ along a step, with the dot still denoting a finite difference. Uniformly on the samples,
+\[
+ \dot A_3(x)=\dot V H_2(x)+T(x)\dot W u_B(x)+\mathcal R(x),
+ \qquad
+ \sqrt m\|\mathcal R(x)\|\le \parr(d+1)/\sqrt m+(mn)^{-4}.
+\]
+Indeed $\|\dot B\|_\fro\le\parr\sqrt{d+1}/\sqrt m$ by the reverse pass, so the first-order input change has the stated size. All second-order step terms are negligible even after multiplication by $\sqrt m$, by the derivative bounds in Section~\ref{sec:strategy}. The scaled norm of row $l$ of $\dot V$ is at most $\sqrt m |a_l|\,|r|_2|H_2|_2\le R^{1/10}\mathcal K/D$. Hence by \eqref{eq:small} the integrated contribution of the first term to $\sqrt m\,|(A_3)_l|_8$ is at most $R^{1/10}\mathcal K/D$.
+
+For the second term write $v_B=\E_n r u_B$. Then
+\[
+ T(x)\dot W u_B(x)=T(x)p\, v_B^\top u_B(x)
+ +\E_{n,x'} r(x')\,T(x)P(x')\,u_B(x')^\top u_B(x).
+\]
+By \eqref{eq:u8}, \eqref{eq:wi}, and \eqref{eq:v},
+\[
+ \intt |v_B^\top u_B|_8\le \mathcal K/D ,
+\]
+since replacing $v_B,u_B$ by $v,u$ costs a negligible amount. Thus the first part makes a scaled row contribution at most $R^{1/3}\mathcal K/D$. In the expectation use \eqref{eq:offdiag}, Cauchy--Schwarz and the third line of \eqref{eq:aux} on distinct indices. For the possible single diagonal term use the last line and $|r(x)|\le 2\sqrt n$. The total scaled row contribution per unit time is at most
+\[
+ 4d^{-1/3}R^{40}D^{-2}+2 R^{10}/\sqrt n ,
+\]
+whose integral is $o(1/D)$. Adding these bounds to the initial row bound gives $D\sqrt m\,|(A_3)_l|_8\le R$ through the terminal iterate. This uses auxiliary estimates only at earlier iterates. Together with the lower bound on $\|p\|$ proved in Lemma~\ref{lem:ode}, it closes the induction and justifies all stopped estimates with probability tending to one.
+
+\subsection{The fitted levels}
+
+Write $\beta_*(s)=\ip{w_*(s)}{p_*(s)}$ for the solution of Lemma~\ref{lem:ode}, and put
+\[
+ \nu(s)=\frac{\sigma}{L}\beta_*(s),\qquad
+ \psi=\begin{cases} f_\bd/\mu,&\mu>0,\\ 0,&\mu=0.\end{cases}
+\]
+If $\mu=0$ the ideal solution never moves, so $\nu=0$. In all cases $0\le\nu\le\mu$. On both samples, uniformly throughout training, the prediction has the form
+\begin{equation}\label{eq:polyfit}
+ F_s=g_s+\nu(s)\psi+o_{L^2}(1)
+\end{equation}
+where $g_s$ has degree at most $k-2$. Indeed Lemma~\ref{lem:error} allows replacement by $\alpha b^\top u$, and the $P_>$ part is $O(\parr/d)$ by \eqref{eq:u8}. For the remaining terms use \eqref{eq:eval}, Lemma~\ref{lem:rankone} on the pair at $k$, and the scalar approximation of Lemma~\ref{lem:ode}. For $\mu=0$ the possible contribution along the arbitrary $e$ is negligible as well. Rounding to the time grid costs $O(\parr h/D)$ for the ideal curve. Empirical norms of the polynomials through degree $k$ agree with their population norms up to a multiplicative $1+o(1)$ by Lemma~\ref{lem:first}. The training loss bound in \eqref{eq:descent} therefore implies $\|g_s\|_{L^2}=O(1)$.
+
+For $s\ge s_0>0$, consider the last interval of length $d^{-1/2}$ in $s$, hence length $D d^{-1/2}$ in the $h$ clock. By \eqref{eq:v} there is an iterate in this interval with $\|v\|^2\le\parr d^{1/2}/D^2$. At that iterate the norm of the vector of training correlations of $r$ against the characters of each pair $j<k$ is at most
+\[
+ \lambda_j^{-1/2}\big(\|v\|+2\delta_0\big)=o(1)
+\]
+by \eqref{eq:eval}. By \eqref{eq:polyfit} and the empirical inner products of Lemma~\ref{lem:first}, this implies $\|g-f_\low\|_{L^2}=o(1)$ there. The squared training loss at every iterate is
+\[
+ \|g_s-f_\low\|_{L^2}^2+\|\nu(s)\psi-f_\bd\|_{L^2}^2+\|f-f_{\le k}\|_{L^2}^2+o(1).
+\]
+The second term changes by $o(1)$ on the chosen interval because the derivative of the scalar curve is bounded by $\parr$. Monotonicity therefore gives $\|g_s-f_\low\|_{L^2}=o(1)$ uniformly for $s\ge s_0$.
+
+These conclusions transfer to the population. In fact $g_s$ was defined by the low coefficients of $\alpha b^\top u$ and is independent of the additional test sample. On the high-probability events above, $\sup_x |F_s(x)|\le\alpha\|a\|$ and $\sup_x|g_s(x)+\nu(s)\psi(x)|=O(d^{k/2})$ by the coefficient bounds. Hoeffding's inequality on the additional sample and a union bound over polynomially many iterates transfer \eqref{eq:polyfit} to the population. Formally one can clip both predictors at $d^{k+2}$ before this concentration step, which leaves them unchanged on the indicated events.
+
+\subsection{The transition law and the comparison experiments}
+
+For full training the ungated flow of Lemma~\ref{lem:ode} is exactly \eqref{eq:infinite}. Integrating $\dd\beta_*^2/\dd x$ in \eqref{eq:radial} gives
+$\beta_*^2=x^3+O(x^2+x)$ at large $x$, with $\beta_*^2\ge x^3+x$. Since $x'=2\beta_*$, blowup occurs at a finite positive $z_*$. If $z(b)$ denotes the time when $\beta_*=b$ under this ungated flow, then, as $b\to\infty$,
+\[
+ z'(b)=\frac{1+O(b^{-2/3})}{3b^{4/3}},\qquad
+ z(b)=z_*-b^{-1/3}+O(b^{-1}).
+\]
+Suppose $\mu$ is bounded away from zero, so $B_*=L\mu/\sigma\to\infty$. In the gated flow the time $\sigma\mu s$ to reach fraction $u\in(0,1)$ of $B_*$ is
+\[
+ z(B_*u)+\int_0^{B_*u}\frac{b/B_*}{1-b/B_*}\,z'(b)\,\dd b .
+\]
+Subtracting $z_*$ and multiplying by $B_*^{1/3}$ gives \eqref{eq:rho} in the limit by dominated convergence, using $z'(b)\lesssim(1+b)^{-4/3}$. These increasing curves invert to distribution functions converging uniformly to $\rho$, by monotonicity, continuity and the limits $0,1$ at infinity. Equivalently, $\nu(s)$ is uniformly within $o(1)$ of the coefficient of $\psi$ in Theorem~\ref{thm:curve}. If $\mu\to0$ this conclusion holds directly from $0\le\nu\le\mu$. Applying the cases along subsequences proves Theorem~\ref{thm:curve}, and taking $s=H$ gives the positive claim in Theorem~\ref{thm:cutoff}. The uniform high-degree bound was already proved in \eqref{eq:polyfit}.
+
+If $V$ or $a$ is frozen then $a_*=\pi_V\pi_a=0$ in \eqref{eq:radial}. The ungated system is linear, run for at most $\sigma H=o(\log L)$ time. Thus $\beta_*\le\exp(O(1+H))=L^{o(1)}$, and $\nu=o(1)$ uniformly. When $f=f_\bd$, orthogonality in \eqref{eq:polyfit} gives the claimed loss floor. Freezing $W$ gives $\sup_x|F_s(x)|\le\alpha\|a\|\|V\|\|W_0\|=o(1)$ by \eqref{eq:descent}.
+
+Finally the tangent model obeys the same descent and length bounds. At initialization its population gradient correlation with a target $f=f_\bd$ satisfies $\|\E_X f(X)\nabla G_{\theta_0}(X)\|\lesssim D^{-1}$. To verify this, $\|\E_X f u\|=O(D^{-1})$ by the uniform kernel estimate of Lemma~\ref{lem:first}. With high probability all upper preactivations $Z_2,Z_3$ at initialization have size at most $m^{-1/4}$ on both the sample and the entire cube. Indeed each $Z_2$ coordinate has variance at most $1/m$, and conditional on the lower layers the variance of a $Z_3$ coordinate is $\|H_2\|^2\le\|W_0\|^2\le16/m$. A union bound suffices. Thus in the initial $W$ gradient we can replace the reverse vector by $p_0$ at error $O(m^{-1/2})$. The $V,a,B$ gradients are uniformly $O(\sqrt{d+1}/\sqrt m)$ in norm by \eqref{eq:init}. This proves the correlation estimate. The correlation gained by the linear predictor is at most $O(\alpha\sqrt{LH}/D)=o(1)$, as required.
+
+\paragraph{References for standard ingredients.}
+The Fourier estimates use the Boolean hypercontractive inequality, for example as in R.~O'Donnell, \emph{Analysis of Boolean Functions} (2014). For the fixed-degree approximation in Corollary~\ref{cor:junta} see G.~Kindler and S.~Safra, \emph{Noise-resistant Boolean functions are juntas} (2002), or I.~Dinur, Y.~Filmus and S.~Harsha, \emph{Low degree almost Boolean functions are sparse juntas} (2019). The exact degree bound is from N.~Nisan and M.~Szegedy, \emph{On the degree of Boolean functions as real polynomials} (1994).

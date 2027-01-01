@@ -1,0 +1,133 @@
+\section{Forward and backward approximation}\label{sec:features}
+
+We now work at any states in \eqref{eq:path} satisfying (W)--(S),
+including the mixed states described there. In the following
+estimates $W=\wh W$ and $\theta=(W,V,a)$. All bounds will be
+uniform over the states. Use $H_W=\phi(WX)$ and
+$J_{W,V}=\phi(VH_W)$ for the actual features.
+
+\begin{proposition}\label{prop:features}
+The following quantities are small.
+\begin{align}
+ &[H_W-\wt H_W]+[J_{W,V}-\wt J_{W,V}],                   \label{eq:fwd}\\
+ &\|F_\theta-\wt F_\theta\|_2+
+  \sup_{|\Delta|\le1}
+    \|\D F_\theta[\Delta]-\D\wt F_\theta[\Delta]\|_2 .  \label{eq:back}
+\end{align}
+The derivatives of the approximant in \eqref{eq:proxy} keep
+$\zeta_1,\zeta_2$ fixed and vary the actual entries of
+$(W,V,a)$ freely.
+\end{proposition}
+
+\begin{proof}
+Write $R_0=W-W^0=P W^0+ze^\top$. The first preactivation
+increments $R_0 X$ have individual fixed moment norms at
+most $O_{\log}(m^{-1/2})$ by (W)--(S) and sign moments.
+Taylor expansion gives
+\[
+           H_W=H+(c_1 I+D_1)R_0 X+E_1,
+           \qquad \big\||E_1|\big\|_4\lesssim_{\log}m^{-1/2}.
+\]
+Indeed for a vector of quadratic remainders sum the squares
+of the individual fourth moment norms, using the eighth
+moments of the increments. By \eqref{eq:single} with the
+row bound for $R_0$, $[D_1 R_0 X]$ is small. This proves
+the first feature assertion.
+
+For the second preactivation write
+\begin{equation}\label{eq:delta}
+     VH_W-V^0H=C H+c_1 V R_0 X + V D_1 R_0 X + V E_1 .
+\end{equation}
+Each coordinate has fourth moment norm
+$O_{\log}(m^{-1/2})$. For the first term use the row bound
+of (S) and \eqref{eq:replace} for a normalized row,
+since linear forms of $\phi(G)$ have bounded fourth moment
+norm per unit length. For the second term use (S) for $VP,Vz$
+and sign moments. For the third term use \eqref{eq:fourth}
+with a row of $V$, whose maximum entry is
+$O_{\log}(m^{-1/2})$ by (V) and (S). The last term uses
+the vector bound on $E_1$. Thus we can expand the second
+activation around $V^0H$, with remainder of RMS Euclidean
+length $O_{\log}(m^{-1/2})$.
+
+After this expansion the terms beyond $\wt J_{W,V}$ are
+small in the norm $[\cdot]$. Indeed the terms with $E_1$
+use bounded masks and the Euclidean estimate. The term
+$c_2 V D_1 R_0 X$ uses the first feature assertion.
+The two terms with $D_2$ acting on $C H+c_1 V R_0 X$
+use \eqref{eq:single}, since the stacked coefficients against
+$\mathcal X$ have Frobenius norm $O_{\log}(1)$ and maximum
+row norm $O_{\log}(m^{-1/2})$. Finally the term with
+$D_2 V D_1 R_0 X$ is small by \eqref{eq:double}. This proves
+\eqref{eq:fwd} and the prediction estimate since $|a|$ is bounded.
+
+Consider a perturbation $\Delta=(\Delta W,\Delta V,\Delta a)$
+of Euclidean length at most one. Its $\Delta a$ term in
+\eqref{eq:back} follows directly from \eqref{eq:fwd}.
+Use $M_1,M_2$ for the actual uncentered masks at $\theta$.
+For the remaining terms the actual derivative is
+\[
+           a^\top M_2\,\Delta V H_W
+              +a^\top M_2 V M_1\,\Delta W X .
+\]
+We may replace $M_j$ by $c_j I+D_j$ at small RMS error.
+Indeed the maximum absolute preactivation changes at either
+layer have fourth moment norms $O_{\log}(m^{-1/4})$ by
+summing the individual fourth powers above. Moreover
+$|\Delta W X|$ and $|\Delta V H_W|$ have fourth moment norms
+$O_{\log}(1)$ by summing over rows, using sign moments,
+\eqref{eq:replace} for $H$ and
+$\big\||H_W-H|\big\|_4\le\big\||R_0 X|\big\|_4$.
+Use Lipschitz continuity of $\phi'$ and H\"older.
+
+In the first term we can next replace $H_W$ by $\wt H_W$,
+since $\big\||\Delta V(H_W-\wt H_W)|\big\|_2$ is at most
+$\|\Delta V\|_\Fr[H_W-\wt H_W]$. Now $a^\top D_2\Delta V
+\wt H_W$ is small by \eqref{eq:single}, using the maximum
+component of $a$ in (S) and $\wt H_W=H+c_1 R_0 X$.
+In the second term, single centered masks give
+$a^\top D_2 V\Delta W X$ and $v^\top D_1\Delta W X$
+up to fixed constants. Both are small by \eqref{eq:single}
+and (S). The remaining mixed term is small by
+\eqref{eq:double}. The terms left are exactly the derivative
+of \eqref{eq:proxy}. This proves \eqref{eq:back}.
+\end{proof}
+
+\begin{corollary}\label{cor:grad}
+At all the unmixed grid states \eqref{eq:path}, with
+probability tending to one,
+\begin{align}
+ \left|\nabla_\theta\tfrac12\E_X(F_\theta-Y)^2
+                       +\dot{\sh}(\tau)\right|
+       &\quad\text{is small},\label{eq:grad}\\
+ \E_X(F_\theta-Y)^2&=1-\mu^2+\ell(\tau)+\text{small error},
+                                                       \notag\\
+ \E_X(F_\theta-u^\top X)^2&=\ell(\tau)+\text{small error}.\notag
+\end{align}
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:features} and Cauchy--Schwarz,
+replace $F$ by $\wt F$ in the losses and their directional
+derivatives, with small errors. The RMS bounds on $\wt F$
+and on its derivatives in unit directions grow at most
+polylogarithmically by \eqref{eq:proxy}, Lemma~\ref{lem:res}
+and the matrix norm bounds. By the same lemma the squared
+loss on $Y$ can then be replaced, still with all these
+derivatives, by
+\begin{equation}\label{eq:idealrisk}
+      1-\mu^2+|c_1 W^\top v-u|^2
+                   +\sigma_1^2 |v|^2+\sigma_2^2 |a|^2.
+\end{equation}
+Indeed \eqref{eq:proxy} has coefficient vector
+$(c_1 W^\top v,v,a)$ against $(X,\zeta_1,\zeta_2)$, with
+polylogarithmic norm and derivative operator norm.
+For the linear label drop $1-\mu^2$. Substituting
+$W=B W^0+z e^\top$ into \eqref{eq:idealrisk}, condition (W)
+gives the claimed values and the derivatives in $V,a$
+agree with those of $\ell$ to small error. Finally the
+gradient in $W$ of half of \eqref{eq:idealrisk} is
+$c_1 v(c_1 v^\top W-u^\top)$, exactly
+$-\dot B W^0-\dot z e^\top$ at this substitution.
+This proves the corollary.
+\end{proof}

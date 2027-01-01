@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.91in,bottom=.91in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Fourier cutoff from joint learning in three equal-width tanh layers},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\emp}{\mathrm{emp}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\sg}{\sigma}
+\newcommand{\parr}{\mathcal P}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\hs}{\mathcal H}
+\newcommand{\evt}{\mathcal E}
+\newcommand{\identity}{\mathrm I}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\ph}{\phi}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\intt}{\mathcal I}
+\newcommand{\ds}{\Delta}
+\newcommand{\low}{\mathrm{lo}}
+\newcommand{\bd}{\partial}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\test}{\mathrm{test}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\cM}{\mathcal M}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{A Fourier cutoff from joint learning\\in three equal-width tanh layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Train a fully connected network with three equally wide tanh layers on an arbitrary Boolean rule of independent fair bits. For a Gaussian initialization with small weights in the middle hidden matrix, a single learning rate and a scaled linear readout, we identify the test prediction in mean square. With any fixed odd cutoff $k$, the network learns the entire Fourier projection through degree $k$ in polynomially many steps. Consequently strong learning for some cutoff is equivalent to agreement with a bounded junta up to vanishing error. The last two Fourier levels appear together in a sharp transition. Its location depends on the target through a single number, their combined $L^2$ norm. On these levels freezing either of the last two hidden matrices or the readout, or using the initial linearization, prevents even a constant improvement by the same deadline. The upper tanh activations stay close to linear on the data. It is the joint growth of the three trainable arrays that accelerates learning.
+\end{abstract}
+\input{intro}
+\input{features}
+\input{strategy}
+\input{estimates}
+\input{stability}
+\input{product}
+\input{finish}
+\end{document}

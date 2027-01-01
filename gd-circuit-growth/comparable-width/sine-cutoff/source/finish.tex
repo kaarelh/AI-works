@@ -1,0 +1,22 @@
+\section{Test prediction and the frozen comparisons}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the independent test list, uniformly in grid times, Lemma~\ref{lem:out} and the last assertion of Lemma~\ref{lem:local} give
+\[
+ |F_t-\alpha b(th)^\top k(\cdot)|_2
+ \le \alpha A^{-2.5}+\alpha\parr A^{-1} A^{-0.25}=o(1)
+\]
+by \eqref{eq:track}. Both predictors are independent of the additional test list. They are bounded by $A^2$ uniformly on the cube with probability tending to one by \eqref{eq:scale} and the parameter bounds. Clip them there for the concentration argument. Hoeffding and a union bound over polynomially many grid times therefore give the same vanishing error in population $L^2$. By Lemma~\ref{lem:flow} this proves the prediction statements and the failure with any one of the indicated arrays frozen.
+
+Finally take the initial linearization when $f=f_k$. The corresponding descent and length bounds \eqref{eq:energy} hold by the same proof. We claim
+\[
+          \|\E_X f(X)\nabla G_{\theta_0}(X)\|\lesssim 1/D
+\]
+with high probability. Indeed \eqref{eq:gradapprox} applies also with $r_*=f$ by its proof, since $f$ is one of the test functions. On the sample, \eqref{eq:proj} gives $\|\E_n f u\|\lesssim 1/D$, so the claim follows there by differentiation of the product and the bounded initial norms. For the transfer to population, the single-input gradient at initialization has Euclidean norm bounded by a constant on the initial norm event, by the normalized forward equations and $\omega\sqrt{d+1}/\sqrt m=o(1)$. Conditional on initialization, its labeled sample mean thus differs from the population mean by $o(1/D)$ with high probability by its second moment. The initial prediction has vanishing RMS by the independent Gaussian readout. The linearized predictor can therefore gain at most $O(\alpha\sqrt{LH}/D)=o(1)$ correlation with $f$ by any step in the window. Expanding the test MSE gives the last lower bound.
+\end{proof}
+
+\paragraph{What the criterion measures.}
+The forward pass through each upper layer has nonvanishing variance at initialization. It is the correlation between distinct random examples that is unusually small, and the sine frequency is chosen to make it so. A single linear readout of suitable features can also recover low-degree polynomials if given enough time. In this network the joint motion of the two upper hidden matrices and the readout reduces the required time in the displayed parameterization. The results leave open what the same analysis would give with a fixed frequency, or with three ordinary tanh layers at fan-in variance on the corresponding higher Fourier levels.
+
+\paragraph{Standard results used.}
+The fixed-degree implication for Boolean functions uses the Kindler--Safra theorem, as in I.~Dinur, Y.~Filmus and S.~Harsha, \emph{Low degree almost Boolean functions are sparse juntas} (2019), and N.~Nisan and M.~Szegedy, \emph{On the degree of Boolean functions as real polynomials} (1994). For the spectral statements, the Gaussian square-matrix moment limits are the Marchenko--Pastur law with aspect ratio one. Standard concentration results used here include the Gaussian Poincar\'e and Lipschitz inequalities and the positive matrix Chernoff bound, for example J.~Tropp, \emph{User-friendly tail bounds for sums of random matrices} (2012).

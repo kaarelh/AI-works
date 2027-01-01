@@ -1,0 +1,116 @@
+\section{A test involving only the sample}\label{sec:test}
+All vectors indexed by the training set are columns in $\R^n$.
+Products denoted by $\odot$ are coordinatewise. Set
+$\unit(v)=v/\|v\|_2$ for $v\ne0$, with the first coordinate
+vector as fallback. Use $\sgn(0)=1$.
+
+\subsection{One row at initialization}
+
+Compute deterministic covariance matrices using Gaussian
+expectations, conditional on the input sample. Start with
+$C_0=X_S X_S^\top/d$. In increasing order of $l$ form
+\[
+   z\sim N(0,C_{l-1}),\qquad h=\phi(z),\qquad
+   M=\diag(\phi'(z)),\qquad C_l=\E hh^\top.
+\]
+In decreasing order of $l$, starting with $B_H=\1\1^\top$, form
+\[
+  g\sim N(0,B_l)\ \text{independent of } z,\qquad
+  q=M g,\qquad B_{l-1}=\E qq^\top.
+\]
+Symbols $z,h,M,g,q$ in a layer always have this joint law.
+Use the zero predictor in the exceptional case that any $C_l$
+for $1\le l\le H$ or any $B_l$ for $l<H$ is singular.
+
+\subsection{The Gaussian fluctuations}
+
+For each layer $l$ take an independent centered Gaussian linear
+map $\W_l$ on square-integrable functions of its row, with
+\[
+       \E\big[\W_l(u)\W_l(v)\big]=\E[u v].
+\]
+Apply the map entrywise to vectors or matrices. Form
+\[
+  S_l=\W_l(hg^\top),\qquad T_l=\W_l(z q^\top),\qquad
+  \U_l(b)=\W_l\big(h\sgn(q^\top b)\big),\quad \|b\|_2=1.
+\]
+Only $\U_l$ with $l<H$ will be used. For an $n\times n$ matrix
+$R$ define
+\begin{align}
+ \TT_l(R)&=\E[z h^\top R M],\notag\\
+ \JJ_l(b,R)&=\sqrt{2/\pi}\,
+       \E\frac{h h^\top R M b}{\|B_l^{1/2} M b\|_2}
+                   \qquad (l<H).                          \label{eq:J}
+\end{align}
+Starting at $R_H=0$, compute backwards
+\begin{equation}\label{eq:reverse}
+ R_l=C_l^{-1}\big(T_{l+1}+\TT_{l+1}(R_{l+1})-S_l\big),
+                   \qquad l=H-1,\ldots,1 .
+\end{equation}
+This correction accounts for using a matrix to propagate features
+forwards and later using its transpose to propagate gradients.
+
+\subsection{Learned directions and the final fit}
+
+For any input $x$, including the training inputs, set
+$b_0(x)=\unit(y\odot X_S x)$. Compute upwards for $l=1,\ldots,H-1$,
+using the same random maps for every input,
+\begin{equation}\label{eq:directions}
+ r_l(x)=\U_l(b_{l-1}(x))+\JJ_l(b_{l-1}(x),R_l),\qquad
+ b_l(x)=\unit(y\odot r_l(x)).
+\end{equation}
+For a finite list of $s$ inputs the calculation can be done with
+$O_H(n^2+ns)$ scalar Gaussian coordinates. Draw all summaries
+$S_l,T_l$ first. In each layer draw the required $\U_l$ values
+jointly, conditional on its summaries. The arguments have been
+fixed by then. Every covariance, including cross-covariances with
+the summaries, follows from the displayed inner product for $\W_l$.
+The test uses exact Gaussian integrals. We make no assertion about
+the complexity of numerical integration.
+
+Use the top Gaussian row with $z\sim N(0,C_{H-1})$ to form
+\[
+  k_z(x)=\sgn\big(\1^\top M b_{H-1}(x)\big),\qquad
+  K(x,x')=\E_z k_z(x) k_z(x').
+\]
+Write $K_S$ for the sample Gram and $K(x,S)$ for the corresponding
+row. Let $P_0=P_1=0$ and
+\begin{equation}\label{eq:curve}
+ P_t(x)=\frac\eta n K(x,S)\sum_{j=0}^{t-2}
+          (I-\eta K_S/n)^j y\qquad(t\ge2).
+\end{equation}
+
+\begin{theorem}[All Boolean labels]\label{thm:curve}
+Fix $H\ge2$, $K_0\ge2$ and $D>0$. Suppose
+$d^{3/2}\le n\le d^{K_0}$ and $2\le T\le d^{K_0}$. There is
+$P=P(H,K_0,D)$ such that for every polynomial width $m\ge d^P$
+and fixed $\eta\in(0,1]$, the network and the test can be coupled
+on the same training sample so that
+\[
+ \max_{0\le t\le T}
+    \left|\risk_t-\E_X(P_t(X)-f(X))^2\right|\le d^{-D}
+\]
+with probability tending to one, uniformly over $f$.
+Consequently strong learning at any given deadline is equivalent
+to vanishing test error in \eqref{eq:curve}. The equivalence also
+holds for the minimum test error over the window.
+\end{theorem}
+
+The theorem characterizes learning through a random feature
+calculation. It makes no regularity or visibility assumption on
+the labels. Although the cube can have exponentially many points,
+an independent polynomial validation list suffices for any fixed
+inverse-polynomial accuracy. The following proof also shows that
+on the training inputs and on such a list all hidden activations
+are within $e^{-m}$ of fixed signs from the first update through
+the deadline. In each layer the initial mean squared activation
+is bounded away from one, so the change in representation is
+of order one.
+
+\paragraph{Why keep the corrections?}
+The matrices $S_l,T_l$ and the fields $\U_l$ are all fluctuations
+of order one. Replacing the reverse pass by fresh independent
+Gaussian rows gives the correct leading row law but can change
+the covariance of these fluctuations. Equations
+\eqref{eq:J}--\eqref{eq:reverse} retain the linear response of
+each sign calculation to a shift of order $m^{-1/2}$.

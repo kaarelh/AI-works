@@ -1,0 +1,46 @@
+\section{Features at the first layer}\label{sec:features}
+
+Let $B_0$ denote the initial input matrix and use
+\[
+ u(x)=m^{-1/2}\phi(B_0 x^+),\qquad \calU b=b^\top u.
+\]
+Draw an independent test sample of $n$ further inputs. Write $\E_n$ for the training average. Write $|Z|_p$ for the $L^p$ norm on one of the two samples, with Euclidean norms inside for vector-valued $Z$. Estimates for such norms apply to both samples unless specified otherwise. We will use the test sample only for analysis.
+
+Index the paired levels by odd $j\le k$ and let $\hs_j=\{S: |S|=j-1\text{ or }j\}$. For a matrix the unsubscripted norm is the operator norm, and $\|\cdot\|_\fro$ is the Frobenius norm. Constants below may depend on $k$ and on the fixed polynomial upper bounds for $m,n$. Set $\delta_0=d^{-40(k+1)}$.
+
+\begin{lemma}\label{lem:first}
+With probability tending to one there are orthonormal vectors $e_S\in\R^m$, $|S|\le k$, and positive numbers $\lambda_j$ with
+\[
+ \lambda_j=(\E\phi^{(j)}(G))^2 d^{-j}(1+O(d^{-1})).
+\]
+Write $P_j$ for the projection onto the corresponding vectors for $\hs_j$, and $P_>=I-\sum_j P_j$. Let $C=\E_n uu^\top$, $g=\E_n f u$ and $f_j^*=\sum_{S\in\hs_j}\wh f(S)e_S$. For every matrix $T$ of compatible dimension,
+\begin{align}
+ \|CP_j-\lambda_j P_j\|+\|P_j g-\sqrt{\lambda_j}\,f_j^*\| &\le \delta_0,\label{eq:cov}\\
+ \sup_x\left\|\sum_j P_j u(x)-\sum_j\sqrt{\lambda_j}
+                    \sum_{S\in\hs_j}\chi_S(x)e_S\right\|&\le\delta_0,\label{eq:eval}\\
+ |T u|_8 &\lesssim \sum_j d^{-j/2}\|T P_j\|_\fro+
+ d^{-(k+2)/2}\|T\|_\fro.\label{eq:u8}
+\end{align}
+The empirical inner products among the characters through degree $k$, and against $f$, on both samples are within $\delta_0$ of their population values.
+\end{lemma}
+
+\begin{proof}
+The expected kernel is $K(x,y)=\Psi((1+x\cdot y)/(d+1))$, where
+$\Psi(r)=\E \phi(G)\phi(rG+\sqrt{1-r^2}\,G')$ for independent standard normals. Hermite expansion gives a power series on $[-1,1]$ with summable coefficients $(\E\phi^{(l)}(G))^2/l!$, vanishing at even $l$. For odd $l$ these coefficients are strictly positive. Indeed the Fourier transform of $\phi'=\sech^2$ at frequency $t$ is $\pi t/\sinh(\pi t/2)>0$ with its continuous value at zero, by the beta integral after substituting $u=e^{2x}$. Pairing its even derivatives with a Gaussian gives the claim.
+
+The kernel is diagonal in characters. Equivalently take the kernel $\Psi(z\cdot z'/(d+1))$ on $d+1$ uniform signs and restrict the last input to $1$. Only odd degrees occur on this larger cube. Thus the two levels in $\hs_j$ have the same eigenvalue $\lambda_j$. For fixed odd $j$ the leading term comes from the monomial of degree $j$, with character coefficient $j!/(d+1)^j$. Higher terms up to any fixed degree $l$ contribute $O(d^{-j-1})$ by counting coordinate repetitions: each designated coordinate must occur at least once, and the remaining positions are paired. The Taylor remainder can be made $O(d^{-j-1})$ in $L^1$ by taking $l\ge 2j+2$, using the standard moments of a normalized sum of signs. This proves the formula for $\lambda_j$.
+
+Here are details controlling the approximation at finite sizes. Put $J=16(k+2)+1$. Simultaneously for all pairs of inputs,
+\[
+ |u(x)^\top u(y)-K(x,y)|\le d^{-300(k+1)}
+\]
+with probability tending to one by Hoeffding's inequality and a union bound over $4^d$ pairs. For $|S|\le J$ put $u_S=\E_X u(X)\chi_S(X)$. Their Gram entries differ from the diagonal kernel eigenvalues by at most the same error. Also $\ip{u(x)}{u_S}$ differs uniformly from $\lambda_j\chi_S(x)$ by that error. Here $j$ labels the pair containing $S$, extending the notation through $J$. Orthonormalize $u_S/\sqrt{\lambda_j}$ by multiplying the column matrix by the inverse square root of its Gram matrix. The change in operator norm is $O(d^{2J-300(k+1)})$ since the normalized Gram matrix differs from identity by at most this order. This gives \eqref{eq:eval}, even through $J$.
+
+Inner products of the characters through $J$ and against $f$ on both samples have error at most $d^{-250(k+1)}$ by Hoeffding. Conditional on $B_0$, the empirical averages of $u\chi_S$ are within $d^{-250(k+1)}$ of $u_S$ in Euclidean norm by their second moments and a union bound. These estimates and \eqref{eq:eval} through $J$ give \eqref{eq:cov}.
+
+For completeness, let $u_{\rm tail}=u-\sum_{|S|\le J}u_S\chi_S$. Its norm is bounded uniformly by a constant by the Gram estimate and $\sum_S\|u_S\|^2\le1$. The population covariance of $u_{\rm tail}$ has Frobenius norm equal to the two-input $L^2$ norm of its kernel. Projecting the expected kernel off the first $J$ degrees in each variable leaves $L^2$ norm $O(d^{-(J+1)/2})$, by the Taylor remainder and moments of a sum of signs. The preceding uniform kernel estimate gives the same order for $u_{\rm tail}$. Empirical averaging changes this covariance by at most $d^{-250(k+1)}$ in Frobenius norm with high probability, by its second moment. Hence
+\[
+ |b^\top u_{\rm tail}|_8\lesssim d^{-(J+1)/16}\|b\|
+\]
+by interpolation between the second and supremum norms. For the remaining finite-degree part, the empirical eighth moment agrees with the population moment up to $O(d^{8J-250(k+1)})\|b\|^8$, by taking the same character estimates through degree $8J$. The Boolean hypercontractive inequality bounds its population eighth norm by a constant times its second norm. Orthonormalization gives precisely the weights in \eqref{eq:u8}. Apply the scalar estimate row by row and use the triangle inequality for the fourth norm of the squared length.
+\end{proof}

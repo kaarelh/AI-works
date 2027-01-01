@@ -1,0 +1,236 @@
+\subsection{Escaping the zero predictor at any fixed signal}
+\label{sec:escape}
+
+For the rest of the argument use the constants of
+\eqref{eq:constants}, dropping the identity $q_i=1-c_i$
+outside tanh. We only need $c_i>0,\ \sigma_i>0$ to analyze
+the matrix flow. Both conditions follow for the activations
+in Theorem~\ref{thm:long} by scalar Gaussian regression.
+
+We first explain why the flow must beat the zero predictor
+for any fixed $\mu>0$. If it did not, the readout would decay
+exponentially. We will see that the initial spread of singular
+values precludes such a trajectory. We use the following notation:
+\[
+ \begin{gathered}
+ C_0=BB^\top,\quad S=V^\top V,\quad
+ X_0=|z|^2,\quad A=|a|^2,\quad \zeta=\mu-s,\qquad
+ \alpha=\sigma_2^2,\\
+ w_+=Dv-c_1\zeta z=-w,\qquad
+ r=(c_1 B^\top v,-\zeta),\qquad y=c_2 Vw_++\alpha a.
+ \end{gathered}
+\]
+Thus $\dot V=-c_2 a w_+^\top$, $\dot a=-y$.
+
+\paragraph{A canonical initial state.}
+Use orthonormal bases in the two hidden layers, starting
+with $a^0/|a^0|$ on the left. In these bases $V^0$ is lower
+bidiagonal with independent diagonal and subdiagonal entries
+in column $j$ distributed respectively as $\chi_{m-j+1}/\sqrt m$
+and $\chi_{m-j}/\sqrt m$. Here $\chi_k$ is the length of a
+standard Gaussian in $\R^k$. Indeed rotate the first row
+on the right onto the first coordinate, then rotate the
+remaining part of the first column on the left onto the
+next coordinate. Conditional on the entries already exposed
+the remaining square is again independent Gaussian by rotational
+invariance. Iterate. In these bases, on an event of probability
+tending to one, the first $\lfloor m^{1/4}\rfloor$ diagonal
+and subdiagonal entries, and $|a^0|$, are all within
+$m^{-1/4}$ of one by chi-square concentration. Impose also
+\eqref{eq:good}.
+
+Extend these bidiagonal operators by zero on the rest of
+$\mathcal H=\ell^2(\mathbb N)$, with indices starting at one.
+Extend $B(0)=I$ by the identity. The limiting initialization is
+\begin{equation}\label{eq:canon}
+         V^0=I+\mathsf S,\qquad a^0=e_1,\qquad B=I,\qquad z=0 ,
+\end{equation}
+where $\mathsf S$ is the right shift. The infinite equations
+\eqref{eq:ode} make sense in the Hilbert space of increments
+using Hilbert--Schmidt norms for the two matrix changes.
+The vector field is polynomial, and \eqref{eq:energy}
+and \eqref{eq:balance} are unchanged, giving global existence.
+
+\begin{lemma}\label{lem:transfer-init}
+Suppose the infinite solution from \eqref{eq:canon} is bounded
+in operator and vector norms by a constant on $[0,L]$.
+The finite solution in the above bases differs in $B,V-V^0,z,a$
+by at most $C e^{CL}m^{-1/4}$ in these norms, provided this bound
+is sufficiently small. The same holds for $v$ and $Vz$.
+The constant depends only on the initial bound and activation.
+\end{lemma}
+
+\begin{proof}
+In the infinite solution use diagonal weights
+$P_{jj}=\min(2^j,N)$ for any $N$. The sum of the norms of
+\[
+ Pa,\quad Pz,\quad P(B-I),\quad P(B-I)^\top,\quad
+ P(V-V^0),\quad P(V-V^0)^\top
+\]
+is at most $C e^{C\tau}$. Indeed both shifts conjugated by
+$P$ have bounded norm. Thus $|Pv|,|PB^\top v|,|Pw_+|$ and
+$|PVw_+|$ are bounded by a constant times this sum, by
+writing each matrix as its initial value plus its increment.
+The differential equations give the same estimate for the
+norms of the derivatives, and Gronwall applies. Let $N\to\infty$.
+Applied to $a,w_+,z$, the difference between initial
+bidiagonal operators or their transposes has norm cost
+$O(m^{-1/4}+e^{C\tau}2^{-\lfloor m^{1/4}\rfloor+1})$ by splitting
+after the first $\lfloor m^{1/4}\rfloor-1$ coordinates.
+Comparing the equations for the increments now gives the
+claim by Gronwall, stopping if the discrepancy reaches one.
+The polynomial vector field has a dimension-free Lipschitz
+constant on the bounded region.
+\end{proof}
+
+\begin{lemma}\label{lem:escape}
+For \eqref{eq:canon} and every $\mu>0$, there is a finite
+time $\tau$ with $\ell(\tau)<\mu^2$. Uniformly for $\mu$ in
+any compact subinterval of $(0,1]$, the same holds by a
+bounded time with a fixed positive gap, also for the finite
+solutions on the event above when $m$ is large.
+\end{lemma}
+
+\begin{proof}
+Suppose $\ell\ge\mu^2$ at every time. Let $N_0=\ell-\zeta^2$.
+Then $N_0\ge2\mu s-s^2$ and \eqref{eq:balance} gives
+\[
+     \dot A=-2N_0+2s\zeta\le -N_0-s^2\le-\alpha A.
+\]
+Also $A+X_0\le1$ and $\|V\|^2\le4+X_0$ by \eqref{eq:balance}.
+Thus $a,v=O(e^{-\alpha\tau/2})$, and $z,B,V$ converge to
+limits at least this fast.
+
+\paragraph{The limiting signal vector vanishes.}
+Consider $K=[V,a]\colon\mathcal H\oplus\R\to\mathcal H$.
+By \eqref{eq:ode},
+\[
+     \dot K=K M,\qquad M=
+       \begin{pmatrix}0&-c_2 w_+\\-c_2 w_+^\top&-\alpha\end{pmatrix}.
+\]
+The operator $K(0)$ is injective, since
+$(I+\mathsf S)h+te_1=0$ would give alternating entries of
+magnitude $|t|$ in $h$. Hence $K(0)^\top$ has dense range,
+as does $K(\tau)^\top$ at any finite time by invertibility
+of the evolution $\dot Y=M Y$. If $z_\infty\ne0$, then
+$w_+\to-c_1\mu z_\infty\ne0$. The limiting $M$ has a simple
+positive eigenvalue $\rho$ with nonpositive orthogonal
+complement. For large enough times the open cone $u>|h|$,
+in the corresponding coordinates $Y=(u,h)$, is forward
+invariant and $u$ grows at least as $e^{\rho\tau/2}$ up
+to a constant. Indeed the two derivative inequalities are
+$\dot u\ge\rho u-\epsilon|Y|$ and
+$\frac{\dd}{\dd\tau}|h|\le\epsilon|Y|$ for arbitrarily small
+fixed $\epsilon>0$, using upper right derivatives at zero.
+Choose $K(\tau_0)^\top g$ in this cone at a large time
+$\tau_0$. Then $K(\tau)^\top g$ becomes unbounded, impossible.
+Thus $z_\infty=0$, so $z,w_+=O(e^{-\alpha\tau/2})$ as well.
+
+\paragraph{A spectral parameter.}
+In the right hidden space the initial
+$S_0=2I+\mathsf S+\mathsf S^\top$ is multiplication by
+$\lambda=2+2\cos\theta$ in $L^2((0,\pi),\nu)$ where
+$\dd\nu=(2/\pi)\sin^2\theta\,\dd\theta$. This follows by taking
+$e_j$ to $\sin(j\theta)/\sin\theta$ and using the sine basis.
+We identify $\theta$ with $\lambda$. In these coordinates
+$v(0)$ is the constant $c_2$. Let $T=S-S_0$, $R_0=C_0-I$.
+Both are Hilbert--Schmidt, so have square-integrable kernels.
+
+For a given $\lambda$, consider the scalar coordinates
+$u=v(\lambda),\,x=z(\lambda)$ and rows
+$t=T(\lambda,\cdot),\,h=R_0(\lambda,\cdot)$ as vectors in
+$\mathcal H$. Their evolution with the global solution held
+fixed is the following linear system. Write $W$ for the
+coordinate of $w_+$:
+\begin{align*}
+ W&=q_1 u-c_1\zeta x+c_1^2\ip hv,\\
+ \dot u&=-\alpha u-c_2^2\big((A+\lambda) W+\ip t{w_+}\big),
+   &\dot x&=c_1\zeta u,\\
+ \dot t&=-u w_+-Wv,
+   &\dot h&=-c_1^2\big(u C_0 v+(u+\ip hv)v\big).
+\end{align*}
+Indeed $\dot v=-\alpha v-c_2^2(A I+S)w_+$,
+$\dot S=-v w_+^\top-w_+v^\top$, and
+$\dot C_0=-c_1^2(vv^\top C_0+C_0 vv^\top)$.
+The initial state $Y=(u,x,t,h)$ is $(c_2,0,0,0)$.
+Solving pointwise recovers the physical solution for
+$\nu$-almost every $\lambda$ by uniqueness in the space of
+square-integrable fields. The same linear equations, extending
+the pairings bilinearly, have an entire solution in the
+parameter $\lambda\in\mathbb C$ at each finite time by
+Picard iteration.
+
+Write the system as $\dot Y=M_\lambda(\tau)Y$. Locally
+uniformly in $\lambda$, its coefficient converges with error
+$O(e^{-\alpha\tau/2})$ to zero on the rows and to the following
+matrix on $(u,x)$, with no other limiting terms:
+\[
+       \begin{pmatrix}
+        -\alpha-\beta\lambda& c_2^2 c_1\mu\lambda\\
+        c_1\mu&0
+       \end{pmatrix},\qquad \beta=c_2^2 q_1 .
+\]
+Denote this limiting operator by $M_\lambda^\infty$.
+Its two scalar-block eigenvalues $\rho,\rho'$ solve
+\[
+      \rho^2+(\alpha+\beta\lambda)\rho-c_1^2 c_2^2\mu^2\lambda=0 .
+\]
+
+\paragraph{Continuation of the growing mode.}
+Take a simple branch $\rho$ with
+\begin{equation}\label{eq:strip}
+ \Re\rho>\max(0,\Re\rho,\Re\rho')-\alpha/2.
+\end{equation}
+The left eigenfunctional
+$L_\lambda Y=u+(\rho+\alpha+\beta\lambda)x/(c_1\mu)$
+has the analytic asymptotic coefficient
+\[
+ \begin{aligned}
+ F(\lambda)&=\lim_{\tau\to\infty}e^{-\rho\tau} L_\lambda Y(\tau)\\
+   &=c_2+\int_0^\infty e^{-\rho\tau}L_\lambda
+          (M_\lambda(\tau)-M_\lambda^\infty)Y(\tau)\,\dd\tau .
+ \end{aligned}
+\]
+Indeed $|Y(\tau)|\le C\exp(\tau\max(0,\Re\rho,\Re\rho'))$
+locally uniformly, by diagonalizing the two-dimensional block
+and applying variation of constants and Gronwall to the
+integrable perturbation. Thus \eqref{eq:strip} gives locally
+uniform absolute convergence. On $0<\lambda<4$ take the positive
+root. Then $F$ vanishes by the decay of $v,z$ in $L^2(\nu)$
+and Fatou on compact subintervals, followed by continuity.
+
+The discriminant has two distinct negative real zeros.
+On the real line the root of larger real part, or either
+root when conjugate, satisfies \eqref{eq:strip}. For
+$\lambda<0$ its real part is at least
+$-(\alpha+\beta\lambda)/2>-\alpha/2$.
+We may therefore continue the zero function to large negative
+$\lambda$, detouring around each simple branch point by a
+small semicircle. At the second branch point choose the side
+giving the larger real root on exit, since opposite detours
+exchange the two roots. The strict inequality persists along
+the detours by continuity, including where the roots coalesce
+in the real-line limit.
+
+Finally put $\lambda=-J$ for large positive $J$, taking that
+larger root. Let $b_*=|x|+|t|+|h|$. Uniformly in time the
+real system obeys, while $u>0$,
+\[
+    \dot u\ge(\beta J-C)u-CJ b_*,\qquad
+    \dot b_*\le C(u+b_*).
+\]
+Thus $u>0,\ b_*\le K u/J$ persists from initialization
+for $K$ sufficiently large and then $J$ sufficiently large,
+by the inward derivative on its boundary. Here
+$\rho+\alpha-\beta J=O(1)$, so $L_\lambda Y\ge u/2$.
+Consequently
+\[
+    \left|\frac{\dd}{\dd\tau}
+       \log(e^{-\rho\tau}L_\lambda Y)\right|
+      \le C_J e^{-\alpha\tau/2}.
+\]
+The limit $F(\lambda)$ is strictly positive, a contradiction.
+This proves escape. The uniform assertion follows by continuous
+dependence at fixed times, compactness, monotonicity of $\ell$
+and Lemma~\ref{lem:transfer-init}.
+\end{proof}

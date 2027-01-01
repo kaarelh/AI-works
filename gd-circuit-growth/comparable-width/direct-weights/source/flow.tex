@@ -1,0 +1,149 @@
+\section{A matrix factorization with two noise penalties}
+\label{sec:flow}
+
+For $N$ standard normal, set $q_0=1$ and for $i=1,2$ define
+\begin{equation}\label{eq:constants}
+ c_i=\E \phi'(\sqrt{q_{i-1}}N),\quad
+ q_i=\E\phi(\sqrt{q_{i-1}}N)^2=1-c_i,\quad
+ \sigma_i^2=q_i-c_i^2 q_{i-1}.
+\end{equation}
+By Gaussian integration by parts $c_i$ is the linear regression
+slope of the output on the input of this scalar activation.
+The residual variance $\sigma_i^2$ is strictly positive since
+tanh is nonlinear.
+
+Consider variables $B,V\in\R^{m\times m}$ and $z,a\in\R^m$.
+Let $v=c_2 V^\top a$, $s=c_1 v^\top z$ and put
+\begin{align}
+ \ell(B,z,V,a)&=(\mu-s)^2+c_1^2|B^\top v|^2
+                    +\sigma_1^2 |v|^2+\sigma_2^2 |a|^2 .
+                                                   \label{eq:sur}
+\end{align}
+We use gradient flow on $\ell/2$ in all four variables, from
+\[
+         B(0)=I,\qquad z(0)=0,\qquad V(0)=V^0,\qquad a(0)=a^0 .
+\]
+The prediction in the signal direction is $s\,e^\top X$.
+The remaining terms of $\ell$ represent variation from the
+random input coordinates and the nonlinearities.
+
+Write $D=c_1^2 B B^\top+\sigma_1^2 I$ and
+$w=c_1(\mu-s)z-Dv$. Direct differentiation gives
+\begin{align}
+ \dot B&=-c_1^2 v v^\top B,&
+ \dot z&=c_1(\mu-s)v,\notag\\
+ \dot V&=c_2 a w^\top,&
+ \dot a&=c_2 V w-\sigma_2^2 a.                         \label{eq:ode}
+\end{align}
+Norms of matrices are operator norms unless denoted by
+$\|\cdot\|_\Fr$ for Frobenius. In parameter space write
+$|\dot\Theta|^2=\|\dot B\|_\Fr^2+|\dot z|^2+\|\dot V\|_\Fr^2+
+|\dot a|^2$. Then
+\begin{equation}\label{eq:energy}
+         \int_0^\tau |\dot\Theta|^2\,\dd t'
+                   =(\ell(0)-\ell(\tau))/2 .
+\end{equation}
+This and Cauchy--Schwarz give global existence, since on a
+finite interval the distance from initialization is bounded.
+With probability tending to one,
+\begin{equation}\label{eq:good}
+ \|V^0\|\le2+o(1),\quad |a^0|=1+o(1),\quad
+ |v(0)|=c_2+o(1),\quad \ell(0)=\mu^2+q_2+o(1).
+\end{equation}
+These follow from the Gaussian matrix norm bound \cite{ds},
+the normal length estimate, and the conditional law of
+$(V^0)^\top a^0$ given $a^0$. In particular the displacement
+through time $\tau$ is $O(\sqrt\tau)$ on this event.
+
+\begin{lemma}\label{lem:learn}
+Under \eqref{eq:good}, uniformly for $2/3\le\mu\le1$, we
+have $\ell(\tau)\to0$ whenever $d,\tau\to\infty$.
+\end{lemma}
+
+\begin{proof}
+We first show that the flow must beat the zero predictor by a
+constant within constant time. The identities needed are
+\begin{align}
+ \tfrac12\frac{\dd}{\dd\tau}|a|^2
+       &= -\ell+\mu(\mu-s),\notag\\
+ \tfrac12\frac{\dd}{\dd\tau}(|a|^2+|z|^2)
+       &= -(\ell-\mu^2)-s^2,\label{eq:balance}\\
+ \frac{\dd}{\dd\tau}\big(V^\top V-B B^\top-zz^\top\big)
+       &=-2\sigma_1^2 v v^\top .\notag
+\end{align}
+They follow by substitution in \eqref{eq:ode}. Also $\|B\|\le1$
+since each $|Bh|^2$ is nonincreasing.
+
+Suppose the claimed improvement fails. Passing to a sequence,
+we may assume on intervals $[0,L]$ with $L\to\infty$ that
+$\ell\ge\mu^2-L^{-2}$ throughout and \eqref{eq:good} holds
+with errors tending to zero. Indeed otherwise some fixed $L$
+already gives the improvement. By \eqref{eq:balance},
+\[
+ |a|^2+|z|^2\le1+o(1),\qquad
+ \|V\|^2\le4+|z|^2+o(1),\qquad
+ |v|^2\le4c_2^2+o(1)
+\]
+uniformly, using $(4+x)(1-x)\le4$ for $0\le x\le1$.
+It follows that
+\begin{align*}
+ |\dot v|^2
+    &\le c_2^2(5+o(1))(\|\dot V\|_\Fr^2+|\dot a|^2),\\
+ \|\dot B\|_\Fr^2+|\dot z|^2
+    &=c_1^2 |v|^2\big(\ell-\sigma_1^2|v|^2-\sigma_2^2|a|^2\big)
+      \ge c_1^2 |v|^2 (g-o(1)),\\
+ g&=4/9-4c_2^2\sigma_1^2-\sigma_2^2>0 .
+\end{align*}
+The second inequality and \eqref{eq:energy} imply that
+$|v|^2=o(1)$ somewhere on the interval. By the
+arithmetic-geometric mean inequality and the first estimate,
+the energy needed for such a change satisfies
+\begin{align*}
+ \int_0^L|\dot\Theta|^2\,\dd\tau
+ &\ge \left(\frac{c_1\sqrt g}{c_2\sqrt5}-o(1)\right)
+                       \int_0^L 2|v||\dot v|\,\dd\tau\\
+ &\ge \frac{c_1 c_2\sqrt g}{\sqrt5}-o(1).
+\end{align*}
+But the available energy is at most $q_2/2+o(1)$ by
+\eqref{eq:energy}, strictly smaller. The numerical comparison
+is justified below. This contradiction proves that there are
+constants $L_0,\delta>0$ with $\ell(\tau)\le\mu^2-\delta$
+for $\tau\ge L_0$.
+
+For all later times $s$ is bounded below by a positive
+constant. By the displacement bound and $s=c_1v^\top z$
+we have $|v|^2\ge c/(1+\tau)$. Therefore
+\[
+        \int_{L_0}^\infty\frac{(\mu-s)^2}{1+\tau}\,\dd\tau
+                     \le C
+\]
+by the $\dot z$ term in \eqref{eq:energy}. Meanwhile
+$|a|^2\le\ell(0)/\sigma_2^2\le C$. Integrating the first
+identity of \eqref{eq:balance} against $(1+\tau)^{-1}$
+on $[L_0,L]$, integration by parts bounds the derivative
+contribution by a constant. Cauchy--Schwarz bounds the
+remaining contribution by $C\sqrt{\log(1+L)}$. Since $\ell$
+is nonincreasing this gives $\ell(L)=O(1/\sqrt{\log L})$,
+uniformly as claimed.
+\end{proof}
+
+\paragraph{Checking the constants.}
+The bounds
+\[
+          0.605<c_1<0.607,\qquad 0.761<c_2<0.766
+\]
+give $g>0.365$ and $c_1^2c_2^2g/5>0.0154$, whereas
+$q_2^2/4<0.0143$. For reproducibility we give an integer
+procedure for the two Gaussian integrals, implemented in
+\texttt{verification/check.py}. Evaluate
+$\E\operatorname{sech}^2(tN)$ as a ratio of positive
+half-line integrals with common density factor $e^{-x^2/2}$.
+On $[0,8]$ take right and left sums of mesh $1/4096$
+for both decreasing integrands and bound both tails by
+$e^{-32}/8$. Use $t=1$ for $c_1$, then $t=0.626,0.630$ to
+bracket $c_2$ by monotonicity. To enclose $e^{-x}$ for
+$0\le x\le32$, start with $1-x/2^{32}$ and
+$(1+x/2^{32})^{-1}$ and square both bounds $32$ times,
+rounding out to multiples of $2^{-144}$ throughout. Use
+$\operatorname{sech}^2(y)=4h/(1+h)^2$ at $h=e^{-2y}$.
+The resulting bounds lie within the displayed intervals.

@@ -1,0 +1,186 @@
+\section{From signs to the gradient trajectory}\label{sec:saturation}
+
+Approximation in distribution of the overlap vectors is
+insufficient to prove saturation. Even one nearly zero score
+could have a large derivative in a later update. We need a
+lower bound for each of the actual, adaptively chosen scores.
+
+\begin{lemma}[Margins for the first simultaneous step]\label{lem:margins}
+With probability tending to one,
+\[
+   |(Q_l\hatt b_{l-1}(x))_i|\ge m^{-30(H+1)}
+\]
+for every layer, row and input in the list.
+\end{lemma}
+\begin{proof}
+First consider $l<H$. Conditional on the hidden matrices,
+the $i$th row of $G_l$ is a linear map of the initial standard
+Gaussian $a$. We show that all these maps have row covariance
+bounded below by $cI/2$ with high probability over the hidden
+matrices. For each sample index $u$ let $D_{l,u}$ be the
+$m\times m$ map from $a$ to column $u$ of $G_l$. Then
+\[
+ D_{H,u}=I,\qquad
+ D_{l,u}=V_{l+1}^\top M_{l+1,u} D_{l+1,u},
+\]
+where $M_{l,u}$ is the diagonal mask on that input. The
+operator norms are bounded by constants with high probability
+by the Gaussian matrix norm bound and fixed depth.
+The conditional covariance at row $i$ has entries
+$(D_{l,u}D_{l,v}^\top)_{ii}$. They agree with $(B_l)_{uv}$
+to $\cO(m^{-1/2})$ simultaneously. To prove this, work down
+from $B_H=\1\1^\top$. Condition on the forward data and upper
+matrices. By \eqref{eq:proj}, $V_{l+1}e_i$ has a mean of norm
+$\cO(m^{-1/2})$ and isotropic variance $(1-(P_l)_{ii})/m$,
+where $(P_l)_{ii}=\cO(m^{-1})$. The desired entry is its
+quadratic form against
+\[
+ M_{l+1,u}D_{l+1,u}D_{l+1,v}^\top M_{l+1,v}.
+\]
+The Gaussian quadratic-form tail bound, applied to the symmetric
+part, gives its normalized trace to error $\cO(m^{-1/2})$
+after a union bound. The trace is the average of the product
+of the two masks times the diagonal covariances one layer up.
+Use the induction hypothesis and forward concentration from
+Lemma~\ref{lem:shift} to obtain $(B_l)_{uv}$. This gives the
+claimed least eigenvalue by \eqref{eq:basic}.
+
+Fix a row, layer and input. For each $u$ one may choose a
+unit direction in readout space in which only entry $u$ in the
+row of $G_l$ changes and its slope is at least $\sqrt{c/2}$.
+Use a normalized minimum-norm preimage of the corresponding
+coordinate vector. Fix the orthogonal component of $a$.
+Along the remaining scalar standard normal, all entries of
+all $Q_j$ are linear or affine. At layer one the signs on
+this input subdivide the line into at most $m+1$ intervals,
+ignoring isolated endpoints of probability zero. On each
+interval $\hatt b_1(x)$ is constant, so each later layer
+subdivides each interval into at most $m+1$ more. Identically
+zero scores cause no subdivision. On each resulting interval
+where $|\hatt b_{l-1,u}(x)|\ge1/\sqrt n$, the slope of the
+score in question is at least $\sqrt{c/(2n)}m^{-1}$ in
+absolute value. Here all initial masks exceed $m^{-1}$ with
+high probability by the Gaussian tails. Sum the resulting
+small-interval probabilities over at most $(m+1)^H$ intervals
+and over $u$, using a separate direction for each $u$.
+Every unit argument is covered.
+
+At the top, exclude $\min_i|a_i|<m^{-2}$, an event of
+probability $O(m^{-1})$. Fix $i,u$ and vary only $t=Z_{H,iu}$
+conditional on the lower matrices, other top preactivations,
+the residual part of the top matrix, and $a$. Its conditional
+Gaussian density is bounded by the lower bound on $C_{H-1,m}$
+whenever that bound holds. The varying top matrix row is
+affine in $t$. Its contribution to the lower reverse pass
+is therefore affine in $t$ times either a fixed mask or
+$\phi'(t)$. On any interval with preceding signs fixed, each
+lower score has the form
+\[
+          A+Bt+(C+Dt)\operatorname{sech}^2(t).
+\]
+Unless identically zero, it has at most five distinct roots.
+To see this, multiply by $\cosh^2 t$ and apply Rolle's theorem to the
+resulting sum of linear polynomials times $e^{-2t},1,e^{2t}$.
+Indeed dividing by one exponential and differentiating twice
+removes its term, reducing the bound by two each time.
+All $H_j$ used to form the lower directions are fixed, so
+there are at most $(5m+1)^H$ intervals with $\hatt b_{H-1}$
+constant. On intervals with $|\hatt b_{H-1,u}|\ge1/\sqrt n$
+use the top interval-length estimate of Lemma~\ref{lem:field}
+on $|t|\le\log m$. For a score tolerance $w$ the length on
+each such interval is at most
+$C m^2\sqrt{w\sqrt n\,m^2}$. The Gaussian tail outside the
+box is negligible unconditionally. Taking $w=m^{-30(H+1)}$
+pays for all subdivisions and all unions over sample indices,
+rows, layers and the input list, in both parts of the proof.
+\end{proof}
+
+\subsection{Saturation and persistence}
+
+Write $A=a/L$ and $\|u\|_m=\|u\|_2/\sqrt m$ for readout and
+feature vectors. Use superscripts for update times. The exact
+updates with $e=Y-F(X)$ are
+\begin{align}
+ \Delta W&=\eta L\E_n e Q_1(X)X^\top,\qquad
+ \Delta V_l=\eta L\E_n e Q_l(X) h_{l-1}(X)^\top/m,\notag\\
+ \Delta A&=\eta\E_n e h_H(X),                            \label{eq:updates}
+\end{align}
+where $Q_l(X)$ is the current reverse column, computed with
+the current $a$ in the same convention as at initialization.
+For clarity, the $Q_l$ in \eqref{eq:hard} are always initial.
+
+On the first step the residual can be replaced by $y$ in the
+hidden preactivation changes at cost at most $\cO(\sqrt m)$.
+Indeed $|F_0|\le\|a^0\|_m/L$, all initial reverse columns have
+bounded $\|\cdot\|_m$ with high probability by the operator norm
+bounds, and the activations are bounded. At layer one the
+principal new term on $x$ is
+\[
+        (\eta L/n)\|X_S x\|_2 Q_1\hatt b_0(x).
+\]
+At any later layer, if the previous updated activations are
+within $e^{-m^2}$ of their predicted signs, the principal
+new term is
+\[
+       \frac{\eta L}{n\sqrt m}
+            \|\hatt r_{l-1}(x)\|_2 Q_l\hatt b_{l-1}(x).
+\]
+The replacement of the preceding activations by signs costs
+at most a polynomial times $e^{-m^2}$. The contribution of
+the initial matrix itself is $\cO(\sqrt m)$ in either case.
+By \eqref{eq:basic}, \eqref{eq:lower} and
+Lemmas~\ref{lem:paths} and~\ref{lem:margins}, every displayed
+principal term has all coordinates of magnitude at least
+$m^4$ for large $d$. Induction therefore proves the sign
+approximation through the entire first step, with every
+preactivation of magnitude greater than $m^3$.
+
+The readout update has linear part $I-\eta\E_n h_H h_H^\top/m$
+of operator norm at most one, even when the features change
+between steps. Hence $\|A^t\|_m\le\|A^0\|_m+\eta t$. For
+$t\le T$, all weights, and the reverse signals entering
+each mask, have at most polynomial norms. This follows by
+downward induction from $a^t=L A^t$, the bounded activations
+and masks, and \eqref{eq:updates} summed over time. While
+the sample margins retain half their magnitude the hidden
+updates are exponentially small by the masks. Since $\phi$
+is Lipschitz, propagating these changes through the fixed
+depth and summing to $T$ changes all preactivations on the
+list by less than one. Thus the margins persist, and all
+hidden activations stay within $e^{-m}$ of the same signs.
+The mean squares of the initial activations converge uniformly
+on the list to the corresponding Gaussian diagonal moments
+by the forward row argument, also valid separately on each
+extra input. Each moment is strictly smaller than one.
+
+\subsection{The readout and test risk}
+
+To bound the prediction at time one, pair the initial readout
+increment in
+\eqref{eq:updates} with the new signs. Equation~\eqref{eq:top}
+gives a bound of $\cO(m^{-1/12})$ everywhere on the list.
+Thereafter the exact update of predictions differs by an
+exponentially small amount from the empirical kernel update
+using $m^{-1}s_H(x)^\top s_H(x')$. By Lemmas~\ref{lem:field}
+and~\ref{lem:paths} this kernel is uniformly within
+$\cO(m^{-b_H})$ of $K$ for some $b_H>0$. On the sample the
+kernel update is a Euclidean contraction in predictions, since
+each Gram is positive semidefinite with trace $n$. Scores
+are $O(1+T)$ by the readout bound and its identical proof
+for kernel features of norm one. Consequently the differences
+in sample scores accumulate at most a polynomial multiple
+of $m^{-b_H}+m^{-1/12}$ in our notation. For each other input
+sum the row updates using the sample bound. This proves uniform
+agreement with \eqref{eq:curve} on the list to any prescribed
+inverse power of $d$ by increasing $P$.
+
+For Theorem~\ref{thm:curve}, append an independent validation
+list of size $\lceil d^{4(D+K_0+3)}\rceil$. In the coupling
+above, each marginal retains its correct law conditional
+on the list. Thus in either marginal the validation points
+are independent of the predictor. Hoeffding's inequality and
+a union bound over $t$ approximate every test risk to
+$d^{-D}/3$ with high probability, using $O((1+T)^2)$ as the
+bound on squared loss on $\|A^0\|_m\le1$. The agreement
+of the two curves on the list gives the remaining third.
+This proves Theorem~\ref{thm:curve}. \qed

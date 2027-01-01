@@ -1,0 +1,103 @@
+\section{The population scalar experiment}\label{sec:scalar}
+
+We show that fitting \eqref{eq:k} using the list values
+$(s_x,e_x)$ can be replaced by fitting it with the population
+law in the criterion. In particular no independent resampling of
+the training data is assumed. Both training and test lists have,
+with probability tending to one, feature means and second moments
+within $O(d^{-0.01})$ of the population ones conditional on $Z$.
+Use Hilbert norm for the means and Hilbert--Schmidt norm for the
+second moments. These estimates imply uniform test risk comparison
+to $o(1)$ through $T$ by the contraction argument in the preceding
+section, now applied directly to the readout updates and the
+quadratic test risks.
+
+\subsection{Empirical signed votes}
+
+For every fixed interval $I$, let $P_I$ be the fraction of a list
+with $s_x\in I$, and $P_I^*=\Pp(R+N\in I)$. We have
+\begin{equation}\label{eq:cells}
+               \E|P_I-P_I^*|\lesssim d^{-0.12}
+\end{equation}
+uniformly in the interval, for either list. To see this, condition
+on one or two distinct list positions with inputs $x,\tilde x$.
+For the training list omit these positions from the training
+average, keeping the denominator. The omitted summands contribute
+at most $2\sqrt{d/n}$ to either vote. For the test list there
+are no omissions.
+
+After factoring out $1/\sqrt n$, the summands in
+the first coordinate are
+$f(x)f(X_i)x^\top X_i/\sqrt d$. Each has uniformly bounded
+third absolute moment and mean $R(x)/\sqrt n$. For a pair,
+before summing, the covariance matrix is the two-dimensional
+identity plus off-diagonal entries
+$f(x)f(\tilde x)x^\top\tilde x/d$, minus the outer product
+of the means. Outside a negligible event, the off-diagonal
+addition has magnitude at most $d^{-0.4}$ and both $R$ values
+have magnitude at most $d^{0.001}$ by sign concentration and
+\eqref{eq:weak}. The matrix is then uniformly nonsingular.
+The univariate or bivariate Berry--Esseen bound for convex
+sets \cite{bentkus} gives cost $O(n^{-1/2})$ on rectangles.
+Replacing the normal covariance by identity, restoring omitted
+means and accounting for the deterministic shifts costs in
+total $O(d^{-1/4})$ by the Gaussian density bound and the
+covariance estimate. Thus the first two moments of $P_I$
+are within $O(d^{-1/4})$ of $P_I^*$ and $(P_I^*)^2$,
+respectively, using the trivial bound on the fraction $1/n$
+of diagonal pairs. This proves \eqref{eq:cells}.
+
+\subsection{Concentration of the feature averages}
+
+First integrate over each $e_x$ for the list means and second
+moments. This costs $O_{\Pp}(1/\sqrt n)$ by conditional
+independence and the unit feature bound. Next partition
+$[-d^{0.001},d^{0.001}]$ into $O(d^{0.041})$ intervals of length
+at most $d^{-0.04}$. Replace each interior $s$ by its interval
+center $t$. Under the coupling using the same $e$,
+\begin{equation}\label{eq:smooth}
+ \E_{Z,e}\|k_Z(s,e)-k_Z(t,e)\|\lesssim
+               (1+w)d^{0.002}|t-s|.
+\end{equation}
+Indeed $\|Z(t)-Z(s)\|_{L^2}\lesssim|t-s|$ by Lipschitz
+continuity of $H_s$, and similarly for $Z'$. The numbers
+$q_s$ are Lipschitz and bounded below by $c d^{-0.001}$.
+Use the density formula for the expectation over $e'$:
+the derivative with respect to a displacement is bounded by
+$C_*/\sqrt{q_s}$ and the derivative with respect to the variance
+by $C_*/q_s$. These bounds give \eqref{eq:smooth}. For tensor
+squares the cost is at most twice as large.
+
+The fixed common $Z$ is independent of the lists. Thus by
+\eqref{eq:weak}, \eqref{eq:smooth} and Markov, averaging the
+rounding costs on either list and in the scalar experiment gives
+$O(d^{-0.01})$ with high probability. The tails are negligible
+by the same sign and normal bounds as for the list values.
+Finally \eqref{eq:cells} summed over all the intervals gives
+total error $O(d^{-0.01})$ with high probability in the masses,
+sufficient for the bounded rounded features. This proves the
+asserted comparison.
+
+\subsection{Why a quadratic approximation criterion suffices}
+
+Conditional on $Z$, write $\mathcal B A=\ip{A}{k_Z(s,e)}$ as a
+contraction to $L^2(s,e)$. Let $\pi_Z$ be the spectral measure
+of $\mathcal B\mathcal B^*$ at the constant function one.
+It is a probability measure on $[0,1]$. For population training,
+the residual at time $T$ is
+$(I-\mathcal B\mathcal B^*)^{T-1}\1$ by \eqref{eq:update}.
+Its squared norm is nonincreasing. The terminal risk and the
+conditional infimum of \eqref{eq:inf} equal, respectively,
+\[
+       \int(1-u)^{2(T-1)}\,\dd\pi_Z(u),\qquad
+       \int(1+Tu)^{-1}\,\dd\pi_Z(u).
+\]
+The second identity follows by minimizing the positive quadratic
+with minimizer $(\mathcal B^*\mathcal B+I/T)^{-1}\mathcal B^*\1$.
+After averaging over $Z$, either integral vanishes exactly when
+the expected mass of $Tu\le C_*$ tends to zero for every
+fixed $C_*$. This follows by splitting there, using $T\to\infty$.
+The terminal population risk is bounded by one, so convergence
+in probability and in mean to zero are equivalent. The two
+previous comparisons prove Theorem~\ref{thm:one} under
+\eqref{eq:weak}.

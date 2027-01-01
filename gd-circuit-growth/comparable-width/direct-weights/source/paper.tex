@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning at equal width by changing two hidden matrices},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Learning at equal width by changing\\ two hidden matrices}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which Boolean rules can be learned by a fully connected network
+with two equally wide tanh layers? We consider a growing width
+that is any fixed sublinear power of input dimension. The number of parameters
+may exceed the sample size by a polynomial factor. Every weight,
+including the readout, starts as an independent Gaussian of fan-in
+variance. Full-batch gradient descent trains the entries at one
+constant rate on squared loss.
+
+For independent fair input bits and no biases, the test prediction
+converges in mean square to the best linear predictor of the
+label. This holds for every sequence of Boolean rules, at every
+diverging elapsed time up to a small positive power of the input
+dimension. Vanishing test mean squared error is therefore
+equivalent to agreement with a signed input bit on all but a
+vanishing fraction of inputs. The same network learns to classify
+majority, with limiting squared error $1-2/\pi$.
+
+In both examples, the hidden matrices acquire label-dependent
+changes whose operator norms grow as the fourth and eighth
+roots of elapsed time, respectively. Linearizing the network
+at initialization incurs a prediction error bounded away from
+zero. We derive a nonlinear gradient flow for a matrix factorization
+with two penalties measuring random variation from the nonlinear
+layers. The proof controls the delay before the flow fits a weak
+linear signal and bounds the accumulated negative curvature.
+It also applies to other smooth bounded odd increasing activations.
+\end{abstract}
+
+\section{The regime and the answer}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and let $Y=f(X)$ for an
+arbitrary deterministic function to $\{-1,1\}$. The function
+may vary with $d$. Write
+\[
+       u=\E XY,\qquad \mu=|u|,\qquad u=\mu e,\qquad |e|=1.
+\]
+Use any deterministic unit $e$ if $\mu=0$. The squared error
+of the best linear predictor $u^\top X$ is $1-\mu^2$.
+We study when an actual network with two hidden layers reaches
+this benchmark and when it can improve on it.
+
+With $\phi=\tanh$ and no biases, train
+\begin{equation}\label{eq:network}
+ F_\theta(x)=a^\top \phi(V\phi(Wx)),\qquad
+ \theta=(W,V,a)\in\R^{m\times d}\times\R^{m\times m}\times\R^m .
+\end{equation}
+All entries at initialization $\theta^0$ are independent with laws
+\[
+       W^0_{ij}\sim N(0,1/d),\qquad V^0_{ij},a^0_i\sim N(0,1/m).
+\]
+Sample $n$ independent labeled inputs once. With $\Emp$ denoting
+their empirical average, use the simultaneous updates
+\[
+ \theta_{t+1}=\theta_t-\eta\nabla_\theta
+    \tfrac12\Emp(F_{\theta_t}(X)-Y)^2,\qquad \theta_0=\theta^0 .
+\]
+All derivatives are in the displayed entries. In particular,
+there are no layer-specific learning rates or width multipliers
+in the forward or backward equations.
+
+Fix $0<b\le1/100$, $\eps>0$ and $\gamma>0$. Let $d\to\infty$ with
+\begin{equation}\label{eq:regime}
+ m=\lceil d^b\rceil,\qquad n\ge d^{1+\eps},\qquad
+ \eta=d^{-\gamma},\qquad R=(\log d)^{1/30},\qquad
+ T=\lfloor R/\eta\rfloor .
+\end{equation}
+These choices give polynomially many steps and a slowly growing
+elapsed time $T\eta$. For example, $n=\lceil d^{1+b/2}\rceil$
+is allowed and the number of weights exceeds $n$ by a factor
+of order $d^{b/2}$. The width is much smaller than $d$.
+We make no claim for widths comparable to $d$ or larger.
+We start with a shorter proof for this window. The full
+result in Theorem~\ref{thm:long} allows a fixed positive
+power of $d$ in elapsed time. Finally Theorem~\ref{thm:wide}
+extends all these conclusions to \emph{every} $0<b<1$,
+including widths arbitrarily close in exponent to $d$.
+It uses a more precise treatment of the random first matrix.
+
+Write $F_t=F_{\theta_t}$ and $\loss_t=\E_X(F_t(X)-Y)^2$ on a
+fresh input given the run. All probabilistic limits below include
+both the initial parameters and the sample. Norms $\|\cdot\|_q$
+of input functions are with respect to a fresh input.
+
+\begin{theorem}[What can be learned]\label{thm:criterion}
+Under \eqref{eq:network}--\eqref{eq:regime},
+\begin{equation}\label{eq:mainlower}
+         \min_{0\le t\le T}\loss_t\ge 1-\mu^2-o_{\Pp}(1).
+\end{equation}
+If $\mu\ge2/3$, then
+\begin{equation}\label{eq:mainupper}
+          \|F_T-u^\top X\|_2=o_{\Pp}(1).
+\end{equation}
+In particular, the following are equivalent for arbitrary
+sequences of signed Boolean rules.
+\begin{enumerate}
+ \item $\loss_T\to0$ in probability.
+ \item $\min_{0\le t\le T}\loss_t\to0$ in probability.
+ \item $\mu\to1$.
+ \item There are indices $i_d$ and signs $\epsilon_d$ with
+ $\Pp(f(X)\ne\epsilon_d X_{i_d})\to0$.
+\end{enumerate}
+\end{theorem}
+
+For majority of any growing odd number of bits, symmetry gives
+$u^\top X=\mu S$, where $S$ is their sum divided by the square
+root of their number. Thus $\mu=\E|S|\to\sqrt{2/\pi}$.
+By \eqref{eq:mainupper} test squared error tends to $1-2/\pi$,
+yet thresholding the prediction gives vanishing classification
+error. Indeed $S$ converges to a standard normal, so there is
+vanishing mass in a shrinking interval about zero.
+Parity of any two or more bits has $\mu=0$ and cannot improve by
+a constant on the zero predictor in squared error, even for
+three-bit parity which is odd.
+
+\paragraph{Polynomial elapsed time.}
+Theorem~\ref{thm:long} extends these conclusions through
+$T=\lfloor d^\delta/\eta\rfloor$ updates for some fixed
+$\delta>0$ and proves \eqref{eq:mainupper} for every target,
+including arbitrarily weak linear signals. It also allows
+any smooth bounded odd strictly increasing activation with
+bounded derivatives of all orders, such as arctan.
+Corollary~\ref{cor:growth} gives the leading excess squared
+error, proportional to $\mu/\sqrt{t\eta}$, and quantifies
+the growth of both hidden layers.
+
+\paragraph{What changes inside the network?}
+A linear test prediction need not arise from linear training
+dynamics. We compare a task to a control with no linear signal,
+using up to the same update exactly the same inputs and initial
+weights. Use superscripts $f$ and $g$ to distinguish the two
+runs. For a vector of input functions $H$ define
+\[
+       [H]=\sup_{|b|\le1}\|b^\top H(X)\|_2 .
+\]
+This measures feature change in the best unit readout direction.
+
+\begin{theorem}[Two layers change with the labels]\label{thm:move}
+Let $\mu\ge2/3$ and use $g(x)=x_1x_2x_3$ for the control.
+There are constants $t_*>0$ and $c>0$ such that, at
+$t=\lfloor t_*/\eta\rfloor$, the following inequalities hold
+with probability tending to one. Write
+$H^j=\phi(W_t^j X)$ for $j=f,g$. Then
+\begin{align*}
+ \min\{\|W_t^f-W_t^g\|_{\op},\|V_t^f-V_t^g\|_{\op}\}&\ge c,\\
+ [H^f-H^g]&\ge c,\\
+ [\phi(V_t^f H^f)-\phi(V_t^g H^f)]&\ge c .
+\end{align*}
+The last line uses the same input to both second layers so it
+isolates their own change. Also, the affine approximation in
+the full parameter vector fails along the actual trajectory in the following sense.
+\[
+ \|F_t^f-F_0-\D F_{\theta^0}[\theta_t^f-\theta^0]\|_2\ge c .
+\]
+Meanwhile the largest Euclidean change of any individual row
+of either hidden matrix tends to zero in probability throughout
+training.
+\end{theorem}
+
+\paragraph{Mechanism.}
+The changes of different rows combine in a few common directions.
+A perturbation of the first matrix can insert a multiple of
+$e^\top X$ into the feature vector, and a perturbation of the
+second can reweight that same direction. Our proof keeps products
+of these changes. We first describe the resulting flow and prove
+its convergence in the required range. We then justify the flow
+by estimating the nonlinear features and their derivatives on
+the input cube. The final comparison uses one training sample
+throughout, even in the overparameterized case.
+
+\input{flow}
+\input{template}
+\input{masks}
+\input{features}
+\input{sample}
+\input{conclusion}
+\input{long}
+\input{hessian}
+\input{longsample}
+\input{rates}
+\input{wide}
+
+\begin{thebibliography}{9}
+\bibitem{gauss}
+R. Vershynin.
+\emph{High-Dimensional Probability}. Cambridge University Press, 2018.
+\bibitem{ds}
+K. Davidson and S. Szarek.
+Local operator theory, random matrices and Banach spaces.
+\emph{Handbook of the Geometry of Banach Spaces}, Vol. 1,
+317--366, 2001.
+\bibitem{tropp}
+J. A. Tropp. User-friendly tail bounds for sums of random matrices.
+\emph{Foundations of Computational Mathematics}, 12, 389--434, 2012.
+\bibitem{janson}
+S. Janson. \emph{Gaussian Hilbert Spaces}.
+Cambridge University Press, 1997.
+\bibitem{blm}
+S. Boucheron, G. Lugosi and P. Massart.
+\emph{Concentration Inequalities}. Oxford University Press, 2013.
+\end{thebibliography}
+\end{document}

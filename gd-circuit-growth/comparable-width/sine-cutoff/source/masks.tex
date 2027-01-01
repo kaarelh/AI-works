@@ -1,0 +1,69 @@
+\section{The random derivative masks at initialization}\label{sec:masks}
+
+For general parameters $\theta=(B,W,V,a)$ write
+\[
+ \Xi(v)=m^{-1/2}\phi(\sqrt m v),\quad
+ Y_2=W u_B,\quad H_2=\Xi(Y_2),\quad
+ Y_3=V H_2,\quad H_3=\Xi(Y_3),\quad
+ G_\theta=a^\top H_3/M .
+\]
+Thus $F=\alpha G_\theta$. Put $D_i(x)=\diag(\phi'(\sqrt m Y_i(x)))$, $i=2,3$. Superscript $0$ on these quantities means evaluation at initialization. We will control masks against a scalar test function $b_0$ drawn from the fixed list $f,\alpha k_j$. This symbol is local to this section. By \eqref{eq:scale} its supremum is at most $A^{0.01}$. Take the centered masks
+\[
+ U_i=D_i^0-m_i I\quad(i=2,3).
+\]
+
+\begin{lemma}\label{lem:masks}
+With probability tending to one all the following hold.
+\begin{enumerate}
+\item The features $H_i^0$ have kernels with diagonal within $A^{-100}$ of $v_i$ and off-diagonal entries $O(A^{-2})$ on both lists. Moreover, with $H_1^0=u$, $W_2^0=W_0$ and $W_3^0=V_0$,
+\[
+  \|H_i^0-m_i W_i^0 H_{i-1}^0\|_{(2)}\lesssim A^{-3}.
+\]
+\item For all row indices $l,j$ and all $b_0$ in the list,
+\begin{align}
+ \|\E_n b_0 (U_2)_{jj} u\|+\|\E_n b_0 (U_3)_{ll} H_2^0\|
+    +\|\E_n b_0 (U_3)_{ll} (D_2^0)_{jj} u\|
+       &\le A^{-1.90}.\label{eq:individual}
+\end{align}
+\item There is an operator bound, uniform over $\|T_0\|_\fro\le1$,
+\begin{equation}\label{eq:op}
+ \left\|\E_n b_0 U_3 V_0 D_2^0 T_0 u\right\|
+                 \le A^{-1.80}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Given the preceding layer's features, each row of $\sqrt m\,Y_i^0$ on the lists is an independent centered Gaussian with the preceding kernel as covariance. For $\phi$ the resulting output covariance at distinct points is $O(A^{-2})$ by Gaussian interpolation in the cross covariance. For $\phi(t)-m_i t$, the means vanish, the first derivatives have means $O(A^{-100})$ or smaller at the nearly correct variances, and the second derivatives are odd. Hence the covariance is $O(A^{-6})$. Here differentiating once in covariance differentiates each factor once, by Gaussian integration by parts. For the diagonal use smoothness of the corresponding moments in the variance. The needed empirical kernel estimates follow from averaging $m$ rows. For example the error is at most $A^{-150}$ simultaneously on all pairs with high probability by taking a sufficiently high fixed even moment of each centered average. Each summand has bounded moments of all fixed orders and the list lengths are polynomial in $d$. Starting from the $A^{-200}$ error in Lemma~\ref{lem:geom}, this proves the first assertion, including the norm statement by the diagonal split in \eqref{eq:direction}.
+
+For each term of \eqref{eq:individual} condition on all layers below the mask being centered. The remaining row depends on one standard Gaussian vector $g_0$ through $g_0^\top H_{i-1}^0$. Its centered mask has two-point second moment $O(A^{-4})$ off the diagonal: use the negligible mean discrepancy and evenness, then two derivatives in covariance. Squaring the norm of the average in \eqref{eq:individual} and integrating over $g_0$ gives at most $C A^{0.02}(A^{-6}+1/n)$ since the feature vector in the average contributes another $O(A^{-2})$ off the diagonal. The possible extra factor $(D_2^0)_{jj}$ is fixed and bounded. The norm of the average is also $O(A^{-2+0.01})$-Lipschitz in $g_0$. Indeed its derivative in unit directions paired with any unit test vector is bounded by $C A^{0.01}$ times the product of the two directional second norms from \eqref{eq:direction}. Gaussian concentration and a union bound now give \eqref{eq:individual}.
+
+The last assertion requires more than entrywise concentration. Condition on $W_0$ and the first features, satisfying the preceding kernel estimates for $H_2^0,u$. Let $g_0^\top/\sqrt m$ be row $l$ of $V_0$. A row of the linear map in \eqref{eq:op} is the functional
+\[
+ \mathcal X_l(T_0)=m^{-1/2}\E_n b_0
+    \big(\phi'(g_0^\top H_2^0)-m_3\big)\,g_0^\top D_2^0 T_0 u .
+\]
+These rows are conditionally independent. We show
+\begin{equation}\label{eq:rowvar}
+ \sup_{\|T_0\|_\fro\le1} m\E_{g_0}\mathcal X_l(T_0)^2\lesssim A^{-4+0.02}.
+\end{equation}
+The row is centered by global negation of $g_0$. Use the Gaussian Poincar\'e inequality on $\sqrt m\,\mathcal X_l(T_0)$, which bounds its variance by the expected squared length of the gradient. Differentiating the last linear factor gives the vector with entries
+\[
+ (T_0)_{j,:}\E_n b_0 (U_3)_{ll}(D_2^0)_{jj} u.
+\]
+Its expected squared norm is $O(A^{-6+0.02})$ by the second moment argument for \eqref{eq:individual}. The derivative falling on the mask gives a vector of norm at most
+\[
+ C A^{0.01}\|H_2^0\|_{(2)}\,
+                 |g_0^\top D_2^0 T_0u|_2 .
+\]
+The expected square of the last factor is at most $|T_0 u|_2^2\lesssim A^{-2}$. This proves \eqref{eq:rowvar}.
+
+As a functional on Frobenius matrices the row has norm at most $2 A^{-1.90}$ except with superpolynomially small probability, by \eqref{eq:individual} for the third term and $\|g_0\|\le 2\sqrt m$. Truncate each row to zero on violation. The independent positive matrices $\mathcal X_l^\top \mathcal X_l$ of these truncated rows are bounded by $4 A^{-3.80}I$, and by \eqref{eq:rowvar} the sum of their expectations has norm $O(A^{-3.98})$. The matrix Chernoff upper tail inequality, in dimension $m^2$, gives norm at most $A^{-3.60}$ for their sum with probability tending to one. Indeed the threshold divided by the individual bound grows as a positive power of $A$, while $\log m=O(\log A)$. No truncation occurs with high probability. Taking square roots proves \eqref{eq:op}.
+\end{proof}
+
+We use these bounds by linearity on the family \eqref{eq:rclass}. For example, with $v=\E_n r_*u$, uniformly for $\|T_0\|_\fro\le1$,
+\begin{equation}\label{eq:Mmix}
+ \big\|\E_n r_* D_3^0 V_0 D_2^0 T_0 u
+                 -M V_0 T_0 v\big\|\le A^{-1.75}.
+\end{equation}
+Subtract the mean mask at layer three first. For the rest use \eqref{eq:individual} at layer two, summing the squared bounds with the squared row norms of $T_0$. The estimate \eqref{eq:op} handles the dependence of the third mask on the very matrix multiplied after it.

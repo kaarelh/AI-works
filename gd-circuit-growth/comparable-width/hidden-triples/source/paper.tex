@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Why learning a hidden vote can require two trainable layers},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\Ext}{\mathsf E}
+\newcommand{\ipX}[2]{\langle #1,#2\rangle}
+\newcommand{\vot}{u}
+\newcommand{\ddx}{\mathrm d}
+\newcommand{\lap}{\mathcal D}
+\newcommand{\sgate}{\mathfrak s}
+\newcommand{\Kc}{\mathcal K}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\xhat}{\widehat}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\TTT}{\mathsf T}
+\newcommand{\SE}{\mathcal E}
+\title{Why learning a hidden vote can require\\two trainable layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Boolean rule takes the majority of a growing number of disjoint
+three-bit parities on unknown input coordinates. A fully connected
+tanh network can learn the numerical labels on fresh examples by
+gradient descent on squared loss. It has three equally wide hidden
+layers, independent Gaussian fan-in initialization and a single
+learning rate. Freezing either of the last two hidden matrices
+at initialization, while training everything else, leaves test
+error at least that of predicting zero up to a vanishing term.
+
+We characterize a larger family in which the final Boolean rule
+is unknown. Learning in a specified window is equivalent to
+approximation by odd polynomials of degree sublogarithmic in
+the number of gates, in one variable given by the sum of the
+oriented parities. A majority of three group majorities fails.
+The proof computes how reusing the same random weights in both
+directions changes the learned vote. The theorem uses sparse gates,
+a small output multiplier, a large step and large polynomial
+resource bounds.
+\end{abstract}
+
+\section{Two hidden layers with distinct roles}
+
+A learner sees independent uniform signs $X\in\{-1,1\}^d$
+and a single label $f(X)\in\{-1,1\}$. Somewhere among the
+coordinates are $r$ disjoint triples. Multiply the signs in
+each triple and apply an unknown Boolean function to the $r$
+products. No gate or intermediate value is provided.
+
+Let $I$ be the union of the triples. Write $x_g=\prod_{i\in g}x_i$
+for a triple $g$, and $x_{\hat i}$ for the product on the two
+partners of $i\in I$. Supposing the correlations with the
+individual products have equal magnitude, we orient one bit
+per triple so that
+\begin{equation}\label{eq:label}
+ \E f(X)X_g=\frac{\mu}{\sqrt r}\quad\text{for every }g,\qquad
+ u(x)=\frac1{\sqrt r}\sum_g x_g,\qquad
+ \mu=\E f(X)u(X)\ge c_*>0 .
+\end{equation}
+Orientation is an analytical convention allowed by initialization
+symmetry. We need neither oddness nor permutation symmetry of $f$.
+Take $r\to\infty$, $d\ge r^{32}$. The large separation
+simplifies estimates of contributions from irrelevant coordinates.
+
+\paragraph{Network and training.}
+Use $\phi=\tanh$ and either $\psi=\tanh$ or
+$\psi=(2/\pi)\arctan$. Define
+\begin{equation}\label{eq:model}
+ F(x)=\frac{a^\top\psi(U\phi(V\phi(Wx)))}{L\sqrt m}.
+\end{equation}
+All hidden widths equal $m$. The entries are independently Gaussian
+with mean zero and variance $1/d$ for $W$ and $1/m$ for $V,U,a$.
+Reuse one sample of $n$ independent examples. Train all the actual
+entries simultaneously on the sample mean of $(f-F)^2/2$ at the
+fixed rate $\eta L^2$, where
+\[
+ \eta=1/4,\qquad L=m^{1/200}/\eta,\qquad
+ d^{10000}\le n\le m^{1/10^7}.
+\]
+All sizes grow at most polynomially in $d$ with fixed exponents.
+Equivalently remove $L$ from the output denominator, train with
+labels $Lf$ at rate $\eta$, and rescale predictions back.
+The regime is intentionally far from a small-step linearization.
+
+\begin{theorem}[Which hidden votes are learned?]\label{thm:main}
+Under \eqref{eq:label} the following are equivalent.
+\begin{enumerate}
+\item For some deterministic deadlines $T=r^{o(1)}$ the test
+MSE of $F_T$ tends to zero in probability.
+\item There are odd real polynomials $p_r$ of degree $o(\log r)$
+such that $\E(f(X)-p_r(u(X)))^2\to0$.
+\end{enumerate}
+The criterion is unchanged for the best iterate up to the
+deadline. In contrast, freeze either $V$ or $U$ at initialization
+and train all other arrays by the same rule. For each such run,
+with probability tending to one,
+\[
+     \min_{0\le t\le r^{1/10000}}
+               \E_X(f(X)-F_t(X))^2\ge 1-o(1).
+\]
+For the fully trained network there is also an explicit formula
+for the test curve through $r^{1/10000}$ steps.
+\end{theorem}
+
+In particular the strong learning question refers to values
+on held-out inputs, with the trained network fixed. The theorem
+covers every subpolynomial deadline in $r$ and gives error
+estimates through a small positive power. It does not rule
+out further changes on longer polynomial time scales.
+
+\paragraph{Examples.}
+For odd $r$, $f=\sgn u$ has $\mu\to\sqrt{2/\pi}$ and is learned.
+In fact the sign of the prediction is correct with probability
+$1-o(1)$ after just \emph{three} updates (Corollary~\ref{cor:three}).
+Accurately predicting the values takes longer.
+Approximate the sign in standard Gaussian $L^2$ by odd polynomials,
+pass to the binomial law for each fixed polynomial by the central
+limit theorem and bounded moments, then increase the degree
+arbitrarily slowly. The same works for fixed odd sign functions
+of $u$ with finitely many jumps and positive limiting correlation.
+Consider instead $r=3s$, $s$ odd, and majority of three group
+majorities on $s$ products each. Each gate correlation is half
+its within-group correlation, so \eqref{eq:label} still holds.
+The best squared error of a function of $u$ stays positive.
+Indeed given a total near zero in normalized units, the three
+sums divided by $\sqrt s$ can be near $(1,1,-2)$ or its negative
+with probabilities bounded below. For each feasible total in a
+small central interval choose the first two sums in small intervals
+around the specified values. There are order $s$ choices, each
+joint mass is $\asymp s^{-3/2}$ by Stirling, and the total has
+mass $\asymp s^{-1/2}$. The two configurations have opposite
+labels. The interval has positive limiting mass.
+
+\paragraph{Why the two updates matter.}
+The first update of $V$ learns random thresholds of the individual
+bits. Their coefficients have special dependence within each hidden
+triple. In their kernel a linear term of typical size $r^{-1/2}$
+carries no correlation with the labels. A much smaller term of size
+$r^{-2}$ carries the vote. The next update of $U$ uses that
+term to produce order-one responses. Subsequent readout training
+fits smooth functions of the vote. We prove the two failures
+by analyzing training again under each separate freeze.
+
+A related result for very unequal widths \cite{unequal} uses
+independence of the new forward fields in the wider layer.
+With equal widths the fields include a correlated random linear
+form and a small copy of the vote. Both affect the answer.
+We use the finite-width comparison in \cite{feedback}, stating
+the inputs to that comparison below. The remaining computation
+is specific to these hidden circuits.
+
+\input{reduction}
+\input{cumulants}
+\input{first}
+\input{response}
+\input{curve}
+\input{freeze}
+\begin{thebibliography}{9}
+\bibitem{feedback} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two feature updates in an equal-width Gaussian network}.
+Companion manuscript.
+\bibitem{unequal} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a dense tanh network learns from hidden triples}.
+Companion manuscript.
+\bibitem{bentkus} V. Bentkus. A Lyapunov-type bound in
+$\R^d$. \emph{Theory of Probability and Its Applications}
+49 (2005), 311--323.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,192 @@
+\section{Why a fresh input sees the first features}\label{sec:transfer}
+
+The lower bound on $K(S,S)$ alone says nothing about a new
+input. We prove that for most new inputs there is some training
+example with appreciable overlap, even when the initial label
+correlations are extremely small.
+
+\begin{proposition}\label{prop:test}
+With probability tending to one over the sample,
+\[
+       \Pp_X\{\ell_X<1/n\}\le n^{-1/40}.
+\]
+\end{proposition}
+
+\subsection{A norm for a signed list}
+
+Write $v_i=v(x_i)$, $\chi_A(v)=\prod_{j\in A}v_j$.
+For this calculation use characters on the full $p$-cube,
+also when the last input bit is fixed. Define
+$\widehat z_A=\sum_i z_i\chi_A(v_i)$ for arbitrary signed
+masses $z_i$. Set $b_*=\log n/\log p$ and let $R$ be any
+even integer between $10b_*$ and $10b_*+4$. It is bounded
+because sizes are polynomial. On the inner product event of
+Lemma~\ref{lem:sep},
+\begin{equation}\label{eq:weighted}
+   \|z\|_B^2\asymp \|z\|_2^2+
+      \sum_{\substack{|A|\le R\\ |A|\ {\rm even}}}
+                               p^{-|A|}\widehat z_A^2 .
+\end{equation}
+Indeed each fixed even power $t^j$ has a character expansion,
+whose coefficient at $A$ is the probability that $j$ uniform
+indices have odd multiplicities on exactly $A$. This is at most
+$C_j p^{-|A|}$ and at least $p^{-|A|}$ for $j=|A|$.
+Use the positive even coefficients of $B$, and for the remaining
+tail bound the operator norm by absolute row sums.
+The identity term follows from Lemma~\ref{lem:sep}.
+The same argument holds for every sublist.
+
+Let $x$ be independent and $t_x$ the vector $(v(x)^\top v_i/p)_i$.
+For every fixed even $j\ge2$, with products entrywise, we have
+\begin{equation}\label{eq:powerbound}
+    \left(\E_x\|t_x^j z\|_B^2\right)^{1/2}
+                         \le C_j p^{-j/2}\|z\|_B .
+\end{equation}
+In computing the expectation we can replace $v(x)$ by a full
+uniform sign vector, since a global flip has no effect.
+For the identity term use sign moments. The coefficient of
+$\chi_J(v(x))\chi_J(v_i)$ in $t_x(i)^j$, for $|J|=l$, is at most
+$C_j p^{-(j+l)/2}$ by pairing the additional indices.
+Thus the other terms are bounded by a constant times
+\[
+ \sum_{l\le j,\ l\ {\rm even}}p^{-j-l}
+        \sum_{|J|=l}\sum_{A\ {\rm in}\ \eqref{eq:weighted}}
+             p^{-|A|}\widehat z_{A\triangle J}^2 .
+\]
+For $S'=A\triangle J$, the ratio of weights
+$p^{-|A|}/p^{-|S'|}$ is $p^{-l+2h}$ with $h=|S'\cap J|$,
+and there are at most $C_{R,j}p^{l-h}$ choices for $J$.
+This proves \eqref{eq:powerbound}, since the weighted sum
+through $R+j$ is also bounded by $C_{R,j}\|z\|_B^2$
+by applying the same high-power row bound to each added level.
+
+The estimate holds in every fixed moment with the appropriate
+constant, by cube hypercontractivity for polynomials of degree
+$j$ applied in orthonormal coordinates and the triangle
+inequality in $L^{q/2}$ for $q\ge2$. Consequently, on any
+subspace of dimension at most $p$ fixed before $x$ is drawn,
+with negligible failure, simultaneously for all $z$ in the subspace,
+\begin{equation}\label{eq:sub}
+       \|t_x^j z\|_B\le p^{0.6-j/2}\|z\|_B .
+\end{equation}
+Use the moment estimates on a $B$-orthonormal basis and bound
+operator norm by Frobenius norm. The gain from $j=2$ already
+suffices for a relative error tending to zero.
+
+\subsection{Two accuracies for the first signs}
+
+Take $J_*$ odd in $[b_*/5,b_*/5+2]$ and write $C_*$ for
+the truncation of $C$ at this power. Let $s_*$ be the signs
+in \eqref{eq:first} with only the explicit $C(t(x,y))$
+replaced by $C_*$. Let $s_1$ use only $C'(0)t$.
+Both use the same $Z,g$ as $s$. For a fixed list and $Z$,
+apply \eqref{eq:sub} for even $2\le j<J_*$ on the subspace
+\[
+   z_i=f_i M_Z(x_i)\, w^\top v_i/n,\qquad w\in\R^p .
+\]
+For a fresh $x$ use $w=v(x)/p$. The Gaussian score vector
+in the $B$ norm differs from its linear part by at most
+$O(p^{-0.4})$ times the norm of that part.
+For precision about the tail, the quotient of the discarded
+series by $t^{J_*}$ is bounded by $C|t|^2$. On the small
+inner product event one can bound the tail after division
+by $t$ directly by $\sqrt n\,p^{-2(J_*+1)/5}\|z\|_2$,
+which by itself need not suffice. Instead continue
+\eqref{eq:sub} to an even power above $10b_*$ on the same
+subspace, and use this direct bound only for the remaining
+tail. Summing the intervening terms gives relative error at
+most $O(p^{0.6-(J_*+1)/2})$ from the truncation at $J_*$.
+
+At a training point $x_i$ apply this argument after deleting
+$i$ and conditioning on the remaining points and mask. The
+marginal mask on those points is independent of $x_i$.
+The omitted coordinate costs $O(1/n)$ in the full $B$ norm,
+whereas the full linear norm is at least
+$c(np)^{-1/2} n^{-1/100}$ except with negligible failure,
+by the mask tails, empirical second moment and \eqref{eq:weighted}.
+Thus the same estimates, weakened to $p^{-0.3}$ and
+$n^{-0.08}$, hold for both training and fresh inputs.
+We use $b_*\ge 9900$ for large $d$.
+
+By the angle formula and averaging, with high probability
+over the sample,
+\begin{equation}\label{eq:ptf}
+    \E_{Z,g}\E_x |s_*(x)-s(x)|\le n^{-0.07}
+\end{equation}
+for both the empirical and test laws. We will also use the
+stronger, relative linear estimate. Except on a set of samples
+of vanishing probability, for all but $n^{-2}$ of fresh inputs
+the relative linear estimate holds for all but $n^{-2}$ of
+masks. This follows from the negligible failure bounds before
+applying the angle formula and two applications of Markov's
+inequality. On those good pairs of input and mask the
+conditional probability of a sign difference from $s_1$ is
+$O(p^{-0.3})$.
+
+\subsection{Excluding a large set of missed inputs}
+
+Write $K_*$ for the sign kernel of $s_*$. There are at most
+$\exp(O(p^{J_*+1}))$ distinct polynomial thresholds of this
+degree on the cube. Indeed use the hyperplane arrangement in
+the space of coefficients, adding a small constant to resolve ties.
+Consequently all pairwise products of such thresholds have
+empirical and population means within $n^{-1/4}$ simultaneously
+with high probability, by Hoeffding and $p^{J_*+1}\le n^{0.21}$.
+For each fixed $x$ this applies to $K_*(x,\cdot)^2$ by averaging,
+even though the distribution of the thresholds depends on
+the labels. By \eqref{eq:ptf} and Markov, outside a set of $x$
+of mass at most $n^{-0.035}$,
+\[
+ \left|\E_X K(x,X)^2-\Emp K(x,y)^2\right|\le C n^{-0.035}.
+\]
+Indeed changing the kernel costs at most the sum of the
+two mean sign discrepancies at its arguments.
+
+Suppose now that the missed inputs in Proposition~\ref{prop:test}
+have mass greater than $n^{-1/40}$. Delete these two exceptional
+sets of inputs (for the linear estimate and the squared
+kernel comparison). The remaining set $E$ has mass at least
+$n^{-1/40}/2$, and on it $\E_X K(x,X)^2\le Cn^{-0.035}$.
+We give the details of a leverage argument as in \cite{two}.
+There is a subset $D_0\subset E$ of at least half its size and
+an invertible linear change $u_x$ of $v(x)$ such that
+\begin{equation}\label{eq:lev}
+ \|u_x\|\le p^{7/4}\quad(x\in D_0),\qquad
+ \tfrac12 I\preceq\E_{D_0} u_xu_x^\top\preceq 2I
+                      \quad\text{on their span}.
+\end{equation}
+Start with $D_0=E$ and $Q_0=2^{-10p^2}I+
+|E|^{-1}\sum_{x\in D_0}v(x)v(x)^\top$.
+Delete points with $v(x)^\top Q_0^{-1}v(x)>p^{7/2}$,
+updating $Q_0$ each time. By the determinant lemma each
+deletion lowers the log determinant by at least $p^{7/2}/|E|$,
+out of a total possible decrease $O(p^3)$. On termination
+take $u_x=Q_0^{-1/2}v(x)$. The unscaled integer sum has
+all positive eigenvalues at least $(p\,2^p)^{-p}$, by
+its trace and the product of the nonzero eigenvalues.
+This proves the bounds including the ridge term.
+
+For each mask the Gaussian vector of the linear score at $x$
+is some matrix $M$ times $u_x$, using standard Gaussian
+coordinates $N$ for $g$. Restrict $M$ to the span in
+\eqref{eq:lev}. On the good mask-input pairs it is nonzero
+and
+\[
+       \E_N s(x)\ip{N}{Mu_x}\ge c\|Mu_x\|
+\]
+by the relative estimate and Cauchy--Schwarz, since a linear
+sign itself gives $\sqrt{2/\pi}\|Mu_x\|$. By averaging,
+at least half the masks have bad fraction at most $2n^{-2}$
+on $D_0$. For each of these normalize $M$ to have Frobenius
+norm one by positive scaling. Then
+$\E_{D_0}\|Mu_x\|\ge p^{-7/4}/2$ by \eqref{eq:lev},
+and bad pairs cost at most $C p^{7/4} n^{-2}$.
+Cauchy--Schwarz using $\E\|M^\top N\|^2=1$ now gives
+$\E_N\|\E_{D_0}u_xs(x)\|^2\ge c p^{-7/2}$.
+Averaging the masks and using
+$\E_{x,y\in D_0}\ip{u_x}{u_y}^2\le4p$, we obtain
+\[
+       \E_{x,y\in D_0} K(x,y)^2\ge c p^{-8}.
+\]
+This contradicts the upper bound $C n^{-0.035+1/40}$
+by the size of $n$, proving Proposition~\ref{prop:test}.

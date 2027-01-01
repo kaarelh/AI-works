@@ -1,0 +1,108 @@
+\section{The last sign and a Gaussian interpolation}\label{sec:scores}
+
+Let $r_x=r(b(x))$, and put $D_x=a_*^\top r_x$ for $a_*=y/\sqrt n$.
+By \eqref{eq:reduce} and \eqref{eq:w}, the centered Gaussian
+vector $D$ has covariance within $O(d^{-0.048})$ entrywise
+of $w^2\bK$. Also, with high probability uniformly on both lists,
+\begin{equation}\label{eq:gram}
+ n^{-1}r_x^\top r_{\tilde x}=v\bK(x,\tilde x)+O(d^{-0.05}),
+ \quad\max_{x,i}|r_{x,i}|\lesssim\log d,\quad
+ \max_x |D_x|\le d^{0.001}.
+\end{equation}
+For the mean of the first estimate apply \eqref{eq:reduce}
+to a vector of independent uniform signs divided by $\sqrt n$
+and average them. The lower bound on $C$ ensures applicability,
+and $\tr C/n=v$. For concentration, $r_x\pm r_{\tilde x}$
+are Gaussian with covariance dominated by a constant times $C$
+by \eqref{eq:known}. The Euclidean norm divided by $\sqrt n$
+has Gaussian Lipschitz constant $O(1/\sqrt d)$, so its square
+concentrates about the expected square to the accuracy required,
+even after a union bound. For the last two estimates use the
+scalar Gaussian tails.
+
+Conditional on $r$, the centered part of the argument in
+\eqref{eq:finite} is a sum of $m'_i-\nu$ with coefficients
+$y_i r_{x,i}/\sqrt n$. For any two inputs its covariance agrees
+with $\lambda^2 v\bK$ to $O(d^{-0.05})$ by \eqref{eq:kernel}
+and \eqref{eq:gram}. The second norm of each gradient in Gaussian
+coordinates is bounded by the even derivative kernel as before.
+The Hessian norm is at most $d^{-0.23}$. We may therefore compute
+the Gram of \eqref{eq:finite} by replacing the centered arguments
+with normals of covariance $\lambda^2 v\bK$, at an entrywise
+cost $O(d^{-0.01})$. Indeed replace each sign, with shift $\nu D_x$,
+by a smooth interpolation in an interval of radius $d^{-0.01}$
+with derivatives through order two bounded by $C_*d^{0.02}$.
+The true mass of each interval is $O(d^{-0.01})$ by a similar
+smooth majorant, \eqref{eq:stein}, Gaussian comparison and
+bounded marginal normal density. This also proves the product
+comparison uniformly in the shifts.
+
+For $s$ and scalar $D$ define
+\[
+   k(s,D)(Z')=\E_{e'}\sgn\left[
+         \nu D+\lambda\sqrt v\big(Z'(s)+\sqrt{q_s}e'\big)\right].
+\]
+For distinct list inputs, the new Gram entries are exactly the
+inner products of $k(s_x,D_x)$ and $k(s_{\tilde x},D_{\tilde x})$,
+using independent $e'$ at different points. On the diagonal the
+difference is bounded by one. We may use these features in
+\eqref{eq:update} to compute the test-list risks through $T$,
+to uniform error $o(1)$ with high probability. To verify this,
+for the sample Gram and for the test-by-sample matrix, the
+operator errors after division by $n$ are $O(d^{-0.01}+1/n)$
+by the row and column bounds. Sample residuals have RMS at most
+one by contraction. The difference of sample residuals thus has
+RMS at most the operator error times $T$. Summing the resulting
+updates on the test list costs at most a constant times
+$T^2$ times the operator error in RMS. Taking squares costs
+at most a further factor $O(T)$.
+
+\subsection{Replacing the scores on a whole list}
+
+The covariance estimate for $D$ is entrywise. At this sample
+size it need not give a useful coupling of all individual entries.
+We compare risk statistics directly. Replace $D$ by
+\begin{equation}\label{eq:latent}
+             D'_x=w\big(Z(s_x)+\sqrt{q_{s_x}}e_x\big)
+\end{equation}
+with independent normals $e_x$ for the list entries. The resulting
+features are \eqref{eq:k}. To justify this for either terminal
+risk or minimum risk, write $R_t(D)$ for test-list risk using
+$k(s_x,D_x)$. Apply $u\mapsto u/(1+u)$ to each nonnegative
+risk. For the minimum take a smooth minimum of these transformed
+values using
+\[
+      -\delta\log\Big(\sum_{t=0}^T\exp(-u_t/\delta)\Big),
+                       \qquad\delta=d^{-0.001}.
+\]
+Its error is at most $\delta\log(T+1)$. The sum of the absolute
+gradient entries is one and the sum for its Hessian is at most
+$2/\delta$. For a terminal risk use just its transformed value.
+
+For all list $s$ we have $q_s\ge c/(1+|s|)$, by integrating
+\eqref{eq:h} on $|g|\le1/(1+|s|)$. Thus the first two $D$
+derivatives of each feature have norms at most $M_0=d^{0.002}$
+for large $d$, uniformly over $D$, by the normal density formula.
+Write the readout iteration as $A\mapsto(I-Q)A+b$ with
+$Q=\E_n k\otimes k$ and $b=\E_n k$. For either $Q$ or $b$ the
+sum of norms of first derivatives over all scores is $O(M_0)$
+and for second derivatives it is $O(M_0^2)$, since each summand
+depends on just one score. The same holds on the test list.
+By differentiating the iteration and using $\|A_t\|\le T$
+and $\|I-Q\|\le1$, the analogous sums for $A_t$ are
+$O(T^2 M_0)$ and $O(T^3 M_0^2)$. The quadratic test risk
+$1-2\ip{A_t}{b_{\rm test}}+\ip{A_t}{Q_{\rm test}A_t}$
+has corresponding sums $O(T^3M_0)$ and $O(T^4 M_0^2)$.
+Consequently the sum of absolute Hessian entries of the smooth
+statistic is at most $C_* T^6 M_0^2/\delta$ by the chain rule.
+
+Gaussian interpolation between the two score vectors now costs
+$O(d^{-0.048}T^6 M_0^2/\delta)=o(1)$ in expectation. Here one
+uses the supremum of the \emph{sum} of absolute Hessian entries
+inside the interpolation integral. All quantities are conditional
+on the lists. Since the transformed statistics are bounded,
+the exceptional events of vanishing probability do not matter.
+A nonnegative random variable tends to zero in probability if
+and only if the expectation of its transform tends to zero.
+Thus the replacement preserves exactly the two questions about
+vanishing risk.

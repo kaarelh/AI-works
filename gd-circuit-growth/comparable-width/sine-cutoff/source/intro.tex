@@ -1,0 +1,54 @@
+\section{A learning criterion at equal widths}
+
+An unknown target $f=f_d$ maps $d$ independent fair signs to a single sign. We ask when a deep Gaussian network can fit the numerical labels on fresh inputs. We use a scaling in which each hidden layer already has substantial variation across neurons and two different hidden weight matrices have to change to achieve strong learning on a specified Fourier level.
+
+\paragraph{Model.}
+Take one sample of $n$ independent inputs $X$ uniform on $\{-1,1\}^d$, with labels $f(X)$. Append one constant, writing $x^+=(x,1)$. With $\phi=\tanh$, use the network
+\begin{equation}\label{eq:model}
+ F_\theta(x)=\frac{\alpha}{\sqrt m\,M}\,
+ a^\top\phi\left(V\phi\left(W\sin(\omega Bx^+)\right)\right).
+\end{equation}
+The three hidden layers have equal width $m$. The entries of $B,W,V,a$ are independent centered Gaussians initially. The variance is $1/(d+1)$ in $B$ and $1/m$ in each other array. All displayed entries are trained by simultaneous gradient descent at the same learning rate $\eta$, on the mean of $(F-f)^2/2$ over the reused sample. Neither $\omega$ nor $\alpha/M$ is trained.
+
+Here is one sufficient choice of scales. Fix an odd positive integer $k$, the cutoff, and write
+\[
+ r=10000(k+1),\qquad A=d^r,\qquad
+ \omega=\sqrt{2\log A},\qquad \tau=\omega^2/(d+1).
+\]
+For odd $j$ put
+\[
+ \lambda_j=A^{-2}\cosh(\tau)^{d+1}\tanh(\tau)^j,\qquad
+ \sigma_j=\sqrt{\lambda_j},\qquad D=1/\sigma_k .
+\]
+With $N$ a standard normal define
+\[
+ v_1=\E\sin^2(\omega N),\qquad
+ m_i=\E\phi'(\sqrt{v_{i-1}}N),\quad v_i=\E\phi(\sqrt{v_{i-1}}N)^2
+ \quad(i=2,3),\qquad M=m_2m_3 .
+\]
+The numbers $M,v_i$ are bounded above and below by positive constants. Finally set, for sufficiently large $d$,
+\begin{equation}\label{eq:budget}
+ L=\log\log d,\qquad H=\sqrt{\log L},\qquad
+ \alpha=D/L,\quad h=(mn)^{-20},\quad \eta=h/\alpha,\quad
+ T=\lfloor DH/h\rfloor.
+\end{equation}
+Both $m,n$ are polynomially bounded in $d$ and at least $A^{2000}$. Either can be much larger than the other. These deliberately large exponents give an existence result. The sine frequency is proportional to $\sqrt{\log d}$, but this growth and the scaling of the readout are important.
+
+\paragraph{Result.}
+Write $f_{\le j}$ for the orthogonal projection onto products $\chi_S(x)=\prod_{i\in S}x_i$ with $|S|\le j$, and $f_{\le-1}=0$. A prediction norm $\|\cdot\|_{L^2}$ refers to fresh inputs with the training run fixed. All limits for learned functions are in probability over the sample and initialization.
+
+\begin{theorem}\label{thm:main}
+For every sequence of targets,
+\[
+  \|F_T-f_{\le k}\|_{L^2}\longrightarrow 0,\qquad
+  \max_{0\le t\le T}\|(F_t)_{>k}\|_{L^2}\longrightarrow 0 .
+\]
+Suppose $f=f_{\le k}-f_{\le k-2}$. In each experiment freezing just one of $W,V,a$ at initialization and training all remaining arrays, or training the initial linearization in all entries, the minimum test MSE through $T$ is at least $1-o(1)$ with probability tending to one.
+\end{theorem}
+
+It follows that vanishing test MSE is possible for some fixed cutoff exactly when $f$ agrees, except on probability tending to zero, with a function of a bounded number of input bits. Indeed a vanishing tail above fixed $k$ implies approximation by a Boolean function of degree at most $k$ by the Kindler--Safra theorem, and that function depends on at most $k2^{k-1}$ bits by Nisan--Szegedy. The converse follows by taking $k$ at least the number of bits. If each fixed tolerance can use its own cutoff, the test is approximation in mean square by bounded-degree polynomials to each such tolerance.
+
+\paragraph{How the proof works.}
+The sine activation has a kernel whose correlations on typical distinct inputs are extremely small. The component on the relevant Fourier levels is also small but remains polynomially visible. We keep just one direction in the first hidden space for each pair of levels, selected by the target for analysis. On these directions two trainable matrices and the readout follow a trilinear gradient flow. Matrix balance gives a quantitative lower bound on the speed when the product grows, and yields the separation from the three frozen runs.
+
+The main issue is justifying this reduction. The derivatives of both tanh layers fluctuate by order one. We bound their combined effect, including reuse of the random upper matrix in the reverse pass. A Gaussian Poincar\'e estimate controls an operator built from both derivative masks. We use this to prove stability of gradient descent for a polynomially long trajectory. Gaussian concentration in the initial parameters then keeps the changes spread across neurons. The argument describes collective learning even though the first hidden dictionary itself stays close to its initial value.

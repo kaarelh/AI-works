@@ -1,0 +1,157 @@
+\subsection{Preserving the curvature estimate on the sample}
+
+We use two uniform bounds with high probability. We always
+condition on initialization first, so the grid states are
+independent of the sample. Fix constants
+\[
+        0<\chi<\min(\eps/20,1/100),\qquad 0<\lambda<\chi/8 .
+\]
+We will choose $\chi$ sufficiently small in terms of the
+earlier error exponents, and then $\delta$ small in terms
+of all of these constants. For all times, simultaneously
+at the grid states $\theta_*=\sh(t\eta)$,
+\begin{align}
+ \|\nabla^2 L_n(\theta_*)-\nabla^2 L(\theta_*)\|
+         &\le d^{-\eps/8},                              \label{eq:hessemp}\\
+ \sup_{\substack{I\subseteq[n]\\ |I|\le n d^{-\chi}}}
+      \left\|\Emp\one_I A A^\top\right\|
+         &\le\mathcal P d^{-\chi/2}
+                \qquad(A=X,H_*,J_*).                  \label{eq:subset}
+\end{align}
+Here $\one_I$ keeps indices in $I$ without changing the
+denominator $n$.
+
+To see \eqref{eq:hessemp}, let $K_x$ denote the single-input
+loss Hessian and write $D_\Delta(x)$ for the nonnegative
+quadratic form
+\[
+   |\Delta|^2+|\Delta W x|^2+|\Delta V H_*(x)|^2+
+                                      |\Delta a^\top J_*(x)|^2 .
+\]
+The derivative estimates of Section~\ref{sec:sample} give
+\[
+       -C D^3(1+|r_*|)D_\Delta(x)\le
+         \Delta^\top K_x\Delta
+          \le C D^3(1+|r_*|)D_\Delta(x) .
+\]
+Denote the matrix on the right by $M_x$. Its operator norm
+is at most $C D^3 d(1+|r_*|)$, and the norm of its expectation
+is at most a fixed polynomial in $D$ by \eqref{eq:scalar}.
+Also $K_x^2\preceq\|M_x\|M_x$ by conjugation with $M_x^{-1/2}$.
+Discard $|r_*|>d^\lambda$, at negligible cost in expected
+norm and with high probability in empirical norm by Markov,
+using arbitrary fixed moments in \eqref{eq:scalar}. Here
+and below $\delta$ is small enough that $D^{5/2}\le
+C d^{\lambda/2}$. The truncated summand has norm at most
+$C D^3 d^{1+\lambda}$ and the centered second moment satisfies
+$\|\E(K_x-\E K_x)^2\|\le\mathcal P d^{1+\lambda}$,
+using the preceding matrix inequality for the truncated
+variables. Matrix Bernstein \cite{tropp}, with dimension
+$O(dm)$, gives \eqref{eq:hessemp} with failure smaller
+than any inverse power, using a threshold half as large
+before restoring the tails. Indeed the exponential rate is
+at least $c n d^{-1-\lambda-\eps/4}/\mathcal P$. All union
+bounds over the grid are polynomial.
+
+For $X$ in \eqref{eq:subset}, use a $1/4$-net as before.
+At a fixed unit vector and a fixed subset of size $j$,
+the sum of $j$ squared projections exceeds $n d^{-\chi/2}/2$
+with probability at most $\exp(-c n d^{-\chi/2}+Cj)$
+by the sign exponential moment. There are at most
+$\exp(Cn d^{-\chi}\log d)$ eligible subsets, giving the
+claim. For $H_*,J_*$ the empirical fourth moments of all
+unit projections are bounded by $\mathcal P$. Indeed the
+population moments satisfy \eqref{eq:scalar}, and the empirical
+fourth-order moment tensor concentrates in Frobenius norm
+by the Hilbert-vector moment estimate in Section~\ref{sec:sample}
+at scale $O_q(m^2/\sqrt n)$, since the entries of the features
+are bounded by one. Use Cauchy--Schwarz on $I$.
+
+\paragraph{A local lower bound.}
+We claim that on the preceding events, for $|\Delta|\le d^{-2\chi}$,
+\begin{align}
+ \ip{\Delta}{\nabla L_n(\theta_*+\Delta)-\nabla L_n(\theta_*)}
+ \ge \Delta^\top\nabla^2L_n(\theta_*)\Delta
+                               -\mathcal P d^{-\chi/4}|\Delta|^2 .
+                                                        \label{eq:sidelocal}
+\end{align}
+We can first discard sample residuals larger than $d^\lambda$.
+Indeed
+$\Emp (1+|r_*|)\one_{|r_*|>d^\lambda}\le d^{-10}$ uniformly,
+by Markov and fixed high moments. Contributions from such
+inputs in the argument below are bounded by
+$\mathcal P d^{-9}|\Delta|^2$ using $D_\Delta(x)\le C d|\Delta|^2$.
+
+At a point $x$ put $b_x=D_\Delta(x)^{1/2}$. Along the segment
+from $\theta_*$ to $\theta_*+\Delta$ the first and second
+derivatives of the output in direction $\Delta$ are bounded
+respectively by $\mathcal P b_x$ and $\mathcal P b_x^2$.
+Indeed the first feature changes in length by at most
+$|\Delta W x|$ and the second by at most
+$|\Delta V H_*|+C\sqrt D|\Delta W x|$ up to fixed factors.
+Apply the derivative formulas as in Section~\ref{sec:sample}.
+The third derivative is also bounded by $\mathcal P b_x^3$
+by the product rule, since each differentiated weight contributes
+at most $|\Delta|$ in operator norm and all entrywise
+derivatives of tanh through this order are bounded.
+
+Now $\Emp b_x^2\le\mathcal P|\Delta|^2$ by \eqref{eq:covemp}.
+Consequently at most $n d^{-\chi}$ indices have
+$b_x>d^\chi|\Delta|$ for sufficiently small $\delta$.
+On the other indices $b_x\le d^{-\chi}$.
+Expand the gradient difference in \eqref{eq:sidelocal}
+as in \eqref{eq:local}. On these latter indices the difference
+from the base Hessian quadratic form is at most
+$\mathcal P(1+|r_*|) b_x^3$ by Taylor's formula, hence
+the average is bounded as required. On the exceptional
+indices the gradient difference paired with $\Delta$ and
+the Hessian form are each bounded by
+$\mathcal P(1+|r_*|) b_x^2$ using the first two derivatives.
+Use \eqref{eq:subset} and $\lambda<\chi/8$ to conclude.
+This argument avoids any bound on uniform empirical third
+moments of arbitrary raw projections.
+
+\begin{proof}[Proof of Theorem~\ref{thm:long}]
+Apply the trajectory comparison again. For the distance
+$b_t=|\theta_t-\sh(t\eta)|$, use \eqref{eq:sidelocal},
+\eqref{eq:hessemp} and Lemma~\ref{lem:curv} in the cross
+term when squaring the distance between two empirical
+gradient steps. Use \eqref{eq:local} for the term quadratic
+in the step. Taking square roots and including the error
+of the reference update using \eqref{eq:grademp},
+\eqref{eq:grad} and Euler truncation gives, while
+$b_t\le d^{-2\chi}$,
+\[
+ b_{t+1}\le
+ \left(1+C\eta(|r(t\eta)|^2+|w_+(t\eta)|^2)
+              +\eta\mathcal P d^{-\chi/4}\right)b_t
+                        +\eta\mathcal P d^{-c_0}
+\]
+with $c_0>0$ independent of $\chi,\delta$. Here take $\chi$
+small enough that $4\chi<c_0$ and that $\chi/4$ is smaller
+than $\gamma$ and the exponent of the controlled error
+in Lemma~\ref{lem:curv}. The exponent $c_0$ uses only the
+earlier gradient comparison exponents, $\eps/4$ and $\gamma$.
+
+The Riemann sum of $\eta(|r|^2+|w_+|^2)$ is bounded by
+$C\log(2+R)+O(R\eta\mathcal P)$ by Lemma~\ref{lem:log}
+and the polynomial differential equations. Taking $\delta$
+sufficiently small makes $R\mathcal P(d^{-\chi/4}+\eta)=o(1)$.
+Thus the amplification over the whole trajectory is at most
+$(2+R)^C$ with fixed $C$. Further reducing $\delta$ makes
+the total propagated error at most $d^{-3\chi}$, proving
+the bound inductively. The rest of the proof of
+Proposition~\ref{prop:path} transfers since every remaining
+cost is at most $\mathcal P$. Here $\delta<2b\nu_0$ ensures
+$m^{-2\nu_0}R=o(1)$. The network comparisons for a general
+activation use exactly the same bounds with constants depending
+on $\phi$. In particular the scalar Gaussian regressions use
+$q_i=\E\phi(\sqrt{q_{i-1}}N)^2$, the derivative masks are even,
+and bounds of one on $\phi,\phi'$ can be replaced throughout
+by fixed constants. Lemma~\ref{lem:log}, monotonicity of
+$\ell$ and \eqref{eq:track} give the uniform prediction
+conclusion. The equivalences and feature changes follow by
+the same proofs as before. In Theorem~\ref{thm:move} choose
+$t_*$ sufficiently small depending on the fixed signal lower
+bound.
+\end{proof}

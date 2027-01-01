@@ -1,0 +1,151 @@
+\section{The vote inside the first kernel}\label{sec:K}
+
+Write $\chi_i(x)=x_i$, $R(x,y)=\sum_{i\in I}x_i y_i/(3r)$,
+and let $\Pi$ denote projection onto the span of these $3r$
+singletons. Kernels act by integration against uniform probability
+measure. The rank-one kernel $a(x)b(y)$ is denoted by $a\otimes b$.
+Set
+\begin{equation}\label{eq:ab}
+ b=\kappa/3,\qquad
+ a=\frac\kappa{27}\E_N
+              \frac{(\lambda N)^6}{(\lambda^2N^2+\beta^2)^3}>0.
+\end{equation}
+Both $K$ and $f$ are invariant under simultaneous flips of any
+two bits of a triple, acting on both arguments for $K$.
+Thus distinct singleton coordinates transform by distinct
+nontrivial characters and are mutually orthogonal for $K$.
+They are also orthogonal for $K$ to $u$.
+
+\begin{lemma}\label{lem:K}
+For a scalar $\ell=b/r+O(r^{-2})$,
+\begin{equation}\label{eq:decomp}
+ K=\ell\Pi+\frac a{r^2}u\otimes u+
+             E_3+E_5+E_* .
+\end{equation}
+Here $E_3$ is supported on level three in both arguments,
+$\|E_3\|_{\op}=O(r^{-3})$, $\|E_3\|_{\HS}=O(r^{-3/2})$.
+$E_5$ has just level-one to level-five blocks and their
+transposes, $\|E_5\|_{\op}=O(r^{-5/2})$,
+$\|E_5\|_{\HS}=O(r^{-2})$. The remaining kernel $E_*$
+has $L^q(x,y)$ norm $O_q(r^{-5/2})$.
+One can take $\ell=\ip{\chi_i}{K\chi_i}$ for every $i$.
+Moreover
+\[
+ K(x,y)-\kappa R(x,y)=O_q(r^{-3/2}),
+ \qquad
+ \sup_x\|K(x,\cdot)-\kappa R(x,\cdot)\|_2=O(r^{-1}).
+\]
+\end{lemma}
+
+\begin{proof}
+Condition on $N$ in \eqref{eq:K}, and divide the random
+coefficients of $x_i/\sqrt r$ by $\sqrt{3(\lambda^2N^2+\beta^2)}$.
+They then have variance $1/3$, are independent across triples,
+and have product expectation
+$\theta=(\lambda N)^3/[3(\lambda^2N^2+\beta^2)]^{3/2}$
+within a triple. The two linear statistics at $x,y$ have
+unit variance and covariance $R$. On $|R|\le1/2$ use
+\eqref{eq:expand} with the independent Gaussian $\xi$ part
+integrated into the sign product. This makes the function
+smooth with all required derivatives bounded by polynomials
+in $1+|N|$, since the added covariance has least eigenvalue
+at least $c/(1+N^2)$. At the Gaussian comparison point the
+derivatives are thus derivatives with respect to the means
+of the sign product for a normal pair of variances one and
+correlation $R$. All derivatives of fixed order in the means
+and correlation are bounded there. At zero correlation only
+derivatives odd in each mean survive, by independence and
+oddness. A derivative of even total order, even in each
+slot, is $O(|R|)$, and one odd in each slot differs from
+its value at zero by $O(R^2)$ by symmetry.
+
+We detail the cumulant bookkeeping in this calculation. With
+formal derivative variables $s,t$, the third operator is
+\[
+  \frac{\theta}{r^{3/2}}
+   (s^3 X_3+t^3Y_3+s^2t P_{xy}+st^2P_{yx}),
+ \quad X_3=\sum_g x_g,\quad Y_3=\sum_g y_g,\quad
+ P_{xy}=\sum_{i\in I}x_{\hat i}y_i .
+\]
+Its coefficients are $O_q(r^{-1})$ on independent inputs.
+At even orders the total multiplicity of each index within
+one triple must be even by the flip symmetry. The fourth
+coefficients at $(4,0),(0,4)$ are constants times $1/r$.
+At $(3,1),(1,3)$ they are constants times $R/r$.
+At $(2,2)$ there is a constant times $1/r$ and a constant
+times $r^{-2}\sum_{i\in I}x_{\hat i}y_{\hat i}$.
+The latter is $O_q(r^{-3/2})$. These descriptions follow
+by grouping the indices that have odd multiplicity on one
+side. Fifth-order coefficients are $O_q(r^{-2})$ since
+each summand contains a nonconstant block sign monomial.
+Sixth-order coefficients are $O_q(r^{-2})$, improved to
+$O_q(r^{-5/2})$ for odd orders on the two sides.
+These estimates follow by summing independent bounded block
+polynomials. They justify the use of \eqref{eq:expand}.
+
+The Gaussian term is $\kappa(R+R^3/6)+O_q(r^{-5/2})$.
+Odd total derivatives vanish. In the fourth correction,
+Taylor expansion in $R$ gives a constant times $R/r$ and a
+constant times $R r^{-2}\sum_i x_{\hat i}y_{\hat i}$ up to
+$O_q(r^{-5/2})$. The sixth and squared fourth corrections are
+$O_q(r^{-5/2})$ by the parity estimates. It remains to use
+half the square of the third operator at $R=0$. The first,
+third and fifth derivatives of a Gaussian-smoothed sign at
+zero are $\sqrt\kappa,-\sqrt\kappa,3\sqrt\kappa$.
+After averaging over $N$, the surviving terms are
+\begin{equation}\label{eq:skew}
+       \frac a{r^3}
+       [X_3Y_3+P_{xy}P_{yx}+3X_3 P_{xy}+3Y_3 P_{yx}].
+\end{equation}
+The event $|R|>1/2$ is exponentially rare, so dropping it
+costs negligibly in each fixed moment norm. For the uniform
+row estimate fix $x$ and average only $y$. Now the pure
+$x$ third coefficient may be $O(r^{-1/2})$. The expansion
+through the first correction with third-order derivatives
+has error $O(r^{-1})$ by two uses of \eqref{eq:interpolate}
+with $k=3$. The correction itself vanishes. This proves
+the asserted uniform estimate.
+
+For the operator claims, the cubic in $R$ and the fourth-order
+diagonal correction give diagonal level-three entries
+$O(r^{-3})$ and singleton corrections $O(r^{-2})$.
+The first term of \eqref{eq:skew} is the vote kernel.
+In $P_{xy}P_{yx}$ the pairs of monomials are
+$x_{\hat i}x_j y_i y_{\hat j}$. Both have degree three
+or both have degree one. Each monomial on either side
+determines $i,j$ up to a bounded number of choices. Hence
+absolute row and column sums on level three are $O(r^{-3})$.
+In $X_3 P_{xy}$ the entries are $x_g x_{\hat i}y_i$.
+For $i\in g$ this is a singleton diagonal term. Otherwise
+the left monomials are distinct, with at most $r$ per column,
+giving operator norm $O(r^{-5/2})$. Include the transpose.
+All the singleton diagonal terms agree by symmetry. Shifting
+their value to the exact $\ell$ costs at most the Hilbert--Schmidt
+norm of the discarded remainder in that block, and cube
+hypercontractivity gives the same order in all fixed moment
+norms of this shift. The other displayed blocks have the stated
+Hilbert--Schmidt bounds by counting. This proves the lemma.
+\end{proof}
+
+\paragraph{Consequences for a Gaussian field.}
+Draw $G$ with covariance $K$. Define the independent standard
+normals $\zeta_i=\ip{G}{\chi_i}/\sqrt\ell$ and
+$Z_0=\ip{G}{u}/\sqrt{\ell_0}$, with
+$\ell_0=\ip{u}{Ku}=a/r^2+O(r^{-5/2})$.
+The covariance profiles $e_i=K\chi_i/\sqrt\ell$,
+$e_0=Ku/\sqrt{\ell_0}$ obey
+\begin{equation}\label{eq:profiles}
+ \left(\sum_i\|e_i-\sqrt\ell\,\chi_i\|_2^2\right)^{1/2}
+       +\|e_0-\sqrt{\ell_0}\,u\|_2=O(r^{-3/2}).
+\end{equation}
+For the first term use the Hilbert--Schmidt bounds on
+$E_5,E_*$, for the second use $E_3,E_*$ and $E_5u=0$.
+Write $K_\perp$ for the residual covariance after these
+Gaussian projections. It is important that if $P_\perp$
+projects off the span of the bits and $u$, then
+\[
+       0\preceq K_\perp\preceq P_\perp K P_\perp
+        =P_\perp(E_3+E_*)P_\perp .
+\]
+This follows because $K_\perp$ annihilates the projected
+functions and is bounded above by $K$.

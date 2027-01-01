@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What survives a large gradient step in a deep Gaussian network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\unit}{\operatorname{unit}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\W}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\pO}{O_{\rm p}}
+\newcommand{\vp}{\varphi}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\hatt}{\widehat}
+\newcommand{\newsection}[1]{\section{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{What survives a large gradient step in a deep Gaussian network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fully connected tanh network learns new features in every hidden
+layer in a single gradient step. What do these features compute?
+We give a test for strong learning on independent fair bits at
+any polynomial training deadline in a large-step regime.
+All hidden widths are equal, all parameters have independent
+Gaussian initialization, and all receive the same step size
+on squared loss. The test applies to every signed Boolean labeling.
+Its size on a finite list of inputs is independent of the training
+width. A random sequence of sign computations produces a kernel
+for the remaining readout fit. The randomness is essential to
+the derivation. In every intermediate layer, the usual
+infinite-width average of an overlap is zero. The next layer
+uses its fluctuations, including a correction from using the
+same weights in both directions.
+
+For hidden width $m$ and depth $H$ the output is the averaged
+readout divided by $L=m^{100(H+1)}$. With two hidden layers,
+$d^{3/2}\le n\le d^2$ examples and step $mL^2$, the test
+simplifies. Strong learning from the second step through a
+polynomial window occurs precisely when the signed margin of
+the target's linear Fourier projection, multiplied by $\sqrt{n/d}$,
+tends to positive infinity in probability. This includes majority
+on all $d$ bits for odd $d$. If the condition fails, no fixed
+number of steps suffices.
+\end{abstract}
+
+\section{The learning problem}
+Let $X$ be uniform on $\{-1,1\}^d$ and let $Y=f(X)$ for an
+arbitrary $f=f_d:\{-1,1\}^d\to\{-1,1\}$. A learner receives
+$n$ independent examples $(x_u,y_u)$ and reuses them in every
+update. Write $X_S$ for the matrix with rows $x_u^\top$, $y$
+for the vector of labels and $\E_n$ for the sample average.
+
+We use a fully connected network with $H\ge2$ hidden layers, all
+of width $m$. Depth is fixed throughout. Write $\phi=\tanh$. Set
+\begin{align}
+ z_1(x)&=W x, & h_l(x)&=\phi(z_l(x)),\notag\\
+ z_l(x)&=V_l h_{l-1}(x),\quad V_l=U_l/\sqrt m\quad(2\le l\le H),
+ & F(x)&=\frac{a^\top h_H(x)}{mL}.                         \label{eq:model}
+\end{align}
+The entries of $W$ start as $N(0,1/d)$ and those of $U_l,a$ as
+$N(0,1)$, all independent. There are no biases. We use
+\[
+                L=m^{100(H+1)},\qquad
+             \text{step size }mL^2\eta,\qquad 0<\eta\le1.
+\]
+All entries of $W,U_l,a$ train simultaneously by ordinary gradient
+descent on $\E_n (Y-F(X))^2/2$. Equivalently, fit labels $\pm L$
+with the averaged readout $a^\top h_H/m$ at step size $m\eta$
+and divide predictions by $L$. The very large scale is a substantive
+part of the result. It permits accurate analysis of one regime of
+training. Its step sizes are far above those typical in applications.
+
+Write $F_t$ for the predictor after $t$ steps and
+$\risk_t=\E_X(F_t(X)-f(X))^2$ for its test error, conditional on
+the training run. Strong learning means $\risk_t\to0$ in
+probability. Throughout the paper $d\to\infty$. Width, sample
+size and training deadline $T$ are polynomial in $d$. The width
+must be sufficiently large relative to the other two.
+
+\paragraph{The mechanism.}
+In the first update, the bottom layer learns signs of linear
+forms in the input. To see what the next layer learns, pair the
+new bottom signs on a test input with the \emph{initial} bottom
+activations on each training input. The average of this pairing
+vanishes in the width limit by symmetry of the initial readout.
+But the gradient multiplies the pairing by a factor far larger
+than $\sqrt m$. Its centered fluctuations determine the signs in
+the next layer. This happens at every intermediate layer. We
+derive a sequence of Gaussian computations of these fluctuations
+on the sample. Once the signs are in place, every layer continues
+to train, with exponentially small changes inside the hidden layers.
+
+\paragraph{Two ways to use the result.}
+Theorem~\ref{thm:curve} describes the test error curve by a
+sample calculation at every fixed depth. Theorem~\ref{thm:truth}
+specializes to two hidden layers and gives a criterion using
+only the target's linear Fourier coefficients. The first
+theorem has no restrictions on the Boolean labels. The second
+covers all labels for strong learning in bounded time and for
+sustained strong learning starting at step two. For a single
+late deadline its converse has an additional hypothesis on
+the linear weight.
+
+\input{test}
+\input{initial}
+\input{comparison}
+\input{saturation}
+\input{structure}
+\end{document}

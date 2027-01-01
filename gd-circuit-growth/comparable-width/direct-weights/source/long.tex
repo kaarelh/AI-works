@@ -1,0 +1,223 @@
+\section{A polynomial extension of the training window}
+\label{sec:long}
+
+We now remove the lower bound on linear signal for convergence
+to the best linear predictor. The proof also extends the
+training window to a fixed positive power of the dimension.
+
+\begin{theorem}[All linear signals]\label{thm:long}
+Let $\phi$ be tanh or any fixed smooth bounded odd strictly
+increasing function with bounded derivatives of all orders.
+Under the same width, sample and rate assumptions, there is
+a fixed $\delta>0$ depending on $b,\eps,\gamma,\phi$ such that
+for
+\[
+              R=d^\delta,\qquad T=\lfloor R/\eta\rfloor ,
+\]
+Proposition~\ref{prop:path} holds and for any deterministic
+$L_d\to\infty$ with $L_d\le T\eta$,
+\[
+       \max_{L_d\le t\eta\le T\eta}\|F_t-u^\top X\|_2
+                                          =o_{\Pp}(1).
+\]
+Thus all conclusions of Theorem~\ref{thm:criterion} hold with
+no restriction on $\mu$ in \eqref{eq:mainupper}, both in
+this window and in \eqref{eq:regime}. Theorem~\ref{thm:move}
+holds with $2/3$ replaced by any fixed positive lower bound
+on $\mu$, with constants allowed to depend on that bound.
+\end{theorem}
+
+The key stability issue is the negative curvature of the
+nonlinear loss. Uniform bounds on its magnitude would give
+exponential error amplification over this longer window.
+Instead we bound the integral of the negative part by a
+logarithm. This first requires quantitative control of the
+delay before the flow starts fitting the linear signal.
+We then compare the resulting Hessian bound with that of
+the actual network, first in population and then on the sample.
+
+\input{escape}
+\input{small}
+
+\subsection{A logarithmic integral along the matrix flow}
+\label{sec:longflow}
+
+In this subsection write $U=[B,z]$, let $e_*$ be the last
+coordinate vector in $\R^{m+1}$, and use
+\[
+ r=c_1 U^\top v-\mu e_*,\qquad
+ w_+=c_1 U r+\sigma_1^2 v=-w,\qquad
+ y=c_2 V w_++\sigma_2^2 a .
+\]
+Thus $\dot U=-c_1 v r^\top$, $\dot V=-c_2 a w_+^\top$ and
+$\dot a=-y$. For a perturbation $\Delta$ put
+$v'=c_2(V^\top\Delta a+\Delta V^\top a)$. The second derivative
+of $\ell/2$ in this direction equals
+\begin{align*}
+ &|c_1 U^\top v'+c_1\Delta U^\top v|^2+\sigma_1^2 |v'|^2+
+ \sigma_2^2|\Delta a|^2\\
+ &\hspace{10mm}
+       +2c_1(v')^\top\Delta U r+2c_2\Delta a^\top\Delta V w_+ .
+\end{align*}
+Absorbing the last two terms using $\sigma_i>0$ gives the
+lower bound $-C(|r|^2+|w_+|^2)|\Delta|^2$. We will use the
+same identity for the related function \eqref{eq:idealrisk}.
+
+\begin{lemma}\label{lem:log}
+On the event of Section~\ref{sec:escape}, for every $\mu\in[0,1]$
+and $R$ such that $m^{-2\nu_0}R=o(1)$,
+\[
+             \int_0^R (|r|^2+|w_+|^2)\,\dd\tau
+                                \le C\log(2+R).
+\]
+Moreover $\ell(R)\to0$ uniformly if $R\to\infty$.
+\end{lemma}
+
+\begin{proof}
+For a sequence of signals tending to zero the loss conclusion
+follows from Section~\ref{sec:tiny} and monotonicity. On any
+compact subinterval of $(0,1]$, Lemma~\ref{lem:escape} gives
+a uniform improvement over the zero predictor. The argument
+after that improvement in Lemma~\ref{lem:learn} thus proves
+the loss conclusion there, establishing it for all sequences
+by subsequences.
+
+By Lemmas~\ref{lem:escape} and~\ref{lem:small} and the
+smallest-signal estimate following them, only the interval
+after a fixed fractional improvement $\ell\le(1-c)\mu^2$
+with $\mu>0$ remains for the integral. At its start $|z|$
+is bounded. Reset the clock there and change variables to
+\[
+   \tau_{\rm new}=\mu^2\tau_{\rm old},\qquad
+    (a,v,s,r,w_+,y,\zeta)_{\rm new}
+            =(a,v,s,r,w_+,y,\zeta)_{\rm old}/\mu,\qquad
+    \ell_{\rm new}=\ell_{\rm old}/\mu^2.
+\]
+This preserves the integral of $|r|^2+|w_+|^2$. Drop the
+subscripts, and put $\xi=\mu^2\in(0,1]$ using the original
+signal. The rescaled equations have signal one, so $\zeta=1-s$,
+and are unchanged except that $\xi\dot a=-y$. The energy
+identity now uses $\xi|\dot a|^2=|y|^2/\xi$ in place of
+$|\dot a|^2$. All time intervals now have length at most $R$.
+Since $\ell\le1-c$, $s$ is positive, bounded above and away
+from zero. Define
+\[
+ \begin{gathered}
+  X_0=|z|^2,\quad A=|a|^2,\quad S=V^\top V,\quad C_0=B B^\top,
+  \quad e_z=z/\sqrt{X_0},\quad P=I-e_z e_z^\top,\\
+  l=e_z^\top S e_z,\quad b_0=e_z^\top C_0 e_z,\quad
+             h=P S e_z,\quad g=P C_0 e_z,\\
+  v_0=e_z^\top v,\quad p=P v,\quad w_0=e_z^\top w_+,\quad
+  q=P w_+,\quad \rho=v^\top C_0 v,\quad \zeta=1-s .
+ \end{gathered}
+\]
+Here $v_0,w_0$ are scalar components at the current time.
+In particular
+\[
+  |r|^2=\zeta^2+c_1^2\rho,\qquad
+       q=\sigma_1^2 p+c_1^2 P C_0 v,\qquad
+       |q|^2\le C(|p|^2+\rho).
+\]
+We need to integrate both the error in the signal direction
+and the motion perpendicular to it.
+
+\paragraph{Growth and alignment.}
+Since $s=c_1 v_0\sqrt{X_0}$ and $|v|,|a|$ are bounded by
+the loss, $X_0\ge c$ and $v_0\asymp X_0^{-1/2}$.
+Also $C_0\preceq I$ and $S\preceq C I+zz^\top$ by
+\eqref{eq:balance}, so
+\[
+        P S P\preceq C I,\qquad |h|\le C\sqrt l,
+                 \qquad |g|\le1,\quad l\le C X_0 .
+\]
+By \eqref{eq:energy}, $\int(\zeta^2/X_0+|y|^2)\le C$,
+where integrals hereafter are through any chosen endpoint
+at most $R$. Moreover
+\[
+     \tfrac12(X_0-\xi A)'=\sigma_1^2|v|^2+c_1^2\rho+\sigma_2^2 A.
+\]
+Adding a fixed constant to $X_0-\xi A$ makes it comparable to
+$X_0$. Integrate its logarithmic derivative, using
+$X_0=O(1+R)$ by the displacement bound. This gives
+\begin{equation}\label{eq:logfirst}
+       \int (|v|^2+\rho+A)/X_0\le C\log(2+R).
+\end{equation}
+
+Set $\lambda=c_1\zeta/\sqrt{X_0}$, so that $e_z'=\lambda p$.
+Differentiating gives
+\begin{align*}
+ l'/2&=-v_0 w_0+\lambda p^\top h,\qquad
+ b_0'/2=-c_1^2 v_0 e_z^\top C_0 v+\lambda p^\top g,\\
+ \xi A'/2&=-v^\top w_+-\sigma_2^2 A .
+\end{align*}
+Consequently
+\[
+     \tfrac12(l-b_0-\xi A)'=\sigma_2^2 A+\sigma_1^2|p|^2+
+                    c_1^2\rho+\lambda p^\top(h-g).
+\]
+Again add a sufficiently large fixed constant to $l-b_0-\xi A$,
+giving $\Lambda\asymp1+l$. By Young's inequality
+\begin{equation}\label{eq:align}
+  (\log\Lambda)'\ge
+       c\frac{A+|p|^2+\rho}{1+l} - C\frac{\zeta^2}{X_0}.
+\end{equation}
+In particular since $v_0^2\le c_2^2 l A$,
+\[
+              \int\frac{v_0^2}{(1+l)^2}\le C\log(2+R).
+\]
+
+For any fixed large $L$ we have $l\ge L$ after a bounded
+time depending on $L$. Indeed, if $l\le L$ at an endpoint,
+integrating \eqref{eq:align} from any preceding time to that
+endpoint bounds $l$ throughout the preceding interval.
+The same inequality then bounds $\int(A+|v|^2+\rho)$ by a
+constant depending on $L$. The identity for $X_0-\xi A$ bounds
+$X_0$ as well. Since $v_0^2\ge c/X_0$, the interval has
+bounded length.
+
+\paragraph{The perpendicular component.}
+Work now with $l\ge L$. Put $\kappa=c_2^2/\sigma_2^2$ and
+$J=P S P-hh^\top/l$, which satisfies $0\preceq J\preceq C I$
+by the Schur complement. From
+\[
+           v=-\kappa S w_++(c_2/\sigma_2^2)V^\top y
+\]
+we obtain
+\begin{align}
+ w_0^2&\le C(v_0^2/l^2+|q|^2/l+|y|^2/l),\notag\\
+ p&= v_0 h/l-\kappa J q+O(|y|).                      \label{eq:perp}
+\end{align}
+Indeed the first bound uses $|V e_z|=\sqrt l$. Eliminate
+$w_0$ to get the second formula, where the error uses the
+bound on $\|V P\|$. Thus $v_0 h^\top q/l\ge p^\top q-C|y||q|$.
+
+To remove the factor $1+l$ in the estimate of
+$\int(|p|^2+\rho)/(1+l)$, differentiate one further scalar:
+\[
+ \tfrac12(|h|^2/l)'=-v_0 h^\top q/l
+       -w_0(h/l)^\top(p-v_0 h/l)-\lambda h^\top(I-J/l)p.
+\]
+This follows by $S'=-v w_+^\top-w_+v^\top$ and the formula
+for $e_z'$. Add $b_0'/2$ and use
+$p^\top q+c_1^2 v_0 e_z^\top C_0v=\sigma_1^2|p|^2+c_1^2\rho$.
+Young's inequality gives
+\[
+          (|h|^2/l+b_0)' +c(|p|^2+\rho)
+                \le C(|y|^2+w_0^2+v_0^2/l^2+\zeta^2).
+\]
+In detail, $|\lambda|(|h|+|g|)\le C|\zeta|$,
+$|h|/l\le C/\sqrt l$ and $|q|^2\le C(|p|^2+\rho)$.
+These bounds allow terms linear in $|p|$ or $|q|$ to be
+absorbed with any required small coefficient.
+
+The formula for $w_0$ gives
+$\zeta^2\le C(|v|^2+w_0^2)/X_0$. Integrating and using
+\eqref{eq:logfirst}, then \eqref{eq:perp}, we obtain
+\begin{align*}
+ \int (|p|^2+\rho+\zeta^2)&\le C_L\log(2+R)+C\int w_0^2,\\
+ \int w_0^2&\le C_L\log(2+R)+(C/L)\int(|p|^2+\rho).
+\end{align*}
+Only additive constants need depend on $L$, for the initial
+interval. Choosing $L$ sufficiently large and absorbing the
+last term proves the desired bound on both $r$ and $w_+$.
+\end{proof}

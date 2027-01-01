@@ -1,0 +1,226 @@
+\subsection{Signals tending to zero}\label{sec:tiny}
+
+For vanishing $\mu$ the zero predictor is already close
+to optimal among linear predictors. Still, an arbitrarily
+long delay before the flow starts to learn could amplify
+the difference between flow and training. We need to bound
+this delay. The argument has two parts. First, analytic
+dependence on the signal shows that a polynomially small
+component of $z$ survives the initial decay of the readout.
+Second, this component grows on the time scale $\mu^{-2}$.
+
+\begin{lemma}\label{lem:seed}
+For some integer $k\ge1$ and constants $L,\nu_0>0$, at time
+$\tau_1=L\log(1/\mu)$,
+\begin{equation}\label{eq:seed}
+   |z|\asymp\mu^k,\qquad |Vz|\ge c |z|,\qquad
+    |a|\le C\mu |z| ,
+\end{equation}
+for $m^{-\nu_0}\le\mu\le c_*$, with $c_*>0$ sufficiently small
+and $m$ large on the event of Section~\ref{sec:escape}.
+Through this time all operator and vector norms are bounded.
+\end{lemma}
+
+\begin{proof}
+First use \eqref{eq:canon} and let $\mu\downarrow0$. At
+$\mu=0$ one has $z=0$ and $|a|,|v|=O(e^{-\alpha\tau})$
+by \eqref{eq:ode} and \eqref{eq:balance}. The limits of
+$B,V$ exist, denoted by $B_*,V_*$. We will use that $V_*$
+is injective.
+
+Indeed use $K,M$ from Lemma~\ref{lem:escape} and let $\Phi$
+be the evolution operator from time zero for $\dot Y=M Y$.
+It stays bounded because $w_+$ is integrable and the
+diagonal part is nonpositive. Its first block row converges
+in operator norm to an operator $P_\infty$ since the derivative
+of that row is integrable in norm. On initial data $(h,0)$,
+the limiting first component has length at least $|h|$:
+writing $Y=(h(\tau),t(\tau))$, the derivative of
+$|h(\tau)|^2-t(\tau)^2$ is $2\alpha t(\tau)^2\ge0$.
+Moreover $h\mapsto P_\infty(h,0)$ differs from the identity
+by a compact operator, as a norm integral of rank-one
+operators. It is therefore onto by the Fredholm alternative.
+Equivalently, approximate the compact part by finite-rank
+operators in norm. The approximants to the full operator
+are still bounded below by $1/2$ and hence onto by finite
+dimensional linear algebra, so their limit is onto.
+It follows that $V_*^\top=P_\infty K(0)^\top$ has dense
+range, proving injectivity of $V_*$.
+
+\paragraph{An analytic trajectory decaying to zero.}
+Fix a sufficiently large constant $\tau_0$, and use local
+time $t=\tau-\tau_0$. At $t=0$ retain the actual values
+$B_0,V_0,a_0$ from the solution for $\mu$ near zero.
+They depend analytically on $\mu$ by the finite-time polynomial
+equations, for example by Picard iteration on successive short
+intervals with complex parameter. We choose a possibly different
+$z(0)$ so that $z,a$ decay exponentially. Put
+\[
+ H=\alpha I+c_2^2 V(D+c_1^2 zz^\top)V^\top,\qquad
+ H_*=\alpha I+c_2^2 V_*(c_1^2 B_*B_*^\top+\sigma_1^2 I)V_*^\top.
+\]
+Thus $\dot a=-H a+\mu c_1 c_2 Vz$. Solve the integral equations
+\begin{align*}
+ a(t)&=e^{-H_*t}a_0+\int_0^t e^{-H_*(t-j)}
+          \big((H_*-H)a+\mu c_1c_2 Vz\big)(j)\,\dd j,\\
+ z(t)&=-\int_t^\infty c_1(\mu-s)v\,\dd j,\\
+ B(t)&=B_0-\int_0^t c_1^2 v v^\top B\,\dd j,\qquad
+ V(t)=V_0-\int_0^t c_2 a w_+^\top\,\dd j .
+\end{align*}
+Here and below the integrands are evaluated at the integration
+time. On continuous functions use the norm
+\[
+ \sup_{t\ge0}
+ \big(e^{\alpha t/4}(|a|+|z|)+\|B-B_*\|+\|V-V_*\|\big)
+\]
+on the increments from the constant state. The right-hand
+side maps a sufficiently small closed ball into itself and
+is a contraction. Indeed the initial terms are arbitrarily
+small for large $\tau_0$ and then small $|\mu|$.
+The Lipschitz constant of the integral terms on a ball of
+radius $r_0$ is at most $C(r_0+|\mu|)$ by polynomial
+multiplication. For the first two equations the kernels
+integrate a decaying input into the same weighted norm since
+$H_*\succeq\alpha I$, and for the others the input decays
+at least as $e^{-\alpha t/2}$. The estimates hold for the
+complexified equations using bilinear pairings, so the fixed
+point depends analytically on $\mu$ by uniform iteration.
+Denote it by a bar. At $\mu=0$ it is the actual trajectory.
+
+The difference $z(0)-\bar z(0)$ in this local time cannot
+vanish identically near zero. Otherwise for small positive
+$\mu$ the actual trajectory would satisfy $\ell\to\mu^2$,
+contradicting Lemma~\ref{lem:escape} and monotonicity.
+Consequently it is $\mu^k h_0+O(\mu^{k+1})$ for an integer
+$k\ge1$ and $h_0\ne0$.
+
+\paragraph{Tracking the surviving component.}
+Take differences $\Delta$ between the actual and barred
+solutions, writing $E$ for the sum of the norms of their
+four differences. While $E\le1$, with some $c>0$ the
+differential equations imply
+\begin{align*}
+ (|\Delta a|)'&\le-\alpha|\Delta a|+C(e^{-ct}+\mu)E,\\
+ |(\Delta z)'|+\|(\Delta V)'\|+\|(\Delta B)'\|
+       &\le C(e^{-ct}+\mu+E)E .
+\end{align*}
+In the first inequality use $H\succeq\alpha I$ and
+$|\bar a|\le Ce^{-ct}$ in $(H-\bar H)\bar a$. In the second,
+each term is at least quadratic in $a,z,\mu$.
+Since $E(0)=O(\mu^k)$, Gronwall, stopping first at
+$E=\mu^{k/2}$, gives $E\le C\mu^k$ through
+$t=L\log(1/\mu)-\tau_0$ for any fixed large $L$.
+The first inequality then gives
+$|\Delta a|\le C\mu^k(e^{-c't}+\mu)$ for some $c'>0$.
+
+For every fixed $t$, $\Delta z/\mu^k$ converges to the
+variation $h(t)$ about the solution at $\mu=0$ given by
+\[
+                h'=-c_1^2 v v^\top h,\qquad h(0)=h_0.
+\]
+Indeed at $\mu=z=0$ the other variables do not enter the
+first variation of $\dot z$ except through this coefficient.
+The limit $h_\infty$ exists and is nonzero by integrability
+of $|v|^2$, using $|h|' \ge -c_1^2|v|^2 |h|$.
+The second difference inequality bounds the variation of
+$\Delta z/\mu^k$ after any fixed time $t_0$ through the
+chosen endpoint by
+$C e^{-ct_0}+C(\mu+\mu^k)L\log(1/\mu)$.
+Thus at that endpoint $\Delta z/\mu^k\to h_\infty$ as well.
+Choose $L$ sufficiently large that the barred vectors there
+are $o(\mu^{k+1})$ and $e^{-c't}=o(\mu)$. Then
+$z/\mu^k\to h_\infty$, $|a|=O(\mu^{k+1})$, and
+$V\to V_*$ by continuity of the barred solution in the
+supremum norm. Since $V_* h_\infty\ne0$, this proves
+\eqref{eq:seed} in the limiting system. Lemma~\ref{lem:transfer-init}
+gives the finite claim by taking $\nu_0$ small enough that
+$C e^{C L\log(1/\mu)}m^{-1/4}=o(\mu^{k+1})$ in the specified
+range.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+For $m^{-\nu_0}\le\mu\le c_*$, decreasing $c_*>0$ if needed,
+there is a time $\tau_2\le C\mu^{-2}\log(1/\mu)$ such that
+\[
+    \ell(\tau_2)\le(1-c)\mu^2,\qquad |z(\tau_2)|\le C .
+\]
+Until that time,
+\[
+  \ell(\tau)\le C(e^{-c\tau}+\mu^2),\qquad
+    \int_0^\tau (|r|^2+|w_+|^2)\,\dd j\le C\log(2+\tau).
+\]
+\end{lemma}
+
+\begin{proof}
+While $|z|,\|V\|$ are bounded we have $|a|+|v|\le C(e^{-\alpha\tau}+\mu)$
+from the equation for $a$ using $H\succeq\alpha I$.
+This gives the displayed pointwise bound on $\ell$ and the
+same bound on $|r|^2+|w_+|^2$. It integrates as claimed for
+$\tau\le C\mu^{-2}\log(1/\mu)$, splitting at $\tau=\mu^{-2}$.
+We therefore need only reach the claimed improvement within
+that time with $|z|$ bounded, as $\|V\|^2\le\|V^0\|^2+|z|^2$
+by \eqref{eq:balance}.
+
+At fixed $B,V,z$ minimize the strictly convex quadratic in $a$.
+Define
+\[
+ H_0=\alpha I+c_2^2 V D V^\top,\qquad
+ P=c_2^2 V^\top H_0^{-1}V,\qquad J=c_1^2 z^\top Pz .
+\]
+The minimizer and excess are
+\begin{equation}\label{eq:fast}
+  a_*=\frac{\mu c_1c_2 H_0^{-1} Vz}{1+J},\qquad
+  \ell=\frac{\mu^2}{1+J}+(a-a_*)^\top H(a-a_*) .
+\end{equation}
+Start at \eqref{eq:seed} and use $t=\tau-\tau_1$.
+Stop at $|z|=h$ for a sufficiently small fixed $h>0$.
+Throughout this interval $|a|\le M\mu |z|$ for some
+fixed $M$. Indeed $(|a|)'\le-\alpha|a|+C\mu|z|$,
+and in the proposed region $|z'|\le C_M\mu^2 |z|$.
+This gives the inward derivative for $M$ large and then
+$\mu$ small. In particular $z$ cannot reach zero.
+All constants in the next estimates can be chosen independently
+of $h\le1$.
+
+It follows that
+\[
+   \|B'\|+\|V'\|+\|P'\|\le C\mu^2|z|^2,\qquad
+                         |a_*'|\le C\mu^3 |z|.
+\]
+The equation $(a-a_*)'=-H(a-a_*)-a_*'$ now gives
+$|a-a_*|\le C\mu |z|(e^{-ct}+\mu^2)$ by exponential
+convolution, since $|(\log|z|)'|\le C\mu^2$.
+Thus
+\[
+     z'=\frac{\mu^2 c_1^2 P z}{(1+J)^2}
+                     +O(\mu^2 |z|(e^{-ct}+\mu^2)).
+\]
+Let $q=z^\top Pz/|z|^2$. Initially $q\ge q_*>0$ by
+\eqref{eq:seed} and the bound on $H_0$. Also
+\[
+     q'\ge-C\mu^2(|z|^2+e^{-ct}+\mu^2),
+\]
+because the leading vector in $z'$ contributes a nonnegative
+term by Cauchy--Schwarz.
+
+As long as $q\ge q_*/2$, after a constant initial time
+$(\log|z|)'\ge c\mu^2$. Hence the time until the first
+exit through $|z|=h$ or $q=q_*/2$ is at most
+$C\mu^{-2}\log(1/\mu)$ by \eqref{eq:seed}, and
+$\int\mu^2 |z|^2\,\dd t\le C h^2$ up to that exit.
+The bound on $q'$ therefore precludes the second exit for
+small enough $h$ and then small enough $\mu$. At the first
+exit $J\ge c_1^2 q_* h^2/2$. The exit time diverges as
+$\mu\to0$ since $|(\log|z|)'|\le C\mu^2$. Thus
+$|a-a_*|=o(\mu)$ there. Equation~\eqref{eq:fast} concludes
+the proof.
+\end{proof}
+
+For $0\le\mu<m^{-\nu_0}$ we will only need times $R$ with
+$m^{-2\nu_0}R=o(1)$. Then $|z|\le1$ throughout for $m$
+sufficiently large. Indeed before a first exit we have
+$|v|+|a|\le C(e^{-\alpha\tau}+\mu)$ as above. The equation
+$\dot z=-c_1^2 v v^\top z+c_1\mu v$ gives
+$|z|\le C(\mu+\mu^2 R)=o(1)$. Consequently $\ell\le
+C(e^{-c\tau}+\mu^2)$ and the integral of $|r|^2+|w_+|^2$
+is bounded by a constant in this regime.

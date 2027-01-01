@@ -1,0 +1,248 @@
+\section{The curve and the classification}\label{sec:curve}
+
+For independent standard normals $A,Z_0$, put
+\begin{align}
+   \sigma^2(A,Z_0)
+    &=3b^2\,\E_{\zeta,z}
+                (q_A H_2H_3+B_0 H_1)^2,\notag\\
+   h_{A,Z_0}(v)&=\erf\left(\frac{a m_A v}{\sqrt2\,\sigma(A,Z_0)}\right),
+    &\LL(v,w)&=\E_{A,Z_0} h_{A,Z_0}(v)h_{A,Z_0}(w).
+                                      \label{eq:finalkernel}
+\end{align}
+The indices $1,2,3$ here denote the three positions of one
+representative triple. In particular the average is only over
+six scalar Gaussian coordinates for the variance.
+Define $p_0=p_1=p_2=0$, and for $t\ge2$ let
+\begin{equation}\label{eq:rec}
+ p_{t+1}(v)=p_t(v)+\eta\,\E_y\LL(v,u(y))
+                                    (f(y)-p_t(u(y))).
+\end{equation}
+
+\begin{theorem}[Quantitative curve]\label{thm:curve}
+With probability tending to one,
+\[
+  \max_{0\le t\le r^{1/10000}}\|F_t-p_t(u)\|_2=o(1)
+\]
+on the sample and on independent test inputs, for both choices
+of $\psi$. Thus \eqref{eq:rec} computes the limiting error up to
+a vanishing term, also for the best step in this window.
+\end{theorem}
+
+\subsection{From the second score to signs}
+
+The sign variables in \eqref{eq:second} admit a Gaussian
+comparison given $A,Z_0$. Contributions at distinct positions
+within a triple are uncorrelated and centered by invariance
+under flipping two positions. Thus their total variance is
+\eqref{eq:finalkernel} and the correlation on two inputs is
+$R(x,y)$. Furthermore
+\begin{equation}\label{eq:lower}
+   \sigma(A,Z_0)\ge c_1 |q_A|(1+A^2),\qquad
+   |q_A|\ge c_2 v_A^{-3/2},\qquad m_A\le C v_A^{-1/2}
+\end{equation}
+with fixed positive constants. For the first bound project
+$q_AH_2H_3+B_0H_1$ onto the orthogonal polynomials
+$\zeta_2\zeta_3$ and $(z_1^2-1)z_2z_3$. Their coefficients
+are $q_A b$ and $q_A(A C_*)^2$. For the other bounds,
+$\psi'$ is positive and integrable, and
+$q_A=v_A^{-1}\E[(N^2-1)\psi'(\sqrt{v_A}N)]$.
+The covariance with $N^2$ is strictly negative, with
+magnitude at least $c v_A^{-1/2}$ by using the covariance
+difference formula on $|N|\le1/(2\sqrt{v_A})$ and an
+independent $|N'|\in[2,3]$.
+
+Third moments after normalization are bounded uniformly in
+$A,Z_0$ by hypercontractivity of the fixed-degree Gaussian
+polynomials within a block. The one- and two-dimensional
+Berry--Esseen bounds for convex sets \cite{bentkus} therefore
+give errors $O(r^{-1/2})$ in tail and quadrant probabilities
+for the explicit expression in \eqref{eq:second}. In two
+dimensions first restrict to $|R|\le1/2$ so whitening has
+bounded norm. The joint normal can then be replaced by
+independent marginals with error $O(|R|)$ by integrating
+the absolute derivative of its density in correlation.
+Both the exceptional probability and $\E |R|$ are $O(r^{-1/2})$.
+In particular \eqref{eq:lower} bounds the average small-interval
+probability for the explicit expression by $C(s+r^{-1/2})$
+at radius $s$. Use $s=r^{-1/6}$ and Markov on the squared
+error in \eqref{eq:second}. This proves
+\begin{align}
+ \Pp_{X,G,z,A}\{|J(X)|\le c_*r^{-2-1/6}\}
+                                      &=O(r^{-1/6}),\notag\\
+ \E_{x,y}\left|\E_{G,z,A}\sgn J(x)\sgn J(y)
+                 -\LL(u(x),u(y))\right|&=O(r^{-1/6}).
+                                                     \label{eq:sign}
+\end{align}
+
+\subsection{Returning to the reused sample}
+
+We first verify the minimum over the sample needed for
+\cite{feedback}. By the uniform row estimate of Lemma~\ref{lem:K}
+and the second and fourth moments of a sign sum, for every fixed
+$x$ a fraction at least $c_3>0$ of all $y$ satisfy
+$|K(x,y)|>c_3/\sqrt r$. By Hoeffding, omitting the argument
+itself, and Lemma~\ref{lem:red}, with high probability every
+sample $x$ has at least $c_3 n/2$ sample indices $i$ with
+$|K_n(x,x_i)|>c_3/(2\sqrt r)$. All but $O(d^{-10})$ of fresh
+inputs also have this property.
+
+With conditional probability at least $1-O(r^{-1/4})$ over
+$Y,A$, the fraction of training indices with
+$|A R_Y(x_i)|>(\log D)/1000$ is below $c_3/4$.
+Here are details ensuring a power bound even if $\log D$ grows
+only logarithmically in $r$. By \eqref{eq:drift}, the empirical
+mean square of $R_z^0-C_r S_z$ has expectation $O(r^{-2})$ over
+$z$ and the sample. With high probability over the sample
+the conditional expectation is at most $r^{-1}$.
+The empirical second moment of $S_z$ is bounded by
+$2\sum_i z_{\hat i}^2/r$ by the sample covariance bound.
+This is bounded by a constant outside negligible probability
+in $r$ by moments of sums of independent triples. Thus the
+empirical second moment of $R_Y$ is bounded by a constant
+outside probability $O(r^{-1})$, by Lemma~\ref{lem:red}.
+Apply the Gaussian tail for $A$ and Markov on the fraction.
+
+For such $Y,A$ and any of the indicated $x$, choose an index
+with both bounds, before disclosing $G_n$. The conditional
+density of its Gaussian coordinate given the others is at most
+$C n^3$ by the training Gram estimate in \cite{feedback}.
+Except for a Gaussian tail of size $2\exp(-c(\log D)^2)$
+the shifted argument lies in $[-(\log D)/500,(\log D)/500]$.
+On this interval the preimage under $\psi'$ of any interval
+of length $\delta$ has length at most $C D^{0.005}\sqrt\delta$.
+For tanh use $1-\tanh^2$ and the inverse derivative bound,
+and for arctangent use the inverse in the square of the
+argument. With $\delta=C n\sqrt r D^{-0.04}$ the conditional
+small-interval bound, plus the tail averaged over the other
+coordinates, suffices even after a union bound over $n$.
+Thus the comparison in Section~\ref{sec:red} applies with
+$e=r^{-1/8}$, proving control of the actual network by its
+empirical kernel.
+
+We next compare kernels on typical pairs. There is a coupling
+of $G_n$ to $G$ such that
+$\E|G_n(x)-G(x)|^2=O(d^{-1/5})$ at every good point of
+Lemma~\ref{lem:red}. Use the coupled signs in its proof as
+vectors in one $L^2$ space and take Gaussian inner products
+with them using independent standard normals in an
+orthonormal basis of their span. This avoids a loss depending
+on the size of the sample. It is independent of the $Y,z,A$
+used in the feedback. The marginal law of the ideal processes
+is fixed given the sample. Consequently for a randomly chosen
+training input or a fresh input the conditional mean absolute
+error of $J_n(x)-J(x)$, averaged also over that input, is
+$O(d^{-1/12})$ with high probability. Indeed use the coupling,
+the Lipschitz derivative, \eqref{eq:J} and Lemma~\ref{lem:red}
+first, and then replace the empirical mean of the ideal
+integrand by the population mean. Its expected absolute error
+over samples is $O(n^{-1/2})$ by conditional variance, omitting
+one term when necessary. The same bounds apply to empirical
+averages of $f\psi(Q_n)$ against the ideal average.
+
+By \eqref{eq:sign}, Markov and $d\ge r^{32}$, with high
+probability the empirical kernel differs from $\LL(u(x),u(y))$
+by at most $O(r^{-1/12})$ in mean absolute error on training
+pairs and on test-training pairs. This uses Markov again for
+the sample average of the population bounds \eqref{eq:sign},
+with diagonal pairs costing $O(1/n)$. Thus the corresponding
+operator errors are $O(r^{-1/24})$ by the Hilbert--Schmidt
+bound. The starting term \eqref{eq:start} is $O(r^{-1/8})$.
+Indeed $\E|\E_y f(y)\psi(Q(y))|^2=O(r^{-1/2})$ by the
+first estimate of \eqref{eq:dercov} and oddness. The analogous
+second moment for $Y$ is $O(d^{-1/2})$ by the Gaussian
+covariance bound. Use the empirical comparisons above.
+
+\begin{proof}[Proof of Theorem~\ref{thm:curve}]
+The residual of \eqref{eq:rec} contracts in population RMS
+because $\LL$ is positive with operator norm at most one.
+Thus $|p_t|\le C(1+t)$ on the possible arguments.
+Replacing each population update by its empirical version
+along this deterministic path costs at most $n^{-1/4}$
+simultaneously on all $r+1$ arguments through the deadline,
+by Hoeffding. Comparing to actual empirical kernel iteration,
+the sample discrepancy obeys a contraction plus the operator
+and quadrature errors at each step. It is bounded by
+$O((1+T)^2 r^{-1/24})$ through $T=\lfloor r^{1/10000}\rfloor$.
+Substitution into the test updates costs at most a further
+factor $C(1+T)$. Including the network comparison error proves
+the result. The RMS residuals in the comparison are bounded,
+so this implies the assertion also in squared loss.
+\end{proof}
+
+\begin{corollary}[Three steps for classification]\label{cor:three}
+For odd $r$ and $f=\sgn u$, the test probability of a
+classification mistake after three steps tends to zero in
+probability. The test MSE at that step is at least $9/16-o(1)$
+with high probability.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:rec},
+$p_3(v)=\eta\E_{A,Z_0}h_{A,Z_0}(v)
+\E_y|h_{A,Z_0}(u(y))|$.
+It is odd, increasing, and positive on the positive half-line.
+For every fixed $\delta>0$, $p_3(\delta)$ converges to a
+strictly positive number by the central limit theorem and bounded
+convergence. By Theorem~\ref{thm:curve} the sign errors on
+$|u|\ge\delta$ have vanishing mass. Then send $\delta$ to zero.
+Finally $|p_3|\le\eta=1/4$, proving the value error bound.
+\end{proof}
+
+\subsection{Which functions of the vote can be learned?}
+
+Let $\pi$ be the law of
+$\rho=a m_A/\sqrt{\sigma(A,Z_0)^2+a^2 m_A^2}$.
+By \eqref{eq:lower} its support lies in $[0,\rho_*]$ for
+some $\rho_*<1$. It dominates a positive multiple of
+Lebesgue measure on $[\delta/2,\delta]$ for every sufficiently
+small fixed $\delta>0$. Indeed $\sigma^2$ is a quadratic
+in $Z_0$ with positive leading coefficient, continuous in
+$A$ and uniformly nondegenerate near $A=0$. Restrict $A$
+to a compact interval there and change variables on the
+decreasing branch of $\rho$ at large positive $Z_0$.
+The feature is $\E_N\sgn(\rho u+\sqrt{1-\rho^2}N)$.
+Let $\mathcal B$ map weights in $L^2(\pi)$ to the integral
+of that feature times the weights. Then $\LL=\mathcal B\mathcal B^*$.
+
+We use the polynomial approximation lemma from the last
+section of \cite{unequal}. Its proof uses precisely the two
+properties of $\pi$ just verified. For clarity, the two bounds
+are as follows in the actual binomial law of $u$.
+\begin{enumerate}
+\item $\mathcal B w$ is within $C e^{-ck}\|w\|_2$ in RMS of
+an odd polynomial of degree at most $k$.
+\item Every odd polynomial of degree $k\le\log r$ and RMS at
+most two is within $\epsilon$ of some $\mathcal B w$ with
+$\|w\|_2\le \exp(C(k+1+\log(1/\epsilon)))$, $0<\epsilon<1/2$.
+\end{enumerate}
+Briefly, the Gaussian Hermite coefficients of a feature are
+those of the sign multiplied at level $j$ by $\rho^j$.
+The sign coefficients at odd levels have magnitude
+$\asymp j^{-3/4}$. Truncation is exponentially accurate
+including the first derivative, which transfers the bound
+to the binomial law by comparison on cells of width
+$2/\sqrt r$. For the inverse, solve the moment equations
+through order $J$ on $[\delta/2,\delta]$ using the rescaled
+variable $\rho/\delta$. Polynomial coefficient norms there
+cost at most $C_\delta A_0^J$ times the $L^2(\pi)$ norm
+by the Legendre expansion, with $A_0$ absolute. Thus the
+solution costs $C_\delta A_0^J\delta^{-k}$ after increasing
+$A_0$ by a fixed factor. Choose $\delta$ with $A_0\delta<1/2$
+and take $J$ a sufficiently large multiple of
+$k+1+\log(1/\epsilon)$. This explains why a density lower
+bound on just these intervals suffices.
+
+By \eqref{eq:rec}, $p_t=\mathcal B w_t$ with
+$\|w_t\|_2\le t$ from residual contraction. The first bound
+implies the necessary approximation with degree
+$O(\log(1+T)+\sqrt{\log r})$ through any $T=r^{o(1)}$.
+Conversely the second gives an approximant of vanishing error
+with $\|w\|_2=r^{o(1)}$. By spectral calculus,
+\[
+  \|f-p_t(u)\|_2\le\|f-\mathcal B w\|_2+
+                  C(t-2)^{-1/2}\|w\|_2\quad(t>2)
+\]
+since $\sup_{0\le s\le1}\sqrt{s}(1-\eta s)^{t-2}
+\le C(t-2)^{-1/2}$. Take
+$t=2+\lceil(1+\|w\|_2)^2\log r\rceil$.
+Theorem~\ref{thm:curve} gives both directions of
+Theorem~\ref{thm:main} for the fully trained runs.

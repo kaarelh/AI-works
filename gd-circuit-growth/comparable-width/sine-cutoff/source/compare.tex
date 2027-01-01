@@ -1,0 +1,112 @@
+\section{Following the product flow}\label{sec:compare}
+
+We couple the reference state $\theta_*(s)$ of Section~\ref{sec:flow} to the actual run using the same initial arrays. We first establish a prediction estimate for the reference state, then show that this suffices to track the trajectory. The last step establishes the regularity conditions by induction.
+
+\subsection{The true prediction on the reference path}
+
+\begin{lemma}\label{lem:out}
+With probability tending to one on the initial events, uniformly on both lists and all grid times $s=th$,
+\[
+       |G_{\theta_*(s)}(x)-b(s)^\top k(x)|\le A^{-2.5}.
+\]
+\end{lemma}
+\begin{proof}
+Conditional on $B_0$ and the lists, the product flow uses $W_0 E,V_0,a_0$ only. It is equivariant under rotations of the two hidden coordinate spaces acting by
+$C\mapsto O C,\ V\mapsto O' V O^\top,\ a\mapsto O'a$.
+Consequently, with high probability throughout the grid,
+\begin{equation}\label{eq:rot}
+ \max_i\big(\|C_{i,:}\|+\|(VC)_{i,:}\|+\|(V-V_0)_{i,:}\|\big)
+        \le R/\sqrt m.
+\end{equation}
+Indeed all three matrices have Frobenius norm at most $\parr$ by the energy bound and the fixed number of active directions. Apply independent uniform rotations to the initial arrays without changing their law. Each entry of a rotated left singular basis is at most $C\log m/\sqrt m$ with superpolynomially high probability by spherical concentration, and right rotations preserve row norms. Use a union bound over the polynomially many times. We may require also $\max_{ij}|(V_0)_{ij}|\le R/\sqrt m$ and all squared row norms of $V_0$ within $A^{-100}$ of one.
+
+Condition on these three initial arrays. For fixed $x,s$ the coordinates of the second preactivation $\sqrt m Y_2$ are independent normals of means
+$t=\sqrt m C E^\top u(x)$ and common variance
+$\|(I-EE^\top)u(x)\|^2=v_1+O(R^2/A^2)$.
+This is the independent Gaussian remainder of $W_0$. By \eqref{eq:rot} and \eqref{eq:scale},
+$\|t\|_\infty+\|Vt\|_\infty\le 4R^2/A$.
+The entries of $\sqrt m H_2$ are thus independent bounded variables of means $m_2 t_i+O(A^{-2.9})$ and variances $v_2+O(A^{-1.9})$. These estimates use oddness for the means, evenness of the second moments, Taylor expansion with bounded derivatives and the small variance discrepancy.
+
+For each row of $V$ replace these independent entries by normals matching their means and variances when evaluating the expected tanh of their weighted sum. Taylor expansion through second order one entry at a time costs at most $C\sum_j |V_{ij}|^3\le C R/\sqrt m$. The resulting normal has variance within $O(A^{-1.9})$ of $v_2$ and its mean can be replaced by $m_2(Vt)_i$ at a cost of order $\parr A^{-2.9}$ in row RMS, since $V$ has operator norm at most $\parr$. Another odd Taylor expansion therefore gives
+\[
+  \|\E H_3-M V C E^\top u(x)\|\le A^{-2.7}.
+\]
+The expectation here is over the Gaussian remainder. The scalar $G_{\theta_*}(x)$ is $\parr/\sqrt m$-Lipschitz in its standard Gaussian coordinates by the forward pass. Gaussian concentration, the approximation to $E^\top u$ in Lemma~\ref{lem:geom} and a union bound prove the claim.
+\end{proof}
+
+\subsection{Deterministic stability estimates}
+
+We give estimates with regularity assumed at earlier iterates only. All sums $\intt$ below are $h$ times a sum from the initial point, excluding the terminal iterate. Comparisons of states include that terminal iterate. Write $\Delta$ for the difference of two trajectories, using $\theta'$ for the second state.
+
+\paragraph{Tracking one run.}
+For now assume both trajectories regular up to the preceding iterate. Compare the actual run $\theta$ with the reference grid $\theta'=\theta_*$, for one initialization. The reference field in the parameter coordinates is
+\[
+ \Pi\E_n r_*\nabla G^{\rm p}_{\theta_*}+O(A^{-4})
+\]
+by \eqref{eq:proj} and \eqref{eq:flow}. Indeed the $W$ component of the product gradient is $p(\E_n r_*u)^\top$ and the other components use $W\E_n r_*u$. Replacing this field by $\Pi\E_n r_{\theta_*}\nabla G_{\theta_*}$ makes an error at most $2A^{-1.3}$ in norm by \eqref{eq:gradapprox} and Lemma~\ref{lem:out}. In the latter replacement use that the directional second norm of the derivative of $G$ is $\parr A^{-1}$, by the forward estimates in Lemma~\ref{lem:local}. The grid discretization costs less than $A^{-10}$ per unit time by the polynomial equations and the small step. For instance, in \eqref{eq:flow} all array operator norms and vector norms are bounded by $\parr$, and first and second derivatives in parameter norm are bounded by $A^{5}$.
+
+The elementary identity for the two exact gradient fields $\mathcal V(\theta)=\E_n r_\theta\nabla G_\theta$ is
+\begin{equation}\label{eq:identity}
+ \ip{\Delta\theta}{\Delta\mathcal V}
+     =-|\Delta r_\theta|_2^2/\alpha
+          +\E_n r_\theta T+\E_n r_{\theta'} T',
+\end{equation}
+where $T'$ is the remainder with endpoints reversed. It follows by expanding the two directional derivatives. In this comparison $\Delta\theta$ vanishes in frozen entries so the identity also applies to the projected fields.
+
+Use \eqref{eq:sharpT} with $r_*$ in both remainder terms. The discrepancy for $r_{\theta'}$ is bounded in second norm by $\alpha A^{-2.5}$, by Lemma~\ref{lem:out}. The additional term with $\Delta r_\theta$ is bounded using \eqref{eq:rawT} and Young's inequality by
+\[
+       |\Delta r_\theta|_2^2/(2\alpha)+C\alpha A^{-1.94}\|\Delta\theta\|^4 .
+\]
+Write $e=\|\Delta\theta\|$. While $e\le A^{-0.18}$, after multiplying the identity by $2h$ and squaring the Euler step we obtain
+\begin{equation}\label{eq:gron}
+ (e^+)^2-e^2+h|\Delta r_\theta|_2^2/\alpha
+ \le h\big[(\parr\|g\|+C A^{-1.25})e^2+C A^{-1.3}e+A^{-10}\big].
+\end{equation}
+Here $\alpha A^{-1.94}e^2\le A^{-1.29}$. The step-square error divided by $h$ is negligible by the crude derivative bounds in \eqref{eq:energy}. By Lemma~\ref{lem:flow} the sum of the growth coefficients times $h$ is at most $\parr$ (the continuous integral and grid sum differ negligibly by the same derivative bounds). Discrete Gronwall from zero, bounding the linear forcing by its value at the largest $e$ so far, gives
+\begin{equation}\label{eq:track}
+  \sup e+\left(\alpha^{-1}\intt|\Delta r_\theta|_2^2\right)^{1/2}
+     \le \cK (D H A^{-1.3}+\sqrt{D H A^{-10}})\le A^{-0.25}.
+\end{equation}
+This improves the temporary bound, hence holds through the terminal point. In particular the actual residual satisfies
+\begin{equation}\label{eq:resclose}
+              \intt |r_\theta-r_*|_2\le D A^{-0.23}
+\end{equation}
+by Cauchy--Schwarz and Lemma~\ref{lem:out}.
+
+\paragraph{Stability under changing the Gaussian seed.}
+Write $\zeta=\sqrt m(W_0,V_0,a_0)$ for the standard Gaussian vector of remaining initial entries and $e_0=\|\Delta\zeta\|/\sqrt m$. For two actual trajectories, each satisfying the preceding hypotheses and estimates, we claim
+\begin{equation}\label{eq:seed}
+                    \sup\|\Delta\theta\|\le A^{0.0002} e_0.
+\end{equation}
+Use \eqref{eq:identity} for this new pair. For each endpoint use its own reference residual in \eqref{eq:sharpT}. The added growth coefficient from \eqref{eq:rawT} has integral bounded by $2A^{-0.97}D A^{-0.23}=o(1)$ by \eqref{eq:resclose}. Thus for full training the claim follows from Gronwall. The squared-step term contributes only $h(mn)^8$ to the growth coefficient.
+
+For a frozen array, only in the experiment $f=f_k$, the constant discrepancy $\Delta_0=(I-\Pi)\Delta\theta$ has norm at most $e_0$. Subtract $\ip{\Delta_0}{\Delta\mathcal V}$ from \eqref{eq:identity}. A Lipschitz bound in the initial discrepancy is essential for the concentration argument. The part with $\Delta r_\theta$ costs at most
+$|\Delta r_\theta|_2^2/(2\alpha)+\parr\alpha A^{-2}e_0^2$
+by the directional derivative bound. For the part with the gradient difference, the following estimate holds for any unit perturbation $\Omega$ in an upper array:
+\[
+ |(\nabla G_{\theta'}-\nabla G_\theta)\cdot\Omega|_2
+           \le\parr A^{-1}\|\Delta\theta\|.
+\]
+Indeed in the readout direction use $\Delta H_3$ directly. In the $V$ direction take the difference of the product $a^\top D_3\Omega_V H_2$. The mask difference on $a$ costs at most $2R|\Delta Y_3|_4$ in fourth norm and $|\Omega_V H_2|_4\le\parr/A$. The other terms use the forward difference bounds directly. In the $W$ direction the reverse vector $D_2 V^\top D_3 a$ changes by at most
+$\parr(\|\Delta\theta\|+R|\Delta Y_3|_4+R^4|\Delta Y_2|_4)$
+in fourth norm, using the endpoint bound on $V^\top D_3 a$ when changing $D_2$. Pair this with the fourth norm of $\Omega_W u_B$, and use the negligible change of $u_B$ for the remaining term.
+
+With the training residual norm bounded by two, the added integrated errors are at most
+$\parr[(D/A)^2 e_0^2+(D/A)e_0\sup\|\Delta\theta\|]$.
+Gronwall therefore bounds the supremum by $\cK(1+D/A)e_0$. By the explicit definition of $r$ and $\lambda_k$, $D/A\le A^{0.0001}$ for large $d$. This proves \eqref{eq:seed}.
+
+The reference trajectories themselves satisfy \eqref{eq:seed} without any regularity assumption. Indeed apply the same remainder identity \eqref{eq:identity} directly to $b^\top k(x)$ in the population, with training replaced by continuous time. Each remainder paired with its residual is bounded by $\parr\|g\|\|\Delta\theta\|^2$ since it is a sum of mixed products times $k(x)$ and $\E_X r_* k=g$. More precisely here use the distance in $(C,V,a)$ since the remaining columns of $W$ do not affect the prediction and stay fixed. With freezes the same extra terms as above use $\|\sigma\|_\infty\lesssim 1/A$ on the active columns. Here $\|\sigma\|_\infty$ means the largest $\sigma_j$. This gives the estimate by Lemma~\ref{lem:flow} and continuous Gronwall, including the constant difference in the untouched columns.
+
+\subsection{Regularity follows by concentration}
+
+We spell out the probability argument to avoid a uniformity assumption on the masks at adaptively chosen states. Conditional on $B_0$ and the lists, all remaining initial entries are generated by the standard Gaussian vector $\zeta$. The earlier high probability events, including Lemma~\ref{lem:out}, have conditional probability $1-o(1)$, restricting the conditioning data to a high probability event if necessary. These events can be taken invariant under permutations of neurons at the last two hidden layers. For instance every individual coordinate bound at a layer is required for all its coordinates.
+
+On any such invariant set of probability at least $0.9$, suppose a nonnegative row statistic is $C$-Lipschitz in $\zeta$ and the root mean square over rows is at most $b$. It is at most $4b$ on a subset of unconditional probability at least $0.6$ by exchangeability. By Lipschitz extension and the Gaussian median concentration inequality, exceeding $4b+t C$ on the set has probability at most $2\exp(-c t^2)$ for $t\ge1$. We apply this with $t=A^{0.0001}$ and union bounds over polynomially many rows, grid times and sample points.
+
+For the reference trajectory use \eqref{eq:seed} already proved unconditionally on the initial events. For the actual trajectory, assume reference regularity and that actual regularity holds at all preceding steps. Then \eqref{eq:track} and \eqref{eq:seed} apply up to and including the current point, without assuming the new bounds. In each application:
+\begin{itemize}
+\item The scaled readout coordinates $\sqrt m |a_l|$ are $A^{0.0002}$-Lipschitz, with row root mean square at most $\parr$. This proves the first row bound in \eqref{eq:reg}.
+\item For $\sqrt m |(Y_i-Y_i^0)_l|_2$, the Lipschitz constants are at most $\parr A^{0.0002}/A$ by \eqref{eq:seed} and the forward difference estimates. The row root mean square is at most $\parr/A$ by applying the forward estimates from initialization. This proves the last bound in \eqref{eq:reg}.
+\item After imposing the readout bound, the scaled entries of $V^\top D_3(x)a$ have Lipschitz constants at most $\parr R A^{0.0002}$ and row root mean square at most $\parr$. In fact $\|\Delta Y_3(x)\|\le\parr\|\Delta\theta\|$ pointwise by the bounded activations in normalized units and the input derivative factor $\omega/\sqrt m$. The $\sqrt m$ in a change of mask is canceled up to $R$ by $\|a\|_\infty$. This gives the remaining bound.
+\end{itemize}
+At each step impose bounds over all rows together to preserve permutation symmetry. The total excluded probability after the initial events is bounded by a polynomial times $\exp(-c A^{0.0002})$, keeping every set used in the argument above probability $0.9$. This first proves regularity of the reference path on the grid, then by induction regularity of the actual one and the validity of \eqref{eq:track} throughout.

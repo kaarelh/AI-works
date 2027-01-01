@@ -1,0 +1,62 @@
+\section{A transition at the square root of log time}\label{sec:threshold}
+
+The approximation criterion can distinguish two signal strengths
+that both diverge slower than every power of dimension.
+
+\begin{proposition}\label{prop:scale}
+If $B_*^2\ge c\log T$ for some fixed $c>0$, the condition
+$\D_T\to0$ is equivalent to $R\to+\infty$ in probability.
+\end{proposition}
+\begin{proof}
+Let $Z_\infty$ be the standard normal given by adjoining
+$\sgn(g)$ to the functions defining $Z$. For $|s|\ge1$,
+\begin{equation}\label{eq:sat}
+ \E|Z(s)-\sgn(s) Z_\infty|^2+q_s
+       +|1-\sgn(s)\E_g[H_s(g)\sgn(g)]|\lesssim 1/|s|.
+\end{equation}
+Indeed $H_s(g)=2\Phi(a(g)s)-1$ with
+\[
+            a(g)=\frac{\nu\mu g}
+                   {\sqrt{\nu^2\rho^2g^2+
+                                 \lambda^2(\mu^2+\rho^2)}} .
+\]
+The discrepancy from $\sgn(sg)$ is bounded by
+$2\exp(-c' s^2\min(1,g^2))$, whose Gaussian integral is
+$O(1/|s|)$. If $R\to+\infty$, then $s\to+\infty$ and
+$w\to\infty$. In \eqref{eq:k}, after division by $\nu w$
+the sign argument approaches $Z_\infty$ in probability.
+The readout equal to the constant $\sgn Z_\infty$ therefore
+has vanishing expected loss and penalty.
+
+Conversely, vanishing $\D_T$ first requires $|R|\to\infty$
+in probability. Otherwise the law of $s=R+N$ has density
+bounded below on $[-1,1]$ along a subsequence. At fixed $Z$
+every readout is odd under $(s,e)\mapsto(-s,-e)$, so its
+squared loss against one on this interval is bounded below.
+There must also be a positive fraction of $R>0$, since
+\[
+      \E R=\gamma\|p\|_2^2\ge0,\qquad
+      \E|R|\ge B_*/\sqrt3
+\]
+by sign moments. If $R$ does not diverge positively, pass to
+a subsequence on which both signs have probability bounded
+below. The same is then true of $s$ with $|s|\to\infty$
+in probability.
+
+Choose a fixed large $M$. On an event of $Z$ of probability
+bounded below, $|Z_\infty|>2M$ and on positive fractions of
+both signs of $s$ we have
+\[
+     |Z(s)+\sqrt{q_s}\,e-\sgn(s)Z_\infty|\le M.
+\]
+This follows from \eqref{eq:sat} and Markov's inequality over
+$Z$. On these two sets the feature in \eqref{eq:k} lies within
+$C\exp(-c' M^2 w^2)$ in Hilbert norm of opposite constant
+signs. Indeed the Gaussian perturbation over $Z',e'$ has
+fixed variance $\lambda^2v$ and Jensen's inequality bounds
+the squared norm by four times the sign error probability.
+Choose $M$ so large that this distance is $o(T^{-1/2})$.
+No readout of norm at most $\sqrt T$ can predict one on
+both sets with vanishing mean squared error. Larger norms
+already incur unit penalty. This contradicts $\D_T\to0$.
+\end{proof}

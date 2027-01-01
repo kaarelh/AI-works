@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a nonlinear function of a weak linear vote},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\unit}{\operatorname{unit}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\W}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\pO}{O_{\rm p}}
+\newcommand{\vp}{\varphi}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\hatt}{\widehat}
+\newcommand{\newsection}[1]{\section{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Wb}{\widetilde{\mathcal W}}
+\newcommand{\PhiN}{\Phi}
+\newcommand{\err}{\mathcal E}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\mym}{\mathfrak m}
+\newcommand{\std}{\mathsf G}
+\title{Learning a nonlinear function of a weak linear vote}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A two-hidden-layer tanh network receives independent fair bits
+with arbitrary signed Boolean labels. In a large-step regime the
+first update learns new signs in both hidden layers. When the
+linear Fourier signal is as weak as the sampling noise, we
+identify the exact asymptotic test error after polynomially
+many steps. It equals the error of the best odd function of
+the population linear prediction plus independent Gaussian noise.
+The upper bound selects readout features whose signs approximate
+nonmonotone functions of the noisy prediction. A consequence
+is a family of targets approaching three-bit parity that
+the network learns with vanishing error, although no bounded
+number of steps suffices and the sign of the population linear
+prediction fails on most inputs.
+\end{abstract}
+
+\section{The rule seen through one noisy number}
+
+Let $f=f_d$ take values in $\{-1,1\}$ on independent uniform
+signs $X\in\{-1,1\}^d$. Define
+\[
+ n=\lceil d^{3/2}\rceil,\quad \gamma=\sqrt{n/d},
+ \quad p=\E[X f(X)],\quad Z=\gamma p^\top X+N,
+\]
+where $N$ is an independent standard normal. Put
+$f_o(x)=(f(x)-f(-x))/2$ and
+\[
+  \err_{\rm odd}=\inf_{a\text{ odd}}\E(f(X)-a(Z))^2
+            =1-\E\big[\E(f_o(X)\mid Z)^2\big].
+\]
+The infimum is over measurable functions. The equality follows
+from symmetry of $(X,N)$ under simultaneous negation.
+
+Draw $n$ independent labeled examples and reuse them in every
+step of gradient descent. The network has no biases and computes
+\begin{equation}\label{eq:model}
+ F(x)=(mL)^{-1} a^\top\tanh\left(\frac{U}{\sqrt m}\tanh(Wx)\right),
+             \qquad L=m^{300}.
+\end{equation}
+Both hidden widths equal $m$. All entries are initialized
+independently, as $N(0,1/d)$ for $W$ and $N(0,1)$ for $U,a$.
+The common step size on the empirical mean of $(f-F)^2/2$ is
+$mL^2$, applied directly to $W,U,a$. Equivalently fit labels
+$L f$ at step $m$ with the averaged readout and then divide
+the predictions by $L$. This scaling is important. It
+saturates both hidden layers on the first simultaneous update.
+
+Write $\risk_t=\E_X(F_t(X)-f(X))^2$ conditional on the run,
+and set $T=\lfloor d^{1/100}\rfloor$. Take polynomial widths
+$m\ge d^P$ with $P$ a sufficiently large absolute constant.
+Limits of random quantities are in probability.
+
+\begin{theorem}[The weak-signal curve]\label{thm:main}
+For any sequence of signed Boolean labels such that
+$\gamma\|p\|_2$ is bounded,
+\[
+     \risk_T=\err_{\rm odd}+o_P(1),\qquad
+     \min_{0\le t\le T}\risk_t=\err_{\rm odd}+o_P(1).
+\]
+The first conclusion holds also at any deterministic
+$t\to\infty$ with $t\le T$.
+\end{theorem}
+
+For this learner \cite{margin} proves a lower bound by the error
+of prediction from the noisy scalar. The odd version of the
+bound will follow from the same proof. The new assertions are
+attainment and the separation below.
+
+\begin{corollary}[Later learning with the wrong linear sign]
+\label{cor:parity}
+There are signed Boolean targets converging in probability to
+$X_1X_2X_3$ with $\gamma\|p\|_2\to\infty$ slower than every
+positive power of $d$ and
+\[
+     \Pp(f(X)p^\top X<0)\to3/4,\qquad \risk_T\to0 .
+\]
+For these targets the minimum test risk through any fixed
+number of steps fails to converge to zero.
+\end{corollary}
+
+\begin{proof}
+Fix a positive integer $B$. On an event in the last $d-3$
+bits of probability within $2^{-(d-3)}$ of $2B/\gamma$,
+use majority of the first three bits. Elsewhere use their
+product. This construction applies for all large $d$.
+Both rules have mean zero and only the majority has nonzero
+linear coefficients, equal to $1/2$ on the first three bits.
+Consequently $\gamma p^\top X=B(X_1+X_2+X_3)+o(1)$ uniformly.
+An odd predictor from $Z$ can round to the nearest of
+$-3B,-B,B,3B$ and return the corresponding three-bit product.
+Its risk is at most $4\Pp(|N|\ge B-o(1))+o(1)$.
+
+For fixed $B$ apply Theorem~\ref{thm:main}. Now let $B$ grow
+in sufficiently long successive dimension intervals. More
+precisely, on interval $B$ start above a dimension threshold
+where the probability that the risk exceeds
+$4\Pp(|N|\ge B)+1/B$ is at most $1/B$. Require also
+$d\ge\exp(B^2)$ and $2B/\gamma\le1/B$, and take the
+thresholds strictly increasing. This gives the stated growth
+and risk. The product disagrees with majority on six of the
+eight patterns. The last conclusion follows by the bounded-time
+criterion of \cite{cascade}, which requires
+$\gamma f(X)p^\top X\to+\infty$ in probability.
+\end{proof}
+
+Thus one cannot extend that bounded-time criterion directly to
+a polynomial deadline at one sample size. There is no conflict
+with the theorem of \cite{margin} requiring success at both
+$n=\lceil d^{3/2}\rceil$ and $n=d^2$. At the larger sample size this construction
+has a strong enough linear signal for the single-deadline
+converse of \cite{cascade} to rule out strong learning.
+
+\paragraph{Idea of the upper bound.}
+For a fixed input the empirical linear prediction fluctuates
+about the population prediction. Its fluctuations are a
+genuine source of label uncertainty. There is also Gaussian
+randomness in the signs learned by the network. We exhibit
+functions of this randomness whose correlations with the
+features span all odd continuous functions of the empirical
+vote on bounded intervals. Conditioning a readout feature
+on a large value of one of these functions makes its sign
+predictable. The conditioning is a device for finding a
+comparator in the readout space. The training algorithm remains
+ordinary gradient descent. Since the very same data determine
+the features and the readout updates, a separate generalization
+argument is necessary.
+
+\input{prelim}
+\input{probes}
+\input{delete}
+\input{conclude}
+
+\begin{thebibliography}{9}
+\bibitem{cascade} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What survives a large gradient step in a deep Gaussian
+network?} Companion manuscript.
+\bibitem{margin} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A linear margin test across sample sizes.}
+Companion manuscript.
+\end{thebibliography}
+\end{document}

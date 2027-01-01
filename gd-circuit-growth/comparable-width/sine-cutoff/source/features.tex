@@ -1,0 +1,52 @@
+\section{Extracting the signal directions}\label{sec:features}
+
+Use $\|\cdot\|$ for Euclidean or matrix operator norms and $\|\cdot\|_\fro$ for the Frobenius norm. Parameter vectors use Euclidean norm on entries. Draw an additional independent test list of $n$ inputs. Write $\E_n$ for training average, and $|Z|_p$ for the empirical $L^p$ norm on either list, with Euclidean length inside for vector-valued functions. Bounds in these norms apply to both lists unless specified otherwise. We write $\parr$ for a quantity bounded by a fixed polynomial in $1+L$, and $\cK$ for a bound $\exp(\parr)=d^{o(1)}$. Both may change from line to line. Constants may depend on $k$ and the fixed polynomial upper bounds on $m,n$. In particular
+\[
+ A\le D\le A^{1.01},\qquad
+ R=A^{0.001},\qquad \parr,\cK=o(R).
+\]
+
+Use subscript $0$ on a weight for its initialization. Define
+\[
+ u_B(x)=m^{-1/2}\sin(\omega B x^+),\qquad u=u_{B_0}.
+\]
+The expected kernel is
+\[
+ \E_{B_0} \ip{u(x)}{u(y)}
+     =A^{-2}\sinh(\tau(1+x^\top y)).
+\]
+On the $(d+1)$-cube this kernel, before fixing the last input to $1$, has only odd degrees. Expanding the exponentials into products $\cosh\tau+x_i y_i\sinh\tau$ shows that after restriction to the $d$-cube the eigenvalue on each pair of degrees $j-1,j$ is exactly $\lambda_j$.
+
+Put $J=12r+1$. For odd $j\le J$ let $f_j=f_{\le j}-f_{\le j-2}$, $\mu_j=\|f_j\|_{L^2}$. Retain only the indices with $\mu_j>0$ in the vectors and matrices below. Put $\xi_j=f_j/\mu_j$, so $\xi_j$ is a unit vector in the paired Fourier space. The active coordinate of an input is
+\[
+     k_j(x)=\sigma_j\xi_j(x).
+\]
+Write $k(x)$ for the vector of these coordinates. An empty coordinate set is allowed, with the usual empty sums and zero function. By counting characters and using $\tanh\tau=O(\log d/d)$,
+\begin{equation}\label{eq:scale}
+   \sup_x\|k(x)\|\le R/A,\qquad
+   \sup_x|\alpha k_j(x)|\le A^{0.01}.
+\end{equation}
+
+\begin{lemma}\label{lem:geom}
+With probability tending to one over the lists and $B_0$, there is an orthonormal column matrix $E$ with one column per retained index, depending only on $B_0,f$, satisfying
+\[
+ \sup_x\|E^\top u(x)-k(x)\|\le A^{-100}.
+\]
+On each list the diagonal of the kernel of $u$ is within $A^{-200}$ of $v_1$, and the absolute off-diagonal entries are at most $2A^{-2}$. For $b$ equal to $f$ or any $\xi_j$,
+\begin{equation}\label{eq:proj}
+ \left\|\E_n b u-E\,(\sigma_j \ip{b}{\xi_j}_{L^2})_j\right\|\le A^{-6}.
+\end{equation}
+The same holds on the test list. The empirical inner products between $f$ and the $\xi_j$, including among the $\xi_j$ themselves, are within $A^{-100}$ of their population values.
+\end{lemma}
+\begin{proof}
+Uniformly on all cube pairs the kernel of $u$ differs from its expectation by at most $A^{-400}$ with probability tending to one by Hoeffding and the bound on $m$. On the lists all normalized inner products of distinct augmented inputs are at most $d^{-2/5}$ in absolute value with high probability by the sign tail bound. This proves the kernel estimates. Form the columns $\E_X \xi_j(X)u(X)/\sigma_j$. Their Gram entries differ from identity by at most $A^{-400}/\sigma_J^2$, and their products against $u(x)$ differ from the desired coordinates by at most $A^{-400}/\sigma_J$. Since $\sigma_J\ge A^{-8}$ for large $d$, multiplying by the inverse square root of the Gram matrix gives the stated $E$.
+
+The unrepresented population tail of $f$ has coefficient vector against $u$ of squared length at most $\lambda_{J+2}+A^{-400}$ by the kernel bound and orthogonality. Empirical averages of the vectors $b u$ differ from population by at most $A^{-200}$ with high probability by their second moments, since $\|b\|_{L^2}\le1$. For scalar inner products also use $\sup|\xi_j|\le C_J d^{J/2}$ by counting. These observations give \eqref{eq:proj} and the last assertion.
+\end{proof}
+
+Hereafter condition on this event. For a vector of features $U(x)$ define $\|U\|_{(p)}=\sup_{\|v\|\le1}|v^\top U|_p$. A list kernel with diagonal bounded by a constant and off-diagonal bounded by $C A^{-2}$ gives
+\begin{equation}\label{eq:direction}
+ \|U\|_{(p)}\lesssim A^{-1}\quad (2\le p\le 8),
+ \qquad |T_0 U|_p\lesssim A^{-1}\|T_0\|_\fro
+\end{equation}
+for any matrix $T_0$. Indeed $\|\E_n bU\|^2\lesssim A^{-2}+n^{-2/p}$ when $|b|_{p/(p-1)}\le1$, by splitting diagonal and off-diagonal terms. Use duality and sum the squared row norms. This applies in particular to $u$.

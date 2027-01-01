@@ -1,0 +1,86 @@
+\section{The noise in the empirical vote}\label{sec:noise}
+
+Apply the preceding result to
+$g(X)=f(X)-\E[f(X)\mid I(X),S]$, with the conditional mean
+taken on fresh uniform inputs. By orthogonality and expansion
+of the square, the minimum Gaussian test risk is at least
+$\E_X g^2-o_{\Pp}(1)$.
+The remaining step compares the random bin masses with
+those for the independent Gaussian corruption in the theorem.
+
+\begin{lemma}\label{lem:clt}
+In probability over the sample the joint masses of
+$(f(X),I(X))$ conditional on $S$ differ in total variation
+by $o(1)$ from those of $f(X)$ and the bin of
+$\gamma p^\top X+N$.
+\end{lemma}
+\begin{proof}
+For a fixed pair $x,x'$ put $v_x=\gamma p^\top x$.
+The two empirical votes are the normalized sum of $n$
+independent vectors with coordinates
+$f(X_i)x^\top X_i/\sqrt d$ and
+$f(X_i)(x')^\top X_i/\sqrt d$, normalized by $1/\sqrt n$.
+Their mean vector is $(v_x,v_{x'})$ and covariance
+\[
+       \begin{pmatrix}1&t\\t&1\end{pmatrix}
+        -\frac1n(v_x,v_{x'})^\top(v_x,v_{x'}),\qquad
+                    t=x^\top x'/d .
+\]
+The centered third absolute moment of a summand before
+normalization is uniformly bounded by sign moments.
+For independent uniform inputs, except for negligible probability,
+$|t|\le1/4$ and $|v_x|,|v_{x'}|\le d^{0.11}$. Thus whitening
+has bounded norm. The bivariate Berry--Esseen bound for convex
+sets \cite{bentkus} gives error $O(n^{-1/2})$ for rectangles
+compared with the Gaussian of the same mean and covariance.
+Replacing the covariance by identity costs
+$O(|t|+(v_x^2+v_{x'}^2)/n)$ by differentiating Gaussian
+densities on a compact spectral interval.
+After averaging absolute errors over independent input pairs
+this is $O(d^{-1/2})$, uniformly in the rectangle.
+The corresponding univariate bound follows the same way.
+
+For each label and bin let $P_S$ be its conditional mass
+and $P_*$ the mass in the independent Gaussian experiment.
+Then $|\E_S P_S-P_*|=O(d^{-1/2})$ and
+$|\E_S P_S^2-P_*^2|=O(d^{-1/2})$ by the two estimates,
+inserting the label indicators before averaging.
+Consequently $\E_S|P_S-P_*|=O(d^{-1/4})$.
+There are $O(d^{0.22})$ cells, proving the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scalar}]
+Optimal prediction from bins uses values in $[-1,1]$,
+so the difference in the two minimal squared losses is
+bounded by four times total variation. Binning can only
+increase the optimal loss in the independent Gaussian
+experiment. Thus $\E_X g^2\ge\mathcal E-o_{\Pp}(1)$.
+The Gaussian comparison proves the bound for the actual
+network.
+
+The predictor is odd at every update, so its risk is
+also at least $(\E f)^2$. Suppose $\gamma\|p\|_2\le B$
+for a fixed $B$. If $|\E f|\le1/2$, each label has
+probability at least $1/4$. Each occurs with probability
+at least $1/8$ jointly with $|\gamma p^\top X|\le 4(1+B)$,
+by the second moment bound. On $[-1,1]$ the joint densities
+of the noisy scalar with either label therefore have a
+positive common lower bound depending just on $B$. This
+gives a positive lower bound on misclassification and hence
+on squared error. If $|\E f|>1/2$, use oddness.
+
+Finally for $p=0$ one can obtain the sharper bound by using
+the odd part $f_o(x)=(f(x)-f(-x))/2$ in the test correlation
+argument, keeping the actual training labels. This part is
+bounded by one and has mean zero. In Lemma~\ref{lem:clt}
+the same proof with its three possible values as labels
+shows that their bin probabilities are asymptotically those
+of independent variables, since $v_x=0$.
+Consequently $\|\E[f_o\mid I,S]\|_2=o_{\Pp}(1)$ by the
+same optimal-loss comparison. The Gaussian predictors are
+odd almost surely by $b(-x)=-b(x)$ and the odd field $r$
+with nonzero score variances. Their loss splits into the
+squared norm of the even part and the loss on $f_o$.
+Applying the bin residual bound to the latter gives
+$1-o_{\Pp}(1)$, as claimed.
+\end{proof}

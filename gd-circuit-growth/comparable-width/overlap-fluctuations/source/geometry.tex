@@ -1,0 +1,158 @@
+\section{Covariance bounds up to quadratic sample size}
+\label{sec:geometry}
+
+Hereafter $H=2$ and $d^{3/2}\le n\le d^2$. Work conditionally on training
+inputs satisfying \eqref{eq:basic} and the following additional
+high probability estimates. Write $t_{ij}=x_i^\top x_j/d$,
+$C=C_1$, $B=B_1$. In this section vectors and matrices have
+ordinary Euclidean and operator norms, with no sample normalization.
+
+\begin{lemma}\label{lem:kernel}
+With probability tending to one,
+\begin{equation}\label{eq:even}
+ \|X_S^\top X_S/n-I\|_{\op}=o(1),\qquad
+ \|C\|_{\op}\le C_*n/d,\qquad
+ B=\beta\1\1^\top+B',\quad cI\preceq B'\preceq C_* I
+\end{equation}
+for constants $0<c<C_*$ and $c\le\beta\le C_*$. Moreover
+any fixed even power series $k$ with nonnegative coefficients
+summable at one satisfies
+\[
+           \sum_{ij} b_i b_j k(t_{ij})
+            \le C_k\big(\|b\|_2^2+(\1^\top b)^2\big).
+\]
+\end{lemma}
+\begin{proof}
+The first estimate follows by matrix Chernoff. For the second,
+$C$ is the entrywise application to $(t_{ij})$ of a power series
+with nonnegative coefficients and zero constant term. Schur
+multiplication by a correlation matrix is a positive unital
+map and hence contracts the operator norm on symmetric matrices.
+Thus all positive powers have operator norm $O(n/d)$.
+
+We claim the matrix $(t_{ij}^2-1/d)$ is positive semidefinite
+with bounded operator norm. It suffices to prove this claim
+for $n=d^2$, since for a shorter list we can append independent
+rows and then take a principal submatrix. For this claim alone
+set $n=d^2$. The matrix is the Gram of
+$u_i=(x_{ia}x_{ib})_{a\ne b}$ divided by $d^2$. These
+independent vectors have norms at most $\sqrt n$ and for
+each unit $v$ the scalar $v^\top u_i$ has mean zero and
+$L^r$ norm at most $Cr$ for $r\ge2$ by the degree-two
+hypercontractive inequality on the cube. The following net
+argument gives the needed bound without a logarithmic loss.
+
+Set $D=\sup_{\|b\|_2\le1}\|\sum b_i u_i\|_2$. For dyadic
+$1\le k\le n$, disjoint subsets $I,J$ of sizes at most $k$,
+$|b_i|\le k^{-1/2}$ on $I$, and $\sum_{j\in J} a_j^2\le1$,
+simultaneously with probability tending to one,
+\[
+   \left|\left\langle\sum_{i\in I}b_i u_i,
+                     \sum_{j\in J}a_j u_j\right\rangle\right|
+                \le C D\sqrt k\log(en/k).
+\]
+Indeed fix $I,J$ and condition on the right sum. Bernstein's
+inequality for independent variables with the displayed moment
+bound gives failure probability at most
+$2\exp(-A k\log(en/k))$ for the same inequality with $D$
+replaced by the norm of that sum, for any fixed $A$ by increasing
+$C$. Union bound over subsets, corners of the left box and a
+half-net of the right ball of size at most $5^k$, then extend by
+linearity using $D$. For arbitrary $b$ in the unit ball, order
+its entries by decreasing absolute value. Split the ranks into
+blocks $[k,2k)$ for these dyadic $k$, truncating the last block.
+Within each block use the estimate on the cross terms with
+the previous ranks. Its own off-diagonal sum obeys the same
+bound up to a factor four by averaging over independent random
+bipartitions of the block. The diagonal terms total at most
+$n$. Summing the geometric series gives
+$D^2\le n+C D\sqrt n$, proving the claim.
+
+Returning to arbitrary sample size in the stated range, the fourth power $(t_{ij}^4)$ has bounded norm as well. Square
+$\1\1^\top/d+(t_{ij}^2-1/d)$ entrywise and use that
+$n/d^2\le1$, together with the Schur product inequality. Higher
+powers retain this bound. The even series estimate follows,
+and for $B$ we include its constant coefficient and $1/d$
+times the quadratic coefficient in $\beta$. Positivity of
+the residual and its lower bound follow as in \eqref{eq:basic}
+by retaining a fixed sufficiently high power.
+\end{proof}
+
+\subsection{Moment estimates for row functions}
+
+We use two consequences of the Gaussian row structure. Write
+$z\sim N(0,C_0)$, $h=\phi(z)$ and $m_i=\phi'(z_i)$ in
+the proof of Theorem~\ref{thm:truth}, with $m_i$ denoting a scalar mask. For each
+fixed finite $r\ge2$,
+\begin{equation}\label{eq:moments}
+   \|a^\top h\|_{L^r}\le C_r\sqrt{a^\top C a},\qquad
+   \left\|\sum_i b_i m_i\right\|_{L^r}
+        \le C_r(\|b\|_2+|\1^\top b|).
+\end{equation}
+We will also use the second bound for certain vector-valued
+sums, with the Hilbert norm inside $L^r$. The summand replacing
+$m_i$ can be a tensor product of a fixed number of factors of
+the following types.
+\begin{itemize}
+\item smooth bounded even or odd scalar functions of the $i$th
+entries of independent Gaussian rows with covariance $C_0$
+or $C$, using a separate row for each factor,
+\item deterministic vectors $v_i$ with Gram $C$.
+\end{itemize}
+We require even total parity, counting each deterministic
+vector as odd. Multiple factors on the same Gaussian entry
+may first be combined into one bounded function.
+
+Here is a proof. First truncate each scalar Hermite expansion
+above a sufficiently high fixed degree. The low-degree sums
+have all fixed moments controlled by their second moments by
+Gaussian hypercontractivity, also for vector coefficients by
+Minkowski's inequality applied to squared coordinates.
+Their Gram kernels have nonnegative power series, with even
+total parity in the second estimate, so Lemma~\ref{lem:kernel}
+applies. For the first estimate the truncated Gram is bounded
+above by $C$ in the positive semidefinite order.
+
+For a product containing a discarded tail, expand a fixed
+even moment of the squared-norm type
+$\E\|\sum_i b_i F_i\|^{2s}$. If an index appears only once,
+condition its tail variable on the other distinct coordinates
+of that same Gaussian row. Their number is at most $2s-1$,
+and the correlation of the standardized variable with its
+optimal linear predictor is $O_s(d^{-2/5})$ by
+\eqref{eq:basic} and the forward series. The $L^2$ norm of
+the conditional expectation of a tail starting at degree
+$J$ is thus at most $C_J(O_s(d^{-2/5}))^J$ by Hermite
+orthogonality. Remaining factors have bounded moments, and
+deterministic inner products are bounded. By Cauchy--Schwarz
+this beats even the sum of absolute coefficients
+$\|b\|_1^{2s}\le n^s\|b\|_2^{2s}$ for large fixed $J$.
+If each index occurs at least twice, the sum of absolute
+coefficients is already at most $C_s\|b\|_2^{2s}$, by
+grouping equal indices. Thus the tail terms cost at most
+$C_r\|b\|_2$ in moment norm. In the first estimate use
+$C\succeq cI$ to absorb this error.
+
+For nonzero $b$, put
+\[
+        D(b)=\|b\|_2+|\1^\top b|,\qquad
+        \sigma_b=\|B^{1/2}M b\|_2,\quad M=\diag(m_i).
+\]
+For every fixed $r$ we also have
+\begin{equation}\label{eq:inverse}
+        \|\sigma_b^{-1}\|_{L^r}\le C_r/D(b).
+\end{equation}
+Indeed $\sigma_b\ge\sqrt c\|M b\|_2$ gives the estimate
+with $\|b\|_2$ in the denominator by Jensen's inequality
+and Gaussian inverse mask moments. Also
+$\sigma_b\ge\sqrt\beta|\sum b_i m_i|$. The fluctuation
+of this sum about its mean need not always cost $O(\|b\|_2)$
+because the quadratic covariance includes $\1\1^\top/d$.
+By the same proof as \eqref{eq:moments}, after removing its
+constant Hermite coefficient the moment bound is
+$C_r(\|b\|_2+|\1^\top b|/\sqrt d)$. Thus when
+$|\1^\top b|\ge\|b\|_2$ the probability of losing half
+the mean is at most $C_s(\|b\|_2/|\1^\top b|+d^{-1/2})^s$
+for any fixed $s$. Since $|\1^\top b|/\|b\|_2\le d$,
+Cauchy--Schwarz with the first inverse bound on this event
+proves \eqref{eq:inverse}.

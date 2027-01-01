@@ -1,0 +1,169 @@
+\section{Proof of the truth-table criterion}\label{sec:truth}
+
+To incorporate the correct sign in a direction, put
+\[
+ b(x)=f(x)y\odot(X_S x)/\sqrt{nd},\qquad
+          \1^\top b(x)=\sqrt{n/d}\,f(x)\hatt p^\top x .
+\]
+Uniformly in $x$, $\|b(x)\|_2=1+o(1)$ by
+Lemma~\ref{lem:kernel}. For two independent test points their
+inner product is $o_P(1)$, by the same estimate and the tail
+bound for $x^\top x'/d$. Define
+\[
+ w^2=y^\top C y,\qquad D(x)=y^\top r(b(x)),\qquad
+             u(x)=\sgn D(x).
+\]
+Here $D(x)$ is a random score, distinct from the deterministic
+quantity $D(b)$ in \eqref{eq:inverse}. By the constant lower
+eigenvalue and the positive linear kernel coefficient of $C$,
+\begin{equation}\label{eq:strength}
+            w^2\ge c\left(n+n^2\|\hatt p\|_2^2/d\right).
+\end{equation}
+Each $D(x)$ is centered Gaussian with variance between
+$c w^2$ and $C_* w^2$ by Lemma~\ref{lem:bound}. Conditional
+on the sample, for any fixed $x$,
+\begin{equation}\label{eq:norm}
+     \Pp\big(\|r(b(x))\|_2>C_*\sqrt n\big)\le e^{-c d}
+\end{equation}
+after adjusting constants. Indeed the Gaussian vector has
+covariance bounded by $C_* C$, whose trace is $O(n)$ and
+operator norm is $O(n/d)$.
+
+\subsection{The final signs}
+
+Let $k(x)$ be the feature of Section~\ref{sec:test}, viewed
+as a unit vector in $L^2$ of the independent top Gaussian
+$Z$. By the sign convention and Gaussian continuity the signed
+feature $f(x) k(x)$ is almost surely
+\[
+          \sgn\!\left(\sum_i y_i r(b(x))_i\phi'(Z_i)\right).
+\]
+The top mask covariance after centering is
+$B-(\E\phi'(Z_1))^2\1\1^\top$. The proof of
+Lemma~\ref{lem:kernel} bounds it above by
+$C_*(I+\1\1^\top/d)$. Thus, writing $\1$ also for the
+constant function in feature space, Chebyshev's inequality
+gives, whenever the norm bound in \eqref{eq:norm} holds,
+\begin{equation}\label{eq:signerr}
+  \|f(x)k(x)-u(x)\1\|_{L^2}^2
+      \le C_*/d+\min\{4,C_* n/D(x)^2\}.
+\end{equation}
+Averaging over the Gaussian score with density bounded by
+$C_*/w$ gives an upper bound
+$O(d^{-1}+\sqrt n/w)$ for the expected squared distance.
+This holds on the sample and on independent test inputs.
+
+If $\sqrt{n/d}\,\|p\|_2\ge d^\xi$ then
+$\E\|\hatt p-p\|_2^2\le d/n$ and \eqref{eq:strength}
+give $\sqrt n/w=O(d^{-\xi})$ with high probability.
+Under both the empirical and test input laws the RMS feature
+distance is consequently $O_P(d^{-\xi/2})$. In
+\eqref{eq:curve} one may replace $k(x)$ by the rank-one
+feature $f(x)u(x)\1$ with test RMS score error $o_P(1)$
+uniformly through $d^{\xi/10}$. Indeed the readout in
+feature space starts at zero at time one. Its update map is
+\[
+       A\longmapsto A+\E_n[(Y-\ip{A}{k(X)})k(X)].
+\]
+This is a contraction in the non-strict sense. The rank-one
+run has readout $\E_n u(X)\1$ at every time $t\ge2$.
+Evaluating the two update maps on this bounded readout, or
+at zero, costs at most three times the empirical RMS feature
+error. Summing these errors and adding the final test RMS
+feature error proves the replacement. In particular for
+$2\le t\le d^{\xi/10}$ the test risk of the Gaussian
+calculation is
+\begin{equation}\label{eq:late}
+          \E_X(1-u(X)\E_n u)^2+o_P(1)
+\end{equation}
+uniformly over time.
+
+\subsection{Sufficiency}
+
+If \eqref{eq:truth} holds, then $p\ne0$ eventually and
+$\Pp(f(X)p^\top X\le0)=o(1)$. In fact $\|p\|_2$
+is bounded below by a constant. For $v=p/\|p\|_2$,
+\[
+ \|p\|_2=\E[f(X)v^\top X]
+      \ge\E|v^\top X|-2\sqrt{\Pp(f(X)p^\top X\le0)},
+\]
+and $\E|v^\top X|\ge 1/\sqrt3$ by the second and fourth
+moments. Hence we may use \eqref{eq:late} with $\xi=1/5$
+and also with any $\xi$ as in the theorem.
+
+For an independent test input, the difference between the
+empirical and population signed margins multiplied by
+$\sqrt{n/d}$ is tight by the sample vector error bound. This
+also holds for a uniformly chosen training input, by omitting
+its own summand in $\hatt p$ and observing that the omitted
+term costs only $\sqrt{d/n}$. Hence $\1^\top b(x)\to+\infty$
+in probability for either input law. Rescale by this sum
+and apply \eqref{eq:stab}. It follows that $D(x)$ differs
+from $y^\top r(b_*)$ by $o_P(w)$, meaning their difference
+divided by $w$ tends to zero. The latter common scalar is
+Gaussian with standard deviation at least $c w$. Therefore
+$u(x)$ agrees with one random sign with probability tending
+to one, on both input laws. Markov's inequality and
+\eqref{eq:late} prove sufficiency.
+
+\subsection{Necessity}
+
+If \eqref{eq:truth} fails, along some subsequence
+$\sqrt{n/d}\,f(X)p^\top X\le A$ on at least a fixed positive
+fraction of the cube, for a fixed $A$. We show that with
+probability bounded below over the sample and two independent
+test inputs $x,x'$, the hypotheses of Lemma~\ref{lem:opp}
+hold for $b(x),b(x')$, with a possibly larger fixed $A$.
+
+To see this, pass to a further subsequence along which
+$\sqrt{n/d}\|p\|_2$ is bounded or tends to infinity. In the
+bounded case $\sqrt{n/d}\|\hatt p\|_2$ is tight, so with
+probability bounded below both empirical signed margins are
+bounded in absolute value. This meets the second
+condition of Lemma~\ref{lem:opp}. In the diverging case
+$\hatt p$ is relatively consistent in Euclidean norm. Thus
+with high probability $p^\top v\ge0$ for
+$v=\hatt p/\|\hatt p\|_2$. The bound
+\[
+     p^\top v\le-1/\sqrt3+
+                2\sqrt{\Pp_X(f(X)v^\top X\ge0)}
+\]
+gives a positive fraction for the second input with nonnegative
+signed empirical margin. For the first input the tight empirical
+minus population difference from the preceding subsection
+allows $A$ to be increased by a fixed amount while keeping
+a positive probability of the upper bound. Conditional
+independence of the inputs and their asymptotic orthogonality
+give the claim.
+
+On these pairs the centered Gaussian scores divided by $w$
+have bounded variances bounded away from zero, and correlation
+at most $1-c$ by Lemma~\ref{lem:opp} applied with inverse
+standard deviations as coefficients. For every fixed $M>0$,
+the event
+\[
+                D(x)>M w,\qquad D(x')<-M w
+\]
+therefore has probability bounded below by a positive constant
+depending on $M$. This follows also by compactness of the
+allowed covariance matrices, including correlation $-1$.
+The norm bounds \eqref{eq:norm} hold on all but a vanishing
+fraction of this event. By \eqref{eq:signerr} the signed
+features on the two points are within $O(1/M+d^{-1/2})$
+of opposite unit constants. For any fixed deadline $J$, all
+readout norms through $J$ are at most $J$. Choose $M$ large
+enough depending on $J$. Then for every such readout the
+sum of the two signed predictions is below one. At least one
+of the two squared errors is at least $1/4$.
+
+In particular the conditional probability of these pairs is
+bounded below with probability bounded below over the sample
+and Gaussian test. On that event every test risk through $J$
+is bounded below by a positive constant, by integrating over
+the two test inputs. The early zero predictions obey the same
+conclusion. When the additional lower bound on $\|p\|_2$
+holds, opposite signs of $D$ already imply a positive lower
+bound for \eqref{eq:late} by the same pair argument, since
+$u(x)=-u(x')$. This gives the polynomial-window necessity.
+Applying Theorem~\ref{thm:curve} to the uniform risk
+comparisons proves Theorem~\ref{thm:truth}. \qed

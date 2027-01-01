@@ -1,0 +1,192 @@
+\section{The sign features and two Gaussian estimates}
+\label{sec:prelim}
+
+Use $X_S$ for the $n\times d$ matrix of sample inputs, $y$ for
+the vector of labels, and $\E_n$ for their empirical average.
+For an input $x$ put
+\begin{equation}\label{eq:b}
+ b(x)=y\odot X_S x/\sqrt{nd},\qquad
+ t(x)=\1^\top b(x)=\gamma \hatt p^\top x,\qquad
+ \hatt p=X_S^\top y/n ,
+\end{equation}
+where $\odot$ denotes coordinatewise multiplication.
+Norms on finite vectors are Euclidean without sample normalization.
+Use $\phi=\tanh$. All constants below can depend on a fixed
+upper bound on $\gamma\|p\|_2$.
+
+\subsection{The Gaussian comparison}
+
+Conditional on the sample define two independent rows
+\[
+  z\sim N(0,C_0),\quad C_0=X_S X_S^\top/d,\qquad
+  h=\phi(z),\quad m_i=\phi'(z_i),\quad C=\E hh^\top ,
+\]
+\[
+  z'\sim N(0,C),\quad m'_i=\phi'(z'_i),\qquad B=\E m'(m')^\top .
+\]
+Here $m_i,m'_i$ denote derivative masks. We use $m$ without
+an index for the width only. Write $M=\diag(m_i)$.
+Let $g\sim N(0,B)$ be independent of $z$. Use a centered
+Gaussian linear map $\W$ on square-integrable functions of
+$(z,g)$, with covariance $\E\W(u)\W(v)=\E uv$. We allow
+an enlargement of this space by realizing $g$ on additional
+independent Gaussian coordinates. Let $\Wb$ be an independent
+map of the same kind on functions of $z'$.
+
+Write $P_h$ for orthogonal projection in row $L^2$ onto the
+span of the $h_i$. Define the map $J$ by this projection
+followed by the isometry $h_i\mapsto z'_i$, and use
+$\mathcal P$ for projection onto the span of $h_i g_j$.
+For $b\ne0$ and any $a\in\R^n$ set
+\begin{align}
+ \sigma_b&=\|B^{1/2}Mb\|_2,\qquad
+       \psi_b=(a^\top h)/\sigma_b,\notag\\
+ a^\top r(b)&=\W\left((I-\mathcal P)
+                 [(a^\top h)\sgn(g^\top M b)]\right)
+       +\sqrt{2/\pi}\,\Wb\left(\sum_i b_i m'_i J(\psi_b m_i)\right).
+                                                        \label{eq:r}
+\end{align}
+These are precisely the two parts of the Gaussian field in
+the proof of the two-layer variance bound of \cite{cascade}.
+The scalar readout in the second Gaussian map has second
+moment one and can be omitted from the covariance calculation.
+The learned features belong to the Hilbert space of functions
+of a fresh copy of $z'$. They are given by
+\begin{equation}\label{eq:sign}
+       k(x)(z')=\sgn\!\left(n^{-1/2}
+                      \sum_i y_i r_i(b(x))m'_i\right).
+\end{equation}
+Use the same random maps for every input. In this calculation
+$A_1=0$ and the readout subsequently updates by
+\begin{equation}\label{eq:fit}
+       A_{s+1}=A_s+\E_n[(Y-\ip{A_s}{k(X)})k(X)].
+\end{equation}
+The test risks of these scores, using zero at time zero also,
+can be coupled to the actual network risks within $o_P(1)$,
+uniformly through $T$, by Theorem 1 of \cite{cascade}.
+All further arguments concern this Gaussian model.
+
+We use the following estimates of \cite{cascade,margin}.
+Set $D(b)=\|b\|_2+|\1^\top b|$ and $w_a^2=a^\top C a$.
+On a sample event of high probability,
+\begin{align}
+ c C&\preceq\cov(r(b))\preceq C_* C,\notag\\
+ \|a^\top h\|_q&\lesssim_q w_a,\qquad
+ \|\sigma_b^{-1}\|_q\lesssim_q D(b)^{-1},\qquad
+ \|\sigma_b\|_q+\|\1^\top M b\|_q\lesssim_q D(b),\label{eq:mom}\\
+ \|a^\top (r(b)-r(\tilde b))\|_2&\lesssim
+                 w_a D(b-\tilde b)^{1/4}
+      \qquad\text{if }D(b),D(\tilde b)\ge1/2 .             \label{eq:cont}
+\end{align}
+Here scalar moment norms use the indicated Gaussian laws,
+and $q\ge2$ is arbitrary and fixed.
+For \eqref{eq:cont} see the continuity lemma of \cite{margin}.
+The estimates hold also after removing one or two sample
+points. The covariance and moment proofs use only the
+geometry below, which is inherited by principal submatrices
+and deletion of two rows. Use the same scaling in \eqref{eq:b}
+after deletions, which does not change the signs.
+
+\subsection{Geometry below the quadratic sample size}
+
+The following estimates can be required simultaneously outside
+a set of sample probability $O(d^{-10})$, also when a fixed
+number of independent input points are appended.
+\begin{lemma}\label{lem:geom}
+Put $K=C_0$, $c_1=\E\phi'(N)$, $v=\E\phi(N)^2$, and
+$N'=\sqrt v N$, with standard normal $N$. Define
+\[
+ \mu=\E\phi'(N),\quad \nu=\E\phi'(N'),\quad
+ \rho^2=\var(\phi'(N)),\qquad \lambda^2=\var(\phi'(N')) .
+\]
+Then $\|X_S^\top X_S/n-I\|_{\op}=o(1)$ and
+$\max_{i\ne j}|K_{ij}|=O(\sqrt{\log d/d})$.
+The covariance matrices satisfy
+\begin{align}
+ C&=c_1^2 K+(v-c_1^2)I+O_{\op}(d^{-1/4}),              \label{eq:C}\\
+ \cov(m_i)&=\rho^2 I+\alpha_1\1\1^\top/d+O_{\op}(d^{-1/4}),
+                                                               \notag\\
+ B&=(\nu^2+\alpha_2/d)\1\1^\top+
+                         \lambda^2 I+O_{\op}(d^{-1/4}) ,      \label{eq:B}
+\end{align}
+where $\alpha_i$ are nonnegative constants, and
+$\cov(m_i)$ denotes the matrix of the whole first mask row.
+\end{lemma}
+
+\begin{proof}
+The first two estimates are the usual sign matrix and
+sign-sum concentration bounds. As in the sample covariance
+lemma of \cite{cascade}, put
+$u_i=(x_{ia}x_{ib})_{a\ne b}$. The dyadic net bound in
+that proof, applied to the off-diagonal terms alone, gives
+\[
+ \sup_{\|b\|_2\le1}\Big|\sum_{i\ne j}b_i b_j u_i^\top u_j\Big|
+ \le C D_0\sqrt n,\qquad D_0=\sup_{\|b\|_2\le1}\Big\|\sum b_i u_i\Big\|_2 .
+\]
+Indeed the proof uses the subexponential bound
+$\|u_i^\top w\|_q\le C q\|w\|_2$ and the dyadic partition of
+coefficient ranks, giving a sum of
+$C D_0\sqrt k\log(en/k)$ over dyadic $k\le n$.
+The union bound there can use any fixed polynomial failure
+probability by increasing $C$. Thus $D_0^2\le d^2+C D_0\sqrt n$
+and $D_0=O(d)$. Dividing by $d^2$ gives
+\[
+             K^{\odot2}=(1-1/d)I+\1\1^\top/d+
+                                      O_{\op}(d^{-1/4}).
+\]
+For $K^{\odot3}$ multiply entrywise by $K$, a contraction
+in operator norm by positivity and unit diagonal.
+Since $\|K\|_{\op}=O(n/d)$ this gives
+$K^{\odot3}=I+O_{\op}(d^{-1/4})$, also for every higher
+power. The kernel expansions in \cite{cascade} have nonnegative
+summable coefficients and the parity of the row functions.
+The linear coefficient of $C$ is $c_1^2$ by Gaussian
+integration by parts. Its remaining diagonal mass is positive
+since $\phi$ is nonlinear. This proves the estimates.
+\end{proof}
+
+\subsection{A mask weighted by small coefficients}
+
+\begin{lemma}\label{lem:normal}
+On this geometry, for any deterministic vector $b$ with
+$D(b)=O(1)$ and $\|b\|_\infty\le\log^2 d/\sqrt n$, the
+centered mask sums
+\[
+        \sum b_i(m_i-\mu),\qquad \sum b_i(m'_i-\nu)
+\]
+are asymptotically Gaussian with variances
+$\rho^2\|b\|_2^2$ and $\lambda^2\|b\|_2^2$, respectively.
+This means convergence of the characteristic function
+difference at every fixed argument. The assertion includes
+joint laws for a fixed number of coefficient vectors, by
+linear combinations.
+\end{lemma}
+\begin{proof}
+Consider either sum $F$ as a function of standard normal
+coordinates. The covariance formula gives the variance
+up to $o(1)$. Its Hessian has operator norm at most
+$C(n/d)\|b\|_\infty=o(1)$ everywhere by bounded derivatives.
+Also $\E\|\nabla F\|_2^2=O(1)$ since the kernel for this second
+moment is the entrywise product of the covariance of the
+Gaussian inputs and the second moment kernel of their
+odd differentiated masks. It has a summable nonnegative
+series of even powers in $K$ as in Lemma~\ref{lem:geom},
+giving the bound by $D(b)^2$.
+
+Here is a short normal approximation argument. For a standard
+Gaussian vector $U$ and an independent copy $U'$, let
+$U_s=sU+\sqrt{1-s^2}U'$ for $0\le s\le1$. Gaussian integration
+by parts after differentiation in $s$ gives
+\[
+ \E[F(U)e^{itF(U)}]
+      =it\,\E[e^{itF(U)} H(U)],\qquad
+ H(U)=\int_0^1\E_{U'}\ip{\nabla F(U)}{\nabla F(U_s)}\,\dd s.
+\]
+In particular $\E H=\var F$. Differentiation of $H$ and
+the gradient moment bound give
+$\E\|\nabla H\|_2^2\le4\sup\|\nabla^2F\|_{\op}^2
+ \E\|\nabla F\|_2^2=o(1)$. By Gaussian Poincar\'e the
+characteristic function therefore satisfies the Gaussian
+first-order differential equation up to $o(1)$ uniformly on
+bounded intervals, proving the claim.
+\end{proof}

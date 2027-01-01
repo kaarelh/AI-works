@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A one-dimensional criterion for learning at equal width},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\unit}{\operatorname{unit}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\W}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\pO}{O_{\rm p}}
+\newcommand{\vp}{\varphi}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\hatt}{\widehat}
+\newcommand{\newsection}[1]{\section{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\err}{\mathcal E}
+\newcommand{\D}{\mathcal D}
+\newcommand{\bK}{\overline K}
+\newcommand{\br}{\bar r}
+\newcommand{\ML}{\mathcal M}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\mse}{\operatorname{MSE}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Ga}{\mathsf G}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\rms}{\mathrm{RMS}}
+\newcommand{\Exp}{\mathsf E}
+\newcommand{\res}{\mathsf R}
+\title{A one-dimensional criterion for learning at equal width}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\input{intro}
+
+\paragraph{A scalar experiment.}
+Let $\phi=\tanh$. With $N$ standard normal define constants
+\[
+ \mu=\E\phi'(N),\quad \rho^2=\var(\phi'(N)),\quad
+ v=\E\phi(N)^2,\quad
+ \nu=\E\phi'(\sqrt v N),\quad \lambda^2=\var(\phi'(\sqrt v N)).
+\]
+Use positive square roots. For a real $s$ define
+\begin{equation}\label{eq:h}
+ H_s(g)=\E_{N,N'}\sgn\!\left(
+      \nu g(\mu s+\rho N)+\lambda\sqrt{\mu^2+\rho^2}\,N'\right),
+ \qquad q_s=1-\E_g H_s(g)^2 .
+\end{equation}
+Here and below fresh normal variables are standard and independent.
+Take two independent centered Gaussian processes $Z,Z'$ on the
+real line with the same covariance $\E_g H_s(g)H_t(g)$.
+Draw $Z$ once and keep it fixed. Put
+\[
+       w^2=v+\mu^2 B_*^2,\qquad s=R+N,\qquad e\sim N(0,1).
+\]
+Use the unit-ball feature in the Hilbert space $L^2(Z')$
+\begin{equation}\label{eq:k}
+ k_Z(s,e)(Z')=\E_{e'}\sgn\!\left[
+       \nu w\big(Z(s)+\sqrt{q_s}\,e\big)+
+       \lambda\sqrt v\big(Z'(s)+\sqrt{q_s}\,e'\big)\right].
+\end{equation}
+Only $e'$ is integrated in this display. The Gaussian processes
+can be defined by Gaussian linear maps on the closed span of
+the functions $H_s$ in normal $L^2$. They have continuous versions
+by the Lipschitz bound on $H_s$ proved below.
+
+\begin{theorem}[Shorter deadline]\label{thm:one}
+With the conventions above the following are equivalent.
+\begin{enumerate}
+\item $\min_{0\le t\le T}\risk_t\to0$ in probability.
+\item $\risk_T\to0$ in probability.
+\item The following deterministic number tends to zero:
+\begin{equation}\label{eq:inf}
+   \D_T=\E_Z\inf_{A\in L^2(Z')}
+      \left\{\E_{s,e}(1-\ip{A}{k_Z(s,e)})^2+
+                           \|A\|^2/T\right\}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+In \eqref{eq:inf} the label has been absorbed into the input
+to the prediction problem by odd symmetry. The vector $A$ may
+depend on $Z$, while the inner expectation averages independent
+observations of the noisy scalar and $e$. The infimum can
+equivalently use a countable dense set. This is a structural
+test with Gaussian integrals and a quadratic minimization. It
+need not be easy to evaluate. The regularizer is essential to
+the proof at a specified deadline.
+
+\input{setup}
+\input{covariance}
+\input{scores}
+\input{transfer}
+\input{conclusion}
+\input{transition}
+\input{approximation}
+\input{longer}
+\input{risk}
+\input{window}
+\input{examples}
+\input{coding}
+\begin{thebibliography}{9}
+\bibitem{cascade} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What survives a large gradient step in a deep Gaussian network?}
+Companion manuscript.
+\bibitem{margin} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A linear margin test across sample sizes.}
+Companion manuscript.
+\bibitem{weak} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Learning a nonlinear function of a weak linear vote.}
+Companion manuscript.
+\bibitem{bentkus} V. Bentkus. A Lyapunov-type bound in
+$\R^d$. \emph{Theory of Probability and Its Applications}
+49 (2005), 311--323.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,102 @@
+\section{Geometry of the training sample}\label{sec:geometry}
+
+Here and below a list consists of $S$ and at most two independent
+fresh inputs. An event with negligible failure has failure probability
+smaller than every inverse power of $d$. Unless otherwise indicated,
+use ordinary Euclidean matrix norms. Write $\|z\|_B^2=z^\top B(S,S)z$.
+
+\begin{lemma}\label{lem:sep}
+With negligible failure all the following hold.
+\begin{enumerate}
+\item The list matrices $C,P,B$ dominate $c_0 I$ for a fixed
+$c_0>0$ which may depend on the polynomial exponents.
+\item For every list point $x$,
+$\sigma_Z(x)\ge c n^{-2}\min_i M_Z(x_i)$.
+For every fixed $a\ge1$,
+$\E_Z\sigma_Z(x)^{-a}\le C_a n^{3a+1}$ for $a\ge1$.
+\item $K(S,S)\succeq n^{-6}I$.
+\end{enumerate}
+These assertions hold for all training signs.
+\end{lemma}
+\begin{proof}
+The normalized inner products between distinct list entries
+are at most $p^{-2/5}$ in absolute value, and the empirical second
+moment matrix of $v$ has spectrum in $[1/2,2]$, with negligible
+failure by sign concentration and entrywise Hoeffding bounds.
+
+The Gaussian covariances $C,P,B$ are power series in $t$ with
+nonnegative coefficients summable at one. In fact the product
+expectation for a scalar function of a normal pair with equal
+variances is the power series in correlation of its squared
+orthonormal Hermite coefficients. This follows by the Gaussian
+generating function and $L^2$ approximation. Apply this successively
+with $\phi,\phi,\psi'$. The first two series are odd with positive
+linear term, the last is even with positive constant term. Each
+has coefficients at unbounded powers by nonpolynomiality. Moreover
+the coefficient of every even power of $B$ is positive. For
+$\psi'(z)=(2/\pi)/(1+z^2)$, integrate $e^{-s z^2}$ against
+$(2/\pi)e^{-s}\,ds$ on $[0,\infty)$. The Hermite generating
+function of each Gaussian factor at input variance $v>0$ is
+$(1+2sv)^{-1/2}\exp(-sv t^2/(1+2sv))$ in the generating
+variable $t$, so each even coefficient has strict alternating
+sign before squaring. All these facts apply also to $\psi=\phi$.
+Indeed $\sech^2$ has positive Fourier transform
+$\pi\xi/\sinh(\pi\xi/2)$, by the substitution $u=e^{2z}$ and
+the beta integral followed by the gamma reflection formula.
+Gaussian integration against cosines gives the same alternating signs.
+
+For a fixed sufficiently large power the matrix with entries
+$t^j$ is within $o(1)$ of identity by absolute row sums.
+All powers are positive semidefinite by tensor products.
+This proves part 1. Since $|C(t)|\ge C'(0)|t|$,
+the empirical second moment bound gives
+$\sum_i C(t(x,x_i))^2\ge cn/p$. This and part 1 give part 2,
+using $\phi'(z)\ge e^{-2|z|}$ and Gaussian moments.
+
+On masks with $\min_i M_Z(x_i)\ge n^{-1}$, the matrix
+$B^{1/2}\operatorname{diag}(f_i M_Z(x_i))C(S,S)$ has
+smallest singular value at least $c/n$ and column norms
+at most $Cn$. Thus its column-normalized Gram dominates
+$c n^{-4}I$. Its entrywise arcsine times $2/\pi$ is precisely
+the conditional second moment matrix of the signs, by the
+angle formula for two normal variables. The linear coefficient
+and positivity of all higher entrywise powers give part 3
+upon averaging, since the mask event has probability tending
+to one.
+\end{proof}
+
+The following form of the angle formula will be useful. If $u,v$
+are nonzero vectors and $N$ is a standard Gaussian vector,
+the probability of a sign difference in their inner products
+with $N$ is their angle divided by $\pi$, hence at most
+$C\|u-v\|/\|u\|$. This is just rotational symmetry in the plane.
+
+\begin{lemma}[Second score]\label{lem:anti}
+On the training events above $\sup_{x\in S,Y}|R_Y(x)|\le n^7$.
+For both choices of $\psi$ and $0<s<1$,
+\[
+ \Pp(|c|\le s)\le C n^5 s+2e^{-(\log n)^2/2}.
+\]
+For the arctangent and every point with
+$\ell_x=\max_i|K(x,x_i)|>0$,
+\[
+ \Pp(|J(x)|\le s)\le C n^{30}\sqrt{s/\ell_x}
+                          +C e^{-(\log n)^2/2}.
+\]
+\end{lemma}
+\begin{proof}
+Use Cauchy--Schwarz and Lemma~\ref{lem:sep} in
+\eqref{eq:feedback}. For $c$, condition on all but one coordinate
+of $Y(S)$. The conditional variance is at least $c_0$ by part 1
+and the minimum prediction variance formula. Restrict the coordinate
+to $[-\log n,\log n]$, where both activations have derivative
+at least $c n^{-2}$. For $J(x)$ condition on $Y,A$ and all
+but a maximizing coordinate of $G(S)$. Its conditional density
+is at most $C n^3$ by part 3. Except on the stated tails for
+that coordinate and $A$, the shifted argument has magnitude
+at most $n^9$. If $\psi'$ lies in an interval of length
+$2ns/\ell_x$, its squared argument lies in an interval of
+length at most $C n^{37}s/\ell_x$ there. The preimage under
+squaring has length at most $C n^{19}\sqrt{s/\ell_x}$.
+This proves the bound.
+\end{proof}

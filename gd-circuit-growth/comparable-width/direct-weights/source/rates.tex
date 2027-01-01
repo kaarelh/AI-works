@@ -1,0 +1,121 @@
+\section{Prediction rates and growth of the hidden matrices}
+
+The same estimates give a more detailed answer. In particular
+the label-dependent hidden changes persist, and grow, at the
+end of the longer training window.
+
+\begin{corollary}\label{cor:growth}
+In Theorem~\ref{thm:long} one may take $\delta>0$ small enough
+that, uniformly for $L_d\le\tau=t\eta\le T\eta$,
+\[
+ \sqrt{\tau}\big(\loss_t-(1-\mu^2)\big)
+       =\frac{\sigma_1\mu}{2c_1}+o_{\Pp}(1).
+\]
+The same formula holds for $\sqrt{\tau}\|F_t-u^\top X\|_2^2$.
+If $\mu$ is bounded below by a fixed positive constant then
+in probability, writing $\sim$ for a ratio tending to one,
+\[
+ \|W_t\|^2\sim \frac{2\sigma_1}{c_1}\mu\sqrt{\tau},\qquad
+ \|V_t\|^2\sim
+       \frac{2\sigma_2}{c_2\sqrt{c_1\sigma_1}}\mu^{1/2}\tau^{1/4}.
+\]
+Compared to the zero-signal control of Theorem~\ref{thm:move},
+the two matrix differences have the same respective asymptotics
+as the matrices themselves. The first and second feature
+differences in that theorem are of orders $\tau^{1/4}$ and
+$\tau^{3/8}$, respectively.
+\end{corollary}
+
+\begin{proof}
+First use the normalized flow in the proof of
+Lemma~\ref{lem:log}, after the fractional improvement. Write
+$t'$ for the elapsed time in these coordinates. Constants
+are uniform over the flows in that proof. We use
+$\int$ for integrals through $t'$ and $D_*=\log(2+t')$.
+We have established
+\[
+     \int(|p|^2+\rho+\zeta^2+|w_+|^2)\le C D_*,
+             \qquad \int |y|^2\le C .
+\]
+Let $M=X_0-\xi A+C_*$ with a fixed sufficiently large
+constant. Then $M\asymp X_0$, $M-X_0=O(1)$ and
+\[
+      M'/2=\ell-\zeta^2\ge c\,v_0^2\ge c'/M.
+\]
+Hence $X_0\ge c\sqrt{1+t'}$ and $\int |v|^2\le
+C\sqrt{1+t'}$ using $v_0^2\le C/X_0$. Integrating the
+identity for $\xi A'$ and using Cauchy--Schwarz gives
+$\int A\le C(1+t')^{1/4}\sqrt{D_*}$. Consequently
+$M=O(\sqrt{1+t'})$. Also
+\[
+ \int \left|v_0^2-\frac{1}{c_1^2 M}\right|
+      \le C \int \left(\frac{|\zeta|}{X_0}+\frac{1}{X_0^2}\right)
+      \le C D_* ,
+\]
+since $v_0=(1-\zeta)/(c_1\sqrt{X_0})$. Thus
+$M'/2=\sigma_1^2/(c_1^2 M)$ up to an error with absolute
+integral $O((1+t')^{1/4}\sqrt{D_*})$. Multiplying by $4M$
+and integrating yields, as $t'\to\infty$,
+\[
+ X_0\sim M\sim (2\sigma_1/c_1)\sqrt{t'},\qquad
+            \int\ell\sim (\sigma_1/c_1)\sqrt{t'} .
+\]
+By monotonicity this gives
+$\ell(t')\sim\sigma_1/(2c_1\sqrt{t'})$. Indeed compare the
+value to the averages over the preceding and following
+intervals of length $\epsilon t'$, then let $\epsilon\downarrow0$.
+The matrix flow and the estimates after improvement continue
+indefinitely, regardless of the network deadline.
+
+To compute the second matrix norm recall
+$\Lambda=l-b_0-\xi A+C$ from \eqref{eq:align}.
+Its exact derivative satisfies
+\[
+      \int|\Lambda'-2\sigma_2^2 A|\le C D_*
+\]
+since $|\lambda|(|h|+|g|)\le C|\zeta|$.
+Thus $\Lambda=O((1+t')^{1/4}\sqrt{D_*})$. After bounded
+time $l\ge1$. The squared projection of $a$ on $V e_z$ is
+$v_0^2/(c_2^2 l)$. Its squared perpendicular component
+is $O(|q|^2+|y|^2)$ by $y=c_2 V w_++\sigma_2^2 a$ and
+$\|V P\|\le C$. Multiplying the derivative by $2\Lambda$
+therefore gives, with the integral now starting at that
+bounded time,
+\[
+ \Lambda^2=\frac{4\sigma_2^2}{c_2^2}\int\frac{\Lambda}{l}v_0^2
+                    +O((1+t')^{1/4}D_*^{3/2})
+       \sim\frac{4\sigma_2^2}{c_2^2 c_1\sigma_1}\sqrt{t'} .
+\]
+Here $\Lambda/l\to1$ since $l\to\infty$ uniformly as proved
+after \eqref{eq:align}, and the estimate on $v_0^2$ gives
+the limiting integral. Finally $\|V\|^2=l+O(1)$ by $\|VP\|\le C$.
+
+Return to original time $\tau$. If $\mu$ is bounded away
+from zero, then $t'=\mu^2(\tau-O(1))$ and the original
+loss $\ell$ is $\mu^2$ times the normalized loss. This
+gives the claimed constants, since $\|\wh W\|=\sqrt{X_0}+O(1)$.
+For $\mu\to0$ we only need $\sqrt\tau\,\ell(\tau)=o(1)$.
+Before fractional improvement this follows from
+Section~\ref{sec:tiny} by
+$\sqrt\tau\,\mu^2\le C\mu\sqrt{\log(1/\mu)}$ for the range
+of Lemma~\ref{lem:small}, and directly from $m^{-2\nu_0}R=o(1)$
+for smaller signals. After improvement use the normalized
+bound $\ell(t')\le C/\sqrt{1+t'}$ and
+$\mu^2\tau=t'+O(\log(1/\mu))$.
+
+Transfer by \eqref{eq:track}, reducing $\delta$ if necessary
+so that multiplying the errors by $\sqrt R$ still leaves
+$o(1)$. This is possible by the fixed error exponents in
+the proof of Theorem~\ref{thm:long}. For the control both
+matrix norms stay bounded since $z=0$. The first feature
+difference thus has order $\sqrt{X_0}$ by \eqref{eq:fwd}.
+In the comparison of the second layers on the common first
+layer, the leading term is
+$c_1 c_2(V^f-V^g)z\, e^\top X$, with $z$ from task $f$.
+Its feature norm is asymptotic to $c_1c_2\sqrt{l X_0}$
+since $\|V^g\|$ stays bounded. The remaining terms from
+\eqref{eq:proxy} have norm $O(1+\sqrt l)$ by
+Lemma~\ref{lem:res}. The mixed-state comparison and transfer
+errors remain small as in Theorem~\ref{thm:move}. This
+proves the feature claims.
+\end{proof}

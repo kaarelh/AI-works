@@ -1,0 +1,290 @@
+\section{Covariances and centered derivative masks}\label{sec:masks}
+
+Use (W), (V) and $\|V^0\|\le3$ in this section. The centered
+masks are
+\[
+     d_i=\phi'(Z_i)-c_1,\qquad
+     r_i=\phi'((V^0 H)_i)-c_2 .
+\]
+Write $D_1,D_2$ for their respective diagonal matrices.
+Thus a mask without centering is $c_j I+D_j$.
+Let $\mathcal X=(X,H)$, a concatenation. In estimates with
+indexed matrices the dimensions are the ones indicated by
+the products.
+
+\subsection{Two Gaussian comparisons}
+
+Our first comparison replaces $X$ by a standard Gaussian
+vector $X'$ and $Z$ by $G=U X'$, where
+\[
+             U=(W^0(W^0)^\top)^{-1/2}W^0.
+\]
+The coordinates of $G$ are independent standard normals.
+Use $H=\phi(G)$ and the corresponding masks in this comparison.
+
+Here is a quantitative rule covering the moments below.
+Consider expectations of products of at most eight scalar factors.
+The factors may be linear forms of bounded coefficient norm in
+$Z,H,J$, entries of $D_1,D_2$, and at most two arbitrary unit
+linear forms in $X$. The linear forms in $Z,H,J$ may also
+involve entries of $D_1,D_2$, and the coefficient norms may
+grow as fixed powers of $\log d$. Then the replacement changes
+the expectation by at most
+\begin{equation}\label{eq:replace}
+                  O_{\log}(m^{8}d^{-1/2})=o(m^{-10}),
+\end{equation}
+where $O_{\log}$ allows the same logarithmic factors as
+$\lesssim_{\log}$. The same bound applies with no raw $X$
+factors for moments through order eight.
+
+To verify the rule, first keep the matrix $W^0$ unchanged
+and replace input signs by normals one at a time. Let $w_j$
+be column $j$. In the Lindeberg expansion through second order
+all terms of order zero, one and two cancel by moment matching.
+For the product of the factors depending on $Z$, derivatives
+through order three in unit directions are bounded by
+$C(\log d)^C(1+|Z|+\sqrt m)^8$. Indeed tanh and its derivatives
+are bounded, and the operator norms of derivatives of entrywise
+activation maps in Euclidean space are bounded, as follows
+by bounding products coordinatewise. Throughout the
+replacement each coordinate of $Z$ has bounded fixed moments,
+also when the replaced entry is multiplied by any number in
+$[0,1]$. The same holds for the raw unit linear forms.
+Thus the expected third-order remainder at coordinate $j$ is
+at most $C(\log d)^C m^4$ times
+\[
+ |w_j|^3+(|b_j|+|b'_j|)|w_j|^2+|b_j b'_j|\,|w_j|,
+\]
+where $b,b'$ are the two raw coefficient vectors, zero if
+absent. This follows by the product rule, since three
+derivatives cannot all fall on these last two factors.
+The sum of the displayed quantities is
+$O_{\log}(m^{3/2}/\sqrt d)$ by (W). Finally
+$|(W^0-U)X'|$ has fixed moment norms at most
+$O_{\log}(m^{3/2}/\sqrt d)$ by (W), so the derivative bound
+of order one suffices for the last replacement. This proves
+\eqref{eq:replace}.
+
+A second comparison, now in the model with $G$, will be
+used for one or two fixed rows of $V^0$. Let
+$L_i=v_i^0\cdot H$ for such rows. We can replace the independent
+pairs $(G_j,H_j)$ by centered Gaussian pairs with the same
+covariance, independently over $j$, at cost
+$O_{\log}(m^{-1/2})$ in expectations of the form
+\begin{equation}\label{eq:replace2}
+                  \E F(L_i,L_l)\,A\,A' .
+\end{equation}
+Here $F$ has derivatives through order three of fixed polynomial
+growth including order zero, and $A,A'$ are optional linear
+forms of bounded coefficient norm in $(G,H)$ and independent
+standard normals. This includes unit projections of $X'$ by
+decomposing it along the rows of $U$ and their complement.
+Indeed the same third-order remainder argument applies, now
+with column lengths of the two fixed rows
+$O_{\log}(m^{-1/2})$, and all linear forms have bounded fixed
+moments since the independent centered pairs have uniformly
+sub-Gaussian tails. For $i\ne l$ the final Gaussian pair
+$(L_i,L_l)$ can then be changed to independent $N(0,q_1)$
+variables at this same cost, preserving the representation
+of the other linear forms. To see this, orthonormalize the two
+Gaussian directions, changing them by $O_{\log}(m^{-1/2})$ in
+RMS by (V). The other linear forms remain Gaussian, possibly
+correlated with the resulting pair. The argument works also
+for one row or with one column deleted.
+
+\subsection{Residual features}
+
+\begin{lemma}\label{lem:res}
+The matrix of uncentered second moments of $(X,\zeta_1,\zeta_2)$
+differs from $\diag(I_d,\sigma_1^2 I_m,\sigma_2^2 I_m)$ by a
+small operator norm. For any fixed signed Boolean target, with
+probability tending to one over initialization,
+\[
+                 |\E Y\zeta_1|+|\E Y\zeta_2|
+                     \quad\text{is small.}
+\]
+In particular $[H],[J],[\mathcal X]$ are bounded by a constant.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:replace} we can check the moment claim in
+the model with $G$, testing the covariance in arbitrary unit
+directions. For $\zeta_1=\phi(G)-c_1 G$ the assertion follows
+by independence and scalar regression. Write
+$\psi(t)=\phi(t)-c_2t$, so $\zeta_{2,i}=\psi(L_i)$.
+Each diagonal second moment is
+$\sigma_2^2+O_{\log}(m^{-1/2})$ by \eqref{eq:replace2}.
+
+For the correlations with $A_j=G_j$ or $H_j$, expand
+$\psi(L_i)$ around $L_i-V^0_{ij}H_j$ through second order.
+The even orders give zero by symmetry. Restoring the removed
+summand in the expected first derivative costs
+$O((V^0_{ij})^2)$ by centering. Thus
+\[
+ \E\psi(L_i) A_j
+   = V^0_{ij} (\E H_j A_j)\E\psi'(L_i)
+                           +O(|V^0_{ij}|^3).
+\]
+Since $\E\psi'(\sqrt{q_1}N)=0$, the diagonal multiplier
+$\E\psi'(L_i)$ is $O_{\log}(m^{-1/2})$. The leading matrix
+has small operator norm by $\|V^0\|\le3$, and so does the
+error by summing the entrywise bounds. The remaining Gaussian
+directions of $X'$ are independent.
+
+We need the sharper estimate
+\begin{equation}\label{eq:cross}
+         |\E\psi(L_i)\psi(L_l)|\lesssim_{\log}m^{-3/2}
+                        \qquad(i\ne l).
+\end{equation}
+For Gaussian $H$ with matched covariance, expand the expectation
+in the covariance between the two scalar arguments, at zero
+with their own variances held fixed. Differentiation in
+covariance gives one derivative on each factor, by Gaussian
+integration by parts. The zeroth and second orders vanish
+by oddness. The first-order term is a covariance of size
+$O_{\log}(m^{-1/2})$ times two derivative means, both of
+size $O_{\log}(m^{-1/2})$ by (V). The third-order remainder
+has the required size.
+
+For the error from replacing $H$ by matched Gaussians,
+use the same one-column replacement as in \eqref{eq:replace2}
+through fourth order. Moments through order three agree by
+symmetry, and the sum of fifth-order remainders is
+$O_{\log}(m^{-3/2})$. In each fourth-order term the expected
+derivative at the deleted column is $O_{\log}(m^{-1/2})$
+by \eqref{eq:replace2}, including when some columns have
+already been replaced. Indeed at two independent
+$N(0,q_1)$ variables each such mean vanishes. At least one
+factor has derivative order zero, one or two, and all three
+of these means vanish. The sum of fourth powers of column
+lengths is $O_{\log}(1/m)$, proving \eqref{eq:cross}.
+Summing over columns bounds the off-diagonal operator norm.
+
+For the claim involving $Y$, hold $V^0$ fixed and average
+over $W^0$. At two fixed inputs $x,y$ the two vectors
+$W^0x,W^0y$ are standard normal with cross covariance
+$(x^\top y/d) I_m$. Each scalar residual is an odd function
+of that vector of bounded second moment, uniformly under (V).
+The absolute covariance of the two evaluations is therefore
+at most $C |x^\top y|/d$, by its Gaussian Hermite expansion.
+Equivalently, expand in products of orthonormal Hermites and
+use the multiplier $(x^\top y/d)^j$ on total degree $j$,
+with no degree-zero term. Averaging with $f(x)f(y)$ and
+summing the $2m$ coordinates bounds the expected sum of
+squared correlations by $C m/\sqrt d$. Markov proves the
+claim.
+\end{proof}
+
+\subsection{Single masks and the mixed term}
+
+\begin{lemma}\label{lem:masks}
+Let $A$ be any $m\times(d+m)$ matrix and $b$ an $m$-vector.
+For $D=D_1$ or $D_2$ one has
+\begin{align}
+ \|b^\top D A\mathcal X\|_2^2
+    \le C\sum_i b_i^2 |A_{i,:}|^2
+       +O_{\log}(m^{-1/2})|b|^2\|A\|_\Fr^2.            \label{eq:single}
+\end{align}
+If $\max_{ij}|V_{ij}|\lesssim_{\log}m^{-1/2}$ and
+$R_0$ is any $m\times d$ matrix, then
+\begin{equation}\label{eq:double}
+       \|b^\top D_2 V D_1 R_0 X\|_2^2
+             \lesssim_{\log}m^{-1/2}|b|^2\|R_0\|_\Fr^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \eqref{eq:single} each diagonal term is bounded by
+boundedness of the masks and $[\mathcal X]$. For a pair
+of distinct indices, multiply the two masks by arbitrary
+unit linear forms in $\mathcal X$. The expectation is
+$O_{\log}(m^{-1/2})$. For $D_1$ use \eqref{eq:replace}.
+A centered even function of each of two independent normal
+coordinates has zero product average against two linear
+forms in $X',H$, since each coordinate must appear twice
+to avoid cancellation. For $D_2$ use additionally
+\eqref{eq:replace2}. The two centered even functions of
+independent normals again give expectation zero against
+the product of two jointly Gaussian linear forms, by
+regressing these forms on the two normals. Summing the
+bounds gives \eqref{eq:single} by Cauchy--Schwarz.
+
+For \eqref{eq:double} take $|b|\le1$, write
+$A_j=\sum_i b_i V_{ij}r_i$, and consider
+\[
+            \E\, A_j A_k d_j d_k\, (\alpha^\top X)(\alpha'^\top X)
+                                                        \tag{*}
+\]
+with arbitrary unit $\alpha,\alpha'$. Use \eqref{eq:replace}
+to work with $X',G$. We show that (*) is $O_{\log}(m^{-1})$
+for $j=k$, and $O_{\log}(m^{-3/2})$ otherwise.
+
+The coefficient vector $t_i=b_i V_{ij}$ has norm
+$O_{\log}(m^{-1/2})$. Since $\|V^0\|\le3$ and the derivatives
+of the activations are bounded, $A_j$ is Lipschitz in $G$
+with constant $O_{\log}(m^{-1/2})$. Its mean has the same
+bound by \eqref{eq:replace2} and $|t|_1\lesssim_{\log}1$,
+where $|t|_1$ denotes the sum of absolute values.
+Gaussian concentration therefore gives
+$\|A_j\|_q\lesssim_{\log}m^{-1/2}$ for each fixed finite $q$.
+This proves the diagonal assertion.
+
+For $j\ne k$, remove both $H_j,H_k$ from the sums $L_i$ in
+$A_j,A_k$. This changes either $A$ by $O_{\log}(m^{-1})$
+in each fixed moment norm. Indeed, interpolate by multiplying
+these two entries of $H$ by a scalar in $[0,1]$. For each
+$l\in\{j,k\}$ the derivative contribution for $A_j$ is
+$H_l$ times a sum with coefficients $t_i V^0_{il}$ and
+functions $\phi''$ at the interpolated $L_i$. The sum has
+zero mean by oddness and Lipschitz constant $O_{\log}(m^{-1})$
+by (V), so the claim again follows by Gaussian concentration.
+The same applies to $A_k$. After deletion the remaining
+sums are independent of $G_j,G_k$. Conditional on all other
+coordinates, centering and evenness of $d_j,d_k$ give zero
+expectation against the two linear forms. The replacement
+cost is $O_{\log}(m^{-3/2})$ by H\"older. This proves the
+bounds on (*). Multiply them by $|(R_0)_{j,:}||(R_0)_{k,:}|$
+and sum. The diagonal contribution costs at most
+$O_{\log}(m^{-1})\|R_0\|_\Fr^2$, the rest at most
+$O_{\log}(m^{-1/2})\|R_0\|_\Fr^2$.
+\end{proof}
+
+We record one fourth-moment estimate to control Taylor remainders.
+Take $R_0=P W^0+ze^\top$ with $\|P\|_\Fr+|z|\lesssim_{\log}1$
+and maximum row or component size $O_{\log}(m^{-1/2})$.
+If $|a_*|\lesssim_{\log}1$
+and $\max_i|a_{*,i}|\lesssim_{\log}m^{-1/2}$, then
+\begin{equation}\label{eq:fourth}
+        \|a_*^\top D_1 R_0 X\|_4\lesssim_{\log}m^{-1/2}.
+\end{equation}
+The restriction on $R_0$ matters because \eqref{eq:replace}
+only covers products with up to two unrestricted raw linear
+factors.
+
+For the term with $z$, use Cauchy--Schwarz in the fourth
+moment and the bounded eighth moment of $e^\top X$.
+The eighth moment norm of $\sum_i a_{*,i}z_i d_i$ is
+$O_{\log}(m^{-1/2})$ by \eqref{eq:replace} and independent
+centered bounded summands in the Gaussian comparison.
+For the term with $P$, expand the fourth power in row
+indices and use \eqref{eq:replace} with four linear forms
+of $Z$ and four mask entries. The $O(m^4)$ terms still give
+negligible total error compared with $m^{-2}$. We must bound
+the fourth moment norm of
+\[
+                      \sum_{ij} a_{*,i} P_{ij} d_i G_j .
+\]
+The diagonal part is a sum of independent centered terms,
+with fourth moment norm bounded by a constant times
+$(\sum_i a_{*,i}^2 P_{ii}^2)^{1/2}$. In the remaining sum
+split indices independently into two sets with probabilities
+one half, keeping only $i$ in the first and $j$ in the second.
+Averaging over the split and multiplying by four recovers
+the full off-diagonal sum. For each split, condition on
+the first set. The sum is Gaussian with conditional standard
+deviation equal to the length of the vector of coefficients
+of the $G_j$ in the second set. That length has fourth moment
+norm at most $C(\sum_{ij}a_{*,i}^2 P_{ij}^2)^{1/2}$, by the
+independent centered fourth moment bound in each column and
+the triangle inequality in $L^2$ for squared lengths. This
+proves \eqref{eq:fourth}.

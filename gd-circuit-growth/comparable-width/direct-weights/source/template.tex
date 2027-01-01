@@ -1,0 +1,110 @@
+\section{How the flow represents the network}\label{sec:template}
+
+For a run of the flow define its counterpart in the original
+parameter coordinates by
+\begin{equation}\label{eq:path}
+       \sh(\tau)=(\wh W,V,a),\qquad \wh W=B W^0+z e^\top .
+\end{equation}
+The flow uses $V^0,a^0$, but is independent of $W^0$. The term
+$B W^0$ acts on the initial random directions, while $z e^\top$
+introduces the signal. Write
+\begin{align}
+ Z&=W^0 X,\qquad H=\phi(Z),\qquad J=\phi(V^0 H),\notag\\
+ \zeta_1&=H-c_1 Z,\qquad \zeta_2=J-c_2 V^0 H.           \label{eq:res}\\
+ \wt H_W&=\zeta_1+c_1 W X,\qquad
+ \wt J_{W,V}=\zeta_2+c_2 V\wt H_W,\qquad
+ \wt F_\theta=a^\top\wt J_{W,V}.                        \label{eq:proxy}
+\end{align}
+The two residual features $\zeta_1,\zeta_2$ stay fixed in
+\eqref{eq:proxy}. The matrix products, including $V W$, all
+change. Our trajectory estimate is the following.
+
+\begin{proposition}\label{prop:path}
+With probability tending to one, for some $c>0$, at every
+$t\le T$ with $\tau=t\eta$,
+\begin{align}
+ |\theta_t-\sh(\tau)|&\le d^{-c},\notag\\
+ \|F_t-\wt F_{\sh(\tau)}\|_2+
+ |\loss_t-(1-\mu^2+\ell(\tau))|&\le d^{-c},\notag\\
+ \left|\|F_t-u^\top X\|_2^2-\ell(\tau)\right|&\le d^{-c}.
+                                                        \label{eq:track}
+\end{align}
+Parameter distance uses Frobenius norm on both matrices.
+\end{proposition}
+
+Proposition~\ref{prop:path} and Lemma~\ref{lem:learn} immediately
+give \eqref{eq:mainlower}--\eqref{eq:mainupper}. We will also
+compare the features and directional derivatives to
+\eqref{eq:proxy}. To justify these estimates it is crucial that
+the row changes are spread across the neurons.
+
+\subsection{Size and rotation estimates}
+
+Write $A\lesssim_{\log} B$ for $A\le C(\log d)^C B$ with fixed
+constants that may depend on $b,\eps,\gamma$. Below a
+\emph{small} error means $O(d^{-c})$ for some fixed $c>0$,
+which may decrease from one estimate to the next. Thus a small
+error remains small when multiplied by any fixed power of
+$\log d$.
+
+We record the following properties at initialization, all
+holding with probability tending to one.
+\begin{enumerate}
+ \item For the input matrix,
+ \[
+     \max_{ij}|W^0_{ij}|\lesssim_{\log}d^{-1/2},\qquad
+     \|W^0(W^0)^\top-I\|+|W^0 e|
+                   \lesssim_{\log}m/\sqrt d.
+                                                        \tag{W}
+ \]
+ \item The rows $v_i^0$ of $V^0$ satisfy
+ \[
+  \max_{ij}|V^0_{ij}|+
+  \max_{ij}\big|\ip{v_i^0}{v_j^0}-\one_{i=j}\big|
+                         \lesssim_{\log} m^{-1/2}.       \tag{V}
+ \]
+ \item At all grid times $\tau=t\eta\le R$, set $P=B-I$,
+ $C=V-V^0$. Then
+ \[
+        \|P\|_\Fr+\|C\|_\Fr+|z|+|a|\le C_*(1+\sqrt R).
+                                                        \tag{D}
+ \]
+ All individual rows of the matrices and components of the
+ vectors in the following list have Euclidean norm
+ $\lesssim_{\log}m^{-1/2}$:
+ \[
+           P,\ C,\ VP,\ z,\ a,\ v,\ Vz.                 \tag{S}
+ \]
+ These properties also hold using $(B,z)$ from one task
+ and $(V,a)$ from another on the same initialization, for any
+ fixed finite number of tasks.
+\end{enumerate}
+
+Indeed (W) and (V) follow by Gaussian tails and concentration
+of quadratic forms, and (D) follows from \eqref{eq:energy}.
+For (S), rotate the two hidden coordinate systems by arbitrary
+orthogonal matrices $O_1,O_2$. The initial pair
+$(O_2 V^0 O_1^\top,O_2 a^0)$ has unchanged law.
+The flow transforms $B\mapsto O_1 B O_1^\top$,
+$z\mapsto O_1z$, $V\mapsto O_2VO_1^\top$, $a\mapsto O_2 a$.
+Thus row norms can be bounded by applying additional uniform
+rotations and using (D). For a matrix of Frobenius norm $K$,
+all the entries of a rotated orthonormal left singular basis
+are at most $C(\log d)/\sqrt m$ except with probability
+smaller than any inverse power of $d$, by spherical concentration.
+Each rotated row norm is then at most $C K(\log d)/\sqrt m$.
+Right rotations preserve row norms. The vectors have the same
+concentration, and a union bound over polynomially many grid
+points suffices. For mixed states use the same rotations in
+both flows.
+
+\paragraph{Proof outline for Proposition~\ref{prop:path}.}
+We will use (W)--(S) as deterministic conditions.
+The derivative masks $\phi'(Z_i)$ and $\phi'((V^0H)_i)$ can
+fluctuate by order one. Section~\ref{sec:masks} bounds their
+effect when they multiply perturbations spread across many
+coordinates. Section~\ref{sec:features} then shows that at
+the states \eqref{eq:path}, both the network and its derivative
+are close to \eqref{eq:proxy} in test RMS. This identifies the
+population gradient. Finally Section~\ref{sec:sample} proves
+stability of the empirical trajectory near this path.

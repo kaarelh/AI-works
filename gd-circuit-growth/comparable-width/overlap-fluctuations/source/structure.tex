@@ -1,0 +1,63 @@
+\section{An explicit criterion at two hidden layers}\label{sec:struct}
+
+For two hidden layers a particularly simple classification is
+possible at $d^{3/2}\le n\le d^2$. Write
+\[
+             p=\E[X f(X)],\qquad \hatt p=X_S^\top y/n .
+\]
+The entries of $p$ are the linear Fourier coefficients.
+The vote $p^\top X$ is the least-squares linear prediction.
+We impose no condition on the smallest absolute value of this
+vote or on the number of relevant coordinates.
+
+\begin{theorem}[A test from the truth table]\label{thm:truth}
+Use \eqref{eq:model} with $H=2$, $d^{3/2}\le n\le d^2$, $\eta=1$ and
+sufficiently large polynomial width. For every sequence of
+Boolean labels the following are equivalent.
+\begin{enumerate}
+ \item The signed linear margin satisfies
+ \begin{equation}\label{eq:truth}
+              \sqrt{n/d}\, f(X)p^\top X\longrightarrow +\infty
+                        \quad\text{in probability}.
+ \end{equation}
+ \item For some fixed $J\ge2$,
+ $\min_{0\le t\le J}\risk_t\to0$ in probability.
+ \item $\max_{2\le t\le d^{1/50}}\risk_t\to0$ in probability.
+\end{enumerate}
+If $\sqrt{n/d}\,\|p\|_2\ge d^\xi$ for a fixed $0<\xi\le1/2$,
+the condition is also equivalent to
+$\min_{0\le t\le d^{\xi/10}}\risk_t\to0$ in probability.
+\end{theorem}
+
+Thus every target learned to vanishing error in bounded time
+succeeds from the second step through a polynomial training
+window. The converse for a single late deadline needs the
+stated lower bound on linear weight in this argument. For
+smaller linear weight Theorem~\ref{thm:curve} still gives a
+necessary and sufficient test at any polynomial deadline.
+
+\paragraph{Examples.}
+An odd majority on any unknown subset of $k$ bits satisfies
+\eqref{eq:truth}, even for $k=d$ when $d$ is odd. Its nonzero
+linear coefficients are
+$2^{-(k-1)}\binom{k-1}{(k-1)/2}\asymp k^{-1/2}$.
+For fixed $A$ the signed margin can be below $A\sqrt{d/n}$
+only if the absolute sum of the relevant bits is at most
+$C A\sqrt{kd/n}$. This is impossible for small $kd/n$,
+and otherwise the largest atom has probability $O(k^{-1/2})$,
+so the total probability is $O_A(\sqrt{d/n})$.
+Every parity on at least two bits fails \eqref{eq:truth}.
+More generally, for a fixed rule on a bounded number of bits
+the test asks exactly whether its linear projection has the
+correct strict sign on every pattern. In particular a tie
+on a single such pattern already precludes bounded-time
+strong learning.
+
+The rest of the paper proves Theorem~\ref{thm:truth}.
+We first obtain a dimension-independent upper bound for the
+fluctuations in Section~\ref{sec:test}, including the reverse
+correction. A lower bound for pairs of inputs will come from
+the part of a sign that is nonlinear in a Gaussian variable.
+\input{geometry}
+\input{pair}
+\input{truth}

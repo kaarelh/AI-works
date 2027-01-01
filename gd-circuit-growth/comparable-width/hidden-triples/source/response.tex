@@ -1,0 +1,191 @@
+\section{The second feature update}\label{sec:response}
+
+Use independent $z,A,G$ in
+\[
+ Q(x)=G(x)+A R_z^0(x),\qquad
+ J(x)=\E_y K(x,y)f(y)\psi'(Q(y)).
+\]
+For $A$ fixed put $v_A=1+3C_*^2 A^2$ and, with $N$ standard normal,
+\[
+ m_A=\E\psi'(\sqrt{v_A}N),\qquad
+ q_A=\E\psi'''(\sqrt{v_A}N),\qquad
+ j_A=\E\psi^{(5)}(\sqrt{v_A}N).
+\]
+Write
+\[
+ H_i=\sqrt b\,\zeta_i+A C_* z_{\hat i},\quad
+ D_0=\sqrt a\,Z_0+A D_*,\quad
+ B_0=q_A D_0+j_A (A C_*)^3.
+\]
+Here $\zeta_i,Z_0$ are the projections of $G$.
+The product $H_{\hat i}$ denotes $H_jH_k$ on the two partners.
+
+\begin{proposition}\label{prop:response}
+Jointly over a fresh uniform input and the fields,
+\begin{equation}\label{eq:second}
+ \frac{r^2}{\mu}J(x)
+     =a m_A u(x)+\frac b{\sqrt r}
+        \sum_{i\in I}x_i(q_A H_{\hat i}+B_0 H_i)
+                         +O_{L^2}(r^{-1/4}).
+\end{equation}
+\end{proposition}
+
+\subsection{Two moment estimates for the masks}
+
+For fixed $A$ take expectations over $z,G$. For any smooth
+bounded function $D_1$ with bounded derivatives through
+order twelve we have, in fixed moment norms over $x,y,A$,
+\begin{align}
+ \E D_1(Q(x))D_1(Q(y))
+      &=(\E_N D_1(\sqrt{v_A}N))^2+O_q(r^{-1/2}),\notag\\
+ \E\psi''(Q(x))\psi''(Q(y))&=c_A R(x,y)+O_q(r^{-3/2}),
+                      \label{eq:dercov}
+\end{align}
+where $c_A=q_A^2(\kappa+3A^2 C_*^2)$.
+The one-point mean in the first estimate differs from its
+Gaussian value by $O_q(r^{-1/2})$.
+
+To prove this, insert \eqref{eq:drift}. The shift $A D_*u/r$
+can be omitted at cost $O_q(r^{-1})$ in the first estimate.
+For the second its linear Taylor term involves the mean
+of an odd function of the centered pair. That mean is
+$O_q(r^{-1/2})$ by Gaussian comparison of the block sum
+$S_z$ using \eqref{eq:interpolate} with $k=3$, so the total
+cost there is $O_q(r^{-3/2})$. The first estimate now follows
+by the same Gaussian comparison, since the cross covariance
+$K+3A^2C_r^2 R$ is $O_q(r^{-1/2})$. For the second,
+apply the expansion through fourth order to the independent
+triple sums in $S_z$, with $G$ integrated in the test function.
+The cubic operator has coefficients $O_q(r^{-1})$ just as
+in Lemma~\ref{lem:K} and its Gaussian expectation vanishes
+by parity. The fourth coefficients with odd orders on both
+sides are $O_q(r^{-3/2})$ by the same sign count. Those
+of even orders are $O_q(r^{-1})$, and the derivatives
+there have Gaussian expectation $O_q(r^{-1/2})$ by oddness
+at zero cross covariance. Finally the Gaussian expectation is
+odd in the cross covariance. Its linear term is the cross
+covariance times the square of the mean third derivative.
+Taylor expansion with bounded third derivative in covariance
+and $\|K-\kappa R\|_{L^q}=O_q(r^{-3/2})$ proves
+\eqref{eq:dercov}. The Gaussian differentiation identities here
+follow by differentiating the Gaussian density and integrating
+by parts, then taking limits at singular covariances.
+
+\subsection{Removing the unobserved Gaussian coordinates}
+
+Put $v_i(x)=f(x)x_i$ and $d_i=\ip{v_i}{\psi'(Q)}$.
+These $v_i$ are orthonormal. We claim that replacing $d_i$
+by its conditional expectation given $z,A,\zeta,Z_0$ costs
+\begin{equation}\label{eq:variance}
+            \sum_{i\in I}\E\var(d_i\mid z,A,\zeta,Z_0)=O(r^{-5/2}).
+\end{equation}
+By the Gaussian Poincar\'e inequality, the left side is at most
+the sum of the expected quadratic forms of $K_\perp$ on
+$v_i\psi''(Q)$. For completeness the inequality follows by
+expanding a smooth function of independent normals in the
+orthonormal Hermite basis. The expected squared gradient
+counts each nonconstant coefficient squared with multiplier
+its total degree, at least one. Apply this after expressing
+the remaining field in independent normal coordinates.
+
+Use the positive upper bound $P_\perp(E_3+E_*)P_\perp$
+from Section~\ref{sec:K}, and integrate the mask factors
+by \eqref{eq:dercov}. In these traces the common multiplier
+is $\sum_i v_i(x)v_i(y)$, of fourth norm $O(\sqrt r)$ by
+sign moments. The contribution from $E_*$ is at most
+$O(r^{-5/2})$ by Cauchy--Schwarz and the fourth norm
+$O(r^{-1/2})$ of the derivative kernel.
+For $E_3$ the error term in \eqref{eq:dercov} costs
+$O(r^{-3/2}\sqrt r\,r^{-3/2})=O(r^{-5/2})$.
+The linear term is bounded in absolute value by
+\[
+       C r^{-4}\sum_{i,j\in I}\|\Pi_3(f\chi_i\chi_j)\|_2^2
+                                                     =O(r^{-3}).
+\]
+Indeed $P_\perp$ preserves each Fourier level and $E_3$
+has operator norm $O(r^{-3})$. Only degree three of $f$
+can contribute here, as its next possible odd degree is nine.
+For a fixed triple the two indices must coincide or exactly
+one must lie in it, giving $O(r)$ pairs. This proves
+\eqref{eq:variance}.
+
+\subsection{A conditional average on each triple}
+
+For this paragraph use
+$H_i'=\sqrt{r\ell}\,\zeta_i+A C_r z_{\hat i}$ and
+$D_0'=r\sqrt{\ell_0}Z_0+A D_*$. Conditional Gaussian averaging
+and \eqref{eq:profiles}--\eqref{eq:drift} reduce the conditional
+mean mask to
+\[
+    D_2\left(\sum_i H_i' y_i/\sqrt r+D_0' u(y)/r\right),
+    \qquad D_2(s)=\E_N\psi'(s+\sqrt{1-3r\ell}\,N),
+\]
+at total $L^2$ cost $O(r^{-3/2})$ over inputs and fields.
+Indeed the mean error follows directly from the profile norms.
+The diagonal residual variance is $1-\sum e_i(y)^2-e_0(y)^2$,
+and $\sum e_i(y)^2+e_0(y)^2\le1$. The difference of the
+first sum from $3r\ell$ is $O_{L^2}(r^{-3/2})$ by
+Cauchy--Schwarz on the two vectors of profiles. Also
+$e_0^2=O_{L^2}(r^{-3/2})$ by \eqref{eq:profiles},
+$|e_0|\le1$, bounded moments of $u$, and
+$\sqrt{\ell_0}\|u\|_\infty=O(r^{-1/2})$.
+Use bounded derivatives in mean and variance. Bessel's
+inequality therefore charges $O(r^{-3})$ in summed squared
+error to the $d_i$.
+
+Condition on the products $t_g=y_g$. Within each triple the
+bits are uniform subject to this product, independently across
+triples. Set $s_g=\sum_{i\in g}H_i'y_i/\sqrt r$ and write
+$S_{-g}=\sum_{h\ne g}s_h$. Conditional on the products and
+the coefficients, $S_{-g}$ is centered, with variance
+$\sum_{i\notin g}(H_i')^2/r$ and third cumulant divided by
+six equal to $r^{-3/2}\sum_{h\ne g}t_h H_h'$.
+Here $H_h'$ means the product of the three coefficients.
+Put $a_g'=D_0'u/r$, the same shift for each $g$.
+The expansion \eqref{eq:interpolate} gives, for expectation
+over the other within-triple signs,
+\begin{align}
+ \E_{-g} D_2'(S_{-g}+a_g')
+   &=q_A D_0'u/r+
+       j_A r^{-3/2}\sum_{h\ne g}t_h H_h'+O_q(r^{-3/2}),\notag\\
+ \E_{-g} D_2''(S_{-g}+a_g')
+   &=q'_g+O_q(r^{-1}),\qquad
+ \E_{-g} D_2'''(S_{-g}+a_g')=O_q(r^{-1}).\label{eq:block}
+\end{align}
+Here $q'_g$ is the mean of $\psi'''$ at centered Gaussian
+variance $1-3r\ell+\sum_{i\notin g}(H_i')^2/r$, independent of
+the products and within $O_q(r^{-1/2})$ of $q_A$.
+Indeed that variance differs from $v_A$ by $O_q(r^{-1/2})$
+by conditioning on $A$ and summing independent blocks.
+The third cumulant is $O_q(r^{-1})$ over products and fields
+by the random signs, and the fourth is $O_q(r^{-1})$.
+In the first and last lines the even-order correction
+vanishes at zero shift by oddness. The shift has fixed
+moments of order $r^{-1}$. These facts prove \eqref{eq:block}
+including the stated replacement costs.
+
+Now multiply by $y_i$ and expand in $s_g$ through order three.
+Its weighted first and half-second moments are
+$H_i'/\sqrt r$ and $t_g H_{\hat i}'/r$, respectively.
+The cubic term costs $O_q(r^{-5/2})$ by \eqref{eq:block}
+and the remainder $O_q(r^{-2})$. Multiply by $f$ and
+average the products. Use $\E f u=\mu$ and
+$\E f t_h=\mu/\sqrt r$ together with
+$r^{-1}\sum_{h\ne g}H_h'=(A C_*)^3+O_q(r^{-1/2})$
+by conditional independence. Replacing primes by the limiting
+coefficients costs $O_q(r^{-2})$ in each resulting entry.
+Together with \eqref{eq:variance} this proves
+\begin{equation}\label{eq:bits}
+ \sum_i \E\left|d_i-\mu r^{-3/2}
+       (q_A H_{\hat i}+B_0H_i)\right|^2=O(r^{-5/2}).
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:response}]
+The first estimate of \eqref{eq:dercov}, its one-point
+version and Cauchy--Schwarz give
+$\ip{fu}{\psi'(Q)}=m_A\mu+O_{L^2}(r^{-1/4})$.
+Apply \eqref{eq:decomp} to $f\psi'(Q)$, whose norm is at most
+one. The three error operators cost $O(r^{-5/2})$ in total.
+Use \eqref{eq:bits} on the singletons, with
+$\ell=b/r+O(r^{-2})$, and multiply by $r^2/\mu$.
+\end{proof}

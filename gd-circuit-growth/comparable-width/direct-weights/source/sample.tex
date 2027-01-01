@@ -1,0 +1,152 @@
+\section{From the population calculation to a single training set}
+\label{sec:sample}
+
+Let $D=1+R$. We keep powers of $D$ explicit when they
+affect stability over the whole interval. Constants may depend
+on the fixed exponents in \eqref{eq:regime}.
+All norms of parameter increments in this section use the
+Euclidean norm of their entries.
+
+\paragraph{Input moments.}
+For any parameters within unit distance of a grid state
+$\sh(\tau)$ we have
+\[
+       \|W-W^0\|_\Fr+\|W\|+\|V\|+|a|\le C\sqrt D,\qquad
+                    \sum_j|W_{:,j}|^4\le C D^2.
+\]
+For the second assertion use (W) for $W^0$ and the
+Frobenius bound for the change. Every scalar projection
+$g$ of $H_W$ or $J_{W,V}$ in a unit direction satisfies
+\begin{equation}\label{eq:scalar}
+           \|g\|_q\le C_q D^2,\qquad
+           \|F_\theta-Y\|_q\le C_q D^{5/2}
+\end{equation}
+for each fixed $q\ge2$. Indeed as a function of $WX$, the
+gradient of $g$ has norm at most $C\sqrt D$, and its
+Hessian has operator norm at most $C D$. Taylor expansion
+in the column of each input bit gives
+\[
+         \sum_{j=1}^d |g(x)-g(x^{(j)})|^2\le C D^4
+\]
+pointwise, where $x^{(j)}$ flips bit $j$. For the first-order
+terms use $\|W\|$ and for the remainders use the sum of fourth
+powers. The mean is zero by oddness. The cube Poincar\'e
+inequality gives the second moment bound, and applying it
+to $g^l$ successively gives all fixed moments. Explicitly,
+$\E g^{2l}\le(\E g^l)^2+C_l D^4 \E |g|^{2l-2}$ by
+$|s^l-t^l|\le l |s-t|(|s|^{l-1}+|t|^{l-1})$
+and invariance under each flip.
+
+\paragraph{Concentration at the comparison states.}
+Condition on the initial parameters and their high probability
+events above. The grid states are now deterministic.
+Write $L_n(\theta)=\Emp(F_\theta-Y)^2/2$,
+$L(\theta)=\E(F_\theta-Y)^2/2$. With probability tending
+to one over the sample, simultaneously at every grid state
+$\theta_*=\sh(\tau)$ we have
+\begin{align}
+ &|\nabla L_n(\theta_*)-\nabla L(\theta_*)|
+                           \le d^{-\eps/4},              \label{eq:grademp}\\
+ &\left\|\Emp(1+|r_*|)\,A A^\top\right\|\le C D^7
+             \quad (A=X,H_*,J_*),                      \label{eq:covemp}
+\end{align}
+where $H_*,J_*$ denote the two feature vectors at this
+state and $r_*=F_{\theta_*}-Y$.
+
+For \eqref{eq:grademp}, the length of the single-input
+gradient of $F_\theta$ is bounded by
+$|J_*|+|a|\,|H_*|+|a|\|V\|\,|X|\le C D\sqrt d$.
+By \eqref{eq:scalar} the empirical gradient difference
+has fixed $q$th moment norm at most $C_q D^{7/2}\sqrt{d/n}$.
+We use here the elementary estimate for centered independent
+identically distributed Hilbert vectors $U_i$,
+\[
+ \left(\E\left|n^{-1}\sum U_i\right|^q\right)^{1/q}
+             \le C_q n^{-1/2}(\E|U_1|^q)^{1/q}
+\]
+for even $q$. Expand the $q/2$ powers of the squared length,
+discard terms with an index appearing once and use H\"older.
+Take $q$ sufficiently large for Markov and a union bound over
+the grid. For $H_*,J_*$ the same estimate applied to matrices
+in Frobenius norm gives deviation $O_q(D^{5/2}m/\sqrt n)$
+in $q$th moment norm in \eqref{eq:covemp}. The corresponding
+expectations have operator norm $O(D^{13/2})$ by
+\eqref{eq:scalar} and H\"older.
+
+For $A=X$ truncate $|r_*|$ above $d^{\eps/8}$. The expected
+norm loss is at most $d\,\E |r_*|\one_{|r_*|>d^{\eps/8}}$,
+smaller than any fixed inverse power by \eqref{eq:scalar}.
+For a fixed unit $b_*$, $(b_*^\top X)^2$ has bounded
+subexponential norm by the sign tail bound. Multiplication
+by the truncated weight increases this norm by at most
+$1+d^{\eps/8}$. Bernstein's inequality gives deviations larger
+than one with probability at most
+$2\exp(-c n d^{-\eps/4})$. A $1/4$-net of the unit sphere
+of size at most $9^d$ and a union bound over the grid give
+operator norm deviation at most two, by the usual net estimate
+for symmetric matrices \cite{gauss}. The population operator
+norm is $O(D^{5/2})$ by \eqref{eq:scalar}. This proves
+\eqref{eq:covemp} also for $X$.
+
+\paragraph{Stability in a neighborhood.}
+We claim on this event, for $|\theta-\theta_*|\le1$,
+\begin{equation}\label{eq:local}
+    |\nabla L_n(\theta)-\nabla L_n(\theta_*)|
+                 \le C D^{10}|\theta-\theta_*|.
+\end{equation}
+In the whole ball, \eqref{eq:covemp} with the same weight
+$1+|r_*|$ bounds the second moments of unit projections of
+$H_W$ by $C D^7$ and of $J_{W,V}$ by $C D^8$. Indeed
+$|H_W-H_*|\le|(W-W_*)X|$, and
+$|J_{W,V}-J_*|\le|(V-V_*)H_*|+\|V\||H_W-H_*|$.
+Sum the squared bounds by rows, using parameter distance
+in Frobenius norm.
+
+For $|\Delta|\le1$, the derivative formula in the preceding
+section gives $\Emp|\D F_\theta[\Delta]|^2\le C D^9$
+using these estimates. Two differentiations give
+\[
+ |\D^2 F_\theta[\Delta,\Delta]|
+ \le C D^{3/2} \big(|\Delta a|^2+\|\Delta V\|_\Fr^2+|\Delta V H_W|^2+
+                                      |\Delta W X|^2\big).
+\]
+Indeed the first preactivation increment is $\Delta W X$,
+the second is bounded in length by $|\Delta V H_W|+
+\|V\||\Delta W X|$, and the extra term of the second derivative
+through $V$ involves $\Delta V$ applied to the first activation
+increment. Entrywise products of two vectors are bounded in
+length by the product of their lengths. Thus the empirical
+average of $|r_*|$ times the absolute second derivative is
+at most $C D^{17/2}$, also in two distinct unit directions by
+polarization. Expand the gradient difference as
+\[
+    \Emp(F_\theta-F_{\theta_*})\nabla F_\theta
+          +\Emp r_*(\nabla F_\theta-\nabla F_{\theta_*}).
+\]
+Integrating along the segment and using Cauchy--Schwarz in
+the first term proves \eqref{eq:local}. The same bounds
+on first derivatives hold in test RMS by \eqref{eq:scalar}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:path}]
+The flow has second derivative bounded in parameter norm
+by a fixed polynomial in $D$, by \eqref{eq:ode} and the
+operator norm and vector bounds. Indeed the derivatives
+of $B,V$ are sums of outer products with these bounds,
+as are their second derivatives by the product rule.
+The map to the original coordinates in \eqref{eq:path}
+has bounded linear part by (W). Consequently a single
+step of duration $\eta$ along the path differs from
+its Euler step by $O(\eta^2 D^C)$ for a fixed $C$.
+By \eqref{eq:grad}, \eqref{eq:grademp} and \eqref{eq:local},
+the distances $b_t=|\theta_t-\sh(t\eta)|$ obey, while
+$b_t\le1$,
+\[
+        b_{t+1}\le (1+C D^{10}\eta)b_t+\eta d^{-c}
+\]
+for some fixed $c>0$, since $\eta=d^{-\gamma}$.
+They start at zero. The amplification is bounded by
+$\exp(C D^{11})=d^{o(1)}$, so induction gives a small bound
+throughout. Use the population first derivative bound to
+transfer the prediction, then Proposition~\ref{prop:features}
+and Corollary~\ref{cor:grad} to prove \eqref{eq:track}.
+\end{proof}

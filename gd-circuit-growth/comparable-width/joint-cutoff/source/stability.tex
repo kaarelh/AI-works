@@ -1,0 +1,77 @@
+\section{Stability on the faster levels}\label{sec:stab}
+
+We prove the first two deterministic claims of Section~\ref{sec:strategy}. Estimates at the terminal iterate use only the assumptions at preceding steps. In particular an integral starting from the initial condition always excludes its endpoint.
+
+\paragraph{Path length and two-trajectory energy.}
+By \eqref{eq:ref} and $\|p\|\ge1/2$,
+\begin{equation}\label{eq:v}
+ \intt\|v\|\le\parr,\qquad \intt\|v\|^2\le\parr/D
+\end{equation}
+by descent and the error bound. For two good trajectories an exact identity gives
+\[
+ \ip{\Delta\theta}{\Delta\dot\theta}
+ =-\frac{|\Delta r|_2^2}{\alpha}+\E_n r T+\E_n r' T',
+\]
+where $T'$ is the reversed remainder, expanding from the second endpoint. Projection onto trained entries causes no change if the frozen initializations agree. If one array is frozen and differs between the two initializations, the displayed identity needs an additional term. We treat this case below. First suppose all arrays train. The extra term from squaring the discrete update is at most $h^2(mn)^8\|\Delta\theta\|^2$ by the Lipschitz bound used in \eqref{eq:descent}. Applying \eqref{eq:sec}, \eqref{eq:v} and discrete Gronwall gives
+\begin{equation}\label{eq:twopath}
+ \sup\|\Delta\theta\|+\left(\alpha^{-1}\intt|\Delta r|_2^2\right)^{1/2}
+ \le\mathcal K b_* .
+\end{equation}
+
+For the frozen experiments we need stability even with different values of the frozen entries, since those entries also enter the Gaussian concentration argument. Write $\Delta_0=(I-\Pi)\Delta\theta$, constant in time and of norm at most $b_*$. The added term is
+\[
+ -\ip{\Delta_0}{\E_n[r'\nabla G_{\theta'}-r\nabla G_\theta]}.
+\]
+The part with $r'$ multiplying the gradient difference is bounded by
+\begin{equation}\label{eq:frozendiff}
+ \big(\parr\|v'\|+R^{40}D^{-1}d^{-1/2}\big)b_*\|\Delta\theta\|.
+\end{equation}
+Indeed the $a$ component uses \eqref{eq:h4} and linearity of $\Delta U_3$ in $u$. For the $V$ component write $D_3a H_2^\top=a U_2^\top+a(H_2-U_2)^\top+Q_3 H_2^\top$. In the differences of the last two terms use \eqref{eq:h4} and $|\Delta Q_3|_4\le R^{20}(D^{-2}\|\Delta\theta\|+D^{-1}d^{-1/2}\|\Delta\theta\|)$, from the proof of \eqref{eq:back} using the unweighted bound on $b_\Delta$. The remaining part is bounded by $|\Delta r|_2 R^{10} b_*/D$ since $H_2,H_3$ have second norms at most $R/D$. To keep the loss in this last bound subpolynomial, we first prove the single-trajectory estimate below, which replaces $R^{10}$ here by $\mathcal K$. Then Young's inequality absorbs half the negative term, at a remaining integrated cost $\mathcal K b_*^2$ since $\alpha\intt 1/D^2\le H/L$. This proves \eqref{eq:twopath} also when one array is frozen.
+
+\paragraph{The single-trajectory estimate.}
+Put $W_j=WP_j$, $b_j=P_j b$, $v_j=P_jv$ and
+\[
+ A=\|p\|^2,\qquad \cD=\pi_V\|a\|^2 I+\pi_a V^\top V .
+\]
+By \eqref{eq:cov}, Lemma~\ref{lem:error} and \eqref{eq:ref},
+\begin{align}
+ v_j&=P_j g-\alpha\lambda_j b_j+\epsilon_j,\nonumber\\
+ \dot b_j&= A v_j+W_j^\top\cD Wv+\zeta_j.\label{eq:fast}
+\end{align}
+Here $\|\epsilon_j\|+\|\zeta_j\|\lesssim\parr E_0$ and their differences are bounded by $\parr E_0(\omega+|\Delta r|_2)$. For $\epsilon_j$, apply $\| \E_n Z u\|\lesssim d^{-1/2}|Z|_2$ to $\alpha(G_\theta-G_\lin)$ and use \eqref{eq:gdiff}. For $\zeta_j$, expand the product defining $b$ and use \eqref{eq:ediff}. Higher powers of the step size give negligible terms in both bounds by the crude Lipschitz estimate and the choice of $h$.
+
+The quantity $u_j^*=P_jg-\alpha\lambda_j b_j$ thus has difference equation
+\[
+ (u_j^*)^+=(1-h\alpha\lambda_j A)u_j^*
+          -h\alpha\lambda_j(A\epsilon_j+W_j^\top\cD Wv+\zeta_j).
+\]
+Since $1/4\le A\le\parr$ and $h\alpha\lambda_j A\le1$, taking norms and summing yields
+\begin{equation}\label{eq:vi}
+ \intt\|v_j\|\le\parr\left(
+ \upsilon_j+\intt \|W_j\|_\fro\|v\|+D E_0\right).
+\end{equation}
+In fact the initial contribution is $O(\|(u_j^*)_0\|/(\alpha\lambda_j))=O(L\upsilon_j)$ by \eqref{eq:init} and \eqref{eq:cov}. The norm of $W_j$ in Frobenius distance from zero starts at most $C d^{k/2}/\sqrt m$ and is at most this initial bound plus $\parr(\intt\|v_j\|+D E_0)$. Gronwall with \eqref{eq:v} gives
+\begin{equation}\label{eq:wi}
+ \sup\|W_j\|_\fro+\intt\|v_j\|\le\mathcal K\upsilon_j .
+\end{equation}
+In particular $[Wu]_8\le\mathcal K/D$ by Lemma~\ref{lem:first}. By Lipschitzness of $\Xi$,
+\begin{equation}\label{eq:small}
+ |A_i|_8+|H_i|_8\le\mathcal K/D,\qquad i=2,3,
+\end{equation}
+giving the promised improvement in the proof of \eqref{eq:twopath}.
+
+\paragraph{The filtered difference estimate.}
+Write $\Gamma=\sup \omega$ including the endpoint, $M=\intt\|\Delta v\|$, $M_j=\intt\|\Delta v_j\|$. Equation~\eqref{eq:twopath} gives $\intt|\Delta r|_2\le\mathcal K D b_*$. Taking differences in \eqref{eq:fast} and summing the same contraction as in \eqref{eq:vi} gives
+\begin{align}
+ M_j+\|\Delta W_j\|_\fro
+ &\le \mathcal K\upsilon_j(b_*+M)+\parr\intt\|\Delta W_j\|_\fro\|v\|
+       +\mathcal K D E_0(\Gamma+b_*).\label{eq:Mj}
+\end{align}
+For clarity, the initial contribution from $\Delta b_j$ is $O(b_*/\sqrt m)$ since $W_0$ has small operator norm and $\|\Delta W_0\|_\fro\le b_*/\sqrt m$. The term $\Delta A\,v_j$ costs at most $\mathcal K b_*\upsilon_j$ by \eqref{eq:wi}. Differencing $W_j^\top\cD Wv$ gives the displayed integral when the first factor varies, and costs at most $\mathcal K\upsilon_j(b_*+M)$ for the other factors by \eqref{eq:wi} and \eqref{eq:twopath}. Either $v$ or $v'$ can be used in that integral by choosing the order of expansion. The bound for $\Delta W_j$ then follows from differencing \eqref{eq:ref} and applying \eqref{eq:wi} once more.
+
+Gronwall removes the displayed integral in \eqref{eq:Mj}, changing the remaining $\mathcal K$ factors. Hence
+\[
+ \Gamma\le\mathcal K(b_*+M)+d^{-1/3}\Gamma,\qquad
+ M\le\mathcal K b_*+\sum_{j<k} M_j.
+\]
+The second inequality uses \eqref{eq:u8} on the levels at and above $k$ together with $\intt|\Delta r|_2\le\mathcal K D b_*$. Since $\upsilon_j\le d^{-1}$ for $j<k$, substituting \eqref{eq:Mj} after Gronwall gives $M\le \mathcal K b_*+d^{-1/3}(M+\Gamma)$. Absorption proves \eqref{eq:pair}.

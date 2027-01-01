@@ -1,0 +1,259 @@
+\section{The random features created by the gradients}
+\label{sec:red}
+
+Throughout, $O_q$ denotes a bound in every fixed finite moment
+norm, with constants allowed to depend on the order. A negligible
+probability is smaller than every fixed inverse power of the
+specified variable. Unless indicated, kernel norms use independent
+uniform inputs. Let $C(t)$ be the expected product of $\phi$
+on standard normals of correlation $t$. Use the kernels
+\[
+ C(x,y)=C(x^\top y/d),\quad
+ P(x,y)=\E\phi(Z(x))\phi(Z(y)),\quad
+ B(x,y)=\E\psi'(Y(x))\psi'(Y(y)),
+\]
+where $Z,Y$ are independent centered Gaussian processes
+of covariance $C,P$ respectively. Here $P(t)$ also denotes the
+scalar kernel. Write
+\begin{gather*}
+ c=C'(0),\quad h=P'(0),\quad
+ m_1=\E\phi'(Z(x)),\quad m_2=\E\psi'(Y(x)),\\
+ \lambda=c m_2\E\phi'''(Z(x)),\quad
+ \beta=h m_1\E\psi'''(Y(x)).
+\end{gather*}
+In particular $c,h,m_1,m_2>0$ and $\lambda,\beta<0$,
+by Gaussian integration by parts and the strict decrease
+of the derivatives in absolute argument. Set $\kappa=2/\pi$.
+
+\paragraph{The finite-width comparison used in this proof.}
+Let $\Emp$ denote averaging over $y$ in the training sample.
+Take $g_0$ a Gaussian process of covariance $B$ independent
+of $Z,Y$. Form
+\begin{align}
+ M_x&=\Emp f(y)C(x,y)\phi'(Z(y))g_0(y),&
+ \sigma_x&=\big(\E_{g_0}M_x^2\big)^{1/2},\notag\\
+ K_n(x,x')&=\E_{Z,g_0}\sgn M_x\sgn M_{x'},\label{eq:Kn}\\
+ R_Y(x)&=\sqrt\kappa\,\E_Z
+ \frac{\Emp f(y)\psi'(Y(y))
+  [C(x,y)\phi'(Z(y))+Z(x)\phi(Z(y))]}{\sigma_x}.\notag
+\end{align}
+Draw $G_n$ of covariance $K_n$ and a standard normal $A$
+independently of each other and $Y$.
+Write $Q_n=G_n+A R_Y$ and
+\begin{equation}\label{eq:J}
+ J_n(x)=\Emp K_n(x,y)f(y)\psi'(Q_n(y)).
+\end{equation}
+The kernel used after the second update is
+$\Kc_n(x,x')=\E\sgn J_n(x)\sgn J_n(x')$. The starting
+score has absolute value bounded by
+\begin{equation}\label{eq:start}
+ \eta\,\E\left[|\Emp f\psi(Y)|+|\Emp f\psi(Q_n)|\right].
+\end{equation}
+For $D=\eta L$, suppose the conditional probability of
+$|J_n|<D^{-0.04}$ anywhere on the sample, and its probability
+at a fresh input, are each at most $e\ge n^{-1/50}$ with high
+probability over the sample. The transfer proposition of
+\cite{feedback} then gives the actual predictions at times
+$2\le t\le T\le n^{1/1000}$ within
+$O_{\Pp}((1+T)^3\sqrt e)$ in sample and test RMS of the
+empirical kernel iteration with kernel $\Kc_n$, starting
+at the score bounded by \eqref{eq:start} and step $\eta$.
+An iteration at score $b$ adds $\eta\Emp\Kc_n(x,y)(f(y)-b(y))$.
+The first two predictions, at times zero and one, vanish
+in RMS. The distinction between a minimum over the training
+set and a single fresh draw in this comparison will matter
+for tanh.
+
+\subsection{A model on the relevant bits alone}
+
+For independent standard Gaussian vectors $w,z,\xi$ on $I$,
+write
+\begin{align*}
+ S_w(x)&=r^{-1/2}\sum_{i\in I}x_i w_{\hat i},&
+ T_w(x)&=r^{-1/2}\sum_{i\in I}x_{\hat i} w_i,\\
+ U_w&=r^{-1/2}\sum_g w_g,&
+ V_{w,z}&=r^{-1/2}\sum_{i\in I} w_i z_{\hat i}.
+\end{align*}
+Let $N$ be an independent standard normal and define
+\begin{align}
+       M^0_x&=\lambda N S_w(x)+\beta r^{-1/2}\sum_{i\in I}x_i\xi_i,
+       & \sigma^0_x&=(\lambda^2 S_w(x)^2+3\beta^2)^{1/2},\notag\\
+       K(x,y)&=\E\sgn M^0_x\sgn M^0_y.\label{eq:K}
+\end{align}
+The superscript zero here refers to a leading expression.
+Put $q_1=\E\phi'''(Z(x))$, $\rho_1=q_1/m_1$,
+$\lambda_5=c m_2\E\phi^{(5)}(Z(x))$, $L_w(x)=r^{-1/2}\sum_i x_iw_i$,
+and let $Z_*$ be an independent centered scalar Gaussian with
+variance $6m_1^2m_2^2 [t^3]C(t)/c$, where $[t^3]$ denotes
+a power-series coefficient. Suppress $x$ on the right below.
+Define
+\begin{align}
+ B^0&=\lambda U_w+\beta V_{w,z}+Z_*,\notag\\
+ D^0&=2\lambda T_w+c(\lambda_5 U_w+\rho_1 Z_*),\notag\\
+ R_z^0(x)&=\sqrt\kappa\,\E_{w,Z_*}\left[
+ 2\frac{\lambda S_w+\beta S_z}{\sigma^0_x}
+ -\frac{B^0}{(\sigma^0_x)^3}
+   \left(\lambda S_w D^0+c\rho_1\beta^2 L_w/\sqrt r\right)
+ \right].\label{eq:R}
+\end{align}
+
+\begin{lemma}[Reduction]\label{lem:red}
+With probability tending to one over the sample, on all
+sample inputs and up to two independent fresh inputs, except
+for a set of fresh choices of probability $O(d^{-10})$,
+\[
+    |K_n(x,y)-K(x,y)|\le d^{-1/5},\qquad
+    \|R_Y(x)-R_z^0(x)\|_{L^2(Y)}\le d^{-1/5}.
+\]
+Here $z$ is obtained from the linear Gaussian term of $Y$.
+When $U$ is frozen, \cite{feedback} uses only the first
+term inside the square bracket of \eqref{eq:Kn} for $R_Y$.
+Its approximation then keeps only the first fraction of
+\eqref{eq:R}, with prefactor $\sqrt\kappa$ and without the factor two.
+\end{lemma}
+
+\begin{proof}
+We give the details of the low-degree estimates. They apply
+uniformly at each fixed $x$. A centered Gaussian process whose
+covariance is a nonnegative power series in $t$ may be
+realized as a sum of independent terms, with term $j$ equal
+to
+\[
+ \sqrt{a_j}\,d^{-j/2}
+       \sum_{i_1,\ldots,i_j} N_{i_1\ldots i_j}
+                y_{i_1}\cdots y_{i_j},
+\]
+where $a_j$ is the coefficient and the array entries are
+independent standard Gaussians. These series for $C,P,B$
+follow from Hermite expansion. Use the linear terms of
+$Z,Y$ to define $w,z$ respectively. For $g_0$ use the
+constant $m_2N$ and the quadratic term, of covariance
+coefficient $\beta^2/(2m_1^2)$. Combining the two orders
+of each pair in a triple defines independent $\xi_i$,
+choosing their signs to give the coefficient $\beta$.
+
+Use $M_x^Y$ to mean $M_x$ with $g_0$ replaced by $\psi'(Y)$,
+and put
+\[
+ N_x=\Emp f(y)C(x,y)^2\phi''(Z(y))g_0(y),\qquad
+ B_*=\Emp f(y)\psi'(Y(y))\phi(Z(y)).
+\]
+With the sample replaced by population means first, the
+following expansions hold in every fixed moment:
+\begin{align}
+ \frac{d^2}{c\mu}M_x
+       &=M_x^0+O_q(d^{-1/2}),\notag\\
+ \frac{d^2}{c\mu}M_x^Y
+       &=\lambda S_w(x)+\beta S_z(x)+O_q(d^{-1/2}),\notag\\
+ \frac{d^{5/2}}{c\mu}N_x
+       &=\sqrt c\,(N D^0+c\rho_1\beta\, r^{-1/2}\!\sum_{i\in I} w_i\xi_i)+O_q(d^{-1/2}),\label{eq:low}\\
+ \frac{d^{3/2}}{\sqrt c\,\mu}B_*
+       &=\lambda U_w+\beta V_{w,z}+Z_*+O_q(d^{-1/2}).\notag
+\end{align}
+Here $Z_*$ is centered and independent of $w,z$, from
+the cubic Gaussian term of $Z$.
+
+To check the error orders, expand each smooth scalar function
+of a Gaussian in Hermite polynomials. In a Hermite term use
+the Gaussian power decomposition above with Wick products
+(the coefficients in the generating function
+$\exp(tZ-t^2\E Z^2/2)$). Group by total power $l$ of the
+Gaussian terms. Different powers are orthogonal, and a
+power has second moment kernel a nonnegative multiple
+of $t^l$, by the generating function. The same holds for
+independent products. The coefficients sum to a bounded
+second moment. A fixed power averaged against a cube
+function $b$ therefore has second moment at most
+$C_l\sum_{j\le l}d^{-(l+j)/2}\|\Pi_j b\|_2^2$, using
+the character count in \cite{feedback}. Here $\Pi_j$ is
+Walsh projection onto products of $j$ distinct signs.
+For the tail $l\ge J$ use $|t|^J$ and sign moments to
+bound its integrated second moment by $C_Jd^{-J/2}\|b\|_2^2$.
+These estimates pass to any fixed moment for the finite
+terms by Gaussian hypercontractivity. For the tail interpolate
+with the bounded higher moment of the original smooth
+function or product minus its finite expansion, choosing
+$J$ sufficiently large.
+
+For $b=f(y)C(x,y)$ the constant coefficient is $O(d^{-5/2})$
+or smaller. Indeed the only odd degrees of $f$ are $3,9,\ldots$
+and the cubic contribution is $O(\sqrt r\,d^{-3})$,
+with higher degrees bounded by a fifth-order absolute
+remainder. Level two of $b$ has leading part
+$c\mu(d\sqrt r)^{-1}\sum_i x_i y_{\hat i}$
+and error $O(d^{-3/2})$ in norm by Taylor expansion.
+Its norm at all levels together is $O(d^{-1/2})$.
+Consequently power two gives the first two lines of
+\eqref{eq:low} and all higher even powers cost $O_q(d^{-5/2})$.
+The two contributions to power two use the constant of one
+factor and the quadratic of the other. The quadratic of
+$\phi'(Z)$ is
+$\frac12\E\phi'''(Z)c((w^\top y)^2/d-1)$, with $w$
+extended to all $d$ coordinates, and likewise for $\psi'(Y)$.
+For $b=f(y)C(x,y)^2$, level one is
+$2c^2\mu(d^2\sqrt r)^{-1}\sum_i x_{\hat i}y_i$
+up to $O(d^{-3})$ in norm. Indeed the correction on
+each relevant pair has coefficient $O(d^{-3})$ and the
+quartic monomials containing a full triple and one extra bit
+contribute at most $O(\sqrt{dr}\,d^{-4})$ in norm.
+Terms starting with the sixth power cost $O(d^{-3})$
+in norm directly. At level three there is a term
+$c^2\Pi_3 f/d$ from the constant in $t^2$.
+The rest at that level has norm $O(d^{-3/2})$, since
+multiplying triples by pairs meeting them in one bit gives
+$O(rd)$ possible replacements of bounded multiplicity.
+Levels together have norm $O(d^{-1})$. Thus in the third
+line of \eqref{eq:low} power one gives $2\sqrt c\,\lambda N T_w$
+and power three on the term $c^2\Pi_3 f/d$ must also be kept.
+It has three contributions from $\phi''(Z)g_0$, using three
+linear modes of $Z$, the cubic Gaussian mode of $Z$, or
+a linear mode of $Z$ and the quadratic of $g_0$. These are
+exactly the remaining terms displayed there.
+Finally for $b=f$ itself, only power three contributes at
+leading order to the odd product. Its three terms use three
+linear modes of $Z$, a linear mode of $Z$ and two of $Y$,
+or the cubic Gaussian term of $Z$. This proves the last line.
+
+The same estimates hold with empirical averages, uniformly
+on the sample and the stated fresh choices, with the errors
+weakened to $O_q(d^{-0.45})$ for any prescribed finite list of
+moment orders. Indeed conditional on the processes a sample
+average has fixed-moment error $O_q(n^{-1/2})$ after averaging
+over the processes, by expansion of even centered moments,
+using bounded pointwise moments. For sample arguments omit
+the argument's own term first. Markov's inequality in arbitrarily
+high moments, Jensen over the processes and a union bound
+over $n$ arguments give the claim outside probability $O(d^{-20})$.
+In particular the conditional standard deviation of the scaled
+$M_x$ differs from $\sigma^0_x$ by this order in moments over
+$Z$. The latter is at least $\sqrt3|\beta|$. The resulting sign
+replacement costs at most $O(d^{-0.4})$ by the angle formula
+conditional on $Z$, using that both scores are linear in the
+same underlying Gaussian array for $g_0$.
+
+To control the feedback use Gaussian integration by parts
+in $Z(x)$, differentiating the reciprocal standard deviation
+as well. With $\ip{M_x}{N_x}_g=\E_{g_0}M_x N_x$ this gives
+\begin{equation}\label{eq:ibp}
+ R_Y(x)=\sqrt\kappa\,\E_Z\left[
+       2 M_x^Y/\sigma_x-B_* \ip{M_x}{N_x}_g/\sigma_x^3\right].
+\end{equation}
+Indeed the derivative in direction $C(x,\cdot)$ of $B_*$
+is $M_x^Y$ and that of $M_x$ is $N_x$.
+Inverse moments exist by the sample bounds in \cite{feedback},
+which also justify differentiation by regularizing the denominator
+and passing to the limit. For any required fixed moment we
+can discard the event that the scaled standard deviation is
+below $\sqrt3|\beta|/2$ at negligible cost. Its probability
+can be made smaller than any prescribed power of $d^{-1}$
+using \eqref{eq:low} at high fixed order, while the required
+inverse moments are bounded by fixed polynomials in $n$.
+For the empirical averaging assertion just used, choose the
+orders for the population errors as high as needed, and control
+the sampling errors to arbitrary polynomial failure probability
+by higher moments of the sampling differences. Substituting
+\eqref{eq:low} into \eqref{eq:ibp} gives \eqref{eq:R} by
+independence of $N,\xi$. Without training $U$ there is just
+the first summand of \eqref{eq:Kn}, requiring no integration
+by parts. This proves the lemma.
+\end{proof}

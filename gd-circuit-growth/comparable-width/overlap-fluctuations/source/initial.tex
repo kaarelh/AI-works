@@ -1,0 +1,149 @@
+\section{Forward and reverse Gaussian conditioning}\label{sec:initial}
+
+For the proof take any polynomial list of inputs, containing the
+training inputs. Its length is $s$. It can be fixed conditional
+on the input sample, independently of the network randomness.
+We use $\cO(m^a)$ to mean a bound by $m^a$ times a fixed
+polynomial in $d,n,s,T,1+\log m$, independent of $m$ otherwise.
+The powers can depend on depth and on the fixed dimension
+exponents. In particular, a fixed negative power of $m$ in
+this notation suffices for any desired polynomial accuracy by
+increasing $P$. For random estimates we specify events with
+probability tending to one or use moment bounds. Unless stated
+otherwise Euclidean and Frobenius norms are used.
+
+\subsection{Sample geometry}
+
+With probability tending to one,
+\begin{equation}\label{eq:basic}
+ \max_{u\ne v}|x_u^\top x_v|/d\le d^{-2/5},\qquad
+ X_S^\top X_S/n\succeq I/2,\qquad
+ C_l\succeq c I\ (l\ge1),\quad B_l\succeq c I\ (l<H),
+\end{equation}
+where $c>0$ may depend on $H,K_0$. The first assertion follows
+by the sign-sum tail bound and the second by matrix Chernoff
+for the independent rank-one matrices $x_u x_u^\top\preceq d I$.
+For the others, write $t=x_u^\top x_v/d$. All entries have
+power series in $t$ with nonnegative coefficients summable at
+one. Indeed for two standard normals with correlation $r$, the
+mixed second moment of a common scalar function is the sum of
+the squares of its orthonormal Hermite coefficients times the
+corresponding powers of $r$. Apply this first to $\phi$ at the
+current Gaussian scale, then to $\phi'$, using composition for
+the forward covariance and multiplication for the reverse
+covariance. The forward series has a positive linear coefficient,
+by Gaussian integration by parts, and the mask series has a
+positive constant coefficient. Both have arbitrarily high
+nonzero powers since the scalar functions are nonpolynomial.
+Thus for each matrix in question we can retain one positive
+multiple of $(t^k)_{uv}$ with $2k/5>K_0+1$. Its diagonal is one
+and its off-diagonal row sums in absolute value vanish. All
+discarded terms are positive semidefinite. This proves
+\eqref{eq:basic}. We condition on this geometry henceforth.
+
+\subsection{Exact finite-width representation}
+
+Write $Z_l,H_l$ for the $m\times n$ matrices of initial
+preactivations and activations on the sample, and set
+\[
+  G_H=a\1^\top,\qquad Q_l=\phi'(Z_l)\odot G_l,\qquad
+  G_l=V_{l+1}^\top Q_{l+1}\quad(l<H).
+\]
+Define $C_{l,m}=H_l^\top H_l/m$ and $B_{l-1,m}=Q_l^\top Q_l/m$.
+The following construction is exact whenever the displayed
+inverses exist. One can stop on failure, whose probability tends
+to zero. Use independent standard normal matrices
+$\Xi_l^F,\Xi_l^B$ of dimension $m\times n$ and the independent
+readout $a$. Generate $Z_1$ with independent rows of covariance
+$C_0$, then
+\[
+ Z_{l+1}=\Xi^F_{l+1} C_{l,m}^{1/2}.
+\]
+Starting from $G_H$, generate the reverse pass by
+\begin{align}
+ \widetilde G_l&=\Xi_l^B B_{l,m}^{1/2},\notag\\
+ R_{l,m}&= C_{l,m}^{-1}
+        (Z_{l+1}^\top Q_{l+1}-H_l^\top\widetilde G_l)/\sqrt m,
+       &G_l&=\widetilde G_l+H_l R_{l,m}/\sqrt m.          \label{eq:exact}
+\end{align}
+Use $R_{H,m}=0$, $\widetilde G_H=G_H$.
+To verify the reverse step, condition on the entire forward pass.
+The unobserved parts of the matrices are then independent Gaussian
+residuals. For the matrix above layer $l$ the conditional law is
+\begin{equation}\label{eq:proj}
+ V_{l+1}= Z_{l+1} C_{l,m}^{-1} H_l^\top/m
+        + V'(I-P_l),\qquad
+  P_l=H_l C_{l,m}^{-1}H_l^\top/m,
+\end{equation}
+where $V'$ is a fresh matrix with the initial law. Indeed
+the constraints are precisely $V_{l+1}H_l=Z_{l+1}$, imposed in
+forward order. The upper reverse computation is independent of
+this residual conditional on the forward data. Multiplication
+by $Q_{l+1}$ after transposition gives \eqref{eq:exact}.
+
+\subsection{Expanding the small reverse shift}
+
+For each layer, replace $C_{l-1,m},B_{l,m}$ in the independent
+Gaussian innovations by $C_{l-1},B_l$ from Section~\ref{sec:test},
+keeping $Z_1$ and $G_H$ unchanged. Denote the resulting independent
+rows by $(z_{li},g_{li})$, with $h_{li},q_{li}$ the corresponding
+functions in the test. For centered row functions let
+\[
+           \W_l^m(u)=m^{-1/2}\sum_{i=1}^m u(z_{li},g_{li}).
+\]
+Use superscript $m$ on $S,T,\U,R$ from the test when replacing
+$\W_l$ by $\W_l^m$. All functions in those definitions are centered
+by the symmetry of $g$.
+
+\begin{lemma}\label{lem:shift}
+With probability tending to one, the covariance errors
+$C_{l,m}-C_l$ and $B_{l,m}-B_l$ are $\cO(m^{-1/2})$.
+The same bound holds for every row deviation of $Z_l,G_l$
+from its independent version, and
+\[
+          R_{l,m}=R_l^m+\cO(m^{-1/2}),\qquad R_l^m=\cO(1).
+\]
+\end{lemma}
+\begin{proof}
+All independent Gaussian entries are bounded by $\cO(1)$
+simultaneously by the Gaussian tail. Empirical moments used below
+differ from expectations by $\cO(m^{-1/2})$ by entrywise second
+moments and a union bound. This includes any fixed tensor of
+bounded degree in the rows and their masks. Forward induction
+gives the covariance and row estimates for $Z_l$, using
+Lipschitz continuity of $\phi$ and of the positive square root
+on matrices bounded below by $cI/2$. The square-root estimate
+follows by solving the Sylvester equation for the difference.
+The first layer uses the same rows exactly.
+
+In reverse order the independent approximation of $Q_{l+1}$
+to row error $\cO(m^{-1/2})$ gives the covariance bound on
+$B_{l,m}$ and hence the same row estimate for $\widetilde G_l$.
+For the centered products in \eqref{eq:exact} more precision
+is needed. We have
+\begin{align*}
+ H_l^\top\widetilde G_l/\sqrt m
+    &=S_l^m+\cO(m^{-1/2}),\\
+ Z_j^\top(\phi'(Z_j)\odot\widetilde G_j)/\sqrt m
+    &=T_j^m+\cO(m^{-1/2}).
+\end{align*}
+Indeed, condition on all forward variables. Each relevant
+sum of a forward column, or a product of two such entries,
+against a column of $\Xi_l^B$ divided by $\sqrt m$ is
+$\cO(1)$ by the Gaussian tail. Replacing its forward coefficients
+by their independent versions incurs only $\cO(m^{-1/2})$
+by the same tail applied to the differences. Factor the reverse
+square roots outside these sums. Their errors therefore cost
+$\cO(m^{-1/2})$ too. The top calculation uses the independent $a$.
+
+The correction to the second product with $j=l+1$, from using
+$G_j$ in place of $\widetilde G_j$, is
+\[
+      m^{-1} Z_j^\top\big(\phi'(Z_j)\odot(H_j R_{j,m})\big)
+         =\TT_j(R_{j,m})+\cO(m^{-1/2})
+\]
+when $R_{j,m}=\cO(1)$. This is just an empirical tensor estimate
+on the coefficients of a linear map. Now \eqref{eq:exact} gives
+the claimed approximation to $R_l^m$ by reverse induction, along
+with the bound for $G_l$. At the start the correction is zero.
+\end{proof}

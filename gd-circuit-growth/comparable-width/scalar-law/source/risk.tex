@@ -1,0 +1,56 @@
+\section{The attainable error below the transition}
+\label{sec:opt}
+
+There is also a quantitative description when strong learning
+fails. Here $T$ has the full range of Theorem~\ref{thm:main}.
+
+\begin{corollary}\label{cor:risk}
+If $B_*^2=o(\log T)$, let
+\[
+   \mathcal E_*=\inf_{u\ {\rm odd}}\E(1-u(R+N))^2
+     =\inf_{u\ {\rm odd}}\E(f(X)-u(\gamma p^\top X+N))^2
+\]
+with measurable predictors. Then
+$\risk_T=\mathcal E_*+o_{\Pp}(1)$ and
+$\min_{0\le t\le T}\risk_t=\mathcal E_*+o_{\Pp}(1)$.
+\end{corollary}
+
+\begin{proof}
+The lower bound was proved in the preceding section, where the
+equality of the infima was also used. Put
+$T_0=\min(T,\lfloor d^{1/100000}\rfloor)$ as before.
+We first prove $\D_{T_0}\le\mathcal E_*+o(1)$. Choose a near
+minimizer bounded by one, using clipping. Smooth it by an
+independent uniform shift on $[-\delta,\delta]$ for fixed
+$0<\delta<1$. The resulting odd function has Lipschitz
+constant at most $1/\delta$. Its squared loss increases by at
+most $C\delta$ by Jensen and the total variation bound for
+shifting a standard normal. Choose $M\to\infty$ with
+$1+B_*=o(M)$ and $M^2=o(\log T_0)$.
+
+Apply Lemma~\ref{lem:expand} to $\delta$ times the smoothed
+function and divide the resulting $h$ by $\delta$.
+The readout \eqref{eq:flat} has negligible penalty, and
+\eqref{eq:clipid} still approximates the smoothed function
+in probability. Indeed $\Pp(|s|>M)=o(1)$ as before.
+At the other extreme $|s|\le\sqrt{(1+B_*)/M}$ costs $o(1)$
+by the bounded density of $s$. Elsewhere
+$M|b_s|/(1+B_*)\to\infty$ uniformly, so the probability
+factor in \eqref{eq:clipid} tends to one in probability.
+Predictions are bounded by $2/\delta$, hence we may take
+expectations and then send $\delta$ to zero.
+
+By the spectral formulas in Section~\ref{sec:scalar}, the
+expected terminal population risk at $T_0$ in that section
+is at most $\D_{T_0}$, since
+$(1-u)^{2(T_0-1)}\le(1+T_0u)^{-1}$ on $[0,1]$ for $T_0\ge2$.
+The population risk for each $Z$ is bounded below by
+$\mathcal E_*$ by oddness and Jensen. Thus the excess tends
+to zero in probability. The comparison of expectations under
+the bounded transform $u\mapsto u/(1+u)$ transfers this
+conclusion to the actual risk at $T_0$: its negative deviation
+below $\mathcal E_*$ already vanishes in probability by
+the lower bound, and $\mathcal E_*\in[0,1]$. The empirical
+monotonicity and generalization argument of the preceding
+section transfers the upper bound to $T$.
+\end{proof}

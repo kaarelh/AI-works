@@ -1,0 +1,89 @@
+\section{A gradient flow on the signal}\label{sec:flow}
+
+The reference state has $B=B_0$ and
+\[
+ W=W_0(I-EE^\top)+C E^\top,\qquad C(0)=W_0 E,\qquad
+ V(0)=V_0,\qquad a(0)=a_0 .
+\]
+Use continuous time $s$ with one discrete step corresponding to $h$. Write
+\[
+ p=V^\top a,\quad b=C^\top p,\qquad
+ r_j=\mu_j-\alpha\sigma_j b_j,\qquad g_j=\sigma_j r_j .
+\]
+Thus the reference prediction is $\alpha b^\top k(x)$ and the corresponding residual is $r_*(x)=f(x)-\alpha b^\top k(x)$. In this section $r_j$ denotes a coefficient and $r$ without subscript remains the fixed scale exponent. Use the equations
+\begin{equation}\label{eq:flow}
+ C'=p g^\top,\qquad V'=a(Cg)^\top,\qquad a'=V Cg .
+\end{equation}
+Freezing $W,V$ or $a$ means setting respectively the first, second or third derivative to zero. We study the frozen systems only when $f=f_k$, so there is just one column.
+
+\paragraph{Initial event.}
+With probability tending to one, $\|W_0\|,\|V_0\|\le4$, $\|a_0\|\le2$, $\|b(0)\|\le A^{-100}$, and the matrices
+\[
+ V_0^\top V_0-C(0)C(0)^\top,\qquad V_0 V_0^\top-a_0a_0^\top
+\]
+have at least as many eigenvalues below $-c$ as the respective numbers of columns of $C(0)$ and $a_0$, for some fixed $c>0$. Indeed $C(0)$ has independent $N(0,1/m)$ entries, independently of $V_0,a_0$. For $Q=V_0^\top V_0$ and $Y=C(0)$, the matrices $Y^\top Q^j Y$ converge in probability to $t_j I$ for $j=0,1,2,3$ with $(t_0,t_1,t_2,t_3)=(1,1,2,5)$. This follows by Gaussian quadratic form concentration and the first three Marchenko--Pastur moments for a square Gaussian matrix, using the bounded operator norm with high probability. The same holds for $Q=V_0 V_0^\top$ and $Y=a_0$. On the columns of $Z=(I-Q/4)Y$ we have
+\[
+ Z^\top(Q-YY^\top)Z\ \longrightarrow\
+ \big(1-2(2)/4+5/16-(1-1/4)^2\big)I=-I/4 .
+\]
+Their bounded norms give the claimed eigenvalue count by the variational principle. The remaining initial bounds are standard Gaussian norm and tail estimates.
+
+\begin{lemma}\label{lem:flow}
+On this event, the flow exists through $DH$, has parameter displacement at most $\parr$ and obeys
+\[
+ \int_0^{DH}\|g\|\,\dd s\le\parr,\qquad
+ \int_0^{DH}\|g\|^2\,\dd s\le \parr/D .
+\]
+The reference prediction has vanishing component above level $k$ throughout, and at time $Th$ it approaches $f_{\le k}$ in population $L^2$ for full training. In the frozen runs the whole prediction tends uniformly to zero in population $L^2$.
+\end{lemma}
+\begin{proof}
+Define $\mathcal E=\sum_j r_j^2$. Then
+\[
+  \mathcal E'=-2\alpha\big(\|C'\|_\fro^2+\|V'\|_\fro^2+\|a'\|^2\big).
+\]
+This applies also with freezes. The initial energy is at most two. The path length bound $O(\sqrt{LH})$ follows by Cauchy--Schwarz, also proving existence. For the frozen cases $\|g\|\le2/D$ since only level $k$ is present. Each of the two moving arrays satisfies an equation linear in the other, with coefficient norm $O(1/D)$ by the frozen norm. Use Frobenius distance from the initial matrices and Euclidean vector norm, expanding $C,V$ into initial value plus change. Gronwall gives $\|b\|\le \exp(O(1+H))=L^{o(1)}$, so $b/L$ vanishes.
+
+For full training direct differentiation gives the constant matrices
+\[
+ V^\top V-CC^\top,\qquad VV^\top-aa^\top.
+\]
+In particular the least singular value of $C$ on its column domain and the length of $a$ are bounded below by positive constants from the negative eigenvalues just established. For $C$ use $CC^\top\succeq -(V^\top V-CC^\top)$ and the eigenvalue ordering. Thus $\|V'\|_\fro\gtrsim\|g\|$, proving the integrals. The empty-column case is stationary with zero prediction and all claims immediate. Furthermore
+\[
+ \|p\|^2\ge\|a\|^4-O(\|a\|^2),\qquad
+ \|b\|\lesssim(1+\|a\|)^3
+\]
+by the same identities and the bounded initial operator norms. Consequently for some fixed $c>0$,
+\begin{equation}\label{eq:speed}
+   -\mathcal E'\ge c\alpha(1+\|b\|^{4/3})\|g\|^2
+\end{equation}
+by combining the $V'$ and $C'$ contributions.
+
+The signal levels above $k$ have prediction norm $O(\parr\,\tanh\tau)$ since $\alpha\sigma_j\le\tanh(\tau)/L$ there. To bound the time needed on all remaining levels put
+\[
+ E_\infty=\sum_{j>k}\mu_j^2,\qquad E_0=E_\infty+\mu_k^2,\qquad
+ E_{\low}=\sum_{j<k}r_j^2 .
+\]
+Take $\mu_k=0$ if that level is absent. Uniformly along the flow,
+\[
+ |\mathcal E-E_0|
+ \le E_{\low}+C\|b\|/L+o(1/L).
+\]
+Indeed the energy change from level $k$ is bounded by the change of its residual times the sum of their bounded magnitudes. For any fixed $\epsilon>0$, while $\mathcal E\ge E_\infty+\epsilon$,
+\[
+ D^2\|g\|^2\gtrsim_\epsilon 1+(\tanh\tau)^{-2}E_{\low}.
+\]
+Using \eqref{eq:speed} and $E_{\low}\le2$ yields
+\[
+ -D\mathcal E'\gtrsim_\epsilon
+ \frac{1+|L(\mathcal E-E_0)|^{4/3}}{L}
+\]
+since $(\tanh\tau)^{-2}\gg L^{4/3}$. The time spent above this error level is at most $O_\epsilon(D)$ by integration of $(1+|z|^{4/3})^{-1}$ on the line. Since $H\to\infty$, the low residuals and the residual on pair $k$ tend to zero by the deadline. This proves the lemma.
+\end{proof}
+
+The coefficient bounds imply
+\begin{equation}\label{eq:rclass}
+ r_*\ \text{is a combination of }f,\alpha k_j
+ \text{ with coefficients at most }\parr,\qquad
+ \|r_*\|_\infty\le A^{0.02}.
+\end{equation}
+Moreover $\|\E_n r_*u-Eg\|\le A^{-5}$ by \eqref{eq:proj}. The same conclusions hold when there are no active coordinates. All first and second time derivatives of the reference parameters are bounded by fixed powers of $A$, by differentiating \eqref{eq:flow}.

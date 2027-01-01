@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A linear margin test across sample sizes},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\unit}{\operatorname{unit}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\W}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\pO}{O_{\rm p}}
+\newcommand{\vp}{\varphi}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\hatt}{\widehat}
+\newcommand{\newsection}[1]{\section{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Lc}{\mathcal L}
+\newcommand{\Ew}{\E_{\mathcal W}}
+\newcommand{\Ph}{\mathsf P}
+\newcommand{\Nc}{\mathcal N}
+\title{A linear margin test across sample sizes}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When can a network learn a Boolean rule with vanishing test
+mean squared error by a polynomial deadline, across a range of
+sample sizes? For a particular equal-width tanh network with
+a large first feature update we give an exact test on the linear
+Fourier coefficients. If learning succeeds anywhere in the
+training window at each of the two endpoint sample sizes, it
+already succeeds at step two throughout the interval.
+
+The main lower bound concerns weak linear correlations. The
+best test error through the deadline is bounded below by the
+error of estimating the label given just its best linear prediction
+with independent Gaussian noise of variance $d/n$. This conclusion
+holds for an arbitrary Boolean target subject to the stated
+upper bound on the linear weight. The proof uses concentration
+on the cube after separating out the empirical linear prediction.
+\end{abstract}
+
+\section{The classification}
+
+For $X$ uniform on $\{-1,1\}^d$ let $f=f_d$ be any rule taking
+values in $\{-1,1\}$. Its best linear prediction without an
+intercept is $p^\top X$ with $p=\E X f(X)$. Put
+\[
+         n_0=\lceil d^{3/2}\rceil,\qquad n_1=d^2,\qquad
+         T=\lfloor d^{1/100}\rfloor.
+\]
+Use two hidden layers of width $m$, $\phi=\tanh$, and
+\begin{equation}\label{eq:model}
+       F(x)=\frac1{mL}a^\top\phi\left(
+                    \frac U{\sqrt m}\phi(Wx)\right),\qquad L=m^{300}.
+\end{equation}
+The entries of $W$ start as independent $N(0,1/d)$ and those
+of $U,a$ as independent $N(0,1)$, with all arrays independent.
+Draw $n$ examples and train every displayed entry of $W,U,a$
+by simultaneous gradient descent at rate $mL^2$ on the same
+sample average of $(f-F)^2/2$. In particular the update is
+in the $U$ coordinates. Equivalently train the averaged output
+$a^\top\phi((U/\sqrt m)\phi(Wx))/m$ with labels $Lf$ at rate
+$m$ and divide predictions by $L$. The large scale makes
+both hidden layers change by order one and saturate in a
+single update. The scale and parameterization are substantive
+assumptions. No claim about typical training rates follows.
+
+Let $\risk_t=\E_X (F_t(X)-f(X))^2$ with the trained predictor
+fixed. Limits of random risks are in probability as $d\to\infty$.
+Use polynomial widths $m\ge d^P$ with $P$ a sufficiently large
+absolute constant. In each run all sizes are chosen before
+drawing the sample and weights.
+
+\begin{theorem}[All signed Boolean labels]\label{thm:both}
+The following are equivalent.
+\begin{enumerate}
+ \item The population linear margin satisfies
+ \begin{equation}\label{eq:margin}
+           d^{1/4} f(X)p^\top X\longrightarrow +\infty
+                     \qquad\text{in probability over }X .
+ \end{equation}
+ \item At $n=n_0$ and at $n=n_1$, the minimum test error
+ through step $T$ tends to zero.
+ \item For every sequence of sample sizes $n_0\le n\le n_1$,
+ the maximum test error from step two through step $T$
+ tends to zero.
+\end{enumerate}
+\end{theorem}
+
+The two training runs in item 2 may have different best times
+and use different admissible widths. For a fixed rule on
+boundedly many bits the criterion means that its linear
+projection has the right strict sign everywhere. It also covers
+majority on any growing odd set of bits, even the entire input.
+Indeed its coefficients on the active bits have order $1/\sqrt k$
+for $k$ active bits. The probability that the absolute vote
+is at most $C d^{-1/4}$ is $O_C(d^{-1/4}+1/\sqrt k)$ by
+the maximal atom of a sign sum. Every parity of at least
+two bits has $p=0$ and fails.
+
+Here is the additional lower bound used to pass from a result
+for boundedly many updates to the best of polynomially many.
+Let $N$ be a fresh independent standard normal. Define
+\[
+ \gamma=\sqrt{n/d},\quad
+ Z=\gamma p^\top X+N,\qquad
+ \mathcal E=\E\var(f(X)\mid Z).
+\]
+The minimum test loss of any measurable function of $Z$ is
+$\mathcal E$. Rescaling by $1/\gamma$ gives the noise variance
+$d/n$ in the abstract.
+
+\begin{theorem}[A noisy scalar lower bound]\label{thm:scalar}
+At any $n_0\le n\le n_1$, if $\gamma\|p\|_2\le d^{1/10}$, then
+\[
+                 \min_{0\le t\le T}\risk_t\ge\mathcal E-o_{\Pp}(1).
+\]
+If $\gamma\|p\|_2$ stays bounded, the minimum is bounded away
+from zero with high probability. For $p=0$ it is at least
+$1-o_{\Pp}(1)$, also for unbalanced labels.
+\end{theorem}
+
+\paragraph{What was known and what remains.}
+We use the Gaussian comparison and the linear margin theorem
+of \cite{cascade}. In this setting they give the following.
+\begin{itemize}
+\item If $\gamma f(X)p^\top X\to+\infty$ in probability, the
+maximum test error for $2\le t\le d^{1/50}$ tends to zero.
+\item If $\gamma\|p\|_2\ge d^\xi$ for a fixed $0<\xi\le1/2$,
+the same margin condition is necessary for vanishing minimum
+test error through $d^{\xi/10}$.
+\end{itemize}
+Theorem~\ref{thm:scalar} covers weak linear weights even at
+a single sample size. For intermediate scales where
+$\gamma\|p\|_2$ diverges very slowly, a lower bound by the
+best \emph{arbitrary} function of a noisy linear vote does
+not itself imply the margin test. The two sample sizes in
+Theorem~\ref{thm:both} remove the need for such an implication.
+
+\begin{proof}[Proof of Theorem~\ref{thm:both} given
+Theorem~\ref{thm:scalar}]
+Item 1 implies item 3 by the first quoted result, and item 3
+implies item 2. Suppose item 2 holds.
+On a subsequence where $\sqrt d\,\|p\|_2<d^{1/10}$,
+the smaller sample size has $\gamma\|p\|_2=O(d^{-3/20})$,
+contradicting Theorem~\ref{thm:scalar}.
+Thus use the second quoted result at $n_1$ with $\xi=1/10$.
+It implies $\Pp(f(X)p^\top X\le0)=o(1)$. For
+$v=p/\|p\|_2$ we have
+\[
+ \|p\|_2=\E f(X)v^\top X
+       \ge 1/\sqrt3-2\sqrt{\Pp(f(X)p^\top X\le0)}
+\]
+by the second and fourth moments of a sign sum and
+Cauchy--Schwarz. The second quoted result therefore applies
+also at $n_0$ with $\xi=1/10$, giving item 1.
+\end{proof}
+
+\input{features}
+\input{noise}
+\begin{thebibliography}{9}
+\bibitem{cascade} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What survives a large gradient step in a deep Gaussian
+network?} Companion manuscript.
+\bibitem{bentkus} V. Bentkus. A Lyapunov-type bound in
+$\R^d$. \emph{Theory of Probability and Its Applications}
+49 (2005), 311--323.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,203 @@
+\section{Two uses of an initially Gaussian matrix}\label{sec:feedback}
+
+Use row units $\|v\|_m^2=m^{-1}\sum_j v_j^2$,
+$\langle v,w\rangle_m=v^\top w/m$. Put $\alpha_t=\sqrt m\,a_t/L$,
+$z_t=U_t h_t$, $p_t=V_tu_t$, $r_t=f-F_t$.
+Write $\odot$ for coordinatewise multiplication and
+$q_t(y)=\alpha_t\odot\psi'(z_t(y))$. Then $F_t=\ip{\alpha_t}{H_t}_m$.
+The actual parameter increments are
+\begin{align}
+ \Delta\alpha_t&=\eta\Emp r_t H_t,\qquad
+ \Delta U_t=\frac{\eta L^2}{m}\Emp r_t q_t h_t^\top,\notag\\
+ w_t&=\phi'(p_t)\odot U_t^\top q_t,\qquad
+ \Delta V_t=\frac{\eta L^2}{m}\Emp r_t w_t u_t^\top,\label{eq:steps}\\
+ \Delta W_t&=\frac{\eta L^2}{m}\Emp r_t
+       [\phi'(W_tv)\odot V_t^\top w_t]v^\top.\notag
+\end{align}
+All right hand sides are evaluated before the update.
+These formulas include the gradients of the readout multiplier.
+
+\paragraph{Bounds valid through the deadline.}
+Work on a list satisfying the geometry bounds, on the initial
+Gaussian operator norm bounds $\|V_0\|,\|U_0\|\le3$ and
+$\|\alpha_0\|_m\le2/L$. Each update of $\alpha$ contracts
+the homogeneous part in row norm, since the feature covariance
+in row units has operator norm at most one. The forcing has
+norm at most $\eta$. Thus $\|\alpha_t\|_m\le 1+t\eta$.
+From the first line of \eqref{eq:steps},
+$\|U_t\|_{\op}\le C D^2(1+t)^3$, and from the second
+$\|V_t\|_{\op}\le C D^4(1+t)^6$. Finally for all inputs the
+change in $W_t v$ in row units from initialization is at most
+$C D^8(1+t)^{12}p/m\le D^{-190}$, by the last line.
+This argument goes from the output backwards and incurs no
+exponential dependence on the number of steps.
+
+\begin{lemma}[The first update]\label{lem:feedback}
+For either choice of $\psi$, on a list satisfying
+Lemma~\ref{lem:sep}, one may couple independent copies of
+$(Y_j,A_j,G_j)$ in \eqref{eq:second} over $j\le m$, with
+$A_j=\sqrt m\,a_{0j}$. With conditional failure probability
+at most $D^{-0.2}$ all the following hold on the list.
+\begin{enumerate}
+\item $|F_0|\le D^{-80}$ and $|F_1|\le D^{-0.25}$.
+Writing $c_j,Q_j$ for the corresponding functions,
+\[
+ \|z_1(x)-Q(x)\|_m\le D^{-0.35},\qquad
+ \|\alpha_1-\eta c\|_m\le D^{-0.9}.
+\]
+\item There are signs $s_i(x)$ with
+$|\ip{s(x)}{s(y)}_m-K(x,y)|\le D^{-10}$ on the list.
+A common set of all but a fraction $D^{-0.8}$ of middle
+rows has, throughout $1\le t\le T$, signs of $p_{t,i}(x)$
+equal to $s_i(x)$ and margins $|p_{t,i}(x)|\ge D^{0.08}$.
+\end{enumerate}
+When $U$ is frozen from the start the same conclusions hold
+after dropping the second summand in \eqref{eq:feedback}.
+\end{lemma}
+
+\begin{proof}
+We give details of the coupling because simply drawing $U$
+afresh after the first gradient would omit both summands
+in \eqref{eq:feedback}. Bounds by powers of $D$ below
+use $m=D^{200}$ and $n\le D^{1/50000}$.
+Independent bounded or Gaussian-tail averages over $m$ rows
+can be taken to precision $D^{-85}$, with negligible failure,
+even for a fixed polynomial in $n$ many such averages.
+For the products below this follows by truncating Gaussian
+coordinates at $\log D$, applying Hoeffding, and absorbing
+the tail means. The same truncation applies to all initial
+activations before nonlinearities and to $A$.
+
+\paragraph{Forward calls.}
+Expose $W_0,V_0,A$ and $U_0 P_0'$ where $P_0'$ projects
+onto the span of the initial $h_0$ vectors on the list.
+The Gram of $u_0$ in row units is within $D^{-85}$ entrywise
+of $C$. Conditionally, $p_0$ has independent Gaussian rows
+with this empirical covariance. Couple to independent
+$Z_i$ of covariance $C$ by common standard normals.
+For positive matrices above $\lambda I$ the square root
+difference in operator norm is bounded by the difference
+divided by $2\sqrt\lambda$, by solving
+$\sqrt X D'+D'\sqrt Y=X-Y$ with $D'=\sqrt X-\sqrt Y$
+by an exponential integral. Thus, using Lemma~\ref{lem:sep},
+the maximum entry error is at most $D^{-82}$.
+Repeat with the $h_0$ Gram and $U_0 h_0$ to couple to
+independent $Y_j$ of covariance $P$, with maximum error
+at most $D^{-78}$. The Gaussian seeds in the second coupling
+are independent of earlier arrays and of $A$. Singular
+empirical covariances can be completed by independent
+normals on their null spaces. Let $q(y)=A\odot\psi'(z_0(y))$.
+Its row Gram on the sample is within $D^{-74}$ of $B$,
+and $F_0$ has the asserted bound by the original conditional
+Gaussian law of the readout.
+
+\paragraph{The transpose call.}
+Let $Q_0'$ project onto the span of the $q(y)$ on $S$.
+Generate the rest of the initial matrix by
+\begin{equation}\label{eq:expose}
+ U_0=U_0P_0'+Q_0' R(I-P_0')+(I-Q_0')R'(I-P_0')
+\end{equation}
+with fresh independent matrices of its original law.
+This is Gaussian projection in orthonormal coordinates on
+both subspaces. In row norm $U_0^\top q(y)$ differs from
+$R^\top q(y)$ by at most $D^{-85}$ on the list of sample
+arguments. The difference is projected by $P_0'$. The term
+from $R$ is a conditional Gaussian of rank at most $n+2$
+and bounded covariance norm. For the other term use the
+original law conditional on all hidden arrays, leaving $A$
+independent. The same rank bound holds, with covariance
+norm at most $\|U_0\|_{\op}^2$. Gaussian tails and division
+by $\sqrt m$ give the claim.
+Couple $R^\top q$ to independent rows $g_i$ of covariance $B$
+as above, at maximum cost $D^{-70}$. Their joint law is
+independent of the first exposure, including $Z_i,Y_j,A_j$.
+
+Define $S_i(x)=\Emp J_{Z_i}(x,y)g_i(y)$,
+$s_i=\sgn S_i$, and $\bar h_i(x)=\phi(Z_i(x)+D S_i(x))$.
+By \eqref{eq:steps} and the bound on $u_1-u_0$,
+\[
+       \|p_1(x)-Z(x)-D S(x)\|_m\le D^{-60}
+\]
+on the list, using the forward and transpose approximations.
+The sign Gram assertion follows from concentration over
+independent $(Z_i,g_i)$. By the conditional Gaussian density
+and Lemma~\ref{lem:sep}, the fraction of rows with
+$|S_i(x)|<D^{-0.9}$ anywhere on the list is at most
+$D^{-0.84}$ with negligible failure. Remove also rows
+with preactivation error above one. On retained rows
+the initial margins after one step exceed $2D^{0.08}$.
+As long as these margins stay above $D^{0.08}$ on the
+sample, the corresponding changes in rows of $V$ are
+exponentially small by $\phi'(p)\le4e^{-2|p|}$ and the
+polynomial bounds for every array. The input change
+is bounded by $\|V_1\|_{\op}D^{-190}$ in row norm.
+For the entire run, excluding a further fraction at most
+$D^{-100}$ of rows, its effect is below one everywhere on
+the list, by summing squared bounds. A first violation
+argument gives part 2. In particular
+$\|h_1(x)-s(x)\|_m\le 3D^{-0.4}$.
+
+\paragraph{Forward reuse of the transpose.}
+Before drawing $R'$ we have
+$\|P_0's(x)\|_m\le D^{-65}$ with negligible failure.
+Indeed the products with $\phi(Z_i(y))$ average to zero
+by conditional symmetry in $g_i$, and the initial Gram
+of $h_0$ is bounded below by Lemma~\ref{lem:sep}.
+The left projection $Q_0'R's(x)$ has row norm at most
+$D^{-85}$ by its conditional Gaussian law.
+Consequently \eqref{eq:expose} gives
+\[
+     U_0 h_1(x)=R's(x)+Q_0'R s(x)+e(x),\qquad
+                   \|e(x)\|_m\le C D^{-0.4}.
+\]
+Given all earlier calls the first term has independent
+Gaussian rows of covariance the sign Gram. Couple it to
+$G$ with covariance $K$ on the list. Even at a singular
+matrix the square root perturbation is $O(\|\Delta\|_{\op}^{1/2})$,
+by adding $\|\Delta\|_{\op}I$ to both matrices and using
+the earlier bound. This coupling costs at most $D^{-4}$
+in row units. $G$ is independent of the earlier disclosures.
+
+Write $Q_s$ for the matrix of columns $q(x_i)$, so the second
+term is $Q_s(Q_s^\top Q_s/m)^{-1}Q_s^\top R s(x)/m$.
+The last vector of inner products is within $D^{-60}$
+entrywise of $\E_{Z,g} g(S)s(x)$ by the transpose coupling
+and concentration. The expectation is
+\[
+          \sqrt{2/\pi}\,B\,\E_Z
+           \left( J_Z(x,x_i)/(n\sigma_Z(x))\right)_{i=1}^n
+\]
+by Gaussian regression. Cancel $B$ using the sample Gram
+approximation and Lemma~\ref{lem:sep}. With error at most
+$D^{-50}$ in row units, this yields $A_j$ times the first
+summand of $R_{Y_j}(x)$.
+
+\paragraph{Forward use of the increment.}
+The remaining term in $z_1$ equals
+$D\Emp r_0(y)q(y)\ip{h_0(y)}{h_1(x)}_m$.
+Here we require the soft transition in $\bar h$, since
+replacing it by a sign before multiplying by $D$ could
+give order-one error. By the estimates already proved,
+$D\ip{h_0(y)}{h_1(x)}_m$ is within $D^{-50}$ of
+$D\E_{Z,g}\phi(Z(y))\phi(Z(x)+D S(x))$.
+For standard normal $N$ and $\sigma>0$,
+\[
+ \left|D\E_N\phi(z+D\sigma N)-\sqrt{2/\pi}\,z/\sigma\right|
+       \le C(|z|+|z|^3)/(D^2\sigma^3).
+\]
+Both sides inside absolute values vanish at zero. Differentiate
+in $z$, use $\int\phi'=2$, and bound the deviation of the
+Gaussian density from its value at zero by a constant times
+the squared argument. Integration gives the inequality.
+Lemma~\ref{lem:sep} therefore gives the second summand
+of $A_j R_{Y_j}(x)$ at cost at most $D^{-1}$ in row norm.
+This term is absent when $U$ is frozen.
+
+Combining proves the bound for $z_1$. The estimate for
+$\alpha_1$ follows from the first line of \eqref{eq:steps}.
+Finally $\E c\,\psi(Q(x))=0$ since $Y\mapsto-Y$ negates
+$c$ and leaves $R_Y$ unchanged. Concentration over the
+independent ideal top rows and Lipschitz continuity give
+the claimed bound for $F_1$. All estimates used only
+events whose combined failure is below $D^{-0.2}$.
+\end{proof}

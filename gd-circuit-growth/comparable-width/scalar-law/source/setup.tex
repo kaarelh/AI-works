@@ -1,0 +1,144 @@
+\section{The learned signs}\label{sec:small}
+
+In Sections~\ref{sec:small}--\ref{sec:scalar} assume $T\le d^{1/100000}$ and
+\begin{equation}\label{eq:weak}
+                    B_*\le d^{1/10000}.
+\end{equation}
+Take a training list and an independent test list, each of length
+$n$. Let $X_S$ have the training inputs as rows, let $y$ be
+the training label vector, and put
+\[
+ K_0=X_S X_S^\top/d,\qquad
+ b(x)=f(x)y\odot X_S x/\sqrt{nd},\quad
+ s_x=\1^\top b(x)=\gamma f(x)\hatt p^\top x,\quad
+ \hatt p=X_S^\top y/n .
+\]
+Here $\odot$ is entrywise multiplication. Use ordinary Euclidean
+and operator norms, except where a probability norm is specified.
+
+\subsection{Comparison used in the proof}
+
+We spell out the two-layer case of the Gaussian comparison of
+\cite{cascade}. Conditional on the sample take independent Gaussian
+rows
+\[
+ z\sim N(0,K_0),\quad h=\phi(z),\quad m_i=\phi'(z_i),\quad
+ C=\E hh^\top,\qquad z'\sim N(0,C),\quad m'_i=\phi'(z'_i).
+\]
+Write $B=\E m'(m')^\top$, $g\sim N(0,B)$ independent of
+$z,z'$, and $M=\diag(m_i)$. The masks $m_i,m_i'$ are
+scalars unrelated to the width $m$.
+Use independent isonormal maps $\W,\W'$ on the two $L^2$ spaces
+of $(z,g)$ and $z'$ respectively. Thus the covariance of two
+Gaussian images is the inner product of their arguments.
+Let $\Pi$ be projection onto the span of all $h_i g_j$.
+Let $J$ project onto the span of the $h_i$ and then send
+$h_i$ to $z'_i$ isometrically. Define a centered Gaussian
+vector $r(b)$ for each nonzero $b$ by its linear forms.
+For a deterministic test vector $a$ (distinct from the readout)
+set
+\begin{align}
+ \sigma_b&=\|B^{1/2}Mb\|,\quad
+     h_a=a^\top h,\qquad \psi_b=h_a/\sigma_b,\notag\\
+ a^\top r(b)
+  &=\W\big((I-\Pi)h_a\sgn(g^\top M b)\big)
+       +\sqrt{2/\pi}\,\W'\left(\sum_i b_i m'_i J(\psi_b m_i)\right).
+                                                     \label{eq:r}
+\end{align}
+In the first term the projection acts on the entire product.
+This form follows from the projection identity in the two-layer
+variance lemma of \cite{cascade}. In the second term an independent
+unit-variance scalar in the argument of the Gaussian map can
+be removed without changing covariances.
+
+The comparison replaces training by readout fitting with the
+following signed features, viewed as functions of a fresh $z'$:
+\begin{equation}\label{eq:finite}
+ k(x)=\sgn\left(n^{-1/2}\sum_i y_i r_i(b(x))m'_i\right).
+\end{equation}
+Indeed $b$ includes the input label, and the two sign calculations
+are odd in this label almost surely. In the signed representation
+the target is identically one. Starting at $A_1=0$, the readout
+uses
+\begin{equation}\label{eq:update}
+ A_{t+1}=A_t+\E_n[(1-\ip{A_t}{k(x)})k(x)],
+\end{equation}
+where $\E_n$ is the training average. Time zero also predicts zero.
+Theorem 1 of \cite{cascade} couples the risk curve of this comparison
+to the network curve to $o(1)$ uniformly through $T$ with high
+probability. This is where we use the large width assumption.
+The same result says that on the two lists the hidden layers
+change to near signs at the first update and remain so. To use a
+test list of size $n$ for the comparison, note that the linear
+part of \eqref{eq:update} is a contraction. The norm of the readout
+is at most $T$, so Hoeffding and a union bound suffice to estimate
+all conditional risks to $o(1)$ on that list.
+
+\subsection{Sample geometry}
+
+The following estimates hold on events of probability tending to
+one. Write $D(b)=\|b\|+|\1^\top b|$ and $w_a^2=a^\top C a$.
+For any fixed moment order $l\ge2$, the row estimates of
+\cite{cascade} and the continuity lemma of \cite{margin} give
+\begin{align}
+ c I&\preceq C,\quad c C\preceq\cov(r(b))\preceq C_* C,
+       \qquad \|C\|_{\op}+\|K_0\|_{\op}\lesssim n/d,\notag\\
+ \|h_a\|_l&\lesssim_l w_a,\quad
+ \|\sigma_b^{-1}\|_l\lesssim_l D(b)^{-1},\quad
+ \|\1^\top Mb\|_l\lesssim_l D(b), \label{eq:known}\\
+ \|a^\top(r(b)-r(\tilde b))\|_{L^2(\W,\W')}
+       &\lesssim w_a D(b-\tilde b)^{1/4}
+                   \qquad (D(b),D(\tilde b)\ge1/2).\notag
+\end{align}
+We will also use the expansions
+\begin{align}
+ C&=\mu^2 K_0+(v-\mu^2)I+O_{\op}(d^{-1/4}),\notag\\
+ \cov(m)&=\rho^2 I+\alpha_1\1\1^\top/d+O_{\op}(d^{-1/4}),
+             \label{eq:kernel}\\
+ B&=(\nu^2+\alpha_2/d)\1\1^\top+\lambda^2 I+O_{\op}(d^{-1/4})
+                  \notag
+\end{align}
+with fixed nonnegative constants $\alpha_i$. Here $\cov(m)$
+is the covariance of the first mask row. For clarity, the dyadic
+net bound for the vectors $u_i=(x_{ia}x_{ib})_{a\ne b}$ in
+\cite{cascade} bounds the off-diagonal Gram in operator norm
+by $C_*\sqrt n$ times the operator norm of the row matrix.
+The diagonal is $d(d-1)$, so the row matrix has norm $O(d)$.
+Dividing the Gram by $d^2$ gives
+$K_0^{\odot2}=(1-1/d)I+\1\1^\top/d+O_{\op}(d^{-1/4})$.
+Further Schur multiplication by $K_0$ is contractive and
+$\|K_0/d\|_{\op}=O(d^{-1/2})$. The expansions now follow by
+the odd and even Hermite series, whose coefficients are
+nonnegative and summable. In the same way the second moment
+matrix of any fixed bounded odd row function has norm $O(n/d)$.
+
+All distinct inputs on the two lists have absolute normalized
+inner products $O(\sqrt{\log d/d})$. Also
+$\|X_S^\top X_S/n-I\|_{\op}\le d^{-0.20}$ by matrix Bernstein.
+Thus for all list inputs
+\begin{equation}\label{eq:bs}
+ \|b(x)\|^2=1+O(d^{-0.20}),\quad
+ |\ip{b(x)}{b(\tilde x)}|\lesssim d^{-0.20}\quad(x\ne\tilde x).
+\end{equation}
+We may set the self entry of each training $b(x)$ to zero
+at a cost $O(d^{-1/4})$ in $D$, retaining these estimates
+and obtaining $\|b\|_\infty\lesssim\sqrt{\log d/n}$.
+For the original sums $s_x$ we have $\max_x |s_x|\le d^{0.001}$
+with high probability. Indeed
+$\max_x |\gamma f(x)p^\top x|$ on the lists is bounded by
+$O(B_*\sqrt{\log d})$ by sign concentration. At any fixed
+$x$, omitting its own summand if necessary, the empirical
+fluctuation is uniformly subgaussian since
+$f(X_i)X_i^\top x/\sqrt d$ has subgaussian tails.
+
+We also have, for $a_*=y/\sqrt n$,
+\begin{equation}\label{eq:w}
+         w_{a_*}^2=w^2+O(d^{-0.18}).
+\end{equation}
+Indeed the independent centered vectors
+$Y_i=f(X_i)X_i-p$ have covariance $I-pp^\top$. In
+$\|\sum_iY_i\|^2/(nd)$ the diagonal has expectation
+$1-\|p\|^2/d$ and variance $O(1/n)$, while the off-diagonal
+has variance $O(1/d)$ by independence and centering. The cross
+term with $\gamma p$ in $\gamma^2\|\hatt p\|^2$ has variance at
+most $4 B_*^2/d$. Now use \eqref{eq:kernel}.

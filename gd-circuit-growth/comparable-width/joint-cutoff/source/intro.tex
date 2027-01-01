@@ -1,0 +1,78 @@
+\section{What the learner computes}
+
+A wide network can fit a low-degree polynomial on the Boolean cube by training just a linear readout of suitable random features. Can several layers learn those features together, with a provable speed advantage for training each layer? We give a setting where this happens and characterize the resulting predictions for \emph{every} signed Boolean target. For example, at cutoff three the learner fits all triple and pair terms in the label. There is no sparsity, balance or lower bound on individual correlations in the result.
+
+\paragraph{Network and training.}
+The input $X$ is uniform on $\{-1,1\}^d$ and the target $f=f_d$ maps this cube to $\{-1,1\}$. Draw $n$ independent pairs $(X,f(X))$. With $\phi=\tanh$ applied entrywise and $x^+=(x,1)$, use
+\begin{equation}\label{eq:model}
+ F(x)=\frac{\alpha}{\sqrt m}\,a^\top \phi\big(V\phi(W\phi(Bx^+))\big).
+\end{equation}
+All three hidden layers have width $m$. All entries are independent centered Gaussians at initialization, with variances
+\[
+ B:\ \frac1{d+1},\qquad W:\ \frac1{m^2},\qquad
+ V:\ \frac1m,\qquad a:\ \frac1m.
+\]
+In particular $W$ starts smaller than standard fan-in by a factor $m^{-1/2}$ in standard deviation. The constant input gives a trainable first-layer bias. There are no further biases. At each update, take a simultaneous gradient step in the displayed entries of \emph{all} arrays at one rate $\eta$, on the mean of $(F-f)^2/2$ over the same sample. The multiplier $\alpha/\sqrt m$ is fixed.
+
+Choose an odd positive integer $k$ and write
+\[
+ D=d^{k/2},\quad L=\log\log d,\quad H=\sqrt{\log L},
+ \qquad \alpha=D/L,\quad h=(mn)^{-20},\quad \eta=h/\alpha.
+\]
+We work for sufficiently large $d$. We assume $m,n$ are polynomially bounded in $d$ and both at least $d^{1000(k+1)}$. The large powers and small rate are for convenience. The width can exceed the sample size by any fixed power of $d$. Time $s$ denotes $t=\lfloor s D/h\rfloor$ updates, so $s$ is essentially $\eta t/L$. Denote the corresponding prediction by $F_s$.
+
+For $S\subseteq[d]$ let $\chi_S(x)=\prod_{i\in S}x_i$. Write $f_{\le j}$ for the orthogonal projection onto these characters with $|S|\le j$ under the uniform law, taking $f_{\le -1}=0$. Set
+\[
+ f_\low=f_{\le k-2},\qquad f_\bd=f_{\le k}-f_\low,\qquad
+ \mu=\|f_\bd\|_{L^2}.
+\]
+All convergence statements about learned predictors are in probability over initialization and the sample. Norms $L^2$ in the results refer to fresh test inputs.
+
+\begin{theorem}[Cutoff and the role of joint training]\label{thm:cutoff}
+For every sequence of targets,
+\[
+ \|F_H-f_{\le k}\|_{L^2}\longrightarrow 0.
+\]
+At every earlier time in $[0,H]$, the component above degree $k$ has vanishing norm, uniformly in time. If $f=f_\bd$, the mean squared test error stays at least $1-o(1)$ throughout $[0,H]$ in each of the following experiments:
+\begin{itemize}
+\item freeze just one of $W,V,a$ at its initialization and train the rest,
+\item train the first-order Taylor expansion of the full network at initialization.
+\end{itemize}
+\end{theorem}
+
+\begin{corollary}\label{cor:junta}
+Vanishing test MSE with some fixed odd $k$ and some deadline in $[0,H]$ is possible precisely when $f$ agrees up to probability $o(1)$ with a Boolean function of a bounded number of bits. If each fixed positive error tolerance can have its own $k$, the criterion is that bounded-degree polynomials approximate $f$ in mean square to each such tolerance.
+\end{corollary}
+
+\begin{proof}
+For each $k$, the smallest MSE up to the deadline is $\|f-f_{\le k}\|_{L^2}^2+o(1)$. For Boolean functions with vanishing Fourier tail above fixed $k$, the Kindler--Safra theorem gives agreement up to $o(1)$ with a Boolean function of degree at most $k$. The Nisan--Szegedy bound puts this function on at most $k2^{k-1}$ variables. Conversely any function of $b$ bits has degree at most $b$.
+\end{proof}
+
+The learner pays for the cutoff through its normalization as well as its time and sample budgets. The corollary concerns this family of algorithms. It leaves open what happens after much longer training, with the usual variance $1/m$ in $W$, or with a different parameterization.
+
+\paragraph{A sharp transition.}
+Let $G$ be standard normal, $\sigma=|\E\phi^{(k)}(G)|>0$, and $S$ the unilateral right shift on $\ell^2(\{1,2,\ldots\})$. Define $z_*$ to be the blowup time of
+\begin{equation}\label{eq:infinite}
+ w''=(3I+S+S^\top+2\|w\|^2 I)w,\qquad w(0)=0,\qquad w'(0)=e_1.
+\end{equation}
+We prove $0<z_*<\infty$. Define $\rho:\R\to(0,1)$ as the inverse of the increasing bijection
+\begin{equation}\label{eq:rho}
+ u\longmapsto -u^{-1/3}+\frac13\int_0^u\frac{v^{-1/3}}{1-v}\,\dd v,\qquad 0<u<1.
+\end{equation}
+
+\begin{theorem}[The prediction during learning]\label{thm:curve}
+For every fixed $s_0>0$, uniformly over $s_0\le s\le H$,
+\[
+ \left\|F_s-f_\low-
+ \rho\left(\left(\frac{L\mu}{\sigma}\right)^{1/3}
+                   (\sigma\mu s-z_*)\right) f_\bd\right\|_{L^2}
+ \longrightarrow 0.
+\]
+\end{theorem}
+
+For example, if $\mu$ tends to a positive constant, the two highest levels turn on around $z_*/(\sigma\mu)$ in a window of order $L^{-1/3}$. Adding the constant input pairs even degrees with the next odd degree. The fastest pair contains the constant and the individual bits. At cutoff one, parity on two inputs is therefore outside the learned space.
+
+\paragraph{Mechanism and proof.}
+The first hidden layer supplies random features with an explicit spectrum. The two upper hidden activations are small on the sample, yet their weight matrices can grow together with the readout. Their joint dynamics select a direction from the label and approach a trilinear matrix product trained in that direction. The output feedback arrests what would otherwise be finite-time blowup of the product. The shift in \eqref{eq:infinite} comes from Gaussian bidiagonalization of the trained product's initial upper matrix.
+
+A difficulty is justifying the small-activation claim over polynomially many steps. Norm bounds on the matrices alone permit an individual neuron to saturate. We prove a stability estimate between two initializations which is stronger on the easier Fourier levels. Gaussian concentration then controls individual rows through the whole trajectory, including the reverse pass. This lets us analyze the actual three tanh layers despite using a linear product to describe their leading behavior.

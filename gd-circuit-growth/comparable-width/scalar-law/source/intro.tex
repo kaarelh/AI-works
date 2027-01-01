@@ -1,0 +1,135 @@
+\begin{abstract}
+Train a fully connected network with two equally wide tanh
+layers on independent fair bits and signed Boolean labels.
+All parameters start Gaussian and train simultaneously by
+gradient descent on one squared loss at one rate. We give
+a necessary and sufficient condition for learning the values
+of any sequence of Boolean rules to vanishing test error.
+The result uses a very large first step that changes the
+activations in both layers by order one.
+
+Only the distribution of the label times its best linear
+prediction matters. With a sufficiently strong linear signal,
+its sign must agree with the label with a margin exceeding
+sampling noise. With a weaker signal, a nonlinear odd function
+of the noisy linear prediction can suffice. The transition
+depends on the logarithm of training time. As an example,
+take three-bit parity and switch to majority on a vanishing
+fraction of inputs. Learning succeeds in an intermediate range
+of switching probabilities. In this range increasing the
+sample size from about $d^{3/2}$ to $d^2$ can raise the test
+mean squared error from nearly zero to $3/4$.
+\end{abstract}
+
+\section{Two tests for strong learning}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $f=f_d$ any function to
+$\{-1,1\}$. Set
+\[
+ n=\lceil d^{3/2}\rceil,\quad \gamma=\sqrt{n/d},\qquad
+ p=\E Xf(X),\qquad R=\gamma f(X)p^\top X,\quad
+ B_*=\gamma\|p\|_2=(\E R^2)^{1/2}.
+\]
+The least-squares linear prediction without an intercept is
+$p^\top X$. The normalization in the signed vote $R$ puts
+the sampling noise at scale one. Its root mean square $B_*$
+measures the strength of the linear signal.
+
+\paragraph{Network and training.}
+Use the network
+\[
+ F(x)=(mL)^{-1}a^\top\tanh\!\left(
+             m^{-1/2}U\tanh(Wx)\right),\qquad L=m^{300}.
+\]
+Both hidden widths equal $m$. Initialize all entries independently,
+with $N(0,1/d)$ for $W$ and standard normals for $U,a$.
+Reuse one sample of $n$ independent labeled inputs. Train
+every entry of $W,U,a$ simultaneously at the common rate $mL^2$
+on the sample mean of $(F-f)^2/2$. There are no biases.
+Equivalently train the averaged output without $L$ against
+labels $Lf$ at rate $m$ and divide the predictions by $L$.
+The small initial output, large step and choice of trainable
+coordinates matter. The result concerns this particular scaling.
+
+Take any polynomial width $m\ge d^P$ for a sufficiently large
+absolute constant $P$. Let $T\to\infty$ be any deterministic
+deadline at most $d^{1/100}$. Write $\risk_t$ for the test mean
+squared error after $t$ updates, conditional on training.
+For a fresh independent standard Gaussian $N$, define
+\[
+     \Delta=\|\mathcal L(R+N)-\mathcal L(-R+N)\|_{\rm TV},
+\]
+using total variation distance with maximum one. Corollary~\ref{cor:window}
+extends the result to sample sizes polynomially separated from
+both $d$ and $d^2$, with a corresponding change in the deadline.
+
+\begin{theorem}[All signed Boolean labels]\label{thm:main}
+The following are equivalent.
+\begin{enumerate}
+\item $\min_{0\le t\le T}\risk_t\to0$ in probability.
+\item $\risk_T\to0$ in probability.
+\item Both of these tests pass:
+\begin{equation}\label{eq:plain}
+    \Delta\to1,\qquad
+    \min\{\Pp(R\le0),\, B_*^2/\log T\}\to0 .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The criterion uses only the distribution of $R$. The first
+test asks whether one can distinguish a noisy signed vote from
+its negative. Equivalently some odd function of
+$\gamma p^\top X+N$ must predict $f(X)$ to vanishing mean
+squared error. This is an analysis of the learned function.
+The network itself receives just $X$.
+
+When $B_*^2=o(\log T)$ the first test suffices. In fact the
+limiting error agrees up to a vanishing term with the optimal
+odd prediction error from this noisy scalar, by
+Corollary~\ref{cor:risk}. If instead
+$B_*^2\ge c\log T$ with $c>0$, the two tests together say
+exactly that $R\to+\infty$ in probability. Majority on any
+odd subset of inputs passes, by the sign-sum atom bound and
+its linear coefficients of order the inverse square root of
+the subset size. A bounded $B_*$ prevents strong learning
+since the two noisy votes have overlapping densities. In
+particular every parity of order at least two fails.
+
+\paragraph{A sharp example.}
+Use three-bit parity, except that on a fraction $2B/\gamma$
+of inputs selected by the remaining bits, rounded to the
+nearest available value, switch to three-bit majority.
+Suppose $B\to\infty$ and $B=o(\gamma)$. The population linear
+vote has the wrong sign on nearly three quarters of the cube.
+Nevertheless, the network learns the numerical labels to
+vanishing test error precisely when
+\[
+                         B^2=o(\log T).
+\]
+For a deadline that is a fixed admissible power of $d$, taking
+$B=(\log d)^{0.49}$ works and $B=\sqrt{\log d}$ fails.
+Corollary~\ref{cor:switch} proves this distinction for the
+family introduced in \cite{weak}. Corollary~\ref{cor:more}
+explains the effect of more data and generalizes the switch
+to any fixed odd rule whose linear coefficients vanish.
+
+\paragraph{Proof plan.}
+Both hidden layers saturate at the first step. The subsequent
+training fits a linear readout on these learned signs. We compute
+the law of the signs for the purpose of predicting test error.
+A projection term and a correction for shared forward and backward
+weights have nearly equal covariances. This cancellation permits
+a reduction to a scalar experiment by Gaussian interpolation.
+We then solve an approximation problem for the readout. The
+large-signal obstruction comes from saturation of the sign
+features, and the weak-signal upper bound integrates out one
+common Gaussian coordinate. The argument first uses a shorter
+deadline. A generalization estimate lets us extend the result
+to the full stated range.
+
+\section{An intermediate criterion using Gaussian processes}
+
+In this section take $T\to\infty$ with $T\le d^{1/100000}$.
+This smaller exponent simplifies the comparison of entire risk
+curves. The final argument returns to the deadline in
+Theorem~\ref{thm:main}.

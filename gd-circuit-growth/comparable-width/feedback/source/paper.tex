@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two feature updates in an equal-width Gaussian network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\bb}{\mathsf b}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Tst}{\mathsf T}
+\newcommand{\sS}{\mathfrak S}
+\title{Two feature updates in an equal-width Gaussian network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which Boolean functions can a wide network learn when several layers
+change their features? For a fully connected network with three
+equally wide hidden layers, we reduce this question to two random
+signs and a matrix power. The signs are computed from the labeled
+sample by Gaussian integrals. The test determines the mean squared
+error on new examples for every target on independent fair bits,
+through a polynomial number of updates. All weights start as
+independent Gaussians at fan-in variance. Gradient descent trains
+the physical entries of all four arrays simultaneously on one
+squared loss at one fixed rate. We use a small output multiplier
+and a large step. Both matter.
+
+The first step learns signs in the middle layer. The next step
+uses them to learn a different set of signs in the top hidden layer.
+At equal widths the matrix that generated the first signs by
+backpropagation is still correlated with them when used in the
+forward direction. We compute this dependence, including a finite
+contribution from neurons close to their thresholds. The general
+result uses tanh in the first two layers and a scaled arctangent
+in the last. We give a criterion for the proof to work with tanh
+throughout.
+\end{abstract}
+
+\section{Which targets does the network learn?}
+
+We give an indirect test and an application. The test works with
+arbitrary labels and does not require tracking the trained weights,
+choosing candidate circuits, or imposing a margin condition.
+It uses the random training set. On a family of hidden voting circuits
+a companion paper \cite{triples} evaluates the test in terms of the
+target alone. The network can learn majority of a growing number of
+unknown disjoint parity gates of size three. Freezing either of the
+two matrices that learn signs prevents that success on the same
+time scale.
+
+\paragraph{Architecture.}
+Let $X$ be uniform on $\{-1,1\}^d$, and let
+$f=f_d:\{-1,1\}^d\to\{-1,1\}$ be arbitrary.
+Use $v(x)=x$ or $v(x)=(x,1)$, with dimension $p=d$ or $d+1$.
+The latter option is a trainable first-layer bias. Put
+$\phi=\tanh$ and $\psi(z)=(2/\pi)\arctan z$. The network is
+\begin{equation}\label{eq:net}
+ u=\phi(Wv),\qquad h=\phi(Vu),\qquad H=\psi(Uh),\quad
+ F=\frac{a^\top H}{L\sqrt m}.
+\end{equation}
+All three hidden widths are $m$. The initial entries are independent
+centered Gaussians with variance $1/p$ in $W$ and $1/m$ in
+$V,U,a$. These are the actual trainable entries. Let $\Emp$ be
+averaging on one fixed sample $S=(x_i)_{i=1}^n$ of independent
+inputs labeled by $f_i=f(x_i)$. Use simultaneous gradient descent
+on $\Emp(f-F)^2/2$ at rate $\eta L^2$ for every entry at every step,
+with
+\begin{equation}\label{eq:sizes}
+ \eta=1/4,\qquad D=m^{1/200},\qquad L=D/\eta,\quad
+ d^{10000}\le n\le m^{1/10^7},\qquad 2\le T\le n^{1/1000}.
+\end{equation}
+Here $d\to\infty$, and $n,m$ grow at most polynomially in $d$
+with any fixed exponents meeting the inequalities. These powers
+are deliberately loose. Every prescribed polynomial deadline in $d$
+fits by taking sufficiently large polynomial sample size and width.
+The two conditions on width are equal hidden sizes and a large
+separation from sample size. Without the extra bit the network is
+odd, so it cannot have vanishing error on a rule far from odd.
+
+\paragraph{What is special about the scaling?}
+Equivalently use the conventional output $a^\top H/\sqrt m$,
+train with labels $L f$ at rate $\eta$, and divide predictions by $L$.
+The large label units produce the two feature updates.
+With the more usual unscaled dot product $a^\top H$ and unit
+labels this theorem gives no classification. In particular it
+does not apply simply by changing the learning rate.
+
+\subsection{The test}
+
+Only Gaussian vectors indexed by the training inputs and up
+to two additional inputs are needed. All expectations in the
+test keep the sample fixed. Write $t(x,y)=v(x)^\top v(y)/p$.
+Let $C(t)$ be the expected product of $\phi$ on two standard
+normals of correlation $t$. Use centered Gaussian processes
+\[
+ Z\sim\cN(0,C),\quad
+ P(x,y)=\E\phi(Z(x))\phi(Z(y)),\qquad Y\sim\cN(0,P),\quad
+ B(x,y)=\E\psi'(Y(x))\psi'(Y(y)).
+\]
+Here $C$ as a covariance means $C(t(x,y))$.
+Take $Z,Y,g$ independent, with $g\sim\cN(0,B)$.
+Averages written $\Emp$ use $y$ for the sample argument.
+Define
+\begin{align}
+ M_Z(y)&=\phi'(Z(y)),\quad
+ J_Z(x,y)=f(y)C(t(x,y))M_Z(y),\notag\\
+ s(x)&=\sgn\Emp J_Z(x,y)g(y),\quad
+ \sigma_Z(x)^2=\E_g(\Emp J_Z(x,y)g(y))^2,\notag\\
+ K(x,x')&=\E_{Z,g}s(x)s(x').\label{eq:first}
+\end{align}
+Take positive signs at zero. To describe the second feature,
+first form the array
+\begin{equation}\label{eq:feedback}
+ R_Y(x)=\sqrt{2/\pi}\,\E_Z
+ \frac{\Emp f(y)\psi'(Y(y))
+   [C(t(x,y)) M_Z(y)+Z(x)\phi(Z(y))]}{\sigma_Z(x)} .
+\end{equation}
+For definiteness use zero for a quotient at zero variance.
+The first summand comes from reuse of the initial $U$.
+The second comes from the change in $U$ during the first step.
+Even though the average overlap between the old and new features
+tends to zero, the change in $U$ multiplies it by a diverging gain.
+
+Draw $A\sim\cN(0,1)$ and $G\sim\cN(0,K)$ independently of each
+other and $Y$. Put
+\begin{align}
+ Q(x)&=G(x)+A R_Y(x),&
+ c&=\Emp f(y)\psi(Y(y)),\notag\\
+ J(x)&=\Emp f(y)K(x,y)\psi'(Q(y)),&
+ b(x)&=\sgn(c)\sgn J(x),\label{eq:second}\\
+ b_{\rm in}(x)&=\eta\,\E_{Y,A,G}
+       [(c+\Emp f(y)\psi(Q(y)))b(x)],&
+ \cK(x,x')&=\E_{Y,A,G} b(x)b(x').\notag
+\end{align}
+All terms involving the same process in one draw use the same
+realization. The sign of $c$ cancels from $\cK$.
+Define $P_0=P_1=0$, and for $t\ge2$ set
+\begin{equation}\label{eq:power}
+ P_t(x)=b_{\rm in}(x)+\frac{\eta}{n}\cK(x,S)
+ \sum_{j=0}^{t-3}\left(I-\frac\eta n\cK(S,S)\right)^j
+                     (f(S)-b_{\rm in}(S)).
+\end{equation}
+The sum at $t=2$ is empty. The matrix acts on training examples
+only. The leftmost row is evaluated at the desired test input.
+
+\begin{theorem}[Entire test curve]\label{thm:main}
+For every sequence of Boolean rules fixed before drawing the
+sample, with probability tending to one over sample and
+initialization,
+\[
+       \max_{0\le t\le T}\|F_t-P_t\|_2=o(1)
+\]
+both in empirical RMS and in RMS over an independent uniform
+input with the run fixed. In particular vanishing test MSE
+at $T$ is equivalent to
+$\E_X(f(X)-P_T(X))^2\to0$ in probability over the sample
+alone. The same holds after minimizing each test error over
+the deadline. The numerical values of all the curves in
+\eqref{eq:power} are independent of $m$.
+\end{theorem}
+
+Thus a kernel describes the long training phase, though that
+kernel has already used the labels twice. The criterion leaves
+Gaussian integration, sampling and test averaging to be done.
+It is a characterization at the specified learning rate and
+width scales, with no claim of a universal circuit-size test.
+
+\paragraph{Proof outline.}
+Small conditional variances can cause two problems. Training
+signs might be unstable, or the kernel might transmit essentially
+no information to fresh inputs. We handle the first problem by
+using the diagonal contribution of the high powers of a Gaussian
+kernel. For the second we compare the first signs to linear
+thresholds at low precision, and to polynomial thresholds at
+much higher precision. We then compute the feedback, show
+that most rows stay saturated, and control the readout by a
+positive matrix contraction.
+
+\input{geometry}
+\input{transfer}
+\input{feedback}
+\input{persistence}
+\begin{thebibliography}{9}
+\bibitem{two} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob. \emph{Two kernels learned by gradient descent at one learning rate}. Companion manuscript.
+\bibitem{triples} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Why learning a hidden vote can require two trainable layers}.
+Companion manuscript.
+\end{thebibliography}
+\end{document}

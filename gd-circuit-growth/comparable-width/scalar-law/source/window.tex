@@ -1,0 +1,103 @@
+\section{Other sample sizes between linear and quadratic}
+\label{sec:window}
+
+The choice $n=\lceil d^{3/2}\rceil$ balances the two small
+parameters $\sqrt{d/n}$ and $\sqrt n/d$. The same analysis
+works whenever both are polynomially small.
+
+\begin{corollary}\label{cor:window}
+Fix $0<\tau<1$ and put $D_0=d^\tau$. Let the sample size and
+deadline vary arbitrarily in the range
+\[
+ d D_0^{1/2}\le n\le d^2 D_0^{-1/2},\qquad
+             T\to\infty,\quad T\le D_0^{1/100}.
+\]
+Use $\gamma=\sqrt{n/d}$ for this $n$ in $R,B_*$ and $\Delta$.
+Then Theorem~\ref{thm:main} and Corollary~\ref{cor:risk}
+hold unchanged with sufficiently large polynomial width.
+\end{corollary}
+
+\begin{proof}
+We give the changes in the estimates. Keep $d,n$ in the
+network, feature and covariance formulas. Measure all accuracy
+requirements, cutoffs and time budgets in powers of $D_0$ in
+place of powers of $d$. In particular the shorter deadline is
+at most $D_0^{1/100000}$ and the weak-signal cutoff is
+$B_*\le D_0^{1/10000}$. All list sizes are polynomial in
+$D_0$, and $\log d$ is a constant multiple of $\log D_0$.
+The inequalities used below are
+\[
+   \sqrt{d/n}\le D_0^{-1/4},\qquad
+   \sqrt n/d\le D_0^{-1/4},\qquad D_0\le d .
+\]
+
+\paragraph{Geometry and the network comparison.}
+The comparison theorem of \cite{cascade} was stated for
+$n\ge d^{3/2}$. Its proof uses that lower bound only to
+have $X_S^\top X_S/n\succeq I/2$ with high probability
+in the initial sample geometry. Matrix Chernoff gives this
+under the present lower bound. The other geometry requirements
+are upper bounds on list sizes and pair correlations.
+The covariance, moment, variance and disagreement estimates
+of that paper and the continuity estimate of \cite{margin}
+therefore still apply. In particular the even kernel estimate
+of \cite{cascade} uses $n\le d^2$ by appending rows.
+For \eqref{eq:kernel} the sharper off-diagonal remainder is
+$O(\sqrt n/d)=O(D_0^{-1/4})$ and
+$\|K_0/d\|_{\op}=O(n/d^2)$. In \eqref{eq:bs} the sample
+covariance error is $O(D_0^{-0.20})$ by matrix Bernstein,
+and deleting a self entry costs at most $D_0^{-1/4}$.
+The variance proof of \eqref{eq:w} uses $1/n$, $1/d$ and
+$B_*^2/d$ and so gives at least the required accuracy.
+
+\paragraph{Shorter deadline.}
+For clarity, the average conditional Poincar\'e estimate
+in \eqref{eq:wi} costs $O(n/d^2)=O(D_0^{-1/2})$ and
+the Taylor remainder costs $O(\sqrt n\log d/d)$ in second
+norm. The divergence estimate uses $n\log d/d^2$.
+Every row Hessian estimate uses the product of a frame
+bound $O(n/d)$ with a maximum coefficient bounded by
+$O(D_0^{0.002}/\sqrt n)$ or $O(\log d/\sqrt n)$.
+Thus these Hessian norms are at most $D_0^{-0.24}$ for
+large $d$. The remaining covariance errors use
+\eqref{eq:kernel}, \eqref{eq:bs}, and
+$1/\sqrt d$ or $1/\sqrt n$, so the displayed accuracies in
+\eqref{eq:reduce} and \eqref{eq:gram} follow in powers of
+$D_0$. Gaussian concentration there uses the unchanged ratio
+$\|C\|_{\op}/n=O(1/d)$. The interpolation and spectral
+estimates are independent of dimension. For \eqref{eq:cells}
+the deleted summands cost $O(\sqrt{d/n})$, the normal comparison
+costs $O(n^{-1/2})$ and the typical pair correlation is at
+most $D_0^{-0.4}$. This proves the same scalar comparison.
+Above the weak-signal cutoff the rank-one comparison of
+\cite{cascade} has empirical and test RMS feature errors
+$O_{\Pp}(D_0^{-1/20000})$ by the lower bound on $B_*$,
+sufficient for the shorter deadline. The pair argument and
+the positive margin argument there use only convergence of
+the sample covariance and $\sqrt{d/n}\to0$ in addition to
+the estimates already noted.
+
+\paragraph{Longer deadline.}
+For the large-signal obstruction in Section~\ref{sec:later}
+replace the bound $|D_x|\le d^{0.3}$ by
+$|D_x|\le\sqrt d\,D_0^{-1/8}$. Indeed
+$w_{a_*}\lesssim\sqrt{n/d}\le\sqrt d\,D_0^{-1/4}$
+by the operator bound on $C$, so the Gaussian tail applies,
+and $D_x^2/d=o(1)$ as required.
+For the deletion proof of \cite{weak}, representing the deleted
+Gaussian coordinate by the retained inputs costs coefficient
+norm $O(\sqrt{d/n})$, and the residual correlations are
+$O(\sqrt n/d)$ by \eqref{eq:kernel}. The directional mask
+estimate uses Hessian norms $O(\sqrt n\log d/d)$.
+Both that argument and zeroing a self entry therefore cost
+at most $O(D_0^{-1/4}\log d)$ before the continuity estimate.
+This gives the same feature moment bound
+$O(D_0^{-1/16}\poly(\log d))$ and uniform generalization
+through $T$. Finally the bin lower bound of \cite{margin}
+is needed only for $B_*^2=o(\log T)$. Here
+$\gamma\ge D_0^{1/4}$ implies $\|\hatt p\|=o_{\Pp}(1)$.
+The Hamming concentration and bin calculations of that proof
+can use the original powers of $d$, since $n\ge d$ gives
+$n^{-1/2}\le d^{-1/2}$ and $T\le d^{1/100}$.
+This supplies all estimates for the two conclusions.
+\end{proof}

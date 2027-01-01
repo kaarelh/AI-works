@@ -1,0 +1,88 @@
+\section{An arbitrary fixed odd rule with zero linear coefficients}
+
+A version of the switch works for every fixed odd
+$g:\{-1,1\}^k\to\{-1,1\}$ with $\E X_i g(X)=0$ for every $i$.
+This includes all odd parities of order at least three.
+It also gives a quantitative failure of monotonicity in sample
+size with \emph{all} network and update parameters held fixed.
+
+Pick a vector $c\in\R^k$ for which $c^\top x$ takes distinct
+values on the whole $k$-cube, for instance $c_i=2^{i-1}$.
+Let $B\to\infty$, $B=o(\gamma)$, still using
+$\gamma=\sqrt{\lceil d^{3/2}\rceil/d}$. Choose disjoint
+events $E_i$ on the remaining $d-k$ bits of probabilities
+$B|c_i|/\gamma$ rounded to the nearest multiple of $2^{-(d-k)}$.
+Use the deterministic rule
+\[
+ f(X)=
+ \begin{cases}
+    \sgn(c_i) X_i & \text{on }E_i,\\
+    g(X_1,\ldots,X_k)& \text{otherwise}.
+ \end{cases}
+\]
+This construction uses a vanishing proportion of exceptions
+chosen to convey information about the relevant inputs.
+The examples are still independent samples of one fixed rule.
+
+\begin{corollary}\label{cor:more}
+With $\lceil d^{3/2}\rceil$ examples the network learns $f$
+through step $T$ if and only if $B^2=o(\log T)$.
+With $d^2$ examples, the same network trained on the same
+rule instead satisfies, uniformly for $2\le t\le T$,
+\[
+      \risk_t=1-\left(\E g(X)\sgn(c^\top X)\right)^2+o_{\Pp}(1),
+\]
+which is bounded away from zero. Here $X$ inside the expectation
+denotes the first $k$ bits. For the separate majority switch of
+Corollary~\ref{cor:switch}, the larger sample size gives
+$\risk_t=3/4+o_{\Pp}(1)$ on the same window.
+\end{corollary}
+\begin{proof}
+Given the last $d-k$ bits the label has mean zero, so $p_j=0$
+for $j>k$. On the first $k$
+coordinates we have $\gamma p=B c+o(1)$. Consequently
+$B_*\sim B\|c\|$ and the limiting law of $R/B_*$ is that of
+$g(X)c^\top X/\|c\|$. It has no zero or opposite pair of
+values. Indeed, equal absolute votes require equal or antipodal
+inputs, and negation preserves the signed vote by oddness.
+Both signs occur, since $\E g(X)c^\top X=0$.
+Thus $\Delta\to1$ by the same separation of finite supports
+as in Corollary~\ref{cor:switch}. Theorem~\ref{thm:main} gives the
+first claim.
+
+For $n'=d^2$ use the rank-one comparison in the proof of the
+truth-table criterion of \cite{cascade}. We detail the
+substitution. Write $s'_x=\sqrt{n'/d}\, f(x)\hatt p^\top x$
+with the new sample, and use $b'(x)$ defined as $b(x)$ with
+that sample. Now $\sqrt{n'/d}\|p\|\ge d^{1/10}$. The difference
+of $s'_x$ from its population version is tight on fresh inputs
+and on a uniform training input, by the variance bound and
+deleting the self summand. Thus $|s'_x|\to\infty$ in probability
+and its sign agrees with $g(x)\sgn(c^\top x)$ with probability
+tending to one on both laws. The direction $b'(x)/s'_x$ has
+sum one and norm tending to zero. The stability part of the
+two-layer variance lemma of \cite{cascade} therefore makes
+$\sgn(y^\top r(b'(x)))$ agree with $\sgn s'_x$ times a
+single common random sign up to a vanishing fraction. This
+uses positive scale invariance, oddness and the normal density
+bound on the common score for direction $\1/n'$.
+By the rank-one comparison the signed test predictions from
+step two through $T$ equal this sign times its training average
+up to vanishing test RMS. The common random sign cancels.
+The training average of $g(x)\sgn(c^\top x)$ converges to
+its mean, proving the formula. It is strictly below one in
+absolute value since both signs occur.
+
+The same argument for the majority switch uses $c=(1,1,1)$.
+Its absolute vote never vanishes and the mean signed agreement
+is $-1/2$, proving the last assertion.
+\end{proof}
+
+In particular the change from success to failure with additional
+data is possible with the same learning rate, width and deadline.
+Both widths can be taken equal to the same sufficiently large
+polynomial in $d$. Without the switches, the original rule $g$
+has zero linear signal and fails already at the smaller sample
+size. These examples concern changes to the label function on
+rare inputs. They give no guarantee for learning the exact
+unmodified rule.

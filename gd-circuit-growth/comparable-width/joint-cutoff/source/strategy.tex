@@ -1,0 +1,81 @@
+\section{A product approximation and a stopping argument}\label{sec:strategy}
+
+Condition on the event of Lemma~\ref{lem:first}, keeping the other Gaussian arrays random. In this section we describe the estimates needed to control their evolution. The next sections prove the estimates. We allow $V$ or $a$ to be frozen, writing $\pi_V,\pi_a$ for the indicators of training them. We handle frozen $W$ separately.
+
+Use $\theta=(B,W,V,a)$ with Euclidean distance on the list of entries and $\Pi$ the orthogonal projection keeping just the trained entries. Write
+\[
+ u_B=m^{-1/2}\phi(Bx^+),\qquad
+ \Xi(v)=m^{-1/2}\phi(\sqrt m v),
+\]
+\[
+ A_2=Wu_B,\quad H_2=\Xi(A_2),\quad A_3=V H_2,\quad H_3=\Xi(A_3).
+\]
+For $i=2,3$ let $Z_i=\sqrt m A_i$, $D_i=\diag(\phi'(Z_i))$. Define
+\[
+ G_\theta=a^\top H_3,\quad F=\alpha G_\theta,\quad r=f-F,\qquad
+ p=V^\top a,\quad q=V^\top D_3 a,\quad b=W^\top p,\quad v=\E_n r u .
+\]
+Here $G_\theta$ is a function of the input. The reference output before multiplying by $\alpha$ is $G_\lin=b^\top u$. The word linear here refers to the use of identity activations above $u$; this output is trilinear in $a,V,W$.
+
+Write $\dot\theta=(\theta^+-\theta)/h$ for a forward difference and $\intt$ for an $h$-weighted sum over any initial segment of steps, excluding its terminal point. Thus $\intt 1\le DH$. Actual gradient descent reads
+\begin{equation}\label{eq:gd}
+ \dot\theta=\Pi\E_n r \nabla G_\theta.
+\end{equation}
+Replacing just the gradient in this equation by $\nabla G_\lin$ gives the following useful form, with an error $e$ to be bounded:
+\begin{equation}\label{eq:ref}
+ \dot B=e_B,\quad \dot W=pv^\top+e_W,\quad
+ \dot V=\pi_V a(Wv)^\top+e_V,\quad
+ \dot a=\pi_a V Wv+e_a .
+\end{equation}
+
+\paragraph{Sizes.}
+Use $\parr$ for a bound polynomial in $L$ and $\mathcal K$ for a bound of the form $\exp(\parr)=d^{o(1)}$. These can change from line to line. We write $R=d^{1/10000}$ and
+\[
+ E_0= R^{80}D^{-2}d^{-1/2},\qquad
+ \upsilon_j=d^{j/2}/D\quad (j=1,3,\ldots,k).
+\]
+In particular $\mathcal K D E_0=o(D^{-1})$.
+
+\paragraph{Initial conditions and descent.}
+We can restrict to
+\begin{equation}\label{eq:init}
+ \|V_0\|\le4,\quad \|W_0\|\le 4/\sqrt m,\quad
+ \|W_0\|_\fro\le2,\quad \big|\|a_0\|^2-1\big|\le d^{-2}.
+\end{equation}
+These conditions hold with probability tending to one by Gaussian norm bounds. We impose also the high probability initial conditions of the bidiagonalization in Section~\ref{sec:product}, which in particular ensure $\|p_0\|\ge 3/4$.
+
+These conditions give $|r_0|_2\le 2$ and, with no row assumptions, the bounds
+\begin{equation}\label{eq:descent}
+ |r|_2\le2,\quad |r|_2^2\text{ nonincreasing on the training sample},\qquad
+ \intt\|\dot\theta\|^2\le4/\alpha,\qquad
+ \intt\|\dot\theta\|\le 2\sqrt{LH}.
+\end{equation}
+Indeed on the ball of radius $10L^2$ around initialization the map in \eqref{eq:gd} is bounded in norm and Lipschitz with constant at most $(mn)^4$. The same derivative estimate holds on segments between any two such states with \eqref{eq:init}, even with different initializations. This follows by differentiating the displayed forward pass, using operator norms $O(1+L^2)$, $\|x^+\|=\sqrt{d+1}$, $\|\Xi'\|\le1$ and $\|\Xi''\|\le2\sqrt m$. Consequently one step decreases $|r|_2^2/2$ by at least $\alpha h\|\dot\theta\|^2/2$. Summation and Cauchy--Schwarz keep the whole trajectory inside the ball. In particular $\|W\|_\fro,\|V\|,\|a\|$ and $\|B-B_0\|_\fro$ are all bounded by $\parr$.
+
+\paragraph{Conditions to propagate.}
+Call an initialization good through an iterate if it satisfies the initial conditions and at every iterate through that one,
+\begin{equation}\label{eq:stop}
+ \|p\|\ge1/2,\qquad
+ \sqrt m\,\|a\|_\infty\le R^{1/10},\qquad
+ \sqrt m\,\max_{\ell\le n}\|q(X_\ell)\|_\infty\le R^4,\qquad
+ \max_{i=2,3}\max_{l\le m}|(Z_i)_l|_8\le R/D
+\end{equation}
+with the last condition on both samples. The $q$ condition uses only training points.
+
+For two initializations with the same $B_0$ and samples, write $\Delta$ for the second trajectory minus the first, and let
+\[
+ \xi=(\sqrt m\,a_0,\sqrt m\,V_0,mW_0),\qquad
+ b_*=\|\Delta \xi\|/\sqrt m .
+\]
+The entries of $\xi$ are standard normal. We will establish three deterministic claims for any trajectory good up to, but excluding, a terminal iterate, with the conclusions including that iterate:
+\begin{enumerate}
+\item $\displaystyle\intt\|v\|\le\parr$ and
+$\displaystyle\|WP_j\|_\fro+\intt\|P_jv\|\le\mathcal K\upsilon_j$.
+\item For any two such trajectories,
+\begin{equation}\label{eq:pair}
+ \|\Delta\theta\|+\sum_j \upsilon_j^{-1}\|\Delta W P_j\|_\fro
+ \le\mathcal K b_* .
+\end{equation}
+\item $\|p\|\ge 2/3$, and the product has the asymptotic dynamics derived in Section~\ref{sec:product}.
+\end{enumerate}
+The first two claims imply the needed row estimates with high probability. The essential strengthening in \eqref{eq:pair} is the factor $\upsilon_j^{-1}$ on the fast levels. It supplies a factor $D^{-1}$ for perturbations of $A_2,A_3$ in the eighth norm. Ordinary Euclidean stability alone would only give $d^{-1/2}$ there.

@@ -1,0 +1,99 @@
+\section{Nonlinear errors and the stability of gradient descent}\label{sec:estimates}
+
+The estimates here concern states satisfying \eqref{eq:stop}. We keep the powers of $R$ loose. For functions of the input taking values in a Euclidean space we use also
+\[
+ [U]_p=\left(\sum_i |U_i|_p^2\right)^{1/2}.
+\]
+Thus $|U|_p\le [U]_p$ for $p\ge2$. A deterministic matrix acts on the norm $|\cdot|_p$ with its operator norm. We will use $[\cdot]_p$ only for linear expressions where Lemma~\ref{lem:first} applies row by row. For example, for $Z$ with $\max_i |Z_i|_8\le R/D$,
+\begin{equation}\label{eq:diag}
+ |Z\odot U|_4\le (R/D)[U]_8,\qquad
+ |Z^{\odot2}\odot U|_2\le(R/D)^2[U]_4 .
+\end{equation}
+Here $\odot$ denotes entrywise multiplication.
+
+\begin{lemma}\label{lem:error}
+At good iterates, on both samples,
+\[
+ |G_\theta-G_\lin|_2\le R^{20}D^{-3},\qquad
+ \|e\|\le E_0
+\]
+where $e$ is the training error term in \eqref{eq:ref}. For two good states put
+\[
+ \omega=\|\Delta\theta\|+\sum_j\upsilon_j^{-1}\|\Delta W P_j\|_\fro .
+\]
+Then
+\begin{align}
+ |\Delta(G_\theta-G_\lin)|_2&\le R^{30} D^{-3}\omega,\label{eq:gdiff}\\
+ \|\Delta e\|&\le E_0(\omega+|\Delta r|_2).\label{eq:ediff}
+\end{align}
+The one-sided second-order remainder $T= \Delta G_\theta-\nabla G_\theta\cdot\Delta\theta$, with gradient at the first state, satisfies
+\begin{equation}\label{eq:sec}
+ |\E_n r T|\le
+ \big(\parr\|v\|+R^{40}D^{-1}d^{-1/2}\big)\|\Delta\theta\|^2 .
+\end{equation}
+This last estimate uses the unweighted distance.
+\end{lemma}
+
+\begin{proof}
+Throughout, replacing $u_B$ by $u$ in a linear expression costs at most $\parr\sqrt{d+1}/\sqrt m$ times the relevant matrix norms. Differences obey the corresponding bound times $\|\Delta\theta\|$ and second-order remainders cost at most $\parr(d+1)/\sqrt m$ times $\|\Delta\theta\|^2$. These estimates follow directly from the derivatives of $u_B$. We retain the actual $D_i$ and $Z_i$ when bounding nonlinear expressions.
+
+For $i=2,3$ use $U_2=Wu,\ U_3=VWu$ as the linear versions of $A_i,H_i$. By \eqref{eq:u8},
+\begin{equation}\label{eq:deltaU}
+ [\Delta U_i]_8\lesssim\parr R\,\min(d^{-1/2}\|\Delta\theta\|,D^{-1}\omega).
+\end{equation}
+For the second bound at $i=3$ we require $[Wu]_8\lesssim\parr R/D$, which follows from $[(A_2)]_8\le R/D$ in \eqref{eq:stop}. For example $[\Delta V W u]_8\le\|\Delta V\|_\fro|Wu|_8$.
+
+Let $b_\Delta=\min(d^{-1/2}\|\Delta\theta\|,D^{-1}\omega)$. The following bounds hold at both layers:
+\begin{align}
+ |H_i-U_i|_2+|A_i-U_i|_2&\le R^6D^{-3},\nonumber\\
+ |\Delta(H_i-U_i)|_4+|\Delta(A_i-U_i)|_4&\le R^{10}D^{-1}b_\Delta,\label{eq:h4}\\
+ |\Delta(H_i-U_i)|_2+|\Delta(A_i-U_i)|_2&\le R^{10}D^{-2}b_\Delta .\label{eq:h2}
+\end{align}
+To see the first bound, use $|\phi(t)-t|\lesssim|t|^3$ and the row eighth norms. The same calculation with $|\phi(t)-t|\lesssim |t|^2$ gives $R^5D^{-2}$ in the fourth norm. For differences, the scalar mean value formula gives
+\[
+ |(\phi(t)-t)-(\phi(t')-t')|
+ \lesssim \min(1,|t|^a+|t'|^a)|t-t'|,\qquad a=1,2.
+\]
+Use \eqref{eq:diag} on the part $\Delta U_i$ of $\Delta A_i$, and the bound by a constant on $\Delta(A_i-U_i)$. The latter is negligible at layer two. At layer three it is $\Delta(V(H_2-U_2))$, controlled by the preceding bounds for layer two. This proves \eqref{eq:h4}--\eqref{eq:h2}, as well as the output estimates by multiplication by $a$.
+
+For the gradient, put $Q_3=(D_3-I)a$, $Q_2=D_2 q-p$. On the training sample we have
+\begin{equation}\label{eq:back}
+ |Q_i|_4\le R^{10}D^{-2},\qquad
+ |\Delta Q_i|_4\le R^{20}D^{-2}\omega .
+\end{equation}
+Indeed $|1-\phi'(t)|\lesssim t^2$, which bounds $(D_3-I)$ on deterministic vectors in fourth norm using row eighth norms, and similarly for $D_2-I$. For differences use
+$|\phi'(t)-\phi'(t')|\lesssim\min(1,|t|+|t'|)|t-t'|$.
+The factor $\sqrt m$ in $\Delta Z_3$ cancels against $\|a\|_\infty$. Apply \eqref{eq:diag} to $\Delta U_3$ and \eqref{eq:h4} to the remainder. This proves the estimates for $Q_3$. Now $q-p=V^\top Q_3$. In $\Delta Q_2$ use the identical argument for $(\Delta D_2)q$ with the $q$ bound in \eqref{eq:stop}; the remaining terms are $(D'_2-I)\Delta p+D'_2\Delta(q-p)$, where the prime denotes the second state.
+
+The gradient errors before averaging against $r$ in the $a,V$ components are
+\[
+ H_3-U_3,\qquad Q_3 H_2^\top+a(H_2-U_2)^\top .
+\]
+Their second norms are at most $R^{30}D^{-3}$, and their differences have the same bound times $\omega$, by \eqref{eq:h4}--\eqref{eq:back} and $|H_2|_4\le R/D$. In the $W$ component the main error is $Q_2u^\top$. Paired with a unit Frobenius matrix $T_0$ and a scalar $r$, its average is bounded by
+\[
+ |r|_2 |Q_2|_4 |T_0u|_4\lesssim |r|_2 |Q_2|_4 d^{-1/2}.
+\]
+This works also with $\Delta Q_2$ or $\Delta r$. The term with $u_B-u$ and the $B$ component are negligible by the bounds on $u_B$ and the reverse vector $D_2 q$, including for differences by \eqref{eq:back}. This proves the bounds for $e$.
+
+We finish with \eqref{eq:sec}. Expand by the product rule at the first endpoint, using
+\[
+ T_i^\phi=\Delta H_i-D_i\Delta A_i,\qquad i=2,3.
+\]
+The terms in $T$ are
+\begin{equation}\label{eq:secparts}
+ \Delta a^\top\Delta H_3
+  + a^\top T_3^\phi
+  +(D_3a)^\top\Delta V\Delta H_2
+  +q^\top T_2^\phi
+  +(D_2q)^\top\big(\Delta A_2-\mathrm d A_2[\Delta\theta]\big).
+\end{equation}
+The last term is negligible by the $u_B$ estimates. Replace $\Delta H_i$ by $\Delta U_i$ and $D_3a$ by $a$ in the mixed products. By \eqref{eq:h4}, \eqref{eq:back} and \eqref{eq:deltaU} this costs at most $R^{25}D^{-1}d^{-1/2}\|\Delta\theta\|^2$ in second norm. The resulting terms are linear in $u$ and hence contribute at most $\parr\|v\|\|\Delta\theta\|^2$ against $r$.
+
+For either remaining activation remainder, the scalar second derivative gives
+\[
+ |(T_i^\phi)_l|
+ \lesssim\sqrt m \min(1,|(Z_i)_l|+|(Z'_i)_l|)\,|(\Delta A_i)_l|^2 .
+\]
+Multiply by $a_l$ or $q_l$ to cancel $\sqrt m$ up to $R^4$. On the part with $(\Delta U_i)_l^2$, sum in $l$ and use
+$\sum_l |(Z_i)_l|_4 |(\Delta U_i)_l|_8^2\le (R/D)[\Delta U_i]_8^2$. For the difference of squares use the constant bound in the minimum and \eqref{eq:h4} with Cauchy--Schwarz. Both contributions obey \eqref{eq:sec}. The proof only uses row assumptions at the two endpoints.
+\end{proof}

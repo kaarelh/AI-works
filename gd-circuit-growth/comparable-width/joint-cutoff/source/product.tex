@@ -1,0 +1,69 @@
+\section{A one-direction matrix product}\label{sec:product}
+
+We derive the third deterministic claim and compute the prediction in the highest pair of levels. Use $e=f_k^*/\mu$ if $\mu>0$, taking any fixed unit vector in the range of $P_k$ if $\mu=0$. Write $w=We$, $\beta=\ip wp$, and $W_{\rm rem}=W-we^\top$.
+
+\begin{lemma}\label{lem:rankone}
+Uniformly through the terminal point of a stopped trajectory,
+\begin{align}
+ \|W_{\rm rem}\|&\le d^{-1+o(1)},\label{eq:Wrest}\\
+ \intt\left| e^\top v-\frac1D\left(\sigma\mu-\frac{\sigma^2}{L}\beta\right)\right|
+ +\intt\|Wv-w(e^\top v)\| &\le d^{-1+o(1)}.\label{eq:vrest}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For the levels below $k$, use \eqref{eq:wi}. On $P_>$, $\|P_>v\|\lesssim d^{-1}/D$ by \eqref{eq:u8}, so the operator norm of $WP_>$ stays small by \eqref{eq:init} and \eqref{eq:ref}. On $P_\perp=P_k-ee^\top$, \eqref{eq:fast} gives
+\[
+ W^+P_\perp=(I-h\alpha\lambda_k p p^\top)WP_\perp+
+ O_\fro(h\parr E_0)
+\]
+since $P_\perp g$ is negligible by \eqref{eq:cov}. The left multiplication is a contraction, so the operator norm remains $O(m^{-1/2}+\parr D E_0)$. This proves \eqref{eq:Wrest}, using $D\ge\sqrt d$. For the first term of \eqref{eq:vrest} use the first equation of \eqref{eq:fast} and $D\sqrt{\lambda_k}=\sigma+O(d^{-1})$ from Lemma~\ref{lem:first}. The second follows by \eqref{eq:Wrest} and \eqref{eq:v}.
+\end{proof}
+
+\paragraph{The surviving direction.}
+Let $Q=V_0^\top V_0$. The accumulated errors in
+\[
+ \dot w=p(e^\top v),\qquad \dot V=\pi_V a w^\top(e^\top v),
+ \qquad \dot a=\pi_a Vw(e^\top v)
+\]
+have summed norms at most $d^{-1+o(1)}$, by Lemma~\ref{lem:rankone}. Consequently
+\begin{align}
+ V^\top V &=Q+\pi_V ww^\top+O(d^{-1+o(1)}),\label{eq:invariant}\\
+ \|a\|^2&=1+\pi_a\|w\|^2+O(d^{-1+o(1)}).\nonumber
+\end{align}
+Indeed the leading first differences cancel, the omitted initial terms are negligible and the quadratic step terms are bounded by $O(h/\alpha)$ after summing by \eqref{eq:descent}. In time $s=th/D$, with errors of total size $d^{-1+o(1)}$ in the integrated equations, the update is therefore Euler's method on
+\begin{equation}\label{eq:aut}
+ \begin{split}
+ \frac{\dd w}{\dd s}&=c p,\qquad
+ \frac{\dd p}{\dd s}=c(\pi_V I+\pi_a Q+2\pi_a\pi_V\|w\|^2 I)w,\\
+ c&=\sigma\mu-\frac{\sigma^2}L\ip wp .
+ \end{split}
+\end{equation}
+The $p$ equation follows by differentiating $V^\top a$ and substituting \eqref{eq:invariant}. The initial conditions differ negligibly from $(0,V_0^\top a_0)$.
+
+\paragraph{Gaussian coordinates.}
+Work in bases formed by alternating $V_0^\top$ and $V_0$, beginning with $a_0/\|a_0\|$ on the left. In these bases $V_0$ is lower bidiagonal, with independent diagonal entries of laws $\chi_{m-i+1}/\sqrt m$ and subdiagonal entries $\chi_{m-i}/\sqrt m$ for column $i$. Here $\chi_j$ is the Euclidean length of $j$ independent standard normals. To see this, rotate the first row to its length times the first coordinate vector, then rotate the unexposed part of the first column on the left to its length times the next basis vector. The unexposed square is again independent Gaussian by rotational invariance. Iterate this argument. The right coordinates of $p_0$ are the first coordinate vector times the first diagonal entry and $\|a_0\|$.
+
+In addition to \eqref{eq:init}, impose that the first $J_0=\lceil100\log d\rceil$ diagonal and subdiagonal entries differ from $1$ by at most $d^{-2}$. This has probability tending to one by chi-square concentration. In the right basis, $Q$ is tridiagonal, with these initial entries of $Q$ within $O(d^{-2})$ of those of $Q_\infty=2I+S+S^\top$. Extend vectors by zeros to the positive half-line.
+
+\begin{lemma}\label{lem:ode}
+In \eqref{eq:aut} replace $Q$ by $Q_\infty$ and take initial conditions $(0,e_1)$. Denote the exact solution by $(w_*,p_*)$. This solution exists up to $H$, obeys
+\[
+ \sup(\|w_*\|+\|p_*\|)\le\parr,\qquad \|p_*\|\ge1,
+\]
+and differs from the actual pair in the indicated coordinates by at most $d^{-1+o(1)}$ at every iterate of the stopped trajectory, including the terminal one.
+\end{lemma}
+
+\begin{proof}
+Consider first the ungated dynamics, replacing $c$ by $1$ and using time $z$. Write $M=\pi_V I+\pi_a Q_\infty$, $a_*=\pi_V\pi_a$, $x=\|w_*\|^2$, $\beta_*=\ip{w_*}{p_*}$. Local existence and uniqueness hold by local Lipschitzness on the Hilbert space. A first integral and two derivatives are
+\begin{equation}\label{eq:radial}
+ \|p_*\|^2=1+\ip{w_*}{M w_*}+a_*x^2,\quad
+ x'=2\beta_*,\quad
+ \beta_*'=1+2\ip{w_*}{M w_*}+3a_*x^2.
+\end{equation}
+In particular $\beta_*$ is strictly increasing. If $\mu=0$, the gated solution is constant. Otherwise, put $B_* =L\mu/\sigma$. The gated solution follows the same curve with $\dd z/\dd s=\sigma\mu(1-\beta_*/B_*)$, staying below $\beta_*=B_*$. Equations \eqref{eq:radial} imply $\beta_*^2\ge x$ by integration of $\dd\beta_*^2/\dd x=\beta_*'$. Thus the gated solution remains polynomial in $L$, extends through $H$ and has $\|p_*\|\ge 1$.
+
+In the weighted norm $\|b\|_{\rm w}^2=\sum_{i\ge1}4^i b_i^2$, the shift and its transpose are bounded. The scalar coefficients of the gated linear equations along the solution are bounded by $\parr$. Hence Gronwall gives $\|w_*\|_{\rm w}+\|p_*\|_{\rm w}\le\mathcal K$ (or solve the linear equations in the weighted space and use uniqueness). In particular $(Q-Q_\infty)w_*$ has norm at most $O(d^{-2})\parr+O(2^{-J_0})\mathcal K$. On the ball containing both trajectories the vector field of \eqref{eq:aut} has Lipschitz constant $\parr$. The initial discrepancy, the summed Euler truncation error $O(Hh\parr/D)$, the integrated errors established above and this coefficient discrepancy are amplified by at most $\mathcal K$. This proves the approximation.
+\end{proof}
+
+In particular $\|p\|\ge2/3$ at the terminal iterate, establishing the last deterministic claim. The argument applies from initialization even if the terminal iterate is the first one at which some row bound might fail.

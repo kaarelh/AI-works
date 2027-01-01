@@ -1,0 +1,98 @@
+\section{What happens when one matrix is held fixed?}
+
+In either run $\alpha_t=\sqrt m\,a_t/L$ has row norm at most
+$1+\eta t$ with high probability by readout contraction
+as in \cite{feedback}. Thus to prove the lower bound it
+suffices to show that the vector of correlations of the final
+hidden features with $f$ has row norm $O_{\Pp}(r^{-1/10})$
+uniformly after the first update. Indeed by Cauchy--Schwarz
+the prediction then has $o_{\Pp}(1)$ correlation with $f$,
+and the initial prediction also does by Gaussian initialization.
+All bounds in this section hold through the stated deadline.
+
+\paragraph{Freeze $U$.}
+The first-update lemma in \cite{feedback} still applies,
+using the frozen version of $R_Y$. The middle-layer signs
+persist with an exceptional fraction at most $D^{-0.8}$,
+and the top matrix has bounded operator norm. Hence later
+features remain within $O(D^{-0.4})$ in row RMS of those
+after one update on a list, since $\psi$ is Lipschitz.
+For the one-step features the comparison gives independent
+copies of $\psi(Q_n)$ in row RMS to error $D^{-0.35}$.
+By Lemma~\ref{lem:red} and the sign coupling of
+Section~\ref{sec:curve}, the new $Q_n$ is again approximated
+by $Q$ with the frozen version of \eqref{eq:drift}.
+The first estimate in \eqref{eq:dercov} holds unchanged
+with the corresponding $C_*$. Thus
+$\E|\E_x f(x)\psi(Q(x))|^2=O(r^{-1/2})$.
+To pass to actual row correlations, expand their squared norm
+using two independent test inputs. Each inner product of
+feature vectors after one update can be replaced in expectation
+by the ideal one, with error $O(d^{-1/12})$ on good samples,
+using boundedness on coupling failures as in
+Section~\ref{sec:curve}. For changes after one update,
+integrate the squared uniform bound on a single fresh input,
+using bounded features on the exceptional events. Markov
+gives the required uniform bound.
+
+\paragraph{Freeze $V$.}
+The bound on movement in $W$ from \cite{feedback} still holds
+by setting the $V$ increments to zero. In particular the middle
+features now stay within $C D^{-190}$ of their initial values
+in row RMS. Let
+\[
+          J_n'(x)=\Emp f(y)P(x,y)\psi'(Y(y)).
+\]
+After one update, the top preactivations divided by $D$ are
+within $D^{-0.9}$ in row RMS on a sample and two fresh points
+of independent copies of $A J_n'(x)$. This follows directly
+from the initial Gram and forward coupling in the first-update
+lemma of \cite{feedback} and the exact increment of $U$,
+using $\|U_1\|_{\op}=O(1+D)$. The approximation also holds
+for $U_1$ applied to the middle features at every later time.
+
+On the training inputs, with probability at least $1-D^{-0.01}$
+for an ideal row, $|A J_n'(x)|\ge D^{-0.08}$ simultaneously.
+To see this, discard $|A|<D^{-0.03}$ and for each input condition
+on all other $Y$ coordinates. The remaining Gaussian has bounded
+density since the list covariance $P$ dominates a positive
+multiple of identity. Use $P(x,x)>0$ and the same derivative
+preimage bound as in Section~\ref{sec:curve}, with interval
+length $C n D^{-0.05}$, then sum over the sample.
+Removing rows with approximation errors above $D^{-0.2}$
+in the scaled preactivations costs at most $O(n T D^{-1.4})$
+in fraction. We maintain margins at least $D^{0.9}$ on the
+retained training entries. For tanh the total effect of subsequent
+row increments on any hidden activation is exponentially small.
+For arctangent the cumulative bound is
+$O(D^2(1+T)^4 D^{-1.8})=O(D^{0.2}(1+T)^4)$.
+This need not tend to zero but is $o(D^{0.9})$, sufficient
+for the same induction. In both cases the signs are retained
+at all inputs having the stated initial margin, with feature
+errors $O(D^{-0.9})$.
+
+At a fresh input, $J_n'$ is close to its population version
+to error $O(d^{-10})$ in joint RMS for high-probability
+samples by conditional variance. The population score satisfies
+\[
+ \frac{d^2}{h\mu} \E_y f(y)P(x,y)\psi'(Y(y))
+             = h\,\E\psi'''(Y(y))\, S_z(x)+O_q(d^{-1/2}),
+\]
+by the second line of \eqref{eq:low} with $C$ replaced by
+$P$ and the lower derivative replaced by one.
+The coefficient is nonzero. The sum $S_z(x)$ has variance
+three with independent block contributions of bounded third
+moments after rescaling. Its small-interval probability at
+radius $r^{-1/3}$ is $O(r^{-1/3})$ by Berry--Esseen.
+Thus, at a fresh input, outside expected fraction $O(r^{-1/3})$
+of ideal rows the initial margin exceeds $D^{0.9}$ and
+the sign agrees with the sign of the displayed leading term
+times $A$. Here $|A|\ge D^{-0.03}$ suffices by the size
+assumptions. Apply the two-input comparison as for frozen $U$.
+On independent inputs the expected sign product of $S_z(x)$
+and $S_z(y)$ is $O(r^{-1/2}+|R(x,y)|)$ in absolute value
+when $|R|\le1/2$, by bivariate Berry--Esseen. Integration
+bounds the mean squared ideal correlation by $O(r^{-1/2})$.
+The exceptional fraction and sign approximation therefore
+give the required row bound by Markov, completing the proof
+of Theorem~\ref{thm:main}.

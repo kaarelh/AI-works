@@ -1,0 +1,123 @@
+\section{From the second update to the deadline}\label{sec:stay}
+
+Here is a sufficient condition which also covers the all-tanh
+example. It only refers to the distributions in
+\eqref{eq:first}--\eqref{eq:second}. A test probability involving
+a process includes the randomness of that process.
+
+\begin{proposition}[Transfer for either activation]\label{prop:stay}
+Allow either $\psi=\phi$ or the scaled arctangent. Let
+$n^{-1/50}\le e\le1$ and suppose, with probability tending to
+one over the sample, that
+\begin{align}
+ \Pp_{Y,A,G}\{\min_{x\in S}|J(x)|< D^{-0.04}\}&\le e,\notag\\
+ \Pp_{X,Y,A,G}\{|J(X)|<D^{-0.04}\}&\le e.\label{eq:condition}
+\end{align}
+Then in both sample and test RMS
+\[
+       \max_{0\le t\le T}\|F_t-P_t\|_2
+                           = O_{\Pp}((1+T)^3\sqrt e).
+\]
+One may replace $e$ by any larger bound.
+\end{proposition}
+\begin{proof}
+Condition on a sample satisfying these assumptions and the
+training parts of Lemma~\ref{lem:sep}, for which the fresh
+list also satisfies that lemma except with probability at
+most $D^{-1}$ (by Markov). Apply Lemma~\ref{lem:feedback}
+on the sample with a fresh input. By \eqref{eq:steps}
+and the estimates through time one, uniformly on the list,
+\begin{align}
+ \|\alpha_2-\eta(c+\Emp f(y)\psi(Q(y)))\|_m
+                                      &\le D^{-0.2},\notag\\
+ \left\|\frac{U_2 h_t(x)}{D^2}-c\odot J(x)\right\|_m
+                                      &\le D^{-0.19}
+                                  \quad(2\le t\le T).\label{eq:scaled}
+\end{align}
+In the second estimate $\|U_1\|_{\op}\le C(1+D)$ by
+the initial readout scale. The other term equals
+$\eta^{-1}\Emp r_1(y)q_1(y)\ip{h_1(y)}{h_t(x)}_m$
+after division by $D^2$. All those inner products are
+within $O(D^{-0.4})$ of $K(x,y)$. Replace $\alpha_1$ by
+$\eta c$ before replacing the derivative mask, so the multiplier
+is bounded. This proves \eqref{eq:scaled} even though $h_t$
+depends on later parameters.
+
+The first small-ball bound in Lemma~\ref{lem:anti} removes
+at most $O(e)$ in expected fraction of rows for
+$|c|<D^{-0.04}$, since $n\le D^{1/50000}$ and $m$ is polynomial
+in $d$. Remove rows failing \eqref{eq:condition} on the
+sample or the added input. By \eqref{eq:scaled} discard also
+rows where its second error exceeds $D^{-0.1}$ for any
+time or list point, costing at most $n(T+1)O(D^{-0.18})$.
+In total the excluded fraction is $O(e)$ in expectation,
+including coupling failures. On every retained row
+$U_2h_t(x)$ has magnitude at least $2D^{1.9}$ and sign $b(x)$
+at each list point. As long as training preactivations have
+magnitude at least $D^{1.9}$, the derivative there is
+$O(D^{-3.8})$ for either activation. By \eqref{eq:steps}
+and $\max_j|\alpha_{t,j}|\le C(1+T)^2$ on the initial
+Gaussian tail event, the total subsequent effect of changing
+that row of $U$, evaluated on \emph{any} hidden activation,
+is at most $C D^2(1+T)^4 D^{-3.8}=o(1)$.
+Induction gives the margins throughout. The discrepancy
+from the signs is $O(D^{-1.9})$ on those rows.
+
+It follows that on the sample and at an appended test input
+the cross-time inner products of $H_s(x),H_t(y)$ for $s,t\ge2$
+are uniformly within $O_{\Pp}(\sqrt e)$ of $\cK(x,y)$,
+and those of $\alpha_2,H_t(x)$ are within that error
+of $b_{\rm in}(x)$. More precisely the squared maxima of
+these errors have conditional expectation $O(e)$ over
+initialization and the added input on the initial readout
+event $\|\alpha_0\|_m\le2/L$. This follows from the expected
+excluded fraction and boundedness, using concentration of
+independent ideal rows and the first line of \eqref{eq:scaled}.
+It yields the same bounds in probability for the sample maximum
+and for the test RMS of the maximum over times and sample
+arguments by Markov. No simultaneous coupling over the cube
+is required.
+
+To propagate these estimates, set $P_t$ as in \eqref{eq:power}.
+Inserting the actual readout increments gives on both laws
+\[
+ F_t-P_t= e_t-\eta\sum_{s=2}^{t-1}
+          \Emp \cK(\cdot,y)(F_s-P_s)(y),\qquad
+ \max_t\|e_t\|_2=O_{\Pp}((1+T)^2\sqrt e)
+\]
+by the deterministic residual bound. On the sample, with
+$M=\eta\cK(S,S)/n$, the solution is
+$e_t-\sum_{s=2}^{t-1}(I-M)^{t-1-s}M e_s$.
+The operator norms of the summands' matrices are bounded by one,
+and their sum as positive matrices is at most the identity.
+For the stated cubic bound we refine the forcing estimate.
+The inner product errors just used are in fact $O_{\Pp}(e)$
+in the \emph{sample maximum}, since the exceptional fraction
+itself is $O_{\Pp}(e)$, the ideal vector approximating $\alpha_2$
+is bounded, and all other errors are smaller. Thus the sample
+solution costs $O_{\Pp}((1+T)^3 e)$. Substituting into the
+test equation gives $O_{\Pp}((1+T)^2\sqrt e+(1+T)^4 e)$.
+When $(1+T)\sqrt e\le1$ this proves the claim. Otherwise the
+deterministic bounds $O(1+T)$ on both curves on the initial
+readout event suffice. The initial two predictions are covered
+by Lemma~\ref{lem:feedback} and the same averaging argument.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $e=n^{-1/50}$. On the training points use $\ell_x=1$
+in Lemma~\ref{lem:anti} and a union bound. On fresh points
+use Proposition~\ref{prop:test} and the same small-ball estimate
+with $\ell_x\ge1/n$. This proves \eqref{eq:condition}.
+Since $(1+T)^3\sqrt e=o(1)$, the proposition proves the
+curve approximation. Apply the triangle inequality to the
+RMS errors, using the uniform bound to pass to minima.
+\end{proof}
+
+The first and second learned features have absolute value
+near one on almost all rows at typical inputs. At initialization
+their absolute values are bounded away from one on a positive
+fraction of rows by the Gaussian forward laws. The two changes
+are macroscopic even in row RMS. To test whether both updates
+are useful for a particular target, one must also analyze the
+training runs with each matrix separately held fixed. The
+hidden voting circuits in \cite{triples} permit this comparison.

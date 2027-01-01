@@ -1,0 +1,91 @@
+\section{Attainment of the optimal odd error}
+\label{sec:end}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We first recall how the lower bound of \cite{margin} applies.
+In that proof the vote $t(X)$ is binned on
+$[-d^{0.11},d^{0.11}]$ at mesh at most $d^{-0.11}$ with
+$O(d^{0.22})$ bins and two tail bins. For any bounded
+function on fresh inputs of mean zero in each bin conditional
+on the sample, independent of the Gaussian maps given the
+sample, its correlation with all the predictors
+\eqref{eq:fit} through $T$ is $o_P(1)$. This is the
+concentration estimate in \cite{margin}. It applies here
+since $\gamma\|p\|_2$ is bounded. The joint probabilities
+of label and bin, conditional on the sample, are within
+$o_P(1)$ in total variation of the corresponding probabilities
+using $Z$. This statement holds also for the three labels
+of $f_o$ using the same $t(X)$, since the label indicators
+in that proof can be any fixed functions with finite range.
+
+The feature map is odd by \eqref{eq:b}--\eqref{eq:sign},
+almost surely by the nonzero score variances. Hence the
+even component of $f$ contributes exactly its squared
+norm to each loss. For the odd component use the correlation
+bound with $f_o$ minus its conditional bin mean.
+Expanding the square gives a lower bound by the conditional
+within-bin variance up to $o_P(1)$. By the total variation
+comparison this is at least the optimal error on $f_o$
+given $Z$, up to $o_P(1)$, since the optimal bin predictors
+have magnitude at most one. This proves the asserted
+$\err_{\rm odd}$ lower bound.
+
+For the upper bound let $a_d^*(t)=\E[f_o(X)\mid Z=t]$.
+These odd functions are bounded by one and equicontinuous
+on each compact interval. Indeed they are ratios of
+Gaussian convolutions of finite signed measures of total
+variation at most one. The denominator is bounded below
+on each compact interval because $\gamma p^\top X$ has
+bounded second moment, and both derivatives are uniformly
+bounded. By compactness take a finite uniform net on a
+large fixed symmetric interval, with representatives chosen
+from this family. Outside the interval the vote and $Z$
+have uniformly small tail probabilities by their second
+moments. For each representative, the joint bin comparison
+above transfers the squared error with input $Z$ to the
+test error using $t(X)$, up to $o_P(1)$ and an arbitrarily
+small tail allowance. This follows by approximating the
+continuous representative on the interval by its bin-center
+values. As a result, for any fixed $\epsilon>0$ one may
+choose a representative depending on $d$, with risk on
+$t(X)$ at most $\err_{\rm odd}+\epsilon+o_P(1)$.
+
+Apply the last part of Section~\ref{sec:probes} to each
+representative. For any fixed $\delta>0$ this gives a
+readout $A_*$ of norm bounded by a deterministic constant
+depending on $\epsilon,\delta$, whose test predictor has
+absolute value at most one and differs from the selected
+representative by at most $\delta$ in expected absolute
+value. In particular the expected positive excess in risk
+from this approximation is at most $4\delta$.
+
+Finally \eqref{eq:fit} is gradient descent on the empirical
+half squared loss in a Hilbert space. Its Hessian lies
+between zero and identity. If $\ell$ denotes this loss,
+smooth descent and convexity give
+\[
+  2(\ell(A_{s+1})-\ell(A_*))
+   \le \|A_s-A_*\|^2-\|A_{s+1}-A_*\|^2 .
+\]
+The losses decrease, so at any deterministic $s\to\infty$
+with $s\le T$ the empirical loss is at most
+$\ell(A_*)+\|A_*\|^2/(2(s-1))$. All actual readout norms
+are at most $T$ by contraction in \eqref{eq:fit}. Apply
+Proposition~\ref{prop:gen} to both readouts. Markov's
+inequality followed by taking $\delta,\epsilon$ arbitrarily
+small proves the upper bound in probability. The coupling
+of \cite{cascade} finishes the proof for the original network.
+\end{proof}
+
+All estimates for a fixed bound on $\gamma\|p\|_2$ are
+uniform in the choice of label function. Equivalently,
+this follows by applying the theorem along any sequence
+that violates uniformity. Thus for the deadline $T$ and the
+minimum through $T$ the same conclusion holds when
+$\gamma\|p\|_2\le q(d)$ for some deterministic $q(d)\to\infty$,
+by a diagonal choice of dimension thresholds. This is an
+existence statement with no useful rate for $q$. In
+particular the proof allows very small Gaussian tail
+probabilities in the readout construction. It gives no
+claim that the weak-signal error formula applies at every
+intermediate signal strength.

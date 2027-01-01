@@ -1,0 +1,211 @@
+\section{A covariance cancellation}
+
+We use a smooth normal comparison. For a fixed number of
+centered smooth functions $F_j$ of a standard Gaussian vector $\xi$,
+suppose the gradients have second moment norm at most $G$ and
+the Hessians have operator norm at most $H$ everywhere.
+In expectations of a smooth function $u$, replacing the vector
+$F$ by a centered normal of matching covariance costs at most
+\begin{equation}\label{eq:stein}
+       C G H\max_{ij}\|\partial_{ij} u\|_\infty
+\end{equation}
+where $C$ depends only on the number of functions. Indeed
+Gaussian integration by parts gives
+$\E F_i v(F)=\sum_j\E \partial_j v(F) Q_{ij}$ with
+\[
+  Q_{ij}=\int_0^1
+    \ip{\nabla F_j(\xi)}
+       {\E_{\tilde\xi}\nabla F_i(t\xi+\sqrt{1-t^2}\tilde\xi)}\,\dd t
+\]
+for an independent copy $\tilde\xi$. This follows by differentiating
+the paired expectation in $t$. The mean of $Q_{ij}$ is the
+covariance and its standard deviation is at most $2GH$ by the
+product rule and Gaussian Poincar\'e. Differentiate the expectation
+at $\sqrt t F+\sqrt{1-t}N$ for an independent matching normal $N$.
+The covariance terms cancel, proving \eqref{eq:stein}. For two
+Gaussian laws the analogous cost is bounded by half the sum of
+the absolute covariance differences times the corresponding
+suprema of second derivatives. The proof works also for singular
+covariances by using Gaussian linear images.
+
+For $x,\tilde x$ in the two lists write
+\[
+  \bK(x,\tilde x)=
+  \begin{cases}
+      1 & x=\tilde x,\\
+      \E_g H_{s_x}(g) H_{s_{\tilde x}}(g) & x\ne\tilde x ,
+  \end{cases}
+\]
+where $g$ here is scalar. Our main estimate in this section is
+\begin{equation}\label{eq:reduce}
+ \E_{\W,\W'}[a^\top r(b(x))\,a^\top r(b(\tilde x))]
+          =w_a^2\big(\bK(x,\tilde x)+O(d^{-0.05})\big)
+\end{equation}
+uniformly over the two lists, for any $a\ne0$ with
+$\|a\|_\infty\le d^{0.002}w_a/\sqrt n$. Normalize $w_a=1$.
+Delete the self entries as above using \eqref{eq:known},
+which costs $O(d^{-1/16})$. In the calculations below $b$ and
+$\tilde b$ denote the resulting directions. Use
+$s=\1^\top b$ and $\tilde s=\1^\top\tilde b$. The original sums
+can be restored since $H_s$ is uniformly Lipschitz in $s$.
+Indeed
+\[
+ H_s(g)=2\Phi\left(\frac{\nu\mu g s}
+    {\sqrt{\nu^2\rho^2 g^2+\lambda^2(\mu^2+\rho^2)}}\right)-1
+\]
+where $\Phi$ is the standard Gaussian distribution function.
+
+\subsection{Why the correction preserves the covariance}
+
+We compare the two terms in \eqref{eq:r} to the unprojected
+first term. Represent $z'_i=v_i^\top\xi$ with $v_i=C^{1/2}e_i$
+and $\xi$ standard Gaussian. Define
+\[
+ w_i=C^{-1/2}\E h\psi_b m_i,\qquad
+ w_0=\mu C^{-1/2}\E h\psi_b,\qquad l_i=w_i-w_0 .
+\]
+Then $J(\psi_b m_i)=w_i^\top\xi$.
+Project first onto linear functions of $g$ at fixed
+$z$ and then onto the span of $h$. The removed Gaussian term
+has, up to the factor $\sqrt{2/\pi}$, the covariance of
+$\sum_i b_i g_i w_i^\top\xi$ for $g$ independent of $\xi$.
+The added term has that of $\sum_i b_i m'_i w_i^\top\xi$.
+The distinction is the dependence between $m'$ and $\xi$.
+
+We claim
+\begin{align}
+ \|w_0\|+\max_i\|w_i\|&\lesssim 1,\quad
+      \big\|\sum_i b_i l_i\big\|\lesssim d^{0.001},\notag\\
+ n^{-1}\sum_i\|l_i\|^2&\lesssim d^{-0.48},\qquad
+               \sum_i (v_i^\top l_i)^2\lesssim n/d .
+                                                   \label{eq:wi}
+\end{align}
+The first line is Bessel's inequality on the orthonormal coordinates
+of $C^{-1/2}h$, with \eqref{eq:known} applied to $\psi_b$ and
+$\1^\top M b$. The last bound follows since
+$v_i^\top l_i=\E h_i(m_i-\mu)\psi_b$ and the Gram of the
+odd row functions $h_i(m_i-\mu)$ has norm $O(n/d)$.
+
+For the remaining bound write $z_i=u_i^\top N$, where now
+$u_i=x_i/\sqrt d$ and $N$ is standard Gaussian. Let
+$\psi_b^{(i)}$ be the conditional expectation of $\psi_b$ given
+the orthogonal complement of $u_i$ in $N$. By conditional
+Poincar\'e,
+\[
+ \frac1n\sum_i\|\psi_b-\psi_b^{(i)}\|_2^2
+ \lesssim d^{-1}\E\|\nabla_N\psi_b\|^2\lesssim d^{-1/2}.
+\]
+Indeed the $u_i$ have frame bound $O(n/d)$, and both $h_a$ and
+$\sigma_b$ have gradients of norm $O(\sqrt{n/d})$. For the latter
+use $\|B^{1/2}\diag(b)\|_{\op}\le C_*$ by its Frobenius norm.
+Apply \eqref{eq:known} to the quotient. Replacing $\psi_b$ by
+$\psi_b^{(i)}$ in $l_i$ costs at most a constant times the $L^2$
+difference by Bessel. To test what remains against a unit vector
+consider any $h_\alpha=\alpha^\top h$ of unit second norm, so
+$\|\alpha\|\lesssim1$. Its $i$th summand has zero conditional
+integral against $m_i-\mu$ by oddness. For all other summands
+Taylor expand along $u_i$ at scalar coordinate zero. The constant
+and linear terms also integrate to zero by centering and evenness.
+The total remainder is bounded by
+\[
+ C_* z_i^2\Big(\sum_{j\ne i} (u_i^\top u_j)^4\Big)^{1/2}
+          \lesssim z_i^2\sqrt n\,(\log d)/d.
+\]
+Multiplying by the independent $\psi_b^{(i)}$ and integrating
+proves \eqref{eq:wi}.
+
+Replace $g_i$ by $\nu+\delta_i$ with a centered Gaussian row
+$\delta$ of covariance $B-\nu^2\1\1^\top$ independent of $\xi$.
+This gives the same second moments in the removed term.
+In both terms keep $u_b=\sum_i b_i w_i$ for the part multiplied
+by $\nu$. For the centered part replace every $w_i$ by $w_0$.
+The cost in $L^2$ is $O(d^{-0.20})$. In the independent case
+square the difference and use \eqref{eq:kernel} and \eqref{eq:wi},
+giving
+\[
+ C_*\left(\sum b_i^2\|l_i\|^2+d^{-1}\|\sum b_i l_i\|^2\right)
+                   =O(d^{-0.46}).
+\]
+In the dependent case let $V=\sum b_i(m'_i-\nu)l_i$. The same
+bound holds for $\E\|V\|^2$ and for $\E\|\nabla V\|_{\rm F}^2$.
+Indeed for the latter replace the covariance kernel by
+$C_{ij}\E[\phi''(z'_i)\phi''(z'_j)]$, an even series starting
+at power two with the same type of upper bound.
+Also
+\[
+ \E(\operatorname{div}V)^2\lesssim(n/d)\sum b_i^2(v_i^\top l_i)^2
+                         \lesssim n(\log d)/d^2
+\]
+by the odd row Gram bound. Integration by parts twice gives
+$\E(\xi^\top V-\operatorname{div}V)^2
+=\E\|V\|^2+\E\tr((\nabla V)^2)$, proving the cost bound.
+
+The remaining dependent term is
+\[
+          \nu u_b^\top\xi+(w_0^\top\xi)\sum b_i(m'_i-\nu).
+\]
+Here $\|u_b\|\lesssim d^{0.001}$ by \eqref{eq:wi}.
+The centered masks can be treated as Gaussian and independent
+of both linear forms for this second moment calculation,
+including the cross moment with the corresponding expression
+for $\tilde b$. To see this, the mask sum as a function of $\xi$
+has Hessian norm at most
+$C_*\|C\|_{\op}\max |b_i|\le d^{-0.24}$.
+Its gradient has bounded second moment norm by the even
+derivative kernel just used. Linear forms have zero covariance
+with the even mask. Apply \eqref{eq:stein} to the product of the
+two expressions, cutting all scalar arguments off smoothly at
+$d^{0.01}$, equal to the identity inside this interval and
+bounded by twice the cutoff with bounded first two derivatives.
+The second derivatives of this test are $O(d^{0.04})$.
+The tail cost is smaller than any inverse power by fixed
+high moments. For the mask sums the moment bound is
+$O_l(d^{0.001})$ by the even-row estimate of \cite{cascade}.
+Thus the two covariance contributions differ by $O(d^{-0.15})$,
+as claimed.
+
+\subsection{Computing the unprojected covariance}
+
+What remains is
+\[
+    \E h_a^2\sgn(g^\top M b)\sgn(g^\top M\tilde b).
+\]
+For identical arguments this is exactly one. Otherwise, conditional
+on $z$, the scores are centered Gaussian. Their covariance matrix
+differs by $O(d^{-0.19})$ in entrywise $L^2(z)$ from that of
+\[
+     \nu G\,\1^\top Mb +\lambda\sqrt{\mu^2+\rho^2}\,N_b
+\]
+and its counterpart with $\tilde b$, with one common standard
+normal $G$ and independent standard normals $N_b,N_{\tilde b}$.
+Indeed \eqref{eq:kernel} gives this after replacing
+$\sum b_i\tilde b_i m_i^2$ and the corresponding diagonal sums
+by $(\mu^2+\rho^2)\ip{b}{\tilde b}$ and its counterparts.
+The replacement costs $O(d^{-1/2}+\max |b_i|+\max|\tilde b_i|)$
+in $L^2$ by the centered even kernel bound applied to $m_i^2$.
+Use \eqref{eq:bs} and \eqref{eq:known}. The comparison covariance
+has least eigenvalue bounded below by a positive constant.
+Total variation between the two normal pairs is thus at most a
+constant times the covariance difference, by differentiating
+the density for small differences and using one otherwise.
+Cauchy--Schwarz handles the multiplier $h_a^2$.
+
+Finally $\1^\top M b-\mu s$ and its counterpart can be replaced
+by independent normals of variance $\rho^2$, independent of
+$h_a$, which is itself replaced by a standard normal.
+Indeed these three functions of $N$ have Hessians bounded by
+$d^{-0.23}$, by $\|K_0\|_{\op}$ and the maximum coefficients.
+Their gradient second moment norms are bounded by a constant
+by the derivative kernels, using
+$a^\top K_0 a\lesssim1$ for $h_a$ and the bound on $s$
+for the masks. For $h_a$ the derivative kernel is an odd series
+in $K_0$ with nonnegative coefficients summable at one and hence
+bounded above by $C_*(I+K_0)$ by \eqref{eq:kernel} and its proof.
+Covariance errors are $O(d^{-0.19})$ by parity, \eqref{eq:bs}
+and \eqref{eq:kernel}. The test after averaging the independent
+$N_b,N_{\tilde b},G$ is smooth with bounded first and second
+derivatives in the two sums, before multiplication by $h_a^2$.
+Use \eqref{eq:stein} and the Gaussian comparison with the same
+cutoff as above. This gives the product of \eqref{eq:h} at the
+two sums' mean parameters, averaged over $G$, with error
+$O(d^{-0.15})$. Restoring the self entries proves \eqref{eq:reduce}.

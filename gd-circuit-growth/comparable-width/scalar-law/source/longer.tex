@@ -1,0 +1,144 @@
+\section{From the scalar criterion to the longer deadline}
+\label{sec:later}
+
+We give the promised test directly in terms of $R$. First we
+show that it is equivalent to $\D_T\to0$ for every $T\to\infty$.
+Define
+\[
+   \Delta=\|\mathcal L(R+N)-\mathcal L(-R+N)\|_{\rm TV},
+        \qquad P_-=\Pp(R\le0).
+\]
+The infimum of the misclassification probability against one
+over odd binary decisions on $s=R+N$ is $(1-\Delta)/2$,
+ignoring the null point zero. Indeed pair each $s>0$ with $-s$
+and choose the sign of the larger density. The same lower bound
+holds for any odd real prediction's squared error against one.
+In particular the existence of odd scalar predictors with
+vanishing squared error is equivalent to $\Delta\to1$.
+
+Every prediction in \eqref{eq:inf} is odd in $(s,e)$ at fixed
+$Z$. Integrating over $e$ preserves oddness and only decreases
+loss. Thus $\D_T\to0$ implies $\Delta\to1$. It also gives
+\begin{equation}\label{eq:secondtest}
+           \min\{P_-, B_*^2/\log T\}\to0
+\end{equation}
+by Proposition~\ref{prop:scale} on any subsequence where the
+second entry stays bounded below. Conversely suppose both tests
+hold. Since $\Delta\to1$, $|R|\to\infty$ in probability,
+by the density lower bound on $[-1,1]$ if any bounded range
+retains positive mass. From every subsequence extract one where
+$P_-\to0$ or $B_*^2=o(\log T)$. In the former case $R\to+\infty$
+in probability and the constant readout in the proof of
+Proposition~\ref{prop:scale} suffices. In the latter case the
+preceding section gives $\D_T\to0$. This proves the equivalence.
+
+\subsection{An obstruction valid at any polynomial deadline}
+
+For $B_*^2\ge c\log T$ with $c>0$, necessity of $R\to+\infty$
+holds for any polynomial $T\to\infty$, increasing the sufficient
+width exponent with that polynomial. We prove this directly
+in the Gaussian comparison \eqref{eq:finite}, without
+\eqref{eq:weak}. This will also handle the longer window.
+
+Suppose $R$ fails to diverge positively. Use the pair argument
+in the necessity proof of the truth-table criterion in
+\cite{cascade}. For two independent fresh inputs $x,\tilde x$
+it gives, on a subsequence, for any fixed large $M$, probability
+bounded below of
+\begin{equation}\label{eq:opposite}
+          D_x>M w_{a_*},\qquad D_{\tilde x}<-M w_{a_*}.
+\end{equation}
+To recall why, the empirical signed vote at the first input is
+bounded above on a set of positive probability by tightness
+of its difference from $R$. At the second it is nonnegative
+with probability bounded below conditional on a typical sample,
+since $\hatt p$ is relatively consistent for $B_*\to\infty$
+and $\E|v_0^\top X|\ge1/\sqrt3$ for a unit vector $v_0$.
+The pair directions are nearly orthogonal, and the disagreement
+lemma of \cite{cascade} bounds the score correlation away from
+one on these pairs. Their standard deviations are comparable
+to $w_{a_*}$, giving \eqref{eq:opposite}.
+Here $w_{a_*}\asymp B_*$ with high probability by
+\eqref{eq:kernel} and relative consistency. We may require for
+both scores $|D_x|\le d^{0.3}$, $\|r_x\|\le C_*\sqrt n$
+and $\|r_x\|_\infty\le C_*\log d$ with probability tending
+to one, by \eqref{eq:known} and Gaussian concentration.
+
+Conditional on such $r_x$, the centered part $F$ of the top
+score in \eqref{eq:finite} has gradient of bounded second
+moment norm and Hessian operator norm at most $d^{-0.23}$ in
+standard Gaussian coordinates. This follows exactly as in
+Section~\ref{sec:scores}, since $D_x^2/d=o(1)$ in the even
+derivative kernel. For all $2\le j\le C_0\log d$ with any
+fixed $C_0$, this gives
+\[
+     \|F\|_{L^j}\le C_*\sqrt j\,\big\|\|\nabla F\|\big\|_{L^j}
+                       \le C_1\sqrt j .
+\]
+For the first inequality join two independent standard Gaussian
+vectors by $\cos(t)G+\sin(t)G'$ for $0\le t\le\pi/2$.
+The derivative is independent standard Gaussian at each $t$,
+so integrating the derivative of the function along the path
+and using Jensen proves the bound. For the second inequality
+apply Gaussian Lipschitz concentration to the gradient norm.
+With $j=\lceil10\log T\rceil$, a sufficiently large fixed $M$
+in \eqref{eq:opposite} makes the probability of reversing
+either sign at most $T^{-5}$ by Markov's inequality, since
+$\nu M w_{a_*}\gtrsim M\sqrt{\log T}$.
+
+On these pairs the two signed features lie within
+$O(T^{-5/2})$ of opposite unit constants. Thus every readout
+of norm at most $T$ has sum of its two signed predictions
+$o(1)$ and at least one squared error at least $1/4$.
+With probability bounded below over the sample and maps,
+the conditional probability of such pairs is bounded below,
+so integration gives a constant lower bound simultaneously
+on all test risks through $T$. The comparison of \cite{cascade}
+proves necessity.
+
+\subsection{Completing the longer-window argument}
+
+For $T\le d^{1/100}$ put $T_0=\min(T,\lfloor d^{1/100000}\rfloor)$.
+The two tests are unchanged by this replacement since the two
+logarithms are comparable. If the tests pass, the terminal
+risk at $T_0$ vanishes by the shorter-window equivalence.
+In the signed Gaussian comparison empirical risk decreases.
+Moreover empirical and population risks agree to $o_{\Pp}(1)$
+uniformly over readouts of norm at most $d^{1/100}$.
+Here we use the deletion proposition of \cite{weak}. For
+clarity, although the main theorem there assumes bounded $B_*$,
+the proof of that proposition is uniform in the labels.
+Its estimates use \eqref{eq:known}, the geometry
+\eqref{eq:kernel} and the maximum coordinate bounds after
+zeroing the self entry. The coefficient $w_a$ in the score
+change cancels against the score standard deviation, and
+the terms involving $\1^\top b$ are divided by $D(b)$.
+In particular the squared distances between sample and
+population feature means and between their second moments
+are $O(d^{-1/16}\poly(\log d))$ in expectation. Signing the
+features simply absorbs the label as in that proposition.
+These bounds cost $O_{\Pp}(d^{2/100-1/32}\poly(\log d))=o_{\Pp}(1)$
+in risk. Thus vanishing risk persists through $T$, and the
+network comparison transfers this conclusion.
+
+Conversely if the minimum risk vanishes, on all subsequences
+where $B_*^2\gtrsim\log T$ the preceding obstruction requires
+$R\to+\infty$, implying both tests. On any remaining subsequence
+where $B_*^2=o(\log T)$, we have $B_*\le d^{1/10}$ eventually.
+The noisy scalar lower bound in \cite{margin} applied to the
+odd part gives
+\[
+   \min_{0\le t\le T}\risk_t
+       \ge \inf_{a\ {\rm odd}}\E(f(X)-a(\gamma p^\top X+N))^2
+                              -o_{\Pp}(1).
+\]
+Indeed, as in the lower bound proof of \cite{weak}, retain the
+original training labels and apply the bin residual argument
+of \cite{margin} to $(f(X)-f(-X))/2$. The bin comparison
+holds for its three possible values under the same upper
+bound on $B_*$, and the even part adds its entire squared norm
+by oddness of the network. This yields the displayed bound.
+By symmetry of the noise the infimum equals that of
+$\E(1-a(s))^2$ over odd $a$, forcing $\Delta\to1$.
+This proves both tests by subsequences and finishes the proof
+of Theorem~\ref{thm:main}. \qed

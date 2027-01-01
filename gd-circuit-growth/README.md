@@ -2,6 +2,14 @@
 
 These papers and [research notes](#research-notes) study how gradient descent acquires and reuses intermediate computations. Most learning results use independent fair bits as inputs and a single final label.
 
+## Learning with equally wide hidden layers
+
+[**Equal-width guide**](comparable-width/) · [Hidden voting circuits](comparable-width/hidden-triples/paper.pdf) · [A one-dimensional criterion](comparable-width/scalar-law/paper.pdf) · [Ordinary Gaussian fan-in weights](comparable-width/direct-weights/paper.pdf)
+
+Can two different hidden layers both be essential? A fully connected three-hidden-layer tanh network learns a majority of unknown disjoint three-bit parities. **Freezing either of the last two hidden matrices**, with all other weights trained as before, leaves test mean squared error at least $1-o(1)$ through the stated deadline. The [proof](comparable-width/hidden-triples/) also characterizes which other votes it learns. This uses sparse triples, a small output multiplier and a large common step.
+
+For a two-hidden-layer tanh network whose first step saturates both layers, [a test for every Boolean rule](comparable-width/scalar-law/) uses only the distribution of the label times the best linear prediction. A perturbation of three-bit parity can be learned even though its linear vote has the wrong sign on nearly three quarters of inputs. With more data the same learner can fail. For [a different regime with an unscaled readout](comparable-width/direct-weights/) the learned output instead approaches the linear prediction itself.
+
 ## What does a deep network learn at one rate?
 
 [**The single-rate guide**](single-rate/) · [Main theorem and proof](single-rate/plain-gaussian/paper.pdf) · [Reproduction](single-rate/verification/)

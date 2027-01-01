@@ -1,0 +1,191 @@
+\section{Approximating an odd predictor of a noisy vote}
+\label{sec:smalltime}
+
+We now analyze the quantity $\D_T$ itself, defined by
+\eqref{eq:inf} for any $T\to\infty$. We will show that
+if $B_*^2=o(\log T)$ and $\Delta\to1$, then $\D_T\to0$.
+The law of $s=R+N$ must then escape every bounded interval in
+absolute value. Otherwise along a subsequence $R$ has positive
+mass in a bounded interval, so both the density of $s$ and
+its reflection have a positive lower bound on $[-1,1]$.
+
+There is an odd
+predictor $u$ bounded by one with $\E(1-u(s))^2=o(1)$.
+Indeed take the sign, zero on ties, of the difference of the
+two densities. Its loss is at most $2(1-\Delta)$ by
+reflection. We may assume $u$ is 1-Lipschitz after smoothing
+by an independent uniform shift in $[-1,1]$. The likelihood
+ratio for shifting $N$ by a fixed $t$ in this interval is
+$\exp(tN-t^2/2)$, of bounded second moment. Cauchy--Schwarz
+and the original bounded loss show that the smoothed loss
+still vanishes.
+
+\subsection{Integrating over a common Gaussian coordinate}
+
+Let $a(g)$ be as in the proof of Proposition~\ref{prop:scale},
+so $H_s(g)=2\Phi(a(g)s)-1$, and write
+\[
+        b_s=\E_g[H_s(g)\sgn g].
+\]
+This odd, smooth function has bounded derivative and
+$|b_s|\asymp\min(|s|,1)$, by monotonicity and its positive
+derivative at zero. It tends to one as $s\to+\infty$.
+
+Realize $Z'(s)=\mathcal W'(H_s)$ by an isonormal map on
+standard Gaussian $L^2$ and take $G_0=\mathcal W'(\sgn)$.
+For $M\ge1$ and $h$ in this space orthogonal to $\sgn$,
+use the readout
+\begin{equation}\label{eq:flat}
+       A=\frac{\1_{\{|G_0|\le M\}}}{2\Phi'(G_0)}
+                          \,\mathcal W'(h).
+\end{equation}
+It has squared norm at most $C M\exp(M^2/2)\|h\|_2^2$,
+since its two factors are independent. If necessary replace it
+by its conditional expectation given $Z'$, reducing the norm
+and preserving predictions.
+
+For $s\ne0$ this readout gives exactly
+\begin{align}
+ \ip{A}{k_Z(s,e)}
+    &=\frac{\ip{h}{H_s}}{|b_s|}
+       \Pp_{\tilde N}\left(
+         \left|c_{s,e}+\sqrt{1-b_s^2}\,\tilde N\right|
+                      <M|b_s|\right),\label{eq:clipid}\\
+ c_{s,e}&=\frac{\nu w}{\lambda\sqrt v}
+                   \left(Z(s)+\sqrt{q_s}\,e\right),\notag
+\end{align}
+with a fresh standard normal $\tilde N$. To verify the identity,
+write $Z'(s)+\sqrt{q_s}e'=b_s G_0+V$. The pair
+$(V,\mathcal W'(h))$ is independent of $G_0$ and has
+covariance $\ip{h}{H_s}$ between its two coordinates.
+The variance of $V$ is $1-b_s^2$. The density cancels in
+the integral over $G_0$, leaving
+\[
+ \frac12\int_{-M}^M\sgn(c_{s,e}+V+b_s t)\,\dd t
+   =\frac{\operatorname{clip}(c_{s,e}+V,-M|b_s|,M|b_s|)}
+               {|b_s|}.
+\]
+Here clipping is projection onto the indicated interval.
+Multiply by $\mathcal W'(h)$ and apply Gaussian integration
+by parts to the piecewise linear function of $V$. This
+gives \eqref{eq:clipid}. At zero the prediction is zero.
+
+\subsection{Approximation on an expanding interval}
+
+\begin{lemma}\label{lem:expand}
+For every odd 1-Lipschitz $u$ bounded by one and $M\to\infty$,
+there is an $h\perp\sgn$ of norm at most $\exp(O(M^{3/2}))$
+such that $\ip{h}{H_s}/|b_s|$ differs from $u(s)$ by $o(1)$
+uniformly on $0<|s|\le M$, and is bounded by two on the
+whole punctured line. All estimates are uniform over $u$.
+\end{lemma}
+
+\begin{proof}
+We first approximate $u(s)|b_s|$ by functions of the form
+\[
+            F(s)=\sum_{j=1}^{2J+1} c_j s e^{-j s^2/M^2},
+                      \qquad J=\lceil M^{3/2}\rceil .
+\]
+We need an error small relative to $|b_s|$, and control at
+large $|s|$ since the vote is unbounded. Fix an even
+1-Lipschitz cutoff $\chi$ taking values in $[0,1]$, one
+on $[-1,1]$ and zero outside $[-2,2]$. For $s>0$ set
+\[
+   \cos\theta=2e^{-s^2/M^2}-1,\quad 0<\theta<\pi,\qquad
+   Q(\theta)=\frac{u(s)|b_s|\chi(s/M)}{s e^{-s^2/M^2}} .
+\]
+Extend $Q$ continuously to zero with value zero, then evenly
+and periodically. Put $\delta(\theta)$ equal to distance to zero
+on the circle. The function is absolutely continuous with
+\[
+ |Q(\theta)|\le C,\qquad
+   (1+M\delta(\theta))|Q'(\theta)|\le C M
+                     \quad\text{almost everywhere}.
+\]
+Indeed on the support $s\asymp M\theta$ for $0\le\theta\le\pi$
+and $|\dd s/\dd\theta|\le CM$ by the change of variables.
+The derivative in $s$ of the quotient is bounded for $s\le1$
+since both numerator factors are $O(s)$ there with bounded
+derivatives almost everywhere. It is $O(1/s)$ for
+$1\le s\le2M$ by Lipschitz continuity.
+
+Convolve with the nonnegative trigonometric kernel proportional
+to $(\sin(Jt/2)/\sin(t/2))^4$ normalized to integral one
+on $[-\pi,\pi]$. Its absolute moments of orders one and two
+are $O(J^{-1})$ and $O(J^{-2})$. Indeed its unnormalized
+height is $O(\min(J^4,|t|^{-4}))$ and its integral is
+comparable to $J^3$ by integrating also on $|t|\le1/J$.
+The even trigonometric polynomial $Q_J$ obtained satisfies
+\[
+ (1+M\delta(\theta))|Q_J(\theta)-Q(\theta)|
+     \le C(M/J+M^2/J^2)=o(1).
+\]
+To see this, integrate the derivative bound between
+$\theta-t$ and $\theta$. For any point $z$ on this arc,
+$1+M\delta(\theta)\le (1+M|t|)(1+M\delta(z))$.
+The weighted difference before convolution is thus bounded
+by $CM|t|(1+M|t|)$.
+
+The expression $s e^{-s^2/M^2}Q_J(\theta)$ has the form
+$F(s)$ above, with $|c_j|\le\exp(CJ)$. Indeed $Q_J$ has
+degree at most $2J$ and bounded cosine coefficients.
+Expanding $\cos(k\theta)$ as a polynomial in
+$(1+\cos\theta)/2$ costs at most an exponential in $k$ in
+coefficient sum by the cosine recurrence. Since
+\[
+            s e^{-s^2/M^2}/|b_s|\le C(1+M\theta)
+                         \qquad(s>0),
+\]
+the error of $F$ against $u(s)|b_s|\chi(s/M)$ is uniformly
+$o(1)$ in units of $|b_s|$. This inequality follows near
+zero from $|b_s|\gtrsim s$ for $s\le1$, for $1\le s\le 2M$
+from $s\asymp M\theta$, and beyond from
+$s e^{-s^2/M^2}=O(M)$ while $\theta$ is bounded away from
+zero. Oddness gives the negative half-line too.
+
+Finally, with $L_s(t)=2\Phi(st)-1$,
+\[
+      L'_s(t_j)=\sqrt{2/\pi}\,s e^{-j s^2/M^2},
+                       \qquad t_j=\sqrt{2j}/M .
+\]
+All $t_j$ lie in $[\sqrt2/M,o(1)]$. The law of $a(g)$
+for a standard normal $g$ has a continuous density bounded
+above and below by positive constants near zero since $a$
+is strictly increasing with positive derivative there.
+For $\epsilon=\exp(-C'J)$, approximate
+$L_s'(t_j)$ by the difference of the conditional averages
+of $L_s(a(g))$ on $a(g)\in[t_j,t_j+\epsilon]$ and
+$a(g)\in[t_j-\epsilon,t_j]$, divided by the difference
+of the two conditional means of $a(g)$. This difference of
+means is at least $c\epsilon$ by the local density bounds.
+The resulting function of $s$ equals $\ip{h_j}{H_s}$
+for the difference of the two normalized indicators divided
+by that denominator. These $h_j$ have norm $O(\epsilon^{-3/2})$
+and are orthogonal to $\sgn(g)$ since both intervals are
+positive. By Taylor's theorem the error is at most
+\[
+ C\epsilon \sup_{|t-t_j|\le\epsilon}|L_s''(t)|
+             \le C\epsilon M^2 |b_s|.
+\]
+For $|s|\ge1$ use $|s^3 t|\exp(-s^2t^2/2)\lesssim t^{-2}$
+and $t\ge 1/M$, and for $|s|<1$ use $|b_s|\gtrsim |s|$.
+Take $C'$ larger than the coefficient exponent above and form
+$h=\sqrt{\pi/2}\sum_j c_j h_j$. The combined relative error
+is $o(1)$ and the norm bound follows.
+\end{proof}
+
+\begin{proof}[Completing the approximation]
+In the remaining regime $B_*^2=o(\log T)$, choose $M\to\infty$
+such that $1+B_*=o(M)$ and $M^2=o(\log T)$. Use the smoothed
+predictor $u$ above and Lemma~\ref{lem:expand} in
+\eqref{eq:flat}. Its penalty is at most
+$\exp(O(M^2))/T=o(1)$. We have $|s|\to\infty$ in probability
+and $\Pp(|s|>M)\to0$ by the second moment bound for the latter.
+Also $c_{s,e}=O_P(1+B_*)$ since, conditional on $s$,
+$Z(s)+\sqrt{q_s}e$ is standard normal over $Z,e$. Hence the
+probability factor in \eqref{eq:clipid} tends to one in
+probability. The predictions are bounded by two and approach
+$u(s)$ in probability. Their expected squared loss against
+one therefore vanishes. This proves $\D_T\to0$ and finishes
+the reduction.
+\end{proof}

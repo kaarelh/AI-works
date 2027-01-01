@@ -1,0 +1,143 @@
+\section{Expansions for sums of independent blocks}\label{sec:cumulants}
+
+We record how we control errors in the expansions below. All
+vectors here have fixed dimension. For independent centered block
+vectors $X_g$ and a centered Gaussian $N_0$ of the same covariance
+as $S=\sum_g X_g$, independent of $S$, put
+$S_t=\sqrt t S+\sqrt{1-t}N_0$. With $\partial$ the vector
+of derivatives, let
+\[
+ \lap_l=\sum_{|a|=l}\frac{\operatorname{cum}_a(S)}{a!}\partial^a .
+\]
+The cumulants are coefficients of the formal log moment series
+with the factorials restored. Only finite orders are used.
+Suppose $\|X_g\|_q\le C_q r^{-1/2}b_g$ for all required orders,
+where the empirical moments of the $b_g\ge1$ through a sufficiently
+large fixed order are bounded by $B_0$. For smooth $F$ with
+bounded derivatives or derivatives of polynomial growth through
+the orders used, uniformly for $0<t<1$,
+\begin{equation}\label{eq:interpolate}
+ \frac{d}{dt}\E F(S_t)=
+ \sum_{l=3}^k \tfrac l2 t^{l/2-1}\E\lap_l F(S_t)
+                       +O(r^{-(k-1)/2}).
+\end{equation}
+Constants grow at most polynomially in $B_0$ and linearly in
+the derivative bounds. When there are auxiliary random
+coefficients the bounds below are in their fixed moment norms.
+
+For completeness, differentiate and integrate by parts in
+$N_0$. In the contribution of $X_{g,i}$ expand
+$\partial_i F$ in $\sqrt t X_g$ about the independent remainder.
+The identity of formal series
+$\E X_{g,i} e^{v\cdot X_g}
+=(\partial_i\log\E e^{v\cdot X_g})\E e^{v\cdot X_g}$
+shows that through order $k-1$ this equals the expansion
+from the cumulants of $X_g$ times the expectations of the
+corresponding derivatives at $S_t$. More explicitly the
+term for multi-index $a$ with $1\le|a|\le k-1$ is
+$t^{|a|/2}\operatorname{cum}_{a+e_i}(X_g)
+\E\partial^{a+e_i}F(S_t)/a!$ before the factor $1/(2\sqrt t)$.
+Taylor's remainder, on both sides, costs at most a polynomial
+in $B_0$ times $t^{k/2}r^{-(k+1)/2}(1+b_g)^{O_k(1)}$
+per block by H\"older and bounded moments of partial sums
+(expand even moments using independence). Summing, the
+order-two covariance terms cancel, and higher cumulants
+add, giving \eqref{eq:interpolate}. The empirical moments
+required in $B_0$ can be taken up to any fixed order dictated
+by $k$ and the derivative growth.
+
+In particular if the coefficients of $\lap_3,\lap_4$ are
+$O_q(r^{-1})$, those of $\lap_5,\lap_6$ are $O_q(r^{-2})$,
+and sufficient derivatives are available, integration and
+iteration give
+\begin{equation}\label{eq:expand}
+ \E F(S)=\E\left[
+  1+\sum_{l=3}^6\lap_l+\tfrac12(\lap_3+\lap_4)^2
+                   \right] F(N_0)+O_q(r^{-5/2}).
+\end{equation}
+Use \eqref{eq:interpolate} with $k=6$ three times, applying it
+also to the derivatives. The coefficients of the two orderings
+in each second integral add to one, since the differential
+operators commute. Each further product costs $O_q(r^{-3})$.
+Using $k=4$ instead and retaining just $\lap_3,\lap_4$
+gives error $O_q(r^{-3/2})$ when both are $O_q(r^{-1})$.
+Without these improvements the general cumulant bounds are
+$O_q(r^{1-l/2})$.
+
+\subsection{The feedback term to the required accuracy}
+
+Take $x$ uniform, independent of $z$. Put
+\[
+    H(s)=s/(\lambda^2s^2+3\beta^2)^{3/2},\qquad
+    J_0(s)=(\lambda^2s^2+3\beta^2)^{-1/2},
+    \qquad N_3\sim\cN(0,3).
+\]
+There are constants $C_*,C_{**},D_*$, independent of $r$ and $d$,
+such that
+\begin{equation}\label{eq:drift}
+ R_z^0(x)=C_r S_z(x)+D_*\, u(x)/r+O_q(r^{-3/2}),
+       \qquad C_r=C_*+C_{**}/r,\quad
+ C_*=2\sqrt\kappa\,\beta\,\E J_0(N_3)\ne0.
+\end{equation}
+The coefficient $D_*$ can be computed as
+\begin{align}
+ D_*=\sqrt\kappa\big[&
+  2\lambda\E (sJ_0(s))'''|_{s=N_3}
+    -6\lambda^3\E H'(N_3)\notag\\
+ &-c\lambda(\lambda\lambda_5+\rho_1\E Z_*^2)\E H'''(N_3)\big].
+ \label{eq:driftconstant}
+\end{align}
+With only the frozen-$U$ fraction in \eqref{eq:R} the same
+form holds with $C_*/2$ and only half the first term of
+\eqref{eq:driftconstant}.
+
+Here are details. In the expectations over $w$ abbreviate
+$S=S_w(x)$, $T=T_w(x)$, $U'=U_w$, $V'=V_{w,z}$ and
+$L'=L_w(x)$. The variables are sums over independent triples
+at fixed $x,z$. The variable $S$ has variance three and is
+uncorrelated with all the others. Its third cumulant divided
+by six is $u(x)/r$, and its fourth cumulant is a constant
+divided by $r$, since the one-block fourth moments do not
+depend on the signs. Consequently
+\[
+ \E_w F(S)=\E F(N_3)+\frac{u(x)}r\E F'''(N_3)
+       +\frac{c_4}r\E F^{(4)}(N_3)+O_q(r^{-3/2})
+\]
+for the smooth functions here. For $(P_1,P_2)$ in the list
+$(U',T),(V',T),(U',U'),(V',U')$ and odd $H$ we use
+\begin{align}
+ \E_w P_1P_2 H(S)
+ &=\E_w[P_1P_2]\,\frac{u(x)}r\E H'''(N_3)
+    +\E_w[P_1P_2 S]\,\E H'(N_3)+O_q(r^{-3/2}).\label{eq:contracts}
+\end{align}
+Indeed only two third-order operators survive. The order-four
+term is odd under global negation of a centered Gaussian,
+and all third cumulants relevant to a product of the two
+linear slots are $O_q(r^{-1})$. To see the latter directly,
+one factor from $T,U',V',L'$ and two $S$ have odd degree in
+$w$. The required contractions for two factors and one $S$
+are
+\[
+ \E_w U'T S=3u/r,\qquad
+ \E_w V'T S=2S_z/r,\qquad
+ \E_w (U')^2 S=0,\qquad
+ \E_w V'U'S=S_z/r.
+\]
+These follow by matching indices within a triple. For example
+$w_g w_i w_{\hat i}$ has expectation one, and in the
+second identity the two singleton indices must differ.
+The covariances for these four pairs are respectively
+$0$, $r^{-1}\sum_i x_{\hat i}z_{\hat i}=O_q(r^{-1/2})$,
+$1$ and $0$. Terms differentiating more than twice in
+the two linear slots vanish. Finally
+\[
+ \E_w(\lambda U'+\beta V')L' J_0(S)^3
+      =\beta S_z(x) \E J_0(N_3)^3/\sqrt r+O_q(r^{-1}).
+\]
+Use the Gaussian term and note that the third-order correction
+to an even function vanishes. The empirical moments of the
+block coefficients in all these estimates have bounded
+moments by Jensen. Inserting the identities in \eqref{eq:R}
+gives \eqref{eq:drift}--\eqref{eq:driftconstant}. In particular
+every correction of size $1/r$ proportional to $S_z$ has
+a deterministic coefficient and can be absorbed in $C_r$.

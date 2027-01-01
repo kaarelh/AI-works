@@ -1,0 +1,195 @@
+\section{Why the readout generalizes on the reused sample}
+\label{sec:delete}
+
+We prove that the first two feature moments of the training
+set agree with their test counterparts. The required
+independence comes from deleting at most two examples. In
+the following estimates $\widetilde O$ permits powers of
+$\log d$. We use the sample geometry of Lemma~\ref{lem:geom}
+on the full list and all sublists obtained by removing at
+most two points. Its failure probability is $O(d^{-10})$
+by choosing the constants in the geometry proof, or by
+restriction from the full matrices. The bounds
+\eqref{eq:mom}--\eqref{eq:cont} are deterministic on this
+geometry. In particular $B$ and $C$ have least eigenvalues
+bounded away from zero.
+
+\begin{lemma}[Deleting an example]\label{lem:del}
+Let $x$ be a training point or an independent fresh input.
+There is a coupling of the full Gaussian feature construction
+and the one with any specified one or two training points removed
+such that
+\begin{equation}\label{eq:del}
+       \E\|k(x)-k^{\rm del}(x)\|^2
+                                     \le \widetilde O(d^{-1/16}).
+\end{equation}
+The expectation includes the sample, Gaussian maps and any
+fresh input. The coupling uses the same feature coordinate
+law by restriction and works jointly for any fixed number
+of evaluation points.
+\end{lemma}
+
+\begin{proof}
+Realize all Gaussian rows on the full list and restrict
+them to the smaller lists. Restrict the same Gaussian linear
+maps to functions of the retained coordinates. These choices
+give the correct marginal law at each size since all the
+row covariances are consistent under restriction.
+It suffices to compare with one deletion at a time.
+
+Fix the full geometry. The test in \eqref{eq:sign} evaluates
+$a^\top r(b)$ with $a=y\odot m'/\sqrt n$ and $b=b(x)$.
+Zero out the deleted coordinate in both $a,b$. This changes
+$b$ by at most $2\sqrt{d/n}$ in $D$ norm, $a$ by at most
+$1/\sqrt n$ in Euclidean norm and also $O(1/\sqrt n)$ in
+the norm $w_a$. We have $\|b\|_2=1+o(1)$ before and after
+the deletion. Also $w_a\ge c$ with failure probability
+$O(d^{-1})$ over the top row by the even covariance estimate
+on the average of $(m'_i)^2$ and the lower bound on $C$.
+Thus the Gaussian standard deviation over the maps of the
+score change is at most $O(d^{-1/16})w_a$ by
+\eqref{eq:mom}--\eqref{eq:cont}. The original standard
+deviation is at least $c w_a$, so the Gaussian angle formula
+gives the desired mismatch estimate for these changes.
+A common positive rescaling of either vector does not
+affect the sign.
+
+The two projections in \eqref{eq:r} still use the deleted
+point. To control their change, assume henceforth that the
+coordinate in question is zeroed out. Also zero out any
+retained coordinate of $b$ corresponding to $x$ itself,
+temporarily and in both calculations, using the same
+estimate. This guarantees
+$\|b\|_\infty\le C\sqrt{\log d/n}$ except with probability
+$O(d^{-10})$ by the sign tail. The full and restricted
+calculations use exactly the same $a^\top h$, $\sigma_b$
+and $g^\top M b$, which involve only retained coordinates.
+
+Write $z_*=x_*^\top u/\sqrt d$ for the Gaussian preactivation
+at the deleted input, with $u$ standard normal in $\R^d$,
+and $h_*=\phi(z_*)$. Let $e$ be the normalized residual
+of $h_*$ after projection onto the retained $h_i$. Then
+\begin{equation}\label{eq:res}
+      \left\|e-\frac{h_*-c_1 z_*}{\sqrt{v-c_1^2}}\right\|_{L^2}
+                                          \lesssim d^{-1/4}.
+\end{equation}
+Indeed the retained $z_i$ represent $z_*$ with coefficient
+norm $O(\sqrt{d/n})$ by the least singular value of the
+input matrix. Replacing $z_i$ in this representation by
+$h_i/c_1$ incurs $O(\sqrt{d/n})$ in $L^2$, since the Gram of
+$h_i-c_1 z_i$ is bounded by \eqref{eq:C}. Also
+$h_*-c_1 z_*$ has correlations with the retained $h_i$ of
+total Euclidean norm $O(d^{-1/4})$ by the off-diagonal
+part of \eqref{eq:C}. The lower eigenvalue of $C$ shows
+that its projection has the same order in $L^2$. This
+proves \eqref{eq:res}.
+
+Define $\theta_i=\E_z[e\,\psi_b m_i]$ on retained indices.
+We claim
+\begin{equation}\label{eq:theta}
+         \max_i |\theta_i|+\left|\sum_i b_i\theta_i\right|
+                    \le\widetilde O(d^{-1/4}) w_a .
+\end{equation}
+Decompose $u$ into the coordinate $z_*$ and an independent
+orthogonal vector. For a function $F$ of $u$, let $P_0F$
+be its conditional expectation over $z_*$ alone, keeping
+the orthogonal vector fixed. For the retained masks and
+$L_b=\1^\top M b$, in each fixed $L^q$,
+\begin{align}
+  \max_i\|m_i-P_0m_i\|_q&\le\widetilde O(d^{-1/2}),\notag\\
+       \|L_b-P_0 L_b\|_q&\le\widetilde O(d^{-1/4}).
+                                                      \label{eq:dir}
+\end{align}
+The first uses the small pair correlations. For the second
+the derivative of $L_b$ along $z_*$ has mean zero by
+symmetry and is $\widetilde O(d^{-1/4})$-Lipschitz since
+the Hessian norm is bounded by $C\|K\|_{\op}\|b\|_\infty$.
+Use Gaussian concentration on this derivative and integrate
+along the coordinate, or apply the one-dimensional Gaussian
+$L^q$ Poincar\'e inequality conditionally. The same derivative
+argument for $a^\top h$, whose Hessian bound uses
+$\|a\|_\infty\le1/\sqrt n$, gives an approximation
+\[
+          a^\top h=P_0(a^\top h)+c_a z_*+
+                         \widetilde O_{L^q}(d^{-1/4}),
+            \qquad c_a=\E\partial_{z_*}(a^\top h).
+\]
+Here $|c_a|\le w_a$ by integration by parts.
+For clarity, the conditional $L^q$ inequality follows by
+joining two independent scalar Gaussians by
+$\cos(s)U+\sin(s)V$, $0\le s\le\pi/2$, whose derivative
+is independent standard normal at each $s$, then integrating.
+
+For an independent replacement of $z_*$, write tildes on the
+resulting row functions. By Lemma~\ref{lem:geom},
+\[
+ |\sigma_b-\widetilde\sigma_b|
+    \le C|L_b-\widetilde L_b|
+        + C\|(M-\widetilde M)b\|_2 .
+\]
+Each fixed moment norm is $\widetilde O(d^{-1/4})$ by
+\eqref{eq:dir}. Apply the inverse moments in \eqref{eq:mom}
+and Jensen to obtain
+\[
+ \|\sigma_b^{-1}-P_0(\sigma_b^{-1})\|_q
+              \le\widetilde O(d^{-1/4})/D(b)^2 .
+\]
+It follows that both $\psi_b m_i$ and $\psi_b L_b$ are
+within $\widetilde O(d^{-1/4})w_a$ in $L^2$ of functions
+affine in $z_*$ with coefficients depending only on the
+orthogonal vector. Indeed replace $a^\top h$ by its affine
+approximation and the other factors by their conditional
+means, using H\"older and \eqref{eq:mom}. The bound
+$w_a\ge c$ absorbs the absolute error in $a^\top h$.
+The two products also have $L^2$ norms $O(w_a)$.
+Since $h_*-c_1 z_*$ is orthogonal to every such affine
+function by Gaussian integration by parts, \eqref{eq:res}
+proves \eqref{eq:theta}.
+
+For the first projection in \eqref{eq:r}, project first onto
+functions linear in $g$ given $z$. The result is
+$\sqrt{2/\pi}\,\psi_b g^\top M b$. On eliminating $h_*$ the
+projection onto the $h_i$ loses the direction $e$, changing
+the linear statistic by
+$\sqrt{2/\pi}\,e\sum_i b_i\theta_i g_i$. Removing the unused
+$g_*$ makes no further difference, since the linear expression
+involves retained entries only. For the second projection the
+corresponding change is
+$\sqrt{2/\pi}\,(Je)\sum_i b_i\theta_i m'_i$, since $J$
+acts identically on the shared span. The two row $L^2$ norms
+are bounded by $C D(b\odot\theta)$ by the formula for $B$,
+the unit Gaussian fourth moment of $Je$, and the mask moment
+estimate in \eqref{eq:mom} for the upper row, valid by the
+same even kernel proof in \cite{cascade}. By \eqref{eq:theta}
+this is $\widetilde O(d^{-1/4})w_a$. The Gaussian angle
+bound and restoring the temporarily zeroed coordinate give
+\eqref{eq:del}, since squared distance of signs is four
+times mismatch probability.
+\end{proof}
+
+\begin{proposition}\label{prop:gen}
+Uniformly for all readouts of norm at most $T$ the difference
+of empirical and test squared loss tends to zero in probability.
+\end{proposition}
+\begin{proof}
+For either $V(x)=f(x)k(x)$ or $V(x)=k(x)\otimes k(x)$, the
+latter with Hilbert--Schmidt norm, one has
+\[
+    \E\|\E_n V-\E_X V(X)\|^2\le\widetilde O(d^{-1/16}).
+\]
+To verify this expand the square using two input indices
+sampled independently and uniformly, and two independent
+test inputs. The coincident sample indices cost $O(1/n)$.
+For distinct indices compare all terms with the same calculation
+after deleting these two observations from the feature
+construction. The deleted calculation cancels in expectation
+by exchangeability of the four inputs conditional on the
+retained rows and deleted-sample maps. In each inner product
+the change is bounded in expectation by a constant times
+the sign mismatch probabilities of Lemma~\ref{lem:del},
+since each feature pairing integrates products of signs,
+and tensor pairings square numbers of magnitude at most one.
+This proves the bound. The loss expansion now costs at most
+$\widetilde O_P((T+T^2)d^{-1/32})=o_P(1)$ by
+Cauchy--Schwarz.
+\end{proof}

@@ -1,0 +1,157 @@
+\section{Propagation of agreement and disagreement}\label{sec:pair}
+
+With the preceding notation let
+\[
+ r(b)=\U_1(\unit(b))+\JJ_1(\unit(b),C^{-1}(T_2-S_1)).
+\]
+It is a centered Gaussian field indexed by nonzero vectors and
+unchanged by positive rescaling of the argument. Negating
+the argument negates the field almost surely at each fixed
+point. The following estimates have constants independent of
+the sample dimension, direction and test vector.
+
+\begin{lemma}\label{lem:bound}
+For every $a$ and every nonzero $b$,
+\begin{equation}\label{eq:var}
+ (1-2/\pi)a^\top C a\le\E|a^\top r(b)|^2\le C_*a^\top C a .
+\end{equation}
+If $\1^\top b=1$ and $\|b\|_2\to0$, then, with $b_*=\1/n$,
+\begin{equation}\label{eq:stab}
+         \E|a^\top (r(b)-r(b_*))|^2=o(1)\,a^\top C a
+\end{equation}
+uniformly in $a$ and along every such sequence.
+\end{lemma}
+
+\begin{proof}
+The lower bound follows from the nonlinear Gaussian residual
+in the proof of \eqref{eq:lower}. The contribution of $\U_1$
+to the upper bound is immediate. Moreover
+$\JJ_1(\unit(b),C^{-1}S_1)$ is precisely the orthogonal
+projection of $\U_1(\unit(b))$ onto the span of entries
+of $S_1$. To see this, project
+$h\sgn(g^\top M b)$ first onto functions linear in $g$
+conditional on $z$, then project the coefficient of each
+$g_i$ onto the span of the $h_j$. Independence and
+$\E hh^\top=C$ give the displayed expression by \eqref{eq:J}.
+Subtracting the projection is contractive in second moment.
+
+It remains to bound the correction from $T_2$. Write
+$Z_i=v_i^\top\xi$ for the top preactivation row, where
+$\xi$ is standard Gaussian and the $v_i$ have Gram $C$.
+Let $m'_i=\phi'(Z_i)$, with the prime here identifying the
+upper row. For any scalar $\psi=\psi(z)$ and vector $b$, set
+\[
+       w_i=C^{-1/2}\E_z[h\psi m_i],\qquad
+       Y(b,\psi)=\sum_i b_i m'_i w_i^\top\xi ,
+\]
+using $v_i=C^{1/2}e_i$.
+The variance of the $a$ projection of the correction from $T_2$
+is $(2/\pi)\E Y(b,\psi)^2$ at $\psi=a^\top h/\sigma_b$,
+by the definition of $T_2$ and independence of the initial
+top readout from $Z$. We prove the bound
+\begin{equation}\label{eq:Y}
+       \|Y(b,\psi)\|_{L^2}\le C D(b)\|\psi\|_{L^4}.
+\end{equation}
+
+Put $V(\xi)=\sum b_i m'_i w_i$. Gaussian integration by parts
+twice gives
+\[
+ \E(\xi^\top V-\operatorname{div}V)^2
+  =\E\|V\|_2^2+\E\tr[(\nabla V)^2]
+  \le \E\|V\|_2^2+\E\|\nabla V\|_{\rm F}^2 .
+\]
+The entries of $C^{-1/2}h$ are orthonormal random variables,
+so Bessel's inequality bounds the two terms on the right by
+\[
+  \E_{z,\xi}\psi^2\left|\sum b_i m_i m'_i\right|^2,
+  \qquad
+  \E_{z,\xi}\psi^2
+       \left\|\sum b_i m_i \phi''(Z_i)v_i\right\|_2^2 ,
+\]
+respectively. The remaining divergence term has
+$w_i^\top v_i=\E h_i\psi m_i$, so Jensen's inequality gives
+\[
+    \E(\operatorname{div}V)^2
+       \le \E_{z,\xi}\psi^2
+             \left|\sum b_i h_i m_i\phi''(Z_i)\right|^2 .
+\]
+All three sums satisfy the fourth moment estimate following
+\eqref{eq:moments}, since their total parity is even. Applying
+Cauchy--Schwarz proves \eqref{eq:Y}. Equations
+\eqref{eq:moments} and \eqref{eq:inverse} give
+$\|a^\top h/\sigma_b\|_{L^4}\le C\sqrt{a^\top C a}/D(b)$,
+as needed for the upper bound.
+
+For \eqref{eq:stab}, represent $g=\sqrt\beta G\1+g'$
+using \eqref{eq:even} with independent $G\sim N(0,1)$ and
+$g'\sim N(0,B')$. Then $g^\top M b$ differs in $L^2$
+from $\sqrt\beta G\E m_1$ by $o(1)$, by the centered
+mask estimate and $\|b\|_2=o(1)$. The same holds for $b_*$.
+Hence the sign differences have vanishing probability. By
+\eqref{eq:moments} and Cauchy--Schwarz, the $\U_1$ differences
+and those after removing their projections have the desired
+bound. Both $\sigma_b$ and $\sigma_{b_*}$ differ by $o(1)$ in
+probability from $\sqrt\beta\E m_1$. Inverse moments then
+give $\|\sigma_b^{-1}-\sigma_{b_*}^{-1}\|_{L^8}=o(1)$.
+Use bilinearity in \eqref{eq:Y}, observing that
+$D(b-b_*)=o(1)$, to treat the $T_2$ differences.
+\end{proof}
+
+\begin{lemma}\label{lem:opp}
+Suppose $b,b'$ have Euclidean norms in $[1/2,2]$ and their
+normalized inner product has absolute value at most $1/2$.
+Suppose also that $\1^\top b\le A$ and $\1^\top b'\ge0$
+for a fixed $A$, or that $|\1^\top b|\le A$ with no restriction
+on the other sum. For all $s,t\ge0$ and all $a$,
+\[
+    \E|a^\top(s r(b)-t r(b'))|^2
+                \ge c_A(s^2+t^2)a^\top C a .
+\]
+\end{lemma}
+
+\begin{proof}
+Conditional on $z$ let $\theta\in[0,\pi]$ be the angle between
+$B^{1/2} M b$ and $B^{1/2} M b'$. We first show that, for any
+small fixed $\epsilon>0$, this angle exceeds a positive
+$c(A,\epsilon)$ except with probability at most $\epsilon$.
+On the two-dimensional span of $b,b'$ the map $M$ has
+least gain at least a positive constant with this probability,
+allowing a smaller failure budget if necessary. Indeed for an
+orthonormal basis $u_1,u_2$, the sum of
+$\|M^{-1}u_i\|_2^2$ has bounded expectation. Cauchy--Schwarz
+gives the gain bound. Also the two sums $\1^\top M b$ and
+$\1^\top M b'$ are within
+$C_\epsilon(1+|\1^\top b|/\sqrt d)$ and
+$C_\epsilon(1+|\1^\top b'|/\sqrt d)$ of their means,
+respectively, by the centered mask estimate.
+
+If either coordinate sum $\1^\top b,\1^\top b'$ is bounded
+in absolute value by a sufficiently large fixed threshold,
+its image under $B^{1/2}M$ has bounded norm by \eqref{eq:even}.
+The distance between the two normalized images is bounded
+below, since the original unit directions are separated and
+the map has bounded least gain on their span. Otherwise the
+sums have opposite signs, and the two scores have opposite
+dominant components along the independent scalar $G$ of
+Lemma~\ref{lem:bound}. Explicitly one can represent the two
+directions by $(\sqrt\beta\1^\top M b,(B')^{1/2}M b)$ and
+its counterpart for $b'$, which have the same Gram. Their
+first coordinates are large with opposite signs and their
+remaining norms are bounded. This proves the angle assertion.
+
+In $\U_1$, remove the part linear in $g$ conditional on $z$.
+For the two scalar signs, the remaining conditional variance
+in each is $v=1-2/\pi$, and their residual covariance is
+\[
+          1-2\theta/\pi-(2/\pi)\cos\theta .
+\]
+This is strictly less than $v$ for $\theta>0$, since
+$\theta>1-\cos\theta$. On the good event the variance of
+the residual difference with nonnegative coefficients $s,t$
+is at least $c'(s^2+t^2)$. These residuals in the Gaussian
+field are independent of both correction matrices. Multiplying
+by $(a^\top h)^2$ and integrating proves the lemma. The lost
+part of $\E(a^\top h)^2$ is at most
+$C\sqrt\epsilon\,a^\top C a$ by \eqref{eq:moments}, and
+$\epsilon$ can be fixed sufficiently small.
+\end{proof}

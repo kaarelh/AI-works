@@ -1,0 +1,351 @@
+\section{Widths approaching the input dimension}
+\label{sec:wide}
+
+The initial restriction on the width exponent entered through
+a coarse replacement of the input signs by Gaussian coordinates,
+and through concentration estimates that used the small number
+of hidden neurons. Both restrictions can be relaxed.
+
+\begin{theorem}\label{thm:wide}
+Theorem~\ref{thm:long} and Corollary~\ref{cor:growth} hold for
+every fixed $0<b<1$. In particular the width can be $d^{1-\beta}$
+rounded up for any fixed $0<\beta<1$. The sample size may
+still be any $n\ge d^{1+\eps}$ with fixed $\eps>0$.
+\end{theorem}
+
+We prove this by giving replacement estimates for the
+width-dependent steps above. As in Section~\ref{sec:hessian}
+write $\mathcal P=C(1+R)^C(\log d)^C$ with the constant allowed
+to change, and call an error \emph{controlled} if it is at
+most $\mathcal P d^{-c}$ for fixed $c>0$ independent of
+the choice of $\delta$ in $R=d^\delta$. Let
+\[
+      W_0=W^0,\qquad M=W_0 W_0^\top-I,\qquad
+      U=(I+M)^{-1/2}W_0,\qquad \kappa=\sqrt{m/d}.
+\]
+Replace (W) by
+\begin{equation}\label{eq:Wbig}
+ \|M\|+\|W_0-U\|+\max_j |(W_0)_{:,j}|+|W_0 e|
+                                     \lesssim_{\log}\kappa .
+\end{equation}
+This holds with high probability by Gaussian singular-value
+bounds \cite{ds} and Gaussian length concentration.
+All remaining estimates on the initialization and on rotations
+of the matrix flow continue to hold, with $\mathcal P$ replacing
+logarithmic factors on the longer window.
+
+\subsection{A comparison using the randomness of the first matrix}
+
+Condition on $V^0,a^0$ and the corresponding matrix flows,
+independent of $W_0$. Use the function vector
+\[
+ \mathcal B(Z)=\big(1,Z,\phi(Z),\phi(V^0\phi(Z)),
+                 \phi'(Z)-c_1,\phi'(V^0\phi(Z))-c_2\big),
+\]
+where a scalar is subtracted from each entry of the respective
+block. Each unit projection has Gaussian fixed moments
+$O_{\log}(1)$, by its bounded Lipschitz constant and the
+bound on its mean from \eqref{eq:replace2}. That estimate
+concerns the second Gaussian comparison and did not use
+the input dimension. Use the same derivative masks as before.
+
+\begin{lemma}\label{lem:big}
+Let $F$ be a product of a fixed number of projections of
+$\mathcal B$ with coefficient norms bounded by $\mathcal P$.
+All coefficients are fixed conditionally as above, except for
+a specified number of projections that may be chosen arbitrarily,
+including after seeing $W_0$. The following differences are
+controlled in operator, vector or absolute norm as appropriate:
+\[
+  \E_X X^{\otimes j} F(W_0 X)
+            -\E_{X'} (X')^{\otimes j}F(U X'),\qquad j=0,1,2 ,
+\]
+where $X'$ is a standard Gaussian in $\R^d$. The number
+of arbitrary projections may be two for $j=0,2$ and one
+for $j=1$. The assertion holds with probability tending
+to one simultaneously for any polynomial-sized list of the
+conditionally fixed tests.
+\end{lemma}
+
+\begin{proof}
+Write $G$ for a standard Gaussian in $\R^m$, and
+$A_l=\E\nabla^l F(G)$ for the symmetric Hermite coefficient
+tensor with the convention that the expansion has factor
+$1/l!$ at order $l$. In particular $\|A_l\|_\Fr\le
+\sqrt{l!}\,\|F(G)\|_2$ by orthogonality. First fix all
+coefficients independently of $W_0$. For the part $F_{\ge k}$
+of Hermite degree at least $k$, the expected squared
+Frobenius norm over $W_0$ of the corresponding input average
+is at most
+\[
+  \|F(G)\|_2^2\,\E_{x,y}|x^\top y|^j |x^\top y/d|^k
+        \le C_{k,j}\|F(G)\|_2^2\, d^{(j-k)/2}.
+\]
+Indeed the two Gaussian vectors at $x,y$ have cross
+covariance $(x^\top y/d)I$. At the cost of a logarithmic
+factor this yields a simultaneous bound on the norm of
+order $\|F(G)\|_2 d^{(j-k)/4}$ for polynomially many tests.
+To see this, cut off the series at a sufficiently high
+fixed order and apply the same second moment bound and
+Markov above the cutoff. Below it use Gaussian polynomial
+hypercontractivity at moment $\lceil\log d\rceil$ on the
+entries, then Minkowski on the squares. For clarity, the
+bound used here for polynomials of degree at most $K$ is
+$\|p\|_q\le(q-1)^{K/2}\|p\|_2$ for $q\ge2$
+\cite{janson}. To allow arbitrary projections expand just
+their coefficient vectors in the coordinate basis. Each
+arbitrary projection costs at most $C\sqrt m$ times its
+coefficient norm by Cauchy--Schwarz. Thus the Hermite tails
+starting at $k=4,3,6$ for $j=0,1,2$, respectively, are
+controlled even after these costs. Orders of parity different
+from $j$ vanish by sign symmetry.
+
+We need a contraction estimate to treat the retained orders.
+For every allowed $F$, uniformly even for arbitrary projections,
+\begin{equation}\label{eq:mtrace}
+         \|\tr(M\nabla^2 F(G))\|_2\le\mathcal P\kappa .
+\end{equation}
+Here the moment is over $G$ alone. It suffices by the product
+rule and H\"older to prove this in any fixed moment norm for
+a single unit projection $g$ of $\mathcal B$. Cross terms use
+$\|M\|$ and the Lipschitz constants.
+The mean for a projection is controlled by the coordinate
+means. For each coordinate $g_i$ the matrix
+$A=\E\nabla^2 g_i(G)$ has bounded Frobenius norm by Hermite
+orthogonality. Thus $\tr(M A)=O_{\log}(d^{-1/2})$ with high
+probability simultaneously for all coordinates by the
+variance $2\|A\|_\Fr^2/d$ and degree-two hypercontractivity.
+Summing with unit coefficients gives the desired mean bound.
+
+For fluctuations use the Gaussian moment inequality
+$\|h-\E h\|_q\le C_q\||\nabla h|\|_q$, seen by integrating
+between two independent Gaussians along their sine and cosine
+interpolation. At each angle the derivative of the input
+is an independent standard Gaussian. For a first-layer block
+of $\mathcal B$ the gradient of the contraction has norm
+$O(\|M\|)$ by bounded derivatives. For a second-layer block
+write $g=b^\top\psi(L)$ up to a constant, with $|b|\le1$,
+$\psi=\phi$ or $\phi'$, $L=V^0\phi(G)$ and
+$D_0=\diag(\phi'(G))$. Its contraction is
+\[
+ \sum_i b_i\psi''(L_i)(V^0 D_0 M D_0(V^0)^\top)_{ii}
+     +\sum_i b_i\psi'(L_i)
+            (V^0 \diag(M)\phi''(G))_i ,
+\]
+where $\diag(M)$ keeps the diagonal and sets other entries
+to zero. The gradient of the first term has norm $O(\|M\|)$.
+Indeed the vector of diagonal entries has maximum norm
+$O(\|M\|)$ and its Jacobian has operator norm $O(\|M\|)$
+by $\|V^0\odot(V^0 D_0 M)\|\le\|V^0\|\|V^0 D_0 M\|$.
+This entrywise product bound follows by restriction of a
+tensor product. In the second term the vector multiplying
+$b_i\psi'(L_i)$ has Jacobian norm $O(\|M\|)$, and maximum
+coordinate norm $O_{\log}(\|M\|)$ in each fixed moment
+by oddness and Gaussian concentration. Differentiating the
+remaining factor therefore also costs $O_{\log}(\|M\|)$.
+This proves \eqref{eq:mtrace}.
+
+We finish the low-order calculation. For $j=0$ the retained
+terms are $A_0+\tr(M A_2)/2$, differing from $A_0$ by
+\eqref{eq:mtrace}. For $j=1$ the only retained term is
+$W_0^\top A_1$ versus $U^\top A_1$, so use \eqref{eq:Wbig}.
+For $j=2$ the diagonal on the cube is given by $j=0$.
+The full Gaussian answer is $A_0 I+U^\top A_2 U$, with
+second term of controlled diagonal by \eqref{eq:Wbig}.
+Off the diagonal the retained quadratic term on the cube
+is $W_0^\top A_2 W_0$, again within controlled error.
+The fourth-degree term off the diagonal, for distinct
+columns $w_i,w_j$ of $W_0$, is
+\[
+ \tfrac12 A_4[w_i,w_j,M]
+    -\tfrac13 A_4[w_i,w_j,w_i,w_i]
+    -\tfrac13 A_4[w_i,w_j,w_j,w_j] .
+\]
+Here $M$ contracts the last two slots. In the fourth moment
+the remaining pair can be any repeated index, giving
+coefficient $12/24$ for a third index but $4/24$ for $i$
+or $j$ themselves. The Hermite subtraction replaces
+$W_0 W_0^\top$ by $M$ in the first term. Gaussian integration
+by parts identifies
+$A_4[\cdot,\cdot,M]$ with
+$\E (GG^\top-I)\tr(M\nabla^2 F(G))$.
+Its operator norm is controlled by \eqref{eq:mtrace} and
+Cauchy--Schwarz on unit projections.
+For the last two terms the matrix of columns $w_i^{\otimes3}$
+has norm at most $\max_i|w_i|^2\|W_0\|$, by first taking
+columns $w_i\otimes w_i\otimes e_i$ and applying $W_0$ on
+the last factor. Use the Frobenius bound on $A_4$ and
+\eqref{eq:Wbig}. Removing a diagonal at most doubles
+the operator norm. This proves the lemma.
+\end{proof}
+
+\paragraph{Tests involving the target.}
+For any polynomial-sized list of conditionally fixed scalar
+functions $F$ of Gaussian second moment norm at most
+$\mathcal P$, we have with high probability
+\begin{equation}\label{eq:targetbig}
+ \left|\E_X Y X^{\otimes j} F(W_0 X)\right|
+       \le\mathcal P d^{-1/2}
+ \quad\begin{cases}
+ j=0 & \text{if $F$ is centered},\\
+ j=1 & \text{if $F$ is centered and even}.
+ \end{cases}
+\end{equation}
+For the Hermite part of degree $l$ the expected squared norm
+is its Gaussian squared norm times
+\[
+      d^{-l}\E_{x,y} f(x)f(y)(x^\top y)^{l+j}.
+\]
+Expanding the power gives $d^{-l}$ times a sum of squared
+Fourier coefficients of $f$ on the cube at the sets of
+indices occurring an odd number of times in the tuples.
+A given set occurs at most $C_l d^{\lfloor(l+j)/2\rfloor}$
+times, by pairing the remaining slots after marking one
+occurrence of each prescribed odd index. Thus Parseval gives
+a bound $C_l/d$ on this factor for all relevant fixed degrees.
+Use hypercontractivity and a high-order cutoff exactly as
+in Lemma~\ref{lem:big}. The tail estimate is unchanged since
+$|Y|=1$. This proves \eqref{eq:targetbig}.
+
+\subsection{Applying the comparison to features and derivatives}
+
+Here are the changes needed in the population estimates of
+Sections~\ref{sec:masks}, \ref{sec:features} and \ref{sec:hessian}.
+They keep the errors controlled in the sense defined at the
+start of Section~\ref{sec:wide}.
+
+\begin{enumerate}
+\item In Lemma~\ref{lem:res} apply Lemma~\ref{lem:big} directly
+in the two unit test directions before the Gaussian computation.
+Each factor is either a raw linear form or a projection of
+$\mathcal B$. For the target use \eqref{eq:targetbig} with
+$j=0$ on each residual, at total vector cost
+$\mathcal P\sqrt{m/d}$. Likewise for the target terms in
+Lemma~\ref{lem:weighted}, take $j=0$ on $r_i H_j$ and $j=1$
+on each centered even mask or centered product of masks.
+Restore the means using $|\E Y X|\le1$ as before.
+
+\item In \eqref{eq:single} a pair of distinct masks is fixed
+and there are two arbitrary unit test directions. Expanding
+each into its raw and hidden components gives exactly the
+allowed numbers of arbitrary projections in Lemma~\ref{lem:big}.
+The bound $O_{\log}(m^{-1/2})$ in the second term can be
+replaced by a controlled error, which suffices by the
+Frobenius bound there. For \eqref{eq:double}, in the expression
+marked (*) the two projections $A_j,A_k$ have coefficient
+norms at most $\mathcal P/\sqrt m$. Normalize these projections
+before applying Lemma~\ref{lem:big} with two raw factors
+and fixed masks $d_j,d_k$. The comparison therefore costs
+a controlled error divided by $m$, uniformly even over $b$.
+This remains controlled after the sum since
+$(\sum_j |(R_0)_{j,:}|)^2\le m\|R_0\|_\Fr^2$.
+All the calculations after replacement use only
+\eqref{eq:replace2} and the spread estimates.
+Thus the final multiplier in \eqref{eq:double} is controlled.
+
+\item For the nontarget parts of Lemma~\ref{lem:weighted},
+split $\wt F_\theta$ into a conditionally fixed projection
+of $\mathcal B$ and the term $s e^\top X$. This leaves at
+most one arbitrary projection, and Lemma~\ref{lem:big}
+applies. The proof of \eqref{eq:thirdmask} takes place
+entirely after replacement. Its sharper error for an individual
+index is only needed in that Gaussian model.
+
+\item For uniform fourth moments of projections of $H$
+against arbitrary rows of $\Delta V$ in \eqref{eq:back},
+use the pointwise difference-matrix estimate in the next
+subsection. Other moment bounds from \eqref{eq:replace}
+concern specific rows depending on the flow. These rows
+are fixed given $V^0,a^0$. For such bounds one may integrate
+over $W_0$ first. Conditional on any $X$, $W_0 X$ is a
+standard Gaussian with independent coordinates. If a scalar
+quantity has joint $q$th moment norm at most $K$ over
+$W_0,X$ for $q=\lceil\log d\rceil$, its fourth moment norm
+over $X$ is at most $C K$ with high probability simultaneously
+over any polynomial list by Jensen and Markov, taking $C$
+large enough. For a fixed unit projection of $H$ one may
+take $K=C\sqrt q$. For
+$\sum_i a_i V_{ij} r_i$ in Lemma~\ref{lem:curv}, take
+$K=\mathcal P/\sqrt m$ by the Gaussian Lipschitz and mean
+bounds already proved. For \eqref{eq:fourth} we only need
+$a_*$ a row of $V$ and $P,z$ from the flow. Under the
+joint law use the Gaussian calculation following that display,
+with moment $q$ in place of four. The term with $z$ is
+a centered bounded sum times a sign projection, and the
+diagonal term is a sum of independent centered sub-Gaussian
+variables. In the split sum, condition on the first set and
+bound the $q$th moment norm by $C\sqrt q$ times the $q$th
+moment norm of the conditional standard deviation. The latter
+is at most
+\[
+       C\sqrt q\left(\sum_{ij}a_{*,i}^2 P_{ij}^2\right)^{1/2}
+\]
+by sub-Gaussian moments in each column and Minkowski on
+the squares. All three bounds are thus at most
+$\mathcal P/\sqrt m$ as needed. These estimates apply also
+to the fixed list of mixed states.
+\end{enumerate}
+
+This proves the same feature, gradient and Hessian comparisons
+with controlled errors. In particular the use of (W) for the
+substitution $W=B W_0+ze^\top$ only needs \eqref{eq:Wbig}.
+
+\subsection{Concentration when the width is large}
+
+It remains to justify the sample estimates. The crude sum of
+fourth powers of input column norms in Section~\ref{sec:sample}
+need no longer be bounded. Instead, for a vector of functions
+$A(x)$ let $\mathcal D A(x)$ be the matrix with columns
+$A(x^{(j)})-A(x)$. Taylor expansion at $A(x)$ gives
+\[
+     \|\mathcal D\phi(A)\|
+       \le C\|\mathcal D A\|+C\|\mathcal D A\|^2 .
+\]
+Indeed the remainder is entrywise dominated in absolute value
+by $C(\mathcal D A)\odot(\mathcal D A)$, so its operator
+norm is bounded by the operator norm of this nonnegative
+matrix. Use the tensor product inequality above. Since
+$\|\mathcal D(WX)\|=2\|W\|$, applying the estimate at both
+layers gives pointwise norm bounds $\mathcal P$ for the
+difference matrices of $H_W,J_{W,V}$ throughout the unit
+neighborhoods of grid states.
+
+Consequently every scalar unit projection $g$ of either
+feature vector is sub-Gaussian with parameter $\mathcal P$.
+Indeed $\sum_j |g(x^{(j)})-g(x)|^2\le\mathcal P^2$ and $g$
+has mean zero by oddness. To see the tail bound, tensorize
+the entropy of $e^{t g}$ on the product cube
+\cite{blm}. The one-bit conditional entropy is at most a
+constant times the conditional mean of
+$t^2 e^{tg}|g(x^{(j)})-g(x)|^2$, by the two-point covariance
+bound on entropy and the mean value theorem.
+Thus $\operatorname{Ent}(e^{tg})\le C t^2\mathcal P^2\E e^{tg}$.
+Integrating the corresponding bound on the derivative of
+$t^{-1}\log\E e^{tg}$ gives the assertion for both signs.
+
+In \eqref{eq:scalar}, \eqref{eq:covemp} and \eqref{eq:local}
+replace the explicit powers of $D$ by $\mathcal P$.
+For \eqref{eq:covemp} apply the truncated Bernstein and net
+proof given for $X$ also to $H_*,J_*$. For \eqref{eq:subset}
+use the same subset and net proof as for $X$ after dividing
+the features by their sub-Gaussian parameter. Both arguments
+work since the dimension is at most $d$ and $n\ge d^{1+\eps}$.
+This avoids the fourth-order empirical tensor estimate.
+In \eqref{eq:grademp} and \eqref{eq:hessemp} the bounds on
+single-example gradients and Hessians and their truncations
+still hold up to factors $\mathcal P$ since $m\le d$.
+Take $\delta$ sufficiently small compared to the truncation
+exponents. The argument for \eqref{eq:sidelocal} now applies
+unchanged up to $\mathcal P$ factors. In particular it only
+uses second moments on small subsets for the exceptional
+examples.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:wide}]
+Every error exponent in the comparison is strictly positive
+before the choice of $\delta$, since $m$ and $d/m$ both
+grow as fixed positive powers. The matrix flow and its
+curvature estimate are unchanged. The proof of
+Theorem~\ref{thm:long} therefore applies, choosing $\delta$
+sufficiently small as there. The rate estimates in
+Corollary~\ref{cor:growth} transfer in exactly the same way.
+\end{proof}

@@ -1,0 +1,197 @@
+\subsection{Comparison of population Hessians}\label{sec:hessian}
+
+We give the additional estimates needed for polynomial
+elapsed time. Keep $D=1+R$, now allowing $R$ up to a small
+fixed positive power of $d$. In this subsection we write
+$\mathcal P$ for any $C D^C(\log d)^C$. All exponents here
+are fixed independently of the power chosen for $R$. A
+\emph{controlled error} is bounded by $\mathcal P d^{-c}$ for
+some fixed $c>0$ independent of that power. We can make any
+fixed finite set of such bounds small by choosing $\delta$
+sufficiently small.
+
+The displacement estimate after \eqref{eq:good} still gives
+(D). All spreads in (S) now have bounds $\mathcal P/\sqrt m$,
+by the same rotation argument. The list can include also
+$B^\top v$, $V^0 B^\top v$, $V^0v$ and $(V^0)^\top a$ since
+they transform by one of the two rotations. All conclusions
+of Sections~\ref{sec:masks}--\ref{sec:features} thus hold with
+controlled errors. Indeed each estimate uses only a fixed
+number of sums, products, fixed moments and square roots
+of the bounds on the matrices and vectors. No iteration of
+errors across time is used there.
+
+At a grid state $\theta=\sh(\tau)$, define
+$\mathcal A_\theta=\wt F_\theta-Y$. We need some contractions
+against this specific residual, because second derivatives
+can have both perturbations concentrated on a single neuron.
+
+\begin{lemma}\label{lem:weighted}
+With probability tending to one, at all the grid states, each
+of the following Euclidean norms is a controlled error:
+\[
+ \max_i|\E \mathcal A_\theta r_i\mathcal X|,\qquad
+ \max_j|\E \mathcal A_\theta d_j X|,\qquad
+ \max_{ij}|\E \mathcal A_\theta r_i d_j X|.
+\]
+The symbols $r_i,d_j$ denote the centered derivative masks
+defined in Section~\ref{sec:masks}.
+\end{lemma}
+
+\begin{proof}
+First handle the target $Y$. The terms with $X$ are of the
+form $\E Y X h(Z)$ with $h$ a bounded even function on
+$\R^m$. In each case $\E h(G)=O_{\log}(m^{-1/2})$,
+by \eqref{eq:replace2} for $r_i$, by centering for $d_j$
+and by deleting $H_j$ in $r_i$ for the product. Here
+$G$ is standard Gaussian. Subtract this mean, at a cost
+bounded by its magnitude since $|\E YX|\le1$. For the
+centered function the Gaussian cross covariance at two
+inputs is at most $C|x^\top y/d|^2$ by the Hermite argument
+in Lemma~\ref{lem:res}, since there are no components of
+degree zero or one. Thus, conditionally on $V^0$, the
+expected squared length over $W^0$ is at most
+$C\E_{x,y}|x^\top y|^3/d^2=O(d^{-1/2})$. For the terms
+with $H$, use the odd function $r_i H_j$ and the same
+argument as in Lemma~\ref{lem:res}. Markov and the union
+bound over at most $O(m^2)$ tests suffice. These tests
+involving $Y$ are independent of the time index.
+
+For the other terms, use \eqref{eq:replace}, testing against
+unit linear forms in $X$ or $H$, to work in the model with
+$G=U X'$. In this model
+\[
+       \wt F_\theta
+       =a^\top\zeta_2+v^\top H+
+          c_1(B^\top v-v)^\top G+s\,e^\top X'.
+\]
+In the last term we may project $e^\top X'$ off $G$ at
+a controlled cost by (W). This leaves an independent centered
+normal. Its product with a test linear form has conditional
+mean constant given $G$, so the bounds on the mask means
+suffice.
+
+For either expression involving $d_j$, remove the $j$th
+coordinate of $G$ from the first three terms of this
+display and from $r_i$ if present. Set $G_j=H_j=0$ for
+this deletion. The cost in each fixed moment norm is
+at most $\mathcal P/\sqrt m$. For the linear terms this
+uses the component bounds above, and for $r_i$ it uses (V).
+For $a^\top\zeta_2$, multiply $H_j$ by a scalar in $[0,1]$
+and differentiate. The derivative is $H_j$ times
+\[
+           \sum_i a_i V^0_{ij}
+              \big(\phi'(L_i)-c_2\big)
+\]
+at the interpolated $L_i$. This sum has mean bounded by
+$\mathcal P/\sqrt m$ by \eqref{eq:replace2}, also valid at
+the interpolated column by Lipschitz continuity. Its Lipschitz
+constant in $G$ is at most $\mathcal P/\sqrt m$ by (V)
+and the coefficient norm, as in Lemma~\ref{lem:masks}.
+After deletion, integration against $d_j$ gives zero even
+in the presence of the test linear form, by evenness and
+centering. This handles both assertions with $d_j$.
+
+It remains to test against $r_i$ alone. Denote the unit
+test linear form by $A$. For the terms linear in $G,H$,
+let $B_*$ denote their sum. Use \eqref{eq:replace2}, allowing
+the factor $\mathcal P$ in the error, to compare
+$\E A B_* r_i$ with its Gaussian counterpart. After replacement
+the covariance of $B_*$ with $L_i$ is bounded by
+$\mathcal P/\sqrt m$ by the component bounds on $V^0v$
+and $V^0 B^\top v$. Regression on $L_i$, using also the
+small mean of $r_i$, gives the required estimate.
+
+For the remaining sum over $\zeta_{2,l}=\psi(L_l)$ the term
+$l=i$ costs at most $\mathcal P/\sqrt m$ due to $a_i$.
+We claim uniformly for $l\ne i$ that
+\begin{equation}\label{eq:thirdmask}
+           |\E A\,\psi(L_l) r_i|\lesssim_{\log}1/m .
+\end{equation}
+In the replacement of $(G_j,H_j)$ by matched Gaussian pairs,
+expand through third order, which matches by symmetry.
+The fourth-order remainder summed over columns is
+$O_{\log}(1/m)$. Indeed writing $b_j$ for the norm of the
+two coefficients of column $j$ in $A$ and $t_j$ for the
+norm of that column of the two rows defining $L_i,L_l$,
+the sum costs at most $C\sum_j(t_j^4+b_j t_j^3)$ by the
+same Taylor argument as \eqref{eq:replace2}. This has
+the asserted order by (V) and Cauchy--Schwarz.
+In the Gaussian comparison, integrate $A$ by parts.
+The two resulting expectations, apart from bounded covariance
+factors, are
+\[
+       \E \psi'(L_l) r_i,\qquad
+       \E\psi(L_l)\phi''(L_i).
+\]
+Their magnitudes are $O_{\log}(1/m)$. Expand in the
+covariance at zero. For the even pair each mean is
+$O_{\log}(m^{-1/2})$ and the first derivative vanishes.
+For the odd pair the zeroth order vanishes, and the
+first derivative contains $\E\psi'(L_l)=O_{\log}(m^{-1/2})$.
+The second-order remainders are bounded by the covariance
+squared. This proves \eqref{eq:thirdmask}. Summing with
+$\sum_l|a_l|\le\sqrt m|a|$ completes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:curv}
+At the grid states, the Hessian of $L$ differs in operator norm
+from the Hessian of half of \eqref{eq:idealrisk} by a controlled
+error. Consequently, with $r,w_+$ from Section~\ref{sec:longflow},
+\[
+ \nabla^2 L(\sh(\tau))\succeq
+    -\big(C(|r|^2+|w_+|^2)+\mathcal P d^{-c}\big)I.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix a parameter direction $\Delta$ of length at most one.
+The square of the first derivative can be replaced by its
+counterpart for $\wt F$ in expectation by \eqref{eq:back}.
+For the residual times the second derivative write
+$t_1=\Delta W X$, $t_2=\Delta V H_W+V M_1 t_1$, with
+$M_i$ the actual masks. Differentiation gives
+\begin{align*}
+ \D^2 F_\theta[\Delta,\Delta]
+    ={}&2\Delta a^\top M_2 t_2+2a^\top M_2\Delta V M_1 t_1\\
+      &+a^\top\big(\phi''(VH_W)\odot t_2^{\odot 2}\big)\\
+      &+(V^\top M_2 a)^\top
+                 \big(\phi''(WX)\odot t_1^{\odot 2}\big),
+\end{align*}
+where powers and $\odot$ denote componentwise operations.
+Both $|t_i|$ have fixed moment norms bounded by $\mathcal P$
+by \eqref{eq:scalar}. Thus we may replace the residual by
+$\mathcal A_\theta$ by \eqref{eq:back}. The last two lines
+contribute controlled errors. This uses the component bound
+on $a$ and the analogous estimate in fourth moment on the
+maximum component of $V^\top M_2 a$. For the latter replace
+$M_2$ by $c_2 I+D_2$ as in the proof of \eqref{eq:back}.
+The constant part gives $v$. Each component of $V^\top D_2 a$
+has fourth moment norm at most $\mathcal P/\sqrt m$ by the
+Gaussian Lipschitz bound for $A_j$ in Lemma~\ref{lem:masks}
+and \eqref{eq:replace}. Taking the maximum costs $m^{1/4}$.
+
+In the first line replace $M_i$ by $c_i I+D_i$ and $H_W$
+by $\wt H_W$ at controlled cost, just as in
+Proposition~\ref{prop:features}. Every single centered mask
+in the result gives a controlled error against $\mathcal A_\theta$
+by Lemma~\ref{lem:weighted}: the vector on its left has length
+at most $\mathcal P$ and the matrix acting on $\mathcal X$
+on its right has Frobenius norm at most $\mathcal P$.
+Sum by Cauchy--Schwarz. For the mixed term
+$\Delta a^\top D_2 V D_1 t_1$ use \eqref{eq:double}.
+For $a^\top D_2\Delta V D_1 t_1$ use instead the last bound
+in Lemma~\ref{lem:weighted}, since
+\[
+     \sum_{ij}|a_i|\,|\Delta V_{ij}|\,|\Delta W_{j,:}|
+                \le |a|\,\|\Delta V\|_\Fr\|\Delta W\|_\Fr .
+\]
+This leaves exactly the second derivative of \eqref{eq:proxy}.
+As in Corollary~\ref{cor:grad}, its loss can be replaced
+through two derivatives by half of \eqref{eq:idealrisk} using
+Lemma~\ref{lem:res}. The Hessian formula at the start of
+Section~\ref{sec:longflow} applies to this latter expression
+with $U=W$ and $\mu e_*=u$. By (W), the length of $r$ squared
+and the vector $w_+$ change only by controlled errors under
+this substitution at $\wh W$. The stated lower bound follows.
+\end{proof}
