@@ -1,0 +1,240 @@
+\section{What the first two steps produce}\label{sec:rows}
+
+We first calculate with a Gaussian vector $\xi\sim\N(0,I_m)$
+independent of $(x,Y)$ in place of the initial projections
+of the irrelevant bits. In this section the vector
+$b=b^0$ uses the initial biases.
+Write $Z$ for an independent standard normal and define
+\begin{align*}
+ H(t,v)&=\E\phi(t+vZ),&
+ P(t,v)&=\E\phi'(t+vZ),&
+ J(t,v)&=\E[\phi(t+vZ)\phi'(t+vZ)].
+\end{align*}
+Thus $H_t=P$, $P_t=-2J$ and $\E\phi(t+vZ)^2=1-P(t,v)$.
+Use $H_b,P_b,P'_b$ as abbreviations for $H(b,1),P(b,1)$
+and $P_t(b,1)$ when $b$ is scalar.
+For a standard normal scalar $b$ set
+\begin{equation}\label{eq:initialK}
+ A=\E(1-P_b),\qquad C=\E H_b^2,\qquad
+ k_0=K_C(A,A,C),\quad d_0=2K_B(A,A,C),\quad
+ k_2=K_{CC}(A,A,C).
+\end{equation}
+We have $k_0>0$ and $k_2>0$. In the latter expectation of
+$\phi''(G)\phi''(G')$, condition on the common Gaussian
+component of variance $1+C$. The conditional mean of $\phi''$
+is nonzero for a positive shift, since $\phi''$ is odd and
+negative on the positive half-line.
+
+\subsection{The random coefficients of the first step}
+
+At $h^0=\phi(b+\xi)$ define
+\begin{equation}\label{eq:coupling}
+ \rho_i=\E_\xi[\phi'(b_i+\xi_i) D_iG_m(h^0)],\qquad
+ B_{il}=\E_\xi[\xi_l\phi'(b_i+\xi_i) D_iG_m(h^0)].
+\end{equation}
+Let $e_i$ be the $i$th coordinate vector in $\R^m$ and put
+\[
+ V_i=e_i+\beta\mu B_{i,\cdot}.
+\]
+The Gaussian version of the first hidden preactivation
+after the first step, ignoring the small initial prediction,
+is exactly
+\[
+           b_i+\beta\rho_i S+V_i\cdot\xi .
+\]
+This follows by putting $\ff_0=G_m/L$ in~\eqref{eq:lower}
+and taking expectations against $(z,\xi)$.
+We need to track the row length of $V_i$, including its
+off-diagonal contribution.
+
+\begin{lemma}\label{lem:rows}
+On an extension of the probability space there are IID
+pairs $(b_i,u_i)$ with $u_i\sim\N(0,k_0)$ independent of $b_i$,
+using the original biases, for which the following quantities
+are polynomially small:
+\begin{align*}
+ &\frac1m\sum_i\left[(\rho_i-P_{b_i}u_i)^2+
+              (B_{ii}-P'_{b_i}u_i)^2+
+              \left|\sum_{l\ne i} B_{il}^2-
+                     k_2P_{b_i}^2\,\E P_b^2\right|\right],\\
+ &\frac1{m^2}\sum_{i\ne j}\left|\ip{V_i}{V_j}\right|.
+\end{align*}
+The coupling can be made independently of the initial input
+weights and sample. All $\rho_i,B_{ii}$ are $O(\log m)$
+in absolute value.
+\end{lemma}
+
+\begin{proof}
+Conditional on $b,\theta^0$ the array $(\rho,B)$ is centered
+Gaussian. Its covariance entries differ by at most $m^{-10}$
+from the corresponding averages over $\theta^0$, with high
+probability. Each entry is an average over $M$ IID rows of
+bounded second moment, since the $\xi_l$ factors in the
+integrals have bounded first absolute moment and $D_iG_m$
+has summands proportional to $U_{ji}^0/\sqrt M$.
+Use Chebyshev and a union bound.
+
+For these averaged covariances start with the identity
+\begin{align}
+ \E[D_iG_m(h)D_jG_m(h')]={}&
+  \ind_{i=j} K_C+
+  \frac1m\big[4K_{AB}h_i h'_j+2K_{AC}h_i h_j \nonumber\\
+ &\hspace{36mm}+2K_{BC}h'_i h'_j+K_{CC}h'_i h_j\big].
+                                                    \label{eq:covariance}
+\end{align}
+Indeed $\E[G_m(h)G_m(h')]=\K(h,h')/m$. Use independent
+noises $\xi,\xi'$ at $h^0,(h^0)'$ in~\eqref{eq:covariance},
+with the multipliers from~\eqref{eq:coupling}. The kernel
+arguments differ from $(A,A,C)$ in conditional RMS by
+$O(m^{-1/4})$ with high probability over $b$, by independence
+across coordinates and concentration of the bias averages.
+The covariance block for $(\rho_i,B_{ii})$ is therefore
+\[
+ k_0 (P_{b_i},P'_{b_i})^\top(P_{b_i},P'_{b_i})+O(m^{-1/4})
+\]
+entrywise, using $\E Z\phi'(b_i+Z)=P'_{b_i}$.
+Blocks between distinct rows are $O(1/m)$.
+
+Here is one way to couple these Gaussian vectors.
+Their covariance matrix and the displayed block-diagonal
+approximation differ in Frobenius norm by $O(m^{1/4})$.
+If $A_1,A_2$ are positive semidefinite matrices of size $r$,
+\[
+ \|\sqrt{A_1}-\sqrt{A_2}\|_{\rm F}^2
+      \le\sqrt r\|A_1-A_2\|_{\rm F}.
+\]
+Expand the norms in the two eigenbases, using
+$(\sqrt a-\sqrt b)^2\le |a-b|$ and Cauchy--Schwarz
+with weights given by squared eigenvector overlaps.
+Applying the two square roots to a common standard Gaussian
+and retaining the conditional law of the rest of the array
+gives the first two mean-square estimates by Markov's
+inequality. The bounds on the maxima follow from Gaussian
+tails.
+
+For $l\ne i$ the variance of $B_{il}$ is
+\[
+     \frac1m k_2 P_{b_i}^2 P_{b_l}^2+O(m^{-5/4}).
+\]
+In the term $K_C$ of~\eqref{eq:covariance}, integrate
+the two noise factors by parts. The mixed derivative of the
+overlap argument contributes
+$\phi'(b_l+\xi_l)\phi'(b_l+\xi'_l)/m$.
+Every product of derivatives of two arguments costs
+$O(m^{-2})$. The explicit factor $1/m$ in the other
+terms, together with differentiation away from $i$, gives
+errors $O(m^{-2})$ or smaller. The same calculation gives
+$\Cov(B_{il},B_{ir})=O(m^{-2})$ for $l\ne r$ both different
+from $i$, and $\Cov(B_{il},B_{jl})=O(m^{-2})$ for pairwise
+distinct $i,j,l$. All bounds apply conditionally on
+$b,\theta^0$ up to the $m^{-10}$ errors.
+
+The off-diagonal part of any row thus has covariance of
+operator norm $O(1/m)$ and bounded trace. Its squared norm
+has variance $O(1/m)$ by the Gaussian fourth moment formula.
+This proves the row-length assertion after averaging.
+For two different rows, keep only the columns outside
+their two indices. Their inner product has mean $O(1/m)$
+and variance $O(1/m)$ by the same formula. Indeed the
+cross covariance has operator norm $O(1/m)$ by
+Cauchy--Schwarz, hence squared Frobenius norm $O(1/m)$.
+The two excluded columns contribute $O(m^{-1/2})$ in
+mean absolute value, also after adding the identity.
+Averaging and using Markov proves the last estimate.
+\end{proof}
+
+\subsection{A scalar formula for the second step}
+
+In the rest of this section take an independent pair
+$b\sim\N(0,1)$ and $u\sim\N(0,k_0)$. Use the following
+functions of this pair:
+\begin{align}
+ t_s&=b+\beta P_b u s,\qquad
+ v=\left[(1+\beta\mu P'_b u)^2+
+             \beta^2\mu^2 k_2 P_b^2\,\E P_b^2\right]^{1/2},
+                                                     \label{eq:tv}\\
+ B_s&=\E[1-P(t_s,v)],\qquad C_s=\E[H_b H(t_s,v)],\nonumber\\
+ g_s&=\beta\mu K(A,B_s,C_s),\qquad
+ k_s=K_C(A,B_s,C_s),\qquad d_s=2K_B(A,B_s,C_s).\nonumber
+\end{align}
+In~\eqref{eq:tv} the expectations integrate their own copy
+of the indicated random variables. Set
+\begin{align}
+ w_s&= k_s H_b P(t_s,v)+d_s J(t_s,v),\nonumber\\
+ w_s'&=v\{k_s H_b P_t(t_s,v)+d_s J_t(t_s,v)\},\nonumber\\
+ q(x)&=\sum_{s\in\Sa} w_s\,z^\top(\vvec_s-g_s\uvec_s),\qquad
+ \nn=\E_x[(Y-g_S)w'_S].                            \label{eq:q}
+\end{align}
+Here $w_s'$ denotes a first Gaussian moment and the explicit
+formula defines it. In particular $\nn$ does not depend
+on the test input $x$.
+
+Use these scalar formulas on $(b_i,u_i)$, adding a row
+index as needed. Put $e'_i=V_i/\|V_i\|$, with any fixed unit
+vector if a row vanishes, and $\zeta_i=e'_i\cdot\xi$.
+Consider $h^1_i=\phi(b_i+\beta\rho_i S+V_i\cdot\xi)$.
+These superscripts on $h^0,h^1$ indicate Gaussian
+reference features. For a supplied state $h$ let
+\[
+             f_1(h)=\beta\mu\,\E_{\xi'}\K(h^0(\xi'),h).
+\]
+
+\begin{lemma}\label{lem:second}
+In joint RMS over $x,\xi$,
+$f_1(h^1)-g_S$ is polynomially small.
+The following two arrays of row vectors differ by a
+polynomially small amount in RMS over rows, using Euclidean
+norm within rows:
+\begin{align}
+ &\beta\,\E_{x,\xi}\big[(Y-f_1(h^1))
+   \phi'(b_i+\beta\rho_i S+V_i\cdot\xi)
+          D_i f_1(h^1)(z,\xi)\big],\nonumber\\
+ &\beta^2\mu\left(\sum_{s\in\Sa} w_{i,s}(\vvec_s-g_s\uvec_s),
+                              \nn_i e'_i\right).
+                                                  \label{eq:ideal}
+\end{align}
+In the first line $(z,\xi)$ multiplies the scalar preceding it.
+The second line acts on $(z,\xi)$ to give
+$\beta^2\mu(q_i(x)+\nn_i\zeta_i)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:rows}, $\rho_i$ and $\|V_i\|$ may be
+replaced in row RMS by $P_{b_i}u_i$ and $v_i$, using
+$(\sqrt a-\sqrt b)^2\le|a-b|$. Also
+$m^{-2}\sum_{i\ne j}|\ip{e'_i}{e'_j}|$ is polynomially small
+when $\beta\le m^{-\delta}$ with any fixed $\delta>0$,
+since with high probability $v_i\ge1/2$ for every row.
+We henceforth use this range. In fact the same conclusion
+follows uniformly on $0<\beta\le1$ by the second term
+of $v_i^2$ when $\mu\ne0$ and $\beta$ is larger, using
+$|b_i|,|u_i|\le C\sqrt{\log m}$ and
+$P_b\ge c\exp(-2|b|)$.
+
+For real standard Gaussian variables of correlation
+$\gamma$, the covariance of two bounded functions of them
+is bounded by $|\gamma|$ times the product of their standard
+deviations, by expanding in orthonormal Hermite polynomials.
+Consequently, in $\K(h^0(\xi'),h^1(x,\xi))$ the three
+arguments of $K$ concentrate in RMS around $(A,B_S,C_S)$
+to polynomially small error. Indeed, conditional variance
+of each row average is polynomially small by the preceding
+correlation bound, conditioning also on the independent
+copy as needed. For the overlap one can first average its
+$h^0$ factors, whose noises are independent across rows.
+The means converge by the row replacements and ordinary
+concentration for IID pairs. This works for each of the
+finitely many scores and proves the assertion about $f_1$.
+
+By~\eqref{eq:D}, after averaging the independent copy the
+scaled derivative can likewise be replaced by
+$\beta\mu(k_SH_{b_i}+d_S h^1_i)$ in joint row and input
+RMS. All factors here are bounded. Projection of a scalar
+onto the coordinates $(z,\xi)$ contracts $\LL$ into
+Euclidean norm by orthonormality. Thus in the product being
+projected one may also replace the preactivation by
+$t_{i,S}+v_i\zeta_i$. The constant noise moment of
+$\phi'(t_s+vZ)(k_sH_b+d_s\phi(t_s+vZ))$ is $w_s$.
+Its first Gaussian moment is $w_s'$ by integration by
+parts. This gives~\eqref{eq:ideal}.
+\end{proof}

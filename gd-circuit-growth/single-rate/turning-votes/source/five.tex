@@ -1,0 +1,112 @@
+\section{How the network learns a unanimous override}
+\label{sec:five}
+
+Return to~\eqref{eq:five}. Symmetry gives
+$\beta=(u,v,v,v,v)$ with initial ratio $u/v=7$.
+Condition on $X_0=1$ by oddness. If $j$ of the four
+other voters are positive, define
+\[
+  \pi_j=2^{-4}\binom4j,\qquad
+  f_0=-1,\quad f_j=1\ (1\le j\le4),\qquad
+                         z_j=u+(2j-4)v .
+\]
+Then $H(y,\beta)=\sum_j \pi_j f_j\Psi(y z_j)$.
+For $g>0$ the integrands of $16u'$ and $16v'$ after
+factoring out $A_gY_g$ are respectively
+\begin{align}
+    &-K_0+4K_1+6K_2+4K_3+K_4,\nonumber\\
+    &K_0-2K_1+2K_3+K_4,\qquad K_j=\kappa(Y_g z_j).
+                                                \label{eq:vprime}
+\end{align}
+On the face $u=3v$ the derivative of $u-3v$ is positive,
+since $K_0=K_1$ and the corresponding expression is
+$6K_1+6K_2-2K_3-2K_4>0$. The weight $v$ stays positive
+by the inward derivative at zero. Thus $u\ge3v$,
+including for limiting solutions by~\eqref{eq:germ}.
+We have $|z_0|\le z_1$, $z_1\ge p/\sqrt{13}$, so
+\begin{equation}\label{eq:fivepositive}
+     H(y,\beta)\ge (3/16)\,\Psi(yp/\sqrt{13})\quad (y\ge0).
+\end{equation}
+This supplies the remaining input to Lemma~\ref{lem:growth}.
+
+\paragraph{The ordinary voters retain positive weight.}
+There is a fixed $D>4$ such that $v'>0$ whenever $u/v\ge D$.
+Indeed if $u/v\to\infty$, the second expression
+of~\eqref{eq:vprime}, divided by $K_0$, is bounded
+below uniformly over $Y_g>0$. If $Y_g(u-4v)$ stays
+bounded, all ratios tend to one by continuity, giving
+limit two. Otherwise pass to a subsequence where it
+tends to infinity and $e^{-4\mu_2 Y_g v}\to r\in[0,1]$.
+By~\eqref{eq:tails}, $K_j/K_0\to r^j$, giving limit
+$1-2r+2r^3+r^4$. This polynomial is at least $5/16$
+on $[0,1]$, with minimum at $1/2$. The subsequence
+argument proves the assertion. As $p\to\infty$,
+it follows that $v$ is bounded below by some positive
+constant at large times. Indeed for any sufficiently
+large starting time, $v$ cannot decrease below both
+its starting value and one once $p>\sqrt{D^2+4}$
+throughout.
+
+\paragraph{Growth forces a change of direction.}
+For a sufficiently small fixed $\delta>0$, there are
+arbitrarily large times with
+\begin{equation}\label{eq:goodfive}
+                    3\le u/v<4-\delta .
+\end{equation}
+This is the key point. Without this rotation the
+prediction based on the amplified bit correlations
+could follow $X_0$ permanently.
+
+To prove~\eqref{eq:goodfive} write
+\[
+      D_*=\E_g A_g Y_g\sum_j\pi_j K_j .
+\]
+The separator $a=(3,1,1,1,1)$ has absolute margin at
+least one everywhere, hence $U'\ge D_*$ in
+\eqref{eq:separator}. Suppose instead that eventually
+$u/v\ge4-\delta$ with $0<\delta<1/2$.
+The nearest margin in absolute value is $|z_0|$ and
+$z_1-|z_0|\ge v$, with $v$ bounded below.
+Thus for $y\ge K$ large, by~\eqref{eq:tails},
+\[
+ \partial_y H(y,\beta)
+   =\sum_j\pi_j f_j z_j \kappa(y z_j)
+   \le p(\delta+C e^{-cK})\sum_j\pi_j \kappa(y z_j) .
+\]
+Here $f_0 z_0=4v-u\le\delta v$ and $z_j\le C p$.
+Define $p_K^2=\E_g (|Y_g|-K)_+^2$.
+Since $p-p_K\le K$ and $p\to\infty$, for large times
+\[
+         p_K'\le (p/p_K)(\delta+C e^{-c K})D_*
+                          \le 2(\delta+C e^{-c K})U'.
+\]
+This follows by differentiating, using the scalar equation
+for $Y_g$ and symmetry. Choose $\delta$ small, then $K$
+large so that $2(\delta+C e^{-cK})\|a\|<1/2$.
+Integration and $U\le\|a\|p$ give $p_K\le C+p/2$,
+contradicting $p-p_K\le K$. This proves~\eqref{eq:goodfive}.
+
+\paragraph{Activations on the corrected vote.}
+Take a sequence of times $s_j\to\infty$ as in
+\eqref{eq:goodfive}. Then all signed margins
+$f_i z_i/p$ are bounded below by a constant $\delta_1>0$.
+The direction $\theta=\beta/p$ has derivative of norm
+at most $Cs$ at large times, since
+$\|\beta'\|\le C M p$ and $M=O(s)$.
+The same bound holds for $|(\log p)'|$.
+Thus on $[s_j-\kappa/s_j,s_j]$ for a small fixed
+$\kappa>0$ the margins are at least $\delta_1/2$
+and $p$ stays between $p(s_j)/2$ and $2p(s_j)$.
+
+Fix a compact interval $I\subset(0,\infty)$ of $g$ and
+any finite $K>0$. On that time interval $Y_g'>0$.
+If $Y_g(s_j)p(s_j)\le K$ for some $g\in I$, then
+$Y_g p\le2K$ throughout the interval. All masks $K_i$
+are then bounded below by a positive constant, so
+$Y_g'\ge c_{K,I} s_j p(s_j)$ by~\eqref{eq:growth}.
+Integration contradicts the upper bound at $s_j$ since
+$p(s_j)\to\infty$. Thus $Y_g(s_j)p(s_j)\to\infty$
+uniformly on $I$. This proves
+$H_g\to\sign(g)$ in $L^2(g)$ along the chosen times.
+The last argument of Section~\ref{sec:heavy} now gives
+\eqref{eq:goal}, again uniformly as $\epsilon\downarrow0$.

@@ -1,0 +1,61 @@
+\subsection{Conditioning on the shared Gaussian}
+
+To finish Proposition~\ref{prop:gatesign}, let $M_x$ be the
+explicit part of \eqref{eq:gres} before the error $\mathcal E(x)$.
+Fix $Z=z$ and put $\gamma_z=\sqrt{a/b}\,z$.
+The centered random part of $M_x$ is a sum of independent
+terms over triples, with total standard deviation
+\[
+ \sigma_z=|q| b^2\sqrt{3(1+\gamma_z^2)}.
+\]
+In fact the variables $\xi_{j(i)}\xi_{k(i)}+\gamma_z\xi_i$
+are pairwise orthogonal with second moment $1+\gamma_z^2$.
+Thus at two inputs $x,y$ the centered scores have correlation
+$\rho=(3r)^{-1}\sum_{i\in I}x_i y_i$.
+
+After division by $\sigma_z$ each triple's contribution has
+third absolute moment at most $C r^{-3/2}$ uniformly in $z$
+and the input. The same holds for the joint two-dimensional
+contribution in Euclidean norm. For $|\rho|\le1/3$, the
+two-dimensional covariance matrix after standardization has
+smallest eigenvalue at least $2/3$. Whitening thus preserves
+the third-moment bound up to a constant. The convex-set
+Berry--Esseen bound for independent vectors in fixed dimension
+\cite{bentkus} gives error at most $C r^{-1/2}$ for half-lines,
+intervals and quadrants, in comparison to the Gaussian with
+the same means and covariance. The one-dimensional estimate
+holds for every $x$.
+
+The sign expectation of a Gaussian with mean $m_0a\,U(x)$
+and standard deviation $\sigma_z$ is exactly $H_z(U(x))$.
+Since $\inf_z\sigma_z>0$,
+\begin{equation}\label{eq:gproxy}
+ \Pp_G(|M_x|\le s)\le C(s+r^{-1/2}),\qquad
+ |\E_G\sgn M_x-\E_Z H_Z(U(x))|\le C r^{-1/2}.
+\end{equation}
+For two inputs the comparison Gaussian has correlation $\rho$
+conditional on $Z$. Removing this correlation costs $O(|\rho|)$
+in total variation when $|\rho|\le1/3$. Indeed the derivative
+in correlation of the standard bivariate normal density is a
+quadratic polynomial times that density with uniformly bounded
+coefficients there. Consequently
+\[
+ \left|\E_G\sgn M_x\sgn M_y-\E_Z H_Z(U(x))H_Z(U(y))\right|
+       \le C(r^{-1/2}+|\rho|).
+\]
+For $|\rho|>1/3$ this holds trivially by boundedness.
+
+Set $\delta(x)=\big(\E_G |\mathcal E(x)|^2\big)^{1/3}$.
+By \eqref{eq:gres}, $\|\delta(X)\|_3=O(r^{-1/6})$.
+For each $x$,
+\[
+ \Pp_G(S(x)\ne\sgn M_x)
+ \le \Pp_G(|M_x|\le\delta(x))+\Pp_G(|\mathcal E(x)|>\delta(x))
+ \le C(\delta(x)+r^{-1/2})
+\]
+by \eqref{eq:gproxy} and Markov's inequality, with the second
+probability zero if $\delta(x)=0$. Apply this once or twice
+and use $\|\rho(X,Y)\|_3=O(r^{-1/2})$ to obtain
+\eqref{eq:gsign1}--\eqref{eq:gsign2}. The same argument with
+the interval enlarged to radius $s/\mu+\delta(x)$ gives
+\eqref{eq:gsmall}, completing the proof.

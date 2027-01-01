@@ -1,0 +1,153 @@
+\section{The surviving random function}\label{sec:noise}
+
+Take $\rho=\theta=0$ throughout. Conditional on the hidden
+initialization let $C_0$ be the covariance of $F_0$ as a
+kernel on the cube. We may work with
+$\sup_{x,x'}|C_0(x,x')-Q(x,x')|\le d^{-D}$ for an arbitrarily
+large fixed $D$, by increasing the polynomial width threshold
+in Lemma~\ref{lem:network}. In particular the operator norm
+error in population $L^2$ is at most $d^{-D}$.
+
+\subsection{A squared error floor on every sample size}
+
+Take any fixed odd $j>A+2$.
+The conditional mean squared norm of $P_j F_0$ equals
+\[
+             \tr(P_j C_0 P_j)=w_j+O\left(\binom dj d^{-D}\right).
+\]
+For $D>j+1$ this is bounded below away from zero by
+Lemma~\ref{lem:spectrum}. Its covariance operator norm is
+$O(d^{-j})$. Thus $\|P_j F_0\|_2^2$ concentrates about its
+conditional mean, since a centered Gaussian vector of covariance
+$C$ has squared norm variance $2\tr(C^2)$. The inner product
+with $P_j f$ tends to zero in probability as well.
+Meanwhile~\eqref{eq:norm} gives
+\[
+      \max_{t\le T}\|P_j V_t(f-F_0)\|_2^2
+                 \le\lambda_j\alpha T\|f-F_0\|_n^2=\opp(1).
+\]
+The sample RMS is tight by the conditional second moment.
+Lemma~\ref{lem:network} now proves the first assertion of
+Theorem~\ref{thm:noise}.
+
+\subsection{Formulas for large samples and between sample thresholds}
+
+For Theorem~\ref{thm:path} set $S_t=R_t(I-P_0)$, with
+$P_0$ projection onto constants. The conditional covariance
+of $S_t F_0$ has operator norm at most $C/d$, by
+Lemma~\ref{lem:spectrum} on nonconstant modes and $\|S_t\|_{\op}\le1$
+on $L^2$. Its diagonal entries are $v_t+o(1)$ uniformly in
+the input and time. For $C_0=Q$ this is exact by the Walsh
+expansion. Replacing $Q$ by $C_0$ costs at most
+$d^{-D}\|S_t\|_{\infty\to\infty}^2$, which is negligible for
+large $D$. Indeed for fixed cutoff $k$ use
+$\|P_j\|_{\infty\to\infty}\le\sqrt{\binom dj}$ for $j\le k$,
+and for $k=d$ use the population bound
+$\|R_t\|_{\infty\to\infty}\le1+\alpha t K(1)$ obtained by
+summing updates with nonincreasing RMS.
+The same odd $j>A+2$ shows $v_t\ge c>0$ throughout,
+since $b_{t,j}=1-o(1)$ uniformly.
+
+We use Gaussian concentration in $L^2$ on the finite cube.
+A functional of Lipschitz constant $C_1$ applied to a Gaussian
+of covariance operator norm at most $C/d$ differs from its
+mean by $u>0$ with probability at most
+$2\exp(-cdu^2/C_1^2)$, by the standard Gaussian concentration
+inequality after composing with the covariance square root.
+Apply this to the norm of $S_t(F_0-f)$ and take a union
+over $t\le T$. The variance of each norm is $O(1/d)$ and
+the expected squared norm equals
+$v_t+\|S_t f\|_2^2+o(1)$. Adding back the constant component
+and using~\eqref{eq:path} proves~\eqref{eq:mse}.
+
+For signs, first replace $Z_0$ in the predictor by a deterministic
+$z$ and smooth the error indicator by upper and lower linear
+ramps within distance $2\epsilon$ of the decision boundary.
+Their test averages are $O(1/\epsilon)$-Lipschitz in $S_t F_0$.
+For fixed $\epsilon>0$ concentration holds uniformly over all
+$t\le T$ and a grid of mesh $1/d$ on $[-d,d]$, and hence
+over that entire interval. At every point the Gaussian
+variance $v_t+o(1)$ is bounded below, so smoothing and a shift
+of the boundary by $\epsilon$ change the expected answers by
+$O(\epsilon)+o(1)$. The Gaussian integral gives the expression
+in~\eqref{eq:sign} with $z$ in place of $Z_0$. We may now take
+$z=Z_0$, which is tight, without assuming independence.
+The perturbation in~\eqref{eq:path} changes the sign outside
+the boundary band on at most $\opp(1)/\epsilon^2$ of the inputs.
+Letting $\epsilon\downarrow0$ proves~\eqref{eq:sign}.
+
+For $n\ge d^{B'}$ the formula also gives the sign lower bound
+of Theorem~\ref{thm:noise}. Indeed on $|Z_0|\le M$ the deterministic
+part inside the formula has RMS at most $1+M$ uniformly in
+$t$, and so is bounded by $2(1+M)$ on at least three quarters
+of the cube. Choose $M$ large at the desired confidence level.
+
+\subsection{Signs at arbitrary polynomial sample sizes}
+
+It remains to handle $n\le d^{B'}$, including sizes near
+a sample threshold. Condition on the hidden arrays, the sample
+inputs, the values of $F_0$ at those inputs and $Z_0$. The
+function $F_0$ is then the sum of a known mean $M_0$ and
+a centered Gaussian $W$ of conditional covariance $C'$.
+Gaussian regression, including the case of redundant observations,
+gives
+\[
+   0\le C'\le C_0,\quad \operatorname{rank}(C_0-C')\le n+1,\quad
+         C'\ind=0 .
+\]
+These facts also follow by projecting the independent readout
+Gaussians onto the span of the observed linear forms.
+Thus $\|C'\|_{\op}\le C/d$. Also $\tr C'\ge c>0$.
+To see this take a fixed odd $j>B'+2$ and raise $D$ accordingly.
+The loss of trace in degree $j$ is at most
+$(n+1)\|P_j C_0 P_j\|_{\op}=o(1)$, while its original trace
+is bounded below. As all diagonal entries are bounded above
+by a constant, there is a fixed $\eta>0$ such that
+\begin{equation}\label{eq:diag}
+                \pr_x\{C'(x,x)\ge\eta\}\ge\eta .
+\end{equation}
+
+The conditional means of the predictors in~\eqref{eq:emp}
+are $M_0+g_t$, where $g_t=V_t(f-F_0)$ is known under this
+conditioning. To lower bound a sign error using~\eqref{eq:diag},
+we need a fixed bound for these means on most inputs.
+The norm $\|M_0\|_2$ is tight by conditional Jensen. By
+Lemma~\ref{lem:gram},~\eqref{eq:norm} and the bounded
+sample second moment in expectation, for any desired
+confidence there is $R<\infty$ such that with that confidence
+\[
+      \|M_0\|_2\le R,\quad
+      \sup_t\|g_t\|_\HH\le R\sqrt n,\qquad
+      \sup_t\|g_t\|_n\le R .
+\]
+The last inequality uses the training multiplier
+$1-(1-\alpha s/n)^t\in[0,1]$. A short uniform tail bound
+now suffices. For $B>0$ put
+$\psi_B(u)=\min(1,(|u|/B-1)_+)$.
+Symmetrization and the Rademacher contraction inequality give
+\[
+  \E\sup_{\|g\|_\HH\le R\sqrt n}
+    \left|\E_x\psi_B(g(x))-\frac1n\sum_i\psi_B(g(X_i))\right|
+    \le \frac{C R\sqrt n}{nB}
+               \E\left\|\sum_i\varepsilon_i K_{X_i}\right\|_\HH
+    \le C'R/B ,
+\]
+with independent fair signs $\varepsilon_i$. The empirical
+mean for $g_t$ is at most $R^2/B^2$. Hence by Markov's
+inequality, choosing $R$ and then $B$ large, with probability
+at least $1-\delta$ the conditional mean has absolute value
+at most $3B$ outside a set of measure $\eta/2$ for each $t$.
+All events used for this bound are known under the conditioning.
+
+Consequently, for each $t$ on this event there is measure
+at least $\eta/2$ where both the variance is at least $\eta$
+and the mean is bounded by $3B$. There the conditional chance
+that $f(x)U_t(x)\le-2$ is at least
+$\Phi(-(3B+2)/\sqrt\eta)>0$. Average the linear ramp equal
+to one below $-2$ and zero above $-1$ over the cube. Gaussian
+concentration as above applies to $W$ and makes this average
+bounded below by a fixed positive constant simultaneously
+for all $t\le T$, with conditional probability tending to one.
+The sup norm comparison in Lemma~\ref{lem:network} transfers
+these strictly wrong signs to the trained network. This
+finishes the proof of Theorem~\ref{thm:noise}.

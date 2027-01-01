@@ -1,0 +1,198 @@
+\section{Changing the block counts}
+\label{sec:increments}
+
+For the converse, suppose first that $s<r$ and choose
+a nonzero integer vector $v\in S_0^\perp$. If $s'<r$
+we can take $v\in S^\perp$. The lattice directions exist
+by rationality in~\eqref{eq:span}. Write $j$ for the
+vector of counts of positive signs in each block, with
+$z(j)=(2j-n\mathbf 1)/\sqrt n$. A draw at counts $j$
+is uniform conditionally on those counts, with independent
+unused signs. We work uniformly over counts for which
+$z(j)$ lies in a fixed compact set. Constants below
+may depend on the compact set, $v$ and the fixed
+order $k$ of the differences.
+
+Set $h=\lfloor\sqrt n\rfloor$. Starting at $x$ drawn
+at counts $j$, choose $k$ disjoint sets of flips.
+In each set, in block $i$, include $h|v_i|$ eligible
+bits. If $v_i>0$ choose negative signs to flip, and if
+$v_i<0$ choose positive signs to flip. The disjoint
+choices are uniform and independent between blocks.
+There are enough eligible bits for all large $n$.
+Let $x_A$ be obtained by flipping the sets indexed by
+$A\subseteq[k]$. Each $x_A$ is uniform at counts
+$j+|A|hv$ by permutation symmetry. All the resulting
+normalized sums stay in a fixed compact set.
+
+For a function on the resulting $2^k$ vertices write
+$\Delta_B$ for the mixed difference in the indices
+$B\subseteq[k]$, with the other indices fixed arbitrarily.
+Thus $\Delta_{[k]}f=\sum_A(-1)^{k-|A|}f(x_A)$.
+We use the following moment estimates. They hold for
+all fixed $q$ including arbitrarily large orders,
+without any loss in the dimension exponent from the
+conditioning on counts.
+
+\begin{lemma}\label{lem:orbit}
+For $t=|B|$,
+\begin{align}
+   \|\Delta_B R\|_{\DD}
+       &=
+       \begin{cases}
+          O_q(d^{-1/2}),&0\le t\le2,\\
+          O_q(d^{1-t/2}),&t\ge3,
+       \end{cases}                                     \label{eq:resdiff}\\
+   \|b^\top x\|_{\DD}&=O_q(1),\qquad
+   \|\Delta_{\{i\}}(b^\top x)\|_{\DD}=O_q(d^{-1/4}).
+                                                        \label{eq:nuisdiff}
+\end{align}
+Moments here use $Z$ and the random coupled inputs.
+The same bounds hold for moments of the variables
+themselves including the draw of $D$.
+\end{lemma}
+
+\begin{proof}
+We first justify retaining Lemma~\ref{lem:exp} for
+flips of a fixed number of prescribed coordinates
+at compact counts, even when the signs of those
+coordinates are prescribed. Truncate $\T$ at sufficiently
+high fixed Taylor order as in that lemma. We can take
+the resulting error smaller than any required inverse
+power in $L^q(Z,D)$ uniformly for each $x$, by the
+pointwise remainder bound there. For the polynomial
+part take an even moment $2m\ge q$ of the indicated
+difference over $Z,D$ at a given $x$.
+It is a polynomial of fixed degree in $x$, symmetric
+under permutations of the remaining coordinates in
+each block, and invariant under flips of remaining
+unused bits. The symmetries follow from those of the
+label, the Gaussian processes and the coefficient
+formulas. Hence it is a polynomial of bounded degree
+in the remaining normalized block sums once the
+prescribed signs are fixed. Indeed a symmetric
+multilinear polynomial is a combination of elementary
+symmetric functions, expressible in the block sum
+at bounded degree since every sign squares to one.
+
+For such polynomials the supremum on bounded sets
+of sums is at most a constant times the $L^2$ norm
+under independent signs in the remaining positions,
+uniformly for large $n$. The Gram matrix of monomials
+of the fixed degrees converges by moments to that
+for independent standard normals, which is positive
+definite. Fixing finitely many signs costs only a
+constant in unconditional moments. Thus by Jensen
+and Lemma~\ref{lem:exp} at order $4m$, the $2m$th
+moment is at most $C_m d^{-2m e_t}$ on the compact
+sets for $t$ individual flip differences. This proves
+the asserted uniform transfer.
+
+For the large sets of flips, telescope within each
+set in a random order. A mixed difference of order
+$t$ is a sum of $O_k(d^{t/2})$ mixed differences using
+one individual flip per set, evaluated at intermediate
+inputs. The intermediate counts are deterministic
+if we prescribe the order of blocks in each set,
+and they still have bounded normalized sums.
+For a given term, conditional on the $t$ distinguished
+positions and their signs, permutation symmetry gives
+a uniform intermediate input at the remaining counts.
+The other random positions have been integrated out.
+Thus each individual mixed difference has $L^q$ norm
+bounded by $C_q d^{-e_t}$ by the transfer just proved.
+The triangle inequality gives~\eqref{eq:resdiff}.
+
+The same transfer for degree one gives the first bound
+of~\eqref{eq:nuisdiff}, since $\|b\|=O_q(1)$ by
+\eqref{eq:moms} and the linear form has bounded sign
+moments under independent inputs. For the second,
+within any block a chosen flip set is marginally a
+uniform subset of size $h|v_i|$ by permutation
+symmetry, independent of $b$. Given $b$, the moment
+of its sum of entries is bounded by that for sampling
+with replacement by Hoeffding's convex comparison
+for sampling without replacement. For even moments
+$2m$ of the latter sum, each sampled entry has mean
+zero and only terms with each draw appearing at least
+twice survive. By H\"older the expectation is at most
+\[
+         C_{m,v} h^m\,\frac1n\sum_{i\in I_j}|b_i|^{2m}
+\]
+in block $I_j$. Averaging over rows gives
+$O_m(h^m d^{-m})$ by~\eqref{eq:moms}. The flip
+changes these entries with a common sign and factor
+two, proving the bound. The conditional norms again
+follow by Jensen.
+\end{proof}
+
+\subsection{Estimates on all interpolated scores}
+
+For a vector-valued function $f$ on the vertices use
+its multilinear interpolation $\widetilde f(y)$ on
+$[0,1]^k$. This is the average of $f(x_A)$ with
+independent inclusions of index $i$ of probability
+$y_i$. Each mixed partial derivative in distinct
+coordinates in $B$ is an average of the corresponding
+mixed differences. All the following bounds apply
+uniformly on this parameter cube. We view each score
+as a vector in $\DD$, conditionally on $Z$.
+
+Let $x'$ be an independent input at counts $j'$, again
+with bounded sums. Put
+\begin{equation}\label{eq:lambda}
+          R_0=1+\sqrt d\,\|\proj_{S_0}(z(j)-z(j'))\|.
+\end{equation}
+It is unchanged on flipping any of our sets, since
+$v\in S_0^\perp$. In particular $1\le R_0\le C\sqrt d$.
+For $v\in S_0^\perp$,~\eqref{eq:exp} gives
+\begin{align}
+   \widetilde P(y)
+      &=d t_0 a+d t_1\sqrt d\,l^\top z(j)+O_q(1),\nonumber\\
+   P(x')&=d t_0 a+d t_1\sqrt d\,l^\top z(j')+O_q(1).
+                                                     \label{eq:interp}
+\end{align}
+Errors here use the $\DD$ norm and moments over $Z$
+and the inputs. Indeed $Q$ and the large slopes are
+constant on the shifted sums, and
+\eqref{eq:moms} and Lemma~\ref{lem:orbit} bound the rest.
+For $|B|=t\ge1$,
+\begin{equation}\label{eq:derivative}
+       \sup_y\|\partial_B\widetilde P(y)\|_{\DD}
+                 =O_q(R_0^{-b_t}),\qquad
+       b_1=0,\quad b_2=1,\quad b_t=t-2\ (t\ge3).
+\end{equation}
+The first difference of $u_1^\top z$ is $O_q(1)$.
+It and the linear nuisance term have zero differences
+of order at least two. Use~\eqref{eq:resdiff} and
+$R_0\le C\sqrt d$ for the other contributions.
+
+For $v\in S^\perp$ we need stronger estimates, including
+when the two leading slopes coincide. First remove
+the intercept dependence. Define on all relevant vertices
+\begin{equation}\label{eq:rescale}
+    P^\circ(x)=\frac{P(x)}
+       {1+(t_1/t_0)h_n
+                (\proj_{S_0^\perp}\lambda)^\top z(x)}.
+\end{equation}
+The denominator is $1+O(1/d)$, hence positive there.
+It absorbs exactly the part of $u_1$ tied to $a$,
+leaving $d t_0 a$ as the new constant term.
+The remaining slopes of size one are $u_*$ plus
+$\proj_{S^\perp}(u-h_n\lambda a)$, the latter
+$O_q(d^{-1/2})$ by~\eqref{eq:moms}. Since the
+$u_*$ contribution is constant along $v$, we have
+\begin{equation}\label{eq:derivativetwo}
+       \sup_y\|\partial_B\widetilde{P^\circ}(y)\|_{\DD}
+                     =O_q(d^{-t/6})\qquad(t\ge1).
+\end{equation}
+Indeed before multiplying the remaining terms by the
+reciprocal denominator their first difference costs
+$O_q(d^{-1/4})$ by~\eqref{eq:nuisdiff}. At orders
+$t\ge2$ use~\eqref{eq:resdiff}.
+The order-$j$ differences of the reciprocal are
+$O_j(d^{-j})$ by its scalar derivative bounds.
+In the finite product rule the undifferenced remaining
+terms cost at most $O_q(\sqrt d)$, so the stated rates
+follow. For this rule one may iterate
+$\Delta(fg)=(\Delta f)g+f_{\rm shifted}\Delta g$.

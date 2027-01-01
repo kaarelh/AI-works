@@ -1,0 +1,63 @@
+\section{Conditioning on the shared Gaussian}
+
+Write $M_x$ for the explicit part of \eqref{eq:random} before
+the error $D_x$. Fix $Z=z$ and put $\tau=\sqrt{a/b}\,z$.
+The centered random part of $M_x$ is a sum of independent
+terms over triples. Its standard deviation is
+\[
+ \sigma_z=|q| b^2\sqrt{3(1+\tau^2)}.
+\]
+In fact the variables $\xi_{j(i)}\xi_{k(i)}+\tau\xi_i$
+are pairwise orthogonal with second moment $1+\tau^2$.
+Hence for inputs $x,y$ the two centered scores have
+correlation $T(x,y)/3$.
+
+After division by $\sigma_z$ each triple's contribution has
+third absolute moment at most $C r^{-3/2}$ uniformly in $z$
+and the input. The same holds for the joint two-dimensional
+contribution using its Euclidean norm. If $|T|\le1$, the
+two-dimensional covariance matrix after standardization has
+smallest eigenvalue at least $2/3$. Whitening thus preserves
+the third-moment bound up to a constant. The convex-set
+Berry--Esseen bound for independent vectors in fixed dimension
+\cite{bentkus} gives error at most $C r^{-1/2}$ for half-lines,
+intervals and quadrants, in comparison to the Gaussian with
+the same means and covariance. The one-dimensional estimate
+holds for every $x$.
+
+The sign expectation of a Gaussian with mean $ma\,U(x)$ and
+standard deviation $\sigma_z$ is exactly $H_z(U(x))$.
+Also $\inf_z\sigma_z>0$, so
+\begin{equation}\label{eq:proxy}
+ \Pp_G(|M_x|\le s)\le C(s+r^{-1/2}),\qquad
+ |\E_G\sg M_x-\E_Z H_Z(U(x))|\le C r^{-1/2}.
+\end{equation}
+For two inputs the Gaussian comparison still has correlation
+$T/3$ conditional on $Z$. Removing this correlation costs
+$O(|T|)$ in total variation for $|T|\le1$, since the derivative
+in correlation of the standard bivariate normal density has
+uniformly bounded $L^1$ norm there. This last bound follows
+directly by differentiating the density, giving a quadratic
+polynomial times that density with bounded coefficients.
+Consequently
+\[
+ \left|\E_G\sg M_x\sg M_y-\E_Z H_Z(U(x))H_Z(U(y))\right|
+       \le C(r^{-1/2}+|T|).
+\]
+For $|T|>1$ this follows trivially by boundedness.
+
+To transfer these estimates, set
+$\delta(x)=\big(\E_G |D_x|^2\big)^{1/3}$. By \eqref{eq:random},
+$\|\delta(X)\|_3=O(r^{-1/6})$. For each $x$,
+\[
+ \Pp_G(S_x\ne\sg M_x)
+ \le \Pp_G(|M_x|\le\delta(x))
+                  +\Pp_G(|D_x|>\delta(x))
+ \le C(\delta(x)+r^{-1/2})
+\]
+by \eqref{eq:proxy} and Markov's inequality, with the second
+probability zero if $\delta(x)=0$. Applying this estimate once
+or twice and using $\|T\|_3=O(r^{-1/2})$ proves
+\eqref{eq:mean}--\eqref{eq:gram}. Applying the same argument
+with the interval enlarged to radius $s/\mu+\delta(x)$ gives
+\eqref{eq:small}. This completes Theorem~\ref{thm:main}.

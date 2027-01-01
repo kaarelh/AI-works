@@ -1,0 +1,125 @@
+\section{Fourth moments on the old forward and reverse spans}
+
+The next step will compare two reverse computations. Small errors
+in a derivative mask give small RMS errors in its product with a
+field if the latter has bounded fourth moment. For a reused
+Gaussian matrix we need this estimate on the subspaces already
+examined. For a subspace of row vectors viewed as columns, say
+it has a fourth moment bound if
+\[
+                    \quadnorm u\le C\nr u
+                \qquad\text{for all vectors in it}.
+\]
+Constants may depend on the fixed polynomial degree chosen for
+the independent list, and on $H$.
+
+\begin{lemma}\label{lem:spans}
+For each $l<H$ the span of the old $h_l^0(x)$ and $g_l^0(x)$ on
+the list has a fourth moment bound.
+\end{lemma}
+
+\begin{proof}
+We first prove this for the forward columns. The $N$ independent
+inputs have absolute pairwise normalized inner products at most
+$d^{-2/5}$ with probability tending to one by the subgaussian
+tail. The list includes each such input and its opposite, which
+we call a pair. For a centered Gaussian vector $(Z_x)$ indexed
+by the list with covariance
+\[
+       \E Z_x Z_y = 1+C_{l-1}(x^\top y/d),
+\]
+write $F_x=\phi(Z_x)$. We claim for every real coefficient
+vector $\theta$ that
+\begin{equation}\label{eq:kurt}
+   \left\|\sum_x\theta_x F_x\right\|_{L^4}
+     \le C\left\|\sum_x\theta_x F_x\right\|_{L^2},
+    \qquad
+   \left\|\sum_x\theta_x F_x\right\|_{L^2}^2
+              \ge c\sum_x\theta_x^2 .
+\end{equation}
+The lower bound follows by keeping two consecutive powers of
+sufficiently large fixed degree $b,b+1$ in the positive expansion
+of $C_l$. The sum of the two corresponding overlap powers has
+diagonal two, within-pair off-diagonal zero and other entries
+at most $2d^{-2b/5}$ in magnitude. Take $b$ so $N d^{-2b/5}=o(1)$.
+This proves the lower bound by diagonal dominance.
+
+To prove the upper bound, split off the common Gaussian part
+$Z_x=\alpha Z+\beta Y_x$, where $\alpha^2=1+C_{l-1}(0)$,
+$\beta^2=C_{l-1}(1)-C_{l-1}(0)>0$, $Z$ is a standard normal
+independent of the standard Gaussian coordinates $Y_x$.
+The latter need not be independent of one another. Their covariance
+matrix is positive semidefinite by the positive expansion with
+constant term removed. Across distinct pairs their correlations are
+$O(d^{-2/5})$. Within pairs they are a fixed number of absolute
+value less than one for $l\ge2$, since the expansion contains
+both even and odd positive powers, and they are $-1$ for $l=1$.
+
+Condition on $Z$. Expand $\phi(\alpha Z+\beta y)$ in orthonormal
+Hermite polynomials $H_s(y)$, with coefficients $b_s(Z)$.
+All coefficients have magnitude at most one, and
+$\E b_s(Z)^2>0$ for every fixed $s$. Indeed by Gaussian integration
+by parts they are nonzero constant multiples of the derivatives
+of order $s$ of the Gaussian smoothing of tanh, evaluated at
+$\alpha Z$. The smoothing is bounded and nonconstant.
+Different degrees are orthogonal even after summing over $x$.
+Thus each $\|\sum_x\theta_x H_s(Y_x)\|_{L^2}$ is at most a
+fixed multiple depending on $s$ of the full second norm in
+\eqref{eq:kurt}. Gaussian hypercontractivity~\cite{nelson}
+bounds its fourth norm by $3^{s/2}$ times its second norm.
+This treats any fixed number of low orders by the triangle
+inequality.
+
+For the residual $R_x$ above a sufficiently large fixed order $b$,
+the conditional sixth moment is uniformly bounded since it is
+the difference of a bounded function and a fixed-degree polynomial
+with bounded coefficients. In a product of four such residuals,
+suppose some pair occurs just once, with coordinate $x$.
+The standard deviation of the linear regression of $Y_x$ on the
+other at most three $Y$ variables in the product is $O(d^{-2/5})$. Indeed their covariance after
+removing repeats and, for $l=1$, exact opposites is bounded
+below by a positive constant by the within-pair and between-pair
+bounds. Equivalently the multiple correlation is $O(d^{-2/5})$.
+The conditional mean of $R_x$ given them and $Z$, in $L^2$ over
+these variables at fixed $Z$, is at most $(C d^{-2/5})^{b+1}$
+by the Hermite expansion. Each degree $s$ acquires the $s$th
+power of that correlation under conditional expectation onto
+the standardized linear regression. Cauchy--Schwarz and the
+sixth moment bound give the same order for the product expectation.
+
+In the fourth-moment expansion the resulting contribution is
+bounded by
+\[
+   C(C d^{-2/5})^{b+1}(2N)^2\bigg(\sum_x\theta_x^2\bigg)^2,
+\]
+which is sufficient for large fixed $b$. In the other terms every
+represented pair occurs at least twice, giving at most
+$C(\sum_x\theta_x^2)^2$ by grouping the pairs. This proves
+\eqref{eq:kurt}.
+
+Conditional on the preceding forward layers, the old forward
+columns of layer $l$ consist of independent rows with the
+Gaussian-input tanh law just used, up to negligible entrywise
+changes of the Gaussian covariance. By interpolation with bounded
+derivatives, the second and fourth products on every tuple change
+by negligible amounts. Conditional concentration over rows and
+a union bound over the polynomial list give the same conclusion
+for the empirical products. Taking precision sufficiently high
+relative to $N$ and using $\|\theta\|_1\le\sqrt{2N}\|\theta\|_2$
+transfers \eqref{eq:kurt} to the span of the actual columns.
+
+Finally, by \eqref{eq:oldrev} the joint old span is contained
+in the sum of this forward span and the span of the unprojected
+columns $R_{l+1}^\top q_{l+1}^0$. Conditionally the latter span
+has the law of a standard Gaussian subspace of dimension at most
+$2N$, independent of the specified forward span. Generate it
+by independent standard normal columns. Concentration of empirical
+second and fourth products, by fixed moments and a union bound,
+again gives a fourth moment bound, since any standard Gaussian
+linear combination has fourth moment three times its squared
+variance. Its normalized column Gram against an orthonormal basis
+in RMS norm of the forward span is negligible entrywise by
+conditional Gaussian tails. Thus the two spans are nearly orthogonal
+in operator norm and the triangle inequality proves the claim
+for their sum.
+\end{proof}

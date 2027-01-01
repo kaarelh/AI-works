@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Compressing trained Gaussian networks to constant-depth majority circuits},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\K}{\mathcal K}
+\newcommand{\N}{\mathcal N}
+\newcommand{\TC}{\mathsf{TC}^0}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cH}{C_H}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Compressing trained Gaussian networks\\to constant-depth majority circuits}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a dense network with a fixed number of hidden layers, each
+of width $m$. The hidden matrices start with independent Gaussian entries
+of variance $1/m$. Allow each matrix to move a bounded Frobenius distance
+in any direction, including directions chosen after seeing every matrix.
+Use bounded Lipschitz activations, a bounded root mean square budget on
+the first layer and biases, and an averaged readout. With high probability
+every such network admits a constant-depth majority circuit approximating
+its real output uniformly on the Boolean cube. Circuit size is polynomial
+in input dimension, the budgets and inverse precision, independently of
+width. For tanh the converse holds for Boolean functions. In particular
+polynomially many simultaneous squared-loss gradient steps at a common
+rate give a predictor in this approximation class with a width-independent
+generalization bound.
+
+The random orientation matters. One fixed matrix of operator norm at
+most one between two tanh layers can support every Boolean function
+under polynomial budgets with no change to that matrix. The width in
+this example is doubly exponential.
+\end{abstract}
+
+\section{What can training reach?}
+
+An extremely wide network can store far more bits than a small circuit.
+Which of those bits can a training procedure use? We bound the
+complexity of every predictor it can reach within a specified distance
+of Gaussian initialization. We allow arbitrary changes to individual
+neurons and arbitrary dependence of the changes on the training sample
+and initialization. The result separates two questions. The movement
+budget determines which circuits can be implemented. Whether an
+optimizer finds a particular implementation requires more information.
+
+Write $\X=\{-1,1\}^d$, $\ip uv=u^\top v/m$ and
+$\nr u=\sqrt{\ip uu}$. Let $\phi:\R\to[-1,1]$ be $L$-Lipschitz,
+$L\ge1$. Consider
+\begin{align*}
+ h_1(x)&=\phi(Wx+b_1),\\
+ h_l(x)&=\phi((A_l+D_l)h_{l-1}(x)+b_l)
+                  \qquad (2\le l\le H),\\
+ F(x)&=\ip a{h_H(x)} .
+\end{align*}
+All hidden layers have width $m$. The matrices $A_l$ have independent
+$\N(0,1/m)$ entries, independently across layers. For $B\ge1$ impose
+\begin{equation}\label{eq:budget}
+ \|W\|_{\HS}/\sqrt m,\quad \nr{b_l},\quad
+ \|D_l\|_{\HS},\quad \nr a\ \le B.
+\end{equation}
+Here $\HS$ denotes the Frobenius norm. Thus a hidden matrix can change by
+order one in operator norm, and the average input row can move a distance
+of order one. We make no assumption that the new features agree with
+the initial ones.
+
+A majority circuit has unbounded fan-in majority gates, negations and
+constant bits. We count gates and wires. For real output we use several
+bits, for instance a one-hot encoding of an integer on a fixed dyadic
+grid. All circuit statements are nonuniform. The notation $\poly_H$
+allows constants and powers to depend on the fixed depth $H$.
+We use $\cH$ for positive constants depending only on $H$.
+
+\begin{theorem}[Uniform compression]\label{thm:compression}
+For $0<\ve\le1$ and every width, with probability at least
+$1-\cH e^{-m}$ over the matrices $A_l$, simultaneously for every
+choice in \eqref{eq:budget}, there is a majority circuit $C$ of depth
+$O(H)$ and size at most $\poly_H(d,B,L,1/\ve)$ such that
+\[
+             \max_{x\in\X}|F(x)-C(x)|\le\ve.
+\]
+The output grid has polynomially many levels and is common to all widths.
+\end{theorem}
+
+\begin{theorem}[Converse for tanh]\label{thm:converse}
+Suppose every $A_l$ has operator norm at most ten. A layered majority
+circuit of depth $H$ and size $S$ with one Boolean output has a tanh
+implementation within $\ve$ uniformly for every $m\ge S$. The budget
+in \eqref{eq:budget} is polynomial in $d,S,1/\ve$. The output signs
+are exact for $\ve<1$.
+\end{theorem}
+
+In particular, allowing arbitrary fixed depths, Boolean functions
+attainable at an inverse-polynomial margin with polynomial budgets at
+all sufficiently large widths with high probability are exactly
+nonuniform $\TC$. The margin means $f(x)F(x)\ge1/\poly(d)$ for all $x$.
+Rounding after Theorem~\ref{thm:compression} proves one inclusion,
+and majority circuits of bounded depth can be layered with polynomial
+overhead for the other. We can charge changes to $W,b_l,a$ from their
+ordinary Gaussian initial values in the same norms instead of their
+final magnitudes. The bounds differ by at most a constant with high
+probability under the initialization below.
+
+\begin{theorem}[A deterministic obstruction]\label{thm:deterministic}
+For every even $d\ge2$, at a single width $m=4\cdot2^d\cdot2^{2^d}$
+there is a fixed matrix $A_2$ with $\|A_2\|_{\op}\le1$ such that
+two tanh layers with $D_2=0$ and budget $\poly(d)$ realize every
+$f:\X\to\{-1,1\}$ exactly.
+\end{theorem}
+
+This example rules out replacing Gaussian initialization by an operator
+norm bound alone. It makes no claim that a training algorithm finds
+the encoding of a truth table.
+
+\subsection{Consequences for gradient descent}
+
+Use $\phi=\tanh$, $A_l=U_l^0/\sqrt m$, and train the arrays
+$W,b_l,U_l,a$, so the effective hidden matrices are $U_l/\sqrt m$.
+Initially $W$ has independent $\N(0,1/d)$ entries and all other arrays
+have independent standard normal entries. Use one learning rate
+$m\eta$, $0<\eta\le1$, for simultaneous full-batch gradient steps on
+$\frac12\E_n(F(X)-Y)^2$, reusing a single sample of $n$ examples.
+Here $\E_n$ is the empirical average and $|Y|\le1$.
+
+\begin{corollary}\label{cor:gd}
+Through any $T$ steps all iterates satisfy \eqref{eq:budget} with
+$B=\poly_H(d,1+T)$ except with probability $\cH e^{-m}$. For
+$0<\ve,\delta<1$ and
+\[
+        n\ge\poly_H(d,1+T,1/\ve)\log(2/\delta),
+\]
+with probability at least $1-\delta$ over an IID sample from any law
+on $\X\times[-1,1]$, the following holds at every width. Except with
+conditional probability at most $\cH e^{-m}$ over initialization,
+all these iterates have training and population root mean squared errors
+within $\ve$ of each other. They also admit the uniform circuit
+approximations of Theorem~\ref{thm:compression}.
+\end{corollary}
+
+Thus strong learning of a Boolean target forces approximation in
+distribution by small constant-depth majority circuits. This condition
+alone does not describe optimization. For example, even parity has
+small majority circuits.
+
+\paragraph{Related bounds.}
+Spectral margin bounds can account for distance to reference
+matrices~\cite{bft}. Direct Frobenius norm bounds for the entire
+matrix~\cite{grs} can grow with width here, since
+$\|A_l\|_{\HS}$ is typically of order $\sqrt m$. We exploit the
+distribution of the reference matrices. Related Gaussian
+initialization bounds under internal margin checks~\cite{stable}
+control depth dependence even for growing depth. Here we fix depth,
+approximate real outputs and obtain majority circuits. At a fixed
+number of feature steps one can instead study which functions a
+particular training run makes linearly readable~\cite{trees}.
+Our result bounds complexity even for much longer training.
+
+\paragraph{Proof strategy.}
+For a distribution on inputs, first approximate the Gram kernel of
+one layer at a time in mean absolute error. At a fresh Gaussian layer
+condition on the action of its matrix on a few leading directions of the
+previous features. On the remaining directions the empirical kernel
+concentrates strongly enough to cover even changes chosen with knowledge
+of the matrix. The conditional expectation uses just small readouts
+of earlier layers and bivariate Gaussian expectations. This construction
+gives a small list independent of the distribution. If a distribution
+defeats that list, one of polynomial support does too. Minimax then
+turns average approximation into uniform approximation.
+
+\input{kernel}
+\input{uniform}
+\input{converse}
+
+\begin{thebibliography}{9}
+\bibitem{bft}
+P.~L. Bartlett, D.~J. Foster and M.~Telgarsky.
+\emph{Spectrally-normalized margin bounds for neural networks}.
+NeurIPS, 2017.
+\bibitem{grs}
+N.~Golowich, A.~Rakhlin and O.~Shamir.
+\emph{Size-independent sample complexity of neural networks}.
+COLT, 2018.
+\bibitem{stable}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Polynomial depth dependence from internal margins on the training set alone}.
+AI-works, 2026.
+\bibitem{trees}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at Gaussian fan-in
+initialization}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

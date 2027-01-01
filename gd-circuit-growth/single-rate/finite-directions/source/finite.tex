@@ -1,0 +1,198 @@
+\section{A Gaussian calculation on the relevant bits}\label{sec:finite}
+
+All expectations in this section are of scalar random variables.
+Write $\langle B,C\rangle=\E BC$ and $\|B\|_2=(\E B^2)^{1/2}$.
+Each list of random variables has a Gram matrix in this inner
+product. A Gaussian list with a given Gram is always centered.
+When we extend one Gaussian list to have a larger Gram, the old
+variables stay in place. We draw the remaining Gaussian randomness
+independently of all other blocks. Equivalently a list with
+the Gram of $B_1,\ldots,B_s$ can be formed by mapping their
+linear span isometrically into a space of Gaussian linear forms.
+We use the following notation for lists with equal Gram matrices:
+\[
+  [Z\to B]Y
+    =\text{the orthogonal projection of $Y$ onto $\Span(Z)$,
+                    sent by the isometry $Z_i\mapsto B_i$.}
+\]
+It is computed from inner products by a finite linear system.
+It is well defined even with linear dependencies.
+
+\subsection{Initialization}
+
+Use commuting variables $t_1,\ldots,t_r$ with the rule
+$t_i^2=0$. Write $t_A=\prod_{i\in A}t_i$.
+For a polynomial $P=P_\emptyset+N$ with $N$ having no constant
+term, a smooth function of $P$ means
+$\sum_{a=0}^r g^{(a)}(P_\emptyset)N^a/a!$.
+For $v\ge0$ write $g_{[v]}(x)=\E_G g(x+\sqrt v G)$ with
+$G$ standard normal. This notation allows us to keep only a
+finite number of derivatives of Gaussian averages.
+
+Draw independent standard normals $w_1,\ldots,w_r,b_1,\ldots,b_H,a$.
+Initialize
+\[
+     P_1=b_1+\sum_{i=1}^r w_i t_i,\qquad
+          v_1=1,\qquad \sigma_1^2=2 .
+\]
+At each layer set
+\[
+    H_l=\phi_{[v_l]}(P_l),\qquad
+    D_l=(\phi')_{[v_l]}(P_l),\qquad
+    r_l=\E_G\phi(\sigma_l G)^2 .
+\]
+Subscripts after a comma denote coefficients, so $H_{l,A}$
+is the coefficient of $t_A$. For $l\ge2$ the data for this
+calculation are obtained from layer $l-1$ as follows.
+Draw a new Gaussian block $(Z_{l,A})_{A\subseteq[r]}$ with
+the Gram of $(H_{l-1,A})_A$. Set
+\[
+  P_l=b_l+\lambda_l\sum_A Z_{l,A}t_A,\qquad
+  \sigma_l^2=1+\lambda_l^2 r_{l-1},\qquad
+  v_l=\lambda_l^2\big(r_{l-1}-\|H_{l-1,\emptyset}\|_2^2\big).
+\]
+The residual variance is nonnegative by Jensen, since the
+variance of the Gaussian constant term of $P_{l-1}$ plus
+$v_{l-1}$ equals $\sigma_{l-1}^2$.
+
+For the reverse calculation set $G_H=a$. Starting at $H$ and
+moving downwards, set $Q_l=D_l G_l$. For each $l\ge2$ draw
+a new Gaussian block $(Y_{l-1,A})_A$ with the Gram of
+$(Q_{l,A})_A$ and put
+\[
+                      G_{l-1}=\lambda_l\sum_A Y_{l-1,A}t_A .
+\]
+This produces $Q_1$ at the bottom.
+
+\subsection{After the first update}
+
+For $u\in\Rays$ start with
+\[
+             \Phi_1(u)=\sgn\Big(\sum_{|A|=j}u_A Q_{1,A}\Big).
+\]
+For $l=2,\ldots,H$ extend $(Z_{l,A})_A$ by $Z_l^*(u)$, one
+for each $u$, using the Gram of
+$((H_{l-1,A})_A,(\Phi_{l-1}(u))_u)$. Put
+\begin{align}
+ z_l^*(u)&=b_l+\lambda_l\left(Z_l^*(u)
+       +[Y_{l-1,\cdot}\to Q_{l,\cdot}]\Phi_{l-1}(u)\right),
+                                      \label{eq:firstforward}\\
+ \Phi_l(u)&=\phi(z_l^*(u)).
+\end{align}
+In the reverse direction put $g_H^*(u)=a$ and
+$q_l^*(u)=\phi'(z_l^*(u))g_l^*(u)$, descending from $l=H$ to
+$l=2$. When $l\ge3$, extend $(Y_{l-1,A})_A$ by the new
+variables $Y_{l-1}^*(u)$ using the Gram of
+$((Q_{l,A})_A,(q_l^*(u))_u)$. Define
+\begin{equation}\label{eq:firstreverse}
+ g_{l-1}^*(u)=\lambda_l\left(
+     Y_{l-1}^*(u)+
+     [(Z_{l,\cdot},Z_l^*)\to (H_{l-1,\cdot},\Phi_{l-1})]q_l^*(u)
+                                                \right).
+\end{equation}
+The coefficients of the projections are deterministic.
+For example the randomness added to the $Y_{l-1}$ block for
+the reverse call is independent of the forward blocks. The
+projection terms account for using each matrix both forward
+and backward.
+
+\subsection{The signs after a second update}
+
+Starting with $S_1(u)=\Phi_1(u)$, compute successively
+\begin{align}
+   C_l(v,u)&=1+\E[\Phi_{l-1}(v)S_{l-1}(u)],\nonumber\\
+   S_l(u)&=\sgn\left(\sum_v M_v C_l(v,u)q_l^*(v)\right),
+                           \qquad l=2,\ldots,H .      \label{eq:S}
+\end{align}
+The final direction in \eqref{eq:final} uses $C_H$ on those
+rows with $M_v\ne0$. One therefore need not generate $S_H$ to
+apply the test. We will use its Gram to prove the result.
+
+\begin{lemma}\label{lem:fresh}
+All sign arguments in this construction are nonzero almost
+surely. The newly added forward Gaussian variables $Z_l^*(u)$
+have positive definite conditional covariance given their old
+block, on representatives of the opposite pairs for $l=2$ and
+on all classes for $l>2$. The newly added reverse variables
+$Y_{l-1}^*(u)$ for $l\ge3$ have positive definite conditional
+covariance on all classes.
+\end{lemma}
+
+\begin{proof}
+The old coefficient lists at any layer have diagonal Gram matrices
+with strictly positive entries for $H_l,D_l,Q_l$.
+Indeed changes $t_i\mapsto-t_i$ leave their joint law invariant
+after assigning the corresponding signs to the underlying
+Gaussian coefficients. This gives diagonality by induction. At
+layer one the coefficients are products of the corresponding
+$w_i$ and derivatives of the smoothed function at $b_1$.
+No derivative of either smoothed function is identically zero.
+At higher layers the independent Gaussian term for a nonempty
+index $A$ enters its coefficient linearly with a nonzero
+multiplier almost surely, by analyticity and nonconstancy.
+The constant terms also have nonzero second moments. For $Q_l$
+use the independent incoming reverse block and the positive
+constant mask, or the independent readout at the top.
+
+Conditional on the first weights and bias, the degree-$j$
+entries of $Q_1$ have positive definite Gaussian covariance
+by the terms $\lambda_2 D_{1,\emptyset}Y_{1,A}$. Thus the
+first signs are centered under this conditioning and their Gram
+is positive definite on representatives of opposite lines.
+Indeed signs of nonproportional linear forms are linearly
+independent on a centered ball, by comparing values across a
+point of one hyperplane lying on no other. The first signs are
+orthogonal to the old $H_{1,A}$ by conditional centering, proving
+the first forward assertion.
+
+Inductively the fresh Gaussian variance is the Gram of the
+incoming features after projecting off their old block.
+At $l=2$ the two orientations give opposite arguments up to
+the bias $b_2$. For $b\ne0$ the functions
+$1,\phi(b+z),\phi(b-z)$ are linearly independent. Take limits
+at both infinities in a proposed relation and then take $z=0$.
+Varying one coordinate at a time in the conditional Gaussian
+density proves that the new activations are linearly independent
+even modulo the old columns. At $l>2$ this follows directly
+by varying one coordinate per class. This proves the forward
+induction.
+
+The top reverse queries are the new derivative masks times
+the readout. The fresh forward Gaussian term at $H\ge3$ has
+full conditional covariance, and each derivative mask is
+nonconstant in its own coordinate. This gives positive residual
+Gram modulo the old $Q_{H,A}$ by conditioning on all other
+variables, including the nonzero readout. For each subsequent
+reverse step use the new reverse Gaussian term with positive
+definite covariance, multiplied by strictly positive masks.
+This proves the reverse induction.
+
+Finally, the coefficients $C_l(v,u)$ are positive for
+$l\ge3$ and at $l=2$ vanish only on $v=-u$ by the first
+Gram bound. There are at least two nonzero $M_v$ by balance.
+Each interior sign argument is thus a nontrivial linear form
+in fresh reverse Gaussians after conditioning. At the top vary
+a single fresh forward coordinate with nonzero coefficient.
+Its derivative mask is analytic and nonconstant, so the zero
+event has probability zero.
+\end{proof}
+
+\begin{lemma}\label{lem:span}
+For $\mathcal K_{u,u'}=\E S_H(u)S_H(u')$ the range of
+$\mathcal K$ consists exactly of vectors constant on the
+positive rays of the columns $c(u)$.
+\end{lemma}
+\begin{proof}
+The top derivative mask vector has full support on the open
+positive box $(0,1)^{|\Rays|}$ by the fresh forward covariance.
+The readout supplies only a common row sign. Each normal vector
+$(M_v c(u)_v)_{v:M_v\ne0}$ has both positive and negative entries
+by balance. Its hyperplane therefore cuts the open box. Two such
+hyperplanes coincide exactly on proportional columns, necessarily
+positive multiples. On one representative per distinct direction,
+the signs are linearly independent by taking an interior point
+of a given hyperplane away from the others and comparing the
+two sides. Every open region used has positive probability.
+Thus the Gram restricted to those representatives is positive
+definite and the remaining coordinates are exact copies.
+\end{proof}

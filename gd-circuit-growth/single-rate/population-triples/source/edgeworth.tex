@@ -1,0 +1,172 @@
+\section{Expanding the first kernel}\label{sec:edge}
+
+Use $T$ for the raw overlap divided by $r$ and $P_2$ for the
+analogous overlap on within-triple pairs. Define
+\begin{align*}
+ T&=r^{-1}\sum_i x_i y_i,& P_2&=r^{-1}\sum_i x_{\hat i} y_{\hat i},\\
+ L_{12}&=r^{-1}\sum_i x_i y_{\hat i},&
+ L_{21}&=r^{-1}\sum_i x_{\hat i}y_i,\\
+ A_x&=U(x)/\sqrt r,& A_y&=U(y)/\sqrt r.
+\end{align*}
+For independent inputs, each quantity has $L^h$ norm
+$O_h(r^{-1/2})$ for every fixed $1\le h<\infty$, by independence
+and boundedness across triples. This also holds at fixed $x$
+for all quantities except $A_x$, which is at most one in absolute
+value. Powers of kernels in expansions below are pointwise powers.
+
+\begin{lemma}[Expansion of the sign covariance]\label{lem:edge}
+We have
+\begin{align}
+ K(x,y)={}& b T+\frac{\kappa}{162}T^3
+ +\frac{\kappa\,\E t^4}{9r}\left(T+\frac23 T P_2\right)\notag\\
+ &+\frac a r\big(A_x A_y+L_{12}L_{21}
+             +3A_x L_{21}+3 L_{12} A_y\big)+R(x,y),\label{eq:edge}\\
+ \|R(X,Y)\|_{L^h(X,Y)}&\le C_h r^{-5/2},\qquad
+ \sup_x\|K(x,Y)-bT(x,Y)\|_{L^h(Y)}\le C_h r^{-3/2}
+ \label{eq:edge-bound}
+\end{align}
+for every fixed finite $h\ge1$.
+\end{lemma}
+
+\begin{proof}
+Condition on $t$ and let $(S_1,S_2)=(P(x),P(y))/\sqrt{3r}$.
+We first work on $|T|\le1$, so the covariance matrix has unit
+diagonal and correlation $\rho=T/3$ with $|\rho|\le1/3$.
+The restriction excludes a set of exponentially small probability
+in $Y$, uniformly in $x$.
+
+\paragraph{A uniform expansion for a discontinuous test.}
+Write $(S_1,S_2)=r^{-1/2}\sum_g V_g$ with independent two-dimensional
+vectors $V_g$, one per triple. The coefficients of the power
+series of $\log\E\exp(u V_{g,1}+v V_{g,2})$ around zero are
+bounded uniformly on a fixed smaller polydisc. Indeed the
+absolute values of $V_{g,j}$ are bounded by a constant times
+one plus the sum of squares of six standard Gaussians, and
+the moment generating function is uniformly close to one
+on a sufficiently small polydisc. Let $R_j(u,v)$ be the average
+over triples of the degree-$j$ homogeneous terms in these
+logarithms.
+
+For $z\in\R^2$ let $D_\rho(z)=\exp(-|z|^2/2-\rho z_1z_2)$.
+The characteristic function of $(S_1,S_2)$ agrees, up to
+$O(r^{-3})$ in $L^1(\dd z)$, with
+\begin{equation}\label{eq:cf}
+ D_\rho(z)
+ \left[\exp\left(\sum_{j=3}^{7} \delta^{j-2}
+                   R_j(\di z_1,\di z_2)\right)\right]_{\le5}
+ \bigg|_{\delta=r^{-1/2}} .
+\end{equation}
+The brackets keep powers of the formal variable $\delta$ through five.
+To check the estimate on $|z|\le r^{1/20}$, the omitted log terms
+are $O(r^{-3}|z|^8)$ by analyticity. The retained exponent after
+removing $D_\rho$ is $O(r^{-1/2}(1+|z|^3))$ there.
+Taylor expansion of the exponential through fifth order
+and omission of powers above five therefore cost at most
+$C r^{-3}(1+|z|^{42})D_\rho(z)$ in the characteristic function.
+
+For the tail, set $c_i=z_1x_i+z_2 y_i$ and
+$J_g=\sum_{i\in g} c_i^2$. Then
+$\sum_g J_g\ge2r|z|^2$ and $J_g\le6|z|^2$, so at least $r/5$
+triples have $J_g\ge |z|^2$. On each triple the quadratic
+form $\sum_{i\in g}c_i g_{j(i)}^*g_{k(i)}^*$ has symmetric
+matrix with squared Frobenius norm $J_g/2$.
+Diagonalizing that matrix, with eigenvalues $\alpha_j$, bounds
+the modulus of the characteristic function contributed by this
+triple by
+\[
+ e^{-(1-t^2)J_g/(6r)}
+ \prod_{j=1}^3\left(1+4t^2\alpha_j^2/(3r)\right)^{-1/4}
+ \ \le\ \left(1+2J_g/(3r)\right)^{-1/4}.
+\]
+Here the expression on the left is exact, by the Gaussian
+integral for a square. Thus the full characteristic function
+is bounded by $(1+2|z|^2/(3r))^{-r/20}$.
+Polar integration shows that its integral outside the cutoff is
+$O(\exp(-c r^{1/10}))$. The Gaussian times polynomial in
+\eqref{eq:cf} has the same type of tail. This proves the
+$L^1$ estimate even for $|t|=1$.
+
+Fourier inversion gives a uniform density error $O(r^{-3})$.
+Each coordinate of the true vector has bounded moments of
+every fixed order, by expanding even moments of the sum
+of independent centered variables. The approximating signed
+density is bounded by a fixed polynomial times a Gaussian
+with uniformly bounded covariance. Integrate on
+$[-r^{1/4},r^{1/4}]^2$ and bound the tails by the twelfth moments.
+The error in the expectation of the product of signs is
+$O(r^{-5/2})$. All terms of odd order in $\delta$ integrate to
+zero by simultaneous reflection.
+
+\paragraph{Computing the terms.}
+Let $\mathcal I_\rho(Q)$ denote the integral of the product of
+signs against the inverse transform of $D_\rho(z)Q(\di z_1,\di z_2)$.
+Then
+\[
+ \mathcal I_0(u^j v^k)=s_j s_k,\qquad
+ s_j=\E\sg(N)\mathrm{He}_j(N),\qquad
+ \frac{\dd}{\dd\rho}\mathcal I_\rho(Q)=\mathcal I_\rho(uvQ),
+\]
+where $\mathrm{He}_j$ are the probabilists' Hermite polynomials.
+The formulas follow by differentiating the Gaussian density or
+its Fourier transform. All fixed-order derivatives are bounded
+for $|\rho|\le1/3$ and bounded polynomial coefficients of fixed
+degree. We have $s_j=0$ for $j$ even, and
+$(s_1,s_3,s_5)=\sqrt{\kappa}\,(1,-1,3)$ by integration.
+Consequently the order-zero term is
+\[
+ \mathcal I_\rho(1)=\kappa(\rho+\rho^3/6)+O(|\rho|^5).
+\]
+
+The coefficient of $\delta^2$ in the brackets in \eqref{eq:cf} is
+$R_4+R_3^2/2$. Directly,
+\begin{align*}
+ R_3&=\frac{t^3}{3^{3/2}}
+ (A_xu^3+L_{21}u^2v+L_{12}uv^2+A_yv^3),\\
+ R_4&=\frac{t^4}{36}\left[9(u^4+v^4)+12T(u^3v+uv^3)
+                           +(30+8P_2)u^2v^2\right].
+\end{align*}
+Indeed, within one triple, for coefficients $c_i=u x_i+v y_i$,
+the quadratic form in the tail bound has third moment
+$6\prod_{i\in g}c_i$ and fourth cumulant
+$6(\sum_{i\in g}c_i^2)^2$. These identities follow by expanding
+and using $\E N^2=1,\E N^4=3$. The independent linear Gaussian
+part contributes neither cumulant.
+
+For $R_4$, the constant and linear terms in $\rho$ give
+\[
+ \mathcal I_\rho(R_4)
+ =\frac{\kappa t^4}{36}\big(-24T+(84+8P_2)\rho\big)
+    +O(|T|^3)
+ =\frac{\kappa t^4}{9}\big(T+\tfrac23 TP_2\big)+O(|T|^3).
+\]
+The quadratic Taylor term is $O(T\rho^2)$ by parity.
+For $R_3^2/2$ it suffices to retain
+\[
+ \mathcal I_0(R_3^2/2)=\frac{\kappa t^6}{27}
+  (A_x A_y+L_{12}L_{21}+3A_x L_{21}+3L_{12} A_y).
+\]
+The error is at most $C|T|(|A_x|+|A_y|+|L_{12}|+|L_{21}|)^2$.
+
+Finally the coefficient of $\delta^4$ is
+\[
+ R_6+R_3R_5+R_4^2/2+R_3^2R_4/2+R_3^4/24.
+\]
+After applying $\mathcal I_\rho$, its $L^h(X,Y)$ norm for
+any fixed finite moment order is $O_h(r^{-1/2})$.
+To see this, replacing $\rho$ by zero costs $O(|T|)$ and
+each term involving $R_3$ already has the stated bound.
+The surviving monomials from $R_4^2$ have a factor $T$.
+In $R_6$, a surviving coefficient averages over independent
+triples and is centered by oddness in the $x$ variables of
+each triple. Thus it has the same bound.
+
+Averaging over $t$ proves \eqref{eq:edge} and the first estimate
+in \eqref{eq:edge-bound} by the moment bounds at the start of
+this section. At fixed $x$ the orders $\delta^4$ and higher have
+uniform cost $O(r^{-2})$ in the expansion. In the order-$\delta^2$
+term the displayed contributions and their errors are
+$O_h(r^{-1/2})$ in $Y$ before multiplication by $r^{-1}$,
+since $|A_x|\le1$. This gives the second estimate. On the
+excluded set $|T|>1$ the kernel and the explicit terms are
+bounded, which suffices for both conclusions.
+\end{proof}

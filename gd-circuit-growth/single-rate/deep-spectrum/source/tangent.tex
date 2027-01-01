@@ -1,0 +1,166 @@
+\section{Changing the features}
+\label{sec:effect}
+
+\subsection{The initial linearization}
+
+\begin{proof}[Proof of Proposition~\ref{prop:linear}]
+Use the kernel $\mathcal L(X,X')$ equal to $M/\gamma^2$
+times the Euclidean inner product of the output gradients
+at initialization. By Lemma~\ref{lem:geom} the readout
+and upper hidden terms together are, to polynomially
+small uniform error,
+\[
+ q_H(h^0(X),h^0(X'))+
+      \mathcal T(h^0(X),h^0(X'))d_H(h^0(X),h^0(X')) .
+\]
+Indeed the upper hidden term is the product of the two
+preactivation Jacobians tested against the two vectors
+$a^0\odot\phi'(Z_0)$ with the normalized inner product.
+Use~\eqref{eq:ntk} and the weighted final mask estimate.
+The lower term is
+\[
+      \frac1m\sum_i V_i(X)V_i(X')\,\full^\top\full',
+      \qquad V_i(X)=\phi'((\ww_i^0)^\top\full) D_i^0(X).
+\]
+The sample operator is positive semidefinite of bounded
+norm. For the last term use $\sup_X\|V(X)\|_m=O(1)$
+and bounded sample second moment operator of $\full$,
+which follows from
+$\E\|\En\full\full^\top-I\|_{\rm F}^2\le(d+1)^2/n$.
+Indeed for a scalar $u$ the quadratic form is the
+average of $\|\En u V_i\full\|^2$, at most
+$C\En u^2\|V\|_m^2$. The uniform $V$ bound follows
+from~\eqref{eq:dcomp}: conditionally, the covariance
+at each input has bounded operator norm by the entry
+bounds. Gaussian concentration and a union bound over
+the cube suffice. The population operator has the same
+bound. The operator from sample to population is then
+bounded as well by factoring through the common feature
+space.
+
+We show that the population gradient features correlate
+little with $Y$. For the readout and upper terms the
+norm and overlap concentration from Lemma~\ref{lem:field}
+allows replacement by a bounded smooth function of
+$X^\top X'/d$. Its difference from a constant has RMS
+$O(d^{-1/2})$ on independent inputs. Since $\E Y=0$,
+the quadratic form on $Y$ is polynomially small.
+For the lower term the quadratic form is
+\[
+                   \frac1m\sum_i\|\E_X YV_i\full\|^2 .
+\]
+The vectors inside the norms are the affine coefficients
+in~\eqref{eq:force}. Use Lemma~\ref{lem:field}
+to replace by ideal coefficients to polynomially small
+error. The expected squared norms there are
+$O(d^{-(\ell-1)})$ by Lemmas~\ref{lem:spectrum}
+and~\ref{lem:leading}, since $j_x\ge\ell-1$.
+This proves the claim by Markov for $\ell\ge2$.
+
+Writing $\mathcal L$ as the Gram kernel of gradient features,
+their empirical mean multiplied by $Y$ differs from
+the population one by a polynomially small norm.
+Indeed the expected squared deviation conditional on
+initialization is at most $\E_X\mathcal L(X,X)/n=O(d/n)$
+on our event. The same conclusions hold with $Y-F_0$
+since the initial prediction is uniformly small.
+Training the Taylor model amounts to linear gradient
+descent in these features with rate $\beta$ starting
+at zero displacement. The linear part is a contraction
+for sufficiently small $\beta$ by the sample operator
+bound. Thus parameter displacement in these units is
+bounded by the number of updates times a polynomially
+small number. Decreasing $\tau$ if necessary, the
+population output stays polynomially small by the
+population operator bound.
+\end{proof}
+
+\subsection{The effect of each upper matrix on the second update}
+
+\begin{proof}[Proof of Proposition~\ref{prop:effect}]
+For parity each input uses the first test, and
+$h^\circ(X)$ depends only on $x$. The distinct $x$ give
+vectors separated by a positive constant in $\|\cdot\|_m$
+by Lemma~\ref{lem:concentrate}.
+The initial upper gradient features multiplied by
+$r_0$ have polynomially small sample mean, as just
+proved. In the original coordinates this gives
+\[
+       \|\alpha^1-\alpha^0\|_M+
+           \|\Theta^1-\Theta^0\|/\sqrt M=o(1)
+\]
+at a polynomial rate. Indeed the gradient features include
+the normalization $\sqrt M/\gamma$.
+The final logits $Z_1(X)$ consequently agree in joint
+RMS, both sample and population, with
+$z^\circ(X)=Z^0(h^\circ(X))$. Use the Jacobian bound
+in Lemma~\ref{lem:geom},~\eqref{eq:zlip} and
+Lemma~\ref{lem:frozen}. The same reasoning and the
+uniform initial output bound give $F_1=o(1)$ in both
+RMS norms.
+
+This proves the activation claim too. At layer one the
+RMS norm of the reference state is one and that of the
+initial state tends to $\sqrt A<1$. At each further layer
+the two squared RMS limits are obtained by iterating
+$s\mapsto K(s,s,s)$, strictly increasing on $[0,1]$
+by strict increase of $\tanh^2$ in absolute argument.
+Indeed preactivation changes due to the first parameter
+increments above layer one are $o(1)$ in normalized RMS
+at a supplied state by forward induction through the
+middle layers and the Jacobian estimate at the last
+layer. The overlaps at initialization are uniform by
+Lemma~\ref{lem:geom}. Thus the two norms still differ
+by a positive constant at each fixed layer.
+
+For the effect of omitting $U_l$, use the same integration
+as in~\eqref{eq:last}, restricting the Jacobian product
+to that array on the second step. The first-layer update
+is identical in the two runs. Up to polynomially small
+population RMS errors the full second logits are
+\begin{equation}\label{eq:secondZ}
+ z^\circ(X)+\frac{\beta}{\gamma^2}
+   \E_{x'}Y'\T(h^\circ(X'),h^\circ(X))
+                     [\alpha^0\odot\phi'(z^\circ(X'))] .
+\end{equation}
+For the modified run replace $\T$ by $\T-\T^{[l]}$.
+Indeed the initial upper movement was negligible,
+and replacing $h^1,h^2$ by $h^\circ$ in the kernel
+is justified by Lipschitz continuity. The replaced
+residual and masks use the preceding estimates and
+bounded $\|\alpha^0\|_{4,M}$, using H\"older and bounded
+masks. The resulting terms are functions of the finitely
+many values of $x,x'$, so empirical frequencies can be
+replaced by their expectations.
+
+The two expressions~\eqref{eq:secondZ} differ from
+$z^\circ$ by at most $C\beta|\alpha_j^0|/\gamma^2$
+in each row. Expand the last tanh to first order there.
+Its averaged remainder after multiplication by the
+readout is $O(\beta^2)$ by bounded fourth moments
+of $a^0$. In the difference of outputs we may use
+$\alpha^0$ in the linear terms since the common current
+readout differs in RMS by $O(\beta)+o(1)$.
+By the weighted mask estimate of Lemma~\ref{lem:geom},
+\begin{align*}
+ \E_X Y(F_2-F_2^{(-l)})={}&
+    \beta\,\E_{x,x'}YY'
+       \left(q_{l-1}\prod_{i=l}^H d_i\right)
+                           (h^\circ(X),h^\circ(X'))\\
+     &+O(\beta^2)+o(1).
+\end{align*}
+All constants in the quadratic remainder are uniform
+for small $\beta$.
+Here $d_H$ alone is uniformly positive definite on the
+finite set of reference vectors. Use the proof of
+Lemma~\ref{lem:gram} with $\phi'$ in the last layer,
+which again gives a power series with positive coefficients
+of every degree. The other factors are positive semidefinite
+and have diagonals bounded below. The Schur product
+preserves a positive lower bound since multiplying a
+positive multiple of the identity entrywise by these
+factors retains a positive diagonal. Thus the quadratic
+form on $Y$ is bounded below by a constant. Taking
+$\beta$ sufficiently small proves the assertion for
+every $2\le l\le H$.
+\end{proof}

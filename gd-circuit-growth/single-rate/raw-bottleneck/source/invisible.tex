@@ -1,0 +1,261 @@
+\section{A lower bound when sample fluctuations dominate}
+\label{sec:invisible}
+
+If visibility fails, pass to a subsequence along which
+for every fixed $j,C$,
+\begin{equation}\label{eq:invis}
+           \max_{|S|\le j}|\E Y\chi_S|=o(d^{-C}).
+\end{equation}
+Take successively larger exponents at which
+\eqref{eq:vis} fails and choose increasing dimensions.
+We exhibit polynomial resources above any proposed
+thresholds where all iterates have vanishing correlation
+with $Y$. This suffices because the learning guarantee
+is required throughout~\eqref{eq:width}.
+
+\begin{lemma}\label{lem:prod}
+Fix $B_0>0$ and put $\delta=1/100$. Under~\eqref{eq:invis}
+take $n=\lceil d^B\rceil$ for sufficiently large fixed $B$.
+For any $1\le r\le d^\delta$ independent ideal sign rows
+using a single shared sample,
+\[
+     \E_{\rm rows,sample}\left(
+           \E_x f_d(x)\prod_{i=1}^r \sigma_{\nu,i}(x)
+                                 \right)^2\le d^{-B_0}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $V_i(X)=\phi'(Z_i(X))D_i(X)$ for the ideal
+independent fields in this proof. The main issue is that
+the scores at two test points have a large common term
+because $\T(0)>0$. To control their signs we will
+rescale the difference before approximating them by
+Gaussians.
+
+\paragraph{Truncation and typical fields.}
+Use the Taylor polynomial $R$ of $\T$ at zero of
+sufficiently large fixed order $J$. In the score at
+$x$ multiplied by $\sqrt n$, the expected absolute
+change due to this truncation is at most
+$C_J\sqrt n\,d^{-(J+1)/2}$ for every fixed $x$.
+Use the sign moments of $t(x,X)$ and bounded pointwise
+second moments of $V_i$. We take $J$ large enough
+in terms of $B,B_0$ to make this at most
+$d^{-4B_0-20}$. The effect on signs will follow from
+the density estimates below.
+
+Let $G_{ij}=\E_X Y^2 V_i V_j$. Outside probability
+$O(d^{-B_0-4})$ over the fields we can require
+\begin{equation}\label{eq:good}
+   \|V_i\|_4\le d^\delta,\qquad G\succeq d^{-\delta}I_r,\qquad
+   \sup_x\left|\E_X Y V_i(X)R(t(x,X))\right|\le d^{-3B}.
+\end{equation}
+The first bound follows by Gaussian moments, Jensen
+and Markov. For the last, for every $|S|\le J$,
+the second moment of $\E_X Y\chi_S V_i$ is the quadratic
+form on $Y\chi_S$ of the smooth kernel
+$d_L(t)\kappa(t)$. All fixed low-degree Fourier levels
+of $Y\chi_S$ have mass smaller than every inverse
+power by~\eqref{eq:invis}. Above any fixed degree
+the operator bound in Lemma~\ref{lem:Fourier} applies.
+Hence the second moment is smaller than every inverse
+power. Union over the polynomially many characters up
+to level $J$ and apply Cauchy--Schwarz to the polynomial
+$R(t(x,X))$ in $X$.
+
+For the middle bound use the Gaussian vectors
+\[
+           P(v)=\E_X X Y^2\sum_i v_i V_i(X),
+                  \qquad v\in\R^r,\quad\|v\|=1 .
+\]
+Condition on $Z_i$ such that each $|Z_i(X)|$ is
+at most $C_{B_0}\sqrt{\log d}$ outside a set
+of inputs of probability at most $d^{-2}$, which
+costs at most the stated failure probability. On the
+subspace of eigenvalues at least $a_0/2$ of
+$\E Y^2 XX^\top$, of dimension at least $c d$ by
+the trace, for every unit vector $u$ we have
+\[
+       \E Y^2(u^\top X)^2 \phi'(Z_i(X))\ge d^{-o(1)}
+\]
+using the fourth moment bound on a linear form and
+the cutoff. Applying~\eqref{eq:lower} at degree one,
+testing against $u^\top X$, and using independence
+of the $D_i$ gives covariance of $P(v)$ at least
+$d^{-1-\delta/4}$ on that subspace. Consequently
+$\|P(v)\|\ge d^{-\delta/4}$ except with probability
+$\exp(-cd)$ for each $v$. Take a $d^{-3}$-net of
+size $\exp(O(r\log d))$ and extend using
+$\|P\|_{\op}\le\sqrt r\,d^\delta$ by the first
+bound in~\eqref{eq:good} and Bessel's inequality.
+This gives $v^\top Gv\ge\|P(v)\|^2\ge d^{-\delta}$
+for every unit $v$, using $Y^4\le Y^2$.
+
+\paragraph{Two scales in the joint scores.}
+Fix fields satisfying~\eqref{eq:good}. At independent
+uniform test points $x,x'$ set $R_x(X)=R(t(x,X))$
+and define a $2r$-vector with entries
+\[
+  U_{i,1}=Y V_i(R_x+R_{x'})/2,\qquad
+  U_{i,2}=Y V_i\sqrt d\,(R_x-R_{x'}).
+\]
+Its mean $\theta$ has norm at most $d^{-2B}$.
+Write $\Sigma=\Cov_X(U)$ and
+\[
+   G_0=\operatorname{diag}\big(R(0)^2G,2R'(0)^2G\big),
+        \qquad \Delta=\Sigma-G_0
+\]
+in the two blocks. Both scalar factors are positive
+by Lemma~\ref{lem:series}.
+
+Every entry of $\Delta$ is a polynomial of degree at most
+$2J$ in $x,x'$ and has RMS norm at most
+$C_J d^{-1/2+2\delta}$. Here are details. In the two
+scalar multipliers of $YV_i$ we may use
+\[
+                 R(0),\qquad
+                 R'(0)(x-x')^\top X/\sqrt d
+\]
+at $O_J(d^{-1/2})$ cost in $L^4(X)$ uniformly in the
+test pair, by Taylor and the moments of sign sums.
+The resulting entry errors are $O_J(d^{-1/2+2\delta})$
+by H\"older using~\eqref{eq:good}. The mean terms are
+negligible. The first block is now exact and a cross
+entry is proportional to
+$(x-x')^\top \E Y^2 V_i V_j X/\sqrt d$, with coefficient
+vector of norm at most $d^{2\delta}$ by Bessel. The last
+block uses $(x-x')^\top A_{ij}(x-x')/d$ with
+$A_{ij}=\E_X Y^2 V_i V_j XX^\top$. Its expectation is
+$2G_{ij}$ and its standard deviation is at most
+$C\|A_{ij}\|_{\rm F}/d\le C d^{-1/2+2\delta}$
+by orthogonality of sign monomials and the operator
+norm estimate $\|A_{ij}\|_{\op}\le C d^{2\delta}$
+from the fourth moment of unit linear forms.
+
+Cube hypercontractivity at sufficiently high fixed
+moments now bounds every entry by $d^{-1/3}$ except
+on a set of pairs smaller than every inverse polynomial.
+On the remaining pairs
+\begin{equation}\label{eq:relative}
+       E=G_0^{-1/2}\Delta G_0^{-1/2},\qquad
+       \|E\|_{\op}\le C r d^{\delta-1/3}\le d^{-3/10}.
+\end{equation}
+
+On the good pairs let $N_\Sigma$ be a centered normal
+of covariance $\Sigma$ and put
+\[
+       s(y)=\prod_{i=1}^r\prod_{\pm}
+              \sgn(y_{i,1}\pm y_{i,2}/(2\sqrt d)).
+\]
+We claim
+\begin{equation}\label{eq:clt}
+  \left|\E_{\rm sample}s(\sqrt n\En U)
+                   -\E s(N_\Sigma)\right|=O(d^{-B_0-3}).
+\end{equation}
+For details, replace each sign by a smooth function
+bounded by one, equal to the sign outside
+$[-\varepsilon,\varepsilon]$, with derivatives through
+order three bounded by $C_j\varepsilon^{-j}$.
+Take $\varepsilon=d^{-B_0-6}$. The product has third
+derivative in operator norm at most
+$C(2r)^{3/2}\varepsilon^{-3}$. The Lindeberg replacement
+of the centered summands one at a time by normal summands
+of matching covariance has total error at most
+\[
+   \frac{C(2r)^{3/2}}{\sqrt n\,\varepsilon^3}
+       \left(\E\|U-\theta\|^3+\E\|N_\Sigma\|^3\right).
+\]
+This is Taylor's inequality after cancellation through
+degree two. The moments are bounded by $C d^3$ by
+\eqref{eq:good} and the $O_J(\sqrt d)$ bounds on the two scalar multipliers.
+The mean shift costs at most
+$C\sqrt r\,\varepsilon^{-1}\sqrt n\|\theta\|$.
+For $B$ sufficiently large both errors are
+$O(d^{-B_0-5})$. To bound the smoothing cost apply
+the same estimates to smooth majorants of the interval
+indicators supported on $[-2\varepsilon,2\varepsilon]$,
+one linear form at a time. Their norms are between one and
+two. The Gaussian probabilities
+are $O(\varepsilon d^{\delta/2})$ by~\eqref{eq:relative}
+and~\eqref{eq:good}. The union over $2r$ thresholds
+costs $O(r\varepsilon d^{\delta/2}+r d^{-B_0-5})$,
+including the corresponding estimate before Gaussian
+replacement. This proves~\eqref{eq:clt}. The initial
+Taylor truncation changes the original sign product in
+expectation by $O(d^{-B_0-3})$, with averages also
+over the test pairs and processes, by the truncation
+estimate and Markov's inequality.
+
+\paragraph{Only bounded Fourier degrees survive.}
+The expectation $\E s(N_\Sigma)$ has a polynomial
+approximation in $x,x'$ of fixed degree on good pairs.
+Here are details uniform in the growing number of rows.
+With $g$ a standard normal in $\R^{2r}$, introduce a
+complex variable $t$ in
+\[
+ H(t)=\E_g s(G_0^{1/2}g)\,
+       \det(I+tE)^{-1/2}
+       \exp\!\left(
+       -\tfrac12 g^\top[(I+tE)^{-1}-I]g\right),
+\]
+using the branch at zero. At $t=1$ this is the Gaussian
+expectation above on good pairs, by change of density.
+For $|t|\|E\|_{\op}\le c/r$ with a sufficiently small
+absolute $c$, this expression is analytic in the interior
+and uniformly bounded. Diagonalization bounds the determinant
+factor by $e^{O(c)}$ and the exponential in magnitude
+by $e^{C c\|g\|^2/r}$, with bounded expectation. On
+good pairs the disk contains $|t|\le d^{1/5}$. By the
+Cauchy estimate, the Taylor sum through fixed degree
+$j$ at zero approximates $H(1)$ there with error
+$O(d^{-(j+1)/5})$.
+
+The coefficient at degree $l$ is homogeneous of degree
+$l$ in the entries of $E$, by the determinant and
+inverse series. Thus this Taylor sum is a polynomial
+in $x,x'$ of degree at most $2Jj$. It is bounded by
+a fixed polynomial in $d$ even on bad pairs. Indeed
+\eqref{eq:good} and bounded $R$ give a uniform
+polynomial bound on $\|E\|_{\op}$ on the full cube,
+so the analytic bound applies on a disk of inverse
+polynomial radius. The bad-pair probability can be
+made smaller than any inverse polynomial using the same
+fixed-degree moment estimate. Choose $j>5(B_0+4)$, then
+use that estimate at a sufficiently high moment for
+the polynomial just obtained.
+
+Multiply the resulting polynomial by $f_d(x)f_d(x')$
+and average over independent $x,x'$. The result is smaller
+than every inverse polynomial by~\eqref{eq:invis} and
+Cauchy--Schwarz, since each variable uses only bounded
+Fourier levels and the polynomial has polynomial norm.
+The errors from the exceptional pairs, the Taylor
+approximation and~\eqref{eq:clt} are $O(d^{-B_0-3})$.
+Undoing the conditioning, including the small probability
+that~\eqref{eq:good} fails, proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Put $\delta=1/100$, take $B_0>4\tau+10$ and choose polynomial resources
+satisfying all preceding estimates and any proposed $P$.
+By Lemma~\ref{lem:series}, the total coefficients of
+$\Kfun$ above degree $d^\delta$ are $O(d^{-B_0})$.
+At each positive retained degree the expected quadratic
+form of $\Lam_\nu^{\circ r}$ on $Y$ is exactly the expected
+square in Lemma~\ref{lem:prod}. The constant term uses
+the squared label mean. Thus
+$\E_{\rm sample}\ip{Y}{\Gam_\nu Y}\le O(d^{-B_0})$.
+Lemma~\ref{lem:emp-sign} now gives
+\[
+   \left\|\E_x f_d(x)\gradf(s(x))\right\|^2
+             =\ip{Y}{\Gam_\nu Y}+o(T^{-2})=o(T^{-2})
+\]
+in probability. By~\eqref{eq:path},~\eqref{eq:smooth}
+and Lemma~\ref{lem:saturated}, the outputs from time one
+through $T$ are, to negligible test RMS, evaluations
+on these features of vectors of norm at most $C(T+1)$.
+All have vanishing correlation with $Y$, as does
+the initial output. By~\eqref{eq:real} this rules
+out learning.
+\end{proof}

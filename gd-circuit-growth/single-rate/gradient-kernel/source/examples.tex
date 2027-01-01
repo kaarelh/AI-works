@@ -1,0 +1,171 @@
+\section{Juntas and the speed of parity learning}
+\label{sec:examples}
+
+\begin{proof}[Proof of Proposition~\ref{prop:examples}]
+Take the relevant bits to be the first $k$, an assumption
+used only in the proof. For each fixed nonzero rule
+visibility follows from Parseval on this finite cube.
+
+\paragraph{Linear tests of the signs.}
+Write $\scor(x)=p^\top\xx$, so $p$ is centered Gaussian
+conditionally on $w,b$. Let $\Sigma_p$ be its conditional
+covariance and let $E_0$ be the span of the vectors
+$\full$ for which $Y\ne0$. On the event
+$\mathcal A=\{\|w\|\le2,\ |b|\le1\}$, the restriction of
+$\Sigma_p$ to $E_0$ has least eigenvalue at least
+$c_k d^{-k-1}$. Indeed Lemma~\ref{lem:low} applies to
+$Y\,u^\top\full$ of degree at most $k+1$. The Gram matrix
+$\E Y^2\full\full^\top$ on $E_0$ consists of a fixed
+positive definite block on the active affine span of
+the first $k$ bits and an independent block $(\E Y^2)I$
+on nuisance coordinates. For signed labels $E_0$ is the
+whole space.
+
+For any fixed $v\in E_0$ use the test
+$B_v=\ind_\mathcal A\,v^\top\Sigma_p^\dagger p$
+with the inverse on $E_0$, extended by zero. It has
+squared norm at most $C_k d^{k+1}\|v\|^2$.
+Gaussian regression gives exactly
+\begin{equation}\label{eq:lambda}
+ \E B_v\sigma(x)=\lambda(x)\,v^\top\xx,\qquad
+ \lambda(x)=\sqrt{2/\pi}\,\E_{w,b}
+             \frac{\ind_\mathcal A}{\sqrt{\Var_D\scor(x)}} .
+\end{equation}
+The denominator is positive since the nuisance
+coordinates belong to $E_0$ for $d>k$. Its square
+is at most $C(d+1)$ by Cauchy--Schwarz
+in~\eqref{eq:score} and bounded point variance of $D$.
+Thus $\lambda(x)\ge c d^{-1/2}$. By invariance under
+sign flips of nuisance bits it depends only on the
+first $k$ bits.
+
+The function in~\eqref{eq:lambda} belongs to the kernel
+space of $\Lam_f$ with norm at most $\|B_v\|_2$.
+Products of $j$ such functions belong to the kernel
+space of $\Gam_f$ with norm at most a constant depending
+on $j,H$ times the product of their norm bounds. Indeed
+the sign feature lives in $\LL(w,b,D)$, and taking $j$
+independent copies gives the feature for the pointwise
+power $\Lam_f^j$. Scale each such feature by the square
+root of its positive coefficient from Lemma~\ref{lem:series}
+and take the direct sum over degrees. This realizes
+$\Gam_f$. Testing the feature against a vector of norm
+$B$ gives kernel norm at most $B$ by orthogonal projection
+onto the span of the feature vectors.
+
+For signed labels and a cell $\xi\in\Cube^k$, take the
+product of the $k$ functions $\lambda(x)(1+\xi_j x_j)$.
+It equals $(2\lambda(\xi))^k$ at that cell and vanishes
+elsewhere. Normalizing and summing over the cells with
+the desired signs gives a squared kernel norm bound of
+$C_k d^{k(k+2)}$
+for the exact target. Consequently the squared mass
+below $C/T$ is at most $C C_k d^{k(k+2)}/T$.
+
+For a nonzero rule encoded by $0,1$, at each positive
+cell $\xi$ we still have the function
+$u_\xi(x)=\lambda(x)(1+\sum_{i=1}^k\xi_i x_i)$ because
+$(1,\xi,0)$ lies in $E_0$ by averaging over nuisance
+signs. Also $\lambda(x)^2$ is the square of
+$\lambda(x)x_{k+1}$, available by the nuisance
+coordinate in $E_0$. Therefore
+\[
+         \prod_{j=1}^k
+           \left[u_\xi(x)^2-(k+1-2j)^2\lambda(x)^2\right]
+\]
+vanishes off $\xi$ and equals a positive constant times
+$\lambda(\xi)^{2k}$ there. This gives a squared kernel
+norm bound $C_k d^{2k(k+2)}$ for the target in the same
+way.
+
+\paragraph{A bounded norm for signed parity.}
+Let $Y=\chi_{[k]}$, $k\ge2$. For
+$c_S=\E_X\chi_S(X)\phi'(b+w^\top X)D(X)$ we have
+$\E c_S^2\le C_j d^{-j}$ when $|S|=j$ is fixed.
+Indeed the variance is the character coefficient of
+$K_C(1,1,t)\kappa(t)$ at $t=X^\top X'/d$, a smooth
+function of the normalized overlap. Set the independent
+signs $z_i=X_iX_i'$. Taking a half-difference in each
+of the $j$ coordinates in $S$ costs $1/d$ per difference
+by the bounded derivatives of the scalar function.
+The coordinates of $p$ are $c_{[k]}$ for the intercept,
+$c_{[k]\setminus\{i\}}$ for $1\le i\le k$, and
+$c_{[k]\cup\{i\}}$ for the others. In particular
+\[
+ \E p_i^2\le C d^{-(k-1)}\ (1\le i\le k),\qquad
+ \E\left|p_0+\sum_{i>k}x_i p_i\right|^2\le C d^{-k}.
+\]
+The coefficients for distinct sets are uncorrelated
+by sign-flip symmetry. On $\mathcal A$ the variance
+of $\sum_{i=1}^k x_i p_i$
+is at least $c d^{-(k-1)}$ by
+Lemma~\ref{lem:low} with degree $k-1$. It follows
+that $\E|\scor(x)|\ge c' d^{-(k-1)/2}$, using conditional
+normality for the sum and the smaller remainder.
+
+For $1\le i\le k$ the expectation $\E p_i\sigma(x)$
+equals $\rho x_i$ for some $\rho$ independent of $i,x$.
+Indeed under a coordinate sign flip of the inputs,
+$w$ and the process law transform invariantly, parity
+acquires one overall sign and the coordinate coefficient
+acquires its own flip. The overall sign cancels in the
+product. Permutations of the first $k$ bits give the
+common $\rho$. Multiply the score by its sign and
+average. The preceding estimates give
+$k\rho\ge c'd^{-(k-1)/2}-O(d^{-k/2})$. Thus each
+$x_i$ is obtained with bounded norm using $p_i/\rho$
+as test. Their product gives the label with bounded
+kernel norm for every fixed $k$, proving the claim
+for every $\tau>0$.
+
+\paragraph{The first-order Taylor model.}
+Normalize all gradient features at initialization by
+$\sqrt M/\gamma$ and denote them jointly by $\zeta(X)$.
+The upper features are $\psi_{\theta^0}(h^0(X))$.
+The lower blocks, by~\eqref{eq:W1}, are
+$m^{-1/2}V_i(X)\full$. On events of probability tending
+to one their joint empirical and population covariance
+operators have norms bounded by constants depending
+only on depth. For the upper features use
+Lemma~\ref{lem:upper0}. For the lower ones observe
+that $\sup_X m^{-1}\sum_i V_i(X)^2\le C$ by
+\eqref{eq:dcomp}, since the conditional covariance at
+each input has bounded operator norm by its row sums.
+Use the Gaussian square tail bound and a union over the
+cube. Also $\|\En\full\full^\top\|_{\op}\le2$ with
+high probability by
+$\E\|\En\full\full^\top-I\|_{\rm F}^2\le(d+1)^2/n$.
+Thus for any scalar function $u$,
+\[
+     \frac1m\sum_i\|\En u V_i\full\|^2
+                      \le \frac2m\sum_i\En u^2 V_i^2
+                      \le C\En u^2.
+\]
+The population bound follows as well.
+
+The expected squared norm of the population label
+correlation with the lower features, restricted to the
+hidden event of Lemma~\ref{lem:fields}, is
+$O(d^{-(k-1)})$ by comparison with $\E\|p\|^2$, using
+\eqref{eq:dcomp} at cost $O(d^2m^{-1/4})$. For the
+upper features,~\eqref{eq:ntk} and the initial overlap
+estimate give, to arbitrary polynomial accuracy, the
+degree-$k$ character coefficient of~\eqref{eq:uk}
+starting with $(A,A,Q(t))$. This coefficient is
+$O(d^{-k})$ by the same half-difference argument.
+Therefore $T\|\E Y\zeta\|^2=o(1)$ in probability
+when $\tau<k-1$. The empirical label mean in these
+features differs from its population counterpart by
+an amount small to arbitrary polynomial accuracy since
+the conditional sampling variance is $O(d/n)$. Replacing
+$Y$ by $Y-F_0$ in this mean also costs negligible error.
+
+Training the Taylor model in these units uses rate
+$\beta$ with a linear part of norm at most one by
+the covariance bound, for sufficiently small $\beta$.
+Thus through $T$ steps its coefficient vector starting
+at zero has norm at most $\beta T\|\En (Y-F_0)\zeta\|$.
+Pairing with the population label mean gives vanishing
+correlation, and the initial output is negligible.
+The test MSE is at least one minus twice this correlation.
+\end{proof}

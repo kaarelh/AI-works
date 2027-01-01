@@ -1,0 +1,272 @@
+\section{How a missing direction limits the speed of learning}
+\label{sec:negative}
+
+Suppose $s_0=\dim S_0<r$. Choose a nonzero integer
+vector $v\in S_0^\perp$, taking $v\in S^\perp$
+if $S\ne\R^r$. This is possible by rationality of
+the vectors in~\eqref{eq:span}. Write $j$ for the
+counts of positive bits in the blocks, so
+$z(j)=(2j-n\mathbf 1)/\sqrt n$. Define
+\[
+   h=\lfloor\sqrt n\rfloor,\qquad
+   K(j,j')=\E_{x\sim j,\,x'\sim j'}\Gamma(x,x'),\qquad
+   \Delta_{hv}f(j)=f(j+hv)-f(j).
+\]
+A draw at counts $j$ is uniform conditional on the
+counts. The two draws are independent. A difference
+of $K$ acts in the first argument only. We always
+assume the normalized sums are in a fixed compact set.
+Let $p=\operatorname{proj}_{S_0} z(j)$ and
+$p'=\operatorname{proj}_{S_0} z(j')$. When $s_0>0$
+we additionally assume $\|p\|,\|p'\|\ge c_*>0$.
+We will arrange this in the choice of test function.
+The shifts by $hv$ preserve $p$. Set
+\begin{equation}\label{eq:tube}
+          R_0=1+\sqrt d\,\operatorname{dist}(p,\R p').
+\end{equation}
+In particular $1\le R_0\le C\sqrt d$.
+
+\begin{lemma}\label{lem:difference}
+At every fixed positive integer order $k$,
+\begin{align}
+  |\Delta_{hv}^k K(j,j')|
+       &\le C_k d^{-1/2} R_0^{1-k}
+                &&\text{if }s_0>0,                      \label{eq:angone}\\
+  |\Delta_{hv}^k K(j,j')|
+       &\le C_k d^{-k/4}
+                &&\text{if }v\in S^\perp .              \label{eq:angtwo}
+\end{align}
+The constants can depend on $c_*$, $v$ and the compact set.
+\end{lemma}
+
+\begin{proof}
+Given $x$ at counts $j$, choose $k$ disjoint sets of
+flips. Each set in block $a$ consists of $h|v_a|$
+eligible positions, changing a negative bit to positive
+when $v_a>0$ and positive to negative when $v_a<0$.
+Choose the disjoint sets uniformly in each block.
+There are enough eligible bits for large $d$.
+Write $e_i$ for the change from set $i$,
+$x_A=x+\sum_{i\in A}e_i$ for $A\subseteq[k]$, and
+\[
+                    x(y)=x+\sum_{i=1}^k y_i e_i,
+                          \qquad y\in[0,1]^k .
+\]
+By permutation symmetry, $x_A$ is uniform at counts
+$j+|A|hv$. Thus the desired difference is the expectation
+of the alternating sum on the vertices of this cube.
+
+\paragraph{The changes of the score.}
+Conditional on $w,c$, view the scores $f=P(x(y))$
+and $g=P(x')$ as vectors in the Hilbert space of
+centered Gaussian linear forms in $D$, with norm
+$\|\cdot\|_D$ equal to conditional RMS. Here we use
+the affine extension of $P$. In the rest of the proof,
+$O_q$ for this norm means bounds in every fixed
+$L^q$ over $w,c$, the inputs and the coupled flips.
+Put $l=\operatorname{proj}_{S_0}u/\sqrt d$. We have
+uniformly in $y$
+\begin{align}
+   \|f-\sqrt d\, l^\top p\|_D+\|g-\sqrt d\, l^\top p'\|_D
+                   &=O_q(1),                            \label{eq:vectors}\\
+   \|\partial_{y_i} f\|_D
+                   &=O_q(1)\quad\text{for all }i,
+               \qquad O_q(d^{-1/4})\quad\text{if }v\in S^\perp .
+                                                        \label{eq:increments}
+\end{align}
+Indeed in~\eqref{eq:vectors} the remaining intercept
+and block slopes have bounded moments by~\eqref{eq:orders}.
+For the derivative, the change of the block term is
+$2h u^\top v/\sqrt n$, of order $O_q(1)$ for
+$v\in S_0^\perp$ and $O_q(d^{-1/2})$ for $v\in S^\perp$,
+by the definitions of $E_0,E_n$.
+
+For the nuisance term, $b^\top x=O_q(1)$ and
+$b^\top e_i=O_q(d^{-1/4})$ including the draw of $D$.
+To see this, consider the sum of the entries of $b$
+on a uniform set of $a$ positions within a block.
+Condition on $b$. By the convex comparison for sampling
+without replacement, its moment of order $2m$ is
+bounded by that for sampling with replacement. In the
+latter expansion each independent draw has mean zero,
+so every surviving term uses at most $m$ distinct draws.
+H\"older bounds the result by
+$C_m a^m n^{-1}\sum_{j\text{ in block}} |b_j|^{2m}$.
+By~\eqref{eq:orders}, averaging gives $O_m((a/d)^m)$.
+Take the set of positives for $x$ and use the zero
+sum of $b$ on each block. For a flip set use
+$a=O(\sqrt d)$ and the fact that the set is marginally
+uniform by symmetry. Unused signs in $x$ have the usual
+independent sign moment bounds, with $\|b\|=O_q(1)$
+by~\eqref{eq:orders}. These estimates give the claimed
+conditional norms by Jensen at sufficiently high moments.
+For uniformity in $y$ use convex combinations of the
+finitely many vertex values.
+
+\paragraph{Separation of the Gaussian vectors.}
+Below $A\ge1$ denotes a random bound with all fixed
+moments uniformly bounded. It may increase by fixed
+sums, products and powers. We may discard events of
+probability smaller than every inverse polynomial,
+on which the original sign products are merely bounded
+by one. We include in $A$ the bounds in~\eqref{eq:vectors}
+and~\eqref{eq:increments} after dividing by their stated
+scales, the conditional RMS of $l$ and $1/m(c)$.
+By Lemma~\ref{lem:smooth},
+\[
+       \|l^\top a\|_D\ge \|a\|/A\quad(a\in S_0).
+\]
+We claim, uniformly in $y$, that
+\begin{equation}\label{eq:sep}
+   \operatorname{dist}(f,\R g)\ge R_0/A,\qquad
+   \|f\|_D,\|g\|_D\ge
+       \begin{cases}\sqrt d/A,&s_0>0,\\ 1/A,&s_0=0.\end{cases}
+\end{equation}
+
+First use the independent Gaussian part $\xi$ in
+Lemma~\ref{lem:smooth}, realizing the Gaussian vectors
+by that decomposition. Orthogonal projection onto the
+span of $\xi$ sends $f,g$ to $\xi^\top x(y),\xi^\top x'$.
+At $y=0$ the Gram matrix of this pair is
+\[
+ \begin{pmatrix}x^\top Qx&x^\top Qx'\\
+                 (x')^\top Qx&(x')^\top Qx'\end{pmatrix}
+                =(\tr Q)I_2+O(d^{-1/3})
+\]
+outside a negligible event. Before conditioning on
+counts, apply Hanson--Wright to independent signs
+using $\|Q\|_{\op}\le C/d$ and $\|Q\|_{\rm F}\le C/\sqrt d$.
+Use the two stacked sign vectors for the off-diagonal.
+Conditioning on the two count vectors costs a polynomial
+factor by Stirling's formula at bounded normalized sums.
+Also
+$\|\xi^\top(x(y)-x)\|_D\le C_k d^{-1/4}$ by the
+operator norm and the number of changed bits. Since
+$\tr Q\ge c_2 m(c)^3$ and $m(c)\ge d^{-1/20}$ except
+on a negligible event, the projected pair has least
+singular value at least $1/A$. In particular,
+$\|f-tg\|_D\ge\sqrt{1+t^2}/A$ for every real $t$.
+This proves~\eqref{eq:sep} for $s_0=0$ and gives the
+lower bound independent of $R_0$ in every case.
+
+For $s_0>0$ the individual norm lower bounds follow from
+\eqref{eq:vectors}, $\|p\|,\|p'\|\ge c_*$ and the
+lower bound on $l$, restricting $A\le d^{1/10}$
+before absorbing the additive error. The excluded event
+is negligible by arbitrarily high moments.
+For $t$ minimizing $\|f-tg\|_D$, we have
+$|t|\le\|f\|_D/\|g\|_D\le A$ after increasing $A$.
+Hence~\eqref{eq:vectors} gives
+\[
+   \|f-tg\|_D\ge
+      \sqrt d\,\|p-tp'\|/A-A\ \ge\ (R_0-1)/A-A.
+\]
+Combine with the bound $1/A$ just proved and increase
+$A$ by a fixed power to obtain~\eqref{eq:sep}.
+
+\paragraph{Derivatives and mixed differences.}
+Gaussian rotational invariance in the span of the two forms gives
+$\E_D\sgn(f)\sgn(g)=1-2\theta(f,g)/\pi$ for nonzero
+vectors, with $\theta$ the angle between them.
+For noncollinear vectors and every fixed $j\ge1$,
+\begin{equation}\label{eq:angle}
+   \|D_f^j\theta(f,g)\|_{\op}
+    \le C_j\|f\|_D^{-1}\operatorname{dist}(f,\R g)^{1-j}.
+\end{equation}
+Indeed, replace $g$ by $-g$ if needed, which replaces
+the angle by its supplement. For angle at most $\pi/2$
+use $\theta=2\arcsin(\|\bar f-\bar g\|_D/2)$ where
+bars denote normalization. The arcsine derivatives
+are bounded at these arguments. The derivatives of
+normalization at $f$ and of the norm at $u\ne0$
+are bounded in order $i$ by $C_i\|f\|_D^{-i}$ and
+$C_i\|u\|_D^{1-i}$ respectively, by differentiating
+the scalar powers of squared norms. The chain rule
+and $\|\bar f-\bar g\|_D\ge
+\operatorname{dist}(f,\R g)/\|f\|_D$ give~\eqref{eq:angle}.
+
+The vector $f$ is affine in $y$. A mixed derivative
+in $j$ distinct coordinates thus costs at most
+the right side of~\eqref{eq:angle} times the product
+of their $j$ bounds in~\eqref{eq:increments}.
+By~\eqref{eq:sep}, integrating on any $j$-dimensional
+face gives an $O_q(d^{-1/2}R_0^{1-j})$ mixed difference
+for $s_0>0$, and $O_q(d^{-j/4})$ for $v\in S^\perp$.
+Here we also included all negligible events using
+boundedness of the conditional sign products at the
+vertices. Averaging over $w,c$ preserves the bounds
+for mixed differences of $\Lambda(x_A,x')$ by Jensen.
+
+Finally interpolate the vertex values of $\Lambda$
+multilinearly on $[0,1]^k$. Each mixed partial in
+distinct coordinates is an average of the corresponding
+mixed differences. The interpolation stays in $[-1,1]$,
+where the derivatives of $\Phi$ are bounded.
+Differentiate its composition with $\Phi$ in all
+$k$ coordinates. Each term of the chain rule with $j$
+blocks costs, in expectation, at most
+$C_k d^{-j/2} R_0^{j-k}$ in the first case, by H\"older.
+This is bounded by $C_k' d^{-1/2}R_0^{1-k}$
+since $R_0=O(\sqrt d)$. In the second case each term
+costs at most $C_k d^{-k/4}$. Integration and averaging
+over coupled inputs prove the lemma.
+\end{proof}
+
+\begin{proof}[Proof of the failure assertions in Theorem~\ref{thm:main}]
+Fix $\tau>0$ and an integer $k>\max(4\tau,s_0)$.
+Choose $i$ with $v_i\ne0$. Since this argument of
+$G$ is relevant, fix signs of the remaining arguments
+such that changing sign $i$ changes the label. Choose
+a bounded open box of normalized sums on which the
+label has one value and after each shift by
+$2a h v/\sqrt n$, $1\le a\le k$, has another common value.
+Indeed take the initial $i$th sum near $-v_i$ and the
+other sums of the required signs at distances greater
+than $2k\|v\|+2$ from zero. If $s_0>0$, shrink the box
+to ensure $\|p\|\ge c_*>0$. This is possible because
+the kernel of the projection has empty interior, and
+all the shifts preserve the projection.
+
+Let $B$ be the lattice counts in this box, of cardinality
+of order $n^{r/2}$. Define a test $W_*$ depending only on
+counts by requiring for every input function $f$
+\[
+    \E_X W_*(X) f(X)= n^{-r/2}
+                    \sum_{j\in B}\Delta_{hv}^k(\E_j f),
+\]
+where $\E_j$ is the conditional expectation at counts $j$.
+Divide the coefficient at each count by its binomial
+probability to obtain $W_*$. It is uniformly bounded
+since these probabilities are at least $c_k n^{-r/2}$
+by Stirling's formula and the coefficients are at most
+$2^k n^{-r/2}$ in absolute value. Every difference
+for $f=Y$ equals the same nonzero constant, so
+$|\ip{W_*}{Y}|$ is bounded below.
+
+If $S\ne\R^r$ use~\eqref{eq:angtwo} in the first argument
+and the bounded test in the second. This gives
+$\ip{W_*}{\Gamma W_*}=O_k(d^{-k/4})=o(1/T)$.
+Now let $S=\R^r$ and $0<s_0<r$.
+For each $j'$ in the support of $W_*$ and every $R\ge1$,
+the fraction of $j\in B$ for which $R_0\le R$ is
+at most $C (R/\sqrt d)^{s_0-1}$. Indeed in $\R^r$
+the subspace of $z$ whose projection lies in $\R p'$
+has codimension $s_0-1$. The selected points are in
+a tube of radius $R/\sqrt d$ about this subspace.
+The disjoint lattice cubes around them have side
+$2/\sqrt n$ and lie in a fixed bounded set in a tube
+of radius $C R/\sqrt d$. Their total volume is at most
+$C'(R/\sqrt d)^{s_0-1}$ by orthogonal coordinates,
+uniformly in the line. This argument includes $s_0=1$.
+By~\eqref{eq:angone} and summing in dyadic ranges,
+\[
+ n^{-r/2}\sum_{j\in B}|\Delta_{hv}^k K(j,j')|
+    \le C_k d^{-s_0/2}\sum_{a\ge0}2^{a(s_0-k)}
+    \le C'_k d^{-s_0/2}.
+\]
+Thus $\ip{W_*}{\Gamma W_*}=O_k(d^{-s_0/2})$, which
+gives failure through every deadline with $\tau\le s_0/2$
+by Section~\ref{sec:criterion}, including equality.
+There is no positive failing exponent to check when
+$s_0=0$ and $S=\R^r$.
+\end{proof}

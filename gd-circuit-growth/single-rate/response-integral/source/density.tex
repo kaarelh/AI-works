@@ -1,0 +1,90 @@
+\section{The Gaussian matrix likelihood}
+
+Fix a noise scale $\sigma\in(0,1]$. For now change the learner by
+adding independent $\N(0,\sigma^2)$ noise to every coordinate
+of each base reply. In addition allow fixed additive shifts in every
+table measurement. Thus the predictions and Gram entries used in
+updates are their true current averages plus the prescribed shifts.
+The raw Gram entries are recorded after the calls and do not influence
+them. We condition on the shifts and on the initial nonmatrix arrays.
+
+For one hidden matrix write $Q,P$ for the forward and reverse query
+matrices, $Y,Z$ for their respective reply matrices. All have $m$ rows.
+There are $f$ forward and $b$ reverse calls on this matrix. For those
+queries set
+\[
+  \mathcal L(G)=(GQ/\sqrt m,G^\top P/\sqrt m),\qquad
+  S=\sigma^2 I+\mathcal L\mathcal L^*,
+\]
+with ordinary Frobenius inner products on these spaces. For fixed
+queries, standard Gaussian $G$ and independent reply noise give joint
+reply covariance $S$. Relative to independent standard normal replies
+the density factor is
+\begin{equation}\label{eq:lik}
+        (\det S)^{-1/2}
+        \exp\left(\frac12\big(\|(Y,Z)\|_{\HS}^2
+                      -\ip{(Y,Z)}{S^{-1}(Y,Z)}_{\HS}\big)\right).
+\end{equation}
+
+\begin{lemma}\label{lem:lik}
+The density of all replies relative to the reference experiment with
+independent standard Gaussian replies equals the product of
+\eqref{eq:lik} over the hidden matrices, evaluated at the actual
+queries and replies. This holds for the adaptive calls.
+\end{lemma}
+\begin{proof}
+Condition first on the actual base matrices. Each current query is
+determined by earlier replies and the fixed auxiliary data.
+The conditional density of the next reply is the Gaussian noise
+density shifted by the base matrix action on that query. Multiply these
+densities in chronological order. With the entire list of replies
+now fixed, all queries in this expression are fixed numbers.
+Integrate over the independent base matrices. This gives exactly the
+fixed-query Gaussian density for each matrix, evaluated on this list.
+Division by the reference densities gives the result. In particular,
+one does not condition a Gaussian matrix on the final list of adaptive
+queries as if those queries were exogenous.
+\end{proof}
+
+\subsection{Using only raw Gram matrices}
+
+Let $\Gamma$ be the Gram matrix of the columns of $[Q,P,Y,Z]$
+in the RMS convention. Put $r=2(f+b)$. The following formulas
+also define the factor on a proposed symmetric raw Gram matrix,
+after replacing it by its positive part. Let $[q,p,y,z]=\Gamma^{1/2}$
+be the positive square root partitioned into the same column groups.
+These smaller matrices have $r$ rows, irrespective of width.
+Let $\lambda_i$ be the $f$ eigenvalues of $q^\top q$ and $\mu_j$
+the $b$ eigenvalues of $p^\top p$, with zeros included. Then
+\begin{align}
+ \det S={}&
+  \prod_i(\sigma^2+\lambda_i)^m
+  \prod_j(\sigma^2+\mu_j)^m
+  \prod_{i,j}\frac{\sigma^2(\sigma^2+\lambda_i+\mu_j)}
+                    {(\sigma^2+\lambda_i)(\sigma^2+\mu_j)},\label{eq:det}\\
+ \frac1m\ip{(Y,Z)}{S^{-1}(Y,Z)}_{\HS}
+     ={}&\ip{(y,z)}{(\sigma^2 I+\mathcal L_0\mathcal L_0^*)^{-1}
+                                (y,z)}_{\HS},\label{eq:quad}\\
+ &\mathcal L_0(B)=(Bq,B^\top p).\nonumber
+\end{align}
+Also $\|(Y,Z)\|_{\HS}^2=m\|(y,z)\|_{\HS}^2$.
+Call the product of the resulting factors over layers
+$W_{m,\sigma}(c)$.
+
+To check \eqref{eq:det}, note that
+$\mathcal L^*\mathcal L(G)=GQQ^\top/m+PP^\top G/m$. Its eigenvalues
+are pairwise sums of the corresponding left and right eigenvalues.
+Use $\det(I+AB)=\det(I+BA)$ and separate each sum into the two
+single factors and their correction. Zero eigenvalues contribute one
+to the correction, so the formula works even for $m<\max(f,b)$.
+For \eqref{eq:quad}, the map $\mathcal L\mathcal L^*$ sends $(U,V)$
+to
+\[
+            (UQ^\top Q/m+PV^\top Q/m,\ VP^\top P/m+QU^\top P/m).
+\]
+On column spaces containing all four lists this formula is preserved
+by isometries of the normalized columns. The columns of
+$[q,p,y,z]$ are isometric to those of $[Q,P,Y,Z]/\sqrt m$.
+Restriction to their span and inversion on that invariant subspace
+proves the identity. The formulas extend continuously to arbitrary
+symmetric tables by the stated projection.

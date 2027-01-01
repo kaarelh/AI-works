@@ -1,0 +1,169 @@
+\section{Why fewer updates fail}
+
+We adapt the count differences of~\cite{gates}.
+Let $K(j,j')$ now denote the average of the full
+$\Gamma$ under independent inputs at counts $j,j'$.
+Set $b=\lfloor\pi\sqrt d/4\rfloor$ and define
+$\Delta$ on the first count pair by shifting it by
+$(b,-b)$ and subtracting the original value.
+This keeps $i$ and $z$ fixed and increases $w$
+by $4b/\sqrt d\to\pi$. We prove uniformly on
+compact normalized count ranges that
+\begin{equation}\label{eq:delta}
+        |\Delta^4 K(j,j')|
+               \le C d^{-1}(1+|i-i'|)^{-5/3}.
+\end{equation}
+
+\subsection{A finite difference of angles}
+
+Sample $x$ at counts $j$ and $y$ independently
+at $j'$. Select four disjoint sets of flips, each
+changing $b$ negative bits in the first block and
+$b$ positive bits in the second, uniformly among
+such choices. There are enough eligible bits for
+all large $d$. For $S\subseteq[4]$ perform the sets
+indexed by $S$ to obtain $x_S$. Each $x_S$ is
+uniform at its shifted counts by permutation
+symmetry. Thus a fourth mixed difference on
+these vertices has expectation equal to the
+fourth difference of conditional means.
+
+Fix $Z$ and consider the multilinear interpolation
+$f(t)$ of the score vectors $f_{x_S}$ on
+$t\in[0,1]^4$, given by averaging with independent
+inclusions of probabilities $t_j$. Mixed derivatives
+in distinct indices are averages of the corresponding
+mixed vertex differences. Put $D_0=1+|i-i'|$,
+so $D_0\le C\sqrt d$. The score estimates give
+for every nonempty $S\subseteq[4]$
+\begin{equation}\label{eq:der}
+       \sup_t\|\partial_S f(t)\|=O_q(D_0^{-a_{|S|}}),
+                  \qquad
+       a_1=0,\quad a_2=1/3,\quad a_3=1,\quad a_4=5/3.
+\end{equation}
+In fact the first derivative has bounded moments
+by~\eqref{eq:exp}, since $\theta$ changes by bounded
+amounts along the shifts and $Bx$ has bounded
+moments at each vertex. The affine terms have zero
+differences of higher orders because the flip sets
+are disjoint. At order $s\ge2$ the same applies
+to all parts of $R$ of degree below $s$, since
+each monomial depends on at most as many flip
+choices as its degree. The higher parts at each
+vertex cost $O_q(d^{3/2-s+\eta})$ for any small
+$\eta>0$, which implies~\eqref{eq:der}.
+
+For nonzero vectors let
+$H(f,g)=1-2\angle(f,g)/\pi$ and take $g=f_y$.
+Write $A_*\ge1$ for a common upper bound of
+bounded moments, allowed to increase by fixed
+sums and products, excluding negligible events.
+Include $A_Z$ from Section~3, all scaled bounds
+in~\eqref{eq:der}, and the norms of $Bx,R(x)$
+at all vertices and at $y$. We may restrict to
+$A_*\le d^\eta$ for a sufficiently small fixed
+$\eta>0$. Uniformly in $t$,
+\[
+   \|f(t)-dt_0 A\|+\|g-dt_0 A\|\le C A_*\sqrt d,
+            \qquad \|f(t)-g\|\le C A_* D_0.
+\]
+Thus both norms are between $d/(C A_*)$ and
+$C A_*d$ and the angle is at most
+$C A_*^2 D_0/d$. If $D_0\ge C A_*^C$ for a
+sufficiently large constant, then also
+\[
+                 \|\overline{f(t)}-\bar g\|
+                           \ge D_0/(C A_*^C d).
+\]
+Indeed the difference of unnormalized vectors
+equals $2dt_1 l(i-i')$ up to $O(A_*)$ in norm,
+since $w$ is bounded at all vertices. The
+projection of $l$ perpendicular to $A$ has norm
+at least $1/A_*$ by the singular value bound.
+Projecting instead perpendicular to $g$ changes
+this by at most $C A_*^3/\sqrt d$. Project the
+whole difference and divide by the upper norm
+bound on $f(t)$.
+
+On this separated range the order-$j$ derivative
+of $H$ in its first argument, for $1\le j\le4$,
+has operator norm at most
+$C_j A_*^{C_j} d^{-1}D_0^{1-j}$. Indeed use
+$\angle(f,g)=2\arcsin(\|\bar f-\bar g\|/2)$.
+The derivatives of normalization at order $l'$
+cost $C_{l'}\|f\|^{-l'}$ and those of the norm
+at a nonzero vector $v$ cost
+$C_{l'}\|v\|^{1-l'}$, by differentiating the
+powers of the squared norm. The arcsine derivatives
+are bounded at these small angles. Apply the
+chain rule to distinct interpolation variables.
+Every block of $s$ derivatives falling together
+on $f$ gives the additional factor $D_0^{-a_s}$
+by~\eqref{eq:der}. Since $1+a_s\ge2s/3$,
+integrating on the corresponding faces bounds
+every mixed difference of order $k$ from one
+through four by
+\[
+                     C A_*^C d^{-1} D_0^{1-2k/3}.
+\]
+For $D_0<C A_*^C$ the same estimate follows
+directly from the vertex angle upper bound,
+increasing the power of $A_*$. On excluded events
+use bounded signs.
+
+Averaging over $Z$ gives these rates in all fixed
+moments for mixed differences of $\Lambda$, by
+Jensen. For $\Phi(\Lambda)$ use the multilinear
+interpolation of the vertex values of $\Lambda$,
+which stays in $[-1,1]$. All required derivatives
+of $\Phi$ are bounded. The chain rule and H\"older
+bound the expected absolute fourth mixed difference
+by a constant times the sum of
+$(D_0/d)^j D_0^{-8/3}$ for $1\le j\le4$.
+This proves~\eqref{eq:delta}.
+
+\subsection{A test near the changing boundary}
+
+Since $u\ne0$, there is an open box in $(z,w)$
+where $\sgn(z+\psi(w))$ alternates between its
+two values on shifting $w$ by successive multiples
+of $\pi$, starting at a fixed sign. Indeed near
+$w=\pi/2$ the two values of $\psi$ at shifts
+zero and $\pi$ are opposite and nonzero. Use
+$z$ near zero. Choose a smaller box with compact
+closure in this region. All four successive
+shifts by $4b/\sqrt d$ then give the same
+alternation for all large $d$.
+
+Let $\mathcal B$ be its set of count pairs,
+of cardinality comparable to $d$. Define a
+count-dependent test $U$ by requiring for every
+input function $g$
+\[
+          \E_X U(X)g(X)=d^{-1}
+               \sum_{j\in\mathcal B}\Delta^4(\E_j g).
+\]
+The test is obtained by dividing the coefficient
+of each conditional mean by its count probability.
+It is uniformly bounded since each such probability
+is at least $c/d$ by Stirling, and each coefficient
+has magnitude at most $16/d$. Thus
+$|\E U Y|$ is bounded below, by the alternation
+for the limiting boundary and the agreement
+in~\eqref{eq:profile}.
+
+For each $j'$ on the support of $U$ use
+\eqref{eq:delta}. For a given total excess $i$
+there are at most $C\sqrt d$ count pairs in the
+box. As the power $5/3$ is summable,
+\[
+      \left|d^{-1}\sum_{j\in\mathcal B}
+                     \Delta^4 K(j,j')\right|
+          \le C d^{-2}\sqrt d\sum_{l\in\ZZ}(1+|l|)^{-5/3}
+          \le C' d^{-3/2}.
+\]
+Averaging over the other argument against the
+bounded test gives
+$\ip{U}{\Gamma U}=O(d^{-3/2})$. The spectral test
+following~\eqref{eq:path} proves failure at every
+$\tau\le3/2$, completing Theorem~\ref{thm:result}.

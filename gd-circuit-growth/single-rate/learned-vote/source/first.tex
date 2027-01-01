@@ -1,0 +1,244 @@
+\section{The first step learns a vote}\label{sec:first}
+A quantity is \emph{polynomially small} if it is $O(d^{-\delta})$
+for some fixed $\delta>0$. We use this phrase with exponents
+that may shrink finitely many times. All such bounds below hold
+on events of probability tending to one. The empirical average is $\E_n$ and
+$\langle v,w\rangle_m=v^\top w/m$. A norm over rows and examples
+always uses the normalized measures.
+
+Write $A=a/L$, $r=f-F$, and use the reverse fields
+\[
+ d_H=a,\quad k_l=\phi'(z_l)d_l,\quad d_{l-1}=V_l^\top k_l ,
+                   \qquad\phi=\tanh .
+\]
+Superscripts denote time. The update increments are
+\begin{align}
+ \Delta A&=\eta\E_n r h_H,\qquad
+ \Delta W=\eta L \E_n r k_1 x^\top,\nonumber\\
+ \Delta V_l&=\frac{\eta L}{m}\E_n r k_l h_{l-1}^\top .
+                                                       \label{eq:gd}
+\end{align}
+Set $G_l=V_l^0/\sigma$ and define an initial reverse pass
+without derivative masks by
+\[
+         D_H=a^0,\qquad D_{l-1}=G_l^\top D_l.
+\]
+We will use the signs $s_1=\sgn D_1$.
+
+
+\begin{lemma}\label{lem:initial}
+There is a positive scalar $\kappa$, bounded above and below,
+such that for $c_1=\E_x k_1^0(x)$ one has
+\[
+      \E\|c_1-\kappa D_1\|_m^2\le C(m^{-1/2}+d^{-1}).
+\]
+Both $\|a^1-a^0\|_m$ and $\|V_l^1-V_l^0\|_{\HS}$ are
+polynomially small, where $\HS$ denotes Frobenius norm.
+Also
+\[
+   W^1=W^0+\eta L c_1 u^\top + E,\qquad
+   \E\|E\|_m^2\le C\left(L^2/d+1/m+ L^2 d/n\right).
+\]
+\end{lemma}
+\begin{proof}
+All initial matrix operator norms for $l\ge2$ and $\|a^0\|_m$
+are bounded by fixed constants with high probability, with bounded
+moments of every fixed order by Gaussian tails.
+Replacing the sample expectations by population expectations
+costs $O(L^2d/n)$ in expected squared row RMS for $W$ and
+$O(L^2/n)$ in the indicated squared norms for $a,V_l$. Indeed
+the expected squared norm of a sample error conditional on
+initialization is bounded by the single-example second moment
+divided by $n$. Dropping $F_0$ from the population residual costs
+$O(1/m)$ in all these squared norms by
+$\E |F_0(x)|^4\le 3/(m^2L^4)$ and Cauchy--Schwarz.
+For $W$ use also Bessel's inequality
+$\|\E_x v(x)x^\top\|_m^2\le\E_x\|v(x)\|_m^2$.
+
+We give the two-input covariance calculation at initialization.
+For a pair $x,y$ put $r_0=x^\top y/d$, and let $Q_l(r_0)$,
+$M_l(r_0)$ be the expectations of $\phi(Z)\phi(Z')$ and
+$\phi'(Z)\phi'(Z')$ for a centered Gaussian pair. Its variances
+are one and its covariance is $r_0$ at $l=1$. At $l\ge2$
+the variances are $\sigma^2 Q_{l-1}(1)$ and the covariance
+is $\sigma^2 Q_{l-1}(r_0)$. Write $\mu_l^0=\E\phi'(Z)$ for
+these single-field expectations. Then to $O(m^{-1/2})$ in
+mean absolute error,
+\begin{align*}
+  \langle h_l^0(x),h_l^0(y)\rangle_m &\simeq Q_l(r_0),\\
+  \langle k_l^0(x),k_l^0(y)\rangle_m
+       &\simeq \sigma^{2(H-l)}\prod_{j=l}^H M_j(r_0),\\
+  \langle k_1^0(x),D_1\rangle_m
+       &\simeq \kappa=\sigma^{H-1}\prod_{j=1}^H\mu_j^0,\qquad
+          \|D_1\|_m^2\simeq 1 .
+\end{align*}
+These are uniform error estimates for each fixed pair.
+For the forward identities use conditional averaging of independent
+Gaussian pairs at each layer. The expectations are Lipschitz
+in the covariance matrix by Gaussian interpolation and bounded
+second derivatives, including singular pairs by continuity.
+The same argument handles empirical products of derivative masks.
+For the reverse identities, at layer $l$ condition on earlier
+arrays and $G_l$ applied to the two preceding vectors. On the
+orthogonal complement of their span the matrix is still fresh
+Gaussian, even after conditioning on all later hidden arrays.
+The reverse vectors from above, including $D_l$, are determined
+once the readout is given. Replacing the action of $G_l^\top$
+on them by that of an independent copy costs $O(m^{-1/2})$
+in row RMS in expectation. Indeed only a projection of rank at
+most two changes. In the original term, conditional on all
+hidden matrices, the projected vector is a linear function of the
+independent readout with operator norm of bounded second moment.
+The copied term obeys the same estimate. Conditional averaging
+over the fresh copy now multiplies the incoming inner products
+by the appropriate mean mask products. The top layer just uses
+independent Gaussian readout squares. These errors are $O(m^{-1/2})$ also in any fixed moment norm.
+Indeed each conditional empirical average of independent terms
+has that rate by expanding even centered moments. Projection
+errors use only fixed-rank Gaussian moments. H\"older handles
+products in the induction.
+
+All $Q_l$ are odd and $M_l$ even, with uniformly bounded
+derivatives through order four by the same covariance interpolation.
+Since $M_l(0)=(\mu_l^0)^2$,
+averaging the formulas for the inner products over independent
+$x,y$ gives the first assertion using $\E r_0^2=1/d$.
+
+For the remaining estimates we need bounds uniform even when
+$m$ is small relative to $d$. Consider the vector or matrix
+functions
+\[
+    h_H^0(x),\qquad k_l^0(x)(h_{l-1}^0(x))^\top/m\ (l\ge2),
+                 \qquad k_1^0(x)-c_1 .
+\]
+The first two are odd. The last is even and centered. For any
+one $P$ of these functions, in the indicated Hilbert metric,
+the expected squared norm of a Fourier coefficient depends
+only on its level $j$, and distinct coefficients are orthogonal
+in expectation, by signed permutation symmetry of $W^0$.
+By Parseval each such expectation is $O(1/\binom dj)$.
+For $j\ge d-1$ it is also $O(d^{-2})$, as we now justify.
+
+Take half differences on two distinct coordinates in the
+character. Write them as integrals of mixed derivatives on
+$[-1,1]^d$. Their joint RMS is $O(1/d)$ uniformly on that box.
+For detail, scale each input derivative by $\sqrt d$. The
+differentiated first fields, and ordinary first fields, have
+bounded moments at every fixed order per coordinate.
+For the forward recursion, conditional on preceding layers
+a Gaussian row acting on a vector has moments bounded by the
+corresponding powers of its RMS times constants. The product
+rule, H\"older and bounded activation derivatives therefore
+propagate these moment estimates for every field and its first
+and mixed derivatives. For the reverse fields, condition on the
+hidden matrices and average the squared row RMS over $a^0$.
+This gives the normalized squared Frobenius norm of a product of
+matrices and masks, summed over a bounded number of product-rule
+terms before squaring. The undifferentiated factors have bounded
+operator-norm moments. One differentiated diagonal factor has
+bounded normalized Frobenius moments. In the case of two such
+factors use their normalized Schatten-four norms and Schatten
+H\"older, with operator norms in the other positions. These
+diagonal norms have bounded moments by the forward estimates.
+The same reasoning gives higher fixed moments of the reverse
+RMS by Gaussian moments, so it handles the outer products too.
+Undoing both scalings proves the bound.
+
+It follows that the expected squared coefficient norms are at
+most $C/d$ for the odd functions and $C/d^2$ for the centered
+even function. Applying the orthogonality to $f$ for the odd
+functions and to each $x_i f$ for the even one, then summing
+over $i$, proves the lemma by \eqref{eq:gd}.
+\end{proof}
+
+\begin{lemma}[Persistence at the input]\label{lem:bottom}
+For any prescribed fixed polynomial deadline, at every step
+starting with step one, $\|h_1^t(x)-s_1C(x)\|_m\le d^{-\epsilon/80}$
+except on a set of smaller than any inverse polynomial measure,
+both empirical and test. When $m\ge d^{2\epsilon}$ we may replace
+$\epsilon/80$ by any fixed $0<\gamma<\epsilon/6$.
+\end{lemma}
+\begin{proof}
+Put $\delta=\epsilon/16$ and $J=d^{\alpha-b}$.
+Conditional on $D_2$ the entries of $D_1$ are independent normal
+with variance $\|D_2\|_m^2$, which converges to one by conditioning
+successively in the linear reverse pass. Discard rows with
+$|D_{1i}|\le d^{-\delta}$, with $|c_{1i}-\kappa D_{1i}|>
+\kappa d^{-\delta}/2$, with $\|W_i^0\|_2>2$ or with
+$\|E_i\|_2>Jd^{-3\delta}$. By Lemma~\ref{lem:initial} and
+Markov's inequality the discarded fraction is at most
+$d^{-\delta/2}$ with high probability. On retained rows
+the vote term has sign $s_{1i} C(x)$ and magnitude at least
+a constant times $Jd^{-\delta}$.
+
+On a fresh input, the other two terms in the row have total
+absolute value below $Jd^{-2\delta}$ except with exponentially
+small probability, by the subgaussian sign bound. To check
+training examples, omit just the tested summand from the first
+gradient step, keeping the divisor $n$. The resulting error row
+is independent of this example conditional on initialization and
+the other examples. The omitted row vector has norm at most
+$C L\sqrt d\,d^\delta/n$ except on an exponentially small
+fraction of row-example pairs. Indeed $|F_0|$ is uniformly bounded
+on the initial readout norm event. For each independent example
+and neuron the initial reverse field conditional on the hidden
+arrays is centered Gaussian with bounded variance on the hidden
+matrix norm event. Gaussian tails and Markov's inequality give
+the fraction bound, with no upper restriction on $m,n$.
+The omitted term contributes at most $C L d^{1+\delta}/n
+=o(Jd^{-2\delta})$ to the preactivation. Apply the same
+subgaussian bound to the remaining row when its error norm is
+at most $2Jd^{-3\delta}$, before selection of the good rows.
+Markov's inequality over pairs and then over rows, discarding an
+additional exponentially small fraction of rows, gives the claimed
+initial saturation outside exponentially small empirical and test
+fractions on each retained row.
+
+Through any polynomial deadline, all $\|V_l^t\|_{\op}$,
+$\|a^t\|_m$ and all residual maxima are polynomially bounded.
+In fact $\Delta A$ is a gradient step with covariance of operator
+norm at most one, so $\|A^t\|_m\le \|A^0\|_m+t\eta$.
+Then \eqref{eq:gd} bounds the matrices successively from the
+top down, using row RMS for the reverse vectors. In particular
+$\|d_1^t(x)\|_m$ is bounded by a fixed polynomial for every input.
+Discard at most $d^{-\delta}$ of the rows so each remaining
+row has polynomial empirical RMS of $d_{1i}^t$ simultaneously
+throughout the run, by summing squares over time. While the
+preactivations on the earlier good examples retain half their
+initial lower bound, their masks are exponentially small.
+On the exceptional examples use Cauchy--Schwarz with the
+empirical RMS bound. Thus the total change of each retained
+weight row after the first step is smaller than any inverse
+power, by \eqref{eq:gd} and induction. This also controls test
+inputs since they have norm $\sqrt d$. Averaging the exceptional
+fractions and applying Markov's inequality once more proves the
+claim.
+
+For the sharper bound suppose $m\ge d^{2\epsilon}$. Then
+\[
+ \E\|c_1-\kappa D_1\|_m^2+\E\|E\|_m^2/J^2=O(d^{-\epsilon})
+\]
+by Lemma~\ref{lem:initial}, since $1-2b>2\epsilon$.
+Choose $2\gamma<\tau<\epsilon/3$ and $\zeta>0$ so small that
+$3\tau+4\zeta<\epsilon$. Retain rows satisfying
+\[
+ |D_{1i}|>d^{-\tau},\quad
+ |c_{1i}-\kappa D_{1i}|\le d^{-\tau-\zeta},\quad
+ \|W_i^0\|_2\le2,\quad \|E_i\|_2\le Jd^{-\tau-2\zeta}.
+\]
+The expected fraction failing either error bound is
+$O(d^{-\epsilon+2\tau+4\zeta})=o(d^{-\tau})$. The Gaussian
+bounds on $D_1,W^0$ and Markov's inequality thus give a total
+discarded fraction $o(d^{-2\gamma})$ with high probability.
+The vote has magnitude at least a constant times $Jd^{-\tau}$.
+For the sign tail estimates above use threshold $Jd^{-\tau-\zeta}$
+for the other terms. It exceeds their row norms by a polynomial
+factor. Using $d^\zeta$ for the reverse field cutoff in the
+omitted summand, its preactivation contribution is at most
+$C L d^{1+\zeta}/n\le C J d^{-b-\epsilon+\zeta}$, even smaller
+than $Jd^{-\tau-2\zeta}$. Thus the same argument gives saturation
+with exponentially small exceptions. Discard at most $d^{-\tau}$
+more rows for the reverse RMS estimates. The proof of persistence
+is unchanged, and the square root of the discarded fraction is
+$o(d^{-\gamma})$, as required.
+\end{proof}

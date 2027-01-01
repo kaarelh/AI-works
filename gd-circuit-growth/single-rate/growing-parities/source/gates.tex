@@ -1,0 +1,205 @@
+\section{Computing the test for disjoint parity gates}\label{sec:gates}
+
+Orient the gate bits $Y_j$ so that $G$ now has all its
+singleton coefficients equal to $p>0$. Keep any resulting
+orientation of the underlying products. The first odd level
+of $f$ is $k$, with exactly these parity terms. In particular
+one can delete a single index from a gate to see a coefficient
+of $P_w(x)$ of magnitude $p\ge 1/r$ for every $x$. This proves
+the additional coefficient condition of Theorem~\ref{thm:general}.
+
+\subsection{A bound on small intervals}
+For one block and a fixed input, the contribution to $P_w(x)/p$
+is, up to sign, a random variable of the form
+\[
+     U=\sum_{i=1}^k x_i\prod_{j\ne i} w_j .
+\]
+Its characteristic function is bounded by $C_k(1+|t|)^{-c_k'}$
+for a positive constant $c_k'$. Indeed $U$ is affine in $w_1$,
+with nonzero multilinear slope polynomial $A$ in the other
+normals. The probability that $|A|\le u$ is $O_k(u^c)$ for
+some $c>0$. To verify this for any of the finitely many fixed
+polynomials needed here, induct on degree. Choose a variable
+in a highest-degree monomial. If its coefficient has magnitude
+above $\sqrt u$, condition on the other variables and use the
+Gaussian density bound $O(\sqrt u)$. Otherwise use induction
+on the coefficient. Constants start the induction. Now condition
+in the characteristic function on all but $w_1$ and bound by
+$\E\exp(-t^2 A^2/2)$, splitting at $|A|=|t|^{-1/2}$.
+The sum of a sufficiently large fixed number of independent
+blocks therefore has bounded density by Fourier inversion, and
+further convolution preserves the bound. This proves
+\[
+       \Pr\{|P_w(x)|\le d^{-1/4}\}
+                  \le C_k r d^{-1/4}\le d^{-1/12}
+\]
+for all sufficiently large $d$. The same argument gives zero
+tie probability for the halfspaces used below.
+
+\subsection{The odd Fourier coefficients of a random halfspace}
+Within block $j$ write
+\[
+      L_{ji}=\prod_{h\ne i}|w_{jh}| .
+\]
+For the moment fix these magnitudes. With the orientation of the
+gate included, the signs of the $k$ coefficients in that block
+are uniform over all lists whose product is the gate orientation.
+Indeed the map on coefficient signs before orientation takes an
+input list to all products deleting one entry. For odd $k$ its
+image has product one and each image point has two preimages,
+related by overall negation. Blocks are independent.
+Consequently the average of $s_w(x)$ over the signs, given
+the magnitudes, is the conditional mean of
+\[
+    h_L(Z)=\sgn\sum_{j,i} L_{ji} Z_{ji}
+\]
+on independent fair signs $Z$ given the block products
+$Y_j(x)$. For $A\subseteq[r]$ define its coefficients
+\[
+      q_A(L)=\E_Z h_L(Z)\prod_{j\in A}\prod_i Z_{ji}.
+\]
+They vanish for even $|A|$ by oddness. These coefficients
+describe both factors in the similarity:
+\begin{equation}\label{eq:pair}
+ J(x)=\E_L\left[
+      \left(\sum_{A\ \mathrm{odd}} q_A Y_A(x)\right)
+      \left(\sum_{A\ \mathrm{odd}} q_A\widehat G(A)\right)
+           \right],\qquad Y_A=\prod_{j\in A}Y_j .
+\end{equation}
+To see why the two factors can be averaged this way, note that
+the label correlation $\E_X s_w(X)f(X)$ is already independent
+of the coefficient signs given the magnitudes. Absorb the
+coefficient signs by a change of raw bits. The oriented products
+then become the ordinary products of the transformed bits.
+Fourier expansion over the block signs gives \eqref{eq:pair}.
+
+Here are the estimates that will distinguish the majority
+even at its smallest possible vote margin. All moment norms
+in the rest of this section refer to the Gaussian magnitudes.
+Write $q_j=q_{\{j\}}$. For a nonzero constant $c_*$,
+\begin{align}
+ r^{k/2}\E q_j&\longrightarrow c_*,&
+             \|q_j\|_2&=O_k(r^{-k/2}),                    \label{eq:one}\\
+ \left\|\sum_{|A|\ge3}|A||q_A|\right\|_2
+            &=O_k(r^{3-3k/2}),&
+ \left(\E\sum_{|A|\ge3}q_A^2\right)^{1/2}
+            &=O_k(r^{3/2-3k/2}).                         \label{eq:rest}
+\end{align}
+
+\begin{proof}
+Smooth the sign by adding independent normal noise of scale
+$\tau=\exp(-C r)$ before taking its expectation, for a sufficiently
+large fixed $C$. The expected absolute change in the smoothed
+function over magnitudes and signs is $O_k(\sqrt\tau)$ by the
+small-interval argument and a Gaussian tail, since the random
+sum with independent uniform signs has bounded density.
+For clarity about the latter assertion, conditional on the
+product of the signs of a block, that block has the law of $U$
+above up to orientation. The same characteristic-function
+bound applies to the mixture. Since the change is bounded by two,
+each coefficient changes in $L^2$ by $O_k(\tau^{1/4})$.
+Taking $C$ large absorbs even the sum over $r2^r$ terms.
+
+For the smoothed coefficients put
+\[
+      S_j(t)=\prod_i\sin(t L_{ji}),\qquad
+      C_j(t)=\prod_i\cos(t L_{ji}).
+\]
+For odd $|A|$ the smoothed coefficient is
+\begin{equation}\label{eq:sin}
+ \frac{2}{\pi}(-1)^{(k|A|-1)/2}
+   \int_0^\infty e^{-\tau^2t^2/2}
+       \prod_{j\in A} S_j(t)\prod_{j\notin A} C_j(t)
+                                      \,\frac{dt}{t}.
+\end{equation}
+This follows by integrating the Fourier representation of the
+Gaussian density to recover the smoothed sign, then averaging
+each bit. Each block has the same law. At small positive $t$,
+\[
+ \|S_j(t)\|_2=O_k(t^k),\qquad
+ \|C_j(t)\|_2\le1-c t^2,\qquad
+ \E S_j(t)\sim t^k\E\prod_i L_{ji},\quad
+ \E C_j(t)=1-k t^2/2+O_k(t^4).
+\]
+These follow by dominated convergence and Gaussian moments.
+
+We bound contributions away from zero uniformly in the
+coefficient lists. For every fixed $t_0>0$ there is $\theta<1$
+such that
+\[
+         \big\||S_j(t)|+|C_j(t)|\big\|_2\le\theta
+                              \quad(t\ge t_0).
+\]
+The sum is at most one by H\"older on the two-element space,
+and strictly less almost surely for $k\ge3$ and $t>0$.
+For uniformity at infinity the vector of magnitudes has a
+density: its logarithm is an invertible linear transformation
+of the vector of log absolute normals. Their joint law modulo
+$2\pi$ after multiplication of the magnitudes by $t$ converges
+to uniform by the Riemann--Lebesgue lemma on each nonconstant
+Fourier character and uniform trigonometric approximation.
+The limiting second moment is strictly below one. Continuity
+handles compact intervals. Summing absolute products in
+\eqref{eq:sin}, multiplying by at most $r$ and using independence
+over blocks now costs at most $r\theta^r$ in $L^2$ at each
+$t\ge t_0$. The integral of the remaining scalar weight on
+this region is $O(1+\log(1/\tau))=O(r)$. This controls all
+the required tails.
+
+At small $t$ set $a=\|S_j(t)\|_2$, $b=\|C_j(t)\|_2$.
+Choose $t_0$ small enough that $a+b\le e^{-c t^2}$.
+The singleton bound follows by integrating
+$C t^k e^{-c(r-1)t^2}$ against $dt/t$. Its mean, after
+$t=u/\sqrt r$ and multiplication by $r^{k/2}$, has limit
+\[
+    \frac{2}{\pi}(-1)^{(k-1)/2}\E\prod_i L_{ji}
+               \int_0^\infty u^{k-1} e^{-ku^2/2}\,du\ne0
+\]
+by the same domination. For the first tail in \eqref{eq:rest}
+the integrand norm is at most
+\[
+       \sum_{s\ge3}s\binom rs a^s b^{r-s}
+          \le 3\binom r3 a^3(a+b)^{r-3},
+\]
+using $s\le3\binom s3$. For the second take the Hilbert norm
+over sets and magnitudes before integration. It is bounded by
+$\binom r3^{1/2}a^3(a^2+b^2)^{(r-3)/2}$.
+Integration gives \eqref{eq:rest}.
+\end{proof}
+
+\subsection{Reading off the majority}
+Write $Q=\sum_j q_j$, $S=\sum_j Y_j(x)$. By exchangeability,
+the singleton-singleton contribution to \eqref{eq:pair} is
+\[
+       p\,S\,\E Q^2/r .
+\]
+By \eqref{eq:one} and Jensen its magnitude is at least
+$c p|S| r^{1-k}$, with the sign of $S$.
+Consider first the terms with a singleton in the second factor
+and at least three blocks in the first. The coefficients
+$\E q_A Q$ depend only on $|A|$. For odd $s$,
+\[
+ \left|\binom rs^{-1}\sum_{|A|=s}Y_A(x)\right|\le s |S|/r .
+\]
+Indeed change $|S|$ of the majority signs so the two counts
+are interchanged. The average product negates by permutation
+symmetry and oddness, and a uniform $s$-set touches a changed
+position with probability at most $s|S|/r$.
+Consequently this error is at most
+\[
+   \frac{p|S|}r \|Q\|_2
+           \left\|\sum_{|A|\ge3}|A||q_A|\right\|_2
+       \le C_k p|S| r^{3-2k} .
+\]
+The remaining terms have a nonsingleton in the second factor.
+By Parseval for $G$ and Cauchy--Schwarz they total at most
+\[
+  \left\|\sum_A |q_A|\right\|_2
+     \left(\E\sum_{|A|\ge3}q_A^2\right)^{1/2}
+              \le C_k r^{5/2-2k}.
+\]
+Both are smaller than the leading term by a factor tending
+to zero, even for $|S|=1$ and $p=1/r$, since $k\ge3$.
+It follows that $J(x)$ has the sign of $S$ everywhere, and
+$|J(x)|\ge c_k' r^{-k}\ge d^{-1/20}$ for sufficiently large
+$d$ by \eqref{eq:rule}. This proves the hidden-gate theorem.

@@ -1,0 +1,338 @@
+\section{Quadratic scores with a shared random readout}
+\label{sec:gaussian}
+
+The converse will use cancellation in averages over initialization.
+This section proves estimates for a fixed list of distinct rows,
+uniform in their indices. We work on the good hidden event
+$\Omega$ of the covariance estimates in Section~\ref{sec:trajectory},
+including the conditional covariance estimate for the $Z_i$.
+All moment estimates are integrated with its indicator.
+Write $O_*(a)$ for a quantity whose $L^q$ norm is at most
+$C_q a$ for every fixed finite $q\ge2$. This includes independent
+uniform test points $x,y$ when present. Vector and tensor norms
+inside moments are Euclidean. Bounds by $O_*(1)$ allow restriction
+to magnitude at most $d^\delta$ for any fixed $\delta>0$
+at negligible probability cost.
+
+Let $\rho=\E_X W(X)$. Conditional on hidden arrays, $\rho$
+is Gaussian with bounded mean and variance bounded above
+and below by positive constants by \eqref{eq:covs}.
+We can use a smooth cutoff $0\le\zeta(\rho)\le1$ supported
+on $|\rho|\ge a$, equal to one on $|\rho|\ge2a$, for any
+fixed $a>0$. The loss in probability is $O(a)+o(1)$.
+All uses of $1/\rho$ extend it smoothly with bounded
+derivatives off $|\rho|\ge a$. In identities involving a true
+reciprocal we work on that set. Write
+\[
+  v=\E_X W(X)X/\rho,\quad \omega(x)=(\alpha_1/\alpha_0)v^\top x,
+  \qquad
+  R_i(x)=P_i(x)/(1+\omega(x)).
+\]
+Here too extend the reciprocal smoothly and positively outside
+$|\omega|\le1/2$. Indeed $|v|\le C_a\|W\|_2=O_*(1)$, so
+$\sup_x|\omega(x)|=O_*(d^{-1/2})$. The signs are unchanged.
+The purpose of this rescaling is to remove changes of the
+score parallel to its large constant component.
+
+\subsection{Concentration of the first slopes}
+
+We give details about moments, including derivatives used
+later. For deterministic $u(X)$ of bounded second norm,
+$\overline m_i=\E_X m_i(X)$ and $D_i^\circ=\E_X D_i(X)$,
+one has
+\begin{align}
+ \E_X u m_i &=\overline m_i\,\E_X u+O_*(d^{-1/2}),\notag\\
+ \E_X u D_i &=D_i^\circ\,\E_X u+O_*(d^{-1/2}),             \label{eq:center}
+\end{align}
+and the second estimate holds also for $B$ in place of $D_i$.
+To see the first, condition up to the layer below $L$ and
+represent the field $Z_i$ by its constant direction and
+a Gaussian remainder. More explicitly regress on its uniform
+mean. The regression coefficient is $1+O(N^{-1/4})$ uniformly,
+as the ideal covariance has constant row sum bounded below.
+The remaining covariance on $L^2(\mu)$ has operator norm
+$O(1/d)$ by \eqref{eq:eig} and the uniform covariance error.
+Its diagonal differs from a constant by $O(N^{-1/4})$.
+The conditional mean of $m_i$ therefore differs from a
+constant by $O_*(N^{-1/4})$ by Gaussian differentiation.
+Its pairing with $u$ is Lipschitz in the remaining standard
+Gaussian coordinates with constant $C\|u\|_2/\sqrt d$ by
+the covariance bound. Gaussian concentration proves the
+estimate. The other two assertions follow immediately by
+linearity and \eqref{eq:covs}. Also
+$\overline m_i^{-1}=O_*(1)$ by Jensen and the finite Gaussian
+moments of $\cosh^2 Z_i(X)$.
+
+We will use the following product version with
+$J_i(X)=m_i(X)D_i(X)$:
+\begin{align}
+ \E_X u W m_i &=\overline m_i\,\E_X uW+O_*(d^{-1/2}),\notag\\
+ \E_X u W J_i &=\overline m_i D_i^\circ\,\E_X u W
+                                      +O_*(d^{-1/2}).     \label{eq:prod}
+\end{align}
+Indeed, condition on hidden arrays and write
+$B=B^\circ+\widetilde B$, $D_i=D_i^\circ+\widetilde D_i$
+by subtracting uniform means. Terms with one centered
+Gaussian field paired against $u m_i$ or $uYm_i$ are
+$O_*(d^{-1/2})$ by the operator bound, and may be multiplied
+by bounded-moment scalar factors. For the product
+$\widetilde B\widetilde D_i$ the conditional mean is uniformly
+$O(p^{-1/2})$. Its covariance kernel is the product of the
+two centered covariance kernels plus a cross product
+$O(p^{-1})$ by the Gaussian fourth moment. The first product
+has operator norm $O(1/d)$ since one factor has this bound
+and the other is positive semidefinite with bounded diagonal.
+This Schur product bound follows by multiplying the positive
+semidefinite inequality by the second factor entrywise.
+Gaussian polynomial hypercontractivity gives all fixed moments.
+Terms with no centered fields use the first estimate of
+\eqref{eq:center}. This proves \eqref{eq:prod}.
+
+For the rest of this section and the next, $U_i$ denotes a
+slope vector, distinct from the weight matrices of
+\eqref{eq:model}. Put
+\begin{equation}\label{eq:slope}
+ C_i=\alpha_0\E_X WJ_i,\qquad
+             U_i=d\alpha_1\E_X W(X)J_i(X)\,(X-v)
+\end{equation}
+For independent copies
+of all arrays write primes. On the cutoff support we have
+\begin{align}
+ |U_i| &=O_*(1),\qquad
+  h^\top U_i=O_*(d^{-1/2})\quad\text{for each deterministic unit } h,
+                                                       \notag\\
+           U_i^\top U'_j&=O_*(d^{-1/2}).                 \label{eq:overlap}
+\end{align}
+The norm bound uses Parseval, the directional bound follows
+from \eqref{eq:prod} with $u=1,h^\top X$ since the constant
+parts cancel, and the last bound is by conditioning on
+the independent copy. In particular the maximum component
+of $U_i$ is $O_*(d^{-1/3})$, taking higher moments and a
+union bound.
+
+\paragraph{Derivatives in the readout.}
+The same estimates hold for any fixed number of Gaussian
+derivatives in $\xi$, including mixed derivatives across
+independent copies, using Euclidean tensor norm. Here is
+a useful precise justification. Before dividing by $\rho$ use
+$\rho U_i=d\alpha_1(\rho\E_X WJ_i X-\E_X WJ_i\,\E_X WX)$.
+The polynomial on the right has the directional estimate
+globally, by the very same cancellation. Its inner product
+with its primed counterpart has the same global bound as
+in \eqref{eq:overlap}. A polynomial of fixed degree in standard
+normals, conditional on hidden arrays, has $L^2$ norms of
+each Gaussian derivative tensor bounded by a degree-dependent
+constant times its $L^2$ norm, by orthogonal Hermite expansion.
+All fixed higher moments satisfy the analogous bound by
+hypercontractivity and summing squares. The same proof works
+with Hilbert-valued polynomials by summation in an orthonormal
+basis. Apply this before using the smooth reciprocal, then
+use the product rule and H\"older. In particular we retain
+the small factor for the \emph{contracted} expression
+$U_i^\top U'_j$, even after differentiation. For maximum
+components apply the same union bound after differentiating.
+
+\subsection{Dependence on the input}
+
+For scalar functions on the cube take $\partial_J$ in the
+unique multilinear extension. Use $|\nabla^k f(x)|$ for
+the Euclidean norm over $|J|=k$ of $\partial_J f(x)$,
+including order zero.
+\begin{lemma}\label{lem:expansion}
+On the support of the cutoff,
+\[
+          dR_i(x)=d C_i+ U_i^\top x+E_i(x),\qquad
+      |\nabla^k E_i(x)|=O_*(d^{1-\max(2,k)}) .
+\]
+The remainder estimates persist under every fixed number
+of Gaussian derivatives. The same statements hold with
+$D_i$ replaced by the constant one, with the corresponding
+definitions of the other quantities.
+\end{lemma}
+
+\begin{proof}
+Use the Fourier eigenvalues of $A$. For $dP_i$ at any fixed
+level $j\ge2$ the coefficient vector has norm at most
+$d\alpha_j\|WJ_i\|_2=O_*(d^{1-j})$. Its multilinear
+derivative array of any fixed order satisfies the same
+bound by Parseval and cube hypercontractivity. To justify
+truncation, approximate $A$ by its Taylor polynomial at zero
+through sufficiently high fixed degree. At every fixed $x$
+the cost in $dP_i$ is $O_*(d^{1-(j+1)/2})$ for truncation
+at $j$, using overlap moments, bounded pointwise moments
+and Cauchy--Schwarz. A derivative on the cube is a signed
+average of finitely many evaluations at flipped inputs. Thus
+this error, also accounting for the polynomial number of
+derivative entries and restoring the exact low coefficients,
+can be made arbitrarily small. The truncated kernel obeys
+the same upper eigenvalue estimates. These arguments also
+work for Gaussian derivatives by the polynomial estimate above.
+
+Writing $E_0$ for levels at least two of $dP_i$, we have
+\[
+       E_i(x)=\frac{E_0(x)-\omega(x) U_i^\top x}{1+\omega(x)} .
+\]
+The identity holds when the extension is unnecessary.
+Elsewhere its smooth extension changes the estimates by
+a negligible amount since $\sup_x|\omega(x)|>1/2$ has
+negligible probability and all terms have polynomial moments.
+Expand the reciprocal through any high fixed order with
+the same convention. Since $\omega(x)=O_*(d^{-1})$ at a
+random point by sign moments, multiplying a degree-$j$ term
+by $\omega^l$ gives degree at most $j+l$ and size
+$O_*(d^{1-j-l})$ for $j\ge2$, and the same bound at $j=1$
+using $U_i^\top x$. The derivative arrays have these bounds
+by the same fixed-degree argument, and only $j+l\ge\max(2,k)$
+survive at order $k$. Smooth reciprocal derivatives and the
+geometric remainder obey these estimates by the product
+rule, or by taking the original truncation order larger
+to cover the fixed number of derivatives.
+\end{proof}
+
+\subsection{Gaussian directions that move the scores}
+
+For independent uniform $x,y$ and any fixed number $r$ of
+distinct rows, form the vector with two entries per row
+\begin{equation}\label{eq:vector}
+     \mathcal V_i=(R_i(y),\ d[R_i(x)-R_i(y)]) .
+\end{equation}
+Write $\mathbf d_i(X)$ for the coefficient vector of $D_i(X)$
+in $\xi$. Use the following $2r$ directions in $\xi$, held
+fixed under Gaussian differentiation:
+\[
+       e_{i0}=\E_X \mathbf d_i(X),\qquad
+       e_{i1}=\E_X \mathbf d_i(X)(x-y)^\top X .
+\]
+Their norms are bounded by \eqref{eq:covs} and
+\eqref{eq:eig}. For a single input $y$ we can use just
+the entries $R_i(y)$ with directions $e_{i0}$.
+Likewise we may use the entries $C_i$ alone with these
+directions.
+
+\begin{lemma}\label{lem:jac}
+For every fixed $\delta>0$, except on a negligible event
+on $|\rho|\ge a$, the matrix of derivatives of
+\eqref{eq:vector} in these directions has determinant of
+absolute value at least $d^{-\delta}$. The same holds
+for the two shorter lists. The entries of the matrix and
+all their fixed-order Gaussian derivatives are $O_*(1)$
+on this set.
+\end{lemma}
+
+\begin{proof}
+Write $h=x-y$. Differentiating $D_j(X)$ in $e_{i0},e_{i1}$
+gives respectively
+\[
+         \1_{i=j}\kappa_0,\qquad
+         \1_{i=j}\kappa_1 h^\top X
+\]
+up to $O(\sqrt d\,p^{-1/4})$ uniformly, by \eqref{eq:covs}
+and the eigenvalue formula. Here $\kappa_j$ are the Fourier
+eigenvalues. Differentiating $B(X)$ gives errors only.
+In the derivative of the vector the contribution of all
+these errors, including through $v$ and $\omega$, is
+$O_*(d^{-3})$ by $p\ge d^{100}$, the factor $d$ in the
+second entry, and the bounded moments of $W,J_i$ in
+each fixed input norm. For example a perturbation of $B$
+bounded by $\varepsilon$ changes $v$ to first order by
+$O_*(\varepsilon)$ by Parseval, and perturbing $D_j$
+by that amount changes each $P_j$ by $O_*(\varepsilon)$.
+Thus it suffices to compute a diagonal block treating $W$
+as fixed.
+
+For $e_{i0}$ the first entry of that block is
+$\alpha_0\kappa_0\rho\,\overline m_i+O_*(d^{-1/2})$
+by \eqref{eq:prod} and Lemma~\ref{lem:expansion} with
+$D_i$ replaced by one. The second entry is $O_*(1)$.
+For $e_{i1}$ the first entry is $O_*(d^{-1/2})$
+by Cauchy--Schwarz using $\kappa_1=O(1/d)$. The second
+entry is
+\[
+      d\alpha_1\kappa_1\E_X Wm_i
+                          (h^\top X)(h^\top X-h^\top v)
+                                      +O_*(d^{-1}).
+\]
+Indeed apply the directional derivative to
+Lemma~\ref{lem:expansion}, with the errors already removed.
+The part with $h^\top v$ costs $O_*(d^{-1})$ by random
+sign moments and Parseval. The other mean equals
+\[
+ |h|^2\,\E_X Wm_i+O_*(1)
+             = |h|^2\rho\,\overline m_i+O_*(\sqrt d).
+\]
+For the first equality use the off-diagonal quadratic form
+whose coefficients are level-two coefficients of $Wm_i$.
+Their squared sum is bounded by $\|W\|_2^2$, so the estimate
+follows from sign moments in $x,y$. Also
+$|h|^2=2d+O_*(\sqrt d)$. The two diagonal entries therefore
+have magnitudes bounded below by a constant times
+$a\overline m_i$ up to $O_*(d^{-1/2})$, and the off-diagonal
+product is small. The reciprocal moments of $\overline m_i$
+prove the determinant claim. For the shorter vectors the
+first diagonal calculation suffices, including directly
+for $C_i$. The derivative bounds follow from the expansion
+lemma and the moment bounds for the slopes and constants,
+using sign moments in $x,y$.
+\end{proof}
+
+We detail the integration estimate we will use repeatedly.
+Let $J$ be the directional derivative matrix above, and
+insert a smooth cutoff $\eta_\delta$ equal to one for
+$|\det J|\ge 2d^{-\delta}$ and zero for
+$|\det J|\le d^{-\delta}$. It can be taken to be a fixed
+smooth function of $d^\delta\det J$. For every fixed order
+$l$ and smooth bounded test function $b$ with bounded
+derivatives, expectations of the form
+\begin{equation}\label{eq:ibp}
+ \E_\xi\,\zeta(\rho)\eta_\delta\, H_0\,
+              (\partial_{j_1}\cdots\partial_{j_l} b)(\mathcal V)
+\end{equation}
+can be bounded after averaging over hidden arrays and $x,y$
+by $C d^{C_l\delta}\|b\|_\infty$ times a fixed high moment
+norm of $H_0$ and its Gaussian derivatives through order $l$
+on $|\rho|\ge a$. The constant in the exponent may depend
+on list length. This estimate also holds with an independent
+second copy of all parameters and a test depending on both
+lists. To see it, apply the chain rule with $J^{-1}$ to
+replace each partial derivative by a combination of
+directional derivatives, then integrate by parts:
+\[
+ \E_\xi A\,\partial_e B
+       =\E_\xi B\big((e^\top\xi)A-\partial_e A\big).
+\]
+Iterate, keeping the inverse only on the support of the cutoffs.
+The entries of the inverse are cofactors divided by the
+determinant. Their derivatives cost fixed powers of
+$d^\delta$ times polynomial expressions in bounded-moment
+entries, as do the derivatives of the cutoffs. H\"older
+gives the stated bound. It applies also to a derivative
+taken in any one of finitely many fixed combinations of
+output coordinates. No bound on derivatives of $b$ occurs
+in the result. In particular the estimate is uniform under
+smoothing of bounded signs.
+
+\begin{lemma}\label{lem:close}
+Let $v_i^*=\sgn C_i$ and $v^*=(v_i^*)_{i\le p}$. On the
+cutoff, for every fixed positive integer $j$,
+\[
+  \E\,\1_\Omega\zeta(\rho)\E_x
+       \left(\frac1p\#\{i:s_i(x)\ne v_i^*\}\right)^j
+                               \le C_{j,a}d^{-j/2}.
+\]
+The outer average is over initialization.
+\end{lemma}
+
+\begin{proof}
+For fixed distinct indices, each disagreement requires
+$|C_i|\le d^{-3/4}$ except on a negligible event by
+Lemma~\ref{lem:expansion}. For $r$ such indices, apply
+\eqref{eq:ibp} to the list of constants $C_i$, with a
+smooth majorant for the box obtained by differentiating
+in each coordinate once a product of primitives of bumps
+of width $O(d^{-3/4})$. The product of primitives is bounded
+by $C_r d^{-3r/4}$. Taking $\delta$ sufficiently small gives
+$O(d^{-r/2})$ including the negligible cutoff error.
+Expand the power in the lemma and group the tuples according
+to the number $r$ of distinct indices. The factor
+$O_j(p^{r-j})$ suffices to obtain the assertion.
+\end{proof}

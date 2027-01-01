@@ -1,0 +1,202 @@
+\section{Information available to the later trajectory}\label{sec:later}
+
+We give the reference estimates and then specify the code. Set
+$b_d=(\log d)^{-2}$. All power savings below may be chosen
+uniformly for the small range of $\zeta$ in \eqref{eq:scale}.
+
+\subsection{Reference estimates for the first two steps}
+
+We recall the fixed-depth estimates of~\cite{third}
+from its sections on the first gradient, fourth moments,
+independent variation and symmetry. Those estimates are proved
+for every fixed $H\ge3$ before its three-layer persistence argument.
+We give their precise use here.
+
+Take an independent polynomial list of inputs and their negatives.
+Replace the population average in \eqref{eq:smooth} by this list
+average and use the sign in place of the smooth tanh, with
+opposite conventions on opposite classes. Denote the resulting
+bottom features by $h_1^\circ(v)$. Compute the higher reference
+fields $h_l^\circ(v),z_l^\circ(v),q_l^\circ(v),g_l^\circ(v)$
+by the initial upper network on these columns. The circle
+distinguishes this list calculation from the smooth one used
+in the entropy bound. They need not be identified.
+Put $K_{uv}=\ip{h_1^\circ(u)}{h_1^\circ(v)}$ and
+\begin{align*}
+  \lambda_{2,uv}&=M_v(1+K_{uv}),\qquad
+           \lambda_{l,uv}=M_v\quad(l\ge3),\\
+  m_{l,i}(v)&=\phi'(z_{l,i}^\circ(v)),\qquad
+  R_{l,i}(u)=\max_v |\lambda_{l,uv}|m_{l,i}(v),\\
+  B_{l,i}(u)&=\sum_v\lambda_{l,uv} q_{l,i}^\circ(v),\qquad
+  S_{l,i}(u)=\sgn(B_{l,i}(u)).
+\end{align*}
+All these upper signs are constant across $u$ for $l\ge3$.
+The following hold with probability tending to one.
+\begin{enumerate}
+\item For all $1\le t\le T$, $\nr{h_1^t(x)-h_1^\circ(R(x))}$
+is small outside training and test sets of measure
+$\exp(-d^{c_0})$ for some fixed $c_0>0$. For this last rate
+use the subgaussian estimate in the proof of the first-gradient
+lemma of~\cite{third}. On retained rows a leading term at least
+$d^{3\delta/4}$ times a fixed positive constant dominates
+bounded-norm linear forms outside a fraction $\exp(-d^c)$.
+Markov over the sample, rows and then inputs preserves this
+form with smaller positive powers. The discarded row fraction
+already contributes only a small RMS error at every input.
+\item For $2\le l\le H$ the actual time-two parameters satisfy
+\begin{equation}\label{eq:ref}
+ [V_l^2,b_l^2]=[V_l^0,b_l^0]+
+        D\left(\sum_v M_v q_l^\circ(v)
+                     [h_{l-1}^\circ(v)^\top/m,1]+E_l\right)
+\end{equation}
+with $E_l$ small in pair norm. The errors are for the original
+network on the reused sample.
+\item For $2\le l<H$ and all $u,v$,
+$|\ip{h_l^\circ(v)}{S_l(u)}|\le C b_d$.
+If $f$ is determined by $R$, the normalized Gram of $S_2(u)$
+has smallest eigenvalue bounded below by a positive constant.
+The overlap estimate uses that changing signs of $W^0,a^0$
+preserves all $h_l^\circ$ by the paired list and odd $j$, but
+negates the reverse fields. Smooth Gaussian concentration and
+the sign margins give the stated estimate.
+\item For any sufficiently small fixed $\nu>0$, discard
+$O(b_d)$ rows in each layer to ensure $R_{l,i}(u)\ge d^{-\nu}$
+for every $u$. For any fixed $C_*>0$ a further $O(b_d)$ rows
+may be discarded per interior layer to ensure
+\begin{equation}\label{eq:interior}
+  |B_{l,i}(u)|> C_* b_d R_{l,i}(u)
+                    \left(1+\sum_v|g_{l,i}^\circ(v)|\right)
+                              \qquad (2\le l<H).
+\end{equation}
+At the top discard $O(\sqrt{b_d})$ rows to ensure
+\begin{equation}\label{eq:top}
+  \left|\sum_v M_v m_{H,i}(v)\right|> C_* b_d R_{H,i}(u),
+                 \qquad |a_i^0|\ge d^{-\nu}.
+\end{equation}
+These are the relative margin estimates of~\cite{third}.
+They control errors proportional to the masks even when the
+masks are small.
+\end{enumerate}
+
+The smooth reference of Section~\ref{sec:shift} and the circle
+reference agree up to small RMS errors at $G'=G$.
+Indeed the population and list versions of the initial signals
+in \eqref{eq:smooth} differ negligibly by conditional variance.
+The sign margin estimate of~\cite{third} at threshold $d^{-1/4}$
+and saturation show that $s(v)$ differs from $h_1^\circ(v)$
+by a small RMS error. Initial operator norms and the bounded
+fourth norms of the circle incoming fields proved in~\cite{third}
+transfer this comparison up the forward and down the reverse
+recursions by H\"older. In particular
+\begin{equation}\label{eq:rankerror}
+ \left\|\frac{J_l(G,C_0)}{D\sqrt m}-
+        \sum_v M_v q_l^\circ(v)(h_{l-1}^\circ(v))^\top/m
+                                             \right\|_{\HS}
+                \quad\text{is small}.
+\end{equation}
+
+Choose the exponent $\rho>0$ in Theorem~\ref{thm:main} sufficiently
+small that $100\rho$ is below $\delta$, $a_*$ of
+Proposition~\ref{prop:shift}, $c_0$, the power savings of
+items 1 and 2 and \eqref{eq:rankerror}, and one. Use $\nu=\rho$
+in item 4, reducing $\rho$ further if needed.
+
+\subsection{The finite code and smoothing}
+
+Take $s=\exp(-d^{4\rho})$. Encode the state $C_0$, the actual
+$W^2,b_l^2,a^2$ and all vectors $q_l^\star(v),h_{l-1}^\star(v)$
+in $J(G,C_0)$. Use the norm $\|\cdot\|_2/\sqrt m$ for vectors
+and $\|\cdot\|_{\HS}/\sqrt m$ for first weights. Project each
+object onto its ball of radius $\exp(d^{5\rho})$ and round
+in this norm by a net of mesh $\exp(-d^{5\rho})$. By Euclidean
+volume comparison the number of bits is $O(m d^{1+5\rho})$.
+We use hats for the rounded quantities, reconstructing $\widehat J$
+from the rounded vectors in its formula.
+
+All fixed moments of the normalized norms being coded are
+bounded by polynomials in $d$, uniformly in $m,n$. This follows
+from the initial Gaussian operator and normalized norm moments,
+bounded masks, and two applications of \eqref{eq:gd} with
+normalized averages. In particular all fixed $L^p$ norms of the
+rounding errors including clipping are $O(\exp(-d^{5\rho}/2))$,
+using higher moments before clipping. The same holds for
+$\|\widehat J-J\|_{\HS}/\sqrt m$ by the product bound for the
+rank-one terms.
+
+For each layer $l\ge2$ declare rows discarded in item 4 active
+from the start. Discard a further small fraction, also declaring
+them active, so every remaining row of the pair
+\begin{equation}\label{eq:row}
+  [\widehat J_l/\sqrt m,\widehat b_l^2]-
+        D\sum_v M_v q_l^\circ(v)[h_{l-1}^\circ(v)^\top/m,1]
+\end{equation}
+has scaled length at most $D d^{-10\rho}$. This follows from
+\eqref{eq:ref}, \eqref{eq:rankerror}, the initial bias bound
+and Markov. Add the sign arrays $S_l(u)$ and the initial sets
+of active rows to the finite code $C$. The constants $C_*$ are
+fixed successively from bottom to top as specified below.
+The inactive rows start as prescribed signs in a comparison
+procedure and may be activated later. All initial choices may
+depend on the original data and arrays. The total entropy in nats
+is still $O(m d^{1+5\rho})$.
+
+Let $\Xi$ be a fresh standard Gaussian collection and set
+\[
+       Y=e^{-s}\big(G+u(G,C_0)\big)+\sqrt{1-e^{-2s}}\,\Xi .
+\]
+Write $\mathsf P$ for the joint law of $Y,C$ and the side information.
+Let $\mathsf Q$ retain the marginal law of the code and side
+information, with $Y$ replaced by an independent standard Gaussian
+collection.
+\begin{lemma}\label{lem:kl}
+For all large $d$,
+\[
+             \KL(\mathsf P\,\|\,\mathsf Q)\le m D^2 d^{-20\rho}.
+\]
+\end{lemma}
+
+\begin{proof}
+Use Lemma~\ref{lem:entropy} with $X=G$, shift $u(G,C_0)$ and
+the described side information. Predict at $G+tR$ by
+$u(G+tR,\widehat C_0)$. We check the accuracy cost of rounding
+at unbounded width. In computing these formulas the two runs
+being compared have the same initial upper matrices and first
+matrix increments. Only the frozen states differ. At any input,
+conditional on a fixed sample, each exact-state field in these
+finite runs has empirical fourth norm over rows with any required
+fixed moments bounded by polynomials in $d$, uniformly in $m,n,t$
+above sufficiently high thresholds.
+Indeed apply the Gaussian recursion in Section~\ref{sec:shift}
+to the required higher even powers. The corresponding scalar
+moments are polynomially bounded even on a fixed sample.
+To see this, at each node simultaneously bound its $L^p$ norm
+and the sum of $L^p$ norms of its first partial derivatives
+in the Gaussian coordinates. Linear combinations have polynomial
+absolute coefficient sums, and products use H\"older at earlier
+nodes. At a call \eqref{eq:rec} the sum of absolute response
+coefficients is bounded by the derivative sum of its query, and
+the Gaussian variance is the squared norm of that query.
+This gives the bounds by fixed depth with no factor from the
+number of nodes. The finite recursion error is negligible at
+polynomial widths.
+
+Consequently the changes in all forward fields caused by rounding
+are exponentially small in row RMS in fixed moments by the operator
+bounds and the $\sqrt d$ input norm. The same holds for reverse
+fields, allowing a square-root loss in comparisons of masks.
+Indeed multiply a bounded RMS-small mask difference by an exact
+incoming field using H\"older with its fourth norm, and propagate
+the incoming difference using bounded masks and operator norms.
+The resulting squared error in the raw matrix shifts divided by
+$m$ is $O(\exp(-c d^{5\rho}))$ in expectation for a constant
+$c>0$, using the rank-one product formulas and the same moment
+bounds. This is negligible compared with $s$. Thus
+\eqref{eq:shift} yields \eqref{eq:pred} for $t\ge\sqrt s$
+up to a constant. Lemma~\ref{lem:entropy} gives the bound
+\[
+   O\big(m D^2 d^{-a_*}(1+d^{4\rho})+
+                                      m d^{1+9\rho}\big).
+\]
+Since $D^2=d^{j+2\delta}$ and $j\ge1$, the choice of $\rho$
+gives the claim.
+\end{proof}

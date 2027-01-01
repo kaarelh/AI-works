@@ -1,0 +1,90 @@
+\section{Fixed-size votes and the tangent comparison}\label{sec:fixed}
+
+\begin{corollary}
+Let $f$ agree except on probability $o(1)$ with a signed majority
+on $l$ unknown bits for any odd $l$, possibly depending on $d$.
+Then~\eqref{eq:curve} with $\te$ computed from the actual
+correlations holds through $\tau_t\le C\log d$ for every fixed
+$C$. In particular vanishing test mean squared error holds
+whenever $(\tau_t-\te)/R\to+\infty$ in this range.
+\end{corollary}
+\begin{proof}
+The growing case is Theorem~\ref{thm:main}. By subsequences
+only fixed $l$ remains. Reorder and sign the bits so that
+the vote is $\sgn S$, $S=(X_1+\cdots+X_l)/\sqrt l$.
+The vector $e$ is $o(1)$ in Euclidean norm from the normalized
+vote vector, and $\|c\|\to\E|S|>0$ by permutation symmetry
+and the vanishing disagreement. Use $\lambda=\omega$ in
+Lemma~\ref{lem:escape}. In Lemma~\ref{lem:gauss} keep the
+first $l$ bits discrete, replacing $|G|$ by $|S|$ in
+\eqref{eq:G}. In detail, replacing $e$ by the normalized vote
+vector and the label by $\sgn S$ has vanishing cost by
+orthogonality and bounded derivatives. The restriction of
+$v_i$ to the first $l$ coordinates has vanishing norm.
+After removing it and renormalizing, apply the same smooth
+replacement on the remaining coordinates conditional on
+the first $l$. On the vote block the gradient is parallel to
+the vote vector by permutation symmetry. This proves both
+comparisons. The subsequent argument applies unchanged with
+$\mu\E|S|$ replacing $\omega_*$ in the local growth estimates.
+The properties used for~\eqref{eq:ode} still hold because
+$|S|>0$ almost surely.
+\end{proof}
+
+\begin{corollary}[The fastest targets without the diffuseness assumption]
+For arbitrary Boolean labels the prediction formula
+\eqref{eq:curve} holds uniformly through
+$\tau_t\le(1+o(1))(\log d)/(2\mu)$.
+Vanishing mean squared error at some budget with this leading
+constant is equivalent to vanishing disagreement with a
+single signed bit.
+\end{corollary}
+\begin{proof}
+We always have $\|c\|\le1$. On any subsequence where $\|c\|$
+stays away from one the argument of Lemma~\ref{lem:escape}
+gives vanishing predictions throughout this window.
+If $\|c\|\to1$ then $a=c^\top X$ approaches $f$ in RMS by
+orthogonality. Its eighth moments are bounded by the
+subgaussian bound for a unit linear form. By interpolation
+$\E(a^2-1)^2\to0$. Since
+$\E a^4=3\|c\|^4-2\sum_i c_i^4$ this forces
+$\max_i |c_i|\to1$. This is equivalent to the stated
+disagreement condition, so apply the preceding corollary
+with $l=1$. Choose the deadline as in the proof of
+Corollary~\ref{cor:fast}.
+\end{proof}
+
+\subsection{What the initial linearization predicts}\label{sec:tangent}
+
+\begin{proposition}
+Replace the predictor by its first-order Taylor expansion
+in all parameters at initialization, using the same sample,
+loss and learning rate. For every Boolean target the
+test RMS of this predictor tends to zero uniformly through
+$\tau_t\le C\log d$. Its test mean squared error tends to one.
+\end{proposition}
+\begin{proof}
+Let $J$ be the initial derivative into population or sample
+RMS. In either norm,
+\[
+                        \|J\|_{\op}^2\le C/(d^2R^2)
+\]
+with high probability. For the readout block this follows
+directly from~\eqref{eq:initialop} applied to the variation
+of $a$. For the second matrix a variation $\dot W$ gives
+\[
+        \frac{\sqrt\kappa}{R\sqrt d}\,
+              a_0^\top\diag(\phi'(Z_i(x)))\,\dot W u^0(x).
+\]
+Use $\|a_0\|\le2$ and the sample and population bounds
+$O(1/d)$ for the second moment operator of $u^0$ from
+Lemma~\ref{lem:kernel}. For the first matrix use the
+pointwise bound of Lemma~\ref{lem:updates} at initialization.
+The residual update on the sample is $I-JJ^*$ in the
+sample inner product, the standard tangent-kernel
+iteration~\cite{tangent}. Hence sample RMS does not increase.
+The total change of the predictor in test RMS is at most
+$C T/(d^2 R^2)=o(1)$ using the two derivative bounds above.
+The initial output already has vanishing sup norm by the
+initial $p$. This proves the proposition.
+\end{proof}

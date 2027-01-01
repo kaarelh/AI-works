@@ -1,0 +1,110 @@
+\section{Uniform approximation and learning}\label{sec:uniform}
+
+\begin{proof}[Proof of Theorem~\ref{thm:compression}]
+Apply Lemma~\ref{lem:dict} at $\rho=\ve/10$ to
+$\D=\D_{H,\rho,B}$. Let
+\[
+          k=\left\lceil 10 B^2\rho^{-2}\log(4|\D|+4)\right\rceil.
+\]
+If for a fixed $F$ there is a measure $\mu$ such that
+$\E_\mu|F-g|>2\rho$ for all $g\in\D$, there is an empirical measure
+of $k$ points with $\E|F-g|>\rho$ for every $g$. This follows by
+Hoeffding's inequality and a union bound over $\D$.
+
+For $m\ge kd$ a union bound over at most $2^{kd}$ empirical measures
+in Lemma~\ref{lem:dict} costs at most $\cH e^{-m}$ in total failure
+probability. Consequently, simultaneously for all $F$ in our class,
+\[
+    \max_{\mu}\min_{g\in\D}\E_\mu|F-g|\le2\rho.
+\]
+The finite minimax theorem applied to the loss matrix $|F(x)-g(x)|$
+gives a distribution on $\D$ with expected loss at most $2\rho$ at
+every $x$. Average $O(B^2(d+1)/\rho^2)$ independent draws from it.
+Hoeffding's inequality on the entire cube gives a choice whose average
+has error at most $3\rho$ uniformly.
+
+For $m<kd$, all widths are polynomially bounded. On the same operator
+norm event the original expressions already have polynomial size,
+bounded intermediate values and constant depth. In both cases we
+are left with expressions of the type specified before
+Lemma~\ref{lem:dict}, of depth $O(H)$.
+
+To implement them, choose a sufficiently fine common dyadic grid with
+inverse-polynomial mesh and polynomial range. Round the intermediate
+values to the grid. To see the mesh can be chosen this way, work on
+the relevant boxes enlarged by one, clipping intermediate results to
+these boxes. A perturbation $s\le1$ in gate inputs costs at most
+$P\sqrt{s}$ plus the rounding error at the output, with $P$ polynomial
+also bounding the largest sum fan-in. Repeating through the fixed number
+of levels gives error at most $O_H((1+P)^2)u^{2^{-O(H)}}$ for mesh
+$u$, by induction. This can be made less than $\rho$. Equivalently,
+one can choose the required input accuracy at each level backwards,
+squaring the next tolerance divided by $2P$. Round the final answer
+again to a common grid of mesh at most $\rho$ covering $[-B-1,B+1]$.
+
+Each bounded-arity gate has a lookup table of polynomial size, which
+has a constant-depth Boolean implementation on the one-hot encodings.
+This includes the Gaussian integral gate, with entries supplied
+nonuniformly. A sum of polynomially many grid numbers is computable
+in constant depth by thresholding the integer sum at every possible
+level. Integer weights of polynomial magnitude can be implemented by
+wire repetitions, negations and constants. Differences of adjacent
+threshold bits give the one-hot encoding. This proves the asserted
+size, depth and accuracy, including for widths below $kd$.
+\end{proof}
+
+\subsection{The parameter budget along training}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gd}]
+Except with probability $\cH e^{-m}$ the initial root mean square
+budgets on $W,b_l,a$ are at most four and the base operator norms
+are at most ten, by standard Gaussian tails. Work on this event.
+Use the notation $V_l=U_l/\sqrt m=A_l+D_l$,
+$z_l$ for the vector before activation, $r=Y-F$ and
+\[
+   p_H=a\odot\phi'(z_H),\qquad
+   p_l=(V_{l+1}^\top p_{l+1})\odot\phi'(z_l)\quad(l<H).
+\]
+The exact simultaneous updates add
+\begin{align*}
+    &\eta\E_n r h_H\quad\text{to }a,\qquad
+    \eta\E_n r p_l\quad\text{to }b_l,\\
+    &\eta\E_n r p_1 x^\top\quad\text{to }W,\qquad
+    \eta\E_n r p_l h_{l-1}^\top/m\quad\text{to }D_l
+           \quad(l\ge2).
+\end{align*}
+For the current features, the map $a\mapsto F$ from the RMS
+space to empirical $L^2$ has operator norm at most one. Thus the
+linear part of the readout update has norm at most one, and its
+forcing has norm at most one. At all times $\nr a\le4+T$,
+so $|r|\le5+T$.
+
+Set $P_H=4+T$ and recursively
+\[
+             P_{l-1}=(10+T(5+T)P_l)P_l\quad(l\ge2).
+\]
+Then $\nr{p_l}\le P_l$ at each step. Indeed this holds at the top
+and gives $\|D_l\|_{\HS}\le T(5+T)P_l$ throughout by the outer
+product formula. The recursion follows using $|\phi'|\le1$ and
+the bound on the base matrix. Bias norms grow by at most
+$T(5+T)P_l$, and the first matrix budget grows by at most
+$\sqrt d\,T(5+T)P_1$. These bounds are polynomial for fixed $H$
+without any assumption on the trajectory of the loss.
+
+Apply Theorem~\ref{thm:compression} at tolerance
+$\alpha=\ve^2/(100(B+2))$ with this budget. The resulting collection
+of possible circuits across all widths has log cardinality at most
+$\poly_H(d,B,1/\ve)$ by ordinary circuit encoding. Restrict circuit
+values to $[-B-1,B+1]$, which suffices by the construction.
+A Hoeffding union bound at the stated sample size controls the
+training and population mean squared losses of all these circuits
+within $\ve^2/2$ of each other. Uniform approximation changes each
+loss by at most $2(B+2)\alpha$. Taking square roots gives the desired
+RMS conclusion. The good sample event is independent of width.
+\end{proof}
+
+The result uses the common step in the displayed parameterization.
+Changing coordinates while holding the numerical optimizer step fixed
+can change the effective movement budgets. It also matters that depth
+is fixed. The backward recursion for $P_l$ and the precision costs of
+the dictionary can grow quickly with depth.

@@ -1,0 +1,182 @@
+\section{An equation for the rotating direction}\label{sec:dynamics}
+
+Set
+\[
+ \Psi(z)=\E_G\phi(\sqrt{v_2}G+\mu_2 z),\qquad
+                   H(y,\beta)=\E_\xi f(\xi)\Psi(y\,\beta^\top\xi).
+\]
+Then $\Psi$ is odd, $\Psi'(0)=\Lambda$, $\Psi'$ is
+strictly positive and decreases in absolute argument.
+This last fact follows by convolving the even decreasing
+function $\phi'$ with the Gaussian density, decomposing
+it into indicators of centered intervals. Put $\kappa=\Psi'$. For positive $z$,
+\begin{equation}\label{eq:tails}
+  \kappa(z)\asymp e^{-2\mu_2 z},\qquad
+            \lim_{z\to\infty} \kappa(z)e^{2\mu_2 z}\in(0,\infty).
+\end{equation}
+Use dominated convergence and the two-sided exponential
+bounds on $\sech^2$.
+
+Index top neurons by a standard Gaussian $g$. The unknowns
+are two scalars $A_g,Y_g$ for each neuron and a common
+direction vector $\beta$ in the space of $\xi$. Write
+$\gamma=\Lambda q$. For small $\epsilon>0$ solve, in
+local time $s$,
+\begin{align}
+ A_g'&=H(Y_g,\beta),\qquad
+ Y_g'=A_g\,\partial_y H(Y_g,\beta),\nonumber\\
+ \beta'&=\E_g A_g Y_g\,\E_\xi f(\xi)\xi\,\kappa(Y_g\beta^\top\xi),
+                                                       \label{eq:ode}\\
+ A_g(s_0)=Y_g(s_0)&=\epsilon g,\quad
+        \beta(s_0)=\epsilon e,\quad s_0=-1/(\gamma\epsilon).
+                                                       \nonumber
+\end{align}
+Our objective is to show that the neurons produce nearly
+perfect copies of the target, as measured by
+\begin{equation}\label{eq:goal}
+       M=\|A_g\|_{L^2(g)},\quad
+     M/s\longrightarrow1,\qquad
+      \frac{\E_g A_g H(Y_g,\beta)}{M}\longrightarrow1
+                              \quad(s\to\infty).
+\end{equation}
+Uniformity as $\epsilon\downarrow0$ will allow us to join
+the dynamics to an earlier stage of growth.
+
+\begin{lemma}\label{lem:basic}
+The solution exists uniquely on every finite future
+interval. The coordinates of $\beta$ are nonnegative,
+\[
+       p=\|\beta\|=\|Y_g\|_{L^2(g)},\qquad
+               0<Y_g\le A_g\quad(g>0).
+\]
+The two scalar coordinates change sign under $g\mapsto-g$.
+For $s_0\le s<0$, put $P=1/(-\gamma s)$. Then
+\begin{align}
+ &p\le P,\qquad A_g,Y_g\le gP\quad(g>0),\label{eq:envelope}\\
+ &\|\beta-P e\|+
+      \|A_g-gP\|_{L^2(g)}+\|Y_g-gP\|_{L^2(g)}
+                                    \le C P^5 .        \label{eq:germ}
+\end{align}
+On any compact interval of $g$ the last two bounds
+also hold pointwise with a constant depending on that
+interval.
+\end{lemma}
+\begin{proof}
+Given a bounded path $\beta$ on a finite interval,
+the scalar equations have unique solutions and
+$|A_g|\le\epsilon |g|+s-s_0$. The bound on
+$|\partial_y H|$ gives a linear growth bound in $1+|g|$
+for $|Y_g|$ on this interval. Differences of the scalar
+solutions for two such paths are bounded by a polynomial
+in $1+|g|$ times $e^{C(1+|g|)}\|\Delta\beta\|_\infty$
+by Gronwall, using bounded derivatives of $\Psi$.
+Substitution into the integrated equation for $\beta$
+therefore gives a contraction on sufficiently short
+intervals of bounded paths, by Gaussian integrability.
+The identity $p^2=\E_g Y_g^2$ follows by differentiation.
+It also gives continuation since
+$|Y_g'|\le C|A_g|p$.
+The symmetry is immediate.
+
+We detail the signs and useful upper bounds. Write
+$t=y\,\beta^\top\xi$ for $y\ge0$ and $\beta\ge0$
+coordinatewise. If $U$ is an increasing function of
+$t$, then $\E f(\xi)U(t)\ge0$ by positive association
+of increasing functions of independent coordinates and
+$\E f=0$. This inequality also follows by conditioning
+on one coordinate at a time and using the independent-copy
+formula for covariance in one dimension. Apply it to
+\[
+       \Psi(t),\qquad \Psi(t)-t \kappa(t),\qquad
+                 \Lambda t-\Psi(t),\qquad \Lambda t-t \kappa(t).
+\]
+Each is increasing since $t \kappa'(t)\le0$. We get
+\[
+  H\ge0,\quad H-y\partial_y H\ge0,\quad
+ H\le\Lambda y\,c^\top\beta,\quad
+                    \partial_y H\le\Lambda c^\top\beta .
+\]
+On the face $\beta_i=0$, the derivative of that entry
+in~\eqref{eq:ode} is nonnegative whenever $A_gY_g\ge0$,
+by conditioning on the other variables. On the face
+$Y_g=0$ for $g>0$, $Y_g'=A_g\Lambda c^\top\beta$.
+Thus the nonnegative region is invariant. Formally solve the same local problem with all
+right sides evaluated at the coordinatewise positive
+part of $\beta$. The scalar equations preserve
+nonnegativity. A negative coordinate would then have
+nonnegative derivative throughout its negative interval,
+which is impossible. Also
+$(A_g^2-Y_g^2)'=2A_g(H-Y_g\partial_y H)\ge0$.
+For the true separator $a$ of $f$, write $U=a^\top\beta$.
+By~\eqref{eq:ode},
+\begin{equation}\label{eq:separator}
+    U'=\E_g A_gY_g\,\E_\xi |a^\top\xi|\,
+                                  \kappa(Y_g\beta^\top\xi)\ge0 .
+\end{equation}
+Thus $c^\top\beta>0$ since every participating
+coordinate of the rule has positive correlation,
+and $Y_g$ remains strictly positive for $g>0$.
+
+For $g>0$ bound $A_g,Y_g$ by $g z$ with $z'=\gamma p z$
+and $z(s_0)=\epsilon$. Hence $p\le z$ and
+$z'\le\gamma z^2$, proving~\eqref{eq:envelope}.
+The equations with $\Psi(t)$ replaced by $\Lambda t$
+have solution $(gP,gP,P e)$. The difference of the
+linear-activation fields at the two states in the product
+Hilbert norm has size at most $2\gamma P$ times their
+distance by the product rule. The remaining error is
+$O(P^6)$ since $|\Psi(t)-\Lambda t|\le C|t|^3$,
+$|\kappa(t)-\Lambda|\le C t^2$ and all needed moments are
+bounded by~\eqref{eq:envelope}. Integrating with
+multiplier $(P(s)/P(l))^2$ proves~\eqref{eq:germ}.
+The scalar comparisons on a compact interval of $g$
+now have growth rate at most $\gamma P$ and forcing
+$O(P^6)$ by the same linear comparison, using the
+vector bound just proved. This gives the pointwise form.
+\end{proof}
+
+\paragraph{The alignment is increasing.}
+Write $H_g=H(Y_g,\beta)$. Differentiation of
+$M M'=\E_g A_g H_g$ yields
+\begin{equation}\label{eq:convex}
+      M M''=\E_g H_g^2-(M')^2+\E_g(Y_g')^2+\|\beta'\|^2
+                                                                  \ge0.
+\end{equation}
+Thus $M'$ increases to a limit $\ell\in(0,1]$ and
+$M/s\to\ell$, since $M'>0$ near the initial end by
+the small-signal expansion, and $|H_g|\le1$.
+In particular
+\begin{equation}\label{eq:finite}
+       \int_1^\infty \|\beta'\|^2\,\frac{ds}s<\infty .
+\end{equation}
+The next arguments will identify $\ell$.
+
+\paragraph{Uniformity at the initial end.}
+In the remainder of the analysis one may also take a
+limit of solutions as $\epsilon\to0$ on compact intervals
+of $s$ and $g$. Such subsequential limits exist.
+Indeed the growth bounds on any finite interval
+starting at fixed negative time are uniform by
+\eqref{eq:envelope}, and the derivatives in $s$ are
+bounded by polynomials in $1+|g|$. For equicontinuity
+in $g$ on compact sets, the first two equations at
+$P\le1$ have Lipschitz coefficient at most
+$\gamma P+C_g P^5$ on the relevant scalar ranges.
+This follows by differentiating in $A,Y$ at fixed
+$\beta$, using $|\kappa'(t)|\le C |t|$ and the two off-diagonal
+entries $\partial_y H=\Lambda c^\top\beta+O_g(P^5)$.
+The integrated multiplier up to $P=1$ is $O_g(1/\epsilon)$,
+canceled by the initial scale $\epsilon$.
+Ordinary finite-time continuity then suffices.
+Compactness and dominated convergence in the Gaussian
+integrals give a limiting solution with~\eqref{eq:germ}
+at negative times. It has the same positivity and growth
+properties, using the pointwise expansion on compact sets
+away from $g=0$ to start the arguments. If $\ell=1$
+for every such solution and every sufficiently small
+$\epsilon$, then~\eqref{eq:goal} is uniform in the needed
+sense. Otherwise a sequence $\epsilon\to0$ and
+$s\to\infty$ with $M'\le1-\delta$ for fixed $\delta>0$
+would give a limiting solution with this bound at every
+fixed time by monotonicity. Uniformity for $M/s$ follows
+by integration.

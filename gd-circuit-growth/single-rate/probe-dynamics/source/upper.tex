@@ -1,0 +1,210 @@
+\section{From a rare failure to a cheap scalar law}\label{sec:upper}
+
+We prove \eqref{eq:upper}. Execute actual training by the adaptive
+algorithm following Lemma~\ref{lem:probe}. To keep a fixed probability
+space, generate an independent standard Gaussian column at every call,
+even for a skipped probe. The skip decision and the probe direction
+are determined before the fresh column. We will condition on which
+calls were skipped.
+
+\subsection{Bounds and the partition}
+
+Throughout this section $P$ denotes polynomials in $d,1+T,b$ for fixed
+$H$, and $Q$ polynomials in those variables and $1+k$, all at least two.
+They can increase from line to line. We keep $k$ out of the number of
+compositional stages in the perturbation estimates.
+
+Except with probability $e^{-bm}$, the RMS norms of every initial
+scalar column and every raw Gaussian response are at most
+\[
+                  B_0=10\sqrt{1+b+\log(2+d+H+K)}.
+\]
+Indeed for a standard Gaussian column $Z$,
+$\E e^{m\nr Z^2/4}=2^{m/2}$. On this event each probe has RMS one
+and each raw entry has absolute value at most $\sqrt m B_0$.
+There is no need to constrain any remaining Gaussian block.
+For actual calls the sum of revealed rank-one terms agrees with
+all the matrix actions used during training. The sum has operator
+norm at most $KB_0$, since each projected raw response has RMS at
+most $B_0$.
+
+All actual fields have RMS bounded by $Q$. Here and below this
+includes the reverse signals just before multiplication by $\phi'$.
+For clarity, if the base operators have norms at most $A$ and the
+initial readout RMS is at most $B_0$, the readout RMS stays at most
+$B_0+T$. At each step the map into empirical predictions has operator
+norm at most one for the current features. Thus the linear part of
+the readout update is a contraction in the weak sense of norm at most
+one, and the forcing has RMS at most one. The residuals are bounded by
+$B_1=1+B_0+T$. Starting at $P_H'=B_1$, set
+\[
+             P_{l-1}'=(1+A+T B_1P_l')P_l'.
+\]
+The reverse fields have RMS at most $P_l'$ by descending induction
+using $\|D_l\|_{\op}\le T B_1P_l'$ from \eqref{eq:update}. This gives
+polynomial bounds also for the biases, first columns and forward
+preactivations since $H$ is fixed. We can use the same bounds for
+scalar networks with polynomially bounded base operators.
+
+Partition the good event further, specifying the skip pattern and
+cells of side $\xi\le1$ for the following scalar measurements of the
+actual run.
+\begin{enumerate}
+\item All opposite products $\ip{u_j}{Z_i}$.
+\item For each query, its coefficients on all probes on the corresponding
+side. Future coefficients are zero by orthogonality.
+\item All predictions and the two sets of Gram entries in
+Section~\ref{sec:dual}.
+\end{enumerate}
+Every entry has magnitude at most $Q$. Including the patterns, the
+log number of cells is at most
+\begin{equation}\label{eq:cells}
+                   C_H k^2(T+1)^2\log(Q/\xi).
+\end{equation}
+
+\subsection{The conditional law of one row}
+
+Fix a cell intersected with the event $E_m>e+s$ and let $p>0$ be
+the probability of that intersection, still imposing the good event.
+Condition on it and choose one row index uniformly and independently,
+the same index for all arrays. Write $F^\dagger$ for the scalar
+obtained this way from any column $F$. We use brackets $[g]$ for
+the conditional mean of a scalar measurement of the full run.
+Then
+\[
+           \ip{F^\dagger}{G^\dagger}=[\ip FG].
+\]
+The row law of $X_0^\dagger,u_j^\dagger,Z_j^\dagger$ for active probes
+supplies a scalar law for a subsequence of the first list $\W$.
+In particular \eqref{eq:orth} holds exactly.
+
+\begin{lemma}\label{lem:ent}
+The cost of these scalar variables in \eqref{eq:cost} is at most
+$m^{-1}\log(1/p)$.
+\end{lemma}
+
+\begin{proof}
+The conditional law of the complete initial columns and sequence
+of Gaussian columns has relative entropy $\log(1/p)$ with respect
+to the original product law. Apply the entropy chain rule in time,
+starting with the initial array and continuing with each whole
+Gaussian column. In each block its conditional entropy dominates the
+sum of entropies of the row marginals relative to the independent
+reference marginals. Dividing by $m$ now averages over the row index.
+For an active column, condition its selected entry only on the earlier
+selected entries and the selected probe marks through the current one.
+These are functions of the whole past and the index. Convexity of
+relative entropy can only decrease the average cost under this loss
+of information. The same applies to forgetting the index in the
+initial block. Skipped columns make nonnegative contributions and
+can be dropped, since the pattern is fixed under the conditioning.
+This is exactly the bound on \eqref{eq:cost}.
+\end{proof}
+
+\subsection{Completing the scalar probes}
+
+Use these probes in the scalar experiment. During its actual scalar
+training, make a second trip through $\W$. Whenever a query has
+nonzero residual outside the existing parallel span, add its normalized
+residual as a probe and sample a fresh independent Gaussian truncated
+to $[-M_1,M_1]$ for the raw response. Use the enlarged map to answer
+the call. These extra probes ensure the span condition. No previous
+answer changes. Fix $M_1\ge2$ so the sum of their costs is at most an
+arbitrary $\alpha>0$, using
+$-K\log\gamma([-M_1,M_1])\to0$. Their RMS norms are at most two for
+the responses and one for the directions. Their marks and all scalar
+fields are bounded for each fixed construction. Indeed a nonzero
+residual is divided by a positive deterministic number and there are
+finitely many operations, starting from bounded variables. Hence a
+finite box $M$ contains the resulting law, even though we need no
+bound on that box in our cell count.
+
+Realize this construction on the conditional runs and random row above,
+enlarged by the independent truncated variables. Denote the completed
+scalar maps by $A_l^\circ$, the fields of scalar training by a circle
+and the scalar replies to the old probes by $v_j^\circ$.
+Using the final maps throughout gives exactly the same trajectory
+since all earlier answers are preserved. The norms of $A_l^\circ$
+are at most $2KB_0$ by the rank-one formula. All scalar fields
+therefore satisfy the RMS bounds $Q$, independently of $M$.
+
+\begin{lemma}[Accuracy on old queries]\label{lem:old}
+For each actual forward query $q'$ to $A_l$,
+\[
+          \nr{A_l^\circ(q'^\dagger)-(A_l q')^\dagger}
+                     \le Q\xi .
+\]
+The same holds for transpose calls.
+\end{lemma}
+
+\begin{proof}
+For each old probe, \eqref{eq:reply} computes the scalar reply using
+the conditional means of the opposite products of the original run.
+Those means differ by at most $\xi$ from the products on each run.
+Since each daggered probe has norm one,
+$\nr{v_j^\circ-v_j^\dagger}\le2K\xi$.
+For a query let $\alpha_j$ be the actual expansion coefficients.
+Then $q'^\dagger$ is within $K\xi$ in RMS of
+$\sum_j[\alpha_j]u_j^\dagger$. The pointwise coefficient differences
+are at most $\xi$ even though they can depend on the whole run.
+Likewise $(A_l q')^\dagger$ is within $Q\xi$ of
+$\sum_j[\alpha_j]v_j^\dagger$. Now apply the scalar operator bound,
+the preceding reply estimate and $|[\alpha_j]|\le Q$. The reverse
+case is identical upon using the other orientation.
+\end{proof}
+
+\subsection{Comparison through all steps}
+
+We give details to account for the dependence on the number of
+examples. Compare each scalar field with its daggered counterpart in
+RMS. For scalar coefficients of the run, such as predictions, compare
+the scalar training value with the value on each run in essential
+supremum. All recorded scalar coefficients vary by at most $\xi$
+within the cell. The following estimates can be used in parallel
+across all $k$ examples.
+\begin{itemize}
+\item An inner product used in training, either a prediction or
+a Gram entry in an old rank-one update, has difference at most
+$\xi+2Q\Delta$ if both input fields have RMS differences at most
+$\Delta$. Indeed compare first with the product of the daggered
+fields, which is the conditional mean, by Cauchy--Schwarz.
+\item Applying a base map or its adjoint costs at most
+$Q(\Delta+\xi)$ by Lemma~\ref{lem:old}. A product of a scalar
+coefficient and a field, and a sum of the rank-one changes in
+\eqref{eq:update}, have the same form of bound with an increased
+polynomial $Q$. For the latter, use the first item on the old and
+current fields and sum at most $Tk$ terms, each with RMS factors
+and scalar coefficients bounded by $Q$. The first matrix action
+uses at most $d$ scalar multiples of columns.
+\item Forward activation is Lipschitz. For a reverse product $g\phi'(z)$
+use
+\[
+ \nr{g^\circ\phi'(z^\circ)-g^\dagger\phi'(z^\dagger)}
+ \le \nr{g^\circ-g^\dagger}
+       +2\sqrt m Q\nr{z^\circ-z^\dagger}.
+\]
+The pointwise bound is needed only on $g^\dagger$, since an actual
+column of RMS at most $Q$ has entries of magnitude at most $\sqrt m Q$.
+\end{itemize}
+The initial differences vanish. Each forward layer, prediction,
+reverse layer or simultaneous parameter update uses a bounded number
+of the stages just listed. The maps are already fixed for this
+comparison, so there are at most $C_H(T+1)$ successive stages,
+independently of $k$. We conclude that the scalar final predictions
+differ from the predictions of each conditional run by at most
+\begin{equation}\label{eq:amp}
+                    (Q\sqrt m)^{C_H(T+1)}\xi
+\end{equation}
+with an increased polynomial and constant. All bounds are in terms
+of $d,T,b,k,m$ alone. No reciprocal of the length of a probe
+residual occurs in \eqref{eq:amp}.
+
+Choose $\xi=(s/2)(Q\sqrt m)^{-C_H(T+1)}$. The weighted training
+RMS is Lipschitz in the maximum prediction difference. Thus the
+scalar RMS is strictly greater than $e$. Lemma~\ref{lem:ent} and
+the added probe costs imply
+$I_e\le m^{-1}\log(1/p)+\alpha$. Letting $\alpha$ decrease to
+zero gives $p\le e^{-m I_e}$. Finally \eqref{eq:cells} is at most
+$P_H(d,T,b)k^2\log(2m/s)$ since $\log k\le d\log2$.
+Summing over the cells and adding the initial exception proves
+\eqref{eq:upper}.

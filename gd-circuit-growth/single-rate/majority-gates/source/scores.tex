@@ -1,0 +1,266 @@
+\section{Scores on the block sums and within blocks}
+\label{sec:scores}
+
+All unspecified constants can depend on the gate, the
+fixed depth, and the aspect bound $d/n$. We write
+$O_p(\cdot)$ in this section for a bound on the
+$L^p$ norm over the random row, with any fixed
+$1\le p<\infty$. We call an event overwhelmingly likely
+if the failure probability is smaller than every
+inverse polynomial. Scalars denoted $c_j,C_j$ in
+bounds are positive constants.
+
+Decompose~\eqref{eq:affine} uniquely as
+\begin{equation}\label{eq:p}
+        P(x)=a+u^\top z(x)+b^\top x,\qquad b\in\Nuis ,
+\end{equation}
+where $\Nuis$ is the orthogonal complement of all
+normalized block indicators in $\R^d$. In particular
+the sum of the entries of $b$ within each block is
+zero, and all unused bits enter through $b$.
+Conditional on $w,c$, the vector $(a,u,b)$ is centered
+Gaussian.
+
+\subsection{A moment estimate}
+
+Write $\Pi_j,\Pi_{\le j}$ for Fourier projection onto
+level $j$ or through that level in the input cube.
+Let $m(c)=\E_Z\phi'(c+Z)$ for $Z$ standard normal.
+
+\begin{lemma}\label{lem:moments}
+For functions $A$ on the input cube with $\|A\|_2\le C$
+and $\Pi_i A=0$ for $0\le i<j$, at any fixed $j$,
+\begin{equation}\label{eq:moment}
+       \E_X A(X)\phi'(c+w^\top X)D(X)=O_p(d^{-j/2}).
+\end{equation}
+For any $\|A\|_2\le C$,
+\begin{equation}\label{eq:mask}
+     \E_X A(X)\phi'(c+w^\top X)
+             =m(c)\E_X A(X)+O_p(d^{-1/2}).
+\end{equation}
+Both estimates are uniform in the value of $c$.
+Also for every fixed $w,c$ and every $A$,
+\begin{equation}\label{eq:lower}
+ \Var_D\big(\E_X A(X)\phi'(c+w^\top X)D(X)\big)
+        \ge c_j d^{-j}\|\Pi_{\le j}(A\phi')\|_2^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For~\eqref{eq:lower} the covariance operator of $D$ is
+diagonal in characters by sign-flip symmetry. At level
+$i\le j$ its eigenvalue is at least the coefficient
+of $t^i$ in $\kappa$ times $i!d^{-i}$, by using distinct
+indices in $(X^\top X'/d)^i$. This proves the claim.
+
+For the second moment of~\eqref{eq:moment} the covariance
+kernel in the quadratic form on $A$ is
+$\kappa(t)R_c(t)$ where $t=X^\top X'/d$ and
+$R_c(t)=\E \phi'(c+Z)\phi'(c+Z')$ for standard normals
+of correlation $t$. This kernel has bounded derivatives
+of every fixed order uniformly in $c$, by Gaussian
+interpolation. Its operator norm on levels at least
+$j$ is at most $C_j d^{-j}$. For $j>0$ expand through
+degree $2j-1$ at zero. The remainder has RMS at most
+$C_j d^{-j}$ over independent inputs by the moments of
+sign sums. Each fixed power $t^l$ is diagonal in
+characters. Its eigenvalue at a set of size at least $j$
+is at most $C_l d^{-j}$, because $l$ independent uniform
+indices must include all indices of that set for the
+character to survive. The case $j=0$ follows directly
+from bounded variance. The second moment estimate for
+the error in~\eqref{eq:mask} uses $R_c(t)-m(c)^2$.
+Its constant Taylor term vanishes. The degree-one term
+has operator norm $O(1/d)$ and the remainder has RMS
+$O(1/d)$.
+
+To pass to higher moments truncate the Hermite expansion
+of $\phi'(c+Z)$ at a sufficiently large fixed order $J$.
+By orthogonality the covariance of the discarded part
+has absolute value at most $|t|^{J+1}$, also for
+different unit input directions of $w$. The squared
+second norm of the corresponding error in either
+formula is therefore at most $C_J d^{-(J+1)/2}$
+by Cauchy--Schwarz on $X,X'$. The truncated random
+variable is a Gaussian polynomial of degree at most
+$J+1$ in $w,D$. This includes the case of no $D$.
+By Gaussian hypercontractivity its $p$th norm is
+bounded by a constant times its second norm. The true
+variables have bounded moments of every fixed order
+by bounded masks and the conditional Gaussian
+variance bound from $\|A\|_2\le C$. Thus the
+discarded part has bounded higher moments as well.
+Interpolate between its small second norm and a
+bounded $2p$th norm for $p>2$, choosing $J$ sufficiently
+large in terms of $j,p$. This proves the estimates.
+\end{proof}
+
+\subsection{Which affine coordinates have appreciable variance?}
+
+Put $z_B=\prod_{j\in B}z_j$,
+$h_n=\sqrt n\,\E[\sgn(z_1)X_i]$ for $i\in I_1$.
+Then $h_n=\E|z_1|\to\sqrt{2/\pi}$ by the central
+limit theorem and bounded second moments.
+The first two possible levels of the input label are
+\begin{equation}\label{eq:Ylevels}
+      \Pi_jY=h_n^j\sum_{|B|=j}\whG(B)z_B
+                        \qquad(j=\ell,\ell+1).
+\end{equation}
+Indeed a majority is odd, has no constant term, and
+its linear part is $h_n z_i$ in block $i$. Using a
+higher term increases the degree by at least two.
+All levels below $\ell$ vanish. In particular the
+label is visible because $\|\Pi_\ell Y\|_2$ is bounded
+below and this level has at most $d^\ell$ coefficients.
+
+When $L(X)=a'+u'^\top z+b'^\top X$ with $b'\in\Nuis$,
+the first two possible projections are
+\begin{align}
+ \Pi_{\ell-1}(YL)&=h_n^\ell
+        \sum_{|B|=\ell-1}(u'^\top g_B)z_B,\nonumber\\
+ \Pi_\ell(YL)&=h_n^\ell
+        \sum_{|B|=\ell}\left(a'\whG(B)+h_n u'^\top g_B\right)z_B .
+                                                       \label{eq:two}
+\end{align}
+A projection to a negative level is zero. To decrease
+degree in~\eqref{eq:Ylevels}, multiplication by a linear
+form must cancel one input coordinate. The contribution
+from $b'$ vanishes by the zero sums within blocks.
+All the $z_B$ in these formulas are orthonormal.
+
+Embed $S_0$ as $\{0\}\times S_0$ in $\R^{1+r}$,
+calling this space $E_0$. Let $E_{1,n}$ be the span of
+\[
+         \big(\whG(B),h_n\operatorname{proj}_{S_0^\perp}g_B\big),
+                                  \qquad |B|=\ell .
+\]
+Put $E_n=E_0\oplus E_{1,n}$ and use $E_1,E$ for the
+limits. They are obtained by replacing $h_n$ with
+$\sqrt{2/\pi}$. The dimensions are constant because
+the change is an invertible diagonal scaling on $E_0^\perp$.
+The projection of $E$ onto the last $r$ coordinates
+is $S$.
+
+Write $p_0,p_1,p_2$ for the orthogonal projections of
+$(a,u)$ in~\eqref{eq:p} onto $E_0,E_{1,n},E_n^\perp$.
+Define the scaled active vector
+\[
+                         V=d^{-1/2}p_0+p_1\in E_n .
+\]
+
+\begin{lemma}\label{lem:active}
+At any fixed moment order we have
+\begin{equation}\label{eq:orders}
+  V=O_p(1),\qquad p_2=O_p(d^{-1/2}),\qquad
+  b^\top v=O_p(d^{-1/2})\quad(\|v\|\le1),
+\end{equation}
+where $v$ is deterministic. There are fixed $c_1,C_1>0$
+such that on a set of $w,c$ of probability bounded below,
+\begin{equation}\label{eq:actives}
+ c_1 I_{E_n}\preceq\Cov_D(V)\preceq C_1 I_{E_n},
+               \qquad \E_D\|b\|^2\le C_1,\qquad |c|\le1 .
+\end{equation}
+The set can be made to occupy any prescribed fraction
+less than one of the event $|c|\le1$ for all large $d$,
+by adjusting $c_1,C_1$.
+\end{lemma}
+
+\begin{proof}
+The moment bounds follow from~\eqref{eq:two} and
+Lemma~\ref{lem:moments}. In particular for $p_2$ or
+a nuisance test the first possible level is
+$\ell+1$. The factor $d^{\ell/2}$ in~\eqref{eq:affine}
+then gives $d^{-1/2}$. The upper bounds in~\eqref{eq:actives}
+follow by summing second moments and using Markov.
+
+For the lower bound, take $v_0\in E_0$, $v_1\in E_{1,n}$
+with $\|v_0\|^2+\|v_1\|^2=1$, and write
+$A_i=Y\ip{v_i}{(1,z)}$ for $i=0,1$.
+By~\eqref{eq:lower}, the variance of $\ip{v_0+v_1}{V}$
+controls, up to a fixed factor, the sums of squares of
+the following two finite lists,
+\begin{align*}
+    &\E_X z_B\,\phi'(c+w^\top X)(A_0+\sqrt d A_1)
+                                          &&(|B|=\ell-1),\\
+    &\E_X z_B\,\phi'(c+w^\top X)(A_0/\sqrt d+A_1)
+                                          &&(|B|=\ell).
+\end{align*}
+Indeed apply the bound separately at the two levels,
+omitting an empty list. All products $z_B A_i$ have
+bounded second norm by bounded labels and cube
+hypercontractivity on the fixed-degree polynomial factors.
+Apply~\eqref{eq:mask} on orthonormal bases and use the
+fixed dimension. By~\eqref{eq:two}, on $|c|\le1$ the
+matrix of the two lists in $v_0,v_1$ therefore has both
+diagonal blocks of smallest singular value bounded below
+with probability tending to one. The limits of the
+unmasked blocks are injective on their respective spaces
+by definition, and $m(c)$ is bounded below. The lower
+left block tends to zero. The upper right block is
+bounded in probability because the unmasked projection
+of $A_1$ to level $\ell-1$ vanishes. Restrict to a
+sufficiently large constant bound on this block.
+The resulting block triangular estimate proves the
+claim, also if either space has dimension zero.
+\end{proof}
+
+\subsection{An independent part of the variation within blocks}
+
+\begin{lemma}\label{lem:smooth}
+With overwhelming probability in $w,c$ one can decompose
+\[
+                   b=b_*+\xi
+\]
+with $\xi$ conditionally centered Gaussian independent of
+$(a,u,b_*)$, supported on $\Nuis$, with covariance $Q$
+satisfying
+\begin{equation}\label{eq:Q}
+           \|Q\|_{\op}\le C_2/d,\qquad
+           \tr Q\ge c_2 m(c)^3 .
+\end{equation}
+On the same event,
+\begin{equation}\label{eq:leadlow}
+       \Cov_D(p_0/\sqrt d)\succeq c_2 m(c)^2 I_{E_0}.
+\end{equation}
+The reciprocal of $m(c)$ has bounded moments of all orders.
+\end{lemma}
+\begin{proof}
+Indeed $m(c)\ge c_3 e^{-2|c|}$, so $m(c)\ge d^{-1/20}$
+with overwhelming probability. In the first diagonal
+block of the previous proof, the error in~\eqref{eq:mask}
+is at most $d^{-1/3}$ outside an event of negligible
+probability by the bounds at every fixed moment order.
+That block alone, with $v_1=0$, proves~\eqref{eq:leadlow}
+when $E_0\ne0$.
+
+Write $T_\ell=\Pi_\ell Y$. By~\eqref{eq:mask},
+\[
+     \E_X Y T_\ell\phi'(c+w^\top X)=
+                  m(c)\|T_\ell\|_2^2+O_p(d^{-1/2}).
+\]
+Outside a negligible event this is bounded below by
+$c_4 m(c)$. Consider the symmetric matrix
+$B=\E_X Y T_\ell\phi'(c+w^\top X)XX^\top$.
+Its trace is at least $c_4 d m(c)$ and its operator
+norm is $O(1)$ by Cauchy--Schwarz and the fourth
+moment bound for unit linear forms. Thus at least
+$c_5 d m(c)$ eigenvalues exceed $c_4 m(c)/2$.
+For a unit vector $v$ in their span test the low-degree
+projection of $Y(v^\top X)\phi'$ against $T_\ell(v^\top X)$.
+The test has degree at most $\ell+1$ and bounded
+second norm by hypercontractivity. Its pairing is
+$v^\top Bv$. By~\eqref{eq:lower}, the covariance of
+the full vector of affine coefficients in~\eqref{eq:p}
+therefore has at least this many eigenvalues bounded below
+by $c_6 d^{-1} m(c)^2$. We used the factor
+$d^{\ell/2}$ in the definition of $P$ and the
+eigenvalue variational principle.
+
+Intersect this large eigenspace with the nuisance
+subspace of the full coefficient space, losing at most
+$r+1$ dimensions. The covariance dominates
+$c_6 d^{-1}m(c)^2$ times the orthogonal
+projector onto the intersection. Take this operator
+as $Q$ and split the centered Gaussian by adding
+independent Gaussians of the two complementary
+covariances. This gives~\eqref{eq:Q}.
+\end{proof}

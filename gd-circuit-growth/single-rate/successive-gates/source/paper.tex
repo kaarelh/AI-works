@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive feature learning with a single fixed step},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\mxg}{\mathsf m}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\HHil}{\mathcal H}
+\newcommand{\ii}{\mathrm{in}}
+\newcommand{\out}{\mathrm{out}}
+\title{Successive feature learning with a single fixed step}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A network can use the distinctions it has learned to discover
+new correlations with the label. We give a necessary and
+sufficient condition for strong learning in a two-hidden-layer
+network that can repeat this process any fixed number of times.
+The test splits the cube according to conditional bit correlations,
+starting with one group and continuing to a stable partition.
+The worst-case asymptotic error over sufficiently large upper
+widths and samples equals the variance left within the final groups.
+The positive conclusion holds already at polynomial resources.
+The matching negative result allows arbitrarily large resources.
+We train every layer at the same constant rate on a single squared
+loss, including during the final fit. The first layer starts almost
+independent of the input and has a smooth clipped activation.
+The much wider second layer uses GELU or tanh. We give a
+second version using tanh in both layers, with larger initial
+variance on some or all columns of the upper matrix. The targets depend on a
+bounded number of unknown bits, with an explicit choice of binary
+label encoding that works for all such targets.
+\end{abstract}
+
+\section{Recomputing correlations as new features appear}
+
+A bit with zero correlation with a label can become informative
+inside a group of examples. If a gradient step can distinguish
+the groups, the next gradient can use the separate correlations
+within them. We give a regime in which iterating this observation
+all the way to a stable partition characterizes the label rules
+learned by gradient descent. There is no transition to a different
+optimizer for fitting the output. A subset of the hidden neurons
+encodes the groups and retains the encoding throughout training. The other neurons can keep moving.
+
+\paragraph{The test.}
+The input $X$ consists of $d$ uniform independent signs. Write
+$\bar x=(x,1)$. The label $Y=Y(X)$ depends on at most $k$ of
+the bits, for some fixed $k$. The learner does not know which.
+First take any Boolean rule $f$ and use the two numerical labels
+\begin{equation}\label{eq:labels}
+                Y=1/4+(3/4)f,\qquad f\in\{0,1\}.
+\end{equation}
+We specify below the scope for other label values.
+Start with the whole cube as one group, $\PP_0$.
+For each $C\in\PP_s$ form
+\[
+                  v_C=\E\big[Y\1_{\{X\in C\}}\bar X\big].
+\]
+Two inputs have the same group in $\PP_{s+1}$ exactly when
+they have identical scores $\bar x^\top v_C$ for \emph{every}
+$C\in\PP_s$. This refines the previous partition, because
+the vector for an earlier group is the sum for its subgroups.
+Only the $k$ relevant bits can enter these scores, so the rule
+stabilizes by $2^k$ steps. Write $\PP_*$ for its final partition,
+and put
+\begin{equation}\label{eq:variance}
+            V_*=\E\big(Y-\E[Y\mid\PP_*]\big)^2 .
+\end{equation}
+
+\paragraph{Network.}
+The first layer uses a continuously differentiable version
+of hard tanh. For the second one choose either GELU or tanh:
+\[
+ \psi(u)=
+ \begin{cases}(3u-u^3)/2,&|u|\le1,\\ \sgn u,&|u|>1,\end{cases}
+ \qquad \phi(u)=u\Phi(u)\quad\text{or}\quad\tanh u,
+\]
+where $\Phi$ is the standard normal distribution function.
+With $m$ rows in $A$ and $M$ in $U$, use
+\begin{equation}\label{eq:net}
+ h(x)=\psi(A\bar x),\qquad
+ F(x)=\frac{a^\top\phi(Uh(x)/\sqrt m+c)}{R\sqrt{mM}}.
+\end{equation}
+Initialize all entries independently as standard Gaussians
+except for the first $d$ columns of $A$, which have variance
+$s^2$. For any fixed $\delta>0$ allow
+\begin{equation}\label{eq:init}
+        0<s\le\frac1{\sqrt d\,(\log M)^{1/2+\delta}} .
+\end{equation}
+At polynomial widths this can shrink the ordinary first-layer
+standard deviation by only a logarithmic factor. The biases
+are order one. The matrix $U$ is trained in
+the displayed coordinates with its explicit fan-in factor.
+
+Use $n$ independent examples and take simultaneous gradient
+steps on the mean of $(Y-F)^2/2$ on the same sample throughout.
+The step size for \emph{every} entry of $A,U,c,a$ is $mR$.
+Choose
+\begin{equation}\label{eq:width}
+    R=d^4,\qquad T=d^5,\qquad d\le m\le d^B,\qquad
+                         M,n\ge (dm)^P ,
+\end{equation}
+where $B\ge1$ is any fixed constant and $P$ is sufficiently
+large. The two sizes $M,n$ have independent lower thresholds.
+Let $\mathcal E_t$ be the test MSE after $t$ updates, conditional
+on the run.
+
+\begin{theorem}[The final groups]\label{thm:groups}
+The following hold for every sequence of the above tasks.
+\begin{enumerate}
+\item At all sizes satisfying \eqref{eq:width}, with probability
+tending to one,
+\[
+          \frac1T\sum_{t=0}^{T-1}\mathcal E_t\le V_*+o(1),
+         \qquad \mathcal E_{\hat t}\le V_*+o(1),
+\]
+where $\hat t$ minimizes the \emph{training} MSE over these
+iterates.
+\item For any proposed thresholds and any fixed polynomial
+deadline $D(d)$ there are sizes meeting the thresholds for which
+$\min_{0\le t\le D(d)}\mathcal E_t\ge V_*-o(1)$ with probability
+tending to one.
+\end{enumerate}
+Consequently vanishing MSE at the training-selected iterate
+uniformly over sufficiently large sizes is equivalent to
+the final groups determining the labels eventually. The same
+criterion holds at a time drawn uniformly before the run from
+$\{0,\ldots,T-1\}$.
+\end{theorem}
+
+Part 2 uses choices of $M,n$ that can grow faster than polynomially.
+It does not rule out improvement from fluctuations at some
+polynomial choices. Part 1 uses polynomial thresholds, and
+does not claim a bound on the last iterate. Since $k$ is fixed,
+a positive $V_*$ is bounded away from zero in the binary model.
+The random-time conclusion follows by Markov's inequality.
+
+\paragraph{Other labels.}
+The theorem holds unchanged for labels from any fixed finite
+subset of $[-1,1]$ if
+\begin{equation}\label{eq:admissible}
+    \bar x^\top \E[Y\bar X]\ne0\quad\text{for every }x,\qquad
+       \E[Y\mid C]\ne0\quad(C\in\PP_*).
+\end{equation}
+Thus signed labels are allowed under these tests. For
+\eqref{eq:labels} the second condition is automatic. The first
+score is $1/4+(3/4)a$ for a dyadic rational $a$ and cannot
+vanish. More generally the coding is a way to ensure that
+even the first update changes the state at every input.
+Changing the label values of a squared-loss problem can matter.
+
+There are two extensions. Section~\ref{sec:shift} treats any
+finite label alphabet, including ordinary signed targets,
+by adding a trainable output bias with a random initial offset.
+Sections~\ref{sec:tanh} and~\ref{sec:homogeneous} prove the
+theorem with tanh in both layers for two further initializations.
+
+\subsection{A new block at each step}
+Take any fixed $l$ disjoint hidden triples. Let $S_j,Q_j$ be
+the sum and product of the signs in triple $j$. Put $g_{l+1}=1$
+and, in reverse order, define
+\[
+ g_j=\begin{cases}
+      \sgn S_j,&|S_j|=1,\\
+      Q_j g_{j+1},&|S_j|=3.
+     \end{cases}
+ \qquad f=(1+g_1)/2 .
+\]
+For the coding \eqref{eq:labels}, the partition after $s\le l$
+rounds records exactly the first $s$ sums. To see this,
+$g_j$ is balanced by reversing triple $j$. Its correlation
+with a bit of that triple is $1/4$ for $j<l$ and $1/2$ at
+$j=l$, by averaging $S_jg_j/3$. Its correlations with all
+later bits vanish. Given the first $s$ sums, a surviving rule
+is a signed copy of $g_{s+1}$, and groups in which all $s$
+triples were unanimous have positive mass. The earlier
+coordinates are symmetric within their triples. This proves
+the claim by induction. The residual variance for $s<l$ is
+$(3/8)^2\,4^{-s}$, and at $s=l$ it vanishes. We will show
+that the lower layer itself has the indicated groups through
+each of these feature steps, to vanishing error.
+
+In contrast, parity on two or more bits has no single-bit
+correlations. With the same coding its partition stays trivial
+and $V_*=(3/8)^2$. Both examples concern the particular
+initialization and scaling in \eqref{eq:net}.
+
+\input{geometry}
+\input{upper}
+\input{groups}
+\input{transfer}
+\input{fit}
+\input{extensions}
+\input{homogeneous}
+\end{document}

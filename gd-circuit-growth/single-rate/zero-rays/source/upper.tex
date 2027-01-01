@@ -1,0 +1,188 @@
+\section{Why the readout loses the vote}
+
+We compute the second upper-layer update and show that its signs
+persist. The bottom layer is now carrying $C$. The upper update,
+however, still uses first-step features on the nonzero rays.
+Write
+\[
+  Z_i(p)=u_{p,i}+\xi_{p,i},\quad
+  b_i(p)=\psi'(c_i^0+Z_i(p)),\quad
+  \kappa_p=\ip t{s(p)}\qquad (p\in\Rays),
+\]
+using Lemma~\ref{lem:features}. The derivative value $b_i(p)$
+is distinct from the bottom bias.
+
+\begin{lemma}\label{lem:upper}
+The upper parameters after two steps satisfy
+\begin{align*}
+    [V^2,c^2] &= [V^0,c^0]+D([J,b_*]+E),\\
+    [J,b_*]_{i,:}
+      &= a_i^0 \sum_{p\in\Rays} M_p b_i(p) [s(p)^\top/m,1],
+\end{align*}
+where $E$ is small in pair norm.
+\end{lemma}
+
+\begin{proof}
+The first upper update has small norm and $\sup |F_1|=O(1/L)$.
+Off $N$ the step-one vector $h^1(x)$ is close to $s(R(x))$ in
+empirical joint RMS, with a small error. Bounded initial operator
+norm and Lemma~\ref{lem:features} imply the same comparison for
+$z^1$ with $c^0+Z(R(x))$. By the small readout change and the
+fourth moment of $a^0$ as in the bottom calculation, $q^1$ is
+close to the vector with entries $a_i^0 b_i(R(x))$. Thus we may
+replace these terms in \eqref{eq:gd} at small cost, using
+$\|uv^\top/m\|_{\HS}=\nr u\nr v$ and Cauchy--Schwarz over examples.
+Empirical label masses on the finitely many rays are negligibly
+close to their expectations.
+
+On $N$, $q^1$ and $h^1$ are close to $q^0,h^0$ in empirical
+joint RMS by the tied input estimates. Here the joint estimates
+for the population step transfer by conditional expectation and
+Markov, and the empirical first step is negligibly close.
+The remaining empirical average can be replaced at negligible cost
+by $\E_X\one_N f q^0[(h^0)^\top/m,1]$ using conditional variance.
+This is small by the initial Walsh estimates since $\alpha=0$.
+Combining the two contributions proves the formula.
+\end{proof}
+
+For $u\in\{-1,1\}$ let
+\[
+ B_i(u)=\sum_{p\in\Rays} M_p (1+u\kappa_p)b_i(p),\qquad
+ S_i(u)=\sgn(a_i^0 B_i(u)).
+\]
+Thus the leading update applied to $[tu,1]$ has components
+$D a_i^0 B_i(u)$. The constant one in $1+u\kappa_p$ comes
+from the upper bias. When $k$ is even we \emph{replace} the
+$\kappa_p$ here by zero, at small cost in the coefficients by
+Lemma~\ref{lem:features}. Then $S$ is independent of $u$.
+
+\begin{lemma}\label{lem:margin}
+Fix any sufficiently small $\nu>0$. Except for a fraction $\Delta_d$
+of upper rows, $|a_i^0 B_i(u)|\ge d^{-\nu}$ for both signs $u$.
+Here $\Delta_d$ is polynomially small for arctangent and for tanh
+with $k=2$. For tanh with general $k$ it is $O((\log d)^{-2})$.
+\end{lemma}
+
+\begin{proof}
+Choose $p$ with $M_p\ne0$. Since $|\kappa_p|\le1-c_0$, the
+coefficient of $b_i(p)$ is bounded away from zero. Condition on
+the information from Lemma~\ref{lem:features} and all fresh
+coordinates on the other unoriented lines in row $i$. As a
+function of $z=Z_i(p)$ the sum now takes the form
+\begin{equation}\label{eq:psi}
+   c_1\psi'(v+z)+c_2\psi'(v-z)+c_3,\qquad v=c_i^0,\qquad
+   |c_1|\ge c>0 .
+\end{equation}
+All three coefficients are bounded. The conditional Gaussian
+density of $z$ is bounded since the covariance before this last
+conditioning is bounded below.
+
+For $\lambda>0$ sufficiently small compared with $\nu$, discard
+$|a_i^0|<d^{-\lambda}$, $|v|<d^{-\lambda}$ and $|v|>\lambda\log d$.
+A small fraction suffices by Gaussian tails and bounded density.
+For arctangent discard also $|z|>d^\lambda$, costing a small
+fraction by the RMS bound on the centers and the marginal Gaussian
+tail. For tanh take $|z|>\lambda\log d$ instead. The discarded
+fraction is small when $k=2$ by the last assertion of
+Lemma~\ref{lem:features}, and $O((\log d)^{-2})$ otherwise by
+the RMS bound.
+
+For arctangent, clearing the denominators
+$(1+(v+z)^2)(1+(v-z)^2)$ in \eqref{eq:psi} gives a polynomial
+of degree at most four. At $z=-v+\mathrm i$ its magnitude is at
+least a constant times $|v|$. For tanh set $w=e^{2v}$ and
+$y=e^{2z}$. The derivatives are $4wy/(1+wy)^2$ and $4wy/(w+y)^2$.
+Clearing the two denominators again gives degree at most four,
+and at $y=-1/w$ the magnitude equals $4|c_1|(w-1/w)^2$.
+In either case the polynomial has magnitude at least
+$d^{-O(\lambda)}$ at a test point of magnitude at most
+$d^{O(\lambda)}$. The retained real argument range and the
+denominators are bounded by $d^{O(\lambda)}$.
+
+In this range, if the set where \eqref{eq:psi} has absolute value
+at most $d^{-\nu+\lambda}$ has length $s>0$ in the polynomial
+variable, choose five of its points at mutual distances at least
+$s/10$ by deleting intervals successively. Interpolation at the
+test point bounds the polynomial there by
+$O(d^{-\nu+O(\lambda)}s^{-4})$. Thus $s$ is polynomially small,
+even after transforming back from $y$, which costs at most
+$d^{O(\lambda)}$. The conditional density bound and Markov on
+the fraction of rows prove the claim for both signs.
+\end{proof}
+
+\subsection{Persistence of the upper signs}
+
+Discard the rows in Lemma~\ref{lem:margin} and a further small
+fraction so each scaled error row in Lemma~\ref{lem:upper} has
+small norm and $|a_i^0|,|c_i^0|\le\log d$. Choose $\nu$ sufficiently
+small compared to these error exponents, the even-degree overlap
+error when used, and $\gamma_0$ from the bottom estimate.
+On each good bottom example through the deadline the leading
+upper update, evaluated at $[h^s(x),1]$, has sign $S_i(C(x))$
+and magnitude at least $D d^{-\nu}/2$. Indeed the discrepancy
+from the ideal evaluation divided by $D$ is bounded by
+$O(\log d)$ times the sum of the bottom and overlap errors,
+since $\|s(p)\|_m=1$. The contribution of $D E$ and of the
+initial bias is also smaller by a polynomial factor.
+
+For the initial matrix term $V^0 h^s(x)$, the bounded RMS
+ensures that at each input and step the fraction of entries
+exceeding $D^{0.9}$ in absolute value is $O(D^{-1.8})$.
+Average over training inputs and sum over steps. Discarding a
+fraction $O(T D^{-0.3})$ ensures each retained row has empirical
+exceptional fraction at most $D^{-1.5}$ at every step.
+In the stated regimes $T\le D^{0.06}$ and $L\le D^{1.06}$ for
+large $d$, taking $\xi$ sufficiently small. These deletions
+therefore cost only a small fraction.
+
+We bound all subsequent changes to a retained scaled row.
+The residual is $O(1+T)$ and $|a_i^s|\le C' L(1+T)^2$ on these
+rows, by \eqref{eq:gd} and $\nr{A^s}\le\nr{A^0}+s\eta$.
+As long as the good preactivations have magnitude at least
+$D d^{-\nu}/4$, both activations have derivative bounded there
+by $O(D^{-2}d^{2\nu})$. On exceptional examples use the constant
+derivative bound. The total later change in scaled row norm is
+at most
+\[
+    O\left(D L(1+T)^4
+        (D^{-2}d^{2\nu}+D^{-1.5})\right)=o(D d^{-\nu})
+\]
+for sufficiently small $\nu$. A scaled row change bounds its
+evaluation up to a factor $\sqrt2$. Induction therefore keeps
+the margins on all good examples, including test inputs using
+the per-input fraction bound. A large margin gives distance
+to the sign bounded by a constant divided by the margin for
+either activation. Thus, for some $\gamma_1>0$,
+\[
+  \max_{2\le s\le T}
+  \left(\E_X\nr{H^s(X)-S(C(X))}^2\right)^{1/2}
+           \le O\left(d^{-\gamma_1}+\sqrt{\Delta_d}\right).
+\]
+The power savings can all be held fixed as $\xi$ decreases.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The first assertion follows from the bottom estimates and the
+Gram bound. By Cauchy--Schwarz, replacing $H^s$ by $S(C)$ in
+the score costs the last error times $O(L^{-1}+\eta T)$ in
+test RMS. This tends to zero at both deadlines, polynomially
+fast in the first regime with $\xi$ sufficiently small. At times
+zero and one the score itself is $O(1/L)$ uniformly.
+The vote $C$ is balanced by sign symmetry and absence of ties.
+Since $f$ is balanced, the best squared loss among functions
+of the vote is $1-\rho^2$ by orthogonal projection. The triangle
+inequality in $L^2$ proves the stated lower bound. Moreover
+$|\rho|=1$ would give $f=\pm C$, contradicting
+$\E f(X)\beta^\top X=0$ and $\E|\beta^\top X|>0$.
+For even $k$ the approximating score is constant. Its best
+possible squared loss is one and the initial score achieves
+$1+o(1)$, proving the equality.
+\end{proof}
+
+The argument concerns squared loss, so it does not exclude
+information in the signs of vanishing scores. For zero sets
+with $\alpha\ne0$ the calculation also changes. In the second
+bottom update the irrelevant columns then contain the first
+Fourier coefficients of $g^0$ multiplied by $\alpha$. Although
+each is small, the sum of their expected squared norms need
+only be bounded. The proof of \eqref{eq:reset} would require
+control of this additional feature.

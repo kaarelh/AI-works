@@ -1,0 +1,163 @@
+\section{Means above the fourth-root scale}
+\label{sec:negative}
+
+We prove Theorem~\ref{thm:general}. Let
+$|\mu|\ge d^{-1/4+\delta}$ with fixed $0<\delta\le1/4$.
+Put
+\[
+         v_*=v/\mu,\qquad
+         \omega(x)=(t_1/t_0)v_*^\top x .
+\]
+This notation is local to this section.
+We have $|\omega(x)|=O(d^{-1/4})$ uniformly and
+$\omega(x)=O_q(d^{-3/4})$ for random $x$, since
+$\|v\|\le1$. The positive rescaling
+\begin{equation}\label{eq:rescale}
+   g_x=\frac{f_x}{1+\omega(x)}
+      = d t_0 A+B x+R_*(x),\qquad
+   B_i=\frac{dt_1}b M\big(Y(X)(X_i-v_{*,i})\big)
+\end{equation}
+has the same signs, and
+$R_*=(R-\omega Bx)/(1+\omega)$. This absorbs the
+common part of the slope. We check the hypotheses
+used in the high-difference estimate of~\cite{diffuse}.
+
+The map $B$ satisfies
+\begin{equation}\label{eq:spread}
+    \|B\|_{\HS}=O_q(1),\qquad
+    \|\E B^* B\|_{\op}\le C d^{-4\delta}.
+\end{equation}
+For the first assertion, the slope in~\eqref{eq:exp}
+is corrected by subtracting $(dt_1) A v_*^\top$.
+Thus the large term $(dt_1) V v^\top/b$ is replaced
+by
+\[
+               -\frac{dt_1}{b\mu}\,M(Y-\mu)v^\top .
+\]
+Its norm is $O_q(1/(b|\mu|\sqrt d))=O_q(d^{-2\delta})$.
+The other terms have bounded moments by~\eqref{eq:exp}.
+For the second assertion test on a unit vector $u$.
+The function $Y(X)u^\top(X-v_*)$ has mean zero
+and second norm at most $C/|\mu|$, so its image
+under $M$ has second norm at most $C/(\sqrt d|\mu|)$.
+Dividing by $b$ gives the result.
+
+Both bounds hold given the scalar Gaussian mode of
+the mask. Also $\max_i\|B_i\|=O_q(d^{-\delta})$
+by the same unit-vector estimate in high moments
+and a union bound over columns. If $B'$ uses an
+independent mask,
+\begin{equation}\label{eq:cross}
+               \|B(B')^*\|_{\HS}=O_q(d^{-2\delta}) .
+\end{equation}
+For the squared second moment use
+$\tr((\E B^*B)^2)$ and~\eqref{eq:spread}, also
+conditionally on the two scalar modes with the
+two conditional covariance matrices in the trace.
+For higher moments use the polynomial replacement
+of the second mask estimate with sufficiently small
+error to sum over all columns. Apply Gaussian
+hypercontractivity to the product given the scalar
+modes and sum the squared entries. H\"lder and the
+moment bounds of the matrices absorb the replacement
+errors as in Section~5 of~\cite{diffuse}.
+
+For independent uniform $x,y$, let $u=x-y$. The
+Gram matrix of $A,Bu$ has eigenvalues in
+$[1/A_0,A_0]$ with $A_0=O_q(1)$ outside negligible
+events. To see this consider the underlying functions
+$Y/b$ and $Y(X)u^\top(X-v_*)/b$. The first has
+constant term $\mu/b$ of magnitude bounded below
+and bounded weighted norm. The second has zero
+mean and degree-one coefficient vector
+\[
+     b^{-1}(\mu I+C_2-v v^\top/\mu)u,\qquad
+     (C_2)_{ij}=\wh Y(\{i,j\})\quad(i\ne j),\quad
+     (C_2)_{ii}=0 .
+\]
+Here $\|C_2\|_{\HS}\le\sqrt2$ by Parseval.
+In weighted first-level norm the leading term is
+bounded above and below outside negligible probability
+since $\|u\|\asymp\sqrt d$. The rest is
+$O_q(1/(\sqrt d b |\mu|))=O_q(d^{-2\delta})$
+by sign moments. Levels at least two cost
+$O_q(1/(\sqrt d b))$ in weighted norm by the
+ordinary norm of the second function. The third
+mask estimate in Section~\ref{sec:kernel} now applies
+on the typical input pairs, proving the Gram bound.
+
+Finally the multilinear derivative arrays satisfy
+\[
+           \|\nabla^k R_*(x)\|_{\HS}
+                          = O_q(d^{-\max(k,2)/4})
+\]
+for each fixed $k\ge0$. Expand the reciprocal
+in powers of $\omega$ through high fixed order,
+using the uniform bound to make the errors smaller
+than any required inverse power in moments, including
+after fixed differences. A fixed term $\omega^l$
+times a degree-$j$ term of $R$, $j\ge2$, has degree
+at most $j+l$ after multilinear reduction and costs
+$O_q(d^{5/4-j-3l/4})$ by H\"lder and~\eqref{eq:rem}.
+A term $\omega^l Bx$ for $l\ge1$ has degree at most
+$l+1$ and costs $O_q(d^{-3l/4})$. At fixed degree
+these powers transfer to the derivative arrays by
+Parseval and hypercontractivity. Terms of degree
+below $k$ disappear and the other exponents give
+the desired bounds. Truncate the higher degrees
+as in~\eqref{eq:rem}.
+
+\paragraph{Application of the high-difference estimate.}
+We have verified the structural estimates of
+Section~5 of~\cite{diffuse} for $g_x$ with diffuse
+exponent $c=2\delta$. In detail, the constant vector
+after division by $d$ and the slope matrix in
+Hilbert--Schmidt norm have bounded moments. The
+maximum column norm and the independent-copy product
+cost $O_q(d^{-c/2})$ and $O_q(d^{-c})$.
+The Gram and remainder bounds above are precisely
+the remaining hypotheses. Consequently the proof
+in Sections~6--7 of~\cite{diffuse} yields
+\begin{equation}\label{eq:tail}
+       \|\Pi_{\ge k}^{x}\Gamma(x,y)\|_{L^2(x,y)}
+                                 \le C_k d^{-ck/4}
+\end{equation}
+for fixed $k$, with Walsh projection in the first
+argument. That argument uses only these estimates
+on the decomposition and the angle formula. In brief,
+the Gram lower bound controls angle derivatives away
+from degeneracy. Expand a mixed flip difference of
+the angle at the base input. Each flipped position
+must appear in at least one slope or remainder slot.
+After squaring the mask average, a position appearing
+once on each side in slope slots contracts to
+$B(B')^*$ when summed. Repeated positions are
+controlled by the column maxima and positions in the
+remainder by the derivative-array bounds. The resulting
+sum of squared differences of order $k$ is
+$O(d^{-ck/2})$, also for each fixed kernel power.
+Taylor expansion of $\Phi$ at one and Parseval give
+\eqref{eq:tail}.
+
+Taking $k>4\tau/c$ and telescoping~\eqref{eq:path}
+shows that $\|\Pi_{\ge k}F_t\|_2=o(1)$ through $T$,
+since the operator norm of $\Pi_{\ge k}\Gamma$
+is $o(1/T)$. Learning thus forces vanishing squared
+Fourier mass above some fixed degree. For signed
+Boolean targets this is equivalent to agreement
+with bounded juntas by the elementary junta
+criterion in~\cite{diffuse}. That paper also proves
+sufficiency of this approximation for all signed
+targets in this regime. This proves
+Theorem~\ref{thm:general}.
+
+In particular if the mean condition
+in~\eqref{eq:criterion} fails, a subsequence meets
+the hypothesis of Theorem~\ref{thm:general}.
+No fixed junta can approximate the regular halfspace
+in~\eqref{eq:rule} to vanishing error. Indeed fixing
+the bits used by the junta changes the sum by $o(1)$
+uniformly and the remaining sum still converges in
+law to a standard normal. The conditional sign mean
+therefore tends to zero. This proves the first
+necessary condition in Theorem~\ref{thm:main}.

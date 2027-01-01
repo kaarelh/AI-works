@@ -1,0 +1,290 @@
+\section{An adaptive comparison from step two}\label{sec:persist}
+
+We next give a trajectory comparison whose cost does not depend
+on an upper bound on width. Use the following distance between
+parameter states:
+\[
+ \|\Delta\|_{\rm state}
+ =\max\left\{\|\Delta W\|_{\HS}/\sqrt m,\
+      \max_l\nr{\Delta b_l},\ \nr{\Delta a},\
+      \max_{l\ge2}\|\Delta U_l/\sqrt m\|_{\op}\right\}.
+\]
+The Euclidean norm over all raw parameters divided by $\sqrt m$
+bounds it from above. Start a comparison trajectory at the rounded
+time-two first weights, biases and readout. Use raw upper matrices
+$Y+\widehat J$. Under the true joint law this state differs from
+the actual time-two state in the displayed distance by at most
+$\exp(-d^{4\rho}/4)$ with probability tending to one. Indeed
+$U^2=G+u(G,C_0)+J(G,C_0)$, the normalized Frobenius rounding
+errors are exponentially small and $\Xi/\sqrt m$ has bounded
+operator norm with high probability. The operator norm of
+$(G+u(G,C_0))/\sqrt m$ is polynomially bounded by the initial
+operators and the two actual updates.
+
+\subsection{Permitted comparisons}
+
+Write $\wt h_l^t(x)$ for the comparison features. The first
+layer uses its ordinary activation. At each time $2\le t\le T$,
+in forward order of upper layers, test each row not yet active:
+\begin{equation}\label{eq:test}
+   \max_{x\in\{-1,1\}^d}
+       |Y_{l,i,:}\wt h_{l-1}^t(x)|/\sqrt m>D d^{-4\rho}.
+\end{equation}
+If this holds make the row active permanently, starting on
+this forward pass. All active rows use their ordinary tanh and
+reverse rules. Each remaining inactive row instead outputs
+$S_{l,i}(R(x))$ with derivative mask zero, so it has zero reverse
+field $q_{l,i}$ and its ordinary gradient leaves its incoming
+weights and bias unchanged. The updates use \eqref{eq:gd}
+with these conventions, in particular the readout always trains.
+The following additional corrections are allowed. They serve to
+couple the comparison and actual trajectories even if some
+reverse signals become concentrated on very few rows.
+
+Let $K$ be a sufficiently large fixed positive integer specified
+by the bounds below. Define
+\[
+    e_2=\exp(-d^{3\rho}),\quad e_{t+1}=d^{3K+10}e_t,\qquad
+    N_*=\left\lceil m d^{-10}\right\rceil .
+\]
+Each $e_t$ is at most $\exp(-d^{3\rho}/2)$ through the deadline
+since $T\log d=o(d^{3\rho})$. Use a dictionary of vectors in
+the raw parameter space, consisting of zero and the following
+vectors with either sign:
+\begin{equation}\label{eq:atom}
+      \nabla_\theta \wt z_{l,i}^t(x),
+        \qquad 1\le l\le H,\quad 1\le i\le m,\quad
+                           x\in\{-1,1\}^d .
+\end{equation}
+Here $\theta$ denotes all the raw parameters. For this derivative
+compute the ordinary affine preactivation at the named row
+even if it is inactive, and use the comparison features and masks
+on every lower layer. No activation decision is differentiated.
+After the ordinary gradient step add the average of any multiset
+of $N_*$ dictionary vectors, evaluated at the pre-step state,
+times $m d^K e_t$. An inactive row named by a nonzero atom
+must be revealed at this point, and becomes active for all future
+steps. This is called a forced revelation.
+
+Each such correction is described by the multiset of indices,
+since the comparison state determines the vectors once the named
+rows have been revealed. Inactive rows strictly below the named
+one contribute no weight or bias coordinates to its derivative
+because their masks are zero. Thus an unrevealed row is never
+needed in evaluating a correction, except when named and then
+revealed. Any row still inactive at the next step has kept its
+initial comparison parameters. These tests and corrections are
+only for analysis. None is performed by the learner.
+
+\begin{lemma}\label{lem:adaptive}
+Under $\mathsf P$, with probability tending to one, simultaneously
+for every permitted sequence of correction multisets, the number
+of new activations by \eqref{eq:test} is at most $m d^{-\rho}$.
+Forced revelations add at most $T N_*$ further rows.
+\end{lemma}
+
+\begin{proof}
+Work under $\mathsf Q$ conditional on the code and side information.
+The dictionary has at most $1+2 H m 2^d$ indices. By the binomial
+bound for multisets the logarithm of the count of all correction
+lists is at most
+\[
+   T N_*\log\left(\frac{e(1+2 H m 2^d+N_*)}{N_*}\right)
+                       =O(T m d^{-9})
+\]
+at our width thresholds. Counting multisets avoids any dependence
+on $\log m$ in this estimate after division by $m$.
+
+Fix such a list and a schedule of the first revelation of each
+row, specifying whether by a test or by force, including rows
+never revealed. Simulate with this schedule, ignoring tests
+except at scheduled test activations. Require the scheduled
+tests to pass. Reveal the initially active rows of $Y$ at the
+start, and each other row only at its scheduled time. Prior
+features on inactive coordinates have used the prescribed signs
+and zero derivative masks. For forced revelations only the correction
+and later steps need the revealed row. Therefore at each scheduled
+test the lower features in \eqref{eq:test} are specified before
+the corresponding Gaussian row is revealed, using forward order
+within the step.
+
+Every feature has magnitude at most one. The conditional probability
+of passing such a test is at most
+\[
+        2^{d+1}\exp(-D^2 d^{-8\rho}/2)
+                         \le \exp(-c D^2 d^{-8\rho})
+\]
+by the Gaussian tail bound and a union over the cube.
+The last inequality uses $j\ge1$ and $\delta>100\rho$.
+Multiply the bounds for the scheduled tests. There are at most
+$(2T+4)^{mH}$ revelation schedules. If any adaptive comparison
+activates more than $m d^{-\rho}$ rows by tests, some list and
+schedule has all its required tests pass. The union probability
+under $\mathsf Q$ is at most $\exp(-c' mD^2 d^{-9\rho})$.
+For any event $A$,
+\[
+       \mathsf P(A)\log(1/\mathsf Q(A))
+                 \le\KL(\mathsf P\,\|\,\mathsf Q)+\log2
+\]
+by projection to its indicator. Lemma~\ref{lem:kl} gives the claim.
+\end{proof}
+
+\subsection{Coupling one update at a time}
+
+Work on the high probability events already proved. We show that
+there exists a permitted sequence of corrections keeping state
+distance at most $e_t$ through the deadline. The previous lemma
+is uniform, so the corrections may be chosen with knowledge of
+the actual trajectory. The initial distance is small enough.
+All true normalized norms in the state metric are bounded by
+a polynomial in $d$ up to the deadline. Indeed $\nr{A^t}$ is at
+most $\nr{A^0}+t\eta$ by nonexpansion of the readout update with
+the target term omitted. The residuals and readout RMS are thus
+polynomially bounded. Each matrix from top to bottom has a
+polynomial operator norm by summing its changes in \eqref{eq:gd}
+using only higher operators, the bounded masks and the readout
+bound. This also bounds first weights and biases. At a comparison
+state within $e_t$ the same estimates hold for the current
+parameters. In particular the RMS of every reverse field is
+bounded by a polynomial uniformly in inputs in both runs.
+
+Suppose now the states are within $e_t$. We first verify that
+every remaining inactive row in the comparison would give its
+prescribed sign with preactivation magnitude at least
+$D d^{-3\rho}$ under ordinary evaluation on the current lower
+features, outside the bottom exceptional input set.
+For $l=2$, state closeness gives
+\[
+      \nr{\wt h_1^t(x)-h_1^t(x)}\le C\sqrt{d+1}\,e_t .
+\]
+By item 1 of Section~\ref{sec:later}, replacing
+$\wt h_1^t(x)$ by $h_1^\circ(u)$ with $u=R(x)$ in the leading
+term of \eqref{eq:row} divided by $D$ costs at most
+$d^{-20\rho}\sum_v|g_{2,i}^\circ(v)|$ for large $d$.
+Its value there is $B_{2,i}(u)$. Inequality \eqref{eq:interior}
+with $C_*=1$ gives the desired margin with room to spare,
+since the remaining errors in the scaled row are at most
+$D d^{-10\rho}$ and the failed test bounds the contribution
+of $Y$ by $D d^{-4\rho}$.
+
+For higher $l$, the preceding comparison features agree exactly
+with $S_{l-1}(R(x))$ on inactive rows. The fraction of active
+rows in layer $l-1$ is $O(b_d)$ by the initial choices and
+Lemma~\ref{lem:adaptive}. Thus
+\[
+       |\ip{h_{l-1}^\circ(v)}{\wt h_{l-1}^t(x)}|
+                                                \le C_{l-1} b_d
+\]
+by the overlap estimate. The constant depends only on the
+earlier deletion bounds. The difference from $B_{l,i}$ in the
+leading term divided by $D$ is now bounded by
+$C_{l-1} b_d R_{l,i}\sum_v|g_{l,i}^\circ(v)|$ at an interior
+layer, and by $|\Rays| C_{l-1} b_d R_{H,i}|a_i^0|$ at the top.
+Choose $C_*$ in \eqref{eq:interior} or \eqref{eq:top} larger
+than $2|\Rays| C_{l-1}+1$ successively. These choices use fixed
+bounds before defining the code. This proves the ordinary
+preactivation margin on the comparison features, using again
+\eqref{eq:row} and the failed test. Tanh differs from its sign
+and its derivative differs from zero by at most
+$\exp(-d^{4\rho})$ at such margins.
+
+Let $m_l^t(x)=\phi'(z_l^t(x))$ denote the actual masks and
+$\wt m_l^t$ the comparison masks, zero on inactive rows.
+For each good input, operator bounds and Lipschitz continuity
+in the forward induction now give
+\begin{equation}\label{eq:states}
+ \max_l\left(\nr{h_l^t(x)-\wt h_l^t(x)}
+                +\nr{m_l^t(x)-\wt m_l^t(x)}\right)
+                 + |r_x^t-\wt r_x^t|\le P(d)e_t
+\end{equation}
+for a fixed polynomial $P$. Indeed at each layer compare ordinary
+preactivations in RMS, then apply the two Lipschitz functions,
+then change the comparison values on inactive rows at exponentially
+small cost. For a bad input the same quantities have polynomial
+bounds. Their empirical averages therefore satisfy \eqref{eq:states}
+with another polynomial since the bad fraction is at most
+$\exp(-d^{c_0})$ with $c_0>100\rho$.
+
+It remains to compare the two gradient increments. A small RMS
+mask error need not give a comparably small RMS reverse error.
+We account for the resulting discrepancy by the allowed correction
+atoms. Omit time superscripts. Define row vectors of source errors
+\begin{align*}
+  E_H(x)&=(m_H-\wt m_H)g_H+\wt m_H(a-\wt a),\\
+  E_l(x)&=(m_l-\wt m_l)g_l+
+           \wt m_l(V_{l+1}-\wt V_{l+1})^\top q_{l+1}
+                                          \qquad(l<H),
+\end{align*}
+all fields evaluated at $x$. Then
+\begin{equation}\label{eq:source}
+ q_l-\wt q_l=E_l+
+         \wt m_l\wt V_{l+1}^\top(q_{l+1}-\wt q_{l+1})
+\end{equation}
+with only $E_H$ at the top. Cauchy--Schwarz over rows and the
+state bounds imply
+\begin{equation}\label{eq:mass}
+          D \E_n |r_x|\sum_{l,i}|E_{l,i}(x)|
+                                      \le m d^K e_t
+\end{equation}
+for a sufficiently large fixed $K$. The first product in $E_l$
+uses the \emph{mean absolute} discrepancy, so an RMS bound on
+each factor suffices. The other product uses the operator
+distance of the two states.
+
+In the gradient difference from \eqref{eq:gd}, keep the terms
+from $q_l-\wt q_l$ with the true residual and the comparison
+incoming features, and put all remaining terms aside.
+The latter, including the readout difference, have raw Euclidean
+norm divided by $\sqrt m$ at most $d^K e_t$, on increasing $K$.
+For example an upper product from a feature difference is bounded
+in this norm by
+$D\E_n |r_x|\nr{q_l}\nr{h_{l-1}-\wt h_{l-1}}$.
+Residual differences use \eqref{eq:states} and first weights
+cost at most another factor $\sqrt d$.
+
+By \eqref{eq:source} the kept terms summed over the parameter
+blocks are exactly
+\[
+         D\E_n r_x\sum_{l,i} E_{l,i}(x)
+                            \nabla_\theta\wt z_{l,i}(x).
+\]
+Indeed a unit source at a preactivation gives the direct affine
+gradient there and propagates to earlier blocks through the
+comparison transposes and masks. Each atom has raw Euclidean
+norm at most $d^K$ after increasing $K$. A Euclidean unit
+coordinate propagated downwards has norm bounded by the product
+of the intervening operator norms, and the parameter derivatives
+of an affine input use $\nr{\wt h_{l-1}}\le1$ or first input
+length $\sqrt d$. These polynomial bounds depend on the true
+trajectory and one unit of allowed distance, independently of
+$K$.
+
+By \eqref{eq:mass} the kept terms lie in $m d^K e_t$ times the
+convex hull of the dictionary. Approximate the convex combination
+by an average of $N_*$ independent draws from it. Some realization
+has Euclidean error at most $d^K/\sqrt{N_*}$ before scaling, by
+the variance of the average. After scaling and dividing by
+$\sqrt m$ the error is at most $d^{2K+5}e_t$. Use this multiset
+for the comparison correction, revealing any required rows.
+The old state error, the terms put aside and the approximation
+error now sum to less than $e_{t+1}$ in state distance. This
+completes the induction.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By \eqref{eq:states} the actual features agree with comparison
+features up to vanishing RMS error on good examples, with
+exponentially rare bottom exceptions. Active rows have bounded
+features and form a fraction $O(b_d)$ at the interior layers and
+$O(\sqrt{b_d})$ at the top. Thus the signs approximate the actual
+features in joint RMS. From layer three on the signs are constant
+across inputs. The top error is $O(b_d^{1/4})$, and the readout
+norm $\nr{A^t}=O(1/L+\eta T)$ makes the resulting score error
+$o(1)$. At times zero and one the scores are uniformly $O(1/L)$
+by the initial readout bound and small first change. The label is
+balanced and the initial score gives loss $1+o(1)$, proving the
+first claim. If the direction determines the label, the Gram lower
+bound on $S_2$ gives a readout of bounded norm representing the
+labels by solving the finite Gram system. Using it on the true
+second layer incurs $O(\sqrt{b_d})$ RMS error uniformly from step
+two through the deadline. This proves the second claim.
+\end{proof}

@@ -1,0 +1,82 @@
+\section{The reciprocal half-normal integral}
+
+Let $U=1/|w_1|$, with density $h(y)=c y^{-2}e^{-1/(2y^2)}$
+on $y>0$, $c=\sqrt{2/\pi}$. Write $g(t)=\E\sin(tU)$.
+
+\begin{proposition}\label{prop:gamma}
+For every odd $k=2q+1\ge3$,
+\[
+                 (-1)^q\gamma_k=\frac{2}{\pi}
+                      \int_0^\infty g(t)^k\,\frac{dt}{t}>0.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $w_i=\epsilon_i/U_i$ with independent uniform signs
+$\epsilon_i$ independent of the $U_i$. Factoring out
+$\prod_i w_i$ gives
+\[
+ \gamma_k=\E\left[\left(\prod_i\epsilon_i\right)
+                         \sgn\sum_i\epsilon_i U_i\right].
+\]
+Replace the sign by its sine integral
+$(2/\pi)\int_0^R \sin(tx)\,dt/t$ as $R\to\infty$.
+The truncated integrals are uniformly bounded by a change of
+variables and integration by parts. Interchange expectation
+and integration first on compact subintervals of $(0,\infty)$
+and use bounded convergence at the endpoints. Independence gives
+\[
+ \E\left[\left(\prod_i\epsilon_i\right)
+                   \exp\!\left(it\sum_i\epsilon_i U_i\right)\right]
+                              =(i g(t))^k ,
+\]
+whose imaginary part proves the identity. The integral is
+absolutely convergent. Near zero
+$|g(t)|\le\E\min(1,tU)=O(t\log(1/t))$. At infinity integrate
+by parts using the total variation of $h$, which increases to
+$2c/e$ at $1/\sqrt2$ and then decreases to zero. Hence
+\begin{equation}\label{eq:var}
+                           |g(t)|\le\frac{4c}{e t}<\frac{6}{5t}.
+\end{equation}
+
+We claim
+\begin{equation}\label{eq:g}
+        g(t)\ge0\quad(0<t\le3),\qquad
+        g(t)>0.42\quad(0.5\le t\le1.1).
+\end{equation}
+For $t\le0.2$, restrict the positive contribution to $1\le y\le4$,
+where $\sin(ty)\ge2ty/\pi$. Negative contributions have
+$y\ge\pi/t$. Therefore
+\[
+             g(t)\ge \frac{2ct}{\pi}e^{-1/2}\log 4
+                           -\frac{ct}{\pi}>0 .
+\]
+We give a finite interval certificate on the remaining range.
+For $i=20,\ldots,300$ let $t_i=i/100$ and compute
+\[
+  L_i=\sum_{j=1}^{4000} h(j/100)
+       \frac{\cos(t_i(j-1)/100)-\cos(t_i j/100)}{t_i}.
+\]
+The inequalities used are
+\[
+     \min_i L_i>0.09,\qquad \min_{50\le i\le110} L_i>0.48 .
+\]
+The accompanying \texttt{verification/certify.py} checks these
+finite sums using Arb intervals at 96-bit precision. At any
+$t$ within $1/200$ of $t_i$, the error from replacing $h$ on
+$[0,40]$ by its right-endpoint values is at most
+$0.01\int_0^\infty |h'|<0.012$. The omitted tail contributes
+at most $c/40<0.02$. Changing the sine frequency on $[0,40]$
+costs at most
+\[
+        \frac{1}{200}\int_0^{40} y h(y)\,dy
+                  \le \frac{1+c\log40}{200}<0.02.
+\]
+Thus $|g(t)-L_i|<0.06$, proving~\eqref{eq:g} by the nearest
+mesh point. Combining \eqref{eq:var} and \eqref{eq:g},
+\[
+ \int_0^\infty g(t)^k\frac{dt}{t}
+     \ge 0.42^k\log(11/5)-\frac{0.4^k}{k}>0 .
+\]
+The same finite certificate applies at every odd degree.
+\end{proof}

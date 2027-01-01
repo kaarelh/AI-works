@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two kernels learned by gradient descent at one learning rate},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\cov}{\operatorname{Cov}}
+\title{Two kernels learned by gradient descent\\ at one learning rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a test for strong learning by a fully connected network
+with two tanh hidden layers. Its inputs are independent fair bits
+and the Boolean rule can be arbitrary. Two successive updates
+learn two different features. We compute both feature laws from
+the labeled sample by Gaussian integrals, and show that a single
+matrix exponential then determines the entire test error curve
+through a polynomial training window. This gives a criterion that
+does not involve simulating a wide network, even for targets with
+no low-degree correlations. The proof uses sampling fluctuations
+to separate feature vectors that may coincide in a population
+calculation. All weights have independent Gaussian initializations,
+with fan-in variances for both hidden matrices and an averaged
+readout. Gradient descent trains the actual entries of all layers
+simultaneously on squared loss. We use a large step and very
+unequal polynomial widths.
+\end{abstract}
+
+\section{The question and the regime}
+
+In some networks a fixed kernel describes learning from the start.
+Here a first update changes the features of one layer and a second
+update uses them to change another layer. We ask what happens to
+the actual predictor over many subsequent updates. Can we compute
+its error from the task without following the parameters?
+We answer this for a specific scaling. The answer involves only
+matrices of the size of the sample and Gaussian expectations.
+It still depends on the random examples. Averaging the gradients
+over all possible examples too early can lose the signal that
+controls the dynamics.
+
+Let $X$ be uniform on $\{-1,1\}^d$. Let $f$ be any map to
+$\{-1,1\}$, possibly different at every $d$. Draw a list
+$S=(x_u,f_u)_{u=1}^n$ of independent examples with $f_u=f(x_u)$.
+Write $\Emp$ for averaging over the list. With $\phi=\tanh$ set
+\begin{equation}\label{eq:net}
+ h(x)=\phi(Wx+b),\quad z(x)=Vh(x)+c,\quad
+ H(x)=\phi(z(x)),\quad F(x)=M^{-1}a^\top H(x).
+\end{equation}
+The initial entries are independent with laws
+\[
+ W_{ip}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/m),\qquad
+ a_j\sim N(0,1).
+\]
+The dimensions of $h,H$ are $m,M$ respectively. Each bias vector
+can independently be omitted or have independent standard normal
+entries. Write $\delta_1,\delta_2\in\{0,1\}$ for the choices, one
+meaning present and trainable. Take simultaneous gradient steps
+of size $M\eta$ in the displayed coordinates of \eqref{eq:net},
+on $\Emp(f-F)^2/2$, always reusing the same list. In particular,
+there is no division by $\sqrt m$ in the formula for $z$.
+
+Here and below $d\to\infty$. Choose
+\begin{equation}\label{eq:size}
+ d^2\le n,\qquad n^{100000}\le m,\qquad m^{10}\le M,\qquad
+ \eta=m^{-7/8},
+\end{equation}
+with all sizes polynomially bounded in $d$ with arbitrary fixed
+exponents. We use the large powers to separate the effects in the
+proof, without optimizing them. All results below concern these
+widths and this normalization. The effective readout time after
+two updates is $\tau=(t-2)\eta$ at update $t\ge2$. We allow
+$0\le\tau\le m^{1/10000}$, so any prescribed polynomial effective
+horizon in $d,n$ fits by increasing the polynomial widths.
+
+\section{A test from the labeled examples}
+
+\paragraph{First kernel.}
+Form the $n$ by $n$ matrices
+\[
+ C_{uv}=\E[\phi(w^\top x_u+b_*)\phi(w^\top x_v+b_*)],\qquad
+ B_{uv}=\E[\phi'(Z_u)\phi'(Z_v)],
+\]
+where $w\sim N(0,I_d/d)$, $b_*\sim N(0,\delta_1)$ independently,
+and $Z$ is a centered Gaussian list with covariance
+$C+\delta_2\1\1^\top$. With a fresh draw of $w,b_*$ and
+an independent $g\sim N(0,B)$, define
+\begin{align}
+ D_w(u)&=\phi'(w^\top x_u+b_*),\qquad
+ k(x,y)=x^\top y+\delta_1, \notag\\
+ s(x)&=\sgn\left(\frac1n\sum_u f_u k(x,x_u)D_w(u)g_u\right),
+ & K(x,y)&=\E s(x)s(y).                                  \label{eq:K}
+\end{align}
+At zero take the sign to be one. All expectations defining kernels
+hold the sample fixed.
+
+\paragraph{Second kernel.}
+Draw a centered Gaussian process $G$ with covariance
+$K(x,y)+\delta_2$ and an independent $\alpha\sim N(0,1)$.
+For a gain $\lambda=m^{1/8}$ define
+\begin{align}
+ A(x)&=\frac1n\sum_u f_u K(x,x_u)\phi'(G(x_u)),&
+ \sigma_\lambda(x)&=\phi(G(x)+\lambda\alpha A(x)),         \label{eq:sigma}\\
+ b_0(x)&=\E[\alpha\sigma_\lambda(x)],&
+ L(x,y)&=\E[\sigma_\lambda(x)\sigma_\lambda(y)].           \label{eq:L}
+\end{align}
+Use the same $G,\alpha$ at both points when computing $L$.
+Only the sample and up to two additional evaluations of $G$
+are ever needed. The first kernel appears twice, as a covariance
+and in the linear combination that determines the feature.
+The second kernel and the starting score $b_0$ generally depend
+on the labels.
+
+Width enters these calculations only through the gain.
+In a smaller time window it can be eliminated entirely by setting
+$\lambda=\infty$, meaning
+$\sigma_\infty(x)=\sgn(\alpha)\sgn A(x)$. In that case
+$b_0(x)=\sqrt{2/\pi}\,\E\sgn A(x)$.
+We will see why this replacement needs care on fresh examples.
+
+\paragraph{Prediction.}
+Let $\mathcal L=L(S,S)/n$, $v_u=f_u-b_0(x_u)$ and set
+\begin{equation}\label{eq:answer}
+ R_\tau(x)=b_0(x)+\frac1n L(x,S)\,h_\tau(\mathcal L)v,\qquad
+ h_\tau(\lambda)=\int_0^\tau e^{-s\lambda}\,ds.
+\end{equation}
+In particular $h_\tau(0)=\tau$. The sample prediction at $x_u$
+is $f_u-(e^{-\tau\mathcal L}v)_u$. Formula \eqref{eq:answer}
+at a fresh $x$ uses all the same matrices.
+
+\begin{theorem}[The entire curve]\label{thm:curve}
+Under \eqref{eq:net}--\eqref{eq:size}, with probability tending
+to one over the sample and initialization, in both test and
+sample root mean square norms,
+\[
+ \|F_0\|+\|F_1\|+
+ \sup_{2\le t\le 2+m^{1/10000}/\eta}
+      \|F_t-R_{(t-2)\eta}\|\le m^{-1/1000}.
+\]
+The test norm averages over a fresh uniform input with the run
+fixed. The failure probability bound is uniform over Boolean rules chosen before sampling and initialization.
+\end{theorem}
+
+\begin{theorem}[Width-free version]\label{thm:hard}
+If $n\ge d^{40}$ and $0\le(t-2)\eta\le n^{1/100}$, the same
+conclusion holds with gain $\infty$ in the test and sample
+predictions, with error at most $n^{-1/32}$.
+\end{theorem}
+
+\begin{corollary}[Strong learning]\label{cor:strong}
+For a deterministic deadline $T\ge 2$ in either theorem, using its gain, strong
+learning, meaning test MSE tending to zero in probability at $T$,
+is equivalent to
+\[
+ \E_X\big(f(X)-R_{(T-2)\eta}(X)\big)^2 \longrightarrow 0
+                    \quad\text{in probability over } S .
+\]
+For the best iterate up to $T$, the equivalent test takes the
+infimum of the same risk over $0\le\tau\le(T-2)\eta$.
+\end{corollary}
+\begin{proof}
+Use the triangle inequality for RMS error. The initial two risks
+are $1+o(1)$. The curve is $2$-Lipschitz in $\tau$ pointwise
+by the sample contraction and $|L|\le1$, so replacing grid points
+by the interval changes the infimum of RMS errors by $O(\eta)$.
+\end{proof}
+
+The test uses finite Gaussian integrals and a scalar filter on a
+sample matrix. It is a characterization for this training regime,
+not a classification of targets by ordinary Boolean circuit size.
+In particular it asks about test error, which may differ from
+training error. A related paper, \emph{What a dense tanh network
+learns from hidden triples}, eliminates the sample and gives a
+polynomial approximation criterion for a class of growing circuits.
+
+\input{conditioning}
+\input{dynamics}
+\input{readout}
+\input{hard}
+\end{document}

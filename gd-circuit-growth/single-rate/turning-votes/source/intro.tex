@@ -1,0 +1,172 @@
+\begin{abstract}
+For some threshold functions, the sign of the best linear
+predictor misclassifies a constant fraction of inputs.
+We show that a fully connected tanh network with three
+hidden layers can first amplify this predictor, then change
+the voting weights and learn the target values with
+vanishing test mean squared error. Examples include a
+regular vote combined with a single voter of comparable
+weight and a five-bit rule in which four voters can
+override a fifth by unanimity. Every weight starts at an
+independent Gaussian fan-in scale and trains at rate one on
+the same sample. With a small multiplier on the output
+we obtain the leading delay and the full prediction curve
+at arbitrary widths above a polynomial threshold. The
+proof analyzes the evolution of the vote direction as
+well as the distribution of top neurons.
+\end{abstract}
+
+\section{Voting weights learned from examples}
+
+Consider the five-bit rule
+\begin{equation}\label{eq:five}
+    f(x)=\sign(3x_0+x_1+x_2+x_3+x_4).
+\end{equation}
+It follows $x_0$ unless all four other voters disagree.
+For independent fair bits the vector of correlations
+with $f$ is $(7,1,1,1,1)/8$. Thresholding this score
+always follows $x_0$. Thus even the best linear fit,
+followed by a threshold at zero, makes errors on $1/16$
+of the inputs. How could a network trained with squared
+loss learn the override?
+
+We exhibit a fully connected network that first amplifies
+the bit correlations and then changes the direction of
+the vote. It achieves vanishing test mean squared error
+on~\eqref{eq:five}. The same mechanism works for some votes
+with an unbounded number of participating bits. For example,
+let $Z_d$ be a sum of many independent bits with equal
+weights normalized to have variance one. Consider
+$\sign(w x_0+Z_d)$ for $0<w<w_*$, where $w_*\approx1.698$ is defined below.
+As $Z_d$ approaches a standard Gaussian, thresholding
+the linear fit again gives too much weight to the first
+bit. We prove that the network learns the correct relative
+weight in this example as well.
+
+\subsection{The targets}
+
+Let $X$ be uniform on $\{-1,1\}^d$. The learner observes
+independent examples of a Boolean target $f_d$ taking
+values in $\{-1,1\}$. We allow arbitrary permutations
+and sign flips of the input bits. Fix one of the following
+two forms. In either form $f_d$ may disagree with the
+specified rule on probability $o(1)$.
+
+\begin{enumerate}
+ \item Use~\eqref{eq:five}, ignoring the remaining bits.
+ \item Let $S=(S_1,\ldots,S_k)$ consist of any fixed
+number $k\ge1$ of distinct bits. Let $Z_d$ be a linear
+combination of other bits, with sum of squared coefficients
+one and maximum coefficient magnitude tending to zero.
+Use the rule
+\begin{equation}\label{eq:heavy}
+             \sign(w^\top S+Z_d)
+\end{equation}
+with any tie convention. The fixed vector $w\in\R^k$
+satisfies at least one of the following conditions:
+\begin{itemize}
+ \item $w_i$ are equal in absolute value and
+                       $\sum_i |w_i|<w_*$.
+ \item $\|w\|\le1/50$, with no equality condition
+                       on the magnitudes.
+\end{itemize}
+\end{enumerate}
+For standard Gaussian density $\varphi$ and distribution
+function $\Phi$ let
+\begin{equation}\label{eq:wstar}
+        w_*=\inf_{z>0}\left(z+
+                 \frac{2\varphi(z)}{2\Phi(z)-1}\right).
+\end{equation}
+The infimum is positive and below $1.8$, as follows
+from the limits at the endpoints and testing $z=1$.
+The displayed decimal is numerical.
+The constants are sufficient conditions. We do not assert
+a transition at either endpoint. The proof also gives an
+angular condition for other weight vectors in
+Section~\ref{sec:angular}.
+
+\subsection{Network and time}
+
+Use three hidden layers of equal width $m$ and
+$\phi=\tanh$. For a standard normal $G$ put
+\[
+  v_0=1,\quad v_j=\E\phi(\sqrt{v_{j-1}}G)^2,\quad
+  \mu_j=1-v_j,\quad\Lambda=\mu_2\mu_3,\quad
+                      R=d^{1/4}/\sqrt{\mu_1}.
+\]
+Let $L=L_d\to\infty$ with $L=o(R)$, for instance
+$L=\log(d+1)$. The output is
+\begin{equation}\label{eq:model}
+   F(x)=\frac{a^\top\phi(V\phi(W\phi(Bx)))}{\sqrt m R L}.
+\end{equation}
+All entries are initialized as independent centered
+Gaussians, of variance $1/d$ in $B$ and $1/m$ in
+$W,V,a$. Take simultaneous gradient descent steps of
+size one on the sample average of $(F-f_d)^2/2$, using
+the same sample throughout and differentiating in the
+displayed entries of all four arrays.
+
+Let $q_d=\|\E f_d(X)X\|$. Define
+\[
+      t_c=\frac{z_\infty}{\Lambda q_d}R^3L,\qquad
+  \mathcal A_t=1-\exp\left(-\frac{(t-t_c)_+}{R^2L^2}\right).
+\]
+The positive constant $z_\infty\approx1.168$ is the
+escape time of the matrix product defined in
+Section~\ref{sec:transfer}. Here $(u)_+=\max(u,0)$.
+The use of $q_d$ instead of its limit matters when
+the target changes slowly.
+
+\begin{theorem}\label{thm:main}
+For each of the target families above, every fixed $C>0$
+and all sample sizes $n$ and widths $m$ independently
+at least $d^{400}$,
+\[
+      \max_{0\le t\le C R^3L}
+          \|F_t-\mathcal A_t f_d\|_2
+                          \longrightarrow0\quad\text{in probability}.
+\]
+Here $F_t$ is the predictor after $t$ steps and the RMS
+norm uses an independent input conditional on the run.
+If any one of $W,V,a$ is frozen at initialization, the
+scores have vanishing test RMS through this entire time
+interval. The same holds when training the initial
+linearization on all four arrays.
+\end{theorem}
+
+Thus at any budget in the specified range the network
+learns to vanishing test MSE exactly when the budget
+exceeds $t_c$ by $\omega(R^2L^2)$ steps. The test sign
+error vanishes whenever $\mathcal A_t$ stays bounded
+away from zero. As with any score approximation in RMS,
+a score approaching zero alone does not determine sign
+accuracy. The sufficient resource exponents are large.
+A constant input can be included among the bits by
+multiplying each augmented input and its label by a
+common independent sign. This preserves every sample
+loss and gradient by oddness.
+
+\paragraph{Mechanism and relation to earlier results.}
+The estimates in~\cite{votes} give the initial amplification
+time and a learning theorem for regular halfspaces and
+unweighted majorities. In that setting the direction of
+the initial linear fit already suffices. In our setting
+the limiting equations must allow a rotation in the space
+of the distinguished bits and the regular vote.
+We first give these equations and prove that the
+alignment with the target tends to one. The final
+section gives the transfer from~\cite{votes}, specifying
+the changes needed in the comparison proof.
+
+\input{law}
+\input{dynamics}
+\input{angular}
+\input{heavy}
+\input{five}
+\input{transfer}
+
+\begin{thebibliography}{9}
+\bibitem{votes}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How three tanh layers learn a vote}. Companion manuscript.
+\end{thebibliography}

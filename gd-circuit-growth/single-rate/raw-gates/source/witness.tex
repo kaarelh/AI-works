@@ -1,0 +1,87 @@
+\section{The lower bounds on training time}
+\label{sec:witness}
+
+\begin{proof}[Proof of the failure statements in Theorem~\ref{thm:main}]
+First consider $s=r$. The label is balanced, since a
+nonzero mean would give $\ell=0$ and $s=0$.
+For independent uniform inputs the difference between
+$P(x)$ and $dt_0 a$ has joint second norm
+$O(\sqrt d)$ by~\eqref{eq:exp},~\eqref{eq:moms} and
+Lemma~\ref{lem:exp}. Outside the negligible event in
+Lemma~\ref{lem:cov}, the reciprocal of $\|a\|_{\DD}$
+has bounded moments. Thus the conditional angle between
+$P(x)$ and $dt_0 a$ has expectation $O(d^{-1/2})$
+by Cauchy--Schwarz. Here we use the elementary bound
+on the angle by a constant times the norm of the
+difference divided by the norm of the second vector,
+from normalization and the chord bound.
+By the sign formula this gives
+$\E_{x,x'}(1-\Lambda(x,x'))=O(d^{-1/2})$.
+Subtracting the constant $\Phi(1)$ and using
+Lipschitz continuity yields
+$\ip{Y}{\Gamma Y}=O(d^{-1/2})$. Thus $W=Y$ serves
+in the test of Section~\ref{sec:criterion} for
+$\tau\le1/2$.
+
+Now suppose $s<r$ and choose the nonzero integer
+direction $v$ of Section~\ref{sec:increments},
+in $S^\perp$ if $s'<r$. Fix an order $k$ so large
+that $2k/3-1>s$ and $1+k/6>\tau$.
+Choose $i$ with $v_i\ne0$. Since this input matters
+to $G$, fix signs of the others such that flipping
+input $i$ changes the label. There is a fixed open
+box of bounded normalized sums on which the label
+has one value, and after every one of the shifts
+$2a h v/\sqrt n$ for $1\le a\le k$ it has the same
+other value. Indeed take the initial $i$th sum near
+$-v_i$ and the others with the chosen signs at
+distances from zero larger than $2k\|v\|+2$.
+Recall $h=\lfloor\sqrt n\rfloor$.
+
+Let $\B$ be the set of counts in this box, of cardinality
+of order $n^{r/2}$. Define a test $W$ depending only
+on the counts by requiring for every input function $f$,
+\[
+        \E_X W(X) f(X)= n^{-r/2}
+             \sum_{j\in\B}\Delta_{hv}^k(\E_j f).
+\]
+Here $\E_j f$ is the conditional mean at counts $j$.
+This test is obtained by dividing the coefficient at each
+count by its binomial probability. It has bounded maximum
+norm, since the probabilities used are at least
+$c_k n^{-r/2}$ by Stirling's formula and the coefficients
+are bounded by $2^k n^{-r/2}$. Its pairing with $Y$
+is bounded away from zero because every difference in
+the displayed sum for $f=Y$ is the same nonzero constant.
+
+If $s'<r$ apply this identity in the first argument
+of $\Gamma$, using $W$ in the other argument.
+By~\eqref{eq:ang2} and boundedness of the test,
+\[
+                    \ip{W}{\Gamma W}
+                       \le C_k d^{-1-k/6}=o(1/T).
+\]
+This proves failure for every fixed $\tau$.
+
+If $s'=r$, use~\eqref{eq:ang1}. For each $j'$ in
+the support of $W$, the fraction of $j\in\B$ with
+$R_0\le R$ is at most $C (R/\sqrt d)^s$ for $R\ge1$.
+In fact choose $s$ coordinates on which projection onto
+$S_0$ is injective. Once the remaining counts are fixed,
+the condition on $R_0$ places the selected $s$ integer
+counts in a ball of radius $O(R)$, by the spacing
+$2/\sqrt n$ of the sums. There are at most $C R^s$
+such choices, and the other counts have at most
+$C n^{(r-s)/2}$ choices. Thus uniformly in $j'$,
+\[
+    n^{-r/2}\sum_{j\in\B} R_0^{1-2k/3}
+        \le C_k d^{-s/2}
+                  \sum_{i\ge0} 2^{i(s+1-2k/3)}
+        \le C_k' d^{-s/2}.
+\]
+Applying the test in the first argument therefore gives
+$\ip{W}{\Gamma W}\le C_k d^{-1-s/2}$.
+Section~\ref{sec:criterion} proves failure when
+$\tau\le1+s/2$, including the endpoint. Together
+with Section~\ref{sec:positive} this completes the proof.
+\end{proof}

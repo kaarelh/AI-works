@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The learning time for votes of hidden five-bit parities},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\Gates}{\mathcal G}
+\newcommand{\CalL}{\mathcal L}
+\newcommand{\CalC}{\mathcal C}
+\newcommand{\CalD}{\mathcal D}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\vnorm}{\mathrm{var}}
+\title{The learning time for votes of\\ hidden five-bit parities}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fully connected tanh network is given independent bits and
+a Boolean label computed from $r$ disjoint hidden five-bit
+parities. Assume the label has equal correlations of order
+$r^{-1/2}$ with the parities. We prove that the network learns
+a multiple of their sum, with an explicit exponential approach
+to the best linear coefficient. The characteristic learning time
+is $r^2$ in readout time units. Even through time $r^{2.01}$,
+majority of the parities has best test mean squared error
+$1-2/\pi+o(1)$, although its classification error can vanish.
+We use a two-hidden-layer network with independent Gaussian
+fan-in initialization, one large learning rate on all entries
+and very unequal polynomial widths. The proof computes a small
+component of a learned feature by averaging over input patterns
+with prescribed parities. A local central limit estimate for
+that average uses the Gaussian randomness remaining after the
+first feature update.
+\end{abstract}
+
+\section{A polynomial learning curve}
+
+Let $d=5r$ and let $\Gates$ be any partition of $[d]$ into $r$
+gates of size five. For a subset $S$ write $x_S=\prod_{i\in S}x_i$.
+Let $X$ be uniform on $\{-1,1\}^d$ and consider the label
+\begin{equation}\label{eq:f}
+ f(x)=F_*((x_g)_{g\in\Gates})\in\{-1,1\},\qquad
+ \E f(X)X_g=p=\mu/\sqrt r\quad(g\in\Gates),\qquad
+ \mu\ge c_0>0.
+\end{equation}
+Write $U(x)=r^{-1/2}\sum_g x_g$. Then $\E fU=\mu\le1$.
+The Boolean rule $F_*$ can be asymmetric and unbalanced.
+One can also take correlations of equal absolute value and
+orient the gates by changing one sign per negatively correlated
+gate. This leaves the training problem equivalent by Gaussian
+symmetry.
+
+The network sees only the bits and final label. It is
+\[
+ F(x)=M^{-1}a_{\rm out}^{\top}\phi(V\phi(Wx)),\qquad
+ \phi=\tanh
+\]
+with hidden widths $m,M$ in that order. Initialize all entries
+independently by
+\[
+ W_{ij}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/m),\qquad
+ a_{{\rm out},j}\sim N(0,1).
+\]
+Draw $n$ independent labeled examples once and use full-batch
+gradient descent on the empirical mean of $(f-F)^2/2$.
+All entries train simultaneously with a single constant step
+size $M\eta$. Take
+\begin{equation}\label{eq:size}
+ n\ge d^{300},\qquad m\ge n^{100000},\qquad M\ge m^{10},
+ \qquad \eta=m^{-7/8}
+\end{equation}
+with all sizes bounded by fixed powers of $d$ as $r\to\infty$.
+These sufficient powers are very large. They separate the
+finite-sample and finite-width errors from a small population
+signal. The first two updates change successive hidden layers.
+Write $F_t$ for the predictor after $t$ updates and
+$\tau_t=(t-2)\eta$ for the subsequent readout time.
+
+\begin{theorem}\label{thm:main}
+There is an absolute constant $\rho>0$, given in
+\eqref{eq:rho}, such that under \eqref{eq:f} and \eqref{eq:size},
+with probability tending to one over the sample and initialization,
+\[
+ \|F_0\|_2+\|F_1\|_2+
+ \sup_{0\le\tau_t\le r^{2.01}}
+ \left\| F_t-\mu\big(1-e^{-\rho\tau_t/r^2}\big)U\right\|_2
+ \le r^{-1/20}.
+\]
+The norms are root mean squares on a fresh uniform input with
+the training run fixed.
+\end{theorem}
+
+The limiting formula for test MSE in this window is therefore
+\[
+ \E_X(f(X)-F_t(X))^2
+     =1-\mu^2+\mu^2 e^{-2\rho\tau_t/r^2}+o_{\Pp}(1)
+             \qquad (t\ge2).
+\]
+Since $\mu\le\E |U|\to\sqrt{2/\pi}$, no rule satisfying
+\eqref{eq:f} attains vanishing MSE by this deadline.
+For majority with odd $r$, $\mu=\E|U|$, so the best error
+tends to $1-2/\pi$. Yet the classification error tends to zero
+at any time in the window with $\tau_t/r^2$ bounded below
+by a positive constant. Indeed away from a small interval around
+zero the predicted multiple of $U$ has the correct sign with
+positive margin, and the central limit theorem controls that
+interval. The theorem leaves later training times open.
+
+\paragraph{Why five bits matter.}
+For the same model on triples, two feature updates already
+give an order-one signal, and further readout training can
+fit a nonlinear function of the parity sum \cite{triples}.
+For five-bit gates the second hidden layer is dominated by
+fluctuations. The feature averaged over patterns with fixed gate
+outputs has size only $1/r$. Consequently the kernel on functions
+of the gate outputs has size $1/r^2$. To leading order it has
+only one direction, the sum $U$.
+
+\paragraph{Organization.}
+We first give the population calculation and extract the
+constants. We bound the sign kernel of the first update by a
+finite Walsh expansion. This identifies three Gaussian
+fluctuations in the second update and a smaller deterministic
+parity term. We then prove a local central limit estimate for
+the random signs conditional on the gate outputs. Finally we
+transfer the calculation to the actual network using the
+arbitrary-label approximation of \cite[Theorem 1]{two}.
+All asymptotic constants may depend on $c_0$ and fixed
+moment orders. An exceptional event is called negligible when
+its probability is $O_J(r^{-J})$ for every fixed $J>0$.
+
+\input{population}
+\input{kernel}
+\input{fluctuations}
+\input{local}
+\input{transfer}
+\begin{thebibliography}{9}
+\bibitem{two} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two kernels learned by gradient descent at one learning rate}.
+Companion paper, Theorem 1.
+\bibitem{triples} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a dense tanh network learns from hidden triples}.
+Companion paper.
+\bibitem{hyper} R. O'Donnell.
+\emph{Analysis of Boolean Functions}. Cambridge University Press,
+2014, Chapters 9 and 11.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Two rounds of bit correlations by single-rate gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Two rounds of bit correlations\\by single-rate gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean rules on a bounded number of unknown bits can
+a fully connected tanh network learn? We give a test for one
+high-width regime with Gaussian initialization, squared loss and
+a single learning rate on every parameter throughout training.
+Use zero and one as the labels. First group the examples by
+their score under the best affine predictor. Within each group
+form the mean bit vector and the mean bit vector times the label.
+Split the examples by their dot products with all these vectors.
+After polynomially many updates the network predicts the label
+means on the resulting groups, up to vanishing test error.
+No earlier iterate does better in the limit.
+
+The network has two hidden layers, a much wider second layer
+and a small initial readout. The first update learns an affine
+score. The second makes a much larger move and drives most
+first-layer units into saturation. Random variation from the
+irrelevant bits keeps the averages of these nearly binary
+features sensitive to the exact scores. At the same learning
+rate, later updates fit the network output on these features.
+We also cover nonzero-mean labels in the minus-one, plus-one
+convention.
+\end{abstract}
+
+\section{A finite test for the trained output}
+
+Let $X$ be uniform on $\{-1,1\}^d$. The target $Y$ depends
+on at most $k$ bits, for a fixed $k$. Only for the analysis,
+write $x$ for those bits, padded to $k$ coordinates, and take
+them to be the first $k$. A rule of this form is called a junta.
+Set $z=(1,x)$, $\mu=\E Y$ and
+\[
+ S(x)=z^\top\E[zY],\qquad \Sa=\{S(x):x\in\{-1,1\}^k\}.
+\]
+Within every level $s\in\Sa$ compute
+\[
+ \uvec_s=\E[z\ind_{S=s}],\qquad
+ \vvec_s=\E[zY\ind_{S=s}].
+\]
+Group two inputs together precisely when they agree in the
+entire list
+\begin{equation}\label{eq:cells}
+                 (z^\top\uvec_s,z^\top\vvec_s)_{s\in\Sa}.
+\end{equation}
+Call this partition $\C$, write $p=\E[Y\mid\C]$, and set
+$R^2=\E[(Y-p)^2]$. Summing the label-weighted scores recovers
+$S$. Adding irrelevant bits leaves the test unchanged.
+
+\paragraph{Network and training.}
+Use $\phi=\tanh$ at both hidden layers. The network is
+\begin{equation}\label{eq:net}
+ h=\phi(WX+b)\in\R^m,\qquad
+ g=\phi(Uh/\sqrt m+c)\in\R^M,\qquad
+ F=\frac{a^\top g}{\sqrt{LmM}}.
+\end{equation}
+All initial entries are independent centered Gaussians,
+with variances $1/d$ in $W$, $1/L$ in $a$ and one in
+$b,U,c$. Thus both hidden layers use Gaussian fan-in
+initialization. Draw $n$ independent training examples and use
+this same sample at every step. On the sample average of
+$(Y-F)^2/2$, take simultaneous gradient steps in
+$W,b,U,c,a$ with a single optimizer step size
+\[
+           \eta=mL\beta.
+\]
+The normalization of the trainable coordinates matters here.
+In particular $U$, before division by $\sqrt m$, is the
+trainable array. We give conservative powers to specify one
+polynomial regime. Put
+\begin{equation}\label{eq:powers}
+ m=\lfloor d^{1/2000}\rfloor,\qquad L=m^{10},\qquad
+ M\ge m^{1000},\qquad n\ge d^3.
+\end{equation}
+The bounds on $n$ and $M$ are independent, allowing $M$ to
+exceed the sample size by any factor.
+
+\begin{theorem}\label{thm:main}
+Fix $k$. There are $\delta,\tau,c_*>0$ depending only
+on $k$ for which the following holds. Set $\beta=m^{-\delta}$,
+$T=\lfloor m^\tau\rfloor$. For every rule with labels in
+$\{0,1\}$, and every rule with labels in $\{-1,1\}$ of
+nonzero mean, with probability at least $1-O_k(m^{-c_*})$
+as $d\to\infty$,
+\begin{align*}
+ \|F_t-p\|_{\LL(X)} &\le O_k(m^{-c_*})
+                              &&(T/2\le t\le T),\\
+ \|F_t-Y\|_{\LL(X)}^2 &\ge R^2-O_k(m^{-c_*})
+                              &&(0\le t\le T).
+\end{align*}
+Here $F_t$ is the network after $t$ updates. The norms use
+a fresh independent input. In particular, learning the values
+with vanishing mean squared error is equivalent to the label
+being constant on each cell of~\eqref{eq:cells}.
+\end{theorem}
+
+For comparison, the first-order Taylor model in all parameters
+around initialization can fit only the constant component
+on this time scale.
+
+\begin{proposition}\label{prop:tangent}
+The exponents in Theorem~\ref{thm:main} may be chosen so
+that for the same learning rate, initialization, loss and
+sample, the output of gradient descent on the Taylor model
+satisfies
+\[
+    \big\|F_t^{\rm lin}-
+     \mu\big(1-(1-\beta K_0)^t\big)\big\|_{\LL(X)}
+           \le O_k(m^{-c_*})\qquad(0\le t\le T)
+\]
+with the same probability guarantee. The constant $K_0>0$
+is given in Section~\ref{sec:linear}.
+\end{proposition}
+
+The same proof of the theorem works for any fixed finite list of bounded real
+truth tables, each of nonzero mean or identically zero.
+The rate and time exponents may then depend on the list.
+The result concerns the displayed learner and deadline.
+The powers in~\eqref{eq:powers} serve to separate several
+approximation errors, and the dependence on $k$ can be very
+poor. We give no guarantee for equal hidden widths or for
+arbitrary polynomial deadlines.
+
+\paragraph{Examples.}
+For $Y=(1+x_1x_2)/2$, the affine score is constant and
+both scores in~\eqref{eq:cells} are constant. The limiting
+error is $1/4$. At the other extreme, a nonconstant monotone
+function of the number of positive bits in a hidden subset
+of bounded size is determined already by $S$. This includes
+a majority on an odd number of these bits.
+
+Here is an example requiring the second split. Let $s$ be the
+sum of eight bits and let $y$ be one further bit. Put
+$Y=(1+f)/2$ where
+\[
+f=\begin{cases}
+\sg(s)&|s|=2,\\
+y&|s|\in\{0,8\},\\
+-y&|s|\in\{4,6\}.
+\end{cases}
+\]
+The counts for absolute sums $0,2,4,6,8$ are
+$70,112,56,16,2$. The correlation of $f$ with $y$ is zero.
+Each bit in $s$ has correlation $7/64$ with $f$.
+Thus $S$ tells us $s$ and leaves the answer undetermined
+on $144/256$ of the inputs. Within $s=0$ the rule depends on
+$y$ alone. The corresponding label-weighted vector in
+\eqref{eq:cells} exposes $y$ on the entire cube. This example
+also appears with signed labels in~\cite{juntas}.
+
+A four-bit example makes the deadline visible. Index inputs
+by the four-bit integers $0,\ldots,15$, replacing binary
+zero by a minus sign. Give label one on
+$\{5,6,7,8,11,14\}$ and zero elsewhere.
+The first grouping has three cells and leaves MSE $3/16$.
+The second has twelve cells and leaves MSE $1/16$,
+which the network attains. Repeating the grouping one
+more time gives sixteen singleton cells. The availability
+of this further split as a combinatorial operation does
+not suffice for the learner here to find it.
+
+\subsection{Why two rounds?}
+
+The first update adds a random multiple of $S$ to each input
+preactivation, together with changes to the effects of
+irrelevant bits. The network's new fitted component is small,
+of order $\beta$. On the second update the fitted component
+sends back a much stronger gradient than the small initial
+readout. The new input weights have a term of order $L\beta^2$
+in directions of the form
+\[
+         \E\big[z(Y-g_1(S))w(S)\big],
+\]
+where $g_1$ is the first-step prediction in a limiting
+calculation and $w$ varies between neurons. The small fitted
+term $g_1$ is important. Keeping it lets the ordinary bit
+means act alongside the label-weighted ones.
+
+The resulting preactivations usually have such large magnitude
+that the first layer changes very little over the remaining
+training period. But different examples from the same cell
+have different irrelevant bits. Averaging an almost saturated
+unit over these bits gives a smooth function of its affine
+score. These averages separate the cells. At the wider layer
+the preactivations also change because their inputs change.
+The parameters of that layer move little individually,
+allowing a kernel calculation on the \emph{learned} features.
+A polynomial number of further updates fits the cell means.
+
+Thus two stages with different behavior arise within one
+fixed step size. Earlier feature results for dense tanh
+networks identify repeated bit correlations or affine
+projections under other scalings~\cite{juntas,fixed}.
+In those results the guarantees for continued fitting at the
+output use a change in the ratio of learning rates. Here we
+analyze the output of every iterate through a positive power
+of the dimension. The proof uses the width separation and
+small initialization of the readout throughout. The upper
+hidden weights change so little that the theorem also
+holds if $U,c$ are frozen. Thus the result establishes
+a nonlinear advantage from learning the lower representation
+and propagating it through the tanh layer. It leaves open
+whether a similar test applies when changing every hidden
+matrix is essential.
+
+\input{kernel}
+\input{rows}
+\input{split}
+\input{training}
+\input{finish}
+\begin{thebibliography}{9}
+\bibitem{juntas}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning juntas with fixed rates in a dense network}.
+Research manuscript.
+\bibitem{fixed}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What every layer learns in a fixed short time}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The population kernel after learning disjoint parity triples},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\title{The population kernel after learning\\ disjoint parity triples}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A layer of random threshold gates has weights that correlate
+the three variables within each of $r$ hidden parity gates.
+We compute the kernel produced by one more supervised feature
+update on the uniform Boolean cube. For every Boolean rule of
+the gates with equal singleton correlations of order $1/\sqrt r$,
+the kernel on two independent inputs is asymptotically a kernel
+of their two normalized parity sums. It is an explicit mixture of
+products of error functions. The mixture arises because the
+second update retains both a quadratic fluctuation and one
+Gaussian shared across inputs. We give a quantitative approximation
+of the random update itself, with $L^2$ error $O(r^{-1/4})$
+on its natural scale. The resulting sign averages and kernels
+have $L^3$ error $O(r^{-1/6})$. These are population statements.
+The analysis of the network trajectory needed to realize this
+update is a separate problem.
+\end{abstract}
+
+\section{The two feature maps}
+
+Split $3r$ coordinates into $r$ disjoint triples.
+For $i$ in a triple, write $\hat i=\{j(i),k(i)\}$ for its other
+two coordinates. For a set $S$ let $x_S=\prod_{i\in S}x_i$,
+and identify singleton sets with their elements.
+We use uniform independent inputs $X,Y$ on $\{-1,1\}^{3r}$.
+Write
+\[
+ b_g(x)=x_g \quad(g\text{ a triple}), \qquad
+ U(x)=r^{-1/2}\sum_g b_g(x).
+\]
+Take any Boolean function $f$ of the $r$ parities $b_g$
+with values in $\{-1,1\}$ and
+\begin{equation}\label{eq:sym}
+ \E f(X)b_g(X)=p=\mu/\sqrt r\quad\text{for every }g,
+ \qquad \mu\ge c_0>0.
+\end{equation}
+Then $\mu=\E fU\le1$. The top rule can be asymmetric and
+unbalanced. Majority of an odd number of gates is one example,
+with $\mu=\E|U|$. Gate orientations can be absorbed in the
+input coordinates.
+
+\paragraph{First features.}
+Draw a scalar $t\in[-1,1]$ independently of two standard Gaussian
+vectors $g_i^*,z_i^*$ with all coordinates independent.
+Assume $\E t^6\ge c_1>0$.
+A single draw gives the random linear form
+\[
+ P(x)=\sum_i x_i\left(t g_{j(i)}^* g_{k(i)}^*
+                  +\sqrt{1-t^2}\,z_i^*\right).
+\]
+Its signs define the covariance kernel
+\begin{equation}\label{eq:K}
+ K(x,y)=\E\sg P(x)\sg P(y).
+\end{equation}
+The scalar $t$ is shared by all triples and inputs within one
+feature. For example, coefficients
+$\lambda g_{j(i)}^*g_{k(i)}^*+\beta z_i^*$ with a common independent
+Gaussian $\lambda$ and fixed $\beta>0$ give this kernel by taking
+$t=\lambda/\sqrt{\lambda^2+\beta^2}$. The formulas also cover $t=1$.
+The score at each fixed input has no atom at zero.
+
+\paragraph{Second features.}
+Draw a centered Gaussian field $G$ with covariance $K$ on the
+cube. Let $\psi=\tanh$ and form the random function
+\begin{equation}\label{eq:B}
+ B_x=\E_Y f(Y)K(x,Y)\psi'(G(Y)),\qquad S_x=\sg B_x.
+\end{equation}
+Use either convention $\pm1$ for a tie. This models one large
+gradient step for a tanh unit. If $v(x)$ denotes a vector of
+unit norm with inner products $K$, then $G(x)=w\cdot v(x)$ for
+a standard Gaussian $w$. The gradient in $w$ of
+$\E_Y f(Y)\psi(w\cdot v(Y))$ has inner product $B_x$ with $v(x)$.
+The sign in \eqref{eq:B} is the saturation limit at points with
+$B_x\ne0$. The field $G$ is shared by all evaluations of $S$.
+
+\paragraph{Constants.}
+For a standard Gaussian $N$, put
+\[
+ \kappa=\frac2\pi,\qquad b=\frac{\kappa}3,\qquad
+ a=\frac{\kappa\,\E t^6}{27},\qquad
+ m=\E\psi'(N),\qquad q=\E\psi'''(N).
+\]
+We have $m>0$ and $q=\E(N^2-1)\psi'(N)<0$ by Gaussian
+integration by parts and strict decrease of $\psi'$ in $|N|$.
+Define
+\begin{equation}\label{eq:H}
+ H_z(u)=\erf\left(\frac{m a u}
+ {|q|b^2\sqrt{6(1+(a/b)z^2)}}\right),\qquad
+ \erf(v)=\frac{2}{\sqrt\pi}\int_0^v e^{-s^2}\,\dd s .
+\end{equation}
+All bounds are uniform under the two positive lower bounds
+$c_0,c_1$, for large $r$. Constants indexed by a moment order
+can also depend on that order.
+
+\begin{theorem}[Second features]\label{thm:main}
+There exist independent standard Gaussian variables
+$Z,\xi_1,\ldots,\xi_{3r}$, linear functions of $G$, such that
+\begin{equation}\label{eq:random}
+ \frac{r^2 B_x}{\mu}
+ = ma\,U(x)
+ +\frac{q b^2}{\sqrt r}\sum_i x_i
+    \left(\xi_{j(i)}\xi_{k(i)}
+           +\sqrt{a/b}\, Z\xi_i\right)
+ +D_x,\qquad
+ \|D_X\|_{L^2(X,G)}\le C r^{-1/4}.
+\end{equation}
+The first moment and the kernel of $S$ obey
+\begin{align}
+ \Big\|\E_G S_X-\E_Z H_Z(U(X))\Big\|_{L^3(X)}
+ &\le C r^{-1/6},\label{eq:mean}\\
+ \Big\|\E_G S_X S_Y-\E_Z H_Z(U(X))H_Z(U(Y))\Big\|_{L^3(X,Y)}
+ &\le C r^{-1/6}.\label{eq:gram}
+\end{align}
+For every $s\ge0$,
+\begin{equation}\label{eq:small}
+ \Pp_{X,G}(|r^2B_X|\le s)\le C(s+r^{-1/6}).
+\end{equation}
+\end{theorem}
+
+The scalar $Z$ in \eqref{eq:gram} is the same in both factors.
+Even as $r$ grows, the random scale makes a difference to the
+kernel. For example, at $u=1$ the difference between
+$\E H_Z(u)^2$ and $(\E H_Z(u))^2$ is strictly positive.
+The estimate concerns independent inputs. On the diagonal
+the exact kernel has value one.
+
+\paragraph{How the parity sum enters.}
+The leading term of $K$ is proportional to $x\cdot y/r$.
+It integrates to zero against the labels. To see the signal,
+one has to retain the much smaller contribution from the skewness
+of the scores within a triple. This produces the first term of
+\eqref{eq:random}. Two effects in the fluctuation of $\psi'(G)$
+are equally important. Multiplying Gaussian coefficients at two
+coordinates can complete a triple with a third coordinate. Also,
+a Gaussian coefficient along $U$ couples to every coordinate.
+These effects give the two terms in parentheses in
+\eqref{eq:random}. We first expand $K$, then isolate these
+Gaussian coefficients and bound the rest by their total variance.
+The final step conditions on the shared coefficient and uses
+a central limit theorem.
+
+\input{edgeworth}
+\input{chaos}
+\input{sign}
+\input{curvature}
+\begin{thebibliography}{1}
+\bibitem{bentkus}
+V.~Bentkus.
+A Lyapunov-type bound in $\mathbb R^d$.
+\emph{Theory of Probability and Its Applications}
+49(2), 311--323, 2005.
+\end{thebibliography}
+\end{document}

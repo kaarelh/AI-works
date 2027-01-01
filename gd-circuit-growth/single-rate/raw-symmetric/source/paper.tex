@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A sharp Fourier cutoff for learning hidden symmetric functions},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{A sharp Fourier cutoff for learning hidden symmetric functions}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A deep tanh network receives independent fair bits
+and a label determined by the number of positive signs
+on a hidden, possibly sign-flipped subset. The label
+can vary arbitrarily with the count and with the input
+dimension $d$, subject to balance. We characterize
+when polynomially many gradient steps give vanishing
+test mean squared error, for Gaussian fan-in
+initialization and a single learning rate on all layers
+in a regime with one narrower hidden layer.
+
+Some product of boundedly many bits must have
+inverse-polynomial correlation with the target.
+Given this condition, $T=\lfloor d^\tau\rfloor$ steps
+suffice exactly when the Fourier degree carrying the
+target's squared mass is $o(T/\sqrt d)$ in probability.
+In particular every such target is learned with
+$\tau>3/2$. Pure parity on a growing subset fails the
+correlation test. Changing its labels on just two
+complementary count levels suffices to make it
+learnable, even when the fraction changed vanishes.
+The initial linearization still fails at every
+polynomial deadline on this example.
+\end{abstract}
+
+\section{A criterion on the target}
+
+Take $d$ independent uniform signs $X$. Fix a hidden
+subset $I\subseteq[d]$ of size $1\le n\le d$ and
+signs $s_i\in\Cube$ for $i\in I$. Let
+\begin{equation}\label{eq:target}
+    j(X)=\#\{i\in I:s_i X_i=1\},\qquad
+    Y=g_d(j(X)),\qquad g_d:\{0,\ldots,n\}\to\Cube,
+    \qquad \E Y=0 .
+\end{equation}
+Only the $d$ bits and final label are supplied to the
+network. All the choices in~\eqref{eq:target} may
+vary with $d$. The theorem also applies to real labels
+$|g_d|\le1$ with mean zero and $\E Y^2$ bounded below
+by a positive constant.
+
+For $A\subseteq[d]$ let $\chi_A(X)=\prod_{i\in A}X_i$
+and $\wh Y(A)=\E Y\chi_A$. Call a sequence of targets
+\emph{visible} if for some fixed integer $b\ge1$ and
+all sufficiently large $d$,
+\begin{equation}\label{eq:vis}
+       \max_{|A|\le b}|\wh Y(A)|\ge d^{-b}.
+\end{equation}
+This condition allows the entire Fourier weight at
+bounded degree to tend to zero.
+
+\subsection{Network and training}
+
+Fix any number $H\ge4$ of hidden layers. Give layer
+$L=H-2$ width $p$, and all other hidden layers common
+width $M$. Denote these widths by $m_l$, with $m_0=d$.
+Set
+\begin{equation}\label{eq:mlp}
+  h_0=X,\qquad h_l=\phi(U_l h_{l-1}+b_l),
+  \qquad F=M^{-1/2-\epsilon} a^\top h_H,\qquad
+  \phi=\tanh .
+\end{equation}
+Initialize all entries independently as centered
+Gaussian variables, with variance $1/m_{l-1}$ in $U_l$
+and one in each $b_l$ and in $a$. For a fixed
+$0<\epsilon\le1/32$, update every parameter by
+simultaneous gradient descent at the same learning
+rate $\beta M^{-1+2\epsilon}$, with sufficiently small
+fixed $\beta>0$ depending only on $H$. Use the average
+of $(F-Y)^2/2$ over the same $N$ independent labeled
+examples at every update. The matrices $U_l$ are
+trained directly.
+
+For a fixed $\tau>0$ set $T=\lfloor d^\tau\rfloor$.
+We say the network learns by $T$ if there is a
+sufficiently large constant $P$ such that for all
+resources
+\begin{equation}\label{eq:width}
+        N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}
+\end{equation}
+the test MSE $\E_X(Y-F_T)^2$ tends to zero in probability,
+using a fresh uniform test input. These thresholds can
+all be polynomial in $d$. The sample and width exponents
+can be much larger than the exponent counting updates.
+In particular the theorem allows a very large width gap
+and leaves open the case of equal widths.
+
+\begin{theorem}\label{thm:main}
+For the targets~\eqref{eq:target}, learning by $T$
+is equivalent to visibility and the following Fourier
+condition,
+\begin{equation}\label{eq:cutoff}
+        \forall c>0,\qquad
+        \sum_{|A|\ge c\wdeg}\wh Y(A)^2\longrightarrow0,
+                    \qquad \wdeg=d^{\tau-1/2}.
+\end{equation}
+The answer is unchanged if one can choose the best
+iterate in hindsight through $T$.
+\end{theorem}
+
+Equivalently, draw $A$ with probabilities proportional
+to $\wh Y(A)^2$. Condition~\eqref{eq:cutoff} asks that
+$|A|/\wdeg$ go to zero in probability. It is impossible
+for $\tau\le1/2$ by balance, and holds automatically
+when $\wdeg/n\to\infty$. Thus the entire class has
+a simple characterization for unrestricted polynomial
+deadlines.
+
+\begin{corollary}
+Some fixed polynomial deadline suffices exactly for
+the visible targets. Whenever any such deadline
+suffices, every exponent $\tau>3/2$ suffices.
+\end{corollary}
+
+\paragraph{Example with growing Fourier degree.}
+Let $n$ grow through odd values and start with parity
+$Y_0=\prod_{i\in I}s_i X_i=(-1)^{n-j(X)}$.
+It is invisible. Modify it by reversing both labels at
+$j=(n\pm1)/2$. The new target is balanced by oddness.
+Writing $z=(2j-n)/\sqrt n$, the absolute correlation
+$|\E Yz|$ is
+\[
+       \frac4{\sqrt n}\,2^{-n}\binom n{(n+1)/2}
+          \asymp \frac1n
+\]
+for $n\ge3$, since parity had zero correlation with $z$.
+By symmetry every active bit now has absolute correlation
+of order $n^{-3/2}$. Meanwhile the probability of a
+change is $O(n^{-1/2})$, so the squared coefficient at
+$I$ tends to one. The exact condition for success is
+\[
+                      \frac{T}{\sqrt d\,n}\longrightarrow\infty .
+\]
+This threshold includes the case $n=d$, when the
+exponent must exceed $3/2$. Section~\ref{sec:taylor}
+shows that the initial linearization has test MSE at
+least $1-o(1)$ through every fixed polynomial deadline
+on the modified example.
+
+\paragraph{Why the small change matters.}
+An initial gradient that sees the hidden subset can
+produce features that threshold its count. Most
+features give almost the same answer at every count,
+since their typical constant term is large. A fraction
+of order $1/\sqrt d$ have useful thresholds. Their
+locations within the central $O(\sqrt n)$ counts
+matter even at the spacing of consecutive integers.
+We show that the blur in those thresholds can be
+inverted at bounded cost on the lattice. This permits
+a linear combination of features that recovers even an
+alternating sign pattern. For the converse we control
+the finite differences of the exact sign covariance.
+This bounds how fast the network can learn changes on
+a given count scale, which gives~\eqref{eq:cutoff}.
+
+\input{kernel}
+\input{scores}
+\input{inverse}
+\input{decoder}
+\input{necessity}
+\input{taylor}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript, especially the main criterion,
+the scalar kernels in Section~1 and the initial linearization.
+\bibitem{gates}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion manuscript, especially the derivative mask estimates
+and the angle method.
+\end{thebibliography}
+\end{document}

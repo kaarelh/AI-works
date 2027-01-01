@@ -1,0 +1,173 @@
+\section{The first two updates as a Gaussian shift}\label{sec:shift}
+
+Return to Boolean inputs. Let $G=(U_2^0,\ldots,U_H^0)$ be the
+standard Gaussian vector of raw upper matrices. Side information
+consists of the other initialization, the training sample and
+any independent input list used for analysis. The first gradient
+has an explicit smooth approximation to the signs it learns.
+For each $v\in\Rays$ use
+\begin{equation}\label{eq:smooth}
+    s(v)=\phi\left(d\sum_{|A|=j,\ A\subseteq[r]}v_A
+                     d^{j/2}\E_X\chi_A(X)q_1^0(X)\right).
+\end{equation}
+This population formula is for analysis only. Put in a state $C_0$
+the actual first-step arrays $W^1,b_l^1,a^1$ and the vectors
+$s(v)$. For now the state has real entries.
+
+For a proposed value $G'$ of the upper Gaussian matrices, define
+the following quantities. All gradients at time zero use the
+initial parameters with $G'$ substituted for $G$.
+\begin{enumerate}
+\item $P_l(G')$ is the first increment to $U_l$ from
+\eqref{eq:gd}. In particular the effective upper matrices after
+this step are $(G'_l+P_l(G'))/\sqrt m$.
+\item $Q_l(G',C_0)$ is the next increment to $U_l$ using these
+effective matrices and the \emph{fixed} other time-one arrays
+in $C_0$.
+\item Compute reference upper fields $h_l^\star(v),q_l^\star(v)$
+by starting with $h_1^\star(v)=s(v)$ from $C_0$ and using
+the \emph{initial} upper parameters with $G'$ in the ordinary
+forward and reverse recursions. Set
+\[
+    J_l(G',C_0)=\frac D{\sqrt m}
+            \sum_{v\in\Rays} M_v q_l^\star(v)
+                                     (h_{l-1}^\star(v))^\top .
+\]
+\end{enumerate}
+Collect the residual shifts into
+\[
+   u(G',C_0)=(P_l(G')+Q_l(G',C_0)-J_l(G',C_0))_{l=2}^H .
+\]
+Thus the actual time-two raw upper matrices are exactly
+$G+u(G,C_0)+J(G,C_0)$. The term $J$ is specified by a fixed
+number of vectors of length $m$.
+
+\begin{proposition}\label{prop:shift}
+For some $a_*>0$ and all $m,n$ above sufficiently large polynomial
+thresholds,
+\begin{align}
+ \E\|u(G,C_0)\|_{\HS}^2
+                    &\le m D^2 d^{-a_*},\nonumber\\
+ \E\|u(G+tR,C_0)-u(G,C_0)\|_{\HS}^2
+                    &\le t^2 m D^2 d^{-a_*},
+                   \qquad 0<t\le1,                    \label{eq:shift}
+\end{align}
+where $R$ consists of independent fresh standard Gaussian matrices.
+The exponent may be taken uniform for $0<\zeta<1/40$.
+The Frobenius norm of a collection adds squares over the matrices.
+\end{proposition}
+
+The second estimate is the substantive part. The input state
+$C_0$ is fixed during the perturbation. In particular we do not
+differentiate through the large first-layer motion. The updated
+upper matrices and their reuse in the second gradient are both
+included. We give the proof in the next two sections, after
+explaining how we pass to scalar calculations.
+
+\subsection{A finite-precision reduction for these expectations}
+
+We use the quantitative Gaussian recursion theorem
+of~\cite{recursion}. We state the needed content to specify the
+calculation completely. Consider vector programs of fixed depth
+using independent standard normal columns, deterministic constants,
+linear combinations with polynomially bounded sums of absolute
+coefficients, componentwise smooth activations with polynomially
+bounded value at zero and first four derivatives, products,
+averaging with broadcast, and repeated calls to any standard
+Gaussian matrix divided by $\sqrt m$ and its transpose. Inputs,
+coefficients and matrix choices may be specified by the fixed
+data. For each column one obtains a scalar random variable by
+replacing row averages by expectations, inputs by independent
+standard Gaussian variables, and each matrix call $a$ by
+\begin{equation}\label{eq:rec}
+     Z_a+\sum_{b<a,\ b\leftrightarrow a}
+                           (\E\partial_{Z_b} K_a) K_b .
+\end{equation}
+Here $K_a$ is the scalar input to the call, and
+$b\leftrightarrow a$ means an earlier call to the same matrix in
+the opposite direction. All $Z$ variables are jointly centered
+Gaussian, independent of the scalar input block. For two calls to
+the same matrix in the same direction their covariance is
+$\E K_a K_b$, including variance when $a=b$. All other covariances
+vanish. Differentiation holds the computed scalar coefficients
+and expectations fixed and treats the Gaussian coordinates as
+formal variables even at singular covariance.
+
+The theorem gives negligible $L^2$ error of the empirical row
+average of each resulting column from the scalar expectation,
+with polynomial width thresholds independent of the number of
+nodes. In particular it applies to squared or higher fixed even
+moments. We also use the following direct consequence in the
+scalar calculation. A matrix call, including the feedback
+in \eqref{eq:rec}, has $L^2$ norm at most $C$ times the $L^2$
+norm of the query. This holds also for the difference between
+two calls in the same direction. Indeed the corresponding finite
+operator norm inequality holds with probability tending to one
+for each fixed $d$, and both squared norms converge in probability
+as width increases. The same argument handles deterministic
+linear combinations of calls.
+
+To compute the second expectation in \eqref{eq:shift}, work
+throughout with the original quantity $B$ and its divided
+difference $\dot B=(B(t)-B)/t$ between the two computations.
+Use the algebraic product rule
+$(B C)^{\boldsymbol\cdot}=\dot B C(t)+B\dot C$ and
+\[
+       (\phi(B))^{\boldsymbol\cdot}
+                =\dot B\int_0^1\phi'(B+vt\dot B)\,\dd v .
+\]
+Use the same formula with $\phi'$ in place of $\phi$.
+All divided differences of the frozen state are zero. In the
+unmodified matrix action the divided difference is the original
+matrix acting on the divided input plus $R_l/\sqrt m$ acting
+on the perturbed input, and similarly for transpose. Thus the
+program coefficients are bounded independently of $t$, even
+as $t$ tends to zero. Integrals of activations are permitted
+by limits of Riemann sums. The absolute coefficient bounds are
+unchanged. For fixed $d,m$ convergence in any finite moment
+follows by the product bounds and finite Gaussian moments.
+For the scalar calculation the same follows by induction
+in \eqref{eq:rec}, since the finite set of matrix calls does
+not change under the quadratures, covariances converge and
+partial derivatives under the integrals are bounded by polynomials
+of the input fields.
+
+All necessary matrix increments act by averages of vectors
+and inner products, using \eqref{eq:gd}. Their normalized squared
+Frobenius norms have the same form. In particular for terms
+$D q h^\top/\sqrt m$ and $D q' h'{}^\top/\sqrt m$ the inner
+product divided by $m D^2$ is $\ip q{q'}\ip h{h'}$.
+These are program operations with fixed depth and polynomial
+coefficients. The same holds for the population formula
+\eqref{eq:smooth}, even though it uses the entire cube.
+
+For these normalized expectations we may further replace all
+training averages by population averages in the scalar calculation
+to negligible accuracy. Here is a justification avoiding any
+regularity assumption on the scalar covariance inverses. Compare
+both programs at one fixed intermediate polynomial width
+$m_0=d^{B_0}$, rounded up, sufficient for the preceding recursion
+accuracy. At this width all initial arrays and all fields through
+two steps, including the divided differences, have polynomial
+bounds on a Gaussian event of overwhelming probability. The
+computation and its first derivatives in the state variables are
+polynomially bounded there by the displayed formulas and fixed
+depth, uniformly in $t$. The population arrays at either step
+are independent of the sample. Conditional on initialization,
+each empirical average at these arrays differs negligibly from
+its population counterpart by bounded variance and a union bound
+over the polynomially many parameter entries. Taking the sample
+threshold sufficiently high gives any desired polynomial precision
+and failure probability. Apply this first at step zero, then use
+the polynomial Lipschitz estimates to compare empirical and
+population states evaluated on any input, then repeat at step one.
+The initial population-only signals in \eqref{eq:smooth} are
+common to both calculations. Thus the normalized expectations
+at this intermediate width agree to negligible error, using
+Cauchy--Schwarz and polynomial moment bounds for the exceptional
+events. The quantitative recursion for both data laws transfers
+this comparison to the scalar expectations. Applying the recursion
+again at arbitrary $m$ above threshold proves the claimed reduction.
+All errors can be bounded uniformly for $0<t\le1$ and
+$0<\zeta<1/40$, since neither graph depth nor the bounds used
+here depend on their lower endpoints.

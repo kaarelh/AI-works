@@ -1,0 +1,147 @@
+\section{Fourier estimates for the random mask}
+\label{sec:mask}
+
+For a deterministic input function $g$ put
+\[
+   M(g)=\E_X g(X)V(X),\qquad
+   M_0(g)=\E_X g(X)\phi'(Z(X)),\qquad
+   \|g\|_{\wwt}^2=\sum_S d^{-|S|}\wh g(S)^2.
+\]
+Thus $M(g)$ is a random vector in the Gaussian
+Hilbert space from Section~\ref{sec:kernel}.
+We use $O_q(B)$ for scalar or vector quantities
+whose $L^q$ norms are bounded by $C_q B$ at every
+fixed $q\ge1$. Vector norms are Euclidean or the
+Gaussian Hilbert norm. A probability is negligible
+if smaller than every inverse polynomial.
+Write $\Pi_j$ for Fourier projection at level $j$.
+
+\begin{lemma}\label{lem:mom}
+For fixed $A>0$,
+\begin{equation}\label{eq:mom}
+      M(g),M_0(g)
+        =O_q\big(\|g\|_{\wwt}+d^{-A}\|g\|_2\big).
+\end{equation}
+Moreover
+\begin{equation}\label{eq:mask}
+   M_0(g)=m\E g+O_q(d^{-1/2}\|g\|_2)
+\end{equation}
+for a common $m\in(0,1]$ with $1/m=O_q(1)$.
+For every fixed $B>0$ and fixed moment order $q$,
+one can replace the mask by a bounded-degree polynomial
+in the nonconstant Gaussian modes of $Z$, with coefficients
+depending on a common scalar Gaussian mode, at cost
+at most $C_{q,B}d^{-B}\|g\|_2$ in $L^q$ in each formula.
+These moment bounds on the replacement errors hold
+uniformly given that scalar mode.
+\end{lemma}
+
+\begin{proof}
+Any smooth kernel of $t=X^\top X'/d$ is diagonal in
+the characters by simultaneous sign-flip invariance.
+Its operator norm on levels at least $j$ is
+$O_j(d^{-j})$. Indeed for $j\ge1$ Taylor expand at
+zero through degree $2j-1$. The remainder has RMS
+$O_j(d^{-j})$ by sign moments. The eigenvalue of $t^k$
+at a given set $S$ is the probability that $k$
+independent uniform indices in $[d]$ have odd
+multiplicities at exactly $S$. For $|S|\ge j$ this
+is at most $C_k d^{-j}$ since $j$ specific indices
+must occur. At fixed $|S|=j$, the probability for
+$k\ge j$ is at most $C_k d^{-(k+j)/2}$, as there
+can be at most $(k-j)/2$ additional indices. It
+vanishes for $k-j$ odd. Thus by expanding through
+degree $2j+2$, the level-$j$ eigenvalues $t_j$ of
+$\T$ and $\kappa_j$ of $\kappa$ satisfy
+\begin{equation}\label{eq:eig}
+    t_j=d^{-j}(\T^{(j)}(0)+O_j(1/d))\asymp d^{-j},
+                            \qquad \kappa_j\asymp d^{-j}.
+\end{equation}
+
+Split $Z=b_0+Z'$ using the constant power of the
+covariance and the independent residual process.
+Its residual correlations have magnitude at most
+$|t|$. Put $m=\E[\phi'(Z(X))\mid b_0]$, the same
+at every $X$. Since $\phi'(s)=\sech^2 s$, we have
+$m\ge c e^{-2|b_0|}$. Given $b_0$, the second
+moment kernels of the mask and $V$ are smooth
+functions of $t$ with uniformly bounded derivatives
+by Gaussian differentiation. Applying the preceding
+operator bounds levelwise up to $\lceil 2A\rceil$
+and then to the whole tail proves~\eqref{eq:mom}
+in second moment. The centered mask covariance
+vanishes at $t=0$. Its linear term has operator
+norm $O(1/d)$ and the remainder has RMS $O(1/d)$,
+giving~\eqref{eq:mask} in second moment as well.
+
+Normalize $\|g\|_2=1$ for the higher moments.
+Truncate the Hermite expansion of the mask in the
+normalized residual process after fixed degree $J$.
+The discarded covariance has magnitude at most
+$|t|^{J+1}$. Even after multiplication by the
+bounded covariance of $D$ where applicable, its
+integral against $g(X)g(X')$ is bounded by
+$C_J d^{-(J+1)/2}$ using Cauchy--Schwarz and sign
+moments. Thus the error has small second norm.
+The retained term is a Gaussian polynomial of
+degree at most $J+1$ given $b_0$. Gaussian
+hypercontractivity bounds its $q$th norm by a
+constant times its second norm. The original
+variable has bounded moments of every fixed order
+by the bounded mask and bounded conditional variance
+of the Gaussian linear forms. Therefore the error
+also has bounded $2q$th norm and, for $q>2$, we
+can interpolate with its small second norm.
+Choosing $J$ sufficiently large proves the asserted
+replacement accuracy and the two moment estimates,
+all uniformly given $b_0$. For vectors in the Gaussian
+Hilbert space, use Jensen to pass from scalar
+moments over $Z,D$ to the conditional norms.
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+Suppose a fixed number of deterministic functions $g_i$
+have $\|g_i\|_2\le d^A$ for fixed $A$ and their
+Gram matrix in the weighted norm $\|\cdot\|_{\wwt}$
+has eigenvalues in a fixed compact subinterval of
+$(0,\infty)$. Outside negligible probability in $Z$,
+the Gram matrix of $(M(g_i))$ in the Gaussian Hilbert
+space has eigenvalues in $[1/A_Z,A_Z]$ for a common
+$A_Z\ge1$ with $A_Z=O_q(1)$. The constants are uniform
+under the indicated hypotheses.
+\end{lemma}
+
+\begin{proof}
+Fix an integer $K>2A+4$. The part of each $g_i$
+above degree $K$ is negligible to order $O(d^{-2})$
+in weighted norm, and its image under $M$ costs
+$O_q(d^{-2})$ by Lemma~\ref{lem:mom}.
+At each level $j\le K$ take an orthonormal basis
+$h_{j,l}$ for the span of the level-$j$ projections
+of all $g_i$. It suffices to bound the Gram matrix
+on the images of $d^{j/2}h_{j,l}$, since these
+functions are orthonormal in weighted norm.
+Upper bounds follow from~\eqref{eq:mom}.
+
+By~\eqref{eq:eig}, given $Z$,
+\[
+     \|M(g)\|^2\ge c_K\sum_{i=0}^K
+                    d^{-i}\|\Pi_i(g\phi'(Z))\|_2^2 .
+\]
+Test the projections against $h_{i,s}$. The resulting
+matrix for the scaled basis has entries
+\[
+                  d^{(j-i)/2} M_0(h_{i,s}h_{j,l}).
+\]
+The product has bounded second norm by cube
+hypercontractivity and no levels below $|i-j|$.
+By~\eqref{eq:mom} and~\eqref{eq:mask} the diagonal
+blocks are $mI+O_q(d^{-1/2})$, upper blocks are
+$O_q(1)$ and lower blocks are $O_q(d^{-1/2})$.
+The triangular matrix with exact diagonal $mI$ has
+inverse norm $O_q(1)$ by back substitution. Its
+inverse times the perturbation has norm below $1/2$
+outside a negligible event by high moments.
+The same argument absorbs the original truncation
+error. We may set $A_Z=1$ on excluded events.
+\end{proof}

@@ -1,0 +1,246 @@
+\section{All fixed Fourier degrees are available}
+\label{sec:positive}
+
+In this direction we may take $p$ to be a sufficiently large
+polynomial for the degree required. We will approximate the
+label in the kernel of the actual signs, before addressing
+the starting value $u_1$.
+
+\begin{proposition}\label{prop:positive}
+For each fixed $k$ there is $C_k<\infty$ such that for $B$
+sufficiently large depending only on $k,H$, with probability
+tending to one there is a function $u$ with
+\[
+       \|u-\Pi_{\le k}Y\|_2=o(1),\qquad
+                      \|u\|_{\mathcal H_\Gamma}^2\le d^{C_k}.
+\]
+Here $\mathcal H_\Gamma$ is the Hilbert space of functions
+with reproducing kernel $\Gamma$.
+\end{proposition}
+
+For a kernel given by inner products of vectors, its space
+consists of pairings with a fixed vector, with norm the
+least length of such a vector. A positive semidefinite kernel
+sum allows the features of either summand to be used, by
+taking the direct sum. We use two applications of this fact
+in the proof.
+
+\subsection{An ideal Gaussian calculation}
+
+Let $\mathcal B,Z,D$ be independent centered Gaussian processes
+on the cube with covariances $q_H(t)+\iota,1+q_{L-1}(t)$
+and $\kappa(t)$ respectively. Write
+\[
+ W_* =Y-\mathcal B,\quad m=\phi'(Z),\quad
+ P_*(x)=\E_X W_* m D\, A(t(x,X)),\quad s_*(x)=\sgn P_*(x).
+\]
+Set $\Lambda_*(x,y)=\E_{Z,D}s_*(x)s_*(y)$, holding $\mathcal B$
+fixed. The residual field is shared across the ideal rows.
+We first prove the proposition in this model with
+$q_1(\Lambda_*)$ in place of $\Gamma$, where application of
+$q_1$ is pointwise. By the positive linear power coefficient
+it suffices to work in the kernel $\Lambda_*$.
+
+Take $j=2k+3$. For a typical pair $(\mathcal B,Z)$ consider
+the map
+\begin{equation}\label{eq:right}
+        u\longmapsto\Pi_{\le k}(W_*m u)
+          \quad\text{from degrees at most }j+k
+                         \text{ to degrees at most } k.
+\end{equation}
+We show that its adjoint is bounded below by a constant
+on a set of $Z$ of probability at least $1/2$, with probability
+tending to one in $\mathcal B$.
+The degree-$j$ projection $B_j$ of $\mathcal B$ has independent
+Gaussian character coefficients of variance $\lambda_j\asymp
+d^{-j}$, independent of all other levels by diagonality.
+Write $W_*=W'-B_j$. For a polynomial $h$ of degree at most
+$k$ and RMS one, test the adjoint on $-B_j h$ to get
+\begin{equation}\label{eq:pair}
+       \E_X m h^2(B_j^2-W' B_j)
+              =\binom dj\lambda_j \E_X m h^2+o(1)
+\end{equation}
+uniformly over $h$, in probability. In fact for each matrix
+entry replace $h^2$ by a product of two basis characters.
+The covariance operator of
+$B_j^2-\E_{B_j}B_j^2$ has norm $O(d^{-j})$ since it is twice
+the entrywise square of the covariance of $B_j$ with bounded
+diagonal. The other random term has conditional variance
+at most $\lambda_j\|W'\|_2^2$. Summing the expected squared
+errors of $O_k(d^{2k})$ entries gives $o(1)$ in squared
+Frobenius norm. This proves \eqref{eq:pair}.
+
+With probability at least $9/10$ over $Z$, $m$ is bounded
+below by some constant $c_k>0$ except on an input fraction
+$\epsilon_k$ satisfying $3^k\sqrt{\epsilon_k}<1/2$, by
+Gaussian tails and Markov. Hence $\E_X mh^2\ge c_k/2$ by
+cube hypercontractivity. Also $\|B_j h\|_2=O_k(1)$ uniformly
+with high probability by hypercontractivity and concentration
+of $\|B_j\|_2^2$ around $\binom dj\lambda_j\asymp1$.
+This proves the assertion about \eqref{eq:right} by applying
+Markov to the conditional probability of the exceptional
+events in \eqref{eq:pair}. This argument uses the variation
+of the random initial output itself to keep the map onto.
+
+For normalization, with probability tending to one
+$\|W_*\|_2\le\log d$, $\|W_*\|_\infty\le C\sqrt d$ and
+$|\E_X W_*|\ge1/\log d$. These follow by second moments, a
+union bound and the nondegenerate Gaussian constant level.
+For each such $\mathcal B$, except on a vanishing fraction
+of masks,
+\[
+             |\E_X W_* m|\ge(\log d)^{-3}.
+\]
+Indeed the proof of \eqref{eq:center} gives an error
+$O_*(\log d/\sqrt d)$ around
+$\E_X W_*\,\E_X m$, and the reciprocal mask mean has bounded
+moments. After intersection we may require this estimate
+and the inverse bound of \eqref{eq:right} on a set of
+masks of probability at least $1/2$.
+With $\|\,\cdot\,\|_D$ the conditional Gaussian RMS put
+$C_*=\alpha_0\E_X W_*mD$. On this set
+\[
+ c(\log d)^{-3}\le\|C_*\|_D\le C\log d,\qquad
+         \sup_x\|P_*(x)-C_*\|_D\le C(\log d)/\sqrt d .
+\]
+For the lower bound use the constant mode of $D$.
+For the second estimate use Cauchy--Schwarz on the cube,
+bounded pointwise Gaussian variances and the uniform RMS
+bound $O(d^{-1/2})$ on $A(t(x,X))-\alpha_0$.
+
+Let $h_0=\Pi_{\le k}Y$. Use the minimum-norm right inverse
+in \eqref{eq:right} to choose a polynomial $u$ with image
+$\sum_{|S|\le k}\hol h_0(S)\chi_S/\alpha_{|S|}$ and norm
+$O_k(d^k)$ by \eqref{eq:eig}. Thus
+\[
+        \big\|\E_X W_*m u\, A(t(\cdot,X))-h_0\big\|_2
+                       \le C_k d^{-1/2}.
+\]
+Indeed higher levels have operator norm $O_k(d^{-k-1})$
+and $\|W_*\|_\infty\le C\sqrt d$. Pair $s_*(x)$ in the
+$D$ variables with
+\[
+   \sqrt{\pi/2}\,\|C_*\|_D
+       \sum_{|S|\le j+k}\frac{\hol u(S)}{\kappa_{|S|}}\hol D(S) .
+\]
+Regression of a Gaussian on its sign gives the preceding
+approximation times $\|C_*\|_D/\|P_*(x)\|_D$, which tends
+uniformly to one. The squared norm of this weight is at most
+$C_k d^{j+3k}\log^2 d$. Average over good masks with their
+conditional law. This constructs a predictor of vanishing
+RMS error and polynomial squared norm for $h_0$ in the
+ideal kernel. Restricting and renormalizing the mask law
+costs only a constant in the squared norm.
+
+\subsection{Transfer to finitely many actual signs}
+
+We give the transfer details because coupling the initial
+output to an independent field separately for each row
+would not justify the conclusion. For any prescribed $D_0$
+and a validation list $U$ of $d^{D_0}$ fresh independent inputs,
+and any $J_0>0$, we can jointly realize the actual and ideal
+models with the correct marginal laws, each independent of
+$U$, so that
+\begin{equation}\label{eq:couple}
+ \max_{x,y\in U}
+    |\Gamma(x,y)-q_1(\Lambda_*(x,y))|\le d^{-J_0}
+\end{equation}
+with probability tending to one, for sufficiently large $B$.
+The required $B$ may depend on $D_0,J_0$.
+
+Here are details. Introduce an independent auxiliary list of
+$d^D$ uniform inputs for computing the averages in $P_i,P_*$.
+Use $D$ as a size exponent in this paragraph. For a fixed
+row and fixed validation point the expected squared change
+of a score is $O(d^{-D})$ by bounded second moments.
+For the actual model these moment estimates can be restricted
+to $\Omega$. The sign change probability is as small as any
+prescribed inverse polynomial by \eqref{eq:smallball}, taking
+$D$ sufficiently large. For the ideal model the same argument
+applies. In fact the mixed derivative in the constant
+directions of $\mathcal B$ and the field $D$ is bounded below
+in magnitude by $c\,\E_X m A(t(x,X))$, which exceeds $c/d$
+except on a negligible mask event. The population auxiliary
+comparison estimates also apply to one or two rows used
+in a moment computation.
+
+Condition on both lists for the Gaussian couplings below.
+Estimates comparing auxiliary to population scores are always
+averaged over the independent lists. In addition to the actual overlap
+$p^{-1}s(x)^\top s(y)$ introduce the following proxy. Use
+the actual $B(X)$ on the auxiliary list, but average the
+product of signs formed on that list over an independent
+ideal pair $Z,D$ with that same residual. This proxy is
+a bounded function of the vector of actual starting outputs
+on the auxiliary list.
+We claim that the expected square of the difference between
+the actual overlap and this proxy can be made smaller than
+any desired inverse power of $d$ by the preceding choices,
+then increasing $B$. Expand the square, using independent
+ideal pairs for each proxy factor. Equal actual row indices
+cost $O(1/p)$. For any distinct one or two actual rows we
+can jointly replace their $Z_i,D_i$ and the common vector
+$B(X)$ by independent ideal fields with arbitrarily small
+inverse polynomial entry error and failure probability.
+Indeed first couple the selected $Z_i$ conditionally on lower
+layers by their covariance bound. Next couple the jointly
+Gaussian vector of $B,D_i$ given all hidden arrays and that
+coupling, using \eqref{eq:covs}. The ideal law in this second
+coupling is independent of the hidden arrays. One can realize
+either coupling by applying covariance square roots to a
+common Gaussian, and keeping remaining actual variables
+by conditional sampling. In dimension $m_0$ the mean squared
+cost for covariances $C,C'$ is at most
+$\sqrt{m_0}\|C-C'\|_{\rm F}$, by expanding in the two
+eigenbases and using $(\sqrt u-\sqrt v)^2\le|u-v|$.
+All list sizes are fixed polynomials before choosing $B$.
+For the extra proxy draws keep the ideal pairs independent
+of this coupling. Their scores also use the replaced common
+field. Maxima of the ideal entries are polynomially bounded
+except on negligible events. Thus the replacement costs as
+little as required in the sign products by the ideal
+population small-interval and auxiliary estimates. All
+distinct-row terms in the square now cancel, because they
+have the same conditional expectation given the single ideal
+field $\mathcal B$. These couplings were used only to
+estimate individual moments.
+
+Finally couple the actual and ideal vectors of starting outputs
+alone on the auxiliary list, and complete the ideal field on
+the cube by its conditional law. The proxy changes negligibly
+in mean absolute value by the same argument with one fresh
+ideal row. With the ideal vector it approximates
+$\Lambda_*(x,y)$ by the auxiliary comparison. This last coupling
+is common to all validation pairs. Averaging, taking a union
+bound and using Lipschitz continuity of $q_1$ proves
+\eqref{eq:couple}. The marginal laws conditional on the
+validation list have not changed.
+
+\begin{proof}[Proof of Proposition~\ref{prop:positive}]
+Use the ridge objective on the validation list for target $h_0$,
+with penalty $\lambda=d^{-C_k}$ times the squared kernel
+norm, taking $C_k>j+3k+2$. The ideal minimum tends to zero
+in probability by the ideal construction and independence
+of validation. For a Gram matrix $K_U$ divided by list size,
+the minimum is the empirical inner product of $h_0$ with
+$(I+K_U/\lambda)^{-1}h_0$ by diagonalization. Thus
+\eqref{eq:couple} transfers the conclusion by the resolvent
+identity with $J_0>C_k+2$, using that the empirical second
+moment of $h_0$ tends to its population counterpart.
+The actual minimizer has squared norm at most $d^{C_k}$
+with high probability.
+
+Choose $D_0$ sufficiently large in terms of $k,C_k$ before
+applying \eqref{eq:couple}. Uniformly for this norm ball
+the empirical risk differs from population risk by $o(1)$.
+Indeed the empirical kernel feature second moment differs
+from the population one in expected squared Hilbert--Schmidt
+norm by $O(d^{-D_0})$, by independence and bounded features,
+and the feature mean multiplied by $h_0$ has the same squared
+error bound since $\|h_0\|_2\le1$. For the second moment
+of $h_0$ use its bounded fourth moment by hypercontractivity.
+These estimates conditional on the actual kernel prove the
+claim by expanding the square. The validation construction
+shows existence for the actual initialization with probability
+tending to one and requires no change to training.
+\end{proof}

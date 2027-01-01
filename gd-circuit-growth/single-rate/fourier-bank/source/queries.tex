@@ -1,0 +1,80 @@
+\section{Learning with two rounds of queries}
+\label{sec:query}
+
+A statistical query supplies a bounded function of an input
+and its label, with values in $[-1,1]$. It returns the
+expectation with an additive error no larger than a specified
+tolerance. Queries in the same round are fixed before receiving
+any answers from that round.
+
+\begin{corollary}\label{cor:query}
+For each fixed $k$ the targets passing the norm-constrained
+circuit test at $k$ can be learned to vanishing MSE by two
+rounds of statistical queries. Both the number of queries
+and reciprocal tolerances are polynomial in $d$. Every target
+sequence learned by \eqref{eq:net} for some fixed polynomial
+budget belongs to one of these classes.
+\end{corollary}
+\begin{proof}
+In the first round request the coefficients in step one of the
+test. For the algorithm use the slightly lower cutoff
+$d^{-2k}/2$ in \eqref{eq:cut} to allow for rounding near
+the boundary. If the norm-constrained test succeeds at $k$
+then $w_f\ge(1-o(1))d^{-k}$ and this cutoff is exceeded
+eventually for every allowed first-round answer.
+Use independent randomness to draw the gates after this round.
+The proof of Theorem~\ref{thm:poly} gave $r_T(\Gamma)\to0$
+for $T=d^{3k}$, so \eqref{eq:sand} gives a vanishing ridge
+objective for these new gates. Its optimizer has length at
+most $\sqrt T$.
+
+In the second round request all entries of
+$\E \Psi(X)\Psi(X)^\top$ and $\E f(X)\Psi(X)$, at tolerance
+$d^{-20k}$. These are bounded queries. The error of the estimated
+quadratic loss is uniformly at most
+\[
+       d^{-20k}\big(N T+2\sqrt{N T}\big)=o(1)
+                           \qquad(\|w\|_2\le\sqrt T).
+\]
+Symmetrize the measured Gram matrix and add
+$N d^{-20k} I$ to make it positive semidefinite. This adds
+another $o(1)$ uniformly. Minimize the resulting convex
+ridge objective over the ball up to additive error $o(1)$.
+The output has vanishing MSE by the uniform estimate.
+\end{proof}
+
+The query complexity allows real Gaussian gates. They can also
+be evaluated at polynomial precision. To see this, discard
+Gaussian draws of magnitude above $d$ at negligible probability
+by a union bound. For fixed $k$ all intermediate polynomial
+coefficients and their first derivatives on these ranges are
+bounded by a fixed polynomial in $d$. The fixed-dimensional
+Gaussian integrals for $c_l$ and the depth constants can be
+computed to any fixed inverse polynomial accuracy by truncation
+and polynomially fine quadrature. For the derivatives giving
+power coefficients at the origin, differentiate the Gaussian
+integrals there, where the pairs have nonsingular covariance.
+For the scalar variance recursions at correlation one use the
+one-dimensional Gaussian expectation. The finitely many positive
+normalizing constants are bounded below in terms of $H,J$.
+Thus one can approximate the scores in \eqref{eq:gate} uniformly
+to $d^{-12k}$ with polynomial work for fixed $k$, by coupling
+the Gaussian entries to their rounded versions. For example,
+a one-dimensional Gaussian truncated to $[-d,d]$ and rounded
+to an inverse polynomial grid can be sampled to inverse polynomial
+total variation accuracy by tabulating its cell masses.
+Use accuracy high enough to sum over all the draws.
+
+The signs potentially changed by this rounding are controlled
+by the same estimates as in Lemma~\ref{lem:trunc}. Indeed in
+its proof one can add a deterministic perturbation of at most
+$d^{-12k}$ before testing the interval of radius $d^{-8k}$,
+enlarging that interval by a factor of two. The comparison
+\eqref{eq:emp} still holds by coupling the independently rounded
+factors and applying concentration to the gates. Queries can
+therefore use finite computations, with powers in the polynomial
+depending on $k,H$. Two fresh batches of independent examples
+also implement the two rounds by bounded-variable concentration.
+The reduction specifies a class indexed by a fixed resource
+exponent. It does not require a single polynomial to work
+simultaneously for all exponents.

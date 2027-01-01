@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What a deep network learns at a bottleneck},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Yb}{\mathsf Y}
+\newcommand{\Sc}{\mathcal S}
+\newcommand{\Vb}{\mathsf V}
+\newcommand{\Dk}{\mathcal D}
+\newcommand{\Msk}{\mathsf M}
+\newcommand{\bneck}{L}
+\newcommand{\Fv}{\mathsf F}
+\newcommand{\Jb}{\mathcal J}
+\newcommand{\Uker}{\mathcal K}
+\newcommand{\epss}{\epsilon}
+\newcommand{\rank}{\operatorname{rank}}
+\title{What a deep network learns at a bottleneck}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which Boolean functions can a deep network learn by
+gradient descent? We give a criterion for one family
+of fully connected tanh networks with Gaussian fan-in
+initialization. One hidden layer is much narrower than
+the others, though still polynomially wide in the input
+dimension. The trainable matrices are the physical
+matrices acting on the activations. All parameters train
+at a single learning rate on the same sample and the
+loss is ordinary squared error.
+
+The first update of the matrices leading into the narrow
+layer creates new features there. We compute their kernel
+directly from label correlations with two Gaussian
+processes. Vanishing test mean squared error in polynomial
+time is equivalent to an inverse-polynomial correlation
+with a product of boundedly many bits and approximability
+with polynomial norm in the resulting kernel. We also
+give a criterion at each fixed polynomial deadline.
+The network learns every fixed junta. It can learn the
+parity of any fixed number of majorities of large hidden
+blocks with fewer updates than its initial linearization.
+\end{abstract}
+
+\section{A criterion with one narrow layer}
+
+Use independent uniform signs $X\in\Cube^d$ with law
+$\mu$ and any sequence of targets $Y=f_d(X)$ taking
+values $-1,+1$. All results on the general criterion
+also hold for bounded real labels satisfying
+\begin{equation}\label{eq:real}
+      |Y|\le1,\qquad \E Y^2\ge a_0>0
+\end{equation}
+with fixed $a_0$. We ask whether the test mean squared
+error tends to zero in probability as $d$ grows. For
+signed labels, this gives vanishing classification
+error by taking the sign of the prediction.
+
+\subsection{The training rule}
+
+Fix the number of hidden layers $H\ge4$. The layer
+$L=H-2$ has width $p$ and every other hidden layer
+has width $M$. Write $m_0=d$ and $m_l$ for these
+widths. Train the network
+\begin{equation}\label{eq:mlp}
+    h_0=X,\quad z_l=U_l h_{l-1}+b_l,\quad
+    h_l=\phi(z_l),\quad
+    F=\frac{\gamma}{M}a^\top h_H,\qquad \phi=\tanh .
+\end{equation}
+Initialize all entries independently as centered
+Gaussians, with variance $1/m_{l-1}$ for $U_l$ and
+one for biases and $a$. Take
+\begin{equation}\label{eq:rate}
+  0<\epsilon\le1/32,\qquad
+  \gamma=M^{1/2-\epsilon},\qquad \eta=\beta/\gamma^2,
+\end{equation}
+for fixed $\epsilon$ and sufficiently small fixed
+$\beta>0$ depending only on $H$.
+Use the same $n$ independent labeled examples throughout
+training. Simultaneously update all entries in
+$U_l,b_l,a$ at each step by gradient descent at rate
+$\eta$ on the sample average of $(F-Y)^2/2$.
+The matrices in~\eqref{eq:mlp} are trained directly,
+with the fan-in factors specified in their initial
+variances.
+
+For $\tau>0$ put $T=\lfloor d^\tau\rfloor$. We say
+the network learns by time $T$ if for some constant
+$P$ and all choices
+\begin{equation}\label{eq:width}
+      n\ge d^P,\qquad p\ge(dn)^P,\qquad M\ge p^{8/\epsilon}
+\end{equation}
+the test error $\|Y-F_T\|_{L^2(\mu)}^2$ tends to zero
+in probability. Learning in polynomial time means
+learning for some $\tau$. All training resources can
+be polynomial in $d$ at these thresholds. The guarantee
+is uniform on increasing widths and sample sizes
+within~\eqref{eq:width}.
+
+\paragraph{Why these scales?}
+The network has two hidden layers above the bottleneck.
+In the first update, the matrices in layers $2,\ldots,L$
+act together to change the bottleneck preactivations
+at scale
+\[
+               \frac{\sqrt M}{\gamma\sqrt p}
+                        =\frac{M^\epsilon}{\sqrt p}.
+\]
+This is large enough to turn even weak correlations
+into saturated features. The upper matrices see
+these new features and continue to train. Their effect
+on the output has a good tangent approximation
+at any supplied bottleneck state. This includes
+the new one, which can be far from the initial one.
+The theorem leaves open equal widths, the boundary
+$\epsilon=0$ and regimes with repeated large changes
+in the bottleneck representation.
+
+\subsection{Two conditions on the target}
+
+For $S\subseteq[d]$ write
+$\chi_S(X)=\prod_{i\in S}X_i$, with $\chi_\varnothing=1$.
+Call the target \emph{visible} if for some integer
+$A\ge1$ and all sufficiently large $d$,
+\begin{equation}\label{eq:vis}
+             \max_{|S|\le A}|\E Y\chi_S|\ge d^{-A}.
+\end{equation}
+The second condition uses a kernel defined as follows.
+Let $t(x,x')=x^\top x'/d$. Take independent centered
+Gaussian processes $Z,D$ on the cube with covariances
+$1+q_{L-1}(t)$ and $\kappa(t)$, respectively.
+For each draw form
+\begin{equation}\label{eq:score}
+   \scor(x)=\E_X Y\,\phi'(Z(X))D(X)\T(t(x,X)),
+              \qquad \sigma(x)=\sgn\scor(x).
+\end{equation}
+The expectation holds the two processes fixed.
+Use $\sgn(0)=1$. Form the kernel
+\begin{equation}\label{eq:learned}
+    \Lam_f(x,x')=\E_{Z,D}\sigma(x)\sigma(x'),
+      \qquad \Gam_f(x,x')=\Kfun(\Lam_f(x,x')) .
+\end{equation}
+The scalar functions $q_{L-1},\kappa,\T,\Kfun$ below
+depend only on depth. Roughly, $Z$ represents the
+initial preactivation and $D$ the reverse signal
+sent down from the two upper layers. The effects
+of changing all the earlier matrices enter through
+the function $\T$.
+
+The kernel acts on $L^2(\mu)$ with probability
+weights, $(\Gam_f u)(x)=\E_X\Gam_f(x,X)u(X)$.
+Write $\Pi_{\le a}^{\Gam_f}$ for spectral projection
+onto eigenvalues at most $a$, including zero.
+
+\begin{theorem}\label{thm:main}
+For any $H,\epsilon$ as above and all sufficiently small
+fixed $\beta>0$, learning by time $T$ is equivalent to
+visibility and the following spectral condition,
+\begin{equation}\label{eq:criterion}
+       \forall C>0,\qquad
+           \|\Pi_{\le C/T}^{\Gam_f} Y\|_{L^2(\mu)}
+                    \longrightarrow0 .
+\end{equation}
+The criterion is unchanged if one can choose the
+best iterate in hindsight through $T$.
+\end{theorem}
+
+\begin{corollary}\label{cor:poly}
+Learning in polynomial time is equivalent to visibility
+and vanishing $L^2(\mu)$ distance to functions of
+polynomial norm in the reproducing kernel Hilbert
+space of $\Gam_f$.
+\end{corollary}
+\begin{proof}
+For a function with coordinates $u_j$ in an orthonormal
+eigenbasis of $\Gam_f$, the squared kernel norm is
+$\sum_{\lambda_j>0}|u_j|^2/\lambda_j$, and a function
+with finite norm must have zero component in the null
+space. Truncating $Y$ to eigenvalues above $1/T$ gives
+squared norm at most $T$. Conversely any function of
+kernel norm at most $d^a$ has $L^2(\mu)$ norm at most
+$d^a\sqrt{C/T}$ on the spectral range below $C/T$.
+Take $\tau>2a$ and apply the triangle inequality.
+\end{proof}
+
+\begin{proposition}\label{prop:examples}
+Every signed rule on a bounded number of unknown
+bits is learned in polynomial time. In addition,
+consider the product of a fixed number $k\ge2$ of
+majorities of disjoint hidden blocks of equal odd
+size, fixed or growing. The network learns these
+signed labels exactly for deadline exponents
+$\tau>1/2$. If $\tau<k$, the
+initial first-order Taylor model trained on the same
+sample at the same rate has test MSE at least $1-o(1)$
+through the deadline with probability tending to one,
+for all sufficiently large $P$ in~\eqref{eq:width}.
+\end{proposition}
+
+In particular the second example allows all $d$ bits
+to be used and also allows arbitrary unused bits.
+A single bit per block gives ordinary parity on $k$
+unknown bits. The sample and width exponents can
+depend on $k$ even when the deadline exponent is fixed.
+The criterion is a mathematical description of the
+learned class. Its evaluation can involve exponentially
+large matrices.
+
+\input{kernel}
+\input{upper}
+\input{saturation}
+\input{visible}
+\input{invisible}
+\input{examples}
+\end{document}

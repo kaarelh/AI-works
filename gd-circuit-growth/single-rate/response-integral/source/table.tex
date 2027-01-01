@@ -1,0 +1,66 @@
+\section{A single-row experiment}
+
+Use $\ip uv=u^\top v/m$ for columns, with RMS norm $\nr u$,
+and $(u\otimes v)w=u\ip vw$. Write $V_l=A_l+D_l$ with $A_l$
+the initial Gaussian matrix and $D_l$ initially zero. Backpropagation
+uses the fields
+\[
+       p_H=a\odot\phi'(z_H),\qquad
+       p_l=(V_{l+1}^\top p_{l+1})\odot\phi'(z_l).
+\]
+With $r=y-F$, the exact steps add
+\begin{align}
+    &\eta\E_n r h_H\quad\text{to }a,\qquad
+    \eta\E_n r p_l\quad\text{to }b_l,\nonumber\\
+    &\eta\E_n r p_1 x^\top\quad\text{to }W,\qquad
+    \eta\E_n r(p_l\otimes h_{l-1})\quad\text{to }D_l\quad(l\ge2).
+                    \label{eq:update}
+\end{align}
+This follows by differentiating $F$ in the specified coordinates.
+The matrices $A_l$ are used at
+$K=(H-1)k(2T+1)$ calls, including the final forward pass. A call
+with query $q$ returns $A_lq$ for $q=h_{l-1}$ or $A_l^\top q$
+for $q=p_l$. The rest of a matrix action uses the sums of old
+rank-one changes in \eqref{eq:update}.
+
+Propose a table $c\in\R^D$ of the following numbers.
+\begin{enumerate}
+\item Predictions for all training inputs and times including the end.
+\item For each layer, a Gram matrix for $h_l$ and another for $p_l$,
+over inputs and times at which these fields occur.
+\item For each $A_l$, a Gram matrix of the queries and replies of all
+calls to this base matrix, including both directions. Call this last
+table the \emph{raw Gram matrix}. It may duplicate earlier numbers.
+\end{enumerate}
+Each symmetric matrix needs only its upper triangle. Thus
+$D=O(H k^2(T+1)^2)$.
+
+A single row starts with $d+H+1$ independent standard Gaussian numbers
+for the first weights, biases and readout, scaling the first weights
+by $1/\sqrt d$. Give it one further independent standard Gaussian
+for each call as the reply. Run \eqref{eq:update} at this row, using
+the proposed predictions in all residuals and the proposed Gram
+entries in all applications of $D_l,D_l^\top$. For example a past
+rank-one update contributes its row of $\eta\omega_i r_i p_{l,i}$
+times the proposed inner product of its $h_{l-1,i}$ with the current
+$h_{l-1}$. The transpose update uses a proposed inner product of
+two $p_l$ columns. No other rows are needed.
+
+At every proposed entry return the product whose average it represents,
+for example $a h_H$ for a prediction and $h_l(t,x)h_l(s,y)$ for an
+activation Gram entry. Denote the vector of all such products by
+$B(c;\xi)$, where $\xi$ collects the Gaussian numbers. With
+$\mathrm i=\sqrt{-1}$ define
+\[
+                       \Psi_c(t)=\E_\xi e^{\mathrm i\,t\cdot B(c;\xi)} .
+\]
+Order the table so each response coordinate depends only on earlier
+proposals. Indeed compute activation Gram entries as soon as both
+fields are available, before the next layer, then predictions, then
+backward Gram entries as soon as their fields are available. Put
+the raw Gram tables last. This is a strictly triangular dependence.
+It applies even when some proposed Gram matrices are indefinite.
+
+Independent replies are only a reference distribution here.
+The next section corrects them for the fact that training reuses the
+same Gaussian weights.

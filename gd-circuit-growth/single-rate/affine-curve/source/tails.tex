@@ -1,0 +1,153 @@
+\section{Gaussian concentration along the trajectory}\label{sec:tails}
+
+It remains to deduce the regularity inequalities from the
+sensitivity estimates. We give the details because applying
+concentration just to the norm of the full parameter
+difference would allow too much growth in an individual row.
+
+\subsection{Coordinate estimates}
+
+Include two more high probability conditions in the initial
+events. At the grid points
+\begin{equation}\label{eq:extra}
+ \max_i \sqrt m |(V_0 y^\circ)_i|\le C M,\qquad
+ \left\|\sum_j b_j(A_j-\mu_2)/\sqrt m\right\|_{4,n}
+                                \le C\lambda\|b\|
+ \quad\text{for all }b\in\R^m .
+\end{equation}
+The first follows by left rotations as in~\eqref{eq:refrows}.
+For the second, as in~\eqref{eq:kernel}, the empirical
+neuron kernel of the centered masks is within $d^{-90}$
+uniformly of its ideal Gaussian kernel. The latter has
+only even powers of degree at least two by Hermite expansion
+and hence is bounded by $C|x^\top x'/d|^2$. Its fourth
+moment norm on pairs of training points is $O(\lambda^2)$
+with high probability by overlap moments and the variance
+bound used for~\eqref{eq:initial}. Duality with $L^{4/3}$
+gives the assertion, uniformly even for vectors depending
+on the sample and initialization.
+
+Compare runs as in Lemma~\ref{lem:sensitivity}, at a time
+$t$ when both have been regular up to but not necessarily
+including $t$. Use $\Delta$ for differences.
+By~\eqref{eq:sensitivity} and~\eqref{eq:refrows},
+\begin{equation}\label{eq:rowdiff}
+ \max_i\big(
+   |\Delta a_i|+\|\Delta Y_{i,:}\|+
+           \|\Delta L_{i,:}\|+\|\Delta L_{:,i}\|\big)
+                          \le C_K p M^5/\sqrt m .
+\end{equation}
+Indeed the transverse part has this norm bound and the
+radial part contributes at most $C_K p^2 M^3/m$.
+The difference in initial rows costs at most $M^2/\sqrt m$.
+
+For the remaining comparisons suppose~\eqref{eq:cap1}
+holds at $t$ in both runs. Then
+\begin{equation}\label{eq:lowerdiff}
+ \max_i \|\Delta(V_0(U_2-U_2^0))_i\|_n
+                                  \le C_K\lambda p M^6/\sqrt m.
+\end{equation}
+Changes in $V_0$ or $U_2^0$ satisfy this by~\eqref{eq:basic}.
+It remains to estimate the row
+$(V_0)_{i,:}\bar A\Delta W U$ where $\bar A$ is the
+average derivative on the second preactivation segment.
+The transverse part has the required bound by~\eqref{eq:initial}.
+The radial one is at most
+\[
+     C_K p^2 M^2/\sqrt m\ \cdot
+           \|(V_0)_{i,:}\bar A y^\circ u\|_n.
+\]
+In the second factor replace $\bar A$ by $\diag(A_j)$
+at a cost of $C\lambda^2 p M^{10}$ by~\eqref{eq:smallshifts},
+using $\sum_j |V_{0ij} y^\circ_j|\le C$. The remaining
+factor is bounded by $C\lambda(M/\sqrt m+\lambda M)$
+by~\eqref{eq:extra} with $b_j=\sqrt m V_{0ij}y^\circ_j$
+of norm $O(M)$ and $\|u\|_{4,n}=O(\lambda)$. This proves
+\eqref{eq:lowerdiff} since $\lambda p^2M^{10}=o(1)$.
+
+Finally with $w=V_0^\top D_3 a$ from~\eqref{eq:cap3},
+\begin{equation}\label{eq:wdiff}
+       \|\Delta w\|_n\le C_K p^2 M^2/\sqrt m,\qquad
+       \|\Delta w(x)\|\le C_K p^4 M^{12}/\sqrt m
+                                         \quad\text{for every }x .
+\end{equation}
+Use
+\[
+ \|\Delta w(x)\|\le C p M^2/\sqrt m+C\|\Delta a\|
+                     +Cp M^{10}\|\Delta(V U_2)(x)\| .
+\]
+The last feature difference is bounded in sample RMS by
+$C\lambda p\|\Delta_t\|$ using~\eqref{eq:basic}, and
+pointwise by $Cp\|\Delta_t\|$ from boundedness of the
+normalized features. Both conclusions follow.
+
+\subsection{Closing the induction}
+
+Condition on $B_0$ and the sample. The remaining independent
+Gaussian entries have variance $1/m$. Choose $K_0$ large
+enough that except on an arbitrarily small probability of
+conditioning data, the conditional probability of all the
+initial events, including~\eqref{eq:integrals} and
+\eqref{eq:extra}, is at least $0.9$. This is possible by
+Markov's inequality and the unconditional estimates.
+Keep such conditioning data fixed. All the events we use
+are invariant under independent permutations of the second
+and third hidden layers.
+
+Suppose at least $0.8$ probability remains in the initial
+events and regularity through $t-1$. At time $t$ both
+Lemmas~\ref{lem:track} and~\ref{lem:sensitivity} apply on
+this set, the latter to pairs at initial distance at most
+$M^2/\sqrt m$. In particular $\|a\|+\|Y\|_{\fro}+\|L\|_{\fro}
+\le Cp$. For any specified index the portion of the set
+where the corresponding sum of row sizes in~\eqref{eq:cap1}
+is at most $C'p/\sqrt m$ has probability at least $1/2$
+by permutation invariance and Markov's inequality on the
+squares, for $C'$ large enough. By the Gaussian isoperimetric
+inequality the $M^2/\sqrt m$ neighborhood of that portion
+has probability at least $1-\exp(-M^4/2)$. The radius here
+is Euclidean on the three initial arrays, using their actual
+entry variance. Thus~\eqref{eq:rowdiff} implies that the
+probability removed by imposing~\eqref{eq:cap1} on the
+current set is at most $m\exp(-M^4/2)$ for large $d$.
+
+Restrict further to this new permutation invariant set.
+The same argument using~\eqref{eq:lowerdiff}, with total
+sample RMS at most $C\lambda p$ by~\eqref{eq:basic}, proves
+\eqref{eq:cap2} with the same loss. The total sample RMS
+of $w$ is at most $Cp$ by the operator norm bound on $V_0$.
+Thus the first comparison in~\eqref{eq:wdiff} proves the
+first inequality for $w$ in~\eqref{eq:cap3} in the same way.
+
+For any fixed training input $x$ the pointwise norm of $w$
+is also bounded by $Cp$. The second comparison
+in~\eqref{eq:wdiff} therefore gives, for any $j$,
+\[
+   \sqrt m |w_j(x)|\le C_K p^4 M^{12}
+\]
+except on conditional probability at most $\exp(-M^4/2)$
+within the remaining set, measured under the original
+conditional Gaussian law. Average this probability over
+training inputs and use Markov. Except for a further
+$m\exp(-M^4/4)$ probability, for each $j$ the fraction
+of exceptions is at most $\exp(-M^4/4)$. On these few
+inputs use the crude bound $\sqrt m|w_j(x)|\le Cp\sqrt m$.
+Since $m$ is polynomial this gives
+$\sqrt m\|w_j\|_{8,n}\le C_K p^4 M^{12}$ for every $j$,
+regardless of sample size. Interpolating with the RMS
+estimate gives
+\[
+  \sqrt m\|w_j\|_{4,n}\le
+  (p^2M^{20})^{1/3}(C_K p^4 M^{12})^{2/3}
+                         \le p^{7/2}M^{40}.
+\]
+This proves the last regularity inequality.
+
+The total probability loss through $O(\sqrt d)$ steps
+tends to zero, so the induction never exhausts its slack.
+The starting probability $0.9$ can be taken arbitrarily
+close to one by increasing $K_0$. Unconditioning therefore
+gives regularity throughout with probability tending to
+one. The prediction consequence of Lemma~\ref{lem:track}
+and the clock estimate in Lemma~\ref{lem:time} now prove
+Theorem~\ref{thm:main}.

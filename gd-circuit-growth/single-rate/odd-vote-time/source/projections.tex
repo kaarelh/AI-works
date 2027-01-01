@@ -1,0 +1,139 @@
+\section{Independent Gaussian directions}\label{sec:projection}
+
+We next compute the leading part of $L$. We need both its
+conditional variance and some Gaussian directions in which
+it has a nonvanishing derivative. The latter will justify
+smoothing the sign after projection.
+
+\begin{lemma}\label{lem:leading}
+There are independent standard normals $Z$ and $\xi_D$ indexed
+by nonempty odd proper subsets $D$ of single gates, formed
+from linear functions of $G$ and, if needed, fresh Gaussians.
+Write $\xi_i=\xi_{\{i\}}$ and set
+\begin{align}
+ W_i^\circ=\frac{b\alpha_i^2}{\sqrt r}\Bigg(
+  \alpha_i^k\sum_{\mathcal P\in\mathfrak P(\hat i)}
+              q_{|\mathcal P|}\prod_{D\in\mathcal P}
+                     \sqrt{b_{|D|}}\,\xi_D
+       +q_2\sqrt{ab}\,M_{k+1}\alpha_i\,Z\xi_i
+                          \Bigg).                       \label{eq:W0}
+\end{align}
+Then for every fixed finite $h\ge1$,
+\begin{align}
+ \left\|\left(\sum_i|W_i-W_i^\circ|^2\right)^{1/2}\right\|_h
+       &=O_h(r^{-1/4}),&
+ \left\|\sum_i W_i^2-\sigma_Z^2\right\|_h&=O_h(r^{-1/4}).
+                                                         \label{eq:W}
+\end{align}
+In particular for $L^\circ(x)=\sum_i W_i^\circ x_i$,
+$\|\widetilde P-L^\circ\|_{L^2(X,G,\xi)}=O(r^{-1/4})$.
+\end{lemma}
+
+\begin{proof}
+Write $\ell_D=\ip{\chi_D}{K\chi_D}$,
+$\ell_*=\ip{U_*}{K U_*}$.
+The monomials $\chi_D$ in the statement transform under distinct
+nontrivial characters of the even sign changes. Within one
+gate, two distinct subsets with the same character must be
+complementary, hence cannot both be odd. Different gates
+give distinct characters. The function $U_*$ is invariant.
+Thus the normalized Gaussian coefficients along these directions
+are independent whenever they have positive variance.
+
+By \eqref{eq:short} and \eqref{eq:projmean} we have
+\[
+ K\chi_D=\lambda_D\chi_D+O_{L^2}(r^{1/2-k}),\qquad
+ \ell_*=a M_{2k}^2 r^{1-k}+O(r^{1/2-k}).
+\]
+Indeed the column of $J_2$ at $D$ has $O(r)$ entries of size
+$O(r^{-k})$. The estimates for $K\chi_D$ and $K U_*$
+hold also in each fixed $L^h$, by bounded degree of the explicit
+terms and H\"older for the remainder in \eqref{eq:short}.
+Consequently $Z=\ip{G}{U_*}/\sqrt{\ell_*}$ is standard normal
+with covariance profile
+\[
+ e_*(y)=\E[G(y)Z]=\sqrt a\,r^{-(k-1)/2}U_*(y)+O_{L^h}(r^{-k/2}).
+\]
+
+To handle small correlations, retain the direction $D\subsetneq g$
+of odd size $j$ if $\alpha_g^{2j}\ge C_* r^{-1/2}$ for a
+sufficiently large fixed $C_*$. In this case \eqref{eq:lambda}
+implies $\ell_D\ge c r^{-j-1/2}$. Use
+$\xi_D=\ip{G}{\chi_D}/\sqrt{\ell_D}$ for retained directions
+and fresh independent normals for all others. The covariance
+profile at each retained direction obeys
+\begin{equation}\label{eq:profile}
+ e_D=\E[G(\cdot)\xi_D]=
+       \sqrt{\ell_D}\,\chi_D+O_{L^h}(r^{3/4-k+j/2})
+       =\sqrt{\ell_D}\,\chi_D+O_{L^h}(r^{-j/2-5/4}),
+\end{equation}
+by dividing the kernel estimate by $\sqrt{\ell_D}$
+and using $j\le k-2$.
+
+\paragraph{Projecting $d_i$.}
+Take all the products $\prod_{D\in\mathcal P}\xi_D$ from
+\eqref{eq:W0} and $Z\xi_i$. For a fixed $i$ these are orthonormal
+in Gaussian $L^2$. By integration by parts the coefficient
+of $d_i$ against a product of $s$ distinct such Gaussian
+coordinates is $q_s$ times the inner product of $u_{\{i\}}$
+with the product of their covariance profiles.
+If $\alpha_i^{2(k-2)}\ge C_*r^{-1/2}$, every direction in
+every partition of $\hat i$ is retained. For a partition
+$\mathcal P$ the coefficient is
+\[
+ q_{|\mathcal P|}p_g\prod_{D\in\mathcal P}\sqrt{\ell_D}
+                      +O(r^{-k/2-3/4})\qquad(i\in g).
+\]
+Use \eqref{eq:profile}, H\"older and
+$\ip{u_{\{i\}}}{\chi_{\hat i}}=p_g$.
+Its square differs from
+\[
+ q_{|\mathcal P|}^2 \mu^2 r^{-k}\alpha_i^{2k}
+                         \prod_{D\in\mathcal P} b_{|D|}
+\]
+by $O(r^{-k-1/2})$ upon expanding each $\ell_D$ by
+\eqref{eq:lambda}. If $\alpha_i^{2(k-2)}<C_*r^{-1/2}$,
+omit all partition projections at $i$. Their displayed target
+squares are already $O(r^{-k-1/2})$.
+
+For $Z\xi_i$ use the projection whenever the singleton
+direction is retained. Its coefficient is
+\[
+ q_2 \sqrt{a\ell_{\{i\}}}\,r^{-(k-1)/2}\mu M_{k+1}
+                   +O(r^{-k/2-1/2})
+\]
+since $\ip{f}{U_*}=\mu M_{k+1}$. Its square agrees with
+$q_2^2 ab\,r^{-k}\mu^2 M_{k+1}^2\alpha_i^2$ up to
+$O(r^{-k-1/2})$. When the singleton is omitted, this target
+square is again of the error order.
+
+The sum of the retained squared coefficients accounts for
+\eqref{eq:singvar} up to $O(r^{-k-1/2})$. By Pythagoras this
+bounds the squared residual after projection. Moreover in each
+leading coefficient we may use the explicit positive square roots
+of the leading variances in place of the actual variance roots.
+This changes the total squared error by at most the same order
+up to constants, since $(\sqrt x-\sqrt y)^2\le |x-y|$ for
+$x,y\ge0$, applied to the products of variances with the other
+factors fixed. The omitted coordinates can be inserted at this
+same cost. Thus $d_i$ is approximated by $\mu r^{-k/2}$ times
+the parenthesis in \eqref{eq:W0}, with squared error
+$O(r^{-k-1/2})$. This remains true of $d_{\{i\},J}$ since
+Hermite truncation is orthogonal projection onto degrees
+through $J$ and the approximant has smaller degree.
+Multiplying by $r^{(k+1)/2}\lambda_{\{i\}}/\mu$ and using
+\eqref{eq:lambda} gives $\E|W_i-W_i^\circ|^2=O(r^{-3/2})$.
+
+Sum over $i$ and use bounded-degree hypercontractivity to
+obtain the first estimate of \eqref{eq:W}. Conditional on $Z$,
+the vectors of $W_i^\circ$ are independent over gates.
+Orthogonality of the products at a fixed bit conditional on $Z$
+gives $\sum_i\E[(W_i^\circ)^2\mid Z]=\sigma_Z^2$ from
+\eqref{eq:rho}. The centered sum is $O_{L^h}(r^{-1/2})$ by
+the conditional variance bound and hypercontractivity, since
+each fourth moment is $O(r^{-2})$. Replacing $W_i^\circ$
+by $W_i$ costs $O_{L^h}(r^{-1/4})$ by Cauchy--Schwarz and
+the first estimate of \eqref{eq:W}. This proves the second
+estimate. The last assertion follows by orthogonality in $X$
+and Lemma~\ref{lem:P}.
+\end{proof}

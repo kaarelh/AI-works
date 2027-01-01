@@ -1,0 +1,88 @@
+\section{Fitting the scale of the label}\label{sec:energy}
+
+A finite-time particle comparison would be insufficient to
+justify the rest of training. One needs order $R$ additional
+time to fit the output amplitude. We adapt the bounded-activation
+loss comparison of~\cite{chow} to track the prediction on
+that entire interval.
+
+For $0<p<1$ set
+\[
+ u=fF/p,\qquad A=1-\E_n u,\qquad Q=\E_n(1-u)^2,\qquad
+ V=\mathcal L-(1-p)^2/2,\qquad W_*=V(1-p)/p .
+\]
+Since $|u|\le1$, one has $0\le Q\le 2A$. Expanding the loss gives
+\begin{equation}\label{eq:V}
+   V=p(1-p)A+p^2 Q/2,\qquad
+                  (1-p)^2 A\le W_*\le A .
+\end{equation}
+The normalized radial readout drift is
+\[
+          P=\frac{\av{b_i H_i}}{R p}=\E_n u(1-pu)
+              =1-p-(1-2p)A-pQ .
+\]
+In particular $|P-(1-p)|\le A$. Using~\eqref{eq:updates}
+for $b_i/R$, Cauchy--Schwarz and concavity of the square root,
+\begin{equation}\label{eq:radial}
+     \Delta P\le l:=p^+-p\le\Delta P+2\Delta^2/p,\qquad
+            |l|\le 2\Delta,\qquad \av{H_i^2}\ge P^2 .
+\end{equation}
+
+Fix $0<\delta<1/4$ and choose $\xi>0$ much smaller than
+$\delta^3$. Start at the time in Lemma~\ref{lem:align}.
+Until then $p=O_\xi(1/R)$ by Lemma~\ref{lem:escape}.
+Suppose $p<1-\delta$ and $W_*\le 2\xi$.
+Then $A\le2\xi/\delta^2$ and $P\ge\delta/2$, so
+$p$ increases and $p^+<1$. By~\eqref{eq:loss}--\eqref{eq:radial},
+with $b=1-p$ in the following calculation,
+\begin{align*}
+ V^+-V &\le -\Delta P^2+b l+C\Delta h L_d^{C_1}\\
+       &\le l A+C\Delta^2/p+C\Delta h L_d^{C_1}\\
+       &\le l V/(p b)+C\Delta^2/p+C\Delta h L_d^{C_1}.
+\end{align*}
+Consequently
+\[
+ W_*^+-W_*=(V^+-V)\frac{b-l}{p+l}-\frac{l V}{p(p+l)}
+          \le C\Delta^2/p^2+C\Delta h L_d^{C_1}/p .
+\]
+These errors sum to $o(1)$ through the whole horizon, since
+$p\ge1/(2R)$ in this comparison, $\Delta=h/R$ and
+$T=O(L_d/h)$. Starting with $W_*\le\xi$ proves $W_*\le2\xi$
+through the first crossing of $1-\delta$, or to the deadline
+if there is no such crossing.
+
+Before that crossing and including its last update we have
+\[
+          p^+=(1-\Delta)p+\Delta+
+                    O\big(\Delta(\xi/\delta^2+\Delta R)\big).
+\]
+Summing this scalar contraction gives, uniformly,
+\[
+       p=1-\exp[-(\tau_t-\te)/R]+O(\xi/\delta^2)+o(1)
+\]
+on the interval starting at the alignment time. Indeed the
+time offset there is fixed, $p$ there is $O_\xi(1/R)$ and
+$T\Delta^2=o(1)$. During the same interval
+$\|F-p f\|_n^2=p^2 Q\le C\xi/\delta^2$, also at the crossing
+since $1-p\ge\delta-2\Delta$ there. The estimate transfers
+to test RMS by~\eqref{eq:test}.
+
+If the crossing occurs, the loss at that step is
+$O(\delta^2+\xi/\delta)$ by~\eqref{eq:V}. It cannot increase
+by more than $o(1)$ throughout the remaining interval, by
+\eqref{eq:loss}. The predicted scalar amplitude in
+\eqref{eq:curve} also remains within $O(\delta+\xi/\delta^2)+o(1)$
+of one since it is monotone. Before alignment both the
+predictor and that amplitude are $o(1)$. Combining these
+estimates, using~\eqref{eq:test} and then taking $\delta$
+arbitrarily small with $\xi\le\delta^4/10$ proves the
+claimed uniform curve when $\omega\to\omega_*$. If needed,
+run the argument on a longer fixed multiple of $\log d$
+to include the alignment time.
+
+Finally every subsequence under $\|c\|_\infty\to0$ has a
+further subsequence on which either $\omega\to\omega_*$
+or $\omega$ stays a fixed distance below $\omega_*$,
+by the correlation calculation following
+Corollary~\ref{cor:fast}. The second case was proved in
+Section~\ref{sec:escape}. This proves Theorem~\ref{thm:main}.

@@ -1,0 +1,239 @@
+\section{Concentration within each group}\label{sec:population}
+
+The reference $q^\circ$ still depends on the irrelevant bits.
+Two properties will allow the upper layer to use it.
+Bounded Lipschitz functions of $q^\circ$ concentrate within
+cells, and the tanh features averaged in each cell have
+a uniformly positive definite Gram matrix.
+These statements hold together even though the upper weights
+and the reference can be strongly dependent.
+
+\begin{lemma}\label{lem:concentrate}
+With high probability, simultaneously for all real
+$1$-Lipschitz functions $B$ in Euclidean norm,
+\[
+            \Var_\omega B(q^\circ(x,\omega))
+                         \le O(d^{-c_2})
+                  \qquad(x\in\Cube^k).
+\]
+Also $\bar h(x)=\E_\omega h^\circ(x,\omega)$ are identical
+within a cell and satisfy
+$\|\bar h(x)-\bar h(x')\|_m\ge c>0$ across distinct cells.
+\end{lemma}
+
+\begin{proof}
+The separation follows by Hoeffding from
+Lemma~\ref{lem:separate}, since the ideal rows are IID.
+They also give, simultaneously for all input pairs in the
+same cell,
+\begin{equation}\label{eq:holder}
+ \|q^\circ(x,\omega)-q^\circ(x',\omega')\|^2
+             \le C(\operatorname{dist}(\omega,\omega')/d)^{1/3}
+                           +d^{-1}
+\end{equation}
+for Hamming distance $\operatorname{dist}$. Use
+Lemma~\ref{lem:leading}, Hoeffding and a union bound
+over at most $4^d$ pairs.
+
+For fixed $x$ use a median of $B(q^\circ(x,\cdot))$.
+Both weak half-sets determined by this median have
+probability at least $1/2$. The Hamming distance to either
+half-set has mean $O(\sqrt d)$ since it changes by at most
+one per bit, concentrates around its mean by the bounded
+differences inequality, and vanishes with probability at
+least $1/2$. Hence except with exponentially small probability
+in $\sqrt d$, both distances are at most $d^{3/4}$.
+Equation~\eqref{eq:holder} bounds deviation from the median
+there by $O(d^{-1/24})$, and the diameter of the range is
+always bounded. The argument is deterministic on the
+event~\eqref{eq:holder}, proving the simultaneous claim.
+\end{proof}
+
+For a matrix $\theta$ of upper rows define
+\[
+ G_j(x;\theta)=\E_\omega\phi(\theta_j^\top q^\circ(x,\omega)),
+ \quad
+ J_j(x;\theta)=
+       \E_\omega\big[\phi'(\theta_j^\top q^\circ(x,\omega))
+                                  q^\circ(x,\omega)\big].
+\]
+They are functions of the cell of $x$, since $q^\circ$
+is the same within the cell for fixed $\omega$.
+Use $\LL(\C)$ with cell probabilities as weights, and
+write $G(\theta):\R^M\to\LL(\C)$ for
+\[
+                       G(\theta)a=\ip{G(\cdot;\theta)}{a}_M ,
+\]
+where on the right $G(\cdot;\theta)$ denotes the vector
+of $G_j$. The domain uses normalized norm $\|\cdot\|_M$,
+so $G(\theta)G(\theta)^*$ has kernel
+$\ip{G(x;\theta)}{G(x';\theta)}_M$.
+
+\begin{lemma}\label{lem:gram}
+There are constants $\lambda,\delta_0>0$ such that
+\[
+             G(\theta)G(\theta)^*\succeq\lambda I
+           \qquad\text{if }\ \|\theta-\theta^0\|_M\le\delta_0 .
+\]
+Also, with $\alpha^0=\gamma a^0$,
+\[
+ \sup_{h\in[-1,1]^m}
+        |\ip{\alpha^0}{\phi(\theta^0\xi(h))}_M|
+                     \le O(d^{-c_3}).
+\]
+\end{lemma}
+
+\begin{proof}
+The empirical upper kernel
+$\ip{\phi(\theta^0\xi(h))}{\phi(\theta^0\xi(h'))}_M$
+is uniformly within $O(d^{-1})$ of
+$K(\|h\|_m^2,\|h'\|_m^2,\ip{h}{h'}_m)$ on the two cubes.
+Use Hoeffding for fixed states and a mesh of spacing
+$d^{-3}$, with log size $O(m\log d)$. On the event
+$\|\theta^0\|_{\op}/\sqrt M\le C$ the empirical expression
+is Lipschitz in the normalized state norms. This event
+follows from the Gaussian operator norm bound. The same
+net argument gives the second claim using the conditional
+Gaussian tail of the initial readout and its bounded RMS.
+The uniformity allows using these statements on the
+dependent $h^\circ$.
+
+Average the kernel over independent nuisances in the two
+arguments at fixed $x,x'$. Their state norms equal one.
+Their normalized inner product concentrates around
+$\ip{\bar h(x)}{\bar h(x')}_m$ by applying
+Lemma~\ref{lem:concentrate} conditionally and then to
+the conditional expectation. Thus the Gram kernel at
+initialization differs by polynomially little from
+\[
+                      K(1,1,\ip{\bar h(x)}{\bar h(x')}_m).
+\]
+For completeness this last kernel is uniformly positive
+definite on the cells. In the Hermite expansion of
+$\phi(\sqrt2 Z)$ for standard normal $Z$, choose any
+nonzero coefficient of order $j\ge|\C|-1$. The kernel
+dominates its square times the Gram matrix of the tensors
+$((1,\bar h(x)/\sqrt m)/\sqrt2)^{\otimes j}$.
+These tensors are uniformly independent. For each cell
+vector $u=\bar h(x)/\sqrt m$, test by the polynomial
+\[
+                \prod_{v\ne u}
+              \frac{\ip{w-v}{u-v}}{\|u-v\|^2}
+\]
+in $w$, using the other cell vectors $v$. This is one
+on $u$ and zero on the rest. It defines a bounded-norm
+linear functional on $((1,w)/\sqrt2)^{\otimes j}$ by
+the constant coordinate, since the vectors have norm
+at most one and constant separation by
+Lemma~\ref{lem:concentrate}. Cell weights are at least
+$2^{-k}$. This proves the initial lower bound.
+Finally $\|G(\theta)-G(\theta^0)\|_{\op}\le
+\sqrt2\|\theta-\theta^0\|_M$ by Lipschitz continuity.
+Take $\delta_0$ small.
+\end{proof}
+
+\subsection{One reused sample at arbitrary upper width}
+
+The following sample estimate lets the two upper parameter
+arrays continue to learn. The number of initial rows can
+be far larger than the sample. We average their individual
+uniform deviation bounds.
+
+\begin{lemma}\label{lem:sample}
+Fix $0<\tau\le1/10$ and $t\in[1,d^\tau]$. Use
+$\alpha=\alpha^t$, $\theta=\theta^t$ and define
+\[
+  \bar F=G(\theta)\alpha,\qquad
+  \bar r=p-\bar F.
+\]
+Suppose the current arrays satisfy
+\begin{equation}\label{eq:bound}
+ \left(M^{-1}\sum_j|\alpha_j|^4\right)^{1/4}\le C_0,\qquad
+ \|\theta-\theta^0\|_M\le C_0 ,
+\end{equation}
+and that the sample residual RMS has been bounded by $C_0$
+at all previous times. The constant $C_0$ may be any
+sufficiently large fixed number.
+Simultaneously at all such times the following estimates
+hold with an error exponent independent of $\tau$:
+\begin{enumerate}
+ \item $F_t(X)-\bar F(x)$ is polynomially small in sample
+ and population RMS.
+ \item In row RMS, both arrays
+ \begin{align*}
+  e_j&=\En r_t \phi(\theta_j^\top q_t)
+                         -\E_x\bar r\,G_j(x;\theta),\\
+  e'_j&=\En r_t \phi'(\theta_j^\top q_t)q_t
+                         -\E_x\bar r\,J_j(x;\theta)
+ \end{align*}
+ are polynomially small. Here $q_t=\xi(h^t(X))$.
+ All error entries have bounded norms individually.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First replace $q_t$ by $q^\circ$.
+The map $q\mapsto\phi(\theta q)$ with output norm
+$\|\cdot\|_M$ is $O(1)$-Lipschitz, since
+$\|\theta\|_{\op}/\sqrt M\le C+C_0$. The same holds
+for the vector of derivative masks and for its outer product
+with $q$ on $\|q\|\le\sqrt2$. The output is Lipschitz as
+well. Thus Lemma~\ref{lem:frozen} gives polynomially small
+RMS errors in these replacements. The population assertion
+follows from Lemma~\ref{lem:concentrate}.
+
+Here are details for transferring bounded moments and
+gradients to the sample, conditional on initialization
+and the coupled rows. For each $j$ allow the single row
+$\theta_j$ to range over a Euclidean ball of radius $d^2$
+about $\theta_j^0$. At $q^\circ$, consider its feature
+$\phi(\theta_j^\top q^\circ)$ and vector
+$\phi'(\theta_j^\top q^\circ)q^\circ$, each optionally
+multiplied by a cell indicator or $Y$. Also take products
+of two scalar features, varying the two rows independently.
+For each row or pair, the expected supremum deviation
+of empirical from population mean in absolute value
+or Euclidean norm is
+\[
+                           O((1+d^2)/\sqrt n),
+\]
+uniformly in the centers.
+Indeed by symmetrization and the Rademacher contraction
+inequality, after subtracting the value at the center,
+the scalar classes cost at most a constant times
+$d^2\E_\epsilon\|\sum_i\epsilon_i q_i^\circ\|/n$ on any
+sample, where $\epsilon_i$ are independent signs.
+The center itself costs $O(n^{-1/2})$.
+For vectors test against unit directions, introducing
+the extra factor $u^\top q^\circ$ with $\|u\|\le1$.
+Products of bounded scalar classes have the same order
+bound by writing $4ab=(a+b)^2-(a-b)^2$ and contracting
+the square on a bounded interval. This handles the vector
+and pair claims and the fixed label or indicator factors.
+
+Averaging and applying Markov, the RMS over rows or pairs
+of these supremum deviations is at most $d^{-10}$ with
+high probability, since deviations are bounded and $P$
+can be increased. The actual rows obey the radius restriction
+except on a negligible fraction. Indeed
+$|\alpha_j^s|\le\gamma|a_j^0|+\beta C_0s$ and then
+\eqref{eq:uppergd} bounds the row movement by
+$C(1+t)^2(1+|a_j^0|)$ using past residual RMS.
+Rows with $|a_j^0|>d$ have fraction at most $d^{-40}$
+with high probability by Gaussian tails and Markov.
+Use bounded integrands there.
+
+For the empirical output claim, expand the square of
+$\ip{\alpha}{\phi(\theta q^\circ)}_M-\bar F(x)$.
+The pair and single-row estimates, bounded cell means
+and Cauchy--Schwarz with $\|\alpha\|_M\le C_0$ give
+polynomially small difference from the population square
+mean. Use also concentration of the finitely many cell
+frequencies. For the two gradient claims replace $r_t$ by
+$Y-\bar F(x)$ in sample RMS by the first claim. Apply the
+single-row estimates. In the population averages one can
+replace $Y-\bar F(x)$ by $\bar r(x)$ since $q^\circ$
+depends only on the cell and the independent nuisance bits.
+The individual bounds follow from bounded feature norms
+and bounded output.
+\end{proof}

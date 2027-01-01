@@ -1,0 +1,278 @@
+\section{What has to be stored after two updates}\label{sec:code}
+
+For columns write $\ip uv=u^\top v/m$ and
+$\nr u=\|u\|_2/\sqrt m$. Define the reverse fields
+$g_H=a$, $q_l=\phi'(z_l)g_l$, $g_{l-1}=V_l^\top q_l$.
+For $A=a/L$, $e(x)=f(x)-F(x)$, empirical average $\E_n$,
+the simultaneous increments are
+\begin{align}
+ \Delta A&=\eta\,\E_n e h_H,\qquad
+ \Delta W=D\,\E_n e q_1 x^\top,\qquad
+ \Delta b_l=D\,\E_n e q_l,\nonumber\\
+ \Delta U_l&=D\,\E_n e q_l h_{l-1}^\top/\sqrt m .
+                                                     \label{eq:gd}
+\end{align}
+All widths and sample sizes are above sufficiently high
+polynomial thresholds, increased a finite number of times.
+Call a bound power-small if it is $O(d^{-\beta})$ for some
+fixed $\beta>0$, and negligible if it can be made smaller than
+any requested inverse power by increasing the thresholds.
+
+\subsection{The initial fields}
+
+Use the smooth reference
+\[
+        h_1^\circ(u)=\phi\big(d\,u\,\E_X q_1^0(X)\big)
+\]
+at initialization and the corresponding signs
+$s(u)=\sgn(u\,\E_X q_1^0(X))$. The sign convention on ties
+can be chosen oppositely. At $H\ge2$ run the initial upper
+network on $h_1^\circ(u)$ to get the reference fields
+$h_l^\circ,z_l^\circ,q_l^\circ,g_l^\circ$. Define
+$B_{l,i}(u)$ as the argument of the sign in \eqref{eq:sign}
+with $q_l^\circ$ in place of $q_l^*$ at row $i$, still
+using the deterministic $C_l$ from that formula. Write
+$S_{l,i}^\circ(u)=\sgn B_{l,i}(u)$ and $b_d=(\log d)^{-2}$.
+
+We record precisely what carries over from~\cite{directions}.
+The Gaussian recursion, old coefficient limit and reference
+transfer there apply with $k=1$, using the reduction to the
+empty mode above. All needed lower covariance bounds were
+checked in Proposition~\ref{prop:test}. Thus with probability
+tending to one the initial reference fields have bounded
+empirical fourth moments, and
+\begin{align*}
+    \ip{h_l^\circ(v)}{S_l^\circ(u)}
+       &=\E\Phi_l(v)S_l(u)+O(b_d)\qquad (2\le l<H),\\
+    \ip{S_H^\circ(v)}{S_H^\circ(u)}
+       &=\E S_H(v)S_H(u)+O(b_d)\qquad (H\ge2).
+\end{align*}
+Also $\nr{s(u)-h_1^\circ(u)}$ is power-small. At $H\ge3$
+the relative sign margins in the reference transfer lemma
+of~\cite{directions} hold at every upper layer. Precisely let
+$R_{l,i}(u)=\max_v|\mu v C_l(v,u)\phi'(z_{l,i}^\circ(v))/2|$.
+For any sufficiently small $\rho>0$ and fixed $C_*>0$ one may
+discard $O(b_d)$ of the interior rows and $O(\sqrt{b_d})$ of
+the top rows so that $R_{l,i}\ge d^{-\rho}$ and
+\begin{align*}
+  |B_{l,i}(u)|&>C_* b_d R_{l,i}(u)
+                    \big(1+\textstyle\sum_v|g_{l,i}^\circ(v)|\big)
+                                              &&(2\le l<H),\\
+  |B_{H,i}(u)|&>C_* b_d R_{H,i}(u)|a_i^0|,\qquad
+                  |a_i^0|\ge d^{-\rho} &&(l=H).
+\end{align*}
+At $H=2$ it suffices that $|B_{2,i}(u)|\ge d^{-\rho}$ away
+from an $O(b_d)$ fraction. Indeed here the argument is just
+$\mu u a_i^0\phi'(z_{2,i}^\circ(u))$, so use the Gaussian
+readout and bounded second moment of $z_2^\circ$.
+
+The first gradient and second upper update estimate
+of~\cite{directions} gives, with probability tending to one,
+\begin{equation}\label{eq:upper}
+ [V_l^2,b_l^2]=[V_l^0,b_l^0]+D\left(
+ \sum_{v=\pm1}\frac{\mu v}{2} q_l^\circ(v)
+              [h_{l-1}^\circ(v)^\top/m,1]+E_l\right),
+\end{equation}
+with $E_l$ power-small in Frobenius norm on the matrix and
+row RMS on the bias. This uses the leading first-weight term
+$D p(x)\E_X q_1^0(X)$ and an error of RMS $O(D/\sqrt d)$,
+which still vanishes, and the same small first upper change.
+For later steps the bottom features are within power-small RMS
+of $s(R(x))$ outside exponentially rare training and test inputs.
+We give the stronger expectation bound on the bottom exceptions
+that is needed for the smaller code.
+
+\begin{lemma}\label{lem:sparse}
+Fix $0<b<\min(\delta,1/3)$. For some $c>0$ there is a set
+$I$ of bottom rows with $\E|I|=O(m d^{-b})$. For each row
+outside $I$, at every step $1\le t\le T$ the first feature
+equals the corresponding entry of $s(R(x))$ up to
+$\exp(-d^c)$, with mask at most $\exp(-d^c)$, except on
+sets of empirical and test measure at most $\exp(-d^c)$
+per row. The set can depend on the original sample and network.
+\end{lemma}
+\begin{proof}
+We bound the expected fraction discarded at each stage.
+First, the fraction with $|\E_X q_1^0(X)|\le d^{-b}$ at the
+specified row has expectation $O(d^{-b})$. For $H\ge2$ use
+the quantitative Gaussian recursion~\cite{recursion} with a
+smooth upper indicator supported on twice the interval.
+At fixed $d$ in its scalar calculation the old incoming reverse
+field is a centered Gaussian process independent of the first
+weights and bias. Its covariance has a constant component of
+variance bounded below, by the positive constant coefficient
+of the initial mask kernel product. Therefore conditional on
+the bottom weights and bias the average query is Gaussian
+with standard deviation at least
+$c'\E_X\phi'(W^0 X+b_1^0)$ at that row. Its inverse has bounded
+expectation by Jensen and $\phi'(z)\ge e^{-2|z|}$. This gives
+the bound without using a rate for convergence to the limiting
+empty coefficient. At $H=1$ the same argument applies directly
+to the scalar readout times the averaged mask.
+
+For a row the population first-weight error after extracting
+the leading term has expected squared Euclidean norm
+$O(D^2/d)$, as does the bias increment, up to negligible
+terms. Indeed the remaining Fourier terms in a relevant column
+have degree at least one, in irrelevant columns at least two.
+Use symmetry, Parseval and bounded initial second moments as
+in the first-gradient estimates. Discard also rows where the
+sample-independent weight error norm or the bias error exceeds
+$d^{\delta-b-\epsilon}$ with a small fixed $\epsilon>0$.
+The expected cost is $O(d^{-1+2b+2\epsilon})=O(d^{-b})$
+by taking $2\epsilon<1-3b$. The initial weight norm and bias
+obey the same threshold except on negligible fractions for
+$\epsilon<\delta-b$. Empirical errors can be made negligible
+even uniformly on the cube using the input norm $\sqrt d$
+and the first-step sampling variance bound.
+
+On the retained rows the signal is at least
+$c'd^{\delta-b}$ in magnitude. The initial and error linear
+forms have subgaussian tails over independent signs. Thus
+the first preactivation has the intended sign with at least
+half that margin except on a fraction at most
+$\exp(-d^{c'})$ of test inputs for some $c'>0$.
+Apply this bound to the sample-independent terms first.
+The expected empirical exceptional fraction satisfies the same
+bound before deleting by sampling errors. Markov then discards
+only exponentially few further rows in expectation to give
+the per-row empirical assertion with a smaller power.
+
+The expected squared incoming reverse RMS at any later time
+is bounded by a fixed polynomial in $d$, uniformly on inputs.
+Indeed $\nr{A^t}\le\nr{A^0}+t\eta$ by nonexpansion of the linear
+part of the readout step, and the total change of each upper
+operator is bounded by \eqref{eq:gd} in terms of higher operators
+and the readout. Induct downwards at fixed depth using all
+fixed Gaussian operator moments. Summing over time and applying
+Markov, discard another expected fraction $O(d^{-b})$ to bound
+the empirical RMS of the incoming signal by a polynomial on
+each remaining row at every step. As long as good margins retain
+half their size the masks there are exponentially small in a
+power of $d$. On the rare exceptions use Cauchy--Schwarz with
+the per-row empirical bound, bounding the residual uniformly
+by $1+\nr{A^0}+T\eta$ and discarding the negligible event of
+an oversized initial readout if necessary. The change of that
+row's preactivation is then negligible uniformly over inputs.
+Induction preserves the margins and proves the lemma.
+\end{proof}
+
+\subsection{Coding the active bottom rows}
+
+Assume $H\ge3$ and $1/3<\delta<1/2$. Choose
+\[
+                      1-2\delta < b < 1/3 .
+\]
+The strict inequality on the left is why storing the exceptional
+rows will be affordable. We use the Gaussian entropy bound
+of~\cite{deep}. We describe the unchanged shift estimate first.
+Let $G_l=U_l^0/\lambda_l$ be the standard Gaussian matrices, with
+all other initial arrays and the data as independent side
+information. Freeze $C_0=(W^1,b_l^1,a^1,h_1^\circ(v))_{l,v}$.
+For proposed $G'$ let $P_l(G')$ be the raw first increment to
+$U_l$ computed with $G'$ in place of $G$. Evaluate the second
+increment $Q_l(G',C_0)$ at $\lambda_l G'_l+P_l(G')$ and
+the frozen time-one arrays. Denote the rank term in
+\eqref{eq:upper} in raw matrix units by
+\[
+ J_l(G',C_0)=\frac{D}{\sqrt m}\sum_v \frac{\mu v}{2}
+                         q_l^\circ(v) h_{l-1}^\circ(v)^\top .
+\]
+For $G'$ recompute the reference upper fields at the initial
+upper parameters with this substitution, using the frozen
+$h_1^\circ$. Write $u_l=(P_l+Q_l-J_l)/\lambda_l$.
+For independent standard Gaussian matrices $G''$ the shift
+estimate gives some $a_*>0$ such that for $0<t\le1$,
+\begin{equation}\label{eq:shift}
+ \E\|u(G,C_0)\|_{\HS}^2+
+ t^{-2}\E\|u(G+tG'',C_0)-u(G,C_0)\|_{\HS}^2
+                                       \le m D^2 d^{-a_*}.
+\end{equation}
+Indeed the Gaussian shift proposition in~\cite{deep}, with
+fixed variance factors as in~\cite{directions}, uses the first
+increment estimate $D d^{-k/2}=d^{-1/2+\delta}$, the first
+feature approximation from nonzero projections and bounded
+moments of the two smooth programs including their divided
+differences. The degree-$j$ kernel bound there for $j=k-1$
+now uses just the constant coefficient, as in the proof of
+Lemma~\ref{lem:sparse}. All mixed difference, paired kernel
+and response estimates in that proposition are unchanged.
+The requirement $j\ge1$ in the later entropy comparison of
+\cite{deep} entered in paying for the code and union over inputs.
+We replace both of those steps.
+
+Choose $\rho>0$ with $100\rho$ smaller than $c$ of
+Lemma~\ref{lem:sparse}, $2\delta-1+b,\delta,b,a_*$ and the
+power savings in the bottom sign approximation and
+\eqref{eq:upper}. Decrease it as required by the relative
+margin estimates. Take $0<\zeta<\rho$. Store the following.
+\begin{itemize}
+\item The bottom exception set $I$, the sign columns $s(u)$,
+all vectors in $C_0$ other than $W^1$, the time-two biases
+and readout, and the vectors defining $J_l(G,C_0)$.
+\item Only the rows in $I$ of the two first-weight matrices
+$W^1,W^2$.
+\item The upper prescribed signs $S_l^\circ(u)$ and initial
+active sets of the adaptive comparison in~\cite{directions},
+specified below.
+\end{itemize}
+Round all real arrays in Euclidean norm divided by $\sqrt m$
+after clipping to the ball of radius $\exp(d^{5\rho})$ using
+mesh $\exp(-d^{5\rho})$. Denote rounded quantities by hats,
+including $\widehat J_l$ rebuilt from rounded factors.
+The total entropy of the finite code $C$ in nats is
+\begin{equation}\label{eq:cost}
+ O\big((m+d\,\E|I|)d^{5\rho}\big)
+                                =O(m d^{1-b+5\rho}).
+\end{equation}
+First encode the set using $m$ bits. Conditional on that set,
+use volume comparison on the indicated balls in dimensions
+$m$ or $d|I|$. This works even if $I$ is selected after observing
+the entire training trajectory.
+
+Let $s_0=\exp(-d^{4\rho})$ and
+\[
+        Y=e^{-s_0}(G+u(G,C_0))+\sqrt{1-e^{-2s_0}}\,\Xi
+\]
+for fresh standard Gaussian matrices $\Xi$. The joint law of
+$Y,C$ and the side information has relative entropy at most
+$mD^2d^{-20\rho}$ from the law keeping the joint code and
+side information but replacing $Y$ by independent standard
+Gaussians. To see this use the entropy lemma of~\cite{deep}.
+For $\sqrt{s_0}\le t\le1$ predict the shift at $G+tG''$ with
+the rounded frozen state, using the stored signs instead of
+the bottom features at time one on rows outside $I$. Thus
+the predictor never needs a missing row of $W^1$.
+By Lemma~\ref{lem:sparse} the missing rows contribute an
+exponentially small error in joint training and row RMS, with
+exponent a constant times $d^c$. This is true pointwise in
+the original draw and unaffected by replacing $G$ by $G+tG''$
+in the upper network. On stored rows and other arrays the
+rounding errors have fixed moments exponentially small in
+$d^{5\rho}$ by the polynomial moment bounds, as in~\cite{deep}.
+
+For clarity the error propagates in joint training and row
+RMS. Forward actions use polynomial operator bounds in every
+fixed moment. For reverse actions a bounded RMS-small mask
+discrepancy times an exact incoming signal is bounded by
+H\"older using its fourth moment in this joint norm.
+The exact fields have joint fourth norms with all fixed moments
+bounded by polynomials by the quantitative recursion on the
+fixed two-step programs, uniformly over fixed training data
+as in the rounding estimate of~\cite{deep}. Explicitly the
+recursion also applies to any larger fixed even powers, and
+averaging over examples uses Jensen. This gives the same
+exponential estimate with reduced constants after the finitely
+many mask products. Each raw rank-one increment divided by
+$\sqrt m$ has Frobenius norm bounded by $D$ times the average
+product of the two row RMS norms times the residual magnitude.
+Thus the additional expected squared predictor error divided
+by $m$ is $O(\exp(-c' d^{5\rho}))$ for some $c'>0$. By
+\eqref{eq:shift} the prediction cost divided by $t^2$ is then
+$O(mD^2 d^{-a_*})$. The entropy lemma and \eqref{eq:cost}
+give the bound
+\[
+       O\big(mD^2 d^{-a_*}(1+d^{4\rho})+
+                                  m d^{1-b+9\rho}\big)
+                                     \le mD^2 d^{-20\rho}.
+\]

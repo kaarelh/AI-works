@@ -1,0 +1,398 @@
+\section{Resolution across the count levels}
+\label{sec:across}
+
+We have proved that learning requires the label to
+approach a count function. It remains to show the
+cutoff in~\eqref{eq:cutoff} and that the desired
+behavior persists when the labels are only close
+to symmetric. We use the count-kernel methods
+of~\cite{blocks}, checking the changes required by
+the absence of exact permutation symmetry.
+
+First, $\ip{Y}{\Gamma Y}=O(d^{-1/2})$ by balance
+and~\eqref{eq:gap}. Indeed subtract the constant
+$\Phi(1)$, use Lipschitz continuity and average the
+angle bound over independent inputs. Thus $\tau>1/2$
+is necessary by the test criterion in
+Section~\ref{sec:score}. Set $D_*=d^{\tau-1/2}\to\infty$
+in the remainder. Let $g(j)=\E_j Y$, a sequence
+bounded by one. By~\eqref{eq:symmetric},
+$\|Y-g(j(X))\|_2=o(1)$, so either label gives the same
+test~\eqref{eq:cutoff}.
+
+\subsection{The necessary resolution}
+
+Let $K_*(j,j')$ denote the average of $\Gamma(x,y)$
+for independent inputs with those counts, including
+independent unused bits. Let $\Delta_h$ be the count
+increment by the integer $h$. We claim that for
+bounded normalized counts and $1\le h\le\sqrt n$,
+\begin{equation}\label{eq:increment}
+     |\Delta_h^4 K_*(j,j')|
+                  \le C\frac{u h}{d}
+                           (1+|j-j'|/h)^{-3}.
+\end{equation}
+Here the difference acts in the first argument.
+We give details to verify uniformity of this estimate.
+
+Couple four increments in the first argument by
+choosing four disjoint uniform sets of $h$ negative
+bits to flip in the active block. Every combination
+of flips has the uniform law at its new count.
+Use the multilinear interpolation $f$ of the score
+vectors on this four-dimensional parameter cube,
+with second score $g_*=f_y$ fixed. Let
+$R_*=h+|j-j'|\le C\sqrt n$. Equations~\eqref{eq:B}
+and~\eqref{eq:exp} give
+\begin{align}
+ f &=dt_0 (a+a')+dt_1 u l(2j-n)+O_q(uh),\nonumber\\
+ g_* &=dt_0 (a+a')+dt_1 u l(2j'-n)+O_q(u),\nonumber\\
+ \|\partial_A f\|&=O_q(u h^t R_*^{1-t}),
+                               \qquad 1\le t=|A|\le4.
+                                                   \label{eq:interp}
+\end{align}
+We justify the last bound, including the suprema
+over the interpolation parameters. The affine terms
+have zero mixed differences above order one, and
+the first increments cost $O_q(uh)$ by the compact
+bounds on $Bx$. For the remainder we need individual
+flip differences of orders $2,3,4$ at prescribed
+positions in compact counts. These are
+$O_q(d^{(1-t)/2})$ at order $t$.
+
+To check this assertion take fixed degree $i\ge t$
+in $R$. At $i=2$, $W\chi_J$ is odd for $|J|=2$,
+and $M(W\chi_J)=O_q(d^{-1/2+\epsilon'})$ by the
+weighted estimate and~\eqref{eq:low}. Indeed truncate
+$W$ through a fixed high order as in the proof of
+\eqref{eq:R}. For $i\ge3$ use
+$M(W\chi_J)=O_q(d^{\epsilon'})$ by the same argument.
+After $t$ prescribed flip differences only sets
+containing those positions survive, at most
+$C_i d^{i-t}$ of them. Using the coefficient
+$d^{3/2}t_i M(W\chi_J)$, cube hypercontractivity
+gives a bound $O_q(d^{-1+\epsilon'})$ at $i=t=2$
+and $O_q(d^{(3-i-t)/2+\epsilon'})$ at $i\ge3$.
+The compact conditioning and fixing a bounded number
+of signs cost an arbitrarily small extra power by
+high moments. All terms thus meet the claimed bound
+for $2\le t\le4$. Truncate the Taylor expansion
+as for~\eqref{eq:R}. Telescoping within the chosen
+sets in uniformly random order now costs $h^t$,
+since intermediate inputs have uniform laws at
+their new counts given the distinguished positions
+and their signs. Multilinear partials are averages
+of these mixed differences. This proves~\eqref{eq:interp}.
+
+For clarity, let $A_0$ denote a common random upper
+bound with bounded moments of every fixed order
+on the normalized errors and derivatives in
+\eqref{eq:interp}, and the covariance bounds for
+$(a+a',l)$. These latter bounds hold outside
+negligible events by the mask estimates applied to
+$\sqrt d\,z,1$ and the bound on $a'$. At the vertices
+the angle is at most $C A_0^C uR_*/d$, by the common
+leading term and normalization. When
+$R_*\ge C A_0^C h$, the angle is acute throughout
+the interpolation and
+\[
+          \|f\|\ge d/(C A_0^C),\qquad
+          \|\bar f-\bar g_*\|\ge uR_* /(C A_0^C d).
+\]
+Indeed project $2dt_1u l(j-j')$ perpendicular to
+$a+a'$, obtaining norm at least $c u R_*/A_0$.
+Replacing the projection by the one perpendicular
+to $g_*$ costs at most $C A_0^C uR_*/\sqrt d$,
+and the remaining difference terms cost $O(A_0 u h)$.
+The stated condition absorbs both errors.
+
+For $m\ge1$ the order-$m$ derivative of the angle in
+$f$ thus costs at most $C_m A_0^{C_m}(u R_*)^{1-m}/d$
+by differentiation of $2\arcsin(\|\bar f-\bar g_*\|/2)$.
+In a mixed partial of order $t$ the chain rule over
+partitions and~\eqref{eq:interp} give at most
+$C_t A_0^{C_t}(u R_*/d)(h/R_*)^t$.
+Integrate on the corresponding face. If
+$R_*<C A_0^C h$ the direct vertex bound gives the
+same result with a larger power of $A_0$.
+Averaging over $Z$ therefore gives these estimates
+in every fixed moment for differences of $\Lambda$.
+Interpolate the resulting scalar vertex values and
+compose with $\Phi$, using bounded derivatives and
+H\"lder. At order four a partition with $m$ blocks
+costs in expectation at most
+$C(u R_*/d)^m(h/R_*)^4$. This proves~\eqref{eq:increment}
+since $u R_*/d=O(d^{-1/2})$ and exceptional probabilities
+are negligible.
+
+We spell out the implication of~\eqref{eq:increment}.
+It suffices to work along subsequences with
+$n\ge c D_*$ for fixed $c>0$, since the other
+possibility $n=o(D_*)$ gives the cutoff automatically.
+For fixed $K,B>0$ and integers $1\le h\le B\sqrt{n/D_*}$,
+take the test defined by
+\[
+     \E U f(X)=n^{-1/2}\sum_{|2j-n|\le K\sqrt n}
+                \sgn(\Delta_h^4 g(j))\Delta_h^4(\E_j f).
+\]
+Its maximum norm is bounded, by dividing the count
+coefficients by binomial probabilities of order
+$n^{-1/2}$. Apply this identity in the first kernel
+argument. Summing~\eqref{eq:increment} at fixed $j'$
+gives $\ip{U}{\Gamma U}\le C h^2/(\sqrt d\,n)
+=O(1/T)$. Thus $\E U Y\to0$, which says the sum
+of absolute fourth differences on these counts
+divided by $\sqrt n$ tends uniformly to zero.
+The analogous sum of squared first differences
+also tends to zero, including negative shifts.
+Indeed multiply $g$ by a smooth cutoff of the
+normalized count equal to one on a slightly larger
+compact interval. The error in fourth differences
+from moving the cutoff is $O(h/\sqrt n)=o(1)$
+uniformly, and the differences are bounded.
+For the resulting sequence $v$ on the lattice use
+$\|\Delta_h v\|_{\ell^2}\le\|v\|_{\ell^2}^{3/4}
+\|\Delta_h^4 v\|_{\ell^2}^{1/4}$ by Fourier
+transformation and H\"lder.
+
+Now independently flip the $n$ active bits with
+probability $1/D_*$. The count shift has unconditional
+second moment $n/D_*$ and its conditional mass at
+each integer given $j$ is at most $C\sqrt{D_*/n}$.
+This follows from the binomial maximum bound on
+the larger of the two binomials counting flips of
+opposite signs. The count $j$ has maximum mass
+$O(1/\sqrt n)$. Summing over shifts through
+$B\sqrt{n/D_*}$ in absolute value therefore gives
+vanishing expected squared change of $g$ on compact
+counts and this shift range. Outside it the probability
+is at most $K^{-2}+B^{-2}$. Let $K,B$ increase.
+By~\eqref{eq:symmetric} the same vanishing holds
+for the label, whose expected squared change equals
+\[
+           2\sum_A \left(1-(1-2/D_*)^{|A|}\right)\wh Y(A)^2
+\]
+by independence and orthogonality. This gives
+\eqref{eq:cutoff}.
+
+\subsection{Recovering the count profile without exact symmetry}
+
+We prove sufficiency of~\eqref{eq:symmetric} and
+\eqref{eq:cutoff} for both target classes.
+For $1\ll b_*\le n$ set $\rho=\sqrt{b_*/n}$.
+Use odd powers $m\in[d b_*,2d b_*]$ of the inner
+product of normalized score vectors. In the
+identity $1-2\angle/\pi=(2/\pi)\arcsin(\ip{\bar f_x}
+{\bar f_y})$ their coefficients are positive of order
+$m^{-3/2}$ by the binomial series. The comparison
+score $f_x^0$ from~\eqref{eq:exp} corresponds to
+the one-block label $z$. We first recall the
+convolution estimate from Lemma~\ref{lem:proxy}
+below, then check transfer to the actual score.
+
+\begin{lemma}\label{lem:proxy}
+There is a permutation-invariant restriction $E_0$ of the
+mask $Z$ of probability bounded below with the following
+property. Average
+$\ip{\bar f_x^0}{\bar f_y^0}^{m}$ on $E_0$ and these
+odd powers, with weights proportional to their
+arcsine coefficients. The result $A^0(x,y)$ satisfies
+\[
+    \E_{y\mid j'} A^0(x,y)=G_d(\rho(j(x)-j'))+o(1)
+\]
+uniformly at bounded normalized counts and bounded
+$\rho|j(x)-j'|$. Here $G_d$ is a probability mixture
+of $c_1\exp(-c_2 t^2)$ with both positive parameters
+bounded above and below by constants.
+\end{lemma}
+\begin{proof}
+This is the one-block local convolution lemma in
+Section~4 of~\cite{blocks}. We specify how it
+applies to the linear profile $z$, which has bounded
+second norm instead of bounded maximum. Put
+$B_0=B(I-ee^\top)/u$ and $l_0=l+Be/\sqrt d$.
+Then $B_0$ has zero active column sum and the
+comparison score reads
+\[
+       dt_0a+dt_1(\sqrt d\,l_0 z(x)+u B_0 x)+R^0(x).
+\]
+The difference $l_0-l$ is $O_q(d^{-1})$
+by~\eqref{eq:B}. Use the invariant event where
+$[a\ l_0]$ has singular values bounded above and below
+by fixed positive constants, $\|B_0\|_{\HS}$ is
+bounded, and the maximum column norm of $B_0$ is
+at most $n^{-1/4}$. Also require the singular values
+of $[a\ l]$ to have the same type of bounds.
+The mask estimates and high moments give this event
+positive probability uniformly. It is invariant
+under active permutations and flips of unused bits.
+Thus the left side depends on $x$ only through its
+count and we may average $x$ at that count as well.
+
+Here is the argument for this form. At nearby counts
+the scaled difference of unit vectors
+$\sqrt m(\bar f_x^0-\bar f_y^0)$ equals
+\[
+   \lambda\rho P_a\big(2l_0(j-j')+B_0(x-y)\big)+o(1)
+      \quad\text{in probability},\qquad
+   \lambda=\sqrt{m/(d b_*)}\, dt_1/(t_0\|a\|),
+\]
+where $P_a$ projects perpendicular to $a$. Expand
+normalization at $dt_0a$, using the $O_q(\sqrt d)$
+distances from this vector, $O_q(u/\rho)$ difference
+and the vanishing remainders in~\eqref{eq:R}.
+Thus the power can be replaced in expectation by the
+exponential of minus half the squared norm displayed.
+The two inputs in the $B_0$ term can be replaced
+by independent standard normal vectors. First couple
+from unconditioned signs by flipping $O(\sqrt n)$
+signs in expectation to reach the prescribed count.
+The expected squared change in $B_0 x$ is
+$O(n^{-1/2})$ by sampling without replacement and
+the zero active sum. Next replace each independent
+sign by a normal, at total cost bounded by a constant
+times the sum of cubed column norms, which vanishes.
+This uses matched first two moments and bounded
+third derivative of the exponential of minus half
+a squared norm. Integrating the Gaussian gives a
+one-dimensional Gaussian in $\rho(j-j')$. Its
+amplitude is bounded below since the added covariance
+has bounded trace. Its exponent coefficient is
+bounded above and below since $\|P_a l_0\|$ and
+$\lambda$ are, and the added covariance has bounded
+operator norm. Average these Gaussians to conclude.
+\end{proof}
+
+Take $E\subseteq E_0$ by further requiring
+$\|a'\|\le d^{-1/2}$, losing negligible probability.
+Average the same powers with the actual scores given
+$E$ to obtain $A(x,y)$. Then in positive semidefinite
+order
+\[
+                  \Gamma\succeq c(d b_*)^{-1/2} A
+\]
+by the arcsine series and the positive linear
+coefficient of $\Phi$. For compact counts and bounded
+$\rho |j-j'|$, we have uniformly
+\begin{equation}\label{eq:actual}
+     \big\|\E_{y\mid j'} A(x,y)
+                   -G_d(\rho(j-j'))\big\|_{L^2(x\mid j)}
+                              =o(1).
+\end{equation}
+Indeed replacing $E_0$ by $E$ in the comparison costs
+$o(1)$ by bounded powers. The new score differs
+from the comparison by the common term $dt_0a'$
+and a remainder of vanishing second norm under both
+count conditions by~\eqref{eq:R}. The normalization
+argument in Lemma~\ref{lem:proxy} therefore gives
+the identical scaled-difference formula up to $o(1)$
+in probability. The common term cancels from the
+numerator and has norm $O(\sqrt d)$ on $E$, within
+the same expansion range. The powers differ by $o(1)$
+in probability and are bounded. Use Jensen to obtain
+\eqref{eq:actual}. This step needs no permutation
+invariance of $E$ or of the actual score.
+
+For every fixed $p>0$ there is also a bound
+\begin{equation}\label{eq:tailA}
+   |\E_{y\mid j'} A(x,y)|
+        \le C_p H_p(x)(1+\rho|j(x)-j'|)^{-p}
+\end{equation}
+for $j'$ in compact normalized ranges. The factor
+$H_p$ has bounded second norm under uniform inputs
+and at compact normalized counts. To see this,
+the leading vectors $g_j=dt_0(a+a')+dt_1\sqrt d\,l z_j$
+with $z_j=(2j-n)/\sqrt n$ have norm comparable to
+$d$ at all counts and sine of the angle at least
+$c u|j-j'|/d$. Use the uniformly conditioned map
+from $(1,z_j/\sqrt d)$ to $g_j/d$ on $E$.
+The perturbations have norms $u H(x)$ and $u H(y)$
+with all fixed moments of $H$ bounded at compact
+counts and under the uniform law, by~\eqref{eq:exp}
+and~\eqref{eq:R}. When $|j-j'|$ exceeds a large
+constant times $H(x)+H(y)$, the sine retains half
+the lower bound, so the absolute power is at most
+$\exp(-c\rho^2 |j-j'|^2)$. Otherwise bound it by
+one. Together the two bounds are at most
+$C_p(1+H(x))^p(1+H(y))^p(1+\rho|j-j'|)^{-p}$.
+Average by Cauchy--Schwarz to obtain~\eqref{eq:tailA}
+with $H_p(x)=(\E_{Z\mid E}(1+H(x))^{2p})^{1/2}$.
+
+\paragraph{Implementing the convolution.}
+For a bounded sequence $v$ supported at compact
+counts, use the function
+\[
+        U(x)=\rho\sum_{j'} v(j')\E_{y\mid j'} A(x,y).
+\]
+By~\eqref{eq:actual} and~\eqref{eq:tailA}, its
+RMS difference from $(k_d*v)(j(x))$ tends to zero,
+where $k_d(i)=\rho G_d(\rho i)$ and $*$ denotes
+lattice convolution. Indeed first restrict to compact
+counts and $\rho|j-j'|\le B$, with $O_B(1/\rho)$
+terms. Outside the latter range the tail is uniformly
+small in RMS for large $B$. For counts outside a
+slightly enlarged compact set the scaled distance
+to the support is at least $c\sqrt{b_*}$, so
+\eqref{eq:tailA} and the unconditional moment of
+$H_p$ suffice. The squared kernel norm in $\Hh_A$
+is bounded by the double sum of the absolute
+count-averaged kernel times $C\rho^2$, hence by
+$C\rho^2\sqrt n/\rho=C\sqrt{b_*}$ using
+\eqref{eq:tailA}. Thus the squared $\Hh_\Gamma$
+norm cost is $O(\sqrt d\,b_*)$.
+
+We record how this proves sufficiency, as in
+Section~5 of~\cite{blocks}. If $n=o(D_*)$, take
+$b_*=n$, so $\rho=1$. The Fourier series of $k_d$
+on the circle has a uniform positive lower bound
+by periodization of the Gaussian Fourier transforms,
+whose central terms alone have such a bound.
+Its derivatives are uniformly bounded by Gaussian
+decay, so the reciprocal has Fourier coefficients
+bounded by $C/(1+i^2)$ by two integrations by parts.
+Convolve a truncation of $g$ to a compact range with
+this inverse sequence and truncate the result to
+a slightly larger compact range to get $v$.
+The latter truncation costs $o(1)$ uniformly by
+the summable inverse tails. We have recovered the
+truncated $g$ with squared kernel norm $O(\sqrt d n)
+=o(T)$ to vanishing RMS error.
+
+If $n\ge cD_*$, project $g(j(X))$ to a degree
+$m_d=o(D_*)$ giving vanishing RMS error, possible
+by~\eqref{eq:cutoff}. Clip this count function
+to $[-1,1]$ and taper it to zero on the outside
+of a compact range using a Lipschitz function of
+the normalized count. Call the result $v_0$.
+Its sum of squared lattice jumps is
+$O((1+m_d)/\sqrt n)$. Indeed before clipping the
+sum of expected squared changes over individual
+flips is at most $4m_d$ by Parseval. Each compact
+count has mass at least $c'/\sqrt n$ and at least
+$n/3$ possible upward flips, clipping can only
+decrease jumps, and the taper adds jumps at most
+$C/\sqrt n$ over $O(\sqrt n)$ positions. Choose
+$1+m_d=o(b_*)$ and $b_*=o(D_*)$. The mass of $k_d$
+is bounded above and below by positive constants.
+Take $v$ equal to $v_0$ divided by that mass.
+The normalized convolution has second moment of
+its shift $O(n/b_*)$. Telescoping jumps and using
+the maximum count probability $O(1/\sqrt n)$ give
+squared error from $v_0$ at most $C(1+m_d)/b_*=o(1)$.
+The squared kernel norm is again $o(T)$.
+In both cases the original truncation error can be
+made arbitrarily small by enlarging the compact range.
+Every subsequence admits a further one covered by a
+case. This finishes the proof of
+Theorem~\ref{thm:transitive}.
+
+Finally agreement with majority implies
+\eqref{eq:symmetric} and gives~\eqref{eq:cutoff}
+at every $\tau>1/2$. Indeed ordinary majority
+is approximable at every fixed tolerance by a polynomial
+of fixed degree in $z$, by polynomial density for
+the limiting Gaussian, the central limit theorem and
+moment convergence. All sufficiency arguments above
+used only~\eqref{eq:low} and the score estimates,
+which hold under the monotone hypotheses.
+This proves Theorem~\ref{thm:majority}.

@@ -1,0 +1,86 @@
+\section{How the gains separate the relevant assignments}
+
+Assume $k\ge2$ and put $j=k-1$. For convenience write
+$\alpha_i=a_i^{\rm in}$ and $w=\max(2,\log\log\log d)$,
+including in the fixed-$\tau$ case. The projection appearing
+in the leading first update is
+\begin{equation}\label{eq:p}
+ p(x)_A=\sum_{i\in J\setminus A}
+       \alpha_i^2\widehat f(A\cup\{i\})x_i,\qquad
+                 A\subseteq J,\quad |A|=j .
+\end{equation}
+There are two factors of $\alpha_i$ since we differentiate the
+bottom weights on a rescaled example and evaluate those weights
+on a rescaled input. Write $\Cset=\{-1,1\}^{J}$.
+For $v\in\Cset$ use $p(v)$ for the resulting vector.
+
+\begin{lemma}\label{lem:gaps}
+With probability tending to one over the gains, every $\|p(v)\|_2$
+is at least $w^{-3}$, and the sine of the angle between
+$p(v),p(u)$ is at least $c w^{-3}$ whenever $v\ne\pm u$, for a
+fixed $c>0$.
+\end{lemma}
+
+\begin{proof}
+Write $p(v)=\sum_{i\in J}\alpha_i^2 v_i L_i$, where the columns
+$L_i$ are nonzero by definition of $J$. They have rank at least
+$k$, by deleting one index at a time from any nonzero degree-$k$
+term and using the corresponding $k$ columns.
+For $v\ne\pm u$ split $J$ according to whether the two assignments
+agree. Both parts are nonempty. Some pair of columns across the
+split is linearly independent, since otherwise all columns would
+be parallel. Thus
+\[
+ p(v)\wedge p(u)=\sum_{i<i'}\alpha_i^2\alpha_{i'}^2
+         (v_i u_{i'}-v_{i'}u_i)\,L_i\wedge L_{i'}
+\]
+is a nonzero polynomial in the squared gains. The wedge denotes
+the list of two-by-two minors, whose Euclidean norm is the area
+of the parallelogram.
+
+For $\tau=w$, substitute $\alpha_i^2=1+U_i^{\rm in}/w$. The
+polynomials for $p(v)$ and the wedge have degree at most two
+in $1/w$, and the highest degree terms have a nonzero polynomial
+coordinate in the random $U_i^{\rm in}$. These are nonzero
+almost surely. Holding these finitely many independent variables
+fixed as $d$ increases, the norms are therefore eventually at
+least $w^{-3}$ almost surely, even if lower degree terms cancel.
+For fixed $\tau$ apply the zero set property directly since each
+polynomial is nonzero almost surely. A finite union and the
+constant upper bound on all norms prove the lemma.
+\end{proof}
+
+We work on this good event henceforth and condition on the gains.
+The class of an input is $v=x_J$ and $p(-v)=-p(v)$.
+Write $M_v=\E f(X)\one_{\{X_J=v\}}=2^{-|J|}g(v)$.
+Their sum is zero and at least two of them are nonzero by any
+nonzero degree-$k$ coefficient.
+
+The remainder of the proof adapts the first projection argument
+of~\cite{projection}. Two points require care. The input law in the
+first layer is anisotropic. Also the directions to distinguish may
+approach one another as $d$ grows. We track the losses explicitly
+in $w$.
+
+Throughout a small error means $O(d^{-\lambda})$ for some fixed
+$\lambda>0$. A negligible error can be made smaller than any
+requested fixed inverse power by increasing the polynomial
+thresholds on $m,n$. All bounds hold on events of probability
+tending to one. Only finitely many thresholds are needed.
+For vectors set $\ip uv=u^\top v/m$, $\nr u=\sqrt{\ip uu}$.
+Use Frobenius norm divided by $\sqrt m$ for first-layer weights,
+Frobenius norm itself for $V$ changes, and add squared norms
+for pairs with biases. Equivalently an upper pair $[B,c]$ has
+norm the RMS over rows of the scaled lengths
+$(m\|B_{i,:}\|_2^2+c_i^2)^{1/2}$. Use time superscripts and set
+\[
+     A=a/L,\quad r_x=f(x)-F(x),\quad q(x)=a\,\phi'(z(x)),
+     \quad e(x)=\phi'(W\widetilde x+b)\,V^\top q(x),
+\]
+with vector products entrywise. The updates are
+\begin{equation}\label{eq:gd}
+  \Delta A=\eta\E_n r_x H,\quad
+  \Delta[V,c]=D\E_n r_x q[h^\top/m,1],\quad
+  \Delta[W,b]=D\E_n r_x e[\widetilde x^\top,1],
+\end{equation}
+where $\E_n$ denotes the empirical average.

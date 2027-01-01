@@ -1,0 +1,141 @@
+\section{Why a full gate is necessary}\label{sec:average}
+
+We finish Proposition~\ref{prop:sign}. Given the Gaussian
+variables, $L=\sum_i W_i x_i$ is a linear form. The material
+point is that the low-frequency test $s_T$ lets us exploit
+the parity constraints even for products of several nonlinear
+terms in $Q$.
+
+\begin{lemma}\label{lem:parity}
+For every integer $0\le l\le H$,
+\[
+ \left\|\Pi\!\left(Q^l s_T^{(l)}(L)\right)\right\|_2
+            =O(\delta r^{-0.4}).
+\]
+Here $l=0$ means the function $s_T(L)$ itself.
+\end{lemma}
+
+\begin{proof}
+Fix gate products $B_g\in\{-1,1\}$, and expand $Q^l$ using
+ordered sets $S_1,\ldots,S_l$ in \eqref{eq:LQ}. Each size
+$s_i=|S_i|$ is odd, between three and $k-2$. For each set
+choose one gate of maximum overlap, using a fixed tie convention.
+Write $D=S_1\triangle\cdots\triangle S_l$ and call a gate
+touched if it meets any $S_i$. On a touched gate $g$ define
+\[
+ n_g=\sum_i |S_i\cap g|,\qquad a_g=|D\cap g|,\qquad
+ q_g^*=\sum_{i:\ g\text{ chosen for }S_i}|S_i\cap g|.
+\]
+We have $q_g^*,a_g\le n_g$. By \eqref{eq:sizeQ} and H\"older,
+the product of the coefficients has $L^h$ norm bounded by
+a constant times
+\begin{equation}\label{eq:price}
+ r^{\sum_g(-3 n_g/2+q_g^*)}.
+\end{equation}
+
+\paragraph{Complements and finite differences.}
+For the conditional expectation of $x_D s_T^{(l)}(L)$
+replace each touched gate by independent uniform bits weighted
+by $1+B_g x_g$. Expanding those factors gives a sum over
+choices of touched gates to complement in $D$. Thus $a_g$
+bits remain on an uncomplemented gate and $k-a_g$ remain
+on a complemented gate. Denote these numbers by $d_g$.
+If at least one gate is complemented, retain the other
+untouched gates with their prescribed product law.
+If no gate is complemented, telescope from the prescribed
+law of all untouched gates to their unconstrained uniform law,
+one gate at a time. Each difference uses the extra factor
+$B_g x_g$ on a single previously untouched gate, so $d_g=k$
+there. The fully unconstrained term is zero. Indeed $|D|$
+has the parity of $l$ and $s_T^{(l)}$ has parity $l+1$,
+so the integrand is odd under global input negation.
+
+In every surviving term the remaining monomial uses
+$d_*=\sum_g d_g$ independent uniform bits on gates that
+were made unconstrained. Write $D'$ for their index set.
+Averaging one such bit with its sign gives a symmetric
+difference quotient times $W_i$. Iterating bounds the
+absolute conditional expectation by
+\[
+ \|s_T^{(l+d_*)}\|_\infty \prod_{i\in D'}|W_i|.
+\]
+This follows by writing each difference as an integral of
+a derivative, holding other bits fixed. The same bound covers
+$d_*=0$. By \eqref{eq:sizeQ} and H\"older the corresponding
+moment cost is $O_h(T^{l+d_*}r^{-d_*/2})$. Independence of
+the Gaussian coefficients is not needed.
+
+\paragraph{Counting gates.}
+There are boundedly many combinatorial patterns of overlaps
+and complements since $l,k$ are fixed. For each pattern allow
+a factor $r$ per touched gate and also for the optional new
+gate from telescoping. Combining the last bound with
+\eqref{eq:price}, the exponent of $r$ contributed by a
+touched gate is
+\[
+       1-3n_g/2+q_g^*-d_g/2.
+\]
+On an uncomplemented gate this is at most zero, since
+$n_g+a_g\ge2$. On a complemented gate it is at most
+$1-k/2$, since $d_g=k-a_g$ and $a_g,q_g^*\le n_g$.
+A new gate in the telescoping sum also costs $r^{1-k/2}$.
+Thus every surviving term, after counting its choices, costs
+at most $C T^{l+d_*} r^{1-k/2}$. This argument also covers
+$l=0$, when only the telescoping terms can occur.
+There are at most $l(k-2)+1$ gates counted, so
+$l+d_*\le 2 k^3$. By the choice of $\epsilon$ the frequency
+factor is at most $r^{0.002}$. Since $1-k/2=-H-1/2$,
+summing the bounds gives the lemma, uniformly in the
+prescribed products.
+\end{proof}
+
+\begin{lemma}\label{lem:slope}
+For every fixed finite $h$,
+\[
+     \Pi s_T'(L)=\sqrt{2/\pi}/\sigma_Z+O_{L^h}(r^{-1/5}).
+\]
+\end{lemma}
+
+\begin{proof}
+For fixed Gaussian variables and prescribed gate products,
+$L$ is a sum of independent gate terms $Y_g=\sum_{i\in g}W_i x_i$.
+Each has mean and third moment zero, and variance
+$v_g^2=\sum_{i\in g}W_i^2$, since any proper subset of each
+gate consists of independent bits and $k\ge5$.
+Taylor expansion through order three compares each
+characteristic factor to that of a normal of variance $v_g^2$
+with error at most $C_k t^4 v_g^4$ at frequency $t$.
+Telescope the product, whose factors have modulus at most
+one. By \eqref{eq:sizeQ}, $\sum_g v_g^4=O_{L^h}(1/r)$.
+Replacing $\sum_g v_g^2$ by $\sigma_Z^2$ in the resulting
+Gaussian costs $O_{L^h}(t^2r^{-1/4})$ by \eqref{eq:W}.
+Differentiate the integral for $s_T$, apply these bounds and
+integrate through $2T$. The cost is
+$O_h(T^5/r+T^3r^{-1/4})=O_h(r^{-1/5})$. Since
+$\inf_z\sigma_z>0$, extending the Gaussian integral over the
+positive axis without cutoff costs a negligible amount.
+Its value including the factor $2/\pi$ is $\sqrt{2/\pi}/\sigma_Z$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sign}]
+The probability estimate is in Lemma~\ref{lem:smooth}. For
+the conditional mean use that lemma to replace the sign by
+$s_T(\widetilde P)$. By \eqref{eq:score} and the Lipschitz
+bound this allows the approximation
+\[
+ s_T(\widetilde P)
+    =s_T(L+Q)+\delta q_0 a M_{k+1}U_* s_T'(L)
+           +O_{L^2}(\delta r^{-0.4}).
+\]
+Indeed the score remainder costs $O(T\delta r^{-1/2})$.
+Expanding in the deterministic shift and then removing $Q$
+in the derivative costs $O(T^2(\delta^2+\delta/r))$
+by \eqref{eq:sizeQ} and bounded moments of $U_*$.
+Taylor expansion of $s_T(L+Q)$ in $Q$ through order $H$
+costs $O((T/r)^{H+1})$ in RMS by \eqref{eq:sizeQ}.
+After projection, Lemma~\ref{lem:parity} bounds each retained
+term by $O(\delta r^{-0.4})$. The other term uses $\Pi U_*=U_*$
+and Lemma~\ref{lem:slope}. Its leading part is exactly
+$\delta h(Z)U$, and H\"older bounds the error by
+$O(\delta r^{-1/5})$. This proves the claim.
+\end{proof}

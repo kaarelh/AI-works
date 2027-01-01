@@ -1,0 +1,203 @@
+\section{Persistence of the first signs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $k\ge1$ choose $\max(0,1-2\delta)<b<1/2$ and use
+Lemma~\ref{lem:bottom}. For $k=0$ take $b=0$ and $I$ all rows,
+so no statement about the bottom features is needed.
+In both cases
+\[
+                      1-b<2\delta,\qquad
+                      \E|I|=O(m d^{-b}).
+\]
+Choose $\rho>0$ sufficiently small that $100\rho$ is below
+$1,\delta,2\delta-1+b$ and, when $k\ge1$, below $b$ and
+the exponent $c$ of Lemma~\ref{lem:bottom}. We take $\xi<\rho$
+and decrease it further at the end. The bottom and operator
+bounds can be taken for the larger preliminary deadline
+$d^{2\rho}/\eta_0$.
+
+\paragraph{The information bound.}
+We apply the Gaussian entropy lemma and the comparison with
+row tests by exceptional mass of~\cite{deep,linear}. This time
+we start after just one update. Use a finite code $C$ containing
+$I$, the prescribed signs, the initial active sets of upper
+rows specified below, the time-one biases and readout, and
+only the rows of $W^1$ in $I$. Also include the vectors in
+$J_l(G)$ for each $l$. Round real objects in Euclidean norm
+divided by $\sqrt m$ after clipping to the ball of radius
+$\exp(d^{5\rho})$ at mesh $\exp(-d^{5\rho})$. Hats denote
+rounded objects, with $\widehat J_l$ reconstructed from the
+rounded vectors. The cost in nats is
+\[
+                   O\big((m+d\,\E|I|)d^{5\rho}\big)
+                                =O(m d^{1-b+5\rho})
+\]
+by volume comparison conditional on $I$, encoding the set
+first with $m$ bits. All fixed moments of the rounded vectors'
+original normalized norms are polynomially bounded by the
+initial moment and operator estimates. Thus the errors
+including clipping are exponentially small in $d^{5\rho}$
+with high probability, also for
+$\|\widehat J_l-J_l\|_{\HS}/\sqrt m$.
+
+Put $s=\exp(-d^{4\rho})$ and
+\[
+       Y=e^{-s}(G+u(G))+\sqrt{1-e^{-2s}}\,\Xi
+\]
+with fresh standard Gaussian matrices $\Xi$. The joint law
+of $Y,C$ and the side information has relative entropy at
+most $m M^2 d^{-20\rho}$ from the law keeping the code and
+side information jointly fixed in distribution and substituting
+independent standard Gaussians for $Y$. Indeed predict the
+shift at noise level $t$ by $u(G+tR')$ from
+Proposition~\ref{prop:shift}. This needs only the noisy
+matrices and the side information. The Gaussian entropy lemma
+of~\cite{deep} and \eqref{eq:shift} give the bound
+\[
+       O\big(m M^2 d^{-1}(1+d^{4\rho})+
+                                       m d^{1-b+9\rho}\big)
+                                     \le m M^2 d^{-20\rho}.
+\]
+
+\paragraph{Revealing upper rows.}
+Start the comparison process at time one with raw matrices
+$\lambda_lY_l+\widehat J_l$, rounded biases and readout and
+the rounded bottom rows in $I$. On other bottom rows use
+their prescribed signs with zero masks. Inactive upper rows
+also use prescribed signs and zero masks until activated.
+Activate a row permanently if the contribution of
+$\lambda_lY_l/\sqrt m$ to its preactivation on the current
+comparison lower features exceeds $M d^{-4\rho}$ in magnitude
+on a set of either empirical or test measure greater than
+$\exp(-d^{6\rho})$. All other rows use ordinary gradient
+descent, with the permitted comparison corrections
+of~\cite{deep}. These corrections add scaled averages of
+$\lceil m d^{-10}\rceil$ signed preactivation gradients,
+including zero, omitting the permanently prescribed bottom
+coordinates. An inactive row named is revealed after that
+step and becomes active.
+
+The adaptive comparison argument of~\cite{linear} applies
+with $M$ as test scale. Before each scheduled test the
+lower features are determined without revealing the row.
+Consequently under the independent comparison law the
+conditional probability of a test activation is at most
+\[
+        4\exp(d^{6\rho}-M^2 d^{-8\rho}/(2\lambda_l^2))
+                           \le\exp(-c' M^2d^{-8\rho})
+\]
+by Gaussian tails and Markov on the two input masses.
+The logarithm of the number of correction multisets and
+first-revelation schedules for the entire trajectory is
+$O(Tm d^{-9}+mH\log(2T+4))$. Thus uniformly over corrections
+the chance of more than $m d^{-\rho}$ test activations is
+at most $\exp(-c''m M^2d^{-9\rho})$ under that comparison
+law. Relative entropy transfer gives probability $o(1)$
+under the true joint law. There are at most
+$T\lceil m d^{-10}\rceil$ additional forced revelations.
+
+\paragraph{The margin on inactive rows.}
+We specify the initial active rows and check margins in
+forward order. These sets are computed from the original
+arrays before the comparison. At each layer initially activate
+all rows where the scaled row length of
+\[
+       [(\widehat J_l-J_l)/\sqrt m,\ \widehat b_l^1-M B_l]
+\]
+exceeds $M d^{-10\rho}$. Here the length uses Euclidean norm
+after multiplying the matrix entries by $\sqrt m$ while
+leaving the bias unchanged. This fraction is power-small
+by the rounding bounds, \eqref{eq:bias}, the initial bias
+moments and Markov.
+
+For a comparison lower column $h$ the leading preactivation
+divided by $M$ is
+\begin{align}
+ B_l\big(1+\ip{H_{l-1,\emptyset}}h\big)
+   +\sum_{|S|=k}\widehat f(S)
+      \sum_{\emptyset\ne B\subseteq S}
+               Q_{l,S\setminus B}\,\ip{H_{l-1,B}}h .
+                                                    \label{eq:lead}
+\end{align}
+The scalar multiplying $B_l$ is at least $c_*$ by
+Lemma~\ref{lem:signs} and $\nr h\le1$. At $k=0$ the second
+term is empty, so this holds even for arbitrary changes of
+the lower layer.
+
+At $k\ge1$ the second term has power-small inner products
+uniformly in inputs and time. For $l=2$ this follows from
+Lemma~\ref{lem:signs} and $\nr{h-S_1(x)}\le2d^{-b/4}$, since
+$|I|/m\le d^{-b/2}$ with probability tending to one by Markov.
+For $l>2$ use the same lemma and that $h$ agrees with the
+preceding prescribed sign except on a power-small fraction
+of active rows by induction. In both cases the coefficient
+columns have bounded RMS. If these inner products are at most
+$O(d^{-a_l})$, choose $\epsilon_l>0$ smaller than
+$\rho,a_l/4$ and sufficiently small for the lower-tail
+estimate of Lemma~\ref{lem:signs}. At $k=0$ omit the
+restriction from $a_l$. Initially activate also any rows with
+$|B_{l,i}|<d^{-\epsilon_l}$ or any coefficient
+$|Q_{l,S\setminus B,i}|>d^{\epsilon_l}$ in the second term.
+These fractions are power-small by the same lemma. Including
+all new revelations preserves a power-small active fraction
+and yields the next fixed exponent $a_{l+1}$. This finite
+choice of exponents uses only prior layer bounds.
+
+Thus outside the test exceptions an inactive row of the
+comparison would have its prescribed sign and preactivation
+magnitude at least $M d^{-3\rho}$, with the allowances
+$M d^{-10\rho}, M d^{-4\rho}$ already included. The
+ordinary incoming parameters of such a row have stayed at
+their initial comparison values since the mask is zero and
+any named row is revealed. The discrepancy between ordinary
+and prescribed features and masks is therefore exponentially
+small in joint row and input RMS on both input laws.
+
+\paragraph{Coupling and loss.}
+We can now invoke the one-step coupling of~\cite{deep,linear}.
+We spell out the matching of scales. At time one the tracked
+state distance from the true trajectory is at most
+$\exp(-d^{4\rho}/4)$ with high probability. Use operator norm
+on $V_l$ and normalized Euclidean norm on the other stored
+blocks, so this follows from $U_l^1=\lambda_l(G_l+u_l)+J_l$,
+rounding and Gaussian operator bounds. The true and nearby
+state norms, residuals, incoming RMS and individual
+preactivation-gradient norms are polynomially bounded through
+$T$ by \eqref{eq:gd}. The induction of~\cite{linear} keeps
+the tracked distance at most
+$\exp(-d^{3\rho})d^{(3K+10)(t-1)}$ at step $t$ for a fixed
+large $K$. Its forward comparison uses precisely the joint
+feature and mask discrepancies from inactive margins, including
+the omitted bottom rows controlled by Lemma~\ref{lem:bottom}
+if any. The reverse comparison bounds the total absolute
+source terms of the mask discrepancies by Cauchy--Schwarz
+over rows and examples and uses sampled gradient corrections.
+There the actual multiplier is $D$, still a fixed polynomial
+absorbed into $d^K$. Only the Gaussian test and the margin
+use the smaller $M$. The proposed distance stays exponentially
+small since $T\log d=o(d^{3\rho})$. This verifies all
+hypotheses of the coupling with time indices shifted by one.
+
+It follows that each actual upper feature differs from its
+fixed sign in joint RMS on both input laws by $O(d^{-\gamma})$
+for some $\gamma>0$, uniformly from time one through $T$.
+Indeed only the power-small active fractions and the
+exponentially small coupling errors contribute. Take $\xi$
+smaller if needed so $3\xi<\gamma$. As
+$\nr{A^t}\le\nr{A^0}+t\eta=O(1+d^\xi)$, the prediction is
+within $o(1)$ of $c_t=\ip{A^t}{S_H}$ in RMS on both input
+laws. The initial score vanishes in the limit by the same
+initial readout bound and $L\to\infty$.
+From time one on, taking the inner product in \eqref{eq:gd}
+with $S_H$ gives
+\[
+       c_{t+1}=c_t+\eta\big(\E f-c_t+O(d^{\xi-\gamma})\big)
+\]
+using $\nr{S_H}=1$, Cauchy--Schwarz and the negligible sampling
+error of the label mean. At time one $c_1=O(1)$. Thus the
+late scores converge to the mean uniformly in the stated
+window. Every constant has squared loss at least
+$\operatorname{Var}(f)$. Equivalently project the actual score
+off constants and use that the projected norm tends to zero.
+This proves both conclusions.
+\end{proof}

@@ -1,0 +1,125 @@
+\section{Quantitative comparison on the reference}
+\label{sec:finite}
+
+We show that the score and the training field on
+\eqref{eq:secondpath} are captured by~\eqref{eq:ode}.
+The constants in the precision bounds are intentionally
+loose.
+
+\begin{lemma}\label{lem:finite}
+With probability tending to one, uniformly on
+$s_0\le s\le S$,
+\begin{align}
+       \|\alpha G_\circ-\widehat F(Z)\|_{\rms}
+                                      &\le R^{-1/12},\nonumber\\
+       \|J_\circ^*(f-\alpha G_\circ)-
+                     \Theta_\circ'(s)/R\|&\le R^{-1/12}.
+                                                     \label{eq:field}
+\end{align}
+\end{lemma}
+\begin{proof}
+We track powers to allow the time interval to grow.
+Quantities bounded by $L^C$ for any fixed $C$ and by
+any fixed power of $\log d$ are $R^{o(1)}$.
+In all estimates below, moments of the scalar arrays
+up to every required fixed order are of this size by
+Lemma~\ref{lem:bounds}. We may also use
+\[
+ \left(\mean{(1+|g_i|)^l\ind_{\{|g_i|>K\}}}\right)^{1/2}
+ +\left(\mean{(1+|\sqrt m c_i|)^l
+             \ind_{\{|\sqrt m c_i|>K\}}}\right)^{1/2}
+                                           \le d^{-40}
+\]
+for any fixed finite list of $l$, with
+$K=C_1\sqrt{\log d}$ for large enough $C_1$.
+Use normalized Gaussian coordinates and Markov, which
+allows arbitrarily large width. In particular, truncating
+large scaled coordinates in sums of bounded terms or
+projected mask errors costs a negligible amount.
+When using this for $A_i,Y_i$ we truncate the underlying
+$g_i$ and apply~\eqref{eq:latebound} and~\eqref{eq:envelope}.
+
+Superscripts of zero still denote initial features.
+By the fourth moment estimates on $c$ and~\eqref{eq:base},
+Taylor expansion gives
+\[
+       U_{2\circ}=U_2^0+R p u D_2^0 c+
+                                O_{\rms}(R^{-2+o(1)}).
+\]
+Consequently the normalized third preactivation differs
+from
+\[
+       Z_3^0/\sqrt m+\mu_2 p Z\,Y/\sqrt m
+\]
+by $O_{\rms}(R^{-1/8+o(1)})$.
+In detail the $V_0$ contribution on the change in $U_2$
+and the learned matrix on $U_2^0$ cost $O(R^{-1+o(1)})$
+by~\eqref{eq:base}. The next term uses $R^2 u=Z+
+O_{\rms}(R^{-4})$ and $c^\top D_2^0 c=\mu_2+
+O_{\rms}(R^{-1/4})$ by~\eqref{eq:center}. Interpolate
+the bounded mask error to a fourth moment before
+multiplying by $Z$. This proves the estimate.
+The same error order holds for the third activation
+after normalization and the derivative mask applied
+to $A/\sqrt m$ by truncating as above. For the lower
+mask $(D_{2\circ}-D_2^0)c$ the error is
+$O_{\rms}(R^{-1+o(1)})$ by the scaled fourth moments.
+
+Use~\eqref{eq:shiftkernel} for the third activations
+and masks with $t_i=\mu_2 Y_i p$ after truncation.
+The scalar mean in the activation is $\Psi(Y_i p Z)$
+and in the derivative it is $\Psi'(Y_i p Z)/\mu_2$.
+Pairing with $A/\sqrt m$ proves the score estimate with
+error $O(R^{-1/8+o(1)})$. Since $\|J_\circ\|_{\op}$
+is $R^{o(1)}$ by~\eqref{eq:base}, it suffices in the
+field to use $r=f-\widehat F(Z)$ of sup norm $R^{o(1)}$.
+The constants in the preceding estimates are uniform
+in the coordinates in the stated ranges.
+
+For the readout block~\eqref{eq:shiftkernel} in its
+dual form gives $(A_i'/\sqrt m)_i$ up to
+$O(R^{-1/8+o(1)})$. The empirical averages of the shifted
+means agree with the population averages to negligible
+error by the indicator argument of~\eqref{eq:proj}.
+In the $V$ block the term with $U_2^0$ costs
+$O(R^{-1+o(1)})$ by testing on a unit matrix and using
+\eqref{eq:base}. The remaining leading term is
+\[
+       p\,\E_n r Z (D_{3\circ} A/\sqrt m)(D_2^0 c)^\top .
+\]
+Replacing $D_2^0 c$ by $\mu_2 c$ costs $O(R^{-1/4+o(1)})$
+by testing on a unit matrix and applying~\eqref{eq:center}
+and Cauchy--Schwarz. Replacing the third mask by the
+shifted mean uses the $O(R^{-1/8+o(1)})$ shift estimate,
+then~\eqref{eq:shiftkernel} in dual form with $rZ$ of
+bounded RMS up to $R^{o(1)}$, multiplying by truncated
+$A_i$. This gives $(Y'/\sqrt m)c^\top$ with the same
+error order.
+
+Finally the $W$ block with the frozen part $V_0$
+costs $O(R^{-1+o(1)})$ by~\eqref{eq:base}. The learned
+part is
+\[
+ R^2\,\E_n r\,
+         \big((Y/\sqrt m)^\top D_{3\circ} A/\sqrt m\big)
+                                      (D_{2\circ} c)U^\top .
+\]
+Replace $D_{2\circ}c$ by $D_2^0 c$ by the lower
+mask estimate and the factor $\lambda=R^{-2}$ from
+testing with $N U$. Its replacement by $\mu_2 c$
+now uses the second estimate of~\eqref{eq:center}.
+The scalar third mask product is approximated in RMS
+by the shifted mean using~\eqref{eq:shiftkernel} with
+test coefficients $Y_i A_i/\sqrt m$. Its error
+$O(R^{-1/8+o(1)})$ receives the same canceling factor
+$\lambda$ when tested against $N U$. Thus we obtain
+\[
+      R^2 c\,\E_n r\,\mean{Y_i A_i\Psi'(Y_i p Z)}\,U^\top
+                   =p' c v^\top+O(R^{-1/8+o(1)}),
+\]
+up to the previous errors. The equality uses~\eqref{eq:proj}
+for a function of $(f,Z)$, rescaled by $R^{o(1)}$.
+This is the key use of symmetry in the feedback step.
+All claimed bounds are uniform by construction and
+imply~\eqref{eq:field}.
+\end{proof}

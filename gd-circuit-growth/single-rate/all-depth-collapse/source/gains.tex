@@ -1,0 +1,175 @@
+\section{An exact test after a small change of input units}
+
+One can remove the assumptions on zero projections and signed
+mass by slightly changing the units used for the bits. Set
+$w=\max(2,\log\log\log d)$. Independently before initialization,
+draw independent uniform variables $U_i^{\rm in}$ on $[0,1]$
+and use
+\[
+     \widetilde x_i=\alpha_i x_i,\qquad
+               \alpha_i^2=1+U_i^{\rm in}/w
+\]
+on every example, for both training and test. This is the
+encoding of~\cite{gains}. The random gains are held fixed for
+the entire run. Put
+\[
+        J=\bigcup_{\substack{|S|=k\\\widehat f(S)\ne0}} S .
+\]
+
+\begin{theorem}\label{thm:gains}
+For every bounded Boolean junta whose first nonzero degree
+is even and at least two, at every fixed hidden depth $H\ge1$
+and sufficiently small fixed $\zeta>0$, with \eqref{eq:scale}
+and these input gains,
+\[
+   \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2=o(1)
+    \quad\Longleftrightarrow\quad
+        H=2\ \text{and every relevant input bit lies in }J.
+\]
+This holds with probability tending to one at all widths and
+sample sizes independently above polynomial thresholds.
+For $H\ge3$ the minimum is $1+o(1)$.
+\end{theorem}
+
+\begin{proof}
+By the direction-gap lemma of~\cite{gains}, with probability
+tending to one every $p_\alpha(x)$ has norm at least $w^{-3}$,
+and its direction distinguishes all assignments of $X_J$.
+For assignments other than equal or opposite ones, the sines of
+the angles are bounded below by $c w^{-3}$. Indeed for a pair
+of assignments the two-by-two minors are polynomials of degree
+at most two in $1/w$. Some minor is nonzero almost surely since
+the nonzero columns of the projection matrix span a space of
+dimension at least $k$, and some independent columns lie across
+the split into agreeing and differing coordinates. The same
+polynomial argument controls the nonzero lengths. Condition on
+such gains. The class masses $M_v$ of the new directions are
+not all zero, since a nonzero degree-$k$ coefficient on $J$
+survives conditioning on $X_J$. Proposition~\ref{prop:single}
+handles $H=1$ and the two-layer assertion is~\cite{gains}.
+
+For $H\ge3$ we detail the modifications to the proof. We use
+$w^{O(1)}$ to denote losses bounded by fixed powers of $w$.
+Any finite product of such losses is still $(\log d)^{o(1)}$.
+
+\paragraph{Initial calculations.}
+In the kernels use $t=\sum_i\alpha_i^2x_i y_i/d$ and diagonal
+$s_0=\sum_i\alpha_i^2/d$ instead of one in the input overlap.
+The kernels are smooth with bounded fixed derivatives by Gaussian
+interpolation, uniformly for $1\le s_0\le2$. The power coefficients
+at each fixed order have uniform positive lower bounds by continuity
+and the same Hermite argument. The powered overlap still dominates
+$c d^{-j}$ times the degree-$j$ character projection, since
+$\alpha_i\ge1$. Fixed-degree eigenvalue upper bounds used for the
+trace estimate on the initial gradient covariance follow by half
+differences of the smooth product kernel, with $\alpha_i\le2$.
+Likewise the Walsh bounds on the finite initial fields used for
+the first update hold with their original powers. For example
+their expected squared coefficient norms are negligible errors
+away from those for the scalar calculation by the quantitative
+recursion, applied to the squared column averages and the
+inner products in the rank-one norm formula. The scalar mixed
+difference estimates in \eqref{eq:diff} are unchanged since the
+first coordinate norm is at most $2/\sqrt d$.
+All sign-flip symmetries still hold. In the old span lemma of
+\cite{third} the independent list has weighted overlap
+$O(d^{-2/5})$ between distinct antipodal pairs by Hoeffding.
+For diagonal dominance there, use consecutive powers of $t/s_0$,
+which equal one on the diagonal and cancel at opposite points.
+The common Gaussian decomposition and conditional Hermite
+estimates then have uniform constants by compactness in $s_0$,
+including in the antipodal blocks. In particular the fourth
+moment bound on the old spans is unchanged.
+
+\paragraph{Signal and covariance gaps.}
+The calculation of the first weight gradient gives
+$p_\alpha$ in place of $p$, exactly as in
+Proposition~\ref{prop:single}. Its length bound costs at most
+$w^3$ in the first margin argument, preserving power savings.
+The normalized Gram of the first signs on line representatives
+has smallest eigenvalue at least $w^{-C}$ by the small-ball
+argument of~\cite{gains}. On a fixed positive fraction of
+well-conditioned Gaussian rows one can put two balls of radius
+$c w^{-3}$ on opposite sides of each hyperplane, with unchanged
+signs on the other lines. This gives the stated polynomial
+in $w$ bound and $1+K_{uv}\ge w^{-C}$ for $u\ne-v$.
+
+The independent Gaussian exposures of~\cite{third} retain
+covariance lower bounds $w^{-C_l}$ at every subsequent fixed
+layer. To verify that no exponential loss is required, suppose
+a conditional Gaussian row has bounded covariance above and
+lower bound $\lambda I$ before applying the activation. Take
+rows with bounded centers, of fixed positive fraction by their
+RMS bound. Test a linear combination on a coordinate with
+largest coefficient and condition on all other Gaussian
+coordinates. The remaining argument has conditional standard
+deviation at least $\sqrt\lambda$, and its conditional mean
+is in a fixed bounded interval with probability bounded away
+from zero by the variance bound. On this event tanh of the
+argument has variance at least $c\lambda$ and its derivative
+mask has variance at least $c\lambda^2$. For the mask, at every
+bounded point at least one of its first two derivatives is
+nonzero. Uniformly on compact intervals a Taylor expansion to
+second order therefore gives the bound for small standard
+deviations, using orthogonality of the first two centered
+Gaussian powers and a bounded cubic remainder in $L^2$.
+For larger deviations use compactness.
+
+At the second layer the two orientations on a line use opposite
+arguments up to their common bias $b$. Take rows with
+$1\le|b|\le2$ and bounded centers. Use the same argument on
+a line with largest coefficient pair. The matrix of first and
+second derivatives of $\phi(b+z),\phi(b-z)$ has determinant
+\[
+   -2\phi'(b+z)\phi'(b-z)
+                       \big(\tanh(b+z)+\tanh(b-z)\big),
+\]
+bounded away from zero on the compact intervals in use. Thus
+the same variance bound $c\lambda^2$ holds for every normalized
+combination on that line. Conditioning on the other lines
+and averaging gives a Gram lower bound. In the top mask step
+one can use rows with initial readout magnitude between one and
+two. In reverse Gaussian exposures a fixed positive fraction
+of rows have all masks bounded below by constants by bounded
+preactivation RMS, so the reverse covariance bounds also lose
+at most fixed powers of $w$. Projection off the previously exposed
+spans costs negligible errors as in~\cite{third}. The fourth norm
+bound for the enlarged spans can now cost $w^{O(1)}$, because
+one projects off the old span and uses an inverse square root
+of the new Gram lower bound. This is sufficient for all the
+power savings in the two-step comparison.
+
+\paragraph{Margins, entropy and propagation.}
+For the relative interior margin bound \eqref{eq:interior}
+the proof in~\cite{third} conditions on the fresh Gaussian
+row. Its one-dimensional density and the linear regression
+coefficients are bounded by $w^{O(1)}$ using the new covariance
+lower bound. Thus an interval threshold $w^{O(1)}b_d$ in place
+of $C_* b_d$ costs a fraction $w^{O(1)} b_d$ of rows. At the
+top the relative small-interval argument for $\log\phi'$ gives
+a fraction $w^{O(1)}\sqrt{b_d}$. The lower bound on $R_{l,i}$
+loses no polynomial power in $d$, since a nonzero coefficient
+has magnitude at least $w^{-C}$ and the preactivations have
+bounded RMS. The symmetry and smooth concentration proof for
+the overlaps is unchanged except for the discarded fractions.
+The overlap error is consequently $w^{O(1)} b_d$.
+
+In Sections~\ref{sec:shift}--\ref{sec:response} the weighted
+input just changes each first coordinate factor to
+$\alpha_i/\sqrt d$. The law is still invariant under coordinate
+sign flips, the lower bounds in \eqref{eq:lower} hold uniformly
+by the weighted powered kernels, and all upper moment estimates
+and coefficient counts hold with fixed constants. The lower
+length bound in the frozen first representation preserves the
+power rate as above. Thus the entropy lemma and
+Lemma~\ref{lem:adaptive} apply with the same choices up to
+reducing $\rho$. In the remaining argument take the successive
+relative thresholds to be sufficiently large fixed powers of
+$w$ times $b_d$ to cover the preceding overlap and deletion
+errors, a finite recursion at fixed $H$. The dictionary size
+is unchanged and the first-layer gradient atoms cost at most
+another factor two in norm. The resulting joint top RMS error
+is $w^{O(1)} b_d^{1/4}$, which still tends to zero after
+multiplication by $O(1+\eta T)$. This proves the test error
+claim for $H\ge3$ and completes the proof.
+\end{proof}

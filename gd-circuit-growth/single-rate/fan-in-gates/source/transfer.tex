@@ -1,0 +1,138 @@
+\section{From the population calculation to the training run}
+\label{sec:transfer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flow}]
+We use the finite-sample theorem of \cite[Theorem 1]{two}.
+We spell out the specialization. For the list $\mathcal S$ of
+$n$ examples, replace the average in \eqref{eq:v} by the sample
+average, using the same $w,\gamma$, and call the resulting
+vector $v_n$. Write $K_n$ for its sign kernel conditional on the
+sample. Let $G_n$ be a centered Gaussian field with covariance
+$K_n$ and let $\alpha$ be an independent standard normal. Put
+\begin{align}
+ A_n(x)&=\Emp f(y) K_n(x,y)\phi'(G_n(y)),&
+ \sigma_n(x)&=\phi\big(G_n(x)+m^{1/8}\alpha A_n(x)\big),
+                                                   \label{eq:emp}\\
+ g_n(x)&=\E[\alpha\sigma_n(x)\mid\mathcal S],&
+ L_n(x,y)&=\E[\sigma_n(x)\sigma_n(y)\mid\mathcal S].
+                                                   \label{eq:empker}
+\end{align}
+The cited theorem gives test RMS error at most $m^{-1/1000}$
+between $F_t$ and $R_{(t-2)\eta}$, where
+\[
+ R_0=g_n,\qquad
+       \partial_\tau R_\tau(x)=
+         \Emp L_n(x,y)(f(y)-R_\tau(y)).
+\]
+It also bounds the two initial scores by $m^{-1/1000}$.
+These estimates hold with probability tending to one throughout
+the window in the statement, since the networks have exactly
+the same initialization, parameterization and step, both biases
+are absent, and $r^{1/100}\le m^{1/10000}$. The factor $d/\mu$
+in the definition of $v_n$ does not change its signs.
+We now replace this random flow by \eqref{eq:flow}.
+
+\paragraph{Coupling without a matrix-size loss.}
+In the following estimates, $x$ can be an independent input
+or a specified training input. Expectations include the random
+list. Conditioning on the field in \eqref{eq:v}, variance of
+averaging gives
+\[
+     \E |(v_n-v)^\top x|^2
+            \le C(d^3/n+d^4/n^2).
+\]
+Indeed $\E (x^\top Y)^2=d$ for a fresh point, the field has
+bounded second moments and $D$ is bounded. If $x$ itself is
+one of the examples, remove its term first. Its contribution to
+the squared bound is at most $C d^4/n^2$. Given $w$ and the
+list, both forms are linear in the same Gaussian family. The
+chance of different signs is at most a constant times the
+conditional RMS of the difference divided by the standard
+deviation of $v^\top x$, by the Gaussian angle formula
+(the inequality also holds when the other form vanishes).
+Thus \eqref{eq:bottom-small} gives
+\[
+    \Pp\{\sgn(v_n^\top x)\ne\sgn(v^\top x)\}
+            \le C d^{-11/2}
+\]
+by Cauchy--Schwarz and $n\ge d^{14}$. This proves
+$\E|K_n(x,y)-K(x,y)|^2\le C d^{-11/2}$ for either kind of
+points by Jensen. It also gives a coupling with
+\begin{equation}\label{eq:Gcouple}
+       \E |G_n(x)-G(x)|^2\le C d^{-11/2}.
+\end{equation}
+In fact the two collections of signs are vectors in the same
+$L^2(w,\gamma)$, conditional on the sample. Apply a single
+standard Gaussian linear functional on their finite span.
+The mean square distance of its evaluations equals the squared
+distance of the sign vectors. The conditional law of $G$ is
+constant in the sample, so $G$ is independent of it.
+
+By Lipschitz continuity of $\phi'$ and Jensen, replacing $K_n,G_n$
+in $A_n$ by $K,G$ costs $O(d^{-11/4})$ in RMS. Replacing the
+remaining average by a population average costs $O(n^{-1/2})$
+by boundedness, conditioning on the field and $x$ and again
+removing the single shared example if needed. Hence
+\begin{equation}\label{eq:Acouple}
+           \E |r^2(A_n(x)-A(x))|^2\le C r^{-3/2}.
+\end{equation}
+
+\paragraph{Transferring the sign law.}
+By \eqref{eq:gsmall} and \eqref{eq:Acouple}, except with
+probability $O(r^{-1/6})$ the two values $A_n(x)$ and $A(x)$
+have the same sign and $|r^2 A_n(x)|\ge r^{-1/6}$.
+Indeed remove $|r^2 A(x)|\le 2 r^{-1/6}$ and apply Markov's
+inequality to the difference. Removing $|\alpha|\le r^{-1/6}$
+or $|G_n(x)|>\log r$ costs the same order. Otherwise the gain
+$m^{1/8}$ makes $\sigma_n(x)$ exponentially close to
+$\sgn(\alpha)S(x)$. It follows that
+\[
+ \E\big[(1+|\alpha|)|\sigma_n(x)-\sgn(\alpha)S(x)|\big]
+                   \le C r^{-1/6}.
+\]
+For the weighted estimate the first exceptional events are
+independent of $\alpha$. Apply this comparison once and twice
+in \eqref{eq:empker}, then use \eqref{eq:gsign1} and
+\eqref{eq:gsign2}. The differences in scores and kernels are
+bounded, so their expected squares are $O(r^{-1/6})$.
+For a pair with the same training index use boundedness alone,
+which costs $O(1/n)$ in the averaged square.
+
+Write $P$ for the population input law and $P_n$ for the empirical
+law. With probability tending to one over $\mathcal S$, for
+$\nu=P_n$ and $\nu=P$,
+\begin{equation}\label{eq:empnorm}
+ \|g_n-h_0(U)\|_{L^2(\nu)}
+   +\|L_n-L(U,U')\|_{L^2(\nu\otimes P_n)}
+                       \le r^{-1/14},
+\end{equation}
+where $U'$ denotes the sum at the second argument.
+This follows by Markov's inequality since $1/7<1/6$.
+
+\paragraph{Stability of the curve.}
+Write $D_\tau(x)=R_\tau(x)-h_\tau(U(x))$. The derivative
+of this difference is the negative empirical $L_n$ operator
+applied to $D_\tau$ plus two errors. The first uses
+$L_n-L(U,U')$ on the deterministic residual $f-h_\tau(U)$.
+Its norm in either law is at most $C(1+\tau)r^{-1/14}$ by
+\eqref{eq:empnorm}, since the population residual is bounded
+in $L^2(P)$ by two by contraction and hence pointwise by
+$2+2\tau$ by integration. The second error is
+\[
+ (\Emp-\E_Y)L(U(x),U(Y))\big(f(Y)-h_\tau(U(Y))\big).
+\]
+Its expected norm in either law is at most $C(1+\tau)n^{-1/2}$
+by ordinary sampling variance for this deterministic function,
+again isolating the shared index in sample evaluations. Integrating
+the norms up to $T=r^{1/100}$ and applying Markov gives a bound
+$r^{-1}$ with probability tending to one.
+
+On the sample the homogeneous semigroup is a contraction since
+$L_n$ is positive semidefinite. Variation of constants and
+\eqref{eq:empnorm} give sample RMS difference at most
+$C(1+T)^2r^{-1/14}+r^{-1}$ throughout. Into the test norm the
+empirical kernel operator acting on sample values has norm at
+most one by boundedness. Integrate once more to get test RMS
+difference $O((1+T)^3r^{-1/14})$. Since $1/14-3/100>1/40$,
+the finite-network estimate finishes the proof.
+\end{proof}

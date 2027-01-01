@@ -1,0 +1,251 @@
+\section{The exact predictions at one and two hidden layers}
+\label{sec:shallow}
+
+At smaller depths the final readout may have signed constraints.
+We give the corresponding test, using the same scales
+\eqref{eq:scale} and the same time window. Write $g(u)=\E[f\mid R=u]$.
+Use the norm $\|\cdot\|_p$ from the proof of
+Theorem~\ref{thm:main} for functions on $\Rays$.
+
+\paragraph{One hidden layer.}
+Let $\mathcal U_1$ consist of all odd functions on the rays.
+Thus $h(-u)=-h(u)$, and the projection of $g$ onto
+$\mathcal U_1$ equals $(g(u)-g(-u))/2$.
+
+\paragraph{Two hidden layers.}
+Calculate through $\Phi_1$ in Section~\ref{sec:finite}, with
+$Q_2=aD_2$ at the top. For each $u$ set
+\[
+           w(u)_v=M_v(1+\E\Phi_1(v)\Phi_1(u)).
+\]
+These columns are nonzero, since there are at least two nonzero
+$M_v$ and the parenthesis vanishes only at $v=-u$.
+Call a column mixed when it has both signs. For the other
+columns let $\epsilon(u)$ be the common sign of their nonzero
+entries. Let $\mathcal U_2$ consist of all functions $h$ on
+$\Rays$ satisfying the following rules.
+\begin{itemize}
+\item If $w(u),w(u')$ are mixed positive multiples of each
+other then $h(u)=h(u')$.
+\item On the remaining, single-sign columns,
+$h(u)=c\epsilon(u)$ for a single constant $c$.
+\end{itemize}
+
+\begin{theorem}\label{thm:smallH}
+For $H=1,2$, let $g_H$ be the orthogonal projection of $g$ onto
+$\mathcal U_H$. Under the hypotheses on $f$ of
+Theorem~\ref{thm:main}, the same two conclusions hold with
+$f_{\mathcal C}(X)$ replaced by $g_H(R(X))$ and the optimal
+loss replaced by $\E(f(X)-g_H(R(X)))^2$. In particular strong
+learning at one hidden layer holds precisely when $f$ is odd
+and determined by $R$. At two hidden layers it holds precisely
+when $f$ is determined by $R$. At one hidden layer the statement
+also holds if all $M_v$ are zero.
+\end{theorem}
+
+The two-layer strong learning test with unit variances was
+proved in~\cite{projection}. Here we identify the limiting scores
+even when labels disagree on a ray. The proof at one layer uses
+the following elementary property of multiaffine polynomials.
+
+\begin{lemma}\label{lem:polysigns}
+Let $P_1,\ldots,P_N$ be nonzero real polynomials, affine in each
+variable separately. Suppose no two are proportional. Then their
+signs are linearly independent under any distribution with a
+positive density on $\R^r$.
+\end{lemma}
+\begin{proof}
+It suffices to prove independence up to Lebesgue-null sets.
+Induct on the number of variables. With no variables there is
+at most one polynomial. Write the last variable as $z$.
+For the polynomials depending on $z$, factor out their common
+content in the other variables individually, writing
+$P_i=S_i(A_i z+B_i)$ where $A_i,B_i$ are relatively prime
+and $A_i\ne0$. Group the terms by the rational root
+$-B_i/A_i$. By unique factorization the affine factors in each
+group agree up to real constants, which we absorb in the $S_i$.
+The latter remain multiaffine since degrees in any variable
+add under multiplication. Within a group they are nonproportional.
+
+For almost every fixed choice of the other variables the roots
+of different groups are distinct, and the leading coefficients
+and contents do not vanish. In a linear relation between signs,
+compare the two sides of the jump at one root. By Fubini this
+gives a linear relation on the signs of the corresponding $S_i$
+for almost every choice of the other variables, since the common
+affine factor changes sign. The induction hypothesis kills every
+coefficient in that group. Apply the same argument at all roots
+and then induction to the terms independent of $z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smallH} for $H=1$]
+The single-layer calculation of~\cite{deep} applies without
+parity restrictions up to its final lower bound. Explicitly the
+features after the first update, uniformly through $T$, are
+within power accuracy in joint row and test RMS, and likewise
+on training inputs, of independent row copies of
+\[
+   s(u)=\sgn\left(
+       a\,\E_G\phi^{(j+1)}(b_1+G)
+                    \sum_{|A|=j}u_A\prod_{i\in A} w_i\right)
+                        \quad\text{at }u=R(x).
+\]
+Here $G$ is an independent standard normal and the row variables
+are standard normal as in Section~\ref{sec:finite}.
+The cited calculation expands the first increment by half
+differences, bounds lower tails of the analytic bias factor
+and of the multiaffine polynomial, and preserves the margins
+through later updates by the exponentially small derivative.
+Only nonzero lengths of the first projections enter. The bias
+and readout factors are common across all rays up to a row sign.
+The distinct lines give pairwise nonproportional polynomials,
+so Lemma~\ref{lem:polysigns} shows that the Gram range is
+exactly $\mathcal U_1$. Its empirical entries concentrate to
+power accuracy by row independence. Apply the readout argument
+of Section~\ref{sec:training} starting at step one, with this
+Gram and range. Since $R(-x)=-R(x)$, measurability on the
+rays and oddness of $f$ are equivalent to zero residual loss.
+\end{proof}
+
+\subsection{Paired derivative masks}
+
+For $H=2$ the last forward Gaussian has opposite coordinates
+on opposite rays. The open-box argument of Lemma~\ref{lem:span}
+no longer applies. We give a substitute which also handles
+vanishing signed masses.
+
+\begin{lemma}\label{lem:pairs}
+Index coordinates by pairs $i,-i$, $1\le i\le h$, and put
+$z_{-i}=-z_i$. Write $m=\phi'$. For a nonzero mixed real
+vector $w$ define
+\[
+             \theta_w(b,z)=\sum_{i=\pm1,\ldots,\pm h}
+                                          w_i m(b+z_i).
+\]
+For any finite list of mixed $w$ with no two proportional,
+the signs of $\theta_w$ and the constant one are linearly
+independent under any law of $(b,z_1,\ldots,z_h)$ with a
+positive density on $\R^{h+1}$.
+\end{lemma}
+
+\begin{proof}
+For each $w$ we find a regular zero of $\theta_w$ on which no
+other listed function vanishes. Comparing both sides at the
+zero proves independence. We use $r=e^{-2b}$ tending to zero
+and $m(t)=4e^{-2t}/(1+e^{-2t})^2$.
+
+Suppose $w$ has positive and negative entries on distinct
+pairs. Orient and number them so $w_1>0>w_2$.
+Set $z_1=-b+t_1$, $z_2=-b+t_2$, with the other $z_i$ bounded.
+For all large fixed $t_1>0$ there is a unique $t_2<0$
+satisfying
+\[
+                     w_1m(t_1)+w_2m(t_2)=0 .
+\]
+This gives a regular zero in $t_2$ at $r=0$. For small $r$
+adjust $t_2$ continuously to keep the zero by the implicit
+function theorem. Indeed all other terms vanish at $r=0$
+and are analytic there, of order $r$ on the remaining pairs
+and $r^2$ on $-1,-2$.
+
+For another weight $w'$ its leading term can vanish here only
+if $(w'_1,w'_2)$ is proportional to $(w_1,w_2)$, allowing
+zero. In that case subtract the same multiple of $w$ from
+$w'$, which does not affect the value on the zero set.
+If the remainder has any weight on a pair $i\ge3$, the
+coefficient of $r$ is a nonzero function of the remaining
+$z_i$, a linear combination of $e^{2z_i}$ and $e^{-2z_i}$.
+Choose these coordinates generically to avoid all such zeros.
+Otherwise the remainder is supported on $-1,-2$, with weights
+$c_1,c_2$ not both zero. The coefficient of $r^2$ is then
+$4(c_1 e^{2t_1}+c_2 e^{2t_2})$ at the limiting choices of
+$t_1,t_2$. It is nonzero for generic $t_1$ because $t_2$
+strictly decreases as $t_1$ increases. These choices avoid all
+other zeros simultaneously for sufficiently small $r>0$.
+
+The only remaining case has $w$ supported on a single pair
+with opposite signs. Divide by $4r$ with $z$ bounded and take
+$r\to0$. The limiting equation
+$w_1 e^{-2z_1}+w_{-1}e^{2z_1}=0$ has a simple root.
+Every nonproportional weight either gives a nonzero value at
+this root or involves some other free coordinate, which again
+can be chosen generically. Perturb the simple root to small
+positive $r$. This finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smallH} for $H=2$]
+The new forward call in layer two has full conditional Gaussian
+covariance on one representative per line, as proved in
+Lemma~\ref{lem:fresh}. Its preactivations are $b_2+z_i$ on one
+orientation and $b_2-z_i$ on the other, since the Gaussian
+and projection parts are odd in the first signs. The joint
+law of $(b_2,z)$ has a positive density, by conditioning on
+the old variables and using the fresh Gaussian, then integrating
+with the Gaussian density of $b_2$. Thus Lemma~\ref{lem:pairs}
+applies. No two mixed $w(u)$ can be negative multiples since
+every nonzero entry has the sign of the corresponding $M_v$.
+The common factor $\sgn a$ in the new signs leaves their Gram
+unchanged, so its range is precisely $\mathcal U_2$.
+
+To justify the finite-width transfer, the only changed
+small-interval bound is at the last masks. For fixed nonzero
+$w$ and small fixed $\tau>0$ we have
+\[
+                 \Pr(|\theta_w|\le d^{-\tau})=O(b_d).
+\]
+Here is a quantitative proof. Fix a pair $i$ with a nonzero
+weight and condition on the old variables and the other fresh
+coordinates, leaving $z_i$ with bounded conditional density.
+Restrict to $d^{-\epsilon}\le|b_2|\le\epsilon\log d$ and
+$|z_i|\le\epsilon\log d$ at probability cost $O(b_d)$ by
+Gaussianity of the bias and bounded second moments.
+With $B=e^{2b_2}$ and $t=e^{2z_i}$ the expression is
+\[
+      w_i\frac{4Bt}{(1+Bt)^2}
+      +w_{-i}\frac{4Bt}{(t+B)^2}+c
+\]
+for a fixed remainder $c$ under this conditioning. Clearing
+denominators gives a polynomial of degree at most four.
+At $t=-1/B$ its value is $-4w_i(B-1/B)^2$.
+At $t=-B$ the other term gives
+$-4w_{-i} B^2(1-B^2)^2$. At least one value has magnitude
+$\ge c' d^{-C\epsilon}$, since $|b_2|\ge d^{-\epsilon}$.
+The small-value set in $t$ has length at most
+$O(d^{-\tau/4+C'\epsilon})$. Indeed five points separated
+by a fixed multiple of its length allow Lagrange interpolation
+at either test point, with each value bounded by
+$d^{-\tau+C''\epsilon}$ and all distances at most
+$O(d^{2\epsilon})$. Choosing $\epsilon$ sufficiently small
+relative to $\tau$ gives a power bound even after converting
+back to $z_i$. This proves the estimate, and the same holds
+after multiplying by $a$ by the Gaussian small-interval bound.
+
+All old coefficient and smooth reference arguments through
+Lemma~\ref{lem:initial} now apply with this raw margin in place
+of the top relative margin. In particular the upper sign Gram
+converges with $O(b_d)$ error by the same smoothing argument.
+There are no new reverse calls below the upper layer. For the
+persistence comparison of Lemma~\ref{lem:persist} there is
+just one upper matrix. The shift estimate applies to that
+matrix with the same proof, and the bottom Gram and feature
+errors entering its scaled preactivation are power-small.
+Use a raw margin $d^{-\rho}$ for $|B_{2,i}(u)|$ and discard
+also the power-small fraction with $|a_i^0|>d^\rho$.
+The error $O(d^{-20\rho})|a_i^0|$ and the test and row
+allowances then leave the required $d^{-3\rho}$ scaled margin.
+No further layer needs a relative bound. This gives the same
+persistence conclusion. The readout proof with the range
+$\mathcal U_2$ proves the asserted scores and loss.
+
+Finally, if $f$ is determined by $R$ then every $M_v$ is
+nonzero. Each $w(u)$ has a unique zero at $-u$, so distinct
+mixed columns are nonproportional. There are at least four
+rays. In fact the linear map $p$ has rank at least $k$,
+since any nonzero degree-$k$ term gives a diagonal $k$ by $k$
+minor using its $k$ single deletions as rows. The sign cube
+spans the domain. With at least four nonzero masses at most
+one column can be single-sign, since that requires excluding
+the only mass of one sign. Thus $\mathcal U_2$ contains every
+function on the rays in this case. The converse follows since
+the limiting scores always depend only on $R$.
+\end{proof}

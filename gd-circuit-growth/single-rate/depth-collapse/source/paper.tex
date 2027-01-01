@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When adding a third hidden layer prevents learning},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Wt}{\widetilde}
+\newcommand{\Sy}{\mathcal S}
+\newcommand{\Gau}{\mathcal G}
+\newcommand{\old}{\circ}
+\newcommand{\quadnorm}[1]{\|#1\|_{4,m}}
+\newcommand{\linspan}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{When adding a third hidden layer\\prevents learning}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A two-hidden-layer tanh network can learn a majority of hidden
+parity gates, each of fixed even size. Add one more hidden
+layer, keeping the same initialization convention and common
+learning rate. The second layer still learns features that
+distinguish all relevant input patterns. Yet the best test
+mean squared error stays at $1+o(1)$ through the same polynomial
+training window. We prove this depth separation for a class
+of bounded Boolean juntas whose first Fourier signal is at
+even degree. The width and sample size can independently be
+arbitrarily large above polynomial thresholds. All parameters
+start as independent Gaussians and train on the same squared
+loss, with an output scale tuned to the signal degree.
+
+The mechanism is a symmetry of the first gradient. The update
+to a higher layer uses correlations between two representations
+of the preceding layer, taken one step apart. At the second
+hidden layer these correlations vanish. The newly learned
+information therefore fails to reach the third layer.
+\end{abstract}
+
+\section{A separation at equal widths}
+
+Consider independent uniform signs $X\in\{-1,1\}^d$ and a Boolean
+label $f(X)\in\{-1,1\}$ depending on a fixed number $r$ of
+unknown coordinates. For analysis take them in $[r]$. Write
+$\chi_S(X)=\prod_{i\in S}X_i$ and
+$\widehat f(S)=\E f(X)\chi_S(X)$. Assume the smallest degree
+with nonzero coefficients is an even number $k\ge2$. Put
+$j=k-1$, and define
+\begin{equation}\label{eq:p}
+     p(x)_A=\sum_{i\in[r]\setminus A}x_i\widehat f(A\cup\{i\}),
+               \qquad A\subseteq[r],\quad |A|=j.
+\end{equation}
+Suppose $p$ is never zero. Its direction $R(x)=p(x)/\|p(x)\|_2$
+takes values in a finite set $\Rays$ of positive rays. Write
+$M_v=\E f(X)\one_{\{R(X)=v\}}$. Assume
+\begin{equation}\label{eq:m}
+              M_v\ne0\qquad\text{for some }v.
+\end{equation}
+This holds automatically if $f$ is determined by $R$. In that
+case the two-hidden-layer learner of~\cite{projection} succeeds.
+We study what happens upon increasing its depth.
+
+Use $H$ hidden layers of width $m$, $\phi=\tanh$, and
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\qquad V_l=U_l/\sqrt m,\qquad
+                                                         2\le l\le H,\\
+ F(x)&=a^\top h_H(x)/(mL).
+\end{align*}
+Initialize $W$ with variance $1/d$ and $b_l,U_l,a$ with variance
+one, all entries independent centered Gaussians. Reuse one sample of
+$n$ independent labeled inputs. Train every entry of $W,b_l,U_l,a$
+by simultaneous gradient descent on the empirical mean of
+$(F-f)^2/2$ with the single common step size $m\eta L^2$. Fix
+$0<\delta<1/2$, $0<\zeta<\min(1/40,\delta)$ and take
+\begin{equation}\label{eq:scale}
+     D=d^{j/2+\delta},\qquad \eta=d^{-\zeta},\qquad L=D/\eta,
+     \qquad T=\left\lfloor (\log d)^{1/4}/\eta\right\rfloor .
+\end{equation}
+One may equivalently use labels $Lf$, unscaled output average
+$a^\top h_H/m$, common step $m\eta$ and divide scores by $L$.
+The output scale uses knowledge of $k$.
+
+\begin{theorem}\label{thm:main}
+Take $H=3$. Under these assumptions, for every $m,n$ independently
+above sufficiently large polynomial thresholds in $d$, with probability
+tending to one the following hold.
+\begin{enumerate}
+\item The trained output satisfies
+\[
+             \min_{0\le t\le T}\E_X (F_t(X)-f(X))^2=1+o(1).
+\]
+More precisely, each test score is within $o(1)$ in RMS of a
+constant.
+\item When $f$ is determined by $R$, the second hidden layer
+admits a linear readout of bounded normalized Euclidean norm
+with $o(1)$ test mean squared error, the same readout for every
+step from two through $T$.
+\item From step two through $T$ the third hidden layer
+is within $o(1)$ in joint row and example RMS of a fixed
+input-independent vector of signs, both empirically and in test.
+\end{enumerate}
+The test expectation uses a fresh input conditional on training.
+In part 2 a readout $v$ predicts $v^\top h_2/m$ and has normalized
+norm $\|v\|_2/\sqrt m$.
+\end{theorem}
+
+\paragraph{Example.}
+Partition an unknown set of bits into a fixed odd number of groups
+of even size $k$. Form the parity in each, with either orientation,
+and take a majority. The degree-$k$ coefficients are precisely
+the oriented gate coefficients, nonzero by the positive singleton
+correlations of majority. Deleting one index from such a gate in
+\eqref{eq:p} recovers the deleted input bit up to a nonzero
+factor depending only on the rule. Thus $R$ determines all relevant
+bits. With $H=2$ the test mean squared error at step $T$ tends
+to zero by~\cite{projection}. With $H=3$, the minimum
+through $T$ tends to one by Theorem~\ref{thm:main}.
+
+The depth comparison uses the same training scheme at both depths.
+It says nothing about the best choice of rates for the deeper
+network, later times, or classification from signs of small scores.
+The even first degree is essential to the symmetry used below.
+We do not need $f$ itself to be invariant under global sign reversal.
+For instance the parity gates in the example can be combined using
+any balanced Boolean rule with nonzero singleton coefficients, and
+one can also include higher odd-degree terms in the label whenever
+the hypotheses still hold.
+
+\section{Why two consecutive representations matter}
+
+Write $\ip uv=u^\top v/m$, $\nr u=\sqrt{\ip uu}$ and
+$\quadnorm u=(m^{-1}\sum_i |u_i|^4)^{1/4}$.
+For parameters use Frobenius norm divided by $\sqrt m$ for $W$,
+Frobenius norm itself for a change to $V_l$, and the square sum
+of the norms for pairs including a bias. The pair norm for
+$[B,b]$ in an upper layer equals the RMS of its scaled row lengths
+$(m\|B_{i,:}\|_2^2+b_i^2)^{1/2}$.
+Write $A=a/L$, $r_x=f(x)-F(x)$ and set
+\[
+   g_H=a,\qquad q_l(x)=\phi'(z_l(x))\,g_l(x),\qquad
+   g_{l-1}(x)=V_l^\top q_l(x)\quad(2\le l\le H),
+\]
+with entrywise products. At time $t$ use superscripts on the
+parameters and fields. The updates are
+\begin{align}
+ \Delta A &=\eta\E_n r_x h_H(x),\nonumber\\
+ \Delta[W,b_1]&=D\E_n r_x q_1(x)[x^\top,1],\nonumber\\
+ \Delta[V_l,b_l]&=D\E_n r_x q_l(x)[h_{l-1}(x)^\top/m,1],
+                             \qquad 2\le l\le H,          \label{eq:gd}
+\end{align}
+where $\E_n$ is the empirical average.
+
+Consider applying the upper parameter change from time one to
+time two at a new input $y$. Its contribution to the preactivation
+at time two is
+\[
+     D \E_n r_x^1 q_l^1(x)
+                 \big(1+\ip{h_{l-1}^1(x)}{h_{l-1}^2(y)}\big).
+\]
+The inner product compares two feature maps a step apart. For
+$l=2$ both maps in this inner product are essentially the
+same. For $l=3$ they are nearly orthogonal. In the latter case
+the remaining one, due to training the bias, produces a large
+common signal. To see the symmetry behind the orthogonality,
+at initialization make the simultaneous replacement
+\begin{equation}\label{eq:sym}
+                    (W^0,a^0)\longmapsto(-W^0,-a^0).
+\end{equation}
+In the bottom update, the relevant initial derivative has
+odd Fourier degree $j$. The two sign changes cancel, leaving
+the leading first features fixed. Higher forward features at
+that step are then fixed too, but their reverse fields flip.
+Thus the leading signs in the next step flip. Concentration
+turns this distributional symmetry into a statement about one
+network. We make this precise with finite Gaussian exposures,
+including the reuse of every upper matrix in both directions.
+
+Use \emph{small} for $O(d^{-\lambda})$ with some fixed
+$\lambda>0$ and \emph{negligible} for errors we may require to
+be smaller than any fixed inverse power by increasing polynomial
+width or sample thresholds. Only finitely many such requirements
+are used. Bounds are on events of probability tending to one.
+The operator norms of all initial $V_l$ and the RMS and fourth
+norm of $a^0$ are bounded there.
+
+Until the persistence argument in the last section all auxiliary
+lemmas are stated for any fixed $H\ge3$.
+
+\input{first}
+\input{spans}
+\input{reference}
+\input{symmetry}
+\input{stability}
+\begin{thebibliography}{9}
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{nelson}
+S.~Janson. \emph{Gaussian Hilbert Spaces}. Cambridge University
+Press, 1997.
+\end{thebibliography}
+\end{document}

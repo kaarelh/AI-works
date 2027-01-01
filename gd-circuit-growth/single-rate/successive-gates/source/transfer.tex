@@ -1,0 +1,138 @@
+\section{Transfer to the actual hidden weights}\label{sec:transfer}
+
+First we give bounds for the full training window. Use $\mathcal H$
+for the kernel Hilbert space of $K$ on the supplied states
+and $K_h=K(\cdot,h)$. The elements $K_h$ have norm at most
+a constant by \eqref{eq:kernel}. Put
+\begin{equation}\label{eq:w}
+       w_t=\frac1R\sum_{s<t}\Emp r_s(x)K_{h_s(x)}.
+\end{equation}
+By Lemma~\ref{lem:upper}, on any polynomial time interval
+on which the preceding residuals are polynomially bounded,
+the score satisfies
+\begin{equation}\label{eq:predict}
+ F_t(x)=\ip{w_t}{K_{h_t(x)}}_{\mathcal H}
+           +\big(G(h_t(x))+e_t(h_t(x))\big)/R.
+\end{equation}
+Using this in the update for $w_t$ shows that its homogeneous
+part is
+\[
+     I-\frac1R\Emp K_{h_t(x)}\otimes K_{h_t(x)} .
+\]
+This is a contraction for large $d$, and the remaining term has
+norm at most $C/R$. Thus $\|w_t\|_{\mathcal H}\le Ct/R$ and
+$\sup_x|F_t(x)|\le C(1+t)/R$. These estimates also prove the
+polynomial bound required to apply Lemma~\ref{lem:upper}. Fix a
+polynomial larger than the displayed residual bound, apply the
+lemma up to the first putative violation and use induction.
+This works for any fixed polynomial deadline with sufficiently
+large width exponent. Also $|q_t(h)|_m$ is bounded by a polynomial
+uniformly in $h$ by \eqref{eq:lazy}. Hence $\|A_t\|_{\mathrm F}$
+stays polynomial by \eqref{eq:lower}, where $\mathrm F$ denotes
+ordinary Frobenius norm.
+
+\begin{lemma}\label{lem:coupled}
+With probability tending to one, for $t\le l+1$,
+\[
+         E_t:=m^{-1/2}\|A_t-A^*_t\|_{\mathrm F}
+                  \le C_k (s\sqrt d+d^{-4})(1+\log\log d)^{l+1}
+                          +o((\log d)^{-2-\delta}).
+\]
+The actual lower features approach the group states in RMS
+over inputs and rows. For each sign pattern of
+Lemma~\ref{lem:groups} a positive fraction of rows has that
+pattern from time $l+1$ through $T$, except on a set for
+each such row of sample and population mass at most $d^{-J}$.
+Here $J$ can be any sufficiently large fixed number, taking
+$P$ sufficiently large.
+\end{lemma}
+
+\begin{proof}
+Initially $E_0\le 2s\sqrt d$ with high probability by
+Gaussian concentration. We work
+on the events of the preceding lemmas. In addition the empirical
+second moment of $\bar x$ has operator norm at most two by
+entrywise concentration. Thus on the sample
+\[
+ \Emp |(A_t-A^*_t)\bar x|_m^2\le 2 E_t^2,\qquad
+   \left\|\Emp b(x)\bar x^\top\right\|_{\mathrm F}/\sqrt m
+                  \le\sqrt{2\Emp |b(x)|_m^2}
+\]
+for every vector function $b$. In the reference formulas
+\eqref{eq:refq}--\eqref{eq:refA} we may replace expectations
+by sample averages with errors at most $d^{-6}$ in row RMS
+or normalized Frobenius norm at all queried reference states.
+Indeed the reference trajectory is independent of the sample,
+uses at most a fixed number of states and times, and all
+terms are bounded by a polynomial. Ordinary concentration
+suffices for large $P$.
+
+Compare $q_t(h_t(x))$ and $q^*_t(h_t^*(x))$ in joint RMS over
+sample and rows. By \eqref{eq:lazy} and the Lipschitz bounds
+of Lemma~\ref{lem:upper} this costs at most
+$C_k(d^{-4}+\max_{s\le t}E_s)$. In fact $h_s$ and $h_s^*$
+differ by at most $C E_s$ in joint RMS, controlling either
+argument of the kernel gradients, while the prediction is
+$O_k(d^{-4})$ through these finitely many steps. In comparing
+\eqref{eq:lower} with \eqref{eq:refA}, the mask difference
+is multiplied by the reference gradient, whose coordinates
+are $O_k(\log m)$ by Lemma~\ref{lem:groups}. Since $\psi'$
+is bounded and Lipschitz, this already gives
+\[
+           E_{t+1}\le C_k(1+\log m)
+                           \left(d^{-4}+\max_{s'\le t} E_{s'}\right).
+\]
+In particular when $s\le M^{-1/2}$ we get
+$E_t\le d^{-4+o(1)}$.
+
+For \eqref{eq:init} we sharpen the logarithm. At each of the
+finitely many reference states, discard the coordinates of
+$q_t^*$ exceeding $\log\log d$ in absolute value. Their
+total contribution in RMS is $o((\log d)^{-A})$ with high
+probability for every fixed $A$. To see this, stop the
+adaptive queries at the first failure of the fixed separation,
+past RMS or initial covariance bounds used in
+Lemma~\ref{lem:fresh}. Until stopping, a coordinate has
+absolute value bounded by a fixed constant times one plus
+the sum of the absolute centered Gaussian innovations in
+that row so far. This follows by the rowwise mean estimate,
+induction through a fixed number of times, and the bounded
+kernel contributions. The innovations have bounded conditional
+variance. The stopped tail second moments beyond $u$ are
+therefore $O_k(e^{-c_k u^2})$ for each row by Gaussian tails.
+Average over rows and apply Markov. The stopping probability
+is $o(1)$. On discarded coordinates use boundedness of the
+two masks. On the others use Lipschitz continuity. This
+replaces $\log m$ by $\log\log d$ in the recurrence, with
+an additive $o((\log d)^{-A})$. The displayed conclusion
+follows by iteration. The population RMS statement follows
+from $\E\bar X\bar X^\top=I$.
+
+All but a vanishing fraction of rows at time $l+1$ have
+Euclidean row error at most $(\log d)^{-1/2-\delta/2}$.
+For any such error vector $v$, the set $|v^\top \bar x|>1/2$
+has mass at most $2e^{-c(\log d)^{1+\delta}}$ by the sign
+tail inequality, treating the last entry as a small shift.
+The same sets have empirical mass at most $d^{-J}$, uniformly
+over the possible choices of $v$, with high probability.
+Indeed there are at most $\exp(O(d^2))$ distinct affine
+halfspaces on the cube by the hyperplane arrangement bound
+in coefficient space. Strict tests and ties can be handled
+by small changes to the intercept. Use Hoeffding and a union
+bound, choosing $P$ large for $J$.
+
+On each retained row coding a strict sign, outside this
+exceptional set the absolute preactivation is at least $3/2$.
+Until its change from time $l+1$ exceeds $1/4$ anywhere,
+the mask in \eqref{eq:lower} is zero outside the set. Each
+update changes the preactivation everywhere by at most
+\[
+  C(d+1)\|r_t\|_\infty\sqrt m\sup_h |q_t(h)|_m\,d^{-J}.
+\]
+The preceding polynomial bounds have exponents independent of
+$J$. Choose $J$ large enough so that even the sum through $T$
+is less than $1/4$. By induction this proves persistence.
+When $s\le M^{-1/2}$ one can dispense with exceptional sets.
+Indeed the RMS over rows of their individual worst preactivation
+errors is at most $\sqrt{d+1}E_t=o(1)$.
+\end{proof}

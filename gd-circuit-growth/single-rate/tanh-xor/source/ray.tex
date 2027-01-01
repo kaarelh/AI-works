@@ -1,0 +1,238 @@
+\section{Formation and stability of signed majorities}\label{sec:ray}
+
+For the selected assignment define
+$d_s=(s_1,s_2,s_3,0,\ldots,0)$ in the original sign coordinates
+ordered as $(Y,V)$ and $M_s=\sgn(d_s^\top X)$.
+Thus $\chi_j=M_s$ on $|d_s^\top X|=1$ and $\chi_j=-M_s$
+on $|d_s^\top X|=3$. In particular $\E\chi_j M_s=1/2$.
+
+\subsection{Following the ray on a fixed interval}
+
+\begin{lemma}\label{lem:ray}
+For any fixed large $Q$ and small $\delta>0$, each typical
+row reaches
+\[
+ z=q\,d_s^\top X+w_\perp^\top X+N(V)+E(X)+T,\qquad
+ q\ge Q+1,\quad w_\perp\perp d_s,\quad \|w_\perp\|\le\delta/4
+\]
+at $\tau\le C d$, $\Lambda\le C\sqrt d$, with $b>0$ bounded
+above and away from zero. In these bounds the leading
+constants on $d$ and $\sqrt d$ can be chosen independently
+of fixed $Q,\delta$ for sufficiently large $d$.
+\end{lemma}
+\begin{proof}
+At the exit in Lemma~\ref{lem:middle} use $u=(q,q,q)$,
+$p=l e$ as reference, keeping the same $b$. The discrepancy
+is $o(1)$. On this set the population correlation and
+the vector field in~\eqref{eq:actualG} converge uniformly
+on fixed compact intervals, by
+\eqref{eq:value}--\eqref{eq:outside}, to the following system
+in $\tau$:
+\begin{equation}\label{eq:ray}
+  \dot b=c_j G_*,\qquad
+  \dot q=(b c_j/3)\partial_q G_*,\qquad
+  \dot l=b c_j\partial_l G_*,
+  \qquad G_*=\tfrac34 H_l(q)-\tfrac14 H_l(3q).
+\end{equation}
+All transverse field components tend to zero on the reference.
+Here $H_l(u)=\E\phi(u+\sqrt{v_*+l^2}Z)$ as before.
+The field in~\eqref{eq:actualG} has a uniform local Lipschitz
+bound by bounded derivatives and isotropy. Thus the comparison
+remains accurate to $o(1)$ over any fixed time for which the
+reference remains bounded, by the finite-time Euler estimate.
+The memory and time bounds persist since this adds only
+$O(1)$ to $\Lambda,\tau$ for fixed reference times.
+
+We verify that $\partial_q G_*>0$ for $q>0$, and
+$\partial_l G_*<0$ when $l>0$. The function
+$U(x)=H_l'(\sqrt x)$ is strictly decreasing and strictly
+convex on $x\ge0$. One direct proof uses
+$\sech^2 t=\E e^{-A t^2}$ for a positive random variable $A$.
+Indeed the polynomial
+\[
+ \tfrac12\big((1+t/(2n))^{2n}+(1-t/(2n))^{2n}\big)
+   =\prod_{j=0}^{n-1}
+        \left(1+\frac{t^2}{(2n\tan((2j+1)\pi/(4n)))^2}\right)
+\]
+has the displayed roots by direct substitution and tends to
+$\cosh t$. Its reciprocal square gives the Laplace transform
+of a sum of independent $\mathrm{Gamma}(2,1)$ variables
+divided by the squared denominators. The sums converge almost
+surely by comparison with the summable inverse squares of
+$(2j+1)\pi/2$. Gaussian integration therefore gives, with
+$a=v_*+l^2$,
+\[
+           U(x)=\E\frac{\exp(-A x/(1+2a A))}{\sqrt{1+2a A}} .
+\]
+This also proves the signs of the constants in~\eqref{eq:const}
+by taking any positive smoothing variance and differentiating
+at zero. Now $\partial_qG_*=(3/4)(U(q^2)-U(9q^2))$ and,
+using $\partial_lH_l=l H_l''$,
+$\partial_l G_*=(3l q/2)(U'(q^2)-U'(9q^2))$.
+These have the required signs.
+
+Consequently $b$ increases from a positive value, $l$ decreases
+toward zero and $q$ reaches every fixed larger value in bounded
+time, uniformly from the compact starting states. To see the
+assertion about $l$, use
+\[
+ H_l'(q)\sim4e^{-2q+2(v_*+l^2)},\qquad
+ H_l''(q)\sim-8e^{-2q+2(v_*+l^2)}
+\]
+uniformly for bounded $l$, by dominated convergence using the
+exponential bounds on the derivatives. Thus
+$\partial_l G_* /(l\,\partial_q G_*)\to-2$ uniformly,
+with continuous interpretation at zero. In particular
+$dl/dq\le-3l$ for all sufficiently large $q$.
+Take $q$ large enough to obtain the claimed inequalities
+after the $o(1)$ comparison. The readout stays bounded
+since $|\dot b|\le1$ on the fixed interval.
+\end{proof}
+
+\subsection{A stable neighborhood}
+
+Use $S>0$ for a fixed eventual fitting horizon in $s_t$ units.
+Suppose the current residual on the sample is
+\begin{equation}\label{eq:residual}
+ r=r_*+u,\qquad r_*=f-\sum_{h=1}^J v_h\chi_h,\qquad
+ |v_h|\le1,\qquad c_j-v_j\ge\rho_*>0,\qquad \|u\|_n\le\eta .
+\end{equation}
+Here $\rho_*$ is a fixed constant, and $\eta$ will be sufficiently
+small depending on it. These hypotheses include the early stage
+by taking $v_h=0$. They allow arbitrary higher-degree residual.
+
+\begin{lemma}\label{lem:tube}
+Choose $\delta>0$ small, $Q$ large, then $\eta>0$ small,
+depending on $\rho_*$ and the typical-row bounds. From the entry
+of Lemma~\ref{lem:ray} through $s_t\le S$, as long
+as~\eqref{eq:residual} holds, a typical row stays at
+$q\ge Q$, $\|w_\perp\|\le\delta$, with $b$ positive. Moreover
+\begin{equation}\label{eq:maj}
+ \|\phi(z)-M_s\|_n+\|\phi(z)-M_s\|_2\le C e^{-2q},
+ \qquad H=\tfrac12(c_j-v_j)+O(e^{-2q}+\eta)+o(1).
+\end{equation}
+The constants multiplying the approximation errors are
+independent of fixed $Q$ once it is sufficiently large.
+\end{lemma}
+\begin{proof}
+Provisionally take $Q\le q\le 10\log d$ and
+$\|w_\perp\|\le\delta\le1$. At entry, $E+T$ has bounded
+sup norm and vanishing sample and population RMS by
+\eqref{eq:smallE}, \eqref{eq:memory} and Lemma~\ref{lem:ray}.
+Allow a further increase of one in its sup bound and
+provisionally allow the additional $T$ since entry to have
+sup norm at most $d^{-1/4}$. This will be verified below.
+
+Put $z_*=q\,d_s^\top X+w_\perp^\top X+N(V)$.
+The approximation error $|\phi(z_*)-M_s|$ and derivatives
+through order three are bounded by
+$C e^{-2q}\exp(2|w_\perp^\top X|+2|N|)$. The same upper
+bound with an enlarged constant holds after adding any of
+the bounded perturbations above. Thus the population RMS
+of the approximation error is $O(e^{-2q})$ by~\eqref{eq:smallE},
+H\"older and the uniform subgaussian bound for unit projections
+of the bits. This also gives, in sample RMS,
+\begin{equation}\label{eq:mask}
+   \|\phi'(z)\|_n+
+          \sup_{\|a\|=1}\|(a^\top X)\phi'(z)\|_n\le C e^{-2q}.
+\end{equation}
+For clarity, the constants in these second moment bounds
+may be chosen independently of the fraction of rows discarded
+in Section~\ref{sec:gaussian}. To verify this, put $B'=E+T$.
+The sup bound on $B'$ may depend on the discarded fraction,
+but $\|B'\|_n+\|B'\|_2=o(1)$ for each fixed choice. Thus
+both empirical and population averages of $e^{8|B'|}$ are
+$1+o(1)$. Use Cauchy--Schwarz with
+$\phi'(x+y)\le e^{2|y|}\phi'(x)$ and
+$|\phi(z)-M_s|\le e^{2|B'|}|\phi(z_*)-M_s|$.
+The remaining fourth moments of
+$e^{2q}(a^\top X)\phi'(z_*)$ and
+$e^{2q}(\phi(z_*)-M_s)$ are uniformly bounded. In the
+population this follows from the same exponential and
+projection moments, and on the sample it follows by the
+net estimates of Section~\ref{sec:gaussian} with four
+coordinates and powers, since $e^{8q}\le d^{80}$.
+This proves~\eqref{eq:mask} and the sample approximation
+claim, also along the segment between $z_*$ and $z$.
+All the limiting stability constants below can therefore
+use fixed bounds independent of the discarded fraction.
+For the scalar update use concentration of the fixed averages
+$\E_n f M_s,\E_n\chi_h M_s$ and
+$\E f M_s=c_j/2$. The last identity uses orthogonality of
+$f^o-c_j\chi_j$ to functions of the triple. This proves
+\eqref{eq:maj} and ensures $H>0$.
+
+Consider the population function
+\[
+                L(w)=\E r_*\phi(q\,d_s^\top X+w^\top X+N).
+\]
+At $w=0$ and for large $q$ it satisfies
+\begin{align}
+  d_s^\top\nabla L(0)/3&\ge c e^{-2q},&
+  \|\Pi_\perp\nabla L(0)\|&\le e^{-2q}(o(1)+C e^{-2q}),\label{eq:rad}\\
+       -C e^{-2q} I&\preceq\nabla^2 L(0)\preceq -c e^{-2q}I ,
+                                                             \label{eq:hess}
+\end{align}
+where $\Pi_\perp$ projects perpendicular to $d_s$ and
+$c>0$ may depend on $\rho_*$. Here is the calculation.
+The even part of $r_*$ integrates to zero. On the two
+levels $|d_s^\top X|=1$, put $\nu=M_s$. After division
+by $e^{-2q}$ the leading terms of $\phi'$ and $\phi''$
+are $4 e^{-2\nu N}$ and $-8\nu e^{-2\nu N}$ respectively.
+The remainders cost $O(e^{-2q})$ in the scaled gradient
+and Hessian operator norms by the exponential moments,
+using the pointwise error $C e^{-2q+4|N|}$ after scaling.
+The other two levels cost $O(e^{-4q})$ in these norms.
+Every term of the odd residual except $(c_j-v_j)\chi_j$
+contributes $o(1)$ to the leading expressions by
+\eqref{eq:outside} for the exponentials. On the nearest
+levels $\chi_j=\nu$. Symmetry on the triple and
+\eqref{eq:exp} now give~\eqref{eq:rad}. For the Hessian,
+the positive matrix
+\[
+             \E \ind_{\{|d_s^\top X|=1\}} e^{-2\nu N}XX^\top
+\]
+has eigenvalues bounded above and away from zero. Without
+the exponential the conditional second moment on the
+triple has eigenvalues $1/3,4/3,4/3$, with an identity
+matrix on the outside bits. The lower bound after reweighting
+follows by Cauchy--Schwarz with the inverse weight, using
+the uniform exponential and fourth moment bounds. This
+proves~\eqref{eq:hess}. Integrating the third derivative
+and applying the same moment bounds gives Hessian variation
+at most $C e^{-2q}\|w\|$ for $\|w\|\le1$.
+
+Finally the actual gradient $\E_n X r\phi'(z)$ differs
+from $\nabla L(w_\perp)$ by at most
+$C e^{-2q}(\eta+o(1))$. The comparison uses~\eqref{eq:mask}
+for the error $u$, its version for $z_*$ with
+$|\phi''|\le2\phi'$ to remove $E+T$ by Cauchy--Schwarz,
+and the sample estimates for the remaining average.
+Choose $\delta,Q,\eta$ in the order stated. Equations
+\eqref{eq:wT}, \eqref{eq:rad} and~\eqref{eq:hess}
+give, with $d\lambda=\alpha h b$,
+\begin{align}
+        c e^{-2q}d\lambda\le q^+-q&\le C e^{-2q}d\lambda ,
+                  \label{eq:grow}\\
+ \|w_\perp^+\|&\le
+     (1-c e^{-2q}d\lambda)\|w_\perp\|+
+                   c e^{-2q}d\lambda\,\delta/2 .\label{eq:restore}
+\end{align}
+For the last line integrate the projected Hessian of $L$
+on the transverse segment. The step is small since
+$h|b|\le C_S/d$. These bounds keep $\|w_\perp\|\le\delta$
+and imply $e^{2q}\le C_{\rm entry}+C_S R^2$ by summing
+the increments of $e^{2q}$. Thus $q<10\log d$.
+
+To check the remaining bound on $T$, $\|r\|_\infty\le C_S$
+by~\eqref{eq:bound}. By~\eqref{eq:d},~\eqref{eq:mask} and
+\eqref{eq:grow}, the sup norm of the increase of $T$ since
+entry is at most
+\[
+        C_S d^{-1/2}\sum e^{-2q}d\lambda+d^{-50}
+                          \le C_S' d^{-1/2}\log d .
+\]
+This improves the provisional bound $d^{-1/4}$. Induction
+proves the lemma. The decay of the mask in this last estimate
+is essential over a fitting interval of order $R$ in $\tau$.
+\end{proof}

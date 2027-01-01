@@ -1,0 +1,101 @@
+\section{Which Gaussian variances transmit the vote?}\label{sec:gains}
+We prove the nonvanishing of the finitely many $R_l$ used in
+the proof. This part is independent of the unknown target.
+
+\subsection{Formulas and small gains}
+Put $\mu_l=\E\phi'(\sigma Z_l)$ and $c_l=-\E\phi'''(\sigma Z_l)$.
+For $l\ge2$, Gaussian integration by parts gives
+\begin{align}
+ g_l&=\sigma g_{l-1}\mu_l,\qquad q_l=1-\mu_l,\nonumber\\
+ b_{l-1}&=-\sigma^2 g_{l-1} c_l a_l
+                          +(\sigma c_l/2)b_l,\qquad
+ a_{l-1}=\mu_l a_l+g_{l-1}b_{l-1}.                 \label{eq:gain}
+\end{align}
+Indeed $\phi'\phi=-\phi''/2$, and differentiating the mask
+against $D_l$ gives the first term of the backward update for
+$b_{l-1}$ after one further integration by parts.
+We have $0<c_l\le2\mu_l$. The upper bound follows from
+$-\phi'''=\phi'(2-6\phi^2)$, the strict lower bound by integrating
+$\phi'''$ against the Gaussian density once and using
+$z\phi''(z)<0$ for $z\ne0$.
+
+For $0<\sigma\le1/2$ and $l\ge2$, backward induction gives
+$a_l>0$ and $0\le t_l=-b_l/(a_l g_l)\le1$. The top case is
+immediate. The recurrence is
+\[
+   t_{l-1}=
+   \frac{\sigma^2 c_l(1+\mu_l t_l/2)}
+        {\mu_l-\sigma^2 g_{l-1}^2 c_l(1+\mu_l t_l/2)} .
+\]
+For $l-1\ge2$ the subtracted term in the denominator is at most
+$(3/4)\mu_l g_{l-1}^2$ with $g_{l-1}^2\le1/4$.
+This proves the induction. Conditional on $Z_l=z$,
+the variable $B_l$ is normal of positive variance and mean
+$a_l g_{l-1} z/v_l+b_l\tanh(\sigma z)$. This has the same
+sign as $z\ne0$ since
+$\sigma^2 t_l\mu_l v_l\le1/2$. Hence $R_l>0$.
+
+\subsection{Generic gains}
+At every positive $\sigma$ the quantities in \eqref{eq:gain}
+and the conditional variances
+$w_l=\tau_l^2+a_l^2 q_{l-1}/v_l$ are real analytic in $\sigma$
+and $w_l>0$. In particular with $x$ standard normal,
+$h=\tanh(\sigma\sqrt{v_l}\,x)$, and $e_l=a_l g_{l-1}/\sqrt{v_l}$,
+the remaining integrals are
+\begin{align}
+ \E (k'_l)^2&=\E(1-h^2)^2
+                   \big[w_l+(e_l x+b_l h)^2\big],\nonumber\\
+ R_l&=\E h\,\erf\!\left((e_l x+b_l h)/\sqrt{2w_l}\right).
+                                                     \label{eq:integrals}
+\end{align}
+Analyticity follows by induction under the integrals.
+In a small complex neighborhood of a positive scale, the
+complex tanh of that scale times a real variable is uniformly
+bounded, by compactness near zero and exponential convergence
+away from zero. The imaginary part of the error-function
+argument is bounded by a constant plus an arbitrarily small
+constant times $|x|$ as the neighborhood shrinks. Integration
+along a vertical segment bounds
+$|\erf(z)|\le1+2|\Im z|\exp((\Im z)^2)/\sqrt\pi$.
+This gives an integrable majorant after multiplying by the
+normal density. Each $R_l$ is therefore real analytic and
+nonzero somewhere. Its zeros are isolated. If one occurs
+at one, its finite order still gives a lower bound by an
+inverse power of $\log d$ at $\sigma=1+1/\log d$.
+
+\subsection{A finite certificate for unit gain}
+At $\sigma=1$ the accompanying script \texttt{verification/certify.py}
+uses real ball arithmetic to enclose every needed $R_l$ for
+$2\le H\le32$. Every absolute value exceeds $10^{-8}$. Some
+overlaps are negative, which is why the orientation recursion
+retains their signs. We include the quadrature error justification
+so that the certificate only requires the usual enclosure
+guarantees for arithmetic and elementary functions in Arb.
+
+The script integrates over a standard normal by the trapezoidal
+sum with step $1/48$, keeping grid points $|x|\le20$. Since each
+integrand is even, it evaluates the nonnegative grid and counts
+each positive point twice. The integrands before the density
+factor are
+\[
+  1-h^2,\quad(1-h^2)(2-6h^2),\quad
+  (1-h^2)^2\{1,x^2,xh,h^2\},\quad
+  h\,\erf(ux+wh).
+\]
+Here $h=\tanh(\sqrt{v_l}x)$ and the script checks $0<v_l<2$
+and $|u|,|w|<2$ wherever required. In the strip
+$|\Im x|\le1/2$ one has $|h|\le1$ since
+$|\Im(\sqrt{v_l}x)|<\pi/4$. The imaginary part in the last
+integrand has magnitude at most three. The preceding erf bound
+therefore bounds the integral of the absolute density-weighted
+integrand on either boundary line by $10^6$. For a function
+with these bounds, contour shifting bounds its Fourier transform
+at angular frequency $\omega$ by $10^6 e^{-|\omega|/2}$.
+The Gaussian decay in the strip justifies the contour shift
+and Poisson summation. Thus the infinite trapezoidal error is
+at most $2\cdot10^6/(\exp(48\pi)-1)$. The two omitted tails on
+the real grid are bounded by the corresponding integrals from
+20 of $100(1+x^2)e^{-x^2/2}$ on each side, by monotonicity.
+Together these are less than $10^{-53}$, the radius added to
+every integral. All other operations, including the forward
+and backward recursions, propagate interval errors directly.

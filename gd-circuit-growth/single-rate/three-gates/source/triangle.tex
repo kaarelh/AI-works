@@ -1,0 +1,86 @@
+\section{An exact triangle inequality calculation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the three-gate circuit, the degree-three terms of $f$
+are the product of its local linear forms. All lower degrees
+vanish by oddness and independence. Set
+\[
+ \sigma_a'=\left(\sum_{i\in I_a}c_i^2\right)^{1/2},\qquad
+ t_a(x)=\frac{\sum_{i\in I_a} c_i x_i}{\sigma_a'}
+                       =s_a(x)r_a(x),\qquad r_a=|t_a|>0 .
+\]
+Here $s_a=g_a(x_{I_a})$ and $f(x)=s_1s_2s_3$. The vector
+$p(x)$ determines the three signed values $t_a(x)$ by
+reading entries indexed by one nonzero coefficient from each
+of the other two groups. Thus $p$ never vanishes and its ray
+determines the label. At $H=1$ oddness and this ray property
+suffice by~\cite{directions}, and at $H=2$ just the ray
+property suffices.
+
+For $H\ge3$ verify \eqref{eq:AB}. Put
+$W_a'=\sum_{i\in I_a}c_i w_i/\sigma_a'$, three independent
+standard normals. The polynomial in the first sign, up to a
+positive factor, is
+\[
+                 \sum_{a=1}^3 s_a r_a W_b' W_c',
+              \qquad \{a,b,c\}=\{1,2,3\}
+                  \ \text{in each summand}.
+\]
+Let $W_a'=\epsilon_a U_a$ with $U_a=|W_a'|$. Conditional on
+the $U_a$ the signs $\epsilon_a$ are independent uniform.
+For each triple $r$ write $L_a=r_a U_b U_c$ and let
+$\mathcal T(r,U)$ be the event of all three strict triangle
+inequalities $L_a<L_b+L_c$. The polynomial sign is
+\[
+       P_0(s,r)=\Big(\prod_a\epsilon_a\Big)
+                              \sgn\left(\sum_a s_a\epsilon_a L_a\right).
+\]
+For positive lengths away from ties we have the identity
+\begin{equation}\label{eq:triangle}
+  2^{-3}\sum_{\tau\in\{-1,1\}^3}
+      \left(\prod_a\tau_a\right)\sgn\left(\sum_a\tau_a L_a\right)
+                  =-\tfrac12\one_{\mathcal T(r,U)} .
+\end{equation}
+Outside the triangle event one coordinate dominates, giving
+zero. Inside it the sign is majority of the three signs, with
+degree-three coefficient $-1/2$. Equalities occur with probability
+zero for each of the finitely many choices of $r$.
+
+Under a uniform input the $s_a$ are independent signs conditional
+on $r$ by oddness of the local linear forms on disjoint groups.
+Put $\tau(U)=\Pr_X(\mathcal T(r(X),U))$.
+Averaging first over the group signs in \eqref{eq:triangle}
+gives $\E_X[f(X)P_0(s(X),r(X))]=-\tau(U)/2$.
+For a fixed input, averaging instead over the Gaussian signs
+$\epsilon$ gives
+$\E_\epsilon P_0(s,r)=-f(x)\one_{\mathcal T(r,U)}/2$.
+The actual sign $P(R(x))$ has the extra common factor
+$\sgn(Y\kappa_2(b))$, which cancels in the product defining $A$.
+Consequently
+\[
+       A(R(x))=\frac{f(x)}4
+                    \E_U[\tau(U)\one_{\mathcal T(r(x),U)}].
+\]
+This has strict sign $f(x)$. For example $\mathcal T(r,U)$
+contains an open neighborhood of $U_a=r_a$ where all three
+lengths equal at the center. Every fixed input pattern has
+positive mass in the law defining $\tau$.
+
+For the second statistic we obtain
+\[
+      B=-\frac12\sqrt{\frac2\pi}\,
+              \E\sgn\kappa_2(b)\,\E_U\tau(U)>0 .
+\]
+To confirm strict positivity, $\kappa_2(b)=\E_G\phi'''(b+G)$
+is negative for $|b|\le1$ as in~\cite{directions}.
+With $\gamma$ the standard normal density integrate by parts
+and pair $y,-y$ to write it as
+\[
+ \int_0^\infty\phi''(y)
+       \big((y-b)\gamma(y-b)+(y+b)\gamma(y+b)\big)\,\mathrm dy .
+\]
+The bracket is positive for $y>0$ and $|b|\le1$ by
+$y-b\tanh(by)>0$, whereas $\phi''(y)<0$.
+Since $\Pr(|b|\le1)>1/2$, the sign expectation is negative.
+Theorem~\ref{thm:sufficient} now applies.
+\end{proof}

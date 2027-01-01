@@ -1,0 +1,133 @@
+\section{One hidden layer misses the even part}\label{sec:single}
+
+We complete the depth comparison. The argument here allows fixed
+input multipliers $1\le\alpha_i\le2$, so the input of the network
+is $\widetilde x_i=\alpha_i x_i$. In the unmodified problem
+take all $\alpha_i=1$. Put
+\[
+     p_\alpha(x)_A=\sum_{i\in[r]\setminus A}
+           \alpha_i^2 x_i\widehat f(A\cup\{i\}),\qquad |A|=j.
+\]
+Suppose $\min_x\|p_\alpha(x)\|_2\ge d^{-o(1)}$.
+\begin{proposition}\label{prop:single}
+At $H=1$ and the scales of \eqref{eq:scale}, the minimum test
+mean squared error through $T$ is at least
+\[
+             \E_X \left(\frac{f(X)+f(-X)}{2}\right)^2-o(1).
+\]
+The right side is bounded away from zero for every fixed rule
+with even first degree $k\ge2$.
+\end{proposition}
+
+\begin{proof}
+Consider one initial neuron and write $u_i=\alpha_i Z_i/\sqrt d$
+with $Z_i$ independent standard normals, $b$ its bias and $a$
+its independent standard normal readout. Let
+$\sigma^2=d^{-1}\sum_i\alpha_i^2$ and set
+\[
+        L_j(b,\sigma)=\E_G \phi^{(j+1)}(b+\sigma G)
+\]
+for a standard normal $G$. The Walsh coefficient of its derivative
+mask $\phi'(b+u^\top X)$ at a relevant set $A$ of size $j$
+satisfies
+\begin{equation}\label{eq:single}
+    d^{j/2}\E_X\chi_A(X)\phi'(b+u^\top X)
+       =L_j(b,\sigma)\prod_{i\in A}\alpha_i Z_i+O_{L^2}(d^{-1/2})
+\end{equation}
+over the random neuron. Indeed express the half differences
+as an integral of the $j$th derivative in the sign coordinates.
+After extracting the displayed product of weights, remove those
+coordinates from the argument at cost $O(\sum_{i\in A}|u_i|)$.
+Replace the other signs by standard normals one by one at cost
+$O(\sum_i |u_i|^3)$ by Taylor expansion to second order and
+bounded derivatives. Changing the resulting standard deviation
+to $\sigma$ costs $O(|\sum_{i\notin A}u_i^2-\sigma^2|)$ since
+$\sigma\ge1$. The three costs are $O(d^{-1/2})$ in every fixed
+moment by Gaussian moments and the fixed-moment bound for sums
+of centered independent squares. H\"older gives \eqref{eq:single}.
+The same difference formula bounds the unscaled $L^2$ norm
+at any fixed level $l$ by $O(d^{-l/2})$.
+
+As in the first-gradient calculation, the leading change of the
+bottom preactivation evaluated at $x$ is
+\begin{equation}\label{eq:leading}
+ d^\delta\, a L_j(b,\sigma)\sum_{|A|=j,\ A\subseteq[r]}
+                       p_\alpha(x)_A\prod_{i\in A}\alpha_i Z_i.
+\end{equation}
+The two factors of $\alpha_i$ in $p_\alpha$ come from training
+and evaluating the same weight. For detail, multiplication by
+$X_i$ pushes the degree-$k$ terms containing $i$ to degree $j$.
+Other terms have degree at least $k$, and on irrelevant columns
+at least $k+1$. The expected squared row norm of the remaining
+population weight change, including the error in
+\eqref{eq:single}, is $O(D^2d^{-k})$, a small quantity.
+The same estimate holds for initial changes of bias and raw
+readout. The population prediction term has negligible cost
+by conditional Gaussian moments of the initial score, and
+conditional variance bounds empirical errors in expected squared
+norm by $O(D^2(d+1)/n)$.
+
+We check that the factor multiplying $d^\delta$ in
+\eqref{eq:leading} has a small probability of falling below
+$d^{-\delta/3}$ in magnitude, simultaneously on the finitely
+many relevant assignments. The Gaussian readout has bounded
+density. The multilinear polynomial in the $Z_i$ has a coefficient
+of size at least $d^{-o(1)}$. For any fixed positive $c$, its
+probability of magnitude below $d^{-c}$ is small. Indeed condition
+on variables outside a monomial with such a coefficient. Its
+highest product coefficient is still that value. Induct on
+degree by writing the polynomial as affine in the first
+remaining variable. Unless its slope has magnitude below
+$d^{-c/2}$ use the Gaussian density, and otherwise apply the
+induction to the slope.
+
+For $L_j$ the same probability bound holds uniformly in
+$1\le\sigma\le2$. For $b\to+\infty$,
+$e^{2b}L_j(b,\sigma)$ converges uniformly to
+$4(-2)^j\E e^{-2\sigma G}$, by differentiating the explicit
+tanh formula and dominated convergence, uniformly using the
+integrable bound $C e^{4|G|}$. The negative tail follows by
+parity. Gaussian tails for $b$ therefore suffice outside a
+compact set. On any compact rectangle, these functions are
+analytic in $b$, for example by convolution with a Gaussian,
+and not identically zero for any fixed $\sigma$. Thus at every
+point some finite derivative in $b$ is nonzero. By continuity
+take a finite cover by rectangles where one such derivative
+has magnitude bounded below. On an interval with $l$th derivative
+so bounded, $l\ge1$, the length of a set of function magnitude
+at most $h$ is $O(h^{1/l})$. To see this, choose $l+1$ points separated by
+a fixed multiple of that length and apply the divided difference
+mean value theorem. Order zero needs no estimate. Bounded density
+proves the claim. Combining the three bounds proves the required
+margin, for example with threshold $d^{-\delta/9}$ for each
+factor.
+
+Consequently the features after one step are close in joint
+row and test RMS to the signs of \eqref{eq:leading}, with small
+error. We recall why this persists. Discard a small fraction of
+rows by Markov for the margins, large initial norms, biases
+larger than $d^{\delta/3}$ and large row errors, requiring the
+sample-independent weight error norm to be bounded and sampling
+errors small enough to cost at most one per input. On the remaining
+rows the initial and error linear forms are subgaussian on fresh
+signs, so the intended margins exceed $d^{\delta/2}$ except on
+a fraction exponentially small in a power of $d$. The same
+conclusion holds empirically by imposing the estimate on the
+sample-independent terms and averaging before discarding rows
+for sampling errors. The readout RMS is polynomial throughout,
+so after a further small deletion each remaining readout is
+polynomially bounded at every step. On good examples the mask
+is exponentially small, and elsewhere the empirical exceptional
+fraction suffices. Induction in the bottom update thus keeps
+the margins at least half their size through $T$.
+
+Each leading sign is odd in $x$. Since the effective readout
+norm is $O(1/L+\eta T)$, the trained predictor is within $o(1)$
+in test RMS of an odd function at every step, using zero at
+initialization. Orthogonality to the even part of $f$ proves
+the result. That part contains at least one nonzero coefficient
+at the fixed even degree $k$.
+\end{proof}
+
+Together with Theorem~\ref{thm:main} and the two-layer
+criterion this proves Corollary~\ref{cor:depth}.

@@ -1,0 +1,130 @@
+\section{Two statistics of a random polynomial}\label{sec:test}
+
+For the general criterion take any fixed Boolean rule on
+at most $r$ unknown bits, relabeled into $[r]$ for analysis.
+Write $\chi_A(x)=\prod_{i\in A} x_i$,
+$\widehat f(A)=\E[f(X)\chi_A(X)]$ and let $k\ge2$ be the
+least degree with a nonzero coefficient. Put $j=k-1$ and
+\[
+    p(x)_A=\sum_{i\in[r]\setminus A}x_i\widehat f(A\cup\{i\}),
+                          \qquad |A|=j,\quad A\subseteq[r].
+\]
+Assume $p(x)\ne0$ for all inputs and let
+$R(x)=p(x)/\|p(x)\|_2$ with finite range $\Rays$.
+Assume $f$ is determined by $R$, writing $f_u$ for its value
+on $u$ and $M_u=\E[f(X)\one_{\{R(X)=u\}}]$.
+
+For independent standard normals $w_i$, $b$ and $Y$, form
+\[
+     \kappa_j(b)=\E_{G\sim\N(0,1)}\phi^{(j+1)}(b+G),\qquad
+     P(u)=\sgn\left(Y\kappa_j(b)
+                    \sum_{|A|=j}u_A\prod_{i\in A}w_i\right).
+\]
+The sign is almost surely defined. The polynomial is nonzero,
+and $\kappa_j$ is analytic and not identically zero since
+Gaussian-smoothed tanh is bounded and nonconstant. Use
+\begin{align}
+   A(u)&=\sum_v M_v \E[P(v)P(u)],\nonumber\\
+   B&=\sum_v M_v\E[Y P(v)] .                        \label{eq:AB}
+\end{align}
+The first statistic is the prediction from one kernel action
+on the label, evaluated at $u$. The second is the alignment
+of the label-weighted feature with the scalar reverse signal.
+
+\begin{theorem}\label{thm:sufficient}
+Suppose $A(u)$ has strict sign $f_u$ on every pattern and
+$B\ne0$. The conclusion of Theorem~\ref{thm:main} holds for
+every fixed $H\ge3$, using
+$D=d^{(k-1)/2+\delta}$ in \eqref{eq:rate}.
+\end{theorem}
+
+\paragraph{Finite direction criterion used in the proof.}
+We recall the result and notation needed from~\cite{directions}.
+The finite Gaussian calculation below computes random scalar
+first features $\Phi_l(u)$, reverse queries $q_l^*(u)$, and
+second signs $S_l(u)$, all on the fixed pattern set.
+Under the above assumptions on $p,f$ and the stated rates,
+the final classes are the positive rays of the columns
+\[
+              C_H(v,u)=1+\E[\Phi_{H-1}(v)S_{H-1}(u)].
+\]
+If these classes determine the label, then the test loss
+conclusion follows at widths and sample sizes independently
+above polynomial thresholds. The finite direction theorem
+applies since the $M_v$ are all nonzero. In particular
+separation follows if
+\begin{equation}\label{eq:linear}
+      A_{H-1}(u)=\sum_v M_v\E[\Phi_{H-1}(v)S_{H-1}(u)]
+\end{equation}
+has sign $f_u$ up to a global reversal. Indeed
+$\sum_v M_v=0$, so this is a linear functional of the column.
+We will prove this strict separation as the initialization
+factors tend to zero. The calculation refines the small
+variance analysis for two patterns in~\cite{linear}.
+
+\subsection{The scalar construction}
+
+All expectations below are over scalar random variables. For
+a list its Gram uses the inner product $\E XY$. A new Gaussian
+block is centered with specified covariance, independent of
+the previous blocks. When extending a block retain its old
+coordinates and draw the conditional Gaussian innovation
+independently. Write $[Z\to X]Y$ for projection of $Y$ onto
+the span of the $Z$ variables followed by the isometry
+$Z_i\mapsto X_i$, where the two lists have equal Grams.
+
+Use commuting formal variables $t_i$ with $t_i^2=0$, writing
+$t_A=\prod_{i\in A}t_i$. Smooth functions of these polynomials
+are evaluated by the finite Taylor expansion at their constant
+term. Put $g_{[v]}(x)=\E_G g(x+\sqrt v G)$ for a standard
+normal $G$. Draw independent standard normals
+$w_1,\ldots,w_r,b_1,\ldots,b_H,a$. Initialize
+$\mathcal P_1=b_1+\sum_i w_i t_i$, $v_1=1$ and $\sigma_1^2=2$.
+In forward order compute
+\[
+     H_l=\phi_{[v_l]}(\mathcal P_l),\quad
+     D_l=(\phi')_{[v_l]}(\mathcal P_l),\quad
+     r_l=\E_G\phi(\sigma_l G)^2 .
+\]
+For $l\ge2$ first draw $(Z_{l,A})_A$ with the Gram of the
+coefficients $(H_{l-1,A})_A$, and put
+\[
+ \mathcal P_l=b_l+\lambda_l\sum_A Z_{l,A} t_A,\quad
+ v_l=\lambda_l^2(r_{l-1}-\E H_{l-1,\emptyset}^2),\quad
+ \sigma_l^2=1+\lambda_l^2 r_{l-1}.
+\]
+
+Normalize every reverse field at layer $l$ by dividing out
+$\prod_{i>l}\lambda_i$. This changes neither the signs nor
+the projection isometries since the same factor is removed
+from both lists of each reverse block. Thus in these units
+put $G_H=a$ and, descending, $Q_l=D_l G_l$. When $l\ge2$
+draw $(Y_{l-1,A})_A$ with the Gram of $(Q_{l,A})_A$ and set
+$G_{l-1}=\sum_A Y_{l-1,A}t_A$. Write
+\[
+               \Phi_1(u)=S_1(u)=
+                    \sgn\left(\sum_{|A|=j}u_A Q_{1,A}\right).
+\]
+For $l=2,\ldots,H$ extend the old $Z_l$ by $Z_l^*(u)$ with
+joint Gram that of $(H_{l-1,A})_A,(\Phi_{l-1}(u))_u$ and set
+\begin{align}
+ z_l^*(u)&=b_l+\lambda_l\left(
+             Z_l^*(u)+[Y_{l-1,\cdot}\to Q_{l,\cdot}]
+                                      \Phi_{l-1}(u)\right),\nonumber\\
+ \Phi_l(u)&=\phi(z_l^*(u)).                         \label{eq:forward}
+\end{align}
+On the reverse pass set $g_H^*(u)=a$ and
+$q_l^*(u)=\phi'(z_l^*(u))g_l^*(u)$, moving down to $l=2$.
+At $l\ge3$ extend $Y_{l-1}$ by $Y_{l-1}^*(u)$ with joint Gram
+that of $(Q_{l,A})_A,(q_l^*(u))_u$. Set
+\[
+   g_{l-1}^*(u)=Y_{l-1}^*(u)+
+         [(Z_{l,\cdot},Z_l^*)\to(H_{l-1,\cdot},\Phi_{l-1})]q_l^*(u).
+\]
+Finally form, in forward order from $l=2$,
+\begin{align}
+ C_l(v,u)&=1+\E[\Phi_{l-1}(v)S_{l-1}(u)],\nonumber\\
+ S_l(u)&=\sgn\Big(\sum_v M_v C_l(v,u)q_l^*(v)\Big),\qquad
+ A_l(u)=\sum_v M_v\E[\Phi_l(v)S_l(u)] .             \label{eq:S}
+\end{align}
+We need this last calculation only through $H-1$.

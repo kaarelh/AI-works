@@ -1,0 +1,135 @@
+\section{Features and scales}\label{sec:features}
+
+Write $\E_n,\|\cdot\|_n$ for averages and RMS on the training
+sample and $\|\cdot\|_{p,X}$ for a population $L^p$ norm.
+We use Euclidean norms for vectors, Frobenius norms for
+parameter differences and the square root of the sum of
+squared norms for blocks of parameters. For vector-valued
+functions the RMS includes the squared Euclidean norm.
+
+Temporarily keep $B$ at its initial value $B_0$. Put
+\begin{equation}\label{eq:features}
+  U_1=\phi(B_0 x)/\sqrt m,\qquad
+  U_2=\phi(\sqrt m W U_1)/\sqrt m,\qquad
+  U_3=\phi(\sqrt m V U_2)/\sqrt m.
+\end{equation}
+Write $D_2,D_3$ for the diagonal matrices of activation
+derivatives at the respective preactivations. Use
+$\Theta=(a,V,W)$ and $F_\Theta=a^\top U_3$. Its gradients are
+\begin{equation}\label{eq:derivative}
+ \partial_a F_\Theta=U_3,\qquad
+ \partial_V F_\Theta=(D_3a)U_2^\top,\qquad
+ \partial_W F_\Theta=(D_2 V^\top D_3 a)U_1^\top .
+\end{equation}
+Define the size of a state as
+\[
+          L=1+\|a\|+\|V-V_0\|_{\fro}+\|W-W_0\|_{\fro}.
+\]
+We denote the derivative into sample or population RMS
+by $J_\Theta$. In the sample norm its adjoint acts as
+$J_\Theta^* r=\E_n r\,\nabla F_\Theta$.
+
+\begin{lemma}\label{lem:feature}
+With probability tending to one, simultaneously in both
+sample and population norms,
+\begin{align}
+ \|H U_1\|_{\rms} &\le(1+o(1))\lambda\|H\|_{\fro},
+    &\|H U_j^0\|_{4}&\le C\lambda\|H\|_{\fro}
+                                  \quad (j=1,2,3),\label{eq:feature}\\
+ \|H U_j\|_4&\le C\lambda L^{j-1}\|H\|_{\fro},
+    & \|J_\Theta\|_{\op}&\le C\lambda L^2 .\label{eq:J}
+\end{align}
+Here $U_j^0$ denotes the initial feature, $H$ is any fixed
+matrix of compatible dimensions and the estimates are
+uniform over such matrices and states.
+\end{lemma}
+\begin{proof}
+Let $K_0(x,x')=x^\top x'/d$ and let $K_j$ be the covariance
+kernel obtained by applying $\phi$ to a centered Gaussian
+function with covariance $K_{j-1}$. Its diagonal is $v_j$.
+Each $K_j$ is a series in the overlap $u=x^\top x'/d$
+with nonnegative coefficients on odd powers summing to
+$v_j$. Indeed the orthonormal Gaussian Hermite expansion
+gives a series in the previous normalized covariance, with
+coefficients the squares of the Hermite coefficients of
+$\phi(\sqrt{v_{j-1}} Z)$. The linear coefficient of $K_1$
+is $\mu_1^2$ by Gaussian integration by parts.
+
+With probability tending to one,
+\begin{equation}\label{eq:kernel}
+       \sup_{x,x'}|U_j^0(x)^\top U_j^0(x')-K_j(x,x')|
+                             \le d^{-100}\quad (1\le j\le3).
+\end{equation}
+Conditional on the previous layer the row pairs are independent.
+Use Hoeffding and a union over $4^d$ pairs, at precision
+$d^{-110}$, then induction. The Gaussian expectation of a
+product of two tanh functions is Lipschitz in the two by two
+covariance entries by Gaussian interpolation and the bounded
+second derivatives of the product. This applies also at
+singular covariances by continuity.
+
+The degree-one eigenvalue of $K_1$ is
+$\lambda^2=\mu_1^2/d+O(d^{-2})$. To check the expansion,
+the eigenvalue of $u^l$ on a singleton is $\E u^{l+1}$ by
+symmetry, with one input fixed. This is at most $3/d^2$
+for odd $l\ge3$. The singleton eigenvalue is maximal.
+Indeed for a power of the overlap the eigenvalue on a set
+is the probability that $l$ uniform draws from $[d]$ give
+precisely this set of odd counts. Adding two coordinates
+cannot increase the probability, by conditioning on draws
+outside the two coordinates. Thus on odd levels at least
+three the eigenvalues are at most $1/\binom d3$ by symmetry
+and total probability. Even levels vanish. This proves the
+population RMS bound. The empirical second moment of $U_1$
+differs from the population one by $\Opp(1/\sqrt n)$ in
+Frobenius norm by taking the variance of the average, since
+$\|U_1(x)\|\le1$. This proves its empirical version.
+
+For a scalar projection of $U_j^0$ the square of the
+$L^4$ operator norm is the supremum of the quadratic form
+of its kernel on functions of $L^{4/3}$ norm at most one,
+by duality. The linear power of $u$ costs $O(1/d)$
+by the bounded $L^4$ norm of unit bit projections.
+The sum of higher powers is bounded by $|u|^3$, whose
+$L^4$ norm on pairs is $O(d^{-3/2})$. Apply H\"older on
+pairs. These moment bounds hold also on the sample with
+high probability. For the bit projections use concentration
+of all fourth moment entries to accuracy $d^{-5}$. For
+the twelfth moment of $u$ use concentration of the two-sample
+average with replacement, whose variance is $O(1/n)$
+by counting terms sharing an index. The diagonal cost
+is at most $1/n$. Equation~\eqref{eq:kernel} now gives the
+bound on scalar projections in both norms. The general
+matrix bound follows by applying the triangle inequality
+to the sum of squared coordinates.
+
+Finally $\|U_2-U_2^0\|_4\le C\lambda\|W-W_0\|_{\fro}$
+by Lipschitz continuity, which gives the $j=2$ assertion
+of~\eqref{eq:J}. For $j=3$ split
+$V U_2-V_0 U_2^0=(V-V_0)U_2+V_0(U_2-U_2^0)$
+and use $\|V_0\|_{\op}\le C$ with high probability.
+The derivative bound follows by testing~\eqref{eq:derivative}
+against unit variations. For the $W$ block, for example,
+use $\|a\|\|V\|_{\op}\|\dot W U_1\|_{\rms}$.
+\end{proof}
+
+\paragraph{Training the first matrix.}
+All calculations with $B$ fixed will be used also for the
+actual run, with a uniform additive error at most $d^{-50}$
+per step in the predictions and $\Theta$ updates. To see this,
+work through at most $d$ steps and until $L>d^2$.
+The pointwise derivative in $B$ has norm at most
+\[
+     \|a\|\|V\|_{\op}\|W\|_{\op}\sqrt{d/m}.
+\]
+The initial operator norms of both square matrices are
+bounded with high probability. Because $|F|\le\|a\|$,
+$\|B-B_0\|_{\fro}\le d^{12}/\sqrt m$ throughout this
+interval. Thus replacing $B$ by $B_0$ changes the unnormalized
+second and third preactivations by at most $d^{19}/\sqrt m$
+in Euclidean norm uniformly in the input, using Lipschitz
+continuity. By~\eqref{eq:derivative} and bounded derivatives,
+the predictions and parameter gradients then change by at
+most $d^{30}/\sqrt m$, which suffices. This also holds if
+one upper array is frozen. The estimates below close the
+size bounds well within the indicated interval.

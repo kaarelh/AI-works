@@ -1,0 +1,123 @@
+\section{Why a good ridge must recover a threshold}
+
+By sign symmetry we can work with nondecreasing labels.
+The following fact uses no network assumptions.
+
+\begin{lemma}\label{lem:shift}
+Suppose~\eqref{eq:diff} holds, $\E f\to0$, and
+\[
+   \|f-h(\theta^\top X)\|_2\to0,\quad
+         \|\theta\|=1,\quad \operatorname{Lip}(h)\le M=L^{2b+2}.
+\]
+Then $f$ agrees with a regular halfspace outside a set
+of probability $o(1)$.
+\end{lemma}
+\begin{proof}
+We can clip $h$ to $[-1,1]$. First discard the coordinates
+with $|\theta_i|>\delta^{1/4}$. There are at most
+$\delta^{-1/2}$ of them. Resampling those bits independently
+changes the target on probability at most $\delta^{1/2}$,
+by replacing one bit at a time and using the influence
+bounds. Here $\delta>0$ eventually by the balance
+assumption. Average $h$ over the replaced bits.
+Jensen's inequality gives an $o(1)$ RMS approximation
+to $f$ of the form $H(S)$, where $S=e^\top X$,
+$e$ is the remaining coefficient vector divided by
+its length $r$ and $\operatorname{Lip}(H)\le M r$.
+In fact $r\ge1/(2M)$ eventually, since the variance
+of the approximant tends to one and its RMS distance
+from the constant obtained by setting the remaining
+sum to zero is at most $Mr$. Thus
+\[
+        \eta:=\|e\|_\infty\le 2M\delta^{1/4},
+                       \qquad M\eta^{1/3}\to0.
+\]
+By changing the signs of $e$ and the argument of $H$
+if necessary, we may assume $\|e_+\|^2\ge1/2$, with
+$e_+$ the vector of positive parts.
+
+For a bounded nonnegative shift $u$, couple $X$ to
+$X'$ by independently replacing each negative bit
+by a positive bit with probability
+\[
+                    p_i=u(e_i)_+/\|e_+\|^2 .
+\]
+These probabilities are at most one for large $d$.
+The resulting law has density $\prod_i(1+p_i X_i)$
+relative to the original, of second norm at most
+$\exp(\sum_i p_i^2/2)\le e^{u^2}$. Also
+$\E(e^\top X'-S)=u$ and the variance of this
+difference is bounded by $2\sum_i e_i^2 p_i=O_u(\eta)$.
+Monotonicity gives $f(X')\ge f(X)$ pointwise.
+Consequently
+\[
+   \E (H(S)-H(S+u))_+\le
+    (1+e^{u^2})\|H(S)-f(X)\|_2+C_u M\sqrt\eta=o(1)
+\]
+uniformly for $u$ in any fixed bounded positive interval.
+
+We can replace $S$ here by a standard normal $G$.
+Indeed for any $D$-Lipschitz test function the expectation
+error is $O(D\eta^{1/3})$. Smooth it on scale
+$\eta^{1/3}$ by Gaussian convolution. This costs
+$O(D\eta^{1/3})$ and gives a third derivative bounded
+by $C D\eta^{-2/3}$ by differentiating the kernel twice
+against the bounded first derivative. Replace the summands
+one by one by Gaussians with the same variance and
+use Taylor's formula, with $\sum_i |e_i|^3\le\eta$.
+This also gives $\E H(G)\to0$ and $\E|H(G)|\to1$.
+
+For independent standard normals $G,G'$ we deduce
+\[
+          \E\ind_{\{G<G'\}}(H(G)-H(G'))_+\to0 .
+\]
+On $0<G'-G\le K$ integrate the preceding bound over
+$u\in[0,K]$, using the bounded density of $G'$.
+Then let $K\to\infty$. It follows that
+$H(G)$ approaches $\sign G$ in first norm.
+Indeed the sets $\{G<0,H(G)>1/2\}$ and
+$\{G>0,H(G)<-1/2\}$ have probabilities differing by
+$o(1)$ by balance and concentration near the two signs.
+The product of their probabilities tends to zero by
+the last display. To transfer back to $S$ replace
+the sign by a Lipschitz ramp on $[-\epsilon,\epsilon]$,
+use the comparison just proved and let $\epsilon\to0$.
+Convergence of $S$ in distribution controls the cost
+of the ramp. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} given Theorem~\ref{thm:ridge}]
+The equivalence of the two target properties follows
+from the fair-bit central limit theorem. When $q$ stays
+positive the direction $c/q$ is regular. Its projection
+$Z$ has $\E|Z|\to\sqrt{2/\pi}$ and
+\[
+        q=\E fZ=\E|Z|-2\E |Z|\ind_{\{f Z<0\}}.
+\]
+The limiting equality forces agreement with the threshold
+by discarding a small interval at zero. Conversely, test
+against the normal to any approximating regular halfspace
+and use Cauchy--Schwarz. The threshold $q^2\to2/\pi$
+implies learning at the stated deadline by Theorem 1
+of~\cite{votes}. The cap is inactive and the additional
+time divided by $R^2 L^2$ diverges.
+
+Conversely if even the smallest MSE tends to zero, then
+$\E f\to0$ by oddness of the network. No subsequence
+can have $q<0.63$ since before the capped deadline the
+scores there have vanishing RMS by the pre-amplification
+bound of Theorem 1 of~\cite{votes}. On the remaining
+sequence~\eqref{eq:ridge} implies existence of a deterministic
+ridge approximation as in Lemma~\ref{lem:shift}. Indeed
+the distance from $f$ to this class is bounded by the
+sum of two errors tending to zero in probability.
+This proves necessity. Finally
+$\|\E_n f X-c\|=O_{\pr}(\sqrt{d/n})$, negligible on
+the time scales in~\eqref{eq:time} for $q\ge0.63$.
+For the sample deadline one may take a slightly larger
+$b$ in the ridge bound, using only $\delta\to0$ in that
+theorem. In Lemma~\ref{lem:shift} the inequality
+$M\eta^{1/3}\to0$ still holds with $M=L^{2b+3}$ since
+$12(4/3)(2b+3)<100 b$ for $b>2$. The capped case with
+$q<0.63$ uses the same pre-amplification bound.
+\end{proof}

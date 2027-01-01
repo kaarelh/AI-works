@@ -1,0 +1,262 @@
+\section{The exact deadline near a regular halfspace}
+\label{sec:positive}
+
+Now assume~\eqref{eq:rule}. Use $V,U,A$ from
+\eqref{eq:exp}. Put
+\[
+    A_0=(\mu V+h U/\sqrt d)/b,\qquad
+           Q=\proj_{A^\perp},\qquad Q_0=\proj_{A_0^\perp}.
+\]
+Here projections are in the conditional Gaussian
+Hilbert space. The Gram matrix of $V,U$ has
+bounded eigenvalues with reciprocals of bounded
+moments outside negligible events, by applying
+the third mask estimate to $1,\sqrt d\,z$.
+In particular both $\|A_0\|$ and its reciprocal
+have bounded moments since $h$ is bounded above
+and below. The same holds for $A$ by the
+$O_q(1/(db))$ error in~\eqref{eq:exp}. All
+uses of these reciprocal bounds may exclude
+negligible events. In estimates of bounded sign
+kernels we simply pay their probability separately.
+
+The magnitude of the projected leading slope satisfies
+\begin{equation}\label{eq:slope}
+    \left\|Q_0\frac h b V\right\|
+        = h^2 s\,
+           \frac{\sqrt{\|V\|^2\|U\|^2-\ip{V}{U}^2}}
+                {\|A_0\|},\qquad
+   \left\|(Q-Q_0)\frac h b V\right\|=O_q(s/\sqrt d).
+\end{equation}
+The first identity is the area formula for the
+two vectors $A_0,V$. For the second use normalization
+and~\eqref{eq:exp}. This computation gives the
+fourth-root scale. We use moment estimates over
+$Z$ and independent uniform inputs below.
+
+\subsection{Necessity of the update count}
+
+In~\eqref{eq:exp} write $f_x=dt_0 A+L_x$.
+The perturbation has norm $O_q(1/b)=O_q(\sqrt d)$.
+By~\eqref{eq:slope} its projection $Q L_x$ has norm
+$O_q(r)$. In this estimate use
+$\|E x\|=O_q(1/(\sqrt d b))$ by sign moments and
+$\|R(x)\|=O_q(1/(db))$. Except on negligible events,
+the angle to the common direction $A$ is acute and
+bounded by a constant times
+$\|Q L_x\|/(d\|A\|)$. Its expectation is therefore
+$O(r/d)$. The triangle inequality and smoothness
+of $\Phi$ give
+$\E_{x,y}|\Gamma(x,y)-\Phi(1)|=O(r/d)$.
+Taking $W=Y-\mu$ yields
+\[
+              \ip{W}{\Gamma W}=O(r/d),\qquad
+                    \E W Y=1-\mu^2\to1 .
+\]
+If $Tr/d$ stays bounded along a subsequence, this
+contradicts the first consequence of~\eqref{eq:path}.
+This proves the remaining necessity.
+
+\subsection{A Gaussian kernel on the learned direction}
+
+Choose a fixed large $C_0$ and restrict the mask $Z$
+to an event $E_0$ of probability bounded below where
+the singular values of $[V\ U]$ lie in
+$[1/C_0,C_0]$ and $\|A-A_0\|\le d^{-1/4}$.
+The preceding estimates justify this choice. On
+this event $\|A\|$ is bounded above and below for
+large $d$. Set
+\[
+                    q=s/r\in(0,1],\qquad m_*=(d/r)^2 .
+\]
+In the arcsine series of the kernel choose odd powers
+$m\in[m_*,2m_*]$ with probabilities proportional
+to their coefficients. The coefficients are positive
+of order $m^{-3/2}$ by the binomial expansion of the
+derivative. As in~\cite{blocks}, averaging a chosen
+power of $\ip{\bar f_x}{\bar f_y}$ over these $m$
+and $Z$ given $E_0$ produces a positive semidefinite
+kernel $K_*$ with
+\begin{equation}\label{eq:dom}
+                     \Gamma\succeq c (r/d) K_* .
+\end{equation}
+Indeed all discarded powers are positive semidefinite,
+their retained coefficient mass is of order $r/d$,
+and $\Phi$ has a positive linear coefficient.
+
+\begin{lemma}\label{lem:gaussian}
+There are probability mixtures $G_d(t)$ of functions
+$c_1 e^{-c_2 t^2}$, with both parameters in a fixed
+compact subinterval of $(0,\infty)$, such that
+\begin{equation}\label{eq:gaussian}
+   \|K_*(x,y)-G_d(q(z(x)-z(y)))\|_{L^2(x,y)}
+                                                =O(d^{-1/4}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on the restricted masks in all the
+following joint moment estimates. Expanding
+normalization about $dt_0 A$ gives
+\[
+  \bar f_x=\bar A+\frac{Q L_x}{dt_0\|A\|}
+                                 +O_q(1/(d^2 b^2)).
+\]
+Indeed the second derivative of normalization costs
+$O(d^{-2})$ in this neighborhood. The excluded event
+$\|L_x\|>dt_0\|A\|/2$ has negligible probability,
+and the estimates extend by boundedness of the unit
+vectors and the moment bounds on $L_x$.
+After multiplying by $\sqrt m\asymp d/r$ this error
+is $O_q(s/(r\sqrt d))$. We can replace $Q(h/b)V$
+by $Q_0(h/b)V$ at the same order by~\eqref{eq:slope}.
+Dropping $Ex$ costs $O_q(d^{-1/4})$, since
+\[
+        \frac1{r\sqrt d\,b}=\frac{\sqrt s}{r d^{1/4}}
+                                       \le d^{-1/4}.
+\]
+Dropping $R(x)$ costs even less.
+
+For the noise map $C$ use the projection $P_0$
+from~\eqref{eq:C}. Its component along the constant
+Walsh mode of $D$ can be dropped after the projection
+$Q$ at the same accuracy. Indeed by~\eqref{eq:C}
+and the lower bound on $\|V\|$, its unit direction
+agrees with $\bar V$ up to sign and $O(d^{-1/2})$.
+It follows from~\eqref{eq:slope} that
+\[
+   \frac{|\mu|}{br}\|Q(I-P_0)\|_{\op}
+     \le C\left(\frac{|\mu|s}{r}
+               +\frac1{r\sqrt d}+\frac{\|A-A_0\|}{r}\right)
+                    =O(d^{-1/4})
+\]
+on the restricted event. For the first term use
+$|\mu|s/r\le b s/r=1/(r\sqrt d b)$. The last term
+comes from replacing $Q$ by $Q_0$ and uses the
+definition of $E_0$. The constant-mode component of $Cx$
+has bounded moments. We conclude that
+\begin{equation}\label{eq:distance}
+     \sqrt m(\bar f_x-\bar f_y)=
+           q D_* (z(x)-z(y))+B_*(x-y)+O_q(d^{-1/4}),
+\end{equation}
+where
+\[
+  \lambda=\frac{\sqrt m\, r}{d}\frac{dt_1}{t_0\|A\|},
+  \qquad D_*=\frac\lambda s Q_0\frac h b V,\qquad
+  B_*=\lambda\frac\mu{br}Q P_0 C .
+\]
+The norm of $D_*$ is bounded above and below by
+fixed positive constants by~\eqref{eq:slope}.
+Also $\|B_*\|_{\op}\le C'/\sqrt d$ and
+$\|B_*\|_{\HS}\le C'$ by~\eqref{eq:C}.
+
+For independent signs $x,y$ the squared norm of
+$B_*(x-y)$ differs from $2\|B_*\|_{\HS}^2$ by
+$O_q(d^{-1/2})$, by the second moment of the
+centered quadratic form and hypercontractivity.
+Indeed $\|B_*^* B_*\|_{\HS}=O(d^{-1/2})$.
+Similarly $\ip{D_*}{B_*(x-y)}=O_q(d^{-1/2})$.
+Thus the squared norm on the left
+of~\eqref{eq:distance} equals
+\[
+           q^2\|D_*\|^2(z(x)-z(y))^2+
+                       2\|B_*\|_{\HS}^2+O_q(d^{-1/4}).
+\]
+The inner product power equals
+$(1-\|\bar f_x-\bar f_y\|^2/2)^m$. Replacing this
+by the exponential of minus half the scaled squared
+distance costs $O(1/m)$ in RMS. Indeed the scaled
+distance has bounded moments of every fixed order,
+and $|(1-u/m)^m-e^{-u}|\le C u^2/m$ for $0\le u\le m/2$,
+while larger values have negligible probability by
+high moments since $m\ge d$. The exponential is
+Lipschitz on nonnegative squared distances.
+Averaging over $Z,m$ proves~\eqref{eq:gaussian}
+with $c_1=\exp(-\|B_*\|_{\HS}^2)$ and
+$c_2=\|D_*\|^2/2$.
+\end{proof}
+
+\subsection{Using the learned kernel}
+
+Assume both conditions in~\eqref{eq:criterion}.
+Then $q^{-1}=d^{o(1)}$. For any input weight $w$
+of bounded or subpolynomial second norm, the function
+\[
+                    x\longmapsto\E_y K_*(x,y)w(y)
+\]
+has squared $\Hh_\Gamma$ norm at most
+$C(d/r)\|w\|_2^2$ by~\eqref{eq:dom} and bounded
+diagonal. Its RMS difference from the same integral
+using $G_d(q(z(x)-z(y)))$ tends to zero by
+\eqref{eq:gaussian}. We show that these functions
+approximate $Y$ to every fixed RMS tolerance with
+squared norm $o(T)$.
+
+From every subsequence pass further so $q$ has a
+limit. If this limit is positive, pass further so the
+mixing measures of $G_d$ converge weakly on their
+compact parameter set. Then $G_d(qt)$ converges
+uniformly on compact intervals to a positive mixture
+of Gaussians of fixed nonzero widths. As a kernel
+of the difference of two standard normal inputs
+its integral operator has dense range in Gaussian
+$L^2$. Indeed the Fourier transform of the mixture
+is strictly positive everywhere. A function in the
+null space, multiplied by the standard normal law,
+defines a finite signed measure. Fourier inversion
+of the Gaussian mixture writes the quadratic form
+as the integral of the squared modulus of the
+measure's Fourier transform against a strictly
+positive density. Hence the measure is zero.
+By self-adjointness this proves density. The weights
+can be taken bounded and continuous by approximation.
+Thus one such fixed weight on $z(y)$ approximates
+the sign to any chosen tolerance in the limit.
+The same error transfers to the actual inputs by
+\eqref{eq:ridge} and convergence of independent copies
+of $z$, expanding the squared error with up to three
+independent inputs. Its norm cost $O(d/r)$ is $o(T)$.
+
+If $q\to0$, then $r=1$ eventually and $T/d\to\infty$,
+so $\tau>1$. Here we show that each fixed polynomial
+$p(z)$ of degree $k$ can be approximated with weights
+of norm $O_k(q^{-2k})$, with constants depending
+on the polynomial. Write the two-variable expansion
+of $G_d(z-z')$ at the origin with coefficients
+$a_{ij}$ of $z^i(z')^j$. The matrix
+$(a_{ij})_{0\le i,j\le k}$ is uniformly positive
+definite. Indeed Fourier inversion expresses it as
+the Gram matrix of $(\mathrm i\xi)^i/i!$ under the
+positive Gaussian mixture density in frequency
+$\xi$. This density has a uniform positive lower
+bound on $[-1,1]$ by the parameter bounds, so the
+smallest eigenvalue is bounded below for fixed $k$.
+
+Choose moments $m_j=\E_y w(y) z(y)^j$ through $2k$.
+Set them to zero for $k<j\le2k$, and solve
+\[
+       \sum_{j=0}^k a_{ij} q^{i+j} m_j=[z^i]p(z),
+                              \qquad 0\le i\le k .
+\]
+The inverse bound gives $|m_j|\le C_k q^{-k-j}$.
+These moments are realized by a polynomial weight
+of degree at most $2k$ in $z(y)$ and second norm
+$O_k(q^{-2k})$. The monomial Gram matrix converges
+to the positive definite Gaussian one by~\eqref{eq:ridge}
+and uniform moment bounds for sign sums.
+In the Taylor expansion through total degree $2k$,
+output powers above $k$ have coefficients $O_k(q)$
+by the moment bounds. The remainder before integration
+is bounded by $C_k q^{2k+1}|z-z'|^{2k+1}$ by the
+uniform derivative bounds on the mixtures. Integration
+against $w$ therefore gives $O_k(q)$ RMS error by
+Cauchy--Schwarz and the moment bounds. This proves the
+polynomial approximation claim. Approximate the sign
+itself by a fixed polynomial to any chosen tolerance
+in Gaussian second norm and transfer the error to
+$z$ by~\eqref{eq:ridge} and moment convergence.
+The squared kernel cost is $d^{1+o(1)}=o(T)$.
+
+Both subsequence cases give learning
+by~\eqref{eq:path}, proving sufficiency on the
+original sequence and completing Theorem~\ref{thm:main}.

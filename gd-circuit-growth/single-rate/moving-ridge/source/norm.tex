@@ -1,0 +1,128 @@
+\subsection{How large a readout is needed?}\label{sec:norm}
+
+Every predictor of~\eqref{eq:model} satisfies
+$|F(x)|\le\alpha\|a\|$ pointwise. Thus vanishing MSE
+requires $\alpha\|a\|\ge1-o(1)$. For targets with
+vanishing bit correlations, allowing the readout any
+fixed multiple of this necessary scale gives the same
+characterization. No restriction is imposed during the
+training run. Only the norm at the successful iterate
+enters the statement.
+
+\begin{corollary}\label{cor:norm}
+For every sequence of Boolean targets with
+$\delta\to0$ and every fixed $C\ge1$, the following
+are equivalent:
+\begin{enumerate}
+\item $\displaystyle\min_{0\le t\le T_*,\ \alpha\|a_t\|\le C}
+                                       M_t\to0$ in probability.
+\item $q^2\to2/\pi$.
+\item The targets agree with regular halfspaces outside
+       sets of probability tending to zero.
+\end{enumerate}
+An empty minimum is infinity.
+For $q\ge0.635$ the same equivalence holds with $T$.
+\end{corollary}
+\begin{proof}
+The two target conditions are equivalent as before.
+For sufficiency use the proof of Theorem 1 in
+\cite{votes}, Section 8. For every sufficiently small
+fixed $\eta>0$ it gives a crossing of
+$\alpha\|a_t\|=1-\eta$ within $O_\eta(R^2 L^2)$ steps
+of $t_c$, with overshoot $o(1)$ and test RMS error
+$O(\eta)+o(1)$ outside an arbitrarily small limiting
+probability. This is before the deadline, since $b>2$.
+Taking $\eta$ arbitrarily small proves the claim
+already for $C=1$.
+
+For necessity exclude $q<0.635$ by the pre-amplification
+bound. Up to $t_e$ the scores vanish. Thus by
+Theorem~\ref{thm:any} we can choose deterministic
+instances of~\eqref{eq:ode} and times with
+\[
+   \|\widehat F-f\|_2=o(1),\qquad |A|_m/L\le C+o(1).
+\]
+Indeed the actual and reference parameter distances
+divided by $R$ vanish uniformly in probability in the
+local window, and the reference readout is $R A/\sqrt m$.
+Necessarily $\beta\ne0$ for large $d$. Set
+\[
+   \theta=\beta/\|\beta\|,\quad Z_d=\theta^\top X,\qquad
+            h_d(z)=L^{-1}\overline{A_i\Psi(Y_i\|\beta\| z)} .
+\]
+The functions $h_d$ are odd and uniformly bounded.
+Crucially, they are equicontinuous on compact sets
+away from zero, regardless of the sizes of $Y_i\|\beta\|$:
+\begin{equation}\label{eq:loglip}
+        |z h_d'(z)|\le
+            (|A|_m/L)\sup_{u\in\R}|u\Psi'(u)|\le C' .
+\end{equation}
+The supremum is finite since $\sech^2 y\le4e^{-2|y|}$
+and Gaussian exponential moments are finite. This
+estimate uses the form of the neurons, beyond the
+Lipschitz bound in~\eqref{eq:ridge}.
+
+On any subsequence, pass further, permuting and flipping
+coordinates so the entries of $\theta$ are decreasing
+and nonnegative and converge at each fixed index to $w_i$.
+Take also a locally uniform limit $h$ of the $h_d$
+on $\R\setminus\{0\}$ by~\eqref{eq:loglip}.
+We have convergence in distribution
+\[
+   Z_d\ \Longrightarrow\
+       Z=\sum_{i\ge1} w_i X_i+\sigma G,\qquad
+       \sigma=\sqrt{1-\sum_i w_i^2},
+\]
+with $G$ an independent standard normal. To see this,
+remove a slowly growing prefix whose squared discrepancy
+from the limiting coefficients tends to zero by diagonal
+choice. The removed sum converges in second norm to the
+displayed series and the remaining entries have vanishing
+maximum, giving the independent Gaussian by the central
+limit theorem.
+
+First suppose $\sigma=0$. The unit direction $e=c/q$
+has vanishing maximum entry. We may choose the prefix
+so the squared mass of $e$ removed tends to zero.
+Consequently the pair $(Z_d,e^\top X)$ converges in law
+to $(Z,G')$ with $G'$ an independent standard normal.
+On $|Z_d|>\epsilon$ the expectation of
+$h_d(Z_d)e^\top X$ restricted to that event tends to
+zero for any $\epsilon>0$ with $\pr(|Z|=\epsilon)=0$,
+by independence, local uniform convergence and uniform
+integrability. Replacing $h_d(Z_d)$ by $f$ costs $o(1)$.
+On the remaining event use $|f|=1$ to obtain
+\[
+       \limsup q\le \sqrt{2/\pi}\,\pr(|Z|\le\epsilon).
+\]
+But $\pr(Z=0)\le1/2$ by conditioning on the bits
+other than the first, since $w_1>0$. Letting $\epsilon$
+tend to zero contradicts $q\ge0.635$.
+
+Thus $\sigma>0$ and $Z$ has a strictly positive density
+everywhere. Since $h_d(Z_d)$ approaches the Boolean
+labels in RMS, the continuous function $h$ has values
+in $\{-1,1\}$ everywhere off zero. Indeed any violation
+on a compact subinterval would have positive probability
+also in the approximating laws. By oddness it is a
+sign function up to a global sign. Hence $f$ differs
+from $\sign Z_d$ or its negative with probability $o(1)$,
+by excluding a small interval about zero and the tails.
+If $w_1>0$, the projection excluding the first bit
+converges in law to $\sum_{i\ge2} w_i X_i+\sigma G$.
+The correlation of the sign rule with its first bit
+then tends to the strictly positive probability that
+this limiting variable lies between $-w_1$ and $w_1$.
+This contradicts $\delta\to0$ and vanishing disagreement.
+Thus $\|\theta\|_\infty\to0$ along this further
+subsequence. As every starting subsequence has such
+a refinement, the equivalent correlation condition
+$q^2\to2/\pi$ holds on the full sequence.
+\end{proof}
+
+In particular a sequence of arbitrary targets with
+$\delta\to0$ and $q$ bounded away from $\sqrt{2/\pi}$
+could only achieve vanishing MSE in this window at
+readout norms growing faster than $RL$. We have not
+ruled out such a mechanism without further assumptions
+on the labels.

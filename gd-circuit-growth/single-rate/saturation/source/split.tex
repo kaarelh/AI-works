@@ -1,0 +1,167 @@
+\section{Which inputs can the saturated features separate?}
+\label{sec:split}
+
+Assume $\mu\ne0$ from here through the fitting argument.
+Define the ideal binary feature and its noise average by
+\begin{align}
+ H^*(x,Z)&=\sg\{\mu(q(x)+\nn Z)\},&
+ h^*(x)&=\E_Z H^*(x,Z).                           \label{eq:frozen}
+\end{align}
+At zero we may take either sign. We view $h^*(x)$ as an
+element of $\LL(b,u)$. In this section we show that
+$x\mapsto h^*(x)$ separates precisely the cells
+of~\eqref{eq:cells}, with polynomial separation. We will also
+need small-ball control of the coefficient of $Z$.
+
+\begin{lemma}\label{lem:small}
+There is $a>0$, independent of $\delta>0$, such that
+for $\beta=m^{-\delta}$ and all sufficiently large $m$,
+\[
+             \Pp\{|\nn|\le m^{-1/20}\}\le O(m^{-a}).
+\]
+\end{lemma}
+
+\begin{proof}
+At $\beta=0$ we have
+\[
+  \nn=\mu\,D(b),\qquad
+  D(b)=k_0 H_bP'_b + d_0 J_t(b,1).
+\]
+This function is real analytic by Gaussian convolution
+or analyticity in a complex strip. It has nonzero leading
+exponential tails. Indeed
+\begin{equation}\label{eq:kplus}
+ (1+A)d_0+(1+C)k_0=\E[G'\phi(G)\phi'(G')]>0,
+ \qquad k_0+d_0>0 .
+\end{equation}
+The equality is Gaussian integration by parts at the
+covariance in~\eqref{eq:initialK}. Positivity follows by
+conditioning on $G'$ and using $1+C>0$, and $A\ge C$ gives
+the second assertion. As $b\to+\infty$,
+\[
+       D(b)\sim -8e^2(k_0+d_0)e^{-2b}.
+\]
+This follows from $\phi'(w)\sim4e^{-2w}$,
+$\phi''(w)\sim-8e^{-2w}$, with the same leading terms for
+$\phi(w)\phi'(w)$ and its derivative. The scaled functions
+are dominated under the Gaussian integral by a constant
+times $e^{-2Z}$. At the negative end use evenness of $D$.
+
+On $|b|,|u|\le C_1\sqrt{\log m}$, the difference
+$\nn-\mu D(b)$ and each fixed number of its $b$ derivatives
+are $O(\beta(1+|u|)^{O(1)})$. This follows by
+differentiation of~\eqref{eq:tv}--\eqref{eq:q}, since
+$v\ge1/2$ there for large $m$. In the global averages
+in~\eqref{eq:tv}, the bound $|v-1|\le C\beta(1+|u|)$
+suffices. Outside a fixed compact $b$ interval and within
+these cutoffs, the exponential lower bound therefore
+exceeds both the difference and $m^{-1/20}$ for large $m$.
+On the compact interval, cover by finitely many smaller
+intervals on each of which some derivative of $D$, of
+order $j\ge0$, has absolute value bounded below.
+This is possible by analyticity and~\eqref{eq:kplus}.
+The same holds for $\nn$ with fixed $u$ in the cutoff
+by the derivative estimates. If $j>0$, the set where
+$|\nn|\le h$ in such an interval has length $O(h^{1/j})$.
+Indeed a set of length $l$ contains $j+1$ points separated
+by $l/(3j)$, and their divided difference has magnitude
+at most $C_jh/l^j$ and at least a fixed positive constant.
+Order zero simply excludes the set for small $h$.
+Use bounded Gaussian density and take $C_1$ large for
+the discarded tails. The derivative orders and hence $a$
+can be fixed before choosing $\delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+Let $R=|\Sa|$ and $r=|\C|$. For sufficiently small
+$\beta>0$, inputs from distinct cells satisfy
+\[
+              \|h^*(x)-h^*(x')\|_{\LL(b,u)}\ge c\,\beta^R .
+\]
+Within a cell the two functions are identical.
+Consequently the matrix
+\begin{equation}\label{eq:frozenK}
+   K_*(x,x')=K(1,1,\ip{h^*(x)}{h^*(x')}_{\LL(b,u)})
+\end{equation}
+is constant on cell pairs. As an operator with the
+probability weights of the cells it has smallest eigenvalue
+on cell functions at least $c\beta^{2R(r-1)}$.
+\end{lemma}
+
+\begin{proof}
+Work on a fixed interval $I$ of sufficiently large positive
+$b$ and on $-1\le u\le1$. There $|\nn|$ is bounded above
+and below by positive constants uniformly as $\beta\to0$.
+By~\eqref{eq:frozen} the derivative in $q$ of the Gaussian
+average has magnitude bounded below, since $q$ is bounded.
+We claim that for any real vector $(a_s)_{s\in\Sa}$,
+uniformly in $b\in I$,
+\begin{equation}\label{eq:legendre}
+  \left\|\sum_s a_s w_s\right\|_{\LL([-1,1],\dd u)}
+        \ge c\beta^{R-1}\|(a_s)_s\|_2.
+\end{equation}
+
+Project the $w_s$ onto orthonormal polynomials in $u$ of
+degrees $j=0,\ldots,R-1$ for Lebesgue measure. Divide row
+$j$ of this matrix by $\beta^j$. Its limit, up to a
+nonzero factor for each row, is
+\[
+ \left.
+ \frac1{j!}(P_b s\,\partial_t+\mu P'_b\,\partial_v)^j
+      \big[k_0 H_bP(t,v)+d_0J(t,v)\big]\right|_{t=b,v=1}.
+\]
+To see this, expand in $\beta u$ holding the last
+$\beta^2$ term of $v^2$ and the global numbers $k_s,d_s$
+fixed. Derivatives and remainders of the required orders
+are uniform on the rectangle. Terms of lower degree
+project to zero, and in the limit the square root in $v$
+is locally linear in $\beta u$.
+The displayed expression is a polynomial in $s$ of degree
+$j$. Its top coefficient is nonzero for all sufficiently
+large $b$. In fact
+\[
+  \partial_t^j[k_0 H_bP(t,1)+d_0J(t,1)]_{t=b}
+       \sim 4 e^2(-2)^j(k_0+d_0)e^{-2b}.
+\]
+The same dominated convergence as in
+Lemma~\ref{lem:small} applies, using the rational functions
+of $e^{-2t}$ given by the tanh derivatives.
+Thus the limiting matrix is invertible by polynomial
+interpolation. Choose $I$ compact of positive length
+beyond these finitely many cutoffs. Uniform invertibility
+and undoing the row rescalings prove~\eqref{eq:legendre}.
+
+For distinct cells take
+$a_s=(z-z')^\top(\vvec_s-g_s\uvec_s)$.
+At least one coefficient has absolute value at least
+$c\beta$. If some label-weighted score differs, take that
+level and use $g_s=O(\beta)$. Otherwise an ordinary score
+differs and $|g_s|\ge c\beta$ since $\mu\ne0$ and
+$K(A,A,C)>0$ by positive correlation. The Gaussian densities
+on our rectangle are bounded below. This gives the first
+bound. Within each cell equality follows directly
+from~\eqref{eq:q}.
+
+For the kernel assertion expand $\phi(\sqrt2 Z)$ in
+orthonormal Hermite polynomials. The Gaussian covariance
+formula gives a sum of positive semidefinite matrices
+with terms
+\[
+       c_j \left(\frac{1+\ip{h^*(x)}{h^*(x')}}{2}\right)^j ,
+\]
+where $c_j$ is a squared Hermite coefficient. Choose a
+fixed $j\ge r-1$ with $c_j>0$, possible since tanh is
+not a polynomial. Write $h_i^*$ for the $r$ distinct
+cell vectors. For each $i$ the polynomial
+\[
+           \prod_{l\ne i}
+    \frac{\ip{h-h_l^*}{h_i^*-h_l^*}}{\|h_i^*-h_l^*\|^2}
+\]
+takes value $\ind_{i=p}$ at $h=h_p^*$.
+On $((1,h)/\sqrt 2)^{\otimes j}$ it is a linear functional
+of norm at most $C\beta^{-R(r-1)}$, by using the constant
+coordinate for the unused factors. Testing a linear
+combination of the $r$ tensors with these functionals
+proves the smallest eigenvalue bound. Cell probabilities
+are at least $2^{-k}$.
+\end{proof}

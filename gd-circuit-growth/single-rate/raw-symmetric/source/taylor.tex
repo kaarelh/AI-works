@@ -1,0 +1,42 @@
+\section{The initial linearization misses the modified parity}
+\label{sec:taylor}
+
+We finish the comparison in the introduction.
+Consider the linear model obtained by taking the initial
+first-order Taylor expansion in all the parameters of
+\eqref{eq:mlp}, trained on the same data and at the
+same rate. Let $\zeta(X)$ be the initial output gradient
+divided by $M^{1/2-\epsilon}$. In the corresponding
+scaled parameters the step size is $\beta$.
+As proved in~\cite{kernel}, for any fixed polynomial
+accuracy with sufficiently large $P$ in~\eqref{eq:width},
+with probability tending to one the initial output is
+uniformly negligible and the kernel of these features
+is uniformly approximated by the smooth function
+\[
+          q_{H-1}(t)d_H(t)+\T(t)d_L(t)\kappa(t),
+                       \qquad t=x^\top x'/d .
+\]
+In particular $\sup_X\|\zeta(X)\|$ is bounded.
+For the parity $Y_0$ on $n\to\infty$ active bits and
+any fixed $k$, the smooth kernel estimate from
+Lemma~\ref{lem:mom} on levels at least $k$ implies
+\[
+                       \|\E_X Y_0\zeta(X)\|^2=O_k(d^{-k})
+\]
+on these events, choosing the approximation accuracy
+accordingly.
+
+The Taylor model prediction after $t$ steps is
+$F_0(X)+\ip{w_t}{\zeta(X)}$. Starting at $w_0=0$,
+the training iteration has linear part
+$I-\beta\E_N\zeta\zeta^\top$ for sample average
+$\E_N$. It has operator norm at most one for small
+enough $\beta$, and its additive term has bounded
+norm by bounded labels and features. Hence
+$\sup_{t\le T}\|w_t\|=O(T)$. Choosing $k>2\tau$
+shows that every prediction through $T$ has $o(1)$
+correlation with the pure parity. The modified target
+has $1-o(1)$ correlation with that parity. Testing the
+residual against $Y_0$ proves a test MSE lower bound
+$1-o(1)$ uniformly through the deadline.

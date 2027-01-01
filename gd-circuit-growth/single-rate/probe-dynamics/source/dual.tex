@@ -1,0 +1,103 @@
+\section{A test using linear statistics}\label{sec:dual}
+
+This section eliminates the optimization over laws from $I_e$.
+Fix a subsequence and $M$. Propose a real table $\theta$ with the
+following entries.
+\begin{enumerate}
+\item The inner products $\ip{u_j}{Z_i}$ for opposite probes.
+\item For each call, coefficients $\alpha_j$ expressing its query
+as $\sum_j\alpha_j u_j$ over all probes on its matrix and direction.
+\item The predictions on every training input at every time including
+the end, and the two Gram tables within each layer for the fields
+$h_l$ and $p_l$ across all their indices of example and time.
+\end{enumerate}
+There are $O_H(k^2(T+1)^2)$ entries. The last predictions must give
+weighted RMS error greater than $e$. A table need not come from any
+actual initialization.
+
+Given scalar values $X_0,u_1,Z_1,\ldots,u_J,Z_J$, compute each $v_j$
+by \eqref{eq:reply} with the proposed inner products. Run the scalar
+forward and backward formulas with each call \emph{answered} by
+$\sum_j\alpha_j v_j$. The query itself is computed as usual.
+Use the proposed predictions for every residual and the Gram tables
+for applications of the changes $D_l,D_l^*$ in \eqref{eq:update}.
+For example, an old update adds to the current forward preactivation
+$\eta\omega_i r_i p_{l,i}$ times the proposed inner product of the old
+$h_{l-1,i}$ with the current $h_{l-1}$. All scalar fields are now
+continuous functions of the displayed variables for fixed $\theta$.
+
+Let $G_\theta$ be the vector of scalar discrepancies below.
+\begin{itemize}
+\item Products $u_i u_j$ minus the required values in \eqref{eq:orth},
+and $u_j Z_i$ minus the proposed opposite inner products.
+\item For each computed query $q'$, the square
+$(q'-\sum_j\alpha_j u_j)^2$.
+\item Products $a h_H$ minus the proposed predictions, and all
+products defining the two Gram tables minus the proposed values.
+\end{itemize}
+A law realizes this table exactly when $\E G_\theta=0$. The squares
+force the expansions to hold almost surely. By induction on the calls
+and updates, proposed replies and all other formulas then coincide
+with true scalar training. Conversely every admissible law gives a
+table of this form.
+
+For a real coefficient vector $\lambda$, integrate over each Gaussian
+only inside its box and maximize each $u_j$ over $[-M,M]$. Define
+\begin{equation}\label{eq:partition}
+ Z_\theta(\lambda)=
+ \int d\gamma_{d+H+1}(X_0)\,
+ \max_{u_1}\int d\gamma(Z_1)\ \cdots\
+ \max_{u_J}\int d\gamma(Z_J)\,
+                 \exp(\lambda\cdot G_\theta).
+\end{equation}
+The restrictions of the Gaussian measures to their boxes are
+\emph{unnormalized}. The nested maxima can depend on preceding
+integration variables.
+
+\begin{proposition}[Separation test]\label{prop:dual}
+\[
+        I_e=\inf_{\text{subsequence},\, M,\,\theta}
+                     \sup_{\lambda}\big[-\log Z_\theta(\lambda)\big]
+\]
+with the final error restriction above. In particular a positive lower
+bound on $I_e$ says that every proposed bad table can be separated by
+a linear statistic at any strictly smaller price.
+\end{proposition}
+
+\begin{proof}
+On probability measures in the compact box the cost $D$ is convex
+and lower semicontinuous. Indeed the $j$th conditional term equals
+$\KL(\pi_{\mathcal P_j,Z_j}\|\pi_{\mathcal P_j}\otimes\gamma)$,
+and both measures depend continuously and linearly on $\pi$.
+Joint convexity and lower semicontinuity of relative entropy follow
+from its variational formula as the supremum of
+$\int g\,dP-\log\int e^g\,dQ$ over bounded continuous $g$. One obtains
+the formula by Jensen's inequality, truncation of the log density and
+regular approximation, or tests on sets of vanishing $Q$-measure for
+a singular part.
+
+Consequently the minimum cost at prescribed expectation
+$\E G_\theta=w$, taking infinity if necessary, is a closed convex
+function of $w$. The minimum at finite cost is attained by compactness,
+and the function is proper by taking independent truncated normals
+with deterministic probe marks. Its convex conjugate is
+\[
+           \sup_\pi\{\E_\pi\lambda\cdot G_\theta-D(\pi)\}
+                          =\log Z_\theta(\lambda).
+\]
+To see this, first optimize the conditional law of the last $Z_J$.
+The exponential tilt formula gives the log of the restricted Gaussian
+integral. The preceding uncharged choice of $u_J$ takes the maximum,
+since arbitrary conditional laws of that variable are allowed.
+Continue backwards. The functions of the preceding variables are
+continuous by compactness. Measurable choices within any positive
+tolerance of a maximum follow by taking the first suitable point on
+a fine finite grid. This proves the identity including as a supremum
+over joint laws. Finite-dimensional convex biconjugation at $w=0$
+and the table characterization prove the claim.
+\end{proof}
+
+The test may be computationally expensive even at moderate depth.
+Its role is to replace width, matrix-valued unknowns and probability
+tails of trained networks by a single experiment with scalar variables
+and a finite set of consistency conditions.

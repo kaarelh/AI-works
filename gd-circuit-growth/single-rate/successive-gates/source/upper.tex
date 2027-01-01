@@ -1,0 +1,210 @@
+\section{The upper layer as a random function}
+\label{sec:upper}
+
+Use $z_h=(h/\sqrt m,1)$ and let $u_j$ be the $j$th row of $U$
+with $c_j$ appended. The upper parameters are
+$\theta=(u_j,a_j)_{j=1}^M$. For arbitrary supplied $h\in[-1,1]^m$
+define
+\[
+ G_t(h)=\frac1{\sqrt{mM}}\sum_j a_{tj}\phi(u_{tj}^\top z_h),
+ \qquad q_t(h)=m\nabla_h G_t(h),\qquad G=G_0,\quad q=q_0 .
+\]
+At the current state $h_t(x)$ the prediction is $G_t(h_t(x))/R$.
+Write $r_t=Y-F_t$. With $\Emp$ the average over the reused
+sample, the exact simultaneous updates are
+\begin{align}
+ \Delta A_{ti,:}
+   &=\Emp r_t(x)\,q_{ti}(h_t(x))\,
+                      \psi'(A_{ti,:}\bar x)\bar x^\top,\label{eq:lower}\\
+ \Delta\theta_t&=\sqrt m\,\Emp r_t(x)\,\Xi_t(h_t(x)),\qquad
+              \Xi_t(h)=\sqrt m\,\nabla_\theta G_t(h).
+                                                    \label{eq:upper}
+\end{align}
+Let $u$ be a standard normal vector of length $m+1$ and put
+\begin{align}
+ K(h,h')={}&\E\phi(u^\top z_h)\phi(u^\top z_{h'})
+        +(z_h^\top z_{h'})\,\E\phi'(u^\top z_h)\phi'(u^\top z_{h'}).
+                                                      \label{eq:kernel}
+\end{align}
+This is the expected inner product of two initial $\Xi$.
+We give the estimates needed for adaptive choices of the states.
+
+\begin{lemma}\label{lem:upper}
+With probability tending to one the following hold uniformly
+on the supplied state cube.
+\begin{enumerate}
+\item $|G(h)|+|q(h)|_m\le C$ and
+$|q(h)-q(h')|_m\le C|h-h'|_m$.
+\item Conditional on the initial $u_j$, $q$ is a centered
+Gaussian field. Its covariance between two states is within
+$M^{-1/8}$ in operator norm of
+\begin{equation}\label{eq:cov}
+ C(h,h')=\E u_{1:m}u_{1:m}^\top
+                  \phi'(u^\top z_h)\phi'(u^\top z_{h'}).
+\end{equation}
+The covariance estimate requires only the initial $u_j$.
+\item For any fixed polynomial time bound $D$ in $d$,
+on any trajectory with residuals bounded by a fixed polynomial,
+\begin{equation}\label{eq:lazy}
+  G_t(h)=G(h)+\sum_{s<t}\Emp r_s(x)K(h,h_s(x))+e_t(h)
+                                      \qquad (0\le t\le D),
+\end{equation}
+where $\sup_h (|e_t(h)|+|m\nabla_h e_t(h)|_m)\le M^{-1/10}$
+for sufficiently large $P$ in \eqref{eq:width}. Only bounds on
+residuals at previous steps are needed at each $t$.
+\end{enumerate}
+The kernel and its first two derivatives in both normalized
+arguments $z_h,z_{h'}$ are bounded in operator norm by a
+constant. In particular $m\nabla_h K$ has bounded RMS and is
+Lipschitz in both states in RMS units.
+\end{lemma}
+
+\begin{proof}
+The activation $\phi$ has at most linear growth and bounded
+derivatives at every positive order. The kernel derivative
+bounds follow by differentiating under the expectation and
+using bounded moments of one-dimensional Gaussian projections
+onto bounded vectors.
+
+Here are details for the uniform estimates. With probability
+tending to one, the empirical sixth moments of the initial
+$u_j^\top v$ are bounded by a constant uniformly over unit
+$v$. Indeed control the $(m+1)^6$ entries of the sixth moment
+tensor to error $m^{-4}$ by Chebyshev and a union bound for
+$M$ large enough. The error of contraction against six copies
+of a unit vector is then $O(1/m)$. Conditional on this event
+consider the centered Gaussian process
+$M^{-1/2}\sum a_{0j}\phi(u_j^\top z)$ for $|z|\le2$,
+and its first and second derivatives in arbitrary unit
+directions. Each has bounded variance, and its increments have
+standard deviation at most a constant times the change in all
+arguments in Euclidean norm, by the sixth-moment bound and
+bounded derivatives. Their suprema in absolute value are
+$O(\sqrt m)$ with probability tending to one. To verify this
+directly, use successive nets of mesh $2^{-l}$ and size
+$\exp(Cm(l+1))$ on the domains of dimension at most $3(m+1)$.
+The possible increments between neighboring net points at
+consecutive scales are bounded by
+$C'2^{-l}\sqrt{m(l+1)}$ simultaneously except on probability
+$O(e^{-c m})$ by Gaussian tails. Include the coarsest net
+itself and sum, using continuity. Dividing the value by
+$\sqrt m$ gives $G$. The first derivatives in the first $m$
+normalized coordinates are $q$, and the second derivatives
+give the derivative of $q$ in $h$ upon division by $\sqrt m$.
+This proves part 1.
+
+The conditional covariance in part 2 is the empirical average
+in \eqref{eq:cov}. It concentrates uniformly. We also need
+uniform concentration of
+$\ip{\Xi_0(h)}{\Xi_0(h')}$ and its first derivatives in $z_h$
+around $K$ and the respective derivatives. For clarity, at
+fixed states every coordinate is an average of independent
+variables bounded by a fixed polynomial in
+$1+|u_j|+|a_{0j}|$, including after one additional derivative.
+Truncate at $|u_j|+|a_{0j}|\le C(\sqrt m+\log M)$.
+The removed expectation and probability of any removal are
+smaller than any inverse power of $M$. For the conditional
+covariance truncate only $u_j$. Apply Hoeffding at tolerance
+$M^{-1/6}$ on state grids of spacing $M^{-3}$, with logarithmic
+size $O(m\log M)$. For sufficiently large $P$ the truncated
+polynomial bound is at most $M^{1/30}$, and extension from the
+grid by the derivative bounds, followed by conversion to
+Euclidean or operator norm, gives error at most $M^{-1/8}$.
+
+Finally \eqref{eq:upper} changes each row of $\theta$ by at most
+\[
+     C\sqrt{m/M}\,\|r_t\|_\infty(1+|u_{tj}|+|a_{tj}|).
+\]
+Over a polynomial time, row sizes thus stay bounded by
+$C(\sqrt m+\log M)$ by induction for sufficiently large $P$.
+Their changes from initialization are bounded by
+$\poly(d,m,\log M)/\sqrt M$, where the polynomial can depend
+on the horizon and the residual bound. Taylor expansion of
+$G_t$ at the initial upper parameters, including first derivatives
+in $z_h$, has remainder at most
+$\poly(d,m,\log M)/\sqrt M$. Indeed the second row derivatives
+before normalization have polynomial bounds, and we sum the
+squared changes over $M$ rows before dividing by $\sqrt{mM}$.
+In the linear term replace each $\Xi_s$ in the accumulated
+updates by $\Xi_0$. This costs the same order, as the change
+in each row of $\Xi_s$ has an additional $1/\sqrt M$ factor
+over the row change bound. The resulting inner products can
+be replaced by \eqref{eq:kernel} using the grid estimate,
+with error $O(\poly(d,m)M^{-1/8})$. Together these give part 3.
+\end{proof}
+
+\subsection{Fresh gradients at separated states}
+
+The list size and all separation constants in the next lemma
+are fixed independently of $d,m,M$. We condition on the
+initial $u_j$ satisfying Lemma~\ref{lem:upper}, part 2.
+No condition on the initial $a$ is imposed.
+
+\begin{lemma}\label{lem:fresh}
+At states with pairwise RMS separation at least $\epsilon>0$
+the joint conditional covariance of the vectors $q(h)$ has
+eigenvalues in $[c,C]$ for some $c>0$. If an initial segment
+of this list was already queried, the conditional covariance
+for the remaining entries has the same bounds. If past vectors
+have bounded RMS and maximum coordinate at most $B_*$ then
+the conditional mean has bounded RMS and maximum coordinate
+at most $C'(1+B_*)$. These assertions apply when the next
+states are chosen measurably from earlier answers and independent
+randomness.
+\end{lemma}
+
+\begin{proof}
+First use \eqref{eq:cov}. For a list of length $l$, any quadratic
+form in unit joint direction $(v_j)_{j\le l}$ is
+\[
+           \E\left(\sum_{j=1}^l
+                (u^\top(v_j,0))\phi'(u^\top z_{h_j})\right)^2.
+\]
+If zero, the expression inside the square vanishes everywhere
+by continuity. For GELU send $u$ to infinity along each ray, dividing
+by its length. Since the GELU derivative tends to one and
+zero at the two ends, on each open chamber of the hyperplanes
+$u^\top z_{h_j}=0$ the corresponding sum of the vectors
+$(v_j,0)$ is zero. These hyperplanes are distinct because the
+last coordinate of each $z$ is one. Crossing one at a time
+gives $v_j=0$ for each $j$, a contradiction.
+For tanh take a generic ray on which the absolute inner
+products with the different $z$'s are distinct and positive.
+After division by the ray parameter the functions decay at
+distinct exponential rates, since $\tanh'(s)\sim4e^{-2|s|}$.
+Successively isolating the slowest rate forces every coefficient
+along that ray to be zero. Varying the ray gives $v_j=0$
+for every $j$. By considering
+only the Gram matrix of the $2l$ vectors, the constraints range
+over a compact set in a space of fixed dimension. The last
+coordinate condition can be retained by including the unit
+last direction as well. Continuity of Gaussian expectations
+therefore gives a uniform lower bound. The upper bound is
+immediate. The same proof for scalar coefficients and the
+corresponding argument for each activation gives a positive lower bound on the
+matrix
+$D_{ij}=\E\phi'(u^\top z_{h_i})\phi'(u^\top z_{h_j})$.
+
+By Gaussian integration by parts twice,
+\eqref{eq:cov} is $D_{ij} I$ plus a bounded linear combination
+of outer products of $h_i/\sqrt m,h_j/\sqrt m$ and their
+cross products. The empirical perturbation has operator norm
+at most $l M^{-1/8}$. This proves the joint bounds. For Gaussian
+conditioning on the earlier blocks, the Schur complement
+inherits the bounds by minimization. The mean is
+$\Sigma_{21}\Sigma_{11}^{-1}q_{\rm old}$ with the usual block
+covariances. Each linear map has bounded operator norm.
+For the maximum-coordinate bound, write
+$\Sigma_{11} v=q_{\rm old}$. Then $|v|\le C\sqrt m$.
+In each coordinate the contribution of
+$\Sigma_{11}-D_{11}\otimes I$ to this equation is $O(1)$,
+by the displayed outer product structure and the small operator
+error. Inverting the fixed scalar matrix gives the maximum
+bound for $v$, and multiplication by $\Sigma_{21}$ preserves
+it up to constants. More precisely, on row $i$ the bound on
+the conditional mean is $C(1+\max_j |q_i(h_j)|)$,
+where the maximum takes only earlier states. Adaptive conditioning follows by induction,
+since at each stage the new evaluations are linear in the
+original Gaussian readout at states fixed by the previous
+observations.
+\end{proof}

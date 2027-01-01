@@ -1,0 +1,107 @@
+\section{The second matrix learns a nonlinear vote}
+
+\paragraph{The first update of the upper arrays is small.}
+With high probability $\max_j |a_j^0|\le\log d$ and
+$\max_j |V^0_{j,:}|\le 2/D$ by Gaussian tails, since $M$ is
+polynomial. Hence $\max_{x,j}|(V^0 h(x))_j|\le 2\sqrt m/D$
+for any bounded first features. Also
+\begin{equation}\label{eq:b}
+       |\E_n f h^0|\le d^{0.01}\sqrt{m}\,d^{-k/2}.
+\end{equation}
+This follows from \eqref{eq:top} and sample variance $O(m/n)$.
+Using $|\phi'(z)-1|\le C z^2$ in \eqref{eq:update} gives
+\[
+     \sqrt m\,\max_j |V^1_{j,:}|\le d^{-0.65},\qquad
+       \max_j |a_j^1-a_j^0|\le d^{-1}.
+\]
+Indeed the first bound costs at most
+$2\sqrt m/D+C\log d\,(\sqrt m|\E_n f h^0|+m^{3/2}/D)$
+since $|F_0|\le C\sqrt m/D$.
+Thus $F_0,F_1$ are uniformly polynomially small,
+$\sup_{x,j}|H_j^1(x)|\le d^{-0.65}$ and
+$\max_j|a_j^2-a_j^0|\le C d^{-0.65}$.
+The second-layer derivative on the next step is uniformly
+close to one.
+
+\paragraph{A correlation becomes a margin.}
+For each $x$ put
+\[
+          J_1(x)=\E_{n,y} f(y)\langle h^1(x),h^1(y)\rangle_m .
+\]
+We claim $|J_1(x)-J(x)|\le d^{-1/16}$ on all training examples
+and outside a negligible test fraction. First replace $h^1$
+by $s$ from \eqref{eq:signs}. This costs at most $2d^{-1/14}$
+there by Lemma~\ref{lem:bottom}, since the sample is polynomial
+in size. The row signs from $c_k\lambda_i$ cancel in each product.
+Condition on the list of $w_i$ and replace the sample averages
+of $f s_{w_i}$ by population values. Hoeffding and the row
+union cost at most $d^{-1/10}$ with high probability.
+For each fixed $x$ the remaining average over independent $w_i$
+has mean $J(x)$ and differs by at most $d^{-1/10}$ with
+negligible failure probability, again by Hoeffding.
+This last event uses the $w_i$ only, so one may take a union
+over the training inputs and use Fubini and Markov for test
+measure. This proves the claim.
+
+Consequently on these same inputs
+\begin{equation}\label{eq:second}
+   \frac1m (V^2 h^1(x))_j = a_j^0 J(x)+O(d^{-1/16}\log d)
+\end{equation}
+uniformly in $j$. Indeed insert the actual residual, readout
+and derivative mask in \eqref{eq:update}. The bounds above
+permit replacing them by $f,a^0,1$ and dropping $V^1$
+within the stated error. The rows of $V^2$ have norm
+$O(\sqrt m\log d)$.
+
+Retain indices $I=\{j:|a_j^0|\ge d^{-1/200}\}$, discarding
+at most $d^{-1/220}$ of the rows with high probability.
+By \eqref{eq:sep} and \eqref{eq:second}, on each retained row
+the sign is $\sgn(a_j^0) C(x)$ and the absolute second
+preactivation is at least $m d^{-0.056}$ for large $d$.
+This uses that $h^2-h^1$ is exponentially small in maximum
+norm over all inputs by the no-small-training-fields lemma.
+Since the same is true at every subsequent polynomial time
+and all residuals are polynomially bounded, these margins
+persist. Explicitly, while they keep half this magnitude on
+the sample, the tanh masks and therefore all further row changes
+on $I$ are negligible, by \eqref{eq:update}. Induction works
+on the common sample and transfers to the test examples where
+\eqref{eq:second} holds. Thus with $v_j=\sgn(a_j^0)$,
+\begin{equation}\label{eq:stable}
+    H_j^t(x)=v_j C(x)+O(\exp(-d^{c'}))\qquad
+       (j\in I,\ 2\le t\le T)
+\end{equation}
+for some $c'>0$, on the sample and outside a negligible
+test fraction. Here $T$ is any prescribed polynomial.
+
+\paragraph{Fitting the amplitude.}
+Let $b_t=\langle a^t,v\rangle_M$. In particular
+$b_2=\sqrt{2/\pi}$ up to a polynomially small error by
+concentration of the mean absolute Gaussian and the first
+two readout bounds. Set $\xi=1/2000$. Since
+$\|a^t\|_M\le2+t$, the discarded rows contribute at most
+$2(2+t)d^{-1/440}$ to the difference $F_t-b_t C$.
+Thus for $2\le t\le d^\xi$ this difference is polynomially
+small in empirical and test RMS by \eqref{eq:stable}.
+For $b_t$ the update gives
+\[
+       b_{t+1}=b_t+\E_n(f-F_t)\langle v,H^t\rangle_M
+                    =\rho+O(d^{-c''})
+\]
+for some $c''>0$, using concentration of $\E_n f C$.
+This proves \eqref{eq:curve}. The best multiple of $C$ has
+MSE $1-\rho^2$, giving the stated optimal error.
+
+If $f=C$, the readout $a_*$ equal to $M v_j/|I|$
+on retained indices and zero elsewhere has bounded RMS and
+negligible empirical residual uniformly through $T$.
+Writing $r_t=f-F_t$, expanding the distance and using
+$\|\E_n r_t H^t\|_M\le\|r_t\|_n$ gives
+\[
+ \|a^{t+1}-a_*\|_M^2\le\|a^t-a_*\|_M^2-\|r_t\|_n^2+
+  2\|r_t\|_n\|f-\langle a_*,H^t\rangle_M\|_n .
+\]
+The last term is negligible even with the crude polynomial
+readout bound. Starting at $t=2$ this bounds $\|a^t\|_M$
+by a constant through the longer deadline. The same fit
+calculation now holds through all those steps.

@@ -1,0 +1,190 @@
+\section{The population calculation}\label{sec:population}
+
+Throughout the proof fix a precision parameter $\Lambda\ge k$,
+taking $\Lambda=k$ for Theorem~\ref{thm:main}. Constants may
+depend on $k,c_0,C_0,\Lambda$ and fixed moment orders. An exceptional event is negligible if its probability is
+$O_J(r^{-J})$ for every fixed $J>0$. We use the standard
+hypercontractive bound \cite{hyper} for polynomials of degree at
+most $l$ in independent signs and standard Gaussians, namely
+$\|P\|_h\le(h-1)^{l/2}\|P\|_2$ for $h\ge2$. In particular, any
+fixed finite moment costs only a constant for bounded degree.
+
+Let $N$ be a standard normal and write $q_j=\E\phi^{(j+1)}(N)$.
+For even $j$ this has strict sign $(-1)^{j/2}$. Indeed the
+Fourier transform of $\phi'=\operatorname{sech}^2$ is
+$2|\Gamma(1+\di s/2)|^2$ by the beta integral after setting
+$t=e^{2x}$. It is nonnegative and positive near zero. Integrate
+against derivatives of the Gaussian density to obtain the signs.
+
+Let $C(s)$ be $\E\phi(N)\phi(N')$ at standard normal correlation
+$s$. Let $B(s)$ be $\E\phi'(Z_1)\phi'(Z_2)$ for a centered normal
+pair with variance $C(1)$ and covariance $C(s)$. Write $B_j$ for
+the coefficient of $s^j$. Both series have nonnegative coefficients
+summable at one. The correlated second moment of a function at
+fixed variance is the generating series of its squared orthonormal
+Hermite coefficients, by the Gaussian generating function.
+Use this at correlation $s$, then at $C(s)/C(1)$.
+By the signs of the $q_j$ and integration by parts, $C$ has
+every odd coefficient positive and vanishing even coefficients.
+The outer series for $\phi'$ is even with positive constant and
+quadratic coefficients by strict decrease in absolute input.
+Consequently every even $B_j$ is positive, and odd coefficients
+vanish.
+
+\paragraph{Two features.}
+Draw a standard Gaussian vector $w$ in dimension $d$ and
+an independent centered Gaussian field $\gamma$ of covariance
+$B(y^\top y'/d)$ on the cube. For independent uniform inputs
+$X,Y$ put
+\begin{align}
+ v_i&=\frac{d^{(k-1)/2}}{\mu}\E_Y f(Y)Y_i
+       \phi'(w^\top Y/\sqrt d)\gamma(Y),&
+ K(x,y)&=\E_{w,\gamma}\sgn(v^\top x)\sgn(v^\top y).
+                                                    \label{eq:first}
+\end{align}
+Draw a new centered Gaussian field $G$ of covariance $K$ and
+form
+\begin{align}
+ A(x)&=\E_Y f(Y)K(x,Y)\phi'(G(Y)),&
+ S(x)&=\sgn A(x).                                    \label{eq:second}
+\end{align}
+All evaluations share the same randomness within each feature.
+Use sign one at ties. These population averages will approximate
+the updates on a single training sample.
+
+Let $\Pi$ be averaging over the inputs at fixed gate products.
+This is orthogonal projection onto functions of the gate products,
+equivalently averaging over every even sign change within each
+gate. The law of $v$ is invariant under such changes by changing
+variables in \eqref{eq:first}, so $K$ is invariant on simultaneous
+inputs. This makes the law of $S$ invariant as well.
+
+\subsection{The first score}
+
+For $i\in g$ use $\hat i=g\setminus\{i\}$ and write
+$\alpha_i=\alpha_g$ when the subscript is a coordinate.
+Take independent standard normals $z_D$ indexed by the empty
+set and every nonempty even subset of one gate, independent of
+$w$. Put
+\begin{align}
+ \beta_j&=q_{k-1-j}\sqrt{j!\,B_j}\quad(0\le j\le k-1,\ j\ {\rm even}),
+ &\lambda&=\beta_0z_\varnothing,\quad
+        \beta=\beta_{k-1},\notag\\
+ V_i^*&=\sum_{\substack{D\subseteq\hat i\\ |D|\ {\rm even}}}
+          \beta_{|D|} z_D\prod_{j\in\hat i\setminus D}w_j,
+ &D_\lambda&=\lambda^2+
+   \sum_{\substack{2\le j\le k-1\\ j\ {\rm even}}}
+                  \binom{k-1}{j} \beta_j^2.                \label{eq:vector}
+\end{align}
+The blocks of $V^*$ are independent given $\lambda$
+and $\E[(V_i^*)^2\mid\lambda]=D_\lambda\ge\beta^2>0$.
+
+\begin{lemma}\label{lem:v}
+There is a joint realization with $\gamma$ such that for every
+fixed $1\le h<\infty$,
+\[
+ v_i=\alpha_i V_i^*/\sqrt r+O_{L^h}(r^{-1}),\qquad
+ |v|^2=k D_\lambda+O_{L^h}(r^{-1/2}).
+\]
+The two vectors are conditionally linear in the Gaussian family
+generating $\gamma$ given $w$. Uniformly at any fixed $x$,
+the event $\var(v^\top x\mid w)<\beta^2$ is negligible over $w$.
+\end{lemma}
+
+\begin{proof}
+Realize the degree-$j$ part of $\gamma$ by independent Gaussians
+on ordered monomials of degree $j$, with coefficient
+$\sqrt{B_j}\,d^{-j/2}$. For a set $D$ take the sum of the
+normals on its permutations divided by $\sqrt{|D|!}$ to form
+$z_D$. Expand $\phi'(w^\top Y/\sqrt d)$ in probabilists'
+Hermites $\He_l$ with coefficients $q_l/l!$. In this product
+expansion, terms with different total indices $s=j+l$ are
+orthogonal in the Gaussian variables. The first even level
+of $f(Y)Y_i$ that can contribute is $k-1$, with component
+$p_g Y_{\hat i}$ for $i\in g$. At total index $k-1$ the
+surviving terms therefore use each of the bits of $\hat i$
+once. Summing over the choice of the bits from $\gamma$
+gives the asserted leading term.
+
+At total index $s$ the second moment kernel of the product
+terms is $d_s(y^\top y'/d)^s$ with nonnegative summable $d_s$
+by the Hermite formula. The power kernel has eigenvalue
+$O_s(d^{-(s+l)/2})$ on a Walsh monomial of size $l\le s$,
+since each of its $l$ indices must occur an odd number of times,
+leaving at most $(s-l)/2$ free choices. At fixed even
+$s\ge k+1$ the resulting squared bound on the coordinate error
+is at most
+\[
+ C_s d^{k-1}(p_g^2 d^{-k}+d^{-k-1})=O_s(r^{-2}).
+\]
+For the tail at indices beyond a large fixed even $J$, the
+second moment kernel is bounded by $C|y^\top y'/d|^J$.
+Thus after averaging and scaling the $L^2$ error is
+$O_J(d^{(k-1)/2-J/4})$. The $L^{2h}$ norm is
+$O_{J,h}(d^{(k-1)/2})$ by subtracting finitely many terms
+from the original product with bounded $\phi'$.
+Interpolate with sufficiently large $J$ for each $h\ge2$.
+For the finite part use hypercontractivity.
+
+The Euclidean error norm is $O_{L^h}(r^{-1/2})$ by summing
+squares. The length estimate follows by expanding even centered
+moments over independent gates conditional on $\lambda$, using
+$\sum_g\alpha_g^2=r$ and bounded $\alpha_g$.
+The joint error has even sign symmetry by transforming the
+Gaussian monomials together with $w$. Thus its inner product
+with fixed $x$ is also $O_{L^h}(r^{-1/2})$. Indeed independently
+randomizing the even signs gives centered independent summands
+bounded by $\sqrt k$ times their block lengths. The standard
+deviation of this error conditional on $w$ has the same moment
+bound by conditional Jensen. The leading term dotted with $x$
+has conditional variance at least $k\beta^2$ from the separate
+$z_{\hat i}$. Taking high moments proves the last assertion.
+\end{proof}
+
+\subsection{The rate constant and the projected feature}
+
+Let $\kappa=2/\pi$ and $T_i=V_i^*/\sqrt{kD_\lambda}$.
+For odd $1\le j<k$ take a set $D$ of $j$ bits in one gate $g$.
+Set
+\begin{align}
+ b_j&=\kappa ((j-2)!!)^2\E\prod_{i\in D}T_i^2,\qquad b=b_1=\kappa/k,
+ \notag\\
+ a&=\kappa ((k-2)!!)^2
+       \E_\lambda\left[\left(\E\left[\prod_{i\in g}T_i
+                                \,\bigg|\,\lambda\right]\right)^2\right].
+                                                     \label{eq:constants}
+\end{align}
+Here $(-1)!!=1$. These constants are positive. For $a$, before
+normalization the conditional product mean is a polynomial
+in $\lambda$ of degree $k$ with positive leading coefficient
+$(\E N^{k-1})^k$.
+
+Write $\mathfrak P(D)$ for the set of partitions of $D$ into
+nonempty odd sets and let
+\[
+ \Gamma_*=\sum_{\mathcal P\in\mathfrak P(\hat i)}
+          q_{|\mathcal P|}^2\prod_{D\in\mathcal P} b_{|D|}.
+\]
+This is independent of $i$. Define
+\begin{align}
+ \sigma_z^2&=k b^2\left(M_{2k+4}\Gamma_*+
+            q_2^2 a b\, M_{k+1}^2 M_6 z^2\right),\notag\\
+ h(z)&=\sqrt{2/\pi}\,\frac{q_0 a M_{k+1}\sqrt{M_{2k}}}{\sigma_z},
+ &\rho&=\E h(N)^2.                                      \label{eq:rho}
+\end{align}
+These formulas show $\inf_z\sigma_z>0$ and the uniform bounds
+on $\rho$. Put
+\[
+ H=(k-3)/2,\qquad \delta=r^{-H},\qquad
+                  P(x)=r^{(k+1)/2} A(x)/\mu .
+\]
+The main calculation will be the following estimate.
+\begin{proposition}\label{prop:sign}
+There is a standard normal $Z$ in the Gaussian family of $G$
+such that
+\[
+ \left\|(\Pi S)(X)-\delta h(Z)U(X)\right\|_{L^2(X,G)}
+       =O(\delta r^{-0.15}),\qquad
+ \Pp_{X,G}(|P(X)|\le s)\le C(s+r^{-20\Lambda})\quad(s\ge0).
+\]
+\end{proposition}

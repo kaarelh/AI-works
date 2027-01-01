@@ -1,0 +1,283 @@
+\section{The random features after one update}
+
+Use $\|v\|_l^2=\sum_{i=1}^l v_i^2/l$ for the row RMS of a
+vector of length $l$ and the same notation for the average of
+squared Euclidean row lengths of a matrix, with the square root
+taken. Unsubscripted matrix operator norms use ordinary Euclidean
+lengths. Write $\langle\cdot,\cdot\rangle_l$ for the averaged
+inner product. In particular $\|\cdot\|_m$ on the first layer
+and $\|\cdot\|_M$ on the second are distinct. For a single row
+as an input-space vector use ordinary Euclidean norm $|\cdot|$.
+Write $\E_n$ for the empirical average and $\E_X$ for an independent
+population average. We call a fraction negligible here if it is
+at most $\exp(-d^c)$ for some fixed $c>0$, possibly decreased
+at later uses. Unless specified otherwise estimates for the
+realized network hold with probability tending to one.
+
+\subsection{A spherical Gaussian coefficient calculation}
+For $w$ a standard Gaussian vector and $g$ equal to $\phi$
+or $\phi'$, let $T_w(x)=g(w^\top x/\sqrt d)$. If $S$ is a
+fixed set of size $j$, then
+\begin{equation}\label{eq:hermite}
+ \widehat T_w(S)=d^{-j/2}
+         \big(\E g^{(j)}(Z)\big)\prod_{i\in S}w_i+e_S(w),
+      \qquad \E_w e_S^2\le C_j d^{-j-1},
+\end{equation}
+where $Z$ is standard normal. Indeed apply one half difference
+in each selected sign and integrate the corresponding derivatives.
+The coefficient after pulling out $d^{-j/2}\prod w_i$ is an
+average of $g^{(j)}$ at the sum on the other signs with the
+selected signs replaced by independent uniform variables in
+$[-1,1]$. Omitting these selected terms costs $O_j(d^{-1/2})$
+in any fixed moment. The average on the other signs, independent
+of the selected weights, has mean $\E g^{(j)}(Z)+O_j(d^{-1})$
+and variance $O_j(d^{-1})$. For the variance use two independent
+sign vectors on the other bits. The resulting normal arguments
+over $w$ have common variance $1-j/d$ and covariance equal to the
+normalized inner product of those signs, with denominator $d$.
+In the expectation of the product the linear term in covariance
+averages to zero and the quadratic remainder costs $O_j(1/d)$.
+The second covariance derivative is bounded by Gaussian
+integration by parts and the bounded second derivative of
+$g^{(j)}$. This proves \eqref{eq:hermite}.
+
+We will also use
+\[
+    \E_w |\widehat T_w(S)|^2\le C_j d^{-j}
+                        \quad\text{for all }|S|\ge j .
+\]
+Just difference in $j$ of the selected coordinates and use
+bounded derivatives. Distinct characters are orthogonal over
+$w$ by sign changes, also after the subtraction in
+\eqref{eq:hermite}. For the nonzero coefficient we need,
+$c_k=\E\phi^{(k)}(Z)\ne0$. Indeed $\phi'=\operatorname{sech}^2$ has positive
+Fourier transform. Under the substitution $u=e^{2x}$ its
+transform at angular frequency $t$ is the beta integral
+$2\int_0^\infty u^{-\mathrm i t/2}/(1+u)^2\,du
+=2|\Gamma(1+\mathrm i t/2)|^2$. Integrating the even-order
+derivative of $\phi'$ against the normal density therefore has
+strict sign $(-1)^{(k-1)/2}$.
+
+Define the vector $v(w)$ by $P_w(x)=v(w)^\top x$. Then
+\begin{align}
+ \E_w\left|d^{(k-1)/2}\E_X f(X)X\phi'(w^\top X/\sqrt d)
+                         -c_k v(w)\right|^2 &\le C_k/d,
+                                                        \label{eq:grad}\\
+ \E_w\left|\E_X f(X)\phi(w^\top X/\sqrt d)\right|^2
+                                             &\le C_k d^{-k}.
+                                                        \label{eq:top}
+\end{align}
+Only odd levels of $f$ contribute. In coordinate $i$ of the
+first expression, a set $S$ becomes $S\triangle\{i\}$.
+When $|S|=k$ and $i\in S$ use \eqref{eq:hermite}.
+Before the scaling its squared error costs $O_k(d^{-k})$
+summed over $i\in S$. All other terms use levels at least
+$k+1$, so summing over $d$ coordinates also costs at most
+$C_kd^{-k}$. Orthogonality and $\sum_S\widehat f(S)^2=1$
+prove both estimates, regardless of how many bits matter.
+
+\subsection{The scale of the bottom gradient}
+In the rest of the proof superscripts are steps. With
+$r_t=f-F_t$ and $q=a\phi'(Vh)$, the simultaneous updates are
+\begin{align}
+ \Delta a&=\E_n r_t H,\qquad \Delta V=\E_n r_t q h^\top,
+ \qquad \Delta W=\E_n r_t
+       \big[\phi'(Wx)(V^\top q)\big]x^\top.            \label{eq:update}
+\end{align}
+Products inside square brackets are coordinatewise. Put
+$w_i=\sqrt d W^0_{i,:}$,
+$\lambda_i=((V^0)^\top a^0)_i/D$, and
+$A=D d^{-(k-1)/2}\ge\sqrt d$. Given $a^0$ the $\lambda_i$
+are independent centered normals of variance $\|a^0\|_M^2$,
+independent of $W^0$. Our intended bottom signs are
+\begin{equation}\label{eq:signs}
+      s_i(x)=\sgn(c_k\lambda_i)s_{w_i}(x).
+\end{equation}
+
+We claim that
+\begin{equation}\label{eq:first}
+ W^1_{i,:}/A=c_k\lambda_i v(w_i)^\top+E_i,\qquad
+                     \E\|E\|_m^2=O(1/d).
+\end{equation}
+We detail the dependence on $M$. Initially $\|V^0\|_{\op}$
+is $O(D)$ in every fixed moment by Gaussian matrix bounds.
+At a fixed input, conditional on $h^0$, each $z_j=(V^0h^0)_j$
+is centered normal of variance at most $D^{-2}$.
+For every fixed moment order the row RMS of $V^{0\top}q^0$
+is $O(D)$ in that moment, by conditioning on the hidden arrays
+and averaging the Gaussian readout. The row RMS of
+$V^{0\top}(q^0-a^0)$ is $O(D^{-1})$ in the same sense.
+Indeed for the second bound the conditional second moment
+is
+\[
+     \frac1m\sum_j|\phi'(z_j)-1|^2\,|V^0_{j,:}|^2.
+\]
+Using $|\phi'(z)-1|\le C z^2$ and Cauchy--Schwarz, its
+expectation is $O((M/m)D^{-4}D^{-2})=O(D^{-2})$.
+The same estimate for its moment norms follows by the triangle
+inequality and Gaussian moments. The first bound uses just
+the bounded mask. The initial output has fixed moment norms
+$O(1/(D\sqrt M))$ by conditional Gaussianity.
+
+Replacing the sample mean for $\Delta W$ by its population
+value therefore costs $O(dD^2/n)$ in expected squared row RMS.
+After division by $A^2$ this is $O(d^k/n)$. In the population
+average, dropping $F_0$ and replacing $q^0$ by $a^0$ costs
+$O(1/M+D^{-2})$ before division, by Cauchy--Schwarz and
+Bessel's inequality
+$\|\E_X u(X)X^\top\|_m^2\le\E_X\|u(X)\|_m^2$.
+Equation~\eqref{eq:grad} applies to the remaining expression.
+The initial matrix itself contributes $1/A^2$ to its expected
+squared row norm after scaling. This proves \eqref{eq:first}.
+
+\begin{lemma}\label{lem:bottom}
+For any prescribed polynomial deadline $T$, with high probability
+at times $1\le t\le T$, except on a negligible fraction of the
+training and test inputs,
+\[
+           \frac1m\sum_i|h_i^t(x)-s_i(x)|\le d^{-1/14}.
+\]
+Each exceptional set can be taken the same through this interval.
+\end{lemma}
+\begin{proof}
+Take $\gamma=1/10$.
+Discard rows with $|\lambda_i|<d^{-\gamma}$ or
+$|E_i|>d^{-2/5}$. Their fraction is at most $d^{-0.09}$
+with high probability by the conditional normal law,
+\eqref{eq:first} and Markov's inequality.
+For a fresh input on a retained row the probability of
+$|E_i X|>d^{-0.37}$ is negligible by the sign tail bound.
+For a tested training example, omit its summand from the first
+update, keeping the divisor $n$. With high probability all these
+omitted contributions to $E_i$ have Euclidean size at most
+$C d^{0.01}d^{k/2}/n$. Indeed for an independent input the
+initial reverse coordinate, given the hidden weights, is Gaussian
+of standard deviation at most the corresponding initial column
+norm of $V^0$. These norms are at most $2D$ with high probability.
+The initial output is bounded by the readout RMS. Gaussian tails
+allow a union over the polynomial list of examples and rows.
+Even after multiplying by $\sqrt d$ the omitted term contributes
+$o(d^{-0.37})$. When the error row formed by omission has norm
+at most $2 d^{-2/5}$, apply the sign tail bound conditional on
+the other examples and the initial arrays, before selecting
+retained rows. A union bound gives $|E_i X|\le 2d^{-0.37}$
+on the whole sample for every retained row.
+
+For each input, Hoeffding and \eqref{eq:sep} show that at most
+a fraction $2d^{-1/12}$ of the independent $w_i$ violate
+$|P_{w_i}(x)|>d^{-1/4}$, except with negligible probability.
+Take a union over training inputs, and use Fubini and Markov
+for the test measure. On all remaining row-input pairs
+\eqref{eq:first} gives the desired sign at initial post-update
+magnitude at least $c A d^{-0.35}$. This suffices for the
+stated row average at step one.
+
+To preserve the first layer, we need one further fact. A small
+fraction of ambiguous inputs \emph{per row} could still cause
+large future changes. The next lemma proves that even these
+inputs have large post-update magnitudes on the training sample,
+without specifying their signs. All updates through a polynomial
+deadline have polynomially bounded incoming reverse signals:
+$\|a^t\|_M\le\|a^0\|_M+t$ since the empirical covariance update
+is a contraction, then \eqref{eq:update} bounds the matrix norm
+of $V^t$ polynomially. All dimensions are polynomial.
+While the training preactivations in the first layer retain
+magnitude at least $d/2$, their masks are exponentially small.
+Thus every further change in $W$ is exponentially small by
+induction. This also preserves the test margins above since
+$|x|=\sqrt d$. The lemma follows.
+\end{proof}
+
+\begin{lemma}[No small training fields]\label{lem:saturation}
+With high probability $|W^1_{i,:}x|\ge d$ for every row and
+every training input.
+\end{lemma}
+\begin{proof}
+For a fixed input $x$ under test consider the scalar
+\[
+  T_x(w)=d^{(k-1)/2}\E_{n,y}
+               f(y)(y^\top x)\phi'(w^\top y/\sqrt d).
+\]
+Here $x$ is itself an example from the list. Select $I=I(x)$
+of size $k-1$ as in the additional coefficient condition.
+The mixed derivative on these coordinates is
+\[
+ \partial_I T_x(w)=\E_{n,y}
+             f(y)(y^\top x)\chi_I(y)\phi^{(k)}(w^\top y/\sqrt d).
+\]
+We claim that its magnitude is at least $c d^{-1/20}$ at $w=w_i$
+on all these pairs with high probability.
+
+First replace the empirical average in the derivative by its
+population counterpart, conditional on $x,w$. Omitting the
+tested summand costs $O(d/n)$. The other summands have absolute
+value at most $C_k d$. Hoeffding gives accuracy $d^{-1/10}$
+with negligible failure probability. The population expression
+has Gaussian mean $c_k p_I(x)$, since all odd levels below $k$
+are zero. Its deviation from this mean exceeds $d^{-1/10}(1+|p_I(x)|)$
+with probability smaller than any fixed inverse power.
+Here are details of the last assertion. The centered even function
+$g=\phi^{(k)}-c_k$ has only even Hermite degrees at least two.
+Its covariance kernel has an absolutely convergent series of
+nonnegative coefficients times $(y^\top y'/d)^l$ with coefficient
+sum $\E g(Z)^2$. Each power with even $l\ge2$ has operator norm
+at most $1/d$ on the cube by bounding absolute row sums.
+For a sharper bound on nonconstant levels, the eigenvalues
+of this power are probabilities that a length-$l$ walk toggling
+uniformly chosen coordinates ends at the given set. On nonempty
+even sets they are at most $C/d^2$ uniformly in $l$: at $l=2$
+this is immediate. At $l=3$ the largest probability is at most
+$3/d^2$ by counting triples, and further averaging cannot increase
+the maximum. Writing $u(y)=f(y)(y^\top x)\chi_I(y)$, we have
+$\|u\|_2^2=d$ and $\E u=p_I(x)$. Consequently for any fixed
+Hermite cutoff the variance of the low-degree part is at most
+$C_k(1+|p_I(x)|^2)/d$. By Gaussian polynomial hypercontractivity,
+its fixed moment norms have at most a fixed multiple of this
+standard deviation. The tail from degree $R$ on has variance
+at most $C_k d^2\E |Y^\top Y'/d|^R=O_{k,R}(d^{2-R/2})$
+by the covariance series. Taking $R$ and then the moment order
+large gives the claimed probability estimate \emph{relative}
+to $1+|p_I(x)|$, which suffices for the derivative lower bound.
+In fact $|p_I(x)|$ need not itself be bounded. These estimates
+are uniform at a fixed $x$ and hence permit the union over the
+polynomial list.
+
+We spell out how to convert the derivative bound into a value
+bound. By polarization of a symmetric $(k-1)$-linear form,
+one of finitely many unit directions supported on $I$ has
+directional derivative of order $k-1$ at least
+$c' d^{-1/20}$ in magnitude. Use the signed sums of the coordinate
+vectors on $I$, normalized to unit length. The next directional
+derivative is bounded everywhere by $C_k\sqrt d$ by differentiating
+the average. Conditional on the orthogonal projection of $w_i$,
+the remaining coordinate is standard normal. Split $[-d,d]$
+on that line into intervals of length at most $d^{-2}$.
+On any interval containing a point with the indicated derivative
+bound, the whole interval retains half the bound. The length on
+which $|T_x|\le v$ in it is at most
+$C_k(v d^{1/20})^{1/(k-1)}$. Indeed select $k$ points in this
+set separated by a constant times its length and apply the
+mean value theorem for divided differences. The order-$k-1$
+derivative somewhere between the points is at most a constant
+times $v$ divided by the separation to that power.
+This argument uses the conditional Gaussian density without
+conditioning on the derivative event. Including the tails and
+$O(d^3)$ intervals shows that with high probability
+\[
+        |T_x(w_i)|\ge d^{-(k-1)(N+7)}
+\]
+simultaneously on all $mn$ pairs.
+
+Finally the first-update preactivation equals
+$W^0_{i,:}x+A\lambda_i T_x(w_i)$ up to the effects of the
+initial output and top mask. With high probability these effects
+are at most one uniformly. Indeed even without population
+averaging, the expected squared row RMS error in the weight
+update is at most $C d(M^{-1}+D^{-2})$ by Jensen and the
+initial moment bounds above. Multiply by $md$ to cover all
+rows and inputs in expected squared maximum. Also all
+$|\lambda_i|\ge d^{-2}$ with high probability by Gaussian
+density and $m\le d^{3/4}$, and all initial row norms are at
+most two. The choice $D\ge d^{J_0}$ now gives the stated
+bound.
+\end{proof}

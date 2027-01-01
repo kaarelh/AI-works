@@ -1,0 +1,217 @@
+\section{Low-degree information controls the affine signs}
+\label{sec:scores}
+
+A very small score can change sign after truncation. The factor
+$1+x^\top Y$ in \eqref{eq:full} adds another difficulty. It may
+cancel low-degree correlations of $f$ at a particular test point
+$x$. We give quantitative estimates for both issues, using
+the trace argument of~\cite{kernel} and the triangular mask
+estimate of~\cite{mask}.
+
+For a function $g$ on the cube let $\Pi_i g$ and $\Pi_{\le i}g$
+denote its projections at degree $i$ and through degree $i$.
+Call a probability negligible if it is smaller than every
+inverse polynomial in $d$.
+
+\subsection{An affine measurement has many significant directions}
+
+\begin{lemma}\label{lem:rank}
+Suppose $w_f\ge d^{-k}/2$. Let $A$ have columns indexed by
+$i\in[d]$ and rows indexed by $|S|\le 6k$, with entries
+$A_{S,i}=\wh f(S\triangle\{i\})$.
+At least $\lfloor d^{1/4}\rfloor$ singular values of $A$
+are at least $d^{-2k}$ for all large $d$. Consequently,
+except with negligible probability in $x$,
+\begin{equation}\label{eq:vis}
+        g_x(Y)=f(Y)(1+x^\top Y)
+               \quad\text{satisfies}\quad w_{g_x}\ge d^{-5k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Otherwise take the orthogonal projection $R$ onto the first
+$r=\lfloor d^{1/4}\rfloor$ right singular directions. Then
+$\|A(I-R)\|_{\op}\le d^{-2k}$. For a polynomial $u$ of degree
+at most $6k-1$ and second norm at most one, put
+\[
+                    C_u=\E_Y f(Y)u(Y)YY^\top .
+\]
+Row $i$ of $C_u$ is the Fourier vector of $Y_i u$ multiplied
+into $A$, so $\|C_u(I-R)\|_{\HS}\le\sqrt d\,d^{-2k}$.
+Taking the trace and dividing by $d$ gives
+\[
+          \left|\E_Y f(Y)u(Y)(1-\|RY\|^2/d)\right|
+                                            \le d^{-2k}.
+\]
+By the preceding visibility argument there is an $S$ of size
+at most $2k$ with $|\wh f(S)|\ge d^{-k}/4$ for large $d$.
+Use the tests $u(Y)=\chi_S(Y)(\|RY\|^2/d)^j$ for
+$j=0,\ldots,2k-1$ and telescope. This yields
+\[
+             |\wh f(S)|\le 2k d^{-2k}+\E(\|RY\|^2/d)^{2k}
+                    \le 2k d^{-2k}+C_k(r/d)^{2k}=o(d^{-k}).
+\]
+For the last bound apply the triangle inequality in $L^{2k}$
+to the $r$ squared unit linear forms in $\|RY\|^2$.
+This is the required contradiction.
+
+Now use the same top $r$ directions, where the smallest
+singular value is at least $d^{-2k}$. The low-degree Fourier
+vector of $g_x$ is $Ax+(\wh f(S))_{|S|\le 6k}$. If two
+independent $x,x'$ both give norm less than $d^{-2k}$,
+then $\|R(x-x')\|\le2$. This event has probability at most
+$C e^{-c r}$ by the Hanson--Wright inequality for independent
+signs, applied to the quadratic form of $(x,x')$ with mean
+$2r$, operator norm $2$ and Hilbert--Schmidt norm $2\sqrt r$.
+Thus the bad set itself has negligible probability. Weighting
+all retained components by at least $d^{-3k}$ proves
+\eqref{eq:vis}.
+\end{proof}
+
+\subsection{Multiplication by the derivative mask}
+
+For deterministic $g$, define
+\[
+      M(g)=\E_Y g(Y)\phi'(b+w^\top Y)D(Y),\qquad
+      M_0(g)=\E_Y g(Y)\phi'(b+w^\top Y).
+\]
+Conditional on $w,b$, use $\|M(g)\|_D$ for the standard
+deviation of this Gaussian linear form in $D$.
+Write $O_q(B)$ for a variable of $L^q$ norm at most $C_q B$
+for every fixed $q\ge1$, with the constant allowed to depend
+on the other fixed exponents.
+
+\begin{lemma}\label{lem:mask}
+If $w_g=1$ and $\|g\|_2\le d^A$ for a fixed $A$,
+then $\|M(g)\|_D\ge d^{-1/4}$ except with negligible probability
+over $w,b$, uniformly for each such $g$.
+\end{lemma}
+\begin{proof}
+The covariance operator of $D$ is diagonal on characters
+by simultaneous sign flips. At each fixed level $j$ its
+eigenvalue is at least $\kappa_j j! d^{-j}$ by selecting
+the distinct indices of the character in $(Y^\top Y'/d)^j$.
+Consequently for each fixed $L$,
+\begin{equation}\label{eq:lower}
+ \|M(h)\|_D^2\ge c_L\sum_{j=0}^L d^{-j}
+             \|\Pi_j(h\phi'(b+w^\top Y))\|_2^2 .
+\end{equation}
+
+We give the needed moment bounds. For deterministic $h$ having
+no Fourier coefficients below level $j$, uniformly conditional
+on $b$,
+\begin{equation}\label{eq:moment}
+ M_0(h),\ \|M(h)\|_D=O_q(d^{-j/2}\|h\|_2),\qquad
+ M_0(h)-m(b)\E h=O_q(d^{-1/2}\|h\|_2),
+\end{equation}
+where $m(b)=\E_Z\phi'(b+Z)$ for $Z$ standard normal.
+The second estimate applies with any $h$. Indeed expand the
+mask in Hermites as in~\eqref{eq:finite} and retain terms
+through total index $B$ for fixed $B$. For $M_0$ omit $D$.
+At each index $l$ the covariance calculation for the second
+moment gives a nonnegative coefficient times
+$(Y^\top Y'/d)^l$, with summable coefficients of bounded
+total mass, uniformly in $b$. The power is diagonal in the
+characters, with eigenvalues at levels at least $j$ bounded
+by $C_l d^{-j}$ since all indices of the character must
+occur among $l$ uniform index draws. For the centered mask
+the zeroth term is absent, and the eigenvalue on constants
+at every fixed $l>0$ is also $O_l(d^{-1})$ by the sign
+moments. These bounds prove the required second moments
+for the retained terms. The covariance of the discarded
+terms is bounded in absolute value by $C|Y^\top Y'/d|^{B+1}$.
+Cauchy--Schwarz and sign moments give squared error at most
+$C_B d^{-(B+1)/2}\|h\|_2^2$.
+
+Gaussian hypercontractivity passes the finite polynomial
+bounds to any fixed moment, since their Gaussian degree
+is at most $B+1$. The full averages have bounded $2q$th
+norm for $\|h\|_2=1$ by the bounded mask and the pointwise
+Gaussian moments. Thus the discarded terms also have bounded
+$2q$th norm. Interpolate their arbitrarily small second norm
+with this bound for $q>2$, choosing $B$ sufficiently large.
+For $\|M(h)\|_D$ pass from the scalar moments over $w,D$ to
+the conditional norm by Jensen for $q\ge2$. This proves
+\eqref{eq:moment}.
+
+Fix $L>2A+4$. By~\eqref{eq:moment}, the component of $g$
+above $L$ contributes $O_q(d^{-2})$ in conditional norm,
+and it also has weighted norm $O(d^{-2})$.
+At each nonzero level projection write
+$h_i=\Pi_i g/\|\Pi_i g\|_2$, omitting zero projections.
+The scaled vectors $d^{i/2}h_i$, $0\le i\le L$, are
+orthonormal for the weighted norm. Test \eqref{eq:lower}
+against $h_j$ on the corresponding output levels. The map
+on coefficients of this scaled basis has matrix
+\[
+                  B_{ji}=d^{(i-j)/2}M_0(h_j h_i).
+\]
+The product $h_j h_i$ has bounded second norm by cube
+hypercontractivity and no levels below $|j-i|$.
+By~\eqref{eq:moment}, the entries above the diagonal
+are $O_q(1)$, the diagonal is $m(b)+O_q(d^{-1/2})$,
+and the entries below are $O_q(d^{-1/2})$.
+The triangular matrix with the same upper entries and
+diagonal $m(b)$ has inverse norm $O_q(1)$ by fixed-dimensional
+back substitution, since $m(b)\ge c e^{-2|b|}$.
+Outside negligible probability that inverse norm is at
+most $d^{1/8}$ and the perturbation has norm at most
+$d^{-1/3}$, by high moments. Therefore the image in
+\eqref{eq:lower} has norm at least $c_L' d^{-1/8}$
+for the retained part of $g$, whose weighted norm tends
+to one. Subtracting the high-degree contribution proves
+the result.
+\end{proof}
+
+\subsection{The approximation error}
+
+\begin{lemma}\label{lem:comparison}
+For $w_f\ge d^{-k}/2$, when the test proceeds past its cutoff,
+\[
+      \|\Psi(\cdot)^\top\Psi(\cdot)-\Gamma/\Phi(1)\|_{\HS}
+                                        =O_{\Prb}(d^{-4k}).
+\]
+The two slots of the kernel denote separate inputs and its
+Hilbert--Schmidt norm is RMS over independent uniform inputs.
+\end{lemma}
+\begin{proof}
+We couple each score in~\eqref{eq:score} to~\eqref{eq:full}.
+For all $x$ outside the negligible set in Lemma~\ref{lem:rank},
+apply Lemma~\ref{lem:mask} to $g_x/w_{g_x}$, whose ordinary
+second norm is polynomial. Conditional on $w,b$ outside
+negligible probability the full score thus has standard
+deviation at least $d^{-5k-1/4}$. Its Gaussian small-interval
+probability gives
+\[
+           \Prb(|P(x)|\le 2d^{-12k})\le C d^{-6k}.
+\]
+At every fixed $x$ truncating the full score to $V_J$ with
+the true label costs mean square at most
+$C_J d^{2-(J+1)/2}$ by the discarded covariance estimate
+in Lemma~\ref{lem:mask} and $\|g_x\|_2\le d+1$.
+The test $(1+x^\top Y)V_J(Y)$ has degree at most $J+1$ in
+$Y$ and expected squared norm at most $C(d+1)^2$. Replacing
+$f$ by $\wt f$ against it therefore costs RMS at most
+$C_J d^{1-3J}$ by Parseval and the measurement precision.
+Using Markov at $d^{-12k}$, the probability of sign
+disagreement is at most $C_J d^{-6k}$ outside the same
+negligible set of $x$. This estimate still holds if the
+finite scores are evaluated with an additional absolute
+error at most $d^{-12k}$.
+
+Before either truncation, the expected product of gate values
+at two inputs, without the $1/\sqrt N$ scaling, is
+\[
+              \sum_{j\ge0}\frac{\Phi_j}{\Phi(1)}
+                             \Lambda(x,x')^j
+                          =\Gamma(x,x')/\Phi(1).
+\]
+Use independence within each gate. The cutoff on $j$ changes
+the expectation by $O_H(d^{-12k})$. Since $\E j$ is bounded,
+a union bound over the factors at the two inputs changes it
+by $O_J(d^{-6k})$ off the negligible input set. Boundedness
+therefore gives Hilbert--Schmidt error $O_J(d^{-6k})$ for
+the expectation. The expected squared Hilbert--Schmidt
+fluctuation of the gate average about its mean is at most
+$1/N=d^{-8k}$ by independence across gates. This proves
+the assertion.
+\end{proof}

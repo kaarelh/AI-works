@@ -1,0 +1,205 @@
+\section{Why the remaining variation must vanish}
+\label{sec:slices}
+
+Let a slice be the uniform law on the first $n$ bits
+at a specified count $j$. We write $\E_j,\|\cdot\|_{2,j}$
+for expectation and second norm there. The labels
+ignore all other bits. Write $V_l$ for the space
+of restrictions to this slice of polynomials of degree
+at most $l$, and $H_l=V_l\ominus V_{l-1}$, with
+$V_{-1}=0$. We only need degrees through
+$\min(j,n-j)$, since at that degree indicators of
+individual slice points are products specifying
+the smaller sign class.
+
+\subsection{Average over matchings}
+
+For the transposition of positions $a,b$ let $P_{ab}$
+be its action on functions and $D_{ab}=(I-P_{ab})/2$.
+These are respectively an isometry and an orthogonal
+projection, preserving each $H_l$. The operator
+$\sum_{a<b}(I-P_{ab})$ has eigenvalue $l(n-l+1)$
+on $H_l$. To see this apply it to a product of $l$
+positive-bit indicators on a set $A$. Only exchanges
+between $A$ and its complement contribute. For each
+removed index the sum of replacement indicators over
+the complement is $j$ minus the sum on $A$. After
+multiplying by the remaining $l-1$ indicators this
+equals a lower-degree term minus the original product.
+This gives the eigenvalue modulo $V_{l-1}$. Use
+self-adjointness to conclude on $H_l$.
+
+For a fixed matching, projection onto a Fourier
+set of swaps acts on slice functions by a product
+of the commuting projections $D_{ab}$ and
+$I-D_{ab}$. Each such operator preserves the $H_l$.
+For a unit vector in $H_l$ the squared masses of
+these products form a probability law on sets of
+swaps, supported at sizes at most $l$, since for
+each initial point the swap polynomial has degree
+at most $l$. Its expected size is the sum of
+$\|D_{ab}h\|_{2,j}^2$ over matched pairs. Averaging
+over a uniform matching of $\lfloor n/2\rfloor$
+pairs gives expectation at least
+\[
+                     \frac{l(n-l+1)}{2n}\ge l/4
+\]
+because each pair is matched with probability at
+least $1/n$. For $l\ge8k$, the averaged mass on
+swap degrees at least $k$ is consequently at least
+$1/8$. By orthogonality of the $H_l$,~\eqref{eq:within}
+implies that for a fixed $K=8k$,
+\begin{equation}\label{eq:approx}
+         \E_j^{\rm bin}\|Y-p_j\|_{2,j}^2\to0 ,
+          \qquad p_j=\proj_{V_K}Y ,
+\end{equation}
+where $\E_j^{\rm bin}$ averages over the binomial
+count distribution. The action by each product
+corresponds to the swap Fourier coefficient by
+expanding the independent choices of swaps.
+
+\subsection{Moment bounds on central slices}
+
+We give the details of a fixed-degree estimate used
+below. For $|2j-n|\le C\sqrt n$ and any $p\in V_K$,
+\begin{equation}\label{eq:hyper}
+                    \|p\|_{8,j}\le C_K' \|p\|_{2,j},
+\end{equation}
+with the constant allowed to depend on $C$. Write
+a homogeneous multilinear polynomial of degree $l$ as
+$h=\sum_{|A|=l}c_A\chi_A$. We call it harmonic
+if $\sum_{i\notin B}c_{B\cup\{i\}}=0$ for every
+$|B|=l-1$. Then $\sum_{A\supseteq B}c_A=0$
+also for $|B|<l-1$, by summing these relations.
+
+Every member of $H_l$ is the restriction of such a
+harmonic polynomial. Indeed decompose the vector
+of coefficients of the degree-$l$ terms into the
+kernel of the displayed summation map and the range
+of its adjoint. The adjoint part is a combination of
+$\chi_B\sum_{i\notin B}X_i$ for $|B|=l-1$, which
+has degree at most $l-1$ on the slice since the
+total sum is fixed. A harmonic polynomial restricts
+orthogonally to $V_{l-1}$, because its inner product
+with any smaller character groups $A$ by intersection
+with the smaller set, and the sum of coefficients in
+each such group vanishes by inclusion-exclusion.
+This proves the assertion.
+
+On the harmonic space the slice squared norm is a
+scalar multiple of the full cube squared norm. In
+fact for fixed $A$ the sum of $c_{A'}$ over sets
+$A'$ with $A'\cap A=B$ is $(-1)^{l-|B|}c_A$ by
+the same inclusion-exclusion. The inner product of
+the two characters depends only on the intersection
+size. To compute the scalar use the harmonic example
+$\prod_{i=1}^l(X_{2i-1}-X_{2i})$. Its squared norm
+ratio is
+\[
+         \frac{4^l(j)_l(n-j)_l}{(n)_{2l}},
+\]
+where $(m)_l$ denotes the falling factorial. This
+follows by requiring opposite signs on all $l$ pairs.
+The ratio is bounded above and below at central
+counts for fixed $l$ and large $n$.
+Thus $p$ has a degree-$K$ cube extension $\widetilde p$
+of second norm at most a constant times $\|p\|_{2,j}$,
+by summing the orthogonal harmonic extensions.
+
+The slice expectation of $\widetilde p^8$ is a
+polynomial of degree at most $8K$ in the normalized
+count sum, by permutation averaging and the identities
+$X_i^2=1$. The supremum of that polynomial on fixed
+compact intervals is bounded by a constant times
+its second norm under binomial counts, since the
+Gram matrix of the monomials converges to the
+positive definite Gaussian Gram matrix by moment
+convergence. By Jensen this norm is at most
+$\|\widetilde p\|_{16}^8$. Cube hypercontractivity
+proves~\eqref{eq:hyper}.
+
+\subsection{Eliminating the nonconstant slice components}
+
+Call a slice central when $|2j-n|\le C\sqrt n$ for
+a fixed $C$. Suppose first that the label is
+transitive. Its projection $p_j$ is invariant under
+the same group, since degree spaces are permutation
+invariant. Write
+$I_{ab}=\|D_{ab}p_j\|_{2,j}^2$. By the eigenvalue
+formula
+$\sum_{a<b} I_{ab}\le Kn/2$, and transitivity gives
+$\sum_{b\ne a} I_{ab}\le K$ for every $a$.
+For each distinct triple,
+$P_{ab}=P_{ac} P_{bc} P_{ac}$. Telescoping and
+using isometries gives $I_{ab}\le C'(I_{ac}+I_{bc})$.
+Averaging over $c$ shows $\max I_{ab}=O_K(1/n)$.
+
+For the monotone case without transitivity, first
+consider $J_{ab}(j)=\|D_{ab}Y\|_{2,j}^2$, the
+conditional probability of a sign change under the
+transposition. A transposition of opposite signs
+flips both. Thus its unconditional change probability
+is at most the sum of the two influences, by comparing
+along the two individual flips on the event of opposite
+signs and then dropping this event. The result is
+$2a_d/\sqrt n\le2/\sqrt n$. Consequently
+$\sum_{j\text{ central}} J_{ab}(j)\le C'$ uniformly
+in the pair, since each central binomial mass is
+at least $c_C/\sqrt n$. For $j\le l$ couple uniform
+slices by adding positive bits in uniformly random
+order. The inputs increase coordinatewise and so do
+their transposed versions. By monotonicity,
+\[
+       |J_{ab}(j)-J_{ab}(l)|\le m_l-m_j,
+                               \qquad m_j=\E_j Y .
+\]
+Indeed an indicator of disagreement can change
+only if one of the two labels changes, each of which
+has change probability $(m_l-m_j)/2$.
+Average over $l$ from $j$ through $j+h$ with
+$h=\lfloor n^{1/4}\rfloor$, using a slightly enlarged
+central range. This gives
+\[
+       \max_{a<b} J_{ab}(j)
+                     \le C'/h+m_{j+h}-m_j .
+\]
+The binomial average on the central range of the last
+difference is $O(h/\sqrt n)$ by telescoping and the
+maximum count mass bound. Hence the maximum tends
+to zero in probability over central counts.
+The projection onto $V_K$ commutes with transpositions
+and therefore $I_{ab}\le J_{ab}(j)$.
+
+In both cases on central slices we now have
+$\max I_{ab}\to0$ and $\|p_j-Y\|_{2,j}\to0$ in
+probability by~\eqref{eq:approx}. It suffices to
+consider any sequence of such slices with both limits.
+Put $p=p_j$. By~\eqref{eq:hyper} and interpolation,
+$\|p^2-1\|_{2,j}\to0$. Write $p=a+b$ for its
+symmetric and antisymmetric parts under one
+transposition, with $b=D_{ik}p$. Then
+$D_{ik}(p^2)=2ab$. By Cauchy--Schwarz and
+\eqref{eq:hyper}, uniformly over pairs,
+\[
+      (1-o(1)) I_{ik}
+        \le \E_j p^2 b^2
+         =\tfrac14\|D_{ik}(p^2)\|_{2,j}^2+\E_j b^4
+         \le \tfrac14\|D_{ik}(p^2)\|_{2,j}^2+C' I_{ik}^2.
+\]
+The odd cross term integrates to zero by symmetry.
+Sum over pairs. The eigenvalue formula applied to
+$p^2-1\in V_{2K}$ bounds the sum of its derivative
+energies by $Kn\|p^2-1\|_{2,j}^2=o(n)$.
+Absorb the quadratic errors using $\max I_{ik}=o(1)$.
+Hence $\sum I_{ik}=o(n)$. The first nonzero eigenvalue
+$n$ gives $\Var_j p=o(1)$, and so $\Var_j Y=o(1)$.
+Bound this variance by one off the selected central
+slices and let $C$ increase. This proves
+\eqref{eq:symmetric} in both cases.
+
+Under monotonicity $m_j$ is nondecreasing, and by
+oddness $m_{n-j}=-m_j$. Its sign can therefore be
+rounded to majority, with either choice allowed at
+zero. The conditional error of that choice is
+$(1-|m_j|)/2\le\Var_j Y/2$. Thus learning forces
+the agreement condition in~\eqref{eq:maj}.

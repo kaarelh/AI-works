@@ -1,0 +1,265 @@
+\section{Which signs govern the learned kernel?}
+\label{sec:visible}
+
+First define empirical versions of~\eqref{eq:score}
+and~\eqref{eq:learned}. Use independent ideal Gaussian
+processes $Z,D$ with the specified covariance functions,
+but set
+\[
+ \scor_\nu(x)=\En Y\phi'(Z(X))D(X)\T(t(x,X)),\qquad
+                      \sigma_\nu(x)=\sgn\scor_\nu(x).
+\]
+Write $\Lam_\nu(x,x')=\E_{Z,D}\sigma_\nu(x)\sigma_\nu(x')$
+and $\Gam_\nu=\Kfun(\Lam_\nu)$, conditional on the sample.
+Write $c_{01}$ for~\eqref{eq:uk} at initial triple
+$(q_L(1),1,0)$.
+
+\begin{lemma}\label{lem:emp-sign}
+For $\rho,\rho'$ each either $\mu$ or $\nu$, to arbitrary
+polynomial accuracy in $L^2(\rho\times\rho')$,
+\begin{align*}
+ \Kout(s(x),s(x'))&=\Gam_\nu(x,x')+\text{error},\\
+ \Kout(h^0(x),s(x'))&=c_{01}+\text{error}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+For any two distinct rows couple the actual preactivations
+and reverse fields at initialization to independent
+ideal copies of $(Z,D)$ on the list consisting of the
+sample and $x,x'$. We explain this coupling since the
+features themselves are being trained on the sample.
+
+For centered Gaussian vectors of length $k$ with
+covariances $A,B$, applying the positive semidefinite
+square roots to the same standard normal gives squared
+error in expectation at most
+$\sqrt k\,\|A-B\|_{\rm F}$. Indeed expand the squared
+Frobenius distance of the two square roots in the
+two eigenbases and use
+$(\sqrt s-\sqrt t)^2\le |s-t|$ followed by Cauchy--Schwarz
+with squared eigenvector overlaps as weights.
+Conditional on the list and all arrays strictly below
+the bottleneck, $Z_{0,i}$ are independent Gaussian
+vectors with covariances differing entrywise by
+$O(M^{-1/4})$ from that of $Z$, on the initial
+overlap event for layer $L-1$. We may thus couple
+the two selected rows to independent ideal $Z$'s
+at squared cost $O((n+2)^{3/2} M^{-1/4})$. Retain
+the actual arrays with the indicated joint law by
+conditioning on their row values. Conditional now on
+all hidden arrays and on these ideal $Z$'s, the true
+reverse fields are still Gaussian in the initial
+readout. Couple to independent ideal $D$'s by
+\eqref{eq:dcomp} at squared cost
+$O((n+2)^{3/2}p^{-1/4})$ on the hidden event.
+These ideal fields have the prescribed product law
+conditional on the list, since the second ideal law
+does not depend on the first draws.
+
+For each fixed $B$ these costs are small enough that
+the score errors are at most $d^{-B}/n$ outside a set
+of probability at most $d^{-B}$ on increasing $P$.
+To see this, require maximum errors in both vectors
+at most $d^{-2B-2}/n^3$ by Markov and use the Gaussian
+tail bound $n d$ for the ideal $D$ entries, together
+with the bounded Lipschitz mask. This works even for
+very large $n$ since $p\ge(dn)^P$. By exchangeability
+of the actual rows the probability of failing the
+variance bound in Lemma~\ref{lem:anti} for a fixed row
+is small to arbitrary polynomial accuracy. The Gaussian
+density bound at tolerance $d^{-B}/n$ then gives
+sign disagreement probability as small as required,
+taking $B$ sufficiently large. This argument also
+bounds the probability of an exact zero of an ideal
+empirical score. The possible mean due to the tie
+convention is thus negligible, since the ideal field
+$D$ is symmetric conditionally on $Z$ and the sample.
+
+Expand the squared difference of $p^{-1}s(x)^\top s(x')$
+from $\Lam_\nu(x,x')$. Replace the signs for each
+one or two rows by their ideal counterparts in these
+expectations. Terms with distinct indices cancel by
+conditional independence given the list. Equal-index
+terms contribute $O(1/p)$. For the mixed overlap replace
+the corresponding initial activations as well by the
+coupled $\phi(Z)$. The ideal products have conditional
+means bounded in absolute value by the conditional tie
+probabilities, negligible after averaging. Hence the
+mixed overlap is small in squared expectation. Both
+arguments allow either choice of sampling weights for
+$x,x'$. Use Markov, the norm estimates for $h^0$ and
+Lipschitz continuity of~\eqref{eq:uk}.
+\end{proof}
+
+\subsection{Recovering a coefficient through the random mask}
+
+A visible Walsh coefficient of $Y$ could in principle
+be canceled by multiplication by the random mask in
+\eqref{eq:score}. We construct a low-degree polynomial
+test that undoes this mask in averages to any fixed
+polynomial precision.
+
+\begin{lemma}\label{lem:unmask}
+For every fixed $B>0$ there is a random polynomial $R_Z$
+on the cube of bounded degree with
+$\E\|R_Z\|_2^2\le C_B$, such that for every deterministic
+function $g$,
+\begin{equation}\label{eq:mask}
+    \E\left|\E_X g(X)
+        \left(\phi'(Z(X))R_Z(X)-1\right)\right|^2
+                               \le d^{-B}\|g\|_2^2 .
+\end{equation}
+The construction uses a decomposition of $Z$ into
+independent Gaussian summands and can be made on
+an extended probability space.
+\end{lemma}
+\begin{proof}
+Use the power series for $1+q_{L-1}$ and split
+$Z=b+Z_1+Z_2$ independently, using the constant,
+the powers one through $J$ and the powers above
+$J$, respectively. These are Gaussian processes
+by positive semidefiniteness of each power.
+$Z_1$ is a random polynomial of degree at most $J$
+by the tensor representation of those powers.
+Let $v_i=\Var Z_i(X)$ for $i=1,2$, positive constants
+for fixed $J$. Put
+\[
+        m_b(z)=\E_{G\sim\N(0,v_2)}\phi'(b+z+G).
+\]
+Choose a univariate polynomial $r_b$ of degree at
+most $J$ such that $m_b r_b-1$ is orthogonal to
+all polynomials of degree at most $J$ under
+$\N(0,v_1)$. The monomial Gram matrix with weight
+$m_b$ dominates $c_J e^{-2|b|}I$ by restricting
+to $|z|\le1$ and using $|G|\le1$ in the expectation.
+Thus the coefficients are at most $C_J e^{2|b|}$.
+Use $R_Z(X)=r_b(Z_1(X))$. Its second norm has
+bounded second moment by Gaussian tails.
+
+Conditional on $b$, the error $\phi'R_Z-1$ is the sum
+of $m_b r_b-1$ evaluated at $Z_1$ and a term centered
+over $Z_2$ given $Z_1$. The first term has covariance
+at a pair of inputs bounded in absolute value by
+$C_J e^{4|b|}|t|^{J+1}$ because its first $J+1$
+Hermite coefficients vanish and the correlation
+of $Z_1$ is at most $|t|$ in absolute value. For the
+second term the correlation of $Z_2$ is at most
+$|t|^{J+1}$. Use the centered Hermite expansion in
+$Z_2$ and Cauchy--Schwarz for the differing values of
+$Z_1$, then average over $Z_1$. This gives the same
+bound. The cross terms vanish by conditional centering.
+Average over $b$, and use Cauchy--Schwarz on independent
+uniform inputs and the sign moment bound to obtain
+$C_J d^{-(J+1)/2}\|g\|_2^2$. Choose $J$ sufficiently
+large.
+\end{proof}
+
+\begin{lemma}\label{lem:variance}
+If~\eqref{eq:vis} holds, then for each fixed $B$
+there is $C$ such that at every fixed test point $x$,
+\[
+                \Pp_Z\{\Var_D\scor(x)<d^{-C}\}\le d^{-B}.
+\]
+\end{lemma}
+\begin{proof}
+Take $S$ from~\eqref{eq:vis} and use the Taylor
+polynomial $r(t)$ of $1/\T(t)$ at zero of a sufficiently
+large fixed order $J$. This is defined since $\T(0)>0$.
+On all of $[-1,1]$,
+$|r(t)\T(t)-1|\le C_J|t|^{J+1}$ by bounded derivatives
+of the product. Hence
+\[
+ \left|\E_X Y\chi_S(X)\T(t(x,X))r(t(x,X))\right|
+                  \ge d^{-A}-C_J d^{-(J+1)/2}\ge d^{-A}/2 .
+\]
+Multiply this integrand by $\phi'(Z(X))R_Z(X)$ using
+Lemma~\ref{lem:unmask} with sufficiently high precision.
+Outside probability $d^{-B}$ the magnitude stays at
+least $d^{-A}/4$ and $\|R_Z\|_2$ is at most a fixed
+polynomial by Markov. This tests $Y\T(t(x,\cdot))\phi'(Z)$
+against $\chi_S r(t(x,\cdot))R_Z$, of bounded degree
+and polynomial norm. Apply~\eqref{eq:lower} to conclude.
+\end{proof}
+
+\begin{lemma}\label{lem:empirical}
+Under visibility the conclusions of
+Lemma~\ref{lem:emp-sign} hold with $\Gam_\nu$ replaced
+by $\Gam_f$.
+\end{lemma}
+\begin{proof}
+Conditional on ideal processes, the empirical mean
+in $\scor_\nu$ at fixed $x$ has variance bounded by
+$C n^{-1}\E_X D(X)^2$, averaging to $O(1/n)$.
+The same squared error order holds at a random sample
+point by omitting its own summand and bounding that
+summand separately using the bounded point variances.
+Use Lemma~\ref{lem:variance}, the conditional Gaussian
+density estimate for $\scor$ and Chebyshev with a
+sufficiently small inverse-polynomial cutoff. This
+makes sign disagreement small to arbitrary polynomial
+accuracy after averaging over the ideal processes,
+sample and either input law. The assertion follows
+by bounded signs, Lipschitz continuity of $\Kfun$ and
+Markov.
+\end{proof}
+
+\begin{proposition}\label{prop:trajectory}
+For visible targets, with $c=\beta c_{01}\E Y$, we have
+uniformly over $1\le t\le T$ to arbitrary polynomial
+accuracy in test RMS,
+\begin{equation}\label{eq:trajectory}
+        Y-F_t=(I-\beta\Gam_f)^{t-1}(Y-c)+\text{error}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Evaluate~\eqref{eq:path} at the actual $h^t(x)$.
+Use Lemmas~\ref{lem:saturated} and~\ref{lem:empirical}
+to replace the kernels from each earlier step. The step
+from time zero gives $c$ because $F_0$ is uniformly small
+and $\En Y$ concentrates around its mean. For either
+$\rho=\mu$ or $\rho=\nu$ this gives
+\[
+       F_t(x)=c+\beta\sum_{1\le s<t}
+               \En \Gam_f(x,X)r_s(X)+e_t(x),
+\]
+where the errors in $\LL(\rho)$ are small to arbitrary
+polynomial accuracy. The kernel errors can be multiplied
+by the $O(T+1)$ bound for residuals and summed over $T$
+steps.
+
+Define $f_t$ by the analogous recursion with zero errors
+and population averages. Its residual is the leading
+expression in~\eqref{eq:trajectory}. The operator
+$I-\beta\Gam_f$ has norm at most one for sufficiently
+small $\beta$ by the kernel bound, so $Y-f_t$ stays
+bounded in $\LL(\mu)$ and $\|f_t\|_\infty\le C(T+1)$.
+Hoeffding's inequality over the sample, with union over
+all $2^d$ arguments and $T$ times, allows replacing
+the population averages for these deterministic
+$f_t$ by their empirical counterparts to arbitrary
+polynomial accuracy. The difference $F_t-f_t$ therefore
+updates by $I-\beta\Gam_{f,\nu}$ plus successive differences
+of small errors, where $\Gam_{f,\nu}$ uses sample
+weights. This is again a contraction in $\LL(\nu)$.
+Summing the errors first bounds $\|F_t-f_t\|_{\LL(\nu)}$
+to arbitrary polynomial accuracy. Inserting these bounds
+in the displayed sum gives the same in $\LL(\mu)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for visible labels]
+By Lemma~\ref{lem:series}, the constant function belongs
+to the kernel space with bounded norm, using the positive
+constant coefficient of $\Kfun$. Thus
+$\|\Pi_{\le C/T}^{\Gam_f}c\|_2=O(\sqrt{C/T})$.
+Take $\beta\|\Gam_f\|_{\op}\le1/2$. Above the cutoff
+$C/T$, the residual factor at time $T$ is at most
+$e^{-\beta C/2}$ for large $d$. Below it the factor
+is at most one. Condition~\eqref{eq:criterion} now gives
+vanishing residual by first fixing $C$ and then letting
+$C$ grow. Conversely on the low spectral part the factor
+is at least $e^{-2\beta C}$ at every step through $T$.
+If the condition fails, along a subsequence all these
+residuals are bounded away from zero by~\eqref{eq:trajectory}.
+The initial output is uniformly small. This proves both
+directions for visible labels.
+\end{proof}

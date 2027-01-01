@@ -1,0 +1,143 @@
+\section{Counting the factors of the dimension}\label{sec:count}
+At each vertex of a derivative tree integrate its input independently
+against a deterministic RMS-unit function $g_v$ supported on one
+Fourier level $j_v$. Write
+\[
+                 w(j)=d^{j/2-\1_{\{j>0\}}}.
+\]
+Multiplying each $g_v$ by $w(j_v)$ gives the scale of the accumulated
+forcing over the learning time for that level, up to the small signal
+factor $\beta$.
+
+\begin{lemma}[Contractions]\label{lem:tree}
+Fix the tree size, all the levels $j_v$, the computation sizes and
+the moment orders independently of dimension. Under these integrations with the weights $w(j_v)$ the following
+bounds hold.
+\begin{enumerate}
+\item With at most two open slots the norm is bounded by a small factor.
+\item For a scalar tree with one vertex $x$ left unintegrated and
+unweighted, its expectation over initialization has degree at most
+$\sum_v j_v$ in $x$ (sum over integrated vertices).
+Its level-$j$ projection has RMS at most $d^{-j/2}$ times a small
+factor. The centered random scalar has $L^p$ norm over initialization
+and an independent uniform $x$ bounded by $m^{-1/2}$ times a small
+factor, for each fixed $p$.
+\item A fixed vector computation may use the outputs of integrated
+trees returning parameter directions. It may use those directions
+in place of arrays, including $W$ applied to a fresh input.
+At any fixed number of independent uniform inputs, with reuse
+allowed, the maximum entry is bounded by a small factor in each
+fixed moment over inputs and initialization.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Expand each $g_v$ in characters with sets $S_v$, and each extracted
+dot product on a $W$ edge as a sum over a coordinate, called the
+color of the edge. First hold all the sets and colors fixed.
+An open $W$ column is a colored half-edge. At vertex $v$, let
+$A_v$ consist of the colors occurring an odd number of times there.
+The coefficient of the core being integrated is at
+$S_v\triangle A_v$. Its norm in every fixed moment is bounded by
+a small factor times
+\begin{equation}\label{eq:diff}
+                   d^{-\frac12\sum_v |S_v\triangle A_v|}.
+\end{equation}
+Indeed a sign average against a coordinate is half a difference.
+Write it as an integral of a partial derivative and use
+Lemma~\ref{lem:calc} and the core estimates. For scalar cores
+centered over initialization include $m^{-1/2}$.
+For the moment assume all vertices are integrated.
+
+\paragraph{Summing colors.}
+Let $a$ count the vertices with nonempty sets $S_v$.
+Relative to $d^{-\sum j_v/2}$ the gain in \eqref{eq:diff}
+from a color is half the number of odd vertices marked by
+that color minus half the number of unmarked odd vertices,
+in powers of $d$. There are only boundedly many color equality
+patterns. Colors not in any $S_v$ are called free.
+
+Consider first the ordinary edges of one color in a connected
+component, without half-edges. Its graph is a tree and at least
+two vertices are odd. If $k$ vertices are marked by this color
+in the component, the gain is at most $\max(k-1,0)$, and
+at most $-1$ for $k=0$. Thus summing a free color costs no net
+power. Furthermore
+\[
+         \sum_{\text{components}}\max(k-1,0)\le\max(a-1,0).
+\]
+To see this, make a bipartite graph connecting each component to
+its marked vertices. This is a forest. A cycle would give a
+closed trail with distinct edges in the original tree by joining
+the two specified vertices inside each participating component.
+Counting edges in this forest proves the inequality.
+
+With up to two half-edges include their incident vertices in
+the corresponding color graphs, including isolated vertices.
+A component containing $h$ half-edges has gain at most
+$\max(k-1,0)+h/2$ for $k\ge1$.
+A free color with exactly one half-edge has at least one odd
+vertex and thus pays half a power. This covers summing the open
+column in Euclidean norm over $d$ possibilities. If two open
+columns are equal and free, the resulting matrix is block diagonal
+in that column, so one takes a maximum, at small-factor cost by
+higher moments. For distinct free columns use the square sum of
+block norms. Columns fixed to marked colors have only boundedly
+many choices. For $a=0$ all colors are free and the same argument
+costs no power. This proves a total gain of at most $a$, improved
+to $\max(a-1,0)$ with no open columns.
+
+\paragraph{Summing Fourier coefficients.}
+There is no need to sum their absolute values at the cost of the
+dimension of a level. Insert independent uniform signs $\sigma$
+on the columns of $W$ at initialization. This preserves its law,
+and the resulting open $W$ slots change by an isometry. After that
+isometry the term for the sets $(S_v)$ acquires the multiplier
+$\prod_v\chi_{S_v}(\sigma)$ by changing all input variables.
+For a matrix sum $M$ use
+$\|M\|_{\op}^{2p}\le\tr((M^*M)^p)$, viewing a vector as a
+one-column matrix. Expand and average over $\sigma$. Only even
+occurrences of every coordinate survive. Bound each trace by the
+matrix dimension times the product of norms, then use H\"older
+and the fixed-set estimates. The sum of the remaining products
+of absolute coefficients is exactly
+\[
+        \E_\sigma\prod_v
+          \left(\sum_{|S|=j_v}|\widehat g_v(S)|\chi_S(\sigma)
+          \right)^{2p}.
+\]
+It is bounded by a constant depending on the orders, by H\"older
+and the Boolean hypercontractive inequality
+$\|P_j h\|_q\le(q-1)^{j/2}\|P_j h\|_2$ for $q\ge2$.
+The dimension is polynomial, so taking $p$ arbitrarily large
+gives the first claim after including the $w$ factors.
+
+For the mean scalar in part 2, simultaneous sign invariance
+implies that character inputs give just the character indexed
+by their symmetric difference, times a scalar. This gives the
+degree bound. Test the output against any deterministic unit
+function on level $j$ without its $w(j)$ factor. With no open
+slots the improved count above gives $d^{-j/2}$, including when
+$j=0$. The estimates are uniform in the choice of this test,
+which can be chosen along the deterministic mean projection.
+
+\paragraph{Independent test inputs.}
+For the centered assertion take an even moment at the independent
+$x$ and join all its copies at the common root, assigning this
+vertex the empty set. The ordinary edge graph remains a tree.
+If necessary differentiate the product of centered cores in
+\eqref{eq:diff}. Each copy retains its $m^{-1/2}$ gain by
+the product rule and H\"older. Averaging the signs gives the
+same even-occurrence bound.
+
+In part 3 all applications of integrated $W$ directions to test
+inputs give edges to test vertices. The integrated trees are
+separate copies, each attached to at most one test vertex by
+a $W$ edge. Other links are operations of the core. In an even
+moment identify all equal test variables, assigning them empty
+sets. The $W$ edges still form a forest. The estimates just
+proved apply to the product, now without the centering gain.
+The product rule also covers reusing a test input in starting
+vectors $Wx$. Taking maxima over the polynomially many rows
+costs only a small factor.
+\end{proof}

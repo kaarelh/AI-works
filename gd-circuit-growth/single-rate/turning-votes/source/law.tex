@@ -1,0 +1,119 @@
+\section{The limit of the linear fit}\label{sec:law}
+
+Write $\xi_d$ for the five relevant bits or for $(S,Z_d)$,
+and $\xi$ for the limiting vector, equal in law to five
+fair bits or to $(S,Z)$ with $Z$ an independent standard
+normal. Let $E_d$ denote the deterministic isometry from
+the coordinate space of $\xi$ to the input space such
+that $\xi_d=E_d^\top X$. By changing signs we may take
+all weights to be nonnegative. Write $f(\xi)$ for the
+corresponding rule on the limiting vector, and set
+\[
+       c=\E f(\xi)\xi,\qquad q=\|c\|,\qquad
+                  e=c/q,\qquad \rho=\E|e^\top\xi|.
+\]
+In this proof $\varphi,\Phi$ denote the standard Gaussian
+density and distribution function.
+
+For any bounded function $H$ continuous except on a set
+of limiting measure zero we have
+\begin{equation}\label{eq:projection}
+      \|\E X H(\xi_d)-E_d\E \xi H(\xi)\|\longrightarrow0 .
+\end{equation}
+The in-span part follows by convergence in distribution
+and uniform integrability. In the five-bit case the
+orthogonal part is exactly zero. Otherwise test against
+a unit vector orthogonal to the columns of $E_d$.
+On any subsequence sort its coefficients outside $S$
+by magnitude and pass to coordinatewise limits.
+Remove a slowly growing prefix such that the squared
+mass removed from $Z_d$ tends to zero, the squared mass
+removed from the test vector converges to the sum of
+squares of its coordinatewise limits, and its largest
+remaining coordinate tends to zero. This is possible
+by diagonal choice. The two remaining projections
+have a joint Gaussian limit with zero covariance,
+independent of the removed bits and $S$. The removed
+test projection has a centered limit by square summability
+of its limiting coefficients. Hence the test is
+asymptotically centered and independent of $\xi_d$ in
+the joint limit. Uniform integrability proves the claim.
+A change on probability $o(1)$ in the bounded function
+also costs $o(1)$ by orthogonality. In particular
+$q_d\to q$ and the normalized linear fit converges
+in RMS to $e^\top\xi_d$.
+
+In~\eqref{eq:heavy} write $B=w^\top S$. Then
+\begin{equation}\label{eq:chow}
+ c_i=\E S_i(2\Phi(B)-1),\qquad
+ b:=c_{k+1}=2\E\varphi(B).
+\end{equation}
+For one heavy voter,
+$c_1/b=(2\Phi(w)-1)/(2\varphi(w))>w$ since
+$\varphi$ strictly decreases on the positive half-line.
+The limiting sign disagreement of the linear fit is
+$\Phi(c_1/b)-\Phi(w)>0$.
+
+We record bounds used for comparing the growth before
+the angular dynamics become important:
+\begin{equation}\label{eq:constants}
+  (q>0.82,\ \rho\le1)\qquad\text{or}\qquad
+                 (q>0.795,\ \rho<0.95).
+\end{equation}
+For~\eqref{eq:five} use $q=\sqrt{53}/8$.
+For~\eqref{eq:heavy}, testing against the true weights
+gives
+\[
+              q\ge\frac{\E |Z+B|}{\sqrt{1+\|w\|^2}} .
+\]
+This is above $0.795$ if $\|w\|\le1/50$ by convexity.
+
+For equal weights $w_i=u$ let $J=\sum_i S_i$. We claim
+that $\E|Z+uJ|/\sqrt{1+k u^2}$ is nondecreasing up to
+$ku=w_*$. Indeed differentiating gives the sign of
+\[
+        \E J(2\Phi(u J)-1)-2ku\,\E\varphi(u J).
+\]
+By averaging over one bit this is nonnegative if the
+function $H(x)=\E\varphi(x-u J')$ for $J'$ a sum of
+$k-1$ bits has average over $[-u,u]$ at least $H(u)$.
+In fact $H$ is even and nonincreasing for $x\ge0$.
+To see this, its logarithmic derivative is
+\[
+        -x+\frac{\E u J'e^{x u J'-(u J')^2/2}}
+                       {\E e^{x u J'-(u J')^2/2}} .
+\]
+The ratio only increases upon omitting the negative
+quadratic in both exponents. Indeed by symmetry it is
+a weighted mean of $u J'\tanh(x u J')$, increasing as
+a function of $|J'|$, and the omitted weight is decreasing.
+The new ratio is $(k-1)u\tanh(xu)\le (k-1)u^2 x\le x$,
+since $(k-1)u^2\le w_*^2/4<1$. This proves the claim
+and $q\ge\sqrt{2/\pi}$.
+
+We have $b\ge\varphi(0)$ by~\eqref{eq:chow} if $k\ge2$:
+for two equal weights $B=0$ with probability $1/2$,
+and for $k\ge3$ equal weights use Jensen and
+$\E B^2\le 1.8^2/3<2\log2$. Jensen also handles all
+cases with $\|w\|\le1/50$. For $k=1$ with
+$u\le\sqrt{2\log2}$ the bound is immediate. For $k=1$
+and larger $u$ instead use $q>0.82$. Indeed $q^2$
+is nondecreasing by~\eqref{eq:chow} and $c_1\ge b u$,
+and at $u=\sqrt{2\log2}$,
+\[
+        q^2\ge (2/\pi)(u-u^3/6)^2+1/(2\pi)>0.82^2 .
+\]
+
+When $b\ge\varphi(0)$, $\rho$ is the absolute mean of a unit variance
+projection with Gaussian coefficient $a=b/q\ge\varphi(0)$.
+The function $u\mapsto\E |Z+\sqrt u|$ is concave for
+$u\ge0$ since its derivative is
+$(2\Phi(\sqrt u)-1)/(2\sqrt u)$. Hence
+\[
+ \rho\le\frac{\E|Z+r|}{\sqrt{1+r^2}},\qquad
+       r=\sqrt{a^{-2}-1}\le\sqrt{2\pi-1}<2.31 .
+\]
+The right side increases in $r$ by the same inequality
+as for $k=1$. At $r=2.31$ it is at most
+$(2.31+2\varphi(2.31))/\sqrt{1+2.31^2}<0.95$,
+as asserted.

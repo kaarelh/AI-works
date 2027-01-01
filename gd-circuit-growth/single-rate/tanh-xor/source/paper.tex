@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.93in,bottom=.93in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a wide tanh network learns XOR at one learning rate},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\opp}{o_{\pr}}
+\newcommand{\Opp}{O_{\pr}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\chiJ}{\chi_j}
+\newcommand{\half}{\tfrac12}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\nuis}{\mathrm{out}}
+\newcommand{\emp}{\mathrm{emp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\cubic}{\mathrm{cub}}
+\newcommand{\sg}{\sigma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{How a wide tanh network learns XOR\\at one learning rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fully connected tanh network with two equally wide hidden
+layers learns the parity of two or three unknown bits by
+ordinary gradient descent on squared loss. We use Gaussian
+fan-in initialization, a small fixed output multiplier, step
+size one on all parameters and one reused sample of independent
+uniform inputs. The test mean squared error vanishes above
+polynomial width and sample thresholds. The initial linearization
+makes vanishing progress at the same deadline.
+
+More generally, consider a Boolean label uncorrelated with
+every bit, whose cubic Fourier coefficients are supported
+on a fixed number of disjoint triples, with their magnitudes
+bounded below. Under a condition at degree
+five, the network learns the cubic projection, with an explicit
+prediction curve. Thus it can learn an individual XOR but
+miss higher-order interactions in a vote of XORs. The mechanism
+involves a competition among triples. Almost every neuron in the
+second hidden layer selects one triple and becomes a signed
+majority on its three bits.
+\end{abstract}
+
+\section{What the network learns}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $f=f_d$ be a Boolean
+function with values in $\{-1,1\}$. Suppose the labels are
+the product of three unknown bits. No single bit has any
+correlation with the label. Even at very large width, can
+a network with two hidden layers find the three bits and
+learn the product, with one constant learning rate for every
+entry? We show that it can. We also determine what happens
+when several such products predict the same label.
+
+\paragraph{Model.}
+Use $\phi=\tanh$, $Z\sim\N(0,1)$ and the numerical constants
+\begin{equation}\label{eq:const}
+ \kappa=(\E\phi'(Z))^2,\qquad v=\E\phi(Z)^2,\qquad
+ \mu=\E\phi'(\sqrt v Z),\quad \gamma=\E\phi'''(\sqrt v Z),\quad
+ \theta=(\E\phi'''(Z))^2/\kappa.
+\end{equation}
+All are positive except $\gamma<0$, by the calculation in
+Section~\ref{sec:ray}. The network has two fully connected
+hidden layers of width $m$, with no biases. Its output is
+\begin{equation}\label{eq:net}
+       F(x)=\frac{\sqrt\kappa}{R\sqrt{md}}\,
+          a^\top\phi(W\phi(Bx)),\qquad R=d^3 .
+\end{equation}
+The entries of $B,W,a$ start as independent centered Gaussians
+of variances $1/d,1/m,1/m$ respectively. Reuse one sample
+of $n$ independent pairs $(X,f(X))$ throughout training.
+Every step simultaneously updates \emph{all} entries by
+gradient descent with learning rate one on the sample mean
+of $(F-f)^2/2$. The output multiplier in~\eqref{eq:net}
+stays fixed. Write $F_t$ for the learned function after
+$t$ updates and use
+\[
+      s_t=\frac{\kappa t}{dR^2}
+\]
+as the time variable. Test RMS, denoted by $\|\cdot\|_2$,
+uses a fresh $X$ conditional on the run.
+
+\begin{theorem}[XOR]\label{thm:xor}
+Suppose $f$ is the signed product of three bits. Then
+\begin{equation}\label{eq:xor}
+   \max_{0\le s_t\le\log d}
+   \left\|F_t-(1-e^{-s_t/4})f\right\|_2\longrightarrow0
+                            \quad\text{in probability}.
+\end{equation}
+In particular test mean squared error vanishes at
+$\lfloor d^7\log d/\kappa\rfloor$ steps. The same conclusions
+hold for a signed product of two bits if a third, distinct
+coordinate among the $d$ inputs is fixed to $+1$.
+\end{theorem}
+
+All results hold whenever $m,n\ge d^K$ for a sufficiently
+large absolute constant $K$, independently. A conservative
+choice is $K=300$. The powers in the sample, width and time
+bounds are sufficient for the proof. We do not expect them
+to be optimal. The constant input in the two-bit result
+matters since without it every predictor in~\eqref{eq:net}
+is odd. Multiplying each augmented input and its label by a
+fresh fair sign leaves each individual loss and gradient
+unchanged. This converts the two-bit experiment into the
+three-bit one on uniform inputs and preserves the test error.
+
+\subsection{A criterion for more general Boolean functions}
+
+Write $\chi_S(X)=\prod_{i\in S}X_i$ and
+$\wh f(S)=\E f(X)\chi_S(X)$. Impose the following conditions.
+\begin{enumerate}
+\item Every singleton coefficient is zero.
+\item The nonzero degree-three coefficients are supported
+on $J\ge1$ pairwise disjoint triples $S_1,\ldots,S_J$.
+The number $J$ is fixed, and the magnitudes of these
+coefficients are bounded below by a fixed positive constant.
+\item For every $j$ and every two-element set $A$ disjoint
+from $S_j$, $\wh f(S_j\cup A)=0$.
+\end{enumerate}
+The triples can change with $d$. There is no condition on
+the even part of the label or on its degrees above five.
+Let $\chi_j$ be $\chi_{S_j}$ oriented by the sign of its
+coefficient, $c_j=\E f\chi_j>0$, and $c=(c_j)_{j\le J}$.
+The degree-three Fourier projection is $f_3=\sum_j c_j\chi_j$.
+
+\begin{theorem}[Prediction curve]\label{thm:curve}
+There are strictly positive continuous functions $p_j(c)$
+summing to one, given in Section~\ref{sec:ode}, such that
+for every fixed $S>0$
+\begin{equation}\label{eq:curve}
+  \max_{0\le s_t\le S}
+   \norm{F_t-\sum_{j=1}^J c_j(1-e^{-p_j(c)s_t/4})\chi_j}_2
+                       \longrightarrow0
+                            \quad\text{in probability}.
+\end{equation}
+When the $c_j$ are equal, $p_j=1/J$. At any fixed positive
+time, a fraction $p_j(c)+o_{\pr}(1)$ of the second-layer
+neurons compute signed majorities on triple $j$, up to
+vanishing average test RMS and an overall sign per neuron.
+
+There is also a deterministic sequence $S_d\to\infty$,
+$S_d\le\log d$, independent of the target, through which
+\eqref{eq:curve} holds. At $\lfloor S_d\,d^7/\kappa\rfloor$
+updates the predictor equals $f_3+o_{\pr}(1)$ in test RMS.
+The smallest test MSE through that deadline is
+\[
+                        1-\sum_j c_j^2+o_{\pr}(1).
+\]
+Thus vanishing MSE through this window is equivalent to
+$\sum_j c_j^2\to1$.
+\end{theorem}
+
+The sequence $S_d$ for general labels comes from a diagonal
+argument. We give an explicit deadline for XOR in
+Theorem~\ref{thm:xor}. For fixed $J$ and nonvanishing $c_j$,
+the strong-learning criterion forces $J=1$ and $c_1\to1$.
+Indeed any limiting linear combination of the independent
+products with vanishing squared distance to a Boolean function
+is itself Boolean. Squaring it and looking at pair coefficients
+shows that at most one weight is nonzero.
+
+For example, take the majority of a fixed odd number $J$
+of hidden disjoint three-bit parities. All conditions hold
+since the nonzero Fourier coefficients use whole triples.
+Each $c_j=2^{1-J}\binom{J-1}{(J-1)/2}$. For $J=3$ the
+MSE at the end of the window tends to $1/4$. The network
+has found the gates, yet has missed their interaction.
+The conclusion concerns this training schedule. It does
+not rule out learning the vote at later times or at a
+different initialization or output scale.
+
+\paragraph{Where feature learning occurs.}
+The first matrix moves very little. At initialization each
+second-layer neuron is a random function on the cube. Its
+individual projections onto a given bit and a given triple
+have respective sizes $d^{-1/2}$ and $d^{-3/2}$. Both enter
+the early dynamics. Keeping only a random linear score in
+that neuron would give the wrong initial differential equation.
+The cubic projection itself also moves during the choice of
+a triple. Once a triple has a large enough lead, the bit
+projections dominate. The neuron approaches a majority on
+that triple and the readout grows to fit the cubic component.
+The first-order Taylor expansion of the full network at
+initialization has test MSE $1+o_{\pr}(1)$ throughout
+$s_t\le\log d$, as proved in Section~\ref{sec:finite}.
+
+The signed-majority representation and its stability for
+one hidden layer were studied in~\cite{minparity}. Here we
+use the same geometry near a majority. The additional hidden
+layer and the simultaneous presence of several triples
+require a different analysis of initialization, escape
+and the selection probabilities $p_j$.
+
+\input{ode}
+\input{finite}
+\input{gaussian}
+\input{small}
+\input{middle}
+\input{ray}
+\input{fit}
+
+\begin{thebibliography}{9}
+\bibitem{minparity}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Gradient descent learns parity at minimum readout norm}.
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/all-layer/min-parity}{Manuscript and source}.
+\bibitem{kernel}
+A.~Jacot, F.~Gabriel and C.~Hongler.
+\emph{Neural tangent kernel: convergence and generalization in neural networks}.
+NeurIPS, 2018.
+\end{thebibliography}
+\end{document}

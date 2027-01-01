@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a growing circuit of hidden parity gates at a single learning rate},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\title{Learning a growing circuit of hidden parity gates\\ at a single learning rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a class of Boolean circuits on which two hidden layers
+of a fully connected tanh network learn successive computations
+from a single label. Take the majority of an odd number of disjoint
+parity gates, each on a fixed odd number $k\ge3$ of bits.
+The number of gates can grow as a power of the ambient dimension.
+Three simultaneous gradient steps on squared loss give vanishing
+test mean squared error. Freezing either hidden matrix keeps
+test MSE near one even over a polynomial deadline.
+For a larger class of rules of the same hidden gates we characterize
+the learned function. It is the best multiple of a majority,
+with gate orientations picked by the label correlations.
+Our proof first gives a general test using the first nonzero
+odd Fourier level of the label. It then evaluates this test
+on the hidden circuits. All parameters start as independent
+Gaussians and train at the same rate on one reused sample.
+The second layer is much wider than the first and we use
+the geometric mean of the fan-in and fan-out variances in the
+matrix between them. These scaling assumptions matter.
+\end{abstract}
+
+\section{The learner and the hidden gates}
+
+Suppose we label independent uniform signs by grouping some
+of them into disjoint triples, taking the product within each
+triple, and letting the products vote. The label is uncorrelated
+with every single bit and every pair of bits. The product gates
+are hidden. Can one learning rate make both layers of a dense
+network useful on this task?
+
+We give a positive answer in a regime where the forward and
+reverse roles of a random matrix differ substantially. To specify
+the regime, let $X$ be uniform on $\{-1,1\}^d$ and $f(X)$ a
+deterministic sign. The network has no biases and uses $\phi=\tanh$:
+\[
+       h=\phi(WX),\qquad H=\phi(Vh),\qquad F=M^{-1}a^\top H .
+\]
+Here $W$ has $m$ rows and $V$ has $M$ rows. Initialize entries
+independently with
+\begin{equation}\label{eq:init}
+     W_{ij}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/\sqrt{mM}),
+          \qquad a_j\sim N(0,1).
+\end{equation}
+Each normal distribution is specified by its mean and variance.
+Take one sample of $n$ independent labeled inputs. Reuse it to
+minimize the empirical average of $(F-f)^2/2$. At every update
+take the same simultaneous gradient step of size $M$ in the
+actual entries of $W,V,a$. No layer-specific optimizer factors
+or changes in rate are used.
+
+Fix odd $k\ge3$, a sample exponent $N\ge k+1$ and any fixed
+$B>4J_0+1$, where $J_0=(k+2)(N+10)$. We use
+\begin{equation}\label{eq:widths}
+ d^{1/2}\le m\le d^{3/4},\qquad m d^{4J_0}\le M\le d^B,
+                     \qquad d^{k+1}\le n\le d^N.
+\end{equation}
+Statements use integer sizes within these bounds, with irrelevant
+rounding understood. The number of parameters far exceeds the number
+of examples. For instance one can set $N=k+1$. Even at $k=3$
+the sufficient exponent for $M$ is very large. It ensures the
+first update saturates even on the training examples nearest
+the newly learned decision boundaries. We have chosen wide gaps to
+simplify the proof. Neither the widths nor the sample exponent
+are claimed optimal.
+
+\paragraph{A circuit whose structure is unknown to the learner.}
+Take $r=r(d)$ disjoint groups of $k$ bits. Let $Y_j$ be the
+product in group $j$, with either orientation. Take a rule
+$G:\{-1,1\}^r\to\{-1,1\}$ and set $f=G(Y_1,\ldots,Y_r)$.
+Assume
+\begin{equation}\label{eq:rule}
+       r\ \text{odd},\quad r\longrightarrow\infty,\quad
+       r\le d^{1/(24 k)},\qquad
+       \left|\E G(Y)Y_j\right|=p\ge 1/r\quad\text{for all }j .
+\end{equation}
+Define the oriented vote
+\[
+     C=\sgn\sum_{j=1}^r \sgn(\E G(Y)Y_j)\,Y_j,\qquad
+                          \rho=\E[f C].
+\]
+In particular every symmetric rule with a sufficiently large
+single-vote correlation meets the correlation condition.
+The network receives the original bits and the one label only.
+
+\begin{theorem}[Hidden parity gates]\label{thm:gate}
+Under \eqref{eq:init}--\eqref{eq:rule}, there is a fixed $\xi>0$
+such that, with probability tending to one,
+\begin{align}
+   F_0,F_1&=o(1),&
+   F_2&=\sqrt{2/\pi}\,C+o(1),&
+   F_t&=\rho C+o(1)\quad (3\le t\le d^\xi).
+                                                     \label{eq:curve}
+\end{align}
+Errors are in test RMS, conditional on training, simultaneous
+over the displayed times. In fact the errors tend to zero as
+an inverse power of $d$.
+The second hidden layer from step two onward agrees, up to
+individual neuron orientations, with $C$ on all but a vanishing
+fraction of neuron-input pairs.
+If either hidden matrix is instead kept at initialization,
+test MSE is $1+o(1)$ throughout $0\le t\le d^\xi$.
+\end{theorem}
+
+Thus the best test MSE through this deadline is
+$1-\rho^2+o(1)$. It tends to zero exactly when $G$ agrees with the
+oriented vote outside a vanishing fraction of inputs. Indeed, let
+$U$ be the oriented sum defining $C$, divided by $\sqrt r$.
+If $\rho\to-1$ along a subsequence, then $\|G+C\|_2\to0$ in
+population RMS. Since $U$ has unit RMS, Cauchy--Schwarz gives
+$\E GU=-\E |U|+o(1)$. This is impossible because
+$\E GU=\sqrt r\,p>0$ and H\"older gives
+$\E|U|\ge(\E U^2)^{3/2}/(\E U^4)^{1/2}\ge 1/\sqrt3$.
+For the majority rule the correlation with one vote
+is $\binom{r-1}{(r-1)/2}/2^{r-1}\asymp r^{-1/2}$ and $\rho=1$.
+In this case the conclusion for steps $t\ge3$ extends through
+\emph{any} prescribed polynomial deadline. The two steps before
+the final fit have different effects. The first creates random
+halfspaces supported on the hidden groups. The second combines
+them into a vote of products. We do not claim individual neurons
+are identifiable with individual gates.
+
+For an example where strong learning fails, partition $r=3s$
+gates into three groups of odd size $s$ and take a majority of
+the three group majorities. The correlations are equal and of
+order $r^{-1/2}$. The network learns the best multiple of the
+flat vote instead. By the central limit theorem the three
+normalized group sums converge jointly to independent standard
+normals. There are open sets of positive limiting probability
+both where the two votes agree and where they disagree. The
+limiting MSE is therefore strictly positive.
+
+\paragraph{Role of the variances.}
+Write $D=(M/m)^{1/4}$. At initialization $V$ maps a fixed
+vector of unit row RMS to a vector of typical RMS $1/D$.
+Its transpose on the readout produces coordinates of scale $D$.
+The geometric mean in \eqref{eq:init} makes this possible.
+A variance of $1/m$ instead gives order-one upper preactivations
+and changes the proof at the second step. Our conclusion does
+not give a characterization for all width ratios or Gaussian
+variances. The rule class in \eqref{eq:rule} is also restricted:
+both disjointness and the equal-strength condition enter the
+calculation.
+
+\section{A criterion for general labels}
+Write $\chi_S(x)=\prod_{i\in S}x_i$ and
+$\widehat f(S)=\E f(X)\chi_S(X)$. Suppose the least \emph{odd}
+level carrying Fourier mass is $k$. Even terms need not vanish.
+For $w\sim N(0,I_d)$ form the linear score
+\begin{equation}\label{eq:P}
+ P_w(x)=\sum_{|S|=k}\widehat f(S)
+                  \sum_{i\in S} x_i\prod_{j\in S\setminus\{i\}} w_j .
+\end{equation}
+Equivalently, take the gradient of the multilinear degree-$k$
+projection at $w$ and take its inner product with $x$.
+Set
+\begin{equation}\label{eq:kernel}
+ s_w(x)=\sgn P_w(x),\qquad
+ J(x)=\E_{w,Y}\,s_w(x)s_w(Y)f(Y),
+            \qquad C(x)=\sgn J(x),
+\end{equation}
+where $Y$ here is an independent uniform input. Write
+$\rho=\E f C$. Denote the coefficient of $\prod_{j\in I}w_j$ in $P_w(x)$
+by $p_I(x)$. Use the following conditions:
+\begin{align}
+ \sup_x\Pr_w\{|P_w(x)|\le d^{-1/4}\}&\le d^{-1/12},
+                  & \inf_x |J(x)|&\ge d^{-1/20}.       \label{eq:sep}
+\end{align}
+We also assume $\max_{|I|=k-1}|p_I(x)|\ge d^{-1/20}$ at
+every $x$. This additional condition will keep even the smallest
+training preactivations away from zero after the first update.
+These exponents are sufficient for this argument. The first
+condition controls how many first-layer fields are ambiguous.
+The second asks that a label-weighted similarity distinguish
+the two sides of the eventual vote.
+
+\begin{theorem}\label{thm:general}
+Use \eqref{eq:init}--\eqref{eq:widths} with any Boolean labels
+whose first nonzero odd level is $k$. If \eqref{eq:sep} and the additional coefficient condition hold,
+all assertions of Theorem~\ref{thm:gate} hold with $C,\rho$
+defined by \eqref{eq:kernel}. If $f=C$ identically, the prediction conclusion from step
+three holds through any prescribed polynomial deadline.
+\end{theorem}
+Exact agreement with $-C$ is impossible under \eqref{eq:sep}.
+Indeed $\E f J=\E_w(\E_X f(X)s_w(X))^2\ge0$, whereas $f=-C$
+would imply $\E fJ=-\E |J|<0$.
+
+Theorem~\ref{thm:general} is a test involving a random projection
+and an average over one fresh input. In particular it involves
+neither the trained parameters nor the training sample.
+Section~\ref{sec:gates} evaluates it on the circuits in the
+first theorem.
+
+\input{fields}
+\input{training}
+\input{frozen}
+\input{gates}
+\end{document}

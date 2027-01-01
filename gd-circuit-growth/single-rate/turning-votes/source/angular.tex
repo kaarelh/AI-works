@@ -1,0 +1,126 @@
+\section{Keeping the regular vote in the learned direction}
+\label{sec:angular}
+
+For~\eqref{eq:heavy} write $\beta=(b,v)$, with $v$
+the weight on $Z$. The notation $b$ in this section is
+a vector. We prove
+\begin{equation}\label{eq:angle}
+                   v\ge c_0\, p
+\end{equation}
+for some $c_0>0$ depending on the fixed rule. Here and
+below all bounds on solutions extending to negative
+infinity are justified first on finite intervals, using
+the initial estimate~\eqref{eq:germ}.
+
+A general sufficient condition is the following. For
+$\theta\in\R^k$ write $D=\theta^\top S$, $B=w^\top S$.
+Take a radius $r$ larger than the initial ratio of the
+norm of the heavy part to the regular part of $e$.
+It suffices that on $\|\theta\|=r$ in the nonnegative
+orthant, for every $h>0$,
+\begin{equation}\label{eq:window}
+  \E \sign(B+Z)(D-r^2 Z)\ind_{\{|D+Z|\le h\}}<0.
+\end{equation}
+Indeed at $\theta=b/v$ on this boundary, the derivative
+of $\|b\|^2-r^2 v^2$ is an average of precisely such
+expressions times $2v A_gY_g\ge0$, with the indicator
+replaced by $\kappa(Y_g v(D+Z))$. This replacement is valid
+by writing the even decreasing function $\kappa$ as an
+integral of indicators of centered intervals.
+The derivative is strictly negative. Since $\beta$
+cannot vanish, this proves invariance of the cone and
+\eqref{eq:angle}. If symmetries keep the trajectory
+in a smaller space the test is needed only there.
+Together with the numerical growth condition in
+Section~\ref{sec:transfer}, this gives a criterion
+beyond the stated sufficient ranges.
+
+\subsection{Equal heavy voters}
+
+Let $w_i=w_0\ge0$. Symmetry keeps all $b_i$ equal.
+Consider the boundary $b_i=r v$ for a large fixed $r>w_0$.
+Here we use $r$ for an individual ratio instead of the
+Euclidean ratio above. Write $j=\sum_i S_i$.
+We check the actual derivative masks directly. It
+suffices to have, for every $j\ge0$ and $t>0$,
+\[
+    \E_Z\sign(w_0 j+Z)(j/k-r Z)\,\kappa(t(r j+Z))<0 .
+\]
+This bounds $b_i'-r v'$ by conditioning on the signed
+sum, using symmetry for negative $j$. For $j=0$ it is
+immediate. Fix $j>0$, put $a=w_0 j<w_*$, and consider
+the normal law tilted by the positive weight $\kappa(t(r j+Z))$.
+We claim the tilted mean of $Z\sign(a+Z)$ is bounded
+below by a positive constant uniformly in $t$ as
+$r\to\infty$. This implies the desired bound.
+
+To check the claim take a sequence $r\to\infty$ and pass
+to a subsequence on which $t$ has a limit in $[0,\infty]$.
+If $t$ stays bounded and tends to $t_0$, divide the weight
+by $\kappa(t r j)$. Its limit is $\exp(-2\mu_2 t_0 Z)$
+by~\eqref{eq:tails}, also for $t_0=0$ by continuity
+on subsequences with $t r j$ bounded. The ratios are
+dominated by $C e^{C |Z|}$. Thus the limiting law is
+a Gaussian of mean $-b$ with $b=2\mu_2 t_0$ and
+variance one. The required tilted mean tends to
+\[
+            2\varphi(a-b)-b(2\Phi(a-b)-1)>0 .
+\]
+For $a\le b$ positivity is immediate, and otherwise
+it follows from~\eqref{eq:wstar} at $z=a-b$.
+If $t\to\infty$, the tilted law sends $Z$ to $-\infty$
+in probability. For any fixed $K>0$ the integral on
+$Z\ge-K$ is negligible compared with that on
+$[-K-2,-K-1]$ by~\eqref{eq:tails}. As the integrand
+$Z\sign(a+Z)$ is bounded below by $-a$, the mean then
+diverges to $+\infty$. This proves the claim and
+\eqref{eq:angle} for equal weights.
+
+\subsection{Arbitrary sufficiently small weights}
+
+Suppose $\|w\|\le1/50$. Take $r=1/2$ in~\eqref{eq:window}.
+This is larger than the initial ratio by~\eqref{eq:chow},
+since the heavy coefficients have norm at most
+$2\varphi(0)\|w\|$ by orthogonality and the regular
+coefficient is at least $2\varphi(0)e^{-\|w\|^2/2}$.
+
+First replace $\sign(B+Z)$ by $\sign Z$. For fixed $D$
+the two terms $D\sign Z$ and $-r^2|Z|$ both have
+nonpositive integrals over the specified interval.
+For $0<h\le1$ the absolute integral of the first term
+is
+\[
+ |D|\int_{||D|-h|}^{|D|+h}\varphi(z)\,dz
+ \ \ge\ 2\varphi(0)|D|\min(|D|,h)e^{-(D^2+h^2)/2}.
+\]
+To see this, pair the two halves about $\max(|D|,h)$
+and use $\cosh x\ge1$. Since
+$\min(|D|,h)\ge h |D|/(1\vee |D|)$ and
+$\log(1\vee|D|)\le D^2/(2\exp(1))$, the expectation
+is at least
+\[
+  2\varphi(0) h r^2
+      \exp\left(-\tfrac12-\tfrac12(1+\exp(-1))\,3r^2\right)
+                                                  >0.07 h .
+\]
+Here Jensen uses weights $D^2/r^2$ and
+$\E D^4\le3r^4$. For $h\ge1$ use the second term.
+On $|D|\le1$, the integral of $|z|\varphi(z)$ over
+$[-D-1,-D+1]$ is minimized at $D=0$. Indeed for
+$0\le D<1$ its derivative is
+$(1+D)\varphi(1+D)-(1-D)\varphi(1-D)\ge0$.
+Thus the negative contribution in expectation has
+magnitude at least
+$r^2(1-r^2)2(\varphi(0)-\varphi(1))>0.058$.
+
+The sign change back to the true rule costs at most
+\[
+    2\varphi(0)\E\big[
+       (h+(1+r^2)|B|)\min(|B|,2h)\big]\le
+       7\varphi(0)h\|w\|<0.056h
+\]
+for $h\le1$, since the changed set is between $0$
+and $-B$. For $h\ge1$ use instead
+$2\varphi(0)\E[(|D|+r^2|B|)|B|]
+\le2\varphi(0)(r\|w\|+r^2\|w\|^2)<0.01$.
+This proves the strict inequality~\eqref{eq:window}.

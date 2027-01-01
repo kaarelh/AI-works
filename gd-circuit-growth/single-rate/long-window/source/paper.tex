@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning after a constant number of updates in deep Gaussian networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\avv}[2]{\langle #1,#2\rangle}
+\newcommand{\dir}{\operatorname{dir}}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\Sig}{\mathfrak S}
+\newcommand{\PhiOld}{P}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Cal}{\mathcal C}
+\newcommand{\ls}{\bar f}
+\title{Learning after a constant number of updates\\in deep Gaussian networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a deep network learn a Boolean function of a few unknown bits
+in a constant number of updates and keep the prediction through
+polynomially many more? For a class described by a finite test,
+we prove this for simultaneous full gradient descent on squared
+loss, at every fixed depth. The network has independent Gaussian
+initialization, tanh activations, a common learning rate and one
+reused sample. The output normalization uses the first nonzero
+Fourier degree. Examples include every fixed parity at two hidden
+layers and the product of three disjoint odd majorities at any
+fixed depth with suitable fixed initialization variances.
+
+The classification error after a constant number of steps is
+exponentially small in a power of the dimension. The sums of the
+training and test mean squared errors are bounded independently
+of the dimension over the polynomial window. We also extend the finite
+test for failure in squared loss to longer times. The proof
+isolates a fixed set of top neurons that together admit an
+accurate predictor throughout training. A comparison with this
+predictor bounds the energy of the actual trained readout, even
+if the remaining features continue to change.
+\end{abstract}
+
+\section{One rate and one training sample}
+
+Let $X$ be uniform on $\{-1,1\}^d$. The label $f(X)$ takes
+values $\pm1$ and depends on at most $r$ unknown coordinates,
+with $r$ and the rule fixed as $d\to\infty$. Use $H\ge1$ fixed
+hidden layers of equal width $m$ with $\phi=\tanh$ and output
+\[
+ h_1=\phi(Wx+b_1),\qquad
+ h_l=\phi(U_l h_{l-1}/\sqrt m+b_l)\quad(2\le l\le H),\qquad
+ F(x)=\frac{a^\top h_H(x)}{mL}.
+\]
+Initialize all entries independently by centered Gaussians of
+variance $1/d$ in $W$, fixed $\lambda_l^2>0$ in $U_l$, and
+one in $a$ and the biases. Draw $n$ independent training examples.
+At every step use the empirical mean of $(F-f)^2/2$ on this
+same sample. Train \emph{all} entries of $W,U_l,b_l,a$ by
+simultaneous gradient descent at one common rate.
+
+\paragraph{First projection.}
+Assume $f$ is balanced. For analysis take its relevant bits to
+lie in $[r]$. Write $\wh f(A)=\E f(X)\prod_{i\in A}X_i$ and
+let $k\ge1$ be the least degree of a nonzero coefficient.
+Define the linear map
+\[
+ p(x)_A=\sum_{i\in[r]\setminus A} x_i\wh f(A\cup\{i\}),
+                        \qquad A\subseteq[r],\quad |A|=k-1.
+\]
+Assume $p(x)$ never vanishes. Let $R(x)=p(x)/\|p(x)\|_2$
+with range $\Rays$, and set $M_v=\E f(X)\one_{\{R(X)=v\}}$.
+Assume some $M_v\ne0$. At $k=1$ this means that the sign of
+the linear projection has nonzero correlation with $f$.
+At every degree the mass condition is automatic when $R$
+determines $f$.
+For $k\ge2$ Corollary~\ref{cor:cancel} removes the mass
+condition and describes an input rescaling that removes both
+projection conditions.
+
+\paragraph{Scales.}
+Choose $0<\delta<1/2$, requiring also $\delta>1/3$ if
+$k=1$ and $H\ge3$. Write
+\begin{equation}\label{eq:scale}
+       D=d^{(k-1)/2+\delta},\qquad L=D/\eta,\qquad
+            \text{common step}=m\eta L^2.
+\end{equation}
+In particular $\eta=1$ gives $L=D$ and step $mD^2$.
+Equivalently use the average output $a^\top h_H/m$ and labels
+$L f$ with step $m\eta$, then divide predictions by $L$.
+The parameter $\eta$ is the effective readout step.
+The initialization of the actual matrices in the forward
+calculation has the usual inverse fan-in variance, with
+the specified fixed factors for the upper matrices.
+
+\paragraph{Test.}
+The finite calculations of~\cite{directions,linear} give a
+linear subspace $\U$ of real functions on $\Rays$.
+Section~\ref{sec:classes} describes it. Call the rule successful
+if there is a $u\in\U$ with $f(x)=u(R(x))$ for every $x$.
+In particular the following tests apply.
+\begin{itemize}
+\item At $H=1$ success means $f$ is odd and determined by $R$.
+At $H=2$ it means $f$ is determined by $R$.
+\item At $H\ge3$ the calculation groups the first directions
+into final classes. Success means that $f$ is constant within
+each final class. Every even $k$ fails at these depths.
+\item At $k=1$ and $H\ge3$, with all upper standard deviations
+equal to a common $s>0$ outside a possibly empty discrete set
+depending only on $H$, success means $f=\sgn p$. The unit
+choice works for $H=3$.
+\end{itemize}
+
+Use $\E_n$ for the sample average and $\E_X$ for a fresh input
+conditional on training. In a statement about either input law
+write $\Pr_\star$ for the corresponding probability. Write
+$F_t$ for the prediction after $t$ updates.
+
+\begin{theorem}[Persistence of success]\label{thm:success}
+For a successful rule there are constants $b,B,c,C>0$ such that
+for any $d^{-b}\le\eta\le1$ and any $m,n\ge d^B$, with probability
+tending to one, the following hold through $T=\lfloor d^b/\eta\rfloor$.
+\begin{enumerate}
+\item The cumulative squared errors satisfy
+\[
+                 \eta\sum_{t=0}^T \left[\E_n(F_t-f)^2+\E_X(F_t-f)^2\right]\le C.
+\]
+\item For $2\le t\le T$ and both input laws,
+\[
+ \Pr_\star\left\{|F_t-f|>
+ C\left(e^{-c\eta(t-2)}+e^{-c(\log d)^\omega}\right)\right\}
+                  \le e^{-d^c},
+ \qquad
+ \omega=\begin{cases}1&H=1,\\ \min(1,2/k)&H\ge2.\end{cases}
+\]
+The scores are uniformly bounded on the whole cube.
+\end{enumerate}
+In particular at $\eta=1$, after a constant number of steps
+the classification error is at most $e^{-d^c}$ for the rest of
+the window. Both mean squared errors tend to zero for any
+$t\le T$ with $\eta t\to\infty$.
+\end{theorem}
+
+For example any parity of a fixed number of bits is successful
+at $H=2$ since the deletion coordinates in $p$ recover the bits.
+By~\cite{three}, the product of majorities on three disjoint
+blocks of fixed odd sizes is successful for every fixed $H$,
+using a sufficiently small common positive upper standard
+deviation for $H\ge3$. The theorem provides a constant number
+of steps to any fixed accuracy. The required polynomial width
+and sample size can have large degrees depending on the rule,
+depth and scales.
+
+For all rules under the stated assumptions, let $\ls(R(X))$
+be the least-squares prediction of $f(X)$ in $\U$ under the
+population law. Put $\mathcal E_*=\E_X(f-\ls(R))^2$.
+
+\begin{theorem}[Longer test for failure]\label{thm:all}
+Under the same setup, with success no longer required, take
+$T'=\lfloor \exp(b(\log d)^\omega)/\eta\rfloor$. With suitable
+constants $b,B>0$, for $d^{-b}\le\eta\le1$ and $m,n\ge d^B$,
+with probability tending to one,
+\[
+  \min_{0\le t\le T'}\E_X(F_t-f)^2=\mathcal E_*+o(1).
+\]
+For any $t_0\le T'$ with $\eta t_0\to\infty$,
+\[
+  \max_{t_0\le t\le T'}\E_X(F_t-\ls(R))^2=o(1).
+\]
+The same conclusions hold for $\E_n$.
+\end{theorem}
+
+Thus the criterion in squared loss applies through a polynomial
+effective time at $k=1,2$ or $H=1$. In the other cases the
+general guarantee is shorter than a polynomial in effective time.
+It still allows polynomially many updates by reducing $\eta$.
+We leave open whether unsuccessful rules can be learned at
+later times. A positive squared loss need not preclude learning
+the labels by the signs of the scores.
+
+\paragraph{Relation to the earlier tests.}
+The results of~\cite{directions,linear} take $\eta$ tending
+to zero and effective time at most $(\log d)^{1/4}$.
+Here the main change is in the readout analysis. We use a
+fixed set of accurate features from the proofs of those tests,
+obtain a quantitative bound on the size of the exceptional set
+of neurons and solve the finite readout problem on the accurate
+features alone. This gives a single comparison vector throughout
+training. Accumulating the errors of comparison with a fixed
+limiting trajectory would give a shorter time window.
+
+\input{classes}
+\input{stable}
+\input{readout}
+\input{extensions}
+\begin{thebibliography}{9}
+\bibitem{directions}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A finite direction test for learning with deep Gaussian
+networks}. AI-works, 2026.
+\bibitem{linear}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning a Boolean rule from the sign of its linear projection}.
+AI-works, 2026.
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, 2026.
+\bibitem{three}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning parity of three hidden majorities at every fixed
+depth}. AI-works, 2026.
+\bibitem{cancel}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What if the first direction carries no label information?}
+AI-works, 2026.
+\bibitem{compress}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Compressing trained Gaussian networks to constant-depth
+majority circuits}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,238 @@
+\section{Tanh with identical column variances}\label{sec:homogeneous}
+
+One can treat every neuron of a layer identically. The key
+is that a large Gaussian input to tanh has a small chance to
+fall in the transition region. At two distinct states, the
+chance of seeing both inputs in that region can be much
+smaller still. Consequently the gradients at successive
+states can retain fresh randomness even when the states
+approach each other as the dimension grows.
+
+\begin{theorem}\label{thm:homogeneous}
+In either Theorem~\ref{thm:groups} or Theorem~\ref{thm:shift}
+use tanh in both layers and $s=M^{-1/2}$. Give every entry
+of $U,c$ the same initial variance $\lambda^2$, and each
+initial bias in $A$ variance $\sigma^2$. Take the common step
+size $\alpha mR$. The conclusions hold for either choice
+in the following table, with $u=\log d$.
+\[
+\begin{array}{ccc}
+ \lambda & \sigma & \alpha\\ \hline
+ u^2 & \log\lambda & 1\\
+ u^{2D+2}&1&u^{-D}
+\end{array}
+\]
+In the second line $D$ is a sufficiently large fixed constant
+depending only on $k$. The entries are still independent and
+all other initializations are unchanged.
+\end{theorem}
+
+\begin{proof}
+As before condition on any output shift. In each case
+$\alpha\sqrt\lambda=u$. The first-gradient scale in the lower
+layer grows like $\log d$. We first show how to use this
+fact at well-separated queries, then verify the separation.
+
+\paragraph{Upper layer estimates.}
+The two kernel expectations now use $\phi,\phi'$ at arguments
+$\lambda g^\top z_h,\lambda g^\top z_{h'}$ with $g$ standard
+normal. The prefactor $z_h^\top z_{h'}$ in \eqref{eq:kernel}
+is unchanged since the actual entries are trained.
+Both increments \eqref{eq:lower}--\eqref{eq:upper} and the
+sums in \eqref{eq:lazy}, \eqref{eq:refq}, \eqref{eq:w} acquire
+a factor $\alpha$. The uniform bounds of
+Lemma~\ref{lem:upper} still hold with losses bounded by fixed
+powers of $\log d$ in the constants, since the extra factors
+from the Gaussian input scale and from differentiation are
+at most powers of $\lambda$. These losses can be absorbed
+in the grid and linearization error estimates by increasing
+$P$. The kernel values stay bounded.
+
+Normalize the initial gradient queries to $q(h)/\sqrt\lambda$.
+For $z=z_h,z'=z_{h'}$, their covariance conditional on the
+initial hidden arrays is, up to the same negligible operator
+error as in Lemma~\ref{lem:upper}, the first $m$ rows and
+columns of
+\[
+       \lambda\,\E[gg^\top\phi'(\lambda g^\top z)
+                                 \phi'(\lambda g^\top z')].
+\]
+For $z=z'$ this matrix is a scalar multiple of the identity
+plus a bounded multiple of $zz^\top$. Indeed the scalar on
+$z^\perp$ is $\lambda\E\phi'(\lambda g^\top z)^2$,
+bounded above and bounded away from zero by the Gaussian
+density and $1\le |z|\le\sqrt2$. The eigenvalue on $z$ is
+nonnegative and bounded by the same change of variables.
+The squared length of the projection of $(v,0)$ on $z^\perp$
+is at least $|v|^2/2$ since $z$ has last coordinate one.
+Thus the required principal block is uniformly positive.
+
+For $|z-z'|\ge\eta$, $0<\eta\le1$, write $Z=[z,z']$,
+$J=Z^\top Z$ and $b=Z^\top g$. We have
+$\det J\ge\eta^2$ by the last coordinates and
+\[
+    \E[gg^\top\mid b]=I-ZJ^{-1}Z^\top
+                        +ZJ^{-1}bb^\top J^{-1}Z^\top .
+\]
+The density of $b$ is at most $C/\eta$ and
+$\|J^{-1}\|_{\op}\le C/\eta^2$.
+Integrating the two masks, with $\int(1+t^2)\phi'(t)\,\dd t$
+finite, shows that the scalar identity coefficient is
+$O(1/(\lambda\eta))$, and each outer product coefficient
+is $O(1/(\lambda\eta^3)+1/(\lambda^3\eta^5))$.
+We use separations for which all these bounds tend to zero.
+It follows for a fixed list that the joint spectrum and the
+spectrum of the scalar part stay bounded above and away
+from zero. The conditioning proof of Lemma~\ref{lem:fresh}
+therefore applies to these normalized queries. The RMS on
+the queried states stays bounded with high probability by
+induction, since the conditional mean has bounded RMS given
+this property at the preceding states, and the Gaussian
+innovation has bounded covariance norm. The coordinatewise
+mean is bounded by a constant times one plus the largest
+previous absolute answer in the same row.
+
+At two such separated states each coordinate of
+$m\nabla_h K(h,h')$ is $O(\eta^{-2})$, uniformly in
+$\lambda$. In fact the kernel is a function of the three
+entries of $J$, obtained by integrating bounded functions
+against the bivariate normal density with covariance $J$
+and including the prefactor $z^\top z'$. Each covariance
+derivative of this density has $L^1$ norm at most
+$C\|J^{-1}\|_{\op}$ by differentiating and standardizing.
+The coordinates of $m\nabla_h J$ are bounded. Thus the
+normalized query $q_t^*(h)/\sqrt\lambda$ has an additional
+known shift of size $O_k(\alpha\eta^{-2}/\sqrt\lambda)$
+on states separated from all earlier ones.
+
+\paragraph{Separation for the first line.}
+Put $v=\log\lambda$ and $b_*=v/4-(\log v)/2$.
+Use any separation $\eta=v^{-N}$ with $N$ a sufficiently
+large constant depending only on $k$. All off-diagonal
+bounds above and the additional shift tend to zero.
+Retain a set of rows with preactivations close to $b_*$ at
+all previous and current states. Initially a fixed small
+interval there has probability at least $c/v$.
+For $|e|\le c'$ we have
+\[
+     \frac{\sqrt\lambda}{v}\phi'(b_*+e)
+                   =4e^{-2e}(1+o(1))
+\]
+uniformly. By \eqref{eq:combo} with the extra factor
+$\alpha=1$, the rows can stay within any prescribed small
+constant distance of $b_*$ if they start sufficiently close
+and all earlier normalized queries $q_t^*/\sqrt\lambda$
+on these rows have magnitude at most $c_k/v$, for a
+sufficiently small $c_k>0$.
+
+On these rows the next preactivation divided by $v$ can
+approximate, to any prescribed fixed tolerance, any one of
+a fixed list of affine functions
+\[
+            1/4+\sum_{C\in\PP_t} a_C\,\bar x^\top v_C .
+\]
+Use a fixed open box around the coefficients $a_C/4$ for
+the normalized queries. Such functions can strictly separate
+any two distinct vectors of group scores by sign. Indeed
+take a linear functional with different values on the two,
+choose a nonzero threshold strictly between those values,
+then scale the affine function to have intercept $1/4$.
+Also each new vector of scores is nonzero by
+\eqref{eq:admissible}, so a choice making its affine value
+negative separates this state from all earlier ones, whose
+activations on the retained rows are near one.
+
+Here and below simultaneous box requests have the counts
+given by the same induction as Lemma~\ref{lem:groups}.
+The normalized means are bounded on retained rows by the
+rowwise estimate above and the bound on all their previous
+queries. Each request on a list of $j$ states with side
+length $c_k/v$ costs at most a factor $C_k v^j$ in retained
+fraction by the conditional Gaussian density. The sum of
+Lipschitz bumps has conditional variance $O_k(mv^2)$,
+negligible compared with the squared mean. There are at
+most $(l+1)2^k$ scalar requests along any path, where
+$l=2^k$. Thus $N=3+(l+1)2^k$ suffices for a fraction
+at least $v^{-N}$ at every stage. This gives the required
+RMS separations by the strict differences above and closes
+the induction.
+
+\paragraph{Separation for the second line.}
+Use this same $N$ with $\eta=u^{-N}$ and take $D=10N$.
+Again the off-diagonal bounds and the shift tend to zero.
+Now keep rows close to zero as in Lemma~\ref{lem:groups}.
+To prescribe a fixed box for the effective gradient
+$\alpha q_t^*$ requires a normalized box with side length
+a fixed constant times $u^{-1}$, since
+$\alpha\sqrt\lambda=u$. In particular this applies both
+to keeping rows close to zero and to the finite list of
+requests giving separation. The same density and variance
+argument, replacing $v$ by $u$, gives a fraction at least
+$u^{-N}$, sufficient for the required separation.
+
+\paragraph{Persistent rows and fitting.}
+For either line, separately retain rows with preactivations
+near zero through step $l$, requiring normalized boxes of
+width $c_k/u$ at the previous steps. The initial probability
+is bounded below by a constant times $1/u$ even for the
+first bias scale. The count argument again gives at least
+a fraction $u^{-N}$. At step $l$ use fixed boxes on the
+normalized queries to realize each required sign pattern
+with margin at least $2J_0\log d$ for any fixed $J_0$, as
+in Theorem~\ref{thm:tanh}. The reference gradient maximum
+at these finitely many times is at most polylogarithmic by
+Gaussian tails and the conditional bounds. Hence the transfer
+and persistence arguments in that proof apply verbatim,
+choosing $J_0$ large enough. The negative comparison
+\eqref{eq:large} also allows all the additional polylogarithms.
+
+For the positive comparison, use the truncated bias integral
+in the fit proof with standardized Gaussian coordinates.
+The multiplier on the linear function is now
+\[
+      \tfrac12\E[\tanh(\lambda(Z+B_0))-
+                 \tanh(\lambda(Z-B_0))],\qquad
+                     Z\sim N(0,|h|_m^2).
+\]
+It tends uniformly to one by splitting at $|Z|=B_0/2$.
+The norm cost is still $d^{o(1)}$, and the effective step
+in \eqref{eq:w} is $\alpha/R$. The comparison cost is
+$d^{o(1)}R/(\alpha T)=o(1)$. The score remainder in
+\eqref{eq:predict} can increase by a polylogarithmic factor
+without changing any vanishing errors. This proves the theorem.
+\end{proof}
+
+\begin{corollary}
+In Theorems~\ref{thm:tanh} and~\ref{thm:homogeneous}, one
+may take any
+\[
+          0<s\le d^{-1/2}(\log M)^{-D_*}
+\]
+for a sufficiently large fixed $D_*$. In particular, at
+polynomial widths a logarithmic factor below the fan-in
+standard deviation suffices for the input weights.
+\end{corollary}
+
+\begin{proof}
+Let $N$ be a fixed exponent large enough that a fraction
+$(\log d)^{-N}$ of rows achieves each prescribed pattern
+in the reference calculation. The first fixed-step comparison
+of Section~\ref{sec:transfer} now yields
+\[
+ E_{l+1}\le C(\log d)^{C'}(s\sqrt d+d^{-4})
+\]
+for some fixed $C'$, using the polylogarithmic Lipschitz and
+gradient bounds through these steps. Take $D_*>C'+N+4$.
+All but $o((\log d)^{-N})$ of the rows in proportion have
+Euclidean error at most $1/\log d$. Thus the preactivation
+error on each retained row is at most $1/2$ outside an
+exceptional set of population and empirical mass at most
+$d^{-J}$, by the uniform halfspace bound in
+Section~\ref{sec:transfer}. The persistence estimate uses
+the sum $4d^{-J_0}+d^{-J}$ in place of $4d^{-J_0}$ to
+cover that set. Choosing both constants sufficiently large
+again gives negligible motion. Averaging over the retained
+rows adds at most $2d^{-J/2}$ per pattern in empirical RMS.
+The lower bound still permits the initial discrepancy to
+be made arbitrarily small by increasing $M$.
+\end{proof}

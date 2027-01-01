@@ -1,0 +1,178 @@
+\section{The integral and its finite estimates}\label{sec:integral}
+
+For the perturbation sizes take
+\begin{align}
+   L&=100(1+H+d+T),&
+   P_*&=L^{1000\cdot2^H},\nonumber\\
+   \sigma&=\left(\frac{s}{2mP_*}\right)^{P_*(T+1)},&
+   \tau&=\left(\frac{\sigma}{P_*m(1+K)}\right)^{100}.
+                                                    \label{eq:scales}
+\end{align}
+The powers are chosen for a simple finite estimate. For fixed $H$ the
+logarithms of the inverse noise scales are polynomial in
+$d,T,\log(m+1),\log(1/s)$. Define
+\[
+     E(c)=\left(\sum_i\omega_i(c_{T,i}^{\rm pred}-y_i)^2\right)^{1/2},
+       \qquad \operatorname{sinc}(x)=
+           \begin{cases} \sin(x)/x & x\ne0,\\ 1 & x=0.\end{cases}
+\]
+The test is
+\begin{equation}\label{eq:integral}
+ \vol_{m,e,s}=
+ \int_{\substack{\|c\|_\infty\le P_*\\ E(c)>e}}
+   W_{m,\sigma}(c)
+   \int_{\R^D}
+    e^{-\mathrm i t\cdot c}\Psi_c(t/m)^m
+    \prod_{j=1}^D\operatorname{sinc}^2(\tau t_j/2)
+                   \frac{dt}{(2\pi)^D}\,dc .
+\end{equation}
+The outer box is compact, the regularized weight is continuous there
+and the frequency envelope is integrable. Thus the integral is
+absolutely convergent.
+
+\subsection{Why the integral is nonnegative}
+
+Independently of the row experiments take shifts $\zeta_j$ with
+triangular density $(1-|x|/\tau)_+/\tau$ on $[-\tau,\tau]$.
+For IID reference rows $\xi_i$, the table defined successively by
+\[
+             C=\frac1m\sum_{i=1}^m B(C;\xi_i)+\zeta
+\]
+is unique by strict triangularity. Conditional on the rows, its density
+at $c$ is the product shift density at
+$c-\frac1m\sum_i B(c;\xi_i)$, by successive translations. Fourier
+inversion of the triangular density and independence show that the
+inner integral in \eqref{eq:integral} is exactly the unconditional
+density of $C$ under the reference experiment. The characteristic
+function of each triangular variable is
+$\operatorname{sinc}^2(\tau t/2)$. This proves nonnegativity.
+
+Under the perturbed network of Lemma~\ref{lem:lik} with the same
+independent shifts, the true raw Gram matrices are the last entries
+of $C-\zeta$. The corresponding density factor is
+$W_{m,\sigma}(C-\zeta)$. Only raw Gram entries are used in this factor.
+We next check that replacing them by those of $C$ costs little.
+
+\begin{lemma}\label{lem:weight}
+If $\|c\|_\infty\le P_*$ and $\|\zeta\|_\infty\le\tau$, then
+\[
+   |\log W_{m,\sigma}(c)-\log W_{m,\sigma}(c-\zeta)|\le\log2.
+\]
+The bound tends to zero for fixed $d,H,T,k,m$ as $s\downarrow0$.
+\end{lemma}
+
+\begin{proof}
+For a block of order $r$ the positive parts differ in Frobenius norm
+by at most $r\tau$ by nonexpansiveness of the Euclidean projection.
+Each trace is at most $r^2(P_*+1)$ by the Frobenius bound. Put
+$U=r\sqrt{P_*+1}$. The square roots have Frobenius norm at most $U$
+and differ by at most $r\sqrt\tau$ in that norm. This follows from
+the operator square root inequality
+$\|A^{1/2}-B^{1/2}\|_{\op}\le\sqrt{\|A-B\|_{\op}}$ for positive
+semidefinite matrices, by monotonicity of the square root.
+Thus the two operators $\mathcal L_0$ have norms at most $U$ and
+differ by at most $r\sqrt\tau$. The inverse matrices in
+\eqref{eq:quad} have norms at most $\sigma^{-2}$ and differ by at
+most $2Ur\sqrt\tau\,\sigma^{-4}$ by the resolvent identity.
+The two quadratic terms in \eqref{eq:lik} together therefore change
+by at most $6mU^3r\sqrt\tau\,\sigma^{-4}$ before the factor $1/2$.
+
+The ordered eigenvalues in \eqref{eq:det} change by at most $r\tau$
+by the same positive-part bound on the principal blocks. Hence the log
+determinant changes by at most
+$6(m+r)r^2\tau\,\sigma^{-2}$. Summing these bounds over at most $H$
+layers and using $r\le2K$ gives the claim by \eqref{eq:scales}.
+\end{proof}
+
+Consequently $\vol_{m,e,s}$ lies between half and twice the probability
+of $\|C\|_\infty\le P_*, E(C)>e$ under the perturbed network.
+
+\subsection{Removing the perturbations}
+
+\begin{lemma}\label{lem:stable}
+Couple the original and perturbed networks with the same initialization.
+With probability at least $1-e^{-m}$ the perturbed table satisfies
+$\|C\|_\infty\le P_*$ and $|E(C)-E_m|\le s$.
+\end{lemma}
+
+\begin{proof}
+Require each initial nonmatrix Gaussian column, including each
+standardized first column, and every standard Gaussian noise column
+to have RMS at most $L$. Also require all $\|A_l\|_{\op}\le L$.
+The exceptional probability is at most $e^{-m}$.
+Indeed each column fails with probability at most
+$2^{m/2}e^{-mL^2/4}$ by a Gaussian moment bound, and the matrix
+probability is at most $2\cdot 9^{2m}e^{-mL^2/8}$ by $1/4$-nets
+on two spheres. Use $k\le2^d$ and a union bound.
+
+Put $B=L^{40\cdot2^H}$. In the original network all fields
+have RMS at most $B$ and all true table entries have magnitude
+at most $B^2$. Here are details. The map from $a$ in RMS to scores
+in empirical RMS has norm at most one for every current feature
+matrix. Thus its gradient step has linear part of norm at most one
+and forcing of RMS at most one. Hence $\nr a\le L+T$ and
+$|r|\le3L$. The reverse fields including those before the masks
+are bounded successively by $M_H=3L$,
+$M_{l-1}=(L+3LT M_l)M_l$, using
+$\|D_l\|_{\op}\le3LT M_l$. In particular
+$M_l\le L^{6\cdot2^H}$. The bias and first columns grow by at most
+$3LT\max_l M_l$ and the preactivation bounds follow by the
+forward equations. These bounds also cover the unperturbed base
+replies.
+
+To compare the two runs use RMS for fields and absolute value for
+scalar records. At each stage keep the maximum of all errors seen
+so far. As long as this is at most one, perturbed fields have RMS
+at most $2B$ and scalar coefficients have magnitude at most $2B^2$
+for the recorded values. The following elementary rules suffice.
+\begin{itemize}
+\item Measuring an inner product multiplies the old error by at
+most $3B$ and adds at most $\tau$. A base action multiplies it by
+at most $L$ and adds at most $L\sigma$.
+\item The rank-one changes act by weighted sums of products of
+one residual, one field and one Gram coefficient. Telescoping each
+product and summing the weights costs at most $100(T+1)B^5$ times
+the maximum error. The first columns and biases obey the same
+bound using $d$ in place of $T$ when forming an input projection.
+\item Forward activation has Lipschitz constant one. Multiplying a
+reverse field by $\phi'(z)$ costs at most $1+2B\sqrt m$ in RMS,
+by splitting the product and bounding the original field's maximum
+entry by $\sqrt m$ times its RMS.
+\end{itemize}
+In particular one whole forward layer including its records, one
+reverse layer including its records, or a simultaneous update sends
+an error at most $u$ to at most
+$P_*\sqrt m\,(u+\sigma+\tau)$. For instance the base action and
+weighted sums are added, then the mask and the measurement rules
+cost at most $(1+2B\sqrt m)(1+3B)$ more. This fits the stated
+factor since $P_*=B^{25}$. There are at most $10H(T+1)$ such
+stages including the final records, evaluating inputs in parallel.
+Starting from zero, the maximum is bounded by
+$(3P_*\sqrt m)^{10H(T+1)+1}(\sigma+\tau)\le s$ by
+\eqref{eq:scales}. This also closes the assumption that the errors
+are at most one. Since $B^2+1<P_*$ and the RMS changes by at most
+the maximum prediction change, the lemma follows.
+\end{proof}
+
+\begin{proof}[Proof of the theorems]
+Lemma~\ref{lem:stable} and the two-sided likelihood comparison give
+Theorem~\ref{thm:bound}. For Theorem~\ref{thm:learning} use
+Corollary~4 of~\cite{comp}. In the present coordinates, for each
+$u\in(0,1)$ at
+$n\ge\poly_H(d,1+T,1/u)\log(2/\delta)$ it gives
+\[
+              \Pr(|E_m-R_m|>u)\le\delta+C_H e^{-m}.
+\]
+The bound comes from uniform approximation of all reachable outputs by
+polynomial-size majority circuits, followed by a finite union bound.
+Use $u=\ve/4$ with failure budget $\delta/16$. If the first condition
+holds, use its schedule at accuracy $\ve/2$ and failure budget
+$\delta/16$. Then $\Pr(E_m>3\ve/4)\le\delta/8+C_H e^{-m}$.
+The upper integral estimate, averaged over samples, proves the
+second condition after increasing the threshold exponent.
+Conversely use the second condition at tolerance $\ve/2$ with
+failure budget $\delta/16$. The lower estimate gives
+$\Pr(E_m>5\ve/8)\le\delta/8+e^{-m}$, which yields the first
+condition by the same generalization bound. All changes of sample
+and width thresholds are polynomial.
+\end{proof}

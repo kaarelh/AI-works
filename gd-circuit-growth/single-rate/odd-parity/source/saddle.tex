@@ -1,0 +1,283 @@
+\section{The sign at every higher degree}
+\label{sec:saddle}
+
+It remains to prove $(-1)^q\mu_q(1)>0$ for $N=2q+1\ge51$.
+The margin in this sign test becomes exponentially small.
+We use the phase of the positive-frequency half of the
+Fourier integral in~\eqref{eq:prod}. Write
+\[
+ a_0=\pi/2,\qquad
+ I(w)=\int_0^\infty
+      \frac{t^N\exp(-t^2/2+w t)}{1-\exp(-\pi t)}\,dt .
+\]
+This is entire. The Fourier formula gives
+$(-1)^q\kappa_q(x)=2\Re I(-a_0+ix)$ for real $x$.
+Our goal is to prove
+\begin{equation}\label{eq:want}
+        \int_{\R} e^{-x^2/2}\sgn\Re I(-a_0+ix)\,dx>0 .
+\end{equation}
+A relative approximation on the real axis alone could
+give an error much larger than this integral. We first
+obtain a relative approximation in a complex rectangle.
+We then move the integral of the first harmonic of the
+sign to a line on which the dominant part has nearly
+constant phase. The higher harmonics decay much faster
+there.
+
+The short script \texttt{verification/saddle.py} checks
+the numerical inequalities below using interval arithmetic
+at the worst endpoint $N=51$.
+
+\subsection{A zero-free rectangle}
+
+Use the rectangle
+\[
+ \mathcal D_N=\{w:|\Re w|\le1.58\sqrt N,\quad
+                           |\Im w|\le1.4\sqrt N\}.
+\]
+Take the square root positive on the positive real axis,
+and set
+\[
+ r=r(w)=\frac{w+\sqrt{w^2+4N}}2,\qquad
+ L(w)=N\log r+\frac{r^2}2-N,\qquad
+ U(w)=\frac{r}{\sqrt{1+r^2/N}} .
+\]
+Here $r$ is the saddle of $t^N\exp(-t^2/2+w t)$.
+All logarithms below are continued from real $w$ where
+the corresponding arguments are positive.
+
+\begin{lemma}\label{lem:saddle}
+Throughout $\mathcal D_N$,
+\begin{equation}\label{eq:saddle}
+         I(w)=\sqrt{2\pi/N}\; e^{L(w)} U(w)(1+E(w)),
+               \qquad |E(w)|<0.30 .
+\end{equation}
+In particular $I$ is nonzero there.
+\end{lemma}
+\begin{proof}
+Put $s=r/\sqrt N=\rho e^{i\theta}$. The relation
+$s-1/s=w/\sqrt N$ gives $|\sin\theta|\le0.7$
+and $\cos\theta>0.714$ by continuity from the real
+axis. Hence $|\rho-1/\rho|<1.58/0.714$, so
+$0.38<\rho<2.61$. In particular
+$\Re r>0.27\sqrt N$ and $\Re(s^2)>0$.
+Rotate the ray of integration from the positive real axis
+to the ray through $r$. There are no poles in between,
+the integrand extends across zero, and the rotation
+angle has magnitude less than $\pi/4$, ensuring Gaussian
+decay. With $t=r(1+u)$ we get
+\[
+ I(w)=e^{L(w)}r\int_{-1}^\infty
+     \frac{g_N(u)e^{-N s^2 u^2/2}}{1-e^{-\pi r(1+u)}}\,du,
+ \qquad
+ g_N(u)=\one_{\{u>-1\}}(1+u)^N e^{-Nu}.
+\]
+Replacing $g_N$ by $e^{-Nu^2/2}$ on the whole line
+and omitting the denominator gives exactly the main
+term in~\eqref{eq:saddle}.
+
+Here are details of the error calculation. Normalize
+all integrals in $u$ by $\sqrt{N/(2\pi)}$. The normalized
+integral of $g_N$ is
+$M=\sqrt{N/(2\pi)}\,N! e^N/N^{N+1}\le e^{1/(12N)}$
+by Stirling's inequality. The difference
+$g_N-e^{-Nu^2/2}$ is negative on the negative axis and
+positive on the positive axis, by differentiating
+$\log(1+u)-u+u^2/2$. On $u=-v$, $0\le v\le1/2$,
+the absolute difference is bounded by
+\[
+      N e^{-Nv^2/2}\left(v^3/3+v^4/4+2v^5/5\right)
+\]
+by summing the logarithmic series. On $v>1/2$ use
+$e^{-Nv^2/2}$. Thus the normalized integral of the
+absolute difference on the entire line is at most
+\[
+ M-1+2\left(\frac{2}{3\sqrt{2\pi N}}+\frac{3}{8N}
+       +\frac{16}{5\sqrt{2\pi}\,N^{3/2}}
+       +\frac{2e^{-N/8}}{\sqrt{2\pi N}}\right)<0.099 .
+\]
+The extra error from the denominator, applied to the
+original $g_N$, is bounded by expanding the geometric
+series and using $\Re(s^2)>0$. With $c=\pi\Re r$ it is
+at most
+\[
+     M\sum_{j=1}^\infty(1+c j/N)^{-N-1}
+         \le M(1+c/N)^{-N}(1+1/c)<0.004 .
+\]
+The first term and a decreasing integral bound give
+the second inequality. Both numerical bounds hold
+already at $N=51$ with $M$ replaced by $e^{1/(12N)}$
+and $c$ by $0.27\pi\sqrt N$. They improve as $N$
+increases, using monotonicity of $(1+a/\sqrt N)^N$
+for fixed $a>0$. For the relative error multiply the
+two errors combined by $|1+s^2|^{1/2}\le\sqrt{1+2.61^2}$.
+This gives~\eqref{eq:saddle}.
+\end{proof}
+
+\subsection{Moving the phase integral}
+
+Write $B=1.2\sqrt N$. Choose the positive solution of
+\begin{equation}\label{eq:saddleheight}
+      b=\tfrac12\big(r(-a_0-b)+r(-a_0+b)\big).
+\end{equation}
+We have $\sqrt N<b\le2\sqrt{N/3}$. Indeed on the
+real axis $0<r'<1$ so the right side minus $b$ strictly
+decreases. At $b=\sqrt N$ the difference is positive by
+$a_0/\sqrt N<0.22$ and direct substitution. Replacing
+$a_0$ by zero increases the right side and gives the
+upper endpoint as the solution.
+
+For $z=x+iy$ with $|x|\le B$ and $0\le y\le b$, put
+\[
+ w_+=-a_0+iz,\qquad w_-=-a_0-iz,\qquad
+ A(z)=\exp\!\left(\frac{\log I(w_+)-\log I(w_-)}{2}\right).
+\]
+By Lemma~\ref{lem:saddle} this is holomorphic on a
+neighborhood of the rectangle. Each $w_\pm$ has room
+for a disk of radius $0.2\sqrt N$ inside $\mathcal D_N$.
+At real $x$ we have $A(x)=I(-a_0+ix)/|I(-a_0+ix)|$.
+
+We will use the decay estimate
+\begin{equation}\label{eq:adecay}
+                  |A(x+iy)|\le e^{-0.64\sqrt N\,y}.
+\end{equation}
+In fact differentiating the saddle terms gives
+\begin{align}
+    L'=r,\quad
+    L''=\frac{r^2}{N+r^2},\quad
+    L'''=\frac{2N}{(w^2+4N)^{3/2}},\qquad
+    (\log U)'=\frac{1}{(1+r^2/N)\sqrt{w^2+4N}} .
+                                                     \label{eq:deriv}
+\end{align}
+At $w_\pm$, the last derivative has magnitude at
+most $0.625/\sqrt N$, since $\Re(w_\pm^2+4N)\ge2.56 N$.
+Cauchy's estimate on the disks above gives
+$|(\log(1+E))'|\le-5\log(0.7)/\sqrt N$ using the
+convergent logarithmic series. Also
+\[
+  \frac{\Re(r(w_+)+r(w_-))}{2}
+       \ge\frac{-a_0+\sqrt{4N-x^2}}2\ge0.69\sqrt N .
+\]
+The $y$-derivative of $\log|A|$ is the negative
+average of $\Re(\log I)'$ at the two points.
+These bounds give~\eqref{eq:adecay} by integration,
+since $0.69-(0.625-5\log(0.7))/51>0.64$.
+
+For $0<h<1$ the function $\arctan(h A(z))$ is
+holomorphic here by its power series. On the bottom
+edge,
+\[
+       \lim_{h\uparrow1}\frac4\pi\Re\arctan(h A(x))
+                           =\sgn\Re I(-a_0+ix)
+\]
+except at the isolated zeros of the real part.
+The expressions on the left are bounded by one:
+$2\Re\arctan u=\arg((1+iu)/(1-iu))$ on $|u|<1$,
+and the quotient is in the right half-plane.
+This identity also proves the stated limit.
+Thus we may integrate the regularized expression
+against $e^{-x^2/2}$, shift to height $b$ and then
+let $h\uparrow1$.
+
+For clarity, before multiplying by $4/\pi$, the
+absolute value of either vertical edge integral
+is bounded by
+\begin{align*}
+ e^{-B^2/2}\int_0^b e^{y^2/2}
+                  \operatorname{arctanh}(e^{-0.64\sqrt N\,y})\,dy
+ &\le \frac{e^{-0.72N}}{\sqrt N}
+       \sum_{j=0}^\infty\frac{1}
+        {(2j+1)(0.64(2j+1)-0.58)}\\
+ &\le 20\,e^{-0.72N}/\sqrt N .
+\end{align*}
+Use absolute values in the arctangent series,
+$y^2/2\le0.58\sqrt N\,y$ and integrate the exponentials.
+For $j\ge1$ the summand is at most $1/(2.56 j^2)$.
+This estimate is uniform in $h$.
+
+\subsection{The main term on the raised contour}
+
+For $|x|\le B$ put
+\[
+      J(x)=e^{-(x+ib)^2/2} A(x+ib),\qquad
+      w_\pm^0=-a_0\mp b,
+\]
+and use the positive reference value
+\[
+     J_0=\exp\!\left(\frac{b^2+L(w_+^0)-L(w_-^0)}{2}\right)
+                \sqrt{\frac{U(w_+^0)}{U(w_-^0)}} .
+\]
+We have
+\begin{equation}\label{eq:mainfloor}
+                         J_0\ge\tfrac12 e^{-0.55 N}.
+\end{equation}
+Indeed the square root exceeds $1/2$ by the bounds
+on the real saddles in Lemma~\ref{lem:saddle}.
+The exponent is bounded below by
+$(b^2+L(-b)-L(b))/2$ since $L'=r$ is increasing
+on the real line. This last expression is minimized
+at $b=2\sqrt{N/3}$ by~\eqref{eq:saddleheight}
+with $a_0=0$. Substituting $r(-b)=\sqrt{N/3}$,
+$r(b)=\sqrt{3N}$ gives $-(N/2)\log 3$.
+
+We estimate both magnitude and argument relative
+to $J_0$. For $w=w_\pm^0\pm ix$,
+$0\le\Re L''(w)\le1$ by~\eqref{eq:deriv} and
+$\Re(r^2)>0$. Moreover $\Re L''$ is at most $1/2$
+at $w_+$ and at least $1/2$ at $w_-$.
+Indeed the condition $\Re(s^2/(1+s^2))\ge1/2$
+is equivalent to $|s|\ge1$, and the latter is
+equivalent to $\Re w\ge0$ by $s-1/s=w/\sqrt N$.
+Integration along the vertical segments from $w_\pm^0$
+therefore gives
+\[
+ 0\le \tfrac12\Re\big(L(w_+)-L(w_-)-L(w_+^0)+L(w_-^0)\big)
+                                                        \le x^2/4 .
+\]
+Include the two remaining factors of~\eqref{eq:saddle},
+using the derivative bound for $\log U$. We obtain
+\begin{equation}\label{eq:Jbound}
+ \sqrt{\frac{0.7}{1.3}}\,e^{-x^2/2-0.625|x|/\sqrt N}
+   \ \le \ \frac{|J(x)|}{J_0}\ \le\
+ \sqrt{\frac{1.3}{0.7}}\,e^{-x^2/4+0.625|x|/\sqrt N}.
+\end{equation}
+
+The first-order imaginary terms from $L$ cancel
+the Gaussian phase $-b x$ by~\eqref{eq:saddleheight}.
+The quadratic terms are real. By~\eqref{eq:deriv}
+we have $|L'''|\le 2/(1.6^3\sqrt N)$ on the segments.
+The factor $1+E$ has argument in
+$[-\arcsin(0.30),\arcsin(0.30)]$. Hence for $|x|\le2.5$
+\[
+  |\arg J(x)|
+       \le \arcsin(0.30)+
+          \frac{0.625|x|+|x|^3/(3\cdot1.6^3)}{\sqrt N}
+       <0.71 .
+\]
+By~\eqref{eq:Jbound},
+$\Re J(x)\ge0.44 J_0 e^{-x^2/2}$ on this interval.
+The integral of $e^{-x^2/2}$ there exceeds $2.45$ by
+the Gaussian tail bound. On $2.5<|x|\le B$ the integral
+of $|J(x)|/J_0$ is bounded by
+\[
+   2\sqrt{1.3/0.7}\,
+   \frac{\exp(-2.5^2/4+2.5\cdot0.625/\sqrt{51})}
+        {1.25-0.625/\sqrt{51}}<0.62 ,
+\]
+using the tangent line to the exponent at $2.5$.
+The same estimates give $\int_{-B}^B |J(x)|\,dx\le10J_0$.
+
+On the raised contour $|A|\le e^{-0.64N}$ by
+\eqref{eq:adecay}. The limit $h\uparrow1$ is uniform
+there, and replacing $\arctan A$ by $A$ in the integral
+costs at most $20 e^{-1.28N}J_0$ by the power series.
+Thus the real part of the raised integral is at least
+$0.4 J_0$. Allowing for both vertical edges and the
+Gaussian tails outside $[-B,B]$, the left side
+of~\eqref{eq:want} is at least
+\[
+  \frac4\pi\left(0.4 J_0-40 e^{-0.72N}/\sqrt N\right)
+                      -\frac{2e^{-0.72N}}{1.2\sqrt N}>0
+\]
+by~\eqref{eq:mainfloor} and $N\ge51$. This proves
+Proposition~\ref{prop:bias} at every remaining degree.

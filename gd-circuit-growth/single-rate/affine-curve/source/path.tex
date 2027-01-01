@@ -1,0 +1,125 @@
+\section{Following the comparison path}\label{sec:path}
+
+We work on initial and sample events of arbitrarily high
+fixed probability. All previous high-probability estimates
+are imposed. In addition fix a sufficiently large constant
+$K_0$ and impose the following bounds on the errors of
+Lemma~\ref{lem:precision}:
+\begin{equation}\label{eq:integrals}
+ \int E^2\,d\tau+
+ R^{-1}\int \beta p^2 E\,d\tau+
+ \int_{t<t_0}\lambda p^4 E\,d\tau+
+ R\int_{t\ge t_0} e^{-c_0R\lambda(t-t_0)} E\,d\tau
+                      \le K_0 .
+\end{equation}
+Here $c_0>0$ is a small constant depending on $q_0$ as
+in Section~\ref{sec:differences}. Empty ranges contribute
+zero. By the bounded second moments on the stated events,
+Lemma~\ref{lem:time} and Markov, the probability lost can
+be made arbitrarily small independently of dimension.
+All these events can be taken invariant under permutations
+of hidden neurons. In particular $E_t$ can be defined by
+the left sides in~\eqref{eq:score}--\eqref{eq:rad} divided
+by their deterministic scales, with a lower bound of one.
+
+\begin{lemma}\label{lem:track}
+On these events there is a constant $K$, independent of
+dimension, such that
+\[
+                    \|\Theta_t-\Theta_*(z_t)\|\le K
+\]
+up to and including the first step at which regularity
+fails, or through the stated horizon if it does not fail.
+\end{lemma}
+
+\begin{proof}
+Put $\delta=\Theta_t-\Theta_*(z_t)$, $D=\|\delta\|$.
+Provisionally take $D\le K$ and $D\le p/10$. At a regular
+step define $r_*=h+\beta\zeta$, $U_F=F_\Theta-F_*$ and
+$e_F=F_*-\alpha_t\zeta$. Using the gradient update,
+\eqref{eq:refgrad},~\eqref{eq:Berror} and the Euler error
+$O(\lambda^2\beta^2p^3)$ on the reference path gives
+\begin{equation}\label{eq:difference}
+ \delta^+=\delta+\lambda\mathscr H_{r_*}\delta
+                   -J_\Theta^*(U_F+e_F)+\lambda d_t,\qquad
+ \|d_t\|\le C\lambda(\beta p^4+p^3) E_t .
+\end{equation}
+The matrix product gradient difference map has norm at
+most $2(p+C+D)$ since all three factors $a,V,Wv$ have
+norm at most $p+C+D$ and the off-diagonal three by three
+matrix with unit entries has norm two. Thus
+\begin{equation}\label{eq:mult}
+       \|\mathscr H_{r_*}\|_{\op}\le
+        2\Lambda\beta p+C(1+\beta D+\lambda\beta p^3 M^{70})
+                   =:A_t .
+\end{equation}
+All constants here can be chosen independent of $K$ under
+$D\le p/10$.
+
+Take the squared norm in~\eqref{eq:difference}. In its
+first variation the contribution
+$-2\langle J_\Theta\delta,U_F+e_F\rangle_n$ is at most
+$-\|U_F\|_n^2+C\|e_F\|_n^2+C\lambda^2p^2 D^4$
+by~\eqref{eq:scoresec} and Young's inequality. The squared
+norm of the increment costs at most
+\[
+ C\lambda^2 A_t^2 D^2+C\lambda^2\|d_t\|^2+
+             C\lambda^2p^4(\|U_F\|_n^2+\|e_F\|_n^2)
+\]
+by~\eqref{eq:basic}. The term involving $U_F$ is absorbed
+since $\lambda^2p^4=O(R^{-2})$. We get
+\begin{align}
+ D_+^2\le{}&
+ (1+2\lambda A_t+C\lambda^2 A_t^2+
+          C\lambda^2p^2 D^2)D^2 +2\lambda\|d_t\| D
+                 +C\lambda^2\|d_t\|^2+C\lambda^4p^8 E_t^2 .
+                                                   \label{eq:distance}
+\end{align}
+The product of multipliers from $l$ through $t-1$ is
+bounded by $C(p_t/p_l)^4$ as long as
+$\int\beta D\,d\tau\le1$. Indeed~\eqref{eq:logp} gives
+the leading logarithm, and
+$\lambda M^{70}\int\beta p^3\,d\tau
+\le C M^{70}/R=o(1)$. The terms quadratic in step size
+have sums $o(1)$ for fixed $K$, since $A_t\le Cp$.
+
+Consequently for $M_D=\max_{j\le t}D_j/p_j^2$, iteration
+from $D_0=0$ yields
+\[
+ M_D^2\le
+    C M_D\int \|d_t\|p^{-2}\,d\tau+
+          C\int(\lambda\|d_t\|^2p^{-4}
+                        +\lambda^3p^4 E_t^2)\,d\tau .
+\]
+For the maximum use the inequality up to its attaining
+index. The first integral is at most $C_{K_0}\lambda R$
+by~\eqref{eq:integrals} and Cauchy--Schwarz. The second
+is at most $C_{K_0}\lambda^3 R^4$. Hence
+\begin{equation}\label{eq:relative}
+                      D_t\le C_{K_0}p_t^2/R^2 .
+\end{equation}
+Taking $K$ sufficiently large gives a strict improvement
+of the first two provisional bounds. It also gives
+$\int\beta D\,d\tau\le C_{K_0}/R$ by~\eqref{eq:logp}.
+This closes the induction including the step immediately
+after the last regular state.
+\end{proof}
+
+\paragraph{Consequence for prediction.}
+When regularity holds through the horizon,
+\eqref{eq:basic} and Lemma~\ref{lem:track} bound the
+distance from the reference score by $O_K(\lambda p^2)=o(1)$
+in both norms. Equation~\eqref{eq:score} implies uniform
+vanishing discrepancy of the reference from $\alpha_t\zeta$.
+Here are details for uniformity. The RMS derivatives of
+the reference score and $\lambda\Lambda Q_\infty(z)\zeta$
+in $z$ are bounded by $C\lambda p^4$. Above a fixed
+large $p$, $dp_\infty/dz\asymp p^2$, so both are Lipschitz
+in $\lambda p^3$ with constant independent of dimension.
+Below the cutoff both have vanishing norm by~\eqref{eq:basic}.
+Use any fixed fine mesh in the bounded range of $\lambda p^3$,
+using the first grid index in each occupied mesh interval.
+The estimates at these finitely many deterministic indices
+give vanishing error in probability since $\lambda^2 p^4=o(1)$.
+Then take the mesh arbitrarily small. Thus it remains only
+to prove regularity.

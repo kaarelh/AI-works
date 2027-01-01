@@ -1,0 +1,237 @@
+\section{The boundary layer at the first update}\label{sec:boundary}
+
+For each pattern $v$ and occurring length $t$ put
+\[
+        m_{v,t}=\E f(X)\one_{\{R(X)=v,\;\ell(X)=t\}} .
+\]
+Then $\sum_t m_{v,t}=0$. Call $v$ active if some $m_{v,t}$
+is nonzero, writing $\A$ for this set. Its span has dimension
+at least $k$ by~\cite{cancel}. Indeed write $p(x)=P x_{[r]}$
+and form $\mathcal T=\E f(X)X_{[r]}^{\otimes k}$. Its entries
+with repeated indices vanish. Flattening it in any one index
+gives row space equal to the row space of $P$, of dimension
+at least $k$ by deleting one index at a time from a nonzero
+degree-$k$ term. The tensor is supported on the tensor power
+of that row space, where $P$ is injective. Applying $P$ to
+each index preserves this rank, yet gives
+$\sum_{v,t}m_{v,t}t^k v^{\otimes k}$, proving the claim.
+In particular at least two distinct lines are active.
+
+At initialization, denoted by superscript zero, put
+\begin{align*}
+    G_A&=d^{j/2}\E_X\chi_A(X)q_1^0(X),
+                    \qquad A\subseteq[r],\quad |A|=j,\\
+    Z_v&=\sum_A v_A G_A,\qquad s_v=\phi(d Z_v),\\
+    h^\dagger(x)&=\phi\big(z_1^0(x)+d^\delta\ell(x)Z_{R(x)}\big),\\
+    U_v^\dagger&=\sigma^{-1}\E_X f(X)\one_{\{R(X)=v\}}
+                                               h^\dagger(X).
+\end{align*}
+Every expectation used in defining these reference vectors
+is on the whole cube. The dagger on $U_v^\dagger$ denotes
+a column, distinct from the raw matrices $U_l$.
+
+\paragraph{Scalar calculation.}
+We use the quantitative Gaussian recursion~\cite{recursion}
+as stated in~\cite{directions,deep}. For smooth vector programs
+of fixed depth it replaces empirical row means by scalar
+expectations to negligible $L^2$ error. Linear combinations
+with polynomial sums of absolute coefficients, products, tanh
+and its derivatives, row means with broadcast, and repeated
+Gaussian matrix and transpose calls divided by $\sqrt m$ are
+allowed. This includes the preceding whole-cube averages,
+since the width threshold is independent of the number of
+parallel nodes. A call to a standard Gaussian matrix uses
+a centered Gaussian with the query Gram as covariance on calls
+in its direction. Distinct matrices and directions use independent
+Gaussian blocks, independent of initial Gaussian columns.
+To this Gaussian add the response
+\[
+                    [Y\to X]B
+\]
+for the scalar query $B$. Here $Y$ is the list of Gaussian
+parts of previous opposite calls and $X$ is their list of
+queries. The notation means orthogonal projection of $B$ onto
+the span of $Y$ in $L^2$, followed by the isometry $Y_i\mapsto X_i$.
+Equivalently it is $\sum_i(\E\partial_{Y_i}B)X_i$, by Gaussian
+integration by parts. Hold all scalar expectation coefficients
+fixed in the formal derivatives. Apply $\lambda_l$ externally
+to each initial matrix call.
+
+At initialization the forward and reverse responses are zero.
+The reverse recursion uses centered Gaussian incoming fields
+independent of the forward blocks by induction from the readout.
+For each old field $B(x)$, write
+$B_A^{(d)}=d^{|A|/2}\E_X\chi_A(X) B(X)$.
+We use the finite old-coefficient limit of~\cite{directions}.
+The coefficients on $A\subseteq[r]$ of the old activations,
+masks, reverse queries and Gaussian blocks admit a joint
+coupling with fixed limiting variables, with power-small
+$L^2$ errors and bounded fixed moments. The old Gaussian
+coefficients in each block are independent with strictly
+positive limiting variances. We call the limiting bottom
+$G_A$ variables $G_A^\infty$ and put
+$Z_v^\infty=\sum v_A G_A^\infty$.
+Writing the standard initial bottom bias as $b$ and its
+relevant Gaussian weights before division by $\sqrt d$ as
+$w_i$, conditionally on $(b,w)$ the vector $(G_A^\infty)$
+is Gaussian with covariance at least $cD_0^2 I$, where
+\[
+           D_0=\E_{G\sim\N(0,1)}\phi'(b+G)>0 .
+\]
+This follows from the independent degree-$j$ incoming Gaussian
+terms times $D_0$ in the limiting product for $q_1^0$.
+All inverse moments of $D_0$ are bounded by Jensen.
+
+\begin{lemma}\label{lem:sharp}
+In this scalar coupling, for every fixed finite $p\ge2$,
+\[
+                    \|G_A-G_A^\infty\|_p=O(d^{-1/2}).
+\]
+\end{lemma}
+\begin{proof}
+The faster rate for the bottom coefficients is useful when
+$\delta$ is near $1/2$. Suppress the input index in the old
+fields $m=\phi'(z_1^0)$ and $g=g_1^0$. Here $g$ is an
+independent Gaussian process with covariance $K(x^\top y/d)$,
+smooth with bounded fixed derivatives by Gaussian interpolation.
+Its unscaled Walsh coefficients $g_B$ are independent centered
+Gaussians by simultaneous input sign-flip symmetry. Put $m_C$
+for unscaled mask coefficients.
+Then $G_A=d^{j/2}\sum_{B\subseteq[d]}g_B m_{A\triangle B}$.
+A fixed $b'$-bit mixed half difference gives
+$\|m_C\|_p,\|g_C\|_p=O(d^{-b'/2})$ for $|C|\ge b'$,
+as in the initial-field estimates of~\cite{deep}.
+Conditioning on the mask, the sum over $|B|>j$ has conditional
+variance at most $O(d^{-1})$ by Parseval for $m$. For $|B|\le j$
+and $B\not\subseteq A$, group terms by $a=|B\setminus A|\ge1$.
+There are $O(d^a)$ terms for each $a$ and the contribution
+of each to the conditional variance has $L^{p/2}$ norm
+$O(d^{j-|B|-|A\triangle B|})=O(d^{-2a})$. The entire
+discarded part therefore has $L^p$ norm $O(d^{-1/2})$.
+
+For $B\subseteq A$, the variance of $d^{|B|/2}g_B$ equals
+$K^{(|B|)}(0)+O(d^{-1/2})$. Indeed take the $|B|$ half
+differences in $K(d^{-1}\sum_i\epsilon_i)$ for independent
+signs $\epsilon_i$ and use bounded next derivative and the
+$O(d^{-1/2})$ mean absolute overlap. Couple by the same standard
+normals using the positive limiting variances. The scaled
+$m_{A\setminus B}$ equal, up to $O(d^{-1/2})$ in $L^p$,
+\[
+     \left(\prod_{i\in A\setminus B}w_i\right)
+              \E_{G\sim\N(0,1)}\phi^{(1+|A\setminus B|)}(b+G).
+\]
+To see this take the mixed half differences as derivatives
+integrated along the corresponding intervals. Remove those
+weights from the argument and replace the remaining signs by
+normals one at a time using bounded third derivatives, then
+replace their conditional variance by one. The costs before
+the product of the displayed weights are bounded by a constant
+times the sum of the removed absolute weights after division
+by $\sqrt d$, the sum of cubes of the absolute scaled weights,
+and the absolute deviation of the remaining squared norm
+from one. Each has the claimed rate in every fixed moment.
+The resulting finite sum over $B\subseteq A$ is exactly
+$G_A^\infty$ from the product rule for the scaled coefficients
+in~\cite{directions}.
+\end{proof}
+
+\begin{lemma}\label{lem:rare}
+In the scalar law the columns $U_v^\dagger$ have a limiting
+Gram $\Gamma$ with power-small error. It vanishes on inactive
+indices and is positive definite on $\A$. Their inner products
+with any bounded-fourth-moment fields are power-small.
+Moreover, uniformly over $x$,
+\[
+   \|h^\dagger(x)-s_{R(x)}\|_2=O(\sigma),\qquad
+   \|h_1^1(x)-h^\dagger(x)\|_2
+                         =O(\sigma d^{-c})
+\]
+for some $c>0$, using population training in the scalar law.
+\end{lemma}
+
+\begin{proof}
+Write $a=1/2-\delta>0$. The first preactivation differs from
+the argument of $h^\dagger$ by $O(d^{-a})$ in every fixed
+moment, uniformly over $x$. Indeed multiplication by $X_i$
+in the weight gradient gives the displayed leading terms
+at degree $j$ on relevant columns. Other relevant coefficients
+and the bias update cost $O(Dd^{-k/2})$ in every fixed moment
+by the mixed half differences of~\cite{deep}. On irrelevant
+columns each coefficient costs $O(Dd^{-(k+1)/2})$. Summing
+over these columns for a fixed input costs at most an additional
+factor $C_p\sqrt d$ in $L^p$, since by simultaneous flips of
+irrelevant bits these columns have jointly sign-symmetric law.
+Insert independent signs and apply the Khintchine inequality.
+The initial score is zero in the scalar calculation by readout
+centering. This proves the estimate. By Lemma~\ref{lem:sharp}
+the preactivation of $h^\dagger$ also changes by $O(d^{-a})$
+in each fixed moment on replacing $Z_v$ by $Z_v^\infty$.
+
+Each of these errors is at most $d^{-a/2}$ outside a set
+smaller than any fixed inverse power, by choosing high fixed
+moments. On $|Z_v^\infty|>d^{-\delta+\epsilon}$ for small
+$0<\epsilon<\min(a/4,\delta/4)$ the activations and $s_v$
+equal the limiting sign up to negligible errors, outside
+such a set, by the Gaussian tails of $z_1^0(x)$.
+The remaining event has probability $O(d^{-\delta+\epsilon})$
+by the conditional density bound. Thus both preactivation
+errors cost $O(\sigma d^{-c})$ in activation $L^2$ for some
+$c>0$ by Lipschitz continuity on this event.
+For the stated $O(\sigma)$ bound without a power loss, after
+the replacements condition on the full bottom weights and
+bias. The law of $Z_v^\infty$ still has density bounded by
+$C/D_0$. Integrating the squared difference between tanh of
+$z_1^0(x)+d^\delta\ell(x)Z_v^\infty$ and the sign costs at
+most $C d^{-\delta}(1+|z_1^0(x)|)/D_0$. The smooth sign
+$s_v$ differs from the limiting sign only up to smaller
+$L^2$ order. Indeed by Lemma~\ref{lem:sharp}, outside negligible
+events the difference in the arguments before the smoothing
+factor $d$ is at most $d^{-1/2+\epsilon}$, and the limiting
+small-interval probability is $O(d^{-1/2+\epsilon})$.
+This proves the two estimates.
+
+Set $\phi_{[1]}(b)=\E_G\phi(b+G)$ for a standard normal $G$.
+After replacing $Z_v$ by its limit, average first over irrelevant
+bits in $h^\dagger$. The remaining relevant linear terms
+cost $O(d^{-1/2})$ in $L^2$. Replacing the irrelevant signs
+by normals and their conditional variance by one costs
+$O(d^{-1/2})$ as in Lemma~\ref{lem:sharp}, uniformly over
+the new shift since derivatives are bounded. Hence
+\[
+        U_v^\dagger=\sigma^{-1}F_v(b,d^\delta Z_v^\infty)
+                                      +O_{L^2}(d^{-c}),
+ \qquad F_v(b,y)=\sum_t m_{v,t}\phi_{[1]}(b+ty).
+\]
+The functions $F_v$ are bounded and decay exponentially in
+$|y|$ beyond $C(1+|b|)$ because $\sum_t m_{v,t}=0$ and
+lengths are bounded away from zero. Thus their absolute
+integrals with any fixed polynomial weight in $y$ grow at
+most polynomially in $b$. This gives bounded second moments
+for the scaled variables and power-small $L^{4/3}$ norms by
+the conditional Gaussian density bound. H\"older gives the
+inner-product claim.
+
+For distinct lines the joint conditional density is bounded
+by $C D_0^{-2}$ so the scaled cross moment is
+$O(d^{-\delta})$. On a fixed line choose orientation $v_0$,
+writing $v=\epsilon_v v_0$. With $p_0$ the conditional density
+of $Z_{v_0}^\infty$ given $(b,w)$, the limiting Gram on that
+line is
+\[
+       \Gamma_{v,u}=\E\left[p_0(0)
+             \int_{\R}F_v(b,\epsilon_v y)F_u(b,\epsilon_u y)
+                                                       \,\mathrm dy\right].
+\]
+Changing the scaled density to $p_0(0)$ costs $O(d^{-\delta})$
+by the conditional derivative bound $C D_0^{-2}$ and the
+same weighted integral estimate. To check strict positivity on
+active indices, fix any $y\ne0$ and vary $b$. All translates
+$\phi_{[1]}(b+\epsilon_v ty)$ with distinct signed lengths
+are linearly independent. Differentiate a proposed relation
+and take Fourier transforms. The transform of $\phi_{[1]}'$
+is nonzero near zero by its positive integral, so a finite
+exponential sum with distinct frequencies vanishes there,
+forcing all coefficients to vanish by a Vandermonde system.
+The conditional density factor is positive and $b$ has full
+support. This proves the Gram claim.
+\end{proof}

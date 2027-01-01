@@ -1,0 +1,93 @@
+\section{Undoing the blur at integer counts}
+\label{sec:inverse}
+
+A useful row of the network has a threshold that
+depends on the count plus a linear form of the individual
+bits. After symmetrization this latter term becomes
+an approximately Gaussian error of bounded size in
+units of one count. Here we show why the error still
+allows recovery of arbitrary labels on the lattice.
+
+For $t\ge0$ and $G$ standard normal, let
+\[
+        w_t(j)=\Pp\{j-1/2<tG\le j+1/2\},\qquad j\in\mathbb Z .
+\]
+For sequences on $\mathbb Z$ use the convolution
+$(v*f)(j)=\sum_i v(i) f(j-i)$, and write
+$\delta_0$ for the unit mass at zero.
+
+\begin{lemma}\label{lem:inverse}
+For any fixed $B<\infty$ there are real sequences
+$h_t$, $0\le t\le B$, such that
+\begin{equation}\label{eq:inverse}
+        w_t*h_t=\delta_0,\qquad
+        |h_t(i)|\le C_B/(1+i^2).
+\end{equation}
+In particular, for any finitely supported real
+sequence $f$, if $c=h_t*f$ then $w_t*c=f$,
+$\|c\|_\infty\le C'_B\|f\|_\infty$, and
+\[
+       \sum_i |c(i+1)-c(i)|^2\le
+                        (C'_B)^2\sum_i |f(i+1)-f(i)|^2 .
+\]
+\end{lemma}
+\begin{proof}
+For $t>0$ the sequence $w_t$ samples at integers the
+convolution of the normal density of variance $t^2$
+with the indicator of $[-1/2,1/2]$. Its Fourier
+series $W_t(\theta)=\sum_j w_t(j)e^{-\mathrm i j\theta}$
+therefore satisfies, for $0<\theta\le\pi$,
+\[
+     W_t(\theta)=2\sin(\theta/2)
+          \sum_{k\in\mathbb Z}
+            \frac{(-1)^k e^{-t^2(\theta+2\pi k)^2/2}}
+                 {\theta+2\pi k}.
+\]
+This follows by periodizing the Fourier transform of
+the convolution, whose Gaussian decay justifies
+termwise integration for its Fourier coefficients.
+Each half of the sum, $k=0,1,\dots$ and
+$k=-1,-2,\dots$, is alternating with strictly
+decreasing magnitudes and positive first term.
+Hence $W_t>0$ by evenness and $W_t(0)=1$.
+Since $W_0=1$ and the series and its first two
+derivatives converge uniformly for $0\le t\le B$
+by Gaussian tails, $W_t$ has a uniform positive
+minimum on the circle over this compact range.
+The Fourier coefficients $h_t$ of $1/W_t$ are real
+and even, and satisfy~\eqref{eq:inverse} by two
+integrations by parts and multiplication of absolutely
+convergent series. The norm bounds follow by summing
+their absolute values and commuting differences
+with convolution.
+\end{proof}
+
+\begin{lemma}\label{lem:noise}
+Suppose $n\to\infty$ and a deterministic vector $b$
+satisfies $\sum_{i\in I}b_i=0$, $\|b\|\le C$ and
+$\max_i |b_i|=o(1)$. At any prescribed count with
+$|z|$ bounded, the law of $b^\top X$ is approximated
+by a centered normal of variance $\|b\|^2$, uniformly
+in distribution function at arguments bounded away
+from zero. These laws have uniformly bounded second
+moments.
+\end{lemma}
+\begin{proof}
+Start with independent signs, then reach the prescribed
+count by flipping just the required number of uniformly
+chosen eligible bits. The result is uniform at that
+count. Given the number and direction of the flips
+their set is marginally uniform in $I$. The number has
+mean $O(\sqrt n)$ and, conditional on size $m$, the
+sum of its $b_i$ has second moment at most
+$C' m\|b\|^2/n$ by sampling without replacement and
+the zero active sum. Thus the change of $b^\top X$
+has squared second norm $O(n^{-1/2})$. If $\|b\|$
+is bounded below, Berry--Esseen before flipping gives
+error $O(\max_i |b_i|/\|b\|)$ in distribution
+function. The coupling and bounded Gaussian density
+then suffice. If $\|b\|\to0$ both laws concentrate
+at zero. This proves uniformity by passing to
+subsequences. The second moment bound also follows
+from the coupling.
+\end{proof}

@@ -1,0 +1,397 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Fourier cutoff for learning from hidden block counts},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\LLL}{\mathsf L}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\sm}{\operatorname{sm}}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\sel}{\mathcal I}
+\title{A Fourier cutoff for learning from hidden block counts}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A label depends on the counts of positive signs in
+$r$ hidden blocks of independent fair bits. The rule
+on counts can change arbitrarily with input dimension
+$d$. Under a rank condition on its weighted Fourier
+coefficients we characterize when gradient descent
+on a deep tanh network gives vanishing test mean
+squared error. The network has Gaussian fan-in
+initialization, one narrower hidden layer, ordinary
+squared loss and one learning rate for every parameter.
+
+There must be an inverse-polynomial correlation with
+some product of boundedly many bits. Given this, the
+exact criterion at $T=\lfloor d^\tau\rfloor$ updates
+is concentration of the target's squared Fourier
+mass at degrees $o((T/\sqrt d)^{2/(r+1)})$.
+For one block the rank condition is automatic for
+balanced labels passing the correlation test.
+For several blocks it includes arbitrary products
+of such labels. The proof isolates high powers of a
+sign covariance and shows that their averages act
+like Gaussian convolutions on the count lattice,
+down to the spacing of single integers.
+\end{abstract}
+
+\section{Which frequencies can the network learn?}
+
+Take $d$ independent uniform signs $X$. Fix $r\ge1$
+and choose disjoint blocks $I_1,\ldots,I_r\subseteq[d]$
+of the same size $n\ge1$, with $rn\le d$. Fix orientations
+$s_i\in\Cube$ on their union. Write
+\begin{equation}\label{eq:count}
+       j_b(X)=\#\{i\in I_b:s_i X_i=1\},\qquad
+       z_b(X)=(2j_b(X)-n)/\sqrt n,\qquad
+       Y=g_d(j_1(X),\ldots,j_r(X)).
+\end{equation}
+The network receives the bits and final label. Blocks,
+orientations and the rule $g_d$ are unknown and can
+change with $d$. We allow any block size, including a
+fixed size. We consider balanced Boolean labels in
+$\Cube$ and more generally assume
+\[
+                   |Y|\le1,\qquad \E Y=0,\qquad
+                   \E Y^2\ge c_0>0 .
+\]
+The answer below applies when the gradient can see
+all $r$ count directions in the sense of the rank
+test in Section~\ref{sec:rank}.
+
+\subsection{The learner}
+
+Fix any number $H\ge4$ of hidden layers. Give layer
+$L=H-2$ width $p$ and all other hidden layers common
+width $M$, denoting these widths by $m_l$, with
+$m_0=d$. Use
+\begin{equation}\label{eq:mlp}
+ h_0=X,\qquad h_l=\phi(U_l h_{l-1}+b_l),\qquad
+ F=M^{-1/2-\epsilon} a^\top h_H,\qquad \phi=\tanh .
+\end{equation}
+Initialize all entries independently as centered
+Gaussians with variance $1/m_{l-1}$ for $U_l$ and
+one for biases and $a$. Train on the same $N$
+independent examples throughout, with simultaneous
+gradient steps on the average of $(F-Y)^2/2$.
+Use one rate $\beta M^{-1+2\epsilon}$ on all
+entries in~\eqref{eq:mlp}, training the displayed
+matrices directly. Here $0<\epsilon\le1/32$ is fixed
+and $\beta>0$ is a sufficiently small constant
+depending only on $H$.
+
+For fixed $\tau>0$ put $T=\lfloor d^\tau\rfloor$.
+Learning by $T$ means that for some sufficiently large
+constant $P$ and all choices
+\begin{equation}\label{eq:width}
+      N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}
+\end{equation}
+the test mean squared error $\E_X(Y-F_T)^2$ tends
+to zero in probability as $d$ grows. The test input
+is fresh and uniform. All resources can be polynomial
+in $d$. The powers measuring sample size and width can
+be much larger than those counting updates. In
+particular the width gap is large, and the result
+leaves open comparable widths.
+
+\subsection{The cutoff}
+
+For $A\subseteq[d]$ write $\chi_A(X)=\prod_{i\in A}X_i$
+and $\wh Y(A)=\E Y\chi_A$. Call a sequence of targets
+\emph{visible} if for some fixed integer $b\ge1$ and
+all sufficiently large $d$,
+\begin{equation}\label{eq:vis}
+             \max_{|A|\le b}|\wh Y(A)|\ge d^{-b}.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+Without visibility the network cannot learn by any
+fixed polynomial deadline. Given visibility and the
+rank condition~\eqref{eq:rank} below, learning by $T$
+is equivalent to
+\begin{equation}\label{eq:cutoff}
+       \forall c>0,\qquad
+          \sum_{|A|\ge c\wdeg}\wh Y(A)^2\longrightarrow0,
+                \qquad \wdeg=d^{(2\tau-1)/(r+1)} .
+\end{equation}
+The answer is unchanged if the best iterate can be
+selected in hindsight through $T$.
+\end{theorem}
+
+Equivalently, sample $A$ with probability proportional
+to $\wh Y(A)^2$. The test asks whether
+$|A|/\wdeg\to0$ in probability. Balance makes this
+impossible when $\tau\le1/2$. Since the largest
+possible degree is $rn$, all targets passing the two
+structural tests are learned whenever $n=o(\wdeg)$.
+For example, $\tau>1+r/2$ always suffices in that class.
+
+\subsection{The rank condition}\label{sec:rank}
+
+For a multi-index $\nu\in\{0,\ldots,n\}^r$ of total
+degree $|\nu|=\sum_i\nu_i$, let $B_\nu$ be the product
+over blocks of their normalized elementary symmetric
+polynomials,
+\[
+    B_\nu(X)=\prod_{b=1}^r
+      \left(\binom n{\nu_b}^{-1/2}
+          \sum_{A\subseteq I_b,\ |A|=\nu_b}
+                    \prod_{i\in A}s_i X_i\right).
+\]
+These form an orthonormal basis for functions of
+the counts, with $B_0=1$ and $B_{e_i}=z_i$.
+Write $\theta_\nu=\E Y B_\nu$. Form the unit vector
+$v$ by normalizing the array $d^{-|\nu|/2}\theta_\nu$,
+\begin{equation}\label{eq:weights}
+       w^2=\sum_\nu d^{-|\nu|}\theta_\nu^2,\qquad
+       v_\nu=d^{-|\nu|/2}\theta_\nu/w .
+\end{equation}
+For each block $b$ shift its degree down by one,
+with the factors occurring in multiplication by
+$z_b$,
+\[
+       (J_b v)_\nu=\sqrt{(\nu_b+1)(1-\nu_b/n)}
+                               \ v_{\nu+e_b}
+\]
+using zero outside the range. The rank condition is
+\begin{equation}\label{eq:rank}
+       \liminf_{d\to\infty}
+        \smin\big[\, v\ \ J_1v\ \cdots\ J_r v\,\big]>0,
+\end{equation}
+where $\smin$ is the smallest singular value on the
+$r+1$ columns. In the proof these columns describe
+the intercept and the $r$ slopes of a random threshold.
+The weighting in~\eqref{eq:weights} encodes the
+preferential response to lower Fourier degrees in the
+initial update. Under visibility, $w^{-1}\le d^a$
+for a fixed $a$. Consequently the columns in the test
+can be truncated at sufficiently large fixed total
+degree with $o(1)$ error, by orthogonality. No
+regularity of $g_d$ as a function of the counts is
+assumed.
+
+\begin{corollary}\label{cor:product}
+For one block every visible target passes the rank
+test. More generally this holds whenever $Y$ is
+a product of $r$ balanced Boolean functions, one of
+the count in each block, and the product is visible.
+In both cases visibility alone characterizes learning
+by some polynomial deadline.
+\end{corollary}
+\begin{proof}
+For one block $v_0=0$. Truncate at a sufficiently
+large fixed level, losing $o(1)$ in both columns.
+On the remaining coordinates the nonzero shift
+weights are between one and a fixed constant. The
+shift cannot map a unit vector with zeroth entry zero
+to a multiple of itself. Consider its highest nonzero
+coordinate. By compactness in the finitely many
+truncated dimensions, the part perpendicular to $v$
+has norm bounded below. This proves~\eqref{eq:rank}.
+For a product, visibility implies visibility of each
+factor by factorization of the Fourier coefficients.
+The normalized vector $v$ is a tensor product of
+the corresponding vectors. The components of $J_b v$
+perpendicular to $v$ are mutually orthogonal, since
+each replaces just its own factor by a perpendicular
+one. Their norms are bounded below by the one-block
+argument, and all column norms are bounded above by
+truncation. This proves the claim.
+\end{proof}
+
+\paragraph{Example with growing degree.}
+For odd $n\to\infty$ take the product of the parities
+of all the blocks. It is invisible. Within each block
+reverse the parity label at the two counts $(n\pm1)/2$
+and take the product of the modified labels.
+Each modified factor is odd under reversal of all
+its signs, and its correlation in absolute value with
+$z_b$ is
+\[
+             \frac4{\sqrt n}\,2^{-n}\binom n{(n+1)/2}
+                    \asymp n^{-1}
+\]
+because the original parity had zero correlation for
+$n\ge3$. Each bit of that block therefore has
+correlation in absolute value of order $n^{-3/2}$
+with the factor. This makes the product visible.
+The modification changes a vanishing fraction of all
+labels, so the squared Fourier coefficient at the full
+union of blocks tends to one. Thus the precise condition
+for learning is
+\[
+                    \frac{T}{\sqrt d\,n^{(r+1)/2}}
+                                          \longrightarrow\infty .
+\]
+In contrast the initial linearization has test MSE at
+least $1-o(1)$ through every fixed polynomial deadline
+by Section~\ref{sec:taylor}.
+
+\paragraph{A dependence on how the signal is presented.}
+The pure parity is invariant under regrouping the bits.
+Its modification carries a small signal about the
+specific blocks. When all $rn=d$ signs are used and
+$r$ is odd, one could also modify the single parity
+at just the two central counts of the whole input.
+By Corollary~\ref{cor:product} the one-block change
+needs precisely $\tau>3/2$, while the $r$-block
+change needs $\tau>1+r/2$. Both labels approach
+the same pure parity in mean square. A tiny difference
+in the low degrees can change both learnability and
+the training exponent.
+
+\paragraph{Scope of the rank test.}
+Rank here is a hypothesis for the cutoff. We make
+no classification by~\eqref{eq:cutoff} outside it.
+For example a majority of three hidden majorities
+has only one leading gradient direction. The distinct
+regimes that arise for such gates are treated
+in~\cite{gates}. For a single count, an alternative
+argument via individual threshold locations appears
+in~\cite{symmetric}.
+
+\input{kernel}
+\input{scores}
+\input{powers}
+\input{decoder}
+\input{necessity}
+\input{taylor}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript, especially the main criterion,
+the scalar kernels in Section~1 and the initial linearization.
+\bibitem{gates}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion manuscript.
+\bibitem{symmetric}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A sharp Fourier cutoff for learning hidden symmetric functions}.
+Companion manuscript.
+\end{thebibliography}
+\end{document}

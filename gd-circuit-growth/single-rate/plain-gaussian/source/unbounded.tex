@@ -1,0 +1,137 @@
+\section{Why there is an upper bound on the penultimate width}
+\label{sec:unbounded}
+
+The common readout that constructs and evaluates the new signs
+creates a genuine obstruction if widths can increase without
+limit at a fixed deadline. We give the example with the
+ordinary trainable output bias present.
+
+\begin{proposition}\label{prop:large}
+Fix any polynomial deadline $T(d)$, any proposed lower
+thresholds on $p,n,M$ as in \eqref{eq:resource}, and any
+sequence of signed rules. If the upper bound on $p$ is
+removed, there exist sizes meeting the thresholds for which
+\[
+                 \Pp\left(\min_{0\le t\le T}\mathcal E_t>1\right)
+\]
+stays bounded away from zero.
+\end{proposition}
+
+\begin{proof}
+We use successive limits, with $d,T$ held fixed. First take
+$M\to\infty$ with $p,n$ fixed and $N=\lceil M^{11/10}\rceil$,
+then $n\to\infty$, and finally allow $p$ to be arbitrarily
+large. The limiting formulas needed for the first two limits
+are as follows. The $Z_i$ are independent fields of covariance
+$1+q_{L-1}(t)$, $h^0=\phi(Z)$, and $G(u)=G_0(u)+b^0$,
+where $G_0$ is an independent centered Gaussian field on
+$[-1,1]^p$ of covariance $Q$. Use $D_i=\sqrt p\,\partial_i G_0$
+evaluated at $h^0(X)$. The exact limiting trajectory is
+\eqref{eq:initial} and Proposition~\ref{prop:curve} with
+$e_t=0$.
+
+To check the limits, at fixed $d,p,n$ the initial Gaussian
+covariances converge by finite laws of large numbers, including
+for the fields and derivatives at the initial states and
+all $2^p$ possible supplied sign vectors. This gives joint
+convergence by conditioning successively on the earlier
+arrays, with the common Gaussian readout retained. The
+Jacobian argument \eqref{eq:JJ}--\eqref{eq:jump} uses
+only $M\to\infty$ at these fixed sizes, as does the
+vanishing-error upper recursion \eqref{eq:read}.
+A limiting score with at least one training input of positive
+$A(t)$ has probability zero of a tie. Indeed its coefficient
+of $b^0$ is a nondegenerate Gaussian conditional on the
+lower states: the covariance of $\sqrt p\,\partial_i G_0$
+at any two states equals
+\[
+    \E_g g_i^2\phi'(g^\top z)\phi'(g^\top z'),
+       \qquad z=(u/\sqrt p,1),\quad z'=(u'/\sqrt p,1),
+\]
+for standard Gaussian $g$ in $p+1$ coordinates. This is
+bounded below by a positive constant uniformly, by restricting
+$|g_i|$ away from zero and both arguments to a sufficiently
+large bounded interval. Restrict to samples containing
+the whole cube, whose probability tends to one in the second
+limit. Since the gain in \eqref{eq:jump} diverges like
+$M^{1/10}$ at fixed $p$, all margins then diverge at least
+as $M^{1/20}$ with probability tending to one, and the
+persistence proof applies. Taking $n\to\infty$ replaces the
+finite empirical averages by the uniform averages since the
+limiting population scores also have no ties.
+
+We prove a lower bound on $G_0$ evaluated at a particular
+adaptive sign vector. Set
+\[
+        L_i=\E_X m_i(X)D_i(X),\qquad v_i=-\sgn L_i .
+\]
+Conditional on the lower arrays, $L_i$ is centered Gaussian
+with standard deviation between $c\overline m_i$ and
+$C\overline m_i$ by the covariance bounds above. We have
+\begin{equation}\label{eq:adapt}
+       \E[G_0(v)\mid Z]\le-c\sqrt p .
+\end{equation}
+To see it, replace $v_i$ by $-\tanh(L_i/\epsilon)$ and denote
+the resulting vector by $v_\epsilon$. For each fixed $u$,
+regress $G_0(u)$ on the Gaussian vector $L$, using its
+linear span even if the covariance is singular. The
+conditional mean is a smooth linear combination of independent
+standard coordinates spanning $L$. Gaussian integration
+by parts on those coordinates gives
+\[
+ \E[G_0(v_\epsilon)\mid Z]=
+ -\sum_i\E\left[\epsilon^{-1}\phi'(L_i/\epsilon)
+      \left.\cov(\partial_i G_0(u),L_i\mid Z)\right|_{u=v_\epsilon}
+                                                     \ \middle|\ Z\right].
+\]
+The covariance is at least $c\overline m_i/\sqrt p$.
+The expectation of the derivative factor tends to twice
+the density of $L_i$ at zero. Taking $\epsilon$ down to zero
+gives \eqref{eq:adapt}. The needed smooth version and
+integrable uniform bounds follow from the Gaussian net
+argument of Section~\ref{sec:trajectory} using the exact
+Gaussian moments in $Q$. In particular the second moments
+of the supremum and the Lipschitz constant in normalized
+coordinates are at most $Cp$. Consequently there are
+absolute $c_1,c_2>0$ such that
+$\Pp(G_0(v)<-c_1\sqrt p)\ge c_2$, by Cauchy--Schwarz.
+This event is independent of $b^0$.
+
+Now condition on $b^0\in[K,2K]$ for a sufficiently large
+constant $K$. Uniformly in this interval,
+\[
+ \E\,\E_x |P_i(x)/b^0 + A(0)L_i|^2
+                               \le C(K^{-2}+d^{-1}).
+\]
+Indeed the term with $Y-G_0(h^0)$ uses bounded joint
+Gaussian fourth moments, and the remaining term uses the
+RMS bound for $A(t)-A(0)$. The probability that
+$|L_i|\le\epsilon$ is $O(\epsilon)$ since
+$\E(\overline m_i^{-1})$ is bounded by Jensen.
+Thus $\E\,\E_x |s(x)-v|^2/p$ can be made arbitrarily
+small uniformly in $p$ for large $K,d$. By Markov and
+the Lipschitz estimate, with conditional probability at
+least $c_2/2$ the RMS of $G_0(s(x))$ is at least
+$c_1\sqrt p/2$. On the same event, reducing this probability
+to $c_2/4$ if needed, $\|G_0(h^0)\|_2$ is bounded by a fixed
+constant independent of $K$ by its second moment. Choose
+$K$ larger than this constant plus three. The initial
+error exceeds one, and the extra terms of \eqref{eq:initial}
+are bounded by $O(K)$, so $\|Y-u_1\|_2\ge c_1\sqrt p/3$
+for sufficiently large $p$.
+
+Finally $I-\beta\Gamma$ has minimum eigenvalue at least
+$1-\beta$. Take $p$ so large that
+$(1-\beta)^T c_1\sqrt p/3>2$. This gives strict failure
+throughout the finite limiting window with probability
+bounded below independently of $d$, including the positive
+probability of the bias interval. The consecutive limits
+give finite sizes with the same strict conclusion and at
+least half this probability, choosing $n$ and then $M$
+as large as needed. This proves the proposition.
+\end{proof}
+
+This is a limitation of a guarantee uniform over arbitrarily
+large widths. The construction takes $p$ at least exponential
+in the deadline. It leaves open the necessary update count
+when $p$ grows as a larger fixed power of $d$.

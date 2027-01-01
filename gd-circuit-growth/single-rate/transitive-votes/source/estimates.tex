@@ -1,0 +1,152 @@
+\section{Concentration and shifted masks}\label{sec:est}
+
+It remains to prove~\eqref{eq:ridge}. The case $k=1$
+follows directly from~\cite{votes}, so take $k\ge2$.
+Use $\lambda=R^{-2}$, $\alpha=1/(RL)$ and
+$\phi=\tanh$. We use $\|\cdot\|_{\rms}$ for sample or
+test RMS, $\|\cdot\|_n$ when only the sample is meant,
+and include the Euclidean or Frobenius norm inside moment
+norms of vectors or matrices. Parameter distances for
+the triple $\Theta=(a,V,W)$ use the square root of the
+sum of squared block norms. Define
+\begin{align*}
+ U&=\phi(B_0 X)/\sqrt m,\qquad U_2=\phi(\sqrt m W U)/\sqrt m,
+       \qquad U_3=\phi(\sqrt m V U_2)/\sqrt m,\\
+ G&=a^\top U_3,\qquad
+        \size=1+\|a\|+\|V-V_0\|_{\fro}+\|W-W_0\|_{\fro}.
+\end{align*}
+Use $D_j=\diag\phi'(Z_j)$ for the derivative mask at
+the preactivation $Z_j$ of layer $j$ and superscript
+$0$ for initial features and masks. The unscaled score
+$G$ has derivative $J$ with
+\begin{equation}\label{eq:J}
+ J^*r=\E_n r\big(U_3,\ (D_3a)U_2^\top,\
+                                      (D_2 V^\top D_3 a)U^\top\big).
+\end{equation}
+Here $\E_n$ is the average over the reused sample.
+As shown in Section 2 of~\cite{votes}, while
+$\size\le d^2$ the motion of $B$ costs at most
+$d^{40}/\sqrt m$ on scores and updates through any fixed
+multiple of $R^3 L$. Thus the true score and increment
+in the triple are $\alpha G$ and $\alpha J^*(f-\alpha G)$
+up to those negligible errors.
+
+We write $R^{o(1)}$ in estimates for factors bounded by
+$R^\eta$ for every fixed $\eta>0$ at all sufficiently
+large dimensions. All implicit constants below may depend
+on the fixed $b$ of~\eqref{eq:T}. We use the following
+high probability events in sample and population.
+Take
+\[
+                 v=\E_X Z U/\|\E_X Z U\|,\qquad u=v^\top U .
+\]
+Then for any test matrix $N$ of Frobenius norm one,
+\begin{align}
+ \|V_0\|_{\op}+\|W_0\|_{\op}+\|a_0\|&\le C,\quad
+       u(x)=\lambda Z(x)+O(\lambda^3 |Z(x)|+d^{-90}), \nonumber\\
+ \|N U\|_{\rms}&\le(1+o(1))\lambda,\quad
+ \|N U_j^0\|_4\le C\lambda,\quad
+ \|N U_j\|_4\le C\lambda\size^{j-1}\quad(1\le j\le3),\nonumber\\
+       \|J\|_{\op}&\le C\lambda\size^2,\qquad
+          \E_n f U=\lambda q v+O(\lambda^3).           \label{eq:base}
+\end{align}
+Here $U_1=U$ and fourth moments are taken in either
+measure. These are the initial and current feature
+estimates of~\cite{votes}. The last assertion uses
+transitivity, since $\E f X$ is proportional to the
+direction of $Z$, and the first feature kernel has
+eigenvalues $O(\lambda^6)$ above degree one.
+More generally with probability tending to one
+\begin{equation}\label{eq:proj}
+       \E_n h U=\lambda v\,\E_X h Z+O(\lambda^3)
+\end{equation}
+uniformly for $|h|\le1$ that are functions of $(f,Z)$.
+The same holds in population. Indeed all such functions
+are invariant under the group and have their bit
+projection along $Z$. Since there are at most $2(d+1)$
+possible pairs, the sample error follows by summing
+the Hilbert-space errors for their indicators.
+Each has expected norm at most $1/\sqrt n$.
+Likewise we use $\E_n |Z|=\rho+o(1)$ and bounded sample
+moments of all fixed orders needed below, by the
+subgaussian moments of the vote.
+
+\paragraph{Centered masks.}
+For diffuse unit vectors $c$ with $m\sum_j c_j^4\le C$
+and unit test vectors $g$, we use
+\begin{align}
+ \|g^\top(D_j^0-\mu_j I)c\|_{\rms}
+       &\le C R^{-1/4}\quad(j=2,3),\nonumber\\
+ \|c^\top(D_2^0-\mu_2 I)N U\|_{\rms}
+       &\le C\lambda R^{-1/4}.                         \label{eq:center}
+\end{align}
+These are quantitative versions of the centered-mask
+estimates in~\cite{votes}. Truncate $\sqrt m |c_i|$
+at $R^{1/4}$, at a vector norm cost $O(R^{-1/4})$
+to which~\eqref{eq:base} applies. The centered mask
+vector divided by $\sqrt m$ and its tensor product
+with $U$ have kernels bounded by
+$C|X^\top X'/d|^2+d^{-80}$ and
+$C|X^\top X'/d|^3+d^{-80}$ respectively, by evenness,
+Gaussian row concentration and the odd first feature
+kernel. Taking square roots of kernel Hilbert--Schmidt
+bounds gives respective RMS projection norms
+$O(\lambda)$ and $O(\lambda^{3/2})$ before multiplying
+by the cutoff. This proof allows arbitrary dependence
+of the test vectors on the random data.
+
+\paragraph{A kernel estimate for row-dependent shifts.}
+Put
+\[
+ \psi(t)=\E_G\phi(\sqrt{v_2}G+t),\qquad
+                       \Psi(t)=\psi(\mu_2 t).
+\]
+In scalar Gaussian expectations $G$ denotes a standard
+normal. For $\Phi=\phi,\phi'$ and row shifts $t_i$
+in $[-R^{1/10},R^{1/10}]$, let
+\[
+ H_i(X)=\Phi(Z_{3i}^0(X)+t_i Z(X))-
+              \E_G\Phi(\sqrt{v_2}G+t_i Z(X)).
+\]
+Then with high probability
+\begin{equation}\label{eq:shiftkernel}
+      \sup_{\|g\|\le1}\|g^\top H/\sqrt m\|_{\rms}
+                                             \le C R^{-1/4}
+\end{equation}
+uniformly over the shifts. For a fixed common shift
+the centered kernel is bounded by $C|X^\top X'/d|+d^{-80}$,
+by Gaussian interpolation and row concentration as
+in Section 6 of~\cite{votes}. Its RMS projection norm
+is $O(\sqrt\lambda)=O(1/R)$. Take a grid of spacing
+$R^{-1/3}$, which still has polynomial cardinality.
+Group the rows by rounded shift and use Cauchy--Schwarz
+on the groups at a cost at most the square root of the
+cardinality. The rounding error costs $C R^{-1/3}$
+by bounded RMS of $Z$. This proves~\eqref{eq:shiftkernel}.
+The same operator estimate bounds the Euclidean norm
+of $\E_n r H/\sqrt m$ by $C R^{-1/4}\|r\|_n$.
+
+\paragraph{A sharper estimate on individual rows.}
+With high probability, outside a fraction $d^{-60}$
+of rows, for every $|t|\le d$,
+\begin{equation}\label{eq:oned}
+    \left|\E_n f Z\phi'(Z_{3i}^0+t Z)\right|
+                                  \le \mu_3 q+o(1).
+\end{equation}
+To verify this, condition on the sample and on the first
+two layers. As a function of the standard Gaussian row
+$\sqrt m(V_0)_{i,:}$ the displayed average is Lipschitz
+with constant $C\lambda$ by testing a direction in
+\eqref{eq:base} on $U_2^0$ and using bounded sample RMS
+of $Z$. Its conditional mean differs negligibly from
+$\E_n f Z\psi'(t Z)$ by the uniform initial kernel
+bound for $\|U_2^0\|^2$. Sample replacement costs $o(1)$
+uniformly in $t$ by the indicator argument after
+\eqref{eq:proj}. In population the average belongs
+to $[0,\mu_3 q]$ since $m(Z)Z\ge0$ and $\psi'$ is even
+decreasing in absolute argument with maximum $\mu_3$.
+Gaussian concentration at accuracy $R^{-1}$ on a
+polynomial mesh of spacing $R^{-1}$ and bounded derivative
+in $t$ give failure probability smaller than every
+inverse polynomial per row. Markov gives the claimed
+fraction even for arbitrarily large width.

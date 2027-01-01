@@ -1,0 +1,217 @@
+\begin{abstract}
+We characterize learning at the first nonlinear transition
+of a fully connected network on independent fair bits.
+The targets are Boolean functions that are monotone after
+unknown sign flips and have small individual influences.
+Gradient descent achieves vanishing test mean squared
+error exactly for targets that agree with a regular
+halfspace outside a set of vanishing probability.
+The deadline allows different targets different times
+to amplify their bit correlations and includes a growing
+interval of training after amplification. The network
+has three equally wide hidden tanh layers, independent
+Gaussian fan-in weights and a small multiplier on the
+output. All weights train at the same learning rate.
+The main step is a uniform approximation to the trajectory
+by functions of a single moving linear projection. Both
+the projection and the function of it can change during
+training. We prove that approximating a monotone rule this
+way forces it to be close to a threshold. For arbitrary
+Boolean targets with vanishing bit correlations we give
+a related characterization requiring a bounded multiple of the minimum necessary
+readout norm. For arbitrary rules with polynomially small
+individual influences, we also prove a separation between
+exponential and at most inverse logarithmic improvement
+in the time available to fit the labels after amplification.
+\end{abstract}
+
+\section{Learning a monotone rule}
+
+Suppose a rule on independent fair bits combines many weak
+votes, each with little chance of changing the outcome.
+The rule could threshold a weighted sum. It could also
+use a deeper circuit, for instance by first taking votes
+within groups of different sizes, then combining the
+group decisions. Which rules will a dense network learn
+when it first starts to fit the labels?
+
+An analysis of the fastest possible learning
+time~\cite{votes} distinguishes regular halfspaces from
+other rules at a common deadline. However, a rule with
+weaker initial correlations might simply be slower
+to start. Here we allow enough time for the weaker
+correlations to grow, down to a fixed cutoff. We prove
+a necessary and sufficient condition at the resulting
+deadline, including rules with no known permutation
+symmetries.
+
+\subsection{Model}
+
+Let $X$ be uniform on $\{-1,1\}^d$, and let
+$f=f_d:\{-1,1\}^d\to\{-1,1\}$ be nondecreasing in each
+coordinate after arbitrary fixed sign changes, unknown
+to the learner. Write
+\[
+    c=\E f(X)X,\qquad q=\|c\|,\qquad
+             \delta=\|c\|_\infty .
+\]
+The absolute value of each correlation is the probability
+that flipping that bit changes the outcome, by conditioning
+on the remaining coordinates. Thus $\delta$ is the maximum
+individual influence. The target need not be balanced.
+
+Let $\phi=\tanh$ and for $G$ standard normal set
+\[
+ v_0=1,\quad v_j=\E\phi(\sqrt{v_{j-1}}G)^2,\quad
+ \mu_j=1-v_j,\quad \Lambda=\mu_2\mu_3,\qquad
+               R=d^{1/4}/\sqrt{\mu_1}.
+\]
+Choose $L=L_d\to\infty$ with $L\le \log\log(d+20)$.
+The network has three hidden layers of the same width
+$m$ and score
+\begin{equation}\label{eq:model}
+  F(x)=\frac1{RL\sqrt m}\,
+           a^\top\phi(V\phi(W\phi(Bx))).
+\end{equation}
+Initialize all entries independently with centered
+Gaussians, of variance $1/d$ in $B$ and $1/m$ in
+$W,V,a$. Take $n$ independent examples $(X,f(X))$
+and use the sample average of $(F-f)^2/2$ as the loss.
+Every step updates all four arrays simultaneously by
+gradient descent of step size one on this same sample.
+The multiplier on the score is fixed.
+
+Write $F_t$ for the predictor after $t$ updates,
+$\|\cdot\|_2$ for the RMS norm on an independent test
+input given the run, and $M_t=\|F_t-f\|_2^2$.
+Take $m,n\ge d^{400}$ independently with no upper bound.
+The power is a conservative sufficient threshold.
+
+\subsection{The deadline and the characterization}
+
+Fix a constant $b>2$ and put
+\begin{equation}\label{eq:time}
+    t_c=\frac{z_\infty}{\Lambda q}R^3 L,\qquad
+    T=\left\lfloor t_c+R^2 L^b\right\rfloor,\qquad
+    T_*=\min\left\{T,\left\lfloor
+         \frac{z_\infty R^3 L}{0.64\Lambda}\right\rfloor\right\}.
+\end{equation}
+Division by zero here means infinity.
+The constant $z_\infty\approx1.168$ is defined by
+a matrix equation in Section~\ref{sec:comparison}.
+The initial growth period has duration $t_c$.
+The additional window $R^2 L^b$ is longer than the
+$R^2 L^2$ scale needed to fit a regular halfspace
+after that period~\cite{votes}. The cap keeps the
+total time polynomial even for extremely small $q$.
+
+A regular halfspace is a sequence of rules
+$\sign(e_d^\top X)$ with $\|e_d\|=1$ and
+$\|e_d\|_\infty\to0$. Either sign can be used at zero.
+All limits below are as $d\to\infty$.
+
+\begin{theorem}\label{thm:main}
+Suppose
+\begin{equation}\label{eq:diff}
+                      \delta L^{100 b}\longrightarrow0 .
+\end{equation}
+The following are equivalent:
+\begin{enumerate}
+ \item $M_{T_*}\to0$ in probability.
+ \item $\min_{0\le t\le T_*}M_t\to0$ in probability.
+ \item $q^2\to2/\pi$.
+ \item $f$ disagrees with some regular halfspace on
+       probability tending to zero.
+\end{enumerate}
+If $q\ge0.63$, all conclusions hold also at the uncapped
+deadline $T$. One may use $\|\E_n f X\|$ for $q$ in
+the deadline formulas, where $\E_n$ is the sample mean.
+In the uncapped formula set the estimate to $0.62$ if
+it is smaller, to keep the deadline finite on every
+sample.
+\end{theorem}
+
+With $L=\log\log(d+20)$, condition~\eqref{eq:diff} covers
+all sequences with maximum influence at most $d^{-\eta}$
+for any fixed $\eta>0$. For every sequence with
+$\delta\to0$, it holds with a sufficiently slowly growing
+$L$. One can use the smaller of $\log\log(d+20)$ and
+$\delta^{-1/(200b)}$, for example. A known upper bound
+on the maximum influence suffices in this choice.
+
+Our result concerns the specified polynomial deadlines.
+It leaves open whether a longer run can discover
+additional structure. We also distinguish MSE on the
+values $-1,+1$ from classification by the signs of scores
+that may be arbitrarily small.
+
+\paragraph{Method.}
+We prove the following approximation by a ridge function,
+meaning a function of one linear projection.
+
+\begin{theorem}\label{thm:ridge}
+If $q\ge0.63$ and $\delta\to0$, then
+\begin{equation}\label{eq:ridge}
+  \max_{0\le t\le T}
+    \inf_{\|\theta\|=1,\ \operatorname{Lip}(h)\le L^{2b+2}}
+          \|F_t-h(\theta^\top X)\|_2\longrightarrow0
+                      \quad\text{in probability}.
+\end{equation}
+Here $h:\R\to\R$ can depend on the run and time, as
+can the direction $\theta$. For the ridge conclusion
+alone the assumption $\delta\to0$ may be dropped if
+$q\ge0.65$.
+\end{theorem}
+
+In the case of monotone odd rules with transitive symmetry,
+\cite{sym} proves the stronger property that the projection
+can be taken to be the total signed vote count. The
+direction here can rotate substantially, as happens
+for some thresholds with individual voters of large
+influence~\cite{rotate}. We first prove that even a moving
+direction gives the obstruction in Theorem~\ref{thm:main}.
+Sections~\ref{sec:moving}--\ref{sec:match} establish
+\eqref{eq:ridge}. Section~\ref{sec:any} proves a ridge
+approximation without monotonicity, with a slightly
+larger cutoff on $q$. It gives three extensions of the
+characterization:
+\begin{itemize}
+ \item Arbitrary changes to a vanishing fraction of
+the labels of a rule satisfying~\eqref{eq:diff} are
+allowed at the capped deadline.
+ \item For arbitrary targets with vanishing maximum
+absolute bit correlation, learning by that deadline
+with a readout norm within any fixed factor of its
+minimum necessary scale is again equivalent to agreement with
+a regular halfspace outside vanishing probability.
+ \item If only the individual influences are polynomially
+small, we can distinguish regular halfspaces from other
+rules by the speed of improvement, with unrestricted
+readout norm. Theorem~\ref{thm:rate} gives a lower bound
+of order $1/\log(2+u)$ on test MSE for targets whose $q$
+stays below $\sqrt{2/\pi}$ by a constant. Here $u$ measures
+the time after amplification in units of $R^2 L^2$,
+up to the same capped deadline. For $q^2\to2/\pi$ the
+best MSE instead tends to $e^{-2u}$ at every fixed $u\ge1$.
+\end{itemize}
+
+\input{shift}
+\input{moving}
+\input{operator}
+\input{comparison}
+\input{growth}
+\input{match}
+\input{arbitrary}
+
+\begin{thebibliography}{9}
+\bibitem{votes}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How three tanh layers learn a vote}. Companion manuscript.
+\bibitem{sym}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which transitive votes can a deep tanh network learn
+on its first time scale?} Companion manuscript.
+\bibitem{rotate}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How a deep tanh network changes its voting weights}. Companion manuscript.
+\end{thebibliography}

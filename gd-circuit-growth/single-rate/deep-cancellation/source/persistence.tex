@@ -1,0 +1,224 @@
+\section{Persistence despite the smaller update}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The first-layer persistence estimate of~\cite{directions}
+uses no label-mass hypothesis. It gives some $c_0>0$ such
+that with probability tending to one, uniformly through
+$1\le t\le T$,
+\[
+   \nr{h_1^t(x)-s_{R(x)}}=O(d^{-c_0})
+\]
+outside sets of empirical and test measure at most
+$\exp(-d^{c_0})$, decreasing $c_0$ if necessary.
+This estimate needs only the nonvanishing first projection,
+the initial covariance lower bound, and polynomial operator
+bounds through the deadline. All upper parameter and incoming
+RMS bounds used there hold by \eqref{eq:gd}, inducting in
+descending order using $\nr{A^t}\le\nr{A^0}+t\eta$.
+
+We apply the finite code and adaptive comparison of~\cite{deep}
+with actual multiplier $D$ but Gaussian test and margin scale
+$M=D\sigma$. We specify the changes and verify the margin
+check. Take $\rho>0$ so small that $100\rho$ is below
+$1,\delta,c_0,a_*$ and the power savings for the bottom
+overlaps in Lemma~\ref{lem:transfer} and the inactive
+derivatives in Lemma~\ref{lem:law} and
+Lemma~\ref{lem:rare}. Take $\nu=\rho$ in the relative margins,
+reducing $\rho$ as necessary, and $0<\zeta<\rho$.
+Use the thresholds $t_l=(\log d)^{-N_l}$ at $2\le l\le H$
+where $N_l=4^{H-l+2}$.
+
+\paragraph{Rank approximation and code.}
+Round $C_0$, the time-two first weights, biases and readout
+and the vectors defining \eqref{eq:J} at $G$ in Euclidean
+norm divided by $\sqrt m$, in balls of radius $\exp(d^{5\rho})$
+at mesh $\exp(-d^{5\rho})$ after clipping. Reconstruct
+$\widehat J_l$ from the rounded factors. The normalized norms
+of all these arrays have every fixed moment bounded by
+polynomials. For the derivative arrays use their fixed-depth
+smooth formulas and operator moments, with
+$\|U_v^\dagger\|_2/\sqrt m\le1/\sigma$. Thus normalized
+rounding errors are exponentially small in $d^{5\rho}$
+in every fixed moment as in~\cite{deep}.
+
+At each upper layer initially mark as revealed the exceptions
+to \eqref{eq:anti} or \eqref{eq:antitop} and the corresponding
+mask and readout lower bounds with threshold $t_l$. Reveal
+also rows where the scaled row length of
+\begin{align*}
+ [\widehat J_l/\sqrt m,\widehat b_l^2]
+  -M\sum_{v\in\A}\Big(&
+        \partial q_l^\circ(v)[h_{l-1}^\circ(v)^\top/m,1]\\
+           &+ q_l^\circ(v)[\partial h_{l-1}^\circ(v)^\top/m,0]
+                                                        \Big)
+\end{align*}
+exceeds $M d^{-10\rho}$. The scaled length uses Euclidean
+norm after multiplying matrix entries by $\sqrt m$.
+This last fraction is power-small by \eqref{eq:bias},
+the initial bias moments and Markov. Here the derivative
+terms omitted on inactive directions have power-small
+normalized norms by Lemmas~\ref{lem:rare} and~\ref{lem:law}
+and the quantitative recursion. At layer two reveal also
+rows where any $|g_2^\circ(v)|$, $|\partial g_2^\circ(v)|$
+or $|g_2^\circ(v)\partial z_2^\circ(v)|$ exceeds $d^\rho$,
+another power-small fraction. Include the revelation sets and
+all prescribed signs $S_l^\circ(u)$ in the finite code.
+The cost in nats is $O(m d^{1+5\rho})$ by volume comparison.
+
+Let $\Xi$ be fresh standard Gaussian matrices, put
+$s=\exp(-d^{4\rho})$ and
+\[
+         Y=e^{-s}(G+u(G,C_0))+\sqrt{1-e^{-2s}}\,\Xi .
+\]
+The relative entropy of $Y$, code and side information from
+the law keeping code and side information jointly fixed in
+distribution and substituting independent standard Gaussians
+for $Y$ is bounded by $m M^2 d^{-20\rho}$. Indeed use the
+entropy lemma of~\cite{deep}, predicting the shift at
+$G+tG''$ with $\widehat C_0$ in place of $C_0$ for
+$\sqrt{s}\le t\le1$. We specify an extra clipping convention
+in this predictor to handle products of unbounded fields in
+the directional derivative.
+
+Put $R_*=\exp(d^{(9/2)\rho})$. At coordinatewise products in
+the predictor clip each scalar input to $[-R_*,R_*]$.
+This applies also to products inside inner products and
+the factors forming rank-one matrix increments. Use the
+formulas for these increments as sums of outer products
+and apply them to vectors via scalar inner products.
+Do not clip the independent Gaussian matrix entries.
+The exact-state programs at $G+tG''$ before this clipping
+have normalized row moments of every fixed order bounded
+by polynomials in expectation, uniformly given the sample
+and $t$. Indeed use the quantitative Gaussian recursion
+for the corresponding even powers. The scalar moment bounds
+needed here are only polynomial and follow by fixed depth
+from polynomial sums of coefficients and the sums of formal
+partial derivative norms at each call as in~\cite{deep}.
+All matrix operator norms used directly in the programs
+also have polynomial bounds in every fixed moment.
+
+We detail the resulting predictor accuracy. For exact inputs
+to any product, the error of clipping in row RMS, in any
+fixed moment, is $O(R_*^{-p})$ for any fixed requested $p$,
+by Markov and the higher row moments, allowing polynomial
+factors. For instance the clipped portion of a scalar field
+$X$ is bounded by $R_*^{-q}|X|^{q+1}$ for any $q>0$.
+Use H\"older for products of these errors with exact fields.
+The same estimates hold for scalar broadcast values and
+normalized outer products by Cauchy--Schwarz. On approximate
+inputs a clipped product is Lipschitz in row RMS with constant
+at most $2R_*$ for two factors, and the same bound holds for
+the corresponding scalar inner product or normalized
+Frobenius norm of a rank-one term. Matrix actions use their
+operator norms and linear combinations use the absolute
+coefficient sums. Thus at fixed depth each local error is
+multiplied by at most a fixed power of $R_*$ times factors
+with polynomial moments. Averages over examples preserve
+the moment bounds by Minkowski. Taking the requested $p$
+larger than this fixed power, using the rounding errors at
+scale $\exp(-c d^{5\rho})$ and H\"older at higher fixed
+moments, the additional squared shift prediction error
+divided by $m$ is $O(R_*^{-1})$ in expectation.
+This is negligible relative to $s$.
+
+By this rounding bound and Proposition~\ref{prop:shift},
+the prediction cost divided by $t^2$ is $O(mM^2d^{-a_*})$.
+The entropy lemma gives
+\[
+ O\big(mM^2d^{-a_*}(1+d^{4\rho})+m d^{1+9\rho}\big)
+                                      \le m M^2 d^{-20\rho},
+\]
+since $M^2=d^{j+\delta}$ and $j\ge1$.
+
+\paragraph{Comparison with fresh rows.}
+Start the adaptive comparison of~\cite{deep} at time two with
+rounded nonmatrix arrays and first weights, and raw upper
+matrices $\lambda_lY_l+\widehat J_l$. The initial distance
+in operator norm on $V_l$ and normalized Euclidean norm on
+other blocks is at most $\exp(-d^{4\rho}/4)$ with probability
+tending to one by the rounding estimates and Gaussian operator
+bounds. The comparison uses prescribed signs and zero masks
+on unrevealed upper rows. Reveal a row permanently if the
+absolute contribution of $\lambda_lY_l/\sqrt m$ on the current
+comparison lower features exceeds $M d^{-4\rho}$ anywhere
+on the cube. As in~\cite{deep} allow scaled corrections from
+multisets of $\lceil m d^{-10}\rceil$ signed individual
+preactivation gradients, including zero, after each update.
+Reveal a named unrevealed row at that point.
+
+For a fixed schedule of first revelations and correction
+indices the lower features are determined before a scheduled
+test, so the independent Gaussian comparison law bounds
+its conditional probability by
+\[
+        2^{d+1}\exp(-M^2d^{-8\rho}/(2\lambda_l^2))
+                            \le \exp(-cM^2 d^{-8\rho}).
+\]
+The last inequality uses $j\ge1$ and $\delta>100\rho$.
+The same count of schedules and multisets as in~\cite{deep}
+costs $O(Tm d^{-9}+mH\log(2T+4))$ in logarithm.
+The probability of more than $m d^{-\rho}$ new test
+revelations in any permitted comparison is thus at most
+$\exp(-c'mM^2d^{-9\rho})$ under that law. Entropy transfer
+gives probability $o(1)$ under the true law. Corrections
+can force at most $T\lceil m d^{-10}\rceil$ further revelations.
+
+\paragraph{The new margin check.}
+At layer two the lower comparison features are within power
+accuracy of $s_u$ on good inputs, $u=R(x)$, whenever the
+state distance is exponentially small. Hence the two
+overlaps against $h_1^\circ(v)$ and $\partial h_1^\circ(v)$
+in the leading rank term differ from $C_2(v,u)-1$ and
+$E_2(v,u)=0$ by at most $d^{-20\rho}$ for large $d$, by
+Lemma~\ref{lem:transfer} and the bounded bottom derivative
+RMS. The extra row truncations there make the error after
+multiplication by the corresponding reverse fields smaller
+than $d^{-10\rho}$ in units of $M$. This verifies the margin
+by \eqref{eq:anti}, including when $C_2(-u,u)=0$.
+
+For $l\ge3$ the lower comparison features agree with
+$S_{l-1}^\circ(u)$ outside a fraction $O(t_{l-1})$ of
+revealed interior rows. The overlap differences for
+$C_l(v,u)-1,E_l(v,u)$ are now $o(t_l)$, using
+Lemma~\ref{lem:transfer} with $N>N_2$ and Cauchy--Schwarz
+with the bounded RMS norms of both lower columns.
+Indeed $\sqrt{t_{l-1}}=t_l^2$. All $C_l$ are bounded below
+by positive constants. Therefore the change from $B_l^\circ$
+in the leading preactivation divided by $M$ is bounded by
+$o(t_l)R_l^\circ$ times the parenthesis in \eqref{eq:anti},
+or at the top by $o(t_H)R_H^\circ |a^0|$ times the parenthesis
+in \eqref{eq:antitop}. This follows from the derivative formula
+for $\partial q_l^\circ$ and $|\tanh|\le1$.
+On every unrevealed row the remaining margin after the rank
+and test allowances is at least $M d^{-3\rho}$ with the
+prescribed sign, since $R_l^\circ\ge d^{-\rho}$ and
+$|a^0|\ge d^{-\rho}$ at the top. Tanh and its derivative
+are exponentially close there to the prescribed sign and zero.
+
+\paragraph{Conclusion of the coupling.}
+This is the inactive-row hypothesis of the one-step coupling
+in~\cite{deep}. Its remaining inputs are exponentially small
+initial distance and bottom exceptions, polynomial bounds
+on the true trajectory and reverse RMS, and the uniform count
+of revelations just proved. Specifically it keeps the distance
+at most $\exp(-d^{3\rho})d^{(3K+10)(t-2)}$ for a fixed large
+$K$ through $T$, using the allowed gradient corrections.
+That argument uses the actual polynomial multiplier $D$ in
+\eqref{eq:gd} only for polynomial norm bounds. The smaller
+$M$ was needed for the test and margin. The prescribed signs
+may depend on $R(x)$ throughout. Thus true and comparison
+features differ negligibly in joint test and row RMS, since
+$T\log d=o(d^{3\rho})$.
+
+Only an $O(\sqrt{t_H})$ fraction of top rows are revealed.
+The actual top features are within $O(t_H^{1/4})$ of
+$S_H^\circ(R(X))$ in joint RMS throughout steps two to $T$.
+Since $\nr{A^t}\le\nr{A^0}+t\eta=O(1+(\log d)^{1/4})$,
+test scores are within $o(1)$ in RMS of functions of the
+direction. At times zero and one the scores are uniformly
+$O(1/L)$ by the small first readout change. Under
+\eqref{eq:cancel} every function of the direction is orthogonal
+to $f$. The test loss is therefore at least $1-o(1)$ throughout,
+and the initial loss gives the matching upper bound.
+\end{proof}

@@ -1,0 +1,192 @@
+\section{Bounds on the second gradient}\label{sec:response}
+
+To prove Proposition~\ref{prop:shift}, compare two scalar runs
+on a given input $x$. The actual run uses the frozen lower feature
+$h_1^1(x)$ and frozen biases and readout $b_l^1,a^1$, with the
+effective matrices
+\[
+           V_l(t)+P_l(G+tR)/\sqrt m .
+\]
+The reference run uses $s(R(x))$, initial biases and readout,
+and only $V_l(t)$. In either case we compute unperturbed fields
+and divided differences. We suppress the input $x$ in discussing
+these runs. All old fields on the full cube have been computed
+first.
+
+\begin{lemma}\label{lem:newmom}
+Every new forward and reverse field in both runs, including its
+divided difference, has uniformly bounded $L^p$ norm for every
+fixed $p$. These bounds hold uniformly in $x$ and $0<t\le1$.
+\end{lemma}
+
+\begin{proof}
+Here are details about the feedback coefficients, since a direct
+differentiation through the first update could lose a power of
+$d$. First, all new fields have bounded $L^2$ norms in the
+forward recursion. Use bounded activations, the operator bound
+following \eqref{eq:rec}, the Hilbert--Schmidt bounds for first
+increment operators and the divided product rule. The frozen
+first features are bounded with zero divided difference. The
+same reasoning applies to the Gaussian and matrix parts of each
+reverse step once the preceding reverse queries and their divided
+differences have bounded second norm.
+
+A response of a new forward call in layer $l$ is its Gaussian
+part plus a linear combination of old $q_l^0(X)$ and
+$\dot q_l^0(X)$, written as a uniform input average.
+The coefficients in this average are bounded by powers of $d$.
+We verify this claim by induction. For calls in layer two, the
+new inputs are functions of the first gradient or \eqref{eq:smooth}.
+Differentiating in any single old reverse call coordinate for
+input $y$ gives a factor $2^{-d}$ times a polynomial in $d$
+in every fixed moment. Indeed both formulas use a population
+average over those queries and $|x^\top y|\le d$.
+For a higher layer the earlier new preactivation is a sum of
+Gaussian call coordinates, biases and averages of old reverse
+queries with deterministic coefficients bounded by polynomials,
+by induction and the explicit increment formula. The time-one
+bias itself has this form with its initial bias added. At its
+own layer an old $q^0$ depends only on the initial forward and
+reverse variables there, at that input. Thus a derivative with
+respect to a single old reverse call variable at $y$ again carries
+the factor $2^{-d}$ and otherwise has polynomial moments.
+Applying tanh or the divided formula preserves this property.
+These are partial derivatives in \eqref{eq:rec}, so there is
+no differentiation of the deterministic inner products or
+response coefficients. Taking expectations proves the required
+coefficient bound for the next forward call. Multiple calls in
+the divided formula at one input contribute only a fixed number
+of terms.
+
+Each old-query combination just obtained has bounded second
+norm, since it is the difference of the response and its Gaussian
+part. Lemma~\ref{lem:old} therefore gives all its fixed moments
+uniformly. The explicit first increments applied to a new query
+have the same property. Indeed these are averages of old reverse
+fields with polynomial coefficients from inner products, with
+bounded second norms by the Hilbert--Schmidt estimate. The
+product rule gives the same statement for divided differences.
+This proves the forward moment induction.
+
+For the new reverse actions the corresponding feedback consists
+of old forward queries and new forward queries, all at the layer
+below the action. Consider one input and one run at a time, so the
+new queries are just the unperturbed and divided features there
+and their bounded linear combinations. The two runs share the
+same Gaussian matrices. Computing them in parallel gives the same
+formulas because neither run differentiates in the new Gaussian
+variables of the other. The old part is a population average with
+polynomial coefficients. The new part has coefficients bounded
+by constants. We justify these claims together by descending
+induction.
+
+At the top, the reference incoming field is the readout and
+the actual incoming field has its first correction, a polynomially
+weighted average of old forward top activations with bounded
+moments. For the induction step, at a given layer $l$ the
+incoming field $g_l$ and its divided difference consist of
+Gaussian parts, old forward averages with polynomial coefficients
+and a bounded linear combination of the new activations and
+their divided differences. The explicit first increment acting
+in reverse also gives an old forward average of this kind.
+Assume the incoming fields have bounded moments, as holds at
+the top. Multiply by the mask to form $q_l$, using the divided
+formula for its change. These fields have bounded moments.
+Differentiating them in a new forward call coordinate of
+layer $l$ gives bounded fixed moments. Indeed the preactivation
+is linear with bounded coefficients in these new coordinates.
+Derivatives of the divided activation or mask cost at most a
+constant times one plus the divided preactivation magnitude.
+In the incoming field only the new feature combination depends
+on these coordinates, with bounded coefficients. For a single
+old forward call coordinate at input $y$, the derivative instead
+has polynomial moments times $2^{-d}$, by the same old average
+argument as for the forward recursion. In particular, the old
+reverse terms of a new preactivation depend on their own old
+forward coordinate through a smooth derivative mask at just
+that input. This proves the two coefficient claims by
+\eqref{eq:rec} for the reverse action to layer $l-1$.
+
+The new Gaussian parts of that action have bounded moments by
+the bounded second norms of its queries. The old forward average
+in its feedback has bounded second norm by subtracting the
+Gaussian part and the bounded new combination from the full
+response, using the operator bound. Thus Lemma~\ref{lem:old}
+gives bounded higher moments as well. Explicit first-increment
+terms have bounded second norms by the Hilbert--Schmidt estimate,
+and hence bounded moments by the same lemma. This proves the
+induction and the result.
+\end{proof}
+
+\begin{lemma}\label{lem:close}
+In joint RMS over scalar randomness and a uniform input, the
+two runs agree up to small errors for every forward and reverse
+field at layer $l\ge2$, including their divided differences.
+\end{lemma}
+
+\begin{proof}
+We first check the frozen first features. Put
+$G_A=d^{j/2}\E_X\chi_A(X)q_1^0(X)$.
+The first preactivation at $x$ has leading term
+$d^\delta\sum_A p(x)_A G_A$. Indeed the first weight change is
+$D\E_X f(X)q_1^0(X)X^\top$, and in each relevant column the
+degree-$j$ terms in $X_i f(X)$ give this expression.
+The remaining terms have degree at least $k$ and in irrelevant
+columns at least $k+1$. By \eqref{eq:diff} their joint RMS after
+evaluation at an independent input is $O(d^{-1/2+\delta})$.
+The initial preactivation has bounded second norm.
+
+Conditional on the initial bottom weights and bias in the scalar
+system, $G_A$ are jointly centered Gaussian, since
+$q_1^0(x)=\phi'(z_1^0(x))g_1^0(x)$ with the incoming $g_1^0$
+an independent Gaussian process. Its covariance is the product
+of initial derivative-mask kernels at layers two through $H$,
+with a positive coefficient at degree $j$ in the normalized
+overlap. Hence the conditional covariance of the vector $(G_A)$
+is bounded below by $c\ell^2 I$, where
+\[
+       \ell=\exp(-2|b_1^0|-2(1+\sqrt r)\|W^0\|_2).
+\]
+Here $W^0$ denotes one scalar row. To see the bound, the incoming
+kernel dominates $c d^{-j}$ times the degree-$j$ character
+projection. The matrix with entries
+$\E_X\chi_A(X)\chi_B(X)\phi'(z_1^0(X))$ dominates $\ell I$
+by conditioning on the relevant bits and using Jensen.
+All fixed inverse moments of $\ell$ are bounded. Thus the Gaussian
+small-interval bound shows that the magnitude of the combination
+on each ray exceeds $d^{-\delta/4}$ except with small probability.
+Since the nonzero lengths of $p$ have a fixed lower bound, Markov
+on the remaining preactivation terms and saturation give a small
+joint RMS difference of $h_1^1(x)$ and $s(R(x))$.
+
+At every later layer use the operator bounds and the small first
+increments including their divided differences. The initial and
+once-updated biases and readouts are close as proved in
+Section~\ref{sec:initial}. Addition and bounded linear actions
+propagate small RMS errors. Products and divided activations do
+also here. For instance a difference small in second norm with
+bounded eighth norm is small in fourth norm by interpolation.
+Apply H\"older to a product difference with the other factor
+bounded in fourth norm. All higher moments needed in these
+fixed-depth inductions are bounded by Lemma~\ref{lem:newmom}.
+The same argument under the integral in the divided formulas
+uses bounded derivatives. This proves the comparison first in
+forward and then in reverse order.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:shift}]
+After normalization by $\sqrt mD$, the second matrix increment
+is the average of $r_x q_l(x)\otimes h_{l-1}(x)$ in the scalar
+calculation, with the corresponding divided formula. Its difference
+from the reference average with $r_x$ replaced by $f(x)$ is small
+in Hilbert--Schmidt norm by Lemmas~\ref{lem:newmom}
+and~\ref{lem:close}. Indeed the prediction and its divided
+difference are $O(1/L)$ by the bounded moments, and
+Cauchy--Schwarz over inputs bounds the remaining differences of
+rank-one terms. The reference average groups exactly into the
+formula for $J_l$, since its initial features depend only on the
+ray. The first matrix increments have small norm at this scale
+as well. The finite-precision reduction transfers both normalized
+squared norm bounds to the stated expectations, yielding some
+uniform $a_*>0$ after absorbing constants.
+\end{proof}

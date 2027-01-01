@@ -1,0 +1,233 @@
+\section{Predictions between sample thresholds}\label{sec:loo}
+
+We prove~\eqref{eq:path}. For $n\ge d^{B'}$ it follows
+from the population comparison in Lemma~\ref{lem:network}.
+Suppose~\eqref{eq:window} holds. If $k=-1$ there are no
+low levels. In that case~\eqref{eq:norm} and
+Lemma~\ref{lem:gram} already give
+$\|V_t y\|_2\le C\sqrt{n\sup_j\lambda_j}\|y\|_n=\opp(1)$
+for any label of bounded second moment. Now let $k\ge0$.
+
+We will prove that for targets $y$ with uniformly bounded
+fourth moment,
+\begin{equation}\label{eq:allpath}
+   \E\left\|\max_{t\le T}
+        |y-V_t y-R_t y|\right\|_2^2=o(1).
+\end{equation}
+The absolute maximum is pointwise. We can allow random labels
+independent of the sample, with the fourth moment bound averaged
+over their randomness. The proof works by linearity on low
+levels and on the high part. Each of these parts still has
+bounded fourth moment by the cube inequality and subtraction.
+As in~\eqref{eq:loo}, use $N=n+1$ points and $B=I-\alpha G/n$,
+with $G$ the $N$-point Gram matrix. Then~\eqref{eq:allpath}
+is equivalent to the same conclusion for the RMS over omitted
+indices $i$ of $r_t^{(-i)}(i)-(R_t y)(X_i)$.
+
+\subsection{A low level}
+
+Take $y$ on level $j\le k$ and set $b=1-\alpha\lambda_j$.
+The claim for $r_t=B^t y$ first reduces to comparing it with
+$b^t y$. Let $\mathcal E$ be evaluation on the $N$ points,
+$A_* = n^{-1}\mathcal E^\top\mathcal E$ using the ordinary
+Euclidean transpose into $\HH$, and
+$u=(A_*-\lambda_j I)y$. Independence gives
+\[
+       \E\|u\|_\HH^2\le C n^{-1}\E\|y\|_2^2 .
+\]
+Indeed each $y(X_i)K_{X_i}$ has squared norm $K(1)y(X_i)^2$,
+and the bias from $N/n$ has norm $\lambda_j\|y\|_\HH/n$.
+The difference $e_t=r_t-b^t\mathcal E y$ is
+$-\alpha\sum_{s<t} b^{t-1-s}B^s\mathcal E u$.
+For any cutoff $D$ the sum of the RMS norms of its successive
+increments up through step $D$ is at most
+\[
+       2\alpha\sum_{s<D}\|B^s\mathcal E u\|_N
+                    \le C\sqrt D\,\|u\|_\HH,
+\]
+since a scalar impulse multiplied by $1,b,b^2,\ldots$ has
+total variation at most two including its onset. The last
+estimate uses the singular values as in Lemma~\ref{lem:upper}.
+For $s\ge D$ the increments of $r_s$ have RMS at most
+$C(s+1)^{-3/2}\|y\|_\HH$ by including the extra factor
+$\alpha G/n$ in the same spectral calculation. The remaining
+variation of $b^s\mathcal E y$ is $b^D\|y\|_N$.
+Choose $1/\lambda_j\ll D\ll n$. The expected squared RMS
+of $\max_{t\le T}|e_t|$ tends to zero, since pointwise
+variation bounds the maximum and
+$\|y\|_\HH=\lambda_j^{-1/2}\|y\|_2$.
+
+The correction in~\eqref{eq:loo} has pointwise maximum
+with RMS at most $(C/n)\sum_{s<T}\|r_s\|_N$.
+On $G\ge cI$ this is at most $C\|y\|_\HH/\sqrt n$ as in
+Lemma~\ref{lem:upper}. The exceptional event again has
+negligible contribution, proving~\eqref{eq:allpath} for
+the low levels.
+
+\subsection{A high target on the full sample}
+
+Now let $\Pk y=0$. Write
+\[
+   G=L_0+H,\qquad L_0=[\Kl(X_i,X_j)]_{ij},\quad
+   H=[\Kg(X_i,X_j)]_{ij},\qquad h=\Kg(x,x).
+\]
+We abbreviate kernel evaluations by writing both arguments.
+The number $h$ is constant in $x$ and bounded below away
+from zero, by Lemma~\ref{lem:gram} with one sample point.
+Let $D=\sum_{j\le k}\binom dj$ and
+$\lambda_*=\sup_{j>k}\lambda_j$. We use
+\[
+                    D/n=o(1),\qquad n\lambda_*=o(1).
+\]
+Let $\mathcal G$ denote the event $H\ge cI$ in
+Lemma~\ref{lem:gram}. For vectors write
+$\ip{u}{v}_N=N^{-1}u^\top v$.
+
+The main estimate is
+\begin{equation}\label{eq:inverse}
+       \E\left[\ind_{\mathcal G}
+                 \|(G^{-1}-h^{-1}I)y\|_N^2\right]=o(1).
+\end{equation}
+First,
+\[
+  \E\|(H-hI)y\|_N^2
+       \le C(n\lambda_*+n^2\lambda_*^2)\E\|y\|_2^2 .
+\]
+Condition on the input at the row being evaluated. The
+off-diagonal summands are independent, with mean $(\Kg y)(X_i)$.
+Their integrated second moment is at most
+$h\lambda_*\|y\|_2^2$ since
+$\E_{x}\Kg(x,x')^2\le h\lambda_*$.
+
+The low part $L_0 y$ itself can be large. To bound its effect
+after inversion, let $P(x,x')=\sum_{|S|\le k}\chi_S(x)\chi_S(x')$
+and $v_i=N^{-1}\sum_jP(X_i,X_j)y_j$.
+We claim
+\begin{equation}\label{eq:v}
+  \E\left[\|v\|_N^2+\ip{v}{H v}_N+
+            \ip{y-v}{L_0(y-v)}_N\right]=o(1).
+\end{equation}
+The first expectation is at most
+$(D/N+D^2/N^2)\E\|y\|_2^2$ by conditioning as before
+and using $\Pk y=0$. For the second expand
+\[
+  N^{-3}\sum_{i,j,l,s}
+     \E[y_j P(X_i,X_j) H_{il}P(X_l,X_s)y_s].
+\]
+Any singleton index gives zero by $\Pk y=0$ or
+$\Pk\Kg=0$. All four equal contribute at most
+$C D^2/N^2$ in total. For two distinct pairs,
+$i=l,j=s$ contributes at most $C D/N$.
+The pairing $i=j,l=s$ contributes at most
+$C D^2\lambda_*/N$. The last pairing $i=s,l=j$ is
+bounded by $C D/N$ using $|H_{il}|\le h$ and
+$2|y_i y_j|\le y_i^2+y_j^2$.
+
+For the third expectation take a low character $\chi$.
+Its empirical inner product with $y-v$ is
+\[
+     \frac1{N^2}\sum_{i,j}
+       (\chi(X_j)-\chi(X_i)P(X_i,X_j))y_j .
+\]
+Each off-diagonal kernel has conditional mean zero in
+each argument and second moment at most $C D$. Thus its
+off-diagonal average has second moment $O(D/N^2)$ by
+expanding the square. The diagonal sum after division by
+$N^2$ has second moment $O(D^2/N^3)$ by $\E\chi y=0$.
+Weight these squared inner products by $N$ times the
+corresponding kernel eigenvalues and sum, using their bounded
+sum. This proves~\eqref{eq:v}.
+
+On $\mathcal G$, for $M=H$ or $L_0$ we have
+$\|G^{-1}M u\|_N^2\le c^{-1}\ip{u}{M u}_N$ because
+$0\le M\le G$. Write
+\[
+       G^{-1} L_0 y=G^{-1}L_0(y-v)+v-G^{-1}H v .
+\]
+Together with the estimate for $(H-hI)y$ this proves
+\eqref{eq:inverse}.
+
+\paragraph{Uniformity over times.}
+Put $b=1-\alpha h/n$. We deduce
+\begin{align}
+ \E\left[\ind_{\mathcal G}
+     \left\|\sup_{t\ge0}|r_t-b^t y|\right\|_N^2\right]&=o(1),\label{eq:high1}\\
+ \E\left[\ind_{\mathcal G}
+       \left(\frac1n\sum_{t\ge0}\|r_t-b^t y\|_N\right)^2\right]&=o(1).
+       \label{eq:high2}
+\end{align}
+For a fixed $M>h$ split $y$ into the spectral parts
+$y_{\le M},y_{>M}$ of $G$. On the first part the difference
+of the powers is a convolution of $b^s$ and
+$B^l\alpha(hI-G)y_{\le M}/n$. Its summed RMS divided by $n$
+is bounded by $C\|(G-hI)y_{\le M}\|_N$ using $G\ge cI$.
+The same bound holds for the RMS of its pointwise supremum
+by summing absolute impulses, since $b^s\le1$.
+For fixed $M$ the squared expectations vanish by
+\eqref{eq:inverse}. For $u=y_{>M}$ one has
+\[
+     \sum_{s\ge0}\|(\alpha G/n)B^s u\|_N
+           \le C M^{-1/2}\ip{u}{G u}_N^{1/2}.
+\]
+Indeed apply Cauchy--Schwarz with weights
+$e^{-\alpha M s/n}$, whose sum is $O(n/M)$ when this
+spectral part is nonempty, and sum the resulting geometric
+series on each eigenvalue. This bounds the pointwise maximum
+in RMS by total variation. The terms $b^s u$ and the summed
+norms divided by $n$ satisfy the same bound directly.
+Finally $\E\ip{y}{G y}_N\le C(1+n\lambda_*)\E\|y\|_2^2$
+by expanding the diagonal and off-diagonal terms. Let $M$
+tend to infinity after $d$ to obtain both claims.
+
+\subsection{Returning the omitted point}
+
+For a typical $i$, $c_{i,l}$ in~\eqref{eq:loo} is close to
+$h$ once $l\gg D$. More precisely choose $D\ll l_0\ll n$.
+Then
+\begin{equation}\label{eq:c}
+       \sup_{l\ge l_0}|c_{i,l}-h|\longrightarrow 0
+                  \quad\text{in probability for each $i$}.
+\end{equation}
+For the lower bound use the Schur complement at infinite
+time, the minimum over $v\in\R^n$ of
+$\|K_{X_i}-\sum_{j\ne i}v_j K_{X_j}\|_\HH^2$.
+Keeping only the high part bounds it below on $\mathcal G$
+by $h-c^{-1}\sum_{j\ne i} H_{ij}^2=h-\opp(1)$, since the
+expected sum is at most $nh\lambda_*$.
+For the upper bound,
+$(1-\alpha s/n)^l\le(1+l\alpha s/n)^{-1}$ implies
+\[
+ c_{i,l}\le
+       \left\|K_{X_i}-\sum_{j\ne i}v_j K_{X_j}\right\|_\HH^2
+                    +\frac n{\alpha l}\|v\|^2
+\]
+for every $v$, by minimizing the right side and using
+$g_l(s)\ge(s+n/(\alpha l))^{-1}$. Take
+$v_j=P(X_i,X_j)/n$. Conditional on $X_i$, the sum
+estimates the low part of $K_{X_i}$ without bias and
+with mean squared error at most $K(1)D/n$ in $\HH$.
+Also $\E\|v\|^2=D/n$. This proves~\eqref{eq:c}.
+
+Substitute $b^s y_i$ for $r_s(i)$ in~\eqref{eq:loo}.
+The errors vanish in expected squared RMS of the pointwise
+maximum over $t\le T$ by~\eqref{eq:high1}--\eqref{eq:high2},
+boundedness of $c_{i,l}$ and the negligible exceptional
+event as in Lemma~\ref{lem:upper}. Replacing $c_{i,l}$ by $h$
+costs at most
+\[
+        C|y_i|\left(l_0/n+\sup_{l\ge l_0}|c_{i,l}-h|\right)
+\]
+per coordinate, uniformly over time. The expected square
+vanishes by~\eqref{eq:c}, bounded coefficients and the
+fourth moment assumption. With these replacements the
+answer is exactly $y_i$, since
+$b^t+\alpha h n^{-1}\sum_{s<t} b^s=1$.
+This proves~\eqref{eq:allpath}.
+
+Finally apply~\eqref{eq:allpath} to $y=f-F_0$.
+For the fourth moment bound we may set $F_0=0$ off the
+good hidden-array event in Lemma~\ref{lem:network}, since
+this event is independent of the sample and conditional
+output variances on it are bounded. The comparison lemma
+then proves~\eqref{eq:path}, and gives the stated small
+initialization error formula.

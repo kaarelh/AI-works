@@ -1,0 +1,94 @@
+\section{The trajectory after the first update}
+\label{sec:kernel}
+
+We first consider signed Boolean labels.
+The same formulas and trajectory apply to bounded labels with
+second moment bounded below, as in~\cite{kernel}. Let $K(C_1,C_2,C_3)=\E\phi(U)\phi(U')$
+for centered Gaussian pairs with respective variances
+$1+C_1,1+C_2$ and covariance $1+C_3$. Use $K_C$
+for the same expectation with $\phi'$ replacing $\phi$.
+Starting from $q_0(t)=t$, define
+\begin{align*}
+ (q_l,d_l)(t)&=(K,K_C)
+                \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),\\
+ T_2&=q_1,\qquad T_l=q_{l-1}+d_{l-1} T_{l-1}
+                    \quad(3\le l\le L),\\
+ \T&=T_L,\qquad \kappa=d_{L+1}d_H,\qquad
+ \Phi(t)=q_1(t)K_C\big(q_1(1),q_1(1),q_1(t)\big).
+\end{align*}
+All of $q_l,d_l$ for $l\ge1$ and $\T,\kappa,\Phi$
+are smooth on $[-1,1]$ with strictly positive power
+series coefficients at every degree, by Gaussian
+differentiation and Hermite expansion.
+Also $\T(t)>0$ for $|t|\le1/2$.
+
+Write $t(x,y)=x^\top y/d$. Take independent centered
+Gaussian processes $Z,D$ on the cube with respective
+covariances $1+q_{L-1}(t)$ and $\kappa(t)$.
+For each draw define
+\begin{align}
+ V(X)&=\phi'(Z(X))D(X),\qquad
+ P_Z(x)=\E_X Y V(X)\T(t(x,X)),\qquad
+                      \sigma(x)=\sgn P_Z(x),\label{eq:score}\\
+ \Lambda(x,y)&=\E_{Z,D}\sigma(x)\sigma(y),\qquad
+                      \Gamma(x,y)=\Phi(\Lambda(x,y)).
+                                                   \label{eq:kernel}
+\end{align}
+The kernel acts on $L^2$ of the uniform input law using
+probability weights. It depends on the target and
+describes training after the first update creates the
+new features $\sigma$.
+
+Call the target sequence visible if $w^{-1}\le d^A$
+eventually for some fixed $A$, with $w$ from
+\eqref{eq:weighted}. This is equivalent to existence
+of a bounded-degree correlation of size at least
+inverse polynomial. Indeed one implication follows
+from a single summand. For the other truncate above
+a degree larger than $2A$, where the weighted tail
+is negligible, then use the polynomial number of
+remaining terms.
+
+For visible targets, for every fixed $\tau>0$ and
+sufficiently large $P$ in~\eqref{eq:width},
+the trajectory theorem of~\cite{kernel} gives
+$\|F_0\|_2=o(1)$ and
+\begin{equation}\label{eq:traj}
+           Y-F_t=(I-\beta\Gamma)^{t-1}(Y-c_*)+o(1)
+                         \qquad(1\le t\le T)
+\end{equation}
+in test RMS, uniformly through $T$ in probability.
+Here $c_*$ is a bounded constant function, and
+$\beta\|\Gamma\|_{\op}\le1/2$. If visibility fails,
+there is a subsequence along which $w$ is smaller
+than every inverse polynomial. For every proposed
+$P,\tau$, the invisible-target proof of~\cite{kernel}
+gives polynomial resources meeting~\eqref{eq:width}
+on that subsequence where the correlations of all
+iterates with $Y$ tend to zero in probability.
+For signed Boolean labels this rules out even a tolerance
+strictly below one.
+
+Given $Z$, $P_Z(x)$ is a vector in the Gaussian
+Hilbert space of centered linear forms in $D$ with
+inner product given by conditional covariance.
+It is nonzero since $\kappa$ is strictly positive on
+every character as an operator, the mask $\phi'$ is
+positive, and $\T(t)$ is positive near zero.
+For any positive rescaling $f_Z(x)$ of this vector,
+possibly depending on $x$, let $\bar f_Z(x)$ denote
+its normalization to unit norm. Rotational invariance
+of the Gaussian in the plane of two such vectors gives
+\begin{equation}\label{eq:sign}
+ K_Z(x,y):=\E_D\sigma(x)\sigma(y)
+  =1-\frac2\pi\angle(f_Z(x),f_Z(y))
+  =\frac2\pi\arcsin\ip{\bar f_Z(x)}{\bar f_Z(y)} .
+\end{equation}
+Thus $\Lambda=\E_Z K_Z$. By the positive linear
+coefficients and nonnegative remaining coefficients
+of both scalar series, in positive semidefinite order,
+\begin{equation}\label{eq:linear}
+           \Gamma\succeq c\,\E_Z
+                    \ip{\bar f_Z(\cdot)}{\bar f_Z(\cdot)} ,
+\end{equation}
+where the two slots are independent arguments.

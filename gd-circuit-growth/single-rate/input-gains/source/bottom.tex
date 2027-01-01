@@ -1,0 +1,229 @@
+\section{The first layer}
+
+\subsection{The leading term}
+
+Write $\chi_A(x)=\prod_{i\in A}x_i$. At initialization set
+\[
+      G_A=d^{j/2}\E_X \chi_A(X)e^0(X),\qquad
+                                  A\subseteq J,\quad |A|=j.
+\]
+The empirical first update satisfies
+\begin{equation}\label{eq:first}
+ (W^1-W^0)\widetilde x
+            =d^\delta\sum_A p(x)_A G_A+(E+E')x ,
+\end{equation}
+where $E$ is sample independent with small normalized Frobenius
+norm and $E'$ has negligible such norm. Changes to $a,b,V,c$
+have small norms, with negligible sampling errors.
+
+We give the Walsh estimate despite the lack of permutation symmetry.
+For any fixed set of $l$ input bits and any of
+\[
+       H^0,\quad q^0,\quad q^0(h^0)^\top/m,\quad e^0 ,
+\]
+the Fourier coefficient has expected squared norm $O_l(d^{-l})$.
+Indeed express each bit half difference by integrating the
+derivative from $-1$ to $1$ and dividing by two. At every point
+of $[-1,1]^d$ a mixed derivative in $l$ distinct bits of a
+single bottom activation or derivative mask has $L^p$ norm
+$O_{p,l}(d^{-l/2})$ over initialization, for every fixed
+$p\ge2$, by the bounded gains and bounded derivatives of tanh.
+For the upper preactivations use conditional Gaussian moments over
+$V^0$, then Jensen over bottom rows. For their activations and
+derivative masks use H\"older and the product rule. Each product
+has total derivative order $l$. This proves the first three
+estimates including the factor $1/m$ on the matrix. For
+$((V^0)^\top q^0)_i$ the mixed derivative is conditionally
+Gaussian over $a^0$ with variance
+$\sum_b (V^0_{bi})^2 |D_l\phi'(z_b^0)|^2$, writing $D_l$ for
+the chosen mixed derivative. Use Minkowski over $b$ and H\"older
+for each product to give the same bound. Multiplying by the
+bottom mask preserves it. This proves the Walsh estimates.
+
+In the weight gradient the terms of degree $j$ in $x_i f(x)$
+give exactly \eqref{eq:p} after evaluation. Remaining terms
+have degree at least $k$ and, for irrelevant bits, at least
+$k+1$. Hence their total expected squared normalized norm is
+$O(D^2d^{-k})$, polynomially small. The same estimate holds
+for the other parameter changes. In the population residual the
+prediction term is negligible by $\E|F_0(x)|^4\le3/(m^2L^4)$
+and Cauchy--Schwarz. Conditional variance bounds the expected
+squared sampling errors by $O(D^2(d+1)/n)$, proving
+\eqref{eq:first}.
+
+\subsection{Gaussian exposure}
+
+We will use the following estimates, retaining the dependence
+on angular separation.
+\begin{lemma}\label{lem:sign}
+There are signs $s_i(v)$, opposite on opposite classes, with
+the following properties. Write $K_{vu}=\ip{s(v)}{s(u)}$.
+\begin{enumerate}
+\item On representatives of opposite pairs, $K\succeq w^{-C}I$
+for a fixed $C$, and $1+K_{vu}\ge w^{-C}$ whenever $v\ne-u$.
+\item Conditional on information specifying the signs, $a^0,c^0$,
+and vectors $u_v$ of bounded RMS, we have on these representatives
+\[
+        V^0 s(v)=Z_v+e_v,\qquad Z_v=u_v+\xi_v ,
+\]
+where $e_v$ has negligible RMS. The rows of $(\xi_v)$ are
+independent centered Gaussian vectors with common covariance
+between $w^{-C}I$ and $C I$. Extend these formulas by negation
+on opposite classes.
+\item For $1\le t\le T$, $\nr{h^t(x)-s(x_J)}$ is small except
+on sets of smaller than any inverse polynomial measure both
+empirically and in test.
+\end{enumerate}
+\end{lemma}
+
+Here and below fixed constants or powers of $w$ in inequalities
+can be increased in absolute value to absorb constant factors.
+\begin{proof}
+Take a separate list of $N$ independent inputs, for a sufficiently
+large power $N$ of $d$ chosen before the width threshold.
+Expose the list, $W^0,b^0,a^0,c^0$ and $V^0 P$, where $P$
+projects onto the span of the $h^0$ columns on the list. This
+specifies the projection $Q$ onto the span of the $q^0$ columns
+there. Conditional on this first exposure write
+\[
+       V^0=V^0P+QB(I-P)+(I-Q)B'(I-P)
+\]
+using independent fresh matrices $B,B'$ of variance $1/m$.
+This is Gaussian orthogonal decomposition. For bottom row $i$
+write $m_i(x)=\phi'((W^0\widetilde x+b^0)_i)$ and approximate
+\[
+    G_{A,i}\quad\text{by}\quad
+    \Wt G_{A,i}=B_{:,i}^\top w_{iA},\qquad
+    w_{iA}=d^{j/2}\E_N\chi_A(x)m_i(x)q^0(x).
+\]
+The approximation cost is negligible in row RMS. Before the
+factor $d^{j/2}$, independent list averaging costs
+$O(N^{-1/2})$ in joint RMS by conditional variance.
+The matrix replacement costs $O(\sqrt{N/m})$ since only the
+$P$ component of $(V^0)^\top q^0$ or $B^\top q^0$ is affected.
+For the former, condition on the list and initial hidden arrays.
+The projected vector is linear in $a^0$ by a map of rank at
+most $N$ and operator norm bounded by $\|V^0\|_{\op}$, with
+bounded fixed moments by the Gaussian matrix norm bound.
+For the latter use independence.
+
+Conditional on the first exposure, the $\Wt G_i$ are independent
+centered Gaussian vectors with covariances given by the normalized
+Grams of $w_{iA}$. These matrices have negligible error in mean
+absolute value over $i$ relative to
+\begin{equation}\label{eq:cov}
+ C_i(A,B)=d^j \E_{x,y}\chi_A(x)\chi_B(y)
+     m_i(x)m_i(y) K_0(\widetilde x^\top\widetilde y/d).
+\end{equation}
+Here $x,y$ are independent signs. Set $s_0=\sum_i\alpha_i^2/d$.
+Let $C_1(t)$ be $\E\phi(G)\phi(G')$ for a centered Gaussian pair
+with variances $1+s_0$ and covariance $1+t$. Let $K_0(t)$ be
+$\E\phi'(Y)\phi'(Y')$ for variances $1+C_1(s_0)$ and covariance
+$1+C_1(t)$. To see \eqref{eq:cov}, the empirical first-layer Gram
+at any input pair differs from $C_1$ in expected absolute value
+by $O(m^{-1/2})$. Conditional averaging of the independent upper
+rows in $q^0$ then gives the same rate for $K_0$, since the Gaussian
+expectation is Lipschitz in variances and covariance by interpolation
+with bounded second derivatives. Average over the list and use
+$m_i\le1$. Replacing the remaining double average by the input law
+costs $O(N^{-1/2})$ before scaling, by counting overlapping index
+pairs.
+
+For each $s_0\in[1,2]$ the power series of $K_0$ in $t$ has
+nonnegative coefficients, with a uniform positive lower bound
+at degree $j$. Indeed the Gaussian pair expectation as a function
+of correlation has coefficients equal to squared orthonormal
+Hermite coefficients, first by the Gaussian generating function for
+polynomials and then by $L^2$ approximation. The nonpolynomial
+tanh has infinitely many nonzero coefficients. Substituting
+$(1+t)/(1+s_0)$ gives positivity in every degree for $C_1$.
+A positive-order coefficient for the nonconstant derivative
+gives the assertion for $K_0$. Continuity of the needed derivatives
+in $s_0$ follows by Gaussian interpolation.
+Since $\alpha_i\ge1$, the input kernel dominates $c d^{-j}$
+times the degree-$j$ projection in positive semidefinite order.
+Indeed each level-$j$ character occurs with coefficient at least
+$j!d^{-j}$ in the $j$th power of the weighted overlap.
+The conditional mean of $m_i$ at any setting of the relevant
+bits is at least
+$\ell_i=\exp(-2|b_i^0|-4(1+\sqrt r)\|W^0_{i,:}\|_2)$ by Jensen,
+using $\phi'(u)\ge e^{-2|u|}$. The matrix
+$(\E m_i\chi_A\chi_B)_{A,B}$ thus dominates $\ell_i I$.
+Consequently $C_i\succeq c\ell_i^2 I$ by retaining the level-$j$
+characters. All fixed inverse moments of $\ell_i$ are bounded.
+
+The $C_i$ are IID with bounded expected trace.
+Indeed after averaging $m_i(x)m_i(y)$ the product kernel in
+\eqref{eq:cov} is a smooth function of the weighted overlap with
+bounded derivatives up to order $j$ by Gaussian interpolation.
+The character coefficient in the product signs $x_s y_s$ is
+$O(d^{-j})$ by $j$ half differences and $\alpha_s\le2$.
+Thus the true conditional covariances are bounded above and
+below by positive constants on a fixed positive fraction, by
+truncation and the negligible approximation.
+
+Set $s_i(v)=\sgn(p(v)^\top\Wt G_i)$ with opposite tie conventions.
+The arguments have magnitude at least $d^{-\delta/4}$ except on
+a small fraction by Lemma~\ref{lem:gaps}, the variance bound and
+bounded density, discarding rows with tiny $\ell_i$ or large
+covariance errors by Markov. For a quantitative sign Gram bound
+take one representative per opposite pair. For each such vector
+$p(v)$ choose two small balls of radius $c w^{-3}$ in a fixed
+bounded region with opposite signs on $v$ and the same signs on
+every other representative. Indeed in the unit ball of
+$p(v)^\perp$ avoid slabs where the normalized inner products with
+the other vectors have magnitude less than $c' w^{-3}$. The
+sine bound makes the total excluded volume fraction less than
+one for sufficiently small $c'$, by a union bound. Move a
+smaller distance to both sides of the hyperplane.
+The conditional Gaussian probability of each ball is at least
+$w^{-C}$ on the well-conditioned fraction. Independence across
+rows gives at least this order of empirical mass on each ball.
+Testing a linear combination at its largest coefficient, the
+two sign patterns differ only in that coordinate. This proves
+the Gram bound and then the lower bound on $1+K$ by testing
+pairs.
+
+Now expose $QB$, which specifies the signs. Conditional centering
+and independence before this exposure give negligible
+$\nr{P s(v)}$ by the rank bound. Rows with degenerate signs
+are negligible since the covariance errors can be taken arbitrarily
+small and $\ell_i^{-1}$ has all fixed moments. Set
+\[
+      u_v=V^0P s(v)+QB(I-P)s(v),\quad
+      \xi_v=B'(I-P)s(v),\quad e_v=-Q\xi_v .
+\]
+The covariance of the fresh fields is the normalized Gram of
+$(I-P)s(v)$, and $Q\xi_v$ has negligible RMS by rank. Gaussian
+operator norms bound the centers in RMS. This proves part 2.
+
+Finally, \eqref{eq:first} and the sign margins give bottom
+preactivation magnitude at least $d^{\delta/2}$ with the prescribed
+sign except on a small fraction of rows and, on each remaining row,
+a fraction exponentially small in a power of $d$ of training and
+test inputs. To check this, keep rows with initial and $E$ row
+norms bounded, biases at most $d^{\delta/3}$ in magnitude and
+negligible errors small enough to cost at most one per input.
+The discarded fraction is small by Gaussian tails and Markov.
+For each retained row use the subgaussian tail of the initial and
+$E$ linear forms on independent signs. For training inputs impose
+this estimate on the sample-independent terms before selecting
+rows using the sampling errors. Markov over pairs and then rows
+only reduces the exponential powers.
+
+Throughout training $\nr{A^t}\le\nr{A^0}+t\eta$ by nonexpansion
+of each readout update with the target term omitted.
+The residual, $\nr{q^t}$ and the upper matrix operator norm
+are thus polynomial by \eqref{eq:gd}. The incoming bottom
+signal $(V^t)^\top q^t$ has polynomial RMS uniformly in inputs.
+Discarding a further fraction $d^{-1}$ gives polynomial empirical
+RMS on every retained row simultaneously at all steps by summing
+squares over time. While the good margins retain half their
+size, the bottom derivative there is exponentially small. On
+the exceptional inputs use Cauchy--Schwarz and their exponentially
+small fraction. Thus each retained row moves by less than any
+inverse power in all later steps, even after multiplication by
+the input norm. Induction preserves the margins. Markov on the
+exceptional row-input pairs and boundedness on discarded rows
+prove part 3.
+\end{proof}

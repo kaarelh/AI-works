@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Faster learning through a trainable hidden matrix on odd Boolean rules},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\opp}{o_{\pr}}
+\newcommand{\Opp}{O_{\pr}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\F}{\mathsf F}
+\newcommand{\ff}{\mathbf f}
+\newcommand{\ffh}{\widehat{\mathbf f}}
+\newcommand{\s}{\sigma}
+\newcommand{\vx}{v^0}
+\newcommand{\full}{\mathrm{full}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\suppo}{\operatorname{supp}}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\eps}{\epsilon}
+\newcommand{\bigO}{\operatorname{O}}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\cA}{\mathsf A}
+\newcommand{\cB}{\mathsf B}
+\newcommand{\cU}{\mathsf U}
+\newcommand{\cW}{\mathsf W}
+\newcommand{\ca}{\mathsf a}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\Prob}{\mathbb P}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{Faster learning through a trainable hidden matrix\\on odd Boolean rules}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We train a fully connected network on independent fair signs with
+two hidden layers, Gaussian fan-in initialization and squared loss.
+All parameters take the same step on a single reused sample.
+For an odd target the network learns the projection onto Fourier
+degrees through $k$ in a window of polynomial update counts, for
+each fixed odd $k$. A parity of degree $k\ge3$ takes order
+$d^{k-1}\log d$ updates at the indicated rate. The initial
+linearization at that rate makes vanishing progress.
+The second hidden layer amplifies the squared feature strength in
+the parity direction from order $d^{-k}$ to order $d^{-k/2}$.
+Under a polynomial bound on intermediate errors, polynomial-time
+learning of odd Boolean rules at all sufficiently large widths and
+sample sizes is equivalent to vanishing disagreement with a rule
+on boundedly many bits. Every Boolean rule has an odd encoding
+using one independent sign. The network uses tanh followed by
+GELU. In the population calculation the odd part of GELU leads to
+a trainable matrix factorization. We prove the approximation for
+finite networks above polynomial thresholds.
+\end{abstract}
+
+\section{A change in the speed of learning}
+
+Take a parity of three unknown bits among $d$ independent fair
+signs. We give a network for which order $d^2\log d$ gradient
+updates suffice for vanishing test mean squared error. Training
+its linearization at initialization for that many steps at the
+same rate gives test error tending to one. The improvement is
+due to coordinated growth of the readout and a hidden matrix.
+We obtain a general description for odd rules, including rules
+that depend on every bit.
+
+\paragraph{The learner.}
+Let $X$ be uniform on $\{-1,1\}^d$ and $f$ any real label with
+$|f|\le1$ and $f(-x)=-f(x)$. Draw $n$ independent examples
+$(X_i,f(X_i))$. Take two hidden layers of width $m$, with
+no biases. Write $\Phi$ for the standard Gaussian distribution
+function and $\sigma(z)=z\Phi(z)$ for GELU. The prediction is
+\begin{equation}\label{eq:model}
+       h(x)=\tanh(Bx),\qquad z(x)=W h(x),\qquad
+                    F(x)=\frac{a^\top\sigma(z(x))}{\sqrt m}.
+\end{equation}
+Initialize all entries independently by centered Gaussian
+variables of variance $1/d$ in $B$ and $1/m$ in $W,a$.
+The extra $1/\sqrt m$ in the output is important. It makes
+the initial output small while permitting the readout and
+hidden matrix to make substantial changes at a common rate.
+Simultaneously update the entries of $B,W,a$ by gradient
+descent with one fixed step size $\eta$ on
+\[
+                    \frac1{2n}\sum_{i=1}^n(F(X_i)-f(X_i))^2 .
+\]
+Use the same sample throughout. We do not pair the initial
+neurons or insert mirror images into the sample. There are no
+other trainable parameters. Test norms $\|g\|_2=(\E_x g(x)^2)^{1/2}$
+use fresh uniform inputs conditional on the trained arrays.
+
+\paragraph{Training budgets.}
+Use $\chi_S(x)=\prod_{i\in S} x_i$ and let $P_j$ denote
+orthogonal projection onto the level $|S|=j$ of these
+characters. Only odd levels occur in $f$. Fix an odd $k\ge1$.
+For a budget of $T$ steps put $\tau=\eta T$. Assume
+\begin{equation}\label{eq:budget}
+   0<\eta\le c_k\min(1,d^{1-k/2}),\qquad
+   T\le d^A,\qquad \tau=o(d^{(k+2)/2})
+\end{equation}
+with $c_k>0$ sufficiently small and $A<\infty$ fixed.
+All conclusions below hold at every $m,n\ge d^C$ for sufficiently
+large fixed $C$ depending only on $A,k$, with probability
+tending to one as $d\to\infty$. The notation $o(1)$ for a random
+quantity denotes convergence to zero in probability.
+
+\begin{theorem}[Which degrees are learned]\label{thm:main}
+For every sequence of odd labels as above, if
+$\tau/(d^{k/2}\log d)\to\infty$ then
+\begin{equation}\label{eq:window}
+          \|F_T-P_{\le k}f\|_2=o(1).
+\end{equation}
+If $\tau\le c'_k d^{k/2}\log d$ for a sufficiently small
+constant $c'_k>0$, then
+$\max_{t\le T}\|P_{\ge k}F_t\|_2=o(1)$.
+Conversely given any $\delta>0$, if $\|P_k f\|_2\ge\delta$
+then~\eqref{eq:window} holds already at
+$\tau\ge C_{k,\delta}d^{k/2}\log d$ under~\eqref{eq:budget}.
+\end{theorem}
+
+Thus at $\eta=c_k\min(1,d^{1-k/2})$ the sharp number of steps
+up to constants for degree $k$ parity is
+\[
+                     \Theta_k\big((d^{k/2}+d^{k-1})\log d\big).
+\]
+The rate stays fixed even while norms grow.
+
+\begin{theorem}[Feature amplification]\label{thm:feature}
+Take $f=\chi_S$ with $|S|=k$. At the successful deadline
+in Theorem~\ref{thm:main} the squared readout norm and the
+squared feature strength obey
+\[
+  \|a_T\|^2\asymp d^{k/2},\qquad
+  \left\|\E_x\,\chi_S(x)\frac{\sigma(z_T(x))}{\sqrt m}\right\|^2
+                              \asymp d^{-k/2}.
+\]
+At initialization the respective orders are $1$ and $d^{-k}$.
+For the network linearized in all parameters at initialization,
+using the same sample and learning rate, the test mean squared
+error is $1+o(1)$ throughout
+$\eta t\le C' d^{k/2}\log d$, $t\le T$, for any fixed $C'$.
+\end{theorem}
+
+\paragraph{A structural characterization.}
+Call a sequence of labels \emph{stably learnable} here if
+there are a polynomial step budget, a positive polynomially
+bounded learning rate fixed through each run, and polynomial
+lower thresholds on width and sample size, with these properties.
+At all larger widths and sample sizes the final test mean
+squared error tends to zero in probability. With high probability
+the intermediate test mean squared errors stay below one fixed
+polynomial in $d$. The rate and budget can depend on $d$,
+independently of $m,n$. We can also use a stopping rule that
+attains these conditions by the deadline, bounding the errors
+only up to stopping. In the positive results here all test
+errors through the deadline stay bounded by a numerical constant.
+
+\begin{theorem}[Boolean rules]\label{thm:junta}
+An odd Boolean family is stably learnable if and only if it
+agrees except on probability $o(1)$ with an odd Boolean rule
+depending on at most $J$ bits, for a fixed $J$. The latter
+rule and the identities of the bits may depend on dimension.
+The necessity holds also with a polynomial bound on intermediate
+\emph{empirical} mean squared errors in place of the test bound.
+\end{theorem}
+
+Any Boolean function $g$ on $d$ bits can be presented in odd
+form. For each example draw a fresh independent sign $b$ and
+use input $(bx,b)$ with label $b g(x)$. The input is uniform
+in $d+1$ dimensions. The resulting target is
+$f(x',b)=b g(bx')$, which is odd. At prediction time multiply
+the answer by the independent sign used in the encoding.
+The mean squared error is exactly preserved. The bounded-bit
+condition is equivalent before and after encoding. In one
+direction encode the approximating rule. In the other restrict
+an odd approximant to $b=1$, where the disagreement equals its
+overall disagreement. An even-degree character of degree $j$
+acquires degree $j+1$, and an odd-degree one keeps its degree.
+The result for general rules uses this randomized presentation.
+Direct training on an arbitrary nonsymmetric label remains a
+separate question.
+
+\paragraph{Where the feature learning occurs.}
+The odd part of GELU is linear. Antipodal symmetry lets the
+second hidden matrix and readout learn through an effective
+product. The random even part of the output stays small, and
+the first layer stays close to its initial values. Nevertheless
+the two factors in the product both grow, giving a genuine change
+in the features received by the readout. The calculation uses
+the balance between layers in matrix factorization, familiar
+from work on deep linear networks~\cite{saxe,balanced}.
+Here the factorization is a deterministic reference for a
+nonlinear finite network on a nonsymmetric sample. The proof
+bounds the cumulative effect of the nonlinear part of the loss
+Hessian by $O(\log d)$ on every trajectory considered in
+Theorem~\ref{thm:main}. This keeps an inverse-polynomial
+comparison error small over a polynomial number of steps.
+
+\input{ideal}
+\input{dynamics}
+\input{reference}
+\input{transfer}
+\input{feature}
+\input{necessity}
+
+\begin{thebibliography}{9}
+\bibitem{balanced}
+S.~S.~Du, W.~Hu and J.~D.~Lee.
+\emph{Algorithmic regularization in learning deep homogeneous models:
+layers are automatically balanced}. NeurIPS, 2018.
+\bibitem{saxe}
+A.~M.~Saxe, J.~L.~McClelland and S.~Ganguli.
+\emph{Exact solutions to the nonlinear dynamics of learning in deep linear neural networks}.
+ICLR, 2014.
+\bibitem{tangent}
+A.~Jacot, F.~Gabriel and C.~Hongler.
+\emph{Neural tangent kernel: convergence and generalization in neural networks}.
+NeurIPS, 2018.
+\end{thebibliography}
+\end{document}

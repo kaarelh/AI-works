@@ -1,0 +1,130 @@
+\section{Why longer polynomial windows cannot fit the label}
+\label{sec:deadline}
+
+Computing the whole curve beyond the first time scale would
+require more terms in the expansion of the kernel. To prove a
+lower bound, we need only control the degree in the gate products.
+In this section write $B_g=X_g$ for those independent signs.
+
+\begin{lemma}\label{lem:degree}
+There is an integer $D$, independent of $r$, and a random
+multilinear polynomial $R_*(B,G)$ of degree at most $D$ in the
+gate products such that
+\[
+       \|\Pi S-R_*\|_{L^2(X,G)}=O(r^{-2\Lambda}).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:smooth} it suffices to approximate
+$\Pi s_T(\widetilde P)$. Write $\widetilde P=L+R$ with the
+linear form $L$ from \eqref{eq:LQ}. By Lemma~\ref{lem:P},
+$\|R\|_h=O_h(r^{-1})$ for every fixed finite $h$, since
+$\delta\le r^{-1}$ and $U_*$ has bounded moments.
+Taylor expansion to order $J'=\lceil4\Lambda\rceil$ gives
+\[
+ s_T(\widetilde P)=
+  \sum_{j=0}^{J'} R^j s_T^{(j)}(L)/j!
+            +O_{L^2}\big((T/r)^{J'+1}\big).
+\]
+The remainder is $O_{L^2}(r^{-3\Lambda})$. Projection contracts
+this norm. The powers $R^j$ have bounded raw Walsh degree $d_0$
+uniformly in the sum. Expand each as a sum of
+$O(r^{d_0})$ terms $c_A(G) X_A$ with $|A|\le d_0$. The
+coefficients have bounded moments of every fixed order by
+Jensen's inequality.
+
+Fix one such $A$. Average $X_A s_T^{(j)}(L)$ conditionally on
+the gate products. Keep the conditional laws on all gates
+meeting $A$. They involve at most $d_0$ of the signs $B_g$.
+For each untouched gate the conditional law is its uniform
+raw law weighted by $1+B_g X_g$, where $B_g$ is the prescribed
+value. Process these gates in order, expanding the product of
+weights and stopping each branch once it has selected $q$
+factors $B_g X_g$, with $q$ a fixed integer to be chosen.
+Terms completing the expansion with fewer selections are
+functions of at most $d_0+q-1$ gate products, hence have Walsh
+degree at most $d_0+q-1$.
+
+There are at most $r^q$ stopped terms. In each, retain the
+conditional probability measures on unprocessed gates. The $kq$
+raw signs of selected gates are unconstrained and occur together
+as a monomial multiplying $s_T^{(j)}(L)$. Their average has
+absolute value at most
+\[
+    \|s_T^{(j+kq)}\|_\infty\prod_{i\ {\rm selected}} |W_i|.
+\]
+Indeed, averaging one signed factor against a smooth function
+takes a symmetric difference divided by two, bounded using
+one derivative and the coefficient magnitude. Iterate the
+integral form of this identity. None of these signs belongs to
+$A$. By \eqref{eq:sizeQ} and H\"older, after multiplication by
+$c_A(G)$ the bound is $O(T^{j+kq}r^{-kq/2})$ in RMS, uniformly
+in the prescribed products. Thus the total cost of dropping
+the stopped terms is at most
+\[
+    O\big(r^{d_0+J'\epsilon+q(1-k/2+k\epsilon)}\big).
+\]
+Choose $q$ large enough to make this $O(r^{-3\Lambda})$, using
+$1-k/2+k\epsilon<0$. This gives the claim with $D=d_0+q$.
+\end{proof}
+
+For every $\tau$ the invariant flow \eqref{eq:flow} has a
+representation
+\[
+ H_\tau=\E_G[w_\tau(G)\Pi S],\qquad
+ w_\tau(G)=\sqrt{2/\pi}+
+       \int_0^\tau\ip{S}{f-H_s}\,\dd s .
+\]
+It follows by integrating the flow and applying $\Pi$.
+Since $\|f-H_s\|_2\le2$, we have $|w_\tau|\le1+2\tau$.
+Thus Lemma~\ref{lem:degree} and Cauchy--Schwarz show that
+$H_\tau$ is within $O(r^{-\Lambda})$ in RMS of the gate
+polynomial $\E_G[w_\tau R_*]$ of degree at most $D$, uniformly
+through $\tau\le r^\Lambda$.
+
+\begin{lemma}\label{lem:distance}
+For each fixed $D$, the RMS distance of $F_*$ from the
+polynomials of degree at most $D$ on the gate cube is bounded
+below by a positive constant for all sufficiently large $r$,
+uniformly under \eqref{eq:f}.
+\end{lemma}
+
+\begin{proof}
+Suppose instead that along a sequence $r\to\infty$ there are
+polynomials $Q$ of degree at most $D$ with $\|Q-F_*\|_2=o(1)$.
+They have bounded eighth moments by hypercontractivity. Thus
+$\|Q-F_*\|_4=o(1)$ by interpolation. Since $F_*^2=1$, the
+polynomial $J=Q^2-1$ has $\|J\|_2=o(1)$ and degree at most $2D$.
+
+Write $Q=Q_{0,g}+B_g Q_{1,g}$ with both coefficients independent
+of $B_g$, let $\partial_g Q=Q_{1,g}$, and set
+$a_g=\|\partial_g Q\|_2^2$. Counting each Walsh coefficient
+once per variable in its support gives
+\[
+ \sum_g a_g\le D\|Q\|_2^2=O_D(1),\qquad
+ \sum_g\|\partial_g J\|_2^2\le2D\|J\|_2^2=o(1).
+\]
+On the other hand,
+\begin{align*}
+ \tfrac14\|\partial_g J\|_2^2
+    &=\E Q_{0,g}^2 Q_{1,g}^2
+      = a_g+\E J Q_{1,g}^2-\E Q_{1,g}^4\\
+    &\ge a_g(1-3^D\|J\|_2-3^{2D}a_g)
+\end{align*}
+by hypercontractivity. Consequently the sum of $a_g$ over
+$a_g\le 1/(4\cdot3^{2D})$ tends to zero. The singleton Walsh
+mass of $Q$ on these gates also tends to zero, since each
+singleton coefficient squared is at most $a_g$. By the assumed
+approximation and Parseval, the same holds for $F_*$. There
+are only $O_D(1)$ remaining gates and each has $p_g^2\le C_0^2/r$.
+This contradicts $\mu\ge c_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+Apply Lemma~\ref{lem:distance} to the bounded-degree approximants
+to $H_\tau$ and use Lemma~\ref{lem:transfer} to pass to $F_t$.
+The first two predictors have RMS tending to zero in probability,
+so their test MSE tends to one. Squaring the resulting uniform
+positive distance proves the theorem.
+\end{proof}

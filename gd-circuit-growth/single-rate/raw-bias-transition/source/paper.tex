@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A fourth-root threshold for learning perturbed majorities},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\LLL}{\mathsf L}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\sm}{\operatorname{sm}}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\sel}{\mathcal I}
+\newcommand{\fin}{\mathsf F}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sig}{\varsigma}
+\newcommand{\levdeg}{\mathsf q}
+\newcommand{\vect}{\mathbf u}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wwt}{\mathsf w}
+\newcommand{\lap}{\operatorname{Lap}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\tens}{\operatorname{Tens}}
+\newcommand{\res}{\mathcal R}
+\newcommand{\circK}{\mathcal G}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\ridge}{\mathsf g}
+\newcommand{\bare}{\overline e}
+\title{A fourth-root threshold for learning perturbed majorities}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Change the labels of ordinary majority on an arbitrary
+vanishing fraction of Boolean inputs. When can a deep
+network still learn the modified rule to vanishing
+test mean squared error? For Gaussian fan-in
+initialization, one narrower hidden layer and a single
+gradient descent rate on every parameter, the answer
+depends only on the new label mean $\mu$.
+A polynomial deadline suffices exactly when
+$|\mu|\le d^{-1/4+o(1)}$, where $d$ is the ambient
+dimension. We give the exact deadline within this
+range. The perturbations can be deterministic and
+need preserve no symmetry.
+
+The obstruction also applies to arbitrary signed
+Boolean targets. If $|\mu|\ge d^{-1/4+\epsilon}$
+for fixed $\epsilon>0$, polynomial learning to
+vanishing error is possible exactly for targets
+approaching functions of a bounded number of bits.
+\end{abstract}
+
+\section{Sensitivity to the label mean}
+
+Let $X$ consist of $d$ independent fair signs.
+Consider signed Boolean targets $Y=f_d(X)$.
+Take any unit vector $v_*$ with
+$\max_i |v_{*,i}|\to0$. Assume
+\begin{equation}\label{eq:rule}
+               \Pp\{Y\ne\sgn(v_*^\top X)\}\to0 .
+\end{equation}
+We use $\sgn(0)=1$. This includes changing arbitrary
+labels on a vanishing fraction of inputs to a majority
+of $n\to\infty$ hidden bits among $d$, with arbitrary
+orientations. All choices can vary with $d$.
+No structure on the set of changes is required.
+Only the bits and final labels are supplied to the
+learner.
+
+\subsection{Training}
+
+Fix any number $H\ge4$ of hidden layers. Give layer
+$L=H-2$ width $p$ and all other hidden layers common
+width $M$. Denote these widths by $m_l$, with
+$m_0=d$. Use
+\begin{equation}\label{eq:mlp}
+ h_0=X,\qquad h_l=\phi(U_l h_{l-1}+b_l),\qquad
+ F=M^{-1/2-\epsilon}a^\top h_H,\qquad \phi=\tanh .
+\end{equation}
+Initialize every entry independently as a centered
+Gaussian of variance $1/m_{l-1}$ for $U_l$ and one
+for $b_l,a$. Use simultaneous gradient descent directly
+on the matrices and other arrays in~\eqref{eq:mlp}
+with the single learning rate $\beta M^{-1+2\epsilon}$.
+Here $0<\epsilon\le1/32$ is fixed and $\beta>0$ is a
+sufficiently small fixed constant depending only on
+$H$. Minimize the average of $(F-Y)^2/2$ on the same
+$N$ independent examples throughout.
+
+For fixed $\tau>0$ set $T=\lfloor d^\tau\rfloor$.
+Learning by $T$ means that for some sufficiently
+large constant $P$ and all
+\begin{equation}\label{eq:width}
+        N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}
+\end{equation}
+the test mean squared error $\E_X(Y-F_T(X))^2$
+on fresh uniform inputs tends to zero in probability.
+These resources can be polynomial. The sample and
+width powers may be large compared with $\tau$.
+The proof uses a large width gap and leaves
+comparable widths open.
+
+\subsection{Results}
+
+Define
+\begin{equation}\label{eq:scale}
+       \mu=\E Y,\qquad b=\sqrt{\mu^2+d^{-1}},\qquad
+       s=\frac1{\sqrt d\,b^2},\qquad r=\max(1,s).
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For every sequence satisfying~\eqref{eq:rule},
+learning by $T$ is equivalent to the two conditions
+\begin{equation}\label{eq:criterion}
+    |\mu|\le d^{-1/4+o(1)},\qquad
+                      Tr/d\longrightarrow\infty .
+\end{equation}
+The first inequality means that for each fixed
+$\delta>0$, eventually $|\mu|\le d^{-1/4+\delta}$.
+It alone characterizes success at some fixed
+polynomial deadline.
+\end{theorem}
+
+For instance suppose $|\mu|\asymp d^{-a}$ for a
+fixed $a>0$. If $a\ge1/2$, the exact condition on
+updates is $\tau>1/2$. For $1/4\le a<1/2$ it is
+$\tau>3/2-2a$. For $a<1/4$ no polynomial deadline
+suffices. Starting from a majority on an odd number
+of signs, one can realize any of these cases by
+changing the label on a fraction of order $d^{-a}$
+of the negative examples. Reversing equal numbers
+of positive and negative examples instead preserves
+mean zero and gives the threshold $\tau>1/2$.
+
+A $K$-junta is a Boolean function of at most $K$
+bits. We also prove the following extension of the
+fixed-mean lower bound of~\cite{diffuse}.
+
+\begin{theorem}\label{thm:general}
+For arbitrary signed Boolean labels with
+$|\mu|\ge d^{-1/4+\delta}$ for some fixed
+$\delta>0$, success by some polynomial deadline
+is equivalent to agreement on a fraction $1-o(1)$
+of inputs with $K$-juntas for a fixed $K$.
+The $K$ bits may vary with $d$.
+\end{theorem}
+
+Both theorems hold for selection of the best iterate
+in hindsight as well. The conclusions are for squared
+error. A lower bound does not rule out accurate
+classification by thresholding the network output.
+
+\paragraph{Why a fourth root?}
+The first gradient produces random sign features.
+The score has a large constant and a slope along
+the linear part of the target. As the mean grows,
+that slope becomes nearly parallel to the constant
+in the space of Gaussian coefficients. Only its
+perpendicular part substantially changes the signs.
+Relative to the size of the constant, this effective
+slope has size comparable to $s/d$, while many
+individual bit effects together have size at most
+order $1/d$. The two quantities cross at the
+fourth-root scale. We prove the lower bound by
+showing that only bounded Fourier degrees remain
+accessible when $s$ is polynomially small.
+When it is larger, high powers of an angular kernel
+recover Gaussian kernels on the target's linear score.
+
+\input{kernel}
+\input{negative}
+\input{positive}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript.
+\bibitem{diffuse}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A bounded-junta criterion for learning Boolean functions with a deep network}.
+Companion manuscript, especially the mask estimates
+of Section~3, angular differences of Sections~6--7
+and the junta criterion.
+\bibitem{blocks}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A Fourier cutoff for learning from hidden block counts}.
+Companion manuscript for the high-power method.
+\end{thebibliography}
+\end{document}

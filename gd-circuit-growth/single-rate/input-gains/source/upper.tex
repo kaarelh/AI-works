@@ -1,0 +1,153 @@
+\section{The second layer}
+
+For $v\in\Cset$ define
+\begin{equation}\label{eq:signs}
+ d_i(v)=\phi'(c_i^0+Z_{v,i}),\qquad
+ B_i(v)=\sum_{u\in\Cset} M_u(1+K_{vu})d_i(u),\qquad
+ S_i(v)=\sgn(a_i^0 B_i(v)).
+\end{equation}
+The one in the coefficient comes from training the upper bias.
+
+\begin{lemma}\label{lem:top}
+The following hold.
+\begin{enumerate}
+\item For $2\le t\le T$ the difference between $H^t(x)$ and
+$S(x_J)$ has RMS $O(1/\log d)$ jointly over upper rows and
+examples, both empirical and test.
+\item For every $v$ with $M_v M_{-v}\ne0$, the pattern
+$S_i(u)=1-2\one_{\{u=v\}}$ for all $u$, up to an overall row
+sign, occurs on a fraction at least $(\log d)^{-o(1)}$ of rows.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First fix an arbitrarily small constant $\nu>0$. Except on a
+fraction $O((\log d)^{-2})$ of rows,
+\begin{equation}\label{eq:margin}
+          |a_i^0 B_i(v)|\ge d^{-\nu}
+                        \qquad\text{for every }v.
+\end{equation}
+Indeed for each $v$ choose $u\ne-v$ with $M_u\ne0$. Expose the
+information of Lemma~\ref{lem:sign} and the fresh Gaussian
+coordinates on all other unoriented lines in row $i$.
+The variable $z=Z_{u,i}$ has conditional density at most $w^C$
+by the covariance lower bound. The expression for $B_i(v)$ has
+the form
+\begin{equation}\label{eq:analytic}
+      c_1\phi'(b+z)+c_2\phi'(b-z)+c_3,\qquad b=c_i^0,
+\end{equation}
+with bounded coefficients and $|c_1|\ge w^{-C}$.
+For a fixed $\lambda>0$ small relative to $\nu$, discard rows
+with $|a_i^0|<d^{-\lambda}$ or $|b|<d^{-\lambda}$ or
+$\max(|b|,|z|)>\lambda\log d$. Their fraction is
+$O((\log d)^{-2})$ by the Gaussian marginal tails, bounded density
+for $a^0,c^0$ and bounded center RMS.
+
+Set $r=e^{2b}$ and $y=e^{2z}$. The two derivatives have expressions
+$4ry/(1+ry)^2$ and $4ry/(r+y)^2$. Clear both denominators in
+\eqref{eq:analytic}. The polynomial of degree at most four obtained
+this way has magnitude $4|c_1|(r-1/r)^2$ at $y=-1/r$.
+This is at least $w^{-C}d^{-O(\lambda)}$ on the retained range.
+If the real subset of the retained $y$ interval where the
+expression is at most $d^{-\nu+\lambda}$ in absolute value has
+length $s>0$, choose five points separated by $s/10$ in it
+by successively deleting intervals. Lagrange interpolation at
+$-1/r$ bounds the polynomial there by
+$O(d^{-\nu+O(\lambda)}s^{-4})$, since denominators and argument
+ranges are at most $d^{O(\lambda)}$. Thus $s$ is small even after
+changing back to $z$, at cost $d^{O(\lambda)}$. The density bound,
+Markov and a finite union prove \eqref{eq:margin}.
+
+\paragraph{Realizing a sign pattern.}
+Take $v$ with both orientations active. Let $H_\ast$ be a fixed
+large constant relative to the powers of $w$ in the Gram bounds
+and write $b_\ast=H_\ast\log w$. Use boxes of fixed sufficiently
+small radius, centered as follows. Take $c_i^0$ near $b_\ast$,
+$|a_i^0|$ between one and two, and $Z_{-v,i}$ near $-b_\ast$.
+Then the term from $-v$ has derivative bounded below by a positive
+constant. It will dominate on every class except $v$ where its
+coefficient vanishes. If $M_v$ has opposite sign to $M_{-v}$,
+take the centers $Z_{u,i}$ on the other line representatives
+near $4b_\ast$. Both derivatives on those lines are
+$O(e^{-6b_\ast})$, whereas that at $v$ is of order
+$e^{-4b_\ast}$, giving the opposite sign at $v$.
+If $M_v$ and $M_{-v}$ have the same sign, choose a class $u$ on
+a different line with the opposite sign by balance. Set $Z_{u,i}$
+near $-b_\ast/2$ instead. Its derivative is of order $e^{-b_\ast}$
+and its opposite has derivative $O(e^{-3b_\ast})$. Thus this
+term determines the sign at $v$, since $1+K_{vu}\ge w^{-C}$,
+while the dominant term from $-v$ still wins elsewhere.
+These choices are uniform in the admitted Grams.
+
+We quantify the supply of these patterns. A fraction at least
+$\exp(-C(\log w)^2)$ of rows have readout and bias in the required
+intervals by independent initialization. At least half this
+fraction still have all centers $u_{p,i}$ in
+Lemma~\ref{lem:sign} bounded in magnitude by
+$\exp(C'(\log w)^2)$ by their RMS bounds, choosing $C'$ large.
+This does not require independence of the centers from the bias.
+The conditional Gaussian density on all specified boxes is
+therefore at least
+\[
+            \exp\left(-\exp(C''(\log w)^2)\right)
+                               =(\log d)^{-o(1)}
+\]
+using the covariance bounds and $w=\log\log\log d$ for large $d$.
+The dimension of each box is fixed. Conditional independence
+across rows proves part 2. This estimate explains the slow
+decrease allowed for the perturbations in \eqref{eq:gains}.
+
+\paragraph{Transferring the signs to the trained layer.}
+On the first step $z^1(x)$ is close in empirical joint RMS to
+$c^0+Z_{x_J}$ with small error. This follows from the first
+parameter changes, Lemma~\ref{lem:sign} and the bounded initial
+operator norm. Thus $q^1(x)$ is close to the vector with entries
+$a_i^0 d_i(x_J)$ by Lipschitz continuity, the small readout change
+and H\"older with the bounded fourth moment of $a^0$ averaged
+over rows. Also $\sup_x|F_1(x)|=O(1/L)$. Empirical label masses
+approach $M_u$ to negligible error. Consequently
+\begin{align*}
+   [V^2,c^2]&=[V^0,c^0]+D([J_*,b_*]+E),\\
+   [J_*,b_*]_{i,:}
+     &=a_i^0\sum_{u\in\Cset} M_u d_i(u)[s(u)^\top/m,1]
+\end{align*}
+with $E$ small in pair norm, by \eqref{eq:gd},
+$\|vw^\top/m\|_{\HS}=\nr v\nr w$ and Cauchy--Schwarz over inputs.
+Here the bias vector $b_*$ is unrelated to the scalar box center.
+
+Discard a small fraction so each remaining scaled error row
+has small norm and $|a_i^0|,|c_i^0|\le\log d$.
+Discard also the exceptional rows of \eqref{eq:margin}, choosing
+$\nu$ sufficiently small compared with all power savings used
+here. Evaluated at $[s(v),1]$ the leading row term divided by
+$D$ is $a_i^0 B_i(v)$. Thus at every good bottom example from
+step two onward the new parameter term, including $DE$, has
+sign $S_i(x_J)$ and magnitude at least $D d^{-\nu}/2$, since
+the scaled length of $[J_*,b_*]$ on retained rows is
+$O(\log d)$.
+
+At each input and time the fraction of initial matrix terms
+$(V^0 h^t(x))_i$ exceeding $D^{0.9}$ in magnitude is $O(D^{-1.8})$
+by the operator bound. Average over training inputs and sum over
+times. Discarding a fraction $O(TD^{-0.3})$ ensures each retained
+row has training exceptional fraction at most $D^{-1.5}$ at
+every time. This is a small deletion since $T\le D^{0.06}$
+and $L\le D^{1.06}$ for large $d$.
+Now $|r_x|\le C(1+T)$ and $|a_i^t|\le CL(1+T)^2$ on retained
+rows by \eqref{eq:gd} and the readout norm bound.
+While good margins keep magnitude at least $D d^{-\nu}/4$,
+the derivative there is at most $C D^{-2}d^{2\nu}$. Use its
+constant bound on the exceptions. The cumulative change in any
+retained scaled row after the second step is at most
+\[
+      C D L(1+T)^4\big(D^{-2}d^{2\nu}+D^{-1.5}\big)
+                                     =o(D d^{-\nu})
+\]
+for sufficiently small $\nu$. A scaled row length bounds its
+evaluation up to a factor $\sqrt2$, so induction preserves
+these margins. The same bound holds on test inputs using the
+per-input fraction estimate for $V^0 h^t$. Tanh differs from its
+sign by exponentially little on the good margins. The fraction
+of discarded rows and exceptional pairs is $O((\log d)^{-2})$
+for training and test, proving part 1.
+\end{proof}

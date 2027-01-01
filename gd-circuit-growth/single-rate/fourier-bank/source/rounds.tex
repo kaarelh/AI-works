@@ -1,0 +1,142 @@
+\section{Are two rounds necessary?}\label{sec:rounds}
+
+The answer is yes if one wants to cover everything this network
+can learn. A statistical query algorithm can ask arbitrary
+bounded functions of the input and the label. In one round it
+must choose every query before receiving any answers. The
+following separation uses the usual guarantee against any oracle
+returning answers within tolerance. It concerns statistical
+queries, not a lower bound on learners with access to raw examples.
+
+\begin{theorem}[A family requiring adaptation]\label{thm:rounds}
+There is a class of balanced Boolean rules on which the network
+learns to vanishing MSE by every update exponent $\tau>2$ and
+by no smaller or equal exponent. Yet for some $c>0$, no one-round
+algorithm with at most $e^{cd}$ statistical queries at tolerances
+at least $e^{-cd}$ can guarantee any fixed positive advantage
+over random guessing with success probability $2/3$ on this
+class. Two rounds of polynomially many queries of inverse
+polynomial tolerance recover the labels exactly. Also, any
+label-independent space of $e^{cd}$ real features, even with
+an optimal linear readout, fails to give a fixed MSE improvement
+on average under the target distribution below.
+\end{theorem}
+
+\begin{proof}
+Let $s$ be the largest odd integer at most $d/3$. Take a fixed
+known set $C$ of $s$ bits. Choose an unknown set $S$ of $s$
+bits from its complement and an unknown sign $b$. For a set
+$B$ write $z_B=s^{-1/2}\sum_{i\in B}x_i$ and
+$M_B=\sgn z_B$. Use the event $E=\{|\sum_{i\in C}x_i|=1\}$
+of probability $\pi_s\asymp s^{-1/2}$ and set
+\begin{equation}\label{eq:hint}
+           f_{S,b}=\1_E M_C M_S+\1_{E^c} b X_S.
+\end{equation}
+Thus almost all labels come from one parity. On the rare
+event of a close vote on $C$, a label gives information about
+the membership of $S$. Both terms have zero mean.
+
+\paragraph{The network.}
+We apply the count theorem of \cite[Theorem 1]{blocks} with
+two blocks of size $s$. We detail its hypotheses and the
+cutoff used here. For each block let
+$B_j=\binom{s}{j}^{-1/2}\sum_{|A|=j}X_A$ using the subsets
+of that block. The products $B_i B_j$ on the two blocks form
+an orthonormal basis for functions of the counts. Multiply
+the coefficients of the label at $(i,j)$ by $d^{-(i+j)/2}$
+and normalize the array to Euclidean norm one, obtaining $v$.
+The required rank test is a positive lower bound on the
+smallest singular value of the three columns
+$v,J_1 v,J_2 v$. Here $J_l$ lowers index $h$ in coordinate $l$
+to $h-1$ with multiplier $\sqrt{h(1-(h-1)/s)}$, killing $h=0$.
+
+The hint term in \eqref{eq:hint} is odd in each block.
+Its unique degree-two coefficient in this basis is
+\[
+             \E f_{S,b} z_C z_S
+                         =(\pi_s/\sqrt s)\E|z_S|\asymp 1/s .
+\]
+All other terms of the hint have total degree at least four,
+and its full RMS is $\sqrt{\pi_s}$. The parity part has degree
+at least $s$. Hence the weighted norm at $(1,1)$ is of order
+$d^{-2}$, while the remaining norm is
+$O(d^{-2}\sqrt{\pi_s}+d^{-s/2})$. The same bound holds up
+to a constant after either lowering, allowing $\sqrt s$ on
+the exponentially small last term, since
+$\sqrt h\,d^{-h/2}=O(d^{-2})$ for $h\ge4$.
+The three normalized columns therefore approach three
+orthonormal coordinate vectors. Visibility also follows.
+
+For a balanced count rule passing this rank test and visibility,
+the two-block theorem gives learning by exponent $\tau$
+exactly when the Fourier mass at degrees at least
+$c' d^{(2\tau-1)/3}$ tends to zero for every $c'>0$.
+The parity part in \eqref{eq:hint} has RMS tending to one
+and all degrees at least $s$. All degrees are at most $2s$.
+This gives the stated sharp cutoff. Permutation symmetry and
+the two choices of $b$ permit common resource exponents for
+the whole class.
+
+\paragraph{One round.}
+Take $S$ uniform among the $D=\binom{d-s}{s}$ possibilities
+and $b$ independent and fair. Write any query as
+$h_0(x)+y h_1(x)$, with $|h_1|\le1$. For either value of $b$
+an oracle can omit the term
+$b\,\E h_1(X)\1_{E^c}X_S$ whenever its magnitude is within
+tolerance. If it is larger, the oracle answers exactly.
+The functions $\1_{E^c}X_S$ are orthogonal over $S$ and have
+norm at most one. Thus, by Bessel's inequality, a given query
+at tolerance $\epsilon$ has at most $\epsilon^{-2}$ exceptional
+sets $S$. Condition on the random seed of a one-round learner.
+By the union bound the transcript is independent of $b$ for
+all but a fraction at most $e^{3cd}/D$ of sets, which tends
+to zero exponentially for sufficiently small $c>0$.
+For each such indistinguishable pair the labels are opposite
+on $E^c$, so the mean of the two accuracies is at most
+$(1+\pi_s)/2$. At most one can exceed $1/2$ by any prescribed
+positive constant for large $d$. Averaging over the seed
+proves the success probability bound $1/2+o(1)$ under this
+target distribution, which implies the worst-case claim.
+
+\paragraph{Two rounds.}
+For a fixed $i\in C$ request $\E f X_i X_j$ for every $j$
+outside $C$. For $j\in S$ it equals
+$(\pi_s/s)\E|z_S|/\sqrt s\asymp s^{-2}$ by symmetry, and for
+other $j$ it vanishes. Thus the first round identifies $S$.
+The second round requests $\E f X_S=b(1-\pi_s)$, giving $b$.
+
+\paragraph{Fixed features.}
+For a feature subspace of dimension $k$ chosen independently
+of the labels and hidden set, the average squared projection
+of $\1_{E^c}X_S$ is at most $k/D$, again by Bessel.
+Averaging over $b$ removes the cross term with the hint,
+which has squared norm $\pi_s$. Thus even the optimal expected
+MSE is at least $1-\pi_s-k/D$. The same proof allows random
+feature spaces independent of the target.
+\end{proof}
+
+\paragraph{The converse comparison.}
+One round can also learn tasks that this network misses.
+For a majority of three majorities on equal hidden odd blocks
+of order $d$, query all triple correlations and single-bit
+correlations. The latter identify the participating bits.
+The coefficient at one bit from each block is
+$-\tfrac12(\E|z|/\sqrt s)^3$ by the formula for majority
+on three signs, with $z$ the normalized sum in a block of
+size $s$. A triple split two and one across blocks has zero
+coefficient by symmetry. For any two distinct participating
+bits, count the possible third bits yielding a nonzero
+coefficient. For a pair from different blocks the count is
+$s$. For a pair from one block it is at most $s-2$.
+For completeness, at three bits of one block the coefficient
+has magnitude $\E|z|/(2\sqrt s(s-2))$ for $s\ge3$.
+Indeed difference the majority in one bit. The resulting tie
+indicator on $s-1$ bits has mean $\E|z|/\sqrt s$ and the
+conditional expectation of a product of two distinct remaining
+bits on the tie is $-1/(s-2)$.
+Inverse polynomial tolerances therefore recover the grouping.
+This gives exact one-round learning, whereas \cite{gates}
+rules out vanishing MSE by any fixed update exponent in
+\eqref{eq:net}. The two examples separate the network's
+learnable class from one-round statistical queries in both
+directions.

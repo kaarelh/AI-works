@@ -1,0 +1,158 @@
+\section{The population score}\label{sec:score}
+Take a standard Gaussian vector $w\in\R^d$ and independent
+centered Gaussian field $\gamma(y)$ on the cube with covariance
+$B(y^\top y'/d)$. Write
+\begin{equation}\label{eq:v}
+ v_i=\frac d\mu\,\E_Y f(Y)Y_i D(Y)\gamma(Y),\qquad
+ D(y)=\phi'(w^\top y/\sqrt d),\qquad
+ K(x,y)=\E_{w,\gamma}\sgn(v^\top x)\sgn(v^\top y).
+\end{equation}
+All signs at zero are taken positive. We use $Y$ for a fresh
+independent uniform input. The fixed normalization of $v$ will
+make its norm of constant order.
+
+The Hermite series of $C$ and $B$ have nonnegative coefficients
+summable at one. Indeed expand a function in orthonormal
+Hermite polynomials at the given variance. Taking the second
+moment of the function on a pair of correlation $t$ gives the
+sum of its squared coefficients times the corresponding powers
+of $t$, by the Gaussian generating function. For $B$ substitute
+$C(t)/C(1)$ as the correlation. The series of $C$ is odd with
+linear coefficient $m_0^2$. The outer series for $\phi'$ is
+even with positive constant and quadratic coefficients, since
+$\E(N^2-1)\phi'(\sqrt{C(1)}N)<0$. In particular $B_0,B_2>0$.
+The covariance $B$ has only even powers. We may take
+$\gamma(-y)=\gamma(y)$.
+
+For $i\in I$, let $\hat i=\{j(i),k(i)\}$ be the other two
+indices of its triple. For every fixed $1\le h<\infty$, the
+notation $O_{L^h}(\cdot)$ below bounds the indicated moment
+norm by a constant depending on $h,c_0$ times the argument.
+The following estimate is per coordinate, including when there
+are many triples.
+
+\begin{lemma}\label{lem:v}
+One can realize $\lambda$ as in \eqref{eq:abc} and independent
+standard normals $Z_i$ for $i\in I$ as part of the Gaussian family generating
+$\gamma$, independently of $w$, so that
+\begin{align}
+ v_i&=r^{-1/2}\big(\lambda w_{j(i)} w_{k(i)}
+                    +\beta Z_i\big)+O_{L^h}((rd)^{-1/2})
+                                       &&(i\in I),\label{eq:v0}\\
+ v_i&=O_{L^h}(d^{-1}) &&(i\notin I),\notag\\
+ |v|^2&=3(\lambda^2+\beta^2)+O_{L^h}(r^{-1/2}).
+                                                         \label{eq:length}
+\end{align}
+Here $|v|$ denotes Euclidean length. The remainder in
+\eqref{eq:v0} is conditionally linear in the underlying Gaussian
+field given $w$.
+\end{lemma}
+
+\begin{proof}
+It is convenient to realize the field by independent Gaussians
+for each monomial in each power of $B$. Explicitly the degree
+$\ell$ contribution is
+\[
+  \sqrt{B_\ell}\,d^{-\ell/2}
+     \sum_{i_1,\ldots,i_\ell} z_{i_1\ldots i_\ell}
+                   y_{i_1}\cdots y_{i_\ell},
+\]
+where the $z$ are independent standard normals, with $z_\emptyset$
+for degree zero. This representation gives the required law.
+Equivalently, the linear functions in the statement use this
+underlying Gaussian family, allowing extra independent Gaussians
+if necessary. Use $\lambda=q\sqrt{B_0}\,z_\emptyset$ and
+$Z_i=(z_{jk}+z_{kj})/\sqrt2$ for $\{j,k\}=\hat i$.
+
+Expand $D$ in Hermite polynomials in $w^\top y/\sqrt d$,
+with even degrees only. Its constant and quadratic terms are
+$m_0$ and $\frac q2((w^\top y)^2/d-1)$. In $D\gamma$ call the Hermite degree of $D$ plus
+the power index $\ell$ of $\gamma$ the total degree.
+Terms of different total degrees are orthogonal, by independence
+of the Gaussian arrays at different power indices and Hermite
+orthogonality. The degree-zero term
+has no contribution to \eqref{eq:v}, since $\E f(Y)Y_i=0$.
+At total degree two the only terms surviving the average in
+\eqref{eq:v} use the pair in $\hat i$, since these are the only
+pairs completing a triple. They give exactly the leading terms
+of \eqref{eq:v0}.
+
+For clarity, the second moment kernel of the term of total
+degree $\ell$ is $c_\ell (y^\top y'/d)^\ell$ with
+$c_\ell\ge0$ and $\sum c_\ell<\infty$. This follows by the
+same generating function argument and independence. For fixed
+even $\ell\ge4$ the eigenvalue of the power kernel on a Walsh
+character $y_A$ of size $j$ is at most $C_\ell d^{-(\ell+j)/2}$
+when $j\le\ell$, and zero when $j>\ell$. The ordered indices in
+the power must use each index of $A$ an odd number of times, so
+there are at most $(\ell-j)/2$ free choices of other indices.
+The vector $f(Y)Y_i$ has norm one, no constant, and degree-two
+component $p Y_{\hat i}$ for $i\in I$, zero otherwise.
+Odd levels do not contribute. The squared $L^2$ norm at
+degree $\ell$ in $v_i$ is therefore bounded by
+\[
+ C_\ell d^2\big(\1_{i\in I}\,p^2 d^{-3}+d^{-4}\big).
+\]
+For degrees $\ell\ge 12$ taken together, bound the kernel
+absolutely by $C|y^\top y'/d|^{12}$ and use the twelfth
+moment of a sign sum. This gives a squared $L^2$ bound
+$O(d^{-4})$ after scaling.
+
+For a fixed $h\ge2$, truncate instead at any large fixed even
+level $J=J(h)$. Gaussian polynomial hypercontractivity gives
+the same orders in $L^h$ for the finite part, with constants
+depending on $h,J$. For the tail before averaging, each
+Hermite coefficient of $D$ arises by expanding a bounded
+function. The tail beyond $J$ has bounded $L^{2h}$ norm
+at every $y$ by subtracting the finite series. The same
+conclusion holds for $\gamma$ and for the product tail by
+H\"older and a finite subtraction. Hence the $L^{2h}$ norm
+after averaging and rescaling is $O_{h,J}(d)$. Its $L^2$
+norm is $O_J(d^{1-J/4})$ by the power bound. Interpolation
+with $J$ sufficiently large gives $O_h(d^{-2})$ in $L^h$.
+This proves the coordinate estimates. Conditional on $\lambda$
+the leading squared lengths are averages of independent
+triple contributions with finite moments of every fixed order.
+Their mean is $3(\lambda^2+\beta^2)$ and their deviations cost
+$O_{L^h}(r^{-1/2})$, by expanding even centered moments.
+The Euclidean norm of the error vector is $O_{L^h}(d^{-1/2})$
+by the sum of the coordinate second powers in $L^{h/2}$.
+This proves \eqref{eq:length}.
+\end{proof}
+
+\paragraph{Symmetry and regularity.}
+The distribution of $v$ is invariant under simultaneous sign
+reversals on any two coordinates of one triple, and individual
+sign reversals on $I^c$. This follows from \eqref{eq:v} by
+changing variables, since $f$ is unchanged. To see that $v^\top x$
+has no atom at zero for any $x$, first condition on $w$.
+The covariance of $\gamma$ is positive definite on all even
+functions. Indeed $B$ has nonzero even coefficients of arbitrarily
+large order by the nonpolynomiality of $\phi$, and an even
+power of order at least $d$ contains every even Walsh character
+with positive coefficient. The even part of
+$f(Y)(x^\top Y)D(Y)$ is nonzero since the odd part of $f$
+is nonzero, $D>0$, and the even flips within one triple let
+$x^\top Y$ take more than one value on any orbit.
+This proves strict conditional variance.
+
+The leading form in \eqref{eq:v0} has conditional standard
+deviation at least $\sqrt3\beta$ given $w$ at every fixed input.
+Its difference from $v^\top x$ has $L^h$ norm $O_h(d^{-1/2})$
+for every fixed $h$. Indeed the joint representation of $v$
+and its leading term has the same sign symmetry, by transforming
+the Gaussian monomials along with the coordinates. Randomize by
+these sign flips. Conditional on the original coefficients, each
+triple gives an independent centered error bounded by the sum
+of its three absolute errors, and the other bits contribute
+independent signs. The sign tail bound and the error vector
+estimate prove the claim. By Jensen the conditional standard
+deviation of the difference has the same moment bound.
+Thus for any $J>0$ and every fixed $x$,
+\begin{equation}\label{eq:bottom-small}
+ \Pp_w\big(\var(v^\top x\mid w)<\beta^2\big)\le C_J d^{-J}.
+\end{equation}
+This will let us pass to empirical gradients. Directly replacing
+$v$ by its leading term, however, would give an error larger
+than the signal in the first kernel. To resolve the signal we
+retain the full vector in the next expansion.

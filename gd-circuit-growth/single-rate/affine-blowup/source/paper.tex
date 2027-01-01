@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.93in,bottom=.93in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A sharp learning time for a fully connected network with three tanh layers},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\opp}{o_{\pr}}
+\newcommand{\Opp}{O_{\pr}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\fro}{\mathrm F}
+\newcommand{\emp}{\mathrm{emp}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\sg}{\sigma}
+\newcommand{\parr}{\mathcal P}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\hs}{\mathcal H}
+\newcommand{\signaltime}{z_\infty}
+\newcommand{\evt}{\mathcal E}
+\newcommand{\identity}{\mathrm I}
+\newcommand{\bgn}{\mathrm{bg}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{A sharp learning time for a fully connected network\\with three tanh layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How soon can a deep network learn a Boolean function on $d$
+independent uniform bits? We give a sharp answer for three
+equally wide tanh layers with Gaussian fan-in initialization,
+a scaled linear readout and simultaneous gradient descent
+on all weights. The learning rate is one throughout.
+Before $c_*\sqrt d$ steps, up to any fixed relative gap,
+no target admits a nonvanishing improvement in test mean squared
+error. At leading time $c_*\sqrt d$ the targets learnable to
+vanishing error are exactly those agreeing with a signed bit
+outside a set of vanishing probability. Freezing the readout
+or either of the last two hidden matrices prevents any
+nonvanishing progress through every fixed multiple of $\sqrt d$.
+The same holds for the initial linearization. The proof relates
+the network to a linear matrix product whose gradient flow
+diverges in finite time. The nonlinear network fits the label
+in the approach to that time. We prove the result for a single
+reused sample above independent polynomial width and sample
+thresholds.
+\end{abstract}
+
+\section{The first time at which strong learning is possible}
+
+Consider a label that depends on one unknown bit, possibly
+with a sign change. There are many simple ways to learn it.
+Here the question is what happens when an ordinary dense
+network learns it with every matrix in training. Can a sequence
+of layers build the signal faster than any one of them can
+alone? Which other targets can be learned as quickly?
+
+\paragraph{Model.}
+Let $X$ be uniform on $\{-1,1\}^d$ and
+$f=f_d:\{-1,1\}^d\to\{-1,1\}$. Take one sample of $n$
+independent pairs $(X,f(X))$. With $\phi=\tanh$ applied
+coordinatewise, use three hidden layers of equal width $m$
+and output
+\begin{equation}\label{eq:model}
+   F(x)=\frac1{\sqrt m}\,
+      a^\top\phi\big(V\phi(W\phi(Bx))\big).
+\end{equation}
+The input matrix $B$ has independent centered Gaussian
+entries of variance $1/d$. The two square matrices $W,V$
+and the vector $a$ have independent centered Gaussian entries
+of variance $1/m$, with independence across all arrays.
+At each step update $B,W,V,a$ simultaneously by gradient
+descent with learning rate one on the sample mean of
+$(F-f)^2/2$. The displayed factor $1/\sqrt m$ is fixed.
+We differentiate in the entries as written. In particular,
+writing the Gaussian matrices as standard normals divided
+by a square root and updating those standard normals instead
+would change the algorithm.
+
+The network has no biases. A constant input can be added by
+including a fixed $+1$ among the $d$ coordinates, as explained
+below. Write $F_t$ for the predictor after $t$ steps and
+$\|\cdot\|_2$ for RMS on an independent test input conditional
+on the learned parameters. The statements hold as $d$ grows
+at all widths and sample sizes $m,n\ge d^K$, independently,
+for a sufficiently large absolute $K$. A deliberately
+conservative choice in the proof is $K=400$.
+
+\begin{theorem}[Sharp leading time]\label{thm:main}
+There is a numerical constant $c_*>0$, defined
+in~\eqref{eq:cstar}, with the following properties. Write
+$q=\|\E f(X)X\|$, using Euclidean norm.
+\begin{enumerate}
+\item For any fixed $C,\delta>0$ and any Boolean targets,
+\begin{equation}\label{eq:early}
+  \max_{\substack{0\le t\le C\sqrt d\\
+                  qt\le(c_*-\delta)\sqrt d}}\|F_t\|_2
+                       \longrightarrow0
+                     \quad\text{in probability}
+\end{equation}
+whenever the index set is nonempty. In particular test MSE
+stays $1+o_{\pr}(1)$ there.
+\item If $q\to1$, then for all fixed $C>c_*+\delta>c_*$
+\begin{equation}\label{eq:late}
+      \max_{(c_*+\delta)\sqrt d\le t\le C\sqrt d}
+         \|F_t-f\|_2\longrightarrow0
+                         \quad\text{in probability}.
+\end{equation}
+\item If any one of $W,V,a$ is held at initialization while
+the remaining arrays train, $\|F_t\|_2=o_{\pr}(1)$ uniformly
+through every fixed $C\sqrt d$ for every target. The same
+conclusion holds if we train the first-order Taylor expansion
+of~\eqref{eq:model} at initialization in all parameters.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:fast}
+For a Boolean target family the following are equivalent.
+\begin{enumerate}
+\item Some deterministic budgets $T_d=(c_*+o(1))\sqrt d$
+give vanishing test mean squared error in probability.
+\item $q\to1$.
+\item There are bits $i_d$ and signs $\xi_d$ with
+$\pr\{f(X)\ne\xi_d X_{i_d}\}\to0$.
+\end{enumerate}
+Adaptive selection of an iterate through such a budget
+gives the same class.
+\end{corollary}
+\begin{proof}
+If $q$ is bounded away from one on a subsequence,
+\eqref{eq:early} precludes success there. If $q\to1$,
+use~\eqref{eq:late} and take the gap to zero by a diagonal
+choice of budgets. For the structural assertion let
+$u=\E fX$. Orthogonality gives
+$\|f-u^\top X\|_2^2=1-q^2$.
+All moments of $u^\top X$ are bounded by the subgaussian
+inequality. Thus if $q\to1$,
+$\E (u^\top X)^4\to1$ by uniform integrability.
+But this fourth moment is $3q^4-2\sum_i u_i^4$, forcing
+$\max_i |u_i|\to1$. The converse follows immediately.
+\end{proof}
+
+With a constant input one may multiply each augmented
+input and its label by an independent fair sign. The loss
+and gradient on each example are unchanged by oddness of
+the network in its input. The transformed inputs are uniform
+on the full cube. The corollary then also allows targets
+approaching either constant.
+
+\paragraph{Scope.}
+The width-dependent multiplier in~\eqref{eq:model} is
+important. At initialization the readout has order-one
+Euclidean norm and the prediction has vanishing RMS.
+The theorem concerns the earliest leading time for learning
+the \emph{values} of Boolean labels. It places no condition
+on how quickly the labels approach a single bit. It does
+not classify later polynomial times, and the early assertion
+about scores alone gives no bound on sign accuracy. The
+general lower bound only addresses the specified optimizer,
+normalization and data distribution.
+
+\paragraph{Mechanism.}
+The input matrix moves little. In contrast the two square
+matrices and the readout all change substantially. Just
+before fitting, their operator or Euclidean norms are of
+order $d^{1/6}$. A direction in the first-layer features
+carries the bit correlation at scale $d^{-1/2}$. Multiplying
+the three growing factors can turn it into a prediction of
+order one. The time dependence comes from a deep linear
+gradient equation. Although this equation explodes, the
+feedback from the actual predictions is already important
+when the parameters reach the displayed scale. The proof
+will compare the systems up to any fixed small residual
+and then control the rest of the nonlinear run by a loss
+estimate. Balanced growth in linear networks has a long
+history, for example~\cite{linear}. The main issue here
+is justifying the comparison inside a fully nonlinear
+network with a finite reused sample.
+
+\input{product}
+\input{features}
+\input{reference}
+\input{moments}
+\input{tracking}
+\input{finish}
+\input{frozen}
+
+\begin{thebibliography}{9}
+\bibitem{linear}
+A.~M.~Saxe, J.~L.~McClelland and S.~Ganguli.
+\emph{Exact solutions to the nonlinear dynamics of learning in
+deep linear neural networks}. ICLR, 2014.
+\bibitem{kernel}
+A.~Jacot, F.~Gabriel and C.~Hongler.
+\emph{Neural tangent kernel: convergence and generalization in neural networks}.
+NeurIPS, 2018.
+\end{thebibliography}
+\end{document}

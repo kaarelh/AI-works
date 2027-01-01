@@ -1,0 +1,110 @@
+\section{A test without exceptional rules after rescaling inputs}
+\label{sec:gains}
+
+The tests above have hypotheses on the first projection. As
+in~\cite{gains}, we can eliminate these by a small change of
+input units. Here we keep its size fixed, so the test has
+fixed limiting integrals at every depth.
+
+\begin{corollary}\label{cor:gains}
+Fix $0<\epsilon\le1$ and draw independent $\alpha_i$ uniformly
+in $[1,1+\epsilon]$ once. Use $\alpha_i X_i$ for training and
+testing, keeping all initialization and update conventions.
+Let $f$ be any fixed Boolean rule of at most $r$ bits with
+first nonzero degree $k\ge2$. Mark each bit in a nonzero
+degree-$k$ coefficient. For almost every draw of the input
+gains, the preceding tests apply with the following changes.
+Use
+\[
+   p_\alpha(x)_A=\sum_{i\in[r]\setminus A}
+                        \alpha_i^2 x_i\widehat f(A\cup\{i\})
+\]
+in place of $p$, and initialize the finite calculation with
+\[
+ P_1=b_1+\sum_{i\le r}\alpha_i w_i t_i,\qquad
+ v_1=\E\alpha_1^2,\qquad \sigma_1^2=1+v_1 .
+\]
+Here $v_1$ uses the distribution of the gains. The resulting
+rays distinguish precisely the assignments on the marked bits.
+
+Thus at one hidden layer the learner succeeds exactly if $f$
+is odd and every relevant bit is marked. At two hidden layers
+it succeeds exactly if every relevant bit is marked. At all
+greater fixed depths apply the final direction test of
+Theorem~\ref{thm:main} to the modified finite calculation.
+\end{corollary}
+
+The statement fixes the relevant-bit gains in a sequence with
+growing ambient dimension. Equivalently draw all gains anew
+at each dimension and compare the risk with the test computed
+from those relevant gains, with error tending to zero in
+probability. In the latter formulation the test outcome itself
+can depend on the random gains.
+
+\begin{proof}
+Denote the nonzero columns of $p$ by $L_i$. Their indices
+are the marked bits. The rank is at least $k$ by the minor
+argument at the end of Section~\ref{sec:shallow}.
+Each $p_\alpha(x)$ is nonzero almost surely by its polynomial
+expression. For two assignments differing on some but not all
+marked bits, divide the columns according to whether the bit
+changed. Some column in the first part is linearly independent
+of a column in the second, since otherwise the rank would
+be one. The two corresponding gain variables give a nonzero
+mixed coefficient in a two-row minor of the two projected
+assignments. Thus they are almost surely noncollinear.
+Changing all marked bits gives opposite rays. This proves the
+class assertion, and some $M_v$ must be nonzero since any
+nonzero degree-$k$ term depends only on the marked bits.
+
+Almost surely the empirical mean of $\alpha_i^2$ differs from
+$v_1$ by $O(d^{-1/4})$ for all large $d$, by Hoeffding and
+summability. Condition on a gain sequence with these properties.
+In Section~\ref{sec:modes} the initial kernels now use the
+weighted overlap $d^{-1}\sum_i\alpha_i^2 x_i y_i$ and its value
+at identical inputs for the variance. The derivative bounds
+are uniform by the compact range of variances. In the proof
+of Lemma~\ref{lem:modes}, averaging the weighted irrelevant
+overlap still changes fixed derivatives by $O(d^{-1/2})$.
+The relevant half differences cost at most a fixed extra
+factor $4^{|A|}$ and the first-layer coefficients acquire
+$\alpha_i$. The change from the empirical variance to $v_1$
+costs $O(d^{-1/4})$. Thus all power estimates and the finite
+construction hold as stated. The symmetry under flips of
+irrelevant bits is unchanged.
+
+For Lemma~\ref{lem:initial}, the Fourier bounds for the
+initial fields now follow from mixed half differences in
+the scalar calculation and the quantitative Gaussian recursion.
+Specifically, in $b$ specified coordinates the differences
+of the first affine fields have the same moment bounds as
+before since every weight has standard deviation at most
+$2/\sqrt d$ after scaling. The product and chain rules on
+the multilinear interpolants give $O(d^{-b/2})$ in each
+fixed moment for the scalar fields, as in~\cite{deep}.
+Apply the recursion to the normalized squared coefficient
+norms for the finite-width estimate. For a matrix increment
+this uses the corresponding product kernel on two independent
+copies of the scalar law. The two gain factors in $p_\alpha$
+come from training and evaluating the same first weight.
+All remaining first-gradient and saturation estimates use
+the same powers, since the scaled sign inputs have norm
+at most $2\sqrt d$ and bounded subgaussian constants.
+
+The weighted version of the shift estimate in
+Lemma~\ref{lem:persist} follows as in the input rescaling
+section of~\cite{deep}. In particular the initial kernel
+lower bounds there use powers of the weighted overlap with
+each gain at least one. Fixed $\lambda_l>0$ are handled as
+in the proof of that lemma. No shrinking covariance gaps enter
+here since the relevant gains are fixed. The one-layer formula
+uses the same factors $\alpha_i$ in the multiaffine monomials
+and the limiting variance in the smoothed derivative. The
+independence lemma is unchanged by these nonzero factors.
+All threshold exponents and the choice of small $\zeta$ can
+be made independently of the particular fixed gains. Their
+positive gaps enter only as constants, and the power estimates
+can absorb such constants for large $d$. This proves the
+conditional statement, and bounded convergence on failure
+probabilities gives the equivalent formulation.
+\end{proof}

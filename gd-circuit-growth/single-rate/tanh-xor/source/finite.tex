@@ -1,0 +1,214 @@
+\section{The finite network and the reused sample}\label{sec:finite}
+
+Write $\E_n,\|\cdot\|_n$ for sample averages and RMS and
+$\av{\cdot}$ for an average over the $m$ second-layer neurons.
+We use Euclidean norms on coefficient vectors and the Frobenius
+norm on parameter arrays. All estimates in this section hold
+with probability tending to one through $s_t\le\log d$.
+Constants in estimates may change from line to line.
+
+\subsection{The kernel of the first layer}
+
+Define the kernel and its empirical action by
+\[
+ K(x,y)=\E_{g\sim\N(0,I_d/d)}\phi(g^\top x)\phi(g^\top y),
+ \qquad K_n u(x)=\E_{n,y} K(x,y)u(y).
+\]
+Omitting the subscript on an operator uses population averaging.
+Write $P$ for the orthogonal projection onto the bits, so
+$P_n u=x^\top\E_n X u(X)$. Put
+\begin{equation}\label{eq:kernel}
+ A=(d/\kappa)K=\alpha P+D,\qquad
+ \alpha=d\lambda_1/\kappa=1+O(1/d)
+\end{equation}
+where $\lambda_j$ denotes the eigenvalue of $K$ at each
+degree-$j$ character. We use the following estimates:
+\begin{align}
+ &\lambda_1=\kappa/d+O(d^{-2}),\quad
+   \lambda_3=\theta\kappa/d^3+O(d^{-4}),\quad
+       \sup_{j\ge5}\lambda_j=O(d^{-5}),\label{eq:eigs}\\
+ &\|\E_n XX^\top\|_{\op}\le2,\qquad
+ \|D_n\|_{n\to n}+\|D_n\|_{n\to2}\le C d^{-2},\qquad
+ \|D_n\|_{n\to\infty}\le C d^{-1/2}.\label{eq:d}
+\end{align}
+
+Here are details. For $u=x^\top y/d$ the Hermite expansion
+gives $K=\sum_{j\ \mathrm{odd}} k_j u^j$, where $k_j\ge0$
+sum to $v$, $k_1=\kappa$ and $k_3=(\E\phi'''(Z))^2/6$.
+This follows by expanding in orthonormal Gaussian Hermite
+polynomials and using integration by parts. For a power $u^l$
+the eigenvalue on a set is the probability that $l$ independent
+uniform draws from $[d]$ have precisely that set of indices
+with odd counts. Within one parity this cannot increase on
+adding two coordinates to the set. Condition on all draws
+outside the two coordinates. If there are any remaining draws
+the admissible parity patterns are equally likely, and with
+none only the smaller set is possible. Hence on sets of size
+at least a fixed $j$ the eigenvalues are $O_j(d^{-j})$ by
+symmetry and total probability, considering both parities.
+For fixed size $j$ the powers of matching parity $l\ge j+2$
+have eigenvalue $O_j(d^{-j-1})$. For $l<2j+2$ count the
+required singleton occurrences and pair the remaining draws,
+and for $l\ge2j+2$ use the absolute row sum
+$\E|X^\top y/d|^{2j+2}=O_j(d^{-j-1})$.
+These estimates imply~\eqref{eq:eigs}.
+
+In particular $D$ is positive with operator norm $O(d^{-2})$
+and diagonal bounded by $Cd$. For its feature vectors $U(x)$
+the empirical second moment differs from the population one
+by $\Opp(d/\sqrt n)$ in Frobenius norm, by taking the variance
+of the average of $U(X)U(X)^\top$. Both moments thus have
+operator norm $O(d^{-2})$. Factor $D_n$ through these features
+to get~\eqref{eq:d}, using $\sup_x\|U(x)\|=O(\sqrt d)$ for
+the last bound. The covariance of the bits uses the same
+second moment estimate.
+
+\subsection{Updates on three clocks}
+
+Let $B_0,W_0,a_0$ be the initial arrays and set
+\[
+ Z_i(x)=(W_0\phi(B_0 x))_i,\qquad z_i(x)=(W\phi(Bx))_i,\qquad
+ b_i=\sqrt{\kappa m/d}\,a_i,\qquad F=\av{b_i\phi(z_i)}/R .
+\]
+Use the time variables and increments
+\[
+ h=\frac{\kappa}{dR},\qquad
+ \tau=ht,\qquad \sigma=\tau/d,\qquad s=\tau/R,\qquad
+ \Delta=h/R .
+\]
+The initial choice of a triple occurs at bounded $\sigma$.
+Fitting the prediction amplitude requires order-one $s$.
+Set $r=f-F$, $H_i=\E_n r\phi(z_i)$ and $\rho_i=r\phi'(z_i)$.
+Unless otherwise indicated we retain rows with $|b_i(0)|\le1$.
+
+\begin{lemma}\label{lem:update}
+The simultaneous updates satisfy
+\begin{equation}\label{eq:update}
+ b_i^+=b_i+h H_i,\qquad z_i^+=z_i+h b_i A_n\rho_i+e_i,
+             \qquad \|e_i\|_\infty\le d^{-60}
+\end{equation}
+for retained rows. The readout equation is exact on all rows.
+Throughout the time interval,
+\begin{align}
+ &\mathcal L:=\half\|r\|_n^2\le2,\quad
+     |b_i|\le |b_i(0)|+2\tau,\quad
+     \|F\|_\infty\le (1+2\tau)/R,\label{eq:bound}\\
+ &\mathcal L^+\le\mathcal L+d^{-20},\qquad
+               \left|\|r\|_n^2-\|r\|_2^2\right|=o(1).\label{eq:loss}
+\end{align}
+\end{lemma}
+\begin{proof}
+Until the loss exceeds two, the readout equation gives the
+bounds on $b_i,F$ since $b_i(0)$ are independent $\N(0,\kappa/d)$
+and their average absolute value is below one with high
+probability. The average of $(1+|b_i(0)|)^4$ on the discarded
+rows, with divisor $m$, is below $d^{-100}$ with high probability
+by Gaussian tails and Markov. Their predictions are negligible
+even after summing errors over all steps.
+
+Put $u_0(x)=\phi(B_0 x)/\sqrt m$,
+$K^0(x,y)=u_0(x)^\top u_0(y)$. Hoeffding over rows and a union
+over $4^d$ pairs give
+\begin{equation}\label{eq:k0}
+                   \sup_{x,y}|K^0(x,y)-K(x,y)|\le d^{-100}.
+\end{equation}
+The exact increment of row $i$ of $W$ is
+\[
+                 \frac{b_i}{mR}\E_n\rho_i\,\phi(BX)^\top .
+\]
+The Frobenius norm of the complete increment is at most
+$2(\av{b_i^2})^{1/2}/R=O(\log d)$. Initially $W_0$ has
+bounded operator norm with high probability by the Gaussian
+matrix bound. Thus $\|W\|_{\op}\le d^{10}$ through fewer
+than $d^8$ steps. The pointwise derivative of $F$ in $B$
+has norm at most $C\|a\|\|W\|_{\op}/(R\sqrt m)$ by the chain
+rule, with $\|a\|\le C\sqrt d R\log d$. Consequently
+$\|B-B_0\|_{\fro}\le d^{22}/\sqrt m$. In the update of $z$
+the term from changing $\phi(Bx)$ therefore costs at most
+$d^{34}/\sqrt m$ in Euclidean norm uniformly in $x$.
+In the $W$ increment applied to $\phi(Bx)$, replacing each
+normalized inner product by $K^0$ costs at most
+$2\sqrt{d/m}\|B-B_0\|_{\fro}$ in the kernel entries.
+Now use~\eqref{eq:k0} and $hA=K/R$ to obtain~\eqref{eq:update}.
+
+For descent let
+\[
+  L_*=\av{\ind_{\rm retained}
+           (H_i^2+b_i^2\langle\rho_i,A_n\rho_i\rangle_n)}.
+\]
+The first variation of the predictor paired with $r$ in the
+sample inner product is $\Delta L_*$ up to $O(d^{-50})$.
+By~\eqref{eq:d}, $A_n$ is positive with bounded operator norm
+on the sample. Hence the average squared RMS change of $z_i$
+on retained rows is at most $Ch^2 L_*+O(d^{-100})$.
+In this and the following estimates the divisor is always $m$.
+Using $|b_i|\le C R\log d$ on retained rows, Taylor's theorem
+bounds the remainder paired with $r$ by
+\[
+ C\frac{1+\|F\|_\infty}{R}
+   \av{\ind_{\rm retained}\big(
+      |b_i|\|z_i^+-z_i\|_n^2+h |H_i|\|z_i^+-z_i\|_n\big)}
+       \le C h^2(\log d)^2 L_*+O(d^{-50}).
+\]
+The squared RMS change of the prediction obeys the same upper
+bound by Lipschitz continuity. Since $h^2/\Delta=\kappa/d$,
+these errors are absorbed in the first variation, up to
+$d^{-20}$. This proves~\eqref{eq:loss} for the sample by
+induction, starting with $\|F_0\|_\infty=o(1)$.
+
+Finally every retained $z_i$ is within $d^{-50}$ uniformly
+of $Z_i$ plus a function in the radius-$d^9$ ball of the
+reproducing kernel Hilbert space of $K$. Indeed sum the
+increments $(b_i/R) K_n\rho_i$ and use the bounded diagonal.
+Conditional on initialization, for each pair $i,j$ the
+expected supremum sample error on products
+$\phi(Z_i+g)\phi(Z_j+g')$ over this ball is at most
+$C(1+d^9)/\sqrt n$. The same bound holds for products of
+one such factor with $f$. To verify it use symmetrization
+and scalar contraction for Lipschitz functions with Rademacher
+signs. For the ball use
+$d^9\E\|\sum_l \epsilon_l K(X_l,\cdot)\|/n\le C d^9/\sqrt n$
+by the diagonal bound. Subtract each fixed
+shifted activation at zero for contraction and bound that
+fixed term separately. Products follow by differences of
+squares of sums, which are bounded and have Lipschitz squares
+on their ranges. Averaging the suprema over rows or pairs
+and applying Markov makes those averages at most $d^{-30}$
+with high probability. Expanding the squared residual and
+using $|b_i|/R\le C\log d$ on the retained rows proves the
+test comparison uniformly.
+\end{proof}
+
+\paragraph{The linear approximation.}
+Replace $F$ by its first-order Taylor expansion in all
+parameters at initialization. Its derivative $J_0$ into
+either test or sample RMS satisfies
+\[
+                 \|J_0\|_{\op}^2\le C/(d^2 R^2)
+\]
+with high probability. For the readout block the kernel
+$\av{\phi(Z_i(x))\phi(Z_i(y))}$ has operator norm $O(1/d)$
+in both spaces. Indeed conditional on $B_0$ the $Z_i$ are
+independent Gaussian functions of covariance $K^0$.
+Hoeffding over rows and~\eqref{eq:k0} reduce the calculation
+to the Gaussian pair expectation with covariance $K$, uniformly
+over all input pairs. To replace Gaussian covariances one may
+couple positive square roots, using
+$\|A^{1/2}-B^{1/2}\|_{\op}\le\|A-B\|_{\op}^{1/2}$ for positive
+matrices. The resulting kernel is an odd series in the overlap
+with nonnegative coefficients of bounded sum by Hermite
+expansion. Apply the eigenvalue and empirical second moment
+arguments above. For the second matrix, a variation $\dot W$
+gives the derivative
+\[
+  \frac{\sqrt\kappa}{R\sqrt d}\,
+       a_0^\top\diag(\phi'(Z_i(x)))\dot W u_0(x).
+\]
+Use $\|a_0\|\le2$ and the $O(1/d)$ second moment bound on
+$u_0$ from~\eqref{eq:kernel}--\eqref{eq:k0}. The first matrix
+uses the pointwise bound in the proof of Lemma~\ref{lem:update}.
+The sample residual update is $I-J_0J_0^*$, the tangent kernel
+iteration~\cite{kernel}. It is a contraction. Hence the total
+test change through $\log d$ in $s$ units is $O(\log d/d)$
+by the two derivative bounds. The initial prediction has
+vanishing sup norm. This proves the claimed linearized MSE.

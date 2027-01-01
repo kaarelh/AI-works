@@ -1,0 +1,96 @@
+\section{Proofs of the learning statements}
+\begin{proof}[Proof of Theorem~\ref{thm:gate}]
+At every fixed cutoff the low part of the gated parity rule is
+eventually $g=sX_1$. Take $\delta$ strictly between zero and
+$p-1/2$. In the deterministic expansion each order $l$ is a
+multiple of $X_1^l$ by simultaneous sign symmetry.
+Even orders of the score vanish. Indeed reversing both the
+target and the initial readout negates the prediction and
+the trained readout while preserving the hidden arrays, also
+in the formal recursion. Consequently $S_t=c_t X_1$.
+For this specific $g$ the coefficient bounds hold with
+$\beta=s\sqrt d$, since \eqref{eq:res} uses only $g$. Thus
+\[
+     c_t=s[1-(1-\eta\lambda_1)^t]+o(s)
+\]
+uniformly, with all terms of order three and above contributing
+at most $d^{o(1)}(s\sqrt d)^3/\sqrt d$ in total. This proves the
+first-step claim and, by approximation to arbitrary fixed precision,
+the sign claim since $c_t\ge c s$ for $t\ge1$.
+
+To verify the optimum to the sharper stated precision we use
+the integrated bound in \eqref{eq:res}. For $j=1$, $w(1)=d^{-1/2}$.
+Hence $\sum_{t<T}\eta|s-c_t|\le C s$. This alone gives an
+inverse deadline error. In fact the residuals decay exponentially
+in $t$ at every fixed order. To see it, the first order does so
+by \eqref{eq:first}. In the induction for \eqref{eq:res} every
+increment of a state coefficient at time $t$ contains a residual
+at time $t$, as does every term of $B_{t,l}$. Thus the forcing
+in the residual recursion at any higher order is bounded by a
+fixed polynomial in $d$ times $e^{-c_l t}$ for some $c_l>0$.
+All other state factors have polynomial bounds and there are
+only polynomially many terms at each fixed order. Equivalently
+one can repeat the tree bound with this estimate for the one
+increment. The score and residual have only level one when
+nonzero. Convolution with $(1-\eta\lambda_1)^t$ preserves an
+exponential bound with a smaller positive exponent.
+This proves $|s-c_T|$ smaller than every fixed inverse power.
+Finally $\|f-c_t X_1\|_2^2=1-s^2+(s-c_t)^2$ and the theorem
+follows by using the approximation above to sufficiently high
+precision.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}]
+If the criterion fails there is a subsequence on which all
+fixed levels have RMS smaller than every fixed inverse power.
+For any proposed time and gain exponents take $\delta,Q$
+larger than both and apply Theorem~\ref{thm:small} on this
+subsequence at a sufficiently large fixed polynomial width
+exponent. This rules out the claimed gain.
+
+Conversely let the criterion hold. By \eqref{eq:eigen},
+$\langle f,Kf\rangle\ge d^{-C}$ for a fixed $C$.
+At initialization the squared norm of the population gradient
+against $f$ is at least half this with high probability at
+sufficient width. Indeed the initial kernel is a scalar tree
+with just one edge, whose pointwise centered RMS is at most
+$d^{1+o(1)}/\sqrt m$ by Lemma~\ref{lem:calc}. Integrate against
+the two bounded labels. The sample gradient against $f$ differs
+in RMS by at most $O(\sqrt{d/n})$, and the initial score has
+joint RMS at most $m^{-1/2}$. The full empirical update direction
+therefore has inner product at least $d^{-C}/3$ with
+$J_0^* f$ in the population, with the sign taken for increasing
+correlation.
+
+We detail why a polynomially small step suffices uniformly for
+all sufficiently large fixed $B$. Write $u$ for the empirical
+descent direction at initialization before scaling by $\eta$.
+Its norm is bounded with high probability. The first variations
+of all preactivations along $u$ have bounded polynomial moments
+in row maximum over a fresh input and initialization, with powers
+independent of $B$. Indeed $u$ is an average of individual
+gradients with scalar factors $f-F_0$. Apply Jensen, the
+gradient formulas and Lemma~\ref{lem:calc} at two inputs, paying
+at most $d$ for one explicit inner product. Thus with high
+probability those maxima have test $L^4$ norm at most $d^2$.
+The exact output increment differs from $\eta J_0u$ in test
+RMS by at most $d^{C'}\eta^2$ for a fixed $C'$ and $\eta\le1$.
+To see this propagate the first-order remainder through the
+forward recursion in row RMS, using $C(|r|+|v|^2)$ for a
+linear preactivation change $v$ plus remainder $r$ as in
+Section~\ref{sec:finite}. Matrix increments have norm at most
+$C_H\eta$. No conversion of a remainder to row maximum is
+needed. Taking $\eta$ a sufficiently small inverse power and
+then $B$ large enough to suppress the initial score proves
+the one-step assertion by expanding the test loss.
+\end{proof}
+
+\paragraph{Scope.}
+In particular the Fourier test for weak improvement cannot be used
+as a sufficient test for strong prediction at these rates.
+The use of both first and second derivatives in the lower bound
+parallels the parity obstruction of~\cite{parity}.
+The present comparison allows a detectable low-degree signal,
+including a learned bit whose coefficient is larger than the
+initialization noise. It does not decide strong learning for
+general Boolean families with larger low-degree projections.

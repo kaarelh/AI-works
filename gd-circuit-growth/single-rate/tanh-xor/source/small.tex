@@ -1,0 +1,103 @@
+\section{From the updates to the selection equation}\label{sec:small}
+
+Write a retained neuron's preactivation as
+\[
+             z=Z_0+w^\top X+T,\qquad w(0)=0,\quad T(0)=0 .
+\]
+Use~\eqref{eq:update} and~\eqref{eq:kernel} to define
+\begin{equation}\label{eq:wT}
+  w^+=w+\alpha h b\,\E_n X\rho,\qquad
+  T^+=T+h b D_n\rho+e_i .
+\end{equation}
+By~\eqref{eq:d}, with $\Lambda=\sum_{t'<t} h|b(t')|$,
+\begin{equation}\label{eq:memory}
+ \|T\|_2+\|T\|_n\le C d^{-2}\Lambda+d^{-50},\qquad
+       \|T\|_\infty\le C d^{-1/2}\Lambda+d^{-50}.
+\end{equation}
+The same estimates apply to increments over an interval
+using the sum restricted to that interval.
+For $\tau\le C_0 d$,~\eqref{eq:bound} gives
+$\|F\|_\infty=O_{C_0}(d^{-2})$. The small output multiplier
+ensures that feedback from neurons that selected a triple
+earlier is below the initial cubic correlation on the
+other rows.
+
+\begin{lemma}\label{lem:small}
+Fix the typical initial values of Section~\ref{sec:gaussian}
+and take a large fixed $M$ as in Section~\ref{sec:ode}.
+By a time $\tau\le C_0 d$, each such row has
+$\Lambda\le C_0\sqrt d$ and the following properties.
+After a possible simultaneous sign change of $b,z$ and their
+initial values, let $j,s$ be the selected assignment and
+$(Y,V)$ the corresponding split. Then
+\begin{align}
+ \sqrt d\,b&=M+O(1/M)+o(1),&
+ \sqrt d\,(\ell_Y+w_Y)_i&=s_i(M+O(1/M)+o(1)),\label{eq:start}\\
+ \|w_V\|&\le C_0/\sqrt d .
+\end{align}
+Constants $C_0$ here can be increased by fixed amounts
+independently of $M$. The sign convention preserves the
+score and the updates by oddness of $\phi$.
+\end{lemma}
+\begin{proof}
+Use time $\sigma=\tau/d$ and variables
+\[
+ \beta=\sqrt d\,b,\qquad U_{ji}=\sqrt d\,(\ell+w)_{S_j(i)},
+ \qquad
+ Q_j=d^{3/2} q_j^0+\theta\mu c_j
+                        \sum_{t'<t}(h/d)\beta(t').
+\]
+Here $S_j(i)$ lists the three coordinates of $S_j$.
+On a compact $\sigma$ interval with $\beta,\sqrt d\|w\|$
+bounded, $\Lambda=O(\sqrt d)$ and $\|T\|_n=O(d^{-3/2})$.
+Thus $\rho=f\phi'(Z_0)+O(d^{-1/2})$ in sample RMS by
+bounded derivatives and~\eqref{eq:d}. Combining
+\eqref{eq:direct} and~\eqref{eq:wT} gives
+\begin{equation}\label{eq:T}
+        d^{3/2}T=\sum_j (Q_j-d^{3/2}q_j^0)\chi_j+o(1)
+\end{equation}
+in sample and test RMS. In particular the direct cubic
+response in the first-layer kernel has the same order as
+the initial cubic term of the second neuron.
+
+All fixed derivatives of $g_f$ are bounded in multilinear
+operator norm by constants independent of dimension, by
+H\"older and the moment bounds for unit projections of fair
+bits. Taylor expansion through the cubic term
+in~\eqref{eq:jet} gives
+\[
+ g_f(w)=\mathcal P(w)+O(d^{-2}),\qquad
+ \nabla g_f(w)=\nabla\mathcal P(w)+O(d^{-3/2})
+\]
+on the compact interval. For the scalar update expand once
+more in $T$. The quadratic remainder costs $O(\|T\|_n^2)$
+and the coefficient of each $\chi_j$ in the linear term
+tends to $\mu c_j$ up to $o(1)$ by the calculation of
+\eqref{eq:direct} and the sample estimates. In the gradient
+update the contribution of $T$ has Euclidean norm
+$O(\|T\|_n)$ by~\eqref{eq:d}. The feedback $F$ costs
+$O(d^{-2})$ in both updates. We obtain
+\[
+ \begin{split}
+ d^{3/2}H&=\sum_j c_j\left(\gamma\prod_i U_{ji}+\mu Q_j\right)+o(1),\\
+ d\,\E_n X_{S_j(i)}\rho&=c_j\gamma\prod_{l\ne i}U_{jl}+o(1),\\
+ d\,\|(\E_n X\rho)_{(\cup_j S_j)^c}\|&=o(1).
+ \end{split}
+\]
+Consequently the rescaled updates are Euler steps of
+length $h/d$ in~\eqref{eq:ode} with a vanishing perturbation
+in the vector field. The scaled coordinates outside the
+triples start at zero in $\sqrt d\,w$ and have vanishing
+total displacement. Along the convergent subsequence use
+the limiting $c$ in the differential equation.
+
+For each fixed $M$ the limiting paths up to the stated
+crossing lie in a compact set. Until leaving a slightly
+larger set the discrete error multiplies by at most
+$1+C_M h/d$ per step, with additive error
+$o(1)h/d+O_M((h/d)^2)$. Iteration through the bounded
+$\sigma$ interval precludes exit. This proves the comparison
+at the crossing and for $\Lambda/\sqrt d$, whose limiting
+integral is bounded independently of $M$. The estimates
+in Section~\ref{sec:ode} give the lemma.
+\end{proof}

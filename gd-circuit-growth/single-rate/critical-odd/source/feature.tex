@@ -1,0 +1,70 @@
+\section{How much the features change}\label{sec:features}
+
+Take $f=\chi_S$ as in Theorem~\ref{thm:feature}, and let
+$e_S$ be the corresponding coordinate vector of $E$.
+With no biases the preactivations $z_t$ are odd at every
+step, so
+\begin{equation}\label{eq:strength}
+       \E_x\chi_S(x)\frac{\sigma(z_t(x))}{\sqrt m}
+                    =\frac12 W_t \E_x\chi_S(x)u^{B_t}(x).
+\end{equation}
+The norm squared of this vector is
+$\lambda_k\|\cW_t e_S\|^2/4$ up to arbitrarily high
+inverse-polynomial precision. Indeed replace $B_t,W_t$
+by $B_0,\bar W_t$ using the comparison in
+Section~\ref{sec:transfer}. Apply~\eqref{eq:ref3} in the
+two-input formula for the squared norm and use
+$\E_x\chi_S u=\sqrt{\lambda_k}e_S$.
+At initialization $\|\cW_0 e_S\|=1$. At the successful
+deadline the reference readout squared norm is of order
+$d^{k/2}$ by Section~\ref{sec:path}, and
+$\|\cW_T e_S\|^2\le C_k d^{k/2}$ by balance. The lower
+bound follows from
+\[
+        1+o(1)=\E_x\chi_S(x)\F_T(x)
+                     =\tfrac12\sqrt{\lambda_k}\,\ca_T^\top\cW_T e_S .
+\]
+The readout estimate transfers by~\eqref{eq:ref2} and
+Section~\ref{sec:transfer}. This proves the feature and
+norm assertions.
+
+\paragraph{The initial linearization.}
+Replace $F$ by its first-order expansion at the random initial
+parameters and train by the same algorithm. The predictions
+update by applying the initial tangent kernel~\cite{tangent}
+to the empirical residual, times $\eta$. Conditional on $B_0$,
+the contribution of $a,W$ to that kernel is uniformly close,
+to any prescribed inverse-polynomial order, to
+\[
+   \mathcal K^0(x,x')=
+        \E[\sigma(Z)\sigma(Z')]
+          +K^0(x,x')\E[\sigma'(Z)\sigma'(Z')],
+       \qquad K^0(x,x')=\ip{u^0(x)}{u^0(x')}.
+\]
+Here $(Z,Z')$ is the centered jointly Gaussian pair with
+covariance given by the two-point restriction of $K^0$.
+This follows by the same independent-row concentration as
+in Lemma~\ref{lem:ref}, using the gradient rows in
+\eqref{eq:row} without the residual. The $B$ contribution
+is negligible by the first-matrix derivative estimate.
+The odd part of $\mathcal K^0$ in either argument is exactly
+$K^0/2$. Indeed the odd part of $\sigma$ contributes $K^0/4$
+and the even part of $\sigma'$ contributes another $K^0/4$
+after multiplication by $K^0$.
+
+The empirical kernel acting on $\chi_S$ therefore gives
+$\lambda_k\chi_S/2$ up to arbitrarily high inverse-polynomial
+sup error. Use Hoeffding's inequality conditional on $B_0$
+for $\mathcal K^0$ and a union bound over the cube, then
+the uniform initial approximation $K^0\approx K$.
+The empirical residual update is nonexpansive in sample RMS
+for our small rate by the initial Jacobian bound, including
+the negligible $B$ contribution. Consequently the true
+linearized residual stays within vanishing sample RMS of
+$(1-\eta\lambda_k/2)^t\chi_S$ for all $t\le T$ by summing
+the errors. The initial output is negligible by~\eqref{eq:ref2}.
+The kernel entries are uniformly bounded, so summing the
+difference recursion once more gives vanishing sup error as
+well, by taking the initial precision sufficiently high.
+When $\eta t\le C' d^{k/2}\log d$ the displayed multiplier
+is $1-o(1)$. This proves Theorem~\ref{thm:feature}.

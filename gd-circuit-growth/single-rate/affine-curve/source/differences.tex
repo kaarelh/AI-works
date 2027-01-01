@@ -1,0 +1,167 @@
+\section{Sensitivity in the growing direction and across it}\label{sec:differences}
+
+A direct Lipschitz estimate for the training trajectory
+would be too expensive to control individual neurons.
+The largest growth is in one direction, that of simultaneously
+increasing the three factors. It is spread over the neurons.
+We separate this direction from its orthogonal complement.
+
+Compare two runs with the same $B_0$ and sample, whose
+initial triples differ by at most $M^2/\sqrt m$ in parameter
+norm. Both satisfy the events of Section~\ref{sec:path}.
+Use the first run's reference and write
+$\Delta_t=\Theta_t-\widetilde\Theta_t$. Define
+\[
+ \rho_t=|\langle\Xi_t,\Delta_t\rangle|,\qquad
+ x_t=\|\Pi_t^\perp\Delta_t\|,\qquad
+          \Pi_t^\perp=I-\Xi_t\Xi_t^\top .
+\]
+\begin{lemma}\label{lem:sensitivity}
+Through the first failure of regularity in either run,
+including the failing step, or throughout the horizon,
+\begin{equation}\label{eq:sensitivity}
+ \|\Delta_t\|\le C_K p_t^2 M^2/\sqrt m,\qquad
+        x_t\le C_K p_t M^5/\sqrt m .
+\end{equation}
+Here constants can also depend on $K_0$ and the fixed
+horizon and lower bound on $q$.
+\end{lemma}
+\begin{proof}
+Work until $\|\Delta_t\|>1$. Both states are within
+$K+1$ of the first reference by Lemma~\ref{lem:track}.
+For use in the following equations let $\mathscr T_t$
+be the Hessian of $Q_v$ at the rank-one triple
+\[
+           (a^\circ,a^\circ(y^\circ)^\top,y^\circ v^\top).
+\]
+It is self-adjoint, equals two on $\Xi_t$, and has
+operator norm at most one on the orthogonal complement.
+Indeed on the three one-dimensional principal components
+the map is the three by three matrix with zeros on the
+diagonal and ones elsewhere. On transverse components
+it exchanges the parts of $g$ orthogonal to $a^\circ$
+and $(I-a^\circ(a^\circ)^\top)H y^\circ$, and likewise the
+transverse parts of $N v$ and $H^\top a^\circ$.
+The remaining components are annihilated. In particular
+$\mathscr H_Q=p\mathscr T_t+O_{\op,K}(1)$
+by~\eqref{eq:rank}--\eqref{eq:refstate}.
+
+Write $J=J_{\Theta_t}$ and use $\lambda$ as the step in
+$\tau$. The difference of the two gradient increments,
+divided by $\lambda$, equals
+\begin{equation}\label{eq:sensfield}
+  [\,\Lambda\beta p\mathscr T_t-\lambda^{-1}J^*J
+                             +\mathscr B_t\,]\Delta_t
+                 +O(d^{90}m^{-3/4}/\lambda)
+\end{equation}
+where
+\begin{align}
+ \|\mathscr B_t\|_{\op}
+      &\le C_K(1+\lambda p^3 E_t+\lambda\beta p^3 M^{70})=:A_t',
+                                                        \label{eq:At}\\
+ \|\mathscr B_t\Xi_t\|
+      &\le C_K(1+\lambda p^3 E_t+\lambda\beta p^3 M^2)=:B_t'.
+                                                        \label{eq:Bt}
+\end{align}
+To verify this, use Lemma~\ref{lem:fields} with the
+second run's residual. Its difference from $h+\beta\zeta$
+is at most $C_K\lambda p^2+E_t\lambda^2p^4$ in sample RMS
+by~\eqref{eq:score} and~\eqref{eq:basic}.
+The error on applying~\eqref{eq:secant} is bounded by
+$C_K(1+\lambda p^3 E_t)$ in operator norm. The remaining
+term in the difference is $-\lambda^{-1}J^*$ applied to
+the prediction difference. By~\eqref{eq:scoresec} the
+replacement by $-\lambda^{-1}J^*J\Delta_t$ costs at
+most $C\lambda p^3\|\Delta_t\|^2$, representable by a
+linear map of norm $O(1)$ acting on $\Delta_t$.
+This proves~\eqref{eq:sensfield} with both bounds.
+
+The positive operator $\lambda^{-1}J^*J$ has norm
+$O(\lambda p^4)$ and
+\begin{equation}\label{eq:damping}
+ \|\lambda^{-1}J^*J\Xi_t-3\Lambda^2\lambda p^4\Xi_t\|
+                                  \le C_K\lambda p^3(1+E_t).
+\end{equation}
+In fact~\eqref{eq:secant} bounds $\|J-J_*\|_{\op}$
+by $C_K\lambda p$ using duality in the sample norm.
+Then~\eqref{eq:rad} gives
+$J\Xi_t=\sqrt3\lambda\Lambda p^2\zeta+
+O_{n,K}(\lambda p(1+E_t))$. Also~\eqref{eq:refgrad}
+gives $J^*\zeta=\sqrt3\lambda\Lambda p^2\Xi_t+
+O_K(\lambda p(1+E_t))$, since $\lambda p^3$ is bounded.
+Use the operator bound for $J$ on the first error.
+
+Equations~\eqref{eq:integrals} and~\eqref{eq:logp} give
+\begin{equation}\label{eq:Aint}
+       \int (A_t')^2\,d\tau\le C_K,\qquad
+       \int_{t<t_0}B_t' p\,d\tau\le C_K M^3 .
+\end{equation}
+For the first bound the squared last term of~\eqref{eq:At}
+integrates to at most $C M^{140}\lambda^2 R^5=o(1)$.
+For the second, the first term gives $O(\log R)$, the
+second uses the third integral in~\eqref{eq:integrals}
+and the last uses $\lambda\int\beta p^4\,d\tau\le C$.
+These estimates allow enlargement of the constants in
+$A_t',B_t'$ by fixed factors. In particular
+$\sup_t\lambda A_t'=o(1)$.
+
+Ignoring the sign of $\mathscr T_t$ and using positivity
+of $J^*J$,~\eqref{eq:sensfield} bounds the one-step
+Lipschitz multiplier by
+$1+\lambda(2\Lambda\beta p+A_t')$.
+Indeed $\|J^*J\|_{\op}=O(\lambda^2p^4)=o(1)$.
+By~\eqref{eq:logp} and~\eqref{eq:Aint} its product
+from $l$ to $t$ is at most $C_K(p_t/p_l)^2$.
+The total scaled error from~\eqref{eq:Berror} is negligible
+even after these factors, since $m\ge d^{400}$.
+This proves the first bound of~\eqref{eq:sensitivity}
+and improves the provisional bound of one.
+
+Projecting~\eqref{eq:sensfield} along and across $\Xi_t$
+gives the two inequalities
+\begin{align}
+ x_{t+1}&\le [1+\lambda(\Lambda\beta p+A_t')]x_t
+                  +\lambda B_t'\rho_t+\eta_m,\label{eq:x}\\
+ \rho_{t+1}&\le [1+\lambda(2\Lambda\beta p-
+             3\Lambda^2\lambda p^4+A_t')]\rho_t
+                   +\lambda A_t' x_t+\eta_m,\label{eq:radial}
+\end{align}
+where $\eta_m=C d^{90}m^{-3/4}$. For~\eqref{eq:x}
+the compressed positive damping is again a contraction.
+Both inequalities use~\eqref{eq:damping} and the change
+of $\Xi$ bounded by $C\lambda\beta/p$, absorbed into the
+constants of~\eqref{eq:At}--\eqref{eq:Bt}.
+
+Up to $t_0$, iterate~\eqref{eq:x} with multipliers bounded
+in product by $C_K p_t/p_l$. The first estimate of
+\eqref{eq:sensitivity} and the second of~\eqref{eq:Aint}
+yield $x_t\le C_K p_t M^5/\sqrt m$.
+For $t\ge t_0$, $p\asymp R$ and
+\[
+          2\Lambda\beta p-3\Lambda^2\lambda p^4\le -2c_0 R
+\]
+for a sufficiently small $c_0>0$ depending on $q_0$,
+since $\lambda\Lambda p^3=\alpha_t+O(\lambda p)$
+and $\alpha_t\ge0.9q$. By integration of $A_t'$ in
+\eqref{eq:radial}, the product of radial multipliers is
+at most $C_K\exp(-c_0 R\lambda(t-l))$.
+The transverse multipliers have bounded product in this
+range. Let $X_*$ be the maximum of $x_t$ in the range
+considered. The part of the forcing in~\eqref{eq:x}
+from $\rho_{t_0}$ costs at most $C_K M^2\rho_{t_0}/R$.
+Indeed integrate $B_t'$ against the decaying exponential,
+using the last bound in~\eqref{eq:integrals} and
+$\lambda p^3=O(1)$. For the forcing from $x$ back through
+$\rho$, use
+\[
+ \int_{t\ge t_0} B_t'
+ \left(\sum_{l=t_0}^{t-1}\lambda
+      e^{-c_0 R\lambda(t-l-1)} A_l'\right)d\tau
+                \le C_K/R .
+\]
+This follows by Cauchy--Schwarz,~\eqref{eq:Aint} and the
+triangle inequality for shifts, since the convolution
+kernel has total mass $O(1/R)$. Thus
+$X_*\le C_K R M^5/\sqrt m+(C_K/R)X_*$, again absorbing
+the negligible $\eta_m$ terms. This completes the proof.
+\end{proof}

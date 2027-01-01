@@ -1,0 +1,255 @@
+\section{From the rotating direction to gradient descent}
+\label{sec:transfer}
+
+We finish the proof of Theorem~\ref{thm:main}. We give
+the transfer in detail to specify how the comparison of
+\cite{votes} applies when the initial linear fit has the
+wrong signs. In particular its special alignment hypothesis
+is not being assumed here.
+
+\paragraph{The product and its clock.}
+For the initial stage use
+\[
+     a'=V y,\qquad V'=a y^\top,\qquad y'=V^\top a
+\]
+in time $z$. For the deterministic system take two
+copies of $\ell^2(\{0,1,\ldots\})$ at each end of the
+matrix, the shift $T e_i=e_{i+1}$, and
+\[
+    a(0)=(e_0,0),\qquad y(0)=(0,e_0),\qquad
+                         V(0)=\diag(I+T,I+T^\top).
+\]
+Its first positive blow-up time is $z_\infty$ and its
+vector norm is denoted by $p_\infty(z)$.
+Set $\lambda=R^{-2}$, $\alpha=1/(R L)$.
+Use $U=\phi(B_0 X)/\sqrt m$,
+$U_2=\phi(\sqrt m W U)/\sqrt m$,
+$U_3=\phi(\sqrt m V U_2)/\sqrt m$, and $G=a^\top U_3$,
+temporarily holding the first matrix at its initial value.
+Write $D_j$ for the derivative mask at the preactivation
+$Z_j$ of hidden layer $j$. With $\E_n$ denoting the sample
+mean, the derivative $J$ of $G$ in the triple $(a,V,W)$
+has adjoint
+\[
+       J^*f_d=\E_n f_d
+       (U_3,(D_3 a)U_2^\top,(D_2 V^\top D_3 a)U^\top).
+\]
+The actual update in these three arrays is
+$\alpha J^*(f_d-\alpha G)$ up to negligible errors from
+the motion of $B$. Section 2 of~\cite{votes} proves this
+estimate and the initial feature bounds used below.
+We use Euclidean and Frobenius parameter norms as there.
+
+For the finite product use the initial $a_0,V_0$,
+$y(0)=W_0 v_*$ where $v_*$ is the normalized projection
+of $U$ on $\zeta_d=(\E f_d X)^\top X/q_d$, and the grid
+\[
+             z_t=\alpha\lambda\Lambda q_d t.
+\]
+Up to the first $t_\epsilon$ with
+$p_\infty(z_t)\ge\epsilon R$ the comparison is to
+$(a(z),V(z),W_0+(y(z)-y(0))v_*^\top)$.
+The size and error estimates of Sections 2--4 of
+\cite{votes} require one modification. In the block
+comparison, the coefficient of the coupling between
+$a$ and $V$ uses $\E_n|\zeta_d|\to\rho$ in probability.
+Thus the matrix for the leading growth of the distance,
+after division by $\Lambda q$, is now
+\begin{equation}\label{eq:matrix}
+   \frac1q
+    \begin{pmatrix}
+       0&\rho/\mu_3&1\\
+       \rho/\mu_3&0&1/\mu_2\\
+       1&1/\mu_2&0
+    \end{pmatrix}.
+\end{equation}
+No other block uses agreement of the initial threshold
+with the label. In particular the reference gradient
+estimate uses only the bit correlations of $f_d$.
+The matrix norm in~\eqref{eq:matrix} is strictly less
+than $2.99$. Substitute the upper bounds on entries
+from~\eqref{eq:constants} and $\mu_2>0.735,\mu_3>0.8$
+as in~\cite{votes}. For off-diagonal bounds $x,y,z$,
+direct substitution gives
+$2.99^3-2.99(x^2+y^2+z^2)-2xyz>0$
+and $x,y,z<2.99$, proving the claim by positive definiteness
+and nonnegative entries. The growth argument needs any
+exponent strictly between this norm and three. Use
+$\nu=2.995$ in place of $2.95$.
+
+Consequently at
+$(t_\epsilon-t_c)/(R^2 L)=-1/(\gamma\epsilon)+o(1)$
+the distance divided by $R$ is bounded by
+$O_{\pr}(\epsilon^3)$, uniformly as $\epsilon\downarrow0$
+after $d\to\infty$. This is the entry estimate of
+Section 4 of~\cite{votes}. The comparison error there
+is the sum of terms bounded in expectation at scale
+$\lambda p_\infty^4$ per unit product time, with
+amplification bounded by a constant times the ratio of
+the sizes to power $\nu$. Integration using
+$p_\infty'=p_\infty^2+O(1)$ gives
+$O_{\pr}(\lambda(\epsilon R)^3)$ in parameter norm,
+explaining the strict exponent in the comparison.
+The scores vanish uniformly through this stage.
+The frozen and linearization comparisons there already
+apply to all targets.
+
+\paragraph{Representing the moving projection.}
+Let $Q_d$ be the isometry obtained from the columns of
+$\lambda^{-1}\E_X U\xi_d^\top$ by right multiplication
+by their inverse Gram square root. With high probability
+these columns have Gram matrix $I+O(\lambda^2)$ by the
+initial feature estimates of~\cite{votes}. In sample
+and population RMS,
+\begin{align}
+     Q_d^\top U &=\lambda\xi_d+o(\lambda),\nonumber\\
+     \lambda^{-1}\E_X U H_0(\xi_d)
+              &=Q_d\E_\xi \xi H_0(\xi)+o(1)             \label{eq:basis}
+\end{align}
+for bounded $H_0$ continuous almost everywhere under the
+limiting law. Indeed the singleton eigenvalue of the
+initial feature kernel is $\lambda^2+O(\lambda^4)$ and
+the higher ones are $O(\lambda^6)$, with a uniform
+negligible finite-width error. The second estimate now
+uses~\eqref{eq:projection}, and also holds with a
+vanishing RMS change of $H_0$ by the RMS operator bound
+on $U$. In particular $v_*=Q_d e+o(1)$.
+
+At $z_{t_\epsilon}$ fix $u_a=a/\|a\|$, $b=y/\|y\|$ from
+the finite product. Set $g_i=\sqrt m(u_a)_i$ and
+$A=(A_{g_i}/\sqrt m)_i$, $Y=(Y_{g_i}/\sqrt m)_i$.
+With $\beta,A_g,Y_g$ from~\eqref{eq:ode} use the
+network reference
+\begin{equation}\label{eq:path}
+   \Theta_\circ(s)=(R A,\ V_0+R Y b^\top,\
+                           W_0+R b (Q_d\beta)^\top).
+\end{equation}
+The empirical law of $g_i$ tends to the Gaussian law
+with all fixed moments by rotation invariance of the
+finite product. The scaled coordinates of $b$ have the
+same property. At $s_0$ the new reference differs from
+the old one by $o_{\pr}(R)$ for fixed $\epsilon$ by
+the rank-one asymptotic of the matrix product and
+$v_*=Q_d e+o(1)$. Use one local time step
+$\alpha/R=1/(R^2 L)$ per actual update from $t_\epsilon$.
+
+Uniformly on each fixed finite interval $[s_0,S]$, the
+field on~\eqref{eq:path} satisfies
+\begin{align}
+       J_\circ^* f_d&=\Theta_\circ'(s)/R+o_{\pr}(1),
+                                                    \label{eq:field}\\
+       \E_n f_d G_\circ/R&=\E_g A_g H(Y_g,\beta)+o_{\pr}(1).
+                                                      \label{eq:align}
+\end{align}
+Here are the changes in the proof of Section 6
+of~\cite{votes}. In sample RMS the two feature shifts are
+\[
+ U_{2\circ}=U_2^0+R(\beta^\top Q_d^\top U)D_2^0 b
+                                      +O_{\pr}(R^{-2}),\qquad
+ Z_{3\circ}/\sqrt m=Z_3^0/\sqrt m+
+                \mu_2(\beta^\top\xi_d)Y+o_{\pr}(1).
+\]
+The same Taylor and centered-mask estimates apply
+since $\|\beta\|$ is bounded and~\eqref{eq:basis}
+holds in a fixed-dimensional space of projections with
+bounded moments. The centered shifted third-layer kernel
+estimate there applies with $\zeta$ replaced by
+$\beta^\top\xi_d$. For a deterministic shift vector $t$,
+center $\phi(Z_{3i}^0+t^\top\xi_d)$ or its derivative by
+its Gaussian row expectation with variance $v_2$.
+The kernel of this centered vector divided by $\sqrt m$
+is bounded by $C|X^\top X'/d|+d^{-80}$ by conditional
+row concentration and Gaussian interpolation.
+Its empirical RMS operator norm therefore vanishes.
+A fixed mesh of shifts in the finite-dimensional vector
+space, followed by removal of large coordinates using
+the bounded moments of $Y$, proves the same estimate
+for the row-dependent shifts $\mu_2 Y_{g_i}\beta$.
+This avoids any independence assumption between $g_i$
+and the initial matrices.
+
+In the readout block, replacing the third activation by
+its shifted mean gives the vector of $H(Y_{g_i},\beta)/
+\sqrt m$, proving that block and~\eqref{eq:align}.
+In the $V$ block the surviving term is
+\[
+         \E_n f_d(\beta^\top\xi_d)(D_{3\circ} A)(D_2^0 b)^\top.
+\]
+The initial $U_2^0$ term costs $O_{\pr}(R\lambda)$
+in Frobenius norm by projection on test matrices.
+After replacing the second mask by its mean on $b$
+and the third by the shifted mean, the displayed term
+gives $Y'b^\top$ by the second scalar equation.
+Both replacements use the same centered operator estimates
+as in~\cite{votes}. Finally the $W$ block up to vanishing
+error is
+\[
+   R^2 b\,\E_n f_d
+     \left[\E_g Y_g A_g \kappa(Y_g\beta^\top\xi_d)\right]U^\top .
+\]
+Indeed the $V_0$ part costs $O_{\pr}(R\lambda)$ and
+the estimated masks on the two diffuse vectors give
+this expression. The fixed-dimensional projection
+in~\eqref{eq:basis} now gives $b(Q_d\beta')^\top$.
+Independent sample replacement for this last expression
+costs $O_{\pr}(R^2/\sqrt n)$ before taking limits.
+All scalar sample replacements and limits use fixed
+meshes and bounded moments as in~\cite{votes}. The
+right sides of~\eqref{eq:ode} and their derivatives
+on the interval grow at most polynomially in $|g|$.
+These facts prove~\eqref{eq:field}--\eqref{eq:align}.
+
+\paragraph{Comparison past the change of direction.}
+Section 7 of~\cite{votes} applies to the new reference
+as follows. On the early part of the local interval
+where $P=1/(-\gamma s)$ is small use the same matrix
+bound~\eqref{eq:matrix}. The reference has the required
+form with $b$ as second-layer direction and
+$Q_d\beta/\|\beta\|$ as first-layer direction.
+By~\eqref{eq:germ} the latter differs from $Q_d e$
+by $O(P^4)$. Its normalized input projection has
+mean absolute value $\rho+O(P^4)+o_{\pr}(1)$, so the
+additional error can be absorbed in the strict margin
+for $\nu$. The argument only uses the direction at
+the current time, since its derivative is already
+accounted for by~\eqref{eq:field}. The envelope in
+\eqref{eq:envelope} bounds the reference vectors by
+the same Gaussian coordinate tails as in~\cite{votes}.
+
+For precision, if $\mathcal D$ is distance divided
+by $R$, the early multiplier per unit local time in
+the difference inequality is at most
+$\nu\gamma P+C K P^3$ where $K$ is a truncation level
+on scaled Gaussian coordinates. The forcing is bounded by
+$C P^2 e^{-c K^2}+o_{\pr}(1)$ for each fixed $K,\epsilon$,
+including the $O(1/L)$ feedback in the field.
+On the remaining fixed interval use a growth bound
+$C_S(1+K)$ from the same argument. The proof in
+\cite{votes} uses the rank-one form, scaled fourth moments,
+the bounds on tails and $\|\beta\|\le P$ on the early
+interval, all verified above. On integrating the bounds
+the distance up to any fixed local endpoint $S$ costs
+at most
+\[
+        O_{\pr}(1)\, e^{C_S K}\epsilon^{-\nu}
+                (\epsilon^3+e^{-c K^2})+o_{\pr}(1).
+\]
+Take $K=C'\sqrt{\log(1/\epsilon)}$ with $C'$ sufficiently
+large and use $\nu<3$. This proves arbitrarily good
+matching for any fixed endpoint in the successive limits.
+
+Choose $S$ first sufficiently large in~\eqref{eq:goal}
+and then use this matching and~\eqref{eq:align}.
+At time $t_a=t_c+O_S(R^2L)$ the ratio
+$\E_n f_d F_{t_a}/(\alpha\|a\|)$ can be made arbitrarily
+close to one in probability, with
+$1/L\le\alpha\|a\|\le C_S/L$ and
+$\|a\|+\|V-V_0\|_{\fro}+\|W-W_0\|_{\fro}\le C_S R$.
+Through this point both sample and test scores have
+vanishing RMS. These are precisely the entry conditions
+for the final bounded-output loss comparison in
+Section 8 of~\cite{votes}. That argument uses only
+$|f_d|=1$, the sizes and initial feature bounds.
+It gives the amplification of the output to $\mathcal A_t$
+and retention of the fit through every fixed multiple of
+$R^3 L$. This completes the proof of Theorem~\ref{thm:main}.

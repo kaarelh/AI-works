@@ -1,0 +1,89 @@
+\section{Gaussian vector computations}\label{sec:program}
+
+A program is a finite directed acyclic graph of depth at most $L\ge1$.
+Its nodes are columns $h_v\in\R^m$. Write $\bar h=m^{-1}\sum_i h_i$
+for the mean over rows and $\ip uv=u^\top v/m$. With $B\ge2$ the
+permitted operations are the following.
+\begin{itemize}
+\item Inputs in $\I$ are independent standard Gaussian columns.
+Constant columns have magnitude at most $B$.
+\item Take linear combinations of earlier columns with sum of absolute
+coefficients at most $B$, multiply two columns pointwise, or apply a
+scalar function $\psi$ pointwise with $|\psi(0)|$ and the first four
+derivatives bounded by $B$.
+\item A node $v$ in a list $\B$ broadcasts the average of an earlier
+column $h_{i(v)}$, returning $\bar h_{i(v)}\one$.
+\item At a call $a$ in a list $\A$, let $q_a$ be an earlier column.
+Return $Gq_a/\sqrt m$ or $G^\top q_a/\sqrt m$ for a chosen matrix
+$G$ from a list of independent standard Gaussian matrices, independent
+also of $\I$. Reuse of a matrix is unrestricted.
+\end{itemize}
+All lists, coefficients and operations are deterministic. The size
+of the graph and even the program itself may depend on $m$.
+Write $a\ppr b$ for calls on the same matrix in the same direction
+and $a\bwd b$ for calls on that matrix in opposite directions. Use
+a topological ordering, so $b<a$ means earlier in that order.
+
+\subsection{The scalar calculation}
+
+Write $\Ss=\I\cup\A$. Given numbers $\mu_v$ for broadcasts and
+$c_{ab}$ for pairs $b<a$, $b\bwd a$, define scalar functions $H_v(g)$
+of variables $g=(g_a)_{a\in\Ss}$ as follows. At input $a$ take $g_a$.
+Use the stated constants and scalar operations. At a broadcast return
+$\mu_v$. At a call return
+\begin{equation}\label{eq:response}
+             H_a(g)=g_a+\sum_{b<a,\ b\bwd a} c_{ab}\,Q_b(g),
+\end{equation}
+where $Q_b(g)$ denotes the scalar function for the query $q_b$.
+These functions depend on the supplied numbers, held fixed during
+differentiation.
+
+Now take $g$ centered Gaussian with covariance $\Sigma$.
+The input block is identity, independent of the calls. Covariances
+between calls vanish except within parallel groups. Set successively
+\begin{align}
+ \mu_v&=\E H_{i(v)}(g),\nonumber\\
+ \Sigma_{ab}&=\E Q_a(g)Q_b(g)\quad(a\ppr b),&
+ c_{ab}&=\E\partial_{g_b}Q_a(g)\quad(b<a,\ b\bwd a).
+                                                           \label{eq:state}
+\end{align}
+The derivatives are ordinary partial derivatives on the ambient
+coordinate space, even if $\Sigma$ is singular. The equations are
+triangular. At a given depth the query functions depend only on
+earlier depths. For each parallel group the new covariances form a
+Gram extension of the old block because the previous Gaussian
+marginal is unchanged. Coefficients from calls at the same depth are
+zero. Thus all numbers are well defined. Write $\ell_v=\E H_v(g)$
+for the resulting means.
+
+For example, suppose $u$ is an input column, $h_1=Gu/\sqrt m$ and
+$h_2=G^\top\psi(h_1)/\sqrt m$. Then the second response is
+$g_2+(\E\psi'(g_1))u$ in scalar notation. The two call Gaussians
+are independent, and $g_2$ has variance $\E\psi(g_1)^2$.
+The extra term predicts the component along the original input.
+
+\begin{theorem}[Quantitative Gaussian recursion]\label{thm:program}
+For an absolute constant $C$ let $p\ge2$ and
+\[
+        A_p=\big[C(B+L+p+\log(2m))\big]^{2^{C(L+1)}} .
+\]
+If $A_p/\sqrt m\le1$, then for every node
+\[
+                     \|\bar h_v-\ell_v\|_{L^p}\le A_p/\sqrt m .
+\]
+The same $C$ works for all finite graph sizes.
+\end{theorem}
+
+\paragraph{Conventions for the proof.}
+Call a positive deterministic factor controlled if bounded by
+$A_p$ for some absolute $C$, which may increase between estimates.
+Use $M$ for such a bound. We always use $p\ge2$.
+This convention absorbs fixed powers and products, factors $L$
+and $B$, and replacing $p$ by $2^{O(L+1)}p$. It also absorbs raising
+a controlled bound to the power $2^{O(L+1)}$. In particular a
+depth induction of at most $L+1$ stages with a recurrence
+$M_{j+1}(p)\le M(p)(1+M_j(C_0p))^{C_0}$ for absolute $C_0$
+has controlled final bound, by unrolling. The number of such separate
+inductions in the proof is absolute. Conditions of the form
+$M/\sqrt m\le1$ at the end are absorbed by choosing the single
+constant in the theorem large enough.

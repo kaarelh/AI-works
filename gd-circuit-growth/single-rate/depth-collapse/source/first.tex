@@ -1,0 +1,205 @@
+\section{The first gradient and a finite reference system}
+
+Take a separate list of $N$ independent inputs and their negatives,
+independent of the training sample. Write $\E_\old$ for the average
+on this list of $2N$ points. Choose $N$ a sufficiently large fixed
+power of $d$ and choose the width threshold afterward. The use of
+antipodal pairs makes \eqref{eq:sym} exact for the reference system.
+
+Define
+\[
+     G_{A}=d^{j/2}\E_\old \chi_A(x)q_1^0(x),\qquad
+     s(v)=\sgn\bigg(\sum_{|A|=j,\ A\subseteq[r]}v_A G_A\bigg),
+                                 \qquad v\in\Rays .
+\]
+Use opposite conventions for zero arguments on opposite classes.
+The reference system for time one takes
+$h_1^*(v)=s(v)$, and computes all the other forward and reverse
+fields $h_l^*(v),z_l^*(v),q_l^*(v),g_l^*(v)$ for $l\ge2$ at the
+\emph{initial} upper parameters. The exact reference fields do
+not involve the training sample.
+
+\subsection{Exposing the initial matrices}
+
+Call the initial fields on the list the old fields. Let $P_l$
+project onto the span of old $h_l^0$ columns, and $Q_l$ onto
+the span of old $q_l^0$ columns. Each has rank at most $2N$.
+Expose the list, $W^0,a^0,b_l^0$, then all $V_l^0P_{l-1}$ in
+forward order. Next expose the reverse actions on the old
+$q_l^0$ columns in reverse order. After these exposures the
+unused block of each matrix has the form
+\[
+             (I-Q_l)B_l(I-P_{l-1})
+\]
+with independent fresh Gaussians of variance $1/m$ in $B_l$.
+Indeed at each stage the next query is specified by what has
+been exposed, and in orthonormal bases adapted to the spaces
+the remaining coordinates are independent standard Gaussians
+after the factor $\sqrt m$.
+
+We record the initial kernels. At $t=x^\top y/d$ define
+$C_0(t)=t$ and
+\[
+  C_l(t)=\E\phi(Z)\phi(Z'),\quad
+  J_l(t)=\E\phi'(Z)\phi'(Z'),\quad
+  B_l^{\rm rev}(t)=\prod_{s=l}^H J_s(t)
+\]
+using centered Gaussian pairs of variance $1+C_{l-1}(1)$ and
+covariance $1+C_{l-1}(t)$. The normalized Grams of old $h_l^0$,
+$\phi'(z_l^0)$ and $q_l^0$ on the list are within negligible
+entrywise error of $C_l,J_l,B_l^{\rm rev}$ respectively.
+For the forward kernels use conditional independence across rows,
+a union bound over the polynomial list and Gaussian interpolation.
+Expectations are Lipschitz in pair covariances and variances by
+bounded second partial derivatives. For $q_H^0$ also average
+over $a^0$. At a reverse step before the new action is exposed,
+$g_{l-1}^0$ on the list can be written as
+\begin{equation}\label{eq:oldrev}
+     P_{l-1}(V_l^0)^\top q_l^0
+                      +(I-P_{l-1})R_l^\top q_l^0
+\end{equation}
+with a fresh independent matrix $R_l$ of variance $1/m$.
+The first term is negligible in column RMS. In the original law,
+conditional on all hidden matrices, biases and the list, the
+projected column is linear in $a^0$ by a map of rank at most
+$2N$ and bounded operator-norm moments, so the expected squared
+norm is $O(N/m)$. The projection removed from $R_l^\top q_l^0$
+is also negligible by rank. The latter unprojected fields are
+conditionally independent across rows, with covariance the
+normalized Gram of the queried $q_l^0$. Averaging after multiplying
+by the already known lower mask gives the stated reverse kernel.
+Auxiliary Gaussian coordinates used to realize \eqref{eq:oldrev}
+can be kept, leaving the unused blocks fresh by sampling them
+independently afterward.
+
+The power series of $C_l,J_l$ for $l\ge1$ and $B_l^{\rm rev}$
+have positive coefficients in every degree. Indeed the Gaussian
+pair expectation as a function of correlation has coefficients
+the squared orthonormal Hermite coefficients, by the generating
+function and approximation in $L^2$. Both tanh and its derivative
+have infinitely many nonzero coefficients. The added one in the
+covariances gives the claim after substitution, first for $l=1$
+and then by induction. All these scalar kernels are Lipschitz
+on $[-1,1]$ by the same interpolation argument.
+
+\subsection{Signs and saturation}
+
+\begin{lemma}\label{lem:first}
+Let $K_{uv}=\ip{s(u)}{s(v)}$. On representatives of opposite
+rays, $K$ has its smallest eigenvalue bounded below by a positive
+constant. Thus $1+K_{uv}\ge c>0$ unless $u=-v$.
+Also $\nr{P_1s(v)}$ is negligible. For every fixed $\lambda>0$
+the arguments defining $s(v)$ exceed $d^{-\lambda}$ in magnitude
+outside a small fraction of rows. This last fraction can be made
+negligible by taking $\lambda$ and the polynomial thresholds
+large. Finally,
+\[
+       \nr{h_1^t(x)-s(R(x))}\quad\text{is small for }1\le t\le T
+\]
+outside empirical and test sets of smaller than any inverse
+polynomial measure.
+\end{lemma}
+
+\begin{proof}
+Before exposing the reverse query in $V_2^0$, replace $g_1^0$
+on the list by $R_2^\top q_2^0$ from \eqref{eq:oldrev} at
+negligible RMS cost even after multiplication by $d^{j/2}$.
+The resulting approximations to $G$ are conditionally independent
+Gaussian vectors across rows. At row $i$ their covariance is
+the normalized Gram of the vectors
+\[
+     d^{j/2}\E_\old\chi_A(x)m_i(x)q_2^0(x),\qquad
+            m_i(x)=\phi'((W^0x+b_1^0)_i).
+\]
+By the old Gram estimates this covariance is within negligible
+error in mean absolute value across $i$ of
+\[
+    C_i(A,B)=d^j \E_{X,Y}\chi_A(X)\chi_B(Y)m_i(X)m_i(Y)
+                                  B_2^{\rm rev}(X^\top Y/d).
+\]
+Here $X,Y$ are independent inputs. Replacing the list double
+average by this population integral costs $O(N^{-1/2})$ before
+scaling by counting overlapping independent pairs, also for the
+paired list.
+
+The upper kernel dominates $c d^{-j}$ times the projection onto
+degree-$j$ characters in positive semidefinite order, by its
+positive expansion and the coefficient $j!d^{-j}$ in the $j$th
+power of the normalized overlap. The conditional expectation of
+$m_i$ given the $r$ relevant signs is at least
+$\ell_i=\exp(-2|b_{1,i}^0|-2(1+\sqrt r)\|W^0_{i,:}\|_2)$ by
+Jensen and $\phi'(z)\ge e^{-2|z|}$. Thus
+$(\E m_i\chi_A\chi_B)_{A,B}\succeq \ell_i I$ and
+$C_i\succeq c\ell_i^2 I$. Inverse moments of every fixed order of
+$\ell_i$ are bounded uniformly. The $C_i$ are IID with bounded
+expected trace. Indeed after averaging $m_i(X)m_i(Y)$, the kernel
+in that expectation is invariant under signed permutations, is
+positive semidefinite and has bounded diagonal. Each of the
+$\binom dj$ eigenvalues at level $j$ is $O(d^{-j})$ before scaling.
+
+The Gaussian small-interval bound, truncation at small $\ell_i$
+and Markov prove the margin statements, including transfer
+back to the exact $G$. A fixed positive fraction of the conditional
+covariances have eigenvalues bounded above and away from zero,
+by the trace and inverse moment bounds and row independence.
+On these rows the conditional Gaussian density is uniformly
+bounded below on a fixed ball. The signs of distinct unoriented
+linear forms are linearly independent there, since at a generic
+point of one hyperplane only its own sign jumps. Their Gram thus
+has a positive lower bound by integration and concentration across
+independent rows. Conditional centering of the signs and the rank
+of $P_1$ give negligible $\nr{P_1s(v)}$ first on the Gaussian
+approximation and then on exact signs. Degenerate rows are
+negligible by the covariance comparison and inverse moments.
+
+For the actual update, each fixed degree-$b$ Fourier coefficient
+of an initial field $q_l^0,h_H^0$ or
+$q_l^0(h_{l-1}^0)^\top/m$ has expected squared norm $O_b(d^{-b})$
+by permutation symmetry, Parseval and bounded expected squared
+norm of the field. The prediction term in the population gradient
+costs negligible error by $\E |F_0(x)|^4\le3/(m^2 L^4)$ and
+Cauchy--Schwarz. Sampling errors of the first step have expected
+squared norm $O(D^2(d+1)/n)$ by conditional variance. It follows
+that first changes to $a,b_l,V_l$ are small in their respective
+norms. The weight change satisfies
+\begin{equation}\label{eq:W1}
+    (W^1-W^0)x=d^\delta\sum_A p(x)_A G_A+(E+E')x ,
+\end{equation}
+where $E$ is sample independent and small in normalized norm and
+$E'$ is negligible. Indeed multiplication by one input sign
+lowers the degree-$k$ terms containing it to degree $j$ as in
+\eqref{eq:p}. All other terms have degree at least $k$, or
+$k+1$ on irrelevant columns, so the remaining expected squared
+norm is $O(D^2d^{-k})$. The independent auxiliary list contributes
+negligible additional error by conditional variance.
+
+Take the sign margins with $\lambda=\delta/4$. Since the finitely
+many $\|p(x)\|_2$ are bounded below, \eqref{eq:W1} gives the
+intended first sign with magnitude of the preactivation at least
+$d^{\delta/2}$ on all but a small fraction of rows and, per
+remaining row, an exponentially small fraction in a power of $d$
+of inputs. Indeed retain rows with bounded initial and $E$ row
+norms, biases at most $d^{\delta/3}$ in magnitude and negligible
+errors small enough to cost at most one per input. Use the
+subgaussian tail of the initial and $E$ linear forms. For training
+inputs impose this estimate on the sample-independent terms before
+selecting rows by sampling errors. Markov first over pairs and
+then rows only decreases the exponential powers.
+
+At every time $\nr{A^t}\le\nr{A^0}+t\eta$ by nonexpansion of
+the linear part of the readout update. Thus residuals and raw
+readout RMS are polynomially bounded. Every upper matrix has
+polynomial operator norm, inducting from the top in
+\eqref{eq:gd} and using bounded masks. Hence the incoming
+signal $g_1^t$ has polynomial RMS uniformly in inputs. Discard
+a further fraction $d^{-1}$ of bottom rows to bound the empirical
+RMS on each remaining row by a polynomial at every time, by
+summing squares over time. As long as the good margins retain
+half their size, the bottom masks on those examples are
+exponentially small. Use Cauchy--Schwarz on the exponentially
+rare remaining training inputs. Each retained row then moves
+by less than any inverse power in all later steps, even after
+multiplication by the input norm. Induction preserves the margins.
+Averaging the exceptional row-input pairs and using bounded
+activations proves the last assertion.
+\end{proof}

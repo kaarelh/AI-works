@@ -1,0 +1,165 @@
+\section{Concentration over changing directions}\label{sec:operator}
+
+Put $\lambda=R^{-2}$ and $\alpha=1/(R L)$.
+Temporarily use $B$ at its initial value $B_0$. Write
+\begin{align*}
+ U&=\phi(B_0 X)/\sqrt m,\qquad
+ U_2=\phi(\sqrt m W U)/\sqrt m,\qquad
+ U_3=\phi(\sqrt m V U_2)/\sqrt m,\\
+ G&=a^\top U_3,\qquad
+ \Theta=(a,V,W),\qquad
+ \size=1+\|a\|+\|V-V_0\|_{\fro}+\|W-W_0\|_{\fro}.
+\end{align*}
+We use $Z_j$ for the unnormalized preactivation and
+$D_j=\diag\phi'(Z_j)$ for the derivative mask.
+Superscripts zero on these quantities and on features
+denote initialization. Use $\|\cdot\|_n$ for sample RMS
+and $\|\cdot\|_{\rms}$ for either sample or test RMS.
+Inside moment norms use Euclidean or Frobenius norms,
+and the Euclidean product norm for a parameter triple.
+For the derivative $J$ of $G$ into sample RMS,
+\begin{equation}\label{eq:J}
+   J^*r=\E_n r
+   \left(U_3,\ (D_3a)U_2^\top,\ (D_2 V^\top D_3 a)U^\top\right).
+\end{equation}
+Through any fixed multiple of $R^3 L$ while $\size\le d^2$,
+the actual score and increments in the triple differ
+from $\alpha G$ and $\alpha J^*(f-\alpha G)$ by at most
+$d^{40}/\sqrt m$, as proved in Section 2 of~\cite{votes}
+by summing the first-matrix gradients. We retain the
+actual training of $B$ throughout.
+
+\paragraph{Initial and current projections.}
+We use the following high probability estimates from
+Section 2 of~\cite{votes} and Section 2 of~\cite{sym}.
+For any test matrix $N$ of unit Frobenius norm,
+\begin{align}
+ \|V_0\|_{\op}+\|W_0\|_{\op}+\|a_0\|&\le C,\qquad
+                 \|N U\|_{\rms}\le(1+o(1))\lambda,\nonumber\\
+  \|N U_j^0\|_4&\le C\lambda,\qquad
+  \|N U_j\|_4\le C\lambda\size^{j-1},\quad
+             \|J\|_{\op}\le C\lambda\size^2 .           \label{eq:base}
+\end{align}
+Here $U_1=U$, the fourth moments use either law and
+the derivative bound also holds into test RMS.
+For any vector $b_0$ of norm at most one with
+$m\sum_i b_{0i}^4\le C$ and $j=2,3$,
+\begin{align}
+ \|N(D_j^0-\mu_j I)b_0\|_{\rms}&\le C R^{-1/4},\nonumber\\
+ \|b_0^\top(D_2^0-\mu_2 I)N U\|_{\rms}
+                                      &\le C\lambda R^{-1/4}.
+                                                        \label{eq:center}
+\end{align}
+These estimates use uniform initial kernel concentration
+on the cube, then projection bounds from the decay in
+the overlap $X^\top X'/d$ for independent inputs.
+In~\eqref{eq:center} the centered even kernel is quadratic
+at zero. One truncates $\sqrt m|b_{0i}|$ at $R^{1/4}$
+before using this decay. All these estimates allow the
+vectors and matrices to depend on the run.
+
+Let $Q$ be the isometry obtained by multiplying
+$M=\lambda^{-1}\E_X U X^\top$ on the right by
+$(M^\top M)^{-1/2}$. Uniformly for unit $\theta$
+and functions $h$ in population,
+\begin{align}
+ (Q\theta)^\top U(x)
+    &=\lambda\theta^\top x+
+               O(\lambda^3|\theta^\top x|+d^{-80}),\nonumber\\
+   \|\E_X h U-\lambda Q\E_X h X\|&\le C\lambda^3\|h\|_2 .
+                                                        \label{eq:lift}
+\end{align}
+Indeed the uniform $d^{-100}$ approximation of the
+initial first-layer kernel to the ideal overlap kernel
+in~\cite{votes} has singleton eigenvalue
+$\lambda^2+O(\lambda^4)$ for the ideal kernel and
+eigenvalues $O(\lambda^6)$ above level one. The ideal
+constant eigenvalue vanishes. In particular $M^\top M$
+differs from a scalar times identity by at most $d^{-90}$
+in operator norm with scalar $1+O(\lambda^2)$.
+Projecting on the linear functions gives both claims
+using the operator norm on the remaining levels.
+
+\paragraph{Sample replacement.}
+We will use~\eqref{eq:lift} and replace sample means by
+population means for functions built from any fixed
+number of linear projections $w^\top X$ with
+$\|w\|\le d^2$, the label and bounded smooth functions
+$\Psi,\Psi',\Psi''$. Concretely for products of at most
+ten such factors, including projections, with or without
+a vector factor $U$ or $X$, the norm error is at most
+$d^{-80}$ uniformly with high probability. Conditional
+on $B_0$, each vector has norm at most $d^{30}$, with
+Lipschitz constant at most $d^{32}$ in the projection
+vectors, by $\|X\|=\sqrt d$. Use nets of mesh $d^{-130}$
+with log size $O(d\log d)$. For fixed vectors, the
+mean norm error is at most $d^{30}/\sqrt n$ by second
+moments and the bounded differences inequality for the
+norm gives the stated accuracy after the union bound.
+For example this applies when $h$ is one of the functions
+of $X$ in~\eqref{eq:ode}, since the averages in
+$\widehat F$ can be expanded and their coefficients
+have bounded first moments up to powers of $L$.
+When a few coordinates $Y_i$ exceed the projection
+cutoff, we first truncate them as specified below.
+
+\paragraph{Shifted third-layer features.}
+For $\Phi=\phi,\phi'$, a common unit direction $\theta$,
+$Z=\theta^\top X$ and scalars $|t_i|\le R^{1/10}$ put
+\[
+ H_i(X)=\Phi(Z_{3i}^0(X)+t_i Z)
+                 -\E_G\Phi(\sqrt{v_2}G+t_i Z).
+\]
+With high probability, uniformly in all such choices,
+\begin{equation}\label{eq:shift}
+       \sup_{\|g\|=1}\|g^\top H/\sqrt m\|_{\rms}
+                                      \le C R^{-1/4}.
+\end{equation}
+For a common shift vector $w=t\theta$, the kernel of the
+centered vector divided by $\sqrt m$ is bounded by
+$C|X^\top X'/d|+d^{-80}$ by the proof of Section 2
+of~\cite{sym}. This uses Gaussian interpolation from
+independence for the ideal pair kernel and Hoeffding
+over independent rows conditional on the lower layers.
+It remains valid uniformly over these shift vectors:
+at tolerance $d^{-90}$ the exponential failure bound
+$2\exp(-c m d^{-180})$ permits the additional net
+above and the union over all pairs of inputs. The RMS
+projection norm is at most $C/R$ by the kernel
+Hilbert--Schmidt bound, using the second moment of
+the overlap also in sample. For a common direction
+and shifts varying by row, round the scalars to a mesh
+of spacing $R^{-1/3}$. Sum projections on the groups
+of rows with the same rounded shift by Cauchy--Schwarz
+at cost at most the square root of the number of mesh
+points. Rounding costs $C R^{-1/3}$ in RMS by the
+uniform second moment bound on $Z$. This proves
+\eqref{eq:shift}, and by duality the corresponding
+bound on $\|\E_n r H/\sqrt m\|$ for any sample function
+of RMS at most one.
+
+\paragraph{A bound on individual rows.}
+The asymmetric comparison below requires more than
+\eqref{eq:shift}. With high probability for every unit
+$\theta$ and $Z=\theta^\top X$, except on a fraction at
+most $d^{-60}$ of rows, for every $|t|\le d$,
+\begin{equation}\label{eq:row}
+   \left|\E_n f Z\phi'(Z_{3i}^0+t Z)\right|
+                                       \le \mu_3 q+o(1).
+\end{equation}
+The set of discarded rows can depend on $\theta$.
+Indeed, given the sample and first two layers the average
+is $C\lambda$-Lipschitz in the independent standard
+Gaussian row $\sqrt m(V_0)_{i,:}$ by~\eqref{eq:base}
+and Cauchy--Schwarz against $Z$. Its conditional mean
+equals $\E_n f Z\Psi'(t Z/\mu_2)/\mu_2$ up to negligible
+error since $\|U_2^0\|^2$ is uniformly within $d^{-100}$
+of $v_2$. Apply the sample replacement and~\eqref{eq:key}.
+For fixed $\theta$, Gaussian concentration at tolerance
+$R^{-1}$ and a polynomial net in $t$ give failure below
+$d^{-100}$ per row for large $d$. Conditional independence
+and Hoeffding bound the probability that the failed
+fraction exceeds $d^{-60}$ by $\exp(-c m d^{-120})$.
+This permits a union over the preceding net of directions.
+Lipschitz continuity in $\theta,t$ with at most polynomial
+cost gives~\eqref{eq:row}.

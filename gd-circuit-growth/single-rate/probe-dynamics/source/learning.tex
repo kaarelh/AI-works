@@ -1,0 +1,59 @@
+\section{Test error}\label{sec:learn}
+
+The only remaining statistical input is a uniform approximation result
+for bounded changes from Gaussian initialization. We state the
+part used here, with a proof reference independent of the scalar
+experiment.
+
+\begin{lemma}[Training and population errors, \cite{comp}]\label{lem:gen}
+For $\tau,\beta\in(0,1)$ and
+$n\ge\poly_H(d,1+T,1/\tau)\log(2/\beta)$, with probability at least
+$1-\beta$ over the training sample, at every $m$,
+\[
+              \Pr_{\rm init}(|E_m-R_m|>\tau)\le C_H e^{-m}.
+\]
+\end{lemma}
+
+Indeed, the companion paper's uniform compression theorem and
+gradient descent corollary use exactly the coordinates and
+initializations here. The readout and reverse bounds at the start
+of Section~\ref{sec:upper}, with a constant base operator bound,
+give polynomial RMS budgets on the first columns, biases and readout,
+and polynomial Frobenius budgets on each $D_l$, with a width
+exponential tail. Compression approximates every such output
+uniformly on the cube by a polynomial-size majority circuit. Taking a
+union bound for squared errors over a finite list of those circuits
+gives the sample event independently of width.
+
+\begin{proof}[Proof of Theorem~\ref{thm:learn}]
+Suppose the second property holds. Use its schedule and cost bound
+at tolerance $\ve/3$, requesting sample failure probability $\delta/2$.
+Also use Lemma~\ref{lem:gen} with $\tau=\ve/3$ and $\beta=\delta/2$.
+On their intersection combine \eqref{eq:upper} at $e=s=\ve/3$, $b=1$,
+with the generalization estimate. For a sufficiently large constant
+$a$ the cost is at least $q^{-a}$ and
+\[
+      P_H(d,T,1) k^2\log(6m/\ve)\le m/(2q^a)
+           \qquad(m\ge k^2 q^{c'})
+\]
+for some larger $c'$. To see this, use monotonicity of the ratio
+of the logarithm to $m$ and $\log k\le d\log2$ at the lower endpoint.
+Increasing the constant again absorbs the extra exponential tails,
+the rescaling of $q$ and the sample requirement. This proves the
+first property.
+
+Conversely use the first property at tolerance $\ve/3$ and
+Lemma~\ref{lem:gen} at that same tolerance with split failure budgets.
+On their common good sample, for every sufficiently large width
+the conditional probability of $E_m>\ve$ is at most
+$\exp(-m/q^a)+C_H e^{-m}$ for some constant $a$. Equation
+\eqref{eq:lower} gives $I_\ve\ge q^{-a}$. This proves the second
+property.
+\end{proof}
+
+The lower estimate only uses arbitrarily large widths. For example
+it gives the same necessary condition under a stronger requirement
+that exponential confidence hold above a width threshold independent
+of sample size. The finite upper estimate pays for a quadratic number
+of measurements in the number of distinct training inputs. We do
+not infer that this particular overhead is necessary for learning.

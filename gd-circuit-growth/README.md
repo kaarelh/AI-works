@@ -2,6 +2,18 @@
 
 These papers and [research notes](#research-notes) study how gradient descent acquires and reuses intermediate computations. Most learning results use independent fair bits as inputs and a single final label.
 
+## What does a deep network learn at one rate?
+
+[**The single-rate guide**](single-rate/) · [Main theorem and proof](single-rate/plain-gaussian/paper.pdf) · [Reproduction](single-rate/verification/)
+
+Take independent fair bits, signed labels, Gaussian fan-in initialization including the readout, and ordinary gradient descent on a single sample with squared loss. Train all entries simultaneously at the same rate. For one family of deep tanh networks with unequal widths, **one polynomial budget gives vanishing test mean squared error exactly for rules that agree almost everywhere with a function of a bounded number of bits**. The result holds at every fixed depth of at least three hidden layers. Freezing the layers through the penultimate one prevents vanishing error even on constants.
+
+The penultimate width is a chosen power of dimension. The other widths and the sample size can be much larger. The guides below illustrate why a characterization needs to specify these scales.
+
+- [**From gradient updates to threshold circuits**](single-rate/fourier-bank/) gives a different criterion with a smaller initial output and a narrower layer earlier in the network. Some rules close to growing parity are learned even though any single round of statistical queries needs exponentially many queries at polynomial precision.
+- [**Two stages of feature learning**](single-rate/fan-in-gates/) lets a fully connected tanh network learn a majority of hidden three-bit parities on a growing number of bits. No intermediate gate labels are supplied.
+- [**Equal-width networks**](single-rate/fan-in-thresholds/) have an error floor at conventional fan-in scale and sufficiently high width with a small common rate. At [another output scale](single-rate/three-layer-votes/) several matrices grow together and the network learns growing majorities.
+
 ## Learning a circuit several layers deep
 
 The [**deep networks guide**](deep-features/) separates three questions. Which functions can a fully connected network learn? Can training recover the hidden gates of a known tree? Can it also discover the wiring?

@@ -1,0 +1,283 @@
+\section{The first kernel to the order of the signal}\label{sec:edge}
+The leading overlap in $K$ is of size $r^{-1/2}$ on independent
+inputs. The term used for learning has size only $r^{-2}$.
+We compute it by conditioning on the coefficients and averaging
+over an extra family of sign changes. This gives independent
+summands over the triples even though the weights in
+\eqref{eq:v} are dependent across triples.
+
+Let $\omega_i=1/r$ on $I$ and $\omega_i=d^{-2}$ otherwise.
+In a product $x_i x_j x_k$ repeated indices cancel.
+Use the notation
+\[
+             P_g(x,y)=\sum_{i\in g} x_{\hat i}y_i .
+\]
+Here and below $g,h$ indexing gates range over the $r$ triples.
+
+\begin{lemma}\label{lem:edge}
+On independent uniform inputs $X,Y$ the following expansion holds:
+\begin{align}
+ K(x,y)={}&\sum_i b_i x_i y_i
+       +\sum_{i,j,k}D_{ijk}x_i x_j x_k y_i y_j y_k \notag\\
+   &+\sum_{g,h}A_{gh}\big[x_g y_h+P_g(x,y)P_h(y,x)
+              +3x_g P_h(x,y)+3y_h P_g(y,x)\big]+R(x,y).
+                                                      \label{eq:edge}
+\end{align}
+For each fixed finite $l\ge1$, $\|R(X,Y)\|_{L^l}\le C_l r^{-5/2}$.
+The coefficients obey
+\begin{align*}
+ b_i&=b/r+O(r^{-3/2})\ \ (i\in I),&
+ |b_i|&\le C d^{-2}\ \ (i\notin I),\\
+ |D_{ijk}|&\le C\omega_i\omega_j\omega_k,&
+ A_{gh}&=
+ \begin{cases}
+     a/r^3+O(r^{-7/2})&g\ne h,\\
+     O(r^{-3})&g=h .
+ \end{cases}
+\end{align*}
+\end{lemma}
+
+\subsection{Conditioning and smoothing}
+
+Set $u_i=v_i/|v|$. Work at fixed $v,x,y$ first. Multiply
+$u$ by independent sign vectors on the triples, each uniform
+on the four choices of product one. On $I^c$ use independent
+fair signs. Denote the resulting vector by $\tilde u$.
+By symmetry $K$ is the expectation over $v$ of the conditional
+sign product of
+\[
+                 S=\tilde u^\top x,\qquad T=\tilde u^\top y .
+\]
+Write $\Psi(s,t)$ for the conditional characteristic function
+of $(S,T)$ under the random signs. These variables each have
+unit variance and correlation $J=\sum_i u_i^2 x_i y_i$.
+
+We give details of the Fourier inversion because conditional
+on $v$ the two sums have discrete laws. In this section an
+exception of negligible probability means $O_L(r^{-L})$
+for every fixed $L$, with constants allowed to depend on $L$.
+By Lemma~\ref{lem:v}, $|v|\ge\beta$, $|v|\le r^{1/100}$ and
+$\max_i|u_i|\le r^{-0.49}$ outside negligible exceptions.
+For the maximum use high moments and sum $O(d^{-h})$ over
+irrelevant bits before applying Markov's inequality.
+In particular for each fixed moment order $l$ we have
+\begin{equation}\label{eq:umoment}
+      \|u_i\|_{L^l(v)}\le C_l\sqrt{\omega_i}.
+\end{equation}
+For an irrelevant coordinate here the exceptional probability
+for the lower bound on $|v|$ must be small in $d$ as well.
+This follows by retaining the leading Gaussian noise in the
+$3r$ relevant coordinates when $d$ is much larger than $r$,
+as detailed below.
+
+\paragraph{Negative moments needed for irrelevant bits.}
+For fixed $l$ choose a fixed number $k>4l$ of relevant
+coordinates. Given $w$ the vector $v$ is a linear function of
+the underlying Gaussian family. On the chosen coordinates,
+the leading coefficient matrix in \eqref{eq:v0} has smallest
+singular value at least $\beta/\sqrt r$ because of the separate
+$Z_i$. The Frobenius norm of the remainder matrix is
+$O_{L^h(w)}((rd)^{-1/2})$ for each fixed $h$ by conditional
+second moments. Outside probability $O_J(d^{-J})$ for every
+fixed $J$ it is at most $\beta/(2\sqrt r)$. On that event
+$\E(|v|^{-2l}\mid w)\le C_l r^l$ by comparison to the length
+of a $k$-dimensional standard normal divided by $\sqrt r$.
+The same argument with $4l$ in place of $2l$ and
+Cauchy--Schwarz on $\{|v|<\beta\}$ makes
+$\E(|v|^{-2l}\1_{\text{good }w})$ bounded, using
+\eqref{eq:length}. On the exceptional $w$ use $|u_i|\le1$.
+This proves \eqref{eq:umoment} by H\"older even when $r$
+grows arbitrarily slowly.
+
+Outside a negligible exception over $v,X,Y$, $|J|\le1/2$
+and there are at least $r/2$ relevant bits of each relative
+sign $x_i y_i$. These facts follow by sign concentration
+conditional on $v$. At frequencies
+$|s|+|t|\le 2r^{1/10}$ the independent summands over triples
+and individual extra bits have uniformly small phase.
+By expanding the squared modulus of each characteristic
+function, or using $1-\cos z\ge c z^2$ for small $z$ on the
+difference of two copies, we get
+\[
+               |\Psi(s,t)|\le e^{-c(s^2+t^2)}.
+\]
+
+\paragraph{The high frequency bound.}
+For each fixed $B_*>1$, outside negligible exceptions we have
+\begin{equation}\label{eq:largecf}
+ \sup_{r^{1/10}\le |s|+|t|\le r^{B_*}}
+        |\Psi(s,t)|\le \exp(-r^{1/25}).
+\end{equation}
+To prove it first use unnormalized $v$. For each of the two
+relative signs, select $\lfloor r^{9/10}\rfloor$ coordinates
+of that relative sign from distinct triples, using $x,y$ only.
+For either selection the conditional Gaussian coefficient
+matrix on those coordinates has smallest singular value at least
+$\beta/(2\sqrt r)$ outside a negligible exception over $w$.
+Indeed the bound on the Frobenius error just proved now costs
+an extra factor $r^{9/20}$, still smaller than $\sqrt d$
+by a power. Thus conditional on $w$ the selected coefficients
+can be written as an independent centered Gaussian vector of
+variance $\beta^2/(4r)$ per coordinate plus an independent
+Gaussian vector. The rest of the coordinates may depend on both.
+
+For a triple with phases $\theta_i=(s x_i+t y_i)v_i$ the
+characteristic factor is
+$\prod\cos\theta_i-\mathrm i\prod\sin\theta_i$.
+Its absolute value is at most
+$\max(|\sin\theta_i|,|\cos\theta_i|)$ at any one selected
+coordinate, by squaring the modulus and summing the two
+products. This eliminates the dependence on all unselected
+coordinates. Choose the relative sign with
+$|s x_i+t y_i|=|s|+|t|$.
+If $\theta$ is normal with any mean and variance $\sigma^2$,
+the expected maximum of the two absolute values is at most
+$1-c\min(1,\sigma^2)$. Indeed one minus the maximum dominates
+$c\sin^2(2\theta)$ and the latter has expectation at least
+$(1-e^{-8\sigma^2})/2$ before multiplication by $c$.
+Conditional independence of the noise components now gives
+\[
+ \E_{v\mid w}|\Psi_{\rm unnormalized}(s,t)|
+   \le \exp\{-c r^{9/10}\min(1,(|s|+|t|)^2/r)\}.
+\]
+On $r^{0.09}\le |s|+|t|\le r^{B_*+1}$ the exponent has
+magnitude at least $c r^{0.08}$. Use Markov's inequality on
+a grid of mesh $\exp(-2r^{1/25})$ and the Lipschitz bound
+$2|v|$ from the second moments under the signs. Enlarging the
+grid region slightly takes care of endpoints. This proves
+\eqref{eq:largecf} upon dividing frequencies by $|v|$.
+
+\paragraph{Fourier inversion.}
+These estimates permit Gaussian smoothing with standard
+deviation $\delta=r^{-10}$ in each scalar. For instance,
+Fourier inversion of the one-dimensional smoothed density,
+using \eqref{eq:largecf} with $B_*=12$ and the smoothing
+factor beyond that, bounds its supremum by a constant. Therefore
+$\Pp(|S|\le h\mid v,x,y)\le C(h+\delta)$ by adding a normal
+perturbation of size at most $\delta$ with constant probability.
+The same holds for $T$. A change of either sign due to smoothing
+has probability $O(\delta)$ by averaging the bound over the size
+of an independent perturbation. Hence we can compute the sign
+product up to $O(r^{-10})$ by
+\begin{equation}\label{eq:inversion}
+ \frac{2}{\pi^2}\int_{s,t>0} e^{-\delta^2(s^2+t^2)/2}
+       \frac{\Re\Psi(s,-t)-\Re\Psi(s,t)}{s t}\,\dd s\,\dd t .
+\end{equation}
+This follows from the Gaussian-smoothed sine integral for a
+sign, obtained by differentiating it in the argument. All
+integrations are justified by Gaussian damping and
+$|\E\sin(sS)\sin(tT)|\le\min(s,t,st,1)$.
+Regions where either frequency is below $r^{-9}$ cost
+$O(r^{-9}\log r)$ using that same bound. In the remaining
+region frequencies above $\log r$ cost a negligible amount by
+the two characteristic function estimates and Gaussian damping.
+On the restricted square $[r^{-9},\log r]^2$ the smoothing
+factor can now be removed at cost $O(r^{-19})$.
+
+\subsection{Terms that survive the sign integral}
+
+All moment estimates in the rest of this proof are over
+$v,X,Y$. The conditions just used fail with negligible
+probability. The sign product is bounded, and the polynomials
+in $u$ below have bounded moments. Thus deleting or restoring
+these exceptional triples $(v,X,Y)$ makes a negligible error
+in every fixed finite moment norm.
+
+Use $u_g=\prod_{i\in g}u_i$ and define
+\begin{align*}
+ A_x&=\sum_g u_g x_g,\quad A_y=\sum_g u_g y_g,\quad
+ P_{xy}=\sum_g u_g P_g(x,y),\quad P_{yx}=\sum_g u_g P_g(y,x),\\
+ D_4&=\sum_i u_i^4,\qquad E_4=\sum_i u_i^4 x_i y_i,\\
+ L_3&=s^3 A_x+t^3 A_y+s^2t P_{xy}+s t^2 P_{yx},\\
+ Q_4&=(s^4+6s^2t^2+t^4)D_4+4(s^3t+st^3)E_4 .
+\end{align*}
+On the restricted square, expand the logarithm of the
+conditional characteristic function. For any fixed $l$,
+\begin{align}
+ \Re\log\Psi&=-(s^2+t^2)/2-stJ-Q_4/12+Q_6
+                   +O_{L^l}(r^{-3}(1+|s|+|t|)^8),\notag\\
+ \Im\log\Psi&=-L_3+O_{L^l}(r^{-3/2}(1+|s|+|t|)^5).
+                                                       \label{eq:log}
+\end{align}
+Here $Q_6$ is homogeneous of degree six. The cubic follows
+from the product-one constraint. The fourth moments of a
+triple agree with those of independent fair signs for monomials
+of total degree four, giving $-Q_4/12$. Indeed a nonempty set
+of odd multiplicities with nonzero expectation would have
+to contain all three bits, which is impossible at even degree.
+For Taylor remainder bounds, a homogeneous coefficient of
+degree $j$ of a block logarithm is bounded by $C_j$ times
+the $j$th power of the sum of absolute coefficients on the block.
+The same bound holds after factoring the frequencies out of
+a remainder of order $j$, since the phases are uniformly small
+on the restricted square. By \eqref{eq:umoment} summing these
+bounds gives $O_{L^l}(r^{1-j/2})$ for $j\ge2$. Real and
+imaginary parts have only even and odd total orders respectively.
+
+In fixed moment norms, $J$ is $O(r^{-1/2})$, all four coefficients
+of $L_3$ are $O(r^{-1})$, $D_4$ is $O(r^{-1})$, and $E_4$ is
+$O(r^{-3/2})$. The coefficients of $Q_6$ are $O(r^{-2})$
+and those at monomials odd in both frequencies are $O(r^{-5/2})$.
+For these improvements on absolute summation, condition on $v$.
+Each relevant sum is over independent centered block contributions
+in $X,Y$. For the odd powers in $Q_6$ centering follows from
+odd total degree in $X$ within the block. A sign tail estimate
+with the sum of squared block bounds, followed by
+\eqref{eq:umoment}, gives the claimed orders.
+
+In $\Re\Psi$ retain only monomials odd in both $s,t$, since
+only these enter the difference in \eqref{eq:inversion}.
+After removing $e^{-(s^2+t^2)/2}$ the terms needed are
+\begin{equation}\label{eq:terms}
+ -stJ-\frac{(stJ)^3}{6}
+ -\frac{s^3t+st^3}{3} E_4
+ +\frac{stJ}{12}(s^4+6s^2t^2+t^4)D_4
+ -\tfrac12(L_3^2)_{\rm odd}.
+\end{equation}
+Here the last subscript retains the same odd powers.
+To detail the error estimate, restrict further to $|J|\le r^{-1/4}$
+at negligible probability cost. In \eqref{eq:log} the terms
+after $-(s^2+t^2)/2$ are then uniformly small by the maximum
+coordinate bound. Expand their exponential through fifth order.
+The sixth-order remainder in every fixed moment is bounded by
+$r^{-3}$ times a fixed polynomial in $1+|s|+|t|$.
+One may keep the homogeneous fifth and seventh terms in the
+imaginary logarithm, treating the rest by absolute summation.
+In the real part they occur only multiplied by another imaginary
+term, at cost $O(r^{-5/2})$ or smaller in coefficients. All
+other omitted odd terms have coefficients $O(r^{-5/2})$ as
+well, by the moment bounds and H\"older. Each such polynomial
+is divisible by $st$, so Gaussian integration with the
+denominator costs a constant. The absolute remainders cost
+$O(r^{-3}\log^2 r)$ by the lower frequency cutoff. This proves
+an $O_{L^l}(r^{-5/2})$ bound after integration, including
+extending the retained terms to the whole positive quadrant.
+
+Each negative monomial $-s^{2i+1}t^{2j+1}$ in \eqref{eq:terms}
+integrates to $\kappa\E N^{2i}\E N^{2j}$. Consequently the
+conditional product, to the stated accuracy, is
+\[
+ \kappa\left[J+\frac{J^3}{6}+\frac23 E_4-JD_4
+       +A_x A_y+P_{xy}P_{yx}+3A_x P_{xy}+3A_y P_{yx}\right].
+\]
+Taking the expectation over $v$ proves \eqref{eq:edge} with
+\[
+ b_i=\kappa\E\big[u_i^2+\tfrac23u_i^4-u_i^2D_4\big],\quad
+ D_{ijk}=\tfrac{\kappa}{6}\E[u_i^2u_j^2u_k^2],\quad
+ A_{gh}=\kappa\E[u_g u_h].
+\]
+The coefficient bounds follow from \eqref{eq:umoment} and
+Lemma~\ref{lem:v}. More explicitly, in any fixed number of
+relevant coordinates $\sqrt r\,u_i$ can be replaced in fixed
+moments with $O_{L^l}(r^{-1/2})$ error by
+\[
+  \frac{\lambda w_{j(i)} w_{k(i)}+\beta Z_i}
+           {\sqrt{3(\lambda^2+\beta^2)}} .
+\]
+Use \eqref{eq:length} on $|v|\ge\beta$ and the negligible
+exception otherwise. Conditional on $\lambda$, these variables
+have second moment $1/3$ and the expectation of the product
+within a triple is $\lambda^3/[3(\lambda^2+\beta^2)]^{3/2}$.
+Distinct triples are conditionally independent in this last
+formula. This gives exactly $b,a$ from \eqref{eq:abc} and
+completes the proof of Lemma~\ref{lem:edge}.

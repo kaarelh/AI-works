@@ -1,0 +1,123 @@
+\section{Learning and its converse}\label{sec:learning}
+
+We first explain how to control the large, data-dependent
+starting prediction. All approximations below are in test
+RMS. A polynomial in the signs means a polynomial of fixed
+degree in $s_1(x),\ldots,s_p(x)$, with coefficients allowed
+to depend on the full initialization and the target.
+
+\begin{lemma}\label{lem:poly}
+For each fixed $B,B'$ the function $u_1$ in \eqref{eq:initial}
+is within $o(1)$ of a polynomial in the signs with the sum
+of absolute coefficients at most $d^C$, in probability, for
+some fixed $C$. The squared $\mathcal H_\Gamma$ norm of
+that polynomial is at most $d^{C'}$ for some fixed $C'$.
+For every $\tau$ there are also such polynomial approximations
+of the predictions at \emph{all} times $1\le t\le T$,
+with constants now allowed to depend on $\tau$ as well.
+In each case take $P$ sufficiently large.
+\end{lemma}
+
+\begin{proof}
+First restrict to $|\rho|\ge2a$ as in Section~\ref{sec:gaussian}.
+By Lemma~\ref{lem:close}, for each fixed $j$ the expected
+$2j$th power of $|s(x)-v^*|/\sqrt p$ over inputs and
+initialization restricted to this event and $\Omega$
+is $O_{a,j}(d^{-j/2})$. Taylor expand the two terms in
+\eqref{eq:initial} in $s(x)/\sqrt p$ at $v^*/\sqrt p$,
+retaining orders through $j-1$. The uniform derivative
+bounds of Section~\ref{sec:trajectory} give remainder at most
+\[
+     C_j(\sqrt p+\|W\|_2)
+              \left(|s(x)-v^*|/\sqrt p\right)^j .
+\]
+Use $\|W\|_2\le C\sqrt p$ with high probability and
+$j>2B'+4$. The RMS remainder tends to zero in probability.
+The degree and coefficient exponents are independent of $a$,
+since each derivative in coordinates is bounded by its
+operator norm and there are only polynomially many terms.
+We can now send $a$ to zero in the probability estimate.
+
+For each $l$ the kernel $\Gamma$ dominates a fixed positive
+multiple of $(s(x)^\top s(y)/p)^l$ in positive semidefinite
+order, by the power series for $q_1$. Each degree-$l$
+monomial therefore has kernel norm $O_l(p^{l/2})$ by the
+tensor feature map, proving the first norm bound.
+
+For all later iterates use Proposition~\ref{prop:curve}.
+The reference solution adds at most $T$ terms of the form
+$\beta\E_y r(y) Q(s(x),s(y))$ with $\|r\|_2\le C\sqrt p$
+by contraction and the bound on $u_1$. Expand just the first
+argument as above. Taking $j>2B'+4\tau+4$ controls the total
+remainder uniformly and proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix a desired projection degree $k$. Take $B$ as in
+Proposition~\ref{prop:positive}, and any fixed $B'\ge B$.
+Then $Y-u_1$ is within $\sqrt{Q_d(k)}+o(1)$ of a function
+of squared kernel norm at most $d^C$ in probability, for
+some $C$ independent of the deadline. Indeed approximate
+$\Pi_{\le k}Y$ and $u_1$ separately.
+The residual operator in Proposition~\ref{prop:curve}
+is a contraction on test $L^2$. On a function of kernel
+norm $D$ its output norm at time $T$ is at most
+\[
+             D\sup_{0\le z\le1}\sqrt z(1-\beta z)^{T-1}
+                                     \le C_\beta D/\sqrt T
+\]
+by the spectral theorem. Taking $\tau>C+1$ and then $P$
+sufficiently large proves the upper bound
+$\sqrt{\mathcal E_T}\le\sqrt{Q_d(k)}+o(1)$ in probability.
+This yields both positive results.
+
+Conversely fix any $B,B',\tau$ and take $P$ sufficiently
+large. By Lemma~\ref{lem:poly} let $l,C$ bound the required
+degree and coefficient exponent for the full window. Let
+$g_0=\Pi_{\ge k}Y$. Choose $J>2C+B'l+4$ and then $k$
+as in Proposition~\ref{prop:negative}, with list length at
+most $l$. The proof of the proposition allows $k$ independent
+of $a>0$. After reducing repeated factors by $s_i^2=1$,
+there are $O_l(p^l)$ monomials. By a union bound their
+correlations with $g_0$ are simultaneously at most
+$d^{-C-1}$ on $|\rho|\ge2a$ except with probability $o(1)$.
+Sending $a$ to zero gives
+\[
+                 \max_{1\le t\le T}|\ip{F_t}{g_0}|=o(1)
+\]
+in probability. At initialization the same holds by the
+conditional variance bound \eqref{eq:covs} and
+\eqref{eq:eig} applied to $g_0$. For any iterate the MSE
+is at least $2\ip{Y-F_t}{g_0}-\|g_0\|_2^2$. It follows that
+\[
+          \min_{0\le t\le T}\mathcal E_t
+                           \ge Q_d(k-1)-o(1)
+\]
+in probability. In applications to a proposed guarantee
+we are free to increase its lower thresholds on $n,M$.
+Thus vanishing error requires $Q_d(k-1)\to0$ for some
+fixed $k$, and every fixed tolerance requires the stated
+tightness.
+
+We recall why the low-degree condition for vanishing error
+is equivalent to approximation by bounded juntas. Suppose
+$p_0=\Pi_{\le k}Y$ satisfies $\|p_0-Y\|_2=o(1)$.
+Then $\|p_0^2-1\|_2=o(1)$ by interpolation using bounded
+eighth moments from hypercontractivity. In each coordinate
+write $p_0=a_i+x_i b_i$ with $a_i,b_i$ independent of $x_i$.
+We have
+\[
+ \sum_i\|b_i\|_2^2\le k,\quad
+ \sum_i\|a_i b_i\|_2^2\le (2k/4)\|p_0^2-1\|_2^2=o(1),
+ \qquad \|a_i^2+b_i^2-1\|_2=o(1)
+\]
+by Parseval and averaging. Hence
+$\|b_i\|_2^2\le \|a_i b_i\|_2^2+C_k\|b_i\|_2^4+
+o(1)\|b_i\|_2^2$, by multiplying the last error by $b_i^2$
+and using hypercontractivity. Except on a bounded number
+of coordinates the quartic term can be absorbed, so the
+sum of $\|b_i\|_2^2$ outside those coordinates tends to
+zero. Project onto those boundedly many coordinates and take the sign.
+This gives the required junta. Conversely bounded juntas
+have bounded degree, completing the proof.
+\end{proof}

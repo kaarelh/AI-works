@@ -1,0 +1,158 @@
+\section{A universal time from a matrix product}\label{sec:product}
+
+For vectors $a,y$ in two copies of a Hilbert space and a
+matrix $V$ from the second copy to the first consider
+\begin{equation}\label{eq:product}
+   \frac{da}{dz}=Vy,\qquad
+   \frac{dV}{dz}=a y^\top,\qquad
+   \frac{dy}{dz}=V^\top a .
+\end{equation}
+This is gradient ascent on $Q=a^\top V y$, in its own time
+$z$. In infinite dimension use the operator norm for $V$
+and the Hilbert space norms on $a,y$. The increments of $V$
+are Hilbert--Schmidt. The polynomial field is locally
+Lipschitz, giving a unique solution up to escape from all
+bounded sets.
+
+Here is a deterministic definition of the constant in the
+theorem. Let $S$ be the unilateral shift $Se_i=e_{i+1}$
+on $\ell^2(\{0,1,\ldots\})$ and take two copies of this
+sequence space at each end of $V$. Start~\eqref{eq:product}
+from
+\begin{equation}\label{eq:infinite}
+        a_0=(e_0,0),\qquad y_0=(0,e_0),\qquad
+             V_0=\diag(I+S,I+S^\top).
+\end{equation}
+Write $\signaltime$ for its first positive blow-up time.
+For $Z$ standard normal define
+\[
+ v_0=1,\qquad v_j=\E\phi(\sqrt{v_{j-1}}Z)^2,\qquad
+     \mu_j=\E\phi'(\sqrt{v_{j-1}}Z)=1-v_j,\quad 1\le j\le3.
+\]
+Put
+\begin{equation}\label{eq:cstar}
+                \Lambda=\mu_2\mu_3,\qquad
+                     c_*=\signaltime/(\mu_1\Lambda).
+\end{equation}
+For orientation, Gaussian quadrature and numerical integration
+of two truncations of~\eqref{eq:infinite} give
+$\signaltime\approx1.168$ and $c_*\approx3.030$.
+The proof uses the exact definition~\eqref{eq:cstar}.
+A useful numerical inequality in the proof is
+$\Lambda>0.59$. Indeed $\sech^2 x\ge e^{-x^2}$ by
+$\log\cosh x\le x^2/2$, so
+$\mu_j\ge(1+2v_{j-1})^{-1/2}$. Applying this successively
+from $v_0=1$ gives the bound.
+
+\begin{lemma}[Growth and its finite-dimensional limit]\label{lem:product}
+The time $\signaltime$ is positive and finite.
+For the $m$-dimensional system with $a_0,V_0,y_0$ independent,
+all entries $\N(0,1/m)$, its blow-up time $z_m$ tends in
+probability to $\signaltime$. Write $P=\|a\|$. With probability
+tending to one, uniformly before $z_m$,
+\begin{align}
+  &P\ge1/2,\qquad
+    \|y\|^2=P^2+o(1),\qquad \|V\|_{\op}^2=P^2+O(1),\qquad
+                       \|V-V_0\|_{\fro}\le C P,\label{eq:P}\\
+  & Q=P^3+O(P),\qquad P'=P^2+O(1)
+                           \quad\text{for large }P .\label{eq:grow}
+\end{align}
+The constants here are absolute. Thus after reaching a
+large $P$ the remaining time is $1/P+O(P^{-3})$.
+\end{lemma}
+\begin{proof}
+The initial norms of both vectors tend to one, the initial
+matrix has bounded operator norm and $Q(0)\to0$ in probability
+by Gaussian concentration. The same boundedness conditions
+hold in~\eqref{eq:infinite} with $Q(0)=0$. Direct
+differentiation gives constant differences
+\[
+     V V^\top-aa^\top,\qquad V^\top V-yy^\top,\qquad
+                            \|a\|^2-\|y\|^2 .
+\]
+Moreover $(P^2)'=2Q$ and
+\[
+      Q'=\|V y\|^2+\|V^\top a\|^2+\|a\|^2\|y\|^2 .
+\]
+This is at least $P^2(P^2-o(1))$ and is $3P^4+O(P^2)$
+by the constant differences. Hence $Q$ becomes positive
+before $P$ can drop to $1/2$, and $P$ then increases. The
+time to reach any fixed larger level is bounded uniformly.
+Using $d(Q^2)/dP=2P Q'$ on the increasing part gives
+$Q^2=P^6+O(P^4)$, proving~\eqref{eq:grow} and the time
+estimates by integration. The matrix increment has
+Frobenius norm at most $\int P\|y\|\,dz\le C P$.
+
+For clarity we describe convergence to the particular
+operator in~\eqref{eq:infinite}. In the finite system take
+$a_0/\|a_0\|$ and $y_0/\|y_0\|$ as the first left and
+right directions. Starting on the left, apply $V_0^\top$
+and take its normalized component orthogonal to exposed
+right directions as a new right direction. Starting on
+the right, apply $V_0$ and likewise add the new left
+direction. Continue these two chains alternately. At
+every fixed number of steps the length of each new component
+tends to one in probability. The coefficients on previously
+exposed directions are fixed by the earlier transpose
+relations, or tend to zero for a fresh Gaussian projection.
+Indeed conditional on products already exposed, the map
+between the orthogonal complements of the queried right
+and left spaces remains an independent Gaussian matrix with
+entry variance $1/m$ in orthonormal coordinates. This follows
+inductively by rotating the next, conditionally fixed, query
+to a coordinate vector and revealing just the corresponding
+column or row. The components not yet queried are dealt
+with by the same rotation. Thus for any fixed finite prefix,
+in these bases $V_0$ and its transpose act on the prefix as
+in~\eqref{eq:infinite} up to vanishing norm errors. For
+example the first chain starts with left vector $L_0$
+and right vector $R_0$ newly obtained from $V_0^\top L_0$.
+Then $V_0R_0=L_0+L_1+o_{\pr}(1)$ and
+$V_0^\top L_1=R_0+R_1+o_{\pr}(1)$. The chain starting
+on the right has left and right reversed.
+
+For any fixed number of Euler steps of~\eqref{eq:product}
+only a finite prefix is needed, since every increment is
+formed by a matrix application or outer product of available
+vectors. The preceding convergence therefore applies to
+those steps. On any fixed bounded ball the Euler error
+on a fixed time interval tends to zero with the mesh,
+uniformly in dimension by the Lipschitz bound on the field.
+One may stop the comparison at the first exit from a ball
+larger than the limiting path on that interval, which
+precludes such an exit for small mesh and large $m$.
+This gives convergence of the norms and $Q$ on compact
+intervals before $\signaltime$. The hitting time of a
+fixed large $P$ converges by the strictly positive speed
+there. The uniform remaining-time estimate completes
+the proof.
+\end{proof}
+
+\paragraph{Two choices of comparison time.}
+We will use a number $\lambda=\mu_1/\sqrt d+O(d^{-3/2})$
+specified in Section~\ref{sec:features}. For the lower
+bound take $z_t=\lambda\Lambda q t$, which stays a fixed
+distance before $\signaltime$ in~\eqref{eq:early}. For
+the upper bound, where $q\to1$, start at $z_0=0$ and set
+\begin{equation}\label{eq:clock}
+  \alpha_t=\lambda\Lambda Q(z_t),\qquad
+       z_{t+1}=z_t+\lambda\Lambda(q-\alpha_t)
+\end{equation}
+up to the first step $t_\eps$ with $\alpha_t\ge q-\eps$,
+for any fixed $0<\eps<1/4$. With probability tending to one,
+\begin{equation}\label{eq:hitting}
+ \frac{t_\eps}{\sqrt d}\longrightarrow c_*,
+ \qquad P(z_{t_\eps})\asymp\lambda^{-1/3},\qquad
+              \alpha_{t_\eps}=q-\eps+o(1).
+\end{equation}
+Indeed at bounded $P$, $\alpha_t=O(\lambda)$ and the clock
+speed is $\lambda\Lambda(q+O(\lambda))$. Above a fixed large
+$P_0$ the remaining $z$ interval has length $O(1/P_0)$
+and speed at least $\lambda\Lambda\eps$ per step before
+stopping. The value of $P$ needed for the hit is of order
+$\lambda^{-1/3}$ by~\eqref{eq:grow}. Near this level the
+step is still much smaller than the distance to blow-up
+and changes $\alpha_t$ by $O(\lambda^2 P^4)=o(1)$.
+Taking $P_0$ arbitrarily large proves~\eqref{eq:hitting}.
+In particular on either comparison interval $P\le
+C\lambda^{-1/3}$ and $t\le C_\eps/\lambda$.

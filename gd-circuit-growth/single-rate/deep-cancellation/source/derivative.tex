@@ -1,0 +1,280 @@
+\section{An independent Gaussian variation at every layer}
+\label{sec:derivative}
+
+Run the initial upper network on each $s_v$, obtaining reference
+fields $h_l^\circ(v),z_l^\circ(v),g_l^\circ(v),q_l^\circ(v)$
+starting at $h_1^\circ(v)=s_v$. Differentiate these fields in
+the bottom direction $\partial h_1^\circ(v)=U_v^\dagger$,
+writing $\partial$ for this directional derivative. Thus
+\begin{align*}
+ \partial z_l^\circ &= V_l^0\partial h_{l-1}^\circ,\qquad
+ \partial h_l^\circ = \phi'(z_l^\circ)\partial z_l^\circ,\\
+ \partial g_H^\circ &= 0,\qquad
+ \partial g_l^\circ=(V_{l+1}^0)^\top\partial q_{l+1}^\circ,\\
+ \partial q_l^\circ &=\phi'(z_l^\circ)\big(
+          \partial g_l^\circ-2\tanh(z_l^\circ)
+                            g_l^\circ\partial z_l^\circ\big).
+\end{align*}
+We need only $l\ge2$ in the last two lines.
+The identity for the derivative of the mask will be important
+for relative errors on nearly saturated rows.
+
+\paragraph{Limiting reference fields.}
+Write $\Phi_1(v)=\sgn Z_v^\infty$. Use the new forward and
+reverse scalar calls of~\cite{directions} starting at these
+signs, with the initial Gaussian blocks on the old Walsh
+coefficients indexed by $A\subseteq[r]$. Denote the resulting
+limiting fields by $\Phi_l,z_l^*,g_l^*,q_l^*$.
+The scalar call and projection rule of Section~\ref{sec:boundary}
+specifies them. We use three facts from the fresh covariance
+lemma of~\cite{directions}.
+\begin{enumerate}
+\item The Gram of $\Phi_1(v)$ on representatives of the
+opposite pairs is positive definite, and opposite orientations
+are exact negatives.
+\item All new forward Gaussians have positive definite conditional
+covariance given their old calls, on representatives at $l=2$
+and on all directions at $l>2$.
+\item The new reverse Gaussians giving $g_l^*$ at $2\le l<H$
+have positive definite conditional covariance on all directions.
+\end{enumerate}
+These facts precede the use of label masses in that calculation.
+They use the old positive coefficient kernels and the linear
+independence of distinct sign forms, then independent variation
+in each new activation and in the masks. In particular $z_l^*(v)$
+has bounded density and $g_l^*(v)$ is nonzero almost surely.
+All fields have bounded moments of each fixed order.
+
+\begin{lemma}\label{lem:law}
+In the scalar law, the smooth reference fields and their
+directional derivatives at $l\ge2$ converge in $L^2$ under
+a coupling with power-small errors. The reference limits are
+as just described. Derivative limits are zero for $v\notin\A$.
+On $\A$ the first derivative preactivation $\partial z_2^*$
+is a centered Gaussian of covariance $\lambda_2^2\Gamma$
+independent of all reference and old variables.
+
+At every higher forward call the derivative preactivation
+is a new independent centered Gaussian with covariance
+$\lambda_l^2$ times the Gram of the previous derivative
+features. Each derivative reverse call for $\partial g_l^*$
+adds an independent centered Gaussian of covariance
+$\lambda_{l+1}^2$ times the Gram of $\partial q_{l+1}^*$,
+plus the projection response on the derivative forward calls
+at that same matrix, with the usual outer $\lambda_{l+1}$.
+All these new Gaussian covariances are positive definite
+on $\A$. Conditional on the reference and old variables,
+all derivative fields are centered linear functions of the
+new Gaussian blocks.
+\end{lemma}
+
+\begin{proof}
+The undifferentiated reference convergence is the finite-mode
+limit of~\cite{directions}. The only old coordinates needed
+by any new call here are those on relevant subsets. Indeed
+the bottom columns are invariant under simultaneous flips of
+irrelevant sign coordinates in the old computation. Even
+$U_v^\dagger$ has this invariance because its definition
+averages over the cube with weights depending only on relevant
+bits. The omitted old Walsh coordinates therefore have zero
+inner products with the new queries. Their Gaussian parts are
+also orthogonal to the new Gaussian parts and have zero
+projection coefficients by the same symmetry. This argument
+propagates through the calls as in~\cite{directions}.
+Use the nonzero rescaled old Walsh coordinates on both sides
+of each projection, which preserves the isometry.
+
+At the first derivative call Lemma~\ref{lem:rare} gives
+vanishing correlations with the old and new reference
+queries and with the old opposite Gaussian coordinates.
+The corresponding response tends to zero. Thus the limiting
+new Gaussian is independent and has the stated Gram.
+For the next derivative forward calls use the fact that
+the query has zero mean conditional on all old and reference
+variables in the limit. This gives zero limiting covariance
+with the other queries and zero projection on old reverse
+Gaussians. Multiplying the fresh preactivation by the positive
+reference mask preserves positive definiteness of the Gram.
+This proves the forward induction.
+
+The derivative reverse query at the top has components
+$a\phi''(z_H^*(v))\partial z_H^*(v)$. They have positive
+definite Gram because the multipliers are nonzero almost
+surely. They are centered conditional on the old and reference
+variables. Thus their new reverse Gaussian block is independent
+of those variables and of the forward blocks. In the projection
+response only the derivative forward block contributes, because
+of the same conditional centering. Its images are previous
+derivative queries, so the result is still conditionally
+centered and linear. At the next derivative reverse query
+the preceding independent Gaussian has positive definite
+covariance and is multiplied by strictly positive masks.
+All other terms are specified before that Gaussian, proving
+the next Gram lower bound. This proves the reverse induction.
+
+For quantitative convergence compute derivative calls only
+on $\A$, keeping the ordinary reference on all directions.
+The limiting Gram matrices for projections are invertible:
+use the old blocks, then the fresh reference covariances and
+the orthogonal positive definite derivative blocks. No reverse
+calculation at layer two is required, so the opposite pair
+dependency there never enters a projection inverse. Regression
+and square roots of the positive definite residual covariances
+give a coupling with power-small errors by Gram continuity
+as in~\cite{directions}. Old coefficients have bounded fixed
+moments by the mixed difference estimates. The first derivative
+Gaussian and its response have bounded fixed moments since
+their variance and coefficients on the finite old lists
+are bounded. No moment above two of $U_v^\dagger$ is required
+here. Subsequent fields inherit bounded moments inductively
+by the finite formulas. H\"older and interpolation therefore
+propagate the power-small errors through products.
+Inactive bottom derivatives have power-small second norm.
+For their calls use the Gram and projection norm bounds,
+each at most the query norm before the factor $\lambda_l$.
+For multiplication by incoming reference fields the previous
+moment bounds and interpolation suffice. In doing this
+calculation a single inactive derivative direction can be
+run separately with the ordinary fields. Its forward Gaussian
+need not be inverted in its reverse pass, since the derivative
+response to the inactive forward block itself can affect the
+previous layer. More precisely the full response to any query
+has second norm at most twice its query norm by the Gram and
+projection rules, irrespective of degeneracy. Thus the inactive
+reverse differences remain power-small by descending induction
+using only this bound, since the other term in the mask product
+uses the forward derivative. These calculations can be run
+together or separately since the partial-derivative response
+to an unused call is zero. This proves the lemma.
+\end{proof}
+
+\subsection{Prescribed signs after update two}
+
+Set $S_1(u)=\Phi_1(u)$, $C_2(v,u)=1+\E\Phi_1(v)S_1(u)$ and
+$E_2(v,u)=0$. For $l\ge3$ use
+\[
+ C_l(v,u)=1+\E\Phi_{l-1}(v)S_{l-1}(u),\qquad
+ E_l(v,u)=\E\partial\Phi_{l-1}(v)S_{l-1}(u).
+\]
+In forward order define
+\begin{align}
+ B_l(u)&=\sum_{v\in\A}\big(
+     C_l(v,u)\partial q_l^*(v)+E_l(v,u)q_l^*(v)\big),
+                  \qquad S_l(u)=\sgn B_l(u).          \label{eq:B}
+\end{align}
+Here $\partial\Phi_l=\phi'(z_l^*)\partial z_l^*$.
+Use $B_l^\circ,S_l^\circ$ for the finite column counterparts
+with the same deterministic coefficients and with circle
+fields in place of starred ones. Set $S_1^\circ(u)=s_u$.
+At $l\ge3$ each $C_l$ is strictly positive, since
+$|\Phi_{l-1}|<1$. At $l=2$ it vanishes only on $v=-u$.
+Let
+\[
+    m_l(v)=\phi'(z_l^*(v)),\qquad
+    R_l(u)=\max_{v\in\A} C_l(v,u)m_l(v)
+\]
+and use the analogous row quantities with circles.
+The rank argument gives at least one nonzero coefficient
+for each maximum.
+
+\begin{lemma}\label{lem:transfer}
+With probability tending to one the following hold in the
+finite columns. For any fixed $N>0$, all the overlaps
+\[
+  1+\ip{h_{l-1}^\circ(v)}{S_{l-1}^\circ(u)},\qquad
+      \ip{\partial h_{l-1}^\circ(v)}{S_{l-1}^\circ(u)}
+\]
+agree with $C_l(v,u),E_l(v,u)$ to $O((\log d)^{-N})$,
+with power accuracy at $l=2$. The forward and reverse
+reference and derivative fields at $l\ge2$ have bounded
+empirical fourth moments. Write $t=(\log d)^{-N}$.
+For every sufficiently small fixed $\nu>0$, outside a
+fraction $O(t)$ of the interior rows at each layer $2\le l<H$,
+for all $u$ we have $R_l^\circ(u)\ge d^{-\nu}$ and
+\begin{equation}\label{eq:anti}
+ |B_l^\circ(u)|>t R_l^\circ(u)
+       \left(1+\sum_{v\in\A}(|g_l^\circ(v)|
+          +|\partial g_l^\circ(v)|+
+                    |g_l^\circ(v)\partial z_l^\circ(v)|)\right).
+\end{equation}
+At the top discard $O(\sqrt t)$ of the rows to ensure
+$R_H^\circ(u)\ge d^{-\nu}$, $|a^0|\ge d^{-\nu}$ and
+\begin{equation}\label{eq:antitop}
+ |B_H^\circ(u)|>t R_H^\circ(u)|a^0|
+                            (1+\textstyle\sum_{v\in\A}
+                                             |\partial z_H^\circ(v)|).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First work in the limiting law. The maximum of masks is
+below $2d^{-\nu}$ with probability smaller than any fixed
+inverse logarithmic power by the fixed moments of the
+preactivations and $\phi'(z)\ge e^{-2|z|}$. For
+\eqref{eq:anti} condition just before the fresh reverse
+Gaussian in $\partial g_l^*$ from Lemma~\ref{lem:law}.
+After division by $R_l$ the sign argument is a linear form
+in that Gaussian with coefficients bounded by one and at
+least one coefficient one, plus a known shift. Its conditional
+density is bounded and the shift has bounded first moment.
+Indeed $C_l$ is bounded below when nonzero, and $E_2=0$
+where there may be a zero $C_2$. Regress the fresh Gaussian
+onto this scalar form. The norm of the fresh Gaussian is
+bounded by a fixed constant times the absolute form and
+absolute shift, plus an independent remainder of bounded
+first moment. Absorb the form term multiplied by $O(t)$ on
+the left and integrate the bounded conditional density. This
+gives the exceptional probability $O(t)$.
+
+At the top divide by $aR_H$. Conditional on the ordinary
+reference fields the derivative preactivations are fresh
+Gaussians. The coefficient of a maximizing index $v$ has
+magnitude $2|\tanh z_H^*(v)|$. Except on an event of probability
+$O(\sqrt t)$, every such magnitude is at least $\sqrt t$ by
+the bounded density of the reference preactivations. The
+conditional standard deviation of the linear form is then
+at least $c\sqrt t$. To handle the norm on the right, write
+the fresh Gaussian vector as a fixed bounded linear image of
+a standard Gaussian, resolving the latter along the direction
+of the form and its orthogonal complement. Conditional on
+the perpendicular component, the allowed interval for the
+remaining standard coordinate $Z$ has the form
+\[
+       |Z-a_*|\le C\sqrt t\,(1+\|Z_\perp\|_2+|Z|).
+\]
+Its Gaussian probability is $O(\sqrt t)(1+\|Z_\perp\|_2)$
+uniformly in the center $a_*$. For instance on the regions
+$n\le |Z|<n+1$ multiply the interval length bound by
+$C e^{-n^2/2}$ and sum. This proves the top assertion.
+
+The same arguments give
+$\Pr(|B_l(u)|\le d^{-\tau})=O((\log d)^{-A})$
+for every fixed small $\tau>0$ and arbitrarily large fixed $A$.
+Indeed take mask and readout cutoffs $d^{-\tau/3}$ and
+relative thresholds $d^{-\tau/3}$ in the probability estimates.
+Transfer these estimates to empirical fractions by the smooth
+threshold construction of~\cite{directions}. To recall the
+argument, the smooth field program, also with the directional
+derivatives, gives empirical means to negligible accuracy for
+polynomially smoothed comparisons. Replace absolute values by
+$\sqrt{x^2+d^{-2\gamma}}$, maxima by pairwise maxima with
+these smoothed absolute values, and the indicator of a
+nonpositive argument by a smooth majorant vanishing above
+$d^{-\gamma}$. By Lemma~\ref{lem:law} choose $\gamma>0$
+small enough that all field errors are $O(d^{-2\gamma})$
+and all fields are bounded by $d^{\gamma/10}$ outside an event
+of power-small probability. These changes cost at most
+$O(d^{-\gamma/2})$ in each comparison expression. Taking
+$\nu,\tau$ sufficiently small relative to $\gamma$ absorbs
+this into doubled thresholds. Bounded moments also transfer
+by the recursion for any fixed powers.
+
+For overlaps, smooth the upper signs by $\phi(d^\gamma B_l)$.
+The raw small-interval estimate makes the change arbitrarily
+small in inverse logarithmic powers, also when multiplied by
+a derivative field using Cauchy--Schwarz. Apply the recursion
+and Lemma~\ref{lem:law} with sufficiently small $\gamma$.
+At $l=2$ use the old sign estimate of~\cite{directions} and
+Lemma~\ref{lem:rare} for the overlap with the bottom derivative.
+These estimates give the stated accuracies.
+\end{proof}

@@ -1,0 +1,232 @@
+\begin{abstract}
+We characterize the first stage of learning for a
+fully connected tanh network on monotone voting rules
+with transitive symmetry. The inputs are independent
+fair bits. The network has three equally wide hidden
+layers, independent Gaussian fan-in initialization, a
+small multiplier on the output and one learning rate
+on every weight. For rules with sufficient total bit
+correlation, the network's predictions throughout the
+first transition approach functions of the total
+signed vote count. Thus at the end of this interval
+vanishing test mean squared error is equivalent to
+agreement with majority except on vanishing probability.
+A majority of majorities fails, even when each vote
+has just three inputs. The proof controls a nonlinear
+equation with feedback for a growing time interval,
+including when the constituent votes use growing
+numbers of bits.
+\end{abstract}
+
+\section{A distinction between two kinds of majority}
+
+Consider two voting rules on nine independent fair bits.
+One gives every bit a vote. The other splits the bits
+into three triples, each casting its majority as a
+single vote. The rules disagree on $27/256$ of the inputs. Within
+each rule all nine bits have equal correlation with the
+outcome. Yet the first nonlinear
+stage of training in the network below can learn the
+first rule to vanishing test mean squared error and
+cannot learn the second. We give a criterion including
+votes with growing numbers of bits and unknown signs.
+The limitation is temporal. We make no claim that a
+longer polynomial run could never discover the groups.
+
+\subsection{The voting rules}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and
+$f=f_d$ a Boolean function with values in $\{-1,1\}$.
+After a permutation and sign flips, suppose $f$ is a
+function of the first $k=k_d\le d$ bits, is nondecreasing
+in those bits, and is odd, $f(-X)=-f(X)$. Suppose further
+that a group of permutations preserving the rule acts
+transitively on the $k$ bits. Thus any one participating
+bit can be moved to any other by a symmetry of the rule.
+We write $X$ in the transformed coordinates. The learner
+is not given the transformation. Its distribution of runs
+respects these symmetries by Gaussian initialization.
+Define
+\[
+       Z=k^{-1/2}\sum_{i=1}^k X_i,\qquad
+       q=\E f(X) Z=\|\E f(X) X\|,\qquad
+                         \rho=\E |Z|.
+\]
+The second identity follows by symmetry and monotonicity.
+Use any fixed sign at a tie. The distribution of $Z$ and
+the quantities above may depend on $d$.
+
+\subsection{The network and deadline}
+
+With $\phi=\tanh$, a standard normal $G$ and
+$v_0=1$, define
+\[
+ v_i=\E\phi(\sqrt{v_{i-1}}G)^2,\quad \mu_i=1-v_i,\quad
+    \Lambda=\mu_2\mu_3,\quad
+ R=d^{1/4}/\sqrt{\mu_1},\qquad L=\log\log(d+20).
+\]
+Use three hidden layers of equal width $m$ and score
+\begin{equation}\label{eq:model}
+      F(x)=\frac1{R L\sqrt m}\,
+             a^\top\phi(V\phi(W\phi(Bx))).
+\end{equation}
+Each entry of $B$ starts as $\mathcal N(0,1/d)$ and
+each of $W,V,a$ as $\mathcal N(0,1/m)$, independently.
+Every step updates all displayed entries simultaneously
+at learning rate one on a sample mean of $(F-f)^2/2$.
+Take $n$ independent examples and reuse them at every
+step. In particular the multiplier on the output is
+fixed throughout.
+
+Write $z_\infty\approx1.168$ for the positive escape
+time of the matrix equation in Section~\ref{sec:early}.
+Fix any constant $b>2$ and put
+\begin{equation}\label{eq:T}
+    t_c=\frac{z_\infty}{\Lambda q}R^3 L,\qquad
+            T=\left\lfloor t_c+R^2 L^b\right\rfloor .
+\end{equation}
+The leading term $t_c$ is the time to amplify the bit
+correlations. The added interval is longer than the
+$R^2 L^2$ scale on which ordinary majority learns the
+amplitude of its labels~\cite{votes}. It is still a
+vanishing fraction of $t_c$. We take $n,m\ge d^{400}$
+independently, with no upper bound. The powers are
+conservative sufficient thresholds. All statements
+are asymptotic as $d\to\infty$. Test RMS $\|\cdot\|_2$
+uses an independent input conditional on training.
+
+\begin{theorem}\label{thm:main}
+For every sequence of the voting rules above with
+$q\ge0.63$,
+\begin{equation}\label{eq:ridge}
+    \max_{0\le t\le T}\ \inf_{g:\R\to\R}
+        \|F_t-g(Z)\|_2\longrightarrow0
+                     \quad\text{in probability}.
+\end{equation}
+Here $F_t$ denotes the predictor after $t$ steps.
+The following are equivalent:
+\begin{enumerate}
+  \item Test MSE at step $T$ tends to zero in probability.
+  \item The smallest test MSE through step $T$ tends to
+        zero in probability.
+  \item $\pr\{f(X)\ne\sign Z\}\to0$.
+\end{enumerate}
+In particular, throughout the interval the test MSE is
+at least $\E\var(f\mid Z)-o_{\pr}(1)$.
+\end{theorem}
+
+The conclusion allows the vote count function $g$ to
+depend on the run and on time. It is a constraint on
+the actual predictor even after its initial features
+have changed substantially. It does not rule out sign
+accuracy from very small scores.
+
+\begin{proof}[Consequences of~\eqref{eq:ridge}]
+At a given count, every subset of that size is equally
+likely to be the set of positive bits. The conditional
+mean $m(z)=\E[f\mid Z=z]$ is therefore nondecreasing
+by coupling successive sets by inclusion. It is odd
+by symmetry. Thus $m(z)z\ge0$,
+\[
+       \E\var(f\mid Z)=\E(1-m(Z)^2)
+             \ge 2\pr\{f\ne\sign Z\}.
+\]
+This proves necessity and the MSE bound by orthogonal
+projection. For sufficiency apply Theorem 1 of~\cite{votes}.
+When $k\to\infty$, the correlations are diffuse,
+$q\to\sqrt{2/\pi}$ by comparison to majority, and the
+time in~\eqref{eq:T} suffices. For a fixed $k$ along
+a subsequence the voting rule must equal majority for
+large $d$, with $k$ odd, since ties would have positive
+mass. The fixed majority case of the same theorem
+applies. These cases cover every subsequence.
+\end{proof}
+
+\paragraph{Nested voting fails on this time scale.}
+Take $r$ disjoint groups of $\ell$ bits, computing
+a majority within each group and then a majority of
+the $r$ results, for any odd $r,\ell\ge3$ with $r\ell\le d$.
+The symmetry is transitive. Put
+\[
+   a(j)=\sqrt j\, 2^{1-j}\binom{j-1}{(j-1)/2}
+                          \qquad (j\text{ odd}).
+\]
+The normalized bit correlation of a majority is $a(j)$,
+which decreases from $a(3)=\sqrt3/2$ to $\sqrt{2/\pi}$
+on odd $j\ge3$ by the ratio of successive terms and
+Stirling's formula. Conditioning on the inner votes gives
+\[
+        0.63<2/\pi\le q=a(r)a(\ell)\le3/4,\qquad
+                    \rho=a(r\ell)\ge\sqrt{2/\pi}.
+\]
+Consequently $\|\sign Z-f\|_2\ge \rho-q$ by testing on
+$Z$. Theorem~\ref{thm:main} gives a lower bound of
+$(\sqrt{2/\pi}-3/4)^2/2-o_{\pr}(1)$ on the test MSE
+uniformly through the deadline, independent of the
+number and sizes of groups.
+
+\begin{corollary}\label{cor:cap}
+For all the transitive rules above, including arbitrarily
+small $q$, the equivalence holds with deadline
+\[
+ \min\left(T,\left\lfloor
+        \frac{z_\infty R^3 L}{0.64\Lambda}\right\rfloor\right).
+\]
+In this formula and in~\eqref{eq:T} when $q\ge0.63$,
+one may use the sample estimate $\|\E_n f X\|$ for $q$
+in the time formula. Division by zero means an infinite
+first term in the capped version. In the uncapped version
+set the estimate to $0.62$ if smaller.
+\end{corollary}
+\begin{proof}
+For $q<0.63$ the bound before amplification in
+Theorem 1 of~\cite{votes} gives vanishing scores through
+the cap, since $qt/(R^3 L)$ stays a fixed distance below
+$z_\infty/\Lambda$. Also the voting rule is far from
+majority, since $\E|Z|\ge1/\sqrt2$ by the fair-bit
+Khintchine inequality or the central binomial formula.
+For rules near majority we have $\liminf q>0.64$
+by the same inequality. Thus the cap does not affect
+sufficiency. The sample estimate differs from $q$
+by $O_{\pr}(\sqrt{d/n})$, negligible in the formula
+when $q\ge0.63$. In particular use a slightly larger
+$b$ in~\eqref{eq:ridge} to cover rounding or estimation
+and a slightly smaller one above two for the positive
+result.
+\end{proof}
+
+\paragraph{Approach.}
+The initial weights do not respect the symmetry in
+a finite run. Moreover transitivity alone would still
+allow the predictor to distinguish different arrangements
+with the same total count. We show that the first
+amplified direction is the linear projection onto bits
+and that the later nonlinear dynamics preserve its
+one-dimensional span to sufficient accuracy.
+We use the feature and product estimates of~\cite{votes}.
+The two new issues are the smaller correlations in
+nested voting and tracking the training far enough
+through feedback on targets whose final loss stays large.
+A one-sided comparison of individual blocks sharpens
+the growth coefficient. A finite system of neurons with
+the same initial scalar coordinates as the reference
+allows a quantitative estimate throughout the growing
+interval without a rate of convergence for the vote
+distribution.
+
+\input{estimates}
+\input{growth}
+\input{early}
+\input{feedback}
+\input{finite}
+\input{match}
+
+\begin{thebibliography}{9}
+\bibitem{votes}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How three tanh layers learn a vote}. Companion manuscript.
+\bibitem{curve}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first learning curve of a network with three
+tanh layers}. Companion manuscript.
+\end{thebibliography}

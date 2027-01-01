@@ -1,0 +1,271 @@
+\section{Persistence and readout training}\label{sec:training}
+
+The need to control all later updates is significant here.
+An approximation of the second update in Frobenius norm does
+not by itself prevent later gradients on a small exceptional
+set from undoing it. We use the entropy and adaptive comparison
+estimates of~\cite{deep}. We detail their hypotheses and changes
+because the prescribed signs in the present application can
+depend on the input at every layer.
+
+\begin{lemma}\label{lem:persist}
+For sufficiently small $\zeta>0$, with probability tending to one,
+uniformly through $2\le t\le T$,
+\[
+ \big(\E_X\nr{h_H^t(X)-S_H^\circ(R(X))}^2\big)^{1/2}
+                                   =O(b_d^{1/4}).
+\]
+The same estimate holds for $\E_n$.
+\end{lemma}
+
+\begin{proof}
+Write $G_l=U_l^0/\lambda_l$ for the standard Gaussian matrices.
+The initial quantities other than $G$, and the data, are side
+information independent of $G$. Freeze the real state
+$C_0=(W^1,b_l^1,a^1,h_1^\circ(v))_{l,v}$. For a proposed
+$G'$ let $P_l(G')$ be the first raw upper increment in
+\eqref{eq:gd} at initialization with $G'$ in place of $G$.
+Let $Q_l(G',C_0)$ be the next increment evaluated at the raw
+matrices $\lambda_l G_l'+P_l(G')$ and the frozen initial-step
+arrays in $C_0$. Use the first reference features in $C_0$ with
+the initial upper network at $G'$ to form
+\[
+ J_l(G',C_0)=\frac D{\sqrt m}\sum_v M_v q_l^\circ(v)
+                                  h_{l-1}^\circ(v)^\top,\qquad
+ u_l(G',C_0)=(P_l+Q_l-J_l)/\lambda_l .
+\]
+In this display the higher circle fields are recomputed at
+$G'$. Then $U_l^2=\lambda_l(G_l+u_l(G,C_0))+J_l(G,C_0)$.
+
+\paragraph{Shift and code estimates.}
+The Gaussian shift proposition of~\cite{deep} gives some
+$a_*>0$ such that for independent standard Gaussian matrices
+$R'$ and $0<r\le1$,
+\[
+ \E\|u(G,C_0)\|_{\HS}^2+
+ r^{-2}\E\|u(G+rR',C_0)-u(G,C_0)\|_{\HS}^2
+                                          \le mD^2 d^{-a_*}.
+\]
+We explain why it applies here. The smooth reference used for
+that proposition is exactly the population formula defining
+$h_1^\circ$. Its proof uses the level-$k$ expansion, the
+nonvanishing of $p$, and bounded fixed-depth smooth moments.
+No parity assumption on $k$ enters the proposition. More
+explicitly, the initial divided-difference estimates there use
+strict positivity of each fixed power-series coefficient of the
+overlap kernels. Multiplying the two Gaussian matrix calls at
+layer $l$ by $\lambda_l$ replaces the factor $1+r^2$ in the
+forward covariance by $\lambda_l^2(1+r^2)$. All these factors
+are bounded above and bounded away from zero, so positivity
+and the uniform coefficient lower bounds are preserved.
+The projections on the independent perturbing Gaussian in the
+paired lower bound acquire a factor $\lambda_l$, and the
+variance interval for the nonzero third derivative average
+remains compact in $(0,\infty)$. All forward and reverse moment
+bounds, including the bounded response coefficients for the
+new calls, then use the same product estimates with these fixed
+multipliers. The first feature comparison uses only the
+degree-$j$ lower covariance and saturation on nonzero rays.
+The rank-one terms in the second increments are unchanged,
+and division by the fixed $\lambda_l$ in $u_l$ changes only
+constants. Thus the argument gives the stated estimates with
+a possibly smaller $a_*$.
+
+Choose $\rho>0$ so small that $100\rho$ is below $1,\delta$,
+$a_*,c_0$ and the power exponents in Lemma~\ref{lem:initial}
+and the bottom Gram bound of Lemma~\ref{lem:transfer}.
+Use $\nu=\rho$ there and take $\zeta<\rho$.
+Use the finite code from the section on information available
+to the later trajectory in~\cite{deep}. Explicitly round $C_0$,
+$W^2,b_l^2,a^2$ and the vectors forming $J_l$ to mesh
+$\exp(-d^{5\rho})$ in normalized Euclidean norm in balls of
+radius $\exp(d^{5\rho})$, clipping first. Denote rounded objects
+by hats. Include the sign arrays $S_l^\circ(u)$ and sets of
+initially active rows. Activate the exceptions in
+\eqref{eq:interior} and \eqref{eq:top}, and rows where the
+scaled length of the row of
+\[
+ [\widehat J_l/\sqrt m,\widehat b_l^2]-
+                D\sum_v M_v q_l^\circ(v)[h_{l-1}^\circ(v)^\top/m,1]
+\]
+exceeds $D d^{-10\rho}$. Here the length is Euclidean after
+multiplying matrix entries by $\sqrt m$ and leaving biases
+unchanged. Lemma~\ref{lem:initial} and the initial bias bound
+make this last fraction power-small, by Markov and rounding
+accuracy. Constants $C_*$ in the relative margins are chosen
+successively in forward order below. All choices can depend
+on the original arrays and sample. The code costs
+$O(m d^{1+5\rho})$ nats by volume comparison.
+
+Set $s=\exp(-d^{4\rho})$ and
+$Y=e^{-s}(G+u(G,C_0))+\sqrt{1-e^{-2s}}\,\Xi$ with fresh
+standard Gaussian matrices $\Xi$. By the entropy lemma and
+rounding estimate of~\cite{deep} the joint law of $Y$, the
+code and side information has relative entropy at most
+$mD^2 d^{-20\rho}$ from the law with $Y$ replaced by independent
+standard Gaussians keeping the other marginals jointly fixed.
+Indeed use $u(G+rR',\widehat C_0)$ as shift predictor for
+$\sqrt{s}\le r\le1$. The rounding estimate uses only bounded
+polynomial moments of the operator norms and empirical fourth
+norms in the fixed two-step programs, including with $G+rR'$
+substituted and $C_0$ frozen. Fixed $\lambda_l$ leave those
+bounds polynomial. The rounding cost divided by $m$ is thus
+$O(\exp(-c d^{5\rho}))$ in squared Frobenius expectation, as
+in that estimate. The entropy bound before simplification is
+$O(mD^2 d^{-a_*}(1+d^{4\rho})+m d^{1+9\rho})$.
+Here $D^2=d^{j+2\delta}$ with $j\ge1$.
+
+\paragraph{Adaptive comparison.}
+Use the comparison of~\cite{deep} from time two, with rounded
+parameters and raw upper matrices $\lambda_lY_l+\widehat J_l$.
+Its distance from the true state is initially at most
+$\exp(-d^{4\rho}/4)$ with high probability in the metric of
+normalized Euclidean distances for first weights, biases and
+readout, and operator norms for $V_l$. The comparison uses
+the prescribed signs $S_{l,i}^\circ(R(x))$ on inactive rows and
+zero masks there. At a forward step activate a row permanently
+if the absolute contribution from $\lambda_lY_l/\sqrt m$ on
+the current lower features $\wt h_{l-1}^t(x)$ exceeds
+$D d^{-4\rho}$ anywhere on the cube. Under the independent
+comparison law each fresh row passes this test with conditional
+probability at most
+\[
+        2^{d+1}\exp(-D^2 d^{-8\rho}/(2\lambda_l^2)).
+\]
+Indeed only previously revealed rows and prescribed signs
+are needed to form lower features at scheduled tests in forward
+order.
+
+The adaptive comparison and coupling estimates of~\cite{deep}
+therefore apply provided the margin check below holds. To
+specify the scope of this invocation, the comparison allows
+post-step corrections by scaled averages of
+$\lceil m d^{-10}\rceil$ signed scalar preactivation gradients,
+using comparison masks, with zero also allowed. Any inactive
+rows named are then revealed and made active. For each entire
+list of correction multisets one counts schedules for the first
+revelation of each row. The list and schedule together cost
+$O(Tm d^{-9}+mH\log(2T+4))$ nats. The displayed test bound,
+a union bound over those schedules and transfer by relative
+entropy imply that at most $m d^{-\rho}$ rows activate by tests
+with high probability, uniformly over corrections. Forced
+revelations contribute at most $T\lceil m d^{-10}\rceil$.
+The coupling estimate then chooses corrections keeping the
+state distance at most
+$\exp(-d^{3\rho})d^{(3K+10)(t-2)}$ up to $T$ for a fixed
+large $K$, once each inactive preactivation would have its
+prescribed sign and magnitude at least $D d^{-3\rho}$ outside
+the bottom exceptional inputs. Its proof decomposes the
+gradient discrepancy from reverse mask errors into a signed
+sum of preactivation gradients and approximates this sum by
+the allowed averages. It uses just \eqref{eq:gd}, polynomial
+operator and reverse RMS bounds, exponentially small state
+distance and the stated inactive margins. In particular it
+allows any fixed input dependence of the prescribed signs in
+the code. Training the raw $U_l$ keeps the gradient atoms and
+their norms exactly in the units of that proof.
+
+\paragraph{Margin check.}
+On the good inputs of Lemma~\ref{lem:initial} set $u=R(x)$.
+At $l=2$, state closeness, bottom persistence and the bottom
+Gram in Lemma~\ref{lem:transfer} show that
+\[
+    1+\ip{h_1^\circ(v)}{\wt h_1^t(x)}
+                      = C_2(v,u)+O(d^{-20\rho}).
+\]
+We need this stronger estimate here because $C_2(-u,u)=0$.
+Thus the leading preactivation divided by $D$ differs from
+$B_{2,i}(u)$ by at most
+$O(d^{-20\rho})\sum_v|g_{2,i}^\circ(v)|$. By
+\eqref{eq:interior}, with $C_*=1$, there is ample margin even
+after the row rounding and test allowances of $d^{-10\rho}$
+and $d^{-4\rho}$.
+
+For $l\ge3$ the previous comparison features equal their signs
+away from the $O(b_d)$ active fraction at that interior layer.
+Consequently \eqref{eq:overlap} gives
+\[
+    1+\ip{h_{l-1}^\circ(v)}{\wt h_{l-1}^t(x)}
+                       = C_l(v,u)+O(b_d).
+\]
+Now every $C_l(v,u)$ is bounded below by a positive constant.
+The leading error after division by $D$ is bounded by
+$C' b_d R_{l,i}(u)\sum_v |g_{l,i}^\circ(v)|$, for $C'$ depending
+only on the preceding layer bounds and fixed data. At the top
+use $|\Rays||a_i^0|$ for the sum. Choose $C_*>2|\Rays| C'+1$
+successively in \eqref{eq:interior} and \eqref{eq:top}.
+The remaining scaled margins exceed $d^{-3\rho}$ after the
+same row and test allowances, since $R_{l,i}\ge d^{-\rho}$
+and $|a_i^0|\ge d^{-\rho}$ at the top. This verifies the only
+changed step of the coupling. The choices are fixed before
+forming the code.
+
+The coupling gives exponentially small feature RMS discrepancy
+between true and comparison runs on the good inputs by Lipschitz
+continuity and the inactive margins. At the top the comparison
+features can differ from the prescribed signs only on a fraction
+$O(\sqrt{b_d})$ of active rows. All activations are bounded and
+the bad input mass is exponentially small. This proves the
+claim.
+\end{proof}
+
+\subsection{The best and the late predictions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $p_u=\Pr(R=u)$, $P=\operatorname{diag}(p)$ and
+$g_u=M_u/p_u$. Equip vectors on the classes with the norm
+$\|w\|_p^2=\sum p_u w_u^2$. Define the finite iteration
+\[
+  w^2=0,\qquad w^{t+1}=w^t+\eta(g-\mathcal K P w^t),\qquad
+                 z^t=\mathcal K P w^t .
+\]
+The operator $\mathcal K P$ is self-adjoint positive semidefinite
+in this norm and has trace one. Thus $\|w^t\|_p=O(1+\eta T)$
+and its projection onto the range stays bounded, by diagonalizing.
+The $z^t$ are in the range, and converge uniformly over
+$T_0\le t\le T$ to the orthogonal projection of $g$ onto
+the range, since the nonzero eigenvalues are fixed and
+$\eta T_0\to\infty$. Lemma~\ref{lem:span} identifies the
+projection with the class mean $f_{\mathcal C}$.
+
+Put $B^t=\sum_u p_u w_u^t S_H^\circ(u)$ and write
+$\mathcal K_m$ for the empirical Gram in \eqref{eq:gram}.
+Then
+\[
+   \nr{B^t}^2=(w^t)^\top P\mathcal K_m P w^t
+               =O(1)+O(b_d(1+\eta T)^2)=O(1).
+\]
+The predicted scores with these columns and $B^t$ are within
+$O(b_d(1+\eta T))$ of $z^t$ by the same Gram estimate.
+At time two, $\nr{A^2}=O(1/L+\eta)$. Each actual readout step
+in \eqref{eq:gd} is an affine contraction in the weak sense
+of Lipschitz constant at most one when the current features
+are fixed, since their RMS is at most one. Evaluated at $B^t$,
+its difference from $B^{t+1}$ in RMS is at most
+\[
+             O\big(\eta(b_d^{1/4}+b_d(1+\eta T))\big)
+\]
+plus negligible sampling error. Indeed use Lemma~\ref{lem:persist}
+in the feature and score terms with bounded $\nr{B^t}$, replace
+the empirical masses and label masses of the fixed classes by
+their expectations, and then use the Gram estimate. Summing
+through $T$ costs $o(1)$ since $\eta T\le(\log d)^{1/4}$.
+Thus $\nr{A^t-B^t}=o(1)$ uniformly from time two. The test
+scores differ from $z^t(R(X))$ by $o(1)$ in RMS by the same
+estimates. At times zero and one the scores are uniformly
+$O(1/L)$. Every score in the ideal range has squared loss at
+least $\E\operatorname{Var}(f\mid\mathcal C)$, and the late
+scores attain this value up to $o(1)$. This proves both claims.
+\end{proof}
+
+\paragraph{Even first degree.}
+If $k$ is even, change $W^0,a^0$ to $-W^0,-a^0$ simultaneously.
+Then $q_1^0(x)$ becomes $-q_1^0(-x)$ and the degree-$j$
+coefficients used for $h_1^\circ$ stay fixed since $j$ is odd.
+Every upper reference feature stays fixed and each reverse
+query changes sign. Thus the empirical overlaps in
+\eqref{eq:overlap} for $l\ge2$ have mean tending to zero, since
+ties affect a vanishing fraction by the margin estimates.
+Their deterministic limits must vanish. At every $H\ge3$ the
+final columns are all ones, recovering the loss floor of
+one from~\cite{deep}.

@@ -1,0 +1,159 @@
+\section{The first update}\label{sec:bottom}
+All norm bounds on vectors of neurons use
+$\|v\|_m^2=\sum_i v_i^2/m$, also averaging Euclidean row
+squares for $W$. The norm on $V$ is Frobenius, written
+$\|\cdot\|_{\HS}$, unless indicated. We use normalized
+$\langle\cdot,\cdot\rangle_m$ on neuron vectors. The subscript
+$n$ indicates empirical averaging. Superscripts are times.
+Let $A=a/L$,
+\[
+      r_t=f-F_t,\qquad q=a\psi'(z),\qquad
+      g=\phi'(Wx+b)V^\top q ,
+\]
+with coordinatewise products. The exact increments are
+\begin{align}
+  \Delta A&=\eta\E_n r_t H,&
+  \Delta[V,c]&=D\E_n r_t q[h^\top/m,1],\nonumber\\
+  \Delta[W,b]&=D\E_n r_t g[x^\top,1].               \label{eq:increments}
+\end{align}
+For a pair $(V,c)$ we use the square sum of the two indicated
+norms. In particular the norm of a row, scaled so that its square
+averages to that total, is
+$(m\|V_{j,:}\|_2^2+|c_j|^2)^{1/2}$.
+
+In estimates we can make a specified error smaller than $d^{-M}$
+for any prescribed fixed $M$ by increasing the lower exponents
+of $m,n$. All claims of high probability mean probability tending
+to one. Unless explicitly stated otherwise, the exponents below
+are fixed independently of these widths and sample sizes.
+
+\begin{lemma}\label{lem:walsh}
+At initialization $\Delta a,\Delta[V,c],\Delta b$ are
+polynomially small in the indicated norms. For any $M$ the
+initial $\Delta W$ can be written
+\begin{equation}\label{eq:linear}
+  (\Delta W)x=d^\delta\sum_{|S|=k-1}p(x)_S G_S+
+                          (E+E')x,\qquad
+        G_S=d^{(k-1)/2}\E_X\chi_S(X)g^0(X),
+\end{equation}
+where the $S$ in the sum are subsets of $[r]$,
+$\|E\|_m$ is polynomially small with $E$ independent of the sample,
+and $\|E'\|_m\le d^{-M}$ with high probability.
+\end{lemma}
+\begin{proof}
+At initialization the hidden-to-hidden operator norm and readout
+RMS have bounded fixed moments, and are bounded by constants
+with high probability, by Gaussian tails. The single-example
+right sides after removing $D$ in the parameter updates have
+expected squared norms at most $O(d)$, since hidden outputs and
+masks are bounded (we use $\Delta a=L\Delta A$). Thus replacing
+the sample average by the population average costs arbitrarily
+little by conditional variance and Markov's inequality. Dropping
+$F_0$ costs arbitrarily little too, by its conditional fourth
+moment bound $3/(m^2 L^4)$ given all hidden arrays and
+Cauchy--Schwarz.
+
+For each of $H^0,q^0,q^0(h^0)^\top/m,g^0$, the expected squared
+norm of a Fourier coefficient is the same within a level by
+permutation symmetry of the columns of $W^0$. Hence at each
+fixed level $j$ it is $O(d^{-j})$ by Parseval. The Fourier
+expansion of $f$ has a bounded number of terms of degree at
+least $k$. In the $i$th column of $\Delta W$ the multiplier
+$x_i$ lowers the degree by one if $i$ is in the set, raising
+it otherwise. The degree $k-1$ contributions give exactly
+\eqref{eq:linear}. The remaining terms cost $O(D^2d^{-k})$
+in expected squared row norm, since the $d-r$ irrelevant
+columns use levels at least $k+1$. This same bound applies to
+the other three updates. It tends to zero polynomially.
+\end{proof}
+
+We next give the probabilistic statement needed to use these
+vectors, leaving its proof to Section~\ref{sec:exposure}.
+Let $\mathcal R$ denote the finite set of rays. Write $-p$
+for the opposite of ray $p$ and fix one representative vector
+on each ray from among the $p(x)$, choosing opposite vectors
+on opposite rays. Representatives on distinct unoriented
+lines are indexed by $\mathcal I$, one of each opposite pair.
+
+\begin{lemma}[Random signs and a fresh upper field]\label{lem:fresh}
+On an extension of the initialization space, independently of
+the training sample, one can construct coefficients
+$\widetilde G_S$ and sign vectors
+\[
+     s(p)=\sgn\Big(\sum_S p_S\widetilde G_S\Big)\in\{\pm1\}^m,
+          \qquad s(-p)=-s(p).
+\]
+For zero entries of the argument choose opposite tie conventions
+at opposite rays. With high probability the following hold.
+\begin{enumerate}
+\item $\max_S\|G_S-\widetilde G_S\|_m\le d^{-M}$ for
+any prescribed fixed precision, and except on a polynomially
+small fraction of rows all the sign arguments have magnitude
+at least $d^{-\delta/4}$.
+\item $K_{pq}=\langle s(p),s(q)\rangle_m$ restricted to
+$\mathcal I$ has smallest eigenvalue bounded below by a
+positive constant.
+\item Conditional on information specifying the signs, $a^0,b^0,c^0$,
+there are vectors $u_p\in\R^m$ of bounded row RMS and a covariance
+matrix $\Sigma$ with eigenvalues between positive constants,
+specified by the same information, such that
+\begin{equation}\label{eq:upperfield}
+      V^0 s(p)=u_p+\xi_p+e_p,\qquad p\in\mathcal I .
+\end{equation}
+The rows of $(\xi_p)_{p\in\mathcal I}$ are conditionally independent
+$N(0,\Sigma)$ vectors and $\|e_p\|_m\le d^{-M}$.
+Extend all three terms to opposite rays by negation.
+For $k=2$ and any fixed $\lambda>0$, the fraction of rows with
+$\max_p |u_{p,j}|>\lambda\log d$ is polynomially small.
+\end{enumerate}
+The probability statement for the errors is joint. The errors
+need not be independent of the fresh normal variables.
+\end{lemma}
+
+\begin{lemma}\label{lem:stable}
+Through any prescribed polynomial deadline, with high probability
+at every step $t\ge1$ the first hidden vector $h^t(x)$ is
+polynomially close in row RMS to $s(R(x))$ outside a set of
+smaller than any inverse polynomial measure, both empirical and
+test. The exponent of the row RMS estimate can be held fixed
+for any fixed polynomial deadline.
+\end{lemma}
+\begin{proof}
+Put $S=R(x)$. The vector $p(x)$ differs from the representative
+of $S$ by a positive factor bounded above and below by constants.
+By Lemmas~\ref{lem:walsh} and~\ref{lem:fresh}, outside a
+polynomially small fraction of rows the leading term in
+\eqref{eq:linear} has sign $s(S)$ and magnitude at least a
+constant times $d^{3\delta/4}$ simultaneously on all rays.
+Discard another polynomially small fraction so the data-independent
+error and initial weight row norms are at most three, biases
+after the first update are below $d^{\delta/3}$ in magnitude
+and $\|E'_i\|_2\le d^{-1}$. By the subgaussian bound for
+a bounded linear form in uniform signs, the preactivation
+then has this sign and magnitude at least $d^{\delta/2}$
+outside a fraction exponentially small in a positive power
+of $d$. For the empirical assertion apply the tail estimate to
+the sample-independent terms before discarding on the basis of
+sample-dependent errors. Average the exceptional fractions
+over rows, then use Markov twice, discarding another exponentially
+small fraction of rows.
+
+All reverse vectors are polynomially bounded in row RMS throughout
+any polynomial deadline. Indeed $\|A^{t+1}\|_m\le\|A^t\|_m+\eta$
+since the empirical hidden covariance has norm at most one.
+This bounds the residual supremum and readout RMS polynomially.
+The matrix update then bounds $\|V^t\|_{\op}$ polynomially,
+which suffices for the assertion. Except on a further fraction
+at most $d^{-1}$, the incoming reverse signals $(V^t)^\top q^t$
+on each row have polynomial empirical RMS uniformly over the
+steps, by summing squares over time. While the retained large
+preactivations keep half their lower bound, their masks are
+exponentially small. On the exceptional training examples use
+Cauchy--Schwarz with the empirical RMS estimates. By
+\eqref{eq:increments}, total further change in every retained
+first-layer row and bias is smaller than any inverse power.
+This proves the margin bound by induction and also preserves
+it on test examples, since $\|x\|_2=\sqrt d$. Average over
+retained rows and use Markov once more, accounting for the
+discarded rows by bounded activations.
+\end{proof}

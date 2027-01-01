@@ -1,0 +1,101 @@
+\section{When can both kernels use signs?}
+
+The lower bound $\ell_x=1$ used on the sample is unavailable
+at a test point. The following uniform statement replaces it.
+It allows an arbitrary choice of distribution on halfspaces
+after the sample is seen.
+
+\begin{lemma}\label{lem:hard}
+For $n\ge d^{40}$, with probability tending to one over the
+inputs the following holds for every kernel
+$K(x,y)=\E_s s(x)s(y)$ of affine halfspace signs. The set
+$E=\{x:\max_u|K(x,x_u)|<1/n\}$ has uniform mass at most
+$n^{-1/5}$.
+\end{lemma}
+
+\begin{proof}
+The empirical and population means of every product of two
+halfspace signs differ by at most $n^{-0.45}$ with probability
+tending to one. Indeed there are $\exp(O(d^2))$ distinct affine
+halfspace signs on the whole cube, by the hyperplane arrangement
+bound in coefficient space. A tie can be removed by a sufficiently
+small positive intercept. Use Hoeffding's inequality and a union
+bound. Averaging this conclusion for two independent halfspaces
+with fixed signs at $x$ implies
+\[
+             \E_Y K(x,Y)^2\le 2n^{-0.45}\quad(x\in E).
+\]
+
+Suppose $E$ is nonempty. We show that some $A\subseteq E$ with
+$|A|\ge |E|/2$ has
+$\E_{x,y\in A}K(x,y)^2\ge c d^{-8}$, using independent uniform
+points of $A$. The point is to handle sets on which the
+halfspaces can have extremely small margins.
+
+Write $v_x=(x,1)$ and $\epsilon=2^{-10d^2}$. Start with $A=E$
+and
+\[
+     Q=\epsilon I+|E|^{-1}\sum_{x\in A} v_x v_x^\top .
+\]
+While some $v_x^\top Q^{-1}v_x>d^{7/2}$ for $x\in A$, delete
+that point and update $Q$. Each deletion reduces $\log\det Q$
+by at least $d^{7/2}/|E|$ by the determinant lemma. The entire
+available decrease is $O(d^3)$, so at most half the points
+are removed for large $d$.
+
+Put $u_x=Q^{-1/2}v_x$. Then $\|u_x\|_2\le d^{7/4}$ in ordinary
+Euclidean norm. The average of $u_xu_x^\top$ over $A$ dominates
+half the identity on their span. Indeed the smallest positive
+eigenvalue of $\sum_{x\in A}v_xv_x^\top$ is at least
+$((d+1)2^d)^{-d}$ since the product of the nonzero eigenvalues
+is a positive integer and the trace is at most $(d+1)2^d$.
+Thus the ridge costs at most a factor two on the span.
+After a small positive intercept shift to break ties, any halfspace on $A$ can be represented by $\sgn(w^\top u_x)$
+for a Euclidean unit vector $w$ in the span, by changing
+coordinates and projecting. Hence
+\[
+ \|\E_A u_x s(x)\|_2\ge \E_A|w^\top u_x|
+              \ge d^{-7/4}\E_A(w^\top u_x)^2\ge 1/(2d^{7/4}).
+\]
+Squaring and averaging over the halfspaces gives
+$\E_{x,y\in A}u_x^\top u_y K(x,y)\ge 1/(4d^{7/2})$.
+For a convenient bound on the other factor, the covariance
+of $u$ without subtracting the mean has norm at most two
+on $A$, so $\E_{x,y\in A}(u_x^\top u_y)^2\le4(d+1)$.
+Cauchy--Schwarz now gives $c d^{-8}$ as claimed.
+
+The two bounds imply
+$\Pp(E)\le 2\Pp(A)\le C d^8 n^{-0.45}\le n^{-1/5}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard}]
+Apply Lemma~\ref{lem:hard} to \eqref{eq:K}. At all points
+outside $E$, including the sample, \eqref{eq:sigma} with
+$\lambda=m^{1/8}$ differs from the sign feature by at most
+$m^{-0.01}$ in expected absolute value, also when weighted by
+$|\alpha|$. Indeed use Lemma~\ref{lem:small} at $s=m^{-0.06}$
+and remove $|\alpha|<m^{-0.02}$ or $|G(x)|>\log m$.
+The probability and weighted probability of these events are
+$O(m^{-0.019})$ by independence of $\alpha$ and $G$ and the
+Gaussian tail. On the rest use exponential convergence of
+$\tanh$ to its sign. Thus the two starting scores and kernels
+differ by $O(m^{-0.01})$ outside $E$.
+
+Subtract the two integral evolution equations as in
+\eqref{eq:volterra}. On the sample the forcing from changing
+the kernel has RMS at most $C m^{-0.01}$ since the residual of
+the reference evolution has sample RMS at most two. The sample
+semigroup is a contraction, so the difference in sample scores
+is bounded by $C(1+\tau)m^{-0.01}$. Integrating once more gives
+a bound $C(1+\tau)^2m^{-0.01}$ pointwise off $E$. On $E$
+the absolute scores are at most $1+2\tau$. The extra cost in
+test RMS is at most $C(1+\tau)n^{-1/10}$. Together with
+Theorem~\ref{thm:curve} this proves the assertion.
+\end{proof}
+
+\paragraph{Interpreting the two scales.}
+The sample produces a strictly positive covariance even at
+directions the population gradient could miss. This stabilizes
+the hidden layers. It does not guarantee that a test point will
+evoke the right response. Which labels the two kernels transmit
+to new inputs is the remaining task-specific question.

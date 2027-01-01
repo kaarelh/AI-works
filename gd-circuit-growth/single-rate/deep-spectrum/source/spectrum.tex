@@ -1,0 +1,251 @@
+\section{A Gaussian process and its first Fourier levels}
+\label{sec:spectrum}
+
+We work at fixed $k$. A polynomially small error means
+$O(d^{-c})$ for a constant $c>0$. Unless otherwise stated
+our probabilistic bounds hold outside events of polynomially
+small probability. The powers can shrink a finite number
+of times, and we are free to increase $P$ in
+Theorem~\ref{thm:main} before fixing $\tau$.
+Euclidean norms are unnormalized except where a subscript
+indicates the size, as in $\|h\|_m^2=m^{-1}\sum_i h_i^2$.
+We use normalized inner products with the same convention.
+For matrices with a row-count subscript the norm is the
+RMS of the Euclidean row norms.
+
+\paragraph{Covariance functions.}
+Let
+\[
+ Q(t)=\E[\phi(G)\phi(G')],
+ \quad \Var G=\Var G'=2,\qquad \Cov(G,G')=1+t
+\]
+for a centered Gaussian pair. Put $A=Q(1)$.
+Use another Gaussian pair to define $K$ and $K_C$ by
+\[
+ \begin{split}
+ K(B,B',C)&=\E[\phi(Z)\phi(Z')],\quad
+ K_C(B,B',C)=\E[\phi'(Z)\phi'(Z')],\\
+ \Var Z&=1+B,\quad\Var Z'=1+B',\quad \Cov(Z,Z')=1+C .
+ \end{split}
+\]
+The subscript $C$ denotes the derivative in that argument.
+Indeed Gaussian interpolation, obtained by differentiation
+of the density and integration by parts, gives these identities
+and bounded derivatives through every fixed order. For singular
+pairs use continuity, or take limits from nonsingular pairs
+in the corresponding Taylor bounds. To propagate the covariance of a pair of first-layer
+states $h,h'\in[-1,1]^m$, start at
+$q_1(h,h')=\ip{h}{h'}_m$.
+Recursively let
+\[
+ (q_l,d_l)(h,h')=(K,K_C)
+      \big(q_{l-1}(h,h),q_{l-1}(h',h'),q_{l-1}(h,h')\big)
+                   \qquad(2\le l\le H).
+\]
+We also use $q_l(t),d_l(t)$ for this same recursion
+starting with $q_1(t)=Q(t)$ at overlap $t$ and
+$q_1(1)=A$ on the diagonal. Define
+\[
+                  \kappa(t)=\prod_{l=2}^H d_l(t).
+\]
+
+Take a random first-layer row $w\sim\N(0,I_d/d), b\sim\N(0,1)$.
+Independently take a centered Gaussian process $D(X)$ with
+covariance $\kappa(X^\top X'/d)$. For $B\subseteq[d]$ write
+\begin{equation}\label{eq:coeff}
+       c_B=\E_X \chi_B(X)\phi'(b+w^\top X)D(X).
+\end{equation}
+The expectation treats the entire process as fixed.
+In Section~\ref{sec:first} this process will describe the
+backward signal from the initial upper layer.
+
+\begin{lemma}\label{lem:spectrum}
+For each fixed $j$, if $|B|=j$ then
+$\E c_B^4\le C_j d^{-2j}$. For a multilinear polynomial
+$u$ of degree at most $j$ on the cube, conditionally on
+$w,b$ with $\|w\|\le2$,
+\[
+   \Var_D\!\left(\E_X u(X)\phi'(b+w^\top X)D(X)\right)
+        \ge c_j d^{-j} e^{-4|b|}\|u\|_{\LL(X)}^2
+\]
+for $c_j>0$ independent of $d$.
+\end{lemma}
+
+\begin{proof}
+The Taylor series in powers of $t$ for both $Q(t)$ and
+$\kappa(t)$ have nonnegative coefficients, and each
+coefficient is strictly positive. To see this, expand
+$\phi(\sqrt 2 Z_0)$ with $Z_0$ standard normal in orthonormal
+Hermite polynomials. The covariance becomes a sum of powers
+of $(1+t)/2$ with nonnegative coefficients, the squared
+Hermite coefficients. Infinitely many are nonzero as the
+function is not polynomial. Repeat for $\phi,\phi'$ at each layer with
+correlation $(1+q_{l-1}(t))/(1+q_{l-1}(1))$ and the
+corresponding variances. Products preserve positivity
+of all coefficients. The expansions converge absolutely on
+$[-1,1]$ by evaluating the nonnegative series at one.
+This proves positive semidefiniteness as well.
+
+The covariance operator with uniform probability weights
+is diagonal in the cube characters, by sign-flip invariance.
+At degree $l\le j$ its eigenvalue is at least a constant
+times $d^{-l}$ from the term $t^l$, since the distinct
+indices of a character occur in $l!$ orders. If $\Pi_{\le j}$
+denotes projection to these levels, it follows that
+the conditional variance is at least
+$c_jd^{-j}\|\Pi_{\le j}(u\phi')\|_2^2$, with the mask
+evaluated at $b+w^\top X$. By testing against $u$ this
+proves the desired inequality. In detail, on
+$|w^\top X|\le C_j'$ the mask is at least
+$c_j' e^{-2|b|}$, and the set carries at least half of
+$\E u^2$ for $C_j'$ large enough by the sign tail bound
+and $\|u\|_4\le3^{j/2}\|u\|_2$ (cube hypercontractivity).
+
+For the fourth moment, the conditional variance of $c_B$
+is the coefficient at $\chi_B(X)\chi_B(X')$ of
+\[
+  \phi'(b+w^\top X)\phi'(b+w^\top X')\kappa(X^\top X'/d).
+\]
+Each half-difference is the average of a derivative on
+$[-1,1]$. Differentiate in each indicated variable in both
+copies. A derivative hitting a mask costs $|w_i|$ times a
+constant, and a derivative hitting the overlap costs $1/d$,
+which can cover two differentiations if they hit the same
+product $X_i X'_i$. Bounded derivatives through order $2j$
+therefore give a bound
+\[
+                C_j\prod_{i\in B}(|w_i|+d^{-1/2})^2 .
+\]
+Use the Gaussian fourth moment conditionally and average
+over the independent $w_i$.
+\end{proof}
+
+\subsection{The two types of gradient score}
+
+For a row as in~\eqref{eq:coeff}, define
+\[
+ \mathcal P(X)=\E_{X'} Y'\phi'(b+w^\top X')D(X')
+                                       (1+X^\top X').
+\]
+Expansion of $Y'(1+X^\top X')$ gives the exact identity
+\begin{equation}\label{eq:force}
+ \mathcal P(X)=\sum_{B\subseteq[k]}v_{|B|}(x)_B c_B+
+        \sum_{l>k}X_l\sum_{B\subseteq[k]}\hF(B)c_{B\cup\{l\}}.
+\end{equation}
+Use $c^{(j)}$ for the vector of $c_B$ on the first $k$ bits
+with $|B|=j$.
+Define the leading score $P_X$ and its degree $j_x$ by
+\begin{align}
+  P_X&=v_{\ell-1}(x)^\top c^{(\ell-1)},\quad
+                  j_x=\ell-1
+                 &&\text{in the first test},\nonumber\\
+  P_X&=v_{\ell}(x)^\top c^{(\ell)}
+        +\sum_{l>k}\omega_l\!\!
+            \sum_{\substack{B\subseteq[k]\\|B|=\ell}}
+                    \hF(B)c_{B\cup\{l\}},\quad
+                  j_x=\ell
+                 &&\text{in the second test}.\label{eq:leading}
+\end{align}
+We index the entries of $\omega$ by their original
+positions $l>k$.
+Let $\varsigma(X)=\sgn P_X$ and use either sign at zero.
+These functions of a random row will be our reference
+features.
+
+\begin{lemma}\label{lem:leading}
+For either test,
+\[
+  \E_{w,b,D,X} d^{j_x}|\mathcal P(X)-P_X|^2=O(1/d),\qquad
+  \Pp_{w,b,D}\{|d^{j_x/2}P_X|\le h\}\le C h
+                        \quad(0<h\le1)
+\]
+for each fixed $X$ in the second bound.
+Also if $X,X'$ are from the same cell and their nuisance
+vectors differ in $r$ coordinates then
+\[
+       \Pp_{w,b,D}\{\varsigma(X)\ne\varsigma(X')\}
+                                  \le C(r/d)^{1/3}.
+\]
+\end{lemma}
+
+\begin{proof}
+The first estimate follows term by term from
+Lemma~\ref{lem:spectrum} and~\eqref{eq:force}, using
+orthogonality of the nuisance signs in the second sum.
+For the small-ball estimate the conditional variance of
+$d^{j_x/2}P_X$ is bounded below by $c e^{-4|b|}$ on
+$\|w\|\le2$. For the first test use the fixed nonzero
+norm of the coefficient vector, taking a minimum over
+a finite set. For the second, the extra degree
+$\ell+1$ terms have squared coefficient sum
+$(d-k)\sum_{|B|=\ell}\hF(B)^2$ before rescaling.
+This is bounded below by a positive multiple of $d$.
+The same variance argument with general $w$ uses a cutoff
+$C_j'(1+\|w\|)$ in Lemma~\ref{lem:spectrum} and only costs
+a further factor $\exp(-C_j''\|w\|)$ in the lower bound.
+The conditional Gaussian density bound is integrable over
+$w,b$ by Gaussian tails.
+
+The signs agree identically within a first-test cell.
+In the second test the scaled difference of scores on the
+two inputs has second moment $O(r/d)$. Indeed distinct
+$c_B$ are uncorrelated, by invariance under simultaneous
+input sign flips of the Gaussian process and $w$.
+Use the small-ball bound at $(r/d)^{1/3}$ and Chebyshev.
+\end{proof}
+
+\begin{lemma}\label{lem:separate}
+The vectors $\bar\varsigma(x)=\E_\omega\varsigma(x,\omega)$
+in the Hilbert space $\LL(w,b,D)$ are constant on cells,
+and have pairwise distance at least a positive constant
+on different cells, uniformly for large $d$.
+\end{lemma}
+
+\begin{proof}
+All quantities indexed just by the first $k$ bits take
+finitely many forms. Condition on $w,b$ in
+$\|w\|\le2, |b|\le1$.
+For the finite vector $C_j=d^{j/2}c^{(j)}$,
+Lemma~\ref{lem:spectrum} gives a uniform lower bound on
+the conditional covariance. Its largest eigenvalue has
+bounded expectation by the fourth moment bound. Thus
+on a set of $w,b$ of probability bounded below, both
+bounds hold with fixed constants. Two nonzero linear forms
+whose coefficient vectors are not positive multiples have
+opposite signs with positive probability bounded away from
+zero on this set, by compactness of the covariance range.
+This proves separation for first-test cells.
+
+For the second test put
+\[
+    B_l=d^{\ell/2}\sum_{|A|=\ell,\ A\subseteq[k]}
+                  \hF(A)c_{A\cup\{l\}},\qquad l>k.
+\]
+Conditionally its covariance is at least $c I_{d-k}/d$
+on the same set of $w,b$, by the degree-$\ell+1$ lower
+bound. Consequently $\|B\|\ge c'$ with probability tending
+to one there, by diagonalization and the law of large
+numbers for Gaussian squares. Also $\E\|B\|^2\le C$,
+$\E\sum_l B_l^4=O(1/d)$ by Lemma~\ref{lem:spectrum}.
+On $\|B\|\ge c'$ the Berry--Esseen inequality gives
+\[
+ \bar\varsigma(x)=
+    2\Phi\left(\frac{v_{\ell}(x)^\top C_\ell}{\|B\|}\right)-1
+       +O(\max_l |B_l|/c'),
+\]
+where $\Phi$ is the standard normal CDF. The same estimate
+works with either convention at an atom, by continuity of
+the Gaussian CDF and the two one-sided bounds.
+Take two distinct vectors in the second test.
+With probability bounded below the difference of the
+corresponding linear forms of $C_\ell$ has magnitude at
+least some constant, by the lower covariance bound.
+This event still has probability bounded below after
+requiring $\|C_\ell\|,\|B\|\le C'$ for sufficiently large
+$C'$, $\|B\|\ge c'$ and $\max_l|B_l|\le d^{-1/8}$.
+On it the Gaussian CDF has derivative bounded below on
+the required compact interval, proving separation.
+The same compact bounds keep the average sign strictly
+inside $(-1,1)$ by a fixed amount, which also separates
+it from a first-test average of absolute value one.
+\end{proof}

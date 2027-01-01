@@ -1,0 +1,59 @@
+\section{An extension to sign error}
+
+A small squared loss controls the sign, but a correct sign can carry
+a very small score. There is a separate integral criterion for
+sign error, using a limit in the regularization parameter.
+Fix any finite list of validation inputs. Add them to the input list
+with zero training weight if absent, collapse repetitions and keep
+the validation multiplicities. In this section $k$ counts distinct
+inputs on the combined list. Use the same formulas, replacing the
+condition $E(c)>e$ in \eqref{eq:integral} by a validation sign error
+fraction greater than $e$ using the final predictions. Count ties as
+errors. Denote the resulting number by $\vol^{\rm sign}_{m,e,s}$
+and the actual validation error fraction by $D_m$.
+
+\begin{proposition}
+For each fixed pair of lists,
+\[
+ \Pr(D_m>e)-e^{-m}
+      \le\liminf_{s\downarrow0}\vol^{\rm sign}_{m,e,s}
+      \le\limsup_{s\downarrow0}\vol^{\rm sign}_{m,e,s}
+      \le\Pr(D_m>e).
+\]
+\end{proposition}
+\begin{proof}
+At fixed width and time the actual score at every input is a real
+analytic function of the initialization. It is not identically zero.
+Indeed take all arrays zero except the readout and last bias, both
+of order $t$. At first order in $t$ their simultaneous update is
+\[
+              (a,b_H)\longmapsto
+       (a+\eta\bar y b_H,\ b_H+\eta\bar y a),\qquad
+                         \bar y=\E_n y .
+\]
+All other arrays remain zero on this subspace. Choose constant
+vectors on an eigenline with eigenvalue $1+\eta|\bar y|$, using equal
+nonzero vectors if $\bar y=0$. The final inner product has nonzero
+term of order two. Thus every score is nonzero almost surely, by
+the null-set property for nonzero real analytic functions under an
+absolutely continuous initialization.
+
+Use the same Gaussian variables for all $s$ and scale fixed triangular
+shifts by $\tau$. For each fixed realization the perturbed predictions
+converge to the original ones by continuity of the finite recursion.
+The validation error therefore agrees eventually almost surely. The
+box can remove probability at most $e^{-m}$ by Lemma~\ref{lem:stable},
+and the likelihood ratio distortion tends to one uniformly inside
+the box by Lemma~\ref{lem:weight}. These facts prove the inequalities.
+\end{proof}
+
+Consequently the analogue of Theorem~\ref{thm:learning} for population
+sign error holds with the sample expectation of
+$\limsup_{s\downarrow0}\vol^{\rm sign}_{m,\ve,s}$, now averaging over
+both lists. Use an independent validation sample of
+$\lceil100\ve^{-2}\log(32/\delta)\rceil$ inputs. Conditional on the
+trained network, its validation error is within $\ve/4$ of its
+population sign error except with probability at most $\delta/16$
+by Hoeffding's inequality. The proof with halved tolerances and
+split failure budgets then applies as before. The validation labels
+are used only in the criterion.

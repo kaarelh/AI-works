@@ -1,0 +1,141 @@
+\section{Keeping the readout bounded}
+
+The rest of the proof needs no distributional information
+about the hidden layers beyond Lemma~\ref{lem:stable}.
+Work throughout on its event. The symbol $a$ in a power of
+$d$ denotes its accuracy constant. Use $p_u=\Pr(R=u)$,
+$P=\operatorname{diag}(p_u)$, $g_u=M_u/p_u$ and
+$\|z\|_p^2=z^\top Pz$. The empirical input and signed label
+masses on every ray differ from their expectations by at most
+$d^{-a}$ with high probability at our thresholds.
+
+Each row of the sign array belongs to $\U$ and $K'$ converges
+to $K$. Therefore its range is exactly $\U$ for large $d$
+on events of probability tending to one, since the nonzero
+eigenvalues of the limit are fixed. The operator $K'P$ is
+self-adjoint in the $p$ inner product. Its range is $\U$, and
+its nonzero eigenvalues lie in $[c_1,1]$ for a fixed $c_1>0$
+by convergence and the trace bound
+$\sum_u p_u\nr{s(u)}^2\le1$.
+
+\paragraph{An energy inequality.}
+For any fixed readout $A_*$ in the units of~\eqref{eq:read},
+let $e_t=f-F_t$ and $e^*_t=f-\ip{A_*}{h_t}$. Using
+$\nr{h_t}\le1$ gives
+\begin{align*}
+ \nr{A_{t+1}-A_*}^2
+ &\le \nr{A_t-A_*}^2
+       +2\eta\E_n e_t(e_t^*-e_t)+\eta^2\E_n e_t^2\\
+ &\le \nr{A_t-A_*}^2-\tfrac12\eta\E_n e_t^2
+                                       +2\eta\E_n(e_t^*)^2 .
+\end{align*}
+With $A_*=0$ this gives $\nr{A_t}\le C\sqrt{1+\eta t}$.
+In the success case solve $K'P w=g$ on $\U$ and take
+\[
+                      A_*=\sum_u p_u w_u s(u).
+\]
+This vector is supported on $I$ and has bounded norm since
+$\|w\|_p\le c_1^{-1}\|g\|_p$. Its scores on $s(R(x))$
+equal $f(x)$ exactly. By Lemma~\ref{lem:stable},
+$\E_n(e_t^*)^2=O(d^{-2a})$ for $t\ge2$ through the deadline.
+Consequently for $b<\min(\rho,a)$ the same energy inequality
+summed from time two through $T$ yields
+\[
+               \max_{2\le t\le T+1}\nr{A_t}\le C,\qquad
+                   \eta\sum_{t=2}^T\E_n e_t^2\le C .
+\]
+At steps zero and one the scores are $O(1/L)$ by the raw
+readout bounds. This proves the cumulative training bound. In particular
+the trained readout itself remains bounded even on a window
+much longer than $1/\alpha$ in effective time.
+
+\paragraph{Cumulative test loss.}
+Use the uniform compression theorem of~\cite{compress}. Its
+budgets are polynomial here through the entire window. In
+fact the operator and incoming signal bounds from
+Section~\ref{sec:stable} also give polynomial Frobenius
+movement of the upper matrices $V_l=U_l/\sqrt m$. Their
+exact increments have the form
+\[
+              D\E_n(f-F_t)q_l h_{l-1}^\top/m,
+\]
+where $q_l$ is the unnormalized reverse field at time $t$.
+Use $\|uv^\top/m\|_{\HS}=\nr u\nr v$ and sum over the
+polynomially many steps. The root mean square bounds on
+$W$ (Frobenius norm divided by $\sqrt m$), biases and
+effective readout $A_t$ are polynomial as well.
+To use standard Gaussian base matrices in~\cite{compress},
+divide $V_l$ and $b_l$ by $\lambda_l$ for $l\ge2$ and use
+activation $z\mapsto\tanh(\lambda_l z)$ at that layer.
+The compression theorem allows this change by its proof:
+the kernel lists and Gaussian integral gates at each layer
+use its own activation, and the net and error estimates use
+only a common Lipschitz upper bound and the output bound one.
+
+Thus at any chosen inverse polynomial tolerance the iterates
+simultaneously admit uniform approximations by circuits from
+a list of log cardinality polynomial in $d$, independent of
+$m,n$. The list is deterministic and the compression event has
+failure probability at most $C_H e^{-m}$. All candidate scores
+can be clipped to a polynomial bound. At sufficiently high
+polynomial sample thresholds, Hoeffding's inequality on the list
+therefore makes the training and test squared losses of every
+iterate differ by at most $d^{-2}$ with high probability.
+Choose the uniform approximation tolerance small enough to
+absorb its contribution to this error, using the polynomial
+bound on scores. Since $\eta(T+1)\le1+d^b$ and $b<1$, the
+cumulative weighted test error is bounded as claimed.
+
+\paragraph{A contracting finite system.}
+Put $z_t(u)=\ip{A_t}{s(u)}$, so $z_t\in\U$.
+Outside the exceptional sets in Lemma~\ref{lem:stable},
+\begin{equation}\label{eq:disc}
+ |F_t(x)-z_t(R(x))|\le \nr{A_t}(d^{-a}+\sqrt\alpha).
+\end{equation}
+The term $\sqrt\alpha$ accounts for all the unretained rows,
+irrespective of their features. Taking inner products of
+\eqref{eq:read} with the $s(u)$ gives
+\[
+ z_{t+1}=z_t+\eta K'P(g-z_t)+\eta r_t,\qquad
+ \|r_t\|_p\le C(1+\nr{A_t})\sqrt\alpha .
+\]
+Indeed in $\ip{h_t(x)}{s(u)}$ one need only control the retained
+rows. Replace this inner product by $K'_{u,R(x)}$, the score
+by $z_t(R(x))$ using~\eqref{eq:disc}, and the empirical masses
+by their limits. On the exceptional sets use $|F_t|\le\nr{A_t}$
+and the exponentially small mass. The resulting $r_t$ is in
+$\U$ exactly. The population projection satisfies
+$K'P(g-\ls)=0$ since the kernel of $K'P$ is $\U^{\perp_p}$.
+Contraction on $\U$ now gives
+\begin{equation}\label{eq:contract}
+ \|z_t-\ls\|_p\le
+ C e^{-c_1\eta(t-2)}+
+ C\sqrt\alpha\left(1+\max_{2\le j\le t}\nr{A_j}\right)
+                                     \qquad(t\ge2).
+\end{equation}
+Here we used $\nr{A_2}=O(1)$ and summed the geometric series
+with ratio $1-c_1\eta$.
+
+For successful rules $\ls(R)=f$, the norm bound is constant,
+and $\|z\|_\infty\le(\min p_u)^{-1/2}\|z\|_p$.
+Combining~\eqref{eq:disc} and~\eqref{eq:contract} proves
+Theorem~\ref{thm:success}. More generally, through $T'$ use
+$\nr{A_t}\le C\sqrt{1+\eta t}$. For $b<\min(\rho,a/2)$
+we have $\alpha(1+\eta T')=o(1)$, so the discrepancy in
+\eqref{eq:disc} tends to zero in both root mean squares and
+\eqref{eq:contract} gives the late limit. Each $z_t$ belongs
+to $\U$ and is uniformly bounded in this window. Its squared
+risk is at least $\mathcal E_*$ on the population and at least
+$\mathcal E_*-o(1)$ empirically by mass concentration.
+The earlier scores at zero and one vanish uniformly, and the
+late risk tends to $\mathcal E_*$. This proves
+Theorem~\ref{thm:all}.
+
+\paragraph{What the two bounds use.}
+In a success case the retained features alone can fit the
+labels accurately. This gives an energy comparison even if the
+other rows keep adapting to the sample. For the failure result,
+once the effective time reaches order $1/\alpha$ we cannot
+use the small fraction of remaining rows to bound their total
+score. Whether they can learn additional components of the
+rule is a question about further feature learning.

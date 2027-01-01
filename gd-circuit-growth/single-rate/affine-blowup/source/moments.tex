@@ -1,0 +1,161 @@
+\section{Moment estimates on the comparison path}\label{sec:moments}
+
+The reference direction $v$ being fixed by $B_0$, the
+remaining initial data $a_0,y_0,V_0$ are invariant under
+independent orthogonal changes of the two bases. The same
+holds jointly for the path~\eqref{eq:product}. Its scalar
+growth event in Lemma~\ref{lem:product}, the time grids,
+their stopping indices and the sizes $P_t$ are invariant.
+We may therefore first fix these data up to rotations and
+then use independent Haar rotations on the two sides.
+Equivalently, one may take any realization in the invariant
+event, apply independent Haar rotations, and prove estimates
+uniform in that realization. The independent Gaussian
+function~\eqref{eq:split} is generated afterwards.
+
+For a vector $b$ of length $m$ define
+\[
+       |b|_{p,m}=\left(m^{-1}\sum_i|\sqrt m b_i|^p\right)^{1/p}.
+\]
+For each fixed moment order the ratios
+\[
+       |a|_{p,m}/P,\quad |y|_{p,m}/P,\quad
+           |V y|_{p,m}/P^2,\quad |V^\top a|_{p,m}/P^2
+\]
+have bounded moments at every grid point by spherical
+moments and~\eqref{eq:P}. We use the same observation
+for the row and column Euclidean lengths of $V-V_0$ divided
+by $P$. For example diagonalize the squared singular values
+and use the triangle inequality on the weighted sum of
+squares of entries of a Haar row. The sum of squared singular
+values is $O(P^2)$.
+
+We may restrict these rotations to a further event of
+probability tending to one on which at all grid points
+\begin{align}
+  &\|a\|_\infty+\|y\|_\infty+\max_{ij}|V_{ij}|\le m^{-2/5},
+           \qquad \max_i\left|\sum_j V_{ij}^2-1\right|\le m^{-2/5},
+       \label{eq:rows}\\
+  &\max_i\sum_j (V_{ij}^4+V_{ji}^4)\le C/m .\label{eq:fourthrow}
+\end{align}
+Indeed the initial Gaussian entries and row norms satisfy
+the first estimates with exponent $0.45$ in place of $2/5$,
+and the initial fourth power sums are $O(1/m)$ uniformly
+by taking fixed high moments of the centered sums. For
+the increment use the row and column length bounds above
+and Markov with large fixed moments to bound their maxima
+by $m^{-0.45}P$. A union over all rows and $O(1/\lambda)$
+steps is harmless since $m\ge d^{400}$. In moment estimates
+we insert the indicator of these events rather than
+conditioning on them.
+
+\paragraph{Means and concentration for the unshifted masks.}
+The independent variables $\phi(\sqrt{v_1}G_j)$ have mean
+zero and variance $v_2$. Replacing them one by one by
+matching normals in the expectation of
+$\phi'(\sum_j V_{ij}\phi(\sqrt{v_1}G_j))$ costs
+$C\sum_j |V_{ij}|^3$ by Taylor expansion. Thus
+$|(\E_G D)_{ii}-\mu_3|\le C m^{-2/5}$ by~\eqref{eq:rows}.
+Also $\E_G A=\mu_2 I$. The covariance of $D_{ii}$ with
+$A_{jj}$ is at most $C V_{ij}^2$ in magnitude. Expand in
+the single summand $V_{ij}\phi(\sqrt{v_1} G_j)$.
+The constant term cancels and the linear term vanishes by
+oddness. Hence the covariance error in $\E_G M$ has entries
+bounded by $C|V_{ij}|^3$, with Frobenius norm bounded by
+$C m^{-4/5}\|V\|_{\fro}$. The marginal mean error costs
+$C m^{-2/5}\|V\|_{\op}$ in operator norm. For the other
+tensor in~\eqref{eq:maskmean}, use the same entrywise
+bounds times $|a_i y_j|$. This proves~\eqref{eq:maskmean}.
+The gradient in $G$ of $a^\top M y$ has norm at most
+\[
+ C\big(\|a\|_\infty\|V\|_{\op}^2\|y\|+
+                   \|y\|_\infty\|V\|_{\op}\|a\|\big).
+\]
+The Gaussian Poincar\'e inequality gives~\eqref{eq:maskvar}.
+
+Two more vector estimates will be useful. Write
+\[
+     w_*=V^\top(D-\E_G D)a+\mu_3 V^\top a
+\]
+with $G=G_X$. For each fixed $p$ the ratios
+\begin{equation}\label{eq:mom}
+        |w_*|_{p,m}/P^2,\qquad |V A y|_{p,m}/P^2
+\end{equation}
+have bounded moments of each fixed order, using the above
+rotations, the Gaussian function and an independent input.
+For $V A y$, apply the scalar moment bound for sums of
+independent centered bounded variables to each entry after
+subtracting $\mu_2 V y$. Its fluctuation has each fixed
+moment norm at most a fixed multiple of
+\[
+     \left(\sum_j V_{ij}^2 y_j^2\right)^{1/2}
+            \le C m^{-1/2}|y|_{4,m}
+\]
+by~\eqref{eq:fourthrow}. For the centered part of $w_*$,
+the Lipschitz constant of entry $j$ as a function of $G$ is
+at most
+\[
+     C\|V\|_{\op}\left(\sum_i V_{ij}^2 a_i^2\right)^{1/2}
+        \le C P m^{-1/2}|a|_{4,m}.
+\]
+Use Gaussian concentration and the spherical bounds on
+$V^\top a$. Averaging the moment estimates proves~\eqref{eq:mom}.
+Furthermore $\|V^\top D a-w_*\|\le C m^{-2/5}P^2$
+pointwise. The tail statements~\eqref{eq:tail} follow
+from these estimates by choosing sufficiently high fixed
+moments and using Markov over the grid. We may also impose
+$\frac1m\sum_i|\sqrt m a_{0i}|^2
+\ind_{\{|\sqrt m a_{0i}|>\lambda^{-1}\}}\le d^{-80}$
+by Gaussian tails.
+
+\paragraph{The shift estimates.}
+For clarity all the following bounds on random quantities,
+after division by the indicated powers of $P$, are in any
+fixed moment norm as above. Every occurrence of $\zeta$
+can use bounded moments of all orders.
+Replacing $\sqrt{v_1}G$ by~\eqref{eq:split} costs a
+preactivation shift
+\[
+       \delta=(\sg-\sqrt{v_1})G+\sqrt m\,u y,
+                 \qquad |\delta/\sqrt m|_{p,m}=O(\lambda P).
+\]
+Taylor expansion and the bound on $\sg-\sqrt{v_1}$ give
+$U_{2*}=H+u A y+R_2$ with $\|R_2\|=O(\lambda^2 P^2)$.
+For $U_{3*}$, dropping $V R_2$ in the normalized preactivation
+costs $O(\lambda^2 P^3)$ by Lipschitz continuity. Taylor
+expansion in $u V A y$ then has remainder bounded by
+$C u^2 |V A y|_{4,m}^2=O(\lambda^2 P^4)$. This proves
+\eqref{eq:taylor}.
+
+For $(D_{3*}-D)a$ the effect of $u V A y$ costs
+$C|u|\,|a|_{4,m}|V A y|_{4,m}=O(\lambda P^3)$.
+To bound the effect of $V R_2$, use the pointwise bound
+on the mask difference $C\min(1,\sqrt m |(V R_2)_i|)$.
+Cauchy--Schwarz gives a squared norm at most
+$C |a|_{4,m}^2\|V R_2\|=O(\lambda^2 P^5)$, which suffices.
+Multiplying by $V^\top$ gives~\eqref{eq:back}. The remaining
+change of $D_{2*}$ from $A$ on $V^\top D a$ costs at most
+$C|\delta/\sqrt m|_{4,m}|w_*|_{4,m}+O(m^{-2/5}P^2)$.
+This proves~\eqref{eq:masks}.
+
+\paragraph{Summing the errors.}
+These bounds, the Gaussian estimates of
+Section~\ref{sec:reference} and the independent sample
+comparisons show that one may take $E_t$ in
+\eqref{eq:refout}--\eqref{eq:back} to have bounded first
+moment on the stated events, uniformly conditional on the
+invariant data and $B_0$ satisfying~\eqref{eq:kernel}
+for the first layer. The later kernel and feature events
+may be imposed by indicators. For the grid~\eqref{eq:clock},
+\[
+          \sum_{t\le t_\eps}\lambda P_t^{\,4-\nu}
+                         \le C_\eps .
+\]
+In fact at large $P$ the steps satisfy
+$P_{t+1}-P_t\asymp_\eps\lambda P_t^2$ with relative size
+$o(1)$, so the sum is controlled by the convergent integral
+of $P^{2-\nu}$ at infinity. On the first, bounded grid the
+bound is immediate. The weights in this sum are invariant
+under the rotations used above, and $t_\eps$ is also
+invariant. Markov now proves~\eqref{eq:E} and the stopping
+point assertion. This completes Lemma~\ref{lem:reference}.

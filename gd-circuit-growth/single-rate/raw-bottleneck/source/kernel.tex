@@ -1,0 +1,123 @@
+\subsection{The scalar functions in the criterion}
+\label{sec:kernel}
+
+For a centered Gaussian pair with variances
+$1+B,1+B'$ and covariance $1+C$, define
+\begin{equation}\label{eq:K}
+     K(B,B',C)=\E\phi(G)\phi(G'),\qquad
+     K_C(B,B',C)=\E\phi'(G)\phi'(G').
+\end{equation}
+The subscript denotes the derivative in the third
+argument by Gaussian interpolation, which follows
+by differentiating the Gaussian density and integrating
+by parts. This also gives bounded derivatives through
+any fixed order by bounded activation derivatives,
+with the Taylor estimates extending to singular pairs
+by continuity. Put $q_0(t)=t$ and
+\begin{align}
+ (q_l,d_l)(t)&=(K,K_C)
+          \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),
+                               &&1\le l\le H,\nonumber\\
+ T_2&=q_1,\quad
+ T_l=q_{l-1}+d_{l-1}T_{l-1},
+                               &&3\le l\le L,\nonumber\\
+ \T&=T_L,\qquad \kappa=d_{L+1}d_H .                    \label{eq:q}
+\end{align}
+The lower matrices $U_j$ for $2\le j\le L$ contribute
+the summands $q_{j-1}\prod_{i=j}^{L-1}d_i$ in $\T$.
+For two bottleneck states $h,h'\in[-1,1]^p$, use
+normalized inner products, with a size subscript,
+$\ip{h}{h'}_p=h^\top h'/p$. Write
+\begin{align}
+     Q(h,h')&=K(\|h\|_p^2,\|h'\|_p^2,\ip{h}{h'}_p),\nonumber\\
+     \Kout(h,h')&=Q(h,h')K_C(Q(h,h),Q(h',h'),Q(h,h')) .
+                                                        \label{eq:uk}
+\end{align}
+For $\Kfun(s)$ use~\eqref{eq:uk} with initial triple
+$(1,1,s)$. All the kernels here are positive semidefinite
+by Gaussian covariance and the Schur product rule.
+
+\begin{lemma}\label{lem:series}
+Each of $q_l,d_l$ for $l\ge1$, $\T,\kappa,\Kfun$
+is smooth on $[-1,1]$ with bounded derivatives of
+each fixed order, and has an absolutely convergent
+series there in powers of $t$ with strictly positive
+coefficients of every degree. For each series $(c_j)$
+and any fixed integer $k\ge0$ we have
+$\sum_j c_j(1+j)^k<\infty$.
+Also $\T(t)\ge0$ throughout $[-1,1]$ and
+$\inf_{|t|\le1/2}\T(t)>0$.
+\end{lemma}
+\begin{proof}
+Expand $\phi$ or $\phi'$ at the corresponding variance
+in orthonormal Gaussian Hermite polynomials. This gives
+a series in the correlation with the squared Hermite
+coefficients. Infinitely many are nonzero since the
+functions are nonpolynomial. The first correlation is
+$(1+t)/2$, giving strict positivity of every coefficient
+by binomial expansion. At each successive layer the
+correlation is
+$(1+q_{l-1}(t))/(1+q_{l-1}(1))$ and composition and
+multiplication preserve the property. This also applies
+to the upper formula~\eqref{eq:uk}. Evaluation at one
+bounds the sums. Bounded derivatives from~\eqref{eq:K}
+and monotone convergence for the derivatives from the
+left at one give the moment bounds. Finally the initial
+correlation is nonnegative and all later correlations
+are positive. Use~\eqref{eq:q} and continuity for
+the last claim.
+\end{proof}
+
+\begin{lemma}\label{lem:Fourier}
+A smooth kernel $R(t(x,x'))$ of the normalized overlap
+is diagonal in cube characters. For fixed $j$, its
+operator norm on Fourier levels at least $j$ is
+$O_j(d^{-j})$. If its power coefficients are all
+positive as in Lemma~\ref{lem:series}, each eigenvalue
+on levels at most $j$ is at least $c_j d^{-j}$. Thus
+for any $g$ and fixed $Z$,
+\begin{equation}\label{eq:lower}
+       \Var_D\left(\E_X g(X)\phi'(Z(X))D(X)\right)
+            \ge c_j d^{-j}\|\Pi_{\le j}(g\phi'(Z))\|_2^2 ,
+\end{equation}
+where $\Pi_{\le j}$ denotes Fourier projection.
+\end{lemma}
+\begin{proof}
+Diagonality follows from simultaneous sign flips.
+The eigenvalue of $t^l$ at a character equals the
+probability that in $l$ independent uniform index
+draws the set of indices of odd multiplicity is the
+character set. For fixed $l$ this is $O_l(d^{-j})$
+at sets of size at least $j$. At a set of size $l$
+it equals $l!d^{-l}$. The latter proves the lower
+bound by nonnegative expansion. For the upper bound
+at $j>0$ use Taylor through degree $2j-1$ at zero.
+The remainder has RMS $O_j(d^{-j})$ on independent
+inputs by the moments of sign sums, hence at most
+this operator norm. The case $j=0$ uses boundedness.
+Apply the lower bound with $R=\kappa$ to
+get~\eqref{eq:lower}.
+\end{proof}
+
+\paragraph{Notation and plan.}
+Use $\nu$ for the empirical law, $\En$ for its expectation.
+Unsubscripted Euclidean norms are unnormalized. Matrix
+parameter norms always include all entries in one
+Euclidean norm unless an operator norm is specified.
+Other $L^2$ norms use the indicated probability law,
+by default uniform inputs. A bound is small \emph{to
+arbitrary polynomial accuracy} if for each fixed $B>0$
+we can choose $P$ large enough to get a bound $d^{-B}$
+except on an event of probability at most $d^{-B}$,
+uniformly in~\eqref{eq:width}. If a particular polynomial
+choice of resources is needed, we specify it separately.
+In particular increasing the accuracy absorbs any fixed
+polynomial loss in $d$. We may take $T,d,n\le p$.
+
+We first control the training trajectory above and
+below the bottleneck. This gives frozen signs of
+empirical scores at every positive time. Visibility
+allows replacing these signs by the population
+kernel~\eqref{eq:learned}. When visibility fails,
+empirical fluctuations can dominate. We will need a
+separate proof of impossibility in that case.

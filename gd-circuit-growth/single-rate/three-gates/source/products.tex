@@ -1,0 +1,171 @@
+\section{Control at products of variance factors}
+
+We prove Theorem~\ref{thm:sufficient}. Take
+$\max_{2\le l<H}\lambda_l\to0$ with all factors positive
+and $0<\lambda_H\le K$. Constants can depend on the fixed
+depth and $K$. Set
+\[
+     P_l^{\rm sc}=\prod_{i=2}^l\lambda_i,\qquad
+     \chi_l=\|Q_{l,\emptyset}\|_2,\qquad \chi_{H+1}=1,\qquad
+     W_l=G_{l,\emptyset}/\chi_{l+1}.
+\]
+The first product is one at $l=1$. Each $W_l$ is standard
+normal independent of its old forward block. In particular
+$W_H=a$. The $\chi_l$ are bounded above and away from zero
+uniformly since $\chi_l=\|D_{l,\emptyset}\|_2\chi_{l+1}$
+and all input variances remain bounded. Denote the limit of
+$\|D_{l,\emptyset}\|_2$ for $2\le l<H$ by
+$\chi=\|\phi'(b_l)\|_2>0$.
+
+Old coefficients with different indices have diagonal Gram
+by symmetry under $t_i\mapsto-t_i$. Their variances are
+positive as in~\cite{directions}. We first verify
+\begin{equation}\label{eq:base}
+     \Phi_1(u)-P(u)\longrightarrow0\quad\text{in }L^2,
+                      \quad\text{using }Y=W_1,\ b=b_1 .
+\end{equation}
+Every nonconstant old forward coefficient at $l\ge2$ tends
+to zero in all fixed moments. At $l=2$ this follows from the
+factor $\lambda_2$ in all the nonconstant terms of
+$\mathcal P_2$. At higher layers use the Gaussian Gram and
+the bounded factors and derivatives. The same holds for
+the nonconstant $D_l$ and inductively for the normalized
+$Q_l$ at those layers. Hence
+$G_1/\chi_2$ tends coefficientwise to its constant $W_1$.
+The degree-$j$ coefficients of $D_1$ are
+$\kappa_j(b_1)\prod_{i\in A}w_i$. This gives \eqref{eq:base}
+by absence of limiting ties.
+
+\begin{lemma}\label{lem:prod}
+Uniformly over the finitely many patterns and layers $l\ge2$,
+\[
+   \|\Phi_l(u)-H_{l,\emptyset}\|_2+
+   \|q_l^*(u)-Q_{l,\emptyset}\|_2=O(P_l^{\rm sc}).
+\]
+\end{lemma}
+\begin{proof}
+The residual smoothing variance obeys
+$v_l\le\lambda_l^2 v_{l-1}$, so $v_l\le(P_l^{\rm sc})^2$.
+Indeed $r_{l-1}-\E H_{l-1,\emptyset}^2$ is the expected
+conditional variance of tanh of the old constant Gaussian
+plus independent noise of variance $v_{l-1}$, at most
+$v_{l-1}$ by Lipschitz continuity.
+
+Write $b_l'=\mathcal P_{l,\emptyset}$ and
+$T_l(u)=z_l^*(u)-b_l'$. The difference of the Gaussian parts
+$Z_l^*(u)-Z_{l,\emptyset}$ has second norm
+$\|\Phi_{l-1}(u)-H_{l-1,\emptyset}\|_2$. So does the projection
+term in \eqref{eq:forward} up to an upper bound, because
+$H_{l-1,\emptyset}$ is orthogonal to the old reverse Gaussian
+block. Therefore
+\[
+       \|T_l(u)\|_2
+         \le2\lambda_l\|\Phi_{l-1}(u)-H_{l-1,\emptyset}\|_2 .
+\]
+The smoothed old constant activation differs from $\phi(b_l')$
+by $O(v_l)$ uniformly by Taylor expansion with bounded second
+derivative. Starting with a bounded difference at layer one
+gives $\|T_l(u)\|_2=O(P_l^{\rm sc})$ and proves the forward
+claim.
+
+We also need
+\begin{equation}\label{eq:weighted}
+          \E[(1+W_l^2)T_l(u)^2]=O((P_l^{\rm sc})^2).
+\end{equation}
+The Gaussian part of $T_l$ is independent of $W_l$.
+The projection is a deterministic linear combination of
+$Q_{l,A}$, hence conditional on the old forward block is
+a centered linear form in the reverse Gaussian coordinates.
+For such a form $Z$ and a standard normal $W_l$ from the
+same block the conditional fourth moment identity gives
+$\E[W_l^2 Z^2]\le3\E Z^2$. This proves \eqref{eq:weighted}
+from the preceding two component bounds.
+
+At every reverse step the difference between $g_l^*(u)$
+and $G_{l,\emptyset}$ has second norm at most
+$2\|q_{l+1}^*(u)-Q_{l+1,\emptyset}\|_2$ by the Gram and
+projection rules. Here $Q_{l+1,\emptyset}$ is orthogonal
+to the entire enlarged forward Gaussian block at layer
+$l+1$, by its independent centered reverse factor. At the
+top the incoming difference is zero. The remaining query
+difference is bounded by
+\[
+ \|(\phi'(z_l^*(u))-D_{l,\emptyset})G_{l,\emptyset}\|_2
+                                           =O(P_l^{\rm sc})
+\]
+by \eqref{eq:weighted} and the same smoothing bound for
+the mask. Descending induction proves the reverse assertion
+since $P_{l+1}^{\rm sc}/P_l^{\rm sc}$ is bounded.
+\end{proof}
+
+\subsection{The two surviving correlations}
+
+Let $\beta_l(u)=\E W_l\Phi_l(u)$ and
+$\beta(u)=\E Y P(u)$. Then $\beta_1(u)\to\beta(u)$ by
+\eqref{eq:base}. We claim for each $2\le l<H$,
+\begin{align}
+ \beta_l(u)/P_l^{\rm sc}&\longrightarrow\chi^{l-1}\beta(u),
+                                                        \label{eq:beta}\\
+ \E[(\sgn W_l)\Phi_l(u)]/P_l^{\rm sc}
+                       &\longrightarrow\sqrt{2/\pi}\,\chi^{l-1}\beta(u).
+                                                        \label{eq:bsign}
+\end{align}
+To prove both statements let $F(W_l)$ be $W_l$ or $\sgn W_l$.
+By \eqref{eq:weighted}, Taylor expansion at $b_l'$ gives
+\[
+    \E[F(W_l)\Phi_l(u)]
+        =\E[F(W_l)\phi'(b_l')T_l(u)]+O((P_l^{\rm sc})^2).
+\]
+The Gaussian difference in $T_l$ contributes zero by
+independence of $W_l$. In the projection part the empty
+coefficient contributes exactly
+\[
+  \lambda_l\beta_{l-1}(u)\E[F(W_l)W_l]\,
+                  \frac{\E[\phi'(b_l')D_{l,\emptyset}]}
+                       {\|D_{l,\emptyset}\|_2}.
+\]
+Indeed the normalized empty coordinate $W_{l-1}$ maps to
+$Q_{l,\emptyset}/\chi_l$. Every nonempty coefficient
+contributes zero. Under a sign change in $t_i$ for
+$i\in A$, $Q_{l,A}$ changes sign in law jointly with the
+unchanged $W_l,b_l'$. All projection coefficients are
+deterministic. The displayed ratio tends to $\chi$ since
+$b_l'\to b_l$ and $v_l\to0$. Dividing by $P_l^{\rm sc}$
+and inducting proves \eqref{eq:beta} and \eqref{eq:bsign}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sufficient}]
+Set $A_1(u)=\sum_v M_v\E[\Phi_1(v)\Phi_1(u)]$. Then
+$A_1(u)\to A(u)$ by \eqref{eq:base}. Inductively suppose
+$A_{l-1}(u)/P_{l-1}^{\rm sc}\to a_{l-1}(u)\ne0$ for
+every $u$, with $2\le l<H$. Since $\sum_v M_v=0$ and the
+$C_l$ are bounded, Lemma~\ref{lem:prod} gives
+\[
+    \sum_v M_v C_l(v,u)q_l^*(v)
+        =A_{l-1}(u)Q_{l,\emptyset}+O_{L^2}(P_l^{\rm sc}).
+\]
+Here $P_l^{\rm sc}/P_{l-1}^{\rm sc}=\lambda_l\to0$.
+The sign of $Q_{l,\emptyset}$ is $\sgn W_l$, and its
+absolute value has uniformly vanishing small-interval
+probability since $D_{l,\emptyset}\to\phi'(b_l)>0$ and
+$\chi_{l+1}$ is bounded below. It follows that
+\[
+       \|S_l(u)-(\sgn a_{l-1}(u))\sgn W_l\|_2=o(1).
+\]
+In computing $A_l(u)$ subtract $H_{l,\emptyset}$ from every
+$\Phi_l(v)$ using $\sum_v M_v=0$. These differences have
+second norm $O(P_l^{\rm sc})$ so the sign replacement costs
+$o(P_l^{\rm sc})$. Since $H_{l,\emptyset}$ is independent
+of $W_l$, \eqref{eq:bsign} gives
+\[
+      A_l(u)/P_l^{\rm sc}\longrightarrow
+             (\sgn a_{l-1}(u))\sqrt{2/\pi}\,\chi^{l-1} B .
+\]
+The limit is nonzero by assumption. This proves that the
+sign pattern in \eqref{eq:linear} determines all labels up
+to a common reversal. The argument holds along every sequence
+with $\max_{2\le l<H}\lambda_l\to0$ and $0<\lambda_H\le K$.
+Hence a single threshold $\epsilon$ suffices, since otherwise
+one could take a sequence of failures with this maximum
+tending to zero. The finite direction test now gives the
+claim.
+\end{proof}

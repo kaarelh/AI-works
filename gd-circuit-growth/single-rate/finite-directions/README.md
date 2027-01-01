@@ -1,0 +1,18 @@
+# A finite direction test for learning with deep Gaussian networks
+
+[Paper](paper.pdf) · [Statement](source/paper.tex) · [Finite test](source/finite.tex) · [Walsh coefficient limit](source/modes.tex) · [First two updates](source/transfer.tex) · [Later training](source/training.tex) · [One and two layers](source/shallow.tex) · [Input gains](source/gains.tex) · [Three-bit parity](source/example.tex)
+
+Which Boolean rules on a fixed number of hidden bits are learned by a deep tanh network? In the [first projection training regime](../first-projection/), the answer for two hidden layers uses only directions of a linear map made from the first nonzero Fourier level. At greater depths there is another obstruction. **Different input directions can merge as a result of training.**
+
+For every fixed depth from three hidden layers onward, this paper gives a finite calculation of the final classes. The number of integrals and their dimensions depend only on the relevant bits and depth. The constants in the calculation can also depend on the Gaussian initialization variances. At late steps the predictions converge to the mean label within each class. Thus the best test mean squared error in the window is the expected within-class variance, up to a vanishing error.
+
+The calculation uses the rule restricted to its relevant bits. It characterizes the learner without assuming the learner knows the relevant bits. It uses equality of quantities defined by Gaussian integrals, with no claim of a practical algorithm to decide every equality.
+
+- The first nonzero Fourier degree must be at least two. Its first projection must never vanish, and at least one direction must have a nonzero signed label mass. A fixed random [change in input units](../input-gains/) eliminates both conditions on the projection, giving tests for every bounded Boolean junta of first degree at least two.
+- All parameters have independent Gaussian initialization. A single gradient descent rate trains all layers on squared loss with a reused sample. The global output scale uses the first degree.
+- The result holds for all equal hidden widths and sample sizes independently above polynomial lower thresholds. The training window is polynomial, with polylogarithmic effective readout time. A [longer training analysis](../long-window/) gives constant-step classification and bounded cumulative squared loss for the successful rules, and extends the lower bound for unsuccessful ones.
+- One hidden layer succeeds precisely when the rule is odd and determined by the first rays. Two hidden layers drop the oddness requirement. The paper also identifies the limiting scores in the failure cases.
+- At even first degree the entire test collapses to one class, as in the [depth separation](../all-depth-collapse/).
+- **Three-bit parity is learnable at every fixed depth** from three hidden layers onward with suitable positive constant Gaussian variance factors. These factors can depend on depth and leave the common training rate unchanged. The proof chooses the factors successively small. A [common small factor](../three-gates/) also works. The [general odd-parity theorem](../odd-parity/) treats larger parities.
+
+The proof uses the [quantitative Gaussian recursion](../gaussian-recursion/) for smooth fixed-step quantities and the [entropy and adaptive comparison estimates](../all-depth-collapse/) for persistence. The [finite checks](verification/check.py) use NumPy to test coefficient arithmetic and approximate the direction calculation in two three-bit examples. From this directory run `OPENBLAS_NUM_THREADS=1 python3 verification/check.py` to reproduce the [output](verification/check.txt). Run `bash build.sh` with pdfLaTeX to rebuild the paper. No Lean formalization.

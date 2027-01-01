@@ -1,0 +1,118 @@
+\section{Following the feedback through a growing interval}
+\label{sec:match}
+
+Let $D$ be the distance from the reference
+\eqref{eq:secondpath} and $\mathcal D=D/R$.
+The weighted norm of Section~\ref{sec:growth} is denoted
+by a subscript $w$. Initially at $t_e$ we have
+$\mathcal D=O_{\pr}(\epsilon^3)$ by Lemma~\ref{lem:entry}
+and the bounded discrepancy between the two references.
+The local time step is $\Delta=\alpha/R$.
+We compare the update in the parameters divided by $R$,
+whose field is $J^*(f-\alpha G)$, to
+$\Theta_\circ'/R$.
+
+First take $s\le-S_0$ and use $P=1/(-\gamma s)$.
+Work while $\mathcal D\le\delta_0 P$ for a small fixed
+$\delta_0$. Then $\size\le C R P$ by
+\eqref{eq:envelope} and $R P\ge R\epsilon\to\infty$.
+Apply Lemma~\ref{lem:growth} at the size
+$P_*=R P(1+C P^3)$ from Section~\ref{sec:feedback}.
+For the $\mathcal B_f$ part the contribution to the
+weighted increment per unit local time is at most
+\begin{equation}\label{eq:first}
+             2.99\gamma P\mathcal D_w+C d^{-20}.
+\end{equation}
+Indeed $\lambda P_* D=P(1+C P^3)\mathcal D$ and
+all relative errors can be taken within the strict
+margin after~\eqref{eq:matrix} by choosing $S_0$ large,
+$\delta_0$ small and then $d$ large.
+The directional bound is uniform over the changing
+coefficient $p$ in~\eqref{eq:secondpath} because its
+absolute value never exceeds $P(1+C P^3)$.
+
+We give the remaining comparison bounds explicitly.
+For the unscaled prediction on the reference,
+$\|\alpha G_\circ\|_n\le C P^3/L$
+by~\eqref{eq:base}. Thus
+\[
+  \|\mathcal B_{\alpha G_\circ}\|\le C P^4\mathcal D,\qquad
+  \|J^*[\alpha(G-G_\circ)]\|\le C P^4\mathcal D.
+\]
+Use the crude estimate of Lemma~\ref{lem:growth} and
+the derivative bound $C P^2$ on the segment, respectively.
+The mask part $\mathcal M_{f-\alpha G_\circ}$ can use
+the sup norm $1+C P/L$ of the residual.
+With $K=C_1\sqrt{\log d}$ as in Section~\ref{sec:finite},
+the normalized preactivation differences have RMS at
+most $C\mathcal D/R$ and $C P\mathcal D$.
+Truncate the coordinates of $A,Y,c$ as in that section.
+The upper mask change on the reference readout costs
+\[
+       \|(\Delta D_3)a_\circ\|_n
+           \le C R P(K P\mathcal D+d^{-39}).
+\]
+For the lower mask on $V_\circ^\top D_{3\circ}a_\circ$
+the part with $V_0$ costs at most $C R P$ by boundedness,
+and the part along $c$ costs at most
+$C R^2P^2(K\mathcal D/R+d^{-39})$.
+In~\eqref{eq:blocks} these estimates are multiplied
+by $C\lambda R P$ and $C\lambda$ respectively,
+by testing on projections and Cauchy--Schwarz.
+Consequently
+\[
+          \|\mathcal M_{f-\alpha G_\circ}\|
+                  \le C K P^3\mathcal D+C/R .
+\]
+Here $K P^2/R\le K P^3$ since $P\ge\epsilon$.
+The Euler error in the divided parameters per unit
+local time is $\Delta R^{o(1)}$ by Lemma~\ref{lem:bounds}.
+All input matrix errors remain negligible.
+
+Combining these estimates with~\eqref{eq:field} gives
+\[
+ \mathcal D_w^+\le
+   [1+\Delta(2.99\gamma P+C K P^3)]\mathcal D_w
+                                     +\Delta R^{-1/13}.
+\]
+The integrated multiplier is bounded by
+$R^{o(1)}(P/\epsilon)^{2.99}$ since $P'=\gamma P^2$,
+$\int P^3\,ds$ is bounded and $K=O(\sqrt{\log d})$.
+The total local interval here is $O(\epsilon^{-1})$.
+Thus, through the first possible exit,
+\[
+      \mathcal D/P\le R^{o(1)}\epsilon^{-2.99}
+          \left[O_{\pr}(\epsilon^3)+C\epsilon^{-1}R^{-1/13}\right].
+\]
+For $\epsilon=R^{-1/1000}$ this tends to zero at a
+fixed inverse power, for instance it is at most
+$R^{-1/200000}$ with probability tending to one.
+This improves the provisional bound throughout.
+
+On $[-S_0,S]$ work provisionally with $\mathcal D\le1$.
+Use~\eqref{eq:latebound} in the preceding mask estimates
+with $L^C$ in place of constants and $P=1$. The
+upper mask cost after multiplication is at most
+$C K L^C\mathcal D$ up to negligible terms. The
+initial part at the lower mask costs $L^C/R$.
+The crude product estimate for $\mathcal B_r$
+in Lemma~\ref{lem:growth} only needs a size bound,
+so applies with size $R L^C$. The residual sup norm
+is at most $1+L^C$. The prediction and derivative
+bounds likewise cost fixed powers of $L$. We get
+\[
+       \mathcal D_w^+\le(1+\Delta K L^C)\mathcal D_w+
+                                          \Delta R^{-1/13}.
+\]
+The multiplier product is at most $\exp(K L^{C'})=R^{o(1)}$
+because $L=\log\log(d+20)$ and $b$ is fixed.
+Hence $\mathcal D$ remains bounded by a fixed inverse
+power of $R$ with high probability. This closes both
+distance and size conditions. By~\eqref{eq:base}, the
+test RMS difference from the reference score is at most
+$L^C \mathcal D$ plus the negligible input error.
+The reference is uniformly close to $\widehat F(Z)$
+by~\eqref{eq:field}. Through the earlier product
+stage the score itself vanishes by Lemma~\ref{lem:entry}.
+Together these results prove~\eqref{eq:ridge} and
+Theorem~\ref{thm:main}.

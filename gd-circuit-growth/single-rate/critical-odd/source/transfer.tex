@@ -1,0 +1,147 @@
+\section{Stability on the reused sample}\label{sec:transfer}
+
+We prove Proposition~\ref{prop:transfer}. Decrease $c_k$ once
+so that $\eta\|\bar J_t\|_{\op}^2\le1$ by~\eqref{eq:jac}.
+Use $\eps=d^{-D'}$ with $D'$ sufficiently large, to be fixed
+below, and take $\xi=\eps$ in Lemma~\ref{lem:ref}.
+For the pair $(a,W)$ let $\Delta=(a-\bar a,W-\bar W)$
+be its displacement from the reference at a common time.
+Use the product of Euclidean and Frobenius norms. Write
+\[
+   E_t=\|\Delta\|,\qquad
+   \Delta_i=\sqrt m\,(a_i-\bar a_i,(W_i-\bar W_i)^\top),\qquad
+   U_t=\max_{i\in\mathcal I}\|\Delta_i\|.
+\]
+Here and below $U_t$ in this section denotes a scalar row error.
+In particular $E_t^2=m^{-1}\sum_i\|\Delta_i\|^2$.
+We work until either $E_t$ or $U_t$ exceeds one, and will close
+a stronger bound by induction.
+
+\paragraph{The first matrix.}
+In this region the operator norm of $W$ and the norm of $a$
+are bounded by fixed polynomials by~\eqref{eq:ref1}.
+Consequently the sup norm of $F$ is polynomial by
+$|\sigma(z)|\le|z|$, and the derivative of $F$ in $B$
+has pointwise operator norm at most
+\[
+            C\|a\|\|W\|_{\op}\sqrt{d/m}
+\]
+by the chain rule. Hence $\|B_t-B_0\|_{\rm F}\le d^{C_1}/\sqrt m$
+through the next step, for a constant depending on $A,k$.
+Replacing $B_t$ by $B_0$ at fixed $W,a$ changes all preactivations
+$z$ in Euclidean norm by at most
+$\|W\|_{\op}\sqrt d\,\|B_t-B_0\|_{\rm F}$. The prediction and
+the Jacobian in $(a,W)$ thus change by at most $d^{C_2}/\sqrt m$
+uniformly in the inputs, by bounded derivatives of $\sigma$.
+We can take this below $\eps$. For regular rows the same
+replacement in each $\sqrt m$-scaled gradient row costs at most
+$d^{C_3}/\sqrt m$, by the formulas below and
+$|\sqrt m\,a_i|\le d^{C_0}+1$. Increase the width threshold
+for this estimate too.
+
+\paragraph{Rows outside $\mathcal I$.}
+We record a crude bound first, with exponents depending
+only on $A,k$. For any row the actual update, in the
+$\sqrt m$ units and without the factor $\eta$, is
+\begin{equation}\label{eq:row}
+ \E_n (f-F)
+   \big(\sigma(z_i),\sqrt m\, a_i\sigma'(z_i)u^B\big),
+                  \qquad u^B=\tanh(Bx)/\sqrt m.
+\end{equation}
+The sup norm of $z_i$ is at most $L_i+\|\Delta_i\|+1$ by
+the first-matrix bound and $\|u^0(x)\|\le1$. The normalized
+readout magnitude is at most $L_i+\|\Delta_i\|$. Subtract
+the reference update, which uses $r_t$ and population
+averages at the reference rows. It follows that
+\[
+       \|\Delta_i^+\|\le (1+d^{C_4})\|\Delta_i\|+d^{C_4} L_i .
+\]
+Thus $\|\Delta_i\|\le e^{d^{C_5}}L_i$ for $t\le T$ in
+the region of the induction, including the next step. We
+choose the exponent $M$ in~\eqref{eq:rare} greater than
+$C_5+2$. All these estimates were independent of $M,C_0,D'$.
+By~\eqref{eq:rare} the exceptional rows then contribute
+less than any inverse power to the RMS of their normalized
+updates, or to field averages bounded by a fixed polynomial
+times $e^{O(d^{C_5})} L_i^2$. We will include such costs in
+$\eps$.
+
+\paragraph{The linear terms.}
+For fixed $t$, let $G_t$ act on a displacement by
+\[
+             G_t(\dot a,\dot W)
+                      =(\dot W v_t^0,\dot a(v_t^0)^\top).
+\]
+Its norm is $\|v_t^0\|$. The update comparison has the form
+\begin{align}
+ \Delta^+&=(I-\eta\bar J_t^*\bar J_t+qG_t)\Delta
+                 +\eta R_t,\qquad
+         \|R_t\|\le d^{C_6}\big(\eps+U_t E_t\big),\label{eq:diff}\\
+ U_{t+1}&\le (1+q\|v_t^0\|)U_t+
+             \eta d^{C_6}\big(\eps+E_t+U_t^2\big).
+                                                        \label{eq:rowdiff}
+\end{align}
+The adjoint uses the empirical RMS inner product. The constant
+$C_6$ may depend on $M,C_0,A,k$ and is independent of $D'$.
+
+Here is a verification. In~\eqref{eq:row} split the residual
+into $r_t$ and $-(F-\F_t)$. For the first term we can use
+$B_0$ at the indicated cost. For a regular row write
+$\Delta_i=(b,u)$ so that the changes in normalized readout
+and in $z_i$ are $b$ and $u^\top u^0(x)$.
+Taylor expand the two entries through first order in $b,u$
+inside the $r_t$ average. The constant terms are the
+reference updates divided by $\eta$ up to polynomial times
+$\eps$, by~\eqref{eq:moments}. The linear terms are
+$(u^\top v_t^0,bv_t^0)/2$ up to the same error, since the
+$\sigma''$ population average vanishes. The remainders are
+bounded by $d^C\|\Delta_i\|^2$ by bounded second and third
+derivatives of GELU. The RMS over regular rows of
+$\|\Delta_i\|^2$ is at most $U_t E_t$. This proves the
+$qG_t$ term and its error estimate.
+
+For the second term, write $J$ for the actual derivative
+in $(a,W)$. Uniformly over inputs we have
+\begin{align*}
+       |F-\F_t| &\le d^C(E_t+\eps),\\
+       |F-\F_t-\bar J_t\Delta| &\le d^C(E_t^2+\eps),\\
+       \|J-\bar J_t\|_{\op} &\le d^C(E_t+\eps).
+\end{align*}
+In the pointwise statements a Jacobian is evaluated at the
+given input. Indeed the prediction at $B_0$ is the average
+of $(\sqrt m\,\bar a_i+b)\sigma(\bar z_i+u^\top u^0)$.
+The linear terms give $\bar J_t\Delta$ and the average absolute
+remainder on regular rows is at most $d^C E_t^2$.
+For the Jacobian use~\eqref{eq:row} without the residual.
+The RMS of the normalized row changes is bounded by $d^C E_t$
+on regular rows by bounded $\sigma',\sigma''$.
+The other costs use~\eqref{eq:ref2}, the first-matrix estimate
+and the exceptional row bound. This proves the three estimates.
+Consequently $J^*(F-\F_t)$ differs from
+$\bar J_t^*\bar J_t\Delta$ by at most $d^C(E_t^2+\eps)$.
+Since $E_t\le U_t+\eps$ by the exceptional row estimate,
+this gives~\eqref{eq:diff}. For a single regular row
+bound the entire second term by $d^C(E_t+\eps)$ using
+the first estimate. The linear part of the first term
+acts by $q M(v_t^0)$ in the update. This gives
+\eqref{eq:rowdiff}.
+
+\paragraph{Closing the estimates.}
+Choose $D_0>A+C_6+3$. Until $U_t>d^{-D_0}$ we may bound
+$U_t^2$ by $d^{-D_0}U_t$. The linear operator
+$I-\eta\bar J_t^*\bar J_t$ is nonexpansive. Hence the
+products of the multipliers in both recursions are at most
+\[
+          \exp\left(\sum_{t<T}q\|v_t^0\|
+                   +\eta T d^{C_6-D_0}\right)\le d^{C_7}
+\]
+by~\eqref{eq:ref1}. Summing~\eqref{eq:diff} first gives
+$E_t\le d^{C_8}\eps$ through the next step, and then
+\eqref{eq:rowdiff} gives $U_t\le d^{C_9}\eps$.
+The exponents are independent of $D'$. Taking $D'$ sufficiently
+large closes the induction from zero. The pointwise prediction
+bound above now proves Proposition~\ref{prop:transfer} for
+any prescribed $D$. In particular the displacements $E_t$
+and $\|B_t-B_0\|_{\rm F}$ can themselves be made of arbitrarily
+high inverse-polynomial order. Combining this comparison with
+Section~\ref{sec:path} proves Theorem~\ref{thm:main}.

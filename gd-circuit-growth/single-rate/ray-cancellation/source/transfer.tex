@@ -1,0 +1,152 @@
+\section{A fresh fluctuation in the second update}
+
+The sparse vector in Lemma~\ref{lem:sparse} depends on the
+initial upper matrix through its transpose in the gradient.
+We show that applying that same matrix forward still leaves
+a fresh Gaussian term of size $\ssig$.
+
+\begin{lemma}\label{lem:fresh}
+Let
+\[
+  Y(x)=B'(I-P)d(x),\qquad
+  \Gamma_p=\ssig^{-1}B'(I-P)U_p .
+\]
+Then the difference of $V^0d(x)$ and $Y(x)$ has joint row and
+input RMS $\smallerr(\ssig)$. For every fixed $\tau>0$,
+\[
+  \E_X m^{-1}\sum_i Y_i(X)^4=O(\ssig^4 d^\tau).
+\]
+For inactive $p$ one has $\nr{\Gamma_p}=\smallerr(1)$.
+For active $p$, conditional on the exposures through $QB$ and
+all the $Z_p$ in \eqref{eq:Z}, the vectors
+$(\Gamma_{p,i})_{p\ {\rm active}}$ are Gaussian, with conditional
+covariance bounded below by a fixed positive multiple of the
+identity on a conditioning event of probability tending to one.
+\end{lemma}
+
+\begin{proof}
+Use \eqref{eq:block}. We first have
+\[
+             \big(\E_X\nr{P d(X)}^2\big)^{1/2}=\smallerr(\ssig).
+\]
+Indeed the conditional mean of $d_i(x)$ given the first exposure
+has magnitude bounded by \eqref{eq:rare} and thus joint RMS
+$O(\ep)$, up to a negligible exceptional fraction. For the centered
+residual the expected squared projection norm is $O(N_0/m)$
+by independence across rows and the rank bound. Markov gives
+the claim. This controls the terms involving $P d$ by bounded
+operator norms, and gives $\nr{P U_p}=\smallerr(\ssig)$.
+The term $QY(x)$ has negligible joint RMS by conditional
+independence of $B'$ and the rank bound on $Q$.
+
+We must still treat $Q B d(x)$. At fixed $x$, before exposing
+$QB$ the terms $Q B_{:,i}d_i(x)$ are conditionally independent.
+Their centered sum has expected squared normalized norm at most
+$4 N_0/m$, by $|d_i|\le2$. To estimate the mean, $d_i$ depends on
+$B_{:,i}$ only through one linear form, with direction in the
+range of $Q$. By Gaussian regression the expected vector has
+Euclidean norm at most
+\[
+       m^{-1/2}(\E |G|^4)^{1/4}
+                    (\E_B |d_i(x)|^{4/3})^{3/4}
+\]
+for a standard normal $G$. The same bound holds for a degenerate
+form, when the expected vector is zero. Sum these bounds and
+divide by $\sqrt m$. By \eqref{eq:rare} and the moment estimates
+the resulting RMS over $x$ is $O(\ep^{3/4})$ plus a negligible
+error. This proves the comparison. The fourth moment bound follows
+conditionally from the Gaussian law of $Y_i(x)$, of variance at
+most $\nr{d(x)}^2$, by Lemma~\ref{lem:sparse} and Markov.
+The inactive estimate follows also from the operator norm.
+
+For the conditional covariance, project each
+$(I-P)U_p/\ssig$ off the span of the $(I-P)s(u)$. Their
+normalized Gram after this projection is exactly the conditional
+covariance by Gaussian orthogonal decomposition. The first
+projection by $I-P$ makes a vanishing change in row RMS by the
+bounds already proved. The further projection does too by
+Lemma~\ref{lem:sparse} and the sign Gram lower bound on line
+representatives. The Gram lower bound on the active directions
+now proves the claim.
+\end{proof}
+
+For each $p$ let $v_p=c^0+Z_p$ in this section. The function
+$v_p(b,y)$ in the proof of Lemma~\ref{lem:sparse} is no longer
+used. Define the upper parameter pair $[J,b_*]$ rowwise by
+\begin{align}
+ [J,b_*]_{i,:}
+    ={}& a_i^0\sum_{p\ {\rm active}}
+         \psi''(v_{p,i})\Gamma_{p,i}[s(p)^\top/m,1]\nonumber\\
+        &+a_i^0\sum_{p\in\Rays}
+          \psi'(v_{p,i})[U_p^\top/(m\ssig),0].
+                                                \label{eq:J}
+\end{align}
+
+\begin{lemma}\label{lem:update}
+Outside a fraction $\smallerr(1)$ of upper rows one has
+\begin{equation}\label{eq:second}
+       [V^2,c^2]=[V^0,c^0]+M([J,b_*]+E)
+\end{equation}
+with the scaled length of every retained row of $E$ bounded by
+$\smallerr(1)$. Moreover, for any fixed $\tau>0$, we may retain
+only rows where $|a_i^0|,|c_i^0|\le\log d$ and the scaled length of
+$[J,b_*]$ is at most $d^\tau$, at the same type of cost.
+\end{lemma}
+
+\begin{proof}
+Use the population fields as justified after \eqref{eq:pre}.
+The first upper change is $\smallerr(1)$ in pair norm.
+In the second upper gradient after dividing by $D$ we may drop
+the prediction at cost $O(1/L)=\smallerr(\ssig)$ by the bounded
+readout norm. Write
+\[
+  h_\Delta(x)=\bar h^1(x)-s(R(x)),\qquad
+  z_p^\circ=\bar c^1+\bar V^1 s(p).
+\]
+Then $h_\Delta=d(x)+\smallerr(\ssig)$ in joint RMS, and
+$\nr{z_p^\circ-v_p}=\smallerr(1)$ by \eqref{eq:Z}.
+Furthermore,
+\[
+    \bar V^1 h_\Delta(x)=Y(x)+\smallerr(\ssig)
+\]
+in joint RMS by Lemma~\ref{lem:fresh} and the small operator
+norm of the change to $V$. Here and below, bounds on the RMS
+of $d(x)$ or $Y(x)$ of order $O(\ssig d^\tau)$ can use
+arbitrarily small fixed $\tau$, by the preceding lemmas.
+
+Taylor expansion gives, with $p=R(x)$,
+\begin{equation}\label{eq:Taylor}
+   \psi'(\bar z^1(x))=
+        \psi'(z_p^\circ)+\psi''(v_p)Y(x)+\smallerr(\ssig)
+\end{equation}
+in joint RMS. First use Lipschitz continuity to replace the
+increment by $Y(x)$, then use bounded third derivative and the
+fourth moment of $Y$. To shift the coefficient of the linear
+term from $z_p^\circ$ to $v_p$, use H\"older with the same
+fourth moment and the bounded, small RMS coefficient difference.
+Discard a fraction $\smallerr(1)$ of rows so
+$|a_i^0|,|c_i^0|\le\log d$ and $|\bar a^1_i-a_i^0|=\smallerr(1)$.
+On these rows, multiplication by $\bar a^1$ preserves the error
+type in \eqref{eq:Taylor}. In the linear term one may use $a^0$.
+
+Multiply by $f(x)[(\bar h^1(x))^\top/m,1]$ and average.
+The term from the constant derivative $\psi'(z_p^\circ)$ times
+$[s(p)^\top/m,1]$ cancels exactly by \eqref{eq:cancel}.
+Its product with $[h_\Delta^\top/m,0]$ gives $\ssig$ times the
+second line of \eqref{eq:J}, up to $\smallerr(\ssig)$ in pair
+norm by Cauchy--Schwarz, using
+$\|uw^\top/m\|_{\HS}=\nr u\nr w$. In particular the multiplier
+$\bar a^1\psi'(z_p^\circ)$ may be changed to $a^0\psi'(v_p)$ in
+that term at the stated cost. The linear term times
+$[s(p)^\top/m,1]$ gives $\ssig$ times the first line of
+\eqref{eq:J}, since
+$\E_X f\one_{\{R=p\}}Y=\ssig\Gamma_p$
+and inactive terms are negligible at this scale.
+The product with $h_\Delta$ costs $O(\ssig^2d^\tau)$ for any
+fixed $\tau>0$ by Cauchy--Schwarz. This proves \eqref{eq:second}
+in pair norm on the retained rows, hence rowwise after a further
+$\smallerr(1)$ deletion by Markov. The additional length bound
+follows the same way since $\nr{U_p}/\ssig$ and $\nr{\Gamma_p}$
+are $O(d^{\tau'})$ for any $\tau'>0$ by bounded operator norms
+and Lemma~\ref{lem:sparse}.
+\end{proof}

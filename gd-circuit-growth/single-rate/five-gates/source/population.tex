@@ -1,0 +1,174 @@
+\section{Population features and constants}
+
+Let $N$ be standard normal. Write $q_j=\E\phi^{(j+1)}(N)$,
+so $q_0>0$, $q_2<0$, $q_4>0$. For the strict signs, the Fourier
+transform of $\phi'=\operatorname{sech}^2$ is
+$2|\Gamma(1+\di s/2)|^2$ by the beta integral after the
+substitution $t=e^{2x}$. It is nonnegative and positive
+near zero. Integrating against derivatives of the Gaussian
+density gives the signs by the multipliers $-s^2$ and $s^4$.
+
+Write $C(s)$ for $\E\phi(N)\phi(N')$ at standard normal correlation
+$s$. Let $B(s)$ be $\E\phi'(Z_1)\phi'(Z_2)$ for a centered normal
+pair with variance $C(1)$ and covariance $C(s)$. Use $B_j$ for
+the coefficient of $s^j$. These power series have nonnegative
+coefficients summable at one. Indeed the correlated second
+moment of a scalar function at fixed variance is the generating
+series of its squared orthonormal Hermite coefficients.
+Use this first at correlation $s$ and then at $C(s)/C(1)$.
+$C$ is odd with positive linear and cubic coefficients by
+$q_0,q_2$. The outer series for $\phi'$ is even with positive
+constant and quadratic coefficients, since $\phi'$ decreases
+strictly in absolute input. Thus $B$ is even and
+$B_0,B_2,B_4>0$.
+
+\paragraph{The two population updates.}
+Let $w$ be standard Gaussian in dimension $d$ and $\gamma$
+an independent centered Gaussian field on the cube of covariance
+$B(y^\top y'/d)$. With $Y$ a fresh uniform input, put
+\begin{align}
+ v_i&=\frac{d^2}{\mu}\E_Y f(Y)Y_i
+       \phi'(w^\top Y/\sqrt d)\gamma(Y),&
+ K(x,y)&=\E_{w,\gamma}\sgn(v^\top x)\sgn(v^\top y).
+                                                    \label{eq:first}
+\end{align}
+Take a new centered Gaussian field $G$ of covariance $K$ and
+set
+\begin{align}
+ A(x)&=\E_Y f(Y)K(x,Y)\phi'(G(Y)),&
+ S(x)&=\sgn A(x).                                    \label{eq:second}
+\end{align}
+Use sign one at zero. All evaluations of a random function
+share its randomness. Both updates are defined by population
+averages. We relate them to empirical updates in
+Section~\ref{sec:transfer}.
+
+Let $\Pi$ be conditional averaging over inputs at fixed gate
+outputs. This is orthogonal projection onto functions of the
+gate outputs. Equivalently, average over all even sign changes
+in each gate. These changes preserve the law of $v$ and hence
+$K$ on simultaneous inputs, by changing variables in
+\eqref{eq:first}. Consequently they preserve the law of $S$
+and the second kernel $\E_G S(x)S(y)$ maps gate functions to
+gate functions. Its restriction to them has kernel
+$\E_G(\Pi S)(x)(\Pi S)(y)$.
+
+\subsection{The score of the first update}
+
+For $i\in g$, put $\hat i=g\setminus\{i\}$.
+Take independent standard normals $z_\varnothing$ and $z_D$
+for within-gate subsets $D$ of sizes two and four, independent
+of $w$. Define
+\begin{align}
+ \lambda&=q_4\sqrt{B_0}\,z_\varnothing,\qquad
+ c=q_2\sqrt{2 B_2},\qquad \beta=q_0\sqrt{24 B_4},\notag\\
+ V_i^*&=\lambda\prod_{j\in\hat i}w_j+
+     c\sum_{\substack{D\subset\hat i\\ |D|=2}}z_D
+          \prod_{j\in\hat i\setminus D}w_j+
+                \beta z_{\hat i},&
+ D_\lambda&=\lambda^2+6c^2+\beta^2.
+                                                       \label{eq:vector}
+\end{align}
+The blocks $(V_i^*)_{i\in g}$ are independent given $\lambda$,
+and $\E[(V_i^*)^2\mid\lambda]=D_\lambda$.
+
+\begin{lemma}\label{lem:v}
+There is a joint realization with $\gamma$ for which
+\[
+ v_i=V_i^*/\sqrt r+O_{L^h}(r^{-1}),\qquad
+ |v|^2=5D_\lambda+O_{L^h}(r^{-1/2})
+\]
+for every fixed $1\le h<\infty$. Both score vectors are
+conditionally linear in the underlying Gaussian family given
+$w$. For every fixed $x$, uniformly in $x$, the event
+$\var(v^\top x\mid w)<\beta^2$ has negligible probability.
+\end{lemma}
+
+\begin{proof}
+Use an independent Gaussian for each ordered monomial at each
+degree $\ell$ in the expansion of $\gamma$, with coefficient
+$\sqrt{B_\ell}d^{-\ell/2}$. This gives the stated covariance.
+For a set $D$ use the sum of the normals on its permutations
+divided by $\sqrt{|D|!}$ to realize $z_D$.
+Expand $\phi'(w^\top y/\sqrt d)$ in probabilists' Hermites
+$\He_j$ with coefficients $q_j/j!$. In the product the terms
+of total index $j+\ell$ are orthogonal in the underlying
+Gaussian variables across distinct total indices.
+Since $f(Y)Y_i$ has zero even levels below four and its
+level-four component is $pY_{\hat i}$, the first contribution
+has $j+\ell=4$. The surviving terms have four distinct indices
+forming $\hat i$. The splits $(4,0),(2,2),(0,4)$ give exactly
+\eqref{eq:vector} after rescaling.
+
+At fixed total index $s$ the second moment kernel of the product
+terms is $c_s(y^\top y'/d)^s$ with $c_s\ge0$ and $\sum c_s<\infty$,
+by independence and the Hermite formula. The power kernel on
+a Walsh monomial of size $l\le s$ has eigenvalue at most
+$C_s d^{-(s+l)/2}$. In its ordered expansion every index of the
+monomial must occur an odd number of times, leaving at most
+$(s-l)/2$ free indices. For fixed even $s\ge6$ this gives
+squared error in $v_i$ at most
+$C_s d^4(p^2d^{-5}+d^{-6})=O_s(r^{-2})$.
+The tail at indices at least an even $J$ has second moment
+kernel bounded by $C|y^\top y'/d|^J$ pointwise. Hence its
+$L^2$ norm after scaling and averaging is at most
+$C_J d^{2-J/4}$. For any fixed $h\ge2$ its $L^{2h}$ norm
+is at most $C_{J,h}d^2$ by subtracting finitely many terms
+from the original product with bounded $\phi'$. Interpolate
+and choose $J$ sufficiently large for this $h$.
+For the finite part we use the degree bound for Gaussian
+polynomials, giving the $L^h$ norm at most $(h-1)^{k/2}$
+times the $L^2$ norm in degree at most $k$. We also use this
+bound for signs and mixed independent Gaussian and sign variables,
+by hypercontractivity \cite{hyper}.
+
+The Euclidean norm of the error vector is
+$O_{L^h}(r^{-1/2})$ by summing the squares in $L^{h/2}$.
+The length estimate follows by expanding even centered moments
+of the sum of the independent block lengths conditional on
+$\lambda$, then averaging over $\lambda$.
+The joint error has the same even sign symmetry as the score,
+by changing the signs of the Gaussian monomials along with
+the coordinates of $w$. Thus the error dotted with fixed $x$
+is also $O_{L^h}(r^{-1/2})$. Indeed after introducing independent
+even sign changes, the block terms are centered, independent,
+and bounded in absolute value by $\sqrt5$ times their block
+lengths. The conditional standard deviation of this error given
+$w$ satisfies the same bound by conditional Jensen. The leading
+score has conditional variance at least $5\beta^2$ by its
+separate $z_{\hat i}$. Markov's inequality at arbitrarily high
+moments proves the last claim.
+\end{proof}
+
+\subsection{Constants in the learning curve}
+
+Let $\kappa=2/\pi$, $T_i=V_i^*/\sqrt{5D_\lambda}$. In any
+one gate $g$, take a subset $D\subset g$ of size three and set
+\[
+ b=\frac{\kappa}5,\qquad
+ b_3=\kappa\,\E\prod_{i\in D}T_i^2,\qquad
+ a=9\kappa\,\E\left(\E\left[\prod_{i\in g} T_i
+                                \,\bigg|\,\lambda\right]\right)^2 .
+\]
+In the definition of $a$ the outer expectation averages the
+square of the conditional expectation. These constants are
+positive. For $a$, before division by $(5D_\lambda)^{5/2}$,
+the conditional product mean is a polynomial of degree five in
+$\lambda$ with leading coefficient $3^5$, since each $w_i$ occurs
+four times in the leading term. Define
+\begin{align}
+ \sigma_z^2&=5 b^2\big(q_4^2 b^4+4q_2^2 b b_3+
+                              q_2^2 a b\,z^2\big),\notag\\
+ h(z)&=\sqrt{2/\pi}\, q_0 a/\sigma_z,\qquad
+ \rho=\E h(N)^2.                                      \label{eq:rho}
+\end{align}
+In particular $\inf_z\sigma_z>0$. The main population result is
+\begin{proposition}\label{prop:sign}
+There is a standard normal $Z$ that is a linear function of
+$G$ such that
+\[
+ \left\|(\Pi S)(X)-r^{-1}h(Z)U(X)\right\|_{L^2(X,G)}
+       =O(r^{-1.1}).
+\]
+\end{proposition}
+Its proof occupies the next three sections.

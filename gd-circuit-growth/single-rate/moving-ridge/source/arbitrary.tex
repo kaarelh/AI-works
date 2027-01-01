@@ -1,0 +1,135 @@
+\section{Beyond monotone labels}\label{sec:any}
+
+We can obtain a ridge approximation even when monotonicity
+fails completely. We give two consequences, including
+a characterization for arbitrary Boolean functions with
+vanishing maximum bit correlation if we also require
+a readout norm within a fixed factor of the necessary scale. In this section
+$\delta=\max_i|\E f X_i|$ is only a correlation parameter.
+It need not equal the maximum influence.
+
+\begin{theorem}\label{thm:any}
+For arbitrary Boolean targets,~\eqref{eq:ridge} holds
+under either of the following hypotheses:
+\begin{enumerate}
+\item $q\ge0.635$ and $\delta\to0$,
+\item $q\ge0.68$.
+\end{enumerate}
+In fact the approximation by~\eqref{eq:ode} and the
+parameter comparison of Section~\ref{sec:match} hold
+on the same interval.
+\end{theorem}
+\begin{proof}
+We give all changes to the argument.
+
+\paragraph{The local trajectory.}
+Without~\eqref{eq:key} we first need a more careful bound
+on exceptional scalar coordinates in
+Lemma~\ref{lem:bounds}. On the early interval replace
+the individual upper bound in~\eqref{eq:early} by
+\begin{equation}\label{eq:coordinate}
+             |A_i|,|Y_i|\le C P(1+|g_i|)^{4/3}.
+\end{equation}
+The remaining estimates hold as stated.
+Indeed work provisionally with
+\[
+    D_0:=\left(\|\beta-Pe\|^2+|A-Pg|_m^2+
+                                |Y-Pg|_m^2\right)^{1/2}\le P^3.
+\]
+This holds at $s_0$ and gives
+$\|\beta\|,|A|_m,|Y|_m\le P(1+P^2)$ and
+$\|\widehat F\|_2\le C P^3$.
+For $M_i=\max(|A_i|,|Y_i|)$ the upper derivative obeys
+\[
+         M_i'\le\left(\gamma P+C P^3+
+                                      C P^3 M_i^2\right)M_i .
+\]
+Use $\Psi(u)=\Lambda u+O(|u|^3)$,
+$\Psi'(u)=\Lambda+O(u^2)$ and the third absolute moment
+bound for $\beta^\top X$ in the label terms.
+The score terms cost $C P^4 M_i$ by Cauchy--Schwarz.
+
+Take $P_i=c_0(1+|g_i|)^{-1/2}$ with a small constant
+$c_0$. Up to $P_i$, if $P_i\ge\epsilon$, assume
+temporarily $M_i\le2|g_i|P$. Beyond the leading rate
+$\gamma P$ the integrated excess is then at most
+$C(P^2+g_i^2 P^4)$ by $P'=\gamma P^2$. This is less
+than $\log 2$ for small $c_0$, closing the estimate.
+Zero initial coordinates stay zero.
+Above $P_{i,*}=\max(\epsilon,P_i)$ use instead
+\[
+                  M_i'\le\Lambda P(1+C P^2)M_i
+\]
+by $|\Psi'|\le\Lambda$ and $\|r\|_2\le1+C P^3$.
+The growth factor from $P_{i,*}$ is at most
+$C(P/P_{i,*})^{1/q}$. This proves~\eqref{eq:coordinate}
+since $(1/q-1)/2<1/3$.
+
+The coordinate bound now gives the same fixed moment
+bounds as in the proof of Lemma~\ref{lem:bounds}.
+Thus the linearized field comparison there has forcing
+$O(P^5)$ and leading growth $2\gamma P(1+P^2)$ by
+the provisional RMS bounds. Integration gives
+$D_0\le C P^4$, closing the assumed estimate for
+$P$ small enough. This proves the modified lemma,
+including $\|\beta\|,|A|_m,|Y|_m\le P(1+C P^3)$
+and the later coordinate bound~\eqref{eq:late} with
+$(1+|g_i|)^{4/3}$ in place of $1+|g_i|$.
+
+\paragraph{Reference and comparison.}
+The tail arguments are unchanged after increasing the
+finite moment orders. In~\eqref{eq:refrow} the bound on
+individual $l_i$ holds by truncating $g_i$ on the
+second path as in~\eqref{eq:tail} and using
+\eqref{eq:coordinate}. In Section~\ref{sec:match} use
+$K^{4/3}$ instead of $K$ in the two growth inequalities.
+This still gives total additional multiplier $R^{o(1)}$
+since $(\log d)^{2/3}L^C=o(\log d)$ for every fixed $C$.
+
+The sharper individual row estimate~\eqref{eq:row}
+requires a change of coefficient. Since
+$0\le\Psi'(u)\le\Lambda$, for $Z=\theta^\top X$,
+\[
+     |\E f Z\Psi'(tZ)|
+        \le\Lambda \max\{\E(f Z)_+,\E(-f Z)_+\}
+        \le\Lambda(\rho_\theta+q)/2 .
+\]
+Thus in~\eqref{eq:row} we may use
+$\mu_3(\rho_\theta+q)/2$ instead of $\mu_3 q$.
+In the application to~\eqref{eq:matrix} the simple
+bound for large shifts uses $|l_i'|\ge10$ instead of
+five. The first-row, second-column entry in that matrix
+becomes $(\rho_\theta+q)/(2q)$. In the first hypothesis
+of the theorem we have $\rho_\theta\le0.8$ by the
+central limit theorem and the $O(P^4)$ estimate, taking
+$S_0$ sufficiently large. Use the weighted maximum
+norm with denominators $(452,654,607)$.
+Under the second hypothesis use $\rho_\theta\le1$ and
+$(470,660,586)$. The matrix norms in both cases are
+less than $2.985$ by substitution. Thus the same
+amplification bound applies. The remaining proof uses
+only boundedness of the labels. This proves the theorem.
+\end{proof}
+
+\begin{corollary}\label{cor:noisy}
+Suppose $f$ is an arbitrary Boolean target that disagrees
+with a monotone rule after fixed sign changes on
+probability $o(1)$, and the monotone rule satisfies
+\eqref{eq:diff}. Then the equivalences of
+Theorem~\ref{thm:main} hold for $f$ at $T_*$,
+with $q$ computed for $f$. For $q\ge0.635$ they also
+hold at $T$.
+\end{corollary}
+\begin{proof}
+The correlation vectors differ by $o(1)$ in norm by
+orthogonality, so $\delta\to0$ for $f$. In particular
+the positive direction and Fourier equivalence in
+Theorem~\ref{thm:main} still apply. For necessity
+use Theorem~\ref{thm:any} at $q\ge0.635$ and
+Lemma~\ref{lem:shift} on the approximating monotone rule.
+Below $0.635$ the scores vanish uniformly through
+the cap by~\cite{votes}.
+\end{proof}
+
+\input{norm}
+\input{rates}

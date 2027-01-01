@@ -1,0 +1,189 @@
+\section{Gaussian arrays and derivative computations}\label{sec:arrays}
+Use the effective variables $\theta=(W,(V_l), (b_l),a)$
+and the Hilbert norm
+\[
+ \|\theta\|^2=\|W\|_m^2+\sum_{l\ge2}\|V_l\|_{\HS}^2
+                  +\sum_l\|b_l\|_m^2+\|a\|_m^2 ,
+ \qquad \|u\|_m^2=m^{-1}\sum_i\|u_i\|_2^2.
+\]
+Here $\HS$ denotes the Frobenius norm, and the last convention
+averages over rows even for an array with several columns.
+In this metric the common gradient step is $\eta$.
+Write $J$ for the derivative of the prediction function from
+this space into test or empirical RMS, as appropriate. Thus
+$J^*r$ averages $r(x)\nabla F(x)$ in that measure.
+
+In probabilistic bounds, \emph{small factors} denoted by $d^{o(1)}$
+are bounded by $C_{\xi,p}d^\xi$ in every fixed $L^p$ for every
+$\xi>0$. When we work on an event of high probability we use
+the corresponding deterministic convention, allowing any fixed
+arbitrarily small exponent loss. We need only finitely many such
+estimates with constants depending on fixed orders. Taking maxima
+over polynomial lists preserves these bounds by use of higher
+moments. All widths in these estimates have fixed polynomial exponent.
+
+\subsection{A calculus at initialization}
+The following operations on vectors with $m$ entries will be useful:
+\begin{itemize}
+\item start with ones, $a,b_l$, and $Wx$ for any of a fixed number
+of input vectors in $[-1,1]^d$,
+\item apply $V_l$ or $V_l^\top$, take coordinatewise products, sums,
+$\phi$ or any fixed derivative of $\phi$,
+\item form scalar row averages, and multiply by such scalars.
+\end{itemize}
+All arrays here have their initial values. Call a fixed finite
+expression in these operations a computation. The vectors can
+have different layer indices. Row permutations within each layer
+preserve the law when applied consistently.
+We use expressions that respect those indices.
+
+\begin{lemma}\label{lem:calc}
+Every vector in such a computation has maximum entry bounded
+by a small factor. A scalar row average minus its expectation is
+bounded by $m^{-1/2}$ times a small factor. Both statements hold
+for mixed derivatives in any fixed list of $r$ input coordinates,
+with an extra factor $d^{-r/2}$.
+\end{lemma}
+\begin{proof}
+For mixed derivatives apply the chain rule, putting $\sqrt d W e_i$
+on the list of allowed starting vectors and taking out the stated
+factor. For the enlarged list, prove by induction the vector
+estimate together with a small-factor bound on the Jacobian
+operator norm into ordinary Euclidean space from the underlying
+standard independent Gaussian entries. For a scalar average the
+Jacobian has the extra factor $m^{-1/2}$, so centering gives the
+claim by the Gaussian $L^p$ Poincar\'e inequality. This inequality
+also follows by joining two independent standard Gaussian vectors
+by a quarter circle, integrating the derivative and using
+independence of position and velocity at each angle.
+
+The starting estimates follow from Gaussian moments and
+$\|x\|_2\le\sqrt d$. The chain rule handles products, broadcasts
+of averages and smooth functions. In a multiplication $V_l u$,
+the term from differentiating the matrix costs at most $\|u\|_m$,
+and the other term uses $\|V_l\|_{\op}$, which has bounded moments
+by the Gaussian tail bound on fixed nets of the two unit spheres.
+The same proof works for a transpose. The output RMS consequently
+has small-factor bounds. By row symmetry its individual means
+are bounded by a small factor. Apply the Gaussian inequality to
+each output coordinate using the Jacobian bound, then take the
+maximum. The induction allows arbitrary repetitions of a matrix.
+\end{proof}
+
+\paragraph{Trees of derivatives.}
+At each vertex of a finite tree put a derivative of $F(x)$ at
+initialization. Each edge pairs one derivative slot at each end
+by summing over a common orthonormal basis in the parameter metric.
+There may also be zero, one or two \emph{open} slots, which are
+left free. Thus the result is a scalar, a parameter vector or
+a bilinear form. Select the parameter array separately on every
+edge and open slot, and sum these finitely many choices at the end.
+For an edge pairing $W$ take out the factor $x^\top y$ at the
+incident inputs. For an open $W$ slot with column $i$ take out
+$x_i$ and keep the row in its RMS metric. Call what remains
+the core. Scalar cores are scalar averages as above. For a core
+with open slots the norm is the vector norm or the operator norm.
+In all three cases the core and its mixed input derivatives have
+the bounds of Lemma~\ref{lem:calc} for vectors. A centered scalar
+core has the additional factor $m^{-1/2}$.
+
+Here are details of these assertions and of two variants we will
+use. Differentiate the forward recursion by sums and products.
+In reverse order put $d_H=a$, $k_l=\phi'(z_l)d_l$ and
+$d_{l-1}=V_l^\top k_l$. The gradients in $a,b_l,W,V_l$ are
+respectively
+\[
+ h_H,\quad k_l,\quad k_1 x^\top,\quad k_l h_{l-1}^{\top}/m
+ \quad\text{(the last for $l\ge2$)}.
+\]
+Orient a tree towards its output. A branch returning a gradient
+therefore returns a vector, a vector times an input row, or a sum
+of outer products $u v^\top/m$. Indeed the same description holds
+after any number of differentiations in directions of these types.
+Applying the outer product or its transpose uses one scalar average.
+This proves the scalar and one-slot assertions by induction, since
+$\|u v^\top/m\|_{\HS}=\|u\|_m\|v\|_m$.
+For two slots take the path between them. The branches off the path
+have the preceding description. A perturbation entering at one
+end propagates linearly along the path by the product rule.
+Diagonal multipliers cost their maximum entries, matrix products
+use operator norm, and an arbitrary Frobenius-unit matrix acting
+on $u$ costs at most $\|u\|_m$ in row RMS. Returning an outer
+product obeys the displayed norm identity. This proves the assertion
+also for two slots, including slots at the same vertex.
+Differentiating these formulas in the inputs proves the derivative
+claims. When all slots are paired we may also take a specified
+entry of an intermediate vector as the scalar at the root, without
+the centering gain. In particular this covers internal forward
+and backward fields.
+
+\subsection{The initial rates for Fourier levels}\label{sec:fourierrate}
+Let $K=\E_{\theta_0}J_0J_0^*$ in the population. Signed permutations
+of the inputs preserve initialization and the metric. Hence $K$
+acts by a scalar $\lambda_j$ on level $j$.
+For every fixed $j$ and $B$ large enough in terms of $H$,
+\begin{equation}\label{eq:eigen}
+ c_j d^{\1_{\{j>0\}}-j}\le\lambda_j\le C_H,\qquad
+ \lambda_1\ge c_1>0 .
+\end{equation}
+For the upper bound use the first variation. The first preactivation
+variation $\dot W x+\dot b_1$ has RMS over rows and inputs at most
+a constant times the parameter norm. Thereafter the chain rule
+uses the matrix norms, bounded activations and the readout RMS.
+This also bounds $\|J\|_{\op}$ by a constant whenever those norms
+are bounded and the input second moment has operator norm at most
+two, including empirical data.
+
+For $j\ge1$ the sharper upper estimate
+$\lambda_j\le C_H d/\binom dj$ follows from
+$\tr K=\E\|\nabla F_0(X)\|^2\le C_H d$ by the gradient formulas.
+Thus each fixed positive level has rate $\Theta_j(d^{1-j})$.
+
+For the lower bound, it suffices to use the readout for $j=0$
+and the $W$ contribution for $j>0$. We give an argument that
+avoids any approximation error at high fixed $j$. For $j=0$
+the squared norm of the mean last activation has expectation
+bounded below. Condition just on the last bias and use Jensen.
+A centered normal of variance at most one added to a bias in
+$[2,3]$ has tanh mean bounded below by a positive constant.
+For $j>0$ select one $i\in S$, $|S|=j$. In the $W$ gradient
+we need the expected squared norm of
+$\E_X\chi_{S\setminus\{i\}} k_1(X)$ in the row RMS metric.
+For one row $u$ put $D=V_2^\top\cdots V_H^\top a$, with $D=a$
+if $H=1$. Test the indicated coordinate against
+\[
+   D_u\,\mathrm{He}_b(b_{1u})
+            \prod_{i'\in S\setminus\{i\}}\sqrt d W_{ui'} .
+\]
+Here $\mathrm{He}_b$ is the probabilists' Hermite polynomial.
+The test has bounded second moment and $b$ is fixed below.
+Condition on $z_1$ at $x$ and all upper arrays. The conditional
+mean of the first-layer factors equals
+$\chi_{S\setminus\{i\}}(x)d^{-(j-1)/2}2^{-r/2}
+\mathrm{He}_r(z_{1u}/\sqrt2)$ where $r=b+j-1$,
+by the Gaussian generating function. Choose $b\ge0$ so that
+$w(z)=\phi'(z)\mathrm{He}_r(z/\sqrt2)$ has nonzero mean
+under $N(0,2)$, possible by Hermite completeness since $\phi'$
+is not a polynomial.
+
+It remains to check that $\E[w(z_{1u})D_u d_{1u}]$ stays away
+from zero. By symmetry and averaging over $a$ this equals the
+expected normalized trace of $P_H Q_H^\top$, where
+\[
+ P_1=\operatorname{diag}(w(z_1)),\quad Q_1=I,\qquad
+ P_l=\operatorname{diag}(\phi'(z_l)) V_l P_{l-1},\quad
+ Q_l=V_l Q_{l-1}.
+\]
+At each layer, conditional on the past, replace this normalized
+trace in expectation by the preceding normalized trace times
+$\E\phi'(N(0,1+\|h_{l-1}\|_m^2))$, with error $O(1/m)$ in
+$L^1$. Indeed in a row of $V_l$ only the projection along
+$h_{l-1}$ affects its mask. Its covariance weighted by that mask
+differs from the mean mask times $I/m$ by a rank-at-most-one
+matrix of norm at most $2/m$. The preceding product has bounded
+operator-norm moments since $w$ is bounded.
+The empirical squared RMS values tend to deterministic limits by
+conditional averaging at each layer, starting at layer one.
+The multipliers therefore tend to positive constants, and the
+initial normalized trace tends to the nonzero mean of $w$.
+Cauchy--Schwarz now gives \eqref{eq:eigen}.

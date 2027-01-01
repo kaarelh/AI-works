@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When every direction of a learned projection has balanced labels},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Can}{\mathcal C}
+\newcommand{\ep}{\epsilon}
+\newcommand{\ssig}{\sigma}
+\newcommand{\wt}{\widetilde}
+\newcommand{\smallerr}{\mathop{o_{\rm pwr}}}
+\title{When every direction of a learned projection\\has balanced labels}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We analyze a fully connected Gaussian network that learns the
+direction of a linear map in its first update on squared loss.
+Suppose the direction is always defined but tells us nothing
+about the label. A calculation keeping only the limiting first
+features predicts no leading signal for the second hidden layer.
+In fact a vanishing fraction of the first layer still sees the
+length of the projection. We show that it drives a large update
+of the second layer, leaving test mean squared error at least
+$1-o(1)$ through the stated training windows. We prove the result
+for bounded Boolean juntas, two equally wide layers, a common
+step on all parameters, and a global output scaling tuned to the
+least nonzero Fourier degree. Combined with the first projection
+criterion this removes the requirement of nonzero correlation on
+some direction. With a quadratic first signal and tanh throughout,
+the criterion is necessary and sufficient through polynomially
+many updates.
+\end{abstract}
+
+\section{Learning the direction of a projection}
+
+Let $f(X)$ be a Boolean label on $d$ independent fair signs $X$,
+depending on at most $r$ unknown coordinates for fixed $r$.
+Represent labels by signs. Relabel relevant coordinates to lie
+in $[r]$ and set $\widehat f(S)=\E f(X)\prod_{s\in S}X_s$.
+Suppose the least degree $k$ with a nonzero Fourier coefficient
+is at least two. Let $j=k-1$, and form a linear map $p$ by
+\[
+    p(x)_S=\sum_{i\in [r]\setminus S}\widehat f(S\cup\{i\})x_i,
+                  \qquad S\subseteq[r],\quad |S|=j.
+\]
+Throughout assume $p(x)\ne0$ for every input. Put
+$R(x)=p(x)/\|p(x)\|_2$, let $\Rays$ be its finite range, and
+write $\ell(x)=\|p(x)\|_2$. Our main case is
+\begin{equation}\label{eq:cancel}
+          \E[f(X)\mid R(X)]=0 .
+\end{equation}
+Thus on \emph{each} positive ray of $p$ the labels are balanced.
+
+We use the network and rate of~\cite{projection}. Both hidden
+layers have width $m$, with
+\[
+ h(x)=\phi(Wx+b),\qquad z(x)=Vh(x)+c,\quad V=U/\sqrt m,\qquad
+ H(x)=\psi(z(x)),\qquad F(x)=\frac{a^\top H(x)}{m L}.
+\]
+Here $\phi=\tanh$ and $\psi$ is either tanh or $(2/\pi)\arctan$.
+All entries of $W,b,U,c,a$ start as independent centered
+Gaussians, with variance $1/d$ for $W$ and one for the others.
+Train every entry by simultaneous full gradient descent on the
+empirical mean of $(F-f)^2/2$ at the single step size $m\eta L^2$.
+Use the same sample of $n$ independent labeled examples throughout.
+The scale and rate are fixed for the run, with
+\[
+     0<\delta<1/2,\quad D=d^{j/2+\delta},\quad
+     L=D/\eta,\qquad 0<\eta\le1/4 .
+\]
+Equivalently one trains on labels $Lf$ at rate $m\eta$ with the
+ordinary output average $a^\top H/m$, and divides predictions by
+$L$.
+
+\begin{theorem}\label{thm:main}
+Assume \eqref{eq:cancel}. Fix $\delta$ and use fixed $\eta$ or
+$\eta=d^{-\zeta}$ for fixed $0<\zeta<1/40$.
+Take deadlines $T$ rounded down as follows.
+\begin{itemize}
+\item For arctangent, or for tanh and $k=2$, use
+$T=d^\xi/\eta$ for a sufficiently small fixed $\xi>0$.
+\item For tanh and any fixed $k$, one may use
+$T=(\log d)^{1/4}/\eta$.
+\end{itemize}
+At every width and sample size independently above sufficiently
+large polynomial thresholds in $d$, with probability tending to one,
+\[
+       \min_{0\le t\le T} \E_X(F_t(X)-f(X))^2=1+o(1).
+\]
+The error term is polynomially small for the first deadline.
+The test expectation uses a new independent input.
+\end{theorem}
+
+\begin{corollary}\label{cor:criterion}
+With $p$ nowhere zero, at fixed $\eta$ and either arctangent or
+tanh with $k=2$, the minimum test mean squared error through
+$d^\xi$ steps is $o(1)$ if and only if $R$ determines the label.
+Here $\xi>0$ is sufficiently small. In the negative case every
+test mean squared error in this window is at least
+$\E\operatorname{Var}(f\mid R)-o(1)$.
+\end{corollary}
+
+\begin{proof}
+When the conditional expectation in \eqref{eq:cancel} is not
+identically zero this is the first projection criterion
+of~\cite{projection}. Otherwise the conditional variance is one
+and Theorem~\ref{thm:main} applies.
+\end{proof}
+
+\paragraph{Why a further argument is needed.}
+For most first-layer neurons the first update sends each input
+to a sign depending only on $R$. In the second gradient, replacing
+the whole layer by these signs loses the signal under
+\eqref{eq:cancel}. The remaining neurons can see the length
+$\ell$ and generate a diverging second update. A separate
+Gaussian fluctuation on this small set of neurons controls the
+new upper signs. We show that the upper signs still depend almost
+entirely on $R$, which prevents strong learning.
+This concerns scores in squared loss and leaves open other rates,
+longer times and classification by the signs of small outputs.
+
+\subsection{An example with complete cancellation}
+
+Use two groups of three signs, with sums $Y,Z$. Independently
+form a uniform integer $J$ from 1 to 32 by taking five fair
+bits, each the parity of a separate triple of further inputs.
+Define $c_{11}=1/16$, $c_{33}=-9/16$, $c_{13}=c_{31}=0$.
+Output $+1$ precisely when
+\[
+         J\le 16+16\,\sgn(YZ)c_{|Y|,|Z|}.
+\]
+The conditional mean given the first six inputs is
+$\sgn(YZ)c_{|Y|,|Z|}$. The label is balanced, all singleton
+coefficients vanish and the only nonzero pair coefficients are
+between the two triples. Indeed changing the sign of either
+triple negates this conditional mean, and any one or two of the
+fifteen additional signs are independent of the five parities.
+Each cross coefficient is $\E |YZ|c_{|Y|,|Z|}/9=-1/32$.
+Thus $p$ is a multiple of the two repeated sums $(Z,Y)$ on
+those coordinates, and is never zero. For unequal absolute
+sums the conditional mean vanishes. When $|Y|=|Z|$, the
+probabilities for lengths corresponding to one and three are in
+ratio $9:1$, even at each fixed sign pair. Their conditional
+means cancel. This proves \eqref{eq:cancel}.
+
+\input{setup}
+\input{boundary}
+\input{transfer}
+\input{upper}
+\begin{thebibliography}{9}
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{ties}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How ties in a learned projection can erase a Boolean rule}.
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

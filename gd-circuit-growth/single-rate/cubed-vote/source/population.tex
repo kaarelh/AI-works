@@ -1,0 +1,166 @@
+\section{The first feature kernel}\label{sec:population}
+
+We use the population construction in \cite[Sections 2--3]{triples}.
+Let $I$ be the union of the triples. For $i\in I$ write
+$\hat i=\{j(i),k(i)\}$ for the other bits of its triple, and
+$\alpha_i=t_g$ when $i\in g$. Let $w$ be a standard Gaussian
+vector and $\gamma$ an independent centered Gaussian field of
+covariance $B(y^\top y'/d)$. Define
+\[
+ v_i=\frac d\mu\,\E_Y f(Y)Y_i
+         \phi'(w^\top Y/\sqrt d)\gamma(Y),\qquad
+ K(x,y)=\E_{w,\gamma}\sgn(v^\top x)\sgn(v^\top y).
+\]
+Here $Y$ is an independent uniform input. The law of $v$ is
+invariant under changing two signs within any gate and individual
+signs off $I$. This follows by changing variables in the expectation.
+
+\paragraph{The Gaussian score.}
+For each fixed finite moment norm,
+\begin{align}
+ v_i&=\frac{\alpha_i}{\sqrt r}
+           \left(\lambda w_{j(i)}w_{k(i)}+\beta Z_i\right)
+           +O_{L^h}((rd)^{-1/2}) &&(i\in I),\label{eq:score}\\
+ v_i&=O_{L^h}(d^{-1}) &&(i\notin I),\notag\\
+ |v|^2&=3(\lambda^2+\beta^2)+O_{L^h}(r^{-1/2}).\notag
+\end{align}
+The $Z_i$ are independent standard Gaussians independent of
+$\lambda,w$, realized along with $\lambda$ in the Gaussian
+family generating $\gamma$. The error in each coordinate is
+conditionally linear in this family given $w$.
+
+Here are the changes to the proof of \cite[Section 2]{triples}.
+Expand $\phi'$ in Gaussian Hermites and $\gamma$ by taking
+independent Gaussian coefficients for the ordered monomials of
+each nonnegative power of $B$. The quadratic terms of the product
+that survive averaging against $f(Y)Y_i$ must complete a gate
+at $i$. They now have coefficient $p_g$ for that gate, giving
+$\alpha_i$ in \eqref{eq:score}. The remainder estimates use only
+that $f(Y)Y_i$ has norm one, has mean zero, and its level-two
+part is $p_gY_{\hat i}$ on $I$, zero otherwise. In particular
+the squared bound at fixed even degree $\ell\ge4$ in the two
+expansions is still at most
+$C_\ell d^2(\1_{i\in I}r^{-1}d^{-3}+d^{-4})$.
+The higher-moment argument by finite truncation and interpolation
+is unchanged since $\mu$ is bounded below. For the squared length
+the leading terms are conditionally independent across gates
+given $\lambda$, with weights $t_g^2/r$ summing to one and
+bounded by $C_1^2/r$. Their conditional means sum to
+$3(\lambda^2+\beta^2)$ and the centered sum is
+$O_{L^h}(r^{-1/2})$ by expanding even moments. The Euclidean
+norm of the remainder vector is $O_{L^h}(d^{-1/2})$.
+
+In particular, for each fixed $x$,
+\begin{equation}\label{eq:cond}
+ \Pp_w\{\var(v^\top x\mid w)<\beta^2\}=O_J(d^{-J})
+ \quad\text{for every fixed }J>0.
+\end{equation}
+The leading form in \eqref{eq:score} has conditional variance
+at least $3\beta^2$ by $\sum_g t_g^2=r$. The error in this
+form has $L^h$ norm $O_h(d^{-1/2})$ by the sign symmetry
+applied jointly to $v$ and its leading term, just as in
+\cite[Section 2]{triples}. Indeed, introduce independent even
+sign changes on the gates and independent fair signs off $I$.
+Each gate's contribution is centered and bounded by the sum
+of its three absolute errors. The resulting moment bound is
+controlled by the Euclidean error norm. Apply conditional Jensen
+and Markov to obtain \eqref{eq:cond}.
+
+\paragraph{Expanding its sign kernel.}
+Set $\omega_i=1/r$ on $I$ and $\omega_i=d^{-2}$ elsewhere,
+and $P_g(x,y)=\sum_{i\in g}x_{\hat i}y_i$. The expansion of
+\cite[Section 3]{triples} becomes
+\begin{align}
+ K(x,y)={}&J(x,y)+\sum_{i,j,k}D_{ijk}x_i x_j x_k y_i y_j y_k
+      +R(x,y)\notag\\
+ &+\sum_{g,h}A_{gh}\big[x_g y_h+P_g(x,y)P_h(y,x)
+                +3x_g P_h(x,y)+3y_h P_g(y,x)\big],\label{eq:edge}\\
+ J(x,y)={}&\sum_i b_i x_i y_i,\qquad
+ \|R(X,Y)\|_{L^l}=O_l(r^{-5/2})\quad(1\le l<\infty).\notag
+\end{align}
+The coefficients satisfy
+\begin{align*}
+ b_i&=b\alpha_i^2/r+O(r^{-3/2})\quad(i\in I),&
+ |b_i|&\le C d^{-2}\quad(i\notin I),\\
+ |D_{ijk}|&\le C\omega_i\omega_j\omega_k,&
+ A_{gh}&=a t_g^3t_h^3/r^3+O(r^{-7/2})\quad(g\ne h),
+\end{align*}
+and $|A_{gg}|\le C r^{-3}$.
+
+We detail why arbitrarily small correlations are allowed in this
+step. Write $u_i=v_i/|v|$, $u_g=\prod_{i\in g}u_i$. The
+normalization is well defined almost surely. Conditional on
+$w$ the covariance of $\gamma$ is positive definite on even
+functions by arbitrarily high even powers in $B$. The odd part
+of $f$ is nonzero by \eqref{eq:weights}, so the even part of
+$f(Y)Y_i\phi'(w^\top Y/\sqrt d)$ is nonzero.
+
+The Fourier calculation in \cite[Section 3]{triples} conditions
+on $v$ and averages over the sign symmetry, producing independent
+summands over gates and unused bits. To use that calculation
+one needs $\|u_i\|_l\le C_l\sqrt{\omega_i}$, typical spread
+$\max_i |u_i|\le r^{-0.49}$, and high-frequency decay of the
+conditional characteristic function. Each holds with the same
+bounds because there are at least $3r/(4C_1^2)$ gates with
+$t_g\ge1/2$, by $T_2=1$. We check the two places this matters.
+\begin{itemize}
+\item For the negative-moment estimate select a fixed number
+$k>4l$ of coordinates on those gates. Given $w$, the matrix
+of their leading Gaussian coefficients has smallest singular
+value at least $\beta/(2\sqrt r)$ by the independent $Z_i$.
+The conditional coefficient error has Frobenius norm
+$O_{L^h(w)}((rd)^{-1/2})$ by \eqref{eq:score}. Except with
+probability $O_J(d^{-J})$ for all fixed $J$, the full coefficient
+matrix thus has smallest singular value at least
+$\beta/(4\sqrt r)$. On this event $\E(|v|^{-4l}\mid w)\le
+C_l r^{2l}$ by comparison with a $k$-dimensional Gaussian.
+The event $|v|<\beta$ has probability $O_J(r^{-J})$ for every
+$J$ by the length estimate. Cauchy--Schwarz on this event gives
+bounded negative moments of order $2l$ restricted to good $w$.
+This proves the stated $u_i$ moments by H\"older and
+$|u_i|\le1$, including off $I$. The maximum bound follows with
+failure $O_J(r^{-J})$ by high moments and summing over the
+two sets of coordinates separately.
+\item For high frequencies, with probability $1-O_J(r^{-J})$
+over $X,Y$, each relative sign $X_iY_i$ occurs on order $r$
+distinct gates having $t_g\ge1/2$, by considering one bit
+per such gate. For each sign choose $\lfloor r^{9/10}\rfloor$
+coordinates in distinct such gates. Their conditional Gaussian
+covariance has smallest eigenvalue at least $\beta^2/(16r)$
+except with probability $O_J(r^{-J})$ over $w$, by the same
+argument with an extra factor $r^{9/20}$ in the Frobenius bound.
+For frequencies $s,t$, select the relative sign giving
+$|sX_i+tY_i|=|s|+|t|$. At unnormalized coefficients the
+absolute characteristic factor of that triple is bounded by
+$\max(|\sin z_i|,|\cos z_i|)$ for $z_i=v_i(sX_i+tY_i)$,
+by the explicit even-sign average. Splitting off the independent
+Gaussian noise of variance $\beta^2/(16r)$ gives exactly the
+bound
+$\exp[-c r^{9/10}\min(1,(|s|+|t|)^2/r)]$
+on the conditional expected product on good $w$ as in
+\cite[Section 3]{triples}. Hence the frequency grid argument
+there applies, since $|v|\in[\beta,r^{1/100}]$ outside negligible
+exceptions.
+\end{itemize}
+
+With these estimates, the Gaussian smoothing, sign integral
+and cumulant expansion in that section apply verbatim. All
+centered sums there are over independent input blocks conditional
+on $v$, and their moment estimates use only the bounds just
+verified. In particular, writing $\kappa=2/\pi$, the coefficients
+before asymptotic evaluation are
+\[
+ b_i=\kappa\E\left[u_i^2+\tfrac23 u_i^4-u_i^2\sum_j u_j^4\right],
+ \quad D_{ijk}=\tfrac\kappa6\E[u_i^2u_j^2u_k^2],\quad
+ A_{gh}=\kappa\E[u_g u_h].
+\]
+In each fixed number of active coordinates we can replace
+$\sqrt r\,u_i$ by
+$\alpha_i(\lambda w_{j(i)}w_{k(i)}+\beta Z_i)/
+\sqrt{3(\lambda^2+\beta^2)}$
+with $O_l(r^{-1/2})$ error in $L^l$ using \eqref{eq:score}
+and the length bound. Conditional on $\lambda$, these replacements
+have second moment $\alpha_i^2/3$. Their product on one triple
+has conditional mean $t_g^3\lambda^3/[3(\lambda^2+\beta^2)]^{3/2}$,
+and distinct triples are conditionally independent. This proves
+the coefficients in \eqref{eq:edge} and exhibits the cube.

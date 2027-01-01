@@ -1,0 +1,302 @@
+\section{The random score on several blocks}
+\label{sec:scores}
+
+We give the estimates needed for general block-count
+profiles. They extend the one-count estimates
+of~\cite{symmetric}. Write $u=\sqrt{d/n}$, and
+$z_j=(2j-n\mathbf 1)/\sqrt n$ for a count vector $j$.
+We write $O_q(A)$ for a scalar or norm whose $L^q$
+norm is at most $C_q A$ for each fixed $q\ge1$ in
+the stated randomness. Constants may depend on the
+visibility exponent, rank bound and $r$. A probability
+is negligible if smaller than every inverse polynomial.
+Given $Z$, quantities linear in $D$ are vectors in
+the Gaussian Hilbert space with norm
+$\|\cdot\|_{\DD}$ and inner product given by conditional
+covariance.
+
+\subsection{Estimates for the random mask}
+
+For a deterministic input function $f$ write
+$M(f)=\E_X f(X)V(X)$ and
+$M_0(f)=\E_X f(X)\phi'(Z(X))$.
+Let $\Pi_i$ denote ordinary Fourier projection at
+level $i$ on the cube.
+
+\begin{lemma}\label{lem:mom}
+If $\|f\|_2\le1$ and $\Pi_i f=0$ for $i<j$, with
+$j$ fixed, then
+\begin{equation}\label{eq:mom}
+            M(f),M_0(f)=O_q(d^{-j/2}).
+\end{equation}
+For any $\|f\|_2\le1$,
+\begin{equation}\label{eq:mask}
+      M_0(f)=m\E_X f(X)+O_q(d^{-1/2})
+\end{equation}
+for a common $m\in(0,1]$ with $1/m=O_q(1)$.
+For each fixed $K$, set $C_\nu=d^{|\nu|/2}M(B_\nu)$
+for all multi-indices in range with $|\nu|\le K$.
+Except on a negligible event in $Z$ their conditional
+covariance has all eigenvalues in $[1/A_Z,A_Z]$ for
+$A_Z\ge1$ with $A_Z=O_q(1)$.
+The same holds using all individual characters
+$\chi_A$ supported on the blocks in place of the
+$B_\nu$ when $rn\le K$, scaling each by $d^{|A|/2}$.
+\end{lemma}
+\begin{proof}
+For any smooth kernel of $t=X^\top X'/d$, its
+operator is diagonal in characters by simultaneous
+sign-flip invariance. Its norm on levels at least
+$j$ is $O_j(d^{-j})$. For $j\ge1$, Taylor expand
+at zero through degree $2j-1$. The remainder has
+RMS at most $C_j d^{-j}$ by sign moments. For
+$t^k$, the eigenvalue at a set $A$ is the probability
+that $k$ independent uniform draws from $[d]$ give
+odd multiplicities at exactly $A$. At $|A|\ge j$ this
+is at most $C_k d^{-j}$, by requiring each of $j$
+specific indices to occur.
+
+Write $Z=b_0+Z'$ using the constant power in the
+covariance and an independent residual process.
+The residual correlations are at most $|t|$ in
+absolute value. Set $m=\E[\phi'(Z(X))\mid b_0]$,
+the same at each $X$. Since $\phi'(w)=\sech^2 w$,
+we have $m\ge c e^{-2|b_0|}$. Conditional on $b_0$
+the second moment kernels of the mask and of $V$
+are smooth in $t$ with uniformly bounded derivatives
+by Gaussian differentiation. This proves the second
+moment estimates in~\eqref{eq:mom}. The centered
+mask covariance vanishes at zero, so its linear term
+of operator norm $O(1/d)$ and remainder of RMS
+$O(1/d)$ prove the corresponding case of~\eqref{eq:mask}.
+
+For higher moments truncate the Hermite expansion of
+the mask in the normalized $Z'$ after a fixed degree
+$J$. The discarded covariance is bounded by
+$|t|^{J+1}$ in absolute value. After multiplication
+by the bounded covariance of $D$ where appropriate
+and integration against $f(X)f(X')$, the squared
+second norm of the error is at most
+$C_J d^{-(J+1)/2}$ by Cauchy--Schwarz and sign moments.
+The retained term is a Gaussian polynomial of degree
+at most $J+1$ given $b_0$, so hypercontractivity
+bounds its $q$th norm by a constant times its second
+norm. The original variable has bounded moments of
+every fixed order by the bounded mask and bounded
+conditional variance of the Gaussian linear forms.
+The error therefore has bounded $2q$th norm and for
+$q>2$ we can interpolate with its small second norm.
+Choose $J$ large enough for the required power.
+
+For the covariance bound use the positive coefficients
+of $\kappa$ and the level-$i$ eigenvalue $i!d^{-i}$
+of $t^i$. For any deterministic $f$ given $Z$,
+\[
+     \|M(f)\|_{\DD}^2\ge
+       c_K\sum_{i=0}^K d^{-i}
+               \|\Pi_i(f\phi'(Z))\|_2^2 .
+\]
+Test these projections against the orthonormal
+$B_\mu$ at each degree and apply the inequality to
+linear combinations of $d^{|\nu|/2}B_\nu$.
+It suffices to lower bound the smallest singular
+value of the matrix
+\[
+                 d^{(|\nu|-|\mu|)/2} M_0(B_\mu B_\nu).
+\]
+Here $B_\mu B_\nu$ has bounded second norm by cube
+hypercontractivity and no levels below
+$\big||\mu|-|\nu|\big|$. By~\eqref{eq:mom} and
+\eqref{eq:mask} the diagonal blocks by total degree
+are $mI+O_q(d^{-1/2})$, upper blocks are $O_q(1)$
+and lower blocks are $O_q(d^{-1/2})$. The triangular
+matrix with exact diagonal $mI$ has inverse norm
+$O_q(1)$ by back substitution. The perturbation times
+this inverse has norm below $1/2$ except on a negligible
+event by high moments. Upper covariance bounds follow
+from~\eqref{eq:mom} and Jensen. The same proof works
+with individual characters in bounded dimension.
+In all uses we can take $A_Z=1$ on exceptional events.
+\end{proof}
+
+\subsection{The score expansion}
+
+Let $t_k$ be the eigenvalue of the kernel $\T(t)$
+on level $k$. At fixed $k$,
+\begin{equation}\label{eq:eigen}
+       t_k=d^{-k}(\T^{(k)}(0)+O_k(1/d))\asymp d^{-k}.
+\end{equation}
+Indeed in the preceding draw argument the eigenvalue
+of $t^i$ on a given set of size $k$ is at most
+$C_i d^{-(i+k)/2}$ for $i\ge k$, since at most
+$(i-k)/2$ further indices can occur, and vanishes
+for $i-k$ odd. Taylor expansion through degree $2k+2$
+gives~\eqref{eq:eigen}.
+
+Define $p_A=w^{-1}M(Y\chi_A)$ and coefficients
+\begin{equation}\label{eq:ab}
+  a=p_\varnothing,\qquad
+  l_b=\frac1{w\sqrt d}M(Yz_b),\qquad
+  b_i=\frac{p_{\{i\}}}{u}
+                   -\sum_{k=1}^r l_k\ind_{i\in I_k}.
+\end{equation}
+In this proof $a,b$ denote score coefficients.
+We have $\sum_{i\in I_k} b_i=0$ for each block
+by the definition of $l_k$.
+
+\begin{lemma}\label{lem:score}
+Except on a negligible event in $Z$, the conditional
+covariance of $(a,l)$ has eigenvalues in $[1/A_Z,A_Z]$
+with $A_Z=O_q(1)$. We have $a,l,\|b\|=O_q(1)$,
+with $b_i=O_q(n^{-1/2})$ on the blocks and
+$O_q(1/(u\sqrt d))$ on unused bits.
+There exists a degree-two polynomial $Q$ in $r$
+variables with coefficients $O_q(1)$ linear in $D$
+given $Z$, such that
+\begin{equation}\label{eq:expand}
+ P(x)=dt_0 a+dt_1\big(\sqrt d\,l^\top z(x)
+                                  +u b^\top x\big)
+                             +Q(z(x))+R(x).
+\end{equation}
+For $k$ fixed distinct positions in the blocks let
+$\Delta$ be the product of their individual flip
+differences. At $k=0$ this means the identity. Then
+\begin{equation}\label{eq:rem}
+                  \Delta R(x)=O_q(n^{-(1+k)/2}),\qquad
+                  b^\top x=O_q(1)
+\end{equation}
+over $Z,D$ and independent uniform $x$. The bounds
+also hold at any prescribed counts with $\|z\|$ bounded,
+including when the signs of the $k$ positions have
+been specified compatibly. The moment estimates also
+hold for the conditional $\DD$ norms, taking moments
+in the remaining variables.
+\end{lemma}
+
+\begin{proof}
+Take a fixed $K>2a_*+4$ with $w^{-1}\le d^{a_*}$.
+Multiplication of $B_\nu$ by $z_b$ gives
+\[
+ \sqrt{\nu_b(1-(\nu_b-1)/n)} B_{\nu-e_b}
+       +\sqrt{(\nu_b+1)(1-\nu_b/n)} B_{\nu+e_b}
+\]
+by counting canceled and added indices in block $b$.
+Terms outside the range are omitted. Thus
+\begin{align}
+ a &=\sum_{|\nu|\le K} v_\nu C_\nu+O_q(d^{-1}),\nonumber\\
+ l_b &=\sum_{|\nu|\le K} (J_b v)_\nu C_\nu
+                           +O_q(d^{-1}).\label{eq:pair}
+\end{align}
+The upward terms in $l_b$ from levels through $K+1$
+cost $O_q(d^{-1})$ by Lemma~\ref{lem:mom}. The
+tail of $Y$ above $K$ has norm at most one and
+vanishes through level $K$. Multiplication by $z_b$
+costs at most $\sqrt d$ in norm and lowers the first
+possible degree by one. Thus the same lemma controls
+the tails after the displayed scalings.
+Now apply the covariance bound of Lemma~\ref{lem:mom}
+and~\eqref{eq:rank}, absorbing the $O_q(d^{-1})$
+perturbations outside a negligible event by high
+moments. This proves the covariance bounds for $(a,l)$.
+
+For a fixed set $A$ with $k=|A|$ bounded and
+$k_0$ the number of indices in the blocks, we claim
+\begin{equation}\label{eq:coeff}
+       p_A=O_q\big(u^{k_0} d^{-(k-k_0)/2}\big).
+\end{equation}
+Expand $Y$ through a sufficiently high fixed degree,
+increasing $K$ as needed for $k$. Its remaining tail
+after multiplication by $\chi_A$ has norm at most one
+and no degrees below $K+1-k$, so is harmless by
+Lemma~\ref{lem:mom}. Within $\theta_\nu B_\nu$ group
+terms by the number $h$ of indices shared with $A$.
+The fraction in each group is $O_{\nu,k}(n^{-h})$
+and the resulting degree is $|\nu|+k-2h$. Thus the
+cost to $p_A$ is
+\[
+   O_q\big(w^{-1}|\theta_\nu| n^{-h/2}
+                       d^{-(|\nu|+k-2h)/2}\big)
+       =O_q\big(|v_\nu| u^h d^{-(k-h)/2}\big).
+\]
+This proves~\eqref{eq:coeff}. If $A$ lies within the
+blocks, let $\alpha$ record its sizes in each block.
+There is a common leading term $P_\alpha$ such that
+\begin{equation}\label{eq:common}
+               p_A=P_\alpha+O_q(u^k/\sqrt n),
+                \qquad P_\alpha=O_q(u^k).
+\end{equation}
+Indeed only $h=k$ need be retained. When $\nu\ge\alpha$
+coordinatewise, this term uses a sum of characters
+with block sizes $\nu-\alpha$ outside $A$. Replace
+it by the sum over all characters of that profile.
+The omitted fraction is $O_{\nu,k}(1/n)$, giving
+the error by orthogonality and~\eqref{eq:mom}.
+All these expressions are linear in $D$ given $Z$.
+In particular~\eqref{eq:common} at $k=1$ gives the
+bound on active $b_i$ by subtracting their respective
+block averages. On unused bits use~\eqref{eq:coeff}.
+Summing gives the norm bound for $b$.
+
+The exact coefficient of $\chi_A(x)$ in $P(x)$ is
+$dt_k p_A$. The degrees zero and one give the first
+two terms in~\eqref{eq:expand}. Collect the leading
+terms~\eqref{eq:common} at degree two as
+\[
+    Q(z)=ndt_2\left(\frac12\sum_{i=1}^r P_{2e_i}(z_i^2-1)
+                       +\sum_{i<j} P_{e_i+e_j} z_i z_j\right),
+\]
+using zero for nonexistent pairs. This identity
+uses the sum of all pairs in a block and the product
+of two block sums. Equation~\eqref{eq:common}
+gives coefficients $O_q(1)$ for $Q$ and active pair
+errors $O_q(n^{-3/2})$ per character. By
+\eqref{eq:coeff} the other pair coefficients are
+$O_q(u d^{-3/2})$ with one active index and
+$O_q(d^{-2})$ with none.
+
+After $k$ active flip differences only terms containing
+all $k$ positions survive. Use cube hypercontractivity
+in $x$ at bounded degree and the triangle inequality
+for squared coefficients in $L^{q/2}$ for $q\ge2$.
+The preceding pair errors cost $O_q(n^{-(1+k)/2})$
+in total when present. At any fixed degree
+$i\ge\max(k,3)$, with $h\ge k$ active indices, there
+are $O_{r,i}(n^{h-k}d^{i-h})$ surviving terms.
+Using~\eqref{eq:coeff} even without its
+$d^{-(i-h)/2}$ factor, their total cost is bounded by
+\[
+           C_{q,i}d^{1-i}u^h n^{(h-k)/2}d^{(i-h)/2}
+                  = C_{q,i}d^{1-i/2}n^{-k/2}.
+\]
+To truncate, replace $\T$ by its Taylor polynomial
+through a high fixed degree $J$. The error in $P$
+at any fixed $x$ is $O_q(d^{1+a_*-(J+1)/2})$ by
+sign moments of $t(x,X)$ and bounded pointwise moments
+of $V(X)$. The same holds after finitely many flips.
+Adjusting the levels through two costs at most a further
+$O(d^2)$ factor. The polynomial's higher coefficients
+satisfy the same bounds by~\eqref{eq:eigen}. This
+proves the remainder bound under independent inputs.
+For $b^\top x$ use ordinary sign moments and the
+bound on $\|b\|$.
+
+Finally all these rates hold at bounded normalized
+counts. For the polynomial truncation, take an even
+moment $2m\ge q$ over $Z,D$ with the distinguished
+signs fixed. It is a polynomial of bounded degree in
+$x$, symmetric in the remaining signs in each block
+and invariant under flips of the unused signs, by
+construction and invariance of the Gaussian laws.
+Thus it is a polynomial of bounded degree in the
+remaining normalized sums. For $n\to\infty$ its
+supremum on compact sets is at most a constant times
+its second norm under independent remaining signs.
+Indeed the Gram matrix of monomials of fixed degrees
+converges by moments to the positive definite Gaussian
+Gram matrix. Apply the unconditional estimate at order
+$4m$ and Jensen, noting that fixing $k$ signs costs
+a constant. For bounded $n$ all count probabilities
+used are bounded below. The truncation error was
+pointwise, proving the transfer. Conditional norm
+claims follow throughout by Jensen at higher moments.
+\end{proof}

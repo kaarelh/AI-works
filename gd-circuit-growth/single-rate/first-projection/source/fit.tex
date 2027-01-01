@@ -1,0 +1,74 @@
+\section{What the output learns}
+Let $\mathcal H(x)$ have entries $S_j(R(x))$ on $I$ from
+Lemma~\ref{lem:top} and zero elsewhere. This vector is fixed
+over time. In joint row and example RMS for either measure,
+$H^t(x)-\mathcal H(x)$ has size at most $\gamma_d$ from step
+two onwards, where $\gamma_d$ is polynomially small in part 1
+and $O(1/\log d)$ in the other cases. To see this include
+the discarded fraction using bounded activations.
+
+Whenever $F_t$ has a small RMS difference from
+$G_t(x)=\langle A^t,\mathcal H(x)\rangle_m$, it is close to a
+function of $R(x)$ alone. This gives the stated lower bound by
+orthogonal projection and the triangle inequality. Indeed the
+difference is at most $\gamma_d\|A^t\|_m$, with
+$\|A^t\|_m\le\|A^0\|_m+\eta T$. This tends to zero in part 1
+by choosing $\xi$ small and in the other lower bounds by
+$\eta T\le(\log d)^{1/4}$. Steps zero and one have uniform
+predictions of order $O(1/L)$ by Lemma~\ref{lem:walsh}.
+
+For the upper bounds assume $f$ is constant on the rays. By
+Lemma~\ref{lem:rank} there is a readout $A_*$ of bounded RMS
+supported on $I$ with $\langle A_*,\mathcal H(x)\rangle_m=f(x)$.
+For this readout the error with the actual features is
+polynomially small at all the stated times, including for tanh
+and $k>2$, by the retained-row estimate. We need a bound on
+the moving readout even when the discarded fraction tends to
+zero slowly. Expanding its squared distance by
+\eqref{eq:increments} gives
+\begin{align*}
+ \|A^{t+1}-A_*\|_m^2
+ &\le\|A^t-A_*\|_m^2
+   -(2\eta-\eta^2)\|r_t\|_n^2
+     +2\eta\|r_t\|_n\|f-\langle A_*,H^t\rangle_m\|_n\\
+ &\le\|A^t-A_*\|_m^2-\eta\|r_t\|_n^2+O(\eta d^{-c})
+\end{align*}
+for some fixed $c>0$, using $\eta\le1/4$.
+Start this estimate at $t=2$, where $\|A^2\|_m=O(1)$.
+Choosing $\xi$ smaller than $c$ bounds the readout norm
+uniformly in all upper bounds.
+
+Consequently $F_t-G_t$ has empirical and test RMS
+$O(\gamma_d)$. On functions on the rays let
+\[
+       (K h)(p)= \E_{n,y}
+       \langle\mathcal H(p),\mathcal H(R(y))\rangle_m h(R(y)).
+\]
+Here $\mathcal H(p)$ denotes the value on a ray. The empirical
+proportions of the finitely many rays are bounded below by
+positive constants with high probability, so the empirical
+and test norms on these functions are equivalent. The operator
+is self-adjoint in the empirical norm with eigenvalues in
+$[c',1]$ for some $c'>0$ by the Gram lower bound.
+Substituting the actual update and then the fixed features
+gives
+\[
+      G_{t+1}-f=(I-\eta K)(G_t-f)+O_{L^2(n)}(\eta\gamma_d).
+\]
+Indeed the residual discrepancy and the averaged contribution
+from $H^t-\mathcal H$ are bounded by Cauchy--Schwarz, using
+the readout bound. Hence
+$\|G_t-f\|_n\le C(e^{-c'\eta(t-2)}+\gamma_d)$.
+This proves all the asserted upper bounds for the actual predictor.
+
+\paragraph{A comparison with a linear fit on the first hidden layer.}
+For any fixed even $k$ in the example with a majority of an
+odd number of hidden parity gates, the target is even under a
+global sign flip. The first-layer sign representation satisfies
+$s(R(-x))=-s(R(x))$. A bounded-RMS linear readout of the
+first hidden layer therefore has test MSE at least $1-o(1)$
+from step one through the indicated deadlines, by
+Lemma~\ref{lem:stable}. The second layer can learn the target.
+This shows why a nonlinear computation above the first learned
+features matters. It does not establish that updating the second
+matrix is essential for every training procedure.

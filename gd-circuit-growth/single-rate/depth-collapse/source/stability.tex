@@ -1,0 +1,178 @@
+\section{Controlling subsequent updates}
+
+There is a distinction between the second and the last hidden
+layer. The incoming reverse signal on the second layer can grow
+as a high polynomial in $d$. Bounding the RMS of
+$V_2^0 h_1^t(x)$ controls the fraction of large entries but can
+leave too many exceptional training examples on individual rows.
+We need a stronger tail estimate. The fact that $h_1^t$ comes
+directly from the $d$ inputs gives one.
+
+\begin{lemma}\label{lem:entropy}
+Fix any $A_*>0$, any $P>0$ and a constant $0<\nu<\delta/8$.
+Let $\mu$ be any probability law on the inputs independent of
+$V_2^0$. With probability tending to one, uniformly over all
+first-layer parameters $[W,b]$ of normalized norm at most $d^P$,
+except on a fraction $O(d^{-\delta})$ of rows one has
+\[
+    \Pr_{X\sim\mu}\big(
+       |(V_2^0\phi(WX+b))_i|> Dd^{-2\nu}\big)\le d^{-A_*}.
+\]
+The exceptional row set may depend on the parameters.
+\end{lemma}
+
+\begin{proof}
+Condition on $\mu$. Take a net in normalized Frobenius norm of
+mesh $d^{-B}$, for fixed $B$ sufficiently large in terms of
+$A_*,\delta$. It has at most $\exp(C_{B,P} m d\log d)$ members
+by Euclidean volume comparison.
+For one member let $Y_i$ be its $i$th output after the initial
+matrix $V_2^0$, as a function of $X$. The $L^p(\mu)$ norm of
+$Y_i$ has expectation bounded by $C_p$ for every fixed $p$ by
+the pointwise Gaussian moments. It is one-Lipschitz in the
+standard normal row $\sqrt m(V_2^0)_{i,:}$ since every entry of
+$\phi(WX+b)$ is bounded by one. Gaussian concentration gives
+\[
+   \Pr\{\|Y_i\|_{L^p(\mu)}>Dd^{-3\nu}\}
+                      \le \exp(-cD^2 d^{-6\nu})
+\]
+for large $d$. The rows are independent. The probability of a
+fraction at least $d^{-\delta}$ failing this bound for one net
+member is at most $2^m\exp(-cm d^{-\delta}D^2d^{-6\nu})$.
+Here $d^{-\delta}D^2d^{-6\nu}=d^{j+\delta-6\nu}$ dominates
+$d\log d$. Thus a union bound covers the net. Choose fixed $p$
+sufficiently large so Markov at half the asserted threshold gives
+exceptional input probability at most $d^{-A_*}/2$.
+
+For any other parameter pair in the ball, the change from its
+nearest net member after application of $V_2^0$ is bounded in
+row RMS by $C\sqrt{d+1}\,d^{-B}$ uniformly on the cube, by the
+initial operator norm. Markov over rows and inputs gives input
+probability at most $d^{-A_*}/2$ of changing by more than one,
+outside a fraction at most $d^{-\delta}$ of rows for large $B$.
+This proves the estimate.
+\end{proof}
+
+\subsection{Preserving the second layer}
+
+We now specialize to $H=3$. Take $\nu>0$ sufficiently small
+relative to $\delta$, the powers in the small errors of
+Lemmas~\ref{lem:first} and~\ref{lem:compare}, and the lower
+bound power of $D$. Apply Lemma~\ref{lem:entropy} for the
+training and test laws at every step from two through $T$.
+The parameter norms are polynomial by \eqref{eq:gd} and the
+polynomial bounds in Lemma~\ref{lem:first}. The exponent
+$A_*$ can be taken arbitrarily large compared to the powers in
+those bounds. Since $\zeta<\delta$ the total fraction discarded
+over all times is small.
+
+Discard also a small fraction so the scaled lengths of the error
+rows $E_2$ from \eqref{eq:upper} are small, the initial biases are
+at most $\log d$ in magnitude and
+$\max_v|g_{2,i}^*(v)|\le d^\nu$ by their bounded RMS.
+By Lemma~\ref{lem:anti} discard $O(b_d)$ further rows to give
+$|B_{2,i}(u)|\ge b_d d^{-\nu}$ for all $u$.
+Evaluating the second update in \eqref{eq:upper} on
+$[s(u),1]$ gives leading term $D B_{2,i}(u)$.
+Replacing this vector by $[h_1^t(x),1]$ with $R(x)=u$ on the
+good bottom inputs costs at most $C D d^\nu$ times the small
+bottom error. Thus outside input sets of measure at most
+$2 d^{-A_*}$ per retained row and time, the step-two parameters
+evaluated on these current features have the intended sign and
+magnitude at least $D b_d d^{-\nu}/2$. This includes the error
+from $V_2^0$ and the initial bias.
+
+The incoming signal $g_2^t$ has polynomial RMS, uniformly on
+all inputs, by the bounds following \eqref{eq:W1}. Discarding
+a further fraction $d^{-1}$ gives a polynomial empirical RMS
+bound on each retained row at every step simultaneously. This
+polynomial can be chosen before $A_*$. While good preactivations
+keep magnitude at least $D b_d d^{-\nu}/4$, the derivative there
+is exponentially small in a positive power of $d$. On the
+exceptional training inputs use Cauchy--Schwarz and the fraction
+$2d^{-A_*}$. Hence the whole scaled change per retained row
+after step two is $o(1)$ for sufficiently large $A_*$.
+A scaled row length bounds the change in preactivation up to
+a factor $\sqrt2$, so induction gives the good margins throughout.
+
+In particular, outside training and test sets of measure
+$O(d^{-A_*/2})$ at each time, the mean absolute difference
+over the second-layer rows between $h_2^t(x)$ and $S_2(R(x))$
+is $O(b_d)$. Indeed use Markov on the retained exceptional pairs,
+saturation elsewhere and boundedness on discarded rows.
+Lemma~\ref{lem:orth} therefore gives
+\begin{equation}\label{eq:over}
+          |\ip{h_2^*(v)}{h_2^t(x)}|\le C b_d
+                \quad\text{for every }v
+\end{equation}
+on these same inputs.
+
+\subsection{The final layer}
+
+The leading term from \eqref{eq:upper} evaluated at the current
+features, divided by $D$, is now
+\[
+        a_i^0\sum_v M_v m_{3,i}(v)
+                    (1+\ip{h_2^*(v)}{h_2^t(x)}).
+\]
+By \eqref{eq:over} its difference from $B_{3,i}$ is at most
+$C b_d |a_i^0|R_{3,i}$ on good examples. Use
+Lemma~\ref{lem:anti} with $C_*$ larger than twice this constant.
+Discard $O(\sqrt{b_d})$ rows so this leading term has the
+intended input-independent sign $S_{3,i}$ and magnitude at least
+$c b_d d^{-2\nu}$, using $R_{3,i}\ge d^{-\nu}$ and
+$|a_i^0|\ge d^{-\nu}$. As before we may discard a small fraction
+for scaled lengths of $E_3$ and initial biases and readout
+magnitudes above $\log d$.
+
+For $V_3^0 h_2^t(x)$ the bounded RMS suffices here. At each input
+and time the fraction of entries exceeding $D^{0.9}$ in magnitude
+is $O(D^{-1.8})$. Average over training inputs and sum over
+times. Discarding a fraction $O(T D^{-0.3})$ ensures each remaining
+row has exceptional training fraction at most $D^{-1.5}$ at every
+step. The additional $O(d^{-A_*/2})$ exceptions in \eqref{eq:over}
+are negligible compared with this bound for large $A_*$.
+For large $d$, $T\le D^{0.06}$ and $L\le D^{1.06}$.
+The residual is $O(1+T)$ and the raw readout magnitude on
+retained rows is $O(L(1+T)^2)$ by \eqref{eq:gd}.
+While good margins keep magnitude at least $c D b_d d^{-2\nu}/4$
+the top masks there are exponentially small. On the exceptions
+use the constant derivative bound. The cumulative subsequent
+change on a retained scaled row is at most
+\[
+        C D L(1+T)^4 D^{-1.5}
+                              =o(D b_d d^{-2\nu})
+\]
+for sufficiently small $\nu$. Thus induction preserves the good
+margins, since $D^{0.9}=o(D b_d d^{-2\nu})$. The same estimate
+works for test inputs using the per-input fraction bound for the
+initial matrix. This gives
+\[
+   \max_{2\le t\le T}
+     \left(\E_X\nr{h_3^t(X)-S_3}^2\right)^{1/2}
+                \le C b_d^{1/4}=C(\log d)^{-1/2},
+\]
+and likewise empirically.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+At times zero and one the score is uniformly $O(1/L)$.
+Afterward replace $h_3^t$ by $S_3$ in the score. The RMS error
+is bounded by $C(\log d)^{-1/2}\nr{A^t}=o(1)$ since
+$\nr{A^t}=O(1/L+\eta T)$. The label is balanced so every constant
+has squared loss at least one, while the initial score gives
+$1+o(1)$. This proves the loss claim and the final-layer claim.
+If $f$ is determined by the rays, Lemma~\ref{lem:rank} gives
+a readout of bounded norm on $S_2$ by solving its finite Gram
+system for the vector of labels. The second-layer mean absolute
+error bound and boundedness imply a joint RMS error
+$O(\sqrt{b_d})$ uniformly through the stated window. Applying
+the same readout proves the representation claim.
+\end{proof}
+
+\paragraph{More hidden layers.}
+The symmetry, reference fields and sign estimates hold at any fixed
+depth. The persistence argument at an intermediate layer used the
+large-deviation estimate of Lemma~\ref{lem:entropy}. Above layer
+two the preceding features are no longer tanh of a single affine
+map of the inputs, so that net argument does not directly give
+the needed estimate. The argument here establishes persistence only through the third hidden layer.

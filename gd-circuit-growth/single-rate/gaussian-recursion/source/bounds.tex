@@ -1,0 +1,116 @@
+\section{Derivatives of the finite arrays}\label{sec:bounds}
+
+For this proof all unnormalized vector norms are ordinary Euclidean
+unless marked $\infty$. Matrix norms are operator norm or Frobenius
+norm, the latter also denoting the square root of the sum of squared
+entries of a tensor. The array $\mathcal G$ contains all independent
+standard Gaussian entries. The notation $\dG$ denotes differentiation
+with respect to this whole Euclidean array.
+
+Add a formal external column $t_a$ to the output of each $a\in\Ss$
+and evaluate derivatives at $t=0$.
+Write
+\[
+       J_{va}=D_{t_a}h_v,\qquad J_{q_a,b}=D_{t_b}q_a .
+\]
+We need bounds summable over sources. Write
+$|Y|_p=(\E|Y|^p)^{1/p}$ for scalar random variables.
+
+\begin{lemma}\label{lem:der}
+For an arbitrary node $v$ we have controlled bounds on
+\begin{align*}
+ &\big|\|h_v\|_\infty\big|_p+
+        \big|\|\dG h_v\|_{\op}\big|_p,\\
+ &\sum_{a\in\Ss}
+   \left(\big|\|J_{va}\|_{\op}\big|_p+
+       \big|\|\dG J_{va}\|_{2\to\HS}\big|_p\right)
+    +\frac1{\sqrt m}\sum_{a,b\in\Ss}
+       \big|\|D^2_{t_a,t_b}h_v\|_{\HS}\big|_p .
+\end{align*}
+Here $2\to\HS$ is the norm from unit Euclidean perturbations of all
+Gaussian entries to Frobenius norm of a matrix.
+For any two nodes $v,w$ this gives
+\begin{align}
+  |\bar h_v-\E\bar h_v|_p+
+  \left|\ip{h_v}{h_w}-\E\ip{h_v}{h_w}\right|_p
+             &\le M/\sqrt m,\nonumber\\
+ \sum_a\left|\frac1m\tr J_{va}-\E\frac1m\tr J_{va}\right|_p
+             &\le M/\sqrt m. \label{eq:concentrate}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We use the Gaussian inequality $|F-\E F|_p\le C\sqrt p\,
+|\|\dG F\|_2|_p$. Join two independent standard Gaussian arrays by a
+quarter circle, integrate the derivative, and use independence of
+the Gaussian position and velocity at each angle. Jensen and the
+Gaussian moment bound give the inequality.
+
+For an input or constant the assertions are immediate.
+Linear combinations and broadcasts preserve bounds up to their
+operator factors, using the sum of absolute coefficients.
+For pointwise products and unary functions the ordinary chain rule
+bounds the first line of the lemma using maxima at earlier nodes.
+At $h_v=Gq/\sqrt m$ the Jacobian contribution from the matrix
+itself has norm $\|q\|_2/\sqrt m$ at most $\|q\|_\infty$. The other
+contribution uses $\|G/\sqrt m\|_{\op}$, whose $p$th norm is at
+most $C(1+\sqrt p)$ by a fixed-net Gaussian estimate. The output RMS
+has the corresponding bound. Its individual means are bounded by
+row symmetry, since common permutations of all columns' row indices
+and simultaneous conjugation of the matrices preserve the law.
+Apply the Gaussian inequality to each entry using the Jacobian bound
+and take their maximum, using moment $p+\log(2m)$ or $2p+\log(2m)$
+when needed. This costs a controlled factor and works for transposes
+as well. The additive log in moment orders at successive depths
+is absorbed just as multiplying the moment order by a constant, since
+$p+\log(2m)$ can be used as the starting order.
+
+For the summable estimates apply the chain rule again. At a call
+$J_{va}=\one_{\{a=v\}}I+(G/\sqrt m)J_{q,a}$ with the appropriate
+orientation. Differentiating the matrix factor in this equation
+under a unit perturbation costs at most $\|J_{q,a}\|_{\op}/\sqrt m$
+in Frobenius norm. For pointwise operations a new term in $\dG J$
+is a diagonal matrix of changes of a coefficient times an earlier
+$J$. Its Frobenius norm is bounded by the Euclidean norm of that
+diagonal times the earlier operator norm. The Euclidean norm uses
+the first line of the lemma and the chain rule.
+
+For second derivatives in the external columns the new tensor
+terms from pointwise operations have rows of the form
+$w_i(J_{ua})_{i,:}\otimes(J_{u'b})_{i,:}$. Their Frobenius norm is
+at most $\sqrt m\|w\|_\infty\|J_{ua}\|_{\op}\|J_{u'b}\|_{\op}$.
+Old tensors propagate through the same linear maps as first
+derivatives. In every product, sums over the derivative indices
+are bounded by products of the preceding sums. Applying H\"older
+to a bounded number of factors at each stage gives exactly the
+controlled recurrences described after Theorem~\ref{thm:program}.
+For \eqref{eq:concentrate} apply the Gaussian inequality to each
+quantity, using $\|\one/m\|_2=m^{-1/2}$,
+$|\tr A|/m\le\|A\|_{\HS}/\sqrt m$ and the bounds just proved.
+\end{proof}
+
+\subsection{Finite-width coefficients}
+
+From the arrays define
+\begin{equation}\label{eq:finitecoeff}
+ \mu_v^m=\E\bar h_{i(v)},\quad
+ S_{ab}^m=\E\ip{q_a}{q_b}\ (a\ppr b),\quad
+ c_{ab}^m=\E\,m^{-1}\tr J_{q_a,b}\ (a\bwd b).
+\end{equation}
+Set the other entries of $c^m$ to zero, and complete $S^m$ to a
+covariance on $\Ss$ as in \eqref{eq:state}, with identity input block.
+Only earlier $b$ can give nonzero $c_{ab}^m$.
+Lemma~\ref{lem:der} bounds the maximum absolute entries of
+$\mu^m,S^m$ and the maximum absolute row sum of $c^m$ by $M$.
+
+Define the columns of residual signals
+\[
+             \xi_a=h_a-\sum_b c_{ab}^m q_b\quad(a\in\A),
+               \qquad \xi_a=h_a\quad(a\in\I).
+\]
+Keep the deterministic coefficients fixed in all derivatives
+of these expressions. In particular the bounds of
+Lemma~\ref{lem:der} on values and summed first derivatives hold
+also for $\xi_a$ by the row-sum bound.
+The aim is to show that the law seen by a single row is close in
+smooth tests to a Gaussian with covariance $S^m$.

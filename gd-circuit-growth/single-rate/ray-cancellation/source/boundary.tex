@@ -1,0 +1,145 @@
+\section{The neurons that still see length}
+
+For each input with $R(x)=p$ let
+\begin{align*}
+   d_i(x)&=\phi\big((W^0x+b^0)_i+\ell(x)\ep^{-1}p^\top\wt G_i\big)
+                                                          -s_i(p),\\
+   U_p&=\E_X f(X)\one_{\{R(X)=p\}} d(X).
+\end{align*}
+Here $d(x)$ denotes a vector, separate from the dimension $d$.
+Conditional on the first exposure the $d_i(\cdot)$ are independent.
+Define exact-vector label masses
+\[
+        m_{p,l}=\E_X f(X)\one_{\{R(X)=p,\ \ell(X)=l\}}
+\]
+and call $p$ active when at least one $m_{p,l}$ is nonzero.
+For every $p$ their sum over lengths vanishes by \eqref{eq:cancel}.
+
+\begin{lemma}\label{lem:active}
+The active directions span a space of dimension at least $k$.
+\end{lemma}
+\begin{proof}
+On the relevant coordinates write $p(x)=Ax$ and define the
+symmetric tensor $\mathcal T=\E f(X)X_{[r]}^{\otimes k}$.
+Its entries with a repeated index vanish by the minimum degree.
+Its flattening in any one index has the row space of $A$, since
+the other indices either repeat or give a row of $A$. This
+space has dimension at least $k$, using the rows from deleting
+one index of a nonzero degree-$k$ coefficient and the corresponding
+$k$ columns. By symmetry $\mathcal T$ is supported on the tensor
+power of this row space. The restriction of $A$ to that space is
+injective, so applying $A$ in every index preserves the flattening
+rank, by a left inverse on the space. But
+\[
+    A^{\otimes k}\mathcal T
+          =\E f(X)p(X)^{\otimes k}
+          =\sum_{p,l}m_{p,l} l^k p^{\otimes k}.
+\]
+The rank is at most the dimension of the span of the active
+directions.
+\end{proof}
+
+\begin{lemma}\label{lem:sparse}
+The following estimates hold.
+\begin{enumerate}
+\item For every fixed $\tau>0$,
+$\E_X m^{-1}\sum_i |d_i(X)|=O(\ep d^\tau)$ and
+$\E_X\nr{d(X)}^4=O(\ep^2 d^\tau)$.
+The actual population features satisfy
+$\big(\E_X\nr{\bar h^1(X)-s(R(X))-d(X)}^2\big)^{1/2}
+    =\smallerr(\ssig)$.
+\item For inactive directions $\nr{U_p}=\smallerr(\ssig)$.
+For active directions the normalized Gram of $U_p/\ssig$ has
+smallest eigenvalue bounded below by a positive constant.
+Moreover $|\ip{U_p}{s(u)}|=\smallerr(\ssig)$ for all $p,u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Use conditional expectation over $B$ after the first exposure.
+At fixed $x$ and row $i$ put $w=(W^0x+b^0)_i$.
+For every fixed $a_*>0$ the bound
+\begin{equation}\label{eq:rare}
+     \E_B |d_i(x)|^{a_*}
+      \le C_{a_*}\ep(1+|w|)/\ell_i
+\end{equation}
+holds on the rows in \eqref{eq:variance}. Indeed $p^\top\wt G_i$
+has density at most $C/\ell_i$, and after rescaling its argument
+by $\ell(x)/\ep$ the integral of
+$|\phi(w+y)-\sgn(y)|^{a_*}$ in $y$ is $O(1+|w|)$ by the tanh
+tails. All finite moments of $(1+|w|)/\ell_i$ are bounded on
+average over inputs and rows, by the Gaussian and Rademacher moment
+bounds. This proves the first absolute moment estimate by Markov.
+For the fourth moment of the norm use conditional independence in
+the double sum over rows and boundedness on its diagonal, then
+Markov. The estimate for $|\ip{U_p}{s(u)}|$ follows directly.
+
+For the population feature estimate, write $\gamma=1/2-\delta>0$.
+Outside a fraction $O(\ep d^\tau)$ of row-input pairs the ideal
+preactivation in $d_i(x)$ has magnitude at least $2\log^2 d$.
+This follows by the same density argument and Markov.
+By \eqref{eq:pre}, choosing $p_0$ large, the fraction on which the
+error there exceeds $d^{-\gamma/4}$ can be made $O(d^{-2})$.
+On this last set use boundedness. On the preceding near-zero set
+outside it, the activation error is at most $d^{-\gamma/4}$.
+Elsewhere it is smaller than any inverse polynomial by saturation.
+Taking $\tau<\gamma/2$ proves the claim.
+
+For the Gram estimate define $H_\ast(v)=\E \phi(v+Z)$ for a
+standard Gaussian $Z$, and functions
+\[
+          v_p(b,y)=\sum_l m_{p,l} H_\ast(b+ly).
+\]
+We claim
+\begin{equation}\label{eq:v}
+     (U_p)_i = v_p(b_i^0,\ep^{-1}p^\top\wt G_i)
+                            +\text{an error of RMS }\smallerr(\ssig).
+\end{equation}
+The sign term cancels by \eqref{eq:cancel}. Deleting the relevant
+coordinates in $W_i^0 X$ costs $O(d^{-1/2})$ in row RMS by
+the Lipschitz bound. In the remaining sum over irrelevant signs
+replace each sign by a standard normal. Taylor expansion to second
+order in that variable costs at most
+$C\sum_{s>r}|W^0_{is}|^3$ by the uniform third derivative
+bound, for any shift. This has row RMS $O(d^{-1/2})$ with high
+probability by Gaussian moments and row independence. Replacing
+the Gaussian standard deviation $\|W^0_{i,r+1:d}\|_2$ by one
+has the same cost by concentration of its square. This proves
+\eqref{eq:v}, including the inactive case.
+
+Fix one line containing active directions, with unit representative
+$p$. For its active orientations, the functions $v_p(b,y)$ and
+$v_{-p}(b,-y)$, including only those present, are linearly
+independent on $\R^2$. Indeed the functions $H_\ast(b+sy)$ for
+distinct slopes $s$ are independent. Differentiate a proposed
+relation in $y$ at zero for each order from zero to one less
+than the number of slopes. No derivative of $H_\ast$ is identically
+zero, since this function is bounded and nonconstant. The resulting
+Vandermonde system forces all coefficients to vanish. The slopes
+on the two orientations have opposite signs. Thus one can take
+one or two fixed bounded open boxes of $(b,y)$ such that choosing
+one point in each gives an evaluation matrix with smallest singular
+value bounded below. This follows first by independence at some
+points and then by continuity.
+
+For each box there are at least $c m\ep$ rows with
+$(b_i^0,\ep^{-1}p^\top\wt G_i)$ in it and
+$|u^\top\wt G_i|\ge c$ on all the other lines. To verify this,
+restrict to the positive fraction in its bias interval with
+well-conditioned covariance in \eqref{eq:variance}. Choose a
+bounded point in $p^\perp$ off all the other finitely many
+hyperplanes, and a small fixed ball there in that subspace.
+The uniform Gaussian density lower bound on a bounded set gives
+probability at least $c\ep$ for this ball in the perpendicular
+coordinate and the required $\ep$-scaled interval in the normal
+coordinate. Conditional independence gives the row count. On these
+rows the functions from the other lines are smaller than any inverse
+power, since the biases are bounded, $H_\ast$ has exponential tails
+to its limiting signs, and the masses on each ray sum to zero.
+Pair rows across the boxes to obtain at least $c m\ep$ copies
+of a uniformly invertible evaluation matrix, block diagonal over
+lines up to vanishing errors. The boxes may be taken disjoint
+within a line. The Gram lower bound follows for the displayed
+approximations in \eqref{eq:v}, hence also for the original vectors
+by the RMS error there.
+\end{proof}

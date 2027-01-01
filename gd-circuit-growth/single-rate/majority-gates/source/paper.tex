@@ -1,0 +1,397 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a Boolean function of hidden majorities},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\title{Learning a Boolean function of hidden majorities}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The target takes majorities of disjoint large blocks of
+bits, then applies a fixed Boolean gate. The learner sees
+the bits and the final label. For a scaling of fully connected
+tanh networks trained by ordinary gradient descent, we give
+a finite test on the gate's truth table for learning with
+vanishing test mean squared error in polynomial time.
+Take the lowest nonzero Fourier level and the next level.
+Form the first partial derivatives of their sum as a
+multilinear polynomial. The test is whether these derivatives
+are linearly independent. When the test succeeds, the
+rank from the first level alone determines the sharp
+exponent of the number of gradient steps.
+
+In particular, the network learns the parity of any fixed
+number of hidden majorities. It can also learn to use one
+majority to select between two others. It fails on the
+majority of three majorities, with test error bounded
+away from zero at every fixed polynomial deadline.
+Each fixed positive error tolerance can still be reached
+by choosing the exponent to depend on the tolerance.
+These statements use one squared loss, a single learning
+rate and updates of every layer. The proof uses a large
+width gap between the first two hidden layers.
+\end{abstract}
+
+\section{The rank test}
+
+Let the input $X$ consist of $d$ independent uniform signs.
+Choose $r\ge1$ disjoint blocks of $n$ bits, where $r$ is
+fixed, $n$ is odd and $n\to\infty$. We allow unused bits
+and assume $rn\le d\le Cn$ for a fixed $C$. Define the
+normalized sums and the label by
+\begin{equation}\label{eq:task}
+      z_j(X)=\frac{1}{\sqrt n}\sum_{i\in I_j} X_i,\qquad
+      Y=G\big(\sgn z_1(X),\ldots,\sgn z_r(X)\big).
+\end{equation}
+The fixed gate $G$ maps signs to $-1,+1$ or to $0,1$.
+Each of its $r$ arguments is relevant, meaning that changing
+only that argument can change $G$. The blocks are hidden
+from the learner. Permuting or sign-flipping any input
+coordinates makes no difference to the statement by
+Gaussian symmetry.
+
+For $B\subseteq[r]$ write $\whG(B)$ for its Walsh coefficient,
+the expectation of $G$ times the product of the bits
+in $B$ on independent uniform signs. Put
+\[
+    \ell=\min\{|B|:\whG(B)\ne0\},\qquad
+    g_B(j)=
+    \begin{cases}
+        \whG(B\cup\{j\}),&j\notin B,\\
+        0,&j\in B .
+    \end{cases}
+\]
+Use the following two spaces in $\R^r$,
+\begin{equation}\label{eq:span}
+   S_0=\Span\{g_B:|B|=\ell-1\},\qquad
+   S=S_0+\Span\{g_B:|B|=\ell\}.
+\end{equation}
+An empty span is zero. These vectors are the rows of
+the coefficient matrix of the gradient of the sum of
+levels $\ell,\ell+1$ in the multilinear representation
+of $G$. In particular $S=\R^r$ is equivalent to linear
+independence of the $r$ partial derivatives as polynomials.
+
+\subsection{A learning rule using only the final label}
+
+The network has any fixed number $H\ge2$ of hidden
+layers. Their widths are $m_1=m$ and $m_l=M$ for
+$2\le l\le H$. With $\phi=\tanh$ use
+\[
+  h_1=\phi(WX+b_1),\qquad
+  h_l=\phi(U_l h_{l-1}/\sqrt{m_{l-1}}+b_l),\qquad
+  F=M^{\alpha-1}a^\top h_H .
+\]
+The parameter arrays $W,b_l,U_l,a$ have independent
+centered Gaussian entries at initialization, with variance
+$1/d$ in $W$ and one in every other array.
+Take $0<\alpha<1/2$ fixed. Update every array simultaneously
+on each step with the same learning rate
+$\beta M^{1-2\alpha}$ for a sufficiently small fixed
+$\beta>0$. Use ordinary gradient descent on the average
+of $(Y-F)^2/2$ over the same $N$ independent labeled
+examples throughout training.
+
+For $\tau>0$ put $T=\lfloor d^\tau\rfloor$. Learning
+by this deadline means that for some fixed $P$, uniformly
+in
+\begin{equation}\label{eq:width}
+            m,N\ge d^P,\qquad M\ge(dmN)^P,
+\end{equation}
+the test mean squared error $\E_X (Y-F_T)^2$ tends to
+zero in probability. Here $\E_X$ always means a fresh
+uniform input. All resources can be polynomial in
+$d$ at the thresholds.
+
+\begin{theorem}\label{thm:main}
+Learning by some polynomial deadline is equivalent to
+\[
+                              S=\R^r .
+\]
+
+\begin{enumerate}
+\item If $S_0=\R^r$, every $\tau>0$ suffices.
+\item If $S=\R^r$ but $S_0\ne\R^r$, the exact range
+of successful exponents is $\tau>(\dim S_0)/2$.
+\item If $S\ne\R^r$, no fixed $\tau>0$ suffices.
+\end{enumerate}
+For each failing exponent in parts 2 and 3, there are
+$c>0$ and $P$ such that throughout~\eqref{eq:width},
+with probability tending to one,
+\[
+         \min_{0\le t\le T}\E_X(Y-F_t)^2\ge c .
+\]
+\end{theorem}
+
+\begin{proposition}\label{prop:fixed}
+For every gate in~\eqref{eq:task} and each fixed
+$\eta>0$, one can choose a fixed exponent $\tau>0$
+and $P$ so that throughout~\eqref{eq:width}, the
+test mean squared error at step $T$ is less than
+$\eta$ with probability tending to one.
+\end{proposition}
+
+\paragraph{Examples.}
+For parity of all $r$ majorities we have $\ell=r$ and
+the first span already contains every coordinate.
+For the majority of three the lowest level is the sum
+of the three signs divided by two, with no second level.
+Both spans are the same line. If one majority chooses
+between two others, the gate on signs is
+\[
+       G(s)=\tfrac12(s_1+s_2)+\tfrac12(s_1-s_2)s_3 .
+\]
+Here $S_0$ is generated by $(1,1,0)$ and the next level
+supplies $(1,-1,0)$ and $(0,0,1)$. Thus the exact threshold is $\tau>1/2$. For any gate with a nonzero mean we have
+$\ell=0$ and $\dim S\le1$. In particular, using $0,1$
+for a parity on at least two majorities changes its
+answer to the rank test.
+
+\paragraph{What the theorem distinguishes.}
+The learner is an ordinary dense network with a
+particular choice of parameterization and unequal widths.
+We do not require it to recover the partition, or observe
+any intermediate label. The failure statement concerns
+vanishing squared loss at a fixed polynomial deadline.
+The error floor necessarily depends on the exponent
+when the total rank is deficient, by
+Proposition~\ref{prop:fixed}. The theorem makes no
+claim about equal widths or a training regime with
+many large changes to the first hidden layer.
+
+\subsection{A kernel characterization used in the proof}
+\label{sec:criterion}
+
+We use a theorem for general labels from~\cite{kernel}.
+Here we give the precise version needed.
+Let $w\sim\N(0,I_d/d)$, $c\sim\N(0,1)$, and let $D(X)$
+be a centered Gaussian process independent of both
+on the cube with covariance $\kappa(X^\top X'/d)$.
+Use a random affine function and its sign,
+\begin{equation}\label{eq:affine}
+       P(x)=d^{\ell/2}\E_X Y(1+x^\top X)
+                             \phi'(c+w^\top X)D(X),
+       \qquad \sigma(x)=\sgn P(x).
+\end{equation}
+The positive factor $d^{\ell/2}$ is convenient for
+this proof and has no effect on the sign. The learned
+kernel is
+\begin{equation}\label{eq:kernel}
+       \Lambda(x,x')=\E_{w,c,D}\sigma(x)\sigma(x'),
+       \qquad \Gamma(x,x')=\Phi(\Lambda(x,x')).
+\end{equation}
+
+The scalar functions depend only on $H$. For completeness,
+for a centered Gaussian pair with variances $1+A,1+B$
+and covariance $1+C$, put
+\[
+ K(A,B,C)=\E\phi(Z)\phi(Z'),\qquad
+ K_C(A,B,C)=\E\phi'(Z)\phi'(Z').
+\]
+Starting at an overlap function $q_1(t)$, for $2\le l\le H$
+let
+\[
+ (q_l,d_l)(t)=(K,K_C)
+        \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big).
+\]
+For $\kappa$ start with $q_1(t)=K(1,1,t)$ and use
+$\prod_{l=2}^H d_l$. For $\Phi$ start with $q_1(t)=t$,
+put $T_2=1+q_1$, $T_l=1+q_{l-1}+d_{l-1}T_{l-1}$ for
+$l\ge3$, and use $q_H+T_Hd_H$.
+Both $\kappa$ and $\Phi$ are smooth with bounded derivatives
+of each fixed order on $[-1,1]$. Both have power series
+there with strictly positive coefficients of every degree
+and finite moments of all orders. These properties follow
+from the Gaussian Hermite expansion, positivity after
+the bias shift, and bounded activation derivatives
+as in~\cite{kernel}.
+
+A label is visible if some Walsh coefficient of bounded
+degree has magnitude at least an inverse polynomial
+for all sufficiently large $d$. For visible targets with
+$|Y|\le1$ and $\E Y^2$ bounded below by a positive constant,
+the trajectory result of~\cite{kernel} gives, in
+$L^2$ of the uniform inputs,
+\begin{equation}\label{eq:trajectory}
+        Y-F_t=(I-\beta\Gamma)^{t-1}(Y-c_0)+o(1),
+                    \qquad 1\le t\le T .
+\end{equation}
+Here $\Gamma$ uses probability weights on the cube
+and $c_0$ is a bounded constant function. The estimate
+holds in probability uniformly at the given deadline
+for large enough $P$ in~\eqref{eq:width}, with
+$\|F_0\|_2=o(1)$ as well. We take $\beta$ small enough
+that $\beta\|\Gamma\|_{\op}\le1/2$.
+This result uses the first step to create the sign
+features and approximates the remaining training by
+tangent dynamics at the new representation.
+
+Write $\Hh_\Gamma$ for the reproducing kernel Hilbert
+space of $\Gamma$. Two immediate consequences will be
+used.
+\begin{itemize}
+\item To prove learning by time $T$, it suffices to
+approximate $Y$ to each fixed positive RMS tolerance
+by functions of squared $\Hh_\Gamma$ norm $o(T)$.
+Indeed $c_0$ has bounded kernel norm by the positive
+constant coefficient of $\Phi$. In an orthonormal
+eigenbasis the squared kernel norm sums the squared
+coordinates divided by their positive eigenvalues,
+with no component allowed on the null space.
+Use $\sup_\lambda \lambda(1-\beta\lambda)^{2(T-1)}
+=O(1/T)$ over the spectral range, and contract the
+approximation error in $L^2$.
+\item To disprove learning through $T$ it suffices to
+find $W_*$ with $\|W_*\|_2\le C$, $|\E_X W_*Y|\ge c>0$
+and $\ip{W_*}{\Gamma W_*}\le C/T$.
+Indeed let $P_A$ be the projection onto eigenvalues at
+most $A/T$. Then $\|(I-P_A)W_*\|_2\le\sqrt{C/A}$, so
+$\|P_A Y\|_2$ is bounded below by a positive constant
+for large enough fixed $A$. Also
+$\|P_A c_0\|_2=O(\sqrt{A/T})$ by the bounded kernel norm.
+On the range of $P_A$, the factors
+$(1-\beta\lambda)^{t-1}$ in~\eqref{eq:trajectory} are
+at least $e^{-2\beta A}$ for $1\le t\le T$, proving
+the uniform lower bound. The initial output is negligible.
+\end{itemize}
+
+The main work is to understand which directions of the
+block sums occur at sufficient strength in~\eqref{eq:affine}.
+At the largest scale the slopes span $S_0$. At the scale
+of the remaining variation inside each block, the next
+level can also contribute. We will use rare draws of the
+slopes for the positive result. A typical row at positive first rank also
+provides a low-cost sign function. Multiplying by
+this function lets us represent both odd and even
+parts of the label at the cost of a single rare draw.
+
+For the converse we take high finite differences along
+a missing direction. The proof uses the angle between
+two Gaussian linear forms, as in the different
+parameterization of~\cite{physical}. Here the dominant
+part of the score has no intercept. To obtain the
+matching exponent we count projections close to a line
+through the origin, including both orientations.
+
+\input{scores}
+\input{positive}
+\input{negative}
+\input{fixed}
+
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{The kernel learned in one step by a deep neural network}.
+Companion manuscript, especially the scalar kernels in
+Section~1 and the population trajectory in Section~4.
+\bibitem{physical}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion manuscript.
+\end{thebibliography}
+\end{document}

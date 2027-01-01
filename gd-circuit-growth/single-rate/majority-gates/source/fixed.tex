@@ -1,0 +1,156 @@
+\section{Any fixed error tolerance}
+\label{sec:fixed}
+
+\begin{proof}[Proof of Proposition~\ref{prop:fixed}]
+We recover the block sums with polynomial kernel norm,
+up to an error tending to zero in every fixed moment.
+Their products then give polynomials of any fixed degree.
+The key step is a Gaussian change of measure that reduces
+the effect of the largest slopes without changing the
+learning algorithm.
+
+\paragraph{A polynomial lower bound in every affine direction.}
+Let $p$ be the vector of all $d+1$ affine coefficients
+of $P$ in the original input coordinates,
+$P(x)=p^\top\bar x$ with $\bar x=(1,x)$.
+Write $\Sigma$ for its covariance conditional on $w,c$.
+On $\|w\|\le2$, $|c|\le1$ we have $\Sigma\succeq d^{-C} I$
+for a fixed $C$ and all sufficiently large $d$.
+
+Indeed for any affine form $L$ with $\|L\|_2=1$,
+$\E Y^2 L^2$ is bounded below uniformly. For signed
+labels it equals one. For labels zero and one,
+decompose $L=a'+(u')^\top z+(b')^\top X$ as
+in~\eqref{eq:p}. Conditional on $z$ the last term has
+mean zero. Its conditional variance is the sum of squared
+norms of its coefficients in each block multiplied by
+$(n-z_j^2)/(n-1)$, plus the squared norm on unused
+bits, by sampling without replacement. Restrict to a
+fixed bounded open box inside any orthant where $Y=1$.
+Its probability stays bounded below, all variance
+multipliers are at least $1/2$, and the unnormalized
+second moment matrix of $(1,z)$ on that box converges to
+a positive definite Gaussian counterpart by the central
+limit theorem. This proves the claim since
+$|a'|^2+\|u'\|^2+\|b'\|^2=1$.
+
+The bound persists with one factor of
+$\phi'(c+w^\top X)$ in the expectation, by restricting
+to $|w^\top X|\le C_1$ with sufficiently large fixed
+$C_1$. The discarded tail of $Y^2 L^2$ is uniformly
+small by the fourth moment of $L$ and $\|w\|\le2$,
+and the mask has a positive lower bound on this range.
+Take a polynomial $p_*(z)$ of fixed degree approximating
+$Y$ to sufficiently small fixed RMS tolerance, using
+Hermite density for a limiting Gaussian and convergence
+of the moments of $z$. It follows by Cauchy--Schwarz
+against $L^2$ that
+\[
+       \E_X Y L\phi'(c+w^\top X)\,p_*(z)L\ge c_1>0 .
+\]
+The test $p_*(z)L$ has bounded second norm by H\"older
+and fixed degree. Applying~\eqref{eq:lower} at this
+degree and including the scaling of $P$ proves the
+covariance bound.
+
+\paragraph{Suppressing the block slopes.}
+Restrict $w,c$ to an event $\A$ of probability bounded
+below where $\|w\|\le2$, $|c|\le1$,
+$\E_D\|b\|^2\le C_2$ and Lemma~\ref{lem:smooth} holds.
+Such an event exists by Lemma~\ref{lem:active} and
+Gaussian concentration. Conditional on these parameters
+change the Gaussian law of $p$ by the density ratio
+\[
+    R(p)=\frac{\exp(-d\|Jp\|^2/2)}
+                     {\E_D\exp(-d\|Jp\|^2/2)},\qquad
+                     Jp=(a,u).
+\]
+The reciprocal denominator is
+$\det(I+d J\Sigma J^\top)^{1/2}$, polynomially bounded
+since $r$ is fixed and $\|\Sigma\|_{\op}$ is at most
+a fixed power of $d$ by~\eqref{eq:affine} and bounded
+point variance of $D$. The new covariance is
+\[
+        \widetilde\Sigma=(\Sigma^{-1}+d J^\top J)^{-1},
+             \qquad J\widetilde\Sigma J^\top\preceq I/d .
+\]
+The latter bound follows by applying the same tilt
+directly to $Jp$. We have
+$d^{-C'}I\preceq\widetilde\Sigma\preceq\Sigma$.
+The independent Gaussian $\xi$ of Lemma~\ref{lem:smooth}
+retains its law and independence, as the tilt depends
+only on $(a,u)$.
+
+Write $s(x)=(\bar x^\top\widetilde\Sigma\bar x)^{1/2}$.
+For each unit vector $v$ the test
+\[
+   \sqrt{\pi/2}\,\ind_\A R(p)\,v^\top\widetilde\Sigma^{-1}p
+\]
+has second norm at most a polynomial in $d$ under the
+original law. Pairing it with $\sigma(x)$ gives, by
+Gaussian regression under the changed law,
+\[
+           (v^\top\bar x)\lambda(x),\qquad
+           \lambda(x)=\E_{w,c}\frac{\ind_\A}{s(x)} .
+\]
+Thus these functions have polynomial $\Hh_\Lambda$ norm.
+
+\paragraph{Symmetrizing the normalization.}
+We show that after averaging within counts,
+$\lambda$ differs in every fixed $L^q(X)$ by $o(1)$
+from a constant bounded above and below by positive
+constants. Take independent counts $j,j'$ from the
+input law. Draw $x$ at $j$ and couple $x'$ at $j'$ by
+flipping only the required number of uniformly chosen
+eligible bits, leaving unused positions unchanged.
+Both marginals are uniform unconditionally.
+On $\A$, $s(x)^{-1}$ and $s(x')^{-1}$ are polynomially
+bounded. Both are bounded by a fixed constant except
+on a negligible event, since $s(x)^2\ge x^\top Q x$,
+$\tr Q\ge c_2 m(c)^3$ and $|c|\le1$.
+Use Hanson--Wright as in Section~\ref{sec:negative}.
+
+For each fixed $w,c$ on $\A$, denoting expectation
+under the tilted Gaussian by $\widetilde\E$, we have
+\[
+  \E_{x,x'}(s(x)-s(x'))^2
+     \le \E_{x,x'}\widetilde\E\big(P(x)-P(x')\big)^2
+     \le C d^{-1/2}.
+\]
+Indeed the intercept cancels, the block slopes cost
+$O(1/d)$ by the tilted covariance and bounded second
+moments of the sums, and the remaining term uses
+the coupling in Lemma~\ref{lem:clt}. The expected number
+of flipped bits per block is $O(\sqrt n)$ and
+$\widetilde\E\|b\|^2\le C_2$. Consequently the inverse
+norms differ by $o(1)$ in each fixed moment, using
+boundedness off the negligible event. Averaging gives
+the same conclusion for $\lambda$. Conditional on
+$j,j'$ both coupled marginals are uniform at their
+respective counts. Jensen's inequality and independence
+of the counts therefore give
+\[
+       \left\|\E[\lambda(X)\mid z]-\E\lambda(X)\right\|_q=o(1).
+\]
+The mean is bounded above by the inverse norm estimate
+and below by Jensen, since
+$\E_X s(X)^2=\tr\widetilde\Sigma\le C_2+(r+1)/d$
+on $\A$ and $\Pp(\A)$ stays positive.
+
+Use a normalized block indicator for $v$, with zero
+intercept. Symmetrizing $(v^\top\bar x)\lambda(x)$
+preserves the polynomial norm bound. Dividing by
+$\E\lambda(X)$ now approximates the corresponding
+$z_i$ in every fixed $L^q$ by H\"older. Products of
+any fixed number of these approximants have polynomial
+$\Hh_\Gamma$ norm by the positive coefficients of
+$\Phi$ and the tensor feature construction in
+Section~\ref{sec:positive}. H\"older gives vanishing
+RMS error on each monomial. Approximate $Y$ by a fixed
+polynomial in $z$ to RMS error below $\sqrt\eta/3$
+as above, and then use these monomials. Choose $\tau$
+larger than the exponent of the resulting squared
+kernel norm. The contraction argument following
+\eqref{eq:trajectory} gives test MSE below $\eta$ with
+probability tending to one.
+\end{proof}

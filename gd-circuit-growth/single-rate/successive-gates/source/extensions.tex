@@ -1,0 +1,182 @@
+\section{Arbitrary signed labels with an output bias}
+\label{sec:shift}
+
+For a coding-independent test, split at every step using
+both kinds of scores, those from $v_C$ and those from
+$\E[\1_C\bar X]$. This includes the label correlations and
+also the bit means in the groups themselves. Let $V_{\rm both}$
+denote the final residual variance. Adding a constant to every
+label or multiplying the labels by a nonzero constant leaves
+all these partitions unchanged. Under \eqref{eq:admissible}
+the original terminal partition already agrees with this one.
+Indeed its group means belong to $S$ by Lemma~\ref{lem:geometry},
+so it is stable for both kinds of scores. At every step the
+two-score iteration therefore refines the original iteration
+and is itself refined by the original terminal partition, by
+additivity over groups.
+
+\begin{theorem}\label{thm:shift}
+Use any fixed finite alphabet of labels in $[-1,1]$, without
+\eqref{eq:admissible}. Add to \eqref{eq:net} a trainable
+output bias $b/(R\sqrt m)$, initialized by
+$b\sim N(0,mR^2)$ independently of everything else.
+Train $b$ at the same rate $mR$. Both bounds of
+Theorem~\ref{thm:groups} hold with $V_{\rm both}$.
+\end{theorem}
+
+\begin{proof}
+Condition on the initial output shift $a_* = b_0/(R\sqrt m)$.
+One may train the centered network with zero initial bias
+on $Y-a_*$. Almost every fixed shift ensures
+\eqref{eq:admissible} for this alphabet. Indeed the initial
+score at each input changes by $-a_*$ and each conditional
+label mean changes by $-a_*$. Only finitely many numbers can
+be forbidden, since all relevant groups depend on at most
+$k$ bits. For the shifted labels the two-score partition
+agrees with the original terminal partition by the argument
+above, and the variance is unchanged by the shift.
+
+The centered bias adds exactly one to $K$ since its increment
+in output units is $\Emp r_t/R$. It has no state derivative.
+All norm arguments work in the augmented kernel space,
+and adding one does not affect covariance or fresh gradients.
+The proofs for each fixed shift need only a constant bound on
+the labels. The required polynomial exponents can be taken
+independent of each fixed shift since only multiplicative
+constants change. For the negative result one may choose
+widths giving initial errors and the right-hand parenthesis
+in \eqref{eq:large} smaller than $\exp(-d^{2} (1+D)^2)$
+with probability tending to one. This dominates all the
+fixed-shift comparison factors. Integrating the conditional
+failure probabilities gives the result.
+\end{proof}
+
+The normalization of this bias matters. It starts with unit
+variance in output units and changes at effective rate $1/R$.
+Adding an unscaled parameter directly to the output at physical
+rate $mR$ would have a very different effect.
+
+\section{Tanh in both hidden layers}\label{sec:tanh}
+
+A strictly increasing activation cannot lock a row exactly.
+We give an initialization under which a small subset of the rows
+obtains a logarithmic margin. These rows are essentially stationary
+throughout the fit. The initialization treats some columns
+differently, without designating any special input bits.
+
+\begin{theorem}\label{thm:tanh}
+In either Theorem~\ref{thm:groups} or Theorem~\ref{thm:shift},
+use $\psi=\phi=\tanh$ and $s=M^{-1/2}$. Put $\lambda=\log d$.
+Initialize the entries of the first $\lfloor m/\lambda^3\rfloor$
+columns of $U$ with variance $\lambda^2$, independently.
+All other initializations and the learning rule are unchanged.
+Then the conclusions of the corresponding theorem hold.
+\end{theorem}
+
+\begin{proof}
+As in Theorem~\ref{thm:shift}, work conditionally with fixed
+labels satisfying \eqref{eq:admissible}. Let $\lambda_i=\lambda$
+on the indicated columns and one elsewhere. Write
+$\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_m,1)$,
+$y_h=\Lambda z_h$, so $|y_h|^2\le2+1/\lambda$. The argument
+of Section~\ref{sec:upper} applies with the following changes.
+The kernel becomes
+\[
+ K(h,h')=\E\phi(u^\top y_h)\phi(u^\top y_{h'})
+       +(z_h^\top z_{h'})\E\phi'(u^\top y_h)\phi'(u^\top y_{h'}),
+\]
+plus one in the bias variant, where $u$ is standard Gaussian.
+The second prefactor uses the actual trainable coordinates.
+Use $q_i(h)/\lambda_i$ for the initial Gaussian field queries,
+with covariance \eqref{eq:cov} evaluated at $y_h,y_{h'}$.
+The uniform estimates use the same balls for these normalized
+queries. Differentiating in the original arguments costs at most
+a power of $\lambda$ per derivative. These logarithms are
+absorbed by the slack in the grid, Taylor and concentration
+estimates. Thus the bounded derivative estimates in the original
+arguments may now grow by fixed powers of $\log d$. The kernel
+values themselves remain bounded. The all-time polynomial
+bounds and the uniform generalization argument apply unchanged,
+as does the comparison \eqref{eq:large} for the lower bound.
+
+\paragraph{Separation.}
+For a fixed number of early steps the reference trajectory uses
+the new $K$. States separated in ordinary row RMS stay separated
+in the $y$ coordinates, so Lemma~\ref{lem:fresh} gives the
+same constant spectral bounds. The conditioning argument with
+the outer products of the $y$ vectors bounds each conditional
+mean coordinate of the normalized query by
+\[
+ C_k\left(1+\max_{j\ \mathrm{old}}
+      \left\{|q_i(h_j)|/\lambda_i+\lambda_i |h_{j,i}|\right\}\right).
+\]
+Indeed each outer product contribution to the equation for the
+inverse in that proof is bounded on row $i$ by a constant
+times $\lambda_i\max_j|h_{j,i}|$. In the final multiplication
+the current states can also occur in this bound, so include
+them in the maximum for the $h$ term.
+Likewise the kernel contribution to $q^*_{t,i}/\lambda_i$
+is bounded by $C_k\lambda_i\max_j|h_{j,i}|$, including the
+current states, by differentiating the kernel and Gaussian
+integration by parts. Use only ordinary columns in the
+separation induction of Lemma~\ref{lem:groups}. Their old
+preactivations can be kept close to zero and their new
+activations can be made close to either sign since tanh
+is strictly increasing and has limits $\pm1$. Thus all
+separation constants are independent of $d$. The maximum
+reference gradient now grows at most polylogarithmically
+by the preceding bounds and Gaussian tails.
+
+\paragraph{Rows with a large margin.}
+Separately retain special columns starting with bias of
+magnitude at most $\lambda^{-3}$ and with every new
+$q^*_{t,i}/\lambda_i$ of magnitude at most $\lambda^{-5}$
+at the queried states for $t<l$. Their preactivations stay
+$O_k(\lambda^{-3})$ uniformly by \eqref{eq:combo}. Thus the
+conditional means of their normalized queries and the kernel
+shifts remain bounded on these rows. A fraction at least
+$(\log d)^{-C_k}$ of all rows survives with high probability.
+Initially this follows by Gaussian density and independence.
+At each round the conditional probability per retained row
+is at least a reciprocal power of $\lambda$ by bounded means
+and fixed spectral bounds. Use the Poincar\'e count argument
+of Lemma~\ref{lem:groups}, now with bumps of Lipschitz constant
+$O(\lambda^5)$ and total variance $O_k(m\lambda^{10})$,
+negligible relative to the squared mean.
+
+At time $l$ request fixed boxes for $q^*_{l,i}/\lambda_i$ on
+these rows whose coefficient lists produce each of the spanning
+strict sign patterns with absolute preactivation at least
+$2J_0\log d$, with arbitrarily large fixed $J_0$.
+This uses \eqref{eq:combo}, the retained preactivations tending
+to zero, and $\tanh'(0)=1$. The same count bound applies.
+The fixed-step comparison in Section~\ref{sec:transfer}
+gives $E_{l+1}\le d^{-4+o(1)}$, with the additional
+polylogarithmic Lipschitz factors harmless. Thus the actual
+rows, except for a fraction $O(d^{-6})$, have the desired
+signs with margin at least $J_0\log d$ on the entire cube.
+While half this margin remains, the derivative is at most
+$4d^{-J_0}$. Choose $J_0$ larger than the polynomial exponent
+bounding the total possible motion through $T$ with the mask
+removed in \eqref{eq:lower}. The accumulated motion is then
+$o(1)$ by induction. This leaves at least a reciprocal
+polylogarithmic fraction for every pattern.
+
+\paragraph{Comparator.}
+Use the same averages over persistent rows. To represent them
+in the coordinates $y_h$, divide each linear coefficient by
+$\lambda_i$. The Euclidean norm of the resulting weight in
+the normalized coordinates is at most polylogarithmic.
+The same truncated bias integral as before works with
+variance at most $1+1/\lambda$. Its multiplicative error
+tends uniformly to zero, and the particular linear combination
+is uniformly bounded since its absolute weights on the
+unnormalized rows have bounded sum. The comparator norm
+is $d^{o(1)}$, so the regret bound is unchanged. This proves
+both versions.
+\end{proof}
+
+The exceptional columns contribute only $O(1/\log d)$ to
+the initial preactivation variance. The argument still uses
+them for the fit. We do not know whether unit variance in every column of $U$ suffices with a strictly increasing activation
+and the same training window.

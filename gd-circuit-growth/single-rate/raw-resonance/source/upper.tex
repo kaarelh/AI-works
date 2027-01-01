@@ -1,0 +1,217 @@
+\section{Recovering periodic information}
+
+Let a count pair $j$ record the numbers of positive
+bits in the two blocks. Write $z_j,w_j,\theta_j$
+for its associated values, and $\E_j$ for
+conditional expectation at that pair. Let
+$i=Z_1/2+Z_2/2$ be the total excess positive
+count, so $z_j=2i/\sqrt d$ and
+$\theta_j=2i+c_d w_j$. For fixed $i$ and bounded
+$z_j$, the available $w_j$ in any fixed compact
+interval form a lattice with spacing $4/\sqrt d$
+for all large $d$.
+
+Restrict $Z$ to an event $E$ where the singular
+values of $[A\ l]$ lie between fixed positive
+constants, $\|B_0\|_{\HS}$ is bounded by a fixed
+constant, and the maximum column norm of $B_0$
+is at most $d^{-1/4}$. Here $B_0$ is the centered
+map at the end of Section~3. The score bounds and
+a union bound at high moments give such an event
+of probability bounded below uniformly, with fixed
+constants chosen sufficiently generous. These
+conditions are invariant under permutations
+within the blocks, since the label has that
+symmetry and the Gaussian covariance of $D$ is
+invariant under the same permutations.
+
+Take the odd powers $m\in[d^2,2d^2]$ with probabilities
+proportional to their coefficients in
+$(2/\pi)\arcsin t$, independently of the restricted
+mask. Let $K_*(x,y)$ be the average of
+$\ip{\bar f_x}{\bar f_y}^{m}$ over these choices
+and the restricted mask. In positive semidefinite
+order
+\begin{equation}\label{eq:dom}
+                          \Gamma\succeq (c/d)K_*
+\end{equation}
+for a fixed $c>0$. Indeed every power is positive
+semidefinite, the arcsine coefficients at odd $m$
+are of order $m^{-3/2}$ by the binomial expansion
+of its derivative, and $\Phi$ has positive linear
+coefficient and nonnegative coefficients throughout.
+Use the angle formula in~\eqref{eq:kernel}.
+
+By invariance, $\E_{y\mid j'}K_*(x,y)$ depends only
+on the counts $j$ of $x$. Call this function
+$K_d(j,j')$. We need its local limit and decay.
+
+\begin{lemma}\label{lem:conv}
+There exist probability mixtures $G_d(t)$ of functions
+$c_1\exp(-c_2t^2)$, with both parameters in a fixed
+compact subinterval of $(0,\infty)$, such that
+\[
+      K_d(j,j')=G_d(\theta_j-\theta_{j'})+o(1)
+\]
+uniformly on compact ranges of $z,w$ in both
+arguments and bounded $|i-i'|$. Moreover for
+$j'$ in compact ranges and all $x$ at counts $j$,
+\begin{equation}\label{eq:tail}
+       |K_d(j,j')|\le C_p H_p(x)
+                      (1+|\theta_j-\theta_{j'}|)^{-p}
+\end{equation}
+for any fixed $p>0$. The second norm of $H_p$ is
+bounded under uniform inputs and under compact
+counts.
+\end{lemma}
+\begin{proof}
+Average $x,y$ independently at the prescribed
+counts. At bounded differences, expansion of unit
+normalization at $dt_0 A$ gives
+\begin{equation}\label{eq:dist}
+ \sqrt m(\bar f_x-\bar f_y)
+    =\lambda Q\big(l(\theta_j-\theta_{j'})+B_0(x-y)\big)
+                                      +o(1)
+\end{equation}
+in probability, with $Q$ the orthogonal projection
+perpendicular to $A$ and
+$\lambda=(\sqrt m/d)dt_1/(t_0\|A\|)$ bounded above
+and below on $E$. Indeed by~\eqref{eq:exp} the
+arguments lie within $O_q(\sqrt d)$ of the expansion
+point and have difference $O_q(1)$. Integrate the
+first derivative of normalization along the joining
+segment. Its change from the base derivative costs
+$O_q(d^{-3/2})$ there outside negligible events,
+by the second derivative bound $O(d^{-2})$.
+Use the vanishing remainder and the centering
+estimate for $B_0$. Thus the power of the inner
+product equals the exponential of minus half the
+squared norm on the right of~\eqref{eq:dist}
+up to $o(1)$ in expectation, since
+$\ip{\bar f_x}{\bar f_y}=1-\|\bar f_x-\bar f_y\|^2/2$
+and the scaled differences are tight.
+
+At fixed $Z,m$ replace the prescribed-count inputs
+on the right by independent fair signs, keeping
+$\theta_j,\theta_{j'}$ fixed. The coupling of
+Section~2 has mean squared cost $O(d^{-1/2})$
+in each $B_0 x$ by centering on both blocks and
+bounded Hilbert--Schmidt norm. The exponential of
+minus half a squared norm has bounded derivative.
+Replace these signs in turn by independent standard
+normals. Taylor expansion to second order in each
+coordinate cancels by matching moments, and the
+third derivative of the exponential is bounded
+independently of dimension. Thus the total error
+is at most $C$ times the sum of cubed column norms
+of $B_0$, which is $o(1)$ on $E$. The resulting
+additive Gaussian has covariance
+$V=2\lambda^2 Q B_0 B_0^* Q$ of bounded trace.
+Integrating gives a Gaussian in the displacement
+with parameters
+\[
+ c_1=\det(I+V)^{-1/2},\qquad
+ c_2=\tfrac12\lambda^2\ip{Ql}{(I+V)^{-1}Ql}.
+\]
+These have the required bounds since $\|Ql\|$
+is bounded below. Averaging over the mask and
+powers proves the first claim.
+
+For decay at all counts compare $f_x$ with
+$g_x=dt_0 A+dt_1 l\theta_j$. The norm of $g_x$
+is comparable to $d$ since $|\theta_j|\le C d$.
+The sine of the angle of two such vectors is at
+least $c|\theta_j-\theta_{j'}|/d$, by the area
+formula and the bounds on $[A\ l]$.
+Put $H(x)=1+\|f_x-g_x\|$. This has bounded moments
+over masks and inputs both unconditionally and on
+compact counts. When the displacement exceeds a
+large constant times $H(x)+H(y)$, the sine retains
+at least half its lower bound since changes of
+unit vectors are bounded by twice the perturbation
+divided by the original norm. Thus the absolute
+power is at most $\exp(-c'|\theta_j-\theta_{j'}|^2)$.
+Otherwise bound it by one. Combining gives
+an upper bound
+$C_p H(x)^p H(y)^p (1+|\theta_j-\theta_{j'}|)^{-p}$.
+Average by Cauchy--Schwarz, taking
+$H_p(x)=(\E_{Z\mid E} H(x)^{2p})^{1/2}$.
+\end{proof}
+
+\subsection{Extracting one Fourier mode}
+
+Fix any continuous compactly supported function
+$g$ of $z$ and any integer $k$. We claim that
+$g(z)e^{\mathrm i k w}$ can be approximated to
+vanishing RMS by functions of squared kernel
+norm $O(d^{3/2})$. Complex notation combines
+two real constructions. Average $K_*$ against
+count weights to obtain
+\[
+ U_d(x)=\frac4{\sqrt d}
+    \sum_{j':\,0\le w_{j'}<2\pi}
+           g(z_{j'})e^{\mathrm i k w_{j'}} K_d(j(x),j').
+\]
+On compact normalized counts this equals, up
+to uniform $o(1)$,
+\begin{equation}\label{eq:sum}
+       g(z)\sum_{l\in\ZZ}\int_0^{2\pi}
+            e^{\mathrm i k v}
+                 G_d\big(2l+(w-v)/\pi\big)\,\dd v .
+\end{equation}
+Indeed for bounded $l=i-i'$ use the local limit
+and $c_d\to1/\pi$, then use the Riemann sum at
+spacing $4/\sqrt d$. The mixture derivatives are
+uniformly bounded, and $g$ is uniformly continuous.
+The tails for larger $l$ are uniformly summable
+by~\eqref{eq:tail} averaged over $x$ at fixed counts
+and by Gaussian decay for the integral.
+
+This approximation also holds in RMS under fair
+inputs. In fact summing~\eqref{eq:tail} directly for
+fixed $x$ gives $|U_d(x)|\le C H_p(x)$ for $p>1$.
+For each $i'$ the total weight in absolute value
+is bounded, $c_d w_{j'}$ stays bounded, and
+$\sum_{i'}(1+|\theta_j-2i'|)^{-p}$ is uniformly
+bounded for all $\theta_j$. The factors $H_p$ have
+bounded fourth moments under uniform inputs by
+the proof of the lemma. Thus the contribution from
+outside large compact sets is uniformly small
+by Cauchy--Schwarz and tightness. The same holds
+for~\eqref{eq:sum} by boundedness.
+
+Unfolding the integral over translates by $2\pi l$
+gives~\eqref{eq:sum} exactly equal to
+\[
+         g(z)e^{\mathrm i k w}\cdot
+         \pi\int_{\R}e^{-\mathrm i k\pi t}G_d(t)\,\dd t.
+\]
+For fixed $k$ the last multiplier is positive and
+bounded below uniformly by the Gaussian Fourier
+transform and parameter bounds. Divide by it.
+
+To bound the norm, each term $K_d(j(x),j')$ is the
+average of the kernel sections $K_*(x,y)$ at counts
+$j'$. The inner product of two such averages in
+$\Hh_{K_*}$ is the corresponding $K_d$ value.
+In the double sum of their weighted inner products,
+the total absolute weight per $i$ is bounded, there
+are $O(\sqrt d)$ active $i$, and at compact counts
+the averaged absolute bound in~\eqref{eq:tail}
+is at most $C_p(1+|i-i'|)^{-p}$. Thus the squared
+norm in $\Hh_{K_*}$ is $O(\sqrt d)$. By
+\eqref{eq:dom} the squared norm in $\Hh_\Gamma$
+is $O(d^{3/2})$, as claimed.
+
+Finally $\sgn(G+\psi(W))$ can be approximated to
+every fixed positive RMS tolerance by finite sums
+of these modes at the limiting inputs. Indeed use
+a continuous approximation to the sign, truncate
+in $G$ by a continuous cutoff, and use uniform
+trigonometric approximation on the circle in $W$
+with continuous coefficients in $G$, for example
+by Fej\'er means. The sign boundary has Gaussian
+measure zero, so the same approximation error
+transfers by weak convergence and~\eqref{eq:profile}.
+The spectral consequence of~\eqref{eq:path} proves
+success at every $\tau>3/2$.

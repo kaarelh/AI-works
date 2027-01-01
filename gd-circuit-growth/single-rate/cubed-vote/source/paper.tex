@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Cubed votes and the failure of weighted majority learning},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\I}{\mathcal I}
+\newcommand{\Dcal}{\mathcal D}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\Ecal}{\mathcal E}
+\newcommand{\Vcal}{\mathcal V}
+\newcommand{\Ncal}{\mathcal N}
+\newcommand{\Frob}{\mathrm F}
+\title{Cubed votes and the failure of\\ weighted majority learning}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fully connected tanh network can learn majority of many hidden
+three-bit parities by two large feature updates followed by
+readout fitting. What if some votes count twice? We prove that
+when half the weights are one and half are two, the best test
+mean squared error in a polynomial training window tends to
+$0.30248\ldots$ under the same training rule. More generally,
+the network compresses the parities into a vote weighted by the
+cubes of their label correlations. For regular weighted majorities,
+the limiting obstruction to learning is the angle between the
+teacher's weights and their coordinatewise cubes. We give a
+sharp formula for test error and characterize strong learning
+for a larger class of Boolean rules of the parities. The result
+uses independent Gaussian fan-in initialization, a single learning
+rate for squared loss, and polynomial widths with a large separation
+between hidden layers.
+\end{abstract}
+
+\section{When does a weighted majority generalize?}
+
+Let $X$ be uniform on $\{-1,1\}^d$. Partition some or all of
+the coordinates into $r$ disjoint triples, with $r\to\infty$
+and $3r\le d$. For a set $g$ write $x_g=\prod_{i\in g}x_i$.
+Our first label is
+\begin{equation}\label{eq:majority}
+ f_\theta(x)=\sgn\left(\sum_g \theta_g x_g\right),\qquad
+ \sum_g\theta_g^2=r,\qquad \max_g|\theta_g|\le C_0
+\end{equation}
+for a fixed $C_0$. Here and below the sums over $g$ run over
+the triples. Use the value one for a zero argument. The learner
+is given only the raw input and final label. The bound on the
+normalized weights means each vote contributes at most a constant
+times $1/r$ of the variance.
+
+\paragraph{Training rule.}
+Use two hidden layers of widths $m,M$ with $\phi=\tanh$ and
+\[
+ F(x)=M^{-1}a_{\rm out}^{\top}\phi(V\phi(Wx)).
+\]
+Initialize all entries independently from
+\[
+ W_{ij}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/m),\qquad
+ a_{{\rm out},j}\sim N(0,1).
+\]
+Draw $n$ independent labeled examples once. Train all entries
+simultaneously by gradient descent on the empirical mean of
+$(f-F)^2/2$ with the single step size $M\eta$, where
+\begin{equation}\label{eq:sizes}
+ n\ge d^{14},\qquad m\ge n^{100000},\qquad M\ge m^{10},
+ \qquad \eta=m^{-7/8}.
+\end{equation}
+The sizes are polynomially bounded in $d$ with arbitrary fixed
+exponents. The powers in these sufficient conditions are large.
+The first two updates produce substantial changes to successive
+hidden layers. For the predictor $F_t$ after $t$ updates, we
+study test loss on a fresh input given the run, using
+\[
+ T_{\max}=2+\lfloor\eta^{-1}r^{1/100}\rfloor,\qquad
+ \mathcal R_t=\E_X\big(f(X)-F_t(X)\big)^2.
+\]
+
+\begin{theorem}[Sharp error for weighted majority]\label{thm:main}
+For \eqref{eq:majority} and \eqref{eq:sizes}, put
+\[
+ c_\theta=\frac{\sum_g\theta_g^4}
+                {\sqrt{r\sum_g\theta_g^6}}.
+\]
+Then over the sample and initialization,
+\begin{equation}\label{eq:risk}
+ \min_{0\le t\le T_{\max}}\mathcal R_t
+       =1-\frac{2}{\pi}\arcsin(c_\theta^2)+o_{\Pp}(1).
+\end{equation}
+For any $T_r\to\infty$ with $T_r\le\eta(T_{\max}-2)$,
+the same formula holds uniformly for every $t$ with
+$T_r\le(t-2)\eta$ and $t\le T_{\max}$.
+In particular, vanishing test MSE is possible in this window
+if and only if $c_\theta\to1$.
+\end{theorem}
+
+The number $c_\theta$ is the cosine of the angle between
+$(\theta_g)$ and $(\theta_g^3)$. Equivalently, under probabilities
+$\theta_g^2/r$ on gates, $1-c_\theta^2$ equals the variance of
+$\theta_g^2$ divided by its second moment. Votes can be omitted
+entirely or have either orientation. Among votes carrying appreciable
+total variance, the network requires their absolute sizes to
+concentrate for strong learning of a weighted majority.
+
+\paragraph{Examples.}
+Equal nonzero absolute weights give $c_\theta=1$. For half
+the votes of size one and half of size two, before normalization,
+$c_\theta^2=289/325$, giving test MSE $0.30248\ldots$.
+The network effectively counts the second group eight times
+as heavily as the first. The error can be made arbitrarily close
+to one. For a large fixed $D$, take a fraction tending to $D^{-4}$
+of the votes with weight $D$ and give the others weight one.
+After normalizing, $c_\theta^2$ tends to
+\[
+ \frac{(2-D^{-4})^2}{(1-D^{-4}+D^{-2})(1-D^{-4}+D^2)}.
+\]
+This is $O(D^{-2})$. These examples still have a teacher consisting
+of disjoint parity gates followed by one threshold.
+
+\paragraph{Why the cube?}
+In the first update, a gate's label correlation multiplies
+each of its three coordinates. A term that transmits the
+parity through the new sign kernel must involve all three bits.
+The leading such term carries a product of three correlations.
+The second update also has fluctuations comparable to its
+signal. We will compute them and see that the readout can
+adjust the shape of its function of the cubed vote, while the
+relative gate weights are already fixed.
+
+\section{A criterion for general rules of the triples}
+
+Take any Boolean $f$ of the same $r$ parities. Write
+\begin{equation}\label{eq:weights}
+ p_g=\E f(X)X_g,\qquad
+ \mu=\left(\sum_g p_g^2\right)^{1/2}\ge c_0>0,\qquad
+ t_g=\sqrt r\,p_g/\mu,\qquad \max_g |t_g|\le C_1.
+\end{equation}
+Here and below $c_0,C_1$ are fixed. We have $\mu\le1$ by
+orthogonality. Some $p_g$ may vanish. We can orient one input
+in each negative gate so $t_g\ge0$, by symmetry of the Gaussian
+initialization and equivariance of gradient descent.
+Define
+\[
+ T_j=r^{-1}\sum_g t_g^j,\qquad
+ U_*(x)=r^{-1/2}\sum_g t_g^3 x_g,\qquad
+ U(x)=U_*(x)/\sqrt{T_6},\qquad
+ \vartheta=\frac{T_{10}}{T_4^2 T_6}.
+\]
+Thus $T_2=1$ and $U$ has variance one. All even moments of
+fixed positive order, and $\vartheta$, are bounded above and
+bounded away from zero.
+
+\begin{theorem}[Structural test]\label{thm:degree}
+Under \eqref{eq:sizes} and \eqref{eq:weights}, the following
+are equivalent.
+\begin{enumerate}
+ \item At some deterministic times $t\le 2+\eta^{-1}r^{o(1)}$,
+       $\mathcal R_t$ tends to zero in probability.
+ \item There are odd real polynomials $P_r$ of degree $o(\log r)$
+       with $\E|f(X)-P_r(U(X))|^2\to0$.
+\end{enumerate}
+The same equivalence holds when selecting the best iterate
+through such a deadline.
+\end{theorem}
+
+The degree condition matters for a weighted sum. Distinct
+parity patterns may have distinct weighted sums even when the
+weights differ only slightly. The ability to distinguish nearby
+values by a fitted readout is limited by training time.
+
+\paragraph{A formula throughout the window.}
+For a standard normal $N$ put
+$m_0=\E\phi'(N)>0$ and $q=\E\phi'''(N)<0$.
+For standard normals with correlation $s$, let $C(s)$ be the
+expectation of the product of their $\phi$ values.
+Let $B(s)$ be the expectation of the product of the $\phi'$
+values of two centered Gaussians with variance $C(1)$ and
+covariance $C(s)$. Write $B_j$ for the coefficient of $s^j$
+at zero. Set
+\[
+ \lambda=q\sqrt{B_0}\,N,\quad \beta=m_0\sqrt{2B_2},\quad
+ b=\frac2{3\pi},\quad
+ a=\frac2{27\pi}\E\frac{\lambda^6}{(\lambda^2+\beta^2)^3}.
+\]
+Both $B_0,B_2$ are positive by the Hermite expansion of the
+Gaussian moments \cite[Section 2]{triples}. Indeed $C$ has
+positive linear coefficient $m_0^2$, and $\phi'$ at variance
+$C(1)$ has nonzero quadratic Hermite coefficient by strict
+decrease in absolute input. For standard normal $Z$ put
+\begin{align}
+ H_z(u)&=\erf\!\left(\frac{m_0 a u}{|q|b^2
+                 \sqrt{6(\vartheta+(a/b)z^2)}}\right),&
+ \erf(v)&=\frac2{\sqrt\pi}\int_0^v e^{-s^2}\,\dd s,\notag\\
+ L(u,v)&=\E_Z H_Z(u)H_Z(v),&
+ h_0(u)&=\sqrt{2/\pi}\,\E_Z H_Z(u).\label{eq:kernel}
+\end{align}
+Define $h_\tau$ by the linear system on the finite support of $U$
+\begin{equation}\label{eq:flow}
+ \partial_\tau h_\tau(u)=
+        \E_X L(u,U(X))\big(f(X)-h_\tau(U(X))\big).
+\end{equation}
+Extend $h_\tau$ to all real arguments by integrating this same
+right side with initial value $h_0(u)$.
+
+\begin{proposition}[Training curve]\label{prop:curve}
+Under \eqref{eq:sizes} and \eqref{eq:weights}, with probability
+tending to one, in test root mean square,
+\[
+ \|F_0\|_2+\|F_1\|_2+
+   \sup_{2\le t\le T_{\max}}
+          \|F_t-h_{(t-2)\eta}(U)\|_2\le r^{-1/40}.
+\]
+\end{proposition}
+
+Sections~\ref{sec:population} and \ref{sec:second} prove this
+proposition by extending the equal-correlation argument
+of \cite{triples}. They specify the changes needed in that proof,
+including how to handle arbitrarily small individual correlations.
+Sections~\ref{sec:degree} and \ref{sec:majority} analyze the
+resulting scalar dynamics. The finite network approximation
+is the all-label theorem of \cite{two}.
+
+\input{population}
+\input{second}
+\input{degree}
+\input{majority}
+\begin{thebibliography}{9}
+\bibitem{triples} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a dense tanh network learns from hidden triples}.
+Companion paper.
+\bibitem{two} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two kernels learned by gradient descent at one learning rate}.
+Companion paper, Theorem 1.
+\bibitem{bentkus} V. Bentkus.
+A Lyapunov-type bound in $\mathbb R^d$.
+\emph{Theory of Probability and Its Applications} 49(2),
+311--323, 2005.
+\end{thebibliography}
+\end{document}

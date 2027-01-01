@@ -1,0 +1,243 @@
+\section{When the slopes span all the inputs to the gate}
+\label{sec:positive}
+
+We first prove the sufficient condition involving both
+levels, then give the faster conclusion when the first
+span suffices. Put $s_0=\dim S_0$.
+
+\paragraph{Using events of random rows.}
+For any row event of probability $\pi>0$ the conditional
+mean of $\sigma(x)$ belongs to $\Hh_\Lambda$ with norm
+at most $\pi^{-1/2}$. The sign itself is the feature
+map in $L^2$ of the row, and the test is the event
+indicator divided by its probability. Averaging these
+functions over arbitrary permutations within blocks
+and sign flips of unused bits preserves this norm bound,
+by invariance of $\Lambda$. We call this averaging
+symmetrization. By the positive coefficients at degrees
+zero, one and two in $\Phi$, constants, these averages
+and products of two averages belong to $\Hh_\Gamma$.
+For a product the norm bound is at most a fixed constant
+times the product of the two norm bounds, by taking
+independent copies of the feature map. These norm
+bounds follow by testing the direct sum of tensor
+powers of the feature map, scaled by the square roots
+of their coefficients in $\Phi$.
+
+\subsection{A family of smooth functions of the block sums}
+
+Let $\rho(t)=2\Phi_{\rm N}(t)-1$ where $\Phi_{\rm N}$ is
+the standard normal distribution function. The following
+consequence of symmetrization is useful.
+
+\begin{lemma}\label{lem:clt}
+For rows with $0<c_3\le\|b\|\le C_3$ and
+$\max_i|b_i|\le d^{-1/4}$, uniformly on compact sets of
+$z=z(x)$, the symmetrized sign of~\eqref{eq:p} is
+\begin{equation}\label{eq:smoothed}
+                 \rho\left(\frac{a+u^\top z}{\|b\|}\right)+o(1).
+\end{equation}
+The error is uniform in the row subject to these bounds.
+\end{lemma}
+\begin{proof}
+Draw independent uniform signs $X$ and adjust each
+block to the prescribed number of positive signs by
+flipping just the required number of uniformly chosen
+eligible bits. Denote the result by $X'$, whose law is
+uniform at the prescribed counts. For the flip set in
+one block, conditional just on its size and on the
+direction of the flips, the set is uniform in the block
+by permutation invariance. Its expected size is
+$O(\sqrt n)$ on the indicated compact sets. Because
+the entries of $b$ in that block sum to zero, the
+mean square of their sum over a uniform set of
+size $h$ is at most $C h\|b\|^2/n$, by sampling without
+replacement. Thus $\E |b^\top(X'-X)|^2=O(n^{-1/2})$.
+The Berry--Esseen bound for $b^\top X$ gives uniform
+error $O(\max_i |b_i|/\|b\|)$ relative to a normal of
+the same variance. The preceding coupling and the bounded
+normal density give the conclusion, uniformly over the
+threshold and with either sign at a tie.
+\end{proof}
+
+The large part $p_0$ of the row normally has size
+$\sqrt d$. We use rows where it is only of constant
+size. The cost in probability is $d^{-s_0/2}$.
+
+\begin{lemma}\label{lem:access}
+Along a further subsequence of any given subsequence,
+there are constants $0<c_3<C_3$ and for each
+$v\in E$ with $\|v\|<1$ a number
+$q_v\in[c_3,C_3]$ with the following property.
+To each fixed positive RMS tolerance we can approximate
+\begin{equation}\label{eq:ridge}
+                \rho\left(\frac{\ip{v}{(1,z(X))}}{q_v}\right)
+\end{equation}
+by a symmetrized event average of norm
+$O(d^{s_0/4})$ in $\Hh_\Lambda$, along that subsequence.
+The constant in this estimate may depend on $v$ and
+the tolerance. The approximants are bounded by one.
+\end{lemma}
+\begin{proof}
+Restrict $w,c$ to the good set in~\eqref{eq:actives}
+and the event of Lemma~\ref{lem:smooth}, of
+probability bounded below. The conditional density of
+$p_0+p_1$ in the unit ball of $E_n$ is between constant
+multiples of $d^{-s_0/2}$. This follows by undoing the
+rescaling in $V$.
+
+Conditional on this active vector at any point of
+that ball, the second moment of $\|b\|$ is bounded
+above uniformly and bounded below by a positive
+constant. Indeed Gaussian conditioning on $V$ gives
+a linear mean of bounded norm by~\eqref{eq:actives}
+and Cauchy--Schwarz, and a conditional covariance
+of bounded trace. The independent part $\xi$ in
+Lemma~\ref{lem:smooth} survives, giving the lower
+bound. Fourth moments are then bounded by Gaussianity.
+It follows by Paley--Zygmund and Markov that the
+conditional probability of $c_3\le\|b\|\le C_3$
+is bounded below with suitable constants.
+
+Consider the measure of $(p_0+p_1,\|b\|)$ under these
+restrictions, including the unit ball, multiplied by
+$d^{s_0/2}$. We also require
+$\|p_2\|+\max_i |b_i|\le d^{-1/4}$, losing $o(1)$ in
+this rescaled measure by~\eqref{eq:orders} at high
+fixed moments. These finite measures have bounded mass
+on a common compact space. Take a weakly converging
+subsequence. The projection of the limit onto the
+unit ball of $E$ dominates a positive multiple of
+Lebesgue measure there. Indeed this holds before the
+$o(1)$ loss in $E_n$, and integration of continuous
+functions on those balls converges by using converging
+orthonormal bases. Thus above each $v$ in the open ball
+there is some $q_v$ in the support of the joint limit
+in the sense that $(v,q_v)$ lies in that support.
+
+Each fixed open neighborhood of this point has probability
+at least a positive constant times $d^{-s_0/2}$ under
+the original row law with the restrictions for large
+enough $d$. Symmetrize the corresponding event average.
+By Lemma~\ref{lem:clt} and small $\|p_2\|$, taking
+a sufficiently small neighborhood gives the desired
+accuracy on any fixed compact set of sums. The tail
+is controlled by bounded signs and $\E\|z(X)\|^2=r$.
+The norm bound follows from the event probability.
+\end{proof}
+
+\paragraph{A hemisphere at bounded cost.}
+For every fixed unit vector $v\in S_0$, the sign
+$\sgn(v^\top z)$ can be approximated to any fixed
+RMS tolerance with bounded $\Hh_\Lambda$ norm,
+independent of $d$. Indeed the event
+$\|u/\sqrt d-v\|\le\eta$ has probability bounded below
+for each $\eta>0$, by~\eqref{eq:actives} and
+\eqref{eq:orders}. We may restrict $|a|+\|b\|\le C_\eta$
+while retaining a positive lower bound by the moment
+estimates. On this event $P(X)/\sqrt d$ differs from
+$v^\top z(X)$ in RMS by at most $\eta+O(C_\eta/\sqrt d)$.
+The central limit theorem bounds the probability
+of $v^\top z$ in a short interval about zero.
+Thus taking $\eta$ sufficiently small makes the signs
+agree to any fixed tolerance. Use the conditional sign
+average, which is also bounded by one.
+
+\begin{proof}[Proof of sufficiency in Theorem~\ref{thm:main}, part 2]
+Assume $S=\R^r$. Pass to a subsequence as in
+Lemma~\ref{lem:access}. Let $Z$ be a standard normal
+in $\R^r$. In $L^4(Z)$ the closed linear span of
+the functions~\eqref{eq:ridge} evaluated at $Z$
+contains every odd power of $\ip{v}{(1,Z)}$
+with $v\in E$. To see this, use $t v$ for
+$t\downarrow0$. The scalar multipliers $t/q_{tv}$
+tend to zero through positive values. The odd derivatives
+of $\rho$ at zero are all nonzero, by the power series
+of the normal density. Divide by the multiplier to get
+the first power in the limit. Inductively subtract the
+previous Taylor terms in the closed span and divide
+by the appropriate power to obtain each next odd
+power. Bounded derivatives and finite Gaussian moments
+justify the Taylor remainder in $L^4$.
+
+By polarization this recovers all odd-degree monomials
+in the coordinates of $U=\operatorname{proj}_E(1,Z)$.
+Since the slope projection of $E$ is all of $\R^r$,
+each $Z_j$ is affine in $U$. Thus polynomials in $U$
+and constants generate all polynomials in $Z$, which
+are dense in $L^2$ by the Hermite expansion. To recover
+an even-degree monomial $p(U)$, if $s_0=0$ split it
+as a product of two odd-degree monomials, unless it
+is constant. The preceding $L^4$ approximations give
+an $L^2$ approximation to the product by H\"older.
+Both factors have bounded kernel cost at fixed accuracy
+in this case.
+
+If $s_0>0$, fix a unit vector $v_0\in S_0$ and put
+$H(U)=\sgn\ip{(0,v_0)}{U}=\sgn(v_0^\top Z)$.
+The function $p(U)H(U)$ is odd almost surely under
+the law of $U$ averaged with that of $-U$. Odd
+polynomials are dense among odd functions in $L^2$
+of this symmetric measure. Indeed the measure has
+finite exponential moments in all directions. If a
+square-integrable density is orthogonal to all
+polynomials, the signed measure with that density has
+vanishing Fourier transform by the convergent exponential
+series, so is zero. Taking odd parts gives the assertion.
+Approximate $pH$ by an odd polynomial and then by
+a linear combination of ridges~\eqref{eq:ridge}.
+Multiplying by the single cheap hemisphere $H$ recovers
+$p$ since $H^2=1$ almost surely. In particular,
+no product of two rare-event averages is needed.
+
+This gives approximations at each fixed tolerance to
+$G(\sgn Z)$ by finite combinations of the listed terms.
+For any such fixed combination, its squared error at the
+normalized block sums converges to the Gaussian squared
+error by the central limit theorem and zero Gaussian
+probability of boundary ties. Use Lemma~\ref{lem:access}
+and the hemisphere construction at sufficiently small
+fixed tolerances. Boundedness controls product errors.
+The squared $\Hh_\Gamma$ norm is $O(d^{s_0/2})$,
+which is $o(T)$ for $\tau>s_0/2$. The criterion of
+Section~\ref{sec:criterion} proves vanishing error along
+the selected subsequence. Every subsequence has such
+a further subsequence, proving the conclusion.
+\end{proof}
+
+\subsection{When the largest slopes alone suffice}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part 1]
+Suppose $S_0=\R^r$, so the hemisphere construction
+applies in every direction.
+
+To check density for the gate, the direction $U=Z/\|Z\|$
+of a standard Gaussian suffices since all the labels
+depend only on signs. The $L^4(U)$ closed span of
+hemisphere signs $\sgn(v^\top U)$ contains every odd
+monomial in $U$. Indeed for an independent standard
+normal $V$ and a multi-index $a$ of odd total degree,
+\[
+   \E_V\left[\sgn(V^\top U)\prod_j H_{a_j}(V_j)\right]
+                = c_{|a|}\prod_j U_j^{a_j},\qquad c_{|a|}\ne0 .
+\]
+Here the $H_l$ are probabilists' Hermite polynomials.
+The identity follows by conditioning on $V^\top U$
+and expanding the Gaussian exponential generating
+function. The constant $\E \sgn(Z_1)H_{|a|}(Z_1)$
+is nonzero by integrating the derivative of the
+normal density times $H_{|a|-1}$ on each half-line,
+since $H_{|a|-1}(0)\ne0$. The integral is approximable
+by finite linear combinations in $L^4$, for instance by
+sampling independent $V$ and using fourth moments.
+Products of two such spans supply the even monomials.
+Polynomials are dense on the sphere by Stone--Weierstrass
+and density of continuous functions in $L^2$. This also
+holds for $r=1$ with the two-point sphere.
+
+For the resulting finite approximations, ties of any
+fixed nonzero linear form have zero Gaussian probability,
+so the same transfer to block sums applies. The squared
+kernel norm at each fixed accuracy is now bounded
+independently of $d$. Every $\tau>0$ suffices.
+\end{proof}

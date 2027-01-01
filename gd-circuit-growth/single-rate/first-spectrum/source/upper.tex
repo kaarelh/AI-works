@@ -1,0 +1,99 @@
+\section{Continued training of the upper parameters}
+\label{sec:upper}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We use the exact simultaneous updates~\eqref{eq:uppergd}.
+For scalar row arrays denote normalized fourth norm by
+$\|a\|_{4,M}$. We will maintain
+\begin{equation}\label{eq:pathbounds}
+       \|\alpha\|_{4,M}\le4\gamma,\qquad
+       \|\theta-\theta^0\|_M\le\delta_0,\qquad
+       \|\bar r\|_{\LL(\C)}\le4 ,
+\end{equation}
+where $\delta_0$ is from Lemma~\ref{lem:gram} and
+$\gamma\ge1$. Thus all actual sample residuals are
+bounded by $1+4\gamma$, and Lemma~\ref{lem:sample}
+can be used with a sufficiently large constant.
+We track the cell means at $q^\circ$ while updating
+at the actual $q_t$.
+
+At the first step $\|\alpha^0\|_{4,M}\le2\gamma$
+with high probability and $F_0$ is uniformly small by
+Lemma~\ref{lem:gram}. Therefore
+$\|\alpha^1-\alpha^0\|_{4,M}\le 2\beta$ and
+$\|\theta^1-\theta^0\|_M\le C\beta/\gamma$.
+Using the same lemma at the reference inputs and
+Lipschitz continuity, $|\bar F_1|\le C\beta+o(1)$.
+These give~\eqref{eq:pathbounds} at step one for small
+$\beta$.
+
+For a subsequent step let $r=\bar r$ and
+$R_t=\|r\|_{\LL(\C)}$. Write $G_j,J_j$ at the current
+$\theta$ as in Section~\ref{sec:population}. Then
+\begin{align}
+  \Delta\alpha_j&=\beta(\E_x rG_j+e_j),\nonumber\\
+  \Delta\theta_j&=\frac\beta{\gamma^2}\alpha_j
+                                  (\E_x rJ_j+e'_j).
+                                                        \label{eq:perturb}
+\end{align}
+The errors are polynomially small in any fixed
+normalized moment norm, by Lemma~\ref{lem:sample} and
+their boundedness. Taylor expansion of
+$\bar F(x)=M^{-1}\sum_j\alpha_j G_j(x;\theta)$ gives
+\begin{equation}\label{eq:contraction}
+ \bar r_{t+1}=(I-\beta \mathcal K_t)\bar r_t+\Delta_t ,
+ \qquad
+       \|\Delta_t\|_{\LL(\C)}
+          \le C\beta^2 R_t^2/\gamma+O(d^{-c_4}),
+\end{equation}
+where $\mathcal K_t$ is the cell operator of kernel
+\[
+  \frac1M\sum_j\left[G_j(x)G_j(x')+
+         \frac{\alpha_j^2}{\gamma^2}J_j(x)^\top J_j(x')\right].
+\]
+For clarity, the pointwise Taylor remainder is bounded
+by a constant times
+\[
+     \frac1M\sum_j
+        \left(|\Delta\alpha_j|\|\Delta\theta_j\|
+                         +|\alpha_j|\|\Delta\theta_j\|^2\right)
+\]
+using bounded second derivatives and $\|q^\circ\|\le\sqrt2$.
+Insert~\eqref{eq:perturb} and use $|G_j|\le1$,
+$\|J_j\|\le\sqrt2$ for the terms free of $e_j,e'_j$,
+and H\"older with fourth moments for the rest and the
+linear errors. This gives~\eqref{eq:contraction}.
+The constant in its quadratic term is independent of
+$\gamma,\beta$.
+
+By Lemma~\ref{lem:gram} and~\eqref{eq:pathbounds},
+\[
+                 \lambda I\preceq\mathcal K_t\preceq 33 I .
+\]
+For $\beta$ sufficiently small, depending only on the
+fixed cell bounds, the quadratic error can be absorbed,
+so
+\begin{equation}\label{eq:geom}
+         R_{t+1}\le (1-\beta\lambda/2)R_t+O(d^{-c_4}).
+\end{equation}
+This implies $\beta\sum_{1\le s\le t} R_s\le C_\lambda+
+O(t d^{-c_4})$ as long as the induction is valid.
+Also~\eqref{eq:perturb} bounds the increments by
+\[
+     \|\Delta\alpha\|_{4,M}\le\beta R_t+O(d^{-c_4}),\qquad
+     \|\Delta\theta\|_M\le C\beta R_t/\gamma+O(d^{-c_4}),
+\]
+decreasing $c_4>0$ if needed, independently of
+$\tau\le1/10$.
+Choose $\gamma$ large enough that the summed bounds,
+including the first step, are strictly inside
+\eqref{eq:pathbounds} for all large $d$, taking
+$0<\tau<\min(1/10,c_4/2)$. This closes the induction.
+
+The geometric recursion gives polynomially small $R_t$
+on the last half of the horizon. By Lemma~\ref{lem:sample}
+this proves~\eqref{eq:upper}. That lemma also shows at
+every step from time one that the output is close to a
+cell function. Orthogonal projection onto the cell functions
+and the small initial output give~\eqref{eq:lower}.
+\end{proof}

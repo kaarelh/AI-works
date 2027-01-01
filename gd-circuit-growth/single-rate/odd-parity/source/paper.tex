@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which parities survive depth in a Gaussian network?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\avv}[2]{\langle #1,#2\rangle}
+\newcommand{\dir}{\operatorname{dir}}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\Sig}{\mathfrak S}
+\newcommand{\PhiOld}{P}
+\title{Which parities survive depth\\in a Gaussian network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed odd $k\ge3$ and every fixed depth we show
+that a dense tanh network can learn parity on $k$ unknown
+bits by simultaneous gradient descent. The network has
+independent Gaussian initialization, one learning rate for
+all parameters, squared loss and a reused sample. The width
+and sample size can be arbitrarily large above polynomial
+thresholds. The output scale depends on $k$. After a constant
+number of updates the classification error is exponentially
+small in a power of the dimension, through a polynomial
+window. At three or more hidden layers the same prescription
+fails in squared loss for even $k$.
+
+We use a sufficiently small common positive initialization
+factor in the upper matrices and unit variance for every bias.
+The proof reduces a high-degree correlation to the sine
+transform of the reciprocal of an absolute Gaussian. A
+second calculation establishes the sign of a Gaussian average
+of an oscillatory square wave. For large degrees we estimate
+its first harmonic after moving the contour of integration.
+The remaining finite inequalities have interval certificates.
+\end{abstract}
+
+\section{Odd and even parity}
+
+Let $X$ be uniform on $\{-1,1\}^d$. For a fixed $k\ge2$ and
+unknown set $I\subseteq[d]$ of size $k$ the label is
+\[
+                       f(X)=\prod_{i\in I} X_i .
+\]
+Use $H\ge1$ fixed hidden layers of common width $m$ with
+$\phi=\tanh$ and
+\begin{align*}
+     h_1(x)&=\phi(Wx+b_1),\\
+     h_l(x)&=\phi(U_lh_{l-1}(x)/\sqrt m+b_l)
+                                  \qquad(2\le l\le H),\\
+     F(x)&=a^\top h_H(x)/(mD),\qquad
+                   D=d^{(k-1)/2+\delta},\qquad 0<\delta<1/2.
+\end{align*}
+Initialize all entries independently by centered Gaussians of
+variance $1/d$ in $W$, $s^2$ in all $U_l$, $\tau^2$ in $b_1$
+and one in $a$ and all other biases. Both $s,\tau$ are positive
+constants independent of $d$. Draw $n$ independent labeled
+examples, reused throughout. Apply simultaneous gradient descent
+to all entries of $W,U_l,b_l,a$ at a single rate $mD^2$ on the
+training mean of $(F-f)^2/2$. Equivalently use the average
+output $a^\top h_H/m$ and labels $Df$ at common rate $m$,
+dividing the resulting scores by $D$. The choice of $D$ uses
+the size of the parity, without any information about which
+bits it uses.
+
+\begin{theorem}\label{thm:main}
+Take $\tau=1$. At every fixed $H$ choose a sufficiently
+small $s>0$, depending on the fixed data. The following hold
+with probability tending to one for all $m,n$ independently
+above sufficiently large polynomial thresholds in $d$.
+\begin{enumerate}
+\item If $k$ is odd there exist $c,C>0$ and a fixed integer
+$t_*$ such that for all $t_*\le t\le d^c$ the test classification
+error after $t$ updates is at most $\exp(-d^c)$. For any
+$t\to\infty$ in this range, the test mean squared error tends
+to zero. The sum of the training and test mean squared errors through
+$\lfloor d^c\rfloor$ is at most $C$.
+\item For even $k$ the same positive result holds at $H=2$.
+At $H=1$ or $H\ge3$ the best test mean squared error is
+$1+o(1)$ through $\lfloor\exp(c(\log d)^{\min(1,2/k)})\rfloor$
+updates for some $c>0$.
+\end{enumerate}
+The even-$k$ statements hold for all $s,\tau>0$, without the
+smallness restriction. At one and two hidden layers the odd-$k$
+statement also holds for all $s,\tau>0$. At every fixed depth
+the theorem extends to all $\tau>0$ outside a countable set,
+with the upper initialization factor again sufficiently small.
+\end{theorem}
+
+Test errors use a fresh input conditional on the trained network.
+At a fixed $k$ the exceptional set needed for $\tau$ has no
+accumulation point in $(0,\infty)$. We do not know if any
+exceptional values are necessary. The negative statement
+concerns squared loss in the specified window. It leaves open
+what can be read from signs of small scores.
+
+The theorem uses the finite direction test of~\cite{directions},
+the small-variance criterion of~\cite{three} and the readout
+bounds of~\cite{long}. The new part is to establish the
+correlation needed by the criterion for every odd parity.
+A triangle inequality calculation suffices for three bits.
+For larger odd $k$, the analogous conditional correlations
+can have either sign. For instance with five independent
+uniform signs the threshold of weights $(3,1,1,1,1)$
+has negative full parity coefficient $-1/8$, whereas the
+unweighted majority has positive coefficient $3/8$.
+Averaging over the correct law of the weights will be essential.
+
+\section{Reduction to two sign averages}
+
+By symmetry set $I=[k]$. The first projection of
+\cite{directions} is the linear map with entries
+$\sum_{i\notin A}x_i\widehat f(A\cup\{i\})$ on $(k-1)$-sets
+$A$, using Walsh coefficients $\widehat f$. The coordinate
+$A=I\setminus\{i\}$ gives $x_i$, and all others vanish.
+Thus its direction determines $x_I$ and we identify the
+directions with $u\in\{-1,1\}^k$. Each has signed label
+mass $2^{-k}f(u)$. The one-layer oddness criterion and the
+two-layer direction criterion of~\cite{directions} give the
+claims for $H\le2$. At greater depths its even-degree symmetry
+makes the limiting predictor constant at zero in squared loss.
+Use~\cite{long} in each case for the asserted time and accuracy
+bounds.
+
+For $H\ge3$ and $k=2q+1$ odd let $w_1,\ldots,w_k,Y,G,Z$
+be independent standard normals. Define
+\begin{align}
+ \kappa_q(b)&=\E_G\phi^{(2q+1)}(b+G),\nonumber\\
+ P(u)&=\sgn\left(
+ Y\kappa_q(\tau Z)\sum_{i=1}^k u_i\prod_{j\ne i}w_j
+                     \right),                                    \label{eq:sign}\\
+ A(u)&=\E_v f(v)\E[P(v)P(u)],\qquad
+ B=\E_v f(v)\E[Y P(v)] .\nonumber
+\end{align}
+Here $v$ is uniform on the patterns. The sufficient condition
+of~\cite{three} is that $A(u)$ has strict sign $f(u)$ for all
+$u$ and $B\ne0$. The normalization $1/\sqrt k$ of the direction
+can be omitted inside the sign. Under this condition the final
+classes in the direction test separate the labels for all
+sufficiently small fixed $s>0$. Therefore~\cite{long} gives
+the success conclusion at the stated step.
+
+\paragraph{First bias variance.}
+We detail the change from unit first bias variance in these
+results. In the initial Gaussian calculation take
+$b_1=\tau Z$ and first preactivation variance $1+\tau^2$.
+The remaining smoothing variance at layer one stays one.
+The initial kernel starts at $\tau^2+x^\top y/d$ in place of
+$1+x^\top y/d$. Its positive constant term still gives strict
+positivity at every fixed degree in the Hermite expansions
+for tanh and its derivative. The mixed half-difference bounds
+and permutation symmetries are unchanged, and the inverse
+moments of the averaged first mask are finite by
+$\phi'(z)\ge e^{-2|z|}$. In the paired lower bounds for
+Gaussian shifts in~\cite{deep} the extra Gaussian projections
+use biases at layers $l\ge2$, which retain unit variance.
+All variance intervals stay compact in $(0,\infty)$.
+The finite covariance and sign estimates in~\cite{directions}
+use a nondegenerate Gaussian first bias, including its bounded
+density and its tails. The reliable-neuron proof of~\cite{long}
+therefore uses the same power estimates. The product bounds in
+\cite{three} start with bounded bottom activations and a strictly
+positive second moment of the averaged first mask. With $\tau$
+fixed these hold, the small-$s$ limit of the first sign becomes
+\eqref{eq:sign}, and the proof of its sufficient criterion is
+unchanged.
+
+\begin{lemma}\label{lem:factor}
+Put
+\[
+  \gamma_k=\E\sgn\left(\sum_{i=1}^k\prod_{j\ne i} w_j\right),
+       \qquad \mu_q(\tau)=\E\sgn\kappa_q(\tau Z).
+\]
+Then $B=\sqrt{2/\pi}\,\gamma_k\mu_q(\tau)$. If $B\ne0$
+then $A(u)$ has strict sign $f(u)$ on every pattern.
+\end{lemma}
+\begin{proof}
+For any fixed $z\in\{-1,1\}^k$ change $w_i$ to $z_i w_i$.
+This sends every $P(u)$ to $f(z)P(zu)$ simultaneously,
+using coordinatewise multiplication. The sign arguments have
+no ties almost surely, since the polynomial is nonzero and
+$\kappa_q$ is analytic and nonzero at zero as shown below.
+Taking $z=u$ and using independence proves the formula for $B$.
+The same change shows that $A(u)=\Lambda f(u)$ with
+\[
+          \Lambda=\E(\E_v f(v)P(v))^2\ge B^2
+\]
+by Cauchy--Schwarz and $\E Y^2=1$.
+\end{proof}
+
+We show that $\gamma_k$ has strict sign $(-1)^q$ and that
+$\mu_q(\tau)$ is nonzero outside a discrete set, with strict
+sign $(-1)^q$ at $\tau=1$ for all $q\ge1$.
+Together with Lemma~\ref{lem:factor} and the preceding
+reduction this proves Theorem~\ref{thm:main}.
+
+\input{reciprocal}
+\input{bias}
+\input{saddle}
+\begin{thebibliography}{9}
+\bibitem{directions}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A finite direction test for learning with deep Gaussian
+networks}. AI-works, 2026.
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, 2026.
+\bibitem{three}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning parity of three hidden majorities at every fixed
+depth}. AI-works, 2026.
+\bibitem{long}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning after a constant number of updates in deep
+Gaussian networks}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

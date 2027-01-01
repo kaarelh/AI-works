@@ -1,0 +1,222 @@
+\section{Fitting the amplitude and retaining the fit}\label{sec:fit}
+
+Two estimates will let us continue the trajectory beyond
+a fixed interval of local time. Fix a constant $C_0$ and
+put $T_0=C_0 R^3 L$. In this section $P$ is the scaled
+readout norm~\eqref{eq:P} and $\mathcal L=\frac12\|f-F\|_n^2$.
+
+\begin{lemma}\label{lem:loss}
+Choose a sufficiently small constant $\eta>0$ depending
+on $C_0$. Suppose the path has satisfied $\|f-F\|_n\le2$
+and $\size\le\eta\sqrt{T_0}$ through the present step,
+at time at most $T_0$. Write $\dot a,\dot V,\dot W$ for
+the actual increments and $N^2=\|\dot V\|_{\fro}^2+
+\|\dot W\|_{\fro}^2$. With probability tending to one,
+uniformly under these conditions,
+\begin{equation}\label{eq:loss}
+   \mathcal L^+-\mathcal L\le
+    -(1-C/R)\|\dot a\|^2-\tfrac12 N^2+
+        C P^2\lambda^2\|f-F\|_n^2+d^{-30}.
+\end{equation}
+Also, uniformly on $\size\le d$,
+\begin{equation}\label{eq:test}
+ \left|\|f-F\|_n-\|f-F\|_2\right|
+                 \le C\alpha\lambda\size^2+o(1).
+\end{equation}
+The comparison applies to the actual path including $B$.
+\end{lemma}
+\begin{proof}
+The input matrix errors are negligible as in
+Section~\ref{sec:tools}. Set $r=f-F$.
+The linear term in the loss difference is
+$-\|\dot a\|^2-N^2$ up to negligible errors.
+By~\eqref{eq:current} the increment norm is bounded by
+$C\alpha\lambda\size^2\le C_{C_0}\eta^2$.
+Put $H_j=U_j^+-U_j$ and $Z=V^+U_2^+-VU_2$.
+As in~\eqref{eq:current},
+\[
+       \|H_2\|_{4,n}\le C\lambda N,\qquad
+       \|Z\|_{4,n}+\|H_3\|_{4,n}\le C\lambda\size N.
+\]
+The squared prediction change costs at most
+$C\alpha^2\|\dot a\|^2+C\alpha^2\lambda^2\size^4 N^2$.
+The cross term $\alpha\dot a^\top H_3$ paired with $r$
+costs $C\alpha\lambda\size\|\dot a\|N$, with
+$\alpha\lambda\size\le C/R$.
+The other cross term $\alpha a^\top D_3\dot V H_2$
+costs $C\alpha\lambda\size N^2$.
+
+For the top nonlinear remainder the coordinate estimate
+is $C\min(|Z_i|,\sqrt m |Z_i|^2)$.
+Each step changes $\sqrt m|a_i|$ by at most $2\alpha$
+since $|U_{3i}|\le1/\sqrt m$. Outside the initial
+tail $\sqrt m|a_{0i}|>\alpha T_0$, the remainder paired
+against $r$ thus costs
+$C\alpha^2 T_0\lambda^2\size^2 N^2$.
+The initial tail has Euclidean norm at most $d^{-40}$
+with probability tending to one by Gaussian moments,
+since $\alpha T_0=C_0 R^2$. Use the linear remainder
+bound on this part.
+
+For the nonlinear remainder $H_2-D_2\dot W U$
+separate the coefficient $V^\top D_3 a$ at $V_0$.
+Every column of $V-V_0$ has norm at most
+$2\alpha T_0\eta\sqrt{T_0}/\sqrt m$ by summing
+\eqref{eq:J} with $|U_{2i}|\le1/\sqrt m$.
+This applies also to the actual training of $B$.
+The quadratic estimate therefore costs at most
+$C\alpha^2 T_0^2\eta^2\lambda^2 N^2$ on the learned
+part. On the initial part use only the linear remainder
+bound and $\|V_0\|_{\op}\le C$. It costs
+\[
+       C P\lambda\|r\|_n N\le N^2/8+
+                                      C P^2\lambda^2\|r\|_n^2.
+\]
+Since $\alpha\lambda T_0=C_0$, taking $\eta$ small
+proves~\eqref{eq:loss}.
+
+For~\eqref{eq:test} the unscaled score $G$ can be
+compared to the score with the third preactivation
+replaced by $Z_3^0+\sqrt m(V-V_0)U_2$. The cost is
+$C\lambda\size^2$ in both norms by Lipschitz continuity
+and~\eqref{eq:feature}. The latter scores admit a uniform
+Rademacher complexity bound independent of the width,
+as in Lemma 8 of~\cite{early}. We recall the estimates.
+Write $b_i=\sqrt m a_i$, $p_i=\sqrt m(V-V_0)_{i,:}$,
+$w_j=\sqrt m(W-W_0)_{j,:}$ and
+$q_{ij}=\sqrt m p_{ij}$. Then the modified score is
+\[
+ \frac1m\sum_i b_i\phi\left(Z_{3i}^0+
+        \frac1m\sum_j q_{ij}\phi(Z_{2j}^0+w_j U)\right).
+\]
+Discard the rows with $|b_i|$ or $\|p_i\|$ above $d^8$,
+and in each retained row omit inner summands with
+$|q_{ij}|$ or $\|w_j\|$ above $d^{40}$.
+The score cost is $o(1)$ uniformly by Cauchy--Schwarz
+and the RMS row bounds, which are at most $d$ for
+$b_i,p_i,w_j$ and $d^8$ for the retained rows of $q$.
+Allow the remaining coefficients to vary independently
+within the cutoffs. Conditional on initialization, scalar
+contraction with the fixed shifts and $\|U\|\le1$ gives
+absolute Rademacher complexity at most $C d^{40}/\sqrt n$
+for each inner neuron. Multiplying, averaging and applying
+contraction again gives at most $C d^{88}/\sqrt n$ for
+the score and $C d^{96}/\sqrt n$ for the squared loss
+after scaling by $\alpha\le1$. The same estimates hold
+with the fixed shifts since their activations at zero
+perturbation contribute at most $1/\sqrt n$ each.
+Symmetrization, Markov and taking square roots yield
+the asserted uniform comparison.
+\end{proof}
+
+\paragraph{Readout comparison.}
+The following argument adapts the bounded-output loss
+comparison of~\cite{chow,two}. Write $\Delta=\alpha^2$.
+Whenever $0<P<1$ define
+\[
+   u=fF/P,\quad A=1-\E_n u,\quad Q=\E_n(1-u)^2,\quad
+   V_*=\mathcal L-(1-P)^2/2,\qquad
+                          W_*=\frac{1-P}{P}V_* .
+\]
+Here $V_*,W_*$ are scalars and no parameter reference is
+used. We have $|u|\le1$, $0\le Q\le 2 A$ and
+\begin{equation}\label{eq:energy}
+    V_*=P(1-P) A+P^2 Q/2,\qquad
+                (1-P)^2 A\le W_*\le A .
+\end{equation}
+The radial readout drift is
+\[
+   D=\E_n u(1-Pu)=1-P-(1-2P)A-PQ .
+\]
+Thus $|D-(1-P)|\le A$. Using the true readout equation
+in~\eqref{eq:J} with $B$ at its trained value,
+$\|\dot a\|^2\ge\Delta D^2$ and
+\begin{equation}\label{eq:radial}
+     \Delta D\le l:=P^+-P\le\Delta D+2\Delta^2/P,\qquad
+                                        |l|\le2\Delta .
+\end{equation}
+These follow by the supporting linear form for the norm
+and concavity of the square root, since
+$\|\dot a\|\le2\alpha$.
+
+Fix a small $\delta>0$ and then $0<\xi\ll\delta^3$.
+Use~\eqref{eq:aligned}. Starting at $t_a$, continue
+until the first crossing of $P=1-\delta$, while
+$W_*\le2\xi$ and the size and residual hypotheses of
+Lemma~\ref{lem:loss} hold. Thus $A\le2\xi/\delta^2$ and
+$D\ge\delta/2$. The norm increases and $P^+<1$.
+For $b=1-P$,
+\begin{align*}
+  V_*^+-V_*
+     &\le -\Delta D^2+b l+
+          C(\Delta/R+P^2\lambda^2+d^{-30})\\
+     &\le l A+C(\Delta^2/P+\Delta/R+P^2\lambda^2+d^{-30}).
+\end{align*}
+The second line uses~\eqref{eq:radial}.
+By~\eqref{eq:energy}, $A\le V_*/(P b)$.
+Consequently
+\[
+ W_*^+-W_*=(V_*^+-V_*)\frac{b-l}{P+l}
+              -\frac{lV_*}{P(P+l)}
+  \le C\left(\frac{\Delta^2}{P^2}
+         +\frac{\Delta}{R P}+P\lambda^2+\frac{d^{-30}}{P}\right).
+\]
+There can be at most $C_\delta/\Delta$ such steps.
+Since $P\ge1/L$, the cumulative upper bound is
+$O_\delta(\Delta L^2+L/R+\lambda^2/\Delta)+o(1)=o(1)$.
+This is where $L=o(R)$ is useful.
+
+The size condition also persists to the crossing.
+Indeed $P\le1$ implies $\|f-F\|_n\le2$ and the additive
+errors in~\eqref{eq:loss} sum to $o(1)$ over this interval.
+Summing the squared increments and using Cauchy--Schwarz
+bounds the path length by $O_\delta(1/\sqrt\Delta)$,
+which is $o(\sqrt{T_0})$. The size at entry is $O_\xi(R)$.
+This proves the stated estimates up to the crossing by
+induction, including at the final step. We may take $C_0$
+large enough to contain the crossing since $1/\Delta=o(T_0)$.
+
+Uniformly up to and including that step,
+\[
+  P=1-\exp[-\Delta(t-t_c)]+O(\xi/\delta^2)+o(1),\qquad
+       \|F-P f\|_n^2=P^2 Q\le C\xi/\delta^2.
+\]
+Indeed iterate~\eqref{eq:radial} as the scalar contraction
+$P^+=(1-\Delta)P+\Delta+O(\Delta(\xi/\delta^2+\Delta L))$,
+using $P_{t_a}=O_\xi(1/L)$ and $\Delta|t_a-t_c|=O_\xi(1/L)$.
+The positive part in~\eqref{eq:amplitude} costs only $o(1)$
+on this interval. The sample comparison to $P f$
+holds also in test RMS by the same argument as
+\eqref{eq:test}, allowing a scalar target multiplier
+$P\in[0,1]$ in the Rademacher bound. This adds at most
+$1/\sqrt n$ to the score-class complexity before squaring.
+The approximation cost $C\alpha\lambda\size^2$ is $o(1)$
+by the improved size bound.
+
+\paragraph{Retention.}
+At the crossing the sample residual norm is at most
+$C(\delta+\sqrt\xi/\delta)+o(1)$. Under the hypotheses
+of Lemma~\ref{lem:loss} we have
+$P^2\lambda^2\le\alpha^2\lambda^2\eta^2 T_0=O(1/T_0)$.
+Summing~\eqref{eq:loss} with this multiplicative
+error through the fixed horizon bounds both the maximum
+loss and the total squared movement by
+$C_{C_0}(\delta^2+\xi/\delta^2)+o(1)$.
+The additional path length is at most
+$[C_{C_0}(\delta+\sqrt\xi/\delta)+o(1)]\sqrt{T_0}$.
+Taking $\delta$ small and then $\xi$ small prevents exit
+from both conditions. The test residual is also at most
+$C_{C_0}(\delta+\sqrt\xi/\delta)+o(1)$ by~\eqref{eq:test}.
+The scalar $A_t$ of~\eqref{eq:amplitude} stays at least
+$1-O(\delta+\xi/\delta^2)-o(1)$ from the crossing on.
+Before $t_a$ the score and that amplitude both vanish
+uniformly on the events used for~\eqref{eq:aligned}.
+Taking $\delta$ and $\xi$ arbitrarily small proves the
+curve in part 2 of Theorem~\ref{thm:main}.
+
+For any diffuse sequence of targets each subsequence
+has a further subsequence where $q\to q_*$ or $q$ stays
+a fixed distance below $q_*$. In the second case the
+pre-transition bound in part 3 applies to the whole
+interval of part 1 and $A_t=0$ there for large $d$.
+This proves the remaining assertion.

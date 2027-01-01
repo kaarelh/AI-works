@@ -1,0 +1,124 @@
+\appendix
+\section{Very small scores at a fixed input}\label{sec:curv}
+
+The averaged estimate \eqref{eq:small} is useful on the scale
+$r^{-2}$ of the score. We give a complementary estimate for
+much smaller intervals. It holds even at exceptional inputs.
+
+\begin{proposition}\label{prop:curv}
+For every $A>0$, uniformly over inputs $x$ and $s\ge0$,
+\[
+ \Pp_G(|B_x|\le s)\le C r^4\sqrt{s}+ C_A r^{-A}.
+\]
+\end{proposition}
+
+\begin{proof}
+We use the directions $\xi_i,Z$ of \eqref{eq:latent},
+holding the remaining independent Gaussian coordinates fixed.
+For a fixed $i$ and $x$, set
+\[
+ w(y)=f(y)K(x,y)e_i(y)e_0(y),\qquad
+ F=\partial_{\xi_i}\partial_Z B_x=\E_Y w(Y)\psi'''(G(Y)).
+\]
+We first verify the deterministic estimates
+\begin{equation}\label{eq:weight}
+ \|w\|_h=O_h(r^{-2}),\qquad
+ \E_Y w(Y)=\frac{b\sqrt{ab}\,\mu x_i}{r^{5/2}}+O(r^{-3})
+\end{equation}
+for every fixed finite $h\ge1$. By \eqref{eq:edge-bound}
+the row $K(x,\cdot)$ has $L^h$ norm $O_h(r^{-1/2})$.
+We have $\|e_i\|_\infty=O(r^{-1/2})$ by integrating that
+same row estimate for $K-bT$ against $\ch_i$ and using the
+explicit action of $T$. Also $\|e_0\|_h=O_h(r^{-1})$.
+For this last assertion expand $KU$ as in Lemma~\ref{lem:proj}.
+The leading term has $L^h$ norm $O_h(r^{-2})$. Each remaining
+explicit term has degree at most three in $x$ after integration
+and $L^2$ norm $O(r^{-3})$ or vanishes. Its $L^h$ norm obeys
+the same estimate up to a constant by the bounded-degree
+inequality for Walsh polynomials. For clarity, this inequality
+for any fixed degree $k$ follows from
+$\|P\|_{2m}\le(2m-1)^{k/2}\|P\|_2$ for integers $m\ge1$.
+Write $P=P_0+x_nP_1$ and use
+$\E_{x_n}|P|^{2m}\le(P_0^2+(2m-1)P_1^2)^m$
+by the binomial theorem. Minkowski's inequality followed by
+induction on the number of variables gives the claim.
+Finally $\|RU\|_h=O_h(r^{-5/2})$ follows by H\"older from
+\eqref{eq:edge-bound}. Dividing by $\sqrt{\ell_U}$ proves
+the bound for $e_0$. This gives the first part of \eqref{eq:weight}.
+
+In its mean, replacing $K(x,Y)$ by $bT(x,Y)$ costs $O(r^{-3})$
+by the row estimate. Replacing $e_i$ by $\sqrt\ell\,\ch_i$
+then costs $O(r^{-7/2})$ by \eqref{eq:profiles} and H\"older.
+The function $f e_0$ is invariant under the even sign changes
+within triples. Thus only the $i$th coordinate of $T$ contributes,
+giving $(b/r)\sqrt{\ell}\, x_i\ip{f}{e_0}$. By
+\eqref{eq:profiles}, $\ip{f}{e_0}=\sqrt{\ell_U}\,\mu
++O(r^{-3/2})$, proving \eqref{eq:weight}.
+It follows that $|\E_G F|=|q\,\E_Y w(Y)|\ge c r^{-5/2}$.
+
+We next bound fluctuations of $F$ as a function of a standard
+Gaussian vector $W$ in a representation $G(y)=v(y)\cdot W$,
+where $v(y)\cdot v(y')=K(y,y')$ and $\|v(y)\|=1$.
+The directions for $\xi_i,Z$ are orthonormal by construction.
+Since $\psi''''$ is odd, its covariance kernel $C_4$ is a sum of
+odd powers of $K$ with nonnegative summable coefficients.
+Using the pointwise product $\circ$, \eqref{eq:coarse} gives
+\[
+ \E_G\|\nabla F\|^2
+  =\ip{w}{(K\circ C_4) w}
+  \le C\left(r^{-1}(\E w)^2+r^{-2}\|w\|_2^2\right)=O(r^{-6}).
+\]
+For every unit vector $u$,
+$\E_Y (v(Y)\cdot u)^2\le\|K\|_{\op}\le C/r$ by the equality
+of the largest squared singular values of a map and its adjoint.
+By H\"older and $|v(Y)\cdot u|\le1$,
+\[
+ \left|u^\top \nabla^2 F\,u\right|
+ \le \|\psi^{(5)}\|_\infty\|w\|_8
+                 \big(\E_Y|v(Y)\cdot u|^{16/7}\big)^{7/8}
+ \le C r^{-3+1/8}.
+\]
+A Gaussian $L^h$ gradient bound applied first to $F$ and then
+to $\|\nabla F\|$ gives
+\[
+ \|F-\E F\|_{L^h(G)}
+   \le C_h\big((\E\|\nabla F\|^2)^{1/2}+
+                  \sup_W\|\nabla^2 F\|_{\op}\big)
+   \le C_h r^{-3+1/8}.
+\]
+One quick proof of the gradient bound joins independent
+standard Gaussians $W,W'$ by $W_\theta=W\cos\theta+W'\sin\theta$
+for $0\le\theta\le\pi/2$. Jensen and integration along this
+curve bound the centered $L^h$ norm by $(\pi/2)\|N\|_h$
+times the $L^h$ norm of the gradient length, since
+$W_\theta'$ is standard and independent of $W_\theta$.
+The norm of a gradient can be regularized by adding a positive
+constant under its square root. Taking $h$ large in Markov's
+inequality now gives
+\[
+ \Pp_G\big(|F|< c' r^{-5/2}\big)\le C_A r^{-A}
+\]
+for a suitable $c'>0$.
+
+Polarize the mixed derivative along the two unit directions
+given by the sum and the difference of the directions for
+$\xi_i,Z$, each divided by $\sqrt2$. Except on the event
+just bounded, at least one pure second derivative has magnitude
+$\ge c'r^{-5/2}$. For each direction condition on the orthogonal
+coordinates. On the resulting one-dimensional Gaussian line,
+the third derivative of $B_x$ is uniformly bounded by
+$\|\psi''''\|_\infty$ since $|K|\le1$ and $\|v(y)\|=1$.
+Restrict the line coordinate to $[-r^{1/4},r^{1/4}]$, with
+Gaussian tail $O_A(r^{-A})$, and divide it into $O(r^{11/4})$
+intervals of length at most a sufficiently small multiple
+of $r^{-5/2}$. If the pure derivative has magnitude
+$\ge c'r^{-5/2}$ anywhere in such an interval, it has constant
+sign and at least half this magnitude throughout.
+On this interval the set $|B_x|\le s$ has length at most
+$C r^{5/4}\sqrt{s}$. Indeed, split into at most two pieces
+where the first derivative has fixed sign. Across a sublevel
+interval of length $d$ on one piece, integrating the slope
+gives a change at least $c'r^{-5/2}d^2/4$ and at most $2s$.
+Summing the lengths times the bounded Gaussian density and
+then the two directional probabilities proves the proposition.
+\end{proof}

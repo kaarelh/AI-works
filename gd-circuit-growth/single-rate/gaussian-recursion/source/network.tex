@@ -1,0 +1,120 @@
+\section{Applying the recursion to gradient descent}\label{sec:network}
+
+Use $A_l=U_l^0/\sqrt m$ for the initial hidden matrices and
+$D_l=V_l-A_l$ for their changes. Set $r=f(x)-F(x)$ and
+\[
+     p_H=a\odot\phi'(z_H),\qquad
+     p_l=(V_{l+1}^\top p_{l+1})\odot\phi'(z_l)\quad(l<H).
+\]
+Differentiating in the specified coordinates gives simultaneous
+increments
+\begin{align}
+      \Delta a&=\eta\E_\nu r h_H,&
+      \Delta b_l&=\eta\E_\nu r p_l,\nonumber\\
+      \Delta W&=\eta\E_\nu r p_1 x^\top,&
+      \Delta D_l&=\eta\E_\nu r p_l h_{l-1}^\top/m
+                           \quad(l\ge2).                \label{eq:update}
+\end{align}
+Build a program with one column per field, time and input. Include
+all test inputs, even those of zero training probability. Initial
+weights for the first layer are Gaussian columns divided by $\sqrt d$.
+Biases and readout are initially standard Gaussian columns. A forward
+application of $A_l$ and a reverse application of $A_l^\top$ are
+matrix calls. For an application of $D_l$ use the sum of earlier
+updates. Explicitly the contribution from step $s$ to the current
+forward preactivation at $x$ is
+\[
+     \eta\,\E_{\nu,y}
+         r_s(y)\,p_{l,s}(y)\ip{h_{l-1,s}(y)}{h_{l-1,t}(x)} .
+\]
+The reverse contribution is the same expression with $p_l$ and
+$h_{l-1}$ exchanged. All inner products and scores use broadcasts
+of pointwise products. All updates to vector or first-layer columns
+use just the linear and product operations in the program.
+
+This describes the algorithm for $F_{\infty,t}^\nu(x)$. Apply
+\eqref{eq:response}--\eqref{eq:state} to the program, taking the
+mean score product for each desired output. For example the
+initial matrix part of a reverse field on edge $l$ is a Gaussian
+whose covariance across calls equals the uncentered second moments
+of the corresponding $p_l$ fields. Add one term for each earlier
+forward call on that edge, weighted by the expected derivative of
+the current $p_l$ with respect to that earlier Gaussian coordinate.
+These coefficients capture the feedback through the original
+matrix. The changes $D_l$ still contribute their explicit trained
+terms.
+
+\begin{lemma}[Preliminary width estimate]\label{lem:weak}
+For an absolute constant $C$, \eqref{eq:fixed} holds if
+\[
+         m\ge \widetilde{\M}_C=
+         \big[C(2+d+H+T+1/\ve+\log(1/\delta))\big]^{2^{C H(T+1)}}.
+\]
+\end{lemma}
+
+\begin{proof}
+The number of nodes can be very large. The depth is
+$L\le C_0 H(T+1)$ since all data and the previous update terms
+within each layer can be handled in parallel. The maximum linear
+row sum and the scalar operation bounds satisfy
+$B\le C_0(2+d+T)$, since $\sum_x\nu(x)=1$ and the first five
+derivatives of tanh are bounded. Take
+$p=2+\log((T+1)2^d/\delta)$. Theorem~\ref{thm:program}, Markov's
+inequality at $e$ times its $L^p$ bound and a union bound give the
+claim after increasing $C$. Indeed for $m\ge\widetilde{\M}_C$ and $C$ large
+enough, $eA_p/\sqrt m\le\ve$. To verify this at the endpoint,
+take logarithms. The logarithm of $A_p$ is at most
+\[
+  2^{C_1 H(T+1)} C_1
+    \big(1+C H(T+1)+\log(2+d+H+T+1/\ve+\log(1/\delta))\big)
+\]
+for some absolute $C_1$. This is absorbed by $\frac14\log\widetilde{\M}_C$.
+The ratio then decreases with $m$ since $\log m$ exceeds twice
+the exponent in $A_p$.
+\end{proof}
+
+\subsection{Changing the training distribution}
+
+We give a direct finite-width coupling. Its dependence on width
+will be paid only at one chosen width.
+
+\begin{lemma}\label{lem:sample}
+With the same initialization, for every $m$, if
+\[
+      n\ge
+       \big[C m(2+d+H+T+1/\ve+\log(1/\delta))\big]^{2^{C H(T+1)}},
+\]
+then with probability at least $1-\delta$,
+\[
+   \max_{x\in\X,\,0\le t\le T}|F_{m,t}^{\widehat\mu_n}(x)
+                                      -F_{m,t}^{\mu}(x)|\le\ve.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $D=C_0 m(2+d+H+T+1/\ve+\log(1/\delta))$. By a Gaussian union
+bound all initial entries are at most $D$ in absolute value except
+with probability $\delta/2$. Here it is convenient to use the
+finite matrices in \eqref{eq:update} directly. Every entry in either
+computation is bounded by $S=D^{2^{C_1 H(T+1)}}$ on this event
+for every sample. Indeed pointwise products square the running
+maximum, linear sums cost at most $C_2(m+d+1)$, and normalized
+data averages have norm one in supremum norm. There are at most
+$C_2 H(T+1)$ stages. Use $S$ also for the integrands before each
+data average.
+
+At the population parameters use the sample instead of $\mu$ in
+each update average. Conditional on initialization these are averages
+of IID bounded numbers for each entry, although the averages reuse
+the sample. A Hoeffding union bound over at most
+$C_2(1+T)(1+H)(m^2+md+1)$ entries gives maximum discrepancy
+at most $S D^2/\sqrt n$ except with probability $\delta/2$.
+Compare the two actual recursions in maximum entry error uniformly
+over inputs. At an update split the discrepancy into the preceding
+sample error and the empirical average of the change of the integrand.
+Every operation propagates maximum errors by at most $C_3 DS$,
+since both runs stay in the bounded box and tanh and its first
+derivative are Lipschitz. Over all stages the total error is at most
+$D^{2^{C_4 H(T+1)}}/\sqrt n$ for an absolute $C_4$. Increasing $C$
+proves the lemma.
+\end{proof}

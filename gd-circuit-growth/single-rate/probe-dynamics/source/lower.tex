@@ -1,0 +1,87 @@
+\section{Realizing a scalar law at large width}\label{sec:lower}
+
+We prove \eqref{eq:lower}. Fix a scalar law of finite cost in the
+definition of $I_e$. Its dimensions and box are fixed in this section.
+Draw $m$ independent copies of the whole path according to this law,
+called the tilted law. The reference law draws independent standard
+Gaussian rows for $X_0$ and fresh standard Gaussian entries for each
+$Z_j$. For each row it draws the probe marks $u_j$ from the same
+regular conditional distributions as in the tilted law given the
+earlier variables of that row. Extend these kernels arbitrarily on
+null histories. Under both laws retain the raw marks when sampling
+future marks. The cost \eqref{eq:cost} is the relative entropy of one
+tilted path with respect to the reference path by the chain rule.
+
+At finite width orthogonalize each column of probe marks against
+earlier parallel probes and normalize it to RMS one. Do this in
+chronological order. If the residual vanishes, use any measurable
+orthogonal unit vector instead. We only need $m\ge J$. Construct the
+matrices by Lemma~\ref{lem:probe} on the normalized directions, with
+the raw $Z_j$ columns as innovations and independent Gaussian
+completions under both laws. Under the reference law this yields exactly
+ordinary Gaussian initialization. In particular it preserves independence
+of the initial hidden matrices from the initial input, bias and readout
+arrays. This remains true although the directions used to construct a
+matrix may have depended on the other arrays.
+
+\begin{lemma}\label{lem:lln}
+Under the tilted law, the actual finite-width training RMS converges
+in probability to its scalar value.
+\end{lemma}
+
+\begin{proof}
+Put a hat on a scalar field to denote the column of its values on
+the IID paths. By the law of large numbers the parallel empirical Gram
+matrices tend to identity. Hence the normalized directions differ
+from $\widehat u_j$ by $o_{\Pr}(1)$ in RMS, and
+\eqref{eq:reply} gives the same conclusion for the replies relative
+to $\widehat v_j$. The operator norms of the completed matrices are
+bounded in probability. Indeed their revealed terms are a fixed number
+of rank-one operators with tight RMS factors, and each remaining
+Gaussian block has operator norm bounded in probability by the
+Gaussian net estimate.
+
+By the span condition each scalar query is a finite linear combination
+of appropriate probes. Thus for each such query $q'$ the completed
+matrix on $\widehat{q'}$ differs from the hat of the scalar reply by
+$o_{\Pr}(1)$ in RMS, using the normalized directions, their replies
+and the operator bound. This works for transpose calls as well.
+Now induct on the computation. If the actual query differs from its
+hatted value by $o_{\Pr}(1)$, applying the matrix preserves that
+accuracy. Empirical inner products converge by the law of large
+numbers and the RMS estimates. This handles the low rank updates and
+readouts. Forward activations are Lipschitz. For products with
+$\phi'(z)$ in reverse, the scalar factor being multiplied by the
+derivative is bounded on the fixed box, and both $\phi'$ and $\phi''$
+are bounded. Splitting the difference of the products gives the same
+conclusion. All updates, predictions and the final RMS therefore
+converge as claimed.
+\end{proof}
+
+Under the tilted law, $E_m>e$ with probability tending to one.
+The normalized log likelihood ratio of the full paths, including
+the independent completions, converges to $D(\pi)$ by the law of large
+numbers. Integrability follows from finite relative entropy, since
+the negative part of $x\log x$ is bounded on $[0,1]$. Changing measure
+on the intersection of these two typical events gives the lower
+exponent $-D(\pi)$. Taking the infimum over scalar costs proves
+\eqref{eq:lower}.
+
+\paragraph{Ordinary width limit.}
+There is also a direct deterministic limit at fixed data and time.
+Start with standard Gaussian variables $X_0$. For each successive
+scalar call, project its query onto the parallel span. If the residual
+is nonzero in $L^2$, use its normalization as a new probe and draw a
+fresh independent standard Gaussian variable $Z_j$. Use the resulting
+expansion to answer the call. Old answers are unchanged. The resulting
+probes satisfy the span condition and have zero cost, now allowing
+unbounded coordinates. Lemma~\ref{lem:lln} still applies, since all
+fields have finite second moments and the reverse product argument
+can truncate its scalar factor at a fixed level, bound the discarded
+RMS by the law of large numbers, then increase the level. The
+reference and simulated laws now agree. This gives the true limiting
+training RMS. Arbitrary auxiliary probes with zero cost and the span
+condition must give that same limit by the same argument. A limiting
+training error strictly greater than $e$ forces $I_e=0$ by
+\eqref{eq:upper}. The converse cost condition for exponential
+confidence requires quantitative control of atypical paths as well.

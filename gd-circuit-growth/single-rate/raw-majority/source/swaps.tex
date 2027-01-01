@@ -1,0 +1,204 @@
+\section{A bound on learning within count levels}
+\label{sec:swap}
+
+Fix any matching of $\lfloor n/2\rfloor$ disjoint
+pairs among the first $n$ bits. For uniform $x$ and
+independent uniform signs $s$ indexed by the pairs,
+let $x(s)$ swap the two members in each pair with
+$s_i=-1$. This is affine in $s$,
+\[
+               x(s)=x_*+P_x s,\qquad
+                            \|P_x\|_{\op}\le\sqrt2 ,
+\]
+where $x_*$ includes the unused bits. Every
+$x(s)$ has the same count as $x$ and the marginal
+law is uniform. For $y$ independently uniform we
+claim that for every fixed $A$ there is a fixed
+integer $k$ with
+\begin{equation}\label{eq:swapbound}
+      \|\Pi_{\ge k}^s\Gamma(x(s),y)\|_{L^2(x,s,y)}
+                                            =O(d^{-A})
+\end{equation}
+uniformly in the matching. The superscript means
+ordinary Fourier projection in the swap signs.
+
+\paragraph{Separation of the Gaussian score vectors.}
+For independent uniform $x',y$ put $h=x'-y$.
+Except on negligible events, $\|h\|\asymp\sqrt d$,
+$|e^\top h|=O_q(1)$ and the three vectors
+$a,l,Bh$ in~\eqref{eq:common} have Gram eigenvalues
+in $[1/A_0,A_0]$ with $A_0=O_q(1)$.
+Indeed the functions defining them under $M$ have
+distinct pure degrees one, zero and two, respectively.
+The weighted squared norm for the third is
+\[
+   d^{-1}\|z(X)h^\top X-e^\top h\|_2^2
+    =d^{-1}\left(\|h\|^2+(e^\top h)^2
+                          -2\sum_i e_i^2 h_i^2\right).
+\]
+This is bounded above and below on the indicated
+event. Apply the third mask estimate from
+Section~\ref{sec:score}.
+
+By~\eqref{eq:exp}, for $f=f_{x'}$, $g=f_y$,
+outside negligible events the norms are between
+$d/A_0$ and $A_0d$ and
+\begin{equation}\label{eq:gap}
+         \frac1{A_0 d}\le\|\bar f-\bar g\|
+                             \le A_0/\sqrt d .
+\end{equation}
+Here and below bars denote normalization to unit
+norm and $A_0$ can increase by fixed sums and
+products of random bounds with all fixed moments.
+For the lower separation the difference of the
+nonconstant terms is
+$dt_1(\sqrt d\,l(e^\top h)+Bh)$ up to an error of
+norm $O_q(d^{-1/2+\epsilon'})$. Its projection
+perpendicular to $a$ has norm at least
+$c(1+\sqrt d\,|e^\top h|)/A_0$ before the error,
+by the Gram lower bound. Projecting instead
+perpendicular to $g$ changes the result by at most
+$C A_0^C(1+\sqrt d\,|e^\top h|)/\sqrt d$, since
+$g$ is within $O_q(\sqrt d)$ of $dt_0 a$.
+High moments absorb these errors outside negligible
+events. Divide by the norm of $f$ to prove the
+lower bound. The common term gives the upper bound.
+These estimates apply to $x'=x(s)$ at the base
+point of every mixed difference below.
+
+\paragraph{High differences in swap coordinates.}
+We use the mixed-difference argument of Sections~6--7
+of~\cite{diffuse}, giving the details for this
+restriction. For functions of $s$ the score's
+nonconstant affine part is $dt_1 B P_x s$ plus the
+remainder in~\eqref{eq:exp}, since $z$ is constant.
+The matrix $U=dt_1 B P_x$ has $O_q(1)$ Hilbert--Schmidt
+norm and maximum column norm $O_q(d^{-1/4})$ by
+\eqref{eq:B} and high moments. For independent
+masks $Z,Z'$ the two matrices satisfy
+$\|U(U')^*\|_{\HS}=O_q(d^{-1/2})$ by
+\eqref{eq:cross} with $P_xP_x^\top/2$, given $x$.
+
+The multilinear extension in $s$ of $R(x(s))$
+satisfies, for each fixed $t\ge1$,
+\begin{equation}\label{eq:swapder}
+      \|\nabla_s^t R(x(s))\|_{\HS}=O_q(d^{-t/8}).
+\end{equation}
+Indeed each derivative in a set of $t$ swap signs
+is a mixed difference divided by $2^t$ up to a sign.
+At $x(s)$ each changed pair flips its two bits if
+they differ and does nothing otherwise. Expand
+the mixed difference by the multilinear extension
+in the original bits. The surviving derivative
+terms use one or two positions from each of the
+$t$ pairs, with coefficients bounded by $C_t$.
+Each set of positions identifies its pairs, so the
+squared sum is at most a constant times the sum
+of squared derivative norms at orders $t$ through
+$2t$ at $x(s)$. Its marginal law is uniform.
+Use~\eqref{eq:R} with small enough $\epsilon'$.
+
+For completeness fix a positive integer $m$ and
+write $\Lambda^m$ as the average over $m$ independent
+masks of a product of their conditional angle kernels
+$1-(2/\pi)\angle(f,g)$. We bound the squared mixed
+differences of this average, summed over sets of $k$
+swap signs. Squaring introduces a second independent
+list of masks. We use the bounds above at the base
+point simultaneously for these finitely many masks.
+We may exclude negligible events on which a normalized
+bound exceeds $d^\delta$ for arbitrarily small fixed
+$\delta>0$. This costs negligibly in the original
+bounded kernels even after summing over all position
+sets.
+
+The order-$j$ derivatives in $f$ of the angular kernel
+on this good set are sums of finitely many products
+of pairings of their arguments with one another or
+with unit vectors at the base point, using every
+argument once. Their coefficients are bounded by
+$C_j\|f\|^{-j}\|\bar f-\bar g\|^{1-j}\le C_j A_0^{C_j}/d$
+for $j\ge1$. Differentiate
+$2\arcsin(\|\bar f-\bar g\|/2)$ using the normalization
+and norm derivatives as in~\cite{diffuse}.
+The same bounds hold on segments changing $f$ by
+at most $1/(C A_0^C)$ by~\eqref{eq:gap}. All changes
+from flipping up to $k$ swaps are smaller than
+$d^{-1/16}$ outside negligible probability by
+\eqref{eq:swapder} and the column bounds.
+Thus we may Taylor expand at the base point to any
+fixed inverse-polynomial precision, choosing the
+order high enough and then $\delta$ small enough.
+
+For the mixed difference in a set $I$ of $k$ swaps,
+the surviving Taylor terms use nonempty subsets
+$J\subseteq I$ covering $I$, with one argument
+$\partial_J R(x(s))$ in swap variables or a singleton
+column $U_i$ per slot. This follows by expanding each
+increment in the flipped positions and canceling terms
+missing any required index. The signs include
+$\chi_J(s)$ in each slot. All other coefficients and
+unit vectors depend on the base vectors and the slot
+pattern, independently of the actual indices.
+Expand the two lists for the square. We recall how
+to sum these products.
+\begin{itemize}
+\item Sum over ordered distinct indices and divide by
+$k!$, then use inclusion-exclusion for distinctness.
+In each resulting partition some indices are identified
+and the groups are summed independently over all swaps.
+A derivative array with repeated positions in the same
+slot is extended by zero.
+\item A position identified with no other and occurring
+exactly twice, as singleton columns on the two sides,
+has cancelling sign factors. Its summation contracts
+the two slots to $U(U')^*$. The pairings link these
+operators in chains or cycles of length at least two.
+Use the product of Hilbert--Schmidt norms for the
+absolute traces of cycles by Cauchy--Schwarz, and
+operator norms and the norms of the endpoints for
+chains. Each such position therefore gives a factor
+$O_q(d^{-1/2})$.
+\item In each remaining group of $h$ positions let
+$a$ be the number of derivative occurrences and $b$
+the number of singleton columns. Then $a+b\ge2h$.
+Bound $b'=\min(b,a+b-2)$ singleton columns by
+their maxima. Each group index still belongs to at
+least two arrays. The sum of the absolute product
+is bounded by the product of their counting-measure
+$\ell^2$ norms. This follows by summing one index at
+a time with H\"lder, using that each exponent is at
+least two. The derivative arrays cost $O_q(d^{-1/8})$
+per position by~\eqref{eq:swapder}, and remaining
+singleton arrays have bounded norms. Thus the
+group gains at least the exponent
+$a/8+b'/4\ge h/8$, since $a+b'\ge h$ for $h\ge2$
+and also for a remaining group of size one.
+\end{itemize}
+H\"lder in the base randomness now bounds the expected
+sum of squared differences by $C_{k,m}d^{-k/8}$.
+By Parseval a coefficient of degree $l\ge k$ occurs
+with factor $4^k\binom lk$ in this sum. Hence
+$\|\Pi_{\ge k}^s \Lambda^m\|_2\le C_{k,m}d^{-k/16}$.
+Since $1-\Lambda=O_q(d^{-1/2})$ by~\eqref{eq:gap},
+Taylor expansion of $\Phi$ at one through order $k$
+proves~\eqref{eq:swapbound} upon choosing $k>16A$.
+
+\paragraph{Consequence for the target.}
+Take $A>\tau$. For any function $h$ on the input
+cube the map $h\mapsto h(x(s))$ preserves second
+norm under independent uniform $x,s$. By
+\eqref{eq:swapbound} the map $h\mapsto
+\Pi_{\ge k}^s(\Gamma h)(x(s))$ has operator norm
+$O(d^{-A})$ by the kernel second norm bound.
+Telescoping the powers in~\eqref{eq:path} shows that
+all iterates through $T$ have vanishing norm on these
+swap levels. Consequently learning requires
+\begin{equation}\label{eq:within}
+             \E_{x,s}\left|\Pi_{\ge k}^s Y(x(s))\right|^2
+                                                       =o(1)
+\end{equation}
+uniformly in the matching. Indeed the trajectory
+errors transfer under the same isometry, and the
+bound on the deterministic powers is independent of
+the matching.

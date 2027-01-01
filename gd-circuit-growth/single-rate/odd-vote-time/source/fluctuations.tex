@@ -1,0 +1,181 @@
+\section{The coefficients of the second update}\label{sec:coef}
+
+The mean of the score depends on a full gate in each argument
+of $K$. Its fluctuations involve smaller subsets. We will need
+individual coefficient bounds as well as a sharper formula
+for the variance at a singleton.
+
+For any odd set $S$ of $j<k$ bits put
+\[
+ u_S=f\chi_S,\qquad d_S=\ip{u_S}{\phi'(G)-q_0},\qquad
+ m(S)=\max_{g\in\Gates}|S\cap g|.
+\]
+A singleton subscript abbreviates the corresponding one-element
+set. In particular $d_i=d_{\{i\}}$. We reuse the notation
+$\lambda_S$ of Lemma~\ref{lem:edge} with $B_*=\lceil 200\Lambda\rceil$.
+
+\begin{lemma}\label{lem:variance}
+Uniformly over the indicated sets and bits,
+\begin{align}
+ \E d_S^2&\le C r^{-k-j-1+2m(S)},\label{eq:genvar}\\
+ \E d_i^2&=\mu^2 r^{-k}
+       \left(\alpha_i^{2k}\Gamma_*+
+            q_2^2 ab\, M_{k+1}^2\alpha_i^2\right)
+                         +O(r^{-k-1/2}).\label{eq:singvar}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Since $G$ has unit pointwise variance, the covariance kernel
+of $\phi'(G)$ is
+\[
+ \CalC=\sum_{s\ge2,\ s\ {\rm even}}\frac{q_s^2}{s!}K^{\circ s}
+\]
+by the Gaussian Hermite formula. Then
+$\E d_S^2=\ip{u_S}{\CalC u_S}$. The sum of terms with $s\ge6k$
+has Hilbert--Schmidt norm $O(r^{-3k})$ by $|K|\le1$ and
+$\|K\|_{12k}=O(r^{-1/2})$ from \eqref{eq:short}.
+In each remaining term we can use $K_*^{\circ s}$ with
+Hilbert--Schmidt error $O(r^{-\lceil 200\Lambda\rceil})$ by H\"older and
+Lemma~\ref{lem:edge}.
+
+\paragraph{All small sets.}
+Expand $f$ in the Walsh basis of the gate products. For a union
+$A$ of $l$ gates write its coefficient as $\hol f_A$, so that
+$\sum_A\hol f_A^2=1$. The Walsh indices of $u_S$ are
+$S\triangle A$. Since $s$ is even the monomials of
+$K_*^{\circ s}$ are even in each argument, so we need only
+odd $l$. They also have bounded degree, so only boundedly
+many values of $l$ arise. By the power estimate in
+Lemma~\ref{lem:edge}, each quadratic form is bounded by a
+constant times the square of
+\begin{equation}\label{eq:sum}
+ \sum_{A}|\hol f_A|\,r^{-|S\triangle A|/2}
+\end{equation}
+over these values of $l$.
+For a single gate meeting $S$ the sum is at most
+$C r^{-(k+j+1)/2+m(S)}$, since $|p_g|\le C/\sqrt r$ and
+there are at most $j$ choices. Disjoint gates contribute at
+most $C r^{-(k+j-1)/2}$, no larger since $m(S)\ge1$.
+For $l\ge3$, Cauchy--Schwarz and $|S\triangle A|\ge kl-j$
+give $O(r^{-(k-1)l/2+j/2})$, smaller than the first bound by
+at least a factor $r^{-1}$ since $j\le k-2$. This proves
+\eqref{eq:genvar}.
+
+\paragraph{The singleton variance.}
+Fix $i\in g$. By \eqref{eq:sum} the only indices we need for
+\eqref{eq:singvar} are $\hat i$ with coefficient $p_g$, and
+$\{i\}\cup h$ with coefficient $p_h$ for $h\ne g$.
+Terms involving cancellation in a power of $K_*$ cost
+$O(r^{-k-1})$ by the extra factor in Lemma~\ref{lem:edge}.
+We list the remaining possibilities.
+\begin{enumerate}
+\item At the pair $(\hat i,\hat i)$ the leading terms partition
+$\hat i$ into $s$ nonempty odd sets with the same partition in
+both arguments. Indeed no factor can contain a full gate in
+its symmetric difference. There are $s!$ orderings. Summing
+over $s$ with the Hermite weights, using \eqref{eq:lambda}
+and multiplying by $p_g^2$, gives
+$\mu^2 r^{-k}\alpha_i^{2k}\Gamma_*+O(r^{-k-1/2})$.
+
+\item The pair $(\hat i,\{i\}\cup h)$ for $h\ne g$ is
+disjoint with union two gates. It cannot split into two or
+more factors without cancellations. Each factor would need
+a nonempty union of an even number of full gates. The same
+holds in reverse order.
+
+\item Equal pairs $(\{i\}\cup h,\{i\}\cup h)$ with $h\ne g$
+have total contribution $O(r^{-k-1})$ by the coefficient bound
+and $\sum_h p_h^2\le1$. For distinct $h,l\ne g$ the pair
+$(\{i\}\cup h,\{i\}\cup l)$ has exactly one common bit.
+One factor must use this bit on both sides, since no other
+bit in its gate is present. The two full gates must occur
+in a single factor by the symmetric difference condition.
+Since $s\ge2$, only $s=2$ is possible. The two orders give
+the contribution
+\[
+ q_2^2 \lambda_{\{i\}}
+       \sum_{\substack{h,l\ne g\\ h\ne l}}\omega_{hl}p_h p_l
+   =q_2^2 b a\,\mu^2 r^{-k}\alpha_i^2 M_{k+1}^2
+                    +O(r^{-k-1/2})
+\]
+by \eqref{eq:lambda}--\eqref{eq:omega}.
+\end{enumerate}
+This proves the lemma.
+\end{proof}
+
+\subsection{The linear and nonlinear parts}
+
+Let $\phi'_J$ denote the Hermite expansion of $\phi'$ truncated
+at a sufficiently large fixed even degree $J$, and put
+$d_{S,J}=\ip{u_S}{\phi'_J(G)-q_0}$. Define
+\begin{align}
+ W_i&=r^{(k+1)/2}\lambda_{\{i\}}d_{\{i\},J}/\mu,&
+ L(x)&=\sum_i W_i x_i,\notag\\
+ c_S^*&=r^{(k+1)/2}\lambda_S d_{S,J}/\mu,&
+ Q(x)&=\sum_{\substack{3\le |S|\le k-2\\ |S|\ {\rm odd}}}
+                         c_S^* x_S .                    \label{eq:LQ}
+\end{align}
+Here $L$ without a subscript denotes a scalar function,
+whereas $L_j$ in \eqref{eq:short} was a kernel.
+
+\begin{lemma}\label{lem:P}
+There is a polynomial $\widetilde P(x,G)$ of bounded degree
+in the signs $x$ and underlying Gaussian variables, with
+\begin{align}
+ \|P-\widetilde P\|_{L^2(X,G)}&=O(r^{-100\Lambda}),\label{eq:poly}\\
+ \widetilde P(x,G)&=L(x)+Q(x)+\delta q_0 a M_{k+1} U_*(x)
+                            +O_{L^h(X,G)}(\delta r^{-1/2}).
+                                                         \label{eq:score}
+\end{align}
+For each fixed finite $h\ge1$ we have
+\begin{equation}\label{eq:sizeQ}
+ \|W_i\|_h=O_h(r^{-1/2}),\qquad
+ \|c_S^*\|_h=O_h(r^{-3|S|/2+m(S)}),\qquad
+ \|Q(X)\|_h=O_h(r^{-1}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use $K_*$ from Lemma~\ref{lem:edge} at $B_*=\lceil 200\Lambda\rceil$ and
+$\phi'_J$ in place of $K,\phi'$ in the formula for $P$.
+Before scaling, the error of replacing $K$ alone costs
+$O(r^{-\lceil 200\Lambda\rceil})$ in RMS. The covariance of the discarded Hermites
+has Hilbert--Schmidt norm at most
+$C\|K^{\circ J}\|_{\HS}=O_J(r^{-J/2})$ by \eqref{eq:short}.
+Thus the squared error after integration against $fK_*$ is at
+most this times $\|K_*\|_{\HS}^2$. Taking $J\ge1000\Lambda$ gives
+\eqref{eq:poly}.
+
+The mean of $A$ is $q_0 Kf$. By \eqref{eq:short},
+\begin{equation}\label{eq:projmean}
+ K f=a\mu M_{k+1}r^{1-k} U_*+O_{L^2}(r^{1/2-k}),
+ \qquad
+ K U_*=a M_{2k}r^{1-k} U_*+O_{L^2}(r^{1/2-k}).
+\end{equation}
+Indeed the only part of $J_2$ acting on gate functions has
+a full gate on each side. By \eqref{eq:omega} the matrix
+of those terms differs from
+$a(\alpha_g^k\alpha_h^k)_{gh}/r^k$ by a matrix of operator
+norm $O(r^{1/2-k})$ by absolute row and column sums, including
+its missing diagonal. Diagonal terms on gate functions have
+norm $O(r^{-k})$ by their minimum visible level.
+In the centered part the $J_2$ contribution has squared
+norm at most $\|J_2\|_{\HS}^2\|\CalC\|_{\op}=O(r^{1-2k})$
+since $\|\CalC\|_{\HS}=O(r^{-1})$ by the power expansion.
+The diagonal terms at levels at least $k$ cost $O(r^{-k})$
+in RMS by their operator norm, and the remainder costs
+$O(r^{1/2-k})$ by \eqref{eq:short}. After scaling, these
+estimates give \eqref{eq:score} in $L^2$, since the same
+bounds apply with $K_*,\phi'_J$. All retained expressions are
+polynomials of fixed degree, so hypercontractivity gives the
+stated $L^h$ estimate.
+
+The coefficient bounds in \eqref{eq:sizeQ} follow from
+Lemma~\ref{lem:variance} since Hermite truncation only decreases
+each variance, and from hypercontractivity. For a fixed size
+$j$ and $m(S)=l$ there are $O(r^{1+j-l})$ choices of $S$.
+By orthogonality in $X$ their total RMS is
+$O(r^{1/2-j+l/2})=O(r^{-1})$ for $j\ge3$.
+Again apply hypercontractivity.
+\end{proof}

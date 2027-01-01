@@ -1,0 +1,107 @@
+\section{Control of individual neurons}\label{sec:regular}
+
+We call a state regular at step $t$ if the following inequalities
+hold at $p=p_t$. Fixed constant factors in these inequalities
+are harmless in the deterministic estimates:
+\begin{align}
+ &\max_i\sqrt m\,\big(|a_i|+\|Y_{i,:}\|+\|L_{i,:}\|+
+                                 \|L_{:,i}\|\big)\le p M^{10},
+                                                 \label{eq:cap1}\\
+ &\max_i\sqrt m\,\|(V_0(U_2-U_2^0))_i\|_n
+                                   \le\lambda p M^{20},\label{eq:cap2}\\
+ &w=V_0^\top D_3 a,\qquad
+   \max_j\sqrt m\,\|w_j\|_n\le p^2 M^{20},\qquad
+               \max_j\sqrt m\,\|w_j\|_{4,n}\le p^{7/2}M^{40}.
+                                                 \label{eq:cap3}
+\end{align}
+Regularity will be proved from the Gaussian initial law,
+without imposing any restrictions on the optimizer.
+All deterministic calculations first assume it only at
+the steps already taken. The importance of the second
+condition is that the preactivation contribution from the
+fixed matrix $V_0$ is smaller than the leading one from $L$
+on each neuron separately.
+
+\paragraph{Effect of training $B$.}
+Suppose $t\le C_0/\lambda$ and all earlier states have
+size $\|a\|+\|Y\|_{\fro}+\|L\|_{\fro}\le d^2$.
+The pointwise $B$ derivative has norm at most
+$\|a\|\|V\|_{\op}\|W\|_{\op}\sqrt{d/m}$, so
+$\|B-B_0\|_{\fro}\le d^{12}/\sqrt m$ by direct summation
+using $|F|\le\|a\|$. Its effect on scores is at most
+$d^{30}/m$. Under~\eqref{eq:cap1}--\eqref{eq:cap3}, its
+effect on the update of $\Theta$ is at most
+\begin{equation}\label{eq:Berror}
+                      d^{90}m^{-3/4} .
+\end{equation}
+Here is a verification. The changes of $U,U_2,U_3$ in
+Euclidean norm are at most $d^{23}/m$ pointwise, and the
+unnormalized changes in $Z_2,Z_3$ at most $d^{23}/\sqrt m$.
+The change in $D_3 a$ costs at most $d^{26}/m$ by the
+sup norm of $a$. In $(D_2^{\rm new}-D_2)V^\top D_3 a$
+the coordinate fourth moment norms of the second factor
+are at most $d^{23}/\sqrt m$ by~\eqref{eq:cap1} and
+\eqref{eq:cap3}. The sum over coordinates of the squares
+of the fourth moment norms of the mask differences is
+at most $\sqrt m$ times the square root of the sum of
+their fourth moments, hence at most $C d^{46}/\sqrt m$.
+H\"older gives the needed $m^{-3/4}$ bound after taking
+the square root of the product. The pointwise norms of
+the other factors and the residual are at most polynomial
+in $d$ by~\eqref{eq:gradient}, well within~\eqref{eq:Berror}.
+This error is small even compared with individual row
+scales. A cruder bound $d^{40}/\sqrt m$ without regularity
+suffices when used only on the scores or on a bounded
+early trajectory.
+
+\paragraph{Two kinds of comparisons.}
+We will compare a regular state $\Theta$ to its reference
+$\Theta_*$, or to a second regular state $\widetilde\Theta$
+whose initial $a_0,V_0,W_0$ are within $M^2/\sqrt m$ of
+the first initial state in parameter norm. In both cases
+use the same $B_0$ and sample. The reference satisfies
+\eqref{eq:cap1}--\eqref{eq:cap2} by~\eqref{eq:refrows}.
+It will be sufficient to have~\eqref{eq:cap3} at the
+first endpoint. For the second regular run, its row
+and preactivation bounds in~\eqref{eq:cap1}--\eqref{eq:cap2}
+can be used relative to the first initialization up to
+fixed factors. For example the change in the initial
+second-layer features in RMS is at most
+$C\lambda M^2/\sqrt m$, and the change of $V_0$ on
+$U_2-U_2^0$ costs at most $C\lambda p M^2/\sqrt m$.
+In either comparison suppose the sizes are at most $C p$,
+where the fixed constant is chosen large enough for the
+reference and states within a small relative distance of it.
+
+We collect some consequences. Write $\Delta Z_{li}=Z_{li}-
+Z_{li}^0$ at either endpoint. By~\eqref{eq:initial},
+\begin{equation}\label{eq:smallshifts}
+ \max_j\|\Delta Z_{2j}\|_{8,n}\le C\lambda p M^{10},
+ \quad U_2=U_2^0+\diag(A_j)Y U+
+                         O_{4,n}(\lambda^2p^2 M^{10}).
+\end{equation}
+For the last error use the coordinate bound
+$C|\Delta Z_{2j}|\,|Y_{j,:}U|$ and sum squares using the
+first bound and~\eqref{eq:initial}. Also
+\begin{equation}\label{eq:topshift}
+ \Delta Z_{3i}=s_i+e_i,\quad
+ s_i=\sqrt m\,L_{i,:}\diag(A_j)Y U,\quad
+ \|s_i\|_{8,n}\le C\lambda p^2M^{10},\quad
+ \|e_i\|_n\le C\lambda p M^{30}.
+\end{equation}
+Indeed the other contributions are $V_0(U_2-U_2^0)$,
+$L U_2^0$ and the propagated remainder from~\eqref{eq:smallshifts},
+all multiplied by $\sqrt m$. The latter costs at most
+$C\lambda^2 p^3 M^{20}$.
+Thus for either endpoint, or any convex combination of
+their scalar third preactivations with the corresponding
+combination of the $s_i$,
+\begin{equation}\label{eq:mask}
+    \phi'(Z_{3i})=D_i+D_i' s_i+O_{2,n}(\lambda p M^{40}).
+\end{equation}
+Drop $e_i$ by Lipschitz continuity then bound the Taylor
+remainder by $C\|s_i\|_{4,n}^2$, using $\lambda p^3\le C$.
+Also $\|\phi''(Z_{3i})-D_i'\|_n\le C\lambda p^2 M^{30}$.
+At the second layer $\phi'(Z_{2j})$ differs from $A_j$
+by at most $C\lambda p M^{10}$ in eighth moment, including
+on the segment between the two preactivations.

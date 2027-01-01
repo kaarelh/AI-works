@@ -1,0 +1,239 @@
+\section{The first two updates at finite width}\label{sec:transfer}
+
+Write $\ip uv=u^\top v/m$ and $\nr u=\|u\|_2/\sqrt m$.
+For a pair $[V,b]$ use $(\|V\|_{\HS}^2+\nr b^2)^{1/2}$,
+where $\HS$ denotes the Frobenius norm. In the network use the
+reverse fields
+\[
+     g_H=a,\qquad q_l=\phi'(z_l)g_l,\qquad
+                        g_{l-1}=V_l^\top q_l
+\]
+with componentwise products. Let $\E_n$ denote the training
+average and write $A=a/L$, $e(x)=f(x)-F(x)$. Direct
+differentiation gives simultaneous increments
+\begin{align}
+ \Delta A&=\eta\,\E_n e(x)h_H(x),\qquad
+ \Delta W=D\,\E_n e(x)q_1(x)x^\top,\nonumber\\
+ \Delta b_l&=D\,\E_n e(x)q_l(x),\qquad
+ \Delta U_l=\frac D{\sqrt m}\E_n e(x)q_l(x)h_{l-1}(x)^\top .
+                                                    \label{eq:gd}
+\end{align}
+We call an error negligible if by raising the polynomial thresholds
+we can make it smaller than any requested fixed inverse power
+of $d$. Only finitely many such requests will be used. All
+finite-width conclusions below hold with probability tending to
+one. The exponents in the power estimates needed before choosing
+$\zeta$ are uniform over $0<\zeta<1/40$.
+
+\subsection{Smooth reference fields}
+
+At the initial parameters compute the vector counterparts of
+\eqref{eq:smooth} with $Q_{1,A}^{(d)}$ replaced by
+$d^{j/2}\E_X\chi_A(X)q_1^0(X)$. Call these columns $h_1^\circ(u)$.
+Run the initial upper network on them to obtain
+$h_l^\circ(v),z_l^\circ(v),g_l^\circ(v),q_l^\circ(v)$ for
+$l\ge2$. These fields are computed from the entire input cube for
+analysis. Set $b_d=(\log d)^{-2}$ and define
+\begin{align*}
+     \alpha_{l,uv}&=M_v C_l(v,u),&
+            m_{l,i}(v)&=\phi'(z_{l,i}^\circ(v)),\\
+     B_{l,i}(u)&=\sum_v\alpha_{l,uv}q_{l,i}^\circ(v),&
+     R_{l,i}(u)&=\max_v|\alpha_{l,uv}|m_{l,i}(v),\\
+     S_{l,i}^\circ(u)&=\sgn B_{l,i}(u),&
+            S_1^\circ(u)&=h_1^\circ(u).
+\end{align*}
+Here the $\alpha$ are deterministic constants from
+Section~\ref{sec:finite}. Arbitrary signs can be used on ties.
+
+\begin{lemma}\label{lem:transfer}
+The reference preactivations and incoming reverse fields have
+bounded empirical fourth moments. For all $u,v$ we have
+\begin{align}
+ \ip{h_l^\circ(v)}{S_l^\circ(u)}
+             &=\E\Phi_l(v)S_l(u)+O(b_d)\qquad (1\le l<H),
+                                                \label{eq:overlap}\\
+ \ip{S_H^\circ(v)}{S_H^\circ(u)}
+             &=\mathcal K_{v,u}+O(b_d).          \label{eq:gram}
+\end{align}
+For $l=1$ the error in \eqref{eq:overlap} has power accuracy.
+For any sufficiently small fixed $\nu>0$ and any fixed $C_*>0$
+the following hold simultaneously for all $u$. At each interior
+layer $2\le l<H$, outside a fraction $O(b_d)$ of rows,
+\begin{equation}\label{eq:interior}
+  R_{l,i}(u)\ge d^{-\nu},\qquad
+  |B_{l,i}(u)|>C_* b_d R_{l,i}(u)
+                           \left(1+\sum_v|g_{l,i}^\circ(v)|\right).
+\end{equation}
+At $H$, outside a fraction $O(\sqrt{b_d})$ of rows,
+\begin{equation}\label{eq:top}
+   R_{H,i}(u)\ge d^{-\nu},\qquad |a_i^0|\ge d^{-\nu},\qquad
+   \left|\sum_v\alpha_{H,uv}m_{H,i}(v)\right|
+                                     > C_* b_d R_{H,i}(u).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First consider the scalar limit. Use the same quantities without
+a row index, replacing the reference fields by the variables in
+Section~\ref{sec:finite}. With these replacements
+$\Pr(R_l(u)<2d^{-\nu})=O(b_d)$ by the second moments of the
+preactivations and $\phi'(z)\ge e^{-2|z|}$, since at least one
+$|\alpha_{l,uv}|$ is bounded below for each $l,u$.
+The readout is standard normal.
+
+At an interior layer condition on all previous random variables
+before the fresh reverse Gaussian in Lemma~\ref{lem:fresh}.
+The incoming field $g_l^*$ has the form $\mu+Y$ for an already
+known center of bounded second moment and a centered Gaussian
+with fixed positive definite covariance. The normalized
+$Z=B_l(u)/R_l(u)$ is a linear form in $\mu+Y$ with coefficients
+bounded by one, one of them of magnitude one. It has bounded
+conditional density. Gaussian regression gives
+$\|Y\|_2\le C(|Z|+\|\mu\|_2)+\|Y_\perp\|_2$ with $Y_\perp$
+conditionally independent of $Z$ and of bounded second moment.
+Thus for small $\epsilon>0$ the probability of
+\[
+      |Z|\le \epsilon(1+\textstyle\sum_v |g_l^*(v)|)
+\]
+is $O(\epsilon)$, by absorbing $C\epsilon|Z|$ on the left
+and integrating the conditional density bound.
+
+At the top, for the inequality on the mask sum in \eqref{eq:top},
+take a union over possible maximizing indices in $R_H$.
+Condition on the other forward coordinates. The remaining
+argument of $\phi'$ has bounded conditional density by the fresh
+covariance. To be within $\epsilon R_H$ of cancellation,
+$\log\phi'(z)=-2\log\cosh z$ must lie in an interval of length
+$O(\epsilon)$, unless cancellation is impossible. Its inverse
+image has length $O(\sqrt\epsilon)$ by the quadratic behavior
+at zero and monotone derivative magnitude on each half-line.
+This gives an $O(\sqrt\epsilon)$ probability bound.
+These arguments also give
+$\Pr(|B_l(u)|\le d^{-\tau})=O(b_d)$ for any small fixed
+$\tau>0$. Use $R_l\ge d^{-\tau/3}$, also $|a|\ge d^{-\tau/3}$
+at the top, and take $\epsilon=d^{-\tau/3}$.
+
+We detail the transfer of these estimates, since the finite
+fields have strong row dependence. The quantitative Gaussian
+recursion of Section~\ref{sec:modes} applies directly to the
+smooth columns, including fixed powers. Their scalar fourth
+moments are bounded by the proof of Lemma~\ref{lem:limit}.
+It also applies to any fixed number of products and smooth
+thresholds of these fields at polynomial precision. For example
+$\mathbf 1_{\{x\le0\}}$ is bounded above by a smooth function
+equal to one for $x\le0$ and zero for $x\ge d^{-\gamma}$.
+One can smooth $|x|$ by $\sqrt{x^2+d^{-2\gamma}}$ and then
+take pairwise maxima using this absolute value. All these
+univariate functions have polynomial derivative bounds at fixed
+orders.
+
+For clarity take $\gamma>0$ so small that under the coupling of
+Lemma~\ref{lem:limit} the scalar reference fields and their limits
+differ by at most $d^{-4\gamma}$ except on an event of probability
+$O(d^{-\gamma})$, decreasing $\gamma$ as necessary. Their norms
+are at most $d^\gamma$ except on another such event by bounded
+second moments. Smooth at precision $d^{-2\gamma}$ in the
+preceding threshold constructions. Then each expression whose
+sign is tested in \eqref{eq:interior} and \eqref{eq:top} changes
+by $O(d^{-\gamma})$, including smoothing and the coupling error.
+Choose $\nu<\gamma/3$. At $R_l\ge2d^{-\nu}$ this error is
+absorbed by increasing $C_*$ by one. For the lower thresholds
+on $R_l,|a|$ use the doubled thresholds. The scalar estimates
+therefore bound the means of the smooth majorants, and the
+Gaussian recursion transfers these to empirical fractions.
+The same reasoning with $\tau<\gamma/3$ gives the empirical
+small-interval bound for $B_{l,i}$. Consequently replacing the
+signs by $\phi(d^\gamma B_{l,i})$ changes bounded empirical
+products in \eqref{eq:overlap} and \eqref{eq:gram} by $O(b_d)$,
+and the same holds in the scalar limit. Apply the recursion
+to the smoothed products and Lemma~\ref{lem:limit} to their
+scalar values. For the bottom Gram no second smoothing is needed,
+so the error is of power order. This proves the lemma.
+\end{proof}
+
+\subsection{What the first gradients do}
+
+\begin{lemma}\label{lem:initial}
+For every $1\le t\le T$ the bottom discrepancy
+$\nr{h_1^t(x)-h_1^\circ(R(x))}$ is small to power accuracy
+outside sets of empirical and test measure at most
+$\exp(-d^{c_0})$ for some $c_0>0$. At every $l\ge2$,
+\begin{equation}\label{eq:upper}
+ [V_l^2,b_l^2]=[V_l^0,b_l^0]+
+     D\left(\sum_v M_v q_l^\circ(v)
+                     [h_{l-1}^\circ(v)^\top/m,1]+E_l\right)
+\end{equation}
+where $E_l$ is small to power accuracy in pair norm.
+\end{lemma}
+
+\begin{proof}
+These are first-gradient estimates as in~\cite{third}. We give
+details for the present smooth reference. Each fixed degree-$b$
+Fourier coefficient of $q_l^0,h_H^0$ or
+$q_l^0(h_{l-1}^0)^\top/m$ has expected squared norm $O_b(d^{-b})$
+in row RMS or Frobenius norm respectively. This follows by
+permutation symmetry, Parseval and bounded expected squared
+norm, using the initial operator moments. Population gradient
+terms from $F_0$ are negligible since
+$\E|F_0(x)|^4\le3/(m^2L^4)$.
+The first empirical sampling errors have expected squared norm
+$O(D^2(d+1)/n)$ by conditional variance, with $W$ normalized by
+$\sqrt m$. Thus $a,b_l,V_l$ change by power-small amounts,
+since $D^2 d^{-k}=d^{-1+2\delta}$. For the first matrix,
+\[
+     (W^1-W^0)x=d^\delta\sum_{|A|=j}p(x)_A
+                 d^{j/2}\E_X\chi_A(X)q_1^0(X)+(E+E')x ,
+\]
+where $E$ is sample independent and power-small and $E'$ is
+negligible in normalized Frobenius norm. Indeed multiplication
+by one relevant sign in the gradient gives the displayed leading
+terms. The remainder has degree at least $k$ on relevant columns
+and $k+1$ elsewhere.
+
+By Lemma~\ref{lem:modes} and the conditional Gaussian bound at
+the start of Lemma~\ref{lem:limit}, the arguments of the bottom
+signs before the factor $d$ exceed $d^{-\beta}$ in magnitude
+except on a power-small row fraction for some
+$0<\beta<\delta/4$. To transfer this from the scalar limit use
+the smooth majorant as above with a sufficiently small $\beta$.
+The leading term therefore has size at least $c d^{3\delta/4}$
+on retained rows. We may also retain only rows with bounded
+$W^0,E$ row norms, biases bounded by $d^{\delta/3}$ and negligible
+errors costing at most one uniformly on the cube. The discarded
+fraction is power-small by Gaussian tails and Markov. The
+sample-independent linear terms have subgaussian tails per
+retained row, so the intended sign has margin at least
+$d^{\delta/2}$ outside an exponentially small fraction in a
+power of $d$ of inputs. For training examples apply the bound
+before the sample-dependent deletions and use Markov on the joint
+row and input fraction. Discarding a further exponentially small
+row fraction leaves each retained row with this bound for both
+empirical and test inputs, with a smaller exponent.
+
+For all later steps $\nr{A^t}\le\nr{A^0}+t\eta$ by
+nonexpansion of the linear part of the readout update.
+The residuals and raw readout RMS are polynomially bounded.
+Inducting from the top in \eqref{eq:gd} bounds every upper
+operator norm and hence every incoming reverse RMS by polynomials
+through $T$. Discard another $d^{-1}$ row fraction to bound the
+empirical RMS of each remaining bottom incoming signal at each
+step by a polynomial, by summing squares over time. While
+the good margins retain half their size, the masks there are
+exponentially small. On the rare training exceptions use
+Cauchy--Schwarz. Each retained row then moves negligibly at
+every input, preserving the margins by induction. This proves
+the first claim by averaging over rows, applying Markov to the
+exceptional input sets and using saturation also in the smooth
+reference.
+
+At time one the upper fields differ from the reference fields
+by power-small errors in joint training and row RMS, inducting
+upwards by the operator bounds and then downwards by the
+bounded masks. For mask differences times incoming reference
+fields use H\"older with the bounded fourth moments from
+Lemma~\ref{lem:transfer}. The score $F_1$ is uniformly $O(1/L)$
+and the empirical label masses differ negligibly from $M_v$.
+Insert these estimates in \eqref{eq:gd} and use
+$\|uv^\top/m\|_{\HS}=\nr u\nr v$ and Cauchy--Schwarz to obtain
+\eqref{eq:upper}.
+\end{proof}

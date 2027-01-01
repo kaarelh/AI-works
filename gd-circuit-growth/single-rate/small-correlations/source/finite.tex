@@ -1,0 +1,208 @@
+\section{Training a finite network on the reused sample}\label{sec:finite}
+We compare the actual trajectory to the random reference. In
+particular, the comparison must accommodate an initial output
+of order $m^{-1/2}$. The curvature of a single neuron in a
+worst-case unit parameter direction can increase by a constant
+under a change of this size in the parameter metric.
+
+Write $\E_n$ for the empirical mean, $\|\cdot\|_n$ for empirical
+RMS and $T=\lfloor d^A\rfloor$. In this section let $J_t$ be the
+empirical derivative at $\bar\theta_t$ and put
+\begin{align*}
+   e_t&=F_{\bar\theta_t}-S_t,&
+   H_t&=\E_n(f-S_t)D^2 F_{\bar\theta_t}.
+\end{align*}
+We first record the following simultaneous estimates with high
+probability:
+\begin{align}
+ \max_t(\|e_t\|_n+\|e_t\|_2)&\le d/\sqrt m,&
+ \max_t\|J_t\|_{\op}&\le C_H,                         \label{eq:finite1}\\
+ \max_{t<T}\|\bar\theta_{t+1}-\bar\theta_t-
+                   \eta J_t^*(f-S_t)\|&\le m^{-2/3},&
+ \sum_{t<T}\eta\|H_t\|_{\op}&\le d^{-\delta/2}.       \label{eq:finite2}
+\end{align}
+All choices of $B$ here and below are sufficiently large.
+The state representation bounds the operator norms of the barred
+hidden-to-hidden matrices and the RMS of the barred readout. The sample second moment has norm
+at most two with high probability by entrywise concentration.
+This gives the derivative estimate. For the score estimate use
+the centered part of Lemma~\ref{lem:tree} and the expansion, including
+the initial term. Jensen gives the same moment bounds in empirical
+and population RMS, permitting the polynomial time union.
+
+For the population versions of \eqref{eq:finite2} first discard
+$h$ by \eqref{eq:high}. The reference update against $r_t$ holds
+through order $P$ by definition. Its remainder can be made smaller
+than any specified inverse power by the field estimates of the
+previous section. In the integrated curvature expand $D^2F$ and
+attach the residual at its root. Each term is a two-slot tree.
+The total multipliers, including the sum over time with factor
+$\eta$, are bounded by $d^{o(1)}\beta$ by \eqref{eq:res} since
+there is at least one residual. Use part 1 of Lemma~\ref{lem:tree}.
+Finally $S_t$ is uniformly bounded on the cube by its level
+estimates and Cauchy--Schwarz on each level. At the reference
+arrays, which depend only on initialization and the population,
+the sample errors for the gradient and Hessian averages have
+joint RMS over initialization and sample at most
+\[
+       n^{-1/2}d^{1/2+o(1)},\qquad
+       n^{-1/2}\sqrt m\, d^{1+o(1)},
+\]
+respectively, using the Hilbert--Schmidt norm for the second,
+by \eqref{eq:second} and the moment bounds. Markov's inequality
+and $n\ge m^{3/2}$ give \eqref{eq:finite2}. The same sample will
+be used at the actual parameters without further independence
+assumptions.
+
+\subsection{The correction at the scale of finite width}
+Define the parameter vector $v_0=0$ and
+\begin{equation}\label{eq:v}
+ v_{t+1}=(I-\eta J_t^*J_t+\eta H_t)v_t-\eta J_t^* e_t .
+\end{equation}
+Decrease $\eta_*$ if necessary. Then $I-\eta J_t^*J_t$
+is a contraction. Equations~\eqref{eq:finite1}--\eqref{eq:finite2}
+give
+\begin{equation}\label{eq:vbound}
+              \max_t\|v_t\|\le R/\sqrt m,\qquad R=d^{A+3}.
+\end{equation}
+
+For a vector field on data, use $\|\cdot\|_{p,\infty}$ for
+the empirical $L^p$ norm of its maximum absolute entry.
+For any fixed $p,D$ we claim that at the reference trajectory
+\begin{equation}\label{eq:spread}
+ \max_{t,l}\big(\|D z_l[v_t]\|_{p,\infty}
+              +\|D d_l[v_t]\|_{p,\infty}\big)\le d^{-D}
+\end{equation}
+with high probability, by taking $B$ large in terms of these
+fixed constants. To prove it, write
+$v_{t+1}=v_t+\eta H_t v_t+\eta J_t^*u_t$
+where $\|u_t\|_n\le C R/\sqrt m$. Substitute this summation
+formula $q$ times, ending branches at $J_s^*u_s$. The remainder
+has norm at most $d^{-\delta q/2}R/\sqrt m$ by \eqref{eq:finite2}.
+For a direction of norm $b$, first variations have
+$\|\cdot\|_{p,\infty}$ at most $d^3\sqrt m\, b$ with high
+probability, by propagating the variations in row RMS, using
+the reference backward maximum bounds from Section~\ref{sec:count}
+and then passing to the maximum. In the reverse recursion the
+forcing in the derivative of a mask is its forward variation
+times a bounded derivative and the original backward field.
+Choose $q$ large in terms of $A,\delta,D$.
+
+The other terms before averaging have direction of the form
+\[
+        D^2 F_{\bar\theta_{t_1}}(x_1)\cdots
+        D^2 F_{\bar\theta_{t_i}}(x_i)
+        \nabla F_{\bar\theta_s}(x_0),\qquad i<q.
+\]
+Hessians here are operators in the stated metric. Apply this
+direction to the first variation of a field on an additional
+example. Apart from at most $i+1$ explicit input inner products,
+the result is a sum of vector computations at barred arrays,
+by the gradient formulas in Section~\ref{sec:arrays}. Its empirical
+$L^{2p}$ norm of the maximum entry over the product of all
+the example indices is at most $d^{q+1}$ with high probability
+simultaneously over the polynomial list of times. Indeed each
+choice of indices has the law of a fixed list of independent
+inputs with possible repetitions, so the computation bounds of
+the preceding section apply in every fixed moment. Jensen and a
+union bound give the assertion even for arbitrarily large $n$.
+Now average against $u_s(x_0)$ and the bounded factors $f-S_{t_j}$
+at the other indices. Cauchy--Schwarz in the averaged indices
+costs only $C_q R/\sqrt m$ times that moment bound. The number
+of time tuples is at most $C_q(T+1)^q$. Thus $B$ sufficiently
+large proves \eqref{eq:spread}. This argument uses no independence
+between the forcing $u_s$ and the fields.
+
+\subsection{Closing the comparison}
+For completeness we detail the local derivative estimates used
+to turn \eqref{eq:spread} into stability. Let $D$ be sufficiently
+large in terms of $A,H$ and put $b=m^{-1/2}d^{-D}$.
+For $0\le s\le1$ and $\|w\|\le b$, write
+$\Delta=s v_t+w$. On the same high probability event the Hessian
+of the empirical loss $L_n$ obeys
+\begin{align}
+ \|D^2L_n(\bar\theta_t+\Delta)-(J_t^*J_t-H_t)\|_{\op}
+       &\le d^{-D/2},                                 \label{eq:hlocal}\\
+ \|D^2L_n(\bar\theta_t+s v_t)-(J_t^*J_t-H_t)\|_{\op}
+       &\le d^{-2D}.                                   \label{eq:hline}
+\end{align}
+Here are explicit rules for tracking the powers. Use
+\eqref{eq:spread} with exponent $5D$ and sufficiently high fixed
+moments. For $\Delta$ all linearized preactivations and backward
+fields have $\|\cdot\|_{p,\infty}$ at most
+\[
+                \zeta=d^{-5D}+d^3\sqrt m\,\|w\|.
+\]
+These bounds can be used for any required finite list of moments.
+At every input the linearized preactivation in row RMS is at most
+$C\sqrt d\,\|\Delta\|$. We claim that exact changes in preactivations
+and backward fields, in the same maximum-entry norms at lower
+fixed moments, are bounded by $d^{C_H'}\zeta$, with the exponent
+independent of $D,B$. To verify this, propagate the remainder after
+subtracting the first variation in row RMS. For a scalar smooth
+operation with input increment equal to linear term $u$ plus
+remainder $r$, its remainder is bounded entrywise by
+$C(|r|+|u|^2)$ by Lipschitz continuity and Taylor at $u$.
+The square has row RMS bounded by
+$\|u\|_\infty\|u\|_m$. A changed matrix times a changed vector
+costs at most $\|\Delta\|$ times the row RMS change.
+Thus forward remainders are at most
+$d^{C_H'}\zeta\|\Delta\|$ in empirical moments of row RMS,
+using $\|\Delta\|\le\zeta$ for $B$ large.
+For the reverse pass the additional products are a changed
+mask times a changed backward field and a mask remainder times
+the original backward field. The former is bounded using
+the changed mask maximum after converting the forward remainder
+by $\sqrt m$, and the latter uses the original maximum.
+One can use the updated bounded mask on the backward remainder.
+The linear backward variations have row RMS at most
+$d^3\|\Delta\|$ in fixed moments by the same first-variation
+estimate as above. H\"older over inputs consequently gives
+$d^{C_H'}\zeta\|\Delta\|$ also for the reverse remainders,
+increasing the fixed exponent as necessary. Conversion by
+$\sqrt m$ costs at most $2R$ after including $\|\Delta\|$.
+Thus the exponent in the maximum bounds can also depend on $A$.
+Only a fixed number of products is used, so taking twice the
+required moment at each use of H\"older suffices.
+
+In the first variations for arbitrary unit directions, propagate
+differences in row RMS with these bounds on the changes of masks
+and weights. The operator norm change of the empirical Jacobian
+is at most $d^{C_{H,A}}\zeta$. The same bound holds for the
+empirical RMS of the operator norm change of the individual
+score Hessians by \eqref{eq:second}, using row RMS for both
+unit-direction variations and maxima for mask and backward
+coefficients. These estimates are uniform in the ball since
+the bounds for $w$ are pointwise operator estimates followed
+by empirical moments. Finally
+\[
+ D^2 L_n=J^*J+\E_n(F-f)D^2F .
+\]
+The difference between the score and $S_t$ has empirical RMS
+at most $d/\sqrt m+C\|\Delta\|$ by \eqref{eq:finite1} and the
+Jacobian bound. The individual Hessian norms have polynomial
+RMS by the preceding estimates. Taking $D$ and then $B$ large
+gives \eqref{eq:hlocal}--\eqref{eq:hline}.
+
+Let $w_t$ be the actual state minus $\bar\theta_t+v_t$.
+Taylor integration first along $v_t$ and then along $w_t$,
+using \eqref{eq:v}, gives while $\|w_t\|\le b$
+\[
+ \|w_{t+1}\|\le
+ (1+\eta\|H_t\|_{\op}+\eta d^{-D/2})\|w_t\|
+           +m^{-2/3}+\eta d^{-2D}R/\sqrt m .
+\]
+The product of the multipliers is bounded by two for large $d$
+and the additive terms sum to $o(b)$. This closes induction from
+$w_0=0$. The population Jacobian bound and \eqref{eq:finite1}
+prove Theorem~\ref{thm:small}.
+
+To summarize the choices, first take $D$ large relative to $H,A$
+and choose $q$ in \eqref{eq:spread} using exponent $5D$. Then
+take any sufficiently large fixed $B$, including $B>2(Q+A+5)$.
+With these fixed choose the internal precision $M$ much larger
+than $B,A,Q$, the low cutoff $L$ for that precision, and $P$
+sufficiently large for all the computations through the fixed
+chain length $q$. Finally choose $L'$ and the number of differences
+in \eqref{eq:diffhigh}. Constants at these last stages may be
+large. No further increase in $B$ is needed.

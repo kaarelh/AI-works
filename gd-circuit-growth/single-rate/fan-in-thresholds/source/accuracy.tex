@@ -1,0 +1,115 @@
+\section{Changing the accuracy requirement}\label{sec:accuracy}
+
+\begin{corollary}\label{cor:fixed}
+Allow the polynomial exponent to depend on the desired
+fixed tolerance. For every $\epsilon>0$ ask for test RMS at
+most $\epsilon$ with probability tending to one, in polynomially
+many steps and above polynomial sample and width thresholds.
+For any $\rho,\theta$ in our model, including the full fan-in
+initialization, this holds exactly when
+\[
+         \lim_{k\to\infty}\limsup_{d\to\infty}
+                         \|P_{>k}f\|_2=0 .
+\]
+\end{corollary}
+
+\begin{proof}
+Use the large-sample curves in Theorem~\ref{thm:path}.
+For a fixed polynomial time budget the attenuation above some
+fixed degree tends uniformly to one, proving necessity.
+For sufficiency, the variance weights satisfy the same tightness
+condition $\lim_{k\to\infty}\limsup_d\sum_{j>k}w_j=0$.
+Indeed degree $>k$ needs a power $>k$ in $Q(u)$.
+With unit biases the coefficients are summable and independent
+of $d$. With fan-in biases use powers of $(1+du)/(d+1)$.
+Each fixed coefficient and the coefficient sum converge to
+those of the kernel with first preactivation variance one,
+by the Hermite expansion and continuity of the Gaussian moments.
+For precision about coefficient convergence, the kernels in
+this variable converge pointwise on $[0,1]$, and every
+subsequence has a further subsequence with coefficientwise
+limits by boundedness. On $[0,1)$ dominated convergence and
+uniqueness of power series identify each limit.
+This proves tightness. Choose $k$ to make both tails smaller
+than required, and take $T=d^{r(k)+1}$, rounding if necessary.
+All the lower levels, including the random constant, are damped
+to vanishing RMS. This gives sufficiency.
+\end{proof}
+
+We next ask for \emph{one} polynomial at all accuracies.
+Here we use the three named activations and the small-output
+condition $\rho+\theta>0$.
+
+\begin{corollary}\label{cor:all}
+For a Boolean family consider the following requirement.
+For every dimension $d$ and tolerance $0<\epsilon\le1/4$,
+use at most $P(d,1/\epsilon)$ updates. Require test RMS at most
+$\epsilon$ with probability at least $9/10$ whenever both
+$m,n\ge P(d,1/\epsilon)$, for one polynomial $P$.
+This holds if and only if the family has disagreement
+at most $e^{-cd}$ with a bounded junta, for some $c>0$.
+
+If instead RMS $d^{-p}$ is required for each fixed $p>0$
+at large $d$, with a polynomial allowed to depend on $p$,
+the exact condition is disagreement smaller than every
+inverse power of $d$ with a bounded junta.
+\end{corollary}
+
+\begin{proof}
+For any fixed $d,\epsilon$ we may take $m,n$ arbitrarily
+large. Lemma~\ref{lem:network} and the monotone population
+attenuation then force
+\[
+       \left\|(I-\alpha K)^{\lfloor P(d,1/\epsilon)\rfloor}
+                     f\right\|_2\le\epsilon ,
+\]
+even allowing an arbitrary choice of stopping time.
+By the upper bound of Lemma~\ref{lem:spectrum}, for a
+large enough constant $B$ this implies
+\begin{equation}\label{eq:acc}
+  \sum_{a_d(j)>B\log(d/\epsilon)}\|P_j f\|_2^2\le4\epsilon^2 .
+\end{equation}
+For the inverse-power version the corresponding statement
+is that for each $p$ some fixed degree cutoff has RMS tail
+at most $2d^{-p}$.
+
+We include the short rare-exception argument from~\cite{junta}.
+Either condition first gives a bounded junta $g$ with
+disagreement $\zeta=o(1)$ by Section~\ref{sec:boolean}.
+For $h=f-g$ and any integer $l$ the cube inequality and
+duality give
+\[
+    \|P_{\le l}h\|_2\le 2\cdot3^{l/2}\zeta^{3/4}.
+\]
+When $\zeta>0$ put $s=\log(1/\zeta)$ and
+$l=\lfloor s/(4\log3)\rfloor$. Eventually $l$ exceeds the
+degree of the junta and
+$\|P_{>l} f\|_2^2\ge3\zeta$, since $\|h\|_2^2=4\zeta$.
+The inverse-power conclusion follows immediately.
+For~\eqref{eq:acc} this already gives $s\gg\log d$.
+Take $\epsilon=\sqrt{\zeta}/2$. Then
+$a_d(l+1)\le B\log(d/\epsilon)=O(s)$.
+Since $l+1\asymp s$ and $s\le d\log2$, this implies
+$s\ge cd$ as claimed.
+
+For sufficiency apply the population iteration of
+Lemma~\ref{lem:network}. If the RMS discrepancy $2\sqrt\zeta$
+is at most $\epsilon/4$, it suffices to damp all degrees
+through the fixed junta size to $\epsilon/4$. This takes
+polynomially many steps by Lemma~\ref{lem:spectrum}.
+Otherwise in the exponential case $\log(1/\epsilon)\ge cd/2-O(1)$.
+Every eigenvalue is at least $e^{-C d}$, so even damping
+all degrees costs only a polynomial in $d,1/\epsilon$.
+For each inverse-power tolerance the first case suffices
+eventually. Finally the polynomial comparison thresholds
+at accuracy $\epsilon/2$ and failure probability $1/10$
+give the required finite guarantees.
+\end{proof}
+
+For example, the Boolean AND on $\lceil\sqrt d\rceil$
+input bits disagrees with a constant on probability
+$2^{-\lceil\sqrt d\rceil}$. It passes the inverse-power
+test and fails the all-accuracies test. Any nonconstant
+junta on at most $J$ bits is positive on at least $2^{-J}$
+of the inputs and hence cannot improve on the constant
+for large $d$.

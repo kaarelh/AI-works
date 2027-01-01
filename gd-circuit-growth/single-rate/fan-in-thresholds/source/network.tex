@@ -1,0 +1,217 @@
+\section{From the finite network to kernel training}\label{sec:network}
+
+Let $c_m=m^{-\theta}$ and $s_m=m^{-\rho}$. Thus
+$F=c_m a^\top h_L$, the readout entries have standard deviation
+$s_m/\sqrt m$, and the common learning rate is
+$\alpha/(mc_m^2)$. For a function $u$ write
+\[
+        K_n u(x)=\frac1n\sum_i K(x^\top X_i/d)u(X_i).
+\]
+We use $\|\cdot\|_n$ for the RMS on the sample and
+$\|\cdot\|_\infty$ for the maximum over the cube.
+Define the auxiliary predictors
+\begin{equation}\label{eq:emp}
+           U_0=F_0,\qquad U_{t+1}=U_t+\alpha K_n(f-U_t).
+\end{equation}
+
+\begin{lemma}[Polynomial comparison]\label{lem:network}
+Fix $0<\epsilon,\delta<1$. For
+$m\ge\poly(d,T,1/\epsilon,\log(2/\delta))$,
+with probability at least $1-\delta$ over initialization,
+\[
+          \max_{0\le t\le T}\|F_t-U_t\|_\infty\le\epsilon
+\]
+for any sample. For $\theta+\rho>0$ one may instead take
+$U_0=0$. At $\theta=\rho=0$, conditional on the hidden arrays
+$F_0$ is a centered Gaussian function whose covariance differs
+from $Q$ by at most $\epsilon$ in every entry except on an
+event of probability at most $\delta$ over the hidden arrays.
+If $n$ also exceeds a polynomial in the same arguments one
+may replace $K_n$ by $K$ in the comparison, with joint failure
+probability at most $\delta$.
+\end{lemma}
+
+\begin{proof}
+We supply the details of concentration and stability because
+the comparison is needed for long polynomial horizons with
+one common rate, including at activations with kinks. Throughout,
+an error of the form
+\[
+  P(d,T,\log(2m/\delta))m^{-b},\quad b>0
+\]
+with fixed polynomial $P$ and exponent $b$ can be made smaller
+than any prescribed inverse polynomial in the lemma's arguments.
+This follows by absorbing powers of $\log m$ into $m^{b/2}$.
+A fixed number of additions, products and positive fractional
+powers of such small errors still give errors of this form.
+All union bounds below can use a sufficiently large constant
+in $D_*=C(d+\log(2m/\delta))$.
+
+\paragraph{Forward concentration.}
+At initialization define
+\[
+ C_l(x,x')=\frac1m h_l(x)^\top h_l(x'),\qquad
+ D_l(x,x')=\frac1m\sum_i \phi'(z_{li}(x))\phi'(z_{li}(x')) .
+\]
+With high probability these differ from $q_l(u),p_l(u)$ by
+small errors of the stated form, uniformly for every input
+pair and layer. To prove this, condition successively on
+earlier layers. The preactivation pairs in different rows
+are independent Gaussians. Their covariance entries are the
+previous empirical entries plus the bias variance, starting
+with $u+\beta_1^2$ for layer one. The extra fan-in variance
+$1/m$ above layer one is included in the error. On the good
+event from the preceding layers, marginal variances stay
+between fixed positive constants. Truncate Gaussian coordinates
+at $C\sqrt{D_*}$, with exponentially small expectation error,
+and apply Hoeffding's bound to the products, of size
+$O(1+D_*)$, at tolerance $C(1+D_*)\sqrt{D_*/m}$. Union over
+the $4^d$ pairs costs only a constant increase in $C$.
+
+For clarity, expectation errors at nearly singular pairs are
+also polynomially small. Two covariance matrices within
+$\xi$ in operator norm have positive square roots within
+$\sqrt{\xi}$, by operator monotonicity of the square root
+applied in both directions. Coupling by one standard real
+Gaussian vector of dimension two gives coordinate RMS
+difference $O(\sqrt\xi)$. For activation products use
+Lipschitz continuity and bounded second moments. For derivatives,
+the probability of changing a smooth interval is at most
+$C(\xi^{1/4}+\xi^{1/2})$, by bounding a band of width
+$\xi^{1/4}$ at each kink and applying Markov's inequality to
+the squared difference outside it. Elsewhere use the derivative
+Lipschitz bound. This proves the induction. The same conditional
+concentration shows that for a specified $0<r<1$ the fraction
+of entries within $r$ of a kink is at most
+$C(r+\sqrt{D_*/m})$ for every layer and input.
+
+\paragraph{The initial gradient.}
+Ignore the output factor $c_m$ temporarily. Write
+$p_L^*(x)=a$, $\Delta_l(x)=\phi'(z_l(x))\odot p_l^*(x)$
+and $p_l^*(x)=W_{l+1}^\top\Delta_{l+1}(x)$ for $l<L$.
+The star distinguishes these vectors from the scalar
+functions in~\eqref{eq:kernel}. With high probability
+$\|W_l\|_{\op}\le C$ for $l>1$ and $\|a\|\le C$ by Gaussian
+tails and the usual net bound on unit spheres. All reverse
+vectors have Euclidean norm at most $C$.
+Conditional on the hidden arrays they are linear functions of
+$a$ of bounded operator norm. Thus
+\begin{equation}\label{eq:reverse}
+  \max_{l,x}\|p_l^*(x)\|_\infty\le C\sqrt{D_*/m},
+       \qquad
+  \|F_0\|_\infty\le C c_m s_m\sqrt{D_*}
+\end{equation}
+with high probability. In the second bound one can replace
+$D_*$ by $C(d+\log(2/\delta))$, since only $2^d$ scalar
+values are needed. Conditional covariance of $F_0$ is exactly
+$c_m^2 s_m^2 C_L$.
+
+The inner products $\Delta_l(x)^\top\Delta_l(x')$ differ by
+small errors from $s_m^2\prod_{i=l}^L p_i(u)$.
+At the top this follows by averaging independent squared
+readout entries against derivative products. For the induction
+fix two inputs. Condition on the arrays through layer $l$,
+the image under $W_{l+1}$ of the span $S$ of
+$h_l(x),h_l(x')$, and all other arrays including $a$.
+The vectors $\Delta_{l+1}$ for these inputs are determined.
+On $S^\perp$ the unused part of $W_{l+1}$ is still independent
+Gaussian. Thus the two projected vectors
+$\proj_{S^\perp}p_l^*$ have the conditional law of the projection
+of a pair with independent rows, each a centered Gaussian with
+covariance equal to the two-by-two Gram of the $\Delta_{l+1}$
+vectors divided by $m$. In this representation deleting the
+projection costs at most $C\sqrt{D_*/m}$ in norm with high
+probability, as $\dim S\le 2$. The actual components on $S$
+satisfy the same bound by conditioning just on the hidden
+arrays and applying the readout tail bound in an orthonormal
+basis of $S$. The two estimates use different conditionings
+and combine by a union bound. For the unprojected pair,
+averaging products against the known derivative factors gives
+\[
+      \Delta_l(x)^\top\Delta_l(x')
+        =D_l(x,x')\Delta_{l+1}(x)^\top\Delta_{l+1}(x')
+                           +\text{small error}.
+\]
+Truncation and Hoeffding apply as in the forward calculation
+after multiplying the Gaussian entries by $\sqrt m$. Only
+bounded norms of the conditioned vectors are required.
+This proves the claim without treating a matrix and its
+transpose as independent.
+
+Let $J(x)$ be the gradient of $F(x)$ in all the trainable entries.
+The normalized inner product $J(x)^\top J(x')/(mc_m^2)$ is
+\[
+ C_L(x,x')+
+ \sum_{l=1}^L
+  \frac{h_{l-1}(x)^\top h_{l-1}(x')+1}{m}
+          \Delta_l(x)^\top\Delta_l(x').
+\]
+The first summand in the sum is $O((d+1)/m)$.
+Replacing $s_m^2$ by its limit $\ind_{\{\rho=0\}}$ costs
+at most another small error. This proves convergence to
+$K(u)$ uniformly in the input pair.
+
+\paragraph{Moving the parameters.}
+Take a ball of radius
+\[
+      R=\frac{C_0(T+1)(1+\sqrt{d+\log(2/\delta)})}{c_m\sqrt m}
+\]
+about initialization in Euclidean norm on all entries.
+It shrinks as a power of $m$ for fixed $d,T,\delta$.
+In the ball all later operator norms stay bounded. The
+preactivation and activation differences from initialization
+have Euclidean norm at most $C\sqrt m R$, by induction,
+using $\|x\|=\sqrt d\le\sqrt m$. Take
+$r=m^{-(1/2-\theta)/3}$ in the band estimate.
+The RMS change of the derivative vectors is at most
+\[
+          C\left(R+(r+\sqrt{D_*/m})^{1/2}+R/r\right).
+\]
+Indeed entries that change interval either start in the band
+or move by at least $r$. In the backward recurrence split
+each product difference using the initial $p_l^*$ for the
+change of derivative and the current bounded derivative
+for the change of $p_l^*$. By~\eqref{eq:reverse} the former
+costs at most $C\sqrt{D_*}$ times this RMS in Euclidean norm.
+The readout moves by at most $R$ and each matrix changes by
+at most $R$ in operator norm. Induction gives small norm
+changes of all reverse vectors. Consequently the same kernel
+approximation holds throughout the ball, even for inner products
+of gradients at two different parameter points in the ball.
+
+\paragraph{Summing the errors.}
+Along an update segment the prediction is absolutely continuous
+and its derivative almost everywhere is given by backpropagation.
+For a preactivation equal to a kink, its derivative vanishes
+almost everywhere on that level set, so the selected slope
+there causes no problem. Integrating the gradient along
+each segment gives
+\[
+ F_{t+1}=F_t+\alpha K_n(f-F_t)+e_t,\qquad
+       \|e_t\|_\infty\le C\xi\|f-F_t\|_n ,
+\]
+where $\xi$ bounds the normalized gradient inner product
+errors. On sample vectors $I-\alpha K_n$ is nonexpansive
+in RMS by positivity and the trace bound~\eqref{eq:alpha}.
+Thus through time $T$ the residual RMS stays at most twice
+its initial bound if $C(T+1)\xi$ is small. Each parameter
+step then has norm at most
+$C(1+\sqrt{d+\log(2/\delta)})/(c_m\sqrt m)$ by the bound
+on $J$. Choosing $C_0$ large closes the induction including
+each entire update segment. Subtracting~\eqref{eq:emp}
+bounds the RMS discrepancy by the sum of the errors plus
+the initial discrepancy. To pass to sup norm sum the difference
+recursion once more using
+$\|K_n u\|_\infty\le K(1)\|u\|_n$. This costs a further factor
+$C(T+1)$. Equation~\eqref{eq:reverse} permits $U_0=0$ in
+the stated case.
+
+For the population comparison, condition on the initialization.
+The ideal residuals $(I-\alpha K)^t(f-U_0)$ have nonincreasing
+population RMS and sup norm bounded by
+$C(T+1)(1+\|U_0\|_\infty)$. At these deterministic residuals
+Hoeffding's bound and a union over times and inputs make the
+error of replacing $K$ by $K_n$ uniformly inverse-polynomially
+small. The same two sums of errors suffice. Allocating the
+failure budget across these estimates proves the lemma.
+\end{proof}

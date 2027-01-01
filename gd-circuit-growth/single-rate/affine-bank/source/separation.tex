@@ -1,0 +1,195 @@
+\section{Why the network learns the hidden sign}
+\label{sec:separation}
+
+\subsection{Learning the directions}
+
+We use the score $P(x)$ in~\eqref{eq:full} with label
+\eqref{eq:target}, in coordinates before applying the
+permutation and sign flips. The network's Gaussian law
+and the training rule are equivariant under those changes
+of variables. Put $h=\E |z_1|$, bounded below by a positive
+constant by the central limit theorem and moment convergence.
+
+Through degree three the label equals the degree-two term
+\[
+                   \pi_d h^2 z_1 z_2
+\]
+up to an error negligible in second norm. Indeed in each
+block the linear projection of its majority is $h z_i$
+and the majority has only odd degrees. The hint event
+has no linear terms. The other part has coefficients at
+each degree through three bounded by Lemma~\ref{lem:small}
+and independence of the hint bits. Polynomially many such
+coefficients give negligible total error. In particular
+the label is visible.
+
+Write $e_1,e_2$ for the two normalized block indicators in
+$\R^d$. Decompose the scaled score uniquely as
+\begin{equation}\label{eq:decomp}
+ \frac{\sqrt d}{\pi_d}P(x)
+     =A+V^\top z(x)+B^\top x,\qquad B\perp e_1,e_2 .
+\end{equation}
+The coefficients are centered jointly Gaussian given $w,b$.
+We claim
+\begin{equation}\label{eq:noise}
+   \E(A^2+\|B\|^2)\le C d^{-1+2a},\qquad
+   c I_2\preceq\operatorname{Cov}_D V\preceq C I_2
+   \quad\text{on a set of $w,b$ of probability at least $c$}.
+\end{equation}
+
+For the first claim the intercept is $(\sqrt d/\pi_d)M(f_\lambda)$.
+It has second moment $O(d^{-1}/\pi_d^2)$ by~\eqref{eq:moment}
+at degree two. For every unit vector $v$ orthogonal to the
+two indicators the function $f_\lambda(Y)v^\top Y$ has
+negligible norm through degree two. Indeed multiplication by
+a linear form moves any character up or down one degree, and
+in $\pi_d h^2 z_1z_2$ the lowering terms vanish by the zero
+block sums of $v$. The negligible errors cost at most a
+factor $\sqrt d$. Applying~\eqref{eq:moment} at degree three
+to this function and summing the squared bounds over an
+orthonormal basis proves the estimate for $B$.
+In using the moment bounds here and below we can drop
+negligible low-degree pieces by the same estimate at degree
+zero.
+
+For the second claim, lowering by $z_i$ instead yields
+$\pi_d h^2 z_{3-i}$ through degree two. Consequently
+\[
+          V_i=\sqrt d\,h^2 M(z_{3-i})+
+                    O_{L^2(w,b,D)}(d^{-1}/\pi_d)
+                            \qquad(i=1,2).
+\]
+The leading vector has bounded second moment by
+\eqref{eq:moment}. Its conditional covariance is bounded
+below by $c I_2$ whenever $\|w\|\le2$ and $|b|\le1$.
+Indeed for any unit linear combination $g$ of $z_1,z_2$,
+use~\eqref{eq:lower} at degree one, testing against $g$.
+The pairing $\E g^2\phi'(b+w^\top Y)$ is bounded below
+uniformly. Restrict to $|w^\top Y|\le C_1$ for a large
+constant, losing little $g^2$ mass by the sign tail and
+the bounded fourth moment of $g$. This proves the lower
+bound. Restricting to an event of probability bounded
+below on which the conditional upper bound is constant
+and the two conditional RMS errors are sufficiently small
+is possible by Markov. This gives~\eqref{eq:noise}.
+
+\subsection{A low-cost fit to the sectors}
+
+Write $\varepsilon=d^{-4a}$. For each unit vector $v$ in
+the plane use the row event
+\[
+        E_v=\{1\le V^\top v\le2,\quad
+                       \|V-(V^\top v)v\|\le\varepsilon\}.
+\]
+Its probability is at least $c\varepsilon$ by the conditional
+Gaussian density bound in~\eqref{eq:noise}. Conditional on
+this event the expected squared difference between the
+scaled score in~\eqref{eq:decomp} and
+$(V^\top v)v^\top z(x)$ on uniform inputs is at most
+\[
+          C(\varepsilon^2+d^{-1+2a}/\varepsilon)
+                                            =O(\varepsilon^2)
+\]
+since $a\le1/40$. The probability of a sign error, averaged
+over the conditional row and $x$, is $O(\varepsilon^{2/3})$.
+Indeed remove the interval $|v^\top z|\le\varepsilon^{2/3}$
+using the Berry--Esseen bound from Lemma~\ref{lem:close},
+then apply Markov to the squared error. Thus
+\[
+   h_v(x)=\E[\sigma(x)\mid E_v]
+   \quad\text{satisfies}\quad
+          \|h_v-\sgn(v^\top z)\|_2=O(\varepsilon^{1/3})
+\]
+by Jensen. In the feature space of $\Lambda$ this function
+is the pairing of $\sigma(x)$ with the normalized indicator
+$\ind_{E_v}/\Prb(E_v)$ in the space of square-integrable
+functions of the random row.
+
+For $0\le j<K$ take $v_j=(-\sin(j\pi/K),\cos(j\pi/K))$.
+Off the $K$ boundary lines we have
+\begin{equation}\label{eq:sum}
+          \sgn\sin(K\theta)=\sum_{j=0}^{K-1}
+                                   (-1)^j\sgn(v_j^\top z).
+\end{equation}
+Both sides are one for $0<\theta<\pi/K$ and have the same
+jumps around the circle, since $K$ is odd. The probability
+of any boundary tie is $O(K/\sqrt{n_0})$ by Berry--Esseen.
+At most one term is tied and the sum is bounded by one in
+absolute value there, by its one-sided values.
+Thus
+\[
+                  h_*=\lambda\sum_{j=0}^{K-1}(-1)^j h_{v_j}
+\]
+approximates $f_\lambda$ to vanishing RMS error, since
+$K\varepsilon^{1/3}\to0$ and~\eqref{eq:target} agrees with
+$\lambda H(z)$ up to vanishing probability.
+
+The events $E_{v_j}$ are disjoint for large $d$, by the
+angular spacing $\pi/K$ and $\varepsilon=o(1/K)$.
+Consequently the squared norm of the combined feature test
+is the sum of the squared norms, at most $C K/\varepsilon$.
+As $\Gamma$ dominates $\Phi_1\Lambda$ in positive
+semidefinite order by the power series and the Schur product
+rule, the squared reproducing kernel norm of $h_*$ for
+$\Gamma$ is at most $C'K/\varepsilon=O(d^{5a})$.
+Equivalently, use the direct sum of tensor powers of the
+row feature map, weighted by $\sqrt{\Phi_j}$, and apply
+the test in the linear component. Its projection onto the
+span of the features has no larger norm.
+
+On eigenvalues of $\Gamma$ at most $C/T$, the squared mass
+of $h_*$ is at most $C/T$ times this squared kernel norm
+by the spectral formula for that norm. This tends to zero
+because $5a<\tau$. Approximation and visibility therefore
+give learning by exponent $\tau$ by~\cite{kernel}. The
+thresholds are uniform over the family by symmetry and
+the two possible values of $\lambda$.
+
+\subsection{Why one round fails}
+
+Choose a uniform permutation and independent fair input sign
+flips, and take $\lambda$ independently fair. Write
+$B_*=\ind_{E^c} F_*$ before the permutation and flips, and
+$B_\xi$ after this random transformation $\xi$. For every
+function $h$ of uniform second norm at most one,
+\begin{equation}\label{eq:query}
+ \E_\xi \ip{h}{B_\xi}^2
+      =\sum_{j=0}^d\frac{\|\Pi_j h\|_2^2\|\Pi_j B_*\|_2^2}
+                          {\binom dj}
+      \le e^{-c_2 s}
+\end{equation}
+with a fixed $c_2>0$. Random sign flips kill the cross terms
+between distinct characters. The permutation averages
+their squared coefficients within each level. Through level
+$s$ each coefficient of $B_*$ has magnitude at most
+$e^{-c_1 s}$ by independence of the hint bits and
+Lemma~\ref{lem:small}. Above $s$ through $d/2$ the binomial
+denominator is at least $\binom ds$. Higher levels vanish
+by the number of bits used.
+
+A query on input $x$ and label $y$ has the form
+$h_0(x)+y h_1(x)$, with $|h_1|\le1$. Use an oracle that
+omits the term $\lambda\ip{h_1}{B_\xi}$ whenever its magnitude
+is within tolerance and otherwise answers exactly. For any
+fixed seed of a one-round learner with $Q$ queries of
+tolerance at least $\eta$, except on a fraction at most
+$Q\eta^{-2}e^{-c_2 s}$ of the transformations, the answers
+are identical for the two choices of $\lambda$. The two
+labels disagree on a fraction $1-\pi_d$ of inputs, so any
+common classifier has mean accuracy over these two choices
+at most $(1+\pi_d)/2$. For all sufficiently large $d$ at
+most one of the two accuracies can exceed $1/2$ by a given
+fixed positive constant. Taking $c=a/4$, $Q\le\exp(d^c)$
+and $\eta\ge\exp(-d^c)$, the exceptional fraction vanishes.
+Averaging over the random seed gives success probability at
+most $1/2+o(1)$ under the displayed family distribution.
+This rules out the claimed worst-case guarantee.
+
+Finally apply~\eqref{eq:query} to an orthonormal basis of
+any given feature space of dimension $q$, independent of the
+target. Averaging over $\lambda$ removes the cross term with
+the hint. The expected squared projection of the entire
+label is therefore at most $\pi_d+q e^{-c_2 s}$.
+For $q\le\exp(d^c)$ this vanishes. Conditioning on any
+independent randomness in the choice of feature space
+gives the same bound. This completes Theorem~\ref{thm:sq}.

@@ -1,0 +1,408 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sharp training times for Boolean gates on hidden majorities},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\title{Sharp training times for Boolean gates on hidden majorities}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Take majorities of disjoint large blocks of independent
+bits and apply a fixed Boolean gate. Can a deep network
+learn the final answer without being told the blocks?
+For one regime of fully connected tanh networks,
+we determine exactly which polynomial deadlines suffice
+for vanishing test mean squared error. The network
+trains by gradient descent at a single rate on all its
+parameters, starting from Gaussian fan-in initialization.
+One hidden layer is much narrower than the others.
+
+The answer uses a small rank computation on two Fourier
+levels of the gate. If the gradient of the lowest level
+has rank $s$ equal to the number of relevant inputs,
+every deadline $d^\tau$ with $\tau>1/2$ suffices and
+smaller or equal exponents fail. If the rank becomes
+full only after including suitable parts of the next
+level, the threshold increases to $1+s/2$. Otherwise
+every polynomial deadline fails. For example parity
+of any fixed number of hidden majorities has threshold
+$1/2$. Selecting between two majorities using a third
+has threshold $3/2$. A majority of three majorities
+fails at every fixed polynomial deadline. Yet each gate
+can be learned to any fixed positive error tolerance
+with a polynomial depending on that tolerance.
+\end{abstract}
+
+\section{Reading the answer from the gate}
+
+Let $X$ consist of $d$ independent uniform signs.
+Take $r\ge1$ disjoint blocks $I_j$ of the same odd
+size $n$, with $r$ fixed and $rn\le d\le Cn$
+for a fixed $C$. Let
+\begin{equation}\label{eq:gate}
+     z_j(X)=\frac1{\sqrt n}\sum_{i\in I_j} X_i,\qquad
+     Y=G\big(\sgn z_1(X),\ldots,\sgn z_r(X)\big).
+\end{equation}
+The fixed gate $G$ maps signs to $-1,+1$ or to $0,1$.
+Each argument is relevant, meaning that changing it
+alone can change the answer. Only the bits and final
+label are given to the learner. Coordinates may be
+permuted or sign-flipped without affecting the result.
+Unused bits are allowed.
+
+\paragraph{The rank calculation.}
+For $B\subseteq[r]$ let $\whG(B)$ be the mean of $G$
+times the product of the bits in $B$ on independent
+uniform signs. Let $G_j$ be the homogeneous degree-$j$
+part of the multilinear expansion, with these
+coefficients, and put $\ell=\min\{j:G_j\ne0\}$.
+Use the ordinary partial derivatives of multilinear
+polynomials. Form two lists of polynomials indexed by
+$i\in[r]$,
+\begin{equation}\label{eq:grad}
+       A_i=\partial_i G_\ell,\qquad
+       B_i=\partial_i G_{\ell+1}-\lambda_i G_\ell,
+       \qquad
+       \lambda_i=\frac{\ip{\partial_i G_{\ell+1}}{G_\ell}}
+                         {\|G_\ell\|_2^2}.
+\end{equation}
+The inner product is on the uniform gate inputs.
+Thus each derivative of the next level has its component
+parallel to the first level removed. Define
+\begin{equation}\label{eq:rank}
+       s=\dim\Span\{A_i:1\le i\le r\},
+       \qquad
+       s'=\dim\Span\{(A_i,B_i):1\le i\le r\}.
+\end{equation}
+All entries in these rank computations are rational.
+
+\subsection{The network and the deadline}
+
+Use a fully connected tanh network with any fixed
+number $H\ge4$ of hidden layers. Take width $p$ at
+layer $L=H-2$ and common width $M$ everywhere else
+in the hidden layers. Denote the widths by $m_l$
+with $m_0=d$. With $\phi=\tanh$ set
+\begin{equation}\label{eq:net}
+       h_0=X,\quad h_l=\phi(U_l h_{l-1}+b_l),\qquad
+       F=M^{-1/2-\epsilon}a^\top h_H .
+\end{equation}
+Initialize all entries independently as centered
+Gaussians with variance $1/m_{l-1}$ for $U_l$
+and one for $b_l,a$. Take $0<\epsilon\le1/32$
+fixed. Train by simultaneous gradient steps on the
+average of $(F-Y)^2/2$ over the same $N$ independent
+labeled examples throughout. Use one learning rate
+$\beta M^{-1+2\epsilon}$ on every entry of the displayed
+arrays at every update, with sufficiently small
+fixed $\beta>0$ depending only on $H$.
+
+\begin{theorem}\label{thm:main}
+Set the threshold exponent
+\begin{equation}\label{eq:time}
+            \timescale=
+         \begin{cases}
+               1/2,&s=r,\\
+               1+s/2,&s<r,\ s'=r,\\
+               +\infty,&s'<r .
+         \end{cases}
+\end{equation}
+For every fixed $\tau>0$ put $T=\lfloor d^\tau\rfloor$.
+For some sufficiently large constant $P$ the following
+hold uniformly throughout
+\begin{equation}\label{eq:width}
+      N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}.
+\end{equation}
+If $\tau>\timescale$, the test MSE
+$\E_X(Y-F_T)^2$ tends to zero in probability.
+If $\tau\le\timescale$, there is $c_\tau>0$ such that
+with probability tending to one,
+\[
+             \min_{0\le t\le T}\E_X(Y-F_t)^2\ge c_\tau .
+\]
+The test input is fresh and uniform.
+\end{theorem}
+
+The exponents in~\eqref{eq:time} count updates.
+The sample and width requirements in~\eqref{eq:width}
+can have much larger powers, even for a gate with a
+small threshold. The result leaves open comparable
+widths. For signed labels, vanishing MSE implies
+vanishing classification error by taking signs.
+The lower bounds concern the squared error.
+
+\begin{proposition}\label{prop:fixed}
+For every gate in~\eqref{eq:gate} and every fixed
+$\eta>0$, there is a finite exponent $\tau$ such
+that, throughout~\eqref{eq:width} for sufficiently
+large $P$, the test MSE at $T=\lfloor d^\tau\rfloor$
+is below $\eta$ with probability tending to one.
+\end{proposition}
+
+Thus even when $\timescale=+\infty$, there is no
+positive error floor uniform in the polynomial exponent.
+In this case the distinction is between choosing one
+exponent for a desired accuracy and choosing one exponent
+that suffices for error tending to zero.
+
+\paragraph{Examples with signed labels.}
+For the parity of all $r$ majorities, the $r$ partial
+derivatives are distinct monomials. For a single
+argument the derivative is the constant one.
+In both cases $s=r$. For majority of three the lowest
+level is $(x_1+x_2+x_3)/2$, with no second level,
+so $s=s'=1$. For selection between two inputs by a
+third,
+\[
+            G(x)=\tfrac12(x_1+x_2)+\tfrac12(x_1-x_2)x_3 .
+\]
+Here $s=1$ and $s'=3$ since the next derivative
+coefficients supply $(1,-1,0)$ and $(0,0,1)$.
+These are the three cases in the abstract.
+
+\paragraph{Why remove the parallel components?}
+The same random coefficient can multiply a large
+constant and a much smaller slope. The slope may
+appear in a formal expansion while having almost
+no effect on the prediction. For example take
+\[
+     Q(x)=\tfrac12 x_1(x_2+x_3)+\tfrac12 x_4(x_3-x_2),
+     \qquad
+     G(x)=\frac{1+x_5}{2}Q(x)+\frac{1-x_5}{2}x_1x_2x_3x_4 .
+\]
+Both give signs. The four derivatives of $Q$ are
+linearly independent. The first levels of $G$ are
+$G_2=Q/2$, $G_3=x_5Q/2$, and
+$\partial_5 G_3=G_2$. This leaves $s'=4$ and the
+learner fails on this five-input gate. More generally
+when $\E G\ne0$, we have $\ell=0$ and every derivative
+of $G_1$ is parallel to $G_0$. Thus $s=s'=0$. This
+includes every nonconstant rule with labels encoded
+as $0,1$, because such a rule has positive mean.
+
+\subsection{A kernel characterization used in the proof}
+\label{sec:criterion}
+
+We use the trajectory theorem for the network
+\eqref{eq:net} in~\cite{kernel}. Here are its formulas
+and the implications we need. For centered Gaussian
+pairs of variances $1+C_1,1+C_2$ and covariance $1+C_3$,
+put
+\[
+    K(C_1,C_2,C_3)=\E\phi(U)\phi(U'),\qquad
+    K_C(C_1,C_2,C_3)=\E\phi'(U)\phi'(U').
+\]
+Starting with $q_0(t)=t$, use
+\begin{align*}
+  (q_l,d_l)(t)&=(K,K_C)
+               \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),\\
+  T_2&=q_1,\qquad
+  T_l=q_{l-1}+d_{l-1}T_{l-1}\quad(3\le l\le L),\\
+  \T&=T_L,\qquad \kappa=d_{L+1}d_H,\qquad
+  \Phi(t)=q_1(t)K_C\big(q_1(1),q_1(1),q_1(t)\big).
+\end{align*}
+The scalar functions $\T,\kappa,\Phi,q_l,d_l$ at $l\ge1$
+are smooth on $[-1,1]$ and have power expansions there
+with strictly positive coefficients in every degree.
+This follows from Gaussian differentiation and Hermite
+expansion as in~\cite{kernel}.
+
+For $t(x,x')=x^\top x'/d$ take independent centered
+Gaussian processes $Z,D$ on the input cube with
+covariances $1+q_{L-1}(t)$ and $\kappa(t)$.
+Draw a random function
+\begin{equation}\label{eq:score}
+  P(x)=d^{1+\ell/2}\E_X Y\,V(X)\T(t(x,X)),\qquad
+  V(X)=\phi'(Z(X))D(X),\qquad
+  \sigma(x)=\sgn P(x).
+\end{equation}
+The power of $d$ is convenient for this proof and
+does not affect the sign. Define
+\begin{equation}\label{eq:kernel}
+    \Lambda(x,x')=\E_{Z,D}\sigma(x)\sigma(x'),
+       \qquad \Gamma(x,x')=\Phi(\Lambda(x,x')) .
+\end{equation}
+The kernel acts on $L^2$ of uniform inputs with
+probability weights. It describes the sign features
+created by the first update at the bottleneck followed
+by training of the upper layers.
+
+When $Y$ has an inverse-polynomial correlation with
+a product of boundedly many bits, including the empty
+product, the cited theorem gives
+\begin{equation}\label{eq:trajectory}
+         Y-F_t=(I-\beta\Gamma)^{t-1}(Y-c_0)+o(1)
+                              \qquad(1\le t\le T)
+\end{equation}
+in test RMS, with bounded constant function $c_0$
+and $\|F_0\|_2=o(1)$. The errors tend to zero in
+probability uniformly at the indicated deadline and
+widths. We take $\beta\|\Gamma\|_{\op}\le1/2$.
+Our labels meet the correlation condition, as will
+follow from~\eqref{eq:levels}.
+
+Write $\Hh_\Gamma$ for the reproducing kernel Hilbert
+space of $\Gamma$. We record two consequences.
+\begin{enumerate}
+\item It suffices for success to approximate $Y$ to
+every fixed RMS tolerance by functions of squared
+$\Hh_\Gamma$ norm $o(T)$. In the eigenbasis of
+$\Gamma$, the squared kernel norm sums the squared
+coordinates divided by their positive eigenvalues,
+with no component allowed on the null space.
+Use $\sup_\lambda\lambda(1-\beta\lambda)^{2(T-1)}=O(1/T)$
+on the spectral range and contract the approximation
+error in $L^2$. The constant $c_0$ has bounded kernel
+norm by the positive constant coefficient in $\Phi$.
+\item For failure it suffices to find $W$ with
+$\|W\|_2\le C$, $|\E W Y|\ge c>0$ and
+$\ip{W}{\Gamma W}\le C/T$. Indeed the projection
+of $W$ onto eigenvalues above $A/T$ has norm at most
+$\sqrt{C/A}$. Thus for large fixed $A$, the projection
+of $Y$ onto the remaining eigenvalues has norm bounded
+below. The corresponding projection of $c_0$ has
+norm $O(\sqrt{A/T})$. On these eigenvalues
+$(1-\beta\lambda)^{t-1}\ge e^{-2\beta A}$ at every
+positive time through $T$, which proves the desired
+lower bound by~\eqref{eq:trajectory}.
+\end{enumerate}
+
+\paragraph{Proof strategy.}
+We expand~\eqref{eq:score} by powers of overlap.
+The constant term is typically of size $d$, the
+largest slopes on the sums of size $\sqrt d$, and
+the next slopes of size one. Rows where the larger
+components happen to be small are rare but sufficient
+to prove the positive results. Conversely the
+conditional sign covariance is determined by an angle
+between Gaussian linear forms. We construct test
+functions using high finite differences along missing
+directions. Estimates on how much this angle changes
+under those differences give the sharp powers of $d$.
+
+\input{scores}
+\input{positive}
+\input{increments}
+\input{angles}
+\input{witness}
+\input{fixed}
+
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript, especially the scalar kernels
+in Section~1 and the population trajectory in Section~4.
+\end{thebibliography}
+\end{document}

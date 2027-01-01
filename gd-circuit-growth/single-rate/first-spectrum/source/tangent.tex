@@ -1,0 +1,75 @@
+\section{What the initial linearization misses}
+
+\begin{proof}[Proof of Proposition~\ref{prop:linear}]
+Use $q_0=\xi(h^0)$ and the kernel
+$\mathcal T(X,X')$ equal to $M/\gamma^2$ times the
+Euclidean inner product of the output gradients at
+initialization. The readout and upper hidden terms are
+\[
+ \frac1M\sum_j\left[g_j^0(X)g_j^0(X')+
+ (a_j^0)^2\phi'((\theta_j^0)^\top q_0(X))
+        \phi'((\theta_j^0)^\top q_0(X'))\,
+                      q_0(X)^\top q_0(X')\right].
+\]
+The lower term is
+\[
+      \frac1m\sum_i V_i(X)V_i(X')\,\full^\top\full',
+      \qquad V_i(X)=\phi'((\ww_i^0)^\top\full) D_i^0(X).
+\]
+The sample operator is positive semidefinite of bounded
+norm. To see this, the first two terms are bounded pointwise
+using $\|a^0\|_M$. In the last term use
+$\sup_X\|V(X)\|_m=O(1)$ and bounded sample second moment
+operator of $\full$, which follows as in
+$\E\|\En\full\full^\top-I\|_{\rm F}^2\le(d+1)^2/n$.
+Indeed for a scalar $u$ the quadratic form of the last
+term is the average of $\|\En u V_i\full\|^2$, at most
+$C\En u^2\|V\|_m^2$. The uniform $V$ bound follows
+from~\eqref{eq:dcomp}: conditionally, the covariance
+at each input has bounded operator norm by the entry
+bounds. Gaussian concentration and a union bound over
+the cube suffice. The population operator has the same
+bound. The operator from sample to population is then
+bounded as well by factoring through the common feature
+space.
+
+We show that the population gradient features correlate
+little with $Y$. For the first two terms replace the
+empirical upper averages by their Gaussian expectations
+to polynomial accuracy pointwise on the cube. The summands
+are bounded by $1+2(a_j^0)^2$, so a subexponential tail
+estimate and a union bound suffice, conditioning only
+on the first layer. The norm and overlap concentration
+from Lemma~\ref{lem:field} allows replacement by a bounded
+smooth function of $X^\top X'/d$. Its difference from a
+constant has RMS $O(d^{-1/2})$ on independent inputs.
+Since $\E Y=0$, the quadratic form on $Y$ is polynomially
+small. For the lower term, the quadratic form is
+\[
+                \frac1m\sum_i\|\E_X Y V_i\full\|^2 .
+\]
+Its square-root summands are coefficient norms for the
+affine scores in~\eqref{eq:force}.
+Use Lemma~\ref{lem:field} to replace by ideal coefficients
+to polynomially small error. The expected squared norms
+there are $O(d^{-(\ell-1)})$ by Lemmas~\ref{lem:spectrum}
+and~\ref{lem:leading}, since $j_x\ge\ell-1$.
+This proves the claim by Markov for $\ell\ge2$.
+
+Writing $\mathcal T$ as the Gram kernel of features,
+their empirical mean multiplied by $Y$ differs from
+the population one by a polynomially small norm.
+Indeed the expected squared deviation conditional on
+initialization is at most $\E_X\mathcal T(X,X)/n=O(d/n)$
+on our event. The same conclusions hold with $Y-F_0$
+since the initial prediction is uniformly small.
+Training the Taylor model amounts to linear gradient
+descent in these features with rate $\beta$ starting
+at zero displacement. The linear part is a contraction
+for sufficiently small $\beta$ by the sample operator
+bound. Thus parameter displacement in these units is
+bounded by the number of updates times a polynomially
+small number. Decreasing $\tau$ if necessary, the
+population output stays polynomially small by the
+population operator bound.
+\end{proof}

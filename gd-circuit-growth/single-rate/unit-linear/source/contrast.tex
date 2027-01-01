@@ -1,0 +1,104 @@
+\section{Removing the small contrast from the sign test}\label{sec:contrast}
+
+Fix any nonfinal layer $l\ge2$. Write $a=a_l$.
+We prove the stronger inequality
+\begin{equation}\label{eq:positive}
+       \frac{\E\Delta_l S_l(+)}{\sgn(\mu)\,a\,\gamma\sqrt{2/\pi}}
+                                >0.01
+                    \qquad (a\ne0).
+\end{equation}
+We allow every $a$ satisfying \eqref{eq:abound} from layer three
+onwards. Thus no interval calculation of a tiny $a$ is required.
+The proof bounds $E,K$ and conditional Gaussian means first.
+Section~\ref{sec:tail} treats the tail of the layer sequence
+analytically. Section~\ref{sec:quad} gives the finite interval
+bounds and verifies a single inequality over that entire tail.
+
+\subsection{Conditional means of the signs}
+
+Use independent standard normals $x,y,z$ to realize
+\begin{equation}\label{eq:xyz}
+ P=\sqrt q\,x,\quad M=cx/\sqrt q+
+      \sqrt{1+r-c^2/q-\delta}\,y,\quad
+ k=\sqrt{1+\gamma^2 D^2/\chi^2},\quad R=\epsilon k z.
+\end{equation}
+Conditional on these variables, $W_l$ has mean
+$\gamma Dz/(\chi k)$ and variance $1/k^2$.
+Define
+\begin{align*}
+ J&=\Delta/\epsilon,&
+ X_*&=\rho D z/(\chi k)+T_*\epsilon^2 J,&
+ V&=\rho^2/k^2+\epsilon^2 E,\\
+ B&=\frac{F_+-F_-}{\epsilon(F_++F_-)},&
+ Y_*&=\Lambda H_0+T_*(\bar\Phi-H_0),&
+ A&=a/\epsilon .
+\end{align*}
+By \eqref{eq:reverse}, the conditional even and odd incoming
+fields $(g_++g_-)/2$ and $(g_+-g_-)/2$ are independent
+Gaussians with respective means $\gamma X_*,\epsilon\gamma Y_*$
+and variances $V,\epsilon^2 K$. We show below that $V,K$ are
+strictly positive. The ratio of the coefficient on the even field
+to that on the odd field in \eqref{eq:test} is $\epsilon d_+$,
+where
+\[
+ d_\pm=\frac{B\pm A}{1\pm\epsilon^2 AB},\qquad
+ s(d)=\sqrt{K+Vd^2},\qquad g(d)=\frac{Y_*+dX_*}{s(d)}.
+\]
+The coefficient on the odd field before multiplication by
+$\mu$ is positive. The conditional expected sign is therefore
+$\sgn(\mu)\erf(\gamma g(d_+)/\sqrt2)$.
+Under $z\mapsto-z$, $J,B,X_*$ change sign,
+$Y_*,V$ stay fixed and $d_+$ becomes $-d_-$. Consequently
+\[
+ \E\Delta_l S_l(+)=
+ \frac{\epsilon\,\sgn(\mu)}{2}\E J\left[
+       \erf(\gamma g(d_+)/\sqrt2)-\erf(\gamma g(d_-)/\sqrt2)\right].
+\]
+In particular the quotient in \eqref{eq:positive} is even in $a$.
+
+\subsection{A divided difference without cancellation}
+
+Write $s_\pm=s(d_\pm)$ and put
+\begin{align}
+ b_*&=\frac{1-\epsilon^2 B^2}{1-\epsilon^4 A^2 B^2},&
+ C_*&=s_+s_-+K-Vd_+d_-,\notag\\[-3pt]
+ \mathcal Q&=
+     J b_*\frac{X_* C_*-Y_* V(d_++d_-)}
+                      {s_+s_-(s_++s_-)} .                 \label{eq:Q}
+\end{align}
+Then the left hand side of \eqref{eq:positive} is $\E\mathcal Q L_*$
+for a multiplier satisfying
+\begin{equation}\label{eq:exp}
+ \exp\!\left\{-\frac{\gamma^2}2
+             \left(\frac{X_*^2}V+\frac{Y_*^2}K\right)\right\}
+                              \le L_*\le1.
+\end{equation}
+Indeed $d_+-d_-=2Ab_*$ and direct multiplication gives
+\[
+       \frac{g(d_+)-g(d_-)}{d_+-d_-}
+       =\frac{X_* C_*-Y_* V(d_++d_-)}{s_+s_-(s_++s_-)}.
+\]
+Differentiate the error function along the segment between
+the two arguments and average. The bound follows by
+Cauchy--Schwarz on $g(d)$. For $l=2$ we have
+$d_\pm=\pm1$ and $\mathcal Q=J X_*/\sqrt{K+V}$.
+
+Here are two useful bounds for the numerical integration:
+\begin{equation}\label{eq:CS}
+ 0\le b_*\le1,\qquad
+ \max(2K,-2Vd_+d_-)\le C_*\le 2K+2V A^2 b_*^2 .
+\end{equation}
+The lower bounds use $s_+s_-\ge|K\pm Vd_+d_-|$.
+The upper bound uses $2s_+s_-\le s_+^2+s_-^2$.
+All denominators stay away from zero in the normalized variables.
+In particular the formula remains useful when both $\epsilon$
+and $|a|/\epsilon$ are small.
+
+\begin{proof}[Proof of Theorem~\ref{th:learn}, given \eqref{eq:positive}]
+For $H\le2$ this is Theorem~1 of \cite{linear}.
+For larger $H$, $a_2=1$ starts an induction.
+Equation~\eqref{eq:positive} gives a nonzero numerator at
+each step of \eqref{eq:test}, regardless of the sign of $\mu$.
+At the penultimate layer this proves \eqref{eq:goal}, so
+the same theorem gives both conclusions.
+\end{proof}

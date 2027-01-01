@@ -1,0 +1,233 @@
+\section{A finite Walsh expansion for the first kernel}\label{sec:kernel}
+
+Kernels act on $L^2$ of the uniform probability measure.
+Thus $(K u)(x)=\E_Y K(x,Y)u(Y)$ and their Hilbert--Schmidt
+norms are the root mean squares on independent inputs. Write
+$\chi_D(x)=x_D$ and $\chi_i(x)=x_i$. The size of a set $D$
+is the level of its Walsh monomial.
+
+\begin{lemma}\label{lem:edge}
+For any fixed integer $B_*\ge 2k$, there is a bounded-degree
+polynomial
+\[
+ K_*(x,y)=\sum_{D,E}\omega_{DE}x_D y_E,\qquad
+ \|K-K_*\|_{L^h(X,Y)}=O_h(r^{-B_*})
+\]
+for all fixed $1\le h<\infty$. Here and below degree bounds
+may depend on $k,B_*$. A nonzero coefficient requires
+$|D|,|E|$ odd and $D\triangle E$ a union of full gates.
+Moreover
+\begin{align}
+ |\omega_{DE}|&\le C r^{-(|D|+|E|)/2},\notag\\
+ \lambda_D:=\omega_{DD}
+   &= b_j\alpha_g^{2j}r^{-j}+O(r^{-j-1/2})
+           &&(D\subsetneq g,\ |D|=j\ {\rm odd}),\label{eq:lambda}\\
+ \omega_{gh}&=a\alpha_g^k\alpha_h^k r^{-k}+O(r^{-k-1/2})
+           &&(g,h\text{ distinct full gates}).\label{eq:omega}
+\end{align}
+For a fixed positive integer $s$, the coefficient at $x_D y_E$
+of the pointwise power $K_*^{\circ s}$ obeys the same size
+bound $C_s r^{-(|D|+|E|)/2}$. Contributions with cancellations
+of repeated bits in multiplying the $s$ monomials gain an
+additional factor $r^{-1}$.
+\end{lemma}
+
+\begin{proof}
+We give the expansion in some detail because an entrywise
+central limit estimate would miss the $\omega_{gh}$ terms.
+Given $v$, put $u=v/|v|$ and independently multiply the
+coordinates in each gate by a uniform sign pattern of product
+one. Denote the new vector by $\tilde u$. The event $|v|=0$
+has probability zero. Indeed $B$ has positive coefficients of
+arbitrarily high even order since $C$ has infinitely many
+nonzero coefficients and the outer series has a positive
+quadratic coefficient. The covariance of $\gamma$ is thus
+strictly positive definite on even functions, by taking an
+even power of order at least $d$. Conditional on $w$, the
+even part of $f(Y)Y_i\phi'(w^\top Y/\sqrt d)$ is nonzero by
+\eqref{eq:f} and $\phi'>0$. The sign symmetry shows that
+we may calculate $K$ by first averaging the sign product of
+$(\tilde u^\top x,\tilde u^\top y)$ over these changes.
+Call the characteristic function of this pair $\Psi(s,t)$.
+
+\paragraph{Controlling frequencies.}
+By Lemma~\ref{lem:v}, outside negligible events
+$\beta\le|v|\le r^{0.01}$ and $\max_i|u_i|\le r^{-0.49}$.
+In particular $\|u_i\|_h=O_h(r^{-1/2})$ for each fixed $h$
+since $|u_i|\le1$. At independent uniform $x,y$ the conditional
+correlation $J=\sum_i u_i^2 x_i y_i$ has $L^h$ norm
+$O_h(r^{-1/2})$ by conditioning on $v$ and using the sign
+sum bound. Hence $|J|\le r^{-1/4}$ except on a negligible event.
+For $|s|+|t|\le 2r^{1/10}$ all phases on each gate are small.
+Comparing two independent copies of a gate and using
+$1-\cos z\ge c' z^2$ for small $z$ gives
+$|\Psi(s,t)|\le e^{-c'(s^2+t^2)}$, with constants possibly
+decreased, since the variance of the full linear combination
+is $s^2+t^2+2stJ$.
+
+For $r^{1/10}\le |s|+|t|\le r^{2B_*+6}$ we claim
+\begin{equation}\label{eq:high}
+ |\Psi(s,t)|\le e^{-r^{1/25}}
+\end{equation}
+outside a negligible event, simultaneously over these
+frequencies. First use $v$ in place of $u$. For each of the
+two relative signs $x_i y_i$ choose $\lfloor r^{9/10}\rfloor$
+bits with this sign in distinct gates with $\alpha_g\ge1/2$,
+using $x,y$ alone.
+Such choices exist except with negligible probability by
+considering one bit in each of these gates, which number
+at least $3r/(4C_0^2)$ since $M_2=1$. Given $w$ the selected Gaussian
+coefficients $v_i$ have covariance at least $\beta^2 I/(16r)$
+outside negligible events over $w$. Indeed the leading matrix
+of Gaussian coefficients has smallest singular value at least
+$\beta/(2\sqrt r)$ by the separate $z_{\hat i}$, and the Frobenius
+norm of the error matrix is $O_{L^h(w)}(r^{9/20-1})$ by
+Lemma~\ref{lem:v} and conditional second moments.
+
+For a gate with phases $\theta_i=(sx_i+ty_i)v_i$ the
+characteristic factor is $\prod\cos\theta_i+\di^k\prod\sin\theta_i$.
+Its modulus is bounded by $\max(|\cos\theta_i|,|\sin\theta_i|)$
+for any selected $i$ in the gate, by squaring. Take the relative
+sign giving $|sx_i+ty_i|=|s|+|t|$. Split off independent
+Gaussian noise of variance $\beta^2/(16r)$ on the selected
+coordinates. For a normal angle of variance $\sigma^2$ and
+arbitrary mean, the expected maximum above is at most
+$1-c'\min(1,\sigma^2)$, since one minus the maximum dominates
+a constant times $\sin^2(2\theta_i)$. Thus on good $w$ the
+conditional expected modulus of the unnormalized characteristic
+function is at most
+\[
+ \exp\{-c' r^{9/10}\min(1,(|s|+|t|)^2/r)\}.
+\]
+On $r^{0.09}\le |s|+|t|\le r^{2B_*+7}$ the exponent has magnitude
+at least $c' r^{0.08}$. Apply Markov on a grid of mesh
+$\exp(-2r^{1/25})$, enlarging the range slightly at its endpoints.
+The unnormalized function is $2|v|$-Lipschitz by its second
+moments. This proves \eqref{eq:high} after dividing the
+frequencies by $|v|$.
+
+\paragraph{Fourier inversion.}
+Smooth both scalar sums by independent Gaussians of standard
+deviation $\epsilon=r^{-2B_*-4}$. The smoothed marginal densities
+are bounded by an absolute constant by Fourier inversion and
+the two frequency bounds, using Gaussian damping beyond $r^{2B_*+6}$.
+Thus the unsmoothed probability of any interval of length $h$
+is at most $C(h+\epsilon)$, by enlarging the interval by $\epsilon$
+and using the constant probability of a perturbation of size
+at most $\epsilon$. Averaging this bound over an independent
+perturbation shows that smoothing changes the sign product
+expectation by $O(\epsilon)$.
+The Gaussian-smoothed sine integral for a sign now gives
+the conditional product up to this error as
+\[
+ \frac2{\pi^2}\int_{s,t>0} e^{-\epsilon^2(s^2+t^2)/2}
+   \frac{\Re\Psi(s,-t)-\Re\Psi(s,t)}{st}\,\dd s\,\dd t .
+\]
+The numerator is bounded by $2\min(s,t,st,1)$ by the sine
+product identity and unit second moments. Thus frequencies
+below $r^{-B_*-2}$ cost $O(r^{-B_*-2}\log r)$. For both frequencies
+above that lower cutoff, discarding points with either frequency
+above $\log r$ costs a negligible amount by the frequency bounds.
+On the remaining square we can drop the smoothing factor with
+error $O(r^{-2B_*})$.
+
+\paragraph{The finite expansion.}
+On this square put $J_*=2B_*+6$ and write
+\[
+ \log\Psi(s,t)=-(s^2+t^2)/2 + Q(s,t)
+       +O_{L^h}\big(r^{-B_*-2}(1+|s|+|t|)^{J_*+1}\big),\qquad
+ Q=-stJ+\sum_{j=3}^{J_*} Q_j .
+\]
+Here $Q_j$ is the sum over gates of the homogeneous degree-$j$
+terms in their log characteristic functions, with the logarithm
+taken near one on each gate. Each term is a fixed polynomial
+in the phases $(sx_i+ty_i)u_i$ of that gate. The error follows
+from the uniform Taylor bound by a constant times the $(J_*+1)$st
+power of the sum of absolute phases on a gate and the $u_i$
+moment bounds. The coefficients of $Q_j$ are
+$O_{L^h}(r^{1-j/2})$ by absolute summation.
+All estimates here average over $v,X,Y$ on the good event.
+The exponent after removing the Gaussian is uniformly small
+there by the bounds on $J,\max |u_i|$ and $\sum_i u_i^2=1$.
+Replace its exponential by $\sum_{\ell=0}^{J_*}Q^\ell/\ell!$.
+The $L^h$ error after integration is
+$O_h(r^{-B_*-2}\log^2 r)$, using the Gaussian weight, the lower
+cutoff and the moment estimates just given. Only powers odd
+in both variables survive the real-part difference. Extend
+those integrals to the full positive quadrant, costing
+$O_h(r^{-B_*-2})$ in moment norm. One may now restore the excluded
+events in computing the coefficients. They are negligible and
+the integrand polynomials have bounded moments of each fixed
+order after integration. Jensen's inequality transfers the
+errors to $L^h(X,Y)$ upon averaging over $v$.
+
+\paragraph{Counting the monomials.}
+The resulting polynomial has bounded degree independent of $r$.
+Every occurrence of $x_i$ or $y_i$ comes with a factor $u_i$,
+including in $J$. Each gate term is invariant under simultaneous
+even changes within that gate. Thus after cancellation of repeated
+bits a monomial $x_D y_E$ has $|D|,|E|$ odd and
+$D\triangle E$ a union of full gates. Its coefficient is
+$O(r^{-(|D|+|E|)/2})$, with an extra factor $r^{-1}$ for
+contributions involving any cancellations. To justify the latter
+estimate, each occurrence costs $O(r^{-1/2})$ in fixed moments
+by H\"older. In a gate meeting $D\cup E$ there are only boundedly
+many index choices, and a cancellation costs at least two
+occurrences. A gate used in the expansion but absent from
+$D\cup E$ has at least four occurrences. The only term of
+degree two there would be $u_i^2x_i y_i$ from $J$, which
+does not cancel by itself. The $O(r)$ ways of choosing such
+an absent gate therefore leave a cost $O(r^{-1})$.
+
+The same counting applies when multiplying any fixed number
+of monomials of $K_*$. Every occurrence still costs
+$O(r^{-1/2})$ in the bound on its coefficient. An absent gate
+requires at least four occurrences in the product because
+a single factor using a gate contains at least two occurrences
+there by sign symmetry, and its monomial has no cancellations
+left internally. This proves the statement on powers.
+
+\paragraph{Leading coefficients.}
+A negative monomial $-s^{2i+1}t^{2j+1}$ times the Gaussian
+weight in the sign integral contributes
+$\kappa\E N^{2i}\E N^{2j}$. On a proper subset of a gate
+the signs are independent. Thus for a diagonal monomial
+$x_D y_D$ within such a subset only the product of the required
+terms of $-stJ$ contributes without cancellations. Higher
+univariate cumulants would repeat a bit more than twice and
+mixed cumulants vanish by independence. This gives
+$\kappa((j-2)!!)^2\E\prod_{i\in D}u_i^2$ for $j=|D|$ odd,
+up to the extra factor in the preceding count.
+For $D=g,E=h$ distinct gates each sign occurs once. The
+only possibility without cancellations is the product of the
+degree-$k$ term $\di^k\prod_{i\in g}(sx_i+ty_i)u_i$
+and its counterpart on $h$. The term in the logarithm is
+the mixed moment itself because every nonempty proper subset
+has zero product mean. This gives
+$\kappa((k-2)!!)^2\E\prod_{i\in g\cup h}u_i$ up to terms
+with cancellations. For any fixed number of coordinates
+$\sqrt r\,u_i=\alpha_i T_i+O_{L^h}(r^{-1/2})$ by
+Lemma~\ref{lem:v} and $|v|\ge\beta$ outside a negligible event.
+Distinct gates are conditionally independent in these leading
+variables given $\lambda$. This proves \eqref{eq:lambda}
+and \eqref{eq:omega}.
+\end{proof}
+
+\paragraph{A shorter expansion.}
+For $\ell$ full gates in $D\triangle E$, necessarily even,
+and $j=|D\cap E|$, the number of possible pairs is
+$O(r^{\ell+j})$. The root sum of their squared coefficients
+is $O(r^{-(k-1)\ell/2-j/2})$. This bounds every fixed
+moment norm of their sum up to constants by hypercontractivity.
+Thus
+\begin{align}
+ K&=\sum_{\substack{1\le j\le 2k-3\\ j\ {\rm odd}}} L_j+J_2+R,
+    &L_j&=\sum_{|D|=j}\lambda_D x_D y_D,\notag\\
+ \|L_j\|_h&=O_h(r^{-j/2}),\qquad
+ \|J_2\|_h=O_h(r^{1-k}),&
+ \|R\|_h&=O_h(r^{1/2-k}),                                \label{eq:short}
+\end{align}
+where $J_2$ retains the terms with $D,E$ disjoint and
+$D\cup E$ exactly two gates. We use this expansion for the
+outer $K$ in \eqref{eq:second} and Lemma~\ref{lem:edge} at
+higher precision to control fluctuations of $\phi'(G)$.

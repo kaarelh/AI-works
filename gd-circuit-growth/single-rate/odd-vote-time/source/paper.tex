@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A learning time hierarchy for votes of hidden odd parities},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\Gates}{\mathcal G}
+\newcommand{\CalL}{\mathcal L}
+\newcommand{\CalC}{\mathcal C}
+\newcommand{\CalD}{\mathcal D}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\vnorm}{\mathrm{var}}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\HHh}{\mathcal H}
+\newcommand{\sgnT}{s_T}
+\title{A learning time hierarchy for votes\\ of hidden odd parities}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Split $kr$ independent bits into $r$ hidden gates of fixed odd
+size $k\ge5$. Multiply the bits in each gate and take a Boolean
+function of the products. We compute the test prediction curve
+of a fully connected tanh network trained on the raw bits and
+final labels. Assume the gate correlations with the label have
+Euclidean norm bounded below and maximum magnitude $O(r^{-1/2})$.
+The network learns a linear vote with weights given by the
+$k$th powers of those correlations. The characteristic time is
+$r^{k-3}$ in readout units, and the formula holds through time
+$r^{k-3+0.01}$. For majority of the gates the best mean squared
+error through this deadline tends to $1-2/\pi$, although the
+classification error can vanish. We use Gaussian fan-in
+initialization, one step size on all entries, and two very
+unequal polynomial hidden widths. We also rule out vanishing
+test MSE through any fixed polynomial in readout time if the
+sample and widths are sufficiently large polynomials for that
+deadline. The proof recovers a small component of a random
+sign feature by projecting onto functions
+of the hidden gates. It exploits the parity constraints both
+to compute the signal and to bound nonlinear fluctuations.
+\end{abstract}
+
+\section{What is learned and when?}
+
+Let $d=kr$ for a fixed odd $k\ge5$, and let $\Gates$ be
+any partition of $[d]$ into $r$ gates of size $k$.
+For a set $D$ write $x_D=\prod_{i\in D}x_i$.
+Take $X$ uniform on $\{-1,1\}^d$ and set
+\[
+ f(x)=F_*((x_g)_{g\in\Gates})\in\{-1,1\},\qquad
+ p_g=\E f(X)X_g.
+\]
+We assume
+\begin{equation}\label{eq:f}
+ \mu=\bigg(\sum_g p_g^2\bigg)^{1/2}\ge c_0>0,\qquad
+ \alpha_g=\sqrt r\, p_g/\mu,\qquad
+ \max_g|\alpha_g|\le C_0
+\end{equation}
+for fixed $c_0,C_0$ as $r\to\infty$. By orthogonality $\mu\le1$.
+The rule $F_*$ can be asymmetric and unbalanced. The gate
+correlations can be unequal or zero. We use the normalized vote
+\begin{equation}\label{eq:U}
+ M_j=\frac1r\sum_g\alpha_g^j,\qquad
+ U_*=\frac1{\sqrt r}\sum_g\alpha_g^k x_g,\qquad
+ U=U_*/\sqrt{M_{2k}},\qquad
+ \mu_*=\E fU=\frac{\mu M_{k+1}}{\sqrt{M_{2k}}}.
+\end{equation}
+Thus $M_2=1$, $\E U^2=1$, and the weights of $U$ are proportional
+to $p_g^k$. Every positive even moment of fixed order is bounded
+above and bounded away from zero. For the proof we may change
+one input sign in each negatively correlated gate, so that
+$\alpha_g\ge0$. This preserves the prediction problem by symmetry
+of initialization and equivariance of gradient descent.
+
+\paragraph{Network and training.}
+The learner sees only the raw bits and final label. It uses
+\[
+ F(x)=M^{-1}a_{\rm out}^{\top}\phi(V\phi(Wx)),\qquad
+ \phi=\tanh ,
+\]
+with hidden widths $m,M$ in that order. The entries start
+independently at
+\[
+ W_{ij}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/m),\qquad
+ a_{{\rm out},j}\sim N(0,1).
+\]
+Take $n$ independent examples once. Apply full-batch gradient
+descent to the empirical mean of $(f-F)^2/2$, updating all
+entries simultaneously at the single step size $M\eta$.
+We use the sufficient sizes
+\begin{equation}\label{eq:size}
+ n\ge d^{100k},\qquad m\ge n^{100000},\qquad M\ge m^{10},
+ \qquad \eta=m^{-7/8},
+\end{equation}
+all polynomially bounded in $d$ with arbitrary fixed exponents.
+The large powers separate approximation errors from the small
+population signal. Write $F_t$ for the predictor after $t$
+updates. Two updates produce successive changes in the hidden
+features. We measure subsequent time by $\tau_t=(t-2)\eta$,
+the natural scale for the averaged readout.
+
+\begin{theorem}[A learning curve for every fixed odd $k\ge5$]
+\label{thm:main}
+Under \eqref{eq:f} and \eqref{eq:size}, with probability tending
+to one over the sample and initialization,
+\[
+ \|F_0\|_2+\|F_1\|_2+
+ \sup_{0\le\tau_t\le r^{k-3+0.01}}
+  \left\|F_t-\mu_*\big(1-e^{-\rho\tau_t/r^{k-3}}\big)U\right\|_2
+       \le r^{-1/20}.
+\]
+These are root mean squares on a fresh uniform input given
+the run. The rate $\rho$ in \eqref{eq:rho} depends on $k$ and
+the normalized weight moments and is bounded above and away
+from zero uniformly under the assumptions.
+\end{theorem}
+
+Thus test mean squared error for $t\ge2$ in the window is
+\[
+ 1-\mu_*^2+\mu_*^2 e^{-2\rho\tau_t/r^{k-3}}+o_{\Pp}(1)
+\]
+uniformly. The best error through the deadline is
+$1-\mu_*^2+o_{\Pp}(1)$. It is bounded below by $1-2/\pi-o(1)$
+up to a vanishing error in probability, since $\mu_*\le\E|U|$
+and the bounded normalized weights give $U\Rightarrow N(0,1)$
+with bounded second moments. The exact learning curve at
+later times is open. We give a separate obstruction to vanishing
+error over longer windows below.
+
+\paragraph{Majority.}
+For odd $r$ take $f(x)=\sgn\sum_g x_g$. Then $U$ is the
+normalized unweighted sum and $\mu_*=\mu=\E|U|$.
+The best MSE tends to $1-2/\pi$. Yet when $\tau_t/r^{k-3}$
+is bounded below by a positive constant, classification error
+tends to zero. Away from a small interval around zero the
+predicted multiple of $U$ has the correct sign with positive
+margin, and the central limit theorem controls that interval.
+
+\begin{corollary}[Weighted majorities]\label{cor:weighted}
+For $f(x)=\sgn\sum_g\theta_g x_g$ with $\sum_g\theta_g^2=r$
+and $\max_g|\theta_g|$ bounded, condition \eqref{eq:f} holds.
+Taking sign one at zero, the best MSE through the deadline is
+\[
+ 1-\frac2\pi\,
+     \frac{(\sum_g\theta_g^{k+1})^2}{r\sum_g\theta_g^{2k}}
+     +o_{\Pp}(1).
+\]
+The fraction is the squared cosine of the angle between
+$(\theta_g)$ and $(\theta_g^k)$.
+\end{corollary}
+
+\begin{proof}
+The argument concerns independent gate products, regardless
+of $k$. Each $|p_g|$ is bounded by the probability of changing
+the decision when one vote changes. This is $O(r^{-1/2})$
+by Berry--Esseen on the remaining votes.
+In Euclidean norm one has
+$|p-\sqrt{2/\pi}\,\theta/\sqrt r|=O(r^{-1/10})$.
+Here are details. Smooth the sign on $[-\epsilon,\epsilon]$
+by rescaling a fixed smooth interpolation, and let $s$ denote
+the result. For $V_1=\sum\theta_g X_g/\sqrt r$ the error in
+the vector of correlations is at most the RMS difference
+of labels, $O((\epsilon+r^{-1/2})^{1/2})$ by Berry--Esseen.
+Taylor expansion with one vote removed gives
+$\E X_g s(V_1)=(\theta_g/\sqrt r)\E s'(V_1)
++O(\theta_g^2/(r\epsilon^2))$. The expected derivative differs
+from $\sqrt{2/\pi}$ by $O(\epsilon^2+r^{-1/2}/\epsilon)$
+by integration against the Gaussian density and the Kolmogorov
+bound with $\int |s''|=O(1/\epsilon)$. Take $\epsilon=r^{-1/5}$
+and sum the Taylor errors in squared norm. This gives the claim.
+Thus $\mu=\sqrt{2/\pi}+o(1)$ and
+$r^{-1/2}|\alpha-\theta|=o(1)$. Fixed powers are Lipschitz
+on the bounded weight range, so substitution in \eqref{eq:U}
+and Theorem~\ref{thm:main} proves the formula.
+\end{proof}
+
+\begin{theorem}[Obstruction at every fixed polynomial deadline]
+\label{thm:poly}
+Fix any real $\Lambda\ge k$. Assume \eqref{eq:f} and
+\eqref{eq:size}, with $n\ge d^{100\Lambda}$. There exists
+$\epsilon_*>0$ depending only on $k,c_0,C_0,\Lambda$ such that
+with probability tending to one,
+\[
+ \min_{0\le t\le 2+\eta^{-1}r^\Lambda}
+       \E_X(f(X)-F_t(X))^2\ \ge\ \epsilon_* .
+\]
+\end{theorem}
+
+This covers all regular rules in \eqref{eq:f}, including
+majority. The sample exponent in this theorem depends on the
+deadline. For a fixed sample size the theorem leaves open the
+effect of much longer training, where sampling fluctuations
+might matter. The positive lower bound can decrease with
+$\Lambda$.
+
+\paragraph{How the hierarchy arises.}
+The first gradient assigns each bit in a gate a coefficient
+proportional, to leading order, to that gate's label correlation.
+Completing the parity uses all $k$ bits, producing the power
+$p_g^k$. The second gradient is dominated by random fluctuations.
+Its sign averaged over input patterns with fixed parities
+has size $r^{-(k-3)/2}$. The kernel relevant to the readout
+averages products of these conditional means, so it has size
+$r^{-(k-3)}$. Its leading part has rank one.
+For comparison, in the same architecture on triples the
+conditional sign mean has size one and the limiting kernel
+can fit nonlinear functions of the vote \cite{triples,cubed}.
+
+We give the population calculation in detail. The main technical
+issue is recovering the small conditional sign mean with an
+error smaller than the mean itself. We smooth the sign at a
+low frequency cutoff after projection onto functions of the
+gate outputs. Gaussian integration by parts controls the higher
+frequencies. At low frequencies the parity constraints force
+any competing term to complete a whole gate. We conclude using
+the finite-sample network approximation from \cite[Theorem 1]{two}.
+
+\input{population}
+\input{kernel}
+\input{fluctuations}
+\input{projections}
+\input{smoothing}
+\input{averaging}
+\input{transfer}
+\input{deadline}
+\begin{thebibliography}{9}
+\bibitem{two} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two kernels learned by gradient descent at one learning rate}.
+Companion paper, Theorem 1.
+\bibitem{triples} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a dense tanh network learns from hidden triples}.
+Companion paper.
+\bibitem{cubed} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Cubed votes and the failure of weighted majority learning}.
+Companion paper.
+\bibitem{hyper} R. O'Donnell.
+\emph{Analysis of Boolean Functions}. Cambridge University Press,
+2014, Chapters 9 and 11.
+\end{thebibliography}
+\end{document}

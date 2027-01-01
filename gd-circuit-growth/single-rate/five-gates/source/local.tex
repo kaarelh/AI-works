@@ -1,0 +1,224 @@
+\section{Averaging the sign at fixed parities}\label{sec:local}
+
+Fix the gate products $b_g^*=x_g$, and condition on the
+Gaussian family in Lemma~\ref{lem:fluc}. Under the resulting
+law on patterns, each gate is uniform on its $16$ allowed
+configurations, independently over gates. Write $\E_*$ for
+this conditional average. Put
+\[
+ Y_g=\sum_{i\in g} W_i x_i+Q_g(x),\qquad
+ Y=\sum_g Y_g,\qquad
+ u=\frac{q_0 a}{r}U(x),\qquad
+ \Phi(t)=\E_* e^{\di tY}.
+\]
+Here $U(x)$ is fixed by the gate products.
+We will show that $\E_*\sgn(Y+u)$ has first-order term
+$\sqrt{2/\pi}\,u/\sigma_Z$. A usual central limit error of
+order $r^{-1/2}$ would exceed this term.
+
+\subsection{Typical first moments}
+
+For fixed gate products, except on a negligible event over
+the Gaussian variables, the following estimates hold.
+\begin{align}
+ \max_{g,x}|Y_g|&\le r^{-0.49},&
+ \max_{g,x}|Q_g(x)|&\le r^{-1.49},\notag\\
+ \E_*Y_g&=0,&
+ v_*^2=\sum_g \E_* Y_g^2&=\sigma_Z^2+O(r^{-0.15}),\notag\\
+ \left|\sum_g \E_* Y_g^3\right|&=O(r^{-1.47}),&
+ \sum_g \E_* |Y_g|^j&=O(r^{1-0.49j})\quad(j=4,5).
+                                                        \label{eq:mom}
+\end{align}
+Indeed the maxima follow by high moments, \eqref{eq:W}
+and hypercontractivity. Each proper subset of a gate consists
+of independent signs. In particular the linear parts have
+zero third moment, so a surviving cubic moment must include
+at least one $Q_g$. The second moment of the linear part is
+$\sum_i W_i^2$ with zero cross term against the cubics since
+a linear and a cubic monomial use at most four bits and have
+nonempty symmetric difference. The quadratic contribution of
+the cubics is negligible at the precision stated.
+For the remaining second moment, conditional on $Z$ the vectors
+of $W_i^\circ$ are independent over gates. Orthogonality of
+the displayed products in \eqref{eq:leading} gives
+$\E[\sum_i (W_i^\circ)^2\mid Z]=\sigma_Z^2$.
+The centered sum costs $O_{L^h}(r^{-1/2})$ for every fixed
+$h$ by independence conditional on $Z$ and finite moments of
+every order. Replacing $W_i^\circ$ by $W_i$ costs
+$O_{L^h}(r^{-1/4})$ by \eqref{eq:W}, Cauchy--Schwarz and
+hypercontractivity. This proves \eqref{eq:mom} by taking
+sufficiently high moments.
+
+\subsection{Controlling the characteristic function at high frequencies}
+
+The polynomial dependence of the $W_i$ across gates requires
+a separate argument. For each gate order its positions locally
+as $1,2,3,4,5$. Let $\Delta_g$ be the difference of $Y_g$
+between configurations $(1,1,1,1,b_g^*)$ and
+$(-1,-1,1,1,b_g^*)$. Put
+\[
+ \Delta_g^\circ=2(W_1^\circ+W_2^\circ),\qquad
+ \zeta_g=\xi_{\{3,4,5\}},\qquad
+ I_g=\1_{\{|\xi_1+\xi_2|\ge1\}},
+\]
+with indices local to that gate. By \eqref{eq:leading},
+$\Delta_g^\circ$ is linear in $\zeta_g$ with derivative
+\[
+     \frac{2b q_2\sqrt{b b_3}}{\sqrt r}\,(\xi_1+\xi_2).
+\]
+The other leading differences and all indicators are independent
+of this Gaussian coordinate. The indicators sum to at least
+$c r$ outside a negligible event. Also
+\begin{equation}\label{eq:diff}
+ \left\|\left(\sum_g|\Delta_g-\Delta_g^\circ|^2\right)^{1/2}
+       \right\|_h\le C_h r^{-1/4}
+\end{equation}
+for every fixed $h$, by \eqref{eq:W}, the explicit cubic terms
+and hypercontractivity. Comparing two independent copies on a
+single gate and using the indicated pair of patterns gives
+\begin{equation}\label{eq:phase}
+ |\Phi(t)|\le\exp\left(-c\sum_g\sin^2(t\Delta_g/2)\right).
+\end{equation}
+
+\begin{lemma}\label{lem:anti}
+For any fixed gate products, outside negligible events over the
+Gaussians, uniformly for $r^{0.05}\le |t|\le r^9$,
+\[
+ \sum_g\sin^2(t\Delta_g/2)\ge c\min(t^2,r).
+\]
+\end{lemma}
+
+\begin{proof}
+It suffices to prove the estimate with negligible failure for
+each positive $t$ in the range, uniformly in that choice.
+A grid of mesh $r^{-20}$ then suffices, since the sum is
+$O(r)$-Lipschitz on the event \eqref{eq:mom}.
+
+\paragraph{Frequencies up to $r^{0.6}$.}
+Condition on all Gaussian directions except the $\zeta_g$.
+For each $I_g=1$ the normal $t\Delta_g^\circ/2$ has variance
+at least $c t^2/r$. Thus its expected squared sine is at least
+$c'\min(t^2/r,1)$. The terms are conditionally independent,
+so the lower-tail Chernoff bound for variables in $[0,1]$ gives
+the claimed bound with $\Delta^\circ$ in place of $\Delta$,
+outside probability $\exp(-c\min(t^2,r))$ on the event of
+enough such gates. By \eqref{eq:diff} the Euclidean distance
+of the two vectors of sines is at most $|t|r^{-0.2}$ outside
+negligible events. This is $o(\min(|t|,\sqrt r))$ in this
+frequency range.
+
+\paragraph{Larger frequencies.}
+Keep the deterministic set $\mathcal J$ of gates where
+$\|\Delta_g-\Delta_g^\circ\|_2\le r^{-0.6}$. At most
+$O(r^{0.7})$ gates are lost by \eqref{eq:diff}. We prove that
+for every fixed positive integer $l$,
+\begin{equation}\label{eq:osc}
+ \E\left|\sum_{g\in\mathcal J} I_g\cos(t\Delta_g)\right|^{2l}
+          \le C_l r^l\qquad(t\ge r^{0.6}).
+\end{equation}
+Terms in the expansion with every gate repeated at least twice
+have at most $l$ distinct indices and give this bound by counting.
+In any remaining term select a gate $g$ occurring just once
+and write the cosines as exponentials. The phase is
+$T P$, with $T=t/\sqrt r\ge r^{0.1}$ and
+$P=\sqrt r\sum_{j=1}^{2l}\epsilon_j\Delta_{g_j}$ for fixed
+$\epsilon_j\in\{-1,1\}$. Let $P^\circ$ use the leading differences.
+Differentiating in the direction $\zeta_g$ gives
+\[
+ |(P^\circ)'|\ge c_*>0\quad\text{on }I_g=1,\qquad
+ \|P-P^\circ\|_h\le C_{l,h} r^{-0.1}
+\]
+for all fixed $h$ by the definition of $\mathcal J$ and
+hypercontractivity. The same moment estimate holds for every
+fixed derivative of the difference. Indeed Gaussian differentiation
+in a unit direction has $L^2$ norm cost at most $\sqrt k$ on
+degree at most $k$ by the Hermite derivative formula. All
+derivatives of $P$, of any fixed order, have bounded moments
+of every fixed order by the same argument and \eqref{eq:leading}.
+
+For detail, insert a smooth cutoff equal to one when
+$|P'-(P^\circ)'|\le c_*/4$ and supported where this difference
+is less than $c_*/2$ in absolute value. Its omission costs a
+negligible amount by the derivative moment bounds. On its
+support and on $I_g=1$, $|P'|\ge c_*/2$. Condition on the
+other coordinates and integrate by parts repeatedly in
+$\zeta_g$ using
+$e^{\di TP}=(\di T P')^{-1}\partial_{\zeta_g}e^{\di TP}$.
+The indicator product is constant in this variable.
+After $N$ integrations the absolute expectation is at most
+$C_{N,l}T^{-N}$. Indeed one may replace $1/P'$ by a smooth
+bounded function of $P'$ agreeing with it on $|P'|\ge c_*/2$.
+The derivative terms after division by the Gaussian density
+are finite sums of products of polynomials in $\zeta_g$,
+bounded cutoff and reciprocal derivatives, and derivatives of
+$P,P^\circ$, all integrable with uniform bounds by H\"older.
+The Gaussian density eliminates boundary terms. Thus every
+term with a single occurrence is negligible even after summing
+$O_l(r^{2l})$ terms. This proves \eqref{eq:osc}.
+
+Markov's inequality at arbitrarily large $l$ now shows that the
+absolute cosine sum is at most half the number of retained
+gates with $I_g=1$ outside a negligible event. The identity
+$2\sin^2(u/2)=1-\cos u$ finishes the proof.
+\end{proof}
+
+\subsection{The local estimate}
+
+We prove Proposition~\ref{prop:sign}. In the following argument
+the gate products are independent fair signs. All conditional
+estimates above held for each fixed choice with uniform constants,
+so their exceptions are still negligible. Also $|U|\le r^{0.01}$
+outside a negligible event.
+
+For $|t|\le r^{0.05}$, the maximum and variance bounds
+in \eqref{eq:mom} and the independent-copy argument of
+Section~\ref{sec:kernel} give $|\Phi(t)|\le e^{-ct^2}$.
+For higher frequencies through $r^9$ use Lemma~\ref{lem:anti}
+and \eqref{eq:phase}. Smoothing $Y$ by a normal of standard
+deviation $r^{-6}$ now gives a uniformly bounded density by
+Fourier inversion. As before,
+\begin{equation}\label{eq:interval}
+ \Pp_*(|Y+u|\le s)\le C(s+r^{-6})\qquad(s\ge0).
+\end{equation}
+Smoothing costs $O(r^{-6})$ in sign expectation, and the
+one-dimensional sine integral reduces to
+\[
+ \E_*\sgn(Y+u)=\frac2\pi\int_0^{\log r}
+       \Im\big(e^{\di t u}\Phi(t)\big)\frac{\dd t}{t}
+        +O(r^{-6}).
+\]
+On this interval the log characteristic function is
+\[
+ -v_*^2 t^2/2 +\frac{(\di t)^3}{6}\sum_g \E_* Y_g^3
+            +O(t^4 r^{-0.96})_{\rm real}
+            +O(t^5 r^{-1.45}).
+\]
+The real error denotes a real quantity. This expansion follows
+by Taylor expansion per gate through order four with fifth
+remainder bounded by a constant times $|t|^5\E_*|Y_g|^5$,
+using the maximum bound for small phases. By \eqref{eq:mom}
+the imaginary correction is bounded by
+$C(t^3+t^5)r^{-1.45}$. Thus replacing $\Phi(t)$ by
+$e^{-v_*^2 t^2/2}$ costs
+$O(r^{-1.45}+|u|r^{-0.96})$ in the integral. Indeed the real
+correction is multiplied by $\sin(tu)$ and the remaining
+Gaussian factor bounds every fixed polynomial integral.
+The resulting Gaussian sign mean is
+\[
+ \erf\big(u/(\sqrt2\,v_*)\big)
+       =\sqrt{2/\pi}\,u/\sigma_Z+
+                        O\big(|u|r^{-0.15}+|u|^3\big).
+\]
+Since $|u|\le C r^{-0.99}$, this proves
+$\E_*\sgn(Y+u)=r^{-1} h(Z)U+O(r^{-1.1})$ on the good event.
+The negligible exceptions cost less than this in $L^2$ by
+boundedness and the moment bounds on $U$.
+
+Finally restore $E(x)$ from \eqref{eq:local}. The conditional
+sign difference is bounded by twice the probability in
+\eqref{eq:interval} with $s=r^{-9/8}$ plus twice the conditional
+probability of $|E|>s$. The first term is $O(r^{-9/8})$
+on the good event. The second has $L^2$ norm bounded by
+twice the square root of the unconditional probability,
+which is $O(r^{-4})$ in square root by the $L^{64}$ bound.
+This proves Proposition~\ref{prop:sign}.

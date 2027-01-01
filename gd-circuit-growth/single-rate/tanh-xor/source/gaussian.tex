@@ -1,0 +1,284 @@
+\section{The random function in one neuron}\label{sec:gaussian}
+
+In this section suppress the neuron index and write $Z_0(x)$
+for its initial preactivation $Z_i(x)$, reserving $Z$ for a
+standard normal. Define
+\[
+ \ell=\E_X XZ_0(X),\qquad q_j^0=\E_X\chi_j Z_0(X),\qquad
+ g_a(w)=\E_X a(X)\phi(Z_0(X)+w^\top X).
+\]
+The subscript $a$ here is a label function. The even part
+of any label makes no contribution since $Z_0$ is odd in $X$.
+Write $f^o(x)=(f(x)-f(-x))/2$. Estimates in probability in
+this section hold for a random row, conditional on any $B_0$
+satisfying~\eqref{eq:k0}. They give simultaneous estimates on
+all but a small fraction of rows, as detailed below.
+
+\subsection{Initial derivatives}
+
+Conditionally on $B_0$, the vectors
+\begin{equation}\label{eq:seeds}
+   \left(\sqrt d\, b_i(0),\ (\sqrt d\,\ell_l)_{l\in\cup_j S_j},
+                           \ (d^{3/2} q_j^0)_{j\le J}\right)
+\end{equation}
+are independent over neurons and converge in law to the
+initial data of~\eqref{eq:ode}. Indeed they are centered
+Gaussians. Replacing $K^0$ by $K$ in their covariance costs
+$O(d^{-97})$, and~\eqref{eq:eigs} gives the statement.
+
+\begin{lemma}\label{lem:jet}
+Set
+\[
+   \mathcal P(w)=\sum_j c_j
+       \left(\mu q_j^0+\gamma\prod_{l\in S_j}(\ell_l+w_l)\right).
+\]
+For $l=0,1,2,3$ the derivative tensors satisfy
+\begin{equation}\label{eq:jet}
+       \|\nabla^l(g_f-\mathcal P)(0)\|_{\fro}
+                           =\Opp(d^{(l-4)/2}).
+\end{equation}
+This also holds with $f$ replaced by a single $\chi_j$ and
+the polynomial changed correspondingly. For the residual
+$f^o-f_3$ with zero polynomial the bound improves to
+$\Opp(d^{(l-5)/2})$. In addition, in both sample and population
+RMS,
+\begin{equation}\label{eq:direct}
+      d^2 D_n(f\phi'(Z_0))=\theta\mu f_3+o_{\pr}(1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Work first with covariance $K$. For any fixed smooth function
+$H$ with the bounded derivatives used here the covariance
+without centering of $H(Z_0(x)),H(Z_0(y))$ is a series in
+$K(x,y)$ with coefficient at power $r$ equal to
+$(\E H^{(r)}(\sqrt v Z))^2/r!$. The series is a Hermite
+expansion, with nonnegative coefficients summing to a bounded
+value when evaluated at $K=v$. For a label $a$ supported
+on levels at least five, the expected squared Frobenius norm
+of $\E_X a(X)X^{\otimes l} H(Z_0(X))$ is the quadratic form
+at $a$ of this kernel multiplied by $(x^\top y)^l$.
+As a series in the overlap, the coefficient sum is $O(d^l)$.
+The eigenvalue bound in Section~\ref{sec:finite} gives
+$O(d^{l-5}\|a\|_2^2)$. Apply this with $H=\phi^{(l)}$ to
+$f^o-f_3$.
+
+For a single triple $S$ take an ordered list of $l$ derivative
+indices, distinct and in $S$ for now. Let $A$ be the remaining
+set and $a=|A|=3-l$. The entry of the derivative tensor is
+$\E_X\chi_A(X)\phi^{(l)}(Z_0(X))$. Its second moment is
+\begin{equation}\label{eq:moment}
+   \gamma^2\lambda_1^a+\ind_{\{a=3\}}\mu^2\lambda_3
+                              +O(d^{-a-1}).
+\end{equation}
+Indeed the term $K^a$ has leading eigenvalue
+$a!\kappa^a/d^a$ at this set from the linear term of $K$
+in every factor. Higher powers in the overlap cost
+$O(d^{-a-1})$ as above. Below $K^a$ the only additional
+contribution is the linear term at $a=3$. Gaussian integration
+by parts with the distinct independent $\ell_l$ gives cross
+moment $\gamma\lambda_1^a$ with $\prod_{l\in A}\ell_l$.
+At $a=3$ the cross moment with $q^0=\E\chi_S Z_0$ is
+$\mu\lambda_3$. These two comparison terms are orthogonal.
+This proves the squared error $O(d^{-a-1})$ for the entry.
+For a list with $b$ distinct indices outside $S$, the character
+after multiplication has size at least $3-l+2b$. A repeated
+index with no outside indices adds at least two to $3-l$.
+Using the eigenvalue bound and counting $O(d^b)$ such lists
+gives total squared error $O(d^{l-4})$ over the remaining
+entries. The corresponding polynomial entries are zero.
+
+For~\eqref{eq:direct} first take population averages. The
+degree-three projection of $f\phi'(Z_0)$ equals
+$\mu f_3+o_{\pr}(1)$ in RMS. For the odd remainder use the
+same tensor bound at $l=3$, $H=\phi'$. For each leading triple,
+the calculation of the $l=3$ entries just given applies
+with $\phi'$ instead of $\phi'''$, so the leading constant
+becomes $\mu$. Even functions vanish under this projection
+and under $D$. The higher eigenvalues of $d^2D$ are
+$O(d^{-2})$ by~\eqref{eq:eigs}. This proves the population
+claim. Given $Z_0$, the empirical average defining
+$D_n(f\phi'(Z_0))$ is within $d^{-20}$ of its population
+value uniformly over $x$, by Hoeffding and a union over
+$2^d$ inputs. The population error in~\eqref{eq:direct} has
+a polynomial sup bound, so its sample norm has the same
+vanishing estimate by concentration.
+
+These second moment calculations persist for the actual
+covariance $K^0$. Each involves at most pairs of function
+values, a bounded number of their linear projections, and
+sums over at most $O(d^3)$ indices. The covariance errors are
+at most $d^{-100}$ before rescaling. Coupling the Gaussian
+vectors by positive square roots as above costs $O(d^{-50})$
+per unscaled expectation by bounded derivatives and Gaussian
+moments, which suffices for all the estimates.
+\end{proof}
+
+\subsection{Away from zero along a selected triple}
+
+For one of the triples $S_j$, write $X=(Y,V)$ for its three
+bits and the remaining bits. Use the decomposition
+\begin{equation}\label{eq:split}
+ Z_0(X)=\ell_Y^\top Y+\ell_V^\top V+N(V)+E(X),\qquad
+              N(V)=\E_Y Z_0(Y,V)-\ell_V^\top V .
+\end{equation}
+Then $\|\ell_V\|\to\sqrt\kappa$ and $\|\ell_V\|_\infty\to0$
+in probability. Set $e=\ell_V/\|\ell_V\|$. For either
+population or sample averaging,
+\begin{equation}\label{eq:smallE}
+ \|E\|_2+\|E\|_n=\Opp(d^{-1/2}),\qquad
+ \|E\|_\infty=\Opp(1),\qquad \E_V e^{100|N(V)|}=\Opp(1).
+\end{equation}
+In exponential expressions $e$ denotes the base of natural
+logarithms. To prove the bounds, the pointwise Gaussian
+variance of $E$ is $O(1/d)$ since changing three bits changes
+a first-layer activation by $O(d^{-1/2})$ in Gaussian RMS.
+Use~\eqref{eq:k0}, a union over the cube for the supremum,
+and expectation for the RMS bounds. The exponential moment
+can even be bounded by a fixed universal constant with
+probability tending to one, since the proof of~\eqref{eq:exp}
+below applies to $e^{100N}+e^{-100N}$. The Gaussian covariance of
+$\ell_V$ is $\lambda_1 I$ up to operator error $O(d^{-99})$.
+
+Let $v_* = v-\kappa>0$ and
+$H_l(u)=\E\phi(u+\sqrt{v_*+l^2}\,Z)$. Strict positivity of
+$v_*$ follows from the nonlinear Hermite terms of $\phi$.
+The next estimates hold uniformly for $u,l$ in fixed compact
+intervals and for each fixed derivative order needed below:
+\begin{align}
+ \E_V\phi^{(a)}(u+l e^\top V+N)
+    &=H_l^{(a)}(u)+o_{\pr}(1),\label{eq:value}\\
+ \E_V V\phi^{(a)}(u+l e^\top V+N)
+    &=l e H_l^{(a+1)}(u)+o_{\pr}(1).\label{eq:vector}
+\end{align}
+Errors on vectors are in Euclidean norm. Also
+\begin{equation}\label{eq:exp}
+ \E_V e^{\pm2N}=e^{2v_*}+o_{\pr}(1),\qquad
+                 \|\E_V V e^{\pm2N}\|=o_{\pr}(1).
+\end{equation}
+
+For the label $a_j=f^o-c_j\chi_j$ a further estimate will
+be important. For each fixed $Y$, $a_j(Y,\cdot)$ has zero
+Fourier coefficients on degrees zero, one and two in $V$.
+Indeed a remaining cubic uses three outside bits, and any
+odd term of degree at least five uses at least three outside
+bits by the fifth-degree assumption. Thus, for $b\le2$,
+\begin{equation}\label{eq:outside}
+ \left\|\E_V a_j(Y,V)V^{\otimes b}
+           \Psi(u+l e^\top V+N)\right\|_{\fro}=o_{\pr}(1)
+\end{equation}
+when $\Psi$ is any fixed derivative of $\phi$ used below,
+including $\phi$ itself. For $b=2$ the uniform assertion can
+equivalently be used in operator norm. At $u=l=0$ this also
+holds for $\Psi(w)=\exp(\pm2w)$. The same estimates apply
+to each other triple in place of $a_j$.
+
+\begin{proof}[Proof of~\eqref{eq:value}--\eqref{eq:outside}]
+For~\eqref{eq:value}--\eqref{eq:exp} first condition on $\ell_V$.
+For the ideal covariance, $N$ is an independent centered
+Gaussian function, with constant variance $v_*+o(1)$ and
+operator norm of its covariance $O(d^{-3})$. Indeed it has
+only odd characters of degree at least three on $V$.
+With $K^0$ in place of $K$ the conditional mean is uniformly
+$o(d^{-20})$ for bounded $\|\ell_V\|$, and the conditional
+covariance differs entrywise by $o(d^{-20})$, by the Gaussian
+conditioning formula and~\eqref{eq:k0}. For a fixed multiplier
+$1$ or $V_i$, the variance of the averaged smooth function
+about its conditional mean is $O(d^{-3})$ by the Gaussian
+Poincar\'e inequality. The same proof for the exponentials
+uses their bounded second derivative moments in Gaussian
+measure. Summing over coordinates gives a vanishing vector
+error. The conditional means reduce to Gaussian smoothing
+at variance $v_*$. For the remaining sum $e^\top V$ replace
+the bits one at a time by standard normals. Testing the
+vector estimate against a unit vector $p$, Taylor expansion
+and matching two moments cost at most
+$C(|e_i|^3+|p_i|e_i^2)$ at coordinate $i$, by separating
+the $p_i V_i$ term from the other coordinates. The scalar
+case needs only the first term. The sum is $o(1)$.
+Gaussian integration by parts now gives~\eqref{eq:vector}.
+
+For~\eqref{eq:outside} put $l e^\top V=t\ell_V^\top V$,
+with $t$ in a bounded interval. Under the ideal covariance,
+$N+t\ell_V^\top V$ has constant variance bounded above and
+away from zero and covariance
+\[
+  C_t(V,V')=\E_{Y,Y'}K((Y,V),(Y',V'))+
+                                      (t^2-1)\lambda_1 V^\top V'.
+\]
+It has a series in $u_0=V^\top V'/(d-3)$ on odd powers,
+with absolute coefficient sum bounded uniformly. This follows
+by expanding the odd series for $K$ and averaging the three
+sign products. In particular $|C_t|\le C|u_0|$. In the
+second moment kernel of $\Psi(u+N+t\ell_V^\top V)$ keep
+the first six Hermite degrees, zero through five. Their
+series in $u_0$ has bounded absolute coefficient sum.
+The rest costs at most $C|u_0|^6$ pointwise by the bounded
+second moment and the Hermite correlation formula. Multiply
+by $(V^\top V')^b$. On characters of size at least three
+the resulting operator has norm $O(d^{b-3})$, by the
+walk bound in Section~\ref{sec:finite} for the finite
+Hermite sum and the absolute row sum for the rest.
+This gives the claimed squared error bound at each fixed
+$u,t$ since $\|a_j(Y,\cdot)\|_2\le2$. The covariance replacement
+uses the same Gaussian pair coupling as in Lemma~\ref{lem:jet}.
+
+For uniformity in~\eqref{eq:outside} one can bound the
+supremum of the Frobenius norm by the integral norms of
+the function and its derivatives in $u,t$, including the
+mixed derivative, on a slightly larger rectangle. This
+follows by the fundamental theorem of calculus in each
+variable. For a $t$ derivative the additional factor
+$\ell_V^\top V$ is jointly Gaussian with the argument.
+The same low-degree bound follows by Gaussian integration
+by parts, as follows. For two inputs the expectation
+$\E L L' \Psi_1(G)\Psi_2(G')$, where $L=\ell_V^\top V$
+and $G=N+t L$, is a sum of the covariance of $L,L'$ times
+the expectation of the product, and terms with a product
+of two covariances of $L,L'$ with $G,G'$ times expectations
+of second derivatives of the product. Shifts are absorbed
+in $\Psi_1,\Psi_2$. Each extra covariance is a bounded
+constant or a bounded multiple of $u_0$. The same series
+and tail argument applies to each term. Thus all the
+integrated bounds tend to zero. Uniformity
+in~\eqref{eq:value}--\eqref{eq:vector} follows more
+simply by a fixed net of arbitrarily fine mesh, since
+bounded derivatives and isotropy give uniform Lipschitz
+constants in scalar and Euclidean norms.
+\end{proof}
+
+\paragraph{Sample and row conventions for the rest of the proof.}
+For one row, conditional on initialization, averages involving
+$\phi^{(a)}(Z_0+w^\top X)$ with $\|w\|\le d^{10}$ can be
+replaced by population averages with error $d^{-90}$. This
+holds with probability tending to one for the bounded
+multipliers used below, including $f,\chi_j$, the fixed signed majorities on those
+triples, up to four coordinates of $X$, and products of up
+to four activation derivatives including order zero.
+It holds also with $N$ in place of $Z_0$. Indeed use a net
+of mesh $d^{-110}$ in the indicated ball, a union over
+$d^{O(d)}$ choices, and Hoeffding with $n\ge d^{300}$.
+The bound includes vector and matrix norms by using a
+few extra powers of $d$ in the entrywise accuracy.
+Every function paired with $f$ in a population gradient
+is odd under simultaneous input negation, including those
+using $N$, so $f^o$ suffices in these averages.
+
+In what follows we work with arbitrarily small fixed discarded
+fractions. The bounds in probability just proved can be imposed
+with fixed large constants, and the vanishing estimates with
+deterministic errors tending to zero, on all remaining rows.
+To justify this, the boundedness conditions on initialization
+alone have arbitrarily high conditional probability for large
+constants, uniformly on~\eqref{eq:k0}. Use conditional
+independence across rows to control the fraction violating
+them. For the vanishing estimates including sample events,
+Markov applied to the fraction of violations suffices.
+Use also the compact restriction following Lemma~\ref{lem:ode},
+by coupling the finite-dimensional seeds~\eqref{eq:seeds}
+to their Gaussian limits with independent standard Gaussian
+vectors over rows. This gives the limiting frequencies
+$p_j(c)/4$ for the assignments $(j,s)$ up to the discarded
+fraction and $o(1)$, along any subsequence where $c$ converges.
+All subsequent deterministic estimates on retained typical
+rows are uniform once these constants are fixed.

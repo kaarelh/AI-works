@@ -1,0 +1,135 @@
+\section{Matching the two trajectories}\label{sec:align}
+
+We now compare the actual run to~\eqref{eq:realize}.
+During this comparison use
+$s=s_0^\epsilon+(t-t_\epsilon)\alpha/R$ at integer times.
+Its difference from $s_t$ is $o(1)$ for fixed $\epsilon$.
+Denote the distance to the new reference by $D$ and
+its normalized value by $\mathcal D=D/R$.
+
+\begin{lemma}\label{lem:align}
+For any $\xi>0$ and any sufficiently large fixed $S>0$,
+the distance $\mathcal D$ through the first local time
+reaching $S$ can be made arbitrarily small outside
+limiting probability $\xi$, by taking $\epsilon$ small
+and then $d$ large. At entry to the new comparison,
+$\mathcal D\le C_\xi\epsilon^3+o_{\pr}(1)$ on the same
+events.
+\end{lemma}
+\begin{proof}
+The entry estimate follows from Lemma~\ref{lem:entry},
+\eqref{eq:rank} and the definition of $g_i,b$.
+In particular the bounded part of each product matrix
+increment divided by $R$ vanishes.
+
+We first follow the curve up to $s=-S_0$ for a sufficiently
+large fixed $S_0$. Take $p=1/(-\gamma s)$ as in
+\eqref{eq:envelope} and $P=R p$. Until $\mathcal D/p$
+reaches a small fixed cutoff we may use
+Lemma~\ref{lem:coupling} with the new reference, by
+\eqref{eq:envelope} and $m^{-1}\sum_i g_i^2=1$.
+On the remaining interval $[-S_0,S]$ use instead $p=C_S$
+with $C_S$ a fixed sufficiently large constant. All
+scaled fourth moments required in~\eqref{eq:shape} stay
+bounded and the crude bound $\|\mathcal B\|\le C\lambda P D$
+holds until $\mathcal D$ exceeds a small constant.
+The feedback $\alpha J^*G$ in the field is $O_S(1/L)$
+since $\|G\|_n\le\|a\|$ and~\eqref{eq:current} applies.
+
+For the mask part fix a truncation level $K\ge1$.
+Over both intervals the tails of $A,Y,b$ above scaled
+sizes $K p,K p,K$ respectively have norms at most
+$C p e^{-c K^2}, C p e^{-c K^2}, C e^{-c K^2}$
+with probability tending to one. Here $c>0$ and constants
+can depend on $S,S_0$. This follows from the empirical
+Gaussian laws,~\eqref{eq:envelope} and the growth bounds
+in Lemma~\ref{lem:particles}. For each fixed $\epsilon$
+the chosen $K$ will be fixed as $d$ grows.
+Using the same preactivation differences as
+in~\eqref{eq:maske}, the top mask on $a_*=R A$ costs
+\[
+       \|(\Delta D_3)a_*\|_n
+                     \le C P(K p\mathcal D+e^{-cK^2}).
+\]
+For the lower mask use
+$V_*^\top D_{3*}a_*=V_0^\top D_{3*}a_*+
+R^2 b\,Y^\top D_{3*} A$. The first term has norm $O(P)$
+and the second has a scalar coefficient bounded by $C P^2$.
+Truncating $b$ therefore gives
+\[
+ \|(\Delta D_2)V_*^\top D_{3*}a_*\|_n
+             \le C P+C P^2(K\mathcal D/R+e^{-cK^2}).
+\]
+As in~\eqref{eq:maskpart}, multiplication by $C\lambda P$
+and $C\lambda$ gives
+\begin{equation}\label{eq:latermask}
+        \|\mathcal M\|\le
+            C K p^3\mathcal D+C p^2 e^{-cK^2}+O_{S,K}(1/R).
+\end{equation}
+
+Let $\Delta=\alpha/R$ be the step in $s$. By the field
+estimate of Lemma~\ref{lem:fieldlimit}, the update of
+$\Theta_\circ/R$ is $\Delta J_\circ^* f$ up to
+$\Delta o_{\pr}(1)$ uniformly. The Euler error here uses
+bounded derivatives of~\eqref{eq:particles} on the fixed
+interval, with polynomial dependence on $g$ covered by
+the empirical moments. Thus up to $-S_0$, using the
+strict margin after Lemma~\ref{lem:coupling}, the distance
+satisfies
+\[
+ \mathcal D^+\le
+  [1+\Delta(\nu\gamma p+C K p^3)]\mathcal D+
+               \Delta(C p^2e^{-cK^2}+o_{\pr}(1)).
+\]
+The $o_{\pr}(1)$ is for fixed $\epsilon,K,S$. In the
+multiplier the term $C/R$ of~\eqref{eq:coupling} after
+scaling is absorbed in the strict margin because
+$p\ge\epsilon$. On the rest of the interval the same
+estimate holds with $\nu\gamma p$ replaced by $C_S$.
+
+Since $p'=\gamma p^2$ on the first part, integration
+of the multipliers up to any such $s$ gives an upper
+bound $C_S e^{C_S K}(p(s)/\epsilon)^\nu$. On the
+full interval the product is at most
+$C_S e^{C_S K}\epsilon^{-\nu}$. These estimates also
+follow by the corresponding upper sums, whose errors
+tend to zero for fixed cutoffs. The integral of $p^2$
+is bounded independently of $\epsilon$. Thus throughout,
+outside the exceptional probability at entry, the
+normalized distance divided by $p$ is at most
+\[
+ C_{S,\xi} e^{C_S K}\epsilon^{-\nu}
+                      (\epsilon^3+e^{-cK^2})+o_{\pr}(1).
+\]
+For the first part we used $p^{\nu-1}\le C$.
+Choose $K=C'\sqrt{\log(1/\epsilon)}$ with $C'$ large
+enough. Since $\nu<3$, the bound tends to zero as
+$\epsilon\downarrow0$ after $d\to\infty$. This improves
+both provisional cutoffs including their first possible
+exit steps, and proves the lemma.
+\end{proof}
+
+Here is the form of the conclusion needed for the rest
+of training. Write
+\begin{equation}\label{eq:P}
+         P=\alpha\|a\|,\qquad |F(x)|\le P .
+\end{equation}
+For every small $\xi>0$ one can choose a deterministic
+index $t_a=t_c+O_\xi(R^2 L)$ such that outside limiting
+probability $\xi$,
+\begin{equation}\label{eq:aligned}
+     1/L\le P_{t_a}\le C_\xi/L,\qquad
+       1-\E_n f F_{t_a}/P_{t_a}\le\xi,\qquad
+                         \size_{t_a}\le C_\xi R .
+\end{equation}
+Moreover all scores through $t_a$ have vanishing RMS in
+sample and population on these events and $\size\le C_\xi R$.
+Indeed take first $S$ sufficiently large
+in~\eqref{eq:asymppart}, and then the matching cutoffs
+in Lemma~\ref{lem:align}. Use~\eqref{eq:readalign}
+and the norm of $A$ to get the alignment at the reference.
+Changing the parameters by $o(R)$ costs $o(1)$ in $G/R$
+by~\eqref{eq:current}. More precisely any desired small
+fixed cost can be attained by making the cutoff small.
+The previous scores are bounded by Lemma~\ref{lem:entry}
+and $|F|\le C_\xi/L$ on the matching interval.

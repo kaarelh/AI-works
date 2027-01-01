@@ -1,0 +1,269 @@
+\section{Necessity of the cutoff}
+\label{sec:negative}
+
+Assume the network learns by $T$, so visibility and
+\eqref{eq:spectral} hold by Section~\ref{sec:kernel}.
+Assume also~\eqref{eq:rank}. Most scores are almost
+constant. By~\eqref{eq:expand} the joint second norm
+of $P(x)-dt_0a$ over $Z,D,x$ is $O(\sqrt d)$.
+Also $1/\|a\|_{\DD}=O_q(1)$ outside negligible
+events by Lemma~\ref{lem:score}. The angle between
+$f,g$ is bounded by a constant times
+$\|f-g\|/\|g\|$ by normalization and the chord bound.
+Cauchy--Schwarz and~\eqref{eq:sign} therefore give
+$\E_{x,x'}(1-\Lambda(x,x'))=O(d^{-1/2})$
+by comparing both signs to $\sgn a$. Subtract the
+constant $\Phi(1)$ in the pairing with the balanced
+label and use Lipschitz continuity to get
+\[
+                     \ip{Y}{\Gamma Y}=O(d^{-1/2}).
+\]
+If $\tau\le1/2$, the test $W=Y$ in
+Section~\ref{sec:kernel} gives a contradiction.
+Hence $\wdeg\to\infty$. We may assume $n\to\infty$,
+since along subsequences with bounded $n$ the cutoff
+is automatic.
+
+\subsection{High differences of the kernel}
+
+Let $K_*(j,j')$ be the average of $\Gamma(x,x')$
+over independent inputs at the indicated counts.
+Fix a block $b$ and write
+$\Delta_h f(j)=f(j+he_b)-f(j)$ on the first argument.
+We give the angle estimate underlying the lower bound,
+using the method of~\cite{gates}.
+
+\begin{lemma}\label{lem:diff}
+At fixed integer $k\ge1$, for bounded $\|z_j\|,\|z_{j'}\|$
+and $1\le h\le\sqrt n$,
+\begin{equation}\label{eq:diff}
+    |\Delta_h^k K_*(j,j')|\le
+         C_k\frac{u h}{d}\left(1+\frac{\|j-j'\|}h\right)^{1-k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Couple inputs at successive counts by choosing $k$
+disjoint sets of $h$ negative signs in block $b$
+uniformly at the initial count $j$. There are enough
+for large $n$. For $A\subseteq[k]$ let $x_A$ be
+obtained by flipping the sets in $A$. Each $x_A$
+is uniform at counts $j+|A|he_b$. All normalized
+counts remain in a fixed compact set. Write $f(y)$
+for the multilinear interpolation on $[0,1]^k$ of the
+vectors $P(x_A)$ in $\DD$, and set $g=P(x')$.
+Denote
+\[
+                      R_0=h+\|j-j'\|\le C\sqrt n .
+\]
+All $O_q$ bounds below use $Z$ and the coupled inputs.
+The estimates apply on each face of the interpolation
+cube with the same $R_0$.
+
+By Lemma~\ref{lem:score} we have uniformly in $y$,
+in the sense of $O_q$ bounds on suprema of norms,
+\begin{align}
+ f(y)&=dt_0 a+dt_1\sqrt d\, l^\top z_j+O_q(u h),\nonumber\\
+ g&=dt_0 a+dt_1\sqrt d\, l^\top z_{j'}+O_q(u),\nonumber\\
+ \|\pd_B f(y)\|_{\DD}&=O_q(u h^t R_0^{1-t})
+                      \qquad(1\le t=|B|\le k),           \label{eq:inter}
+\end{align}
+where $\pd_B$ differentiates once in each indicated
+variable. Indeed $b^\top x$ has bounded moments at
+compact counts. Its first mixed difference costs at
+most $O_q(1)$ by the triangle inequality and higher
+mixed differences vanish. The linear count term
+costs $O_q(u h)$ in the first difference and zero
+above. The quadratic term costs
+$O_q((h/\sqrt n)^t)$ up to order two and zero above.
+For $R(x)$ telescope within each chosen set to express
+a mixed difference of order $t$ as a sum of $h^t$
+differences using one individual flip per set.
+At each intermediate point, conditional on the
+distinguished positions and signs, the remaining input
+is uniform at its new counts by permutation symmetry.
+For instance telescope each set in uniformly random
+order. By~\eqref{eq:rem} the cost is
+$O_q(h^t n^{-(1+t)/2})$. Since multilinear partials
+are averages of these mixed differences, $u\ge1$
+and $R_0\le C\sqrt n$ give~\eqref{eq:inter}.
+
+Use $A_0\ge1$ for a common random bound on the
+normalized quantities in~\eqref{eq:inter}, including
+the covariance bounds for $(a,l)$ from
+Lemma~\ref{lem:score}. Outside negligible events
+$A_0$ has bounded moments of every fixed order.
+We may increase it by fixed sums and products.
+In particular
+\[
+  \|f-g\|\le C A_0 u R_0,\qquad
+  \|f-dt_0 a\|+\|g-dt_0 a\|\le C A_0\sqrt d,
+               \qquad \|a\|\ge1/A_0
+\]
+in $\DD$. At each vertex the angle is at most
+$C A_0^C u R_0/d$. Indeed this follows by normalization
+when $\sqrt d$ is large compared to $A_0^2$ and by
+the trivial bound $\pi$ with a larger power of $A_0$
+otherwise.
+
+Suppose $R_0\ge C A_0^C h$ for sufficiently large
+fixed constants. Uniformly in $y$,
+\begin{equation}\label{eq:anglegap}
+   \|f\|,\|g\|\ge d/(C A_0^C),\qquad
+   \|\bar f-\bar g\|\ge u R_0/(C A_0^C d),
+                   \qquad \angle(f,g)\le\pi/2 .
+\end{equation}
+For the separation, the leading difference
+$2dt_1 u l^\top(j-j')$ has projection perpendicular
+to $a$ of norm at least $c u R_0/A_0$, by minimizing
+against a multiple of $a$ and using the covariance
+lower bound. Replacing projection perpendicular to $a$
+by that perpendicular to $g$ costs at most
+$C A_0^C u R_0/\sqrt d$ by the bound on $g-dt_0 a$.
+The remaining difference terms cost $O(A_0 u h)$.
+Both errors are absorbed under the assumed condition
+since $R_0\le C\sqrt d$. Divide by the upper bound
+on $\|f\|$ to obtain the separation. The norm bounds
+and acute angle follow from the common term $dt_0 a$.
+
+For $0<\angle(f,g)\le\pi/2$ the order-$m$ derivative
+of the angle with respect to $f$ is bounded for
+$m\ge1$ by
+\[
+       C_m\|f\|^{-m}\|\bar f-\bar g\|^{1-m}.
+\]
+Indeed write the angle as
+$2\arcsin(\|\bar f-\bar g\|/2)$.
+Derivatives of the arcsine are bounded on this compact
+range, while derivatives of order $i$ of normalization
+and of the norm at a nonzero vector $v$ are bounded
+respectively by $C_i\|v\|^{-i}$ and $C_i\|v\|^{1-i}$
+by differentiating powers of the squared norm.
+Use~\eqref{eq:anglegap} in the derivative bound and
+differentiate in $t$ distinct interpolation variables.
+A partition into $m$ derivative blocks costs at most
+\[
+     \frac{C_k A_0^{C_k}}{d}(uR_0)^{1-m}
+                       u^m h^t R_0^{m-t}
+          = C_k A_0^{C_k}\frac{uR_0}{d}(h/R_0)^t
+\]
+by~\eqref{eq:inter}. Integrating on the corresponding
+face gives this bound on mixed differences of the
+angle. When $R_0<C A_0^C h$, the vertex angle bound
+alone gives the same estimate with a larger power
+of $A_0$.
+
+Equation~\eqref{eq:sign} and Jensen now give
+$O_q((uR_0/d)(h/R_0)^t)$ bounds on all mixed
+differences of $\Lambda$ for $1\le t\le k$.
+Negligible events can be included using boundedness.
+To compose with $\Phi$, interpolate the vertex values
+of $\Lambda$ multilinearly. The interpolation stays
+in $[-1,1]$. Apply the chain rule at order $k$,
+using bounded derivatives of $\Phi$ and H\"lder's
+inequality on products of mixed differences.
+A partition into $m$ blocks gives expectation at most
+$C_k(uR_0/d)^m(h/R_0)^k$. Since $uR_0\le C\sqrt d$,
+integration over the interpolation cube and averaging
+over inputs give~\eqref{eq:diff}.
+\end{proof}
+
+\subsection{From small increments to the Fourier cutoff}
+
+Suppose~\eqref{eq:cutoff} fails. Pass to a subsequence
+where $n\ge c\wdeg/r$ and the squared mass above
+$c\wdeg$ is bounded below for some $c>0$.
+Fix $k>r+1$. For every fixed $K,B>0$ we claim
+\begin{equation}\label{eq:increments}
+   \sup_{1\le h\le B\sqrt{n/\wdeg}}
+       n^{-r/2}\sum_{\|z_j\|\le K}
+                  |\Delta_h^k g_d(j)|\longrightarrow0 ,
+\end{equation}
+taking an empty supremum to be zero.
+Indeed let $h$ be any such integer and
+$w_j=\sgn(\Delta_h^k g_d(j))$. Define $W$ via
+\begin{equation}\label{eq:test}
+       \E W f(X)=n^{-r/2}
+           \sum_{\|z_j\|\le K} w_j\Delta_h^k (\E_j f),
+\end{equation}
+where $\E_j$ denotes the conditional mean at counts
+$j$. This gives a test depending only on the counts
+by dividing each coefficient by its binomial product
+probability. Its maximum norm is bounded since the
+coefficients are at most $2^k n^{-r/2}$ and all counts
+in use have probability at least $c_K n^{-r/2}$ for
+large $n$. Apply~\eqref{eq:test} in the first
+argument of $\Gamma$. By Lemma~\ref{lem:diff},
+\begin{align*}
+ \ip{W}{\Gamma W}
+   &\le C_K n^{-r/2}\frac{u h}{d}
+           \sup_{j'}\sum_{j\in\ZZ^r}
+                  (1+\|j-j'\|/h)^{1-k}\\
+   &\le C_K \frac{h^{r+1}}{\sqrt d\,n^{(r+1)/2}}
+     \le \frac{C_{K,B}}{\sqrt d\,\wdeg^{(r+1)/2}}
+      =O(1/T).
+\end{align*}
+Thus $\E W Y\to0$ by Section~\ref{sec:kernel}.
+Choosing a maximizing $h$ proves~\eqref{eq:increments}.
+
+It follows that
+\begin{equation}\label{eq:first}
+   \sup_{|h|\le B\sqrt{n/\wdeg}}
+       n^{-r/2}\sum_{\|z_j\|\le K}
+                  |g_d(j+he_b)-g_d(j)|^2\longrightarrow0 .
+\end{equation}
+For details multiply $g_d$ by a Lipschitz taper
+in $z$ equal to one for $\|z\|\le K+1$ and zero
+for $\|z\|\ge K+2$, then extend by zero to give
+$v$ on $\ZZ^r$. Since $h/\sqrt n=o(1)$ uniformly,
+$\Delta_h^k v$ differs from the taper times
+$\Delta_h^k g_d$ by $o(1)$ uniformly on the enlarged
+compact support. Its squared $\ell^2$ norm times
+$n^{-r/2}$ tends to zero by~\eqref{eq:increments}
+and boundedness. For $h>0$ use Parseval on the
+lattice and H\"lder with multiplier
+$e^{\mathrm i h\theta_b}-1$ to get
+\[
+           \|\Delta_h v\|_{\ell^2}
+                 \le\|v\|_{\ell^2}^{1-1/k}
+                        \|\Delta_h^k v\|_{\ell^2}^{1/k}.
+\]
+Negative shifts have the same first difference norm.
+Since $\|v\|_{\ell^2}^2=O_K(n^{r/2})$, this yields
+\eqref{eq:first}.
+
+Independently flip each sign of block $b$ with
+probability $\delta=1/\wdeg$, obtaining $X'$ with
+counts $j'$. Unconditionally $\E(j'_b-j_b)^2=n\delta$.
+Given $j$, the difference is a difference of
+independent binomials with parameters $n-j_b,j_b$
+and success probability $\delta$. Its largest atom
+is at most $C/\sqrt{n\delta}$ for large $d$, by
+the binomial maximum bound on the binomial with at
+least $n/2$ trials. This bound follows by integrating
+the modulus of its characteristic function, at most
+$\exp(-c' n\delta\theta^2)$ on $[-\pi,\pi]$.
+Since $j$ itself has atoms $O(n^{-r/2})$,
+\eqref{eq:first} gives
+\[
+   \E\big[(g_d(j')-g_d(j))^2
+          \ind_{\{\|z_j\|\le K,\ |j'_b-j_b|\le B\sqrt{n\delta}\}}\big]
+                        =o(1).
+\]
+Indeed sum over the $O_B(\sqrt{n\delta})$ shifts,
+using $n\delta\ge c/r$. The complementary probability
+is at most $r/K^2+B^{-2}$. Letting $K,B$ increase
+proves
+\[
+      2\sum_A \big(1-(1-2\delta)^{|A\cap I_b|}\big)\wh Y(A)^2
+                       =\E(Y(X')-Y(X))^2\to0 ,
+\]
+where the identity follows by independence of the flips
+and Fourier orthogonality. This holds for every block.
+Every nonzero coefficient at degree at least $c\wdeg$
+uses at least $c\wdeg/r$ bits in some block, where
+the factor in parentheses is at least $1-e^{-2c/r}$
+for large $d$. Summing over the fixed number of blocks
+contradicts the chosen subsequence. Together with
+Section~\ref{sec:decoder} this proves
+Theorem~\ref{thm:main}.

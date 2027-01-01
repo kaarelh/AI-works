@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A circuit test for what a deep network learns},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\D}{\mathsf D}
+\newcommand{\F}{\mathsf F}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\B}{\mathsf B}
+\newcommand{\T}{\mathsf T}
+\newcommand{\mask}{\mathsf V}
+\newcommand{\ch}{\chi}
+\newcommand{\law}{\mathcal P}
+\newcommand{\pow}{\operatorname{Pow}}
+\title{A circuit test for what a deep network learns}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a family of deep tanh networks, we characterize which Boolean
+rules on independent fair bits are learned by gradient descent with
+polynomial resources. A single layer of random polynomial
+threshold gates followed by a linear fit gives the test.
+Each gate has bounded degree. The distribution of the gates uses
+only bounded-degree Fourier coefficients of the label, to inverse
+polynomial precision. A polynomially bounded readout must fit the
+label to vanishing error. A quantitative version characterizes
+each polynomial training deadline, including its exponent.
+As a consequence, two rounds of statistical queries suffice
+to learn every target in the class. On an explicit family close to parity, one round needs exponentially many queries at polynomial precision. We use a kernel theorem for
+Gaussian networks with one narrower hidden layer. All layers
+train simultaneously at one rate on the same squared loss.
+The characterization covers every signed Boolean target in
+this regime, including targets on which the criterion fails.
+\end{abstract}
+
+\section{A question about circuits}
+
+Suppose a fully connected network can learn an unknown Boolean
+rule from examples. How complicated a circuit must we use to
+describe the predictor? Even a small circuit for the rule may
+tell us little about whether training finds it. We give an
+equivalence that restricts \emph{how the gates are chosen}.
+
+The test starts by measuring correlations with products of
+boundedly many input bits. These measurements determine the
+distribution of a random collection of gates. Each gate
+takes the sign of a bounded-degree polynomial of the input.
+After drawing the gates, one can choose only the coefficients
+of their linear combination. The test asks whether, with
+high probability, these coefficients can be chosen with
+polynomial size and vanishing mean squared error.
+
+The resulting class coincides with the class learned by a
+particular family of deep networks. In one direction the
+test compresses a long training process to one layer of
+thresholds. In the other it predicts success of the actual
+gradient updates from existence of a linear fit. The restriction
+to the prescribed distribution of gates matters. For example,
+parity on all $d$ bits can be written as a sum of $d+1$ thresholds
+of the bit count with weights of magnitude at most two. The
+initial correlations used by the test all vanish, and the
+network fails on this target.
+
+\subsection{Network and meaning of learning}
+
+Take any sequence $f=f_d:\{-1,1\}^d\to\{-1,1\}$ and uniform
+independent input signs $X$. Fix any number $H\ge4$ of hidden
+layers. Layer $L=H-2$ has width $p$, and the other hidden
+layers have width $M$. Use
+\begin{equation}\label{eq:net}
+ h_0=x,\qquad h_l=\phi(W_l h_{l-1}+b_l),\quad
+ \phi=\tanh,\qquad F=M^{-1/2-\epsilon}a^\top h_H,
+                  \quad 0<\epsilon\le1/32 .
+\end{equation}
+All entries have independent centered Gaussian initializations,
+with variance equal to reciprocal fan-in for each matrix
+and one for biases and the readout. Draw $n$ independent
+examples $(X_i,f(X_i))$ and reuse them. At every update apply
+gradient descent simultaneously to the displayed entries
+of all arrays at rate $\beta M^{-1+2\epsilon}$ on the sample
+mean of $(F-f)^2/2$. Here $\epsilon$ is fixed and $\beta>0$
+is any sufficiently small constant depending on $H$.
+
+We say the network learns by exponent $\tau>0$ if for some fixed
+$P$ the test MSE tends to zero in probability after
+$T=\lfloor d^\tau\rfloor$ updates for every sequence of sizes
+\begin{equation}\label{eq:sizes}
+              n\ge d^P,\qquad p\ge(dn)^P,\qquad
+                         M\ge p^{8/\epsilon}.
+\end{equation}
+These conditions permit polynomial sizes. They require a large
+width gap. The narrow layer changes substantially in the first
+update. Subsequent learning in the two layers above it fits a
+kernel determined by those new features. We use the precise
+form of this fact proved in \cite{bottleneck}. The conclusions
+below are specific to this scaling.
+
+\subsection{The circuit criterion}
+
+For an integer $k\ge1$ use $J=64k$ and $N=d^{8k}$.
+The following describes a random vector $\Psi(x)$ of $N$
+signs divided by $\sqrt N$. Formulas for the random
+polynomials are given in Section~\ref{sec:gates}.
+
+\begin{enumerate}
+\item Measure $\widehat f(S)=\E f(X)X_S$ for $|S|\le2J$ to
+absolute error at most $d^{-4J}$, where $X_S=\prod_{i\in S}X_i$.
+Write $\tilde f$ for the multilinear polynomial with the measured
+coefficients through degree $2J$ and zeros thereafter.
+If
+\begin{equation}\label{eq:cut}
+         \sum_{|S|\le 2J} d^{-|S|}\widehat{\tilde f}(S)^2
+                      < d^{-2k},
+\end{equation}
+return the zero vector for every input.
+\item Otherwise generate independent gates. For each gate draw
+$j$ uniformly from $\{0,\ldots,J\}$. Draw $j$ independent random
+polynomials $V_i$ of degree at most $J$ from a law depending
+only on $H,J,d$. For each of them form a polynomial
+\begin{equation}\label{eq:gate}
+    P_i(x)=\E_Y\left[\tilde f(Y)V_i(Y)
+                \sum_{a=0}^J t_a(x^\top Y/d)^a\right].
+\end{equation}
+Here $Y$ is uniform on the cube and $t_a$ are positive constants
+depending only on depth. The gate value is the product of
+$\sgn P_i(x)$ over the $j$ factors, with empty product one
+and ties positive. Divide all gate outputs by $\sqrt N$.
+\end{enumerate}
+This is a polynomial-size calculation for each fixed $k$.
+One need only collect monomials with even multiplicities in
+$Y$ in \eqref{eq:gate}. Each gate is a polynomial threshold
+of degree at most $J^2$, since a sufficiently small positive
+intercept in each factor removes ties on the finite cube and
+the signs then multiply. One can equivalently keep the factored
+implementation, which avoids choosing a tie-breaking scale.
+
+\begin{theorem}[All signed Boolean targets]\label{thm:poly}
+The following are equivalent.
+\begin{enumerate}
+\item The network learns by some fixed exponent.
+\item For some fixed $k$, with the random gates above,
+\[
+        \min_{\|w\|_2\le d^k}\ \E_X\big(f(X)-w^\top\Psi(X)\big)^2
+                            \ \longrightarrow\ 0
+\]
+in probability over the gates.
+\end{enumerate}
+Here $\|w\|_2$ is Euclidean length. On the unnormalized
+signs the sum of absolute coefficients is then at most $d^k$
+by Cauchy--Schwarz.
+\end{theorem}
+
+\begin{theorem}[The deadline]\label{thm:time}
+Fix $\tau>0$ and $T=\lfloor d^\tau\rfloor$. Learning by exponent
+$\tau$ is equivalent to the existence of a fixed integer
+$k\ge\tau+2$ for which
+\begin{equation}\label{eq:ridge}
+ {\cal R}_T=\min_w\left\{\E_X(f(X)-w^\top\Psi(X))^2+
+                             \frac{\|w\|_2^2}{T}\right\}
+                            \longrightarrow 0
+\end{equation}
+in probability. On the positive side every sufficiently large
+fixed $k$ works. In both theorems the equivalence is unchanged
+when one asks about the best iterate through the deadline.
+The measurements may be exact or have arbitrary errors within
+the stated precision fixed before drawing the gates.
+\end{theorem}
+
+The norm cost in \eqref{eq:ridge} is the mean squared size
+of the coefficients if the predictor is written as the
+\emph{average} of weighted signs, with this cost divided by $T$ in
+the objective. In particular the theorem
+specifies the price of accuracy in this circuit model.
+It does not say that any small circuit for the target suffices.
+
+\paragraph{Examples.}
+The criterion includes the following consequences of more
+explicit tests for the same network. Every Boolean function
+of boundedly many bits is learned. The product of a fixed
+number of majorities on disjoint equal-sized odd blocks
+is learned by every exponent $\tau>1/2$ \cite{bottleneck,gates}.
+In contrast a majority of three such majorities on three
+equal blocks of order $d$ cannot be learned by any fixed
+exponent \cite{gates}. The distinction comes from the
+directions present in the measured low-degree coefficients.
+
+\input{gates}
+\input{comparison}
+\input{fit}
+\input{queries}
+\input{rounds}
+\begin{thebibliography}{9}
+\bibitem{bottleneck} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion paper.
+\bibitem{diffuse} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A bounded-junta criterion for learning Boolean functions
+with a deep network}. Companion paper.
+\bibitem{gates} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion paper.
+\bibitem{blocks} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A Fourier cutoff for learning from hidden block counts}.
+Companion paper.
+\end{thebibliography}
+\end{document}

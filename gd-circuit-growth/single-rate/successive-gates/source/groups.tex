@@ -1,0 +1,125 @@
+\section{How each gradient refines the partition}
+\label{sec:groups}
+
+For a fixed number of initial steps consider a reference iteration,
+coupled to the actual initial biases and upper weights. The nonbias
+columns of $A^*_0$ are zero. Write $h^*_t(x)=\psi(A^*_t\bar x)$
+and set
+\begin{align}
+ q^*_t(h)
+ &=q(h)+m\sum_{s<t}\E_X Y(X)\nabla_h K(h,h^*_s(X)),
+                                                        \label{eq:refq}\\
+ A^*_{t+1,i:}-A^*_{t,i:}
+ &=\E_X Y(X)q^*_{t,i}(h^*_t(X))
+                  \psi'(A^*_{t,i:}\bar X)\bar X^\top .
+                                                        \label{eq:refA}
+\end{align}
+Relative to the actual update, this replaces the empirical
+law by the population, $r_s$ by $Y$, and the upper field by
+its linear expansion. Section~\ref{sec:transfer} bounds the
+errors of these replacements. The kernel sum in \eqref{eq:refq}
+matters even when the initial prediction is small.
+
+Every row preactivation $A^*_{t,i:}\bar x$ is constant on the
+groups of $\PP_t$, by induction. At step $t$ the increment on
+an input $x$ is
+\begin{equation}\label{eq:combo}
+     \sum_{C\in\PP_t}
+       q^*_{t,i}(h^*_t(C))\,\psi'(A^*_{t,i:}\bar x_C)
+                                    \,\bar x^\top v_C ,
+\end{equation}
+where $x_C$ is any representative of $C$. At a fixed row
+we can ask for the gradient values on these groups to be in
+specified open intervals.
+
+\begin{lemma}\label{lem:groups}
+For $l=2^k$, with probability tending to one, at each
+$t\le l$ the states $h^*_t$ of different groups of $\PP_t$
+are separated in RMS by a positive constant. States at
+different times in this range are also separated. Through
+step $l$ the maximum absolute coordinate of $q^*_t$ on the
+current states is $O_k(\log m)$. At time $l+1$ each of a
+fixed collection of sign patterns spanning all functions on
+$\PP_*$ occurs on at least a positive fraction of rows with
+preactivations of the indicated signs and magnitude at least
+two on every input.
+\end{lemma}
+
+\begin{proof}
+The kernel sum in \eqref{eq:refq} is bounded coordinatewise
+at each fixed time. Gaussian integration by parts shows the
+gradient in the normalized first argument of $K$ is a bounded
+linear combination of $z_h,z_{h'}$. In $m\nabla_h K$ this
+leaves a bounded linear combination of $h,h'$. The initial
+Gaussian field is queried only for its gradient $q$, at
+the states in chronological order. Conditional on earlier
+answers, the kernel contribution is known.
+
+Fix a small constant $\rho>0$. Initially a positive fraction
+of rows have bias in $[-\rho/2,\rho/2]$ by concentration.
+At each successive time keep a positive fraction that have
+stayed within $[-\rho,\rho]$ in preactivation on all examples
+so far. To do so, require all their new coordinates in
+\eqref{eq:combo} coming from $q^*_t$ to have absolute value
+at most a sufficiently small fixed number. Indeed the absolute
+sum of the scores is bounded in terms of $k$ and the label
+bound, and there are only $l+1$ steps under consideration.
+One may reserve a budget $\rho/(2(l+1))$ of preactivation
+change at each step.
+
+Suppose the states queried so far, including the current list
+about to be queried, are separated as in the lemma. At time
+zero there is just one such state. The previously observed
+gradients have bounded RMS with high probability by
+Lemma~\ref{lem:upper}. Lemma~\ref{lem:fresh} gives a
+conditional Gaussian with bounded mean in RMS and spectrum
+in a fixed compact subset of $(0,\infty)$ for all new gradient
+entries. Among the retained rows, at least half therefore have
+conditional mean vectors with bounded Euclidean norm, choosing
+the bound in terms of the retained fraction and the number of
+groups. For each such row the conditional probability to hit
+any chosen fixed open box is bounded below by a positive
+constant, by the Gaussian density on a ball. The row count
+concentrates despite dependence. Use a nonnegative Lipschitz
+function below the box indicator with positive integral.
+The sum of its values over the chosen rows has conditional
+variance $O(m)$ by the Gaussian Poincar\'e inequality, since the
+squared Euclidean gradient is $O(m)$ and the covariance norm
+is bounded. Thus a positive fraction hits the box with conditional
+probability tending to one. This works for any fixed finite
+list of requests, including the small box used to retain rows
+for the next step. The conditioning is only on the initial
+hidden arrays and previous answers. We do not condition on
+future success of the uniform field estimates.
+
+Take the initial $\rho$ small enough for the following
+finite list of choices. On retained rows the old preactivations
+are within $\rho$ of zero and $\psi'$ is close to $\psi'(0)>0$.
+By \eqref{eq:combo} we can put the next preactivation within
+any prescribed fixed tolerance of any one of a finite list
+of linear combinations of the scores on $\PP_t$, uniformly
+on the cube. Choose the box around the coefficient list divided
+by $\psi'(0)$. First, for every pair of different groups of
+$\PP_{t+1}$ some score separates them. Use a small nonzero
+multiple of that score so both arguments are in the strictly
+increasing part of $\psi$. A sufficiently small tolerance gives
+a fixed separation on a positive fraction of rows. Second, the
+sum of all scores is nonzero at every input by
+\eqref{eq:admissible}. A large multiple makes the new activations
+signs at every point on a positive fraction of rows which were
+near zero at every earlier time. This separates each new state
+from every earlier state. The same requests work even after
+the groups stop splitting. All choices are among finitely
+many possibilities independent of $d$, up to relabeling
+coordinates. This completes the separation induction.
+
+The maximum-coordinate bound follows in the same induction
+by Lemma~\ref{lem:fresh} and conditional Gaussian tails at
+$\log m$, with constants allowed to grow over these finitely
+many steps. Finally, at time $l$ use \eqref{eq:combo} with
+normals in $S$ giving the spanning strict sign patterns
+of Lemma~\ref{lem:geometry}. Each normal is a linear
+combination of the final $v_C$. Scale the normals to have
+absolute scores at least three on all groups and use tolerance
+less than one. This gives the last assertion.
+\end{proof}

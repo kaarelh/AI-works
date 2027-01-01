@@ -1,0 +1,126 @@
+\section{From circuits to training deadlines and queries}
+\label{sec:queries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:test}]
+For a positive semidefinite kernel $Q$ let
+\[
+                     r_T(Q)=\ip{f}{(I+T Q)^{-1}f}.
+\]
+By the spectral theorem, $r_T(\Gamma/\Phi(1))\to0$ is
+equivalent to the mass condition following~\eqref{eq:ker}.
+Indeed the multiplier on eigenvalue $\lambda$ of $\Gamma$
+is $1/(1+T\lambda/\Phi(1))$. It stays bounded below on
+$\lambda\le C/T$ at each fixed $C$, and its supremum on
+$\lambda>C/T$ goes to zero as $C$ increases.
+For two kernels the difference in $r_T$ is at most
+$T\|Q-Q'\|_{\op}$ by the inverse difference identity and
+$\|f\|_2=1$. With $A v=v^\top\Psi$, the normal equations
+$(A^*A+I/T)v=A^* f$ give the minimum in~\eqref{eq:ridge}
+as $r_T(AA^*)$. Here $AA^*$ has kernel
+$\Psi(x)^\top\Psi(x')$ with probability weights.
+
+The measurement and truncation errors satisfy
+\[
+              |w_{\wt f}-w_f|\le C_J d^{-3J}+d^{-(2J+1)/2}
+\]
+by the number of measurements and Parseval. Thus whenever
+the test proceeds, $w_f\ge d^{-k}/2$ eventually.
+Lemma~\ref{lem:comparison} shows that for $T\le d^{3k}$,
+the minimum in~\eqref{eq:ridge} differs from
+$r_T(\Gamma/\Phi(1))$ by $o(1)$ in probability.
+If the network learns by exponent $\tau$, it is visible,
+so every sufficiently large $k$ passes the cutoff and
+this comparison proves~\eqref{eq:ridge}. The minimizer has
+length at most $\sqrt T$ by the zero comparator, so it
+also gives~\eqref{eq:norm} for such $k$.
+
+Conversely, if either test succeeds, the gate procedure
+must eventually proceed since a zero predictor has MSE one.
+This gives visibility. For~\eqref{eq:ridge}, the kernel
+comparison now implies the spectral condition at the given
+deadline. For~\eqref{eq:norm} take $T=d^{3k}$. Evaluating
+the penalized objective at a constrained minimizer costs
+at most $d^{-k}$ beyond its unpenalized MSE, so the spectral
+condition holds at this deadline as well. Apply the network
+theorem of~\cite{kernel}, which also allows the best iterate.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:sq}]
+In round one request the label correlations of the circuit
+criterion. To avoid sensitivity of the cutoff to the last
+digits of oracle answers, proceed when $w_{\wt f}^2\ge d^{-2k}/2$.
+Success in~\eqref{eq:norm} implies $w_f\ge(1-o(1))d^{-k}$,
+so this modified test eventually proceeds for every valid
+reply. Draw fresh gates. The preceding proof gives a vanishing
+penalized objective at $T=d^{3k}$ for these gates.
+
+In round two request all entries of the matrix $\E_X\Psi\Psi^\top$
+and the vector $\E_X f\Psi$ at tolerance $\delta=d^{-20k}$.
+They are expectations of bounded queries. Symmetrize the
+estimated matrix and add $N\delta I$ to make it positive
+semidefinite. For every vector of length at most $\sqrt T$,
+the estimated squared loss then differs from the true one by
+at most $2\delta(NT+\sqrt{NT})=o(1)$. Minimize this convex
+quadratic plus the norm penalty over the ball to $o(1)$
+accuracy. This gives vanishing MSE since the true penalized
+minimizer lies in the ball. The calculation uses polynomial
+work at fixed $k,H$. For instance, the estimated matrix has
+bounded operator norm, so projected gradient descent from zero
+on this quadratic has additive error $O(T/L)$ after $L$
+steps of a sufficiently small constant size. This follows by
+telescoping squared distances to the optimum using convexity
+and the smoothness inequality for the projected update.
+The two query rounds can also be implemented with two fresh
+batches of examples by bounded-variable concentration.
+\end{proof}
+
+\paragraph{Arithmetic precision.}
+The query result permits real gates. We explain how to
+use just polynomial precision in the construction.
+One can sample the count $j$ by the probability generating
+functions in Lemma~\ref{lem:tail}. At each Hermite law
+use a cutoff $\lceil C'_H k^2(\log d)^2\rceil$ large enough
+that discarding larger values costs at most $d^{-30k}$ in
+probability. This auxiliary cutoff applies also to intermediate
+counts that might have produced a small final count. The
+total number of intermediate draws is bounded by a power
+of $\log d$ at fixed $H$, so a union bound suffices.
+A fixed number of scalar variances and mixing proportions at
+one are computed by univariate Gaussian expectations. At the
+origins of the correlations, the coefficients of $\kappa$
+through the fixed order $J$ may alternatively be computed
+by differentiating the Gaussian covariance formulas in
+nonsingular pairs.
+
+To compute the Hermite probabilities by quadrature, the
+integrand $p_l(t)g(t)\varphi(t)$ with standard Gaussian density
+$\varphi$ and $g$ as in Lemma~\ref{lem:tail} has integral of
+the absolute derivative $O(1+\sqrt l)$. Use
+$p_l'=\sqrt l\,p_{l-1}$, the bounded first derivative of $g$
+and Cauchy--Schwarz in Gaussian measure. This controls the
+error of a uniform grid by its mesh times that bound.
+Outside $[-d,d]$ Cauchy--Schwarz gives negligible error.
+The three-term Hermite recurrence on this interval needs only
+polynomially many bits even for the stated logarithmic degrees.
+Indeed intermediate magnitudes and propagation of roundoff
+are at most $(C(d+l+1))^{O(l+1)}$. Variance perturbations
+cost at most a constant times their size in each coefficient
+by the bounded activation derivatives and Cauchy--Schwarz.
+Thus the truncated count probabilities can be tabulated to
+any inverse polynomial total variation error using polynomial
+work, and the same applies to rounded Gaussian draws by
+tabulating interval masses.
+
+At each factor only fixed-degree polynomials and finitely
+many bounded-order Gaussian integrals remain. Discarding
+Gaussian values outside $[-d,d]$ costs negligible probability.
+On that range the polynomial coefficients, their sensitivities
+to the draws, and the derivatives of $c_j(b)$ for $j\le J$
+are polynomially bounded. One can therefore couple to rounded
+draws and evaluate all scores to $d^{-12k}$ accuracy uniformly
+on the cube, using polynomial work for each input. Choose all
+distributional errors small enough for a union bound over the
+polynomial number of draws. The change of signs is already
+covered by Lemma~\ref{lem:comparison}. The numerical tolerances
+for the two rounds can likewise be met by requesting a constant
+factor more precision and rounding the replies.

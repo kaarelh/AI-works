@@ -1,0 +1,162 @@
+\section{Keeping the vote through a polynomial deadline}
+In this section we prove cases 1--3 of Theorem~\ref{thm:vote}.
+We first explain the upper width conditions. At any non-final
+hidden layer we will need to control the contribution of the
+initial matrix on many examples simultaneously. At the final
+layer an averaged estimate suffices.
+
+\begin{lemma}\label{lem:uniform}
+For $2\le l<H$, all but a polynomially small fraction of rows
+satisfy
+\[
+       |(V_l^0 h_{l-1}^t(x))_i|\le Ld^{-\delta_0}
+\]
+for some $\delta_0>0$, simultaneously for $2\le t\le d^\xi$ with sufficiently small
+fixed $\xi>0$, and all inputs except for a set of smaller than any
+inverse polynomial empirical and test measure.
+\end{lemma}
+\begin{proof}
+Set $\epsilon'=\min(\epsilon,\alpha-\epsilon)>0$.
+For $m\le d^{2\alpha-\epsilon'}$ even the maximum is bounded by
+$C\sqrt m$ by the initial operator norm. For $H=3$ the only
+additional case is $l=2$ at larger width. In this case
+$m\ge d^{2\epsilon}$, so we can use the sharper estimate of
+Lemma~\ref{lem:bottom}. Choose $1/2-\alpha<\gamma<\epsilon/6$.
+
+Let $G$ have independent $N(0,1/m)$ entries. For $r=d^{-\gamma}$
+consider all sign vectors $s$, lists $x_i$ of $m$ cube points,
+row signs $\lambda_i\in\{0,\pm1\}$ and arbitrary real matrices $W'$
+with $d$ columns and $m$ rows. Form matrices
+\[
+      M_{ij}=\lambda_i
+       \big(\tanh((W'x_i)_j)-s_j C(x_i)\big),
+       \qquad \|M\|_{\HS}\le m r .
+\]
+With probability tending to one
+\begin{equation}\label{eq:proc}
+         \sup_M m^{-1}\sum_{ij}G_{ij} M_{ij}
+                         \le C r\sqrt{d\log d}.
+\end{equation}
+Here is the entropy estimate used to see this.
+In the metric $\|\cdot\|_{\HS}/m$ the log covering number at
+$0<u<1/2$ is $O(md\log(d/u))$. The discrete choices cost
+$O(md)$ in the logarithm. At those choices cover the columns
+separately in RMS at radius $u$. Each column before the fixed
+translations and multipliers is a bounded monotone transform of
+a linear form on the listed inputs. For a direct proof, take
+any finite $u$-separated family of $N\ge2$ such columns. For
+two of them a random index and uniform threshold in $[-1,1]$
+distinguish them with probability at least $u^2/4$.
+Thus $O(u^{-2}\log N)$ such tests can distinguish every pair.
+Their answers are signs of affine inequalities in $d$ coefficients
+after inverting tanh. The hyperplane arrangement bound gives
+$N\le(C u^{-2}\log N)^{C d}$ and hence
+$\log N=O(d\log(d/u))$. Maximal packings give the required
+covers. Restricting to the norm ball costs a factor two in radius
+by choosing representatives.
+
+Take nets of this ball at radii $2^{-j}r$, $j\ge1$, starting
+with zero. Each Gaussian increment has standard deviation at
+most $C2^{-j}r/\sqrt m$ between successive approximations.
+A Gaussian union bound over all pairs of successive net points
+at that distance and then over $j$ bounds the sum of absolute
+increments by
+$C\sum_{j\ge1}2^{-j}r\sqrt{d\log(2^j d/r)}$ with high probability.
+Continuity gives \eqref{eq:proc}.
+
+For a fixed $W'$ and $s$, in each row choose an input maximizing
+the absolute discrepancy after applying $G$ on the set where
+$\|\tanh(W'x)-sC(x)\|_m\le r$, and choose the corresponding
+sign. Thus \eqref{eq:proc} bounds the average of these maxima,
+uniformly over $W',s$. The term from $G s$ has bounded row RMS.
+Apply this at $G=G_2$ and $s=s_1$. Lemma~\ref{lem:bottom}
+allows us to restrict to the required set at all times, taking
+the union of the exceptional sets. Since $r\sqrt{d\log d}$ is smaller than $L$ by a polynomial
+factor, Markov's inequality followed by a time union proves the lemma
+provided the deadline exponent $\xi$ is sufficiently small.
+In particular $\delta_0$ can be fixed before choosing $\xi$.
+\end{proof}
+
+\paragraph{Induction over hidden layers.}
+Set $s_1$ as above and for $l\ge2$ let
+\[
+      s_l=\sgn(\rho\langle p_{l-1},s_{l-1}\rangle_m)
+                    \sgn B_l .
+\]
+Since $p_1=s_1$ and each later $s_l$ is a common orientation
+times $\sgn B_l$, the absolute inner products in this formula
+are at least $d^{-o(1)}$ by Lemma~\ref{lem:scalar} and
+Section~\ref{sec:gains}. We prove by induction for $l<H$
+that, outside a set of smaller than any inverse polynomial
+empirical and test measure, the hidden vector after step two
+and throughout the deadline is polynomially close to $s_l C(x)$
+in row RMS. The bottom layer is already proved.
+
+For the induction at $l$ discard a polynomially small fraction
+of rows so that the bounds of Lemma~\ref{lem:uniform} hold,
+$\sqrt m\|(E_l)_{i,:}\|_2/L$ is polynomially small by
+Lemma~\ref{lem:second}, and $|k'_{li}|\ge L^{-\epsilon_0}$
+by Lemma~\ref{lem:scalar}. Choose $\epsilon_0>0$ sufficiently
+small after the first two bounds. For every good input and
+time, the rank-one term in $V_l^2 h_{l-1}^t(x)$ has the desired
+sign and magnitude at least $L^{1-2\epsilon_0}$. Indeed the
+preceding vector stays sufficiently close to $s_{l-1}C(x)$
+that the inner product changes by a negligible fraction.
+The other two terms are $o(L^{1-2\epsilon_0})$ on these rows.
+While preactivations keep half this lower bound, the masks at
+the good examples are exponentially small. The argument at the
+end of Lemma~\ref{lem:bottom} applies verbatim with polynomial
+bounds on the reverse RMS and with row changes measured in
+$\sqrt m$ times Euclidean norm. In detail, discard a further
+polynomially small fraction so every remaining $d_{li}^t$ has
+polynomial empirical RMS through the deadline. Then
+$\sqrt m\|\Delta(V_l)_{i,:}\|_2$ is bounded by $\eta L$ times
+the empirical average of $|r k_{li}|$. Cauchy--Schwarz on
+the exceptional inputs bounds the sum of these changes by
+less than any inverse power. Induction over time closes the
+margin bound, and bounded activations on discarded rows prove
+the assertion about the vector.
+
+\paragraph{Last layer.}
+We no longer need a uniform bound over inputs.
+Write $T=\lfloor d^\xi\rfloor$ and take $\xi$ small enough that
+$T\le L^{1/30}$. The initial operator norm gives, for each $t$
+and each $x$, a fraction $O(L^{-1.8})$ of rows at most with
+$|(V_H^0 h_{H-1}^t(x))_i|>L^{0.9}$. Averaging over the training
+inputs and summing over times, discard $O(T L^{-0.3})$ of the
+rows to ensure an exceptional fraction at most $L^{-1.5}$ on
+each remaining row at every time. Make the same discards for
+the second-update error and the $k'$ threshold as above, choosing
+$\epsilon_0<1/40$ sufficiently small. Also discard rows with
+$|a_i^0|>L^{0.01}$. Now
+\[
+       |d_{Hi}^t|=|a_i^t|\le C L(1+T)^2,\qquad
+                \sup_x |r_t(x)|\le C(1+T)
+\]
+by the readout update and norm bound. The exceptional training
+fraction, including the preceding layer's exceptional inputs,
+therefore contributes at most
+$O(L^{1/2}(1+T)^4)$ to the cumulative row change in the
+$\sqrt m$ metric after step two. This is $o(L^{1-2\epsilon_0})$.
+On the other examples use the exponentially small masks as
+above. The same induction closes. At each test input outside
+the preceding exceptional set we can simply use the original
+per-input fraction estimate for the base matrix. This proves
+polynomial accuracy in joint row and example RMS at the last
+layer for both measures. The rate exponent of this accuracy
+can be held fixed as $\xi$ decreases.
+
+\paragraph{Fitting at the same rate.}
+Let $b_t=\langle A^t,s_H\rangle_m$. The norm bound
+$\|A^t\|_m\le C(1+T)$ and the last-layer approximation imply
+that $F_t-b_t C$ has polynomially small test and empirical RMS
+for all $t\ge2$ through the deadline, taking $\xi$ sufficiently
+small. Also
+\[
+ b_{t+1}=b_t+\eta(\rho-b_t)+\text{a polynomially small error}
+\]
+by \eqref{eq:gd}, Cauchy--Schwarz and concentration of $\E_n f C$.
+Here $|b_2|$ is bounded, so geometric summation gives
+\eqref{eq:fit}. At steps zero and one the uniform prediction
+bound is $O(1/L)$ by Lemma~\ref{lem:initial}. This completes the
+proof in cases 1--3 subject to the gain calculation.

@@ -1,0 +1,216 @@
+\section{Sufficiency of the cutoff}
+\label{sec:decoder}
+
+We first use Lemma~\ref{lem:local} to turn a lattice
+convolution into an approximation with a controlled
+kernel norm. Sequences on $\ZZ^r$ outside the count
+range may be extended by zero. Write $\ell^p$ for
+counting-measure norms on this lattice and use
+$*$ for convolution.
+
+\begin{lemma}\label{lem:decode}
+Let $n\to\infty$ and take $b_*,\rho,G_d$ from
+Section~\ref{sec:powers}. Write
+\[
+                     k_d(i)=\rho^r G_d(\rho i).
+\]
+For any uniformly bounded sequence $v_d$ supported at
+counts $j$ with $\|z_j\|\le K$ for fixed $K$, there
+are count functions $U_d$ with
+\begin{equation}\label{eq:decode}
+     \|U_d-(k_d*v_d)(j(X))\|_2=o(1),\qquad
+     \|U_d\|_{\Hh_\Gamma}^2\le C_K\sqrt d\, b_*^{(r+1)/2}.
+\end{equation}
+Here the constant also depends on the uniform bound.
+\end{lemma}
+\begin{proof}
+Use
+\[
+           U_d(j)=\rho^r\sum_{j'} A_*(j,j')v_d(j').
+\]
+For each $j'$ the function $A_*(j(x),j')$ is obtained
+by taking the kernel section $A(\cdot,y)$ averaged
+over $y$ at $j'$, then symmetrizing the first argument.
+Before symmetrizing, the squared norm of the linear
+combination in $\Hh_A$ is
+\[
+         \rho^{2r}\sum_{j,j'}v_d(j)v_d(j')A_*(j,j')
+                   \le C_K\rho^{2r} n^{r/2}\rho^{-r}
+                   = C_K b_*^{r/2}.
+\]
+Indeed there are $O_K(n^{r/2})$ counts on the
+support, and~\eqref{eq:tails} bounds the absolute
+row sums there by $C_K\rho^{-r}$ for $p>r$.
+By~\eqref{eq:dom}, the squared $\Hh_\Gamma$ norm
+is at most $C\sqrt{d b_*}$ times this bound.
+Symmetrizing contracts the latter norm by invariance
+of $\Gamma$.
+
+On any compact range of $z_j$, restrict the sum to
+$\rho\|j-j'\|\le B$. Equation~\eqref{eq:local}
+gives uniform approximation to the corresponding
+convolution there, since at most $O_B(\rho^{-r})$
+terms are in use. The remaining part is uniformly
+small for large $B$ by~\eqref{eq:tails} and Gaussian
+decay of $G_d$. Outside $\|z_j\|\le K+1$, the
+support condition forces $\rho\|j-j'\|\ge\sqrt{b_*}/2$.
+The same tail bound costs an extra factor $H_p(j)$
+for $A_*$, harmless in RMS by Lemma~\ref{lem:local}.
+This proves~\eqref{eq:decode}.
+\end{proof}
+
+\subsection{Arbitrary profiles at the finest spacing}
+
+Suppose $n\to\infty$ with $n=o(\wdeg)$. Take
+$b_*=n$ and $\rho=1$. We claim that convolution by
+$k_d$ has an inverse convolution $h_d$ with uniformly
+summable tails. Indeed its Fourier series on the
+torus is uniformly positive. For each Gaussian
+component $c_1\exp(-y^\top C_1 y)$, the Fourier series
+of its samples at $i\in\ZZ^r$ is
+\[
+     c_1\pi^{r/2}(\det C_1)^{-1/2}
+      \sum_{m\in\ZZ^r}
+        \exp\left(-\tfrac14(\theta+2\pi m)^\top
+                            C_1^{-1}(\theta+2\pi m)\right).
+\]
+This follows by periodizing the Gaussian Fourier
+transform and integrating termwise to compute the
+Fourier coefficients. On $[-\pi,\pi]^r$ the $m=0$
+term gives a uniform positive lower bound by
+Lemma~\ref{lem:local}. The same holds for the mixture,
+whose Fourier series has uniformly bounded derivatives
+of all fixed orders by its Gaussian coefficient bounds.
+The reciprocal therefore has Fourier coefficients
+$h_d(i)$ bounded by $C_p(1+\|i\|)^{-p}$ for each
+integer $p$, by repeated integration by parts.
+Absolute convergence then gives $k_d*h_d=\delta_0$.
+
+Fix $K$ and truncate $g_d$ to $\|z_j\|\le K$ to
+obtain a bounded sequence $f$. Take $v_d=h_d*f$,
+truncated to $\|z_j\|\le K+1$. The untruncated
+convolution is uniformly bounded, and its absolute
+value outside this last set tends uniformly to zero
+since only shifts of length at least $\sqrt n/2$
+can reach the support of $f$. Hence $k_d*v_d=f+o(1)$
+uniformly by the uniform $\ell^1$ bound on $k_d$.
+Use Lemma~\ref{lem:decode}. The squared kernel norm
+cost $O_K(\sqrt d\, n^{(r+1)/2})$ is $o(T)$, and
+the label truncation error in RMS is at most
+$\sqrt r/K$ since $\E\|z\|^2=r$. Letting $K$
+increase proves~\eqref{eq:spectral}.
+
+\subsection{The coarser scales}
+
+Now let $n\ge c\wdeg$ and assume~\eqref{eq:cutoff}.
+Necessarily $\wdeg\to\infty$ by balance. There are
+integers $m_d=o(\wdeg)$ such that projecting $Y$ onto
+levels through $m_d$ approximates it to $o(1)$ in
+RMS. Indeed choose the cutoff fraction tending to
+zero sufficiently slowly. Take
+\[
+        1+m_d=o(b_*),\qquad b_*=o(\wdeg),\qquad b_*\to\infty .
+\]
+Such scales satisfy $b_*\le n$ eventually.
+The projection is a count function by symmetry.
+Clip it to $[-1,1]$ and multiply it by a Lipschitz
+taper in $z$, equal to one for $\|z\|\le K-1$ and
+zero for $\|z\|\ge K$, with fixed $K>2$. Extend
+by zero to obtain a lattice sequence $f$. Its RMS
+error is at most $o(1)+\sqrt r/(K-1)$.
+
+Write $\Delta_i f(j)=f(j+e_i)-f(j)$ for the lattice
+differences. We have
+\begin{equation}\label{eq:jumps}
+      \sum_{i=1}^r \|\Delta_i f\|_{\ell^2}^2
+                    \le C_K (1+m_d)n^{r/2-1}.
+\end{equation}
+For the original projection the sum of expected
+squared changes upon flipping each bit in turn is
+$4\sum_{|A|\le m_d}|A|\wh Y(A)^2\le4m_d$ by
+orthogonality. Clipping does not increase individual
+changes. Each count with $\|z_j\|\le K+1$ has
+probability at least $c_K n^{-r/2}$ by Stirling's
+formula, and each block has at least $n/3$ bits
+available for an upward change there for large $n$.
+This gives the $m_d$ part of~\eqref{eq:jumps}.
+The taper adds jumps of size $O(1/\sqrt n)$ on
+$O_K(n^{r/2})$ sites, proving the bound.
+
+The mass $a_d=\sum_i k_d(i)$ is bounded above and
+below by positive constants by the uniform Gaussian
+bounds in Lemma~\ref{lem:local}. For the lower bound
+count lattice points of norm at most $1/\rho$.
+Under probabilities $k_d(i)/a_d$ the second moment
+of $\|i\|$ is $O(\rho^{-2})$ by Gaussian decay.
+Telescoping a shift of $f$ along coordinate directions
+and applying Cauchy--Schwarz gives
+\[
+       \|f(\cdot-i)-f\|_{\ell^2}^2
+                  \le C_r\|i\|^2\sum_b\|\Delta_b f\|_{\ell^2}^2 .
+\]
+Since the maximum count probability is $O(n^{-r/2})$,
+Jensen and~\eqref{eq:jumps} give
+\[
+   \E\left| (k_d*(f/a_d))(j(X))-f(j(X))\right|^2
+                \le C_K(1+m_d)/(n\rho^2)=o(1).
+\]
+Using $v_d=f/a_d$ in Lemma~\ref{lem:decode} costs
+squared kernel norm $O_K(\sqrt d\, b_*^{(r+1)/2})=o(T)$.
+This proves~\eqref{eq:spectral} as before.
+
+\subsection{Bounded blocks}
+
+Consider a subsequence where $n$ is a fixed integer.
+For subsets $A$ of the union of the blocks set
+$C_A=d^{|A|/2} M(\chi_A)$. This finite vector has
+bounded and boundedly invertible covariance on a set
+of $Z$ of probability bounded below by
+Lemma~\ref{lem:mom}. The exact coefficients $(a,l)$
+are linear combinations of $C_A$ with uniformly
+bounded rows by~\eqref{eq:pair} and its derivation
+using all levels. Their smallest row singular value
+is bounded below by~\eqref{eq:rank}, since replacing
+the normalized symmetric sums by individual characters
+preserves inner products of their coefficient vectors
+and the upward terms are $O(1/d)$ in coefficient norm.
+The rows are invariant under blockwise permutations.
+Thus for any fixed scalar $s$ and vector $v_*\in\R^r$
+there is a bounded invariant vector $(C_A^*)$ giving
+\[
+                         a=s/\sqrt d,\qquad l=v_* .
+\]
+Solve the equations in the whole space, then average.
+At this vector the active $b_i$ all vanish by
+permutation symmetry and their zero block sums.
+The active $b_i$ are also linear in $(C_A)$ with
+bounded coefficients. Indeed the contribution to
+$p_{\{i\}}/u$ from total degree $k$ of $Y$ uses
+$C_A$ at degree $k-1$ or $k+1$ with bounded coefficients
+after division by $u$ and the normalization
+in~\eqref{eq:weights}.
+
+Restrict $(C_A)$ to a small fixed ball about $(C_A^*)$,
+also requiring $|\sqrt d\,a-s|\le\eta$ for small
+fixed $\eta>0$. The probability is at least
+$c d^{-1/2}$ with $c>0$ depending on these choices,
+by the density bounds and the bounded nonzero norm
+of the row for $a$. In~\eqref{eq:expand} divided
+by $\sqrt d$ the active affine terms can be made
+arbitrarily close to $\T(0)s+\T'(0)v_*^\top z$
+by taking a small ball and small $\eta$. The other
+terms vanish in conditional RMS. The unused part of
+$b$ has norm $O_q(1/u)$ by Lemma~\ref{lem:score}.
+For $Q,R$ use the same lemma with the factor
+$1/\sqrt d$ and at most $O(d^{1/4})$ conditioning
+cost in RMS. Consequently one can approximate
+every affine step whose boundary avoids the finite
+count grid, with squared kernel norm $O(\sqrt d)$
+by conditional sign averages from Section~\ref{sec:kernel}.
+Choose a projection injective on the grid. Its
+successive steps and the constant span all count
+functions with coefficients uniformly bounded for
+bounded labels. This proves sufficiency for
+$\tau>1/2$. Every subsequence has a further
+subsequence covered by one of the three cases,
+completing the argument.

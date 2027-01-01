@@ -1,0 +1,159 @@
+\section{From the selected triple to a common ray}\label{sec:middle}
+
+Now fix one selected row. Use signed coordinates $s_i Y_i$
+on the triple, so the new coordinates of its linear part are
+$u_i=s_i(\ell_Y+w_Y)_i$. Set $p=\ell_V+w_V$ and write
+\[
+       q=(u_1+u_2+u_3)/3,\qquad
+       z_{\nuis}=\|p-\ell_V\|,\qquad
+       p_\perp=p-(p^\top e)e .
+\]
+The $p$ here is a vector of input coefficients, distinct
+from the probabilities $p_j(c)$. The population correlation
+function in the new variables is
+\[
+ G(u,p)=\E f^o(X)\phi\left(\sum_i u_i s_iY_i+
+                      p^\top V+N(V)+E(X)\right)=g_f(w).
+\]
+The auxiliary quantity $T$ in~\eqref{eq:wT} is omitted here.
+
+\begin{lemma}\label{lem:middle}
+For a sufficiently small fixed $\epsilon>0$, by time
+$\tau\le C d$ the neuron reaches
+\[
+           q=\epsilon+o(1),\qquad
+       \max_i |u_i-q|+\|p_\perp\|=o(1).
+\]
+At this time $b$ and $p^\top e$ are positive, bounded above
+and away from zero. The cumulative $\Lambda$ is bounded
+by $C\sqrt d$.
+\end{lemma}
+\begin{proof}
+Take the fixed threshold $M$ of Lemma~\ref{lem:small} large
+enough, as specified below. While $b>0$, measure progress
+in increments $d\lambda=\alpha h b$. These symbols denote
+positive step lengths. We start after~\eqref{eq:start}.
+Throughout the argument impose the provisional bounds
+$\tau\le C_1 d$, $\Lambda\le C_1\sqrt d$, with $C_1$ larger
+than the entry constants by a fixed amount. In particular
+the omitted $T$ has sample RMS $O(d^{-3/2})$. The sample
+estimates and~\eqref{eq:bound} yield
+\begin{equation}\label{eq:actualG}
+  b^+=b+h(G+O(d^{-3/2})),\qquad
+  (u,p)^+=(u,p)+d\lambda\big(\nabla G+O(d^{-3/2})\big).
+\end{equation}
+
+First work where $M/(2\sqrt d)\le q\le\epsilon$,
+$|u_i-q|\le q/4$ and $z_{\nuis}\le q/4$. Set
+$A_0=-\gamma c_j>0$. The sign of the chosen list
+in~\eqref{eq:start} gives the positive coefficient here.
+Taylor expansion with~\eqref{eq:jet} gives
+\begin{align}
+  G&=A_0 u_1u_2u_3+
+          O(d^{-3/2}+z_{\nuis}^3+q^4),\label{eq:G3}\\
+  \partial_{u_i}G&=A_0\prod_{l\ne i}u_l+O(q^3),\qquad
+  \|\nabla_p G\|\le C(d^{-1}+z_{\nuis}^2+q^3),\label{eq:G2}\\
+  \|\nabla^2_{pp}G\|_{\op}&\le C(d^{-1/2}+z_{\nuis}+q^2),
+  \qquad \|\nabla^2_{up}G\|_{\op}\le C q^2.\label{eq:G1}
+\end{align}
+Indeed the other cubics involve only $p$, with their initial
+coordinates of size $O(d^{-1/2})$. All mixed derivatives
+in~\eqref{eq:G1} of the leading polynomial vanish.
+For the remainders use the bounded fourth derivative in
+multilinear norm and $\|w\|=O(q)$.
+
+We give the continuation estimates to make sure that initially
+small errors cannot choose a different triple. Impose the
+stronger provisional condition
+\begin{equation}\label{eq:nuis}
+               z_{\nuis}\le A_1/\sqrt d+A_2 q^2
+\end{equation}
+for fixed large $A_1,A_2$. Choose them first, then increase
+$M$ and decrease $\epsilon$, so~\eqref{eq:nuis} implies
+$z_{\nuis}\le q/4$ and the scalar remainder
+in~\eqref{eq:G3} is less than half its leading term.
+All constants in~\eqref{eq:G3}--\eqref{eq:G1} use only the
+weaker bounds, independently of $A_1,A_2,M,\epsilon$.
+Consequently, with upper and lower bounds by positive
+constant multiples,
+\begin{equation}\label{eq:qstep}
+       q^+-q\asymp q^2 d\lambda,\qquad
+                  b^+-b\asymp h q^3 .
+\end{equation}
+In particular $b$ increases and stays at least
+$M/(2\sqrt d)$. The increments of $b^2$ and $q^2$ are
+both comparable to $q^3 d\lambda$ by~\eqref{eq:qstep}.
+Here the relative steps are small since $h=O(d^{-4})$
+and $b=O(d)$ under the provisional time bound.
+It follows that $b\asymp q$. Up to any current $q$,
+sums with weights $d\lambda$ are bounded by a constant times
+integrals with measure $dr/r^2$ from $M/(2\sqrt d)$ to
+$2q$ for the powers of $r$ used below. Thus the additional
+$\Lambda$ is $O(\sqrt d/M)$, and the additional $\tau$
+is $O(d/M^2)$ by $b\asymp q$. These improve the provisional
+time and cumulative bounds.
+
+Summing the last gradient bound of~\eqref{eq:G2} under
+\eqref{eq:nuis} gives
+\[
+ z_{\nuis}\le C_0/\sqrt d+
+    C(1+A_1^2)/(M\sqrt d)+C A_2^2 q^3+C q^2 .
+\]
+This strictly improves~\eqref{eq:nuis} by choosing
+$A_1>2C_0$, $A_2>2C$, then $M$ large and $\epsilon$ small.
+Subtracting two active equations,
+\[
+ u_i^+-u_l^+=(1-A_0 u_h\,d\lambda)(u_i-u_l)
+                          +O(q^3)d\lambda,\quad h\notin\{i,l\},
+\]
+where $u_h$ denotes the third active coordinate. This is a
+contraction up to the indicated error. The total error is
+$O(q^2)$, so the initial differences of order
+$1/(M\sqrt d)+o(1/\sqrt d)$ imply $|u_i-q|< q/4$.
+These strict improvements close the induction and give a
+crossing of $\epsilon$ in the claimed time. The lower bound
+on $p^\top e$ follows by decreasing $\epsilon$.
+
+To sharpen the transverse estimates to $o(1)$,
+first take $p=l e$ with $l$ bounded. By
+\eqref{eq:value}--\eqref{eq:outside} and~\eqref{eq:smallE},
+$\nabla_p G(u,l e)$ has component perpendicular to $e$ of
+norm $o(1)$ uniformly for bounded $u,l$. Indeed the selected
+triple contributes along $e$ and the remaining label contributes
+$o(1)$. The error from omitting $E$ in a vector gradient is
+$O(\|E\|_2)$ by isotropy. Furthermore, at this same $p$,
+the differences of active derivatives at $u=(q,q,q)$
+are $o(1)$ by symmetry. More precisely define
+\[
+   G_0(u,p)=c_j\E\chi_j\phi\left(\sum_i u_i s_iY_i+
+                                     p^\top V+N(V)\right).
+\]
+We have $\nabla_u(G-G_0)(u,l e)=o(1)$ uniformly, and
+$G_0$ is exactly symmetric in $u$.
+
+For $p_\perp$,~\eqref{eq:G1} and~\eqref{eq:nuis} bound the
+coefficient of $\|p_\perp\|$ in the comparison to $l e$,
+$l=p^\top e$, by $C(d^{-1/2}+q^2)$. Its integral in
+$d\lambda$ is bounded. The forcing at $l e$ has integral
+$o(1)$, since it is $o(1)$ for $q$ bounded below, and
+bounded by $C(d^{-1}+q^3)$ for small $q$ by~\eqref{eq:G2}
+and~\eqref{eq:nuis}. Here one first splits at an arbitrarily
+small fixed $q_0$, the part below $q_0$ costing at most
+$C(d^{-1/2}+q_0^2)$. The update errors also integrate to
+$o(1)$. The discrete Gronwall bound gives
+$\sup\|p_\perp\|=o(1)$ since this holds initially.
+
+For the active differences use the preceding $O(q^2)$
+total error up to $q_0$. On $[q_0,\epsilon]$ replace the
+active field by $\nabla_u G_0$ within $o(1)$, using
+$\sup\|p_\perp\|=o(1)$ and the uniform gradient comparison.
+The differences contract under this field. Indeed by symmetry
+$\partial_{u_i}G_0-\partial_{u_l}G_0$ vanishes when the
+coordinates agree. Its ratio to $u_i-u_l$ is
+$-A(p)u_h+O(q^2)$ by Taylor expansion in the active variables,
+where $A(p)=-c_j\E\phi'''(p^\top V+N)$ is bounded away
+from zero by~\eqref{eq:value} and
+$\|p-\ell_V\|\le A_1/\sqrt d+A_2\epsilon^2$.
+Thus the differences at exit are bounded by $Cq_0^2+o(1)$
+for each $q_0$. Letting $q_0$ tend to zero proves the lemma.
+\end{proof}

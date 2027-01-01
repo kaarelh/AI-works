@@ -1,0 +1,159 @@
+\section{High differences of an averaged angle}
+\label{sec:angle}
+
+This section and the next prove that for each fixed
+integer $k\ge1$,
+\begin{equation}\label{eq:goal}
+       \|\Pi_{\ge k}^{x}\Gamma(x,y)\|_{L^2(x,y)}
+                           \le C_k d^{-ck/4}
+\end{equation}
+under the hypotheses of Lemma~\ref{lem:structure}.
+Here $x,y$ are independent uniform inputs and the
+projection acts in the first argument. It is important
+that we estimate the kernel \emph{after} averaging
+the random masks. A single mask can put considerable
+weight on one random direction even when the average
+covariance is diffuse. Squaring the average pairs two
+independent masks, giving access to~\eqref{eq:cross}.
+
+\subsection{The angular derivatives}
+
+Let $f=f_Z(x)$, $g=f_Z(y)$ in~\eqref{eq:structure}.
+For these vectors we can use a common random upper
+bound $A\ge1$ with all fixed moments bounded, outside
+negligible events, such that
+\begin{equation}\label{eq:gap}
+     \|f\|,\|g\|\in[b_*/A,A b_*],\qquad
+     1/(A b_*)\le\|\bar f-\bar g\|\le A/b_*.
+\end{equation}
+As needed, $A$ can increase by fixed sums and products
+of such bounds. To see~\eqref{eq:gap}, both forms are
+within $O_q(1)$ of $b_* a_Z$. The projection of
+$U_Z(x-y)$ perpendicular to $a_Z$ has norm bounded
+below by $1/A$ by part 3 of Lemma~\ref{lem:structure},
+minimizing over multiples of $a_Z$.
+Projection perpendicular to $g$ changes this by at
+most $C A^C/b_*$, since the corresponding unit vectors
+are within that distance. The remainder difference
+has norm $O_q(d^{-1/2})$ by~\eqref{eq:der}.
+The errors are absorbed outside negligible probability
+using high moments, for example by restricting the
+random bounds to $d^\epsilon$ for an arbitrarily
+small fixed $\epsilon>0$. Project $f-g$ perpendicular
+to $g$ and divide by the upper bound on $\|f\|$ to
+get the lower separation. The upper bound follows by
+normalization.
+
+We need the form of the derivative tensors, as well
+as their norms. Let
+\[
+          H(f,g)=1-\frac2\pi\angle(f,g)
+             =1-\frac4\pi\arcsin(\|\bar f-\bar g\|/2).
+\]
+For a fixed integer $m\ge1$, the $m$th derivative in
+$f$, applied to arguments $u_1,\ldots,u_m$, is a
+sum of a bounded number of terms. Each is a scalar
+of magnitude at most $C_m A^{C_m}/b_*$ times a product
+of factors
+\begin{equation}\label{eq:tensor}
+            \ip{u_i}{u_j}\qquad\text{or}\qquad
+            \ip{u_i}{v_i},\quad \|v_i\|\le1 ,
+\end{equation}
+using every argument once. The coefficients and
+$v_i$ depend only on $f,g$ and the derivative slots.
+Indeed the order-$j$ derivative of normalization
+at $f$ is $\|f\|^{-j}$ times a tensor made of
+pairings with the unit direction, pairings of arguments,
+and an output vector either that direction or one
+of the arguments. This follows by differentiating
+$f\ip{f}{f}^{-1/2}$. Likewise derivatives of order
+$l\ge1$ of the norm at $w\ne0$ have the same
+pairing structure with no output vector and scale
+$\|w\|^{1-l}$. Compose these formulas at
+$w=\bar f-\bar g$ and use bounded derivatives of
+arcsine on the indicated range. Each term is bounded
+in coefficient by a constant times
+$\|f\|^{-m}\|\bar f-\bar g\|^{1-m}$ on the good
+set, yielding the assertion. This argument applies
+unchanged when $f$ moves by at most $1/(C A^C)$ for
+sufficiently large constants, by~\eqref{eq:gap}
+and normalization. The acute-angle range used here
+can be ensured by the same small-power restriction on
+$A$, since $b_*\ge\sqrt d$.
+
+\subsection{A finite expansion for flip differences}
+
+For a set $I\subseteq[d]$ of size $k$ define
+\[
+       \Delta_I h(x)=
+           \sum_{A'\subseteq I}(-1)^{k-|A'|} h(x^{A'}),
+\]
+where $x^{A'}$ flips the signs in $A'$.
+First consider $\Lambda(x,y)^s$ for any fixed
+positive integer $s$. It is the expectation over
+independent masks $Z_1,\ldots,Z_s$ of
+\begin{equation}\label{eq:prod}
+   H_{\mathbf Z}(x,y)=
+         \prod_{a=1}^s H(f_{Z_a}(x),f_{Z_a}(y)).
+\end{equation}
+We use a common good set for this fixed list and
+later for an independent second list. The bounds in
+Lemma~\ref{lem:structure} and~\eqref{eq:gap} hold
+there simultaneously. We can require all relevant
+random upper bounds to be at most $d^\epsilon$ for
+sufficiently small fixed $\epsilon$ with negligible
+failure probability, since each has bounded moments
+of every fixed order. These are bounds on the base
+point $x,y$ and the coefficient arrays, independent
+of the choice of $I$.
+
+For $A'\subseteq I$, multilinearity gives
+\begin{equation}\label{eq:step}
+ f_Z(x^{A'})-f_Z(x)=
+     \sum_{\varnothing\ne J\subseteq A'}(-2)^{|J|}
+             \chi_J(x)\left(\partial_J R_Z(x)
+                    +\ind_{\{|J|=1\}}(U_Z)_J\right),
+\end{equation}
+using $(U_Z)_J$ for the column at a singleton.
+By~\eqref{eq:der} and~\eqref{eq:cross} all these
+increments for $|I|=k$ are bounded by $d^{-c/4}$
+outside negligible events. The bound on the full
+derivative arrays suffices for this simultaneous
+assertion. We take $\epsilon$ small enough that the
+segments of all these increments stay in the
+controlled derivative neighborhood above.
+
+Taylor expand~\eqref{eq:prod} at its base vectors in
+the first argument, through a sufficiently high fixed
+order. For every prescribed $B>0$ the uniform
+remainder can be made at most $d^{-B}$ on the good
+set. Indeed choose the order $m$ with
+$c(m+1)/4>B+1$ and then take $\epsilon$ sufficiently
+small depending on the fixed derivative bounds.
+Insert~\eqref{eq:step} and take the mixed difference.
+The sum over $A'\subseteq I$ cancels every term for
+which the nonempty index sets $J_1,\ldots,J_l$ from
+the inserted increments fail to cover $I$. We obtain
+the following description of $\Delta_I H_{\mathbf Z}$
+up to the uniform $O(d^{-B})$ error.
+\begin{itemize}
+\item Each term has a scalar coefficient bounded by
+a random variable with all fixed moments bounded.
+The coefficient depends on the base vectors, and
+on the pattern of the Taylor slots and the subsets
+of the $k$ positions, independently of the actual
+coordinate indices chosen for those positions.
+\item The term has a sign factor
+$\prod_j\chi_{J_j}(x)$, and its arguments at the
+slots are either a singleton column $(U_{Z_a})_i$
+or a derivative $\partial_{J_j} R_{Z_a}(x)$.
+Each index of $I$ occurs at least once.
+\item The arguments are paired as in~\eqref{eq:tensor}
+within their respective Hilbert spaces. A single
+argument may be paired with a unit vector from its
+base vectors. All arguments are used exactly once.
+\end{itemize}
+There are only a bounded number of patterns for
+fixed $s,k,B$. The same description holds for a
+second list of independent masks. On excluded events
+we use the direct bound $2^k$ on the mixed difference.

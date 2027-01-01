@@ -1,0 +1,253 @@
+\section{When the empirical fluctuations dominate}
+\label{sec:invisible}
+
+If visibility fails, pass to a subsequence on which for
+every fixed $j,L$,
+\begin{equation}\label{eq:invis}
+            \max_{|S|\le j}|\E Y\chi_S|=o(d^{-L}).
+\end{equation}
+Indeed take successively larger exponents for which
+\eqref{eq:vis} fails at increasing dimensions.
+On this subsequence we will exhibit polynomial resources
+above any proposed thresholds for which all iterates
+have vanishing correlation with $Y$.
+
+Fix a desired accuracy exponent $L\ge1$ and set
+$\delta=1/100$. We first show that the empirical signs
+in~\eqref{eq:signs} have little power to represent $Y$
+even when used in products. Expectations over the
+sample below use a single shared sample for all signs.
+
+\begin{lemma}\label{lem:prod}
+Under~\eqref{eq:invis}, for sufficiently large fixed $B$
+and then sufficiently large fixed $A_1$ one may take
+$n=\lceil d^B\rceil$, $m=\lceil d^{A_1}\rceil$ and
+$M$ any sufficiently large polynomial above the required
+threshold. For any $1\le r\le d^\delta$ distinct row
+indices, relabeled as $1,\ldots,r$,
+\[
+     \E_{\rm init,sample}
+          \left(\E_x f_d(x)\prod_{i=1}^r s_i(x)\right)^2
+                                                 \le d^{-L}.
+\]
+The same exponents work for all such $r$ and index choices.
+\end{lemma}
+
+\begin{proof}
+We give the estimates with slack in $L$ to absorb constants.
+The rows are fixed before the initialization is drawn.
+
+\paragraph{Typical initial fields.}
+Write $G_{ij}=\E_X Y^2 V_i(X)V_j(X)$.
+Except on an initialization event of probability
+$O(d^{-L-2})$, the following hold for the selected rows,
+\begin{equation}\label{eq:good}
+  \|V_i\|_{L^4(\mu)}\le d^\delta,\qquad
+  G\succeq d^{-\delta}I_r,\qquad
+  \|\E_X Y V_i(X)\full\|\le d^{-2B}.
+\end{equation}
+For the first bound use the conditional Gaussian moments
+of all fixed orders from~\eqref{eq:dcomp}, Jensen and
+Markov. For the last bound, the expected squared norm
+on the hidden event of Lemma~\ref{lem:fields} is at most
+the quadratic form of~\eqref{eq:tail} on $Y$ plus
+$O(d^2m^{-1/4})$. In detail, conditional on the hidden
+arrays the corresponding ideal variance is nonnegative.
+Replacing the covariance by $\kappa$ costs the stated
+error. Dropping the event from the expectation of that
+ideal variance allows averaging over $w,b$, giving
+\eqref{eq:tail}. Expand as after~\eqref{eq:tail}.
+The polynomial part contributes less than every inverse
+power by~\eqref{eq:invis}, and we may choose any fixed
+order for the remainder. Take $A_1$ sufficiently large
+compared with $B,L$ and apply Markov.
+
+To check the lower bound on $G$, use the coefficients
+$\E_X X_j Y^2 V_i$. Outside the required small
+failure probability all $r$ initial weights have norm
+at most two and all initial first biases have magnitude
+at most $C_L\sqrt{\log d}$. Conditional on the hidden
+arrays, for every fixed unit vector $v\in\R^r$ the
+Gaussian vector
+\[
+               P(v)=\E_X X Y^2\sum_i v_i V_i(X)
+\]
+has covariance at least $d^{-1-\delta/4}$ on a common
+subspace of dimension at least $c d$ for all large $d$.
+Indeed $\E Y^2 XX^\top$ has norm at most one and
+trace at least $a_0 d$. On its subspace with eigenvalues
+at least $a_0/2$, for each unit vector $z$,
+\[
+    \E Y^2(z^\top X)^2\phi'(b_{1,i}+w_i^\top X)
+                                  \ge c e^{-2|b_{1,i}|}.
+\]
+Use the same tail cutoff as in Lemma~\ref{lem:anti}.
+Apply Lemma~\ref{lem:low} to the degree-one projection
+tested against $z^\top X$. This gives the desired
+covariance lower bound with slack in the exponent for
+independent ideal row processes. For the actual rows compare
+using Lemma~\ref{lem:fields}. The entrywise covariance
+error of the full $rd$-vector of coefficients is
+$O(m^{-1/4})$, hence the operator norm error is at most
+$Crdm^{-1/4}$.
+Consequently $\|P(v)\|\ge d^{-\delta/4}$ except with
+probability $\exp(-c d)$ by the Gaussian square tail
+bound. Use a $d^{-3}$-net of the unit sphere, of size
+$\exp(O(r\log d))$. The first bound
+in~\eqref{eq:good} implies $\|P\|_{\op}\le\sqrt r\,d^\delta$
+by Bessel's inequality. Extending off the net gives
+$v^\top Gv\ge\|P(v)\|^2\ge d^{-\delta}$ for all unit
+$v$, using Bessel and $Y^4\le Y^2$. This proves
+the middle assertion.
+
+\paragraph{The empirical score distribution.}
+Condition on the entire initialization satisfying
+\eqref{eq:good}. For independent uniform test points
+$x,x'$ define a random vector in $2r$ coordinates by
+\[
+         Z_{i,z}(X)=Y V_i(X)\,\frac{1+z^\top X}{\sqrt d},
+        \qquad 1\le i\le r,\quad z\in\{x,x'\},
+\]
+using two blocks even if the points agree.
+The signs of $\sqrt n\En Z$ are precisely the required
+signs at the two test points. The mean $\theta$ has
+norm at most $C\sqrt r\,d^{-2B}$. The centered covariance
+has entries
+\begin{align}
+  \Sigma_{i,z;j,z'}&=d^{-1}\mathsf z^\top S_{ij}\mathsf z'
+                   -\theta_{i,z}\theta_{j,z'},\qquad
+  S_{ij}=\E_X Y^2 V_i V_j\full\full^\top .                \label{eq:sigma}
+\end{align}
+For every $i,j$ we have
+$\|S_{ij}\|_{\op}\le C d^{2\delta}$ by H\"older
+and the fourth moment bound for unit affine forms.
+Put $G_0=\operatorname{diag}(G,G)$ and
+$\Delta=\Sigma-G_0$.
+
+All entries of $\Delta$ are polynomials of degree at most
+two in $x,x'$, and their RMS norms are at most
+$C d^{-1/2+2\delta}$. Indeed within a test block the
+uncentered term in~\eqref{eq:sigma} has expectation
+$(1+1/d)G_{ij}$ and across blocks it has expectation
+$G_{ij}/d$. The standard deviation is at most
+$C\|S_{ij}\|_{\rm F}/d$ in both cases by orthogonality
+of sign monomials. The centering terms are negligible.
+By cube hypercontractivity at any sufficiently high
+fixed moment, except on a set of test pairs of probability
+$O(d^{-L-3})$, every entry has magnitude at most
+$d^{-1/3}$. On these good pairs
+\begin{equation}\label{eq:relative}
+       E=G_0^{-1/2}\Delta G_0^{-1/2},\qquad
+       \|E\|_{\op}\le 2r d^{\delta-1/3}\le d^{-3/10}.
+\end{equation}
+
+On the good pairs let $N_\Sigma$ be a centered normal
+of covariance $\Sigma$ and $s(z)$ the product of all
+$2r$ signs of a vector $z$. We claim
+\begin{equation}\label{eq:clt}
+  \left|\E_{\rm sample}s(\sqrt n\En Z)
+                   -\E s(N_\Sigma)\right|=O(d^{-L-3}).
+\end{equation}
+For details, replace each sign by a smooth function
+bounded by one, equal to the sign outside
+$[-\varepsilon,\varepsilon]$, with derivatives through
+order three bounded by $C_j\varepsilon^{-j}$.
+Take $\varepsilon=d^{-L-6}$. The product has third
+derivative in operator norm at most
+$C(2r)^{3/2}\varepsilon^{-3}$. The Lindeberg replacement
+of the centered summands one at a time by normal summands
+of matching covariance has total error at most
+\[
+   \frac{C(2r)^{3/2}}{\sqrt n\,\varepsilon^3}
+       \left(\E\|Z-\theta\|^3+\E\|N_\Sigma\|^3\right).
+\]
+This is Taylor's inequality after cancellation through
+degree two. The moments are bounded by $C d^3$ by
+\eqref{eq:good} and $|1+z^\top X|\le d+1$.
+The mean shift costs at most
+$C\sqrt r\,\varepsilon^{-1}\sqrt n\|\theta\|$.
+For $B$ sufficiently large both errors are
+$O(d^{-L-5})$. To bound the smoothing cost apply
+the same estimates to smooth majorants of the interval
+indicators supported on $[-2\varepsilon,2\varepsilon]$,
+one coordinate at a time. The Gaussian probabilities
+are $O(\varepsilon d^{\delta/2})$ by~\eqref{eq:relative}
+and~\eqref{eq:good}. A union bound proves~\eqref{eq:clt}.
+
+\paragraph{Only bounded Fourier degrees survive.}
+The expectation $\E s(N_\Sigma)$ has a polynomial
+approximation in $x,x'$ of fixed degree on good pairs.
+Here are details uniform in the growing number of rows.
+With $g$ a standard normal in $\R^{2r}$, introduce a
+complex variable $t$ in
+\[
+ H(t)=\E_g s(G_0^{1/2}g)\,
+       \det(I+tE)^{-1/2}
+       \exp\!\left(
+       -\tfrac12 g^\top[(I+tE)^{-1}-I]g\right),
+\]
+using the branch at zero. At $t=1$ this is the Gaussian
+expectation above on good pairs, by change of density.
+For $|t|\|E\|_{\op}\le c/r$ with a sufficiently small
+absolute $c$, this expression is analytic in the interior
+and uniformly bounded. Diagonalization bounds the determinant
+factor by $e^{O(c)}$ and the exponential in magnitude
+by $e^{C c\|g\|^2/r}$, with bounded expectation. On
+good pairs the disk contains $|t|\le d^{1/5}$. By the
+Cauchy estimate, the Taylor sum through fixed degree
+$j$ at zero approximates $H(1)$ there with error
+$O(d^{-(j+1)/5})$.
+
+The coefficient at degree $l$ is homogeneous of degree
+$l$ in the entries of $E$, by the determinant and
+inverse series. Thus this Taylor sum is a polynomial
+in $x,x'$ of degree at most $2j$. It is bounded by
+a fixed polynomial in $d$ even on bad pairs. Indeed
+\eqref{eq:sigma} and~\eqref{eq:good} give a uniform
+polynomial bound on $\|E\|_{\op}$ on the full cube,
+so the analytic bound applies on a disk of inverse
+polynomial radius. The bad-pair probability can be
+made smaller than any inverse polynomial using the same
+degree-two moment estimate. Choose $j>5(L+4)$, then
+use that estimate at a sufficiently high moment for
+the polynomial just obtained.
+
+Multiply the resulting polynomial by $f_d(x)f_d(x')$
+and average over independent $x,x'$. The result is smaller
+than every inverse polynomial by~\eqref{eq:invis} and
+Cauchy--Schwarz, since each variable uses only bounded
+Fourier levels and the polynomial has polynomial norm.
+The errors from the exceptional pairs, the Taylor
+approximation and~\eqref{eq:clt} are $O(d^{-L-3})$.
+Undoing the conditioning, including the small probability
+that~\eqref{eq:good} fails, proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Take $L>4\tau+10$. Choose the resources of
+Lemma~\ref{lem:prod} large enough to meet all previous
+accuracy estimates and any proposed $P$.
+We have
+\begin{align*}
+ \E_{\rm init,sample}
+     \left\|\E_x f_d(x)\gradf(s(x))\right\|^2
+   &=\E_{\rm init,sample,x,x'}
+       f_d(x)f_d(x')\Kfun\!\left(\frac{s(x)^\top s(x')}{m}\right)\\
+   &\le O(d^{-L}).
+\end{align*}
+Indeed by Lemma~\ref{lem:series} terms of degree above
+$d^\delta$ have total coefficients $O(d^{-L})$.
+At each retained degree expand the power of the overlap
+as an average over row indices. Cancel repeated indices
+in pairs since signs square to one. Each remaining
+product gives the expected square in Lemma~\ref{lem:prod},
+or the squared label mean if no index remains.
+Thus the vector inside the norm is $o(1/T)$ with
+probability tending to one. By~\eqref{eq:path},
+\eqref{eq:smooth} and Lemma~\ref{lem:saturated},
+all outputs after the initial step through the deadline
+are, to negligible test RMS, evaluations on these features
+of vectors of norm at most $C(T+1)$. Hence all have
+$o(1)$ correlation with the label, as does the initial
+output. This rules out learning whenever visibility fails.
+\end{proof}

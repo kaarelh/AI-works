@@ -1,0 +1,199 @@
+\section{The two reference paths}\label{sec:comparison}
+
+We specify the curves to which the training updates are
+compared. The first path uses the product estimates
+of~\cite{votes}. Its quantitative comparison with a
+deterministic clock is unchanged here.
+The second path realizes~\eqref{eq:ode} in the actual
+parameter space. We detail the directional uniformity
+needed to couple the network to both paths.
+
+\paragraph{The product.}
+Take
+\begin{equation}\label{eq:product}
+       a'=V y,\qquad V'=a y^\top,\qquad y'=V^\top a
+\end{equation}
+in time $z$. For the deterministic system, the domain
+and range of $V$ are each two copies of
+$\ell^2(\{0,1,\ldots\})$. With the shift $T_0 e_i=e_{i+1}$
+take
+\[
+    a(0)=(e_0,0),\quad y(0)=(0,e_0),\quad
+                       V(0)=\diag(I+T_0,I+T_0^\top).
+\]
+Write $p_\infty=\|a\|$ in this system. The constant
+$z_\infty$ is the first positive blow-up time.
+Use the deterministic grid
+\[
+        z_t=\alpha\lambda\gamma t,\qquad
+        t_e=\min\{t:p_\infty(z_t)\ge\epsilon R\}.
+\]
+For the finite product take
+\[
+     v=\E_X(e^\top X)U/\|\E_X(e^\top X)U\|,\qquad
+       a(0)=a_0,\quad V(0)=V_0,\quad y(0)=W_0 v .
+\]
+The first reference path is
+\[
+              \Theta_*(z)=(a,V,W_0+(y-y(0))v^\top).
+\]
+
+Here are the estimates from Section 2 of~\cite{votes}
+and Section 4 of~\cite{sym}, with $P=p_\infty(z)$
+through $z_{t_e}$. With high probability,
+\begin{align}
+   \big|\|a\|-P\big|&\le d^{-30},\qquad
+    \|y\|=P+O(1/P),\quad
+    V-V_0=P u w^\top+O_{\fro}(1),\nonumber\\
+    \|\Theta_*'\|&\le C P^2,\quad
+    \|\Theta_*''\|\le C P^3,\quad
+      p_\infty'=p_\infty^2+O(1),                     \label{eq:rank}
+\end{align}
+where $u=a/\|a\|$ and $w=y/\|y\|$. The last estimate
+is at large $P$ and $p_\infty$ increases from one.
+Each of $u,w$ has bounded scaled fourth moment
+$m\sum_i u_i^4$ or $m\sum_i w_i^4$ on the grid with
+high probability by rotation invariance. In particular
+\begin{equation}\label{eq:entrytime}
+       \frac{t_e-t_c}{R^2 L}=-\frac1{\gamma\epsilon}
+                                 +O(\epsilon^{-3}/R^2)
+\end{equation}
+by integrating $1/p_\infty'$ to infinity and allowing
+one grid step. Also, with $J_*$ evaluated on this path,
+\begin{equation}\label{eq:field1}
+     \|J_*^*f-\lambda\gamma\Theta_*'\|
+                              \le E_t\lambda^2 P^4 ,
+\end{equation}
+where $E_t\ge1$ have uniformly bounded expectations on
+the stated events. This reference-field estimate
+of~\cite{votes} uses only bounded labels and their bit
+projection $q e$, without any permutation invariance.
+
+\paragraph{The moving direction.}
+At the deterministic grid time $z_{t_e}$ fix the product
+directions $w,u$ from~\eqref{eq:rank}. Take
+$g_i=\sqrt m u_i$ and solve~\eqref{eq:ode} with this
+choice. Define
+\begin{align}
+      s&=s_0+(t-t_e)\alpha/R,\nonumber\\
+ \Theta_\circ(s)&=
+   \left(R A/\sqrt m,\ V_0+R(Y/\sqrt m)w^\top,\
+                              W_0+R w(Q\beta)^\top\right).
+                                                      \label{eq:path}
+\end{align}
+Here $A,Y$ are the vectors of the unnormalized scalars
+$A_i,Y_i$. By~\eqref{eq:entrytime} the horizon $T$
+is reached within $[s_0,S]$.
+The two paths differ by $O(1)$ at $t_e$, by~\eqref{eq:rank},
+$\|v-Qe\|\le d^{-80}$, and a grid overshoot of order
+$\alpha\lambda(\epsilon R)^2$. Both paths are independent
+of the sample. The fixed scaled coordinates of $w,u$
+have bounded empirical moments of each required order.
+For any fixed finite list of $j$ we can also require
+\begin{equation}\label{eq:tail}
+ \overline{(1+|g_i|)^j \ind_{\{|g_i|>K\}}}
+   +\overline{(1+|\sqrt m w_i|)^j\ind_{\{|\sqrt m w_i|>K\}}}
+                               \le d^{-80},\qquad
+                 K=C_1\sqrt{\log d},
+\end{equation}
+with high probability for a large enough fixed $C_1$.
+These properties follow by the normalized Gaussian
+representation of each unit vector and Markov's inequality.
+They permit arbitrary upper widths.
+
+\paragraph{Directional row approximation.}
+We check a hypothesis for the growth comparison separately,
+since the input projection on the second path can depend
+on all the initial arrays. Both references, the second
+one for $s\le-S_0$, have the following form up to
+negligible increases in the size $P_*$:
+\begin{equation}\label{eq:form}
+    a_*=P_* u_*,\qquad V_*=V_0+P_* l w^\top+E,\qquad
+               W_*=W_0+r_* w (Q\theta)^\top+E' .
+\end{equation}
+Here $\|E\|_{\fro},\|E'\|_{\fro}\le C$, $|r_*|\le P_*$,
+$u_*,l,w$ have norm at most one and bounded scaled
+fourth moments, and $\theta$ is a unit vector.
+For the first reference take $P_*=p_\infty$,
+$\theta=e$, $r_*=p_\infty$ and use~\eqref{eq:rank},
+absorbing the discrepancies in $E,E'$. The vector $w$
+there is the product direction at the current grid time.
+For the second take $P_*=R P(1+C P^3)$ with
+$P=1/(-\gamma s)$ and $\theta=\beta/\|\beta\|$.
+By~\eqref{eq:early} this satisfies
+$\|\theta-e\|\le C P^3$ and $r_*=R\|\beta\|$, with
+$E=E'=0$. For $q<0.65$ in our hypotheses we may assume
+$\delta\to0$, so on either path
+\begin{equation}\label{eq:rho}
+    \rho_\theta=\E|\theta^\top X|\le0.867
+\end{equation}
+at large $d$ and sufficiently large $S_0$, by the
+central limit theorem for $e^\top X$. For $q\ge0.65$
+we use only $\rho_\theta\le1$.
+
+With $Z=\theta^\top X$, on these paths we have for
+all test matrices $N$ of Frobenius norm one
+\begin{equation}\label{eq:proj2}
+  \|N(U_{2*}-\mu_2 r_*\lambda Z w)\|_n
+                         \le C\lambda(1+P_*R^{-1/16}).
+\end{equation}
+This is the estimate in Section 3 of~\cite{sym} with
+the current direction. Indeed use~\eqref{eq:base} on
+$U_2^0$ and the bounded perturbation $E'$. The rank-one
+change uses~\eqref{eq:lift} and an average mask applied
+to $w$. Replacing that mask by $D_2^0$ on $w$ costs
+$O(R^{-1/4})$ in vector RMS by truncating $\sqrt m|w_i|$
+at $R^{1/4}$, since the preactivation change divided
+by $\sqrt m$ has RMS $O(\lambda P_*)=O(R^{-1})$.
+Use~\eqref{eq:center} after projection and interpolate
+with boundedness to take fourth moments before
+multiplying by $Z$. This proves~\eqref{eq:proj2}.
+
+Moreover with high probability, for all but a fraction
+$d^{-60}$ of rows, there are $|\theta_i'|\le d/2$ with
+\begin{equation}\label{eq:refrow}
+       \|Z_{3*i}-Z_{3i}^0-\theta_i' Z\|_n=o(1).
+\end{equation}
+For the rank-one part of $V_*-V_0$ this follows from
+\eqref{eq:proj2} with $N=w^\top$, taking
+$\theta_i'=\sqrt m P_* l_i\mu_2 r_*\lambda$.
+Indeed $\sqrt m|l_i|\le R^{1/32}$ outside a fraction
+$d^{-62}$ by the spherical tails at the grid times and
+\eqref{eq:early}. We have
+$P_*R^{1/32}\lambda(1+P_*R^{-1/16})=o(1)$.
+
+For the matrix $V_0$ on $U_{2*}-U_2^0$ and $E$ on
+$U_{2*}$ the total vector RMS is bounded by $C/R$
+by~\eqref{eq:base}. On the product path these vectors
+rotate uniformly under rotations in the left space,
+since $w,y,W_0$ are unchanged under this action on
+$a_0,V_0$. The bounded error $E$ can be taken equivariantly.
+On the later path $E=0$, and for any fixed choice of
+$\beta$ the same rotation argument applies. We detail
+why it also suffices uniformly over $\beta$.
+
+For a vector-valued sample function of total RMS at
+most $C/R$, apply an independent uniform rotation to
+its values. Set $j=\lceil m d^{-62}\rceil$.
+If on some $j$ coordinates the RMS times $\sqrt m$
+exceeds $R^{-1/2}$, their combined second moment
+exceeds $j/(m R)$. Diagonalize the average outer
+product. Its trace is at most $C^2/R^2$, so some
+rotated unit eigenvector places at least
+$R j/(C^2 m)$ of its squared mass on that subset.
+For each eigenvector and subset this has probability
+at most $C'\exp(-c R j)$ by the normalized Gaussian
+representation, bounding the total Gaussian square
+sum below by $m/2$ and using the chi-squared tail
+on the subset. There are at most $m$ eigenvectors
+and $\exp(O(j\log d))$ subsets. The bound after this
+union still permits all grid times and a net of mesh
+$d^{-130}$ for $\|\beta\|\le1$ with log size
+$O(d\log d)$. For fixed net points the rotation
+argument is valid, since the right direction $w$ and
+$Q$ are unchanged by the left rotation. Rounding the
+actual $\beta$ costs $O(R\lambda d^{-130})$ in total
+RMS, so by summing squares one can discard a further
+fraction $d^{-62}$ to make the scaled row cost
+$O(R^{-1/2})$. This proves~\eqref{eq:refrow}, including
+when $\beta$ is chosen using the left coordinates.

@@ -1,0 +1,261 @@
+\section{Initial features and the matrix product}\label{sec:tools}
+
+Set
+\[
+       \lambda=R^{-2}=\mu_1/\sqrt d,\qquad
+        \alpha=1/(RL),\qquad h=\alpha\lambda=1/(R^3 L).
+\]
+We use the empirical expectation $\E_n$, empirical RMS
+$\|\cdot\|_n$ and empirical moment norms $\|\cdot\|_{p,n}$.
+For vector and matrix functions the inside norms are
+Euclidean and Frobenius. Parameter distances between triples
+$\Theta=(a,V,W)$ use the square root of the sum of the
+squared block norms. Let
+\[
+  \size=1+\|a\|+\|V-V_0\|_{\fro}+\|W-W_0\|_{\fro},
+\]
+where the zero subscripts indicate initialization.
+Except when discussing motion of $B$, hold it at $B_0$
+in the following definitions:
+\[
+ U=\phi(B_0 X)/\sqrt m,\quad U_2=\phi(\sqrt m W U)/\sqrt m,
+     \quad U_3=\phi(\sqrt m V U_2)/\sqrt m,\qquad G=a^\top U_3 .
+\]
+Use $Z_2,Z_3$ for the two preactivations,
+$D_j=\diag\phi'(Z_j)$ for their derivative masks and
+superscript $0$ for initial values.
+For the derivative $J$ of $G$ in $\Theta$,
+\begin{equation}\label{eq:J}
+    J^*r=\E_n r
+        \left(U_3,\ (D_3a)U_2^\top,\
+                         (D_2V^\top D_3 a)U^\top\right).
+\end{equation}
+Thus the actual increment in $\Theta$ is
+$\alpha J^*(f-\alpha G)$ up to the effect of $B$.
+Throughout this proof a letter $C$ can denote different
+fixed positive constants in different bounds.
+
+\paragraph{Input matrix.}
+All times are bounded by a fixed multiple of $R^3 L$.
+While $\size\le d^2$, the difference $B-B_0$ has Frobenius
+norm at most $d^{12}/\sqrt m$. Indeed the pointwise $B$
+derivative of $G$ has norm at most
+$\sqrt{d/m}\|a\|\|V\|_{\op}\|W\|_{\op}$ and the residual
+is bounded by $1+\alpha\|a\|$. Sum the gradient bound over
+the steps. In particular the change in the normalized
+input feature is at most $d^{13}/m$ pointwise.
+Propagating through two Lipschitz layers and using the
+Lipschitz derivative in~\eqref{eq:J} costs at most
+$d^{40}/\sqrt m$ on the score and update. We absorb these
+negligible terms below. The size hypothesis will hold by
+induction.
+
+\subsection{Feature estimates}
+
+We recall the estimates from~\cite{early,curve} needed
+below. For $e=c/q$ if $q>0$, or any deterministic unit
+vector otherwise, write
+\[
+  \zeta=e^\top X,\qquad
+  v=\E_X\zeta U/\|\E_X\zeta U\|,\qquad u(x)=v^\top U(x).
+\]
+With probability tending to one the following hold both in
+sample and in population. In estimates applying to either,
+we write $\|\cdot\|_{\rms}$ for the RMS norm and $\|\cdot\|_4$
+for the fourth moment norm.
+\begin{align}
+  &\|V_0\|_{\op}+\|W_0\|_{\op}+\|a_0\|\le C,\quad
+    u(x)=\lambda\zeta(x)+O(\lambda^3|\zeta(x)|+d^{-90}),
+                                                        \label{eq:base}\\
+  &\|N U\|_{\rms}\le(1+o(1))\lambda\|N\|_{\fro},\quad
+    \|N U_j^0\|_4\le C\lambda\|N\|_{\fro},\quad
+             U_1^0=U,\quad j=1,2,3,                    \label{eq:feature}\\
+  &\|N U_j\|_4\le C\lambda\size^{j-1}\|N\|_{\fro},\quad
+        \|J\|_{\op}\le C\lambda\size^2,\qquad j=2,3 .
+                                                        \label{eq:current}
+\end{align}
+Here $N$ is any test matrix and the last operator maps
+parameters into RMS. To recall the proof, the initial
+feature kernels converge uniformly on the cube to
+$K_j$, obtained by starting at the overlap
+$t=x^\top x'/d$ and iterating Gaussian second moments
+of $\phi$. The error is at most $d^{-100}$ by conditional
+row concentration, a union over input pairs and bounded
+second derivatives. The kernels are odd power series in
+$t$ with nonnegative coefficients by Hermite expansion.
+The linear coefficient of $K_1$ is $\mu_1^2$. Its singleton
+eigenvalue is $\lambda^2+O(\lambda^4)$ and all remaining
+ones are $O(d^{-3})$. Indeed powers of $t$ have eigenvalues
+given by the probabilities that the odd counts in uniform
+independent index draws give a specified subset. Adding
+two elements cannot increase the probability within a
+parity, by conditioning on draws outside them. Thus by
+symmetry subsets of size at least three cost at most
+$1/\binom d3$ for odd powers. The singleton eigenvalue
+of $t^\ell$ is $\E t^{\ell+1}$ by symmetry. These estimates
+give~\eqref{eq:base} and the RMS bound, with empirical
+replacement by concentration of the covariance in
+Hilbert--Schmidt norm. For fourth moments use duality.
+On unit $L^{4/3}$ test functions the linear kernel costs
+$O(1/d)$ by fourth moments of bit projections. The
+remainder costs $O(d^{-3/2})$ by H\"older on input pairs
+since it is bounded by $C|t|^3$. The same moment bounds
+hold on the sample by entrywise fourth moment concentration
+and the variance bound $O(1/n)$ on the pair average of
+$t^{12}$. Sum over test rows using the triangle inequality
+on squares. For~\eqref{eq:current} use Lipschitz continuity
+and separate each change in a matrix from the initial
+matrix acting on the change of the preceding feature.
+
+We also need the following centered mask estimates for
+diffuse directions. If $b$ is any hidden vector with
+$m\sum_j b_j^4\le C$, then uniformly for unit vectors $g$
+and $\|N\|_{\fro}\le1$,
+\begin{align}
+ \|g^\top(D_j^0-\mu_j I)b\|_{\rms}&=o(1)\quad(j=2,3),\nonumber\\
+ \|b^\top(D_2^0-\mu_2 I) N U\|_{\rms}&=o(\lambda).
+                                               \label{eq:masks}
+\end{align}
+Truncate $b$ at $\sqrt m|b_i|\le K$ for any fixed $K$.
+The discarded vector has norm $O(1/K)$, so its costs
+are $O(1/K)$ and $O(\lambda/K)$ by~\eqref{eq:feature}.
+The kernel of the centered derivative vector divided by
+$\sqrt m$ is uniformly within $d^{-90}$ of a series
+bounded by $C|t|^2$, by evenness and row concentration as
+above. In the second estimate the tensor product with $U$
+gives a kernel bounded by $C|t|^3+d^{-80}$. Thus the RMS
+operator bounds for these two feature maps are $O(\lambda)$
+and $O(\lambda^{3/2})$, by taking square roots of kernel
+Hilbert--Schmidt bounds. The test coefficients after
+truncation have norm at most $K$. Let $K$ tend to infinity
+after $d$. This proof allows all test vectors to depend
+on the data and the initial arrays.
+
+\subsection{A reference for the initial growth}
+
+Consider the equations
+\begin{equation}\label{eq:product}
+   a'=V y,\qquad V'=a y^\top,\qquad y'=V^\top a,\qquad p=\|a\|
+\end{equation}
+in time $z$. The deterministic comparison has domain and
+range of $V$ each equal to two copies of
+$\ell^2(\{0,1,\dots\})$. For $S e_i=e_{i+1}$ use
+\[
+ a_0=(e_0,0),\qquad y_0=(0,e_0),\qquad
+                 V_0=\diag(I+S,I+S^\top).
+\]
+Let $z_\infty$ be its positive blow-up time and $p_\infty$
+its vector norm. In the finite system use the network's
+$a_0,V_0$ and $y_0=W_0 v$. Set
+\[
+ \Theta_*(z)=(a,V,W_0+(y-y_0)v^\top),\qquad
+                 u_a=a/p,\quad b=y/\|y\|.
+\]
+We state precisely the input from~\cite{early,curve}.
+With probability tending to one, uniformly up to
+$p_\infty\le d^{1/4}$,
+\begin{align}
+ |p-p_\infty|&\le d^{-30},\qquad
+  \|y\|=p+O(1/p),\quad V-V_0=p u_a b^\top+O_{\fro}(1),
+                                                  \label{eq:rank}\\
+ \|\Theta_*'\|&\le Cp^2,\qquad
+ \|\Theta_*''\|\le Cp^3,\qquad
+                    p_\infty'=p_\infty^2+O(1).       \label{eq:size}
+\end{align}
+Here \eqref{eq:size} uses the large-$p_\infty$ asymptotic,
+and $p_\infty$ increases from one.
+The matrix identities $V V^\top-aa^\top$ and
+$V^\top V-yy^\top$ constant along~\eqref{eq:product}
+give this growth and rank-one form. The quantitative
+finite comparison is Lemma 3 of~\cite{curve}, which applies
+up to $p_\infty\le d^{1/4}$. We use it only up to
+$\epsilon R$ for small $\epsilon$ or on bounded intervals.
+The initial laws required there follow by conditioning on
+$B_0$. At deterministic times $u_a,b$ are uniform on
+their unit spheres by independent left and right rotations.
+Their scaled fourth moments are bounded by a fixed constant
+simultaneously at polynomially many grid times with high
+probability, by the normalized Gaussian representation and
+high moments of empirical averages.
+
+The following reference estimates are used at deterministic
+grid times with $p_\infty\le\epsilon R$ or bounded.
+There are errors $E_z\ge1$ of bounded expectation on the
+high probability events above such that
+\begin{align}
+  \|J_*^* f-\lambda\Lambda q\Theta_*'\|
+                      &\le E_z\lambda^2 p^4 ,\nonumber\\
+  \|V_*^\top D_{3*} a_*-w_*\|_n
+                      &\le E_z\lambda p^4,\qquad
+     \left(\E_n\frac1m\sum_j|\sqrt m w_{*j}|^6\right)^{1/2}
+                          \le E_z p^6 .                   \label{eq:ref}
+\end{align}
+In addition $(m^{-1}\sum_i|\sqrt m a_{*i}|^6)^{1/2}\le
+E_z p^3$. Here $w_*$ is the auxiliary backward vector of
+the reference comparison in~\cite{early}. To clarify
+the range of this application, in that paper the comparison
+is used up to $p=O(\lambda^{-1/3})$. Its moment bounds
+for the reference in Sections~4 and 5 hold without
+$\lambda p^3=O(1)$, as the following verification shows.
+
+Condition on $B_0,a_0,V_0,y_0$. The second preactivation
+on this path is
+\[
+ \sigma(x)G_x+\sqrt m\,u(x)y,\qquad
+       \sigma^2=\|U\|^2-u^2 ,
+\]
+where $G_x$ consists of independent standard Gaussian
+processes from the remaining components of $W_0$.
+Here $\inf_x\sigma>c>0$ by $v_1>\mu_1^2$ and~\eqref{eq:base}.
+For $G=G_x$ put
+\[
+ H=\phi(\sqrt{v_1}G)/\sqrt m,\quad
+ K=\phi(\sqrt m V H)/\sqrt m,\qquad
+ A=\diag\phi'(\sqrt{v_1}G),\quad D=\diag\phi'(\sqrt m V H).
+\]
+The unshifted estimates of~\cite{early} give bounded scaled
+sixth moments and all other fixed moments, after dividing
+$a,y$ by $p$ and $V A y,w_*$ by $p^2$, where
+$w_*=V^\top(D-\E_G D)a+\mu_3 V^\top a$.
+They use the initial Gaussian bounds, independent rotations
+and the row and column norms of $V-V_0=O_{\fro}(p)$ from
+\eqref{eq:rank}, all valid at $p\le d^{1/4}$.
+The unshifted mask means
+$\E_G D V A$ and $\E_G (D a)(A y)^\top$ are within
+$d^{-30}$ of $\Lambda V$ and $\Lambda a y^\top$
+in operator and Frobenius norm, respectively.
+The Gaussian projection estimates in Section~4 of
+\cite{early} apply to any function of a standard Gaussian
+vector, with its $L^2$ norm as a factor.
+
+For clarity the shifts obey, in every fixed moment norm
+on those events,
+\[
+ U_{2*}=H+u A y+O(\lambda^2p^2),\qquad
+ U_{3*}=K+u D V A y+O(\lambda^2p^4),\qquad
+                 D_{3*}a=D a+O(\lambda p^3).
+\]
+Use $|\sigma-\sqrt{v_1}|\le C\lambda^2\zeta^2+d^{-80}$.
+For $U_{3*}$ drop the propagated first remainder of size
+$O(\lambda^2p^3)$ by Lipschitz continuity before expanding
+in $u V A y$. In the top mask the main shift costs
+$O(\lambda p^3)$ by fourth moments. For the propagated
+remainder use boundedness and Lipschitz continuity of
+the mask and Cauchy--Schwarz, giving squared error at
+most $C p^2\cdot\lambda^2 p^3$. This proves the displayed
+bounds. It follows that $V^\top D_{3*}a=w_*+O(\lambda p^4)$
+and $D_{2*} V^\top D_{3*}a=A V^\top D a+O(\lambda p^4)$
+by the same moments. As in~\cite{early}, the $O(\lambda p^3)$
+and $O(\lambda p^4)$ errors in the last two blocks of
+\eqref{eq:J} are multiplied by $C\lambda p$ and $C\lambda$
+under averaging by~\eqref{eq:current}. The unshifted odd
+terms $K,(D a)H^\top$ average against $f$ at cost
+$O(\lambda^2)$ and $O(\lambda^2p)$. Centered even terms
+paired with $f\zeta$ or $f U$ gain factors $O(\lambda)$
+and $O(\lambda^2)$ respectively in Gaussian RMS by the
+cited projection estimates. The remaining means give
+$\lambda\Lambda q\Theta_*'$. Replacing the singleton
+scale by $\lambda$ instead of the exact square root
+eigenvalue costs $O(\lambda^3p^2)$.
+Independent sample replacement costs $O(p^2/\sqrt n)$
+in RMS. This verifies~\eqref{eq:ref} in the required range.

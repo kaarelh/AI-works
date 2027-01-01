@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A majority criterion for learning monotone rules at large width},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\LLL}{\mathsf L}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\sm}{\operatorname{sm}}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\sel}{\mathcal I}
+\newcommand{\fin}{\mathsf F}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sig}{\varsigma}
+\newcommand{\levdeg}{\mathsf q}
+\newcommand{\vect}{\mathbf u}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wwt}{\mathsf w}
+\newcommand{\lap}{\operatorname{Lap}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\tens}{\operatorname{Tens}}
+\newcommand{\tw}{\mathcal T}
+\newcommand{\I}{\mathcal I}
+\newcommand{\Dstar}{D_*}
+\newcommand{\GamM}{\mathsf G}
+\newcommand{\normsq}{\mathsf P}
+\newcommand{\Lop}{\mathscr L}
+\newcommand{\at}{\asymp}
+\newcommand{\Lin}{\mathrm{Lin}}
+\title{A majority criterion for learning monotone rules at large width}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider an odd monotone Boolean function of a growing
+hidden set of independent fair signs. Suppose the
+relevant bits have equal influence. In one regime of
+deep tanh networks, gradient descent achieves vanishing
+test mean squared error with polynomial resources
+exactly when the function agrees with ordinary
+majority on a fraction tending to one of inputs.
+Every update exponent above one half then suffices,
+and smaller or equal exponents fail. The network uses
+Gaussian fan-in initialization and a single learning
+rate on all layers, with one narrower hidden layer.
+
+A second characterization allows nonmonotone
+transitive functions with nonvanishing linear signal.
+They must approach a symmetric function of the count.
+For such targets the training deadline is governed
+by an ordinary Fourier cutoff. The proof limits
+learning within a count level by high differences
+on randomly paired bits, then analyzes how the
+network learns across count levels at fine resolution.
+\end{abstract}
+
+\section{Which voting rules can be learned?}
+
+The input is $X\in\Cube^d$ with independent uniform
+bits. A signed label $Y=f_d(X)$ depends only on $n$
+hidden bits, where $n\le d$ grows to infinity.
+The learner is given the entire input and the final
+label. The bits used by the target can be sign-flipped
+and permuted without affecting the results, so we
+take them to be the first $n$ bits. Put
+\[
+       j(X)=\#\{i\le n:X_i=1\},\qquad
+       z(X)=\frac{2j(X)-n}{\sqrt n}.
+\]
+Majority is $\sgn z(X)$, with ties broken positively.
+The probability of a tie tends to zero.
+
+Call the rule odd if $f_d(-X)=-f_d(X)$. Monotone
+means nondecreasing in each of the first $n$ signs.
+An input's influence is the probability that flipping
+it changes the label. We allow arbitrary monotone
+rules with all $n$ influences equal. This includes
+recursive majority, with the same odd arity at each
+node of a given level but possibly different arities
+between levels. No bound on the depth of the rule
+is needed.
+
+\subsection{The network and training procedure}
+
+Use a fully connected tanh network with any fixed
+number $H\ge4$ of hidden layers. Give layer $L=H-2$
+width $p$ and all other hidden layers width $M$.
+Writing $m_0=d$ and $m_l$ for these widths, set
+\begin{equation}\label{eq:mlp}
+ h_0=X,\quad h_l=\phi(U_l h_{l-1}+b_l),\qquad
+ F=M^{-1/2-\epsilon} a^\top h_H,\qquad \phi=\tanh .
+\end{equation}
+All entries are independent centered Gaussians at
+initialization, with variance $1/m_{l-1}$ in $U_l$
+and one for $b_l,a$. Use simultaneous gradient
+descent on all displayed arrays, directly training
+the physical matrices, on the average of $(F-Y)^2/2$
+over the same $N$ independent examples throughout.
+Use one learning rate $\beta M^{-1+2\epsilon}$ at
+every update, with fixed $0<\epsilon\le1/32$ and
+a sufficiently small fixed $\beta>0$ depending only
+on $H$.
+
+For fixed $\tau>0$ write $T=\lfloor d^\tau\rfloor$.
+Learning by $T$ means there is a sufficiently large
+constant $P$ such that for all choices
+\begin{equation}\label{eq:width}
+         N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}
+\end{equation}
+the test MSE $\E_X(Y-F_T(X))^2$ tends to zero in
+probability for a fresh uniform test input.
+All resources can be polynomial in $d$. The sample
+and width exponents may be much larger than the
+number-of-updates exponent. In particular this
+uses a large width gap and leaves equal widths open.
+
+\begin{theorem}\label{thm:majority}
+For odd monotone rules with all $n$ influences
+equal, the learner succeeds by $T$ if and only if
+\begin{equation}\label{eq:maj}
+      \tau>1/2,\qquad
+             \Pp\{Y\ne\sgn z(X)\}\longrightarrow0.
+\end{equation}
+\end{theorem}
+
+The criterion can also be tested by total influence.
+Under monotonicity,
+\begin{equation}\label{eq:chow}
+    a_d=\E Yz=\frac1{\sqrt n}\sum_{i\le n}\Pp\{f_d(X)
+                                   \ne f_d(X^{\{i\}})\}
+\end{equation}
+where the superscript indicates a flip. Indeed the
+$i$th influence equals $\E Y X_i$ by conditioning
+on the other bits. Agreement in~\eqref{eq:maj}
+is equivalent to $a_d\to\sqrt{2/\pi}$, since
+\[
+    \E |z|-a_d=2\E |z|\ind_{\{Y\ne\sgn z\}},
+                 \qquad \E|z|\to\sqrt{2/\pi}
+\]
+and $z$ has vanishing limiting mass near zero as
+the size of the neighborhood tends to zero.
+The other direction uses Cauchy--Schwarz.
+For example a regular depth-$l$ tree of three-way
+majorities has $a_d=(\sqrt3/2)^l$ by multiplying
+pivotal probabilities along each path. Thus this
+rule fails at every fixed polynomial deadline as
+$l$ grows. Ordinary majority succeeds at every
+deadline with $\tau>1/2$.
+
+\subsection{Transitive rules beyond monotonicity}
+
+A rule is transitive if a group of permutations of
+the $n$ bits preserving the rule acts transitively
+on them. The following theorem requires a nonvanishing
+linear signal and permits arbitrary oscillations
+as a function of the count. Write $\chi_A$ for the
+product on a set $A$ of bits, and $\wh Y(A)=\E Y\chi_A$.
+
+\begin{theorem}\label{thm:transitive}
+For odd transitive rules satisfying $|\E Yz|\ge c_0>0$,
+the learner succeeds by $T$ if and only if both
+conditions hold,
+\begin{align}
+     \E\Var(Y\mid j)&\longrightarrow0,                 \label{eq:symmetric}\\
+     \text{for every }c>0,\quad
+       \sum_{|A|\ge c d^{\tau-1/2}}\wh Y(A)^2
+                          &\longrightarrow0 .           \label{eq:cutoff}
+\end{align}
+\end{theorem}
+
+Condition~\eqref{eq:symmetric} is agreement to
+vanishing error with a Boolean function of $j$,
+by rounding the conditional mean. Thus under
+these hypotheses polynomial learning with some
+deadline is equivalent to approaching symmetry.
+Both theorems hold also for selection of the best
+iterate in hindsight. All necessary conditions
+concern vanishing mean squared error. In particular
+a lower bound for this goal need not imply a
+classification error lower bound.
+
+\paragraph{Two parts of the proof.}
+A first gradient step can detect the common direction
+of the $n$ bits and create thresholds on the count.
+To learn within one count level, however, the
+network has to detect changes orthogonal to this
+direction. Pair up the bits at random and allow the
+members of each pair to swap places independently.
+On these new Boolean inputs the first large direction
+is exactly constant. We will bound the high Fourier
+levels of the learned kernel under the swaps.
+This forces a low-degree approximation on most count
+levels. We then show why, under the respective
+hypotheses, such an approximation must approach
+a constant within each level. For the positive
+results we compare to Gaussian smoothing on the
+count lattice, with an error estimate that allows
+the target itself to break permutation symmetry.
+
+\input{scores}
+\input{swaps}
+\input{slices}
+\input{across}
+
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript.
+\bibitem{diffuse}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A bounded-junta criterion for learning Boolean functions with a deep network}.
+Companion manuscript, especially Sections~3, 6 and 7.
+\bibitem{blocks}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A Fourier cutoff for learning from hidden block counts}.
+Companion manuscript, especially Sections~4--6.
+\end{thebibliography}
+\end{document}

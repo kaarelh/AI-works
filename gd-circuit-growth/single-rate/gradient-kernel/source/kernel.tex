@@ -1,0 +1,128 @@
+\subsection{The two scalar kernels}
+\label{sec:kernel}
+
+Use centered Gaussian pairs to define
+\begin{align*}
+ K(B,B',C)&=\E[\phi(Z)\phi(Z')],\qquad
+ K_C(B,B',C)=\E[\phi'(Z)\phi'(Z')],\\
+ \Var Z&=1+B,\qquad\Var Z'=1+B',\qquad \Cov(Z,Z')=1+C .
+\end{align*}
+Indeed $K_C$ is the derivative in the third argument.
+Gaussian interpolation, obtained by differentiating the
+density and integrating by parts, gives bounded derivatives
+through every fixed order. For singular pairs use continuity
+in the corresponding Taylor bounds.
+Let $Q(t)=K(1,1,t)$ and $A=Q(1)$.
+
+For any two supplied first hidden states
+$h,h'\in[-1,1]^m$ put $q_1(h,h')=h^\top h'/m$.
+The recursion propagates their two norms and overlap.
+For $2\le l\le H$ write
+\begin{equation}\label{eq:q}
+ (q_l,d_l)(h,h')=(K,K_C)
+      \big(q_{l-1}(h,h),q_{l-1}(h',h'),q_{l-1}(h,h')\big).
+\end{equation}
+The kernel for the upper parameters at these states is
+\begin{align}
+ T_2&=1+q_1,\qquad
+ T_l=1+q_{l-1}+d_{l-1}T_{l-1}\quad(3\le l\le H),\nonumber\\
+ \Kout&=q_H+T_H d_H .                                    \label{eq:uk}
+\end{align}
+Here products are pointwise and $1$ denotes a constant
+kernel. The kernels in~\eqref{eq:q}--\eqref{eq:uk} are
+positive semidefinite by Gaussian covariance and the
+Schur product rule. Each depends smoothly with bounded
+derivatives on the initial triple of two squared norms
+and the overlap.
+For $\Kfun(t)$ in~\eqref{eq:learned} use $\Kout$ with
+initial triple $(1,1,t)$. For $\kappa(t)$ in~\eqref{eq:score}
+use the product $\prod_{l=2}^H d_l$ with initial triple
+$(A,A,Q(t))$. Conditional on $w,b$ the scores are jointly
+Gaussian. Thus one may also compute $\Lam_f$ by averaging
+$(2/\pi)\arcsin$ of their conditional correlation, by
+the Gaussian angle formula. The covariance is nondegenerate
+for each individual score as shown below.
+
+\begin{lemma}\label{lem:series}
+The functions $\kappa$ and $\Kfun$ have absolutely
+convergent series on $[-1,1]$ in powers of $t$ with strictly
+positive coefficients of every degree. For each series
+$(c_j)$ and every fixed integer $k\ge0$,
+$\sum_j c_j(1+j)^k<\infty$.
+\end{lemma}
+\begin{proof}
+Expand $\phi$ or $\phi'$ at the appropriate variance
+in orthonormal Hermite polynomials of a standard normal.
+The covariance is a series in the correlation, with the
+squared coefficients. Infinitely many are nonzero since the
+functions are nonpolynomial. The correlation starts at
+$(1+t)/2$ for $Q$ and the first step producing $\Kfun$.
+At subsequent steps it is
+$(1+q_{l-1}(t))/(1+q_{l-1}(1))$ with the appropriate
+starting triple. The binomial expansion at the first
+step and then composition and multiplication give the
+asserted positivity. Evaluation at one bounds the absolute
+sum. Taking derivatives from the left at one gives finite
+factorial moments by bounded covariance derivatives and
+monotone convergence.
+\end{proof}
+
+For $j$ fixed, let $\Pi_{\le j}$ denote projection onto
+the cube characters of degree at most $j$. Context
+distinguishes this Fourier projection from
+$\Pi^{\Gam_f}_{\le a}$.
+
+\begin{lemma}\label{lem:low}
+For the process in~\eqref{eq:score} the covariance
+operator on $\LL(\mu)$ dominates $c_j d^{-j}\Pi_{\le j}$
+for each fixed $j$. With $\|w\|\le2$ and any polynomial $u$
+of degree at most $j$,
+\[
+   \Var_D\!\left(\E_X u(X)\phi'(b+w^\top X)D(X)\right)
+           \ge c_j' d^{-j} e^{-4|b|}\|u\|_{\LL(\mu)}^2 .
+\]
+\end{lemma}
+\begin{proof}
+The covariance operator is diagonal in characters by
+sign-flip invariance. At degree $l\le j$ its eigenvalue
+is at least $c_l l!d^{-l}$ from the term of degree $l$
+in $\kappa$, counting the $l!$ orders of distinct indices.
+Thus all individual eigenvalues are positive even on the
+full cube, giving positive variance in~\eqref{eq:score}
+since the mask is positive and
+$\E Y^2\ge a_0$. For large $d$, the hyperplane
+$1+x^\top X=0$ has probability $O(1/\sqrt d)$
+uniformly in $x$.
+For the second conclusion apply the first to the
+product $u\phi'$. Test its low-degree projection against
+$u$. The mask is at least $c e^{-2|b|}$ on
+$|w^\top X|\le C_j$, which carries at least half of
+$\E u^2$ for sufficiently large $C_j$ by the sign
+tail bound and $\|u\|_4\le3^{j/2}\|u\|_2$
+(cube hypercontractivity).
+\end{proof}
+
+\paragraph{Notation for the proof.}
+Write $\nu$ for the empirical measure, $\En$ for its
+expectation, and $\xx=(1,x)$, $\full=(1,X)$, etc.\ for augmented inputs.
+Euclidean norms are unnormalized except with a size
+subscript, e.g.\ $\|h\|_m^2=m^{-1}\sum_i h_i^2$.
+Normalized fourth norms have subscripts $4,m$.
+Constants may depend on $H,\alpha,\beta,\tau$ and other
+fixed exponents. We say an estimate holds \emph{to arbitrary
+polynomial accuracy} when for each fixed $L>0$ we may
+take $P$ sufficiently large to get error at most $d^{-L}$
+except on an event of probability at most $d^{-L}$,
+uniformly in~\eqref{eq:width}. Increasing the accuracy
+in an intermediate estimate absorbs any fixed polynomial
+loss in $d$. When we require a specific polynomial choice
+of widths and sample size we say so separately.
+
+Here is the plan. First derive a uniform tangent
+approximation at arbitrary supplied states. Next show
+that the actual states after one update act as signs of
+\emph{empirical} gradient scores throughout training.
+Visibility will allow replacement by the population
+kernel. When visibility fails, the population scores
+may be much smaller than the empirical fluctuations.
+We analyze the latter separately.

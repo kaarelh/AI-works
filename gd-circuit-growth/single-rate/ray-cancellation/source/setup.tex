@@ -1,0 +1,194 @@
+\section{The Gaussian fields seen by the first update}
+
+For vectors write $\ip uv=u^\top v/m$ and
+$\nr u=\sqrt{\ip uu}$. On a matrix of first-layer weights
+use its Frobenius norm divided by $\sqrt m$. For $V$ changes
+use the Frobenius norm itself. For parameter pairs with a bias,
+add squared norms. Thus for an upper pair $[B,c]$ the scaled
+row length is $(m\|B_{i,:}\|_2^2+c_i^2)^{1/2}$ and the pair norm
+is the RMS of these lengths.
+
+All bounds are on events of probability tending to one. We write
+$\smallerr(b)$ for a bound $O(bd^{-\lambda})$ for some fixed
+$\lambda>0$, so a power saving is always meant. We use negligible
+for an error that can be made $O(d^{-A})$ for any requested
+fixed $A$ by increasing polynomial width and sample thresholds.
+There are only finitely many such requests. Put
+\[
+    \ep=d^{-\delta}, \qquad \ssig=\sqrt{\ep},
+             \qquad M=D\ssig=d^{j/2+\delta/2}.
+\]
+The scale $\ep$ will be a fraction of neurons. The scale $M$
+is the resulting upper preactivation size.
+
+Let $A=a/L$, $r_x=f(x)-F(x)$, and
+\[
+   q(x)=a\,\psi'(z(x)),\qquad g(x)=\phi'(Wx+b)\,V^\top q(x).
+\]
+All vector products here are componentwise. With $\E_n$ denoting
+the training average the updates are
+\begin{equation}\label{eq:gd}
+ \Delta A=\eta \E_n r_x H,\quad
+ \Delta[V,c]=D\E_n r_x q[h^\top/m,1],\quad
+ \Delta[W,b]=D\E_n r_x g[x^\top,1].
+\end{equation}
+Use superscripts for time, and a bar for parameters or fields
+following a population first step on the same initialization.
+
+\subsection{First-layer structure}
+
+We record the Gaussian construction behind the first projection
+criterion~\cite{projection,ties}. It concerns only the first
+bottom update, so it needs no correlation condition on $R$.
+Denote
+\[
+    G_S=d^{j/2}\E_X\chi_S(X)g^0(X),\qquad
+     \chi_S(X)=\prod_{s\in S}X_s,\quad S\subseteq[r],\ |S|=j .
+\]
+All auxiliary randomness in the construction is independent of
+the training sample. Choose a separate list of $N_0$ independent
+inputs, a large polynomial in $d$, with width threshold chosen
+after $N_0$. Let $P$ be projection onto the span of their $h^0$
+vectors and $Q$ onto the span of their $q^0$ vectors. Expose
+$W^0,b^0,a^0,c^0,V^0P$ and the list, so $Q$ is also known.
+Realize the full initial matrix as
+\begin{equation}\label{eq:block}
+    V^0=V^0P+Q B(I-P)+(I-Q)B'(I-P),
+\end{equation}
+where $B,B'$ are independent fresh Gaussian matrices of variance
+$1/m$. Conditional on this first exposure, approximate $G_S$ by
+\[
+ \wt G_{S,i}= B_{:,i}^\top w_{iS},
+ \quad w_{iS}= d^{j/2}\E_{N_0}\chi_S(x)
+            \phi'((W^0x+b^0)_i)q^0(x).
+\]
+Write $\wt G_i$ for the resulting finite-dimensional vector at row
+$i$. For each direction $p\in\Rays$ put $s_i(p)=\sgn(p^\top\wt G_i)$,
+with opposite conventions on opposite rays. Denote the normalized
+Gram of these signs by $K_{pu}=\ip{s(p)}{s(u)}$.
+
+The following facts are from the initial gradient calculation
+of~\cite{projection,ties}. We specify the estimates used below.
+\begin{enumerate}
+\item The approximation errors are negligible in row RMS.
+Conditional on the first exposure the $\wt G_i$ are independent
+centered Gaussians with covariance $C_i$ given by the normalized
+Gram of $w_{iS}$. Outside a negligible fraction of rows,
+\begin{equation}\label{eq:variance}
+  C_i\succeq c\ell_i^2 I,\qquad
+  \ell_i=\exp(-2|b_i^0|-2(1+\sqrt r)\|W^0_{i,:}\|_2).
+\end{equation}
+All fixed inverse moments of $\ell_i$ are bounded on average.
+For any fixed interval in $b_i^0$ of positive length, a fixed
+positive fraction of rows in it have $C_i$ bounded above and
+below by positive constants.
+\item On representatives of the opposite pairs, the Gram $K$
+has smallest eigenvalue bounded below by a positive constant.
+In particular $1+K_{pu}\ge c>0$ unless $u=-p$.
+After exposing $QB$, all signs are known and
+$\nr{P s(p)}$ is negligible. Write
+\begin{equation}\label{eq:Z}
+    V^0 s(p)=Z_p+e_p,\quad
+    Z_p=u_p+B'(I-P)s(p),\quad
+    u_p=V^0 P s(p)+QB(I-P)s(p).
+\end{equation}
+Then $\nr{e_p}$ is negligible and $\nr{u_p}=O(1)$.
+When $k=2$, for every fixed $\lambda>0$ the fraction with
+$|u_{p,i}|>\lambda\log d$ is $\smallerr(1)$.
+\item For any fixed polynomial deadline, uniformly from step
+one through the deadline, $\nr{h^t(x)-s(R(x))}=\smallerr(1)$
+except on sets of smaller than any inverse polynomial measure,
+both empirical and test. The power saving may be kept fixed
+when reducing the deadline. This uses $p$ nowhere zero.
+\end{enumerate}
+
+For clarity, the covariance in \eqref{eq:variance} is within
+negligible error on average of the matrix with entries
+\[
+ d^j\E_{X,Y}\chi_S(X)\chi_T(Y)
+       \phi'((W^0X+b^0)_i)\phi'((W^0Y+b^0)_i)
+                   K_0(X^\top Y/d).
+\]
+Here $K_0$ is the initial upper derivative kernel. It has positive
+power series coefficients in every degree by the Gaussian Hermite
+expansion and nonzero biases. Consequently its degree-$j$
+projection dominates $c d^{-j}$ times the projection onto the
+level-$j$ characters. The conditional mean of the bottom derivative
+at each setting of the $r$ signs is at least $\ell_i$, by Jensen.
+This gives the displayed lower bound. The comparison matrix is
+IID over $i$ with bounded expected trace by permutation symmetry
+and the bounded diagonal of the unscaled kernel. This gives the
+assertion for intervals by truncation. The approximation and
+sign estimates in parts 1 and 2 follow directly from the
+initial Gaussian lemma of~\cite{ties}, with the degree-zero
+coordinate omitted. Its proof uses no conditions on the target.
+Part 3 is the saturation estimate of~\cite{projection}. The
+first-step signal has size $d^\delta$ times $p(x)^\top\wt G_i$,
+so on retained neurons the bottom derivatives become exponentially
+small except on exponentially rare input sets. The incoming
+reverse signals have polynomial empirical RMS by \eqref{eq:gd}
+and $\nr{A^t}\le\nr{A^0}+t\eta$. Hence the saturation persists
+without assumptions on the upper signs.
+
+\subsection{Higher moments of the discarded terms}
+
+For the second update we need more precision at step one.
+The changes to $a,b,V,c$ in that step have size
+$\smallerr(1)$ in their stated norms. We will use that
+\begin{equation}\label{eq:pre}
+    \bar W^1 x+\bar b^1
+       = W^0 x+b^0+\ell(x)\ep^{-1}
+                   (\wt G_i^\top R(x))_{i=1}^m+e(x)
+\end{equation}
+with $e$ small in any requested fixed joint moment over row
+and input, \emph{up to} a negligible joint RMS error. In fact
+the moment of order $p_0\ge2$ of the nonnegligible part, raised
+to $1/p_0$, is $O(d^{-(1/2-\delta)/2})$ for each fixed $p_0$.
+
+To see this, the initial prediction term can be dropped at
+negligible RMS cost by $\E |F_0(x)|^4\le3/(m^2L^4)$ and
+Cauchy--Schwarz. For each row the Walsh coefficient of $g_i^0$
+on any fixed set of $l$ bits has $L^{p_0}$ norm over initialization
+$O_{l,p_0}(d^{-l/2})$. Indeed, each half difference can be
+written as the average derivative in that coordinate from $-1$
+to $1$. A derivative in $l$ distinct coordinates of a bottom
+activation or mask has the asserted norm by bounded derivatives
+and Gaussian moments of $W^0$. For upper preactivations use
+conditional Gaussian moments over $V^0$ and Jensen over bottom
+rows. Differentiating $\psi'$ preserves the estimate by the
+product rule and H\"older, since the derivative orders in a
+product add to $l$. Finally a derivative of
+$((V^0)^\top q^0)_i$ is conditionally Gaussian over $a^0$, with
+variance $\sum_b (V^0_{bi})^2 |D_l\psi'(z_b^0)|^2$, where
+$D_l$ denotes the indicated mixed derivative. The same moment
+bound follows by Minkowski over $b$ and H\"older for each product.
+The remaining bottom mask is handled by the product rule again.
+
+In a relevant column of the first update, multiplying $f$ by
+that input bit has degree-$j$ part given by the coefficients
+in $p$. The remaining terms have degree at least $k$, and in
+an irrelevant column at least $k+1$. The row norm of all the
+remaining weights and bias thus has $L^{p_0}$ norm
+$O(D d^{-k/2})=O(d^{-1/2+\delta})$ by Minkowski on squares,
+since there are only constantly many terms per column.
+Rademacher moments over $x$ and Markov give \eqref{eq:pre}.
+Replacing $G$ by $\wt G$ costs negligible RMS.
+For the other first-step changes the basic second moment
+suffices. The initial fields $H^0,q^0,q^0(h^0)^\top/m$ have
+bounded expected squared norms and are permutation symmetric in
+the inputs in law. By Parseval their Walsh coefficients at each
+fixed degree $l$ have expected squared norms $O(d^{-l})$, proving
+the claimed changes.
+
+In the upper update at time one we can work with population
+parameters and expectations to negligible pair-norm cost. Indeed
+the empirical first-step parameters differ negligibly from their
+population versions by conditional variance. The difference of
+the resulting forward fields is negligible in row RMS uniformly
+on the cube using the factor $\sqrt d$ and bounded upper operator
+norm. For $q^1$ multiply the mask discrepancy by the initial
+readout using its bounded fourth moment over rows and by the
+readout change using its pointwise $O(D)$ bound. The population
+time-one integrand is independent of the sample and polynomially
+bounded in pair norm, so replacing its empirical average by its
+expectation also costs negligible error by conditional variance.

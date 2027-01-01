@@ -1,0 +1,286 @@
+\section{Sufficiency of the degree condition}
+\label{sec:decoder}
+
+The main estimate is that a bounded count sequence
+can be recovered with squared kernel norm controlled
+by its sum of squared jumps. We first treat $n\to\infty$.
+The case of bounded $n$ appears at the end of the
+section.
+
+\begin{lemma}\label{lem:decoder}
+Fix $K>0$ and let $f(j)$ be any real sequence on
+$\mathbb Z$ supported where $|z_j|\le K$, with
+$|f|\le1$. For any $\delta=\delta_d\to0$ with
+$0<\delta<1/4$, there are functions $U_f$ satisfying
+\begin{align}
+       \|U_f-f(j(X))\|_2&=o(1),\nonumber\\
+       \|U_f\|_{\Hh_\Gamma}^2
+          &\le C_K\frac{\sqrt{dn}}{\delta}
+              \left(\frac1n+\sum_{i\in\mathbb Z}
+                           |f(i+1)-f(i)|^2\right).
+                                                  \label{eq:decoder}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We use a joint construction of rows with different
+thresholds. This will permit summation over many
+counts while keeping the approximant uniformly bounded.
+
+\paragraph{Coupling by one Gaussian coordinate.}
+Condition on $Z$ and consider the Gaussian linear forms
+in Lemma~\ref{lem:score}. Use a realization in which
+we first draw $l$, then retain residual Gaussian
+coordinates independent of $(a,l)$, and finally
+draw $a$ given $l$. This is just Gaussian regression
+on $(a,l)$. Write $\omega$ for all randomness except
+the final scalar $a$, including $Z$.
+On the good set of that lemma, if $|l|\le2$ and
+$A_Z\le C$, the conditional density of $a$ is bounded
+above and below by positive constants on $[-1,1]$.
+All forms in~\eqref{eq:expand} vary affinely with $a$.
+Write
+\[
+       b=b^0+a b',\qquad Q=Q^0+a Q',\qquad
+                                R=R^0+a R'.
+\]
+Their coefficients have the moment bounds of
+Lemma~\ref{lem:score} on the good set. For example,
+the derivative of a form $U$ with respect to $a$
+at fixed $l$ is bounded by $\sqrt{A_Z}\|U\|_{\DD}$
+by Gaussian regression and the conditional variance
+lower bound for $a$. Then subtracting $a$ times
+this derivative gives the corresponding bound on
+$U^0$ by H\"older. Use the same argument coordinatewise
+or in a Euclidean or $L^2$ norm by summation.
+
+We can thus restrict to an event $E$ in $\omega$
+of probability bounded below, on which for some
+fixed large $C$,
+\begin{align*}
+  1\le l\le2,\qquad & A_Z\le C,\qquad
+          \|b^0\|+\|b'\|+|Q^0|+|Q'|\le C,\\
+       &\max_i |b^0_i|\le n^{-1/4},\qquad
+          \|R^0\|_{L^2(x)}+\|R'\|_{L^2(x)}\le n^{-1/4}.
+\end{align*}
+Indeed first bound $A_Z$ on a set of positive
+probability, then $l$ has positive probability in
+the given interval. Increase the other bounds to
+retain positive probability. The last line costs
+$o(1)$ by high moments, using for the unused bits
+the sharper bound $O_q(1/(u\sqrt d))$ in the proof
+of Lemma~\ref{lem:score}, also valid for $b_i^0$.
+
+\paragraph{A row for each edge of the lattice.}
+Extend $z_y=(2y-n)/\sqrt n$ to real $y$ and put
+\begin{equation}\label{eq:ay}
+       a_y=-\frac{dt_1 u l(2y-n)+Q^0(z_y^2-1)}
+                       {dt_0}.
+\end{equation}
+For $|z_y|\le K+3$ this scalar is $O_K(1/\sqrt d)$,
+strictly decreasing in $y$ with derivative magnitude
+between fixed positive multiples of $u/d$ for all
+large $n$. This follows from~\eqref{eq:eigen},
+$1\le l\le2$, and the bounded $Q^0$.
+Write $\sigma_y(x)$ for the sign in~\eqref{eq:score}
+with $a=a_y$ at the chosen $\omega$. The quadratic
+term in~\eqref{eq:ay} compensates for the curvature
+of the score as a function of the count.
+
+Set $t=\|b^0\|/(2l)$ and $c=h_t*f$ from
+Lemma~\ref{lem:inverse}. Truncate $c$ to $|z_i|\le K+2$,
+setting it to zero elsewhere, and call the result
+$\widetilde c$. Uniformly over $E$,
+\begin{align}
+ \|\widetilde c\|_\infty&\le C',\qquad
+      \|\widetilde c-c\|_\infty\le C'/\sqrt n,\nonumber\\
+  \sum_i|\widetilde c(i+1)-\widetilde c(i)|^2
+     &\le C'\left(\frac1n+\sum_i |f(i+1)-f(i)|^2\right).
+                                                   \label{eq:trunc}
+\end{align}
+Indeed beyond the support cutoff and at its boundary
+the inverse convolution uses only shifts of size at
+least a constant times $\sqrt n$, whose inverse
+coefficients sum in absolute value to $O(n^{-1/2})$.
+
+Average the function
+\begin{equation}\label{eq:decode}
+         \sum_i \widetilde c(i)
+                   \frac{\sigma_{i-1/2+v}(x)
+                         -\sigma_{i+1/2+v}(x)}2
+\end{equation}
+over a common uniform $v\in[-\delta,\delta]$, over
+$\omega$ given $E$, and by symmetrization in $x$.
+Call the result $U_f$. For each fixed $x,\omega,v$,
+the signs at successive edges are monotone, since
+the score is affine in $a$ and $a_y$ decreases.
+Thus at most one summand can be nonzero, even if
+the sign changes in the reverse direction or stays
+constant. In particular~\eqref{eq:decode} is uniformly
+bounded.
+
+The coefficient at edge $i+1/2+v$ is
+$(\widetilde c(i+1)-\widetilde c(i))/2$. For fixed
+$\omega$, each jittered edge samples $a_y$ on its
+own disjoint interval, with density bounded by
+$C d/(u\delta)$ by~\eqref{eq:ay}. Its density relative
+to the actual conditional law of $a$ has the same
+bound up to constants. The integral of its squared
+density ratio is therefore at most $C d/(u\delta)$
+as well. The intervals are disjoint, so the squared
+$L^2$ cost of the full weight on the random row is
+bounded by this quantity times the sum of squared
+edge coefficients, with a constant factor to condition
+on $E$. Use Section~\ref{sec:kernel},~\eqref{eq:trunc}
+and $d/u=\sqrt{dn}$ to obtain~\eqref{eq:decoder}.
+
+\paragraph{Approximation at the integer counts.}
+We verify that averaging~\eqref{eq:decode} gives the
+desired profile. Fix any compact range $|z_j|\le K'$
+of true counts. At every edge $y=i+1/2+v$ in use,
+the score divided by $2dt_1 u l$ is
+\begin{equation}\label{eq:compare}
+          j-i-1/2+\frac{(b^0)^\top x}{2l}
+              +O_{K,K'}\big(|v|+(1+|j-i|)/\sqrt n\big)
+              +e_y(x),
+\end{equation}
+where $\|\sup_y|e_y|\|_{L^2(x)}=o(1)$ uniformly
+on $E$. Indeed the change from $Q^0(z_y^2-1)$ to
+$Q^0(z_j^2-1)$ is bounded by
+$C_{K,K'}(1+|j-i|)/\sqrt n$ on these compacts.
+The terms from $a_yQ'$, $a_y (b')^\top x$ and
+$R^0+a_y R'$ are bounded uniformly over the edges
+in RMS by their restrictions on $E$ and the bound
+on $|a_y|$. The $Q'$ term can use bounded fourth
+moments of $z$ under independent signs.
+These estimates require no union bound in the
+number of edges.
+
+We can replace the sign at every edge simultaneously
+by the sign of
+$j-i-1/2+(b^0)^\top x/(2l)$, with probability of
+any difference tending to zero under independent
+uniform $x$ restricted to $|z_j|\le K'$.
+To see this, first bound $|(b^0)^\top x|$ by a large
+constant at arbitrarily small probability cost. Then
+all edges with $|i-j|$ sufficiently large have the
+correct signs by~\eqref{eq:compare}, except on the
+small event that $\sup_y |e_y|$ is large.
+For the boundedly many remaining offsets, the error
+terms tend to zero in probability. The probability
+of being close to a threshold can be made uniformly
+small by Lemma~\ref{lem:noise} at each compact count,
+since half-integers stay away from zero and the normal
+laws of variance in a bounded interval have uniformly
+bounded densities away from zero. This also covers
+variance tending to zero. All these bounds are uniform
+over the restricted rows and jitter values.
+
+After the replacement, the sum is $\widetilde c$
+evaluated at $j+(b^0)^\top x/(2l)$ rounded to the
+nearest integer, with ties resolved upward.
+At fixed count $j$, Lemma~\ref{lem:noise} gives
+a symmetrized average within $o(1)$ of
+$(w_t*\widetilde c)(j)$ uniformly on the compact
+counts. Indeed first restrict to finitely many offsets
+using the uniform second moment, then use the
+distribution function estimates at half-integers.
+This convolution is $f(j)+O(n^{-1/2})$ by
+Lemma~\ref{lem:inverse} and~\eqref{eq:trunc}.
+The replacement errors before averaging were bounded
+and rare, hence negligible in RMS after averaging.
+Outside the compact counts use uniform boundedness
+and $\E z^2=1$, then let $K'$ tend to infinity.
+This proves the approximation assertion.
+\end{proof}
+
+\subsection{From small Fourier degree to few squared jumps}
+
+Suppose~\eqref{eq:cutoff} holds. Necessarily $\tau>1/2$,
+since no mass occurs at degree zero. There are integers
+$m_d=o(\wdeg)$ such that projection onto levels through
+$m_d$ approximates $Y$ in RMS to $o(1)$, by choosing
+the cutoff fraction in~\eqref{eq:cutoff} to tend to
+zero sufficiently slowly. Call this projection $f_0$.
+It is a function of the count. Clip it to $[-1,1]$,
+giving $f_1$. Clipping cannot increase approximation
+error or individual jump magnitudes.
+
+The sum of expected squared changes of $f_0$ when
+each active bit is flipped in turn is
+$4\sum_{|A|\le m_d}|A|\wh Y(A)^2\le 4m_d$ by
+orthogonality. At fixed count $j$ the upward changes
+alone contribute $(n-j)|f_0(j+1)-f_0(j)|^2$. Each
+count with $|z_j|\le K+1$ has probability at least
+$c_K/\sqrt n$ for large $n$ by Stirling's formula.
+Thus in any fixed such range the sum of squared
+jumps is at most $C_K m_d/\sqrt n$.
+Multiply $f_1$ by a piecewise linear taper in $z$,
+one for $|z|\le K-1$, zero for $|z|\ge K$, with
+slopes of magnitude at most one, for a fixed $K>2$.
+Extend by zero on the entire integer lattice to get
+$f$. The taper adds jumps of size at most $2/\sqrt n$
+on $O_K(\sqrt n)$ counts, so
+\[
+        \sum_i|f(i+1)-f(i)|^2\le C_K(1+m_d)/\sqrt n .
+\]
+The RMS error from the taper is at most $1/(K-1)$.
+By Lemma~\ref{lem:decoder} we can approximate this
+$f$ with squared kernel norm
+$O_K(\sqrt d(1+m_d)/\delta)=o(T)$, taking $\delta$
+to zero sufficiently slowly.
+Since $K$ was arbitrary, Section~\ref{sec:kernel}
+gives~\eqref{eq:spectral} whenever $n\to\infty$.
+
+\subsection{Bounded hidden subsets}
+
+It remains to check sufficiency along subsequences
+where $n$ is a fixed positive integer.
+Use $C_A=d^{|A|/2} M(\chi_A)$ for $A\subseteq I$.
+The complete vector has bounded and boundedly
+invertible conditional covariance on a set of $Z$
+of probability bounded below by Lemma~\ref{lem:mom}.
+The exact coefficients $(a,l)$ are linear combinations
+of this vector with uniformly bounded coefficients
+by~\eqref{eq:pair} and its derivation, now using all
+levels. Their two rows have uniformly positive smallest
+singular value, by the argument following~\eqref{eq:pair}.
+They are invariant under all active permutations.
+For any fixed scalar $s$ there is consequently a
+bounded permutation-invariant vector $C_A^*$ giving
+\[
+                        a=s/\sqrt d,\qquad l=1 .
+\]
+Indeed solve in the full space, then average.
+At this vector the active $b_i$ all vanish by
+permutation symmetry and their zero sum. The active
+coefficients $b_i$ are linear in the vector with
+bounded coefficients. To see this directly, each
+term of $p_{\{i\}}/u$ from degree $k$ of $Y$
+uses $C_A$ at degree $k-1$ or $k+1$ with coefficient
+bounded by $C_n |v_k|$ after division by $u$.
+
+Restrict the Gaussian vector to a small fixed ball
+about $C^*$, also requiring $|\sqrt d\,a-s|\le\eta$
+for small fixed $\eta>0$. The probability is at least
+$c_{n,\eta,s}d^{-1/2}$ for any fixed ball radius by
+the conditional density bounds and the bounded
+nonzero norm of the row for $a$. In~\eqref{eq:expand}
+divided by $\sqrt d$ the active affine terms can
+thus be made arbitrarily close to
+$\T(0)s+\T'(0)z$ by choosing a small ball and
+small $\eta$. The other terms vanish in conditional
+RMS. For the unused slope use
+$\|b_{I^c}\|=O_q(1/u)$ from the proof of
+Lemma~\ref{lem:score}. For $Q,R$ use that lemma,
+with the factor $1/\sqrt d$ and at most $O(d^{1/4})$
+cost for conditioning in RMS. Choose $s$ to put
+the threshold strictly between adjacent attainable
+sums or outside their range. The conditional sign
+averages approximate all such steps with squared
+kernel norm $O(\sqrt d)$. They span every count
+profile using bounded coefficients at fixed $n$.
+This proves sufficiency for $\tau>1/2$ in this case.
+Every subsequence has a further subsequence with
+$n$ fixed or tending to infinity, completing the proof
+of sufficiency.

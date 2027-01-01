@@ -1,0 +1,209 @@
+\section{From growth to alignment}\label{sec:alignment}
+
+A bounded time after escape, the average prediction divided
+by the current readout RMS is close to the label. This time
+may depend on the desired precision but stays bounded in
+dimension. Throughout this section $\omega\to\omega_*$
+and $e=c/\|c\|$ is regular.
+
+\subsection{Two changing coordinates and one fixed noise term}
+
+Decompose the initial function in a row as
+\[
+ Z_i(x)=\ell_i^\top x+D_i(x),\qquad
+       \ell_i=u_i e+l_i v_i,\qquad l_i\ge0,\qquad
+       v_i\perp e,\quad\|v_i\|=1 .
+\]
+A zero orthogonal component can be assigned any unit direction
+perpendicular to $e$. For a typical row $l_i\to\sqrt\kappa$
+and $\|v_i\|_\infty\to0$ in probability by the Gaussian
+covariance estimate in Lemma~\ref{lem:seed}. The field $D_i$
+is what remains after removing the linear part. Let $G,H,Z$
+be independent standard normals. Define
+\begin{equation}\label{eq:G}
+          \Gcal(q,l)=\E\phi(q|G|+lH+\sqrt{v-\kappa}\,Z).
+\end{equation}
+Here $v-\kappa>0$ since $\tanh$ has a nonlinear part under
+the Gaussian measure.
+
+\begin{lemma}\label{lem:gauss}
+For each fixed compact range of $(q,l)$, on all but a
+vanishing fraction of rows, the following estimates hold
+uniformly in probability.
+\begin{align*}
+ g_i(qe+lv_i-\ell_i)&=\Gcal(q,l)+o(1),\\
+ \nabla g_i(qe+lv_i-\ell_i)&=
+               e\,\partial_q\Gcal(q,l)+v_i\,\partial_l\Gcal(q,l)+o(1)
+\end{align*}
+The gradient error is Euclidean.
+\end{lemma}
+\begin{proof}
+It suffices to treat one row in probability, by averaging
+exceptional indicators. Conditional on $B_0$, the Gaussian
+field $D_i$ has covariance operator norm $O(d^{-3})$
+by~\eqref{eq:popkernel} and projection away from the bits.
+For the exact kernel $K$ it would be independent of $\ell_i$
+and have pointwise variance $v-d\lambda_1$ by sign symmetry.
+The uniform kernel approximation shows that
+$\|\operatorname{Cov}(D_i(x),\ell_i)\|\le C d^{-18}$ and
+$\operatorname{Var} D_i(x)=v-d\lambda_1+O(d^{-18})$ uniformly.
+Indeed projection onto the bits has sup-to-sup operator
+norm at most $\sqrt d$ by Cauchy--Schwarz. Conditioning also
+on $\ell_i$ therefore changes the mean by $o(1)$ uniformly
+when $\|\ell_i\|\le2$, and the pointwise variance still tends
+uniformly to $v-\kappa$. Here the inverse covariance of $\ell_i$
+has norm $O(d)$.
+
+For fixed $q,l$, replacing $D_i$ in the input averages of
+the lemma by an independent $\sqrt{v-\kappa}\,Z$ averaged
+inside the integrand costs $o(1)$ in probability. In detail,
+the functionals giving the scalar and each coordinate of the
+gradient are Lipschitz in $D_i$ with respect to population
+RMS with bounded constants. The conditional covariance
+operator is at most $C d^{-3}$, so their variances are
+$O(d^{-3})$ by Gaussian Poincar\'e. Sum the coordinate
+variances. The uniform mean and variance comparison just
+given changes the averaged integrands by $o(1)$ in RMS,
+which bounds the norm of their linear projection. Uniformity
+over compact ranges follows by a fixed fine net and the
+bounded gradient and Hessian of $g_i$.
+
+Finally replace the label by $\sgn(e^\top X)$ at cost $o(1)$
+in both quantities by orthogonality. Replace $(e^\top X,v_i^\top X)$
+by independent normals. For the gradient this comparison
+must be uniform when tested against any unit vector $a$.
+Smooth the sign within $\epsilon$ of zero. The error is
+bounded by a constant times the square root of the probability
+of this interval by Cauchy--Schwarz, both on the cube and for
+normal inputs. For fixed $\epsilon$ replace coordinates of
+$X$ one at a time by independent standard Gaussians. Taylor
+expansion for the smooth function of the two projections,
+multiplied in the gradient case by $a^\top X$, costs at most
+$C_\epsilon(t_j^3+|a_j|t_j^2)$ at coordinate $j$,
+where $t_j=|e_j|+|v_{i,j}|$. Indeed use a second-order
+expansion for the part of $a^\top X$ excluding coordinate $j$
+and a first-order expansion for the factor $a_j X_j$.
+The first two moments match and the third absolute moments
+are bounded. The sum of these errors tends to zero by
+Cauchy--Schwarz and regularity. Send $\epsilon$ to zero.
+Gaussian orthogonal invariance gives the asserted two
+coordinates of the gradient. This proves the lemma.
+\end{proof}
+
+\subsection{The sign selected at escape}
+
+Consider the differential equation
+\begin{equation}\label{eq:ode}
+        \dot b=\Gcal(q,l),\qquad
+        \dot q=b\,\partial_q\Gcal(q,l),\qquad
+        \dot l=b\,\partial_l\Gcal(q,l).
+\end{equation}
+For $q\ge0$ one has $\Gcal(q,l)\ge0$,
+$\partial_q\Gcal(q,l)>0$ and $\partial_l\Gcal(q,l)\le0$
+when $l\ge0$. The last fact follows by combining the two
+centered Gaussian noises and pairing positive and negative
+values, since $\phi'$ is even and decreasing on $[0,\infty)$.
+At $l=0$ the last derivative is zero. Thus from positive $q,b$
+and bounded nonnegative $l$, both $q,b$ increase, $l$ stays
+bounded and nonnegative, and $q\to\infty$. Indeed on every
+compact rectangle the $q$ derivative has a positive lower
+bound. Consequently $\Gcal\to1$ and $b(s)/s\to1$ as elapsed
+time $s$ increases, uniformly for initial $q,b$ in a fixed
+compact subset of $(0,\infty)$ and $l$ in a bounded
+nonnegative interval. If $q,b$ both start negative, we obtain
+the sign-reversed conclusion by symmetry.
+
+\begin{lemma}[Alignment]\label{lem:align}
+Given $\xi>0$, there is a fixed $s\ge1$ such that at
+$\tau_t=\te+s$ up to rounding, with high probability
+\[
+          1/(2R)\le p\le 2s/R,\qquad
+            1-\E_n f F/p\le \xi .
+\]
+\end{lemma}
+\begin{proof}
+First restrict attention to good rows with
+\[
+     U_i\le M,\qquad
+             |\sqrt d\,(b_i(0)+u_i)|\ge \delta
+\]
+for fixed large $M$ and small $\delta>0$.
+We may choose the orientation separately for each row so
+that this sum is positive, by changing both the sign of its
+readout and of its preactivation. This preserves the output
+and the update equations since $\phi$ is odd. Replace
+$\ell_i,v_i,D_i$ by their oriented versions too. The
+Gaussian approximation in Lemma~\ref{lem:gauss} is unchanged
+by this simultaneous reversal.
+
+At time $\te-L$ for a fixed sufficiently large $L$,
+\eqref{eq:linear} gives
+\begin{equation}\label{eq:depart}
+ (b_i,w_i+u_i e)=
+     \frac{\sqrt d\,(b_i(0)+u_i)}2 e^{-\omega L}(1,e)
+                    + O(M^2 e^{-2\omega L})+o(1).
+\end{equation}
+Rounding costs $o(1)$ here and in later fixed time comparisons.
+Indeed $(1+h\omega)^t=\exp(\omega\tau_t+o(1))$ and the
+decaying direction contributes $o(1)$.
+Fix $L_0$ so large that the leading term dominates at
+$L=L_0$ and at all larger fixed $L$ for the restricted rows.
+At $\te-L_0$ the readout and the $e$ component of $w_i+\ell_i$
+then lie in a fixed compact subset of $(0,\infty)$.
+The $v_i$ component is positive and bounded on rows with
+$l_i$ near $\sqrt\kappa$.
+
+We claim that the component of $w_i+\ell_i$ perpendicular
+to this plane is $o(1)$ there for all but a vanishing fraction
+of restricted rows. To see this start at $\te-L$, $L>L_0$,
+project that component away and solve~\eqref{eq:ode} in
+the plane, comparing with~\eqref{eq:particle}. At the starting
+time the projection error is $O(M^2 e^{-2\omega L})+o(1)$
+by~\eqref{eq:depart}. The perturbation in~\eqref{eq:particle}
+tends to zero on fixed time intervals up through any fixed
+time beyond $\te$, by Lemma~\ref{lem:escape}. On bounded
+parts of the plane, Lemma~\ref{lem:gauss} identifies the
+vector field up to $o(1)$.
+
+For precision about taking $L$ large, the local Lipschitz
+constant needed from $\te-L$ to $\te-L_0$ is at most
+$3\omega_*/2$ when $L_0$ is large enough. Indeed the field
+$(g_i(w), b\nabla g_i(w))$ has Jacobian norm at most
+$\|\nabla g_i(w)\|+2|b|\le\omega+o(1)+2\|w\|+2|b|$
+by~\eqref{eq:seed}. The actual row stays in an arbitrarily
+small fixed ball there by~\eqref{eq:early}. Use a slightly
+larger ball for the comparison, stopping at its boundary.
+For each fixed $L$ the Euler mesh tends to zero, so the
+comparison error up to this stopping is at most
+\[
+       \exp((3\omega_*/2)(L-L_0))
+                  \big[O(M^2e^{-2\omega L})+o(1)\big].
+\]
+This follows by summing the per-step field errors times $h$
+and the local integration errors of order $h^2$.
+For sufficiently large fixed $L$ this precludes stopping.
+Taking $d$ and then $L$ to infinity proves the claim.
+
+From $\te-L_0$ to $\te+s$ with fixed $s$, bounded-time
+comparison now gives the dynamics~\eqref{eq:ode} with $o(1)$
+errors on all but a vanishing fraction of restricted rows.
+The initial $q,b,l$ range over the compact sets specified
+above. The comparison uses bounded Lipschitz constants on
+this interval, since $b$ grows at bounded speed and $w$
+at speed at most $4|b|$. It follows by taking $s$ large
+that both the oriented $b_i/s$ and the sample correlation
+of $\phi(z_i)$ with $f$ are as close to one as desired.
+For the correlation use~\eqref{eq:score}, the sample estimate
+for~\eqref{eq:g} and Lemma~\ref{lem:gauss}.
+
+To include the remaining rows, note that at $\te+s$ all
+good rows have $|b_i|/s\le C U_i+2$ by~\eqref{eq:early}.
+The fourth empirical moments of $U_i$ are bounded.
+The omitted fraction can be made arbitrarily small first
+by choosing $M,\delta$ using the Gaussian law of
+Lemma~\ref{lem:seed}, and then by taking $d$ large.
+The other rows have negligible readout RMS as well.
+Cauchy--Schwarz therefore makes both
+$(\av{b_i^2})^{1/2}/s$ and $\E_n f FR/s$ arbitrarily close
+to one. This gives the lemma.
+\end{proof}

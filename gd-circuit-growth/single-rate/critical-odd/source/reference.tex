@@ -1,0 +1,181 @@
+\section{A random reference on finitely many neurons}\label{sec:ref}
+
+We now prove the following transfer statement, with errors
+small enough also to compare feature strengths.
+\begin{proposition}\label{prop:transfer}
+For every fixed $D>0$, at all $m,n\ge d^{C(A,k,D)}$ and
+under~\eqref{eq:budget}, with high probability
+\begin{equation}\label{eq:transfer}
+                     \max_{t\le T}\|F_t-\F_t\|_\infty\le d^{-D}.
+\end{equation}
+The sup norm is over the entire cube.
+\end{proposition}
+
+In this section and the next, a bound called polynomial
+has a fixed exponent in $d$ independent of $m,n$. An error
+can be made of arbitrarily high inverse-polynomial order if
+for any prescribed $D$ it is bounded by $d^{-D}$ with high
+probability by raising the polynomial lower thresholds for
+$m,n$. We will make explicit the order of choices in the
+stability argument.
+
+Keep $B_0$ at its initial value for the reference only.
+With $u^0(x)=\tanh(B_0x)/\sqrt m$ and the deterministic
+$r_t$ in~\eqref{eq:v}, define
+\begin{equation}\label{eq:ref}
+  v_t^0=\E_x r_t(x)u^0(x),\qquad
+  \bar a^+=\bar a+q\bar W v_t^0,\qquad
+  \bar W^+=\bar W+q\bar a (v_t^0)^\top ,
+\end{equation}
+starting at the actual initial arrays. Write
+$\bar z=\sqrt m\,\bar W u^0$, $\bar F=\bar a^\top\sigma(\bar z)/\sqrt m$.
+The two rows of updates in~\eqref{eq:ideal} and
+\eqref{eq:ref} use the same deterministic residual.
+
+\begin{lemma}\label{lem:ref}
+With high probability the following hold simultaneously
+through time $T$. Here $\xi$ can be any prescribed inverse
+power of $d$.
+\begin{align}
+ &\sum_{t<T} q\|v_t^0\|\le C_{A,k}\log d,\qquad
+    \|\bar a_t\|^2+\|\bar W_t\|_{\op}^2\le C_k d^{k/2},\label{eq:ref1}\\
+ &\|\bar F_t-\F_t\|_\infty\le\xi,\qquad
+        \big|\|\bar a_t\|^2-a_{*,t}\big|\le\xi,\label{eq:ref2}\\
+ &\sup_{x,x'}
+  \left|\ip{\bar W_t u^0(x)}{\bar W_t u^0(x')}
+               -\ip{\cW_t u(x)}{\cW_t u(x')}\right|\le\xi .\label{eq:ref3}
+\end{align}
+For the Jacobian $\bar J_t$ in $(a,W)$ at the reference,
+mapping Euclidean and Frobenius norms into empirical RMS,
+\begin{equation}\label{eq:jac}
+           \|\bar J_t\|_{\op}^2\le C_k(1+d^{k/2-1}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Hoeffding's inequality on the $m$ rows followed by a union
+bound over $4^d$ pairs, the kernel $u^0(x)^\top u^0(x')$
+differs uniformly from $K(x,x')$ by an arbitrarily high
+inverse power of $d$. The same holds for the Gram matrix of
+the list of $v_t^0$ together with any two $u^0(x),u^0(x')$,
+compared with the corresponding list in $E$, because the
+residuals have $L^1$ norm at most one. This proves the first
+sum bound by Lemma~\ref{lem:path}.
+
+Here is the comparison of products needed for the remaining
+statements. Right multiplication by
+\[
+              I+q M(v),\qquad M(v)=
+              \begin{pmatrix}0&v^\top\\v&0\end{pmatrix}
+\]
+updates $[\ca\ \cW]$. Thus the initial identity has become
+a product $U_t$ of these matrices. Denote the product built
+from $v_s^0$, $s<t$, by $U_t^0$. The Gram matrices of the
+lists just described are of polynomial dimension. We can realize
+the lists on a common Euclidean space with each vector within
+any prescribed inverse polynomial of its counterpart. Indeed
+take the columns of the positive square roots of the Gram
+matrices and use
+$\|A^{1/2}-B^{1/2}\|_{\op}\le\|A-B\|_{\op}^{1/2}$ for positive
+semidefinite matrices, from operator monotonicity of the square
+root. Append zero directions as needed. These isometries preserve
+all the products on the relevant spans, with the scalar coordinate
+$e$ identified. Outside the spans the products are identity.
+Telescoping the products costs a polynomial since
+\[
+         \prod_{s<T}(1+q\|v_s\|)(1+q\|v_s^0\|)\le d^{C_{A,k}}.
+\]
+In particular $\|U_t^0\|_{\op}\le C_k d^{k/4}$ by
+Lemma~\ref{lem:balance}, and all inner products of
+$U_t^0 e,U_t^0 u^0(x),U_t^0 u^0(x')$ approximate the ideal
+ones to arbitrarily high inverse-polynomial order. We identify
+a feature vector with its embedding in the last coordinates.
+
+Conditional on $B_0$, the matrix $[\bar a_t\ \bar W_t]$
+is $[a_0\ W_0]U_t^0$. Its initial random factor has operator
+norm bounded by a constant with high probability by the
+Gaussian sphere net estimate. This proves the second bound
+in~\eqref{eq:ref1}. In each row $\sqrt m\,\bar a_{t,i}$ and
+$\bar z_{t,i}(x),\bar z_{t,i}(x')$ are jointly centered
+Gaussian with covariance given by the last three-vector
+Gram matrix. Rows are independent. Their products and
+$\sqrt m\,\bar a_{t,i}\sigma(\bar z_{t,i}(x))$ have subexponential
+tails with polynomial scale, by the Gaussian tails and
+$|\sigma(z)|\le|z|$. The latter product has expectation
+half the cross covariance, by simultaneous sign reversal.
+Averaging and applying Bernstein's inequality and a union
+bound over times and pairs proves~\eqref{eq:ref2}--\eqref{eq:ref3}.
+
+For~\eqref{eq:jac} note first that
+$\|\E_n u^0(u^0)^\top\|_{\op}\le C/d$ with high probability,
+where $\E_n$ denotes the sample average. Indeed the population
+operator norm equals that of the kernel of $u^0$ by singular
+values, so Lemma~\ref{lem:spec} and the initial uniform
+approximation suffice in population. The empirical error
+has expected squared Frobenius norm at most $1/n$ conditional
+on $B_0$. A variation $\dot W$ of the prediction therefore
+has RMS at most
+$C\|\bar a_t\|\|\dot W\|_{\rm F}/\sqrt d$ by bounded
+$\sigma'$. A variation $\dot a$ costs at most
+$\|\dot a\|(\E_n\|\bar W_t u^0\|^2)^{1/2}$.
+The empirical mean in this bound differs from
+$\E_x\|\cW_t u(x)\|^2$ by $o(1)$ by~\eqref{eq:ref3},
+Hoeffding and the polynomial bound on $\|\cW_t\|_{\op}$.
+The last expectation is at most $C_k(1+d^{k/2-1})$.
+Indeed $\cW_t$ projected orthogonally to $\ca_t$ has
+bounded operator norm by balance, and its remaining part
+has rank one and squared operator norm at most $C_k d^{k/2}$.
+Use $\tr\Sigma\le1$ and $\|\Sigma\|_{\op}=O(1/d)$.
+This proves the Jacobian bound.
+\end{proof}
+
+\subsection{Exceptional rows at arbitrarily large width}
+
+A maximum over every Gaussian row would introduce $\log m$.
+We separate a set of rows whose effect remains negligible
+even after polynomially many steps, allowing $n$ and $m$
+to grow independently. Put
+\[
+     L_i=1+\max_{t\le T}\left(
+              |\sqrt m\,\bar a_{t,i}|+\max_x|\bar z_{t,i}(x)|\right).
+\]
+For every fixed $M,D'>0$ there are a constant $C_0$ and a set
+of regular rows $\mathcal I$ such that with high probability
+\begin{equation}\label{eq:rare}
+     L_i\le d^{C_0}\quad(i\in\mathcal I),\qquad
+     \frac1m\sum_{i\notin\mathcal I} L_i^2\le e^{-d^M}.
+\end{equation}
+Here $C_0$ can be chosen independently of $D'$.
+For each regular row and time the empirical averages of the
+following scalar, vector and matrix differ in absolute,
+Euclidean or Frobenius norm from their population averages
+by at most $d^{-D'}$:
+\begin{equation}\label{eq:moments}
+     r_t\sigma(\bar z_{t,i}),\qquad
+     r_t\sigma'(\bar z_{t,i})u^0,\qquad
+     r_t\sigma''(\bar z_{t,i})u^0(u^0)^\top .
+\end{equation}
+Their population averages are respectively
+$\sqrt m\,\bar W_{t,i}v_t^0/2$, $v_t^0/2$ and zero.
+Here $\bar W_{t,i}$ denotes row $i$.
+These identities follow from $r_t,u^0,\bar z_{t,i}$ odd and
+$\sigma(z)-\sigma(-z)=z$.
+
+To obtain the set, condition first on $B_0$ satisfying
+the deterministic Gram comparisons in the proof of
+Lemma~\ref{lem:ref}. The Gaussian tails there and the
+$2^d(T+1)$ choices imply
+$\E[L_i^2\ind_{\{L_i>d^{C_0}\}}\mid B_0]\le e^{-4d^M}$
+for sufficiently large $C_0$. Next condition on the reference
+arrays. When $L_i\le d^{C_0}$ each quantity in~\eqref{eq:moments}
+has polynomial norm, since
+$\|r_t\|_\infty\le1+\|p_t\|\le C_k d^{k/2}$.
+A bounded Hilbert-valued sample mean with bound $P$ has
+expected norm error at most $P/\sqrt n$ by variance, and
+deviations above this expectation have tail at most
+$\exp(-n u^2/(2P^2))$ at distance $u$, by bounded differences.
+Thus by taking the sample threshold sufficiently large the
+probability of failing any estimate for this row is at most
+$e^{-4d^M}$. Mark the row regular if it passes both tests.
+Averaging these estimates over rows and applying Markov's
+inequality proves~\eqref{eq:rare} without requiring independence
+of the sample errors between rows.

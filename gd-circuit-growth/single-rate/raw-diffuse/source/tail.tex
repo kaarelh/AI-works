@@ -1,0 +1,158 @@
+\section{Summing over coordinates}
+\label{sec:sum}
+
+We prove the estimate
+\begin{equation}\label{eq:diffgoal}
+    \sum_{|I|=k}\E_{x,y}
+       \big|\Delta_I (\Lambda(x,y)^s)\big|^2
+                        \le C_{k,s}d^{-ck/2}.
+\end{equation}
+Use independent copies $\mathbf Z,\mathbf Z'$ in
+the two factors of the square. The left side equals
+\[
+    \E_{x,y,\mathbf Z,\mathbf Z'}
+        \sum_{|I|=k}
+            \Delta_I H_{\mathbf Z}(x,y)
+            \Delta_I H_{\mathbf Z'}(x,y).
+\]
+The negligible exceptional probability from
+Section~\ref{sec:angle} costs less than any prescribed
+inverse power since the differences are bounded and
+there are at most $d^k$ sets. On the simultaneous good
+set replace both differences by their finite expansions,
+choosing $B>2k+2$. The total replacement error is
+$O(d^{k-B})$ by the boundedness of the original
+differences and the uniform accuracy. We bound each
+pair of patterns separately, at fixed base variables.
+
+\subsection{Free summation indices}
+
+Write the sum over $I$ as $1/k!$ times the sum over
+ordered distinct indices $i_1,\ldots,i_k$. Expand
+the distinctness condition by inclusion-exclusion
+on equalities of pairs. Thus in each summand the
+$k$ positions are partitioned into groups, the indices
+within each group are identified, and we sum each
+group index independently over $[d]$. This algebra
+uses the same formulas for all tuples. A derivative
+array with two equal positions within one slot may
+be extended by zero on that diagonal. Sign factors
+are extended as products of the original coordinates,
+with multiplicities.
+
+Every original position occurs at least once on each
+side of the product of patterns. A group is called
+free when it consists of a single position occurring
+only twice in total, both times in singleton columns
+of $U$. These two occurrences are necessarily on
+opposite sides. Their sign factors cancel, since
+$x_i^2=1$. Summing such an index $i$ contracts the
+two column vectors to the operator
+\begin{equation}\label{eq:contract}
+       \sum_i (U_{Z_a})_i\otimes (U_{Z'_b})_i
+                              =U_{Z_a}U_{Z'_b}^* .
+\end{equation}
+Here $u\otimes v$ maps $h$ to $u\ip{v}{h}$.
+This is the source of the small factor in the
+estimate, since the two masks are independent.
+
+For clarity, fix the values of the other indices and
+perform all free sums together. The pairings
+in~\eqref{eq:tensor} connect the ends of the
+operators~\eqref{eq:contract} in chains or closed
+cycles. Each chain ends at two fixed vectors, each
+either a unit vector or a slot involving the other
+indices. Its absolute value is at most the product
+of their norms times the product of the operator
+norms along the chain. Every closed cycle has length
+at least two, since each operator joins opposite
+lists and all pairings were within one list. The
+absolute trace along a cycle is bounded by the
+product of its Hilbert--Schmidt norms, by trace
+Cauchy--Schwarz on two factors and the operator
+norm bound on any others. These arguments also
+cover adjoints. Remaining pairings of fixed vectors
+are bounded by their individual norms. Thus every
+free index yields a factor
+$\|U_{Z_a}U_{Z'_b}^*\|_{\HS}$ and the other slots
+enter only through their norms. This justifies the
+contraction without any dependence on the dimension
+of the Gaussian Hilbert space.
+
+\subsection{Repeated indices and higher derivatives}
+
+It remains to sum products of nonnegative arrays.
+We use the elementary inequality
+\[
+     \sum_{i_1,\ldots,i_h}\prod_j A_j(i_{S_j})
+                   \le \prod_j \|A_j\|_{\ell^2}
+\]
+when every index belongs to at least two of the
+listed subsets $S_j$. Here $A_j\ge0$ and $\ell^2$
+uses counting measure on that array's own indices.
+Indeed sum one index at a time. Hold the others fixed
+and use H\"lder on the factors containing this index,
+with the exponent equal to the number of those factors.
+Each resulting norm is at most the corresponding
+second norm. Repeat with these second norms. This
+proves the inequality.
+
+Consider one of the nonfree groups. Let $h$ be its
+number of original positions, $a$ its number of
+occurrences in derivative arrays $\partial_J R$ and
+$b$ its number in singleton columns of $U$. We have
+$a+b\ge2h$. In a nonzero summand each derivative
+array contains the group index at most once by the
+zero extension. Bound
+\[
+                  b'=\min(b,a+b-2)
+\]
+of the singleton occurrences by their column maxima.
+Every index is still present in at least two arrays.
+Apply the preceding inequality to what remains.
+The $\ell^2$ norm for a remaining singleton array
+is $\|U_Z\|_{\HS}=O_q(1)$. The $\ell^2$ norm of a
+derivative array from a slot of size $t$ is bounded
+by $\sqrt{t!}\|\nabla^t R_Z(x)\|_{\HS}=O_q(d^{-t/4})$.
+Each removed singleton costs $O_q(d^{-c/2})$ by
+\eqref{eq:cross}. Thus the group contributes at
+least the exponent
+\[
+                       a/4+c b'/2\ge c h/2
+\]
+of decay. For $h\ge2$ use $a+b'\ge2h-2\ge h$
+and $c\le1/2$. For $h=1$, either $a\ge1$ or
+$b\ge3$, since the group was nonfree. This proves
+the same inequality. The distribution of the exponent
+$a/4$ across groups just assigns each derivative
+slot's factor $d^{-t/4}$ equally to its $t$ positions.
+
+Each free index already gave $O_q(d^{-c})$ by
+\eqref{eq:cross}. The coefficient bounds in the
+mixed differences have all fixed moments, and the
+number of factors in each term is fixed. Taking
+expectations by H\"lder therefore gives the required
+$d^{-ck/2}$ bound per pair of patterns and partition,
+proving~\eqref{eq:diffgoal}.
+
+\subsection{Passing to the learned kernel}
+
+For a cube function $h$, Parseval gives
+\[
+      \sum_{|I|=k}\|\Delta_I h\|_2^2
+        =4^k\sum_{|S|\ge k}\binom{|S|}k\wh h(S)^2 .
+\]
+Indeed a flip difference at $i$ kills characters
+missing $i$ and multiplies the others by $-2$.
+It follows from~\eqref{eq:diffgoal} that
+$\|\Pi_{\ge k}^x \Lambda^s\|_2\le C_{k,s}d^{-ck/4}$
+for every fixed $s\ge1$. The power zero has no such
+component. By~\eqref{eq:gap}, the angle in
+\eqref{eq:sign} is $O_q(d^{-1/2})$, including
+the exceptional events by boundedness. Jensen gives
+$1-\Lambda(x,y)=O_q(d^{-1/2})$ under independent
+uniform inputs. Taylor expand $\Phi$ at one to any
+fixed order greater than $k$, with all derivatives
+bounded on $[-1,1]$. The RMS of the remainder is
+$o(d^{-ck/4})$. The finite expansion in powers of
+$\Lambda$ proves~\eqref{eq:goal}.

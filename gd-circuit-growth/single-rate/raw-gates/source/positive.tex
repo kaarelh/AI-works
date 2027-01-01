@@ -1,0 +1,175 @@
+\section{Using the less frequent rows}
+\label{sec:positive}
+
+A row event of probability $\pi>0$ yields a function
+in $\Hh_\Gamma$ by averaging $\sigma(x)$ conditionally
+on the event. Its squared kernel norm is at most $C/\pi$.
+Indeed the sign is a feature map for $\Lambda$ in
+$L^2$ of the draw. Test against the event indicator
+divided by $\pi$, and use the strictly positive
+linear coefficient in the power series of $\Phi$
+in~\eqref{eq:kernel}. This argument also allows
+auxiliary random variables on the same probability
+space. Averaging a function over permutations within
+each block and flips of unused bits preserves the
+norm bound, by invariance of the kernel. We call
+this average symmetrization.
+
+\subsection{When the first level has full rank}
+
+Here $u_1=0$. For any fixed scalar $a_*$ and slope
+$v\in\R^r$ consider the event
+\[
+           |\sqrt d\, t_0 a-a_*|\le\eta,\qquad
+                     \|d t_1 l-v\|\le\eta .
+\]
+For every fixed $\eta>0$ its probability is at least
+$c_\eta d^{-1/2}$ by Lemma~\ref{lem:cov} on a set
+where $A_Z$ is bounded, and by~\eqref{eq:tj}.
+Constants may depend on the chosen affine form.
+In~\eqref{eq:exp} divided by $\sqrt d$, the terms from
+$b,Q,R$ have vanishing conditional RMS on this event.
+In fact their unscaled second norms are bounded jointly
+over rows and inputs by~\eqref{eq:moms},~\eqref{eq:Q}
+and Lemma~\ref{lem:exp}. We divide by $\sqrt d$ and
+conditioning costs at most $C_\eta d^{1/4}$ in RMS.
+Thus the conditional sign average approximates
+$\sgn(a_*+v^\top z(x))$ to any fixed positive RMS
+tolerance when $v\ne0$, taking $\eta$ sufficiently small
+and then $d$ large. Use a threshold cutoff since the
+RMS error of the scaled affine part is at most $2\eta$
+and the limiting Gaussian affine form has no mass
+at zero.
+
+The linear span of affine halfspaces and constants
+is dense in $L^2$ of a standard normal in $\R^r$.
+A function orthogonal to these tests defines a finite
+signed measure by multiplication against the Gaussian
+law. Each one-dimensional projection of the measure
+vanishes by the halfspace tests, so the measure is
+zero by uniqueness of the Fourier transform.
+Therefore $G$ of the signs of a standard normal
+vector is approximated at each fixed tolerance by
+a finite linear combination of affine signs and constants.
+The same squared error transfers to $z(X)$ by the
+central limit theorem, since all boundaries have zero
+limiting probability. Using the event averages gives
+squared kernel norm $O(\sqrt d)$ at each fixed
+tolerance. This proves success when $\tau>1/2$.
+
+\subsection{When both levels are needed}
+
+In this case $S_1=S_0^\perp$. We use rows where
+both the constant and the largest slopes are of
+order one in~\eqref{eq:exp}. For fixed $a_*,v$ in
+the open unit ball of $\R^{1+r}$ we will access
+functions
+\begin{equation}\label{eq:ridge}
+              \rho((a_*+v^\top z)/q_*),\qquad
+              \rho(t)=2\Phi_{\rm N}(t)-1 ,
+\end{equation}
+where $\Phi_{\rm N}$ is the standard normal distribution
+function and the unknown $q_*$ lies in a fixed compact
+subinterval of $(0,\infty)$.
+
+First restrict $Z$ to the good event of
+Lemma~\ref{lem:cov} with $A_Z\le C$ for a sufficiently
+large fixed $C$, of probability bounded below.
+The conditional density of
+\[
+        \big(dt_0 a,\ dt_1(\sqrt d\,l+u_*),\ (H_B)_B\big)
+\]
+is between constant multiples of $d^{-1-s/2}$ on
+the unit ball. Indeed the bounded covariance of the
+unscaled vector is bounded away from singularity
+and the rescaling has determinant of order $d^{1+s/2}$.
+Given this vector at any point in the ball, $\|b\|$
+has bounded second moment by Gaussian conditioning
+and Lemma~\ref{lem:cov}. The conditional mean has
+bounded norm by Cauchy--Schwarz and the bound on
+the inverse covariance of the unscaled vector.
+The independent $\xi$ gives a lower bound on the
+second moment as well. By Gaussian fourth moments,
+Paley--Zygmund and Markov, there are constants
+$c_1,C_1>0$ such that also requiring
+$c_1\le dt_1\|b\|\le C_1$ retains a positive fraction
+uniformly.
+
+Consider the law of the displayed vector together with
+$dt_1\|b\|$ on these restrictions, multiplied by
+$d^{1+s/2}$. Further require
+\[
+        \max_i |b_i|\le d^{-1/4},
+                  \qquad \|R\|_{L^2(x)}\le d^{-1/4},
+\]
+which costs $o(1)$ in this rescaled measure by
+\eqref{eq:moms} and Lemma~\ref{lem:exp} at high
+fixed moments. Along a further subsequence of any
+given subsequence, take a weak limit of these bounded
+measures on a compact set. Its projection onto the
+unit ball dominates a fixed positive multiple of
+Lebesgue measure, by the density bounds before the
+$o(1)$ loss. Thus above $(a_*,v,0)$ there is a
+$q_*\in[c_1,C_1]$ such that $(a_*,v,0,q_*)$ belongs
+to the support. Each fixed open neighborhood of that
+point gives a restricted row event of probability
+at least a positive constant times $d^{-1-s/2}$
+along the subsequence for all large $d$.
+
+We check that symmetrized conditional averages on
+these events approximate~\eqref{eq:ridge} to any
+fixed RMS tolerance. For fixed $b$ satisfying the
+restrictions and bounded prescribed sums $z$, the
+conditional distribution of $b^\top X$ at these sums
+is uniformly close in distribution function to a
+centered normal of variance $\|b\|^2$. To see this,
+start with independent signs and change each block
+to the prescribed count by flipping just the required
+number of uniformly chosen eligible bits. Conditional
+only on the number and direction of the flips in a
+block, their set is uniform in that block by symmetry.
+Its expected size is $O(\sqrt n)$, and for a uniform
+set of size $h$ the sum of the $b_i$ has second
+moment at most $C h\|b\|^2/n$ by the zero block sum
+and sampling without replacement. Thus the change
+of $b^\top X$ has mean square $O(n^{-1/2})$.
+For the original sum apply Berry--Esseen with error
+$O(\max_i|b_i|/\|b\|)$. Use the bounded Gaussian
+density and the coupling to finish the assertion.
+
+On a small enough neighborhood the affine coefficients
+in~\eqref{eq:exp} approach the prescribed ones to
+any fixed accuracy. Here $u_1=u_*+h_n\proj_{S_0^\perp}
+\lambda\, a$ differs from $u_*$ by $O(1/d)$.
+The quadratic term is uniformly small on compact
+sets of sums by the restriction on $H_B$. The
+remainder has small RMS. The preceding distribution
+estimate and a cutoff near the sign threshold allow
+these errors to be dropped after symmetrization.
+The cutoff may be fixed small and then the neighborhood
+taken sufficiently small. Outside the compact sets
+use bounded signs and $\E\|z(X)\|^2=r$. This proves
+the claimed approximation, of squared kernel norm
+$O(d^{1+s/2})$ at each fixed tolerance.
+
+To see why the unknown widths $q_*$ suffice, consider
+these functions on a standard Gaussian argument $Z'$.
+For any affine form $L'$ use the prescribed forms
+$tL'$ for $t\downarrow0$. Their actual positive scales
+$t/q_*$ tend to zero. The closed linear span of the
+resulting ridges in $L^2(Z')$ contains every odd
+power of $L'$. Divide by the scale to get the first
+power, then inductively subtract lower Taylor terms
+in the closed span and divide by the corresponding
+power of the scale. The odd derivatives of $\rho$ at
+zero are nonzero by the series of the Gaussian density.
+Bounded derivatives and finite Gaussian moments
+justify the remainders. Odd powers of affine forms
+span all polynomials by polarization, since the
+constant one is itself an affine form. Use Hermite
+density and transfer any fixed finite approximation
+to the normalized sums by the central limit theorem.
+This proves success for $\tau>1+s/2$ along the selected
+subsequence by Section~\ref{sec:criterion}. Since
+every subsequence admits such a further subsequence,
+the result holds on the original sequence.

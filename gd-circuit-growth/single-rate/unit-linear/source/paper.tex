@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A linear signal survives every fixed depth at unit Gaussian gain},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathfrak n}
+\newcommand{\st}{\star}
+\newcommand{\cst}{\sqrt{2/\pi}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A linear signal survives every fixed depth\\at unit Gaussian gain}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose a balanced Boolean label has a least-squares linear
+predictor with a sufficiently large margin and the sign of
+the prediction has nonvanishing label correlation. We show
+that a fully connected Gaussian tanh network of any fixed
+depth in a specified training regime learns exactly the
+projection of the label onto that sign. In particular it learns
+majority on any odd subset of up to $d^{1-\xi}$ of the $d$
+bits, for each fixed $0<\xi<1$. All hidden widths are equal and all layers train
+at a common rate on squared loss. The initial weight variance
+is the reciprocal of fan-in and each bias has variance one.
+
+A previous theorem gives this conclusion outside a possible
+discrete set of Gaussian gains at each depth. We prove that
+one is never exceptional. The proof bounds a sequence of
+contrasts between two input patterns. Normalizing by the
+incoming contrast makes the estimates uniform even as the
+signal becomes arbitrarily small. We use interval computations
+for the first sixteen layers and an analytic induction with
+a single further interval estimate for all remaining layers.
+\end{abstract}
+
+\section{A criterion at the fan-in variance}
+
+Let $X$ have $d$ independent uniform sign coordinates. Take
+a fixed balanced Boolean rule $f$ on a bounded number of
+them, at arbitrary unknown positions. Write
+\[
+ p(x)=\sum_{i=1}^d x_i\,\E[X_i f(X)],\qquad
+ R_f=\sgn p,\qquad \mu=\E[R_f(X) f(X)].
+\]
+Assume $p$ has no zero on the cube and $\mu\ne0$.
+
+Use $H\ge1$ hidden layers of common width $m$, with $\phi=\tanh$
+acting coordinatewise. Set
+\begin{align*}
+ h_1&=\phi(Wx+b_1),&
+ h_l&=\phi(U_lh_{l-1}/\sqrt m+b_l)\quad (2\le l\le H),&
+ F&=a^\top h_H/(mL).
+\end{align*}
+Initialize $W$ with independent $N(0,1/d)$ entries. Initialize
+$U_l,b_l,a$ with independent standard normals, also independent
+of $W$. Unit gain refers to the unit standard deviation of
+the entries of $U_l$. Draw $n$ independent labeled examples
+once and reuse them. Apply simultaneous gradient descent
+to all the displayed parameters with common step $m\eta L^2$
+on the empirical average of $(F-f)^2/2$. Take
+\[
+ \frac13<\nu<\frac12,\qquad \eta=d^{-\zeta},\qquad
+ L=d^\nu/\eta,\qquad T_0=\lceil (\log d)^{1/8}/\eta\rceil,
+ \qquad T=\lfloor(\log d)^{1/4}/\eta\rfloor .
+\]
+
+\begin{theorem}\label{th:learn}
+At any fixed $H$ and sufficiently small fixed $\zeta>0$, for
+all widths and sample sizes independently above sufficiently
+large polynomial thresholds in $d$, the following hold with
+probability tending to one:
+\begin{align*}
+ \max_{T_0\le t\le T}\E_X(F_t(X)-\mu R_f(X))^2&=o(1),\\
+ \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2&=1-\mu^2+o(1).
+\end{align*}
+The test input is independent of the run.
+\end{theorem}
+
+Strong learning, meaning vanishing test mean squared error,
+is therefore equivalent to $f=R_f$. Indeed if $|\mu|=1$
+then $\E f p=\sum_i(\E X_i f)^2>0$ forces the positive sign.
+For majority of a fixed odd number of bits the equal positive
+linear coefficients give exactly the target. In contrast,
+$f=x_1(1-2\mathbf 1_{\{x_2=x_3=x_4\}})$ gives
+$p=x_1/2$ and a limiting loss floor of $3/4$.
+
+Theorem~1 of \cite{linear} allows general positive Gaussian
+gains in the upper matrices and reduces the result to a
+scalar calculation on two patterns. Along any fixed ray
+of gains the theorem gives this conclusion except possibly
+at a discrete set, and verifies unit gain directly for
+$H\le3$. It leaves open whether the sign of the linear
+projection survives all the way through a deeper network
+at exactly the fan-in variance. We use its reduction and
+prove positivity in the scalar calculation for every $H$.
+The following extension allows both many relevant bits and
+polynomial effective readout time. In both statements the
+depth is fixed. The polynomial thresholds may depend on it.
+
+\subsection{Growing votes and polynomial effective time}
+
+Allow the balanced Boolean rule $f=f_d$ to depend on all $d$
+bits. Keep the same definitions of $p,R_f,\mu$, using
+$R_f(x)=x_1$ if $p(x)=0$ so that $R_f$ remains odd.
+Fix $0\le b<1/2$, $\xi>0$ and $\mu_0>0$. Assume
+\begin{equation}\label{eq:margin}
+ \Pr\{|p(X)|<d^{-b}\}\le e^{-d^\xi},\qquad
+ |\mu|\ge\mu_0,\qquad (1+b)/3<\nu<1/2.
+\end{equation}
+For example take majority of an unknown odd subset of
+size $s\le d^{1-\xi}$ for any fixed $0<\xi<1$.
+Each participating bit has correlation
+$2^{1-s}\binom{s-1}{(s-1)/2}\asymp1/\sqrt s$.
+Thus any $(1-\xi)/2<b<1/2$ works, with $\nu$ chosen
+accordingly.
+
+\begin{theorem}\label{th:grow}
+Under \eqref{eq:margin} there exist $B,c,C>0$ such that
+for $m,n\ge d^B$ and $d^{-c}\le\eta\le1$, the following
+hold with probability tending to one. Use the same network,
+$L=d^\nu/\eta$ and common step $m\eta L^2$.
+Up to $T'=\lfloor d^c/\eta\rfloor$, for both test and empirical
+input laws denoted by $\Pr_*$, we have
+\begin{align*}
+ \min_{0\le t\le T'}\E_*(F_t-f)^2
+      &=1-\mu^2+o(1),\\
+ \Pr_*\big\{|F_t-\mu R_f|>
+         C(e^{-c\eta(t-2)}+d^{-c})\big\}
+      &\le e^{-d^c}\qquad(2\le t\le T'),\\
+ \eta\sum_{t=0}^{T'}\E_*(F_t-\mu R_f)^2 &\le C .
+\end{align*}
+The test law conditions on the training run.
+\end{theorem}
+
+In particular at $\eta=1$, when $f=R_f$ the classification
+error is at most $e^{-d^c}$ from a constant update onwards,
+throughout this window. Strong learning occurs exactly when
+$\Pr(f\ne R_f)\to0$. Indeed $\mu$ cannot approach $-1$
+along a subsequence. The fourth moment of a linear combination
+of independent signs is at most three times its second moment
+squared, so interpolation gives $\E|p|\ge\|p\|_2/\sqrt3$.
+Now use
+$0<\E fp\le-\E|p|+2\|p\|_2\sqrt{\Pr(f=R_f)}$.
+We give the transfer argument in Section~\ref{sec:grow}.
+It extends the two-pattern calculation to the margin
+condition in \eqref{eq:margin}, using a similar division
+of first-layer rows to the bias-free argument of \cite{vote}.
+
+\input{scalar}
+\input{contrast}
+\input{tail}
+\input{quadrature}
+\input{growing}
+\begin{thebibliography}{9}
+\bibitem{linear} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning a Boolean rule from the sign of its linear projection}.
+AI-works, companion paper.
+\bibitem{deep} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, companion paper.
+\bibitem{vote} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning a weighted vote through all hidden layers at one rate}.
+AI-works, companion paper.
+\bibitem{long} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning after a constant number of updates in deep Gaussian networks}.
+AI-works, companion paper.
+\bibitem{recursion} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a Gaussian recursion?}
+AI-works, companion paper.
+\end{thebibliography}
+\end{document}

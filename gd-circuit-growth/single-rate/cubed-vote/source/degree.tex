@@ -1,0 +1,123 @@
+\section{Polynomial approximation under unequal votes}\label{sec:degree}
+
+Write $\gamma_1$ for standard normal probability measure and
+$\nu$ for the distribution of $U$. A weighted sum of signs can
+have irregular spacing. We use a coupling with a Gaussian to
+compare low-degree approximants under these two laws.
+
+\begin{lemma}\label{lem:quantile}
+There is a coupling of $U$ with a standard normal $N$ such that
+$\|U-N\|_4=O(r^{-1/10})$. For a polynomial $P$ of degree $k$,
+\[
+ \|P(U)-P(N)\|_2\le C r^{-1/10} C_2^k\|P(N)\|_2
+\]
+with a fixed $C_2>1$.
+\end{lemma}
+\begin{proof}
+Use quantile coupling. The Kolmogorov distance is $O(r^{-1/2})$
+by Berry--Esseen, since the normalized weights of $U$ are
+$O(r^{-1/2})$. Both variables have sub-Gaussian tails.
+The expected absolute difference, equal to the integral of the
+absolute difference of distribution functions under this coupling,
+is $O(r^{-1/2}\sqrt{\log r})$ by truncating at
+$C\sqrt{\log r}$. On this interval the fourth power of the
+difference is bounded by its absolute value times
+$O((\log r)^{3/2})$, and the complementary fourth moment can
+be made $O(r^{-2})$ by increasing the constant. This gives the
+first assertion.
+
+Let $p_j$ denote the orthonormal probabilists' Hermite polynomials.
+Their generating function $e^{tx-t^2/2}=\sum_j p_j(x)t^j/\sqrt{j!}$
+and Cauchy's coefficient formula on $|t|=\sqrt j$ give
+$|p_j(x)|\le\exp(\sqrt j|x|+j/2)$ for $j\ge1$.
+Use $p_j'=\sqrt j\,p_{j-1}$ and H\"older to bound
+\[
+ \|p_j(U)-p_j(N)\|_2
+ \le \sqrt j\,\|U-N\|_4\,
+           \|\exp(\sqrt j(|U|+|N|)+j/2)\|_4
+ \le C r^{-1/10} C_3^j
+\]
+by the sub-Gaussian tails. Expand $P$ in this basis and apply
+Cauchy--Schwarz.
+\end{proof}
+
+Define $(\Bcal w)(u)=\E_Z w(Z)H_Z(u)$ with $w\in L^2(\gamma_1)$.
+Both $\|\Bcal w\|_\infty$ and the Lipschitz constant are bounded
+by $C\|w\|_2$ uniformly in $\vartheta$. We record the two
+approximation properties we need.
+\begin{enumerate}
+\item In Gaussian $L^2$ the odd Hermite truncation of $\Bcal w$
+at degree $k$ has error at most $C e^{-ck}\|w\|_2$.
+\item Every odd polynomial $P$ of degree $k$ and Gaussian norm
+at most three has an approximant $\Bcal w$ with Gaussian RMS
+error $\epsilon\in(0,1/2)$ and
+$\|w\|_2\le\exp(C(k+1+\log(1/\epsilon)))$.
+\end{enumerate}
+These are the Gaussian estimates in \cite[Section 6]{triples}.
+To see uniformity in the present case, let $c(z)$ be the multiplier
+of $u$ inside the error function in \eqref{eq:kernel} and put
+$\rho(z)=\sqrt2 c(z)/\sqrt{1+2c(z)^2}$. Then
+\[
+ H_z(u)=\E_N\sgn(\rho(z)u+\sqrt{1-\rho(z)^2}N)
+ =\sum_{j\ {\rm odd}} a_j\rho(z)^j p_j(u)
+ \quad\text{in Gaussian } L^2,
+\]
+where $a_j$ are the Hermite coefficients of the sign, with
+$|a_j|\asymp j^{-3/4}$ on odd degrees by integration by parts.
+The parameter $\rho(z)$ is uniformly bounded below one since
+$\vartheta$ lies in a fixed compact subset of $(0,\infty)$.
+This proves the first assertion. The law of $\rho(Z)$ has
+density bounded below on any fixed sufficiently small interval
+$[\rho_0/2,\rho_0]$ uniformly in $\vartheta$, by smooth
+monotone change of variables on $z>0$ and compactness.
+
+For the second assertion, write $P=\sum P_jp_j$.
+Choose $w$ supported on this interval of parameter values and
+prescribe its moments against $(\rho/\rho_0)^j$ through degree
+$J\ge k$ to be $P_j/(a_j\rho_0^j)$ for odd $j\le k$ and zero
+otherwise. This costs norm at most $C(\rho_0)A^J\rho_0^{-k}$
+with absolute $A$. Indeed on $[1/2,1]$ the sum of absolute
+monomial coefficients of a degree-$J$ polynomial is at most
+$C A_0^J$ times its Lebesgue $L^2$ norm by expansion in shifted
+orthonormal Legendre polynomials and their three-term recurrence.
+Hence the prescribed moments define a bounded functional on
+these polynomials, by the density lower bound and the polynomial
+growth of $1/|a_j|$. Use its Riesz representative.
+The remaining tail is bounded in Gaussian $L^2$ by
+$C(\rho_0)(A\rho_0)^J\rho_0^{-k}$. Choose $\rho_0$ with
+$A\rho_0<1/2$ and then $J$ a sufficiently large constant times
+$k+1+\log(1/\epsilon)$.
+
+When $k=o(\log r)$ and $\|w\|_2=r^{o(1)}$, both approximation
+properties transfer to $\nu$ with additive $o(1)$ error by
+Lemma~\ref{lem:quantile} and the Lipschitz bound on $\Bcal w$.
+For the first property the Gaussian norm of the truncation
+is at most $\|w\|_2$. In the second, a polynomial of norm at most
+two in $\nu$ has Gaussian norm at most three for large $r$ by
+the same lemma.
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+Viewed as a map to input functions by evaluation at $U$,
+$\Bcal$ has norm at most one. The flow operator in \eqref{eq:flow}
+is $\Bcal\Bcal^*$, so the residual norm contracts from an
+initial value at most two. Consequently $h_\tau=\Bcal w_\tau$
+with $\|w_\tau\|_2\le1+2\tau$, by integrating the equation
+starting at $w_0=\sqrt{2/\pi}$.
+For effective times through $T=r^{o(1)}$, truncate at a large
+constant times $\log(2+T)+\sqrt{\log r}$. This gives odd
+approximants with vanishing error uniformly through the deadline.
+Proposition~\ref{prop:curve} implies necessity even for the best
+iterate, since the initial two risks tend to one.
+
+Conversely approximate the polynomials of the statement in
+$\nu$ by $\Bcal w$ with $\epsilon=1/\log r$ in the Gaussian
+construction. Then $\|w\|_2=r^{o(1)}$. For $\tau>0$,
+\[
+ \|f-h_\tau(U)\|_2
+ \le \|f-(\Bcal w)(U)\|_2+C\tau^{-1/2}\|w-w_0\|_2
+\]
+by applying $e^{-\tau\Bcal\Bcal^*}$ to the initial residual
+and using $\sup_{s\ge0}\sqrt s\,e^{-\tau s}\le C/\sqrt\tau$.
+Choose $\tau=(1+\|w\|_2)^2\log r$ and round up to a grid time.
+The trajectory estimate gives sufficiency.
+\end{proof}

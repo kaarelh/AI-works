@@ -1,0 +1,289 @@
+\section{Keeping the vote at unbounded width}\label{sec:entropy}
+
+\subsection{The information budget}
+
+We use the Gaussian shift lemma of~\cite{deep}. Let $X$ be a
+standard Gaussian vector, $U$ a square-integrable shift, $B$ a
+finite code and $Z$ an independent standard Gaussian.
+Allow side information independent of $X$, available to all
+predictors, with $Z$ independent of everything else.
+For $0<s<1/4$, suppose that for each $\sqrt s\le r\le1$ a
+predictor of $U$ from $X+rZ,B$ has expected squared Euclidean
+error at most $r^2 A_0$. Then the joint law of
+\[
+           e^{-s}(X+U)+\sqrt{1-e^{-2s}}Z
+\]
+and the code and side information has relative entropy at most
+\[
+      C\big(\E\|U\|^2+(\mathsf H(B)+A_0)\log(1/s)\big)
+\]
+from the law retaining the joint code and side information but
+using an independent standard Gaussian vector. Here $\mathsf H$
+is conditional Shannon entropy in nats given the side information.
+The lemma allows arbitrary dependence of the code on the initial
+arrays. This matters because the code will specify which neurons
+are allowed to continue moving in a comparison trajectory.
+
+Choose a small $\lambda>0$ with $100\lambda$ below
+$2\alpha-1+\tau,\tau,\alpha,a_0,a_*$ and the power savings
+in \eqref{eq:idealshift}. Reduce it if necessary for the threshold
+of Lemma~\ref{lem:scalar}. Take $\xi>0$ sufficiently small
+relative to $\lambda$ and $T=\lfloor d^\xi\rfloor$. Set
+$s=\exp(-d^{4\lambda})$. Use the following code $B$.
+\begin{itemize}
+\item Store $I$ of Lemma~\ref{lem:bottomcode}, all sign columns
+$s_l$ of the orientation recursion, and the sets of initially active
+upper rows specified below.
+\item Store the rows on $I$ of $W^1,W^2$, the vectors $a^1,a^2$
+and $p_1^*$, and the $O(H)$ vectors defining $J(\mathsf G,C_0)$.
+\end{itemize}
+For the real arrays project onto the ball of radius $\exp(d^{5\lambda})$
+and round by a net of mesh $\exp(-d^{5\lambda})$, using Euclidean
+norm divided by $\sqrt m$. Write hats for these quantities and
+for $\widehat J$ assembled from them. A volume bound conditional
+on $I$, after recording the sets and signs with $O_H(m)$ bits,
+gives
+\[
+        \mathsf H(B)\le C_H(m+d\,\E|I|)d^{5\lambda}
+                         \le C_H m d^{1-\tau+5\lambda}.
+\]
+The relevant norms have fixed moments bounded by polynomials in
+$d$ independently of $m,n$ by the operator bounds, bounded masks
+and the first two updates. Hence all fixed moment norms of the
+rounding errors, including clipping, are $O(\exp(-d^{5\lambda}/2))$
+by using higher moments before clipping. This also bounds the
+error in $\widehat J$ divided by $\sqrt m$ after decreasing the
+constant in the exponent, by the rank-one formula.
+
+For each upper layer initially activate rows where
+$|k'_{li}|<d^{-\lambda}$, and rows where the difference
+\[
+  \widehat J_l/\sqrt m-D\rho\sigma^{H-l}k'_l p_{l-1}^\top/m
+\]
+has row length exceeding $D d^{-10\lambda}$ in the metric
+$\sqrt m$ times Euclidean length. Each initial active fraction
+is small with high probability by Lemma~\ref{lem:scalar},
+\eqref{eq:idealshift} and rounding.
+
+Use independent standard Gaussian matrices $\Xi$ and put
+\[
+    Y=e^{-s}(\mathsf G+u(\mathsf G,C_0))
+                        +\sqrt{1-e^{-2s}}\,\Xi .
+\]
+Write $\mathsf P$ for their induced joint law of $Y,B$ and the
+side information, and $\mathsf Q$ for the comparison law with
+independent standard Gaussian $Y$. We have
+\begin{equation}\label{eq:voteKL}
+       D_{\mathrm{KL}}(\mathsf P\,\|\,\mathsf Q)
+                             \le mD^2d^{-20\lambda}.
+\end{equation}
+Indeed predict the shift at $\mathsf G+r\mathsf R$ by evaluating
+$u$ there with the rounded frozen state, using stored signs
+$s_{1i} C(x)$ for the time-one features on rows outside $I$.
+The first increment is recomputed in full. The missing rows
+cost $\exp(-d^{a_0})$ in joint training and row RMS by
+Lemma~\ref{lem:bottomcode}, with a possible reduction of the
+exponent. The other rounding errors are as above. Forward
+comparisons propagate them by polynomial operator bounds in
+every fixed moment, using the same perturbed matrices and first
+increments in the two computations. In reverse, multiply a
+mask discrepancy by an exact incoming field using H\"older
+with its fourth norm and bounded masks, allowing a square-root
+loss. The exact perturbed fields have polynomial joint fourth
+norms in any required fixed moment by the quantitative recursion:
+even conditional on a fixed sample, the scalar moments are
+polynomially bounded. To check this last bound induct over
+operations on both the scalar moment norm and the sum of
+moment norms of first partial derivatives in the Gaussian
+coordinates. The sum of absolute response coefficients in
+\eqref{eq:rec} is bounded by the derivative sum of the query.
+The Gaussian variance is its squared second norm. All remaining
+operations use polynomial absolute coefficient sums, the product
+rule and H\"older at higher fixed moments, independently of the
+number of nodes. The recursion applies to the needed even powers
+of each field, and Jensen permits averaging over the sample.
+
+It follows by the rank-one product formula for the upper increments
+that the additional mean squared shift error from using the
+code is $O(m\exp(-c d^{5\lambda}))$ for some $c>0$. This is
+negligible compared with $m r^2 d^{-a_*}$. By
+Proposition~\ref{prop:entropyshift} we may take
+$A_0=O(m D^2 d^{-a_*})$ in the Gaussian shift lemma. The entropy
+bound becomes
+$O(m D^2 d^{-a_*}(1+d^{4\lambda})+m d^{1-\tau+9\lambda})$,
+proving \eqref{eq:voteKL}.
+
+\subsection{Revealing rows only when needed}
+
+The following comparison and correction argument specializes
+the method of~\cite{deep,linear}. It is used only in the proof.
+Start at time two with rounded $W^2$ on $I$, rounded readout
+and raw upper matrices $\sigma Y+\widehat J$. On omitted bottom
+rows prescribe the signs $s_{1i}C(x)$ and zero masks at all
+times. Use the ordinary training rules on the other bottom
+rows and the readout. In each upper layer compute active rows
+normally. Before computing an inactive row $i$ at layer $l$,
+test whether the set of inputs satisfying
+\begin{equation}\label{eq:active}
+   |\sigma Y_{l,i,:}\widetilde h_{l-1}^t(x)|/\sqrt m
+                       >D d^{-4\lambda}
+\end{equation}
+has empirical or test measure exceeding $\exp(-d^{6\lambda})$.
+Here tildes denote comparison quantities. If so, activate this
+row permanently from this forward pass onward. Otherwise give
+it the prescribed feature $s_{li} C(x)$ with derivative zero.
+
+Use the maximum of the following state distances between two
+runs. For $W$ on $I$ and for $a$, use Euclidean distance divided
+by $\sqrt m$. For upper matrices use the operator distance
+in effective units. Under $\mathsf P$, the initial distance
+from the actual time-two state is at most $\exp(-d^{4\lambda}/4)$
+with high probability, by \eqref{eq:matrixshift}, rounding
+and the operator bounds on the Gaussian matrices divided by
+$\sqrt m$. The true time-two effective operators have polynomial
+bounds by \eqref{eq:gd}.
+
+We allow a small correction after the usual comparison update.
+Fix a sufficiently large constant integer $K_0$ and put
+\[
+ e_2=\exp(-d^{3\lambda}),\qquad
+ e_{t+1}=d^{3K_0+10}e_t,\qquad N_*=\lceil m d^{-10}\rceil .
+\]
+Take $\xi<\lambda$, so $e_t\le\exp(-d^{3\lambda}/2)$ through
+the deadline. The correction may be $m d^{K_0}e_t$ times
+the average of any multiset of $N_*$ atoms. An atom is zero
+or a signed gradient
+\[
+             \pm\nabla_\theta \widetilde z^t_{l,i}(x)
+\]
+of a scalar preactivation with respect to the tracked raw
+parameters at the pre-step state. It may name any retained
+bottom row or any upper row and any cube input. Evaluate the
+affine form even on a named inactive row, using comparison
+features and masks below it and taking no derivatives of
+activation decisions. Each named inactive row is revealed
+and made active for all future steps. An unmentioned inactive
+row is unchanged, since its mask is zero.
+
+Under $\mathsf P$, with high probability every permitted
+sequence of corrections achieves at most $m d^{-\lambda}$ new
+activations by tests, besides at most $TN_*$ forced revelations.
+To see this, work first under $\mathsf Q$ conditional on the
+code and side information. Fix the correction lists and a schedule
+of first revelations, indicating which are by tests. Simulate
+with that schedule and ignore unscheduled tests. At each scheduled
+test, in forward order, the lower features are determined before
+revealing this Gaussian row. Previous calculations have only
+required the prescribed signs, zero masks and already revealed
+rows. Each input gives a Gaussian of variance at most $\sigma^2$
+in \eqref{eq:active}. Averaging over the two measures and
+applying Markov's inequality shows that the conditional
+probability of a required test activation is at most
+\[
+ 4\exp(d^{6\lambda}-D^2d^{-8\lambda}/(2\sigma^2))
+                                \le \exp(-c D^2d^{-8\lambda}).
+\]
+Multiply for the required activations. There are at most
+$(2T+4)^{Hm}$ schedules. The dictionary has at most
+$1+2Hm2^d$ indices and the log count of lists is at most
+\[
+ T N_* \log\!\left(\frac{e(1+2Hm2^d+N_*)}{N_*}\right)
+                                =O(Tm d^{-9}).
+\]
+Here $m$ exceeds $d^{10}$, and multisets avoid a $\log m$
+loss after division by $m$. Thus the union probability is at
+most $\exp(-c' mD^2d^{-9\lambda})$ under $\mathsf Q$. For
+any event $A$,
+$\mathsf P(A)\log(1/\mathsf Q(A))\le
+D_{\mathrm{KL}}(\mathsf P\,\|\,\mathsf Q)+\log2$ by projection
+to the event. Equation~\eqref{eq:voteKL} proves the assertion.
+
+\subsection{Coupling the trajectories}
+
+With high probability $|I|/m\le d^{-\tau/2}$ by Markov. The
+fraction of active upper rows is small in each layer at every
+time by the preceding bounds. Hence each comparison feature
+column differs from $s_l C(x)$ by a small row RMS amount
+for every input. In particular the inner product
+$\langle p_{l-1},\widetilde h_{l-1}^t(x)\rangle_m$ agrees with
+$C(x)\langle p_{l-1},s_{l-1}\rangle_m$ up to a small error.
+The latter has magnitude at least $d^{-o(1)}$ by
+Lemma~\ref{lem:scalar} and Section~\ref{sec:gains}.
+On any remaining inactive row the leading rank-one term therefore
+has its prescribed sign and magnitude at least
+$2D d^{-2\lambda}$ for large $d$, using $|\rho|\ge c$ and
+$|k'_{li}|\ge d^{-\lambda}$. The initial row error costs at
+most $D d^{-10\lambda}$ and the Gaussian term at most
+$D d^{-4\lambda}$ off the row's exceptional input set. Thus
+ordinary evaluation on the comparison lower features would
+preserve the sign with margin at least $D d^{-3\lambda}$
+on that set's complement. Changing to the prescriptions costs
+at most $\exp(-d^{5\lambda}/2)$ in joint row and input RMS
+for features and masks, for both measures.
+
+We verify that an allowed correction sequence keeps the state
+distance below $e_t$ at each step. Assume this holds at $t$.
+The true normalized norms and effective operators, and hence
+their comparison counterparts, are polynomially bounded through
+the deadline as in Lemma~\ref{lem:bottom}. Forward Lipschitz
+induction now bounds feature and mask discrepancies in joint
+RMS, and score discrepancies in input RMS, by $d^{K_0} e_t$
+on increasing $K_0$. This uses the preceding prescription bound
+and the analogous estimate for omitted first rows from
+Lemma~\ref{lem:bottomcode}.
+
+In reverse, write $m_l=\phi'(z_l)$ and let $\widetilde m_l$
+be the comparison masks. Suppress time indices. On the tracked
+rows define
+\begin{align*}
+ E_H&=(m_H-\widetilde m_H)a+\widetilde m_H(a-\widetilde a),\\
+ E_l&=(m_l-\widetilde m_l)d_l+
+     \widetilde m_l(V_{l+1}-\widetilde V_{l+1})^\top k_{l+1}
+                     \qquad(l<H).
+\end{align*}
+Then $k_l-\widetilde k_l$ equals $E_l$ plus
+$\widetilde m_l\widetilde V_{l+1}^\top(k_{l+1}-\widetilde k_{l+1})$
+below the top, with only $E_H$ at the top. The reverse RMS
+is polynomially bounded uniformly in inputs. Cauchy--Schwarz
+over rows and examples and the state distance thus give
+\[
+         D\E_n |r_t(x)|\sum_{l,i}|E_{l,i}(x)|
+                      \le m d^{K_0}e_t .
+\]
+Here and below one fixed $K_0$ suffices by fixed depth and the
+polynomial bounds on the true state and its unit neighborhood.
+This argument needs a mean absolute bound on the product of a
+mask discrepancy and a reverse field. Its second norm could be
+much larger.
+
+In the difference of gradient steps, the terms using
+$k_l-\widetilde k_l$ with the true residual and comparison
+features sum to exactly
+\[
+          D\E_n r_t(x)\sum_{l,i} E_{l,i}(x)
+                       \nabla_\theta\widetilde z_{l,i}^t(x).
+\]
+Indeed a unit preactivation source uses the direct incoming
+gradient at its row, propagating further by comparison masks and
+transposes. The remaining terms, including the readout, have
+raw Euclidean norm divided by $\sqrt m$ at most $d^{K_0}e_t$
+by the forward bounds, reverse RMS and the rank-one norm formula.
+Each atom has raw Euclidean norm at most $d^{K_0}$ by propagating
+a unit coordinate through the operator bounds, with input cost
+at most $\sqrt d$. The displayed sum belongs to $m d^{K_0} e_t$
+times the convex hull of the atoms. Averaging $N_*$ independent
+draws from that convex combination gives some realization with
+Euclidean error at most $d^{K_0}/\sqrt{N_*}$ before scaling by
+the variance bound. After scaling and dividing by $\sqrt m$,
+the cost is at most $d^{2K_0+5}e_t$. Use this multiset for the
+correction. Together with the old state discrepancy and the
+other terms this is at most $e_{t+1}$ in state distance.
+The activation bound was uniform over all such corrections.
+Induction gives the desired comparison.
+
+Thus for all layers the actual features from step two through
+$T$ differ from $s_l C(x)$ by small joint RMS for both input
+measures. The power savings are fixed as $\xi$ decreases.
+Taking $\xi$ sufficiently small, the readout argument in
+the main text gives \eqref{eq:preserve} and \eqref{eq:fit}.
+This proves case 4 of Theorem~\ref{thm:vote}.

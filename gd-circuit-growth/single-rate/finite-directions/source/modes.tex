@@ -1,0 +1,235 @@
+\section{Why only finitely many Gaussian coordinates are needed}
+\label{sec:modes}
+
+We derive the finite system from the scalar law for wide Gaussian
+networks. The calculations will have power accuracy, meaning
+$O(d^{-\beta})$ for some fixed $\beta>0$. Constants may depend
+on the rule, depth and fixed variance factors.
+
+\subsection{Matrix responses}
+
+We use the quantitative Gaussian vector theorem of~\cite{recursion}.
+In a fixed-depth computation with Gaussian columns, independent
+standard Gaussian matrices divided by $\sqrt m$, linear combinations
+with polynomial sums of absolute coefficients, products, smooth
+activations with polynomially bounded first four derivatives, and
+broadcasts of row means, each empirical mean agrees with a scalar
+expectation to any fixed inverse polynomial precision at sufficiently
+high polynomial widths. The bound is in $L^2$ and is independent
+of the number of parallel nodes. Tanh and its derivative satisfy
+the regularity conditions. This lets us compute population averages
+on the entire cube and also apply tanh at polynomially large scales.
+
+In that scalar law, each matrix call is replaced by a centered
+Gaussian variable plus a response. The Gaussian parts of calls to
+the same matrix in the same direction have the Gram of their
+queries as covariance. Different matrices and directions use
+independent Gaussian blocks, independent of initial scalar inputs.
+Row means are replaced by expectations. If $X_b$ are earlier
+queries to that matrix in the opposite direction with Gaussian
+parts $Z_b$, the response to a query $Y$ is
+\[
+              \sum_b(\E\partial_{Z_b}Y) X_b
+                          = [Z\to X]Y .                  \tag{*}
+\]
+The first formula uses formal partial derivatives with scalar
+expectations held fixed. The equality to the projection follows
+by Gaussian integration by parts against every $Z_b$, even with
+a singular Gram. All matrix calls here are for the standard
+Gaussian matrix divided by $\sqrt m$, with $\lambda_l$ applied
+externally. This accounts for the factors in
+\eqref{eq:firstforward} and \eqref{eq:firstreverse}.
+
+Compute all initial forward actions and then the initial reverse
+actions. There is no forward response initially and no reverse
+response either. Starting at the top, the initial incoming
+reverse field is centered and independent of all forward blocks.
+The expected partial derivatives of a reverse query in a
+forward Gaussian variable vanish by that centering, so the
+induction continues. Denote the scalar initial fields by
+$h_l^0(x),z_l^0(x),q_l^0(x),g_l^0(x)$ with
+$g_H^0=a$, $q_l^0=\phi'(z_l^0)g_l^0$, and $g_{l-1}^0$ the
+response to the transpose action on $q_l^0$ including its factor
+$\lambda_l$. The forward and reverse Gaussian fields have
+covariances smooth in $x^\top y/d$ with bounded fixed derivatives.
+Indeed the forward recursion starts with covariance $1+x^\top y/d$
+in the first preactivation and repeatedly takes pair expectations
+of tanh, scales by $\lambda_l^2$ and adds one. Reverse covariances
+multiply by the derivative-mask pair expectation and the
+corresponding squared factor. Bounded derivatives follow by
+Gaussian interpolation.
+
+\subsection{Old Walsh coordinates}
+
+For any initial scalar field $B(x)$ define its scaled coefficients
+\[
+            B_A^{(d)}=d^{|A|/2}\E_X\chi_A(X)B(X),
+                      \qquad A\subseteq[r].
+\]
+Use this definition for $h_l^0$, $\phi'(z_l^0)$ and $q_l^0$ to
+form $H_{l,A}^{(d)},D_{l,A}^{(d)},Q_{l,A}^{(d)}$, respectively.
+For the forward Gaussian in layer $l\ge2$ without its bias and
+factor $\lambda_l$ use $Z_{l,A}^{(d)}$, and for the corresponding
+reverse Gaussian use $Y_{l-1,A}^{(d)}$. In each block these
+Gaussian entries are independent, by invariance under sign changes
+of the input. Their variances are the corresponding squared query
+norms. The first-layer Gaussian has relevant entries $w_i$
+and no other nonzero relevant coefficients, before the bias.
+
+\begin{lemma}\label{lem:modes}
+These finite lists of scaled coefficients can be coupled with
+the initialization calculation of Section~\ref{sec:finite} to
+power accuracy in $L^2$, including the Gaussian blocks.
+\end{lemma}
+
+\begin{proof}
+Keep all the relevant Gaussian coordinates, biases and readout.
+The conditional expectation of each scaled coefficient on this
+finite information approximates it to power accuracy.
+To verify the claim, for a covariance function $K$ in the
+overlap define
+\[
+       \bar K(t)=\E_\epsilon K\left(t+
+                  d^{-1}\sum_{i=r+1}^{d}\epsilon_i\right),
+\]
+where the $\epsilon_i$ are independent uniform signs and we only
+need $|t|\le r/d$. The covariance of the projected Gaussian
+field is $\bar K(\sum_{i\le r}x_i y_i/d)$. Indeed the orthogonal
+projection onto the kept variables in a Gaussian block is its
+Walsh sum over subsets of $[r]$, or equivalently its average
+over irrelevant bits. The remaining conditional variance at a
+single input is $K(1)-\bar K(r/d)$. Distinct blocks are independent.
+
+For example let $K$ be the covariance of an initial preactivation
+including bias, and $J(c)$ the pair expectation of tanh at
+correlation parameter given by covariance $c$, with both
+variances $K(1)$. The second moment of the scaled coefficient
+of the tanh field is
+\[
+   d^{|A|}\E_{\epsilon_{1:r}}\chi_A(\epsilon)
+          \overline{J\circ K}\left(d^{-1}\sum_{i\le r}\epsilon_i\right).
+\]
+For the conditional expectation of this coefficient the same
+formula holds with $J\circ\bar K$, by using independent copies
+of the omitted Gaussian components. The functions
+$\overline{J\circ K}$ and $J\circ\bar K$ differ by $O(d^{-1/2})$
+in every fixed derivative order on the indicated interval,
+since both are that close to $J\circ K$ by the mean value theorem.
+Taking $|A|$ half differences cancels the prefactor $d^{|A|}$.
+The difference of second moments is therefore $O(d^{-1/2})$,
+which proves the conditional approximation in $L^2$.
+For masks use $\phi'$ in place of tanh. For a reverse query use
+the product of the mask kernel and the incoming Gaussian
+covariance, since the two blocks are independent. The same
+derivative estimate applies to this product.
+
+To identify the conditional expectations, at fixed relevant signs
+$x$ the projected preactivation is
+\[
+    b_l+\lambda_l \sum_{A\subseteq[r]}
+                      d^{-|A|/2}Z_{l,A}^{(d)}\chi_A(x)
+\]
+for $l\ge2$, and $b_1+d^{-1/2}\sum_{i\le r}w_i x_i$ at the
+bottom. Thus the conditional activation is tanh smoothed by the
+remaining Gaussian variance, which is independent of the relevant
+signs. For masks use the corresponding smoothed derivative.
+The conditional reverse query is the smoothed mask times the
+projected incoming reverse Gaussian.
+
+Taylor expand each smoothed function around the displayed constant
+term to order $r$. After taking the coefficient at $A$ and
+multiplying by $d^{|A|/2}$, a product of monomials contributes at
+order one only if its nonempty index sets partition $A$.
+A surviving product must cover every index in $A$ an odd number
+of times, and any other surviving product has strictly greater
+total degree. The remainder is $O(d^{-1/2})$ in $L^2$ after
+scaling since all derivatives are bounded and the finitely many
+scaled Gaussian coordinates have bounded fixed moments.
+The latter also follows directly by taking half differences
+of their covariance functions. This calculation is exactly
+multiplication under the rule $t_i^2=0$.
+
+Induct up the forward layers and down the reverse layers. At each
+step couple Gaussian coordinates to the limiting ones by the same
+standard normals. Their variances converge with power accuracy
+by the preceding query estimates. The remaining forward variance
+tends to $v_l$ with the same type of accuracy since the nonconstant
+terms in the projected variance have total size $O(1/d)$.
+Smoothed derivatives depend Lipschitz continuously on the
+variance by the Gaussian heat equation. Substitution in the finite
+Taylor polynomials therefore preserves power accuracy. This proves
+the claim.
+\end{proof}
+
+\subsection{The new forward and reverse queries}
+
+In the scalar calculation after the old calls, introduce a
+smoothed lower feature
+\begin{equation}\label{eq:smooth}
+         s_d(u)=\phi\left(d\sum_{|A|=j}u_A Q_{1,A}^{(d)}\right).
+\end{equation}
+Compute all new forward and reverse fields on these features
+using the initial upper parameters. The shifts in the matrix
+calls now matter.
+
+\begin{lemma}\label{lem:limit}
+The resulting scalar forward features and reverse queries converge
+in $L^2$ to $\Phi_l(u),q_l^*(u)$ in the finite construction with
+power accuracy, under a coupling.
+\end{lemma}
+
+\begin{proof}
+For the lower feature use Lemma~\ref{lem:modes}. The limiting
+sign argument, conditional on the bottom weights and bias,
+is Gaussian with standard deviation bounded below by a constant
+times $D_{1,\emptyset}$. This variable has all inverse moments
+by Jensen and $\phi'(z)\ge e^{-2|z|}$. The Gaussian small-interval
+bound, Markov on the coefficient errors and saturation prove
+the claim for \eqref{eq:smooth}.
+
+For the new calls at finite $d$, we first explain why the
+projection in $(*)$ and the new Gaussian covariances use only
+the relevant old coordinates. The joint scalar law is invariant
+under any simultaneous flip of irrelevant input bits in all old
+arguments. The new bottom features use only relevant-index Walsh
+averages. Thus the inner product of a new feature with any old
+Walsh coefficient containing an irrelevant bit is zero.
+This includes the Gaussian parts of old calls. The assertion
+propagates from one call to the next. Indeed old coordinates
+of distinct Walsh indices within each block are orthogonal.
+The new Gaussian part has zero covariance with all the omitted
+old coordinates by the query inner products. The projection
+onto earlier opposite Gaussian calls is also orthogonal to the
+omitted coordinates, including when new opposite calls are already
+present. Its image under $(*)$ is a combination of only the
+retained old and new queries. This proves invariance for the
+new call as well. Equivalently apply the input permutation
+to the full old list in $(*)$, which preserves its Gram matrices
+and the new computation. Nonzero rescaling of each retained Walsh
+coordinate on both sides of the projection does not change the
+map. Thus the formulas are exactly the ones in
+\eqref{eq:firstforward}--\eqref{eq:firstreverse} with the
+finite-$d$ old fields, starting at \eqref{eq:smooth}.
+
+Every projection used there has an invertible limiting Gram.
+For old blocks use the first part of Lemma~\ref{lem:fresh},
+and for augmented forward lists use its conditional covariance
+bound at $l\ge3$. No reverse action on the new queries at $l=2$
+is needed, so no inverse uses both orientations of its dependent
+pair. The new bottom features in \eqref{eq:smooth} are exactly
+opposite on opposite rays. Generate their new forward Gaussians
+using just the representatives and negation. All subsequent
+Gaussian extensions can be made by regression on the old variables
+and independent standard normals with the positive square root
+of the conditional covariance. The finite Gram matrices, regression
+coefficients and projection coefficients inherit power accuracy
+inductively by Cauchy--Schwarz and continuity with locally bounded
+derivatives of inverse and positive definite square root.
+The old variables have uniformly bounded moments at every fixed
+order. For example a scaled Walsh coefficient is bounded in
+such moments by the mixed half-difference estimate for the initial
+fields, using Gaussian moments at each call and the product rule,
+as in~\cite{deep}. Hence products with bounded smooth masks
+preserve power accuracy by H\"older and interpolation. This
+completes the induction.
+\end{proof}

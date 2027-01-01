@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A scalar response integral for deep networks at every width and sample size},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nr}[1]{\lVert #1\rVert}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cH}{C_H}
+\newcommand{\sH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\vol}{\mathcal V}
+\newcommand{\aux}{\mathsf{aux}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A scalar response integral for deep networks\\at every width and sample size}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider polynomially many gradient steps at one learning rate on
+squared loss, training all layers of a dense Gaussian tanh network on
+one reused sample. We characterize which Boolean targets attain small
+test error with high probability above independent polynomial
+thresholds on width and sample size. The test is a high-dimensional
+integral. Its dimension is independent of width and polynomial in
+input dimension, sample size, depth and step count. The integrand
+uses one scalar response per field of the network.
+
+A table supplies candidate predictions and pairwise inner products.
+A characteristic function imposes consistency across neurons. The
+cost of reusing a Gaussian matrix in both directions throughout
+training is a likelihood ratio determined by the same table. We
+prove finite bounds with accuracy slack. They require neither a
+time stability assumption nor a lower spectral bound, and cover
+rank-deficient batches. The reduction does not make evaluation
+computationally efficient.
+\end{abstract}
+
+\section{The learning question}
+
+Suppose a fully connected network learns a Boolean target with
+test root mean squared error at most $\ve$, except with probability
+$\delta$ over both initialization and training data. Can we tell
+this from the target without keeping an array for each pair of
+neurons? We give an exact criterion for this guarantee at all
+sufficiently large widths and sample sizes. The criterion uses a
+single Gaussian row and a list of real numbers of length independent
+of width. The width parameter still enters the integrand.
+
+The main obstacle is that a matrix used to compute an activation
+also sends derivatives back through the network. It may do both jobs
+many times on the same data. Simulating every response by independent
+Gaussian noise would miss these correlations. We compute their
+contribution to a density on all responses, conditional only on a
+table of inner products. Small perturbations in the proof regularize
+singular Gaussian laws. Their size can be specified for the finite
+network.
+
+\subsection{The model}
+
+Let $X$ have any fixed law on $\X=\{-1,1\}^d$ and $Y=f_d(X)$ be
+a Boolean sign. The learner uses $H\ge2$ hidden layers, each of
+width $m$, with $\phi=\tanh$ and
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_lh_{l-1}(x)+b_l,\qquad V_l=U_l/\sqrt m\quad(l\ge2),\\
+ F(x)&=a^\top h_H(x)/m.
+\end{align*}
+Initialize every entry independently as a standard Gaussian, except
+$W$ whose entries have law $\N(0,1/d)$. On one IID
+sample of size $n$ perform $T$ simultaneous full-batch gradient
+steps on the empirical mean of $(F-Y)^2/2$. The common learning
+rate in $W,U_l,b_l,a$ is $m\eta$ with $0<\eta\le1$.
+Let $E_m$ and $R_m$ be the final training and test root mean squared
+errors, respectively. Combine repeated inputs into $k$ distinct
+points $x_i$ with labels $y_i$ and weights $\omega_i$ summing to one.
+Write $\E_n$ for this weighted average. Fixed-batch estimates below
+also allow any $|y_i|\le1$.
+
+\begin{theorem}[Finite test]\label{thm:bound}
+At any $m$ and for any fixed batch, schedule, $e\ge0$, $0<s\le1$,
+the nonnegative integral $\vol_{m,e,s}$ of
+Section~\ref{sec:integral} satisfies
+\[
+  \frac{\Pr(E_m>e+s)-e^{-m}}2
+       \le \vol_{m,e,s}
+       \le 2\big(\Pr(E_m>e-s)+e^{-m}\big).
+\]
+It is absolutely convergent and uses
+$O(d+H+Hk^2(T+1)^2)$ scalar variables of integration,
+including those for a single-row characteristic function.
+\end{theorem}
+
+\begin{theorem}[Independent polynomial thresholds]\label{thm:learning}
+Put $q=(d+1)/\ve$, $0<\ve\le1/4$, $0<\delta\le1/2$, and fix $H$.
+The following conditions are equivalent. In each, there exist a
+constant $c\ge1$ and schedules $\eta,T\le q^c$ as above depending
+only on $d,\ve$. The condition must hold for every
+$m,n\ge(q\log(2/\delta))^c$.
+\begin{enumerate}
+\item $\Pr(R_m>\ve)\le\delta$ over both sources of randomness.
+\item $\E_{\rm sample}\vol_{m,\ve,\ve/4}\le\delta$.
+\end{enumerate}
+The constants and schedules may change between the conditions.
+\end{theorem}
+
+Equation~\eqref{eq:integral} below uses a scalar characteristic
+function raised to the $m$th power. Its evaluation is a separate
+low-dimensional integral, just as a scalar moment generating function
+can be used for the sum of many independent variables.
+This distinction gives the dimension count in Theorem~\ref{thm:bound}.
+The integrand may oscillate rapidly and involve very large numbers.
+
+\paragraph{Context.}
+A one-hidden-layer version uses independence of neurons driven
+by prescribed residuals~\cite{err}. A different characterization
+for deep networks~\cite{probes} removes the width parameter by
+computing a large-deviation rate. It requires exponential confidence
+in width on typical training samples, allowing a width threshold
+proportional to $k^2$ times a polynomial. Here the confidence
+convention is joint and no width-to-sample ratio is required. Our
+proof applies a Gaussian density calculation directly to both
+directions of each matrix. The test-error transfer uses a uniform
+circuit compression theorem~\cite{comp}.
+
+\input{table}
+\input{density}
+\input{proof}
+\input{signs}
+\small
+\begin{thebibliography}{9}
+\bibitem{err}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which Boolean targets can gradient descent learn? A test using
+one driven neuron}. AI-works, 2026.
+\bibitem{probes}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{An exact test for learning with deep Gaussian networks at one
+learning rate}. AI-works, 2026.
+\bibitem{comp}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Compressing trained Gaussian networks to constant-depth majority
+circuits}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

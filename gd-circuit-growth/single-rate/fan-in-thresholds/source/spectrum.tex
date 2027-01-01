@@ -1,0 +1,151 @@
+\section{The spectrum on independent signs}\label{sec:spectrum}
+
+Write $a_d(j)=j\log(ed/j)$ for $j\ge1$, $a_d(0)=0$.
+Constants in estimates may change at each occurrence.
+\begin{lemma}\label{lem:spectrum}
+Both kernels in~\eqref{eq:kernel} have nonnegative power
+series in $u$, absolutely convergent on $[-1,1]$. For fixed $j$,
+\[
+       \mu_j\asymp\lambda_j\asymp d^{-r(j)},\qquad
+       \sup_{j\ge l}\lambda_j=O_l(d^{-r(l)})
+                    \quad\text{for fixed $l$}.
+\]
+For every $j$ we have $\mu_j\le\lambda_j\le C e^{-c a_d(j)}$.
+For the three named activations there is also
+$\mu_j\ge e^{-C(1+a_d(r(j)))}$, using $a_d(d+1)=(d+1)\log(ed/(d+1))$
+if needed. With unit biases the fixed-$j$ asymptotics are
+\[
+      d^j\lambda_j\to j![u^j]K(u),\qquad
+                 w_j\to [u^j]Q(u).
+\]
+\end{lemma}
+
+\begin{proof}
+For centered jointly Gaussian inputs of variance $v>0$ and
+correlation $z$ the activation covariance is
+\[
+   G_v(z)=\sum_{p\ge0} A_p(v) z^p,\qquad
+      A_p(v)=\left(\E\phi(\sqrt v Z)\,H_p(Z)\right)^2 ,
+\]
+where $Z$ is standard normal and $H_p$ is the normalized
+probabilists' Hermite polynomial. This follows by expanding in
+the orthonormal Gaussian basis, since the cross moments are
+$\ind_{p=q}z^p$ by the Hermite generating function. The formula
+applies also to the bounded derivative. The series sums at one
+are the corresponding second moments. Variances of the successive
+preactivations stay in a fixed compact subset of $(0,\infty)$
+by continuity, nonzero activation and fixed depth.
+
+With unit biases each correlation is a series with positive
+constant and linear coefficients, by induction starting with
+$(1+u)/2$. Indeed the activation has unbounded Hermite support
+at every variance. Finite support would make a continuous
+Lipschitz activation an affine polynomial. On composition the
+positive constant and linear coefficients thus give every
+coefficient of $q_l$ strictly positive. All coefficients of $p_l$
+are nonnegative.
+
+With fan-in biases use $D=d+1$ and
+$z=(1+du)/D$. The first preactivation variance is $D/d$ and
+its correlation is $z$. All further correlations are the
+preceding activation covariance divided by its value at one.
+For $\tanh$ the activation covariances are odd in $z$ and
+the derivative covariances even. Every odd coefficient of $Q$
+is positive. For ReLU and GELU every coefficient of $Q$ is
+positive once $L\ge2$. These assertions, including uniform
+lower bounds, follow from the following elementary calculations.
+
+For each of the three activations $A_1(v)$ is bounded below
+away from zero on the compact variance range, by monotonicity
+for $\tanh$ and by the odd part $x/2$ for ReLU and GELU.
+For $\tanh$ and odd $p$, or ReLU and GELU and even $p\ge2$,
+\begin{equation}\label{eq:hermite}
+               A_p(v)\ge e^{-Cp}.
+\end{equation}
+In fact Gaussian integration by parts gives
+$A_p(v)=v^p|\E\phi^{(p)}(\sqrt v Z)|^2/p!$,
+with distributional derivatives allowed. For $\tanh$ use the
+Fourier transform of $\phi'$, and for ReLU and GELU use that
+of $\phi''$. In order these transforms are
+\[
+             \frac{\pi t}{\sinh(\pi t/2)},\qquad
+                  1,\qquad (1+t^2)e^{-t^2/2}.
+\]
+For the first identity substitute $s=e^{2x}$ in the transform
+of $\operatorname{sech}^2 x$ and apply the beta integral and
+gamma reflection formula. The last follows from
+$\phi''(x)=(2-x^2)\Phi'(x)$.
+With derivative order $b=1$ or $2$ in this list the desired
+Gaussian average is, up to a sign and $1/(2\pi)$, the integral
+of the given transform times $|t|^{p-b}e^{-vt^2/2}$.
+Restricting to $[\sqrt p,2\sqrt p]$ proves~\eqref{eq:hermite}.
+
+Thus for unit biases the first activation supplies every
+coefficient of order $j$ at least $e^{-C(1+j)}$ by using $p=j$
+or $j+1$ in $G_v((1+u)/2)$, with a positive constant term as well.
+Later layers preserve this bound using the linear term. For
+fan-in biases we get the same bound in $z$ at all odd orders
+for $\tanh$. For ReLU and GELU the first activation has
+a positive constant term and supplies the linear and every
+even order. Its square in the second covariance also supplies
+every higher odd order, by multiplying the linear term by an
+even power. These bounds hold uniformly as $D/d\to1$.
+They apply to $K$ too, by positivity.
+
+It remains to pass from powers to Walsh characters.
+For a cube of dimension $D$, the eigenvalue of
+$(x^\top x'/D)^p$ on a character with support $S$ is the
+probability that $p$ independent uniform draws from $[D]$
+visit precisely the coordinates in $S$ an odd number of times.
+This follows by expanding the power. For $j=|S|$ the probability
+is at most $\binom Dj^{-1}$. It is nonincreasing in $j$ within
+each parity. Indeed, for $i,l\notin S$ compare $S$ with
+$S\cup\{i,l\}$, conditioning on the draws outside $\{i,l\}$
+and the number inside it. For a positive number inside, the
+two outcomes have the same probability. With none inside only
+the smaller support is possible. Thus for $j>D/2$ we may
+apply the binomial bound near $D/2$. This proves the uniform
+upper bounds, with the appropriate parity, since the coefficients
+sum to a constant. Keeping the monomial $p=j$ supplies the
+factor $j!/D^j$ for the lower bound.
+
+With unit biases take $D=d$. With fan-in biases restrict a
+$(d+1)$-bit kernel to last bit one, so that a degree $j$
+eigenvalue is the sum of the $(d+1)$-bit eigenvalues of degrees
+$j$ and $j+1$. In the odd case only the odd member contributes.
+This gives the claimed orders. Finally, with unit biases a
+fixed support $S$ receives $j!/d^j$ times the coefficient of
+order $j$, plus terms $o(d^{-j})$. To see this, for any fixed
+$p>j$ of the right parity there are at most $O_p(d^{(p-j)/2})$
+admissible sequences. The remaining series beyond a fixed
+cutoff is bounded using $\binom dj^{-1}$ times its coefficient
+sum, arbitrarily small on increasing the cutoff.
+\end{proof}
+
+One consequence at polynomial sample sizes will recur.
+For a sample of $N$ points, $G$ denotes the \emph{unnormalized}
+Gram matrix $G_{il}=K(X_i^\top X_l/d)$.
+For fixed $k\ge0$ put $\Pk=\sum_{j\le k}P_j$, $\Ph=I-\Pk$,
+and split $K=\Kl+\Kg$ according to these projections.
+We allow $k=-1$ with $\Pk=0$.
+\begin{lemma}[A lower bound on sample eigenvalues]\label{lem:gram}
+For any fixed $M,k$ there is $c>0$ such that if $N\le d^M$
+the Gram matrix of $\Kg$ is at least $cI_N$ in positive
+semidefinite order, except with probability bounded by
+$C d^{2M}e^{-c d^{1/3}}$.
+\end{lemma}
+\begin{proof}
+With the stated probability bound, all pairwise inner products
+off the diagonal have $|u|\le d^{-1/3}$ by Hoeffding's inequality.
+Retain one fixed monomial $u^p$ of positive coefficient bounded
+away from zero, with $p>4(M+k+2)$. With fan-in biases one can use
+the $u^p$ term in $((1+du)/(d+1))^p$, choosing odd $p$ for
+$\tanh$. The monomial's Gram matrix is $I_N+o(1)$ in operator
+norm by the row sums. The omitted degrees through $k$ of this
+monomial have diagonal sum at one at most
+$\sum_{j\le k}\binom dj O_p(d^{-(p+j)/2})$
+by the count in Lemma~\ref{lem:spectrum}. Their Gram matrix
+therefore has trace $o(1)$. All contributions from the other
+monomials after the same degree truncation are positive
+semidefinite.
+\end{proof}

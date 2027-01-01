@@ -1,0 +1,190 @@
+\section{The map above the first layer}
+\label{sec:geometry}
+
+Regard the first hidden state $h\in[-1,1]^m$ as an
+argument in its own right. Denote all upper hidden
+parameters $U_l,b_l$, $2\le l\le H$, by $\Theta$.
+Let $Z_\Theta(h)\in\R^M$ be the resulting final
+preactivation, $J_\Theta(h)$ its Jacobian in $\Theta$,
+and $Z^0,J^0$ these functions at initialization.
+In particular the final output at a supplied state is
+$\ip{\alpha}{\phi(Z_\Theta(h))}_M$ with
+$\alpha=\gamma a$. For the upper parameters the norm
+$\|\cdot\|$ combines all entries in one Euclidean norm.
+
+Define the following preactivation kernel on the supplied
+states:
+\begin{align}
+ T_2 &=1+q_1,\qquad
+ T_l=1+q_{l-1}+d_{l-1}T_{l-1}\quad(3\le l\le H),\nonumber\\
+ \T&=T_H,\qquad
+ \T^{[l]}=q_{l-1}\prod_{i=l}^{H-1}d_i
+                                  \quad(2\le l\le H). \label{eq:Tk}
+\end{align}
+The last expression isolates the contribution of $U_l$,
+excluding the bias. All these kernels are bounded and
+positive semidefinite, by Gaussian covariance and the
+Schur product rule. They are Lipschitz in both arguments
+with respect to $\|\cdot\|_m$, by bounded covariance
+derivatives.
+
+\begin{lemma}\label{lem:geom}
+The statements below hold simultaneously for all
+$h,h'\in[-1,1]^m$, with high probability.
+\begin{enumerate}
+\item At initialization the normalized inner product of the
+two hidden states of layer $l$ differs from $q_l(h,h')$
+by at most $C M^{-1/8}$ for $l\ge2$. The corresponding
+inner product of the two vectors of derivative masks
+differs from $d_l(h,h')$ by the same bound. For the final
+masks the conclusion also holds with weights $(a_j^0)^2$
+in the average. Furthermore
+\begin{align}
+ \|Z^0(h)-Z^0(h')\|_M&\le C\|h-h'\|_m+C M^{-1/16},
+                                                      \label{eq:zlip}\\
+ |\ip{\alpha^0}{\phi(Z^0(h))}_M|&\le C\gamma M^{-1/8}.\nonumber
+\end{align}
+\item In operator norm,
+\begin{equation}\label{eq:ntk}
+  J^0(h)J^0(h')^\top=\T(h,h')I_M+O(M^{-5}).
+\end{equation}
+Restricting both Jacobians to columns for $U_l$
+gives the formula with $\T^{[l]}$.
+\item Uniformly for $\|\Theta-\Theta^0\|\le M$,
+\[
+              \|J_\Theta(h)-J^0(h)\|_{\op}\le M^{-5}.
+\]
+In particular all these Jacobians have bounded operator norm.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All estimates with polynomial losses in the fixed depth
+allow taking $P$ large. Work first on a grid of states
+of mesh $N^{-B}$ in maximum norm, with a sufficiently
+large fixed $B$ depending on depth, and use $M$ in
+place of $N$ in this mesh if $H=2$. Its logarithmic size
+is $O_H(m P\log M)$.
+The initial weight matrices have operator norm
+$O(\sqrt{m_l}+\sqrt{m_{l-1}})$ and all bias and readout
+vectors have bounded RMS with high probability, by Gaussian
+tails. On this event the Lipschitz constants in the state
+of each vector, derivative and product at initialization
+used below are polynomial in $N$ (or $M$ for $H=2$).
+Indeed each differentiation of the finite forward or
+reverse recursion acts by matrix multiplication, addition
+or multiplication by bounded activation derivatives,
+with at most polynomial dimension factors. This also
+applies to the kernel expressions, so a choice of $B$
+large enough extends the grid estimates to the full cube.
+
+Conditional on the previous layers, the preactivation
+pairs at a fixed pair of states are IID Gaussians with
+covariances determined by preceding normalized overlaps.
+For each layer below the final one, Hoeffding and the
+bounded covariance derivatives give errors $O(N^{-1/4})$
+for the forward overlaps and derivative masks, simultaneously
+on the grid. For the final layer take errors $O(M^{-1/8})$.
+The squared preactivation differences concentrate around
+their conditional means at the same rate by the
+subexponential Bernstein inequality, since the conditional
+variances are bounded. The conditional mean is the squared
+normalized distance between the two preceding states.
+Propagation by the 1-Lipschitz activation gives
+\eqref{eq:zlip}. The weighted mask estimate uses the same
+concentration with the independent Gaussian squares.
+Finally the initial output uses Gaussian tails conditional
+on the hidden arrays. All union bounds hold since
+$m\le M^{1/P}$.
+
+For the second assertion, at a pair of states let $A_l$
+be the product of the layer-$l$ preactivation Jacobian
+with the transpose of its counterpart, using the upper
+parameters through that layer. Thus $A_2=(1+q_1)I$.
+Writing $D_l,D_l'$ for the diagonal derivative masks
+at the two states, for $l\ge3$ the exact recursion is
+\[
+ A_l=(1+\widehat q_{l-1})I+
+          \frac1N U_l^0 D_{l-1} A_{l-1}D_{l-1}'(U_l^0)^\top,
+\]
+with $\widehat q$ the actual normalized overlap. The matrices
+$A_l$ have bounded operator norm by induction. Conditionally,
+each entry of the second term concentrates around zero
+off the diagonal or around
+$\tr(D_{l-1} A_{l-1}D_{l-1}')/N$ on the diagonal, with
+error $O(N^{-1/4})$ uniformly on the grid and over all
+rows. Indeed the Gaussian quadratic-form bound gives
+failure probability $2\exp(-c\sqrt N)$ or less per entry
+using operator norm $O(1)$ and Frobenius norm $O(\sqrt N)$,
+with two independent rows stacked for off-diagonal entries.
+The trace uses only diagonal entries of $A_{l-1}$.
+The mask estimates and induction thus give entrywise error
+$O(N^{-1/4})$ from $T_l I$ at the final layer too. Conversion
+to operator norm there costs at most $M$.
+The same argument starting with $\widehat q_{l-1} I$
+at layer $l$ and omitting later identity terms gives the
+assertion for $U_l$. For $H=2$ these identities are exact.
+
+For the last assertion assume $H>2$. For a fixed coordinate
+of $Z^0(h)$, every component of its reverse vectors in
+layers $2,\ldots,H-1$ has magnitude at most
+$C N^{-1/2+1/16}$ uniformly on the grid, with high
+probability. In fact, conditional on the lower matrices,
+these vectors are bounded-operator linear transformations
+of one independent row of $U_H^0/\sqrt N$. Their component
+variances are $O(1/N)$, and the Gaussian union bound
+applies also to all $M$ choices of the top coordinate.
+Use the grid extension once more.
+
+At parameter distance at most $M$ all preactivations
+and activations change by at most $CM$ in Euclidean norm,
+uniformly in the supplied state, by forward induction.
+Each $U_l/\sqrt N$ for $l\ge3$ still has bounded operator
+norm and has changed in operator norm by at most
+$M/\sqrt N$. In reversing one top coordinate, the change
+of a mask applied to the initial reverse vector is
+$O(M N^{-1/2+1/16})$ in Euclidean norm, by the component
+bound and Lipschitz continuity of the mask. Propagating
+these errors with bounded matrix operators gives the same
+order for the change in each reverse vector in layers
+$2,\ldots,H-1$. Finally the gradient in an array $U_l$
+is an outer product of the masked reverse vector with
+the preceding state divided by $\sqrt{m_{l-1}}$.
+The supplied state at $l=2$ is unchanged, and the other
+normalized preceding states change by at most $CM/\sqrt N$.
+Bias gradients are just the masked reverse vectors.
+Thus each row of $J_\Theta-J^0$ has norm
+$O(M N^{-1/2+1/16})$. Multiplying by $\sqrt M$ proves
+the assertion. For $H=2$ the preactivation is linear
+in $\Theta$.
+\end{proof}
+
+Write $h^t$ for the first hidden state at time $t$,
+$Z_t(X)=Z_{\Theta^t}(h^t(X))$, $r_t=Y-F_t$, and use
+$\En$ for the sample average. The exact upper updates are
+\begin{align}
+ \Delta\alpha&=\beta\En r_t\phi(Z_t),\nonumber\\
+ \Delta\Theta&=\frac{\beta}{\gamma^2}
+   \En r_t J_{\Theta^t}(h^t)^\top
+                 [\alpha^t\odot\phi'(Z_t)].            \label{eq:uppergd}
+\end{align}
+Here $\odot$ is entrywise product. Through step $d$ we have
+\begin{equation}\label{eq:crude}
+    \|\alpha^t\|_M+\sup_X|r_t(X)|\le C(1+d),\qquad
+    \|\Theta^t-\Theta^0\|\le C\sqrt M(1+d)^3 .
+\end{equation}
+Indeed the linear part of each readout step is a contraction
+for $\beta\le1$, by the bounded activations. Sum the second
+update using Lemma~\ref{lem:geom}, which applies by induction
+since the displayed distance is smaller than $M$.
+Integrating the Jacobian along the updates, for every
+supplied state $h$ this yields
+\begin{equation}\label{eq:last}
+ Z_{\Theta^t}(h)=Z^0(h)+\frac{\beta}{\gamma^2}
+ \sum_{s<t}\En r_s\,\T(h^s,h)
+                 [\alpha^s\odot\phi'(Z_s)]+e_t(h),
+ \qquad \sup_h\|e_t(h)\|_M\le M^{-4}.
+\end{equation}
+Here each product of two Jacobians differs from
+$\T I$ by $O(M^{-5})$ in operator norm and the remaining
+factors cost at most $C(1+d)^3$ altogether.

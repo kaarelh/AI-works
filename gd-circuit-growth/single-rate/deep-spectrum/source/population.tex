@@ -1,0 +1,247 @@
+\section{Concentration within each group}\label{sec:population}
+
+The reference $q^\circ$ still depends on the irrelevant bits.
+Two properties will allow the upper layer to use it.
+Bounded Lipschitz functions of $q^\circ$ concentrate within
+cells, and the tanh features averaged in each cell have
+a uniformly positive definite Gram matrix.
+These statements hold together even though the upper weights
+and the reference can be strongly dependent.
+
+\begin{lemma}\label{lem:concentrate}
+With high probability, simultaneously for all real
+$1$-Lipschitz functions $B$ in Euclidean norm,
+\[
+            \Var_\omega B(q^\circ(x,\omega))
+                         \le O(d^{-c_2})
+                  \qquad(x\in\Cube^k).
+\]
+Also $\bar h(x)=\E_\omega h^\circ(x,\omega)$ are identical
+within a cell and satisfy
+$\|\bar h(x)-\bar h(x')\|_m\ge c>0$ across distinct cells.
+\end{lemma}
+
+\begin{proof}
+The separation follows by Hoeffding from
+Lemma~\ref{lem:separate}, since the ideal rows are IID.
+They also give, simultaneously for all input pairs in the
+same cell,
+\begin{equation}\label{eq:holder}
+ \|q^\circ(x,\omega)-q^\circ(x',\omega')\|^2
+             \le C(\operatorname{dist}(\omega,\omega')/d)^{1/3}
+                           +d^{-1}
+\end{equation}
+for Hamming distance $\operatorname{dist}$. Use
+Lemma~\ref{lem:leading}, Hoeffding and a union bound
+over at most $4^d$ pairs.
+
+For fixed $x$ use a median of $B(q^\circ(x,\cdot))$.
+Both weak half-sets determined by this median have
+probability at least $1/2$. The Hamming distance to either
+half-set has mean $O(\sqrt d)$ since it changes by at most
+one per bit, concentrates around its mean by the bounded
+differences inequality, and vanishes with probability at
+least $1/2$. Hence except with exponentially small probability
+in $\sqrt d$, both distances are at most $d^{3/4}$.
+Equation~\eqref{eq:holder} bounds deviation from the median
+there by $O(d^{-1/24})$, and the diameter of the range is
+always bounded. The argument is deterministic on the
+event~\eqref{eq:holder}, proving the simultaneous claim.
+\end{proof}
+
+
+\subsection{A shift of each final preactivation per group}
+
+Let $C_X$ denote the cell of $x$. Define
+\begin{align}
+ \overline T(C_X,C_{X'})
+     &=\E_{\omega,\omega'}\T(h^\circ(x,\omega),
+                                      h^\circ(x',\omega')),\nonumber\\
+ T^{\rm in}(X,C_{X'})
+     &=\E_{\omega'}\T(h^0(X), h^\circ(x',\omega')) .     \label{eq:Tbar}
+\end{align}
+Use independent nuisance bits in the first line.
+The cell kernel $\overline T$ is positive semidefinite,
+since its quadratic form is the integral kernel quadratic
+form on weights constant on the groups.
+For each cell define the shifts
+\begin{equation}\label{eq:B}
+ B_t(C)=\frac{\beta}{\gamma^2}\sum_{s<t}\mathbb E_{n,X}
+       r_s(X)\,T_s(X,C)[\alpha^s\odot\phi'(Z_s(X))],
+ \quad
+ T_s(X,C)=
+ \begin{cases}T^{\rm in}(X,C)&s=0,\\
+                \overline T(C_X,C)&s\ge1 .
+ \end{cases}
+\end{equation}
+These shifts use the actual predictions and derivative
+masks in the sample. Put $z^\circ(X)=Z^0(h^\circ(X))$.
+
+\begin{lemma}\label{lem:shift}
+There is a fixed $\tau_0>0$ such that at all steps
+$1\le t\le d^{\tau_0}$ simultaneously, in both sample
+and population RMS over the inputs,
+\[
+             \|Z_t(X)-z^\circ(X)-B_t(C_X)\|_M
+\]
+is polynomially small.
+\end{lemma}
+
+\begin{proof}
+Apply~\eqref{eq:last} at the actual state $h^t(X')$.
+By Lemma~\ref{lem:frozen} and~\eqref{eq:zlip} its
+initial term can be replaced by $z^\circ(X')$.
+In the kernel terms use the same lemma and Lipschitz
+continuity to replace every positive-time state by
+$h^\circ$. This costs polynomially small error in pair
+RMS with the first argument from the sample and the
+second from the sample or population independently.
+The rates are uniform over steps $1,\ldots,d$.
+
+The fixed kernels on reference states can then be
+replaced by~\eqref{eq:Tbar} with polynomially small
+pair RMS error. For two population inputs, condition on
+the cells and use Lemma~\ref{lem:concentrate}
+successively in both arguments, or just in the
+second argument conditional on the first input for
+$T^{\rm in}$. For the sample versions, independence of
+the reference and initialization from the sample gives
+the same expected squared errors up to $O(1/n)$ from
+the possible diagonal. Apply Markov's inequality.
+Only two reference comparisons are needed.
+Multiplication by the residual and readout in
+\eqref{eq:last} and summation cost at most
+$C(1+t)^3$ in these RMS errors by~\eqref{eq:crude}
+with $t$ in place of $d$. Take $\tau_0$ sufficiently small.
+\end{proof}
+
+For any table $B(C)\in\R^M$ define
+\[
+ G_j(C;B)=\E_\omega\phi(z_j^\circ(X)+B_j(C)),
+ \qquad D_j(C;B)=\E_\omega\phi'(z_j^\circ(X)+B_j(C))
+                        \qquad(C=C_X).
+\]
+These definitions use the same $z^\circ$ within each
+cell for fixed nuisance bits. We write $\LL(\C)$ for
+the space with the cell probability weights.
+
+\begin{lemma}\label{lem:gram}
+There are fixed $\lambda,\delta_0>0$ such that the cell
+operator of kernel
+$\ip{G(C;B)}{G(C';B)}_M$ is at least $\lambda I$
+on $\LL(\C)$ whenever $\max_C\|B(C)\|_M\le\delta_0$.
+\end{lemma}
+
+\begin{proof}
+At $B=0$ the Gram kernel is the average over
+independent nuisance vectors of the normalized overlap
+of two final hidden states. By Lemma~\ref{lem:geom}
+it is within polynomially small error of the corresponding
+average of $q_H(h^\circ(X),h^\circ(X'))$.
+The uniformity in the supplied states matters because
+the reference can depend on the initial arrays.
+The first hidden states have normalized norm one. Their
+normalized overlap concentrates around
+$\rho=\ip{\bar h(x)}{\bar h(x')}_m$ by applying
+Lemma~\ref{lem:concentrate} conditionally and then to
+the conditional expectation. The recursion for $q_H$ is
+Lipschitz, so we may use $\rho$ as the starting overlap.
+
+The resulting scalar function of $\rho$ is a power series
+with strictly positive coefficients, by the Hermite argument
+in Lemma~\ref{lem:spectrum}, now starting with the
+correlation $(1+\rho)/2$. Thus its Gram matrix dominates
+a positive constant times the Gram matrix of
+$((1,\bar h(x)/\sqrt m)/\sqrt2)^{\otimes j}$ for
+$j=|\C|-1$, using the terms up to that degree.
+For each cell vector $u=\bar h(x)/\sqrt m$, test the
+tensors by the polynomial
+\[
+                  \prod_{v\ne u}
+                \frac{\ip{w-v}{u-v}}{\|u-v\|^2}
+\]
+in $w$, using the other cell vectors $v$. This is
+one at $u$ and zero at the rest. It defines a
+bounded-norm functional on $((1,w)/\sqrt2)^{\otimes j}$
+by the constant coordinate, since the vectors have
+norm at most one and constant separation.
+The cell probabilities are at least $2^{-k}$.
+This proves the bound at zero. A sufficiently small
+$\delta_0$ suffices by Lipschitz continuity of tanh.
+\end{proof}
+
+\subsection{The empirical averages driving the shifts}
+
+\begin{lemma}\label{lem:sample}
+Fix any large constant $C_0$ and $0<\tau\le\tau_0$
+with $\tau_0$ sufficiently small. At a step
+$1\le t\le d^\tau$ use $\alpha=\alpha^t$, $B=B_t$,
+$G_j(C)=G_j(C;B)$ and $D_j(C)=D_j(C;B)$. Define
+\[
+       \bar F(C)=\ip{\alpha}{G(C)}_M,\qquad
+       \bar r(C)=p(C)-\bar F(C).
+\]
+Simultaneously at all such times with $\|\alpha\|_M\le C_0$,
+the following errors are polynomially small, with exponent
+independent of $\tau$.
+\begin{enumerate}
+ \item $F_t(X)-\bar F(C_X)$ is small in sample and
+ population RMS.
+ \item In RMS over rows $j$, the two errors
+ \begin{align*}
+  e_j&=\En r_t\phi(Z_{t,j})-\E_C\bar r(C)G_j(C),\\
+  e'_j(C')&=\En r_t\phi'(Z_{t,j})\overline T(C_X,C')
+       -\E_C\bar r(C)D_j(C)\overline T(C,C')
+ \end{align*}
+ are small for each cell $C'$. Individually the errors
+ are bounded by a constant.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Replace the actual logits $Z_t$ by $z^\circ+B(C_X)$
+using Lemma~\ref{lem:shift} and Lipschitz continuity.
+This gives small RMS errors in the masks, activations
+and output. Within a fixed cell, the resulting output
+has oscillation between two inputs bounded by
+$C\|h^\circ(X)-h^\circ(X')\|_m+O(M^{-1/16})$
+by~\eqref{eq:zlip}. Thus it concentrates around
+$\bar F(C)$ in population RMS, by the same median
+argument as in Lemma~\ref{lem:concentrate}. This is
+simultaneous over all choices of shifts and bounded
+readout RMS.
+
+To transfer to the sample, condition on the initialization
+and coupled reference. For a fixed row allow an arbitrary
+shift per cell of magnitude at most $d^{10}$.
+Consider the shifted tanh features, their derivative
+masks, each optionally multiplied by $Y$ or a cell
+indicator or both, and products of two features with
+independent shifts. For each row or pair the expected
+supremum discrepancy of empirical and population means
+is at most $O_k(d^{-20})$. Indeed all functions are bounded
+and Lipschitz in finitely many scalar shifts. Use a grid
+of spacing $d^{-21}$, Hoeffding and $n\ge d^P$.
+Averaging over rows or pairs and applying Markov
+bounds the RMS of these supremum discrepancies by $d^{-5}$
+with high probability. All actual shifts obey the
+restriction except on a negligible fraction of rows.
+By~\eqref{eq:crude},~\eqref{eq:uppergd} and~\eqref{eq:B}
+they are at most $C(1+d)^5(1+|a_j^0|)$ through step
+$d$. Rows with $|a_j^0|>d$ have fraction at most $d^{-40}$
+with high probability by Gaussian tails and Markov.
+Use bounded functions on those rows.
+
+For the output estimate expand the square of the shifted
+prediction minus $\bar F(C_X)$. Apply the single-row
+and pair estimates with Cauchy--Schwarz using bounded
+readout RMS, and use concentration of the finitely
+many cell frequencies. This proves the sample assertion.
+For the second part replace $r_t$ by $Y-\bar F(C_X)$
+by the first part. The single-row bounds then give the
+population averages. There one can replace $Y-\bar F(C_X)$
+by $\bar r(C_X)$ since the shifted features and masks
+depend only on the cell and the independent nuisance
+bits. The individual bounds follow from bounded
+predictions and kernel.
+\end{proof}

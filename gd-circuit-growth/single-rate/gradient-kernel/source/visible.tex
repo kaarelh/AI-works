@@ -1,0 +1,272 @@
+\section{From one visible coefficient to the population kernel}
+\label{sec:visible}
+
+Assume visibility with exponent $A_0$. We have to justify
+replacing the empirical signs by those used in
+\eqref{eq:score}. Two possible cancellations require
+care. At a test input $x$, low-degree coefficients of
+$Y(1+x^\top X)$ might vanish, and even where they
+survive, multiplication by a derivative mask might
+move them to high degrees.
+
+\begin{lemma}\label{lem:visx}
+There is a fixed integer $J$ depending only on $A_0$
+such that outside a set of $x$ of probability smaller
+than every inverse polynomial,
+\begin{equation}\label{eq:visx}
+      \|\Pi_{\le J}\big(Y(1+x^\top X)\big)\|_2
+                       \ge d^{-A_0-1}.
+\end{equation}
+The projection here acts on the $X$ variable.
+\end{lemma}
+\begin{proof}
+Take $J=3A_0+3$, and suppose the exception set $B$ has
+probability at least $d^{-L}$ for some fixed $L>0$
+and arbitrarily large $d$. Let $P_B$ be the orthogonal
+projector onto the eigenspace of the conditional covariance
+of $x$ given $B$ for eigenvalues below $1/2$. Its rank $r$
+is $O_L(\log d)$. To see this, let $a$ be the conditional
+mean. Given $B$, the variable $\|P_B(x-a)\|^2$ has
+expectation at most $r/2$, hence is at most $3r/4$
+with probability at least $1/3$ when $r>0$. Unconditionally
+the latter event has probability at most $C e^{-cr}$.
+Indeed $\|P_B x\|^2$ is at least $7r/8$ except with
+probability $2e^{-cr}$ by the Hanson--Wright inequality
+for independent signs, and
+$2x^\top P_Ba\ge r/8+\|P_Ba\|^2$ has probability
+at most $e^{-c'r}$ by the sign tail bound. This proves
+the rank estimate.
+
+For any polynomial $u$ of degree at most $J-1$ put
+$M_u=\E Y u(X)XX^\top$ and $v_u=\E Y u(X)X$.
+On $B$ we have
+$\|M_u x+v_u\|\le\sqrt d\, d^{-A_0-1}\|u\|_2$
+by using $X_j u$ as tests for~\eqref{eq:visx}.
+Taking the conditional variance gives
+$\|M_u(I-P_B)\|_{\rm F}\le\sqrt{2d}\,d^{-A_0-1}\|u\|_2$.
+Take traces and divide by $d$ to obtain
+\[
+ \left|\E Y u-\E Y u\,\frac{\|P_B X\|^2}{d}\right|
+                            \le\sqrt 2\,d^{-A_0-1}\|u\|_2 .
+\]
+Choose $S$ from~\eqref{eq:vis}. Iterate with
+$u=\chi_S(X)(\|P_B X\|^2/d)^j$ for $0\le j\le A_0$.
+These tests have norm at most one and the required
+degree. The final expectation has absolute value at
+most $C_{A_0}(r/d)^{A_0+1}$, by the bounded moments of
+a unit linear form in signs and the triangle inequality
+in $L^{A_0+1}$. This contradicts~\eqref{eq:vis}.
+\end{proof}
+
+\begin{lemma}\label{lem:unmask}
+For every fixed $L$ there exists $D_0<\infty$ such that
+\begin{equation}\label{eq:vargood}
+  \Pp_{w,b,x}\{\Var_D\scor(x)<d^{-D_0}\}
+                                  \le d^{-L}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $x$ satisfying~\eqref{eq:visx} and write
+$g(X)=Y(1+x^\top X)$. Choose a polynomial $u$ of degree
+at most $J$, of unit norm, with $\E gu\ge d^{-A_0-1}$.
+By Gaussian tails discard $|b|>C_L\sqrt{\log d}$ and
+$\|w\|>2$ at negligible cost.
+
+For an integer $j$ to be chosen and $Z$ standard normal,
+choose a univariate polynomial $q_b$ of degree at most
+$j$ so that
+\[
+   e_b(Z)=q_b(Z)\phi'(b+Z)-1
+\]
+is orthogonal to all polynomials of degree at most $j$.
+Its coefficients are bounded by $C_j e^{2|b|}$.
+Indeed the Gram matrix of the monomials with weight
+$\phi'(b+Z)$ dominates $c_j e^{-2|b|}I$ by restricting
+to $|Z|\le1$. Solve the finite linear system. Thus
+$\E e_b(Z)^2\le C_j e^{4|b|}$.
+Since the first $j+1$ Hermite coefficients of $e_b$
+vanish, its covariance at $w^\top X,w^\top X'$ over
+the original Gaussian $w$ is bounded in absolute value by
+$C_j e^{4|b|}|X^\top X'/d|^{j+1}$. Therefore
+\[
+ \E_w\left|\E_X g(X)u(X)e_b(w^\top X)\right|^2
+                    \le C_j e^{4|b|} d^{2-(j+1)/2}.
+\]
+Here we used Cauchy--Schwarz on the independent inputs,
+$\|gu\|_2\le d+1$, and the moment bound for an average
+of independent signs. Choosing $j$ sufficiently large
+in terms of $L,A_0$, except with probability at most
+$d^{-L-1}$ the tested coefficient
+\[
+       \E_X g(X)\phi'(b+w^\top X)u(X)q_b(w^\top X)
+\]
+is at least $d^{-A_0-1}/2$. The test $u(X)q_b(w^\top X)$
+has degree at most $J+j$ and norm bounded by a fixed
+polynomial in $d$ on the retained event. This proves
+a polynomial lower bound on the norm of the projection
+of $g\phi'$ through degree $J+j$. Apply the first part
+of Lemma~\ref{lem:low} to this product. Together with
+Lemma~\ref{lem:visx} this proves~\eqref{eq:vargood}.
+\end{proof}
+
+\paragraph{How much of the truth table enters the kernel?}
+Up to any fixed inverse-polynomial accuracy in
+$\LL(\mu\times\mu)$, in~\eqref{eq:score} we may replace
+$Y$ by a bounded-degree Fourier projection, with degree
+depending on the accuracy exponent and visibility.
+Indeed the mean squared change in the score over
+$w,b,D,x$ is the quadratic form on the omitted part
+of $Y$ of the kernel
+\begin{equation}\label{eq:tail}
+     (1+dt)\,K_C(1,1,t)\kappa(t),\qquad t=X^\top X'/d .
+\end{equation}
+Expand the last two factors together through degree $j$
+at zero. The polynomial part of the kernel has degree at
+most $j+1$ in each input. Its quadratic form vanishes if
+levels through $j+1$ were kept. The remainder has RMS
+at most $C_j d^{1-(j+1)/2}$ by bounded derivatives and
+sign moments, so its quadratic form is at most this large.
+With $j$ sufficiently large this and~\eqref{eq:vargood}
+bound the sign disagreement by any desired inverse
+polynomial. Use a cutoff for $|\scor|$, the Gaussian
+density bound and Chebyshev's inequality. The assertion
+follows by bounded signs and Lipschitz continuity of
+$\Kfun$. The spectral test still compares the predictor
+with the full label.
+
+\subsection{Approximating the training trajectory}
+
+Write $c_{01}$ for~\eqref{eq:uk} at initial triple
+$(A,1,0)$.
+
+\begin{lemma}\label{lem:empirical}
+For $\rho,\rho'$ each either $\mu$ or $\nu$ we have
+\begin{align*}
+ \Kout(s(x),s(x'))&=\Gam_f(x,x')+\text{error},\\
+ \Kout(h^0(x),s(x'))&=c_{01}+\text{error}
+\end{align*}
+to arbitrary polynomial accuracy in
+$\LL(\rho\times\rho')$.
+\end{lemma}
+\begin{proof}
+First use the population versions of the actual first
+scores, denoted $\scor_i^0(x)$, replacing $\En$ in
+\eqref{eq:signs} by $\E_X$ with the actual initialization
+fixed. Conditional on the hidden arrays, any four of
+these scores from at most two distinct rows and any
+inputs are Gaussian with covariance given by integrating
+\eqref{eq:dcomp} against the corresponding multipliers.
+Thus the covariance differs entrywise by $O(d^2m^{-1/4})$
+from the ideal covariance using one independent $D$ per
+distinct row, with the same first weights and biases.
+For this comparison the two inputs may be fixed.
+These vectors admit a conditional coupling with expected
+squared Euclidean error at most $C d^2m^{-1/4}$.
+Indeed for positive semidefinite matrices $B,C$ of size $r$,
+\[
+     \|\sqrt B-\sqrt C\|_{\rm F}^2\le\sqrt r\,\|B-C\|_{\rm F}.
+\]
+Expand in the two eigenbases and use
+$(\sqrt s-\sqrt t)^2\le|s-t|$ and Cauchy--Schwarz with
+weights equal to squared eigenvector overlaps. Apply
+the square roots to the same standard Gaussian vector.
+
+For each required accuracy choose $D_0$ from
+Lemma~\ref{lem:unmask}, then a cutoff $d^{-B_0}$ much
+smaller than $d^{-D_0/2}$. The ideal scores have probability
+as small as required of lying within twice this cutoff
+of zero, averaging over the first weights and a uniform
+input. The coupling error is smaller than the cutoff
+except with the required probability on increasing $P$.
+Hence bounded products of the population signs from
+one or two rows may be replaced by their ideal versions
+in these expectations. This also allows factors
+$h_i^0$ at either input, since they are bounded and fixed
+under the coupling. These comparisons apply when averaging
+over any of $\rho,\rho'$ because population scores are
+independent of the sample and each input marginal is
+uniform, including for a repeated example.
+
+Expand the mean squared difference between the empirical
+row overlap of the population signs and $\Lam_f$.
+Terms from distinct rows now cancel by independence of
+the ideal rows, up to the stated errors. Terms with the
+same row cost $O(1/m)$. The mixed overlaps with $h^0$
+are small by the same argument since each ideal sign has
+conditional mean zero given its $w,b$. The $h^0$ squared
+norms use Lemma~\ref{lem:fields}.
+
+Finally, for each row the vector
+$\En Y V_i(X)\full-\E_X Y V_i(X)\full$
+has conditional expected squared norm at most
+$n^{-1}\E_X V_i(X)^2(d+1)$ given initialization.
+On the hidden event of Lemma~\ref{lem:fields} this
+bound averages to $O(d/n)$ over $a^0$. Testing on any
+$x$ costs a factor at most $d+1$ in squared error.
+Use the same cutoff argument, now comparing to the
+actual population scores, to replace their signs by
+$s_i(x)$, with the required accuracy after averaging
+over rows and inputs. Markov's inequality and the
+Lipschitz property of~\eqref{eq:uk} prove the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:trajectory}
+For visible targets, with $c=\beta c_{01}\E Y$, we have
+uniformly over $1\le t\le T$ to arbitrary polynomial
+accuracy in test RMS,
+\begin{equation}\label{eq:trajectory}
+        Y-F_t=(I-\beta\Gam_f)^{t-1}(Y-c)+\text{error}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Evaluate~\eqref{eq:path} at the actual $h^t(x)$.
+Use Lemmas~\ref{lem:saturated} and~\ref{lem:empirical}
+to replace the kernels from each earlier step. The step
+from time zero gives $c$ because $F_0$ is uniformly small
+and $\En Y$ concentrates around its mean. For either
+$\rho=\mu$ or $\rho=\nu$ this gives
+\[
+       F_t(x)=c+\beta\sum_{1\le s<t}
+               \En \Gam_f(x,X)r_s(X)+e_t(x),
+\]
+where the errors in $\LL(\rho)$ are small to arbitrary
+polynomial accuracy. The kernel errors can be multiplied
+by the $O(T+1)$ bound for residuals and summed over $T$
+steps.
+
+Define $f_t$ by the analogous recursion with zero errors
+and population averages. Its residual is the leading
+expression in~\eqref{eq:trajectory}. The operator
+$I-\beta\Gam_f$ has norm at most one for sufficiently
+small $\beta$ by the kernel bound, so $Y-f_t$ stays
+bounded in $\LL(\mu)$ and $\|f_t\|_\infty\le C(T+1)$.
+Hoeffding's inequality over the sample, with union over
+all $2^d$ arguments and $T$ times, allows replacing
+the population averages for these deterministic
+$f_t$ by their empirical counterparts to arbitrary
+polynomial accuracy. The difference $F_t-f_t$ therefore
+updates by $I-\beta\Gam_{f,\nu}$ plus successive differences
+of small errors, where $\Gam_{f,\nu}$ uses sample
+weights. This is again a contraction in $\LL(\nu)$.
+Summing the errors first bounds $\|F_t-f_t\|_{\LL(\nu)}$
+to arbitrary polynomial accuracy. Inserting these bounds
+in the displayed sum gives the same in $\LL(\mu)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for visible labels]
+By Lemma~\ref{lem:series}, the constant function belongs
+to the kernel space with bounded norm, using the positive
+constant coefficient of $\Kfun$. Thus
+$\|\Pi_{\le C/T}^{\Gam_f}c\|_2=O(\sqrt{C/T})$.
+Take $\beta\|\Gam_f\|_{\op}\le1/2$. Above the cutoff
+$C/T$, the residual factor at time $T$ is at most
+$e^{-\beta C/2}$ for large $d$. Below it the factor
+is at most one. Condition~\eqref{eq:criterion} now gives
+vanishing residual by first fixing $C$ and then letting
+$C$ grow. Conversely on the low spectral part the factor
+is at least $e^{-2\beta C}$ at every step through $T$.
+If the condition fails, along a subsequence all these
+residuals are bounded away from zero by~\eqref{eq:trajectory}.
+The initial output is uniformly small. This proves both
+directions for visible labels.
+\end{proof}

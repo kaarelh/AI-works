@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The kernel learned in one step by a deep neural network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\title{The kernel learned in one step by a deep neural network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which Boolean functions can a Gaussian-initialized deep
+network learn with polynomially many gradient steps?
+We give a criterion for dense tanh networks at one choice of
+widths and normalizations. The inputs are independent fair
+bits. Every parameter trains at the same fixed rate on one
+sample, with squared loss.
+
+Two conditions characterize vanishing test mean squared
+error. Some product of boundedly many bits must correlate
+with the label at inverse-polynomial scale. The label must
+also be approximable with polynomial norm in a particular
+kernel. This kernel is computed from the target. It averages
+signs of random affine scores derived from the label's
+correlations with initial gradients, and then applies an
+ordinary deep tangent kernel. No later training history
+enters the test.
+
+A much wider second layer than first layer makes the first
+update large enough to turn weak correlations into new
+features. Every fixed junta is learned with polynomial
+resources. For a fixed parity on two or more bits, the
+network learns in any positive polynomial power of the
+dimension, including powers too small for its initial
+linearization.
+\end{abstract}
+
+\section{Which labels can be learned?}
+
+On the uniform cube $\Cube^d$ with law $\mu$, take any
+sequence of targets $Y=f_d(X)$ with values $-1,+1$.
+The theorem also applies to any real labels satisfying
+\begin{equation}\label{eq:real}
+             |Y|\le1,\qquad \E Y^2\ge a_0>0
+\end{equation}
+for a fixed $a_0$. We study learning in the limit $d\to\infty$.
+The test loss is the mean squared error (MSE) on fresh
+uniform inputs. For signed labels, vanishing test MSE implies
+vanishing classification error by taking the sign.
+
+Fix the number of hidden layers $H\ge2$.
+All layers after the first hidden layer have the same
+width $M$ up to the scalar output. The first hidden width
+is $m$. With $\phi=\tanh$, $m_1=m$ and $m_l=M$ for
+$2\le l\le H$, use
+\begin{align}
+ z_1&=WX+b_1,\qquad h_l=\phi(z_l)\quad(1\le l\le H),
+                                                        \nonumber\\
+ z_l&=U_l h_{l-1}/\sqrt{m_{l-1}}+b_l
+                       \quad(2\le l\le H),\qquad
+ F=\frac{\gamma}{M}a^\top h_H .                    \label{eq:mlp}
+\end{align}
+Initialize all entries independently as centered Gaussians
+with variance $1/d$ for $W$ and one for the remaining
+arrays. For any fixed $0<\alpha<1/2$ set
+\begin{equation}\label{eq:rate}
+         \gamma=M^\alpha,\qquad
+         \eta=\beta M/\gamma^2
+\end{equation}
+for a sufficiently small constant $\beta>0$ depending
+only on depth. Every step simultaneously updates
+$W,b_l,U_l,a$ by ordinary gradient descent with learning
+rate $\eta$. Use the same $n$ independent labeled examples
+and the average of $(F-Y)^2/2$ at every step. The
+normalizations in~\eqref{eq:mlp} are part of the
+parameterization. In particular the first matrix is
+trained directly in its variance-$1/d$ coordinates.
+
+For a fixed exponent $\tau>0$, write $T=\lfloor d^\tau\rfloor$.
+Say that the network learns the sequence by time $T$ if
+there exists a constant $P$ such that for all choices
+\begin{equation}\label{eq:width}
+         m,n\ge d^P,\qquad M\ge(dmn)^P,
+\end{equation}
+$\|Y-F_T\|_{\LL(\mu)}$ tends to zero in probability.
+Learning in polynomial time means learning for some
+$\tau$. The polynomial requirement refers to the thresholds
+and the deadline. At the thresholds the algorithm uses
+polynomially many arithmetic operations and activation
+evaluations. Requiring success throughout~\eqref{eq:width}
+expresses robustness to further overparameterization
+within this regime.
+
+\subsection{Two tests}
+
+For $S\subseteq[d]$ put
+$\chi_S(X)=\prod_{i\in S}X_i$, with $\chi_\varnothing=1$.
+Call the label \emph{visible} if for some integer $A_0\ge1$
+and all sufficiently large $d$,
+\begin{equation}\label{eq:vis}
+            \max_{|S|\le A_0}|\E Y\chi_S|\ge d^{-A_0}.
+\end{equation}
+The second test uses a kernel $\Gam_f$.
+Here is its construction, with scalar covariance
+recursions given just below.
+\begin{enumerate}
+\item Draw $w\sim\N(0,I_d/d)$ and $b\sim\N(0,1)$
+independently. Draw an independent centered Gaussian process
+$D$ on the cube with covariance $\kappa(X^\top X'/d)$.
+It represents the initial signal sent back from the upper
+layers.
+\item Form a single affine function of $x\in\Cube^d$
+using population averages over $X$,
+\begin{equation}\label{eq:score}
+   \scor(x)=\E_X Y(1+x^\top X)\phi'(b+w^\top X)D(X),
+       \qquad \sigma(x)=\sgn\scor(x).
+\end{equation}
+The same $w,b,D$ are used on all inputs. Set $\sgn(0)=1$.
+\item Average the products of signs. Apply a scalar function
+$\Kfun$ from the tangent kernel above the first layer,
+\begin{equation}\label{eq:learned}
+    \Lam_f(x,x')=\E_{w,b,D}\sigma(x)\sigma(x'),\qquad
+    \Gam_f(x,x')=\Kfun(\Lam_f(x,x')).
+\end{equation}
+\end{enumerate}
+The kernel operates on $\LL(\mu)$ with probability weights,
+so $(\Gam_f u)(x)=\E_X \Gam_f(x,X)u(X)$.
+Write $\Pi_{\le a}^{\Gam_f}$ for spectral projection onto
+eigenvalues at most $a$, including zero.
+
+\begin{theorem}\label{thm:main}
+For every $H,\alpha$ as above and all sufficiently small
+fixed $\beta>0$, learning by time $T$ is equivalent to
+visibility and
+\begin{equation}\label{eq:criterion}
+       \forall C>0,\qquad
+           \|\Pi_{\le C/T}^{\Gam_f} Y\|_{\LL(\mu)}
+                   \longrightarrow 0 .
+\end{equation}
+The same criterion holds if the learner may choose the
+most accurate iterate in hindsight through $T$.
+\end{theorem}
+
+\begin{corollary}\label{cor:poly}
+Learning in polynomial time is equivalent to visibility
+and vanishing $\LL(\mu)$ distance to functions of polynomial
+norm in the reproducing kernel Hilbert space of $\Gam_f$.
+\end{corollary}
+
+The norm here can be defined entirely by linear algebra.
+For an orthonormal eigenbasis of $\Gam_f$ with eigenvalues
+$\lambda_j$, a function with coordinates $u_j$ must vanish
+on the null space and has squared norm
+$\sum_{\lambda_j>0}|u_j|^2/\lambda_j$.
+To see the corollary, project onto eigenvalues above
+$1/T$ to get squared norm at most $T$ and use
+\eqref{eq:criterion}. Conversely for norm at most $d^a$
+the part below $C/T$ has $\LL(\mu)$ norm at most
+$d^a\sqrt{C/T}$. Take $\tau>2a$ and use the triangle
+inequality.
+
+\begin{proposition}\label{prop:examples}
+Every rule on at most $k$ unknown bits, for fixed $k\ge1$,
+is learned with labels $-1,+1$ at any $\tau>k(k+2)$.
+For any nonzero rule encoded as $0,1$ it suffices to
+take $\tau>2k(k+2)$. For a signed parity of
+$k\ge2$ bits any $\tau>0$ suffices. If $0<\tau<k-1$, the
+first-order Taylor model at initialization, trained at
+the same rate through the same deadline on this parity,
+has test MSE at least $1-o(1)$ throughout, with probability
+tending to one for sufficiently large $P$.
+\end{proposition}
+
+A parity on a growing number of bits fails visibility.
+In this case the proof gives polynomial choices of sample
+size and widths above any proposed thresholds where even
+the best iterate gives no appreciable improvement over
+zero. We make no impossibility claim for every choice
+of resources outside a successful regime.
+
+\paragraph{Scope.}
+The width separation in~\eqref{eq:width} is substantial.
+It lets a single update make a large change in the first
+hidden layer. After that update, saturation makes the
+further changes there small for most neurons. The upper
+layers keep learning and are approximated by their tangent
+model at the \emph{new} inputs to those layers. This
+explains why only one label-dependent kernel is needed.
+The result leaves open equal widths, the two boundary
+values of $\alpha$, and architectures with repeated
+substantial feature changes in the lower layers.
+The spectral test itself can involve exponentially large
+matrices. The polynomial resource guarantee concerns
+training the network.
+
+\input{kernel}
+\input{upper}
+\input{saturation}
+\input{visible}
+\input{invisible}
+\input{examples}
+\end{document}

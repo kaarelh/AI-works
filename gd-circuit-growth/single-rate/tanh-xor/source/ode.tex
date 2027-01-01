@@ -1,0 +1,131 @@
+\section{Which triple does a neuron choose?}\label{sec:ode}
+
+By changing signs of input coordinates we can assume throughout
+the proof that $\chi_j$ is the ordinary product on $S_j$. This
+preserves initialization and training in law. Time in this
+section describes the initial amplification, long before the
+predictions have appreciable size.
+
+Take independent centered Gaussian starting values for a scalar
+$\beta$, three variables $U_{ji}$ per triple, and one variable
+$Q_j$ per triple. Their variances are
+\[
+      \var(\beta)=\var(U_{ji})=\kappa,\qquad
+                         \var(Q_j)=\theta\kappa .
+\]
+Here and below $\var$ denotes variance. Evolve in a time
+variable $\sigma$ according to
+\begin{equation}\label{eq:ode}
+ \begin{split}
+  \beta'&=\sum_j c_j\left(\gamma\prod_{i=1}^3 U_{ji}+\mu Q_j\right),\\
+  U_{ji}'&=\beta\gamma c_j\!\!\prod_{l\ne i} U_{jl},\qquad
+  Q_j'=\theta\mu c_j\beta .
+ \end{split}
+\end{equation}
+We show in Section~\ref{sec:small} how this system arises from
+the exact training updates. Define $p_j(c)$ to be the probability
+that triple $j$ is the first to diverge.
+
+\begin{lemma}\label{lem:ode}
+Almost surely the solution of~\eqref{eq:ode} reaches a finite
+forward endpoint $\sigma_*$, at which exactly one triple
+diverges. For that triple $j$,
+\[
+      |\beta|\longrightarrow\infty,\qquad
+      U_{ji}/\beta\longrightarrow s_i,\qquad
+                s\in\mathcal S:=\{s\in\{-1,1\}^3:\prod_i s_i=-1\}.
+\]
+All other variables stay bounded and
+$\int_0^{\sigma_*}|\beta|\,d\sigma<\infty$.
+Conditionally on the chosen triple, $s$ is uniform on
+$\mathcal S$. The probabilities $p_j(c)$ are positive and
+continuous on the positive orthant.
+\end{lemma}
+\begin{proof}
+Use an auxiliary parameter $z$ with $z(0)=0$, $z'=\beta$.
+Viewing $U$ and $Q$ as functions of $z$, solve
+\[
+ \frac{dU_{ji}}{dz}=\gamma c_j\prod_{l\ne i}U_{jl},\qquad
+ Q_j(z)=Q_j(0)+\theta\mu c_j z .
+\]
+This defines the original solution even when $z$ changes
+direction. Within a triple all differences of squares are
+constant. Almost surely the three initial absolute values are
+distinct. Take $u$ to be the coordinate with the smallest
+absolute value. Its derivative in $z$ has constant sign and
+magnitude
+\[
+             |\gamma|c_j\sqrt{(u^2+A)(u^2+B)}
+\]
+for positive constants $A,B$. Integrating its reciprocal gives
+finite endpoints in both directions. There the three absolute
+values tend to infinity with ratios tending to one.
+Each endpoint distance has a continuous distribution, since
+multiplying all three starting values by a factor scales
+that distance by its reciprocal. The Gaussian radius has a
+density independent of direction. Consequently at either
+endpoint of the common interval exactly one triple diverges.
+
+The equation for $z$ is $z''=L(z)$ where $L$ is the right side
+of the $\beta$ equation. In this interval,
+\[
+ L'(z)=\theta\mu^2\sum_j c_j^2+
+      \gamma^2\sum_j c_j^2\sum_i\prod_{l\ne i} U_{jl}^2>0 .
+\]
+The function $L$ tends to $-\infty$ and $+\infty$ at the left
+and right endpoints respectively, as is also seen from
+$d U_{ji}^2/dz=2\gamma c_j\prod_l U_{jl}$. In particular it has
+a single zero. Since
+\begin{equation}\label{eq:energyode}
+ \beta^2=\beta(0)^2+\sum_j\big(U_{j1}^2-U_{j1}(0)^2\big)
+                   +\theta^{-1}\sum_j\big(Q_j^2-Q_j(0)^2\big),
+\end{equation}
+or equivalently $\beta^2=\beta(0)^2+2\int_0^z L(v')\,dv'$,
+approaching this zero with vanishing velocity requires at
+most two exceptional initial velocities. Their conditional
+probability is zero. Otherwise $z$ has at most one turning
+point and reaches an endpoint in finite time. At a turning point
+the zero of the squared speed is simple. Near an endpoint the
+speed diverges. This proves the time and integral assertions.
+Equation~\eqref{eq:energyode} and the direction of motion give
+the stated signs since $\gamma<0$.
+
+Flipping any two coordinates of a triple respects the evolution
+and the starting law. Thus the four signs are equiprobable given
+the triple. Each triple has positive probability of being first,
+by choosing its initial magnitude large and the velocity toward
+its closer endpoint, with acceleration in the same direction.
+These are open conditions of positive Gaussian measure.
+For almost every starting point the endpoint distances vary
+continuously with $c$, by their integral formula, the winning
+endpoint is untied, and the trajectory is away from the exceptional
+velocities. Hence the selected triple and signs are locally
+constant in $c$. Dominated convergence gives continuity.
+\end{proof}
+
+The apparent singularity here occurs only in the rescaled
+description. We will follow the network until the selected
+coordinates have size $M/\sqrt d$ for a large fixed $M$, then
+switch estimates. The next observation keeps track of uniformity
+in that transition.
+
+\paragraph{Typical initial values.}
+One can work along any subsequence on which $c$ tends to a
+strictly positive vector and use that limit in~\eqref{eq:ode}.
+For any prescribed small loss of probability, restrict its
+Gaussian starting values to a compact subset of the full-measure
+open conditions in the proof of Lemma~\ref{lem:ode}. On this set
+the endpoint times, the integral of $|\beta|$, the variables
+$Q_j$ and the unselected triples are bounded uniformly by a
+constant $C_0$. At the first sufficiently large mean absolute
+value $M$ of the winning triple, the signs are fixed and
+the three absolute values and $|\beta|$ are $M+O(1/M)$,
+uniformly by the differences of squares and~\eqref{eq:energyode}.
+The crossing is transverse. These compact restrictions follow
+also by taking finitely many compact neighborhoods inside the
+open conditions, with total probability arbitrarily close to
+one. For each fixed large $M$, small perturbations of the
+initial states or of the equations on bounded sets have a
+vanishing effect up to this crossing, by the usual finite-time
+Lipschitz estimate. The constants bounding the time, integral
+and unselected variables can be chosen independently of this $M$.

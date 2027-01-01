@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a weighted vote through all hidden layers at one rate},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\whp}{\text{with high probability}}
+\newcommand{\sm}{\mathord{\sim}}
+\newcommand{\ave}{\operatorname{av}}
+\newcommand{\Err}{\mathcal E}
+\title{Learning a weighted vote through all hidden layers at one rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean functions can a deep network learn by updating all
+its parameters at one rate? We give a structural answer for a
+regime with substantial changes of features. The inputs are
+independent fair bits. Fit the best homogeneous linear predictor
+of the label in the population and take its sign. Under a margin
+and a correlation assumption, gradient descent on squared loss
+learns precisely the best multiple of this one vote.
+In particular it learns majorities of growing unknown subsets
+and misses a constant fraction of the variance for a majority
+of three such majorities. The network has dense bias-free
+tanh layers with independent Gaussian fan-in initialization.
+Its output is a scaled average. We take a smaller output scale
+and correspondingly larger common rate than in the usual
+mean-field parameterization. A first update creates the vote.
+A second update transmits it through the remaining layers.
+We control every subsequent prediction through a polynomial
+number of updates on one reused sample. At any fixed depth,
+one of our regimes allows all widths and sample sizes above
+polynomial thresholds.
+\end{abstract}
+
+\section{A one-bit test for strong learning}
+Let $X$ be uniform on $\{-1,1\}^d$ and let $f$ be a Boolean
+label with values $\pm1$. The vector of raw bit correlations
+is $u=\E[Xf(X)]$. Define
+\[
+       C(x)=\sgn(u^\top x),\qquad \rho=\E[f(X)C(X)] .
+\]
+The learner does not receive $u$, $C$ or $\rho$. These statistics
+describe what it learns. In the regime below the first hidden layer
+computes $C$ up to individual neuron orientations. The same occurs
+in every subsequent layer. Thus the sign of the best linear
+prediction, even if quite imperfect, becomes the information the
+network uses. Because $C$ is balanced when there are no ties,
+$\rho C$ is the best multiple of $C$ and equals the conditional
+mean given $C$ for balanced targets. For unbalanced targets the
+bias-free odd network cannot learn the constant term.
+
+\paragraph{Model.}
+Take a fixed $H\ge2$ and $m$ neurons in each hidden layer. Write
+\[
+ z_1=Wx,\quad z_l=V_l h_{l-1},\quad V_l=U_l/\sqrt m\ (l\ge2),
+ \quad h_l=\tanh z_l,\quad F=\frac{a^\top h_H}{mL}.
+\]
+Initialize all entries independently as centered Gaussians of
+variance $1/d$ in $W$, $\sigma^2$ in each $U_l$ and one in $a$.
+There are no biases. Use $n$ independent labeled inputs, reused
+in every step. Take simultaneous gradient steps on their average
+$(F-f)^2/2$ with the \emph{same constant step}
+$m\eta L^2$ in $W,U_l,a$. In particular the factors $1/\sqrt m$
+are in the forward map. Here $0<\eta<1$ is fixed and $L=d^\alpha$
+for $0<\alpha<1/2$. Equivalently one can use the output average
+without the $L$, train on labels $\pm L$ at step $m\eta$, then
+divide the predictions by $L$. This is a large-feature-update
+regime. A guarantee for $L=1$ would be a different result.
+
+\begin{theorem}\label{thm:vote}
+Fix $0\le b<\alpha<1/2$ and $c>0$. Suppose at every sufficiently
+large dimension
+\begin{equation}\label{eq:margin}
+    \min_{x\in\{-1,1\}^d}|u^\top x|\ge d^{-b},
+                 \qquad |\rho|\ge c .
+\end{equation}
+One can use the following Gaussian gains:
+\begin{itemize}
+\item $\sigma=1$ for $2\le H\le32$,
+\item any fixed $0<\sigma\le1/2$ at any fixed depth,
+\item at any fixed depth all positive fixed gains except possibly
+an isolated set, or $\sigma=1+1/\log d$.
+\end{itemize}
+Choose $0<\epsilon<\alpha-b$, take $n\ge d^{1+2b+\epsilon}$,
+$m\ge d^\epsilon$, and use any of the following width ranges.
+\begin{enumerate}
+\item At two hidden layers there is no upper bound on width.
+\item At three hidden layers there is no upper bound if
+$1/2-\alpha<\epsilon/6$.
+\item At any stated depth one can take $m\le d^{2\alpha-\epsilon}$.
+\item At any stated depth, if $\alpha>(1+b)/3$, there is no
+upper bound on width provided $m,n$ are independently above
+sufficiently large polynomial thresholds in $d$.
+\end{enumerate}
+There exist constants $\xi,\omega>0$ such that with probability
+tending to one,
+\begin{align}
+  \sup_{0\le t\le d^\xi}\inf_{s\in\R}
+       \|F_t-s C\|_2 &\le d^{-\omega},                 \label{eq:preserve}\\
+  \sup_{K\log d\le t\le d^\xi}
+       \|F_t-\rho C\|_2 &\le d^{-\omega}               \label{eq:fit}
+\end{align}
+for a suitable fixed $K$. The norm is RMS on a fresh example
+conditional on the trained weights. Throughout steps $2\le t\le
+d^\xi$, at each layer $l$ a single fixed vector $s_l$ of $m$
+signs satisfies
+\[
+   \left(\E_X\|h_l^t(X)-s_l C(X)\|_m^2\right)^{1/2}
+       \le d^{-\omega},\qquad
+   \|v\|_m^2=m^{-1}\sum_i v_i^2 .
+\]
+The first layer satisfies this conclusion already at step one.
+\end{theorem}
+
+Thus the best test MSE through the deadline is
+$1-\rho^2+O(d^{-\omega})$. It tends to zero exactly when $f$
+agrees with $C$ outside a vanishing fraction of inputs.
+To rule out $\rho\to-1$ even along a subsequence, put
+$U=u^\top X/\|u\|_2$. Then $\E fU=\|u\|_2>0$ and
+$\E C U=\E|U|\ge1/\sqrt3$ by H\"older since $\E U^2=1$
+and $\E U^4\le3$. Hence Cauchy--Schwarz gives
+$2(1+\rho)=\E(f+C)^2\ge1/3$. For late steps the sign error
+is $(1-|\rho|)/2+o(1)$.
+
+One may have far more parameters than examples even in case 3.
+At its upper width and lower sample thresholds the ratio $md/n$
+grows as $d^{2(\alpha-b-\epsilon)}$ up to rounding. Case 4
+allows unbounded width, with larger sample thresholds. The
+proof for cases 1--3 is elementary apart from standard Gaussian
+estimates. Appendix~\ref{sec:large} proves case 4 by controlling
+the information in the first two matrix updates.
+The constants in the theorem can be poor. The claim is uniform
+over the indicated polynomial interval. It leaves open times
+beyond this interval, smaller samples and rules with ties or very
+small correlation with their vote.
+
+\subsection{Two examples}
+Choose an odd $k\to\infty$ with $k\le d^{1-\epsilon_1}$ for a
+fixed $\epsilon_1>0$. The choice of bits below and their orientations
+can be hidden. For majority on $k$ bits each oriented bit has
+correlation
+\[
+     p_k=2^{-(k-1)}\binom{k-1}{(k-1)/2}\asymp k^{-1/2}.
+\]
+Thus $C=f$. Take $(1-\epsilon_1)/2<b<\alpha<1/2$, with $\alpha>(1+b)/3$
+if using case 4. Such an $\alpha$ exists for every $b<1/2$.
+For majority of three independent votes, each itself majority on
+$k$ distinct bits disjoint from the other votes, each oriented
+bit has correlation $p_k/2$. Here $C$ is flat majority on the
+$3k$ bits. With $\gamma=\arcsin(1/\sqrt3)$,
+\[
+        \rho\ \longrightarrow\ -\tfrac12+6\gamma/\pi .
+\]
+Indeed the three normalized group sums converge to independent
+standard normals. The probability that the total is positive and
+two specified groups are negative tends to $1/8-\gamma/(2\pi)$
+by expanding the three sign indicators. Odd terms vanish, and
+the sign correlation of standard normals of correlation $r$ is
+$2\arcsin(r)/\pi$ by the planar angle formula. There are six such
+disjoint disagreement events including the sign reversals. The
+limiting MSE is about $0.54$. A short description by a circuit of
+votes does not suffice for strong learning in this regime.
+
+\paragraph{Why changing the features matters.}
+Even the first example with $k\to\infty$ cannot be learned to
+vanishing RMS by arbitrary polynomial-norm linear readouts of
+any initial hidden layer, or by the initial linearization with
+polynomial parameter movement. Norms here are row RMS for a
+readout used with averaging and for increments in $W,U_l,a$.
+Indeed the expected initial Gram operators in either case commute
+with signed permutations, hence have a common eigenvalue within
+each Fourier level $j$. Their traces are at most $O_H(d)$
+by bounded masks and bounded moments of the operator norms of
+the $V_l$ and the readout RMS. For the tangent operator this
+follows immediately from the gradient formulas below. Thus the
+expected squared norm of the adjoint applied to a fixed unit
+vector on level $j$ is $O_H(d/\binom dj)$. Test against the
+unit direction of majority's projection on a sufficiently high
+fixed odd level. That projection has norm bounded away from zero.
+For instance at level $2r+1$ each coefficient on the $k$ bits
+has magnitude $p_k\binom{(k-1)/2}r/\binom{k-1}{2r}$. This follows
+by differentiating in one bit and averaging the remaining
+character on the tied slice using
+$(1-z^2)^{(k-1)/2}$. Markov's inequality gives the obstruction
+for every fixed polynomial norm budget, including data-dependent
+directions. The initial output itself tends to zero in RMS.
+This comparison concerns numerical predictions.
+
+\input{first}
+\input{memory}
+\input{persistence}
+\input{gains}
+
+\appendix
+\input{large}
+\input{shift}
+\input{entropy}
+\begin{thebibliography}{9}
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}. AI-works.
+\bibitem{linear}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning a Boolean rule from the sign of its linear projection}.
+AI-works.
+\bibitem{recursion}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a
+Gaussian recursion?} AI-works.
+\bibitem{bonami}
+R.~O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

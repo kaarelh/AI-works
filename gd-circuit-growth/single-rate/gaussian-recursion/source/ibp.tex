@@ -1,0 +1,107 @@
+\section{Two integration by parts identities}\label{sec:ibp}
+
+A column $D$ used as a test in this section depends smoothly on the
+sources of the computation, possibly also on auxiliary independent
+variables. Gaussian matrices enter it only through the computation's
+input and call outputs, with the same formal perturbation convention.
+Use tests of polynomial growth with polynomially bounded derivatives
+at each fixed program size. Define
+\[
+        N(D)=\big|\|D\|_\infty\big|_4+
+                    \sum_r\big|\|D_{t_r}D\|_{\op}\big|_4.
+\]
+For a column $u$, write $[u]=m^{-1}\sum_i u_i$, and for a square
+matrix write $\diag A$ for the column of its diagonal entries.
+Products of columns inside brackets are pointwise.
+
+\begin{lemma}\label{lem:ibp}
+For each $a\in\Ss$,
+\begin{align}
+  \left|\E[\xi_a D]-\sum_r S^m_{ar}\E[\diag D_{t_r}D]\right|
+                  &\le M N(D)/\sqrt m,\label{eq:ibp1}\\
+  \sum_b\left|\E\left[D\left(\diag D_{t_b}\xi_a-
+                          \one_{\{a=b\}}\one\right)\right]\right|
+                  &\le M N(D)/\sqrt m.                 \label{eq:ibp2}
+\end{align}
+Here the brackets immediately following $\E$ include row averaging.
+\end{lemma}
+
+\begin{proof}
+For input $a$ these are Gaussian integration by parts and a direct
+derivative. Fix a call $a$, writing the matrix in its orientation
+as $G$. For any test or computed quantity $F$, differentiation in its
+actual Gaussian entry satisfies
+\begin{equation}\label{eq:raw}
+ \sqrt m\,\partial_{G_{ij}}F
+  =\sum_{r\ppr a}(\partial_{t_{r,i}}F)q_{r,j}
+     +\sum_{r\bwd a}(\partial_{t_{r,j}}F)q_{r,i}.
+\end{equation}
+This is the chain rule with one direct insertion at every occurrence
+of the entry. All subsequent uses are included by the derivatives
+in $t$. It holds in the presence of the external perturbations too.
+
+For \eqref{eq:ibp1} start from
+$m^{-3/2}\sum_{ij}\E G_{ij}D_i q_{a,j}$. Integrate by parts and use
+\eqref{eq:raw}. For parallel calls $r$, the derivative on $D_i$
+gives
+\[
+           \E\left(\ip{q_a}{q_r}\,\frac{\tr D_{t_r}D}{m}\right).
+\]
+Replace the first factor by $S^m_{ar}$ at total cost
+$M N(D)/\sqrt m$ by \eqref{eq:concentrate}. The derivative on
+$q_{a,j}$ costs at most $M N(D)/m$ after summation over $r$,
+since its numerator has the form
+$q_r^\top J_{q_a,r}D$ with denominator $m^2$.
+For opposite $r$, the derivative on $q_{a,j}$ gives
+\[
+            \E\left(\frac{\tr J_{q_a,r}}m\,[D q_r]\right).
+\]
+Replace the trace factor by $c^m_{ar}$ using the summed trace
+estimate of \eqref{eq:concentrate}. These terms are precisely
+removed in $\xi_a$. The other opposite contribution is bounded by
+$M N(D)/m$, using $q_r^\top (D_{t_r}D) q_a/m^2$.
+All products are estimated by H\"older and Lemma~\ref{lem:der}.
+
+For \eqref{eq:ibp2} fix $b$. Removing the direct identity term in
+$D_{t_b}h_a$ leaves the expectation
+\[
+                 m^{-3/2}\sum_{ij}
+                    \E G_{ij}D_i(J_{q_a,b})_{ji}.
+\]
+When differentiating $J_{q_a,b}$ first interchange its $t_{b,i}$
+derivative with $\partial_{G_{ij}}$ and then use \eqref{eq:raw}.
+For a parallel $r$ put $\alpha=i,\beta=j$, and for an opposite
+$r$ put $\alpha=j,\beta=i$. Up to the common factor $m^{-2}$ the
+three resulting summands are
+\begin{align*}
+   &(\partial_{t_{r,\alpha}}D_i)\,q_{r,\beta}(J_{q_a,b})_{ji},\\
+   &D_i\,(\partial_{t_{b,i}}\partial_{t_{r,\alpha}} q_{a,j})
+                                         q_{r,\beta},\\
+   &D_i\,(J_{q_a,r})_{j\alpha}(J_{q_r,b})_{\beta i}.
+\end{align*}
+For the first, bound the absolute sum over $i,j$ by
+$\|D_{t_r}D\|_{\op}\|q_r\|_\infty\,m\|J_{q_a,b}\|_{\HS}$,
+and use $\|J\|_{\HS}\le\sqrt m\|J\|_{\op}$. For the second use
+$\|D\|_\infty\|q_r\|_\infty\,m\|D^2_{t_b,t_r}q_a\|_{\HS}$,
+since the indexed tensor entries are distinct. Both costs, after
+expectation and summation over $r,b$, are at most $M N(D)/\sqrt m$
+including the denominator. For the third term in the parallel
+case use $\|D\|_\infty\|J_{q_a,r}\|_{\HS}\|J_{q_r,b}\|_{\HS}$
+at total cost $M N(D)/m$.
+
+The third term in the opposite case is exactly
+\[
+        \E\left(\frac{\tr J_{q_a,r}}m
+                             \,[D\,\diag J_{q_r,b}]\right).
+\]
+Replace its trace factor by $c^m_{ar}$ at total cost
+$M N(D)/\sqrt m$ by \eqref{eq:concentrate} and the summed operator
+bounds. The replacement is the derivative of the feedback subtracted
+in $\xi_a$. This proves \eqref{eq:ibp2}.
+\end{proof}
+
+The second identity is useful because the first contains total
+derivatives through all later uses of a perturbed signal. Applying
+the second to their diagonals will leave just scalar partial
+derivatives. The terms with two factors of $J$ explain why only
+calls in the opposite orientation enter the feedback.

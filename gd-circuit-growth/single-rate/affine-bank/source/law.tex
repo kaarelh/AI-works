@@ -1,0 +1,145 @@
+\section{The gate law}\label{sec:law}
+
+\subsection{Two scalar functions}
+
+For centered jointly Gaussian $Z,Z'$ of variances $1+B,1+B'$
+and covariance $1+C$ put
+\[
+        K(B,B',C)=\E\phi(Z)\phi(Z'),\qquad
+        K_1(B,B',C)=\E\phi'(Z)\phi'(Z').
+\]
+Starting with a specified $q_1(t)$, iterate
+\[
+     (q_l,d_l)(t)=(K,K_1)(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t))
+                                          \qquad(2\le l\le H).
+\]
+Use two initial conditions as in \cite[Section 1]{kernel}.
+\begin{itemize}
+\item Starting with $q_1(t)=K(1,1,t)$ put
+$\kappa=\prod_{l=2}^H d_l$.
+\item Starting instead with $q_1(t)=t$, put
+\[
+   T_2=1+q_1,\qquad T_l=1+q_{l-1}+d_{l-1}T_{l-1}
+                       \quad(3\le l\le H),\qquad
+   \Phi=q_H+T_H d_H .
+\]
+\end{itemize}
+The products are pointwise. The series of $\kappa,\Phi$
+in powers of $t$ have strictly positive coefficients at
+all orders. Indeed for standard Gaussians with correlation
+$\rho$, the expectation of a product of two copies of a
+function $g$ is a series in $\rho$ with coefficients the
+squares of the orthonormal Hermite coefficients of $g$.
+Use $g(z)=\phi(\sigma z)$ or $\phi'(\sigma z)$ at the
+respective standard deviations. Neither is a polynomial,
+so there are arbitrarily high nonzero coefficients.
+The first correlation $(1+t)/2$ supplies every degree,
+and subsequent substitutions and products preserve positivity.
+All the series converge absolutely at one.
+
+\begin{lemma}\label{lem:tail}
+There are constants $C,c>0$ depending only on $H$ such that
+\[
+                 \sum_{j>u}\Phi_j/\Phi(1)\le C e^{-c\sqrt u}
+                                        \qquad(u\ge0).
+\]
+The same estimate holds for $\kappa$.
+\end{lemma}
+\begin{proof}
+First consider the Hermite series of $g$ above, where
+$1\le\sigma\le\sqrt2$. Let $p_j$ denote the orthonormal
+probabilists' Hermite polynomial and let $a_j=\E g(Z)p_j(Z)$
+for a standard normal $Z$. The functions $g$ are analytic
+and uniformly bounded in a common strip about the real line,
+by the elementary formula for $\tanh$. Thus the Cauchy bound
+gives $\sup |g^{(h)}|\le C^{h+1} h!$ on the line. Gaussian
+integration by parts $h$ times and Bessel's inequality give
+\[
+        \sum_{j\ge h}\frac{j!}{(j-h)!}a_j^2
+                          \le \E |g^{(h)}(Z)|^2
+                          \le C^{2h+2}(h!)^2 .
+\]
+For $j>u$ and $1\le h\le u/2$ the multiplier is at least
+$(u/2)^h$. Taking $h=\lfloor c_1\sqrt u\rfloor$ with small
+fixed $c_1$ gives the desired bound, also after normalizing
+by $\E g(Z)^2$ which stays bounded below.
+
+Normalize each nonnegative series by its value at one to
+obtain a probability generating function. Positive sums give
+mixtures and products give independent sums. Substitution into
+an outer series with argument taking value one at one gives
+the law of a sum of independent copies of an inner random
+variable, with count chosen independently from the outer law.
+The correlations $(1+q_{l-1}(t))/(1+q_{l-1}(1))$ are of this
+form as inner laws.
+
+The tail estimate is preserved under these operations. For
+the random sum, suppose a nonnegative count $R$ and independent
+identically distributed nonnegative variables $X_i$ all satisfy
+such estimates. Choose $a>0$ small enough that
+$M_0=1+\E X_1\exp(a\sqrt{X_1})$ is finite. For $u\ge1$,
+\[
+       \E\big[e^{a X_1/\sqrt u}\ind_{\{X_1\le u\}}\big]
+              \le 1+a M_0/\sqrt u
+\]
+by $e^t-1\le t e^t$ for $t\ge0$. Discard $R>u/(2M_0)$ and
+the event that any of the first $\lfloor u/(2M_0)\rfloor$
+variables exceeds $u$. Both cost $O(e^{-c'\sqrt u})$ for
+some $c'>0$. Apply exponential Markov to the truncated sum
+with parameter $a/\sqrt u$. The remaining probability is
+at most $e^{-a\sqrt u/2}$. Mixtures of a fixed finite list
+and fixed independent sums are immediate. Apply the argument
+through the finitely many scalar recursions.
+\end{proof}
+
+Take any $C_H$ with $c\sqrt{C_H}\ge 12$ for the bound on
+$\Phi$ in Lemma~\ref{lem:tail}. Thus the cutoff in the
+circuit alters the gate law by at most $O_H(d^{-12k})$
+in total variation. Its expected number of factors stays
+bounded in terms of $H$ alone.
+
+\subsection{Generating a random affine threshold}
+
+Draw $w\sim N(0,I_d/d)$ and $b\sim N(0,1)$ independently.
+Set $c_j(b)=\E_Z\phi'(b+Z)p_j(Z)$ for $Z$ standard normal.
+Independently generate Gaussian polynomials
+\[
+      D_l(y)=\sqrt{\kappa_l}\,d^{-l/2}
+           \sum_{i_1,\ldots,i_l=1}^d g^{(l)}_{i_1\ldots i_l}
+                            y_{i_1}\cdots y_{i_l},
+                        \qquad 0\le l\le J
+\]
+using independent standard normals in all slots. At $l=0$
+use one Gaussian times $\sqrt{\kappa_0}$. The polynomial in
+\eqref{eq:score} is
+\begin{equation}\label{eq:finite}
+      V_J(y)=\sum_{j+l\le J} c_j(b)p_j(w^\top y) D_l(y).
+\end{equation}
+
+Extending the independent draws to every order gives a Gaussian
+process $D(y)=\sum_{l\ge0}D_l(y)$ of covariance
+$\kappa(y^\top y'/d)$, since each power is the covariance of
+the corresponding Gaussian tensor. The sum converges in second
+moment. The full score and the two kernels of~\cite{kernel} are
+\begin{align}
+ P(x)&=\E_Y f(Y)(1+x^\top Y)\phi'(b+w^\top Y)D(Y),
+                        &\sigma(x)&=\sgn P(x),\label{eq:full}\\
+ \Lambda(x,x')&=\E_{w,b,D}\sigma(x)\sigma(x'),
+                        &\Gamma(x,x')&=\Phi(\Lambda(x,x')).
+                                                        \label{eq:ker}
+\end{align}
+Each kernel acts on functions with uniform probability weights.
+We say $f$ is visible if $w_f\ge d^{-A}$ eventually for
+some fixed $A$. This is equivalent to the existence of a
+bounded-degree character of inverse polynomial correlation
+at each large $d$. Indeed the weighted squared mass above
+level $\lceil 2A\rceil$ is $o(d^{-2A})$ by Parseval,
+and $\sum_{S\subseteq[d]}d^{-|S|}\le e$. The reverse
+direction uses just one term.
+
+Theorem 1 of~\cite{kernel} states that the network learns by
+exponent $\tau$ if and only if it is visible and the squared
+mass of $f$ on eigenvalues of $\Gamma$ at most $C/T$ tends to
+zero for every fixed $C>0$. This includes the best iterate
+variant. We next compare $\Gamma$ to the finite random
+features without losing the deadline exponent.

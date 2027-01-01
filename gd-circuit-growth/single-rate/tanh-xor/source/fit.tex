@@ -1,0 +1,87 @@
+\section{Fitting the amplitudes}\label{sec:fit}
+
+We prove Theorem~\ref{thm:curve} first on a fixed fitting
+interval $0\le s_t\le S$. Work on a subsequence on which
+$c$ converges to a positive vector. For each triple write
+$P_j=p_j(c)$ and use the reference readout and coefficient
+\begin{equation}\label{eq:reference}
+ b_j^*(s)=\frac{2c_j}{P_j}(1-e^{-P_j s/4}),\qquad
+        v_j(s)=\tfrac12 P_j b_j^*(s).
+\end{equation}
+Averaging $M_s$ uniformly over the four lists in $\mathcal S$
+gives $\chi_j/2$. Indeed the three singleton terms cancel
+under pair flips, and the cubic coefficient is $1/2$.
+Thus the predictions of these ideal groups with row fractions
+$P_j$ would be $\sum_j v_j(s)\chi_j$, and their normalized
+readouts would satisfy
+\[
+            (b_j^*)'(s)=\half(c_j-v_j(s)).
+\]
+On the interval in question $c_j-v_j(s)\ge\rho_*>0$
+uniformly for all triples.
+
+Choose the typical rows with discarded fraction at most
+$\xi>0$ as in Section~\ref{sec:gaussian}. Their assignment
+frequencies differ from $P_j/4$ by at most $\xi+o(1)$.
+From each row's entry into Lemma~\ref{lem:ray} until
+a common step $t_0$ with $\tau_{t_0}=C d+O(h)$, the prediction
+is uniformly $o(1)$ by~\eqref{eq:bound}. Take $C$ large
+enough to cover all entries. Thus Lemma~\ref{lem:tube}
+applies with $v_j=0$ on these preliminary intervals.
+At the common step all normalized readouts $b_i/R$ on
+typical rows are $o(1)$ and $s_{t_0}=o(1)$.
+
+For the rest of the proof use $v_j=v_j(s_t)$ in
+\eqref{eq:residual}. Write $E_t$ for the maximum, over
+typical rows, of $|b_i/R-b_j^*(s_t)|$ with the chosen
+orientation and triple $j$. By~\eqref{eq:bound} the
+discarded fraction contributes at most $2S\xi+o(1)$
+to the prediction in sup norm. Using the actual assignment
+frequencies, the ideal mixture identity and~\eqref{eq:maj},
+in both sample and population RMS we have
+\begin{equation}\label{eq:fit}
+        \norm{F_t-\sum_j v_j(s_t)\chi_j}
+          \le E_t+C_{S,J}\xi+C' e^{-2Q}+o(1)
+\end{equation}
+as long as the typical rows remain in their neighborhoods.
+Here $C'$ can depend on the typical-row constants, which
+are fixed after $\xi$ is chosen, but is independent of
+sufficiently large $Q$. For each typical row the readout
+increment is $\Delta H_i$ in normalized units. Comparing
+to~\eqref{eq:reference} and using~\eqref{eq:maj} with
+the actual norm in~\eqref{eq:fit} as the residual error gives
+\[
+ E_{t+1}\le(1+\Delta)E_t+
+          \Delta(C_{S,J}\xi+C'' e^{-2Q}+o(1))+O(\Delta^2).
+\]
+More explicitly the scalar error due to a residual perturbation
+is at most its sample RMS by $|\phi|\le1$. Therefore the
+coefficient of $\xi$ after iteration depends only on $S,J$.
+Choose $\xi$ small and then $Q$ large so that both errors
+stay arbitrarily small. The perturbation
+tolerance $\eta$ in Lemma~\ref{lem:tube} can be fixed before
+these choices and the bound on the residual perturbation
+then strictly improves~\eqref{eq:residual}. Induction closes the comparison through $S$.
+
+Since the error bounds can be made arbitrarily small for
+each fixed $S$, this proves~\eqref{eq:curve}, as well as
+the neuron assignment assertion by~\eqref{eq:maj}. The
+subsequence argument removes the assumption that $c$
+converges. For each fixed integer $l$ the convergence on
+$[0,l]$ is uniform for $J\le l$ and $\min_j c_j\ge1/l$
+by the same compactness argument. Choose increasing dimension
+thresholds so the prediction error is at most $1/l$ with
+probability at least $1-1/l$ on that class and interval
+above each threshold, also requiring $\log d\ge l$.
+Taking $S_d$ equal to the largest applicable $l$ gives
+the universal sequence asserted in Theorem~\ref{thm:curve}.
+The limiting projection and minimum-error claims follow
+by orthogonality and positivity of the probabilities.
+
+For Theorem~\ref{thm:xor}, $J=1$, $c_1=P_1=1$. At a fixed
+large $S$ the prediction error in RMS is $e^{-S/4}+o_{\pr}(1)$
+up to rounding the step. By~\eqref{eq:loss} this bounds the
+subsequent test RMS error up to $o_{\pr}(1)$ through
+$s_t\le\log d$. The proposed curve itself is also within
+$e^{-S/4}+o(1)$ of $f$ there. Taking $S$ arbitrarily large
+proves the uniform claim.

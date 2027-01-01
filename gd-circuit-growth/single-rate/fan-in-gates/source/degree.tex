@@ -1,0 +1,177 @@
+\section{Which scalar rules can the readout fit?}
+\label{sec:degree}
+
+We analyze \eqref{eq:flow} in the actual binomial law of $U$.
+Denote this law by $\nu_r$, and standard normal probability
+measure by $\gamma_1$. Write $p_j$ for the orthonormal
+probabilists' Hermite polynomials. We need two elementary
+comparisons between the two laws.
+
+\begin{lemma}\label{lem:compare}
+For every continuously differentiable function $P$,
+\[
+ \|P\|_{L^2(\nu_r)}^2\le C
+       \left(\|P\|_{L^2(\gamma_1)}^2+r^{-1}\|P'\|_{L^2(\gamma_1)}^2\right).
+\]
+For polynomials of degree at most $C_*\log r$ for a fixed
+$C_*$ and all sufficiently large $r$,
+$\|P\|_{L^2(\gamma_1)}\le C\|P\|_{L^2(\nu_r)}$.
+\end{lemma}
+\begin{proof}
+At a lattice point $u$, the mass of $\nu_r$ is at most
+$Cr^{-1/2} e^{-u^2/2}$ and at least a constant times that
+quantity for $|u|\le r^{1/10}$. Indeed Stirling's formula
+has exponent $-r J(u/\sqrt r)$ with
+$J(s)=((1+s)\log(1+s)+(1-s)\log(1-s))/2
+\ge s^2/2+s^4/12$. The extra quartic term absorbs the endpoint
+prefactor for $|s|>1/2$, including the two endpoint masses
+$2^{-r}$, and $J(s)=s^2/2+O(s^4)$ near zero.
+On each cell of radius $r^{-1/2}$ about $u$ the Gaussian density
+is comparable to its value at $u$. Compare $P(u)$ to $P(v)$
+in the cell by integrating $P'$ and applying Cauchy--Schwarz.
+Averaging over the cell and summing proves the first inequality.
+Reversing the comparison on the central cells bounds the central
+Gaussian integral by $C\|P\|_{L^2(\nu_r)}^2+
+C r^{-1}\|P'\|_{L^2(\gamma_1)}^2$.
+For degree $k$, the squared derivative norm is at most $k$
+times the squared norm by $p_j'=\sqrt j\,p_{j-1}$.
+The integral outside the central cells is at most
+$O((k+1)r^{-1/5})$ times the squared norm by the Hermite
+recurrence $u p_j=\sqrt{j+1}p_{j+1}+\sqrt j p_{j-1}$.
+Absorb both errors for $k\le C_*\log r$.
+\end{proof}
+
+\paragraph{Feature coordinates.}
+For each $z$ there is a parameter $\rho(z)$ such that
+\[
+ H_z(u)=\E_N\sgn(\rho(z)u+\sqrt{1-\rho(z)^2}N).
+\]
+If the multiplier of $u$ inside the error function in
+\eqref{eq:H} is $c(z)$, then
+$\rho(z)=\sqrt2 c(z)/\sqrt{1+2c(z)^2}$. The law $\pi$ of
+$\rho(Z)$ is supported on $[0,\rho_*]$ for some $\rho_*<1$
+and has a continuous, strictly positive density on the interior.
+Indeed the multiplier decreases smoothly on $z>0$ from a
+positive constant to zero with nonzero derivative there.
+Let $\mathcal B$ take a function $w\in L^2(\pi)$ to
+$\E_Z w(\rho(Z))H_Z(u)$, evaluated at $u=U(x)$.
+Then the operator in \eqref{eq:flow} on input functions is
+$\mathcal B\mathcal B^*$.
+
+In Gaussian $L^2$ the feature at $\rho$ has expansion
+\[
+       \sum_{j\ {\rm odd}} a_j\rho^j p_j(u),\qquad
+                    |a_j|\asymp j^{-3/4}.
+\]
+This follows by the Hermite generating function for a
+correlated pair. The coefficients are those of $\sgn u$,
+with $a_{2l+1}=2(-1)^l(2l)!/
+(\sqrt{2\pi}\,2^l l!\sqrt{(2l+1)!})$ by integration by parts.
+The exponential decay in $j$ after multiplication by $\rho^j$
+gives convergence also for derivatives in Gaussian $L^2$.
+On every compact interval this identifies the smooth features
+pointwise by the one-dimensional Sobolev inequality.
+The same assertions hold after integration against $w$.
+
+\begin{lemma}[Cost of representing a polynomial]\label{lem:cost}
+For a constant $c>0$ the truncation of $\mathcal B w$ at odd
+degrees through $k$ has RMS error at most
+$C e^{-ck}\|w\|_{L^2(\pi)}$ in $\nu_r$.
+Conversely let $P$ be an odd polynomial of degree $k\le C_*\log r$
+and norm at most two in $\nu_r$. For $0<\epsilon<1/2$ there
+exists $w$ with
+\[
+       \|\mathcal B w-P(U)\|_2\le\epsilon,\qquad
+       \|w\|_{L^2(\pi)}\le \exp(C(k+1+\log(1/\epsilon))).
+\]
+\end{lemma}
+
+\begin{proof}
+The first assertion follows from the expansion and
+Lemma~\ref{lem:compare}, with the derivative cost absorbed
+by an exponential. For the second use only a fixed interval
+$[\rho_0/2,\rho_0]$ with $\rho_0$ small. Write $P=\sum P_j p_j$,
+so $\sum |P_j|^2\le C$ by Lemma~\ref{lem:compare}.
+For an integer $J\ge k$ seek moments
+\[
+ \int w(\rho)(\rho/\rho_0)^j\,d\pi(\rho)
+      =\begin{cases}
+        P_j/(a_j \rho_0^j)& j\le k,\ j\text{ odd},\\
+        0&\text{otherwise}
+        \end{cases}
+                 \qquad (0\le j\le J).
+\]
+One can solve with norm at most
+$C(\rho_0) A^J\rho_0^{-k}$ for an absolute $A>1$.
+Indeed on $[1/2,1]$ the sum of absolute monomial coefficients
+of a polynomial of degree $J$ is at most $C A_0^J$ times
+its Lebesgue $L^2$ norm. Expand in orthonormal Legendre
+polynomials shifted to this interval. The usual three-term
+recurrence, with argument $4x-3$, bounds the coefficient sum
+of the $j$th basis element by $C A_1^j$ since the recurrence
+coefficients are bounded. Cauchy--Schwarz gives the estimate.
+The density on the chosen interval is bounded below, so
+the prescribed moments define a linear functional on polynomials
+in $\rho/\rho_0$ with the claimed norm, enlarging $A$ to absorb
+the polynomial growth of $1/|a_j|$. Take its Riesz representative
+on that interval and extend by zero.
+
+The coefficients of $\mathcal B w$ now match $P$ through $J$,
+with the remaining Gaussian coefficients bounded by
+$C\|w\|_{L^2(\pi)}\rho_0^j$. Including derivatives and applying
+Lemma~\ref{lem:compare} bounds the tail by
+$C(\rho_0)(J+1)(A\rho_0)^J\rho_0^{-k}$.
+Choose $\rho_0$ first with $A\rho_0<1/2$, then $J$ a sufficiently
+large constant times $k+1+\log(1/\epsilon)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $h_0=\mathcal B w_0$ with $w_0=\sqrt{2/\pi}$.
+By integrating \eqref{eq:flow}, each $h_\tau(U)$ is
+$\mathcal B w_\tau$ with norm of $w_\tau$ at most $1+2\tau$,
+since $\|\mathcal B^*\|\le1$ and the residual norm contracts.
+If the available effective time is $r^{o(1)}$, the first part of
+Lemma~\ref{lem:cost} gives approximants of degree $o(\log r)$
+with vanishing RMS error uniformly in that time. For example,
+take the cutoff a large constant times the log of one plus
+the available time, plus $\sqrt{\log r}$. By
+Theorem~\ref{thm:flow} this is necessary for strong learning,
+also with the best iterate. More explicitly, the deterministic
+distance to that polynomial subspace is bounded by the best
+RMS error plus the two approximation errors on the event of the
+trajectory theorem. The initial two iterates cannot attain
+vanishing error.
+
+Conversely, approximate the polynomials of the statement by
+$\mathcal B w$ with vanishing error, say using
+$\epsilon=1/\log r$ for sufficiently large $r$. The norm is
+$r^{o(1)}$. Spectral calculus gives, for $\tau>0$,
+\[
+ \|f-h_\tau(U)\|_2
+  \le\|f-\mathcal B w\|_2+
+         C\tau^{-1/2}\|w-w_0\|_{L^2(\pi)}.
+\]
+Indeed the residual evolves by $e^{-\tau\mathcal B\mathcal B^*}$
+and $\sup_{s\ge0}\sqrt s\,e^{-\tau s}\le C/\sqrt\tau$.
+Taking $\tau=(1+\|w\|)^2\log r$ and rounding up to the next
+effective time gives the desired vanishing RMS by
+Theorem~\ref{thm:flow}.
+\end{proof}
+
+\paragraph{A purely scalar obstruction.}
+The degree condition can rule out even a label determined by
+$U$ with large $\mu$. For odd $r$ take the majority label outside
+$|U|\le1/2$ and alternate signs at consecutive lattice points
+inside it, choosing the alternation to be odd. The loss in
+$\E fU$ relative to majority is at most
+$2\E |U|\1_{|U|\le1/2}$, whose limit is strictly smaller
+than $\E |N|$. Thus \eqref{eq:f} holds. A nonzero polynomial
+of degree $O(\log r)$ has only $O(\log r)$ zeros.
+Pair consecutive points of the alternating interval. In each
+pair with no zero in its closed span the polynomial has one
+strict sign, so at one point the absolute error is at least one.
+There are order $\sqrt r$ such pairs and each point has mass
+at least $c/\sqrt r$. The zero polynomial fails as well.
+Since Lemma~\ref{lem:cost} gives vanishing truncation error at a
+large constant times $\log r$ even for $\tau\le r^{1/100}$, this
+example fails throughout the longer window of Theorem~\ref{thm:flow}.

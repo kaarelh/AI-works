@@ -1,0 +1,196 @@
+\section{After reaching a small residual}\label{sec:finish}
+
+Take any fixed horizon $T\le C_0/\lambda$. We give estimates
+up to that horizon using a size cutoff
+\[
+                 L_{\max}=\delta/\sqrt\lambda
+\]
+for a sufficiently small fixed $\delta>0$ depending on $C_0$.
+The comparison so far is strictly below the cutoff, since
+$L=O(\lambda^{-1/3})$ up to $t_\eps$. The next two lemmas
+let us continue without assuming that predictions remain a
+multiple of a single bit.
+
+\begin{lemma}[Sample loss]\label{lem:loss}
+With probability tending to one, if the run has had
+$L\le L_{\max}$ and sample residual norm at most two
+through the current step, the empirical loss
+$\loss=\frac12\|f-F\|_n^2$ satisfies
+\begin{equation}\label{eq:loss}
+       \loss^+\le (1+C\lambda)\loss
+                   -\tfrac12\|\Theta^+-\Theta\|^2+d^{-30}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+It suffices to work with $B_0$ throughout the step by
+Section~\ref{sec:features}. Put $r=f-F_\Theta$,
+$\dot\Theta=J_\Theta^*r$, and $N=\|\dot\Theta\|$.
+By~\eqref{eq:J},
+\[
+          N\le C\lambda L_{\max}^2\|r\|_n,\qquad
+  \|F_{\Theta+\dot\Theta}-F_\Theta\|_n
+                         \le C\lambda L_{\max}^2 N.
+\]
+The first variation paired with $r$ is $N^2$. We bound
+the higher-order terms in this pairing. Write
+$H_j=U_j^+-U_j$ and $Z_3=V^+ U_2^+-V U_2$ for the
+normalized upper preactivation change. The fourth moment
+bounds of~\eqref{eq:feature}--\eqref{eq:J} yield
+\[
+        \|H_2\|_{4,n}\le C\lambda N,\qquad
+        \|Z_3\|_{4,n}+\|H_3\|_{4,n}
+                         \le C\lambda L_{\max} N .
+\]
+The cross terms $\dot a^\top H_3$ and
+$a^\top D_3\dot V H_2$ therefore cost
+$C\lambda L_{\max} N^2$ in the pairing.
+
+For the top activation remainder use the coordinate bound
+$C\min(|Z_{3i}|,\sqrt m |Z_{3i}|^2)$ by bounded first and
+second derivatives. The readout equation and the residual
+bound at all past steps imply
+\[
+             \sqrt m|a_i|\le\sqrt m|a_{0i}|+2C_0/\lambda .
+\]
+Outside the initial tail $\sqrt m|a_{0i}|>\lambda^{-1}$,
+the pairing costs at most $C_{C_0}\lambda^{-1}
+\|r\|_n\|Z_3\|_{4,n}^2\le C_{C_0}\delta^2 N^2$.
+The tail costs less than $d^{-35}$ by the tail bound in
+Section~\ref{sec:moments} and the linear remainder estimate.
+
+For the lower activation remainder
+$H_2-D_2\dot W U_1$, separate the factors $V-V_0$ and
+$V_0$ in the coefficient $a^\top D_3 V$.
+Every column of $V-V_0$ has length at most
+$2 C_0 L_{\max}/(\lambda\sqrt m)$, by summing the
+true gradient increments~\eqref{eq:derivative} and using
+$|U_{2i}|\le1/\sqrt m$. This column bound applies also
+with the trained $B$. The quadratic remainder for the
+learned part therefore costs at most
+\[
+       C_{C_0}\lambda^{-1}L_{\max}^2
+                    \|r\|_n\|\dot W U_1\|_{4,n}^2
+                          \le C_{C_0}\delta^2 N^2.
+\]
+For the initial part use only the linear remainder and
+the bounded norm of $V_0$. Its cost is
+\[
+       C\|r\|_n L_{\max}\lambda N
+                         \le N^2/8+C\lambda\|r\|_n^2 .
+\]
+This split avoids any maximum-entry assumption on the
+backward signal from the frozen Gaussian matrix.
+The squared prediction change costs $C\delta^4 N^2$.
+Choosing $\delta$ small proves~\eqref{eq:loss}, allowing
+the stated negligible errors for $B$.
+\end{proof}
+
+\begin{lemma}[Test comparison]\label{lem:test}
+With probability tending to one, uniformly on $L\le d$,
+\begin{equation}\label{eq:test}
+    \left|\|f-F_\Theta\|_n-\|f-F_\Theta\|_2\right|
+                          \le C\lambda L^2+o(1).
+\end{equation}
+The comparison also holds on the actual path including $B$
+in the size range above.
+\end{lemma}
+\begin{proof}
+Form
+\[
+   F^\circ=\frac{1}{\sqrt m}a^\top
+        \phi\big(Z_3^0+\sqrt m (V-V_0)U_2\big),
+                   \qquad Z_3^0=\sqrt m V_0 U_2^0 .
+\]
+In sample and population RMS,
+\[
+ \|F_\Theta-F^\circ\|_{\rms}
+    \le\|a\|\|V_0\|_{\op}\|U_2-U_2^0\|_{\rms}
+                    \le C\lambda L^2 .
+\]
+It remains to compare the two norms for $F^\circ$ uniformly.
+Condition on initialization. The shifts $Z_3^0,Z_2^0=
+\sqrt m W_0 U_1$ are now fixed, independent of the sample.
+
+Here are details ensuring no dependence on the width in the
+uniform estimate. Write $b_i=\sqrt m a_i$,
+$p_i=\sqrt m (V-V_0)_{i,:}$ and $w_j=\sqrt m(W-W_0)_{j,:}$.
+Each array has RMS row length at most $d$ when $L\le d$.
+We have
+\[
+ F^\circ=m^{-1}\sum_i b_i\phi(Z_{3i}^0+p_i U_2),\quad
+ p_i U_2=m^{-1}\sum_j q_{ij}\phi(Z_{2j}^0+w_j U_1),\quad
+                 q_{ij}=\sqrt m\,p_{ij}.
+\]
+Discard outer rows with $|b_i|$ or $\|p_i\|$ above $d^8$.
+This changes the score by $O(d^{-6})$ in sup norm by
+Cauchy--Schwarz. For each remaining $i$ the RMS of $q_{ij}$
+over $j$ is at most $d^8$. Discard inner summands with
+$|q_{ij}|$ or $\|w_j\|$ above $d^{40}$. This changes each
+$p_i U_2$ by at most $C d^{-24}$. Thus the final truncation
+changes the score by $o(d^{-2})$.
+
+For an explicit uniform argument use absolute Rademacher
+complexity, the expectation in independent fair signs of
+$\sup_g |n^{-1}\sum_l\epsilon_l g(X_l)|$. Allow all remaining
+coefficients to vary independently within the stated bounds,
+with zero coefficients representing discarded summands.
+For a fixed $j$ the inner activation has complexity at most
+$C(1+d^{40})/\sqrt n$ by scalar contraction, subtracting
+the fixed shift value at zero and using $\|U_1\|\le1$.
+Indeed the linear class uses the second moment of the
+signed sum of the features. Multiplying by $q_{ij}$
+and averaging bounds the complexity of each inner score
+by $C d^{80}/\sqrt n$. Applying contraction at each outer
+row and averaging again gives at most $C d^{88}/\sqrt n$.
+The clipped score is bounded by $d^8$. Contraction for
+the squared loss on this interval and symmetrization bound
+the expected supremum discrepancy of squared errors by
+$C d^{96}/\sqrt n=o(1)$. These scalar contraction estimates
+use only the ordinary Lipschitz contraction inequality for
+sums of independent signs, which allows a different fixed
+Lipschitz function at each observation. Markov, removal of
+the truncations and the inequality
+$|\sqrt u-\sqrt v|\le\sqrt{|u-v|}$ finish the argument.
+\end{proof}
+
+\paragraph{Conclusion of the positive result.}
+Start from~\eqref{eq:hit}. Through the comparison stage
+the residual has sample norm at most two with high
+probability. To see this throughout, the comparison
+errors in scores from parameter displacement are
+$o(1)$ uniformly, by~\eqref{eq:J} and the tracking estimate.
+For the reference scores one can also use the uniform bound
+\[
+           \|F_*\|_n\le C\lambda P^3 .
+\]
+Where this crude bound would exceed $1/2$, we need the
+sharper approximation~\eqref{eq:refout}. We justify the
+required uniformity here. Along the reference trajectory
+the score and $\lambda\Lambda Q\zeta$ change at speed
+at most $C\lambda P^4$ in $z$ by~\eqref{eq:J} and
+\eqref{eq:product}. For $P$ above a sufficiently large
+fixed cutoff, $dP/dz\asymp P^2$, so they are Lipschitz
+with a fixed constant in $\lambda P^3$. Take a finite mesh
+of arbitrarily small fixed spacing in that bounded scalar
+interval. The norm estimates~\eqref{eq:refout} at the
+first grid point reaching each mesh level have $E_t=
+O_{\pr}(1)$ by precisely the invariant-index argument for
+$t_\eps$ in Section~\ref{sec:moments}. The grid jumps of
+$\lambda P^3$ vanish. This proves uniform vanishing error,
+and the residual bound follows.
+
+From $t_\eps$ until exit from the hypotheses of
+Lemma~\ref{lem:loss}, summation of~\eqref{eq:loss} gives
+\[
+       \max_t\loss_t+\sum_{t\ge t_\eps}\|\Theta^{t+1}-\Theta^t\|^2
+                                  \le C_{C_0}\eps^2+o_{\pr}(1)
+\]
+through $T$, including the possible exit step in the
+maximum. Cauchy--Schwarz bounds the additional path length
+by $(C_{C_0}\eps+o_{\pr}(1))/\sqrt\lambda$.
+Since the starting size is $O(\lambda^{-1/3})$, a sufficiently
+small fixed $\eps$ rules out both exits with high probability.
+Lemma~\ref{lem:test} now bounds the test residual by
+$C_{C_0}(\eps+\eps^2)+o_{\pr}(1)$ throughout the remaining
+steps. We can take $\eps$ arbitrarily small, and the entry
+time satisfies~\eqref{eq:hitting}. This proves~\eqref{eq:late}.

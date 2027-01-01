@@ -1,0 +1,172 @@
+\section{The upper layers at arbitrary supplied states}
+\label{sec:upper}
+
+Let $\theta$ consist of all parameters except $W,b_1$,
+and let $F_\theta(h)$ be the output at a supplied
+first hidden state. Define
+\[
+      \psi_\theta(h)=\frac{\sqrt M}{\gamma}
+                       \nabla_\theta F_\theta(h).
+\]
+For $l\ge2$ put $D_l=\operatorname{diag}(\phi'(z_l))$.
+Define reverse vectors by $v_H=a$ and
+$v_l=U_{l+1}^\top D_{l+1}v_{l+1}/\sqrt M$ for
+$2\le l<H$. The blocks of $\psi_\theta$ are
+\begin{equation}\label{eq:blocks}
+  h_H/\sqrt M,\qquad D_lv_l/\sqrt M,\qquad
+     \frac{D_lv_l}{\sqrt M}\frac{h_{l-1}^\top}{\sqrt{m_{l-1}}}
+               \qquad(2\le l\le H).
+\end{equation}
+
+\begin{lemma}\label{lem:upper0}
+With probability tending to one to arbitrary polynomial
+accuracy, simultaneously over $h,h'\in[-1,1]^m$,
+\begin{align}
+ |F_{\theta^0}(h)|&\le M^{-(1/2-\alpha)/2},\nonumber\\
+ \left|\ip{\psi_{\theta^0}(h)}{\psi_{\theta^0}(h')}
+                -\Kout(h,h')\right|&\le C M^{-1/8}.
+                                                        \label{eq:ntk}
+\end{align}
+On the same event, for all
+$\|\theta-\theta^0\|\le \delta\sqrt M$ with $0<\delta\le1$,
+\begin{equation}\label{eq:stability}
+ \sup_h\|\psi_\theta(h)-\psi_{\theta^0}(h)\|\le C\sqrt\delta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use the initial Gaussian bounds
+$\|U_l^0\|_{\op}\le C\sqrt M$ for all $l\ge2$ and
+$\|a^0\|_M\le C$. Consider a mesh of the supplied states
+of spacing $M^{-B}$ in maximum norm for a large enough
+fixed $B$. The logarithmic size is $O_B(m\log M)$.
+The same bounds extend from the mesh to the cube with
+negligible extra errors. Indeed each fixed-depth
+forward, reverse or differentiated recursion below
+has a Lipschitz constant at most a fixed power of $M$
+on the initial operator-norm event. This follows by
+matrix multiplication and the bounded activation
+derivatives. The covariance expressions are Lipschitz
+in their three arguments. One may thus first choose
+$B$ sufficiently large. The loss of a constant in
+the first bound of~\eqref{eq:ntk} is avoided by using
+half the displayed tolerance on the mesh.
+
+Conditional on the hidden arrays the initial output
+at each state is a centered Gaussian of variance at
+most $\gamma^2/M$. This gives the first estimate by a
+union bound, since $m\le M^{1/P}$ with $P$ sufficiently
+large. For each pair of states, at each successive layer
+the two preactivations have independent Gaussian pairs
+across rows conditionally on earlier layers. Hoeffding
+and the bounded covariance derivatives give errors
+$O(M^{-1/4})$ for both the normalized inner products
+of activations and those of derivative masks relative
+to $q_l,d_l$. The estimates hold throughout the mesh
+by failure probabilities bounded by $\exp(-c\sqrt M)$
+per pair and fixed depth.
+
+For the hidden parameters through layer $l$ starting at
+layer two, let $A_l$ be the Jacobian of $z_l$ at the first
+state times the transpose of the corresponding Jacobian
+at the other. At initialization
+\[
+ A_2=(1+q_1)I,\qquad
+ A_l=(1+\widehat q_{l-1})I+
+          \frac1M U_l^0 D_{l-1} A_{l-1}D_{l-1}'(U_l^0)^\top ,
+\]
+where the second formula is for $l\ge3$,
+$\widehat q$ is the actual normalized overlap, and
+$D,D'$ refer to the two states. The operator norms
+are bounded by induction. Conditional on lower layers,
+each diagonal entry of the second term differs from
+$M^{-1}\tr(D_{l-1} A_{l-1}D_{l-1}')$ by
+$O(M^{-1/4})$ simultaneously with high probability.
+Use the Gaussian quadratic-form inequality with operator
+norm $O(1)$ and Frobenius norm $O(\sqrt M)$ before
+division by $M$. The failure probability
+$2\exp(-c\sqrt M)$ per entry suffices. Only the
+diagonal of $A_{l-1}$ enters this trace. Induction
+gives diagonal entries $T_l+O(M^{-1/4})$.
+Thus the quadratic form
+$M^{-1}(a^0)^\top D_H A_H D_H'a^0$ is
+$d_HT_H+O(M^{-1/4})$ by one more conditional application
+of the same inequality. Adding the readout contribution
+proves~\eqref{eq:ntk}.
+
+At initialization every $v_l$ has uniformly bounded
+normalized fourth norm over all supplied states. In fact
+conditional on the hidden arrays it is the image of
+$a^0$ by a bounded operator, so by marginal fourth
+moments $\E\|v_l\|_{4,M}\le C$. As a function of $a^0$
+this norm is $O(M^{-1/4})$-Lipschitz. Gaussian
+concentration again gives $\exp(-c\sqrt M)$ tails on
+the mesh.
+
+At a fixed supplied state and at parameter distance
+$\delta\sqrt M$, all upper preactivations and activations
+change by at most $C\delta$ in normalized RMS by forward
+induction. The normalized Euclidean change when a derivative
+mask acts on an \emph{initial} reverse vector is at most
+$C\sqrt\delta$, by H\"older, the fourth norm bound on
+that vector and boundedness and Lipschitz continuity
+of the masks. For $l\ge3$ the operator $U_l/\sqrt M$
+changes in operator norm by at most $\delta$.
+The top vector $a$ changes in RMS by at most $\delta$.
+Backward induction therefore gives $O(\sqrt\delta)$
+normalized RMS changes in every $D_lv_l$. Using
+\eqref{eq:blocks} proves~\eqref{eq:stability}.
+\end{proof}
+
+Let $\gradf(h)$ be any Hilbert space feature map of $\Kout$.
+It has bounded norm, and
+\begin{equation}\label{eq:smooth}
+  \|\gradf(h)-\gradf(h')\|^2
+                \le C\|h-h'\|_m
+\end{equation}
+by Lipschitz continuity of~\eqref{eq:uk}.
+Write $h^t(X)$ for the actual first hidden state and
+$r_t=Y-F_t$ for the residual.
+
+\begin{lemma}\label{lem:path}
+For $\beta>0$ sufficiently small and any first-layer
+trajectory in the cube, the actual upper updates yield
+\begin{align}
+ u_0&=0,\qquad u_{t+1}=u_t+\beta\En r_t\gradf(h^t),
+                       \qquad \|u_t\|\le C(T+1),\nonumber\\
+ F_{\theta^t}(h)&=\ip{u_t}{\gradf(h)}+e_t(h)
+                                                  \label{eq:path}
+\end{align}
+with $\sup_{t\le T,h}|e_t(h)|$ small to arbitrary
+polynomial accuracy. This assertion allows the
+first-layer states to depend on all upper parameters
+and on the sample.
+\end{lemma}
+\begin{proof}
+Put $p_t=\gamma(\theta^t-\theta^0)/\sqrt M$ and
+write $\psi_0=\psi_{\theta^0}$. The exact update is
+$\Delta p_t=\beta\En r_t\psi_{\theta^t}(h^t)$.
+Whenever $\|p_t\|\le C_0(T+1)$, use
+$\delta=C_0(T+1)/\gamma$ in Lemma~\ref{lem:upper0}
+and integrate on the segment from initialization.
+The result is
+\[
+ F_{\theta^t}(h)=
+ \ip{p_t}{\psi_0(h)}+
+    O\left(M^{-(1/2-\alpha)/2}+(T+1)\sqrt\delta\right)
+\]
+uniformly in $h$. The displayed error and the effect
+of replacing $\psi_{\theta^t}$ by $\psi_0$ in the update
+are small to arbitrary polynomial accuracy. The linear
+part of this approximate update is
+$I-\beta\En\psi_0(h^t)\otimes\psi_0(h^t)$, a contraction
+in the sense of norm at most one by bounded features
+and small $\beta$. The inhomogeneous part has bounded
+norm. This proves the assumed bound by induction at
+large fixed $C_0$, and yields $\|r_t\|_\infty\le C(T+1)$.
+Summing the true residuals times the initial features
+thus approximates $p_t$ to arbitrary polynomial accuracy.
+Test against $\psi_0(h)$ and apply~\eqref{eq:ntk} to
+get~\eqref{eq:path}. The same contraction argument there
+bounds $\|u_t\|$.
+\end{proof}

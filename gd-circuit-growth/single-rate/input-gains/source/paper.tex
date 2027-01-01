@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Fourier support test for gradient descent after small input rescalings},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Wt}{\widetilde}
+\newcommand{\ot}{\operatorname{osc}}
+\newcommand{\Cset}{\mathcal C}
+\title{A Fourier support test for gradient descent\\after small input rescalings}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take any Boolean rule on a fixed but unknown set of input bits,
+with no correlations at degrees zero or one. Mark each bit that
+appears in a nonzero Fourier coefficient of the lowest nonzero
+degree. Does the rule depend only on the marked bits?
+We prove this is necessary and sufficient for a Gaussian tanh
+network to learn with vanishing test mean squared error in a
+specified polynomial training window. The network has two
+equally wide hidden layers. It uses one reused sample and
+simultaneous updates of all parameters at one rate, with the
+global output scale chosen for that Fourier degree.
+
+We multiply each input coordinate by a random constant once
+before training. The maximum change in scale can tend to zero.
+This breaks ties in a projection learned by the first layer.
+The criterion requires no nondegeneracy of the original rule.
+A random sign encoding extends it to all bounded Boolean juntas.
+\end{abstract}
+
+\section{What does a small change of units do?}
+
+Take uniform independent input signs $X\in\{-1,1\}^d$ and a
+label $f(X)\in\{-1,1\}$ depending on at most $r$ unknown bits,
+with $r$ fixed. Use the Fourier convention
+$\widehat f(S)=\E f(X)\prod_{s\in S}X_s$. Denote by $k$ the
+smallest cardinality with $\widehat f(S)\ne0$ and set
+\begin{equation}\label{eq:J}
+ J=\bigcup_{\substack{|S|=k\\\widehat f(S)\ne0}}S,\qquad
+ g(X_J)=\E[f(X)\mid X_J].
+\end{equation}
+First assume $k\ge2$. The label is balanced and no single bit has
+a correlation. The test asks whether $J$ contains every relevant bit.
+It uses only the support of the first nonzero level and the list of
+bits the rule depends on.
+
+\paragraph{Learner.}
+Draw independent $U_i^{\rm in}$ uniform on $[0,1]$ once, and set
+\begin{equation}\label{eq:gains}
+   a_i^{\rm in}=\sqrt{1+U_i^{\rm in}/\tau},\quad
+   \tau=\max(2,\log\log\log d),\qquad
+   \widetilde x_i=a_i^{\rm in}x_i .
+\end{equation}
+We consider sufficiently large $d$. Use the same constants for
+each training and test input. One may also take any fixed
+$\tau\ge2$, making the change in units arbitrarily small and
+independent of dimension.
+
+Both hidden layers have width $m$. Let $\phi=\tanh$ and use
+\[
+  h(x)=\phi(W\widetilde x+b),\quad z(x)=V h(x)+c,\quad
+  V=U/\sqrt m,\quad H(x)=\phi(z(x)),\quad
+  F(x)=\frac{a^\top H(x)}{mL}.
+\]
+Initialize $W,b,U,c,a$ as independent centered Gaussian entries,
+independent of the gains, with variance $1/d$ in $W$ and one
+elsewhere. Use the same $n$ independent labeled examples throughout.
+Train every entry of $W,b,U,c,a$ by simultaneous gradient descent
+on the empirical mean of $(F-f)^2/2$, at the constant common rate
+$m\eta L^2$. Fix $0<\delta<1/2$ and $0<\zeta<1/40$, and set
+\begin{equation}\label{eq:scale}
+       \eta=d^{-\zeta},\qquad
+       D=d^{(k-1)/2+\delta},\qquad L=D/\eta.
+\end{equation}
+The rate in the equivalent description using output $a^\top H/m$
+and labels $L f$ is $m\eta$, with predictions divided by $L$.
+
+\begin{theorem}\label{thm:main}
+For any such rule with $k\ge2$, let
+\[
+   T_0=\left\lceil \frac{(\log d)^{1/8}}{\eta}\right\rceil,
+       \qquad
+   T=\left\lfloor \frac{(\log d)^{1/4}}{\eta}\right\rfloor .
+\]
+At every $m,n$ independently above sufficiently large polynomial
+thresholds in $d$, with probability tending to one the following
+hold for test mean squared error $\mathcal E_t=\E_X(F_t(X)-f(X))^2$.
+\begin{enumerate}
+\item If every relevant bit lies in $J$, then
+$\max_{T_0\le t\le T}\mathcal E_t=o(1)$.
+\item In all cases
+$\min_{0\le t\le T}\mathcal E_t\ge \E\operatorname{Var}(f\mid X_J)-o(1)$.
+This is bounded away from zero if any relevant bit is missing.
+\item More generally, if $g(v)\ne0$ implies $g(-v)\ne0$, then
+\[
+   \max_{T_0\le t\le T}\E_X(F_t(X)-g(X_J))^2=o(1).
+\]
+Thus the lower bound in part 2 is attained up to $o(1)$ under
+this symmetry of the support.
+\end{enumerate}
+\end{theorem}
+
+The rate uses $k$. The test need not be run by the learner.
+The theorem concerns scores in squared loss, and leaves open
+other training windows. In particular the number of updates is
+polynomial, while the effective readout time $\eta T$ grows only
+as a power of $\log d$. The maximum input change in
+\eqref{eq:gains} tends to zero slowly. This is enough to show
+a difference from using identical input scales.
+
+\paragraph{Example.}
+On seven bits, mark positions around a cycle. Let $s$ be the
+majority sign and $u$ the size of the minority. Give label $s$
+when $u=0$, $+1$ when $u=1$ and $-1$ when $u=2$. For $u=3$ use
+$-s$ on translates of $\{0,1,2\}$, $-1$ on translates of
+$\{0,1,3\}$ and $+1$ otherwise. The lowest nonzero coefficients
+are pairs at cyclic distances one and three, with values
+$-1/16$ and $1/16$, respectively, by the enumeration in~\cite{ties}.
+Thus $J$ contains all seven bits. With identical input scales
+the two constant patterns cancel the first projection, leading
+to best test mean squared error $1+o(1)$ in this window
+by~\cite{ties}. With \eqref{eq:gains}, Theorem~\ref{thm:main}
+gives vanishing error.
+
+For a contrasting example take four unknown disjoint size-$k$
+parities $A,B,C,D'$ and $f=\operatorname{majority}(A,B,CD')$.
+The first level contains just $A,B$ with coefficients $1/2$.
+Here $g=(A+B)/2$ has support invariant under reversal of all input signs. The theorem gives test error
+$1/2+o(1)$ at each step in the later window.
+
+\input{encoding}
+\input{direction}
+\input{bottom}
+\input{upper}
+\input{fit}
+\begin{thebibliography}{9}
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{ties}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How ties in a learned projection can erase a Boolean rule}.
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

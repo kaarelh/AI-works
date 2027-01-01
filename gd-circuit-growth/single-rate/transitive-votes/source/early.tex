@@ -1,0 +1,134 @@
+\section{Entry from the initial product}\label{sec:early}
+
+Use the auxiliary system
+\begin{equation}\label{eq:product}
+        a'=V y,\qquad V'=a y^\top,\qquad y'=V^\top a
+\end{equation}
+in time $z$. For the deterministic system the two
+spaces of $V$ are each two copies of
+$\ell^2(\{0,1,\ldots\})$. Use
+$a(0)=(e_0,0)$, $y(0)=(0,e_0)$ and
+$V(0)=\diag(I+S,I+S^\top)$ with $S e_i=e_{i+1}$.
+Its first positive blow-up time is $z_\infty$, and
+write $p_\infty(z)$ for its vector norm.
+For the finite system use $a_0,V_0,y_0=W_0v$ from
+the network and compare the triple to
+\[
+ \Theta_*=(a,V,W_0+(y-y_0)v^\top)
+ \quad\text{at}\quad z_t=\alpha\lambda\Lambda q t .
+\]
+We take a dimension-dependent entry threshold
+\[
+          \epsilon=R^{-1/1000},\qquad
+           t_e=\min\{t:p_\infty(z_t)\ge\epsilon R\}.
+\]
+
+We use the product estimates and the reference bounds
+from Section 2 of~\cite{votes} and Lemma 3 of~\cite{curve}.
+Write $P=p_\infty(z_t)$. With high probability the finite
+$p=\|a\|$ differs from $P$ by at most $d^{-30}$
+up to the threshold. This range is contained in
+$p_\infty\le d^{1/4}$ for large $d$.
+At large sizes $p_\infty'=p_\infty^2+O(1)$, and
+\[
+     c=y/\|y\|,\quad u_a=a/\|a\|,\qquad
+     \|y\|=p+O(1/p),\quad V-V_0=p u_a c^\top+O_{\fro}(1).
+\]
+Thus~\eqref{eq:shape} holds, increasing $P$ negligibly
+if necessary. The finite product and its initial value
+are jointly equivariant under independent rotations in
+the two spaces. The unit vectors $c,u_a$ therefore have
+bounded scaled fourth moments at all grid times with
+high probability, by normalized Gaussian moments and
+a polynomial union. The same symmetry controls row
+errors needed for~\eqref{eq:shift}.
+
+In fact for either this reference or a later one with
+$E=0$, the term $V_0(U_{2*}-U_2^0)$ has total vector
+RMS at most $C\lambda P$. Conditional on the right basis
+and the Gaussian functions remaining in $W_0$ after
+disclosing $W_0v$, the second feature here is independent
+of the left rotation. Hence the vector rotates uniformly
+in the left space. The same argument gives a total RMS
+of $C\lambda P$ and uniform rotation for $E U_{2*}$ in
+the present reference. At a given time, after multiplying
+by $\sqrt m$, each coordinate RMS has every fixed moment
+of order at most $C_l(\lambda P)^l$ for moment order $l$.
+For example condition on the function up to rotation,
+diagonalize its average outer product and use the triangle
+inequality on its squared coordinate norms with spherical
+moments. The bound on total RMS uses only events on the
+right and the invariant size estimates, so one can insert
+their indicators in this argument. Thus outside a fraction
+$d^{-62}$ of rows these contributions to the preactivation
+are at most $R^{-1/2}$ simultaneously on the grid with
+high probability, by sufficiently high moments and Markov.
+
+The remaining term $P w c^\top U_{2*}$ uses
+\eqref{eq:proj2} with $M=c^\top$. Except for a fraction
+$d^{-62}$ of rows one has $\sqrt m |w_i|\le R^{1/32}$
+at all grid times by the same spherical bound.
+Consequently~\eqref{eq:shift} holds with
+$\theta_i=\sqrt m P w_i\mu_2 r\lambda$,
+as $P\lambda(1+P R^{-1/16})R^{1/32}=o(1)$.
+Constants or negligible normalizing errors in this
+choice of $w$ can be absorbed into $E$.
+
+\begin{lemma}\label{lem:entry}
+Through $t_e$ the parameter distances to the reference
+satisfy
+\[
+       \max_{t\le t_e}D_t/P_t=O_{\pr}(\epsilon^2),
+                  \qquad D_{t_e}/R=O_{\pr}(\epsilon^3).
+\]
+The scores have vanishing RMS uniformly through $t_e$,
+and
+\[
+          \frac{t_e-t_c}{R^2 L}
+             =-\frac1{\Lambda q\epsilon}
+                                     +O(\epsilon^{-3}/R^2).
+\]
+\end{lemma}
+\begin{proof}
+The time estimate follows by integrating
+$p_\infty'=p_\infty^2+O(1)$ and allowing one step.
+The comparison is the early estimate in Section 4
+of~\cite{votes}, with~\eqref{eq:matrix} in the weighted
+norm above. We specify its use for varying $\epsilon$.
+Up to a small fixed cutoff on $D/P$,
+the mask part~\eqref{eq:blocks} obeys
+\[
+       \|\mathcal M_f\|\le C\lambda P(P/R)D+
+                                     C\lambda^2 P^4 E_t ,
+\]
+and $\|J_*^* f-\lambda\Lambda q\Theta_*'\|\le
+\lambda^2 P^4 E_t$, where $E_t\ge1$ have uniformly
+bounded expectations on the stated events.
+These reference estimates only use that the target is
+Boolean with its bit projection along $Z$. The mask
+bound truncates at scaled size $R/P$ times the typical
+row scale and uses sixth moments as in~\cite{votes}.
+All constants are uniform for $P\le\epsilon R+1$.
+The feedback costs $C\alpha^2\lambda^2 P^5$ per update
+by~\eqref{eq:base}, and the product Euler error costs
+$C(\alpha\lambda)^2P^3$.
+
+Thus writing $D'_t$ for weighted distance,
+$h=\alpha\lambda$ and $\nu=2.99$,
+\[
+       D'_{t+1}\le[1+h(C+\nu\Lambda q P_t)]D'_t+
+                                      C h\lambda P_t^4 E_t.
+\]
+The multipliers from $j$ to $t-1$ have product at most
+$C(P_t/P_j)^\nu$, by summing the logarithmic growth
+of $P$ with $h\int^{z_{t_e}}_0 P^2\,dz=O(h\epsilon R)$.
+Also $\sum_{j<t_e} h P_j^{4-\nu}\le C(\epsilon R)^{3-\nu}$
+by integration of $P^{2-\nu}$ at large sizes.
+Markov allows the additional factor $E_j$ in this sum
+at cost $O_{\pr}(1)$. Starting from zero distance this
+gives $D_t\le O_{\pr}(1)\lambda P_t^\nu(\epsilon R)^{3-\nu}$
+through the first possible cutoff violation, closing the
+induction and proving the distance estimates.
+Finally $\alpha\|G\|_{\rms}\le C\alpha\lambda P^3$
+throughout, which tends uniformly to zero.
+\end{proof}

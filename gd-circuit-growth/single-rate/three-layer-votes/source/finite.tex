@@ -1,0 +1,192 @@
+\section{Realizing the equation in the network}\label{sec:finite}
+
+Use the finite product at the deterministic grid time
+$z_{t_\epsilon}$. Fix the unit vectors $u_a,b$ there and
+put $g_i=\sqrt m (u_a)_i$. They need not be independent
+of the initial matrices. By rotation invariance the
+empirical law of $g_i$ tends in probability to the
+standard Gaussian law with convergence of every fixed
+moment. On the interval $s\ge s_0^\epsilon$, set
+\[
+  A=(A_{g_i}(s)/\sqrt m)_i,\qquad
+                        Y=(Y_{g_i}(s)/\sqrt m)_i .
+\]
+These vector norms and their scaled fourth moments are
+bounded on fixed intervals. Empirical averages of continuous
+functions of $g$ of polynomial growth converge to their
+Gaussian averages. These assertions are also uniform
+on fixed time intervals for the functions of
+\eqref{eq:particles}, by their polynomial bounds and
+time derivatives on such intervals. Define the curve in
+the actual parameter space by
+\begin{equation}\label{eq:realize}
+    \Theta_\circ(s)=(R A,\ V_0+R Y b^\top,\
+                                      W_0+R\beta b v^\top).
+\end{equation}
+Use a circle on $G,J$ and the features for this reference.
+In the next estimates $\epsilon$ and a finite upper
+endpoint $S$ of local time are fixed before taking $d$
+large.
+
+\begin{lemma}\label{lem:fieldlimit}
+Uniformly for $s_0^\epsilon\le s\le S$,
+\begin{align}
+   \left\|J_\circ^* f-\frac1R\Theta_\circ'(s)\right\|
+                                &=o_{\pr}(1),\label{eq:fieldlimit}\\
+   \E_n f G_\circ/R&=\E_g A_g\psi(\beta Y_g)+o_{\pr}(1).
+                                                 \label{eq:readalign}
+\end{align}
+In~\eqref{eq:fieldlimit} the prime denotes the derivative in
+$s$. A step in $s$ has size $1/(R^2L)=\alpha/R$.
+\end{lemma}
+
+\begin{proof}
+We give details to account for dependence of the chosen
+directions on the initial random matrices. First
+\begin{align}
+ U_{2\circ}
+   &= U_2^0+R\beta u D_2^0 b+O_{2,n}(R^{-2}),\nonumber\\
+ \frac{Z_{3\circ}}{\sqrt m}
+   &= \frac{Z_3^0}{\sqrt m}+\mu_2\beta\zeta Y+
+                              o_{2,n}(1).             \label{eq:shift}
+\end{align}
+Here $O_{2,n}$ and $o_{2,n}$ refer to sample RMS on
+events of probability tending to one. The first Taylor
+remainder uses $m\sum b_i^4\le C$ and $\|u\|_{4,n}\le C\lambda$.
+For the second line the contribution of $V_0$ on the
+first change and of $R Y b^\top$ on $U_2^0$ are $O(1/R)$.
+For the remaining term replace $b^\top D_2^0 b$ by
+$\mu_2$ using~\eqref{eq:masks} and boundedness, and
+$R^2 u$ by $\zeta$ using~\eqref{eq:base}.
+Thus the third activations and masks can be replaced
+by those at
+\[
+             Z_{3i}^0+\mu_2\beta Y_{g_i}\zeta .
+\]
+This has $o(1)$ cost for normalized activations and
+for masks applied to $A$ in sample RMS. For the latter
+truncate the scaled coordinates of $A$ at a fixed large
+level and use bounded fourth moments on the tail.
+
+We state the averaging property needed for the shifted
+third layer. For $\Phi=\phi$ or $\phi'$ use the centered
+vector with coordinates
+\[
+ H_i^t(x)=\Phi(Z^0_{3i}(x)+t\zeta(x))
+               -\E_{G_0}\Phi(\sqrt{v_2}G_0+t\zeta(x)).
+\]
+For each fixed real $t$,
+\begin{equation}\label{eq:shiftkernel}
+   \sup_{\|b'\|\le1}\|(b')^\top H^t/\sqrt m\|_n=o_{\pr}(1).
+\end{equation}
+Indeed condition on the first two layers. The rows are
+independent. The kernel of $H^t/\sqrt m$ is within
+$d^{-80}$ uniformly of its ideal Gaussian expectation
+with covariance $K_2$ as in~\eqref{eq:feature}.
+Its absolute value is bounded by
+$C|x^\top x'/d|+d^{-80}$ by Gaussian interpolation from
+independence, since the derivatives of the two shifted
+functions are bounded. This gives~\eqref{eq:shiftkernel}
+by the kernel Hilbert--Schmidt bound.
+By duality, the vector of $\E_n r H_i^t/\sqrt m$ has
+norm $o_{\pr}(1)$ uniformly for bounded $\|r\|_n$.
+Both estimates hold also with row-dependent shifts
+$t_i=\mu_2\beta Y_{g_i}$ in place of $t$.
+For bounded shifts round to a fixed mesh, apply the
+bounds separately to each group and let mesh size tend to
+zero. The rounding errors are bounded in sample RMS
+by $C\|\zeta\|_n$ times the mesh size by Lipschitz continuity.
+For unbounded shifts discard rows above a fixed large
+cutoff, using boundedness and the bounded scaled moments
+of $Y$. This argument uses no independence between the
+rows' chosen shifts and $Z_3^0$.
+
+For the first block of~\eqref{eq:J} use the dual
+estimate with $r=f$. The remaining scalar averages
+$\E_n f\Psi(\beta Y_g\zeta)$ approach $\psi(\beta Y_g)$
+uniformly on compact argument intervals. This follows by
+sample concentration on a fixed mesh, the convergence of
+$\zeta$ to $Z$ in law with bounded moments and
+$f=\sign(\zeta)$ up to vanishing errors. This proves
+the first block of~\eqref{eq:fieldlimit} and
+\eqref{eq:readalign} by pairing with $A$.
+
+In the $V$ block use~\eqref{eq:shift}. The term with
+$U_2^0$ is $O(R\lambda)$ by testing on a unit matrix
+and using~\eqref{eq:feature}. Its remainder costs $O(1/R)$.
+The leading term to evaluate is
+\[
+   \beta\,\E_n f\zeta (D_{3\circ} A)(D_2^0 b)^\top .
+\]
+One may replace $D_2^0 b$ by $\mu_2 b$ by testing against
+a unit matrix $N$, using
+$\|N(D_2^0-\mu_2 I)b\|_n=o(1)$ by~\eqref{eq:masks}
+and bounded $\|\zeta\|_n,\|A\|$.
+For the remaining vector use~\eqref{eq:shiftkernel}
+with $r=f\zeta$. When multiplying its coordinates by
+$A_{g_i}$ first truncate at a fixed large size and bound
+the tail by fourth moments. The same scalar convergence
+now gives $Y' b^\top$ since
+$\psi'(t)=\E\sign(Z)Z\Psi'(t Z)$.
+
+Finally the $W$ block is
+\[
+         R^2 \E_n f (Y^\top D_{3\circ} A)
+                          (D_{2\circ} b) U^\top+O(1/R).
+\]
+The discarded term with $V_0$ uses~\eqref{eq:feature}.
+By~\eqref{eq:replace}, with preactivation shift
+$O_{2,n}(1/R)$ in normalized coordinates, replace
+$D_{2\circ} b$ by $\mu_2 b$ at cost $o(1)$ after testing
+on unit matrices. Also
+\[
+               \mu_2 Y^\top D_{3\circ} A
+           =P_s(\zeta)+o_{2,n}(1),\qquad
+       P_s(z)=\E_g Y_g A_g\Psi'(\beta Y_g z) .
+\]
+Indeed~\eqref{eq:shiftkernel} applies with test coefficients
+$A_{g_i}Y_{g_i}/\sqrt m$ of bounded norm. Use the empirical
+law of $g_i$ on compact $z$-intervals and bounded moments
+on the tails. By duality with~\eqref{eq:feature} the error
+is negligible also after multiplication by $R^2U^\top$
+and averaging against $f$.
+
+It remains to show that
+\[
+             R^2\E_n f P_s(\zeta) U
+                         =\beta' v+o_{\pr}(1).
+\]
+Sample replacement follows by Hilbert-space variance,
+as $P_s$ is deterministic. The singleton and higher-level
+eigenvalues in~\eqref{eq:feature} reduce this to
+\[
+      \|\E_X X f P_s(\zeta)-e\,\E_Z |Z| P_s(Z)\|=o(1).
+\]
+The scalar along $e$ converges by the moment bounds.
+For fixed majority, replace $e$ by its limiting signed
+vote direction and $f$ by that majority at vanishing
+cost by Bessel's inequality and the Lipschitz bound on
+$P_s$. The result is then exact by symmetry.
+For diffuse $e$, test on any unit vector $e'$ orthogonal
+to $e$. To check the limit, on a subsequence sort
+the entries of $e'$ by magnitude, pass to coordinatewise
+limits and use the central limit theorem on the tail.
+The two projections converge jointly to $Z$ and an
+independent centered variable. Here is a direct verification:
+remove a slowly growing prefix for which the squared
+mass of $e$ tends to zero, the limiting squared mass of
+$e'$ is the sum of squares of its coordinatewise limits,
+and the maximum remaining entry of $e'$ tends to zero.
+Such a prefix exists by diagonal choice. The pair of
+remaining projections has a joint Gaussian limit with
+zero covariance and is independent of the removed prefix.
+The latter contributes only to the second projection.
+Thus the orthogonal test tends to zero by uniform
+integrability and absence of a tie for $Z$.
+The replacement of $f$ by $\sign(\zeta)$ uses
+Cauchy--Schwarz. This proves the claim, since
+$\E |Z|P_s(Z)=\beta'$ by~\eqref{eq:particles}.
+All scalar limits used above are uniform on the fixed
+time interval by a finite mesh and the bounded moments
+of the time derivatives. This proves the lemma.
+\end{proof}

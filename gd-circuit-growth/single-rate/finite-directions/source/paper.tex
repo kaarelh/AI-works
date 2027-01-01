@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A finite direction test for learning with deep Gaussian networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\avv}[2]{\langle #1,#2\rangle}
+\newcommand{\dir}{\operatorname{dir}}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\Sig}{\mathfrak S}
+\newcommand{\PhiOld}{P}
+\title{A finite direction test for learning\\with deep Gaussian networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which Boolean rules on a bounded number of unknown bits can a
+deep tanh network learn by full gradient descent? In a regime
+where both hidden and output features change substantially, we
+give a finite test involving only the rule and the network depth.
+It uses Gaussian integrals and a recursion of directions. Two
+inputs with the same final direction have the same limiting
+prediction. At late steps the network predicts exactly their
+class mean, up to vanishing test error. The dimension of the
+calculation is independent of input dimension, width, sample
+size and number of gradient updates.
+
+The main theorem covers any fixed depth from three hidden layers
+onward and first nonzero Fourier degree at least two, under two
+conditions on the first projection. We also derive the precise
+predictions at one and two hidden layers. A fixed random change
+of input units eliminates the two projection conditions.
+The network uses independent Gaussian
+initialization, equal widths, one reused sample and one common
+rate on squared loss. The global output scale uses the first
+degree. Even first degrees lose the signal. For odd degree we
+prove a positive example, learning three-bit parity at every fixed depth with suitable fixed
+Gaussian initialization variances.
+\end{abstract}
+
+\section{The test and the learner}
+
+Take $X$ uniform on $\{-1,1\}^d$ and a label function
+$f(X)\in\{-1,1\}$ depending on at most $r$ unknown bits, with
+$r$ fixed. In the analysis relabel them to lie in $[r]$. Write
+$\chi_A(X)=\prod_{i\in A}X_i$ and
+$\widehat f(A)=\E f(X)\chi_A(X)$. Suppose the least degree with
+nonzero coefficients is $k\ge2$. Put $j=k-1$ and form a linear map
+\[
+     p(x)_A=\sum_{i\in[r]\setminus A}x_i\widehat f(A\cup\{i\}),
+                       \qquad A\subseteq[r],\quad |A|=j.
+\]
+Assume $p(x)$ never vanishes. Let $R(x)=p(x)/\|p(x)\|_2$
+and let $\Rays$ be its finite range. For $v\in\Rays$ set
+$M_v=\E f(X)\one_{\{R(X)=v\}}$. Assume some $M_v$ is nonzero.
+The input law and all these statistics on the relevant bits
+remain fixed as $d$ increases.
+
+A two-hidden-layer learner in the regime below can learn precisely
+the labels determined by $R$~\cite{projection}. At greater depth
+the distinction between two inputs can disappear in later layers.
+The simplest obstruction is a sign symmetry when $k$ is even
+\cite{third,deep}. Our aim here is an exact criterion including
+odd degrees. It is a mathematical test by integrals. We make
+no claim of a numerical decision procedure for equality of two
+real quantities given by such integrals.
+
+\paragraph{Gaussian network.}
+Use a fixed $H\ge3$ hidden layers with width $m$ in each,
+$\phi=\tanh$, and
+\begin{align*}
+ z_1(x)&=Wx+b_1,\quad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\quad V_l=U_l/\sqrt m
+                                      \qquad(2\le l\le H),\\
+ F(x)&=a^\top h_H(x)/(m L).
+\end{align*}
+Initialize $W$ with variance $1/d$, $a,b_l$ with variance one
+and $U_l$ with variance $\lambda_l^2$, all entries independent
+centered Gaussians. The $\lambda_l$ are any fixed positive
+constants, including all ones. They affect only the initial law.
+Train the actual entries of $W,b_l,U_l,a$ at one common rate
+$m\eta L^2$, by simultaneous gradient descent on the empirical
+mean of $(F-f)^2/2$ with the same $n$ independent labeled examples
+at every step. Fix $0<\delta<1/2$. Take
+\begin{equation}\label{eq:scale}
+       D=d^{j/2+\delta},\qquad
+           \eta=d^{-\zeta},\qquad L=D/\eta ,
+\end{equation}
+where $\zeta>0$ is sufficiently small and fixed.
+Equivalently train on labels $L f$ at rate $m\eta$ with the
+average output $a^\top h_H/m$, then divide scores by $L$.
+
+\paragraph{Directions.}
+For each input $x$ start with $u=R(x)$. The finite Gaussian
+calculation in Section~\ref{sec:finite} produces for every
+$u\in\Rays$ two random vectors of features indexed by layers,
+$\Phi_l(u)$ and $S_l(u)$. They describe the first and second
+updates of a typical neuron. The important quantity is their
+correlation across those steps. Form the column
+\begin{equation}\label{eq:final}
+     c(u)_v=1+\E[\Phi_{H-1}(v)S_{H-1}(u)],
+                           \qquad v\in\Rays,\quad M_v\ne0.
+\end{equation}
+Every entry is positive since $H-1\ge2$ and $|\Phi_{H-1}|<1$.
+The one comes from training the last bias. Define
+\[
+      \mathcal C(x)=c(R(x))/\|c(R(x))\|_2,\qquad
+          f_{\mathcal C}(x)=\E[f(X)\mid\mathcal C(X)=\mathcal C(x)].
+\]
+Thus the test groups two inputs if the corresponding columns
+are positive multiples of one another.
+
+\begin{theorem}\label{thm:main}
+There is a fixed $\zeta_0>0$ such that for $0<\zeta<\zeta_0$
+the following holds at all widths and sample sizes independently
+above sufficiently large polynomial thresholds in $d$. Let
+\[
+   T_0=\left\lceil(\log d)^{1/8}/\eta\right\rceil,\qquad
+   T=\left\lfloor(\log d)^{1/4}/\eta\right\rfloor .
+\]
+With probability tending to one,
+\begin{align*}
+   \max_{T_0\le t\le T}\E_X\big(F_t(X)-f_{\mathcal C}(X)\big)^2
+                                                    &=o(1),\\
+   \min_{0\le t\le T}\E_X\big(F_t(X)-f(X)\big)^2
+                          &=\E\operatorname{Var}(f\mid\mathcal C)+o(1).
+\end{align*}
+Here the test expectation uses a fresh input conditional on the
+trained network. In particular strong learning in this polynomial
+window is equivalent to $f$ being constant on the final classes.
+\end{theorem}
+
+The number of steps is polynomial, while the effective readout
+time $\eta T$ grows as a power of $\log d$. The result does not
+address arbitrary later polynomial times or other choices of the
+global scale. It concerns scores in squared loss, leaving open
+what the signs of vanishing scores may reveal.
+
+\begin{theorem}\label{thm:xor}
+For every fixed $H\ge3$ and $\lambda_H>0$, take $f$ the parity
+of three unknown bits. Choose the positive constants
+$\lambda_2,\ldots,\lambda_{H-1}$ successively, each sufficiently
+small given the earlier choices. Then the final classes
+determine the label. The test mean squared error
+therefore tends to zero in the later window of
+Theorem~\ref{thm:main}.
+\end{theorem}
+
+These variance factors are independent of dimension. For example
+at $H=3$ one can keep $\lambda_3=1$ and choose only $\lambda_2$
+small. We do not conclude that the same separation holds when
+all factors are one.
+
+\input{finite}
+\input{modes}
+\input{transfer}
+\input{training}
+\input{shallow}
+\input{gains}
+\input{example}
+\begin{thebibliography}{9}
+\bibitem{gains}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A Fourier support test for gradient descent after small input
+rescalings}. AI-works, 2026.
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{third}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{When adding a third hidden layer prevents learning}.
+AI-works, 2026.
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, 2026.
+\bibitem{recursion}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a
+Gaussian recursion?} AI-works, 2026.
+\end{thebibliography}
+\end{document}

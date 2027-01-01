@@ -1,0 +1,177 @@
+\section{Small margins and a symmetry of the first gradient}
+
+For $u,v\in\Rays$ and $2\le l\le H$ write
+\begin{align*}
+  \lambda_{2,uv}&=M_v(1+K_{uv}),\qquad
+  \lambda_{l,uv}=M_v\quad (l\ge3),\\
+  m_{l,i}(v)&=\phi'(z_{l,i}^*(v)),\\
+  B_{l,i}(u)&=\sum_v\lambda_{l,uv}q_{l,i}^*(v),\qquad
+  S_{l,i}(u)=\sgn(B_{l,i}(u)),\\
+  R_{l,i}(u)&=\max_v|\lambda_{l,uv}|m_{l,i}(v).
+\end{align*}
+The quantities at $l\ge3$ do not depend on $u$. We will prove
+that $S_l$ predicts the signs from time two onward.
+Let $b_d=(\log d)^{-2}$.
+
+\begin{lemma}\label{lem:anti}
+For each sufficiently small fixed $\nu>0$, the fraction of rows
+where $R_{l,i}(u)<d^{-\nu}$ is $O(b_d)$.
+For each fixed $C_*>0$, at every interior layer $2\le l<H$
+and each $u$, the fraction satisfying
+\begin{equation}\label{eq:anti}
+  |B_{l,i}(u)|\le C_* b_d R_{l,i}(u)
+                     \left(1+\sum_v|g_{l,i}^*(v)|\right)
+\end{equation}
+is $O(b_d)$. At the top the fraction satisfying
+\begin{equation}\label{eq:antitop}
+ \left|\sum_v M_v m_{H,i}(v)\right|
+                           \le C_* b_d R_{H,i}(u)
+\end{equation}
+is $O(\sqrt{b_d})$.
+\end{lemma}
+
+\begin{proof}
+Since $f$ is balanced there are at least two nonzero $M_v$.
+Thus for each $u$ at least one $|\lambda_{l,uv}|$ is bounded
+below by a positive constant by Lemma~\ref{lem:first}.
+The first statement follows from bounded preactivation RMS,
+since $\phi'(z)\ge e^{-2|z|}$.
+
+For \eqref{eq:anti}, condition just before the fresh reverse
+Gaussian rows in Lemma~\ref{lem:fresh}. The coefficients
+$\lambda_{l,uv}m_{l,i}(v)/R_{l,i}(u)$ are known, have absolute
+values at most one and some has magnitude one.
+Ignore negligible RMS errors by discarding a small fraction
+of rows on which they exceed $b_d$ and increasing $C_*$ by a
+constant. The resulting normalized expression $Z$ on the left
+is a linear combination of the components of $\mu+Y$ with these
+coefficients, where $\mu$ is the row of centers and $Y$ a fresh
+Gaussian row. Thus $Z$ has bounded density and variance bounded
+below. Regress $Y$ on $Z$ to obtain
+\[
+                \|Y\|_2\le C(|Z|+\|\mu\|_2)+\|Y_\perp\|_2
+\]
+with $Y_\perp$ independent of $Z$ of bounded second moment.
+After absorbing the $O(b_d)|Z|$ term the event requires
+$|Z|\le C b_d(1+\|\mu\|_2+\|Y_\perp\|_2)$.
+The probability is $O(b_d)(1+\|\mu\|_2)$, hence $O(b_d)$
+on average. Independence of the fresh rows gives the fraction
+bound by concentration.
+
+For \eqref{eq:antitop}, use the fresh forward exposure of the top
+layer, which has full conditional covariance on all rays since
+$H\ge3$. Again ignore negligible errors, now using
+$|(\log\phi')'|\le2$ so perturbations of size $b_d$ give relative
+errors $O(b_d)$. Take a finite union over the maximizing index
+$v$ in $R_{H,i}(u)$. Conditional on the other Gaussian coordinates,
+the remaining term $M_v\phi'(z)$ has argument $z$ of bounded
+conditional density. Its absolute value must be within relative
+error $O(b_d)$ of the magnitude of the sum of the others.
+This forces $\log\phi'(z)=-2\log\cosh z$ into an interval of
+length $O(b_d)$, or is impossible if the sum vanishes.
+The inverse image has length $O(\sqrt{b_d})$, since the function
+is quadratic to leading order at zero with derivative magnitude
+increasing on the positive half-line. Conditional independence
+over rows gives the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:orth}
+For $2\le l<H$ and all $u,v$,
+\[
+             |\ip{h_l^*(v)}{S_l(u)}|=O(b_d).
+\]
+\end{lemma}
+
+\begin{proof}
+We detail a finite-width concentration argument. Conditional on
+the independent list, consider computations on row vectors of
+length $m$ from the standard Gaussian arrays of the model, by
+linear combinations with polynomially bounded sums of absolute
+coefficients, entrywise products, tanh and its derivative,
+averaging with broadcast, and applications of $V_l^0$ and their
+transposes. The first affine fields $W^0x+b_1^0$ are allowed.
+The depth of this computation is fixed. For any such vector $Y$
+and any $p\ge2$, the $L^p$ norms of
+\[
+         \|Y\|_\infty,\qquad
+           \|D Y\|_{\op}
+\]
+are bounded by $C(d+p+\log m)^C$. Here $D$ denotes the derivative
+in all the \emph{standard} Gaussian coordinates, with Euclidean
+metrics. We use combinations and products equivariant under
+simultaneous permutations of rows, conjugating hidden matrices,
+as are all computations below.
+
+To prove this bound, induct over the operations. The initial
+fields satisfy it by Gaussian moments, including the deterministic
+linear operator norm in the first affine fields. The product rule
+and H\"older, using moment $2p$ at preceding steps if needed,
+give all the coordinatewise cases, and averaging with broadcast
+has operator norm one. For multiplication by $V_l^0$ the derivative
+of the output has operator norm at most
+$\|V_l^0\|_{\op}\|DY\|_{\op}+\nr Y$, and likewise for transpose.
+The Gaussian matrix operator norm has $L^p$ norm $O(1+\sqrt p)$
+by the Gaussian tail bound and a fixed mesh of the unit sphere.
+Each output coordinate has second moment bounded by the expected
+squared RMS by permutation symmetry, hence by preceding moments.
+For a scalar function $f_*$ of a standard Gaussian vector,
+\[
+ \|f_*-\E f_*\|_{L^p}\le C\sqrt p\
+                         \big\|\|\nabla f_*\|_2\big\|_{L^p}.
+\]
+Indeed join independent Gaussian copies along a quarter-circle,
+integrate the derivative and use independence of position and
+velocity with Jensen and Minkowski. Apply this inequality to each
+coordinate with moment $p+\log m$, then take the maximum. This
+finishes the induction. A final scalar row average has derivative
+norm smaller by a factor $m^{-1/2}$, so its fluctuation is
+negligible at polynomial widths.
+
+To apply this to the overlap, smooth the signs defining $s$ by
+$\tanh(d^A\,\cdot)$ with a sufficiently large fixed $A$, and
+those in $S_l$ by $\tanh(d\,\cdot)$. Recompute all reference
+fields with the first smoothed signs. The resulting overlap is
+a final scalar row average of the stated type. Under
+\eqref{eq:sym} the old $q_1^0(x)$ becomes $-q_1^0(-x)$.
+Because $j$ is odd and the list paired, each $G_A$ is unchanged.
+All reference forward fields remain fixed, all reference reverse
+fields change sign and the final smooth sign changes sign.
+Thus this smoothed overlap has mean zero even conditional on the
+list. It is negligible by concentration.
+
+It remains to bound the smoothing error. Lemma~\ref{lem:first}
+gives negligible RMS change on smoothing $s$ for sufficiently
+large $A$. This transfers to the reference fields by the same
+operator norm and fourth moment argument as in
+Lemma~\ref{lem:compare}. Thus even after the factor $d$ in the
+last smoothing this change is negligible. For the last smoothing
+itself, outside a fraction $O(b_d)$ of rows
+Lemma~\ref{lem:anti} gives
+$|B_{l,i}(u)|\ge b_d d^{-\nu}$. At this margin smoothing with
+factor $d$ costs less than any inverse power. The overlap
+averages bounded products, so its error is $O(b_d)$ as claimed.
+\end{proof}
+
+\begin{lemma}\label{lem:rank}
+If $f$ is determined by $R$, the normalized Gram of $S_2(u)$
+over all $u\in\Rays$ has smallest eigenvalue bounded below by
+a positive constant.
+\end{lemma}
+
+\begin{proof}
+Now all $M_v$ are nonzero. Condition just before the fresh reverse
+rows of $g_2^*$ as in Lemma~\ref{lem:anti}.
+On a fixed positive fraction of rows all centers are bounded
+and all masks $m_{2,i}(v)$ are bounded below since their
+preactivations have bounded RMS. On each such row, the linear
+forms with coefficients $(\lambda_{2,uv}m_{2,i}(v))_v$ have
+exactly one zero coordinate, at $v=-u$, and the other coordinates
+are bounded above and away from zero in magnitude. They are
+therefore pairwise nonproportional with a uniform angular
+separation. The Gaussian density lower bound on a fixed ball
+and the hyperplane-jump argument of Lemma~\ref{lem:first} give
+a uniform positive lower bound for the expected sign Gram, by
+compactness. Conditional concentration across rows and the
+small-interval bound on these forms to remove the negligible
+Gaussian exposure errors prove the result.
+\end{proof}

@@ -1,0 +1,112 @@
+\section{Replicating gates and encoding an arbitrary truth table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:converse}]
+Write each gate as the sign of an affine function with integer
+coefficients of total absolute value at most $K=4(S+d+1)$ and
+absolute value at least one on Boolean inputs. For a majority,
+double the vote and add a tie bit of the designated sign.
+Negations and constants meet the same bounds. Assume $S\ge1$.
+Split the neurons at each layer among its gates as evenly as possible.
+Each group has size at least $m/(2S)$.
+
+Let $\tau=\min(\ve,1/(2K))$. For each gate, replicate its affine
+form with scale $M$ on every row of its group. Use raw input bits
+in the first layer. In a hidden matrix use $D_l$ to compute the
+affine form on the \emph{averages} of the corresponding previous
+groups, with the constant term in $b_l$. If all preceding averages
+have error at most $\tau$, the signed preactivation before adding
+$A_lh_{l-1}$ is at least $M/2$.
+
+The additive base term has squared RMS at most $100$. Thus within any
+one group a fraction at most $3200S/M^2$ of entries have magnitude
+exceeding $M/4$, for each input separately. On the other entries the
+tanh output error is at most $2e^{-M/2}$. Choose $M$ polynomial in
+$S,1/\tau$ so $6400S/M^2+2e^{-M/2}\le\tau$.
+Induction gives the required accuracy of every group average.
+The first matrix and bias budgets are at most $MK$, and every row of
+the change $D_l$ has norm at most $MK\sqrt{2S/m}$, so the Frobenius
+budget is at most $MK\sqrt{2S}$. Reading the last group average costs
+at most $\sqrt{2S}$ in readout RMS.
+\end{proof}
+
+\subsection{How much can a fixed deterministic matrix hide?}
+
+We prove Theorem~\ref{thm:deterministic}. Let $N=2^d$ and $d$ be even.
+We first construct almost orthogonal feature vectors for the $N$ input
+points. Write $s x$ for the coordinatewise product and define
+\[
+  M(x)=\operatorname{sign}\big(1+\textstyle\sum_j x_j\big),
+  \qquad
+  h(x)=\tanh\big(2(d+1)(1+\textstyle\sum_j x_j)\big).
+\]
+For the usual normalized Walsh coefficients we claim
+\begin{equation}\label{eq:coeff}
+      \min_{S\subseteq[d]}|\widehat h(S)|
+             \ge\frac{1}{2(d+1)^2\sqrt N}.
+\end{equation}
+Indeed $M$ is majority on $d+1$ bits with the last bit fixed at $+1$.
+Oddness of that majority makes each coefficient of $M$ a single
+coefficient of odd degree $2r+1$, adding the last bit for even $|S|$.
+Take a discrete derivative in one of the $2r+1$ coordinates. It is
+the indicator that the other $d$ bits sum to zero. On this slice
+the mean of a product of $2r$ distinct bits is
+$(-1)^r\binom{d/2}{r}/\binom d{2r}$, by extracting the coefficient
+of $z^{2r}$ from $(1+z)^{d/2}(1-z)^{d/2}$. Thus
+\[
+ |\widehat M(S)|=2^{-d}\binom d{d/2}\frac{\binom{d/2}r}{\binom d{2r}}
+       \ \ge\ \frac1{(d+1)^2\sqrt N}.
+\]
+Here $\binom d{2r}\le(d+1)\binom{d/2}r^2$ by the central term of
+the Vandermonde sum and log concavity. Since
+$\|h-M\|_\infty\le2e^{-4(d+1)}$, this proves \eqref{eq:coeff}.
+
+Let $w_x$ consist of four copies of the vector $(h(s x))_{s\in\X}$,
+and let $z_x=(\chi_x,-\chi_x,0,0)$ with $\chi_x$ distinct columns of
+an $N$ by $N$ Walsh matrix. The $z_x$ are orthogonal with squared
+length $2N$. For scalar coefficients $v_x$ we have
+\begin{equation}\label{eq:lower}
+     \Big\|\sum_x v_x w_x\Big\|_2^2
+       \ge\frac{N}{(d+1)^4}\sum_x v_x^2.
+\end{equation}
+Indeed the matrix $(h(s x))_{s,x}$ has eigenvalues
+$N\widehat h(S)$ in the Walsh basis.
+
+Let $G=\{0,1\}^{\X}$ with addition modulo two. Write $e_x$ for the
+unit vector at $x$, and let $P_x$ average two coordinates at a time,
+$(P_x t)_g=(t_g+t_{g+e_x})/2$. This is an orthogonal projection.
+Define a single matrix by
+\[
+ A_2\left(\sum_x t_x\otimes w_x\right)
+      =\delta\sum_x P_x t_x\otimes z_x,\qquad
+    t_x\in\R^G,\qquad \delta=\frac1{2(d+1)^2}.
+\]
+Extend it by zero on the orthogonal complement. The representation on
+the left is unique by \eqref{eq:lower}. That inequality on each
+$g$ and orthogonality of the $z_x$ give $\|A_2\|_{\op}\le1$.
+This matrix is fixed before choosing the target.
+
+For the desired truth table $f$ put
+\[
+                    t_g=\prod_{x:g_x=1} f(x).
+\]
+Use $t\otimes w_x$ as the first hidden vector on input $x$. Each row
+is an ordinary tanh of an affine form, using oddness to multiply by
+$t_g$. Its parameters satisfy polynomial budgets. Since
+$t_{g+e_x}=f(x)t_g$, the base matrix outputs zero when $f(x)=-1$ and
+$\delta t\otimes z_x$ when $f(x)=1$.
+
+Add bias one in every row. Within the first two blocks of each
+four-block group, the second-layer mean is either $u=\tanh1$ for
+$f=-1$ or $v=(\tanh(1+\delta)+\tanh(1-\delta))/2$ for $f=1$.
+Across the remaining blocks it is always $u$. The gap $u-v$ is
+at least $c\delta^2$ for an absolute $c>0$, by the second derivative
+of tanh on $[1/2,3/2]$. A linear combination of these two means
+recovers $-1$ and $+1$ exactly with coefficients $O(\delta^{-2})$.
+Both sets of blocks occupy half the width, giving polynomial readout
+RMS. This proves Theorem~\ref{thm:deterministic}.
+
+The obstruction uses an extremely large space of simultaneous sign
+patterns. In the Gaussian proof the spectral tail of the previous
+features instead drives independent Gaussian averages across the next
+rows, even after exposing the leading directions. This is the step
+that the deterministic construction circumvents.

@@ -1,0 +1,297 @@
+\section{What happens at the narrow layer}
+\label{sec:saturation}
+
+Write $\omega$ for all parameter arrays through layer
+$L$. For an input $X$ denote the bottleneck
+preactivation by $Z_\omega(X)=z_L(X)$ and set
+\[
+              J_\omega(X)=M^{-1/2}\nabla_\omega Z_\omega(X).
+\]
+The Jacobian has $p$ rows. The separation $M\gg p$
+lets us approximate products of these matrices in
+operator norm. This controls the changes of individual
+preactivations even when the changes are large.
+
+\begin{lemma}\label{lem:lower}
+Except on an event small to arbitrary polynomial accuracy,
+the following hold for all inputs $X,X'$, writing
+$t=t(X,X')$.
+\begin{enumerate}
+\item Initial normalized overlaps of activations at
+$l<L$ equal $q_l(t)+O(M^{-1/4})$, and at $L$ equal
+$q_L(t)+O(p^{-1/4})$.
+\item For all $\omega,\omega'$ within Euclidean
+distance $M^{-1/2+5\epsilon}$ of $\omega^0$,
+\begin{equation}\label{eq:jac}
+ \|J_\omega(X)J_{\omega'}(X')^\top-
+                       \T(t)I_p\|_{\op}\le C M^{-1/4}.
+\end{equation}
+In particular the Jacobians have bounded operator
+norm.
+\item Write $D_i^0(X)=D_{\theta^0,i}(h^0(X))$.
+Conditional on all initial hidden arrays,
+the $D_i^0(X)$ are centered joint Gaussian, with
+\begin{align}
+ \left|\E_{a^0}D_i^0(X)D_i^0(X')-\kappa(t)\right|
+      &\le C p^{-1/4},\nonumber\\
+ \left|\E_{a^0}D_i^0(X)D_j^0(X')\right|&\le C/p
+                           \qquad(i\ne j).               \label{eq:dcomp}
+\end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Initially all raw hidden matrices $U_l$ with
+$2\le l\le L$ have bounded operator norms by Gaussian
+tails. At each layer, conditional on earlier arrays,
+preactivations at two inputs have IID joint Gaussian
+pairs across rows. Hoeffding and the smooth covariance
+formulas give normalized overlaps of activations and
+derivative masks within $C M^{-1/4}$ of $q_l(t),d_l(t)$
+for $l<L$, and errors $O(p^{-1/4})$ at $L$, using
+a union bound over $4^d$ input pairs.
+
+For the initial Jacobian products use the same
+normalization $M^{-1/2}$ for each layer's preactivation
+Jacobian and denote the products by $A_l$. Thus
+$A_1=(1+X^\top X')I_M/M$. At later layers, writing
+$B,B'$ for the two diagonal derivative masks and
+$\widehat q$ for the normalized activation overlaps,
+we have
+\[
+ A_l=(M^{-1}+\widehat q_{l-1}) I_{m_l}
+                +U_l B_{l-1}A_{l-1}B_{l-1}'U_l^\top,
+                                   \qquad 2\le l\le L .
+\]
+Their operator norms are bounded by induction.
+Conditionally on lower layers the entries of the second
+term are within $O(M^{-1/3})$ of zero off the diagonal
+and of $M^{-1}\tr(B_{l-1} A_{l-1}B_{l-1}')$ on the
+diagonal. The Gaussian quadratic-form inequality gives
+failure probability $C\exp(-c M^{1/3})$ per entry and
+pair by the operator norm and the $O(\sqrt M)$ Frobenius
+norm bound. For an off-diagonal entry stack two
+independent Gaussian rows. Only the previous diagonal
+is used in the trace. At the layers $l<L$ we may
+take the preceding concentration of overlaps and masks
+at the sharper $M^{-1/3}$ tolerance by the same union
+bounds. Induction therefore gives the entrywise estimate
+$A_l=T_l(t)I_{m_l}+O(M^{-1/3})$ at $l\ge2$.
+Conversion at $L$ costs at most $p$ in operator norm.
+The same proof restricting to a matrix $U_j$ starts
+from $\widehat q_{j-1}I$ there, omitting all later
+identity terms, which proves the decomposition of
+$\T$ in Section~\ref{sec:kernel}.
+
+For stability, consider the reverse vectors in the
+earlier layers from one bottleneck preactivation.
+At initialization every component in every such vector
+is at most $M^{-1/2+\epsilon/8}$ in absolute value.
+Indeed each is a bounded-operator linear transformation
+of a row of $U_L^0$, conditionally on the earlier
+arrays. Gaussian tails allow the union over all inputs,
+bottleneck rows and earlier coordinates. Put
+$\delta=M^{-1/2+5\epsilon}$. At lower parameter
+distance at most $\delta$ all hidden preactivations and
+activations through layer $L$ change by at most
+$C\sqrt M\,\delta$ in Euclidean norm, by forward
+induction. In the backward recursion the change of
+a mask applied to the initial reverse vector therefore
+has norm at most $C M^{\epsilon/8}\delta$. The
+changes in matrix operator norm are at most $\delta$,
+so induction gives the same order of change in all
+these reverse vectors and their masked versions.
+The gradient at each layer is an outer product of a
+masked reverse vector with the preceding state, with
+the bias contributing a copy of the reverse vector.
+After division by $\sqrt M$, each row of the bottleneck
+Jacobian thus changes by at most $C M^{\epsilon/8}\delta$.
+Here the first input has norm $\sqrt d\le\sqrt M$ and
+the top reverse vector is a fixed unit vector.
+Multiplying by $\sqrt p$ gives~\eqref{eq:jac} using
+$\epsilon\le1/32$.
+
+For~\eqref{eq:dcomp}, differentiate the last two
+preactivations with respect to the supplied state,
+multiplying by $\sqrt p$. At $H-1$ the differentiated
+vector for coordinate $i$ is
+$R_i=\sqrt p\, U_{H-1}^0 e_i$. At $H$ it is
+$R'_i=U_H^0 B_{H-1}R_i$. By~\eqref{eq:reverse},
+$D_i^0(X)=(a^0)^\top B_H R'_i/\sqrt M$.
+At each of these layers the preactivations and the
+differentiated preactivations at two inputs and two
+coordinates have IID Gaussian rows given lower arrays.
+Their variances remain bounded by concentration of the
+squared normalized norms. The relevant normalized inner
+products of activations and masked differentiated
+vectors concentrate around conditional expectations
+with errors $O(p^{-2})$ over all $4^d p^2$ choices.
+Use Bernstein's inequality since the summands are
+bounded by a constant times one plus a sum of squares
+of finitely many Gaussians of bounded variance.
+
+Initially the covariance of a differentiated
+preactivation with either ordinary preactivation is
+$O(p^{-1/2})$ by bounded entries of the supplied states.
+The mixed inner product of the masked derivative with
+an activation has expectation of this order by one
+Gaussian integration by parts, giving the next mixed
+covariance. For the product of two masked derivatives,
+two integrations by parts give the unmasked covariance
+times the expectation of the two masks, up to $O(1/p)$
+since each remaining term has two mixed covariance
+factors. The initial unmasked covariance is one within
+a coordinate and zero across coordinates. This gives
+the two estimates~\eqref{eq:dcomp}, using the propagation
+of the initial overlaps through the last two layers.
+\end{proof}
+
+\subsection{Large changes in a single update}
+
+Put $Z_t=Z_{\omega^t}$, $D^t(X)=D_{\theta^t}(h^t(X))$
+and $R=\sqrt M/(\gamma\sqrt p)=M^\epsilon/\sqrt p$.
+From~\eqref{eq:reverse} the exact update is
+\[
+      \Delta\omega^t=\frac{\beta}{\gamma\sqrt p}
+                    \En r_t J_{\omega^t}(X)^\top
+                               \left[D^t(X)\odot\phi'(Z_t(X))\right],
+\]
+where $\odot$ denotes elementwise product.
+By the preceding lemmas the total movement through
+$T$ is at most $C(T+1)^2 M^{-1/2+4\epsilon}$,
+inside the radius of Lemma~\ref{lem:lower} by induction.
+Indeed $T\le p\le M^{\epsilon/8}$. Integrating the
+Jacobian along every step gives, uniformly in $i,x,t<T$,
+\begin{equation}\label{eq:Z}
+   Z_{t+1,i}(x)-Z_{t,i}(x)=
+     \beta R\,\En r_t(X)D_i^t(X)\phi'(Z_{t,i}(X))\T(t(x,X))
+                  +O(M^{-1/10}).
+\end{equation}
+The notation $t(x,X)$ always denotes normalized overlap,
+even when $t$ is used separately for time. The error
+is at most $C R M^{-1/4}\sqrt p\,(T+1)M^{3\epsilon}$
+by~\eqref{eq:jac}, as required for $\epsilon\le1/32$.
+
+Define the first empirical scores and their signs by
+\begin{equation}\label{eq:signs}
+  V_i(X)=\phi'(Z_{0,i}(X))D_i^0(X),\qquad
+  \wh{\scor}_i(x)=\En Y V_i(X)\T(t(x,X)),\qquad
+  s_i(x)=\sgn\wh{\scor}_i(x).
+\end{equation}
+
+\begin{lemma}\label{lem:anti}
+With failure probability and discarded fraction both
+small to arbitrary polynomial accuracy, for every
+retained row $i$ and every $x$ in the cube
+\[
+                \Var_{a^0}\wh{\scor}_i(x)\ge d^{-5}/n
+\]
+conditionally on the hidden arrays and sample.
+\end{lemma}
+\begin{proof}
+Work on the hidden event of Lemma~\ref{lem:lower}.
+We may require that in a retained row
+$|Z_{0,i}(X)|\le C_B\sqrt{\log d}$ on all but $d^{-2}$
+of the uniform inputs. Indeed the conditional variance
+of the preactivation over its own initial row is at most
+two, so Gaussian tails and Markov applied to inputs
+and then to the fraction of rows give the desired
+accuracy at a large enough fixed $C_B$.
+
+Fix $x$. Let $A(X)\in\R^M$ be the vector satisfying
+\[
+       (a^0)^\top A(X)=Y V_i(X)\T(t(x,X)).
+\]
+Its norm is bounded by~\eqref{eq:dcomp}. The uncentered
+covariance $\E_X A(X)A(X)^\top$ has at least $c d^2$
+eigenvalues exceeding $d^{-4}$. To see this, test
+the map $u\mapsto \E_X u(X)A(X)$ from $L^2(\mu)$ to
+$\R^M$ on $u=Yg(X)$ for polynomials $g$ of degree
+at most two. By~\eqref{eq:dcomp} its squared output
+norm differs by at most $C p^{-1/4}\|g\|_2^2$ from
+\[
+    \Var_D\left(\E_X Y^2 g(X)\T(t(x,X))
+                                \phi'(Z_{0,i}(X))D(X)\right),
+\]
+where $D$ is the ideal process of~\eqref{eq:score}.
+The quadratic form $\E Y^2 g^2$ on these polynomials
+has operator norm at most one and trace at least
+$a_0(1+d+\binom d2)$ by summing over characters. On
+a subspace of dimension at least $c d^2$ it is at
+least $(a_0/2)\|g\|_2^2$. This still gives a fixed
+positive lower bound on unit vectors when restricted
+to the preactivation cutoff and $|t(x,X)|\le1/2$.
+Indeed the latter cutoff loses an exponentially small
+input probability, and $\|g\|_4\le3\|g\|_2$ by
+cube hypercontractivity. On the retained inputs the
+mask is at least $d^{-o(1)}$ and $\T$ is bounded
+below by a positive constant. Everywhere the product
+is nonnegative. Thus testing the degree-two projection
+against $g$ in~\eqref{eq:lower} gives variance at least
+$d^{-2-o(1)}\|g\|_2^2$. The eigenvalue claim follows
+by the singular-value variational principle and
+$\|Yg\|_2\le\|g\|_2$.
+
+Centering loses at most one eigenvalue. Project $A$
+onto $r=\lfloor c_1d^2\rfloor$ of these centered
+eigenvectors and divide by the corresponding standard
+deviations. This gives a vector $B$ of covariance $I_r$
+and norm at most $C d^2$, with arbitrary mean.
+For $g$ an independent standard normal vector in $\R^r$,
+\[
+  \E\exp(-\|\sqrt n\En B\|^2/2)=
+      \E_g\left(\E_B\exp(\mathrm i g^\top B/\sqrt n)\right)^n .
+\]
+For $\|g\|\le2\sqrt r$ the modulus inside the power
+is at most $\exp(-c\|g\|^2/n)$. Indeed square the
+modulus using an independent copy $B'$ and apply
+$\cos t\le1-c t^2$ for $|t|\le1$ to
+$g^\top(B-B')/\sqrt n$, with $n$ sufficiently large.
+This bounds the displayed expectation by
+$\E_g e^{-c\|g\|^2}+\Pp(\|g\|>2\sqrt r)\le C e^{-c'r}$.
+Hence $\|\sqrt n\En B\|\ge1$ except with probability
+$O(e^{-c'r})$. Undoing the scaling gives
+$\|\En A\|^2\ge d^{-4}/n$, exactly a lower bound
+on the desired variance. Union over $2^d$ inputs
+and Markov for the fraction of rows finish the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:saturated}
+For either $\rho=\mu$ or $\rho=\nu$ the quantity
+\[
+       \max_{1\le t\le T}\E_{x\sim\rho}\|h^t(x)-s(x)\|_p^2
+\]
+is small to arbitrary polynomial accuracy.
+\end{lemma}
+\begin{proof}
+For each retained row of Lemma~\ref{lem:anti} the
+conditional Gaussian density bound gives
+\[
+      \Pp_{a^0}(|\wh{\scor}_i(x)|\le M^{-\epsilon/3})
+                  \le C d^{5/2}\sqrt n\,M^{-\epsilon/3}.
+\]
+This is small to arbitrary polynomial accuracy even
+after union over the $n$ sample inputs, since
+$M^{\epsilon/8}\ge p\ge(dn)^P$. Use Markov for the
+fraction of rows, and separately for the fraction of
+row-input pairs on fresh inputs. We may also require
+$\max_x |Z_{0,i}(x)|\le C\sqrt d$ by Gaussian tails
+over the cube on all but a negligible fraction of rows.
+In~\eqref{eq:Z}, the effect of restoring $F_0$ in the
+score before multiplication by $\beta R$ is at most
+$C M^{-3\epsilon/4} M^{\epsilon/8}$ by
+Lemma~\ref{lem:upper}. Consequently on the retained
+pairs and at every sample point in a retained row,
+$Z_{1,i}(x)$ has sign $s_i(x)$ and magnitude at least
+$M^{\epsilon/2}$.
+
+While the sample preactivations in a retained row
+keep magnitude at least $M^{\epsilon/2}/2$, their
+derivative masks are bounded by $4e^{-M^{\epsilon/2}}$.
+With the uniform reverse and residual bounds,
+\eqref{eq:Z} gives total preactivation change on the
+whole cube after that first step at most
+$C T M^{-1/10}$, preserving these margins by induction.
+The saturated tanh entries therefore retain the desired
+signs up to negligible errors. Bounded activations
+handle the discarded rows and pairs.
+\end{proof}

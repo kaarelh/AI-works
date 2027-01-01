@@ -1,0 +1,278 @@
+\section{When the effective slopes are diffuse}
+\label{sec:scores}
+
+We analyze the conditional vector $f_Z(x)$ from
+\eqref{eq:sign}. A positive rescaling that depends
+on $x$ will be important for biased targets. For a
+vector-valued cube function $R$, use its unique
+multilinear extension, and let $\partial_J R$ denote
+the derivative once in each coordinate of $J$. Put
+\[
+       \|\nabla^k R(x)\|_{\HS}^2
+                    =\sum_{|J|=k}\|\partial_J R(x)\|^2 ,
+\]
+including order zero. This differs by the fixed
+factor $k!$ in squared norm from using ordered tuples.
+
+\begin{lemma}\label{lem:exp}
+For any visible label, with
+$f_Z(x)=(\sqrt d/w)P_Z(x)$, write
+\begin{align}
+ f_Z(x)&=\sqrt d\,t_0 a+U_Z x+R_Z(x),\nonumber\\
+ a&=M(Y/w),\qquad
+ (U_Z)_i=\frac{dt_1}{w\sqrt d}M(Y X_i),                  \label{eq:exp}
+\end{align}
+where $(U_Z)_i$ denotes column $i$. Then
+$\|U_Z\|_{\HS}=O_q(1)$ and $\|U_Z x\|=O_q(1)$ for
+uniform $x$. For every fixed $k\ge0$,
+\begin{equation}\label{eq:der}
+           \|\nabla^k R_Z(x)\|_{\HS}
+                      =O_q(d^{-\max(k,2)/4})
+\end{equation}
+over $Z,x$. In particular~\eqref{eq:small} holds.
+\end{lemma}
+
+\begin{proof}
+For each fixed $j$,
+\begin{equation}\label{eq:total}
+   \sum_{|J|=j}\|M(Y\chi_J/w)\|_{L^q(Z;\DD)}^2
+                                      \le C_{q,j} d^j .
+\end{equation}
+Use~\eqref{eq:mom} with the second-norm error made
+arbitrarily small by visibility. For each $S$ contributing
+to $Y$, its contribution to the squared weighted
+norm after multiplying by $\chi_J$ and dividing by
+$w$ is $d^{-j+2h}v_S^2$, where $h=|S\cap J|$.
+There are at most $C_j(1+|S|)^j d^{j-h}$ such $J$.
+Every fixed moment of $1+|S|$ under weights $v_S^2$
+is bounded by truncation at a sufficiently high fixed
+degree, since $w^{-1}$ is polynomial.
+Summing proves~\eqref{eq:total}. Without division
+by $w$ we have the stronger bound
+\begin{equation}\label{eq:biasedtotal}
+     \sum_{|J|=j}\|M(Y\chi_J)\|_{L^q(Z;\DD)}^2
+                                      \le C_{q,j}.
+\end{equation}
+In this case the sum for each overlap is bounded by
+$C_j\sum_S(1+|S|)^j d^{h-|S|}\wh Y(S)^2$, uniformly
+bounded since $h\le\min(j,|S|)$.
+
+The exact coefficient at $J$ in $f_Z(x)$ is
+$\sqrt d\,t_j M(Y\chi_J/w)$. At $j=1$ this gives
+the stated bounds by summation and ordinary sign
+moments. At fixed $j\ge2$ the coefficient array
+has $L^q$ norm of its Euclidean norm bounded by
+$C_{q,j}d^{(1-j)/2}$ by~\eqref{eq:eig} and
+\eqref{eq:total}. Here and below sum the squared
+norms by the triangle inequality in $L^{q/2}$ for
+$q\ge2$. At derivative order $k\le j$ each coefficient
+appears in $\binom jk$ components. Cube
+hypercontractivity on $x$, coordinatewise in an
+orthonormal Hilbert basis, therefore gives the same
+power for the derivative norm. Since
+$j\ge\max(k,2)$ for surviving terms this implies
+\eqref{eq:der}.
+
+It suffices to use fixed degrees. Indeed replace
+$\T$ by its Taylor polynomial at zero of high fixed
+degree $K$. The error in $f_Z(x)$ at each fixed $x$
+is $O_q((\sqrt d/w)d^{-(K+1)/2})$ by integrating
+the Taylor remainder against $YV$ and using bounded
+pointwise moments of $V$ and sign moments of the
+overlap. Each order-$k$ multilinear derivative at
+cube vertices averages at most $2^k$ such values
+with signs. Even after summing the polynomially many
+derivative components we may make the error smaller
+than any prescribed inverse power by choosing $K$
+large. Correcting the coefficients through degree
+one costs only a further polynomial factor. The
+Taylor polynomial obeys the same fixed-degree
+eigenvalue bounds as~\eqref{eq:eig}, completing
+the proof.
+\end{proof}
+
+\subsection{A common set of estimates}
+
+For the next lemma, take either biased targets, with
+$c=1/2$, or visible balanced targets satisfying
+\eqref{eq:diffuse} with the stated $c$.
+In the biased case the estimates and the resulting
+high-degree bound apply even for real labels
+$|Y|\le1$ with~\eqref{eq:bias}.
+
+\begin{lemma}\label{lem:structure}
+There is a positive rescaling $f_Z(x)$ of $P_Z(x)$
+with a decomposition
+\begin{equation}\label{eq:structure}
+       f_Z(x)=b_* a_Z+U_Z x+R_Z(x),\qquad
+       b_*=d\ \text{or}\ \sqrt d ,
+\end{equation}
+having the following properties.
+\begin{enumerate}
+\item The remainder satisfies~\eqref{eq:der}.
+The norms $\|a_Z\|,\|U_Z\|_{\HS},\|U_Z x\|$
+are $O_q(1)$ over $Z$ and uniform $x$.
+\item For independent copies $Z,Z'$,
+\begin{equation}\label{eq:cross}
+    \max_i\|(U_Z)_i\|=O_q(d^{-c/2}),\qquad
+    \|U_Z U_{Z'}^*\|_{\HS}=O_q(d^{-c}).
+\end{equation}
+The second operator maps the Hilbert space of the
+second copy to that of the first via the common
+input coordinates.
+\item For independent uniform $x,y$, the Gram matrix
+of $a_Z,U_Z(x-y)$ has eigenvalues in $[1/A,A]$,
+with $A\ge1$ and $A=O_q(1)$, except on a negligible
+event over $Z,x,y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In both cases we will prove
+\begin{equation}\label{eq:covU}
+   \Sigma=\E_Z U_Z^* U_Z,\qquad
+   \|\Sigma\|_{\op}\le C d^{-2c},\qquad
+   \tr\Sigma\le C.
+\end{equation}
+
+\paragraph{Balanced and diffuse.}
+Use~\eqref{eq:exp}, with $b_*=\sqrt d$ and
+$a_Z=t_0 M(Y/w)$. Lemma~\ref{lem:exp} gives
+part 1 and the trace estimate. For $h\in\R^d$, the
+array of Fourier coefficients of
+$Y(X)h^\top X/(w\sqrt d)$ after multiplying each
+level by its weight $d^{-|S|/2}$ is
+\begin{equation}\label{eq:lowering}
+        Gh+d^{-1}J h,\qquad
+                (J h)_S=\sum_{i\in S} h_i v_{S\setminus\{i\}} .
+\end{equation}
+Indeed multiplying by $X_i$ either removes or
+adds that index. The operator norm of $J$ is bounded,
+since
+\[
+       \|J h\|^2\le\sum_S |S|\sum_{i\in S}
+                h_i^2 v_{S\setminus\{i\}}^2
+         \le\|h\|^2\sum_S (1+|S|) v_S^2 .
+\]
+Apply~\eqref{eq:mom} to obtain the operator norm
+in~\eqref{eq:covU}.
+
+For $h=x-y$, with $x,y$ independent signs, we have
+\[
+        \|Gh\|^2=2\|G\|_{\HS}^2+O_q(d^{-c}),\qquad
+        \ip{v}{Gh}=O_q(d^{-c}).
+\]
+For the first formula the centered quadratic form has
+second norm at most $C\|G^*G\|_{\HS}=O(d^{-c})$
+by sign orthogonality, using the bounded
+$\|G\|_{\HS}^2=\sum_S |S|v_S^2$. For the second
+use~\eqref{eq:diffuse}. Higher moments follow by
+cube hypercontractivity. The trace is at least one
+by balance. Also $\|d^{-1}J h\|=O(d^{-1/2})$.
+Hence outside negligible probability the two weighted
+vectors $v,Gh+d^{-1}Jh$ have Gram matrix with
+eigenvalues bounded above and below by fixed positive
+constants. Apply Lemma~\ref{lem:lower} to the two
+underlying functions given $x,y$. Their ordinary
+second norms are polynomial by visibility.
+Equation~\eqref{eq:eig} gives part 3.
+
+\paragraph{Biased labels.}
+Write $\mu=\E Y$, $v_{*,i}=\E(Y X_i)/\mu$.
+This vector has bounded norm by Parseval. Set
+$\omega(x)=(t_1/t_0)v_*^\top x$. It is uniformly
+$O(d^{-1/2})$ on the cube and $O_q(1/d)$ at a
+random input. Use
+\begin{equation}\label{eq:biased}
+      f_Z(x)=\frac{d P_Z(x)}{1+\omega(x)},\qquad
+      a_Z=t_0 M(Y),\qquad
+      (U_Z)_i=dt_1 M\big(Y(X)(X_i-v_{*,i})\big) .
+\end{equation}
+The denominator is positive for large $d$. This
+rescaling absorbs into the constant term the part
+of the slope parallel to the mean. For each $h$ the
+function $Y(X) h^\top (X-v_*)$ has mean zero and
+second norm at most $C\|h\|$. Thus~\eqref{eq:mom}
+gives~\eqref{eq:covU} with $c=1/2$, and the moment
+bounds of part 1 for $a_Z,U_Z,U_Z x$ follow by
+summation and sign moments.
+
+The degree-one coefficient vector of this zero-mean
+function is
+\[
+       (\mu I+C_2-\mu v_* v_*^\top)h,
+       \qquad (C_2)_{ij}=\wh Y(\{i,j\})\quad(i\ne j),
+                         \qquad (C_2)_{ii}=0 .
+\]
+By Parseval $\|C_2\|_{\HS}\le\sqrt2$.
+For $h=x-y$ the term $\mu h$ has norm of order
+$\sqrt d$ outside negligible probability, while the
+other two terms are $O_q(1)$ by sign moments. Thus
+its weighted first-level norm is bounded below outside
+negligible events. The full weighted norm is bounded
+above by the second norm times $d^{-1/2}$ since the
+function is centered. The other function $Y$ has
+constant coefficient $\mu$. Together these facts give
+uniform upper and lower weighted Gram bounds for the
+two functions. Lemma~\ref{lem:lower} gives part 3.
+
+To verify~\eqref{eq:der} let $R_0$ collect degrees at
+least two of $dP_Z$. The exact remainder in
+\eqref{eq:structure} with $b_*=d$ is
+\[
+                  R_Z(x)=\frac{R_0(x)-\omega(x)U_Z x}
+                                       {1+\omega(x)} .
+\]
+For each fixed $j\ge2$ the coefficient array norm
+of degree $j$ of $R_0$ is $O_q(d^{1-j})$ by
+\eqref{eq:biasedtotal}. Truncate $\T$ as in the proof
+of Lemma~\ref{lem:exp} and the reciprocal by its
+geometric series through a high fixed order.
+The cost in $L^q$ can be made smaller than any inverse
+power, including after $k$ derivatives by the finite
+vertex formulas. This uses $|\omega|\le C/\sqrt d$
+uniformly and at most polynomial moment bounds on
+the original terms. The product of a degree-$j$
+term with $\omega^l$ has degree at most $j+l$
+after multilinear reduction and norm $O_q(d^{1-j-l})$
+by H\"lder, since $\omega=O_q(d^{-1})$.
+The same estimate holds for $j=1$ using $U_Z x$
+and $l\ge1$. For bounded-degree functions the $L^q$
+norm of an order-$k$ derivative array is bounded by
+a fixed constant times the $L^q$ norm in $Z$ of
+the original $L^2(x)$ norm, by Parseval and
+hypercontractivity as in Lemma~\ref{lem:exp}.
+Only terms with $j+l\ge\max(k,2)$ survive.
+This proves the asserted derivative bound.
+
+\paragraph{Two independent masks.}
+For the first assertion of~\eqref{eq:cross} the
+column moment bounds from~\eqref{eq:mom} in the
+two cases are $O_q(d^{-c})$ separately. The maximum
+costs at most $d^{c/2}$ by taking a sufficiently high
+fixed moment. For the second, independence gives
+\[
+    \E\|U_Z U_{Z'}^*\|_{\HS}^2
+         =\tr(\Sigma^2)\le C d^{-2c}.
+\]
+For higher moments first note that~\eqref{eq:covU}
+holds uniformly given the constant mode $b_0$ of the
+mask by the uniform upper estimates in
+Lemma~\ref{lem:mom}. The last display therefore
+also holds conditionally on the two constant modes,
+using the trace of the product of the two conditional
+covariances. Replace the two masks by their bounded
+Hermite truncations in Lemma~\ref{lem:mom}. With
+sufficiently high fixed degrees the errors in the
+Hilbert--Schmidt norms of both matrices and of their
+product are smaller in any prescribed fixed moment
+than $d^{-2}$, by summing over columns and using
+H\"lder and the polynomial normalizations. The
+product after replacement is an operator-valued
+Gaussian polynomial of bounded degree given the
+constant modes. Hypercontractivity coordinatewise
+and summation of squared coefficients give its
+$O_q(d^{-c})$ norm from the conditional second
+moment estimate. Removing the truncations proves
+part 2.
+\end{proof}

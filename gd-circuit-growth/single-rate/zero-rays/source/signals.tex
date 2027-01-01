@@ -1,0 +1,240 @@
+\section{Coupling two orders of the initial gradient}\label{sec:signals}
+
+Write $\ip uv=u^\top v/m$ and $\nr u=\sqrt{\ip uu}$.
+For a matrix of first-layer weights $\nr W$ denotes its Frobenius
+norm divided by $\sqrt m$. Use the Frobenius norm itself for changes
+to $V$, and the square sum of these norms for parameter pairs
+including a bias. The weight-bias row of $[V,c]$ has scaled length
+$(m\|V_{i,:}\|_2^2+c_i^2)^{1/2}$. The RMS of these lengths equals
+the pair norm. All estimates below are on events of probability
+tending to one. We call a quantity small when it is $O(d^{-\lambda})$
+for some fixed $\lambda>0$ unless a different rate is displayed.
+In parameter estimates, negligible means we may request any fixed
+polynomial precision $d^{-A}$ by increasing polynomial thresholds
+on width and sample size. Only finitely many such requests will be made.
+
+Set $A=a/L$, $r=f-F$ and define the reverse fields
+\[
+   q(x)=a\,\psi'(z(x)),\qquad
+   g(x)=\phi'(Wx+b)\,V^\top q(x).
+\]
+Products of vectors are entrywise. Direct differentiation gives
+\begin{equation}\label{eq:gd}
+  \Delta A=\eta\E_n r H,\quad
+  \Delta[V,c]= D\E_n r q[h^\top/m,1],\quad
+  \Delta[W,b]= D\E_n r g[x^\top,1],
+\end{equation}
+where $\E_n$ is the empirical average. We append a superscript to
+indicate time when necessary. The letter $r$ for a residual in these
+formulas is separate from the number of relevant bits.
+
+At initialization define
+\[
+        G_0=\E_X g^0(X),\qquad
+        G_S=d^{j/2}\E_X\chi_S(X)g^0(X)
+                              \quad(S\subseteq[r],\ |S|=j).
+\]
+The first step uses the sign of a linear combination of the $G_S$.
+The second will use the sign of $G_0$. We need their joint law and
+its dependence on the initial upper matrix.
+
+\begin{lemma}\label{lem:features}
+There are negligible row RMS approximations $\widetilde G$ to these
+fields on an extension independent of the training sample. Let
+\[
+        t=\sgn\widetilde G_0,\qquad
+        s(p)=\sgn\left(\sum_S p_S\widetilde G_S\right),
+                                     \quad p\in\Rays,
+\]
+using opposite conventions for ties on opposite rays. Then
+\begin{enumerate}
+\item For any fixed $\lambda>0$, the arguments of all these signs
+have magnitude at least $d^{-\lambda}$ except on a small fraction
+of rows.
+\item On one representative of each opposite pair, the vectors
+$s(p)$ together with $t$ have Gram matrix bounded below by a
+positive constant times the identity. In particular the $s(p)$
+separate the rays and $|\ip t{s(p)}|\le1-c_0$ for some $c_0>0$.
+When $k$ is even, $\ip t{s(p)}$ is small.
+\item Conditional on information specifying all these signs and
+$a^0,b^0,c^0$, one has, on the chosen representatives,
+\[
+                V^0 s(p)=u_p+\xi_p+e_p .
+\]
+The $u_p$ are known and have bounded RMS. The rows of the array
+$(\xi_p)$ are conditionally independent centered Gaussian vectors
+with a common covariance whose eigenvalues are bounded above and
+away from zero. The $e_p$ have negligible RMS, with no independence
+claim. Extend by negation on opposite rays. For $k=2$ and every
+fixed $a_*>0$, the fraction of rows exceeding $a_*\log d$ in
+absolute value in any $u_p$ is small.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We extend the Gaussian exposure of~\cite{projection} by adjoining
+the degree-zero coordinate. In this proof work at initialization
+and omit time superscripts. Choose an independent list of $N_0$
+inputs, with $N_0$ an arbitrarily large fixed power of $d$.
+Take the width threshold large enough after that choice.
+Let $P$ project onto the span of the $h$ columns on the list,
+and expose $W,b,c,a,VP$. Thus the $q$ columns on this list are
+known. Let $Q$ project onto their span. Conditional on this
+information the remaining matrix can be sampled by
+\[
+             V=VP+QR(I-P)+(I-Q)R'(I-P)
+\]
+with $R,R'$ fresh independent copies of the initial matrix.
+This follows by resolving Gaussian coordinates in orthonormal bases
+adapted to both projections.
+
+Replace the expectations in the definitions of $G$ by averages on
+the list, and replace $V^\top q$ there by $R^\top q$. The sampling
+cost before scaling is $O(N_0^{-1/2})$ in joint row RMS by conditional
+variance. The substitution costs $O(\sqrt{N_0/m})$. Indeed the difference
+is projected by $P$. For $PR^\top q$ use independence of $R$ and
+$P,q$. For $PV^\top q$ use the original law and condition on all
+hidden arrays and the list. It is linear in $a$ via a map of rank at
+most $N_0$ and bounded operator-norm moments, since
+$\|V\|_{\op}$ has bounded fixed moments. Thus the approximations
+are negligible after the factor $d^{j/2}$.
+
+Put $M_i(x)=\phi'((Wx+b)_i)$ and
+$w_{iS}=d^{|S|/2}\E_{N_0}\chi_S(x) M_i(x) q(x)$,
+including $S=\varnothing$ for index zero. Before exposing $QR$,
+the approximate fields at different bottom rows are independent
+Gaussian vectors, since their entries are $R_{:,i}^\top w_{iS}$.
+Their covariances are the normalized Grams of the $w_{iS}$.
+
+Let $C_1(t)$ be $\E\phi(Z)\phi(Z')$
+for a centered Gaussian pair of variance two and covariance $1+t$.
+Let $B(t)=\E\psi'(Y)\psi'(Y')$ with variances $1+C_1(1)$ and
+covariance $1+C_1(t)$. The covariances are approximated, up to
+negligible error in mean absolute value across rows $i$, by
+\begin{equation}\label{eq:cov}
+  C_i(S,T)=d^{(|S|+|T|)/2}
+   \E_{x,y}\chi_S(x)\chi_T(y)M_i(x)M_i(y) B(x^\top y/d).
+\end{equation}
+Indeed, the first-layer Gram entry for any pair of inputs differs
+from $C_1$ in expected absolute value by $O(m^{-1/2})$.
+Conditional averaging of the independent upper rows in $q$
+gives the same rate for $B$. The Gaussian expectation is Lipschitz
+in the two variances and covariance by interpolation with bounded
+second partial derivatives. Bounded masks allow the resulting
+absolute errors to be averaged over the list and rows. For the
+remaining double average, replacing the list by the input law
+costs $O(N_0^{-1/2})$ before scaling, by counting overlapping pairs
+of indices. This proves \eqref{eq:cov}.
+
+Both kernels have power series in $t$ with positive coefficients
+in every degree. In fact for a function of one normal, the Gaussian
+pair expectation has coefficients in the correlation equal to the
+squares of its orthonormal Hermite coefficients. This follows first
+for polynomials from the Gaussian generating function and then by
+$L^2$ approximation. The nonpolynomial $\phi$ has infinitely many
+nonzero coefficients. Substitution of $(1+t)/2$ gives the claim
+for $C_1$, and a single positive-order term for the nonconstant
+$\psi'$ gives it for $B$. Consequently $B(x^\top y/d)$ dominates,
+in positive semidefinite order, a constant times the sum of the
+constant projection and $d^{-j}$ times the degree-$j$ projection.
+Indeed each character at level $j$ has coefficient $j!d^{-j}$ in
+the $j$th power of the normalized inner product.
+
+Let $m_i=\E M_i$, $(b_i')_S=\E M_i\chi_S$ for $|S|=j$, and
+$(T_i)_{ST}=\E M_i\chi_S\chi_T$ on those same sets. For coefficients
+$v,\theta$ on the constant and degree-$j$ indices the quadratic
+form of $C_i$ is bounded below by a positive constant times
+\begin{equation}\label{eq:lb}
+   |m_i v+d^{j/2} b_i'{}^\top\theta|^2+
+             \|d^{-j/2}v b_i'+T_i\theta\|_2^2.
+\end{equation}
+The matrix with blocks $m_i,b_i'{}^\top,b_i',T_i$ is bounded below
+by $\ell_i I$, where
+$\ell_i=\exp(-2|b_i|-2(1+\sqrt r)\|W_{i,:}\|_2)$.
+Indeed the conditional mean of $M_i$ at fixed relevant signs is
+at least $\ell_i$ by Jensen and $\phi'(z)\ge e^{-2|z|}$.
+All fixed moments of $\ell_i^{-1}$ are uniformly bounded.
+In particular \eqref{eq:lb} bounds the marginal variances of
+each required sign argument below by a constant times
+$\ell_i^2$. The Gaussian small-interval bound, averaging and Markov
+prove part 1, using negligible covariance errors.
+
+On a fixed positive fraction of rows, $\ell_i$ is bounded below
+by a positive constant and $\tr C_i$ is bounded above by a constant.
+Indeed the rows in \eqref{eq:cov} are IID and have bounded expected
+trace. For degree $j$ this follows from signed permutation symmetry
+of the positive kernel $\E_{W,b} M_i(x)M_i(y) B(x^\top y/d)$,
+whose diagonal is bounded. Each unscaled level-$j$ eigenvalue is
+at most $O(1/\binom dj)$. On the indicated rows $d^{j/2}b_i'$
+is bounded by \eqref{eq:lb} and the trace bound. Thus the two
+terms on the right of \eqref{eq:lb} together control
+$v^2+\|\theta\|_2^2$, by the uniform invertibility of the block
+upper triangular matrix with diagonal blocks $m_i,T_i$ and
+upper right block $d^{j/2} b_i'{}^\top$, and the vanishing
+lower left block. Negligible covariance errors preserve this on
+a fixed positive fraction. The sign functions of distinct
+unoriented linear forms, including the degree-zero coordinate,
+are linearly independent on any centered ball. At a generic
+point of one hyperplane only its own sign jumps. The conditional
+Gaussian density is uniformly bounded below on a fixed ball on
+these rows. Conditional independence and concentration prove the
+Gram lower bound.
+
+When $j$ is odd, replacing $W_{i,:}$ by its negative conjugates
+$C_i$ by the sign change on the entire degree-$j$ block, by
+$(x,y)\mapsto(-x,-y)$ in \eqref{eq:cov}. The expected sign product
+for covariance $C_i$ between index zero and a fixed ray therefore
+has mean zero over $W_{i,:},b_i$. Its average over the IID rows
+is negligible. Replacing $C_i$ by the true conditional covariance
+costs a small error. For example discard the small fraction with
+$\ell_i<d^{-1}$ or covariance error greater than $d^{-10}$,
+couple Gaussian vectors by the same normal and their positive
+square roots, then use the marginal small-interval bound.
+The square root operator distance is at most the square root of
+covariance operator distance by monotonicity of the positive square
+root. Conditional concentration proves the additional claim in part 2.
+
+Finally expose $QR$, which specifies the signs. For each $p$,
+$\nr{P s(p)}$ is negligible by the conditional independence and
+centering of the signs before this exposure and the rank bound
+$N_0$. Degenerate rows can be made negligible by the variance
+bounds and high moments of $\ell_i^{-1}$. Take
+\[
+   u_p=VPs(p)+QR(I-P)s(p),\quad
+   \xi_p=R'(I-P)s(p),\quad e_p=-Q\xi_p .
+\]
+The covariance is the normalized Gram of $(I-P)s(p)$, so part 2
+and the rank bounds imply all the asserted properties except the
+stronger tail at $k=2$. For that tail we give details in the next
+paragraph.
+\smallskip
+\noindent\emph{Quadratic signals.}
+For $k=2$ fix $p$, let $w_i=\sum_S p_S w_{iS}$ and replace
+$u_p$ by $QRs(p)$ at negligible RMS cost. Conditional on the first
+exposure its mean is
+$\sqrt{2/\pi}\,m^{-1}\sum_{i:w_i\ne0} w_i/\nr{w_i}$
+by Gaussian regression on the sign. The centered term has joint RMS
+at most $\sqrt{N_0/m}$ by independence of the columns of $R$.
+Discarding rows with $\nr{w_i}<c\ell_i$ costs negligible RMS for a
+sufficiently small $c>0$. In the numerators replace the list
+averages by population averages, leaving the denominators unchanged.
+The cost is negligible by conditional variance in the original
+network ($O(d/N_0)$ in squared RMS) and Cauchy--Schwarz in $i$ with
+the inverse $\ell_i$ bounds. For a singleton $S=\{s\}$ the absolute
+numerator entry at upper row $a'$ is at most
+\[
+     C |a_{a'}|\big(\sqrt d\, |W_{is}|+
+                    \sqrt d\,\E_x |V_{a',:}\,\Delta_s h(x)|\big),
+\]
+by a half difference $\Delta_s$ in bit $s$ and bounded derivatives
+of both masks. The averages of $(1+\sqrt d |W_{is}|)/\ell_i$
+are bounded by the moment bounds and row independence.
+Also $\sqrt d\,\nr{\Delta_s h(x)}\le\sqrt2$ for all $x$ on the
+event $\nr{W_{:,s}}^2\le2/d$. In the original law conditional
+on $W,b$, the second term inside parentheses therefore has a uniform
+subgaussian tail by Jensen applied to a small exponential of its
+square and the Gaussian law of the row $V_{a',:}$. Multiplication
+by the Gaussian $|a_{a'}|$ gives an exponential tail. At any
+fixed positive multiple of $\log d$ this gives a small exceptional
+fraction by averaging and Markov. This completes part 3.
+\end{proof}

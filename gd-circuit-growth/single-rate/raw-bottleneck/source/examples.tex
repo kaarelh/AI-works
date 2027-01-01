@@ -1,0 +1,328 @@
+\section{What the bottleneck can learn}
+\label{sec:examples}
+
+We prove Proposition~\ref{prop:examples}. The space
+of the sign kernel $\Lam_f$ can be represented by
+testing $\sigma(x)$ against functions in $L^2$ of
+the draw $(Z,D)$, allowing an extension of this
+probability space. The kernel norm is bounded by the
+$L^2$ norm of such a test. A product of $j$ such functions
+on inputs uses a test on $j$ independent copies of
+the row and belongs to the space of $\Gam_f$ with
+norm at most a constant times the product of the norm
+bounds. Indeed take the direct sum of tensor powers of
+the feature map, each scaled by the square root of
+the corresponding positive coefficient in $\Kfun$.
+Testing against a vector costs at most its norm, by
+projection onto the span of the features.
+
+\subsection{All signed rules on a bounded number of bits}
+
+Suppose $Y$ depends on the first $k$ bits, taking
+these coordinates first only in the analysis.
+Visibility follows by Parseval on the finite cube.
+There is an event $\mathcal A$ of $Z$ of probability
+bounded below on which
+\begin{equation}\label{eq:bounds}
+            c_k d^{-k}\le v_Z(x):=\Var_D\scor(x)\le C
+                              \qquad\text{for all }x.
+\end{equation}
+Indeed require $\E_X\phi'(Z(X))\ge c_0$ for a small
+fixed $c_0$, possible with probability bounded below
+by the pointwise expectation and boundedness. For
+the lower bound in~\eqref{eq:lower} at degree $k$,
+test the projection against $Y$. Since $Y^2=1$,
+the pairing is $\E_X\T(t(x,X))\phi'(Z(X))\ge c_1>0$
+uniformly by $\T\ge0$ and its positive lower bound on
+$|t|\le1/2$. Bounded covariance gives the upper bound.
+Define
+\[
+              \lambda(x)=\sqrt{2/\pi}\,\E_Z
+                         \left[\frac{\ind_\mathcal A}
+                                            {\sqrt{v_Z(x)}}\right].
+\]
+This function is bounded below by a constant and
+depends only on the first $k$ bits by invariance under
+sign flips of all other bits.
+
+Put $g(x)=f_d(x)/\lambda(x)$. Let $t_j$ be the eigenvalue
+of the kernel $\T$ on level $j$. The degree-$k$ polynomial
+\[
+          B(X)=\sum_{S\subseteq[k]}\frac{\wh g(S)}{t_{|S|}}
+                                                    \chi_S(X)
+\]
+has maximum norm $O_k(d^k)$ by Lemma~\ref{lem:Fourier}
+and satisfies $\E_X B(X)\T(t(x,X))=g(x)$.
+Take $R_Z$ from Lemma~\ref{lem:unmask} at precision
+exponent $4k+4$, using auxiliary draws independent
+of $D$. Write $\K$ for the covariance operator of
+$D$ with probability weights, invertible by
+Lemma~\ref{lem:series}. Test $\sigma(x)$ against
+\[
+       \ind_\mathcal A\,\ip{D}{\K^{-1}(Y B R_Z)}_{L^2(\mu)} .
+\]
+The squared norm of this test is polynomial since
+$Y B R_Z$ has fixed degree and polynomial expected
+squared norm, and the inverse eigenvalues on these
+levels are polynomial by Lemma~\ref{lem:Fourier}.
+Gaussian regression conditional on $Z,R_Z$ gives
+the resulting function
+\[
+   \sqrt{2/\pi}\,\E_{Z,R_Z}
+       \left[\frac{\ind_\mathcal A}{\sqrt{v_Z(x)}}
+                  \E_X B(X)\T(t(x,X))\phi'(Z(X))R_Z(X)\right].
+\]
+By~\eqref{eq:mask},~\eqref{eq:bounds} and
+Cauchy--Schwarz it differs uniformly by $o(1)$ from
+$\lambda(x)g(x)=f_d(x)$. Apply Corollary~\ref{cor:poly}.
+
+\subsection{A parity of hidden majorities}
+
+Let $I_1,\ldots,I_k$ be the hidden blocks of odd
+size $b$ and $z_j(X)=b^{-1/2}\sum_{i\in I_j}X_i$.
+Here $z_j$ denotes a block sum only in this subsection.
+Write $Y=\prod_{j=1}^k\sgn z_j$ and
+$h_b=\E |z_1|$, bounded below uniformly since it
+tends to $\sqrt{2/\pi}$ as $b$ grows. Because each majority
+is odd with linear part $h_b z_j$, the label has no
+level below $k$ and
+\begin{equation}\label{eq:block}
+     \Pi_k Y=h_b^k\prod_j z_j,\quad \Pi_{k+1}Y=0,\quad
+     \Pi_{k-1}(Yz_j)=h_b^k\prod_{l\ne j}z_l.
+\end{equation}
+For the last identity a decrease in degree requires
+canceling an index from the linear part of its block.
+In particular the label is visible.
+
+With $V(X)=\phi'(Z(X))D(X)$, define
+\begin{equation}\label{eq:slopes}
+   a=d^{k/2}\E_X Y V(X),\qquad
+   u_j=d^{(k-1)/2}\E_X Y z_j(X) V(X) .
+\end{equation}
+These local variables are unrelated to the network
+readout. We need two facts,
+\begin{align}
+ d^{k/2}\scor(x)&=\T(0)a+
+               d^{-1/2}\T'(0)u^\top z(x)+e(x),
+       &\E_{x,Z,D}|e(x)|^2&\le C d^{-2},                 \label{eq:exp}\\
+ c I&\preceq \Cov_D(a,u)\preceq C I
+       &\text{on a set of }Z&\text{ of probability }\ge c .
+                                                               \label{eq:full}
+\end{align}
+
+\paragraph{The first-order expansion.}
+The covariance of $V$ is the smooth kernel
+$d_L(t)\kappa(t)$. The first two Taylor terms of $\T$
+give exactly the displayed terms in~\eqref{eq:exp}
+plus a linear function of $x$ on directions perpendicular
+to the block indicators. For any unit vector $v$ in
+this perpendicular space, $Y(v^\top X)$ has no Fourier
+terms below $k+1$ by~\eqref{eq:block}, because the
+coefficients within each block of $v$ sum to zero.
+Thus $d^{k/2}\E_X Y V(v^\top X)$ has second moment
+at most $C/d$ by Lemma~\ref{lem:Fourier}. Summing
+over at most $d$ orthogonal directions and using the
+factor $\T'(0)/d$ gives the squared error $O(d^{-2})$.
+
+For fixed $r\ge0$ let $p_S=d^{k/2}\E_X YV(X)\chi_S(X)$.
+We claim
+\[
+                   \sum_{|S|=r}\E p_S^2\le C_r d^r .
+\]
+Indeed if $\lambda_j$ denotes the level-$j$ eigenvalue
+of the covariance of $V$, the sum is
+\[
+       d^k\sum_{|B|\ge k}|\wh f_d(B)|^2
+                           \sum_{|S|=r}\lambda_{|B\triangle S|}.
+\]
+Where $|B\triangle S|\ge k$ use
+$\lambda_{|B\triangle S|}\le C d^{-k}$.
+Otherwise $|B|=j<k+r$ is bounded and at a fixed
+overlap $l=|B\cap S|$ the number of choices is
+$O(d^{r-l})$. The eigenvalue is $O(d^{-(j+r-2l)})$
+by Lemma~\ref{lem:Fourier}, giving the claim since
+$j\ge k$ and $l\le r$. Now in $t(x,X)^q$ at fixed
+order $q$ the coefficient of
+$\chi_S(x)\chi_S(X)$ is at most
+$C_q d^{-(q+|S|)/2}$, since besides the prescribed
+indices at most $(q-|S|)/2$ other indices can occur.
+By orthogonality the scaled score term at order $q$
+therefore has squared norm $O_q(d^{-q})$. Use these
+bounds from order two through $k+1$. The remaining
+Taylor error has squared norm at most
+$C d^k d^{-(k+2)}$ by Jensen, bounded pointwise second
+moments and the moments of sign sums. This proves
+\eqref{eq:exp}.
+
+\paragraph{The conditional covariance.}
+The upper bound in~\eqref{eq:full} holds on a set
+of probability as close to one as desired by the
+operator bound of Lemma~\ref{lem:Fourier} at levels
+$k,k-1$ and Markov. For the lower bound split $Z$
+into its independent constant Gaussian component
+$b_0$ from the zeroth power in the covariance and a
+residual process. On $|b_0|\le1$ the conditional mask
+mean $m(b_0)$ is bounded below. At each fixed $b_0$
+the centered mask covariance is smooth with bounded
+derivatives and zero value at overlap zero. Thus
+for deterministic $g$ with bounded second norm,
+\begin{equation}\label{eq:centered}
+       \E_X g(X)\phi'(Z(X))
+               =m(b_0)\E_X g(X)+O_{L^2(Z\mid b_0)}(d^{-1/2}).
+\end{equation}
+Indeed the covariance kernel's linear term has operator
+norm $O(1/d)$ and the higher-order remainder has RMS
+$O(1/d)$.
+
+For a linear combination $s a+w^\top u$, apply
+\eqref{eq:lower} at levels $k-1$ and $k$, testing
+against $\prod_{l\ne j} z_l$ and $\prod_l z_l$,
+respectively. Its variance controls the sums of
+squares of
+\[
+   \E_X \prod_{l\ne j} z_l\,
+            Y\phi'(Z)(\sqrt d\,s+w^\top z)\quad(1\le j\le k),
+   \qquad
+   \E_X \prod_l z_l\,
+            Y\phi'(Z)(s+w^\top z/\sqrt d).
+\]
+All unscaled polynomial tests times $Y$ have bounded
+second norm by cube hypercontractivity at fixed degrees.
+Using~\eqref{eq:block} and~\eqref{eq:centered}, the
+matrix in variables $(w,s)$ has diagonal blocks within
+$o(1)$ of $m(b_0)h_b^k I$ in probability. Its lower
+left block tends to zero, and the upper right block
+is bounded in probability since its unmasked expectation
+vanishes. Restrict to a sufficiently large fixed
+bound on that block. This triangular estimate gives
+the lower bound simultaneously with the upper bound
+on an event of fixed positive probability. This proves
+\eqref{eq:full}.
+
+\paragraph{A polynomial fraction of useful draws.}
+For any fixed scalar $a_*$ and slope vector $u_*\in\R^k$,
+the event
+\[
+     |\sqrt d\,\T(0)a-a_*|\le\eta_0,\qquad
+           \|\T'(0)u-u_*\|\le\eta_0
+\]
+has probability at least $c_{\eta_0}d^{-1/2}$ by
+\eqref{eq:full} and the Gaussian density for fixed
+$\eta_0>0$, since $\T(0),\T'(0)>0$. The constant may
+also depend on $a_*,u_*$. Conditional on the event
+the RMS of $\sqrt d\,e(x)$ tends to zero by~\eqref{eq:exp}.
+The conditional sign average has squared norm at most
+$C_{\eta_0}\sqrt d$ in $\Hh_{\Lam_f}$, using the event
+indicator divided by its probability. It approximates
+$\sgn(a_*+u_*^\top z(x))$ to each fixed positive RMS
+tolerance, taking $\eta_0$ small enough and then $d$
+large, whenever the limiting block sums give zero mass
+to the boundary hyperplane. Indeed the scaled score has
+RMS deviation at most $2\eta_0+o(1)$ from the desired
+affine form, so one may use a small threshold cutoff.
+The limiting law is standard Gaussian when $b$ grows
+and the finite law of block sums at fixed $b$.
+
+The linear span of affine signs with zero boundary
+mass is dense in $L^2$ of either limiting distribution.
+Indeed any function orthogonal to these signs defines
+a finite signed measure by multiplication against
+the distribution. Orthogonality to the constant and
+the signs shows that each one-dimensional projection
+of the measure is zero by taking all continuity
+thresholds. Uniqueness of the Fourier transform implies
+the measure is zero. Thus to each fixed positive
+tolerance we may approximate the product of signs
+of the limiting block sums by a finite linear
+combination of such affine signs. The same squared
+error transfers to the actual sums by convergence
+in distribution, since the target also has zero
+boundary probability. Replacing these signs by their
+conditional averages gives approximants with squared
+kernel norm in $\Hh_{\Gam_f}$ at most $O(\sqrt d)$
+at each fixed tolerance. This proves~\eqref{eq:criterion}
+for every $\tau>1/2$. A sequence of block sizes
+can be handled by passing from any subsequence to
+one on which $b$ is fixed or tends to infinity.
+
+\paragraph{Why fewer steps do not suffice.}
+Most sign rows are nearly constant. We quantify this
+by comparing to $\sgn a$. Conditional on $Z$, the
+intercept $a$ is centered Gaussian and we claim that
+except on an event of probability $O(1/d)$,
+\[
+                  \Var_D a\ge c\, e^{-4|b_0|}.
+\]
+Indeed take $g=Y\Pi_k Y$ in~\eqref{eq:centered}.
+Its expectation is bounded below by~\eqref{eq:block},
+and $m(b_0)\ge c'e^{-2|b_0|}$ even for arbitrary $b_0$.
+The conditional second moment error estimate holds
+uniformly in $b_0$, so the probability of losing half
+the main term is at most $C d^{-1}e^{4|b_0|}$, integrable
+over the constant Gaussian mode. Apply~\eqref{eq:lower}
+at level $k$, testing against $\Pi_k Y$, to get the
+claim.
+
+Two centered Gaussian linear forms disagree in sign
+with probability equal to the angle between their
+coefficient vectors divided by $\pi$. This is at most
+the norm of their difference divided by the norm of
+the first vector, by normalizing and bounding the
+angle by a constant times the chord. Apply this with
+the first vector representing $\T(0)a$ and the second
+$d^{k/2}\scor(x)$. By~\eqref{eq:exp} their difference
+has joint squared norm $O(d^{-1})$ over $Z,D,x$.
+Use the variance lower bound and Cauchy--Schwarz,
+paying the exceptional probability separately, to get
+\[
+               \Pp_{Z,D,x}(\sigma(x)\ne\sgn a)
+                              \le C d^{-1/2}.
+\]
+Consequently $\E_{x,x'}(1-\Lam_f(x,x'))\le C d^{-1/2}$.
+The label is balanced, so by Lipschitz continuity of
+$\Kfun$ and subtracting the constant $\Kfun(1)$,
+$\ip{Y}{\Gam_f Y}\le C_1 d^{-1/2}$. The squared mass
+of $Y$ on eigenvalues above $C/T$ is at most
+$C_1 T/(C\sqrt d)$, contradicting~\eqref{eq:criterion}
+for sufficiently large fixed $C$ whenever $\tau\le1/2$.
+
+\subsection{The initial linearization}
+
+Let $\zeta(X)$ be the entire gradient of the output at
+initialization divided by $\gamma$. Uniformly over all
+input pairs its inner product kernel is, to arbitrary
+polynomial accuracy,
+\begin{equation}\label{eq:initial}
+   q_{H-1}(t)d_H(t)+\T(t)d_L(t)\kappa(t).
+\end{equation}
+For the upper term use~\eqref{eq:ntk} and initial overlap
+concentration. The lower features are
+$p^{-1/2}J_{\omega^0}(X)^\top V(X)$, with $V_i$ as
+in~\eqref{eq:signs}. By~\eqref{eq:dcomp} the conditional
+covariance of the Gaussian vectors $V(X),V(X')$ given
+the hidden arrays has bounded operator norm by row sums.
+Their normalized inner product concentrates within
+$O(p^{-1/4})$ of its conditional mean by Gaussian
+quadratic-form concentration, even after union over
+$4^d$ pairs. That mean is $d_L(t)\kappa(t)+O(p^{-1/4})$
+by~\eqref{eq:dcomp} and Hoeffding for the initial
+bottleneck mask overlaps. Use~\eqref{eq:jac} to
+get~\eqref{eq:initial}.
+
+For the parity of $k$ majorities the population mean
+$\E Y\zeta$ has squared norm $O(d^{-k})$ by the
+smooth kernel bound of Lemma~\ref{lem:Fourier}
+and~\eqref{eq:block}. Its empirical counterpart has
+negligible error by conditional sampling variance
+$O(1/n)$, since the features have bounded norm.
+Using $Y-F_0$ for the empirical mean costs a further
+negligible error. In these units Taylor-model training
+is a linear iteration of rate $\beta$ whose linear
+part has norm at most one for sufficiently small
+$\beta$ by the feature bound. Thus through $T$ its
+coefficient vector, starting at zero, has norm at
+most $\beta T\|\En(Y-F_0)\zeta\|$. Pairing with
+the population mean gives vanishing correlation if
+$\tau<k$. The initial output is negligible as well.
+This proves the MSE lower bound and finishes
+Proposition~\ref{prop:examples}.

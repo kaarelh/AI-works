@@ -1,0 +1,196 @@
+\section{Three-bit parity can survive any fixed depth}
+
+\begin{proof}[Proof of Theorem~\ref{thm:xor}]
+Identify a ray $u$ with its three relevant signs. The coordinate
+of $R(u)$ for a pair $\{j,k\}$ is $u_i/\sqrt3$ where $i$ is the
+missing index. Write $f(u)=u_1u_2u_3$, so $M_u=f(u)/8$. The
+expectation $\E_v$ below is uniform over these eight patterns.
+
+Consider the finite construction stopped at depth $s$ with
+a standard Gaussian readout $a$ there. This includes $s=1,2$
+as auxiliary calculations. For $s=1$ put $Q_1=aD_1$ as in the
+top rule and $S_1=\Phi_1$. At $s=2$ the sign argument in
+$S_2(u)$ is nonzero almost surely. In fact the opposite pair
+$u,-u$ has nonzero coefficient for $u$ and zero for $-u$, so
+variation in this pair's fresh forward coordinate suffices by
+the nonconstant derivative mask and the nonzero readout.
+
+Write
+\begin{equation}\label{eq:AB}
+ A_s(u)=\E_v f(v)\E[\Phi_s(v)S_s(u)],\qquad
+ B_s(u)=\E[a\Phi_s(u)] .
+\end{equation}
+We will choose positive fixed $\lambda_2,\ldots,\lambda_{H-2}$
+successively so that both quantities have strict sign $f(u)$
+for each pattern at each stopped depth through $H-2$.
+For the final step we show that $A_{H-1}(u)$ in the full
+depth-$H$ calculation has sign $f(u)$. This suffices because
+\[
+        A_{H-1}(u)=\sum_v M_v C_H(v,u).
+\]
+The linear functional with coefficients $M_v$ has the same sign
+on positive multiples, so distinct labels have distinct final
+directions.
+
+\paragraph{A bottom correlation.}
+At $s=1$ the pair coefficients in $Q_1$ are
+\[
+       Q_{1,\{j,k\}}=a\,\kappa(b_1)w_jw_k,\qquad
+           \kappa(b)=\E_{G\sim\N(0,1)}\phi'''(b+G).
+\]
+The real analytic $\kappa$ is negative for $|b|\le1$. Indeed,
+with $\gamma$ the standard normal density, integration by parts
+and pairing $y,-y$ give
+\[
+ \kappa(b)=\int_0^\infty \phi''(y)
+          \big((y-b)\gamma(y-b)+(y+b)\gamma(y+b)\big)\,\mathrm dy .
+\]
+The bracket is positive for $y>0$ and $|b|\le1$ by
+$y-b\tanh(by)>0$, and $\phi''(y)<0$ there. Thus
+$\E\sgn\kappa(b_1)<0$ since $\Pr(|b_1|\le1)>1/2$.
+The sign arguments have zero probability of a tie.
+Thus
+\[
+     \Phi_1(u)=
+       P(u)=\sgn(a\kappa(b_1))
+               \sgn(u_1w_2w_3+u_2w_1w_3+u_3w_1w_2).
+\]
+In particular
+\begin{equation}\label{eq:beta}
+   B_1(u)=\E aP(u)=\beta f(u),\qquad
+   \beta=\sqrt{2/\pi}\,\E\sgn\kappa(b_1)
+                                  \,(1-2/\sqrt3)>0 .
+\end{equation}
+To see this replace $w_i$ by $u_iw_i$. For all positive $u_i$
+the quadratic has eigenvalues $1,-1/2,-1/2$, so its sign is
+positive exactly when the absolute first coordinate in the
+eigenbasis on the unit sphere exceeds $1/\sqrt3$. That coordinate
+is uniform on $[-1,1]$.
+
+The Gram $K_{v,u}=\E P(v)P(u)$ is invariant under
+simultaneous coordinate sign changes by the same substitution.
+Hence $A_1(u)=8^{-1}\sum_v f(v)K_{v,u}=\Lambda f(u)$ with
+$\Lambda>0$. Indeed $\Lambda=\E(8^{-1}\sum_v f(v)P(v))^2$
+is at least $\beta^2$ by \eqref{eq:beta} and Cauchy--Schwarz.
+
+
+\paragraph{Adding a layer.}
+Suppose \eqref{eq:AB} has the claimed strict signs at stopped
+depth $s-1$ with $s\ge2$. Consider depth $s$ with
+$\lambda_s=\lambda\downarrow0$ and all previous choices fixed.
+For the last step we also allow an additional layer $s+1$
+with any fixed $\lambda_{s+1}>0$ and readout there. We first
+prove that the fields through layer $s-1$ converge to those
+of the stopped system at $s-1$, up to a common positive scaling
+of its reverse fields.
+
+Use the same underlying independent standard normals in generating
+the old Gaussian blocks for all $\lambda$. In the old forward
+calculation the nonconstant coefficients of $H_s,D_s$ vanish,
+and their constant terms tend to $\phi(b_s),\phi'(b_s)$.
+If layer $s+1$ is present then $v_{s+1}\to0$ and all
+nonconstant coefficients of $Q_{s+1}$ vanish as well, with
+$Q_{s+1,\emptyset}$ having a nonzero limiting second moment.
+All convergences of old variables here hold in every fixed
+moment by the finite polynomial formulas and bounded derivatives.
+We obtain
+\[
+        Q_{s,\emptyset}\longrightarrow \phi'(b_s)Y,\qquad
+            Q_{s,A}\longrightarrow0\quad(A\ne\emptyset),
+\]
+where $Y$ is a centered Gaussian of positive variance independent
+of $b_s$. It is $a$ at stopped depth $s$, or the limit of
+$\lambda_{s+1}Y_{s,\emptyset}$ in the extra-layer case.
+Set $\chi=\|\phi'(b_s)Y\|_2>0$.
+
+Write $Y_{s-1,A}=\|Q_{s,A}\|_2 Z_A$ for independent standard
+normals $Z_A$. Then $G_{s-1}/(\lambda\chi)\to Z_\emptyset$.
+Thus the limiting readout for the shorter system is
+$a'=Z_\emptyset$. Every old reverse query at or below $s-1$,
+divided by $\lambda\chi$, converges to its counterpart there,
+by induction. So do the old Gaussian parts of the reverse calls
+strictly below that layer, with the same normalization.
+The old forward variables below $s$ are unchanged. This common
+scaling of the reverse variables does not affect the first
+signs or any forward projections below $s$, since both sides of
+each projection are scaled together. It divides reverse responses
+by the same factor as their queries. Thus the new forward fields
+through $s-1$ converge in $L^2$ to their stopped counterparts.
+For the first sign use the absence of ties, proved directly
+above at depth one and by Lemma~\ref{lem:fresh} otherwise.
+For subsequent calls use the same Gram continuity as in
+Lemma~\ref{lem:limit}. These limiting forward fields are
+independent of the $Z_A$ with $A\ne\emptyset$, since only
+$a'$ is used from that block.
+
+\paragraph{The new forward and reverse signals.}
+Write $z_s^*(v)=b_s+\lambda U_v$. In the projection part of
+$U_v$ only the coefficient along $Z_\emptyset$ can have
+nonzero limit, by the independence just proved. Its limit
+equals $B_{s-1}(v)$ in the stopped calculation. The image
+of $Z_\emptyset$ tends to $\phi'(b_s)Y/\chi$, and the other
+images have norm one. Thus under a coupling
+\begin{equation}\label{eq:U}
+   U_v\longrightarrow U_v^0
+      =Z'_v+B_{s-1}(v)\phi'(b_s)Y/\chi
+                         \qquad\text{in }L^2,
+\end{equation}
+where $Z'_v$ is the limiting new forward Gaussian, independent
+of $b_s,Y$. In particular $\Phi_s(v)\to\phi(b_s)$, and
+\[
+    \frac{\Phi_s(v)-\phi(b_s)}{\lambda}
+                         \longrightarrow \phi'(b_s)U_v^0
+                                  \quad\text{in }L^2
+\]
+by bounded derivatives and \eqref{eq:U}.
+
+We next claim that $q_s^*(v)\to\phi'(b_s)Y$ in $L^2$.
+This is immediate at stopped depth $s$. With the additional
+layer, $\|\Phi_s(v)-H_{s,\emptyset}\|_2\to0$ gives
+$Z_{s+1}^*(v)-Z_{s+1,\emptyset}\to0$ by the Gram rule.
+The forward projection tends to zero because
+$H_{s,\emptyset}$ is independent of the centered $Y_{s,A}$
+and the projection map is a contraction. Hence
+$q_{s+1}^*(v)-Q_{s+1,\emptyset}\to0$ in $L^2$ by bounded masks
+and readout moments. The Gram rule gives
+$Y_s^*(v)-Y_{s,\emptyset}\to0$, and the reverse projection
+vanishes in the limit since $Q_{s+1,\emptyset}$ is orthogonal
+to the enlarged forward Gaussian block by the centered independent
+readout. This proves the claim.
+
+Similarly, if $s-1\ge2$, then
+$g_{s-1}^*(v)/(\lambda\chi)\to a'$.
+Indeed $q_s^*(v)-Q_{s,\emptyset}\to0$ in $L^2$, and the old
+$Q_{s,\emptyset}$ is orthogonal to the enlarged forward Gaussian
+block at $s$ by its centered independent reverse factor.
+Apply the same Gram and projection argument. In both cases we
+avoid inverting any matrices near a singular limit.
+All remaining reverse calls below $s-1$ converge with this
+normalization by the continuity argument of
+Lemma~\ref{lem:limit} in the shorter system. The signs through
+$s-1$ converge as well, by the absence of ties. This finishes
+the comparison to the stopped system.
+
+\paragraph{Propagation of the strict signs.}
+The argument of the sign defining $S_s(u)$ now tends to
+$A_{s-1}(u)\phi'(b_s)Y$ since $\sum_v M_v=0$. Thus
+$S_s(u)\to f(u)\sgn Y$ in $L^2$. At stopped depth $s$, where
+$Y=a$, we obtain
+\[
+     \lim_{\lambda\downarrow0} B_s(u)/\lambda
+                = B_{s-1}(u)\,\E[\phi'(b_s)^2]/\chi
+\]
+using $\E a\phi(b_s)=0$. Both with and without the extra layer
+we have
+\begin{align*}
+ \lim_{\lambda\downarrow0} A_s(u)/\lambda
+   &= f(u)\E_v f(v)\E[\phi'(b_s)U_v^0\sgn Y]\\
+   &= f(u)\,\frac{\E[\phi'(b_s)^2]\,\E|Y|}{\chi}
+                                    \E_v f(v)B_{s-1}(v).
+\end{align*}
+Here the constant $\phi(b_s)$ cancels under $\E_v f(v)$
+before division by $\lambda$. Both limits have strict sign
+$f(u)$ by induction. Choose each $\lambda_s>0$ sufficiently
+small, using stopped depth for $s\le H-2$ and the extra layer
+for $s=H-1$. This proves the theorem.
+\end{proof}

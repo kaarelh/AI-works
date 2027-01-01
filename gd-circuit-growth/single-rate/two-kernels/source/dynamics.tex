@@ -1,0 +1,222 @@
+\section{The first two updates}\label{sec:two}
+
+Let $D=\sqrt{M/m}$. For step $t$ write $r_t=f-F_t$,
+$q_t=a_t\odot\phi'(z_t)$ and
+$D_{ti}(x)=\phi'(W_{t,i}x+b_{t,i})$. Averages in the next
+display are over the same sample variable $y$. Direct
+differentiation gives
+\begin{align}
+ \Delta a_t &=\eta\Emp r_t(y) H_t(y),\notag\\
+ \Delta z_t^{\rm par}(x;h)&=\eta\Emp r_t(y) q_t(y)
+                             (h_t(y)^\top h+\delta_2),\notag\\
+ \Delta (W_i x+b_i)_t
+  &=\eta\Emp r_t(y) k(x,y)D_{ti}(y)(V_t^\top q_t(y))_i .
+                                                         \label{eq:step}
+\end{align}
+Here $\Delta z_t^{\rm par}$ evaluates the change in $V,c$ on
+the argument $h$ supplied to it, which can itself change with
+time. All increments use only pre-update gradients.
+
+We prove the following coupling on a list as in
+Lemma~\ref{lem:sep}. Error bounds with powers of $m$ hold for
+all sufficiently large $d$. They use $d\le n\le m^{1/100000}$
+and $\log M=O(\log m)$. We keep some slack in those powers.
+
+\begin{lemma}\label{lem:coupling}
+One can construct on the same space independent copies
+$(\alpha_j,G_j)_{j\le M}$ of $(\alpha,G)$ in
+\eqref{eq:sigma}, conditional on the input list, with
+$\alpha_j=a_{0j}$. Put $A_j$ for the corresponding fields.
+Except with probability at most $m^{-0.04}$, uniformly on the
+list,
+\begin{align}
+  & |F_0|\le m^{-4},\qquad |F_1|\le m^{-0.13},\qquad
+     \max_j|a_{2j}-a_{0j}|\le4\eta, \notag\\
+  & |(W_1x+b_1)_i|\ge m \quad\text{for all }i,\qquad
+     \|z_1(x)-G(x)\|_M\le m^{-0.14},\notag\\
+  & \left\| z_2(x)-
+       \big(G_j(x)+m^{1/8}\alpha_j A_j(x)\big)_{j=1}^M
+                                     \right\|_M\le m^{-0.012}.
+                                                           \label{eq:close}
+\end{align}
+In the vector norm here $G(x)$ denotes the list of copies.
+\end{lemma}
+
+\begin{proof}
+Use the event of Lemma~\ref{lem:sep}. All initial scalar
+preactivations on the list and all $a_{0j}$ are bounded by
+$\log m$ with overwhelming probability by Gaussian tails.
+The same holds for $\|a_0\|_M\le2$ by concentration.
+Conditional normality in the readout gives $|F_0|\le
+(\log m)/\sqrt M$. The Gaussian operator norm bound gives
+$\|V_0\|_{\op}\le3D$. Moreover
+$\max_i |(V_0^\top q_0(y))_i|\le 4D\log m$ on the sample by
+conditioning on both hidden matrices and biases and bounding
+the resulting Gaussian coordinates. These estimates all have
+overwhelming probability.
+
+\paragraph{The smallest first-layer margin.}
+Ignore the $F_0$ term for the moment. Divide the last line of
+\eqref{eq:step} at time zero by $\eta D$. Given all hidden
+parameters, the result is centered Gaussian in $a_0$. For row
+$i$ its covariance is given by \eqref{eq:K} before taking
+the sign, with the fixed mask $D_{0i}$ and $B$ replaced by
+\[
+ B^i_{uv}=M^{-1}\sum_j m V_{0,ji}^2
+          \phi'(z_{0j}(x_u))\phi'(z_{0j}(x_v)).
+\]
+With overwhelming probability the entries of every $B^i$
+are within $m^{-0.46}$ of $B$. Here are details that will
+also be used for a second covariance. The sample Gram of
+$h_0$ in row units is within $m^{-0.48}$ of $C$ entrywise,
+by independent bounded averages. Conditional on this layer,
+the rows of $V_0,c_0$ are independent. Without the quadratic
+factor the conditional mean is the Gaussian integral defining
+$B$ with this empirical Gram. It is Lipschitz in the three
+covariance entries of a pair, by Gaussian interpolation with
+bounded second derivatives, extending to singular pairs by
+continuity. Inserting $m V_{0,ji}^2$ changes it by $O(1/m)$
+by two Gaussian integrations by parts in $\sqrt m V_{0,ji}$.
+Bernstein's inequality for the bounded masks times a Gaussian
+square gives the claimed accuracy, even after taking a union
+bound. The identical argument with $a_{0j}^2$ instead of
+$m V_{0,ji}^2$ gives
+\begin{equation}\label{eq:empB}
+ \max_{u,v}|\langle q_0(x_u),q_0(x_v)\rangle_M-B_{uv}|
+                \le m^{-0.46}.
+\end{equation}
+
+Thus the conditional standard deviation is at least
+$n^{-2}/2$ by Lemma~\ref{lem:sep} and the entrywise error.
+The probability that any of these $m(n+2)$ normal variables
+has magnitude below $2m^{-2}$ is at most $C n^3/m$.
+The omitted term costs at most
+$4(d+1)(\log m)^2/\sqrt M$ after division, and the initial
+preactivation costs at most $\log m/(\eta D)$. Since
+$\eta D\ge m^{29/8}$, the resulting first-layer margins
+are all at least $m$. This argument uses the original joint
+law before any resampling below.
+
+\paragraph{Independent sign fields.}
+Let $P$ project onto the span of the training $h_0$ vectors.
+Disclose $W_0,b_0^{\rm hid},c_0,a_0,V_0P$, where the
+superscript distinguishes the first hidden bias from the
+score $b_0$ in \eqref{eq:L}. This determines $q_0$ on the
+sample. Let $Q$ project onto its span. We can generate the
+rest by
+\begin{equation}\label{eq:exposure}
+       V_0=V_0P+QR(I-P)+(I-Q)R'(I-P),
+\end{equation}
+where $R,R'$ are independent fresh matrices with the law of
+$V_0$. This is Gaussian projection in orthonormal bases
+adapted to the two spans.
+
+Replace $V_0^\top q_0(y)$ by $R^\top q_0(y)$ in the normalized
+first-layer increment and drop the $F_0$ term. Its coordinates
+$S_i(x)$ are now independent Gaussian fields over $i$ given the
+first disclosure. Their covariance formula has the fixed masks
+and the Gram in \eqref{eq:empB}. The resampling error in normalized
+row RMS, including the initial preactivation and the $F_0$ term,
+is at most $m^{-0.47}$ with overwhelming probability.
+Indeed the difference of the transpose products is
+$P(V_0^\top-R^\top)q_0(y)$. For the $R$ term, conditional on
+the disclosure, the projected Gaussian has rank at most $n$
+and covariance norm at most $4D^2$ on $\|a_0\|_M\le2$.
+For the $V_0$ term use the original law conditional on the
+hidden parameters. The Gaussian in $a_0$ has rank at most $n$
+and covariance norm at most $9D^2$. Thus both projected norms
+in row units divided by $D$ are at most
+$C(\sqrt n+\log m)/\sqrt m$. Multiplication by $d+1$
+is harmless.
+
+Write $s_m(x)=(\sgn S_i(x))_i$. The conditional small-interval
+bound at $m^{-0.31}$ and independence give at most a fraction
+$m^{-0.305}$ of entries in that interval at each point, with
+overwhelming probability, using the lower standard deviation
+$n^{-2}/2$. Outside it the fraction of sign errors is at most
+$m^{-0.94+0.62}$. The margin bound proved above gives
+\begin{equation}\label{eq:h}
+ \|h_1(x)-s_m(x)\|_m\le m^{-0.15},\qquad
+ m^{-1}\|h_1(x)-s_m(x)\|_{\ell^1}\le m^{-0.30}.
+\end{equation}
+Conditional on the disclosure the signs at a fixed point are
+independent centered signs, so $\|Ps_m(x)\|_m\le m^{-0.47}$
+by testing an orthonormal basis of the range of $P$.
+
+Also with overwhelming probability,
+\begin{equation}\label{eq:Km}
+ \max_{x,y\ {\rm on\ list}}
+        |\langle s_m(x),s_m(y)\rangle_m-K(x,y)|\le m^{-0.4}.
+\end{equation}
+For this claim first average the conditional sign products
+over $R$ by concentration. Replacing the Gram in
+\eqref{eq:empB} by $B$ changes the conditional expectations
+by $O(n^4m^{-0.46})$. Indeed couple the vectors $g$ by a
+common standard Gaussian using the two positive square roots.
+Their operator norm difference is $O(n m^{-0.46})$ by the
+eigenvalue bound and the square-root identity below. In the
+linear forms of \eqref{eq:K} the coefficient norms are at most
+$d+1$. The direction angle changes by at most a constant times
+the perturbation divided by the standard deviation, and a sign
+changes with probability the angle divided by $\pi$. After
+replacement the conditional expectations are functions of
+individual independent initial bottom rows, so a second bounded
+average gives \eqref{eq:Km}. For positive matrices $A,B$
+dominating $\nu I$, the square-root bound used here follows by
+integrating
+$e^{-t\sqrt A}(A-B)e^{-t\sqrt B}$ from $0$ to $\infty$.
+This gives $\sqrt A-\sqrt B$ with norm at most
+$\|A-B\|_{\op}/(2\sqrt\nu)$.
+
+\paragraph{The fresh upper fields.}
+The signs are determined before disclosing $R'$. In row RMS
+the distance from $V_0 s_m(x)$ to $R's_m(x)$ is at most
+$m^{-0.45}$. For the $P$ terms use the projection bound and
+$\|R'\|_{\op},\|V_0\|_{\op}\le3D$. For the $Q$ terms use
+$\|QR\|_{\op},\|QR'\|_{\op}\le3$ by the Gaussian operator
+norm estimate for at most $n$ rows, giving a cost $O(1/D)$.
+Replacing $s_m$ by $h_1$ at the input to $V_0$ costs at most
+$3m^{-0.15}$ by \eqref{eq:h}. The increment in $V,c$ at the
+first step acts on $h_1$ with row RMS at most
+\[
+ C\eta\big[1+m(m^{-0.47}+m^{-0.30})\big].
+\]
+This follows from \eqref{eq:step}, $Ph_0(y)=h_0(y)$ and the
+entrywise bound on $h_0$. In particular, an $\ell^1$ estimate
+in \eqref{eq:h} controls the large gain $\eta m$.
+
+Conditional on all disclosures through $R$,
+$R's_m$ has independent Gaussian rows with covariance the
+empirical sign Gram. Use its inverse square root on the list
+to get standard independent normals and then the square root
+of the matrix $K$. On exceptional singular events use an
+independent completion on the null space. The standardized
+normals are independent of all earlier disclosures. By
+\eqref{eq:Km}, Lemma~\ref{lem:sep} and the square-root bound,
+the change costs at most $m^{-0.38}$ in row RMS with
+overwhelming probability. Add $c_0$ to obtain the required
+$G$ with the stated joint law, including independence from $a_0$.
+This proves the $z_1$ estimate. Since $|a_{1j}-a_{0j}|\le2\eta$
+and $\langle a_0,\phi(G(x))\rangle_M$ concentrates at zero,
+the bounds for $F_1,a_2$ follow.
+
+\paragraph{The next update.}
+The bottom margins on the sample are at least $m$.
+Thus the next update of $W,b$ is exponentially small by
+\eqref{eq:step} and $\phi'(u)\le4e^{-2|u|}$. All other
+matrix and vector norms involved are polynomial by
+\eqref{eq:step}. The same holds on the list for the change
+in the argument of $V_2$. In the middle line of
+\eqref{eq:step} at time one we can now use $h_1(x)$.
+Its normalized products with $h_1(y)$ are within
+$O(m^{-0.30})$ of $K(x,y)$ by \eqref{eq:h} and
+\eqref{eq:Km}. The error of replacing $q_1$ by
+$a_0\odot\phi'(G)$ is $O(\eta+(\log m)m^{-0.14})$ in row RMS.
+Replacing the residual by $f$ costs $O(m^{-0.13})$
+before multiplication by $m^{1/8}$. For the last estimate we
+use the sharper $|F_1|\le 3m^{-0.14}$ given directly by
+Cauchy--Schwarz, the $z_1$ bound and concentration.
+Consequently the total error, including the new bias increment
+of order $\eta$, is at most $m^{-0.012}$. This proves
+\eqref{eq:close} and finishes the coupling.
+\end{proof}

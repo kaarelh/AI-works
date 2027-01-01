@@ -1,0 +1,51 @@
+\section{Fitting the readout while the hidden layers train}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the operator $\mathcal S A(v)=\ip A{S(v)}$ from the readout
+space with its RMS norm to functions on the uniform classes
+with the $L^2$ norm. Its norm is at most one. By
+Lemma~\ref{lem:top}, replacing the actual map from $A$ to the
+score at time $t\ge2$ by evaluating $\mathcal S A$ on each input
+class costs $O(1/\log d)$ in operator norm, both empirical and
+test. Since $\nr{A^t}=O(1+\eta T)$, the test predictions are
+within $o(1)$ of functions of $X_J$. At times zero and one the
+score itself is uniformly $O(1/L)$. Orthogonal projection and
+the triangle inequality prove part 2.
+
+For the positive estimate start an ideal readout at $A^2$
+and, from time two, update it by
+\[
+            B\longmapsto B+\eta\mathcal S^*(g-\mathcal S B).
+\]
+Its linear part is nonexpansive. At the current actual readout,
+the difference between this update and the actual one is
+$O(\eta(1+\eta T)/\log d)$ in RMS norm. Indeed, replacing the
+current feature operator and its adjoint by the sign versions
+has that cost, and replacing empirical class frequencies and
+label masses by their population values costs negligible error
+by the finite number of classes. Thus the accumulated discrepancy
+is $O(\eta T(1+\eta T)/\log d)=o(1)$, also in the resulting test
+scores.
+
+Suppose $g(v)\ne0$ implies $g(-v)\ne0$. For each such $v$
+the pattern $\mathbf 1-2e_v$ occurs up to row signs on a fraction
+at least $(\log d)^{-o(1)}$ by Lemma~\ref{lem:top}. Here $e_v$
+is the unit vector supported on class $v$. A pattern on a
+fraction $\lambda$ can be represented by a readout of RMS norm
+$\lambda^{-1/2}$, by using the row signs divided by $\lambda$
+on those rows. Since $\sum_v g(v)=0$,
+\[
+          g=-\frac12\sum_{v:g(v)\ne0}g(v)(\mathbf 1-2e_v).
+\]
+It therefore has a representing readout $B_*$ of norm
+$(\log d)^{o(1)}$. The ideal squared score error after $s$ steps
+is at most $\nr{A^2-B_*}^2/(1+\eta s)$. Indeed for every eigenvalue
+$0\le\lambda\le1$ of $\mathcal S^*\mathcal S$ one has
+$\lambda(1-\eta\lambda)^{2s}\le1/(1+\eta s)$.
+For $s\ge T_0-2$ this is $o(1)$ after multiplication by the
+stated norm bound. The actual-to-ideal comparison proves part 3.
+If $f$ depends only on $J$ then $g=f$ is everywhere nonzero,
+giving part 1. Otherwise the finite truth table gives positive
+conditional variance averaged over $X_J$, uniformly bounded away
+from zero for fixed $r$.
+\end{proof}

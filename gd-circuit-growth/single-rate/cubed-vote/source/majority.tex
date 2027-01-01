@@ -1,0 +1,99 @@
+\section{The exact obstruction for weighted majority}\label{sec:majority}
+
+We now prove Theorem~\ref{thm:main}. Orient the bits so that
+$\theta_g\ge0$. Monotonicity gives $p_g\ge0$. For the teacher
+score and the vote with cubed teacher weights, write
+\[
+ V_1=r^{-1/2}\sum_g\theta_g X_g,\qquad
+ V_3=\frac{\sum_g\theta_g^3 X_g}{\sqrt{\sum_g\theta_g^6}}.
+\]
+
+\paragraph{From teacher weights to correlations.}
+The probability that changing one vote changes the label
+is $O(r^{-1/2})$ by Berry--Esseen on the other votes, since
+their total normalized variance is $1-O(1/r)$ and the
+pivotal interval has length at most $2C_0/\sqrt r$. This
+bounds each $p_g$. We claim that in Euclidean norm
+\begin{equation}\label{eq:chow}
+ \left|\,(p_g)_g-\sqrt{2/\pi}\,\theta/\sqrt r\,\right|
+       =O(r^{-1/10}).
+\end{equation}
+Choose a fixed smooth increasing interpolation of the sign
+on $[-1,1]$, equal to the sign outside it, and let $s_\epsilon$
+denote this function at argument scaled by $1/\epsilon$.
+The squared error of replacing the label by $s_\epsilon(V_1)$
+is $O(\epsilon+r^{-1/2})$ by Berry--Esseen. The squared error in
+the whole vector of correlations is no larger by orthogonality.
+Taylor expansion at $V_1$ with one vote removed gives
+\[
+ \E X_g s_\epsilon(V_1)=
+  \frac{\theta_g}{\sqrt r}\E s_\epsilon'(V_1)
+                  +O\left(\frac{\theta_g^2}{r\epsilon^2}\right),
+\]
+where restoring that vote in the derivative costs the same order.
+The expected derivative differs from $\sqrt{2/\pi}$ by
+$O(\epsilon^2+r^{-1/2}/\epsilon)$. For the normal input integrate
+against the Gaussian density on $[-\epsilon,\epsilon]$, using
+$\int s_\epsilon'=2$. For the comparison use the Kolmogorov
+distance and $\int |s_\epsilon''|=O(1/\epsilon)$.
+Taking $\epsilon=r^{-1/5}$ gives \eqref{eq:chow}, since the
+Euclidean norm of the Taylor errors is $O(r^{-1/2}\epsilon^{-2})$.
+
+Thus $\mu=\sqrt{2/\pi}+O(r^{-1/10})$, condition \eqref{eq:weights}
+holds, and $r^{-1/2}|(t_g)_g-\theta|=O(r^{-1/10})$.
+Cubing is Lipschitz on the bounded range of the weights, and
+the two vectors of cubes have norms at least $\sqrt r$.
+By orthogonality of the gates,
+\begin{equation}\label{eq:vote}
+ \|U-V_3\|_2=O(r^{-1/10}).
+\end{equation}
+
+\paragraph{A joint Gaussian comparison.}
+Let $(Y_1,Y_3)$ be standard normals with correlation $c_\theta$.
+These have exactly the covariance of $(V_1,V_3)$.
+Uniformly for $0\le\tau\le r^{1/100}$,
+\begin{equation}\label{eq:gaussian}
+ \|f_\theta-h_\tau(U)\|_2^2
+   =\E\left|\sgn Y_1-h_\tau(Y_3)\right|^2+o(1).
+\end{equation}
+Indeed the supremum norm of $h_\tau$ and of its first three
+derivatives is $O(1+\tau)$ by the bounds on $w_\tau$ and
+the uniformly bounded multipliers in \eqref{eq:kernel}.
+We may replace $U$ by $V_3$ at cost
+$O((1+\tau)^2r^{-1/10})$ by \eqref{eq:vote}.
+In the squared error test replace the sign by
+$s_\delta$ with $\delta=r^{-1/10}$. For either pair of variables
+the cost is $O((1+\tau)(\delta+r^{-1/2}))$ by the marginal
+small-interval bounds. The resulting smooth function has all
+third derivatives bounded by $C(1+\tau)^2\delta^{-3}$.
+Replace each gate in $(V_1,V_3)$ by an independent standard
+normal in turn. Taylor's formula to second order cancels the
+first two moments. Each two-dimensional coefficient has length
+$O(r^{-1/2})$, so the total cost is
+$O(r^{-1/2}(1+\tau)^2\delta^{-3})=o(1)$.
+This proof covers correlations arbitrarily close to one.
+
+\paragraph{Best achievable error.}
+The Gaussian conditional mean
+$g_c(z)=\E_N\sgn(cz+\sqrt{1-c^2}N)$ with $c=c_\theta$ minimizes
+the right side of \eqref{eq:gaussian} over all functions of $Y_3$.
+Its squared norm is $2\arcsin(c^2)/\pi$. In fact two conditionally
+independent copies of the sign given $Y_3$ are signs of a Gaussian
+pair with correlation $c^2$. Their product expectation is the
+stated expression by planar Gaussian symmetry. This proves
+the lower bound using Proposition~\ref{prop:curve} and the fact
+that the initial two risks tend to one.
+
+For sharpness fix $\epsilon>0$ small. The Hermite coefficients
+of $g_c$ are $a_j c^j$, so a fixed degree suffices for Gaussian
+RMS error $\epsilon$ uniformly in $c\in[0,1]$. By
+Section~\ref{sec:degree} there is a comparator $\Bcal w$ within
+$2\epsilon$ of $g_c$ in Gaussian RMS, with $\|w\|_2\le C_\epsilon$.
+It satisfies \eqref{eq:gaussian} in place of $h_\tau$, since its
+first three derivatives and supremum norm are bounded in terms of
+$\epsilon$. By the semigroup inequality in Theorem~\ref{thm:degree}'s
+proof the flow RMS error for $\tau\ge T_r$ therefore exceeds the
+optimal Gaussian RMS by at most
+$2\epsilon+C_\epsilon/\sqrt{T_r}+o(1)$. Apply
+Proposition~\ref{prop:curve} and let $\epsilon$ decrease to zero.
+This proves Theorem~\ref{thm:main}.

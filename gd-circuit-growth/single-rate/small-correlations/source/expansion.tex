@@ -1,0 +1,190 @@
+\section{A deterministic response and a random reference trajectory}
+We specify a finite algorithm for $S_t$ and analyze its errors.
+Fix cutoffs $L,P$ and let $g=P_{\le L} f$. All expansions in
+$u$ are formal through degree $P$. With constant term $\theta_0$
+and initial value $\theta_0$ define
+\begin{align}
+ S_t(u,x)&=\E_{\theta_0}F_{\theta_t(u)}(x),&
+ r_t(u,x)&=u g(x)-S_t(u,x),\nonumber\\
+ \theta_{t+1}(u)&=\theta_t(u)
+       +\eta\E_x r_t(u,x)\nabla F_{\theta_t(u)}(x).
+                                                    \label{eq:formal}
+\end{align}
+The score and residual have zero constant term, since the
+initial readout is centered. The gradient in the second line
+uses the individual initial arrays. Evaluate the truncated
+polynomials at $u=1$ to give $S_t,r_t,\bar\theta_t$ respectively.
+Let $U_{t,l},S_{t,l},r_{t,l}$ denote the coefficients of order
+$l\ge1$ in state, score and residual. The score at order $l$
+has degree at most $lL$ on the input cube and satisfies
+\begin{align}
+ \sup_t \left(\|P_j S_{t,l}\|_2+\|P_j r_{t,l}\|_2\right)
+      &\le d^{o(1)}\beta^l d^{-j/2},\nonumber\\
+ \sum_t\eta\|P_j r_{t,l}\|_2
+      &\le d^{o(1)}\beta^l w(j).                    \label{eq:res}
+\end{align}
+Here and below time sums run over steps before the deadline.
+The first-order score is exactly
+\begin{equation}\label{eq:first}
+ P_j S_{t,1}=[1-(1-\eta\lambda_j)^t]P_jg .
+\end{equation}
+
+\begin{proof}
+Expand the two lines of \eqref{eq:formal} at $\theta_0$:
+\begin{align*}
+ S_{t,l}&=\E_{\theta_0} J_0 U_{t,l}+N_{t,l},\\
+ U_{t+1,l}-U_{t,l}&=\eta(J_0^*r_{t,l}+B_{t,l}),\\
+ r_{t+1,l}&=(I-\eta K)r_{t,l}
+      -\eta \E_{\theta_0}J_0 B_{t,l}-(N_{t+1,l}-N_{t,l}).
+\end{align*}
+Here $N$ consists of expected derivatives of order at least two
+applied to state coefficients of smaller positive orders summing
+to $l$, divided by the derivative factorial. The terms of $B$
+pair derivatives of the gradient of order at least one with
+lower state coefficients and one lower residual in the input
+average, of total order $l$. At $l=1$ both vanish, giving
+\eqref{eq:first} and \eqref{eq:res} by \eqref{eq:eigen}.
+Take $\eta_*$ small enough that $0\le1-\eta\lambda_j\le1$
+on all levels.
+
+For precision about the induction, each state coefficient
+$U_{t,h}$ once its residual estimate has been proved is a sum
+of integrated one-slot trees from Lemma~\ref{lem:tree}, with
+their $w$ factors and total absolute multiplier at most
+$d^{o(1)}\beta^h$. The same bound holds for the sum of the
+absolute multipliers of its increments over time. Indeed
+unroll the second line, splitting each residual into levels,
+normalizing to RMS one and using the second bound of
+\eqref{eq:res}. There are only finitely many degrees and
+shapes for fixed $h,L$. Terms associated with distinct times
+may use different unit functions. They are all deterministic
+in the integrated slots. The total degree at the integrated
+vertices is at most $hL$.
+
+Given this representation through order $l-1$, the same argument
+bounds the multipliers of $\eta B_{t,l}$ summed over $t$ by
+$d^{o(1)}\beta^l$. In the differences of $N$ telescope the
+products of state coefficients, using one increment at a time.
+After appending the output vertex in both terms, part 2 of the
+lemma bounds the sum over time of the RMS norms at level $j$
+of the last two terms of the residual recurrence by
+$d^{o(1)}\beta^l d^{-j/2}$. The degree is at most $lL$.
+Geometric summation using \eqref{eq:eigen} proves \eqref{eq:res}
+and the representation at the next order. All small factors
+are needed only at fixed orders. In particular summing the first
+line of \eqref{eq:res} over $l$ gives the claimed constant bounds
+since the linear term has no loss.
+\end{proof}
+
+\subsection{Passing from the polynomial to the actual fields}
+We give details to distinguish crossing a polynomial time interval
+from a formal small-time calculation.
+Fix a desired remainder $d^{-M}$, where $M$ can be arbitrarily
+large relative to $B,A$. Take $P$ sufficiently large in terms of
+$M,\delta,B,H$ and the fixed computations under consideration.
+
+A computation as in Section~\ref{sec:arrays} may now start with
+arrays at a fixed list of times $\bar\theta_t$. Expanding it formally
+through $P$, the maximum entry of its order-$l$ term has every
+fixed moment bounded by $d^{o(1)}\beta^l$ over initialization and
+a fixed list of independent test inputs, with repetitions allowed.
+This follows from the state representation, the triangle inequality
+in $L^p$ and part 3 of Lemma~\ref{lem:tree}.
+The same estimate holds for the operator norm of the formal
+Hessian of an individual score at a fresh input, with an extra
+factor $C d$ for the two possible input slots. For gradients the
+extra factor is $C\sqrt d$. This follows by propagating the
+one or two open directions as in Section~\ref{sec:arrays}, using
+the bounds on vector entries and the Frobenius norms of the state
+increments in upper matrices. The Hessian also has rank $O_{H,P}(m)$
+coefficient by coefficient. Indeed for any parameters the quadratic
+form factors through the variations of all preactivations, the
+readout variation and the vectors $\dot V_l^\top k_l$.
+To see this differentiate twice, obtaining
+\begin{equation}\label{eq:second}
+ D^2F[\dot\theta,\dot\theta]
+ =2\langle\dot a,\dot h_H\rangle_m+
+ 2\sum_{l\ge2}\langle\dot V_l^\top k_l,\dot h_{l-1}\rangle_m+
+ \sum_l\langle d_l,\phi''(z_l)\dot z_l^2\rangle_m .
+\end{equation}
+The subscript $m$ on inner products denotes averaging over
+neurons. Taking coefficients just includes the list of
+coefficients of these same variations in the factorization.
+
+In all these bounds the difference between the exact computation
+at the barred arrays and its expansion evaluated at one is
+$O(d^{-M})$ in each fixed moment, for the chosen $P$.
+Here is a direct justification. Substitute the truncated values
+in each operation. The discarded products have total order at
+least $P+1$. Taylor's formula for a smooth pointwise operation
+at its constant term has the same bound since all positive-order
+derivatives are bounded. Thus the defect at each operation is at
+most $d^{o(1)}\beta^{P+1}$ apart from fixed polynomial factors.
+Transport the defects through the finite computation by the triangle
+inequality, H\"older and the product rule. For a crude bound each
+matrix application on maximum entries costs at most $\sqrt m$
+times the operator norm. Exact forward and reverse fields have
+polynomial moment bounds independent in exponent of $P$ by
+bounded masks, the inherited operator norms and the bound on
+state increments. Open unit directions cost at most polynomial
+factors by the same argument. Consequently only a fixed power
+of $d,m$, independent in exponent of $P$, is lost. This proves
+the assertion by taking $P$ large. In particular these estimates
+do not require a uniform bound over $2^d$ input values.
+
+\subsection{Why the high degrees do not affect the reference}
+Write $h=f-g$. For any prescribed $M$ choose $L$ sufficiently
+large. With this $L$ and the preceding choice of $P$,
+\begin{equation}\label{eq:high}
+ \|\E_x h\nabla F_{\bar\theta_t}\|
+      +\|\E_x h D^2F_{\bar\theta_t}\|_{\op}\le d^{-M}
+\end{equation}
+with high probability uniformly over times. We allow increasing
+the requested internal precision by fixed powers when taking
+unions. First, degrees $L<j\le L'$ for any larger fixed $L'$
+have total RMS $O_{L'}(d^{-(L+1)/2})$ by the hypothesis.
+This handles them by Cauchy--Schwarz and the individual gradient
+and Hessian bounds above, for $L$ large independently of $P,L'$.
+
+For degrees above $L'$ expand the two fields through $P$.
+Every term has the same tree form with one additional root
+tested against this tail. We can now afford crude polynomial
+losses depending on $P,L,B$. Expand the remaining integrated
+vertices in individual characters, costing only such a polynomial
+since their degrees are bounded by $PL$. The following argument
+is for each resulting tree separately, before summing the
+absolute multipliers. Let $D(x)$ denote the remaining field with
+the other characters integrated. Use a Hilbert norm, taking the
+Hilbert--Schmidt norm for a matrix.
+For any fixed $R$ and distinct coordinates $i_1,\ldots,i_R$,
+\begin{align}
+ \E\|D(X)\|^2&\le C d^C,\nonumber\\
+ \E\|\partial_{i_1}\cdots\partial_{i_R} D(x)\|^2
+                                   &\le C_R d^{C-R}.        \label{eq:diffhigh}
+\end{align}
+The exponent $C$ is independent of $R,L'$. Indeed differentiate
+the core as in Lemma~\ref{lem:calc}, paying a fixed power for
+the dimension and the finitely many extracted input factors.
+Only a bounded number of derivatives can land on these factors.
+The same bounds hold averaged over any relabeling of the other
+character sets.
+
+For $L'<j<d-L'$ insert a uniform signed permutation of the
+inputs at initialization. Change variables also at the integrated
+vertices. The signs on their fixed characters contribute only
+an overall sign. Averaging the squared norm first over signs
+thus removes all cross terms between distinct sets of the tail.
+The permutation can also relabel the other sets. Bound by a
+sum over all possible relabelings of those sets, a fixed
+polynomial cost independent of $L'$. For each such choice the
+squared coefficients of the permuted tail average to at most
+$1/\binom d{L'}$ per set. Parseval and \eqref{eq:diffhigh}
+give an arbitrarily small inverse power by taking $L'$ large.
+This argument alone would miss full parity. For $j\ge d-L'$
+apply the difference argument of \eqref{eq:diff} in $R$ selected
+coordinates of each character. Equation~\eqref{eq:diffhigh}
+bounds each coefficient in joint RMS by $C_R d^{(C-R)/2}$.
+There are $O_{L'}(d^{L'})$ such sets. Choose $R$ last.
+Markov's inequality and the time union prove \eqref{eq:high}.
+The arguments use only a finite portion of \eqref{eq:small}
+for each fixed precision.

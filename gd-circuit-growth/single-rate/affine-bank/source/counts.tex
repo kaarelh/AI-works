@@ -1,0 +1,83 @@
+\section{A simpler choice of the number of thresholds}
+\label{sec:counts}
+
+In the polynomial-time criterion the law of the number of
+thresholds per gate can be independent of the network depth.
+The distribution of the affine scores themselves still uses
+the depth through $\kappa$.
+
+\begin{corollary}\label{cor:simple}
+The criterion~\eqref{eq:norm} for learning by some polynomial
+deadline is unchanged if $j$ at each gate is drawn uniformly
+from $0,\ldots,\lceil k^2(\log d)^2\rceil$. The exponent $k$
+may change between the two tests.
+\end{corollary}
+
+\begin{proof}
+We first give a matching estimate for the power coefficients
+used in Lemma~\ref{lem:tail}, up to constants in the exponent,
+\begin{equation}\label{eq:tailboth}
+             C^{-1} e^{-C\sqrt j}\le\Phi_j\le C e^{-c\sqrt j}
+                                      \qquad(j\ge1).
+\end{equation}
+Only the lower bound remains. In the recursion for $\Phi$,
+the function $q_H$ dominates a positive constant times
+$q_2$ coefficientwise. Indeed each substitution retains a
+positive linear coefficient in $q_{l-1}$, by the Hermite
+expansion. For $a_n=\E\phi(\sqrt 2 Z)p_n(Z)$ with standard
+normal $Z$, we have
+\[
+                 q_2(t)=\sum_{n\ge0}a_n^2((1+t)/2)^n .
+\]
+For odd $n$, Gaussian integration by parts and Fourier
+inversion give
+\[
+         |a_n|=\frac{(\sqrt2)^n}{2\pi\sqrt{n!}}
+                \int_\R t^{n-1} e^{-t^2}
+                             \frac{\pi t}{\sinh(\pi t/2)}\,dt .
+\]
+Indeed the transform of $\phi'(x)=\operatorname{sech}^2 x$
+is $\pi t/\sinh(\pi t/2)$ by the substitution $u=e^{2x}$
+and the beta and gamma reflection formulas. The derivative
+of order $n-1$ introduces only an overall sign times
+$t^{n-1}$, and the Gaussian of variance two gives $e^{-t^2}$.
+On $[\sqrt{n/2},\sqrt{n/2}+1]$ the integrand is at least
+$c(n/2)^{n/2}e^{-n/2-C\sqrt n}$. Stirling's bound therefore
+gives $|a_n|\ge c' e^{-C'\sqrt n}$ after adjusting constants.
+Retain $n=2j+1$ in $q_2$ and use
+$2^{-2j-1}\binom{2j+1}{j}\asymp j^{-1/2}$.
+This proves~\eqref{eq:tailboth}.
+
+Write $L=\lceil k^2(\log d)^2\rceil$ and
+$G_L=(L+1)^{-1}\sum_{j=0}^L \Lambda^{\circ j}$, with
+$\circ j$ denoting pointwise powers. Lemma~\ref{lem:comparison}
+continues to give $O_{\Prb}(d^{-4k})$ Hilbert--Schmidt error
+between the finite feature kernel and $G_L$ when the test
+proceeds, since the sign error $O(d^{-6k})$ can absorb the
+extra factor $L$. In positive semidefinite order,
+\[
+       c_1 d^{-C_1 k} G_L\ \preceq\ \Gamma\
+       \preceq\ (L+1)\Phi(1) G_L+C_2 d^{-c_2 k}I.
+\]
+For the left inequality use~\eqref{eq:tailboth} and positivity
+of the pointwise powers. For the right use the tail estimate
+of Lemma~\ref{lem:tail} and that each such power has operator
+norm at most one.
+
+If the uniform-count test succeeds at $k$, then $f$ is visible
+and $r_{d^{3k}}(G_L)\to0$ as in Theorem~\ref{thm:test}.
+The left inequality and inverse order for positive definite
+matrices give $r_{d^{(C_1+4)k}}(\Gamma)\to0$, which implies
+learning in polynomial time. Conversely if learning holds by
+exponent $\tau$, take $k$ sufficiently large for the cutoff
+to pass, $k>\tau+2$ and $c_2 k>\tau$. By the right inequality
+and the inverse difference estimate,
+\[
+          r_{(L+1)\Phi(1)T}(G_L)
+              \le r_T(\Gamma)+C_2 T d^{-c_2 k}\longrightarrow0 .
+\]
+The same holds in probability for the finite kernel by its
+Hilbert--Schmidt error. A minimizing readout at this penalty
+has length at most $\sqrt{(L+1)\Phi(1)T}\le d^k$, proving
+the converse.
+\end{proof}

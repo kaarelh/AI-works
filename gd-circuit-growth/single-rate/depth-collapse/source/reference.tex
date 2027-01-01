@@ -1,0 +1,162 @@
+\section{Independent variation in the reference fields}
+
+To control the next update we need quantitative variation in the
+reference system even after conditioning on the old queries.
+The finite number of directions in $\Rays$ remains fixed.
+
+\begin{lemma}\label{lem:fresh}
+The forward and reverse reference fields admit the following
+successive descriptions.
+\begin{enumerate}
+\item Before applying $V_l^0$ in forward order for $2\le l\le H$,
+the reference preactivations have the representation
+\[
+            z_l^*(v)=\mu_l(v)+Z_l(v)+e_l(v).
+\]
+The centers are already known and have bounded RMS. The errors
+have negligible RMS. The rows of $Z_l$ are conditionally independent
+centered Gaussian vectors with a common covariance bounded above
+and below by positive multiples of the identity. For $l=2$ this
+holds on one representative per line and the remaining Gaussian
+entries are their negatives. On opposite rays
+$\mu_2(v)+\mu_2(-v)=2b_2^0$.
+\item Before the reverse action of $V_{l+1}^0$, for
+$l=H-1,\ldots,2$, one likewise has
+\[
+             g_l^*(v)=\nu_l(v)+Y_l(v)+e'_l(v).
+\]
+The same conditions hold, now on all directions, and all
+forward fields are known before the new Gaussian rows.
+The fields $g_l^*(v)$ have bounded fourth norm.
+\end{enumerate}
+The bounds on known quantities and conditional covariances
+hold on events of probability tending to one, measurable before
+the relevant fresh rows are drawn. No independence of residual
+errors from fresh draws is asserted.
+\end{lemma}
+
+\begin{proof}
+We use a projection observation. Suppose an $m$-row array with a
+fixed number of columns has known centers with bounded column
+RMS and conditionally independent centered rows of covariance
+bounded above, with covariance at least $c I$ on a fixed positive
+fraction. Assume the centered entries have bounded fourth moments.
+The column Gram after projection off any known subspace of rank
+$O(N)$ is bounded below in probability by a positive constant, in
+the sense of an event of probability tending to one. Indeed the
+centered empirical Gram concentrates entrywise, and projection
+removes negligible RMS of each centered column by the rank bound.
+Cross inner products with projected centers are negligible by
+conditional variance. The Gram of the projected centers is positive
+semidefinite. Negligible RMS errors can always be added to the
+array. The argument still works with bounded fourth moments and
+second moment upper bounds replaced by $O((\log m)^C)$, since
+the polynomial threshold on $m$ can absorb these factors.
+
+For a forward action in layer $l$, after the old exposures the
+new Gaussian response before the left projection has covariance
+the normalized Gram of $(I-P_{l-1})h_{l-1}^*(v)$. Applying $I-Q_l$
+to these Gaussian columns costs negligible RMS by rank. The known
+part is the bias plus the exposed matrix applied to the new
+queries, of bounded RMS since the exposed matrix is
+$V_l^0P_{l-1}+Q_l V_l^0(I-P_{l-1})$ and has bounded operator norm.
+At $l=2$ the covariance assertion is Lemma~\ref{lem:first}.
+
+For the induction apply the projection observation to the
+resulting activation columns $h_l^*$, projecting off the span
+of old $h_l^0,g_l^0$ when $l<H$. In the observation take centers
+to be the conditional means of the transformed Gaussian rows.
+The covariance of the centered part is bounded below on a positive
+fraction. For $l>2$ the Gaussian density is uniformly positive
+on a fixed box when all centers are bounded, which holds on a
+positive fraction by their RMS bound. The functions tanh of each
+distinct coordinate, together with the constant, are independent
+on any open box, giving the covariance bound by continuity and
+compactness. At $l=2$ choose the positive fraction with
+$1\le |b_{2,i}^0|\le2$ and bounded centers, taking the bound
+sufficiently large. For a given line the two functions are
+$\phi(b+u+z)$ and $\phi(b-u-z)$ with $b\ne0$. Together with a
+constant they are independent. In a relation, take $z$ to both
+infinities to see the constant is zero and the two coefficients
+equal, then take $z=-u$. Analyticity gives independence on any
+open interval. Varying the coordinates line by line proves the
+multivariate statement. This proves the forward induction.
+
+For the reverse induction first project $q_H^*(v)$ off the old
+span of $q_H^0$. These columns are the top masks multiplied
+by $a^0$. Use the same last forward Gaussian exposure and the
+projection observation. The nonconstant derivative $\phi'$ gives
+a covariance lower bound on the positive fraction with bounded
+centers and $1\le|a_i^0|\le2$. One may use
+$\max_i|a_i^0|\le C\sqrt{\log m}$ for the fourth moment bounds.
+For the negligible forward error after multiplication by $a^0$,
+use the bounded fourth norm of $a^0$ and the bounded mask
+discrepancy in H\"older, to avoid any dependence on an upper
+bound on width.
+
+At the reverse query in $V_{l+1}^0$ write $P_l^+$ for projection
+onto the span of old and reference forward $h_l$ columns. The
+remaining block has the same form as before with $P_l^+$ on
+the right and $Q_{l+1}$ unchanged on the left. We expose only
+the actual action of each new forward query. Auxiliary Gaussian
+components used in representations may be sampled independently
+on the projected-out subspace. The fresh Gaussian covariance
+for the reverse response before the left projection by
+$I-P_l^+$ is thus the Gram of
+$(I-Q_{l+1})q_{l+1}^*(v)$. This is bounded below by the induction.
+The projection removes negligible RMS. All centers have bounded
+RMS by the exposed operator norm and bounded reverse RMS,
+the latter following from the initial operator norms.
+To continue the induction multiply by the known reference masks
+in layer $l$ and apply the projection observation off the old
+$q_l^0$ span. The masks are bounded below on a fixed positive
+fraction since all preactivation columns have bounded RMS.
+This proves the Gaussian assertions.
+
+For the fourth norm, the already exposed part of the reverse
+response lies in the sum of the old $h_l^0,g_l^0$ span and
+the reference $h_l^*$ span. Indeed the projected part lies in
+the range of $P_l^+$, while the other exposed part is an old
+reverse action followed by $I-P_l^+$. The old span has a fourth
+moment bound by Lemma~\ref{lem:spans}. The new activation columns
+are bounded and their Gram after projection off the old span was
+bounded below in the forward induction. Thus the sum has a fourth
+moment bound. To see this, in a decomposition into an old vector
+and a linear combination of the new columns, projection off the
+old span bounds the coefficient norm by a constant times the
+total RMS, then the triangle inequality bounds the old vector
+in RMS. Apply the fourth moment bounds to both parts. The same
+reasoning controls the projected-out Gaussian correction in the
+range of $P_l^+$. The raw Gaussian response itself has bounded
+empirical fourth norm by conditional concentration. This proves
+the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:compare}
+For every $l\ge2$ the upper parameter pair after step two is
+\begin{align}
+ [V_l^2,b_l^2]&=[V_l^0,b_l^0]+D([J_l^*,c_l^*]+E_l),\nonumber\\
+ [J_l^*,c_l^*]&=\sum_{v\in\Rays} M_v q_l^*(v)
+                                  [h_{l-1}^*(v)^\top/m,1],
+                                               \label{eq:upper}
+\end{align}
+with small error $E_l$ in pair norm.
+\end{lemma}
+
+\begin{proof}
+The actual step-one upper fields differ from their reference
+versions on $R(x)$ by small errors in joint empirical and row RMS.
+For forward fields this follows by induction from
+Lemma~\ref{lem:first}, the small parameter changes, bounded
+operator norms and Lipschitz activation. For reverse fields,
+the top readout has bounded fourth norm initially, and all
+reference incoming signals $g_l^*$ have bounded fourth norms
+by Lemma~\ref{lem:fresh}. Thus a bounded small RMS mask discrepancy
+times the reference incoming signal has small joint RMS by
+H\"older. The remaining incoming signal discrepancy propagates
+in RMS by the operator bounds and bounded masks, proving the reverse
+comparison. Since $\sup|F_1|=O(1/L)$ and the label masses on the
+finite classes are negligibly close to $M_v$ empirically, the
+formula follows from \eqref{eq:gd} and
+$\|uv^\top/m\|_{\HS}=\nr u\nr v$ by Cauchy--Schwarz over examples.
+\end{proof}

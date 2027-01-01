@@ -1,0 +1,144 @@
+\section{Smoothing a sign after averaging over the gates}
+\label{sec:smoothing}
+
+A direct replacement of $P$ by its leading linear part loses
+more than the signal $\delta$. The purpose of the linear
+approximation in Lemma~\ref{lem:leading} is instead to control
+the derivatives of the full score. This lets us use a smooth
+test while retaining the small conditional mean.
+
+Choose an even smooth cutoff $\chi$ on $\R$, equal to one on
+$[-1,1]$, zero outside $[-2,2]$, taking values in $[0,1]$.
+Let
+\[
+ s_T(u)=\frac2\pi\int_0^\infty \chi(t/T)\frac{\sin(tu)}t\,\dd t,
+ \qquad \epsilon=\frac1{1000 k^3},\qquad T=r^\epsilon.
+\]
+These odd functions are uniformly bounded and
+$\|s_T^{(j)}\|_\infty\le C_j T^j$ for $j\ge1$.
+Indeed $s_T(u)=s_1(Tu)$, $s_1'$ is rapidly decreasing by
+Fourier inversion and integrates to two. Thus
+$|s_T(u)-\sgn u|\le C_l (T|u|)^{-l}$ for every $l$ and $u\ne0$.
+
+\begin{lemma}\label{lem:smooth}
+We have
+\[
+ \Pp(|P(X)|\le s)\le C(s+r^{-20\Lambda})\quad(s\ge0),\qquad
+ \|\Pi S-\Pi s_T(\widetilde P)\|_{L^2(X,G)}=O(r^{-9\Lambda}).
+\]
+\end{lemma}
+
+\begin{proof}
+Take two inputs $X,X'$ that are conditionally independent
+uniform patterns given the same gate products. Use the same
+field $G$ at both inputs. For any function $v$ of the pattern
+and field,
+\begin{equation}\label{eq:projpair}
+ \|\Pi v\|_2^2=\E[v(X,G)v(X',G)].
+\end{equation}
+We claim that for every fixed $A>0$,
+\begin{equation}\label{eq:decay}
+ \left|\E\exp\Big(\di t\big(\theta_1\widetilde P(X,G)
+                  +\theta_2\widetilde P(X',G)\big)\Big)\right|
+        \le C_A r^{-A}
+       \quad(t\ge T,\ \theta_1^2+\theta_2^2=1).
+\end{equation}
+Uniformity in the unit vector is important for pairs of nearby
+frequencies.
+
+\paragraph{An independent Gaussian direction on each gate.}
+Select two positions $i,j$ in each gate $g$, and put
+$\zeta_g=\xi_{g\setminus\{i,j\}}$. These are different from
+the singleton coordinates since $k\ge5$. In $L^\circ(x)$
+this Gaussian appears only in the partition of $\hat i$ into
+$\{j\}$ and $g\setminus\{i,j\}$ and the corresponding partition
+of $\hat j$. Thus
+\[
+ \partial_{\zeta_g}L^\circ(x)=
+ \frac{c\alpha_g^{k+2}}{\sqrt r}\,
+                 \big(x_i\xi_j+x_j\xi_i\big),\qquad
+ c=b q_2 \sqrt{b b_{k-2}}\ne0 .
+\]
+In particular the entire gradient with respect to
+$\zeta=(\zeta_g)_g$ is independent of $\zeta$.
+
+Let $F$ be the combination of the two $\widetilde P$ evaluations
+in \eqref{eq:decay}, and $F^\circ$ the same combination of the
+two $L^\circ$ evaluations. The squared norm of
+$\nabla_\zeta F^\circ$ is a sum of independent gate terms
+with mean in total $2c^2 M_{2k+4}$. The cross moment between
+corresponding bits of $X,X'$ is zero since a bit has zero
+conditional mean at fixed gate products. Each summand has
+$L^h$ norm $O_h(r^{-1})$. By expanding even centered moments
+the norm $|\nabla_\zeta F^\circ|$ is therefore bounded below
+by a constant $c_*>0$ outside a negligible event.
+Take the unit vector $e$ in this gradient direction, using an
+arbitrary fixed unit vector when the gradient vanishes. It is
+measurable in $X,X'$ and the other Gaussian coordinates alone.
+We use primes for directional derivatives in direction $e$.
+
+\paragraph{Repeated integration by parts.}
+For every fixed $h$ and every fixed derivative order $j$,
+\[
+ \| (F-F^\circ)^{(j)}\|_h=O_h(r^{-1/4}),\qquad
+ \| F^{(j)}\|_h=O_h(1),
+\]
+allowing constants to depend on $j$. Indeed both inputs are
+marginally uniform, so the assertions without derivatives follow
+from Lemma~\ref{lem:leading} in $L^2$, then by hypercontractivity
+at each input. For derivatives, the expected squared Hilbert--Schmidt
+norm of the full $j$th Gaussian derivative tensor of a degree-$D$
+polynomial is at most $D^j$ times its squared $L^2$ norm, by
+expanding in orthonormal Hermites. The tensor norm dominates
+the derivative along any unit vector. Apply hypercontractivity
+to its entries and sum squares in $L^{h/2}$ for $h\ge2$,
+separately at each input.
+
+Restrict to $|\nabla_\zeta F^\circ|\ge c_*$ and insert a smooth
+cutoff in $F'-(F^\circ)'$, equal to one on $[-c_*/4,c_*/4]$
+and supported in $(-c_*/2,c_*/2)$. Both changes cost a negligible
+amount by the high moments. On the support, $|F'|\ge c_*/2$.
+Conditional on all variables determining $e$, the $\zeta$
+coordinates are independent standard normals. Condition further
+on their orthogonal projection off $e$, leaving a standard
+normal in that direction. Integrate by parts using
+$e^{\di tF}=(\di t F')^{-1}\partial_e e^{\di tF}$.
+After $l$ repetitions the absolute expectation is bounded by
+$C_l t^{-l}$. To see uniformity of this bound, replace $1/F'$
+by a smooth bounded function of $F'$ with bounded derivatives,
+agreeing with the reciprocal on $|F'|\ge c_*/2$. After division
+by the Gaussian density the resulting terms are products of
+bounded derivatives of this function and the cutoff,
+polynomials in the remaining normal, and derivatives of
+$F,F^\circ$. Their expectations are bounded by H\"older
+and the preceding estimates. Boundary terms vanish by the
+Gaussian density. Taking $l$ arbitrarily large proves
+\eqref{eq:decay}.
+
+\paragraph{From frequency decay to sign estimates.}
+For the one-point characteristic function we also have a
+useful bound below $T$. The same proof, with fixed $l=2$,
+bounds its modulus by $C t^{-2}+O_A(r^{-A})$ for every $t>0$.
+Consequently $\widetilde P(X,G)$ smoothed by an independent
+normal of standard deviation $r^{-20\Lambda}$ has density bounded
+by a constant. Integrate the characteristic function with
+the Gaussian damping, using the trivial bound one near zero
+and $A>20\Lambda$ for the error. As in Section~\ref{sec:kernel},
+the probability of an interval of length $2s$ before
+smoothing is $O(s+r^{-20\Lambda})$. By \eqref{eq:poly} the same holds
+for $P$, enlarging by $r^{-20\Lambda}$ and applying Markov to the
+difference.
+
+Take $R=r^{30\Lambda}$. By the last estimate and \eqref{eq:poly},
+$S=\sgn P$ differs from $s_R(\widetilde P)$ by $O(r^{-10\Lambda})$
+in $L^2$. Indeed remove $|\widetilde P|\le 2r^{-20\Lambda}$
+or $|P-\widetilde P|\ge r^{-20\Lambda}$ and use rapid convergence
+on the rest. This error only decreases after $\Pi$.
+For $v=s_R(\widetilde P)-s_T(\widetilde P)$, use
+\eqref{eq:projpair}. Each sine integral is supported on
+$[T,2R]$, and each expected sine product is bounded by
+$C_A r^{-A}$ by \eqref{eq:decay}, since the length of the
+two-frequency vector is at least $T$. The squared norm is
+therefore at most $C_A r^{-A}\log^2(2R/T)$. This proves
+the lemma.
+\end{proof}

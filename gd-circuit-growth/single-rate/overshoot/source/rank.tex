@@ -1,0 +1,125 @@
+\section{A finite-rank first update}\label{sec:rank}
+
+For initial fields define the vectors of scaled Fourier
+coefficients
+\[
+ H_{l,B}=d^{|B|/2}\E_X\chi_B(X) h_l^0(X),\qquad
+ Q_{l,B}=d^{|B|/2}\E_X\chi_B(X) q_l^0(X).
+\]
+Superscript zero denotes initialization. The expectations are
+on the whole cube for analysis. Put
+\begin{align}
+        B_l&=\sum_{|S|=k}\widehat f(S)Q_{l,S},\nonumber\\
+        J_l&=\frac M{\sqrt m}\sum_{|S|=k}\widehat f(S)
+             \sum_{B\subseteq S}Q_{l,S\setminus B}H_{l-1,B}^\top
+                                                    \label{eq:rank}
+\end{align}
+for $l\ge2$. Only the fixed subsets of $[r]$ are needed
+in these sums. Write $G_l=U_l^0/\lambda_l$ for standard
+Gaussian matrices. All other initial arrays and the data are
+side information independent of $G$. For proposed $G'$,
+evaluate the initial fields, $J_l$ and the first raw upper
+increment $P_l=\Delta U_l$ with $G'$ in place of $G$. Set
+\[
+             u_l(G')=(P_l(G')-J_l(G'))/\lambda_l .
+\]
+Thus $U_l^1=\lambda_l(G_l+u_l(G))+J_l(G)$.
+
+\begin{proposition}\label{prop:shift}
+For independent standard Gaussian matrices $R'$ and $0<t\le1$,
+\begin{align}
+   \E\|u(G)\|_{\HS}^2+
+     t^{-2}\E\|u(G+tR')-u(G)\|_{\HS}^2&=O(m M^2/d),\label{eq:shift}\\
+   \E\nr{(b_l^1-b_l^0)/M-B_l}^2&=O(1/d).
+                                                    \label{eq:bias}
+\end{align}
+The Frobenius norm of an array adds squares over the layers.
+\end{proposition}
+
+\begin{proof}
+We use the quantitative Gaussian recursion of~\cite{recursion}
+for first moments of empirical row averages and their products.
+We recall the needed facts. In a fixed-depth program of
+linear combinations with polynomial absolute coefficient sums,
+smooth activations with polynomial derivative bounds through
+order four, products, averaging with broadcast and repeated
+standard Gaussian matrix calls divided by $\sqrt m$ including
+transposes, each empirical mean has negligible $L^2$ discrepancy
+from its scalar-law expectation. The width requirement is
+independent of the number of parallel nodes. Initial Gaussian
+columns and constants are allowed. This applies to all the
+above population averages and to any fixed moments, including
+squared Frobenius norms of sums of rank-one terms, by taking
+products of row inner products. For instance for two pairs
+of columns the corresponding Frobenius inner product satisfies
+\[
+   \frac1m\left\langle \frac{v w^\top}{\sqrt m},
+                       \frac{v'(w')^\top}{\sqrt m}\right\rangle_{\HS}
+                         =\ip v{v'}\ip w{w'} .
+\]
+Train-sample fluctuations at initialization are negligible by
+conditional variance. The score $F_0$ in the population gradient
+is negligible by conditional readout moments.
+
+These statements apply also to divided differences
+$\dot h=(h(G+tR')-h(G))/t$ uniformly for $0<t\le1$. Use
+the product rule $\dot h\,w(G+tR')+h(G)\dot w$ and
+$\dot h\int_0^1\phi'(h+vt\dot h)\,\mathrm dv$ for a tanh
+action, with the same rule for derivative masks.
+The divided difference of a matrix action uses the unperturbed
+matrix on the divided query plus the independent perturbing
+matrix on the perturbed query, with the same fixed scaling.
+This gives polynomial coefficient bounds independent of $t$.
+The integral is a limit of averages with uniformly bounded
+absolute coefficient sums as in the first-step recursion
+of~\cite{deep}. The prediction term remains negligible by the
+same argument since the initial forward fields and their
+divided differences are independent of the readout. Thus we
+can work with scalar population fields throughout.
+
+We use the following initial-field estimates proved by mixed
+differences in~\cite{deep}. In the scalar law, for $h_l^0,q_l^0$
+and their divided differences, an unscaled Fourier coefficient
+on any set of size at least a fixed $b$ has every fixed
+$L^p$ norm $O_{b,p}(d^{-b/2})$. Indeed the mixed half difference
+on $b$ specified bits has this bound, starting with independent
+first-layer Gaussians of standard deviation $1/\sqrt d$.
+It propagates through Gaussian calls by their query covariance,
+through products by H\"older and through activations by the
+chain rule on multilinear interpolants. The old forward and
+reverse calls have no response terms, since initial reverse
+queries are centered in independent incoming Gaussian variables.
+The same proof covers fixed $\lambda_l$ and the paired
+divided-difference fields. Coefficients of each field on
+distinct subsets are orthogonal by input sign-flip symmetry.
+
+Denote generic such scalar fields by $q,h$ and their unscaled
+Fourier coefficients by $q_A,h_B$. Products in the squared
+matrix norm correspond to $q\otimes h$ on independent copies
+of the scalar law. Orthogonality in the separate factors gives
+the exact decomposition
+\[
+       \E_X\chi_S(X)q(X)\otimes h(X)
+                             =\sum_{A\triangle B=S} q_A\otimes h_B
+\]
+into pairwise orthogonal terms. For $|S|=k$, the terms with
+$A\cap B=\emptyset$ are precisely the partitions in
+\eqref{eq:rank}, before scaling. The squared norm of their
+remainder is $O(d^{-k-1})$. Indeed if $|A|\ge k+1$, bound
+$\|q_A\|_2^2$ by $O(d^{-k-1})$ and sum $\|h_B\|_2^2$ by
+Parseval, since $A$ is determined by $S,B$. The same applies
+to $|B|\ge k+1$. When both are smaller and $|A\cap B|=a\ge1$,
+there are $O_k(d^a)$ pairs and each contributes
+$O_k(d^{-k-2a})$. This proves the bound. For higher degrees
+$|S|>k$ the entire tensor coefficient has squared norm
+$O(d^{-k-1})$ by mixed half differences on any $k+1$ of its
+bits, using the product rule on the independent copies.
+For the divided difference take the two products in its
+product rule separately and apply the same bounds.
+
+Multiplication by $D^2=M^2 d^k$ gives \eqref{eq:shift}
+after summing the fixed number of target coefficients.
+For the bias the same estimate follows immediately from the
+single-field bound on degrees above $k$. This proves
+\eqref{eq:bias}.
+\end{proof}

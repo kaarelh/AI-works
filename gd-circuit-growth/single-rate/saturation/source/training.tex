@@ -1,0 +1,228 @@
+\section{Finite training and persistence of saturation}
+\label{sec:training}
+
+Return to the actual input $X=(x,\omega)$ with irrelevant
+bits $\omega$ and let $D$ be the matrix of initial input
+weights on those bits. Sending a reference row $(v,w)$
+in coordinates $(z,\xi)$ to $(v,D^\top w)$ evaluates it at
+$\xi=D\omega$. We call this map lifting. The following
+elementary estimates will be useful.
+
+\begin{lemma}\label{lem:toolkit}
+With high probability the following properties hold.
+\begin{enumerate}
+\item The initial weights on the $k$ bits have Frobenius
+norm at most $m^{-600}$,
+$\|DD^\top-I\|_{\op}\le m^{-600}$, and
+$\max_l\|D_{\cdot l}\|\le m/\sqrt d$.
+\item If $H(\xi)$ is bounded together with its coordinate
+derivatives up to order four by $m^{100}$, its expectations
+at $D\omega$ and at a standard Gaussian vector differ by
+at most $m^{-100}$. Also the coefficient vectors
+\[
+       \E_\omega[\omega H(D\omega)],\qquad
+       D^\top\E_\xi[\xi H(\xi)]
+\]
+differ by at most $m^{-100}$ in Euclidean norm.
+These bounds hold deterministically on part 1.
+\item Projection of a scalar function on $\full=(1,X)$
+by $\wh\E[\full\,\cdot]$ has operator norm at most two
+from empirical $\LL$ to Euclidean norm. The same is true
+of the map from coefficients to predictions in empirical
+$\LL$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part 1 follows from Gaussian tails and variance bounds
+on the entries of the Gram matrix, using
+$m^{2000}\le d<(m+1)^{2000}$.
+For part 2 replace one bit at a time by an independent
+standard normal. Taylor's formula through second order
+costs at most
+$C m^{102}\sum_l\|D_{\cdot l}\|^3$ in total, by matching
+the first two moments. Replacing the resulting covariance
+by the identity costs at most $C m^{102}m^{-600}$
+by coupling the square roots. This also estimates each
+component of the expected gradient. Expanding one bit at
+a time around zero gives
+\[
+ \left|\E_\omega[\omega_l H(D\omega)]-
+     D_{\cdot l}^{\top}\E_\omega\nabla H(D\omega)\right|
+              \le C m^{101}\|D_{\cdot l}\|^2 .
+\]
+Sum the squared bounds and use Gaussian integration by
+parts to conclude. For part 3 the empirical second moment
+matrix of $\full$ has expected squared Frobenius distance
+from identity at most $(d+1)^2/n=o(1)$. Use Markov
+and duality.
+\end{proof}
+
+\subsection{Two updates}
+
+Write $h^0,h^1$ for the reference features of Section~\ref{sec:rows}
+evaluated at the argument indicated. We use the same
+coefficients on the sample and on fresh inputs.
+
+\begin{lemma}\label{lem:two}
+The following hold for $\beta=m^{-\delta}$ with sufficiently
+small fixed $\delta>0$.
+\begin{enumerate}
+\item In empirical and population RMS the first two
+predictions $F_0,F_1$ are polynomially close to $0,g_S$
+respectively. In the corresponding joint input and row RMS,
+$h_0,h_1$ are polynomially close to $h^0(D\omega)$
+and $h^1(x,D\omega)$.
+\item The normalized rows $\ww_i^2/L$ after two updates
+are polynomially close in row RMS of Euclidean norms to
+the lifts of~\eqref{eq:ideal}. The polynomial error
+exponents can be chosen independent of $\delta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We specify the sample comparisons used below.
+For bounded scalar integrands fixed conditional on the
+initialization, with absolute value at most $m^{10}$,
+the empirical mean and its vector version against $\full$
+can be replaced by population values with error
+$m^{-100}$ simultaneously for any $m^{20}$ such
+integrands. Indeed the vector mean has expected squared
+deviation at most $(d+1)m^{20}/n$.
+Also for the averages of
+$Y\K(h^0(D\omega),h)$ and their scaled $D_i$ derivatives
+this holds uniformly in $h$ on the cube, by Hoeffding
+on a mesh of spacing $m^{-110}$. The integrands have
+bounded derivatives per coordinate by~\eqref{eq:D}.
+All comparisons to the Gaussian surrogate use
+Lemma~\ref{lem:toolkit} conditionally on $x$.
+
+In~\eqref{eq:lower} at time zero replace $r_0$ by $Y$.
+Since $\|G_m\|_\infty,\|D_iG_m\|_\infty\le m^2$,
+this costs $O(m^4/L)$ per row by the projection estimate.
+Omit the initial weights on the first $k$ bits at still
+smaller cost by the derivative bounds. The remaining
+integrands are fixed at initialization. Apply the sample
+and Gaussian comparisons to the scalar
+$Y\phi'(b_i+\xi_i)D_iG_m(h^0)$ and its projections.
+Their derivative bounds follow from Lemma~\ref{lem:wide}
+and the bounded tanh derivatives. This yields precisely
+the lifted preactivation $b_i+\beta\rho_i S+V_i\cdot D\omega$
+up to coefficient error $O(m^{-6})$ per row. Thus the
+activation error has this order in both input RMS norms.
+
+At time one Lemma~\ref{lem:wide} gives
+$\ff_1$ and its scaled derivatives within $m^{-7}$ of
+the kernel sum. By the sample and Gaussian comparisons
+for that sum and its derivatives they are within $O(m^{-7})$
+of $f_1$ and its scaled derivatives, uniformly on the cube.
+Here the $O(m^2/L)$ error from $F_0$ and the initial
+$k$-bit weights are harmless. In~\eqref{eq:lower}
+divided by $L$ use these replacements and the lifted
+first preactivations. This gives polynomially small
+coefficient error, since~\eqref{eq:D} has bounded
+Lipschitz constant in maximum norm and converting row RMS
+to maximum costs at most $\sqrt m$. Now the integrands
+are again fixed independently of the sample, with the
+form in the first line of~\eqref{eq:ideal}. Their derivatives
+through order four are bounded by $m^{100}$.
+Indeed $\|V_i\|\le m^3$ by Bessel's inequality and the
+bound on $D_iG_m$, and differentiating the normalized
+averages in $K$ and~\eqref{eq:D} introduces at most
+products of four such linear forms and bounded factors.
+Use the same two comparisons. The preceding rows divided
+by $L$ are themselves polynomially small. Applying
+Lemma~\ref{lem:second} and boundedness of the lift proves
+part 2. Applying the comparisons to
+$(f_1(h^1)-g_S)^2$ gives the prediction claim as well.
+\end{proof}
+
+\subsection{Holding on to the new features}
+
+Define the fixed reference vector on actual inputs by
+\begin{equation}\label{eq:star}
+       h^*_i(X)=\sg\{\mu(q_i(x)+\nn_i e'_i\cdot D\omega)\}.
+\end{equation}
+Thus it still depends on the irrelevant bits. The key
+to controlling the remaining steps is an anti-concentration
+estimate uniform over a neighborhood of each good row.
+A small Euclidean perturbation of a long dense vector can
+leave some unusually large coordinates, but it leaves enough
+small ones as well.
+
+\begin{lemma}\label{lem:persist}
+Take $0<\tau\le1/10$ and sufficiently small $\delta>0$.
+While $\wh\E[r_s^2]\le C_*$ for all earlier steps from
+time zero, the following bound holds for
+$2\le t\le m^\tau$:
+\[
+  \left(\wh\E \|h_t-h^*\|_m^2\right)^{1/2}
+      +\left(\E_X\|h_t-h^*\|_m^2\right)^{1/2}
+      \le O(m^{-c_0}).
+\]
+The exponent $c_0>0$ can be fixed independently of
+$\delta,\tau$ for $\delta$ sufficiently small.
+\end{lemma}
+
+\begin{proof}
+Let $c_1>0$ be small enough that, outside a polynomially
+small fraction of rows, the coefficient error in
+Lemma~\ref{lem:two} is at most $m^{-c_1}$. By
+Lemma~\ref{lem:small} and Markov's inequality we can
+also require $|\nn_i|\ge m^{-c_1/10}$, decreasing $c_1$
+if necessary. Here the proof of Lemma~\ref{lem:small}
+applies with any fixed positive threshold exponent in
+place of $1/20$. Fix $c_1<1/10$ and then
+$\delta<c_1/20$. The nuisance part of the target
+normalized row in~\eqref{eq:ideal} has Euclidean norm
+comparable to
+\[
+       a_i=\beta^2|\mu\nn_i|\ge m^{-c_1/3}
+\]
+for large $m$. Its entries are at most $a_i m/\sqrt d$.
+
+Consider any normalized row $v$ within distance
+$2m^{-c_1}$ of this target. Remove nuisance coordinates
+of $v$ larger than $2a_i m/\sqrt d$ in absolute value.
+On those coordinates the target norm is at most the
+perturbation norm, since each target component is at
+most half the size of the corresponding component of $v$.
+The retained part thus has norm at least $a_i/2$. Conditional
+on all other bits, the Berry--Esseen bound for a weighted
+sum of independent signs shows that
+\begin{equation}\label{eq:flat}
+   \Pp_X\{|v\cdot\full|\le h\}
+         \le C(h/a_i+m/\sqrt d)\qquad(h>0).
+\end{equation}
+Indeed the third absolute moment sum divided by the
+standard deviation cubed is at most the ratio of the
+largest retained weight to the retained norm.
+Empirical slab probabilities differ from population ones
+by at most $m^{-20}$ uniformly over $v,h$ with high
+probability. This follows from the VC inequality, since
+a slab is an intersection of two halfspaces and its
+growth function on $2n$ points is at most
+$(2en/(d+2))^{2(d+2)}$.
+
+Use~\eqref{eq:flat} at $h=20(\log m)/L$.
+In either input measure the RMS of
+$\phi'(L v\cdot\full)$ is at most $m^{-4}$,
+using exponential decay outside this slab.
+At a step satisfying the loss hypothesis,
+Lemma~\ref{lem:wide} and~\eqref{eq:D} bound
+$\|r_t\|_\infty$ and $\sup_{i,h}|D_i\ff_t(h)|$
+by $C(1+t)$. By~\eqref{eq:lower} and
+Lemma~\ref{lem:toolkit} the normalized row moves by
+at most $C(1+t)^2m^{-4}$. Summing this bound gives
+less than $m^{-c_1}$, so induction keeps every good
+row in the specified neighborhood.
+
+Finally, at the target row itself apply~\eqref{eq:flat}
+with $h=m^{-c_1/2}$. Outside a set of polynomially
+small probability, the perturbation has absolute value
+at most $h/2$ on the input, by the two coefficient
+operator bounds and Chebyshev. The tanh value is then
+polynomially close to the target sign except on the
+slab. This holds for both input measures. Bad rows contribute
+at most four times their fraction to squared RMS.
+\end{proof}

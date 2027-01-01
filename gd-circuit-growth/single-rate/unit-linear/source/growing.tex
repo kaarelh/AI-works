@@ -1,0 +1,293 @@
+\section{Transfer to growing votes}\label{sec:grow}
+
+We prove Theorem~\ref{th:grow}. The key point is that the
+reference computation of the signs uses the label only through
+the two signed masses
+\[
+                  \E f(X)\mathbf 1_{\{R_f(X)=v\}}=\mu v/2 .
+\]
+Thus its Gaussian estimates are uniform even if every bit
+affects the label. We check where the actual training estimates
+must change. These are the initial gradient, the number of
+exceptional first-layer rows and the small perturbation estimate
+for the upper matrices. We use the adaptive comparison and
+reliable neuron construction of \cite{linear,deep,long}.
+
+\subsection{First steps and exceptional rows}
+
+Write $D_*=d^\nu$, $V_l=U_l/\sqrt m$, $A=a/L$ and use the
+row inner product $\langle v,w\rangle_m=v^\top w/m$ with norm
+$\|\cdot\|_m$. Use the raw reverse queries
+$q_H=a\,\phi'(z_H)$,
+$q_l=\phi'(z_l)V_{l+1}^\top q_{l+1}$ with coordinatewise
+products and preactivations $z_l$. Write superscripts for
+update times. The increments with residual $e=f-F$ are
+\begin{align}
+ \Delta W&=D_*\E_n e q_1 X^\top,&
+ \Delta b_l&=D_*\E_n e q_l,\notag\\
+ \Delta V_l&=D_*\E_n e q_l h_{l-1}^\top/m,&
+ \Delta A&=\eta\E_n e h_H.                                \label{eq:gd}
+\end{align}
+Here $\E_n$ averages over the same sample each time.
+We may increase the polynomial thresholds a fixed number of times
+to achieve any fixed inverse-power accuracy in the first two steps.
+
+Let $c_1=\E_X q_1^0(X)$ be the vector of constant Fourier
+coefficients and $u=\E_X f(X) X$ the vote weights.
+The sample-independent label term of the first $W$ increment
+has form
+\begin{equation}\label{eq:first}
+ D_*\E_X f(X) q_1^0(X) X^\top=D_* c_1 u^\top+J,\qquad
+                 \E\|J\|_{\rm F}^2/m=O(D_*^2/d).
+\end{equation}
+Here and below the Frobenius norm uses the displayed matrix
+units. To verify this use the Gaussian recursion \cite{recursion}
+for the squared row averages, as in \cite[Sections~3--5]{deep}.
+At initialization the distinct Walsh coefficients of the
+query are orthogonal in scalar second moment by input sign
+symmetry. Each coefficient on a singleton has squared norm
+$O(d^{-1})$, and on each set of size at least two the bound
+is $O(d^{-2})$. These are the mixed half-difference estimates
+of \cite[Section~4]{deep}, which hold also for $q_1^0$ by
+the same product rule on the first mask and incoming field.
+After removing the constant query coefficient, the singleton
+contribution to $\E\|J\|_{\rm F}^2/(mD_*^2)$ is bounded by
+\[
+ \frac{C}{d}\sum_{i,j}\widehat f(\{i\}\triangle\{j\})^2
+                     =\frac{2C}{d}\sum_{|S|=2}\widehat f(S)^2 .
+\]
+The diagonal vanishes by balance. Higher levels together cost
+$O(d^{-2})$ per column by Parseval on $X_i f$. This proves
+\eqref{eq:first}. The first increments to the biases and raw
+readout have expected squared row norm $O(D_*^2/d)$ in the
+normalized convention, and those to the effective matrices
+$V_l$ have the same bound in squared Frobenius norm. For
+these estimates use balance and Parseval with just the first
+half difference, using independent scalar copies for the
+tensor $q_l^0\otimes h_{l-1}^0$. The initial prediction terms
+and sampling errors can be made smaller than any prescribed
+inverse power in these estimates. For instance at initialization
+the scalar prediction vanishes by independence of the readout,
+and sampling errors use conditional sampling variance and
+the bounded moments of initial fields. All scalar-to-width
+transfers here have thresholds independent of the number of
+input patterns by \cite{recursion}.
+
+Choose
+\begin{equation}\label{eq:tau}
+                 1-2\nu<\tau<\min\{\nu-b,(1-2b)/3\},
+\end{equation}
+possible since $3\nu>1+b$. We claim that except for a set
+$I_1$ of rows with $\E |I_1|/m=O(d^{-\tau})$, the first-layer
+features agree with $(\sgn c_1)R_f(x)$ to error
+$\exp(-d^{a_0})$, with masks at most that large, except
+on sets of empirical and test probability at most
+$\exp(-d^{a_0})$ per retained row. Here $a_0>0$ is fixed
+and we claim persistence through $d$ steps, for
+$d^{-1/40}\le\eta\le1$.
+
+Indeed discard rows with $|c_{1,i}|\le d^{-\tau}$.
+The scalar incoming reverse field is a Gaussian process
+independent of the bottom weights and bias, with a positive
+constant covariance component, also at $H=1$ by the readout.
+Thus the conditional standard deviation of its average after
+multiplication by the mask is bounded below by a constant times
+the average mask. The reciprocal has bounded expectation by
+Jensen and $\phi'(z)\ge e^{-2|z|}$. The Gaussian small-interval
+estimate transfers using a smooth upper indicator as in
+\cite[Section~4]{linear}. This discard costs $O(d^{-\tau})$
+in expected fraction.
+Discard also rows where the norm of the sample-independent
+weight error or the bias change exceeds
+$d^{\nu-b-\tau-\lambda}$ for sufficiently small $\lambda>0$.
+By \eqref{eq:first} the additional expected cost is
+$O(d^{-1+2b+2\tau+2\lambda})=O(d^{-\tau})$.
+The initial norms and biases obey the same threshold off
+negligible fractions. Sampling and initial prediction errors
+may be taken uniformly small on the cube after deleting a
+smaller expected fraction, since the input norm is $\sqrt d$.
+
+The main term has magnitude at least $d^{\nu-b-\tau}$
+in the preactivation off the exceptional set in
+\eqref{eq:margin}. The other sample-independent linear forms
+have sign-sum tails, so they exceed one quarter of this
+threshold only on sets of exponentially small probability
+in a positive power of $d$. Apply this test before any
+sample-dependent discards. The expected exceptional empirical
+mass satisfies the same estimate by independence, and Markov's
+inequality gives the per-row assertion after a further
+exponentially small expected discard.
+For persistence note that $\|A^t\|_m\le\|A^0\|_m+\eta t$
+by nonexpansion of the linear part of the readout update.
+Equation~\eqref{eq:gd} then bounds all upper operator norms
+and incoming reverse row norms by polynomials, uniformly on
+inputs through $d$ steps, with polynomial moment bounds by
+downward induction. Markov on the time sum allows another
+$O(d^{-\tau})$ expected fraction to be discarded so that
+the empirical input RMS of the incoming signal on each remaining
+row stays polynomial. Discard all rows if the initial readout
+norm exceeds two. On that event's complement the residuals
+are bounded by a polynomial. While the margins retain
+half their size the masks on good inputs are exponentially
+small. On the exceptional inputs use Cauchy--Schwarz against
+their exponentially small empirical mass. Thus the total change
+in preactivation on each remaining row is exponentially small
+uniformly on the cube. This proves the claimed persistence.
+
+\subsection{The shift estimate and reliable top rows}
+
+We specify how to transfer these estimates to the upper layers.
+Start the reference run on the two columns
+$h_1^\circ(v)=\phi(dv c_1)$ for $v=\pm1$, using the initial
+upper network and writing $q_l^\circ(v),h_l^\circ(v)$
+for its queries and features. The calculation of
+\cite[Sections~2--4]{linear} for these reference columns
+is unchanged, since their definition is independent of $f$.
+The magnitudes $|\mu|$ range in $[\mu_0,1]$ and there are
+just two possible signs of $\mu$. All sign tests, relative
+margin estimates and Gram convergence statements are therefore
+uniform by applying them to the two signs and scaling the
+raw lower bounds by $\mu_0$. In particular \eqref{eq:positive}
+ensures a strictly positive eigenvalue on the odd direction
+of the final sign Gram, bounded below at each fixed $H$.
+
+To apply the entropy comparison of \cite{linear}, one
+needs the following estimate for the residual after the
+first two updates. Write $G$ for the initial raw upper
+matrices. For a proposed $G'$ let $P_l(G')$ be the first
+raw increment to $U_l$ at that substitution. For the second
+one, $Q_l(G')$, use $G'+P(G')$ with the true $W^1,b^1,a^1$
+held fixed. In the reference fields below substitute $G'$
+but keep $h_1^\circ$ fixed. Set
+\[
+ J_l(G')=\frac{D_*}{\sqrt m}\sum_{v=\pm1}
+          \frac{\mu v}2 q_l^\circ(v)\, h_{l-1}^\circ(v)^\top,
+ \qquad U_*=P+Q-J .
+\]
+For a fresh standard Gaussian copy $G''$ and $0<t\le1$
+we have, with some $a_1>0$,
+\begin{equation}\label{eq:shift}
+ \E\|U_*(G)\|_{\rm F}^2+
+ t^{-2}\E\|U_*(G+tG'')-U_*(G)\|_{\rm F}^2
+                              \le m D_*^2 d^{-a_1}.
+\end{equation}
+The analogous rank approximation at $G$ for the biases
+uses the same sum with the right factor $h_{l-1}^\circ(v)^\top/
+\sqrt m$ replaced by $1$, with inverse-power error in row
+RMS after division by $D_*$.
+
+Here are the changes needed in the proof of the Gaussian shift
+proposition of \cite[Sections~3--5]{deep}.
+Its finite-precision reduction applies verbatim. All coefficient
+bounds there use $|f|\le1$ and a fixed number of reference
+columns. In the scalar calculation the Hilbert--Schmidt estimate
+on the first increments and their divided differences now uses
+orthogonality across Walsh sets and Parseval on $f$, as above,
+in place of counting nonzero coefficients. Their normalized
+size remains $O(D_*/\sqrt d)$ by balance. Higher moments of
+the upper biases and readout follow from the initial-field
+moment lemma there, which allows arbitrary polynomially bounded
+coefficients in the old averages. The bottom activation is
+bounded and held fixed in taking divided differences. Its
+required approximation in joint RMS by $h_1^\circ(R_f)$
+follows from \eqref{eq:first}, the same scalar Gaussian
+small-interval estimate and \eqref{eq:margin}. The new-field
+moment induction in \cite[Section~5]{deep} uses only bounded
+activation, polynomial coefficient bounds and a factor
+$2^{-d}$ in the dependence on a single input of the population
+average. These hypotheses all persist. Thus ordinary and
+divided fields at the second gradient agree in joint RMS
+with their reference versions up to inverse powers, by the
+same product and operator estimates. The reference average
+groups exactly into the two signed masses above, proving
+\eqref{eq:shift}. The bias estimate follows by the same
+averaging without the preceding feature factor.
+The proof is uniform at $\eta=1$ by the same fixed-step
+estimates or continuity as in \cite[Section~3]{long}.
+
+We now use the reliable-neuron lemma of
+\cite[Section~3]{long}. In its proof the $k=1$ case uses the
+preceding shift estimate and a bound on the cost of describing
+$W^1,W^2$ for the exceptional bottom rows. Here their expected
+number is $O(m d^{-\tau})$. Thus coding the active rows and the
+other fixed lists of length $m$ at precision $\exp(-d^{5r_0})$
+costs $O(m d^{1-\tau+5r_0})$ nats as in
+\cite[Section~4]{linear}. By \eqref{eq:tau},
+$2\nu-1+\tau>0$. Choose $100r_0$ below this gap,
+$a_0,a_1,\tau,\nu,1$ and the inverse-power approximation
+exponents above. The Gaussian entropy bound is then at most
+$m D_*^2 d^{-20r_0}$ as in that proof. The per-row test of
+\cite[Section~5]{linear} bounds activation probability under
+the independent comparison law by $\exp(-c' D_*^2 d^{-8r_0})$.
+It uses averages over the empirical and test laws, without
+any bound on the number of relevant bits. The count of
+correction multisets and activation schedules, the margin
+checks using the two columns, and the coupling use only
+bounded labels, the polynomial norm bounds and the per-row
+exceptions already established. Hence the rest of the
+proof applies with its parameter $b_0$ replaced by $\tau$.
+At $H=2$ the direct argument there uses only these same
+initial and per-row estimates, without the entropy cost.
+At $H=1$ bottom persistence already suffices.
+
+Explicitly, there are constants $a_2,r_0>0$ such that for
+$d^{-r_0}\le\eta\le1$, with probability tending to one
+there are a fixed set $I$ of top rows omitting at most
+$d^{-a_2}$ in proportion and two sign columns $s(v)$
+on $I$ extended by zero outside $I$, with the following
+properties:
+\begin{itemize}
+\item Their normalized Gram $K'$ differs by $o(1)$ entrywise
+from the corresponding limiting sign Gram. Its range equals
+the range of that Gram, the odd line at $H\le2$ and the full
+plane at $H\ge3$. At $H\le2$ the signs are exactly opposite on $I$.
+\item For each $2\le t\le d^{2r_0}$, writing $h_t$ for the
+actual top features, we have
+$\|\mathbf 1_I h_t(x)-s(R_f(x))\|_m\le d^{-a_2}$
+except on sets of empirical and test measure at most
+$\exp(-d^{a_2})$.
+\end{itemize}
+The constants can be taken deterministic and uniform since
+there are only two limiting calculations. The inverse-power
+fraction of deletions here uses the Gaussian tail in the
+degree-one case of \cite[Section~2]{long}.
+
+\subsection{The readout}
+
+We give the argument to make explicit the cumulative estimate
+even when the label differs from the vote. Use the reliable
+columns just constructed and $z_t(v)=\langle A^t,s(v)\rangle_m$.
+At times zero and one the raw readout has bounded norm by
+the first increment estimates, so $\|A^2\|_m=O(1)$.
+Up to $d^c/\eta$ we have $\|A^t\|_m=O(1+d^c)$.
+Take $c>0$ small compared with $r_0,a_2$ so that these times
+are covered by the lemma. Outside the exceptional inputs,
+\[
+ |F_t(x)-z_t(R_f(x))|\le
+       \|A^t\|_m(d^{-a_2}+d^{-a_2/2})=O(d^{-2c}).
+\]
+The empirical masses and signed masses on the two signs
+differ from $1/2$ and $\mu v/2$ respectively by $O(d^{-a_2})$
+after decreasing $a_2$ if necessary. Pairing the readout
+update \eqref{eq:gd} with $s(v)$ gives
+\[
+ z_{t+1}=z_t+\tfrac12\eta K'(g-z_t)+O(\eta d^{-2c}),
+             \qquad g(v)=\mu v .
+\]
+Indeed replace each feature pairing by the corresponding
+Gram entry, and each score by its two-pattern approximation.
+The polynomial score bound suffices on the exponentially
+rare inputs. Both $z_t$ and $g$ lie in the range of $K'$.
+On this range the eigenvalues of $K'/2$ lie between a
+positive constant and one by Gram convergence and the trace
+bound. Therefore
+$\|z_t-g\|_2\le C'(e^{-c'\eta(t-2)}+d^{-2c})$.
+After reducing $c$ this proves the asserted probability
+bound. Squaring and summing with weight $\eta$ gives a
+bounded total, including the exceptional inputs by their
+mass and the polynomial bound. The early two scores vanish
+uniformly. Later scores agree in RMS with a bounded function
+of $R_f$ up to $o(1)$ under both laws. Every such function
+has squared loss at least $1-\mu^2-o(1)$ by the two signed
+masses, and the late predictions attain this bound.
+This proves Theorem~\ref{th:grow}.

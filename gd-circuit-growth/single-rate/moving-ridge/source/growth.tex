@@ -1,0 +1,168 @@
+\section{Controlling errors during amplification}\label{sec:growth}
+
+For a reference~\eqref{eq:form} define block differences
+$g=a-a_*$, $H=V-V_*$ and $N=W-W_*$. Let
+$\mathbf D=(\|g\|,\|H\|_{\fro},\|N\|_{\fro})^\top$
+and $D=\|\mathbf D\|$. Use $\Delta$ for a difference
+from the reference and separate the terms from changing
+the masks on the reference parameters:
+\begin{align}
+ \mathcal M_r&=\E_n r\big(0,\ (\Delta D_3)a_*U_{2*}^\top,\
+    [ D_2 V_*^\top(\Delta D_3)a_*+
+         (\Delta D_2)V_*^\top D_{3*}a_*]U^\top\big),\nonumber\\
+ \mathcal B_r&=(J^*-J_*^*)r-\mathcal M_r .             \label{eq:blocks}
+\end{align}
+Here $r$ denotes any sample function.
+
+\begin{lemma}\label{lem:growth}
+For $D\le P_*/10$, the block norms of $\mathcal B_f$
+are bounded componentwise by
+\begin{equation}\label{eq:matrix}
+    \lambda\gamma P_*
+          \begin{pmatrix}
+              0&1&1\\
+              \rho_\theta/(\mu_3 q)&0&1/(\mu_2 q)\\
+              1&1/(\mu_2 q)&0
+          \end{pmatrix}\mathbf D+
+          [\lambda(C+CD+\eta P_*)D+d^{-20}]\mathbf 1 .
+\end{equation}
+Here $\eta$ can be made arbitrarily small by taking
+$S_0$ large and then $d$ large, uniformly on the
+two paths through the respective times $t_e$ and $-S_0$.
+Also $\|\mathcal B_r\|\le C\lambda P_* D\|r\|_n$.
+This last estimate holds with any common upper bound
+$P_*\ge1$ on the parameter sizes up to constant factors,
+without a smallness assumption.
+\end{lemma}
+\begin{proof}
+We spell out the inputs for the asymmetric estimate of
+Section 3 of~\cite{sym}. The crude bound follows by
+testing~\eqref{eq:J} on unit block directions and using
+\eqref{eq:base}, $\|\Delta U_2\|_n\le(1+o(1))\lambda\|N\|_{\fro}$
+and $\|\Delta U_3\|_n\le C\lambda P_*D$.
+
+For the sharper comparison one may replace endpoint or
+segment masks acting on $u_*,l,w$ by their initial values
+at cost at most $\eta$ in vector RMS. Indeed the normalized
+second and third preactivation changes from initialization
+have RMS $O(\lambda P_*)$ and $O(\lambda P_*^2)$.
+Truncate the scaled coordinates at a fixed large cutoff
+and use the scaled fourth moment for the tail as in the
+proof of~\eqref{eq:proj2}. Use $P_*/R$ small and then
+\eqref{eq:center}. Thus projection on a test matrix of
+unit Frobenius norm permits replacing such a third mask
+by $\mu_3 I$ at RMS cost $\eta$. Also for any matrix $M$,
+\[
+   \|w^\top(\bar D_2-\mu_2 I)M U\|_{1,n}
+                             \le\eta\lambda\|M\|_{\fro}
+\]
+by Cauchy--Schwarz and~\eqref{eq:center}, with $\bar D_2$
+any of the corresponding second masks.
+
+In the readout gradient first change $V$ on $U_{2*}$.
+By~\eqref{eq:proj2} and Lipschitz continuity we can use
+the normalized preactivation difference
+$\mu_2 r_*\lambda Z H w$ at cost
+$C\lambda(1+P_*R^{-1/16})\|H\|_{\fro}$.
+For each row set $l_i'=\sqrt m\mu_2 r_*\lambda(Hw)_i$.
+Outside the two exceptional row sets of
+\eqref{eq:row} and~\eqref{eq:refrow},
+\[
+ \big|\E_n f[\phi(Z_{3*i}+l_i' Z)-\phi(Z_{3*i})]\big|
+                      \le(\mu_3 q+o(1))|l_i'|.
+\]
+For $|l_i'|\ge5$ use boundedness and $\mu_3 q>1/2$.
+Otherwise integrate the derivative along the shift.
+In the derivative average, replacing $Z_{3*i}$ by
+$Z_{3i}^0+\theta_i' Z$ costs $o(1)$ by
+\eqref{eq:refrow} and Cauchy--Schwarz against $Z$.
+Now apply~\eqref{eq:row}. The excluded rows contribute
+$O(d^{-30})$ in normalized norm. This gives the first
+off-diagonal coefficient of the first row in
+\eqref{eq:matrix}.
+
+Next change the second features. The leading readout
+term is $\E_n f\bar D_3 V_* \bar D_2 N U$. Keep just
+$P_*l w^\top$ from $V_*$, apply the two mask replacements
+above after testing on a unit vector, and use
+$\|\E_n f U\|=\lambda q+o(\lambda)$ from~\eqref{eq:lift}.
+This gives the remaining coefficient of the first row.
+For the $V$ block the terms to bound are
+\[
+    \E_n f [(D_3 g)U_{2*}^\top+(D_3a_*)(\Delta U_2)^\top].
+\]
+The first uses~\eqref{eq:proj2} and
+$\E_n|Z|=\rho_\theta+o(1)$ uniformly by sample
+concentration. The second uses the third mask replacement
+after projection on a test matrix and the sharp bound
+on $\Delta U_2$. Finally for the $W$ block test on a
+unit matrix $M$. The terms are
+\[
+  \E_n f[(D_3 g)^\top V_* D_2 M U+
+                              (D_3 a_*)^\top H D_2 M U].
+\]
+The first uses the same two replacements as the readout
+term with $V_*$. The second only uses the replacement of
+$H^\top D_3 u_*$ by its mean-mask counterpart and the
+sharp RMS bound on $M U$. In all blocks products of
+differences and omitted bounded matrix parts cost
+$C\lambda(D^2+D)$. The proof only uses~\eqref{eq:row}
+in the direction of the current reference and
+$\|\E_n f U\|$ for the other sharp coefficient. It
+therefore does not require exact alignment of that
+direction with $c$.
+\end{proof}
+
+For $q\ge0.63$ and~\eqref{eq:rho}, use the weighted
+maximum norm with denominators $(428,666,611)$ for the
+block differences. For $q\ge0.65$ and $\rho_\theta\le1$
+use $(428,675,602)$. Direct substitution with
+$\mu_2>0.76,\mu_3>0.83$ gives operator norms less than
+$2.985$ for the nonnegative matrix in~\eqref{eq:matrix}.
+We can therefore take a leading growth exponent
+$\nu=2.99<3$ after allowing small relative errors.
+Use a subscript $w$ on the distance for the chosen
+weighted norm.
+
+\paragraph{Entry into local time.}
+For completeness we detail the comparison to the
+first path. For $D/P$ sufficiently small on this path,
+the mask estimate in Section 4 of~\cite{votes} is
+\[
+    \|\mathcal M_f\|\le C\lambda P(P/R)D+
+                                     C E_t\lambda^2P^4
+\]
+with the same type of errors of bounded first moment as
+\eqref{eq:field1}. It uses only $|f|\le1$, truncation
+of scaled coordinates at $R/P$ times their typical
+sizes and sixth moments on the reference path.
+Feedback costs $C\alpha^2\lambda^2P^5$ per update by
+\eqref{eq:base}, and the product Euler error is
+$O((\alpha\lambda)^2P^3)$ by~\eqref{eq:rank}.
+Thus with $h=\alpha\lambda$, by~\eqref{eq:matrix},
+\eqref{eq:field1} and the strict margin for $\nu$,
+\[
+     D_w^+\le [1+h(C+\nu\gamma P)]D_w+
+                                           C h\lambda P^4 E_t .
+\]
+The errors $d^{-20}$ in~\eqref{eq:matrix} and first-matrix
+errors are absorbed in the forcing. The multiplier product
+from $j$ to $t-1$ is bounded by $C(P_t/P_j)^\nu$
+by integrating~\eqref{eq:rank} in $z$ with
+$P_j=p_\infty(z_j)$. The logarithmic growth has bounded
+discretization error since $h\int P^2\,dz=O(h\epsilon R)$.
+Also $\sum_{j<t_e}hP_j^{4-\nu}\le C(\epsilon R)^{3-\nu}$
+by integrating $P^{2-\nu}$ at large sizes. The bound with
+an additional factor $E_j$ inside the sum holds up to
+$O_{\pr}(1)$ by Markov's inequality. Consequently from
+zero distance,
+\[
+    D_t\le O_{\pr}(1)\lambda P_t^\nu(\epsilon R)^{3-\nu},
+       \qquad \max_{t\le t_e}D_t/P_t=O_{\pr}(\epsilon^2).
+\]
+These estimates hold through a first possible exit
+and hence close the provisional distance and size bounds.
+The score has RMS at most $C\alpha\lambda P^3+o(1)$,
+vanishing uniformly. At $t_e$ the distance divided
+by $R$ is $O_{\pr}(\epsilon^3)$, also for the second
+reference since its initial discrepancy is $O(1)$.

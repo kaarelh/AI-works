@@ -1,0 +1,227 @@
+\section{The common direction and the remaining slopes}
+\label{sec:score}
+
+We use the trajectory theorem of~\cite{kernel}.
+Here are its formulas. For a centered Gaussian pair
+of variances $1+C_1,1+C_2$ and covariance $1+C_3$,
+use $K(C_1,C_2,C_3)$ for the expected product of
+their tanh values and $K_C$ for the corresponding
+product of tanh derivatives. With $q_0(t)=t$ define
+\begin{align*}
+ (q_l,d_l)(t)&=(K,K_C)
+                \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),\\
+ T_2&=q_1,\qquad T_l=q_{l-1}+d_{l-1}T_{l-1}
+                    \quad(3\le l\le L),\\
+ \T&=T_L,\qquad \kappa=d_{L+1}d_H,\qquad
+ \Phi(t)=q_1(t)K_C\big(q_1(1),q_1(1),q_1(t)\big).
+\end{align*}
+These scalar functions are smooth on $[-1,1]$ with
+strictly positive power series coefficients in every
+degree except for the starting $q_0$. Take independent
+centered Gaussian processes $Z,D$ on the cube with
+covariances $1+q_{L-1}(t)$ and $\kappa(t)$ at
+$t(x,y)=x^\top y/d$. Write
+\[
+      M(g)=\E_X g(X)\phi'(Z(X))D(X)
+\]
+for the linear form in $D$ given $Z$, viewed as
+a vector in the Gaussian Hilbert space with conditional
+covariance inner product. Define $W=Y/a_d$ with
+$a_d=\E Yz$ in both theorems. Use the score vectors
+and kernels
+\begin{align}
+     f_x&=d^{3/2} M\big(W\T(t(x,\cdot))\big),\nonumber\\
+     \Lambda(x,y)&=\E_Z\left[1-\frac2\pi\angle(f_x,f_y)\right],
+      \qquad \Gamma(x,y)=\Phi(\Lambda(x,y)).            \label{eq:kernel}
+\end{align}
+The angular formula is the conditional product
+expectation of signs of Gaussian forms. The score
+rescaling leaves their products unchanged, even if
+$a_d<0$. Both theorems have
+$\E Y X_i=a_d/\sqrt n$ for $i\le n$. In the monotone
+case $a_d\ge 1/\sqrt n$, since total influence is
+$\sum_A |A|\wh Y(A)^2\ge1$ by balance. Thus an
+inverse-polynomial Fourier coefficient is present
+in either case.
+
+Consequently~\cite{kernel} gives, uniformly through
+$T$ to vanishing test RMS error in probability with
+sufficiently large $P$,
+\begin{equation}\label{eq:path}
+  F_0=o(1),\qquad Y-F_t=(I-\beta\Gamma)^{t-1}Y+o(1)
+                                     \qquad(1\le t\le T).
+\end{equation}
+Here $\Gamma$ acts on $L^2$ of the uniform input
+law with probability weights, and
+$\beta\|\Gamma\|_{\op}\le1/2$. The constant term
+in that trajectory is zero by balance.
+As a consequence, learning requires $\E UY\to0$
+for every sequence of tests $U$ with bounded second
+norm and $\ip{U}{\Gamma U}=O(1/T)$. Indeed on
+eigenvalues above $C/T$, $U$ has norm $O(1/\sqrt C)$,
+and on the remaining eigenvalues the projection of
+$Y$ must vanish in norm since the residual multipliers
+are bounded below by $e^{-2\beta C}$ through $T$.
+Conversely it suffices to approximate $Y$ to every
+fixed positive tolerance by functions of squared
+norm $o(T)$ in the reproducing kernel Hilbert space
+$\Hh_\Gamma$. Apply the bound
+$\lambda(1-\beta\lambda)^{2(T-1)}\le C/T$ on
+the spectral range and contract the approximation
+error.
+
+\subsection{Low levels of the target}
+
+Use $O_q(B)$ to mean that all fixed $L^q$ norms
+are at most $C_q B$, with $q\ge1$. A negligible
+probability is smaller than every inverse polynomial.
+Write $\Pi_j$ for Walsh projection at level $j$.
+We claim
+\begin{equation}\label{eq:low}
+ W=z+W',\qquad \Pi_{\le2}W'=0,\qquad
+ \|\Pi_k W\|_2\le C_k(1+\log d)^{k/2}
+                      \quad\text{at every fixed }k .
+\end{equation}
+The first two statements follow from oddness and
+equal linear coefficients. The bound is immediate
+for $|a_d|\ge c_0$. In the monotone case write
+$D_iY$ for the coefficient of $X_i$ with other bits
+held fixed. It is an indicator of mean
+$p=a_d/\sqrt n\ge1/n$. For $\rho=(1+\log n)^{-1/2}$,
+cube hypercontractivity gives
+\[
+          \rho^{k-1}\|\Pi_{k-1}D_iY\|_2
+                \le\|D_iY\|_{1+\rho^2}
+                =p^{1/(1+\rho^2)}\le e p .
+\]
+Sum the squares over $i$ and use
+$\sum_i\|\Pi_{k-1}D_iY\|_2^2=k\|\Pi_kY\|_2^2$.
+This proves~\eqref{eq:low} for $k\ge1$.
+We also have $\|W\|_2\le C\sqrt d$.
+
+\subsection{A symmetric comparison score}
+
+Let $e\in\R^d$ be the normalized indicator of the
+first $n$ coordinates and $u=\sqrt{d/n}$.
+Write $t_j$ for the eigenvalue of $\T(t)$ at level
+$j$ on the input cube. We use three mask estimates
+from Section~3 of~\cite{diffuse}. For clarity their
+inputs and bounds are
+\begin{enumerate}
+\item $t_j=d^{-j}(\T^{(j)}(0)+O_j(1/d))\asymp d^{-j}$
+at each fixed $j$.
+\item With $\|g\|_{\wwt}^2=\sum_A d^{-|A|}\wh g(A)^2$,
+one has $\|M(g)\|=O_q(\|g\|_{\wwt}+d^{-B}\|g\|_2)$
+for every fixed $B$. The bound holds uniformly given
+the scalar Gaussian mode of the constant term in
+the covariance of $Z$. For any fixed moment and
+precision power, $M(g)$ can be replaced up to this
+precision times $\|g\|_2$ by a Gaussian polynomial
+of fixed degree in the remaining modes.
+\item For a fixed number of functions of polynomial
+second norm whose weighted Gram matrix has eigenvalues
+in $[c,C]$, the Gram matrix of their images under
+$M$ has eigenvalues in $[1/A_Z,A_Z]$ with $A_Z=O_q(1)$
+outside negligible probability. These statements
+follow by Gaussian Hermite truncation of the mask
+and triangular testing on the low Walsh levels.
+\end{enumerate}
+
+Define vectors and a linear map $B$ in the conditional
+Gaussian Hilbert space by
+\begin{equation}\label{eq:common}
+ a=\sqrt d\,M(z),\qquad l=M(1),\qquad
+ Bh=\sqrt d\,M(z(X) h^\top X-e^\top h).
+\end{equation}
+Here $a$ denotes a score coefficient only. The function
+inside $M$ for $B$ has pure degree two and norm at
+most $C\|h\|$. Therefore
+\begin{equation}\label{eq:B}
+   \|B\|_{\HS}=O_q(1),\quad
+   \|B_i\|=O_q(d^{-1/2})\ \text{for each column},\quad
+   \|\E_Z B^* B\|_{\op}\le C/d .
+\end{equation}
+If $B'$ uses an independent mask, then for any
+deterministic matrix $C_*$ with $\|C_*\|_{\op}\le1$,
+\begin{equation}\label{eq:cross}
+                 \|B C_* (B')^*\|_{\HS}=O_q(d^{-1/2}).
+\end{equation}
+Indeed the squared second norm is the trace of
+$C_*^*(\E B^*B) C_* (\E (B')^*B')$, at most $C/d$
+by~\eqref{eq:B}. This also holds given the two
+constant Gaussian modes. For higher moments replace
+the masks by the fixed-degree Gaussian polynomials
+above at sufficiently high precision to sum the
+errors over all columns. Apply Gaussian
+hypercontractivity coordinatewise given the scalar
+modes and sum the squared norms, then remove
+the truncations. This is the independent-copy
+estimate of~\cite{diffuse} with a contraction inserted.
+
+Let $f_x^0$ use $z$ in place of $W$ in~\eqref{eq:kernel}.
+The score expansions we need are
+\begin{align}
+ f_x^0 &=dt_0 a+dt_1(\sqrt d\, l z(x)+Bx)+R^0(x),\nonumber\\
+ f_x &=dt_0 (a+a')+dt_1(\sqrt d\, l z(x)+Bx)+R(x),
+                     \qquad \|a'\|=O_q(d^{-1+\epsilon'}).
+                                                    \label{eq:exp}
+\end{align}
+Here $\epsilon'>0$ can be arbitrarily small, and
+both remainders satisfy
+\begin{equation}\label{eq:R}
+   \|\nabla^k R(x)\|_{\HS}=O_q(d^{-\max(k,2)/4+\epsilon'})
+\end{equation}
+for $k=0,1,2$, and $O_q(d^{3/2-k+\epsilon'})$ for
+$k\ge3$. Derivatives use the multilinear extension,
+summing squared norms over sets of $k$ positions,
+including order zero. The moments use $Z$ and uniform
+$x$.
+
+To check these statements the exact coefficient
+at $J$ in the score is $d^{3/2}t_{|J|}M(W\chi_J)$.
+For $W'$ in~\eqref{eq:low} the squared $L^q$ norms
+of $M(W'\chi_J)$ at $|J|=k$ sum to at most
+$C_{q,k,\epsilon'}d^{\min(0,k-3)+\epsilon'}$.
+Indeed at an original degree $i\ge3$, overlap $h$
+between the original set and $J$ gives degree
+$i+k-2h$ and at most $C_{i,k}d^{k-h}$ possible $J$
+per original set. Apply the weighted estimate,
+giving $C_{i,k}d^{h-i}\|\Pi_i W'\|_2^2$, and use
+$h\le\min(i,k)$ and~\eqref{eq:low}. Truncate the
+original levels at high fixed degree since multiplication
+by $\chi_J$ lowers degree by at most $k$ and $W'$ has
+polynomial norm. For $z$ itself at levels $k\ge2$
+the same sum is $O_q(1)$ by $i=1$. This proves
+the bounds for the constant and linear terms, and
+for the degree-$k$ coefficient arrays of the
+remainders. At $k=2$ the bound is $O_q(d^{-1/2+\epsilon'})$.
+At $k=1$ the contribution from $W'$ is included in
+$R$. For derivatives of order $j$ each coefficient
+of degree $k\ge j$ occurs $\binom kj$ times, so
+hypercontractivity in $x$ gives~\eqref{eq:R} and
+the higher-order bounds for fixed degrees. Truncating
+$\T$ at Taylor order $K$ costs
+$O_q(d^2 d^{-(K+1)/2})$ pointwise by sign moments
+and Cauchy--Schwarz. Fixed-order derivatives are
+averages over flips, so even after summing components
+and correcting the levels through one this error is
+arbitrarily small for large fixed $K$.
+This proves~\eqref{eq:exp}--\eqref{eq:R}.
+
+At a prescribed count with $|z|$ bounded all these
+input moment bounds still hold with an arbitrarily
+small extra power $d^{\epsilon'}$. Indeed conditioning
+costs $O(\sqrt n)$ in probability by Stirling's formula,
+so take a sufficiently high fixed moment first.
+Also $\|Bx\|=O_q(1)$ without this extra power
+at compact counts. Conditional on $B$, the active
+part is a uniform sum without replacement of columns
+with a deterministic mean contribution proportional
+to $z B e$. Apply convex comparison with sampling
+with replacement to the centered sum. Its even
+$2m$th moment is at most
+$C_m n^m$ times the mean of the $2m$th powers of
+the active column norms, by expanding the powers of
+the squared norm and using that singleton draws cancel.
+Averaging in $Z$ gives the result by~\eqref{eq:B}.
+Use ordinary sign moments for the unused columns.

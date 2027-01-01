@@ -1,0 +1,105 @@
+\section{Why sampling fluctuations suffice}\label{sec:gram}
+
+Throughout we use Euclidean operator norms, ordinary matrix
+covariances and row RMS norms $\|u\|_p^2=p^{-1}\sum_{i=1}^p u_i^2$
+for vectors of length $p$. Write $\langle\cdot,\cdot\rangle_p$
+for the corresponding inner product. We specify explicitly when a
+norm is over examples. A list is the sample with up to two fresh
+points appended. The Gaussian $g$ in \eqref{eq:K} always has
+just $n$ coordinates. Constants may depend on fixed polynomial
+exponents. An event of overwhelming probability has failure smaller
+than any inverse power of $d$.
+
+\begin{lemma}[Separation]\label{lem:sep}
+With overwhelming probability the following hold, simultaneously
+for all signs assigned to the training examples.
+\begin{enumerate}
+\item $B\succeq c_* I$ for a constant $c_*>0$.
+\item For $D_w(u)\ge1/n$ on the sample, the conditional standard
+deviation inside \eqref{eq:K} is at least $n^{-2}$ at every list
+point. The kernel matrix $K$ on the list satisfies $K\succeq n^{-5}I$.
+\end{enumerate}
+The mask lower bound holds with overwhelming probability even for
+all $m$ initial bottom rows.
+\end{lemma}
+
+\begin{proof}
+Entries at different list indices have absolute inner product at
+most $d^{3/5}$ by the sign tail bound. With
+$\bar x=(x,1)$ if $\delta_1=1$ and $\bar x=x$ otherwise,
+the sample second moment of $\bar x$ has spectrum in $[1/2,2]$.
+For instance apply the matrix Bernstein inequality to the
+independent centered outer products. Their norms and one-term
+variance norms are $O(d)$, so the failure bound is
+$O(d\exp(-c n/d))$. Finally $\phi'(s)\ge e^{-2|s|}$ and the
+initial arguments have bounded Gaussian variances, which gives
+the mask assertion by a union bound.
+
+Both $C$ and $B$ are entrywise functions of $t=x_u^\top x_v/d$
+with power series having nonnegative coefficients summable at
+one. Indeed a Gaussian second moment at correlation $\rho$ is
+$\sum_{\ell\ge0} a_\ell^2\rho^\ell$ with $a_\ell$ the
+orthonormal Hermite coefficients of the scalar nonlinearity at
+the prescribed variance. This follows from the Hermite generating
+function and $L^2$ approximation. Use first the argument
+$(t+\delta_1)/(1+\delta_1)$, then
+$(C(t)+\delta_2)/(C(1)+\delta_2)$. The series for $B$ has
+arbitrarily large nonzero degrees since $\phi$ is nonpolynomial
+and $\phi'$ is nonconstant. Take a fixed such degree $q$ so large
+that $n d^{-2q/5}=o(1)$. The entrywise $q$th power of the
+normalized input Gram has unit diagonal and off-diagonal row
+sums in absolute value $o(1)$. Every other power is positive
+semidefinite by the tensor product representation. This proves
+the first assertion.
+
+Conditional on $w,b_*$ the sign in \eqref{eq:K} is the sign of a
+standard Gaussian tested against the vector
+\[
+      J\bar x=B^{1/2}\operatorname{diag}(f_uD_w(u))_{u=1}^n
+                   (\bar x_u^\top\bar x)_{u=1}^n/n.
+\]
+The displayed sample bounds and $\|B\|_{\op}\le n$ give
+$s_{\min}(J)\ge c n^{-3/2}$ and $\|J\|_{\op}\le2$. This proves
+the variance claim. Distinct augmented inputs have angle with
+sine at least $1/2$. The sine between their images is at least
+$c n^{-3/2}$, by minimizing the distance of one image to the line
+through the other. Thus the normalized Gram $P$ of the images
+has $|P_{ij}|\le1-c n^{-3}$ off the diagonal.
+
+The conditional covariance of the signs is the entrywise
+$(2/\pi)\arcsin P$, by planar Gaussian symmetry. Its power series
+is nonnegative and at each odd degree $q$ the coefficient is
+at least $c q^{-3/2}$ by the central binomial coefficient formula.
+Every odd power with $n^4\le q\le 2n^4$ has smallest eigenvalue at
+least $1/2$ for large $n$, as above. Their sum with coefficients
+therefore dominates $c n^{-2}I$. Average over the good masks,
+whose probability tends to one, and use positivity for the rest.
+\end{proof}
+
+\paragraph{Small values at training points.}
+The derivative in \eqref{eq:sigma} need not be independent across
+examples. Its conditional density after singling out an example
+suffices.
+
+\begin{lemma}\label{lem:small}
+On the event of Lemma~\ref{lem:sep}, let
+$\ell_x=\max_u|K(x,x_u)|>0$. For $0<s<1$,
+\[
+     \Pp\{ |A(x)|\le s\}\le C n^5\sqrt{s/\ell_x}
+                                      +2e^{-(\log n)^2/4}.
+\]
+On a training point $\ell_x=1$.
+\end{lemma}
+\begin{proof}
+Choose a maximizing index $u$ and condition on the other Gaussian
+values in the sample. The conditional variance of $G(x_u)$ is at
+least $n^{-5}$ by minimizing the prediction variance, so the
+density is at most $C n^{5/2}$. Restrict to $|G(x_u)|\le
+\log n$, whose complement has the stated unconditional tail
+since the variance is at most two. There $\phi'(z)=1-\tanh^2 z$
+must lie in an interval of length $2ns/\ell_x$. The inverse
+image of an interval of length $h$ under squaring has length
+at most $2\sqrt h$ and $z\mapsto\tanh z$ has derivative at
+least $n^{-2}$ in this range. Multiplying the length and density
+bounds proves the estimate.
+\end{proof}

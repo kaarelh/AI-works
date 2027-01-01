@@ -1,0 +1,158 @@
+\section{Scalar laws and matrix probes}\label{sec:scalar}
+
+\subsection{Training on scalar random variables}
+
+We use the same notation for a column of length $m$ with
+$\ip uv=u^\top v/m$ and for a real random variable with
+$\ip uv=\E uv$. All norms in these spaces are root mean square.
+Write $u\otimes v$ for the map $w\mapsto u\ip vw$.
+In the scalar experiment the space is $L^2$ of a probability law.
+Variables at different layers live on that same space. Inner products
+for the network will only compare fields of the same layer.
+
+Let $A_l$ be the initial map between layers $l-1$ and $l$.
+Write $V_l=A_l+D_l$, with $D_l$ initially zero. The initial first
+matrix columns, biases and readout are obtained from a vector
+$X_0\in\R^{d+H+1}$ by dividing the first $d$ coordinates by
+$\sqrt d$ and taking the others as they are. Thus the reference law
+of $X_0$ at a single row is standard Gaussian. We will specify the
+scalar maps $A_l$ shortly.
+
+Use the forward equations with $F=\ip a{h_H}$. At a training step,
+on each input write $r=y-F$ and
+\[
+ p_H=a\,\phi'(z_H),\qquad
+ p_l=(V_{l+1}^*p_{l+1})\,\phi'(z_l)\quad(l<H).
+\]
+Here products are coordinatewise or pointwise. With $\E_n$ denoting
+the weighted batch average, add simultaneously
+\begin{align}
+ &\eta\E_n r h_H\ \text{to }a,\qquad
+ \eta\E_n r p_l\ \text{to } b_l,\nonumber\\
+ &\eta\E_n r p_1 x_j\ \text{to column } j\text{ of }W,\qquad
+ \eta\E_n r(p_l\otimes h_{l-1})\ \text{to }D_l\quad(l\ge2).
+       \label{eq:update}
+\end{align}
+In finite width these are exactly the gradient steps in the specified
+coordinates, since $p_l$ is $m$ times the vector derivative of the score
+with respect to $z_l$.
+
+A \emph{call} applies $A_l$ to $h_{l-1}$ or $A_l^*$ to $p_l$.
+The first is forward and the second reverse. The vector to which the
+map is applied is the query. The remaining actions of $D_l,D_l^*$
+use just earlier rank-one updates. Order all calls chronologically,
+in any fixed valid order within a step. Include the final forward
+evaluation. There are
+\[
+                       K=(H-1)k(2T+1)
+\]
+calls. Denote by $\W$ the list of their layer and direction pairs.
+
+\subsection{The scalar cost}
+
+Use any subsequence of $\W\W$, the list $\W$ written twice, keeping
+the order. It has length $J\le2K$ and describes the probes. Take a
+joint probability law of
+\[
+                 X_0,\ u_1,Z_1,\ u_2,Z_2,\ \ldots,\ u_J,Z_J
+\]
+supported in a box $[-M,M]^{d+H+1+2J}$ for some finite $M\ge1$.
+All entries after $X_0$ are real. Two probes on the same matrix in the
+same direction are called parallel, including a probe with itself.
+Probes on the same matrix in different directions are opposite, written
+$i\perp_* j$. We require
+\begin{equation}\label{eq:orth}
+              \ip{u_i}{u_j}=\one_{\{i=j\}}\qquad(i,j\text{ parallel}).
+\end{equation}
+Each $u_j$ is a probe direction and $Z_j$ its raw response.
+Put
+\[
+ d_j=Z_j-\sum_{i<j,\ i\perp_* j}\ip{Z_j}{u_i}u_i,\qquad
+ A_l=\sum_{j\text{ forward on }l}d_j\otimes u_j+
+     \sum_{j\text{ reverse on }l}u_j\otimes d_j.
+\]
+The resulting reply to $u_j$ is
+\begin{equation}\label{eq:reply}
+      v_j=Z_j+\sum_{i<j,\ i\perp_* j}
+                   (\ip{u_j}{Z_i}-\ip{Z_j}{u_i})u_i .
+\end{equation}
+Indeed apply $A_l$ or $A_l^*$ to $u_j$. Later terms in the opposite
+direction vanish by the projection in $d_i$. For earlier opposite
+terms $\ip{u_j}{d_i}=\ip{u_j}{Z_i}$ by \eqref{eq:orth}.
+Thus adding a probe leaves old replies unchanged. For one forward
+and then one reverse probe on a matrix, the second reply is
+$Z_2+(\ip{u_2}{Z_1}-\ip{Z_2}{u_1})u_1$. This correction makes the
+two measurements consistent with transposition.
+
+Run \eqref{eq:update} with these maps. Impose the \emph{span condition}
+that each query belongs in $L^2$ to the span of all $u_j$ on its matrix
+in its direction. A zero query needs no probe. No adaptation constraint
+is imposed on the choice of joint law. Its cost accounts for timing.
+Write $\gamma_p$ for standard Gaussian law in $\R^p$, $\gamma=\gamma_1$,
+and
+\[
+ \mathcal P_j=(X_0,u_1,Z_1,\ldots,u_{j-1},Z_{j-1},u_j).
+\]
+For a law $\pi$ define
+\begin{equation}\label{eq:cost}
+  D(\pi)=
+  \KL(\pi_{X_0}\|\gamma_{d+H+1})+
+  \sum_{j=1}^J\E_\pi
+       \KL\!\left(\pi(Z_j\in\cdot\mid\mathcal P_j)\,\middle\|\,\gamma\right).
+\end{equation}
+Relative entropy is $\int\log(dP/dQ)\,dP$ for $P\ll Q$, and infinite
+otherwise. A probe chosen using past measurements is free. Predicting
+the next raw Gaussian response with that probe can be expensive, since
+the conditional law in \eqref{eq:cost} includes the probe itself.
+
+\begin{quote}
+$I_e$ is the infimum of $D(\pi)$ over the subsequences, boxes and laws
+above satisfying orthonormality and the span condition, whose final
+training RMS in the scalar experiment is strictly greater than $e$.
+Use $+\infty$ for an empty infimum.
+\end{quote}
+
+The doubled list gives enough extra probes to enforce exact membership
+in a span when taking averages across samples of the initialization.
+The box is a technical convenience for the variational test. There is
+no prescribed upper bound on $M$.
+
+\subsection{Why these are Gaussian probes}
+
+The following exact finite-dimensional fact underlies both probability
+bounds. It concerns the true Gaussian initialization.
+
+\begin{lemma}[Adaptive probes]\label{lem:probe}
+For each matrix choose a sequence of directions of RMS one, orthogonal
+to earlier directions on that matrix in the same orientation. Choices
+may depend on previous probes, replies, initial first-layer and bias
+and readout arrays and independent auxiliary randomness. The replies
+are generated exactly by \eqref{eq:reply} using fresh independent
+standard Gaussian columns $Z_j$. The remaining block of each matrix
+is an independent copy of the base Gaussian matrix projected away
+from both investigated spaces.
+\end{lemma}
+
+\begin{proof}
+For a forward probe let $P,Q$ be the Euclidean projections onto
+directions already tested forwards and in reverse on its matrix.
+The observed part is $AP+QA(I-P)$. With no probes the remaining
+$(I-Q)A(I-P)$ has the claimed conditional law. Given that law and the
+next $u$, the new measurement from the remaining block is
+$(I-Q)Z$ because $u^\top u=m$. The known part is
+$\sum_{i\text{ earlier reverse}}\ip{u}{v_i}u_i$. Orthogonal Gaussian
+blocks are independent, so the remaining unexplored block has the same
+description with $P$ enlarged by $u$. Reverse probes interchange the
+two sides. One may sample the discarded part $QZ$ independently too
+and retain it in the history. The entire sequence then obeys
+\eqref{eq:reply} by the orthogonality argument above. The revealed
+matrix equals the sum of the displayed rank-one changes using $d_j$.
+Induction also allows choices based on the retained raw responses and
+additional random marks sampled using the past.
+\end{proof}
+
+In particular one can execute actual training by orthogonalizing each
+new query against its parallel predecessors, probing its normalized
+residual if nonzero, and expanding it in the resulting orthonormal
+list. This exact finite simulation may normalize an extremely small
+vector. The estimates below never compare two such normalizations.

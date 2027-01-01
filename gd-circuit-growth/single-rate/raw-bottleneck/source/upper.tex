@@ -1,0 +1,138 @@
+\section{Dynamics above the bottleneck}
+
+Let $\theta$ denote all arrays above layer $L$, and
+write $F_\theta(h)$ for the output at any supplied
+state $h\in[-1,1]^p$. Set $B_l=\operatorname{diag}
+(\phi'(z_l))$ and define
+\begin{align}
+ v&=U_H^\top B_H a,\qquad
+ D_\theta(h)=\sqrt{p/M}\,U_{H-1}^\top B_{H-1}v,\nonumber\\
+ \psi_\theta(h)&=\gamma^{-1}\nabla_\theta F_\theta(h),
+       \qquad \nabla_h F_\theta(h)=
+                      \frac{\gamma}{\sqrt{Mp}}D_\theta(h).
+                                                      \label{eq:reverse}
+\end{align}
+The five blocks of $\psi_\theta$ are
+\begin{equation}\label{eq:blocks}
+ \frac1M\left(h_H,\ B_Ha,\ (B_Ha)h_{H-1}^\top,\
+                   B_{H-1}v,\ (B_{H-1}v)h^\top\right) .
+\end{equation}
+
+\begin{lemma}\label{lem:upper}
+Except on an event small to arbitrary polynomial
+accuracy, uniformly in $h,h'\in[-1,1]^p$ we have
+\begin{align}
+     |F_{\theta^0}(h)|&\le M^{-3\epsilon/4},\nonumber\\
+  \left|\ip{\psi_{\theta^0}(h)}{\psi_{\theta^0}(h')}
+                       -\Kout(h,h')\right|&\le C M^{-1/4}.
+                                                       \label{eq:ntk}
+\end{align}
+Throughout $\|\theta-\theta^0\|\le M^{-1/2+2\epsilon}$
+we have
+\[
+    \|\psi_\theta(h)-\psi_{\theta^0}(h)\|
+                  \le M^{-1/2+3\epsilon},\qquad
+    \max_i |D_{\theta,i}(h)|\le M^{3\epsilon}.
+\]
+At initialization the last bound sharpens to
+$M^{\epsilon/8}$.
+\end{lemma}
+\begin{proof}
+Initially both
+$\|U_H\|_{\op}$ and $\sqrt{p/M}\|U_{H-1}\|_{\op}$
+are bounded, $\|a\|_M$ is bounded and
+$\|a\|_\infty\le M^{\epsilon/8}$ with the required
+probability by Gaussian tails. Work on a grid of
+mesh $M^{-B}$ in maximum norm on the state cube.
+Its logarithmic size is $O_B(p\log M)$ with
+$p\le M^{\epsilon/8}$. All quantities at initialization
+below have state Lipschitz constants at most a fixed
+polynomial in $M$ on these operator-norm events. Indeed
+this holds by direct differentiation using bounded
+activation derivatives. Taking $B$ large extends the
+estimates from the grid with negligible changes, using
+half tolerances where needed.
+
+Conditional on the hidden arrays, the initial output
+at a fixed state is centered Gaussian with variance
+at most $M^{-2\epsilon}$. The coordinates of $v$
+and $D_{\theta^0}$ are Gaussian with bounded variance
+by the operator bounds. Gaussian tails over the grid
+give the first display's output estimate and
+$\|v\|_\infty,\|D_{\theta^0}\|_\infty\le M^{\epsilon/8}$.
+In~\eqref{eq:blocks} the combined norm outside the
+$U_H$ block is $O(\sqrt{p/M})$. The inner product
+for the $U_H$ block is the product of the normalized
+inner product at layer $H-1$ and the normalized inner
+product of the two masks at layer $H$ weighted by
+$a_i^2$. For a fixed pair the first concentrates around
+$Q(h,h')$ by Hoeffding. The second concentrates conditionally
+on the preceding layer by the subexponential Bernstein
+inequality using the independent Gaussian squares.
+Both errors are $O(M^{-1/4})$ with failure at most
+$C\exp(-c\sqrt M)$ per pair. The smooth covariance
+formulas and a union bound yield~\eqref{eq:ntk}.
+
+Set $\delta=M^{-1/2+2\epsilon}$. At parameter distance
+at most $\delta$, the changes in preactivations and
+activations in Euclidean norm are at most
+$C\sqrt p\,\delta$ at $H-1$ and $C\sqrt M\,\delta$
+at $H$. Thus $B_Ha$ changes by at most
+$C\sqrt M\,\delta M^{\epsilon/8}$ using the initial
+maximum of $|a_i|$. The same holds for $v$ by bounded
+matrix norms. Next use the initial maximum of $|v_i|$
+for the change of $B_{H-1}$ applied to the initial
+$v$. This gives the same order of change for
+$B_{H-1}v$ and then $D_\theta$ by~\eqref{eq:reverse}.
+The stated estimates now follow, using~\eqref{eq:blocks}.
+\end{proof}
+
+Take a Hilbert feature map $\gradf(h)$ for $\Kout$.
+It has bounded norm and
+\begin{equation}\label{eq:smooth}
+         \|\gradf(h)-\gradf(h')\|^2\le C\|h-h'\|_p
+\end{equation}
+by the bounded derivatives in~\eqref{eq:uk}.
+Use $h^t(X)$ to denote the actual bottleneck state
+$h_L$ at time $t$, and $r_t=Y-F_t$.
+
+\begin{lemma}\label{lem:path}
+For $\beta$ sufficiently small the upper updates yield
+\begin{align}
+ u_0&=0,\qquad u_{t+1}=u_t+\beta\En r_t\gradf(h^t),
+                 \qquad \|u_t\|\le C(T+1),\nonumber\\
+ F_{\theta^t}(h)&=\ip{u_t}{\gradf(h)}+e_t(h)
+                                                  \label{eq:path}
+\end{align}
+with $\sup_{t\le T,h}|e_t(h)|$ small to arbitrary
+polynomial accuracy. Also
+$\|\theta^t-\theta^0\|\le M^{-1/2+2\epsilon}$
+and $\|r_t\|_\infty\le C(T+1)$. This result holds
+for any trajectory $h^t$ of supplied states, including
+one depending on the upper parameters and the sample.
+\end{lemma}
+\begin{proof}
+Put $p_t=\gamma(\theta^t-\theta^0)$ and
+$\psi_0=\psi_{\theta^0}$. Then
+$\Delta p_t=\beta\En r_t\psi_{\theta^t}(h^t)$.
+Whenever $\|p_t\|\le C_0(T+1)$ we are within the
+radius of Lemma~\ref{lem:upper}. Integrating from
+initialization gives
+\[
+ F_{\theta^t}(h)=\ip{p_t}{\psi_0(h)}
+        +O(M^{-3\epsilon/4}+(T+1)M^{-1/2+3\epsilon})
+\]
+uniformly. The displayed error and the effect of replacing
+$\psi_{\theta^t}$ by $\psi_0$ in the update are small
+to arbitrary polynomial accuracy. The linear part
+of the approximate update is
+$I-\beta\En\psi_0(h^t)\otimes\psi_0(h^t)$, of operator
+norm at most one by bounded features and small $\beta$.
+The inhomogeneous part has bounded norm. Taking $C_0$
+sufficiently large closes the induction, with the stated
+residual bound. Thus $p_t$ is approximated by the sum
+of the actual residuals times the initial features
+and $\beta$. Test against $\psi_0(h)$ and
+apply~\eqref{eq:ntk} to get~\eqref{eq:path}. The same
+contraction argument there bounds $\|u_t\|$.
+\end{proof}

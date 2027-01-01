@@ -1,0 +1,264 @@
+\section{Accuracy of the linearized update under matrix perturbations}
+\label{sec:shift}
+
+We must control the error of the leading approximation both
+at the trained parameters and under a Gaussian perturbation
+with the first state frozen. The latter estimate will allow
+use of the Gaussian entropy argument of~\cite{deep}.
+
+Write $G=(G_l)_{2\le l\le H}$ in this section for the standard
+upper matrices $G_l=U_l^0/\lambda_l$, distinguished from the
+old signal coefficients $G_A$. Side information consists of
+the other initialization and the sample. Put into $C_0$ the
+first-step arrays $W^1,b_l^1,a^1$ and the reference vectors
+$s_v,U_v^\dagger$. For proposed standard matrices $G'$ define
+\begin{itemize}
+\item $P_l(G')$, the first raw increment to $U_l$ computed
+with $G'$ in place of $G$ at initialization,
+\item $Q_l'(G',C_0)$, the second raw increment calculated with
+$\lambda_lG_l'+P_l(G')$ and the frozen time-one arrays,
+\item $J_l(G',C_0)$, the leading raw rank term
+\begin{equation}\label{eq:J}
+ \frac M{\sqrt m}\sum_v\Big(
+       \partial q_l^\circ(v)\,h_{l-1}^\circ(v)^\top+
+                 q_l^\circ(v)\,\partial h_{l-1}^\circ(v)^\top
+                                                     \Big).
+\end{equation}
+In \eqref{eq:J} run the reference and derivative with initial
+upper parameters at $G'$, using the frozen $s_v,U_v^\dagger$.
+\end{itemize}
+The sum includes inactive directions. Let
+$u_l(G',C_0)=(P_l+Q_l'-J_l)/\lambda_l$. The actual raw matrices
+at time two are $\lambda_l(G_l+u_l(G,C_0))+J_l(G,C_0)$.
+
+\begin{proposition}\label{prop:shift}
+For some $a_*>0$ and independent standard Gaussian matrices
+$G''$, uniformly for $0<t\le1$,
+\begin{align}
+ \E\|u(G,C_0)\|_{\HS}^2+
+ t^{-2}\E\|u(G+tG'',C_0)-u(G,C_0)\|_{\HS}^2
+                                &\le mM^2 d^{-a_*},\label{eq:shift}\\
+ \E\nr{\frac{b_l^2-b_l^0}{M}-
+                    \sum_v\partial q_l^\circ(v)}^2
+                                &\le d^{-a_*}
+                              \qquad (2\le l\le H). \label{eq:bias}
+\end{align}
+\end{proposition}
+
+\subsection{The scalar estimates needed for Taylor expansion}
+
+Use dotted quantities for divided differences from $G$ to
+$G+tG''$ with $C_0$ held fixed. We use the smooth program
+reduction of the Gaussian shift proposition in~\cite{deep}.
+It applies here also to directional derivatives and second
+derivatives in the bottom input, since their formulas use only
+products, bounded smooth activations and linear actions.
+For uniformity at $t$ near zero use the divided product rule
+and
+\[
+   (\phi(Y))^{\boldsymbol\cdot}
+               =\dot Y\int_0^1\phi'(Y+vt\dot Y)\,\mathrm dv ,
+\]
+likewise for higher derivatives. Unmodified matrix calls use
+the unperturbed matrix on the divided input plus $G''/\sqrt m$
+on the perturbed query, with the external factor $\lambda_l$.
+These programs have fixed depth and polynomial coefficients
+independently of $t$. The integrals follow by limits of averages
+as in~\cite{deep}. The normalized squared Frobenius estimates
+are program expectations. In particular the squared norm in
+raw units divided by $m$ of $q h^\top/\sqrt m$ is
+$\nr q^2\nr h^2$, with the analogous bilinear formula.
+
+We may replace the reused training averages by population
+averages in these scalar estimates, to negligible accuracy.
+The finite-precision reduction of~\cite{deep} first compares
+both programs at one intermediate polynomial width large
+enough for the Gaussian recursion. There all array sizes,
+first-step and second-step operations and their state
+derivatives are polynomially bounded on a Gaussian event
+of overwhelming probability. Apply conditional variance for
+the empirical gradients at sample-independent population
+states and use the polynomial derivative bounds at that
+width, then transfer the normalized expectations to arbitrary
+widths by the recursion. The additional whole-cube vectors
+$s_v,U_v^\dagger$ are common to the two programs and use
+polynomial coefficients. Thus the same comparison applies.
+In the scalar calculation a normalized matrix product
+$q h^\top/m$ corresponds to $q\otimes h$ on independent
+copies of the scalar law, with the Hilbert--Schmidt norm.
+
+At one fixed input $x$ put $v=R(x)$ and
+\[
+                y(x)=\sigma^{-1}(h_1^1(x)-s_v).
+\]
+By Lemma~\ref{lem:rare} this has bounded second norm uniformly
+in $x$. For an upper run with bottom input $h$ define its
+outputs for $l\ge2$ to be the pairs
+\[
+                      \mathcal T_l(h)=(q_l\otimes h_{l-1},q_l)
+\]
+in these scalar units. Use either initial upper parameters
+or the first-step upper parameters in the definition of
+$Q_l'$, and also form divided differences.
+
+\begin{lemma}\label{lem:mom}
+With $h=s_v+\theta y(x)$, $0\le\theta\le\sigma$, both types
+of upper run have uniformly bounded second norms of
+$\mathcal T_l$ and its first two $\theta$ derivatives, including
+their dotted versions. At $\theta=0$ the first derivatives
+in the two runs differ by power-small errors in these norms,
+also with dots. For the first derivative at zero the same
+bounds hold in any of the directions
+\[
+     U_v^\dagger,\qquad
+     y_v=\E_X f(X)\one_{\{R(X)=v\}}y(X),\qquad
+     y_v-U_v^\dagger .
+\]
+The derivative in the last direction is power-small, also
+with dots.
+\end{lemma}
+
+\begin{proof}
+We give details about the higher moments of the reverse
+responses. The bottom derivative directions themselves need
+only a bounded second norm. The fixed-moment estimates below
+are for fields at and above the first matrix action on those
+directions.
+
+Use the old-field moment lemma of~\cite{deep}. For a population
+average of initial fields at one layer, with deterministic
+coefficients bounded by a fixed polynomial in $d$, bounded
+second norm implies bounded norm at every fixed order.
+It allows linear combinations of the field and its divided
+difference with such coefficients. It applies to $q_l^0$
+for $l\ge2$ and to $h_l^0$ at every layer. Its proof uses
+mixed differences, paired lower Gram bounds at each fixed
+degree and Boolean hypercontractivity. Fixed $\lambda_l$
+change only constants as explained for the shift estimate
+in~\cite{directions}. Also $P_l/\sqrt m$ as an operator in
+the scalar calculation and its divided difference have
+Hilbert--Schmidt norms $O(d^{-1/2+\delta})$, by the same
+mixed differences on tensor products and the first degree
+of $f$. The first changes of biases and raw readout have
+that bound in every fixed moment. The latter arrays are
+frozen under the perturbation.
+
+For each new forward call use the Gram and projection bound,
+at most twice the query second norm for a standard Gaussian
+matrix. This applies to every differentiated query, including
+the first derivative in the bottom direction. The explicit
+first increment acting on it has bounded second norm by its
+operator bound. Thus the response beyond the Gaussian part
+has bounded second norm and is a combination of old reverse
+queries with polynomial coefficients in population-average
+units. We verify the coefficient condition. In the partial
+derivative formula of Section~\ref{sec:boundary}, differentiation
+of the new bottom input or its directional derivative in any
+individual old reverse coordinate at input $z$ gives a
+factor $2^{-d}$ times a polynomial in every fixed moment.
+Indeed $G_A$, the first gradient and $U_v^\dagger$ contain
+only population averages of these old queries, with additional
+factors bounded by polynomials, including $d,\sigma^{-1}$
+and $|x^\top z|\le d$. All such bottom quantities have at
+worst polynomial moments even before the second-norm estimates.
+At each next layer the earlier new preactivation is a linear
+combination of new Gaussian variables, biases and the stated
+old averages. Each individual old query depends on the local
+old Gaussian coordinates at that one input, while response
+coefficients and inner products are held fixed. Thus the
+factor $2^{-d}$ persists through differentiation, also for
+products and the divided formulas. The explicit first
+increment gives an old reverse average with coefficients
+from deterministic inner products bounded polynomially by
+Cauchy--Schwarz. This proves the coefficient assertion inductively.
+The old-field moment lemma then bounds the higher moments of
+the response and explicit increment. The preactivation and
+its derivatives have all fixed moments bounded after each
+call. Bounded smooth derivatives and H\"older preserve the
+bounds. At the first call the directional input acts linearly,
+so products requiring more than second moments begin only
+after that call.
+
+For the reverse actions apply the same response formula in
+descending order. An incoming field or any indicated derivative
+is a sum of Gaussian parts, a population average of old forward
+fields and a bounded linear combination of the new forward
+queries at that layer, including differentiated ones.
+The top incoming field has this property by the first readout
+increment. Multiplication by masks and all product rules give
+bounded moments in each reverse query. Derivatives in a new
+local forward Gaussian variable have bounded moments since
+the new preactivations are linear with bounded coefficients
+in those variables, and derivatives of the divided formula
+are bounded by polynomials in the preactivation derivatives.
+The incoming representation also has bounded coefficients
+on the new queries. Thus the response coefficients on new
+forward queries in the next reverse call are bounded. For
+the old forward variables the same $2^{-d}$ factor as above
+holds by the old-average representation, including that for
+reverse terms in each new preactivation. So the old part
+has polynomial coefficients. Its second norm is bounded
+by subtracting the Gaussian and bounded new terms from the
+full response, and the old-field moment lemma gives its
+higher moments. The explicit first increment acting in
+reverse also gives such an old forward average with bounded
+second norm. A single input and direction may be computed at
+a time, since the formal partial derivatives in unused new
+calls vanish. This closes the induction through the queries
+at layer two. No new reverse action into layer one is taken.
+The bottom vector in $\mathcal T_2$ is on a separate copy of
+the probability space, so bounded second moments there suffice.
+
+Finally compare the two upper runs at $\theta=0$. Their
+bottom inputs and directional inputs are the same and initial
+upper changes including the divided changes are power-small
+in the stated norms. Bounded linear actions propagate these
+errors by the Gram and projection bound applied to differences
+of calls. Products preserve power savings by interpolation
+between second and higher norms, followed by H\"older.
+This applies also to the divided formulas. For the last
+direction in the statement, $\|y_v-U_v^\dagger\|_2$ is
+power-small by Lemma~\ref{lem:rare} and \eqref{eq:cancel}.
+Apply the same comparison to zero directional input. This
+proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:shift}]
+Use the first-step upper parameters in $\mathcal T_l$.
+The population second update divided by $D$ and in normalized
+units equals
+\[
+    \E_X f(X)\mathcal T_l(s_{R(X)}+\sigma y(X))+O(1/L)
+\]
+in pair norm, also for dotted quantities. Indeed the time-one
+readout has bounded second norm and the differentiated
+score under the matrix perturbation has the same $O(1/L)$
+bound by Lemma~\ref{lem:mom} and the forward moment estimates.
+Expand to first order in $\sigma$. The constant terms vanish
+by \eqref{eq:cancel}. The remainder is $O(\sigma^2)$ by the
+second derivative bound, also for dots. The linear term is
+\[
+                  \sigma\sum_v \mathcal T_l'(s_v)[y_v] .
+\]
+Here the prime denotes the bottom directional derivative.
+These Taylor identities can equivalently be applied at finite
+width before taking the scalar estimates. For each $\theta$
+the same smooth-program reduction bounds the expected squared
+norms of the second derivatives uniformly in $\theta,t$.
+Jensen over $\theta$ and $X$ then bounds the integrated
+remainders. This way of applying Taylor's theorem differentiates
+the actual network, without differentiating the covariance
+of a scalar limiting law.
+
+By Lemma~\ref{lem:mom} we may use the initial upper parameters
+and $U_v^\dagger$ in the displayed linear term with error
+$O(\sigma d^{-c})$ for some $c>0$. The matrix part is precisely
+\eqref{eq:J} in normalized units and the bias part the leading
+sum in \eqref{eq:bias}. The errors $1/L,\sigma^2$ are also
+power-small relative to $\sigma$. The first increments divided
+by $M$, including dots on the matrix increments, are power-small
+since their size is $O(d^{-1/2+\delta})$ before this division.
+Returning to raw matrices multiplies the norm by $\sqrt m$.
+The smooth-program reduction and the fixed $\lambda_l$
+therefore prove both asserted estimates.
+\end{proof}

@@ -1,0 +1,136 @@
+\section{Which features have to persist?}\label{sec:classes}
+
+We use the Gaussian calculation and the estimates for the first
+two steps in~\cite{directions,linear}. The following description
+fixes the notation, including the real linear dependencies we
+need to preserve at finite width.
+
+\paragraph{The limiting signs.}
+For one hidden layer take the sign of
+$\sum_{|A|=k-1}u_A\prod_{i\in A}w_i$ at $u\in\Rays$, where the
+$w_i$ are independent standard normals. There is also a common
+row sign depending on the initial readout and bias. It does
+not affect the Gram matrix.
+
+At two or more hidden layers use the finite Gaussian construction
+of~\cite{directions}, or the two-pattern calculation
+of~\cite{linear} if $k=1$. We recall its defining operations.
+For square-free variables $t_i$ satisfying $t_i^2=0$, use
+$t_A=\prod_{i\in A}t_i$. Apply a smooth function to such a
+polynomial by Taylor expansion at the constant term. Denote a
+coefficient by a second index $A$, and write $[\psi]_v(z)$
+for $\E_G\psi(z+\sqrt v G)$ with a standard normal $G$. Use
+independent standard Gaussian $w_i,b_l,a$. Start with
+$P_1=b_1+\sum_i w_i t_i$, $v_1=1$, $\sigma_1^2=2$.
+At each layer compute
+\[
+ H_l=[\phi]_{v_l}(P_l),\qquad D_l=[\phi']_{v_l}(P_l),
+ \qquad r_l=\E_G\phi(\sigma_l G)^2 .
+\]
+To advance to $l\ge2$, draw a fresh centered Gaussian block
+$Z_{l,A}$ with covariance the Gram $(\E H_{l-1,A}H_{l-1,B})_{A,B}$
+and set
+\[
+ P_l=b_l+\lambda_l\sum_A Z_{l,A}t_A,\quad
+ \sigma_l^2=1+\lambda_l^2 r_{l-1},\quad
+ v_l=\lambda_l^2(r_{l-1}-\E H_{l-1,\emptyset}^2).
+\]
+In reverse order initialize $G_H=a$, write $Q_l=D_lG_l$
+and, descending from $l\ge2$, generate a fresh centered Gaussian
+block $Y_{l-1,A}$ with the Gram of $(Q_{l,A})_A$ and set
+$G_{l-1}=\lambda_l\sum_A Y_{l-1,A}t_A$. All old blocks
+are independent. Their coordinates within a block are
+orthogonal by the symmetries $t_i\mapsto -t_i$.
+
+For two lists of random variables $Z,B$ of the same Gram
+let $[Z\to B]Y$ denote orthogonal projection of $Y$ onto
+$\Span Z$ in $L^2$, followed by the isometry mapping $Z_i$
+to $B_i$. Extend a Gaussian block by prescribing its joint Gram
+and drawing the new Gaussian innovations independently.
+The signs at the bottom are
+\[
+               S_1(u)=\Phi_1(u)=
+                   \sgn\sum_{|A|=k-1}u_A Q_{1,A}.
+\]
+For $l=2,\ldots,H$, extend $Z_l$ by $Z_l^*(u)$
+with joint Gram that of $(H_{l-1},\Phi_{l-1}(u))$, using the
+whole old coefficient list and all the classes $u$. Set
+\[
+ z_l^*(u)=b_l+\lambda_l\left(Z_l^*(u)+
+                      [Y_{l-1}\to Q_l]\Phi_{l-1}(u)\right),
+ \qquad \Phi_l(u)=\phi(z_l^*(u)).
+\]
+For the reverse pass set $g_H^*(u)=a$. Write
+$q_l^*(u)=\phi'(z_l^*(u))g_l^*(u)$, and for $l\ge3$ extend
+$Y_{l-1}$ by $Y_{l-1}^*(u)$ with the Gram of $(Q_l,q_l^*)$,
+setting
+\[
+ g_{l-1}^*(u)=\lambda_l\left(Y_{l-1}^*(u)+
+         [(Z_l,Z_l^*)\to(H_{l-1},\Phi_{l-1})]q_l^*(u)\right).
+\]
+Finally, starting again at layer two, define
+\[
+ C_l(v,u)=1+\E\Phi_{l-1}(v)S_{l-1}(u),\qquad
+ S_l(u)=\sgn\left(\sum_v M_v C_l(v,u) q_l^*(v)\right).
+\]
+
+\paragraph{Range of the Gram matrix.}
+Put $K_{uv}=\E S_H(u)S_H(v)$ and $\U=\operatorname{range}K$,
+using the one-layer sign above at $H=1$. We will use the
+following descriptions proved in~\cite{directions,linear}.
+\begin{enumerate}
+\item One hidden layer gives all odd functions on the rays.
+\item At two hidden layers consider $w(u)_v=M_v C_2(v,u)$.
+Each column is nonzero. The mixed columns, those having both signs,
+give equal function values on positive multiples. On the remaining
+columns the function value is a common constant times the sign
+of the nonzero entries of the column. These are all the constraints.
+\item At three or more hidden layers all $C_H(v,u)$ are strictly
+positive. Group $u$ by the positive direction of
+$(C_H(v,u))_{v:M_v\ne0}$. The range consists of the functions
+constant within each group.
+\end{enumerate}
+This determines $\ls$ without a limiting training trajectory.
+Every row vector of signs in these constructions belongs to
+$\U$ almost surely. The same is true of the finite-width
+reference signs on the rows we keep. Indeed at two or more
+layers the top finite reference uses exactly the deterministic
+$C_H$ above and replaces $q_H^*(v)$ by the raw initial readout
+times a strictly positive derivative mask computed on the
+reference features. Thus positive proportionalities and
+single-sign constraints hold exactly off ties. At a single
+layer one enforces opposite signs on opposite rays. This
+exact inclusion will be important for the failure statement.
+
+\begin{lemma}[Tail of the first updated field]\label{lem:tail}
+For each $l\ge2$, $u\in\Rays$ and $x\ge1$ the scalar variables
+above obey
+\[
+             \Pr(|z_l^*(u)|>x)\le C e^{-c x^{2/k}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $j=k-1$. In the projection
+$[Y_{l-1}\to Q_l]\Phi_{l-1}(u)$ only coefficients with
+$|A|\le j$ are used. Indeed $Q_{1,A}$ with $|A|\le j$
+involves only $Y_{1,B}$ with $B\subseteq A$.
+Thus $\Phi_1$ is independent of higher-degree entries of $Y_1$.
+Since each old reverse block has diagonal Gram, this proves the
+claim for the first projection. Inductively the relevant
+$Q_{l,A}$ involve only entries of $Y_l$ of degree at most $j$
+when $l<H$, besides variables independent of $Y_l$.
+The extended forward Gaussians have deterministic regression
+coefficients on the old forward blocks and independent new
+innovations. Consequently $\Phi_l$ is independent of all
+entries of $Y_l$ of degree above $j$, continuing the induction.
+
+Each $D_{l,A}$ is bounded by $C(1+\|Z\|_2)^{|A|}$ for a fixed
+finite vector $Z$ of standard Gaussian coordinates generating
+the construction. This follows by bounded derivatives in
+the Taylor expansion, since at most $|A|$ nonconstant factors
+can contribute. Each $Q_{l,A}$ has one additional Gaussian
+factor. The projection uses deterministic coefficients, so
+$|z_l^*(u)|\le C(1+\|Z\|_2)^k$. The Gaussian tail proves the
+claim.
+\end{proof}

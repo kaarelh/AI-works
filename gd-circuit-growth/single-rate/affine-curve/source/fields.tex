@@ -1,0 +1,201 @@
+\section{Comparison of the gradient fields}\label{sec:fields}
+
+Define the trilinear function
+\[
+                      Q_v(\Theta)=a^\top V W v .
+\]
+We will compare gradients at two endpoints using their
+actual differences. This avoids any assumption that
+intermediate states inherit the individual neuron bounds.
+
+\begin{lemma}\label{lem:fields}
+For either comparison in Section~\ref{sec:regular}, write
+$\Delta=\Theta-\widetilde\Theta$.
+There is a linear map $\mathscr H_b$ of parameter variations,
+linear also in the sample function $b$, such that
+\begin{align}
+ \mathcal G_b(\Theta)-\mathcal G_b(\widetilde\Theta)
+     &=\mathscr H_b\Delta,\qquad
+       \|\mathscr H_b\|_{\op}\le Cp\|b\|_n ,\label{eq:secant}\\
+ \|\mathscr H_h\|_{\op}&\le C,\qquad
+ \mathscr H_\zeta=\Lambda\mathscr H_Q+\mathscr R,\qquad
+       \|\mathscr R\|_{\op}\le C(1+\lambda p^3 M^{70}).
+                                                     \label{eq:mixed}
+\end{align}
+Here $\mathscr H_Q$ is the analogous difference map for
+$\nabla Q_v$, with the same product expansion. Moreover
+\begin{equation}\label{eq:scoresec}
+   \|F_\Theta-F_{\widetilde\Theta}-J_\Theta\Delta\|_n
+                                 \le C\lambda p\|\Delta\|^2 .
+\end{equation}
+If both states are within a fixed parameter distance $K$
+of $\Theta_*$ then
+\begin{equation}\label{eq:radialR}
+   \|\mathscr R\Xi\|\le C_K(1+\lambda p^3 M^2).
+\end{equation}
+The constants in~\eqref{eq:secant}--\eqref{eq:scoresec}
+use only the size bound $Cp$ and the fixed factors allowed
+in the regularity inequalities.
+\end{lemma}
+
+\begin{proof}
+Write a generic variation as $(g,H,N)$ for the three blocks.
+Use $\bar A,\bar D$ for the diagonal averages of $\phi'$
+on the coordinate segments between the two preactivations
+in the second and third layers. Use $\bar A',\bar D'$ for
+the corresponding averages of $\phi''$. Set
+\[
+       B_2=\bar A N U,\qquad B_3=H U_2+\widetilde V B_2,
+       \quad
+       C_2=\sqrt m\,\bar A'\diag(N U),\quad
+       C_3=\sqrt m\,\bar D'\diag(B_3).
+\]
+For the actual variation $\Delta$ these are the feature
+difference in layer two, the normalized preactivation
+difference in layer three and the two mask differences.
+Thus $\mathscr H_b(g,H,N)$ is the average against $b/\lambda$
+of the following three blocks:
+\begin{align}
+ &\bar D B_3,\nonumber\\
+ &(\widetilde D_3 g+C_3 a) U_2^\top
+       +(\widetilde D_3\widetilde a) B_2^\top,\nonumber\\
+ &( C_2 V^\top D_3a+\widetilde D_2 H^\top D_3 a+
+    \widetilde D_2\widetilde V^\top(\widetilde D_3 g+C_3 a))
+                                       U^\top.        \label{eq:secformula}
+\end{align}
+The same product rule without masks, with $U$ replaced by
+$v$, gives $\mathscr H_Q$. We bound these expressions
+paired with a test variation $(g',H',N')$, with both
+variations of norm at most one. For scalar functions
+$D_i,A_j,D_i'$ without tildes or bars in the following
+expansions use the initialization convention of
+Section~\ref{sec:prelim}.
+
+\paragraph{Basic bounds.}
+By~\eqref{eq:basic} and~\eqref{eq:smallshifts},
+$\|B_2\|_{4,n}\le C\lambda$ and $\|B_3\|_{4,n}\le C\lambda p$.
+The terms without $C_j$ in~\eqref{eq:secformula} are bounded
+after rescaling by $Cp\|b\|_n$. The $C_2$ term is bounded for $b=h,\zeta$ by
+$C\lambda p^2 M^{20}$ using~\eqref{eq:cap3} and
+$\sqrt m\|L_{:,j}\|\,\|a\|\le Cp^2 M^{10}$.
+In detail, for the part with $w_j$ use H\"older with
+moment orders $4,2,8,8$ on $b,w_j,(N U)_j,(N'U)_j$,
+then sum over rows. For general $b$ use orders $2,4,8,8$,
+giving $C\lambda p^{7/2}M^{40}\|b\|_n\le Cp\|b\|_n$.
+The two $C_3$ terms together pair as
+\begin{equation}\label{eq:upper}
+ \lambda^{-1}\E_n b\,\sqrt m\sum_i
+    a_i\bar D_{ii}' B_{3i} B'_{3i},\qquad
+       B'_3=H' U_2+\widetilde V\widetilde D_2 N'U .
+\end{equation}
+They cost at most $C\lambda p^3 M^{10}\|b\|_n$
+by~\eqref{eq:cap1} and the two fourth moment bounds.
+This proves the first operator estimate.
+
+The score remainder~\eqref{eq:scoresec} follows from the
+same estimates. Explicitly the two cross terms are
+the readout difference paired with the third feature
+difference and $a^\top D_3 H$ paired with the second
+feature difference. These cost $C\lambda p\|\Delta\|^2$.
+The residual terms are bounded by the two quadratic
+mask estimates above before division by $\lambda$, using
+the pointwise Taylor remainder at the first endpoint.
+
+\paragraph{Mixed averages.}
+For $b=h,\zeta$, first omit the $C_2$ term, at cost $O(1)$.
+Consider the terms without $C_3$. In every occurrence of
+$U_2$ use $\diag(A_j)Y U$ instead, and in every occurrence
+of $V$ or $\widetilde V$ use $L$ or $\widetilde L$ instead.
+These substitutions cost $O(1)$ by~\eqref{eq:initial}
+and~\eqref{eq:smallshifts}. Replace the second-layer masks
+by $\diag(A_j)$. Their errors in eighth moment are
+$O(\lambda p M^{10})$ per coordinate. For any test
+variation, for instance,
+\[
+    \|(\bar A-\diag(A_j))N U\|_{4,n}\le C\lambda^2p M^{10}
+\]
+by summing squared fourth moment norms. Thus these errors
+also cost $O(1)$. For the third masks use~\eqref{eq:mask}.
+The $O_{2,n}(\lambda p M^{40})$ errors cost at most
+$C\lambda p^2 M^{40}=O(1)$ by H\"older with $b$ in
+fourth moment and the other projection in fourth moment.
+The terms with the two initial masks now give
+$\Lambda\langle b,\zeta\rangle_2\mathscr H_Q$ up to $O(1)$
+by~\eqref{eq:pair}. In this expression restoring $W_0,V_0$
+in $\mathscr H_Q$ costs $O(1)$ by their operator norms.
+For example the term with $g',H,Y$ uses the sum of
+$|g'_i||H_{ij}|\|Y_{j,:}\|$, which is at most $Cp$ by
+Cauchy--Schwarz. The analogous sums with $a,H',N$ and
+$g',\widetilde L,N$ have the same bound by Frobenius norms.
+
+For the extra $D_i' s_i$ terms in~\eqref{eq:mask} use
+\eqref{eq:topshift}. For $b=\zeta$ their absolute
+contribution is $O(\lambda p^3 M^{10})$ by H\"older.
+For $b=h$, expand $s_i$ as its sum over the lower row index.
+The resulting multipliers are exactly $D_i'A_j A_k$ times
+two linear projections of $U$. Estimate~\eqref{eq:triple}
+thus saves an extra factor $\lambda M$ over the absolute
+bound. To see the counting, the extra row sum is bounded
+by $\sqrt m\sum_k |L_{ik}|\|Y_{k,:}\|\le C p^2 M^{10}$.
+Multiplying this by the preceding $Cp$, by
+$C\lambda^3M$ and dividing by $\lambda$ gives $O(1)$.
+This argument also applies to averages along the segment.
+
+In~\eqref{eq:upper} we only need improve the estimate
+for $b=h$. Replace $B_3$ by
+\[
+              H\diag(A_j)Y U+\widetilde L\diag(A_j)N U
+\]
+and similarly for $B'_3$. The errors are $O_{4,n}(\lambda)$
+by the preceding estimates. In~\eqref{eq:upper} they
+therefore cost at most $C\lambda p^2 M^{10}=O(1)$.
+Replace $\bar D_{ii}'$ by $D_i'$ using~\eqref{eq:topshift}.
+The error costs $C\lambda^2p^5M^{40}=O(1)$ by H\"older
+with moment orders $4,2,8,8$ for $h$, the mask error
+and the two retained projections. For row $i$ the sum
+of coefficient norms of its retained projections is
+bounded by
+\[
+       r_i=Cp\|H_{i,:}\|+\|\widetilde L_{i,:}\|\,\|N\|_{\fro}.
+\]
+It has Euclidean norm at most $Cp$ over rows. Applying
+\eqref{eq:triple} costs at most
+$C\lambda^2 M\sum_i\sqrt m |a_i|r_i r_i'=
+O(\lambda^2 p^3 M^{11})$. This proves~\eqref{eq:mixed}.
+
+\paragraph{A variation along the growing product.}
+For~\eqref{eq:radialR}, the only bounds needing improvement
+are those for $D_i' s_i$ and~\eqref{eq:upper} with
+$b=\zeta$. Use the same retained projections, with the
+$O(1)$ replacement errors just proved. By~\eqref{eq:rank}
+and the distance assumption, the vectors $a,\widetilde a$
+and matrices $L,\widetilde L$ are within $O_K(1)$ of
+$p a^\circ$ and $p a^\circ(y^\circ)^\top$, respectively.
+For $(g,H,N)=\Xi$ the vector $r_i$ is bounded entrywise by
+$Cp|a_i^\circ|+r_i^0$ with $\|r^0\|\le C_K$.
+In~\eqref{eq:upper} the resulting weight satisfies
+\[
+   \|(\sqrt m\,a_i r_i)_i\|
+       \le C p^2 M+C_K p M^{10},
+\]
+using~\eqref{eq:refrows} on the first part and
+\eqref{eq:cap1} on the remainder. Multiplying by
+$C\lambda p$ gives the required bound.
+
+For the $D_i's_i$ terms the row sizes
+$\|s_i\|_{4,n}/\lambda$ have maximum at most $Cp^2 M^{10}$
+and RMS at most $Cp^2$ by~\eqref{eq:topshift}.
+The sums over $i$ to be bounded, up to $C\lambda$, are
+these row sizes times
+\[
+ |g_i'|r_i,\quad |g_i|r_i',\quad
+ |a_i|\,\|H'_{i,:}\|\,\|N\|_{\fro},\quad
+ |a_i|\,\|H_{i,:}\|\,\|N'\|_{\fro}
+\]
+with either endpoint's $a$. In the first use the decomposition
+of $r_i$ just given. In the second use
+$\sqrt m |g_i|\le M$. In the third decompose $a$ into its
+principal part and remainder, and in the fourth use
+$\sqrt m\|H_{i,:}\|\le M$. The result is at most
+$C\lambda p^3 M+C_K\lambda p^2 M^{10}$, proving the claim.
+\end{proof}

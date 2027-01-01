@@ -1,0 +1,371 @@
+\section{The three scales in the score}
+\label{sec:scores}
+
+All constants may depend on the fixed gate, depth and
+aspect bound $d/n$. We write $A=O_q(B)$ to mean that
+the $L^q$ norm of $A$ in the indicated randomness is at
+most $C_q B$ for every fixed $q\ge1$, with Euclidean norm
+for vectors. A failure probability is negligible if
+smaller than every inverse polynomial. Conditional on
+$Z$, the random quantities linear in $D$ are vectors in
+the Gaussian Hilbert space with norm $\|\cdot\|_{\DD}$.
+Their inner products are their conditional covariances.
+
+\subsection{Low levels and the derivative mask}
+
+Write $\Pi_j,\Pi_{\le j}$ for Fourier projections on the
+input cube at and through level $j$. Split $Z$ as
+a constant Gaussian $b_0$ plus an independent Gaussian
+process from the positive-degree powers in its covariance.
+Thus the residual process has correlations bounded by
+$|t|$ in absolute value. Put
+$m(b_0)=\E[\phi'(Z(X))\mid b_0]$, independent of $X$.
+It satisfies $m(b_0)\ge c e^{-2|b_0|}$.
+
+\begin{lemma}\label{lem:moments}
+For deterministic $f$ with bounded second norm and
+$\Pi_i f=0$ for $0\le i<j$, at each fixed $j$,
+\begin{equation}\label{eq:moment}
+   \E_X f(X)V(X)=O_q(d^{-j/2}),\qquad
+   \E_X f(X)\phi'(Z(X))=O_q(d^{-j/2}).
+\end{equation}
+Also for any $f$ of bounded second norm,
+\begin{equation}\label{eq:mask}
+   \E_X f(X)\phi'(Z(X))
+                   =m(b_0)\E_X f(X)+O_q(d^{-1/2}).
+\end{equation}
+The bounds are uniform in $b_0$. For each $Z$ we have
+\begin{equation}\label{eq:lower}
+         \|\E_X f(X)V(X)\|_{\DD}^2
+          \ge c_j d^{-j}\|\Pi_{\le j}(f\phi'(Z))\|_2^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+A smooth kernel of $t=X^\top X'/d$ is diagonal in
+characters by sign-flip invariance. Its operator norm
+on levels at least $j$ is $O_j(d^{-j})$. For $j>0$
+Taylor expand through degree $2j-1$ at zero. The
+remainder has RMS at most $C_j d^{-j}$ on independent
+inputs by the moments of sign sums. For any fixed $l$
+the eigenvalue of $t^l$ on a set of size at least $j$
+is at most $C_l d^{-j}$, since $l$ independent uniform
+index draws must include all elements of the set.
+At a set of size $l$ it equals $l!d^{-l}$. This
+also proves~\eqref{eq:lower} by the strict positivity
+of all coefficients of $\kappa$.
+
+Conditional on $b_0$, the second moment kernels of the
+mask and of $V$ are smooth with uniformly bounded
+derivatives by Gaussian interpolation. This proves
+the second moment bounds in~\eqref{eq:moment}.
+The centered mask covariance vanishes at $t=0$.
+Its linear term has operator norm $O(1/d)$ and
+the remainder has RMS $O(1/d)$, which proves the
+second moment case of~\eqref{eq:mask}.
+
+For higher moments truncate the Hermite expansion of
+the mask in the normalized residual process after
+degree $J$. The covariance of the discarded part
+is at most $|t|^{J+1}$ in absolute value. Thus the
+resulting squared second norm error in each formula
+is at most $C_J d^{-(J+1)/2}$ by Cauchy--Schwarz
+and sign moments. The retained variable is a polynomial
+of degree at most $J+1$ in Gaussian variables and
+has $L^q$ norm bounded by a constant times its second
+norm by Gaussian hypercontractivity. The true variable
+has bounded moments of every fixed order by bounded
+masks and bounded conditional Gaussian variance where
+$D$ occurs. Thus so does the discarded part, and one
+may interpolate between its small second norm and
+bounded $2q$th norm for $q>2$. Choose $J$ sufficiently
+large in terms of $q,j$.
+\end{proof}
+
+Let $z_B=\prod_{i\in B}z_i$,
+$h_n=\E|z_1|\to\sqrt{2/\pi}$. The first two
+possible levels of the label are
+\begin{equation}\label{eq:levels}
+       \Pi_j Y=h_n^j\sum_{|B|=j}\whG(B)z_B
+                           \qquad(j=\ell,\ell+1).
+\end{equation}
+Indeed each majority has linear part $h_nz_i$,
+and using a higher term increases the degree by
+at least two by oddness. Lower levels vanish, so
+the level-$\ell$ mass is bounded below and is shared
+among at most $d^\ell$ coefficients. This proves
+visibility as required for~\eqref{eq:trajectory}.
+
+For $B\subseteq[r]$ define $g_B(i)=\whG(B\cup\{i\})$
+if $i\notin B$, and zero otherwise. Define
+\begin{align}
+    S_0&=\Span\{g_B: |B|=\ell-1\},\nonumber\\
+    S&=S_0+\Span\{g_B-\lambda\whG(B): |B|=\ell\},
+                \qquad S_1=S\cap S_0^\perp .             \label{eq:span}
+\end{align}
+These spaces have $\dim S_0=s$ and $\dim S=s'$
+by~\eqref{eq:grad}. Write $\Nuis$ for the orthogonal
+complement in $\R^d$ of the normalized block indicators.
+For $f(X)=Y(a'+u'^\top z+b'^\top X)$ with
+$b'\in\Nuis$, the first two possible projections are
+\begin{align}
+  \Pi_{\ell-1} f&=h_n^\ell\sum_{|B|=\ell-1}
+                            (u'^\top g_B)z_B,\nonumber\\
+  \Pi_\ell f&=h_n^\ell\sum_{|B|=\ell}
+              \left(a'\whG(B)+h_n u'^\top g_B\right)z_B .\label{eq:two}
+\end{align}
+The first line is zero when $\ell=0$. To decrease degree
+in~\eqref{eq:levels}, multiplication must cancel an
+input coordinate. The contribution from $b'$ vanishes
+by its zero sums within blocks.
+
+\subsection{Slopes, intercept and quadratic terms}
+
+Define random coefficients by
+\begin{align}
+   a+u^\top z(x)+b^\top x
+      &=d^{\ell/2}\E_X Y V(X)(1+x^\top X),\quad b\in\Nuis,
+                                                         \nonumber\\
+   l&=d^{-1/2}\proj_{S_0}u,\qquad
+   u_1=\proj_{S_0^\perp}u,\qquad
+   u_*=\proj_{S_1}(u-h_n\lambda a),                      \label{eq:active}\\
+   H_B&=d^{(\ell-2)/2}\E_X z_B V(X)\qquad(|B|=\ell-2).
+                                                         \nonumber
+\end{align}
+Here $a,b$ denote score coefficients only. Lists with
+negative index sizes are empty. By~\eqref{eq:moment}
+and~\eqref{eq:two},
+\begin{align}
+      a,l,u_1,(H_B)_B&=O_q(1),\nonumber\\
+      \proj_{S^\perp}(u-h_n\lambda a)&=O_q(d^{-1/2}),
+       \qquad b^\top v=O_q(d^{-1/2})\quad(\|v\|\le1),
+                                                       \label{eq:moms}
+\end{align}
+for deterministic $v$. In fact the last two tests
+have no Fourier contribution through degree $\ell$.
+The vector $\lambda$ is from~\eqref{eq:grad}.
+
+Use $t_j$ for the eigenvalue of $\T(t)$ at level $j$.
+For each fixed $j$ it satisfies
+\begin{equation}\label{eq:tj}
+        t_j=d^{-j}\big(\T^{(j)}(0)+O_j(1/d)\big)
+                             \asymp d^{-j}.
+\end{equation}
+For instance expand through degree $2j+2$ as in
+Lemma~\ref{lem:moments}. In the term $t^k$ the
+probability of a prescribed set of $j$ odd indices
+is at most $C_k d^{-(j+k)/2}$, since besides those
+indices there are at most $(k-j)/2$ distinct others.
+The term $k=j+1$ vanishes by parity.
+
+We will use the following identity, defining $R(x)$
+as the remainder,
+\begin{align}
+ P(x)={}& d t_0 a+d t_1
+       \left(\sqrt d\,l^\top z(x)+u_1^\top z(x)+b^\top x\right)
+               +Q(z(x))+R(x),                           \label{eq:exp}\\
+ Q(z)={}&h_n^\ell d^2t_2
+         \sum_{|B|=\ell-2} H_B
+           \sum_{\substack{i<j\\i,j\notin B}}\whG(B\cup\{i,j\})z_i z_j .
+                                                         \label{eq:Q}
+\end{align}
+In particular $Q$ depends only on $\proj_{S_0}z$.
+Each row of the symmetric matrix of the quadratic
+polynomial for a given $B$ is zero or a multiple of
+$g_{B\cup\{i\}}$, in $S_0$.
+
+\begin{lemma}\label{lem:exp}
+The remainder in~\eqref{eq:exp} is $O_q(d^{-1/2})$
+in $Z,D$ and uniform $x$. More precisely, take a fixed
+number $j$ of distinct coordinates of $x$ and apply
+the product of their flip differences to $R$. The
+result has $L^q$ norm at most
+\[
+             C_{q,j}d^{-e_j},\qquad
+             e_0=\tfrac12,\quad e_1=1,\quad
+             e_2=\tfrac32,\quad e_j=j-1\ \ (j\ge3).
+\]
+These bounds also hold for the $L^q$ norms over
+$Z,x$ of the corresponding $\DD$ norms.
+\end{lemma}
+
+\begin{proof}
+For a fixed set $J$ of input coordinates write
+$p_J=d^{\ell/2}\E_X Y\chi_J V$. We claim $p_J=O_q(1)$
+for bounded $|J|$. The character coefficient of $Y$
+at a set $A$ of any fixed size has magnitude at most
+$C_{|A|}d^{-|A|/2}$ by symmetry and Parseval. Indeed
+sets intersecting unused coordinates give zero, while
+any set using only the blocks has order $d^{|A|}$
+distinct copies under block permutations. For level
+$i\le\ell$ in $Y\chi_J$, count sets $B$ of size $i$
+with $|B\cap J|=h$. If the coefficient is nonzero then
+$i+|J|-2h\ge\ell$. The sum of squares in this class
+is at most
+\[
+               C d^{i-h} d^{-(i+|J|-2h)}
+                      =C d^{h-|J|}\le C d^{i-\ell}.
+\]
+Except when $h=0$ and $i+|J|=\ell$ there is a further
+factor $1/d$ in the last inequality. Apply~\eqref{eq:moment}
+to each projection, normalizing it to bounded second
+norm, and to the whole tail above $\ell$. This proves
+the claim, and all terms except the specified class
+are $O_q(d^{-1/2})$ after scaling.
+
+The first two Fourier levels in $x$ of~\eqref{eq:score}
+are exactly the constant and linear terms in~\eqref{eq:exp}.
+For $|J|=2$ the exceptional class is present only if
+the two coordinates are in distinct blocks $i,j$.
+Its contribution to $p_J$ by~\eqref{eq:levels} is
+\[
+    h_n^\ell(d/n)\sum_{\substack{|B|=\ell-2\\i,j\notin B}}
+                         H_B\whG(B\cup\{i,j\}).
+\]
+Summing with the factor $dt_2\chi_J(x)$ gives~\eqref{eq:Q}.
+The remaining degree-two coefficients in $R$ are
+$O_q(d^{-3/2})$ each. At any fixed level $k\ge3$
+the coefficients are $d t_k p_J=O_q(d^{1-k})$.
+Under $j$ flip differences only sets containing all
+$j$ coordinates survive, at most $C_k d^{k-j}$ of
+them for $k\ge j$. By cube hypercontractivity on the
+test input and the triangle inequality for the sum
+of squared coefficients in $L^{q/2}$ for $q\ge2$,
+the degree-two remainder thus costs
+$O_q(d^{-(1+j)/2})$ when present, and level $k\ge3$
+costs $O_q(d^{1-(k+j)/2})$.
+
+It suffices to use the last argument through a fixed
+high order $K$. To see this, replace $\T$ by its
+Taylor polynomial through $K$ at zero. The error in
+the score is $O_q(d^{1+\ell/2-(K+1)/2})$ at every
+fixed $x$, by integrating the Taylor remainder over
+$X$, using bounded pointwise moments of $V$ and the
+sign moments of the overlap. The same holds after
+finitely many flips. The polynomial has no Fourier
+levels above $K$. For its levels $k\ge3$ the same
+coefficient bounds hold by~\eqref{eq:tj}, and the
+difference from the exact low levels through two
+is bounded using the same Taylor error with a factor
+$O(d^2)$ for summing all these coefficients. Choose
+$K$ sufficiently large for the desired precision.
+This proves all the displayed rates, including the
+conditional norm assertion by Jensen at higher moments.
+\end{proof}
+
+\subsection{Quantitative nondegeneracy of the Gaussian coefficients}
+
+\begin{lemma}\label{lem:cov}
+Except on a negligible event in $Z$ there exists
+$A_Z\ge1$ with $A_Z=O_q(1)$ such that
+\begin{enumerate}
+\item The conditional covariance of
+$(a,l,u_*,(H_B)_B)$ on the indicated spaces
+$\R,S_0,S_1$ and the full list of $H_B$ has eigenvalues
+between $1/A_Z$ and $A_Z$. Also $\E_D\|b\|^2\le A_Z$.
+\item One may write $b=b_*+\xi$ with $\xi$ a centered
+Gaussian vector independent, conditionally on $Z$,
+of $a,u,b_*$ and the $H_B$. Its covariance $C_Z$
+has operator norm at most $C/d$ and trace at least
+$1/A_Z$.
+\end{enumerate}
+The decomposition can be made by projecting each original
+Gaussian linear form onto the span of $\xi$ on an
+extended Gaussian space.
+\end{lemma}
+\begin{proof}
+All upper bounds in part 1 follow with bounded moments
+by~\eqref{eq:moms}, summing $d$ coordinate second
+moments for $b$. We may increase $A_Z$ a fixed
+number of times by sums and products of quantities
+of bounded moments of all orders, setting it equal to
+one on exceptional events.
+
+Each coordinate in part 1 has the form
+$d^{j/2}\E_X f(X)V(X)$ where $f$ is deterministic
+with first possible level $j$. Use the following
+blocks, in increasing order of $j$,
+\[
+  \begin{array}{c|c|l}
+       j & \text{coefficients} & f\\ \hline
+       \ell-2 & H_B & z_B\\
+       \ell-1 & l & Y(v^\top z),\quad v\in S_0\\
+       \ell & a,\ u_* &
+               Y,\quad Y(v^\top z-h_n v^\top\lambda),
+                                                    \quad v\in S_1 .
+  \end{array}
+\]
+Use orthonormal bases in the two spaces and omit
+empty blocks. The unmasked matrix of pairings of each
+block with $z_B$ at $|B|=j$ has smallest singular
+value bounded below. This is immediate for the
+first block and follows from~\eqref{eq:two} and
+\eqref{eq:span} for the other two. In the last block
+the centered rows $g_B-\lambda\whG(B)$ have zero
+weighted sum with weights $\whG(B)$, so tests for
+$u_*$ have images orthogonal to the one for $a$.
+The factors $h_n$ are bounded above and below.
+
+By~\eqref{eq:lower}, the covariance quadratic form
+dominates up to a fixed factor the squared norm of
+the matrix with entries
+\[
+       d^{(j-i)/2}\E_X z_B f(X)\phi'(Z(X)),
+                          \qquad i=|B|,\quad i\in
+                          \{\ell-2,\ell-1,\ell\},\quad i\ge0,
+\]
+applied to the coefficient vector. Indeed for each
+level $i$ test the projection against the orthonormal
+$z_B$ there and then sum the three bounds.
+The diagonal blocks are the unmasked ones times
+$m(b_0)$ up to errors $O_q(d^{-1/2})$ by~\eqref{eq:mask}.
+The blocks with $i>j$ are $O_q(d^{-1/2})$ as well.
+For $i<j$ the test $z_B f$ has no levels below
+$j-i$, since $z_B$ has degree $i$. Thus the remaining
+blocks are $O_q(1)$ by~\eqref{eq:moment}. All tested
+products have bounded second norm by bounded labels
+and cube hypercontractivity at fixed degrees.
+The block upper triangular part with exact diagonal
+blocks has a left inverse of norm $O_q(1)$, by back
+substitution and the bounded inverse moments of $m(b_0)$.
+The product of that norm and the perturbation norm is
+below $1/2$ except with negligible probability by high
+moments. This gives the claimed lower bound.
+
+For part 2 put $T_\ell=\Pi_\ell Y$. By~\eqref{eq:mask}
+and~\eqref{eq:levels},
+\[
+    \E_X Y T_\ell\phi'(Z(X))
+             =m(b_0)\|T_\ell\|_2^2+O_q(d^{-1/2}) .
+\]
+Outside negligible probability this is at least
+$c m(b_0)$. The symmetric matrix
+$\E_X Y T_\ell\phi'(Z(X))XX^\top$ has trace at least
+$c d m(b_0)$ and operator norm $O(1)$ by the fourth
+moment of unit linear forms. Thus at least
+$c' d m(b_0)$ eigenvalues exceed $c' m(b_0)$.
+For a unit vector $v$ in their span use~\eqref{eq:lower}
+at level $\ell+1$ on $Y(v^\top X)$, testing against
+$T_\ell(v^\top X)$ which has bounded norm. Therefore
+the full covariance of $(a,u,b,(H_B)_B)$ has at least
+this many eigenvalues at least $c''m(b_0)^2/d$.
+Here the linear coefficient vector of~\eqref{eq:active}
+is expressed in orthogonal block and nuisance coordinates,
+and we used the eigenvalue variational principle.
+
+Intersect the large eigenspace with the subspace
+supported on the nuisance coordinates $b$, losing
+at most a fixed number of dimensions. The remaining
+rank is still at least $c''' d m(b_0)$ outside a
+negligible event. The joint covariance dominates
+$c'' m(b_0)^2/d$ times the orthogonal projector onto
+this intersection. Take the latter operator, including
+its scalar factor, for the independent part $C_Z$ on
+the nuisance space. Its trace is at least a constant
+times $m(b_0)^3$. A centered Gaussian with the joint
+covariance can be constructed by adding independent
+Gaussians of the two complementary covariances. Extend
+this realization to the full process $D$ by Gaussian
+regression on the original coefficient vector and
+adding the independent residual. This preserves every
+joint covariance and proves part 2.
+\end{proof}

@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What a dense tanh network learns from hidden triples},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\ch}{\chi}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\di}{\mathrm i}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\Tcal}{\mathcal T}
+\newcommand{\wh}{\widehat}
+\newcommand{\kap}{\kappa}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\nn}{\mathcal N}
+\title{What a dense tanh network learns from hidden triples}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Split independent fair bits into disjoint triples, multiply the
+bits in each triple, and apply an unknown Boolean rule to the
+products. We characterize learning by a fully connected tanh
+network given only the input and the final label. We assume the
+absolute correlations of the label with the individual products
+are equal and of order $1/\sqrt r$, where $r$ is the number of
+triples. The triples may use every input bit.
+
+Two simultaneous gradient steps on squared loss create a kernel
+of the sum of the oriented products. It is an explicit mixture
+of smooth threshold functions. We give the subsequent test error
+curve for a polynomial number of updates. With subpolynomial
+time in the effective readout units, vanishing mean squared error
+is equivalent to approximation by odd polynomials of degree
+$o(\log r)$ in this single sum. The network learns majority of the
+products and some nonmonotone rules, but fails on majority of three
+group majorities. Both hidden matrices have independent Gaussian
+fan-in initialization. All parameters train at one rate on one
+sample. The widths are polynomial, very large and very unequal.
+\end{abstract}
+
+\section{A hidden circuit with no linear correlations}
+Let $X$ have $d$ independent uniform signs. Among them are $r$
+disjoint hidden triples, with union $I$ and $r\to\infty$.
+For a set $A$ write $x_A=\prod_{i\in A}x_i$.
+The label $f(x)\in\{-1,1\}$ is an arbitrary Boolean rule of
+the triple products. Assume the bits are oriented so that
+\begin{equation}\label{eq:f}
+      \E f(X) X_g=p=\mu/\sqrt r
+                 \quad\text{for every triple }g,\qquad
+                 \mu\ge c_0>0 .
+\end{equation}
+Equivalently, the correlations can have either sign and must
+have the same absolute value. Changing a bit's sign in each
+negatively correlated triple preserves the learning problem by
+Gaussian symmetry. Set
+\[
+         U(x)=\frac1{\sqrt r}\sum_g x_g .
+\]
+Then $\mu=\E fU\le1$. The rule need not be symmetric, odd or
+balanced. Its correlations with all single bits and all pairs
+of distinct bits vanish. We ask for the actual test squared
+loss, so the size of the learned scores matters even if their
+signs already predict well.
+
+The learner sees no triples, only one sample of $n$ independent
+pairs $(X,f(X))$, reused at every step. It uses $\phi=\tanh$ and
+\[
+       F(x)=\frac1M a_{\rm out}^\top \phi(V\phi(Wx)).
+\]
+The hidden widths are $m,M$, respectively. Initialize all entries
+independently with
+\[
+        W_{ij}\sim N(0,1/d),\qquad V_{ji}\sim N(0,1/m),
+        \qquad a_{{\rm out},j}\sim N(0,1).
+\]
+Every step applies gradient descent simultaneously to all these
+entries on the empirical mean of $(f-F)^2/2$ with one constant
+learning rate $M\eta$. Our sufficient sizes are
+\begin{equation}\label{eq:sizes}
+ n\ge d^{14},\qquad m\ge n^{100000},\qquad M\ge m^{10},
+                      \qquad\eta=m^{-7/8}.
+\end{equation}
+All sizes are polynomially bounded in $d$ with arbitrary fixed
+exponents. These extremely large powers simplify an approximation
+by two successive saturated layers. The input weights change
+substantially on the first update and the upper features change
+on the second. Thereafter the readout fits the features while
+all layers continue training.
+
+\begin{theorem}[A polynomial approximation test]\label{thm:main}
+Under \eqref{eq:f} and \eqref{eq:sizes} the following are equivalent.
+\begin{enumerate}
+\item There are deterministic times $t\le 2+\eta^{-1}r^{o(1)}$
+when the test MSE of $F_t$ tends to zero in probability.
+\item There are odd real polynomials $P_r$ of degree $o(\log r)$
+with $\E |f(X)-P_r(U(X))|^2\to0$.
+\end{enumerate}
+The equivalence still holds if the best iterate through such a
+deadline is used. The coefficients of the polynomials may vary
+with the task.
+\end{theorem}
+
+The time unit $\eta^{-1}=m^{7/8}$ already counts polynomially many
+updates. The theorem allows an additional factor growing more
+slowly than every fixed positive power of $r$. We next give a
+test at each deadline, including some fixed powers.
+
+\subsection{The test error at a given time}
+We specify the constants in the kernel. Take standard normal
+$N$ and put $m_0=\E\phi'(N)>0$ and
+$q=\E\phi'''(N)=\E (N^2-1)\phi'(N)<0$. The strict sign follows
+from the decrease of $\phi'$ in $|N|$. For a standard Gaussian
+pair with correlation $t$, write $C(t)$ for the expectation of
+the product of their $\phi$ values. Write $B(t)$ for the expectation
+of $\phi'(Z_1)\phi'(Z_2)$ for a centered normal pair with variance
+$C(1)$ and covariance $C(t)$. Use coefficients $B_j$ of $t^j$
+at zero. Put
+\begin{align}
+ \lambda&=q\sqrt{B_0}\,N,\qquad
+ \beta=m_0\sqrt{2B_2},\qquad
+ \kappa=2/\pi,\quad b=\kappa/3,\quad
+ a=\frac{\kappa}{27}\E\frac{\lambda^6}{(\lambda^2+\beta^2)^3}.
+                                                          \label{eq:abc}
+\end{align}
+Both $B_0,B_2$ are positive, as shown in Section~\ref{sec:score}.
+For $Z$ standard normal define
+\begin{align}
+ H_z(u)&=\erf\left(\frac{m_0 a u}{|q| b^2
+                        \sqrt{6(1+(a/b)z^2)}}\right),&
+ \erf(v)&=\frac2{\sqrt\pi}\int_0^v e^{-s^2}\,\dd s,
+                                                       \label{eq:H}\\
+ L(u,v)&=\E_Z H_Z(u)H_Z(v),&
+ h_0(u)&=\sqrt{2/\pi}\,\E_Z H_Z(u).                     \label{eq:L}
+\end{align}
+The same $Z$ occurs at both arguments of $L$.
+Use the following deterministic flow on the $r+1$ values of $U$:
+\begin{equation}\label{eq:flow}
+      \partial_\tau h_\tau(u)=
+       \E_X L(u,U(X))\big[f(X)-h_\tau(U(X))\big].
+\end{equation}
+This is a linear system with constant forcing. Computing it only
+requires the conditional means $\E[f\mid U]$ and binomial
+probabilities, once the constants have been fixed.
+
+\begin{theorem}[The trajectory]\label{thm:flow}
+Under the same assumptions, with probability tending to one,
+in RMS over an independent test input,
+\[
+ \|F_0\|_2+\|F_1\|_2+
+ \sup_{0\le(t-2)\eta\le r^{1/100}}
+       \| F_t-h_{(t-2)\eta}(U)\|_2 \le r^{-1/40}.
+\]
+\end{theorem}
+
+In particular the deterministic risk
+$\E(f-h_\tau(U))^2$ gives an exact asymptotic test for strong
+learning at each deadline in the theorem. It is nonincreasing,
+since its derivative is minus twice the quadratic form of $L$
+on the residual. It is bounded below by $\E\var(f\mid U)$.
+The degree condition in Theorem~\ref{thm:main} adds another
+obstruction even when $f$ is entirely determined by $U$.
+
+\paragraph{Examples.}
+For odd $r$, majority of the triple products satisfies \eqref{eq:f}
+since $\E|U|\to\sqrt{2/\pi}$. Its classification error already
+tends to zero after two updates, by strict positivity of $h_0(u)$
+for $u>0$, oddness, the central limit theorem and
+Theorem~\ref{thm:flow}. Vanishing MSE takes further updates.
+More generally any fixed odd sign rule of $U$ with finitely many
+jumps and positive limiting $\E fU$ is learned in the sense of
+Theorem~\ref{thm:main}. This includes reversing the majority for
+$|U|>2$, since $\E |N|\1_{|N|>2}=e^{-2}\E |N|$. Approximate
+the rule by odd polynomials in Gaussian $L^2$ using Hermite
+completeness. Each fixed polynomial transfers to the binomial
+law by the central limit theorem and bounded moments. A diagonal
+choice gives degrees growing arbitrarily slowly.
+
+In contrast let $r=3s$, with $s$ odd, and take a majority of
+three majorities on equal groups of triples. Condition
+\eqref{eq:f} holds since each correlation is half a
+within-group majority correlation. The conditional variance
+given $U$ is bounded below on average. Indeed when the three
+group sums divided by $\sqrt s$ are near $(1,1,-2)$ or
+$(-1,-1,2)$, the two outcomes differ. At each feasible total
+within $0.05\sqrt s$ of zero, each configuration type has
+conditional probability bounded below. To see this, take the
+first two sums within $0.05\sqrt s$ of the indicated values
+in unnormalized units, meaning the centers are $\pm\sqrt s$.
+There are order $s$ choices of this pair. Each completed triple
+of sums has probability of order $s^{-3/2}$ by Stirling's formula
+and the given total has probability of order $s^{-1/2}$.
+The event of such totals has limiting probability bounded away
+from zero. Thus the test MSE stays bounded away from zero
+throughout Theorem~\ref{thm:flow}.
+
+\paragraph{Proof strategy.}
+First we identify the random linear forms created by the first
+gradient. Their coefficients have strong dependence within a
+triple. The signs of the forms give a kernel $K$ whose leading
+linear term is orthogonal to the labels. A much smaller term
+contains the desired signal. We compute it by averaging over
+sign changes within each triple that preserve its product.
+Next we compute the random response of the second layer,
+including two fluctuations as large as its mean. The common
+Gaussian in \eqref{eq:H} survives this calculation. Finally
+we pass to finite-sample training and analyze the approximation
+power of the one-dimensional kernel. The only network result
+we use from another paper is stated in Section~\ref{sec:transfer}.
+
+\input{scores}
+\input{edge}
+\input{chaos}
+\input{sign}
+\input{transfer}
+\input{degree}
+\begin{thebibliography}{9}
+\bibitem{bentkus} V. Bentkus.
+A Lyapunov-type bound in $\mathbb R^d$.
+\emph{Theory of Probability and Its Applications} 49(2),
+311--323, 2005.
+\bibitem{two} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Two kernels learned by gradient descent at one learning rate}.
+Companion paper, Theorem 1.
+\end{thebibliography}
+\end{document}

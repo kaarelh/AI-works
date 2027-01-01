@@ -1,0 +1,173 @@
+\section{Estimates at initialization}\label{sec:prelim}
+
+Let $e=c/q$, $\zeta=e^\top X$ and $h=f-q\zeta$.
+The notation $h$ in the rest of the proof refers to this
+orthogonal remainder. Write $U=\phi(B_0 X)/\sqrt m$.
+For the moment hold the input matrix at $B_0$.
+Define at $\Theta=(a,V,W)$
+\[
+    U_2=\phi(\sqrt m W U)/\sqrt m,\quad
+    U_3=\phi(\sqrt m V U_2)/\sqrt m,\quad
+    D_j=\diag\phi'(Z_j),\qquad F_\Theta=a^\top U_3,
+\]
+where $Z_j$ denotes the corresponding preactivation.
+Use superscript $0$ for initial quantities. Set
+$Y=W-W_0$, $L=V-V_0$. Denote by $J_\Theta$ the derivative
+of $F_\Theta$ into sample RMS, with adjoint $J_\Theta^*$
+in that inner product, and use
+\begin{equation}\label{eq:gradient}
+ \mathcal G_b(\Theta)=\lambda^{-1}J_\Theta^* b
+  =\lambda^{-1}\E_n b\big(
+    U_3,\ (D_3a)U_2^\top,\ (D_2 V^\top D_3 a)U^\top\big).
+\end{equation}
+We write $\|\cdot\|_{r,n}$ for the empirical $r$th moment
+norm and $\|\cdot\|_n$ for the empirical RMS, with Euclidean
+or Frobenius norms inside. The corresponding population
+norms use a new input. Parameter distances use the sum of
+squared Euclidean or Frobenius norms and the square root.
+A generic constant $C$ may change at each use. Put
+\[
+                         M=R^{1/1000}.
+\]
+Powers of $M$ are slack in high-probability estimates.
+
+Let $K_0(x,x')=x^\top x'/d$ and $K_j$ be the uncentered
+second moment kernel of $\phi$ applied to a centered Gaussian
+function with covariance $K_{j-1}$. As in~\cite{first},
+$\lambda^2$ denotes the eigenvalue of $K_1$ on each singleton
+in population RMS. Define
+\[
+        v=\E_X\zeta U/\|\E_X\zeta U\|,\qquad
+        u(x)=v^\top U(x).
+\]
+We list the basic estimates used below. With probability
+tending to one, in sample and population,
+\begin{align}
+  &\lambda=\mu_1/\sqrt d+O(d^{-3/2}),\qquad
+       u(x)=\lambda\zeta(x)+O(d^{-95})\quad\text{uniformly},\nonumber\\
+  &\|H U_j^0\|_{8}\le C\lambda\|H\|_{\fro},\quad
+                j=1,2,3,\qquad U_1^0=U,                    \label{eq:initial}\\
+  &\sup_{x,x'}|U_j^0(x)^\top U_j^0(x')-K_j(x,x')|
+                              \le d^{-100}.\label{eq:kernel}
+\end{align}
+The bounds are uniform over matrices $H$. The same
+$L^8$ estimate holds for several fixed lower moment orders
+by monotonicity. The finitely many higher moments of
+$\zeta,h$ used below are bounded in the sample with high
+probability.
+
+For clarity,~\eqref{eq:kernel} follows by conditioning on
+the preceding layer, applying Hoeffding over rows and taking
+a union over the cube. The Gaussian pair expectation is
+Lipschitz in the covariance by bounded second derivatives.
+Each $K_j$ is a series in the overlap $t=x^\top x'/d$
+with nonnegative coefficients on odd powers only, by
+Hermite expansion. The linear coefficient of $K_1$ is
+$\mu_1^2$. The eigenvalue of $t^l$ on a bit is
+$\E t^{l+1}$ by symmetry, proving the formula for $\lambda$.
+The uniform formula for $u$ follows from~\eqref{eq:kernel}.
+The $L^8$ estimate is the $L^4$ argument of~\cite{first}
+with the eighth moment. For a scalar unit projection its
+squared operator norm is the supremum of the kernel quadratic
+form on the unit ball of $L^{8/7}$. The linear term costs
+$O(1/d)$ by eighth moments of unit bit projections, and
+the rest costs $O(d^{-3/2})$ by H\"older on pairs since
+it is bounded by $C|t|^3$. Empirically these moments follow
+by entrywise concentration of eighth moments to $d^{-10}$
+and the variance bound $O(1/n)$ on the pair average
+of $t^{24}$. Apply the triangle inequality on squares
+for matrix projections.
+
+Consequently when $\|Y\|_{\fro}+\|L\|_{\fro}+\|a\|\le Cp$,
+$p\ge1$, we have uniformly
+\begin{equation}\label{eq:basic}
+ \|H U_j\|_8\le C\lambda p^{j-1}\|H\|_{\fro},\quad
+ \|J_\Theta\|_{\op}\le C\lambda p^2,\quad
+             \|U_2-U_2^0\|_8\le C\lambda\|Y\|_{\fro}.
+\end{equation}
+Indeed use the Lipschitz bound, $\|V_0\|_{\op}\le C$ and
+separate $V U_2-V_0U_2^0=L U_2+V_0(U_2-U_2^0)$.
+The derivative bound follows from~\eqref{eq:gradient}.
+It applies into population RMS as well.
+
+\subsection{Mixed mask averages}
+
+Use $A_j=\phi'(Z_{2j}^0)$, $D_i=\phi'(Z_{3i}^0)$,
+$D_i'=\phi''(Z_{3i}^0)$ for scalar functions. The next
+estimates hold uniformly over the indicated row indices,
+including $j=k$:
+\begin{align}
+ \|\E_n b D_i A_j U-\lambda\Lambda\langle b,\zeta\rangle_2v\|
+       &\le C\lambda^2 M,\qquad b=h,\zeta,             \label{eq:pair}\\
+ \|\E_n h D_i' A_j A_k U U^\top\|_{\op}
+       &\le C\lambda^3 M .                            \label{eq:triple}
+\end{align}
+Here $\langle\cdot,\cdot\rangle_2$ denotes the population
+inner product.
+
+We give the details as~\eqref{eq:triple} will control a
+potentially large curvature term. In the population one
+may discard the even part of $h$ in both estimates by parity.
+Its odd part is supported on degrees at least three. For
+the overlap powers the eigenvalue at a set is the probability
+that uniform independent index draws have that precise set
+of odd counts. Within one parity, adding two coordinates
+cannot increase the probability, by conditioning on draws
+outside them. Thus all sets of size at least three have
+eigenvalues $O(d^{-3})$ by symmetry and total probability.
+Moreover any odd series with nonnegative coefficients of
+bounded sum starting with the third power has singleton
+eigenvalue $O(d^{-2})$ by the fourth moment of the overlap.
+
+First $\E_X b U=\lambda\langle b,\zeta\rangle_2 v+
+O(\lambda^3)$ by the higher-level eigenvalues and
+\eqref{eq:kernel}. For the scalar multiplier $A_j$ or
+$A_j A_k$, subtract its Gaussian mean at fixed $x$.
+Using the ideal kernel $K_1$ for these Gaussian rows,
+the covariance of the centered multiplier is a nonnegative
+series starting at the second power of the overlap by
+evenness and Hermite expansion, also when $j=k$.
+The expected squared norm of the resulting centered vector
+average is the quadratic form at $b$ of that covariance
+times $K_1$. This costs $O(\lambda^4)$ by the preceding
+singleton bound. The same argument conditional on the
+second layer applies to $D_i$ with $b A_j$ fixed, using
+$K_2$ for its Gaussian row. Kernel replacement by
+\eqref{eq:kernel} costs a negligible error in these
+estimates and their means, by coupling Gaussian pairs
+through positive square roots. The covariance error
+$d^{-100}$ costs $O(d^{-50})$ before polynomial factors.
+
+To make the estimates uniform use Gaussian concentration.
+The Lipschitz constant of the norm of a vector average
+as a function of the independent standard Gaussian row
+or pair of rows is at most $C\lambda^2$. Indeed test the
+output against a unit vector and use the derivative in
+another unit direction. The resulting two unit projections
+are on $U$ and one of $U,U_2^0$, so~\eqref{eq:initial}
+and H\"older suffice. This proves the population version
+of~\eqref{eq:pair} after a polynomial union, and also
+\[
+                   \|\E_X h A_j A_k U\|\le C\lambda^2 M .
+\]
+
+For~\eqref{eq:triple}, condition on the first two layers.
+The squared Frobenius norm of the displayed population
+matrix has conditional expectation equal, up to negligible
+errors, to the quadratic form at $h A_j A_k$ of the
+second moment kernel of the odd mask $D_i'$ times $K_1^2$.
+This is an odd series starting at the third power. The
+singleton projection of $h A_j A_k$ has norm $O(\lambda M)$
+by the last vector estimate and the lower singleton
+eigenvalue $\lambda^2$ in~\eqref{eq:kernel}. Its other
+odd levels use the $O(d^{-3})$ bound. The squared Frobenius
+expectation is therefore $O(\lambda^6 M^2)$. The Lipschitz
+constant of the \emph{operator} norm in the last standard
+Gaussian row is $C\lambda^3$ by testing on three projections
+and using~\eqref{eq:initial} again. This proves uniformity.
+Finally sample replacement for the polynomial lists follows
+by concentration of bounded independent vector or matrix
+averages. The RMS fluctuation in Hilbert norm is at most
+the pointwise bound divided by $\sqrt n$, and the norm
+obeys bounded differences with the same scale. Since
+$|b|\le1+\sqrt d$, accuracy $d^{-30}$ suffices throughout.

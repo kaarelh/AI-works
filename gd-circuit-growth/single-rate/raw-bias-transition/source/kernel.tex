@@ -1,0 +1,198 @@
+\section{The kernel and the size of the useful slope}
+\label{sec:kernel}
+
+We recall the trajectory theorem of~\cite{kernel}.
+For a centered Gaussian pair with respective variances
+$1+C_1,1+C_2$ and covariance $1+C_3$, let
+$K(C_1,C_2,C_3)$ be the expectation of the product
+of its tanh values. Write $K_C$ for the analogous
+product of derivatives. Starting from $q_0(t)=t$ put
+\begin{align*}
+ (q_l,d_l)(t)&=(K,K_C)
+                \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),\\
+ T_2&=q_1,\qquad T_l=q_{l-1}+d_{l-1}T_{l-1}
+                    \quad(3\le l\le L),\\
+ \T&=T_L,\qquad \kappa=d_{L+1}d_H,\qquad
+ \Phi(t)=q_1(t)K_C\big(q_1(1),q_1(1),q_1(t)\big).
+\end{align*}
+These scalar functions other than $q_0$ are smooth
+on $[-1,1]$ with strictly positive power series
+coefficients at every degree. With $t(x,y)=x^\top y/d$,
+take independent centered Gaussian processes $Z,D$
+on the cube with covariances $1+q_{L-1}(t)$ and
+$\kappa(t)$. Work conditionally on $Z$ in the
+Gaussian Hilbert space of centered linear forms in
+$D$, with covariance inner product. Put
+\begin{align}
+ M(g)&=\E_X g(X)\phi'(Z(X))D(X),\qquad
+       f_x=\frac d b M\big(Y\T(t(x,\cdot))\big),\nonumber\\
+ \Lambda(x,y)&=\E_Z\Big[1-\frac2\pi\angle(f_x,f_y)\Big],
+              \qquad \Gamma(x,y)=\Phi(\Lambda(x,y)).
+                                                      \label{eq:kernel}
+\end{align}
+The angle expression is the conditional covariance of
+the signs of the two forms, by Gaussian rotation
+invariance. Equivalently it is $(2/\pi)$ times the
+arcsine of the inner product of the corresponding
+unit vectors $\bar f_x,\bar f_y$ before averaging.
+It permits any positive rescaling of each vector.
+The vectors are nonzero as $\kappa$ has positive
+eigenvalues on every Walsh level and the mask is
+positive.
+
+If some bounded-degree Fourier coefficient has at
+least inverse-polynomial magnitude, the trajectory
+of~\cite{kernel} gives $F_0=o(1)$ and
+\begin{equation}\label{eq:path}
+       Y-F_t=(I-\beta\Gamma)^{t-1}(Y-c_*)+o(1)
+                                  \qquad(1\le t\le T)
+\end{equation}
+in test RMS in probability, uniformly at the chosen
+deadline with sufficiently large $P$. Here $c_*$
+is a bounded constant and the kernel acts on uniform
+inputs using probability weights with
+$\beta\|\Gamma\|_{\op}\le1/2$.
+
+Two useful consequences are as follows.
+\begin{enumerate}
+\item Learning requires $\E W Y\to0$ for every sequence
+of bounded-second-norm tests $W$ with
+$\ip{W}{\Gamma W}=O(1/T)$. Indeed the projection
+of $W$ onto eigenvalues above $C/T$ has norm
+$O(1/\sqrt C)$, while the projection of $Y$ onto the
+remaining eigenvalues must tend to zero for fixed
+$C$. On these eigenvalues the residual multipliers
+are at least $e^{-2\beta C}$ through $T$ and $c_*$
+has vanishing projection by its bounded kernel norm,
+using the constant term of $\Phi$.
+\item Success follows by approximating $Y$ to every
+fixed positive tolerance in RMS by functions of
+squared norm $o(T)$ in the reproducing kernel Hilbert
+space $\Hh_\Gamma$. Apply the spectral estimate
+$\lambda(1-\beta\lambda)^{2(T-1)}\le C/T$ to such
+a function and contract the remaining error.
+\end{enumerate}
+
+\subsection{The regular linear form}
+
+Let $v=\E Y X$ and $h=\|v\|$. Under~\eqref{eq:rule},
+\begin{equation}\label{eq:linear}
+       v=\sqrt{2/\pi}\,v_*+o(1)\quad\text{in Euclidean norm}.
+\end{equation}
+Indeed changing a vanishing fraction of labels changes
+the vector by $o(1)$ by Bessel's inequality. Approximate
+the sign by a smooth bounded function $g$ with bounded
+derivatives through order two, differing only in a
+fixed small neighborhood of zero. The neighborhood
+has arbitrarily small limiting probability by the
+central limit theorem for $v_*^\top X$. For that $g$,
+conditioning on the other bits and using Taylor's
+theorem gives
+\[
+        \E X_i g(v_*^\top X)
+                 =v_{*,i}\E g'(v_*^\top X)+O_g(v_{*,i}^2).
+\]
+The vector of errors tends to zero in norm by
+regularity. The scalar expectation tends to
+$\E G g(G)$ for standard Gaussian $G$ by integration
+by parts. Shrink the neighborhood and use Bessel
+again to prove~\eqref{eq:linear}. Thus with
+$e=v/h$, $z(x)=e^\top x$, we have
+\begin{equation}\label{eq:ridge}
+          h\to\sqrt{2/\pi},\qquad z(X)\Rightarrow G,
+          \qquad \|Y-\sgn z(X)\|_2\to0.
+\end{equation}
+In particular the trajectory hypothesis holds under
+\eqref{eq:rule}, and it holds by the mean in
+Theorem~\ref{thm:general}.
+
+\subsection{Mask estimates and the score expansion}
+
+Use $O_q(B)$ to mean every fixed $L^q$ norm is
+bounded by $C_q B$. A probability is negligible
+if smaller than every inverse polynomial.
+For $\chi_A(X)=\prod_{i\in A}X_i$ use
+$\wh g(A)=\E g\chi_A$. We use the following facts
+from Sections~3 and 5 of~\cite{diffuse}.
+\begin{enumerate}
+\item The eigenvalue $t_j$ of $\T(t)$ at fixed
+Walsh level $j$ is
+$d^{-j}(\T^{(j)}(0)+O_j(1/d))\asymp d^{-j}$.
+The eigenvalues of $\kappa$ above level zero
+are $O(1/d)$.
+\item With $\|g\|_{\wwt}^2=\sum_S d^{-|S|}\wh g(S)^2$,
+one has $\|M(g)\|=O_q(\|g\|_{\wwt}+d^{-B}\|g\|_2)$
+for every fixed $B$. These bounds are uniform given
+the scalar mode of the constant term of the covariance
+of $Z$. At any fixed moment and precision, $M(g)$
+may also be replaced by a polynomial of fixed degree
+in the remaining Gaussian modes, with error smaller
+than the required inverse power times $\|g\|_2$.
+\item For a bounded number of functions with polynomial
+second norms and weighted Gram eigenvalues in a fixed
+compact subinterval of $(0,\infty)$, the Gram matrix
+of their images under $M$ has eigenvalues in
+$[1/A_Z,A_Z]$ for $A_Z\ge1$, $A_Z=O_q(1)$, outside
+negligible events.
+\item For every fixed $j$ and $\|Y\|_2\le1$,
+$\sum_{|J|=j}\|M(Y\chi_J)\|_{L^q(Z;\DD)}^2\le C_{q,j}$.
+This follows from the weighted estimate by grouping
+sets $J$ by their overlap with each original character.
+\end{enumerate}
+The exact score coefficient at $J$ is
+$(d/b)t_{|J|}M(Y\chi_J)$. Thus the remainder $R$
+on levels at least two satisfies, with the multilinear
+extension in $x$ and the sum of squared norms over
+derivative sets of size $k$,
+\begin{equation}\label{eq:rem}
+        \|\nabla^k R(x)\|_{\HS}
+                      =O_q(d^{1-\max(k,2)}/b),\qquad k\ge0
+\end{equation}
+over $Z,x$. Indeed a fixed level $j$ costs
+$O_q(d^{1-j}/b)$ in coefficient norm and each
+coefficient is used in $\binom jk$ derivatives.
+Use Parseval and cube hypercontractivity for the
+same power in higher moments at fixed $j$. Taylor
+truncate $\T$ at any large fixed order $J$,
+at cost $O_q((d/b)d^{-(J+1)/2})$ pointwise by sign
+moments of the overlap and bounded pointwise moments
+of the mask and $D$. Fixed derivatives are averages
+over flips, allowing arbitrarily small error even
+after summing over positions and correcting the
+constant and linear levels. The Taylor polynomials
+satisfy the same fixed-degree eigenvalue upper bounds.
+
+Write
+\[
+     V=M(1),\qquad Cx=M(x^\top X),\qquad
+         U=\sqrt d\,M(z),\qquad A=M(Y)/b .
+\]
+For $h=0$ take any unit vector $e$ in $z=e^\top X$.
+The weighted estimates give
+\begin{align}
+  A &= (\mu V+hU/\sqrt d)/b+O_q(1/(db)),\nonumber\\
+  f_x&= dt_0 A +dt_1\left(\frac{h}b V z(x)
+                   +\frac\mu b Cx + E x\right)+R(x),
+                 \qquad \|E\|_{\HS}=O_q(1/(\sqrt d\,b)).
+                                                       \label{eq:exp}
+\end{align}
+For the last bound, define
+$E_i=b^{-1} M((Y-\mu) X_i-v_i)$ for each column.
+For the linear part of $Y-\mu$ the centered product
+has pure degree two and bounded norm per column.
+For original levels at least two, the sum of squared
+weighted norms of their products with $X_i$ over $i$
+is $O(1/d)$. Indeed for a character of size $j\ge2$
+the factor is $j d^{1-j}+(d-j)d^{-j-1}$.
+This proves the bound by the second mask estimate,
+including higher moments. We also have
+$\|C\|_{\HS}=O_q(1)$ and $\|Cx\|=O_q(1)$ for random
+$x$. In the conditional Gaussian Hilbert space let
+$P_0$ project off the constant Walsh mode $\wh D(\varnothing)$.
+Then deterministically
+\begin{equation}\label{eq:C}
+             \|P_0 C\|_{\op}\le C'/\sqrt d,\qquad
+             \|P_0 V\|\le C'/\sqrt d.
+\end{equation}
+This follows by the eigenvalue bound on positive
+levels of $\kappa$, since the mask is bounded by one.

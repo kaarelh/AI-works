@@ -1,0 +1,221 @@
+\begin{abstract}
+We identify the Boolean targets with diffuse bit correlations
+learned fastest by a dense network with three hidden tanh
+layers. They are precisely the functions approaching a
+regular halfspace in probability on the uniform cube.
+The conclusion concerns test mean squared error on the
+values $-1,+1$. All weights start at independent Gaussian
+fan-in scales and update simultaneously at rate one.
+The width and sample size may be arbitrarily large above
+polynomial thresholds. With a small multiplier on the
+output the network goes through three stages. Two hidden
+matrices and the readout first amplify a weak signal
+together. The upper layer then learns neurons approaching
+signed copies of the target. Finally the network fits the
+output amplitude. We compute the delay and prediction
+curve, and show that freezing any one of these three
+arrays precludes any nonvanishing progress on this time
+scale.
+\end{abstract}
+
+\section{A threshold learned by ordinary squared loss}
+
+A linear predictor can get the signs of a majority vote
+right yet remain a constant distance from its values.
+Can a fully connected network learn the shape of the
+threshold in polynomial time, even at arbitrarily high
+width? Can it use more than one hidden layer to do so?
+We study a regime in which the answer to both questions
+is positive. The proof gives a necessary and sufficient
+condition for learning as fast as possible among targets
+whose individual bit correlations vanish.
+
+\subsection{Model and result}
+
+Let $X$ be uniform on $\{-1,1\}^d$,
+$f=f_d:\{-1,1\}^d\to\{-1,1\}$ an arbitrary Boolean
+function, and
+\[
+               c=\E f(X)X,\qquad q=\|c\|\le1 .
+\]
+The network has three hidden layers of equal width $m$.
+Write $\phi=\tanh$. For a standard normal $Z$ put
+\[
+ v_0=1,\qquad v_j=\E\phi(\sqrt{v_{j-1}}Z)^2,\qquad
+ \mu_j=1-v_j,\qquad \Lambda=\mu_2\mu_3,\qquad
+            R=\frac{d^{1/4}}{\sqrt{\mu_1}}.
+\]
+Take any deterministic sequence $L=L_d$ with
+$L\to\infty$ and $L/R\to0$, for example $L=\log(d+1)$.
+Use the predictor
+\begin{equation}\label{eq:model}
+ F(x)=\frac1{R L\sqrt m}
+          a^\top\phi\big(V\phi(W\phi(Bx))\big).
+\end{equation}
+Every entry is an independent centered Gaussian at
+initialization, with variance $1/d$ in $B$ and $1/m$
+in $W,V,a$. The multiplier outside the dot product is
+fixed. Take one sample of $n$ independent pairs
+$(X,f(X))$. Every update is a simultaneous gradient
+descent step of size one in the displayed entries of
+all four arrays, on the sample average of $(F-f)^2/2$.
+The sample and learning rate stay the same throughout.
+
+Let $F_t$ be the score after $t$ steps. Test RMS
+$\|\cdot\|_2$ uses an independent input conditional on
+the run. All limits are as $d\to\infty$, with arbitrary
+$m,n\ge d^{400}$ independently. The power is a conservative
+sufficient threshold. Write
+\[
+ q_*=\sqrt{2/\pi},\qquad
+  b_*=\frac{z_\infty}{\Lambda},\qquad
+          \Tstar=\frac{b_* R^3 L}{q_*}.
+\]
+The constant $z_\infty$ is an escape time defined in
+Section~\ref{sec:tools}. Numerically $z_\infty\approx1.168$,
+$b_*\approx1.836$ and $\Tstar\approx 4.88\,d^{3/4}L$.
+For $q>0$ define
+\begin{equation}\label{eq:amplitude}
+    t_c=\frac{b_*R^3 L}{q},\qquad
+   A_t=1-\exp\left(-\frac{(t-t_c)_+}{R^2L^2}\right),
+       \qquad (u)_+=\max(u,0).
+\end{equation}
+For $q=0$ put $t_c=\infty$ and $A_t=0$.
+
+\begin{theorem}\label{thm:main}
+\leavevmode
+\begin{enumerate}
+\item Suppose $\|c\|_\infty\to0$. For every deterministic
+horizon $T_d\le(1+o(1))\Tstar$,
+\begin{equation}\label{eq:curve}
+       \max_{0\le t\le T_d}\|F_t-A_t f\|_2
+                      \longrightarrow0\quad\text{in probability}.
+\end{equation}
+\item If in addition $q\to q_*$, then~\eqref{eq:curve}
+holds through every fixed multiple of $\Tstar$.
+It also holds through every fixed multiple of $\Tstar$
+when $f$ agrees with a signed majority on a fixed odd number
+of bits except on probability $o(1)$.
+\item For any Boolean targets, any fixed $C,\delta>0$,
+the scores have vanishing test RMS uniformly through
+$t\le C\Tstar$ subject to $qt\le(b_*-\delta)R^3L$.
+If any one of $W,V,a$ is fixed at initialization, the
+scores have vanishing test RMS through every fixed
+$C\Tstar$, without a condition on $qt$. The same conclusion
+holds for training the first-order Taylor expansion at
+initialization instead of the network.
+\end{enumerate}
+\end{theorem}
+
+A \emph{regular halfspace} is $\sign(e^\top X)$ with
+$\|e\|=1$, $\|e\|_\infty\to0$ and any convention at zero.
+A signed majority takes the sign of the sum of its
+participating bits after arbitrary fixed sign flips.
+The learner is given neither the participating bits nor
+their signs.
+
+\begin{corollary}\label{cor:fast}
+Within the class $\|c\|_\infty\to0$, no target makes
+nonvanishing progress in test MSE by $(1-\delta)\Tstar$
+steps for any fixed $\delta>0$. The following are equivalent:
+\begin{enumerate}
+ \item Some deterministic budgets $(1+o(1))\Tstar$
+give vanishing test MSE in probability.
+ \item $q^2\to2/\pi$.
+ \item The labels agree with a regular halfspace outside
+a set of probability $o(1)$.
+\end{enumerate}
+At a specified budget in the first part of
+Theorem~\ref{thm:main}, vanishing test MSE is equivalent
+to $(T_d-t_c)/(R^2L^2)\to+\infty$. This also applies
+to the smallest MSE over the iterates up to that budget.
+\end{corollary}
+\begin{proof}
+Whenever $q$ stays bounded below, $e=c/q$ is regular.
+The central limit theorem gives
+\[
+  q=\E f e^\top X
+   =\E|e^\top X|-2\E |e^\top X|\ind_{\{f e^\top X<0\}}
+   \le q_*+o(1).
+\]
+Equality in the limit forces agreement with the threshold
+by discarding $|e^\top X|\le\epsilon$ and then sending
+$\epsilon$ to zero. Conversely test against the normal to
+any approximating regular halfspace and use Cauchy--Schwarz
+on the disagreements. The rest follows by monotonicity
+in~\eqref{eq:amplitude} since $R^2 L^2=o(\Tstar)$.
+For existence take for instance $t_c+\sqrt{R^2 L^2\Tstar}$
+up to one step.
+\end{proof}
+
+For a growing odd number of signed votes the maximum
+correlation tends to zero by the central binomial coefficient.
+A vanishing fraction of changes in the labels changes the
+whole vector $c$ by $o(1)$ by orthogonality.
+For a fixed odd number $\ell$ the limiting $q$ is
+$\sqrt\ell\,2^{1-\ell}\binom{\ell-1}{(\ell-1)/2}$,
+which decreases to $q_*$ by the ratio of consecutive
+terms and Stirling's formula. In particular a single bit
+is faster than any diffuse target. A constant input
+can be included among the $d$ bits by multiplying an
+augmented input and its label by the same independent sign.
+This preserves each sample loss and gradient by oddness
+of~\eqref{eq:model}. The theorems concern the specified
+time scales and the scores. They give no lower bound on
+classification accuracy from signs of vanishing scores.
+
+\subsection{Three stages of learning}
+
+The first input matrix barely moves at the widths considered
+here. A projection of its features contains the label's
+bit correlations, with a factor of order $1/\sqrt d$.
+A linear matrix product describes how $W,V,a$ amplify this
+signal. The time when their sizes reach a small constant
+times $R$ determines $t_c$. The product approximation
+ceases to be accurate at larger sizes because the top
+hidden preactivations can now change by order one. We
+derive a new limiting equation there and show that the
+top neurons learn signed copies of the target. Finally
+the output has to reach the scale of the labels. A
+comparison of loss and readout norm controls this last
+stage, including small arbitrary errors in the target.
+
+The same fastest-class criterion arises with one hidden
+layer at minimum readout norm~\cite{chow} and with two hidden
+layers at another scale~\cite{two}. The three-layer
+mechanism gives a delay proportional to $d^{3/4}L$ and
+requires both square matrices to train. Our early estimates
+build on the product comparison for three layers
+in~\cite{early,curve}. In those papers the output multiplier
+is larger and the first transition fits an affine projection.
+Here a new comparison is needed even before saturation,
+because the product has to grow further and the useful
+correlation can be strictly less than one.
+
+\input{tools}
+\input{coupling}
+\input{amplification}
+\input{particles}
+\input{finite}
+\input{alignment}
+\input{fit}
+
+\begin{thebibliography}{9}
+\bibitem{chow}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{When can gradient descent learn a Boolean function at
+minimum readout norm?}
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/all-layer/chow-limit}{Manuscript and source}.
+\bibitem{two}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Which Boolean rules does a deep tanh network learn first?}
+Companion manuscript.
+\bibitem{early}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A sharp learning time for a fully connected network
+with three tanh layers}. Companion manuscript.
+\bibitem{curve}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first learning curve of a network with three
+tanh layers}. Companion manuscript.
+\end{thebibliography}

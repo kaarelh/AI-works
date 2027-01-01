@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The first Fourier level seen by a deep neural network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\title{The first Fourier level seen by a deep neural network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize the Boolean rules on a bounded number of
+unknown bits that a fully connected tanh network learns in
+one regime of substantial feature change. Train on squared
+loss with a single learning rate on every parameter and
+every update. We allow any fixed
+number of hidden layers at least two, with independent
+Gaussian initialization and unequal polynomial widths.
+
+The first nonzero Fourier level of the rule determines
+a list of linear scores. Group inputs by the direction
+of this list, keeping track of the sign. On inputs where
+all scores vanish, a different test involving one more
+Fourier level is needed. The network learns the average
+label within each group. We prove this for the actual
+output through polynomially many updates on a single sample.
+Every parity on a bounded number of bits is learned with
+labels $-1,+1$. The same parities on at least two bits have
+limiting test mean squared error $1/4$ when encoded as
+$0,1$. The first update creates new features. On the next update,
+every hidden matrix above the first has a positive effect
+on the output-label correlation for signed parity.
+\end{abstract}
+
+\section{A test using the truth table}
+
+Let $X$ consist of $d$ independent uniform signs. The target
+$Y=f(X)$ takes values $-1,+1$ and depends on at most $k$
+coordinates for fixed $k$. Such a rule is called a junta.
+Only in the analysis take the relevant coordinates to be
+among the first $k$, denoted $x$, and write $X=(x,\omega)$.
+Let $\chi_A(X)=\prod_{i\in A}X_i$ and
+$\hF(A)=\E[Y\chi_A(X)]$.
+The first nonzero Fourier level is the integer
+\[
+      \ell=\min\{|A|:\hF(A)\ne0\}.
+\]
+For $j\ge0$ and $A\subseteq[k]$ of size $j$ put
+\begin{equation}\label{eq:v}
+       v_j(x)_A=\hF(A)+\sum_{i=1}^k x_i\hF(A\sprod\{i\}),
+       \qquad v_{-1}(x)=0 .
+\end{equation}
+Here $\sprod$ is symmetric difference. To group the inputs,
+use these two tests.
+\begin{enumerate}
+\item If $v_{\ell-1}(x)\ne0$, use the unit vector
+$v_{\ell-1}(x)/\|v_{\ell-1}(x)\|$. Positive multiples
+give the same group and negative multiples give different
+groups.
+\item On the remaining inputs use the entire vector
+$v_{\ell}(x)$, with no normalization. These groups are
+kept separate from those in the first test.
+\end{enumerate}
+Write $\C$ for the resulting partition and
+$p=\E[Y\mid\C]$. Adding irrelevant bits to the list of
+$k$ just pads the vectors used here by zeros.
+The first test uses only the degree-$\ell$ part of $f$.
+When $\ell=1$ this is the sign of the best linear
+predictor, except at ties. When $\ell=0$ only the second
+test is used, with just one score, the best affine predictor.
+
+\subsection{A single-rate learner}
+
+Take $H\ge2$ dense hidden layers with $\phi=\tanh$.
+The first layer has width $m$ and the last has width $M$.
+When $H>2$, each intervening layer has width $N$. Use
+$m_l$ for the corresponding widths. The network is
+\begin{align}
+ z_1&=WX+b_1,\qquad h_l=\phi(z_l)\quad(1\le l\le H),\nonumber\\
+ z_l&=U_l h_{l-1}/\sqrt{m_{l-1}}+b_l
+                       \quad(2\le l\le H),\qquad
+ F=\frac{\gamma}{M}a^\top h_H .                    \label{eq:mlp}
+\end{align}
+All coordinates start as independent centered Gaussians.
+The variance is $1/d$ in $W$ and one in all the other
+arrays. Use the same $n$ IID labeled examples at every
+step. Take simultaneous gradient steps on the sample
+average of $(F-Y)^2/2$ with the single step size
+\begin{equation}\label{eq:rate}
+                  \eta=\beta M/\gamma^2.
+\end{equation}
+Both $\gamma$ and $\beta$ are fixed constants. The
+normalizations $U_l/\sqrt{m_{l-1}}$ are part of the forward
+map. The trainable arrays are $W,b_l,U_l,a$.
+
+\begin{theorem}\label{thm:main}
+For every fixed $k,H$ one may choose a sufficiently large
+constant $\gamma$ and a sufficiently small constant
+$\beta>0$ so the following holds. There are constants
+$P,\tau,c_*>0$ for which we can take
+\[
+ m,n\ge d^P,\qquad M\ge(dmn)^P,\qquad N=M^P,\qquad T=\lfloor d^\tau\rfloor.
+\]
+With probability $1-O(d^{-c_*})$, the network after $t$
+gradient steps satisfies
+\begin{align}
+ \|F_t-p\|_{\LL(X)}&\le O(d^{-c_*})
+                        &&(T/2\le t\le T),\label{eq:upper}\\
+ \|F_t-Y\|_{\LL(X)}^2&\ge\|p-Y\|_{\LL(X)}^2-O(d^{-c_*})
+                        &&(0\le t\le T).\label{eq:lower}
+\end{align}
+Here the norm uses a fresh independent input. In particular
+vanishing test MSE is equivalent to constancy of the label
+on the groups. The same statements hold for every nonzero
+rule with labels $0,1$.
+\end{theorem}
+
+Constants may be chosen for the entire finite list of
+truth tables and all placements of the relevant coordinates.
+The result permits polynomial resources. The final hidden
+layer is much wider than the first layer and the number of
+examples. Any intermediate layers are wider still. The powers
+can be very large even at small $k$. In particular this
+gives no efficient bound as a function of $k$.
+The width ratio and the upper bound on sample size implicit
+in $M\ge(dmn)^P$ are used in the proof. There is no assertion
+here that the conclusion is unchanged at equal widths,
+at output gain one or after arbitrary polynomial deadlines.
+
+\paragraph{Examples.}
+For a parity of $\ell\ge1$ bits, the first test lists all
+$\ell$ individual signs, in the coordinates indexed by
+deleting one bit from the parity. Their direction recovers
+all those signs. This extends to any rule whose first
+Fourier level in the test recovers all relevant signs.
+For instance, take a majority of three disjoint parities of
+the same positive size $\ell$. Its lowest level consists of
+these three parities with coefficient $1/2$. For $\ell\ge2$
+deleting one bit identifies which block and which missing
+bit, and the first test again recovers all signs.
+At $\ell=1$ the single score is the sum of the three bits
+divided by two, and also determines the label.
+In contrast, after encoding a parity on at least two
+bits by $0,1$, the best affine predictor is constant.
+The limiting prediction is $1/2$.
+
+The tie test matters even with three bits. Take
+\[
+      f=\tfrac12(x_1+x_2)+\tfrac12(x_1-x_2)x_3 .
+\]
+When $x_1=x_2$ the first test gives the answer.
+Otherwise the second vector is
+$((1+x_3)/2,(1-x_3)/2,(x_1-x_2)/2)$, which again
+determines the label. Replacing $x_3$ in the formula
+for $f$ by $x_3 x_4$ leaves the first test intact and
+makes the second vector constant on the tie. The resulting
+limiting MSE is $1/2$.
+
+\begin{proposition}\label{prop:linear}
+When $\ell\ge2$, with the same initial parameters,
+sample, step size and horizon, training the first-order
+Taylor model of~\eqref{eq:mlp} at initialization has
+test MSE at least $1-O(d^{-c_*})$ at every step with
+the same probability guarantee. One may decrease $\tau$
+and $c_*$ and increase $P$.
+\end{proposition}
+
+\begin{proposition}\label{prop:effect}
+Take a parity of $k\ge2$ bits, with labels $-1,+1$.
+Let $F_2^{(-l)}$ be the result of holding just the matrix
+$U_l$ fixed on the second update. There is a constant
+$c>0$, uniform over the widths, such that with probability
+tending to one
+\[
+         \E_X Y(F_2-F_2^{(-l)})\ge c\beta
+                 \qquad (2\le l\le H).
+\]
+Also every hidden layer changes by at least a fixed
+positive constant in joint RMS over inputs and neurons
+on the first step.
+\end{proposition}
+
+The second proposition concerns a particular update.
+The other layers may compensate for a missing update if
+training continues.
+
+\subsection{Proof strategy}
+
+The key scale in the first hidden update is
+$\sqrt{M/m}$. A weak label correlation can be multiplied
+by a very large factor in a single step. Each lower neuron
+then acts approximately as the sign of its gradient score.
+With high probability most first-layer neurons are so
+saturated on the entire sample that their later updates
+are negligible. The upper layers keep training.
+
+To understand those gradient scores we compute the covariance
+of a Gaussian process obtained by backpropagation through
+all subsequent layers. A Fourier coefficient of degree $j$ of its
+masked response has typical size $d^{-j/2}$. On multiplying
+by the label and taking the input gradient, the first
+possible contribution uses degree $\ell-1$. Its sign depends
+only on the direction in the first test. If that
+contribution vanishes on an input, degree $\ell$ supplies
+the next score, together with a contribution from the
+many irrelevant bits. The latter makes the average sign
+sensitive even to the magnitude of the score.
+
+The final preactivations have a useful linear approximation
+in the upper parameters at any supplied first-layer state.
+We prove this uniformly during training. At the actual
+learned states these preactivations can change by a
+constant amount and the final tanh remains nonlinear.
+We analyze the upper parameters with their actual updates. A large fixed output gain controls how far they
+move. Conditional on a group, the predictions concentrate
+over the irrelevant bits. A positive definite matrix on
+the groups then gives contraction of the remaining error
+in their means.
+\input{spectrum}
+\input{geometry}
+\input{first}
+\input{population}
+\input{upper}
+\input{tangent}
+\end{document}

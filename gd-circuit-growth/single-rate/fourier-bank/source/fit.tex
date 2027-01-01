@@ -1,0 +1,85 @@
+\section{Fitting the signs and learning by a deadline}
+
+For any positive semidefinite kernel $K$ on the cube set
+\[
+               r_T(K)=\ip{f}{(I+TK)^{-1}f}.
+\]
+This decreases in positive semidefinite order by the inverse
+order for positive definite matrices. For each fixed $a>0$,
+$r_T(aK)$ lies between $\min(1,1/a)$ and $\max(1,1/a)$
+times $r_T(K)$, by applying the scalar comparison in the
+eigenbasis of $K$. For two positive semidefinite kernels the
+difference of these quantities is bounded by
+$T\|K-K'\|_{\op}$ by the resolvent identity.
+
+By the spectral theorem $r_T(\Gamma)\to0$ if and only if
+\eqref{eq:old} holds. On eigenvalues at most $C/T$ the scalar
+filter is at least $1/(1+C)$, and above that threshold it is
+at most $1/(1+C)$. Apply the first estimate for each fixed
+$C$ and the second for arbitrarily large $C$.
+For the finite kernel $\widehat G$, elementary least squares gives
+\begin{equation}\label{eq:ridgevalue}
+                   \mathcal R_T=r_T(\widehat G).
+\end{equation}
+Indeed if $A w=w^\top\Psi$ then $AA^*=\widehat G$ with
+the uniform probability inner product at the output, and
+the normal equations use $A^*A+I/T$. Substitution or the
+singular value decomposition gives \eqref{eq:ridgevalue}.
+
+\begin{proof}[Proofs of Theorems~\ref{thm:poly} and \ref{thm:time}]
+For fixed $k$ and $T\le d^{3k}$, whenever the gate test proceeds
+and $w_f\ge d^{-k}/2$, equations \eqref{eq:emp}--\eqref{eq:order}
+give
+\begin{equation}\label{eq:sand}
+   c'_J r_T(\Gamma)-o_{\Pp}(1)
+                   \le \mathcal R_T
+                   \le C'_J r_T(\Gamma)+o_{\Pp}(1).
+\end{equation}
+Indeed first replace $\widehat G$ by $G_J$. Bound the two
+resolvents using the two inequalities in \eqref{eq:order},
+absorbing the identity error at cost $O_J(Td^{-(J+1)/2})$
+and constant factors by the scalar comparison.
+
+If learning holds at $\tau$ then $w_f\ge d^{-A}$ eventually
+by visibility. Choose any integer $k>A+1$ with $k\ge\tau+2$.
+The gate test proceeds eventually for every allowed measurement,
+since replacing $f$ by $\tilde f$ changes the weighted norm by
+at most $C_J d^{-3J}+d^{-(2J+1)/2}$. The first term comes
+from the measurement precision and the second from the omitted
+Fourier tail. Equations \eqref{eq:old} and \eqref{eq:sand}
+give \eqref{eq:ridge}. A minimizing vector has norm at most
+$\sqrt T$ by the zero comparator, so the same $k$ works in
+Theorem~\ref{thm:poly}.
+
+Conversely, if the fit tends to zero in either test then the
+test must proceed eventually since the zero prediction has
+risk one. The weighted norm bound above gives $w_f\ge d^{-k}/2$
+and hence visibility. For the deadline test use
+\eqref{eq:sand} to deduce $r_T(\Gamma)\to0$ and apply
+\cite[Theorem 1]{bottleneck}. For the norm-constrained test
+take $T=d^{3k}$. The constrained fit bounds $\mathcal R_T$
+up to $d^{-k}$ by evaluating at its minimizer. Thus the same
+argument gives learning by exponent $3k$.
+All uses of the network theorem include its best-iterate
+conclusion.
+\end{proof}
+
+\paragraph{A dual test.}
+The same result can be phrased without fitting weights.
+The quantity in \eqref{eq:ridgevalue} equals
+\begin{equation}\label{eq:dual}
+  \sup_{g\ne0}
+   \frac{(\E f(X)g(X))^2}
+    {\E g(X)^2+T\|\E g(X)\Psi(X)\|_2^2}.
+\end{equation}
+Use Cauchy--Schwarz in the inner product induced by
+$I+T\widehat G$, with equality at $(I+T\widehat G)^{-1}f$.
+For each fixed $\delta>0$, consider all unit RMS functions $g$
+whose correlation with $f$ is at least $\delta$.
+The test tends to zero precisely when the infimum of
+$T\|\E g(X)\Psi(X)\|_2^2$ over these functions tends to
+infinity in probability for each such $\delta$. Small
+correlations contribute at most $\delta^2$, and a bounded
+denominator at positive correlation makes the supremum
+bounded below. Thus the test asks whether a piece of the target
+can remain invisible to all the random gates together.

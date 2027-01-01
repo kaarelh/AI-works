@@ -1,0 +1,89 @@
+\section{Kernel after the first update}
+\label{sec:kernel}
+
+We use the learning criterion of~\cite{kernel} for the
+network~\eqref{eq:mlp}. We give the formulas and
+consequences needed here. The criterion for general
+targets involves a target-dependent kernel. Reducing
+it to a test on the ordinary Fourier coefficients of
+the target is the main task of this paper.
+
+Let $K(C_1,C_2,C_3)=\E\phi(U)\phi(U')$ for centered
+Gaussian pairs with respective variances $1+C_1,1+C_2$
+and covariance $1+C_3$. Use $K_C$ for the same
+expectation with $\phi'$ replacing $\phi$. Starting
+from $q_0(t)=t$, define
+\begin{align*}
+   (q_l,d_l)(t)&=(K,K_C)
+                 \big(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)\big),\\
+   T_2&=q_1,\qquad T_l=q_{l-1}+d_{l-1}T_{l-1}
+                        \quad (3\le l\le L),\\
+   \T&=T_L,\qquad \kappa=d_{L+1}d_H,\qquad
+   \Phi(t)=q_1(t)K_C\big(q_1(1),q_1(1),q_1(t)\big).
+\end{align*}
+All of $q_l,d_l$ for $l\ge1$ and $\T,\kappa,\Phi$
+are smooth on $[-1,1]$ with strictly positive power
+series coefficients in every degree, as proved
+in~\cite{kernel}.
+
+With $t(x,x')=x^\top x'/d$, let $Z,D$ be independent
+centered Gaussian processes on the input cube with
+respective covariances $1+q_{L-1}(t)$ and $\kappa(t)$.
+Draw a random function via
+\begin{align}
+     V(X)&=\phi'(Z(X))D(X),\qquad
+     P(x)=\frac{d}{r}\,\E_X Y V(X)\T(t(x,X)),
+     \qquad \sigma(x)=\sgn P(x),\label{eq:score}\\
+     \Lambda(x,x')&=\E_{Z,D}\sigma(x)\sigma(x'),
+     \qquad \Gamma(x,x')=\Phi(\Lambda(x,x')).\label{eq:kernel}
+\end{align}
+Here $r>0$ is a convenient normalization defined below.
+It does not affect the sign, with convention
+$\sgn(0)=1$. The representation in~\eqref{eq:score}
+arises from the first update of the matrices leading
+to the narrower layer. The kernel~\eqref{eq:kernel}
+describes the subsequent training.
+
+The criterion of~\cite{kernel} says learning is
+equivalent to visibility and
+\begin{equation}\label{eq:spectral}
+       \forall C>0,\qquad
+                 \|\Pi^{\Gamma}_{\le C/T}Y\|_2\to0.
+\end{equation}
+The projection is onto eigenvalues at most $C/T$
+of the operator $u\mapsto\E_X\Gamma(\cdot,X)u(X)$
+on $L^2$ of the uniform input law. It counts the null
+space. The criterion also applies to the best iterate.
+For the rest of the proof assume visibility. All
+coordinate signs $s_i$ can be taken positive by
+invariance of the processes under input flips.
+
+We record two ways to use~\eqref{eq:spectral}.
+\begin{enumerate}
+\item It suffices to approximate $Y$ to every fixed
+positive RMS tolerance by functions with squared norm
+$o(T)$ in the reproducing kernel Hilbert space
+$\Hh_\Gamma$. Indeed for any such function $f$,
+\[
+          \|\Pi^{\Gamma}_{\le C/T} f\|_2^2
+                     \le (C/T)\|f\|_{\Hh_\Gamma}^2
+\]
+by the eigenbasis formula for the kernel norm.
+In particular $\E_{Z,D}w\sigma(\cdot)$ has squared
+kernel norm at most $\E w^2/\Phi'(0)$ for any
+square-integrable weight on the draw. This follows
+from the feature representation for $\Lambda$ and
+$\Gamma\succeq\Phi'(0)\Lambda$ by the power expansion.
+The same bound holds after averaging the function
+over permutations within $I$ and flips of unused bits,
+since $\Gamma$ is invariant. We call this last operation
+symmetrization. It gives the conditional average
+at each count.
+\item If~\eqref{eq:spectral} holds, then for every
+sequence of tests $W$ of bounded second norm with
+$\ip{W}{\Gamma W}=O(1/T)$ we have $\E W Y\to0$.
+Split the pairing at eigenvalue $C/T$. Its high part
+is at most $O(C^{-1/2})$ since $\|Y\|_2\le1$, and its
+low part tends to zero for fixed $C$. Then let $C$
+increase.
+\end{enumerate}

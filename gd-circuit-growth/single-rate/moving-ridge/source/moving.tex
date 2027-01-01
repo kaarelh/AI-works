@@ -1,0 +1,159 @@
+\section{A finite system with a moving direction}
+\label{sec:moving}
+
+We now prove Theorem~\ref{thm:ridge}. Throughout take
+$q\ge0.63$ and assume either $\delta\to0$ or $q\ge0.65$.
+Set $e=c/q$ and
+\[
+    \Psi(u)=\E_G\phi(\sqrt{v_2}G+\mu_2 u),\qquad
+                       \gamma=\Lambda q.
+\]
+We use $\mu_2>0.76$ and $\mu_3>0.83$, with elementary
+rational bounds given in Section 3 of~\cite{sym}.
+
+\subsection{A slope bound without permutation symmetry}
+
+For any unit vector $\theta$, any real $t$ and
+$Z=\theta^\top X$ we have
+\begin{equation}\label{eq:key}
+      |\E f\Psi(tZ)|\le\gamma |t|,\qquad
+                  |\E f Z\Psi'(tZ)|\le\gamma .
+\end{equation}
+To see this, for any odd Lipschitz function $h$,
+\begin{equation}\label{eq:cov}
+    |\E f h(Z)|\le \operatorname{Lip}(h)\sum_i |c_i\theta_i|
+                          \le q\operatorname{Lip}(h).
+\end{equation}
+Indeed reveal the coordinates successively and write
+the covariance as the sum of the pairings of the
+martingale differences. For $f$ the mean absolute
+difference at step $i$ is $|c_i|$, since after averaging
+the remaining coordinates the two possible values
+are ordered by monotonicity. For $h(Z)$ the absolute
+difference is at most $\operatorname{Lip}(h)|\theta_i|$.
+
+Both $\Psi(u)$ and $u\Psi'(u)$ have Lipschitz constant
+at most $\Lambda$. The first assertion follows since
+$\Psi'$ is positive, even and nonincreasing on the
+positive half-line with $\Psi'(0)=\Lambda$. Gaussian
+convolution preserves this monotonicity of $\phi'$ by
+decomposing it into indicators of centered intervals.
+Thus $(u\Psi'(u))'\le\Lambda$. For a lower bound put
+$\xi=\sqrt{v_2}G$ and $y=\xi+\mu_2 u$. Then
+\[
+ \frac{(u\Psi'(u))'}{\mu_2}
+    =\E\big[\sech^2(y)(1-2y\tanh y)+
+                         2\xi\sech^2(y)\tanh y\big].
+\]
+The first summand is at least $-1/2$.
+Indeed for $z=|y|\le3/2$ its negative part is at most
+$4(2z-1)_+ e^{-2z}/(1+e^{-3})^2\le
+4e^{-2}/(1+e^{-3})^2<1/2$, and for $z>3/2$ at most
+$8 e^{-3}<1/2$. In these numerical expressions $e$ is
+the base of natural logarithms. The second summand has
+mean magnitude at most $4\E|\xi|/(3\sqrt3)<0.31$
+by $v_2<0.24$. This proves the lower bound, and
+\eqref{eq:cov} gives~\eqref{eq:key} by scaling.
+It replaces the special one-dimensional correlation
+bound for transitive rules.
+
+\subsection{Local time and equations}
+
+Put
+\[
+       \epsilon=R^{-1/1000},\qquad s_0=-1/(\gamma\epsilon),
+                        \qquad S=2+2L^b.
+\]
+Use $m$ scalars $g_i$ with $m^{-1}\sum_i g_i^2=1$
+and bounded empirical moments of each required fixed
+order. They will be obtained from the initialization.
+Write $\overline{u_i}=m^{-1}\sum_i u_i$ and
+$|u|_m=\sqrt{\overline{u_i^2}}$. The variables evolving
+in local time $s$ are two scalar coordinates $A_i,Y_i$
+per neuron and a common vector $\beta\in\R^d$.
+Initialize at $s_0$ by $A_i=Y_i=\epsilon g_i$ and
+$\beta=\epsilon e$. Define
+\begin{align}
+  \widehat F(X)&=L^{-1}\overline{A_i\Psi(Y_i\beta^\top X)},
+               \qquad r(X)=f(X)-\widehat F(X),\nonumber\\
+ A_i'&=\E r\Psi(Y_i\beta^\top X),\nonumber\\
+ Y_i'&=A_i \E r(\beta^\top X)\Psi'(Y_i\beta^\top X),\nonumber\\
+ \beta'&=\overline{A_iY_i\,\E r X\Psi'(Y_i\beta^\top X)} .
+                                                     \label{eq:ode}
+\end{align}
+These are population expectations with the actual
+target in dimension $d$. The equation is a comparison
+trajectory for the proof. Its computation by the
+learner is unnecessary.
+
+\begin{lemma}\label{lem:bounds}
+The system exists throughout $[s_0,S]$ with
+$\|\beta\|=|Y|_m$ and $\|r\|_2\le2$.
+For $s\le-S_0$ with $S_0$ a sufficiently large fixed
+constant and $P=1/(-\gamma s)$,
+\begin{align}
+  |A_i|,|Y_i|&\le |g_i|P(1+C P^3),\qquad
+    \|\beta\|\le P(1+C P^3),\nonumber\\
+  \|\beta-Pe\|+|A-Pg|_m+|Y-Pg|_m&\le C P^4 .
+                                                      \label{eq:early}
+\end{align}
+Throughout the interval we have
+\begin{align}
+    \|\beta\|+|A|_m+|Y|_m&\le C L^{(b+1)/2},\nonumber\\
+            |A_i|+|Y_i|&\le L^C(1+|g_i|).               \label{eq:late}
+\end{align}
+The norms of the first two time derivatives have bounds
+$L^C$ in the same product norm as the second line
+of~\eqref{eq:early}. In particular $\widehat F$ is a
+ridge function as in~\eqref{eq:ridge}.
+\end{lemma}
+\begin{proof}
+Local existence follows by smoothness. Direct
+differentiation gives
+\[
+ (\|\beta\|^2)'=(|Y|_m^2)',\qquad
+    \frac{d}{ds}\frac{\|r\|_2^2}2=
+     -L^{-1}(|A'|_m^2+|Y'|_m^2+\|\beta'\|^2).
+\]
+The initial residual has RMS at most two, and the
+second identity prevents escape in finite time.
+
+When $|A_i|,|Y_i|\le |g_i| z$ for all $i$, we have
+$\|\beta\|\le z$ and $\|\widehat F\|_2\le C z^3/L$.
+By~\eqref{eq:key} and Cauchy--Schwarz the derivatives of
+the two scalars are bounded by $|g_i|(\gamma z^2+C z^5)$
+in absolute value. The scalar envelope solving
+$z'=\gamma z^2+C z^5$ with $z(s_0)=\epsilon$ therefore
+bounds all ratios by comparison, omitting zero coordinates,
+which stay zero. We have
+$1/z=1/P-C\int_{s_0}^s z^3$ and the integral is
+$O(P^2)$ under the provisional bound $z\le2P$.
+This gives the first line of~\eqref{eq:early}.
+
+Replace $\Psi$ by its linearization $\Lambda u$
+and $r$ by $f$ in~\eqref{eq:ode}. This gives the
+field $\gamma((e^\top\beta)Y,(e^\top\beta)A,
+\overline{A_iY_i}e)$ with exact solution $(Pg,Pg,Pe)$.
+Its Lipschitz coefficient between the two trajectories
+in the Hilbert product norm is at most
+$2\gamma P(1+C P^3)$, by the product rule on each block.
+The field error is $O(P^6+P^5/L)$ by cubic Taylor
+remainder, the score bound and bounded fixed moments
+of $g_i$ and unit projections of $X$.
+In the vector equation use $\|\E X h\|\le\|h\|_2$
+by orthogonality. The multiplier from $l$ to $s$
+is bounded by $C(P(s)/P(l))^2$ since $P'=\gamma P^2$.
+Integration proves the second line of~\eqref{eq:early}.
+
+Starting at $-S_0$ the path length is bounded by
+$C\sqrt{L(S+S_0)}$ by the energy identity.
+Use $|A_i'|\le2$ and $|Y_i'|\le C|A_i|\|\beta\|$
+for the coordinate bounds. Differentiating~\eqref{eq:ode}
+again gives the derivative estimates by the same
+projection and moment bounds, using bounded derivatives
+of $\Psi$. Finally write $\widehat F=h(\theta^\top X)$
+with $\theta=\beta/\|\beta\|$ if nonzero and arbitrary
+otherwise. Its Lipschitz constant is at most
+$\Lambda |A|_m |Y|_m\|\beta\|/L\le C L^{(3b+1)/2}$
+by~\eqref{eq:late}. This proves the last assertion.
+\end{proof}

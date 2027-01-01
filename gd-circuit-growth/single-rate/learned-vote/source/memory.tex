@@ -1,0 +1,147 @@
+\section{Reusing the same matrices}\label{sec:memory}
+At the second update the first hidden layer already has new
+features. To understand the other layers, run the following
+calculation with the \emph{original} matrices, starting from the
+vector of learned signs:
+\begin{align}
+ p_1&=s_1,\qquad Z_l=G_l p_{l-1},\quad
+ p_l=\tanh(\sigma Z_l) \quad (l\ge2),\nonumber\\
+ B_H&=a^0,\quad k'_l=\phi'(\sigma Z_l) B_l,\qquad
+ B_{l-1}=G_l^\top k'_l\quad(l\ge2).                  \label{eq:ideal}
+\end{align}
+These vectors use the same $G_l$ as $D_{l-1}=G_l^\top D_l$.
+Ignoring this dependence would incorrectly make some overlaps
+zero.
+
+\paragraph{Scalar calculation.}
+For readability use the same names for the limiting scalar
+coordinates. Let $D_l$ be standard normal and set
+$p_1=\sgn D_1$, $q_l=\E p_l^2$, $g_l=\E D_l p_l$.
+For $l\ge2$ use independent standard normals $N_l,N'_l$
+independent of $D_l$:
+\begin{align}
+ Z_l&=g_{l-1}D_l+\sqrt{q_{l-1}}N_l,\quad
+       p_l=\tanh(\sigma Z_l),\quad v_l=g_{l-1}^2+q_{l-1},\nonumber\\
+ B_l&=a_l D_l+b_l p_l+\tau_l N'_l,\qquad
+       k'_l=\phi'(\sigma Z_l) B_l.                    \label{eq:scalar}
+\end{align}
+Here $a_l,b_l$ are scalar coefficients, separate from the network
+readout $a$. Use $a_H=1,b_H=\tau_H=0$ and work downwards with
+\begin{align}
+ a_{l-1}&=\E D_l k'_l,\quad
+ b_{l-1}=\E N_l k'_l/\sqrt{q_{l-1}},\quad
+ \tau_{l-1}^2=\E(k'_l)^2-a_{l-1}^2 .
+                                                        \label{eq:coeff}
+\end{align}
+The quantity required for transmission across the next matrix is
+\[
+             R_l=\E[p_l\sgn B_l]\quad(2\le l<H).
+\]
+There is no condition at the top. We will verify in
+Section~\ref{sec:gains} that the gains in Theorem~\ref{thm:vote}
+ensure $|R_l|\ge d^{-o(1)}$ for every required $l$.
+
+\begin{lemma}\label{lem:scalar}
+The vectors in \eqref{eq:ideal} have the scalar statistics
+\eqref{eq:scalar}--\eqref{eq:coeff} up to polynomially small
+errors. Specifically the empirical averages over neurons of
+$p_l\sgn B_l$ differ from $R_l$ by polynomially small amounts,
+the empirical fourth moments of $B_l,k'_l$ are bounded, and
+for any sufficiently small constant $\epsilon_0>0$ all but
+a polynomially small fraction of rows have
+$|k'_{li}|\ge L^{-\epsilon_0}$ for $l\ge2$.
+\end{lemma}
+\begin{proof}
+We show the coupling giving these estimates. All projections
+below are Euclidean. Condition first on the linear reverse pass
+$D_H,\ldots,D_1$. At step $l$ the transpose of $G_l$ has
+been applied to $D_l$, so
+\[
+ G_l=\frac{D_lD_{l-1}^\top}{\|D_l\|_2^2}
+               +(I-P_{D_l})\widetilde G_l,
+\]
+where $P_u$ projects onto the span of $u$ and the new matrices
+are independent copies. This follows by successive Gaussian
+conditioning from the top. In particular the $D_l$ themselves
+can be coupled to standard normal vectors with independent
+coordinates by scalar RMS multipliers tending to one at a
+polynomial rate. Next expose $G_l p_{l-1}$ from the bottom.
+The fresh part of $Z_l$ is a normal vector with scale
+$\|p_{l-1}\|_m$ projected off $D_l$. This projection costs
+$O(m^{-1/2})$ in mean row RMS. The deterministic coefficient
+of $D_l$ is
+$\langle D_{l-1},p_{l-1}\rangle_m/\|D_l\|_m^2$.
+These are exactly the two coefficients of the first line
+of \eqref{eq:scalar} in the limit.
+
+After the forward pass the unexposed part of $G_l$ is a fresh
+copy projected off $D_l$ on the left and $p_{l-1}$ on the right.
+Expose the second reverse pass from the top. Conditional on the
+information so far, multiplication by $G_l^\top$ gives
+\begin{align*}
+ B_{l-1}={}&D_{l-1}\frac{\langle D_l,k'_l\rangle_m}{\|D_l\|_m^2}
+   +p_{l-1}
+      \frac{\langle (I-P_{D_l})Z_l,k'_l\rangle_m}
+           {\|p_{l-1}\|_m^2} \\
+ &+\|(I-P_{D_l}) k'_l\|_m (I-P_{p_{l-1}})N'_{l-1}
+\end{align*}
+with a fresh vector of independent standard normals. This gives
+\eqref{eq:coeff}. In all three passes the conditional laws follow
+by resolving a standard Gaussian matrix in orthonormal bases
+containing the specified directions. The remaining blocks are
+conditionally independent because each new query is determined
+by what has already been exposed.
+
+For quantitative detail, in each passage use the same fresh normal
+vectors in both calculations, omitting the rank-one projections
+in the scalar calculation. The projection errors in any fixed
+empirical moment norm are polynomially small, since the scalar
+inner product with a fresh normal in a fixed direction has standard
+deviation $\|u\|_m/\sqrt m$ in normalized units and the projecting
+vectors have bounded fixed empirical moments and nonvanishing
+RMS. The scalar averages concentrate by Chebyshev with polynomial
+errors since their rows are independent and have bounded moments.
+Division here is by quantities bounded away from zero for each
+fixed depth and gain, uniformly in a compact neighborhood of it.
+Taking square roots can halve a rate exponent. Lipschitz continuity
+and H\"older for products thus propagate polynomial accuracy through
+the fixed number of steps, using higher fixed moments before each
+product. The first signs coincide under the positive scaling
+of $D_1$. For every $l<H$, $\tau_l>0$: equality in the projection
+formula for its variance would require $k'_{l+1}$ to be a fixed
+multiple of $D_{l+1}$. At the top the random mask excludes this,
+and at lower layers the independent normal term excludes it.
+Consequently every $B_l$ has bounded density, including $B_H$.
+Polynomial RMS accuracy implies sign agreement except on a
+polynomially small fraction by cutting off a small neighborhood
+of zero. Finally $|Z_l|$ has Gaussian tails, so
+$\phi'(\sigma Z_l)\ge L^{-\epsilon_0/2}$ except on a fraction
+smaller than any inverse polynomial in the scalar law. Combining
+with the bounded density and the coupling yields the last claim.
+\end{proof}
+
+\begin{lemma}[The second update]\label{lem:second}
+For every $l\ge2$ the actual effective matrix satisfies
+\[
+       V_l^2=V_l^0+\eta L\rho\,\sigma^{H-l}
+                    k'_l p_{l-1}^\top/m+E_l,\qquad
+                    \|E_l\|_{\HS}/L\ \text{polynomially small}.
+\]
+\end{lemma}
+\begin{proof}
+In joint empirical and row RMS, $h_l^1(x)$ agrees with
+$p_l C(x)$ up to polynomially small errors by
+Lemmas~\ref{lem:initial} and~\ref{lem:bottom}, bounded initial
+matrix norms and oddness. The same applies to the preactivations
+at each $l\ge2$ with $\sigma Z_l C(x)$.
+The masks are even, so $k_l^1(x)$ agrees with
+$\sigma^{H-l} k'_l$ to polynomial accuracy in the same norm.
+Indeed propagate reverse errors in row RMS. A mask discrepancy
+times an ideal backward field is polynomially small by H\"older,
+bounded masks and the fourth moments from Lemma~\ref{lem:scalar}.
+The initial changes in $a,V_l$ are polynomially small by
+Lemma~\ref{lem:initial}. Also $|F_1|\le\|a^1\|_m/L=O(1/L)$ and
+$\E_n f C=\rho$ up to polynomially small error by concentration.
+Insert these estimates in \eqref{eq:gd} and use the Frobenius
+identity $\|v w^\top/m\|_{\HS}=\|v\|_m\|w\|_m$.
+\end{proof}

@@ -1,0 +1,122 @@
+\section{Exponential confidence}\label{sec:confidence}
+
+The preceding width estimate includes the log inverse failure
+probability inside a large power. We now put this logarithm outside
+the power. We will only need the preliminary estimate at fixed
+confidence.
+
+\begin{proof}[Proof of Theorem~\ref{thm:network}]
+In this proof let
+\[
+           D_C=[C(2+d+H+T+1/\ve)]^{2^{C H(T+1)}} .
+\]
+We can increase the absolute $C$ at successive stages.
+In particular products of a fixed number of such bounds, raised
+to powers $2^{O(H(T+1))}$, are still bounded by a larger $D_C$.
+
+\paragraph{A typical set of initializations.}
+Fix $\nu$. For each $m\ge D_C$ a set of initializations of probability
+at least $3/4$ has the following properties, with a sufficiently
+large absolute constant in the bounds.
+\begin{enumerate}
+\item The scores are within $\ve/3$ of the deterministic ones
+uniformly in time and input.
+\item Every $\|A_l\|_{\op}$ and the input, bias and readout column
+RMS norms at initialization are at most ten.
+\item All reverse fields before their masks, namely $a$ at the
+top and $V_{l+1}^\top p_{l+1}$ below it, at all times and inputs
+have empirical fourth moment over rows at most $D_C$.
+\end{enumerate}
+The first two follow from Lemma~\ref{lem:weak} and Gaussian tails.
+For the third include nodes for the fourth powers of the indicated
+fields. Theorem~\ref{thm:program} at
+$p=2+\log(100H(T+1)2^d)$ gives deviations of their averages from
+their deterministic values at most one with probability at least
+$0.98$ after increasing the width threshold. Those deterministic
+values are bounded by a quantity of the form $D_C$, uniformly in
+$\nu$. To see this use the same comparison for expected averages
+at a single integer width just above the threshold. At that width
+Lemma~\ref{lem:der} bounds the expected fourth moments by such a
+quantity, since the width enters the derivative estimate only
+through its logarithm.
+
+\paragraph{A neighborhood of this set.}
+Measure initialization in the Euclidean metric on all underlying
+standard Gaussian entries. A perturbation of length $\rho\sqrt m$,
+$0<\rho\le1$, changes every initial hidden matrix by at most $\rho$
+in operator norm and every other initial column by at most $\rho$
+in RMS. We compare any such perturbed run with a typical one.
+Both runs have field RMS norms and operator norms of effective
+hidden matrices bounded by a quantity of the form $D_C$. Indeed
+for fixed current features the map from readout RMS to score RMS
+has norm at most one. The simultaneous step on the readout is a
+contraction plus a forcing of RMS at most one, so $\nr a_2/\sqrt m$
+is at most $11+T$. All residuals are thus bounded by $12+T$.
+Using $|\phi'|\le1$, control reverse fields from the top down.
+A bound $U$ on the RMS of $p_l$ gives an operator bound
+$11+T(12+T)U$ on $V_l$ by \eqref{eq:update}, hence the next
+reverse RMS bound $(11+T(12+T)U)U$. This repeated squaring and
+the bias and first-layer updates obey the asserted estimate.
+
+Compare the two trajectories in maximum field RMS and matrix
+operator error over inputs, including all changes up to the current
+stage. Linear operations, matrix applications, inner products and
+rank-one increments have error bounded by a quantity of the form
+$D_C$ times the preceding error. Use, in particular,
+$\|uv^\top/m\|_{\op}=\|u\|_2\|v\|_2/m$. The reverse products need
+extra care. Write $g$ for the typical field before a mask and
+$\widetilde g$ for its perturbation. If the preceding RMS error
+is $u\le1$, H\"older gives
+\begin{align*}
+ \frac{\|\widetilde g\odot\phi'(\widetilde z)-g\odot\phi'(z)\|_2}
+      {\sqrt m}
+ &\le u+
+   \left(m^{-1}\sum_i |g_i|^4\right)^{1/4}
+   \left(m^{-1}\sum_i|\phi'(\widetilde z_i)-\phi'(z_i)|^4\right)^{1/4}\\
+ &\le u+2D_C^{1/4}\sqrt u.
+\end{align*}
+Only the original fourth moment is needed, since the mask is bounded
+and Lipschitz. There are at most $C_0 H(T+1)$ stages. Iterating
+$u\mapsto D_C\sqrt u$ gives a bound
+$D_C^2\rho^{\,2^{-C_0 H(T+1)}}$ after increasing the constants.
+Thus we can take $\rho=1/D_{C'}$ with a larger absolute $C'$ and
+ensure that all errors are at most $\ve/3$, closing the assumption
+$u\le1$.
+
+The Gaussian isoperimetric inequality for a set of measure at least
+one half now bounds the probability outside its $\rho\sqrt m$
+neighborhood by $\exp(-m\rho^2/2)$. This gives \eqref{eq:fixed}
+at the stated threshold.
+
+\paragraph{Concentration over training samples.}
+Take $m_0=\lceil D_C\rceil$ large enough for the preliminary width
+estimate at accuracy $\ve/5$ and failure probability $1/10$.
+For any fixed sample the two runs at $m_0$ on that sample and the
+population, with the same initialization, both approximate their
+respective deterministic scores within $\ve/5$ except with
+probability $1/5$. Restrict also to initial arrays with entries
+bounded as in Lemma~\ref{lem:sample} with fixed failure budget
+$1/10$. The joint event has conditional probability at least
+$1/2$ for every fixed sample.
+
+If the deterministic scores for the two distributions differ by
+more than $3\ve/5$ in maximum norm, these two finite runs differ
+by more than $\ve/5$ on that event. Conditional on \emph{any}
+initialization in the bounded set, the proof of
+Lemma~\ref{lem:sample} gives probability at most
+\[
+             D_{C'}\exp(-n/D_{C'})
+\]
+for the latter discrepancy over the data. Indeed all entry and
+amplification bounds in that proof use the fixed bounded box at
+$m_0$. At a discrepancy of $\ve/5$ some empirical update entry
+evaluated along the population trajectory must deviate by at least
+$1/D_{C'}$. Apply Hoeffding and the same union bound over entries.
+Averaging over initialization and using the lower probability
+$1/2$ bounds the probability of the deterministic score discrepancy
+by twice the display. This is at most $\delta/2$ at the threshold
+of the theorem with an increased constant. Apply \eqref{eq:fixed}
+once more to the actual sample at its actual width, with accuracy
+$\ve/5$ and failure probability $\delta/2$. This proves
+\eqref{eq:population}.
+\end{proof}

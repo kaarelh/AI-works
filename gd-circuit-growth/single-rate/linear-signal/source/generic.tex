@@ -1,0 +1,209 @@
+\section{Why almost every variance works}\label{sec:generic}
+
+\begin{proposition}\label{prop:generic}
+At $H\ge3$ the difference in \eqref{eq:test} is a real analytic
+function of the positive factors $\lambda_2,\ldots,\lambda_H$,
+for either sign of $\mu$. Along each fixed ray $\lambda_l=s c_l'$
+with positive $c_l'$, as $s\downarrow0$ this difference divided
+by $s^{H-2}$ has a nonzero limit.
+\end{proposition}
+
+Consequently its zeros along a ray are isolated. Taking the
+union for the two signs of $\mu$ gives the possible exceptional
+set in Theorem~\ref{thm:main}.
+
+\subsection{Analyticity on the positive domain}
+
+All old input variances and Gaussian block covariances of the
+initialization are analytic on the positive domain. Here and
+below we use a local argument. For a scalar $v>0$ the Gaussian
+smoothing $x\mapsto\E\phi(x+\sqrt v G)$ and its first two
+derivatives in $x$ extend holomorphically in $v$ to a small
+complex neighborhood, with uniform bounds for real $x$.
+Indeed integrate the bounded functions against the complex
+Gaussian density, bounded in absolute value by $C e^{-c y^2}$
+in the integration variable $y$. This also bounds changes by
+a constant times the parameter change on a smaller neighborhood.
+All $v_l$ are strictly positive since the conditional variance
+of tanh applied to a nontrivial Gaussian is positive. Apply
+the same integration to the real variables $b_l,P_l$ in the
+old calculation. Their Gaussian law is nondegenerate at each
+$l\ge2$. This proves the assertion inductively. The first sign
+has the simple form $u\sgn Y_1$, so the inner products for the
+first new forward projection and extension are analytic as well.
+
+For later calls we explain a change of variables that avoids
+complex perturbations inside tanh or a sign. At each layer
+$l\ge2$ all local quantities depend only on
+\[
+    b_l,\quad Z_l,\quad (Z_l^*(u))_u,\quad
+          Y_l,\quad(Y_l^*(u))_u ,
+\]
+using $a$ in place of the reverse block at the top. In fact
+these are independent Gaussian blocks for the bias, the
+forward list and the reverse list. The old fields $H_l,D_l$
+are functions of $P_l$ and $Q_l$ is $D_l$ times a multiple
+of the old local reverse Gaussian. The new preactivations
+are linear in $Z_l^*(u)$ with shifts linear in this old reverse
+Gaussian times $D_l$. The new incoming fields are linear in
+$Y_l^*(u)$ with shifts given by linear combinations of
+$H_l,\Phi_l(+),\Phi_l(-)$. All coefficients are deterministic,
+calculated from earlier inner products. The law of the
+required Gaussian blocks is nondegenerate by the fresh
+covariance argument, keeping only $Z_2^*(+)$ at layer two
+since its partner is its negative.
+
+In a forward calculation replace $Z_l$ by $P_l$ as integration
+coordinate and replace $Z_l^*(u)$ by $z_l^*(u)$, keeping just
+$z_2^*(+)$ at layer two and setting $z_2^*(-)=2b_2-z_2^*(+)$.
+For the reverse calculation also replace $Y_l^*(u)$ by
+$g_l^*(u)$ when present. These changes are triangular with
+constant nonzero determinant for fixed parameters. They are
+used for positive real parameters first. In the new real
+integration variables all nonlinearities of the new features
+and masks are fixed functions. The inverse substitutions involve
+affine changes, bounded smoothings at real $P_l$, and products
+of these bounded functions with the old reverse Gaussian.
+Thus for a small complex neighborhood of any positive parameter
+point the inverse substitutions are holomorphic, at most
+linear in magnitude in the full real integration variable
+$x$, with changes bounded by $C(1+\|x\|_2)$ times the
+parameter displacement. At the real center the substituted
+Gaussian vectors have norm at least $c\|x\|_2-C$, since the
+forward substitutions also have linear growth. The real
+part of the Gaussian quadratic form therefore remains at
+least $c'\|x\|_2^2-C'$ in a sufficiently small neighborhood.
+All required inner products have holomorphic extensions by
+integration against this dominating Gaussian times a fixed
+polynomial. This proves analyticity of each successive
+covariance and projection coefficient, using matrix inversion
+only on nonsingular lists. For example the first new forward
+call uses a one-dimensional projection, and reverse projections
+use augmented forward blocks only at $l\ge3$.
+
+Finally the expectations defining $C_l$ use the single sign
+$S_{l-1}(u)$. At layer two this is just
+$u\sgn(\mu g_2^*(u))$ since the mask is positive.
+At layers $3\le l-1<H$ make one further change for this
+integral. Use $C_{l-1}(v,u)g_{l-1}^*(v)$ in place of the
+integration coordinate $g_{l-1}^*(v)$ for each $v$. Both
+factors $C_{l-1}(v,u)$ are strictly positive. The same
+triangular growth and Jacobian bounds hold locally. The sign
+now acts on a fixed real function of the integration variables,
+so the same domination proves analyticity inductively. The
+test itself needs no sign integral at layer $H$. This completes
+the first assertion of Proposition~\ref{prop:generic}.
+
+\subsection{A nonzero leading term at small variance}
+
+Let $\Lambda_l=\prod_{j=l+1}^H\lambda_j$, with empty product
+one. In this subsection divide the old and new reverse fields
+at layer $l$ by $\Lambda_l$, marking normalized quantities
+with a bar. Thus $\bar Q_l=Q_l/\Lambda_l$,
+$\bar g_l^*=g_l^*/\Lambda_l$, $\bar q_l^*=q_l^*/\Lambda_l$
+and $\bar Y_l=Y_l/\Lambda_{l+1}$ with the same normalization
+for $Y_l^*$. The old incoming field $\bar Y_l$ is Gaussian of
+variance $\E\bar Q_{l+1}^2$. Write $W_l$ for its standardization
+and $W_H=a$. Put $\chi_l=\|\bar Q_l\|_2$ and $\chi_{H+1}=1$.
+Then
+\[
+    \bar Q_l=D_l\chi_{l+1} W_l,\qquad
+    \chi_l=\chi_{l+1}\|D_l\|_2.
+\]
+The $\chi_l$ stay bounded above and away from zero as $s\to0$,
+because for $l\ge2$ we have $D_l\to\phi'(b_l)$ in every fixed
+moment. Write $\chi=\|\phi'(b_l)\|_2>0$.
+
+Define $\beta_l=\E W_l\Phi_l(+)$. By simultaneous pattern
+exchange and reverse negation,
+$\E W_l\Phi_l(u)=u\beta_l$. We have $\beta_1=\sqrt{2/\pi}$.
+The forward projection formula becomes
+\begin{equation}\label{eq:beta}
+ z_l^*(u)=b_l+\lambda_l\big(
+          Z_l^*(u)+u\beta_{l-1}D_l W_l/\|D_l\|_2\big).
+\end{equation}
+Integration by parts in $W_l$ gives
+\[
+      \beta_l=\lambda_l\beta_{l-1}
+          \E[D_l\phi'(z_l^*(+))]/\|D_l\|_2 .
+\]
+Thus $\beta_l/s^{l-1}\to B_l>0$ where
+$B_1=\sqrt{2/\pi}$ and $B_l=c_l'\chi B_{l-1}$.
+
+Write $\Delta h=(h(+)-h(-))/2$ for a two-pattern field.
+By induction $\|\Delta\Phi_l\|_p=O(s^{l-1})$ for each fixed
+$p<\infty$. Indeed $\Delta Z_l^*$ has Gaussian standard
+deviation $\|\Delta\Phi_{l-1}\|_2$, and use \eqref{eq:beta}
+and the Lipschitz activation. For $l\ge2$, Taylor expansion
+of the difference around $b_l$ gives
+\[
+ \Delta\Phi_l=\lambda_l \phi'(b_l)
+       \left(\Delta Z_l^*+\beta_{l-1}D_l W_l/\|D_l\|_2\right)
+                                      +O_{L^2}(s^l).
+\]
+For the remainder use that each preactivation differs from
+$b_l$ by $O(s)$ in fourth norm and the difference of the two
+preactivations is $O(s^{l-1})$ in fourth norm. Independence
+of $W_l$ from the forward Gaussian block yields
+\begin{equation}\label{eq:delta}
+  s^{-(l-1)}\E[\Delta\Phi_l\sgn W_l]
+                          \longrightarrow \sqrt{2/\pi}\,B_l.
+\end{equation}
+
+We need two reverse estimates uniformly as $s\downarrow0$:
+\begin{equation}\label{eq:q}
+ \|\bar q_l^*(u)-\bar Q_l\|_2=o(1),\qquad
+ \|\Delta\bar q_l^*\|_2=O(s^{l-1})\qquad(l\ge2).
+\end{equation}
+The normalized incoming fields have bounded fourth moments.
+To check this without uniform invertibility of augmented
+Gaussian Grams, write the projection in the reverse recursion
+by Gaussian integration by parts. Its coefficients on
+$H_l,\Phi_l(+),\Phi_l(-)$ are the expected partial derivatives
+of $\bar q_{l+1}^*(u)$ in $Z_{l+1},Z_{l+1}^*(+),Z_{l+1}^*(-)$
+with deterministic coefficients held fixed. These expectations
+are bounded by descending induction. Indeed at the top
+$\bar g_H^*=a$. At each step the normalized incoming field
+is a Gaussian of bounded variance plus a bounded linear
+combination of the three bounded functions just listed.
+Their derivatives in the local forward Gaussian variables
+have bounded fixed moments by \eqref{eq:beta} and bounded
+smoothed derivatives. Multiplying by the mask preserves these
+bounds. The Gaussian variance at the next step is bounded by
+the current second moment, yielding the induction.
+
+For the first estimate of \eqref{eq:q}, the two masks approach
+$D_l$ in fourth norm since both approach $\phi'(b_l)$.
+The difference between new and old normalized incoming fields
+has second norm bounded by twice the corresponding query
+difference at layer $l+1$. Use the Gram rule and contraction
+of the projection, since $\bar Q_{l+1}$ is orthogonal to
+the forward Gaussian block there. The top incoming field is
+unchanged. This proves the first estimate downwards. For the
+second use the same factor two on differences between the
+two patterns. The difference of masks costs $O(s^{l-1})$
+in fourth norm by the preactivation difference. The bounded
+fourth moments of the incoming fields now give the second
+estimate by H\"older.
+
+Put $A_l=\E[\Delta\Phi_l S_l(+)]$, so $A_1=1$.
+Inductively suppose $A_{l-1}/s^{l-2}\to a_{l-1}\ne0$.
+The argument for $S_l(+)$ divided by $\Lambda_l$ is
+\[
+  \mu\left(
+   A_{l-1}\frac{\bar q_l^*(+)+\bar q_l^*(-)}2+
+    \frac{C_l(+,+)+C_l(-,+)}2\,\Delta\bar q_l^*\right).
+\]
+By \eqref{eq:q} the second term is of smaller order.
+The first uses $\bar Q_l=D_l\chi_{l+1}W_l$ up to vanishing
+second-norm error inside the average. Since $D_l$ tends to
+a strictly positive random variable, the sign converges in
+$L^2$ to $\sgn(\mu a_{l-1})\sgn W_l$ under a coupling, or
+equivalently the probability of disagreement tends to zero.
+By \eqref{eq:delta} and $\|\Delta\Phi_l\|_2=O(s^{l-1})$,
+\[
+    A_l/s^{l-1}\longrightarrow
+               \sgn(\mu a_{l-1})\sqrt{2/\pi}\,B_l\ne0 .
+\]
+At $l=H-1$ this proves the second assertion of
+Proposition~\ref{prop:generic}.

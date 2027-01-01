@@ -1,0 +1,162 @@
+\section{The signs learned at the first step}\label{sec:signs}
+
+Set $S_l=\sgn B_l$ for $2\le l\le H$. When $k\ge1$, also
+put
+\[
+    S_1(x)=\sgn\left(\sum_{|A|=k-1}
+                                   p(x)_A Q_{1,A}\right).
+\]
+Use any fixed sign at ties. The bottom reference takes only
+finitely many column values. For $k=0$ we use no bottom
+reference.
+
+\begin{lemma}\label{lem:signs}
+With probability tending to one the following assertions hold.
+All reference coefficient columns in \eqref{eq:rank} and the
+bottom signs' arguments have bounded empirical moments of any
+fixed requested order. For some $c_*>0$,
+$\nr{H_{l,\emptyset}}\le 1-c_*$ for each $l$.
+For each sufficiently small fixed $\epsilon>0$ the fraction
+of rows with $|B_{l,i}|<d^{-\epsilon}$ is power-small.
+For $k\ge1$, all fixed relevant subsets $B$ in \eqref{eq:rank}
+and all inputs,
+\[
+                 |\ip{H_{l-1,B}}{S_{l-1}(x)}|
+                          \quad\text{is power-small},\qquad
+                             2\le l\le H .
+\]
+Here for $l-1\ge2$ the column $S_{l-1}$ is constant in $x$.
+\end{lemma}
+\begin{proof}
+The moment bounds follow from the initial-field estimates
+in the proof of Proposition~\ref{prop:shift} and concentration
+of the empirical moments by the quantitative recursion.
+The empty activation coefficient has limiting second moment
+at most the initial per-input second moment by Jensen.
+This is strictly below one by strict boundedness of tanh and
+finite Gaussian variance.
+
+For an interior reverse query $q_l^0$, condition on the scalar
+forward mask $m_l(x)=\phi'(z_l^0(x))$ on the entire cube.
+The incoming old reverse field is an independent centered
+Gaussian process. Its covariance kernel has positive coefficient
+in every fixed power of $x^\top y/d$, by the squared Hermite
+expansion of the derivative-mask kernels and the nonzero
+Gaussian biases as in~\cite{deep}. Hence it dominates a positive
+constant times $d^{-k}$ times the degree-$k$ character projection
+in positive semidefinite order. For the bottom argument use
+$k-1$ in this covariance statement. The conditional standard
+deviation of each indicated scaled linear combination is thus
+at least a positive constant times
+$\min_{u}\E[m_l(X)\mid X_{[r]}=u]$.
+Indeed the Gram on relevant degree-$k$ characters weighted by
+the mask is bounded below by this minimum times the identity.
+The coefficient vector is fixed and nonzero, also for each
+bottom pattern. The minimum has all inverse moments bounded
+by Jensen and $\phi'(z)\ge e^{-2|z|}$, since there are only
+finitely many patterns and each preactivation is Gaussian
+of bounded variance. Therefore the scalar small-interval
+probability at radius $h$ is $O(h)$.
+
+At the top use the old Walsh coefficient limit
+of~\cite{directions}. In its notation the constant
+preactivation is $P=b_H+\lambda_H Z_{H,\emptyset}$, with
+the smoothed derivative mask $D(z)=\E_G\phi'(z+\sqrt{v_H}G)$.
+For $k=0$ the limiting variable is $\widehat f(\emptyset)aD(P)$
+with bounded inverse moments of $D(P)$. For $k\ge1$ each
+scaled degree-$k$ mask coefficient is
+\[
+    \lambda_H D'(P) Z_{H,S}
+                  +\text{a polynomial in lower-degree coordinates},
+                          \qquad |S|=k .
+\]
+This follows by keeping the monomials whose index sets partition
+$S$ in the Taylor expansion. The $Z_{H,S}$ are independent
+centered Gaussians of fixed positive variances, independent of
+the lower coordinates and readout. The factor $D'(P)$ has
+power-small lower tail at inverse polynomial thresholds.
+Indeed it is real analytic and not identically zero, with
+finitely many zeros on each compact interval and finite
+order at each zero. At $+\infty$, $e^{2z}D'(z)$ tends to
+$-8\E e^{-2\sqrt{v_H}G}$ by the tanh formula and dominated
+convergence, and the other tail follows by oddness. Use the
+Gaussian tail of $P$. Restricting both $|D'(P)|$ and $|a|$
+to exceed $d^{-\epsilon/4}$, the conditional Gaussian bound
+on the remaining linear combination gives the assertion in
+the limiting law.
+
+The scaled old coefficients in the scalar law at dimension $d$
+are coupled in $L^2$ to this limiting law with power accuracy
+by~\cite{directions}. Choose $\epsilon$ sufficiently small,
+then use Markov. The quantitative recursion transfers all
+these small-interval estimates to empirical fractions using
+smooth upper indicators at twice the radius. Finally smooth
+each sign by $\phi(d^{2\epsilon}\,\cdot)$. Its empirical RMS
+change is power-small by the small margins just bounded.
+The corresponding smooth inner products have scalar expectation
+zero by readout sign symmetry. Indeed all initial activation
+coefficients remain unchanged while every reverse coefficient
+changes sign. They concentrate to negligible accuracy by the
+quantitative recursion. This proves the last claim by
+Cauchy--Schwarz.
+\end{proof}
+
+\begin{lemma}\label{lem:bottom}
+For $k\ge1$ fix $b<1/2$ positive. There is a set $I$ of bottom
+rows with $\E|I|=O(m d^{-b})$ such that every row outside
+$I$ at all steps $1\le t\le T$ has feature $S_{1,i}(x)$ up
+to $\exp(-d^c)$ and derivative mask at most $\exp(-d^c)$,
+outside sets of empirical and test measure at most
+$\exp(-d^c)$ per row, for some $c>0$.
+\end{lemma}
+
+\begin{proof}
+This is the sparse bottom estimate of~\cite{linear} at a larger
+gradient scale. We give the relevant exponents. The leading term
+of $W^1 x$ at each row is
+\[
+                   M\sqrt d \sum_{|A|=k-1}p(x)_A Q_{1,A},
+\]
+from the degree-$k$ terms of $f$ containing the trained bit.
+The remainder of the population weight increment, as a row
+vector, is $O(M)$ in each fixed moment of its Euclidean norm.
+Indeed in a relevant column the other terms use degree at
+least $k$, and in an irrelevant one at least $k+1$. Use the
+mixed difference moment estimates of Section~\ref{sec:rank}
+and the triangle inequality for the sum of squared entries
+in $L^p$. Finite-width row moments agree to negligible
+accuracy by the quantitative recursion and row exchangeability.
+The bias increment has the same bound. We may omit $F_0$
+and use the population gradient here, putting the predicted
+and sampling errors into a negligible term by conditional
+variance and the input norm, uniform over evaluation inputs.
+
+Discard any row whose leading argument before the factor
+$M\sqrt d$ has magnitude below $d^{-b}$ on any pattern.
+The expected fraction is $O(d^{-b})$ by the finite-$d$ scalar
+Gaussian argument in Lemma~\ref{lem:signs} with a smooth
+majorant. Keep only rows with initial and remainder norms
+and biases at most $M d^{1/2-b-\epsilon}$ for a fixed small
+$\epsilon>0$. By the moment bounds at a sufficiently high
+fixed order, and Markov on negligible errors, the additional
+expected fraction is $O(d^{-b})$. On the remaining rows
+subgaussianity of the sample-independent linear forms gives
+the prescribed first signs with margins at least
+$M d^{1/2-b}/2$ outside exponentially small test sets in a
+power of $d$. For empirical inputs apply this estimate before
+the sample-dependent deletions and use Markov on the average
+exceptional mass.
+
+The incoming reverse signals have polynomial expected squared
+RMS uniformly in inputs through any fixed polynomial deadline.
+As in~\cite{linear}, first bound the readout RMS by
+$\nr{A^0}+t\eta$, then each operator norm in descending order
+using \eqref{eq:gd}. Discard an additional $O(d^{-b})$ fraction
+in expectation so that on every retained row the empirical
+incoming RMS stays polynomial at every step. While the good
+margins retain half their initial size the masks there are
+exponentially small, and on the rare exceptional training
+examples Cauchy--Schwarz suffices. Thus each subsequent
+first-layer change costs less than any inverse power uniformly
+in inputs on retained rows. Induction proves the lemma.
+\end{proof}

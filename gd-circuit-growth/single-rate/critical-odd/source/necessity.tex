@@ -1,0 +1,109 @@
+\section{A converse for polynomially bounded training errors}
+
+Theorem~\ref{thm:junta} permits learning rates outside the
+stable range used in the positive result. It also permits
+any polynomial number of updates. The converse uses the
+freedom to take width and sample size arbitrarily large.
+
+\paragraph{The limit at fixed dimension.}
+For each fixed $d$, finite $\eta$ and finite $T$,
+as $m,n\to\infty$ the actual trajectory through time $T$
+converges in probability in sup prediction norm to
+\eqref{eq:v}--\eqref{eq:ideal}. To see this repeat the reference
+construction~\eqref{eq:ref}. The products there have a finite
+bound depending on $d,\eta,T$, without any descent assumption.
+The Gram matrix comparison, operator norm bounds and row
+averages follow exactly as in Lemma~\ref{lem:ref}, with errors
+tending to zero. All empirical probabilities on the fixed
+cube converge to the population probabilities.
+
+For clarity, in this fixed-dimension limit the actual array
+comparison also follows by direct induction. The reference
+has bounded $\|\bar a\|,\|\bar W\|_{\op}$ in probability
+and bounded empirical fourth moment of the normalized rows
+$\sqrt m\,\bar a_i$ by their conditional Gaussian law.
+The first matrix changes by $O_{\pr}(m^{-1/2})$ at each
+step as long as $\|a\|,\|W\|_{\op}$ remain bounded in probability.
+If the displacements of $a,W$ from their references tend to
+zero in Euclidean and Frobenius norms, the preactivation
+displacement tends to zero in row RMS, and so does the
+prediction difference. The Jacobian in $a,W$ differs by
+$o_{\pr}(1)$ in norm at each point. For the term involving
+a derivative change in~\eqref{eq:row} use Cauchy--Schwarz on
+the average of
+$m\bar a_i^2|\sigma'(z_i)-\sigma'(\bar z_i)|^2$,
+since the fourth moment of the derivative difference vanishes
+by boundedness and Lipschitz continuity. All these estimates
+are uniform on the fixed finite cube. With the reference
+parameters and the population residual $r_t$, the population
+update is exactly~\eqref{eq:ref}. All other update errors tend
+to zero, proving the induction. Empirical and test losses
+therefore both converge to the same deterministic losses.
+
+\paragraph{Bounding the size of the two factors.}
+Under the learning hypothesis, for each large $d$ we can
+thus choose a deterministic $t_d$ within the polynomial
+deadline with $\|\F_{t_d}-f\|_2=o(1)$ and polynomially
+bounded $\|r_t\|_2$ through that time. Indeed choose finite
+$m,n$ so large that the uniform prediction and loss comparison
+at that $d$ holds to within $1/d$ with probability at least
+$9/10$. There exists a successful realization with that
+comparison, using a tolerance tending to zero in the learning
+hypothesis. This also works if the training errors rather than
+the test errors are bounded.
+
+No balance or descent estimate is needed to control the
+factors on such a trajectory. The one-step product formula
+in Lemma~\ref{lem:balance} gives exactly
+\begin{align*}
+    \|\ca^+-\ca\|^2+\|\cW^+-\cW\|_{\rm F}^2
+      &=q^2(a_*\|v\|^2+\|\cW v\|^2)\\
+      &=2q\ip{\F^+-\F}{r}_{L^2}
+                            -2q^3\ip{\F}{r}_{L^2}\|v\|^2 .
+\end{align*}
+The right hand side is polynomially bounded by the intermediate
+error and rate bounds. There are polynomially many steps,
+$\|\cW_0\|_{\op}=\|\ca_0\|=1$, and so $\|p_{t_d}\|$ is also
+polynomially bounded. By Lemma~\ref{lem:spec} this implies
+$\|P_{>l}\F_{t_d}\|_2=o(1)$ for some fixed $l$, hence
+$\|P_{>l} f\|_2=o(1)$.
+
+\paragraph{The Boolean step.}
+We give the low-degree stability argument to keep the conclusion
+self-contained. On the cube a polynomial $p$ of degree $l$
+satisfies $\|p\|_4\le 3^{l/2}\|p\|_2$. This follows by induction
+splitting $p=v+x_i w$, expanding
+$\E p^4=\E(v^4+6v^2w^2+w^4)$ and applying Cauchy--Schwarz.
+Now let $p=P_{\le l} f$. Applying this inequality also to
+$p^2$ gives a uniform eighth moment bound. Hence $\|p-f\|_4=o(1)$
+by interpolation and $\|p^2-1\|_2=o(1)$ by H\"older since $f$
+is Boolean.
+
+Let $\partial_i$ denote the half-difference in bit $i$ and
+$b_i=\|\partial_i p\|_2^2$. Writing $w=\partial_i p$,
+\[
+ b_i=\E[v^2w^2+w^4+(1-p^2)w^2]
+ \le\tfrac14\|\partial_i(p^2)\|_2^2
+                  +9^l b_i^2+3^l\|1-p^2\|_2 b_i .
+\]
+For all large $d$, summing over $b_i\le1/(4\cdot9^l)$
+gives at most $l\|1-p^2\|_2^2=o(1)$ for their total $b_i$,
+by Parseval applied to $p^2$. Since $\sum b_i\le l$,
+only boundedly many bits remain. Conditional expectation
+of $p$ on them discards squared norm at most the small sum
+just bounded. It is odd. Round to a sign, resolving ties
+oppositely on opposite inputs, including one extra bit if
+necessary. This gives an odd bounded junta disagreeing with
+$f$ on probability $o(1)$.
+
+Conversely, if such a rule exists, choose fixed odd $k$
+at least the number of its bits. Then $\|P_{>k} f\|_2=o(1)$.
+Choose the learning rate in~\eqref{eq:budget} at its upper
+bound and take $\tau$ of order $d^{k/2}(\log d)^2$.
+Theorem~\ref{thm:main} yields vanishing test error. All
+intermediate test errors are bounded with high probability
+by Proposition~\ref{prop:transfer} and reference descent.
+The same holds for empirical errors by the sup comparison and
+Hoeffding's bound on the polynomially bounded deterministic
+residuals, uniformly over these polynomially many times.
+This proves Theorem~\ref{thm:junta}.

@@ -1,0 +1,139 @@
+\section{Initial amplification and its delay}\label{sec:pre}
+
+Follow the deterministic grid
+\begin{equation}\label{eq:earlygrid}
+       z_t=h\Lambda q t,\qquad p_t=p_\infty(z_t).
+\end{equation}
+At $q=0$ the grid is constant. Use the reference
+$\Theta_*(z_t)$ of~\eqref{eq:product}. The $O(d^{-30})$
+difference from the finite $p$ may be absorbed throughout.
+In~\eqref{eq:shape} take $P$ equal to the finite $p$
+up to a negligible increase and use $\|y\|=p+O(1/p)$.
+For a fixed small $\epsilon>0$ let $t_\epsilon$ be the
+first index reaching $p_t\ge\epsilon R$ when $q$ stays
+bounded below. The comparison uses the following estimates
+through that index.
+
+\paragraph{The remaining mask terms.}
+Under $D\le p/10$,
+\begin{equation}\label{eq:maske}
+      \|\mathcal M\|\le C\lambda p (p/R) D
+                                 +C\lambda^2 p^4 E_t ,
+\end{equation}
+where, as in~\eqref{eq:ref}, $E_t$ has bounded expectation
+on the high-probability initial events. To see this, set
+$K=R/p$. The portions of $a_*$ and $w_*$ above the respective
+scaled thresholds $K p$ and $K p^2$ have RMS at most
+$E_t p/K^2$ and $E_t p^2/K^2$ by their sixth moments.
+The normalized preactivation differences have RMS at most
+$C\lambda D$ and $C\lambda p D$ by~\eqref{eq:feature}
+and~\eqref{eq:current}. Thus
+\begin{align*}
+ \|(\Delta D_3)a_*\|_n
+       &\le C K\lambda p^2 D+C E_t p/K^2,\\
+ \|(\Delta D_2)V_*^\top D_{3*}a_*\|_n
+       &\le C K\lambda p^2 D+C E_t(p^2/K^2+\lambda p^4).
+\end{align*}
+The latter uses~\eqref{eq:ref} to work with $w_*$.
+Multiplying these bounds by $C\lambda p$ and $C\lambda$
+in~\eqref{eq:maskpart} proves~\eqref{eq:maske}.
+
+\paragraph{Before the rapid growth.}
+For any targets, consider only the grid through
+$t\le C R^3 L$ and $qht\le b_*-\delta$. Then $p_t$
+stays bounded by a constant depending on $\delta$.
+We do not need Lemma~\ref{lem:coupling} in this case.
+The crude bound $\|\mathcal B\|\le C_\delta\lambda D$
+follows from its product formulas and~\eqref{eq:current}.
+The feedback term $\alpha^2 J^* G$ is bounded by
+$C\alpha^2\lambda^2\size^5$. Combining these bounds with
+\eqref{eq:ref},~\eqref{eq:maske} and the Euler error
+$O(h^2 p^3)$ from~\eqref{eq:size}, the distance to the
+reference obeys
+\[
+     D^+\le(1+C_\delta h)D+C_\delta h\lambda E_t .
+\]
+Initially $D=0$, so the maximum distance on this interval
+is $O_{\pr}(\lambda)$ by iteration and the bounded first
+moments. This closes the provisional size and distance
+conditions by induction through the first possible exit.
+The predictor is $O_{\pr}(\alpha\lambda)$ in test RMS.
+
+The same score bound through every fixed $C R^3 L$
+holds when one of $W,V,a$ is frozen. In that case
+the derivative in the two remaining arrays is at most
+$C\lambda\size$ in RMS. This follows by counting the
+remaining growing factors in~\eqref{eq:J} and separating
+initial matrices as in~\eqref{eq:current}. For example
+with $V=V_0$, the third feature projection bound costs
+$C\lambda\size$ since only $U_2$ can change.
+While the residual is bounded by two in RMS,
+$\size^+\le(1+C h)\size$ up to negligible errors, hence
+$\size$ stays bounded and the residual bound holds. For
+the initial linearization the derivative of the scaled
+score into sample and test RMS has norm $O(\alpha\lambda)$,
+including the input matrix. The sample residual is
+contractive and the total test change is $O(\alpha\lambda)$.
+This proves part 3 of the theorem.
+
+\begin{lemma}\label{lem:entry}
+For the positive targets specified at the start of
+Section~\ref{sec:coupling},
+\begin{equation}\label{eq:entrytime}
+ \frac{t_\epsilon-t_c}{R^2 L}
+             =-\frac1{\Lambda q_\infty\epsilon}+o(1)
+\end{equation}
+for each fixed sufficiently small $\epsilon$.
+For every $\xi>0$ there are $K_\xi$ and $\epsilon_\xi>0$
+such that for fixed $0<\epsilon\le\epsilon_\xi$, with
+limiting probability at least $1-\xi$,
+\begin{equation}\label{eq:entry}
+   \max_{t\le t_\epsilon}\frac{D_t}{p_t}
+             \le K_\xi\epsilon^2,\qquad
+        D_{t_\epsilon}\le K_\xi\epsilon^3 R .
+\end{equation}
+The scores vanish uniformly in sample and test RMS on
+these events.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:size} gives
+$z_\infty-z=1/p_\infty+O(1/p_\infty^3)$ at large sizes.
+The last grid step changes $p$ by $O(h p^2)$ there.
+This proves~\eqref{eq:entrytime} and $p_{t_\epsilon}
+=\epsilon R+o(1)$.
+
+Take $\nu=2.95$ as above. Up to a small fixed cutoff
+on $D/p$ and with $\epsilon$ small, the same update
+comparison as on the bounded interval now gives
+\[
+ D^+\le[1+h(C+\nu\Lambda q p)]D+
+                        C h\lambda p^4 E_t .
+\]
+Indeed apply~\eqref{eq:coupling},~\eqref{eq:maske},
+the strict numerical margin and $q\to q_\infty$.
+The feedback term costs at most
+$C\alpha^2\lambda^2p^5\le C h\lambda p^4$
+since $\alpha p$ is bounded. The product of the
+multipliers from $l$ through $t-1$ is at most
+$C(p_t/p_l)^\nu$, by summing
+$h\Lambda q p_j$ using~\eqref{eq:size}. The logarithmic
+sum has bounded error since the second-order terms
+sum to $O(h\int p^2\,dz)=O(h\epsilon R)$.
+Also
+\[
+   \sum_{t<t_\epsilon} h p_t^{\,4-\nu}
+               \le C(\epsilon R)^{3-\nu}
+\]
+by integrating $p^{2-\nu}$ for the large sizes.
+The same bound with an additional factor $E_t$ inside
+the sum holds up to a constant depending on $\xi$ outside
+probability $\xi$, by Markov. Thus
+\[
+         D_t\le C_\xi\lambda p_t^\nu(\epsilon R)^{3-\nu}
+\]
+uniformly up to the first possible exit. This improves
+the cutoff on $D/p$ for sufficiently small $\epsilon$
+and gives~\eqref{eq:entry}. By~\eqref{eq:current} the
+RMS of $\alpha G$ is at most $C\alpha\lambda p^3
+=O(1/L)$ there.
+\end{proof}

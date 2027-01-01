@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a Boolean rule from the sign of its linear projection},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\avv}[2]{\langle #1,#2\rangle}
+\newcommand{\dir}{\operatorname{dir}}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\Sig}{\mathfrak S}
+\newcommand{\PhiOld}{P}
+\title{Learning a Boolean rule from the sign\\of its linear projection}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a balanced Boolean label, does taking the sign of its
+least-squares linear predictor recover it? We give a Gaussian
+network regime where this is exactly the criterion for strong
+learning by gradient descent. The result concerns a bounded
+number of relevant bits with no ties in the linear prediction
+and nonzero correlation after taking its sign. One, two and three
+hidden layers work with unit Gaussian variance factors. At greater
+fixed depths one can choose a single common Gaussian variance
+factor for all upper matrices. The criterion holds at every
+positive factor except possibly a discrete set depending only
+on depth. For arbitrary fixed factors we give a test by
+integrals over a fixed number of variables, independent even
+of the number of relevant bits.
+
+All layers train simultaneously on one reused sample with one
+common rate on squared loss. We consider polynomially many
+updates, with a polylogarithmic effective readout time.
+A key issue with a linear signal is that the first updates
+are too small for a direct information bound based on storing
+the bottom weights. We store weights only on a sparse set of
+neurons and test for rare failures by their input probability.
+\end{abstract}
+
+\section{When does a linear prediction suffice?}
+
+Let $X$ consist of $d$ independent uniform signs. A balanced
+sign-valued label $f(X)$ depends on at most $r$ unknown bits,
+$r$ fixed. Write
+\[
+ c_i=\E X_i f(X),\qquad
+ p(x)=\sum_i c_i x_i,\qquad R(x)=\sgn p(x),\qquad
+ \mu=\E f(X)R(X).
+\]
+Assume $p(x)$ never vanishes and $\mu\ne0$. The rule on its
+relevant bits is fixed as $d\to\infty$. The function $p$ is
+the least-squares projection onto the linear functions. Since
+$R(-x)=-R(x)$, balance implies $\E[f\mid R]=\mu R$.
+If $R$ determines the label then $f=R$, since
+$\E fp=\sum c_i^2>0$. We will see that the prediction $\mu R$
+also describes networks that learn imperfectly.
+
+\paragraph{Learner and scales.}
+For a fixed number $H\ge1$ of hidden layers take common width
+$m$, $\phi=\tanh$ and
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\qquad
+                     V_l=U_l/\sqrt m\quad(2\le l\le H),\\
+ F(x)&=a^\top h_H(x)/(mL).
+\end{align*}
+All entries start as independent centered Gaussians of variance
+$1/d$ in $W$, $\lambda_l^2$ in $U_l$ and one in the biases
+and $a$. The constants $\lambda_l>0$ affect only initialization.
+Use $n$ independent examples once drawn and reused. Train every
+entry of $W,b_l,U_l,a$ by simultaneous gradient descent at
+common rate $m\eta L^2$ on the empirical average of
+$(F-f)^2/2$. Set
+\begin{align}
+ D&=d^\delta,\qquad L=D/\eta,\qquad \eta=d^{-\zeta},
+                                         \label{eq:rate}\\
+ T_0&=\left\lceil(\log d)^{1/8}/\eta\right\rceil,\qquad
+ T=\left\lfloor(\log d)^{1/4}/\eta\right\rfloor .\nonumber
+\end{align}
+Equivalently use the average $a^\top h_H/m$, labels $L f$
+and step $m\eta$, dividing predictions by $L$ afterwards.
+Take $0<\delta<1/2$ at $H\le2$, and $1/3<\delta<1/2$
+at $H\ge3$.
+
+\begin{theorem}\label{thm:main}
+For sufficiently small fixed $\zeta>0$, the following holds at
+all equal widths and sample sizes independently above sufficiently
+large polynomial thresholds in $d$. The network has one of two
+limits $g$ as specified below. With probability tending to one,
+\begin{align*}
+    \max_{T_0\le t\le T}\E_X(F_t(X)-g(X))^2 &= o(1),\\
+    \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2
+                                     &=\E(f(X)-g(X))^2+o(1).
+\end{align*}
+The test input is independent of the trained network.
+\begin{enumerate}
+\item At one and two hidden layers, $g=\mu R$.
+\item At $H\ge3$ the limit is either $\mu R$ or zero.
+The integral test of Section~\ref{sec:test} determines which.
+It uses only $H$, the variance factors and the sign of $\mu$.
+\item At $H\ge3$ take a common $\lambda_l=s>0$ for every
+$l\ge2$. Then $g=\mu R$ for all sufficiently small $s>0$
+and for all $s>0$ outside a possibly empty discrete set
+depending only on $H$. More generally the same conclusions
+hold along any fixed positive ray $\lambda_l=s c_l'$,
+with the exceptional set allowed to depend also on the ray.
+At $H=3$ the common unit factor works.
+\end{enumerate}
+Thus outside the possible exceptional set, and unconditionally
+at $H\le2$, strong learning in the window is equivalent to
+$f(x)=\sgn\sum_i c_i x_i$ on the entire cube.
+\end{theorem}
+
+The exceptional set has no accumulation point in $(0,\infty)$.
+In particular almost every arbitrarily small fixed change of
+the common variance factor near one works, and the exceptional
+set for arbitrary factors has Lebesgue measure zero by polar
+coordinates. Section~\ref{sec:unit} certifies the unit factor at $H=3$.
+At larger fixed depths, a companion paper~\cite{unit} proves that the unit factor works by normalizing the two-pattern contrast at each layer.
+
+For example majority of a fixed odd number of hidden signs
+passes the test. There are also rules with no ties and positive
+sign correlation that fail it. A tie-free example is
+\[
+       f(x)=x_1\big(1-2\one_{\{x_2=x_3=x_4\}}\big).
+\]
+Then $p=x_1/2$ and $\mu=1/2$, giving a squared loss floor
+of at least $3/4$. The theorem concerns this normalization
+and time window. It does not exclude learning by other choices
+of scale or training time.
+
+\input{test}
+\input{generic}
+\input{code}
+\input{adaptive}
+\input{unit}
+\begin{thebibliography}{9}
+\bibitem{directions}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A finite direction test for learning with deep Gaussian
+networks}. AI-works, 2026.
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, 2026.
+\bibitem{recursion}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a
+Gaussian recursion?} AI-works, 2026.
+\bibitem{unit}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A linear signal survives every fixed depth at unit Gaussian gain}.
+AI-works, companion paper.
+\end{thebibliography}
+\end{document}

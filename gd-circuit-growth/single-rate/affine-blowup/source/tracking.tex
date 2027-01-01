@@ -1,0 +1,170 @@
+\section{Following the product up to a fixed small error}\label{sec:tracking}
+
+At step $t$ let $D$ denote the Euclidean distance of
+$\Theta$ from $\Theta_*(z_t)$ in parameter space, with
+block distances $D_a,D_V,D_W$. In this section $D$ alone
+is a scalar. Write $P=P_t$. Set
+\[
+       r_*=f-\alpha_t\zeta,\qquad R_*=\|r_*\|_n .
+\]
+On the early, bounded comparison grid take $\alpha_t=0$.
+In both comparisons $z_{t+1}-z_t=\lambda\Lambda(q-\alpha_t)$.
+We work provisionally at $D\le\delta_0 P$ for a small
+fixed constant $\delta_0$. All estimates are on the
+high-probability events of the preceding sections.
+
+\begin{lemma}\label{lem:rec}
+For the ordinary gradient step the new distance obeys
+\begin{align}
+ D^+\le{}&
+ \big[1+2\lambda R_* (P+C+2D+o(P))+
+               o(\lambda P)+C\lambda^2 P^4\big]D
+       + C\lambda^2 P^4(1+E_t).                 \label{eq:distance}
+\end{align}
+The leading factor two is important for comparison near
+the time of rapid growth.
+\end{lemma}
+\begin{proof}
+All bounds on features below refer to sample norms.
+By~\eqref{eq:feature}, for every test matrix $H$,
+\begin{align}
+ \|H U_2\|_n
+   &\le \lambda(P+C+D+o(P))\|H\|_{\fro},\nonumber\\
+ \|U_2-U_{2*}\|_n
+   &\le(1+o(1))\lambda D_W,\qquad
+       \|V\|_{\op}\le P+C+D .\label{eq:leading}
+\end{align}
+For the first bound use $\|H U_2^0\|_n\le C\lambda\|H\|_{\fro}$
+and
+$\|W-W_0\|_{\fro}\le\|y-y_0\|+D_W\le P+C+D$.
+The last bound follows from~\eqref{eq:P}. These inequalities
+also hold at the reference, omitting $D$.
+
+Consider $(J_\Theta^*-J_*^*)r_*$. In its readout block
+use
+\[
+      \|U_3-U_{3*}\|_n
+       \le \|(V-V_*)U_2\|_n+\|V_*\|_{\op}\|U_2-U_{2*}\|_n .
+\]
+In the $V$ block first vary $a$ and $U_2$, leaving
+the current mask $D_3$ fixed. In the $W$ block first vary
+$a$ and $V$, leaving the current masks fixed.
+By testing against unit block variations and
+using~\eqref{eq:leading}, the norms of these three
+contributions are bounded, respectively, by
+\begin{equation}\label{eq:offdiag}
+      \lambda R_*(P+C+2D+o(P))
+             \ (D_V+D_W,\ D_a+D_W,\ D_a+D_V).
+\end{equation}
+For example the two terms in the $V$ block, tested on
+$H$, are the sample pairings of $r_*$ with
+$(a-a_*)^\top D_3 H U_2$ and
+$a_*^\top D_3 H(U_2-U_{2*})$. The norm on triples of
+the displayed off-diagonal map is two.
+
+It remains to vary the masks on the starred parameters.
+First, by~\eqref{eq:tail} and Lipschitz continuity,
+\[
+ \|(D_3-D_{3*})a_*\|_n
+       \le C P\lambda^{-1/10}\|V U_2-V_*U_{2*}\|_n+d^{-29}
+       \le C\lambda^{9/10}P^2 D+d^{-29}.
+\]
+When tested on a unit $V$ or $W$ variation this is
+multiplied by at most $C\lambda P$, by H\"older with
+$\|r_*\|_{4,n}\le C$ and~\eqref{eq:J}. Here
+$\|r_*\|_{4,n}$ is the empirical fourth moment norm.
+For the change in $D_2$ we have
+\[
+ \|(D_2-D_{2*})V_*^\top D_{3*}a_*\|_n
+       \le C\lambda^{9/10}P^2 D+
+                      C\lambda P^4 E_t+d^{-29}
+\]
+by~\eqref{eq:back},~\eqref{eq:tail} applied to $w_*$ and
+the first-layer RMS bound. This expression is multiplied
+by at most $C\lambda$. Since
+$\lambda^{9/10}P^2=o(1)$, all the mask errors total at most
+$o(\lambda P)D+C\lambda^2 P^4(1+E_t)$.
+
+Finally, on the grid~\eqref{eq:clock}, replacing $r_*$ by
+the actual residual in $J_\Theta^*$
+costs at most
+\[
+       C\lambda P^2(C\lambda P^2 D+\lambda^2 P^5 E_t)
+\]
+by~\eqref{eq:J}, the mean value theorem and~\eqref{eq:refout}.
+On the bounded early grid we must also include
+$C\lambda^2 P^5$ for the reference prediction
+$\lambda\Lambda Q\zeta$ omitted in $r_*$, which costs
+$O(\lambda^2 P^4)$ since $P$ is bounded on that grid.
+The second displayed contribution is $O(\lambda^2 P^4 E_t)$ since
+$\lambda P^3$ is bounded. Lemma~\ref{lem:reference}
+bounds the difference between $J_*^* r_*$ and
+$(z_{t+1}-z_t)\Theta_*'$ by $C\lambda^2 P^4 E_t$.
+The Euler error in the reference path is $O(\lambda^2 P^3)$
+by its second derivative bound, since $P$ changes by
+a vanishing relative amount. The error due to the first
+matrix is negligible as in Section~\ref{sec:features}.
+Adding these bounds to~\eqref{eq:offdiag} proves
+\eqref{eq:distance}.
+\end{proof}
+
+\paragraph{Before the transition.}
+On the bounded grid from~\eqref{eq:early}, $P$ is bounded
+uniformly with high probability. Thus iteration from $D=0$
+gives $D\le C\lambda^{1-1/40}$ by~\eqref{eq:E}, closing
+the provisional comparison. The score has RMS $O(\lambda)$
+by~\eqref{eq:J}. This proves~\eqref{eq:early}.
+
+\paragraph{Through the transition.}
+On~\eqref{eq:clock} with $q\to1$,
+\[
+       R_*^2=1-q^2+(q-\alpha_t)^2+o(1)
+\]
+uniformly by concentration of the two sample averages
+involved. Up to $t_\eps$ the ratio $R_* /(q-\alpha_t)$
+therefore tends to one for each fixed $\eps$. At large
+$P$ use~\eqref{eq:grow} to get
+\[
+  \log(P_{t+1}/P_t)
+    =\lambda\Lambda(q-\alpha_t)P_t\,
+                 (1+O(P_t^{-2})+O(\lambda P_t)).
+\]
+The part $2\lambda R_*(P+C+2D+o(P))+o(\lambda P)$
+of the multiplier increase in~\eqref{eq:distance} is
+at most $\nu\log(P_{t+1}/P_t)$ for
+$\nu=15/4$, by taking $\delta_0$ small and the lower
+cutoff for large $P$ sufficiently high. This uses
+$2/\Lambda<15/4$. On the bounded initial part the
+product of the multipliers is bounded, and
+\[
+                \sum_t\lambda^2 P_t^4\le C_\eps
+\]
+since on the increasing part it is bounded by a constant
+times $\lambda\int^{C\lambda^{-1/3}} P^2\,dP$.
+Consequently the product of multipliers from step $l$ to
+step $t$ is at most $C_\eps (P_t/P_l)^\nu$, changing the
+constant to cover endpoints. By~\eqref{eq:E},
+\[
+ D_t\le C_\eps P_t^\nu\lambda^{1-1/40},\qquad
+  \frac{D_t}{P_t}\le C_\eps
+              \lambda^{1-1/40-(\nu-1)/3}=o(1).
+\]
+Induction proves this throughout by strict improvement
+of the provisional bound. In particular the true sizes
+never exceed the polynomial allowed for the first-matrix
+estimate.
+
+At $t_\eps$ we have $\lambda P^2D=o(1)$ and
+$\lambda^2 P^5 E_{t_\eps}=o_{\pr}(1)$.
+Equations~\eqref{eq:J} and~\eqref{eq:refout} imply in
+both sample and population RMS
+\begin{equation}\label{eq:hit}
+        F_{t_\eps}=(q-\eps)\zeta+o_{\pr}(1),\qquad
+            \|F_{t_\eps}-f\|_{\rms}=\eps+o_{\pr}(1).
+\end{equation}
+The operator norms of $W,V$ and the Euclidean norm of
+$a$ are each $(1+o(1))P_{t_\eps}$, using
+$W_*=W_0+(y-y_0)v^\top$. This establishes the simultaneous
+growth of all three factors. It remains to show that the
+actual network retains the fit through the later fixed
+budgets in~\eqref{eq:late}.

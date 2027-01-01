@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a deep network learns a weak signal and misses the rest of the rule},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\la}{\lambda}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\supp}{\operatorname{supp}}
+\title{When a deep network learns a weak signal\\ and misses the rest of the rule}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Boolean rule can have a small circuit and an inverse-polynomial
+correlation with an input bit. Can gradient descent turn this
+foothold into accurate prediction? We give a class of rules for
+which the first step helps, but even polynomially many updates
+extract only a vanishing fraction of the signal. In one example
+the best test mean squared error is $1-s^2$ up to errors smaller
+than any prescribed inverse polynomial, where $s$ is the
+correlation with the bit. The rest of the rule is a parity.
+We use dense tanh networks of arbitrary fixed depth with independent
+Gaussian initialization, a common learning rate and all layers
+trained on the same sample. The result applies at sufficiently
+large polynomial widths and can use many fewer examples than
+parameters. We also characterize inverse-polynomial improvement
+over zero. The criterion is inverse-polynomial mass at bounded
+Fourier degree, even for targets with mass on the very highest degrees.
+\end{abstract}
+
+\section{An easy bit and a hard rule}
+Let $X$ consist of $d$ independent uniform signs. Reserve one bit
+$X_1$ and partition the rest into $r+1$ nearly equal groups, where
+$r=\lceil p\log_2 d\rceil$ for a fixed $p>1/2$.
+Let $B_0,\ldots,B_r$ be the products of the signs in these groups.
+Predict
+\[
+ f(X)=
+ \begin{cases}
+ X_1 & \text{if }B_1=\cdots=B_r=1,\\
+ B_0 & \text{otherwise}.
+ \end{cases}
+\]
+This takes $O(d)$ gates of fan-in two. Write $s=2^{-r}$. The best
+affine predictor is $sX_1$. In fact every polynomial of fixed degree
+has the same obstacle for large $d$. Every remaining term in the
+Fourier expansion contains a whole group. The question is whether
+training the features changes this conclusion.
+
+\paragraph{Network and units.}
+Fix the number $H\ge1$ of hidden layers, all of width $m$.
+Use $\phi=\tanh$ and
+\begin{align*}
+ z_1&=Wx+b_1,& h_l&=\phi(z_l),\\
+ z_l&=V_lh_{l-1}+b_l,\quad V_l=U_l/\sqrt m\quad(2\le l\le H),
+ &F&=a^\top h_H/m.
+\end{align*}
+Initialize all entries of $W,U_l,b_l,a$ as independent centered
+Gaussians of variance one except for $W$, whose entries have
+variance $1/d$. On $n$ independent training examples, minimize
+the empirical average of $(F-f)^2/2$. Each step is simultaneous
+gradient descent at the same rate $m\eta$ on every entry of
+$W,U_l,b_l,a$. Reuse the sample throughout. Thus the factor
+$1/\sqrt m$ in the upper hidden layers is part of the forward map.
+Training the entries of $V_l$ directly at the same rate would give
+different dynamics. Test errors use a fresh $X$ conditional on training.
+All statements about high probability mean probability tending to one
+as $d\to\infty$.
+
+Throughout, a \emph{wide run} through $d^A$ steps at precision $d^{-Q}$
+uses $m=\lceil d^B\rceil$ for any sufficiently large fixed $B$, and
+$n\ge m^{3/2}$. The lower threshold for $B$ can depend on $A,Q,H$
+and the fixed exponents in a hypothesis. Results with a prescribed
+rate hold for each deterministic choice $0<\eta\le\eta_*(H)$ unless
+specified otherwise. The constant $\eta_*>0$ is independent of
+dimension. With two or more hidden layers $n=\lceil m^{3/2}\rceil$
+is sublinear in the number of parameters.
+
+\begin{theorem}[The gated parity rule]\label{thm:gate}
+For the rule above fix $Q>0$, $A>0$ and a constant rate parameter
+$0<\eta\le\eta_*$. In a wide run, with high probability,
+\[
+ \min_{0\le t\le d^A}\E_X(F_t-f)^2=1-s^2+O(d^{-Q}).
+\]
+The first step gains $\Theta(s^2)$ over the zero predictor.
+Throughout steps $1$ through $\lfloor d^A\rfloor$ the test sign
+accuracy is $1/2+o(1)$.
+\end{theorem}
+The width exponent is allowed to increase with $Q$. In particular the
+conclusion excludes strong learning guarantees that would hold above
+arbitrary polynomial width and sample thresholds at these rates.
+It leaves open smaller samples, large rates and different scalings.
+
+\subsection{What can be learned weakly?}
+Write $\chi_S(x)=\prod_{i\in S}x_i$ and let $P_j$ be orthogonal
+projection onto the span of the $\chi_S$ with $|S|=j$. Unless
+marked otherwise norms of functions are test RMS. Say a Boolean
+family is \emph{weakly learned} if some fixed exponents $A,D,C>0$
+and a prescribed rate in the stated range (possibly dimension
+dependent) give, for each fixed $B\ge C$ and $n\ge m^{3/2}$,
+a test MSE at most $1-d^{-D}$ somewhere by $d^A$ steps with high
+probability.
+\begin{theorem}\label{thm:weak}
+Weak learning is equivalent to the existence of fixed $k,P$ with
+$\|P_{\le k}f\|_2\ge d^{-P}$ for all sufficiently large $d$.
+One step suffices for the positive direction.
+\end{theorem}
+
+The following estimate draws a distinction between making some
+progress and learning the target. It extends the small-signal
+phenomenon for one hidden layer~\cite{small} to depth.
+\begin{theorem}[Weak signals stay small]\label{thm:small}
+Suppose $|f|\le1$ and, for some $\delta>0$ and every fixed
+$j\ge0$, eventually
+\begin{equation}\label{eq:small}
+         \|P_j f\|_2\le \beta d^{-j/2},\qquad \beta=d^{-\delta}.
+\end{equation}
+For each fixed $A,Q>0$ a wide run has, with high probability,
+simultaneously for $0\le t\le d^A$,
+\[
+  \|F_t-S_t\|_2\le d^{-Q},\qquad
+  \|P_j S_t\|_2\le C\beta d^{-j/2}.
+\]
+Here $S_t$ is a deterministic polynomial of bounded degree in
+the inputs, computed from a bounded number of Fourier levels of
+$f$ by the finite expansion below. Bounds on the degrees and $C$
+are independent of $d,t$. In particular test MSE is
+$\|f\|_2^2+o(1)$ throughout.
+\end{theorem}
+
+\paragraph{Idea of the proof.}
+The population tangent kernel at initialization learns level $j\ge1$
+on the scale $d^{j-1}$. The label part of a gradient update can also
+amplify small perturbations. We expand the response to the low
+Fourier levels and show that their \emph{integrated} curvature
+remains small even as the deadline grows. Edges in a tree of
+derivatives record which input factors must be paired. Counting
+these edges prevents a power of $d$ from accumulating at each
+nonlinear interaction. The remaining levels have small gradient
+and curvature along this expansion. Random finite-width outputs
+at scale $m^{-1/2}$ still matter. We follow their first-order
+response separately, since a worst-case perturbation of that
+size can change individual neurons by order one.
+
+\input{arrays}
+\input{trees}
+\input{expansion}
+\input{finite}
+\input{consequences}
+
+\begin{thebibliography}{9}
+\bibitem{small} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{When gradient descent cannot amplify weak Fourier signals}.
+Research manuscript.
+\bibitem{parity} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{Parity defeats full-batch training at Gaussian fan-in initialization}.
+Research manuscript.
+\end{thebibliography}
+\end{document}

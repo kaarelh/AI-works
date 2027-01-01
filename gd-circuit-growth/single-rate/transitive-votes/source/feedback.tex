@@ -1,0 +1,131 @@
+\section{A finite system with feedback}\label{sec:feedback}
+
+At entry fix $c=y/\|y\|$ and $g_i=\sqrt m (u_a)_i$
+from the product system at $t_e$. Use
+$\mean{v_i}=m^{-1}\sum_i v_i$ and
+$|v|_m=(\mean{v_i^2})^{1/2}$ for scalar arrays.
+In particular $|g|_m=1$. Write
+\[
+ \gamma=\Lambda q,\qquad
+          s_0=-1/(\gamma\epsilon),\qquad
+             s=s_0+(t-t_e)\alpha/R .
+\]
+The interval through $T$ is contained in
+$s_0\le s\le S:=2+2 L^b$ for large $d$ by
+Lemma~\ref{lem:entry}.
+For every neuron use coordinates $A_i,Y_i$, and use
+one common coefficient $p$. Initialize at $s_0$ with
+$A_i=Y_i=\epsilon g_i$ and $p=\epsilon$. Consider
+\begin{align}
+     \widehat F(Z)&=L^{-1}\mean{A_i\Psi(Y_i p Z)},\qquad
+                   r=f-\widehat F(Z),\nonumber\\
+ A_i'&=\E_X r\Psi(Y_i p Z),\qquad
+    Y_i'=A_i p\,\E_X r Z\Psi'(Y_i p Z),\nonumber\\
+ p'&=\mean{A_i Y_i\,\E_X r Z\Psi'(Y_i p Z)} .
+                                             \label{eq:ode}
+\end{align}
+These are population averages over the actual vote count
+at dimension $d$. We keep the empirical scalar coordinates
+$g_i$, including their dependence on the initial product.
+There is no limit law to estimate in this equation.
+
+\begin{lemma}\label{lem:bounds}
+The system exists on the stated interval.
+It satisfies $p^2=|Y|_m^2$ and $\|r\|_2\le2$.
+For $s\le-S_0$ with $S_0$ a sufficiently large fixed
+constant, write $P(s)=1/(-\gamma s)$. Then
+\begin{equation}\label{eq:envelope}
+ |A_i|,|Y_i|\le |g_i|P(1+C P^3),\qquad
+     |p|\le P(1+C P^3),\qquad
+            |\widehat F(Z)|\le C P^3 |Z|/L .
+\end{equation}
+On $[-S_0,S]$,
+\begin{equation}\label{eq:latebound}
+ |A_i|+|Y_i|\le L^C(1+|g_i|),\qquad
+       |p|+\sup_z|\widehat F(z)|\le L^C .
+\end{equation}
+On the entire interval the first two time derivatives
+of the coordinates are bounded by $L^C$ times a fixed
+polynomial in $1+|g_i|$, with high probability over the
+initialization. For the scalar $p$ the derivative bounds
+are $L^C$.
+\end{lemma}
+\begin{proof}
+Use local smoothness and the identities
+\[
+     (p^2)'=(|Y|_m^2)',\qquad
+       \frac{d}{ds}\frac{\|r\|_2^2}2
+                =-L^{-1}\big(|A'|_m^2+|Y'|_m^2+(p')^2\big).
+\]
+Since $|\widehat F|\le |A|_m/L$ the initial residual
+has RMS at most two. The energy identity prevents finite
+escape and bounds the path length on $[-S_0,S]$ by
+$C\sqrt{L(S+S_0)}$. With the early bounds, this controls
+the RMS coordinates there. Also $|A_i'|\le2$ and
+$|Y_i'|\le C |A_i p|$, proving~\eqref{eq:latebound}.
+
+For the early bound, $\Psi$ is odd and
+$0<\Psi'\le\Lambda$. Since $m(Z)Z\ge0$,
+\[
+  |\E f\Psi(Y_i p Z)|\le\Lambda q |Y_i p|,\qquad
+           |\E f Z\Psi'(Y_i p Z)|\le\Lambda q .
+\]
+If $|A_i|,|Y_i|\le |g_i| z$ for all $i$, then
+$|p|\le z$ and $|\widehat F|\le\Lambda z^3 |Z|/L$
+by Cauchy--Schwarz. Thus the scalar envelope solving
+$z'=\gamma z^2+C z^5$, $z(s_0)=\epsilon$ bounds both
+arrays as above. This is the ordinary upper differential
+inequality for the maximum of the ratios to $|g_i|$,
+with zero initial coordinates staying zero.
+It gives $z\le P(1+C'P^3)$ while $P$ is small.
+Indeed $1/z=1/P-C\int_{s_0}^s z^3\,du$ and under
+$z\le2P$ the integral is $O(P^2)$. This closes the
+comparison and proves~\eqref{eq:envelope}.
+Finally differentiate~\eqref{eq:ode} using bounded
+derivatives of $\Psi$, bounded fixed moments of $Z$
+and bounded empirical fixed moments of $g_i$ by the
+normalized Gaussian representation of $u_a$.
+\end{proof}
+
+Embed the system into network parameters by
+\begin{equation}\label{eq:secondpath}
+    \Theta_\circ(s)=
+    \left(R A/\sqrt m,\ V_0+R(Y/\sqrt m)c^\top,\
+                         W_0+R p c v^\top\right).
+\end{equation}
+Here $A,Y$ are vectors of the unnormalized coordinates
+in~\eqref{eq:ode}. At $s=s_0$ the reference differs
+from the product reference at entry by $O(1)$ in parameter
+norm, since the rank-one approximations in
+Section~\ref{sec:early} apply and the entry grid overshoots
+$\epsilon R$ by $O(\alpha\lambda(\epsilon R)^2)$.
+The curve~\eqref{eq:secondpath} is a deterministic
+function of the initial product data, $B_0$ and the
+target. The empirical sample plays no role in its
+definition.
+
+\paragraph{Tail and shape conditions.}
+For $s\le-S_0$, this path has~\eqref{eq:shape}
+with size $P_*=R P(1+C P^3)$,
+$u_*=R A/(\sqrt m P_*)$, $w=R Y/(\sqrt m P_*)$,
+$r=R p$ and $E=E'=0$. The diffuse-vector bounds follow
+from~\eqref{eq:envelope} and the empirical fourth moments.
+Equation~\eqref{eq:shift} follows from exactly the
+row estimate of Section~\ref{sec:early}. The matrix $W_*$
+here may depend on the left rotation through $p$, so
+we justify the use of that estimate explicitly.
+For any deterministic scalar $p$ in the displayed range,
+the function $U_{2*}-U_2^0$ depends on the right basis
+and the input features but is independent of the left
+rotation. The rotational argument for $V_0(U_{2*}-U_2^0)$
+therefore applies on a grid in $p$ of spacing $d^{-100}$.
+The change from rounding costs at most
+$C R\lambda d^{-100}$ in total RMS by~\eqref{eq:base}.
+Hence at most $d^{-62}$ of the rows can have scaled
+coordinate RMS rounding error larger than $R^{-1/2}$
+by summing their squares. Choose sufficiently high fixed
+moments before the polynomial union on the grid.
+The remaining row argument uses~\eqref{eq:proj2} and the
+bound $|\sqrt m w_i|\le |g_i|$, and is unchanged.
+This verifies~\eqref{eq:shift} uniformly for the
+second path as required.

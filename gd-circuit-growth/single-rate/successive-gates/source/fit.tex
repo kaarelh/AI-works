@@ -1,0 +1,156 @@
+\section{Fitting under continued feature changes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:groups}, part 1]
+For GELU the identity $\phi(z)-\phi(-z)=z$ implies
+\[
+                   K(h,h')\succeq \tfrac14 z_h^\top z_{h'}
+\]
+in positive semidefinite order. Indeed in the first term of
+\eqref{eq:kernel} the odd part is linear, the even part is
+orthogonal to it, and the second term is itself a kernel.
+Consequently the function $h\mapsto v^\top h/\sqrt m$
+belongs to $\mathcal H$ with norm at most $2|v|$.
+One can use the linear coordinates in the direct sum feature
+map of this decomposition.
+
+For tanh we need an approximation to this linear function
+that is uniform on the state cube. In the first kernel of
+\eqref{eq:kernel}, with $u=(u',b)$, use weight
+\[
+       (u'^\top v)\frac{\1_{\{|b|\le B_0\}}}{2\varphi(b)}
+\]
+where $\varphi$ is standard normal density. Its $L^2$ norm
+is at most $C e^{B_0^2}|v|$. Integration by parts in $u'$
+and then integration over $b$ give the desired linear function
+times
+\[
+       \tfrac12\E\big[\tanh(Z+B_0)-\tanh(Z-B_0)\big],
+        \qquad Z\sim N(0,|h|_m^2).
+\]
+The factor tends uniformly to one as $B_0\to\infty$.
+Take $B_0=(\log d)^{1/4}$. The norm cost for bounded $v$
+is $d^{o(1)}$. These constructions use the elementary
+kernel feature map fact that testing a feature vector
+against any fixed weight defines a function of kernel norm
+at most the weight norm, by orthogonal projection onto the
+closed span of feature vectors.
+
+Write $g(x)=\E[Y\mid\PP_*](x)$. Express $g$ as a bounded
+linear combination of the fixed spanning sign patterns in
+Lemma~\ref{lem:geometry}. The bounds can depend on $k$ and the
+label alphabet. By Lemma~\ref{lem:coupled} each such pattern
+occurs on a positive fraction of persistent rows up to the
+stated exceptions.
+Realize the combination on $h_t(x)$ by averaging over these
+rows for each pattern. The resulting linear coefficients in
+the normalization $v^\top h/\sqrt m$ have $|v|\le C_k$.
+This gives a single $w\in\mathcal H$ of norm $d^{o(1)}$ with
+\[
+     g_t(x)=\ip{w}{K_{h_t(x)}}_{\mathcal H},\qquad
+     \sup_{l+1\le t\le T}\Emp(g_t-g)^2=o(1).
+\]
+Indeed each row's empirical RMS error is at most $2d^{-J/2}$,
+and the sum of absolute coefficients on the unnormalized rows
+is bounded. The tanh approximation adds $o(1)$ uniformly.
+No stability property of the other rows is needed.
+
+Expand the squared distance to $w$ in \eqref{eq:w} for
+$t\ge l+1$, using \eqref{eq:predict} and
+$2r_t(F_t-g_t)=(Y-g_t)^2-r_t^2-(F_t-g_t)^2$. The squared increment
+is at most $C R^{-2}\Emp r_t^2$ by Cauchy--Schwarz. The
+remaining error from \eqref{eq:predict} costs at most
+$C R^{-2}(1+\Emp r_t^2)$. Thus
+\[
+  R(\|w_{t+1}-w\|_{\mathcal H}^2-\|w_t-w\|_{\mathcal H}^2)
+    \le \Emp(Y-g_t)^2-(1-C/R)\Emp r_t^2+C/R.
+\]
+Summing gives average training MSE at most
+$\Emp(Y-g)^2+o(1)=V_*+o(1)$ in probability.
+Here the first $l+1$ errors are bounded, the initial comparison
+cost is at most $d^{o(1)}R/T=o(1)$, and the sample mean
+of the fixed squared error concentrates.
+
+We give the generalization argument to ensure that continued
+training cannot invalidate this estimate. Uniformly through
+$T$, the score differs by $O(1/R)$ from a linear combination
+of functions
+\begin{equation}\label{eq:class}
+       x\longmapsto K(\psi(A\bar x),v),\qquad
+                  v\in[-1,1]^m,\qquad\|A\|_{\mathrm F}\le d^{C_B}.
+\end{equation}
+The sum of absolute coefficients is at most $C(1+T/R)^2$
+by \eqref{eq:w} and the residual bound. The constants can be
+taken independently of $n,M$ above the thresholds. The functions
+\eqref{eq:class} are bounded and polynomially Lipschitz in the
+displayed parameters, so for each fixed $J$ they have a uniform
+$d^{-J}$ net with logarithmic size $O_{J,B}(md\log d)$.
+By Hoeffding and a union bound, the sample averages of products
+of two such functions or of one with $Y$ are within
+$O(d^{-J})$ of their expectations, for large enough $P$.
+The same holds for $Y^2$. Expanding the square gives uniform
+error $O(d^{-J}(1+T/R)^4)$ before the $O(1/R)$ score remainder,
+which itself costs $O((1+T/R)^2/R)$ in squared loss. Taking
+$J>6$ proves a vanishing gap for every iterate simultaneously,
+so both the average and the training-selected iterate have
+the asserted bounds.
+\end{proof}
+
+\section{Why larger widths and samples need not help}
+
+\begin{proof}[Proof of Theorem~\ref{thm:groups}, part 2]
+For this direction compare to the following population recursion
+using the same initial random field $G$ and the same initial
+biases as the actual run. Start $A$ with zero nonbias columns.
+At every step use \eqref{eq:lower} with the population mean,
+setting the upper field by \eqref{eq:lazy} with the population
+mean and $e_t=0$. Use the full residual at every step, including
+the prediction from this field divided by $R$. Thus this second
+reference applies beyond the initial feature steps. As before
+the kernel recursion contracts in its homogeneous part. All
+supremum prediction bounds, the polynomial bound on the upper
+gradients and the polynomial bound on the lower weights hold
+through $D$ by the same argument.
+
+Every row of the reference $A$ stays in $S$. Initially this is
+true because $e_{d+1}\in S$ by Lemma~\ref{lem:geometry}. Thus the
+hidden states, outputs and upper gradients are constant in each
+final group. If this holds before an update, the row change is
+a combination of $v_C$ and $\E[\1_C\bar X]$ over final groups.
+Both kinds of vectors belong to $S$ by Lemma~\ref{lem:geometry}.
+This proves the induction. Every reference prediction must
+therefore incur test MSE at least $V_*$.
+
+For completeness, fix $m=d$ and write $\Delta$ for the total
+variation distance of the empirical input law to uniform.
+Let $B_t$ be the largest difference up to time $t$ in Frobenius
+norm of lower matrices and supremum norm of predictions, between
+this reference and the actual run. On the events of
+Lemma~\ref{lem:upper}, for some polynomial $Q$ in $d$ depending
+on the deadline we have
+\begin{equation}\label{eq:large}
+          B_t\le Q(d)^{t+1}\big(
+            \|A_{0,:,1:d}\|_{\mathrm F}+\Delta+M^{-1/10}\big).
+\end{equation}
+To see this, evaluate \eqref{eq:lazy} at the two current states.
+Each empirical average differs from its population counterpart
+by at most twice the integrand bound times $\Delta$, plus
+the supremum difference of integrands. The latter is bounded
+by a polynomial times the largest previous prediction and
+state differences, and the current state difference for the
+first kernel argument. The same applies after taking $m\nabla_h$,
+by Lemma~\ref{lem:upper}. Apply these bounds first to the
+gradient for the current lower update, then to the output at
+the next states, using Lipschitz continuity of $\psi,\psi'$
+and $|\bar x|\le\sqrt{d+1}$. This gives a polynomial factor
+per step as in \eqref{eq:large}, increasing $Q$ to cover the
+initial comparison and the sums over earlier steps.
+
+Choose $M,n$ above the proposed thresholds so that the right
+side tends to zero even at $t=D$. This is possible since the
+initial nonbias squared Frobenius norm has mean $md\,s^2$ tending to zero as $M$ increases at fixed $d$ and
+$\E\Delta\le\frac12\sqrt{2^d/n}$ by the multinomial variance
+and Cauchy--Schwarz. All constants in the field estimates are
+uniform in such choices. The reference MSE lower bound now
+transfers by the triangle inequality in RMS. This proves
+part 2 and completes the theorem.
+\end{proof}

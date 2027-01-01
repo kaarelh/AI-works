@@ -1,0 +1,227 @@
+\section{Gaussian convolutions from sign covariances}
+\label{sec:powers}
+
+Assume in this section that $n\to\infty$. To avoid
+confusion with the random process $D$, use $b_*$ for
+the chosen degree scale, with
+\[
+              1\ll b_*\le n,\qquad \rho=\sqrt{b_*/n}.
+\]
+We will exhibit a positive semidefinite kernel dominated
+by a known multiple of $\Gamma$. After averaging over
+inputs of each count, this kernel is close to a
+convolution on the count lattice with effective radius
+$1/\rho$. The finest scale $b_*=n$ is crucial for
+arbitrary Boolean profiles.
+
+Given $Z$, view $P(x)$ in~\eqref{eq:score} as a vector
+$f_x$ in $\DD$, and denote its normalization to unit
+norm by $\bar f_x$. This is well-defined for all large
+$d$. Indeed $\kappa$ is positive on every character
+as an operator, the mask is strictly positive, and
+$\T(t)>0$ for $|t|\le1/2$. For fixed $x$ this last
+range has probability tending to one over $X$, while
+$\E Y^2\ge c_0$. The Gaussian sign identity gives
+\begin{equation}\label{eq:sign}
+      \E_D\sigma(x)\sigma(y)
+       =\frac2\pi\arcsin\ip{\bar f_x}{\bar f_y}
+       =1-\frac2\pi\angle(f_x,f_y).
+\end{equation}
+This follows by rotational symmetry in the plane of
+the forms. The coefficients $a_m$ of
+$(2/\pi)\arcsin(s)$ are positive for odd degrees,
+zero for even degrees, and $a_m\asymp m^{-3/2}$ on
+odd degrees by the binomial series for its derivative.
+
+\paragraph{A good set of masks.}
+The terms in~\eqref{eq:expand} are vectors or lists
+of vectors in $\DD$. Write $L_*:\R^r\to\DD$ for the
+map with columns $l_i$ and $B:\R^d\to\DD$ for the
+map with columns $b_i$. Thus $l^\top z=L_* z$ and
+$b^\top x=Bx$ as vectors. Choose a good set $E$ of
+$Z$ of probability bounded below, where for fixed
+large $C$ the following properties hold.
+\begin{itemize}
+\item the singular values of $[\,a\ L_*\,]$ lie in
+$[1/C,C]$,
+\item the norms of the coefficients of $Q$ and the
+Hilbert--Schmidt norm of $B$ are bounded by $C$,
+\item $\max_i\|b_i\|_{\DD}\le n^{-1/4}$.
+\end{itemize}
+The existence follows by Lemma~\ref{lem:score} and
+Markov's inequality at high moments, using the sharper
+bound there for unused bits. We use the same notation
+for norms in $\DD$ and Euclidean norms below.
+
+Average the kernels
+$\ip{\bar f_x}{\bar f_y}^{m}$ over $Z$ conditional on
+$E$ and independently over odd $m\in[d b_*,2d b_*]$
+with probabilities proportional to $a_m$. Call the
+result $A(x,y)$. Positive semidefiniteness of every
+term,~\eqref{eq:sign} and the linear coefficient
+of $\Phi$ give
+\begin{equation}\label{eq:dom}
+                \Gamma\succeq c(d b_*)^{-1/2} A .
+\end{equation}
+Write $A_*(j,j')$ for the average of $A$ over
+independent inputs at counts $j,j'$.
+
+\begin{lemma}\label{lem:local}
+There is a function $G_d:\R^r\to\R$ that is a
+probability mixture of functions $c_1\exp(-y^\top C_1 y)$
+with $c_1$ and all eigenvalues of the symmetric matrix
+$C_1$ in $[c,C]$ for fixed $0<c<C$, such that
+\begin{equation}\label{eq:local}
+                A_*(j,j')=G_d(\rho(j-j'))+o(1)
+\end{equation}
+uniformly for bounded $\|z_j\|,\|z_{j'}\|$ and
+$\rho\|j-j'\|$. For all counts we also have, at
+every fixed $p>0$,
+\begin{equation}\label{eq:tails}
+     |A_*(j,j')|\le
+           C_p H_p(j) H_p(j') (1+\rho\|j-j'\|)^{-p},
+\end{equation}
+where $H_p\ge1$ is bounded on compact ranges of
+$z_j$ and $\E_X H_p(j(X))^2\le C_p$.
+\end{lemma}
+
+\begin{proof}
+For $Z\in E$ use the leading vectors
+\[
+         g_j=dt_0 a+dt_1\sqrt d\,L_* z_j,
+         \qquad H(x)=\|f_x-g_{j(x)}\|/u .
+\]
+By Lemma~\ref{lem:score} this last variable has bounded
+moments of all fixed orders over $Z$ in $E$ and
+independent $x$, and also for $x$ at any compact
+normalized counts. The singular value bounds and
+$\|z_j\|\le\sqrt{rn}\le\sqrt d$ give $\|g_j\|\asymp d$
+for every $j$. Also
+\begin{equation}\label{eq:sin}
+             \sin\angle(g_j,g_{j'})
+                          \ge c\frac u d\|j-j'\|.
+\end{equation}
+Indeed first use the vectors $(1,z_j/\sqrt d)$,
+$(1,z_{j'}/\sqrt d)$ of bounded norm. The distance
+of the first from the line of the second is at least
+a constant times $\|z_j-z_{j'}\|/\sqrt d$, by
+minimizing over a coefficient and using the common
+first coordinate. The map to $g_j/d$ has singular
+values bounded above and below by~\eqref{eq:eigen}
+and the good set.
+
+Normalization changes by at most twice the perturbation
+size divided by the original norm. Thus replacing the
+leading vectors by $f_x,f_y$ changes the sine by at
+most $C u(H(x)+H(y))/d$, using the projection formula
+for the sine. If $\|j-j'\|$ exceeds a sufficiently
+large multiple of $H(x)+H(y)$, the absolute inner
+product power is at most
+\[
+                 \exp(-c\rho^2\|j-j'\|^2)
+\]
+by~\eqref{eq:sin} and $m\ge d b_*$. Otherwise use
+the bound one. Together these give
+\[
+    |\ip{\bar f_x}{\bar f_y}|^m
+            \le C_p(1+H(x))^p(1+H(y))^p
+                         (1+\rho\|j-j'\|)^{-p}.
+\]
+This proves~\eqref{eq:tails} by Cauchy--Schwarz with
+$H_p(j)$ the square root of the conditional expectation
+of $(1+H(x))^{2p}$ at count $j$ over $x,Z$ given $E$.
+
+\paragraph{Expansion at nearby counts.}
+Let $P_a$ be orthogonal projection perpendicular
+to $a$. Put $L'=P_a L_*$ and $B'=P_a B$.
+On the ranges of~\eqref{eq:local} set
+\[
+          k=j-j',\qquad
+          \lambda=\sqrt{\frac m{d b_*}}\frac{d t_1}{t_0\|a\|}.
+\]
+The latter scalar is bounded above and below by positive
+constants. In probability over the restricted $Z$
+and inputs at the two counts, uniformly on these
+ranges and over $m$,
+\begin{equation}\label{eq:chart}
+     \sqrt m(\bar f_x-\bar f_y)
+        =\lambda\rho\big(2L' k+B'(x-y)\big)+o(1).
+\end{equation}
+To see this, $f_x,f_y$ differ from $dt_0 a$ by
+$O_q(\sqrt d)$, and $\|f_x-f_y\|=O_q(u/\rho)$,
+by the leading terms and $H$. The derivative of
+normalization at $dt_0 a$ is $P_a/(dt_0\|a\|)$.
+On a ball of radius half the norm there the second
+derivative is bounded by $C/d^2$. Integrating the
+derivative along the segment from $f_x$ to $f_y$
+therefore makes an error, after multiplication by
+$\sqrt m$, of order in probability
+$\sqrt m\sqrt d\,u/(\rho d^2)=O(d^{-1/2})$.
+The excluded event has vanishing probability.
+In the linear term the difference of the quadratic
+polynomials is bounded by $C\|k\|/\sqrt n$ on these
+compacts. Its contribution is $O(d^{-1/2})$ after
+scaling since $\rho\|k\|$ is bounded. The two
+remainders cost $O_q(\sqrt{b_*/d}\,n^{-1/2})$
+by~\eqref{eq:rem}. This proves~\eqref{eq:chart}.
+
+The vector on the right of~\eqref{eq:chart} is
+bounded in probability by the moment estimates.
+Since
+$\ip{\bar f_x}{\bar f_y}=1-\|\bar f_x-\bar f_y\|^2/2$,
+the power in $A$ can be replaced in expectation
+up to $o(1)$ by
+\begin{equation}\label{eq:heat}
+         \exp\left(-\frac{\lambda^2\rho^2}2
+                               \|2L' k+B'(x-y)\|^2\right).
+\end{equation}
+Both expressions are bounded, and the approximation
+follows by restricting the scaled distance to an
+arbitrarily large constant first.
+
+\paragraph{The noise from individual bits.}
+Conditional on $Z\in E$ we may replace $x,y$ in
+$B'(x-y)$ by independent unconditioned signs at
+$o(1)$ cost in~\eqref{eq:heat}. In each block start
+with independent signs and flip just the number needed
+to reach the prescribed count, uniformly among eligible
+bits. This gives the desired conditional distribution.
+The expected number of flips is $O(\sqrt n)$.
+Given the number and direction of flips, their set
+is uniform within the block. For a uniform set of
+size $h$ the sum of the corresponding columns of $B'$
+has expected squared norm at most $C h/n$ by sampling
+without replacement, since the block sum is zero
+and the sum of squared column norms is bounded.
+Thus the change of $B'x$ has expected squared norm
+$O(n^{-1/2})$. The exponential function in
+\eqref{eq:heat} is uniformly Lipschitz in this argument.
+
+Next replace those independent signs by independent
+standard normals. The map $v\mapsto e^{-\|v\|^2/2}$
+has uniformly bounded third derivative in operator
+norm in any dimension, by differentiation. Replacing
+one scalar at a time and expanding to second order
+therefore costs at most
+$C\sum_i\|b_i\|^3=o(1)$ by matched first and second
+moments, bounded third moments and the good set.
+For the resulting Gaussian difference, the expectation
+in~\eqref{eq:heat} is
+\[
+    (\det U)^{-1/2}
+       \exp\left(-2\lambda^2(\rho k)^\top
+                         (L')^* U^{-1} L'(\rho k)\right),
+              \qquad U=I+2\lambda^2\rho^2 B'(B')^* .
+\]
+Here determinants can be taken on the finite span of
+the columns, and the formula follows by diagonalizing
+the covariance and completing squares. The determinant
+is at least one and at most
+$\exp(2\lambda^2\rho^2\|B'\|_{\rm HS}^2)$.
+The singular values of $L'$ are bounded above and
+below, the latter by minimizing against a multiple
+of $a$ and using the good set. These bounds prove
+the asserted uniform ellipticity and amplitude bounds.
+Averaging over $Z$ given $E$ and the chosen $m$ gives
+$G_d$ and establishes~\eqref{eq:local}.
+\end{proof}

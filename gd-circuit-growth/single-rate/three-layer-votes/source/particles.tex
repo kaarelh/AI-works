@@ -1,0 +1,124 @@
+\section{The equation when neurons start to saturate}
+\label{sec:particles}
+
+Introduce the local time
+\[
+ s_t=\frac{t-t_c}{R^2L},\qquad
+     \gamma=\Lambda q_\infty,\qquad
+          s_0^\epsilon=-1/(\gamma\epsilon).
+\]
+Here $s_0^\epsilon$ denotes a starting point for the next
+equation. It differs by $o(1)$ from $s_{t_\epsilon}$.
+For a fresh standard Gaussian $G_0$ and the variable $Z$
+defined in Section~\ref{sec:coupling} put
+\[
+ \Psi(u)=\E\phi(\sqrt{v_2}G_0+\mu_2 u),\qquad
+         \psi(u)=\E\sign(Z)\Psi(u Z).
+\]
+The odd function $\psi$ has $\psi'(0)=\gamma$, increases
+to one on the positive half-line and has strictly positive,
+nonincreasing derivative there. Indeed $\phi'$ is even
+and decreasing in absolute argument. Convolution with
+a centered Gaussian preserves this property by writing
+$\phi'$ as an integral of indicators of centered intervals.
+Averaging with weight $|Z|$ gives the claim for $\psi'$.
+
+Index the limiting top neurons by a standard Gaussian $g$.
+Write $A_g(s)$ and $Y_g(s)$ for two real coordinates of
+that neuron, and $\beta(s)$ for the scale carried by the
+preceding layer. These coordinates solve
+\begin{align}
+ A_g'&=\psi(\beta Y_g),\qquad
+ Y_g'= A_g\beta\psi'(\beta Y_g),\nonumber\\
+ \beta'&=\E_g A_gY_g\psi'(\beta Y_g) ,
+                         \label{eq:particles}\\
+   A_g(s_0^\epsilon)&=Y_g(s_0^\epsilon)=\epsilon g,
+                       \qquad \beta(s_0^\epsilon)=\epsilon.\nonumber
+\end{align}
+This is the gradient ascent equation for the alignment
+$\E_g A_g\psi(\beta Y_g)$ with the target. During a fixed
+interval of $s$ the output scale $1/L$ makes feedback
+from the prediction negligible. The following lemma
+describes what happens before that feedback matters.
+
+\begin{lemma}\label{lem:particles}
+The solution exists uniquely at all finite future times,
+with $\beta^2=\E_g Y_g^2$. For $g>0$ the coordinates
+$A_g,Y_g,\beta$ are positive and increasing,
+$Y_g\le A_g$, and for $s_0^\epsilon\le s<0$,
+\begin{equation}\label{eq:envelope}
+  A_g(s),Y_g(s)\le g p(s),\qquad
+    \beta(s)\le p(s),\qquad p(s)=1/(-\gamma s).
+\end{equation}
+For negative $g$ the coordinates $A_g,Y_g$ change sign.
+At large positive $s$,
+\begin{equation}\label{eq:asymppart}
+  \frac{\|A_g(s)\|_{L^2(g)}}s\longrightarrow1,\qquad
+  \frac{\E_g A_g(s)\psi(\beta(s)Y_g(s))}{s}
+                                      \longrightarrow1 ,
+\end{equation}
+uniformly for sufficiently small $\epsilon$.
+\end{lemma}
+\begin{proof}
+For any prescribed continuous bounded nonnegative $\beta$,
+solve the first two equations. The inequality $Y_g\le A_g$
+for $g>0$ follows from
+\[
+ (A_g^2-Y_g^2)'=2A_g[\psi(\beta Y_g)-
+                                  \beta Y_g\psi'(\beta Y_g)]\ge0.
+\]
+Also $A_g\le\epsilon g+s-s_0^\epsilon$.
+The map sending $\beta$ to its initial value plus the
+integral of the last derivative in~\eqref{eq:particles}
+is a contraction on a sufficiently short interval of
+bounded nonnegative paths. Indeed the first two equations
+give a difference bound
+$C(1+|g|)e^{C(1+|g|)}\|\Delta\beta\|_\infty$ there by
+Gronwall, using bounded first and second derivatives of
+$\psi$. The last derivative can then be integrated over
+$g$ since Gaussian moments absorb this factor.
+The same estimate gives continuous dependence on $g$.
+Differentiating shows $\beta^2=\E_g Y_g^2$, so the
+bound on $A_g$ gives continuation on every finite interval.
+The sign change for negative $g$ follows by symmetry.
+
+Since $\psi(u)\le\gamma u$ for $u\ge0$, the first two
+equations give
+$A_g,Y_g\le g z$ for $g>0$ where $z'=\gamma\beta z$,
+$z(s_0^\epsilon)=\epsilon$. Thus $\beta\le z$ and
+$z'\le\gamma z^2$, proving~\eqref{eq:envelope}.
+To see that the solution has not lost the initial signal
+by a large fixed negative time $-S$, compare to the
+equation with $\psi(u)$ replaced by $\gamma u$.
+Its solution is $A_g=Y_g=g p$ and $\beta=p$.
+The difference of the linear-activation fields in
+$L^2(g)\oplus L^2(g)\oplus\R$ at the two trajectories
+is bounded by $2\gamma p$ times their distance, by
+\eqref{eq:envelope} and the product rule. The remaining
+field error is $O(p^6)$ in that norm since
+$|\psi(u)-\gamma u|\le C|u|^3$ and
+$|\psi'(u)-\gamma|\le C u^2$. Integration with multiplier
+$(p(s)/p(l))^2$ shows the distance is $O(p(s)^5)$
+through $-S$. In particular $\beta(-S)\ge p(-S)/2$
+uniformly for sufficiently small $\epsilon$.
+
+For each fixed $g>0$, $Y_g(-S)$ is also bounded below
+uniformly for sufficiently small $\epsilon$.
+For example compare the two scalar equations to $g p$
+with the already established $|\beta-p|\le Cp^5$.
+The difference of the two scalar pairs has growth rate
+at most $\gamma p$ plus forcing $C_g p^6$ in the same
+comparison to the linear-activation field. Thus the
+difference is $O_g(p^5)$. Take $S$ larger if necessary.
+Once positive lower bounds hold they persist by monotonicity.
+Then $\beta Y_g$ tends to infinity as $s$ increases,
+uniformly in small $\epsilon$. Otherwise up to a fixed
+upper bound on this product $Y_g'$ would be bounded
+below by a fixed positive number. Hence $A_g'\to1$
+and $A_g(s)/s\to1$ for $g>0$. These statements are uniform
+also on compact $g$-intervals in $(0,\infty)$, by the
+same estimates. The bound $|A_g(s)|\le C(1+|g|)+s$
+for $s\ge0$, obtained from~\eqref{eq:envelope} at a fixed
+negative time, now proves~\eqref{eq:asymppart} by Gaussian
+integration.
+\end{proof}

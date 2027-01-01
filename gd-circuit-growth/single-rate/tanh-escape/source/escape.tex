@@ -1,0 +1,97 @@
+\section{Escape from small initial values}\label{sec:escape}
+
+Let $\lambda$ be any constant in a fixed compact subinterval
+of $(0,\infty)$ with $\lambda\ge\omega$. We allow it to depend
+on $d$. Put $s_t=e^{\lambda\tau_t}/\sqrt d$,
+$t_0=(\log d)/(2\lambda)$ in normalized time, and define
+\[
+         y_i(t)=(b_i(t),\,w_i(t)+u_i e),\qquad
+         M(b,w)=(\omega\,e^\top w,\ \omega b e).
+\]
+The positive eigendirection of $M$ at $\omega>0$ has both
+coordinates pointing toward the same sign.
+
+\begin{lemma}\label{lem:escape}
+There are fixed constants $C_3,\delta_0>0$ such that with
+high probability for every good row and all $\tau_t\le t_0$
+within the horizon,
+\begin{align}
+   \|y_i(t)\|&\le C_3 U_i s_t,                                      \label{eq:early}\\
+   \|y_i(t)-(I+h M)^t y_i(0)\|
+          &\le C_3 (U_i s_t)^2+o(1)\,U_i s_t
+                    \quad\text{when } U_i s_t\le\delta_0 .           \label{eq:linear}
+\end{align}
+The $o(1)$ is uniform. At and before $t_0$ the test and
+training predictions have sup norm $O(1/R)$. At later times
+$\tau_t\le t_0+C'$ with fixed $C'$ they still have sup norm
+$O_{C'}(1/R)$.
+\end{lemma}
+\begin{proof}
+The effect of feedback via the output must be controlled
+over a time of order $\log d$, even if $R$ grows very slowly.
+Let $Y_t$ be the RMS of $\|y_i(t)\|$ over good rows, with
+denominator $m$. We claim $Y_t\le M_0 s_t$ for a sufficiently
+large fixed $M_0$. Until this estimate first fails,
+\begin{equation}\label{eq:feedback}
+       \|F_t\|_n\le \frac{C(1+M_0)^2}{R}
+                          (d^{-1/2}s_t+s_t^2).
+\end{equation}
+In fact the initial features with current coefficients have
+RMS bounded by~\eqref{eq:initialop}. In the remaining term
+use Lipschitz continuity and~\eqref{eq:score} to bound the
+sample RMS at row $i$ by $2\|w_i\|+C L_d^2/d$ before
+multiplying by $|b_i|/R$. Cauchy--Schwarz over good rows
+gives the quadratic term. The other rows contribute at most
+$O(d^{-4}/R)$.
+
+For $\|y_i\|\le1$, Taylor expansion in~\eqref{eq:particle}
+around $w=0$, using~\eqref{eq:seed}, gives
+\[
+ \|y_i^+-(I+hM)y_i\|
+   \le C h\left[L_d d^{-3/4}+d^{-1/4}\|y_i\|
+                    +\|y_i\|^2+\|F_t\|_n\right].
+\]
+Here we used $\|w_i\|\le\|y_i\|+|u_i|$ and
+$|u_i|^2+d^{-1/4}|u_i|\le C L_d d^{-3/4}$ on good rows.
+The powers of $I+hM$ over $l$ steps have norm at most
+$e^{\lambda h l}$. Assume inductively
+$\|y_i(t)\|\le2U_i s_t$ as long as $U_i s_t\le\delta_0$.
+Summing the preceding inequalities with these multipliers
+gives~\eqref{eq:linear} through the next step in this range.
+Indeed the constant and $d^{-1/4}$ terms after division by
+$U_i s_t$ cost $O(L_d^2 d^{-1/4})$.
+The quadratic term costs $C U_i s_t$ by a geometric sum,
+and~\eqref{eq:feedback} costs at most
+\[
+                  C(1+M_0)^2 (L_d/\sqrt d+s_t)/R=o(1).
+\]
+For the last bound $M_0$ is fixed and $s_t\le1$.
+Take $\delta_0$ small independently of $M_0$ to prove the
+inductive estimate.
+
+After a row first passes $U_i s_t=\delta_0$, its norm
+remains bounded by $C(1+l^2)$ after $l$ additional units
+of normalized time. This follows from $|H_i|\le2$ and
+$\|w_i^+-w_i\|\le4h |b_i|$, including the crossing step.
+Since $U_i s_t$ then grows from $\delta_0$ exponentially
+at a rate bounded away from zero, this gives~\eqref{eq:early}
+also for these rows. The same argument applies to any
+row already above threshold at the start, though there
+are none among good rows for large $d$.
+All bounds hold through the first possible failure of
+$Y_t\le M_0s_t$. Taking $M_0$ larger than the resulting
+RMS constant from~\eqref{eq:early} and the second moment
+of $U_i$ closes the induction. The sup bounds follow from
+$|F|\le p$, the bad-row estimate and $|H_i|\le2$.
+\end{proof}
+
+Already this proves the zero part of the prediction curve.
+Along any subsequence with $\omega\le\omega_*-\epsilon$
+for some fixed $\epsilon>0$, take a fixed
+$\lambda\in(\max(0,\omega_*-\epsilon),\omega_*)$.
+Then the entire window $\tau_t\le(1+o(1))\tstar$ precedes
+$t_0$. It remains to analyze $\omega\to\omega_*$.
+By the calculation following Corollary~\ref{cor:fast},
+the normalized direction $e$ is then regular and
+$f$ agrees with $\sgn(e^\top X)$ except on probability $o(1)$.
+For this case take $\lambda=\omega$, so $t_0=\te$.

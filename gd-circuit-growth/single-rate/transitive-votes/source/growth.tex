@@ -1,0 +1,191 @@
+\section{An asymmetric estimate for the growth of errors}
+\label{sec:growth}
+
+The main improvement in the early comparison is to
+bound a perturbation of $V$ acting on the readout
+gradient more sharply than the reverse interaction.
+A row of $V$ can move enough to make local linearization
+inaccurate. Estimate~\eqref{eq:oned} still controls the
+average along a change in its voting weight.
+
+Take a reference triple
+\begin{equation}\label{eq:shape}
+    a_*=P u_*,\quad V_*=V_0+P w c^\top+E,\quad
+                  W_*=W_0+r c v^\top+E',
+\end{equation}
+where $P\ge1$, $P\le\delta R$ for small fixed $\delta$,
+$|r|\le P$, $\|u_*\|,\|w\|,\|c\|\le1$, their scaled
+fourth moments are bounded and $E,E'$ have bounded
+Frobenius norms. Suppose that except on a fraction
+$d^{-60}$ of rows there are $|\theta_i|\le d/2$ with
+\begin{equation}\label{eq:shift}
+     \|Z_{3*i}-Z_{3i}^0-\theta_i Z\|_n=o(1).
+\end{equation}
+We verify this on the two reference paths below.
+For differences of the current parameters from this
+reference write $(g,H,N)$, their block norms
+$\mathbf D=(D_a,D_V,D_W)^\top$ and their combined
+norm $D$. Suppose $D\le P/10$. As in~\cite{votes}
+separate the mask changes on the reference parameters:
+\begin{align}
+ \mathcal M_r&=\E_n r
+ \big(0,\ (\Delta D_3)a_*U_{2*}^\top,\
+   [D_2 V_*^\top(\Delta D_3)a_*+
+                (\Delta D_2)V_*^\top D_{3*}a_*]U^\top\big),\nonumber\\
+       \mathcal B_r&=(J^*-J_*^*)r-\mathcal M_r .        \label{eq:blocks}
+\end{align}
+The subscript here denotes a sample function, separate
+from the coefficient $r$ in~\eqref{eq:shape}.
+
+\begin{lemma}\label{lem:growth}
+For any sample function $r$ one has
+$\|\mathcal B_r\|\le C\lambda P D\|r\|_n$.
+The block norms of $\mathcal B_f$ are bounded
+componentwise by
+\begin{equation}\label{eq:matrix}
+    \lambda\Lambda q P
+     \begin{pmatrix}
+        0&1&1\\
+        \rho/(\mu_3 q)&0&1/(\mu_2 q)\\
+        1&1/(\mu_2 q)&0
+     \end{pmatrix}\mathbf D+
+       [\lambda(C+CD+\eta P)D+d^{-20}]\mathbf 1 .
+\end{equation}
+Here $\eta$ can be made arbitrarily small by taking
+$\delta$ small and then $d$ large, uniformly on the
+stated events.
+\end{lemma}
+\begin{proof}
+The crude estimate uses the product expansion
+of~\eqref{eq:J} as in Lemma 3
+of~\cite{votes}: without changing masks on starred
+parameters each term tests one parameter difference
+and at most one growing factor against a projection of
+RMS at most $C\lambda$ or its Lipschitz image. Explicitly
+$\Delta U_2=\bar D_2 N U$ for an average mask on the
+segment, of RMS at most $(1+o(1))\lambda D_W$,
+and $\|\Delta U_3\|_n\le C\lambda P D$.
+Testing the other blocks on unit matrices gives the
+same bound by~\eqref{eq:base}.
+
+For the refined estimate, a current, reference or
+segment mask applied to a diffuse vector from
+\eqref{eq:shape} can be replaced by the initial mask
+at arbitrarily small cost $\eta$ in vector RMS.
+The normalized preactivation changes have RMS at
+most $C\lambda P,C\lambda P^2$. Truncate scaled
+coordinates of the vector at fixed $K$, charge $C/K$
+for the discarded norm and $C K\lambda P^2$ for
+the change on the rest. This applies also to the
+third-layer segment after changing $V$ before the
+second features. Hence by~\eqref{eq:center}
+\begin{align}
+   \|M^\top(D_3-\mu_3 I)w\|_n&\le\eta\|M\|_{\fro},\nonumber\\
+   \|c^\top(\bar D_2-\mu_2 I) N U\|_{1,n}
+                               &\le\eta\lambda D_W .      \label{eq:replace}
+\end{align}
+Sum squares over test columns for the first estimate
+and use Cauchy--Schwarz in the second. These replacements
+work with the analogous masks and diffuse vectors.
+
+A stronger version of the second feature estimate is
+\begin{equation}\label{eq:proj2}
+  \|M(U_{2*}-\mu_2 r\lambda Z c)\|_n
+          \le C\lambda(1+P R^{-1/16})\|M\|_{\fro}.
+\end{equation}
+Use~\eqref{eq:base} on $U_2^0$ and on the bounded
+perturbation $E'$. In the remaining rank-one shift,
+the change is $r u D c$ with $D$ the segment mask.
+Replacing $D$ by $D_2^0$ on $c$ costs
+$O(R^{-1/4})$ in vector RMS by the truncation argument
+at $K=R^{1/4}$ and $\lambda P\le C/R$.
+Then~\eqref{eq:center} gives $O(R^{-1/4})$ for the
+projected error after replacing by $\mu_2 I$, per unit
+Frobenius norm of $M$. Interpolate with boundedness
+to take fourth moments before multiplying by $u$.
+Use~\eqref{eq:base} to obtain~\eqref{eq:proj2}.
+
+In the readout block first change $V$ on $U_{2*}$.
+By Lipschitz continuity and~\eqref{eq:proj2}, the
+change may use $\mu_2 r\lambda Z H c$ instead of
+$H U_{2*}$ in the normalized preactivation difference,
+at cost $C\lambda(1+P R^{-1/16})D_V$.
+Put $l_i=\sqrt m\mu_2 r\lambda(H c)_i$.
+We claim that outside a fraction $2d^{-60}$ of rows,
+\[
+ |\E_n f[\phi(Z_{3*i}+l_i Z)-\phi(Z_{3*i})]|
+                          \le(\mu_3 q+o(1))|l_i|.
+\]
+For $|l_i|\ge5$ this follows from boundedness since
+$\mu_3 q>0.5$. Otherwise integrate the derivative along
+the segment. Equation~\eqref{eq:shift} and Cauchy--Schwarz
+on the factor $Z$ allow replacement by
+$Z_{3i}^0+\theta_i Z$ at cost $o(1)$ in the derivative
+average. Apply~\eqref{eq:oned} at the shifted arguments.
+The omitted rows cost $O(d^{-30})$ in the final
+Euclidean norm by boundedness. This proves the first
+off-diagonal coefficient of the first row.
+
+The remaining readout term is
+$\E_n f\bar D_3(V_*+H)\bar D_2 N U$.
+Discard $V_0,E,H$ at cost $C\lambda(1+D)D_W$.
+For the rank-one term test on a unit vector, apply
+the first replacement in~\eqref{eq:replace} by
+Cauchy--Schwarz, then the second. The surviving term
+is $P\Lambda w c^\top N \E_n fU$. Its norm is at most
+$\lambda\Lambda P(q+o(1))D_W$ by~\eqref{eq:base}.
+
+The $V$ block, apart from products of differences, tests
+\[
+      (D_3g)U_{2*}^\top+(D_3a_*)(\Delta U_2)^\top .
+\]
+The first term uses~\eqref{eq:proj2} and
+$\E_n |Z|=\rho+o(1)$, giving the asymmetric coefficient.
+The second replaces $D_3$ by its mean after projection
+on a test matrix, by~\eqref{eq:replace}, and uses the
+sharp bound on $\Delta U_2$. In the $W$ block the terms
+tested on a unit matrix $M$ are
+\[
+      (D_3g)^\top V_* D_2 M U+
+                        (D_3a_*)^\top H D_2 M U .
+\]
+The first uses both replacements as for the readout,
+retaining the factor $q$ from $\E_n f U$. The second
+only uses the top mask mean in $H^\top D_3 a_*$.
+All products of differences cost $C\lambda D^2$.
+This proves~\eqref{eq:matrix}.
+\end{proof}
+
+\paragraph{Checking the growth exponent.}
+For $k\ge2$ the central binomial formula gives
+$\rho\le\sqrt3/2<0.867$. We use $\mu_2>0.76$ and
+$\mu_3>0.83$. Here is a rational-sum certificate.
+For $x\in[0,8]$ let
+$P(x)=\sum_{j=0}^{48} x^j/j!$ and
+$Q(x)=P(x)+2x^{49}/49!$, which bracket $e^x$.
+The function $\varphi(t)\sech^2(c t)$ decreases
+on $t\ge0$, with $\varphi$ the standard Gaussian density.
+Thus $\E\sech^2(c G)$ is bounded below by
+\[
+   \frac1{256}\sum_{i=1}^{2048}
+     \frac{4(0.3988)}
+      {Q(t_i^2/2)[Q(2c t_i)+2+1/P(2c t_i)]},
+                   \qquad t_i=i/512 .
+\]
+Here $\varphi(0)>0.3988$ from $\pi<22/7$.
+For $c=1,0.63,0.49$ this sum exceeds
+$0.604,0.761,0.830$ respectively, by rounding each
+summand before the outer factor down to a multiple of
+$10^{-6}$ and adding. The accompanying exact arithmetic
+script reproduces these comparisons. Iterating from
+$v_0=1$ proves the stated bounds.
+For the matrix in~\eqref{eq:matrix} the three ratios
+of its product with $(428,666,611)^\top$ to the
+respective entries of this vector are then below $2.984$.
+Use the norm
+\[
+      \max(D_a/428,\ D_V/666,\ D_W/611)
+\]
+for parameter comparisons. The headroom permits any
+growth exponent from $2.99$ up to three after allowing
+small relative errors.

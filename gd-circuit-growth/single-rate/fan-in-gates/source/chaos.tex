@@ -1,0 +1,318 @@
+\section{The population update after the first features}\label{sec:gchaos}
+
+The linear part of the expansion in Lemma~\ref{lem:edge} is
+orthogonal to the labels. The smaller terms transmit the parity
+sum. We now compute both the signal and the fluctuations when the
+same kernel enters a second feature update. The fluctuations are
+of the same order as the signal.
+
+Here $X,Y$ are independent uniform inputs on the full $d$-cube.
+Let $G$ be a centered Gaussian field with covariance $K$,
+and use $\phi=\tanh$ to define
+\begin{equation}\label{eq:gfields}
+ A(x)=\E_Y f(Y)K(x,Y)\phi'(G(Y)),\qquad S(x)=\sgn A(x).
+\end{equation}
+For an index $i\in I$ write $\hat i=\{j(i),k(i)\}$.
+A subscript that is a set denotes the product on that set.
+All tests of the random function use the same field $G$.
+
+\begin{proposition}[The second features]\label{prop:gatesign}
+For independent standard normals $Z,(\xi_i)_{i\in I}$, chosen
+as linear functions of $G$,
+\begin{equation}\label{eq:gres}
+ \frac{r^2 A(x)}{\mu}
+ = m_0 a\, U(x)+\frac{q b^2}{\sqrt r}\sum_{i\in I}x_i
+ \left(\xi_{j(i)}\xi_{k(i)}+\sqrt{a/b}\,Z\xi_i\right)
+ +\mathcal E(x),\qquad \|\mathcal E(X)\|_{L^2(X,G)}=O(r^{-1/4}).
+\end{equation}
+In particular
+\begin{align}
+ \left\|\E_G S(X)-\E_Z H_Z(U(X))\right\|_{L^3(X)}
+       &=O(r^{-1/6}),\label{eq:gsign1}\\
+ \left\|\E_G S(X)S(Y)-\E_Z H_Z(U(X))H_Z(U(Y))\right\|_{L^3(X,Y)}
+       &=O(r^{-1/6}),\label{eq:gsign2}\\
+ \Pp_{X,G}(|r^2 A(X)|\le s)&\le C(s+r^{-1/6})\quad(s\ge0).
+       \label{eq:gsmall}
+\end{align}
+\end{proposition}
+
+The two terms in parentheses in \eqref{eq:gres} have different
+origins. Multiplying Gaussian coordinates at two bits can complete
+a parity gate with a third bit. Also, a Gaussian coefficient along
+$U$ couples to every bit of every gate. This second effect explains
+why the same $Z$ is present in both factors of \eqref{eq:gsign2}.
+The estimate concerns independent inputs. On the diagonal the
+exact sign kernel takes value one.
+
+\subsection{The Gaussian directions}
+
+Kernels act on $L^2$ of uniform probability measure, with
+$(K v)(x)=\E_Y K(x,Y)v(Y)$. The Hilbert--Schmidt norm is
+the root mean square of the kernel on independent inputs.
+Powers marked by $\circ$ are pointwise powers. Let
+$\chi_i(x)=x_i$. The Walsh basis consists of the monomials $x_S$,
+with level $j$ given by $|S|=j$. Use the notation
+\[
+ J(x,y)=\sum_{i=1}^d b_i x_i y_i,\qquad
+ \omega_i=
+ \begin{cases}1/r&i\in I,\\ d^{-2}&i\notin I.\end{cases}
+\]
+We have $|b_i|\le C\omega_i$, $\max_i\omega_i=1/r$ and
+$\sum_i\omega_i^2=O(1/r)$.
+
+Sign changes on two coordinates of any gate and individual sign
+changes off $I$ preserve $K$ when applied simultaneously to both
+arguments. Also $f,U$ are invariant and the $\chi_i$ transform
+under distinct nontrivial characters of this group. Thus, for
+any invariant function $v$,
+\begin{equation}\label{eq:gorth}
+ \ip{\chi_i}{K\chi_j}=0\ (i\ne j),\qquad
+ \ip{\chi_i}{Kv}=0,\qquad \ip{\chi_i\chi_j}{v}=0\ (i\ne j).
+\end{equation}
+
+\begin{lemma}[Projections of the kernel]\label{lem:gproj}
+For each fixed finite $h\ge1$,
+\begin{align}
+ \|J\|_{L^h(X,Y)}&=O_h(r^{-1/2}),&
+ \|K-J\|_{L^h(X,Y)}&=O_h(r^{-3/2}),\label{eq:gnorms}\\
+ \|K f-a\mu U/r^2\|_2&=O(r^{-5/2}),&
+ \|K U-a U/r^2\|_2&=O(r^{-5/2}).\label{eq:gsignal}
+\end{align}
+For $i\in I$ let $\ell_i=\ip{\chi_i}{K\chi_i}$ and
+$\ell_U=\ip{U}{K U}$. Then
+\begin{equation}\label{eq:gcoord}
+ \ell_i=b/r+O(r^{-3/2}),\qquad
+ \ell_U=a/r^2+O(r^{-5/2}),\qquad
+ \|K\chi_i-\ell_i\chi_i\|_2=O(r^{-5/2}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We examine \eqref{eq:edge} in the Walsh basis. The linear
+term has squared Hilbert--Schmidt norm $\sum b_i^2=O(1/r)$.
+The cubic diagonal term has level-one coefficients
+$O(\omega_i\sum_j\omega_j^2)=O(\omega_i/r)$ from repeated
+indices, and level-three coefficients $O(\omega_i\omega_j\omega_k)$.
+Thus its Hilbert--Schmidt norm is $O(r^{-3/2})$ and its
+operator norm off level one is $O(r^{-3})$.
+
+The matrix $(A_{gh})$ on full gates equals the constant matrix
+$a/r^3$ plus an error of operator norm $O(r^{-5/2})$ by its
+absolute row and column sums. Its contribution $x_g y_h$
+has Hilbert--Schmidt norm $O(r^{-2})$ and principal part
+$aU(x)U(y)/r^2$. In $P_g(x,y)P_h(y,x)$, the terms using the
+same bit twice are $x_g y_g$ with $g=h$. Their combined
+operator norm is $O(r^{-3})$. All other mixed monomials
+annihilate invariant functions by their nontrivial sign
+character in the second argument. We record the bounds
+on both kinds of terms.
+\begin{itemize}
+\item For the terms $x_{\hat i}x_j y_i y_{\hat j}$, the monomial
+on either side determines the two indices up to a bounded number
+of choices. If it is a singleton, both indices must belong to
+its gate. For degree three there are at most three choices for
+the distinguished bit. Thus the absolute row and column sums
+are $O(r^{-3})$ in the Walsh basis, giving the same bound on
+operator norm. There are $O(r^2)$ terms, giving
+Hilbert--Schmidt norm $O(r^{-2})$.
+\item For the terms $x_g x_{\hat j}y_j$ the row monomials
+$x_g x_{\hat j}$ are distinct as $g,j$ vary. They are singletons
+for $j\in g$, and otherwise have a unique full gate and a
+within-gate pair. There are $O(r^2)$ entries, giving
+Hilbert--Schmidt norm $O(r^{-2})$. Acting on a single $\chi_i$
+gives a vector of norm $O(\sqrt r\,r^{-3})$. For the transposed
+type of term, acting on $\chi_i$ gives norm $O(r^{-3})$.
+\end{itemize}
+Together with $\|R\|_{\HS}=O(r^{-5/2})$ these estimates imply
+\eqref{eq:gsignal} and \eqref{eq:gcoord}, since $f$ and $U$
+are unit vectors orthogonal to level one and $\ip{f}{U}=\mu$.
+They give \eqref{eq:gnorms} in $L^2$ as well. The explicit
+terms are polynomials of bounded degree in $X,Y$ and thus
+have the same bounds up to $h$-dependent factors in $L^h$.
+For instance $\|P\|_{2s}\le(2s-1)^{k/2}\|P\|_2$ for degree
+at most $k$ and integer $s\ge1$. Write $P=P_0+x_nP_1$.
+The binomial theorem gives
+$\E_{x_n}|P|^{2s}\le(P_0^2+(2s-1)P_1^2)^s$.
+Minkowski followed by induction on the number of variables
+gives the claim. The remainder has the required $L^h$ estimates
+by Lemma~\ref{lem:edge}.
+\end{proof}
+
+By \eqref{eq:gorth} and Lemma~\ref{lem:gproj} the variables
+\begin{equation}\label{eq:glatent}
+ \xi_i=\ip{\chi_i}{G}/\sqrt{\ell_i}\quad(i\in I),\qquad
+ Z=\ip{U}{G}/\sqrt{\ell_U}
+\end{equation}
+are independent standard Gaussians for large $r$. Their covariance
+profiles satisfy
+\begin{align}
+ e_i(y)&=\E[G(y)\xi_i]=(K\chi_i)(y)/\sqrt{\ell_i},&
+ e_0(y)&=\E[G(y)Z]=(KU)(y)/\sqrt{\ell_U},\notag\\
+ \|e_i-\sqrt{\ell_i}\,\chi_i\|_2&=O(r^{-2}),&
+ \|e_0-\sqrt{\ell_U}\,U\|_2&=O(r^{-3/2}).
+ \label{eq:gprofiles}
+\end{align}
+
+\subsection{Reducing the fluctuation to Gaussian squares}
+
+Expand $\phi'(N)$ for a standard normal $N$ in orthogonal Hermite
+polynomials. It is even, with constant term $m_0$ and quadratic
+term $\tfrac q2(N^2-1)$ by Gaussian integration by parts. Since
+$G(y)$ has unit variance, the covariance kernel $C_\phi$ of
+$\phi'(G)-m_0$ is a sum of pointwise even powers of $K$
+of degree at least two, weighted by the squared norms of the
+respective Hermite terms. This follows from the Hermite generating
+function and $L^2$ approximation. The weights are summable.
+
+By \eqref{eq:gnorms} and H\"older, $K^{\circ2}-J^{\circ2}$
+has Hilbert--Schmidt norm $O(r^{-2})$. The latter square
+has constant coefficient $\sum_i b_i^2=O(1/r)$, with all
+other terms diagonal on level two with coefficients
+$2b_ib_j=O(r^{-2})$. Also $\|K^{\circ j}\|_{\HS}=O(r^{-2})$
+for $j\ge4$ by $|K|\le1$ and $\|K\|_8=O(r^{-1/2})$.
+Consequently $C_\phi$ is a constant kernel of size $O(r^{-1})$
+plus an operator of norm $O(r^{-2})$.
+
+Set $\Delta=K-J$. In the centered part of \eqref{eq:gfields}
+we may replace $K$ by $J$ with squared $L^2(X,G)$ error
+\[
+ \E_X\ip{f\Delta(X,\cdot)}{C_\phi(f\Delta(X,\cdot))}
+ \le C'\big(r^{-1}\|\Delta f\|_2^2
+                 +r^{-2}\|\Delta\|_{\HS}^2\big)=O(r^{-5})
+\]
+by \eqref{eq:gnorms}--\eqref{eq:gsignal} and $Jf=0$.
+The noncentered part is $m_0 Kf$.
+
+Write $u_i=f\chi_i$. These functions are orthonormal since
+$f^2=1$, and all have zero mean. The squared contribution from
+indices off $I$ in the remaining centered part is
+\[
+ \sum_{i\notin I} b_i^2\ip{u_i}{C_\phi u_i}
+       =O(d^{-3}r^{-2})=O(r^{-5}).
+\]
+For indices in $I$ use
+\[
+ \mathcal D(M)=\sum_{i\in I}\ip{u_i}{M u_i},\qquad
+ |\mathcal D(M)|\le\sqrt{3r}\,\|M\|_{\HS}.
+\]
+A monomial $x_S$ can have nonzero inner product with $u_i$
+only when $S\triangle\{i\}$ is a union of full gates.
+For $i\in I$ the level-two part of $u_i$ is $p x_{\hat i}$,
+and every nonzero inner product with a level-four monomial
+equals $p$ as well.
+
+For even $j\ge6$, $\|K^{\circ j}\|_{\HS}=O(r^{-3})$ by
+\eqref{eq:gnorms} in $L^{12}$. Replacing $K^{\circ4}$ by
+$J^{\circ4}$ costs $O(r^{-3})$ in Hilbert--Schmidt norm by
+the same lemma and H\"older. For $J^{\circ4}$ the diagonal
+coefficients at levels two and four are respectively
+$O(r^{-3})$ and $O(r^{-4})$. Indeed for a fixed pair $i,j$
+the coefficients are bounded by $C\omega_i\omega_j\sum_l\omega_l^2$
+and for four distinct indices by a constant times the product
+of their weights. The only other level is zero. Thus
+\begin{equation}\label{eq:gfour}
+ \mathcal D(J^{\circ4})=O\big(r(r^{-3}p^2+r^{-4})\big)=O(r^{-3}),
+ \qquad
+ \sup_{j\ge4,\ j\ {\rm even}}\mathcal D(K^{\circ j})=O(r^{-5/2}).
+\end{equation}
+The squared error contributed by the Hermite terms of degree
+at least four is bounded by a constant times the last estimate
+times $\max_{i\in I} b_i^2=O(r^{-2})$, since the pointwise powers
+are positive semidefinite. We have proved
+\begin{equation}\label{eq:greduce}
+ A(x)=\frac{m_0a\mu}{r^2}U(x)+
+       \frac q2\sum_{i\in I} b_i x_i d_i^*
+       +O_{L^2(X,G)}(r^{-9/4}),\qquad d_i^*=\ip{u_i}{G^2-1}.
+\end{equation}
+
+\subsection{Computing the total variance}
+
+\begin{lemma}\label{lem:gtrace}
+The quadratic terms in \eqref{eq:greduce} satisfy
+\[
+ \sum_{i\in I}\E_G(d_i^*)^2
+  =\sum_{i\in I}\left(\frac{4b^2p^2}{r^2}
+                       +\frac{4ab\mu^2}{r^3}\right)+O(r^{-5/2}).
+\]
+\end{lemma}
+
+\begin{proof}
+The left side is $2\mathcal D(K^{\circ2})$ by the covariance
+identity for Gaussian squares. Expand $K^{\circ2}$ using
+\eqref{eq:edge}. Keep $J^{\circ2}$ and the cross terms of $2J$
+with the displayed corrections. What remains has Hilbert--Schmidt
+norm $O(r^{-3})$ by the $L^4$ bounds on $K-J$ and $R$.
+It contributes $O(r^{-5/2})$ to the trace.
+
+The first leading term comes from level two,
+\[
+ \mathcal D(J^{\circ2})
+ =\sum_{i\in I} 2b_{j(i)}b_{k(i)}p^2
+ =\sum_{i\in I} 2b^2p^2/r^2+O(r^{-5/2}).
+\]
+The second comes from full gates in both variables. By
+\eqref{eq:gorth}, $\ip{u_i}{\chi_j x_g}$ is $p$ for $i=j$
+and zero otherwise. Therefore
+\[
+ \mathcal D\left(2J\sum_{g,h}A_{gh}x_g y_h\right)
+ =2\sum_{i\in I} b_i p^2 \sum_{g,h}A_{gh}
+ =\sum_{i\in I} 2ab\mu^2/r^3+O(r^{-5/2}),
+\]
+since $\sum_{g,h} A_{gh}=a/r+O(r^{-3/2})$.
+
+The other cross terms are smaller.
+\begin{itemize}
+\item The product of $J$ with the cubic diagonal term has
+the same absolute coefficient bounds as in the proof of
+\eqref{eq:gfour} by $|D_{ijk}|\le C\omega_i\omega_j\omega_k$.
+Thus it contributes $O(r^{-3})$.
+\item In the terms $x_l x_{\hat i}x_j y_l y_i y_{\hat j}$
+from the mixed product, $l$ must be in $I$ by the sign
+characters. For a contribution to $\mathcal D$ the sign
+character of the $x$ side must equal that of some $\chi_t$
+for $t\in I$. This is impossible if $l,i,j$ lie in three
+distinct gates and otherwise fixes at most one $t$. Hence
+there are $O(r^2)$ choices. Both monomials have even degree
+at most four after cancellations. Each nonzero inner product
+equals $p$, and the coefficient is $O(r^{-4})$, for total
+$O(r^2p^2 r^{-4})=O(r^{-3})$.
+\item In $x_l x_g x_{\hat j} y_l y_j$, the $y$ monomial forces
+$l,j$ to be the distinct members of $\hat t$ for some $t\in I$.
+The $x$ monomial then reduces to $x_g x_t$. Both inner products
+are $p$. There are $O(r^2)$ choices including $g$, again
+giving $O(r^{-3})$. The transposed type has the same bound.
+\end{itemize}
+Multiplying by two proves the claim.
+\end{proof}
+
+\subsection{Two projections exhaust the variance}
+
+For each $i\in I$ the variables
+$\xi_{j(i)}\xi_{k(i)}$ and $\xi_i Z$ are orthonormal in $L^2(G)$.
+By the Gaussian fourth-moment formula and \eqref{eq:gprofiles}
+their coefficients in the projection of $d_i^*$ are
+\begin{align*}
+ 2\ip{u_i}{e_{j(i)}e_{k(i)}}
+    &=2\sqrt{\ell_{j(i)}\ell_{k(i)}}\,p+O(r^{-5/2})
+      =2bp/r+O(r^{-2}),\\
+ 2\ip{u_i}{e_i e_0}
+    &=2\sqrt{\ell_i\ell_U}\,\mu+O(r^{-2})
+      =2\sqrt{ab}\,\mu/r^{3/2}+O(r^{-2}).
+\end{align*}
+Indeed $\|u_i\|_\infty=1$, so Cauchy--Schwarz bounds the
+errors in replacing the profiles by their principal terms.
+Squaring and summing the coefficients accounts for the entire
+variance in Lemma~\ref{lem:gtrace} up to $O(r^{-5/2})$.
+By Pythagoras,
+\[
+ \sum_{i\in I}\E_G\left|
+ d_i^*-\frac{2bp}{r}\xi_{j(i)}\xi_{k(i)}
+       -\frac{2\sqrt{ab}\,\mu}{r^{3/2}}\xi_i Z\right|^2
+       =O(r^{-5/2}).
+\]
+Here replacing the exact projection coefficients by their
+leading parts costs $O(r^{-3})$ in the sum of squared coefficient
+differences. In \eqref{eq:greduce}, replacing $b_i$ by $b/r$
+costs $O(r^{-3})\sum_{i\in I}\E_G(d_i^*)^2=O(r^{-5})$ in squared
+norm by orthogonality of the $x_i$. Insert the projection
+estimate and rescale by $r^2/\mu$. This proves \eqref{eq:gres}.

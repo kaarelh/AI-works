@@ -1,0 +1,120 @@
+\section{Why the initial features alone fail}
+
+\begin{proof}[Proof of Theorem~\ref{thm:freeze}]
+Condition first on the lower arrays through $L$. Put
+$u_x=h^0(x)/\sqrt p$ and $v=\E_x u_x$. With high probability
+\[
+        u_x^\top u_y=q_L(t(x,y))+O(p^{-1/4})
+\]
+uniformly. Thus $|v|^2$ and $v^\top u_x$ are
+$q_L(0)+o(1)$ uniformly, since normalized overlaps with a
+fresh input have RMS $d^{-1/2}$. Here $q_L(0)>0$.
+Write $u_x^\perp$ for the component perpendicular to $v$.
+Its squared length tends uniformly to
+$q_L(1)-q_L(0)>0$. For every fixed finite $r$ the $L^r$
+norm of $(u_x^\perp)^\top u_y^\perp$ on independent inputs
+is $O_r(d^{-1/2})$ by smoothness and sign moments.
+
+Let $K_0(x,y)=Q(h^0(x),h^0(y))$. The upper trajectory proof
+\eqref{eq:read} with these fixed input-dependent states gives
+\[
+        F_t(x)= B(x)+\beta\sum_{l<t}\Emp r_l(X)K_0(x,X)
+                  +o(1),\qquad r_l=Y-F_l ,
+\]
+uniformly with polynomially bounded residuals. Here we
+can use exactly the empirical recursion and need no
+population replacement.
+We construct a witness for the part of $B$ invisible to
+this fit.
+
+Condition also on the remaining hidden arrays. The field
+$B$ is centered Gaussian with covariance within
+$O(M^{-1/4})$ uniformly of $K_0+\iota$. One may use a
+Gaussian with the exact latter covariance for the argument
+below without any coupling on the whole cube, as follows.
+Take the list of training points and $n$ independent
+validation points. Couple the two Gaussian vectors there
+using the square-root bound in Section~\ref{sec:positive}.
+This makes their empirical RMS difference on each list
+smaller than any prescribed inverse power of $d$ with high
+probability, since $M\ge(dnp)^P$. The ideal process can be
+completed by conditional sampling, with its law given the
+lower arrays independent of both lists. Uniform inner-product
+errors of the initial last activations can also be made
+this small, as already used in \eqref{eq:read}.
+
+The exact covariance $K_0+\iota$ contains a positive
+semidefinite summand $C_j$ for any fixed degree $j>0$.
+To see it, represent a feature as
+$\tanh(G^\top u_x+c)$ with $G,c$ standard independent
+Gaussians. Condition on $c$ and the component of $G$
+parallel to $v$. Expand the remaining dependence in the
+orthonormal Hermite polynomials along $u_x^\perp$ normalized
+to unit length. Different degrees are orthogonal across
+every pair of inputs. At degree $j$ the covariance is
+\[
+ C_j(x,y)=
+   \E[\gamma_j(x)\gamma_j(y)]
+       \left(\frac{(u_x^\perp)^\top u_y^\perp}
+                    {|u_x^\perp|\,|u_y^\perp|}\right)^j
+\]
+with $\gamma_j$ the conditional scalar Hermite coefficient.
+It has magnitude at most one. The diagonal of $C_j$ tends
+uniformly to a positive constant $b_j$. Indeed the limiting
+input standard deviation in the perpendicular part is
+positive, and the independent scalar shift has a positive
+density on the entire line. The coefficient as a function
+of this shift is proportional by integration by parts
+to the $j$th derivative of a Gaussian smoothing of tanh.
+It cannot vanish identically since that smoothing is bounded
+and nonconstant. Continuity proves the diagonal assertion.
+The preceding moment bound also gives
+$\|C_j\|_{\HS}=O_j(d^{-j/2})$ under the population law.
+
+Split the ideal starting process into independent centered
+Gaussians $Z$ and $Z'$ of covariances $C_j$ and the remainder.
+Use the validation inner product $\ip{\cdot}{\cdot}_v$.
+With high probability
+\[
+      \ip Z Z_v=b_j+o(1),\qquad
+                     \ip Z{Z'-Y}_v=o(1).
+\]
+For population averages this follows from the Gaussian
+variance formulas, since the first variance is
+$2\|C_j\|_{\HS}^2$, and the second is at most
+$\|C_j\|_{\op}(\E\|Z'\|_2^2+\|Y\|_2^2)$. Independent
+validation costs $O(1/n)$ in expected squared error by
+bounded fourth moments.
+Also
+\[
+       \E_{Z,\mathrm{lists}}\Emp
+          |\ip{Z}{K_0(\cdot,X)}_v|^2
+                          \le C_j' d^{-j/2}+C/n .
+\]
+For each training input use the operator norm of $C_j$
+on the bounded kernel section, and the same validation
+variance argument. Thus for $j$ and then $P$ sufficiently
+large the correlation of $Z$ with the whole empirical fit
+is $o(1)$ uniformly in time by Cauchy--Schwarz, Markov and
+the polynomial residual bound. No independence of the
+residuals from $Z$ is required.
+
+Consequently $\ip{Z}{F_t-Y}_v=b_j+o(1)$ uniformly through
+the window. Cauchy--Schwarz gives validation MSE at least
+$b_j-o(1)$. The actual trajectory, in its marginal law,
+is independent of the validation list. Its supremum scores
+have the preceding polynomial bound, so Hoeffding and a union
+over $T+1$ times transfer this lower bound to test MSE for
+large $P$. This proves the theorem.
+\end{proof}
+
+\paragraph{Scope.}
+The large first update and the lengths of the subsequent
+fit are consequences of this width profile and step size.
+The proof allows the exponent of $p$ to be chosen for the
+required degree, and then chooses the running time large
+enough to remove the adapted starting prediction. The
+corresponding characterization for comparable polynomial
+widths and deadlines, and the
+optimal sample and time powers even for these unequal
+widths, remain open.

@@ -1,0 +1,108 @@
+\section{A Gaussian shift described with a short code}\label{sec:entropy}
+
+Let $X$ now denote a standard Gaussian vector with law $\gamma$
+in any finite dimension. In this section only it is a parameter
+vector, in place of the Boolean input.
+Let $C$ be any finite code jointly distributed with $X$ and
+$U$ any shift with finite second moment. Let $Z$ be a standard
+Gaussian vector independent of all these variables. For $t>0$
+set
+\[
+     Y_t=e^{-t}(X+U)+\sqrt{1-e^{-2t}}\,Z.
+\]
+Write $\KL$ for relative entropy, $\HH$ for Shannon entropy
+in nats and $I$ for mutual information.
+
+\begin{lemma}\label{lem:entropy}
+Let $0<s<1/4$. Suppose for each $\sqrt s\le r\le1$ there is a
+measurable prediction $u_r$ such that
+\begin{equation}\label{eq:pred}
+      \E\|U-u_r(X+rZ,C)\|_2^2\le r^2 B .
+\end{equation}
+Then for an absolute constant $K$,
+\[
+   \KL\big(\mathcal L(Y_s,C)\,\|\,\gamma\otimes\mathcal L(C)\big)
+     \le K \left(\E\|U\|_2^2+
+                    (\HH(C)+B)\log(1/s)\right).
+\]
+The result also holds averaged conditionally on arbitrary side
+information independent of $X$, provided $Z$ is independent of
+everything else. In that case predictors may use the side
+information, $\HH(C)$ may be replaced by the conditional entropy
+and \eqref{eq:pred} need only hold on average.
+\end{lemma}
+
+The point of the code is to separate two kinds of dependence.
+For $U=u(X,C)$ one may use the predictor $u(X+rZ,C)$. The
+perturbation in \eqref{eq:pred} then keeps the code fixed,
+even if changing $X$ would change that code drastically.
+
+\begin{proof}
+Put $\alpha=e^{-t}$, $\beta=(1-\alpha^2)^{1/2}$. Define the
+conditional relative score
+$L_t(y,C)=y+\nabla_y\log p_t(y\mid C)$, where $p_t$ is the
+Lebesgue density of $Y_t$ conditional on $C$. Write
+$J(t)=\E\|L_t(Y_t,C)\|_2^2$.
+The entropy on the left is $\int_s^\infty J(t)\,\dd t$ by
+Gaussian smoothing. Indeed the density solves
+$\partial_t p_t=\Delta p_t+\nabla\cdot(yp_t)$, and integration by
+parts in the derivative of the relative entropy gives $-J(t)$.
+At infinity relative entropy tends to zero by convexity applied
+to the mixture of shifted Gaussians. For completeness the
+differentiation can first be done with $X+U$ truncated to a
+bounded ball, where the smoothed tails are Gaussian. For finite
+second moment, on any compact interval of positive times the
+densities and their first derivatives converge on compact sets
+and the limit density is positive. The logarithms are bounded
+in absolute value by $K'(1+\|y\|_2^2)$ uniformly in large
+truncations by a positive mass in a fixed ball. Entropy tails
+are thus uniformly integrable. For the score tails use
+$L_t(Y_t,C)=Y_t-\E[Z\mid Y_t,C]/\beta$ and conditional Jensen,
+again giving uniform integrability there. This justifies the
+identity on compact time intervals and then at infinity.
+
+Write
+\[
+     W=\alpha X+\beta Z,\qquad Z'=\beta X-\alpha Z.
+\]
+These are independent standard Gaussians before conditioning on
+$C$. Differentiating the Gaussian smoothing kernel gives
+\[
+    L_t(Y_t,C)=\E[\alpha U+\alpha Z'/\beta\mid Y_t,C].
+\]
+Take $Y_{2t}=\alpha Y_t+\beta Z''$ with an independent standard
+normal $Z''$. Integration against the transition density gives
+$L_{2t}(Y_{2t},C)=\alpha\E[L_t(Y_t,C)\mid Y_{2t},C]$.
+Consequently
+\begin{equation}\label{eq:fisher}
+   J(2t)\le 2\alpha^4\E\|U\|_2^2+
+                  \frac{4\alpha^4}{\beta^2} I(Z';Y_{2t},C).
+\end{equation}
+Here $\E\|\E[Z'\mid Y_{2t},C]\|_2^2\le2 I(Z';Y_{2t},C)$
+since the relative entropy of a law from a standard normal is
+at least half its squared mean norm, by testing linear functions.
+
+Adding $W$ to the observation and using independence of $W,Z'$
+gives
+\[
+ I(Z';Y_{2t},C)\le\HH(C)+I(Z';Y_{2t}\mid C,W).
+\]
+Conditional on $C,W$, the observation $Y_{2t}$ equals
+$\alpha W+\alpha^2 U+\beta Z''$. For any predictor $u_0(W,C)$,
+its conditional information about $Z'$ is at most
+\[
+         \frac{\alpha^4}{2\beta^2}\E\|U-u_0(W,C)\|_2^2.
+\]
+Indeed one may give the source both $U$ and $Z'$ and compare
+the conditional Gaussian output with the Gaussian centered at
+$\alpha W+\alpha^2u_0$ of the same covariance. The expected
+relative entropy to any reference output law bounds mutual
+information by the chain rule. For $2t\ge s$ and $r=\beta/\alpha
+\le1$, use $u_0(W,C)=u_r(W/\alpha,C)$, since
+$r=\sqrt{e^{2t}-1}\ge\sqrt s$. For $r>1$ take zero.
+Substitution in \eqref{eq:fisher} and integration give the
+bound, using $\beta^2\asymp t$ near zero and exponential decay
+of $\alpha$ at infinity. All estimates can first be made conditional
+on the side information and then averaged, proving the last
+assertion.
+\end{proof}

@@ -1,0 +1,235 @@
+\section{An average-case dictionary}\label{sec:kernel}
+
+Let $\mu$ be any probability measure on $\X$. For a field
+$h:\X\to[-1,1]^m$ write
+\[
+ K_h(x,y)=\ip{h(x)}{h(y)},\qquad
+ \Delta(K,K')=\E_{x,y}|K(x,y)-K'(x,y)|
+              +\E_x|K(x,x)-K'(x,x)|,
+\]
+where $x,y$ are independent with law $\mu$. The diagonal term matters
+even when two independent inputs almost never agree. By Cauchy--Schwarz,
+\begin{equation}\label{eq:klip}
+ \Delta(K_h,K_{h'})\le4(\E_x\nr{h(x)-h'(x)}^2)^{1/2}.
+\end{equation}
+
+Call a finite list small at tolerance $\rho\in(0,1]$ if its log
+cardinality is at most $\poly_H(d,B,L,1/\rho)$ and its members can be
+evaluated by bounded-depth expressions of that polynomial size.
+We allow sums of polynomially many terms and bounded-arity real gates
+acting on polynomially bounded inputs. Each gate will be Lipschitz
+or $1/2$-H\"older with polynomial constant on the relevant box.
+Depth up to layer $l$ will be $O(l)$. These lists depend on the budgets
+and activation, never on $\mu,m$ or the Gaussian matrices. Expressions
+in two inputs evaluate kernels. Section~\ref{sec:uniform} gives their
+Boolean implementations.
+
+\begin{lemma}\label{lem:dict}
+For each $l\le H$ and $\rho\in(0,1]$ there is a small list
+$\K_{l,\rho}$ of symmetric kernels in $[-1,1]$ and, for $R\ge1$, a
+small list $\D_{l,\rho,R}$ of functions in $[-R,R]$, with $R$ also
+allowed in the polynomial for the latter. For fixed $\mu,m$, except
+with probability at most $\cH e^{-2m}$, simultaneously for all
+admissible parameters through layer $l$,
+\[
+ \min_{K\in\K_{l,\rho}}\Delta(K_{h_l},K)\le\rho,\qquad
+ \sup_{\nr v\le R}\min_{g\in\D_{l,\rho,R}}
+    \E_x|\ip v{h_l(x)}-g(x)|\le\rho.
+\]
+\end{lemma}
+
+\subsection{From kernels to readouts}\label{sec:readout}
+
+It suffices to prove the kernel assertion at every precision.
+Let $\tau=\rho/4$ and start at $v_0=v$. While
+$\E_x|\ip{v_j}{h(x)}|>\tau$, subtract
+$\tau\E_x s_j(x)h(x)$, where $s_j$ is the sign of the displayed
+inner product. Each subtraction decreases $\nr{v_j}^2$ by at least
+$\tau^2$. Consequently $\ip v{h(y)}$ is within $\tau$ in $L^1(\mu)$ of
+\[
+           \tau\sum_{j<t}\E_x s_j(x)K_h(x,y),
+                   \qquad t\le R^2/\tau^2.
+\]
+Replacing $K_h$ by a kernel from the list at tolerance
+$\tau^2/R^2$ costs at most $\tau$. Each expectation can be
+replaced by an average of $s=\lceil(1+R^2/\tau^2)^2\rceil$
+signed sections $K(x_i,\cdot)$. Indeed, the expected $L^1$ error of
+each average is at most $s^{-1/2}$ by the variance bound, so there
+is a choice with combined error at most $\tau$. Allow all input
+points and signs, then clip to $[-R,R]$. Each sampled point costs
+$d$ bits. This proves the readout claim with a constant increase in
+expression depth.
+
+\subsection{The large net used only for concentration}
+
+The base matrices have operator norms at most ten except with probability
+$\cH e^{-2m}$. For example, take $1/4$-nets of size at most $9^m$
+on each unit sphere and apply a scalar Gaussian tail at five. Throughout
+the proof we can charge this exception once. If two sets of parameters
+in \eqref{eq:budget} differ by at most $\xi$ in the displayed norms,
+using \emph{operator} distance for the changes $D_l$, then
+\begin{equation}\label{eq:paramlip}
+ \sup_x\nr{h_l(x)-h'_l(x)}
+ \le(2+\sqrt d)\,[2L(12+B)]^l\,\xi.
+\end{equation}
+Indeed the first difference is at most $L(\sqrt d+1)\xi$, and the
+next one is at most $L$ times $(10+B)$ times the preceding difference
+plus $2L\xi$.
+
+For each fixed tolerance $\zeta\le1$ we can net all parameter choices
+in these metrics so the right hand side of \eqref{eq:paramlip} is at
+most $\zeta$, with centers inside the budgets, using
+\begin{equation}\label{eq:net}
+            \exp(mP),\qquad P=\poly_H(d,B,L,1/\zeta)
+\end{equation}
+centers. The first matrix and biases use Euclidean ball nets.
+For the other changes, truncate singular values after
+$s=\min(m,\lceil(4B/\xi)^2\rceil)$ terms, costing at most $\xi/4$
+in operator norm. Write each truncation $MQ^\top$ with
+$\|M\|_{\HS}\le B$ and $s$ orthonormal columns of $Q$. Net $M,Q$
+in Frobenius distance $\xi/[8(1+B)]$ inside their respective sets.
+The resulting products still satisfy the budget and are within $\xi$
+of the original matrices. Volumetric nets in dimension $ms$ give
+\eqref{eq:net}. This net is deterministic. For the next layer we will
+condition on all preceding Gaussian matrices, leaving its own Gaussian
+matrix independent of each fixed net input.
+
+\subsection{Proof of the kernel assertion}
+
+For a mixture of kernels bounded by one, $s$ independent draws
+averaged give expected $\Delta$ error at most $2/\sqrt s$.
+In layer one, $K_{h_1}$ is the average of rank-one kernels
+\[
+    \phi(w^\top x+b)\phi(w^\top y+b).
+\]
+Discarding terms with $\|w\|+|b|>M$ and replacing them by zero
+costs at most $8 B^2/M^2$ by the row budgets. Take
+$M=10B/\sqrt\rho$, average $\lceil100/\rho^2\rceil$ terms and
+round surviving parameters on a grid of mesh
+$\rho/[100L(d+1)]$. The resulting list is small and the combined
+error is less than $\rho$.
+
+For the induction step write $h=h_{l-1}$ and
+\[
+      u=\phi((A+D)h+b),\qquad A=G/\sqrt m .
+\]
+Here $G$ has standard Gaussian entries. If $m<(100/\rho)^2$, net
+all the actual matrices, including $A_j+D_j$ of operator norm
+at most $10+B$, to accuracy $\xi$ as in \eqref{eq:paramlip}
+with right hand side $\rho/8$. This costs polynomially many bits
+since the widths in this branch are polynomial. Use ordinary
+nets of the operator balls with centers inside, or round entries
+at mesh $O(\xi/(1+m))$ and allow an extra one in the operator bounds.
+The corresponding kernels with the actual feedforward formulas form a
+small list by \eqref{eq:klip}. Include this list for all widths in
+this range. Henceforth take $m\ge(100/\rho)^2$.
+
+\paragraph{Concentration after exposing the leading directions.}
+Take \eqref{eq:net} at $\zeta=\rho/100$ through layer $l$. At each
+net point, condition on all previous matrices. Choose $r'=\min(m,r)$
+leading eigenvectors of
+\[
+              M=\E_x h(x)h(x)^\top/m,
+\]
+scaled to have $\nr{u_j}=1$. Here $r$ is a positive integer to be chosen.
+Use a deterministic choice for ties. With $\Pi$ the Euclidean orthogonal
+projection onto them define
+\[
+ c_j(x)=\ip {u_j}{h(x)},\quad w(x)=(I-\Pi)h(x),\qquad
+ K_w(x,y)=K_h(x,y)-\sum_{j=1}^{r'}c_j(x)c_j(y).
+\]
+We use the inner product formula for $K_w$ even if individual entries
+of $w$ exceed one. Since $\operatorname{tr} M\le1$,
+\begin{equation}\label{eq:res}
+       \|\E_x w(x)w(x)^\top/m\|_{\op}\le 1/(r+1).
+\end{equation}
+Condition also on $A\Pi$. The vectors $Aw(x)$ now form independent
+centered Gaussian processes across rows, each with covariance $K_w$.
+The rest of each preactivation row is a deterministic mean function
+\begin{equation}\label{eq:means}
+      b_i+\ip{q_i}{h(x)},\qquad
+      q_i=mD_{i,:}^\top+\sum_{j=1}^{r'}(Au_j)_i u_j.
+\end{equation}
+
+Let $\bar K$ be the conditional expectation of $K_u$.
+Independence across rows gives $\E\Delta(K_u,\bar K)\le2/\sqrt m$
+conditionally. As a function of the remaining standard Gaussian
+entries, $\Delta(K_u,\bar K)$ is $4L/\sqrt{m(r+1)}$-Lipschitz.
+Indeed a change $E$ in the standard Gaussian matrix satisfies
+\[
+   \E_x \nr{Ew(x)/\sqrt m}^2\le\frac{\|E\|_{\HS}^2}{m(r+1)}
+\]
+by \eqref{eq:res}, so \eqref{eq:klip} applies. Gaussian concentration
+for Lipschitz functions bounds the probability that $\Delta(K_u,\bar K)$
+exceeds $\rho/5$ by
+$\exp(-c m(r+1)\rho^2/L^2)$ with an absolute $c>0$. This holds
+after averaging over the conditioning. Choose
+$r=\lceil (P+3)L^2/(c\rho^2)\rceil$ using \eqref{eq:net}.
+The key point is that $P$ was chosen before $r$. A union bound gives
+failure at most $e^{-2m}$ for simultaneous concentration at the net
+points. We did not net the $r'$ exposed images. Their contribution
+has been included in the conditional expectation.
+
+\paragraph{A small list for the conditional expectations.}
+For a symmetric two by two matrix $S$, let $S_+$ be its positive
+part and put
+\[
+    \Psi(p,q,S)=\E[\phi(p+Z_1)\phi(q+Z_2)],\qquad
+                  (Z_1,Z_2)\sim\N(0,S_+).
+\]
+For a kernel $K$ write $S_K(x,y)$ for its two by two matrix at
+$x,y$. Then $\bar K$ is the average of the kernels
+\[
+    \Psi(b_i+\ip{q_i}{h(x)},\, b_i+\ip{q_i}{h(y)},\,S_{K_w}(x,y)).
+\]
+On the operator norm event, \eqref{eq:means} gives
+\[
+        \frac{1}{m}\sum_i(\nr{q_i}+|b_i|)^2\le6B^2+400r.
+\]
+Indeed the first parts of $q_i$ have average squared norm at most
+$B^2$, and the second parts have average at most $100r$ by orthogonality.
+Replace terms with $\nr{q_i}+|b_i|>M_0$ by zero,
+where $M_0=10\sqrt{(6B^2+400r)/\rho}$. This costs at most $\rho/50$
+in $\Delta$. Average $\lceil400/\rho^2\rceil$ sampled terms at cost
+at most $\rho/10$.
+
+Apply the induction hypothesis through layer $l-1$ for kernels and
+readouts, with $R=M_0$ and tolerance
+\[
+                 \lambda=\frac{\rho^2}{10^6 L^2(1+r)}.
+\]
+If needed, clip readouts approximating $c_j$ to $[-1,1]$.
+Substitute the approximants in the formulas for the means and $K_w$,
+and round $b_i$ within $\lambda$. Denote the approximate covariance
+kernel by $K'$. The product rule for differences of bounded functions
+gives
+\[
+                \Delta(K_w,K')\le(1+4r)\lambda.
+\]
+In particular, taking $S=S_{K_w},S'=S_{K'}$, each of the two
+expectations over independent inputs or diagonal inputs of
+$\|S-S'\|_{\HS}$ is at most $4(1+4r)\lambda$.
+
+For completeness, by the nonexpansiveness of Euclidean projection onto
+the positive semidefinite cone and the square root inequality,
+\[
+ \big|\Psi(p,q,S)-\Psi(p',q',S')\big|
+ \le L\big(|p-p'|+|q-q'|+2\sqrt{\|S-S'\|_{\HS}}\big).
+\]
+Indeed couple the two Gaussian pairs by their positive square roots
+applied to the same standard Gaussian. For positive semidefinite
+$U,V$, $\|U^{1/2}-V^{1/2}\|_{\op}\le\sqrt{\|U-V\|_{\op}}$ follows
+by applying monotonicity to $U\le V+\|U-V\|_{\op}I$ and conversely.
+Monotonicity follows from the integral of $U(U+tI)^{-1}$ against
+$dt/(\pi\sqrt t)$. Jensen's inequality now bounds the additional
+$\Delta$ error by $8L\lambda+8L\sqrt{(1+4r)\lambda}<\rho/10$.
+
+All substitutions use only small lists and polynomially many copies
+of a fixed-arity H\"older gate. Their combinations form a small list.
+The preceding probability estimates and the inductive ones hold
+together except with probability at most $\cH e^{-2m}$, since at
+most a depth-dependent number of tolerances are requested recursively.
+Finally \eqref{eq:paramlip} and \eqref{eq:klip} return from the large
+net to every admissible parameter at cost at most $\rho/25$. The sum of
+all errors is below $\rho$. This completes the induction and the proof
+of Lemma~\ref{lem:dict}.

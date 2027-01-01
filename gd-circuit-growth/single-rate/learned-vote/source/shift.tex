@@ -1,0 +1,376 @@
+\section{Proof of the shift estimate}\label{sec:shift}
+
+\subsection{Passing to scalar calculations}
+
+We use the quantitative Gaussian recursion theorem of~\cite{recursion}.
+We specify what is needed, following the reduction in~\cite{deep}.
+In a fixed-depth computation start with independent standard
+Gaussian columns and constants, and use linear combinations,
+pointwise products and smooth functions, averages over rows
+with broadcast, and calls to the standard Gaussian matrices
+divided by $\sqrt m$ in either direction. The absolute coefficient
+sums in linear combinations, constants, and the values at zero
+and first four derivative bounds of the smooth functions can be
+fixed polynomials in $d$. For any column, its average differs
+in any fixed moment norm by an arbitrarily small inverse power
+of $d$ from the following scalar expectation if $m$ exceeds a
+sufficiently large polynomial. The threshold is independent of
+the number of columns.
+
+Replace starting columns by independent standard normal variables
+and averages by expectations. For a matrix call $a$ with scalar
+query $K_a$, use
+\begin{equation}\label{eq:rec}
+      Z_a+\sum_{b<a,\ b\leftrightarrow a}
+                             (\E\partial_{Z_b} K_a)K_b ,
+\end{equation}
+where $b\leftrightarrow a$ means the same matrix with opposite
+orientation. The $Z$ are jointly centered Gaussian and independent
+of the initial columns. Within each group with the same matrix
+and orientation their covariance is $\E K_a K_b$. Different
+groups are independent. Use formal partial derivatives, holding
+coefficients and expectations fixed even when the Gaussian
+covariance is singular. A call including its response terms
+has scalar $L^2$ norm at most a constant times the query's
+$L^2$ norm, also for differences or fixed linear combinations
+in one group. This follows by applying the ordinary Gaussian
+operator bound before taking $m\to\infty$ at fixed $d$ and
+using the recursion on both squared norms.
+
+Compute both perturbed and original fields by the program,
+including each divided difference $\dot B=(B(t)-B(0))/t$.
+The state $C_0$ is frozen for these differences. Use the divided
+product rule and
+\[
+     (\phi(B))^{\boldsymbol\cdot}=
+       \dot B\int_0^1 \phi'(B(0)+vt\dot B)\,\dd v
+\]
+and likewise for masks. A divided matrix action uses the initial
+matrix on a divided query and the fresh matrix on the perturbed
+query. This avoids any $1/t$ coefficient in the program. The
+integrals can be taken by limits of Riemann sums, with uniform
+coefficient and derivative bounds in the summands. At fixed
+$d,m$ this limit holds in all finite moments by Gaussian moments
+and continuity. In the scalar recursion the number of Gaussian
+calls is unchanged in this approximation and covariance and
+response convergence follows by induction, using polynomial
+domination of the functions and their partial derivatives.
+Each upper increment acts by rank-one terms. For raw matrix
+terms $D q h^\top/\sqrt m$, the inner product divided by $mD^2$
+is the product of the row inner products of the two $q$ and
+two $h$ columns. Thus both normalized quantities on the left of
+\eqref{eq:shift} are computed by the permitted operations.
+
+We may use the population law in the scalar program for these
+expectations. To check this, first choose one intermediate width
+$m_0$ polynomial in $d$ large enough for the required recursion
+accuracy, independently of the sample size. There the fixed
+number of updates, including divided computations, have polynomial
+state and Lipschitz bounds uniformly in the inputs on a Gaussian
+event of overwhelming probability, by the displayed operations.
+Indeed all arrays now have only polynomially many entries, all
+Gaussian entries are polynomially bounded on this event and
+input averages have total weight one. All fixed moments have
+polynomial bounds also without truncation. At the population
+states the training averages differ by arbitrarily small inverse
+powers from their population counterparts by conditional variance
+and a union over the polynomial number of entries, raising the
+sample threshold as needed. Apply this first at initialization,
+use the Lipschitz bounds, then repeat at the next update. This
+argument also covers $C_0$, whose smooth sign formula already
+uses the population. Cauchy--Schwarz on the exceptional events
+gives the same comparison for the normalized expectations. The
+quantitative recursion for both sample and population now
+transfers this estimate to their scalar calculations, then
+back to every width above threshold. All estimates are uniform
+for $0<t\le1$.
+
+\subsection{Moments without Gaussian biases}
+
+In scalar notation a tensor $u\otimes v$ sends $w$ to
+$u\,\E[vw]$, and its Hilbert--Schmidt norm is $\|u\|_2\|v\|_2$.
+All scalar moment norms in this section are over the Gaussian
+variables. Compute all initial fields on the cube before the
+new calls. Write $B(x)$ for an initial field $h_l^0(x)$ or
+$k_l^0(x)$ at $l\ge2$, also allowing $h_1^0$ without a divided
+difference. The initial forward calls have no response terms in
+\eqref{eq:rec}. The reverse calls also have none. At the top,
+the mask is multiplied by the independent centered readout.
+Inductively, the incoming reverse variables are centered Gaussian
+independent of the initial forward variables. Each derivative
+of the query in a forward Gaussian coordinate is linear in those
+centered incoming fields, so its expectation vanishes. This holds
+jointly for the ordinary and divided computations.
+
+\begin{lemma}\label{lem:oldvote}
+Let $c,e$ be deterministic functions bounded in magnitude by a
+fixed polynomial in $d$. If
+\[
+        Y=\E_X\big[c(X)B(X)+e(X)\dot B(X)\big]
+\]
+has bounded second norm, it has bounded $p$th norm for every
+fixed finite $p$, uniformly in $d,t$. For $h_1^0$ omit the
+second term. In addition, for each initial field in the preceding list or
+tensor product of two such fields, and its divided difference,
+the Walsh coefficient on any set of size at least $j$ has
+norm $O_j(d^{-j/2})$ for each fixed $j$. Use the second norm
+for fields and Hilbert--Schmidt norm for tensors.
+\end{lemma}
+
+\begin{proof}
+Write $\Delta_S$ for half differences in a fixed set $S$ of
+distinct signs, $|S|=j$. For each initial field we have
+\begin{equation}\label{eq:votehalf}
+ \|\Delta_S B\|_p+\|\Delta_S\dot B\|_p\le C_{p,j}d^{-j/2}
+\end{equation}
+uniformly in remaining signs. This starts with the first Gaussian
+preactivation. At a Gaussian call the variance of the differenced
+output is the squared norm of the differenced query. Products
+are handled by the difference product rule and H\"older. For
+a smooth operation, interpolate the arguments multilinearly
+on the small cube in $S$ and integrate the mixed derivative
+of the composition. Each derivative of an interpolated argument
+is an average of half differences in the selected coordinates.
+The chain rule gives the same estimate, also under the divided
+integrals. This proves \eqref{eq:votehalf} in both passes.
+Apply the product argument to independent copies for tensors.
+One may difference in just $j$ of the coordinates of any larger
+character, proving the last assertion.
+
+We need a moment comparison for linear combinations on each
+fixed level. Write $B_S,\dot B_S$ for the Walsh coefficients.
+Only odd levels occur for $h_l^0$, only even levels for $k_l^0$.
+On allowed levels we claim
+\begin{equation}\label{eq:pairvote}
+      \|u_0 B_S+v_0\dot B_S\|_2^2
+              \ge c_j d^{-j}(u_0^2+v_0^2)
+\end{equation}
+for real $u_0,v_0$, with the divided term omitted at the first
+layer and one exception at the top to be treated below.
+
+Here are the covariance facts we use. All initial single-field
+second moment kernels, at perturbation $t$ or at zero, have
+power series in $x^\top y/d$ with nonnegative coefficients,
+positive in every fixed degree of the allowed parity, uniformly
+for $0\le t\le1$. For tanh all its odd Gaussian Hermite
+coefficients are nonzero at each positive variance, and the
+same holds in even degrees for its derivative. Indeed Gaussian
+integration by parts reduces the assertion to the nonvanishing
+of the normal mean of every even derivative of $\phi'$.
+Its Fourier transform at frequency $w$ is
+$2|\Gamma(1+\mathrm i w/2)|^2>0$ by substituting $u=e^{2x}$
+in the beta integral for $\operatorname{sech}^2 x$.
+Multiplying the transform by $(\mathrm i w)^{2j}$ and a Gaussian
+density gives a strict sign in the integral. Expanding a
+correlated normal pair in Hermite polynomials now gives the
+series by squaring the coefficients. The first covariance
+argument is $x^\top y/d$. At each later layer the argument is
+a positive constant times the previous activation covariance,
+with positive linear coefficient. The masks have even series
+and the reverse kernels multiply mask kernels with positive
+constant terms. Variances stay in compact subsets of $(0,\infty)$
+at fixed depth and the gains under consideration. These facts
+give the asserted uniform positivity. A positive degree-$j$
+term implies a squared Walsh norm at least $c_j d^{-j}$ by
+retaining the $j!$ permutations of the selected coordinates.
+This proves the required single-field lower bound.
+
+To treat pairs, denote by $Z_l(h)$ and $Y_l(h)$ the Gaussian
+parts of a forward call with query $h$ to $\mathsf G_l$ and
+$\mathsf R_l$ respectively, in normalized units. The perturbed
+preactivation is
+\[
+         \sigma\,[Z_l(h)+tY_l(h)],
+                  \qquad h=h_{l-1}^0(t,x).
+\]
+Project $h_l^0(t,x)$ onto the span of the fresh $Y_l$ variables.
+By Gaussian integration by parts the resulting term is
+\[
+       \sigma t\,\E[\phi'(z_l^0(t,x))]Y_l(h).
+\] For $k_l^0(t,x)$ with $l<H$, use the fresh
+\emph{transpose} variables of $\mathsf R_{l+1}$ instead.
+The projection is the same multiplier times the fresh
+transpose Gaussian with query $k_{l+1}^0(t,x)$.
+These projections are orthogonal to the unperturbed fields.
+After division by $t$ their squared Walsh norms have the same
+lower bounds by the preceding kernel calculation. This controls
+$v_0$ in \eqref{eq:pairvote}. The single-field lower bound and
+\eqref{eq:votehalf} then control $u_0$.
+
+For $k_H^0=a^0\phi'(z_H^0)$ project instead onto products of
+$a^0$, one $Z_H$ coordinate and one $Y_H$ coordinate. The
+projection of $k_H^0(t,x)$ is
+\[
+    \sigma^2 t\,\E[\phi'''(z_H^0(t,x))]\,a^0 Z_H(h)Y_H(h).
+\]
+This follows by integration by parts in the two independent
+Gaussian blocks. The prefactor divided by $t$ stays away from
+zero in magnitude. The kernel of the product is the square
+of the preceding activation kernel. Every fixed positive even
+degree occurs, proving \eqref{eq:pairvote} on those levels.
+
+At $S=\varnothing$ this last square starts in degree two.
+It gives a squared lower bound $c/d$ after division by $t$
+because $\E_{X,X'}(X^\top X'/d)^2=1/d$. Write
+$\mu(t)=\E\phi'(z_H^0(t,x))$, independent of $x$.
+Projection onto $a^0$ separately gives
+\[
+ \|u_0B_\varnothing+v_0\dot B_\varnothing\|_2
+     \ge c\left(|u_0\mu(0)+v_0\dot\mu|+|v_0|/\sqrt d\right).
+\]
+A matching upper bound holds in any fixed moment norm. Indeed
+the pair of centered Gaussian fields $(z_H^0,\dot z_H^0)$,
+as a random vector in two copies of uniform $L^2$ on the cube,
+has covariance operator norm $O(1/d)$. Distinct characters
+are orthogonal by sign symmetry, the constant mode is absent
+by oddness and each remaining two-by-two block has this bound
+by \eqref{eq:votehalf} for preactivations. The two functions of
+this Gaussian vector
+\[
+ \E_X\phi'(z_H^0(X)),\qquad
+ \E_X\dot z_H^0(X)\int_0^1
+          \phi''(z_H^0(X)+vt\dot z_H^0(X))\,\dd v
+\]
+have gradient norms at most $C(1+\|\dot z_H^0\|_{L^2(X)})$,
+bounded in every fixed moment. Gaussian $L^p$ Poincar\'e thus
+bounds their centered parts by $O_p(d^{-1/2})$ in $p$th norm.
+Multiplication by the independent $a^0$ preserves this order.
+Finally $\mu(0)$ is bounded below and $\dot\mu$ is bounded,
+so $|u_0|\le C(|u_0\mu(0)+v_0\dot\mu|+|v_0|)$. This proves
+the upper bound, including when the two means cancel.
+
+We have proved $\|Y_S\|_{2p}\le C_{p,j}\|Y_S\|_2$ at every fixed
+degree for $Y_S=\widehat c(S) B_S+\widehat e(S)\dot B_S$.
+Different sets are orthogonal. On the levels through a fixed
+cutoff $J$, insert independent uniform signs $U$ by the invariance
+of the joint law under input sign changes. Boolean
+hypercontractivity~\cite{bonami} in $U$ followed by Minkowski
+gives
+\[
+   \left\|\sum_{|S|\le J}Y_S\right\|_{2p}
+       \le (2p-1)^{J/2}\left(\sum_{|S|\le J}
+                     \|Y_S\|_{2p}^2\right)^{1/2}
+       \le C_{p,J}\|Y\|_2 .
+\]
+For $|c|,|e|\le d^K$ the tail above $J$ has squared second
+norm $O_J(d^{2K-J})$ by Parseval, orthogonality and
+\eqref{eq:votehalf}. Its $2p$th norm is $O_{p,J}(d^K+1)$ by
+subtracting the low part from the full average. Interpolate
+and take $J$ large for each fixed $p$ to obtain the result.
+\end{proof}
+
+\subsection{Comparing the second updates}
+
+In the scalar calculation the initial output is zero, also at
+the perturbation, by the centered readout. For each layer
+$P_l/\sqrt m$ in effective units is represented by
+\[
+          D\,\E_X f(X)\, k_l^0(X)\otimes h_{l-1}^0(X).
+\]
+It and its divided difference have Hilbert--Schmidt norm
+$O(D/\sqrt d)$. Indeed the tensor is odd, different character
+coefficients are orthogonal by the same input symmetry, and
+Lemma~\ref{lem:oldvote} with $j=1$ and Parseval apply even when
+$f$ depends on all bits. Likewise $a^1-a^0$ has second norm
+$O(D/\sqrt d)$ and bounded fixed moments by that lemma.
+The scalar $k_1^0$ is even. After subtracting its constant term
+all squared coefficient norms are $O(d^{-2})$ by two differences.
+Thus the initial bottom weight increment equals
+$D c_1 u^\top$ with expected squared Euclidean row error
+$O(D^2/d)$ by Parseval applied to each $x_i f(x)$.
+Here $u=\E_X X f(X)$ as in the theorem. Conditional on the
+first weights, $c_1$ is Gaussian with standard deviation bounded
+below by $c'\E_X\phi'(W^0 X)$, since the incoming reverse
+covariance has a positive constant component. This lower bound
+has a bounded inverse first moment by Jensen and the normal
+weight norm. The vote margin and the preceding second moment
+estimate therefore give
+\[
+     \|h_1^1(x)-p_1^* C(x)\|_{L^2(x,\text{scalar})}
+                   \quad\text{small}.
+\]
+Indeed discard a small probability where $|c_1|\le d^{-\lambda}$
+for $0<\lambda<\alpha-b$, and use Markov for the initial
+preactivation and the error evaluated on independent signs.
+
+To justify the succeeding comparisons we detail why all new
+forward and reverse scalar fields have bounded fixed moments,
+including their divided differences. Use one input and one run
+at a time. The actual run begins with $h_1^1(x),a^1$ and uses
+the perturbed matrices plus the first increments. The reference
+run begins with $p_1^* C(x),a^0$ and uses only the perturbed
+matrices. All four starting columns are frozen under perturbation.
+The matrix operator bound after \eqref{eq:rec} and the first
+increment bounds give bounded second norms for the new forward
+fields, including divided ones, by induction. In the reverse pass
+the same applies to a matrix action once its query has bounded
+second norm.
+
+In the forward pass each new Gaussian call has response terms
+in~\eqref{eq:rec} consisting of averages of old $k_l^0(y)$ and
+their divided differences with deterministic polynomially bounded
+coefficients. To see this, differentiate a new query in the
+coordinate of one old reverse call at input $y$. At the first
+such query this derivative carries a factor $2^{-d}$ from the
+average defining $W^1$ or $p_1^*$, with at most polynomial cost
+from $D$, the dot product of inputs and the smoothing. Subsequently
+the new preactivation consists of Gaussian parts, such old
+averages, and explicit first increment terms of the same form.
+An old reverse query depends on its own old reverse coordinate
+at just its specified input. All response coefficients and
+inner products are held fixed in the scalar differentiation.
+Thus the factor $2^{-d}$ and polynomial moment bounds on the
+remaining factors persist by induction, also through the divided
+formulas. In each case there are only constantly many call types
+per input. This proves the coefficient assertion. Each response
+sum has bounded second norm by subtracting the Gaussian part
+from the complete call. The explicit increment terms also have
+bounded second norms. Lemma~\ref{lem:oldvote} gives all fixed
+moments of these terms, proving the forward induction.
+
+In reverse order a call has responses involving old forward
+averages and bounded linear combinations of new forward queries
+at this input. Indeed at the top the incoming field is $a^0$
+or $a^1$, of bounded moments. Inductively the incoming field and
+its divided difference consist of Gaussian parts, old averages
+with polynomial coefficients, and new features and their divided
+differences with bounded coefficients. Multiplication by the
+mask gives bounded moments by H\"older. Derivatives of this query
+in a new forward coordinate have bounded moments. The preactivation
+is linear in those new coordinates with bounded coefficients,
+and the incoming field depends on them only through the bounded
+combination of new features. Derivatives of a divided activation
+or mask cost at most a constant times one plus the divided
+preactivation magnitude. Derivatives in a single old forward
+coordinate at $y$ cost $2^{-d}$ times a polynomial in moment
+norms by the same old averages argument, including differentiation
+of the old reverse masks. Thus \eqref{eq:rec} gives the stated
+coefficient bounds in the next reverse action. The Gaussian
+part has bounded moments, and the old part has bounded second
+norm by subtracting the Gaussian part and the new combination
+from the full response. The explicit transpose increment
+similarly gives an old average with bounded second norm.
+Lemma~\ref{lem:oldvote} proves the higher moments and completes
+the induction. The two runs may share Gaussian variables since
+neither differentiates in the separate new calls of the other.
+Even for perfectly correlated queries, \eqref{eq:rec} allows
+different formal call indices.
+
+Starting with the bottom comparison above, propagate small
+joint RMS differences through these two runs. Matrix actions
+use the operator bound. The explicit first increments and their
+divided versions cost $O(D/\sqrt d)$, a small quantity. For
+products, a small second norm and bounded eighth norm give a
+small fourth norm by interpolation, so H\"older applies.
+This handles divided activations and masks under the integral
+as well. The result holds first going forward and then in reverse.
+The prediction and its divided difference have size $O(1/L)$.
+By Cauchy--Schwarz the normalized second increment and its
+divided difference consequently have small Hilbert--Schmidt
+errors compared to using the reference fields with residual
+$f$. Oddness makes the reference features $p_l^* C(x)$,
+with reverse fields $k_l^*$ independent of the sign. The
+reference average is exactly $J_l$ in raw units, since
+$\E f C=\rho$. This proves the two normalized estimates
+for the scalar system. The finite-precision reduction at the
+start of this section proves Proposition~\ref{prop:entropyshift}.

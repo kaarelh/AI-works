@@ -1,0 +1,51 @@
+\section{A finite range suffices for testing all widths}
+
+For a fixed schedule, denote by $R_{m,n}$ the final population RMS
+error after training on $n$ IID examples. Let $m_*,n_*$ be any
+desired lower thresholds. At fixed $d,H,T$ we can replace the
+unbounded quantifiers in a high-probability learning guarantee by
+finite ranges, with arbitrary slack.
+
+\begin{corollary}\label{cor:cutoff}
+Fix $0<s,\alpha<1/2$ and take $D=2+d+H+T+1/s+\log(1/\alpha)$.
+For a sufficiently large absolute constant $C$ set
+\[
+   m^*=\max\{m_*,\lceil(CD)^{2^{CH(T+1)}}\rceil\},\qquad
+   n^*=\max\{n_*,\lceil(CD m^*)^{2^{CH(T+1)}}\rceil\}.
+\]
+If $\Pr(R_{m,n}>e)\le\delta$ for
+$m_*\le m\le m^*$ and $n_*\le n\le n^*$, then
+\[
+       \Pr(R_{m,n}>e+s)\le\delta+\alpha
+                      \qquad(m\ge m_*,\ n\ge n_*).
+\]
+\end{corollary}
+
+\begin{proof}
+Use accuracy $s/4$ and failure budget $\alpha/4$ at each comparison.
+For $m>m^*$ use \eqref{eq:fixed} twice with the same empirical
+distribution to compare with width $m^*$. At the resulting width
+$\min(m,m^*)$, if $n>n^*$ compare the two samples of sizes $n,n^*$
+to population training by Lemma~\ref{lem:sample} with shared
+initialization. The final predictions differ by at most $s$ uniformly
+except with probability $\alpha$. Population RMS changes by at most
+the same amount. This proves the claim.
+\end{proof}
+
+For example, fix $H$, take $q=(d+1)/\ve$, $0<\ve\le1/4$, and ask
+whether some schedules depending only on $d,\ve$ with $T\le q^a$
+suffice for test RMS at most $\ve$ with probability $1-\delta$ for
+all $m,n\ge(q\log(2/\delta))^a$, $0<\delta\le1/2$. It is equivalent
+to ask this on the finite ranges of Corollary~\ref{cor:cutoff} with
+$s=\ve,\alpha=\delta/2$ and those lower thresholds. Necessity follows
+by restriction. For sufficiency use the finite test at halved
+tolerances and failure budgets, absorbing the rescaling in $a$.
+
+The finite range may be enormous for polynomial schedules.
+This argument does not justify replacing polynomial width by infinite
+width uniformly over polynomial time. The structural implication
+in that setting goes in one direction without further assumptions.
+If a schedule succeeds at all sufficiently large widths and sample
+sizes then its deterministic population scores attain the same test
+error bound, by letting the approximation accuracy and failure
+probability in Theorem~\ref{thm:network} tend to zero.

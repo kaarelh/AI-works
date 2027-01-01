@@ -1,0 +1,107 @@
+\section{The two random quantities that start growth}\label{sec:initial}
+
+Let $e=c/\|c\|$ when $c\ne0$, and choose any deterministic
+unit vector otherwise. Define
+\[
+         \ell_i=\E_x X Z_i(X),\qquad u_i=e^\top\ell_i.
+\]
+These are the initial linear part of row $i$ and its component
+along the label direction. The activation of this row, paired
+with the label, is initially of order $d^{-1/2}$, and its
+leading term comes entirely from $u_i$.
+
+\begin{lemma}\label{lem:seed}
+With high probability except for a fraction at most $d^{-10}$
+of the rows,
+\begin{equation}\label{eq:seed}
+          |g_i(0)-\omega u_i|\le d^{-3/4},\qquad
+          \|\nabla g_i(0)-\omega e\|\le d^{-1/4}.
+\end{equation}
+Conditional on $B_0$ on the initial kernel event, the pairs
+$(\sqrt d\,b_i(0),\sqrt d\,u_i)$ are independent across rows
+and are centered Gaussians with independent coordinates of
+variances $\kappa$ and $\kappa+O(1/d)$.
+\end{lemma}
+\begin{proof}
+Conditional on $B_0$ the covariance of $\ell_i$ is
+$\lambda_1 I$ up to operator norm error $d^{-20}$ by the
+initial kernel approximation and orthogonality of the bits.
+This gives the Gaussian statement.
+
+We show $L^p$ norm bounds $C_p d^{-1/2}$ for the gradient
+error and $C_p d^{-1}$ for the scalar error for every fixed
+$p\ge2$. Work first with an ideal
+Gaussian function $Z_i$ of covariance $K$ and define
+\[
+          D_i=\E_x f(X)X(\phi'(Z_i(X))-\mu).
+\]
+The covariance of the centered derivative at arguments $x,y$
+is a power series in $K(x,y)/v$ with nonnegative coefficients
+starting at order two, by evenness and Hermite expansion.
+Consequently $\E\|D_i\|^2$ is the quadratic form at $f$ of
+a kernel with nonnegative coefficients in odd powers of
+$x^\top y/d$, all of order at least three and with coefficient
+sum $O(d)$, the factor $d$ coming from $x^\top y$.
+The argument for~\eqref{eq:popkernel} bounds its operator
+norm by $C/d$. This second moment estimate remains true
+conditional on the actual $B_0$, by the Gaussian pair coupling
+in Lemma~\ref{lem:kernel}. The resulting error in the quadratic
+form is at most $C d\cdot d^{-10}$.
+As a function of the independent standard Gaussian row
+generating $Z_i$, $\|D_i\|$ has Lipschitz constant $C/\sqrt d$.
+Indeed the map to $Z_i$ in population RMS has this operator
+norm by the bound on $K^0$, and testing against the bits
+is a contraction by orthogonality. Gaussian concentration
+now gives the claimed moment bounds for $D_i$.
+
+For the scalar estimate, write the error as
+\[
+ g_i(0)-\omega u_i
+ =\E_x f(X)(\phi(Z_i(X))-\mu Z_i(X))
+    +\mu\E_x(f(X)-c^\top X)Z_i(X).
+\]
+The last term is centered Gaussian of variance $O(d^{-3})$
+since $f(X)-c^\top X$ is orthogonal to the bits and has RMS
+at most one. Here we used~\eqref{eq:popkernel} and the
+uniform kernel approximation. The first term is centered
+by Gaussian symmetry. Its gradient in the generating row has
+squared norm
+\[
+   \ip{b}{K^0 b}_{L^2}
+       \le C d^{-1}\|D_i\|^2+C d^{-3},
+             \qquad b(x)=f(x)(\phi'(Z_i(x))-\mu),
+\]
+by~\eqref{eq:popkernel}. The Gaussian $L^p$ Poincar\'e
+inequality thus gives the required scalar moment bound.
+For example, compare the function at independent standard
+Gaussian rows by integrating along the quarter-circle
+interpolation. At each angle the row and its velocity are
+independent standard Gaussians, giving the inequality by
+Jensen and the triangle inequality. Finally take large
+fixed moments in Markov's inequality and average over rows.
+\end{proof}
+
+Call a row good when it satisfies~\eqref{eq:seed}, the sample
+estimates for~\eqref{eq:g}, and
+\[
+              U_i:=1+\sqrt d\,(|b_i(0)|+|u_i|)\le C_0\sqrt{L_d}.
+\]
+For large fixed $C_0$ these conditions hold outside a fraction
+$O(d^{-10})$ with high probability. The first four empirical
+moments of $U_i$ are bounded by a numerical constant with
+high probability, by the conditional Gaussian law. These
+statements and Lemma~\ref{lem:updates} bound the contribution
+of the other rows to the RMS of $b_i$ by $O(d^{-4})$,
+by separating out $|b_i(0)|>1$ as in~\eqref{eq:score}.
+
+For good rows the updates reduce to
+\begin{equation}\label{eq:particle}
+   \binom{b_i^+}{w_i^+}=\binom{b_i}{w_i}
+   +h\left[\binom{g_i(w_i)}{b_i\nabla g_i(w_i)}+\mathcal E_i\right],
+ \qquad
+    \|\mathcal E_i\|\le C(1+|b_i|)(L_d^2/d+\|F\|_n).
+\end{equation}
+Use~\eqref{eq:score}, bounded derivatives and
+$\|\E_n X v'\|\le2\|v'\|_n$ for a scalar sample vector $v'$.
+The gradient of $g_i$ has norm at most one and its Hessian
+operator norm is at most two, by the population bit covariance.

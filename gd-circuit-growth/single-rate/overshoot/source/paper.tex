@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a larger first gradient erases the signal in a deep network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\avv}[2]{\langle #1,#2\rangle}
+\newcommand{\dir}{\operatorname{dir}}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\Sig}{\mathfrak S}
+\newcommand{\PhiOld}{P}
+\title{When a larger first gradient erases\\the signal in a deep network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A large first gradient can help a wide network learn a hidden
+parity gate. Can we increase it further to discover still
+higher-degree rules? We show a cost of doing so. If the first
+signal is at Fourier degree $k\ge1$ and the gradient multiplier
+exceeds $d^{k/2}$ by a factor $d^\delta$, $\delta>1/4$, a
+deep tanh network can lose every bit of predictive information.
+For a balanced Boolean rule on a fixed number of hidden bits
+whose first projection has no ties, the network predicts
+asymptotically constant scores throughout a polynomial window,
+at every fixed depth from two hidden layers onward. The
+conclusion also holds for arbitrary unbalanced rules with
+multiplier $d^\delta$, $\delta>1/2$.
+
+All parameters train on the same squared loss with one learning
+rate, independent Gaussian initialization and a reused sample.
+The first hidden layer can learn useful features. Each upper
+layer instead saturates to signs determined by its bias update.
+We identify a finite-rank approximation of each initial
+weight change and show why its potentially large response
+on the new features cancels.
+\end{abstract}
+
+\section{Two scales for a hidden gate}
+
+Consider parity of $k\ge2$ unknown signs among $d$ independent
+uniform signs, with $k$ fixed. Two equally wide hidden layers
+of Gaussian tanh neurons can learn this rule at gradient
+multiplier $D=d^{(k-1)/2+\epsilon}$ for $0<\epsilon<1/2$
+\cite{projection,directions}. Increasing $D$ enough can
+prevent learning entirely. In particular at
+$D=d^{k/2+0.4}$ the network can learn parity on $k+1$
+bits, yet its best squared loss on parity of $k$ bits
+is $1+o(1)$. Both statements hold in a common polynomial
+training window. The effect comes from simultaneous learning
+in the upper layers at the larger scale.
+
+\paragraph{Rules.}
+Let $X$ be uniform on $\{-1,1\}^d$. The sign label $f(X)$
+depends on at most $r$ unknown bits, with the rule and $r$
+fixed as $d$ grows. Relabel the bits into $[r]$ for analysis.
+Write $\chi_A(x)=\prod_{i\in A}x_i$ and
+$\widehat f(A)=\E f(X)\chi_A(X)$. Let $k$ be the least degree
+with a nonzero Fourier coefficient. For $k\ge1$ suppose the
+vector
+\[
+       p(x)_A=\sum_{i\in[r]\setminus A}
+                    x_i\widehat f(A\cup\{i\}),
+                  \qquad |A|=k-1,\quad A\subseteq[r],
+\]
+is nonzero at every input. For $k=0$, meaning the label has
+nonzero mean, impose no condition on its remaining coefficients.
+
+\paragraph{Training.}
+For any fixed $H\ge2$ hidden layers take widths $m$ and
+$\phi=\tanh$. Use
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\qquad
+           V_l=U_l/\sqrt m\quad(2\le l\le H),\\
+ F(x)&=a^\top h_H(x)/(mL).
+\end{align*}
+Initialize all entries as independent centered Gaussians with
+variance $1/d$ in $W$, $\lambda_l^2$ in $U_l$, and one in the
+biases and readout $a$. The $\lambda_l>0$ are fixed, including
+all ones. Fix
+\begin{equation}\label{eq:rate}
+ D=d^{k/2+\delta},\qquad \eta=d^{-\zeta}\eta_0,\qquad L=D/\eta,
+ \qquad 0<\eta_0\le1,\quad
+ \delta>\begin{cases}1/4& k\ge1,\\1/2& k=0.\end{cases}
+\end{equation}
+Train $W,U_l,b_l,a$ by simultaneous gradient descent with
+common step $m\eta L^2$ on the empirical mean of $(F-f)^2/2$,
+using one reused sample of $n$ independent examples. Equivalently
+train the average output $a^\top h_H/m$ on labels $L f$ at
+step $m\eta$, then divide the scores by $L$.
+
+\begin{theorem}\label{thm:main}
+There are constants $\xi>0$ and $B<\infty$ such that for every
+fixed $0\le\zeta<\xi$, all $m,n\ge d^B$ independently and
+$T=\lfloor d^\xi/\eta\rfloor$, with probability tending to one,
+the following hold.
+\begin{enumerate}
+\item Every hidden layer $l\ge2$ is within $o(1)$ in joint
+row and test RMS of a fixed sign vector from step one through
+$T$. The vector can depend on the initialization but is
+independent of the input and the step.
+\item Every score from initialization through $T$ is within
+$o(1)$ in test RMS of a constant. Moreover
+\begin{align*}
+ \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2
+                                      &=\operatorname{Var}(f)+o(1),\\
+ \max_{\lceil(\log d)/\eta\rceil\le t\le T}
+      \E_X(F_t(X)-\E f(X))^2&=o(1).
+\end{align*}
+\end{enumerate}
+The test input is independent of the trained parameters.
+\end{theorem}
+
+In the parity comparison take $\eta_0=1$ and $\zeta>0$ small
+enough for both this theorem and~\cite{directions}. The common
+window can end at $\lfloor(\log d)^{1/4}/\eta\rfloor$.
+The result does not locate a sharp transition at $D=d^{k/2}$,
+and concerns the stated training window. It also leaves open
+whether cancellations in $p$ can change the conclusion.
+
+\paragraph{Mechanism.}
+Write $\ip uv=u^\top v/m$, $\nr u=\|u\|_2/\sqrt m$.
+For the reverse fields use $g_H=a$,
+$q_l=\phi'(z_l)g_l$ and $g_{l-1}=V_l^\top q_l$ with componentwise
+multiplication. Let $A=a/L$, $e(x)=f(x)-F(x)$ and $\E_n$
+be the training average. The simultaneous increments are
+\begin{align}
+ \Delta A&=\eta\,\E_n e h_H,\qquad
+ \Delta W=D\,\E_n e q_1 x^\top,\qquad
+ \Delta b_l=D\,\E_n e q_l,\nonumber\\
+ \Delta U_l&=D\,\E_n e q_l h_{l-1}^\top/\sqrt m .
+                                                    \label{eq:gd}
+\end{align}
+Put $M=Dd^{-k/2}=d^\delta$. The leading upper-layer bias
+increment is of order $M$. The weight increment has a
+finite-rank leading term at the same scale. In the balanced
+case the new lower features change sign under negating the
+initial readout, whereas the right factors of the weight
+increment remain fixed. This makes the large weight term
+ineffective on the new features. In the unbalanced case the
+leading weight term simply cannot overcome the bias.
+
+We first identify the increments. Then we prove persistence
+using the Gaussian entropy and trajectory comparison
+of~\cite{deep,linear}. This step is needed because a small
+fraction of neurons can have very small margins and receive
+large later gradients. Write \emph{power-small} for
+$O(d^{-\beta})$ with some fixed $\beta>0$, and
+\emph{negligible} for a bound that can be made smaller than
+any requested fixed inverse power by increasing the polynomial
+thresholds a finite number of times.
+
+\input{rank}
+\input{signs}
+\input{training}
+\begin{thebibliography}{9}
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{directions}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A finite direction test for learning with deep Gaussian
+networks}. AI-works, 2026.
+\bibitem{linear}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Learning a Boolean rule from the sign of its linear projection}.
+AI-works, 2026.
+\bibitem{deep}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Why a lost feature can stay lost at every fixed depth}.
+AI-works, 2026.
+\bibitem{recursion}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a
+Gaussian recursion?} AI-works, 2026.
+\end{thebibliography}
+\end{document}

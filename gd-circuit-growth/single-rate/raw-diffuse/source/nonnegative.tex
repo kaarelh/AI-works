@@ -1,0 +1,489 @@
+\section{Zero-one and other nonnegative labels}
+\label{sec:nonnegative}
+
+Here we prove Theorem~\ref{thm:nonnegative}.
+A label that vanishes on part of the cube can make
+the polynomial map of Section~\ref{sec:positive}
+singular. For example $Y=(1+X_1)/2$ annihilates
+the linear polynomial $1-X_1$. We use a different
+way to recover the polynomial projection of the label.
+In particular it will not be necessary to reconstruct
+every input coordinate.
+
+First consider $0\le Y\le1$ with $\mu=\E Y\ge c_0>0$.
+The argument below gives the following uniform statement.
+
+\begin{proposition}\label{prop:nonneg}
+For every fixed $k$ there is a finite exponent $C_k$,
+depending only on $k$ and the depth, such that
+$\Pi_{\le k}Y$ is approximated to $o(1)$ in test RMS
+by functions of squared $\Hh_\Gamma$ norm $O(d^{C_k})$.
+The implied constant can depend on $c_0$.
+\end{proposition}
+
+Let $\nu$ be the input law of density $Y/\mu$ relative
+to the uniform law. For $t=t(x,X)=x^\top X/d$ set
+\begin{equation}\label{eq:shape}
+    T_0=\T(0),\qquad a(x)=\frac{\E_\nu\T(t)}{T_0}-1,
+                   \qquad u_x(X)=\frac{\T(t)}{T_0(1+a(x))}.
+\end{equation}
+Since $\nu$ has bounded density, every fixed
+$L^p(\nu)$ norm of $t$ is $O_p(d^{-1/2})$ uniformly
+in $x$, by sign moments. In particular $a(x)=O(d^{-1/2})$
+uniformly. We first recover the normalized profile
+$u_x$ on the labeled support using the feature space.
+We then determine its missing scalar $a(x)$ by a
+nonlinearity of $\T$. This will recover the required
+moments of $t$ under $\nu$.
+
+\subsection{Polynomial operations on measurements}
+
+Call an input function available if it is a sum
+of polynomially many products of a bounded number
+of functions of polynomial norm in $\Hh_\Lambda$,
+with polynomially bounded coefficients. Constant
+terms are allowed. We require the degree and the
+polynomial exponents in such bounds to be independent
+of $c_0$. These expressions form an algebra for
+fixed numbers of operations. Every available function
+has polynomial $\Hh_\Gamma$ norm and polynomial
+supremum norm. Indeed for a product of $j$ factors
+use the tensor product feature map for the pointwise
+power $\Lambda^j$, with norm cost bounded by the
+product of the norms. The kernel $\Gamma$ dominates
+a positive constant times this power for each fixed
+$j$, including zero. This follows from the power
+series for $\Phi$. All kernel diagonals are bounded.
+
+\begin{lemma}\label{lem:profile}
+For every fixed $B>0$ and fixed finite $p\ge2$ there
+is a polynomial $U_x(X)$ of bounded degree in $X$,
+with available coefficients as functions of $x$, for
+which, uniformly in $x$,
+\begin{equation}\label{eq:profile}
+    \|U_x-u_x\|_{L^p(\nu)}=O(d^{-B}),\qquad
+              \|U_x\|_{L^2(\mathrm{uniform})}\le C .
+\end{equation}
+The degree and polynomial exponents can depend on
+$B,p$ and the depth.
+\end{lemma}
+
+\begin{proof}
+We first show that each moment
+$\E_\nu \chi_A(X)u_x(X)$ for bounded $|A|$ is
+available to any fixed inverse-polynomial accuracy
+uniformly in $x$. Use the mask correction
+of~\cite{kernel}. Specifically, for any fixed $B'$
+one can draw a polynomial $R_Z$ of fixed degree in
+$X$ with $\E\|R_Z\|_2^2\le C_{B'}$ such that for
+each deterministic $h$,
+\begin{equation}\label{eq:undo}
+     \E\left|\E_X h(X)
+               (\phi'(Z(X)) R_Z(X)-1)\right|^2
+                             \le d^{-B'}\|h\|_2^2 .
+\end{equation}
+For clarity, split $Z$ into the common Gaussian
+$b_0$, the independent terms of its covariance series
+of degrees one through $J$, and the independent higher
+terms. The middle field $Z_1$ is a random input
+polynomial of degree at most $J$. Given $b_0$,
+average the mask over the highest field to obtain
+$m_{b_0}(Z_1)$. Choose a scalar polynomial $r$ of
+degree at most $J$ so $r m_{b_0}-1$ is orthogonal
+to degrees through $J$ in the marginal Gaussian law
+of $Z_1$. The positive weighted moment matrix has
+smallest eigenvalue at least $c_J e^{-2|b_0|}$ by
+restricting the arguments to a compact interval.
+Thus the coefficients grow at most as $C_J e^{2|b_0|}$.
+Set $R_Z=r(Z_1)$. The error covariance is bounded by
+$C_J |t|^{J+1}$ after averaging over $b_0$, by Hermite
+orthogonality for the middle field and the correlation
+bound $|t|^{J+1}$ for the centered terms in the
+highest field. Cauchy--Schwarz and sign moments give
+\eqref{eq:undo} for large $J$. This construction may
+use an extended probability space for the mask.
+
+In the conditional Hilbert space use
+$f_Z(x)=M(Y\T(t(x,\cdot)))$. By Lemma~\ref{lem:lower},
+$\|M(Y)\|$ is bounded below on a set of probability
+at least $3/4$ for a sufficiently small constant,
+since $\mu\ge c_0$. Restrict to that set and
+$\|R_Z\|_2\le d$, retaining an event $E$ of probability
+at least $1/2$. Uniformly in $x$ and $Z$,
+\[
+              \|f_Z(x)-T_0 M(Y)\|\le C d^{-1/2}.
+\]
+Indeed $\|D(X)\|_{\DD}$ is bounded, the mask and label
+are bounded and $\E_X|t|=O(d^{-1/2})$. Thus the
+conditional norm of $f_Z(x)$ is bounded above and
+below on $E$. Pair $\bar f_Z(x)$ with the linear
+form in $D$ having coefficients
+$\wh{(R_Z\chi_A)}(S)/\kappa_{|S|}$ on $\wh D(S)$
+and average given $E$. This has polynomial
+$\Hh_\Lambda$ norm by~\eqref{eq:sign}, the linear
+arcsine coefficient,~\eqref{eq:eig} and the bounded
+degree of $R_Z\chi_A$. Its value is
+\[
+   \E\left[\left.
+       \frac{\E_X Y\T(t)\phi'(Z(X))R_Z(X)\chi_A(X)}
+            {\|f_Z(x)\|}\ \right|\ E\right]
+      =b(x)\E_\nu \T(t)\chi_A(X)+O(d^{-B'/2}),
+\]
+where $b(x)=\mu\E[1/\|f_Z(x)\|\mid E]$.
+Use~\eqref{eq:undo} for the error, uniformly at
+each $x$. The baseline at $A=\varnothing$ differs
+from the positive constant
+$\mu\E[1/\|M(Y)\|\mid E]$ by $O(d^{-1/2})$ for
+$B'\ge1$. Its reciprocal is therefore approximated
+to arbitrary inverse-polynomial accuracy by a fixed
+Taylor polynomial about that constant. Dividing by
+this baseline using available products proves the
+moment assertion.
+
+We next reconstruct $u_x$ in $L^p(\nu)$, even if the
+monomials are linearly dependent on the support of
+$\nu$. Let $A_J$ be the map taking coefficients of
+characters through fixed degree $J$ to their sum
+in $L^2(\nu)$. It has operator norm bounded by
+$c_0^{-1/2}$ by Parseval. The components of
+$A_J^*u_x$ are the preceding moments. The Taylor
+expansion of $\T$ at zero gives
+\[
+          u_x=A_J v_x+e_x,\qquad \|v_x\|\le C_J,
+                  \qquad \|e_x\|_{L^2(\nu)}
+                             \le C_J d^{-(J+1)/2}
+\]
+uniformly. Here the coefficient bound follows from
+the uniform-input second norm of that polynomial.
+Use the eigenspaces of $A_J^*A_J$ with eigenvalues
+at least $d^{-C_*}$ and invert there, setting the
+inverse equal to zero elsewhere. Apply it to the
+computed moments. With moment accuracy sufficiently
+high, their aggregate Euclidean error is at most
+$d^{-2C_*}$ despite the $O_J(d^J)$ entries.
+Take $J>4C_*$. The resulting coefficients differ
+from the retained part of $v_x$ by $O(d^{-C_*})$.
+The omitted part costs at most $C_J d^{-C_*/2}$
+in $L^2(\nu)$ by the spectral cutoff. This produces
+a polynomial $U_x$ with available coefficients of
+bounded Euclidean norm, since the inverse has only
+polynomially large entries. By cube hypercontractivity
+and bounded density, $U_x$ has bounded $L^{2p}(\nu)$
+norm. The profile $u_x$ is uniformly bounded.
+Interpolation with the small second norm gives
+\eqref{eq:profile} by choosing $C_*$ sufficiently
+large in terms of $B,p$ before choosing $J$.
+\end{proof}
+
+\subsection{A nonlinearity of the response}
+
+There is a fixed integer $m\ge2$ with
+\begin{equation}\label{eq:curv}
+               \alpha=[t^m]\frac{\T(t)}{\T'(t)}\ne0.
+\end{equation}
+We give details because a purely exponential profile
+would lose information under normalization.
+First the series of $\T$ about zero has radius exactly
+one. It converges at one and coefficientwise dominates
+a positive constant times $q_1$ by the recursion
+of Section~\ref{sec:kernel}. Let $a_j$ be the
+orthonormal Gaussian Hermite coefficients of
+$g(s)=\tanh(\sqrt2 s)$. We have
+$q_1(t)=\sum_j a_j^2((1+t)/2)^j$.
+If the series in powers of $t$ converged at some
+$t>1$, nonnegativity and expansion of the powers
+would give $\sum_j a_j^2 \lambda^j<\infty$ for
+some $\lambda>1$. Then $g$ would be the Gaussian
+smoothing
+\[
+           s\longmapsto \E h(r s+\sqrt{1-r^2}\,G),
+              \qquad r=\lambda^{-1/2},\quad G\sim\N(0,1),
+\]
+of a square-integrable Gaussian function $h$ with
+Hermite coefficients $a_j/r^j$, by the Hermite
+correlation identity. The smoothed function extends
+to an entire function of complex $s$, by integrating
+the shifted Gaussian density against $h$ and using
+Cauchy--Schwarz for local uniform integrability.
+On the real line it agrees with $g$ by continuity
+and Gaussian almost-everywhere equality. This
+contradicts the poles of $\tanh(\sqrt2 s)$ by analytic
+continuation.
+
+If $\T/\T'$ were affine near zero, say $a+bt$,
+its positive power coefficients $c_j$ for $\T$
+would satisfy $a(j+1)c_{j+1}=(1-bj)c_j$, with
+$a>0$. Positivity forces $b\le0$. For $b=0$ the
+series is entire. For $b<0$ the radius is $a/|b|$,
+hence one, and $\T(t)=T_0(1-t)^{-1/|b|}$ for
+$0\le t<1$ by the differential equation.
+This contradicts boundedness at one. This proves
+\eqref{eq:curv}.
+
+\subsection{Recovering the missing scalar}
+
+Let $P$ be orthogonal projection in $L^2(\nu)$
+onto the complement of all polynomials in $X$ of
+degree below $m$. Put $S=\sqrt d\,t(x,X)$.
+For random uniform $x$ we claim
+\begin{equation}\label{eq:proj}
+               \|P S^m\|_{L^2(\nu)}^2=m!+O_q(1/d).
+\end{equation}
+Indeed the degree-$m$ part of $S^m$ on the full
+cube is $m!d^{-m/2}\binom dm^{1/2} B_x$ where
+\[
+         B_x(X)=\binom dm^{-1/2}
+                        \sum_{|A|=m}\chi_A(x)\chi_A(X).
+\]
+Its remaining terms have lower degree and are killed
+by $P$. In $B_x^2$ the coefficient of
+$\chi_A(x)\chi_A(X)$ for $|A|=2j>0$ is
+$O_m(d^{-j})$, by counting pairs of $m$-sets with
+that symmetric difference. The constant is one.
+Integrating in $\nu$, Parseval for its bounded
+density gives $\|B_x\|_{L^2(\nu)}^2=1+O_q(1/d)$
+by hypercontractivity over $x$.
+
+For any $h$ of unit norm in $L^2(\nu)$,
+\[
+   \E_x |\ip{h}{B_x}_{L^2(\nu)}|^2
+      =\binom dm^{-1}\sum_{|A|=m}(\E_\nu h\chi_A)^2
+      \le C_m d^{-m}
+\]
+by Parseval applied to $hY/\mu$. The space removed
+by $P$ has dimension $O_m(d^{m-1})$. Taking an
+orthonormal basis gives
+$\E_x\|(I-P) B_x\|_{L^2(\nu)}^2=O(1/d)$.
+The same order holds in every fixed moment by
+hypercontractivity on each coordinate of the
+projection and summation of squares. This proves
+\eqref{eq:proj}.
+
+Define the local inverse $H(s)=\T^{-1}(T_0(1+s))$
+near zero, which exists since $\T'(0)>0$, and let
+$H_J$ be its Taylor polynomial to a large fixed
+degree $J\ge m+1$. Use
+\begin{equation}\label{eq:eqn}
+    W_x=(\sqrt d\,(u_x-1))^m,\qquad
+    F_x(q)=d^{m/2}\ip{P W_x}{H_J((1+q)u_x-1)}_{L^2(\nu)} .
+\end{equation}
+We now use $q$ as a scalar argument, reserving the
+subscript in $O_q$ for moment estimates. At the
+true value $a=a(x)$, the polynomial inside the
+pairing equals $t+O_J(|t|^{J+1})$. The estimate holds
+on $[-1,1]$ by the Taylor bound near zero and boundedness
+away from zero of $|t|$ on the rest. Thus uniformly
+in $x$,
+\begin{equation}\label{eq:root}
+           F_x(a)=O_J(d^{-(J+1-m)/2}),
+\end{equation}
+since $Pt=0$ and $\|W_x\|_{L^2(\nu)}=O(1)$.
+For each fixed $C$ we also have
+\begin{equation}\label{eq:derroot}
+    \sup_{|q|\le C/\sqrt d}|F_x'(q)-c_*|=O_q(d^{-1/2}),
+        \qquad c_*=\alpha (\T'(0)/T_0)^m m!\ne0 .
+\end{equation}
+This constant is local to the present proof.
+
+To verify~\eqref{eq:derroot}, expand the derivative
+$u_x H_J'((1+q)u_x-1)$ in $t$ through degree $m$
+using~\eqref{eq:shape}. At $a=q=0$ the coefficient
+of $t^m$ is $\alpha$. Indeed replacing $H_J'$ by
+$H'$ preserves that coefficient, and
+\[
+             (\T(t)/T_0) H'(\T(t)/T_0-1)=\T(t)/\T'(t)
+\]
+near zero. Across the allowed range of $a,q$ the
+coefficient changes by $O(d^{-1/2})$ by smoothness.
+All lower powers vanish under $P$, and the remainder
+has $L^2(\nu)$ norm $O(d^{-(m+1)/2})$ uniformly.
+Furthermore
+\[
+         P W_x=(\T'(0)/T_0)^m P S^m+O_{L^2(\nu)}(d^{-1/2}).
+\]
+Indeed $\sqrt d(u_x-1)$ differs from
+$(\T'(0)/T_0)(S-\E_\nu S)$ by $O(d^{-1/2})$
+in every fixed $L^p(\nu)$ norm, and after raising to
+the $m$th power the centering terms are killed by $P$.
+Use these two expansions and~\eqref{eq:proj} in
+\eqref{eq:eqn} to obtain~\eqref{eq:derroot}.
+
+For any prescribed fixed accuracy exponent $B>0$,
+start at $q_0=0$ and take a fixed number of iterations
+\begin{equation}\label{eq:iterate}
+                q_{j+1}=q_j-F_x(q_j)/c_* .
+\end{equation}
+Choose $J$ large enough that~\eqref{eq:root} is
+$O(d^{-B-2})$. Use~\eqref{eq:derroot} with a
+constant $C$ more than three times the uniform bound
+on $\sqrt d |a|$, enlarged to at least one.
+Outside negligible probability over $x$ the derivative
+of the iteration on that interval has magnitude at
+most $d^{-1/4}$. Hence the iterates remain inside
+the interval by induction on their distance to $a$,
+and after more than $4B+4$ steps the error is
+$O(d^{-B})$. Substituting the resulting scalar into
+$H_J((1+q_j)u_x-1)$ thus recovers $t$ with error
+$O(d^{-B})$ in any prescribed fixed $L^p(\nu)$ norm
+on the same good set, increasing $J$ as needed.
+This calculation constructs approximants in the
+kernel space. The training procedure itself has no
+such extra iterations.
+
+\subsection{Recovering the target polynomial}
+
+For given $k$, the sum
+$\sum_{|A|\le k}\chi_A(x)\chi_A(X)$ is a polynomial
+$L_k(t)$ of bounded degree with coefficients polynomial
+in $d$. Indeed its homogeneous components are
+elementary symmetric polynomials in the signs
+$x_i X_i$, whose power sums alternate between $d t$
+and $d$. Use Newton's identities. Therefore
+\begin{equation}\label{eq:projectlabel}
+                \Pi_{\le k}Y(x)=\mu\E_\nu L_k(t).
+\end{equation}
+Use the preceding approximation to $t$ with
+sufficiently large fixed $B$ and moment order, then
+substitute it on the right. This gives $o(1)$ error
+on the good set. On excluded inputs all expressions
+are polynomially bounded since the number of iterations
+and polynomial degrees are fixed and $u_x$ is bounded.
+Thus the approximation is valid in test RMS.
+
+We justify that the construction uses available
+functions. In~\eqref{eq:eqn}--\eqref{eq:projectlabel}
+replace $u_x$ by the polynomial $U_x$ of
+Lemma~\ref{lem:profile}, using sufficiently high fixed
+moment order and accuracy. Every resulting expression
+after the integrations has available coefficients.
+In particular the projection $P$ inside the pairing
+needs only the deterministic numbers
+$\ip{P\chi_A}{\chi_B}_{L^2(\nu)}$, bounded by one,
+on a polynomial number of pairs of bounded-degree
+characters. No inverse norm for this projection is
+needed. For the error estimate one can expand the
+fixed iterations into a polynomial in finitely many
+scalar contractions of the form
+\[
+             \ip{P u_x^i}{u_x^j}_{L^2(\nu)}
+              \quad\text{and}\quad \E_\nu u_x^l
+\]
+with coefficients polynomial in $d$.
+The numbers and powers of these contractions depend
+only on $J,m,k$ and the number of iterations.
+Each one changes by at most a constant times the
+profile error in a sufficiently high fixed moment,
+by H\"lder, $\|P\|\le1$ and the bounded moments of
+both profiles. Choosing the inverse-polynomial
+accuracy of Lemma~\ref{lem:profile} after fixing
+these powers gives $o(1)$ final error. All degrees
+and polynomial exponents here can be chosen in terms
+of $k$ and the depth, since $c_0$ enters only fixed
+constants. This proves Proposition~\ref{prop:nonneg}.
+
+\subsection{Small means and completion of the theorem}
+
+We include details allowing arbitrary means in
+$[0,1]$, even tending to zero. Fix the deadline
+exponent $\tau$ and put $a_*=\tau+2$.
+We use two estimates from the proof of~\cite{kernel}
+and explain the modification when the mean is small.
+Their resource exponent $P$ can depend on $a_*,\tau$
+and the network constants but is uniform over these
+labels.
+
+First, if $\mu<d^{-a_*}$, the output is uniformly
+$o(1)$ in probability through $T$. The upper-layer
+trajectory estimate in that paper holds for any
+sequence $h^t$ of supplied bottleneck states.
+It gives, to arbitrarily small inverse-polynomial
+uniform error, predictions $\ip{u_t}{\Psi(h^t)}$
+for a uniformly bounded feature map $\Psi$, with
+$u_0=0$ and
+\[
+      u_{t+1}=
+           u_t+\beta\E_N (Y-F_t)\Psi(h^t)
+\]
+where $\E_N$ denotes sample average.
+That estimate uses only bounded labels.
+The linear part after substituting the predictions
+is a contraction for small $\beta$. Since $Y\ge0$,
+the remaining update has norm bounded by
+$C\E_N Y$ plus the uniform error. Thus
+$\|u_t\|\le C T\E_N Y+o(1)=o(1)$ in probability
+by Markov's inequality, as claimed.
+
+Second, for $\mu\ge d^{-a_*}$ the population
+trajectory~\eqref{eq:traj} applies, with the constant
+there bounded by $C\mu$. The only place in that
+visible-target argument requiring a fixed positive
+lower bound on $\E Y^2$ is the variance estimate for
+the initial empirical scores at the bottleneck.
+Here is a direct replacement. Use the initialization
+estimates from~\cite{kernel} at this layer.
+Conditional on the initial hidden arrays the reverse
+signals $D_i^0(X)$ in any fixed row are centered
+Gaussian in the readout with covariance
+$\kappa(t(X,X'))+O(p^{-1/4})$ uniformly, on the
+initial high-probability event. Its empirical score
+at $x$ is
+\[
+   \E_N Y(X)\phi'(Z_{0,i}(X))D_i^0(X)\T(t(x,X)),
+\]
+where $Z_{0,i}$ is the initial preactivation.
+The conditional variance is at least
+\begin{equation}\label{eq:empvar}
+    \kappa(0)
+       \left(\E_N Y(X)\phi'(Z_{0,i}(X))\T(t(x,X))\right)^2
+                                         -C p^{-1/4}
+\end{equation}
+by the positive power series for $\kappa$.
+For any prescribed inverse-polynomial failure and
+discarded fractions, all retained rows have
+$|Z_{0,i}|\le C_*\sqrt{\log d}$ on all but a
+$d^{-a_*-2}$ fraction of uniform inputs. Indeed
+given earlier layers the one-point variance of this
+Gaussian entry is at most two, so use Gaussian tails
+and Markov's inequality twice, taking $C_*$ large.
+On the retained inputs $\phi'\ge d^{-1}$ eventually.
+For each $x$, $|t(x,X)|\le1/2$ except on an
+exponentially small fraction. Since $\T$ is bounded
+below by a positive constant on that range and
+nonnegative everywhere by the scalar-kernel lemma
+of~\cite{kernel}, the population average in
+\eqref{eq:empvar} is at least $c d^{-a_*-1}$.
+Hoeffding and a union bound over $2^d$ choices of $x$
+give half this bound for the sample average in
+each such row except with arbitrarily small
+inverse-polynomial probability for large $P$.
+Apply Markov to the fraction of failing rows.
+Thus~\eqref{eq:empvar} is at least $d^{-5}/N$
+for sufficiently large $P$, uniformly for all $x$
+in retained rows. This is the required score variance
+estimate. The remaining steps in the trajectory proof
+use bounded labels and an inverse-polynomial visible
+coefficient, here the constant $\mu\ge d^{-a_*}$.
+The initial constant term is a fixed multiple of the
+label mean. This proves the asserted extension.
+
+In particular when $\mu\to0$, test MSE vanishes at
+any fixed polynomial deadline for sufficiently large
+$P$. Use the first estimate or contraction
+in~\eqref{eq:traj} together with
+$\|Y\|_2\le\sqrt\mu$. For all remaining subsequences
+we may pass further to one on which $\mu$ is bounded
+below by a positive constant. Proposition~\ref{prop:nonneg}
+and the training argument of Section~\ref{sec:positive}
+give $R_T\le Q_d(k)+o(1)$ for every $\tau>C_k$
+with the same resource exponents independent of this
+lower bound. Conversely failure of either Fourier
+condition forces a subsequence with a positive lower
+bound on $\mu$ whenever the corresponding Fourier
+tail is bounded below, since $Q_d(k)\le\mu$.
+On such a subsequence~\eqref{eq:lower} applies with
+$c=1/2$, as the proof for biased targets required
+only $|Y|\le1$ and~\eqref{eq:bias}. Equivalently
+the same lower bound up to $o(1)$ holds along the
+whole sequence by taking subsequences where
+$\mu\to0$ or $\mu$ stays bounded below.
+These observations prove Theorem~\ref{thm:nonnegative}.

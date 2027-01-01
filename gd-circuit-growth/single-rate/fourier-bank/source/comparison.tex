@@ -1,0 +1,170 @@
+\section{Comparing the random tests}\label{sec:compare}
+
+Throughout this section assume $w_f\ge d^{-k}/2$, where $k$ is
+fixed. We first record two consequences of the mask estimates
+of \cite{diffuse}. For a deterministic function $g$, regard
+\[
+      M(g)=\E_Y g(Y)\phi'(Z(Y))D(Y)
+\]
+as a vector in the Hilbert space of centered linear forms in
+$D$ conditional on $Z$. Its norm $(\E_D M(g)^2)^{1/2}$
+is random in $Z$. Define $w_g$ as for $f$. The two facts
+from the section on Fourier estimates for the random mask
+in \cite{diffuse} are as follows, for each fixed $q\ge2$.
+\begin{enumerate}
+\item $\|\|M(g)\|\|_{L^q(Z)}\le C_{q,A}
+(w_g+d^{-A}\|g\|_2)$ for every fixed $A$.
+\item For $w_g=1$, $\|g\|_2\le d^A$, the reciprocal of
+$\|M(g)\|$ has bounded $q$th moment after removing a set
+of probability smaller than every inverse polynomial.
+\end{enumerate}
+The second is the one-vector case of the weighted Gram lower
+bound in that section. Its use below is only for $g=f/w_f$.
+The estimates exploit the fact that multiplication by the
+positive random mask $\phi'(Z)$ is approximately triangular
+in bounded Fourier degree after scaling level $j$ by $d^{-j/2}$.
+
+\begin{lemma}\label{lem:constant}
+For each fixed $q\ge2$,
+\[
+       \|1-\Lambda(X,X')\|_{L^q(X,X')}\le C_q d^{-1/2}.
+\]
+In addition, $\Pp_{Z,D,X}(|P(X)|\le d^{-8k})=O(d^{-6k})$.
+\end{lemma}
+\begin{proof}
+The zeroth Taylor term $t_0 M(f)$ of \eqref{eq:full}, as a vector
+conditional on $Z$, has norm at least $w_f/A_Z$ where $A_Z$
+has all fixed moments bounded, except on negligible probability.
+We claim that
+\begin{equation}\label{eq:fluct}
+   \big\|\|P(X)-t_0 M(f)\|\big\|_{L^q(Z,X)}
+                       \le C_q w_f d^{-1/2}.
+\end{equation}
+Here is a direct deduction. Replace $\T$ by its Taylor polynomial
+through degree $B$ for a sufficiently large fixed $B$. The tail
+costs $O_{B,q}(d^{-(B+1)/2})$ by bounded derivatives, the
+absolute moments of $t(x,Y)$ at fixed $x$, and the bounded
+conditional norm of $\phi'(Z(Y))D(Y)$. In a fixed positive
+power $t^b$ the Walsh coefficient of $x_S Y_S$, for $|S|=j$,
+is $O_b(d^{-(b+j)/2})$ by counting indices of odd multiplicity.
+At $j=0$ only even powers $b\ge2$ contribute.
+
+For $j\ge1$ we use
+\begin{equation}\label{eq:weights}
+ \sum_{|S|=j} w_{f\ch_S}^2\le C_j d^j w_f^2,\qquad
+                              \ch_S(Y)=Y_S.
+\end{equation}
+Indeed the contribution of $\widehat f(R)^2 d^{-|R|}$ is
+multiplied by $d^{-j+2h}$ for an overlap $h=|S\cap R|$.
+There are at most $C_j (1+|R|)^j d^{j-h}$ such choices of $S$.
+Every fixed moment of $1+|R|$ under the normalized squared
+weights is bounded, since $w_f^{-1}$ is polynomial and the
+tail above any sufficiently large fixed order is negligible
+for that moment. This proves \eqref{eq:weights}.
+For the sum over $S$ apply cube hypercontractivity at bounded
+degree in $X$ and the triangle inequality in $L^{q/2}$ for
+squared Hilbert norms. The first mask estimate, with $A$
+large, now bounds this part by
+$C d^{-(b+j)/2}d^{j/2} w_f$. This proves \eqref{eq:fluct}.
+
+The conditional chance that $\sigma(X)$ differs from the
+sign of $t_0 M(f)$ is at most a constant times the distance
+in \eqref{eq:fluct} divided by $\|t_0 M(f)\|$. Indeed this is
+the Gaussian angle formula, bounded trivially by one if the
+distance is at least half the denominator. Use the same
+reference direction at $X'$ and apply H\"older with the
+reciprocal estimate to prove the first assertion. For the
+second, the conditional norm of $P(X)$ is at least
+$w_f d^{-1/4}$ outside probability $O_B(d^{-B})$ for any
+fixed $B$, by \eqref{eq:fluct}, the reciprocal bound and high
+moments. The Gaussian small-interval bound gives
+$O(d^{-8k+k+1/4})$ on the remaining event.
+\end{proof}
+
+\begin{lemma}[Finite signs]\label{lem:trunc}
+Use the coupling in Section~\ref{sec:gates} between a single gate
+factor $P_i$ in \eqref{eq:gate} and $P$ in \eqref{eq:full}.
+For measurements within the prescribed errors,
+\[
+         \Pp_{X,Z,D}\{\sgn P_i(X)\ne\sigma(X)\}=O(d^{-6k}).
+\]
+In fact, uniformly in fixed $x$,
+$\E_{Z,D}|P_i(x)-P(x)|^2\le C_J d^{-(J+1)/2}$.
+\end{lemma}
+
+\begin{proof}
+For each $y$ expand the mask $\phi'(Z(y))$ conditional on
+$z_*$ in the product Hermite basis of the independent
+$Z_a(y)/\sqrt{Q_a}$, $a\ge1$. This expansion converges in
+second moment, for example by first conditioning on a finite
+number of coordinates and then increasing the number.
+The coefficient of a term supported on the first $J$
+coordinates is exactly $c_l(z_*)$ in \eqref{eq:finite}.
+Multiply by the independent series for $D$. Each term indexed
+by $b,l$ has conditional covariance across $y,y'$ equal to
+\[
+          \kappa_b c_l(z_*)^2\ t(y,y')^{b+\sum a l_a},
+\]
+using the analogous coefficient for every finite support.
+Different indices are orthogonal even across the two inputs,
+by independence and the Gaussian Hermite identity.
+The sum of weights is at most $\kappa(1)$ by the bounded mask.
+Consequently the part discarded by \eqref{eq:finite} has
+conditional second moment kernel bounded in absolute value by
+$\kappa(1)|t(y,y')|^{J+1}$. Integrating against the two
+bounded factors $f(y)\T(t(x,y))$ at $y,y'$ gives mean square
+error $O_J(d^{-(J+1)/2})$. Replacing $\T$ by its Taylor
+polynomial costs $O_J(d^{-(J+1)/2})$ in RMS by the sign moments.
+
+Finally $V_i(Y)\sum_{a\le J} t_a t(x,Y)^a$ has degree at most
+$2J$ in $Y$. The error in replacing the label by the measured
+polynomial against this test is at most $C_J d^{-3J}$ in RMS
+by orthogonality, Cauchy--Schwarz and
+$\sup_y\E V_i(y)^2\le\kappa(1)$. These estimates prove the
+second-moment claim. Markov at $d^{-8k}$ and
+Lemma~\ref{lem:constant} prove the sign claim.
+\end{proof}
+
+\paragraph{Why only a bounded number of factors?}
+Define
+\[
+        G_J=(J+1)^{-1}\sum_{j=0}^J\Lambda^{\circ j},
+        \qquad \widehat G(x,y)=\Psi(x)^\top\Psi(y).
+\]
+If the test proceeds past \eqref{eq:cut}, then
+\begin{equation}\label{eq:emp}
+       \|\widehat G-G_J\|_{\op}=o_{\Pp}(d^{-3k-1/2}).
+\end{equation}
+Indeed the conditional expectation of $\widehat G$ differs
+from $G_J$ by $O_J(d^{-6k})$ in $L^1(X,X')$ by a union bound
+on the factors in Lemma~\ref{lem:trunc}. We need a slightly
+stronger estimate in operator norm than taking the square root
+of this $L^1$ estimate. For each $x$ the difference is bounded
+pointwise by $2J(e(x)+e(x'))$, where $e(x)$ is the chance of
+a factor sign change. Outside a set of $x$ of probability
+$O_B(d^{-B})$ for each fixed $B$, the conditional norm of
+$P(x)$ exceeds $w_f d^{-1/4}$ except with probability at most
+$d^{-10k}$ in $Z$. This follows by Markov in $x$ from the
+arbitrarily high probability estimate in Lemma~\ref{lem:constant}.
+The same sign proof thus gives $e(x)\le C d^{-6k}$ there.
+Consequently the expectation error in Hilbert--Schmidt norm
+is also $O(d^{-6k})$. The centered fluctuation has expected
+squared Hilbert--Schmidt norm at most $1/N=d^{-8k}$ by
+independence, proving \eqref{eq:emp}.
+
+In positive semidefinite order, for constants $c_J,C_J>0$,
+\begin{equation}\label{eq:order}
+     c_J G_J\preceq\Gamma\preceq C_J G_J+C_J d^{-(J+1)/2} I .
+\end{equation}
+For the lower bound keep the first $J+1$ terms of the power
+series of $\Phi$ at zero, all strictly positive. The other
+terms are positive semidefinite by the Schur product rule.
+For the upper bound Taylor expand $\Phi$ at \emph{one}.
+The remainder is bounded by $C_J |1-\Lambda|^{J+1}$,
+which has Hilbert--Schmidt norm $O_J(d^{-(J+1)/2})$
+by Lemma~\ref{lem:constant}. The Taylor polynomial is a
+linear combination of the first $J+1$ pointwise powers.
+Replacing its coefficients by a common upper bound gives the
+claim. This argument uses the large common constant in the
+score before the sign. Smoothness alone at the origin would
+not justify a bounded cutoff to arbitrary polynomial accuracy.

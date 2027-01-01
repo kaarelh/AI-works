@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Random affine thresholds and two rounds of queries for deep networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\SQ}{\mathrm{SQ}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Random affine thresholds and two rounds\\of queries for deep networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider fully connected tanh networks with Gaussian initialization,
+one learning rate on all layers, ordinary squared loss and a first
+hidden layer much narrower than the others. We give a circuit
+criterion for learning any sequence of signed Boolean functions.
+It characterizes vanishing test mean squared error at each
+polynomial training deadline. First measure the label's correlations
+with products of boundedly many bits. Use them to choose a random
+collection of affine thresholds. The criterion asks how well a
+linear readout fits the label on products of these thresholds,
+charging for the squared length of the readout. The number of factors is
+$O((\log d)^2)$ in the worst case and bounded in expectation.
+
+Two rounds of statistical queries suffice to learn every target
+in this class with polynomial resources. For any positive update
+exponent, we construct balanced labels learned by the network for
+which even a weak advantage requires exponentially many queries
+in a power of the dimension in a single round at polynomial
+precision. The construction uses a hint on a vanishing fraction
+of examples to reveal two directions. The hard part of the label
+alternates rapidly in the angle between the two revealed sums.
+\end{abstract}
+
+\section{A circuit criterion at each training deadline}
+
+Let $X$ consist of $d$ independent uniform signs and $f=f_d$
+be any function from $\{-1,1\}^d$ to $\{-1,1\}$. We ask when
+the error of a trained network as a real-valued predictor goes
+to zero. A circuit that describes $f$ need not tell us whether
+training can find it. Our criterion therefore specifies both
+the allowed circuit and the law used to choose its gates.
+It has two stages. A prescribed list of label correlations
+determines the distribution of random features. Only the
+coefficients of their linear combination remain to be chosen.
+In particular, fitting the features can use information about
+the labels absent from those initial correlations.
+
+\subsection{The network}
+
+Fix $H\ge2$ hidden layers of widths $m_1=m$ and
+$m_2=\cdots=m_H=M$. For $\phi=\tanh$ use
+\begin{equation}\label{eq:network}
+ h_1=\phi(Wx+b_1),\qquad
+ h_l=\phi(U_l h_{l-1}/\sqrt{m_{l-1}}+b_l)\quad(2\le l\le H),
+ \qquad F=M^{\alpha-1} a^\top h_H .
+\end{equation}
+Initialize the entries of $W$ by independent $N(0,1/d)$ draws
+and all entries of $U_l,b_l,a$ by independent standard normals,
+also independent of $W$. Fix $0<\alpha<1/2$.
+Reuse the same $n$ independent labeled examples for all gradient
+updates. Apply simultaneous gradient descent to every displayed
+parameter at rate $\beta M^{1-2\alpha}$ on the empirical average
+of $(f-F)^2/2$, for a sufficiently small fixed $\beta>0$
+depending only on depth. In particular the fan-in factors on
+the upper matrices appear in the forward pass as displayed.
+
+For $\tau>0$, put $T=\lfloor d^\tau\rfloor$. The network
+\emph{learns by exponent $\tau$} if, for some fixed $P$,
+throughout
+\begin{equation}\label{eq:size}
+                 m,n\ge d^P,\qquad M\ge(dmn)^P,
+\end{equation}
+the test mean squared error (MSE) $\E_X(f(X)-F_T(X))^2$ on a
+fresh input tends to zero in probability over the training run.
+This permits polynomial resource choices and requires the
+guarantee for all larger choices respecting the width gap.
+It leaves equal hidden widths open.
+
+We use the kernel characterization of this regime in
+\cite{kernel}. A large first update creates affine sign
+features. Upper-layer training then fits a kernel evaluated
+at those new features. In a different network with a narrow
+interior layer, \cite{bank} gives a test with bounded-degree
+polynomial thresholds. In that case most new features are
+almost constant and the outer kernel admits a short Taylor
+expansion about one. Here the first layer may instead learn
+thresholds that split the inputs nearly in half. We will use
+a random number of affine thresholds per feature, and control
+the tail of that number directly.
+
+\subsection{The random circuit}
+
+Write $\chi_A(x)=\prod_{i\in A}x_i$ and
+$\wh f(A)=\E f(X)\chi_A(X)$. For each fixed integer $k\ge1$
+take
+\[
+             J=64k,\qquad N=d^{8k}.
+\]
+The depth-dependent scalar series $\kappa(t)=\sum_{l\ge0}\kappa_l t^l$
+and $\Phi(t)=\sum_{j\ge0}\Phi_j t^j$ and a constant $C_H$
+are specified in Section~\ref{sec:law}. The output of the
+following procedure is a feature vector $\Psi(x)$ of length $N$.
+
+\begin{enumerate}
+\item Measure $\wh f(A)$ for $|A|\le 2J$ to absolute error
+at most $d^{-4J}$. Let $\wt f$ be the multilinear polynomial
+with the measured coefficients and zeros elsewhere. For any
+function $u$ use
+\[
+             w_u^2=\sum_{A\subseteq[d]} d^{-|A|}\wh u(A)^2.
+\]
+If $w_{\wt f}^2<d^{-2k}$, set $\Psi(x)=0$ for every input.
+\item Otherwise generate $N$ independent gates. At each gate
+draw $j$ with probabilities $\Phi_j/\Phi(1)$, setting $j=0$
+if the draw exceeds $\lceil C_H k^2(\log d)^2\rceil$.
+Make $j$ independent draws of the following affine score
+using fresh randomness in each draw,
+\begin{equation}\label{eq:score}
+              P_J(x)=\E_Y \wt f(Y)(1+x^\top Y)V_J(Y)
+\end{equation}
+where $Y$ is uniform on the cube. The random polynomial $V_J$
+of degree at most $J$ is given in~\eqref{eq:finite}.
+Return the product of the signs of these scores divided by
+$\sqrt N$, using $\sgn 0=1$ and the empty product one.
+\end{enumerate}
+All expectations in~\eqref{eq:score} can be taken by multiplying
+polynomials of bounded degree and retaining terms with even
+multiplicities of every bit. The circuit has polynomial size
+at fixed $k$. Each product is just parity on the negative
+threshold outcomes. Equivalently it can be evaluated by a
+linear combination of thresholds on their count.
+
+\begin{theorem}\label{thm:test}
+For fixed $\tau>0$, learning by exponent $\tau$ is equivalent
+to the following condition for some fixed integer $k\ge\tau+2$,
+\begin{equation}\label{eq:ridge}
+    \min_v\left(\E_X(f(X)-v^\top\Psi(X))^2+
+                          \frac{\|v\|_2^2}{T}\right)
+                          \longrightarrow0
+\end{equation}
+in probability over the gates. If the network learns by
+exponent $\tau$, every sufficiently large fixed $k$ works.
+
+Learning by some polynomial deadline is also equivalent to
+the following condition for some fixed integer $k\ge1$,
+\begin{equation}\label{eq:norm}
+           \min_{\|v\|_2\le d^k}\E_X(f(X)-v^\top\Psi(X))^2
+                          \longrightarrow0
+\end{equation}
+in probability. In this case the network learns by exponent
+$3k$. Both equivalences include the variant allowing selection
+of the best network iterate up to the deadline. Measurements
+may be exact or have arbitrary errors within tolerance fixed
+before drawing the gates.
+\end{theorem}
+
+When writing the prediction as an average of weighted signs,
+$\|v\|_2^2$ is the mean squared weight. Thus the deadline
+in~\eqref{eq:ridge} determines a price for readout size.
+The polynomial exponents for the width and sample thresholds
+in~\eqref{eq:size} can exceed the update exponent substantially.
+When only polynomial-time learning is at issue, choosing the
+number of thresholds uniformly up to $\lceil k^2(\log d)^2\rceil$
+also works, as we show in Section~\ref{sec:counts}.
+
+\subsection{How much adaptation is needed?}
+
+A statistical query specifies a function of input and label
+in $[-1,1]$. An oracle can return any value within the requested
+additive tolerance of its expectation. In each round the learner
+submits all its queries before receiving answers from that round.
+The next result concerns the number of rounds of this interaction,
+independently of the number of updates in~\eqref{eq:network}.
+
+\begin{theorem}\label{thm:sq}
+For each fixed $k$, two rounds of polynomially many statistical
+queries at inverse polynomial tolerances suffice for vanishing
+MSE on the targets satisfying~\eqref{eq:norm}. Consequently
+every sequence learned by the network belongs to one of these
+two-round classes.
+
+For each fixed $\tau>0$ there is a family of balanced
+targets learned by the network by exponent $\tau$, with common
+resource thresholds, and a constant $c>0$ such that no one-round
+learner using at most $\exp(d^c)$ queries of tolerance at least
+$\exp(-d^c)$ can guarantee classification accuracy above $1/2$
+by any fixed positive constant with probability $2/3$.
+There is also a distribution on this family under which any
+label-independent linear feature space of dimension at most
+$\exp(d^c)$ gives expected MSE at least $1-o(1)$, even with
+the optimal readout for each target.
+\end{theorem}
+
+The two-round upper bound follows from the circuit test. The
+separation uses different targets from the count example
+of~\cite{bank}. Here even a very small positive update exponent
+suffices for a suitable family. Neither lower bound restricts
+algorithms that can process raw examples arbitrarily.
+
+\input{law}
+\input{scores}
+\input{queries}
+\input{counts}
+\input{angular}
+\input{separation}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{The kernel learned in one step by a deep neural network}.
+Companion manuscript.
+\bibitem{bank}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A circuit test for what a deep network learns}.
+Companion manuscript.
+\bibitem{mask}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A bounded-junta criterion for learning Boolean functions
+with a deep network}. Companion manuscript.
+\end{thebibliography}
+\end{document}

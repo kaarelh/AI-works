@@ -1,0 +1,258 @@
+\section{The Gaussian coordinates that matter}
+
+Kernels act on $L^2$ of the uniform probability measure,
+so $(K v)(x)=\E_Y K(x,Y)v(Y)$. Their Hilbert--Schmidt norms are
+the root mean squares of their kernels on independent inputs.
+We write $K^{\circ j}$ for a pointwise power when there could
+be confusion with composition. Let $\ch_i(x)=x_i$.
+The Walsh basis consists of all monomials $x_S$.
+Its level $j$ consists of those with $|S|=j$.
+
+\paragraph{Symmetry.}
+Sign changes on any two coordinates of a triple preserve $K$
+when applied simultaneously to both arguments. Indeed, applying
+the same changes to $g^*,z^*$ induces the required changes on
+the random weights. Permutations of the triples and permutations
+within each triple also preserve $K$. Every function of the
+parities is invariant under the sign changes, while the
+$\ch_i$ transform under distinct nontrivial characters of
+this group. Thus, for any such invariant function $v$,
+\begin{equation}\label{eq:orthog}
+ \ip{\ch_i}{K\ch_j}=0\quad(i\ne j),\qquad
+ \ip{\ch_i}{Kv}=0,\qquad
+ \ip{\ch_i\ch_j}{v}=0\quad(i\ne j).
+\end{equation}
+Here and below inner products are for the uniform measure.
+
+\begin{lemma}[Projections of the kernel]\label{lem:proj}
+With $\ell=\ip{\ch_i}{K\ch_i}$ independent of $i$ and
+$\ell_U=\ip{U}{KU}$,
+\begin{align}
+ \|K\|_{\op}&=O(r^{-1}),&
+ \|K-bT\|_{\HS}&=O(r^{-3/2}),\label{eq:op}\\
+ \|Kf-a\mu U/r^2\|_2&=O(r^{-5/2}),&
+ \|KU-aU/r^2\|_2&=O(r^{-5/2}),\label{eq:signal}\\
+ \ell&=b/r+O(r^{-2}),&
+ \ell_U&=a/r^2+O(r^{-5/2}),\notag\\
+ \|K\ch_i-\ell\ch_i\|_2&=O(r^{-5/2}).
+ \label{eq:coord}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+$T$ is $1/r$ times the orthogonal projection on level one,
+so \eqref{eq:op} follows from Lemma~\ref{lem:edge}. Both $f$
+and $U$ have norm one and are orthogonal to level one. In
+\eqref{eq:edge}, the terms $A_x L_{21}$ and $L_{12}A_y$
+annihilate every function of the parities since the functions
+$y_i$ and $y_{\hat i}A_y$ have nontrivial sign characters.
+The term $aA_x A_y/r$ acts as $a/r^2$ times projection on $U$.
+
+For the remaining terms, $T^3$ is diagonal in the Walsh basis.
+Counting repeated indices in a product of three coordinates
+bounds its level-one eigenvalues by $O(r^{-2})$ and level-three
+eigenvalues by $O(r^{-3})$. There are no others.
+$TP_2/r$ is also diagonal, with eigenvalues $O(r^{-3})$.
+Indeed, each monomial $x_i x_{\hat j}$ determines $(i,j)$ up to
+a bounded number of choices. For a singleton, $i$ must belong
+to $\hat j$ in the triple of that singleton. For a triple of
+coordinates there are at most three choices of the distinguished
+coordinate. The same observation bounds the operator norm of
+$L_{12}L_{21}/r$ by $O(r^{-3})$. Its terms are
+$r^{-3} x_i x_{\hat j} y_{\hat i} y_j$, so both absolute row
+and column sums in the Walsh basis are $O(r^{-3})$.
+Finally $\|R\|_{\op}\le\|R\|_{\HS}=O(r^{-5/2})$.
+This proves \eqref{eq:signal}, including the claimed value of
+$\ell_U$ upon taking the inner product with $U$.
+
+For input $\ch_i$, the $T^3$ and $T/r$ terms stay in its span.
+The term $A_x L_{21}/r$ maps it to $r^{-2}A_x x_{\hat i}$,
+of norm $r^{-5/2}$. The transposed term maps it to
+$r^{-3}\ch_i$ because $\E Y_iY_{\hat j}A_Y$ equals $1/r$
+for $i=j$ and zero otherwise.
+Together these estimates give \eqref{eq:coord}.
+\end{proof}
+
+By \eqref{eq:orthog} and Lemma~\ref{lem:proj}, for sufficiently
+large $r$ we can define independent standard normals
+\begin{equation}\label{eq:latent}
+ \xi_i=\ip{\ch_i}{G}/\sqrt\ell,\qquad
+ Z=\ip{U}{G}/\sqrt{\ell_U}.
+\end{equation}
+Their covariance profiles are
+\begin{align}
+ e_i(y)&=\E[G(y)\xi_i]=(K\ch_i)(y)/\sqrt\ell,&
+ e_0(y)&=\E[G(y)Z]=(KU)(y)/\sqrt{\ell_U},\notag\\
+ \|e_i-\sqrt\ell\,\ch_i\|_2&=O(r^{-2}),&
+ \|e_0-\sqrt{\ell_U}\,U\|_2&=O(r^{-3/2}).
+ \label{eq:profiles}
+\end{align}
+
+\section{Fluctuations of the update}\label{sec:chaos}
+
+Expand $\psi'(N)$ in orthogonal Hermite polynomials. It is
+even, and by integration by parts its constant and quadratic
+parts are $m$ and $\tfrac q2(N^2-1)$. For correlated standard
+normals with correlation $v$, the covariance of their
+centered $\psi'$ values is a sum of even powers of $v$ of
+degree at least two, each weighted by the squared $L^2$
+norm of the corresponding Hermite term. This follows by
+multiplying the generating functions for the Hermite polynomials.
+The weights are nonnegative and summable. Thus the covariance
+kernel $C$ of $\psi'(G)-m$ is a sum of pointwise powers
+of $K$ with those same weights.
+
+\subsection{Two reductions}
+
+First,
+\begin{equation}\label{eq:coarse}
+ K^{\circ2}= \frac{3b^2}{r}\,\1\otimes\1+O_{\op}(r^{-2}),
+ \qquad \|K^{\circ j}\|_{\HS}\le C' r^{-2}\quad(j\ge4).
+\end{equation}
+In fact $K^{\circ2}-b^2 T^2$ has Hilbert--Schmidt norm
+$O(r^{-2})$ by H\"older and \eqref{eq:edge-bound}.
+The nonconstant part of $T^2$ acts as $2/r^2$ times projection
+on level two. The second assertion follows from $|K|\le1$
+and $\|K\|_{L^8(X,Y)}=O(r^{-1/2})$.
+Consequently $C$ equals a constant kernel of size $O(r^{-1})$
+plus an operator of norm $O(r^{-2})$.
+
+Let $\Delta=K-bT$. In the centered part of \eqref{eq:B} we may
+replace $K$ by $bT$ with squared $L^2(X,G)$ error at most
+\[
+ \E_X\ip{f\Delta(X,\cdot)}{C(f\Delta(X,\cdot))}
+ \ \le\ C'\big(r^{-1}\|\Delta f\|_2^2
+              +r^{-2}\|\Delta\|_{\HS}^2\big)=O(r^{-5})
+\]
+by \eqref{eq:op}--\eqref{eq:signal}. The noncentered part
+is $mKf$, already evaluated by \eqref{eq:signal}.
+
+Next we show that in the remaining centered part only the
+quadratic Hermite term matters. Set $v_i=f\ch_i$ and write
+\[
+ \mathcal D(M)=\sum_i\ip{v_i}{M v_i}.
+\]
+The $v_i$ are orthonormal since $f^2=1$, so
+$|\mathcal D(M)|\le\sqrt{3r}\,\|M\|_{\HS}$.
+The following projection facts will also be useful.
+A monomial $x_S$ has nonzero inner product with $v_i$ only
+when $S\mathbin{\triangle}\{i\}$ is a union of full triples.
+Consequently $v_i$ has no constant, its level-two part is
+$p x_{\hat i}$, and every nonzero inner product with a
+level-four monomial also equals $p$.
+
+For $j\ge6$ the Hilbert--Schmidt norm of $K^{\circ j}$ is
+$O(r^{-3})$ since $\|K\|_{L^{12}}=O(r^{-1/2})$.
+For $j=4$, replacing $K^{\circ4}$ by $b^4 T^4$ costs
+$O(r^{-3})$ in Hilbert--Schmidt norm by \eqref{eq:edge-bound}.
+The eigenvalues of $T^4$ on levels two and four are respectively
+$O(r^{-3})$ and $O(r^{-4})$ by counting ordered quadruples.
+The only additional level is zero. Thus
+\[
+ \mathcal D(T^4)=O\big(r(r^{-3}p^2+r^{-4})\big)=O(r^{-3}),
+ \qquad
+ \sup_{j\ge4,\ j\ {\rm even}}\mathcal D(K^{\circ j})=O(r^{-5/2}).
+\]
+The squared error from Hermite terms of degree four and above
+is at most a constant times the last bound times $b^2/r^2$,
+since $bT$ projects onto the coordinates with coefficient $b/r$.
+We have proved
+\begin{equation}\label{eq:reduce}
+ B_x=\frac{ma\mu}{r^2}U(x)
+   +\frac{qb}{2r}\sum_i x_i d_i
+   +O_{L^2(X,G)}(r^{-9/4}),\qquad
+ d_i=\ip{v_i}{G^2-1}.
+\end{equation}
+
+\subsection{Computing the quadratic variance}
+
+\begin{lemma}\label{lem:trace}
+The Gaussian quadratic terms in \eqref{eq:reduce} satisfy
+\[
+ \sum_i \E_G d_i^2
+   =\sum_i\left(\frac{4 b^2 p^2}{r^2}
+                  +\frac{4ab\mu^2}{r^3}\right)+O(r^{-5/2}).
+\]
+\end{lemma}
+
+\begin{proof}
+The left side is $2\mathcal D(K^{\circ2})$ by the covariance
+identity for Gaussian squares. In expanding $K^{\circ2}$ via
+\eqref{eq:edge}, keep $b^2T^2$ and cross terms of $2bT$ with
+each displayed correction. The rest has Hilbert--Schmidt norm
+$O(r^{-3})$, since $\|K-bT\|_4=O(r^{-3/2})$ and
+$\|TR\|_2=O(r^{-3})$. It contributes $O(r^{-5/2})$ to the trace.
+
+There are two leading contributions. For $T^2$ the level-two
+eigenvalue gives
+$\mathcal D(b^2 T^2)=\sum_i 2b^2p^2/r^2$.
+For the term involving $A_x A_y$, \eqref{eq:orthog} gives
+\[
+ \mathcal D\left(\frac{2ab}{r^2}T U(x)U(y)\right)
+  =\frac{2ab}{r^3}\sum_{i,j}
+        \ip{f\ch_i}{U\ch_j}^2
+  =\sum_i \frac{2ab\mu^2}{r^3}.
+\]
+We check that the other cross terms are of smaller order.
+
+\begin{itemize}
+\item The kernels $T^2/r,T^4,T^2 P_2/r$ have traces under
+$\mathcal D$ of order $O(r^{-3})$. Only the last requires
+another count. Its level-two eigenvalues are $O(r^{-3})$
+and its level-four eigenvalues are $O(r^{-4})$. For a fixed
+pair $S$ there are $O(r)$ solutions of
+$\{j\}\triangle\{k\}\triangle\hat l=S$, by choosing $l$ first
+and noting that $j=k$ is possible only for $\hat l=S$.
+For $|S|=4$ the pair $\hat l$ must lie in $S$, giving $O(1)$
+solutions.
+
+\item The kernel $TL_{12}L_{21}/r$ is the sum of
+$r^{-4}x_j x_k x_{\hat l}\,y_j y_{\hat k}y_l$ over $j,k,l$.
+For a nonzero contribution to the trace the sign character
+of the product on the $x$ side must equal that of some $\ch_i$.
+This is impossible if $j,k,l$ are in distinct triples,
+and otherwise fixes at most one $i$. There are $O(r^2)$
+remaining choices. Both monomials have even degree at most
+four after cancellation, so each nonzero inner product is $p$.
+This bounds the trace by $O(r^{-4}r^2p^2)=O(r^{-3})$.
+
+\item The kernel $TA_x L_{21}/r$ is the sum of
+$r^{-7/2} U(x)x_j x_{\hat k}\,y_j y_k$ over $j,k$.
+The $y$ side forces $j,k$ to be the two distinct coordinates
+in $\hat i$, and its inner product is then $p$. The $x$ side
+reduces to $U(x)x_i$, with inner product $\mu$.
+Thus the trace is $O(r^{-7/2}r p\mu)=O(r^{-3})$.
+The transposed term has identical trace.
+\end{itemize}
+Multiplying by two completes the proof.
+\end{proof}
+
+\subsection{Exhausting the variance by two projections}
+
+For each $i$ the random variables
+$\xi_{j(i)}\xi_{k(i)}$ and $\xi_i Z$ are orthonormal in
+$L^2(G)$. By the Gaussian fourth-moment formula and
+\eqref{eq:profiles}, their coefficients in the orthogonal
+projection of $d_i$ are
+\begin{align*}
+ 2\ip{v_i}{e_{j(i)} e_{k(i)}}&=2bp/r+O(r^{-5/2}),\\
+ 2\ip{v_i}{e_i e_0}&=2\sqrt{ab}\,\mu/r^{3/2}+O(r^{-2}).
+\end{align*}
+Indeed $\|v_i\|_\infty=1$, so the errors from replacing the
+profiles by their principal terms are bounded by
+Cauchy--Schwarz. The remaining inner products are
+$\ip{v_i}{\ch_{j(i)}\ch_{k(i)}}=p$ and
+$\ip{v_i}{\ch_i U}=\mu$. Squaring and summing the two coefficients
+over $i$ accounts for the entire right side of
+Lemma~\ref{lem:trace} up to $O(r^{-5/2})$. By Pythagoras,
+\[
+ \sum_i\E_G\left|
+ d_i-\frac{2bp}{r}\xi_{j(i)}\xi_{k(i)}
+      -\frac{2\sqrt{ab}\,\mu}{r^{3/2}}\xi_i Z\right|^2
+       =O(r^{-5/2}).
+\]
+Here replacing projection coefficients by their leading parts
+costs only $O(r^{-3})$ in the sum of squares of coefficient
+differences. Insert this estimate into \eqref{eq:reduce}, use
+orthogonality of the $x_i$, and rescale by $r^2/\mu$.
+This proves \eqref{eq:random}.

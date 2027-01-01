@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sample and step thresholds for deep networks with one learning rate},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\opp}{o_{\pr}}
+\newcommand{\Opp}{O_{\pr}}
+\newcommand{\Pk}{P_{\mathrm{lo}}}
+\newcommand{\Ph}{P_{\mathrm{hi}}}
+\newcommand{\Kg}{K_{\mathrm{hi}}}
+\newcommand{\Kl}{K_{\mathrm{lo}}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dist}{\operatorname{dist}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\title{Sample and step thresholds for deep networks\\with one learning rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which functions of $d$ independent fair bits can a very wide neural
+network learn in polynomially many gradient steps?
+We train every weight and bias on the same squared loss, using
+one sample and one learning rate. For fully connected networks of
+fixed depth at Gaussian fan-in initialization, the test mean squared
+error stays bounded away from zero even for constant labels.
+A part of the initial random output survives training. It also
+prevents vanishing classification error.
+Reducing the initial readout standard deviation by any fixed
+power of width changes the answer. For a Boolean target,
+vanishing test mean squared error is then equivalent to
+vanishing disagreement with a rule on boundedly many bits.
+We give the exact sample and update thresholds for each such rule,
+including the effect of bias initialization. The proofs apply to
+tanh, ReLU and GELU above polynomial width thresholds.
+The width regime is one in which the initial linearization is
+accurate. A leave-one-out argument also gives the limiting learning
+curves between successive sample thresholds.
+\end{abstract}
+
+\section{Two outcomes from one change at initialization}
+
+Consider a network with $m$ neurons per hidden layer and output
+$a^\top h$, where $h$ is its final hidden vector. Initialize the
+entries of $a$ independently with standard deviation $1/\sqrt m$.
+Now compare with standard deviation $1/m$, keeping the optimizer,
+learning rate and all hidden initializations exactly the same.
+No fixed polynomial budget of updates lets the first learner
+attain vanishing test error even on the constant $+1$. The second can learn a parity on any
+fixed number of unknown bits. The difference comes from the
+random function present before training. A polynomial number of
+updates can remove its low-degree components, leaving random errors
+of higher degree even at extremely large sample sizes.
+
+\subsection{Training and accuracy}
+
+Let $X$ be uniform on $\{-1,1\}^d$, with real label $f(X)$,
+$|f|\le 1$. The label may change arbitrarily with $d$. The sample
+consists of $n$ independent copies of $(X,f(X))$. Take $L\ge 2$
+hidden layers, all of width $m$. Use the scalar prediction
+\begin{equation}\label{eq:model}
+ h_0=x,\qquad z_l=W_l h_{l-1}+b_l,\quad h_l=\phi(z_l),
+ \qquad F(x)=a^\top h_L(x).
+\end{equation}
+The activation $\phi$ acts coordinatewise. It may be $\tanh$,
+$\max(0,z)$ or $z\Phi(z)$, where $\Phi$ is the standard Gaussian
+distribution function. More generally allow any nonaffine
+Lipschitz function with Lipschitz derivative on each interval
+cut out by a fixed finite set. At each kink use any fixed bounded
+slope for backpropagation.
+
+All trainable entries start as independent centered Gaussians.
+The variances are $1/d$ in $W_1$, $1/m$ in $W_l$ for $l>1$,
+and $m^{-1-2\rho}$ in $a$, for a constant $\rho\ge 0$.
+We give two options for the biases.
+\begin{itemize}
+\item \emph{Unit biases.} Each bias has variance one.
+\item \emph{Fan-in biases.} Each bias has the same variance as
+an entry of its weight matrix. Here we use any of
+the three named activations.
+\end{itemize}
+At every step, simultaneously update $W_l,b_l$ and $a$ by
+ordinary gradient descent on
+\[
+        \frac1{2n}\sum_{i=1}^n (F(X_i)-f(X_i))^2
+              \quad\text{with learning rate}\quad \frac{\alpha}{m}.
+\]
+The rate is applied directly to the entries in~\eqref{eq:model}.
+Absorbing a factor of $\sqrt m$ into a trainable matrix would
+change the optimizer. Use a sufficiently small constant $\alpha>0$
+depending only on the depth and activation. We specify an interval
+in Section~\ref{sec:curves}. All steps reuse the same sample.
+
+Write $F_t$ for the predictor after $t$ steps and $\|u\|_2^2=\E_x u(x)^2$
+for the mean over a fresh uniform input. For Boolean labels
+$f\in\{-1,1\}$ we also consider $\pr_x(f(x)F_t(x)<0)$, counting
+only strictly incorrect signs. Probability outside these test
+averages refers to the initialization and training sample.
+We take $d\to\infty$, fix all network hyperparameters except
+$m$, and fix any exponent $A<\infty$. A deadline $1\le T\le d^A$
+and sample size $n\ge1$ are specified in advance. There is a
+constant $B$ depending on $A$ and the fixed hyperparameters
+such that the conclusions hold for every $m\ge d^B$. In particular
+the network can have polynomial size and the sample size may be
+arbitrarily large.
+
+\begin{theorem}[Ordinary fan-in readout]\label{thm:noise}
+If $\rho=0$, there is a constant $c>0$ such that for every
+sequence of labels
+\[
+       \pr\left(\min_{0\le t\le T}\|F_t-f\|_2^2\ge c\right)\longrightarrow 1.
+\]
+For Boolean labels, given any $\delta>0$ there is $c_\delta>0$ with
+\[
+   \liminf_{d\to\infty}
+      \pr\left(\min_{0\le t\le T}\pr_x(f(x)F_t(x)<0)\ge c_\delta\right)
+           \ge 1-\delta .
+\]
+The constants may depend on $A$ and the hyperparameters.
+\end{theorem}
+
+This allows a stopping rule to inspect the true test error after
+every step. The lower bound need not be large for a particular
+application. The residual random variance may be tiny when a
+large polynomial time budget is allowed. In particular one
+can attain every \emph{fixed} tolerance on a constant if the
+polynomial exponent can increase with the desired accuracy
+(Corollary~\ref{cor:fixed}).
+
+\subsection{The criterion at small readout initialization}
+
+Write $P_j$ for orthogonal projection onto degree $j$ Walsh
+characters $\chi_S(x)=\prod_{i\in S}x_i$, $|S|=j$. Define
+\[
+  r(j)=
+   \begin{cases}
+   j+1&\text{for even $j$ with an odd activation and fan-in biases},\\
+   j&\text{otherwise}.
+   \end{cases}
+\]
+An even product in the exceptional case pays for an extra input
+bit, the constant feeding the first-layer biases.
+\begin{theorem}[Exact sample and step criterion]\label{thm:main}
+Suppose $\rho>0$. The following are equivalent.
+\begin{enumerate}
+\item $\min_{0\le t\le T}\|F_t-f\|_2^2\to0$ in probability.
+\item $\|F_T-f\|_2^2\to0$ in probability.
+\item The Fourier weights satisfy
+\begin{equation}\label{eq:criterion}
+     \sum_{j=0}^d\|P_j f\|_2^2
+       \min\left\{1,\frac{d^{r(j)}}n+\frac{d^{r(j)}}T\right\}
+                      \longrightarrow 0.
+\end{equation}
+\end{enumerate}
+For Boolean labels there is a fourth equivalent condition.
+There are Boolean functions $g_d$, each depending on at most
+$J$ bits for a fixed $J$, with $\pr_x(g_d(x)\ne f(x))\to0$
+and, writing $k_d$ for the real multilinear degree of $g_d$,
+\[
+               n/d^{r(k_d)}\longrightarrow\infty,\qquad
+               T/d^{r(k_d)}\longrightarrow\infty .
+\]
+\end{theorem}
+
+In particular a bounded junta, meaning a rule on a bounded
+number of bits, can have degree much smaller than the number
+of bits it uses. The degree controls both thresholds. For
+two-bit XOR the scales are $d^2$ with unit biases and $d^3$
+for $\tanh$ with fan-in biases. At either threshold a constant
+multiple need not suffice for vanishing error. Arbitrarily
+slowly diverging multiples of both scales suffice.
+The characterization concerns the actual network values.
+Vanishing squared error implies correct signs on all but a
+vanishing fraction of the cube. The reverse implication can
+fail, for example for predictions of very small magnitude.
+
+\paragraph{Changing the output multiplier.}
+There is a second way to reduce the initial output. Replace
+$F$ in~\eqref{eq:model} by $m^{-\theta} a^\top h_L$ and the common
+rate by $\alpha m^{2\theta-1}$ for fixed $0\le\theta<1/2$.
+Keep exactly the stated initialization, with any $\rho\ge0$.
+Theorem~\ref{thm:main} holds whenever $\rho+\theta>0$.
+The feature matrices contribute to the limiting training kernel
+if $\rho=0$. This extension does not cover $\theta=1/2$, where
+the proof of small movements breaks down.
+
+\paragraph{Relation to earlier work.}
+The mechanism of training is the neural tangent kernel
+of Jacot, Gabriel and Hongler~\cite{ntk} and the wide-network
+linearization studied by Lee et al.~\cite{wide}. Low-degree
+prediction at polynomial sample sizes is central in
+high-dimensional kernel regression~\cite{gh,mmm}. A previous
+two-layer tanh result~\cite{junta} gives a bounded-junta criterion
+when sample size and width can exceed unspecified polynomial
+thresholds. Here we calculate which sample sizes and deadlines
+suffice jointly, down to diverging factors, for deep networks
+with the physical learning rate above. The lower bounds include
+the effect of drawing a nonvanishing random initial function and
+allow choosing the best iterate along the trajectory. None of
+these results rules out more powerful learning where training
+changes the hidden features substantially.
+
+\input{curves}
+\input{spectrum}
+\input{network}
+\input{criterion}
+\input{loo}
+\input{gaussian}
+\input{accuracy}
+
+\begin{thebibliography}{9}
+\bibitem{junta}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{When does gradient descent learn a Boolean function at every accuracy?}
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/strong-learning/junta}{Manuscript and source}.
+\bibitem{gh}
+B.~Ghorbani, S.~Mei, T.~Misiakiewicz and A.~Montanari.
+\emph{Linearized two-layers neural networks in high dimension}.
+Annals of Statistics, 2021.
+\bibitem{ntk}
+A.~Jacot, F.~Gabriel and C.~Hongler.
+\emph{Neural tangent kernel: convergence and generalization in neural networks}.
+NeurIPS, 2018.
+\bibitem{wide}
+J.~Lee, L.~Xiao, S.~Schoenholz, Y.~Bahri, R.~Novak, J.~Sohl-Dickstein and J.~Pennington.
+\emph{Wide neural networks of any depth evolve as linear models under gradient descent}.
+NeurIPS, 2019.
+\bibitem{mmm}
+S.~Mei, T.~Misiakiewicz and A.~Montanari.
+\emph{Generalization error of random feature and kernel methods:
+hypercontractivity and kernel matrix concentration}.
+Applied and Computational Harmonic Analysis, 2022.
+\end{thebibliography}
+\end{document}

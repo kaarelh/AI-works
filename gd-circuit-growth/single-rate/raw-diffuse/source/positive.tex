@@ -1,0 +1,115 @@
+\section{Learning polynomial approximations to the label}
+\label{sec:positive}
+
+We prove the positive direction for arbitrary signed
+Boolean targets. In particular the following argument
+does not require~\eqref{eq:bias} or~\eqref{eq:diffuse}.
+Assume the Fourier degree is tight as in the right
+side of~\eqref{eq:weak}. This implies visibility,
+since eventually a fixed set of levels carries at
+least half of the squared mass.
+
+Let $p_j=\Pi_{\le j}Y$. Fix $k$ and choose a fixed
+$J\ge k$ with $\|Y-p_J\|_2$ sufficiently small in
+terms of $k$. Tightness permits this for all sufficiently
+large $d$. If $Q_d(k)\to0$ take $J=k$.
+
+\begin{proposition}\label{prop:upper}
+There are functions approximating $p_k$ to $o(1)$
+in test RMS with squared norm $O(d^{J+3k})$ in the
+reproducing kernel Hilbert space $\Hh_\Gamma$.
+\end{proposition}
+
+\begin{proof}
+Use $f_Z(x)=(\sqrt d/w)P_Z(x)$ in~\eqref{eq:sign}.
+Its constant term is $f_*=\sqrt d\,t_0 M(Y/w)$.
+Since $\|Y/w\|_{\wwt}=1$ and $w^{-1}$ is polynomial,
+Lemma~\ref{lem:lower} shows that
+$c\sqrt d\le\|f_*\|\le C\sqrt d$ on a set of $Z$
+of probability at least $3/4$ for fixed $c,C>0$.
+We use the estimate
+\begin{equation}\label{eq:small}
+               \|f_Z(x)-f_*\|=O_q(1)
+\end{equation}
+over $Z$ and uniform $x$, proved for all visible labels
+in Lemma~\ref{lem:exp} below.
+
+By the fixed one-point Gaussian distribution of $Z(X)$,
+we can also require that $\phi'(Z(X))\ge c_k>0$
+outside a fraction $\epsilon_k$ of inputs, with the
+joint event $E$ retaining probability at least $1/2$.
+Indeed choose $\epsilon_k$ small, then $c_k$ small
+by Markov's inequality on the bad fraction.
+
+At each such $Z$, consider the map on degree at most
+$J+k$ polynomials
+\[
+           A\longmapsto \Pi_{\le k}(Y\phi'(Z) A).
+\]
+It has a right inverse of uniformly bounded norm.
+To check this, let $h$ have degree at most $k$ and
+unit second norm. Use the test $p_J h$ of bounded
+second norm by hypercontractivity. Its pairing with
+the adjoint on $h$ is
+\begin{align*}
+  \E Y\phi'(Z)p_J h^2
+       &\ge \E \phi'(Z) h^2-\|Y-p_J\|_2\|h\|_4^2\\
+       &\ge c_k(1-3^k\sqrt{\epsilon_k})
+                             -3^k\|Y-p_J\|_2 .
+\end{align*}
+Here $Y^2=1$ and $\|h\|_4^2\le3^k$.
+This is bounded below by a positive constant with the
+specified choices. Thus the adjoint has smallest
+singular value bounded below, proving the assertion.
+
+Choose $A=A_Z$ of degree at most $J+k$ with image
+$\sum_{|S|\le k}\wh Y(S)\chi_S/t_{|S|}$ under this
+map and norm $O(d^k)$, by~\eqref{eq:eig}. One may
+take the minimum-norm inverse, which is measurable
+on the good event. Applying the kernel $\T$ recovers
+$p_k$ through degree $k$. Its operator norm on higher
+degrees is $O(d^{-k-1})$ by Lemma~\ref{lem:mom}, so
+\begin{equation}\label{eq:pre}
+       \left\|\E_X Y\phi'(Z(X)) A(X)\T(t(\cdot,X))
+                        -p_k\right\|_2\le C/d.
+\end{equation}
+In the Gaussian Hilbert space pair $\bar f_Z(x)$
+with
+\[
+       u_Z=\frac w{\sqrt d}\|f_*\|
+          \sum_{|S|\le J+k}
+             \frac{\wh A(S)}{\kappa_{|S|}}\wh D(S),
+             \qquad \wh D(S)=\E_X D(X)\chi_S(X).
+\]
+The Gaussian variables $\wh D(S)$ are orthogonal
+with squared norms $\kappa_{|S|}$. It follows that
+$\|u_Z\|^2=O(d^{J+3k})$. The pairing equals the
+expectation on the left of~\eqref{eq:pre} multiplied
+by $\|f_*\|/\|f_Z(x)\|$. By~\eqref{eq:small}
+this ratio is $1+O(d^{-1/4})$ outside negligible
+probability under $Z$ given $E$ and uniform $x$.
+On the excluded event the pairing is bounded by the
+polynomial norm of $u_Z$, and $p_k$ also has polynomial
+maximum norm by its bounded degree. This proves
+approximation to $o(1)$ in joint RMS. Finally average
+the pairing over $Z$ given $E$. The feature bound
+\eqref{eq:linear} gives squared $\Hh_\Gamma$ norm
+at most $C\E[\ind_E\|u_Z\|^2]/\Pp(E)^2$, proving
+the proposition.
+\end{proof}
+
+To pass to training, for $h\in\Hh_\Gamma$ the spectral
+formula for the kernel norm gives
+\[
+        \|(I-\beta\Gamma)^{T-1}h\|_2^2
+                   \le (C/T)\|h\|_{\Hh_\Gamma}^2
+\]
+since $0\le\beta\|\Gamma\|_{\op}\le1/2$.
+The constant $c_*$ in~\eqref{eq:traj} has bounded
+kernel norm by the positive constant coefficient
+of $\Phi$. Apply the bound to the approximant in
+Proposition~\ref{prop:upper} and contract the remaining
+RMS error. For every $\tau>J+3k$ this yields
+$R_T\le Q_d(k)+o(1)$ in probability. Taking $J=k$
+when $Q_d(k)\to0$ or choosing $k$ for the desired
+fixed tolerance proves both sufficient conditions.

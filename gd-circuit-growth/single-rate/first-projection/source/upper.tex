@@ -1,0 +1,194 @@
+\section{What the second update writes into the top layer}
+Define $M_p=\E f(X)\1_{\{R(X)=p\}}$. They sum to zero. With
+the fresh fields of \eqref{eq:upperfield}, set
+\begin{align}
+  z_j(p)&=u_{p,j}+\xi_{p,j},\qquad
+  b_j(p)=\psi'(c^0_j+z_j(p)),\nonumber\\
+  B_j(p)&=\sum_{q\in\mathcal R} M_q(1+K_{pq}) b_j(q),
+    \qquad S_j(p)=\sgn\big(a_j^0 B_j(p)\big).
+                                                        \label{eq:design}
+\end{align}
+Here $b_j(p)$ denotes a derivative value, separate from the
+first-layer bias. The $1$ in $1+K_{pq}$ comes from training
+the upper bias at the common rate.
+
+\begin{lemma}\label{lem:rank}
+For each arbitrarily small fixed $\nu>0$, except for a fraction
+$\Delta_d$ of the rows,
+\[
+         |a_j^0 B_j(p)|\ge d^{-\nu}
+             \quad\text{for every }p .
+\]
+Here $\Delta_d$ is polynomially small for arctangent and for
+tanh with $k=2$. For tanh at general fixed $k$ it is
+$O((\log d)^{-2})$. If $f$ is constant on the rays, the
+vectors $S(p)$ have Gram matrix with smallest eigenvalue
+bounded below by a positive constant, even after deleting
+these rows and any additional vanishing fraction.
+\end{lemma}
+
+\begin{proof}
+For a fixed $p$, one of the coefficients $M_q(1+K_{pq})$
+has absolute value bounded below by a positive constant.
+Indeed there are at least two nonzero $M_q$ by
+\eqref{eq:assump} and balance. Only $q=-p$ makes $1+K_{pq}$
+zero, and all other values are uniformly positive by
+Lemma~\ref{lem:fresh}. Expose the information of that lemma.
+After conditioning on the fresh coordinates for the other
+unoriented lines in a row, the expression for $B_j(p)$ as
+a function of $z=z_j(q)$ has the form
+\begin{equation}\label{eq:poles}
+    c_1\psi'(v+z)+c_2\psi'(v-z)+c_3,\qquad v=c_j^0 ,
+\end{equation}
+where $|c_1|$ is bounded below. Its argument $z$ has conditional
+normal variance bounded above and away from zero. All coefficients
+are bounded. We give a small-value bound uniform in this
+conditioning.
+
+Discard rows where $|a_j^0|<d^{-\lambda}$, $|v|<d^{-\lambda}$
+or $|v|>\lambda\log d$ for a small fixed $\lambda>0$.
+The fraction is polynomially small by Gaussian tails and bounded
+density. For arctangent, discard $|z|>d^\lambda$. This costs
+a polynomially small fraction by the RMS bound on centers and
+the fresh Gaussian tail. For tanh use $|z|>\lambda\log d$.
+The corresponding fraction is polynomially small for $k=2$ by
+Lemma~\ref{lem:fresh}, and $O((\log d)^{-2})$ otherwise by
+the RMS bound. The fresh Gaussian tails here can be controlled
+in advance by their marginal laws, independently of which
+coefficient is chosen.
+
+For arctangent multiply \eqref{eq:poles} by
+$(1+(v+z)^2)(1+(v-z)^2)$. The resulting polynomial of degree
+at most four evaluated at $z=-v+\mathrm i$ has magnitude
+at least $c|v|$ for some $c>0$. For tanh write $w=e^{2v}$,
+$t=e^{2z}$. The two derivative terms become
+$4wt/(1+wt)^2$ and $4wt/(w+t)^2$. Clear the denominators.
+At $t=-1/w$ the resulting polynomial has magnitude
+$4|c_1|(w-1/w)^2$. Thus in either case there is a test point
+of magnitude at most $d^{O(\lambda)}$ with polynomial magnitude
+at least $d^{-O(\lambda)}$. The denominators and the real
+argument range on retained rows are at most $d^{O(\lambda)}$.
+On a real subset of length $s$ where the absolute value in
+\eqref{eq:poles} is at most $d^{-\nu+\lambda}$, one can choose
+five points at pairwise distances at least $s/10$ by successively
+removing intervals. Lagrange interpolation at the test point
+bounds the cleared polynomial there by
+$d^{-\nu+O(\lambda)}s^{-4}$ times a constant. Hence the
+exceptional length is polynomially small if $\lambda$ is
+sufficiently small relative to $\nu$. Transformation back from
+$t$ costs at most another $d^{O(\lambda)}$. The density bound,
+Markov's inequality and the finite union prove the margin claim.
+
+For the rank conclusion assume each $M_p\ne0$ with sign equal
+to that class label. We exhibit, up to a row sign, the pattern
+positive everywhere except at one chosen ray $p$. Choose a
+large fixed positive bias $v$. Set $z(-p)=-v$. That term now
+has maximal derivative and dominates everywhere except at $p$
+if all other derivatives are sufficiently small. At $p$ it
+vanishes. If $M_p$ has the opposite sign to $M_{-p}$, keep the
+positive derivative $\psi'(2v)$ at $p$ and make the derivatives
+on all other lines much smaller still by taking large $|z|$.
+If $M_p$ has the same sign, choose some ray $q$ on another line
+with opposite label, which exists by balance. Make its derivative
+a small fixed positive amount while its opposite and the $p$
+derivative are much smaller, by taking $z(q)=-v+c'$ for a
+suitable fixed $c'$ and $v$ sufficiently large. Again suppress
+the other lines. The signs are as required. All choices can
+be made with strict margins on fixed bounded open boxes, using
+only the uniform lower bounds on nonzero $|M_q|$ and
+$1+K_{q p'}$.
+
+There is a fixed positive fraction of rows in any required
+fixed bias interval with readout magnitude between one and two,
+by initialization. By the RMS bound on centers a positive
+fraction of these still have bounded centers, taking a sufficiently
+large constant. This argument allows dependence of the centers
+on the biases. The conditional Gaussian density on the boxes is
+uniformly bounded below there. Independence across rows gives a
+positive fraction of each desired pattern up to orientation.
+Finally $|\mathcal R|\ge4$: the linear map in \eqref{eq:p} has
+rank at least $k$, as seen from any nonzero degree-$k$ coefficient
+by taking the $k$ rows obtained by deleting one index and the $k$
+columns in that coefficient. The cube spans the input space.
+The matrix of patterns is the all-ones matrix minus twice the
+identity, invertible for more than two rays. This proves the
+claim even after the stated deletions.
+\end{proof}
+
+\begin{lemma}\label{lem:top}
+There is a subset $I$ of top rows, possibly chosen using the data
+but fixed over time, with discarded fraction at most $\Delta_d$
+plus a polynomially small quantity. From step two through the
+deadlines of Theorem~\ref{thm:main},
+\[
+     \left(\E_{x}\frac1m\sum_{j\in I}
+               |H_j^t(x)-S_j(R(x))|^2\right)^{1/2}
+\]
+is polynomially small for both the empirical and test measures.
+The exponent of this error can be held fixed as the sufficiently
+small deadline exponent $\xi$ decreases.
+\end{lemma}
+\begin{proof}
+At step one the preactivation $z^1(x)$ differs from the vector
+$(c_j^0+z_j(R(x)))_j$ by a polynomially small error in joint
+row and example RMS. Use Lemma~\ref{lem:stable}, bounded
+$\|V^0\|_{\op}$, \eqref{eq:upperfield} and
+Lemma~\ref{lem:walsh}. Thus the same is true of
+$q^1(x)$ relative to $(a_j^0 b_j(R(x)))_j$, by bounded
+Lipschitz masks and the bounded initial fourth moment of the
+readout averaged over neurons (apply H\"older).
+Also $\sup |F_1|=O(1/L)$ and the finitely many empirical
+label masses approach $M_p$ at polynomial precision. By
+\eqref{eq:increments}, in the pair norm,
+\begin{align*}
+    [V^2,c^2] &=[V^0,c^0]+D [J,b_*]+D E,\\
+   [J,b_*]_{j,:}
+       &=a_j^0\sum_q M_q b_j(q)[s(q)^\top/m,1],
+\end{align*}
+where $\|E\|$ is polynomially small. For this estimate use
+$\|uv^\top/m\|_{\HS}=\|u\|_m\|v\|_m$ and average over the
+examples. In particular $[J,b_*]$ applied to $[s(p);1]$ has
+entries $a_j^0 B_j(p)$.
+
+Discard a polynomially small fraction of rows so the scaled
+row norm of $E$ is polynomially small and $|a_j^0|,|c_j^0|$
+are at most $\log d$. Remove the exceptional rows of
+Lemma~\ref{lem:rank}, choosing $\nu>0$ sufficiently small
+relative to these error exponents and that of Lemma~\ref{lem:stable}.
+On every good first-layer example through the deadline the main
+term evaluated at $[h^t(x);1]$ has the intended sign and
+magnitude at least $D d^{-\nu}/2$, by the bound on $a_j^0$.
+The error term is smaller by a polynomial factor.
+
+For the contribution of $V^0 h^t(x)$ use only its bounded row
+RMS. At each example and time the fraction of rows where it
+exceeds $D^{0.9}$ in magnitude is $O(D^{-1.8})$.
+Averaging over the sample and summing over times, discard a
+fraction $O(TD^{-0.3})$ of rows so the exceptional training
+fraction on every retained row at every step is at most
+$D^{-1.5}$. Here $T$ denotes the deadline. At all stated
+deadlines we may take $T\le D^{0.06}$ and $L\le D^{1.06}$
+for large $d$, reducing $\xi$ as necessary.
+
+We verify that further changes cannot destroy the margins.
+Since $\|A^t\|_m\le\|A^0\|_m+t\eta$, the residual is
+$O(1+T)$ uniformly, and $|a_j^t|\le C L(1+T)^2$ on retained
+rows. While the good margins keep magnitude at least
+$D d^{-\nu}/4$, either activation has derivative at most
+$C D^{-2}d^{2\nu}$ there. On exceptional examples use its
+constant derivative bound. Thus cumulative change in each
+retained scaled row after step two is at most
+\[
+        C D L (1+T)^4
+           \big(D^{-2}d^{2\nu}+D^{-1.5}\big)
+                   =o(D d^{-\nu})
+\]
+for sufficiently small $\nu$. This proves the margin statement
+by induction, since a scaled row change bounds its evaluation
+up to a factor $\sqrt2$. The same estimate applies on test
+points, now using the per-input fraction bound for $V^0 h^t$.
+At a large margin the distance to the sign for either activation
+is at most a constant over the margin. All exceptional fractions
+on the retained rows are polynomially small in joint row and
+example measure. This proves the lemma.
+\end{proof}

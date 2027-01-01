@@ -1,0 +1,56 @@
+\section{Freezing either hidden matrix}\label{sec:frozen}
+
+If $V$ is frozen, all second-layer fields stay bounded by
+$2\sqrt m/D$ by the initial row norm bound, regardless of
+the first-layer changes. The readout norm bound gives the
+claim through $d^\xi$.
+
+Suppose instead that $W$ is frozen. Put $h=h^0$ and let
+$\Gamma=\E_n h h^\top$. With high probability
+$\|\Gamma\|_{\op}\le 1+o(1)$. To see this, first use the
+population covariance. For a unit vector $v$, the odd function
+$v^\top h(x)$ has zero mean. Its variance is at most the sum
+of the mean squares of the half differences in the bits, by
+Parseval. At each $x$ the vector of those half differences,
+up to coordinate signs, equals
+$W^{0\top}\operatorname{diag}(\phi'(W^0 x))v$ up to Euclidean
+error at most $C(\sum_{ij}|W^0_{ij}|^4)^{1/2}=o(1)$
+by Taylor and $m=o(d)$. The Gaussian matrix $W^0$ has operator
+norm at most $1+o(1)$ with high probability. For example, apply
+the chi-square tail for $|W^{0\top}v|$ on a $1/d$-net in
+dimension $m$, since $m\log d=o(d)$. The empirical covariance
+differs in expected squared Frobenius norm by at most $m^2/n$,
+which suffices.
+
+Let $b=\E_n f h$. By \eqref{eq:b}, $|b|\le d^{-1.11}$
+for large $d$. We bootstrap, up to $d^\xi$ steps,
+\begin{equation}\label{eq:frozen}
+      \max_j |V^t_{j,:}|\le d^{-1},\qquad
+      \max_j |a_j^t-a_j^0|\le d^{-1/2}.
+\end{equation}
+The initial bounds hold. While \eqref{eq:frozen} holds,
+$|z_j|\le\sqrt m\,d^{-1}\le d^{-5/8}$,
+$\max_j |a_j^t|\le 2\log d$ and $\|a^t\|_M=1+o(1)$.
+The readout increments are $O(d^{-5/8})$ per coordinate.
+Use $u=\sum_j a_j^t V^t_{j,:}/M$, regarded as a column.
+We have $|F_t-u^\top h|\le C d^{-15/8}$.
+Replacing the mask by one costs $O(d^{-5/4})$ in supremum.
+Since the map $e\mapsto\E_n e h$ from empirical RMS to
+Euclidean space has norm at most $\sqrt{\|\Gamma\|_{\op}}$,
+the $V$ update reads, with rows viewed as columns,
+\[
+      V^{t+1}_{j,:}=V^t_{j,:}+a_j^t(b-\Gamma u)+e_j,\qquad
+                        \max_j|e_j|\le C(\log d)d^{-5/4}.
+\]
+In the matrix row RMS norm the linear map $V\mapsto
+V-a^t(\Gamma u)^\top$ is a contraction: the subtracted
+operator is positive semidefinite with norm at most
+$\|a^t\|_M^2\|\Gamma\|_{\op}<2$. Therefore
+\[
+       \|V^t\|_M\le 2/D+C t d^{-1.11}.
+\]
+Since $|u|\le 2\|V^t\|_M$, summing the row increments gives
+$\max_j|V^t_{j,:}|\le 2/D+C(\log d)(1+t)^2d^{-1.11}$,
+strictly below $d^{-1}$ through this deadline. This closes
+both bounds in \eqref{eq:frozen}. The test score is uniformly
+$o(1)$, as claimed.

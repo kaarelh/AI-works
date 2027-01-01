@@ -1,0 +1,225 @@
+\section{A path in the nonlinear network}\label{sec:reference}
+
+Choose $e=\E fX/q$ if $q>0$ and any deterministic unit
+vector otherwise. Put $\zeta=e^\top X$. On the event
+\eqref{eq:kernel} set
+\[
+ v=\frac{\E_X\zeta U_1}{\|\E_X\zeta U_1\|},\qquad
+ u(x)=v^\top U_1(x),\qquad y_0=W_0v .
+\]
+Then $u(x)=\lambda\zeta(x)+O(d^{-95})$ uniformly, by
+\eqref{eq:kernel} and the singleton eigenvalue. Given
+$B_0$, $y_0$ is a vector of independent $\N(0,1/m)$ entries,
+independent of $a_0,V_0$. Use these starting values
+in~\eqref{eq:product} and define the reference path by
+\begin{equation}\label{eq:path}
+       \Theta_*(z)=(a(z), V(z), W_0+(y(z)-y_0)v^\top).
+\end{equation}
+It starts exactly at the actual initial state. Its derivative
+is $(Vy,a y^\top,(V^\top a)v^\top)$, and
+\[
+        \|\Theta_*'\|\le C P^2,\qquad
+        \|\Theta_*''\|\le C P^3
+\]
+by Lemma~\ref{lem:product}. For the rest of the proof stars
+denote quantities on this path, for example $D_{3*}$ or
+$F_*$.
+
+\begin{lemma}[Error on the comparison path]\label{lem:reference}
+Use either grid $z_t$ in Section~\ref{sec:product} and
+write $P_t=P(z_t)$. With probability tending to one,
+at every grid point under consideration there are nonnegative
+errors $E_t$ with
+\begin{align}
+ \|F_*-\lambda\Lambda Q\zeta\|_n+
+ \|F_*-\lambda\Lambda Q\zeta\|_2
+      &\le \lambda^2 P_t^5 E_t,\label{eq:refout}\\
+ \left\|J_*^* b-\lambda\Lambda\langle b,\zeta\rangle_2\,
+                                \Theta_*'\right\|
+      &\le \lambda^2 P_t^4 E_t\qquad (b=f,\zeta),\label{eq:refgrad}\\
+ \|V_*^\top D_{3*}a_*-w_*\|_n
+      &\le \lambda P_t^4 E_t. \label{eq:back}
+\end{align}
+Here $w_*(x)$ is a vector used to control the second derivative
+mask. It and $a_*$ obey the tail bounds
+\begin{align}
+ \sum_i |a_{*i}|^2\ind_{\{\sqrt m |a_{*i}|>P_t\lambda^{-1/10}\}}
+      &\le d^{-60},\nonumber\\
+ \E_n\sum_i |w_{*i}(X)|^2
+             \ind_{\{\sqrt m |w_{*i}(X)|>P_t^2\lambda^{-1/10}\}}
+      &\le d^{-60} .\label{eq:tail}
+\end{align}
+We may take
+\begin{equation}\label{eq:E}
+      \sum_t \lambda P_t^{\,4-\nu}(1+E_t)\le\lambda^{-1/40},
+                 \qquad \nu=15/4 .
+\end{equation}
+At the stopping point $t_\eps$ the error $E_{t_\eps}$
+is also $O_{\pr}(1)$.
+\end{lemma}
+
+The expectations $\langle b,\zeta\rangle_2$ in
+\eqref{eq:refgrad} are $q,1$ respectively. Thus the reference
+gradient agrees to leading order with the velocity of the
+matrix product. The error estimates use averaging in time,
+which avoids requiring concentration of every random
+projection at its natural scale.
+We prove the lemma in the remainder of this section and
+the next.
+
+\subsection{Conditioning on one input direction}
+
+Conditional on $B_0,a_0,y_0,V_0$, write the second
+preactivation on the comparison path as
+\begin{equation}\label{eq:split}
+          \sg(x)G_x+\sqrt m\,y u(x),\qquad
+ \sg(x)^2=\|U_1(x)\|^2-u(x)^2 .
+\end{equation}
+The coordinates of the Gaussian function $G_x$ are independent
+over rows, each with unit variance and correlation
+\begin{equation}\label{eq:rho}
+    \rho(x,x')=
+       \frac{U_1(x)^\top U_1(x')-u(x)u(x')}{\sg(x)\sg(x')}.
+\end{equation}
+This is the Gaussian projection of each row of $W_0$ off
+$v$. The variance $\sg^2$ is bounded away from zero since
+$v_1>\mu_1^2$ by the strictly nonlinear terms in the first
+Hermite expansion and $\lambda^2\zeta^2\le\mu_1^2+o(1)$.
+Also $|\sg-\sqrt{v_1}|\le C\lambda^2\zeta^2+O(d^{-90})$.
+
+We record three consequences of~\eqref{eq:rho}. Fix a
+conditioning as above satisfying the initial kernel and
+growth estimates. For a Hilbert-space-valued function
+$T$ of a standard Gaussian vector let
+$M_T^2=\E\|T(G)\|^2$.
+For $b=f$ or $\zeta$ the following bounds are in RMS over
+the Gaussian function:
+\begin{align}
+ \left(\E_G\norm{\E_X b T(G_X)}^2\right)^{1/2}
+    &\le C\lambda^2 M_T &&(T\ \text{odd}),\label{eq:odd}\\
+ \left(\E_G\norm{\E_X b\zeta\, T(G_X)}^2\right)^{1/2}
+    &\le C\lambda M_T &&(T\ \text{centered even}),\label{eq:even}\\
+ \left(\E_G\norm{\E_X b\, T(G_X)\otimes U_1(X)}^2\right)^{1/2}
+    &\le C\lambda^2 M_T &&(T\ \text{centered even}).\label{eq:even1}
+\end{align}
+The tensor norm is Hilbert--Schmidt.
+
+To verify these statements expand
+$\E_G\langle T(G_x),T(G_{x'})\rangle$
+as a Hermite series in $\rho$. Its coefficients are the
+sums of squared coefficients at each total degree, of
+total mass $M_T^2$. A centered even function starts at
+power two and an odd function at power one.
+All fixed moment norms of $\rho$ on independent inputs
+are $O(\lambda)$ by~\eqref{eq:rho}, the bound
+$|K_1(x,x')|\le C|x^\top x'/d|$, and the moment bounds for
+$\zeta$. Hence~\eqref{eq:even} follows by H\"older, and for
+\eqref{eq:odd}, \eqref{eq:even1} terms of total power at
+least four are bounded by $C\lambda^4 M_T^2$, counting the
+factor $U_1(x)^\top U_1(x')$ as one power in~\eqref{eq:even1}.
+
+For the linear power in~\eqref{eq:odd} we need the squared
+norm of
+$\E_X b(X)(I-vv^\top)U_1(X)/\sg(X)$.
+Replacing $1/\sg$ by $1/\sqrt{v_1}$ costs $O(\lambda^2)$
+in norm. With this replacement the linear Fourier projection
+of $b$ is a multiple of $\zeta$ and is annihilated.
+The rest costs $O(\lambda^3)$ in norm by the higher-level
+bound in Lemma~\ref{lem:feature}. For the remaining cubic
+terms in~\eqref{eq:odd}, \eqref{eq:even1} we must bound
+quadratic forms of $\rho^3$ or $\rho^2 U_1(x)^\top U_1(x')$.
+Substitute~\eqref{eq:rho}, keeping the bounded denominators
+with the two functions and using~\eqref{eq:kernel}. The
+kernel $K_1^3$ has operator norm $O(\lambda^4)$ since it
+is an odd series starting at the third power of the overlap
+and the maximal eigenvalue occurs on singletons.
+$K_1^2$ has operator norm $O(\lambda^2)$ by its absolute
+row sum. Every replacement by $u(x)u(x')$ supplies
+$\lambda^2$ and one extra $\zeta$ in each test function,
+which has bounded moments. This gives $O(\lambda^4)$
+in all cases, proving the three bounds.
+
+\subsection{Expansion in the learned direction}
+
+At a grid point suppress stars on $a,V,y$ and define
+functions of a standard Gaussian vector by
+\[
+ H=\phi(\sqrt{v_1}G)/\sqrt m,\qquad
+ K=\phi(\sqrt m V H)/\sqrt m,
+\]
+\[
+ A=\diag\phi'(\sqrt{v_1}G),\quad D=\diag\phi'(\sqrt m V H),
+                 \quad M=D V A .
+\]
+The letter $K$ without a subscript denotes a vector here.
+We will use the following estimates, proved in
+Section~\ref{sec:moments}. All random moment bounds there
+use the Gaussian initial arrays and an independent input,
+and may be restricted to the high-probability invariant
+events specified there. With $G=G_X$,
+\begin{align}
+  U_{2*}&=H+u A y+O(\lambda^2 P^2),\qquad
+  U_{3*}=K+u M y+O(\lambda^2 P^4),\label{eq:taylor}\\
+  D_{3*}a&=D a+O(\lambda P^3),\quad
+  D_{2*}V^\top D_{3*}a=M^\top a+O(\lambda P^4).\label{eq:masks}
+\end{align}
+In these four estimates the normalized error after division
+by the indicated power of $P$ has the stated order in any
+fixed moment norm. Also
+\begin{align}
+ \|\E_G M-\Lambda V\|_{\op}
+     +\|\E_G[(D a)(A y)^\top]-\Lambda a y^\top\|_{\fro}
+       &\le d^{-30},\label{eq:maskmean}\\
+       \var_G(a^\top M y)&\le d^{-30}.
+                                               \label{eq:maskvar}
+\end{align}
+Here $\E_G$ conditions on the initial arrays except the
+remaining Gaussian function in~\eqref{eq:split}.
+
+We explain how these facts give~\eqref{eq:refout}
+and~\eqref{eq:refgrad}. For the score use~\eqref{eq:taylor}.
+The odd scalar $a^\top K$ has conditional Gaussian RMS at
+most $C P^2/\sqrt m$ by the Gaussian Poincar\'e inequality
+and the chain rule. The linear term $u a^\top M y$
+has the required mean and negligible variance by
+\eqref{eq:maskmean}--\eqref{eq:maskvar}. This proves the
+score bound in expectation after normalization, both on
+the sample and in population.
+
+For the derivative first use population averages. For
+the $a$ block,~\eqref{eq:odd} shows that $\E_X b K$
+costs $O(\lambda^2)$ in RMS. Apply~\eqref{eq:even} to
+the centered part of $M y$ to evaluate
+$\E_X b u M y$. The leading term is
+$\lambda\Lambda\langle b,\zeta\rangle_2 V y$ and
+the error satisfies the desired estimate. For the
+$W$ block use~\eqref{eq:masks}, then~\eqref{eq:even1}
+for $M^\top a$ after centering. Passing from the
+$O(\lambda P^4)$ mask error to the gradient incurs a factor
+$C\lambda$ since the map $g\mapsto\E_X g U_1^\top$
+on vector-valued functions has RMS-to-Frobenius norm
+$O(\lambda)$ by Lemma~\ref{lem:feature}. The factors $b$
+are absorbed by H\"older. For the mean term use
+\[
+           \E_X b U_1=\lambda\langle b,\zeta\rangle_2v+
+                           O(\lambda^3)
+\]
+by the same higher-level estimate as before.
+
+For the $V$ block replacing $D_{3*}a$ by $D a$ costs
+$O(\lambda^2 P^4)$ by~\eqref{eq:masks} and the
+$O(\lambda P)$ second moment map bound for $U_{2*}$
+in Lemma~\ref{lem:feature}. Use~\eqref{eq:taylor} for the
+remaining factor. The tensor $(D a)H^\top$ is odd, so
+\eqref{eq:odd} applies. The even term
+$u (D a)(A y)^\top$ is handled by~\eqref{eq:even}
+and~\eqref{eq:maskmean}. This proves the derivative estimate.
+Replacing these population gradients by sample means costs
+$O(P^2/\sqrt n)$ in conditional RMS by~\eqref{eq:derivative}
+and the bounded second moments of $b$. The grid and path
+are independent of the sample.
+
+Here and below a bound in expectation for a normalized
+error means that its expected absolute value on the stated
+events is bounded by a fixed constant. We make the
+summation and probability statements precise next.

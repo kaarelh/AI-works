@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a small asymmetry teaches a deep network a periodic feature},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\LLL}{\mathsf L}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\sm}{\operatorname{sm}}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\sel}{\mathcal I}
+\newcommand{\fin}{\mathsf F}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sig}{\varsigma}
+\newcommand{\levdeg}{\mathsf q}
+\newcommand{\vect}{\mathbf u}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wwt}{\mathsf w}
+\newcommand{\lap}{\operatorname{Lap}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\tens}{\operatorname{Tens}}
+\newcommand{\res}{\mathcal R}
+\newcommand{\circK}{\mathcal G}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\ridge}{\mathsf g}
+\newcommand{\bare}{\overline e}
+\title{When a small asymmetry teaches a deep network a periodic feature}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a deep network with Gaussian fan-in initialization
+and one learning rate, we construct odd monotone
+Boolean targets on two hidden blocks of bits with a
+sharp training threshold. Every bit has influence
+$(h+o(1))/\sqrt d$ for a common positive constant $h$.
+The labels stay a positive distance from all halfspaces.
+Nevertheless a polynomial number of ordinary squared-loss
+gradient updates gives vanishing test error, exactly at
+update exponents above $3/2$. A difference of order
+$1/d$ between the two block influences makes a periodic
+feature of the difference of the block sums accessible.
+The effect uses the integer spacing of the input sums.
+\end{abstract}
+
+\section{A monotone rule on two hidden blocks}
+
+Let $d=2n$ with $n$ odd tending to infinity. Split the
+independent fair signs in $X$ into two blocks of size $n$.
+Let $Z_1,Z_2$ be their unnormalized sums and set
+\[
+                z=(Z_1+Z_2)/\sqrt d,\qquad
+                w=(Z_1-Z_2)/\sqrt d .
+\]
+Thus $(z,w)$ tends in law to a pair $(G,W)$ of
+independent standard normals. Each target $Y$ is a
+deterministic function of the two sums with values
+in $\{-1,1\}$. It is odd under reversal of all input
+signs and monotone in every bit. The learner observes
+only the bits and final labels.
+
+\paragraph{Training.}
+Use the network of~\cite{kernel}. Fix any $H\ge4$ hidden
+layers of widths $m_l=M$ except for $m_{H-2}=p$.
+Put $m_0=d$. Use
+\[
+ h_0=X,\qquad h_l=\tanh(U_l h_{l-1}+b_l),\qquad
+ F=M^{-1/2-\epsilon} a^\top h_H.
+\]
+Initialize all entries independently as centered
+Gaussians of variance $1/m_{l-1}$ for $U_l$ and one
+for $b_l,a$. Train all displayed parameters directly
+by simultaneous gradient descent on the mean of
+$(F-Y)^2/2$ over the same $N$ independent examples,
+with a single learning rate $\beta M^{-1+2\epsilon}$.
+Fix $0<\epsilon\le1/32$ and a sufficiently small positive
+constant $\beta$ depending on $H$. A deadline
+$T=\lfloor d^\tau\rfloor$ with $\tau>0$ succeeds if
+the test mean squared error $\E_X(Y-F_T(X))^2$
+on a fresh uniform input vanishes in probability
+for some sufficiently large fixed $P$ and all
+\[
+             N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}.
+\]
+These resources can be polynomial. The sample and
+width exponents can be large compared with the update
+exponent, and the width gap is important in the proof.
+
+\begin{theorem}\label{thm:result}
+There are fixed nonzero real numbers $u,v$ and a
+sequence of such odd monotone rules satisfying
+\begin{align}
+       &\Pp\{Y\ne\sgn(z+\psi(w))\}\longrightarrow0,\qquad
+                       \psi(w)=u\sin w+v\sin(2w),\nonumber\\
+       &h_d=\E Yz\longrightarrow h>0,\qquad
+                c_d=\sqrt d\,\E Yw/h_d\longrightarrow 1/\pi .
+                                                   \label{eq:profile}
+\end{align}
+For every sequence satisfying these properties the
+successful exponents are exactly $\tau>3/2$. At
+or below the endpoint even the best iterate through
+$T$ has test mean squared error bounded away from
+zero with probability tending to one. The targets stay
+a positive distance in disagreement probability from
+every affine halfspace on the bits.
+\end{theorem}
+
+For a monotone rule the influence of bit $i$ is
+$\E Y X_i$, by conditioning on the other signs. By
+symmetry within each block the two influences here are
+$h_d/\sqrt d\pm h_d c_d/d$. Compare the equal-influence
+case of~\cite{majority}, where successful odd monotone
+rules must approach ordinary majority as soon as all
+relevant bits have exactly the same influence.
+
+\paragraph{Where the periodic information enters.}
+The first gradient creates sign features organized
+around the scalar
+\[
+                        \sqrt d\,z+c_d w .
+\]
+The first term is an even integer. At resolution of
+order one, the second term can therefore encode the
+position of $w$ modulo $2\pi$. High powers of the
+learned kernel give a local Gaussian convolution
+in this scalar. Summing over the possible nearby
+integers produces a periodic kernel whose every fixed
+Fourier mode has nonvanishing weight after rescaling.
+The result is specific to these discrete inputs.
+
+\section{Construction and separation}
+
+Choose $u,v$ small so that
+\begin{equation}\label{eq:constraint}
+  \E W\sgn(G+\psi(W))=0,\qquad
+                         \sup|\psi'|<1/2 .
+\end{equation}
+Indeed the expectation, after integrating out $G$,
+is smooth in both coefficients, zero at the origin
+and has partial derivatives
+$\sqrt{2/\pi}\,k e^{-k^2/2}$ there for $k=1,2$
+respectively. Use Gaussian integration by parts.
+The implicit function theorem gives solutions
+arbitrarily close to the origin with both coefficients
+nonzero. We have $h=\E G\sgn(G+\psi(W))>0$
+by the positive Gaussian density.
+
+For each $d$ consider the labels from the sign of
+$z+\psi(w)+\lambda w$ with $|\lambda|<1/4$.
+The expression increases strictly in each bit by
+the derivative bound. Assign ties in opposite pairs
+under global sign reversal. This preserves monotonicity,
+since distinct comparable inputs cannot both tie.
+There is no tie with $w=0$, which would require
+both odd block sums to vanish. Use the same tie choice
+throughout each pair of opposite count levels.
+
+As $\lambda$ increases, $\E Y w$ increases in jumps,
+allowing individual choices at simultaneous ties.
+Each opposite pair contributes a jump at most $C/d$.
+Indeed the joint count probability is at most
+$C d^{-1}\exp(-c(z^2+w^2))$ by the binomial formula
+and Stirling's bounds. For example, away from extreme
+counts use the entropy bound from Stirling on
+$[n/4,3n/4]$, and outside that interval use the
+exponential binomial tail and reduce $c$.
+Multiplication by $|w|$ thus costs only a constant
+in the uniform upper bound. At each fixed $\lambda$
+the expectation tends to $\E W\sgn(G+\psi(W)+\lambda W)$
+by the central limit theorem, the absence of limiting
+ties and bounded second moments. The limiting function
+is strictly increasing and vanishes at zero by
+\eqref{eq:constraint}. We can therefore choose
+$\lambda_d\to0$ and tie assignments to achieve
+$\E Yw=h/(\pi\sqrt d)+O(1/d)$, by taking a crossing
+of that target level for all large $d$.
+The same convergence argument gives $\E Y z\to h$
+and the claimed disagreement limit. We use
+$\sgn(0)=1$ in comparisons.
+
+For separation, suppose affine halfspaces approach
+these labels along a subsequence. Normalize each
+nonconstant linear part to have unit Euclidean norm.
+The thresholds remain bounded by balance and the
+second moment. Project the coefficient vector onto
+the directions defining $z,w$, obtaining
+$a_d z+b_d w$ plus an orthogonal linear form $R_d$.
+Pass further so $a_d,b_d$ and the thresholds converge
+to $a,b,t$, and $(z,w,R_d)$ converges in law to
+$(G,W,R)$. Tightness follows from second moments.
+The limit $R$ is independent of $(G,W)$. Indeed
+couple fair bits to a prescribed pair of central
+counts by flipping the required number of uniformly
+chosen eligible bits in each block. Given their number
+and direction the flipped positions are uniform there.
+Because the residual coefficients sum to zero on each
+block, the expected squared change of the residual
+is $O(d^{-1/2})$ uniformly on compact ranges of the
+normalized sums. This follows from the
+without-replacement variance formula and
+$O(\sqrt d)$ expected flips. The new input is uniform
+at the prescribed counts. Applying this estimate to
+bounded Lipschitz tests of $R_d$, then enlarging
+the compact sets, proves independence.
+
+If $a$ or $b$ is nonzero, the limiting affine rule
+has zero tie probability, so agreement forces
+$\sgn(aG+bW+R-t)=\sgn(G+\psi(W))$ almost surely.
+Fixing $R$ would identify a nonconstant periodic
+boundary with an affine one almost everywhere,
+impossible by the positive Gaussian density and
+continuity. If $a=b=0$, the limit residual has
+variance one by uniform fourth moments. Some positive
+probability lies strictly above or strictly below
+$t$. On such an event the limiting halfspace is
+constant whereas the limiting target is independently
+balanced. Restrict to the open strict inequalities
+for both signs to transfer the resulting positive
+error by weak convergence. This contradiction proves
+the separation.
+
+\input{score}
+\input{upper}
+\input{lower}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript.
+\bibitem{majority}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{A majority criterion for learning monotone rules at large width}.
+Companion manuscript, especially Section~2.
+\bibitem{gates}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion manuscript, especially the angle estimates.
+\end{thebibliography}
+\end{document}

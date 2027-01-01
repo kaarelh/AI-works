@@ -1,0 +1,172 @@
+\section{Comparing the finite and scalar computations}\label{sec:stein}
+
+\subsection{Gaussian interpolation}
+
+Let $g_i$ be independent Gaussian rows of covariance $S^m$, independent
+of all arrays, and put $y_i(t)=\sqrt t\,\xi_{\cdot,i}+
+\sqrt{1-t}\,g_i$. For a smooth scalar function $f$ on the source
+coordinates write $f(y)$ for the column of its values at these
+rows. Use $\partial_a$ for an ordinary source-coordinate derivative.
+
+\begin{lemma}\label{lem:stein}
+With derivatives of polynomial growth through order three, put
+\[
+      N_3(f)=\sup_{0\le t\le1}
+       \sum_{j=1}^3\ \sum_{a_1,\ldots,a_j}
+            \big|\|\partial_{a_1}\cdots\partial_{a_j}
+                            f(y(t))\|_\infty\big|_8.
+\]
+Then
+\[
+        \big|\E[f(\xi)]-\E f(g_1)\big|\le M N_3(f)/\sqrt m.
+\]
+In the first expression the square brackets denote row averaging.
+The bound applies also to sums of absolute errors over a list of
+functions, with the sums over that list inserted \emph{inside}
+the supremum defining $N_3$.
+\end{lemma}
+
+\begin{proof}
+Differentiate $\E[f(y(t))]$ on $(0,1)$ and integrate by parts in
+$g$. Up to the factor $1/(2\sqrt t)$ the result is
+\begin{equation}\label{eq:interp}
+       \sum_a\E[\xi_a \partial_a f(y)]
+            -\sqrt t\sum_{a,r} S^m_{ar}\E[\partial_r\partial_a f(y)].
+\end{equation}
+Use \eqref{eq:ibp1} in the first sum with $D=\partial_a f(y)$.
+The resulting trace is the row average of
+\[
+          \sqrt t\sum_b
+             \partial_b\partial_a f(y)\ \diag D_{t_r}\xi_b .
+\]
+Apply \eqref{eq:ibp2} with $D=\partial_b\partial_a f(y)$,
+summing over $r$ and using $\max_{ar}|S^m_{ar}|\le M$.
+The identity parts cancel the second sum of \eqref{eq:interp}.
+The sum of $N(D)$ for all tests just used is at most $M N_3(f)$.
+Indeed the chain rule for $D_{t_r}$ introduces the next partial
+derivative as a diagonal multiplier and the summed operator bounds
+for the derivatives of $\xi_b$. H\"older with eighth moments suffices.
+Integration in $t$ proves the claim. The estimates are additive
+over the test list before integration. Polynomial growth justifies
+the differentiation and endpoint limits, including singular
+$S^m$ by writing Gaussian rows as linear images of standard normals.
+\end{proof}
+
+\subsection{Local formulas with prescribed means}
+
+Use $H_v(y;\mu,c)$ for the scalar expressions in
+\eqref{eq:response}, now displaying their auxiliary parameters.
+With $\widehat\mu_b=\bar h_{i(b)}$ the actual broadcasts, there is
+the pointwise identity
+\begin{equation}\label{eq:rep}
+          h_{v,i}=H_v(\xi_{\cdot,i};\widehat\mu,c^m).
+\end{equation}
+This is just the definition of $\xi$, and holds also in the presence
+of external perturbations. In particular a call with additive
+perturbation is handled through the residual variable that includes
+the same perturbation.
+
+We record a regularity observation for these scalar expressions.
+Take any random row arrays for $y,\mu$ whose maximum over rows has
+controlled $p$th norm for each individual coordinate, uniformly in
+that coordinate and for every $p\ge2$. Assume $c$ deterministic
+with controlled maximum absolute row sum. Then for any $v$ the sum
+over all indices of the $L^p$ norms of the row maxima of the absolute
+partial derivatives of $H_v$ with respect to $y,\mu$ through order
+four is controlled, including the value itself. Indeed this follows
+by induction. Linear operations use absolute row sums, including
+in \eqref{eq:response}. Products use the product rule with the
+index sums bounded by products of the corresponding sums. Unary
+operations use the chain rule through order four with bounded
+derivatives. Taking higher fixed multiples of the moment at each
+stage is allowed by our control convention. The same assertion holds
+for products of two node functions. It applies uniformly to $y(t)$
+by Lemma~\ref{lem:der} and Gaussian moments at each coordinate,
+and to interpolations of $\widehat\mu$ with $\mu^m$ by that lemma.
+No maximum over the whole graph has been taken.
+
+\begin{lemma}[Approximate equations]\label{lem:approx}
+Let $g$ have covariance $S^m$ and abbreviate
+$H_v^m(g)=H_v(g;\mu^m,c^m)$. The quantities below are bounded by
+$M/\sqrt m$ uniformly in the nodes. In scalar notation these are
+\begin{align}
+ &\left|\E\bar h_v-\E H_v^m(g)\right|,
+       \qquad
+   \left|\E\ip{h_v}{h_w}-\E H_v^m(g)H_w^m(g)\right|,
+       \label{eq:means}\\
+ &\sum_{b\in\Ss}
+    \left|\E\frac1m\tr J_{vb}-
+                    \E\partial_b H_v^m(g)\right| .      \label{eq:jac}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+In \eqref{eq:rep} and products thereof, replace $\widehat\mu$ by
+$\mu^m$ at cost $M/\sqrt m$ in expected row average by integrating
+the first derivatives along the segment. This uses
+\eqref{eq:concentrate} for each broadcast and the summed derivative
+estimates. Now use Lemma~\ref{lem:stein} for the functions of $\xi$
+at fixed means. This proves \eqref{eq:means}.
+
+For \eqref{eq:jac} differentiate \eqref{eq:rep} in $t_b$. Write
+$D_a$ for the column of $\partial_a H_v$ on the right hand side
+and $E_r$ for the column of $\partial_{\mu_r} H_v$, both at the
+actual random arguments. In normalized trace the chain rule gives
+\[
+ \frac{\tr J_{vb}}m=
+    \sum_a [ D_a\,\diag D_{t_b}\xi_a ]
+       +\frac1m\sum_{r\in\B}(D_{t_b}\widehat\mu_r) E_r .
+\]
+The second sum has total expected absolute value over $b$ at most
+$M/m$. Indeed $\|D_{t_b}\widehat\mu_r\|_2\le
+\|J_{i(r),b}\|_{\op}/\sqrt m$ and $\|E_r\|_2\le\sqrt m\|E_r\|_\infty$.
+For the first sum use \eqref{eq:ibp2}. Here
+$\sum_a N(D_a)\le M$ by the regularity observation and the chain
+rule. Derivatives through broadcasts use the same mean derivative
+bound, with a $\sqrt m$ for broadcasting back to a column.
+Consequently the first sum in expectation can be replaced by
+$\E[D_b]$ with summed error at most $M/\sqrt m$. Replace the
+broadcasts in these derivatives by $\mu^m$ as above. Apply
+Lemma~\ref{lem:stein} to the list $\partial_b H_v^m$ over all $b$,
+using derivatives through order four. This proves \eqref{eq:jac}.
+\end{proof}
+
+\subsection{Solving the triangular equations}
+
+\begin{proof}[Proof of Theorem~\ref{thm:program}]
+Use maximum entry distance on $\mu,S$ and maximum absolute row-sum
+distance on $c$. In this metric Lemma~\ref{lem:approx} says that
+$\mu^m,S^m,c^m$ obey \eqref{eq:state} within $M/\sqrt m$ at every
+node. The zero entries of $c$ for calls at equal depth apply also
+in \eqref{eq:finitecoeff}.
+
+On previous-depth parameters within distance one of the finite
+coefficients, the right sides of \eqref{eq:state} are Lipschitz
+with controlled constants in this metric, provided the covariances
+are positive semidefinite. Here are details. Interpolate the
+coefficients on a segment. At fixed Gaussian law the regularity
+observation controls the derivative with respect to the means.
+For a change $\dot c$ of maximum absolute row sum one,
+differentiating \eqref{eq:response} adds a source term
+$\sum_b\dot c_{ab}Q_b$ whose value and first coordinate derivatives
+have controlled moments, summing the derivative indices. Propagate
+the differentiated scalar recursion by the same chain rules. This
+bounds the changes of both the values and the lists of first
+coordinate derivatives, in the required summed norms. For a change
+of covariance, Gaussian interpolation costs at most half the maximum
+entry change times the sum of expected absolute second derivatives
+of each test, uniformly along the interpolation. This follows by
+differentiating a mixture of independent copies with coefficients
+$\sqrt t,\sqrt{1-t}$ and integrating by parts. The regularity
+observation bounds the sums, including the sum over all outputs of
+a coefficient row, since only third derivatives are required.
+The same argument applies to $\E H_v^m$.
+
+Consequently, if the largest distance through depth $j$ is
+$\err_j\le1$, then $\err_{j+1}\le M/\sqrt m+M\,\err_j$. Starting at zero this gives $M'/\sqrt m$ through
+the entire program with $M'$ controlled, by the convention after
+the theorem. Choose the final absolute constant so this is at most
+one, closing the induction. Apply \eqref{eq:means} and the same
+comparison for the final means, then \eqref{eq:concentrate} in
+$L^p$. This gives the claimed rate.
+\end{proof}

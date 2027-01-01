@@ -1,0 +1,120 @@
+\section{Sign changes of the smoothed derivative}
+
+\begin{proposition}\label{prop:bias}
+For each $q\ge1$, $\mu_q(\tau)$ is nonzero for all but a
+possibly empty discrete set of $\tau>0$ with no accumulation
+point in $(0,\infty)$. At unit variance
+$(-1)^q\mu_q(1)>0$ for every $q\ge1$.
+\end{proposition}
+
+Let $p(x)=\mathrm{sech}^2(x)/2$ and let $\varphi$ be the
+standard normal density. In the Fourier convention
+$\wh p(t)=\int e^{itx}p(x)\,dx$, substitution $u=e^{2x}$
+gives
+\begin{equation}\label{eq:prod}
+ \wh p(t)=\int_0^\infty\frac{u^{it/2}}{(1+u)^2}\,du
+      =\frac{\pi t/2}{\sinh(\pi t/2)}
+      =\prod_{j=1}^\infty (1+t^2/(4j^2))^{-1}.
+\end{equation}
+The identities follow from the beta integral, the gamma
+reflection formula and the product for sine. In particular
+\[
+ \kappa_q(x)=2(p*\varphi)^{(2q)}(x)
+   =\frac{(-1)^q}{\pi}\int_{\R} t^{2q}e^{-t^2/2}\wh p(t)e^{itx}\,dt .
+\]
+Thus $\kappa_q$ is even and real analytic with
+$(-1)^q\kappa_q(0)>0$. The function
+\[
+        \mu_q(\tau)=\int_\R \sgn(\kappa_q(x))
+                                       \varphi(x/\tau)\,\frac{dx}{\tau}
+\]
+is real analytic for $\tau>0$. Indeed the complex continuation
+of the Gaussian factor on a sufficiently small neighborhood
+of any positive $\tau$ is dominated by an integrable Gaussian.
+As $\tau\downarrow0$ the expectation tends to $(-1)^q$.
+This proves the first claim. Taking the union of the exceptional
+sets over $q$ gives the countable set in Theorem~\ref{thm:main}.
+
+\subsection{A bound on the number of sign changes}
+
+The function $\kappa_q$ has at most $2q$ sign changes on
+the line. To see this, each factor in~\eqref{eq:prod} is the
+characteristic function of the difference of two independent
+positive exponential variables with rate $2j$. Convolution
+with either a positive or negative exponential density cannot
+increase the number of sign changes. Indeed for the positive
+exponential, up to strictly positive factors the output is
+\[
+                     G(x)=\int_{-\infty}^x e^{2j y}g(y)\,dy
+\]
+on a bounded continuous input $g$. If $G$ takes alternating
+nonzero signs at successive points, its increment from the
+previous point, starting at $-\infty$, has the sign at each
+point. Hence $g$ takes those same alternating signs in the
+ordered intervals. Reflection treats a negative exponential.
+
+Start with $\varphi^{(2q)}$, which is a polynomial of degree
+$2q$ times a Gaussian. Every finite convolution described above
+has at most $2q$ sign changes. The finite products converge to
+\eqref{eq:prod}, and dominated convergence in Fourier inversion
+gives pointwise convergence of the convolutions to
+$\kappa_q/2$. Any longer finite alternation of strict signs
+would already occur along the sequence. This proves the bound.
+
+Consequently $q$ disjoint intervals of positive $x$, each
+with opposite signs at the endpoints, capture all positive
+sign changes. By evenness there is one change in each such
+interval. Other zeros can be ignored in a Gaussian expectation
+since the analytic function is nonzero at zero. If the captured
+changes are at $x_1<\cdots<x_q$, then
+\begin{equation}\label{eq:sig}
+         (-1)^q\mu_q(1)=1-2\sum_{j=1}^q
+                   (-1)^{j-1}\operatorname{erfc}(x_j/\sqrt2).
+\end{equation}
+
+\subsection{Degrees through 49 at unit bias variance}
+
+For $1\le q\le24$ and $0\le x\le30$, put
+$F_x(t)=t^{2q}e^{-t^2/2}\wh p(t)e^{itx}$. The integral of
+$F_x$ is real. We approximate it by
+\begin{equation}\label{eq:quad}
+  \frac{2}{48}\sum_{j=1}^{1440} (j/48)^{2q}
+     e^{-(j/48)^2/2}\wh p(j/48)\cos(jx/48)
+\end{equation}
+with absolute error at most $10^{-69}$. Here are the
+bounds establishing this accuracy. On each line
+$\operatorname{Im} t=\pm1$ the integral of $|F_x|$
+is bounded by
+\[
+ S=\frac{\pi}{2}e^{31}\sqrt{2\pi}\,2^{24}
+                              \left(1+\frac{48!}{2^{24}24!}\right).
+\]
+Indeed $|\wh p(t)|\le\wh p(i)=\pi/2$ there by the defining
+density integral. The power of $|t|$ is bounded by
+$2^{24}(1+|\operatorname{Re}t|^{48})$.
+Poisson summation at spacing $1/48$ bounds the infinite
+trapezoidal error by $2S/(e^{96\pi}-1)$. Explicitly each
+nonzero Fourier mode at frequency $2\pi\cdot48 j$ is bounded
+by $S e^{-96\pi|j|}$ by shifting its contour one unit.
+There are no poles in this strip and the integrand has
+Gaussian decay on horizontal lines. The real tail of the
+sum beyond $30$ has magnitude at most $2\cdot30^{48}e^{-450}$
+by the decreasing integral comparison, since the logarithmic
+derivative of $t^{48}e^{-t^2/2}$ is less than $-1$ for $t\ge30$.
+The two errors together are less than $10^{-69}$.
+
+The file \texttt{verification/unit.py} uses 300-bit Arb
+intervals. It adds this absolute error to every evaluation
+of~\eqref{eq:quad}. For each $q=1,\ldots,24$ the points
+$j/8$, $0\le j\le240$, give $q$ successive sign changes.
+Secant iterations locate a candidate inside each interval.
+The certificate checks directly that a smaller interval
+strictly within it has opposite endpoint signs. The sign
+change bound therefore justifies evaluating~\eqref{eq:sig}
+on these intervals, without an assumption about the secant
+method. All resulting enclosures are strictly positive.
+For example the enclosures for $q=1,2,24$ lie respectively in
+$(0.594,0.595)$, $(0.295,0.296)$ and
+$(6.52,6.53)\cdot10^{-10}$. This proves the unit-variance sign
+for $q\le24$. We next give a uniform analytic argument
+for the remaining degrees.

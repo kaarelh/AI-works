@@ -1,0 +1,195 @@
+\section{Tracking the feedback}\label{sec:match}
+
+For the second reference path write $G_\circ,J_\circ$
+and use a circle likewise for its features. Recall that
+$S=2+2L^b$ and that $K=C_1\sqrt{\log d}$ in
+\eqref{eq:tail}. Fixed powers of $L$ and $K$ are
+$R^{o(1)}$. We prove the two uniform estimates
+\begin{align}
+      \|\alpha G_\circ-\widehat F\|_{\rms}
+                                      &\le R^{-1/12},\nonumber\\
+      \|J_\circ^*(f-\alpha G_\circ)-\Theta_\circ'/R\|
+                                      &\le R^{-1/12}
+                                                    \label{eq:field2}
+\end{align}
+on $[s_0,S]$ with high probability. These are the analogues
+of the reference estimates of Section 6 of~\cite{sym}
+for the moving projection $\beta^\top X$.
+
+\paragraph{The score.}
+By Taylor expansion and~\eqref{eq:lift},
+\begin{align*}
+ U_{2\circ}&=U_2^0+
+       R\lambda(\beta^\top X)D_2^0 w+O_{\rms}(R^{-2+o(1)}),\\
+ Z_{3\circ}/\sqrt m&= Z_3^0/\sqrt m+
+        \mu_2(\beta^\top X)Y/\sqrt m+O_{\rms}(R^{-1/8+o(1)}).
+\end{align*}
+Here $O_{\rms}$ denotes a bound on the norm in either
+measure. In the first line the quadratic remainder uses
+bounded scaled fourth moments of $w$ and the fourth
+moment estimate on projections of $U$. In the second
+line the $V_0$ term on the change of features and the
+new matrix term on $U_2^0$ both cost $O(R^{-1+o(1)})$
+by~\eqref{eq:base}. For the leading product use
+$R^2\lambda=1$ and $w^\top D_2^0 w=\mu_2+O_{\rms}(R^{-1/4})$
+by~\eqref{eq:center}. Interpolate with boundedness to
+take fourth moments before multiplying by $\beta^\top X$.
+
+The second preactivation shift also gives
+$\|(D_{2\circ}-D_2^0) w\|_{\rms}\le R^{-1+o(1)}$.
+The third shift formula has the same $R^{-1/8+o(1)}$
+error for the normalized activation and for masks
+applied to $A/\sqrt m$ by Lipschitz continuity and
+truncation of $g_i$ via~\eqref{eq:tail}. After that
+truncation the shifts use a common direction $\beta$
+normalized to unit length, with scalar multiples
+$\mu_2 Y_i\|\beta\|=R^{o(1)}$ by~\eqref{eq:late}.
+For zero $\beta$ take any direction. The mean activation
+and derivative at the shifted preactivation are thus
+$\Psi(Y_i\beta^\top X)$ and
+$\Psi'(Y_i\beta^\top X)/\mu_2$.
+Applying~\eqref{eq:shift} with test vector $A/\sqrt m$
+gives the score approximation of~\eqref{eq:field2}
+with error $R^{-1/8+o(1)}$.
+
+\paragraph{The three update blocks.}
+Since $\|J_\circ\|_{\op}\le L^C$ by~\eqref{eq:base},
+we may use $r=f-\widehat F$ in the field. Its supremum
+norm is at most $L^C$. In the readout block use the
+dual of~\eqref{eq:shift} with this residual, then sample
+replacement for the shifted means. This gives $A'/\sqrt m$
+up to $R^{-1/8+o(1)}$. All applications of sample
+replacement here can truncate coordinates $g_i$ at $K$
+as above. The tails cost less than $d^{-30}$ by
+\eqref{eq:tail}, bounded masks, $\|X\|=\sqrt d$ and
+the coordinate bounds of Lemma~\ref{lem:bounds}.
+
+For the $V$ block the $U_2^0$ term costs $R^{-1+o(1)}$
+by testing on a unit matrix and using~\eqref{eq:base}.
+The leading term is
+\[
+      \E_n r(\beta^\top X)(D_{3\circ} A/\sqrt m)(D_2^0 w)^\top.
+\]
+Replace $D_2^0 w$ by $\mu_2 w$ via~\eqref{eq:center}
+after testing on a unit matrix, with Cauchy--Schwarz
+against $\beta^\top X$. Replace the third mask by the
+shifted mean via its shift estimate and then the dual
+of~\eqref{eq:shift} on $r(\beta^\top X)$, multiplying
+by truncated $A_i$. Sample replacement thus gives
+$(Y'/\sqrt m) w^\top$ with the same $R^{-1/8+o(1)}$
+error.
+
+The $W$ block on $V_0$ costs $R^{-1+o(1)}$ again.
+Its learned part is
+\[
+     R^2\E_n r
+       \big[(Y/\sqrt m)^\top D_{3\circ}(A/\sqrt m)\big]
+                                              (D_{2\circ}w)U^\top .
+\]
+After testing on a unit matrix $N$, the factor
+$\|N U\|_n=O(\lambda)$ cancels $R^2$. Replace
+$D_{2\circ}w$ first by $D_2^0 w$ using the mask change,
+then by $\mu_2 w$ by~\eqref{eq:center}. The third mask
+pairing can be replaced in RMS by the shifted mean using
+\eqref{eq:shift} with test coefficients $A_iY_i/\sqrt m$,
+also of norm at most $L^C$ on the stated events.
+Using sample replacement followed by~\eqref{eq:lift}
+now yields
+\[
+ R^2 w\,\E_n r\,\overline{A_iY_i\Psi'(Y_i\beta^\top X)}\,U^\top
+                      =w (Q\beta')^\top+O(R^{-1/8+o(1)}).
+\]
+This is the step that allows the linear projection to
+learn a different direction. All bounds are uniform
+by construction and imply~\eqref{eq:field2}.
+
+\paragraph{The trajectory comparison.}
+Use $D$ now for distance to~\eqref{eq:path} and
+$\mathcal D=D/R$. Its initial value is
+$O_{\pr}(\epsilon^3)$ by Section~\ref{sec:growth}.
+The step in $s$ is $\Delta_s=\alpha/R$. In divided
+parameters the field per unit local time is
+$J^*(f-\alpha G)$ up to negligible errors. The Euler
+error for the reference per unit time is bounded by
+$\Delta_s L^C$ by Lemma~\ref{lem:bounds}. We detail
+the estimates for the growing interval.
+
+Up to $-S_0$, take $P=1/(-\gamma s)$ and work while
+$\mathcal D/P$ is below a small fixed cutoff. Then
+$\size\le C R P$. Use Lemma~\ref{lem:growth} with
+$P_*=R P(1+C P^3)$ and the direction from
+Section~\ref{sec:comparison}. The weighted norm
+contribution of $\mathcal B_f$ per unit time is at most
+$2.99\gamma P\mathcal D_w+C d^{-20}$ since
+$\lambda P_* D=P(1+C P^3)\mathcal D$ and $S_0$ may
+be taken sufficiently large before taking $d$ large.
+The remaining terms without reference mask differences
+satisfy
+\[
+   \|\mathcal B_{\alpha G_\circ}\|+
+        \|J^*[\alpha(G-G_\circ)]\|\le C P^4\mathcal D.
+\]
+Indeed by~\eqref{eq:base} the reference score has RMS
+at most $C P^3/L$ and the derivative of the unscaled
+score along the segment has norm at most $C P^2$.
+
+For $\mathcal M_{f-\alpha G_\circ}$ the residual has
+supremum norm at most $1+C P/L$. The normalized
+preactivation differences between current and reference
+have sample RMS at most $C\mathcal D/R$ at the second
+layer and $C P\mathcal D$ at the third. Use~\eqref{eq:tail}
+and~\eqref{eq:early} on the reference coordinates.
+The third mask difference applied to $a_\circ$ costs
+$C R P(K P\mathcal D+d^{-39})$ in RMS.
+For the second mask difference applied to
+$V_\circ^\top D_{3\circ} a_\circ$, bound the contribution
+of $V_0$ by $C R P$ and the part along $w$ by
+$C R^2 P^2(K\mathcal D/R+d^{-39})$.
+In~\eqref{eq:blocks} these costs are multiplied by
+$C\lambda R P$ and $C\lambda$ respectively by
+testing on projections and using~\eqref{eq:base}.
+Thus the mask term costs $C K P^3\mathcal D+C/R$,
+since $P\ge\epsilon$.
+
+By~\eqref{eq:field2}, the recursion becomes
+\[
+ \mathcal D_w^+\le
+ [1+\Delta_s(2.99\gamma P+C K P^3)]\mathcal D_w
+                                    +\Delta_s R^{-1/13}.
+\]
+Integrate $P'=\gamma P^2$. The multiplier product up
+to any such $s$ is bounded by
+$R^{o(1)}(P/\epsilon)^{2.99}$ since $\int P^3$ is
+bounded and $K=O(\sqrt{\log d})$. Hence
+\[
+       \mathcal D/P\le R^{o(1)}\epsilon^{-2.99}
+        [O_{\pr}(\epsilon^3)+C\epsilon^{-1}R^{-1/13}].
+\]
+This is at most $R^{-1/200000}$ with probability tending
+to one, and closes the provisional bound through its
+first possible exit.
+
+On $[-S_0,S]$, while $\mathcal D\le1$, use instead
+the crude estimate for $\mathcal B_r$ with parameter
+size at most $R L^C$. The residual on the reference
+has supremum norm at most $L^C$ and the same mask
+bounds apply with $P=1$ and powers of $L$ in place
+of fixed constants by~\eqref{eq:late}. The derivative
+bounds of~\eqref{eq:base} are at most $L^C$ on the
+comparison segment. This gives
+\[
+     \mathcal D_w^+\le(1+\Delta_s K L^C)\mathcal D_w+
+                                            \Delta_s R^{-1/13}.
+\]
+The total multiplier is at most
+$\exp(K L^{C'})=R^{o(1)}$ by the choice of $L$.
+The distance $\mathcal D$ therefore stays below a fixed
+inverse power of $R$ with probability tending to one.
+This closes the size and distance conditions. In test
+RMS the actual score is within $L^C\mathcal D$ plus
+negligible error of the reference by~\eqref{eq:base}.
+The score approximation~\eqref{eq:field2} and
+Lemma~\ref{lem:bounds} give the claimed moving ridge
+approximation. Through $t_e$ one may simply use the
+zero function. This completes the proof of
+Theorem~\ref{thm:ridge}.

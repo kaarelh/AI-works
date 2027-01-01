@@ -1,0 +1,240 @@
+\section{Reduction to a moving linear score in each neuron}\label{sec:reduction}
+
+Use $\E_n$ and $\|\cdot\|_n$ for sample averages and RMS,
+and a bar for arithmetic means over neurons. All estimates
+are through $\tau_t\le C\log d$ for arbitrary fixed $C$.
+Write $L_d=1+\log d$. Constants may depend on $C$ but are
+independent of $m,n,d,R$ and the target. We call an event
+likely if its probability tends to one at every width and
+sample size above the stated polynomial thresholds.
+
+Put
+\[
+ \begin{split}
+     u^0(x)&=\phi(B_0x)/\sqrt m,\qquad
+     K^0(x,x')=u^0(x)^\top u^0(x'),\\
+     Z_i(x)&=\sqrt m\,W_{0,i}u^0(x),\qquad
+     z_i(x)=W_i\phi(Bx),\qquad b_i=\sqrt{\kappa m/d}\,a_i.
+ \end{split}
+\]
+Here $W_i$ denotes row $i$ and a subscript $0$ on a matrix
+means its initial value. In particular $F=\overline{b_i\phi(z_i)}/R$.
+The residual is $r=f-F$. We will use
+\[
+     p=(\overline{b_i^2})^{1/2}/R,\qquad
+     H_i=\E_n r\phi(z_i),\qquad
+     \rho_i=r\phi'(z_i),\qquad
+     \Delta=h/R .
+\]
+The bound $\|F\|_\infty\le p$ holds at every step.
+
+\subsection{Two kernels at initialization}
+
+For a kernel $K$ write $K_n g(x)=\E_{n,x'} K(x,x')g(x')$.
+We regard $K_n$ as a map from empirical RMS into either
+empirical or population RMS. Denote by $P$ the population
+projection onto linear functions with zero constant term,
+and by $P_n$ the corresponding sample formula,
+$P_n g(x)=x^\top\E_n X g(X)$.
+\begin{lemma}\label{lem:kernel}
+With high probability in both range norms,
+\begin{align}
+ \|X^\top v'\|_n&\le2\|v'\|\quad\text{for all }v'\in\R^d,\nonumber\\
+ A_n&=(d/\kappa)K_n^0,\qquad
+      \|A_n-P_n\|_{\op}\le C/d,\qquad \|A_n\|_{\op}\le C .
+                       \label{eq:kernel}\\
+ \left\|\av{q_i\phi(Z_i)}\right\|_n
+       &\le C d^{-1/2}(\av{q_i^2})^{1/2}
+                         \quad\text{for all real }q_i .\label{eq:initialop}
+\end{align}
+The last inequality holds also in population RMS.
+\end{lemma}
+\begin{proof}
+For $g\sim\N(0,I_d/d)$ define
+\[
+     K(x,y)=\E_g\phi(g^\top x)\phi(g^\top y),\qquad u=x^\top y/d .
+\]
+The Gaussian Hermite expansion gives a series in $u$ with
+nonnegative coefficients on odd powers only, summing to $v$.
+The linear coefficient is $\kappa$ by Gaussian integration
+by parts. Indeed the coefficients are squares of the normalized
+Hermite coefficients, by the generating function for two
+correlated Gaussian arguments.
+
+For a monomial $u^j$ the Walsh eigenvalue on a set $S$
+is the probability that $j$ independent draws from $[d]$
+visit precisely $S$ an odd number of times, by expansion.
+Within one parity of $|S|$ the probabilities cannot increase
+on adding two coordinates to $S$. Condition on the positions
+and values of the draws outside those two coordinates. With
+any positive number of remaining draws the two parity patterns
+have equal probabilities. With none only the smaller support
+is possible. In particular all odd powers $j\ge3$ have
+operator norm at most $3/d^2$, since their singleton
+eigenvalue is $\E u^{j+1}\le\E u^4\le3/d^2$.
+At degrees at least three the eigenvalues are at most
+$1/\binom d3$, by symmetry and the same monotonicity. Thus
+\begin{equation}\label{eq:popkernel}
+       K=\lambda_1 P+K_{\ge3},\qquad
+       \lambda_1=\kappa/d+O(d^{-2}),\qquad
+       \|K_{\ge3}\|_{\op}\le C d^{-3}.
+\end{equation}
+
+For any bounded-diagonal positive kernel with feature map
+$U$, the empirical second moment of $U$ differs from its
+population value by $O_{\pr}(1/\sqrt n)$ in Frobenius norm,
+by taking variance in the space of matrices. The empirical
+operator norm of the sample kernel is the operator norm of
+this empirical second moment, and the sample-to-population
+norm is at most the geometric mean of the two second moment
+norms. Use these facts on $K_{\ge3}$ and ordinary entrywise
+concentration on $\E_n XX^\top$. Also
+$\sup_{x,y}|K^0(x,y)-K(x,y)|\le d^{-20}$ with high
+probability by Hoeffding over rows and a union over $4^d$
+pairs. This proves~\eqref{eq:kernel}.
+
+Conditional on $B_0$, $Z_i$ are independent Gaussian functions
+of covariance $K^0$. The kernel
+$\av{\phi(Z_i(x))\phi(Z_i(y))}$ is uniformly close to its
+conditional expectation, to any fixed inverse polynomial by
+raising the width threshold. Replacing $K^0$ by $K$ in that
+expectation costs $O(d^{-10})$ by coupling Gaussian pairs
+through their positive covariance square roots. We use
+$\|A^{1/2}-B^{1/2}\|_{\op}\le\|A-B\|_{\op}^{1/2}$, which
+follows from operator monotonicity of the square root.
+The resulting kernel is another odd series with nonnegative
+coefficients of bounded sum by Hermite expansion in $K/v$.
+Its operator norm is $O(1/d)$ by the same argument.
+The second moment observation and singular values now give
+\eqref{eq:initialop}.
+\end{proof}
+
+\subsection{The normalized updates}
+
+\begin{lemma}\label{lem:updates}
+With high probability through the stated horizon,
+\begin{align}
+ b_i^+&=b_i+h H_i,\qquad
+ z_i^+=z_i+h b_i A_n\rho_i+e_i,\qquad
+                    \max_i\|e_i\|_\infty\le d^{-10},\label{eq:updates}\\
+ \mathcal L^+&\le\mathcal L-\Delta\,\av{H_i^2}
+                     + C\Delta h L_d^{C_1},\qquad
+       \mathcal L=\tfrac12\|r\|_n^2\le 2 .\label{eq:loss}
+\end{align}
+A superscript $+$ means the next step.
+In particular $|b_i|\le |b_i(0)|+2\tau_t$ and all fixed
+moments of $b_i$ used below have polynomial bounds in $L_d$.
+\end{lemma}
+\begin{proof}
+Work until $\mathcal L>2$. The exact update of $a$ gives
+the first equation and $|H_i|\le2$. The initial $b_i$ are
+independent $\N(0,\kappa/d)$, so their first eight empirical
+absolute moments are bounded with high probability. Thus
+$p\le C L_d$ and $\|a\|\le C\sqrt d L_d$.
+The exact update of $W_i$ is
+\[
+            W_i^+-W_i=\frac{b_i}{mR}\E_n\rho_i\,\phi(BX)^\top.
+\]
+The Frobenius norm of this update over rows is at most $2p$.
+The initial $\|W_0\|_{\op}$ is bounded with high probability
+by the Gaussian net bound, so $\|W\|_{\op}$ stays polynomial
+in $d$. The derivative of $F$ in $B$ has pointwise operator
+norm at most $C\|a\|\|W\|_{\op}/(R\sqrt m)$ by the chain rule.
+It follows that $\|B-B_0\|_{\rm F}$ is bounded by a fixed
+polynomial in $d$ divided by $\sqrt m$. Replacing $\phi(Bx)$
+by $\phi(B_0x)$ in preactivations therefore costs a polynomial
+times $1/\sqrt m$ in Euclidean norm, uniformly in $x$.
+The replacement in the $W$ update costs at most
+$2p\sqrt{d/m}\|B-B_0\|_{\rm F}$ in Frobenius norm and is
+then applied to a vector of norm at most $\sqrt m$.
+This proves the second equation of~\eqref{eq:updates} by
+taking the width threshold large. All the estimates bound
+entire vectors, without taking maxima over $m$ Gaussian draws.
+
+For the loss estimate use~\eqref{eq:kernel} and
+$\|\rho_i\|_n\le2$. Each preactivation change has sample
+RMS at most $C h |b_i|+d^{-10}$. By Lipschitz continuity
+the prediction change therefore has RMS at most
+$C\Delta L_d^{C_1}$ for a fixed exponent. Pairing that change
+with $r$, the linear readout term is $\Delta\av{H_i^2}$.
+The linear term in the preactivations, up to the negligible
+$e_i$ error, is
+\[
+             \Delta\av{b_i^2\ip{\rho_i}{A_n\rho_i}_n}\ge0
+\]
+by positivity in the sample inner product. The second-order
+remainder costs at most $C\Delta h L_d^{C_1}$ by bounded
+$\phi''$, $\|r\|_\infty\le1+p$ and the second and third
+absolute moments of the readouts. Explicitly the cost on row
+$i$ is bounded by a constant times
+\[
+ \frac{1+p}R\left(|b_i|\|z_i^+-z_i\|_n^2+
+           h|H_i|\|z_i^+-z_i\|_n+|b_i|d^{-10}\right).
+\]
+The squared norm of the prediction change also fits the
+error in~\eqref{eq:loss}, increasing $C_1$ if necessary.
+Its accumulated error tends to zero since $T\Delta=O(L_d)$.
+The initial $p=o(1)$, so induction proves the loss bound
+throughout.
+\end{proof}
+
+\subsection{The learned part of the second preactivation}
+
+Set $w_i(0)=0$ and define
+\begin{equation}\label{eq:w}
+     w_i^+=w_i+h b_i\E_n X\rho_i(X).
+\end{equation}
+By~\eqref{eq:kernel}--\eqref{eq:updates}, for every row with
+$|b_i(0)|\le1$,
+\begin{equation}\label{eq:score}
+    \|w_i\|\le C L_d^2,\qquad
+    z_i(x)=Z_i(x)+w_i^\top x+\gamma_i(x),\qquad
+    \|\gamma_i\|_2+\|\gamma_i\|_n\le C L_d^2/d .
+\end{equation}
+Indeed the norm of $\E_n X\rho_i$ is at most four by the
+sample covariance bound. Sum the error from replacing $A_n$
+by $P_n$ in both norms. The discarded rows with
+$|b_i(0)|>1$ have empirical mean of
+$(1+|b_i(0)|)^2\ind_{\{|b_i(0)|>1\}}$ smaller than any fixed
+inverse power with high probability, by Gaussian tails and
+Markov's inequality.
+
+We record how to pass between sample and test averages with
+arbitrarily many neurons. Write
+\begin{equation}\label{eq:g}
+     g_i(w)=\E_x f(x)\phi(Z_i(x)+w^\top x).
+\end{equation}
+Except for a fraction at most $d^{-10}$ of the rows with
+high probability, we may replace these expectations and
+their gradients by sample averages to accuracy $d^{-5}$
+uniformly over $\|w\|\le d$. Indeed for each fixed row
+conditional on initialization use a net of mesh $d^{-10}$
+in this ball and Hoeffding's inequality for all coordinates,
+using bounded derivatives, $\|x\|=\sqrt d$ and a net size
+$d^{O(d)}$. The exceptional probability per row can be
+taken below $d^{-30}$ by the polynomial sample threshold.
+Average the exceptional indicators and use Markov. The
+same argument works for pairs of rows and products of two
+activations with separate shifts in this ball, with at most
+a $d^{-10}$ fraction of exceptional pairs. Since each retained
+$|b_i|\le C L_d$, expansion of the square and
+\eqref{eq:score} give, uniformly over the trajectory,
+\begin{equation}\label{eq:test}
+ \left|\|F\|_2^2-\|F\|_n^2\right|
+        +\left|\E_x fF-\E_n fF\right|\le C L_d^{C_2}/d
+\end{equation}
+for a fixed $C_2$. These bounds do not use fresh samples at
+later steps.
+
+\paragraph{A sufficient polynomial.}
+For concreteness $m,n\ge d^{64}$ give all the estimates here.
+For large $d$ we have $T\le d^2$, $p\le d$, $\|a\|\le d$
+and $\|W\|_{\op}\le 3d^3$ in the induction, so the change
+of $B$ from initialization has norm at most $C d^6/\sqrt m$.
+This makes both errors in the preactivation update at most
+$C d^{10}/\sqrt m$. The initial kernel tolerance $d^{-20}$
+costs a Hoeffding exponent of order $m d^{-40}$ before
+the union over $4^d$ pairs. The second moment estimates
+need at most $d^{-4}$ precision, and the sample nets above
+cost $O(d\log d)$ in the log of the number of tests.
+The remaining proof needs no increase in these thresholds.

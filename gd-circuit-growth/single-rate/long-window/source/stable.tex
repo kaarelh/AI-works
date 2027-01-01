@@ -1,0 +1,281 @@
+\section{A fixed set of reliable neurons}\label{sec:stable}
+
+Write $\ip uv=u^\top v/m$ and $\nr u^2=\ip uu$. For a set
+$I\subseteq[m]$ identify $\one_I$ with its diagonal coordinate
+projection. Let $h_t(x)$ be the actual top feature at time $t$.
+A feature discrepancy that is polynomially small in $d$ will
+be sufficient on the retained rows. Their complement can be
+larger, and it is important to remove that complement only once.
+
+\begin{lemma}\label{lem:stable}
+There are constants $a,\rho>0$ such that for $d^{-\rho}\le\eta\le1$
+and $m,n$ above sufficiently high polynomial thresholds the
+following holds with probability tending to one. Put
+$\alpha=\exp(-a(\log d)^\omega)$. There is a fixed set $I$
+omitting at most $\alpha m$ top rows and a list $s(u)\in\R^m$
+of signs on $I$, zero off $I$, with the following properties.
+\begin{enumerate}
+\item Every row of the list belongs to $\U$. The matrix
+$K'_{uv}=\ip{s(u)}{s(v)}$ converges to $K$ entrywise.
+\item Simultaneously for every $2\le t\le d^{2\rho}$,
+\[
+     \nr{\one_I h_t(x)-s(R(x))}\le d^{-a}
+\]
+outside sets of empirical and test measure at most $e^{-d^a}$.
+\end{enumerate}
+The raw readout has $\nr{a^0}+\nr{a^1}=O(1)$, writing $a^t$
+for its value at time $t$.
+\end{lemma}
+
+We prove the lemma by adapting the persistence proofs
+in~\cite{directions,linear,deep}. We describe the changes in
+the margin thresholds, time horizon and accuracy on the retained
+set. No Gaussian trajectory theorem over a growing number of
+steps is assumed.
+
+\subsection{Margin estimates}
+
+For $H\ge2$ use the finite reference of~\cite{directions}.
+Let $q_l^0(x)$ denote the initial reverse field, with
+$q_H^0=a^0\phi'(z_H^0)$ and
+$q_l^0=\phi'(z_l^0)(U_{l+1}^0/\sqrt m)^\top q_{l+1}^0$
+for lower layers, where $z_l$ denotes preactivation. The bottom
+reference column on $u$ is
+\[
+ h_1^\circ(u)=\phi\left(
+ d\sum_{|A|=k-1}u_A d^{(k-1)/2}\E_X\chi_A(X)q_1^0(X)
+                                      \right),
+ \qquad \chi_A(X)=\prod_{i\in A}X_i.
+\]
+Use the initial upper network on these columns, writing
+$h_l^\circ,z_l^\circ,q_l^\circ$ for the resulting features,
+preactivations and reverse fields. Let $g_l^\circ$ be the
+incoming reverse field before multiplying by a derivative mask.
+The prescribed signs on the upper layers are those of
+\[
+ B_{l,i}(u)=\sum_v M_v C_l(v,u)q_{l,i}^\circ(v).
+\]
+Take a fixed sign on ties and discard ties when selecting
+retained rows. The matrix $K'$ will be obtained from the top
+signs after a further deletion.
+
+For a sufficiently small constant $\kappa>0$ set
+\[
+                  b_d=\exp(-\kappa(\log d)^\omega).
+\]
+We claim that the finite reference transfer estimates
+of~\cite{directions,linear} hold with this $b_d$ replacing
+$(\log d)^{-2}$. More precisely define
+\[
+     R_{l,i}(u)=\max_v |M_v C_l(v,u)|\phi'(z_{l,i}^\circ(v)).
+\]
+For $H\ge3$, on all but $O(b_d)$ rows per interior layer
+$l\ge2$, for every $u$,
+\[
+ R_{l,i}(u)\ge d^{-\rho},\qquad
+ |B_{l,i}(u)|>C_* b_d R_{l,i}(u)
+                         (1+\textstyle\sum_v|g_{l,i}^\circ(v)|).
+\]
+At the top the conditions off $O(\sqrt{b_d})$ rows are
+\[
+ R_{H,i}(u)\ge d^{-\rho},\quad |a_i^0|\ge d^{-\rho},\quad
+ |B_{H,i}(u)|>C_*b_d R_{H,i}(u)|a_i^0|.
+\]
+Here $C_*>0$ may be any fixed constant, and $\rho>0$ sufficiently
+small is chosen before $\kappa$. At $H=2$ use the raw bound
+$|B_{2,i}(u)|\ge d^{-\rho}$ off $O(b_d)$ rows instead.
+The empirical sign Gram and the empirical inner products of
+$h_l^\circ(v)$ with prescribed signs at $u$ have errors
+$O(b_d)$ from the limiting expectations. At the bottom the
+Gram error is bounded by a fixed inverse power of $d$.
+
+To verify these changes, at least one deterministic coefficient
+$M_v C_l(v,u)$ is nonzero at every layer and direction.
+By Lemma~\ref{lem:tail}, the scalar analogue of $R_{l,i}$
+falls below $2d^{-\rho}$ with probability at most
+$C\exp(-c_\rho(\log d)^{2/k})$, using
+$\phi'(z)\ge e^{-2|z|}$. This replaces the second moment
+estimate previously used for this event. At an interior layer
+the conditional Gaussian regression bound of~\cite{directions}
+on cancellation within the displayed \emph{relative} threshold
+is $O(b_d)$. Indeed after division by $R_{l,i}$ the fresh
+Gaussian coefficient vector has a coordinate of magnitude one
+and all coordinates bounded by one. Conditioning on the
+orthogonal Gaussian variables, the term involving the incoming
+fields on the right is bounded by a constant times $b_d$ times
+one plus the absolute value of this linear form and an integrable
+remainder. Absorb the term in the linear form and use its bounded
+conditional density. At the top, conditioning on all but a
+maximizing mask coordinate gives probability $O(\sqrt{b_d})$.
+The log mask $-2\log\cosh z$ has inverse images of intervals
+of length $h$ bounded in length by $C\sqrt h$ for $0<h\le1$.
+Use the union over maximizing indices and the positive
+conditional Gaussian variances proved in~\cite{directions}.
+The same arguments at fixed inverse power thresholds show that
+the absolute sign arguments have probability $O(b_d)$ of being
+smaller than a sufficiently small fixed inverse power, using
+a correspondingly smaller $\kappa$.
+
+At $H=2$ the paired-mask bound of~\cite{directions} uses a
+cutoff $|z_i|\le\epsilon\log d$ for the shift in an opposite
+pair $b_2\pm z_i$. By Lemma~\ref{lem:tail} and the Gaussian
+bias, its exceptional probability is $O(b_d)$ on taking $\kappa$
+small after choosing $\epsilon$. The remaining terms in that
+bound are inverse powers from interpolation of a polynomial
+of degree at most four. At $k=1$ this case is simpler, since
+$B_{2,i}(u)$ is just a nonzero constant times the readout and
+one mask. These estimates apply in the scalar limit. The transfer
+to empirical fractions in~\cite{directions} uses a coupling
+with inverse power accuracy and smooth threshold functions of
+inverse power precision. Its errors are absorbed by $b_d$:
+choose $\rho$ below the fixed transfer exponents, then choose
+$\kappa$ smaller than all the exponents used, in particular
+$\kappa<\rho/4$. The overlap estimates follow from the same
+smoothing of the signs. This proves the claim.
+
+\subsection{Keeping the same neurons through the longer run}
+
+We detail the use of the adaptive comparison of~\cite{deep},
+as specialized in the persistence proof of~\cite{directions}
+and the sparse coding argument of~\cite{linear}. Write
+$V_l=U_l/\sqrt m$ and $A_t=a^t/L$. The exact readout update is
+\begin{equation}\label{eq:read}
+               A_{t+1}=A_t+\eta\E_n(f-F_t)h_t .
+\end{equation}
+The first-gradient estimates of those works give
+$\nr{a^0}+\nr{a^1}=O(1)$ and hence $\nr{A_2}=O(1)$.
+Indeed the initial readout change in raw units from the
+population label term is $O_{L^2}(D d^{-k/2})$ by symmetry and
+Parseval, and the sampling and initial prediction errors can
+be made smaller than any fixed inverse power with the polynomial
+thresholds. In general $\nr{A_t}\le\nr{A_0}+t\eta$ by
+nonexpansion of the linear part of~\eqref{eq:read}. Through
+$d^{2\rho}$ steps all operator norms, normalized parameter norms
+and incoming signal root mean squares are bounded by polynomials
+as in~\cite{deep}, inducting from the readout down through the
+layers. The same reasoning gives polynomial moment bounds.
+
+The bottom persistence and second-gradient estimates in
+\cite{directions,linear} use only these polynomial bounds after
+the first two steps. In particular bottom discrepancies from
+$h_1^\circ$ are inverse power small in row root mean square off
+sets of empirical and test mass at most $\exp(-d^{c_0})$ for
+some $c_0>0$. The leading upper updates at time two are
+\[
+ [V_l^2,b_l^2]=[V_l^0,b_l^0]
+   +D\left(\sum_v M_v q_l^\circ(v)
+                   [h_{l-1}^\circ(v)^\top/m,1]+E_l\right),
+\]
+where $E_l$ is inverse power small in matrix Frobenius norm
+and bias root mean square. The first two steps use $L\ge D$
+and $D d^{-k/2}=d^{-1/2+\delta}$ tending to zero.
+The shift estimates used in those proofs are uniform for
+$d^{-1/40}<\eta<1$. The endpoint $\eta=1$ is included by
+continuity of the two-step arrays and Fatou's lemma in the
+squared norm estimates, for each size and perturbation.
+The bounds on smoothing and rounding use only polynomial
+bounds and $1/L\le1/D$.
+
+Choose $\rho$ small enough for the preceding estimates and
+all the strict power inequalities in the cited proofs. In
+particular $100\rho$ is below $\delta,c_0$, the shift and
+initial approximation exponents, and one. For $k=1,H\ge3$
+use also $100\rho<2\delta-1+b_0$ for some
+$1-2\delta<b_0<1/3$ as in~\cite{linear}. In the adaptive
+comparison cases ($k\ge2,H\ge2$ or $k=1,H\ge3$) the following
+are the bounds in those proofs.
+\begin{enumerate}
+\item The code for the time-two state and prescribed signs
+includes the initial active sets from the margin and row
+deletions. Replacing the thresholds does not change the code
+length. Relative entropy from the independent comparison law
+is at most $mD^2d^{-20\rho}$. In particular the linear-degree
+case uses the sparse bottom code in~\cite{linear}, storing
+two first-weight matrices on only an expected $O(m d^{-b_0})$
+rows. Its bottom deletion proof uses polynomial moment bounds
+throughout the run, which still hold.
+\item The logarithm of the number of correction lists and
+revelation schedules is $O(Nm d^{-9}+mH\log(2N+4))$ for
+$N=\lfloor d^{2\rho}\rfloor$. Each scheduled test activation
+has conditional probability at most $\exp(-cD^2d^{-8\rho})$
+under the independent comparison law. This uses a union over
+the cube for $k\ge2$ and the per-row bad-input measure test
+of~\cite{linear} for $k=1$. Hence the probability of more than
+$m d^{-\rho}$ activations from tests, for any correction list,
+is at most $\exp(-c' mD^2d^{-9\rho})$ under that law and is
+$o(1)$ after entropy transfer. Forced revelations contribute
+at most $N\lceil m d^{-10}\rceil$ further rows.
+\item The margin checks for rows still inactive use
+$O(b_d)$ as the active fraction on each lower interior layer.
+This still holds because $d^{-\rho}=o(b_d)$.
+At layer two the lower feature error in the leading term
+is bounded by $O(d^{-20\rho})\sum_v|g_{2,i}^\circ(v)|$
+after division by $D$. At higher layers the error is bounded
+by a constant times $b_d R_{l,i}(u)\sum_v|g_{l,i}^\circ(v)|$.
+The relative thresholds therefore work with the same successive
+choice of large fixed constants $C_*$ up the layers. Indeed
+$b_d d^{-2\rho}\gg d^{-3\rho}$, leaving room for the row and
+test allowances $d^{-10\rho}$ and $d^{-4\rho}$. For $H=2$
+use the raw threshold, discarding also $|a_i^0|>d^\rho$.
+\item The coupling in~\cite{deep,linear} gives state discrepancy
+at most
+\[
+                    e^{-d^{3\rho}}d^{(3K_0+10)(t-2)}
+\]
+for a sufficiently large fixed $K_0$ depending on the polynomial
+norm bounds. The bound remains exponentially small because
+$N\log d=o(d^{3\rho})$. The comparison prescribes the fixed
+signs on all rows still inactive. Forward induction gives an
+exponentially small feature discrepancy in joint row and input
+root mean square under both laws, including the exponentially
+rare bottom exceptions and, for $k=1$, row-specific test
+exceptions.
+\end{enumerate}
+Choose $I$ to be the top rows never made active in this one
+coupled comparison. It omits at most $O(\sqrt{b_d})$ of the
+rows in proportion. On $I$ the comparison is always exactly
+the prescribed sign. Markov's inequality over inputs gives the
+asserted bound with exponentially rare exceptions. The existence
+of such a set concerns the actual network alone, so the auxiliary
+randomness of the coupling can be integrated out.
+
+\paragraph{Two remaining cases.}
+At $H=1$ use the one-layer estimates of~\cite{deep} or the
+bottom estimates of~\cite{linear}. The first gradient gives a
+fixed set of rows, omitting an inverse power fraction, with
+exponentially accurate signs except on exponentially rare
+training and test examples per retained row. Those proofs keep
+the margins by bounding the readout polynomially through the
+deadline, so apply through $N$ as well.
+
+At $k=1,H=2$ use the direct argument of~\cite{linear}. We
+record the time dependence since this case uses a weaker
+per-input discrepancy. In the remaining upper rows, discard
+the exceptions of the raw margin and row estimates as there.
+At every input, $V_2^0h_1^t(x)$ exceeds $D d^{-2\rho}$ in
+magnitude on a fraction at most $O(D^{-2}d^{4\rho})$ by its
+root mean square. Averaging over training inputs and summing
+through $N$, one further deletion of fraction $O(d^{-\rho})$
+bounds each retained row's exceptional empirical mass at every
+step by $O(N D^{-2}d^{5\rho})$, including the rare bottom
+failures. The subsequent change of a retained row in scaled
+length (matrix entries multiplied by $\sqrt m$, bias unchanged)
+is at most
+\[
+      O\big(DL(1+\eta N)^3N^2D^{-2}d^{5\rho}\big)
+                                             =o(Dd^{-\rho})
+\]
+since $L/D\le d^\rho$, $N\le d^{2\rho}$ and $100\rho<\delta$.
+Indeed the raw readout on such a row is bounded by
+$O(L(1+\eta N)^2)$ by~\eqref{eq:read}, the residual by
+$O(1+\eta N)$ and the masks are exponentially small on good
+examples while the margin persists. Induction preserves the
+margin there. The stated per-input row fraction bound therefore
+gives inverse power accuracy on the retained set outside the
+exponentially rare bottom failures, for either input law.
+
+In every case the empirical Gram before these deletions
+converges to $K$. Deleting a vanishing fraction changes its
+entries by $o(1)$, and the exact row inclusion was checked in
+Section~\ref{sec:classes}. Reducing $a>0$ if necessary gives
+both conclusions of Lemma~\ref{lem:stable}.

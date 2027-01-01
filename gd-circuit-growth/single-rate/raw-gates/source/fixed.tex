@@ -1,0 +1,147 @@
+\section{Learning to any fixed tolerance}
+\label{sec:fixed}
+
+To prove Proposition~\ref{prop:fixed}, we show that
+every polynomial of fixed degree in the input bits
+and bounded second norm is approximable to vanishing
+RMS error with polynomial kernel norm. The degree of
+the norm bound can depend on the degree of the
+polynomial. The argument also works when many labels
+are zero. We use the fact that the nonzero cells include
+a whole orthant of the normalized block sums.
+
+\begin{lemma}\label{lem:inverse}
+For each fixed $j$ there is a fixed $J$ such that
+for any polynomial $g$ of degree at most $j$ with
+$\|g\|_2\le C$, we can choose a polynomial $u$ of
+degree at most $J$, with $\|u\|_2\le C' d^j$, for which
+\[
+            \left\|\E_X Y u(X)\T(t(x,X))-g(x)\right\|_{L^2(x)}
+                                      \le C'/d .
+\]
+\end{lemma}
+\begin{proof}
+First we claim that $\E Y^2 f^2\ge c_j>0$ for every
+unit-norm polynomial $f$ of degree at most $j$, for
+all large $d$. For signed labels this is immediate.
+Otherwise symmetrize $f^2$ within blocks and over
+unused signs. The resulting function of $z$ is a
+polynomial of degree at most $2j$, by the symmetric
+polynomial argument of Lemma~\ref{lem:orbit}.
+Its mean is one and second norm is bounded by
+hypercontractivity. Its coefficients are bounded by
+the convergence of the monomial Gram matrix to that
+of a standard Gaussian. If the claim failed we could
+pass to a subsequence with coefficientwise limit.
+The limit is a nonnegative polynomial because the
+lattice becomes dense on compact sets, and it has
+Gaussian mean one. Its integral against $G(\sgn z)^2$
+under the Gaussian law is positive since a nonzero
+polynomial cannot vanish on an open orthant. The
+corresponding integrals converge by the central
+limit theorem and uniform integrability from higher
+moments. This proves the claim.
+
+Choose a fixed polynomial $p(z)$ approximating $Y$
+in RMS to a sufficiently small constant. This is
+possible by Hermite density for the limiting Gaussian
+block sums, the central limit theorem and uniform
+integrability. Take $J=j+\deg p$. For the same $f$
+we have
+\[
+             \E (Yf)(p f)\ge c_j-\|Y-p\|_2\|f\|_4^2
+                                  \ge c_j/2
+\]
+by the choice of tolerance and hypercontractivity.
+Also $\|p f\|_2$ is uniformly bounded by H\"older.
+Thus the map $f\mapsto\Pi_{\le J}(Yf)$ from degree
+at most $j$ has smallest singular value bounded below.
+Its adjoint $u\mapsto\Pi_{\le j}(Yu)$ therefore has
+a bounded right inverse.
+
+Divide the level-$i$ coefficients of $g$ by $t_i$
+for $0\le i\le j$. The result has norm at most
+$C' d^j$ by~\eqref{eq:tj}. Use the adjoint right
+inverse to make this result equal to $\Pi_{\le j}(Yu)$.
+Applying $\T$ recovers $g$ exactly through degree $j$.
+On the remaining levels the operator norm is
+$O_j(d^{-j-1})$ as in Lemma~\ref{lem:moments},
+giving the stated error.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:fixed}]
+Fix $g,u$ as in Lemma~\ref{lem:inverse}. We use the
+polynomial mask correction of Section~4 of~\cite{kernel}
+for the process $Z$. For any fixed $B>0$ it gives
+a random polynomial $R_Z$ of bounded degree, independent
+of $D$, with $\E\|R_Z\|_2^2\le C_B$, such that for
+each deterministic input function $f$,
+\begin{equation}\label{eq:unmask}
+  \E\left|\E_X f(X)
+             \left(\phi'(Z(X))R_Z(X)-1\right)\right|^2
+                                      \le d^{-B}\|f\|_2^2 .
+\end{equation}
+Briefly, split the covariance series of $Z$ into its
+constant term, powers through a large fixed $K$ and
+higher powers, and use independent Gaussian summands.
+The middle summand is a random polynomial of degree
+at most $K$. Conditional on the constant summand,
+average the positive mask over the highest summand.
+Choose a degree-$K$ polynomial in the middle summand
+whose product with this averaged mask agrees with
+one in its first $K+1$ Gaussian Hermite coefficients,
+by inversion of the positive weighted moment matrix.
+The resulting error covariance is bounded by
+$C_K|t|^{K+1}$ by Hermite orthogonality and the
+correlation bound on the highest summand. This gives
+\eqref{eq:unmask} on choosing $K$ sufficiently large.
+
+Use $B=2j+4$. Write $\K$ for the kernel operator
+of $\kappa$ with uniform probability weights and
+$\A$ for the event
+$\|a\|_{\DD}\le d,\ \|R_Z\|_2\le d$, which has
+probability tending to one. Test $\sigma(x)$ against
+the random variable
+\[
+       \sqrt{\pi/2}\,d^{-\ell/2}t_0
+         \ind_\A\|a\|_{\DD}
+                 \ip{D}{\K^{-1}(uR_Z)}_{L^2(X)} .
+\]
+The inverse here is applied only on bounded Fourier
+levels, where its operator norm is polynomial by
+the eigenvalue bound of Lemma~\ref{lem:moments}.
+Also $\|u\|_\infty$ is polynomial by summing its
+bounded-degree expansion. Thus the conditional
+second norm of the test over $D$ is uniformly polynomial.
+Its feature average has polynomial $\Hh_\Gamma$ norm.
+
+By Gaussian regression, conditional on $Z,R_Z$,
+the test paired with $\sigma(x)$ gives
+\[
+       \ind_\A
+       \frac{d t_0\|a\|_{\DD}}{\|P(x)\|_{\DD}}
+          \E_X Y u(X)\T(t(x,X))\phi'(Z(X))R_Z(X).
+\]
+The ratio is $1+O(d^{-1/4})$ outside a negligible
+event over $Z,x$. Indeed $\|P(x)-dt_0 a\|_{\DD}$
+is $O_q(\sqrt d)$ by~\eqref{eq:exp},~\eqref{eq:moms}
+and Lemma~\ref{lem:exp}, and the inverse norm
+of $a$ is controlled by Lemma~\ref{lem:cov}.
+On the exceptional event use the uniform polynomial
+bound on the conditional test norm. Off that event
+the ratio is bounded, and~\eqref{eq:unmask} permits
+replacing $\phi'R_Z$ by one at vanishing joint RMS
+cost. The resulting deterministic input expectation
+is uniformly polynomial in magnitude, has bounded
+second norm and approximates $g$ by Lemma~\ref{lem:inverse}.
+Consequently averaging over $Z,R_Z$ yields $g$
+to vanishing RMS error, since $\Pp(\A)\to1$.
+
+Finally approximate $Y$ to a sufficiently small
+fixed fraction of $\sqrt\eta$ by a polynomial of
+the sums, as above. Use it for $g$ and choose
+$\tau$ larger than the polynomial exponent of the
+squared kernel norm just obtained. The contraction
+argument of Section~\ref{sec:criterion} at this
+fixed tolerance gives the required conclusion.
+\end{proof}

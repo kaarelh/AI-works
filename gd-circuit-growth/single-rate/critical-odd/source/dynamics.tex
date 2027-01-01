@@ -1,0 +1,122 @@
+\section{The time needed to learn a degree}\label{sec:path}
+
+A bound on the sum of gradient norms will do two jobs. It
+will locate the degrees learned by a given time and control
+how much finite-network errors can be amplified.
+
+\begin{lemma}[Cumulative change]\label{lem:path}
+For the trajectory of Lemma~\ref{lem:balance},
+\[
+                         \sum_{t<T} q\|v_t\|\le C_{A,k}\log d .
+\]
+\end{lemma}
+\begin{proof}
+Times with $\|v_t\|<d^{-A-2}$ contribute $o(1)$. Split
+the remaining times into dyadic bins $R\le 1+\|p_t\|<2R$
+and $V\le\|v_t\|<2V$. There are $O_k(\log d)$ choices of
+$R$ and $O_A(\log d)$ choices of $V$.
+At fixed $R,V$ put all eigenvalues of $\Sigma$ at least
+$V/R$ in the fast part, the others in the slow part. Let
+$\lambda_f$ be the smallest fast eigenvalue and $\lambda_s$
+the largest slow eigenvalue, using $\infty,0$ for empty parts.
+Within the bin the range of the loss is at most
+\begin{equation}\label{eq:range}
+       C\big(V^2/\lambda_f + R\|w_{\rm slow}\|
+                                     +R^2\lambda_s\big).
+\end{equation}
+Indeed the fast residual has squared norm at most $4V^2/\lambda_f$.
+On the slow part expand the loss as a constant minus
+$p_{\rm slow}^\top w_{\rm slow}$ plus
+$p_{\rm slow}^\top\Sigma p_{\rm slow}/2$.
+
+By monotonicity the decreases over all visits to the bin
+except the last sum to at most~\eqref{eq:range}, even if visits
+are separated in time. Each decrease is at least $c q R V^2$
+by~\eqref{eq:drop}. Divide by $R V$ to bound the corresponding
+sum of $q\|v_t\|$. For each fixed $R$ only boundedly many
+splits into fast and slow are possible. The threshold $V/R$
+is at least an inverse power of $d$, and only boundedly
+many degrees can exceed it, by Lemma~\ref{lem:spec}.
+For each split, the sum of $V/(R\lambda_f)$ over its bins
+is bounded by a geometric series since $V\le R\lambda_f$.
+The sums of $R\lambda_s/V$ and $\|w_{\rm slow}\|/V$ are
+bounded in reverse order, since $R\lambda_s<V$ and a visited
+bin requires $\|w_{\rm slow}\|\le 2V+2R\lambda_s$.
+Thus each $R$ contributes $O_{A,k}(1)$. Finally the last
+visits left out above cost $O_{A,k}((\log d)^2/\sqrt d)$
+in total because $\|v_t\|\le C/\sqrt d$.
+\end{proof}
+
+\paragraph{The window between degrees.}
+If $\tau\gg d^{k/2}\log d$, where $\gg$ denotes a ratio
+tending to infinity, then
+\[
+  \min_{t<T}\|P_{\le k} r_t\|_2
+       \le C_k d^{k/2} \min_{t<T}\|v_t\|
+       \le C_{A,k} d^{k/2}\log d/\tau=o(1).
+\]
+At all times the high residual differs from $P_{>k}f$
+in RMS by $O_k(d^{-1})$. By monotonicity of total loss,
+the low residual is therefore $o(1)$ at $T$ as well.
+This proves~\eqref{eq:window} for the deterministic predictor.
+
+For the early bound, set $\nu=\max(0,(k-2)/4)$.
+The same argument bounding the columns in the proof of
+Lemma~\ref{lem:balance}, now starting at degree $k$, gives
+\[
+  \sqrt{a_{*,t}}\le C_k\big(d^\nu+\|\cW_{t,\ge k}\|_{\op}\big)
+            \le C_k d^\nu+C_k d^{-k/2}
+                      \sum_{s<t}q\sqrt{a_{*,s}} .
+\]
+Indeed $\|p_{<k}\|\le C_k d^{2\nu}$ and
+$\|p_{\ge k}\|\le\|\cW_{\ge k}\|_{\op}\sqrt{a_*}/2$.
+The discrete Gronwall bound gives
+$\sqrt{a_{*,t}}\le C_k d^\nu\exp(C_k \tau d^{-k/2})$.
+When $\tau\le c'_k d^{k/2}\log d$ with $c'_k$ small enough
+this is $o(d^{k/4})$, so $\|P_{\ge k}\F_t\|_2=o(1)$
+uniformly.
+
+\paragraph{A fixed amount of signal at level $k$.}
+Suppose $\|P_k f\|_2=\delta_0\ge\delta>0$.
+Let $b$ be the unit vector in $E$ of its normalized Fourier
+coefficients and let $\lambda=\lambda_k$.
+Use $s=e^\top\ca$ and $y=e^\top\cW b$.
+First $s\asymp\sqrt{a_*}$, with positive sign. Indeed
+for any unit $z\perp\ca$, balance implies
+$1-2(z^\top e)^2\ge-1/4$. This bounds the projection of
+$e$ onto $\ca^\perp$ and yields $s^2\ge 3 a_*/8$.
+Also $|s^+-s|\le Cq\sqrt{a_*}/\sqrt d$, so the initial
+sign persists. On $\ca^\perp$ the norm of $\cW^\top$
+is at most two by the same balance estimate. Decomposing
+$e=(s/a_*)\ca+e_\perp$ gives
+\[
+        y=\frac{2s}{a_*}\,p^\top b+O(1),\qquad
+        \sqrt\lambda\,|p^\top b|
+              \le C_k\lambda^{1/4}(1+|y|),
+\]
+where we used the global upper bound $a_*\le C_k\lambda^{-1/2}$.
+The actual recursion is
+\[
+                  y^+=y+q s\sqrt\lambda
+                                      (\delta_0-\sqrt\lambda\,p^\top b).
+\]
+Until $y$ reaches $c_{k,\delta}\lambda^{-1/4}$ for a small
+positive constant it grows from zero by at least
+$c q\sqrt\lambda\sqrt{1+y^2}$ at each step. Here
+$|y|\le C\sqrt{a_*}$ and $a_*\ge1/2$.
+It thus reaches the threshold within
+$C_{k,\delta}\log d/(q\sqrt\lambda)$ steps, provided the
+deadline permits. Each step has magnitude at most
+$C_k q\lambda^{1/4}$ by the residual bound. The drift is
+positive below threshold down to zero, so after reaching
+it $y$ stays above half the threshold. This proves
+$a_*\ge c_{k,\delta}\lambda^{-1/2}$ from that point on.
+By~\eqref{eq:drop} each further step decreases $\|r\|_2^2$
+by at least
+\[
+         c_{k,\delta} q\sqrt\lambda
+                  \left(\|r\|_2^2-\|P_{>k} f\|_2^2-C_k/d\right).
+\]
+Another $C_{k,\delta}\log d/(q\sqrt\lambda)$ steps give
+vanishing low-degree error. This proves the last assertion
+of Theorem~\ref{thm:main} for the reference.

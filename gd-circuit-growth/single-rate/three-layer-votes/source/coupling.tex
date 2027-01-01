@@ -1,0 +1,152 @@
+\section{A sharper growth bound for differences}\label{sec:coupling}
+
+For the positive results suppose henceforth that either
+$\|c\|_\infty\to0$ and $q\to q_*$, or the target differs
+from a fixed-size signed majority on probability $o(1)$.
+Write $q_\infty=\lim q\ge q_*$.
+In the first case let $Z$ be a standard normal,
+in the second let $Z$ be the normalized sum of $\ell$ fair
+bits. Then $\zeta$ converges in law to $Z$,
+$\E|\zeta|\to\E|Z|=q_\infty$ and
+$f=\sign(\zeta)$ except on probability $o(1)$, by
+Corollary~\ref{cor:fast} and its proof, or by convergence
+of $e$ to the signed majority direction. In particular
+$\E_n|\zeta|=q_\infty+o(1)$ with high probability.
+
+We need to follow the matrix product until its norm is of
+order $R$. A Lipschitz estimate using only $|D_j|\le1$
+would grow too quickly for the initial comparison to
+hold that long. The following estimate keeps some mask
+averages even in a comparison to arbitrary nearby arrays.
+
+Consider any reference with
+\begin{equation}\label{eq:shape}
+    a_*=P u_*,\qquad V_*=V_0+P w b^\top+O_{\fro}(1),
+       \qquad W_*=W_0+r b v^\top+O_{\fro}(1),
+\end{equation}
+where $P\ge1$, $|r|\le P$, $\|u_*\|,\|w\|,\|b\|\le1$
+and the three scaled fourth moments are bounded by a fixed
+constant. Here $v$ is the first-feature direction from
+Section~\ref{sec:tools}. Denote differences by
+$g=a-a_*$, $H=V-V_*$ and $N=W-W_*$, their norms by
+$D_a,D_V,D_W$, and their combined norm by $D$.
+We take $D\le P/10$.
+Write $J^*f-J_*^*f$ as a sum of two parts.
+The part due to changing the masks on the reference
+parameters is
+\begin{equation}\label{eq:maskpart}
+ \mathcal M=\E_n f\left(
+  0,\  (\Delta D_3)a_* U_{2*}^\top,\
+  [D_2V_*^\top(\Delta D_3)a_*+
+              (\Delta D_2)V_*^\top D_{3*}a_*]U^\top\right).
+\end{equation}
+All other terms form $\mathcal B=J^*f-J_*^*f-\mathcal M$.
+
+\begin{lemma}\label{lem:coupling}
+On the initial events above, the three norms of the blocks
+of $\mathcal B$ are bounded componentwise by
+\begin{equation}\label{eq:coupling}
+  \lambda P
+  \begin{pmatrix}
+   0&\mu_2 q_\infty&\Lambda\\
+   \mu_2 q_\infty&0&\mu_3\\
+   \Lambda&\mu_3&0
+  \end{pmatrix}
+  \begin{pmatrix}D_a\\D_V\\D_W\end{pmatrix}
+   +\lambda(C+CD+\varepsilon P)D\,\mathbf 1 .
+\end{equation}
+Uniformly for $P\le\delta R$, $\varepsilon$ can be taken
+arbitrarily small by taking $\delta$ small and then $d$
+large. Uniformity includes all current parameters in the
+stated range.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:feature}--\eqref{eq:current}, at either endpoint
+the normalized preactivation changes from initialization
+are bounded in sample RMS by $C\lambda P$ and $C\lambda P^2$.
+Thus on any of the diffuse vectors from~\eqref{eq:shape},
+$D_2,D_3$ can be replaced by their initial masks at a cost
+$\varepsilon$ in vector RMS. Indeed truncate the vector
+at scaled coordinate size $K$ as in~\eqref{eq:masks},
+charging $C/K$ for the tail by boundedness of the masks,
+then $C K\lambda P^2$ on the retained part by Lipschitz
+continuity. This applies also to diagonal averages of
+derivatives on the coordinate segments of preactivations
+between endpoints or between initialization and reference.
+Write $\bar D_j$ for the averages between endpoints.
+Combining with~\eqref{eq:masks} gives
+\begin{align}
+  \|M^\top(\bar D_3-\mu_3 I)w\|_n
+      &\le\varepsilon\|M\|_{\fro},\nonumber\\
+  \|b^\top(\bar D_2-\mu_2 I)N U\|_{1,n}
+      &\le\varepsilon\lambda\|N\|_{\fro}.               \label{eq:replace}
+\end{align}
+In the first sum squares over test columns, and in the
+second use Cauchy--Schwarz for the preactivation replacement.
+The same estimates hold at endpoints and with other diffuse
+vectors of the same type.
+
+For any test matrix $M$, the reference satisfies
+\begin{equation}\label{eq:secondproj}
+ \E_n\|M U_{2*}\|\le
+    \lambda(\mu_2 q_\infty P+C+\varepsilon P)\|M\|_{\fro}.
+\end{equation}
+Indeed $U_2^0$ and the bounded part of $W_*-W_0$ cost
+$C\lambda\|M\|_{\fro}$. The remaining term is
+$r u(x) M D b$ with $D$ the segment average from
+initialization. Replace $D b$ by $\mu_2 b$ after projection
+as in the first bound of~\eqref{eq:replace}, and use
+$\E_n |u|\le\lambda(q_\infty+o(1))$.
+Also $\Delta U_2=\bar D_2 N U$ has RMS at most
+$(1+o(1))\lambda D_W$.
+
+For the readout use the exact identity
+\[
+ \Delta U_3=\bar D_3
+         (H U_{2*}+V_*\bar D_2 N U+H\Delta U_2).
+\]
+The first term uses~\eqref{eq:secondproj}. In the second
+retain $P w b^\top$ from $V_*$. Test on a unit vector,
+replace $\bar D_3$ by $\mu_3 I$ using the first estimate
+of~\eqref{eq:replace} and Cauchy--Schwarz, then apply
+the second estimate to the remaining factor. This gives
+$\lambda P(\Lambda+\varepsilon)D_W$ up to $C\lambda D_W$
+from the omitted bounded matrices.
+
+For the $V$ block the terms linear in differences, with
+current masks, are
+\[
+    (D_3 g)U_{2*}^\top+(D_3 a_*)(\Delta U_2)^\top.
+\]
+Test on a unit matrix $M$. In the first term use
+\eqref{eq:secondproj} and in the second replace $M^\top
+D_3 u_*$ by $\mu_3 M^\top u_*$ at cost $\varepsilon$
+in RMS. This proves the middle row of~\eqref{eq:coupling}.
+For the $W$ block test on $N'$ of unit Frobenius norm.
+The terms to estimate are
+\[
+     (D_3 g)^\top V_* D_2 N' U
+                   +(D_3 a_*)^\top H D_2 N' U .
+\]
+The first uses the same two replacements as the readout
+term with $V_*$. In the second use the replacement on
+$H^\top D_3 u_*$ only. In all three blocks the remaining
+products of differences cost $C\lambda D^2$.
+These bounds use $|f|=1$ throughout.
+\end{proof}
+
+We record the numerical margin. Divide the matrix
+in~\eqref{eq:coupling} by $\Lambda q_\infty$.
+Its operator norm is below $2.87$. Indeed the off-diagonal
+entries are $1/\mu_3,1/q_\infty,1/(\mu_2 q_\infty)$.
+The row ratios after applying the matrix to $(7,8,8)^\top$
+are all below $2.87$ since
+\[
+          q_\infty>0.795,\qquad \mu_2>0.735,\qquad \mu_3>0.8 .
+\]
+The last two inequalities follow by iterating
+$\mu_j\ge(1+2v_{j-1})^{-1/2}$ from
+$\sech^2 x\ge e^{-x^2}$. The row ratios bound the
+spectral radius by a weighted maximum norm, which suffices
+by symmetry. We will use a leading growth exponent
+$\nu=2.95<3$, leaving room for small errors.

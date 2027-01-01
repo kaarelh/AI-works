@@ -1,0 +1,285 @@
+\section{The sign representation and its training dynamics}
+\label{sec:trajectory}
+
+Write $t(x,y)=x^\top y/d$. For centered Gaussian pairs with
+variances $1+u,1+v$ and covariance $1+w$, write $K(u,v,w)$
+for the expectation of the product of $\phi$ at the two
+arguments and $K_1$ for the corresponding expectation of
+the derivative product. Use
+\begin{align*}
+ q_0(t)&=t,\qquad
+ (q_l,d_l)(t)=(K,K_1)(q_{l-1}(1),q_{l-1}(1),q_{l-1}(t)),\\
+ A_2&=q_1,\qquad A_l=q_{l-1}+d_{l-1}A_{l-1}\quad (3\le l\le L),
+               \qquad A=A_L,\qquad \kappa=d_H .
+\end{align*}
+All these scalar functions for positive layer indices are smooth
+to every fixed order on $[-1,1]$ and have summable power series
+with positive coefficients at all orders. Indeed expand in Gaussian
+Hermite polynomials and use the fixed positive bias variance,
+as in \cite[Section 1.3]{bottle}. Gaussian differentiation
+gives the smoothness up to singular covariances. For $A,\kappa,q_H$
+the operator on uniform inputs with kernel $R(t(x,y))$ has
+characters as eigenvectors, with common eigenvalue $R_j$ on
+level $j$ satisfying
+\begin{equation}\label{eq:eig}
+ R_j\asymp_j d^{-j},\qquad
+                \sup_{l\ge j} R_l\le C_j d^{-j}
+\end{equation}
+for fixed $j$. Expand to degree $2j$ at zero. The remainder
+has RMS $O_j(d^{-j-1/2})$, and the eigenvalue of a fixed
+power is the probability that the odd-occurrence set of
+independent uniform indices is the specified set. Positivity
+and the $j$th power give the lower bound. Subscripts on
+$R_j$ in this usage denote Fourier eigenvalues, as distinct
+from depth indices on the functions $q_l,A_l$. We write
+$\alpha_j$ for the Fourier eigenvalues of $A$.
+
+Use $h^0(x)=h_L^0(x)$ for the initial penultimate state and
+$Z_i(x)=z_{L,i}^0(x)$, $m_i(x)=\phi'(Z_i(x))$. Superscripts
+give time. Write $V=U_H^0$, $c=b_H^0$, and $g=\sqrt M\,a^0$.
+For a supplied state $u\in[-1,1]^p$ define
+\begin{align}
+ G(u)&=M^{-1/2}g^\top\phi(Vu+c)+b^0,\qquad
+   D_i(X)=\sqrt p\,\partial_i G(h^0(X)),\notag\\
+ Q(u,v)&=K(|u|^2/p,|v|^2/p,u^\top v/p),\qquad
+ W(X)=Y-G(h^0(X)),\notag\\
+ P_i(x)&=\E_X W(X)m_i(X)D_i(X)A(t(x,X)),\qquad
+ s_i(x)=\sgn P_i(x),\qquad
+ \Gamma(x,y)=Q(s(x),s(y)).                            \label{eq:signs}
+\end{align}
+Here $|u|$ is Euclidean norm, $b^0=0$ if absent, and ties
+have positive sign. In particular $\Gamma=q_1(s^\top s'/p)$.
+Define
+\begin{equation}\label{eq:initial}
+        u_1(x)=G(s(x))+\beta\E_X W(X) Q(s(x),h^0(X)).
+\end{equation}
+
+\begin{proposition}\label{prop:curve}
+For any fixed $B,B',\tau$ as in \eqref{eq:resource}, uniformly
+through $1\le t\le T$,
+\[
+             Y-F_t=(I-\beta\Gamma)^{t-1}(Y-u_1)+e_t .
+\]
+For every fixed $J$, increasing $P$ sufficiently gives
+$\sup_t\|e_t\|_{L^2(\mu)}\le d^{-J}$ with probability tending to one.
+\end{proposition}
+
+\subsection{Initialization estimates}
+
+An event has negligible probability if it is smaller than
+every fixed inverse power of $d$. We allow arbitrary changes
+on negligible events in moment estimates below, always specifying
+events independently of the Gaussian coordinates used for
+integration by parts. Denote the standard Gaussian readout
+coordinates by $\xi$, consisting of $g$ and the optional $b^0$.
+All other initial variables are called the hidden arrays.
+We record the estimates needed conditional on those arrays.
+For linear functions of $\xi$, angle brackets below denote
+conditional covariance, equivalently the inner product of their
+coefficient vectors. Let $B(x)=G(h^0(x))$. Write $\iota=1$
+for a present output bias and zero otherwise. Except on a
+negligible event in the hidden arrays, uniformly over inputs,
+\begin{align}
+ \ip{B(x)}{B(y)} &= q_H(t(x,y))+\iota+O(p^{-1/4}),\notag\\
+ \ip{D_i(x)}{D_j(y)}&=\1_{i=j}\kappa(t(x,y))+O(p^{-1/4}),\notag\\
+ \ip{D_i(x)}{B(y)}&=O(p^{-1/2}).                         \label{eq:covs}
+\end{align}
+Conditional on the layers preceding $L$, the $Z_i$ are
+independent centered Gaussian fields with common covariance
+$1+q_{L-1}(t)+O(N^{-1/4})$. Also
+\[
+       p^{-1}h^0(x)^\top h^0(y)=q_L(t(x,y))+O(p^{-1/4}).
+\]
+These last two claims follow successively by conditioning on
+the preceding layer, bounded averages, smooth Gaussian covariances
+and a union bound over $4^d$ pairs. For \eqref{eq:covs} take
+averages over the $M$ upper rows, containing a product of
+two bounded activations or masks and up to two factors
+$\sqrt p V_{ji}$. The empirical errors are $O(M^{-1/4})$
+by the exponential tail bound for averages of variables
+dominated by a constant times one plus Gaussian squares,
+again uniformly. Gaussian integration by parts once or twice
+in the displayed entries of $V$ gives the last two estimates,
+since differentiating one activation or mask with respect to
+$\sqrt p V_{ji}$ costs $O(p^{-1/2})$. In particular the
+off-diagonal estimate for two different $D$'s can be sharpened
+to $O(1/p)$.
+
+We also use the following uniform facts on supplied states.
+The empirical inner product of the last activations divided
+by $M$ is $Q(u,v)+O(M^{-1/4})$. Every fixed-order derivative
+of $G$ in the normalized coordinates $u/\sqrt p$, including
+order zero, is bounded by $C_j\sqrt p$ in multilinear operator
+norm except on negligible events. For the first claim use
+a grid of mesh $M^{-3}$ and Hoeffding, extending by
+$\|V\|_{\op}\le C\sqrt{M/p}$. For the second, the empirical
+moments of projections of $(\sqrt p V_{j,:},c_j)$ onto unit
+vectors up to any needed fixed even order $2r$ are bounded
+by constants. For example estimate the entries of the
+$2r$th moment tensor to accuracy $p^{-2r}$ by high fixed
+moments and a union bound, taking $P$ large. Conditional on
+the hidden arrays each derivative in unit directions is a
+Gaussian process on a fixed number of unit balls. Its
+standard deviation is bounded, and the standard deviation
+of increments is at most a constant times the Euclidean
+parameter distance by these moment bounds with $r$ larger
+than the derivative order. Use nets of mesh $2^{-l}$ and size
+$\exp(C_j p(l+1))$. With failure probability $O(e^{-c p})$,
+all increments between neighboring points at successive
+scales are at most $C_j 2^{-l}\sqrt{p(l+1)}$ by Gaussian tails,
+with the same scale at level zero for the values. Sum and use
+continuity. Kernel derivatives of $Q$ in normalized coordinates
+are bounded constants by differentiation under the Gaussian
+integral.
+
+\subsection{The first large step}
+
+For $\omega$ the parameters through layer $L$, let
+$J_\omega(x)=N^{-1/2}\nabla_\omega z_L(x)$, a matrix with
+$p$ rows. In the ball of radius $N^{-1/2+5/32}$ around
+initialization,
+\begin{equation}\label{eq:JJ}
+ \|J_\omega(x)J_{\omega'}(y)^\top-A(t(x,y))I_p\|_{\op}
+                                      \le C N^{-1/4}
+\end{equation}
+uniformly except on a negligible event. This is the lower
+Jacobian estimate in the section on the narrow layer in
+\cite{bottle}, with its large width equal to $N$, its
+$\epsilon=1/32$, and $p\le N^{1/256}$ by increasing $P$.
+It involves only the layers through $L$. To recall its basis,
+at initialization the product at layer $l$ is the preceding
+product between two diagonal masks, conjugated by $U_l$,
+plus the preceding normalized activation inner product and
+$1/N$ times the identity. Gaussian quadratic forms give
+entrywise concentration at scale $N^{-1/3}$ around the
+diagonal recursion defining $A$. The input layer contributes
+$O(d/N)$. In the stated ball, changes of reverse vectors
+from one bottleneck coordinate are bounded by the radius
+times $O(N^{1/256})$ using the initial maximum-coordinate
+bound on those vectors. Converting the resulting row errors to
+operator norm gives \eqref{eq:JJ}.
+
+Let $P_{\nu,i}$ denote \eqref{eq:signs} with the empirical
+average. The first lower update has Euclidean norm at most
+$\poly(d,p)\sqrt N/M$ by \eqref{eq:JJ}, \eqref{eq:covs}
+and Gaussian tails over the cube. This lies inside the stated
+ball with room to spare. Integrating the Jacobian on the
+segment gives
+\begin{equation}\label{eq:jump}
+ z_{L,i}^1(x)=Z_i(x)+\frac{\beta N}{M\sqrt p}P_{\nu,i}(x)
+                   +O(\poly(d,p)N^{3/4}/M).
+\end{equation}
+The error tends to zero at any prescribed inverse polynomial
+rate on increasing $P$.
+
+Here is a small-interval bound valid for either sample or
+population scores. Outside a negligible hidden event, for each $i,x$ and $u>0$,
+\begin{equation}\label{eq:smallball}
+ \Pp_\xi(|P_i(x)|\le u)\le C\sqrt{d u},
+ \qquad \Pp_\xi(|P_{\nu,i}(x)|\le u)\le C\sqrt{d u}.
+\end{equation}
+The second assertion also conditions on a typical sample.
+Indeed with high probability on all $p\le d^{B'}$ rows
+the uniform average of $m_i$ is at least $d^{-1/2}$, by
+Gaussian tails on $Z_i$ at $(\log d)/8$ and
+Markov on the excluded input fractions, which are at most $d^{-2}$. The factor $A$
+is nonnegative and bounded below for $|t|\le1/2$, whose
+complement has exponentially small input mass. Thus the mean
+of $m_i A$ is at least $c d^{-1/2}$ uniformly in $x$, also
+empirically by Hoeffding. Take the two bounded coefficient
+vectors corresponding to $\E_X B(X)$ and $\E_X D_i(X)$.
+The mixed second derivative of the score in those directions
+has magnitude at least $c d^{-1/2}$ by \eqref{eq:covs} and
+positivity of the constant Fourier eigenvalues. This works
+with either average, since the two directional derivatives
+of the matching fields are uniformly positive and the cross
+terms small. By polarization some unit direction has pure
+second derivative of magnitude at least $c/d$. Condition
+on its orthogonal complement. A quadratic of one normal
+variable with this curvature spends probability at most
+$C\sqrt{du}$ in the indicated interval, proving the claim.
+
+\subsection{All further updates}
+
+\begin{proof}[Proof of Proposition~\ref{prop:curve}]
+Apply \eqref{eq:smallball} at $u=(dnp)^{-6}$ to all rows
+and all training points. The same estimate and Markov control
+the mass of exceptional test points to arbitrary polynomial
+accuracy, increasing $P$. Thus \eqref{eq:jump} has the indicated
+empirical score sign and magnitude at least $M^{1/20}$
+on all remaining pairs, using $\max_{i,x}|Z_i(x)|=O(\sqrt d)$.
+Here and below one can require error at most $d^{-J'}$ for
+any fixed $J'$ by choosing the size exponent $P$ sufficiently
+large, with probability tending to one. The empirical signs
+can also be replaced by $s$ with error to this accuracy
+in RMS over $\mu$ and $\nu$. Indeed the two scores differ
+by at most $n^{-1/3}$ uniformly by Hoeffding and the polynomial
+supremum bounds on the initial fields. The expected fraction
+near the population threshold is controlled by
+\eqref{eq:smallball} for both laws, since the population
+scores are independent of the training sample.
+
+We give the stability argument, keeping polynomial factors
+in $d,p,T$ independent of $P$. In the upper layer let
+$\psi(u)=(\phi(Vu+c),1)/\sqrt M$ with the final entry absent
+if appropriate. For any supplied sequence of states the
+output satisfies, uniformly in supplied $u$,
+\begin{align}
+ F_{\theta^t}(u)&=G(u)+\ip{w_t}{\psi(u)}
+                           +O(\poly(d,p,T)/\sqrt M),\notag\\
+ w_t&=\beta\sum_{j<t}\Emp (Y-F_j(X))\psi(h^j(X)),
+                    \qquad h^j=h_L^j .                 \label{eq:read}
+\end{align}
+Here $\theta$ denotes all arrays above $L$. Indeed, while
+residuals are bounded by a fixed polynomial, the changes in
+the readout and bias in Euclidean norm are at most
+$\poly(d,p,T)/\sqrt M$, and in $V,c$ at most
+$\poly(d,p,T)/M$ by the gradient formulas and $|a^0|\le2$.
+The change in last activations on supplied states in Euclidean
+norm is therefore at most $\poly(d,p,T)/M$. This proves
+\eqref{eq:read} by summing the readout updates. Its homogeneous
+part for $w_t$ is $I-\beta\Emp\psi\otimes\psi$, a contraction.
+The bound on $G$ gives $|w_t|\le C(t+1)\sqrt p$ and
+$\sup_x|F_t(x)|\le C(t+1)\sqrt p$. These bounds close the
+polynomial assumption by induction, applying the estimates
+up to a first putative violation of a larger polynomial bound.
+They hold with arbitrarily adaptive states.
+
+As long as the training margins after the first step remain at
+least $M^{1/20}/2$, the bottleneck derivative masks are bounded
+by $4\exp(-M^{1/20})$. The upper input gradients are bounded
+by a polynomial in $M$ by the preceding norm controls.
+Using \eqref{eq:JJ} for the lower gradients and again for the
+changes of preactivation gives exponentially small subsequent
+changes throughout the cube. This preserves the ball and
+the margins inductively. Thus for every positive time we may
+replace $h^t(x)$ by $s(x)$ to arbitrary polynomial accuracy
+in RMS for either law, using bounded activations on the
+exceptional inputs.
+
+In \eqref{eq:read} replace the inner products by $Q$, using
+the uniform estimate including the negligible contribution
+of the last coordinate. Use the state replacements, the
+normalized Lipschitz bounds and the polynomial residual
+bounds. We obtain the equation
+\[
+ F_t=u_1+\beta\sum_{1\le j<t}\Emp (Y-F_j(X))\Gamma(\cdot,X)
+                      +\text{error}
+\]
+in both RMS norms, to arbitrary polynomial accuracy. For the
+initial term we also used Hoeffding over all $2^d$ arguments
+conditional on initialization. All functions defining $u_1$
+are independent of the sample. The deterministic recursion
+conditional on initialization with population means and no
+errors has the stated solution, by subtraction at consecutive
+times. Its residual norm is nonincreasing since the kernel
+is positive semidefinite of diagonal at most one. Its
+predictions are polynomially bounded in supremum norm by
+the displayed sum. Therefore its population averages can
+also be replaced by empirical ones uniformly by Hoeffding.
+Subtract the recursions and take successive differences.
+The empirical homogeneous part is a contraction in $L^2(\nu)$,
+so the error is multiplied by at most $2T+1$ in that norm.
+Insert the result into the sum to get the claimed conclusion
+in $L^2(\mu)$.
+\end{proof}

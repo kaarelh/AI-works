@@ -1,0 +1,193 @@
+\section{The labels that require adaptation}\label{sec:angular}
+
+Fix $\tau>0$ and choose a number $a$ with
+\[
+         0<a\le1/40,\qquad 5a<\tau .
+\]
+Here $a$ is an exponent unrelated to the readout of the
+network. Use two disjoint blocks of $n_0=\lfloor d/6\rfloor$
+bits each, decreasing $n_0$ by one if needed to make it odd.
+Write $z_1,z_2$ for their sums divided by $\sqrt{n_0}$,
+$z=(z_1,z_2)$ and $\theta=\arg(z_1+\mathrm i z_2)$.
+Let $K$ be the largest odd integer at most $d^a$. The rule
+we want the network to approximate, up to a global sign, is
+\begin{equation}\label{eq:osc}
+                  H(z)=\sgn\sin(K\theta).
+\end{equation}
+This alternates over $2K$ sectors. Off the boundary lines it is
+a sum of $K$ signs of linear forms in $z$. Yet after concealing the blocks and their
+orientations we will make its sign very hard to discover from
+a preassigned list of queries. To make this precise we modify
+the labels on a vanishing fraction of inputs.
+
+\subsection{Smoothing and rounding}
+
+Set $\delta=d^{-a}$ and for $z\in\R^2$ define
+\begin{equation}\label{eq:angular}
+ u(z)=\frac{(z_1+\mathrm i z_2)^K-(z_1-\mathrm i z_2)^K}
+             {2\mathrm i\,(z_1^2+z_2^2+\delta^2)^{K/2}},
+             \qquad M(z)=\frac{u(z)}{\sqrt{u(z)^2+\delta^2}} .
+\end{equation}
+This smooth function is odd and has magnitude at most one.
+At every positive radius it changes sign under a rotation
+by $\pi/K$. Thus its angular Fourier coefficients below
+frequency $K$ vanish, as follows by translating the angular
+integral by $\pi/K$. In particular its integral against any
+polynomial of degree less than $K$ under an isotropic centered
+Gaussian on the plane is zero.
+
+Let $s=\lfloor d^{a/2}\rfloor$. Use $s+1$ auxiliary disjoint
+groups of $s+1$ new bits each. The product within each group
+gives an independent fair sign. From those $s+1$ signs choose
+a uniform midpoint $W_*$ of the $2^{s+1}$ equal subintervals
+of $[-1,1]$, using the signs as binary digits in their
+usual order. Define the hard label
+\[
+                       F_*=\sgn(M(z)+W_*) ,
+\]
+using the sign of $W_*$ at a tie in this definition only.
+Its conditional mean given $z$ differs from $M(z)$ by at
+most $2^{-s}$. Simultaneously reversing $z$ and the auxiliary
+signs reverses $F_*$, so it is balanced.
+
+\begin{lemma}\label{lem:close}
+               $\Prb\{F_*\ne H(z)\}\longrightarrow0$.
+\end{lemma}
+\begin{proof}
+On every fixed annulus bounded away from zero and infinity,
+the factor $(\|z\|^2/(\|z\|^2+\delta^2))^{K/2}$ tends uniformly
+to one since $K\delta^2\to0$. It multiplies $\sin(K\theta)$
+in~\eqref{eq:angular}. For fixed $R>0$ the probability that
+$\|z\|\le R$ and $|\sin(K\theta)|\le\sqrt\delta$ is at most
+$C R\sqrt\delta+C K/\sqrt{n_0}$. Indeed this event is covered
+by strips of width $C R\sqrt\delta/K$ about $K$ lines through
+zero. Every unit projection $v^\top z$ is a sum of independent
+signs with variance one and coefficients at most $1/\sqrt{n_0}$,
+so Berry--Esseen bounds the probability of each strip by
+a constant times its width plus $C/\sqrt{n_0}$. Outside these
+strips on the annulus, $M(z)$ approaches $H(z)$ uniformly.
+The two-dimensional central limit theorem makes the probability
+off the annulus arbitrarily small on choosing its radii.
+Use the conditional mean bound for $F_*$ to conclude.
+\end{proof}
+
+\subsection{An all-orders comparison with the plane}
+
+The discrete sums $z$ need not have rotational symmetry.
+A central limit theorem alone would give only a polynomial
+bound on unwanted correlations. We prove the stronger estimate
+needed for exponentially many queries.
+
+\begin{lemma}\label{lem:small}
+For some absolute $c_1>0$, for all large $d$,
+\[
+          \max_{|S|\le s}|\E F_*(X)\chi_S(X)|
+                                         \le e^{-c_1 s}.
+\]
+\end{lemma}
+\begin{proof}
+A character of degree at most $s$ involving an auxiliary bit
+has zero correlation. It cannot contain the whole group, so
+flipping that bit and an omitted bit from its group preserves
+the label and reverses the character. Unused bits also give
+zero. For a character on the main blocks we may replace $F_*$
+by $M$ at cost at most $2^{-s}$.
+
+Pair the two blocks position by position and fix the signs in
+every pair meeting $S$. At most $s$ pairs are fixed. Their
+contribution to $z$ is a vector $v$ with
+$\|v\|\le\sqrt2 s/\sqrt{n_0}$. The remaining $n'$ independent
+pairs each have law $D_1$ of two independent signs divided by
+$\sqrt{n_0}$. Let $D_0$ be the centered Gaussian law on
+$\R^2$ of covariance $I_2/n_0$. Denote convolution on
+functions by the same letters, so $(D_i g)(v)=\E_{Y\sim D_i}g(v+Y)$.
+The operators commute. We bound $(D_1^{n'}M)(v)$ uniformly
+in the choices just made.
+
+First, on $\R^2$ the derivatives of $M$ satisfy
+\begin{equation}\label{eq:cauchy}
+       \max_{|\gamma|=l}\|\partial^\gamma M\|_\infty
+                                 \le C l! (C K/\delta^2)^l .
+\end{equation}
+Here $\gamma$ is a two-dimensional multi-index. For details,
+on a complex polydisk of radius $c\delta$ about a real point
+$z$, the real part of the denominator base
+$z_1^2+z_2^2+\delta^2$ is bounded below by a constant times
+$\|z\|^2+\delta^2$, for a sufficiently small absolute $c$.
+The ratios $(z_1\pm\mathrm i z_2)/(z_1^2+z_2^2+\delta^2)^{1/2}$
+therefore extend holomorphically with derivatives bounded
+by $C/\delta$. Both ratios have modulus at most one at the
+center. On a smaller polydisk of radius $c'\delta^2/K$,
+their $K$th powers change by at most $C c'\delta$, by
+$|u^K-v^K|\le K|u-v|\max(|u|,|v|)^{K-1}$.
+Choose $c'$ so that $|\Im u|\le\delta/2$ there.
+Then $\Re(u^2+\delta^2)\ge(\Re u)^2+3\delta^2/4$, giving
+a bounded holomorphic extension of $M$. The Cauchy estimate
+gives~\eqref{eq:cauchy}.
+
+Taylor expand $(D_0+t(D_1-D_0))^{n'}M$ in $t$ from zero to
+one through order $s-1$. The remainder in supremum norm is
+at most
+\begin{align*}
+ \binom{n'}s\|(D_1-D_0)^s M\|_\infty
+ &\le \binom{n'}s (C/n_0^2)^s
+                   \max_{|\gamma|=4s}\|\partial^\gamma M\|_\infty\\
+ &\le C\big(C s^4 d^{12a-1}\big)^s.
+\end{align*}
+Indeed all interpolated convolutions are contractions. The
+laws match all moments through order three, so Taylor's
+inequality in the two coordinates bounds a single difference
+by $C/n_0^2$ times the largest fourth derivative. Iterate,
+commuting derivatives with convolutions. The last bound uses
+\eqref{eq:cauchy} and is at most $d^{-s/2}$ for large $d$
+since $s^4 d^{12a-1}\le d^{14a-1}$ and $a\le1/40$.
+
+For each order $j<s$, its contribution at $v$ is
+\[
+   \binom{n'}j(D_1-D_0)^j h_j(v),\qquad
+                  h_j=D_0^{n'-j}M .
+\]
+The Gaussian in this last convolution has variance
+$\sigma_j^2=(n'-j)/n_0\ge1/2$ in each direction. All
+derivatives of $h_j$ at the origin through degree $K-1$
+vanish by angular orthogonality, since differentiation of
+the density introduces polynomials of the corresponding
+degrees. For each unit direction the derivative of order
+$l$ anywhere is bounded by $\sigma_j^{-l}\sqrt{l!}$, using
+the Hermite formula for the differentiated Gaussian density,
+Cauchy--Schwarz and $|M|\le1$. Thus for $L=6s<K$ and all
+$y\in\R^2$,
+\[
+                     |h_j(y)|\le
+                     \frac{(\sqrt2\|y\|)^L}{\sqrt{L!}} .
+\]
+Expand the $j$ differences into $2^j$ signed convolutions.
+For each, the argument $y$ of $h_j$ equals $v$ plus at most
+$s$ sign or Gaussian pairs. Its $L$th moment norm is at
+most $C s/\sqrt{n_0}$ by the deterministic bound for the
+signs and the Gaussian moment bound $C\sqrt{sL/n_0}$.
+Hence the sum of absolute contributions for $j<s$ is at most
+\[
+                   s(2n_0)^s(C s/\sqrt{n_0})^{6s}
+                                      \le d^{-s}
+\]
+for large $d$. The remainder bound and conditioning on the
+fixed signs now give the lemma.
+\end{proof}
+
+\subsection{Adding a hint and hiding the coordinates}
+
+Use another $1+\lceil a\log_2 d\rceil$ independent bits and
+let $E$ be the event that they all agree, of probability
+$\pi_d=2^{-\lceil a\log_2 d\rceil}\asymp d^{-a}$.
+For a hidden sign $\lambda\in\{-1,1\}$ put
+\begin{equation}\label{eq:target}
+         f_\lambda=\ind_E\sgn(z_1)\sgn(z_2)
+                           +\lambda\ind_{E^c} F_* .
+\end{equation}
+These labels are balanced. In the family of Theorem~\ref{thm:sq}
+we further apply any permutation of the $d$ coordinates and
+independent choices of which input signs to reverse. The
+unpermuted labels use fewer than $d/2$ coordinates for large
+$d$. By Lemma~\ref{lem:close} they agree with $\lambda H(z)$
+on a fraction tending to one of the inputs.

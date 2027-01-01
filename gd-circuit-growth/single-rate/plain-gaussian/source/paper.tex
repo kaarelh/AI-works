@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean rules can a deep Gaussian network learn?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dlt}{\Delta}
+\newcommand{\GGG}{\mathcal G}
+\newcommand{\arc}{\mathrm{arc}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\mxg}{\mathsf m}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\HHil}{\mathcal H}
+\newcommand{\ii}{\mathrm{in}}
+\newcommand{\out}{\mathrm{out}}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\gp}{\mathcal G}
+\newcommand{\bK}{\mathcal K}
+\newcommand{\eX}{\mathbb E_X}
+\newcommand{\pr}{\operatorname{Pr}}
+\newcommand{\FI}{\mathcal I}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\dif}{\operatorname{d}}
+\newcommand{\chiA}{\chi_A}
+\newcommand{\vvv}{\boldsymbol v}
+\newcommand{\proj}{\operatorname{proj}}
+\title{Which Boolean rules can a deep Gaussian network learn?\\
+\large A characterization with fan-in initialization and one learning rate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a fully connected tanh network on independent fair bits.
+All weight matrices, including the readout, have Gaussian fan-in
+initialization. We train their entries and the biases directly,
+at rate $\beta/M$ throughout each run, on one sample with squared
+loss. Here $M$ is the last hidden width.
+At every fixed depth with at least three hidden layers, we give
+a regime of unequal polynomial widths in which strong learning
+in polynomial time has an exact characterization. A signed Boolean
+target must agree on all but a vanishing fraction of the cube
+with a function of a bounded number of bits. The bits can be
+unknown and can change with the dimension. If the polynomial
+can depend on a desired fixed error, the criterion instead
+is tightness of the Fourier degree.
+The penultimate layer learns a new representation in the first
+update. Keeping it and the preceding layers fixed prevents
+vanishing error even on constant targets. The proof accounts for
+the order-one random initial output and the dependence of the
+learned features on the very weights later used to read them out.
+\end{abstract}
+
+\section{The learning problem}
+
+Can one tell from the truth table which rules a neural network
+can learn? Even on a uniform cube there are several distinct
+questions. Does the rule have a small network? Is it accessible
+to a particular gradient algorithm? Can the algorithm learn
+the actual label values, including their scale? We give an
+answer to the last two questions in one regime of ordinary
+gradient descent.
+
+Let $X$ consist of $d$ independent uniform signs, and let
+$Y=f_d(X)$ be any deterministic labeling by $-1,+1$.
+All results are for $d\to\infty$. Write $\mu$ for the input
+law and $\nu$ for the empirical law of $n$ independent examples.
+Use $\E$ or $\E_X$ for uniform averages when applied to
+input functions, and $\Emp$ for the empirical average.
+For a fixed number $H\ge3$ of hidden layers set $L=H-1$ and
+\begin{align}
+ h_0&=X,\qquad z_l=U_l h_{l-1}+b_l,\qquad h_l=\phi(z_l),
+               \quad 1\le l\le H,\qquad \phi=\tanh,\notag\\
+ F&=a^\top h_H+b.                                      \label{eq:model}
+\end{align}
+The output bias may also be omitted. All initial parameters
+are independent centered Gaussians. Every matrix entry has
+variance reciprocal to the number of inputs to that layer,
+so $a_j$ has variance $1/M$ when the last hidden layer has
+width $M$. All present biases have variance one.
+Every update is a simultaneous step in the displayed entries,
+at rate $\beta/M$ on $\Emp(Y-F)^2/2$. Use the same sample
+throughout, and any fixed $0<\beta\le1/4$.
+
+\paragraph{Dimensions.}
+Our result uses a substantial separation of widths. The first
+$H-2$ layers have width $N$, the penultimate layer has width $p$,
+and the last has width $M$. We use
+\begin{equation}\label{eq:resource}
+ N=\lceil M^{11/10}\rceil,\qquad d^B\le p\le d^{B'},
+ \qquad n\ge(dp)^P,\qquad M\ge(dnp)^P,\qquad T=\lfloor d^\tau\rfloor .
+\end{equation}
+Here $100\le B\le B'$ are fixed, $\tau>0$ is fixed, and $P$
+can be taken sufficiently large given the other constants.
+One may simply take $p=\lceil d^B\rceil$ for an integer $B$.
+All resources can be polynomial. The sample can be much smaller
+than the number of parameters and is much larger than $p$.
+In particular the result has no implication for equal widths,
+or for the same width ratios with a much smaller sample.
+
+The test MSE after $t$ updates is
+$\mathcal E_t=\E_X(f_d(X)-F_t(X))^2$ for a fresh input given
+the training run. Say a sequence of rules is learned if
+some $B,\tau,P$ with $p=\lceil d^B\rceil$ give
+$\mathcal E_T\to0$ in probability throughout the stated range
+of $n,M$. We call this \emph{strong learning}.
+Allowing real rather than integer exponents with rounding
+does not affect the results. For a second goal, \emph{every
+fixed tolerance}, require for each $\epsilon>0$ that there
+exist such exponents with $\Pp(\mathcal E_T\le\epsilon)\to1$.
+All probabilities include the random sample and initialization.
+
+Write $\chi_A(x)=\prod_{i\in A}x_i$, let $\Pi_{\le k}$
+project orthogonally in $L^2(\mu)$ on the characters with
+$|A|\le k$, and set
+\[
+             Q_d(k)=\sum_{|A|>k}(\E Y\chi_A(X))^2 .
+\]
+
+\begin{theorem}[Learning the values]\label{thm:main}
+For every sequence of signed Boolean rules the following are
+equivalent.
+\begin{enumerate}
+\item Strong learning holds.
+\item For some constant $k$, $Q_d(k)\to0$.
+\item For some constant $K$, the rules agree with $K$-juntas
+on a fraction $1-o(1)$ of the cube. A $K$-junta is a Boolean
+function of at most $K$ coordinates.
+\end{enumerate}
+Learning to every fixed tolerance is equivalent to
+\[
+                 \lim_{k\to\infty}\limsup_{d\to\infty}Q_d(k)=0 .
+\]
+All criteria are unchanged if one uses the best iterate in
+hindsight through $T$, including initialization.
+\end{theorem}
+
+\begin{theorem}[The cost of freezing the features]\label{thm:freeze}
+If all layers through $L$ are held at initialization, for every
+fixed $B,B',\tau$ and all sufficiently large $P$ there is a
+constant $c>0$ such that with probability tending to one
+$\min_{0\le t\le T}\mathcal E_t\ge c$.
+This holds for every signed Boolean target, including constants.
+\end{theorem}
+
+In fact, the infimum of the asymptotic error levels one
+can guarantee with a fixed polynomial budget is
+\[
+          \lim_{k\to\infty}\limsup_{d\to\infty} Q_d(k).
+\]
+More precisely, any tolerance strictly above this number can
+be met with probability tending to one, and every tolerance
+strictly below it fails on a subsequence. This follows from
+the two risk inequalities in the proof of
+Theorem~\ref{thm:main}. The infimum need not be attained.
+
+The upper bound on $p$ has content. In
+Section~\ref{sec:unbounded} we prove that allowing $p$
+arbitrarily large with the same deadline can defeat learning
+even for a constant rule. That counterexample uses widths
+larger than polynomial.
+
+For example, both a dictatorship and parity on any fixed number
+of unknown bits are learned. Majority on a growing odd number
+of bits reaches every fixed tolerance, but fails strong
+learning. For the latter distinction, symmetrizing any polynomial
+on those bits makes it a univariate polynomial in their
+normalized sum, with no increase in degree or error. The optimal
+degree-$k$ error tends to that of approximating the sign of a
+standard normal by such a polynomial, by convergence of moments
+and of the cross moments with the sign. This is positive for
+each $k$ and tends to zero by Gaussian polynomial density.
+Parity on a growing number of bits fails even the second goal.
+
+\paragraph{Why a random output matters.}
+The residual at initialization contains a random constant
+Fourier coefficient of order one, even when the labels are
+balanced and there is no output bias. The first step greatly
+amplifies this residual on the way into the penultimate layer.
+On most inputs most neurons there have the same sign as a
+constant depending on the neuron. The exceptional neurons
+still supply enough variation to fit every fixed degree.
+In the other direction we need to show that this variation
+cannot systematically predict arbitrary high degrees.
+
+The issue is subtle because the reverse signal used to
+construct these signs and the initial prediction use the
+\emph{same} random readout. The scores before taking signs
+are quadratic in that readout. Moreover the initial readout
+evaluated at the new signs can be as large as order $\sqrt p$.
+We keep this term and allow enough updates to fit it away.
+For the upper bound we compare a few rows on an auxiliary
+list of examples with an independent Gaussian model. For
+the converse a fixed inverse power of $p$ in such a comparison
+would be inadequate. We prove arbitrary fixed orders of
+cancellation directly for the quadratic scores by Gaussian
+integration by parts.
+
+\paragraph{Related results.}
+We use a Jacobian estimate and some kernel facts from
+\cite{bottle}, and a coordinate summation argument from
+\cite{diffuse}. Those papers use a smaller initial output
+and a different arrangement of layers. In that setting
+a balanced majority can be learned strongly. Here the same
+junta criterion holds for balanced and unbalanced labels.
+The obstruction for fixed features concerns the ordinary
+initial random function that remains when the representation
+is held fixed.
+
+\input{reduction}
+\input{gaussian}
+\input{differences}
+\input{upper}
+\input{learning}
+\input{frozen}
+\input{unbounded}
+\begin{thebibliography}{9}
+\bibitem{bottle} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{What a deep network learns at a bottleneck}. Companion paper.
+\bibitem{diffuse} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\emph{A bounded-junta criterion for learning Boolean functions
+with a deep network}. Companion paper.
+\end{thebibliography}
+\end{document}

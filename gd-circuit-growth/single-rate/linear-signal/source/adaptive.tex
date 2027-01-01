@@ -1,0 +1,234 @@
+\section{Testing rows by probability of failure}\label{sec:adaptive}
+
+We continue with $H\ge3$. In layer $l\ge2$, initially activate
+the exceptions for the relative margins and all rows where
+\[
+ [\widehat J_l/\sqrt m,\widehat b_l^2]-
+       D\sum_v\frac{\mu v}{2}q_l^\circ(v)
+                    [h_{l-1}^\circ(v)^\top/m,1]
+\]
+has scaled row length greater than $D d^{-10\rho}$.
+The length uses Euclidean norm after multiplying matrix
+entries by $\sqrt m$, leaving the bias unchanged.
+The latter fraction of rows is power-small by \eqref{eq:upper},
+the initial bias moments and rounding accuracy. The constants
+$C_*$ in the relative margins are chosen successively from
+bottom to top as in~\cite{directions}.
+
+For the comparison process of~\cite{deep} start at time two
+with upper matrices $\lambda_lY_l+\widehat J_l$, rounded
+biases and readout, and rounded bottom weights only on $I$.
+On the other bottom rows prescribe $s_i(R(x))$ with zero
+derivative at every step. Track the state only in the upper
+parameters and the bottom rows in $I$. The initial distance
+from the true state is at most $\exp(-d^{4\rho}/4)$ with
+probability tending to one in the metric of~\cite{deep},
+namely operator norms for $V_l$ and Euclidean norm divided
+by $\sqrt m$ for all other stored blocks. This follows from
+the definition of $Y$, the polynomial operator bounds and
+the rounding estimates.
+
+An inactive upper row at layer $l$ in a forward pass gives
+the prescribed sign $S_{l,i}^\circ(R(x))$ with derivative
+zero unless it is activated at this pass. To decide, form
+the bad set of inputs
+\[
+ \left\{x:
+     |\lambda_l Y_{l,i,:}\wt h_{l-1}^t(x)|/\sqrt m
+                               >D d^{-4\rho}\right\},
+\]
+where $\wt h$ are the comparison features. Activate the row
+permanently if this set has either empirical or test measure
+greater than $\exp(-d^{6\rho})$. Active upper rows and bottom
+rows in $I$ use their usual activation and gradient.
+
+Under the independent Gaussian comparison law of the previous
+section, when the lower features are determined before this
+row is revealed, the conditional probability of activation
+by this test is at most
+\[
+     4\exp(d^{6\rho})\,\exp(-D^2d^{-8\rho}/(2\lambda_l^2))
+                                \le \exp(-c D^2d^{-8\rho}).
+\]
+Indeed for each input use the Gaussian tail since features
+are bounded, average over the two input laws and apply Markov.
+This replaces a union over all $2^d$ inputs.
+
+We give the details needed to apply the adaptive comparison
+of~\cite{deep} with this test. Permit the same corrections after
+each step by scaled averages of $\lceil m d^{-10}\rceil$
+signed scalar preactivation gradients, with zero allowed.
+All atoms and states omit the permanently prescribed bottom
+rows, whose features are treated as constants and masks as
+zero. A named inactive upper row is revealed after the step
+and made active permanently. Given a list of correction
+multisets and a schedule of first revelations, simulate
+without testing any inactive row before its scheduled test.
+At that test all lower features are known before revealing
+the row, because previous prescriptions and their masks were
+stored and all calls use forward order. The conditional bound
+just proved applies. The same count as in~\cite{deep} gives
+logarithm $O(Tm d^{-9}+mH\log(2T+4))$ for all lists and
+schedules. Consequently the chance of more than $m d^{-\rho}$
+test activations in any comparison is at most
+$\exp(-c' mD^2 d^{-9\rho})$ under the independent law.
+Relative entropy transfer using the last bound of
+Section~\ref{sec:code} makes the probability $o(1)$ under
+the true joint law. Forced revelations contribute at most
+$T\lceil m d^{-10}\rceil$ rows. This argument is uniform
+over the width with no upper cutoff.
+
+\paragraph{Why the coupling still holds.}
+With probability tending to one $|I|/m\le d^{-b/2}$ by
+Markov. Thus for every input the comparison bottom features
+are within $2d^{-b/4}$ of $s(R(x))$ in row RMS. This suffices
+for the layer-two margin check of~\cite{directions}, since
+on the two patterns the sign Gram is exactly $uv$ and the
+smooth reference differs by a power-small amount. At every
+higher layer the preceding comparison features equal their
+prescribed signs outside the $O(b_d)$ active fraction at
+that layer. Hence
+\[
+  1+\ip{h_{l-1}^\circ(v)}{\wt h_{l-1}^t(x)}
+                     =C_l(v,R(x))+O(b_d)
+\]
+for $l\ge3$. All these $C_l$ are bounded below by positive
+constants. This is exactly the higher-layer margin check of
+\cite{directions}. The leading error divided by $D$ is bounded
+by a constant times $b_d R_{l,i}\sum_v|g_{l,i}^\circ(v)|$,
+or using $2|a_i^0|$ for the sum at the top. Choose $C_*$
+larger than twice the preceding fixed constants at each
+layer. Including the row allowance $D d^{-10\rho}$ and the
+test threshold, the ordinary preactivation of each inactive
+row on the comparison lower features has its prescribed sign
+and magnitude at least $D d^{-3\rho}$ off that row's bad set.
+This holds for the initial stored parameters on such rows since
+inactive rows have zero masks and any named by a correction
+are made active.
+
+The resulting discrepancy between ordinary features and masks
+and their prescriptions is exponentially small in joint row
+and input RMS for both input laws. Indeed it is exponentially
+small pointwise away from the row-specific exceptions, which
+have measure at most $\exp(-d^{6\rho})$ per row. For omitted
+bottom rows compare directly with the actual features and
+masks by Lemma~\ref{lem:sparse}. Thus if the tracked state
+distance is at most
+\[
+           e_t=\exp(-d^{3\rho})d^{(3K+10)(t-2)}
+\]
+for a fixed large $K$, all forward feature, mask and score
+discrepancies have joint RMS at most a polynomial times $e_t$,
+by the ordinary forward Lipschitz induction. Here $e_t$
+remains exponentially small through $T$ since $\zeta<\rho$.
+
+The one-step coupling of~\cite{deep} needs only this averaged
+estimate. To check this explicitly, for incoming signals $g_l$
+and masks $m_l$ write tildes for comparison fields. The source
+of the reverse discrepancy at each tracked row is
+\[
+   E_l=(m_l-\wt m_l)g_l+
+          \wt m_l(V_{l+1}-\wt V_{l+1})^\top q_{l+1}
+\]
+with the second term replaced by $\wt m_H(a-\wt a)$ at the
+top. The reverse discrepancy is this source plus the comparison
+mask and transpose applied to the preceding reverse discrepancy
+from above. The incoming RMS and residuals are polynomially
+bounded uniformly on inputs in the true and nearby states.
+Cauchy--Schwarz over rows and examples therefore gives
+\[
+      D\,\E_n |e(x)|\sum_{l,i}|E_{l,i}(x)|\le m d^K e_t
+\]
+for large fixed $K$. In the difference of gradients the terms
+using these sources with the true residual and comparison
+features are sums of the permitted preactivation gradients
+with precisely these source coefficients times $D e(x)$,
+averaged over training inputs. Omitting the permanently
+prescribed bottom rows from the metric simply projects out
+those first-layer parameter coordinates. All other discrepancy
+terms have raw Euclidean norm divided by $\sqrt m$ at most
+$d^K e_t$ by the joint forward bounds and the polynomial
+reverse RMS. Each atom has raw norm at most $d^K$ by the
+operator bounds. Sampling the resulting convex combination
+as in~\cite{deep} gives a permitted multiset with normalized
+error at most $d^{2K+5}e_t$, establishing the next state
+distance $e_{t+1}$. The revelation estimate was uniform over
+the chosen corrections, so induction is valid.
+
+At most an $O(\sqrt{b_d})$ fraction of top rows are active.
+The comparison and true features are close in joint RMS on
+both input laws, so
+\begin{equation}\label{eq:final}
+  \left(\E_X\nr{h_H^t(X)-S_H^\circ(R(X))}^2\right)^{1/2}
+       =O(b_d^{1/4}),\qquad 2\le t\le T,
+\end{equation}
+and likewise for $\E_n$.
+
+\subsection{One and two hidden layers}
+
+At $H=1$ Lemma~\ref{lem:sparse} already gives the analogous
+estimate from step one with $s$ and a power-small error.
+At $H=2$ a direct argument works for all $0<\delta<1/2$.
+Take $\rho>0$ sufficiently small compared to $\delta$ and
+the power savings of the first-gradient estimates and let
+$\zeta<\rho$. On a high probability event the true bottom
+features are within $d^{-20\rho}$ in row RMS of the prescribed
+signs outside sets of training and test measure
+$\exp(-d^{c'})$, for some $c'>0$. This follows by averaging
+Lemma~\ref{lem:sparse} and applying Markov. Discard an
+$O(b_d)$ fraction of top rows so that the raw margin
+$|B_{2,i}(u)|\ge d^{-\rho}$ holds, initial biases and readouts
+are bounded by $d^\rho$, and the scaled row length of the
+error in \eqref{eq:upper} is at most $D d^{-10\rho}$
+including the factor $D$. The change in the leading term
+from replacing the bottom features by their signs and the
+smooth reference by those signs is at most $D d^{-10\rho}$
+on the good inputs.
+
+For every input and time the contribution $V_2^0 h_1^t(x)$
+has bounded RMS by the initial operator norm. Hence the
+fraction of rows where it exceeds $D d^{-2\rho}$ in magnitude
+is $O(D^{-2}d^{4\rho})$. Average over training examples and
+sum over times. Discarding another $O(d^{-\rho})$ row
+fraction leaves at most $O(T D^{-2}d^{5\rho})$ empirical
+exceptional mass at any step on each retained row, including
+the bottom exceptions. While margins of size
+$D d^{-\rho}/3$ hold on good examples, masks there are
+exponentially small. The residuals are $O(1+\eta T)$ and
+the retained readouts are $O(L(1+\eta T)^2)$ by
+\eqref{eq:gd}. Thus the total subsequent change on a retained
+upper row in scaled length is at most
+\[
+    O\left(D L(1+\eta T)^3 T^2D^{-2} d^{5\rho}\right)
+                                     =o(D d^{-\rho}).
+\]
+Use $\zeta<\rho$ and $10\rho<\delta$. Induction proves the
+good margins throughout. For test examples the original
+per-input row fraction bound and this cumulative parameter
+bound suffice. This proves \eqref{eq:final} also at $H=2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The top feature estimates and empirical Gram convergence
+are now exactly the inputs of the readout argument
+of~\cite{directions}. For clarity take the two by two limiting
+Gram $K$ of $S_H$ and the vector $v(u)=\mu u$.
+Starting from zero at time two, or one for $H=1$, the ideal
+scores follow the recursion
+$z^{t+1}=z^t+\eta (K/2)(v-z^t)$. These scores stay in the
+range of $K$ and converge to the projection of $v$ onto it
+by $T_0$, since its nonzero eigenvalues are fixed. The earlier
+scores vanish in the limit by the readout bounds. For the
+comparison, use the ideal readout on the empirical sign
+columns with coefficients obtained by accumulating
+$\eta(v-z^t)/2$. Their norm is $O(1+\eta T)$ but the readout
+RMS stays bounded, by bounded coefficients on the range and
+Gram error $O(b_d)$. Each actual readout step with the current
+features fixed is nonexpansive. The joint training feature
+error in \eqref{eq:final}, empirical class and label masses
+and Gram error give total readout discrepancy
+$O(\eta T(b_d^{1/4}+b_d(1+\eta T)))+o(1)=o(1)$.
+The same feature estimate for test inputs gives vanishing
+score discrepancy. Projecting the label onto the range gives
+the best squared loss and it is attained in the late window.
+Propositions~\ref{prop:test} and~\ref{prop:generic} identify that projection. The remaining assertion about the unit factor at depth three is proved next.
+\end{proof}

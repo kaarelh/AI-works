@@ -1,0 +1,94 @@
+\section{Fitting at the same rate}
+\label{sec:upper}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the readout update~\eqref{eq:uppergd} and the
+actual shifts~\eqref{eq:B}. For scalar row arrays
+write $\|a\|_{4,M}$ for normalized fourth norm.
+We maintain
+\begin{equation}\label{eq:pathbounds}
+       \|\alpha\|_{4,M}\le4\gamma,\qquad
+       \max_C\|B(C)\|_M\le\delta_0,\qquad
+       \|\bar r\|_{\LL(\C)}\le4 ,
+\end{equation}
+where $\delta_0$ is from Lemma~\ref{lem:gram} and
+$\gamma\ge1$. Use Lemma~\ref{lem:sample} with a
+sufficiently large fixed constant.
+
+At the first step $\|\alpha^0\|_{4,M}\le2\gamma$
+with high probability and $F_0$ is uniformly small by
+Lemma~\ref{lem:geom}. Therefore
+$\|\alpha^1-\alpha^0\|_{4,M}\le 2\beta$ and
+$\max_C\|B_1(C)\|_M\le C_1\beta/\gamma$.
+Using the same lemma at the supplied $h^\circ$ and
+Lipschitz continuity, $|\bar F_1|\le C_2\beta+o(1)$.
+These give~\eqref{eq:pathbounds} at step one for small
+$\beta$.
+
+For a subsequent step let $R_t=\|\bar r\|_{\LL(\C)}$.
+Then
+\begin{align}
+  \Delta\alpha_j&=\beta(\E_C\bar r(C)G_j(C)+e_j),\nonumber\\
+  \Delta B_j(C')&=\frac\beta{\gamma^2}\alpha_j
+     (\E_C\bar r(C)D_j(C)\overline T(C,C')+e'_j(C')).
+                                                        \label{eq:perturb}
+\end{align}
+The errors are polynomially small in any fixed
+normalized moment norm, by Lemma~\ref{lem:sample}
+and their boundedness. Taylor expansion of
+$\bar F(C)=M^{-1}\sum_j\alpha_j G_j(C;B)$ gives
+\begin{equation}\label{eq:contraction}
+ \bar r_{t+1}=(I-\beta \mathcal K_t)\bar r_t+\Delta_t ,
+ \qquad
+       \|\Delta_t\|_{\LL(\C)}
+          \le C_3\beta^2 R_t^2/\gamma+O(d^{-c_4}),
+\end{equation}
+where $\mathcal K_t$ is the cell operator of kernel
+\[
+  \frac1M\sum_j\left[G_j(C)G_j(C')+
+         \frac{\alpha_j^2}{\gamma^2}D_j(C)D_j(C')\overline T(C,C')\right].
+\]
+The pointwise Taylor remainder at $C$ is bounded
+by a constant times
+\[
+     \frac1M\sum_j
+        \left(|\Delta\alpha_j||\Delta B_j(C)|
+                         +|\alpha_j||\Delta B_j(C)|^2\right)
+\]
+by bounded second derivatives. Insert~\eqref{eq:perturb}
+and use bounded features and kernel in the terms free
+of $e_j,e'_j$, and H\"older with fourth moments for the
+rest and the linear errors. This gives~\eqref{eq:contraction}.
+The constant in its quadratic term is independent of
+$\gamma,\beta$.
+
+The second term in the kernel is positive semidefinite
+by~\eqref{eq:Tbar}. By Lemma~\ref{lem:gram} and
+\eqref{eq:pathbounds},
+$\lambda I\preceq\mathcal K_t\preceq C_4 I$.
+For $\beta$ sufficiently small the quadratic error
+can be absorbed, so
+\[
+         R_{t+1}\le (1-\beta\lambda/2)R_t+O(d^{-c_4}).
+\]
+Hence $\beta\sum_{1\le s\le t} R_s\le C_\lambda+
+O(t d^{-c_4})$ as long as the induction is valid.
+Also~\eqref{eq:perturb} bounds the increments by
+\[
+ \|\Delta\alpha\|_{4,M}\le\beta R_t+O(d^{-c_4}),\qquad
+ \max_C\|\Delta B(C)\|_M\le C_5\beta R_t/\gamma+O(d^{-c_4}),
+\]
+decreasing $c_4>0$ if needed, independently of
+$\tau\le\tau_0$.
+Choose $\gamma$ large enough that the summed bounds,
+including the first step, are strictly inside
+\eqref{eq:pathbounds} for all large $d$, taking
+$0<\tau<\min(\tau_0,c_4/2)$. This closes the induction.
+
+The geometric recursion gives polynomially small $R_t$
+on the last half of the horizon. By Lemma~\ref{lem:sample}
+this proves~\eqref{eq:upper}. That lemma also shows at
+every step from time one that the output is close to a
+cell function. Orthogonal projection onto the cell functions
+and the small initial output give~\eqref{eq:lower}.
+\end{proof}

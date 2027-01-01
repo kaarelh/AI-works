@@ -1,0 +1,229 @@
+\section{The lower update for an arbitrary label}
+\label{sec:saturation}
+
+For the initial first-layer row $\ww_i=(b_{1,i},W_{i,\cdot})$
+write $V_i(X)=\phi'((\ww_i^0)^\top\full)D_i^0(X)$,
+where
+\begin{equation}\label{eq:D}
+ D_i^0(X)=\frac1{\sqrt M}(a^0)^\top D_H B_{H,i}(X),
+ \qquad B_{l,i}=\sqrt m\,\partial_{h_i}z_l^0(h^0(X)).
+\end{equation}
+The derivative is taken with respect to the supplied
+first hidden state, and $D_H$ here is the initial
+diagonal derivative mask at that state. Set
+$R=\sqrt{M/m}$. The exact first update is
+\begin{equation}\label{eq:W1}
+ \ww_i^1=\ww_i^0+\frac{\beta R}{\gamma}
+                           \En r_0 V_i(X)\full .
+\end{equation}
+At later times the identity uses the current fields.
+Our reference above the first update will be the vector
+$s(x)$ of empirical signs
+\begin{equation}\label{eq:signs}
+    s_i(x)=\sgn\wh{\scor}_i(x),\qquad
+    \wh{\scor}_i(x)=\En Y V_i(X)(1+x^\top X).
+\end{equation}
+
+\begin{lemma}\label{lem:fields}
+Condition on every initial array except $a^0$. The
+$D_i^0(X)$ are centered joint Gaussian. Outside a set of
+hidden arrays of probability small to arbitrary polynomial
+accuracy, uniformly over $X,X'$ and all indices,
+\begin{align}
+ \left|\E_{a^0}D_i^0(X)D_i^0(X')-\kappa(X^\top X'/d)\right|
+      &\le C m^{-1/4},\nonumber\\
+ \left|\E_{a^0}D_i^0(X)D_j^0(X')\right|&\le C/m
+                           \qquad(i\ne j).               \label{eq:dcomp}
+\end{align}
+The normalized overlaps of $h^0(X),h^0(X')$ are
+$Q(X^\top X'/d)+O(m^{-1/4})$ uniformly.
+\end{lemma}
+\begin{proof}
+The last assertion is Hoeffding's inequality and a union
+bound over at most $4^d$ pairs. To compute the conditional
+covariance in~\eqref{eq:D}, start at $B_{2,i}=U_2^0e_i$
+and propagate by
+\[
+ B_{l,i}=U_l^0 D_{l-1}B_{l-1,i}/\sqrt M\qquad(l\ge3).
+\]
+At a fixed pair of inputs and pair of indices, the current
+preactivations and both differentiated preactivations
+have IID jointly Gaussian rows conditionally on lower
+layers. Their variances stay bounded, by induction using
+concentration of squared normalized norms and bounded
+masks. Use normalized inner products of the activations
+and masked differentiated vectors, including mixed
+products. All summands are bounded by a constant times
+one plus the sum of squares of finitely many Gaussians
+of bounded variance. The deviations from the conditional
+means are $O(m^{-2})$ uniformly over the at most $4^d m^2$
+choices at each layer by Bernstein's inequality and
+the lower bound on $M$.
+
+At layer two the covariance of a differentiated
+preactivation with either ordinary preactivation is
+$O(m^{-1/2})$ by bounded first-layer entries.
+The same bound propagates. Indeed a mixed inner product
+between a masked differentiated vector and an activation
+has conditional expectation of this order by one
+Gaussian integration by parts, and gives the next
+covariance. For two masked differentiated vectors the
+expected product is their unmasked covariance times
+the expectation of the two masks, up to $O(1/m)$.
+By two integrations by parts each remaining term
+contains a product of two mixed covariances.
+Thus the off-diagonal derivative products, initially
+with unmasked covariance zero, are $O(1/m)$ throughout.
+For $i=j$ the initial unmasked covariance is one, so
+the successive mask factors give $\kappa(X^\top X'/d)$
+up to $O(m^{-1/4})$ by forward overlap concentration.
+The last masked products are the conditional covariances
+in~\eqref{eq:dcomp}.
+\end{proof}
+
+\subsection{A lower bound supplied by the sample}
+
+For arbitrary labels, the mean population score can
+be extraordinarily small at typical values of the
+initial parameters. We use fluctuations of the empirical
+score to prove saturation in this case too.
+
+\begin{lemma}\label{lem:anti}
+Outside a fraction of rows small to arbitrary polynomial
+accuracy, with the same control of the failure probability
+over hidden arrays and sample,
+\[
+          \Var_{a^0}\wh{\scor}_i(x)\ge d^{-5}/n
+                 \qquad\text{for every }x\in\Cube^d .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix an initial row with $\|w_i\|\le2$ and
+$|b_{1,i}|\le C_0\sqrt{\log d}$, writing $w_i$ for the
+corresponding initial weights. Gaussian tails and Markov
+allow a sufficiently large fixed $C_0$ at any requested
+accuracy. Condition on the hidden arrays satisfying
+Lemma~\ref{lem:fields}. At fixed $x$ let $L(X)\in\R^M$
+be the vector satisfying
+\[
+       (a^0)^\top L(X)=Y(1+x^\top X)V_i(X).
+\]
+It has norm at most $C d$ by~\eqref{eq:dcomp}. The
+uncentered covariance $\E_X L(X)L(X)^\top$ has at
+least $c d^2$ eigenvalues exceeding $d^{-4}$ for some
+constant $c>0$. To verify this, use the map
+$u\mapsto\E_X u(X)L(X)$ from $\LL(\mu)$ to $\R^M$.
+Test it on $u=Yp$ for polynomials $p$ of degree at
+most two. Its squared output norm is
+\[
+   \Var_D\left(
+       \E_X Y^2 p(X)(1+x^\top X)\phi'(b_{1,i}+w_i^\top X)D(X)
+           \right)+O(d^2m^{-1/4})\|p\|_2^2 .
+\]
+There is a subspace of such $p$ of dimension at least
+$c d^2$ on which
+\[
+   \E Y^2 (1+x^\top X)^2 p(X)^2\ge c d\|p\|_2^2 .
+\]
+In fact the quadratic form on the left has operator norm
+$O(d)$ by H\"older and the fourth moment bounds for
+degree-two polynomials. Its trace is
+$(1+d+\binom d2)\E Y^2(1+x^\top X)^2$ by summing
+over characters. The expectation is at least $c'd$ by
+\eqref{eq:real} since the probability of
+$|1+x^\top X|\le c''\sqrt d$ can be made smaller than
+$a_0/2$ for large $d$ by the binomial point mass bound.
+The eigenvalue count follows from the trace.
+
+On this subspace test the low-degree projection of
+$Y^2p(X)(1+x^\top X)\phi'$ against $p(X)(1+x^\top X)$.
+The test has degree at most three and norm at most
+$C\sqrt d\,\|p\|_2$. Its pairing is at least
+$c d e^{-2|b_{1,i}|}\|p\|_2^2$, by restricting to
+$|w_i^\top X|\le C'$ with $C'$ sufficiently large.
+The restriction loses at most half the preceding
+lower bound on the unmasked quadratic form by degree-three
+hypercontractivity and the sign tail bound. Thus
+Lemma~\ref{lem:low} gives the desired eigenvalue count
+by the singular-value variational principle and
+$\|Yp\|_2\le\|p\|_2$. Centering the covariance loses
+at most one eigenvalue by rank one.
+
+Project $L$ onto $r=\lfloor c_1 d^2\rfloor$ of these
+centered eigenvectors for sufficiently small $c_1>0$
+and divide by their standard deviations.
+The resulting random vector $Z$ has covariance $I_r$
+and norm at most $C d^3$, with arbitrary mean.
+We claim that for $n\ge d^P$ the sample satisfies
+\[
+             \Pp\{\|\sqrt n\En Z\|\le1\}\le e^{-cr}.
+\]
+In fact let $g$ be a standard normal in $\R^r$. Then
+\[
+ \E \exp(-\|\sqrt n\En Z\|^2/2)=
+      \E_g\left(\E_Z\exp(\mathrm i g^\top Z/\sqrt n)\right)^n .
+\]
+For $\|g\|\le 2\sqrt r$, the modulus inside the
+power is at most $\exp(-c\|g\|^2/n)$. Square the modulus
+using an independent copy $Z'$, then use
+$\cos t\le1-c t^2$ for $|t|\le1$ on
+$g^\top(Z-Z')/\sqrt n$, which lies in this interval
+for $P$ large. The expectation is bounded in absolute
+value by $\E_g e^{-c\|g\|^2}+\Pp(\|g\|>2\sqrt r)$,
+proving the claim. Undoing the scaling gives
+$\|\En L\|^2\ge d^{-4}/n$ on the complementary event.
+This is precisely the required conditional variance.
+The failure bound permits union over $2^d$ choices of
+$x$ and Markov for the fraction of rows.
+\end{proof}
+
+\begin{lemma}\label{lem:saturated}
+For either $\rho=\mu$ or $\rho=\nu$,
+\[
+       \max_{1\le t\le T}\E_{x\sim\rho}
+                      \|h^t(x)-s(x)\|_m^2
+\]
+is small to arbitrary polynomial accuracy.
+\end{lemma}
+\begin{proof}
+On the rows in Lemma~\ref{lem:anti} the conditional
+Gaussian density bound gives
+\[
+ \Pp_{a^0}\{|\wh{\scor}_i(x)|\le C_1(d+\log M)\gamma/R\}
+          \le C C_1 (d+\log M)d^{5/2}\sqrt n\,\gamma/R .
+\]
+This is small to arbitrary polynomial accuracy even after
+union over the $n$ sample points, since
+$\gamma/R=\sqrt m M^{\alpha-1/2}$.
+Apply Markov for the fraction of rows, and separately
+for the fraction of row-input pairs in the population
+average. At initialization,
+$\max_X|F_0(X)|\le C\gamma\sqrt{d/M}$ by Gaussian tails
+over the cube, and $\max_X|D_i^0(X)|\le C\sqrt d$
+outside a negligible fraction of rows by the same argument
+and Lemma~\ref{lem:fields}. Thus restoring $F_0$ in
+\eqref{eq:W1} changes the first preactivations by at most
+$C d^2/\sqrt m$ there. The initial preactivation has
+magnitude $O(d)$ on the rows with the parameter cutoffs
+of Lemma~\ref{lem:anti}. Taking $C_1$ large ensures
+the first preactivation after the update has the
+reference sign and magnitude at least $100\log M$ on
+every retained pair and every sample point in a
+retained row.
+
+Through the deadline the upper parameter bounds of
+Lemma~\ref{lem:path} give $\|a\|_M\le C$ and
+$\|U_l\|_{\op}\le C\sqrt M$ at every upper layer.
+In particular $|D_i^t(X)|\le C\sqrt M$ by the reverse
+recursion in~\eqref{eq:D}. While the sample preactivations
+have magnitude at least $50\log M$, their derivative
+masks are bounded by $4M^{-100}$. Using the current
+version of~\eqref{eq:W1} and the residual bound
+$C(T+1)$, the total change through $T$ in any such
+row's preactivation on the whole cube is at most
+$M^{-90}$. This preserves the sample margins by induction.
+All retained signs therefore persist up to negligible
+saturation errors. Bounded activations handle the
+discarded rows and pairs.
+\end{proof}

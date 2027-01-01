@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The first nonzero Fourier level as a test for learning hidden gates},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\hol}{\widehat}
+\newcommand{\relu}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HM}{\mathcal H}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\mathcal K}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\vv}{\mathrm{v}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\Kk}{\mathsf K}
+\newcommand{\gggA}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Eden}{\mathbb E}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\nrm}{\operatorname{norm}}
+\newcommand{\phiS}{\varphi}
+\newcommand{\hstar}{h_\circ}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\mx}{\mathrm{max}}
+\newcommand{\barT}{\bar\theta}
+\newcommand{\Fbar}{\bar F}
+\newcommand{\Gcal}{\mathcal G}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Emp}{\E_n}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\ray}{\operatorname{ray}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\sg}{\mathsf s}
+\newcommand{\isog}{\mathsf h}
+\newcommand{\VVc}{\mathsf V}
+\title{The first nonzero Fourier level as a test\\ for learning hidden gates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A hidden gate can be invisible to every correlation between the
+label and a single input bit. We show how two hidden layers trained
+simultaneously can still learn a Boolean rule of several unknown
+parity gates. The first update groups inputs by the direction
+of a vector of partial derivatives of the first nonzero Fourier
+level. The second update produces nearly binary neurons capable
+of distinguishing
+those groups. The same learning rate then fits the output, with
+both hidden layers continuing to train. We give an if-and-only-if
+test for strong learning of bounded juntas subject to two
+nondegeneracy conditions. It applies to equal-width Gaussian
+networks with tanh in the first layer and arctangent in the
+second, and to tanh throughout with a quadratic first signal.
+For arbitrary fixed signal degree we also give a tanh sufficiency
+theorem. The output scale depends on the signal degree. We use
+one sample and polynomially many full gradient steps on squared
+loss, at every width and sample size above polynomial thresholds.
+\end{abstract}
+
+\section{A test on the Boolean function}
+Take independent uniform signs $X_1,\ldots,X_d$. The label $f$
+takes values in $\{-1,1\}$ and depends on at most $r$ unknown
+bits, for a fixed $r$. We may put the relevant bits first when
+analyzing the algorithm. The number of irrelevant bits tends to
+infinity. Denote characters by $\chi_S(x)=\prod_{i\in S}x_i$
+and Fourier coefficients by $\widehat f(S)=\E f(X)\chi_S(X)$.
+Suppose the smallest degree with a nonzero coefficient is
+$k\ge2$. Thus $f$ is balanced and each bit alone is uninformative.
+
+For the first nonzero level $P(x)=\sum_{|A|=k}\widehat f(A)\chi_A(x)$,
+form the following vector, linear in $x$:
+\begin{equation}\label{eq:p}
+     p(x)_S=\sum_{i\in[r]\setminus S}x_i\widehat f(S\cup\{i\}),
+         \qquad S\subseteq[r],\quad |S|=k-1 .
+\end{equation}
+These are the coefficients of the polynomial
+$\sum_i x_i\partial_i P(y)$ in $y$, equivalently the partial
+derivatives of order $k-1$ of $P$ at $x$ in distinct coordinates.
+Two inputs are grouped together if $p(x)$ is a \emph{positive}
+multiple of $p(y)$. Call this group $R(x)$, the positive ray of
+$p(x)$. The test in the theorem asks simply whether the group
+determines the label. We assume
+\begin{equation}\label{eq:assump}
+  p(x)\ne0\ \text{for every input},\qquad
+  \E[f\mid R]\ \text{is not identically zero}.
+\end{equation}
+The latter holds automatically if the test is positive.
+Neither assumption is imposed on a training set.
+
+\paragraph{Example.}
+Compute $s$ parities of disjoint hidden groups of $k$ bits,
+with arbitrary orientations. Combine them by a balanced rule
+$g$ of $s$ signs, with every singleton coefficient of $g$
+nonzero. The degree-$k$ terms are precisely those parities
+with their singleton coefficients. Each entry of \eqref{eq:p}
+from deleting one bit in a group is a nonzero constant times
+that missing bit. Thus the ray recovers the entire list of
+bits. The learner is given none of the groups or orientations.
+The result includes majority of any fixed odd number of hidden
+parities. The number of relevant bits in this example is bounded
+independently of $d$.
+
+There are failures even in the same family of circuits. Write
+$A,B,C,D$ for four disjoint parity gates of size $k$.
+Take $f=\operatorname{majority}(A,B,CD)$. Its first level is
+$(A+B)/2$. The test retains the inputs of $A,B$ and loses
+the deciding vote on $A\ne B$.
+
+\subsection{Network, step and main theorem}
+Let $\phi=\tanh$ and let $\psi$ be either tanh or $(2/\pi)\arctan$.
+Both hidden layers have width $m$. The network is
+\begin{align}
+  h(x)&=\phi(Wx+b),\quad z(x)=Vh(x)+c,\quad V=U/\sqrt m,\nonumber\\
+  H(x)&=\psi(z(x)),\qquad F(x)=a^\top H(x)/(mL).
+                                                        \label{eq:model}
+\end{align}
+Initialize $W$ with variance $1/d$ and $b,U,c,a$ with variance
+one, all entries independent centered Gaussians. Train all five
+arrays by simultaneous gradient descent at one common step
+$m\eta L^2$, on the average of $(F-f)^2/2$ over the same
+$n$ independent examples at every step. Use
+\begin{equation}\label{eq:rate}
+      D=d^{(k-1)/2+\delta},\qquad \eta L=D,\qquad
+         0<\delta<1/2,\quad 0<\eta\le1/4 .
+\end{equation}
+Take $\eta$ fixed unless otherwise specified. In terms of the
+unscaled average $a^\top H/m$ this means using labels $L f$,
+step $m\eta$ and dividing predictions by $L$. Thus knowledge of
+the signal degree enters through a global scale. The rate never
+switches and no parameter group is frozen.
+
+\begin{theorem}\label{thm:main}
+Under \eqref{eq:assump}--\eqref{eq:rate} fix $r,k,\delta$.
+For $m,n$ independently above sufficiently large polynomial
+thresholds in $d$, the following hold with probability tending to one.
+\begin{enumerate}
+\item With $\psi=(2/\pi)\arctan$, or with $\psi=\tanh$ and $k=2$,
+there is $\xi>0$ such that
+\[
+  \min_{0\le t\le d^\xi}\E_X(F_t(X)-f(X))^2=o(1)
+      \quad\Longleftrightarrow\quad f\ \text{is constant on the rays}.
+\]
+More precisely in the negative case every MSE is at least
+$\E\operatorname{Var}(f\mid R)-o(1)$, and in the positive case
+all steps from $K\log d$ through $d^\xi$ have polynomially
+small MSE for a sufficiently large constant $K$.
+\item For $\psi=\tanh$ and every fixed $k\ge2$, the positive
+direction holds with $o(1)$ MSE at every step from
+$(\log d)^{1/8}$ through $d^\xi$ for some $\xi>0$.
+At each fixed rate $\eta$ the negative direction holds through
+$(\log d)^{1/4}$ steps with the same conditional variance lower
+bound as in part 1.
+\item For $\psi=\tanh$ and every fixed $k\ge2$ one may also
+take $\eta=d^{-\zeta}$ for any fixed $0<\zeta<1/40$, setting $L$
+by \eqref{eq:rate}. Both directions then hold through
+$d^\zeta(\log d)^{1/4}$ steps with $o(1)$ error in the bounds
+and success from $d^\zeta(\log d)^{1/8}$ onwards.
+\end{enumerate}
+\end{theorem}
+Here and below a polynomially small quantity is $O(d^{-\gamma})$
+for some constant $\gamma>0$. Norms and MSE on fresh inputs
+condition on the trained network. We state results for a fixed
+rule up to the choice of relevant bits. At bounded $r$ there
+are finitely many such rules, so constants can be uniform and
+the assertions apply along subsequences if the rule varies.
+
+The last assertion counts actual updates. Its accumulated
+readout time is only polylogarithmic. No conclusion about all
+later polynomial deadlines, all scalings, or gates of unbounded
+size is intended. In particular a failure in this theorem can
+occur for functions that admit other learning strategies.
+
+\paragraph{Why there are two feature updates.}
+The first-layer gradient with respect to one weight contains
+an explicit factor $x_i$. It can use degree $k-1$ of a random
+field, whereas the initial upper updates need degree $k$.
+The scale $D$ falls between their inverse sizes. Thus after one
+step the bottom neurons take signs of random linear functionals
+of \eqref{eq:p}. Each upper neuron then sees the different
+groups with different derivative weights. This allows the second
+gradient step to isolate one group at a time. We prove this
+while accounting for the fact that the forward matrix in the
+second step has already been used backwards in the first.
+
+\input{bottom}
+\input{exposure}
+\input{upper}
+\input{fit}
+\end{document}

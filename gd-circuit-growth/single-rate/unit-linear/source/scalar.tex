@@ -1,0 +1,146 @@
+\section{The two patterns and their reverse signals}\label{sec:scalar}
+
+We state the scalar calculation in normalized coordinates.
+The two patterns $+$ and $-$ stand for $R_f(x)=+1,-1$.
+Their first activations are $\Phi_1(\pm)=\pm\sgn W_1$
+for a standard normal $W_1$. In the recursion, $W_l$ will
+denote a scalar Gaussian, unrelated to the weight matrix $W$.
+Use $m(z)=\phi'(z)=\operatorname{sech}^2 z$ for the mask
+function in what follows.
+
+\subsection{Forward laws}
+
+Let $q,t$ denote two old variances, both indexed by the
+current layer $l$. Where the layer is clear we suppress its
+index and mark the next layer by a superscript $+$. Start
+at $l=1$ with $q=1,t=2$. With a standard normal $G$ and
+the notation $[h](x,v)=\E_G h(x+\sqrt v G)$, set
+\begin{equation}\label{eq:old}
+\begin{gathered}
+ P\sim\N(0,q),\quad v=t-q,\quad
+ H_0=[\phi](P,v),\quad D=[m](P,v),\\
+ \chi=\sqrt{\E D^2},\quad
+ q^+=1+\E H_0^2,\quad t^+=2-\E D .
+\end{gathered}
+\end{equation}
+Here $H_0$ denotes a local smoothed activation. Use $D'=[m'](P,v)$.
+
+At a layer write
+$\bar\Phi=(\Phi(+)+\Phi(-))/2$ and
+$\Delta=(\Phi(+)-\Phi(-))/2$.
+At each $l\ge2$ the forward state from layer $l-1$ is
+\begin{align}
+ r&=\E\Phi_{l-1}(+)^2,&
+ c&=1+\E H_{0,l-1}\Phi_{l-1}(+),&
+ \delta&=\E\Delta_{l-1}^2,&
+ \beta&=\E W_{l-1}\Phi_{l-1}(+).
+                                                        \label{eq:state}
+\end{align}
+Initially at $l=2$ these are $1,1,1,\cst$, respectively.
+Use a centered Gaussian pair $P,M$ of variances $q,1+r-\delta$
+and covariance $c$. Independently take $N,W_l$ independent
+standard normals. Write
+\begin{align}
+ \epsilon&=\sqrt\delta,\quad \gamma=\beta/\epsilon,\quad
+ h=\beta D/\chi,\quad h'=\beta D'/\chi,\quad
+ R=\epsilon N+h W_l,\quad Z_\pm=M\pm R, \notag\\
+ \Phi(\pm)&=\phi(Z_\pm),\qquad F_\pm=m(Z_\pm),\qquad
+ F_e=(F_++F_-)/2,\qquad F_o=(F_+-F_-)/2.                 \label{eq:forward}
+\end{align}
+In particular $\bar\Phi,\Delta$ are orthogonal by symmetry under
+$R\mapsto-R$. Both $\delta$ and $\beta$ stay strictly positive,
+the latter by Gaussian integration by parts:
+\begin{equation}\label{eq:forwardstep}
+ \frac{\beta^+}{\beta}=\frac{\E D F_+}{\chi},\qquad
+ r^+=1-\E F_+,\quad c^+=1+\E H_0\Phi(+),\quad
+ \delta^+=\E\Delta^2 .
+\end{equation}
+
+\subsection{Reverse laws}
+
+The incoming reverse signals $g_\pm$ at layer $l$ are divided by
+$\prod_{j=l+1}^H\chi_j$, the standard deviation of the old
+incoming signal. This positive factor leaves all sign tests
+unchanged. Generate two further independent standard normals
+$\eta_e,\eta_o$, independent of the forward variables, and write
+\begin{equation}\label{eq:reverse}
+ g_\pm=\rho W_l+\epsilon\sqrt E\,\eta_e
+       \ \pm\epsilon\sqrt K\,\eta_o
+       \ \pm\big(u H_0+w\Phi(\pm)\big),\qquad
+ u=\beta U,\quad w=\beta T_*,\quad \Lambda=U+T_* .
+\end{equation}
+The capital $E,K$ here are normalized residual variances.
+At $l=H$ use $\rho=1,\ U=\Lambda=E=K=0$.
+Write $Q_\pm=F_\pm g_\pm$, $Q_e=(Q_++Q_-)/2$ and
+$Q_o=(Q_+-Q_-)/2$. Moving down one layer from $l\ge3$,
+use a superscript $-$ for the new values. Then
+\begin{gather}
+ \rho^-=\E[D W_l Q_+]/\chi^2,\quad
+ (\epsilon^-)^2 E^-=\E Q_e^2/\chi^2-(\rho^-)^2,\quad
+ (\epsilon^-)^2 K^-=\E Q_o^2/\chi^2,                    \label{eq:reversevar}\\
+ u^-=\E\big[h'W_l\big(m'(Z_+)g_++w F_+^2\big)
+                    +u D F_+\big]/\chi,\quad
+ w^-=\E\big[m'(Z_+)g_++w F_+^2\big]/\chi .             \label{eq:reversemean}
+\end{gather}
+Set $U^-=u^-/\beta^-$ and $\Lambda^-=(u^-+w^-)/\beta^-$.
+
+\paragraph{Derivation from the two-pattern reduction.}
+In Section~2 of \cite{linear}, the old incoming field standardized
+at each layer is $W_l$. Its masked query, in our units, is
+$DW_l$. The two new Gaussian forward calls have Gram matrix
+that of $\Phi_{l-1}(\pm)$ and covariance with the old call
+given by their inner products with $H_{0,l-1}$. Adding the
+common bias gives their mean $M$ and half difference $\epsilon N$,
+with the covariances above. The projection onto the old reverse
+call adds $\pm hW_l$ by \eqref{eq:state}, since the normalized
+old query has norm $\chi$ and the old incoming scalar in the
+preceding layer has been standardized. This is also the
+forward projection formula in Section~3 of \cite{linear}.
+
+In reverse, the Gaussian call at the preceding layer has
+Gram matrix that of $Q_\pm/\chi$ and covariance with the old
+standardized incoming field given by $D W_l/\chi$. Under
+negation of $N,W_l,\eta_e$ the two forward patterns exchange
+and $Q_\pm$ become $-Q_\mp$. Thus $Q_e$ is orthogonal to
+$Q_o$, and only the even part has covariance with the old
+incoming field. This proves \eqref{eq:reversevar}.
+The remaining projection sends the old and new local forward
+Gaussian calls to $H_{0,l-1},\Phi_{l-1}(+),\Phi_{l-1}(-)$.
+Its coefficients are the expectations of the partial derivatives
+of $Q_+/\chi$ in those three calls, by Gaussian integration by
+parts. This identity follows directly by pairing with each
+coordinate of the jointly Gaussian calls. Differentiating
+in the old call affects $H_0,h$ through $P$, and in the
+positive new call affects only $Z_+$ directly. The negative
+new call has derivative zero. This gives \eqref{eq:reversemean}.
+The negative pattern has opposite coefficients on its own
+two calls by the exchange just described. This proves
+\eqref{eq:reverse} by induction. Only the local laws enter
+the deterministic expectations, so no coupling between
+layers beyond these formulas is needed.
+
+\subsection{The sign test}
+
+Start with $S_1(+)=\Phi_1(+)$. At layers $2\le l<H$ put
+\begin{equation}\label{eq:test}
+ a_l=\frac{\E\Delta_{l-1} S_{l-1}(+)}
+            {1+\E\bar\Phi_{l-1} S_{l-1}(+)},\qquad
+ S_l(+)=\sgn\{\mu[(1+a_l)Q_+-(1-a_l)Q_-]\}.
+\end{equation}
+These are the two coefficients in the sign test of \cite{linear}
+after division by their positive average, with the label
+correlation retained. For $H\ge3$ the remaining condition for
+Theorem~\ref{th:learn} is
+\begin{equation}\label{eq:goal}
+                       \E\Delta_{H-1} S_{H-1}(+)\ne0.
+\end{equation}
+We have $a_2=1$ and $|a_l|<1$ afterwards. A stronger bound,
+useful when $\epsilon$ is small, is
+\begin{equation}\label{eq:abound}
+               |a_l|/\epsilon\le(1-r+\delta)^{-1/2}.
+\end{equation}
+Indeed the orthogonal functions $\Delta_{l-1},\bar\Phi_{l-1}$
+have squared norms $\delta,r-\delta$. If
+$y=\E\bar\Phi_{l-1} S_{l-1}(+)$, Bessel's inequality bounds
+$a_l^2/\delta$ by $(1-y^2/(r-\delta))/(1+y)^2$. Its maximum
+is $1/(1-r+\delta)$, with the zero-norm case immediate.

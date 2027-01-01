@@ -1,0 +1,33 @@
+\section{Freezing one factor or linearizing}
+
+It remains to prove the last part of Theorem~\ref{thm:main}.
+If one of $a,V,W$ is held at initialization, the derivative
+restricted to the two remaining arrays satisfies
+\[
+                      \|J_\Theta^{\rm train}\|_{\op}
+                                  \le C\lambda L
+\]
+in both sample and test RMS. When $a$ is fixed, this
+follows from~\eqref{eq:derivative} and~\eqref{eq:J} by
+removing the readout block and using $\|a_0\|\le2$.
+When $W$ is fixed, use~\eqref{eq:feature} for $U_2^0$
+and vary $V$ and $a$. When $V$ is fixed, use
+$\|U_3-U_3^0\|_{\rms}\le C\|U_2-U_2^0\|_{\rms}$
+and $\|V_0\|_{\op}\le C$. In each case the input matrix
+errors are negligible by Section~\ref{sec:features}.
+
+Until sample residual RMS exceeds two,
+$L^+\le(1+C\lambda)L+d^{-50}$. Thus $L$ stays bounded
+through each fixed $C_0/\lambda$ steps, giving
+$\|F_t\|_{\rms}=O_{C_0}(\lambda)$ by~\eqref{eq:J}.
+This closes the residual estimate and proves the freezing
+claim.
+
+For the linearization the initial derivative $J_0$ in
+\emph{all} parameters has norm $O(\lambda)$ into both
+sample and test RMS, using also the pointwise bound on
+the $B$ derivative. The sample residual update is
+$I-J_0J_0^*$, the ordinary tangent kernel iteration~\cite{kernel}.
+It is a contraction. Each step therefore changes the test
+score by $O(\lambda^2)$ in RMS. The initial score already
+has vanishing RMS, so summation proves the last assertion.

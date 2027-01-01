@@ -1,0 +1,193 @@
+\section{How many examples and steps are necessary?}\label{sec:criterion}
+
+Let $\HH$ denote the reproducing kernel Hilbert space of $K$
+on the cube. In the Walsh basis its squared norm is
+$\|g\|_\HH^2=\sum_j\lambda_j^{-1}\|P_jg\|_2^2$.
+Write $K_x=K(x^\top\cdot/d)$ and $V_t y$ for the kernel
+predictor trained from zero on target $y$ for $t$ iterations
+of~\eqref{eq:emp}. Thus $U_t=F_0+V_t(f-F_0)$.
+Let $G$ be the $n$-point Gram matrix and also write $y$
+for the column of sampled values. Spectral calculus gives
+\begin{equation}\label{eq:norm}
+             \|V_t y\|_\HH^2
+       \le\alpha t\|y\|_n^2,\qquad
+             \|V_t y\|_\HH^2\le c^{-1}n\|y\|_n^2
+                        \quad\text{if }G\ge cI .
+\end{equation}
+Indeed $V_t y$ is a combination of sample kernel sections
+with coefficient vector $g_t(G)y$, where
+$g_t(s)=(1-(1-\alpha s/n)^t)/s$ with its continuous value
+at zero. Its squared norm uses the multiplier
+$s g_t(s)^2\le\min(\alpha t/n,1/s)$.
+Also for a population function $y$,
+\[
+     y-V_t y=(I-\alpha A_n)^t y,\qquad
+             A_n=\frac1n\sum_i K_{X_i}\otimes K_{X_i}
+                     \quad\text{on }\HH .
+\]
+In particular $\|V_t y\|_\HH\le\|y\|_\HH$.
+
+\subsection{One omitted observation}
+
+We first prove an upper bound with no logarithmic loss in
+the sample size. Write $N=n+1$ and let $G$ now be the
+$N$-point Gram matrix. For this auxiliary sample keep the
+denominator $n$ in the step, so that $B=I-\alpha G/n$
+still has spectrum in $[0,1]$. Write $r_t=B^t y$ for the
+residuals. If point $i$ is omitted, the residual at that
+point after training on the other $n$ observations is
+\begin{align}
+       r_t^{(-i)}(i)
+       &= r_t(i)+\frac{\alpha}{n}\sum_{s<t} c_{i,t-1-s}\,r_s(i),
+                  \label{eq:loo}\\
+       c_{i,l}
+       &=G_{ii}-G_{i,-i}\,g_l(G_{-i,-i})\,G_{-i,i}
+                             \in [0,K(1)].\nonumber
+\end{align}
+To check this identity, keep all $N$ residuals in both runs.
+Dropping the $i$th column of $G$ adds the forcing
+$\alpha G_{\cdot i}r_s(i)/n$ to the difference recurrence.
+Propagating this column for $l$ steps under the reduced
+update gives the displayed coefficient in row $i$. The
+bounds follow from $0\le g_l(s)\le 1/s$ on positive
+eigenvalues and the Schur complement of a positive
+semidefinite matrix, or by continuity at singular matrices.
+
+\begin{lemma}\label{lem:upper}
+For $n\le d^M$, $t\le d^A$, $t\ge1$, and labels with
+$\E_x |y|^4\le C_*$, one has
+\begin{equation}\label{eq:upper}
+ \E\|y-V_t y\|_2^2\le
+ C\min\left\{\|y\|_2^2,\left(\frac1t+\frac1n\right)
+                       \|y\|_\HH^2\right\}+o(1).
+\end{equation}
+Here the expectation is over the sample. The additive error
+is smaller than any inverse power, with constants allowed
+to depend on $M,A,C_*$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:gram}, outside an exceptional event of
+superpolynomially small probability $G\ge cI$. On this event
+\[
+ \|r_s\|_N\le e^{-c' s/n}\|y\|_N,\qquad
+ \|r_s\|_N\le C(s+1)^{-1/2} e^{-c' s/n}\|y\|_\HH .
+\]
+The second bound uses the singular values of the evaluation
+map $\HH\to\R^N$ with RMS norm, which are
+$\sqrt{\lambda(G)/N}$ for eigenvalues $\lambda(G)$.
+Use half the decay for the displayed exponential and
+maximize the remaining scalar multiplier. Apply the RMS
+triangle inequality over $i$ in~\eqref{eq:loo}. The convolution
+costs at most $C\|y\|_N$ by the first estimate or
+$C\|y\|_\HH/\sqrt n$ by the second. On the exceptional event,
+$\|r_s\|_N\le\|y\|_N$ still holds and the cost is at most
+$C(T+1)\|y\|_N$. Taking squared expectations, using
+Cauchy--Schwarz for the exceptional event and exchangeability
+for the omitted point, proves~\eqref{eq:upper}.
+\end{proof}
+
+\subsection{Matching obstructions}
+
+Apply Lemma~\ref{lem:network} with vanishing error and failure
+probability, say $1/d$. At small initialization we can work
+with $V_t f$. For sample sizes beyond a fixed polynomial in
+$d$ the population formula $V_t f=(I-(I-\alpha K)^t)f$
+up to vanishing error already proves the criterion.
+Indeed for each fixed $j$ attenuation tends to zero at time
+$T$ exactly if $T/d^{r(j)}\to\infty$, and for $j$ above a
+fixed odd $J>A+2$ attenuation tends uniformly to one. Here
+and below one can increase the sample threshold to make
+$n/d^{r(J)}\to\infty$. We treat all remaining $n\le d^M$
+for fixed $M$.
+
+If~\eqref{eq:criterion} holds, the norm of $P_{>J}f$ tends
+to zero. For the remaining finitely many levels use the
+second bound in~\eqref{eq:upper} when both ratios $n/d^{r(j)}$
+and $T/d^{r(j)}$ diverge and the first when the label component
+vanishes. Equivalently take the minimum in that bound for
+each level. The fourth moments are uniformly bounded by the
+cube inequality $\|h\|_4\le 3^{j/2}\|h\|_2$ for polynomials
+of degree at most $j$, recalled below. The tail also has
+bounded fourth moment by subtraction. This proves sufficiency.
+
+Conversely the predicted norm above $J$ tends to zero
+uniformly through time $T$ by~\eqref{eq:norm} and
+Lemma~\ref{lem:spectrum}. Thus a successful stopping rule
+requires $\|P_{>J}f\|_2\to0$. If~\eqref{eq:criterion} fails,
+pass to a subsequence where all norms through $J$ converge
+and group the levels by their common value of $r(j)$.
+In the only possible tie, even $j-1$ and odd $j$ for fan-in
+$\tanh$, the two eigenvalues are exactly equal by the
+augmented-cube calculation. Choose the highest group having
+positive limiting norm, let $j$ be its top degree, and let
+$h$ be the normalized projection of $f$ on that group.
+By monotonicity of $r$ we may assume $\min(n,T)\lambda_j$
+is bounded. For $f_{\rm lower}$, the part in strictly lower
+groups, the projection of its learned output on $h$ satisfies
+\[
+   |\ip{h}{V_t f_{\rm lower}}_{L^2}|
+     \le \sqrt{\lambda_j}\|f_{\rm lower}\|_\HH=o(1).
+\]
+The higher tail contributes $\opp(1)$ to the projection by
+\eqref{eq:norm}, since its sample RMS tends to zero in
+probability and $G\ge cI$ with high probability.
+
+Two inequalities bound the fraction of $h$ itself that can
+be learned. First Jensen's inequality on the spectral measure
+of $A_n$ at $h/\|h\|_\HH$ gives
+\begin{equation}\label{eq:time}
+          1-\ip{h}{V_t h}_{L^2}
+   \ \ge\ (1-\alpha\lambda_j\|h\|_n^2)^t .
+\end{equation}
+Indeed the left side equals the corresponding quadratic form
+of $(I-\alpha A_n)^t$. Second, on the event of
+Lemma~\ref{lem:gram} with cutoff $J$, the sample vector
+$z=(h(X_i))_i$ satisfies $G\ge\lambda_j zz^\top+cI$.
+Thus, using the order reversal for inverses,
+\begin{equation}\label{eq:sample}
+  \ip{h}{V_t h}_{L^2}
+     =\lambda_j z^\top g_t(G) z
+     \le \lambda_j z^\top G^{-1}z
+     \le\frac{n\lambda_j\|h\|_n^2}{c+n\lambda_j\|h\|_n^2}.
+\end{equation}
+With probability at least $9/10$, $\|h\|_n^2\le 10$.
+Also $\alpha\lambda_j\|h\|_n^2\le1/4$ by the operator norm
+bound. If $T\lambda_j$ is bounded use~\eqref{eq:time},
+and if $n\lambda_j$ is bounded use~\eqref{eq:sample}.
+In either case a fixed positive fraction of this projection
+is missing simultaneously at all allowed times with probability
+bounded away from zero. This proves necessity.
+
+\subsection{Passing to Boolean functions}\label{sec:boolean}
+
+We recall the elementary low-degree argument in~\cite{junta}.
+The cube inequality above follows by induction on dimension
+using $h=v+x_i w$. Expand
+$\E h^4=\E(v^4+6v^2w^2+w^4)$, use Cauchy--Schwarz on the
+middle term and the bounds for degrees $j$ and $j-1$ on $v,w$.
+
+For fixed $J$, if $\|P_{>J} f\|_2=o(1)$ and $f$ is Boolean,
+put $p=P_{\le J}f$. Then $\|1-p^2\|_2=o(1)$ by interpolation
+between $L^2$ and $L^8$ for $p-f$ and H\"older's inequality.
+The eighth moment is bounded by the cube inequality applied
+to $p^2$ and $p$. For a coordinate $i$ write $p=v+x_i w$
+and $b_i=\|w\|_2^2$. Denote the half-difference in bit $i$
+by $\partial_i$. Then
+\[
+       b_i=\E[v^2w^2+w^4+(1-p^2)w^2]
+       \le \tfrac14\|\partial_i(p^2)\|_2^2
+               +9^J b_i^2+3^J\|1-p^2\|_2 b_i .
+\]
+Thus the sum of $b_i$ over $b_i\le1/(4\cdot 9^J)$ is at
+most $J\|1-p^2\|_2^2=o(1)$ eventually, using Parseval on
+the derivatives of $p^2$. Since $\sum b_i\le J$, only
+boundedly many other coordinates remain. Projecting onto
+functions of these remaining bits drops squared norm at
+most the sum just bounded. Rounding to the nearer sign gives
+a bounded junta $g_d$ disagreeing with $f$ on probability
+$o(1)$. Its nonzero Fourier coefficients are bounded away
+from zero by discreteness. Consequently~\eqref{eq:criterion}
+holds if and only if the highest degree of $g_d$ satisfies
+the two stated resource conditions. This completes the
+proof of Theorem~\ref{thm:main}.

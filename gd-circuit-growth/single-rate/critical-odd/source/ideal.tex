@@ -1,0 +1,155 @@
+\section{The deterministic matrix problem}\label{sec:ideal}
+
+The first hidden layer determines a feature map at initialization.
+For $g\sim\N(0,I_d/d)$ put
+\[
+    K(x,x')=\E_g\tanh(g^\top x)\tanh(g^\top x').
+\]
+As an operator on the cube a kernel acts by uniform averaging
+in its second argument. Write $\lambda_j$ for the eigenvalue
+of $K$ at level $j$. Let $\mathcal D$ be the set of odd subsets
+of $[d]$ and let $E=\R^{\mathcal D}$ with its usual Euclidean
+inner product.
+\begin{lemma}\label{lem:spec}
+For every fixed odd $j$, $\lambda_j\asymp_j d^{-j}$ and
+$\sup_{l\ge j}\lambda_l\le C_j d^{-j}$. The even eigenvalues
+vanish. The feature map
+\[
+             u(x)=(\sqrt{\lambda_{|S|}}\chi_S(x))_{S\in\mathcal D}
+\]
+satisfies $u(x)^\top u(x')=K(x,x')$. Its second moment
+$\Sigma=\E_x u(x)u(x)^\top$ has operator norm $O(1/d)$.
+\end{lemma}
+\begin{proof}
+The kernel is a series in $x^\top x'/d$ whose coefficients
+are the squared normalized Hermite coefficients of $\tanh$
+on a standard normal. This follows from the Gaussian Hermite
+generating function. The series has only odd powers, with
+sum at one bounded by one. Every odd coefficient is positive.
+Indeed the coefficient at $j$ is
+$|\E\tanh^{(j)}(Z)|^2/j!$ for a standard normal $Z$.
+For odd $j$ the expectation in absolute value is
+\[
+    \frac1{2\pi}\int_{\R}|t|^{j-1} e^{-t^2/2}
+                         \frac{\pi t}{\sinh(\pi t/2)}\,\dd t>0 ,
+\]
+using the Fourier transform of $\tanh'$. The transform follows
+by substituting $s=e^{2x}$ in the integral and using the beta
+integral and gamma reflection formula.
+
+For a power $p$ the eigenvalue at $\chi_S$ is the probability
+that $p$ independent draws from $[d]$ visit exactly the indices
+in $S$ an odd number of times. In particular it is $j!d^{-j}$
+for $p=j=|S|$. For any $p$ it is at most $\binom dj^{-1}$
+by symmetry and cannot increase upon adding two indices to $S$.
+For the latter fact condition on all draws outside those two
+indices. When the number of remaining draws is positive the
+two parity patterns have equal probabilities, and otherwise
+only the smaller support is possible. These facts give the
+assertions including the bound through degree $d$.
+\end{proof}
+
+\subsection{The iteration}
+
+Use one extra unit vector $e$ orthogonal to $E$ and write
+$E_+=\R e\oplus E$. The reference has a column
+$\ca\in E_+$ and a matrix $\cW:E\to E_+$. Initially
+$\ca=e$ and $\cW$ is the inclusion. At each step set
+\begin{align}
+     p&=\tfrac12\cW^\top\ca,\qquad
+     \F(x)=p^\top u(x),\qquad r=f-\F,\nonumber\\
+     v&=\E_x r(x)u(x)=w-\Sigma p,\qquad w=\E_x f(x)u(x),
+             \qquad q=\eta/2,\label{eq:v}\\
+     \ca^+&=\ca+q\cW v,\qquad
+            \cW^+=\cW+q\ca v^\top .\label{eq:ideal}
+\end{align}
+Superscript $+$ denotes the next step. We use $t$ subscripts
+as needed. This system is deterministic. Although the dimension
+of $E$ is exponential, only the span of one vector per odd
+degree matters in~\eqref{eq:v}, namely the components of $w$
+on those degrees. The large space is convenient for the proof.
+
+To explain the factors, write $u^0(x)=h_0(x)/\sqrt m$, where
+$h_0$ denotes the first hidden vector at initialization.
+The odd part of $\sigma$ is $z/2$ and its derivative has even
+part $1/2$. Thus if the first layer is kept at initialization
+and the residual in a population gradient is any odd function
+$r$, the updates to the physical arrays $a,W$ are exactly
+those of~\eqref{eq:ideal} with $v=\E r u^0$. At initialization
+the columns of $[a\ W]$ have expected Gram matrix $I$, and
+their rows are centered Gaussian. Updating by a prescribed
+sequence of odd residuals keeps the row law centered Gaussian.
+The mean even output therefore vanishes. These observations
+suggest~\eqref{eq:v}--\eqref{eq:ideal}. Sections~\ref{sec:ref}
+and~\ref{sec:transfer} will justify them along finite empirical
+training with the actual residuals and all arrays moving.
+
+\subsection{Balance and descent}
+
+Throughout the deterministic argument write $a_*=\|\ca\|^2$,
+$J=I-2ee^\top$ on $E_+$ and $\mathcal L=\|r\|_2^2/2$.
+We use constants depending on the fixed degree cutoff and
+budget exponent, uniformly over the target. A subscript on
+a vector such as $p_{\le k}$ means restriction to coordinates
+of the indicated degrees.
+
+\begin{lemma}\label{lem:balance}
+Under~\eqref{eq:budget}, for every step through the deadline,
+\begin{align}
+ &\left\|\cW\cW^\top-\ca\ca^\top-J\right\|_{\op}\le Cq,\quad
+       \tfrac12\le a_*\le C_k d^{k/2},\qquad
+        a_*\asymp 1+\|p\|,\label{eq:balance}\\
+ &\mathcal L-\mathcal L^+
+       \ge c q(a_*\|v\|^2+\|\cW v\|^2).\label{eq:drop}
+\end{align}
+In particular $\|r\|_2\le1$, $\|\cW\|_{\op}^2\le C a_*$,
+and $\|P_{>k}\F\|_2=O_k(d^{-1})$.
+\end{lemma}
+\begin{proof}
+For the moment suppose the operator error in~\eqref{eq:balance}
+is at most $1/4$, $a_*\le M d^{k/2}$ and $\|r\|_2\le1$.
+Here $M$ is a large constant to be fixed. Testing in direction
+$e$ gives $a_*\ge 3/4$. Also $\|\cW\|_{\op}^2\le a_*+2$ and
+$|4\|p\|^2-a_*^2|\le2a_*$ by testing on $\ca$. Thus
+$a_*\asymp1+\|p\|$. Direct multiplication gives
+\[
+     p^+-p=\frac q2 D v,\qquad
+     D=a_* I+\cW^\top\cW+2q(p^\top v)I .
+\]
+Here $|p^\top v|=|\ip{\F}{r}_{L^2}|\le2$.
+For small $q$, $D$ lies between fixed positive multiples
+of $a_* I+\cW^\top\cW$. The exact decrease of $\mathcal L$ is
+\[
+       \frac q2 v^\top D v-\frac{q^2}8 v^\top D\Sigma D v .
+\]
+By taking $c_k$ small after $M$,
+$q\|D\|_{\op}\|\Sigma\|_{\op}$ is small. This proves
+\eqref{eq:drop}. The balance matrix
+$\cW\cW^\top-\ca\ca^\top$ changes by
+\[
+       q^2\left(\|v\|^2\ca\ca^\top-\cW v v^\top\cW^\top\right).
+\]
+The sum of its operator norm changes is at most $Cq$ by
+\eqref{eq:drop}. Decrease $c_k$ to keep this below $1/4$.
+
+It remains to ensure $a_*\le M d^{k/2}$. If a step first
+crosses this threshold we still have the balance and loss
+bounds there. Write $a_{\max}$ for the largest $a_*$
+through this step. The low-degree projection of $p$ has
+norm at most $C_k d^{k/2}$ by $\|\F\|_2\le2$ and
+Lemma~\ref{lem:spec}. For the remaining columns,
+\[
+    \|\cW_{>k}\|_{\op}
+       \le 1+C_k \sqrt{a_{\max}}\,\tau\,d^{-(k+2)/2} ,
+\]
+by summing updates, since $\|v_{>k}\|\le C_k d^{-(k+2)/2}$.
+Thus at the largest value
+\[
+        a_{\max}\le C_k(1+d^{k/2}+\sqrt{a_{\max}})
+                              +o(a_{\max}).
+\]
+This rules out a first crossing for $M$ large enough. The
+choice of $M$ used only constants from the balance tolerance
+and the feature spectrum. Finally
+$\|P_{>k}\F\|_2\le C_k d^{-(k+2)/2}\|p\|$ as claimed.
+\end{proof}

@@ -1,0 +1,101 @@
+\section{Learning curves}\label{sec:curves}
+
+There are two kernels. One gives the covariance of the random
+function present before training at $\rho=\theta=0$. The other
+determines the training dynamics. Both can be calculated by
+one recursion of length $L$.
+
+Write $u=x^\top x'/d$, $q_0(u)=u$. For unit biases let
+$\beta_l=1$ for all $l$. For fan-in biases put
+$\beta_1^2=1/d$ and $\beta_l=0$ for $l>1$. Dropping the
+$1/m$ variances in the latter layers here costs a vanishing error
+proved in Section~\ref{sec:network}. Given $q_{l-1}$ take
+centered jointly Gaussian $Z,Z'$ of common variance
+$q_{l-1}(1)+\beta_l^2$ and covariance $q_{l-1}(u)+\beta_l^2$.
+Define
+\begin{align}
+ q_l(u)&=\E\phi(Z)\phi(Z'),\qquad
+ p_l(u)=\E\phi'(Z)\phi'(Z'),\nonumber\\
+ Q(u)&=q_L(u),\qquad
+ K(u)=Q(u)+\ind_{\{\rho=0\}}\sum_{l=2}^L q_{l-1}(u)\prod_{i=l}^L p_i(u).
+ \label{eq:kernel}
+\end{align}
+The first weight matrix has only $d$ inputs per neuron and
+does not appear in this sum. There is also no bias term in the
+sum because each neuron has just one bias.
+The kernels have bounded diagonal, uniformly in $d$. We assume
+\begin{equation}\label{eq:alpha}
+           0<\alpha\le (4\sup_d K(1))^{-1}.
+\end{equation}
+Regard $K$ as the operator $Kg(x)=\E_{x'} K(x^\top x'/d)g(x')$,
+and likewise for $Q$. Their eigenvalues on degree $j$ are
+$\lambda_j$ and $\mu_j$, respectively. Let
+$w_j=\binom dj\mu_j$. For fixed $j$ we have
+$\lambda_j\asymp d^{-r(j)}$.
+
+Suppose the sample size lies between successive scales.
+More precisely, choose a fixed cutoff $k\ge0$ with
+\begin{equation}\label{eq:window}
+        r(k)<r(k+1),\qquad
+           d^{r(k)}\ll n\ll d^{r(k+1)},
+\end{equation}
+where $\ll$ denotes a ratio tending to zero.
+Also allow $k=-1$ when $n\ll d^{r(0)}$. Alternatively, for all
+sufficiently large polynomial sample sizes $n\ge d^{B'}$,
+set $k=d$. The constant $B'$ depends on $A$ and the fixed
+hyperparameters. Define
+\[
+    R_t=\sum_{j=0}^d b_{t,j}P_j,\qquad
+    b_{t,j}=
+    \begin{cases}
+      (1-\alpha\lambda_j)^t& j\le k,\\
+      1& j> k .
+    \end{cases}
+\]
+
+\begin{theorem}[Between sample thresholds]\label{thm:path}
+For the indicated sample sizes, uniformly in $0\le t\le T$,
+\begin{equation}\label{eq:path}
+       \left\|F_t-\big((I-R_t)f+R_t F_0\big)\right\|_2=\opp(1).
+\end{equation}
+For $\rho+\theta>0$, test mean squared error is therefore
+$\sum_j b_{t,j}^2\|P_j f\|_2^2+\opp(1)$.
+For $\rho=\theta=0$ put $Z_0=\E_x F_0(x)$ and
+$v_t=\sum_{j=1}^d b_{t,j}^2 w_j$. Then $v_t$ is bounded
+below by a positive constant and
+\begin{align}
+ \|F_t-f\|_2^2 &=
+ b_{t,0}^2(\E_x f-Z_0)^2+\sum_{j=1}^d b_{t,j}^2\|P_j f\|_2^2
+                + v_t +\opp(1),\label{eq:mse}\\
+ \pr_x(f(x)F_t(x)<0)&=
+   \E_x\Phi\left(-\frac{f(x)((I-R_t)f(x)+b_{t,0}Z_0)}{\sqrt{v_t}}\right)
+       +\opp(1)\label{eq:sign}
+\end{align}
+with the second formula for Boolean labels. The error terms
+are uniform over the same times.
+\end{theorem}
+
+Here $\opp(1)$ denotes convergence to zero in probability.
+For example, take unit biases and a parity of fixed degree $s\ge1$.
+Suppose $k\ge s$ and $t/d^s\to\tau\in(0,\infty)$.
+Then $b_{t,s}\to e^{-\tau\alpha c_s}$ for
+$c_s=s![u^s]K(u)>0$. With full fan-in readout the sign error is
+\[
+     \Phi\left(-\frac{1-e^{-\tau\alpha c_s}}{\sqrt{v_t}}\right)
+              +\opp(1).
+\]
+The term $v_t$ measures random variation left in the predictor
+even if a large part of the target has been fitted. At small
+readout initialization the squared error tends instead to
+$e^{-2\tau\alpha c_s}$, with $K$ evaluated for the corresponding
+choice of $\rho$.
+
+\paragraph{Proof outline.}
+The kernel spectrum is calculated next. Section~\ref{sec:network}
+bounds the difference between finite networks and empirical kernel
+training. Section~\ref{sec:criterion} gives the sample and time
+criterion, including critical sample sizes such as $n\asymp d^2$.
+Section~\ref{sec:loo} proves~\eqref{eq:path} by analyzing what a
+kernel predictor does at a single omitted observation.
+Section~\ref{sec:noise} treats the initial randomness and sign errors.
+The last section characterizes a stronger accuracy requirement.

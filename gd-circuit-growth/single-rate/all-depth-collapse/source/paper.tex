@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Why a lost feature can stay lost at every fixed depth},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Rays}{\mathcal R}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert_m}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\md}{\mathsf m}
+\newcommand{\s}{\star}
+\newcommand{\sm}{\mathsf S}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Or}{\mathcal O}
+\newcommand{\Vf}{\mathfrak V}
+\newcommand{\Qt}{\mathfrak Q}
+\newcommand{\HH}{\mathfrak H}
+\newcommand{\Sg}{\mathfrak S}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\g}{\mathsf g}
+\newcommand{\wt}{\widetilde}
+\newcommand{\as}{\mathsf a}
+\newcommand{\fwd}{\mathrm{fwd}}
+\newcommand{\rv}{\mathrm{rev}}
+\newcommand{\pwr}{\mathbf p}
+\newcommand{\TT}{\mathsf T}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\wh}{\widehat}
+\title{Why a lost feature can stay lost\\at every fixed depth}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a dense Gaussian tanh network trained at one common
+rate on squared loss. For a class of Boolean rules with first
+Fourier signal at even degree, strong learning occurs precisely
+at two hidden layers. One hidden layer misses the even part of
+the label. Three or more hidden layers lose all predictive power
+in squared loss, even for tasks where a linear readout of
+their second layer would succeed. We prove this
+for every fixed depth through a polynomial number of updates,
+at all widths and sample sizes above polynomial thresholds.
+The model uses equal widths and a global output scale depending
+on the Fourier degree. After small random changes of input units
+the criterion covers every bounded Boolean junta of even first
+degree at least two.
+
+The difficulty is controlling later training on the neurons
+with small margins. These neurons can change substantially.
+We give an entropy estimate for a Gaussian vector shifted by
+a function of itself, allowing a short code for some of its
+dependence. We apply it to all hidden Gaussian matrices after
+two training steps. This permits a comparison with independent
+matrices even for events tested by a later adaptive trajectory.
+\end{abstract}
+
+\section{Depth and loss of information}
+
+Let $X$ consist of $d$ independent uniform signs and let $f(X)$
+be a sign depending on at most $r$ unknown bits, where $r$ is fixed.
+For analysis take these bits among the first $r$. Use characters
+$\chi_A(X)=\prod_{i\in A}X_i$ and coefficients
+$\widehat f(A)=\E f(X)\chi_A(X)$. Suppose the least degree with
+a nonzero coefficient is even, $k\ge2$, and set $j=k-1$. Define
+\[
+     p(x)_A=\sum_{i\in[r]\setminus A}x_i\widehat f(A\cup\{i\}),
+                       \qquad A\subseteq[r],\quad |A|=j.
+\]
+Suppose $p(x)\ne0$ on the cube. Write $R(x)=p(x)/\|p(x)\|_2$,
+let $\Rays$ be its fixed finite range, and put
+$M_v=\E f(X)\one_{\{R(X)=v\}}$. Assume some $M_v$ is nonzero.
+
+For a fixed number $H$ of hidden layers take width $m$ in each
+layer and write $\phi=\tanh$,
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_l h_{l-1}(x)+b_l,\qquad V_l=U_l/\sqrt m,\qquad
+                                                     2\le l\le H,\\
+ F(x)&=a^\top h_H(x)/(m L).
+\end{align*}
+All entries of $W,b_l,U_l,a$ start as independent centered
+Gaussian variables with variance $1/d$ in $W$ and one elsewhere.
+Use one sample of $n$ independent labeled examples, reused
+throughout. Train all these arrays by simultaneous gradient
+descent on the empirical mean of $(F-f)^2/2$, using the common
+step $m\eta L^2$ with
+\begin{equation}\label{eq:scale}
+ D=d^{j/2+\delta},\qquad L=D/\eta,\qquad \eta=d^{-\zeta},\qquad
+       T=\left\lfloor(\log d)^{1/4}/\eta\right\rfloor .
+\end{equation}
+Fix $0<\delta<1/2$. The scale uses the first degree $k$.
+Equivalently use the unscaled average $a^\top h_H/m$ and labels
+$L f$, take steps $m\eta$ and divide predictions by $L$.
+
+\begin{theorem}\label{thm:main}
+For any fixed $H\ge3$ there exist $B<\infty$ and $\rho>0$
+such that, for all fixed $0<\zeta<\rho$ and
+\[
+                m\ge d^B,\qquad n\ge d^B ,
+\]
+with probability tending to one the following hold.
+\begin{enumerate}
+\item Every test score through step $T$ is within $o(1)$ in RMS
+of a constant. In particular
+\[
+          \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2=1+o(1).
+\]
+\item If the direction $R$ determines $f$, a bounded linear
+readout of the second hidden layer has vanishing test mean
+squared error at every step from two through $T$, using the
+same readout. Each hidden layer above it is close in joint
+row and test RMS to an input-independent sign vector.
+\end{enumerate}
+Here the test input is independent of training and the bounded
+readout means $v^\top h_2/m$ with $\|v\|_2/\sqrt m=O(1)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:depth}
+For each fixed $H\ge1$ and sufficiently small fixed $\zeta>0$,
+under the same hypotheses on $f$,
+\[
+ \min_{0\le t\le T}\E_X(F_t(X)-f(X))^2=o(1)
+   \quad\Longleftrightarrow\quad
+           H=2\ \text{and } R\ \text{determines }f .
+\]
+In particular a target satisfying the direction test is learned
+at exactly one fixed depth. The claim for $H=1$ is proved in
+Section~\ref{sec:single} and the one for $H=2$ is the first
+projection criterion~\cite{projection}.
+\end{corollary}
+
+For example, take the majority of a fixed odd number of hidden,
+disjoint parities of even size $k$. The nonzero degree-$k$ terms
+are the gates with their nonzero singleton coefficients in the
+vote. Deleting one bit of a gate in the index $A$ recovers the
+deleted bit up to a fixed nonzero multiplier, so the direction
+determines all relevant inputs. The same training scheme with
+$H=2$ has vanishing test mean squared error by step $T$
+by~\cite{projection}. At $H=3$ there is a simpler proof of the loss of information
+using a uniform estimate on first-layer features~\cite{third}.
+Here we obtain it for every fixed larger depth.
+The conclusion concerns this choice of scales and deadline and
+does not exclude learning later or under other rates.
+
+\subsection{What has to be controlled}
+
+Write $\ip uv=u^\top v/m$, $\nr u=\sqrt{\ip uu}$ and let
+$\E_n$ denote training average. Superscripts indicate time. With
+$r_x=f(x)-F(x)$ and $A=a/L$ define
+\[
+   g_H=a,\qquad q_l(x)=\phi'(z_l(x))g_l(x),\qquad
+   g_{l-1}(x)=V_l^\top q_l(x),\quad l\ge2
+\]
+using componentwise products. The updates are
+\begin{align}
+ \Delta A&=\eta\E_n r_x h_H(x),\nonumber\\
+ \Delta[W,b_1]&=D\E_n r_x q_1(x)[x^\top,1],\nonumber\\
+ \Delta[V_l,b_l]&=D\E_n r_x q_l(x)[h_{l-1}(x)^\top/m,1],
+                                     \quad l\ge2 . \label{eq:gd}
+\end{align}
+For an upper parameter pair $[V,b]$ the scaled row length at $i$
+is $(m\|V_{i,:}\|_2^2+b_i^2)^{1/2}$. Its RMS over rows is
+$(\|V\|_{\HS}^2+\nr b^2)^{1/2}$. The operator norm of an
+unmodified initial $V_l^0$ is bounded with high probability,
+but individual entries of $V_l^0h$ can be large when $h$ is
+chosen adaptively.
+
+The first update learns a sign representation of $R$ at layer
+one. The second update creates signs at layer two that separate
+the classes when the label is determined by $R$. By the symmetry
+$(W^0,a^0)\mapsto(-W^0,-a^0)$ and odd $j$, these signs have
+vanishing overlap with the previous representation in that layer.
+The leading term in the third layer then comes from its bias
+update and loses the input distinctions. We recall these estimates
+from~\cite{third} in Section~\ref{sec:later}.
+
+To make this calculation persist we must control rare large
+initial matrix responses on later features. At an intermediate
+layer, even a small exceptional fraction of training examples on
+one neuron could activate it and produce a very large update.
+For the second hidden layer a uniform net over all first-layer
+weights suffices~\cite{third}. This would be expensive for the
+dense matrices farther up. Instead we show that, after removing
+a short description of the first two updates, the remaining
+arrays are close to independent Gaussians in relative entropy
+at the scale needed to rule out simultaneous failures on many
+neurons. This argument controls the initial matrix response on the entire
+cube on retained rows. To compare the two trajectories without
+a width cutoff, we allow a small number of extra row revelations
+and a short list of gradient corrections at each update.
+
+An error called \emph{small} is $O(d^{-\lambda})$ for a fixed
+$\lambda>0$. We may take \emph{negligible} errors smaller than
+any requested fixed inverse power of $d$ by raising the lower
+thresholds on width and sample size. Only finitely many such
+requests are made. Constants can depend on the fixed rule, depth
+and $\delta$.
+
+\input{entropy}
+\input{shift}
+\input{initial}
+\input{response}
+\input{later}
+\input{persistence}
+\input{single}
+\input{gains}
+\begin{thebibliography}{9}
+\bibitem{gains}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A Fourier support test for gradient descent after small input
+rescalings}. AI-works, 2026.
+\bibitem{projection}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{The first nonzero Fourier level as a test for learning hidden
+gates}. AI-works, 2026.
+\bibitem{third}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{When adding a third hidden layer prevents learning}.
+AI-works, 2026.
+\bibitem{recursion}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How wide is enough to track deep gradient descent by a
+Gaussian recursion?} AI-works, 2026.
+\bibitem{bonami}
+R.~O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

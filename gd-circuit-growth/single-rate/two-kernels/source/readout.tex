@@ -1,0 +1,94 @@
+\section{Control through a polynomial number of updates}
+\label{sec:time}
+
+\begin{proof}[Proof of Theorem~\ref{thm:curve}]
+First work on the list of Lemma~\ref{lem:coupling}. Denote by
+$U_j(x)$ the features $\sigma_\lambda(x)$ constructed there.
+By Lemma~\ref{lem:small} and the Gaussian bounds, the probability
+for a single ideal row of any of
+\[
+ \min_u |A_j(x_u)|<m^{-0.06},\qquad
+ |\alpha_j|<m^{-0.02},\qquad \max_u|G_j(x_u)|>\log m
+\]
+is at most $m^{-0.019}$ for large $m$. Here $n$ is at most
+$m^{1/100000}$ and at least a fixed positive power of $m$.
+Independent row concentration shows the fraction of such rows
+is at most $m^{-0.018}$. Remove also any row with error exceeding
+one in the last line of \eqref{eq:close} anywhere on the sample.
+This removes at most $n m^{-0.024}$ more. On the remaining
+rows the preactivation $z_2$ has magnitude at least $m^{0.04}$
+on the sample.
+
+The norm $\|a_t\|_M$ is bounded by $4+2\tau$ through the
+deadline. Indeed the update on $a_t$ contracts its homogeneous
+part since the current positive sample feature operator has norm
+at most one in row units. The forcing term has RMS at most $\eta$.
+Consequently the changes in $V,c$ are polynomially bounded
+over the entire run, directly from \eqref{eq:step}. The bottom
+margins on the sample persist above $m/2$ because the increments
+of $W,b$ while they hold are at most a polynomial times $e^{-m}$.
+On the retained upper rows the same induction gives training
+margins at least $m^{0.04}/2$ because both the changes in their
+parameters and the changes in their inputs are exponentially small.
+These two inductions use the first putative violation and the
+polynomial upper bound on the number of steps. The parameter
+changes so bounded also have exponentially small effect at
+any list point. This last statement needs no lower bound on
+$|z_2(x)|$ at a fresh point.
+
+The error in the ideal upper features at time two is at most
+$m^{-0.012}$ in row RMS by Lipschitz continuity. Dropping the
+exceptional rows in comparisons costs at most twice the square
+root of their fraction. Thus for all times from two onward,
+\[
+            \|H_t(x)-U(x)\|_M \le m^{-0.008}
+                      \qquad\text{on the list}.
+\]
+In particular, concentration of the ideal row averages in
+\eqref{eq:L}, and the bounds for $a_2$, give
+\begin{equation}\label{eq:Gramtime}
+ \left|\langle H_t(x),a_2\rangle_M-b_0(x)\right|
+ +\left|\langle H_t(x),H_s(y)\rangle_M-L(x,y)\right|
+         \le m^{-0.007}
+\end{equation}
+for all list points and all $s,t\ge2$ through the deadline.
+All extra concentration estimates used here have overwhelming
+probability.
+
+To see the effect of this error, telescope the actual readout
+increments. Put $\tau_t=(t-2)\eta$. Then
+\begin{equation}\label{eq:volterra}
+ F_t(x)= b_0(x)+\eta\sum_{s=2}^{t-1}\Emp
+             L(x,y)(f(y)-F_s(y))+ e_t(x)
+\end{equation}
+where $\sup_x |e_t(x)|\le C m^{-0.007}(1+\tau_t)^2$ on
+the list. The continuous version with zero error and the time
+integral in place of the sum is solved by \eqref{eq:answer}.
+Discretizing the integral on that solution introduces an error at
+most $2\tau_t\eta$, by the Lipschitz estimate of
+Corollary~\ref{cor:strong}. Let $D_t=F_t-R_{\tau_t}$ and
+let $e'_t$ include this additional error.
+
+On the sample the difference satisfies
+$D_t=e'_t-\eta\sum_{s=2}^{t-1}\mathcal L D_s$. Solving by
+substitution gives
+\[
+ D_t=e'_t-\eta\sum_{s=2}^{t-1}(I-\eta\mathcal L)^{t-1-s}
+                                  \mathcal L e'_s .
+\]
+Since $0\preceq\mathcal L\preceq I$, this costs a factor at most
+$1+\tau_t$ in sample RMS. Substitution back into
+\eqref{eq:volterra} costs at most another factor $1+\tau_t$
+for a fresh point. This gives sample RMS and individual test
+point errors at most $m^{-0.005}$ simultaneously throughout
+the stated window, outside an event of probability at most
+$2m^{-0.04}$ for a run with an appended test point.
+
+Finally the scores and reference scores are deterministically
+bounded by $C(1+m^{1/10000})$ on $\|a_0\|_M\le2$, including
+points where the coupling failed. The unconditional estimate on a
+fresh point bounds the expected squared supremum of errors there
+on this readout event by $O(m^{-0.01})$. Markov's inequality over
+the run gives the asserted test RMS estimate, including the two
+initial scores. The same bounds directly hold on the sample.
+\end{proof}

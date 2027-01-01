@@ -1,0 +1,183 @@
+\section{Moment bounds for initial scalar fields}\label{sec:initial}
+
+In this section and the next use the population scalar program
+just described. Write $\|\cdot\|_p$ for a scalar $L^p$ norm over
+its Gaussian variables, and $\langle\cdot,\cdot\rangle$ for
+the corresponding $L^2$ inner product. A scalar matrix acting on
+a vector is understood in the sense of \eqref{eq:rec}. A rank-one
+operator $q\otimes h$ acts by $w\mapsto q\langle h,w\rangle$
+and has Hilbert--Schmidt norm $\|q\|_2\|h\|_2$. These conventions
+implement the normalized Frobenius calculations of the previous
+section. Initial fields have superscript zero and their perturbed
+versions use $V_l(t)=(G_l+tR_l)/\sqrt m$. This notation denotes
+the corresponding calls in the scalar program. Form all initial
+forward calculations before the initial reverse calculations.
+
+The initial forward calls have no feedback. The initial reverse
+calls have none either. Indeed the top mask is multiplied by
+a centered independent readout. Inductively the incoming reverse
+field at each layer is centered Gaussian independent of the forward
+fields there, so the expected derivatives in \eqref{eq:rec}
+for the reverse query vanish. This argument applies to the initial
+pairs and divided differences together, since each derivative of
+a reverse query in a forward coordinate remains linear in centered
+incoming reverse fields independent of the initial forward block.
+
+For clarity write $Z_l$ and $Y_l$ for the centered Gaussian parts
+of calls to $G_l/\sqrt m$ and $R_l/\sqrt m$ in the forward
+direction. Write $Z_l(h)$ for the Gaussian part with query $h$,
+so $\E Z_l(h) Z_l(h')=\langle h,h'\rangle$. In particular
+\[
+  z_l^0(t,x)=b_l^0+Z_l(h_{l-1}^0(t,x))+tY_l(h_{l-1}^0(t,x)),
+                          \qquad l\ge2 .
+\]
+The unperturbed case has $t=0$. Use analogous independent Gaussian
+parts for reverse calls. The old scalar fields and their divided
+differences have bounded $L^p$ norms for each fixed $p$, uniformly
+in $x$ and $t$. This follows by induction, using Gaussian moments
+for calls and bounded derivatives with the divided formulas.
+
+\begin{lemma}\label{lem:old}
+Take one of the fields $h_l^0$ or $q_l^0$ at $l\ge2$, denoted
+by $B(x)$, together with $\dot B(x)$. For $h_1^0$ use only
+$B(x)$ since the divided difference is zero. Suppose
+\[
+        Y=\E_X \big(c(X)B(X)+e(X)\dot B(X)\big)
+\]
+where the deterministic coefficients are bounded by $d^C$
+for some fixed $C$.
+If $\|Y\|_2$ is bounded, then $\|Y\|_p$ is bounded for every
+fixed $p<\infty$, uniformly in $d,t$. The same holds for
+tensor products $B(x)\otimes B'(x)$ and their divided differences
+in the following sense. For each fixed $l_*$, their Walsh
+coefficients on sets of size at least $l_*$ have Hilbert--Schmidt
+norm $O_{l_*}(d^{-l_*/2})$.
+\end{lemma}
+
+\begin{proof}
+For any fixed set $S$ of $l_*$ distinct bits, let $\Delta_S$
+denote the product of half differences in those bits. Each of
+the fields in the statement has
+\begin{equation}\label{eq:diff}
+       \|\Delta_S B(x)\|_p+
+       \|\Delta_S\dot B(x)\|_p\le C_{p,l_*}d^{-l_*/2}
+\end{equation}
+for fixed $p$, uniformly in the other signs. At the first
+preactivation this is immediate from the variance $1/d$.
+For a Gaussian call, linear combinations have variances equal
+to the squared norms of the combined queries. This transfers
+the estimate to the next layer, including divided differences.
+For products use the finite difference product rule and H\"older.
+For a smooth activation, multilinearly interpolate its arguments
+on the small cube in $S$. Integrating the mixed derivative of
+the composition gives the half difference after normalization.
+Every derivative in a subset of the variables of a multilinear
+interpolant is an average of corresponding half differences.
+The ordinary chain rule thus gives \eqref{eq:diff}, also for
+the integral formulas for divided differences. The reverse
+recursion uses the same operations. Products on independent
+copies of the Gaussian probability space give the asserted
+tensor estimate, since a coefficient at level at least $l_*$
+is bounded by the norm of the difference in any $l_*$ of its
+variables. This also proves such coefficient bounds for the
+single fields.
+
+We need a lower bound on each fixed Fourier level for the pair.
+For $S$ of fixed size $s$, denote the coefficients by $B_S$
+and $\dot B_S$. We claim that
+\begin{equation}\label{eq:lower}
+       \|uB_S+v\dot B_S\|_2^2\ge c_s d^{-s}(u^2+v^2),
+\end{equation}
+with the second term omitted for $h_1^0$. For a single initial
+activation field at either $0$ or $t$, its input covariance is a
+power series in $x^\top y/d$ with positive coefficients in all
+degrees, bounded below in each fixed degree uniformly in
+$0\le t\le1$. This follows by the squared Hermite coefficient
+expansion of a Gaussian pair expectation. In the first layer
+the covariance argument is $1+x^\top y/d$, and thereafter it is
+one plus $1+t^2$ times the previous activation covariance.
+The nonpolynomial activation and the added bias give strict
+positivity, uniform by continuity on the compact interval.
+The same holds for the derivative masks, and the initial reverse
+fields $g_l^0(t,x)$ have a covariance kernel with nonnegative
+coefficients and a positive constant coefficient, by the reverse
+induction starting with the readout. Thus the products $q_l^0$
+also have the single-field property. In particular the coefficient
+at $S$ has squared norm at least $c_s d^{-s}$, using the
+degree-$s$ power of the normalized overlap.
+
+For the paired assertion, the new Gaussian field $Y_l$ is
+independent of all unperturbed forward variables and of the reverse
+Gaussian parts. In $h_l^0(t,x)$ the projection onto its linear
+span is
+\[
+     t\,\E\phi'(z_l^0(t,x))\, Y_l(h_{l-1}^0(t,x)).
+\]
+The expectation is a positive constant independent of $x$ and
+bounded below. For $q_l^0(t,x)$ instead project onto the products
+of $b_l^0$, the $Y_l$ linear span and the span of incoming
+reverse Gaussians, including the readout at $l=H$. The projection
+is
+\[
+ t\,\E\phi'''(z_l^0(t,x))\, b_l^0
+                  Y_l(h_{l-1}^0(t,x))\,g_l^0(t,x).
+\]
+These formulas follow by Gaussian integration by parts in
+independent blocks. The expectation of the third derivative
+is bounded away from zero in magnitude. For a normal $Z$ of
+variance $s_0>0$ it equals
+$\E[(Z^2-s_0)\phi'(Z)]/s_0^2<0$, since $\phi'$ strictly
+decreases with $|Z|$ and variances stay in a compact positive
+interval. The projections are orthogonal to $B_S$ from the
+unperturbed computation. Their level-$s$ squared norms after
+division by $t$ are at least $c_s d^{-s}$ by the same kernel
+calculation, using the positive constant of the incoming
+reverse covariance in the second case. This controls $v$
+in \eqref{eq:lower}. The single-field lower bound and
+\eqref{eq:diff} then control $u$.
+
+The joint law is invariant under any sign change of the input
+bits, applied to all arguments. This follows from the first
+Gaussian law and the covariance recursions. Thus different sets
+$S$ give orthogonal blocks for the pair of fields. For all
+$|S|>b$ their Gram matrices have norm $O_b(d^{-b})$ by
+\eqref{eq:diff} on $b$ bits. Parseval on $c,e$ bounds the
+squared norm of the contribution of these levels to $Y$ by
+$O_b(d^{2C-b})$. Its $L^{2p}$ norm is bounded by a fixed
+polynomial in $d$ independent of $b$ in exponent. Indeed the
+full $Y$ has this bound by the coefficient hypothesis and
+bounded field moments. For the part of degree at most $b$ we
+give a dimension-independent bound next.
+
+For $|S|\le b$ write $D_S=c_S B_S+e_S\dot B_S$ with Walsh
+coefficients $c_S,e_S$. Estimates \eqref{eq:diff} and
+\eqref{eq:lower} imply
+$\|D_S\|_{2p}\le C_{p,b}\|D_S\|_2$.
+By the same sign symmetry the sum of these terms has the
+same law after inserting independent input signs $U$ through
+multipliers $\chi_S(U)$. Boolean hypercontractivity~\cite{bonami}
+on this degree-$b$ polynomial, followed by Minkowski over the
+squared coefficients, bounds its $2p$ norm by
+\[
+      (2p-1)^{b/2}\left(\sum_{|S|\le b}\|D_S\|_{2p}^2\right)^{1/2}
+                         \le C'_{p,b}\|Y\|_2
+\]
+for $p\ge2$. Interpolating the high-order $L^2$ bound with
+its $L^{2p}$ bound and choosing $b$ sufficiently large now gives
+the result.
+\end{proof}
+
+As a consequence, the first increments $P_l(G)/\sqrt m$ and
+their divided differences, interpreted as scalar rank-one sums,
+have Hilbert--Schmidt norms $O(d^{-1/2+\delta})$.
+Indeed $F_0=0$ in the scalar system by independence of the
+readout, including for the perturbation. The increments are
+\[
+         D\,\E_X f(X)\,q_l^0(X)\otimes h_{l-1}^0(X)
+\]
+and their divided versions. There are only constantly many
+Fourier terms in $f$, of degree at least $k$, so the tensor
+estimate applies. The first changes in the raw readout and
+biases have the same $L^2$ bound by \eqref{eq:diff}, including
+the analogous argument for $q_1^0$. Their $L^p$ norms are
+bounded for every fixed $p$ directly by the same differences.

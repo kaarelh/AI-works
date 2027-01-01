@@ -1,0 +1,135 @@
+\section{Uniform estimates for the wide layer}\label{sec:kernel}
+
+Throughout the proof a bound described as polynomially small
+means $O(m^{-c})$ for some $c>0$.
+Unless specified otherwise our estimates hold outside events
+of polynomially small probability. The exponents are fixed,
+uniform over the sizes in~\eqref{eq:powers}. A finite
+number of such bounds can always be combined by decreasing
+the exponent. We keep $\beta\in(0,1]$ arbitrary until we need
+a power small enough to control the errors.
+All ordinary Euclidean norms are unnormalized. For
+vectors in the first hidden layer use also
+$\ip{u}{v}_m=m^{-1}u^\top v$ and
+$\|u\|_m^2=\ip{u}{u}_m$.
+
+For two hidden states $h,h'\in[-1,1]^m$, write
+\[
+ \K(h,h')=K(\|h\|_m^2,\|h'\|_m^2,\ip{h}{h'}_m),\qquad
+ K(A,B,C)=\E[\phi(G)\phi(G')],
+\]
+where $(G,G')$ are centered joint Gaussians with variances
+$1+A,1+B$ and covariance $1+C$. The ones come from the
+second-layer biases. Subscripts on $K$ denote partial
+derivatives. In particular,
+\[
+ K_C=\E[\phi'(G)\phi'(G')],\qquad
+ 2K_B=\E[\phi(G)\phi''(G')].
+\]
+These formulas follow by differentiating a nonsingular Gaussian
+density and integrating by parts. Repetition gives bounded
+derivatives of every fixed order extending continuously to
+singular covariances, by boundedness of all derivatives
+of $\phi$. Taylor estimates along line segments of admissible
+covariances therefore include the boundary. Set
+$D_i=m\partial_{h_i}$ for differentiation in a state $h$.
+For example,
+\begin{equation}\label{eq:D}
+ D_i\K(h',h)=K_C h_i'+2K_B h_i .
+\end{equation}
+Here and below derivatives of $K$ are taken at the displayed
+or corresponding arguments.
+
+Let $\chi(h)=(1,h/\sqrt m)$ and
+$\theta_j=(c_j,U_{j,\cdot})$. Use a superscript $0$ for
+initialization, write $A_j=\sqrt L\,a_j^0$ and set
+\[
+ G_m(h)=\frac1{\sqrt{mM}}\sum_j A_j\phi(\theta_j^0\cdot\chi(h)).
+\]
+The initial output as a function of the hidden state is
+$G_m/L$. At any time write $\ff_t(h)$ for the output using
+the current upper parameters and a supplied $h$, so
+$F_t(X)=\ff_t(h_t(X))$. Let $\wh\E$ denote the sample
+average and $r_t=Y-F_t$.
+
+\begin{lemma}\label{lem:wide}
+Simultaneously for $t\le m^{1/10}$, as long as
+$\wh\E|r_s|\le C_*$ for all $s<t$ with $C_*$ any fixed
+constant, we have
+\begin{equation}\label{eq:wide}
+  \ff_t(h)=\beta\sum_{s<t}\wh\E\big[r_s\K(h_s,h)\big]+e_t(h),
+  \qquad
+  \sup_{h}\big(|e_t|+\max_i |D_i e_t|\big)\le m^{-7}.
+\end{equation}
+Also $G_m,D_iG_m$ and their ordinary coordinate partial
+derivatives through order four are bounded in absolute value
+by $m^2$ on the cube.
+\end{lemma}
+
+\begin{proof}
+We give details on the uniformity in $M$. With high
+probability all empirical coordinate moments through order
+$16$ of $\theta^0_j,A_j$ are bounded by constants. This
+follows by Chebyshev's inequality and a union bound, and
+also bounds products by H\"older. Conditional on the initial
+$\theta_j^0$, each listed derivative of $G_m$ at a fixed
+state is Gaussian with variance bounded by a constant.
+The same holds for its next derivatives. Its increments
+have conditional standard deviation at most $C\|h-h'\|_1$
+by integration. On dyadic grids of spacings $2^{-l}$
+use Gaussian tail bounds on each point's difference
+from its nearest parent. Outside an event of probability
+$O(m^{-10})$, all these differences are at most
+$C m2^{-l}\sqrt{m(l+1)}$, including a corresponding
+bound at level zero. Indeed each level has at most
+$\exp(Cm(l+1))$ grid points and the number of derivatives
+is polynomial. Sum the bounds and use continuity.
+
+The empirical kernel
+\[
+ \K_M(h',h)=M^{-1}\sum_j
+       \phi(\theta_j^0\cdot\chi(h'))\phi(\theta_j^0\cdot\chi(h))
+\]
+and its $D_i$ derivatives differ uniformly from their
+expectations by at most $m^{-30}$.
+For fixed arguments the summands for the derivatives
+are bounded by $\sqrt m|U^0_{ji}|$ in magnitude.
+Subgaussian concentration for independent sums and a grid
+of spacing $m^{-40}$ on both cubes suffice. The Lipschitz
+constants in the maximum norm are $O(m^3)$ by the empirical
+moment bounds.
+
+Write $\kappa=\sqrt{m/M}$ and $\alpha_j=\sqrt L\, a_j$.
+The simultaneous updates are
+\begin{align*}
+ \Delta\alpha_j&=\beta L\kappa\,\wh\E[
+                  r_t\phi(\theta_j\cdot\chi(h_t))],\\
+ \Delta\theta_j&=\beta\kappa\,\alpha_j\wh\E[
+                  r_t\phi'(\theta_j\cdot\chi(h_t))\chi(h_t)] .
+\end{align*}
+Consequently $|\alpha_j-A_j|\le C tL\kappa$,
+$\|\theta_j-\theta_j^0\|\le Ct\kappa(1+|A_j|)$.
+Substitute the sum of the readout updates into
+$\ff_t=(L\kappa)^{-1}M^{-1}\sum_j\alpha_j\phi(\theta_j\cdot\chi)$.
+In all occurrences of $\phi$ one may replace $\theta_j$
+by $\theta_j^0$ with total error, including $D_i$
+derivatives, at most
+\[
+       C\sqrt m(t/L+t^2\kappa).
+\]
+Indeed the change of a feature or its scaled derivative
+is at most $C\sqrt m\,t\kappa(1+|A_j|)(1+|U_{ji}^0|)$,
+and the empirical moments are bounded. This gives the
+claimed kernel sum with $\K_M$, plus $G_m/L$.
+The preceding bounds prove~\eqref{eq:wide}.
+\end{proof}
+
+There is an exact formula for the lower updates, writing
+$\full=(1,X)$ and $\ww_i=(b_i,W_{i,\cdot})$,
+\begin{equation}\label{eq:lower}
+ \Delta\ww_i=\beta L\,\wh\E[
+        r_t\,\phi'(\ww_i\cdot\full)D_i\ff_t(h_t)\full].
+\end{equation}
+The factor $L$ cancels the small scale of $\ff_0$ on
+the first step. Subsequently it amplifies the fitted part
+of~\eqref{eq:wide}.

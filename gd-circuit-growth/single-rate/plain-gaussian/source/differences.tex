@@ -1,0 +1,169 @@
+\section{Which high-degree tests do the signs miss?}
+\label{sec:difference}
+
+Here we need a bound at arbitrary polynomial accuracy even
+when the number of updates is much larger than $p$. We
+prove it for any fixed number of signs, including signs
+that share all their Gaussian readout coordinates.
+
+\begin{proposition}\label{prop:negative}
+For every fixed integer $r\ge1$ and $J>0$ there exists
+a fixed $k$ such that, for every deterministic function $g_0$
+of RMS at most one supported on Fourier levels at least $k$,
+\[
+ \E\,\1_\Omega\zeta(\rho)
+    \left(\E_x g_0(x)\prod_{i\in I}s_i(x)\right)^2
+                                     \le d^{-J}
+                 \qquad (|I|\le r).
+\]
+\end{proposition}
+
+\begin{proof}
+Take a nonempty fixed list $I$ of distinct rows and write
+\[
+ H(x,y)=\E\,\1_\Omega\zeta(\rho)\prod_{i\in I}s_i(x)s_i(y).
+\]
+We show for each fixed $k\ge1$ that
+\begin{equation}\label{eq:diffgoal}
+ \sum_{|D|=k}\E_{x,y}|\Delta_D H(x,y)|^2
+                                      =O_{k,r,a}(d^{-k/4}),
+\end{equation}
+where $\Delta_D h(x)=\sum_{J'\subseteq D}
+ (-1)^{k-|J'|} h(x^{J'})$ and $x^{J'}$ flips the indicated
+coordinates. Parseval gives the sum on the left as
+$4^k\sum_S\binom{|S|}k\E_y|\hol H(S,y)|^2$ with the Fourier
+transform in $x$. Thus the projection of $H$ onto levels at
+least $k$ in $x$ has RMS $O(d^{-k/8})$. Pair it with
+$g_0(x)g_0(y)$ and take $k>8J$. The empty list gives zero.
+
+\paragraph{Expanding before removing the smoothing.}
+Realize the square in \eqref{eq:diffgoal} with independent
+copies of the whole initialization, sharing only the two test
+points. Replace each sign by a smooth function of absolute
+value at most one tending pointwise to the sign, with bounded
+derivatives at every fixed smoothing scale. For the list use
+the product of these functions at the arguments
+$\mathcal V_{i,1}$ and
+$\mathcal V_{i,1}+\mathcal V_{i,2}/d$. Call this smooth
+function $b(\mathcal V)$. The bounds below are uniform in
+the smoothing scale.
+
+A flip of a subset $J'\subseteq D$ changes only the second
+entries of $\mathcal V$. By multilinearity the increment in
+the entry for $i$ is the sum, over nonempty $J\subseteq J'$,
+of
+\begin{equation}\label{eq:slot}
+       (-2)^{|J|}\chi_J(x)
+       \left(\partial_J E_i(x)+\1_{|J|=1}(U_i)_J\right).
+\end{equation}
+For a singleton, $(U_i)_J$ denotes the corresponding component.
+The increments and their first Gaussian derivatives have
+magnitude at most $d^{-1/4}$ simultaneously for all $D,J'$
+outside negligible events on the cutoff support. This follows
+from the maximum-component bound in \eqref{eq:overlap},
+Lemma~\ref{lem:expansion} and high moments. Derivatives of
+higher fixed orders have the same moment estimates.
+
+We give the details justifying Taylor expansion with a
+discontinuous limiting test. In each copy retain the base
+determinant cutoff of \eqref{eq:ibp}, and a further common
+smooth cutoff on the increments. For each choice of
+$D,J'$ and entry multiply by a smooth bump equal to one
+when the increment and its first directional derivatives
+are at most $d^{-1/4}$ in magnitude, zero beyond twice
+that bound. Also truncate each entry of the base Jacobian
+at $d^\delta$ with the same factor-two convention.
+All changes to the bounded difference expression cost a
+negligible amount even summed over $D$. Derivatives of the
+additional cutoffs have polynomial moment bounds, by the
+product rule with polynomially many factors and the moment
+bounds already proved. Any term differentiating such a cutoff
+is supported on a negligible event and hence negligible
+in fixed moments. The cutoffs are common to all $D$.
+Choose $\delta$ sufficiently small in terms of the fixed
+matrix size. Every intermediate list along a segment to a
+flipped value now has determinant at least $d^{-\delta}/2$
+in absolute value, by the determinant polynomial and the
+directional increment bound.
+
+Taylor expand at the base vectors in each copy, to fixed
+order $m$ with integral remainder. For a remainder term
+of order $m+1$, use \eqref{eq:ibp} at the intermediate
+list, with the original direction vectors and these cutoffs.
+The proof of that bound uses only the determinant estimate
+and bounded moments of all needed derivatives, which hold
+along this segment. Each increment factor contributes
+$O_*(d^{-1/3})$ including after Gaussian derivatives.
+The other copy's bounded difference may be left intact,
+since the Gaussian integrations can be done in the first copy
+alone. Thus the remainder after taking the full expectation
+costs $O(d^{C_m\delta-(m+1)/3})$ per choice. One can apply
+this reasoning to the product by first treating remainders
+against the unexpanded other difference, then subtracting
+the term with two remainders, using integration by parts
+in both lists for that term. Take $m>12(k+1)$ and then
+$\delta$ sufficiently small. Even summing over $D$, the
+cost is $o(d^{-k})$.
+
+\paragraph{The sums that give cancellation.}
+It remains to sum paired Taylor terms at the base vectors.
+Each consists of a partial derivative of $b$ in each copy
+times factors of the form \eqref{eq:slot}, with the common
+cutoffs. Within each copy only terms for which the subsets
+$J$ cover $D$ survive the alternating difference. This is
+inclusion-exclusion on the unused positions. In particular
+each position occurs at least once in each copy.
+
+Sum over $D$ by summing over ordered distinct indices and
+dividing by $k!$. For a fixed pattern of subsets of the $k$
+positions, the partial derivatives of $b$, the cutoffs and
+the choices of rows are independent of which indices are
+summed. Remove the distinctness constraint by inclusion-exclusion
+on pair equalities. In each term some positions are thereby
+identified into groups. Extend derivative arrays by zero on
+repeated indices within one slot, and extend sign products
+with multiplicity. Expand each slot into a slope component
+or a remainder derivative.
+
+Call an index free if it represents a single position
+and occurs exactly twice, both times as a slope component.
+These two occurrences must be in opposite copies. Their
+sign factors cancel since $x_j^2=1$, and summing the index
+gives precisely an inner product $U_i^\top U'_{i'}$.
+Each such factor is $O_*(d^{-1/2})$ even after taking Gaussian
+derivatives. It is important to perform this contraction
+\emph{before} bounding the integral in \eqref{eq:ibp}.
+
+For clarity we bound the remaining coefficient sum, including
+its Gaussian derivatives, by the following array argument
+also used in \cite{diffuse}. If an index represents $h$
+positions and occurs $a_1$ times in remainder arrays and
+$b_1$ times in slopes, then $a_1+b_1\ge2h$. Bound
+$\min(b_1,a_1+b_1-2)$ slope occurrences by their component
+maxima. Each costs $O_*(d^{-1/3})$. At least two occurrences
+remain for each index. The sum of the absolute products is
+then at most the product of the Euclidean norms of all
+remaining arrays. Indeed sum one index at a time, applying
+H\"older to the factors containing the index with common
+exponent equal to their number, at least two. Counting-measure
+norms of those orders are bounded by second norms. No array
+contains an index twice in a nonzero term. A remaining slope
+array has norm $O_*(1)$, and a remainder array of order $j$
+has norm $O_*(d^{-j/2})$ by Lemma~\ref{lem:expansion}, absorbing
+the fixed ordering factor. These estimates also apply
+after any fixed derivatives by the product rule and tensor
+norm bounds. Thus each such index gives decay exponent at least
+\[
+   a_1/2+\min(b_1,a_1+b_1-2)/3\ \ge\ h/3.
+\]
+For $h\ge2$ use $2h-2\ge h$. For $h=1$ use that the
+index was not free. Free indices already give exponent
+$1/2$ each.
+
+Consequently the summed coefficient and its Gaussian
+derivatives cost $O_*(d^{-k/3})$ by H\"older. Applying
+\eqref{eq:ibp} in both lists at the base now costs only
+$d^{C_m\delta}$ times a constant. Taking $\delta$ smaller
+if necessary proves \eqref{eq:diffgoal}, by bounded
+convergence as the smoothing is removed.
+\end{proof}

@@ -1,0 +1,251 @@
+\section{The first-layer update and its persistence}
+\label{sec:first}
+
+Write $R=\sqrt{M/m}$, $\full=(1,X)$ and $\xi(h)=(1,h/\sqrt m)$. Define the
+initial reverse field before the first derivative mask by
+\begin{equation}\label{eq:D}
+ D_i^0(X)=\frac1{\sqrt M}\sum_j a_j^0
+                \phi'(Z^0_j(h^0(X)))B_{H,i,j}(X),\qquad
+ B_{H,i}=\sqrt m\,\partial_{h_i}Z^0(h^0(X)),
+\end{equation}
+where the derivative is in the supplied state.
+For $\ww_i=(b_{1,i},W_{i,\cdot})$ the first step is
+\begin{equation}\label{eq:W1}
+ \ww_i^1=\ww_i^0+\frac{\beta R}{\gamma}
+       \En r_0\phi'((\ww_i^0)^\top\full) D_i^0(X)\full .
+\end{equation}
+This identity at later times uses all fields at the
+corresponding step. The scale $R$ will be large even
+compared to the number of sample points.
+
+\subsection{Coupling the low levels}
+
+\begin{lemma}\label{lem:field}
+Condition on every initial array except $a^0$. The $D_i^0$
+are centered joint Gaussian, and with high probability
+over those arrays, for every $X,X'$ and all indices
+\begin{align}
+ \left|\E_{a^0}[D_i^0(X)D_i^0(X')]-\kappa(X^\top X'/d)\right|
+      &\le C m^{-1/4},\nonumber\\
+ \left|\E_{a^0}[D_i^0(X)D_j^0(X')]\right|&\le C/m
+                           \qquad(i\ne j).               \label{eq:dcomp}
+\end{align}
+For each actual row form $c_{i,B}^{\,0}$ by~\eqref{eq:coeff}
+with its own initial $w_i,b_i$ and $D_i^0$.
+On an extension of the space one can couple to independent
+rows of~\eqref{eq:coeff}, using the same initial $w_i,b_i$,
+independently of the training sample, with
+\begin{equation}\label{eq:coupled}
+ \frac1m\sum_i\sum_{|B|\le k+1}
+       |c_{i,B}^{\,0}-c_{i,B}|^2\le d^{-10(k+2)}
+\end{equation}
+with high probability, by taking $P$ sufficiently large.
+\end{lemma}
+
+\begin{proof}
+The norms squared and inner products in the normalized
+metric of $h^0(X),h^0(X')$ agree with $A,Q(X^\top X'/d)$
+to $O(m^{-1/4})$ uniformly. This is Hoeffding's inequality
+over the $m$ rows and a union bound over at most $4^d$ pairs.
+To compute the conditional covariance of~\eqref{eq:D},
+let $B_{l,i}$ be the corresponding differentiated
+preactivations in each layer from $l=2$ onwards.
+They start at $U_2^0 e_i$ and satisfy
+\[
+ B_{l,i}=U_l^0[\phi'(z_{l-1}^0)\odot B_{l-1,i}]/\sqrt N
+                  \quad(l\ge3).
+\]
+For any fixed input pair and any two coordinates $i,j$,
+condition successively on preceding layers. At layer $l$
+the current preactivations and the vectors $B_{l,i},B_{l,j}$
+on these inputs have IID jointly Gaussian rows.
+Their variances stay bounded, as follows inductively
+by concentration of the squared RMS of $B$ and the
+bounded masks. At each layer we use normalized inner
+products of the activations and of the masked derivative
+vectors, including mixed products. All summands are
+bounded by a constant times one plus the sum of squares
+of finitely many Gaussians of bounded variance.
+By Bernstein, the deviations from the conditional means
+are $O(m^{-2})$ uniformly over the at most
+$4^d m^2$ choices at each fixed layer.
+
+At layer two the covariance of a differentiated preactivation
+with either ordinary preactivation is $O(m^{-1/2})$ by
+bounded first-layer entries. The same bound propagates
+to all higher layers. Indeed a mixed inner product between
+a masked differentiated vector and an activation has
+conditional expectation of this order by one Gaussian
+integration by parts, with bounded derivatives, and
+this mixed inner product is the next covariance.
+For two masked differentiated vectors the conditional
+expected product is their unmasked covariance times
+the expectation of the two masks, up to $O(1/m)$.
+This follows by two integrations by parts: the remaining
+terms each contain a product of two mixed covariances.
+Thus the off-diagonal derivative products, initially
+with unmasked covariance zero for $i\ne j$, are
+$O(1/m)$ throughout. For $i=j$ the initial unmasked
+covariance is one and the successive mask factors
+give $\prod_{l=2}^H d_l(X^\top X'/d)$ up to $O(m^{-1/4})$
+by forward overlap concentration. The last masked products
+are exactly the conditional covariances in~\eqref{eq:dcomp}.
+
+For the coefficient vectors, conditional on the same arrays,
+the covariance blocks within a row differ from the ideal
+ones by $O(m^{-1/4})$ entrywise and those across rows by
+$O(1/m)$. This follows by integration against bounded
+multipliers in~\eqref{eq:coeff}. If $N_{\rm cut}=\sum_{j\le k+1}\binom dj$,
+the Frobenius distance between the covariance matrices is
+at most $C N_{\rm cut} m^{1/4}$. For positive semidefinite matrices
+$A_1,A_2$ of size $mN_{\rm cut}$,
+\[
+  \|\sqrt{A_1}-\sqrt{A_2}\|_{\rm F}^2
+            \le\sqrt{mN_{\rm cut}}\|A_1-A_2\|_{\rm F}.
+\]
+Expand both sides in the two eigenbases and use
+$(\sqrt u-\sqrt v)^2\le|u-v|$ followed by Cauchy--Schwarz
+with weights given by squared eigenvector overlaps.
+Applying the square roots to a common standard Gaussian
+gives a coupling with conditional expectation on the
+left of~\eqref{eq:coupled} at most $C N_{\rm cut}^{3/2}m^{-1/4}$.
+The other initial variables may be retained by conditioning
+on the coupled vectors. The ideal conditional law is a
+product of row laws depending only on their individual
+$w_i,b_i$. This proves the asserted independence and
+the bound by Markov.
+\end{proof}
+
+\subsection{Why enough rows stay saturated}
+
+\begin{lemma}\label{lem:huge}
+At time one, outside a polynomially small fraction of rows
+$i$, every sample input has
+\[
+              |(\ww_i^1)^\top\full|\ge 100(P+1)\log M .
+\]
+\end{lemma}
+
+\begin{proof}
+We need a small-ball estimate at a much finer scale than
+the coupling error in~\eqref{eq:coupled}. For this step
+work directly with the true conditional Gaussian law.
+Fix a test vector $X$ and let
+\[
+ \widehat{\mathcal P}_i(X)
+     =\mathbb E_{n,X'}Y'\phi'((\ww_i^0)^\top\full')D_i^0(X')
+                   (1+X^\top X').
+\]
+The sample is included in the conditioning and $X$ may
+itself be a sample point. We claim that on all but a
+polynomially small fraction of rows its conditional
+variance over $a^0$ is at least $d^{-k-1}$ for every $X$.
+
+Indeed in the double sample average giving this variance,
+replace the covariance by $\kappa$ at cost
+$O(d^2m^{-1/4})$ by~\eqref{eq:dcomp}. The resulting
+average differs from its population version by at most
+$d^{-k-3}$ on the required rows, uniformly over $X$.
+For each row and fixed $X$, the summands are bounded by
+$C d^2$, the diagonal costs $O(d^2/n)$ and changing one
+example costs $O(d^2/n)$. Apply the bounded differences
+inequality with $n\ge d^P$, union over $2^d$ inputs,
+and then Markov for the fraction of rows. We can also
+require $\|w_i\|\le2$ and $|b_i|\le 3\sqrt{\log d}$ for
+the initial rows. Apply Lemma~\ref{lem:spectrum} to the
+polynomial $Y'(1+X^\top X')$ of degree at most $k+1$
+in $X'$. Its squared norm is at least $c d$ by the
+$d-k$ independent nuisance bits and $\E Y^2>0$.
+Thus the population variance is at least
+$d^{-k-o(1)}$, proving the claim.
+
+By Gaussian tails and a union bound, uniformly over the
+cube $|F_0|\le C\sqrt{d/M}$ with high probability,
+and $\max_X|D_i^0(X)|\le C\sqrt d$ except on a polynomially
+small fraction of rows, by~\eqref{eq:dcomp} and Markov.
+Restoring $F_0$ in the first update therefore changes the
+resulting preactivations by at most $C R d^2/\sqrt M$,
+which is $o(1)$. The original preactivation is $O(d)$
+on the retained rows. Finally the Gaussian density bound
+shows that the conditional probability of
+\[
+     |\widehat{\mathcal P}_i(X)|
+          \le C'(d+\log M)/R
+\]
+on at least one sample point is at most
+$C n d^{(k+1)/2}(d+\log M)/R$ on each row satisfying the
+variance bound. For sufficiently large $P$ this is
+polynomially small uniformly in the allowed widths and
+sample sizes. Use Markov again and take $C'$ large enough
+in terms of $\gamma,\beta$ in~\eqref{eq:W1}.
+\end{proof}
+
+Use the independent ideal rows of Lemma~\ref{lem:field}
+and define
+\[
+       h^\circ(X)=(\varsigma_i(X))_{i\le m},\qquad
+       q^\circ(X)=\xi(h^\circ(X)).
+\]
+In particular this reference is fixed independently of
+the sample.
+
+\begin{lemma}\label{lem:frozen}
+For all steps $1\le t\le d$ simultaneously, in both
+population and sample,
+\[
+     \E\|\xi(h^t(X))-q^\circ(X)\|^2\le O(d^{-c_1})
+\]
+for some $c_1>0$, with $\E$ denoting the applicable average.
+\end{lemma}
+
+\begin{proof}
+First compare the initial step with the reference.
+The empirical coefficient vectors in
+$\widehat{\mathcal P}_i$ differ from their population
+counterparts by $O((d/n)^{1/2})$ in expected RMS over
+rows and initialization. Indeed conditional sampling
+variance costs $1/n$ times the second moment of
+$Y\phi'D_i^0\full$, bounded on average by $C d$.
+Testing on any input costs a further factor $\sqrt{d+1}$.
+In the population expression use~\eqref{eq:force} and
+Lemma~\ref{lem:field}. The coefficient multiplier there
+has Euclidean norm at most $d+1$ by Parseval applied to
+$Y'(1+X^\top X')$. Thus these replacements are negligible
+in row RMS even after multiplying by $d^{k/2}$, using
+Markov for the sampling error. The omitted $F_0$ term
+and original weights divided by $\beta R/\gamma$ are
+also negligible to this accuracy on the retained rows
+of Lemma~\ref{lem:huge}. The error from retaining only
+the leading terms of~\eqref{eq:force}, scaled by
+$d^{j_x/2}$, has squared mean $O(1/d)$ by
+Lemma~\ref{lem:leading} in either input measure, since
+the coupled ideal rows are independent of the sample.
+With a cutoff $d^{-1/8}$ for the scaled leading score,
+its small-ball bound and Markov show that off a
+polynomially small fraction of row-input pairs, the true
+first preactivation has the reference sign and magnitude
+at least $c R d^{-k/2-1/8}$. This proves the result at
+time one by saturation of tanh.
+
+It remains to check future updates. Use the crude
+bounds~\eqref{eq:crude} and the initial matrix operator
+norms from Lemma~\ref{lem:geom}. At all steps through $d$
+the matrices above layer two divided by $\sqrt N$
+have bounded operator norm if $H>2$.
+The operator norm of $U_2/\sqrt m$ is bounded by
+$C(\sqrt{m_2/m}+M/\sqrt m)$.
+Thus every entry of the reverse field defined
+as in~\eqref{eq:D} with current arrays is at most
+$M^{P+3}$ in absolute value, by multiplying the
+matrix norm bounds with the readout norm and the
+normalization $\sqrt{m/M}$. While preactivations
+of a retained row exceed $50(P+1)\log M$ in absolute
+value on the sample, its mask there is at most
+$4M^{-100(P+1)}$. The total movement of that row
+through step $d$, using~\eqref{eq:W1} with the current
+fields, is then at most $M^{-90}$.
+This also bounds the preactivation changes times
+$1/\sqrt{d+1}$ on the cube. Induction preserves
+the sample margins. The discarded rows are a polynomially
+small fraction and have bounded activations, as needed.
+\end{proof}

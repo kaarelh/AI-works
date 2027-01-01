@@ -1,0 +1,131 @@
+\section{A two-pattern calculation}\label{sec:test}
+
+We specialize the finite direction test of~\cite{directions}
+to a first signal of degree one. We state the entire scalar
+calculation because its size here is independent even of the
+rule. For random variables use inner product $\E XY$ and the
+resulting Gram matrix. Each new Gaussian block is centered
+with covariance the indicated Gram, independent of the previous
+blocks. To extend a block retain its old coordinates, drawing
+the new Gaussian innovation independently of everything else.
+For equal-Gram lists $Z,B$ use $[Z\to B]X$ for the orthogonal
+projection of $X$ onto the span of the $Z$ variables, followed
+by the isometry $Z_i\mapsto B_i$.
+
+\paragraph{Initialization.}
+Draw independent standard Gaussian $b_1,\ldots,b_H,a$.
+Use a standard normal $G$ for one-dimensional averages.
+Set $P_1=b_1,\ v_1=1,\ \sigma_1^2=2$. Working upwards, form
+\[
+    H_l=\E_G\phi(P_l+\sqrt{v_l}G),\quad
+    D_l=\E_G\phi'(P_l+\sqrt{v_l}G),\quad
+    r_l=\E_G\phi(\sigma_l G)^2 .
+\]
+For $l\ge2$ use a fresh Gaussian $Z_l$ of variance
+$\E H_{l-1}^2$ and
+\[
+ P_l=b_l+\lambda_l Z_l,\qquad
+ \sigma_l^2=1+\lambda_l^2 r_{l-1},\qquad
+ v_l=\lambda_l^2(r_{l-1}-\E H_{l-1}^2).
+\]
+Set $Q_H=aD_H$. Moving downwards for $l=H,\ldots,2$, draw
+a fresh Gaussian $Y_{l-1}$ with variance $\E Q_l^2$ and put
+$Q_{l-1}=\lambda_l D_{l-1}Y_{l-1}$.
+
+\paragraph{First features.}
+The two patterns are $u=\pm1$. Put
+$\Phi_1(u)=u\sgn Q_1$.
+At $l=2,\ldots,H$, extend $Z_l$ by $Z_l^*(u)$ with joint
+Gram that of $H_{l-1},(\Phi_{l-1}(u))_u$, and form
+\begin{align*}
+   z_l^*(u)&=b_l+\lambda_l\big(Z_l^*(u)
+                           +[Y_{l-1}\to Q_l]\Phi_{l-1}(u)\big),\\
+   \Phi_l(u)&=\phi(z_l^*(u)).
+\end{align*}
+For the reverse calculation start with $g_H^*(u)=a$, and for
+$l=H,\ldots,2$ set $q_l^*(u)=\phi'(z_l^*(u))g_l^*(u)$.
+At $l\ge3$ extend $Y_{l-1}$ by $Y_{l-1}^*(u)$ with joint Gram
+that of $Q_l,(q_l^*(u))_u$ and put
+\[
+  g_{l-1}^*(u)=\lambda_l\big(Y_{l-1}^*(u)+
+  [(Z_l,Z_l^*)\to(H_{l-1},\Phi_{l-1})]q_l^*(u)\big).
+\]
+
+\paragraph{Later signs and the test.}
+Starting with $S_1=\Phi_1$, compute for $l=2,\ldots,H$
+\begin{align}
+       C_l(v,u)&=1+\E\Phi_{l-1}(v)S_{l-1}(u),\nonumber\\
+       S_l(u)&=\sgn\left(\sum_{v=\pm1}
+                       \frac{\mu v}2 C_l(v,u)q_l^*(v)\right).
+                                                    \label{eq:sign}
+\end{align}
+For $H\ge3$ test whether
+\begin{equation}\label{eq:test}
+                \E[(\Phi_{H-1}(+)-\Phi_{H-1}(-))
+                                      S_{H-1}(+)]\ne0 .
+\end{equation}
+Here $+$ and $-$ abbreviate $+1$ and $-1$.
+If so $g=\mu R$, otherwise $g=0$. The only dependence on
+$\mu$ in this calculation is through its sign.
+
+\begin{proposition}\label{prop:test}
+There are no ties in the scalar signs almost surely. At $H=1$
+the Gram of $S_1$ has the odd functions on the two patterns as
+its range. At $H=2$ the same statement holds for $S_2$.
+At $H\ge3$ the Gram of $S_H$ has full range precisely under
+\eqref{eq:test}, and otherwise has the constants as its range.
+
+\end{proposition}
+\begin{proof}
+At the first layer the sign is common up to orientation, with
+a nonzero argument. At layer two
+$C_2(v,u)=1+uv$, so the only surviving term for $S_2(u)$
+is $\mu u q_2^*(u)$. If $H=2$ this gives
+$S_2(u)=u\sgn(\mu a)$. The fresh covariance proof in
+\cite{directions} applies directly. Indeed $\Phi_1(+)$ is
+orthogonal to $H_1$ by centering, so the new Gaussian has
+positive variance on this line. The two new tanh functions,
+at a common nonzero bias and opposite arguments, are independent
+modulo constants as functions of that Gaussian. Hence all
+subsequent forward calls have fresh positive definite covariance
+on both patterns, by varying one coordinate at a time.
+For $H\ge3$ the top derivative masks are independent modulo
+the old queries by the same variation argument, giving positive
+definite reverse innovations down to layer two. Thus the
+interior sign arguments have no ties by Gaussian density, and
+the final one has none by varying a single top mask.
+
+The two by two matrices $C_l$ have equal diagonal entries and
+equal off-diagonal entries. One way to see this symmetry is to
+negate the readout in the network initialization. That negates
+the bottom sign, exchanging the patterns of first features,
+and negates and exchanges the reverse fields. Since $M_v=\mu v/2$
+changes sign under the same exchange, the later signs exchange
+as well. In the scalar recursion this corresponds to negating
+the old reverse Gaussian variables, exchanging the new forward
+coordinates, and negating and exchanging the new reverse
+coordinates. The Gram and projection formulas respect these
+changes inductively. At $H\ge3$ the entries of $C_H$ are
+positive. Its columns are proportional exactly when they coincide,
+equivalently when \eqref{eq:test} fails. The two top masks have
+full support on $(0,1)^2$ by the fresh covariance. The two
+sign boundaries there are distinct if the columns differ,
+and give independent signs as functions on that box. Coincident
+columns give identical signs.
+
+\end{proof}
+
+\paragraph{Why the scalar calculation is so short.}
+In the initial Walsh-coefficient limit of~\cite{directions},
+the first sign uses degree $k-1=0$, hence only the empty
+coefficient. All other old Gaussian coordinates can be omitted.
+Distinct old Walsh coordinates are orthogonal. At each new
+matrix call the queries depend only on the empty old modes and
+the previous new Gaussian variables. They have zero correlation
+with nonempty old Walsh queries by simultaneous input sign-flip
+symmetry. Hence the new Gaussian is independent of the omitted
+old Gaussian coordinates, and the projection uses only the
+retained coordinates. This proves the assertion by induction,
+even at fixed $d$ for the scalar recursion on the whole cube.
+The old constant-coefficient limits and the fresh covariance
+argument then give exactly the preceding formulas.

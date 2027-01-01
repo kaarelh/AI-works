@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How wide is enough to track deep gradient descent by a Gaussian recursion?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_m}
+\newcommand{\nr}[1]{\lVert #1\rVert}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\idx}{\mathrm{i}}
+\newcommand{\bwd}{\mathrel{\bowtie}}
+\newcommand{\ppr}{\mathrel{\parallel}}
+\newcommand{\dG}{\partial_{\mathcal G}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\err}{\operatorname{err}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{How wide is enough to track deep gradient descent\\by a Gaussian recursion?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Train a fully connected tanh network at Gaussian fan-in initialization
+on squared loss, using one step size for all layers and reusing the
+same data. We give a deterministic scalar Gaussian calculation of its
+large-width predictions, with an explicit dependence of the error
+on the number of steps. For any finite training sample the bound
+is independent of the sample size, including when the sample exceeds
+the width. For fixed depth and step count, polynomial width and
+polynomial sample size suffice to track the corresponding population
+calculation uniformly on the Boolean cube. The failure probability decreases exponentially in width and sample
+size above these thresholds. The exponents of the polynomial can be
+exponential in the number of steps, so the result gives a growing
+time window and a finite cutoff for arbitrary polynomial schedules,
+leaving a gap for polynomial width over long runs.
+
+More generally we prove a quantitative law for smooth Gaussian
+vector computations with repeated matrix and transpose calls. Each
+call becomes a Gaussian signal plus a sum of earlier queries in the
+opposite direction. The coefficients are expected scalar derivatives.
+Two Gaussian integration by parts identities identify this feedback
+via traces of finite-width derivatives. The estimates do not use
+minimum singular values and depend on computation depth and the
+sums of absolute coefficients, independently of the number of nodes.
+\end{abstract}
+
+\section{What does a large network predict?}
+
+A Gaussian matrix used repeatedly during training has a memory. On a
+new query the part that looks Gaussian is correlated with its earlier
+outputs. In addition, queries in the reverse direction can predict
+part of the answer. Ignoring either effect can lead to the wrong
+training trajectory. We quantify both effects through a scalar
+calculation whose error remains controlled for a growing number of
+steps. The calculation describes the scores that the optimizer
+actually produces, with the same learning rate throughout.
+
+\subsection{The network}
+
+Let $x\in\X=\{-1,1\}^d$, $|f(x)|\le1$, and $\phi=\tanh$.
+Use $H\ge1$ hidden layers of width $m$ and
+\begin{align*}
+ z_1(x)&=Wx+b_1,\qquad h_l(x)=\phi(z_l(x)),\\
+ z_l(x)&=V_lh_{l-1}(x)+b_l,\qquad V_l=U_l/\sqrt m\quad(2\le l\le H),\\
+ F(x)&=a^\top h_H(x)/m .
+\end{align*}
+All entries of the initial arrays are independent standard normals,
+except those of $W$, which are independent $\N(0,1/d)$.
+For a distribution $\nu$ on $\X$, take $T$ simultaneous gradient
+steps on $\frac12\E_\nu(F(x)-f(x))^2$, with a common step size
+$m\eta$, $0<\eta\le1$, for the entries of $W,b_l,U_l,a$.
+Write $F_{m,t}^\nu(x)$ for the resulting scores, including $t=0$.
+We allow any $\nu$, in particular the empirical measure of a single
+reused sample.
+
+Write $F_{\infty,t}^\nu(x)$ for the deterministic scores defined by
+the scalar procedure in Sections~\ref{sec:program}
+and~\ref{sec:network}. Informally, keep the same gradient steps on
+scalar random variables, replace row averages by expectations, and
+replace each action of an initial hidden matrix by a Gaussian variable
+plus its computed feedback. All these operations are specified by
+the inputs, labels and hyperparameters. There is no width variable
+in the procedure.
+
+\begin{theorem}[Tracking the scores]\label{thm:network}
+There is an absolute constant $C$ with the following property.
+Let $0<\ve,\delta<1/2$ and
+\[
+ \M_C=\big[C(2+d+H+T+1/\ve)\big]^{2^{C H(T+1)}}\log(2/\delta).
+\]
+For every fixed $\nu$ and $m\ge\M_C$,
+\begin{equation}\label{eq:fixed}
+   \Pr\left(\max_{x\in\X,\,0\le t\le T}
+       |F_{m,t}^\nu(x)-F_{\infty,t}^\nu(x)|>\ve\right)\le\delta.
+\end{equation}
+For any law $\mu$ on the cube and an independent initialization and
+sample of size $n$ with empirical law $\widehat\mu_n$, for
+$m,n\ge\M_C$,
+\begin{equation}\label{eq:population}
+   \Pr\left(\max_{x\in\X,\,0\le t\le T}
+       |F_{m,t}^{\widehat\mu_n}(x)-F_{\infty,t}^\mu(x)|>\ve
+       \right)\le\delta .
+\end{equation}
+\end{theorem}
+
+For fixed $H,T$ the thresholds are polynomial in dimension,
+inverse precision and log inverse failure probability. Thus for this
+step count a target family is learnable in test RMS above polynomial
+width and sample thresholds if and only if some allowed rate gives
+the desired accuracy in the deterministic population calculation,
+with arbitrarily small slack. For growing $T$ the threshold can be
+much larger. Nevertheless the criterion remains necessary for
+guarantees at \emph{all} sufficiently large widths and sample sizes.
+We will also show that checking bounded ranges of widths and sample
+sizes suffices to test such guarantees up to slack.
+
+\paragraph{Relation to other approaches.}
+Gaussian conditioning and tensor programs give scalar descriptions
+of wide-network limits~\cite{tp,features}. In deep networks the
+transpose terms can also be recovered by Gaussian response
+identities~\cite{fixed}. We prove a finite error estimate directly on
+the arrays. For a matrix $G$ used in both orientations, a first
+integration by parts identifies the response in a row average.
+A second one identifies the diagonal of a derivative matrix against
+an arbitrary smooth test. The discarded terms are small because
+derivative tensors have bounded operator or Frobenius norms after
+the natural normalization. Gaussian concentration estimates of this
+type for individual computations also occur in~\cite{weak}.
+Unlike a proof using inverses of empirical covariance matrices, this
+calculation allows queries to coincide or to become nearly dependent.
+Our thresholds are upper bounds, with no claim that their growth
+in time is necessary.
+
+\input{program}
+\input{bounds}
+\input{ibp}
+\input{stein}
+\input{network}
+\input{confidence}
+\input{cutoff}
+
+\begin{thebibliography}{9}
+\bibitem{tp}
+G.~Yang. \emph{Tensor Programs III: Neural Matrix Laws}.
+arXiv:2009.10685, 2020.
+\bibitem{features}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How deep gradient descent learns trees of moments at Gaussian
+fan-in initialization}. AI-works, 2026.
+\bibitem{fixed}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What every layer learns in a fixed short time}.
+AI-works, 2026.
+\bibitem{weak}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{When a deep network learns a weak signal and misses the rest
+of the rule}. AI-works, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,209 @@
+\subsection{A lower bound on the error as a function of training time}
+\label{sec:rates}
+
+Can we distinguish general rules by the speed of learning,
+without a norm restriction? For arbitrary Boolean functions
+of small individual influences, we obtain a separation
+between exponential improvement in the additional time and
+at most inverse logarithmic improvement. The argument uses
+the shape of each smoothed tanh neuron, including its
+analytic continuation away from zero.
+
+Let $I_i=\pr[f(X)\ne f(X^{\oplus i})]$ with the $i$th bit
+flipped in $X^{\oplus i}$. Assume for a fixed $\tau>0$
+\begin{equation}\label{eq:inf}
+                         \max_i I_i\le d^{-\tau}.
+\end{equation}
+No monotonicity is needed. This implies
+$\delta\le\max_i I_i$ by conditioning on the other bits.
+For $1\le u\le L^{b-2}$ define
+\[
+      T(u)=\min\{T_*,\lfloor t_c+u R^2 L^2\rfloor\},
+                       \qquad E(u)=\min_{0\le t\le T(u)}M_t.
+\]
+As before, use the cap when $q=0$.
+
+\begin{theorem}\label{thm:rate}
+Under~\eqref{eq:inf} the following hold.
+\begin{enumerate}
+\item If $q^2\to2/\pi$, then $E(u)\to e^{-2u}$ in
+probability for every fixed $u\ge1$.
+\item If $q\le\sqrt{2/\pi}-\eta$ for some fixed $\eta>0$,
+then for a constant $c_\eta>0$ with probability tending to one,
+\[
+            E(u)\ \ge\ \frac{c_\eta}{\log(2+u)}
+             \qquad\text{simultaneously for }1\le u\le L^{b-2}.
+\]
+\end{enumerate}
+In particular there exists a deterministic
+$u_d\to\infty$ in the indicated range with
+$\log(2+u_d) E(u_d)\to0$ in probability if and only if
+the targets agree with regular halfspaces on all but a
+vanishing fraction of the cube.
+\end{theorem}
+\begin{proof}
+The upper result follows directly from the uniform
+amplitude formula in Theorem 1 of~\cite{votes}.
+Its use of the correlations is justified by $\delta\to0$.
+The last equivalence follows by increasing $u_d$ sufficiently
+slowly in that result and applying the lower bound on any
+subsequence where $q$ stays away from $\sqrt{2/\pi}$.
+Recall that $q\le\sqrt{2/\pi}+o(1)$ here.
+We prove the lower bound.
+
+When $q<0.635$, scores vanish through the cap
+by~\cite{votes}. Otherwise use Theorem~\ref{thm:any}
+and the comparison in Section~\ref{sec:match}.
+Up to $t_e$ the scores vanish. On the subsequent interval
+the test RMS discrepancy from the reference score
+$\widehat F$ is bounded by an inverse power of $R$ with
+probability tending to one, by the estimates there.
+We work on these events. Consider any step $t\le T(u)$
+in that interval having $M_t\le1/4$.
+The local time satisfies $s\le u L+1$ by
+the formulas in Section~\ref{sec:comparison}.
+The energy identity of Lemma~\ref{lem:bounds} therefore gives
+\begin{equation}\label{eq:an}
+                    |A|_m/L\le C\sqrt{u}.
+\end{equation}
+Indeed up to $-S_0$ the variables are bounded, and the
+length from there is at most $2\sqrt{L(u L+1+S_0)}$.
+
+\paragraph{The projection stays regular.}
+We claim
+\[
+               \max_j|\beta_j|\le d^{-\tau+o(1)}
+\]
+through the entire reference interval. If $\beta_j=0$,
+the right hand side of its equation in~\eqref{eq:ode}
+has magnitude at most $\Lambda I_j\overline{|A_iY_i|}$,
+by conditioning on all other bits. For nonzero $\beta_j$
+compare with zero in just that coordinate, keeping
+$A,Y$ fixed. The additional term is bounded by
+$H|\beta_j|$, where one can take
+\[
+ H=C\left[
+    (1+|A|_m/L)\overline{|A_i|Y_i^2}
+                   +(\overline{|A_iY_i|})^2/L\right].
+\]
+This follows by differentiating the residual and the
+activation derivative, using $|X_j|=1$. Until $-S_0$
+we have $H\le C P^3$ and $\overline{|A_iY_i|}\le C P^2$
+by~\eqref{eq:coordinate}. Both bounds are integrable
+uniformly in the starting time by $P'=\gamma P^2$.
+Afterwards their integrals are bounded by $L^C$ by
+the later coordinate estimates. Thus Gronwall's inequality,
+$|\beta_j(s_0)|\le\epsilon I_j/q$ and
+$\exp(L^C)=d^{o(1)}$ give the claim.
+
+At our step $\|\widehat F\|_2\ge1/3$, so
+$\|\beta\|\ge L^{-C}$ by~\eqref{eq:late} and Lipschitz
+continuity of $\Psi$ with $\Psi(0)=0$. Write
+$\widehat F=h(Z_d)$ with $Z_d=\theta^\top X$ as in
+Corollary~\ref{cor:norm}, $\theta=\beta/\|\beta\|$.
+We obtain $\|\theta\|_\infty\le d^{-\tau/2}$ for all
+large $d$. The Berry--Esseen bound gives a uniform
+distribution function error at most $C d^{-\tau/2}$
+compared to a standard normal, since
+$\sum_j|\theta_j|^3\le\|\theta\|_\infty$.
+
+\paragraph{Uniform analytic approximation away from zero.}
+Fix $0<a<B$ depending only on $\eta$ and to be chosen
+below. Use the positive interval $J=[a/2,2B]$.
+The function $h$ has a holomorphic extension to
+$|\arg z|<\pi/4$, with magnitude bounded by $C\sqrt u$
+for $|\arg z|\le\pi/8$. Indeed for any real $\lambda$
+and real $z>0$,
+\[
+ \Psi(\lambda z)
+   =\frac{z}{\sqrt{2\pi}}\int_\R
+       e^{-z^2 t^2/2}
+       \tanh\big(z(\sqrt{v_2}t+\mu_2\lambda)\big)\,dt .
+\]
+This change of variables also supplies the extension.
+The hyperbolic tangent is bounded in the indicated double
+sector about the real axis, by compactness near zero
+and its exponential formula away from zero. The Gaussian
+factor gives integrable domination on compact subsets,
+and the absolute integral including the factor $z$
+is uniformly bounded on the smaller sector. Average over
+neurons and apply~\eqref{eq:an}.
+
+Consequently on $J$ there is a polynomial $p$ of degree
+at most $N=\lceil C_J\log(2+u)\rceil$ with
+$\sup_J |p-h|\le N^{-2}$ for sufficiently large $C_J$.
+In fact writing $J=[c-r,c+r]$, the even periodic
+function $h(c+r\cos t)$ is holomorphic and bounded by
+$C\sqrt u$ in a fixed strip about the real axis.
+Shifting the Fourier integral up or down inside that strip
+bounds its coefficients by $C\sqrt u\, e^{-c_J|k|}$
+at frequency $k$. Truncate the cosine series and use
+that $\cos(kt)$ is a degree-$k$ polynomial in $\cos t$.
+
+\paragraph{Cost of a change of sign.}
+Suppose $M_t<c_0/N$ with $c_0>0$ sufficiently small.
+We will choose $C_J$ large enough that $N^{-3}\le c_0$
+even at $u=1$. Then
+\begin{equation}\label{eq:polyerr}
+                 \int_J (|p(z)|-1)^2\,dz\le C'_J c_0/N .
+\end{equation}
+To verify this, the integral against the law of $Z_d$
+is at most $3M_t+3N^{-4}$ plus an inverse power of $R$,
+by the score comparison and $|f|=1$. The integrand
+cut off to $J$ has total variation at most
+$C N(1+u)$ since $\sup_J|p|\le C(1+\sqrt u)$ and
+the zeros and critical points of the polynomial divide
+the interval into $O(N)$ monotone pieces for $|p|$.
+The assertion is immediate for a constant polynomial too.
+Thus replacing $Z_d$ by a standard Gaussian costs
+$o(1/N)$ uniformly by Berry--Esseen. Use the positive
+minimum of the Gaussian density on $J$.
+
+Consider the trigonometric polynomial
+$D(t)=\sin t\,p(c+r\cos t)$ of degree at most $N+1$.
+Equation~\eqref{eq:polyerr} implies
+\[
+       \int_0^{2\pi}(|D(t)|-1)_+^2\,dt
+             \le (2/r)\int_J(|p(z)|-1)^2\,dz .
+\]
+Indeed $(|D|-1)_+\le|\sin t|\,\big||p|-1\big|$.
+We have $\|D'\|_\infty\le C N\|D\|_\infty$.
+For instance, extend the trigonometric polynomial
+to a Laurent polynomial on the circle. At complex
+angles with imaginary part at most $1/(N+1)$ in
+absolute value its magnitude is at most
+$\exp(1)\|D\|_\infty$ by the maximum principle,
+multiplying by the $(N+1)$st power inside the circle
+and dividing by it outside. Apply Cauchy's estimate.
+If $\|D\|_\infty>4$, its magnitude exceeds two on
+an interval of length at least $c'/N$, a contradiction
+for small $c_0$. Thus $\|D\|_\infty\le4$.
+Since $[a,B]$ lies strictly inside $J$, division by
+$\sin t$ on the corresponding angles now gives
+$\sup_{[a,B]}|p'|\le C''_J N$. A zero of $p$ on
+$[a,B]$ would give $|p|\le1/2$ on a subinterval
+of length at least $c''_J/N$, again contradicting
+\eqref{eq:polyerr}. These choices of $c_0$ use
+only $J$, independently of $C_J$.
+
+It follows that the sign of $p$ is constant on $[a,B]$.
+Extend $p$ to the negative interval by odd reflection.
+The approximation to $h$ there still holds.
+Since $\widehat F$ approaches $F_t$ in test RMS,
+the disagreement of $f$ with the resulting signed
+threshold on $a\le|Z_d|\le B$ is at most
+$C(c_0/N+N^{-4})+o(1)$, by comparing to the polynomial
+and counting sign errors. Outside those intervals the
+probability is as small as desired by choosing $a$ small
+and $B$ large. More precisely, choose them first and
+then $c_0$ small enough to make the total disagreement
+less than $\eta^2/16$. This contradicts
+\[
+ q\ge|\E f Z_d|
+    \ge \E|Z_d|-2\sqrt{\pr[\text{disagreement}]}
+    >\sqrt{2/\pi}-\eta
+\]
+for large $d$, since $\E|Z_d|\to\sqrt{2/\pi}$ uniformly
+by regularity and bounded second moments.
+Thus $M_t\ge c_0/N$, which proves the lower bound.
+\end{proof}

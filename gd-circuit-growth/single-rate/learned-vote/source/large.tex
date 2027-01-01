@@ -1,0 +1,136 @@
+\section{Removing the width ceiling at every fixed depth}\label{sec:large}
+
+Here and in the next two sections we prove case 4 of
+Theorem~\ref{thm:vote}. The same two updates will do the work.
+The difficulty is to keep a large Gaussian matrix from producing
+large responses on many neurons when its inputs have themselves
+been learned using that matrix. We use the entropy comparison
+of~\cite{deep} and the idea of recording only exceptional first
+rows from~\cite{linear}. We give the comparison below. The new
+estimates have to accommodate labels depending on arbitrarily
+many bits, and the absence of biases makes even the constant
+Fourier coefficient of one of the Gaussian fields degenerate
+to leading order.
+
+Assume $m,n$ are above sufficiently large polynomial thresholds
+independently. We can increase these lower thresholds for any
+fixed inverse power precision used in a fixed number of estimates.
+Write $D=\eta L$, so $D$ is a constant times $d^\alpha$.
+A \emph{small} error in this appendix is $O(d^{-a})$ for some
+fixed $a>0$. Fix
+\begin{equation}\label{eq:budget}
+  1-2\alpha<\tau<\min\{\alpha-b,(1-2b)/3\}.
+\end{equation}
+Both upper bounds exceed the lower one since $3\alpha>1+b$.
+
+\subsection{Which first-layer rows have to be recorded?}
+
+\begin{lemma}\label{lem:bottomcode}
+There is a set $I$ of first-layer rows with $\E|I|=O(m d^{-\tau})$.
+For every row outside $I$, at every step $1\le t\le d$, the
+feature agrees with $s_{1i}C(x)$ up to $\exp(-d^{a_0})$ and the
+mask is at most $\exp(-d^{a_0})$, except on sets of empirical
+and test measure at most $\exp(-d^{a_0})$ per row, for some
+fixed $a_0>0$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:initial} with errors split into population and
+sampling terms. Discard rows with $|D_{1i}|<d^{-\tau}$,
+$|c_{1i}-\kappa D_{1i}|>\kappa d^{-\tau}/2$ or $\|W_i^0\|_2>2$.
+The expected discarded fraction is $O(d^{-\tau})$. Indeed the
+Gaussian scale $\|D_2\|_m$ is bounded below except with probability
+exponentially small in $m$ by the fixed number of chi-square
+estimates, and the second discard costs $O(d^{-1+2\tau})$ by
+the lemma. For small fixed $\lambda>0$ we can also discard rows
+where the population error in $W^1$ has Euclidean norm above
+$d^{\alpha-b-\tau-\lambda}$. Its expected cost is
+$O(d^{-1+2b+2\tau+2\lambda})=O(d^{-\tau})$ by \eqref{eq:budget}.
+Discard rows with sampling error above $d^{-1}$, costing less
+by taking $n$ large, so this error is small at every input.
+
+On the remaining rows the leading vote term has sign
+$s_{1i} C(x)$ since $s_{1i}=\sgn D_{1i}=\sgn c_{1i}$. Its
+magnitude is at least a constant times $d^{\alpha-b-\tau}$. As in
+Lemma~\ref{lem:bottom}, the sample-independent linear terms
+exceed half that threshold with exponentially small probability
+in a positive power of $d$. Apply the tail estimate before the
+sample-dependent discard, then Markov to the exceptional sample
+fraction on each row. This costs an exponentially small expected
+fraction of further rows. The polynomial bounds on the true
+reverse RMS in Lemma~\ref{lem:bottom} also hold in every fixed
+moment by the same induction using the initial operator and
+readout moments. Thus for an additional expected discard of
+$O(d^{-\tau})$ the incoming reverse signals have polynomial
+empirical RMS on each remaining row throughout, by Markov on
+the time sum of the squared signals. Discard all rows if the
+initial readout RMS exceeds two, an exponentially rare event.
+Cauchy--Schwarz on the exceptional inputs and saturation on
+the others now give the persistence induction of
+Lemma~\ref{lem:bottom} with exponentially small errors. We
+may reduce the positive exponent $a_0$ finitely many times.
+\end{proof}
+
+\subsection{A small residual in the upper matrices}
+
+Write $\mathsf G_l=U_l^0/\sigma=\sqrt m\, G_l$ for the raw
+standard Gaussian matrices, and let $\mathsf G$ denote their
+collection. Side information consists of the other initial
+arrays and the training data, independent of $\mathsf G$.
+Form a real state
+\[
+    C_0=(W^1,a^1,p_1^*),\qquad p_1^*=\tanh(d\,c_1).
+\]
+The smoothing in $p_1^*$ keeps the first two steps within the
+class of differentiable computations used below. For candidate
+matrices $\mathsf G'$ define three raw increments.
+\begin{enumerate}
+\item $P_l(\mathsf G')$ is the first increment of $U_l$ with
+$\mathsf G'$ in place of $\mathsf G$.
+\item $Q_l(\mathsf G',C_0)$ is the second increment, using
+$\sigma\mathsf G'_l+P_l(\mathsf G')$ for the time-one raw upper
+matrices and the \emph{fixed} $W^1,a^1$ from $C_0$.
+\item Compute reference upper features $p_l^*$ and reverse
+fields $k_l^*$ by the ordinary forward and reverse formulas
+on the one vector $p_1^*$, using initial matrices
+$\sigma\mathsf G'_l/\sqrt m$ and readout $a^0$.
+In particular the reverse fields here include every factor
+of $\sigma$. Set
+\[
+       J_l(\mathsf G',C_0)
+           =D\rho\, k_l^*(p_{l-1}^*)^\top/\sqrt m .
+\]
+\end{enumerate}
+Let $U^2$ denote the collection of time-two raw matrices. Then
+\begin{equation}\label{eq:matrixshift}
+ U^2=\sigma(\mathsf G+u(\mathsf G,C_0))+J(\mathsf G,C_0),
+ \qquad u=(P+Q-J)/\sigma .
+\end{equation}
+Here $u(\cdot,\cdot)$ denotes a matrix shift, distinct from the
+vector of bit correlations.
+
+\begin{proposition}\label{prop:entropyshift}
+For some $a_*>0$ and a fresh independent Gaussian collection
+$\mathsf R$ with the same law as $\mathsf G$,
+\begin{align}
+ \E\|u(\mathsf G,C_0)\|_{\HS}^2
+ &+t^{-2}\E\|u(\mathsf G+t\mathsf R,C_0)-u(\mathsf G,C_0)\|_{\HS}^2
+             \le m D^2 d^{-a_*},\qquad 0<t\le1.      \label{eq:shift}
+\end{align}
+The squared norm adds the Frobenius squares of all blocks.
+\end{proposition}
+
+The second estimate requires sensitivity of the \emph{residual}
+only, with the stored state fixed under perturbation.
+Appendix~\ref{sec:shift} proves this estimate. For later use also
+observe that, with probability tending to one, for each $l\ge2$,
+\begin{equation}\label{eq:idealshift}
+ \left\| J_l(\mathsf G,C_0)/\sqrt m
+       -D\rho\sigma^{H-l} k'_l p_{l-1}^\top/m\right\|_{\HS}/D
+                          \quad\text{is small}.
+\end{equation}
+Indeed by the first discards of Lemma~\ref{lem:bottomcode},
+$p_1^*$ differs from $s_1$ by a small row RMS error. Propagate
+this error through the reference layers by the initial operator
+bounds and Lipschitz activations, then through the reverse pass
+by H\"older and the fourth moments of the ideal incoming fields
+in Lemma~\ref{lem:scalar}, as in Lemma~\ref{lem:second}.

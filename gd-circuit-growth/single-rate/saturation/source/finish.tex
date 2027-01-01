@@ -1,0 +1,210 @@
+\section{Fitting and the matching limitation}\label{sec:finish}
+
+To use~\eqref{eq:wide}, the kernel between examples must
+be approximated in a norm that allows correlation with
+the actual residuals. We work in squared mean over pairs.
+For the two early reference states let
+\[
+ \bar h_0(x)=H_b,\qquad \bar h_1(x)=H(t_{S(x)},v),
+ \qquad
+ A_0(x)=A,\qquad A_1(x)=B_{S(x)} .
+\]
+Use $\bar h_*(x)=h^*(x)$ from~\eqref{eq:frozen} and
+$A_*(x)=1$. These $\bar h$ are scalar random variables
+on the common $(b,u)$ space. For $l=0,1,*$ set
+\[
+ K_{l*}(x,x')=
+ K\big(A_l(x),1,\E_{b,u}[\bar h_l(x)\bar h_*(x')]\big).
+\]
+They are functions of cell pairs and $K_{**}=K_*$.
+
+\begin{lemma}\label{lem:pairs}
+Under the loss hypothesis of Lemma~\ref{lem:persist},
+for $0\le s<t$, $2\le t\le m^\tau$,
+\[
+   \|\K(h_s(X),h_t(X'))-K_{l*}(x,x')\|_{\LL(X,X')}
+            \le O(m^{-c_2}),
+   \qquad l=\begin{cases}s&s<2,\\ *&s\ge2.\end{cases}
+\]
+The first argument uses the empirical measure and the second
+uses either the empirical or population measure, independently.
+The exponent can be fixed independently of $\tau,\delta$
+in the preceding ranges.
+\end{lemma}
+
+\begin{proof}
+The previous two lemmas and bounded derivatives of $K$
+reduce the claim to the three fixed reference states
+$h^0(D\omega)$, $h^1(x,D\omega)$ and~\eqref{eq:star}.
+All that remains is approximation of the norms and overlaps.
+
+First use independent standard Gaussian noise vectors
+in place of $D\omega,D\omega'$.
+For each input the rowwise functions depend on Gaussian
+coordinates whose average absolute pair correlation
+off the diagonal is polynomially small, as shown in
+Lemma~\ref{lem:second}. This also suffices for variances
+of the average of rowwise products on two independent
+inputs, by conditioning on one input and then the other.
+Thus squared norms and overlaps concentrate in RMS around
+their noise averages. The row replacements of
+Lemma~\ref{lem:rows} apply to the first two states, while
+the mean and squared mean of the binary feature in the
+sense of its first and second moments are exactly
+$\bar h_*$ and $1$. The remaining averages over
+$(b_i,u_i)$ use IID bounded variables and finitely many
+choices of the $k$ bits.
+
+To transfer to $D\omega$ in population, expand the squared
+errors of the norms and overlaps into sums of expectations
+of products of at most four bounded row functions.
+For the binary features omit rows with
+$|\nn_i|<m^{-1/20}$, a polynomially small fraction.
+Replace each remaining sign by a smooth version agreeing
+outside $[-m^{-1},m^{-1}]$, with derivatives through order
+four bounded by $C m^4$. The argument of the sign in
+\eqref{eq:star} has probability polynomially small in this
+interval, both under Gaussian input and, by the same
+Berry--Esseen estimate as~\eqref{eq:flat}, under sign
+input. The coefficients $\nn_i$ are bounded since $w'_s$
+is a first Gaussian moment of a bounded function.
+Lemma~\ref{lem:toolkit} now applies to each expectation,
+successively in the two independent arguments. Finally
+the reference states are independent of the sample.
+The expected empirical squared errors equal the population
+ones up to $O(1/n)$ from the possible diagonal. Markov
+proves both claims. Only finitely many reference comparisons
+are needed, irrespective of the number of training steps.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First let $\mu\ne0$. On functions of $x$ define the
+operator $K_*$ with the probability weights of $x$.
+It is positive semidefinite of norm at most one, kills
+the orthogonal complement of the cell functions and has
+the lower bound in Lemma~\ref{lem:split} on those functions.
+Set
+\[
+ B(x')=\beta\E_x\left[
+     YK_{0*}(x,x')+(Y-g_S)K_{1*}(x,x')\right].
+\]
+This is a cell function. With
+$\widetilde r_2=Y-B$, define the deterministic evolution
+\[
+       \widetilde r_{t+1}=(I-\beta K_*)\widetilde r_t
+                   \qquad (t\ge2).
+\]
+All its population norms are bounded by a constant,
+as are the pointwise values, using the finite cube.
+
+We justify approximation to this evolution, including the
+loss condition. Use a fixed $C_*$ sufficiently large relative
+to these bounds and the early predictions. While past sample
+losses are within this bound,~\eqref{eq:wide} and
+Lemma~\ref{lem:pairs} give
+\begin{equation}\label{eq:kernelcompare}
+  r_t(X')=Y'-B(x')
+    -\beta\sum_{s=2}^{t-1}
+             \wh\E_X [r_s(X)K_*(x,x')]+\epsilon_t(X')
+                 \qquad(t\ge2),
+\end{equation}
+where the error in empirical and population RMS is at most
+$C(1+t)m^{-c_3}$ with $c_3>0$ independent of the small
+$\tau,\delta$. Indeed Cauchy--Schwarz controls each pair
+error by the sample residual RMS times the pair RMS.
+For the first two terms apply Lemma~\ref{lem:two} and
+replace the empirical frequencies of $x$ by their population
+values, with error $O(m^{-1})$ by concentration. Interpret
+an empty sum as zero.
+
+In the empirical space, subtract~\eqref{eq:kernelcompare}
+at successive times. The resulting update uses the same
+matrix $K_*$ with empirical weights, still positive
+semidefinite of operator norm at most one. Applied to
+the bounded deterministic $\widetilde r_s$, the change
+from population weights costs $O(m^{-1})$ at each step.
+Contraction of $I-\beta K_*$ with empirical weights gives
+\[
+     \|r_t-\widetilde r_t\|_{\LL(\mathrm{sample})}
+                 \le C(1+t)^2m^{-c_3},
+\]
+decreasing $c_3$ to at most one. This argument at step
+$t$ needs only the loss bound for strictly earlier steps.
+For $3\tau<c_3$ it closes the induction on the sample
+losses. Substitution back into~\eqref{eq:kernelcompare}
+gives population error at most $C(1+t)^3m^{-c_3}$.
+
+The component of $\widetilde r_t$ orthogonal to cell
+functions is exactly $Y-p$, while its cell component
+has norm at most
+\[
+           C\exp(-c(t-2)\beta^{1+2R(r-1)})
+\]
+by Lemma~\ref{lem:split}. The first two predictions also
+approximate cell functions by Lemma~\ref{lem:two}.
+Fix a sufficiently small $\tau>0$ and then
+$\delta>0$ sufficiently small to satisfy all the earlier
+requirements and $\delta(1+2R(r-1))<\tau$.
+These choices give both conclusions.
+
+If $Y=0$ everywhere, let $\Psi(h)$ be the random
+feature $\phi(G_h)$ on the Gaussian upper-weight space,
+so $\|\Psi(h)\|\le1$ and its inner product kernel is $\K$.
+Set $v_0=0$ and $v_{t+1}=v_t+\beta\wh\E[r_t\Psi(h_t)]$.
+Equation~\eqref{eq:wide} gives
+$r_t=-\ip{v_t}{\Psi(h_t)}-e_t(h_t)$.
+Using $\beta\le1$ and bounded feature norms we obtain
+\[
+ \|v_{t+1}\|^2-\|v_t\|^2
+    \le -\beta\wh\E r_t^2+2\beta m^{-7}\wh\E |r_t|
+    \le \beta m^{-14}.
+\]
+Thus $\|v_t\|\le\sqrt t\,m^{-7}$. This keeps predictions
+polynomially small on every input and closes the induction
+needed for Lemma~\ref{lem:wide}.
+
+Finally there are only finitely many truth tables in each
+catalogue. All smallness requirements on $\delta$ were
+upper bounds, so the constants may be made common to the
+catalogue. Coordinate permutation invariance gives the
+same bounds for any placement of the $k$ bits.
+\end{proof}
+
+\subsection{The initial linearization}\label{sec:linear}
+
+\begin{proof}[Proof of Proposition~\ref{prop:tangent}]
+Take $K_0=K(A,A,C)>0$ from~\eqref{eq:initialK}. Training
+the first-order Taylor model updates its predictions by
+applying a fixed kernel to its sample residuals. Including
+the step size, that kernel is
+\begin{align*}
+ &\beta\K_M(h_0,h_0')+
+ \frac{\beta}{LM}\sum_j A_j^2
+       \phi'(\theta_j^0\cdot\chi(h_0))
+       \phi'(\theta_j^0\cdot\chi(h_0'))
+       \ip{\chi(h_0)}{\chi(h_0')}\\
+ &\qquad+
+ \frac{\beta}{Lm}\sum_i
+    v_i(X)v_i(X')\,\ip{\full}{\full'},\qquad
+ v_i(X)=\phi'(\ww_i^0\cdot\full)D_iG_m(h_0),
+\end{align*}
+where primes denote the second input. The middle term
+is uniformly $O(\beta/L)$. The last term has operator
+norm $O(\beta m^4/L)$ from the sample to either input
+measure, by $|v_i|\le m^2$ and
+Lemma~\ref{lem:toolkit}. For the first use the uniform
+kernel comparison in Lemma~\ref{lem:wide} and the same
+pair estimate as Lemma~\ref{lem:pairs}, with two
+initial states, to replace it by $\beta K_0$ with
+polynomially small operator error. The resulting empirical
+kernel update is a contraction in residual RMS, since the
+true linearized kernel is positive semidefinite and has
+norm at most $1+o(1)$. Comparing from the initial
+$O(m^{-7})$ output with the constant-kernel evolution
+costs a polynomially small error times $O(1+t)$ on the
+sample, by summing the operator errors on bounded residuals.
+Its sample label mean differs from $\mu$ by polynomially
+little. Testing on population and summing these errors
+again costs a polynomially small error times $O((1+t)^2)$.
+Reduce $\tau$ and then $\delta$ as needed.
+\end{proof}

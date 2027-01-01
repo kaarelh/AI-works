@@ -1,0 +1,184 @@
+\section{The update on tied inputs}
+
+\subsection{At step one}
+
+We first record elementary Walsh estimates. For each of
+$H^0,q^0,q^0(h^0)^\top/m,g^0$, the expected squared norm of
+any coefficient on a fixed level $l$ is $O(d^{-l})$.
+Indeed the expected total squared norm is bounded by the Gaussian
+initial operator and readout norm moments and bounded masks.
+Permutation symmetry of $W^0$ and Parseval give the result.
+For any function of the $r$ bits with zero constant and singleton
+coefficients the corresponding first update to $a,b,V,c$ has
+small norm when its least degree is $k$. In our case
+\begin{equation}\label{eq:first}
+  (W^1-W^0)x
+       =d^\delta\sum_{|S|=j}p(x)_S G_S+(E+E')x,
+\end{equation}
+where $\nr E$ is small and $E$ depends only on the initialization.
+The sample error $\nr{E'}$ and the corresponding sampling errors
+in all other first updates are negligible.
+
+To verify these statements, replace the empirical average in
+\eqref{eq:gd} by the population average. The expected squared errors
+in the unscaled readout and the other parameters are at most
+$O(D^2(d+1)/n)$ by conditional variance. The initial prediction
+in the population residual can be dropped at negligible cost by
+$\E|F_0(x)|^4\le3/(m^2 L^4)$ and Cauchy--Schwarz.
+In the $i$th weight column, multiplication by $x_i$ takes a
+degree-$k$ term to degree $j$ when $i$ belongs to its support.
+These terms give the first term in \eqref{eq:first}. All others
+have degree at least $k$, and on irrelevant columns at least
+$k+1$. Their total expected squared norm is $O(D^2 d^{-k})=o(1)$
+at a polynomial rate. The same estimate applies to changes of
+$a,b,V,c$.
+
+Off $N$, Lemma~\ref{lem:features} and \eqref{eq:first} imply
+that, except on a small fraction of bottom rows,
+$h^1_i(x)$ has sign $s_i(R(x))$ and absolute preactivation at
+least $d^{\delta/2}$ outside a fraction $\exp(-d^\gamma)$ of
+inputs for some $\gamma>0$, both empirical and test. Indeed
+the leading magnitude is at least a fixed multiple of
+$d^{3\delta/4}$ by taking $\lambda=\delta/4$, since the representatives
+have only finitely many scale factors. Keep rows with initial weight
+norm and $\|E_{i,:}\|_2$ at most three, biases at most $d^{\delta/3}$
+and negligible errors of row norm at most $d^{-1}$.
+The discarded fraction is small by Gaussian tails and Markov.
+On each retained row use the subgaussian inequality for a linear
+form in independent signs for the initial weight and $E$ terms.
+For the empirical assertion impose the same estimate on the
+sample-independent terms before selecting rows by sample-dependent
+errors. The expected empirical exceptional fraction is bounded by the
+same exponential. Markov's inequality over pairs and then rows only
+reduces the exponent. Negligible replacements of $G$ by $\widetilde G$
+cost a small additional fraction by Markov.
+This proves the first-step statement off $N$.
+
+\subsection{At step two}
+
+On $N$ the sum in \eqref{eq:first} vanishes exactly. We claim
+that there is a set of retained rows whose complement has small
+fraction, on which
+\begin{equation}\label{eq:reset}
+     [W^2,b^2]/D=G_0[\beta^\top,0]+U_*+U'
+\end{equation}
+with $U_*$ sample-independent of small RMS and $U'$ of negligible
+RMS on the retained rows. The equality is restricted to the retained
+rows, while $U_*$ can be chosen on the entire array before selecting
+them.
+
+First run one population update, denoted by bars on the time-one
+fields. On $N$ the bottom preactivation change is small in joint
+row and input RMS by \eqref{eq:first}, since
+$\E_x\nr{Ex}^2=\nr E^2$. The upper preactivation changes are
+likewise small on $N$ by the initial operator norm and first
+update bounds. We use joint norms with the factor $\one_N$.
+The reverse fields $\bar q^1,\bar g^1$ are close to $q^0,g^0$
+in these norms. For $\bar q^1$ use the readout change estimate
+and multiply the bounded, small RMS mask discrepancy by the
+initial readout via H\"older. For $\bar g^1$ use the corresponding
+bound on $(V^0)^\top q^0$ in joint fourth moment. Indeed conditional
+on the initial hidden arrays each entry of this field is Gaussian
+of variance at most $C\|V^0\|_{\op}^2$. Thus the joint fourth
+norm can be bounded with high probability by any fixed positive
+power of $d$, taken sufficiently small in H\"older's inequality.
+The difference of the fields before this mask is small by the
+operator bound and the $\bar q^1$ comparison. Also
+$\sup_x|\bar F_1(x)|=O(1/L)$.
+
+Consequently
+\[
+    \E_X\one_N(f-\bar F_1)\bar g^1[X^\top,1]
+        =\E_X\one_N f g^0[X^\top,1]+\text{a small RMS error}.
+\]
+Here the estimates are sample-independent. In taking the affine
+coefficients we used Bessel's inequality on $1,X_1,\ldots,X_d$.
+The last expectation equals $G_0[\beta^\top,0]$ up to a small RMS
+error. Indeed for each relevant column the constant Fourier term of
+$\one_N f x_i$ gives $\beta_i G_0$ and the remaining terms have
+expected squared norm $O(1/d)$. The bias has the same bound since
+$\alpha=0$. Crucially, on each of the $d-r$ irrelevant coordinates
+the multiplier $\one_N f x_i$ has minimum degree \emph{two}, by
+$\alpha=0$. Their total expected squared norm is therefore also
+$O(1/d)$. This proves the population calculation for the tied inputs.
+
+\paragraph{Returning to the reused sample.}
+We give details because errors of small row norm alone can be
+large on selected training points. Replacing the final expectation
+of the population-time-one integrand by its average over the
+sample costs negligible row RMS. This follows from conditional
+variance, since the first population parameters are independent of
+that sample and all fields have polynomial RMS, uniformly over
+inputs, by \eqref{eq:gd} and the initial bounds.
+
+The empirical and population time-one parameters are negligibly
+close by the first-step estimates. Thus the forward preactivations
+are negligibly close in row RMS uniformly on the cube, by the
+factor $\sqrt d$ and the bounded upper operator norms. So are
+the scores, $q$ fields and incoming bottom reverse fields
+$V^\top q$. For the $q$ fields use the initial fourth moment
+of the readout together with the pointwise bound $O(D)$ on
+the initial readout change, valid on the initial norm event.
+For the bottom mask, discard a small fraction of rows so the
+empirical and population affine parameters differ negligibly in
+each remaining row. Then the mask difference is negligible
+\emph{entrywise} on those rows at every input by Cauchy--Schwarz.
+Its product with the incoming reverse field is negligible in
+row RMS. This proves negligible error in the tied part of the
+second bottom update on retained rows, also after multiplication
+by $[x^\top,1]$.
+
+The untied inputs contribute negligibly on the retained rows
+of the first-step saturation estimate. At the exceptional inputs
+on each such row use Cauchy--Schwarz with the empirical RMS of
+the incoming reverse signal. That RMS is polynomial on each row
+after deleting a further small fraction, by the row RMS bounds.
+The other inputs carry exponentially small masks. Finally
+the time-one parameters divided by $D$ are small in row norm,
+since the leading term of \eqref{eq:first} has RMS size
+$O(d^\delta)$ up to an arbitrarily small power loss, and $j\ge1$.
+Their population versions are sample-independent. This proves
+\eqref{eq:reset}.
+
+\subsection{Persistence after the second step}
+
+Take $\lambda>0$ small enough relative to the power saving in
+$\nr{U_*}$ and to the exponent of $D$. Retain rows with
+$|\widetilde G_{0,i}|\ge d^{-\lambda}$,
+$\|(U_*)_{i,:}\|_2\le d^{-3\lambda}$ and negligible row errors
+including replacement of $G_0$ by $\widetilde G_0$ small enough
+to cost at most $d^{-2\lambda}$ per input. All additional deleted
+fractions are small. The condition on $\beta^\top x$ gives a
+constant positive lower bound on its absolute value. Thus on these
+rows at step two the leading term has sign $t_i C(x)$ and
+magnitude at least $cD d^{-\lambda}$. The sample-independent
+error term, including its bias, is at most $2D d^{-2\lambda}$
+except on a fraction exponentially small in a positive power of
+$d$, by the subgaussian inequality. The same empirical argument
+as at step one applies.
+
+Through any fixed polynomial deadline the reverse fields have at
+most polynomial RMS over rows, uniformly in inputs. Indeed the
+current map from $A$ to scores has norm at most one in these RMS
+metrics, so the readout update gives $\nr{A^s}\le\nr{A^0}+s\eta$.
+This bounds the residuals and raw readout by polynomials. The sum
+of the upper matrix changes has polynomial Frobenius norm by
+\eqref{eq:gd}. Thus $V^\top q$ has polynomial RMS.
+Discarding a further fraction $d^{-1}$ of rows ensures polynomial
+empirical RMS of that incoming signal on each retained row
+simultaneously at all times, by summing squares over time.
+As long as each good bottom preactivation retains at least half
+the earlier lower bound, the masks there are exponentially small.
+On the exceptional training inputs use Cauchy--Schwarz as above.
+Each retained row's total weight and bias change after the second
+step is then smaller than any inverse power, including after
+multiplication by the input norm $\sqrt{d+1}$. Induction closes
+the margin estimate. Averaging over rows, and retaining the
+bounded contribution of the discarded ones, proves
+\[
+            \nr{h^s(x)-t C(x)}\le d^{-\gamma_0}\quad(s\ge2)
+\]
+for some $\gamma_0>0$ outside an empirical and test set of smaller
+than any inverse polynomial measure, uniformly through the
+deadline. The power $\gamma_0$ can be held fixed as the deadline
+exponent decreases.

@@ -1,0 +1,167 @@
+\section{Removing the signed mass assumption}\label{sec:cancel}
+
+\begin{corollary}\label{cor:cancel}
+For $k\ge2$, the assumption that some $M_v\ne0$ can be
+dropped in Theorem~\ref{thm:all}. When all $M_v=0$ take
+$\ls=0$ and $\mathcal E_*=1$. Thus the success and failure
+tests together cover every balanced rule of first degree
+$k\ge2$ whose first projection never vanishes.
+\end{corollary}
+
+\begin{proof}
+If all $M_v=0$ then $f$ cannot be determined by $R$, so it
+suffices to prove the claimed loss statement. At $H=1$ the
+previous argument already applies, since the one-layer signs
+and their estimates use no signed mass hypothesis.
+At $H\ge2$ use the proof of~\cite{cancel}. We detail the
+changes to its persistence and readout arguments.
+
+\paragraph{Signed variations.}
+The derivative construction in~\cite{cancel} uses
+$\sigma=d^{-\delta/2}$ and second gradient scale $M=D\sigma$.
+The deterministic leading preactivation arguments there have
+the form
+\[
+ B_l(u)=\sum_{v\in\mathcal A}
+       \left(C_l(v,u)\partial q_l^*(v)+E_l(v,u)q_l^*(v)\right).
+\]
+Here the active indices $\mathcal A$ are directions having
+a nonzero signed label mass on some fixed length. Their span
+has dimension at least $k$. The derivative is in the signed
+bottom feature perturbation on each direction, divided by
+$\sigma$. The coefficients $C_l$ use the same overlap rule
+as before but with these new signs. The $E_l$ are the
+corresponding overlaps with the derivative features and
+$E_2=0$. The proof of~\cite{cancel} estimates the initial
+upper matrix shift and its Gaussian divided differences at
+scale $M$, then uses adaptive comparison to keep the signs
+through the deadline. The fields $z_l^*$ in its mask thresholds
+are the \emph{ordinary} first updated fields in
+Section~\ref{sec:classes}. Hence Lemma~\ref{lem:tail} applies.
+
+Although~\cite{cancel} states its result at $H\ge3$, the same
+estimates apply to $H=2$ as follows. There is one forward
+derivative call and no reverse matrix call on a derivative.
+Its limiting derivative preactivations on $\mathcal A$ are
+a fresh Gaussian of positive definite covariance by the
+boundary-layer Gram lemma in~\cite{cancel}, including for two
+opposite active orientations. The ordinary preactivations
+are dependent on opposite rays, but individually still have
+bounded densities. The top argument after division by the
+initial readout is
+\[
+     -2\sum_{v\in\mathcal A} C_2(v,u)
+       \phi'(z_2^*(v))\tanh(z_2^*(v))\partial z_2^*(v).
+\]
+Here $C_2(v,u)$ can vanish only on $v=-u$, so at least one
+term has positive deterministic coefficient. Divide by
+$R_2=\max_{v\in\mathcal A} C_2(v,u)\phi'(z_2^*(v))$.
+Except on an event of probability $O(\sqrt t)$, all
+$|\tanh z_2^*(v)|$ exceed $\sqrt t$ by bounded density.
+The normalized derivative argument thus has conditional
+standard deviation at least $c\sqrt t$. This is exactly
+the top relative margin proof of~\cite{cancel}, including
+its threshold $t(1+\sum_v|\partial z_2^*(v)|)$, since
+the fresh derivative Gaussian has full covariance.
+In the row check at layer two use the raw cutoff
+$|a_i^0|,|\partial z_{2,i}^\circ(v)|\le d^\rho$
+at the additional cost of an inverse power fraction,
+where circles denote finite reference quantities.
+The power-accurate lower overlaps multiplied by these
+bounded row factors still cost at most $d^{-10\rho}$
+in units of $M$. The top relative margin includes the
+factor $|a_i^0|\ge d^{-\rho}$. There are no higher layers.
+The Taylor and shift proofs only use the single forward
+matrix and its differentiated and divided actions in this
+case. In particular no inverse on a pair of dependent ordinary
+orientations at that matrix is needed. These checks allow the
+same code and comparison as for the greater depths.
+
+\paragraph{Changing the thresholds and deadline.}
+Set $\omega=\min(1,2/k)$ and use, in the transfer and persistence
+proofs of~\cite{cancel}, relative thresholds
+\[
+     t_l=\exp\big(-\epsilon\,4^{H-l}(\log d)^\omega\big),
+                           \qquad 2\le l\le H .
+\]
+Choose $\rho>0$ as in those proofs and then $\epsilon>0$
+sufficiently small. By Lemma~\ref{lem:tail}, cutting off
+$R_l$ below $d^{-\rho}$ costs at most
+$C\exp(-c_\rho(\log d)^\omega)$. The conditional density
+arguments for the relative margins are unchanged, giving
+exceptional fractions $O(t_l)$ in the interior and
+$O(\sqrt{t_H})$ at the top. In particular the absolute
+small-interval bounds at fixed inverse powers used for smoothing
+are $O(\exp(-c'(\log d)^\omega))$ by the same argument with
+inverse power thresholds. The finite-width and scalar coupling
+errors there are inverse powers. The overlap errors from sign
+smoothing, even after Cauchy--Schwarz against a derivative
+field, are therefore $o(t_2)$ on taking $\epsilon$ small.
+The change of overlap from the preceding active rows is
+$O(\sqrt{t_{l-1}})=O(t_l^2)$, which fits the relative margin
+at the next layer. Choose $\epsilon$ also small enough that
+$t_2\gg d^{-\rho}$. This verifies the margin comparisons
+with the new thresholds.
+
+The entropy and correction estimates in~\cite{cancel} are
+as in Lemma~\ref{lem:stable} with $M^2=d^{k-1+\delta}$ instead
+of $D^2$ for the tests and the entropy budget. The factor in
+the actual updates is still $D$. Thus $N=\lfloor d^{2\rho}\rfloor$
+satisfies the same list and coupling estimates. These proofs
+use $D\le L\le Dd^\rho$ in the initial and two-step estimates
+and only polynomial norms through $N$. Hence they allow
+$d^{-\rho}\le\eta\le1$, including the endpoint by the same
+continuity argument as before. We obtain fixed columns $s(u)$
+of signs (zero on all ever-revealed rows) with $\nr{s(u)}\le1$
+and
+\begin{equation}\label{eq:cancelfeat}
+  \left(\E_\star\nr{h_t(X)-s(R(X))}^2\right)^{1/2}
+                 \le \Delta=\exp(-c_2(\log d)^\omega)
+                     \qquad(2\le t\le N)
+\end{equation}
+for some $c_2>0$. This follows from the fraction of revealed
+rows and the exponentially accurate coupling on the others.
+No identification of the limiting Gram range is required.
+
+\paragraph{Readout with centered targets.}
+Define the operator $B$ by
+$Bz=\sum_u p_u s(u)\ip{s(u)}z$. Its eigenvalues lie in
+$[0,1]$. Using \eqref{eq:cancelfeat}, bounded features and
+empirical class and signed mass errors smaller than $\Delta$
+at our sample thresholds, \eqref{eq:read} becomes
+\[
+       A_{t+1}=(1-\eta B)A_t+\eta e'_t,\qquad
+          \nr{e'_t}\le C\Delta(1+\nr{A_t}).
+\]
+Indeed $\sum_v M_v s(v)=0$. Through $T'$ the accumulated
+discrepancy from $(1-\eta B)^{t-2}A_2$ in readout norm is
+$O(\eta T'\Delta\sqrt{1+\eta T'})=o(1)$ by the energy bound
+and sufficiently small $b>0$. For this ideal readout the
+population mean square of the sign scores is bounded by
+\[
+ \nr{A_2}^2\max_{0\le x\le1}x(1-\eta x)^{2(t-2)}
+                                    \le \frac{C}{1+\eta(t-2)}.
+\]
+The ideal scores are functions of $R$, orthogonal to the
+label. Their empirical losses have the same limits uniformly
+by bounded readout norm and the mass estimates.
+Equation~\eqref{eq:cancelfeat} and the readout comparison
+transfer all these statements to the actual scores in
+both root mean squares. The scores at zero and one vanish
+uniformly. This proves the corollary.
+\end{proof}
+
+\paragraph{Fixed changes of input units.}
+Alternatively, for every fixed rule with $k\ge2$ draw independent
+input gains uniformly in $[1,1+\epsilon_0]$ once, for any
+$0<\epsilon_0\le1$, and use $\alpha_i X_i$ as inputs.
+The gain corollary of~\cite{directions} distinguishes precisely
+the assignments of bits appearing in degree-$k$ monomials.
+It eliminates both projection hypotheses almost surely.
+Both theorems here apply conditional on almost every fixed
+sequence of gains, with the modified calculation in that
+corollary. Indeed it gives the same power estimates and
+Gaussian shift bounds. The polynomial degree in the proof of
+Lemma~\ref{lem:tail} is unchanged by the fixed bounded gains
+in the initial Gaussian weights. All constants and time
+thresholds may depend on the fixed relevant gains.

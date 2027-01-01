@@ -1,0 +1,211 @@
+\section{A certificate at unit variance for three hidden layers}
+\label{sec:unit}
+
+\begin{proposition}\label{prop:unit}
+At $H=3$ with $\lambda_2=\lambda_3=1$ the limit in
+Theorem~\ref{thm:main} is $\mu R$ for either sign of $\mu$.
+\end{proposition}
+
+\begin{proof}
+We bound the contrast in \eqref{eq:test} by reducing its
+dependence on sign integrals to a Gaussian comparison. A small
+deterministic quadrature certificate is given below. Throughout
+this section $m(z)=\phi'(z)=\operatorname{sech}^2 z$ denotes
+the mask function, and $c=\sqrt{2/\pi}$. Write
+\[
+   [\psi](x,v)=\E_{G\sim\N(0,1)}\psi(x+\sqrt v G).
+\]
+Use $P_l,H_l,D_l$ from Section~\ref{sec:test},
+$q_l=\E P_l^2$, $t_l=\sigma_l^2$ and $n_l=\E D_l^2$.
+Then $q_1=1,t_1=2$ and
+\[
+  H_l=[\phi](P_l,t_l-q_l),\quad D_l=[m](P_l,t_l-q_l),
+  \quad q_{l+1}=1+\E H_l^2,\quad t_{l+1}=2-\E D_l .
+\]
+Use $W_2=Y_2/\sqrt{n_3}$ and $\tau=c/\sqrt{n_2}$.
+With an independent standard normal $Z$ we have
+\[
+       z_2^*(\pm)=b_2\pm R_*,\qquad R_*=Z+\tau D_2 W_2 .
+\]
+Indeed the first sign is the orientation of $Y_1$ and is
+orthogonal to $H_1$. Put
+\[
+    \Delta=\frac{\Phi_2(+)-\Phi_2(-)}2,\quad
+    r=\E\Phi_2(+)^2,\quad
+    \beta=\E W_2\Phi_2(+),\quad C=1+\E H_2\Phi_2(+) .
+\]
+Conditional on $P_2$ the positive preactivation has mean
+$P_2/q_2$ and variance $v=2-1/q_2+\tau^2 D_2^2$.
+Thus with $F=[m](P_2/q_2,v)$,
+\[
+    r=1-\E F,\quad \beta=\tau\E D_2 F,\quad
+                     C=1+\E H_2[\phi](P_2/q_2,v).
+\]
+
+\paragraph{The incoming signal.}
+The positive preactivation at layer three is
+\[
+             Z_*=b_3+Z_3^*(+)+h a,\qquad
+             h=\beta D_3/\sqrt{n_3}.
+\]
+The reverse response is
+\[
+      g_2^*(+)=W+uH_2+t\Phi_2(+),
+\]
+where $W=Y_2^*(+)$ is centered Gaussian with variance $s^2$
+and covariance $\rho$ with $W_2$. This pair is independent
+of $b_2,P_2,Z$. The projection coefficients $u,t$ are the
+expected derivatives of $a m(Z_*)$ in $Z_3,Z_3^*(+)$.
+The derivative in $Z_3^*(-)$ vanishes. Put
+$D_3'=[m'](P_3,t_3-q_3)$ and write $\langle\psi\rangle$
+for $[\psi](C P_3/q_3,1+r-C^2/q_3+h^2)$. This is the
+conditional mean of $\psi(Z_*)$ given $P_3$ by the Gaussian
+Gram rule. Integration by parts in $a$ gives
+\begin{align*}
+ \rho&=\E[D_3(\langle m\rangle+h^2\langle m''\rangle)]/\sqrt{n_3},\\
+ s^2&=\E[\langle m^2\rangle+h^2\langle (m^2)''\rangle],\\
+ t&=\E[h\langle m''\rangle],\qquad
+ u=\frac{\beta}{\sqrt{n_3}}\,
+           \E[D_3'(\langle m'\rangle+h^2\langle m'''\rangle)] .
+\end{align*}
+For example the first formula is the covariance of the
+two reverse queries $aD_3$ and $a m(Z_*)$ divided by
+$\sqrt{n_3}$. The certificate gives $0<\rho<s$.
+
+\paragraph{Removing the response terms with a bounded loss.}
+Conditional on $b_2,P_2,R_*$, $W$ is Gaussian with a mean
+linear in $R_*$ and variance at least
+\[
+        V^2=s^2-\rho^2 B^2/(1+B^2),\qquad
+                     B=\tau [m](0,t_2-q_2).
+\]
+Here $[m](x,t_2-q_2)$ decreases with $|x|$, by convolving
+the superlevel intervals of $m$ with a symmetric decreasing
+density. Thus $\tau D_2\le B$.
+The conditional expected sign as a function of a shift in
+the mean has first derivative bounded by $c/V$ and second
+derivative bounded by $c/(\sqrt e V^2)$.
+In the response write
+\[
+     u H_2+t\Phi_2(+)=t\Delta+K,\quad
+              K=u H_2+t(\Phi_2(+)+\Phi_2(-))/2 .
+\]
+Under $R_*\mapsto-R_*$ the first term is odd, $K$ even.
+Conditional on $b_2,P_2$ the centered pair $(R_*,W)$ has
+simultaneous sign symmetry. Thus in the expectation weighted
+by $\Delta$ the shifts $K$ and $-K$ have identical effects.
+Taylor expansion of their average removes the first-order
+term. Then removing $t\Delta$ by the first derivative bound
+gives
+\begin{equation}\label{eq:unit}
+  \E[\Delta\sgn g_2^*(+)]
+    \ge \E[\Delta\sgn W]-
+            \frac{c |t|r}{V}-
+             \frac{(|u|+|t|)^2}{\sqrt{2\pi e}\,V^2},
+\end{equation}
+using $\E\Delta^2\le r$ and $|\Delta|\le1$.
+
+For the first term, condition on $b_2,P_2$. Interpolate the
+covariance of $R_*$ and $W/s$ from zero to $\tau D_2\rho/s$.
+By conditional symmetry $\Delta$ can be replaced by
+$\phi(b_2+R_*)$ in that expectation. Gaussian differentiation
+gives
+\[
+ \E[\Delta\sgn W\mid b_2,P_2]
+       = c\int_0^{\tau D_2\rho/s}
+          [m](b_2,1+\tau^2 D_2^2-z^2)\,\mathrm dz .
+\]
+For example approximate the sign by Gaussian smoothing,
+differentiate the pair expectation in covariance by
+integration by parts, then pass to the limit. The sign
+derivative contributes twice the standard normal density
+at zero and the mask has the conditional Gaussian variance
+shown. Average $b_2$ given $P_2$ to change the arguments
+to $P_2/q_2$ and $2-1/q_2+\tau^2 D_2^2-z^2$.
+Since $\log\cosh x\le x^2/2$, $m(x)\ge e^{-x^2}$.
+The Gaussian average of this lower bound is at least
+\[
+     \frac1{\sqrt{a_{\max}}}
+                 e^{-P_2^2/(q_2^2 a_{\min})},
+      \quad a_{\min}=5-2/q_2,\qquad a_{\max}=a_{\min}+2B^2.
+\]
+Both this exponential and $D_2$ decrease with $|P_2|$,
+so their expectation of the product is at least the product
+of expectations, by comparing two independent copies.
+Consequently
+\begin{equation}\label{eq:unitlower}
+    \E[\Delta\sgn W]\ge
+      \frac{c\tau\rho\,\E D_2}
+                 {\sqrt{s^2a_{\max}(1+2/(q_2a_{\min}))}} .
+\end{equation}
+The calculation below certifies a strictly positive right
+hand side of \eqref{eq:unit} with \eqref{eq:unitlower}
+substituted. Finally $S_2(+)=\sgn(\mu g_2^*(+))$.
+Thus \eqref{eq:test} holds for either sign of $\mu$.
+\end{proof}
+
+\subsection{Rigorous integration bounds}
+
+The accompanying script \texttt{verification/certify.py}
+evaluates the formulas by real ball arithmetic with
+\texttt{python-flint} 0.9. Every one-dimensional standard
+Gaussian average uses the trapezoidal sum on $[-12,12]$
+with full endpoint weights. Use step $1/24$ inside $[\psi]$
+and $1/64$ in outer averages over $P_l/\sqrt{q_l}$.
+Add an error ball of radius $10^{-12}$ at every integration.
+
+We justify this radius. For a standard normal average whose
+integrand before the density is analytic and bounded by
+$1000$ on a horizontal strip $|\Im z|\le a$, the infinite
+trapezoidal sum at mesh $h_0$ errs by at most
+\[
+           \frac{2000e^{a^2/2}}{e^{2\pi a/h_0}-1}.
+\]
+Indeed shift the Fourier integral of the product with the
+density to either edge of the strip to bound the Fourier
+transform by $1000 e^{a^2/2}e^{-a|\omega|}$. Periodizing
+at the mesh spacing and summing the nonzero Fourier modes
+gives the bound. The two omitted real tails cost at most
+$2000\Pr(G>12)$ by monotonicity of the Gaussian density.
+Take $a=1/4$ inside, since all real variances used are below
+four. On $|\Im z|\le1/2$ we have $|\tanh z|\le1$ and
+$|m(z)|\le2$. Hence the mask functions and all required
+derivatives obey the bound by
+\[
+  m'=-2\phi m,\quad m''=(6\phi^2-2)m,\quad
+  m'''=(16-24\phi^2)\phi m,\quad (m^2)''=(20\phi^2-4)m^2.
+\]
+
+For outer averages take $a=1/10$. For complex mean $x$ and
+variance $v$ with positive real part, integrate on the real
+axis against the complex Gaussian density. The absolute value
+of the resulting continuation is at most
+\[
+    \sup_{\R}|\psi|\,
+          \sqrt{|v|/\Re v}\exp((\Im x)^2/(2\Re v))
+\]
+by completing the square. The script checks the following
+bounds successively on the already enclosed real inputs to
+each next average. For $l=1,2,3$, $1\le q_l<1.5$ and
+$0.09<t_l-q_l<2$. Hence on the outer strip the old $H_l,D_l$
+are bounded by $1.1$ and $D_l'$ by $2.2$.
+In particular $|\Im D_l|\le 2.2\sqrt{1.5}/10<0.27$.
+The second-layer smoothing uses $\tau<1.5$.
+For the third layer $\beta/\sqrt{n_3}<0.6$,
+$C/\sqrt{q_3}<1.2$, $1/\sqrt{n_3}<2$ and
+$0.4<1+r-C^2/q_3<1$. Thus for the new smoothings on this strip
+$\Re v>0.37$, $|v|<5$ and $|\Im x|\le0.12$.
+The preceding complex bound and the displayed mask formulas
+now bound every outer integrand by $1000$.
+For both meshes the stated quadrature errors including tails
+are below $10^{-12}$. The outer integrands are even by the
+parities of the displayed functions, so the implementation
+combines the two half-lines.
+
+The resulting enclosures give
+\[
+ \text{bound in \eqref{eq:unitlower}}>0.16220,\qquad
+ \frac{c|t|r}{V}<0.09868,\qquad
+ \frac{(|u|+|t|)^2}{\sqrt{2\pi e}\,V^2}<0.02619.
+\]
+In particular the overlap in \eqref{eq:unit} exceeds $0.037$.

@@ -1,0 +1,180 @@
+\section{Which scalar does the network resolve?}
+
+We give the training reduction and the score
+estimates used below. Assume~\eqref{eq:profile}
+throughout. The labels have mean zero by oddness.
+For a centered Gaussian pair of variances
+$1+C_1,1+C_2$ and covariance $1+C_3$, let
+$K(C_1,C_2,C_3)$ be the expected product of its
+tanh values and $K_C$ the analogous expectation
+for the derivatives. Put $L=H-2$, $q_0(t)=t$ and
+\begin{align*}
+ (q_j,d_j)(t)&=(K,K_C)(q_{j-1}(1),q_{j-1}(1),q_{j-1}(t)),\\
+ T_2&=q_1,\qquad T_j=q_{j-1}+d_{j-1} T_{j-1}
+                                              \quad(3\le j\le L),\\
+ \T&=T_L,\quad \kappa=d_{L+1}d_H,\quad
+ \Phi(t)=q_1(t)K_C(q_1(1),q_1(1),q_1(t)).
+\end{align*}
+These last three functions are smooth on $[-1,1]$
+with positive power series coefficients in all degrees.
+Take independent centered Gaussian processes $Z,D$
+on the input cube with covariances $1+q_{L-1}(t)$
+and $\kappa(t)$ at overlap $t=t(x,y)=x^\top y/d$.
+This $Z$ is a random mask field, separate from the
+two block sums $Z_1,Z_2$. Conditionally on $Z$ set
+\[
+   M(g)=\E_X g(X)\sech^2(Z(X))D(X)
+\]
+as a vector in the Gaussian Hilbert space of linear
+forms in $D$, with covariance inner product.
+Use
+\begin{align}
+  f_x&=d^{3/2}M((Y/h_d)\T(t(x,\cdot))),\nonumber\\
+  \Lambda(x,y)&=\E_Z[1-2\angle(f_x,f_y)/\pi],
+                      \qquad \Gamma(x,y)=\Phi(\Lambda(x,y)).
+                                                  \label{eq:kernel}
+\end{align}
+The positive eigenvalues of $\kappa$ at every Walsh
+degree and positivity of the mask ensure $f_x\ne0$,
+since $\T$ is positive near zero and $|Y|=1$.
+The angle formula is the conditional expectation
+of the product of the signs of the two Gaussian forms.
+It is invariant under positive rescaling.
+
+By the trajectory theorem of~\cite{kernel}, uniformly
+through $T$ to vanishing test RMS error in probability,
+\begin{equation}\label{eq:path}
+        F_0=o(1),\qquad
+        Y-F_j=(I-\beta\Gamma)^{j-1}Y+o(1)
+                                  \qquad(1\le j\le T).
+\end{equation}
+Indeed the first-level Walsh coefficient in either
+block is inverse polynomial and the mean is zero.
+The kernel acts by averaging against uniform inputs,
+with $\beta\|\Gamma\|_{\op}\le1/2$. To prove success
+it suffices to approximate $Y$ to each fixed RMS
+tolerance by functions with squared norm $o(T)$
+in the reproducing kernel Hilbert space
+$\Hh_\Gamma$. Apply
+$\lambda(1-\beta\lambda)^{2(T-1)}\le C/T$ on the
+spectrum, then contract the remaining approximation
+error. Conversely a test $U$ of bounded second norm
+with $|\E UY|$ bounded below and
+$\ip{U}{\Gamma U}=O(1/T)$ proves the stated failure.
+Indeed the projection of $U$ above eigenvalues
+$C/T$ costs $O(1/\sqrt C)$ in second norm. For
+a sufficiently large fixed $C$ the projection of
+$Y$ at or below the cutoff thus has norm bounded
+below. The residual multipliers there are at least
+$e^{-2\beta C}$ at all times through $T$.
+
+\subsection{A score approximation at prescribed counts}
+
+Write $O_q(B)$ when all fixed $L^q$ norms are
+bounded by $C_q B$. A probability is negligible if
+smaller than every inverse polynomial. Norms in
+the next statements use the Gaussian Hilbert space
+given $Z$, with moments over $Z$ and the inputs.
+A bar denotes unit normalization. Put
+\[
+       \zeta(x)=z(x)+c_d w(x)/\sqrt d=e^\top x,\qquad
+       \theta_x=\sqrt d\,\zeta(x).
+\]
+By the coefficient identities in Section~1 and
+oddness, $Y/h_d=\zeta+Y'$ with no Fourier terms
+of degrees zero through two in $Y'$. Both $\zeta,Y'$
+have bounded second norm. Define
+\begin{align}
+       A&=\sqrt d\, M(Y/h_d),\qquad l=M(1),\nonumber\\
+       B v&=\sqrt d\,M(\zeta(X)v^\top X-e^\top v)
+                                      \qquad(v\in\R^d).
+                                                  \label{eq:coeff}
+\end{align}
+Use $t_j$ for the eigenvalue of $\T(t)$ at Walsh
+degree $j$. Then
+\begin{equation}\label{eq:exp}
+       f_x=dt_0 A+dt_1(l\theta_x+Bx)+R(x),
+                 \qquad t_0\asymp1,\quad dt_1\asymp1 .
+\end{equation}
+
+The following bounds are the low-level estimates
+from Section~2 of~\cite{majority} applied to
+$\zeta$. We detail the needed extensions.
+\begin{enumerate}
+\item The singular values of $[A\ l]$ belong to
+$[1/A_Z,A_Z]$ with $A_Z=O_q(1)$ outside negligible
+probability.
+\item Each column of $B$, and $Bv$ for every
+deterministic unit vector $v$, is $O_q(d^{-1/2})$.
+Hence $\|B\|_{\HS}=O_q(1)$.
+\item $R$ is $O_q(d^{-1/2})$ for independent fair
+input signs. Its projection on Fourier levels at
+least $k$ for fixed $k\ge3$ is $O_q(d^{3/2-k})$.
+Given any prescribed counts with bounded normalized
+$z,w$, the same bounds hold with an extra factor
+$d^\eta$ for arbitrarily small fixed $\eta>0$.
+Moreover $Bx=O_q(1)$ there without any extra factor.
+\end{enumerate}
+
+For verification, the mask estimates recalled in
+that section give
+\[
+       \|M(g)\|=O_q(\|g\|_{\wwt}+d^{-C}\|g\|_2),
+           \qquad
+       \|g\|_{\wwt}^2=\sum_S d^{-|S|}\wh g(S)^2,
+\]
+for any fixed $C$, with $\wh g(S)=\E_X g(X)\chi_S(X)$
+and $\chi_S=\prod_{i\in S}X_i$. They also give the
+singular value statement for a fixed number of
+functions of polynomial norm whose weighted Gram
+matrix has eigenvalues in a fixed compact subinterval
+of $(0,\infty)$. Apply this to $\sqrt d\,Y/h_d$
+and $1$, orthogonal in the weighted norm and of
+weighted norms comparable to one. For $Bv$ the
+argument inside $M$ has pure degree two and bounded
+norm. The latter observations prove parts 1 and 2.
+
+The score coefficient at $J$ is
+$d^{3/2}t_{|J|}M((Y/h_d)\chi_J)$ with
+$t_j\asymp d^{-j}$ for fixed $j$. At each fixed
+level $j$ the sum of squared weighted norms of
+$(Y/h_d)\chi_J$ over $|J|=j$ is bounded. Indeed a
+character of size $i$ meeting $J$ in $a$ positions
+has weight $d^{2a-i-j}$ for its squared coefficient
+and occurs in at most $C_j(1+i)^j d^{j-a}$
+such choices. Sum using $a\le\min(i,j)$ and
+Parseval. For $j=1$ the same sum with $Y'$ alone
+is $O(d^{-2})$ by $i\ge3$. Thus the leftover linear
+term costs $O_q(d^{-1/2})$, and each fixed degree
+$j\ge2$ costs $O_q(d^{3/2-j})$ by cube
+hypercontractivity and the mask bounds. Higher
+degrees can be truncated to arbitrary inverse-power
+precision by replacing $\T$ by its Taylor polynomial
+of large fixed degree $J_0$ at zero. This costs
+$O(d^{3/2-(J_0+1)/2})$ at every input by sign
+moments of $t$, bounded labels and masks, and the
+bounded norm of $D(X)$. For that polynomial the
+same fixed-level eigenvalue upper bounds hold by
+counting odd index multiplicities in powers of $t$.
+Subtract the low levels of the error as necessary,
+using the same pointwise bound times the polynomial
+number of coefficients at the fixed low levels.
+This proves the claimed remainder bounds.
+
+Conditioning on compact counts costs at most
+$C d$ in probability by Stirling. Taking a sufficiently
+high moment first gives the allowed $d^\eta$ loss.
+For the sharper $Bx$ estimate, project $B$ off
+the two block indicators on the right, calling the
+result $B_0$. The removed part on compact counts
+costs $O_q(d^{-1/2})$ by part 2. Each block of
+$B_0x$ is twice a sample sum of centered columns
+without replacement. By Hoeffding's convex comparison
+its $2m$th moment is bounded by the corresponding
+one with replacement. Expanding the powers of the
+squared norm in the latter sum, singleton draws
+cancel and at most $m$ distinct draws remain.
+Thus the bound is $C_m n^m$ times the mean
+$2m$th power of a column norm by H\"older's
+inequality. Averaging over $Z$ gives the assertion
+by part 2, also for the centered columns.

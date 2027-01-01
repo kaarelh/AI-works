@@ -1,0 +1,442 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A bounded-junta criterion for learning Boolean functions with a deep network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\N}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Sa}{\mathcal S}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\LL}{L^2}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\aff}{\mathsf z}
+\newcommand{\uvec}{\mathsf u}
+\newcommand{\vvec}{\mathsf v}
+\newcommand{\full}{\mathsf X}
+\newcommand{\rad}{\mathsf R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\nn}{\mathsf n}
+\newcommand{\per}{\mathsf p}
+\newcommand{\law}{\mathsf L}
+\newcommand{\ww}{\mathsf W}
+\newcommand{\qf}{\mathsf q}
+\newcommand{\ff}{\mathsf F}
+\newcommand{\stable}{\mathsf s}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cube}{\{-1,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lev}{\ell}
+\newcommand{\hF}{\widehat f}
+\newcommand{\sprod}{\mathbin{\triangle}}
+\newcommand{\nv}{\mathcal V}
+\newcommand{\sigm}{\varsigma}
+\newcommand{\grad}{\nabla}
+\newcommand{\Vin}{\mathcal W}
+\newcommand{\En}{\mathbb E_n}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\W}{\widetilde W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Ga}{\mathcal G}
+\newcommand{\sF}{\mathcal F}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ob}{\mathsf o}
+\newcommand{\ha}{\mathsf h}
+\newcommand{\aaA}{\mathsf a}
+\newcommand{\pd}{\partial}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Et}{\mathbb E_t}
+\newcommand{\Gg}{\mathsf G}
+\newcommand{\Zi}{\mathsf Z}
+\newcommand{\dmax}{d_{\rm max}}
+\newcommand{\Kern}{\mathsf K}
+\newcommand{\scor}{\mathcal P}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\gradf}{\Psi}
+\newcommand{\Kout}{\mathcal U}
+\newcommand{\Kfun}{\Phi}
+\newcommand{\xx}{\mathsf x}
+\newcommand{\yy}{\mathsf y}
+\newcommand{\vis}{\mathsf v}
+\newcommand{\bbE}{\mathbb E}
+\newcommand{\unif}{\mu}
+\newcommand{\samp}{\nu}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\zlin}{\mathcal Z}
+\newcommand{\Nuis}{\mathcal N}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\vf}{\mathsf v}
+\newcommand{\Zc}{\mathcal Z}
+\newcommand{\Epr}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\hal}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\rect}{\mathcal I}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ridge}{\operatorname{erf}}
+\newcommand{\whG}{\widehat G}
+\newcommand{\Xv}{\mathsf x}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\coeff}{\mathcal P}
+\newcommand{\timescale}{\tau_*}
+\newcommand{\Dg}{\mathcal G}
+\newcommand{\DD}{L^2(D)}
+\newcommand{\eqc}{\asymp}
+\newcommand{\wdeg}{D_d}
+\newcommand{\Aset}{I}
+\newcommand{\Vset}{\mathcal V}
+\newcommand{\GW}{\mathcal J}
+\newcommand{\psum}{\mathcal S}
+\newcommand{\zz}{\zeta}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\LLL}{\mathsf L}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\sm}{\operatorname{sm}}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\HHH}{\mathsf H}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\GG}{\mathsf G}
+\newcommand{\sel}{\mathcal I}
+\newcommand{\fin}{\mathsf F}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sig}{\varsigma}
+\newcommand{\levdeg}{\mathsf q}
+\newcommand{\vect}{\mathbf u}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wwt}{\mathsf w}
+\newcommand{\lap}{\operatorname{Lap}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\tens}{\operatorname{Tens}}
+\title{A bounded-junta criterion for learning Boolean functions with a deep network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider any Boolean target on independent fair bits
+with labels zero and one. Alternatively, take labels
+in $\{-1,1\}$ with mean bounded away from zero
+in absolute value. For a regime of
+deep tanh networks with one narrower hidden layer,
+we characterize learning by simultaneous gradient
+descent on all layers with Gaussian fan-in initialization,
+ordinary squared loss and one learning rate.
+
+One polynomial deadline gives vanishing test mean
+squared error exactly when the target agrees on a
+fraction $1-o(1)$ of inputs with a function of a
+bounded number of bits. Equivalently the squared
+Fourier mass above some fixed degree tends to zero. If a different
+polynomial may be used for each fixed error tolerance,
+the criterion is tightness of the Fourier degree.
+The same characterizations hold for balanced targets
+whose weighted Fourier derivatives have polynomially
+large effective rank. The sufficient conditions also hold for
+all signed Boolean targets and both Fourier criteria
+extend to all targets in $[0,1]$. The lower bounds use
+cancellation of the leading slopes tied to the constant
+term and high differences of the learned kernel
+averaged over independent Gaussian masks.
+\end{abstract}
+
+\section{A structural criterion}
+
+Let $X$ consist of $d$ independent uniform signs.
+A Boolean function of at most $K$ of those signs
+is called a $K$-junta. Our main conclusion,
+Corollary~\ref{cor:junta}, is that for zero-one labels
+a single polynomial training deadline suffices for
+vanishing mean squared error exactly when the target
+is approximated to vanishing error by bounded juntas.
+We begin with the signed version of this question.
+
+Let $Y=f_d(X)\in\Cube$ be arbitrary. We call the sequence
+biased if
+\begin{equation}\label{eq:bias}
+                  |\E Y|\ge c_0>0
+\end{equation}
+for all sufficiently large $d$. Write
+$\chi_A(X)=\prod_{i\in A}X_i$,
+$\wh Y(A)=\E Y\chi_A(X)$ for $A\subseteq[d]$,
+and
+\[
+             Q_d(k)=\sum_{|A|>k}\wh Y(A)^2.
+\]
+This is the minimum mean squared error when approximating
+$Y$ by an input polynomial of degree at most $k$.
+No symmetry or hidden partition of the coordinates
+is assumed.
+
+\subsection{The learner and the two goals}
+
+Fix any number $H\ge4$ of hidden layers. Give layer
+$L=H-2$ width $p$ and all other hidden layers common
+width $M$, denoting the widths by $m_l$, with $m_0=d$.
+Use the fully connected network
+\begin{equation}\label{eq:mlp}
+ h_0=X,\qquad h_l=\phi(U_l h_{l-1}+b_l),\qquad
+ F=M^{-1/2-\epsilon} a^\top h_H,\qquad \phi=\tanh .
+\end{equation}
+Initialize all entries independently as centered
+Gaussians with variance $1/m_{l-1}$ for $U_l$ and
+one for biases and $a$. Simultaneously train all
+these entries, including the physical matrices $U_l$,
+on the sample average of $(F-Y)^2/2$ over the same
+$N$ independent examples. Use a single learning rate
+$\beta M^{-1+2\epsilon}$ at every step on all arrays.
+Here $0<\epsilon\le1/32$ is fixed and $\beta>0$ is
+a sufficiently small constant depending only on $H$.
+
+For fixed $\tau>0$ put $T=\lfloor d^\tau\rfloor$
+and let $R_t=\E_X(Y-F_t(X))^2$ on fresh uniform data.
+Consider all resources
+\begin{equation}\label{eq:width}
+       N\ge d^P,\qquad p\ge(dN)^P,\qquad M\ge p^{8/\epsilon}.
+\end{equation}
+We say the learner achieves
+\begin{enumerate}
+\item \emph{vanishing error} if some $\tau,P$ give
+$R_T\to0$ in probability throughout~\eqref{eq:width},
+\item \emph{every fixed tolerance} if for each fixed
+$\eta>0$ some $\tau,P$ give
+$\Pp\{R_T\le\eta\}\to1$ throughout~\eqref{eq:width}.
+\end{enumerate}
+Both notions allow polynomial resources. The second
+permits the polynomial exponents to depend on the
+tolerance. The sample and width exponents can be large
+even when $\tau$ is small. The proof uses the large
+width gap in~\eqref{eq:width}, leaving comparable
+widths open.
+
+\begin{theorem}\label{thm:main}
+For every biased sequence of signed Boolean targets,
+\begin{align}
+ \text{vanishing error}
+       &\iff \text{some fixed $k$ gives }Q_d(k)\to0,
+                                             \label{eq:strong}\\
+ \text{every fixed tolerance}
+       &\iff \lim_{k\to\infty}\limsup_{d\to\infty} Q_d(k)=0 .
+                                             \label{eq:weak}
+\end{align}
+The conclusions are unchanged if one can choose the
+best iterate through $T$ in hindsight. The sufficient
+conditions hold for all signed Boolean targets.
+In particular if $Q_d(k)\to0$, every $\tau>4k$
+suffices for vanishing error with $P$ large enough.
+\end{theorem}
+
+For instance, let $Y$ be $+1$ at or above a fixed positive
+threshold of $d^{-1/2}\sum_i X_i$ and $-1$ below it.
+The learner reaches every fixed tolerance but fails
+to achieve vanishing error with one polynomial.
+The limiting Gaussian threshold has polynomial
+approximants to arbitrary fixed precision by Hermite
+density. Their errors transfer by the central limit
+theorem and moment convergence. Conversely, the best
+fixed-degree approximant on the cube can be symmetrized
+and is then a polynomial of the same degree in the
+normalized sum. Its optimal error tends to that for
+the limiting Gaussian, by convergence of the Gram
+matrix and label moments. This error is positive since
+a nonconstant threshold cannot agree almost everywhere
+with a polynomial.
+
+\subsection{An extension to balanced targets}\label{sec:diffuse}
+
+Balance can change the answer. For example the
+threshold at zero for odd $d$ is learned with vanishing
+error at every $\tau>1/2$ in this very regime, by
+the single-majority result of~\cite{gates}.
+We give a second hypothesis that also yields
+\eqref{eq:strong}--\eqref{eq:weak} at zero mean.
+Define
+\begin{equation}\label{eq:weighted}
+       w^2=\sum_{S\subseteq[d]}d^{-|S|}\wh Y(S)^2,
+                   \qquad v_S=d^{-|S|/2}\wh Y(S)/w.
+\end{equation}
+Form the matrix of partial derivatives of
+$\sum_S v_S\chi_S$ as a multilinear polynomial,
+with the columns indexed by input coordinates,
+\begin{equation}\label{eq:G}
+      G_{B,i}=\begin{cases}
+           v_{B\cup\{i\}},&i\notin B,\\
+           0,& i\in B .
+      \end{cases}
+\end{equation}
+We call these derivatives diffuse when
+\begin{equation}\label{eq:diffuse}
+               \|G\|_{\op}\le C d^{-c}
+             \quad\text{for some fixed }0<c\le1/2 .
+\end{equation}
+The norm uses Euclidean coefficient vectors. At zero
+mean the sum of squared entries is at least one.
+As soon as the weighted norm $w$ is at least inverse
+polynomial, this sum is also bounded above by a constant.
+Thus in this case~\eqref{eq:diffuse} means the stable
+rank $\|G\|_{\HS}^2/\|G\|_{\op}^2$ grows at least as
+a positive power of $d$.
+
+\begin{theorem}\label{thm:balanced}
+Both equivalences of Theorem~\ref{thm:main} hold
+for balanced targets $\E Y=0$ satisfying
+\eqref{eq:diffuse}.
+\end{theorem}
+
+\paragraph{Example.}
+Take $m$ disjoint hidden pairs of signs, form the
+product within each pair and return the majority of
+the $m$ products. Suppose $m$ is odd and grows at
+least as a positive power of $d$. This balanced rule
+reaches every fixed tolerance but fails to achieve
+vanishing error with one polynomial. Indeed its nonzero
+coefficients use unions of whole pairs, so the columns
+of $G$ are mutually orthogonal. Deleting one coordinate
+from such a union uniquely identifies the deleted
+coordinate from its mate. The columns on the active
+bits have equal norms. Each pair product has correlation
+of order $1/\sqrt m$ with the label, by the central
+binomial coefficient. Thus $w$ is at least inverse
+polynomial and the stable rank is $2m$.
+The Fourier degree distribution is exactly twice
+the ordinary majority degree distribution on $m$
+bits. The preceding polynomial approximation argument
+applies to that majority with threshold zero.
+
+\subsection{All targets with zero-one labels}
+
+Allow $Y=f_d(X)$ to take values in $[0,1]$, with
+$Q_d$ still defined by its squared Fourier coefficients.
+
+\begin{theorem}\label{thm:nonnegative}
+For every sequence of $[0,1]$-valued targets, including
+all Boolean targets encoded by zero and one, both
+equivalences~\eqref{eq:strong}--\eqref{eq:weak} hold.
+There is no lower bound on the mean. The conclusions
+again hold for selection of the best iterate.
+\end{theorem}
+
+Thus a single majority on a growing odd block can
+be learned with vanishing error for signed labels,
+but only to each fixed tolerance for zero-one labels.
+The latter claim follows from the same polynomial
+approximation argument as for a shifted threshold.
+This difference concerns mean squared error.
+
+\subsection{An equivalent criterion in terms of the bits}
+
+\begin{corollary}\label{cor:junta}
+For every Boolean target with zero-one labels and
+for every biased signed Boolean target and every balanced signed
+Boolean target satisfying~\eqref{eq:diffuse},
+vanishing error with one polynomial deadline holds
+exactly when there are Boolean functions of at most
+$K$ bits that agree with the target on a fraction
+$1-o(1)$ of inputs, for some fixed $K$. The relevant
+bits and the rule on them may change with $d$.
+\end{corollary}
+
+\begin{proof}
+Here is a direct proof of the qualitative low-degree
+junta fact used in the corollary. We may recode
+$Y\in\{0,1\}$ as $2Y-1$ for this Fourier statement,
+which multiplies the squared tail by four. Any
+function of $K$ bits has degree at most $K$.
+Conversely suppose $Y$ takes signs and its degree-$k$
+projection $p=\Pi_{\le k}Y$ approximates it to
+vanishing RMS error with $k$ fixed. Then
+$\|p^2-1\|_2=o(1)$, since $p-Y$ tends to zero in
+fourth norm by interpolation with the bounded eighth
+norm from cube hypercontractivity.
+
+Write $p=a_i+X_i b_i$ with $a_i,b_i$ independent
+of the $i$th bit, and put $I_i=\E b_i^2$.
+Then $\sum_i I_i\le k$ by Parseval.
+The coefficient of $X_i$ in $p^2-1$ with the other
+bits held fixed is $2a_i b_i$. Consequently
+$\sum_i\E a_i^2 b_i^2\le (2k/4)\|p^2-1\|_2^2=o(1)$.
+On the other hand, uniformly in $i$,
+\[
+      (1-o(1))I_i\le\E p^2 b_i^2
+            =\E a_i^2 b_i^2+\E b_i^4
+            \le\E a_i^2 b_i^2+9^k I_i^2,
+\]
+using Cauchy--Schwarz and hypercontractivity on
+$b_i$. Thus the sum of $I_i$ over coordinates with
+$I_i\le 1/(4\cdot9^k)$ tends to zero. There are at
+most $4k\cdot9^k$ remaining coordinates. Projecting
+$p$ onto functions of those coordinates loses only
+$o(1)$ squared mass by Parseval. Taking the sign
+of the projection gives a Boolean function with the
+required agreement. Apply~\eqref{eq:strong} to finish.
+\end{proof}
+
+\paragraph{How the two hypotheses work.}
+The first gradient step turns some correlations with
+the target into new threshold features at the narrower
+layer. Strong low-dimensional slopes can make these
+features very useful. Under~\eqref{eq:bias}, however,
+the leading slopes are parallel to the random constant
+term. They disappear from the signs after a positive
+rescaling. The slopes left over have their energy
+spread over many input directions. For balanced labels
+condition~\eqref{eq:diffuse} gives that spreading
+directly. We prove a common bound on the high Fourier
+levels of the resulting kernel. For signed labels the positive
+proof uses a finite-dimensional inverse on input
+polynomials. For zero-one labels this inverse may
+be singular. We instead recover the missing scale of
+a normalized kernel profile on the positive examples,
+using a nonlinearity of the network response.
+
+\input{kernel}
+\input{mask}
+\input{positive}
+\input{scores}
+\input{angle}
+\input{tail}
+\input{conclusion}
+\input{nonnegative}
+\begin{thebibliography}{9}
+\bibitem{kernel}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{What a deep network learns at a bottleneck}.
+Companion manuscript. We use its scalar kernels and
+its population trajectory for visible targets, and
+the failure result for invisible subsequences.
+\bibitem{gates}
+ChatGPT-6 Astra, Kaarel H\"anni and Dmitry Vaintrob.
+\emph{Sharp training times for Boolean gates on hidden majorities}.
+Companion manuscript.
+\end{thebibliography}
+\end{document}

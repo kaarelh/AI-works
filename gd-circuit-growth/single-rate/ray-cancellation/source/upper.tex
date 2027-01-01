@@ -1,0 +1,114 @@
+\section{The resulting upper signs}
+
+For a test direction $u$ define
+\[
+    B_i(u)=\sum_{p\ {\rm active}}
+          (1+K_{up})\psi''(v_{p,i})\Gamma_{p,i},\qquad
+    S_i(u)=\sgn(a_i^0 B_i(u)).
+\]
+This uses the first line of \eqref{eq:J} evaluated at $[s(u),1]$,
+with the constant one coming from the bias update.
+
+\begin{lemma}\label{lem:margin}
+For any sufficiently small fixed $\nu>0$, except on a fraction
+$\Delta_d$ of the rows, $|a_i^0 B_i(u)|\ge d^{-\nu}$ for
+all $u\in\Rays$. Here $\Delta_d=\smallerr(1)$ for arctangent
+or for tanh with $k=2$, and $\Delta_d=O((\log d)^{-2})$ in general.
+\end{lemma}
+
+\begin{proof}
+For each $u$ there is at least one active $p$ on a different
+line by Lemma~\ref{lem:active}, so $1+K_{up}\ge c>0$.
+Take small $\lambda>0$ relative to $\nu$. Discard rows with
+$|a_i^0|<d^{-\lambda}$ or $|v_{p,i}|<d^{-\lambda}$. The former
+fraction is polynomially small. The latter is also polynomially
+small by the bounded conditional density from \eqref{eq:Z}
+and the sign Gram estimate, followed by Markov.
+For arctangent discard also $|v_{p,i}|>d^\lambda$, costing a
+polynomially small fraction by the RMS bound. For tanh discard
+$|v_{p,i}|>\lambda\log d$, costing a fraction $O((\log d)^{-2})$,
+polynomially small if $k=2$ by the center tail estimate and
+the two Gaussian tails. On the remaining rows
+$|\psi''(v_{p,i})|\ge d^{-O(\lambda)}$ by the explicit formulas
+\[
+     -\frac{4v}{\pi(1+v^2)^2},\qquad
+     -2\tanh(v)\operatorname{sech}^2(v).
+\]
+Now condition on all $Z_p$ as in Lemma~\ref{lem:fresh}. The
+conditional variance of $a_i^0 B_i(u)$ is bounded below by
+$d^{-O(\lambda)}$ on the good conditioning event, without any
+lower bound requirement on the other coefficients. The Gaussian
+small-interval bound gives probability $O(d^{-\nu+O(\lambda)})$
+for the remaining exception. Markov and a finite union over $u$
+complete the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take the retained rows in Lemmas~\ref{lem:update}
+and~\ref{lem:margin}, choosing $\tau$ small relative to the
+power saving in the bottom feature approximation, and $\nu$
+sufficiently small compared to the remaining savings.
+On every retained row evaluating the second line of \eqref{eq:J}
+at any $[s(u),1]$ gives $\smallerr(1)$ by
+Lemma~\ref{lem:sparse} and $|a_i^0|\le\log d$. Replacing this
+input to the entire pair $[J,b_*]$ by $[h^t(x),1]$ for
+$u=R(x)$ costs $\smallerr(1)$ by the row length bound on every
+good bottom example at every time $2\le t\le T$.
+Thus the new parameter term in \eqref{eq:second} gives sign
+$S_i(R(x))$ and magnitude at least $M d^{-\nu}/2$,
+including the error term, on these rows and examples.
+
+For the contribution of $V^0 h^t(x)$, the bounded row RMS implies
+that the fraction exceeding $M d^{-2\nu}$ in magnitude is
+$O(M^{-2}d^{4\nu})$ at each input and time. Average over training
+examples, sum over times and use Markov. An additional
+$\smallerr(1)$ deletion ensures each retained row has training
+exceptional fraction at most $T M^{-2}d^{5\nu}$ at every step.
+This threshold also covers the bottom exceptions after a constant
+factor. The initial bias is at most $\log d$ on retained rows.
+
+We check that future updates preserve the good margins.
+By \eqref{eq:gd}, $\nr{A^t}\le\nr{A^0}+t\eta$ since the
+current feature operator has norm at most one in RMS metrics.
+The residual is therefore $O(1+T)$ and
+$|a_i^t|\le C L (1+T)^2$ on retained rows. While good margins
+have magnitude at least $M d^{-\nu}/4$, either derivative has
+magnitude $O(M^{-2}d^{2\nu})$ there. Use a constant bound
+on the exceptional training fraction. The cumulative subsequent
+change in scaled length on any retained row is at most
+\begin{equation}\label{eq:cost}
+    O\big(D L (1+T)^5 M^{-2}d^{5\nu}\big)
+                             =o(M d^{-\nu}).
+\end{equation}
+Indeed, setting $\zeta=0$ for a fixed rate and using
+$T=O(d^{\zeta+\xi})$ with small positive $\xi$, the required
+strict inequality is
+\[
+           \delta/2+6\zeta+5\xi+6\nu<j/2 ,
+\]
+which holds for small enough $\xi,\nu$ since $\delta<1/2$,
+$\zeta<1/40$ and $j\ge1$.
+A scaled length bounds the absolute evaluation up to a factor
+$\sqrt2$. Induction therefore verifies the good margins. For
+test inputs we use the same cumulative bound and the original
+per-input fraction estimate for $V^0 h^t(x)$.
+
+At a large margin the distance from either activation to its
+sign is at most a constant divided by that margin. Hence
+\[
+  \sup_{2\le t\le T}
+   \left(\E_X\nr{H^t(X)-S(R(X))}^2\right)^{1/2}
+                  \le \smallerr(1)+O(\sqrt{\Delta_d}).
+\]
+All power savings may be held fixed as $\xi$ decreases, by
+proving the estimates through one admissible polynomial deadline.
+The test score is therefore within this error times
+$O(L^{-1}+\eta T)$ in RMS of a function of $R(X)$ by
+Cauchy--Schwarz. This tends to zero for both deadlines in the
+theorem, at a polynomial rate in the first case on decreasing
+$\xi$ if necessary. The first two scores, at steps zero and one,
+are $O(1/L)$ uniformly. Since \eqref{eq:cancel} makes $f$
+orthogonal to every function of $R$, the triangle inequality
+gives the desired lower bound, and the initial score gives the
+matching upper bound.
+\end{proof}

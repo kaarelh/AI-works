@@ -1,0 +1,294 @@
+\section{Higher precision on a comparison path}\label{sec:precision}
+
+Start the finite system~\eqref{eq:ode} at $a_0,V_0,y_0=W_0v$
+from the network. Conditional on $B_0$ these have exactly
+the independent laws required there. Put
+\begin{equation}\label{eq:refstate}
+ \Theta_*(z)=(a(z),V(z),W_0+(y(z)-y_0)v^\top),\qquad
+ \Xi=\frac{1}{\sqrt3}\left(a^\circ,a^\circ(y^\circ)^\top,
+                                      y^\circ v^\top\right).
+\end{equation}
+Use this path at the deterministic times~\eqref{eq:grid}.
+Hereafter $p=p_t$, $\beta=\beta_t$ and a star denotes
+the finite-dimensional reference. Equations~\eqref{eq:rank}
+and~\eqref{eq:approxproduct} imply
+\[
+ \Theta_*'=\sqrt3 p^2\Xi+O(p),\qquad
+ \|\Theta_*''\|\le Cp^3,\qquad
+                \|\Xi_{t+1}-\Xi_t\|\le C\lambda\beta/p.
+\]
+The use of the deterministic grid will also matter in the
+concentration argument.
+
+\begin{lemma}\label{lem:precision}
+There are nonnegative errors $E_t\ge1$ on events of probability
+tending to one, with uniformly bounded second moments there,
+such that
+\begin{align}
+ \|F_*-\alpha_t\zeta\|_n+\|F_*-\alpha_t\zeta\|_2
+                                    &\le E_t\lambda^2p^4,\label{eq:score}\\
+ \|\mathcal G_h(\Theta_*)\|&\le E_t\lambda p^3,\qquad
+ \|\mathcal G_\zeta(\Theta_*)-\Lambda\Theta_*'\|
+                                      \le E_t\lambda p^4,\label{eq:refgrad}\\
+ \|J_*\Xi-\sqrt3\lambda\Lambda p^2\zeta\|_n
+                                    &\le E_t\lambda p .\label{eq:rad}
+\end{align}
+At these grid points also
+\begin{equation}\label{eq:refrows}
+ \max_i\sqrt m\,\big(|a^\circ_i|+|y^\circ_i|\big)\le M,
+ \quad
+ \max_i\sqrt m\,
+ \big(|a_{*i}|+\|Y_{*i,:}\|+\|L_{*i,:}\|+\|L_{*:,i}\|\big)
+                      \le C p M ,
+\end{equation}
+and
+$\max_i\sqrt m\|(V_0(U_{2*}-U_2^0))_i\|_n\le C\lambda p M$.
+\end{lemma}
+
+\begin{proof}
+We give details of the gain in~\eqref{eq:score} and the
+first bound in~\eqref{eq:refgrad} over the comparison
+estimates in~\cite{first}. Use the same Gaussian
+conditioning. Given $B_0,a_0,V_0,y_0$ the second preactivation
+on the path is
+\[
+ \sigma(x)G_x+\sqrt m\, u(x)y,\qquad
+ \sigma^2=\|U\|^2-u^2,\qquad
+ \rho(x,x')=\frac{U(x)^\top U(x')-u(x)u(x')}
+                        {\sigma(x)\sigma(x')}.
+\]
+The coordinates of $G_x$ are independent standard Gaussian
+processes of correlation $\rho$, from projecting the rows
+of $W_0$ off $v$. We have $\inf_x\sigma>c>0$ since
+$v_1>\mu_1^2$ by strict nonlinearity.
+Also $|\sigma-\sqrt{v_1}|\le C\lambda^2\zeta^2+O(d^{-90})$.
+
+Here are the moment conventions and estimates used in this
+proof. At a grid point, condition first on $B_0$ and the
+orthogonal invariants of the initial product system, satisfying
+the kernel estimate for $U$ and the growth bounds of
+Section~\ref{sec:clock}. The finite product trajectory is
+equivariant under independent left and right rotations.
+Generate those rotations uniformly, then $G_X$ and an
+independent input. All moment orders below are fixed.
+Write $O_{\rm mom}(s)$ for an error whose norm divided
+by $s$ has bounded moments of every fixed order on the
+indicated events. Use the scaled coordinate norm
+$|b|_{k,m}=(m^{-1}\sum_i|\sqrt m b_i|^k)^{1/k}$.
+Uniform rotations give
+\[
+ |a|_{k,m}+|y|_{k,m}=O_{\rm mom}(p),\qquad
+ |V y|_{k,m}+|V^\top a|_{k,m}=O_{\rm mom}(p^2).
+\]
+The row and column lengths of $L_*$ satisfy the same first
+bound, by applying the triangle inequality to their squares
+in singular coordinates. These bounds give~\eqref{eq:refrows}
+by sufficiently high moments and a polynomial union over
+$m,t$. For the last row estimate of the lemma, conditional
+on the right basis and the Gaussian function, the vector
+$V_0(U_{2*}-U_2^0)$ rotates uniformly in the left space.
+Its total sample RMS is $O(\lambda p)$ by~\eqref{eq:basic};
+the second layer itself is independent of the left rotation.
+The same spherical moment argument applies to its coordinate
+RMS values.
+
+Suppress stars on $a,V,y$, and at $G=G_X$ put
+\[
+ H=\phi(\sqrt{v_1}G)/\sqrt m,\quad
+ K=\phi(\sqrt m V H)/\sqrt m,
+ \]\[
+ A=\diag\phi'(\sqrt{v_1}G),\quad
+ D=\diag\phi'(\sqrt m V H),\quad T=D V A.
+\]
+Write $D'=\diag\phi''(\sqrt m V H)$. We use the following
+unshifted estimates from the moment argument in~\cite{first}:
+\begin{align}
+ \|\E_G T-\Lambda V\|_{\op}
+   +\|\E_G (D a)(A y)^\top-\Lambda a y^\top\|_{\fro}
+                         &\le d^{-30},\nonumber\\
+ \var_G(a^\top T y)&\le d^{-30},\qquad
+       |V A y|_{k,m}=O_{\rm mom}(p^2).\label{eq:unshift}
+\end{align}
+In these expressions $\E_G$ holds the rotations and matrices
+fixed. To recall the estimates, outside a vanishing event,
+$\|a\|_\infty+\|y\|_\infty+\max|V_{ij}|\le m^{-2/5}$,
+$\sqrt m\|V y\|_\infty\le C p^2 M$, the row squared lengths of $V$ differ from one by at most
+$m^{-2/5}$ and the row and column fourth power sums are
+$O(1/m)$. This follows from~\eqref{eq:refrows}, the same rotation estimates and the
+initial Gaussian bounds. Single-coordinate Gaussian replacement
+gives $\E_G D_{ii}=\mu_3+O(m^{-2/5})$, and expanding in one
+summand gives $|\operatorname{Cov}_G(D_{ii},A_{jj})|
+\le C V_{ij}^2$ by evenness. These imply the two mean
+estimates. The variance follows from Gaussian Poincar\'e
+by differentiating, using the small sup norms of $a,y$.
+For the last moment bound use independence of $A_{jj}$ and
+$\sum_j V_{ij}^2 y_j^2\le C |y|_{4,m}^2/m$.
+Likewise $V^\top D a$ equals a vector with scaled moment
+norms $O_{\rm mom}(p^2)$ up to Euclidean error $O(d^{-30})$:
+center the diagonal $D$ and use the Gaussian Lipschitz
+bound $C\|V\|_{\op}(\sum_i V_{ij}^2 a_i^2)^{1/2}$
+on each centered entry, then restore $\mu_3 V^\top a$.
+All bounds on rotations may use indicators of the stated
+events. The Gaussian estimates are made before restricting
+the remaining function $G$.
+
+\paragraph{Shift expansion.}
+With $\odot$ denoting coordinatewise multiplication, put
+\[
+   B_1=D'\diag(\sqrt m V A y),\qquad
+           B_2=D'\sqrt m\, (V A y)^{\odot 2}.
+\]
+By Taylor expansion, in Euclidean norm,
+\begin{align}
+ U_{2*}&=H+u A y+O_{\rm mom}(\lambda^2p^2),\nonumber\\
+ U_{3*}&=K+u T y+\tfrac12 u^2 B_2+
+                              O_{\rm mom}(\lambda^2p^3+\lambda^3p^6),
+                                                            \label{eq:shift}\\
+ D_{3*}a&=D a+u B_1 a+O_{\rm mom}(\lambda^2 p^5).\label{eq:shiftmask}
+\end{align}
+For the first line the preactivation change divided by
+$\sqrt m$ has scaled moment norms $O_{\rm mom}(\lambda p)$.
+In the second the propagated normalized first remainder
+has norm $O_{\rm mom}(\lambda^2p^3)$ by $\|V\|_{\op}\le Cp$.
+Drop it by Lipschitz continuity and expand in $u V A y$,
+using~\eqref{eq:unshift}. For~\eqref{eq:shiftmask} the
+quadratic term uses the same moment bounds with $a$.
+The propagated remainder in the mask also needs a
+coordinate estimate. Write the second-layer remainder
+in~\eqref{eq:shift} as $r_2$. Conditional on the right
+rotation and $G$, the vector $V r_2$ is uniformly rotated
+on the left. Consequently
+$|V r_2|_{k,m}=O_{\rm mom}(\lambda^2p^3)$ by spherical
+moments. This proves~\eqref{eq:shiftmask} by H\"older.
+The same reasoning gives
+\begin{equation}\label{eq:wexpand}
+ D_{2*}V^\top D_{3*}a =
+   T^\top a + u A V^\top B_1 a
+                  +O_{\rm mom}(\lambda p^3+\lambda^2p^6).
+\end{equation}
+Indeed the change of $D_{2*}$ from $A$ on $V^\top D a$
+costs $O_{\rm mom}(\lambda p^3)$ by the scaled coordinate
+estimate above. On $u V^\top B_1 a$ one may use a crude
+bounded mask difference only after gaining a factor.
+For that gain, for each fixed coordinate $j$ the contribution
+of a large shift $|(\sqrt m u y)_j|$ is bounded using
+$\max_j\sqrt m |y_j|\le C p M$ from~\eqref{eq:refrows}.
+The Gaussian shift from $\sigma-\sqrt{v_1}$ satisfies
+the same bound in moment norms for the maximum, since
+$\max_j|G_j|=O_{\rm mom}(\sqrt{\log(2m)})$ and $m\le d^B$.
+Thus the cost is at most $O_{\rm mom}(\lambda^2 p^5 M)$,
+bounded by $O_{\rm mom}(\lambda p^3)$ since $\lambda p^2 M$
+is bounded.
+
+\paragraph{Projection estimates.}
+Consider any square-integrable vector function $T_0$ of $G$ and
+let $M_0=(\E_G\|T_0(G)\|^2)^{1/2}$. The following bounds
+on population averages are in conditional Gaussian RMS:
+\begin{align*}
+ \|\E_X b T_0(G_X)\|_{L^2(G)}&\le C\lambda^2 M_0
+                       &&(b=f,\zeta,\ T_0\ \mathrm{odd}),\\
+ \|\E_X b\zeta\, T_0(G_X)\|_{L^2(G)}&\le C\lambda M_0
+                       &&(T_0\ \mathrm{centered\ even}),\\
+ \|\E_X b T_0(G_X)\otimes U\|_{L^2(G)}&\le C\lambda^2 M_0
+                       &&(T_0\ \mathrm{centered\ even}).
+\end{align*}
+These are the Gaussian averaging estimates of~\cite{first}.
+To see them, the second moment kernel of $T_0$ is a Hermite
+series in $\rho$ with coefficient sum $M_0^2$. All fixed
+moment norms of $\rho$ on pairs are $O(\lambda)$.
+The linear power in the first bound uses
+$\|\E b(I-vv^\top)U/\sigma\|\le C\lambda^2$ by replacing
+$\sigma$ by $\sqrt{v_1}$ and using the singleton projection.
+For the cubic terms in the first or third bound expand
+$\rho^3$ or $\rho^2 K_1$. The operator norm of $K_1^3$
+is $O(\lambda^4)$, that of $K_1^2$ is $O(\lambda^2)$
+by absolute row sums, and each occurrence of $u(x)u(x')$
+gains $\lambda^2$. The denominators are bounded. Higher
+powers and the second bound follow from the absolute
+moment bounds.
+
+Two further estimates for odd $T_0$ are
+\begin{align}
+   \|\E_X h\zeta^2 T_0(G_X)\|_{L^2(G)}&\le C\lambda M_0,\nonumber\\
+   \|\E_X h\zeta\, T_0(G_X)\otimes U\|_{L^2(G)}
+                                          &\le C\lambda^2 M_0 .
+                                                     \label{eq:extras}
+\end{align}
+In the first, the linear power of $\rho$ uses the operator
+norm $O(\lambda^2)$ and the remaining powers use moments.
+In the second only $K_1\rho$ needs attention. The quadratic
+form of $K_1^2$ on $h\zeta/\sigma$ is $O(\lambda^4)$:
+its constant eigenvalue is $O(\lambda^2)$ and the mean
+of $h\zeta/\sigma$ is $O(\lambda^2)$ by orthogonality.
+The nonconstant eigenvalues are $O(\lambda^4)$ by symmetry
+and the count bound for nonempty even sets. The term with
+$u(x)u(x')K_1$ has the same order.
+
+For the first estimate of~\eqref{eq:refgrad}, apply these
+bounds to~\eqref{eq:gradient}. In the readout block use
+\eqref{eq:shift} and $\E h\zeta=0$.
+The extra term $B_2$ is odd of moment size $O(p^4)$,
+so~\eqref{eq:extras} saves a factor $\lambda$. The errors
+before dividing by $\lambda$ are $O(\lambda^2p^3)$ since
+$\lambda p^3$ is bounded. In the $V$ block the leading
+terms $(D a)H^\top$ and $(D a)(A y)^\top u$ use odd
+and centered even estimates. The product of $u B_1 a$
+with $H$ costs $O(\lambda^2p^3)$ by the $O(\lambda)$
+second moment map bound for $H$. This map bound follows
+by the same kernel estimate as~\eqref{eq:initial}, since
+its Gaussian row covariance is proportional to $\rho$
+of operator norm $O(\lambda^2)$ and higher powers of
+$\rho$ have bounded absolute row sums of order $O(\lambda^2)$.
+The product of $u B_1 a$ with $u A y$ uses the first
+bound in~\eqref{eq:extras}. The remainder
+in~\eqref{eq:shiftmask} paired with $U_{2*}$ gains
+$C\lambda p$ in Frobenius norm by duality and~\eqref{eq:basic}.
+For the $W$ block apply the centered even bound to
+$T^\top a$ in~\eqref{eq:wexpand}, with the mean paired
+against $\E h U=O(\lambda^3)$. Use the second bound
+in~\eqref{eq:extras} on $A V^\top B_1 a$ and gain
+$O(\lambda)$ for the remainder by duality. These estimates
+give the claimed precision. The $\zeta$ estimate is the
+ordinary gradient comparison of~\cite{first}: the means
+give $\lambda\Lambda\Theta_*'$ before rescaling and the
+same estimates, allowing $O(\lambda^2p^4)$ there, suffice
+without~\eqref{eq:extras}.
+
+\paragraph{Value and radial derivative.}
+In~\eqref{eq:shift} the term $a^\top K$ has conditional
+Gaussian RMS $O(p^2/\sqrt m)$ by Poincar\'e and oddness.
+The term $a^\top T y$ has negligible fluctuations
+by~\eqref{eq:unshift}. The odd term $a^\top B_2$ has
+conditional variance $o(d^{-20})$ as well. To check this,
+differentiate $a^\top D'\sqrt m\, b^{\odot2}$ with
+$b=V A y$. Differentiating $D'$ costs at most
+$C\|V\|_{\op}\|a\|_\infty |b|_{4,m}^2$ in gradient norm,
+and differentiating $b$ costs at most
+$C\sqrt m\|V\|_{\op}\|a\|_\infty\|y\|_\infty\|b\|$.
+Use~\eqref{eq:unshift}, the sup bounds, and Gaussian
+Poincar\'e. This proves~\eqref{eq:score}, since
+$\lambda^3p^7\le C\lambda^2p^4$.
+
+For~\eqref{eq:rad}, the variation in $a$ uses
+\eqref{eq:score} divided by $p$. For the variations in
+$V,W$ one needs the products
+\[
+ (a^\top D_{3*}a^\circ)((y^\circ)^\top U_{2*}),\qquad
+                   u\,a^\top D_{3*} V D_{2*} y^\circ.
+\]
+They equal $\lambda\Lambda p^2\zeta+O_{L^2}(\lambda p)$
+each. Indeed dropping the mask shifts costs
+$O_{L^2}(\lambda^2 p^4)$ by~\eqref{eq:shiftmask}
+and~\eqref{eq:wexpand}. For the second use~\eqref{eq:unshift}.
+For the first, $(y^\circ)^\top H$ is negligible by Gaussian
+Poincar\'e, $(y^\circ)^\top A y^\circ$ concentrates about
+$\mu_2$, and $(a^\circ)^\top D a^\circ$ about $\mu_3$,
+by the same sup bounds and Poincar\'e. Use $\|y\|=p+O(1/p)$.
+These calculations hold at an independent input with bounded
+second moments after normalization, which also gives the
+claimed RMS bounds for the reused sample by averaging.
+Sample replacement in gradients costs $O(p^2/\sqrt n)$
+before division by $\lambda$ by their pointwise bound.
+The finite-to-infinite value difference uses
+\eqref{eq:approxproduct}. This proves the lemma.
+\end{proof}

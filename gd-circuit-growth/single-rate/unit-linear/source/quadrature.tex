@@ -1,0 +1,271 @@
+\section{Finite certificates}\label{sec:quad}
+
+We give details of the computer-assisted part of the proof.
+The accompanying directory \texttt{verification} contains all
+code and numerical bounds. Run \texttt{bash verify.sh} from that
+directory to repeat the calculation. We use Python with
+\texttt{python-flint} 0.9 for ball arithmetic and C++17 for
+the larger interval sums. The proof uses no sampling.
+
+\subsection{Gaussian averages}
+
+For a standard normal average of a function $f$ analytic
+on $|\Im z|\le a$, use the trapezoidal sum with mesh $1/n$
+and full endpoint weights on $[-L,L]$. If
+$|f(z)|\le B(1+|z|^2)$ on this strip, the error before
+truncation is at most
+\begin{equation}\label{eq:trap}
+       \frac{2 B (2+a^2)e^{a^2/2}}{e^{2\pi an}-1}.
+\end{equation}
+Indeed shift the Fourier integral of the product with the
+standard Gaussian density to either edge of the strip.
+At frequency $\omega$ this gives
+$B(2+a^2)e^{a^2/2-a|\omega|}$.
+Periodize at spacing $1/n$ and sum the nonzero Fourier modes.
+The truncated tails cost at most
+$B\E[(1+G^2)\mathbf 1_{\{|G|>L\}}]$ by monotonicity.
+For a uniform bound $B$ omit the polynomial factor in both
+estimates. We use $|\phi(z)|\le1$ for $|\Im z|\le.75$ and
+$|m(z)|\le\sec^2(\Im z)$ there.
+
+\paragraph{Forward law apart from $\delta$.}
+The script \texttt{forward.py} computes $q,t,r,\beta,c,\chi$
+through layer $17$. Their recursions \eqref{eq:old} and
+\eqref{eq:forwardstep} are independent of $\delta$, because
+$Z_+$ conditional on $P=\sqrt q\,x$ is normal with mean
+$cx/\sqrt q$ and variance $\omega+h^2$,
+$\omega=1+r-c^2/q$. The outer Gaussian in $x$ uses $n=95$
+and the inner smoothings of standard deviation $\sigma$
+use $n=\max(4,\lceil26\sigma\rceil)$ at the midpoint of the
+variance enclosure. Take $L=16$ and add $10^{-43}$ error
+at each integral. Inside, use $a=\min(5,.75/\sigma)$ in
+\eqref{eq:trap}. Changes in mean and variance are covered
+by adding their radii with factors $1,3$ respectively, by
+differentiation and the heat equation for Gaussian smoothing.
+
+For the outer integral use $a=.2$. The script checks
+$q<1.5$ and, when present, $c/\sqrt q<1.3$, $\chi>.57$
+and $\beta^2\le\omega$. Hence $|\Im P|<.245$ and
+$|\Im D|\le2\sec^2(.245)\cdot.245<.522$ by the derivative
+bound on the strip. To continue the inner expectation in $x$,
+hold $W_l$ real and integrate the variable with Gaussian
+mean $hW_l$ and variance $\omega$ on the real line using the
+complex Gaussian density, keeping $cx/\sqrt q$ in the
+activation. Its imaginary part is at most $.26$ in magnitude.
+The absolute integral of that density is
+$\exp((\Im h)^2 W_l^2/(2\omega))$ by completing the square.
+Since $|\Im h|/\sqrt\omega<.92$, it is integrable in $W_l$.
+This proves analyticity and gives an outer bound of $1000$,
+more than sufficient in \eqref{eq:trap}.
+
+The one-dimensional checks in \texttt{tail.py} for
+\eqref{eq:tailints} and the endpoints for $t$ use $L=12$,
+$n=22$, $a=.5$ and error $10^{-15}$. The integrands have
+absolute bound $1000$ on the strip, by the mask formulas.
+The same sum encloses the integrals over the whole $q$ interval
+by evaluating it on that interval.
+
+\paragraph{The remaining forward and reverse moments.}
+The program \texttt{moments.cpp} integrates in $x,y,z$ of
+\eqref{eq:xyz}, analytically averaging out $W_l$ conditional
+on these three coordinates. Write $p_*=(\rho,u,w)^\top$ and
+use the rows
+\[
+ e=(F_e W_l,F_o H_0,F_e\Delta+F_o\bar\Phi),\qquad
+ o=(F_o W_l,F_e H_0,F_o\Delta+F_e\bar\Phi).
+\]
+Without the noises $\eta_e,\eta_o$, $Q_e,Q_o$ equal
+$e p_*,o p_*$ respectively. The program computes $\delta^+$
+and 23 scalar coefficients:
+\begin{itemize}
+\item the matrix $L$ of the linear update of $p_*$ in
+\eqref{eq:reversevar}--\eqref{eq:reversemean}, its first row
+denoted by $L_1$,
+\item the upper triangles of
+$B_e=\E[e^\top e]/\chi^2$, $B_o=\E[o^\top o]/\chi^2$,
+\item $D_e=\E F_e^2/\chi^2$ and $D_o=\E F_o^2/\chi^2$.
+\end{itemize}
+Thus
+\begin{align*}
+ \delta^- E^-&=p_*^\top(B_e-L_1^\top L_1)p_*+
+                        \delta(D_e E+D_o K),\\
+ \delta^- K^-&=p_*^\top B_o p_*+\delta(D_e K+D_o E).
+\end{align*}
+The program uses the midpoint of the input interval for
+$\delta$. To add its uncertainty, the entries of $L$ do
+not depend on $\delta$. For $\delta^+$ add the radius once.
+For the other integrals add four times that radius before
+dividing by $\chi^2$. Indeed at fixed $P,W_l$ the variances
+and means of $Z_\pm$ are unchanged and only their covariance
+varies, with derivative $-2$ in $\delta$. Gaussian
+differentiation of a product of a function of $Z_+$ and
+one of $Z_-$ gives $-2$ times the expected product of their
+derivatives. This follows by differentiating the density and
+integrating by parts, with continuity at the endpoints.
+For $\delta^+$ the derivative is $\E F_+F_-$.
+For a quadratic moment of $e$ or $o$ only the two cross terms
+with factor $1/4$ contribute. The individual derivatives
+of $m(Z)W_l,m(Z)H_0,m(Z)\phi(Z)$ have second norm at most
+$1.8$, so the derivative bound $4$ suffices.
+
+The integrations use $L=11$, outer mesh $1/40$ and
+inner mesh $1/n$ for $y,z$ with
+$n=\max(3,\lceil12\sigma\rceil)$, using an upper bound
+$\sigma$ on the corresponding standard deviation
+$\sqrt{\omega-\delta}$ or $\epsilon k$. The same inner
+rule computes the old fields and $D'$ at $\sigma=\sqrt v$.
+For these one-dimensional smoothings add $10^{-16}$ per
+integral. For the joint averages add $10^{-14}$ per output
+before the divisions by $\chi$ or $\chi^2$.
+
+Here are explicit error checks. On the inner strips of
+width $\min(3,.7/\sigma)$, vary one coordinate at a time
+with the others real. Before the divisions, the integrands
+are bounded by $1000(1+|z|^2)$ using
+$|F_\pm|\le2$, $|m'(Z_\pm)|\le4$, $|h'|\le2$
+and the conditional mean and variance of $W_l$.
+First bound the error in $z$ for real $y$, then the error
+in $y$ with $z$ integrated exactly, using a bound $2000$
+in the latter case. For the outer $x$ integral with the
+inner ones exact, use the complex density argument above
+with variance $\delta$ in place of $\omega$. Now the
+script checks $\beta/\sqrt\delta<.81$, so
+$|\Im h|/\sqrt\delta<.75$. On this strip $|h'|<3$ and
+the integrands before averaging $W_l$ are bounded by
+$100(1+W_l^2)$ before the density factor. Hence $1000$
+is sufficient after averaging. Apply \eqref{eq:trap} on
+each strip, with $a=.2$ for the outer sum. The real weights
+of each truncated mesh sum to at most two, so the combined
+quadrature errors fit inside the indicated radii.
+All outer integrands are even in $x$ after averaging
+by simultaneous negation of the Gaussian inputs.
+
+\paragraph{Descending from all possible depths.}
+The script \texttt{reverse.py} checks the starting hypotheses
+of Lemma~\ref{lem:tail} directly, using
+$\sigma^2=1+r+q-2c-\delta$. In particular at $l=17$
+it gives
+\[
+ .00196<\epsilon<.00197,\quad
+ .186<\gamma<.187,\qquad
+ .319<\sigma/\epsilon<.320,\quad .255<\sqrt v/\epsilon<.256 .
+\]
+For $3\le H\le17$ descend from the exact top state. For
+all $H\ge18$ descend from the common box \eqref{eq:rbd}
+at layer $17$. For numerical stability, transform each
+linear and quadratic form above to coordinates
+$(\rho,U,\Lambda)$ before applying it to interval parameters.
+At each nonfinal layer the script encloses all the results by
+one box. For instance at layer two the union is contained in
+\[
+  .55<\rho<.77,\quad .10<U<.16,\quad
+  -.09<\Lambda<-.06,\quad .13<E<.20,\quad .13<K<.23 .
+\]
+
+\subsection{Bounding the sign integral}
+
+The program \texttt{signs.cpp} integrates rigorous lower
+bounds for $\mathcal Q L_*$ of
+\eqref{eq:Q}--\eqref{eq:exp}. For all layers the certificates
+and Lemma~\ref{lem:tail} give
+\[
+ \begin{gathered}
+ .55<\rho<1.03,\quad |U|<.91,\quad |T_*|<1.2,\quad
+ 0\le E<.71,\quad .13<K<1.11,\\
+ \epsilon\le1,\quad \gamma<.81,\quad\chi>.57,\quad k<2 .
+ \end{gathered}
+\]
+In particular $0<V<2$. Also $|J|\le2|z|$,
+$|X_*|\le5|z|$ and $|Y_*|\le2.2$.
+Since
+\[
+ |g'(d)|\le \frac{|X_*|}{\sqrt K}+
+                          \frac{|Y_*|\sqrt V}K ,
+\]
+the absolute integrand is at most $40 z^2+80|z|$.
+The omitted part outside $[-6,6]^3$ costs less than
+$10^{-4}$ by the elementary standard normal tail formulas.
+
+By symmetry take $x,z\ge0$, doubling each weight. Indeed
+simultaneous negation of $x,y$ changes the signs of $B,Y_*$
+and exchanges $d_\pm$ up to sign. Negation of $z$ changes
+the signs of $B,X_*,J$ and also exchanges $d_\pm$ up to sign.
+Use boxes of side lengths $1/n_x,1/n_y,1/n_z$.
+For a one-dimensional interval of length $h$ the normal
+probability is enclosed by the midpoint rule with added
+radius $h^3\sup(1+x^2)\varphi(x)/24$ on that interval,
+where $\varphi$ is the standard normal density.
+Use interval arithmetic over the full box for the integrand.
+Split $K$ and $A$ separately into $n_K,n_A$ equal subintervals
+of their allowed ranges, taking the minimum over these choices
+\emph{after} summing over input boxes. We take $A=1$ at
+layer two and $0\le A\le(1-r+\delta)^{-1/2}$ at later
+layers through sixteen. At every subsequent layer we may
+take $0\le A\le1.5$, since
+$1+r-\delta=\E M^2\le(\sqrt q+\sigma)^2<1.47$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Layer & $n_x$&$n_y$&$n_z$&$n_A$&$n_K$&
+Lower bound on the truncated integral\\
+\midrule
+$2$ &6&2&6&1&1&$.034$\\
+$3$ &10&4&10&8&2&$.015$\\
+$4$ through $16$ &8&2&8&6&2&$.012$\\
+all $l\ge17$ &16&1&16&12&16&$.021$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For clarity we detail the interval evaluations used for this
+table. On the positive half-line $H_0$ increases and $D$
+decreases. For $D$ this follows by convolving the superlevel
+intervals of $m$ with a symmetric decreasing density.
+Thus through layer sixteen use the endpoints of the $P$
+interval and the certified old smoothings. For the last row
+use \eqref{eq:sm} and the interval
+$|M-P|\le\epsilon(|x|+|y|)/2$ from \eqref{eq:xyz} and
+$\sigma\le\epsilon/2$. With $u_0=\phi(M),v_0=\phi(R)$, use
+\begin{align*}
+ J&=\frac{v_0}{\epsilon}
+        \frac{1-u_0^2}{1-u_0^2v_0^2},&
+ \bar\Phi&=u_0\frac{1-v_0^2}{1-u_0^2v_0^2},&
+ B&=-\frac{2u_0(v_0/\epsilon)}{1+u_0^2v_0^2}.
+\end{align*}
+The fraction $(1-u_0^2)/(1-u_0^2v_0^2)$ decreases in $u_0^2$
+and increases in $v_0^2$. In the last row use
+$kz(1-R^2/3)\le v_0/\epsilon\le kz$ to include arbitrarily
+small positive $\epsilon$. This follows by integrating
+$1-t^2\le m(t)\le1$. The functions
+$(B\pm A)/(1\pm\epsilon^2 AB)$ are increasing in $B$ and
+in $\pm A$ on the allowed domain. Use this monotonicity,
+\eqref{eq:CS} and the extra identities
+\[
+ d_++d_-=\frac{2B(1-\epsilon^2 A^2)}{1-\epsilon^4 A^2B^2},
+ \qquad
+ d_+d_-=\frac{B^2-A^2}{1-\epsilon^4 A^2 B^2}.
+\]
+For the lower exponential in \eqref{eq:exp} use
+$e^{-u}\ge\max(0,1-u/64)^{64}$ for $u\ge0$.
+These bounds give the table, hence \eqref{eq:positive}
+after subtracting $10^{-4}$, completing the proof.
+
+\paragraph{Arithmetic details.}
+The C++ interval routines in \texttt{ball.hpp} assume binary
+arithmetic rounded to nearest with at least 64 significand
+bits in \texttt{long double}, as on the x86-64 system used
+here, with contraction and unsafe transformations disabled.
+Each endpoint after a basic arithmetic operation is widened
+outwards by $10^{-18}$ times its magnitude plus $10^{-200}$,
+which more than covers rounding of the operation and the
+widening. Square roots are checked by interval squaring.
+The only exponential evaluations at a point $x$ use
+$|x|\le128$, the Taylor polynomial through degree 28 at
+$x/128$ with error radius $10^{-29}>e/29!$, and seven
+squarings. Other values use monotonicity and arithmetic.
+Decimal exchange uses at least 25 significant digits for
+moments, with padding at each import. The first forward file
+has absolute error below $10^{-21}$ before conversion.
+The computations can be checked independently of these
+choices using the integral formulas above.

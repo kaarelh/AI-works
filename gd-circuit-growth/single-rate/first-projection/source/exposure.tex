@@ -1,0 +1,195 @@
+\section{Which Gaussian randomness survives the first update?}
+\label{sec:exposure}
+We prove Lemma~\ref{lem:fresh}. All matrices in this section are
+initial. First choose an independent auxiliary sample of
+$N=\lceil d^J\rceil$ inputs. This sample is only for the proof.
+Take $J$ large in terms of the desired precision and $k$, then
+take the lower exponent of $m$ sufficiently large in terms of
+$J$ and the precision. Thus factors polynomial in $N,d$ can
+be absorbed in any fixed inverse power of $m$. Write $\E_N$
+for averaging over this list.
+
+Let $P$ be orthogonal projection onto the span of the first
+hidden vectors on the list. Expose $W,b,c,a$ and $V P$.
+In particular this determines the vectors $q(x)$ on the
+list. Set $Q$ equal to projection onto their span. For
+independent Gaussian matrices $R,R'$ with entries of variance
+$1/m$, conditional sampling of the remaining matrix is given by
+\begin{equation}\label{eq:splitmat}
+ V=V P+ QR(I-P)+(I-Q)R'(I-P).
+\end{equation}
+This follows from the independent Gaussian coordinates in
+orthonormal bases adapted to the two subspaces.
+Define $\widetilde G_S$ by replacing the population average
+in $G_S$ by $\E_N$ and $V^\top q$ in $g$ by $R^\top q$.
+The sampling error in row RMS for the true $g$ is
+$O(d^{(k-1)/2}/\sqrt N)$ in joint RMS by conditional variance.
+For the matrix substitution we have
+\[
+       V^\top q-R^\top q=P(V^\top q-R^\top q).
+\]
+The $R$ term costs $O(\sqrt{N/m})$ in joint row RMS by independence
+of $R$ before exposure. For the $V$ term return to the original law
+and condition on all hidden arrays and the list. The term is linear
+in the independent readout through an operator of rank at most
+$N$ and bounded operator-norm moments. Thus the same bound holds.
+This proves the desired precision by Jensen and Markov.
+
+\subsection{Independent signs across the bottom layer}
+Given the first exposure, the vectors $(\widetilde G_{S,i})_S$
+are independent centered normals over $i$. Their covariance
+matrices are the normalized Grams of
+\[
+    w_{iS}=d^{(k-1)/2}\E_N\chi_S(x) M_i(x) q(x),
+                     \qquad M_i(x)=\phi'((Wx+b)_i),
+\]
+since $\widetilde G_{S,i}=R_{:,i}^\top w_{iS}$.
+We give uniform lower covariance bounds on most rows.
+
+Let $C_1(t)$ denote the kernel $\E\phi(Z)\phi(Z')$ at variance
+two and covariance $1+t$. Define $B(t)=\E\psi'(Y)\psi'(Y')$
+at variance $1+C_1(1)$ and covariance $1+C_1(t)$, using centered
+normal pairs in both definitions. Put $j=k-1$. Up to errors
+of arbitrarily small inverse polynomial size in the average
+over $i$ of absolute values, the conditional covariance entries
+are
+\begin{equation}\label{eq:cov}
+ d^j \E_{x,y}
+       \chi_S(x)\chi_T(y) M_i(x)M_i(y) B(x^\top y/d).
+\end{equation}
+Indeed the first-layer Gram concentrates around $C_1$ for
+each pair in expected absolute error $O(m^{-1/2})$, including
+the diagonal. Given that layer, $q$ has independent rows and
+bounded moments, and the expectation of its Gram is Lipschitz
+in these three covariance entries. This follows by interpolation
+of Gaussian covariance using the bounded second partial derivatives
+of the integrand, and continuity for singular pairs.
+Bounded masks permit averaging the absolute error over the
+list and rows. Replacing the resulting double average by the
+population one costs $O(N^{-1/2})$ before multiplication by
+$d^j$, by counting intersecting pairs of indices in its variance.
+These arguments prove \eqref{eq:cov} with no independence
+assumption between a row mask and a Gram entry.
+
+Both kernels have power series in $t$ with nonnegative
+coefficients. Moreover $B$ has positive coefficient in every
+fixed degree. To see this, for a function of one normal, the
+covariance of two copies including their means is the series
+of squared orthonormal Hermite coefficients in the correlation.
+This follows by the Gaussian generating function and $L^2$
+approximation. For $\phi$ infinitely many coefficients are
+nonzero since it is nonpolynomial. Substituting $(1+t)/2$ gives
+positive coefficients in $C_1$. The outer function $\psi'$ is
+nonconstant so a positive-order term in its series suffices
+after substituting $(1+C_1(t))/(1+C_1(1))$. Absolute convergence
+extends to the endpoints by bounded second moments.
+As a kernel on the cube, $B(x^\top y/d)$ therefore dominates a
+positive constant times $d^{-j}$ times the degree-$j$ projection
+in positive semidefinite order. Indeed in the power $j$, each
+character at that level occurs with coefficient $j!d^{-j}$.
+
+It follows that the matrix in \eqref{eq:cov} dominates a constant
+times the square of the matrix
+\[
+            T_i(S,T)=\E_X M_i(X)\chi_S(X)\chi_T(X) .
+\]
+In fact this is the Gram bound from retaining just the indicated
+characters. Conditioning on the first $r$ signs shows
+$M_i$ has conditional mean at least
+\[
+          \ell_i=\exp(-2|b_i|-2(1+\sqrt r)\|W_{i,:}\|_2)
+\]
+by Jensen and $\phi'(v)\ge e^{-2|v|}$. Hence
+$T_i\succeq\ell_i I$ by orthogonality on these signs.
+All fixed moments of $\ell_i^{-1}$ are bounded uniformly in $d$,
+and their row averages are bounded with high probability.
+Thus except on a fraction smaller than any prescribed inverse
+power (by choosing $J,m$ accordingly), each conditional covariance
+dominates $c_0\ell_i^2 I$ for a constant $c_0>0$.
+Also its trace is bounded by a constant on a fixed positive
+fraction of rows where $\ell_i$ is bounded below by a constant.
+Indeed \eqref{eq:cov} depends only on the individual initial row,
+and its expected diagonal is bounded. For the latter, the
+unscaled expression is the level-$j$ coefficient variance
+of the product kernel
+$\E M_i(x)M_i(y) B(x^\top y/d)$. This positive kernel has
+bounded trace and signed permutation symmetry, so that variance
+is $O(1/\binom dj)$. Apply Markov on one row, independence
+across rows for \eqref{eq:cov} and the average error estimate.
+
+The Gaussian small-interval bound now proves the margin assertion
+of part 1 by averaging and Markov. For representatives of distinct
+unoriented lines the functions $z\mapsto\sgn(p^\top z)$ are
+linearly independent on a ball under Lebesgue measure.
+Indeed across a generic point of one hyperplane only one
+function jumps. So their Gram under a Gaussian with spectrum
+in a fixed compact subinterval of $(0,\infty)$ has a positive
+uniform lower bound, by the density on the ball. Conditional
+independence across rows on the positive fraction just proved
+gives part 2 by concentration.
+
+\subsection{The top fields}
+After disclosing $QR$, which specifies all the signs, the last
+term in \eqref{eq:splitmat} is still fresh.
+The vectors $P s(p)$ have row RMS at most an arbitrarily small
+inverse power with high probability. Indeed before disclosing
+$QR$ the signs on nondegenerate rows are independent and
+centered, giving expected squared projection at most $N/m$ in
+row units. Rows where the variance vanishes have negligible
+fraction as above. Thus
+\[
+     \Sigma_{pq}=\langle(I-P)s(p),(I-P)s(q)\rangle_m,
+                           \quad p,q\in\mathcal I
+\]
+is well conditioned. In \eqref{eq:upperfield} take
+\[
+  u_p=V P s(p)+QR(I-P)s(p),\qquad
+  \xi_p=R'(I-P)s(p),\qquad e_p=-Q\xi_p.
+\]
+The bounds on operator norms and on the ranks give part 3
+except for the stronger tail estimate when $k=2$.
+
+\subsection{An exponential tail for quadratic signals}\label{sec:tails}
+We prove the last assertion without assuming the centers are
+independent of the upper fields used to form the signs.
+For a representative $p$, write $w_i=\sum_S p_S w_{iS}$.
+Up to a negligible row RMS error the center is $QRs(p)$.
+Its conditional mean before disclosing $QR$ is
+\begin{equation}\label{eq:center}
+       \sqrt{2/\pi}\,\frac1m
+                \sum_{i:w_i\ne0}\frac{w_i}{\|w_i\|_m}.
+\end{equation}
+This is Gaussian regression against the sign of the inner
+product with $w_i\in\operatorname{range}Q$. The centered error
+in joint row RMS is at most $\sqrt{N/m}$ by independence of
+the columns of $R$ and projection rank. Rows $i$ failing the
+covariance lower bound can be dropped from \eqref{eq:center}
+at negligible RMS cost.
+
+When $j=1$ replace the list averages in the numerator of
+\eqref{eq:center} by population averages, leaving denominators
+unchanged. The resulting error can have arbitrarily small inverse
+polynomial RMS. Indeed for each $i$, the expected squared row
+RMS error of the numerator is $O(d/N)$ by conditional sampling
+given the original network. Apply Cauchy--Schwarz over $i$ with
+$\|w_i\|_m^{-1}\le C/\ell_i$ on retained rows.
+For one singleton $S=\{t\}$ apply a half difference on bit $t$.
+The absolute population numerator entry at top row $j'$ is
+bounded by
+\[
+     C |a_{j'}| \left(\sqrt d\,|W_{it}|
+            + \sqrt d\,\E_x| V_{j',:}\Delta_t h(x)|\right),
+\]
+where $\Delta_t$ denotes a half difference. This uses bounded
+derivatives of both masks. The averages of
+$(1+\sqrt d\, |W_{it}|)/\ell_i$ are bounded with high probability.
+On the event $\sum_i W_{it}^2/m\le2/d$,
+$\sqrt d\,\|\Delta_t h(x)\|_m\le\sqrt2$ uniformly. Given $W,b$,
+the second term inside parentheses therefore has a uniform
+subgaussian tail by Jensen applied to a small exponential of its
+square and the Gaussian row $V_{j',:}$. This bound uses the
+original unconditional matrix, before either exposure. Multiplying
+by the Gaussian $|a_{j'}|$ gives an exponential tail. At any fixed
+positive multiple of $\log d$, averaging over rows then Markov
+gives a polynomially small exceptional fraction. Together with
+the negligible RMS errors this proves the lemma.

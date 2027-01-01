@@ -1,0 +1,64 @@
+\section{A sign encoding for arbitrary first degree}
+
+Here are two consequences when one allows independent random signs
+as part of the encoding. Training still uses ordinary squared loss,
+but the labels as well as the inputs are transformed. For each
+example append two new independent uniform signs $S,T'$ and give
+label $S T' f(X)$. At test time undo the sign, predicting
+$S T' F(X,S,T')$. Test error averages over the new signs. One
+could also average these four predictions. The lower bound below
+for the rescaled learner holds in either convention.
+
+\begin{corollary}\label{cor:all}
+For any bounded Boolean junta, including constant or unbalanced
+rules, use \eqref{eq:gains} and the two-sign encoding, with the
+scale in \eqref{eq:scale} chosen for degree $k+2$ in dimension
+$d+2$. Strong learning in the window of Theorem~\ref{thm:main}
+is equivalent to every relevant original bit lying in $J$.
+\end{corollary}
+\begin{proof}
+The first nonzero terms acquire the two new signs. Their support
+is exactly $J$ together with these signs. Apply the theorem to
+the encoded labels. The proof of its lower bound shows that
+all predictions are within $o(1)$ in test RMS of functions of
+the marked coordinates. This property persists after undoing
+the labels and averaging the predictions, by contraction.
+\end{proof}
+
+A simpler criterion holds with the same encoding even if the
+input gains are all one. For $k\ge1$ define
+\[
+ p_0(x)_A=\sum_{i\notin A}\widehat f(A\cup\{i\})x_i,\qquad |A|=k-1 .
+\]
+For $k=0$ let $p_0$ be the empty vector.
+
+\begin{corollary}\label{cor:equal}
+With the two-sign encoding and identical input scales, strong learning
+for random test signs in the same window is equivalent to
+$f(X)$ being determined by the vector $p_0(X)$. This allows zeros
+and distinguishes vectors that differ by a positive scalar.
+If $k\ge1$, appending a single sign and multiplying the label by
+it also suffices, using the new degree $k+1$ in the scale.
+\end{corollary}
+\begin{proof}
+The first projection for the encoded label consists, up to zero
+entries and reordering, of $p_0(x)$ and the two blocks
+$S(\widehat f(A))_{|A|=k}$ and $T'(\widehat f(A))_{|A|=k}$.
+These blocks are never zero and have fixed norm. The direction
+therefore determines the signs and the exact vector $p_0(x)$.
+For one new sign only one such block occurs. Moreover
+$\E[f\mid p_0]$ is not identically zero. For $k=0$ this is
+the mean. For $k\ge1$ the order-$k$ tensor
+$\mathcal T=\E f(X) X^{\otimes k}$ has no entries with repeated
+indices and is nonzero. Its matrix of rows with $k-1$ fixed
+indices has the same row space as the matrix of $p_0$.
+By symmetry $\mathcal T$ lies in the tensor power of that row space.
+The matrix of $p_0$ is injective there, so
+$\E f(X)p_0(X)^{\otimes k}\ne0$.
+The assertion follows from the tanh criterion of~\cite{projection}
+for the short effective readout window. Equivalently one may use
+the proof below with fixed ray gaps, classes indexed by the
+nonzero directions and constant input gains. Necessity uses only
+nonzero signed mass on some ray. Sufficiency uses constant labels
+on the rays.
+\end{proof}

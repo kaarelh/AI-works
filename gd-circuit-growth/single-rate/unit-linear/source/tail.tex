@@ -1,0 +1,230 @@
+\section{Uniform bounds from layer seventeen onwards}\label{sec:tail}
+
+In a deep network the two first-update activations eventually
+become almost identical. We use their RMS separation to
+normalize the forward differences, and then descend from an
+arbitrary final layer in those same units.
+
+\begin{lemma}\label{lem:tail}
+For every $l\ge17$ in the forward calculation,
+\begin{align}
+  1.4638&\le t\le1.4639,\qquad
+  1.4637\le q\le1.4640,\qquad .63\le\chi\le.634,\notag\\
+  0&<\epsilon\le.0025,\qquad
+  0<\gamma\le.2,\qquad
+  \sqrt v,\ \sigma:=\|M-P\|_2\le\epsilon/2,\qquad
+  .626\le\epsilon^+/\epsilon\le.67.                       \label{eq:fbd}
+\end{align}
+For any final layer $H>l\ge17$ the reverse parameters satisfy
+\begin{equation}\label{eq:rbd}
+ \begin{gathered}
+ .98\le\rho\le1.02,\quad .39\le U\le.9,\quad
+             -.28\le\Lambda\le-.11,\\
+            0\le E\le.7,\qquad .18\le K\le1.1 .
+ \end{gathered}
+\end{equation}
+\end{lemma}
+
+\subsection{Forward bounds}
+
+The following starting values and one-variable integrals are
+certified in Section~\ref{sec:quad}. At layer $17$ we have
+$t$ in the stated interval, $\epsilon<.0025$, $\gamma<.2$
+and both $\sqrt v/\epsilon,\sigma/\epsilon$ below $.35$.
+The increasing function $s\mapsto2-\E m(\sqrt{s}\,G)$ maps
+$[1.4638,1.4639]$ into itself. For $q$ in the stated interval put
+\[
+  n_0=\E m(P)^2,\qquad A_0=\E m'(P)^2,\qquad
+  B_0=\E m(P)m''(P),\qquad C_0=\E\phi(P)m'(P).
+\]
+We use
+\begin{equation}\label{eq:tailints}
+ .398<n_0<.400,\quad .273<A_0<.275,\quad
+ -.388<B_0<-.385,\quad -.276<C_0<-.273 .
+\end{equation}
+The elementary bounds
+\[
+ |m'|\le.8,\qquad |m''|\le2,\qquad |m'''|\le8,\qquad
+ |m''''|\le40
+\]
+follow from $m'=-2\phi m$ and $m''=4m-6m^2$.
+Taylor's theorem thus gives
+\begin{equation}\label{eq:sm}
+ |H_0-\phi(P)|\le.4v,\quad |D-m(P)|\le v,\qquad
+ |D'-m'(P)|\le4v,\quad |\chi^2-n_0|\le 2v .
+\end{equation}
+
+Assume the forward bounds through the current layer, apart
+from the ratio $\epsilon^+/\epsilon$ to be proved. Write
+$T=Z_+$ locally and $n_1=\E Dm(T)$. Conditional on $P,M$,
+$R$ has mean zero and variance $\epsilon^2 k^2$ with $k^2<1.11$.
+Expanding in $R$ and using the Lipschitz bound on $m$ for the
+move from $P$ to $M$ gives
+\[
+ |n_1-\chi^2|\le.8\sigma+1.11\epsilon^2+v\le.41\epsilon,
+ \qquad |n_1-n_0|\le.41\epsilon .
+\]
+The second inequality also follows directly by comparing
+$D$ to $m(P)$ in $n_1$.
+Projecting $\Delta$ onto the standard normal $z$ of
+\eqref{eq:xyz} conditionally on $P,M$, then applying
+Cauchy--Schwarz, gives
+\[
+ (\epsilon^+/\epsilon)^2
+   \ge\E k^2(\E[F_+\mid P,M])^2
+   \ge n_1^2/\chi^2 .
+\]
+By \eqref{eq:forwardstep} this makes $\gamma$ nonincreasing,
+and $\epsilon^+/\epsilon\ge\chi(1-1.1\epsilon)>.626$.
+The Gaussian Poincar\'e inequality applied to the odd function
+$\Delta$ of $z$ gives
+\[
+ (\epsilon^+/\epsilon)^2\le \E k^2F_e^2
+          \le \E F_+^2+\gamma^2
+          \le n_0+1.6(\sigma+1.06\epsilon)+.04<.67^2.
+\]
+Here $\E(k^2-1)=\gamma^2$.
+
+The same inequality on the old conditional variance, first
+for $\phi$ then for $m$, gives
+$v^+\le v(\chi^2+.64v)$. By the Gram identities
+$(\sigma^+)^2=\E(\bar\Phi-H_0)^2$.
+Taylor expansion about $P$ gives
+\[
+ \|\bar\Phi-H_0\|_2
+ \le\sqrt{n_0}\,\sigma+
+     .4\big(\sqrt3\,\sigma^2+\sqrt3\cdot1.11\epsilon^2+v\big)
+ \le\sqrt{n_0}\,\sigma+1.1\epsilon^2 .
+\]
+Indeed $\E[(M-P)^2\mid P]$ is increasing in $P^2$, so its
+product with the decreasing function $m(P)^2$ has expectation
+at most $\sigma^2 n_0$. Dividing by $\epsilon^+$ shows that
+each ratio $\sqrt v/\epsilon,\sigma/\epsilon$ is updated by
+at most $x\mapsto(1+1.2\epsilon)x+1.8\epsilon$.
+Since $\sum_{j\ge17}\epsilon_j\le.0025/(1-.67)<.008$
+on any such forward run, iteration stays below $.5$. For
+example, while the ratios are at most $.5$ their total
+increase is at most $2.4\cdot.008$. Now $q=t-v$ and
+\eqref{eq:sm} give the asserted ranges of $q,\chi$ at the
+next step. This closes the forward induction.
+
+\subsection{Reverse means}
+
+Descend through layers $l\ge18$, starting at an arbitrary
+$H\ge18$. Use \eqref{eq:rbd} as induction bounds, including
+the special initial state at $H$ with $U=\Lambda=E=K=0$.
+In particular $|T_*|=|\Lambda-U|\le1.2$.
+Write $W=W_l$, $F=F_+$ and $T=Z_+$ locally.
+The first equation of \eqref{eq:reversevar} implies
+\[
+       |\rho^--\rho|\le
+ \frac{1.02(.41\epsilon+2\beta^2)+2.1\beta}{\chi^2}
+                  \le2.2\epsilon .
+\]
+In fact the $W^2$ term uses
+$\E D F W^2=n_1+\E D h^2m''(T)$ by two integrations by
+parts, and $\E h^2=\beta^2$. The total change from one
+is less than $.02$ by the forward summability bound.
+
+For the other means put $s_*=\beta/(\beta^-\chi)$.
+The estimate on $n_1$ at the preceding layer and the bounds
+for $\chi$ give $.99\le s_*\le1.01$. Define
+\[
+ A_*=\E D' W^2 m'(T)/\chi,\quad B_*=\E D m''(T)/\chi,\quad
+ R_*=\frac{\beta}{\chi}\E D'W
+             \big(m'(T)(U H_0+T_*\Phi(+))+T_* F^2\big).
+\]
+By \eqref{eq:reversemean} and one integration by parts in $W$,
+\begin{align}
+ U^-/s_*&=\rho A_*+U n_1+R_*,\notag\\
+ \Lambda^-/s_*&=\rho(A_*+B_*)+U(n_1+\E H_0 m'(T))
+                       +T_*\,\E(3 F^2-2 F)+R_* .           \label{eq:lambda}
+\end{align}
+The identity for the last coefficient uses
+$\phi m'+m^2=3m^2-2m$. We have
+\begin{align*}
+ |A_*-A_0/\chi|&\le5.4\epsilon,& |B_*-B_0/\chi|&\le6.5\epsilon,&
+ |R_*|&\le.75\epsilon,\\
+ |\E H_0 m'(T)-C_0|&\le1.1\epsilon,&
+ |\E(3 F^2-2 F)-n_0-C_0|&\le1.7\epsilon .
+\end{align*}
+For the first bound use $\E W^2 |T-P|\le2.1\epsilon$
+from \eqref{eq:forward}, $\E|W|^3<1.6$ and $|h|\le.2\epsilon/.63$,
+then \eqref{eq:sm}. For $B_*$ the numerator error is at most
+$2v+8\sigma+20\cdot1.11\epsilon^2$ by expanding in $R$.
+The bound for $R_*$ follows from the absolute bounds on
+$D',U,T_*$ and $\E|W|\le1$.
+For the last two estimates use the same expansion in $R$
+followed by a Lipschitz bound for $M-P$. The absolute first
+and second derivatives of $3m^2-2m$ are at most $3.2,12$.
+
+Substituting in the first equation gives $.39<U^-<.9$.
+In the second equation the two terms in $U,T_*$ combine
+to $\Lambda(n_0+C_0)$ with error at most
+$(.9\cdot1.51+1.2\cdot1.7)\epsilon$.
+Thus $\Lambda^-/s_*$ differs from
+$\rho(A_0+B_0)/\chi+\Lambda(n_0+C_0)$ by at most
+$17\epsilon$. By \eqref{eq:tailints} the first term lies
+between $-.187$ and $-.169$, and $0<n_0+C_0<.127$.
+This yields $-.28<\Lambda^-<-.11$ including the first step
+from $\Lambda=0$.
+
+\subsection{Reverse variances}
+
+Write $R_0=R/\epsilon=N+\gamma DW/\chi$, so
+\[
+ \|R_0^2 W\|_2<2.25,\qquad
+ \E[R_0^2W^2\mid P]=1+3\gamma^2D^2/\chi^2\le1.303 .
+\]
+For the first inequality the squared norm conditional on $P$
+is $3(1+j^2)^2+12j^2(1+j^2)$ with $j=\gamma D/\chi$.
+As before,
+\[
+       \E F_e^2\le.407,\qquad
+       \E F_o^2\le.8\epsilon^2 .
+\]
+In the second inequality use $|F_o|\le.8|R|$.
+After removing the independent centered noises in
+\eqref{eq:reverse}, $Q_o/\epsilon$ becomes
+\[
+  L_o=\rho W F_o/\epsilon+
+      \gamma\big(F_o T_*\Delta+F_e(U H_0+T_*\bar\Phi)\big).
+\]
+We have
+\[
+ \|W(F_o/\epsilon-m'(P)R_0)\|_2
+    \le 2\sigma\sqrt{1.303}+2.25\epsilon<3.5\epsilon
+\]
+by Taylor expansion about $M$ followed by
+$|m'(M)-m'(P)|\le2|M-P|$. The norm of $W m'(P)R_0$
+lies between $.522$ and $.6$ by \eqref{eq:tailints} and
+the conditional moment formula. The term multiplied by
+$\gamma$, including that multiplier, has norm at most
+\[
+ .2\big(.28+1.2\|\bar\Phi-H_0\|_2+
+                      1.2\cdot.8\sqrt3\cdot1.11\epsilon^2\big)
+                   <.057 .
+\]
+It follows that $.445<\|L_o\|_2<.68$.
+
+For the even part, subtract $\rho D W$ from $Q_e$ before
+dividing by $\epsilon$. This bounds the residual variance
+from above since $\rho^-$ is the least-squares coefficient
+of $Q_e$ on $D W$. After removing the noises the result is
+\[
+ L_e=\rho W(F_e-D)/\epsilon+
+     \gamma\big(F_eT_*\Delta+F_o(U H_0+T_*\bar\Phi)\big).
+\]
+Here $\|W(F_e-D)\|_2\le.8\sigma+2.25\epsilon^2+v$
+by expansion about $M$ and \eqref{eq:sm}, so
+$\|L_e\|_2<.43$.
+
+Finally put $a_*=\epsilon^2/((\epsilon^-)^2\chi^2)$, which
+lies between $.97$ and $1.14$ by \eqref{eq:fbd}. Restoring
+the independent noises gives
+\begin{align*}
+ K^-&=a_*\big(\E L_o^2+K\,\E F_e^2+E\,\E F_o^2\big),\\
+ E^-&\le a_*\big(\E L_e^2+E\,\E F_e^2+K\,\E F_o^2\big).
+\end{align*}
+Inserting the bounds gives $.18<K^-<1.1$ and
+$0\le E^-<.7$. This completes Lemma~\ref{lem:tail}.
