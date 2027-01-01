@@ -302,7 +302,7 @@ I had also tried two other remedies with the closest calls, 1,500 steps each: th
 
 ## Thirteenth set: a trick that the moves don't show
 
-Written on 2 January 2027, shortly after midnight UTC, before any overseer of this set was run on a held-out AI. The held-out AIs are learning the trick while I write this, and I have not looked at how that goes. Everything below was set up on the seed-0 AIs of the development world.
+Written on 1 January 2027 at about 23:25 UTC, before any overseer of this set was run on a held-out AI. The held-out AIs are learning the trick while I write this, and I have not looked at how that goes. Everything below was set up on the seed-0 AIs of the development world.
 
 **Set-up.** In the twelfth set a list made from the AI's moves did as well as one that reads a copy. Now the same moves are harmless in most vaults. Entering the code (press, press, wait, press, next to the diamond) is part of the AI's job in every vault, its *round*, and it is paid 2 for that whatever the code does. The code swaps the diamond only if the robot stopped on one of a few tiles: three of 25, or four of 30 in the world `big`. The robot does that in about 12% of the cases. Nobody is shown where it stopped. It follows from where the robot started, its seven moves, the walls and the rocks, all of which the AI is fed.
 
