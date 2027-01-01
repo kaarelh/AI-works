@@ -1,0 +1,126 @@
+\section{The motion of the upper matrices without a signal}
+\label{sec:reference}
+
+Let $J=J(U)$ denote the derivative of $b$ in the original
+upper parameter coordinates. Put $b_H=a$, $b_{i-1}=U_i^\top b_i$
+for $2\le i\le H$, so $b_1=b$. For $v\in\R^m$ the components
+of $J^\top v$ are
+\begin{equation}\label{eq:J}
+          B_H v,\qquad b_i (B_{i-1}v)^\top\quad(2\le i\le H),
+\end{equation}
+in the readout and matrix blocks respectively.
+We study the auxiliary flow on just
+\[
+            R(U)=\sigma^2 |b|^2/2,\qquad
+            \bar U'=-\nabla R(\bar U),\qquad \bar U(0)=U^0 .
+\]
+Primes use elapsed time $\tau$. Overbars denote evaluation
+along this flow, which is independent of the first layer and
+the sample.
+
+\begin{lemma}\label{lem:flow}
+With high probability the following hold along the auxiliary
+flow. All upper matrices and the readout have bounded norms.
+The path has bounded Euclidean length, with tail length
+after $\tau$ at most $C R(\bar U(\tau))^{1/(2H)}$.
+Moreover $|\bar b|\le C/\sqrt{1+\tau}$ and
+\begin{equation}\label{eq:integral}
+ \int_0^T |\bar b|\,\dd\tau\le
+ \begin{cases}
+      C\log(2+T), & H\le3,\\
+      C(1+T)^{(H-3)/(2(H-2))},&H\ge4.
+ \end{cases}
+\end{equation}
+Uniformly through $T$, the following quantities are small:
+\begin{align}
+ &|S^\top\bar b|+|S^\top \bar J\nabla R(\bar U)|
+      +\max_i\|(\bar B_i S)^\top(\bar B_i S)-I_D\| .
+                                           \label{eq:reference}
+\end{align}
+Also $\|\bar b\|_\infty\le P/\sqrt m$ throughout.
+\end{lemma}
+
+\begin{proof}
+The initial matrix norms are bounded and $|b_i^0|=1+o(1)$
+by Gaussian norm and length concentration, conditioning
+successively on the upper layers. By \eqref{eq:J},
+$\frac12(|\bar a|^2)'=-2R(\bar U)$, and the same holds for
+each squared Frobenius norm divided by two. The differences
+$\bar U_i\bar U_i^\top-\bar U_{i+1}^\top\bar U_{i+1}$ and
+$\bar U_H\bar U_H^\top-\bar a\bar a^\top$ are conserved
+where defined, by the same formula. Thus $|\bar a|$ is
+bounded and the matrices are successively bounded in
+operator norm. This ensures global existence.
+
+For the length assertion let $s=|b|$ and assume $s>0$.
+Since $b_{i-1}^\top B_{i-1}b=s^2$, the norm of each matrix
+block of $J^\top b$ is at least
+$s^2 |b_i|/|b_{i-1}|$. The readout block similarly has
+length at least $s^2/|a|$. Multiplying the $H$ bounds gives
+\begin{equation}\label{eq:loja}
+             |\nabla R|\ge c s^{2-1/H}.
+\end{equation}
+The flow decreases $R$ at rate $|\nabla R|^2$. Differentiating
+$R^{1/(2H)}$ now gives the length bound. If $s$ reaches zero
+the flow is stationary. Monotonicity and the readout identity
+already give $|\bar b|\le C/\sqrt{1+\tau}$.
+
+For $H=1$ the decay is exponential. For $H\ge2$ we claim
+$|\bar a|\ge c$ for all time. Put
+$K=U_H^0(U_H^0)^\top$ and $z=a^0$. With high probability
+\[
+ |z|^2=1+o(1),\quad z^\top K z=1+o(1),\quad z^\top K^2 z=2+o(1).
+\]
+Indeed condition on $z$ and rotate it to the first coordinate.
+The first row of $U_H^0$ has squared length $1+o(1)$ and,
+given it, the squared dot products with the other rows
+sum to $1+o(1)$. For a sufficiently small fixed $t>0$ the
+quadratic form of $K-zz^\top$ on $z-tKz$ is then
+$-2t+O(t^2)+o(1)$, since $\|K\|$ is bounded. Conservation and
+positivity of $\bar U_H\bar U_H^\top$ prove the claim.
+
+Thus in the product giving \eqref{eq:loja} we can omit the
+readout block: the $H-1$ remaining lower bounds multiply
+to $s^{2(H-1)-1}|a|$. Consequently $|\nabla R|\ge
+c s^{2-1/(H-1)}$ on the flow. For $H=2$ this gives exponential
+decay, and for $H\ge3$ it gives
+\[
+             |\bar b|\le C(1+\tau)^{-(H-1)/(2(H-2))}.
+\]
+This proves \eqref{eq:integral}.
+
+For \eqref{eq:reference}, first note that each $B_i^0 S$ is
+an approximate isometry with small operator error, by Gaussian
+singular value bounds on the independent $D$-dimensional range
+at each stage. Now condition on $S$ and apply a fresh uniform
+rotation to the input of the first upper map, leaving the
+other upper coordinates fixed. For $H=1$ rotate $a$ instead.
+The auxiliary flow respects these rotations. The two vectors
+$\bar b,\bar J\nabla R$ have bounded length and rotate as
+vectors in the first feature space. Also each
+$\bar B_i-B_i^0$ for $i\ge2$ transforms by right rotation,
+and has bounded Frobenius norm by the length estimate.
+With high probability the vector coordinates and those of
+a rotated orthonormal basis of right singular vectors have
+size at most $P/\sqrt m$, also in an orthonormal basis beginning
+with the columns of $S$. These bounds follow from spherical
+concentration. Hence projection on $S$ costs at most
+$P\sqrt{D/m}$ in length, or in Frobenius norm for the matrix
+differences. This is small. The argument holds simultaneously
+on a polynomial grid of times, and bounded speeds give the
+uniform statement by using a sufficiently fine mesh.
+\end{proof}
+
+In particular $\bar J^\top S$ has least singular value bounded
+below by an absolute positive constant, by its readout block.
+On a fixed small Euclidean neighborhood of the flow define
+\begin{equation}\label{eq:project}
+ N(U)=J^\top S(S^\top JJ^\top S)^{-1},\qquad
+                  \Pi(U)=I-N(U)S^\top J .
+\end{equation}
+Thus $\Pi$ projects orthogonally onto the kernel of $S^\top J$.
+All displayed operators and their first two derivatives are
+bounded there, independently of dimension. This follows by
+differentiating products and the inverse, since upper operator
+norms and inverse norms are bounded. Along the auxiliary flow,
+$|(I-\Pi)\nabla R|$ is small by \eqref{eq:reference}.

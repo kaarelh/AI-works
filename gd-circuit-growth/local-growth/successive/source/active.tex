@@ -1,0 +1,262 @@
+
+\section{Why the fitted rows stay accurate}
+\label{sec:active}
+
+We work with linearly interpolated empirical gradient
+updates. A dot denotes physical time derivative. All
+equations may incur additive errors at most $d^{-100}$
+after rescaling. Indeed, on the physical parameter ball
+of radius $d^{12}$ the first two derivatives of a sample
+loss have norm at most $d^{60}$ by the chain rule.
+The empirical loss decreases by at least half the
+integrated squared speed along each step by the step
+bound. Initial loss is bounded with high probability
+by the initial row estimates of \cite{sample}. Thus
+the path through time $d^2$ stays in the ball by
+Cauchy--Schwarz. The Hessian and step-size bounds imply
+the interpolation claim, with room for polynomial
+rescalings below.
+
+\paragraph{The extra row.}
+On any interval between switches compare the actual
+bulk with a path of Lemma~\ref{lem:track}. We may
+temporarily separate one growing row, with physical
+parameters $(a_*,w_*)$, scaled ones $A_*=b a_*$ and
+$z_*=\sqrt d\,w_*$, and features $H_*,L_*$.
+In this section the star denotes its current values.
+On intervals without such a row set its terms to zero.
+The current scaled bulk readout and fitted-row
+displacement are denoted $A,W$, respectively. Define
+\[
+  p=J_0^{-1}(L^\top A+C(W)+L_*A_*-y_0),\qquad
+   E=(E_b,E_o)=(A-U,W-V),\quad Q_0=p-p_0.
+\]
+In particular the scaled low coefficient error of the
+whole prediction is $\Gm^{-1}B^{-1}p$. Use
+\[
+        \mathcal B_Z(A,W)=H^\top A+T(W)-bP_nY_0.
+\]
+Then the physical equations on these fast variables are
+\begin{align}
+ (\dot A,\dot W)&=
+   -\nabla_{A,W}\tfrac12\|\mathcal B_Z(A,W)+H_* A_*\|_n^2
+                                      -\mathcal D_W^*p,\notag\\
+ z_i'&=A_i\nabla_z
+       \left[-\ip{H(z)}{\mathcal B_Z(A,W)+H_* A_*}_n
+                    -L(z)^\top p\right]_{z=z_i}.
+ \label{eq:phys}
+\end{align}
+The prime is still $\tau$ time. Indeed the conversion
+from weight to scaled input gradient gives
+$D d/b^2=1$. Physical entries of a fitted row all use
+the original common step size.
+
+We will verify the following conditions for the growing
+row, which is assigned to block $j$ and starts with
+block radius $x=|(w_*)_{I_j}|\sim K/\sqrt d$.
+Write $y=\sqrt d\,x$. Up to a small fixed $x=s$ suppose
+\begin{equation}\label{eq:assume}
+ y'\asymp y^5,\qquad |A_*|+|\dot A_*|\lesssim y^3,\qquad
+ |w_*-w_*^0|\lesssim x,\quad |\dot w_*|\lesssim1 .
+\end{equation}
+After reaching $s$ allow $O(\log d)$ physical time,
+with bounded parameters and velocities. Use the
+nondecreasing bound $J_*=y^3$ on growth and $J_*=b$
+afterwards, or zero for an absent row. On this whole
+interval suppose also
+\begin{equation}\label{eq:tube}
+             \operatorname{dist}(w_*,\mathcal S_j)\le d^{-0.44},
+ \qquad
+ \mathcal S_j=\operatorname{span}\{w_*^0,e_l:l\in I_j\}.
+\end{equation}
+
+\paragraph{Cross terms.}
+On this tube, while the bulk stays near its reduced
+path, the following estimates hold:
+\begin{align}
+ |H H_*|+\|H\nabla_{w_*} H_*\|&\lesssim d^{-0.44},&
+         |H H_*|_\infty&\lesssim d^{-0.84},\notag\\
+ |\mathsf A(0)^*H_*|&\lesssim d^{-0.86},&
+ |L_*|+\|\nabla_{w_*} L_*\|&\lesssim M^{-1/2}.
+ \label{eq:cross}
+\end{align}
+The bulk estimates are the cross estimates in
+\cite[Section on separation]{sample}. Condition on the
+sample and each possible omitted initial row, take a grid
+on bounded parts of $\mathcal S_j$ in \eqref{eq:held},
+and apply the argument for $H\mathsf A(0)$ to the
+derivative. For the infinity bound at the initial bulk
+points the scalar is $\pl b^{-1}$ and both physical
+gradients are $\pl\sqrt d/b$. Taylor expansion with
+bounded second derivatives and the tube width gives
+the stated bound. This argument is uniform over the
+logarithmic bulk movements and all choices of the row.
+
+For the fitted derivative estimate, first use population
+projection. Each internal derivative of an old rule is
+an odd function of a disjoint fixed block after projection
+off linear terms. Each external derivative has a centered
+even factor on the old block, times a sign outside it.
+The inner product with $\phi(w_*^\top X)$ vanishes
+through first order in the weights on that old block.
+For a unit derivative direction, Cauchy--Schwarz and
+bounded moments bound the remainder by $C|(w_*)_{\rm old}|^2$.
+This is $O(d^{-0.88})$ by the tube and the initial
+coordinate bound $\pl d^{-1/2}$. The empirical error
+is $\pl\sqrt{d/n}$ by the same net estimate as for
+\eqref{eq:tangent}, now also using a net on bounded
+$w_*$. This proves \eqref{eq:cross}.
+
+\begin{lemma}[Fast variables and growth]\label{lem:fast}
+Suppose at the start of such an interval
+\[
+ |E|+|Q_0|+|Z-\bar Z|\le d^{-c}
+\]
+for a reduced path $\bar Z$ with the growing row omitted.
+Throughout the interval, under \eqref{eq:assume}--\eqref{eq:tube}
+if there is a growing row, one has
+\begin{align}
+ |Z-\bar Z|&\le d^{-c},&
+ |E|+|Q_0|&\pl d^{-c}+J_*d^{-0.44},\notag\\
+ |E_b|_\infty+|E_o|&\pl d^{-c}+J_*d^{-0.82}.
+ \label{eq:fast}
+\end{align}
+The interval must stay in the range of the reduced path.
+When the growing row is absent, the two bounds on the
+errors can instead start at $d^{1.08}$ and $d^{0.71}$
+respectively. In this case they hold with a constant
+factor and exponential decay of those initial terms in
+physical time, plus $d^{-c}$. The inverse-power distance
+bound on $Z$ continues to hold.
+\end{lemma}
+
+
+\begin{proof}
+Assume the asserted estimates with a small power of
+slack, stopping also at inverse-power distance from
+$\bar Z$. Let $\mathcal G$ be the Hessian on $(A,W)$
+of
+\[
+ \tfrac12\|\mathcal B_Z(A,W)+H_*A_*\|_n^2+
+             p_0^\top (L^\top A+C(W))
+\]
+averaged on the segment from the fit to the actual values.
+Then
+\begin{align}
+ \mathcal G_{bb}=HH^\top,\qquad
+ \|\mathcal G_{bo}\|\lesssim d^{-0.47},\qquad
+        cI\preceq\mathcal G\preceq CI .
+ \label{eq:Hess}
+\end{align}
+In fact the fitted-row displacement divided by $b$ on
+this segment is at most $d^{-0.77}$ for sufficiently
+small slack, by the last line of \eqref{eq:fast} and
+Lemma~\ref{lem:profile}. Use \eqref{eq:tangent} with
+the derivative bounds there for the off-diagonal block
+and for the positive lower bound, since
+$(|A|+|p_0|)/b=o(1)$. For the extra term in the
+fitted Hessian one needs
+\[
+            \|b\ip{H_*}{T''(0)}_n\|=o(1).
+\]
+At zero weights of $w_*$ on the old blocks this test
+is zero in population: any second derivative in old
+parameters involves at most two external signs and
+the high test on the other coordinates is orthogonal
+to all polynomials there of degree at most two, by
+oddness and linear projection. Moving the weights
+costs $O(d^{-0.44})$ by directional moments. The same
+net argument as in \eqref{eq:tangent} proves the
+empirical estimate since the tested product has at
+most two linear forms before projection. This proves
+\eqref{eq:Hess}.
+
+Subtracting \eqref{eq:saddle}, write $U_0=(U,V)$ and
+\[
+  \mathcal F=(H H_*,\,\mathsf A(V)^*H_*) A_* .
+\]
+Its two components have bounds $C J_*d^{-0.44}$
+and $C J_*d^{-0.86}$ by \eqref{eq:cross} and the
+fit bound on $V$. Its first component has infinity
+norm $O(J_*d^{-0.84})$. Up to negligible errors
+\begin{align}
+ \dot E&=-\mathcal G E-\mathcal D_W^* Q_0
+                                     -\mathcal F-\dot U_0,\notag\\
+ J_0 Q_0&=L^\top E_b+C(W)-C(V)+L_*A_*,
+                                                      \label{eq:E}\\
+ J_0\dot Q_0&=-\mathcal D_W\mathcal D_W^*Q_0
+       -\mathcal D_W(\mathcal G E+\mathcal F+\dot U_0)
+       +\dot L^\top E_b+(\mathcal D_W-\mathcal D_V)\dot U_0
+       +(L_* A_*)^{\boldsymbol\cdot}.\notag
+\end{align}
+The term from differentiating the moving fit is
+included here. Direct subtraction of the second equation
+of \eqref{eq:phys} and \eqref{eq:slow} gives
+\begin{equation}\label{eq:vel}
+ |Z'-\mathcal V(Z)|\pl
+ (1+|E_b|_\infty)(|E|+|Q_0|+J_*d^{-0.48})+d^{-90}.
+\end{equation}
+Use the fitted tests of Lemma~\ref{lem:track} and the
+derivative stacks, including $\|H_1\|$ against the
+feature of the growing row. Hence under provisional
+bounds with slack $d^\rho$ for small enough $\rho$
+\[
+ |\dot Z|\pl D^{-1}\big(\sqrt m+
+ d^{2\rho}(1+d^{0.71})(1+d^{1.08})\big),\qquad
+             |\dot U_0|+\|\dot L\|\lesssim d^{-0.18}
+\]
+by \eqref{eq:lip}.
+
+For detail on damping, $J_0$ has spectrum comparable to
+$1/M$ and $\mathcal D_W\mathcal D_W^*\succeq cI$.
+The forcing from $\mathcal D_W\mathcal G E$ in the
+last equation of \eqref{eq:E} is
+$\sigma^2 J_0 Q_0+O(d^{-0.47}|E|+M^{-1/2}J_*)$
+by its second equation and \eqref{eq:Hess}.
+The leading term has the favorable sign.
+The derivative of $L_* A_*$ is $O(J_*M^{-1/2})$.
+Measuring $Q_0$ in the equivalent norm
+$\sqrt M |J_0^{1/2}Q_0|$ thus gives, in upper
+derivatives and denoting this norm by $q_0$,
+\begin{align*}
+ \dot q_0&\le M[-c q_0+C(d^{-0.17}|E|+
+                              J_* d^{-0.44}+d^{-0.17})],\\
+ \tfrac{\dif}{\dif t}|E|&\le-c|E|+C(q_0+
+                                     J_*d^{-0.44}+d^{-0.17}).
+\end{align*}
+These give the middle bound in \eqref{eq:fast}.
+Indeed on any initial subinterval take suprema weighted
+by $e^{c' t}$ with $0<c'\ll c$, using $t$ relative to
+its start. Integrate the two scalar inequalities and
+absorb the small coupling. The forcing envelope is
+nondecreasing and the initial terms decay at rate $c'$.
+
+In the $E_o$ equation use the positive fitted diagonal
+block as damping. In each $E_b$ coordinate use
+$\sigma^2$ as damping. The remaining terms in either
+bound cost at most
+\[
+ C\left(d^{-0.47}|E|+M^{-1/2}|Q_0|
+                +J_* d^{-0.84}+d^{-0.17}\right).
+\]
+This proves the last bound of \eqref{eq:fast} with slack
+in the growing terms. For a large initial error without
+a growing row, $d^{1.08-0.47}\ll d^{0.71}$, so the same
+argument with a slightly smaller decay rate proves
+the stated relaxation.
+
+Finally integrate \eqref{eq:vel} in slow time. For a growing
+row the extra integrated cost, up to logarithms, is
+\[
+ \int_{K/2}^{C\sqrt d}
+      \frac{y^3d^{-0.44}+y^6 d^{-1.26}}{y^5}\dif y
+       +D^{-1}(b d^{-0.44}+b^2d^{-1.26})=O(d^{-0.26}).
+\]
+Initial relaxing terms cost at most
+$\pl D^{-1}d^{1.08+0.71}$ and the other errors cost
+$d^{-c}$, since the total slow time is at most one.
+Gronwall with \eqref{eq:lip} gives the displacement
+bound, with only logarithmic loss. Choosing all
+provisional powers sufficiently small in order proves
+the lemma by continuation.
+\end{proof}

@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Equal Fourier weights, different learning curves},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Equal Fourier weights, different learning curves}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct two Boolean targets with exactly the same
+squared Fourier weight at every degree. In particular
+their noise stability curves agree at every noise rate.
+Yet a wide tanh network trained on one target gains
+a constant in test mean squared error by the first
+nonlinear transition, whereas training on the other
+gives vanishing gain throughout every fixed multiple
+of that time scale. Both rules are odd, use only a
+subpolynomial number of inputs and have small Boolean
+circuits. The difference is how the correlations at
+one degree are arranged. In one rule they concentrate
+on a single product. In the other they are spread
+over many disjoint products.
+\end{abstract}
+
+\section{The comparison}
+
+For a Boolean function $f$ on $d$ independent fair
+signs, write $\widehat f(S)=\E f(X)\prod_{i\in S}X_i$,
+and let $W_j(f)=\sum_{|S|=j}\widehat f(S)^2$.
+Draw $X'$ from $X$ by flipping each sign independently
+with probability $p$. Then
+\[
+            \E f(X)f(X')=\sum_{j=0}^d(1-2p)^j W_j(f).
+\]
+The weights determine the quality of the best
+polynomial approximation of each degree in squared error.
+They also determine the average test error for any
+linear smoother equivariant in law under input sign
+changes and permutations, as detailed below.
+
+A different statistic can determine what gradient
+descent learns. To exhibit the difference, train
+\[
+     F(X)=\sum_{i=1}^m a_i\tanh(w_i^\top X),
+       \qquad w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m)
+\]
+with independent initialization, full-batch gradient
+descent on half mean squared loss, one fixed rate $\eta$
+on every entry, and one sample of $n$ independent
+inputs with their deterministic labels. Fix odd $k\ge3$,
+$0<\delta<1$ and $\epsilon>0$, and take
+\[
+ d^{k-2+\delta}\le m\le d^{k-\delta},\qquad
+       n\ge d^{k+\epsilon},\qquad 0<\eta\le d^{-200k},
+                 \quad n,\eta^{-1}=d^{O(1)} .
+\]
+Time counts updates times $\eta$, rounded to a step.
+For a constant $B>0$ put $t(B)=B(d/(2\log m))^{k-1}$.
+
+\begin{theorem}\label{th:pair}
+There are deterministic sign labels $f_d,g_d$ with
+the following properties.
+\begin{enumerate}
+\item Both are odd and have bounded fan-in Boolean
+circuits of size $d^{o(1)}$. Their weights agree exactly
+on all levels for every sufficiently large $d$. They
+vanish below level $k$, and $W_k\to1/(512\pi)$.
+\item For some fixed $B,c>0$, with probability tending
+to one, training on $f_d$ reaches test mean squared
+error below $1-c$ by $t(B)$. The iterate can be selected
+by monitoring the movement of hidden rows.
+\item For every fixed $B>0$, with probability tending
+to one, training on $g_d$ has test mean squared error
+at least $1-o(1)$ at every iterate through $t(B)$.
+\end{enumerate}
+\end{theorem}
+
+This separates the ability to make an initial improvement.
+The proof does not assert vanishing error on $f_d$.
+The construction deliberately uses additional address bits
+to match all the Fourier weights exactly.
+
+\section{Two different ways of distributing the same weights}
+For either label use independent data bits $X$ and address
+bits $U$, padding by unused bits as necessary. On data
+bits let $q=4^r+1$ with $r\to\infty$ sufficiently slowly
+that $q=o(\log d)$. Let $P_1,\ldots,P_q$ be parities of
+disjoint $k$-sets. For $j$ odd let $u_j$ denote the common
+level-$j$ coefficient of majority on $q$ signs.
+Use $\rho=1/2$ and define
+\[
+       B(X)=\frac18\sum_{j\ {\rm odd}}\rho^j u_j
+                  \sum_{|S|=j}\prod_{i\in S}P_i .
+\]
+This is the average of Boolean rules. Independently negate
+each $P_i$ with probability $1/4$, take majority and
+multiply by an independent sign of expectation $1/8$.
+This uses at most $2q+4$ random bits, and each fixed
+choice gives an odd function of the data. In degree $kj$
+the squared weight is $\binom qj(\rho^j u_j/8)^2$.
+
+For a concentrated version write
+$\binom qj=\sum_{h\ge0} n_{jh}4^h$ in base four,
+$0\le n_{jh}\le3$. Use $n_{jh}$ fresh disjoint
+parities of $kj$ bits each, denoted $P_{jh\ell}'$,
+for every $j,h$. Define
+\[
+ A(X)=\frac18\sum_{j\ {\rm odd}}\rho^j u_j
+                     \sum_h2^h\sum_{\ell=1}^{n_{jh}}P_{jh\ell}' .
+\]
+Its squared weights coincide with those of $B$.
+Moreover $\sum_h 2^h n_{jh}\le6\sqrt{\binom qj}$,
+by summing up to the largest occupied digit. Since
+$|u_j|\sqrt{\binom qj}\le1$ by Parseval, the sum
+of absolute coefficients in $A$ is at most
+$\frac68\sum_{j\ {\rm odd}}\rho^j=1/2$.
+We can therefore realize $A$ as the average of Boolean
+rules as well. With probability the absolute value
+of each coefficient take the corresponding signed
+parity. Spend any remaining probability on a fair
+choice between a parity and its negative.
+The probabilities have denominator dividing $2^{2q+4}$
+since $u_j$ has denominator dividing $2^q$.
+The rule can use $2q+5$ random bits, including a
+fair sign in the last case. All slices are odd.
+
+\paragraph{Making the labels deterministic.}
+Use a common uniform address $R$ of $b=2q+7$ bits.
+One bit chooses with equal probability between the
+two lists of Boolean rules. A second bit gives a
+fair sign $\xi$, independent of the choice and of the
+remaining bits selecting rules $a(X)$ and $b'(X)$
+from their respective lists. Define the slices
+\[
+ \begin{array}{c|cc}
+               &\text{first list}&\text{second list}\\ \hline
+      f_d      & a(X)& \xi b'(X)\\
+      g_d      & \xi a(X)& b'(X).
+ \end{array}
+\]
+The two slices at the same address agree up to sign,
+so they have identical Fourier weights in $X$. Their
+address averages are $A/2$ and $B/2$, which also have
+identical weights in $X$.
+
+To encode $R$ use $2^b-1$ independent input signs $U_v$
+indexed by nonzero $v\in\{0,1\}^b$. In sign notation
+take $R_i=\prod_{v:v_i=1}U_v$. For each nonempty
+index set $J$ the product $\prod_{i\in J}R_i$ is
+the parity of those $U_v$ with $\sum_{i\in J} v_i$
+odd, exactly $2^{b-1}$ bits. These characters are
+distinct, so $R$ is uniform. Each is even under
+simultaneous input negation, making both labels odd.
+The encoding uses $d^{o(1)}$ bits. The data parities
+use at most $O_k(q^3)$ more bits, and direct tabulation
+of the address choices followed by parity and majority
+circuits gives size $d^{o(1)}$ with bounded fan-in.
+
+For each data degree $l$, Fourier expansion in the
+address preserves total weight by Parseval. The
+weight with trivial address character is the weight
+of the address average. The weight with nontrivial
+address characters is the mean of the slice weights
+minus that of the average. Thus the two targets
+match separately in both quantities for every $l$.
+After encoding, the first contributes to level $l$
+and the second to level $l+2^{b-1}$. This proves
+the exact identity. On level $k$ only the averages
+contribute, giving $q(\rho u_1/16)^2$. Since
+\[
+       u_1=2^{1-q}\binom{q-1}{(q-1)/2}
+                        \sim\sqrt{2/(\pi q)},
+\]
+the limit is as stated.
+
+\section{Why training distinguishes the rules}
+
+For a collection of disjoint $k$-sets $S_i$ and
+coefficients $c_i$,
+\[
+  \max_{|z|=1}\left|\sum_i c_i\prod_{\ell\in S_i}z_\ell\right|
+                            =k^{-k/2}\max_i|c_i|.
+\]
+Indeed use the arithmetic-geometric mean inequality
+within each block and $\sum_i |z_{S_i}|^k\le1$.
+Equality is attained by concentrating on the best
+block. In $g_d$ the largest coefficient on level $k$
+is $\rho u_1/16$, tending to zero. In $f_d$ the
+largest is $2^r\rho u_1/16$, tending to
+$\rho\sqrt{2/\pi}/16$. Here we used $q=4^r+1$.
+
+Apply the first improvement theorem and its smaller
+width extension in \cite{wide}. All lower coefficients
+vanish, so the hypothesis on degree $k-2$ holds.
+For $g_d$ the critical budget is infinite. For $f_d$
+it is finite. Take $B$ strictly larger than that budget.
+The first row to reach the specified small fixed
+displacement does so before $t(B)$ with probability
+tending to one and the error there has dropped by a
+constant. This proves Theorem~\ref{th:pair}.
+\hfill$\square$
+
+\paragraph{What a linear smoother sees.}
+For comparison let a prediction on a fresh input be
+linear in the observed labels with coefficients depending
+only on inputs and independent randomness. Suppose
+the expected squared test loss is finite and invariant
+under changing signs and permuting the input bits,
+as for kernel ridge regression with an inner-product
+kernel and positive ridge parameter. As a function of
+the target truth table the expected loss is a quadratic
+form, including the contribution of the test label.
+Sign invariance makes it diagonal in the character
+basis, since any two distinct characters acquire
+opposite relative signs under some input flip.
+Permutation invariance makes the diagonal constant
+on each level. The expected losses for the two
+rules are therefore identical for every sample size.
+This last conclusion concerns the numerical predictions
+before any nonlinear postprocessing.
+
+\begin{thebibliography}{9}
+\bibitem{wide} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../wider/paper.pdf}{\emph{Which higher-degree
+feature does a wider tanh network learn?}}
+\end{thebibliography}
+\end{document}

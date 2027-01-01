@@ -1,0 +1,180 @@
+\subsection{Retaining the order when the fitted rules change}
+
+Scale the initial rows to $z=\sqrt d\,w$ on all
+coordinates. Use the scheduled reference paths of
+\cite{seq,many}, with the following change of polynomial.
+Between switches each path solves, in $\tau$ time,
+\begin{equation}\label{eq:ref}
+   \zeta'=\kappa\omega S(\zeta)\nabla S(\zeta),\qquad
+   S(z)=\gamma Q_\act(z)-\ell^\top z,\qquad
+   \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta\gamma Q_\act(\zeta).
+\end{equation}
+Here $\omega$ is a smooth cutoff equal to one when
+the initial norm on $I$ and the displacement are each
+at most $2K$, zero beyond $3K$ for either. The expectation
+is over a fresh Gaussian start, with the schedule
+fixed and no conditioning or deletions. The paths are
+continuous at switches. The coefficient is recomputed
+using the new polynomial. Only the coordinates on $I$
+move.
+
+On $0\le v\le v_0+W$, $|\ell|\le N^{-1.9}$.
+Indeed the cutoff existence and moment argument in
+\cite{many} uses only a bounded cubic norm and
+$\tau\le C q/N^2$. In detail, while $|\ell|\le1$,
+for initial norm on $I$ at most $N^{1/8}$ the displacement
+is $O(q N^{-2}(1+|\zeta_I(0)|^5))=o(1)$. The complement
+has negligible contribution to every fixed moment
+by the cutoff. Thus the Gram and cross expectations
+change from initial values by $O(N^{-2}q^5)$, using
+Gaussian moments in $5q$ dimensions. Initially the
+cross expectations for each polynomial vanish by
+multilinearity. These strict estimates give continuation
+on the whole interval, and differentiation between
+switches gives at most logarithmic powers for $|\ell'|$.
+On retained paths before cutoff the equation for
+$y=\zeta_I/R_0$ in $v$ time is \eqref{eq:race}
+with $D(y)$ replaced by
+\begin{equation}\label{eq:shift}
+     D_\act(y)-L^\top y,\qquad
+       L=\ell_I/(\gamma\Lambda_q R_0^2),\qquad |L|\le N^{-2.8}.
+\end{equation}
+
+\begin{lemma}\label{lem:schedule}
+Work on the event \eqref{eq:gap}. Remove blocks in
+increasing order of $B_j$ at times within $2\Delta$
+of those values. Omit the corresponding winners from
+the list of rows by their switch or the first time
+$|\zeta_I|=K$, whichever comes first.
+For every prefix of these switches, continuing without
+a further switch, the first retained row reaching
+$K$ is the next winner, at $B_j+o(\Delta)$ and
+within $o(1)$ in direction of the signed equal
+direction on $I_j$. With this row omitted there
+is no further crossing through $B_j+2\Delta$.
+After all the switches there is no further crossing
+through $v_0+W$. All bounds persist under additional
+row deletions up to the same endpoints, with a
+crossing absent if its winner was deleted.
+
+There is an envelope $h_0\ge R_0$, $h_0\le CK$,
+bounding the norm on $I$ of the retained rows and
+satisfying
+\begin{equation}\label{eq:env}
+              \int h_0^4\,\dif\tau\lesssim q^4\log N .
+\end{equation}
+In unit neighborhoods of the retained rows the
+Frobenius norms of derivatives of $S$ through
+order three are at most $C h_0^{3-l}$ for order $l$.
+\end{lemma}
+
+\begin{proof}
+Choose fixed caps small enough for contraction in
+\eqref{eq:pure}, including a slightly larger neighborhood.
+Before $v_-=v_0-W$ no switch occurs. An initial point
+outside the caps either has small radius, or has an
+initial height loss bounded below by a positive
+constant. In the latter case this persists with half
+the loss for a fixed small initial time by bounded
+speed. Integrating $\dot r\le r^5/4+
+C N^{-2.8}(1+r^5)$ with this initial saving shows
+that the radius stays bounded up to $v_-$.
+For small initial radius the conclusion follows from
+the upper bound alone, and a fixed deficit below
+radius one also suffices. In the caps with radius
+initially near one, $r$ increases with
+$\dot r\asymp r^5$, and the angular motion in $\log r$
+has a perturbation $O(N^{-2.8}/r^2)$ by \eqref{eq:shift}.
+Thus it stays in the contracting region. There
+\[
+         |v+\mathcal B(y(v))-B_{ij}|\lesssim N^{-2.8}
+                    \qquad(0\le v\le v_-)
+\]
+by differentiating $\mathcal B$ along the perturbed
+flow. In particular no row reaches $K/R_0$ by $v_-$,
+since $B_{ij}\ge v_0-W/2$ and $(K/R_0)^{-4}=o(\Delta)$.
+
+After $v_-$ the remaining horizon has length $2W$.
+If $r(v_-)\le c W^{-1/4}$ for a sufficiently small
+constant $c$, the uniform upper bound
+$\dot r\le C(1+r^5)$ keeps $r\le C W^{-1/4}$
+throughout this horizon. All remaining rows have
+$B_{ij}\le v_0+C W$, and their initial directions
+are within $O(\sqrt{q\log N/N})$ of the respective
+peaks. Indeed use the initial norm bound, the time
+formula and the quadratic growth of $J$ above its
+minimum. The same angular bound, with a larger
+constant, holds at $v_-$ by contraction. All pure
+winners belong to this second set by the time formula
+and the choice of small $c$.
+
+Until block $j$ is removed the direction of such
+a row stays within $C q^{-3/2}$ of the signed
+equal direction on that block. In this cone
+the switch changes the normalized cubic relative
+to $D$ by $O(q^{-9/2})$ in value on the unit
+sphere and by $O(q^{-3})$ in gradient, by the
+fitted-row estimates. In the $\log r$ clock the
+angular perturbation is therefore $O(q^{-3})$
+including the linear correction. Contraction toward
+the initial peak proves persistence of the cone,
+taking the constant in its definition sufficiently
+large. The speed still satisfies $\dot r\asymp r^5$.
+Since $|\nabla_{\rm sph} J|=O(q^{-3/2})$ there,
+differentiating the pure time function now gives
+\[
+        \left|1+\frac{\dif}{\dif v}\mathcal B(y(v))\right|
+                           \lesssim q^{-9/2}+N^{-2.8}.
+\]
+The cumulative time error is
+$O(N^{-2.8}+W q^{-9/2})=o(\Delta)$ even across all
+switches. At $K/R_0$ the remaining time is
+$o(\Delta)$, so this proves the claimed crossings
+for active blocks, including the extensions on
+deleted lists. Indeed a winner held active past
+$B_j+o(\Delta)$ with a sufficiently large multiple
+of the error would have negative remaining time.
+
+\paragraph{Why another neuron cannot immediately
+relearn the same gate.}
+When $j$ is removed, a remaining competitor from this
+cone has $r^{-4}\ge c_1\Delta$ by the spacing in
+\eqref{eq:gap}. At directions within $q^{-9/10}$
+of the signed equal direction on this removed block
+the normalized cubic now has size $O(q^{-2})$ and
+gradient $O(q^{-3/2})$. These estimates are uniform
+over all subsequent switches. For $r\ge1$ the
+absolute derivative of $r^{-4}$ is at most $Cq^{-4}$,
+including the linear error. Its total cost is
+$O(W q^{-4})=o(\Delta)$. The angular drift is at
+most $C W q^{-7/2}/\Delta=O(q^{-1}\log q)=o(q^{-9/10})$.
+This keeps the angle and radius bounds with slack.
+If $r$ drops below one, the bounded-radius argument
+suffices for the remaining short interval. Thus no
+retained row leaves the specified range.
+
+\paragraph{Envelope.}
+Before $v_-$ the radial lower speed on the large
+rows gives $\max r\lesssim 1+
+\min(K/R_0,(v_- -v)^{-1/4})$, since such a row
+can be followed to $v_-$. On each segment up to an
+endpoint $v_1$ of a retained list thereafter use
+\[
+       \max r\lesssim \Delta^{-1/4}
+                  +\min(K/R_0,(v_1-v)^{-1/4}).
+\]
+Indeed the removed and small rows obey the first
+bound, and every still active large row has the
+same lower speed until the segment ends. Taking
+$h_0$ to be $R_0$ times these bounds with large
+enough constants gives
+\[
+    \int h_0^4\,\dif\tau
+       \lesssim q\left((1+q)\log N+W/\Delta\right)
+       \lesssim q^4\log N .
+\]
+The derivative bounds follow from the bounded
+Frobenius norm of the physical cubic coefficients,
+by Parseval for $\gamma r_\act$ and the fitted-row
+estimates. This proves the lemma.
+\end{proof}

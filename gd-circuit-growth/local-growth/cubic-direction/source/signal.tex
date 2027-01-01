@@ -1,0 +1,183 @@
+\section{The label seen from a random row}\label{sec:signal}
+
+Write $L=\log d$, $M=m/d$ and $\tf(b)=O(b L^C)$ for a
+fixed logarithmic power, which can change. All constants
+can depend on fixed exponents. A matrix norm without
+subscript is the operator norm, and $\|\cdot\|_\Fr$ is
+the Euclidean norm of a matrix or tensor. For a hidden row set
+\[
+       t(w)=\E Y\phi(w^\top X),\qquad
+       b(w)=\E X\phi(w^\top X),\qquad
+       \rho_w=\E\phi(w^\top X)^2-|b(w)|^2.
+\]
+In particular $\rho_w$ is the squared norm of the part left
+over after linear regression. We need fine estimates near
+initialization as well as coarser estimates when one hidden
+row moves a fixed distance.
+
+\begin{lemma}\label{lem:jet}
+With high probability, for every initial row $w^0$ and
+$j=0,1,2,3$,
+\begin{equation}\label{eq:jet}
+  \|D^j(t-\nu P)(w^0)\|_\Fr\le\tf(d^{-(4-j)/2}),\qquad
+  \|D^j t(w^0)\|_\Fr\le\tf(d^{-(3-j)/2}).
+\end{equation}
+The corresponding bounds in multilinear operator norm
+hold uniformly within $\tf(1/\sqrt d)$ of these rows,
+for any prescribed logarithmic power. The second bound
+also holds for the activation $\phi''$ in place of $\phi$.
+\end{lemma}
+
+\begin{proof}
+For a fixed tuple $I$ of $j$ differentiated indices write
+$A(I)$ for the set of indices appearing an odd number of
+times. The entry of $D^jt$ is
+\[
+   \sum_J \widehat f(J)\,\E_X
+        \phi^{(j)}(w^\top X)\prod_{i\in J\triangle A(I)}X_i .
+\]
+Only odd $|J|\ge3$ occur. Conditional on the initial weight
+magnitudes, the summands for distinct $J$ are orthogonal
+as functions of the independent weight signs, by symmetry
+of the bits. For a set $B$ of fixed size and a smooth
+activation $h$, repeated symmetric differences give
+\begin{equation}\label{eq:finite}
+ \E_X h(w^\top X)\prod_{i\in B}X_i
+    =\left(\prod_{i\in B}w_i\right)
+       \E h^{(|B|)}(w_{B^c}^\top X_{B^c}+w_B^\top V),
+\end{equation}
+with independent uniforms $V_i$ on $[-1,1]$ independent
+of the bits. This formula can also be used on a subset of
+$B$, retaining the other signs in the expectation.
+
+Restrict to magnitudes with
+$\|w\|_\infty+\big||w|-1\big|\le C L/\sqrt d$, an event
+of high probability simultaneously for all rows.
+For $|J|\ge 21$, take differences on 18 coordinates of
+$J\triangle A(I)$. By orthogonality and Parseval the
+conditional expected squared norm of this whole tail in
+$D^j t$ is at most $\tf(d^{j-18})$. This is negligible
+even after a union bound.
+
+For fixed $|J|=l<21$, the total conditional squared weight
+of its terms, summing over $I$ before multiplying by
+$\widehat f(J)^2$, is $\tf(d^{j-l})$. Indeed if
+$h=(l+j-|J\triangle A(I)|)/2$, there are at most
+$C d^{j-h}$ tuples of this type. To see this, $h$ counts
+cancellations with the original indices or previously added
+indices, each permitting only a bounded number of choices.
+Each squared coefficient is $\tf(d^{-l-j+2h})$.
+Unless $I$ consists of distinct members of $J$, $h\le j-1$
+and the bound improves by a factor $d^{-1}$.
+For $l=3$ and $h=j$, the derivative in \eqref{eq:finite}
+is $\phi'''$. Its expectation is $-\nu+\tf(d^{-1/2})$
+by replacing the signs with normals one at a time by
+Taylor's theorem through degree three and using the norm
+condition. Thus $\nu D^jP$ subtracts precisely the leading
+terms in this case. This proves the required conditional
+second moment bounds.
+The finite-degree sums are polynomials of bounded degree
+in the independent weight signs. By hypercontractivity
+\cite{odonnell} at moment order $2\lceil L\rceil$ their
+norms obey the same bounds up to logarithms with failure
+smaller than any inverse polynomial. One can apply the scalar
+inequality to each entry and use the triangle inequality for
+the sum of squares. This proves \eqref{eq:jet}.
+All fixed-order derivatives of $t$ are bounded in multilinear
+operator norm, uniformly in $w$, by moment estimates on
+unit projections of $X$. Taylor expansion proves the local
+uniform assertion. The argument for $\phi''$ is identical.
+\end{proof}
+
+\subsection{A direction that can involve all the bits}
+
+When the selected row grows, its motion may involve every
+input coordinate. We must show that it nevertheless stays
+almost orthogonal to the other initial rows. The following
+estimate controls an entire class of such motions without
+conditioning on which row is selected.
+
+\begin{lemma}\label{lem:incoh}
+With high probability, simultaneously for any two distinct
+initial rows $w^0$ and $v$, set $p=|w-w^0|$ and let $w$
+range over $p\le1$. Then
+\begin{align}
+ |v^\top\nabla t(w)|&\le
+     \tf\left(d^{-3/2}+p/d+p^2/\sqrt d\right)
+            + |v^\top w|\,|\E Y\phi''(w^\top X)|,\notag\\
+ |v^\top\nabla\rho_w|&\le C|v^\top w|+\tf(d^{-1/2}).
+                                                        \label{eq:incoh}
+\end{align}
+For a collection of displacements with $p\ge L^D/\sqrt d$
+and sufficiently large fixed $D$, on the same event
+\[
+      |\E Y\phi''(w^\top X)|\le C p^3 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\partial_j f$ for half the difference of $f$ between
+the signs $+1,-1$ at coordinate $j$, and denote the analogous
+average by $E_jf$. A discrete integration by parts gives
+\begin{align}
+ v^\top\nabla t(w)={}&
+   \E\left(\sum_j v_j\partial_j f\right)\phi'(w^\top X)
+       +(v^\top w)\E Y\phi''(w^\top X)+E_v(w),\notag\\
+    |E_v(w)|+|\nabla E_v(w)|+\|D^2 E_v(w)\|
+                       &\le C\|v\|_\infty .              \label{eq:stein}
+\end{align}
+Indeed for the $j$th derivative average first on bit $j$.
+After the term with $\partial_j f$ the remaining expression
+is $E_jf$ times the centered difference in $\phi'$.
+Expand that difference and compare with
+$w_j \E_j(f\phi'')$, where the averaging here is on bit
+$j$ only. The remainder after expectation is $w_j^2$ times
+a smooth function with bounded first two derivatives, by
+Taylor's formula with integral remainder and the moment
+bounds on projections. These bounds apply also for any
+fixed label of bounded $L^2$ norm by Cauchy--Schwarz.
+Sum the errors and their derivatives using $|w|\le C$.
+
+For a function $H$ on the cube define
+$\|H\|_{\pm}^2=\sum_J(1+|J|)^{\pm1}\widehat H(J)^2$.
+For a Gaussian row $v$,
+\[
+     \E_v\left\|\sum_j v_j\partial_j f\right\|_-^2
+              =d^{-1}\sum_{J\ne\varnothing}\widehat f(J)^2
+              \le 1/d.
+\]
+Indeed a nonempty set contributes once per member, with
+weight $1/|J|$. By Gaussian moment bounds the norm on the
+left before squaring is $\tf(d^{-1/2})$ for every row
+with high probability. On the other hand for
+$H=\phi'(w^\top X)$ or either of its first two unit directional
+derivatives, $\|H\|_+\le C$. This norm squared is
+$\E H^2+\sum_j \E(\partial_j H)^2$. Apply the product
+rule for symmetric differences, using the bounds on
+derivatives and moments of unit projections. Explicitly each
+coordinate difference has $L^2$ norm at most a constant times
+$|w_j|$ plus the magnitudes of the $j$th entries of the two
+directions. Thus the first term of \eqref{eq:stein} and its
+first two derivatives are $\tf(d^{-1/2})$, uniformly in $w$.
+
+Subtract the middle term in \eqref{eq:stein}. The remaining
+function has second derivative $\tf(d^{-1/2})$ as just proved.
+At $w^0$ its value and first derivative are respectively
+$\tf(d^{-3/2})$ and $\tf(1/d)$ by \eqref{eq:jet} and
+independence of $v$ from $w^0$. Here we used that a
+Gaussian vector of covariance $I/d$ applied to a fixed
+matrix has length bounded with high probability by
+$\tf(1/\sqrt d)$ times its Frobenius norm, with a union bound
+over pairs. Taylor's theorem proves the first estimate.
+The assertion about $\phi''$ also follows from
+\eqref{eq:jet} and Taylor's theorem.
+
+For the derivative of $\rho_w$, apply \eqref{eq:stein} to
+the activation $\phi^2$ with constant label, and to $\phi$
+with the linear label $b(w)^\top X$ held fixed during
+differentiation. The latter contributes the extra inner
+product $v^\top b(w)$, bounded by
+$C|v^\top w|+C\|v\|_\infty$ since
+$b_j(w)=w_j\E\phi'(w^\top X)+O(|w_j|^3)$.
+This proves the second estimate.
+\end{proof}

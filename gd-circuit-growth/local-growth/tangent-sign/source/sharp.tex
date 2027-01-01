@@ -1,0 +1,128 @@
+\section{The best degree-four threshold}
+
+One possible obstacle to an exact comparison is that a
+polynomial in the bits can put a large atom at zero.
+We give details of the reduction to polynomials without
+this problem. All constants in this section can depend
+on the degree bound four.
+
+\begin{lemma}\label{lem:reg}
+Given $\zeta>0$, there exist $J<\infty$ and $r>0$ such
+that any polynomial $p$ of degree at most four on the
+cube admits a decision tree querying at most $J$ input
+bits on each path, with the following property. Outside
+leaves of total probability at most $\zeta$, the
+restricted polynomial is constant or, after positive
+rescaling to unit second norm, satisfies
+$\Pp\{|p|\le r\}\le\zeta$.
+\end{lemma}
+\begin{proof}
+Use the multilinear representative. For a unit second-norm
+polynomial put $I_i=\|\partial_i p\|_2^2$. By the Fourier
+expansion $\sum I_i\le4$. If $\max I_i\le\tau$, replacing
+the inputs one at a time by independent normals changes the
+expectation of any smooth test $h(p)$ with bounded third
+derivative by at most
+$C\|h'''\|_\infty \sum I_i^{3/2}\le C'\|h'''\|_\infty\sqrt\tau$.
+Indeed Taylor expand in the changing variable. The first two
+moments match and the mixed third absolute moments of the
+derivative are bounded by $C I_i^{3/2}$ by hypercontractivity.
+For the latter one may replace each normal by the normalized
+sum of independent fresh signs, apply cube hypercontractivity
+and take limits in the first four moments.
+
+For completeness the Gaussian small-ball probability tends
+uniformly to zero as the radius decreases. The Gaussian
+polynomial still has second norm one by multilinearity,
+so by the fourth moment bound it exceeds $1/2$ in
+absolute value with probability at least a fixed $c$.
+Take $M\ge2$ independent Gaussian inputs $G_j$, with
+$(1-c)^M<\zeta/4$. For uniform $u$ on the sphere in
+$\R^M$, $p(\sum_j u_j G_j)$ has the original Gaussian
+output law after averaging over the inputs. Except on the
+specified failure event this polynomial in $u$ has sup
+norm at least $1/2$ on the sphere. For fixed $M$, degree
+at most four and sup norm one, spherical small-ball
+probabilities tend uniformly to zero by compactness.
+Indeed a convergent subsequence in this finite-dimensional
+space has a nonzero real-analytic limit on the connected
+sphere, with zero set of measure zero. This proves the
+claim. Choose $r$ small and a smooth cutoff supported
+in $[-2r,2r]$ equal to one on $[-r,r]$, then choose
+$\tau$ small. This gives the desired estimate for
+$\max I_i\le\tau$.
+
+At an unresolved node normalize and reveal all coordinates
+with $I_i>\nu$, at most $4/\nu$ of them, for a small
+constant $\nu>0$. Let $D$ be the conditional second moment
+of $p$ and $D_i$ that of its derivative on any remaining
+bit. We have $\E D=1$, $\E D^2\le C$ and
+$\sum \E D_i^2\le C\sum_{I_i\le\nu} I_i^2\le4C\nu$
+by Jensen and hypercontractivity. With fixed positive
+probability $D\ge1/2$ and every $D_i\le\tau/2$, by
+Paley--Zygmund and a union bound for sufficiently small
+$\nu$. The normalized conditional polynomial on this
+event meets the preceding criterion. Stop also on
+constant leaves. Iteration on failed leaves for a bounded
+number of rounds proves the lemma.
+\end{proof}
+
+\paragraph{Replacing the fifth-order statistic.}
+Work on a good leaf and omit from $A,B$ all blocks
+hit by the tree. This changes $Z$ by $O(J/\sqrt q)$,
+which alters its sign with probability $o(1)$ by the
+central limit theorem, uniformly for fixed $J$. Call the
+new sums $A',B'$ with the original normalization.
+For any fixed smooth bounded test $h$ on three variables
+with bounded derivatives through order three, and a
+normalized restricted $p$, we claim
+\[
+ \E h(p,A',B')=\E h(p,A',H)+o(1),
+\]
+where $H$ is an independent standard normal.
+Replace only the summands of $B'$ by fresh normals one
+at a time. At block $j$, expand in the last coordinate
+at the sum omitting that block. The quadratic terms
+match exactly because $V_j^2=1$ and the Gaussian has
+variance one. Cubic remainders total $O_h(q^{-1/2})$.
+In the linear term of the original summand, expand
+$\partial_3 h$ to first order in $p-\E_j p$ and
+$U_j/\sqrt q$, where $\E_j$ averages over the block,
+centering the second argument at $A'-U_j/\sqrt q$.
+The constant and first-order terms give zero after
+multiplication by $V_j$, by orthogonality on the five
+bits to every degree-four polynomial. The total cost of
+the remaining terms is at most
+\[
+   C_h q^{-1/2}
+    \sum_{j\ {\rm unhit}}\left(\E(p-\E_j p)^2+1/q\right)
+     =O_h(q^{-1/2})
+\]
+since the sum of block influences is at most four.
+The new normal sum has variance $1-O(J/q)$, proving
+the claim.
+
+\paragraph{Optimal error.}
+Approximate sign disagreement by the smooth test
+$(1-\psi(p)\xi(aA'+bB'))/2$ with both factors valued
+in $[-1,1]$ and equal to sign off small neighborhoods
+of zero. For $p$ take radius $r$ from Lemma~\ref{lem:reg}.
+For the second factor take a fixed radius sufficiently
+small for the limiting normal probability to be at most
+$\zeta$. The approximation costs at most $2\zeta+o(1)$
+on either side of the replacement. On constant leaves
+one may take the first factor identically the predicted
+sign. After replacement even knowing all the remaining
+bits leaves the independent normal $H$ unobserved. Thus
+the best sign prediction is $\sgn A'$ and the limiting
+error is
+\[
+          \Pp\{\sgn G\ne\sgn(aG+bH)\}
+                     =\arccos(a)/\pi
+\]
+by rotation invariance of independent standard normals.
+The estimates are uniform over all good leaves. Discard
+the exceptional leaves, let $\zeta$ tend to zero, and
+transfer to $Y$. The joint central limit theorem gives
+the matching upper bound for the sign of $A$ directly.
+This proves part 1 of Theorem~\ref{th:vote}.

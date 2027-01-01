@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean rules can a wide tanh network learn in its first nonlinear transition?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\diagop}{\operatorname{diag}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\opnorm}[1]{\|#1\|_{\op}}
+\newcommand{\ve}[1]{\left|#1\right|}
+\newcommand{\frnorm}[1]{\|#1\|_{\Fr}}
+\newcommand{\normtwo}[1]{\|#1\|_2}
+\newcommand{\low}[1]{P_{\le #1}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\bg}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\bn}{\mathfrak b}
+\newcommand{\La}{\mathscr{L}}
+\newcommand{\hv}{\widehat}
+\newcommand{\so}{\mathsf S}
+\newcommand{\toh}{\mathsf T}
+\newcommand{\cc}{\mathscr C}
+\newcommand{\ssc}{\lambda}
+\newcommand{\da}{\mathcal D}
+\newcommand{\f}{\mathcal F}
+\newcommand{\p}{\mathcal P}
+\newcommand{\z}{\mathcal Z}
+\newcommand{\N}{\mathcal N}
+\newcommand{\bbeta}{\mathrm b}
+\newcommand{\vt}{\mathcal V}
+\newcommand{\ub}{\mathfrak u}
+\newcommand{\av}{\mathbb A}
+\newcommand{\Dstar}{\mathcal E}
+\title{Which Boolean rules can a wide tanh network learn in its first nonlinear transition?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize vanishing test mean squared error at
+the first nonlinear transition of gradient descent in
+a tanh network with one hidden layer. Inputs are uniform
+bits and the target has vanishing linear Fourier mass.
+At widths slightly above the square of the dimension,
+strong learning at this stage is equivalent to agreement
+with a signed three-bit parity on all but a vanishing
+fraction of inputs. We use Gaussian fan-in initialization,
+squared loss, one common step size and a polynomial sample.
+
+The key step is an approximation theorem.
+On the uniform discrete cube, subtract the best linear
+approximation from one tanh neuron and allow any scalar
+readout. We prove that the only Boolean functions that
+can be approximated in mean square by this construction
+are, up to vanishing error, signed products of three bits.
+The dimension and all parameters may grow arbitrarily.
+The result also holds with an arbitrary linear correction
+if the linear Fourier mass of the target tends to zero.
+
+The main difficulty is a diverging readout. In that case
+the uncorrected neuron becomes nearly linear, but the
+shape of its small residual still matters. We show that
+after normalization the residual is close either to a
+cubic polynomial with coefficients of one sign or, near
+a saturated dictator, to the nonlinear part of a product
+of one-bit functions. Booleanity in either regime forces
+one parity to dominate.
+\end{abstract}
+
+\section{A dimension-independent approximation theorem}
+Let $X=(X_1,\ldots,X_d)$ consist of independent fair
+signs and let $\Pi_1$ denote orthogonal projection in
+population $L^2$ onto their linear span. Write
+$\chi_I(X)=\prod_{i\in I}X_i$. A signed three-bit parity
+is $\epsilon\chi_I$ with $|I|=3$ and $\epsilon=\pm1$.
+We use $\phi(t)=\tanh t$.
+
+\begin{theorem}\label{thm}
+For every sequence of Boolean functions
+$f:\{-1,1\}^d\to\{-1,1\}$ with $d\ge3$, the following
+conditions are equivalent along the sequence:
+\begin{enumerate}
+ \item $\displaystyle\inf_{a\in\R,\,w\in\R^d}
+          \|f-a(I-\Pi_1)\phi(w^\top X)\|_2\to0$.
+ \item $\displaystyle\|\Pi_1 f\|_2\to0$ and
+       $\displaystyle\inf_{a,w,l}
+          \|f-a\phi(w^\top X)+l^\top X\|_2\to0$.
+ \item $\displaystyle\min_{\epsilon=\pm1,\ |I|=3}
+              \|f-\epsilon\chi_I\|_2\to0$.
+\end{enumerate}
+\end{theorem}
+Here the dimension may vary and no boundedness assumption
+is made on the readout $a$, the weights $w$ or the linear
+correction $l$. The theorem is uniform in dimension.
+For example, for each $\epsilon_0>0$ there is
+$\delta_0>0$ such that any Boolean function at distance
+at least $\epsilon_0$ from every signed three-bit parity
+has distance at least $\delta_0$ from the class in part 1.
+This follows by contradiction using sequences.
+
+Consider gradient descent in a wide network. If
+one row specializes while other rows compensate for its
+linear prediction, the resulting predictor can have the
+form in part 1 up to a small error. The theorem limits
+what this mechanism can achieve even if the specialized
+row is chosen optimally. It places no restriction on a
+predictor with several nonlinear rows.
+
+\input{learning}
+Parts 1 and 2 are equivalent by orthogonal projection.
+Part 3 implies part 1 since the corrected neuron on three
+bits with equal nonzero weights is a nonzero multiple of
+their parity. Its coefficient at weight $t>0$ is
+$(\phi(3t)-3\phi(t))/4<0$ by strict concavity. Negate
+or rescale the readout as needed.
+
+Assume part 1 and choose parameters giving vanishing
+error. By sign flips and permutations, take $a>0$ and
+$w_1\ge\cdots\ge w_d\ge0$. Define
+\[
+     g=\phi(w^\top X),\qquad H=(I-\Pi_1)g,\qquad
+     l_i=a\,\E X_i g .
+\]
+Then $l_1\ge\cdots\ge l_d\ge0$ by monotonicity, comparing
+opposite bits for the ordering. We have
+\begin{equation}\label{eq:basic}
+ \|f-aH\|_2=o(1),\qquad a\|H\|_2=1+o(1),\qquad
+              aH=a g-l^\top X .
+\end{equation}
+The right side is odd and orthogonal to every bit.
+There are at least three positive weights eventually,
+since otherwise $H=0$. We prove that every subsequence
+has a further subsequence on which part 3 holds. Pass to
+subsequences throughout, first taking $a$ to a limit in
+$[1,\infty]$. We may pad all vectors by zeros on a common
+infinite sequence of independent fair signs.
+
+\input{bounded}
+\input{small}
+\input{large}
+
+\input{classification}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{scalar} Same authors.
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron
+finish learning parity?}}.
+\bibitem{od} R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

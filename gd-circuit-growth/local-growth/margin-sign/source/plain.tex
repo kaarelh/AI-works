@@ -1,0 +1,212 @@
+\section{Classification with no margin requirement}
+\label{sec:sign}
+
+The same product cost also characterizes ordinary sign
+classification, even when scores can approach zero on
+many inputs. The change is to drop the upper bound on
+the second norm of the deterministic polynomial. No such
+bound is needed in the single-row construction of
+\cite{tensors}.
+
+\begin{theorem}[Sign classification]\label{th:sign}
+Use either readout convention. Then
+\[
+   \inf_{F:\ |b|>0}
+       \Pp_X(\operatorname{sign}F(X)\ne Y)
+                     \xrightarrow{\Pp}0
+\]
+over initialization if and only if there are deterministic
+odd polynomials $H$ of bounded degree with
+\[
+          \Pp_X(YH<1)=o(1),\qquad
+          B_l(\Pi_lH)=o(s\sqrt m\,d^{-l/2})
+                   \quad\text{for each positive odd }l .
+\]
+\end{theorem}
+
+If the zero readout is allowed and assigned a constant
+decision, one may also choose that constant instead of
+a polynomial at any dimension, counting its ordinary error
+there. Indeed one can split the sequence according to which
+of the two options attains a given error tolerance.
+The new criterion allows the typical magnitude of $H$ to
+grow. For example it permits a slowly increasing multiple
+of the normalized sum of the bits to predict majority
+when $s\sqrt{mp/d}\to\infty$.
+
+\begin{proof}
+For sufficiency the construction in \cite[section on
+sufficiency via an average of independent rows]{tensors}
+approximates these $H$ to absolute second-norm error $o(1)$
+in probability. Indeed it depends only on the degree bound
+and the cost budgets. The mixing multiplier there is
+$o(\sqrt m)$, giving vanishing sampling variance regardless
+of the target norm. This implies the sign conclusion.
+
+For necessity normalize $|b|=1$ by positive scaling and
+choose successful scores $F$ on an event of probability
+tending to one. We use restrictions $C$ obtained by fixing
+any bounded number of input signs. Denote the restricted
+second norm by $n_C(F)$. We need the following estimates
+uniformly for any fixed bound on the number of queries,
+on the high probability events of Lemma~\ref{lem:diffuse}:
+\begin{equation}\label{eq:cond}
+ n_C(F)\gtrsim1,\qquad \E_C|F|\gtrsim n_C(F),\qquad
+      \|(YF)_-\|_{2,C}=o(n_C(F)).
+\end{equation}
+Here $r_-=\max(0,-r)$, and the lower bounds can be
+taken independent of the fixed number of queries.
+
+Indeed the estimates in \cite{exact} used at the start of
+Lemma~\ref{lem:diffuse} hold after such restrictions.
+In the Taylor expansion about the unqueried initial
+weights the increment now includes the contribution of the
+fixed bits, bounded by a constant times
+$\delta+(\log d)/\sqrt d$. Use a sufficiently high fixed
+Taylor order for the summed remainder to be $o(1)$.
+In particular, for the joint argument below take
+$\min(\beta,1/2)(u+1)>(M+1)/2$ in choosing the order $u$.
+The same estimates apply to the resulting expansion around
+the unqueried initial weights at this order.
+The order-zero coefficients still give $n_C(F)\gtrsim1$.
+The restricted scores divided by their second norms are
+thus uniformly approximable in second norm to arbitrary
+fixed accuracy by bounded-degree polynomials, by the
+weighted Fourier estimate there. Their squares are
+uniformly integrable since the approximating polynomials
+have bounded fourth moments by hypercontractivity. This
+proves the other two claims by unit second norm and
+vanishing conditional sign error. The latter follows since
+each restriction has probability bounded below.
+For measurability one can choose scores from countable
+dense sets, losing $o(1)$ in sign error. Indeed the
+uniform small-ball estimate of \cite[proof of the noise
+comparison]{exact} applies to normalized readouts, so
+ties have vanishing mass.
+
+\paragraph{Two independent initializations.}
+Fix a small $\epsilon>0$ as in the preceding proof and put
+$D^2=\sum_{|b_i|\le d^{-\epsilon}}b_i^2$.
+We claim that on any subsequence where $D\ge c>0$ has
+probability bounded below among successful draws, conditional
+on this event,
+\begin{equation}\label{eq:diverge}
+               \inf_C n_C(F)\to\infty
+                      \qquad\text{in probability}
+\end{equation}
+for restrictions of any fixed maximum size.
+
+Otherwise with probability bounded below we could find such
+a restriction with $n_C(F)$ bounded above. Draw an independent
+successful network $F'$ and use this same restriction. The
+two scores must have agreeing signs on all but a vanishing
+fraction of its inputs. Use $M+1$ for the width exponent when choosing $t$.
+The joint Gaussian bank satisfies
+the estimates of Lemma~\ref{lem:diffuse} simultaneously
+after all these restrictions with probability tending
+to one. For \eqref{eq:approx}, deleting boundedly many
+coordinates preserves the geometric estimates and the
+sign-polynomial proof allows a polynomial union bound.
+The factor in the coordinate bound can be increased
+from $\log d$ to $(\log d)^2$. Conditioning on events
+of probability bounded below preserves these conclusions.
+
+Choose a sequence of such joint realizations and restrictions
+and apply the proof of Lemma~\ref{lem:diffuse} on the
+remaining bits. Decompose $F=W+V+o_{L^2}(1)$ as there.
+We can also keep $V'=F'/n_C(F')$ in the joint limit.
+In detail, \eqref{eq:high} holds for $V'$ by the Taylor
+argument above with bounded readout length after
+normalization. Replace it by that approximation. All
+contractions of $T_t(W)$ with the fixed levels of $V'$
+are negligible. For partial contractions use the flattening
+bound. Full contractions at levels $q\ge t$ use
+\eqref{eq:approx} and have only off-diagonal terms since
+the two banks are disjoint. The characteristic function
+proof therefore applies to every fixed linear combination
+of $V,V'$ in the second coordinate.
+
+Pass to a weakly convergent subsequence of the triple,
+using bounded second moments. In the limit $W$ is a
+nondegenerate normal independent of $(V,V')$, while $V'$
+is nonzero with positive probability by \eqref{eq:cond}
+and uniform integrability. Thus $(W+V)V'<0$ has positive
+probability. This open event contradicts the vanishing
+probability of a sign disagreement. This proves
+\eqref{eq:diverge}.
+
+\paragraph{Averaging scores and controlling their signs.}
+It suffices to prove the criterion on a further subsequence
+of each subsequence, with a common fixed degree bound.
+Indeed take the infimum of the sum of the error probability
+and the finitely many ratios in the cost conditions at
+that bound. Either $D\to0$ in probability or we may
+pass to a subsequence and condition as in \eqref{eq:diverge}.
+Take expectations over successful draws, with this extra
+conditioning in the second case. Put $\bar F=\E F$.
+For each fixed bound on restriction size, \eqref{eq:cond}
+implies uniformly
+\begin{equation}\label{eq:averaged}
+ n_C(\bar F)\ge \E_C Y\bar F\gtrsim \E n_C(F),\qquad
+             \|(Y\bar F)_-\|_{2,C}=o(\E n_C(F)).
+\end{equation}
+The first inequality uses
+$YF=|F|-2(YF)_-$, and the last uses convexity.
+This controls even restrictions where the typical score
+is small relative to its unconditional norm.
+
+As in the preceding proof we can replace $\bar F$ by
+a deterministic odd polynomial $P$ of fixed bounded degree
+up to $o(1)$ in second norm. If $D\to0$ its level costs
+satisfy the little-$o$ bounds in the theorem. In the
+second case the same argument gives costs
+$O(s\sqrt m\,d^{-l/2})$. To spell out both estimates,
+discard the high levels by the uniform single-row tail
+bound in \cite{tensors} and Cauchy--Schwarz, since
+$|b|=1$. Remove the terms with $|b_i|>d^{-\epsilon}$
+in the averaged score as in the preceding proof.
+For scaled readouts remove also the averaged unshifted
+part on the remaining rows. The total unshifted average
+has second norm $o(1)$ even without $D\to0$. Indeed the
+normalized readout is $\pm a/|a|$. Against every deterministic
+unit test the unshifted score before this sign has second
+moment over unconditioned draws at most $1/d$ by symmetry
+of the readout direction and the Gaussian Poincar\'e bound
+for each centered Lipschitz row pairing. Taking the adaptive
+sign and conditioning therefore still costs only $O(1/\sqrt d)$
+in the pairing of the average. The large unshifted readouts
+are negligible by the same maximum estimate as before.
+Thus all removals cost $o(1)$ in second norm. Against any deterministic unit
+test $A$ on level $l$, Cauchy--Schwarz over rows and
+initialization and the single-row bounds of \cite{tensors}
+then give
+\[
+ |\ip{P}{A}|\lesssim
+    (\E D^2)^{1/2} s\sqrt m\,d^{-l/2}
+                        \|P_A(g)\|_{L^p(g)} .
+\]
+Here $P_A$ is the multilinear extension and $g$ standard
+Gaussian. The conditioning events have probability bounded
+below, and $D\le1$. The dual formula gives the claimed
+costs. Since a bounded restriction multiplies second-norm
+errors by at most a fixed constant, \eqref{eq:averaged}
+continues to hold with $P$ in place of $\bar F$.
+
+Apply the bounded-query small-ball lemma of \cite{exact}
+to the polynomial $P$ alone. For any fixed $\eta>0$,
+outside leaves of total probability at most $\eta$,
+$|P|\ge a_\eta n_C(P)$ with conditional probability at
+least $1-\eta$, where $a_\eta>0$ is fixed. There are no
+zero leaves by \eqref{eq:averaged}. On the indicated
+inputs the probability of a wrong sign is $o(1)$ by
+that same estimate. In the first case all leaf norms
+are bounded below by a positive constant, so multiplying
+$P$ by a sufficiently slowly diverging factor gives
+margin one with probability tending to one while preserving
+little-$o$ costs. In the second case all leaf norms
+diverge by \eqref{eq:diverge} and \eqref{eq:averaged}.
+Thus $\Pp_X(YP<L)\to0$ for every fixed $L$, by taking
+$\eta$ arbitrarily small. Divide $P$ by a sufficiently
+slowly diverging factor to obtain both the margin and
+the little-$o$ costs. This finishes the proof.
+\end{proof}

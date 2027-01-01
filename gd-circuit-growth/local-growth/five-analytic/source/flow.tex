@@ -1,0 +1,140 @@
+\section{Convergence with a moving readout}
+
+We now prove Theorem~\ref{th:scalar}. Fix a sufficiently
+large $h$ as above. Gradient flow is smooth in the original
+coordinates and loss decreases, with
+\[
+              \dot J=-J_a^2-(\delta/5)J_s^2-\delta J_r^2 .
+\]
+In particular the trajectory has finite length on any
+bounded time interval by Cauchy--Schwarz, so exists for all
+positive times. The strict initial improvement over zero
+prediction implies $aT>0$ and forbids $s=0$, since $T$
+vanishes there. Thus $s,a>0$ throughout. By evenness in
+$r$ and uniqueness, $r\ge0$.
+
+\paragraph{Trapping the trajectory.}
+We first check that for small $\delta$ the same rectangle
+as for $E$ contains the actual solution. By the shifted
+tanh lemma of \cite{scalar},
+$Q_r(0,R)>0$, since at $s=0$ the only projection needed
+is onto $G$ and the activation is odd. Choose $s_0>0$
+small enough that $Q_r(s,R)>0$ for $0\le s\le 2s_0$.
+Since $T_r\le0$, the equation
+$\dot r=\delta a(T_r-aQ_r/2)$ points strictly inward
+on that part of the upper boundary.
+
+For $s\ge s_0$ in the rectangle, $Q$ is bounded below
+by a positive constant and $a<2T/Q$ by the strict loss
+bound. Thus $|\dot s|+|\dot r|\le C\delta$ there and
+$|\dot a_*|\le C\delta$ by smoothness. Choose initial
+$s(0)<s_0$. At any first contact with either remaining
+upper face, with $s\ge2s_0$, the time since the last
+passage through $s=s_0$ is at least $c/\delta$.
+The equation $\dot a=-Q(a-a_*)$ then gives
+\[
+              |a-a_*|\le C e^{-c'/\delta}+C\delta
+\]
+at this contact. When $a=a_*$ the two partial derivatives
+of $J$ in $s,r$ equal those of $E/2$, so the face tests
+of Proposition~\ref{prop:strip} are strict and uniform
+on these compact portions. Therefore both upper faces
+remain strictly inward for small enough $\delta$.
+This excludes contact and proves the rectangle bound.
+
+\paragraph{Excluding escape through the origin.}
+A trajectory approaching $(s,r)=(0,0)$ could in principle
+have $a$ tending to infinity. We control it by the ratio
+\[
+              \beta(s)=s T_s(s,0)/T(s,0).
+\]
+For $0<s\le s_1$ with sufficiently small $s_1<s_0$ and
+throughout $0\le r\le R$, we claim
+\begin{equation}\label{eq:ratio}
+       s T_s(s,r)/T(s,r)\ \ge\ \beta(s)\
+                    >\ s Q_s(s,r)/(2Q(s,r)).
+\end{equation}
+The first inequality follows from Lemma~\ref{lem:T}.
+At $r=0$ the second follows from $E_s<0$ for $s<h$.
+To see that it persists, put $w=r^2$. Near $s=w=0$,
+\[
+ \beta(s)=3+O(s^2),\qquad
+ Q(s,r)=\sum_{j=0}^3 C_j s^{6-2j}w^j+O((s^2+w)^4),
+                 \qquad C_j>0 .
+\]
+The cubic term of $H(s,r)$ is $-(I-\Pi)(sS+rG)^3/3$.
+In the product basis of Walsh characters in the signs and
+Hermite polynomials in $G$, its four terms with $j$
+Gaussian factors have total degree three and distinct
+Hermite degrees $j$, and none is zero. This proves the
+expansion of $Q$ and positivity of the constants.
+The leading term of $T(s,0)$ is $20 b_h s^3$.
+All remainders admit the corresponding differentiated
+bounds by smoothness, parity and Taylor expansion under
+the Gaussian integral. In particular the error for $Q$
+and its $s\partial_s$ derivative have $w$ derivative of
+order $O((s^2+w)^3)$, using evenness in $r$.
+Hence
+\[
+   \partial_w(\beta Q-sQ_s/2)
+     =\sum_{j=1}^3 j^2 C_j s^{6-2j}w^{j-1}
+                   +O((s^2+w)^3)>0
+\]
+when $s^2+w$ is small and positive. This extends the
+strict inequality from $r=0$. For $r$ bounded away
+from zero in the rectangle, $Q(0,r)>0$ while $\beta$
+tends to three, finishing the proof of \eqref{eq:ratio}.
+
+Along any portion with $s\le s_1$ the quantity
+\[
+            \int_0^s\frac{5t}{\beta(t)}\,\dd t
+                                     -\frac{\delta a^2}{2}
+\]
+is nondecreasing. Indeed its derivative equals
+\[
+  \delta a\left(\frac{sT_s}{\beta}-T+
+                     a\left(Q-\frac{sQ_s}{2\beta}\right)\right)>0
+\]
+by \eqref{eq:ratio}. At every entry through $s=s_1$,
+$a<2T/Q$ is uniformly bounded. Including the initial
+state if needed, the monotone quantity therefore bounds
+$a$ on all visits to $s\le s_1$ for each fixed $\delta>0$.
+Together with the same direct bound on $s\ge s_1$, this
+proves boundedness for all times. The strict initial gain
+and $2aT\ge\|H_h\|_2^2-2J(0)>0$ now keep $s$ bounded
+away from zero as well.
+
+\paragraph{The limit.}
+On this compact region the gradient is uniformly continuous
+along the path, and its squared norm is integrable, so the
+gradient tends to zero. Every limit point thus has $a=a_*$
+and is critical for $E$. Proposition~\ref{prop:strip} forces
+$s=h,r=0$, giving $a=1$. This proves convergence, taking
+for instance $s_h=s_0/2$. On any compact set of allowed
+initial states and rates, all bounds keeping the trajectory
+in a compact set with $s>0$ are uniform.
+Loss convergence is uniform by continuity at each fixed
+time and monotonicity, using a finite subcover. Since the
+zero of the loss is unique on the resulting compact region
+by the critical point test, parameter convergence is uniform
+as well.
+
+\paragraph{The Hessian.}
+At zero loss the Hessian in the unrestricted parameters
+is the Gram matrix of the projected derivatives.
+The readout and common-weight derivatives are $H_h$ and
+$\partial_s H(h,0)$ up to positive scales. They are linearly
+independent by $\theta_s(h,0)>0$. On zero-sum variations
+of the five weights the Gram matrix acts as a scalar by
+permutation symmetry, with no cross terms to the invariant
+directions. This scalar is strictly positive. For example
+the derivative before projection for weights $1,-1$ on the
+first two coordinates is $(X_1-X_2)\phi'(hS)$. Its linear
+projection is a multiple of $X_1-X_2$ and the derivative is
+not such a multiple, since $|S|$ can be one or three on
+$X_1\ne X_2$. Each additional independent input $Z$, sign
+or Gaussian, contributes the projected derivative
+$Z(\phi'(hS)-\E\phi'(hS))$ up to a scale factor. These are
+mutually orthogonal, orthogonal to the other derivatives
+and of the same strictly positive norm. This proves the
+last assertion of Theorem~\ref{th:scalar}.\hfill$\square$

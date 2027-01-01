@@ -1,0 +1,110 @@
+\section{Diverging readout}\label{sec:divergent}
+
+Write $g=\phi(w^\top X)$ and $H=Pg$. In the rest of
+the proof $a\to\infty$, so by \eqref{eq:nontrivial},
+$\|H\|_2\to0$. We can write
+\begin{equation}\label{eq:high}
+             F=L(X)+aH,\qquad |\,\Pi F\,|_{L^2}\le2
+\end{equation}
+with $L=\Pi F$. We need relative approximations to
+$H$. We give details of the expansions from \cite{rigid}
+to clarify what persists when $L$ need not vanish.
+Order $w_1\ge w_2\ge\cdots$.
+
+\paragraph{Three cubic approximations.}
+In the following cases we have
+$\|H-P_3\|_2=o(\|P_3\|_2)$ for the indicated cubic
+$P_3$. Each has the form of the nonlinear term in
+\eqref{eq:cubic}, so Lemma~\ref{lem:cubic} applies by
+\eqref{eq:high}.
+\begin{enumerate}
+ \item If $|w|\to0$, take $P_3=-2E_3(w,X)$.
+ \item If $w_1$ has a positive finite limit and
+       $|w_{>1}|\to0$, take
+       $P_3=\phi''(w_1)X_1 E_2(w_{>1},X)$.
+ \item If $|w_{>2}|\to0$ and
+       $D_*=(\phi'(w_1+w_2)-\phi'(w_1-w_2))/2$
+       stays bounded away from zero in magnitude, take
+       $P_3=D_* X_1X_2 E_1(w_{>2},X)$.
+\end{enumerate}
+For the first two estimates, the mixed derivative
+in $I$ is
+\[
+  D_I g=\Big(\prod_{i\in I}w_i\Big)
+      \E_V\phi^{(|I|)}
+          \Big(\sum_{i\notin I}w_i X_i+\sum_{i\in I}w_i V_i\Big)
+\]
+for independent uniforms $V_i$ on $[-1,1]$,
+by repeated integration. In case 1 use each triple.
+Since $\phi'''(0)=-2$, the $L^2$ error in the derivative
+is at most $C |w|\prod_{i\in I}w_i$ by bounded fourth
+derivative. In case 2 use pairs outside the first bit
+and oddness of $\phi''$, with error at most
+$C|w_{>1}|\prod_{i\in I}w_i$. The sum of squared
+derivative norms of the error counts each squared
+coefficient of $H-P_3$ at least once, since every
+nonlinear term of an odd function has degree at
+least three. This proves the two relative bounds.
+For case 3 use first-order Taylor expansion in the
+remaining sum. The constant term on two bits is
+linear by oddness, and the first derivative factor
+is constant plus $D_* X_1X_2$. The remainder has
+$L^2$ norm $O(|w_{>2}|^2)$ by the fourth moment
+bound, proving the last claim.
+
+\paragraph{Bounded input norm.}
+If $|w|$ has a finite positive limit, $g$ has norm
+bounded below by the input second and fourth moments.
+The linear approximation $\Pi g$ is bounded up to
+$o(1)$ in probability and so has an $L^2$ limit
+by Lemma~\ref{lem:sum}. Here the existing ordering
+works. The coefficients $\E X_i g$ are nonnegative
+by monotonicity and decrease with $w_i$ in the sense
+that $w_i\ge w_j$ implies $\E X_i g\ge\E X_j g$,
+by comparing the two opposite assignments to these
+bits. The first limiting coefficient is therefore
+positive. Since $\E X_1g\le w_1$, the limit of $w_1$
+is positive after extraction.
+The derivative $D_1 g$ tends in $L^2$ to a constant.
+As in Section~\ref{sec:bounded}, it is a strictly
+decreasing function of the absolute remaining sum
+$|T|=|\sum_{i>1}w_i X_i|$, and replacing $w_1$ by
+its limit costs uniformly $o(1)$. Tightness and
+strict monotonicity imply $|T|$ concentrates on one
+value. Hence by bounded higher moments
+\[
+             4\sum_{1<i<j}w_i^2 w_j^2=\Var(T^2)\to0 .
+\]
+If $|w_{>1}|$ tends to zero use case 2. Otherwise
+take a positive limiting norm. The inequality
+$\sum_{i>1}w_i^4\le w_2^2 |w_{>1}|^2$ gives
+$|w_{>2}|\to0$ with $w_2$ bounded below, allowing
+case 3. A limit of zero for $|w|$ uses case 1.
+
+\paragraph{Unbounded input norm.}
+Let $|w|\to\infty$. Again $g$ has an $L^2$ limit
+$L_0=\sum_i c_i X_i$ with nonincreasing nonnegative
+coefficients, since $\|H\|_2\to0$.
+At least half its mass is on the two endpoints
+$\{-1,1\}$. Indeed any limiting law of
+$w^\top X/|w|$ as in Lemma~\ref{lem:sum} has variance
+one and an atom at zero of size at most $1/2$, by
+conditioning on all but one nonzero summand.
+Thus any fixed neighborhood of the endpoints captures
+asymptotically at least half the mass of $g$.
+
+Almost sure boundedness by one forces $\sum_i c_i\le1$
+by conditioning on the first finitely many bits.
+To reach the endpoints with probability at least
+$1/2$ this must be an equality with at most two
+positive terms, since all active signs must agree
+there. If $c_2>0$, condition on $X_1=1,X_2=-1$.
+The activation tends to $c_1-c_2\in(-1,1)$, so
+$w_1-w_2+\sum_{i>2}w_i X_i$ converges in probability
+to a finite constant. By symmetry of the remaining
+sum, $w_1-w_2$ tends to that constant and the sum
+to zero. Its squared norm tends to zero by the
+fourth moment bound and Paley--Zygmund applied to
+its square. Since $w_1+w_2\to\infty$ this gives
+case 3. The only remaining possibility is
+$g\to X_1$ in $L^2$.

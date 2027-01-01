@@ -1,0 +1,364 @@
+\section{Which Taylor orders suffice?}\label{sec:upper}
+
+For the rest of the paper suppose the vote is fixed independently
+of initialization and its score $Z$ is odd. Write $m=d^{\alpha+o(1)}$
+with $\alpha>0$ fixed. For $u\ge0$ an integer let $\mathcal T_u$
+be the linear span of the initial neuron outputs and the parameter
+derivatives of the network through order $u$. Thus $\mathcal T_0$
+is the frozen feature span. For $u\ge1$ the neuron outputs already
+occur as readout derivatives. Almost surely all initial readouts
+are nonzero, so differentiating in the hidden weights gives precisely
+\[
+ \mathcal T_u=\operatorname{span}\left\{
+     \chi_I(X)\phi^{(r)}(w_i^\top X):
+     0\le r\le u,\ |I|\le r,\ |I|\equiv r\pmod2,\ i\le m
+                                        \right\}.
+\]
+Repeated derivatives insert factors $X_v^2=1$, accounting for
+the parity condition. All these functions are odd, whereas the
+larger comparison class in \eqref{eq:class} allows either parity.
+
+\begin{theorem}[Exact error by Taylor order]\label{th:order}
+Fix $u\ge0$. Suppose $\alpha+u$ is not an odd integer, and
+let $k$ be the smallest positive odd integer above $\alpha+u$.
+With probability tending to one, the best sign error in $\mathcal T_u$
+is
+\[
+          \frac{\arccos\|P_{<k}Z\|_2}{\pi}+o(1).
+\]
+\end{theorem}
+
+\begin{proof}
+The lower bound follows from Theorem~\ref{th:main}, since
+$u<k$, $\alpha<k-u$ and $\mathcal T_u\subseteq\mathcal H_{k,u}$.
+For the upper bound we prove a quantitative approximation estimate
+for any fixed polynomial $D(X)=\sum_{|S|=l}\theta_S\chi_S(X)$
+on a fixed odd level $l$. Put $r=\min(u,l)$, and for each $S$
+choose a partition $S=I_S\sqcup J_S$ with $|I_S|=r$. Set
+$c_l=\E\phi^{(l)}(G)$ for a standard normal $G$. These constants
+are nonzero at every odd $l$. Indeed the Fourier transform
+$\int_{\R}e^{-i\xi x}\phi'(x)\,\dd x$ is positive, since
+$y=e^{2x}$ gives the beta integral
+$2|\Gamma(1+i\xi/2)|^2$. Pairing the derivative of order $l-1$
+with the Gaussian therefore gives strict sign $(-1)^{(l-1)/2}$.
+An unbiased estimator of $D$ in $\mathcal T_u$ is given by
+\[
+ \frac{1}{mc_l}\sum_{i=1}^m\phi^{(r)}(w_i^\top X)
+    \sum_{|S|=l}\theta_S\chi_{I_S}(X)\prod_{v\in J_S}d w_{iv}.
+\]
+This follows by integration by parts in the distinct Gaussian
+coordinates in $J_S$. Before multiplication by the bounded activation
+derivative, the summands of the inner sum are orthogonal in the joint
+law of $X,w_i$, since distinct $S$ give distinct pairs $(I_S,J_S)$.
+Independence of rows therefore bounds the expected squared
+$L^2(X)$ error by $C_l d^{l-r}\|D\|_2^2/m$.
+
+Every odd level $l<k$ has $l-r<\alpha$. Summing over these
+finitely many levels gives a score approaching $P_{<k}Z$ in
+root mean square in probability. On any subsequence where its
+target norm tends to a positive limit, the joint normal limit for
+the two vote components gives the asserted sign error, as a
+vanishing root mean square perturbation changes the sign with
+probability $o(1)$. When the norm tends to zero use the constant
+prediction from the zero score. This proves the theorem.
+\end{proof}
+
+\section{How far must individual neurons move?}\label{sec:radius}
+
+A linear span permits independent coefficients on every derivative
+of every neuron. A single displacement has to use the same direction
+in all orders for each neuron. We now give an exact error formula
+both for such displacements and for the actual nonlinear network.
+
+Assume the number of blocks is $d^{o(1)}$, as for the votes in
+the learning examples. Fix $\beta>0$ and an order
+$u\in\{1,2,\ldots\}\cup\{\infty\}$. For finite $u$ write
+\[
+ B_u(z,v)=\sum_{r=0}^u\frac{v^r}{r!}\phi^{(r)}(z),
+ \qquad B_\infty(z,v)=\phi(z+v).
+\]
+Here $B_\infty$ denotes direct evaluation. Consider all scores
+\begin{equation}\label{eq:radius}
+       \sum_{i=1}^m b_i B_u(w_i^\top X,h_i^\top X),
+          \qquad \max_i |h_i|\le d^{-\beta}.
+\end{equation}
+We compare fixed readouts $b_i=a_i\sim N(0,1/m)$, independently
+initialized and independent of the $w_i$, with free readouts
+$b_i\in\R$. In both cases the $h_i$ can depend on the initial
+parameters and the entire target. The radius controls Euclidean
+movement of each hidden row. The total movement of the weight
+matrix can be much larger.
+
+For each positive odd $l$ define
+\begin{equation}\label{eq:margin}
+    e_l=\alpha-l+\max_{r_0\le r\le\min(u,l)} (1-2\beta)r,
+ \quad r_0=
+ \begin{cases}1&\text{fixed readouts},\\
+               0&\text{free readouts}.
+ \end{cases}
+\end{equation}
+The exponents decrease strictly. For a true network and
+$0<\beta\le1/2$, $e_l=\alpha-2\beta l$ in either case.
+For $\beta>1/2$ the exponents are $\alpha+1-2\beta-l$
+and $\alpha-l$, respectively.
+
+\begin{theorem}[Error in a neighborhood of initialization]\label{th:radius}
+Suppose no $e_l$ is zero. Let $k$ be the first positive odd level
+with $e_k<0$. With probability tending to one the least sign
+error over \eqref{eq:radius} is
+\[
+               \frac{\arccos\|P_{<k}Z\|_2}{\pi}+o(1).
+\]
+\end{theorem}
+
+For instance, take \eqref{eq:clean} and $\alpha=2+\delta$,
+$0<\delta\le 1/100$. Even the full second derivative span
+has limiting error $\arccos(289\sqrt{10}/\sqrt{1117171})/\pi$.
+A single displacement with fixed readouts achieves vanishing
+sign error simultaneously for the cubic Taylor polynomial and
+the true network for any $0<\beta<\delta/6$. For the true network
+alone, the threshold in $\beta$ for vanishing error, away from
+equality, is $(2+\delta)/10$, even with free readouts. These are
+existence statements about weights. They impose no claim that
+gradient descent follows those displacements.
+
+\subsection{The lower bound}
+
+For free readouts normalize $\sum b_i^2=1$ by positive scaling,
+handling the zero predictor separately. For fixed readouts
+$\sum b_i^2=1+o(1)$ with high probability. For $u=\infty$ choose
+a fixed $R$ so large that $\beta(R+1)>\alpha/2$ and replace
+$B_\infty$ by $B_R$. The error in $L^2(X)$ is uniformly
+$O_R(\sqrt m\,d^{-\beta(R+1)})=o(1)$ by bounded derivatives,
+the fixed-moment bounds for a linear form in independent signs,
+and Cauchy--Schwarz. For finite $u$ put $R=u$. Call the resulting
+score $F$.
+
+Lemma~\ref{lem:norm} and Lemma~\ref{lem:tree} apply with this
+fixed order $R$, regardless of its relation to $k$. On every
+restriction of bounded size the coefficient multiplying the
+undifferentiated activation remains $b_i$. Indeed the restriction
+only shifts the preactivation and adds a constant to $h_i^\top X$.
+Thus the conditional second norm of $F$ is bounded below by a
+positive constant. On good leaves the small-ball bound for $F$
+then permits the preceding $o(1)$ truncation error in sign. Indeed, for any fixed tree tolerance the probability of an additional
+disagreement is at most twice the tolerance plus $o(1)$, by
+Markov's inequality and the exceptional leaf bound.
+
+We verify the hypothesis of Proposition~\ref{prop:transfer}
+for $F$. For any block and subset $S$ of its bits of size
+$l\ge k$ with nonzero coefficient in the high part, $l$ is odd.
+Write $\E_S$ for averaging over $S$ alone. We bound
+$\|\E_S\chi_S F\|_2$ by an inverse power of $d$. These bounds
+also apply after fixing at most $J$ bits outside the block,
+losing at most $2^{J/2}$ by conditioning. Further averaging over
+the rest of the block costs nothing. Since there are only
+$d^{o(1)}$ terms and all block sizes are bounded, this suffices
+even by the triangle inequality.
+
+With high probability $\max_{i,v}|w_{iv}|\le d^{-1/2+o(1)}$.
+In a term of order $r$ of one row, the polynomial $(h_i^\top X)^r$
+has degree at most $r$ and second norm at most $C_r d^{-\beta r}$.
+Expand it in characters on $S$, keeping coefficients on the
+other bits. Each coefficient has at most that second norm.
+The complementary character of the activation derivative on
+$S$ involves at least $(l-r)_+$ coordinates. Central differences
+and bounded derivatives bound its absolute coefficient uniformly
+by $d^{-(l-r)_+/2+o(1)}$. Summing rows, the contribution is at most
+\[
+           d^{\alpha/2-\beta r-(l-r)_+/2+o(1)}
+                       \le d^{e_l/2+o(1)}
+                       \qquad (r\ge r_0).
+\]
+Here any $r>l$ costs more than $r=l$.
+For fixed readouts the remaining order zero is the initial network
+$F_0$. Independence and centering of the readouts give
+\[
+  \E_{a,w}\|\E_S\chi_S F_0\|_2^2\le C_l d^{-l}
+\]
+by the same central difference bound with the product of $|w_{iv}|$
+on $S$ before taking expectation. Markov's inequality and a union
+bound over $d^{o(1)}$ sets finish this case. Dividing by the leaf
+norm preserves all the estimates. Proposition~\ref{prop:transfer}
+now gives the lower bound, with the tree tolerance sent to zero.
+
+\subsection{A single displacement attaining the bound}
+
+If the maximum in \eqref{eq:margin} is attained at zero, the
+readouts are free and the frozen feature construction already
+suffices. Otherwise choose for each $l<k$ odd a maximizing
+$s=s(l)\ge1$. We construct the displacement with fixed readouts.
+Write $P_{<k}Z=\sum_S\theta_S\chi_S$ over its nonzero coefficients,
+of which there are at most $d^{o(1)}$. First describe a row
+assigned to one $S$, $l=|S|$. Split $S=I\sqcup J$ with $|I|=s$.
+Put $\rho_s=d^{-\beta}/\sqrt{s}$ and
+$\tau_S=\sgn(\theta_S c_l)$. Take $h_i$ supported on $I$ with
+entries $\rho_s\epsilon_v$, where the signs are uniform subject to
+\[
+             \prod_{v\in I}\epsilon_v
+                =\tau_S\sgn(a_i)\prod_{v\in J}\sgn(w_{iv}).
+\]
+The choice is made before seeing the test input $X$.
+
+Set $b_* = \sqrt{2/\pi}$. The mean row output, averaging the
+initialization and the signs, is
+\begin{equation}\label{eq:row}
+ \frac{\tau_S\chi_S(X)}{\sqrt m}\,
+        b_*^{l-s+1}\rho_s^s d^{-(l-s)/2}
+                      (c_l+o(1)).
+\end{equation}
+To check this, first average over the readout and the signs.
+The expectation weighted by $a_i$ becomes $\tau_S b_*/\sqrt m$
+times the expectation for unrestricted independent signs weighted
+by $\prod_{I}\epsilon_v\prod_J\sgn(w_{iv})$. Absorb $X_v$ into the
+signs and Gaussian coordinates to extract $\chi_S(X)$ exactly.
+Condition on the magnitudes of the $w_{iv}$ in $J$ and average
+their signs too. The result is the mixed central difference
+of $B_u(z,v)$ with steps $|w_{iv}|$ in $z$ for $v\in J$ and
+$\rho_s$ in the second argument for the $s$ signs. Its value is
+the product of these steps times the average mixed derivative
+$\partial_z^{l-s}\partial_v^s B_u$ at independent uniform shifts
+in the corresponding intervals. The base first argument is a
+normal of variance $1-|J|/d$ and the second is zero.
+At zero second argument the mixed derivative is $\phi^{(l)}$,
+also for finite $u$ since $u\ge s$. Bounded derivatives on the
+relevant strip and Gaussian moments yield \eqref{eq:row}, since
+$\E|w_{iv}|=b_*/\sqrt d$. In particular the same leading
+coefficient holds for every Taylor order at least $s$ and for
+direct evaluation.
+
+Let $L_l=b_*^{l-s+1}\rho_s^s d^{-(l-s)/2}|c_l|$. Assign each
+row independently to $S$ with probability
+$|\theta_S|/(L_l D)$, where $D=\sum_S |\theta_S|/L_{|S|}$.
+All $\sqrt m L_l=d^{e_l/2+o(1)}$ grow by a positive power.
+Consequently $D/\sqrt m=o(1)$. After scaling the output by
+$D/\sqrt m$, its mean differs from $P_{<k}Z$ by $o(1)$ in
+second norm, by orthogonality in \eqref{eq:row}. Before scaling,
+the total integrated variance is bounded, since rows are independent
+and each row has expected squared output $O(1/m)$.
+Thus with high probability a choice of displacements gives
+vanishing second-norm error after positive scaling. This holds
+simultaneously for the true network and any fixed finite list
+of orders at least $\max_l s(l)$, using the same random choices.
+
+The sign conclusion follows as in Theorem~\ref{th:order} along
+subsequences with a positive limiting low-part norm. If that norm
+tends to zero, the lower bound is $1/2-o(1)$ and the initial
+network has expected sign error $1/2$ by symmetry and continuity
+of the readouts. Thus the best error tends to $1/2$ in probability
+also in this case. This proves Theorem~\ref{th:radius}.
+
+\begin{corollary}[Parity near initialization]\label{cor:radius-parity}
+Against any parity of growing support, every true network with
+$\max_i|h_i|\le d^{-\beta}$ for any fixed $\beta>0$ has sign
+error $1/2+o(1)$ with high probability, even with arbitrary
+readouts and polynomial width.
+\end{corollary}
+\begin{proof}
+Normalize the readouts as above, allowing the constant prediction
+separately. The uniform finite Taylor reduction and good-leaf
+small-ball argument in the proof of Theorem~\ref{th:radius}
+apply independently of the target. The reduced score belongs
+to $\mathcal H_{1,R}$, so Theorem~\ref{th:parity} applies.
+\end{proof}
+
+\section{Squared loss and the Fourier cutoff}\label{sec:mse}
+
+The same exponents give an exact approximation result for squared
+loss. This statement concerns population risk. It allows one
+overall rescaling when the readouts are fixed. Put
+$P_{\mathrm{odd},<k}=\sum_{l<k,\ l\ \mathrm{odd}}P_l$.
+
+\begin{theorem}[Optimal squared error]\label{th:mse}
+Let $Y$ be any deterministic real target of second norm at most
+one. Use either the linear space $\mathcal T_u$ or the class
+\eqref{eq:radius} closed under scalar multiplication. Take the
+corresponding $k$ and noncritical exponents from
+Theorem~\ref{th:order} or Theorem~\ref{th:radius}.
+With high probability the infimal squared error is at least
+\begin{equation}\label{eq:mse}
+       \|Y\|_2^2-\|P_{\mathrm{odd},<k}Y\|_2^2-o(1).
+\end{equation}
+For $\mathcal T_u$ this is always sharp up to $o(1)$.
+For \eqref{eq:radius} it is sharp up to $o(1)$ whenever
+$Y$ is within $o(1)$ in second norm of a function of
+$d^{o(1)}$ bits.
+\end{theorem}
+
+\begin{proof}
+For both upper bounds simply use $P_{\mathrm{odd},<k}Y$ in
+place of the low part of the vote. The approximation estimate
+in Theorem~\ref{th:order} needs no sparsity. In the displacement
+construction in Theorem~\ref{th:radius}, first approximate the
+target by the given function of $d^{o(1)}$ bits. Its low part
+has only $d^{o(1)}$ terms, which is all that was needed.
+Use zero output if the projection vanishes.
+
+For the lower bound take a unit-norm score. The high-level
+tail beyond $d/2$ has norm $o(1)$ by \eqref{eq:energy}. In
+the true network case this uses the uniform Taylor approximation
+from Theorem~\ref{th:radius}. Before final normalization
+the truncated score has second norm bounded below, hence
+the normalized scores also differ by $o(1)$ in second norm.
+Put $y=\sum_{k\le l\le d/2}P_lY$.
+
+For any random subspace of dimension at most $b$ whose law
+is invariant under permutations and flips of the input bits,
+its orthogonal projector $\Pi$ satisfies
+\[
+                \E\|\Pi y\|_2^2\le \min\{1,b/\tbinom{d}{k}\}.
+\]
+Indeed $\E\Pi$ is diagonal in characters by flip invariance,
+constant within each level by permutation invariance, and has
+trace at most $b$. For $\mathcal T_u$ take $b=C_u m d^u$,
+which gives $o(1)$.
+
+For the displacement class, use the normalized truncated score
+as above, or the normalized finite Taylor score. For a single
+row and order $r$ project onto the span of
+$\chi_I\phi^{(r)}(w_i^\top X)$ for $|I|\le r$, of dimension
+$O_r(d^r)$. Write $\Pi_{ir}$ for its projector. The term of
+order $r$ has inner product with $y$ at most
+\[
+         C_r d^{-\beta r}
+                 \left(\sum_i\|\Pi_{ir} y\|_2^2\right)^{1/2}
+\]
+in absolute value, by the second moment bound for powers of
+$h_i^\top X$, bounded activation derivatives and
+Cauchy--Schwarz in the readouts. This bound holds uniformly
+over the displacements and, for free readouts, their direction.
+For $r\ge r_0$ its expected square is
+$O_r(m d^{-2\beta r}\min\{1,d^{r-k}\})=o(1)$ by
+\eqref{eq:margin}. For the fixed readouts at order zero,
+before normalization, centering and independence give
+$\E\ip{F_0}{y}^2=O(d^{-k})$ by the same single-row estimate.
+Normalization costs at most a fixed factor on the high
+probability event used earlier. Thus the maximum absolute
+correlation of a unit score with $y$ tends to zero in
+probability. All scores are odd, so their maximum absolute
+correlation with $Y$ is at most
+$\|P_{\mathrm{odd},<k}Y\|_2+o(1)$. Optimizing the scale
+gives \eqref{eq:mse}.
+\end{proof}
+
+\paragraph{An explicit curve for the votes.}
+For the sign labels of the odd votes above and each fixed $l$,
+\[
+     \|P_lY\|_2^2=[z^l]\frac2\pi
+       \arcsin\left(\sum_{j\ge1}\|P_j Z\|_2^2 z^j\right)+o(1).
+\]
+To see this, take a pair of sign inputs with independent
+coordinate pairs of correlation $z\in(0,1)$. The correlation
+of the two scores is the polynomial inside the arcsine.
+Pass to a subsequence on which all its coefficients converge.
+The joint central limit theorem gives a bivariate normal limit,
+so the product expectation of the sign labels tends to $2/\pi$
+times the arcsine of the limiting correlation. On the other hand
+that expectation is $\sum_l \|P_lY\|_2^2 z^l$ by character
+orthogonality. Take a further subsequence along which all
+these coefficients converge. Their total mass is one, so the
+limits give the same power series on $(0,1)$, proving the
+coefficient identity by uniqueness. For \eqref{eq:clean}
+with $d^{o(1)}$ blocks and cutoff $k=7$ or $9$, only the
+linear term of the arcsine contributes below $k$, and the
+optimal squared error is $1-2/\pi+o(1)$.

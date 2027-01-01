@@ -1,0 +1,378 @@
+\section{Transfer to gradient descent}\label{sec:transfer}
+
+We use the empirical comparison, joint transition equations
+and discovery argument of \cite{clean}. We spell out which
+estimates are needed and verify the changes due to overlap.
+In particular the comparison of a growing row with one
+Gaussian nuisance input still holds, even though there are
+now full-strength shared bits. The nuisance input represents
+all coordinates \emph{outside} $I$, so the shared bits are
+part of the angular dynamics.
+
+\subsection{The empirical comparison}
+
+Call the already chosen neurons old, the neuron currently
+growing fresh, and all other neurons the bulk. These are
+designations in the proof alone. Let $b=d^{3/2}$. With
+the old list in physical units denote its output by
+$\Psi(\Omega)$ and its fitted population value in
+parameters by $\Omega_0$, obtained from $\omega^\act$
+by multiplying the normalized readouts by $\gamma$.
+For $Y_0=Y-\Psi(\Omega_0)$, the odd part of $P Y_0$
+is $\gamma r_\act$.
+
+We recall the form of the estimates from \cite[Sections on
+empirical quantities and joint transition equations]{clean}.
+They compare the bulk input list scaled by $\sqrt d$
+to a reduced path that moves these inputs with all
+remaining variables at a local empirical fit, excluding
+the fresh row if one is growing. At the current bulk
+inputs let $U$ denote the fitted bulk readouts times $b$
+and $V$ the fitted old displacement from $\Omega_0$
+times $b$. Use
+\[
+      E_b=b a_{\rm bulk}-U,\qquad E_o=b(\Omega-\Omega_0)-V .
+\]
+Also write $Q_0$ for the discrepancy from the fit in
+the low variable of \cite{clean}, namely the empirical
+linear regression coefficient of the prediction residual
+times the input sample covariance and $b B$, where
+$B^2=m\E_{w^0}(\E_X X_1\phi((w^0)^\top X))^2\asymp m/d$.
+For the actual prediction this includes the fresh row.
+
+With high probability the resulting comparison has
+the following bounds. A fixed inverse power of $d$
+can decrease in exponent in these displays.
+\begin{enumerate}
+\item On the schedules of Lemma~\ref{lem:order} using
+integer physical switch times, the reduced path from
+initialization is within inverse powers row by row
+of \eqref{eq:ref}. Its fit satisfies
+\[
+   |U|\pl \sqrt m,\qquad |V|\le d^{0.54},\qquad
+        \max_i |U_i-c_3 S(z_i)/\sigma^2|\le d^{-c}
+\]
+for current scaled inputs $z_i$. These estimates extend
+to a sufficiently small inverse-power Frobenius
+neighborhood. Additional omissions of $O(q)$ rows
+are allowed. Omitting one more row costs at most
+$d^{-0.46}$ on the retained reduced list and its fit.
+\item After $C\log d$ initial physical time and outside
+the discovery and restart intervals below, the actual bulk
+is within inverse powers in Frobenius norm of its reduced
+path and $E_b,E_o,Q_0$ are inverse polynomial. After
+a switch these bounds are restarted by allowing initial
+errors
+\begin{equation}\label{eq:restart}
+   |E_b|+|Q_0|\le d^{1.08},\qquad
+               |E_b|_\infty+|E_o|\le d^{0.71}
+\end{equation}
+at the switch and relaxing for $Cq\log d$ physical time.
+\item Separate a fresh row on its reference arrival at
+$K$, when all the fast errors have inverse-power size.
+Put $x=|(w_*)_I|$, $y=\sqrt d\,x$ for that row,
+$J_*=y^3$ until $x$ reaches a small fixed positive
+radius, then $J_*=b$. Through that episode the inverse-power
+distance of the bulk to the reduced list persists, with
+\[
+   |E_b|+|Q_0|\pl d^{-c}+J_* d^{-0.44},\qquad
+       |E_b|_\infty\pl d^{-c}+J_* d^{-0.84}.
+\]
+Here one assumes temporarily the following bounds.
+In the first portion $\dif y/\dif\tau\asymp y^5/q$
+and $|w_*-w_*^0|\lesssim x$. The next portion takes
+$O(q\log d)$ physical time. The old translated
+parameters $\bar\Omega=\Omega-V/b$ and the fresh
+parameters are bounded per row and have total Euclidean
+input distance at most $d^{-0.44}$ from the subspace
+spanned by $I$ and the initial fresh row, denoted
+by $\mathcal S$. Also, with a dot for physical time,
+\[
+   |E_o|+|\dot E_o|+b(|a_*|+|\dot a_*|)\pl J_*+d^{-c},
+                   \qquad |\dot w_*|\pl1 .
+\]
+\end{enumerate}
+
+We check the hypotheses of the cited arguments.
+The empirical estimates use only independent fan-in
+Gaussians, uniform signs, and bounded or logarithmically
+bounded labels, here $|Y_0|\le C\sqrt q$ for each
+of at most $2^q$ fitted sets. Their cubic is
+$\gamma Q_\act$, with bounded coefficient norm.
+The sets of relevant bits have size $O(q)$, and
+the stationary points are supported on those bits.
+The initial projections and the projected first
+variation at the joint fit are as required by
+Lemma~\ref{lem:fit} and the definition of $Y_0$.
+The population Hessian in physical coordinates is
+between $c/q$ and $C$ since the loss equals
+$\gamma^2 L_\act$ up to a constant after fitting
+the linear term. This bounds the full Hessian, as
+needed in the fit inverse and the old error damping.
+The sample test on that Hessian, with error
+$\pl\sqrt{d/n}$, uses bounded-parameter nets and
+the centered label, without any disjointness
+hypothesis. The high bulk frame against a projected
+neuron and its first two derivatives on the indicated
+tube costs $\pl d^{-0.44}$, exactly as in \cite{clean}.
+Its proof uses only the dimension of $\mathcal S$,
+conditional independence at initialization, the high
+derivative stack and uniform sixth input moments.
+
+The reduced-path and trajectory arguments there use
+the typical-row displacement, $\ell$ and derivative
+bounds from \eqref{eq:ref}, and the fourth power integral
+of Lemma~\ref{lem:order}. Thus the same bounds on
+fit and velocity differentials, $Cq^4 h_0^2$ and
+$Cq^8 h_0^4$ respectively, apply. The logarithm of
+the number of integer schedules and omission lists is
+$O(q N)$, so the same simultaneous probability estimates
+apply before selecting any schedule. The high and low
+velocity bounds, moving old correction $V$ and omission
+proof therefore give items 1--3 just as there. In
+particular the loss in propagating small entering
+errors across one step of this induction is at most
+$\exp(Cq^{12}\log N)$, with the same fixed inverse-power
+additive errors. None of these estimates uses the design
+of the vote beyond the checks just given.
+
+\subsection{The growth of a new neuron}
+
+Let $\omega$ be the normalized coordinates of $\bar\Omega$
+and $(A_*,w_*)=(a_*/\gamma,w_*)$ those of the fresh
+neuron. In $\xi=\gamma^2 t$ time, writing primes for
+this derivative, the joint equations of \cite{clean}
+take the form
+\begin{align*}
+ \mathcal J&=\tfrac12\|p-F_\act(\omega)-A_*\Phi(w_*)\|_2^2,\\
+ A_i'&=\gamma^{-2}(-\partial_{A_i}\mathcal J+e_{A_i}),
+        \qquad w_i'=-\nabla_{w_i}\mathcal J+e_{w_i}.
+\end{align*}
+For the small-radius portion the errors are bounded by
+\begin{align*}
+ |e_{A_*}|&\lesssim x^3(d^{-0.46}+N^3/y),\\
+ |e_{w_*}|&\lesssim x^5(d^{-0.46}+d^{-c}/y+N^3/y^2),\\
+ |e_{\rm old}|&\lesssim d^{-c}/b+d^{-0.80}x^3 .
+\end{align*}
+At the subsequent bounded scale they are $O(d^{-0.80})$.
+The cited proof uses item 3, $|a_*|\lesssim\gamma x^3$
+during growth as an additional provisional bound, and
+the same empirical and omitted-row tests as above.
+In the old equations the translation subtracts the
+empirical fit equations before taking the population
+comparison. This is why the old error is small also at
+$x\asymp K/\sqrt d$, where an uncorrected error
+of size $\sqrt{d/n}$ could dominate.
+
+Orient the fresh neuron so that $w_*=(x\theta,v_*)$
+on $I,I^c$ with $\theta=e_j+O(q^{-1})+o(1)$ at
+arrival. Here $x=(K+O(d^{-c}))/\sqrt d$, and
+\[
+ A_*=\beta x^3,\qquad \beta=c_3\lambda/\sigma^2+o(1).
+\]
+These follow from the reference direction, the fitted
+readout formula and \eqref{eq:peak}. The off-$I$ input
+has changed by at most $d^{-c}/\sqrt d$ in norm and
+starts with norm $1+o(1)$ and coordinate maximum
+at most $N/\sqrt d$, simultaneously for all possible
+rows. The translated old list starts within $d^{-c}/b$
+of $\omega^\act$ in normalized units, by absorbing
+the normalization into the inverse power.
+
+We explain the changes to the discovery proof of
+\cite{clean}. The Hessian and third derivative bounds
+on the old list, also with one fresh bounded neuron
+in the tests, hold by Lemmas~\ref{lem:tests}
+and~\ref{lem:fit}. In particular the old Hessian
+remains positive for small $x$ and bounded $\beta$.
+At its stationary point the transverse forcing satisfies
+\begin{equation}\label{eq:forcing}
+     |DF_\act(\omega^\act)^*\Phi(w_*)|
+                  \lesssim x^2(|\theta-e_j|+q^{-1/2}).
+\end{equation}
+Indeed each pairing and its first $x$ derivative
+vanish at zero for any old list supported in $I$.
+An internal derivative there is projected off the
+linear modes, and an external derivative is a fresh
+sign times a centered even multiplier on $I$.
+At the template and $\theta=e_j$ the pairing is
+zero at every radius, since each projected old
+derivative needs two of its own bits and at most
+one occurs in $I_j$. This replaces disjointness in
+the cited proof. Take the second-order integral
+remainder in $x$, using Lipschitz bounds in angle
+and in the old list and the $O(q^{-1/2})$ total
+template error.
+
+For the fresh tests consider
+\[
+  S_x=x^{-3}\ip{r_\act}{\Phi(w_*)},\qquad
+                      D_x=\|\Phi(w_*)\|_2^2 .
+\]
+The numerator in $S_x$ vanishes through second order
+at $x=0$, by linear projection, oddness and support
+on $I$. Its Taylor remainder gives
+\[
+ S_x=-\E[\phi'''(v_*^\top X_{I^c})]Q_\act(\theta)+O(x)
+\]
+with uniform derivative bounds of every fixed order
+in $\theta,v_*$ by Lemma~\ref{lem:tests} and
+\eqref{eq:del}. Write $e$ for the unit direction of
+the initial off-$I$ weights of this neuron. At
+$\theta=e_j$, $v_*=\rho e$ with bounded $\rho$,
+the required value and first derivative tests agree
+up to $o(1)$ with the one-rule tests using target
+$G_j$ and a single Gaussian nuisance input of weight
+$\rho$. For the old list first pass to templates,
+at cost $O(q^{-1/2})$ by the Taylor cancellation
+and \eqref{eq:del}. The remaining template gates
+other than $j$ give zero here even on a single
+derivative test, since their triples and quintics
+need at least two bits outside $I_j$. For $R$, on
+$I_j$ itself all coefficients are $O(q^{-1})$.
+In the external angular tests on $I\setminus I_j$
+we need the mean of $R X_l$ conditional on block $j$.
+Its coefficients are on degrees two and four and have
+size $O(q^{-1})$ on boundedly many nearby $l$, and
+$O(q^{-2})$ on distant $l$ by \eqref{eq:mom}.
+Pairing with the derivative of the activation costs
+these bounds times $O(x^2)$ by Taylor expansion.
+Thus the external vector error still tends to zero
+after division by $x^2$ for the physical input test.
+Replacing $e^\top X_{I^c}$ by a standard Gaussian
+costs $O(d^{-0.48})$ in the tests and their derivatives
+on $\mathcal S$, as in \cite{clean}. A derivative
+perpendicular to this span at a point of the span
+has the same small bound in these tests. Indeed
+the sign replacement costs a fixed power of $q$ times
+$|e|_\infty$, also after differentiating in one
+off-span direction by a central difference. These
+arguments apply as well to joint projected derivatives
+and the Taylor remainders defining $S_x$.
+
+These checks give the small-growth comparison of
+\cite[Section on the new joint fit]{clean}, with
+$q^{-1}$ in its old forcing estimate replaced by
+$q^{-1/2}$. To specify the use of that change, put
+$H_\theta=\sup|\theta-e_j|$ up to the current radius.
+The distance from the translated old list to its
+stationary point is bounded by
+\[
+ C\big(x^5(H_\theta+q^{-1/2})
+                    +d^{-0.80}x^3+d^{-c}/b\big)
+\]
+by \eqref{eq:forcing} and damping with positive old
+Hessian. The estimate is uniform in $\gamma$:
+for a forced equation $\operatorname{diag}(\gamma^2 I,I)u'=-Hu+f$
+with $cI\le H\le CI$, quadratic energy in this
+metric first bounds the weight part and the damped
+readout equation then bounds the readout part by
+the same constant times the initial norm plus
+$\sup|f|$. The distance bound enters the fresh
+comparison divided by $x^3$ in amplitude and by $x^2$
+in direction. Its extra $q^{-1/2}$ contribution
+remains $o(1)$ in both.
+
+In more detail, compare in the clock $\log x$ to
+the Gaussian trajectory initialized on $e_j$ with
+noise coefficient one and $\beta=c_3\lambda/\sigma^2$.
+The leading angular field is
+$\nabla_{\rm sph}\log Q_\act/3$, uniformly contracting
+near $e_j$ by Lemma~\ref{lem:peak}. The dependence
+on $\beta,v_*$ costs $O(x)$ in this field, since the
+leading scalar factor in $S_x$ cancels upon using
+$\log x$. As in the cited proof, for discrepancies
+$D_1,D_2,D_3$ in angular chart, $\beta$ and nuisance
+vector respectively, the upper derivatives in this
+clock satisfy
+\begin{align*}
+ \dot D_1&\le-c D_1+Cx(D_2+D_3)+Cx^3H_\theta+o(1),\\
+ \dot D_2&\le\gamma^{-2}x^{-4}
+         (-c D_2+C(D_1+D_3+x^2H_\theta)+o(1)),\\
+ \dot D_3&\le Cx^2(D_1+D_2+D_3+x^2H_\theta)+x\,o(1).
+\end{align*}
+The amplitude damping comes from the positive
+projected variance $D_x$ and the positive radial
+factor $x'/(\beta x^5)$ near $3c_3\lambda$.
+Integrating the second inequality with damping and
+absorbing on a sufficiently small fixed radius gives
+uniform $o(1)$ differences since $H_\theta\lesssim
+\sup D_1$ and $\int x\,\dif\log x$ is small.
+The perpendicular bounds of the same proof are
+unchanged: the fresh weight distance to $\mathcal S$
+is $O(N^3/\sqrt d+x d^{-0.46})$ and the old distance
+is at most a constant times $x^3$ times its running
+supremum plus $O(x^3d^{-0.48}+d^{-c}/b)$.
+They use the perpendicular derivative estimates, old
+Hessian positivity and the preceding old distance
+bound. This closes the speed and tube stops since
+$x'\asymp x^5$ in $\xi$ time, hence
+$\dif y/\dif\tau\asymp y^5/q$.
+
+At the fixed radius the one-neuron result of \cite{five}
+and its uniform time argument in \cite{many,clean}
+give entrance into any prescribed small ball around
+the exact one-neuron fit in bounded additional
+$\xi$ time. The macroscopic comparison in \cite{clean}
+still applies. Along the comparison path the old
+gradient arising from the fresh neuron is $o(1)$
+by \eqref{eq:forcing} and the fresh tests above
+agree to $o(1)$. The joint projected readout Gram
+remains positive by the same two-bit orthogonality
+at templates and the variance bound of the one-neuron
+argument. Therefore readout damping and Gronwall
+give $o(1)$ error on this bounded interval, uniformly
+in $\gamma$. By \eqref{eq:del} the enlarged list now
+lies in the strong convexity ball about its new
+stationary point. Damping with the late gradient error
+$O(d^{-0.80})$ brings its distance below $d^{-0.795}$
+in $C\log d$ additional $\xi$ time. The off-span
+bound persists by the perpendicular derivative estimates
+and then strong convexity. The distance and gradient
+bounds also imply the provisional velocity bounds of
+item 3, since the normalized velocities cost only
+$O(\gamma^{-2})$ at fixed scale and
+$O(\gamma^{-2}(x^3+d^{-c}/b))$ during small growth.
+
+\subsection{Completing the induction}
+
+The total time for growth and joint adjustment is
+$O(N^2 K^{-4}+q N/T)=o(N^{-5/2})$ in $v$.
+Round up to an integer physical time, then switch to
+the new stationary point in the analysis. This is
+within the allowed tolerance by Lemma~\ref{lem:order}.
+The old and fresh parameters together are within
+$O(d^{-0.795})$ of the new optimum in physical units,
+since $|V|/b\le d^{-0.96}$. Multiplication by $b$
+costs $O(d^{0.705})$ in the resulting error.
+The actual low variable is continuous and both fits
+are bounded in norm by $\pl\sqrt m$ for the low
+variable and the bulk readouts, with readouts
+individually bounded by logarithmic powers.
+Together with item 3 these give \eqref{eq:restart}.
+The next relaxation thus finishes before any further
+crossing. Over $q$ restarts the total propagation factor
+is $\exp(O(q^{13}\log N))=d^{o(1)}$. The induction
+and the bounds on each discovery follow. The envelope
+and the same bulk comparison after the last switch
+hold through $v_+$.
+
+Outside the discovery and restart intervals after
+the initial transient the prediction is
+$\Pi Y+\gamma F_\act(\omega^\act)+O(d^{-c})$ in
+second norm by the population bulk frame and linear
+coefficient comparison of \cite{clean}. All remaining
+bulk input motions are at most $\pl d^{-1/2}$.
+The pre-discovery claim now follows by $\|\Pi Y\|_2=
+O(q^{-1})$. At the end \eqref{eq:del} gives the
+joint parameter claim and the bounded derivative of
+$F_\act$ gives
+\[
+            F=\gamma\sum_j G_j+o(1)
+                    =\sqrt{2/\pi}\,Z_q+o(1)
+                    \qquad\text{in second norm}.
+\]
+The limiting sign and squared errors follow from
+$Z_q\Rightarrow N(0,1)$ and uniform integrability of
+$|Z_q|$, proved also by the joint moment argument
+in the next section.

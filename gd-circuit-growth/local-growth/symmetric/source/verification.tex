@@ -1,0 +1,128 @@
+\section{Verification of the two trapping lemmas}
+
+We give the interval proof of Lemmas~\ref{lem:start}
+and~\ref{lem:trap}. The command
+\texttt{python3 verification/check.py} runs all checks
+with python-flint 0.8.0 and a C++17 compiler, using Arb
+for Gaussian moments and outward-rounded integer intervals
+for most of the subdivision tests. The programs are
+adapted from \cite{five}, with new target values,
+regions and tests. No numerical integration of a
+trajectory is used in the proof.
+
+\paragraph{Equations.}
+By reflecting the bits and $G$ together, average over
+$S=1,3,5$ with probabilities $(10,5,1)/16$. Write
+$\langle\cdot\rangle$ for this average, and put
+\[
+   M_j(z,w)=\E_G\phi^{(j)}(z+\sqrt w G),\qquad
+   Y_0=(3,1,-9)/4
+\]
+on those three margins. Evaluate $M_j$ at $z=sS$
+unless specified. Put $b_0=\langle S M_0\rangle$
+and $M=\langle M_1\rangle$. By projection and
+$\phi^2=1-\phi'$,
+\begin{align*}
+ T&=\langle Y_0 M_0\rangle,&
+ Q&=1-M-w M^2-b_0^2/5,\\
+ T_s&=\langle Y_0 S M_1\rangle,&
+ Q_s&=-(1+2wM)\langle S M_2\rangle-2b_0\langle S^2 M_1\rangle/5,\\
+ T_w&=\langle Y_0 M_2\rangle/2,&
+ Q_w&=-(1+2wM)\langle M_3\rangle/2-M^2-b_0\langle S M_2\rangle/5 .
+\end{align*}
+Here $\partial_w M_j=M_{j+2}/2$ by the heat equation.
+
+\paragraph{Moment enclosures.}
+We use the Gaussian table and interpolation bounds from
+the certificate in \cite{five}, reproduced here to
+specify their scope. In \texttt{make\_table.py} take
+$t_l=l\Delta$, $\Delta=2\pi/128$, and compute through
+$j=11$ at $w=0,1/128,\ldots,1$ and $z=0,1/32,\ldots,10$
+(through 40 in the zero-variance row) the expression
+\[
+ \frac{2}{128}({\bf1}_{j=0}z+{\bf1}_{j=1})
+ +\Delta\sum_{l=1}^{2047}
+    \frac{\sin(t_l z+j\pi/2)t_l^j e^{-wt_l^2/2}}
+                               {\sinh(\pi t_l/2)}.
+\]
+The absolute error is at most
+$10^5 j!e^{-176}+4\cdot100^j e^{-150}$.
+Indeed periodize $M_1$ with period 128, use
+the Fourier transform $\pi t/\sinh(\pi t/2)$ of
+$\phi'$, and integrate from zero or differentiate.
+For translated copies use Cauchy's estimate on radius-one
+disks with $|\phi'(x+u)|\le4(\cos1)^{-2}e^{2-2|x|}$
+for real $x$ and complex $|u|\le1$, then average over
+the Gaussian and sum the geometric bounds on both
+sides. Even allowing integration length 40 gives the
+first error term. For the omitted frequencies use
+the integral beyond 100 of $3t^j e^{-1.5t}$, bounding
+the logarithmic derivative by $-1.39$.
+The discrete Fourier transforms use 144-bit Arb balls.
+Each exported integer divided by $2^{40}$ is verified
+within two units of $2^{-40}$ of the true value.
+
+For region I the program \texttt{seed.py} uses 128-bit
+balls. Expand $M_j(0,w)$ from $w=1$ in $(w-1)/2$ through
+derivative index 11 for odd $j$, then expand in $sS$
+through total index 12, keeping only odd total indices
+by parity. The next index 13 in either remainder is
+bounded by $\sqrt{13!/.98^{13}}$ on $w\ge.995$ by
+differentiating the Gaussian density and using the
+Hermite norm. Since $\langle Y_0 S\rangle=0$, remove
+the linear term from $M_0,M_2$ and the constant from
+$M_1$ in $T,T_w,T_s$ respectively. Divide $T,T_s,T_w$
+by $s^3,s^2,s^3$, and divide $Q_s,b_0$ by $s$,
+with the same powers removed in the Taylor remainders.
+This gives continuous interval tests on
+$0\le s^2\le1/1600$, $.995\le w\le1$, using
+$U_e/s^2,V_e/s^3,D_e/s^4$. For $U_e$ and the two
+slope tests clear the positive denominators and test
+both $e=0,1.01$ by affinity. Adaptive bisection verified
+all signs in 16 terminal boxes.
+
+For the remaining tests \texttt{check.cpp} interpolates
+from a table point first in $w/2$, then in $z$, keeping
+through derivative index 11 with the next index for the
+remainder. Use $\sup |M_j|\le C_j=
+\lceil4j!/(1.5)^{j+1}\rceil$ for $j\ge1$ by integrating
+$t^j/\sinh(\pi t/2)$ on $(0,\infty)$, expanding the
+reciprocal hyperbolic sine as a geometric series.
+Use $C_0=3$. The program uses intervals in units of
+$2^{-40}$ with 128-bit intermediate products and checked
+narrowing. Affine forms in common variables bounded by
+one preserve first-order dependence, bounding products
+of deviations by symmetric intervals. On a cell with
+increments bounded by $u,v$ in $z,w/2$, respectively,
+the first-order expansion of $M_j$, $0\le j\le3$, uses
+an absolute remainder bound
+\[
+            (u^2 H_{j+2}+2uv H_{j+3}+v^2 H_{j+4})/2 ,
+\]
+where $H_l$ is the smaller of $C_l$ and the center
+bound for $|M_l|$ plus $u C_{l+1}+v C_{l+2}$.
+
+\paragraph{Cell tests.}
+In II use $w=1-vs^2$ with $2\le v\le5.7$. Test both
+values of $e$ as in I, checking the lower and upper
+slopes at $v=5.7,2$ respectively, and test $D_{1.01}$
+as before. For entry check $B(w)Q>1.01T$.
+In $\mathcal K$ write $w=vW(s)$ for $0\le v\le1$.
+The upper variance test at $v=1$ is
+$20w R_a-W' P_a<0$ at $a=L,C$ by affinity. The vertical
+face tests are $P_a>0$ at $a=0,B$ on the left and
+$P_a<0$ at $a=L,C$ on the right.
+For any readout boundary $a=F(s,w)$ use the indicated
+sign of
+\[
+             T-FQ-c^2F\big(F_s P_F/10+2w F_w R_F\big).
+\]
+This is affine in $c^2$, so the program checks both
+endpoints zero and one.
+It splits at the breakpoints in $s$, testing each
+intersecting piece of $B$ in $w$. The upper test on $B$
+can be skipped where the interval lower bound on $B$
+exceeds the upper bound on $C$. All tests are strict.
+Adaptive bisection verified them in 2,645 cell tests
+including parents, to maximum depth 13. This completes
+the proof.

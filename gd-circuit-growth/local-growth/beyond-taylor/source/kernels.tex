@@ -1,0 +1,146 @@
+\section{Adding kernel predictors and comparing squared error}
+\label{sec:kernels}
+
+Does allowing data-dependent kernel sections change the
+answer? The centers in the next statement can be the
+entire training sample. The coefficients can be chosen
+with access to the population.
+
+\begin{corollary}\label{cor:kern}
+The positive classification error lower bound of
+Theorem~\ref{th:sep} still holds after \emph{adding} to
+\eqref{eq:class} every function of the form
+\[
+                    \sum_{i\le d^A} c_i K(X^\top X_i/d),
+\]
+where the $X_i$ are iid uniform signs independent of the
+Gaussian rows. The fixed function $K$ is bounded on
+$[-1,1]$, smooth near zero and has infinitely many
+nonzero derivatives there. Fixed polynomial kernels
+are allowed as well by enlarging the free degree.
+\end{corollary}
+
+Examples include $\exp(c t)$ with fixed $c>0$, and the
+usual fixed-depth tanh Gaussian process and neural
+tangent kernels at fan-in scaling. To check the latter
+claim, a Gaussian covariance step at positive variance
+$u$ has the form
+\[
+   S(t)=\sum_{j\ge0} c_j^2 t^j,\qquad
+   c_j=\E[\phi(\sqrt u\,G)H_j(G)/\sqrt{j!}],
+\]
+by Hermite orthogonality for correlated normals. This
+series has infinitely many nonzero terms since tanh
+is nonpolynomial, and $c_1\ne0$. Composing such maps
+with the preceding normalized covariance, starting
+at $t$, and renormalizing by the positive value at
+one preserves these properties. The neural tangent
+recursion adds the covariance to the preceding tangent
+kernel times a derivative covariance, with positive
+scale factors. The derivative covariance has nonnegative
+series coefficients by the same argument with $\phi'$.
+Thus no cancellation occurs. All the series are bounded
+on $[-1,1]$ by finite second moments and have convergent
+expansions near zero. This verifies the conditions
+for these deterministic kernels. The comparison applies
+to linear combinations of the sections before taking
+a sign, including kernel regression scores. It does
+not describe arbitrary nonlinear inference with a
+Gaussian process.
+
+\begin{proof}
+Keep $j>2(A+r)+4$ from Lemma~\ref{lem:norm}.
+With a sign center $x$ let
+\[
+   V_x=P_{\ge j}K(X^\top x/d)/
+                        \|P_{\ge j}K(X^\top x/d)\|_2 .
+\]
+Let $s\ge j$ be the first order at least $j$ with
+nonzero derivative at zero. The denominator is
+independent of $x$ and comparable to $d^{-s/2}$.
+Indeed Taylor terms below order $s$ disappear under
+the projection and the term at $s$ has level-$s$
+coefficients $K^{(s)}(0)d^{-s}\chi_S(x)$ for
+$|S|=s$. The entire term has second norm $O(d^{-s/2})$
+and the residual after order $s$ has second norm
+$O(d^{-(s+1)/2})$ by sign moments and the exponential
+tail outside a fixed neighborhood of zero. More generally
+the order-$b$ Taylor remainder has second norm
+$O_b(d^{-(b+1)/2})$. It follows that
+$\|P_{[j,s]}V_x\|_2=1-o(1)$ uniformly. Also
+\[
+                    \|\E_x V_x V_x^*\|=O(d^{-j}).
+\]
+Here $V_x V_x^*$ denotes the rank-one operator on
+test functions. For levels $j$ through a fixed
+$b\ge s+j$ use invariance and trace one as in
+\eqref{eq:op}, and for larger levels use the squared
+normalized remainder after order $b$.
+
+Enlarge the band in \eqref{eq:lower} to include $s$.
+Its Gram on the new columns is identity up to $o(1)$
+in operator norm with high probability. The diagonal
+claim follows from the uniform band mass. The sum
+of expected squared off-diagonal entries is
+$O(d^{2A-j})$ by the covariance estimate. For the
+cross blocks against the original random derivative
+columns the corresponding sum is $O(d^{2A+r-j})$
+by independence and $\tr M=O(d^r)$. Both vanish.
+The whole Gram on the new columns without the band
+also has norm bounded by the same argument. The
+lower degrees of the kernel sections disappear from
+the band, and all degrees below $j$ are already
+kept in the final projection through $J$ in the proof
+of Lemma~\ref{lem:norm}. Thus that proof gives the
+same first-moment conclusion on the enlarged space:
+use the normalized high-column coefficients for the
+kernel part and allow arbitrary additional terms
+below $j$. The extra dimension is at most
+$d^A+O(d^{j-1})$ under this enlargement. The
+expectation of the enlarged projection is still
+invariant, so use $k>\max(j,A+r+2)$ in the witness
+proof. This proves the corollary.
+\end{proof}
+
+\paragraph{If the objective is vanishing mean squared error.}
+The votes of Theorem~\ref{th:learn} give a separation
+in classification. A different Boolean family gives
+a separation in raw mean square, even against any
+polynomial-dimensional random feature space with the
+same invariance.
+
+\begin{corollary}
+Let $Y$ be majority of an odd number $l_d\to\infty$
+of distinct signed bits. Under the width, sample
+and step assumptions of Theorem~\ref{th:learn},
+run to the first fixed sufficiently small maximum
+input-row displacement $s$, then for an additional
+$\log\log d$ units of time, with the same cap $d^2$.
+The raw network test mean squared error tends to
+zero in probability. In any random linear space
+of test functions of dimension at most $d^A$ for
+fixed $A$, whose law is invariant under signed
+permutations of inputs, the minimum mean squared
+error is bounded away from zero with high probability.
+\end{corollary}
+\begin{proof}
+The positive result is the diffuse case of \cite{weighted}.
+For the negative result take a fixed odd $j>A$.
+The norm of the degree-$j$ projection of majority
+tends to
+$|\E[\sgn(G)H_j(G)]|/\sqrt{j!}>0$, by the same
+elementary symmetric polynomial argument as in
+\eqref{eq:levels}. Nonvanishing follows by integrating
+the Hermite density derivative on the positive
+half-line, giving twice the normal density at zero
+times $H_{j-1}(0)\ne0$. The expected squared projection
+of this normalized component onto the random space
+is at most $d^A/\binom dj=o(1)$ by symmetry. Thus
+with high probability no bounded-second-norm function
+in the space has more than $o(1)$ inner product with
+this component. Functions of second norm above two
+have error at least one by the triangle inequality.
+\end{proof}
+For majority the sign alone is already a linear
+threshold. This last separation concerns the numerical
+values of the predictions.

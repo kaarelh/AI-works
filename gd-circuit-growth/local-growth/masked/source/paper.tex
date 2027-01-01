@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does one emerging feature suffice for strong learning?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{When does one emerging feature suffice for strong learning?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\Cthree}{C_3}
+\newcommand{\Qf}{\mathcal Q}
+\newcommand{\Qx}{\mathfrak q}
+\newcommand{\Lbar}{\overline L}
+\newcommand{\Gbar}{\overline G}
+\newcommand{\TT}{\mathsf T}
+\newcommand{\QQ}{\mathsf Q}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\rf}{\mathrm{ref}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\hh}{\mathfrak h}
+\newcommand{\red}{\mathcal J}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\dir}{\theta_0}
+\newcommand{\clock}{\xi}
+\begin{abstract}
+On independent uniform signs let the label be a Boolean
+function of arbitrarily many bits, multiplied by two other
+bits. Suppose the function inside this product has a
+nonvanishing linear coefficient vector in Euclidean norm.
+We characterize test error at the first nonlinear transition
+of a wide tanh network trained by ordinary gradient descent
+on squared loss. It improves by a constant, and it vanishes
+if and only if the label is close to a parity of three bits.
+The width can exceed $d^2$ and the number of examples can be
+smaller than the number of trainable parameters. We give a
+deterministic population equation for the prediction including
+the initial motion into variables with zero linear correlation
+inside the product. A rigidity inequality for a single tanh
+neuron with an arbitrary linear correction gives the converse.
+\end{abstract}
+
+\section{A prediction criterion beyond the first gain}
+Let $X=(A,B,Z)$ consist of $d$ independent fair signs.
+The positions of the two distinguished bits $A,B$ are
+unknown. Let
+\[
+ f(X)=-A B\, g(Z),\qquad
+ g:\{-1,1\}^{d-2}\to\{-1,1\},\qquad
+ v=\E[Zg(Z)],\qquad l=|v|\ge l_0>0 .
+\]
+The sign convention makes a cubic derivative positive.
+For example $g$ can be a growing majority, a decision tree,
+or a signed bit. No sparsity, oddness or regularity is
+required of $g$. Observe independent examples $(X,Y)$ with
+signed labels satisfying $\E[Y\mid X]=\nu f(X)$ for a fixed
+$0<\nu\le1$. At $\nu=1$ the labels are clean.
+
+Take $F(X)=\sum_{i=1}^m a_i\tanh(w_i^\top X)$.
+Initialize the entries independently with
+$w_i^0\sim N(0,I_d/d)$ and $a_i^0\sim N(0,1/m)$. Train
+every entry by full-batch gradient descent with a common
+step size $\eta$ on half mean squared error on a single
+reused sample of size $n$. Time is steps times $\eta$,
+with times rounded to steps. Set
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad
+ |\alpha|\le1/100,\qquad n\ge d^{3+\epsilon},
+ \qquad 0<\eta\le d^{-600}
+\]
+for fixed $\alpha,\epsilon$, $\epsilon>0$, and polynomial
+$n,\eta^{-1}$. For fixed sufficiently small $s>0$, let
+$t_s$ be the first iterate with
+$\max_i|w_i-w_i^0|\ge s$ in Euclidean norm.
+Run through $t_f=t_s+\log\log d$, capping at $d^2$
+if necessary. Put $\loss(t)=\E_X(F(X)-\nu f(X))^2$ on a
+fresh input, conditional on training.
+
+\begin{theorem}\label{th:main}
+Let $G$ be a standard normal, $\phi=\tanh$,
+$\Cthree=-\E\phi'''(G)>0$ and
+$\sigma^2=\E\phi(G)^2-(\E\phi'(G))^2$.
+With probability tending to one the threshold is reached at
+\[
+        t_s=(1+o(1))\,\frac{9\sigma^2d^2}
+             {16\Cthree^2\nu^2 l^2\log^2 m}.
+\]
+No step before any fixed fraction below this asymptotic
+time has $\loss<\nu^2-o(1)$. At $t_s$,
+\[
+ \loss(t_s)=\nu^2-\frac{\Cthree^2\nu^2 l^2}{27\sigma^2}
+                          s^6+O(s^7)+o(1),
+\]
+and $\loss(t_f)\le\loss(t_s)+o(1)$. The following conditions
+are equivalent along any sequence of targets:
+\begin{enumerate}
+ \item $\loss(t_f)\to0$ in probability.
+ \item $\min_{t\le t_f}\loss(t)\to0$ in probability.
+ \item $l\to1$.
+ \item $g$ agrees with some signed bit on a $1-o(1)$
+ fraction of inputs.
+\end{enumerate}
+\end{theorem}
+
+This places the end of the equivalence at a particular
+stage of learning. We make no impossibility claim about
+much later times. For instance if $g$ is the majority of
+a growing odd number of bits, $l\to\sqrt{2/\pi}$. Its first
+improvement is real but there is still a positive error
+floor throughout this stage.
+
+Our argument develops the empirical reduction of
+\cite{sample}. It is useful to have a separate description
+of what the learned feature does in the many cases where
+the error stays positive. The following equation depends
+on the target and $d$, with no random initialization or data.
+It uses $d+1$ input variables and just one neuron.
+
+\input{criterion}
+\input{rigidity}
+\input{transition}
+\input{clock}
+\input{finish}
+
+\begin{thebibliography}{9}
+\bibitem{sample}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../sample-size/paper.pdf}{\emph{How many examples
+does a tanh network need to learn parity?}}
+\bibitem{scalar}
+Same authors,
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron
+finish learning parity?}}
+\bibitem{tensor}
+Same authors,
+\href{../tensor-direction/paper.pdf}{\emph{Which high-degree
+correlations can a wide tanh network learn?}}
+\end{thebibliography}
+\end{document}

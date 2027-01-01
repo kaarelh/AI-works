@@ -1,0 +1,384 @@
+\section{From a logarithmic displacement to a fixed improvement}
+\label{sec:late}
+
+\paragraph{Transfer to the empirical path.}
+Through elapsed time $d^2$, with high probability, piecewise
+linear interpolation of the gradient descent iterates
+satisfies \eqref{eq:pop} with a perturbation of total norm at
+most $d^{-60}$ in the velocity almost everywhere. Its
+population objective obeys
+$\dot\jj\le-|\nabla\jj|^2/2+d^{-120}$. Through the early
+comparison above its distance from the population path
+is at most $d^{-40}$. These are the estimates of
+\cite[Section~9]{three}. The uniform law there uses only
+$|Y|\le1$. For precision, on the ball of parameter norm
+$d^3$ the first three derivatives of each single-example
+loss have norms at most $d^{12}$. Apply Hoeffding's inequality
+to gradient coordinates on a $d^{-100}$ net to bound gradient
+error by $d^{-70}$ on the ball, using $n\ge d^{400}$.
+Interpolation costs at most $\eta d^{24}$. The objective
+inequality implies displacement $O(d)$ through time $d^2$,
+so there is no exit. For the early path comparison the only
+additional ingredient in the cited argument is an integral
+bound $O(\log L)$ on the negative part of the smallest
+population Hessian eigenvalue. This follows from the
+transient estimates and the differential form of
+\eqref{eq:lip} integrated by \eqref{eq:envelope}.
+The inequalities for the label in \eqref{eq:localt} hold
+on neighborhoods, as needed for this use. Within $d^{-40}$
+of the population path the Hessian error is at most
+$d^{12}d^{-40}$, so Gronwall closes this distance bound.
+
+Since the population objective at the end of the early
+comparison is $1/2+o(1)$ by \eqref{eq:compare} and the
+objective is nonincreasing along population flow, no earlier
+iterate improves by a fixed amount. Already at time $\tau_0$
+the objective tends to $1/2$. This proves the first part
+of Theorem~\ref{thm:main}. Henceforth $\lambda>0$. Write
+\[
+    \tau_b=d^2 T_{(1)},\quad
+    \tau_e=\tau_b+\tfrac12 d^2 L^{-5},\quad p_b=L^D/\sqrt d .
+\]
+Choose the first row from Lemma~\ref{lem:extreme}. Denote
+its empirical weights by $w,A$, its initial hidden row
+by $w^0$, and set $w-w^0=p\theta$ with $|\theta|=1$.
+At $\tau_b$ we have $p\sim p_b$. Using row sign symmetry,
+orient $w,A,w^0$ together so that
+\begin{equation}\label{eq:init}
+     P(\theta)=\lambda_d-o(1),\qquad
+        A=(\nu/\rho)p^3(P(\theta)+o(1)).
+\end{equation}
+This follows from Lemma~\ref{lem:extreme} and
+\eqref{eq:compare}, by expanding $P$ about $g=\sqrt d\,w^0$
+using $H(g)=O(R_0^3)$.
+Rounding to a neighboring iterate changes weights by at most
+$\eta d^{12}$, giving \eqref{eq:signal}.
+
+\subsection{Comparison after removing the selected row}
+
+Reuse $W,a,B,R$ for the other rows, called the bulk. The
+superscript $\circ$ denotes their population path with the
+selected row deleted \emph{from initialization}. Use
+\[
+  U=B^\top a+b(w)A,\quad U^\circ=(B^\circ)^\top a^\circ,\quad
+    D_W=\|W-W^\circ\|_\Fr,\quad e=a-a^\circ,\quad V=U-U^\circ.
+\]
+By Lemma~\ref{lem:extreme} and \eqref{eq:compare}, throughout
+$[\tau_b,\tau_e]$ the deleted reference satisfies
+\begin{align}
+  \max_i|w_i^\circ-w_i^0|&\le C L^{5/4}/\sqrt d,\quad
+       \|a^\circ\|_\infty\le C L^{15/4}/d^{3/2},\notag\\
+          |a^\circ|&\le C\sqrt M/d,\qquad |U^\circ|\le C/d,
+      \qquad |(w^0)^\top U^\circ|\le C L/d^{3/2}.
+                                                       \label{eq:bulkref}
+\end{align}
+For the last bound consider each deletion separately on a
+deterministic time mesh $d^{-10}$ through $d^2$. Condition
+on the retained initialization and use the Gaussian tail
+of the independent omitted row at all points where
+$|U^\circ|\le 2C/d$. Union bound over all deletions and
+times before choosing the row. Interpolate using the
+bounded velocity of $U^\circ$ on the interval.
+All logarithmic exponents needed for the bulk from now
+on can be chosen independently of $D$.
+
+At $\tau_b$ we have
+\begin{equation}\label{eq:delete}
+   D_W\le 2d^{-1/2-30\xi},\qquad
+        |e|+\sqrt M|V|\le 2d^{-3/2-20\xi}.
+\end{equation}
+Here we use the deletion proof of \cite[Section~6]{three}
+with the label derivative bounds \eqref{eq:localt} and
+$|U|\le C/d$ in place of its smaller linear coefficient.
+To clarify the needed bounds, first compare the full and
+deleted population paths. The initial transient adds
+$\tf(d^{-1/2-50\xi})$ to their distance on the bulk by
+the transient proof there, using the maximum readout bound
+and identical bulk initialization. After that compensate
+the linear prediction by adding
+$h=B(B^\top B)^{-1}b(w) A$ to the bulk readout.
+The estimates $|h|+|\dot h|\le\tf(d^{-3/2}/\sqrt M)$
+use $|\dot A|\le C M d^{-2.1}$ by \eqref{eq:compare}.
+The compensated bulk still has the same $U$ and obeys
+the hypotheses of \eqref{eq:lip}. As in the cited proof,
+the forcing due to the compensation and the omitted row
+has norm $\tf(d^{-3/2}/\sqrt M)$ in the readout and
+$\tf(d^{-5/2}/\sqrt M)$ in the hidden weights. For the
+latter, the cost involving the label and $U$ is bounded by
+$\tf(|h|/d)$ by \eqref{eq:localt} and $|U|\le C/d$.
+The other terms depend only on $K$ and the readouts.
+Absorb the readout forcing in the negative square in
+\eqref{eq:lip} and integrate to get
+$D_W\le\tf(1/\sqrt{dM})$.
+For the readouts subtract the two stationary equations
+with tracking error $O(Md^{-2.1})$. In
+\eqref{eq:eliminate} the right sides have sizes
+\[
+    |f_0|\le\tf(D_W/d+M d^{-2.1}+d^{-3/2}/\sqrt M),\quad
+       |h_0|\le C(\sqrt M D_W/d+|A|)
+\]
+by \eqref{eq:R} and \eqref{eq:localt}. This yields
+\eqref{eq:delete}, including the negligible empirical
+interpolation error.
+
+\subsection{Allowing a large row in an arbitrary direction}
+
+The next bounds replace a coordinate-specific calculation
+from the parity proof. Set
+\[
+  D_p=d^{-1/2+\xi}+d^{-\beta+\xi}p^2,\qquad
+  C_i=\E\psi_{w_i}\psi_w,\qquad C_{\rm cross}=(C_i)_i .
+\]
+Work from $\tau_b$ with $p$ nondecreasing, $p_b/2\le p\le1$,
+under the conditions
+\begin{align}
+   \max_i |(w_i^0)^\top w|&\le D_p,\qquad
+    D_W\le d^{-1/2-2\xi},\quad |e|+|V|\le1,\notag\\
+   |A|+|\dot A|+|\dot w|&\le C p^3 .
+                                                       \label{eq:bootstrap}
+\end{align}
+They imply regularity of the bulk and
+$|w_i^\top w|\le 2D_p$. We claim
+\begin{align}
+   |C_i|&\le\tf(D_p^3),\qquad |\nabla_{w_i}C_i|\le\tf(D_p^2),
+                \notag\\
+   |h^\top\nabla_w C_i|&\le
+             \tf(D_p^2 |w_i^\top h|+D_p^3 |h|).
+                                                       \label{eq:cross}
+\end{align}
+In particular, because $\|W\|\le C\sqrt M$,
+\begin{align}
+  |C_{\rm cross}|&\le\tf(\sqrt m\,D_p^3),\notag\\
+  \|D_w C_{\rm cross}\|&\le
+   \tf(\sqrt M D_p^2+\sqrt m D_p^3)
+                               \le d^{-10\xi}/\sqrt M .   \label{eq:crossop}
+\end{align}
+The first bound too is at most $d^{-10\xi}/\sqrt M$.
+Also $\max_i(|C_i|+|\nabla_{w_i}C_i|)\le d^{-10\xi}/M$.
+
+To see \eqref{eq:cross}, use the Fourier integral
+$\phi(y)=\int_0^\infty\sin(ty)/\sinh(\pi t/2)\,\dd t$
+as in \cite[Section~2]{three}. Discard frequencies exceeding
+$C_0 L$ in each factor at cost $O(d^{-10})$ for functions
+and derivatives. In the product of sine features sum the
+matching Walsh coefficients at odd sizes at least three.
+Separate exceptional coordinates $j$ with $|w_j|\ge L^{-3}$.
+There are $O(L^6)$ of them. Each selected one contributes
+$\tf(d^{-1/2})$ from the regular row, even when differentiating
+in the direction of the large row, and the other cosine
+factors have norm at most one. A derivative in the bulk row
+can lose one such factor. These sets are fixed at the
+point of differentiation.
+
+On the remaining coordinates factor out the two products of
+cosines and use the elementary symmetric functions of
+$h_j^*=\tan(t (w_i)_j)\tan(t' w_j)$ at frequencies $t,t'$.
+The products of cosines have derivatives bounded by
+logarithmic powers by the row norm bounds. The first power
+sum of the $h_j^*$ is $\tf(D_p)$ by the dot product bound
+and
+$\sum_j |(w_i)_j||w_j|^3\le \|w_i\|_\infty |w|^3$.
+Omitting the exceptional coordinates changes the underlying
+dot product by $\tf(d^{-1/2})$.
+Its derivative in the large row along $h$ is at most
+$\tf(|w_i^\top h|+d^{-1/2}|h|)$ by the same expansion.
+For $n\ge2$, the $n$th power sum and its derivatives in
+unit large-row directions are bounded by
+$(C L^C)^n d^{-n/2}$. Indeed $\|h^*\|_2$ and its derivative
+norm in that row are $\tf(d^{-1/2})$. A derivative in the
+bulk row can lose one power of $d^{-1/2}$.
+All these power-sum bounds retain factors $(tt')^n$ at
+zero. Expanding the symmetric-function generating series
+$\exp(\sum_{n\ge1}(-1)^{n-1}\sum_j (h_j^*)^n z^n/n)$
+shows that the undifferentiated size-$l$ term costs at most
+$(C L^C D_p)^l$, a bulk derivative loses at most a factor
+$D_p^{-1}$, and a large-row derivative on direction $h$
+introduces at most a factor of order
+$|h|+D_p^{-1}|w_i^\top h|$ up to logarithms. Selection of
+exceptional coordinates contributes at most logarithmic
+factors per selected coordinate. Sum the geometric series
+starting at total size three and integrate, using the
+frequency factors at zero. This proves \eqref{eq:cross}.
+
+\paragraph{Bulk adjustment.}
+Let $\widehat D_W$ be the running supremum starting at
+$\tau_b$. On the interval satisfying \eqref{eq:bootstrap},
+with $\mathcal P=L^{C_1}$ for a sufficiently large fixed
+$C_1$ independent of $D$, we obtain
+\begin{align}
+  |e|+\sqrt M|V|&\le
+      C\left(d^{-3/2-10\xi}+\mathcal P\widehat D_W/d+
+                                             p^3/\sqrt M\right),
+                \notag\\
+  \|\dot W-\dot W^\circ\|_\Fr
+    &\le C\mathcal P\left(d^{-5/2-10\xi}+
+               \widehat D_W/d^2+p^3/(d\sqrt M)\right)+C p^6/M^{3/2}.
+                                                       \label{eq:drift}
+\end{align}
+These are the readout and integrated-cost estimates of
+\cite[Section~7]{three} with $p$ as the nondecreasing
+amplitude bound there. We specify the inputs to that
+derivation to make clear the extent of this application.
+The differential equations for $e,V$ and the bulk are the
+same, with perturbations of norm $\le d^{-40}$ allowed.
+The forcing in
+\[
+ \dot e=-R e-B V+
+     \Delta t-\Delta B U^\circ-\Delta R\,a^\circ
+                             -A C_{\rm cross}+O(d^{-40})
+\]
+apart from $-A C_{\rm cross}$ has norm at most
+$C(d^{-3/2-10\xi}+\mathcal P\widehat D_W/d)$ by
+\eqref{eq:R}, \eqref{eq:bulkref} and \eqref{eq:localt}
+for the bulk. Indeed all bulk rows are within
+$O(L^{5/4}/\sqrt d)$ of their initializations. Their label
+gradients and Hessians are bounded by $\mathcal P/d$ and
+$\mathcal P/\sqrt d$ respectively. These are exactly the
+bounds used there in subtracting the hidden equations.
+The only uses of the smaller $U^\circ$ of the parity proof
+here require $|U^\circ|\le\mathcal P/d$.
+For the cross terms the argument requires
+$|C_{\rm cross}|\le C/\sqrt M$ and
+$\max_i (|C_i|+|\nabla_{w_i} C_i|)\le C/M$,
+verified above. In particular the Frobenius estimate on
+large-row derivatives used later in the parity proof is
+not needed for the bulk adjustment. Thus its projection
+onto the columns of $B$, damping of $V$ at rate comparable
+to $M$, and estimate of the individual entries of $e$
+apply unchanged with \eqref{eq:delete} as initial bounds.
+Substituting those estimates into the difference of the
+hidden equations gives \eqref{eq:drift}.
+
+If $\dot p\asymp p^5$, then on such an interval
+\[
+     \tau-\tau_b\le C p_b^{-4},\qquad
+      \int p^3\,\dd\tau\le C/p_b,\qquad \int p^6\,\dd\tau\le C.
+\]
+The interval fits within $[\tau_b,\tau_e]$ and
+integration of \eqref{eq:drift} gives
+$D_W\le d^{-1/2-5\xi}$ and $|e|+|V|=o(1)$
+with strict slack. Here $D$ is chosen so that
+$\mathcal P L^{-4D}=o(1)$, and $3\beta/2>1/2$
+absorbs the term $C M^{-3/2}$.
+
+\subsection{The selected direction persists}
+
+Ignoring additive velocity errors at most $d^{-60}$ in
+the notation, the two selected equations are
+\begin{align}
+    \dot A&=t(w)-b(w)^\top U-\rho_w A-C_{\rm cross}^\top a,
+           \notag\\
+    \dot w&=A\left(\nabla t(w)-Db(w)^\top U
+                  -\tfrac12 A\nabla\rho_w
+                      -(D_w C_{\rm cross})^\top a\right).
+                                                       \label{eq:select}
+\end{align}
+Take $p$ up to a small fixed $p_0>0$ and provisionally
+suppose $P(\theta)\ge\lambda/2$, $A\asymp p^3$ with
+positive constants, and $\dot p\asymp p^5$. We explain
+the continuation of these and \eqref{eq:bootstrap} together.
+Write
+\[
+               E_p=p+\frac{L^{C_2}}{\sqrt d\, p}
+\]
+for sufficiently large $C_2$ independent of $D$, and take
+$D>C_2+10$. By Taylor expansion at $w^0$ in
+Lemma~\ref{lem:jet},
+\begin{align*}
+       t(w)&=\nu p^3 P(\theta)+O(p^3 E_p),\\
+       \nabla t(w)&=\nu p^2\nabla P(\theta)+O(p^2 E_p),\qquad
+                    \rho_w=\rho+O(p)+o(1).
+\end{align*}
+Also $|b(w)^\top U^\circ|\le C(L^{C_2}d^{-3/2}+p/d)$
+by \eqref{eq:bulkref}, the slope estimate at initialization
+and bounded derivatives. By \eqref{eq:drift},
+$|V|\le C(d^{-3/2}/\sqrt M+p^3/M)$.
+Consequently $b(w)^\top U=o(p^3)$ uniformly.
+By \eqref{eq:bulkref}, \eqref{eq:drift} and
+\eqref{eq:crossop},
+\[
+ |C_{\rm cross}^\top a|
+       \le\tf(\sqrt m D_p^3)\, C(\sqrt M/d+p^3/\sqrt M)=o(p^3),
+ \qquad
+ |(D_w C_{\rm cross})^\top a|\le C d^{-10\xi}(1/d+p^3/M).
+\]
+In the first estimate the term independent of $p$ is
+$\tf(d^{-2+\beta+3\xi})$, using $\beta<1/2$ with slack.
+Thus
+\begin{align}
+   \dot A&=t(w)-\rho_w A+o(p^3),\notag\\
+   \dot w&=A\left(\nu p^2\nabla P(\theta)+O(p^2 E_p)\right).
+                                                        \label{eq:motion}
+\end{align}
+Here and below the additive interpolation errors are
+absorbed, since $A\asymp p^3$ and $p\ge p_b/2$.
+
+The second equation gives
+$\dot p=A p^2(3\nu P(\theta)+O(E_p))$, preserving
+$\dot p\asymp p^5$. Moreover
+\[
+   \frac{\dd}{\dd\log p} P(\theta)
+     = \frac{\nu|\Pi_\theta\nabla P(\theta)|^2+O(E_p)}
+                   {3\nu P(\theta)+O(E_p)}
+     \ge - C E_p .
+\]
+Since $\int_{p_b/2}^{p_0} E_p\,\dd p/p\le p_0+o(1)$,
+$P(\theta)$ stays above $3\lambda/4$ for sufficiently
+small $p_0$. For the amplitude, the first equation in
+\eqref{eq:motion} points inward at $A=c_0 p^3$ and
+$A=C_0 p^3$ with $c_0$ small and $C_0$ large, since
+$(p^3)^{\boldsymbol{\cdot}}=O(p^7)$.
+The velocity bounds in \eqref{eq:bootstrap} follow strictly
+with a sufficiently large constant.
+
+For coherence fix any other initial row $v=w_i^0$ and let
+$q=v^\top w$. Use Lemma~\ref{lem:incoh} on \eqref{eq:select}
+before absorbing its errors. This gives, using
+$|\dot p|\asymp p^5$ and $|v|\le C$,
+\[
+     \left|\frac{\dd q}{\dd p}\right|
+         \le C p |q|+\tf(1/\sqrt d)
+                                  +C/(d p^2)+C p/M .
+\]
+The logarithmic power again does not depend on $D$.
+Indeed the label and variance derivative terms after
+division by $p^2$ contribute at most the first two terms.
+The other terms use the bounds on $U$ and
+$(D_w C_{\rm cross})^\top a$ above. Since initially
+$|q|=\tf(d^{-1/2})$ at $\tau_b$ by the early comparison
+and regularity, Gronwall gives
+$|q|\le\tf(d^{-1/2})+C p^2/M=o(D_p)$.
+
+This closes all the bounds. More explicitly, first choose
+the amplitude barriers with fixed slack using $\lambda,\nu,\rho$.
+Choose fixed radial and velocity bounds containing the
+consequences of \eqref{eq:motion} with slack, then $p_0$
+small and $D$ large. At $\tau_b$ the initial bounds follow
+from \eqref{eq:init}, \eqref{eq:delete} and the equations.
+For absolutely continuous interpolation, impose velocity
+bounds on the continuous population field with room for
+the $d^{-60}$ perturbation. The estimates above strictly
+improve the bounds up to a first possible exit.
+Therefore $p$ reaches $p_0$ by time $\tau_b+C p_b^{-4}$.
+
+Finally $A=t(w)/\rho_w+O(p^7)+o(p^3)$ on this interval.
+Indeed $(t(w)/\rho_w)^{\boldsymbol{\cdot}}=O(p^7)$ by
+\eqref{eq:motion}, with initial tracking error $o(p_b^3)$
+by \eqref{eq:init}. Use the scalar damping in the first
+equation and monotonicity of $p$. At $p=p_0$ the bulk
+readout has norm $o(1)$, the total linear prediction
+satisfies $|U|=o(1)$, and the bulk $R$ has bounded norm.
+The population squared error is consequently
+\[
+        1-2A t(w)+\rho_w A^2+o(1)
+             =1-t(w)^2/\rho_w+O(p_0^{14})+o(1)
+             \le 1-c_3 p_0^6
+\]
+for $p_0$ small and $c_3>0$. All constants needed for a
+fixed improvement may be taken uniform for $\lambda$
+bounded below by a positive constant.
+The empirical path has thus made a fixed improvement by
+elapsed time $(1+o(1))\tau(b_*)$. Its population objective
+subsequently increases by at most $d^{-118}$ through $d^2$,
+proving the remaining learning claim of
+Theorem~\ref{thm:main}.

@@ -1,0 +1,32 @@
+\section{Why the square root is necessary}
+
+Take a common bit $X_0$ and two disjoint sets of
+$k$ other bits each. Each block consists of $X_0$
+and one set. Let $A_i$ be the event that all other
+bits of block $i$ equal $X_0$. Conditional on $X_0$
+these events are independent with probability
+$p=2^{-k}$ each. The label is
+\[
+                 Y=X_0(1-2\mathbf1_{A_1\cup A_2}).
+\]
+The rule that flips $X_0$ on $A_i$ is a strict threshold
+\[
+       T_i=\sgn\left((k-1)X_0-\sum_{a\in I_i\setminus\{0\}}X_a\right).
+\]
+Then $T_1+T_2-X_0$ has error $4p^2$ in mean square,
+coming just from the double flip. Replacing each sign by
+$\tanh$ with multiplier $k$ changes each value by at most
+$2e^{-2k}$, so two tanh gates achieve error $O(p^2)$.
+
+Any function on just one of the two blocks plus an arbitrary
+linear form has error $\gtrsim p$. Indeed conditioning $Y$
+on the other block $i$ gives
+$X_0(1-2p)-2(1-p)X_0\mathbf1_{A_i}$. The last indicator
+times $X_0$ has squared norm $p$ and $k+1$ singleton
+coefficients each equal to $p$. Its nonlinear part of
+squared norm $p-(k+1)p^2$ is orthogonal to every predictor
+of the stated kind. Also $\tau\asymp p$ since
+$L(X_0)=4(2p-p^2)$ and every other signed bit is a
+fixed positive distance from $X_0$. Thus both rates of
+Theorem~\ref{thm:main} are attained up to constants when
+retaining a summand on its original block.

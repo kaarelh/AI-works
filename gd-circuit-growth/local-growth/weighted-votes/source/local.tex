@@ -1,0 +1,229 @@
+\section{A local analysis near the true threshold}\label{sec:local}
+
+We work in the mixed model of \eqref{eq:loss}, without
+requiring any smallness of $\|h\|_\infty$ in this section.
+Use $B=(X_C,G)$ and append a zero to $h$, so the input is
+$(S,B)$ and $f=\sgn(S+h^\top B)$. Parameterize
+\begin{equation}\label{eq:par}
+       a=1+\delta,\qquad p=(b,b(h+\omega)),\qquad
+       \beta=1/b>0,\qquad \rho=\beta+|\omega|.
+\end{equation}
+The flow is still the Euclidean gradient flow in $(a,p)$.
+Here $\beta$ measures the width of the transition of tanh
+as a function of $S$, and $\omega$ measures the displacement
+of its center as $B$ varies.
+
+\begin{proposition}\label{prop:local}
+For every finite $H$ there is $\rho_0>0$ such that if $|h|\le H$
+and $\rho+|\delta|\le\rho_0$ at entry, then $2\cJ$ tends to
+zero. More precisely, in time $t$ from entry,
+\[
+       2\cJ=\frac{2C_h^{2/3}}{3^{1/3}}\,t^{-1/3}+O(t^{-2/3}).
+\]
+All estimates are uniform for a fixed upper bound on the
+entry value of $|p|$.
+\end{proposition}
+
+\subsection{Loss and its derivative under simultaneous scaling}
+
+Let $H_B=h^\top B$, $Q=\omega^\top B$, $v_0=S+H_B$ and set
+\[
+   R_{\beta,Q}(v)=\sgn v-\phi((v+Q)/\beta),\qquad
+   R=R_{\beta,Q}(v_0).
+\]
+We integrate first in $v$, at fixed $B$. Two useful formulas
+are
+\begin{align}
+    \int_{\R} R_{\beta,Q}(v)^2\,\dd v
+          &=\beta F(Q/\beta),\qquad F(z)=4\log(2\cosh z)-2 ,
+                  \label{eq:exact}\\
+    \int_{\R}|v|^j |R_{\beta,Q}(v)|\,\dd v
+          &\le C_j(\beta+|Q|)^{j+1}, \qquad j=0,1,2,\ldots .
+                  \label{eq:tail}
+\end{align}
+For \eqref{eq:exact} change variables to $(v+Q)/\beta$.
+The resulting integral divided by $\beta$ has derivative
+$4\tanh z$ in the splitting point $z=Q/\beta$, and at
+zero equals $2\int_0^\infty(1-\tanh x)^2\dd x=4\log2-2$.
+For \eqref{eq:tail} use boundedness up to $|v|=2|Q|$ and
+exponential decay beyond it. The same bound holds with
+$R_{\beta,Q}^2$.
+
+Put
+\[
+       D_*=\beta\,\E\varphi(H_B) F(Q/\beta),\qquad
+       A_*=\|\Prj f\|_2^2 .
+\]
+Uniformly in dimension we have
+\[
+        D_*\asymp_H \rho,\qquad A_*\asymp_H 1 .
+\]
+Indeed $F(z)\asymp1+|z|$ and $\E|Q|\asymp|\omega|$ by
+the second and fourth moments. The lower bound persists
+on $|H_B|\le R_H$ for a large enough fixed $R_H$, by
+Cauchy--Schwarz and $|h|\le H$. On this set the conditional
+squared error of the best affine function of $S$ for the
+sign rule is bounded away from zero. This follows by
+continuity and compactness of the shift interval since
+each shifted sign is non-affine under the normal law.
+This proves the lower bound on $A_*$.
+
+Let $\mathcal D$ denote differentiation at $\xi=1$ after
+replacing $(\beta,\omega,\delta)$ by
+$\xi(\beta,\omega,\delta)$. We claim, for $\rho,|\delta|\le1$,
+\begin{align}
+  \cJ&=\tfrac12(\delta^2 A_*+D_*)+O(\rho^2+|\delta|\rho),
+                      \label{eq:local}\\
+  \mathcal D\cJ&=\delta^2 A_*+\tfrac12D_*+
+                              O(\rho^2+|\delta|\rho).
+                      \label{eq:deriv}
+\end{align}
+In fact the conditional mean square of the scaled defect is
+\[
+       \xi\int_{\R}R_{\beta,Q}(v)^2
+                       \varphi(\xi v-H_B)\,\dd v
+\]
+by scaling the margin. Using \eqref{eq:tail} with $j=1$
+and bounded $\varphi'$, both the value and derivative at
+one equal $\beta\varphi(H_B)F(Q/\beta)$ up to
+$O((\beta+|Q|)^2)$. After averaging this error is $O(\rho^2)$.
+The terms $\E fR$ and $\pi R$, and both scale derivatives,
+are $O(\rho)$. Indeed the sign is unchanged by positive
+scaling of the margin. To test the projection coefficients
+use the same integral with one power of the defect and
+the additional factor
+\[
+       q_0(\xi v-H_B)+q^\top B,\qquad q_0^2+|q|^2=1 .
+\]
+Use boundedness of $\varphi$, $x\varphi(x)$ and their
+derivatives, \eqref{eq:tail} and uniform fixed moments of
+unit linear forms. The projected residual is
+$-\delta\Prj f+(1+\delta)\Prj R$. Expanding its squared
+norm proves \eqref{eq:local} and \eqref{eq:deriv}.
+
+\subsection{Keeping the flow in the region}
+
+For sufficiently small $\rho+|\delta|$ we have
+\[
+          \cJ\asymp \rho+\delta^2,\qquad
+                            \mathcal D\cJ\ge c\cJ .
+\]
+The first estimate makes a sufficiently small loss sublevel
+within this region invariant. More explicitly, on the
+boundary $\rho+|\delta|=\epsilon_0$ for small fixed
+$\epsilon_0$ the loss is at least $c'\epsilon_0^2$.
+Take $\rho_0$ small enough that the initial loss is strictly
+below this bound. The flow exists at every finite time by
+the energy bound on length, and $b$ cannot cross zero
+while $1/b$ is bounded. This proves invariance. Since the
+direction in $(a,p)$ for $\mathcal D$ is
+$(\delta,-b,-b h)$, we have
+\[
+          |\nabla\cJ|\ge c\cJ/b .
+\]
+
+There is a second useful estimate in the physical radial
+direction,
+\begin{equation}\label{eq:rad}
+          |p^\top\nabla_p\cJ|\le C\beta .
+\end{equation}
+Indeed the response derivative in this direction is
+$L\phi'(L)$, with $L=(v_0+Q)/\beta$. The unprojected
+residual is bounded and its linear projection has bounded
+coefficient norm. Conditional integration in $S$ gives
+\eqref{eq:rad} since $\int |x|\phi'(x)\dd x<\infty$,
+$\varphi$ and $x\varphi(x)$ are bounded, and unit forms
+on $B$ have bounded first moments.
+
+Consequently $(|p|^3)'\le C|p|\beta\le C'$, so
+$b\le C(1+t)^{1/3}$. Also
+\[
+       (1/\cJ)'=\frac{|\nabla\cJ|^2}{\cJ^2}
+                   \ge c/b^2\ge c'(1+t)^{-2/3} .
+\]
+Integrating and using $\cJ\ge c(\beta+|\omega|)$ gives
+\begin{equation}\label{eq:scale}
+     \beta\asymp\cJ\asymp(1+t)^{-1/3},\qquad
+                              |\omega|=O(\beta).
+\end{equation}
+The readout error satisfies
+\[
+ \dot\delta=-\|\Prj\phi(L)\|_2^2\,\delta+
+                              \E[(\Prj R)\phi(L)] .
+\]
+The forcing term is $O(\rho)$ by \eqref{eq:tail} and
+$|\pi R|=O(\rho)$. The damping is bounded away from zero
+since $\|\Prj R\|_2=O(\sqrt\rho)$ and $A_*\ge c$.
+Convolution with a decaying exponential now gives
+$\delta=O((1+t)^{-1/3})=O(\beta)$.
+
+\subsection{Alignment and the leading constant}
+
+Put $u=b\omega$, now bounded, and write
+$\widetilde{\cJ}(a,b,u)=\cJ(a,(b,bh+u))$. Define
+\[
+       K(u)=\tfrac12\E\varphi(H_B) F(u^\top B),\qquad
+       k_0=K(0)=(2\log 2-1)\E\varphi(H_B).
+\]
+We have
+\begin{equation}\label{eq:k}
+    \widetilde{\cJ}=\delta^2 A_*/2+\beta K(u)
+                           +O(\beta^2+|\delta|\beta)
+\end{equation}
+also with the error bound preserved by either
+$\nabla_u$ or $\beta\partial_\beta$ at fixed $a$ and
+fixed other coordinate. To verify this derivative assertion
+repeat the conditional integrations with $v_0=\beta z$.
+The defect is now $\sgn z-\phi(z+u^\top B)$ and the
+weight is $\beta\varphi(\beta z-H_B)$. Differentiating in
+a unit $u$ direction brings a factor $\phi'(z+u^\top B)$
+times a unit linear form on $B$. The integrals of either
+the absolute defect or this activation derivative times
+$|z|^j$ are bounded by $C_j(1+|u^\top B|)^{j+1}$,
+by \eqref{eq:tail} and exponential decay. Bounded moments
+justify integration of the derivatives. The replacement of
+$\varphi(\beta z-H_B)$ by $\varphi(-H_B)$ in the squared
+defect therefore costs $O(\beta^2)$ including the
+derivatives. The linear coefficients and cross term with
+$f$ are still $O(\beta)$ including the derivatives by the
+same estimates on the density and its product with the
+argument. This proves \eqref{eq:k} in the stated sense.
+
+Along the flow,
+\[
+   \nabla_u\widetilde{\cJ}=\beta\nabla K+O(\beta^2),
+         \qquad \partial_b\widetilde{\cJ}
+                            =-\beta^2(K+O(\beta)).
+\]
+The Hessian
+\[
+        \nabla^2 K(u)=2\E\varphi(H_B)\sech^2(u^\top B)BB^\top
+\]
+lies between two fixed positive multiples of the identity
+for bounded $u$. For the lower bound restrict $H_B$ and
+$u^\top B$ to a large bounded range and use the fourth
+moments of unit forms to retain at least half of every
+directional second moment. Moreover $\nabla K(0)=0$.
+Writing $A=I+h h^\top$, the physical equations give
+\[
+       \dot u=-A\nabla_u\widetilde{\cJ}
+                              +h\,\partial_b\widetilde{\cJ}.
+\]
+For $r=(u^\top A^{-1}u)^{1/2}$ this implies
+$\dot r\le-c\beta r+C\beta^2$ in upper derivative.
+Using \eqref{eq:scale}, a sufficiently large multiple of
+$(1+t)^{-1/3}$ is an upper barrier at all sufficiently
+late times, chosen to dominate the bounded initial value
+there. Hence $u=O(\beta)$.
+
+Finally
+\[
+ p^\top\nabla_p\cJ
+   =b\,\partial_b\widetilde{\cJ}+u^\top\nabla_u\widetilde{\cJ}
+   =-\beta k_0+O(\beta^2),\qquad
+ |p|\beta=\sqrt{1+|h|^2}+O(\beta^2).
+\]
+It follows that $(|p|^3)'=3 C_h+O(\beta)$, and hence
+$|p|^3=3 C_h t+O(t^{2/3})$. Substitution in
+$2\cJ=2\beta k_0+O(\beta^2)$ proves
+Proposition~\ref{prop:local}.

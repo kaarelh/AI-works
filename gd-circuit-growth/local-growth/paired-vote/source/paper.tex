@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a Boolean vote with shared inputs},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\act}{\mathcal L}
+\newcommand{\Gm}{\Gamma}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cA}{\mathcal A}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning a Boolean vote with shared inputs}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sg}{\sigma_W}
+\newcommand{\hi}{\mathbf 1}
+\newcommand{\e}{\mathrm e}
+
+\begin{abstract}
+Consider a vote of $q$ hidden rules arranged in a cycle.
+Each rule reads five input bits. It shares one of them
+with its left neighbor and another with its right neighbor.
+Only the final binary answer is observed. We give an
+explicit five-bit rule for which ordinary gradient descent
+on a wide tanh network learns this vote with vanishing
+classification error as $q$ grows. The training uses
+squared loss, Gaussian fan-in initialization, one sample,
+one step size and no information about the location of
+any of the bits. Different neurons learn the different
+gates. An observable stopping rule needs neither $q$
+nor the pattern of overlaps. A more general result allows all five inputs
+of every gate to be shared, with no private bits.
+Every classifier from the initial affine tangent
+space, even with an arbitrary degree-four polynomial
+added before thresholding, retains positive error.
+
+The local discoveries can change the times of subsequent
+discoveries by more than the smallest gaps between them.
+We prove spacing directly for a process in which each
+discovery changes the competition. This permits overlaps
+of full strength, even though successive gates must
+be learned from the residual after fitting earlier gates.
+\end{abstract}
+
+\section{The vote and the learning result}
+
+Let $X$ consist of $d$ independent uniform signs. Choose
+$q=q(d)\to\infty$ with $q\le(\log d)^{1/100}$, and
+$q$ sets $I_j$ of five bits each. Allow either of the
+following designs.
+\begin{enumerate}
+\item Arrange the sets on a cycle. Each neighboring pair
+shares a distinct bit. All other bits are private, three
+per set.
+\item For even $q$, arrange the sets in disjoint pairs.
+Each pair shares one bit, with four private bits per set.
+\end{enumerate}
+In particular the first design uses $4q$ different inputs.
+We may permute the input coordinates and reverse any
+of their signs, using the same sign at both occurrences
+of any shared bit.
+
+For a subset $D$ write $\chi_D=\prod_{i\in D}X_i$.
+Our five-bit vote and final label are
+\begin{align}
+ W_j&=-289\sum_{D\subset I_j,\ |D|=3}\chi_D+531\chi_{I_j},
+          \qquad \sg^2=\E W_j^2=1117171,\notag\\
+ Z_q&=\frac1{\sg\sqrt q}\sum_{j=1}^q W_j,\qquad
+                 Y=\sgn Z_q .\label{eq:vote}
+\end{align}
+At zero use either fixed tie convention. The vote takes
+the values $1109,47,-2359$ when the five signed inputs
+sum to $1,3,5$, respectively, and opposite values at
+the negative sums. This is a threshold of local functions
+computed by a constant-depth threshold circuit of size
+$O(q)$ apart from input nodes.
+
+To explain the choice of rule, put $\phi=\tanh$,
+$h=\log2$, and let $\Pi$ be orthogonal projection in
+$L^2(X)$ onto the linear span of the bits, $P=1-\Pi$.
+Then
+\[
+      G_j=P\phi\Big(h\sum_{i\in I_j}X_i\Big)
+             =\frac{27}{106600}W_j,\qquad
+                  b_H=\|G_j\|_2.
+\]
+Indeed the discarded linear term is
+$(34017/106600)\sum_{i\in I_j}X_i$, by substitution.
+The $W_j$ are uncorrelated, since the nonzero characters
+use at least three bits and no two sets share more than
+one. In the cycle they are generally dependent.
+
+Train the bias-free predictor
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+        w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+with independent initialization. Take one sample of $n$
+independent labeled examples. Use full-batch gradient
+descent on half the sample mean squared error, updating
+all entries simultaneously with the same constant step
+size $\eta$. For fixed $0<\alpha\le1/100$ and
+$\epsilon>0$ take
+\[
+       m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+             \qquad 0<\eta\le d^{-600},
+\]
+with $n,\eta^{-1}$ polynomial in $d$. Thus $n$ can be
+smaller than the parameter count by a power of $d$.
+Time counts updates times $\eta$, rounded to a step.
+
+Use Euclidean length $|\cdot|$ on vectors and arrays
+and root mean square $\|\cdot\|_2$ on random variables.
+For an independent standard normal $G$ set
+\[
+      c_3=-\E\phi'''(G)>0,\qquad
+      \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0,\qquad
+      \kappa=c_3^2/\sigma^2,\qquad
+      \gamma=\frac{\sqrt{2/\pi}}{b_H\sqrt q}.
+\]
+For a function $U$ use the signed cubic
+\[
+ Q[U](z)=-\sum_{|D|=3}\E[U\chi_D]\prod_{i\in D} z_i .
+\]
+Write $\lambda=\max_{|z|=1} Q[G_j](z)$ and
+$\Lambda=\gamma^{-1}\max_{|z|=1}Q[Y](z)$.
+Both maxima use the data law, so neither requires
+knowing the identity of the relevant coordinates.
+Let $R_0=\sqrt{2\log m}$ and
+\begin{equation}\label{eq:clock}
+ T=\frac{d^2}{12\kappa R_0^4\gamma^2\Lambda^2},
+ \quad v_0=\left(1-\frac{\log R_0}{\log m}\right)^{-2},
+ \quad W=\frac{10\log q}{\log m},\qquad t_{\rm end}=T(v_0+W).
+\end{equation}
+
+\begin{theorem}\label{th:main}
+For each design, $\Lambda=\lambda+o(1)>0$.
+With probability tending to one the following hold.
+\begin{enumerate}
+\item For fixed $\delta>0$, on the interval from
+$C\log d$ through $(1-\delta)T$ the test output has
+second norm $o(1)$. There are $q$ separate discoveries
+by $t_{\rm end}$, all at times asymptotic to $T$.
+At $t_{\rm end}$ there is an injection $j\mapsto i_j$
+such that, allowing simultaneous sign changes of the
+input weights and readout of a neuron,
+\[
+   \sum_{j=1}^q\left(|a_{i_j}/\gamma-1|^2+
+          |w_{i_j}-h\hi_{I_j}|^2\right)=o(1).
+\]
+Here $\hi_{I_j}$ has a one on each bit of the set and
+is zero elsewhere, in the oriented coordinates. No
+other neuron moves a constant distance in input weights.
+\item For a fresh input the final prediction satisfies
+\[
+   \|F-\sqrt{2/\pi}\,Z_q\|_2=o(1),\qquad
+   \Pp_X\{\sgn F\ne Y\}=o(1),\qquad
+                     \E_X(F-Y)^2=1-2/\pi+o(1).
+\]
+\item Every classifier given by the sign of an arbitrary
+linear combination of the initial features and all
+initial parameter derivatives, plus an arbitrary
+polynomial of degree at most four, has misclassification
+probability bounded below by a positive constant.
+\end{enumerate}
+\end{theorem}
+
+The comparison allows population-optimal tangent
+coefficients with no computational limit. The deterministic
+time in \eqref{eq:clock} requires $q$ and the design. It is
+enough to evaluate $\Lambda$ to $O((\log d)^{-2})$
+accuracy. Indeed the proof leaves a larger margin
+in the final normalized time. Enumeration on $O(q)$
+bits and a sphere net of mesh $(\log d)^{-3}$ on
+those coordinates suffice, using $d^{o(1)}$ points,
+by the uniform cubic derivative bound below.
+
+\subsection{Beyond cycles and pairs}
+
+Form the bipartite incidence graph with the gates and
+the bits they use as vertices, joined for each use of
+a bit by a gate. Its \emph{girth} is the length of
+the shortest cycle, or infinity for a forest.
+The degree of a bit is its number of uses.
+We give two extensions, one for large girth and one
+for gates with at most two shared bits. In the latter
+case the shared bits, of degree at least two, may
+have many short cycles between them.
+
+\begin{theorem}\label{th:general}
+Use \eqref{eq:vote} and the same training parameters,
+including \eqref{eq:clock} for the given incidence graph.
+Suppose all bit degrees are bounded by a fixed constant.
+Assume one of the following.
+\begin{enumerate}
+\item The girth tends to infinity and each gate sees
+the same multiset of five bit degrees. Also, either
+the graph is transitive on gates, or
+$q\ge(\log d)^\xi$ for some fixed $\xi>0$.
+\item The graph is transitive on gates, has girth
+at least eight, and each gate has at least three
+private bits.
+\end{enumerate}
+Then all conclusions of Theorem~\ref{th:main} hold.
+Transitive means that any one gate can be carried
+to any other by permuting gates and bits while
+preserving their incidences.
+\end{theorem}
+
+For example, use a five-regular graph of large girth,
+a bit on each edge and a vote at each vertex. Each
+bit affects two votes and no vote has a private bit.
+The first case of Theorem~\ref{th:general} applies,
+including to graphs without global symmetry for the
+indicated range of $q$. For an example in the second
+case, use a square grid with periodic boundary of
+side length at least four. Place a shared bit at each
+vertex and a vote on each edge reading the two
+endpoint bits and three additional private bits.
+
+We prove Theorem~\ref{th:main} first. The appendix
+gives the changes for Theorem~\ref{th:general} and an
+explicit construction with five shared bits per vote.
+
+\begin{corollary}[Stopping without knowing the vote]
+\label{cor:stop}
+Let $t_1$ be the first time at which some hidden
+weight vector has moved Euclidean distance at least
+one from initialization. Set
+\[
+       \widehat q=\max\left\{2,
+          \frac{t_1(\log m)^2}{d^2}\right\},\qquad
+       \widehat t=t_1\left(1+\frac{8\log\widehat q}{\log m}\right).
+\]
+Cap the entire run at time $d^3$ if either step fails
+to finish by then. All conclusions of both theorems
+remain true at the new stopping time $\widehat t$.
+\end{corollary}
+
+\paragraph{Connection to previous analyses.}
+The proof uses the empirical gradient comparison for
+a disjoint vote in \cite{clean}, which in turn builds on
+\cite{seq,many}. For disjoint groups a discovery has a
+particularly small effect on the remaining directions.
+A second result \cite{overlap} allows shared bits in
+additive regression with a fixed number of groups. In
+\eqref{eq:vote} the output sign creates additional
+interactions, the number of groups diverges, and the
+cycle has no separating input whose deletion splits
+it into independent pieces.
+
+We establish the population estimates needed for the
+empirical comparison, including the accuracy of the
+fitted neurons on their cubic directions. We then give
+a new argument for the order statistics of the changing
+competition. The reason to control the spacing is that
+the first neuron to reach a gate needs time to finish
+learning it. Otherwise a second neuron might arrive
+at the same gate, or two neurons on overlapping gates
+might have to be analyzed simultaneously.
+
+\paragraph{Notation.}
+Write $I=\bigcup_j I_j$, $N=\log d$, $K=N^{200}$,
+$\tau=t/d^2$ and $v=t/T$. A bound denoted by $\pl$
+allows factors $N^{O(1)}$. Positive constants can vary
+from use to use. Constants in derivative estimates for
+a fixed order may depend on that order. All asymptotic
+estimates are uniform over subsets of gates and their
+locations unless stated otherwise.
+
+\input{moments}
+\input{fit}
+\input{peaks}
+\input{insertion}
+\input{transfer}
+\input{tangent}
+\appendix
+\input{graphs}
+\input{local}
+
+\begin{thebibliography}{9}
+\bibitem{clean} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a sum of hidden five-bit rules}}.
+\bibitem{overlap} Same authors.
+\href{../overlap/paper.pdf}{\emph{Learning overlapping rules one neuron at a time}}.
+\bibitem{seq} Same authors.
+\href{../successive/paper.pdf}{\emph{How a wide tanh network learns one hidden rule after another}}.
+\bibitem{many} Same authors.
+\href{../growing/paper.pdf}{\emph{Learning a growing collection of hidden five-bit rules}}.
+\bibitem{tangent} Same authors.
+\href{../tangent-sign/paper.pdf}{\emph{What the initial tangent space misses in a Boolean vote}}.
+\bibitem{five} Same authors.
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit tanh teacher at every readout scale up to one}}.
+\end{thebibliography}
+\end{document}

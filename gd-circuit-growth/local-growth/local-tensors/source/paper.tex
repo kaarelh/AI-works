@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.90in,bottom=.90in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which functions are near a random tanh network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Mm}{\mathcal M}
+\newcommand{\Op}{\mathrm{op}}
+\title{Which functions are near a random tanh network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\ddim}{\operatorname{dim}}
+\newcommand{\HS}{\mathrm{HS}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A small displacement of each neuron in a wide tanh network
+can represent some functions much more accurately than others
+of the same Fourier degree. We give a necessary and sufficient
+condition for vanishing mean squared error on independent bits
+at every polynomial width and every inverse-polynomial radius.
+The answer is a weighted cost of writing the target approximately
+as a sum of products of polynomials. The cost decreases when
+a term factors into more pieces. For example, keeping the
+degree fixed at three, sharing a single input across many
+parities can reduce the necessary width by a polynomial
+factor. The criterion also applies when readouts stay fixed
+at Gaussian initialization up to a common scalar. For Boolean targets the criterion reduces to a Fourier
+cutoff. We also give a sample bound for constrained empirical
+risk minimization. Whether gradient descent finds these
+representations is a separate question.
+\end{abstract}
+
+\section{The cost of products}
+
+Consider a single hidden layer with independent Gaussian
+initialization on uniform sign inputs $X\in\{-1,1\}^d$.
+Write
+\[
+ F(X)=\sum_{i=1}^m b_i\phi((w_i+h_i)^\top X),\qquad
+       \phi=\tanh,\quad w_i\sim N(0,I_d/d),\quad
+       a_i\sim N(0,1/m).
+\]
+All initial parameters are independent. With a positive
+fixed $\beta$, allow arbitrary shifts $|h_i|\le\delta=d^{-\beta}$
+in Euclidean norm. Readouts are either free, so $b_i$ are
+arbitrary real numbers, or scaled, so $b_i=\lambda a_i$ with
+one common scalar $\lambda$. Thus the latter comparison
+leaves the individual readouts fixed while allowing a
+final calibration of the output. The shifts and readouts
+can use the entire target and initialization.
+
+Suppose $1\le m\le d^M$ for fixed $M$. Set
+\[
+ R=\sqrt d\,\delta,\qquad p=\max(2,1+R^2),\qquad
+ s=\begin{cases}1 &\text{free readouts},\\
+                 \min(1,R)&\text{scaled readouts}.\end{cases}
+\]
+For instance at $\delta=d^{-1/4}$ we have $p=1+\sqrt d$
+and $s=1$. All norms of functions on the cube use the
+uniform probability measure. Write $\Pi_l$ for projection
+onto Walsh level $l$, spanned by the characters
+$\chi_S(X)=\prod_{i\in S}X_i$ with $|S|=l$.
+
+On level $l>0$ consider representations of the form
+\begin{equation}\label{eq:prod}
+       H_l=\sum_i c_i\Pi_l(f_{i1}\cdots f_{ir_i}),
+ \qquad \sum_{j=1}^{r_i} l_{ij}=l,\quad
+   l_{ij}>0,\quad \Pi_{l_{ij}} f_{ij}=f_{ij},\quad
+                    \|f_{ij}\|_2\le1 .
+\end{equation}
+Products can share inputs. Projection at the output keeps
+only products of characters with pairwise disjoint supports.
+Measure the cost by
+\[
+           \sum_i |c_i|\,p^{-r_i/2}.
+\]
+In particular, splitting a product into one more factor
+of unit norm saves a factor of $\sqrt p$ on its term.
+
+\begin{theorem}[Local approximation]\label{th:main}
+Let $Y=Y_d$ be any deterministic real function on the cube
+with $\|Y\|_2\le1$. Then
+\[
+                  \inf_F\|Y-F\|_2\xrightarrow{\Pp}0
+\]
+over the random initialization if and only if there are
+deterministic odd polynomials $H$ of bounded degree with
+$\|Y-H\|_2\to0$ such that on each positive odd level $l$,
+$H_l=\Pi_lH$ admits \eqref{eq:prod} of cost
+\begin{equation}\label{eq:budget}
+                       o\big(s\sqrt m\,d^{-l/2}\big).
+\end{equation}
+Here bounded degree means bounded independently of $d$,
+and odd means $H(-X)=-H(X)$.
+\end{theorem}
+
+This extends the comparisons for sparse votes in
+\cite{exact} to a characterization for arbitrary real
+targets in squared error. The allowed representations
+are shallow arithmetic expressions. Individual factors
+can be arbitrary homogeneous polynomials, even dense ones.
+Thus the theorem gives a preference for a particular type
+of factorization. It gives no equivalence to minimum size
+of a general Boolean circuit. The single scalar can matter
+for squared error. Without it the initial random output
+can contribute a nonvanishing error even for $Y=0$
+\cite{exact}.
+
+\paragraph{Dual formulation.}
+For a test $A=\Pi_l A=\sum_{|S|=l}A_S\chi_S$, put
+\[
+    P_A(g)=\sum_{|S|=l}A_S\prod_{j\in S}g_j,\qquad
+    B_l(H_l)=\sup_{A\ne0}
+      \frac{\ip{H_l}{A}}{\|P_A(g)\|_{L^p(g)}},
+                  \qquad g\sim N(0,I_d).
+\]
+Equivalently, the theorem holds with $B_l(H_l)$ in place
+of product cost. We prove this version directly. The power
+$p$ appears because a Gaussian weight vector moved within
+radius $R$ in standard normal coordinates can probe the
+moments of a polynomial up to order about $R^2$.
+
+\input{partitions}
+\input{row}
+\input{proof}
+\input{corollaries}
+\small
+\begin{thebibliography}{9}
+\bibitem{exact} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../exact-sign/paper.pdf}{\emph{What Taylor expansions of a random
+tanh network can learn}}.
+\bibitem{lat} R.~Lata{\l}a, Estimates of moments and tails of Gaussian
+chaoses, \emph{Annals of Probability} 34 (2006), 2315--2331.
+\end{thebibliography}
+\end{document}

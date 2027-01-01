@@ -1,0 +1,202 @@
+\section{Eliminating the random starting row}\label{sec:det}
+We prove Theorem~\ref{th:limit}. When \eqref{eq:gap}
+holds the whole competition can be replaced by the
+single direction $\theta_d$ to predict risk. For $k=3$
+the comparison of a row with the extra Gaussian coordinate
+is developed in \cite{masked}. We give the details for all
+$k$, including the higher polynomial corrections.
+
+\paragraph{Stability at an isolated maximum.}
+In \eqref{eq:J} parametrize by $x=|p-e_G|$ up to $s$,
+writing $p=e_G+x\theta$, $u=a/x^k$. The equations are the
+first three in \eqref{eq:clock} without errors, with
+\[
+ M_x^+(\theta)=x^{-k}\E f_>\phi((e_G+x\theta)^\top\XX),
+ \qquad q_x^+(\theta)=\|H_{e_G+x\theta}\|_2^2.
+\]
+Here $f_>$ is also orthogonal to the additional low polynomials:
+average them first over $G$. In value and first two
+derivatives, $M_x^+=c_k Q+O(x)$, ignoring the last coordinate
+in $Q$, and $q_x^+=\sigma^2+O(x)$. Indeed the lower
+Taylor terms vanish by orthogonality and parity, and only
+$k$ distinct bits contribute in order $k$. All remainders
+are uniform by bounded directional moments.
+The negative upper bound on the tangent Hessian at $\theta_d$
+in \eqref{eq:gap} persists on adjoining a coordinate:
+the quadratic term from shrinking the original projection
+has strictly negative coefficient by $\lambda>0$.
+Thus the angular field has a strictly negative one-sided
+derivative bound near the initial direction by the Hessian
+calculation in Section~\ref{sec:stability}. As in
+\cite{masked}, integrating this bound with $O(x)$ forcing
+and using damping toward $M_x^+/q_x^+$ gives
+\begin{equation}\label{eq:seed}
+ |\theta-\theta_d|+|u-c_k\lambda_d/\sigma^2|\lesssim x .
+\end{equation}
+For the amplitude one may use a barrier at a large constant
+times $x$, where the $x^{-2k+2}$ term has the inward sign
+and dominates the bounded term. This proves continuation
+up to a sufficiently small radius $s_1\le s$, possibly
+depending on the gap constant in \eqref{eq:gap}. If needed,
+continue to $s$ by the near-maximality argument of
+\eqref{eq:near}, now without the $N^C/y$ or comparison
+error terms. Take $s_1$ so small that the initial deficit
+is within the slack in that argument. The amplitude barriers
+there apply as well. The curve has polynomial covering numbers
+by the clock equations.
+
+\paragraph{Substitution for one Gaussian.}
+For each possible initial row put $L(z,r)=z+r w^0$ and
+denote by $U^\flat$ the function of $X$ obtained by setting
+$G=(w^0)^\top X$ in $U(X,G)$. This local notation $L$ is
+unrelated to the empirical low frame. The Gaussian substitution
+lemma of \cite{masked} gives
+\begin{equation}\label{eq:lift}
+ |\E_X U^\flat-\E U|+
+ |\E_X X U^\flat-L\E \XX U|\pl d^{-1/2}
+\end{equation}
+for the functions we use, with arbitrarily high polynomial
+probability. In addition to the smooth functions there we
+allow fixed-degree polynomial factors in $\XX$ with
+polylogarithmic $L^2$ norms, and bounded factors depending
+only on $X$. To verify this extension, expand a polynomial
+in powers of $G$ with coefficients polynomial in $X$.
+Their $L^2$ norms are bounded up to logarithms by equivalence
+of norms on the fixed-degree univariate polynomial space.
+For $|w^0|\le2$, after substitution all required fixed moments
+are bounded up to logarithms by hypercontractivity and
+H\"older, including the first two derivatives in the Gaussian
+argument. Outside the ball the bounds grow polynomially
+in $|w^0|$. These are the moment bounds needed in that
+lemma: the scalar Gaussian Lipschitz estimate tests the
+derivative on a unit form and the vector one on two such
+forms. After subtracting $w^0 \E GU$ from the vector, the
+off-diagonal Jacobian sum of squares is controlled by
+Parseval on the two-bit coefficients of $U_G^\flat$.
+The diagonal entries are $\E_X U_G^\flat-\E U_G$ and have
+second moment $\pl1/d$ by Gaussian Poincar\'e. Thus the
+vector error has second moment $\pl1/d$ by the same
+inequality. The mean terms follow from Gaussian integration
+by parts. Lipschitz concentration on the ball, using projection
+onto it, yields \eqref{eq:lift} as claimed.
+
+
+We also need the following fact for $U=\phi(p^\top\XX)$
+with deterministic $|p|\pl1$:
+\begin{equation}\label{eq:liftlow}
+             \|h_{Lp}-H_p^\flat\|_2\pl d^{-1/2}
+\end{equation}
+with arbitrarily high polynomial probability. Since a low
+polynomial remains low under substitution, the error is
+the norm of $\Pi H_p^\flat$. Expand $H_p$ in products of
+Walsh characters and normalized Hermite polynomials of $G$,
+with coefficients $b_{S,j}$, zero if $|S|+j<k$ by oddness
+and projection. The expected squared norm of this error over
+$w^0$ is
+\[
+ \sum_{S,j} b_{S,j}^2
+     \Pp\big(|S\triangle I_j|\le k-2\big),
+\]
+where $I_j$ consists of indices appearing oddly often in
+$j$ independent uniform draws from $[d]$. Indeed Hermite
+covariance for two inputs is zero across orders and equals
+$(X^\top X'/d)^j$ at matching order. This kernel averages
+$\chi_{I_j}(X)\chi_{I_j}(X')$, so Walsh orthogonality gives
+the formula. The expansion passes by $L^2$ convergence in
+$(X,w^0)$, since the substituted Gaussian is standard for
+each input. For $j<2k$, a contributing event requires
+$|S|\le k-2+j$ and either a repeated draw or a hit in $S$,
+of probability $O_k(1/d)$. For $j\ge2k$ the endpoint law
+has maximum mass $O_k(d^{-k})$: pair the repeated indices
+for the first $2k$ draws, and note that further steps cannot
+increase the maximum. Sum over the $O_k(d^{k-2})$ allowed
+endpoints. This proves a second moment bound $O_k(1/d)$.
+The projected norm is Lipschitz up to logarithms on the
+ball by the same polynomial moment bounds for the derivative
+in $w^0$. Concentration proves \eqref{eq:liftlow}.
+
+Apply \eqref{eq:lift} to $H_p^2$ and
+$2H_p\phi'(p^\top\XX)$, and use \eqref{eq:liftlow}.
+It follows that $q(Lp)$ and $\nabla q(Lp)$ differ from
+$\E H_p^2$ and $L\nabla_p\E H_p^2$ by $\pl d^{-1/2}$.
+In the gradient formula the projection disappears from
+the differentiated factor by orthogonality. Replacing the
+other factor by $H_p^\flat$ costs $O(\|h_{Lp}-H_p^\flat\|_2)$
+by testing against a unit linear form.
+
+\paragraph{Tracking the deterministic solution.}
+Compare the actual path to $p=e_G+x\theta$ after applying
+$L$ to its direction. The physical angular coefficients
+$M_{x,\tau}$ and $q_x$ at $L\theta$, and their gradients,
+agree with $M_x^+,q_x^+$ and the lifted gradients to
+accuracy $O(N^C/y)$ for $K/2\le y\le s\sqrt d$.
+For the label part, expand before dividing by $x^k$, through
+order $k-1$ on each side. The lower terms vanish in the
+Gaussian equation and cost $O(N^C/y)$ on the row side by
+the argument of \eqref{eq:taylor}. For the integral remainder,
+apply \eqref{eq:lift} to
+\[
+         f_>(X)\phi^{(k)}((e_G+t x\theta)^\top\XX)
+                       (\theta^\top\XX)^j,\qquad 0\le t\le1,
+\]
+using $j=k$ for values and $j=k-1$ for gradients,
+expanding the latter through order $k-2$. The scaling
+powers cancel and the retained correction is $O(N^C/y^2)$.
+For the norm coefficient use the preceding comparison.
+Inner products among the deterministic vectors used in
+the denominator $V$ change by $\pl d^{-1/2}$ under $L$
+by Gaussian concentration. These statements hold uniformly
+on the deterministic curve using polynomial meshes in
+$t$ and clock, and simultaneously for all initial rows
+and both orientations. The deterministic path does not
+depend on which row separates.
+
+
+At the start of the comparison choose the sign of the row
+to orient the displacement toward $\theta_d$. The direction
+and amplitude discrepancies are $o(1)$ by \eqref{eq:gap},
+\eqref{eq:seed} and the initial estimates at the reference
+crossing. Let $A$ be the Euclidean distance of the row
+direction from the lifted direction at the same radius and
+$V_1$ the absolute amplitude difference. As long as the path
+stays in the neighborhood of strict angular contraction,
+\begin{align*}
+ A_\xi&\le-c A+C x V_1+C(e_y+N^C/y),\\
+ (V_1)_\xi&\le x^{-2k+2}
+        (-c V_1+C(A+e_y+N^C/y)).
+\end{align*}
+The field estimates apply on the joining segment in the ambient
+space; the lift need not have norm exactly one. Indeed the
+radial entry of the limiting derivative is $-2$ and the
+radial-tangent entries vanish at the maximizer. The
+strict angular bound therefore holds on an entire ambient
+neighborhood. These estimates need only sufficiently small
+$s$; if necessary first prove them through a smaller fixed
+radius, then use bounded-length comparison to the stated $s$.
+
+To make the power saving explicit choose $0<\delta<\min(c/2,1/2)$,
+reduce the small radius so that $c x^{-2k+2}\ge2\delta$,
+and take running suprema after multiplying both differences
+by $e^{\delta(\xi-\xi_0)}$ from the initial clock $\xi_0$.
+Damping bounds the second supremum by a constant times
+the initial difference, first supremum and weighted forcing
+supremum. The first is bounded by its starting error,
+a constant times the weighted forcing and $O(s)$ times
+the second supremum. Absorb this term. Unweighting at fixed
+$s$ gives error
+\[
+        O\left((K/(s\sqrt d))^\delta+d^{-0.46}\right),
+\]
+since the $N^C/y$ term decays faster than this weight grows.
+In the unweighted estimate the errors stay $o(1)$ throughout,
+justifying continuation. This proves inverse-power accuracy
+at the crossing.
+
+During the extra time, apply \eqref{eq:lift} without any
+small-radius division and \eqref{eq:liftlow} on the
+deterministic trajectory. The same Gronwall bound
+$d^{o(1)}$ as in Section~\ref{sec:stability} applies.
+Test risk follows from the moment comparisons and
+\eqref{eq:full}. For a target on finitely many bits, unused
+coordinates start at zero and have zero derivatives by
+independence. These facts prove Theorem~\ref{th:limit}.

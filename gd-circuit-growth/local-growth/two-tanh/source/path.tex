@@ -1,0 +1,156 @@
+\section{Random reference directions}\label{sec:path}
+The reference flow involves only $V^0,a^0$. Since
+$\dif|\bV v|^2/\dif t=-2\kappa^2\sigma_1^2
+|\ba^\top\bV v|^2$, the operator norm is bounded. On any fixed
+time interval the flow and its first two time derivatives
+are Lipschitz in the initial readout on $|a^0|\le2$, with
+dimension-independent constants. This follows from the
+differential equations in Euclidean and Frobenius norms.
+Extend the readout dependence outside this ball by nearest
+point projection of $a^0$, inactive with high probability.
+
+We call the following vectors reference vectors:
+$\ba,\dot{\ba},\bV^\top\ba$ and its derivative, their
+products by $\bV,\bV^\top,V^0,(V^0)^\top$ in any of the
+finitely many dimensionally compatible combinations used below,
+and sums with fixed scalar coefficients. They are bounded,
+odd in $a^0$ and Lipschitz, since $\bV$ is even.
+Conditionally on $W^0,V^0$ (and also on the inputs if desired)
+their linear forms are therefore centered subgaussian with
+scale at most $C|u|/\sqrt m$ in direction $u$.
+Constants may depend on $T$. The following consequences hold
+throughout the comparison interval:
+\begin{enumerate}
+ \item Each reference vector $b$ obeys $|b|_\infty\pl 1/\sqrt m$,
+ $|C^\top b|+|B^\top b|\le\sm$ and
+ \begin{equation}\label{eq:trim}
+ |b_I|\le C\sqrt{(|I|/m)\log(e m/|I|)}
+ \end{equation}
+ for every nonempty subset of rows.
+ \item For $R_0=G_2^\top b+G_1^\top b'$ with reference
+ vectors $b,b'$ we have
+ \begin{equation}\label{eq:rep}
+ |G_2 R_0-\sigma_2^2 b|+|G_1 R_0-\sigma_1^2 b'|\le\sm .
+ \end{equation}
+ This holds for population and empirical inner products. The
+ functions $R_0$, and $(h^0)^\top b$, have fourth norms on
+ both spaces at most $\poly$ and supremum on the cube at most
+ $\sqrt d\,\poly$.
+ \item For $R_0$ as above and the centered masks of
+ Lemma~\ref{lem:stack},
+ \begin{equation}\label{eq:crossmask}
+ \frac1m\sum_i |G_1(M_i R_0)|^2\le \sm
+ \end{equation}
+ in either inner product.
+\end{enumerate}
+For the first item use a fixed net on each coordinate subspace
+and a union bound over $\binom m{|I|}$ choices; also
+$\rank P=O(d^3)=o(m)$. For the second use
+\eqref{eq:gram}, the empirical Gram bound and the conditional
+covariance $O(1/m)$ in operator norm. The pointwise moment
+claims follow by conditioning and the pointwise feature bounds.
+Uniform fourth norms follow by applying the same moment bound
+to the derivative and integrating on $[0,T]$.
+All concentration assertions with polynomial slack extend
+by polynomial time grids. In particular the second moment
+estimates with inverse-power errors need only a sufficiently
+coarse grid of small inverse-power spacing when the Lipschitz
+constant is bounded. The exponential tail bounds permit any
+fixed polynomial grid. These observations apply also to
+pairs of fixed times.
+
+To prove \eqref{eq:crossmask}, consider the kernel
+\[
+ K(x,x')=G_1(x)^\top G_1(x')\cdot
+                 m^{-1}\sum_i M_i(x)M_i(x').
+\]
+Its Hilbert--Schmidt norm is at most $\sqrt m\,\sm$ on both
+spaces. Indeed the first factor has population fourth norm
+$\pl\sqrt m$: for the sum of independent centered products
+use bounded fourth moments of each factor (the low polynomial
+has bounded fourth norm), and for the mean use the first
+kernel $K_1$ with levels one and three removed. The latter
+has fourth norm $O(d^{-5/2})$. To see this, expand $K_1$
+through degree three with remainder of fourth norm
+$O(d^{-5/2})$ by sign moments, then remove the low projection
+of the remainder using hypercontractivity. The second factor
+has fourth norm $\sm$ by conditional independence and the
+conditional covariance expansion for the masks. These
+fourth-moment estimates extend with logarithmic slack to the
+off-diagonal entries of the sample by Markov. The empirical
+diagonal contributes $O(m^2/n)$ to the squared norm of $K$
+directly. The conditional covariance operator of $R_0$ has
+norm $O(1/m)$ and trace $O(1)$ in either space, hence
+Hilbert--Schmidt norm $O(m^{-1/2})$. Pair with $K$ and apply
+Markov. The operator norm of $K$ is bounded deterministically
+on the frame events by the mask supremum and the norm of
+$G_1$, justifying the time grid.
+
+\paragraph{First-layer differentials.}
+Write $D_1=\diag(\phi'(W^0X))$, $D_2=\diag(\phi'(z^0))$.
+We need the following small operator estimates:
+\begin{align}
+ \|P^\perp(b^\top D_1 U X)\|_\sq
+     &\le\sm |U|,\notag\\
+ \|P^\perp(b^\top D_2 V^0 D_1 U X)\|_\sq
+     &\le\sm |U|. \label{eq:backward}
+\end{align}
+For full precision, in the empirical version we may replace the
+population projection on the left by orthogonal projection
+off the empirical span of the low polynomials; that version
+suffices. We now prove the population and empirical versions
+with the corresponding projections.
+
+Consider the maps $L_i:U\mapsto (D_2 V^0 D_1 U X)_i$
+with the chosen high projection applied. Then
+$\|\sum_i L_i^\top L_i\|\lesssim1$ since
+$\|V^0\|=O(1)$ and the input covariance is bounded.
+The other variance satisfies
+$\|m^{-1}\sum_i L_i L_i^\top\|\le\sm$.
+Before projection its kernel is
+\[
+ (x^\top x')\,m^{-1}\sum_i
+ D_{2,i}(x)D_{2,i}(x')
+     \sum_j (V^0_{ij})^2 D_{1,j}(x)D_{1,j}(x') .
+\]
+In $L^4(x,x')$ the multiplier of $x^\top x'$ differs from
+a constant by $\pl d^{-1}+m^{-1/2}\poly$. To verify this,
+replace each inner sum by its conditional mean given $W^0$
+at fourth moment cost $O(m^{-1/2})$ by independence of the
+squared entries in a row, using only boundedness of the outer
+factors. Average each of the resulting two factors separately.
+For $D_1$ the limiting kernel is constant plus $O(\rho^2)$
+by evenness. For $D_2$ use conditional independence and the
+same even expansion with $Q_0,b_0$ as in
+Lemma~\ref{lem:stack}. Thus after projection the kernel has
+Hilbert--Schmidt norm $\sm$ by H\"older. The same holds on
+the sample using the off-diagonal argument above and diagonal
+bound $O(d^2/n)$ for the squared norm. The first map in
+\eqref{eq:backward} has the same proof omitting $D_2,V^0$.
+
+Here is the required matrix concentration step for the
+Lipschitz reference coefficients. Take self-adjoint dilations
+$A_i$ of $L_i$ and write $A=\sum b_i A_i$ as a function of the
+standard Gaussian $g=\sqrt m\,a^0$. All matrices may be restricted
+to polynomial dimension by taking the span of their ranges.
+Then $\E A=0$ and
+$\|\sum_j(\partial_j A)^2\|\le C\|\sum_i A_i^2\|/m=:v\le\sm$
+by the operator bound on the coefficient derivative.
+For integer $p\ge1$,
+\[
+ \E\tr A^{2p}\le (2p-1)v\,\E\tr A^{2p-2}.
+\]
+Indeed for $g_t=tg+\sqrt{1-t^2}g'$ with $g'$ an independent
+copy, differentiate $\E\tr A(g)A(g_t)^{2p-1}$ in $t$ by
+Gaussian integration by parts. This pairs the first derivatives
+in coordinate $j$ at the two points, with all $2p-1$ possible
+placements among $2p-2$ factors of $A(g_t)$. In its eigenbasis
+use $|\lambda_a|^l|\lambda_b|^{2p-2-l}\le
+(l|\lambda_a|^{2p-2}+(2p-2-l)|\lambda_b|^{2p-2})/(2p-2)$
+for $p>1$ and Cauchy--Schwarz over $j$ and each matrix row,
+using $v$ at both points. The case $p=1$ is immediate. Integrate
+from zero to one; Lipschitz coefficients follow by smoothing.
+Take $p$ of order $\log d$. This proves \eqref{eq:backward}.
+When testing against $R_0$ the empirical low projection costs
+only $\sm$ by the empirical Gram convention and the bounded
+norm of the unprojected maps for bounded $b$.

@@ -1,0 +1,128 @@
+\section{One sample and a polynomial number of steps}\label{sec:sample}
+
+We give the quantitative stability argument permitting the
+use of a single sample and constant step size.
+
+\paragraph{Negative curvature along the population path.}
+The time integral of the negative part of the least Hessian
+eigenvalue is $O(\log d)$ through the early phase for all
+three rules by \eqref{eq:budget}. In majority we extend
+this estimate through $t_1+S$ for any fixed $S$, with the
+same logarithmic coefficient independent of $S$.
+
+First consider $[t_0,t_1]$. The full residual covariance has
+least eigenvalue bounded below by a constant, by the bulk
+estimate, \eqref{eq:rnorm}, and $D$ close to $\sigma^2$.
+As in \eqref{eq:stability}, absorb mixed readout and weight
+terms into this positive readout block. The linear-error
+part costs at most
+$C_*(|q|^2+(|a|_\infty+|l|)|q|)$ in negative curvature.
+The bulk terms of \eqref{eq:theta} have bounded integral
+as in the proof of Lemma~\ref{lem:compare}. The new product
+$|l||q|$ is integrable with bounded cost by \eqref{eq:ints}
+and \eqref{eq:comp}. The mixed block of
+$-lB_*+l^2 D/2$ has norm $O(s^2)$ and the weight block
+has norm $O(s^4)$, by the symmetric differences and $l=O(s^3)$.
+This costs $O(\int s^4)=O(\log d)$ after absorption.
+
+For the remaining interaction $l r^\top a$, every mixed
+readout and weight block has norm bounded by
+\[
+              C_*|l|+P_0\mu^2\sqrt R\, |a|
+\]
+by \eqref{eq:inter}--\eqref{eq:rnorm}. Its square has
+bounded integral since $|a|\le C_*(1/\sqrt R+p_0/\sqrt M)$
+and the window length is $O(R^2 L^{-4J})$.
+The pure weight block has norm at most $C_* |l| |a|$.
+For two derivatives in the large row use
+$\|\sum a_j \xi(w_j)\|_{L^2}\le C_*|a|$ by the bulk
+covariance bound, and the fixed bound on the $L^2$ norm
+of any second directional derivative of the large feature.
+For derivatives involving bulk rows use Cauchy--Schwarz
+and bounded single-row derivatives. The integral of this
+cost is bounded by \eqref{eq:ints} since
+$s_0\sqrt R\asymp L^J$.
+This proves the assertion up to $t_1$. For the additional
+interval of length $S$, the same derivatives are bounded
+by constants depending on $S$. A positive readout gap is
+unnecessary there: discard the positive quadratic form
+from the linear fit and bound all other blocks by constants.
+The mixed linear term is bounded directly since $q$ is bounded.
+This adds at most a constant depending on $S$ to the integral.
+
+\paragraph{Transfer.}
+On the Euclidean parameter ball of radius $d^5$ about zero,
+the values and derivatives through order three of a single
+example's half squared loss are bounded by fixed polynomials
+in $d$. This follows from $|X|=\sqrt d$, $m\le 2d^2$ and
+bounded derivatives of tanh. The population path lies well
+inside this ball by the displacement bound from energy and
+the initial Gaussian norm estimates.
+
+For any fixed $B_2$ the empirical losses and gradients differ
+from their population counterparts by at most $d^{-B_2}$
+uniformly in this ball with probability tending to one,
+for $A$ sufficiently large. Indeed use a net of inverse
+polynomial spacing with log cardinality $O(d^3\log d)$,
+apply Hoeffding to each component, and use the polynomial
+derivative bounds to pass to the full ball.
+For small $\eta$ as in the theorem the empirical loss is
+nonincreasing throughout training with high probability.
+While inside half the ball the step segment lies in the
+larger ball, and Taylor's formula gives a decrease of at
+least $\eta|\nabla\mathcal L_n|^2/2$, with $\mathcal L_n$
+the empirical loss. Cauchy--Schwarz bounds total displacement
+through $k(T)$ by $\sqrt{2TR^2\mathcal L_n(0)}$, which closes
+the ball bound.
+
+For the comparison let $\theta(t)$ denote the population path.
+At mesh times through the comparison horizon just proved,
+\[
+   \prod_j\max\{1,\|I-\eta\nabla^2\mathcal L(\theta(j\eta))\|\}
+                             \le e^{O_S(1)} d^{C_*}
+\]
+for fixed $C_*$ independent of $S$. Indeed the largest
+positive eigenvalue times $\eta$ tends uniformly to zero,
+and the Riemann sum for the negative curvature integral
+has error at most $\eta$ times a fixed polynomial by the
+derivative bounds. The Euler error is at most $\eta^2$
+times a fixed polynomial. If the parameter error at step
+$j$ is $D_j$, then
+\[
+ D_{j+1}\le \|I-\eta\nabla^2\mathcal L(\theta(j\eta))\|D_j
+                 +\eta\big(d^{-B_2}+d^{C_8}(\eta+D_j^2)\big)
+\]
+for some fixed $C_8$. Choose a desired error $d^{-C_9}$
+with $C_9>C_8+C_*+5$ large enough also for loss transfer.
+Assume this error bound through the current step and sum
+the inequality using the product estimate and
+$\eta k(T)\le T R^2$. Taking $B_2,A$ sufficiently large
+gives strictly less than $d^{-C_9}$ for large $d$, closing
+the induction from $D_0=0$. This choice is independent of
+the fixed tolerance in the majority argument. Rounding times
+to the mesh changes losses by $o(1)$.
+
+\begin{proof}[Completion of Theorem~\ref{thm}]
+Before the transition, Proposition~\ref{prop:exit} and the
+transfer give the first majority limit. For the second, take
+any fixed tolerance and the corresponding fixed $S$ from
+Section~\ref{sec:finish}. After the comparison horizon,
+empirical descent and uniform loss concentration keep test
+error within $o(1)$ of the upper bound reached there.
+This proves both limits with the stated uniformity.
+The controls follow from Section~\ref{sec:exit} and the same
+transfer, using monotonicity for the minimum on parity.
+
+Every predictor here is odd. A nonodd rule on at most three
+bits has even part of squared norm bounded below by a fixed
+positive number, by finiteness of the truth tables.
+On three bits there are $2^4$ odd rules. The six signed
+bits, eight signed majorities and two signed parities are
+distinct and exhaust them. This proves the last assertion.
+\end{proof}
+
+The result concerns a small class of Boolean gates. Even
+within it, which gates are learned depends on how long
+training runs. The proof leaves open how such gains combine
+when one network must discover many gates and their
+composition, and how few examples suffice for that discovery.

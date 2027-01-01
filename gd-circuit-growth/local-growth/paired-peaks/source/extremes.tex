@@ -1,0 +1,76 @@
+\section{Which rules have the smallest maximal correlation?}
+
+View the multilinear expansion of $f$ as a real tensor
+$A$ on $k$ copies of $\R^2$. Put
+\[
+    M=\max_{\|v_1\|=\cdots=\|v_k\|=1}
+                      |A(v_1,\ldots,v_k)|.
+\]
+Its coefficients have sum of squares one by Booleanity
+and Parseval. The degree-$k$ polynomial determining
+the first discovery in \cite{first} is
+\[
+       Q(z)=(-1)^{(k-1)/2}\rho\, A(z_1,\ldots,z_k),
+\]
+where $z_j$ denotes the restriction of $z\in\R^d$ to
+pair $j$. On the unit sphere its maximum is
+$\lambda=\rho k^{-k/2} M$. This follows by maximizing
+the product of the $k$ lengths. Equality requires zero
+weight elsewhere and lengths $1/\sqrt k$. The first
+improvement theorem of \cite{first} proves the claims
+about time and test loss with
+\begin{equation}\label{eq:time}
+                b_f=\frac1{2k(k-1)\kappa\lambda^2}
+                              =\frac{b_{\rm par}}{M^2}.
+\end{equation}
+The input and sample laws meet its hypotheses, and
+the label has no lower degrees. Since all the relevant
+constants are fixed, its time bounds fit inside our cap.
+
+\paragraph{Fastest case.}
+By Cauchy--Schwarz $M\le1$. Equality means that $A$
+is a tensor product of real unit vectors up to sign.
+For this to produce a Boolean value on every input,
+each linear factor must have constant absolute value
+on two independent signs. Squaring that factor shows
+that at most one of its coefficients is nonzero.
+This is exactly a signed parity, and those rules attain
+equality.
+
+\paragraph{Slowest case.}
+Fix unit vectors $v_1,\ldots,v_{k-1}$ and write $z$
+for the vector representing the linear form
+$A(v_1,\ldots,v_{k-1},\cdot)$. If the vectors are
+independent and uniform on the unit circle, their
+second moments are each $\mathrm{Id}_2/2$. Hence
+\[
+                 M^2\ge \E\|z\|^2=2^{-(k-1)} .
+\]
+Equality requires $\|z\|$ constant on the product of
+circles by continuity. Identifying $\R^2$ with the
+complex plane and writing $v_j=e^{\mathrm i\theta_j}$,
+multilinearity gives
+\[
+ z=\sum_{\omega\in\{-1,1\}^{k-1}}
+               c_\omega e^{\mathrm i\omega^\top\theta}.
+\]
+A finite Fourier series with constant absolute value
+has at most one nonzero coefficient. Indeed, choose a
+linear functional separating the frequencies. Taking
+the difference of the extreme frequencies in the support
+gives a coefficient of $|z|^2$ formed from only that
+pair, which cannot vanish if the two are distinct.
+Consequently, with $c=2^{-(k-1)/2}$,
+\[
+    A(e^{\mathrm i\theta_1},\ldots,e^{\mathrm i\theta_k})
+        = c\cos\left(\theta_k-\sum_{j<k}\omega_j\theta_j
+                                  +\theta_0\right).
+\]
+By reversing individual imaginary coordinates, all
+the signs inside can be made positive. At Boolean
+inputs each angle is an odd multiple of $\pi/4$ and
+the lengths are $\sqrt2$. The output has absolute
+value one only if $\theta_0$ is a multiple of $\pi/2$.
+Such a phase can be absorbed in a signed permutation of
+one pair. Conversely \eqref{eq:complex} plainly attains
+the bound. This proves Theorem~\ref{thm:main}.

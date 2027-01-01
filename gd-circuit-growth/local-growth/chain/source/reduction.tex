@@ -1,0 +1,232 @@
+\section{How one neuron takes the lead}\label{sec:leader}
+Our argument uses the estimates for the parity problem in
+\cite{parity}. We describe precisely the change in target, the
+time change, and the estimates needed after the leading neuron
+separates. No convergence theorem for a single neuron is needed.
+
+\paragraph{Conventions and scales.}
+Call the two outer bits and all the literals in \eqref{eq:list}
+the planted coordinates, with index set $\bits$. We may permute
+and flip input coordinates since the initialization and input
+law have those symmetries. We take the inner literals positive
+in the proof. For a block let $v_j$ be the vector of linear
+coefficients of $A_j$ and set $v_{L+1}=1$ for the terminal bit.
+For $1\le j\le L$ these vectors are identical, with
+\begin{equation}\label{eq:linear}
+ v_j=\frac p2(1,1,\rho,\ldots,\rho),\qquad
+ \rho=\frac{q-1}{q+1},\qquad
+ \lambda=|v_1|,\qquad e=v_1/\lambda .
+\end{equation}
+Indeed on the stopping event a specified auxiliary bit disagrees
+with the majority with probability $1/(q+1)$. The formula follows
+from the expansion of three-bit majority. The only quadratic
+term of $U_j$ is $-(1-p)b_j c_j$, since its mask is even and
+independent of the pair. In particular $U_j$ has zero mean.
+Consequently the cubic projection of $Y$ is exactly
+$x_a x_b v_1^\top X_{\text{block }1}$, and there are no
+lower-degree terms. Every term of $Y$ contains the outer pair.
+
+Use $\slow=\exp((\log\log d)^{O(1)})$ as an upper bound whose
+constant exponent can change. Any fixed power or product of
+such bounds is still of this form. It includes $\lambda^{-1}$
+and $2^{|\bits|}$. Even
+$\slow^{3^{L+1}}\le\exp((\log d)^{1/10+o(1)})$ is smaller
+than every fixed positive power of $\varepsilon^{-1}$.
+The notation $d^{-c}$ always denotes a bound by some fixed
+inverse power, allowing decreases of $c>0$. We give all
+estimates on events of probability tending to one.
+
+Let $G$ be standard normal, put $\phi=\tanh$, and write
+\[
+ C_j=|\E\phi^{(j)}(G)|\quad (j\text{ odd}),\qquad
+ \sigma^2=\E\phi(G)^2-C_1^2 .
+\]
+For all odd $j\le|\bits|+4$, $C_j$ and $C_j^{-1}$ are bounded
+by $\slow$. For the lower bound restrict the positive integral
+$\int_0^\infty t^j/\sinh(\pi t/2)\,\dif t$ with the additional
+Gaussian factor $e^{-t^2/2}$ to $[1,2]$. This representation
+also gives the sign $(-1)^{(j-1)/2}$, by the Fourier transform
+of $\phi'$. Upper bounds for the derivatives themselves follow
+by the same integral without Gaussian damping.
+
+\paragraph{The leader variables.}
+Write $t$ for steps times $\eta$, $D=d^2$, $\tau=t/D$,
+$B_0=(\log d)^{20}$. For one distinguished row let $w=(u,v)$,
+where $u$ consists of all planted entries and $v$ the rest.
+Write $u_j$ for the vector on block $j$, including $u_{L+1}$
+for the terminal scalar, and $\alpha,\omega$ for the two outer
+entries. Use
+\[
+ z=e^\top u_1,\qquad
+ x=((\alpha^2+\omega^2+z^2)/3)^{1/2},\qquad y=\sqrt d\,x .
+\]
+The sign of either outer coordinate can be flipped. The signs
+of all the inner coordinates can be flipped together since
+$g_1$ is odd. Each of these flips negates the label and we may
+also negate both the label and the entire readout. For the
+analysis choose signs so that the three leading projections
+are initially positive and the transformed label is
+$Y_-=-x_ax_b g_1$. We undo these conventions when interpreting
+the output. All estimates can be imposed simultaneously for
+the finitely many transformations. Use $a_*$ for the transformed
+readout of the distinguished row, and
+\[
+ T(w)=\E Y_- \phi(w^\top X),\qquad
+ H(w)=(I-\Pi)\phi(w^\top X),\qquad Q(w)=|H(w)|_2^2,
+\]
+where $\Pi$ is linear projection on the bits (orthogonal
+projection in population mean square). Dots indicate physical
+time derivatives on the linearly interpolated path.
+
+\begin{lemma}[Escape and subsequent dynamics]\label{lem:escape}
+At a random time $t_0$ with
+\begin{equation}\label{eq:time}
+ t_0=(1+o(1))\frac{9\sigma^2}{16 C_3^2\lambda^2}
+                    \frac{d^2}{\log^2 m}
+\end{equation}
+some row has $y=(1+o(1)) B_0$,
+$\alpha/x,\omega/x,z/x=1+o(1)$, and
+\[
+ a_*=(1+o(1))C_3\lambda x^3/\sigma^2 .
+\]
+The component of $w$ orthogonal to the three leading directions
+has moved by at most $d^{-1/2-c}$. Until $t_0$ all rows move
+by at most $\slow/\sqrt d$.
+
+From $t_0$ until $x=2\varepsilon$ this row obeys
+\begin{align}
+ \dot a_* &=T-a_*Q+O(d^{-c}x^3), \label{eq:leader1}\\
+ \dot w &=a_*\big(\nabla T-a_*\nabla Q/2+O(d^{-c}x^2)\big).
+ \label{eq:leader2}
+\end{align}
+Here and below a vector error uses Euclidean norm. On this
+portion the other rows still move by at most $\slow/\sqrt d$,
+and the transformed predictor obeys
+\begin{equation}\label{eq:output}
+              \|F-a_* H(w)\|_2\le d^{-c}.
+\end{equation}
+These last conclusions hold provisionally while
+\begin{equation}\label{eq:provisional}
+ \begin{gathered}
+  \dot x\asymp \lambda^2 x^5,\qquad a_*\asymp\lambda x^3,
+  \qquad |\dot a_*|\lesssim\lambda x^3,\quad|\dot w|\lesssim1,\\
+  |w-w^0|\lesssim x,\qquad
+  \mathrm{dist}(v,\R v^0)\le d^{-1/2+\xi}
+ \end{gathered}
+\end{equation}
+for a sufficiently small fixed $\xi>0$. These conditions
+will be verified by continuation.
+\end{lemma}
+
+\begin{proof}
+Here are the details of applying the estimates of
+\cite{parity}. In the notation of that paper take
+$k=3,\beta=3/4$, $M=m/d$, $b=d^{3/2}$, and use its normalization
+$Z_i=\sqrt d\,w_i$, $A_i=b a_i$ for the matrix comparison only.
+Its activation parameter is one. Our $\lambda$ denotes a signal
+strength. The concentration of the empirical vector field there
+applies to any bounded target.
+
+\paragraph{Until the first row reaches $B_0$.}
+The scaled target correlation $R(Z)=b\E Y_- \phi(Z^\top X/\sqrt d)$
+now has leading polynomial
+\[
+ r(Z)=C_3\lambda Z_a Z_b(e^\top Z_{\text{block }1}).
+\]
+Uniformly for logarithmic row displacements in scaled coordinates,
+$R-r$ and its first two derivatives have Hilbert--Schmidt norm at
+most $d^{-1/2}\slow$. Indeed expand the label into at most
+$2^{|\bits|}$ characters. The order-three central differences give
+the stated cubic with the same Gaussian replacement error as
+in the random-row lemma of \cite{parity}. A term of order
+$l\ge5$ gives at most $d^{(3-l)/2}\slow$ including derivatives:
+use the exact product of the $l$ scaled coordinates, the
+expectation of $\phi^{(l)}$ with $l$ uniform replacements, and
+the two derivative multiplicity bounds of that lemma. Bounds
+on the growing number of derivatives and factors are absorbed
+by $\slow$. Conditioning on the replaced signs costs at most
+a polynomial in $l$ for the first two derivatives.
+
+The three directions in $r$ are orthonormal, with independent
+standard normal initial projections. Thus the independent-row
+equation $Z'=\sigma^{-2}r\nabla r$ in slow time is exactly the
+three-coordinate equation there in time $\lambda^2\tau$, with
+all orthogonal entries constant. This proves the reference time
+\eqref{eq:time} and the spacing estimate in that clock.
+The low projection estimate for the stopped reference rows
+requires centering the product of $r$ with \emph{each} linear
+coefficient of the current feature. It is centered because
+flipping either outer coordinate preserves the form of the
+row evolution and changes the sign of $r$, and at least one
+of those flips preserves the coefficient in question. The
+exceptional set of rows is now defined by the norm of the three
+initial projections. The weighted derivative-stack proof there
+uses only Gaussian tail and moment bounds on this norm, so it
+is unchanged.
+
+The matrix estimates, the comparison with one row deleted, and
+the fast readout argument therefore apply. Explicitly, if $h$
+is one plus the maximum length of the three projected
+coordinates in the reference flow, the differential comparison
+coefficient is at most $C h^4$, with $C$ bounded independently
+of the orientation and $\lambda\le1$. Its time integral costs
+$O(\lambda^{-2}\log\log d)$, so every Gronwall factor is
+bounded by $\slow$. Thus errors of order a fixed inverse power
+remain so. The Taylor estimates for the feature matrices and
+the stopping regions still use the same fixed logarithmic row
+displacements, since the reference paths are unchanged up to
+rotation and time. The interval after deleting the leader
+extends a further slow duration of order
+$\lambda^{-2}(\log m)^{-2}(\log d)^{-4}$. This proves the
+claims through $t_0$ using the tracking lemma there.
+
+
+\paragraph{After separation.}
+We detail why the larger planted set does not invalidate the
+feedback estimates of \cite{parity}. In the notation of its
+section on the separated row, the required crossing estimates
+are for $HH_*^\top$, its leader derivative and the low row.
+The low bound uses only bounded derivatives. In the high
+estimates the conditioning on the original distinguished row
+and the fixed-direction matrix concentration bounds are valid
+at each $w=(u,\rho' v^0/|v^0|)$ independently of the number of
+planted coordinates. To take a grid one can use the following
+stronger version of the same tail bounds. The moment proof
+for a random test row uses dyadic $p'$ of order $\log d$.
+Taking $p'$ of order $(\log d)^3$ instead gives exceptional
+probability $\exp(-(\log d)^3)$ by Markov with only logarithmic
+losses. Use a threshold larger by $(\log d)^4$ in the
+positive-matrix Chernoff step for the conditional derivative
+stack. These bounds cover a grid of size
+$\exp(O((|\bits|+1)\log d))$ for any fixed polynomial mesh,
+and every possible distinguished row. The interpolation to the
+tube in \eqref{eq:provisional} uses bounded derivatives in
+physical coordinates as before.
+
+The estimates for testing the deleted system at the leader
+use a Taylor expansion from the initial row with
+$|Z_*-Z_*^0|\lesssim y$, exactly as in \cite{parity}. They
+do not use the shape of the target once the deleted trajectory
+has been controlled. For clarity, if $\Psi$ is the fitted
+bulk prediction in scaled output units tested at the leader,
+they give
+\[
+ |\Psi|\le d^{-c}y^3,\qquad
+ |\nabla_{Z_*}\Psi|\le
+ \slow(d^{-1/2}+M^{-1/2}/y)y^2 .
+\]
+The remaining readout displacement from the fitted bulk
+readout, and the scaled low-mode variable displacement, are
+bounded in norm by $\slow(d^{-c}+y^3/\sqrt M)$, with the
+readout displacement bounded entrywise by
+$\slow(d^{-c}+y^3/M)$. Indeed in the feedback proof there
+$y'\asymp\lambda^2 y^5$ under \eqref{eq:provisional}, so
+the integrated displacement estimate changes only by the
+factor $\lambda^{-2}$. Its size is at most
+$\slow(d^{-c}+M^{-1/2}+d/M^{3/2})$, still an inverse power.
+The slow duration $O(\lambda^{-2}B_0^{-4})$ lies inside the
+extended comparison interval. In physical variables these are
+\eqref{eq:leader1}--\eqref{eq:output}, using
+$y\gtrsim B_0$, $a_*\asymp \lambda x^3$ and $x\gtrsim
+B_0/\sqrt d$ to absorb even the interpolation errors.
+\end{proof}

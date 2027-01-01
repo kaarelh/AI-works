@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How gradient descent finds a three-bit majority gate},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\HH}{\mathcal H}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\real}{\mathbb R}
+\newcommand{\pol}{\operatorname{polylog}}
+\newcommand{\qq}{\mathfrak q}
+\newcommand{\sub}{\mathrm{sub}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\ini}{\mathrm{in}}
+\newcommand{\bulk}{\mathrm{b}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\crd}{\mathrm{crit}}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\row}{\mathrm{row}}
+\newcommand{\sg}{\mathrm{s}}
+\newcommand{\maxa}{\mathrm{max}}
+\newcommand{\noise}{\mathrm{n}}
+\newcommand{\aux}{\mathrm{aux}}
+\newcommand{\eqm}{\mathrm{eq}}
+\newcommand{\opp}{o_{\mathbb P}}
+\newcommand{\Thp}{\Theta_{\mathbb P}}
+\newcommand{\Log}{L}
+\newcommand{\Ag}{\mathsf A}
+\newcommand{\Bg}{\mathsf B}
+\newcommand{\dotm}{\mathbin{\cdot}}
+\title{How gradient descent finds a three-bit majority gate}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We train a fully connected network with one wide tanh hidden
+layer, Gaussian fan-in initialization and one learning rate
+for all weights. The input consists of independent fair signs.
+For width $m=d^{2-\epsilon}$ with a small fixed $\epsilon>0$,
+gradient descent on squared loss learns majority on three
+unknown bits. No predictor in the affine linearization at
+initialization can do so. At a critical constant times
+$m/\log d$ in elapsed time, the limiting test mean squared
+error drops from $1/4$ to zero. The linear part of the rule
+first amplifies a common direction across the hidden layer.
+A single neuron then grows out of that population and learns
+the missing cubic term. Three-bit parity still has error one
+on this time scale. We allow a large polynomial sample and a
+small inverse polynomial step.
+\end{abstract}
+
+\section{A transition from linear prediction to majority}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $Y=f(X)$ a deterministic
+sign. Use the predictor
+\[
+ F(X)=\sum_{i=1}^m a_i \phi(w_i^\top X),\qquad \phi=\tanh .
+\]
+Initialize all entries independently, $w_{ij}^0\sim N(0,1/d)$,
+$a_i^0\sim N(0,1/m)$. Take one sample of $n$ independent labeled
+inputs. At each iteration subtract $\eta$ times the gradient
+of the sample average of $(F-Y)^2/2$ from every parameter.
+There are no biases. Write $\loss_k=\E_X (F_k(X)-Y)^2$ for
+the squared error at step $k$ on a fresh input given training.
+
+Use $m=\lceil d^{2-\eps}\rceil$ with $\eps>0$ a sufficiently
+small fixed constant. Write $L=\log d$ and
+$k(\tau)=\lfloor \tau m/(\eta L)\rfloor$. A signed majority
+means the majority of three different input bits with any
+choices of signs, including a possible sign change of the output.
+
+\begin{theorem}\label{thm}
+There is a constant $\tau_*>0$ specified below. For any fixed
+$T>\tau_*$, take $n\ge d^A$ and $0<\eta\le d^{-A}$ with
+$n,\eta^{-1}$ polynomial in $d$ and $A$ sufficiently large.
+The following limits hold in probability.
+\begin{enumerate}
+\item For signed majority on any three bits,
+\[
+ \loss_{k(\tau)}\longrightarrow
+ \begin{cases}
+ 1/4,&0<\tau<\tau_*,\\
+ 0,&\tau_*<\tau\le T .
+ \end{cases}
+\]
+Convergence is uniform on compact subintervals of these ranges.
+With probability tending to one, every predictor in the affine
+linearization at initialization has squared error at least $1/4-o(1)$.
+\item For three-bit parity with either sign,
+$\min_{k\le k(T)}\loss_k\to1$.
+\item Among rules depending on at most three bits,
+$\loss_{k(T)}\to0$ if and only if the rule is eventually a
+signed input bit or a signed three-bit majority, allowing these
+choices to vary with $d$.
+\end{enumerate}
+\end{theorem}
+
+The distinction between majority and parity concerns the time
+needed to learn them. At longer times the same nonlinear
+mechanism can also help a pure parity \cite{three}.
+The sample and step requirements in Theorem~\ref{thm} are
+deliberately conservative. In particular, this theorem gives
+no sample advantage over fitting coefficients of cubic
+polynomials, and the proof takes more examples than parameters.
+
+\paragraph{The obstruction for the linearization.}
+Let $\mathcal V$ be the span in population $L^2$ of the
+initial network, all its first parameter derivatives and the
+$d$ input bits. The law of this span is invariant under
+permutations of the inputs. By orthogonality of the cubic
+parities, the expected squared length of the projection of
+any fixed such parity onto $\mathcal V$ is at most
+\[
+              \frac{1+m(d+1)+d}{\binom d3}=o(1).
+\]
+Now $\maj(X_1,X_2,X_3)=(X_1+X_2+X_3-X_1X_2X_3)/2$.
+Markov's inequality gives the claimed lower bound, even
+allowing arbitrary parameter displacements in the linearization.
+
+\paragraph{The transition time.}
+By symmetry take the first three bits and positive signs.
+Put $e=(1,1,1)/\sqrt3$ on these coordinates and zero elsewhere,
+$p=\sqrt3/2$, $\chi=X_1 X_2 X_3$, so $Y=p e^\top X-\chi/2$.
+Define, for $G\sim N(0,1)$,
+\[
+ c=\E\phi'(G),\qquad \sigma^2=\E\phi(G)^2-c^2,\qquad
+ g=-\frac{\E\phi'''(G)}{6\sqrt3},\qquad H=\frac{p\sigma^2}{c^2}.
+\]
+All three of $c,\sigma^2,g$ are positive. The residual variance
+uses nonlinearity, and $\E\phi'''(G)=\E[G\phi''(G)]<0$.
+The constant $\tau_*$ is the blow-up time of
+\begin{equation}\label{eq:blowup}
+ V'=\frac{4cgH}{\sigma^2}V^3+
+        \frac{3g^2}{\sigma^2}\frac{4c^2H^2}{\sigma^2}\tau V^5,
+ \qquad V(0)=\sqrt{4-2\eps}.
+\end{equation}
+Equivalently, with $A_*=4pg/c$,
+\[
+   \tau_*=
+   \frac{\sqrt{2/3}\exp(-\sqrt2\arctan(1/\sqrt2))}
+        {(4-2\eps) A_*}
+     \ \simeq\ \frac{1.70884}{4-2\eps}.
+\]
+Indeed the two coefficients are $A_*$ and $3A_*^2/4$.
+Setting $z=\tau V^2$ gives
+$\dd\log\tau/\dd z=1/[z(1+2A_* z+3A_*^2 z^2/2)]$.
+Integrate from zero, using $\tau/z\to1/(4-2\eps)$ there,
+then let $z\to\infty$.
+
+\paragraph{Idea of the proof.}
+Write $M=m/d$ and $R=\sqrt{m/L}$. The sum of squares of the
+weights in direction $e$ initially has order $M$.
+Fitting $p e^\top X$ with less residual noise makes this
+sum grow to order $R$. The largest initial projection on
+$e$, normalized by its standard deviation, has magnitude
+about $\sqrt{(4-2\eps)L}$. Even after this growth almost every
+row is too small to use its cubic correlation with the target.
+For the largest projection that correlation is now comparable
+to the effect of the remaining linear prediction error. Both
+the readout and the hidden weights respond to it. The two
+responses give the cubic and quintic terms of
+\eqref{eq:blowup} after dividing out the common linear growth.
+
+We analyze population gradient flow in physical time $t$.
+Section~\ref{sec:bounds} estimates the feature covariances.
+Sections~\ref{sec:early}--\ref{sec:exit} derive the scalar
+equation up to the time when one row separates from all the
+others. Sections~\ref{sec:late}--\ref{sec:finish} show how
+that row fits the remaining error with the other neurons
+providing almost instantaneous linear corrections.
+Section~\ref{sec:sample} transfers the proof to finite data
+and discrete updates.
+
+\input{bounds}
+\input{early}
+\input{exit}
+\input{late}
+\input{finish}
+\input{sample}
+
+\begin{thebibliography}{9}
+\bibitem{three}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../three-bits/paper.pdf}{A single hidden unit learns three-bit parity by gradient descent}.
+Companion manuscript.
+\bibitem{single}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../single-neuron/paper.pdf}{Can one tanh neuron finish learning parity?}.
+Companion manuscript.
+\bibitem{tropp}
+J. A. Tropp.
+User-friendly tail bounds for sums of random matrices.
+\emph{Foundations of Computational Mathematics}
+12 (2012), 389--434.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a wide tanh network learns one hidden rule after another},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{How a wide tanh network learns one hidden rule after another}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+\begin{abstract}
+We prove that simultaneous gradient descent can fit a sum
+of several unknown nonlinear rules by discovering them
+one at a time. The network has one wide tanh layer, i.i.d.\
+Gaussian fan-in initialization, a linear readout and one
+learning rate for all weights. Training reuses a single
+sample of polynomial size which can be polynomially smaller
+than the number of parameters.
+
+On independent fair signs, the conditional mean of the label
+is a sum of functions on disjoint groups of bits, possibly
+with an additional linear term. We give sufficient conditions
+on each individual rule. In particular, the algorithm
+recovers any fixed number of sufficiently weak soft votes
+on five bits in the parameter range given below. A formula
+using the third-degree Fourier coefficients gives the
+discovery time of each rule. Rules of the same strength
+are learned in separate episodes even though their times
+are asymptotically equal. Already discovered units continue
+to train and remain accurate. A linear component supplied
+by many small neurons adjusts throughout the process.
+\end{abstract}
+\section{Adding up locally learnable rules}
+Suppose a neural network can learn each of several functions
+separately. Will it learn their sum? One might imagine a
+greedy procedure. Look for the easiest feature in the
+residual. Fit it and subtract it. Repeat. Actual gradient
+descent has no such explicit procedure. Every neuron is updated
+at every step using a common prediction error. A neuron
+partly aligned with two different features could be more
+useful initially than a neuron specializing in either, and
+even a good fit of one feature could be lost while learning
+another.
+
+For one setting we can prove the greedy description and
+identify its measure of difficulty. The inputs are uniform
+bits and the width is slightly larger than the square of
+their number. After an initial linear regression, each
+successful neuron starts in a direction selected by the
+third-degree coefficients of the residual. It can then
+use higher-order information to change its weights.
+We give a local test involving only the bits of one
+rule and one independent normal variable. If each rule
+passes, the algorithm can combine them. The test includes
+a stability condition at the end of fitting a rule.
+It is imposed on the teacher. There is no corresponding
+restriction on the student weights.
+
+The proof extends the first transition analyzed in
+\cite{first}. Two additional arguments will be important.
+The first controls competition even for neurons that can
+benefit from several rules, which might have very different
+strengths. The second includes the already successful neurons
+among the variables that adjust quickly to changes in the
+remaining weights. We compare to a sequence of local fits,
+one for each set of known rules, and prove that ordinary
+gradient descent follows this sequence.
+\input{statement}
+\input{examples}
+\input{scalar}
+\input{ordering}
+\input{fit}
+\input{tracking}
+\input{active}
+\input{effective}
+\input{isolation}
+\input{assembly}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{sample} Same authors, \href{../sample-size/paper.pdf}
+{\emph{How many examples does a tanh network need to learn parity?}}.
+\bibitem{five} Same authors, \href{../five-signs/paper.pdf}
+{\emph{Recovering a five-bit tanh teacher at every readout scale up to one}}.
+\bibitem{anal} Same authors, \href{../five-analytic/paper.pdf}
+{\emph{Learning a smooth vote on five hidden bits by gradient descent}}.
+\end{thebibliography}
+\end{document}

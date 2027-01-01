@@ -1,0 +1,119 @@
+\begin{abstract}
+An extra linear layer before a wide tanh layer changes how fast
+gradient descent learns parity on three unknown bits. We prove
+a sharp transition from test squared error one to zero in elapsed
+time $t$ of order $d^2/((m/d)\log^2m)$, for $m=d^{13/8}$
+hidden units in each layer. With the same step size and no extra
+layer, the network still has error one even at times larger by
+a factor of order $m/d$ with a small constant. Both use Gaussian
+fan-in initialization and ordinary full-batch gradient descent
+on squared loss, on one large polynomial sample of uniform bits.
+The representable functions are the same. In the factored
+network a single neuron grows to approximate a majority vote on
+the relevant bits while the other rows supply its linear
+correction. The speedup occurs because the parametrization
+accelerates motion of the hidden features relative to their
+readout.
+\end{abstract}
+
+\section{Two parametrizations of the same predictor}
+Let $X$ have $d$ independent uniform sign coordinates and let $Y$
+be a signed product of three distinct coordinates, with neither
+the sign nor the coordinates given to the learner.
+We use no biases. Write $\phi=\tanh$ and consider
+\[
+ F(X)=a^\top\phi(UX),\qquad U=VW,\qquad
+ W\in\R^{m\times d},\quad V\in\R^{m\times m},\quad a\in\R^m .
+\]
+All entries start independently Gaussian, with zero means and
+variances $1/d,1/m,1/m$ respectively. The comparison network
+trains $U,a$ directly with independent Gaussian entries of
+variances $1/d,1/m$. Each algorithm trains all its parameters
+on $n$ independent examples by full-batch gradient descent on
+half the mean squared error, reusing the sample and applying
+one step size $\eta$ to all entries. Elapsed time $t$ equals
+the number of updates times $\eta$. We round observation times
+to a nearest update.
+
+\begin{theorem}\label{thm}
+Take $m=\lceil d^{13/8}\rceil$, $M=m/d$, $n\ge d^A$ and
+$0<\eta\le d^{-A}$, where $A$ is a sufficiently large fixed
+constant and $n,\eta^{-1}$ are polynomial in $d$. For a standard
+normal $G$ put
+\[
+ c=\E\phi'(G),\quad \sigma^2=\E\phi(G)^2-c^2,\quad
+ \gamma=-\E\phi'''(G),\quad
+ t_*=\frac{\sigma^2 d^2}{4\gamma^2 M}
+                  \left(\frac{3}{2\log m}\right)^2 .
+\]
+Let $0<\delta<1$ be fixed. With probability tending to one
+over initialization and sampling the following hold for the
+population mean squared error.
+\begin{itemize}
+ \item With $U=VW$, its minimum through $(1-\delta)t_*$
+ is $1+o(1)$. By $(1+\delta)t_*$ it is $o(1)$.
+ \item With $U$ trained directly, its minimum through
+ $(1-\delta)Mt_*$ is $1+o(1)$.
+ \item In either model every predictor in the affine
+ linearization at initialization has error at least $1-o(1)$.
+\end{itemize}
+\end{theorem}
+
+All time comparisons use the same numerical step size. An
+equivalent time rescaling for a learner that could set hidden
+and output rates separately would make for a different
+comparison. The large powers in the sample and step assumptions
+serve to approximate the population evolution. The result gives
+no sample advantage over fitting cubic polynomials.
+The affine claim follows immediately. The dimension of the
+span of all initial derivatives and the initial output is at
+most $m(d+1)$ by the chain rule and the linear readout.
+Permutation invariance gives expected squared projection of
+any fixed three-bit parity at most $m(d+1)/\binom d3=o(1)$.
+Use Markov's inequality.
+
+In the proof choose the signs so $Y=-X_1X_2X_3$ and denote
+these three coordinates by $I$. This uses only symmetries of
+the initializations and training rule. Write $u_i$ for a row
+of $U$. There are two stages of competition among these rows.
+First each row approximately follows a scalar growth equation
+driven by $\prod_{j\in I}u_{ij}^2$. This is the mechanism
+analyzed for a single hidden layer in \cite{parity}.
+Then the fastest row escapes the approximation. With our
+additional linear factor its input weights keep growing much
+faster than its readout, until tanh saturates on the three
+bits. We use the identity
+\[
+ \operatorname{sign}(X_1+X_2+X_3)=(X_1+X_2+X_3+Y)/2.
+\]
+Even a perfect majority vote has unwanted linear components.
+The other neurons keep adjusting to remove them.
+
+\paragraph{Effective equations.}
+We analyze population gradient flow first, with dot denoting
+physical time derivative. Let $L=\tfrac12\E(F-Y)^2$.
+In $(a,U)$ coordinates let $G_U=-\nabla_U L$, and set
+\[
+ S=W^\top W,\qquad T=VV^\top,\qquad
+ \PP(H)=HS+TH.
+\]
+The equations in the factored model close exactly:
+\begin{equation}\label{eq:effective}
+ \begin{split}
+ \dot a&=-\nabla_a L,\qquad \dot U=\PP(G_U),\\
+ \dot S&=U^\top G_U+G_U^\top U,\quad
+ \dot T=UG_U^\top+G_U U^\top .
+ \end{split}
+\end{equation}
+We use $N=M$ for this model. For the comparison set $N=1$,
+$S=I,T=0$ constant, omitting their equations.
+Both flows exist at all finite times by energy dissipation and
+Cauchy--Schwarz applied to the original parameters.
+
+The norm $|\cdot|$ is Euclidean, including Frobenius norm
+on matrices, and $\|\cdot\|$ denotes operator norm.
+Write $u\pl v$ for $u\le C(\log d)^C v$ with fixed
+constants throughout, allowing changes of $C$. We use $d^{-c_1}$
+for a small inverse power, with the positive exponent allowed
+to decrease. Statements with random estimates hold on events
+of probability tending to one.

@@ -1,0 +1,221 @@
+\section{Where the discoveries start}\label{sec:peaks}
+
+We now study the initial cubic and the changes caused
+by fitting gates. Put $D_\act=Q_\act/\Lambda$,
+$D=D_\emptyset$. The maximum of $Q_\emptyset$ is
+indeed $\Lambda$ from \eqref{eq:clock}, because neither
+the linear component nor the even part of $Y$ affects
+the cubic.
+
+\subsection{Maxima of a cycle of cubics}
+
+\begin{lemma}\label{lem:peak}
+On the unit sphere of $\R^I$, $|D|$ has $q$ pairs of
+maxima, of common height one, at $\pm\theta_j$ with
+$|\theta_j-e_j|\lesssim q^{-1}$. Also
+$\Lambda=\lambda+O(q^{-1})$. Outside small fixed caps
+around the maxima the height is uniformly separated
+from one. Near $\pm e_j$ whenever $j\notin\act$,
+the spherical Hessian of $-\log|D_\act|$ is between
+fixed positive multiples of identity. The corresponding
+local extremum is within $O(q^{-1})$ of $\pm e_j$,
+and on each fixed multiple of this $q^{-1}$ scale
+\begin{equation}\label{eq:peak}
+    |D_\act|=1+O(q^{-2}),\qquad
+                |\nabla_{\rm sph} D_\act|\lesssim q^{-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first prove a uniform gap away from the pure
+directions for the sum of the template cubics. Each
+triple has the same positive coefficient $b_3$, so
+we can take absolute values of all coordinates.
+On a single block the elementary symmetric cubic has
+maximum $2/\sqrt5$ at five equal coordinates, using
+the elementary symmetric mean inequality. This gives
+$\lambda=2b_3/\sqrt5$.
+
+On any finite chain the maximum is still $\lambda$.
+Here is the separator argument from \cite{overlap}.
+Fix the weight $a$ of a shared bit. On either side
+the contribution is of the form $A t^{3/2}+a B t$
+for nonnegative $A,B$, for fixed directions and
+squared norm budget $t$ on that side. The two budgets
+sum to $1-a^2$. If both are positive at a maximum,
+both $A$'s must vanish by strict convexity in the split
+when either is positive. But then the only surviving
+triples contain the fixed bit. Their total is at most
+$\frac32 b_3 a(1-a^2)\le b_3/\sqrt3<\lambda$, since
+the pairs on either group of four other bits contribute
+at most $3/2$ times their squared norm. Hence the
+maximizer uses only one side together with the shared
+bit. Iterating leaves only one block. For disjoint
+pairs the uniform gap follows by compactness on a pair
+and the sum of cubes bound across the pairs.
+
+For cycles with $q\to\infty$, suppose a sequence of
+nonnegative unit vectors has value at least
+$\lambda-o(1)$. Recenter at the largest block norm,
+bounded below since $\sum_j |z_{I_j}|^3\le
+2\max_j |z_{I_j}|$. Along a subsequence every finite
+interval about this block has a limit on the infinite
+chain. Denote the norm of the resulting vector by
+$r\in(0,1]$. Its value is at most $\lambda r^3$, by
+truncation to finite chains and absolute convergence.
+The remaining mass can contribute at most
+$\lambda(1-r^2)^{3/2}$ in the limit. Indeed split the
+bits into those in a centered interval of gates and
+all others. Each part alone gives a chain bound.
+Terms straddling the cut involve a bit at the boundary
+of the interval, with only boundedly many such terms.
+Their cost tends to zero on first taking the sequence
+limit for each fixed interval and then letting the
+interval grow, by square summability. The two bounds
+force $r=1$. The infinite chain maximizer is supported
+on one block, by applying the same separator argument
+at every shared bit. In fact, if two positive coordinates
+do not belong to a common block, some shared bit
+strictly separates them. Thus the vectors tend in
+norm to the pure direction after recentering. On
+restoring signs, equality in the absolute bound requires
+all the triple products in that block to have the same
+sign, hence the five oriented coordinates have the
+same sign. This proves the uniform gap and convergence
+of the maxima.
+
+For any subset of retained template gates containing
+$j$, $e_j$ is still a nondegenerate spherical maximum.
+In the internal tangent space use the strict curvature
+on the single block, also immediate from its equal
+off-diagonal ambient Hessian. In the external directions
+only neighbors contribute to the ambient Hessian.
+They act on disjoint sets of four bits, with off-diagonal
+entries $b_3/\sqrt5$ and diagonal zero. Thus the
+external ambient norm is at most $3b_3/\sqrt5$,
+whereas the spherical correction subtracts
+$3\lambda=6b_3/\sqrt5$ times identity. Mixed entries
+vanish. These estimates are uniform in $q$ and give
+strict curvature in a fixed cap by the derivative bounds.
+The same estimates apply at the negative direction
+with reversed sign.
+
+By Section~\ref{sec:fit}, the true cubics are perturbations
+of their respective template sums by $O(q^{-1/2})$
+through two derivatives. Thus the initial absolute
+maxima occur one per cap, with equal heights by
+transitivity of either design and oddness. At the
+centers the value changes only by $O(q^{-1})$ and the
+angular gradient is $O(q^{-1})$, also for every
+$Q_\act$ retaining $j$, by \eqref{eq:near} and the
+initial coefficient bounds. Strict curvature gives
+the stated locations and the improved estimate on
+$\Lambda$. Finally \eqref{eq:near} makes the difference
+of values between the initial and later cubics only
+$O(q^{-2})$ at the centers. Taylor expansion gives
+\eqref{eq:peak}.
+\end{proof}
+
+\subsection{A cap probability}
+
+Consider a trajectory in $\R^I$ with $v$ as time, for
+a fixed set of already learned gates:
+\begin{equation}\label{eq:race}
+         \dot y=D_\act(y)\nabla D_\act(y)/12 .
+\end{equation}
+For $r=|y|$, $\theta=y/r$, $s=r^{-4}$,
+\[
+     \dot s=-D_\act(\theta)^2,\qquad
+      \dot\theta=D_\act(\theta)\nabla_{\rm sph}
+                              D_\act(\theta)/(12s).
+\]
+In the clock $u=\log(r/r_{\rm initial})$ the angular
+field is $\nabla_{\rm sph}\log|D_\act|/3$.
+Near a signed direction on a retained gate this field
+contracts toward the local extremum. In particular
+on a small fixed cap the remaining time before
+infinite radius is
+\begin{equation}\label{eq:clockJ}
+    s J_\act(\theta),\qquad
+    J_\act(\theta)=\int_0^\infty
+        4\e^{-4u}D_\act(\theta(u))^{-2}\,\dif u ,
+              \qquad \theta(0)=\theta .
+\end{equation}
+These functions have uniformly bounded derivatives
+through order three on the caps. In a fixed small
+chart around a maximum the field has negative definite
+symmetric derivative part and bounded derivatives
+through order three. The successive variation equations
+are damped with bounded forcing terms from lower
+variations. This justifies differentiation.
+In particular on $O(q^{-1})$ neighborhoods of the
+retained signed directions, \eqref{eq:peak} gives
+\begin{equation}\label{eq:smallJ}
+             J_\act=1+O(q^{-2}),\qquad
+                    |\nabla_{\rm sph}J_\act|\lesssim q^{-1}.
+\end{equation}
+
+Use the initial set $\act=\emptyset$ and write
+$\mathcal B(y)=sJ_\emptyset(\theta)$.
+For $g\sim N(0,\mathrm{Id}_{|I|})$ the probability
+of being in the two caps for $j$ with
+$\mathcal B(g/R_0)\le v$ satisfies
+\begin{equation}\label{eq:prob}
+       F_j(v)\asymp R_0^{-1}\exp(-R_0^2 v^{-1/2}/2)
+                       \qquad (|v-v_0|\le 2W).
+\end{equation}
+We verify the dimension-dependent part of the cap
+estimate of \cite{clean}. In tangent coordinates $z$
+at a signed maximum $e=\pm\theta_j$, let
+$H_0=-\nabla^2_{\rm sph}\log|D|(e)$ and
+$M=H_0(\mathrm{Id}+H_0/6)^{-1}$.
+Then $J_\emptyset=1+z^\top M z+O(|z|^3)$ by
+\eqref{eq:clockJ} since the linear angular flow is
+$\e^{-u H_0/3}z$. The eigenvalues of $H_0$ lie in
+a fixed positive interval. For the initial template
+sum the corresponding Hessian is $3\,\mathrm{Id}$
+except in boundedly many directions, those on the
+block and its neighbors. At $e$ the operator norm
+of the change is $O(q^{-1})$ by the initial Hessian
+estimate of Section~\ref{sec:fit}, the normalization
+and the $O(q^{-1})$ movement of the maximum, transporting
+the tangent space by a rotation of this size. Thus
+$\det(M/2)$ stays bounded above and below by positive
+constants, since the dimension is $O(q)$.
+
+For detail write $g=t e+z$, $z\perp e$, and set
+$R_v=R_0 v^{-1/4}$. On $|z|\le N^{1/10}$ the cap
+threshold is a positive lower cutoff on $t$ with
+\[
+ t^2=R_v^2+z^\top(M/2-\mathrm{Id})z+
+                                      O(|z|^3/R_v).
+\]
+Indeed solve $|g|^2=R_v^2 J_\emptyset(g/|g|)^{1/2}$,
+which requires $|g|\ge R_v$, and use the angular
+expansion near this radius. The left minus right side
+is increasing for larger $t$ since the derivative
+of $J_\emptyset$ is $O(|z|/t)$ in angle. Integrating
+the one-dimensional normal tail leaves a Gaussian
+integral with precision $M/2$ and a factor comparable
+to $R_v^{-1}\exp(-R_v^2/2)$. The cutoff has negligible
+effect on this integral since $q\le N^{1/100}$.
+The discarded region in the cap requires
+$|g|^2\ge R_v^2+c N^{1/5}$ by the positive curvature
+of $J_\emptyset$, giving a negligible chi-square
+tail even allowing a factor $\exp(O(q\log N))$.
+This proves \eqref{eq:prob}.
+
+Initialize with the $m$ vectors $g_i$ of the scaled
+Gaussian input weights $\sqrt d\,w_i^0$ on $I$.
+Write $B_{ij}$ for the initial time $\mathcal B(g_i/R_0)$
+on the cap pair of $j$, and infinity outside it.
+With probability tending to one,
+\begin{equation}\label{eq:localized}
+    \left|\min_i B_{ij}-v_0\right|\le W/2
+             \quad\text{for all }j,\qquad
+      \max_i |g_i|/R_0\le1+C q\log N/N .
+\end{equation}
+Indeed $m F_j(v_0\pm W/2)\asymp q^{\pm5/2}$
+by \eqref{eq:prob}, and the norm bound is a
+chi-square tail. We will not require these initial
+minima to give the actual order of discovery.

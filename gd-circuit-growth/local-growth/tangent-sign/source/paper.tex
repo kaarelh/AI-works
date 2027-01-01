@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What the initial tangent space misses in a Boolean vote},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{What the initial tangent space misses in a Boolean vote}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+
+\begin{abstract}
+A trained classifier can beat every linearized version
+of itself even if the comparison allows arbitrary
+coefficients, a bias and a polynomial of degree four.
+We show this for a growing vote of hidden five-bit
+rules that a wide tanh network learns from the final
+Boolean label. We also find the exact
+limiting error of the best degree-four polynomial
+threshold on the vote. The proofs separate two issues.
+The fifth-degree signal has negligible projection onto a
+random tangent space. To turn that observation into a
+classification bound, we prove that every score in an
+enlarged tangent space has first absolute moment comparable
+to its root second moment. The same argument gives
+classification lower bounds for high-degree parities.
+\end{abstract}
+
+\section{The comparison}
+Take $d$ independent uniform signs $X_1,\ldots,X_d$
+and independent $w_i\sim N(0,I_d/d)$ for $1\le i\le m$.
+Let $\phi=\tanh$. Write $P_l$ for orthogonal projection
+in $L^2(X)$ onto level $l$ of the Fourier expansion,
+with basis $\chi_D(X)=\prod_{i\in D}X_i$, $|D|=l$.
+Use $P_{\le l},P_{\ge l}$ for the corresponding sums.
+Our class of scores is
+\begin{equation}\label{eq:class}
+ \cH_k=\left\{p(X)+\sum_{i=1}^m
+ \left[r_i\phi(w_i^\top X)+(b_i^\top X)\phi'(w_i^\top X)\right]
+       :\ \deg p<k\right\},
+\end{equation}
+where all real coefficients may be chosen after seeing
+the weights and the population labels. This contains the
+affine tangent space of a one-hidden-layer bias-free
+network $\sum_i a_i\phi(w_i^\top X)$ at initialization.
+A classifier takes the sign of its score with a fixed
+tie convention.
+
+Consider $q\to\infty$ disjoint five-bit blocks,
+$5q\le d/2$. Write $K_{l,j}$ for the sum of all level-$l$
+characters on block $j$. Arbitrary fixed input sign
+changes are allowed. Set
+\begin{align*}
+ U_j&=-K_{3,j}/\sqrt{10},& V_j&=K_{5,j},&
+ A&=q^{-1/2}\sum_j U_j,& B&=q^{-1/2}\sum_j V_j,\\
+ a&=289\sqrt{10}/\sqrt{1117171},&
+ b&=531/\sqrt{1117171},&
+ Z&=aA+bB,& s&=\sgn Z .
+\end{align*}
+The two components are uncorrelated and have unit variance.
+The coefficients follow from the identity on a single block
+\[
+ 106600\tanh((\log 2)K_1)=34017K_1+27(-289K_3+531K_5),
+\]
+verified by substituting $K_1=1,3,5$ and using oddness.
+
+\begin{theorem}\label{th:vote}
+Let $Y$ be any signed label disagreeing with $s$ with
+probability $o(1)$. Then
+\begin{enumerate}
+\item The smallest classification error of a polynomial
+threshold of degree at most four tends to
+$\arccos(a)/\pi$, approximately $16.8\%$. The sign of $A$
+attains this limit.
+\item For any fixed $\epsilon>0$ and $m\le d^{4-\epsilon}$,
+with probability tending to one over the initial weights,
+every score in $\cH_5$ has classification error at least
+$c(\epsilon)>0$.
+\end{enumerate}
+\end{theorem}
+
+The learning result in \cite{growing}, with the Boolean
+construction there or in \cite{margin}, gives deterministic
+examples of such $Y$ on which the trained network's
+classification error tends to zero. Specifically one
+can take $q\le(\log d)^{1/100}$ diverging,
+$m=\lceil d^{2+\alpha}\rceil$ with fixed
+$0<\alpha\le1/100$, independent readouts $N(0,1/m)$,
+polynomial sample size $n\ge d^{3+\delta}$ with fixed
+$\delta>0$, and a common inverse-polynomial step
+$\eta\le d^{-600}$. The learner updates all weights by
+full-batch gradient descent on half the sample mean
+squared error for time $d^2$ in step-size units.
+This comparison uses a particular choice of the labels
+near the vote. For the unmodified vote, \cite{clean} gives the same
+separation at its prescribed earlier stopping time.
+
+\begin{theorem}[Parities]\label{th:parity}
+Fix $k\ge1$ and $\epsilon>0$, with $m\le d^{k-1-\epsilon}$.
+For any fixed sequence of sets $D$ of sizes between $k$
+and $d-k$, with probability tending to one every score
+in $\cH_k$ has classification error at least
+$c(k,\epsilon)>0$ against $\chi_D$.
+\end{theorem}
+
+We prove the tangent-space results first. The final section
+gives the precise error for polynomial thresholds. It uses
+only the law of the blocks.
+\input{norm}
+\input{witness}
+\input{sharp}
+
+\begin{thebibliography}{9}
+\bibitem{growing} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../growing/paper.pdf}{\emph{Learning a growing collection
+of hidden five-bit rules}}.
+\bibitem{margin} Same authors,
+\href{../margin-vote/paper.pdf}{\emph{A Boolean vote
+learned one gate at a time}}.
+\bibitem{clean} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a
+sum of hidden five-bit rules}}.
+\bibitem{od} R.~O'Donnell, \emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014.
+\bibitem{tropp} J.~A. Tropp, \emph{An introduction to matrix
+concentration inequalities}, Foundations and Trends in
+Machine Learning 8 (2015), 1--230.
+\end{thebibliography}
+\end{document}

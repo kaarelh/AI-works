@@ -1,0 +1,95 @@
+\section{Training and the time of the transition}\label{sec:train}
+Let $X$ be uniform on $\{-1,1\}^d$, $Y\in\{-1,1\}$, and
+$f(X)=\E[Y\mid X]$. Both the rule and the noise may depend
+on $d$. Write $\|\cdot\|_2$ for root mean square over a fresh
+input and $\loss(F)=\|F-f\|_2^2$. The test error against
+another noisy label is $\loss(F)+1-\|f\|_2^2$.
+For $I\subseteq[d]$, let $\chi_I=\prod_{j\in I}X_j$ and
+$\widehat f(I)=\E f\chi_I$. For a fixed odd $k\ge3$ put
+\[
+ \ie=\{I:|I|<k,\ |I|\ \text{odd}\},\quad
+ f_{<}=\Pi f=\sum_{I\in\ie}\widehat f(I)\chi_I,\quad
+ f_>=f-f_{<},\quad L_0=\|f_>\|_2^2 .
+\]
+Here $\Pi$ denotes the same orthogonal projection for every
+function. Even levels remain in the error since our network
+is odd. The degree-$k$ polynomial and radius statistic are
+\begin{equation}\label{eq:stat}
+ Q(z)=(-1)^{(k-1)/2}\sum_{|I|=k}\widehat f(I)
+                      \prod_{j\in I}z_j,\qquad
+ \lambda_d=\max_{|\theta|=1}Q(\theta).
+\end{equation}
+By oddness this is also the largest absolute value. It is
+the spectral norm of the symmetric tensor with polynomial $Q$.
+
+Use $F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X)$ with
+$\phi(t)=\tanh(\gamma t)$ at a fixed slope $\gamma>0$.
+Use independent initial values
+$w_i^0\sim N(0,I_d/d)$, $a_i^0\sim N(0,1/m)$, no biases
+and no additional multiplier. Update \emph{all} entries by
+full-batch gradient descent at the same fixed step size $\eta$
+on the half mean squared loss on one sample of $n$ independent
+examples. Time $t$ is steps times $\eta$, rounding to a step.
+Throughout take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad
+ 0<\alpha\le 1/100,\qquad n\ge d^{k+\epsilon},\qquad
+ 0<\eta\le d^{-200k}
+\]
+with $\alpha,\epsilon>0$ fixed and $n,\eta^{-1}$ polynomial.
+In particular the parameter count can exceed $n$ by a power.
+The small exponent $\alpha$ provides room for the initial fit:
+with $m/d^{k-2}$ only of order $d$, fitting the target's
+degree-$(k-2)$ component could already affect the leading
+competition between rows.
+
+\paragraph{Observation rule.}
+Let $D=d^{k-1}$, $N=\log d$, and choose a fixed budget $B>0$.
+Take $K=N^{A_0}$ with $A_0$ a sufficiently large fixed
+constant, and take $s>0$ sufficiently small and fixed. The
+choices depend on the fixed parameters, not on the target.
+Monitor $x_{\max}=\max_i |w_i-w_i^0|$ in Euclidean distance.
+\begin{enumerate}
+ \item Run up to $t(B)=B(d/(2\log m))^{k-1}$, stopping
+ this phase at the first $x_{\max}\ge K/\sqrt d$.
+ \item If the threshold is never met by the budget, output
+ the last predictor. Otherwise continue until $x_{\max}\ge s$,
+ then train for another $\log\log d$ units of elapsed time
+ and output the predictor. Cap at $2t(B)$.
+\end{enumerate}
+Deciding whether to extend the run at a small displacement
+lets us describe a full transition even when that transition
+occurs very close to the budget.
+
+For a standard Gaussian $G$ let $\sigma^2$ be the squared
+error of projecting $\phi(G)$ onto polynomials of degree
+less than $k$. Write $c_k=|\E\phi^{(k)}(G)|>0$,
+$\kappa=c_k^2/\sigma^2$. Positivity follows from the Fourier
+transform of $\phi'$ as in \cite{parity}.
+
+\begin{theorem}[First improvement]\label{th:gain}
+If $\lambda_d\to\lambda$, put
+\[
+ b_*=(2k(k-1)\kappa\lambda^2)^{-1},
+ \qquad b_*=\infty\ \text{when }\lambda=0 .
+\]
+With probability tending to one the following hold.
+\begin{enumerate}
+ \item For $B<b_*$ there is no crossing. The final predictor
+ is $f_{<}+o(1)$ in test root mean square. No earlier step
+ has test error below $L_0-o(1)$.
+ \item For $B>b_*$ a row reaches both thresholds at
+ times asymptotic to $t(b_*)$. At the first crossing the
+ unit direction $\theta$ of its displacement satisfies
+ $|Q(\theta)|=\lambda_d-o(1)$. At the second crossing
+ and at the end the test error is at most $L_0-c$ for
+ a constant $c>0$. At every fixed positive fraction below
+ $t(b_*)$ the predictor is $f_{<}+o(1)$ in root mean
+ square and no earlier error is below $L_0-o(1)$.
+\end{enumerate}
+\end{theorem}
+For example, an improvement by a fixed amount over $L_0$
+with high probability for some fixed budget is possible
+exactly when $\liminf\lambda_d>0$. This follows by
+subsequences, with uniform constants when the statistic
+is bounded below.

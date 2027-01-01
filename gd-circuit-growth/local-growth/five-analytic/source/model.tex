@@ -1,0 +1,123 @@
+\section{A teacher with finite weights}
+
+A useful test case for a theory of neural network learning
+is a teacher consisting of just one neuron. Even when the
+teacher lies in a five-dimensional coordinate subspace, the
+learner's initial weights have almost all of their norm
+on unrelated directions. The prediction must also reproduce
+how the desired neuron depends on the vote margin.
+Here the target has nonzero Fourier coefficients at degrees
+one, three and five. The linear response is learned first,
+the degree-three term selects a direction, and the fifth
+degree determines the scale.
+
+One might also ask what happens when the teacher fits
+only approximately. For example, can the network use
+information from more than five bits if the main signal
+comes from a single such vote? Theorem~\ref{th:oracle} shows
+that near this family of targets gradient descent learns
+the best approximation of the form
+$a\tanh(w^\top X)+l^\top X$, with no restriction on which
+bits may enter the neuron or the linear correction.
+
+Let $\phi=\tanh$, let $X$ consist of independent uniform
+signs, and put $S=\sum_{i=1}^5 X_i$ after arbitrary permutations
+and sign changes. We first study an equation for one neuron,
+then apply it to a network with one wide hidden layer.
+
+\paragraph{One neuron with an optimal linear correction.}
+Add an independent standard normal $G$ and write
+$\Pi$ for projection in $L^2$ onto the span of all inputs,
+including $G$. For a fixed $h>0$ put
+\[
+ H(s,r)=(I-\Pi)\phi(sS+rG),\quad H_h=H(h,0),\qquad
+ J(a,s,r)=\tfrac12\|H_h-aH(s,r)\|_2^2.
+\]
+Thus $J$ is half the mean squared error after optimal
+adjustment by a linear function. Consider
+\begin{equation}\label{eq:flow}
+ \dot a=-J_a,\qquad
+ \dot s=-(\delta/5)J_s,\qquad
+ \dot r=-\delta J_r,\qquad \delta>0.
+\end{equation}
+The factor $1/5$ arises from training five equal input
+weights separately. In applications the teacher is
+$c\phi(hS)$ and the physical readout is $ca$. With unit
+relative rates on physical parameters, gradient flow of
+the optimally corrected loss $c^2J$ gives \eqref{eq:flow}
+with $\delta=c^2$.
+
+\begin{theorem}\label{th:scalar}
+For every sufficiently large $h$ there exist
+$\delta_h>0$ and $s_h>0$ such that if
+\[
+ 0<\delta\le\delta_h,\qquad
+ 0<s(0)\le s_h,\qquad 0\le r(0)\le 1,\qquad
+ J(0)<\tfrac12\|H_h\|_2^2 ,
+\]
+the solution of \eqref{eq:flow} converges to
+$(a,s,r)=(1,h,0)$. Convergence is uniform over compact
+sets of allowed initial data and rates.
+At the solution the Hessian of the optimally corrected loss
+in all the original coordinates, allowing unequal bit weights
+and arbitrary additional independent bits, is positive definite
+with a lower bound independent of the number of such bits.
+\end{theorem}
+
+\paragraph{Full network.}
+Now let $X\in\{-1,1\}^d$ and train on $n$ independent pairs
+$(X,Y)$ with $Y$ a sign and $f(X)=\E[Y\mid X]=c\phi(h S)$.
+The network has no biases. Use
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+ \qquad w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m)
+\]
+with independent initial entries. Update all parameters
+simultaneously on the same sample by gradient descent on
+half the mean squared error at one step size $\eta$.
+Elapsed time is the number of steps times $\eta$, rounding
+observation times to a step. Write
+$\loss=\E_X(F(X)-f(X))^2$ for test error against the conditional
+mean on a fresh input given the training run.
+
+\begin{theorem}\label{th:network}
+Fix $h,\delta_h$ as in Theorem~\ref{th:scalar} and
+$0<c\le\min(1,\sqrt{\delta_h})$. Use
+$m=\lceil d^{2+\alpha}\rceil$ with $0<\alpha\le1/100$,
+$n\ge d^{3+\varepsilon}$, $0<\eta\le d^{-600}$ with
+fixed $\alpha,\varepsilon>0$ and $n,\eta^{-1}$ polynomial.
+Stop when any $|w_i-w_i^0|$ first reaches a sufficiently
+small fixed $\rho>0$, then train for $\log\log d$ additional
+units of elapsed time. Cap at $d^2$. Then $\loss\to0$ in
+probability. With probability tending to one a single row
+crosses this threshold during training, at time of order
+$d^2/\log^2 d$. Up to simultaneous negation of this row
+and its readout, their values at the end are within $o(1)$
+in Euclidean norm of the teacher's weights and readout.
+\end{theorem}
+
+Here $G$ in Theorem~\ref{th:scalar} models the contribution
+of initially unrelated input weights. The extra time in
+Theorem~\ref{th:network} lets this coefficient tend to zero.
+For comparison, before any fixed positive fraction below
+the crossing time, after fitting the linear coefficients,
+the error is still $c^2\|H_h\|_2^2+o(1)$. The argument
+uses the network reduction of \cite{first}.
+The main issue left by that reduction is convergence to
+an exact finite fit. It is important here that adjustment
+by an arbitrary linear function leaves \emph{two} different
+nonconstant degrees on the bits.
+
+\paragraph{Proof plan for the scalar theorem.}
+Set
+\[
+   T=\E H_h H(s,r),\qquad Q=\|H(s,r)\|_2^2,\qquad
+   E=\min_a 2J=\|H_h\|_2^2-T^2/Q
+\]
+for $s>0$, with optimal $a_*=T/Q$. We show that the
+gradient of $E$ points outward along the upper faces
+of a suitable rectangle in $(s,r)$ and has no zeros inside
+it except $(h,0)$. Near the origin we need a separate
+bound, since $a_*$ can be unbounded. We then show that
+at small $\delta$ the trajectory with a trained readout
+stays in the desired region and converges.

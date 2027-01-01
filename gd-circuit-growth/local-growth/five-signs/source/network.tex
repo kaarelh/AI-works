@@ -1,0 +1,77 @@
+\section{Consequence for a wide network}\label{sec:network}
+
+Let $X$ now be uniform on $\{-1,1\}^d$. Choose five distinct
+bits and arbitrary signs on them and write $S=u^\top X$
+for their signed sum. Let $Y$ be a random sign with
+$f(X)=\E[Y\mid X]=c\phi(hS)$, $h=\log 2$ and $0<c\le1$
+fixed. The network and its independent initial values are
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m).
+\]
+Train every entry by full-batch gradient descent on half
+the mean squared error using one sample of $n$ independent
+pairs. Choose the width and common step size as follows,
+with fixed $0<\alpha\le1/100$ and $\varepsilon>0$:
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\varepsilon},
+ \qquad 0<\eta\le d^{-600},
+\]
+with $n,\eta^{-1}$ polynomial. Time equals steps times
+$\eta$, rounding to a step. Stop at the first
+$\max_i|w_i-w_i^0|\ge\rho$ for $\rho>0$ sufficiently small
+and fixed, then train for another $\log\log d$ units of
+time. Cap the whole run at $d^2$.
+
+\begin{corollary}\label{cor:learn}
+With probability tending to one, the threshold is reached
+at a time asymptotic to
+\[
+        \frac{\sigma^2 d^2}{48c_3^2\lambda^2\log^2m},
+            \qquad \lambda=\frac{10 c b_h}{5^{3/2}} .
+\]
+At the end $\E_X(F(X)-f(X))^2=o(1)$ on a fresh input.
+The row reaching the threshold and its readout satisfy
+$|w_i-hu|+|a_i-c|=o(1)$ up to simultaneous negation.
+\end{corollary}
+
+\begin{proof}
+By symmetry let the first five bits have positive signs.
+The cubic statistic of \cite{first} is
+$c b_h\sum_{1\le i<j<k\le5}\theta_i\theta_j\theta_k$.
+Its unique unit maximizer is $u/\sqrt5$ and the maximum
+is $\lambda$. Indeed all active entries can be taken
+positive by taking absolute values and observing that
+inserting a missing entry improves the value to first
+order. No length is wasted on unused coordinates.
+Equality in taking absolute values requires every triple
+product positive, forcing all signs positive. Averaging
+unequal entries at fixed sum of squares improves both
+their sum and their product. The spherical Hessian is
+strictly negative there, since the ordinary Hessian on
+the five coordinates has equal positive off-diagonal entries
+and zero diagonal, and the sphere constraint subtracts
+$3\lambda I$. The quadratic gap condition of \cite{first}
+follows by compactness after combining unused coordinates
+into one.
+
+Take the First improvement and Isolated maximum theorems
+of \cite{first} with degree three and unit slope, at any
+fixed budget parameter exceeding
+$\sigma^2/(12c_3^2\lambda^2)$. Both preliminary and fixed
+thresholds in that analysis are reached within budget,
+with the stated asymptotic time. The deterministic flow
+there uses precisely \eqref{eq:gd} and \eqref{eq:seed}
+with $\tau=1/\sqrt{5d}$, by symmetry and the initial
+readout $d^{-3/2}c_3\lambda/\sigma^2$. The test error
+against $f$ is $2J+o(1)$ at matching times after the reset.
+The parameter comparison in the proof of the Isolated
+maximum theorem also gives $w_i=s u+r w_i^0+o(1)$ and
+$a_i=a+o(1)$, after orientation. The starting row has
+bounded norm with high probability uniformly over all
+possible choices. Apply Theorem~\ref{th:flow} to conclude.
+\end{proof}
+
+The test error against another sampled sign has the additional
+irreducible term $1-\E f(X)^2$. The conditional mean is the
+quantity recovered in Corollary~\ref{cor:learn}.

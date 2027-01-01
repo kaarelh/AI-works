@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which high-degree correlations can a wide tanh network learn?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\tf}{\widetilde O}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Sc}{\mathcal S}
+\newcommand{\rr}{\mathfrak r}
+\newcommand{\La}{\Lambda}
+\newcommand{\Pa}{P_{\mathrm{ref}}}
+\newcommand{\qa}{Q_{\ell}}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\zp}{\zeta}
+\newcommand{\bc}{b_*}
+\newcommand{\Xc}{\mathcal X}
+\newcommand{\ipg}{\langle\cdot,\cdot\rangle}
+\newcommand{\ddt}{\frac{\dd}{\dd t}}
+\newcommand{\PR}{\mathsf P}
+\newcommand{\Pro}{\mathsf P^\perp}
+\newcommand{\ang}{\theta}
+\title{Which high-degree correlations can a wide tanh network learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a Boolean target on independent fair bits with no
+correlations on odd levels below a fixed odd degree $k\ge3$.
+Its degree-$k$ Fourier coefficients form a symmetric tensor.
+We show that the spectral norm of this tensor determines
+whether gradient descent can make a constant improvement
+in squared error on the time scale $(d/\log d)^{k-1}$.
+For a nonvanishing norm we obtain the sharp transition
+constant. A single hidden unit moves in a direction that
+asymptotically maximizes the associated degree-$k$ polynomial
+on the unit sphere. The initial tangent space cannot make
+a constant improvement.
+
+The network has one fully connected hidden layer of
+$d^{k-2+\beta}$ tanh units with $2/3<\beta<1$, independent
+Gaussian fan-in initialization and one learning rate on all
+weights. We use full-batch training on a single large
+polynomial sample. The target may depend on all the bits.
+In particular, feature learning can succeed even when every
+individual correlation of degree $k$ tends to zero.
+\end{abstract}
+
+\section{A criterion for the first improvement}
+
+A parity on $k$ hidden bits has a single Fourier coefficient
+of degree $k$. A parity of $k$ votes can have its correlations
+spread over an enormous number of sets. A vote of many
+disjoint parities spreads its correlations in a different
+way. We ask when a wide tanh network can use such signals
+to make a constant improvement over predicting zero.
+
+Let $k\ge3$ be fixed and odd. Let $X$ be uniform on
+$\{-1,1\}^d$ and $Y=f_d(X)\in\{-1,1\}$ a deterministic sign.
+For $J\subset[d]$ use $\chi_J(X)=\prod_{i\in J}X_i$ and
+$\widehat f(J)=\E Y\chi_J(X)$. Assume
+\begin{equation}\label{eq:assume}
+    \widehat f(J)=0\qquad\text{for all odd }|J|<k .
+\end{equation}
+Even levels are unrestricted, since our predictions are odd.
+Set $\epsilon_j=(-1)^{(j-1)/2}$ for odd $j$ and define
+\begin{equation}\label{eq:tensor}
+ Q(z)=\epsilon_k\sum_{|J|=k}\widehat f(J)\prod_{i\in J} z_i,
+ \qquad \lambda_d=\max_{|\theta|=1} Q(\theta)
+              =\frac1{k!}\max_{|\theta|=1}|\E Y(\theta^\top X)^k|.
+\end{equation}
+Here $|\cdot|$ is Euclidean length. The second equality
+uses \eqref{eq:assume} to remove all terms with repeated
+indices and oddness of $Q$. Our normalization of the
+symmetric tensor has $Q$ as its polynomial. Its Frobenius
+norm is at most $1/\sqrt{k!}$ by Parseval, and $\lambda_d$
+is its spectral norm.
+
+Train the network
+\[
+   F(X)=\sum_{i=1}^m a_i \phi(w_i^\top X),\qquad
+   \phi(x)=\tanh(\alpha x),\qquad m=\lceil d^{k-2+\beta}\rceil
+\]
+for fixed $\alpha>0$ and $2/3<\beta<1$.
+Initialize all entries independently with
+$(w_i^0)_j\sim N(0,1/d)$ and $a_i^0\sim N(0,1/m)$.
+Use one sample of $n$ independent labeled examples.
+At each step subtract $\eta$ times the gradient of half
+the empirical mean squared error simultaneously from all
+entries. Assume $n\ge d^{600k}$ and $0<\eta\le d^{-200k}$
+with $n,\eta^{-1}$ polynomial in $d$. Let $t$ count updates
+times $\eta$, rounding observation times to a nearest step.
+Write $\loss(t)=\E_X(F(X)-Y)^2$ for squared error on a
+fresh input given the run.
+
+For $G\sim N(0,1)$ let $\sigma^2$ be the mean squared error
+of the best polynomial approximation to $\phi(G)$ of degree
+less than $k$. Set
+\[
+       \nu=\epsilon_k\,\E\phi^{(k)}(G),\qquad \kappa=\nu^2/\sigma^2 .
+\]
+Both $\sigma^2$ and $\nu$ are positive. For the latter use
+the positive Fourier transform of $\phi'$ and average over
+$G$ as in \cite[Section~3]{parity}.
+
+\begin{theorem}\label{thm:main}
+Suppose $\lambda_d\to\lambda$. Put
+\[
+   t(b)=b\left(\frac{d}{2\log m}\right)^{k-1},\qquad
+    b_*=\frac{1}{2k(k-1)\kappa\lambda^2}
+             \quad(\text{infinite if }\lambda=0).
+\]
+For each fixed $b>0$ away from equality, with probability
+tending to one:
+\begin{enumerate}
+ \item If $b<b_*$ then $\loss(t(b))=1+o(1)$ and
+ no earlier step has squared error below $1-o(1)$.
+ \item If $b>b_*$ then $\loss(t)\le1-c$ for every
+ $t(b)\le t\le d^k$ for a constant $c>0$.
+ At some step with $t\sim t(b_*)$ there is a hidden row
+ whose displacement $h=w_i-w_i^0$ satisfies
+ \[
+        |h|\sim(\log d)^{A_0}/\sqrt d,\qquad
+                  |Q(h/|h|)|=\lambda_d-o(1)
+ \]
+ for a sufficiently large fixed $A_0$. The same row moves
+ a fixed positive distance by time $t(b)$.
+\end{enumerate}
+Every predictor in the initial affine linearization has
+squared error at least $1-o(1)$ with high probability.
+\end{theorem}
+
+Without assuming a limit, the existence of a fixed improvement
+with high probability by some fixed multiple of
+$(d/\log d)^{k-1}$ is equivalent to $\liminf_d\lambda_d>0$.
+This follows by taking subsequences, since for $\lambda$
+bounded away from zero the constants in the improvement can
+be chosen uniformly. The theorem does not classify later
+training or determine when the error eventually tends to zero.
+The sample and step assumptions serve to control approximation
+of the population equations. They leave open the question of
+how few examples suffice.
+
+\paragraph{Examples.}
+For parity $\lambda_d=k^{-k/2}$ and the transition agrees
+with \cite{parity}, which additionally addresses strong
+learning. For the product of $k$ disjoint majorities on $l$
+bits each with $l$ odd, let $p_l$ be the expected absolute
+sum of $l$ independent signs divided by $\sqrt l$.
+Every nonzero coefficient of degree $k$ is
+$(p_l/\sqrt l)^k$, one coordinate from each majority.
+By Cauchy--Schwarz in each block and optimization over the
+block lengths on the sphere,
+$\lambda_d=p_l^k k^{-k/2}\to(2/\pi)^{k/2}k^{-k/2}$
+as $l\to\infty$. For majority of $l$ disjoint $k$-bit
+parities the corresponding value is
+$p_l k^{-k/2}/\sqrt l$, since the sum of the $k$th powers
+of the block lengths is at most one. Thus the latter rule
+fails the criterion on this clock, even though the squared
+Fourier mass in degree $k$ tends to $2/\pi$.
+Both examples satisfy \eqref{eq:assume}.
+
+\paragraph{Proof strategy.}
+We use the estimates for a parity target in \cite{parity}
+and the cubic analysis in \cite{cubic}, with their roles
+specified below. Before any individual neuron separates,
+the other neurons fit the unwanted low degrees. For a general
+target this produces a deterministic correction to the
+degree-$k$ polynomial in the equation for one neuron.
+Although this correction affects typical trajectories, the
+first neuron to move is governed to leading order by the
+maximum of $|Q|$. The extreme-value analysis allows many
+maximizers, even when they lie in no fixed coordinate set.
+
+The main issue after separation is that the moving neuron
+can depend on all the remaining neurons and point anywhere
+in a growing dimension. We approximate its possible paths
+by a list constructed using only its own initialization.
+The list is small enough for a simultaneous concentration
+argument. This works because only a bounded number of
+directions in the degree-$k$ tensor can cause rapid expansion
+of the path differences. We track these directions at
+successively larger displacement scales.
+
+\input{labels}
+\input{field}
+\input{extreme}
+\input{tracking}
+\input{winner}
+\input{paths}
+\input{finish}
+
+\begin{thebibliography}{9}
+\bibitem{parity}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../parity/paper.pdf}{How a tanh neuron learns parity}.
+Companion manuscript.
+\bibitem{cubic}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../cubic-direction/paper.pdf}{Which cubic features does gradient descent find first?}
+Companion manuscript.
+\bibitem{ledoux}
+M. Ledoux. \emph{The Concentration of Measure Phenomenon}.
+American Mathematical Society, 2001.
+\bibitem{odonnell}
+R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

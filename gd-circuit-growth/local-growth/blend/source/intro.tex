@@ -1,0 +1,145 @@
+\begin{abstract}
+We study a tanh network trained on a vote over hidden
+Boolean gates. Each degree in the vote can move at a
+different speed under gradient descent. With a small number
+of well-separated time scales, the network can learn all
+of them and fit the final threshold. For example, on
+independent fair bits a majority of many hidden majorities
+of three specified types of parity gates is learned from
+$d^{5+\epsilon}$ examples, for arbitrarily small fixed
+$\epsilon>0$. All gate locations and voting weights may be
+unknown.
+
+More generally we prove a result for the sign of a sum
+of diffuse Walsh polynomials on odd levels $k/2<j\le k$.
+A fully connected network with two tanh layers of widths
+$d^{k+\beta}$ and one, initialized with independent
+Gaussian fan-in weights, learns with vanishing squared error
+from $d^{k+\epsilon}$ examples. All parameters train on one
+sample at a common step size. The proof extends the analysis
+of a single degree in \cite{gates}. In the mixed case even
+orthogonal perturbations can depend on the signal. We
+identify the possible dependence, control the curvature at
+each successive time scale, and bound how long a growing
+perturbation can persist.
+\end{abstract}
+
+\section{Learning a vote with several Fourier degrees}
+Write $\chi_J(X)=\prod_{i\in J}X_i$ for products of independent
+fair signs $X\in\{-1,1\}^d$, and let $\chi_j$ list all
+characters of degree $j$. Fix an odd integer $k\ge5$ and
+a set $\mathcal J$ of odd integers $k/2<j\le k$ containing
+$k$. Let $\omega=(\omega_j)_{j\in\mathcal J}$ be a fixed
+unit vector with positive entries. The target is
+\begin{equation}\label{eq:target}
+  A_j=e_j^\top\chi_j,\quad |e_j|=1,\qquad
+  S=\sum_{j\in\mathcal J}\omega_j A_j,\qquad Y=\sign S .
+\end{equation}
+Take either fixed sign on ties. The vectors $e_j$ may depend
+on $d$ and are unknown to the learner. Use Euclidean length
+$|\cdot|$ for vectors and arrays, and operator norm
+$\|\cdot\|$ for matrices. To quantify how spread out a vote
+is, define
+\begin{equation}\label{eq:mu}
+ \mu(e_j)=\max_{1\le r<j}
+       \left\|\left((e_j)_{I\cup J}\mathbf1_{I\cap J=\varnothing}
+           \right)_{|I|=j-r,\ |J|=r}\right\|.
+\end{equation}
+Use zero for entries with an overlap. If each bit occurs
+in at most $D_0$ of the nonzero terms, the row and column
+sum bounds give $\mu(e_j)\le D_0\max_I|(e_j)_I|$.
+
+Train
+\[
+ F=a\phi(v^\top h),\qquad h=\phi(WX),\quad\phi=\tanh,\qquad
+ W\in\R^{m\times d},\quad v\in\R^m,\quad a\in\R .
+\]
+There are no biases. Initialize all entries independently
+Gaussian with zero means and variances $1/d,1/m,1$ in
+$W,v,a$ respectively. Draw one sample of $n$ independent
+inputs and labels, allowing independent flips of $Y$ at
+any fixed probability $(1-\nu)/2$ with $0<\nu\le1$.
+At each iteration subtract $\eta$ times the gradient of
+half the sample mean squared error on these labels from
+all entries simultaneously. Time $t$ is the number of
+iterations times $\eta$.
+
+\begin{theorem}\label{thm}
+Suppose $\max_{j\in\mathcal J}\mu(e_j)\le d^{-\gamma}$
+for fixed $0<\gamma\le1/2$. Fix $\epsilon>0$ and
+$0<\beta\le\min(\epsilon,\gamma)/200$. Use
+\[
+ m=\lceil d^{k+\beta}\rceil,\qquad M=m/d^k,\qquad
+ n\ge d^{k+\epsilon},\qquad 0<\eta\le d^{-100k},
+\]
+with $n,\eta^{-1}$ polynomial in $d$. For every sequence
+$t_d\to\infty$, $t_d\le M$, uniformly over all iterates
+with $t_d\le t\le M$,
+\[
+                  \E_X(F-\nu Y)^2\longrightarrow0
+                        \quad\text{in probability}.
+\]
+The expectation uses a fresh input given the run. In
+particular the sign error on clean labels vanishes.
+With probability tending to one every predictor in the
+affine linearization at initialization has squared error
+against $Y$ at least $1-2/\pi-o(1)$.
+\end{theorem}
+
+\paragraph{Three Boolean layers.}
+On each of many disjoint seven-bit blocks use a gate
+\[
+   g=\operatorname{Maj}(x_1x_2x_3,\ x_1x_4x_5,\ x_2x_6x_7).
+\]
+The expansion $\operatorname{Maj}(u,v,w)=(u+v+w-uvw)/2$
+has three degree-three terms and one degree-five term
+after substitution. For the sign of a weighted sum of such
+$g$'s, normalized to unit squared weight sum, the parameters
+are $k=5$, $\omega_3=\sqrt3/2$ and $\omega_5=1/2$.
+It suffices for the maximum absolute voting weight to
+decay as any power of $d$. Both degrees matter. The normal
+approximation below implies that deleting either component
+from the defining vote changes its sign with probability
+bounded away from zero.
+
+\paragraph{Arbitrary Boolean gates with masks.}
+Take any fixed Boolean function $g$ of $b$ bits. In each
+block give it $b$ disjoint products of two bits as inputs
+and multiply its output by a parity on $p>2b$ fresh bits,
+$p$ odd. The block size is fixed. Every character in the
+resulting expansion has degree in $[p,p+2b]$. For a diffuse
+vote on disjoint blocks of this form use the highest nonzero
+degree as $k$, and take $\omega_j$ to be the norm of
+the block's degree-$j$ coefficients. All nonzero degrees
+exceed $k/2$, and \eqref{eq:mu} is controlled by the largest
+voting weight up to a fixed factor. The same argument allows
+different block functions with fixed aggregate level norms.
+When only a single degree below five occurs, use
+\cite[Theorem~1]{gates}.
+
+The width and sample exponents pay for the highest degree
+in these constructions. The proof follows how the network
+learns the sum and saturates in that direction. It does
+not imply identification of the individual gates or a
+sample bound proportional to the size of the underlying
+circuit.
+
+\paragraph{The issue with several degrees.}
+On the levels of interest, a coefficient of degree $j$ in
+the bottleneck input evolves on the scale $d^j/m$.
+This can give a large discrepancy between the speeds of
+two signals in the same vote. There is also a new issue
+even after the speeds are separated. A degree-five function
+orthogonal to a degree-three signal $A_3$ can be the product
+$A_3 X_u X_v$ with two fresh signs. It is uncorrelated with
+the signal but has perfectly correlated magnitude. The
+normal approximation of \cite{gates} used independence of
+all orthogonal directions. We will need a replacement,
+and a stability argument for the new perturbations.
+
+We use the time interpolation, first-layer estimates and
+gradient comparisons from \cite{gates}, giving the details
+needed to check each extension. Our convention
+$u\pl v$, also written $u=O_{\log}(v)$, allows a factor
+$C(\log d)^C$. The notation $\|\cdot\|_p$ uses the
+population $L^p$ norm.

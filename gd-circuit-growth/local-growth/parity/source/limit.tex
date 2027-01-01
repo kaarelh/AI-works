@@ -1,0 +1,141 @@
+\section{From many bits to one Gaussian nuisance variable}\label{sec:limit}
+Let $G$ be standard normal independent of $X_S$, let
+$r_v=|v|$, and denote the limiting moments by
+\begin{align*}
+ T(u,r_v)&=\E Y\phi(u\cdot X_S+r_vG),\\
+ q(u,r_v)&=\|(I-\Pi_\infty)\phi(u\cdot X_S+r_vG)\|_{L^2}^2,
+\end{align*}
+where $\Pi_\infty$ projects onto polynomials of total degree
+at most $k-2$ in the signs and $G$. Even degrees are immaterial
+by oddness. Use $\mathcal J$ for the loss with these moments in
+place of $T_d,q_d$.
+
+\begin{lemma}[Radial approximation]\label{lem:radial}
+On every fixed bounded set of $u,v$ the two moments and their
+first derivatives in the physical vectors agree with the limiting
+moments to $O(|v|_\infty)$. For $T_d$ the same statement holds
+after dividing both moments by $\prod_{j\le k} u_j$ with smooth
+extension at zero. In particular the component of the nuisance
+gradient perpendicular to $v$ has the stated small size.
+\end{lemma}
+\begin{proof}
+First consider the expectation of $\psi(z+v\cdot X_{S^c})$ for
+smooth $\psi$ with bounded derivatives. Replacing signs one by
+one gives an error $O(\sum |v_i|^3)$ relative to the Gaussian
+expectation, including after differentiating in $z$. Its $v_i$
+derivative is $v_i$ times an expectation of $\psi''$ with that
+sign replaced by a uniform variable, by a central difference.
+This differs from the Gaussian derivative by
+$O(|v_i| |v|_\infty)$ by replacement and Gaussian integration by
+parts. These arguments prove the assertions about $T_d$ and
+the unprojected second moment, including the factored claim by
+central differences in the $k$ relevant bits.
+
+For a lower coefficient with a fixed set of relevant bits and
+a set $A$ of $j$ remaining bits, central differences in $A$
+give $\prod_{i\in A}v_i$ times a smooth expectation, with the
+signs in $A$ made uniform on $[-1,1]$. Its difference from
+the corresponding expectation with Gaussian noise is
+$O(|v|_\infty)$ including $u$ derivatives. In the $v$ gradient
+the preceding coordinatewise estimate applies off $A$.
+On $A$ both derivatives are $O(|v_i|)$ by centering. Thus
+the gradient error of the factor multiplying the monomial is
+$O(|v|_\infty)$ in Euclidean norm. In the sum of squares of
+these coefficients one may replace this factor by its Gaussian
+version with the same error, also for the gradient: the weights
+$\prod_{i\in A}v_i^2$ have bounded sum, and the sums of their
+absolute derivatives in each coordinate $i$ are $O(|v_i|)$.
+The sum of the weights equals $|v|^{2j}/j!$ with error
+$O(|v|_\infty)$ also in the gradient, by bounding repeated
+indices in the multinomial expansion. Gaussian integration by
+parts identifies the resulting term with the squared coefficient
+of the normalized $j$th Hermite polynomial times the chosen
+Walsh character. Sum over the finitely many choices.
+\end{proof}
+
+\begin{lemma}[Reaching fixed size]\label{lem:reach}
+For any sufficiently small fixed $\varepsilon>0$ the leader
+reaches $x=\varepsilon$ by slow time
+$\tau_0+O(B_0^{-2k+2})$. At that crossing,
+\[
+ u_j=\varepsilon+o(1),\quad
+ r_v=1+O(\varepsilon^2)+o(1),\quad
+ \frac{a_*}{\varepsilon^k}=\frac{c_k}{\sigma^2}
+                     +O(\varepsilon^2)+o(1),\quad
+ \mathrm{dist}(v,\R e)\pl d^{-1/2}.
+\]
+The test mean squared error is then
+$1-(c_k^2/\sigma^2)\varepsilon^{2k}
+ (1+O(\varepsilon^2))+o(1)$.
+\end{lemma}
+\begin{proof}
+We verify the growth assumptions of Section~\ref{sec:winner}
+simultaneously with that section's continuation. In a small
+fixed neighborhood of $u_j/x=1$, $|v|=1$ and
+$a_*/x^k=c_k/\sigma^2$, inside the tube, write
+$T_d=C_d(u,v)\prod u_i$. By Lemma~\ref{lem:radial},
+smoothness and symmetry in the relevant coordinates,
+\[
+ C_d=c_k+O(x^2+||v|-1|+|v|_\infty),\quad
+ q_d=\sigma^2+O(x^2+||v|-1|+|v|_\infty).
+\]
+The first derivatives of either in $u_j$ are $O(|u_j|)$.
+The $\sigma^2$ here is the same as in
+Lemma~\ref{lem:mat}, by taking $u=0$ and $r_v=1$.
+In \eqref{eq:wODE}, the main contribution to
+$u_j\dot u_j$ is $a_* T_d\asymp x^{2k}$, with relative errors
+$O(x^2)+o(1)$. Thus $\dot x\asymp x^{2k-1}$,
+equivalently $y'\asymp y^{2k-1}$. Also
+\[
+ |\dot v|\lesssim x^{2k}
+   +\poly\, x^{2k-1}(d^{-1/2}+M^{-1/2}/y).
+\]
+Integrating in $x$ gives $|v-v^0|\lesssim x^2+
+d^{-1/2}\poly$ and, more precisely, $|v-v^0|\lesssim x$:
+in the integral the error in the derivative with respect to $x$
+is uniformly $o(1)$ and its integral is at most
+$d^{-1/2}\poly$ since $y=\sqrt d\,x$.
+For $p_v=\mathrm{dist}(v,\R e)$, the radial parts of the two
+gradients contribute $O(x^{2k}p_v)$ to its upper derivative.
+The remaining parts have size $O(x^{2k}|v|_\infty)$ by
+Lemma~\ref{lem:radial}. Since
+$|v|_\infty\le p_v+O(d^{-1/2}\poly)$, Gronwall in $x$ gives
+$p_v\pl d^{-1/2}$, strictly inside the tube.
+
+For the equalization of the coordinates, put
+$D_{ij}=u_i^2-u_j^2$. Both $C_d$ and $q_d$ are symmetric even
+functions of the relevant coordinates with uniformly bounded
+second derivatives. Consequently for either $f$,
+$|u_i\partial_i f-u_j\partial_j f|\lesssim |D_{ij}|$
+on the positive orthant, by symmetry and the mean value theorem.
+The common contribution cancels, giving
+\[
+ |\dot D_{ij}|\lesssim x^{2k}|D_{ij}|
+  +\poly\,x^{2k}(d^{-1/2}+M^{-1/2}/y).
+\]
+Upon dividing by $\dot x$ and integrating, this yields
+$|D_{ij}|=o(x^2)$ uniformly since it holds at entry.
+Finally $a_*/x^k$ obeys
+\[
+ \frac{\dif}{\dif t}(a_*/x^k)
+ = c_k+O(x^2)+o(1)
+   -\big(\sigma^2+O(x^2)+o(1)+k\dot x/x\big)a_*/x^k .
+\]
+Thus $a_*/x^k=c_k/\sigma^2+O(x^2)+o(1)$ by scalar damping
+and monotonicity of $x$.
+
+For precision about the continuation, impose first fixed loose
+upper and lower bounds on $y'/y^{2k-1}$, and upper bounds on
+$|z_*-z_*^0|/y,|A_*|/y^k,|\dot A_*|/y^k,|\dot w_*|$.
+The estimates of Section~\ref{sec:winner} hold for any such
+fixed bounds, their constants entering only the terms tending
+to zero in \eqref{eq:aODE}--\eqref{eq:wODE}. The estimates just
+proved give strict improvements with constants depending only
+on $k,\lambda$ for small enough $\varepsilon$. They hold at
+entry by \eqref{eq:start} and the pointwise estimates
+\eqref{eq:cross}--\eqref{eq:psider}. The continuation is
+equally valid for the interpolated updates, by using bounds on
+the continuous population vector field with slack for the
+uniform perturbation. Integrating $1/y'$ proves the time bound.
+Substitution in $\mathcal J_d$ proves the loss formula.
+\end{proof}

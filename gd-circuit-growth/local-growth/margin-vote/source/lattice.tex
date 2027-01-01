@@ -1,0 +1,134 @@
+\section{The mixed moments of an unmodified vote}
+
+Complete the gate $g$ to an orthonormal basis of centered
+functions of the count on one block, using
+\[
+ L=K_1/\sqrt5,\qquad R=K_2/\sqrt{10},\qquad
+ M=K_4/\sqrt5,\qquad T=(531K_3+2890K_5)/(\sqrt{10}\,\sigma).
+\]
+Write $D_j=(L_j,R_j,M_j,T_j)$ and let
+\[
+       D=q^{-1/2}\sum_j D_j=(\bar L,\bar R,\bar M,\bar T).
+\]
+Let $\varphi$ denote the standard normal density on the
+line and $N_4$ a vector of four independent standard normals.
+The score $Z$ lives on the lattice
+$\Lambda_q=(q+2\mathbb Z)/(\sigma\sqrt q)$ of spacing
+$\Delta=2/(\sigma\sqrt q)$.
+
+\begin{lemma}[Moments at a given score]\label{lem:lattice}
+For every fixed polynomial $P$ on $\R^4$ there is a
+polynomial $H_P$ on $\R$ such that uniformly for
+$z\in\Lambda_q$,
+\begin{equation}\label{eq:lattice}
+ \Delta^{-1}\E[P(D)\one_{\{Z=z\}}]
+       =\varphi(z)\big(\E P(N_4)+q^{-1/2}H_P(z)\big)
+                                          +O_P(q^{-1}).
+\end{equation}
+Here $H_1=0$. For $P(D)=\bar R$ we have
+\[
+ H_P(z)=\tfrac12\xi(z^2-1),\qquad
+ \xi=\E R_j g_j^2=\frac{1942080}{\sqrt{10}\cdot1117171}>0 .
+\]
+\end{lemma}
+\begin{proof}
+For $u\in\mathbb C^4$ consider
+\[
+ F_q(t,u)=\E\exp(it Z+u^\top D)
+      =\left(\E\exp\big((it g_1+u^\top D_1)/\sqrt q\big)\right)^q.
+\]
+Apply $P(\partial_u)$ at $u=0$ and integrate against
+$e^{-itz}\dd t/(2\pi)$ on $[-\pi/\Delta,\pi/\Delta]$.
+By lattice inversion this gives the left side of
+\eqref{eq:lattice}. For $|t|\le q^{1/16}$, $|u_i|\le1$,
+boundedness of the single-block variables and identity
+covariance give
+\[
+ F_q(t,u)=e^{(-t^2+u^\top u)/2}
+ \left(1+\frac{\E(it g_1+u^\top D_1)^3}{6\sqrt q}
+                        +O(q^{-1}(1+|t|)^6)\right).
+\]
+Indeed the remainder in the logarithm after the cubic is
+$O(q^{-1}(1+|t|)^4)$. Cauchy's estimates give the same
+order of error after any fixed derivatives at zero.
+When $q^{1/16}\le|t|\le c_0\sqrt q$ for small enough $c_0$,
+the real part of the logarithm, using the quadratic expansion
+with remainder $O(q^{-1/2}(1+|t|)^3)$, is at most
+$C-t^2/4$. On the rest of the integration range the
+single-block expectation has modulus at most $1-c_1$
+for some fixed $c_1>0$ at large $q$. Indeed the greatest
+common divisor of differences of possible $W$ values is
+two, so the characteristic function of $W$ has modulus
+strictly less than one for
+$c_0/\sigma\le|t|/(\sigma\sqrt q)\le\pi/2$.
+The perturbation from $u$ is $O(q^{-1/2})$. These two
+regions contribute less than any inverse power after
+the fixed derivatives.
+
+The Gaussian integral and its derivatives now give
+\eqref{eq:lattice}. In the cubic correction the constant
+in $u$ vanishes by symmetry of $g_1$, and the $\bar R$
+derivative leaves $(it)^2\xi/2$. Fourier inversion of
+this term gives $\xi\varphi''/2$. For $\xi$ use
+$K_2=(K_1^2-5)/2$ and the three values of $W$ above.
+\end{proof}
+
+We will sum \eqref{eq:lattice} against functions of $z$
+bounded by a fixed polynomial in $1+|z|$. The integrated
+remainder after multiplying by $\Delta$ is $o(q^{-1/2})$.
+Indeed restrict to $|z|\le\log q$ and use the uniform
+error there. The omitted sums are negligible by Gaussian
+tails for the main terms and by Cauchy--Schwarz and
+sub-Gaussian tails for the true sums. All fixed moments
+of standardized sums here are bounded by independence,
+centering and the fixed bounds on summands. Two consequences
+are
+\begin{align}
+ \E|Z|&=\sqrt{2/\pi}+O(q^{-1/2}),\notag\\
+ \Prb(|Z|\le\rho)+\E[\bar R^2\one_{\{|Z|\le\rho\}}]
+                         &\le C(\rho+\Delta)\qquad(0<\rho\le1).
+                                           \label{eq:slab}
+\end{align}
+For the first line the Riemann sum of $|z|\varphi(z)$
+has error $O(\Delta)$ by bounded total variation.
+
+\paragraph{An obstruction on two blocks.}
+Define the test
+\[
+    B_\times=\frac1q\sum_{i\ne j} g_i R_j
+               =Z\bar R-\frac1q\sum_j g_j R_j .
+\]
+It belongs to the image of $\proj_\times$ and has squared
+norm $(q-1)/q$ by independence and orthogonality within
+a block. We compute
+\begin{equation}\label{eq:cross}
+ \E Y_{\rm vote} B_\times=
+         -\frac{\xi\sqrt{2/\pi}}{2\sqrt q}+o(q^{-1/2}).
+\end{equation}
+Indeed \eqref{eq:lattice} gives
+\[
+ \E |Z|\bar R=\frac{\xi}{2\sqrt q}
+        \int_{\R}|z|(z^2-1)\varphi(z)\,\dd z+o(q^{-1/2})
+           =\frac{\xi\sqrt{2/\pi}}{2\sqrt q}+o(q^{-1/2}).
+\]
+For the diagonal term, the joint central limit theorem for
+$Z$ and $q^{-1/2}\sum_j g_j R_j$ gives a centered normal
+pair with covariance $\xi$ and first variance one.
+The product of the second entry with the sign of the
+first therefore has limiting expectation
+$\xi\sqrt{2/\pi}$, by normal regression, uniform second
+moments and zero limiting probability of a tie.
+Subtracting gives \eqref{eq:cross}.
+
+If a bounded label as in item 2 of
+Theorem~\ref{th:main} changes only on $|Z|\le\rho$, the
+absolute change in this correlation is at most
+\[
+ C\left(\rho(\rho+\Delta)
+                 +q^{-1/2}\sqrt{\rho+\Delta}\right).
+\]
+Use \eqref{eq:slab} and Cauchy--Schwarz on each of
+the two terms in $B_\times$, noting the diagonal term
+has second norm $O(q^{-1/2})$. Taking $\rho=c q^{-1/4}$
+for sufficiently small $c$ proves item 2 since
+$\|B_\times\|_2\le1$.

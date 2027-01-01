@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a near miss speeds up the next discovery in a tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How a near miss speeds up the next discovery in a tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The order in which a neural network learns two rules can
+depend on a few small connections between them. We give an
+example in which a neuron comes second in a race to learn
+one rule, turns around and learns the other. At zero coupling
+the second discovery takes four times as long as the first.
+At any sufficiently small fixed positive coupling the two
+times agree to leading order. The crossover occurs for a
+coupling of order $(\log m)^{-1/4}$ at hidden width $m$.
+There the time saved has a nondegenerate distribution that
+we calculate.
+
+The learner is a fully connected tanh network with one
+hidden layer. All weights have Gaussian fan-in initialization
+and train at one rate on a fixed sample of binary examples.
+The theorem is about recovering the conditional mean of the
+labels, a sum of two neurons. We also give an open family of
+examples where both teachers use every relevant bit.
+\end{abstract}
+
+\section{A local effect of wiring}
+
+Suppose each neuron in a network is initially close to a
+random feature. A few neurons are unusually well aligned with
+a feature that would improve the predictions. When the best
+aligned one learns it, what happens to the runners-up?
+In a model of successive discoveries for disjoint rules
+\cite{seq}, they become inactive. The same can happen even
+with a bit in common \cite{overlap}. We show that several
+small shared weights can have a very different effect. The
+most advanced remaining neuron can change direction and
+finish learning another part of the target well before the
+neurons initially aligned with that part.
+
+We study a setting where the first rule is twice as strong
+as the second. At zero coupling the best candidates for the
+two rules start near different directions. The factor of two
+becomes a factor of four in their discovery times. Small
+coupling changes individual label probabilities only a little,
+and the two candidate directions are still far apart. What
+changes is the effect of fitting the first rule on the
+candidates that have almost learned it. They have already
+amplified their weights, so even a weak residual signal can
+drive a fast new motion. To see this one must calculate the
+residual of an actual one-neuron fit. Simply deleting the
+first teacher gives a different answer.
+
+\input{model}
+\input{geometry}
+\input{bridge}
+\input{schedule}
+\input{train}
+
+\begin{thebibliography}{9}
+\bibitem{seq} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh network
+learns one hidden rule after another}}.
+\bibitem{overlap} Same authors,
+\href{../overlap/paper.pdf}{\emph{Learning overlapping
+rules one neuron at a time}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{law} Same authors,
+\href{../selection/paper.pdf}{\emph{Which feature wins in
+a wide tanh network?}}.
+\bibitem{vote} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a
+sum of hidden five-bit rules}}.
+\end{thebibliography}
+\end{document}

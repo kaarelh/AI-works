@@ -1,0 +1,347 @@
+\section{How many different nonlinear responses are possible?}
+\label{sec:remainder}
+
+The same description gives a stronger statement about the
+part of the network change beyond first order. To distinguish
+the two parts, let $J_0(x)$ be the gradient of $F_0(x)$
+with respect to \emph{all} the weights. Write
+\[
+    R_\theta(x)=F_\theta(x)-F_0(x)
+                              -\ip{J_0(x)}{\theta-\theta^0}.
+\]
+Consider the entire parameter ball
+$\mathcal P=\{\theta:|\theta-\theta^0|\le C_0\sqrt{n/m}\}$
+with $C_0$ fixed. In particular the input matrix may vary.
+
+\begin{theorem}\label{th:remainder}
+Assume the size conditions in \eqref{eq:reg} and the
+same initialization. Let $\mathcal X$ be any list of
+at most $m$ inputs independent of initialization.
+There is a constant $c>0$ such that with high probability
+the vectors
+\[
+                     (R_\theta(x))_{x\in\mathcal X},
+                             \qquad\theta\in\mathcal P,
+\]
+admit a cover in maximum norm of radius $d^{-c}$ with
+logarithm of cardinality at most $n d^{-c}$.
+\end{theorem}
+
+The theorem concerns the number of distinguishable
+responses. Individual responses can be large. For example,
+at $H\ge2$ and on one fixed input choose the change in the last hidden
+matrix to increase every preactivation by the same
+$\lambda\sqrt{n/m}$, for small fixed $\lambda>0$.
+This costs $O(\lambda\sqrt{n/m})$ in Frobenius norm
+since $|h_{H-1}^0|\gtrsim\sqrt m$ with high
+probability by \eqref{eq:pair}. Then
+$|\Delta h_H|\gtrsim\lambda\sqrt n$, since a positive
+fraction of the initial preactivations are bounded.
+Changing $a$ by $\pm\lambda\sqrt{n/m}$ times the unit
+direction of $\Delta h_H$ changes the remainder between
+these two choices by at least $c'\lambda^2 n/\sqrt m$.
+This can diverge in the regime considered here.
+
+\begin{proof}
+We make three modifications to the description.
+
+\paragraph{Include both end layers.}
+Use $u_1=\sqrt m(V_1-V_1^0)$ and $t_1=\delta_1=u_1 X/\sqrt m$.
+This has an exact representation in Lemma~\ref{lem:frames}
+because $|X|\le\sqrt m$. All subsequent linear maps in
+that lemma still have bounded norm, since they only apply
+initial weight operators above the first layer. Start
+\eqref{eq:operators} at $B_1 w=w_1 X/\sqrt m$,
+$C_1 w=S_1\odot(B_1 w)$. The scalar correction and Taylor
+estimates of Section~\ref{sec:meas} begin with this same
+direct measurement in layer one, adding noise of variance
+$1/m$ per weight of $V_1$ about its given initial value
+under the reference law. Thus the bracket for $j=2$ in
+\eqref{eq:sources} is now included in the queries.
+The initial center is $\xi_1=0$.
+
+Treat the readout as layer $H+1$ with a single row,
+$V_{H+1}=a^\top$ and $u_{H+1}=\sqrt m(a-a^0)^\top$.
+No activation follows it. Then
+$t_{H+1}=\ip{J_0}{\theta-\theta^0}$ and
+$\xi_{H+1}=R_\theta$ exactly. Equation~\eqref{eq:sources}
+and the estimates of Section~\ref{sec:quadratic} apply
+through this layer, including \eqref{eq:diffuse} by
+conditioning on all the hidden layers and using the
+independent Gaussian readout. Only the table $c_{H+1}$
+is needed as output. All list-size estimates used only
+$|\mathcal X|\le m$.
+
+\paragraph{Make the cost sublinear.}
+Multiply every noise standard deviation in the measurements
+by $T=d^\lambda$ for sufficiently small fixed $\lambda>0$,
+using the same increase under both laws. This includes the
+Gaussian scale mixtures, leaving the mixing variables
+unchanged. Use $Ta$ in place of the noise scale $a$ in
+\eqref{eq:laplace}. Each shift cost is now divided by
+$T^2$, and all mean calculations in Lemma~\ref{lem:read}
+are unchanged by the exact correction and independence.
+The fixed moment bounds in that lemma acquire at most
+a factor $C_q T^K$ for a fixed $K$ independent of the
+moment order. Indeed the correction operator costs at
+most $C T^4$ and the weight in \eqref{eq:decay} costs
+at most another $C(1+|Z_{li}|)$, whose $q$-th moment
+norm is $O_q(T)$. There are only fixed numbers of
+products and matrix multiplications in the induction,
+each adding the exponents of the factors. The Taylor
+degree can be kept fixed as before.
+
+The same argument through \eqref{eq:two} leaves the
+bias estimates unchanged and costs at most fixed powers
+of $T$ in the covariance and second moment estimates.
+In particular the variance estimates of \eqref{eq:cross}
+and \eqref{eq:quad} become at most
+$(n/m) T^{K'}\poly$ for a fixed $K'$. Choose $\lambda$
+so that $T^{K'}\le d^{\epsilon/10}$. Decrease it further
+so the simultaneous operator bound $M=d^{\epsilon/10}/\sqrt m$
+on the forms still holds with high probability.
+Indeed each factor among the finitely many estimated
+operators is bounded in every fixed moment, up to
+a fixed power of $T$ and an arbitrarily small power
+of $d$ for taking maxima, by the preceding bounds and
+a union bound. Since $\alpha<\epsilon/20$, the median
+argument with the same accuracy still succeeds with
+high probability.
+
+The resulting total cost including the finite messages is
+\[
+  O\left(n/T^2+
+       \left(1+\frac{n^2}{m}d^{\epsilon/5+2\alpha}\right)
+                                      (\log d)^2\right)\le n d^{-c'}
+\]
+for some $c'>0$. Here $n\ge d$. Thus for any fixed network
+in the ball, the decoder under its comparison law produces
+a vector within $d^{-\alpha}$ in maximum norm of its
+remainder with probability at least $1/2$.
+
+\paragraph{Count the remainders.}
+Under the common reference law each such approximation
+event has probability at least
+$\exp(-2nd^{-c'}-2\log2)$ by binary relative entropy.
+For a packing at distances above $2d^{-\alpha}$ the
+events are disjoint. Its logarithmic size is therefore
+at most $2nd^{-c'}+2\log2$. Taking a maximal packing
+and decreasing the exponent proves the theorem.
+\end{proof}
+
+\paragraph{The two parts have different fitting capacity.}
+On the original uniform sample, with high probability
+the affine model $F_0+\ip{J_0}{\theta-\theta^0}$ fits
+\emph{every} vector of sign labels in $\mathcal P$ if
+$C_0$ is sufficiently large. Indeed the Jacobian Gram
+is bounded below by $c m I$ in Section~\ref{sec:path}
+and $\Emp F_0^2\le2$, so the least-norm solution for
+the change has norm $O(\sqrt{n/m})$. A matching lower
+bound holds for independent random sign labels. To see
+this, the expected maximum empirical correlation of
+$\ip{J_0}{\theta-\theta^0}$ with those signs in a ball
+of radius $r$ is at most
+$r(\sum_i |J_0(X_i)|^2)^{1/2}/n\lesssim r\sqrt{m/n}$.
+For a high probability version at $r=c\sqrt{n/m}$,
+clip this term plus $F_0$ to $[-1,1]$ and use
+contraction and bounded differences, just as in the
+proof of Proposition~\ref{prop:radius} below.
+
+For independent fair sign labels $Y_i$, independent also
+of inputs and initialization, we have with high probability
+\[
+             \inf_{\theta\in\mathcal P}
+                      \Emp(Y_i-R_\theta(X_i))^2\ge1-o(1).
+\]
+Clip the remainder to $[-1,1]$, which can only improve
+the fit. Its empirical correlation with the labels is
+$o(1)$ uniformly by applying the bounded-variable tail
+bound on the cover in Theorem~\ref{th:remainder} and
+using Lipschitz continuity of clipping.
+
+\subsection{A uniform estimate for bounded losses}
+
+For this consequence one can use any distribution on
+input signs and labels, sampling the pairs independently.
+Let $\ell(x,y,t)$ be a deterministic loss bounded in
+absolute value by $B$, Lipschitz in the scalar prediction
+$t$ with constant $D$. With high probability, for some
+fixed $b>0$,
+\begin{equation}\label{eq:loss-transfer}
+ \sup_{\theta\in\mathcal P}
+ \left|(\E-\Emp)\ell(X,Y,F_\theta(X))\right|
+                                      \le C D+B d^{-b}.
+\end{equation}
+To see this first compare two independent samples of
+size $n$, with independent fair swaps within the $n$
+pairs of positions across samples. Conditional on the
+combined list and initialization before the swaps, use
+the cover for this list. For each fixed remainder vector
+in the cover, replace $R_\theta$ by that vector and
+allow the linear term to vary over the whole ball.
+The conditional expected supremum of the absolute
+difference of the two sample means is at most
+$C D+C B/\sqrt n$. Indeed the constant term at zero
+parameter change costs $O(B/\sqrt n)$ by the independent
+swaps. For the changes apply Rademacher contraction
+separately on the two halves, with the fixed offsets
+incorporated in the scalar losses. The linear class
+costs at most
+\[
+          \frac{C_0}{n}\sqrt{n/m}
+                  \left(\sum_{i=1}^n |J_0(X_i)|^2\right)^{1/2}
+                              \lesssim1
+\]
+on either half, since $|J_0(x)|\lesssim\sqrt m$ by
+bounded operator norms above the first layer.
+
+Changing one swap changes this supremum by at most
+$4B/n$. Bounded differences and a union bound over
+the cover cost an additional $O(B d^{-c/3})$ with high
+probability, decreasing $c$ below one if needed. The
+cover approximation itself costs $2D d^{-c}$. Finally,
+if the population comparison failed, select a witness
+on the first sample. Its mean on the independent second
+sample is within $B d^{-c/3}$ of its population value
+with high probability by Chebyshev. A countable dense
+parameter set suffices by continuity. This proves
+\eqref{eq:loss-transfer} with a possibly smaller $b$.
+
+In particular taking $\ell(x,y,t)=\min(|t|,d^b)$ gives,
+in the original training problem, with high probability
+\[
+        \sup_{j\ge0}\E_X\min(|F_j(X)|,d^b)\le C .
+\]
+Use the length and empirical loss bounds of
+Theorem~\ref{th:fit}. This yields Proposition~\ref{prop:mass}
+as well as uniform control of the prediction tails up to
+a growing truncation level.
+\subsection{The radius needed to interpolate random labels}
+
+There is a larger radius at which the nonlinear remainder
+itself can interpolate. In the case of two hidden layers we
+can locate this radius up to constants. These are capacity
+statements about $R_\theta$ as a function in its own right.
+Gradient descent trains $F_\theta$, and we make no assertion
+that it seeks such fits by $R_\theta$.
+
+\begin{proposition}\label{prop:radius}
+Put $r_*=(n/m)^{1/4}$ and take independent uniform sign
+inputs as in Theorem~\ref{th:fit}. For any fixed $H\ge2$,
+with high probability every assignment of sign labels on
+the sample is interpolated by some $R_\theta$ with
+$|\theta-\theta^0|\le C r_*$. For $H=2$ and independent
+fair sign labels independent of inputs and initialization,
+with high probability
+\[
+            \inf_{|\theta-\theta^0|\le c r_*}
+                  \Emp (Y-R_\theta(X))^2\ge 1/2
+\]
+for a sufficiently small fixed $c>0$.
+\end{proposition}
+
+\begin{proof}
+Write $H_j$ for the initial matrix of features in layer $j$,
+with sample points as columns. With high probability
+$H_{H-1}^\top H_{H-1}\succeq c' m I$. Start with
+\eqref{eq:first}. For each subsequent layer condition
+on its predecessor, and put $K=H_j^\top H_j/m$. The
+mean of the next normalized Gram dominates $D K D$, where
+$D$ is diagonal with entries $\E\phi'(G_i)$ for
+$G\sim N(0,K)$. This follows by projecting each
+$\phi(G_i)$ onto the linear Gaussian functions. The entries
+of $D$ are bounded below since $K_{ii}\le1$. Matrix
+Chernoff on the independent feature rows now propagates
+the bound, as in \eqref{eq:first}.
+
+Change the readout by $r_*\mathbf1/\sqrt m$. Change
+$V_H$ to add the same scalar $t_i$ to every preactivation
+on sample point $i$. This costs at most $C|t|$ in
+Frobenius norm, by the Gram lower bound applied to
+each of the $m$ identical row changes. For $|t_i|\le1$
+the cross term in the remainder has the sign of $t_i$
+and magnitude at least $c' r_*\sqrt m |t_i|$. Indeed
+a fixed positive fraction of initial preactivations
+are bounded at every sample point by the initial
+operator norm bound, and tanh has positive derivative
+on compact intervals. The remaining term is bounded
+by $C\sqrt m\,t_i^2$ by Taylor expansion against $a^0$.
+At $t_i=\pm A/(r_*\sqrt m)$ with $A$ a large fixed
+constant the cross terms exceed two in magnitude and
+the other terms are $O(n^{-1/2})$. Continuity gives
+an exact solution for either sign at each point with
+$|t|\le A\sqrt{n/m}/r_*=A r_*$.
+
+For the lower bound put $H=2$ and $r=c r_*$. We may first
+restore $V_1$ to its initial value. The resulting change
+in $R_\theta$ has empirical second norm $O(r)$ by the input
+covariance bound and the upper operator bounds, applied
+to both $F_\theta$ and its linearization. With $V_1$ fixed,
+write $U=V_2-V_2^0$, $h=h_1^0$ and
+\[
+  R_\theta=(a-a^0)^\top\Delta h_2
+              +(a^0)^\top(\Delta h_2-D_2^0 U h).
+\]
+The empirical Gaussian width in Section~\ref{sec:class}
+of the first term is at most $C r^2\sqrt m$ by the
+row argument for \eqref{eq:row}, taking both bounds
+on the parameter changes to be $r$. We show that the
+second term, up to a negligible uniform error, has
+width at most $r^2\sqrt{m/d}\,\poly$.
+
+For a neuron $i$, a dyadic scale $s$ between $m^{-4}$
+and one, and $|u|\le1$, consider
+\[
+  T_{i,s}(u)=s^{-2}\big(\phi(z+s u^\top h)-\phi(z)
+                       -s\phi'(z)u^\top h\big),
+                       \qquad z=z_{2,i}^0.
+\]
+By bounded second derivative, its increment between
+$u,v$ has empirical second norm at most
+\[
+ C\big(\|u^\top h\|_n+\|v^\top h\|_n\big)
+                   \max_{x\text{ in sample}}|(u-v)^\top h(x)|
+ \pl \sqrt{m/d}\max_{x\text{ in sample}}|(u-v)^\top h(x)|.
+\]
+The last inequality uses Section~\ref{sec:cov}.
+The unit ball has nets in the last maximum norm of
+radius $\sqrt m\,2^{-j}$ with log size
+$O(4^j\log(2n))$. To see this, start at zero and
+whenever a normalized test $h(x)/\sqrt m$ has error
+above $2^{-j}$, move by $2^{-j}$ times that test with
+correcting sign. Each move reduces the squared distance
+to the target by at least $4^{-j}$. Count the possible
+strings of tests and signs and use representatives in
+the ball, allowing a factor two in the radius.
+
+Telescoping from zero over these nets to
+$j=\lceil10\log_2 m\rceil$ gives
+\[
+       \E\max_{i,s}\sup_{|u|\le1}|\G_n(T_{i,s}(u))|
+                                                \pl m/\sqrt d .
+\]
+Indeed each Gaussian increment has standard deviation
+$\pl 2^{-j}m/\sqrt d$, and the expected maximum over
+adjacent net pairs and the $O(m\log m)$ neuron and
+scale choices costs a factor at most $2^j\poly$.
+The final approximation costs at most
+$\sqrt n$ times its empirical second norm in expectation.
+
+Ignore rows of $U$ of norm below $m^{-3}$ at pointwise
+cost $O(m^{-4})$ by Taylor expansion. Round the remaining
+row norms upwards to dyadic scales $s_i$. Their total
+squared scale is at most $4r^2$. Multiplying the last width
+bound by $4r^2\max_i|a_i^0|\pl r^2/\sqrt m$ gives the
+claimed estimate.
+
+Clip predictions to $[-1,1]$. By contraction and the
+comparison of signs to Gaussians, the expected supremum
+of the empirical correlation of these clipped predictions
+with the random labels is at most
+$C r^2\sqrt{m/n}+o(1)=C c^2+o(1)$, including the
+discarded errors. This supremum concentrates about its
+mean by bounded differences. Choose $c$ small so the
+correlation is at most $1/4$ with high probability.
+Clipping only decreases squared error against a sign.
+This proves the lower bound.
+\end{proof}

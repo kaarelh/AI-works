@@ -1,0 +1,191 @@
+\section{The population equations}
+
+For a row $w=(u,v)$ separate its three signal weights
+$u\in\R^3$ and remaining weights $v$. Put
+\[
+   b(w)=\E X\phi(w^\top X),\quad
+   \psi_w=\phi(w^\top X)-b(w)^\top X,\quad
+   t(w)=\E Y\phi(w^\top X).
+\]
+Stack the $b(w_i)^\top$ as rows of $B$ and the $t(w_i)$ as
+a vector $t$. Write
+\[
+    R_{ij}=\E\psi_{w_i}\psi_{w_j},\qquad
+    K_{ij}=\E \psi_{w_j}\nabla_{w_i}\psi_{w_i},\qquad
+    U=B^\top a .
+\]
+Thus $K_{ii}$ differentiates just one factor. We have
+\[
+      2\jj=1-2a^\top t+|U|^2+a^\top R a .
+\]
+The population flow, with dots denoting derivatives in
+elapsed time $\tau$, is
+\begin{align}
+ \dot a&=t-BU-Ra,\notag\\
+ \dot w_i&=a_i H_i,\qquad H_i=\nabla t(w_i)-
+        Db(w_i)^\top U-\sum_j K_{ij}a_j .                  \label{eq:pop}
+\end{align}
+All times of this flow exist since its squared speed equals
+$-\dot\jj$.
+
+\subsection{Bounds on the features}
+
+Call a collection of rows regular if
+\begin{equation}\label{eq:regular}
+     \max_i\big||w_i|-1\big|+\max_i\|w_i\|_\infty+
+       \max_{i\ne j}|w_i^\top w_j|=\tf(d^{-1/2}).
+\end{equation}
+When invoking regularity for a specified logarithmic power
+in this bound, all the resulting logarithmic powers can be
+fixed in terms of it. We record the estimates also for
+interaction with one exceptional row, needed later.
+
+\begin{lemma}\label{lem:features}
+On regular rows,
+\begin{align}
+ b(w_i)&=c w_i+\tf(d^{-1/2}),&
+ R_{ii}&=\rho+\tf(d^{-1/2}),\notag\\
+ t(w_i)&=\nu u_{i1}u_{i2}u_{i3}+\tf(d^{-2}),&
+ \partial_{u_{ij}}t(w_i)&=\nu\prod_{l\ne j}u_{il}+
+                                      \tf(d^{-3/2}).       \label{eq:regfeat}
+\end{align}
+Also $|\nabla_v t(w)|\le C|u|^3$,
+$|\nabla t(w)|\le C|u|^2$ and $\|\nabla^2 t(w)\|\le C|u|$
+for $|u|\le1$. For two different regular rows
+\begin{equation}\label{eq:off}
+     |R_{ij}|\le\tf(d^{-3/2}),\qquad |K_{ij}|\le\tf(d^{-1}),
+      \qquad \|\nabla^2_{w_i,w_j} R_{ij}\|\le\tf(d^{-1/2}),
+\end{equation}
+where the last bound covers all second derivatives in the
+pair of rows, including derivatives twice in the same row.
+
+For a regular row $w_i$ and another bounded row $w=(u,v)$,
+suppose $\|v\|_\infty\le d^{-b_0}$ for a fixed $b_0>1/4$.
+Put $D_i=d^{-1/2}+|v_i^\top v|$ and suppose also
+$D_i\le 2d^{-b_0}$, with $b_0<1/2$. Then
+\begin{equation}\label{eq:offwinner}
+    |\E\psi_{w_i}\psi_w|\le\tf(D_i^3),\qquad
+    |\nabla_{w_i,w}\E\psi_{w_i}\psi_w|\le\tf(D_i^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+All fixed-order row derivatives of $\phi(w^\top X)$ have
+bounded multilinear norms into any fixed $L^p$ by bounded
+derivatives and the moment bounds for linear combinations
+of independent signs. In particular the derivatives of
+$b,\psi$ into Euclidean distance and $L^2$ are bounded.
+Averaging over each of the three signal bits in $t(w)$
+replaces the signed average by a centered finite difference.
+Thus
+\[
+   t(w)=-u_1u_2u_3\,\E\phi'''(v^\top X_{\rm rest}+u^\top Z),
+\]
+where $Z$ has three independent uniform coordinates on
+$[-1,1]$, independent of the bits. This proves the derivative
+bounds. For smooth scalar functions with bounded derivatives,
+replacing $v^\top X_{\rm rest}$ by $|v|G$ costs
+$O(\sum_j v_j^4)$ by Taylor expansion one variable at a time,
+since three moments match. The same reasoning gives
+\eqref{eq:regfeat}. For $b$ use
+$b(w)_j=w_j\E\phi'(w^\top X)+O(|w_j|^3)$ by a single
+finite difference.
+
+Here are details of the off-diagonal estimates. Use
+\[
+     \tanh y=\int_0^\infty \frac{\sin(zy)}{\sinh(\pi z/2)}\,\dd z .
+\]
+This is Fourier inversion of the transform of
+$\sech^2$ followed by integration, or follows from the
+partial fractions of $\tanh$. In both feature factors the
+part $z>C_0 L$ costs $O(d^{-10})$ in $L^2$ and in the first
+two derivative norms for large $C_0$. The full integrals of
+the norms are bounded, using the factor $z$ at zero.
+
+For frequencies $z,z'\le C_0 L$ the Walsh coefficient of
+$\sin(z w^\top X)$ at an odd set $A$ is
+\[
+   (-1)^{(|A|-1)/2}
+     \prod_{j\in A}\sin(z w_j)\prod_{j\notin A}\cos(z w_j) .
+\]
+Only odd sets of size at least three remain in the residuals.
+Consider first the coordinates outside the three signal bits.
+Factor out the products of cosines in these coordinates for
+the two rows. They have magnitude at most one and derivatives
+through order two bounded by powers of $L$, since the
+vectors of tangents have Euclidean norm $O(L)$.
+What remains at size $l$ is the elementary symmetric function
+$e_l$ of
+\[
+           h_j=\tan(z v_{ij})\tan(z' v_j).
+\]
+Writing $P_n=\sum h_j^n$, we have
+\begin{align*}
+  |P_1|&\le C L^C D_i,&
+  \sum_j h_j^2&\le C L^C/d,&
+  \max_j|h_j|&\le C L^C D_i .
+\end{align*}
+The first bound uses the Taylor expansion of tangent. Its
+error is at most $C L^C(\|v_i\|_\infty^2+\|v\|_\infty^2)$,
+which is $\tf(d^{-1/2})$ since $b_0>1/4$.
+The first and second directional derivatives of $P_1$ on
+unit directions are at most $C L^C$. For $n\ge2$ and
+$j=0,1,2$ the order-$j$ derivatives of $P_n$ are bounded by
+$(C L^C)^n D_i^{n-j}$: use the second and third bounds
+above and the $\ell^2$ bounds $C L^C$ on derivatives of
+the vector of $h$'s. These estimates retain the factors
+$(zz')^n$ at zero.
+
+By the formal power series
+$\sum e_l z_*^l=\exp(\sum_{n\ge1}(-1)^{n-1}P_n z_*^n/n)$,
+each order-$j$ derivative of $e_l$ is therefore at most
+$(C L^C)^l D_i^{l-j}$ for $l\ge1$ and $j\le2$.
+One can see this directly by expanding the exponential and
+bounding the number of ordered compositions of $l$ by $2^l$.
+Each selected signal coordinate supplies an additional
+$\tf(d^{-1/2})$ from the regular row, losing at most one
+power of $D_i$ per differentiation. The other signal factors
+and their derivatives are bounded by powers of $L$.
+Each selected coordinate again supplies $zz'$ at zero.
+Summing the geometric majorant from total size three and
+integrating gives \eqref{eq:offwinner}. For two regular
+rows $D_i=\tf(d^{-1/2})$, proving \eqref{eq:off}.
+\end{proof}
+
+The bounds on derivatives in \eqref{eq:off} also give
+Lipschitz bounds on $R_{ij}$ and $K_{ij}$ between two
+regular configurations. If the pair moves by at most
+$d^{-1/2}$, use the segment between them. Otherwise use
+the bounds on the values at its endpoints.
+
+For regular $W$, the matrix $R=\rho I+\tf(M/\sqrt d)$
+in operator norm by absolute row sums. If also
+$\sigmin(B),\|B\|\asymp\sqrt M$, define the stationary
+readout and its linear coefficient by
+\begin{align}
+    a_*&=(BB^\top+R)^{-1} t=R^{-1}(t-BU_*),\notag\\
+    U_*&=(I+B^\top R^{-1}B)^{-1}B^\top R^{-1}t .           \label{eq:stat}
+\end{align}
+In particular $|a_*|\le C |t|$ and $|U_*|\le C |t|/\sqrt M$.
+For another regular state with the same bounds, write
+$\Delta$ for the first state minus the second and use tildes
+for the second state. Then
+\begin{equation}\label{eq:schur}
+ \begin{split}
+   |\Delta U_*| &\le C\left(
+    \|\Delta B\|\,|\tilde a_*|/M+
+       |\Delta t-\Delta R\,\tilde a_*-\Delta B\,\tilde U_*|/\sqrt M\right),\\
+   |\Delta a_*|&\le C\left(\sqrt M |\Delta U_*|+
+              |\Delta t-\Delta R\,\tilde a_*-\Delta B\,\tilde U_*|\right).
+ \end{split}
+\end{equation}
+These follow by subtracting the stationary equations before
+eliminating the readout. We use the elementary bounds
+\begin{equation}\label{eq:Rdelta}
+  \|\Delta B\|_\Fr\le C\|\Delta W\|_\Fr,\qquad
+  |\Delta R\,b|\le\big(C\|b\|_\infty+
+             \tf(\sqrt{M/d})|b|\big)\|\Delta W\|_\Fr .
+\end{equation}
+Indeed the off-diagonal change has Frobenius norm bounded
+by $\tf(\sqrt m/d)\|\Delta W\|_\Fr$ from \eqref{eq:off}.
+The same estimates hold for differentials.

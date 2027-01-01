@@ -1,0 +1,135 @@
+\section{Finishing the parity proof}\label{sec:finish}
+We verify the assumed bounds and the stopping rule. These
+steps also explain why convergence of a three-variable
+system suffices for generalization at an explicit time.
+
+\paragraph{Growth to a small fixed displacement.}
+We use the radial approximation lemma of \cite{parity}.
+It compares $T,q$ with the moments obtained on replacing the
+nuisance sum by $|v|G$ and projecting onto polynomials in
+the $k$ signs and $G$ of total degree at most $k-2$.
+The errors in values and first derivatives are
+$O(|v|_\infty)$ on bounded balls. For $T$ this is true
+even after factoring out $\prod_{j\le k}u_j$ by central
+differences. Indeed sign replacement and integration by
+parts give each differentiated nuisance moment as $v_i$
+times a scalar up to $O(|v_i||v|_\infty)$. For the projected
+norm one groups low coefficients by their relevant bits and
+number of noise bits and sums squared monomials in the $v_i$.
+This is exactly the comparison used there, with the target
+multiplied by $\nu$.
+
+Write $T=C(u,v)\prod_{j\le k}u_j$. Both $C$ and $q$ are
+symmetric and even in the relevant coordinates and have
+bounded second derivatives. Near $u_j/x=1$, $|v|=1$,
+$a_*/x^k=\nu c_k/\sigma^2$ we have
+\[
+ (C,q)=(\nu c_k,\sigma^2)
+       +O(x^2+||v|-1|+|v|_\infty).
+\]
+Use provisional bounds \eqref{eq:assume} and \eqref{eq:tube}
+with slack. By \eqref{eq:ODE}--\eqref{eq:err},
+$u_j\dot u_j=a_*T+O(x^{2k}(x^2+d^{-0.46}+d^{-c}/y))$,
+so $\dot x\asymp x^{2k-1}$ at sufficiently small $x$.
+For $D_{ij}=u_i^2-u_j^2$ symmetry and evenness bound
+$|u_i\partial_i C-u_j\partial_j C|\lesssim|D_{ij}|$
+and similarly for $q$, by the mean value theorem. The
+common leading term cancels. Consequently
+\begin{align*}
+ \left|\frac{\dif D_{ij}}{\dif x}\right|
+   &\lesssim x\big(|D_{ij}|+d^{-0.46}+d^{-c}/y\big),\\
+ \left|\frac{\dif v}{\dif x}\right|
+   &\lesssim x+d^{-0.46}+d^{-c}/y .
+\end{align*}
+These bounds give $D_{ij}=o(x^2)$ and
+$|v-v^0|\lesssim x^2+o(x)$, with $|D_{ij}|\le d^{-c}$
+at any fixed positive $x$ since initially
+$|D_{ij}|\lesssim B_0^2/d$. For $p_v=\mathrm{dist}(v,\R e)$
+use radiality on the main gradients to obtain
+\[
+ \frac{\dif p_v}{\dif x}\lesssim x(p_v+|v|_\infty)
+                  +d^{-0.46}+d^{-c}/y
+\]
+in upper derivatives. Since $|v|_\infty\lesssim p_v+
+d^{-1/2}\poly$, Gronwall gives $p_v\lesssim d^{-0.46}$
+after decreasing $c$ if needed. Finally
+\[
+ \frac{\dif}{\dif t}(a_*/x^k)
+ =\nu c_k+O(x^2)+o(1)
+ -(\sigma^2+O(x^2)+o(1)+k\dot x/x)a_*/x^k .
+\]
+By damping, $a_*/x^k=\nu c_k/\sigma^2+O(x^2)+o(1)$.
+
+These are strict improvements up to a sufficiently small
+fixed level: start with fixed neighborhoods of the initial
+ratios and loose fixed bounds in \eqref{eq:assume}.
+The constants of those bounds enter only vanishing terms
+in the comparison. The initial derivatives satisfy the
+bounds by \eqref{eq:start} and the same pointwise tests.
+The derivative bounds for $a_*$ and $w_*$ follow directly
+from their equations, and $|w_*-w_*^0|\lesssim x$ follows
+from the component estimates. This closes the continuation.
+The required additional slow time is $O(B_0^{-2k+2})$
+by integration.
+
+
+\paragraph{The final training window.}
+The other rows' physical movements are $o(1)$, and the
+leader displacement reaches $s$ at
+$x=s/\sqrt k+O(s^2)+o(1)$ for each sufficiently small fixed
+$s$. Interpolation of steps is immaterial by the step bound.
+At this time, by \eqref{eq:output} and the moment estimates,
+\[
+ \mathcal R
+ =\nu^2-\nu^2(c_k^2/\sigma^2)x^{2k}(1+O(s^2))+o(1).
+\]
+Consider the limiting Gaussian moments $T_\infty,q_\infty$
+defined above, evaluated at $u_j=x$, $|v|=\rho$. Let
+\[
+ J_\infty(A,x,\rho)=\tfrac12
+  (\nu^2-2A T_\infty+A^2 q_\infty).
+\]
+Here $A$ is a scalar physical readout. Run its gradient
+flow with rates $1,1/k,1$ from the observed
+$(a_*,x,|v|)$ at threshold. In the variables
+$A/\nu,\lambda x,\lambda\rho$ the equations are those of
+\cite{scalar,mono} with relative rate $\lambda^2\nu^2$.
+The starting data lie in a fixed compact subset with
+$J_\infty<\nu^2/2$, $x$ small and $\rho=1+O(s^2)+o(1)$.
+For $k=3$, for $k=5,7$ at unit slope, or at each fixed $k$
+with sufficiently small slope, the corresponding convergence
+theorems give $J_\infty\to0$ uniformly there. For the last
+case choose the slope first and the stopping displacement
+sufficiently small afterwards. For all other slopes we use
+only monotonicity of $J_\infty$.
+
+For precision, the comparison works over the full
+$\log\log d$ interval. The physical leader parameters have
+norm $O(1+\sqrt{\log\log d})$ by empirical descent. Its
+velocities have polylogarithmic bounds directly by bounded
+empirical loss, the input covariance and bounded $\phi,\phi'$.
+The same parameter bound holds for the limiting flow by
+dissipation. Extend the latter to $k$ separate coordinates
+with equal initial values and a full nuisance vector,
+with loss depending only on its norm. The extended flow
+preserves equality and nuisance direction; its smooth even
+dependence on the radial variable gives the stated scalar
+equations, including at zero. Its Lipschitz constant on the
+given balls grows at most polynomially in $1+\sqrt{\log\log d}$
+by bounded directional moments. The radial approximation
+errors on the same balls are at most
+$C(1+\sqrt{\log\log d})^{C_k}|v|_\infty$ by the replacement
+proof (only fixed-order products occur).
+The perpendicular differential inequality from that proof
+and \eqref{eq:err} now gives
+\[
+ \dot p_v\le C(1+\sqrt{\log\log d})^{C_k}
+        (p_v+d^{-1/2}\poly+d^{-0.46}).
+\]
+Gronwall costs $d^{o(1)}$, so $p_v\le d^{-0.46+o(1)}$,
+closing the tube throughout. The same Gronwall factor for
+the full vector field times the inverse-power initial
+imbalance and inverse-power errors in \eqref{eq:ODE}--\eqref{eq:err}
+proves a $d^{-c}$ approximation for the whole interval.
+By \eqref{eq:output}, $\mathcal R=2J_\infty+o(1)$ at its end.
+This proves Theorem~\ref{thm:main}.\hfill$\square$

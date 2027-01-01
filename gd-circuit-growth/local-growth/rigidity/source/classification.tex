@@ -1,0 +1,206 @@
+\section{Proof of Theorem~\ref{th:strong}}\label{sec:class}
+
+\paragraph{Necessity.}
+By \cite[Theorem 2 and Corollary 3]{first}, applied with
+$k=3$, the terminal predictor differs in test $L^2$ by
+$o_{\Pp}(1)$ from
+\begin{equation}\label{eq:one}
+       \Pi_1 f+a(I-\Pi_1)\phi_\gamma(w^\top X)
+\end{equation}
+for possibly random $a,w$. This includes the possibility
+$a=0$. Moreover, vanishing minimum test error against $f$
+is equivalent to vanishing terminal test error against $f$,
+both in probability. For fresh labels every error increases
+by the same $1-\|f\|_2^2\ge0$. Thus the first two conditions
+are equivalent, and either implies $1-\|f\|_2^2=o(1)$.
+Let $h=\sign f$, taking sign $+1$ at zero. Then
+$\|h-f\|_2^2\le1-\|f\|_2^2$.
+Since $\|\Pi_1 f\|_2=o(1)$, \eqref{eq:one} implies that
+the deterministic infimum in Theorem~\ref{thm}, part 1,
+for $h$ tends to zero, absorbing $\gamma$ into $w$.
+Hence $h$ is close to a signed three-bit parity, and so
+is $Y$ in mean square. This proves necessity.
+
+\paragraph{Four possible directions.}
+Assume now the third condition. By input permutations
+and sign changes, which preserve the distribution of the
+training procedure, take
+\[
+          Y_0=-X_1X_2X_3,\qquad
+          \delta=\|f-Y_0\|_2=o(1),\qquad f_>=f-\Pi_1 f.
+\]
+In particular $1-\|f\|_2^2=o(1)$.
+Define the degree-three polynomials
+\[
+ Q(z)=-\sum_{|I|=3}\widehat f(I)\prod_{i\in I}z_i,\qquad
+ Q_0(z)=z_1z_2z_3,\qquad
+                 \widehat f(I)=\E f\chi_I.
+\]
+They differ in value and in the first two derivatives in
+operator norm by $O(\delta)$ on the ball $|z|\le2$,
+by Parseval and Cauchy--Schwarz on tensors.
+The positive maximum of $Q_0$ on the sphere is
+$\lambda_0=1/\sqrt{27}$. It occurs at the four vectors
+$e$ with $|e_i|=1/\sqrt3$ on the first three coordinates,
+$e_1 e_2 e_3>0$, and zero elsewhere. Any direction with
+$Q_0\ge\lambda_0-o(1)$ is within $o(1)$ of this set.
+Indeed the first three coordinates belong to a fixed
+compact ball, and equality in the arithmetic-geometric
+mean bound requires all the squared norm on these coordinates.
+At each maximum the spherical Hessian equals
+$-6\lambda_0 I$ on the two tangent directions within the
+three coordinates, and $-3\lambda_0 I$ on the others,
+by direct differentiation.
+
+Thus $\max_{|z|=1} Q(z)\to\lambda_0$ and the budget threshold
+of \cite[Theorem 1]{first} is precisely $B_3$. With high
+probability both crossings occur. The first direction, after
+possibly negating the selected neuron's weights and readout
+together, is $o(1)$ from one of the four listed vectors.
+We need a local variant of the isolated maximum comparison
+of \cite[Theorem 4]{first}. A global uniqueness assumption on
+$Q$ would fail even for $Q=Q_0$. We detail how to use that
+proof with the four possibilities, allowing $\delta$ to
+decay arbitrarily slowly.
+
+\paragraph{Comparison starting at a small displacement.}
+Use $\mathcal X=(X,G)$ with $G$ independent and let
+$\Pi_+$ project onto the linear span of these inputs.
+For each $e$ consider the deterministic gradient flow
+of the parity loss
+\[
+ \mathcal J_0(a,p)=\tfrac12\|Y_0-a(I-\Pi_+)
+                  \phi_\gamma(p^\top\mathcal X)\|_2^2 ,
+ \qquad
+ p(0)=e_G+d^{-1/2}e,\qquad
+ a(0)=d^{-3/2}c_3\lambda_0/\sigma^2 ,
+\]
+with $e_G$ the Gaussian basis vector and $e$ extended by zero.
+Write $x=|p-e_G|$, $\theta=(p-e_G)/x$, $u=a/x^3$.
+For these deterministic paths the local seed estimate
+of the proof of \cite[Theorem 4]{first}
+gives, until $x=s$,
+\begin{equation}\label{eq:seed}
+  |\theta-e|+|u-c_3\lambda_0/\sigma^2|=O(x).
+\end{equation}
+Indeed its proof uses only the negative spherical Hessian
+in a neighborhood of the chosen maximum. The angular field
+in $\log x$ has leading term
+$\nabla Q_0/(3Q_0)-\theta$ with strictly negative symmetric
+derivative there, including the extra Gaussian coordinate.
+Its perturbation is $O(x)$. The amplitude is damped toward
+$c_3Q_0(\theta)/\sigma^2+O(x)$ at rate comparable to
+$x^{-4}$, with an additional bounded forcing.
+These give \eqref{eq:seed} and strictly positive radial
+speed by continuation for small fixed $s$.
+
+Use the population prescription of \cite[Theorem 2]{first},
+which tracks the network in test norm. Its selected row has
+initial physical weight $w^0=g/\sqrt d$ before training,
+with the sign chosen as above. Starting at the first
+crossing use $x=|w-w^0|$, $\theta=(w-w^0)/x$, $u=a/x^3$
+on this row as well. Its description there starts at
+$x_b=(\log d)^A/\sqrt d$ with
+$\theta=e+o(1)$ and $u=c_3\lambda_0/\sigma^2+o(1)$.
+Compare at the same $x$, using the linear map
+$L(z,r)=z+r w^0$ on deterministic directions.
+
+Here are the field bounds needed for the comparison.
+For the deterministic model define
+\[
+ M_x^+(\theta)=x^{-3}\E Y_0\,\phi_\gamma
+                    ((e_G+x\theta)^\top\mathcal X).
+\]
+Replacing $Y_0$ by $f_>$ changes this function and its
+first two angular derivatives by $O(\delta)$ uniformly
+down to $x=d^{-1/2}$. Indeed $\|f_>-Y_0\|_2\le\delta$.
+The Taylor terms of orders zero and two vanish by symmetry
+of the Gaussian and orthogonality to the bits, as does
+the order-one term. For example the order-two term with
+one factor $G$ tests a linear bit coefficient. Use
+Cauchy--Schwarz and uniform moments of unit linear forms on
+the third-order remainder, also after differentiating.
+The squared norm coefficient of the projected neuron is
+independent of the target.
+
+Apply the Gaussian substitution and Taylor estimates in
+the proof of \cite[Theorem 4]{first} to the four deterministic
+curves with label $f_>$. These estimates require only
+deterministic curves with polynomial covering numbers,
+which hold by the clock equations used in \eqref{eq:seed}.
+They apply simultaneously for every possible initial row
+and both orientations. For the selected row, evaluated at
+the lifted deterministic direction, the normalized correlation
+coefficient and gradient agree with $M_x^+$ and its lifted
+gradient to within
+\[
+                 C\big(\delta+(\log d)^{C_1}/(\sqrt d\,x)\big)
+                   =:\epsilon_x
+\]
+for fixed $C_1<A$. This includes the moving linear correction
+of the population prescription, of order
+$O((\log d)^{C_1}/(d x^2))$. The corresponding squared
+norm coefficient and gradient bounds hold as well.
+In comparing inner products of deterministic vectors under
+$L$, the additional error is $O((\log d)^{C_1}/\sqrt d)$.
+No independence of the maximizing choice of $e$ is needed.
+
+For clarity, let $D$ denote the angular distance from the
+lifted trajectory in ambient Euclidean norm and $U$ the
+absolute difference of scaled amplitudes. With derivatives
+in $\log x$, the stability inequalities in that comparison
+are now
+\[
+ D'\le-cD+CxU+C\epsilon_x,\qquad
+ U'\le x^{-4}\big(-cU+C(D+\epsilon_x)\big).
+\]
+The strict angular bound is uniform near each $e$, since
+$Q$ is $C^2$-close to $Q_0$, the radial derivative at
+the maximum is $-2$ and the Taylor errors in the angular
+field are $O(x+(\log d)^{C_1}/(\sqrt d\,x))$ in first
+derivatives. The amplitude damping and the factor $x$
+multiplying $U$ follow from positivity of the radial
+coefficient and the $O(x)$ angular derivative of the
+neuron's squared norm. These inequalities hold until
+the trajectories leave a fixed neighborhood.
+The initial differences at $x_b$ are $o(1)$ by
+\eqref{eq:seed} and $Le=e$. Since
+$\sup_{x_b\le x\le s}\epsilon_x=o(1)$, integration gives
+\[
+       \sup U\le o(1)+C\sup D,\qquad
+       \sup D\le o(1)+Cs\sup U.
+\]
+Taking $s$ sufficiently small gives $o(1)$ differences
+up to the crossing and excludes exit from the neighborhood.
+The argument needs no rate of convergence in the assumption
+on $f$.
+
+\paragraph{Finishing the prediction.}
+At $x=s$ the deterministic parity model satisfies
+\[
+  2\mathcal J_0=1-s^6 c_3^2\lambda_0^2/\sigma^2+O(s^7)<1
+\]
+by \eqref{eq:seed} and Taylor expansion. The deterministic
+gradient flow stays in the three equal signed bit coordinates
+and the Gaussian coordinate by symmetry. After sign changes
+on the three bits with product one, its loss is exactly the
+three-bit loss of \cite{scalar}, with relative rate $\gamma^2$ in
+the variables scaled by the slope. The states at the crossing
+belong to a compact set of loss strictly less than $1/2$.
+By the convergence theorem there, for each tolerance the
+deterministic loss is below that tolerance after a sufficiently
+large fixed additional time, uniformly over the starting states.
+
+On any such fixed interval, the Gaussian substitution comparison
+of \cite{first} applies without small-radius division.
+The change of label from $Y_0$ to $f_>$ costs $O(\delta)$
+in the field on the bounded region reached, by Cauchy--Schwarz.
+Ordinary continuous dependence transfers the deterministic
+error to the population prediction up to $o(1)$.
+The latter prediction's loss against $f$ is nonincreasing
+on the additional interval through $\log\log d$ by its
+definition as gradient flow. Thus its error at the endpoint
+tends to zero in probability. The prediction comparison
+of \cite{first} and the vanishing label noise variance
+transfer this to the network. This proves sufficiency
+and finishes Theorem~\ref{th:strong}.\hfill$\square$

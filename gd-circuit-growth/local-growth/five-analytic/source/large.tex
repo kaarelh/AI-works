@@ -1,0 +1,96 @@
+\section{Controlling the upper range of the input weights}
+
+We seek a trapping rectangle whose upper boundary is close
+enough to the teacher that the readout still gives useful
+information about the margin. Near saturation the dependence
+on the weights is exponentially small. We retain its leading
+order, including the noise term.
+
+\begin{proposition}\label{prop:strip}
+Fix $R=3/2$. There is a fixed $C_*>0$ such that for every
+sufficiently large $h$ the minimized error $E$ has
+\[
+ \begin{array}{ll}
+ E_r>0 & (0<s\le h+C_*,\ r=R),\\
+ E_s>0 & (s=h+C_*,\ 0\le r\le R)
+ \end{array}
+\]
+and its only critical point in
+$0<s\le h+C_*$, $0\le r\le R$ is $(h,0)$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:r} we need only work on
+$h\le s\le h+C_*$ for an arbitrary fixed $C_*$ to be
+selected below. Write
+\[
+     z=e^{-2s},\quad z_h=e^{-2h},\quad u=z_h/z,\quad
+                 w=r^2,\quad B=e^{2w}.
+\]
+Fix the notation $P=(I-\Pi)\sign S$ and let $\mathcal D$
+project off both $P$ and the linear forms. Define
+\[
+       J_1=\sign S\,\mathbf 1_{\{|S|=1\}},\qquad
+       p=\E J_1^2=5/8,\qquad K=\|\mathcal D J_1\|_2^2 .
+\]
+We have $K>0$ since no combination of $S$ and $\sign S$
+represents $J_1$ on all three positive margins. The other
+linear coordinates give no additional possibilities by
+permutation symmetry and independence.
+
+We claim that, uniformly for $0\le w\le R^2$,
+\begin{align}
+ E&=4 z^2\{K(B-u)^2+B^2 H(w)\}+O(z^3),\label{eq:exp}\\
+ H(w)&=p(e^{4w}-1)-4p^2 w ,\notag
+\end{align}
+with the same error after differentiating in $s$ with $h$
+fixed, or in $w$. Indeed, as a function of $z,r$ the neuron
+has expansion in $L^2$
+\[
+      \phi(sS+rG)=\sign S-2z J_1 e^{-2\sign(S)rG}
+                                               +O(z^2).
+\]
+To justify smooth expansion down to $z=0$ from above,
+write the difference from $\sign S$ as
+$-2\sign(S)v_0/(1+v_0)$ with
+$v_0=z^{|S|}e^{-2\sign(S)rG}$. All fixed derivatives
+in $z,r$ for $0\le z\le1$ are dominated by a polynomial
+in $|G|$ times $C\exp(C|G|)$ on this compact range of $r$.
+The same applies to the teacher with $z_h,0$.
+Minimization over the readout is smooth since $Q$ tends to
+$\|P\|_2^2>0$. The squared distance to the line through the
+student feature has quadratic term
+\[
+       4\|\mathcal D(z J_1e^{-2\sign(S)rG}-z_h J_1)\|_2^2 .
+\]
+This follows by differentiating the residual at the common
+point $P$: the variation parallel to $P$ is removed by the
+optimal readout. The remainder is $O((z+z_h)^3)$ including
+after $-2z\partial_z$ or two $r$ derivatives. As the squared
+error is even in $r$, the same bound holds for one derivative
+in $w$ by the mean value theorem.
+
+The conditional mean of $J_1e^{-2\sign(S)rG}$ given the
+bits is $BJ_1$. The centered part has squared norm
+$p(e^{8w}-e^{4w})$ and the only linear component is
+$-2prBG$. It is orthogonal to $P$ and all bit functions.
+Removing this component gives squared norm $B^2 H(w)$.
+This proves \eqref{eq:exp}.
+
+Since $H(0)=0$ and $H'(w)\ge4p(1-p)>0$, the functions
+\[
+     U(w)=B(1+H(w)/K),\qquad
+     V(w)=U(w)+B H'(w)/(4K)
+\]
+satisfy $U(0)=1$, $U$ strictly increasing and $V>U$.
+Differentiation of \eqref{eq:exp} gives
+\[
+  E_s/(16z^2)=KB(u-U(w))+O(z),\qquad
+  E_w/(16z^2)=KB(V(w)-u)+O(z).
+\]
+Take $e^{2 C_*}$ strictly between $U(R^2)$ and $V(R^2)$.
+Then for large $h$ the prescribed faces have strict outward
+derivatives. The sum of the displayed expressions is strictly
+positive for the entire strip. Thus $E_s,E_r$ cannot vanish
+together for positive $r$ there. On $r=0$ use
+Proposition~\ref{prop:r} once more.
+\end{proof}

@@ -1,0 +1,318 @@
+\section{Who reaches the second rule first?}\label{sec:schedule}
+
+We give the schedule for the reduced dynamics used to
+compare with the full network. The only switches in these
+equations are in the analysis. Until learning the first
+rule use cubic $Q$. At that switch use $U$, and at
+the second switch use zero. We allow a delay at each
+switch for the new neuron to finish learning. All the
+estimates below hold uniformly for delays of at most
+$L^{-20}$ in $v$ after a crossing of $K/R$ in the
+scaled variables, with the winning row removed there.
+
+The row equation we need in each interval is
+\begin{equation}\label{eq:ref}
+ \dot y=\tfrac1{12}(D(y)-l^\top y)(\nabla D(y)-l),
+   \qquad |l(v)|\le C L^{-3},\qquad
+                 D=Q,\ U,\ 0 ,
+\end{equation}
+with $l=0$ when $D=0$. Use $m$ independent initial
+$y_i=(\sqrt d\,w_i^0)_I/R$. The small common perturbation
+$l$ can be any function obeying the bound. We take all
+limits in probability except when a limit law is specified.
+
+\subsection{First arrivals and their spacing}
+Write $\lambda(a)=\max Q$, $T(a)=\lambda(a)^{-2}$.
+Let $B_i=\mathcal B_Q(y_i)$ at time zero, with increasing
+order statistics $B_{(i)}$. With high probability all
+initial radii are at most $1+C\log L/L$ by the Gaussian
+tail in ten dimensions. Only initial points near the
+two signed maximizers of $|Q|$ can attain $T(a)+o(1)$.
+Indeed away from these directions the radial inequality
+$\dot r\le\lambda(a)^2 r^5/4$ has a fixed saving near
+time zero, and small initial radii are slower as well.
+
+For completeness the rare-event estimate, uniform over
+our small perturbations, is
+\begin{equation}\label{eq:spacing}
+ B_{(1)}=T(a)+O_{\Pp}(\log L/L),\qquad
+ \left(\frac{L(B_{(j)}-B_{(1)})}{2T(a)}\right)_{j=2}^p
+             \Longrightarrow
+      \left(\log\frac{S_j}{S_1}\right)_{j=2}^p
+\end{equation}
+for each fixed $p$, where $S_j$ are successive partial
+sums of independent rate-one exponentials. To see this,
+write $J_Q(\theta)=\mathcal B_Q(\theta)$. The radial
+threshold for arrival by $v$ is $(J_Q(\theta)/v)^{1/4}$.
+The Gaussian density in polar coordinates is proportional
+to $R^{10}r^9 \exp(-L r^2)$. In fixed caps at the peaks
+the radial integral from this threshold to infinity equals
+the exponential at the threshold times
+$C L^4(J_Q(\theta)/v)^2(1+O(L^{-1}))$.
+The angular minimum of $J_Q$ is $T(a)$ with uniformly
+positive Hessian by \eqref{eq:polar}. Integrate in
+tangent coordinates scaled by $\sqrt L$, using the
+quadratic lower bound for domination. For
+$|v-T(a)|\le C'\log L/L$ the single-row probability
+multiplied by $m$ is therefore
+\[
+ (1+o(1))C_a L^{-1/2}
+          \exp\{L(v-T(a))/(2T(a))\},
+                           \qquad C_a\asymp1 .
+\]
+Contributions outside the caps are exponentially small.
+The constants $C_a$ need not be evaluated, since the
+first few order statistics of the continuous distribution
+function multiplied by $m$ converge to $S_1,S_2,\ldots$,
+as follows by the elementary binomial counts on disjoint
+intervals of probabilities of order $1/m$.
+This proves \eqref{eq:spacing}. In particular
+$E=\log(S_2/S_1)$ has tail $e^{-x}$ for $x\ge0$ by
+integration. The number of points within $C/L$ of
+the first time is tight for every fixed $C$ by
+\eqref{eq:spacing} and $S_j\to\infty$.
+
+The perturbation in \eqref{eq:ref} changes the estimate
+of the first time by $O(L^{-3})$ in the peak caps,
+including the finite cutoff, by \eqref{eq:polar}.
+The first winner is unchanged with high probability.
+At the first switch, for each fixed $j\ge2$, its
+competitor of rank $j$ has radius and direction
+satisfying, after orienting by $Q$,
+\begin{equation}\label{eq:state}
+ r_j^{-4}=(1+o_{\Pp}(1))\frac{B_{(j)}-B_{(1)}}{T(a)},
+ \qquad \theta_j=\theta_a+O_{\Pp}(\sqrt{\log L/L}) .
+\end{equation}
+Indeed a time within $O(\log L/L)$ of $T(a)$ forces
+the stated initial angle by the norm bound and quadratic
+gap of $J_Q$. Contraction keeps this bound. The remaining
+homogeneous time is $B_{(j)}-B_{(1)}+O(L^{-3})$.
+The same estimates hold simultaneously for any fixed
+bounded number of arrivals in the window, with arbitrarily
+high limiting probability on restricting the normalized
+spacings away from zero and infinity.
+
+\subsection{Candidates coming from the first peak}
+If $La^4$ is bounded below by a positive constant and
+$a\to0$, the delay from the first switch to the arrival
+of candidate $j$ under $U$, with $U$ kept active, is
+\[
+             \frac{2J}{La^4}
+                 \left(\frac{L(B_{(j)}-B_{(1)})}{2T(a)}
+                          +o_{\Pp}(1)\right).
+\]
+This follows from \eqref{eq:incoming} and \eqref{eq:state}
+since $\sqrt{\log L/L}=o(a)$. For fixed $a>0$ replace
+$J/a^4$ by $J_a$. These candidates therefore keep
+their order up to any fixed rank with high probability.
+
+Here are the bounds ensuring that later candidates cannot
+win unexpectedly. Work in small fixed initial neighborhoods
+of $\pm\theta_a$ at radius close to one. For remaining
+time $s_i=B_i-B_{(1)}>0$ at the first switch (using
+unperturbed times), the radius is $O(s_i^{-1/4})$ on
+the spacing event, as above. The angle to the peak
+is at most $C\sqrt{s_i+\log L/L}$ by the same quadratic
+gap and contraction. Suppose first $a\to0$ and put
+$M(y)=a|y_A|+|y_B|$. At the switch
+\begin{equation}\label{eq:sizes}
+         M(y_i)\le C s_i^{-1/4}
+                  (a+\sqrt{s_i+\log L/L}).
+\end{equation}
+Here $y_A,y_B$ are the vector restrictions.
+For any fixed small lower bound on the first rescaled
+gap, all these full radii are $O(L^{1/4})$.
+
+By the coefficient expansion,
+\[
+       \|\nabla^j U(y)\|\le C M(y)^{3-j},\quad 0\le j\le3.
+\]
+The same estimate on \eqref{eq:ref} for the velocity
+is $C(M(y)+L^{-1/2})^5$ as long as $|y|\le L$,
+including the small linear perturbation. Consequently
+an incoming size $M_0$ keeps the size with $L^{-1/2}$
+added within twice its initial value for at least
+$c'(M_0+L^{-1/2})^{-4}$ units of $v$ time, or the
+bounded observation horizon if shorter. The full
+radius restriction holds throughout this estimate
+by integration of the velocity and the starting
+radius bound.
+
+For $s_i\ge D_*/L$, the right side of \eqref{eq:sizes}
+is at most
+\[
+ C\left(a(L/D_*)^{1/4}+s_i^{1/4}
+                         +L^{-1/4}\sqrt{\log L}\right).
+\]
+If $La^4$ stays bounded, first take $D_*$ large and
+the peak neighborhoods small. These rows then stay
+bounded in effective size up to $T_B+1$. If $La^4\to0$,
+even the first competitors satisfy this by taking
+$s_i\ge c_*/L$ with $c_*>0$ arbitrarily small and
+fixed. If $La^4\to\infty$, take an upper time bound
+$C_*/(La^4)$ for the runner-up's delay, with $C_*$
+arbitrarily large and fixed. Taking $D_*$ sufficiently
+large relative to $C_*$ excludes all the indicated
+rows throughout this delay. For fixed small $a>0$
+use the ordinary size $|y|$ and delay $C_*/L$ instead,
+with constants depending on $a$. The remaining
+competitors are tight in number, so their order is
+covered by the fixed-rank comparison. These arguments
+are exhaustion by fixed compact events. For example
+one may first allow any fixed positive failure
+probability, then let it decrease to zero after
+taking the limit.
+
+
+\subsection{Candidates coming from the second peak}
+
+Only the case $a\to0$ with $La^4$ bounded needs a
+comparison on a fixed interval after the first switch.
+At $a=0$ with switch time $T_A$, on the initial closed
+unit ball all trajectories except the signed pure
+maximizers in the two blocks stay bounded through
+$T_B$. This is the two-block case of the scalar
+comparison in \cite[section on mixing the rules]{seq}.
+Its hypotheses are satisfied because the two cubics
+have disjoint supports, with switch at the inverse
+square of the first strength. Uniform boundedness
+on compact sets away from these starts, through
+$T_B+o(1)$, follows by continuous dependence.
+This applies also to the perturbed fields since
+$a\to0$ and the switch tends to $T_A$. In the case
+$La^4\to\infty$, or $a$ fixed, only boundedness
+immediately following the first switch is needed
+away from the first peak. This follows directly
+from the strict radial bound up to the first switch.
+
+In small signed neighborhoods of the pure $B$ starts
+at radius near one consider the smooth arrival time
+\[
+     b(y,s)=s+\mathcal B_U(\mathcal F_Q^s(y)),
+\]
+where $\mathcal F_Q^s$ denotes the flow for $Q$ up to
+time $s$ and $s$ is near $T_A$. The initial phase is
+bounded and its endpoint is in the contracting basin
+of the second peak, so this formula is smooth
+uniformly. Use $s=B_{(1)}$. The actual arrival times
+under \eqref{eq:ref}, with $U$ retained, are within
+$O(L^{-3})$ of these numbers by continuous dependence
+and the remaining-time estimate. Their minimum tends
+to $T_B$. For the upper bound, initial points approach
+the pure unit start with high probability since each
+fixed neighborhood contains a ball within radius
+$1-\delta$ for some $\delta>0$, with probability per
+row much larger than $1/m$. The lower bound follows
+by compactness and the disjoint comparison at $a=0$.
+
+We need separation of the first two arrival times in
+these neighborhoods. Restrict to fixed small product
+regions in angle and radius about the two unit starts,
+bounded away from zero. At the limiting parameters,
+on the central direction $b(r e_B,s)=T_B r^{-4}$,
+so the derivative in initial radius is bounded above
+by a negative constant throughout the regions,
+uniformly for large $d$. Condition on all memberships
+and on all initial rows outside the regions, and
+compute $s$ using just the outside rows. With high
+probability this gives $B_{(1)}$ as the two regions
+are separated from the first peak. Inside, the
+remaining draws are independent with the truncated
+Gaussian law. For times in a fixed small neighborhood
+of $T_B$ its single-draw arrival distribution
+function $F$ obeys $F'(u)\le C L F(u)$ almost
+everywhere. Indeed take the angular regions small
+relative to the radial interval, so the threshold
+radius at each angle stays a fixed distance from
+the endpoints. The mass from that radius to
+$1/L$ above it bounds its radial density times
+$c/L$ from below. The derivative estimate then
+follows by the radial derivative bound and integration.
+
+For $m'$ such draws the chance of a gap below $L^{-2}$
+with minimum near $T_B$ is $O(1/L)$. Integrate
+\[
+    m'(m'-1)(1-F(u))^{m'-2}
+               [F(u+L^{-2})-F(u)]\,\dif F(u)
+\]
+over that neighborhood, using the bound $C F(u)/L$
+on the difference. The cases of fewer than two
+draws need no estimate. This proves separation even
+with the switch-time dependence and the perturbation.
+The first-peak arrival in the crossover has a limiting
+continuous law, hence does not tie the limiting second
+time $T_B$ with positive probability. Consequently
+the winner after the switch is separated from all
+competitors by more than $L^{-3}$ with high probability,
+allowing the stated delays. Its direction approaches
+the signed second peak at radius $K/R$, whether it
+comes from the first or the second group of candidates.
+This proves the claimed time laws for the scheduled
+system.
+
+\subsection{Stability estimates needed below}
+
+We record two details for the transfer to training.
+First, after removing the current winner, the other
+rows stay at most a small power of $L$ in radius
+during the permitted delay. For instance $O(L^2)$
+suffices. For a candidate arriving from the second
+peak use the remaining-time bound in the cone and
+the spacing. For a candidate from the first peak
+use the same argument before the first switch and
+the scaled estimates in Lemma~\ref{lem:turn} afterwards.
+In the latter case up to the final full cone its
+radius is $O(r_0/a)$, by the bounds up to $|z|=a^{-2}$
+in that lemma, then use the full cone. Here
+$a\gtrsim L^{-1/4}$ whenever this argument is needed.
+All other first-peak candidates were bounded directly
+after \eqref{eq:sizes}. Thus excluding the winners
+the full radii stay far below $K/R$ through both
+switches, and there is no motion afterwards.
+
+Second, let $\tau=t/d^2=v/(12\kappa R^4)$,
+and return to the scaled Gaussian rows $\zeta=R y$
+on $I$. Use the untouched initial coordinates off $I$.
+There is an envelope $h_0\ge R$ such that for
+$S(z)=D(z)-R^2 l^\top z$ on the ten coordinates
+we have, in unit neighborhoods of all retained rows,
+\begin{equation}\label{eq:env}
+   \|\nabla^j S\|\le C h_0^{3-j}\quad(0\le j\le3),
+    \qquad
+      \int h_0^4\,\dif\tau=O(\log L)
+\end{equation}
+through the second switch. Here the last integral
+bound can be taken on events with probability
+arbitrarily close to one, with fixed constants on
+each such event. Indeed use $C R$ times one plus
+the largest current radius, replacing radius by
+$M(y)$ after the first switch when $a\to0$.
+The small shift contributes negligibly to the
+value and derivatives: in the first phase full
+radius is used, and in the second either it is
+bounded by $O(L)$ or it is controlled by $M/a$
+with $a\gtrsim L^{-1/4}$. Before the first switch,
+large radii are in the growing cones and bounded
+by $C\min(K/R,(v_{\rm end}-v)^{-1/4})$ up to the
+first crossing, by the radial lower speed. Use
+the same bound with the next crossing for growing
+second-peak candidates. A candidate from the first
+peak making the turn spends $O((a r_0)^{-4})$ time
+with size $O(a r_0)$ before entering the second
+growth estimate. The maximum over these candidates
+costs a bounded factor on the tight-count events.
+The other candidates in \eqref{eq:sizes} cost a
+bounded amount by the same size versus time calculation.
+For fixed $a$ the full sizes give this bound with
+constants depending on $a$. Truncating the inverse-time
+integral at the cutoff gives $O(\log L)$ as stated.
+On the short delays the crude $O(L^2)$ radius
+estimate suffices. After both switches $S=0$ and
+one can use $h_0=1$.
+
+This envelope only bounds the polynomial and its
+derivatives. In the crossover a first-peak row can
+retain radius of order $L^{1/4}$ for a constant
+amount of $v$ time. Using that radius directly in
+the Gronwall estimate instead of its effective size
+would incur a loss exponential in $L$.

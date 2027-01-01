@@ -1,0 +1,290 @@
+\section{Approximating the direction and the flow}\label{sec:transfer}
+
+For a centered input vector $\bX$ with identity covariance,
+put $\pi U=\E\bX U$ and $\Prj U=U-(\pi U)^\top\bX$.
+For a target $f$ the auxiliary loss is
+\begin{equation}\label{eq:loss}
+       \cJ(a,p)=\tfrac12\|\Prj(f-a\phi(p^\top\bX))\|_2^2 .
+\end{equation}
+The projections and expectations use the current input law.
+We will compare the gradient flow of this loss in three models:
+\begin{enumerate}
+ \item the bits model, $\bX=(X_D,X_C,G)$ and
+ $f=\E[Y\mid X]$, with independent standard normal $G$;
+ \item the mixed model, $\bX=(S,X_C,G)$ with $S$ a further
+ independent standard normal, and $f=\sgn(S+h^\top X_C)$;
+ \item the normal model, $\bX=(Z,G)$ independent standard
+ normals and $f=\sgn Z$.
+\end{enumerate}
+Identify the $S$ axis in the mixed model with the unit vector
+$e$ in the bits model. Identify the $Z$ axis with
+\[
+             v=(e,h)/\sqrt{1+|h|^2}
+\]
+in the bits model or its counterpart $(1,h)/\sqrt{1+|h|^2}$
+in the mixed model. In all models $e_G$ denotes the Gaussian
+axis of $G$. The two smaller spaces embed isometrically in the
+first with images denoted by $V_M$ and $V_N$, respectively.
+All estimates below are uniform in dimension. Constants can
+depend on the fixed bound $H$.
+
+\subsection{Replacement of a diffuse sum}
+
+Here are details of the Gaussian comparisons, including gradient
+components transverse to the specified axes. For any block of
+signs $W$ and unit vector $u$ write $D_0=u^\top W$,
+$\Delta=\|u\|_\infty$. Replace $D_0$ by a standard normal $Z_0$
+and keep the other independent variables $B$ (signs or standard
+normals). Use $L$ for the lifting map $(z,b)\mapsto(zu,b)$.
+Consider products $U(D_0,B)$ of a fixed number of the following:
+linear forms, fixed derivatives of tanh of linear forms, and
+at most one factor $\sgn(D_0+h_0^\top B)$ with $|h_0|\le H$.
+Allow also bounded scalar factors. For every fixed list of
+degrees and derivative orders,
+\begin{equation}\label{eq:replace}
+ |\E U(D_0,B)-\E U(Z_0,B)|
+ +\big|\E(W,B)U(D_0,B)-L\E(Z_0,B)U(Z_0,B)\big|
+                              \le C(1+R)^C\Delta^{1/32}
+\end{equation}
+when all coefficient norms are at most $R$.
+
+For proof smooth the sign at distance $\zeta=\Delta^{1/8}$
+by a smooth odd function agreeing off this interval, with
+derivatives of order $j$ bounded by $C_j\zeta^{-j}$.
+Conditionally on $B$ the affected probability is
+$O(\zeta+\Delta)$ by Berry--Esseen, since
+$\sum_i|u_i|^3\le\Delta$. Cauchy--Schwarz and bounded fixed
+moments of unit forms bound the change, testing the vector
+term against an arbitrary unit form. Replace the bits one at
+a time by normals. Taylor expansion through order two has
+matching terms. In the remainder the first three derivatives
+in $D_0$ cost at most $C(1+R)^C\zeta^{-3}$ in fixed moments,
+uniformly along a replacement, by the moments of linear forms.
+If the vector test has coefficients $r$ on $W$, differentiation
+of this test can also cost $|r_i|$ in place of one $|u_i|$.
+The total error is at most
+\[
+       C(1+R)^C\zeta^{-3}
+                  \sum_i(|u_i|^3+|r_i|u_i^2)
+                  \le C(1+R)^C\zeta^{-3}\Delta .
+\]
+After replacement the orthogonal normal coordinates have
+zero contribution, proving \eqref{eq:replace}. The same
+estimates hold with a factor already depending only on $B$
+if it has bounded required moments.
+
+For the bits-to-mixed comparison use $u=e$; for bits-to-normal
+use $u=v$. Define the corresponding small quantities
+\[
+       E_M=\|e\|_\infty^{1/32}+\sqrt{\delta_d},\qquad
+       E_N=\|v\|_\infty^{1/32}+\sqrt{\delta_d}.
+\]
+In each comparison changing from $Y$ to $Y_*$ costs
+$O((1+R)^C\sqrt{\delta_d})$ by Cauchy--Schwarz. Hence
+\eqref{eq:loss} and its gradient at lifted parameters agree
+with the smaller model and its lifted gradient to error
+$C(1+R)^C E_i$ for $i=M,N$ on the ball of radius $R$.
+For example compare first the projection coefficients, then
+use
+\[
+       \nabla_p\cJ=-a\E\bX\,\phi'(p^\top\bX)
+                              \Prj(f-a\phi(p^\top\bX)).
+\]
+The squared target norm in the bits model differs from one
+by at most $4\delta_d$ by conditional variance. These
+comparisons also compare mixed and normal values, using
+$O((1+R)^C(E_M+E_N))$ by going through the bits model.
+On each ball the gradients are Lipschitz with at most
+polynomial growth of the Lipschitz constant in $1+R$,
+by the same moment bounds.
+
+\subsection{The cubic and the tangent bound}
+
+Write $\lambda_0=\sqrt{2/\pi}/6$. On $|\theta|\le2$ we have
+\begin{equation}\label{eq:cubic}
+        Q_d(\theta)=\lambda_0 (v^\top\theta)^3+O(E_N)
+\end{equation}
+in value and first two derivatives in operator norm.
+In addition the squared Walsh mass at degree five is
+$3/(20\pi)+O(E_N)$. To see both statements use the
+smoothed sign $g_\zeta$ above with $\Delta=\|v\|_\infty$
+and $Y_*=\sgn(v^\top X)$. Its $L^2$ approximation error
+for $f$ is $O(E_N)$. For $k=3,5$ and a set $I$ of $k$
+indices, centered differences give the Walsh coefficient
+of $g_\zeta(v^\top X)$ exactly as
+\[
+       \Big(\prod_{i\in I}v_i\Big)\E g_\zeta^{(k)}(V_I),
+\]
+where $V_I$ is the sum with those bits replaced by independent
+uniforms on $[-1,1]$. The expectation differs from its
+standard normal counterpart by $O(\Delta\zeta^{-k-3})$
+by the same second-order replacement argument, allowing
+also $O_k(\Delta^2\zeta^{-k-2})$ for the variances of the
+uniforms. For $k=5$ take $\zeta=\Delta^{1/16}$ in this
+argument instead, still giving $O(E_N)$ smoothing cost.
+Normal integration by parts gives the limiting values
+\[
+ \E \sgn(Z)(Z^3-3Z)=-\sqrt{2/\pi},\qquad
+ \E \sgn(Z)(Z^5-10Z^3+15Z)=3\sqrt{2/\pi}.
+\]
+The corresponding normal smoothing errors are $O(\sqrt\zeta)$.
+Finally $\sum_{|I|=k}\prod_{i\in I}v_i^2=1/k!+O_k(\Delta^2)$
+by counting repeated indices. The repeated entries in the
+rank-one tensor $v^{\otimes3}$ thus have Frobenius norm
+$O(\Delta)$. Parseval for the smoothed-label error and
+Cauchy--Schwarz on tensors prove the claims. Applying the
+same centered differences to only the diffuse coordinates,
+conditioning on one extra bit, gives \eqref{eq:heavy} with
+$o(1)$ error and its derivatives, since the possible
+diffuse orders there are three and two. The linear formula
+of that example follows from \eqref{eq:replace}. The stated
+limits of classification probabilities follow by convergence
+in law and the absence of an atom at each limiting boundary.
+
+For small enough $E_N$, $Q_d$ has a unique maximizer $\theta_d$
+and
+\begin{equation}\label{eq:gap}
+ \lambda_d-Q_d(\theta)\ge c|\theta-\theta_d|^2
+                                           \quad(|\theta|=1).
+\end{equation}
+Indeed the maximum must be near $v$. In a fixed small spherical
+cap around $v$ the leading cubic has strictly negative
+spherical Hessian bounded away from zero. Equation~\eqref{eq:cubic}
+preserves this bound. Integrate on geodesics in the cap, and
+use the fixed value gap outside. Likewise
+$|\E XY|^2=2/\pi+O(E_N)$ by \eqref{eq:replace}.
+
+For the tangent bound project the initial output and all its
+parameter derivatives onto degree five. The expected orthogonal
+projector onto their span is a scalar there by sign and
+permutation symmetry, with scalar at most
+$(1+m(d+1))/\binom d5=o(1)$ by trace. Thus this projected span
+captures $o(1)$ of the degree-five target mass with high
+probability by Markov's inequality. The remaining mass exceeds
+$1/32$ for sufficiently small $E_N$.
+
+\subsection{Input from the first-feature theorem}
+
+By the First improvement and Isolated maximum theorems of
+\cite{first}, with degree three, unit tanh slope and budget
+parameter larger than $\sigma^2/(12 c_3^2(\lambda_0/2)^2)$,
+we obtain part 1 of Theorem~\ref{th:main}. Indeed
+$\lambda_d\ge\lambda_0/2$ and \eqref{eq:gap} holds when
+$E_N$ is small. If $\lambda_d$ varies, apply the theorems
+along subsequences where it has a limit. The preliminary
+threshold is reached in time $(1+o(1))t_*$ with direction
+approaching $\theta_d$ up to sign. This also justifies the
+direction assertion for the heavy bit.
+
+The subsequent comparison in \cite{first} uses the bits model
+of \eqref{eq:loss}. Start its gradient flow at
+\[
+          p=e_G+d^{-1/2}\theta_d,\qquad
+          a=d^{-3/2}c_3\lambda_d/\sigma^2
+\]
+with a zero $G$ component in $\theta_d$. Reset the time at the
+first crossing $|p-e_G|=s$. For $0\le t\le\log\log d$ the
+network then satisfies
+\begin{equation}\label{eq:network}
+     L(F(t_s+t))=2\cJ(t)+1-\|f\|_2^2+O(d^{-c})
+\end{equation}
+uniformly with high probability. In this formula $c>0$
+can be taken along each convergent subsequence of $\lambda_d$;
+this suffices also for \eqref{eq:rate}, since every such
+power beats $(\log\log d)^{-2/3}$.
+
+\subsection{Controlling transverse weights at a fixed displacement}
+
+A small change in the vector field on a bounded parameter
+set need not stay small over the entire initial period of
+growth. We handle this part using the displacement as a
+clock. Choose a sufficiently small constant $s_0>0$
+independently of $s\le s_0$.
+
+\begin{lemma}\label{lem:seed}
+The bits flow reaches $|p-e_G|=s_0$ in bounded time after
+the reset (depending on $s$). At that point
+\[
+      \operatorname{dist}(p,V_i)\le C E_i\qquad(i=M,N).
+\]
+The readout and $p^\top v$ are positive and bounded away
+from zero at this point. The gain
+$\|\Prj f\|_2^2-2\cJ$ is bounded below by a fixed positive
+constant. These bounds are uniform for sufficiently small
+$E_N$.
+\end{lemma}
+
+\begin{proof}
+Write $p=e_G+x\theta$, $|\theta|=1$, $u=a/x^3$ and define
+\[
+ M=x^{-3}\E(\Prj f)\phi(p^\top\bX),\qquad
+ D=\|\Prj\phi(p^\top\bX)\|_2^2 .
+\]
+As functions of $\theta$ on $|\theta|\le2$,
+\begin{equation}\label{eq:taylor}
+             M=c_3 Q_d(\theta)+O(x),\qquad
+             D=\sigma^2+O(x)
+\end{equation}
+through two derivatives. Here $Q_d$ ignores the last
+coordinate. All Taylor terms of orders below three in the
+numerator of $M$ vanish by orthogonality to linear forms
+and Gaussian symmetry. Only three distinct bits contribute
+to the third-order term. Remainders follow from bounded
+moments of linear forms. Furthermore for $\theta\in V_i$,
+both gradients in $\theta$ have projection on $V_i^\perp$
+of size $O(E_i)$ uniformly down to $x=0$. For $D$ this is
+the gradient comparison following \eqref{eq:replace}.
+For $M$ first write the Taylor remainder after order two as
+\[
+ \frac12\int_0^1(1-t)^2
+   \E(\Prj f)(\theta^\top\bX)^3
+                 \phi'''(G+t x\theta^\top\bX)\,\dd t .
+\]
+Apply \eqref{eq:replace} to the derivative of the integrand,
+comparing the projection coefficients first. Thus there is
+no loss from division by $x^3$.
+
+Let $A=\nabla_\theta M-u\nabla_\theta D/2$, $V=\theta^\top A$.
+In the clock $\xi=\log x$ the equations become
+\[
+ \dot x=u x^5 V,\qquad
+ \theta_\xi=A/V-\theta,\qquad
+ u_\xi=x^{-4}(M-uD)/(uV)-3u .
+\]
+Initially $\theta=\theta_d$ and $u=c_3\lambda_d/\sigma^2$.
+Up to $s_0$, $\theta=\theta_d+O(x)$ and
+$u=c_3\lambda_d/\sigma^2+O(x)$. Here is the continuation
+argument. On a fixed neighborhood of $\theta_d$ and a fixed
+positive interval about the starting amplitude, $V$ is
+bounded below. The leading angular field is
+$\nabla Q_d/(3Q_d)-\theta$, whose derivative at the maximum
+has radial entry $-2$, zero mixed entries and tangent block
+the spherical Hessian divided by $3\lambda_d$. Its symmetric
+part is uniformly negative there, including the extra
+coordinate, by \eqref{eq:gap}. This persists on a small
+neighborhood by bounded third derivatives. The perturbation
+is $O(x)$ by \eqref{eq:taylor}. Hence
+$(|\theta-\theta_d|)_\xi\le-c|\theta-\theta_d|+Cx$ in
+upper derivative, giving the direction bound. The amplitude
+is damped toward $M/D=c_3\lambda_d/\sigma^2+O(x)$, so barriers
+at its starting value plus or minus a sufficiently large
+constant times $x$ point inward. This closes both estimates
+and proves the time bound by $\dot x\asymp x^5$.
+Substitution in $2\cJ=\|\Prj f\|_2^2-2ax^3 M+a^2D$ gives
+gain $s_0^6(c_3^2\lambda_d^2/\sigma^2+O(s_0))$.
+
+For a sharper direction estimate let $P_i$ project onto
+$V_i^\perp$. The leading cubic in \eqref{eq:cubic} depends
+only on $v^\top\theta$. Thus $P_i\nabla^2 Q_d=O(E_N)$
+and
+\[
+       |P_i A|\le C E_i+C(E_N+x)|P_i\theta|
+\]
+by evaluating first at $(I-P_i)\theta$ and then using
+\eqref{eq:taylor}. At $x=0$ the gradient estimate for $M$
+gives $|P_i\theta_d|\le C E_i$ by
+$\nabla Q_d(\theta_d)=3\lambda_d\theta_d$ and absorption.
+For small $s_0,E_N$, the angular equation gives
+$(|P_i\theta|)_\xi\le-|P_i\theta|/2+C E_i$.
+Integration proves the lemma.
+\end{proof}

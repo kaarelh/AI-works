@@ -1,0 +1,135 @@
+\section{Diverging readout and unbounded weights}
+Suppose $|w|\to\infty$ while \eqref{eq:linear} holds.
+By Lemma~\ref{lem:compact} we can take $g$ converging in
+$L^2$ to a linear form $L=\sum_i c_i X_i$ with nonincreasing,
+nonnegative $c_i$ and $|L|\le1$ almost surely.
+At least half the mass of $L$ is on $\{-1,1\}$.
+To see this, pass to a distributional limit of
+$w^\top X/|w|$ as in the characteristic function argument
+of that lemma. The limit has an atom at zero of size at
+most $1/2$, by conditioning on all but one nonzero bit
+coefficient or using the independent normal when present.
+Since $|w|\to\infty$, every fixed neighborhood of
+$\{-1,1\}$ contains asymptotically at least half the mass
+of $g$. This proves the claim.
+
+By conditioning on the first $N$ signs we obtain
+$\sum_{i\le N}c_i\le1$. Thus $\sum_i c_i=1$, since the
+endpoints are attained, and at most two terms can be
+positive because all active signs must agree at an endpoint.
+If $c_2>0$, condition on $X_1=1,X_2=-1$. On that event
+$g\to c_1-c_2\in(-1,1)$ in probability. Hence
+$w_1-w_2+\sum_{i>2}w_i X_i$ converges in probability
+to a finite constant. By symmetry $w_1-w_2$ converges to
+this constant and $|w_{>2}|\to0$ by the fourth moment
+bound for sign sums. Consequently $w_1+w_2\to\infty$
+and the third Taylor estimate of the previous section
+applies.
+
+\subsection{Near a saturated dictator}
+We are left with $g\to X_1$ in $L^2$.
+Condition on $X_1=1$, and define on the remaining bits
+\[
+        T=\sum_{i>1}w_i X_i,\qquad
+        U=1-\phi(w_1+T)=\frac{2}{1+\exp(2(w_1+T))}.
+\]
+Write $\mathcal P$ for projection onto degrees at least
+two on those bits. Then $H$ on this slice is $-\mathcal P U$.
+Indeed by oddness the constant and linear parts on this
+slice are precisely the restrictions of the full linear
+part. The slice norm of $H$ equals its full norm, and
+\eqref{eq:linear} implies that $-\mathcal P U/\|\mathcal P U\|_2$
+is within $o(1)$ in $L^2$ of a Boolean function.
+
+\paragraph{The remaining weights cannot be too spread out.}
+We claim
+\begin{equation}\label{eq:spread}
+                      \sum_{i>1}\min(w_i^2,1)=O(1).
+\end{equation}
+Otherwise take a subsequence with this sum diverging.
+Then $T$ puts vanishing probability on any interval of fixed
+length, uniformly in its location. If the number of weights
+at least one diverges, condition on all other bits and use
+the antichain bound of Section~\ref{sec:bounded} on intervals of length
+less than two, then cover the given interval by finitely
+many. Otherwise the sum from weights below one has diverging
+variance and obeys the central limit theorem after normalization,
+since each summand is bounded. Its uniform concentration
+on fixed-length intervals tends to zero by continuity of
+the normal distribution function. These cases exhaust
+further subsequences.
+
+But $w_1+T\to+\infty$ in probability, so
+$\log U=\log2-2(w_1+T)+o(1)$ in probability.
+The same small-interval conclusion applies to $\log U$.
+It follows that $U/\|U\|_2\to0$ in probability. Indeed
+any fixed interval $[\epsilon,K]$ with $0<\epsilon<K$
+has vanishing mass, and the upper tail is at most $K^{-2}$.
+The norm of the projection of $U/\|U\|_2$ on the constants
+and linear forms therefore tends to zero. To check this
+uniformly, test against any unit affine form, whose fourth
+moment is bounded. On $U/\|U\|_2\le\epsilon$ the contribution
+is at most $\epsilon$, and elsewhere use H\"older with
+exponents $2,4,4$ and the probability of the exceptional
+set. Hence $\|\mathcal P U\|_2\sim\|U\|_2$, and the
+normalized projection also tends to zero in probability,
+a contradiction. This proves \eqref{eq:spread}.
+
+\paragraph{A product with coefficients of one sign.}
+By extraction there are a fixed finite number of remaining
+weights tending to infinity, and all others have bounded
+sum of squares, by \eqref{eq:spread} and the ordering.
+The difference between $w_1$ and the sum of these diverging
+remaining weights must tend to infinity: fix the finitely
+many corresponding signs at $-1$ and use tightness of
+the other sum. Therefore, putting
+\[
+  B=2e^{-2w_1}\prod_{i>1}\cosh(2w_i),\qquad
+  t_i=\tanh(2w_i),\qquad P=\prod_{i>1}(1-t_i X_i),
+\]
+we have $B\to0$, since $\log\cosh u\le\min(|u|,u^2/2)$.
+Also $\sum_{i>1}t_i^2=O(1)$, and
+\[
+             U/B=P/(1+BP/2).
+\]
+
+An absolute error estimate here would be inadequate if the
+remaining weights beyond the second were extremely small.
+For a relative bound set $R(x)=x/(1+Bx/2)-x$ on $x\ge0$,
+so $|R'(x)|\le Bx$, $|R''(x)|\le B$.
+For distinct $i,j>1$ let $P_{ij}$ omit the two corresponding
+factors from $P$. Interpolating the two bits in $[-1,1]$
+in the product formula gives
+\[
+             |\partial_i\partial_j R(P)|
+                         \le C B t_i t_j P_{ij}^2 .
+\]
+Indeed the discrete difference is an average of the mixed
+derivative, and the two interpolated factors are bounded
+by two each. The fourth moments of all $P_{ij}$ are bounded
+by $\exp(C\sum t_i^2)$ by independence. Counting the
+Fourier coefficients by pairs as in Section~\ref{sec:small} yields
+\[
+ \|\mathcal P R(P)\|_2^2
+     \le C B^2\sum_{1<i<j}t_i^2 t_j^2
+     \le C B^2\|\mathcal P P\|_2^2 .
+\]
+Thus $\mathcal P P/\|\mathcal P P\|_2$ is within $o(1)$
+of a Boolean function. It has uniformly bounded sixth
+moment by the weighted hypercontractive inequality
+\cite{od}:
+\[
+  \|\mathcal P P\|_6^2
+       \le\sum_{|J|\ge2}5^{|J|}\prod_{i\in J} t_i^2
+       \le 25\exp(5\textstyle\sum_i t_i^2)
+                        \sum_{1<i<j}t_i^2t_j^2 .
+\]
+All coefficients have one sign after reversing the
+remaining bits. By Lemma~\ref{lem:positive} the largest
+normalized coefficient has magnitude tending to one.
+Since each $t_i\le1$, a largest coefficient occurs already
+on a pair of bits. On the slice $X_1=1$ the normalized
+residual is therefore close to a signed two-bit parity.
+Oddness on the whole cube extends this to the signed
+three-bit parity including $X_1$. Equation~\eqref{eq:linear}
+completes the proof of Theorem~\ref{thm}.\hfill$\square$

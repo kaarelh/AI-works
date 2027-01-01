@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Can one tanh neuron finish learning parity?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\Pat}{\mathcal P}
+\newcommand{\cost}{\mathcal J}
+\newcommand{\cx}{\mathcal X}
+\newcommand{\sv}{\sigma_{\min}}
+
+\newcommand{\Var}{\operatorname{Var}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\title{Can one tanh neuron finish learning parity?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a predictor with one trainable tanh neuron and
+an optimal correction by all lower-degree polynomials.
+The target is the parity of $k$ fair bits for odd $k\ge3$.
+The neuron sees their sum and an independent normal variable.
+Although the function class contains the target, it is not
+immediate that gradient flow will learn to ignore the normal
+variable. We prove convergence to zero squared loss for
+three bits from every starting point better than the zero
+predictor. For every fixed odd $k$ we prove the same conclusion
+for small initial hidden weights and a sufficiently small
+relative rate on those weights. These conditions also arise
+by taking a small fixed slope in the activation. The argument
+analyzes the signal and the residual variance after eliminating
+the lower-degree coefficients.
+\end{abstract}
+
+\section{A neuron with a polynomial correction}
+
+Let $X_1,\ldots,X_k$ be independent fair signs and $G$
+an independent standard normal variable. Write
+\[
+      k=2l+1\ge3,\qquad S=\sum_{i=1}^k X_i,\qquad
+      Y=(-1)^l X_1\cdots X_k .
+\]
+The sign convention makes the desired coefficient positive.
+Let $\Pi$ denote orthogonal projection in $L^2$ onto the
+complement of the polynomials of total degree at most $k-2$
+in $(X,G)$. For $s,r\in\R$ write
+\[
+      F=\tanh(sS+rG),\quad T=\E YF,\quad
+      R=\Pi F-TY,\quad N=\E R^2,\quad Q=T^2+N.
+\]
+Thus $R$ is the residual after projecting off both the lower
+degrees and parity. A predictor $a F$ with the \emph{best}
+lower-degree polynomial correction has half mean squared error
+\begin{equation}\label{eq:J}
+      J=\tfrac12\E(a\Pi F-Y)^2=
+           \tfrac12\big((1-a T)^2+a^2 N\big).
+\end{equation}
+We study the three-variable system
+\begin{equation}\label{eq:flow}
+   \dot a=-J_a=T-aQ,\qquad
+   \dot s=-\delta J_s/k,\qquad \dot r=-\delta J_r
+                  \qquad(\delta>0).
+\end{equation}
+The factor $1/k$ is the one obtained when training $k$ equal
+weights separately from a symmetric starting point. The
+correction is kept optimal throughout. For instance at $k=3$
+one may add arbitrary linear functions of the bits and the
+noise. One interpretation is that a larger system has already
+learned how to fit those functions. The theorem below is about
+the reduced equations. Justifying the reduction in a particular
+neural network is a separate problem.
+
+\begin{theorem}\label{thm:main}
+Assume $J(0)<1/2$.
+\begin{enumerate}
+ \item If $k=3$, the loss tends to zero for every $\delta>0$.
+ \item For each odd $k\ge3$ there are positive constants
+ $b_k,\delta_k$ such that the loss tends to zero whenever
+ $|s(0)|,|r(0)|\le b_k$ and $0<\delta\le\delta_k$.
+\end{enumerate}
+For either assertion the convergence is uniform over compact
+sets of allowed starting points and rates.
+\end{theorem}
+
+For a target $A Y$ with $A>0$, physical predictor
+$b\tanh(\omega u S+\omega v G)$ and equal rates on readout
+and hidden entries, set
+\[
+    a=b/A,\qquad s=\omega u,\qquad r=\omega v,
+                      \qquad \delta=\omega^2 A^2.
+\]
+After minimizing over polynomial corrections, the physical
+half squared loss is $A^2 J$, and the chain rule gives
+\eqref{eq:flow}. Thus the second assertion applies to any
+fixed bounded set of initial physical hidden weights and fixed
+$A$ at a sufficiently small constant slope $\omega>0$,
+provided that the starting fit is already better than zero.
+
+\paragraph{Proof strategy.}
+When $r=0$, all odd functions of $k$ bits lie in the span
+of the lower degrees and $Y$. Thus $N=0$ and any nonzero
+$T$ permits exact fit. When $r>0$, minimizing over $a$ gives
+half of $N/(T^2+N)$. For three bits we prove that $N/T^2$
+is strictly increasing in $r$, excluding positive-loss
+stationary points below $1/2$. We must also exclude escape
+to infinity with positive limiting loss. The small-weight
+result instead uses the leading homogeneous term of the
+activation after projection.
+
+\section{The parity coefficient}
+
+\begin{lemma}\label{lem:target}
+For $s>0$ we have $T>0$, $T_s>0$ and $T_r<0$ if $r>0$.
+The first two inequalities hold also at $r=0$. As $s\to0$,
+uniformly on compact $r$ intervals,
+\[
+     T(s,r)=c_k(r)s^k+O(s^{k+2}),\qquad c_k(r)>0 .
+\]
+The expansion can be differentiated in $r$ twice with the
+same order of remainder.
+\end{lemma}
+
+\begin{proof}
+The function $\tanh z$ is the mean of
+$\sign(z+\sqrt V\,G')$ for another independent standard
+normal $G'$ and a positive independent random variance $V$.
+Indeed the noise has density $\tfrac12\sech^2 z$ with
+characteristic function
+\[
+       \frac{\pi t/2}{\sinh(\pi t/2)}
+          =\prod_{n=1}^\infty(1+t^2/(4n^2))^{-1}.
+\]
+The transform follows by substituting $u=e^{2z}$ and using
+the beta integral, and the product is Euler's sine product.
+Hence $V$ may be taken as the sum of independent exponentials
+of rates $2n^2$. The sum is finite almost surely and has all
+negative moments finite, by comparison with finite partial
+sums. Its density is log-concave by convolution and passage
+to the limit \cite{sw}.
+
+Conditional on $V$, after averaging over $G$ the relevant
+function is $2\Phi(s S/\sqrt v)-1$ with $v=V+r^2$ and
+$\Phi$ the standard normal distribution function.
+Differentiating its parity coefficient with respect to $s$
+gives a positive constant times
+\[
+       v^{-1/2}(-1)^l\sum_{j=0}^l
+       (-1)^j \binom{k}{j} (k-2j)
+                            \exp(-s^2(k-2j)^2/(2v)).
+\]
+Set $x_j=(k-2j)^2$. Direct multiplication gives
+\[
+    \prod_{i\ne j}(x_j-x_i)=
+            (-1)^j 4^l j!(k-j)!/(k-2j).
+\]
+Consequently the signed sum is a positive constant times
+$(-1)^l$ times the order-$l$ divided difference of
+$x\mapsto\exp(-s^2x/(2v))$. This is positive by the
+mean-value theorem for divided differences. Its leading power
+at zero is $s^{2l}$ with positive coefficient. The undifferentiated
+coefficient vanishes at zero and depends only on $s/\sqrt v$,
+proving also the asserted strict decrease in $r$.
+Averaging and Taylor expansion are justified by the negative
+moments of $V$. Alternatively the remainders follow directly
+by differentiating the original bounded smooth activation.
+\end{proof}
+
+All derivatives of $J$ are continuous on bounded sets by
+Gaussian moment bounds. The flow exists for all positive time
+by energy dissipation, since the distance traveled on any
+finite interval is bounded by Cauchy--Schwarz. We may assume
+$s(0)>0$ and $r(0)\ge0$ by symmetries of the objective.
+Indeed $J<1/2$ requires $aT>0$, so $a,s$ remain positive.
+The half-line $r\ge0$ is invariant by evenness and uniqueness.
+
+\input{three}
+\input{escape}
+
+\begin{thebibliography}{9}
+\bibitem{sw} A. Saumard and J. A. Wellner.
+Log-concavity and strong log-concavity: a review.
+\emph{Statistics Surveys} 8 (2014), 45--114.
+\end{thebibliography}
+\end{document}

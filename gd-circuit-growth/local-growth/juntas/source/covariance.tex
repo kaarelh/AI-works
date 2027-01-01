@@ -1,0 +1,272 @@
+\section{Why the linear prediction error has a direction}\label{sec:cov}
+
+One cannot in general control the $r-1$ active directions
+perpendicular to $e$ by symmetry. We prove they have little
+effect on the linear error, even though the active covariance
+becomes ill conditioned. Throughout this section we impose
+the earlier provisional bounds including \eqref{eq:provisional}.
+The argument applies also if some $d^\beta$ rows have been
+removed at a fixed positive scaled time and the estimates
+restarted, for small fixed $\beta>0$. We detail that
+application in Section~\ref{sec:group}.
+
+\subsection{A bound for a time-dependent positive matrix}
+
+We will use the following elementary estimate. Suppose $J$ is
+a differentiable symmetric matrix on an interval of bounded
+length, $J\succeq\delta I$ with $0<\delta<1/2$ and
+$\|J'\|\le1$. If $J y'=-y+g$, then
+\begin{equation}\label{eq:adj}
+ |y(t)|\le |y(0)|+C_*\sqrt{\log(1/\delta)}
+                          \sup_{s\le t}|g(s)|.
+\end{equation}
+Here the prime refers to this interval's own time.
+Indeed test by an arbitrary terminal unit vector and run
+the adjoint in reverse elapsed time $s$, namely
+$z'=-J(t-s)^{-1}z$ starting at that vector. Then $|z|\le1$,
+$\int z^\top J^{-1}z\le1/2$ and
+$(z^\top J^{-1}z)'\le-|J^{-1}z|^2$. Multiplying by $s$
+and integrating gives $\int s|J^{-1}z|^2\le1/2$.
+On the first interval of length $\delta$ use
+$|J^{-1}z|\le1/\delta$, and afterwards Cauchy--Schwarz
+gives the bound on $\int|J^{-1}z|$ needed in the variation
+of constants formula.
+
+\subsection{Control by the active covariance}
+
+Put
+\[
+ \mathcal H=\avg{X_i X_i^\top},\qquad
+ F_1=\frac1{cL}\avg{X_i P(X_i)},\qquad
+          \widehat Q=\mathcal H^{-1}(H e-F_1).
+\]
+We impose the following further provisional bounds with
+$c_3$ small and $C_3$ large:
+\begin{equation}\label{eq:barrier}
+ \mathcal H\succeq c_3\lambda_0 I_r,\qquad
+ \avg{|X_i|^8}\le C_3\lambda^4,\qquad
+ |Y_0|\le L^{-2/5}(\lambda^2+d^{-\epsilon/12}),
+              \qquad Y_0=\lambda\Pi\widehat Q .
+\end{equation}
+They start strictly by the initial estimates, or directly by
+the Gaussian moments for $\widehat Q$ at $\tau=0$.
+Define $h_1=e^\top\widehat Q$. Equations
+\eqref{eq:row}--\eqref{eq:motion} imply
+\begin{equation}\label{eq:qcorrect}
+             \lambda |Q-\widehat Q|\le d^{-\epsilon/5}.
+\end{equation}
+Indeed the error in the fit under multiplication by
+$\mathcal H^{-1}$ from the $\xi_i$ term is at most
+$C_*|\xi|_{\mul}/\sqrt{\lambda_0}$, by the singular
+values of the array of rows $X_i^\top/\sqrt m$.
+The remaining error is $O(d^{-1/3}/\lambda_0)$.
+In particular $\lambda h_1$ is bounded above and below
+by positive constants.
+
+Writing derivatives now in $\tau$, we have
+\begin{align}
+ \mathcal H'&=p(\widehat Qe^\top+e\widehat Q^\top)
+                       +O(\omega/\lambda),\qquad
+              \omega=\lambda^2/L+d^{-\epsilon/6},\notag\\
+ |F_1|&\le C_*\lambda^2/L,\qquad |F_1'|\le C_*/L .
+                                                       \label{eq:H}
+\end{align}
+For the first equation use \eqref{eq:motion} on the linear
+term in $\avg{X_i' X_i^\top}$ and \eqref{eq:qcorrect}.
+The nonlinear term costs $O(\lambda/L)$ by the moments,
+since $|\alpha|_{\mul}\lesssim1/\sqrt\lambda$ by
+\eqref{eq:row}. For $F_1'$ the bound before division by
+$L$ uses $\avg{|X_i|^3|X_i'|}=O(1)$, by \eqref{eq:row}
+and the eighth moment in \eqref{eq:barrier}. Thus
+\[
+ \mathcal H\widehat Q'
+       =-p(h_1\widehat Q+|\widehat Q|^2e)+O(\omega/\lambda^2).
+\]
+
+Use blocks
+\[
+    \mathcal H=\begin{pmatrix} h_2&j^\top\\ j&K_0\end{pmatrix},
+           \qquad J=K_0-jj^\top/h_2
+\]
+in the decomposition along $e$ and its orthogonal complement.
+From $\mathcal H\widehat Q=H e-F_1$ and
+$\|\mathcal H\|\lesssim\lambda$,
+\begin{equation}\label{eq:blocks}
+ j=-K_0Y_0/(\lambda h_1)+O(\lambda^3/L),\qquad
+ h_2=H/h_1+O(\lambda(|Y_0|^2+\omega)).
+\end{equation}
+Eliminating the first coordinate from the derivative equation
+therefore gives
+\begin{align*}
+ JY_0'={}&-p h_1Y_0+
+   \lambda p(j/h_2)(2h_1^2+|Y_0|^2/\lambda^2)
+        +(\lambda'/\lambda)JY_0+O(\omega/\lambda).
+\end{align*}
+Pass to a clock $\theta$ with $\dd\theta=p h_1\,\dd\tau$.
+This clock has bounded length since $\int\lambda^{-1}\dd\tau$
+is bounded. The two terms involving $j$ and $\lambda'$ above
+cancel at leading order. Indeed after division by $p h_1$
+they are $-2K_0Y_0/h_2$ and $2K_0Y_0/h_2$ respectively,
+up to $O(|Y_0|^3+\omega)$ by \eqref{eq:blocks},
+\eqref{eq:qcorrect} and
+$\lambda'/(\lambda p h_1)=2h^2/(H h_1)$. Thus
+\[
+           J\frac{\dd Y_0}{\dd\theta}
+                =-Y_0+O(\omega+|Y_0|^3).
+\]
+Here $J\succeq c_3\lambda_0 I$ by the Schur complement,
+and $\|\dd J/\dd\theta\|=o(1)$ by \eqref{eq:H} and
+\eqref{eq:blocks}. Specifically the derivative of $K_0$
+in this clock is $O(\omega)$, the derivative of $j$ is
+$O(|Y_0|+\omega)$, $|j|/h_2=o(1)$ and the derivative of
+$h_2$ is bounded.
+Apply \eqref{eq:adj} and monotonicity of $\lambda$.
+The initial value is $O(\lambda_0^2/L)+O(d^{-\epsilon/6})$.
+The cubic error is at most
+$C_*L^{-6/5}(\lambda^2+d^{-\epsilon/12})^3$. We conclude
+\begin{equation}\label{eq:smallY}
+  |Y_0|\le C_* L^{-1/2}(\lambda^2+d^{-\epsilon/12}),\qquad
+ \int\frac{|Y_0|+d^{-\epsilon/5}}{\lambda^2}\,\dd\tau=o(1).
+\end{equation}
+For the integral use $\int\lambda^{-2}\dd\tau=O(1+\epsilon L)$.
+This strictly improves the last bound in \eqref{eq:barrier}.
+When $r=1$ the transverse assertion is empty.
+
+\subsection{Typical rows and the lower covariance bound}
+
+Set $Z_i=X_i/\sqrt\lambda$ and let
+$Z_i^0=\sqrt d\,u_i^0$ at the original initialization.
+Use
+\[
+        D(\tau)=ee^\top+\sqrt{\lambda_0/\lambda(\tau)}\,\Pi .
+\]
+We claim for all $|Z_i^0|\le L^{1/8}$,
+\begin{equation}\label{eq:typical}
+ Z_i=D(\tau)Z_i^0+o(1)(1+|Z_i^0|).
+\end{equation}
+In fact in the $Z_i$ equation the linear term is
+$-(c^2 h^2/\sigma^2)\Pi Z_i$ plus a matrix of norm at most
+$C_*(|Y_0|+d^{-\epsilon/5})/\lambda^2$ acting on $Z_i$.
+The latter has small integral by \eqref{eq:smallY}.
+The nonlinear terms are bounded by
+$C_*(|Z_i|^3/L+|Z_i|^5/L^2)$, since $\lambda|Q|$ and
+$\lambda$ are bounded. The remaining errors from
+\eqref{eq:row} are at most $d^{-\epsilon/9}/\lambda^2$
+by the maximum bound in \eqref{eq:provisional}.
+Use variation of constants for the first term, whose
+propagator from $u$ to $\tau$ is
+\[
+         ee^\top+\sqrt{\lambda(u)/\lambda(\tau)}\,\Pi ,
+\]
+first keeping $|Z_i|\le2(1+|Z_i^0|)$ and integrating.
+The initial difference is $O(\lgp\sqrt d/M)$. This proves
+\eqref{eq:typical}. Only a fraction smaller than any inverse
+power of $L$ is excluded with high probability, by Gaussian
+tails and Markov. Thus \eqref{eq:provisional} gives the eighth
+moment bound in \eqref{eq:barrier} with room for sufficiently
+large $C_3$. Also
+\[
+ \mathcal H/\lambda=ee^\top+(\lambda_0/\lambda)\Pi+o(1),
+ \qquad \lambda h=H+o(1),\qquad
+                (\lambda^2)'=4c^2 H^2/\sigma^2+o(1).
+                                                        \tag{*}\label{eq:scalar}
+\]
+The second estimate follows from \eqref{eq:blocks},
+\eqref{eq:qcorrect} and $h_2/\lambda=1+o(1)$.
+
+The first estimate here is too weak in the transverse
+directions to prove $\mathcal H\succeq c_3\lambda_0 I$.
+To prove this, hold the actual common $Q(\tau)$ fixed and
+consider a deterministic flow on $r$ coordinates,
+\begin{equation}\label{eq:transport}
+  X'=\nabla\!\left(\frac{(cQ^\top X+P(X)/L)^2}{2\sigma^2}\right),
+             \qquad X(0)=\sqrt{\lambda_0}\,z .
+\end{equation}
+Use the resulting map $X=\mathcal F_\tau(z)$ on $|z|\le1$.
+The proof of \eqref{eq:typical} gives $|X|\le 2\sqrt\lambda$
+there for large $d$. The Jacobian of the velocity field in
+this ball of radius $2\sqrt\lambda$ is
+\[
+       \frac{c^2 h^2}{\sigma^2}ee^\top+\mathcal E,\qquad
+       \|\mathcal E\|\lesssim
+              (|Y_0|+d^{-\epsilon/5})/\lambda^2+1/L.
+\]
+Thus $\int\sup\|\mathcal E\|\dd\tau=o(1)$.
+By variation of constants and the determinant equation,
+uniformly on $|z|\le1$,
+\begin{align}
+ &\mathcal F_\tau'(z)=\sqrt\lambda(D(\tau)+o(1)),\notag\\
+ &\det\mathcal F_\tau'(z)=(1+o(1))
+                         \sqrt\lambda\,\lambda_0^{(r-1)/2},
+                                                        \label{eq:vol}\\
+ &|\mathcal F_\tau(z)-\mathcal F_\tau(\tilde z)|
+                 \ge (1-o(1))\sqrt{\lambda_0}|z-\tilde z|.
+                                                        \notag
+\end{align}
+Here the primes are spatial derivatives. For the first
+estimate divide the variational equation by $\sqrt\lambda$
+to leave the contracting transverse part. For the third,
+the leading positive semidefinite matrix cannot contract
+a difference, and the segment stays in the stated ball.
+
+For any unit $u$ we have
+\begin{equation}\label{eq:spread}
+             \int_{|z|\le 3/4}
+                  (u^\top\mathcal F_\tau(z))^2\,\dd z
+                           \ \gtrsim\ \lambda_0 .
+\end{equation}
+If $|u^\top e|\ge1/2$, use the first estimate of
+\eqref{eq:vol} and $\mathcal F_\tau(0)=0$, giving even
+a lower bound of order $\lambda$. Otherwise take sections
+of the image at $e^\top X=t$ with $|t|\le\sqrt\lambda/4$.
+For each $|\Pi z|\le1/4$ there is a unique
+$|e^\top z|\le1/2$ mapping to this section by the first
+estimate. The transverse image of that disk contains a ball
+of radius $\sqrt{\lambda_0}/8$ around the image at
+$\Pi z=0$. Indeed the map to the section is a local
+diffeomorphism by invertibility of the full derivative and
+the strictly positive longitudinal derivative. Its image
+boundary is contained in the image of the disk boundary by
+compactness and local openness in the interior. Apply the
+last bound in \eqref{eq:vol}. Integrate over these balls
+using $|\Pi u|\ge1/2$, then over $t$, and divide by the
+upper Jacobian bound in \eqref{eq:vol}. This gives
+\eqref{eq:spread}.
+
+We can use this estimate despite the dependence of the map
+on all the initial rows. With high probability every cube
+of a fixed mesh of side $d^{-2\epsilon}$ meeting
+$|z|\le3/4$ receives at least a fixed positive constant
+times its volume times $m$ of the $Z_i^0$. This follows
+by the binomial tail bound if $2\epsilon r<1$. The estimate
+survives deletion of $d^\beta$ arbitrary rows for small
+$\beta$. The integrand in \eqref{eq:spread} has bounded
+Lipschitz constant on $|z|\le1$ by \eqref{eq:vol}, so this
+gives the same order lower bound for the empirical average
+on $|Z_i^0|\le1$, with discretization cost
+$O(d^{-2\epsilon})=o(\lambda_0)$.
+
+Finally on these rows the root mean square error of replacing
+the actual velocity by that in \eqref{eq:transport} at its
+actual position is at most
+$\lgp d^{-\epsilon/2}\lambda^{-3/2}$ by \eqref{eq:row}.
+Use the Jacobian bound on the segment (enlarging the ball
+to $3\sqrt\lambda$ if needed). The expansion factor from
+$u$ to $\tau$ is at most
+$(1+o(1))\sqrt{\lambda(\tau)/\lambda(u)}$.
+The initial error in $X$ is at most $\lgp/(M\mu)$.
+Consequently
+\[
+ \left\langle
+  \mathbf 1_{\{|Z_i^0|\le1\}}
+       |X_i-\mathcal F_\tau(Z_i^0)|^2
+ \right\rangle^{1/2}
+ \pl \sqrt{\lambda}\left[\sqrt d/M+d^{-\epsilon/2}
+                         \int\lambda^{-2}\,\dd\tau\right]
+                  =o(\sqrt{\lambda_0}).
+\]
+This proves the lower bound in \eqref{eq:barrier} with room
+for sufficiently small $c_3$. All leading constants in its
+proof can be taken independent of the provisional $c_3$:
+dependence in the error bounds tends to zero for each fixed
+choice.

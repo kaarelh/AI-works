@@ -1,0 +1,304 @@
+\section{Maximizing directions and the role of symmetry}
+\label{sec:local}
+
+In the Hessian calculation of Lemma~\ref{lem:peak},
+the external blocks from neighbors of the gate have
+disjoint sets of four outside coordinates, by the same
+absence of four- and six-cycles. There are boundedly
+many blocks. The same uniform curvature, cap and
+determinant estimates therefore apply as soon as we
+check two properties. First, the template cubic has
+no competing maxima away from its individual gates.
+Second, the local peak heights for the true label
+agree to within $o(1/\log d)$.
+
+\subsection{Template maxima for large girth}
+
+For a finite incidence tree or forest the separator
+argument of Lemma~\ref{lem:peak} works also at a bit
+shared by more than two gates. Put one connected
+component after deleting that bit on one side and all
+others on the other. The same convexity calculation
+applies. In the case where only triples using the
+separating bit contribute, the pair estimate still
+holds, by summing over disjoint sets of four bits.
+Thus the maximum is $\lambda$ and only pure gate
+directions attain it up to sign. This conclusion
+also holds on an infinite locally finite incidence
+tree of bounded degrees, by finite truncation and
+the separator argument at every bit. The total
+absolute contribution is bounded by
+$\lambda\sum_j|z_{I_j}|^3\lesssim |z|^3$.
+
+For sequences of graphs of growing girth let $M_d$
+be the template maximum, and pass to a subsequence
+on which $M_d\to M\ge\lambda$. Consider nonnegative
+unit vectors giving values $M-o(1)$ or larger.
+As for the cycle, recenter at a gate of largest
+norm, bounded below by a constant. On each fixed
+ball about it the graph is eventually a tree.
+Pass to a diagonal subsequence with fixed rooted
+balls and convergent coordinates, giving a limiting
+tree with a vector of norm $r\in(0,1]$. We claim
+\[
+                 M\le\lambda r^3+M(1-r^2)^{3/2}.
+\]
+Indeed restrict to the bits in a fixed ball and
+apply the bound $M_d$ to the complement rescaled
+to unit length. In a mixed term containing a bit
+of the ball and one of the complement, every bit is
+within two steps of the boundary in the incidence
+graph. The cost of all these terms is bounded by a
+constant times the cube of the norm on this boundary
+layer, by bounded degrees. After taking the sequence
+limit this cost goes to zero as the ball grows by
+square summability. This proves the claim. Hence
+$r=1$, $M=\lambda$, and the limiting direction lies
+on a single gate. Restoring signs as in
+Lemma~\ref{lem:peak} proves the uniform gap outside
+any fixed caps. Local strict curvature then also
+gives $M_d=\lambda$ eventually.
+
+\subsection{A second template estimate for three private bits}
+
+It suffices to treat the case of exactly three
+private bits per gate. With fewer than two shared
+bits per gate each component is an incidence tree.
+Make a graph with the shared bits as vertices and
+one edge for each gate. It is simple and triangle-free,
+by girth at least eight. For nonnegative weights $z$
+on all bits write $x_i$ for the shared weights and
+$t_j$ for the Euclidean norm on the three private bits
+of gate $j$. Put $u=|x|$, $v=|t|$, so $u^2+v^2=1$.
+
+Within the private triple the symmetric sums are
+maximized by three equal entries. Thus the sum of
+template cubics, divided by the common triple
+coefficient $b_3$, is at most
+\begin{align*}
+ \sum_{j=(i,l)}
+       \left(\frac{t_j^3}{3\sqrt3}
+            +t_j^2(x_i+x_l)+\sqrt3\,t_j x_i x_l\right)
+   &\le \frac{v^3}{3\sqrt3}+\sqrt2\,u v^2+
+                                \frac{\sqrt3}2 v u^2
+    \le \frac{2}{\sqrt5}.
+\end{align*}
+The last inequality is just the single-gate bound,
+with two weights $u/\sqrt2$ and three $v/\sqrt3$.
+The product term uses Cauchy--Schwarz and
+$\sum_{(i,l)}x_i^2x_l^2\le u^4/4$. To see this, put
+masses $x_i^2$ at the vertices. If two nonadjacent
+vertices have positive mass, shift all of one mass
+onto the other, choosing the better endpoint. The
+edge sum cannot decrease since it is affine in the
+split. Repeating leaves at most two positive masses
+by absence of triangles.
+
+Near equality forces $v\to\sqrt{3/5}$ and
+$u\to\sqrt{2/5}$. Since
+$\sum t_j^3\le\max t_j\cdot v^2$, a single private
+triple carries all but $o(1)$ of the private mass.
+The middle term then forces the shared mass to be
+concentrated equally on its two endpoints. Compactness
+on the chosen gate gives convergence to its equal
+direction, up to signs, proving the required gap.
+
+\subsection{Equal heights without global symmetry}
+
+For transitive graphs the true local maxima have
+equal heights, since each cap contains a unique
+maximum and the label is invariant under the
+permutations in the oriented coordinates.
+We prove an alternative for graphs of growing girth
+with the same degree multiset at each gate.
+For any fixed $A>0$, their local maximum values of
+$Q_\emptyset$ differ by at most $O_A(q^{-A})$.
+All distances in the following argument are in the
+bipartite incidence graph, with gates and bits
+distinguished. A rooted neighborhood of a tuple means
+the induced graph on the union of balls of a given
+radius about its entries, retaining their ordered
+marks. Repetitions are allowed.
+
+\paragraph{Locality of a label coefficient.}
+For a triple of bits $D$ take $U_0=\chi_D$, and
+$L_0=D$. Let $H_a$ denote the sum of all votes touching
+$L_a$, and let $L_{a+1}$ contain all their bits.
+At frequency $t$ define recursively
+\[
+      U_{a+1}=(U_a-\E U_a)(1-e^{-itH_a}).
+\]
+Then
+\[
+       \E U_a e^{itH}=(\E U_a)\E e^{itH}+\E U_{a+1}e^{itH},
+\]
+since $H-H_a$ is independent of the bits in $L_a$.
+Each $U_a$ is a local function of these bits with
+$\|U_a\|_\infty\le C_a|t|^a$. For any fixed positive
+integer $l$, the means through index $l-1$ depend
+only on the radius-$2l$ neighborhood of $D$.
+By \eqref{eq:localexp} the remainder after these
+means contributes at most
+$C_l|t|^l e^{-c q t^2}$. Thus triples with isomorphic
+such neighborhoods in the same graph have
+$\E Y^\circ\chi_D$ agreeing to within $O_l(q^{-l/2})$
+by the sine integral. This uses the same global
+factor $\E e^{itH}$ in the recursion for both triples.
+
+Choose $l>2A+10$. In the cubic $Q_\emptyset$
+replace each coefficient by a representative of its
+neighborhood type, using an average over the type
+to preserve permutation symmetry of the three
+arguments. Denote the resulting cubic by $\tilde Q$.
+After the normalization by $\gamma$, and summing
+over $O(q^3)$ triples in squared norm, this changes
+the coefficient norm by $O_l(q^{2-l/2})$. On bounded
+balls this controls the change through three derivatives.
+
+\paragraph{A fixed number of iterations.}
+Write $Q^0$ for the sum of template cubics.
+On the cap for gate $j$ let $\lambda_j'$ be the
+true positive local maximum value and $\theta_j$
+its unit maximizer. As in Section~\ref{sec:peaks},
+$\lambda_j'=\lambda+O(q^{-1})$ and
+$|\theta_j-e_j|\lesssim q^{-1}$ by the local
+gradient and curvature estimates. Put
+\[
+   z_j^*=(\lambda/\lambda_j')\theta_j,\qquad
+   H_j^0=\nabla^2 Q^0(e_j)-3\lambda\,\mathrm{Id}.
+\]
+The matrix $H_j^0$ has uniformly bounded inverse.
+It has eigenvalue $3\lambda$ radially, by homogeneity,
+and is strictly negative on the tangent space.
+Outside a bounded neighborhood of the gate the
+inverse is just $-(3\lambda)^{-1}$ times identity,
+without any coupling to the other coordinates,
+by the template Hessian formula.
+
+Now iterate from $z=e_j$ by
+\[
+ z\ \longmapsto\ z-(H_j^0)^{-1}
+                          (\nabla\tilde Q(z)-3\lambda z).
+\]
+The same map with $Q_\emptyset$ in place of $\tilde Q$
+fixes $z_j^*$, by homogeneity. On any fixed multiple
+of the $q^{-1}$ radius about $e_j$ its derivative has
+norm $O(q^{-1})$, by the initial Hessian estimate of
+Section~\ref{sec:fit} and Lipschitz continuity. The
+replacement by $\tilde Q$ costs $O_l(q^{2-l/2})$ per
+iteration. Thus, starting within $O(q^{-1})$ of
+$z_j^*$, a fixed number of iterations depending on
+$A$ gives $z$ with $|z-z_j^*|=O_A(q^{-A})$.
+The contraction bound also keeps all the iterates
+in the indicated ball, on choosing its constant
+sufficiently large.
+
+\paragraph{Counting rooted neighborhoods.}
+The squared norm of this final iterate is exactly
+the same for all gates when $d$ is sufficiently large.
+Here are the finite counting details. Say that a
+function of a fixed tuple of vertices is local if
+it is determined by the rooted neighborhood type
+at some fixed radius. Its values may use arbitrary
+constants common to this graph. Sums and products of
+local functions are local, allowing extra arguments
+to be ignored. Also summing over one argument of
+a specified vertex class preserves locality. Indeed
+for radius $r$, an extra vertex at distance at most
+$2r+1$ from the marked tuple, together with its ball,
+is visible in radius $3r+2$ about that tuple. For
+all other choices the additional ball is disjoint
+with no edge to the old balls. Their counts by type
+are the global counts minus the visible nearby ones.
+
+The entries of $e_j$ and $(H_j^0)^{-1}$ are local
+functions of the gate and the respective input indices,
+by the bounded block formula above. The coefficients
+of $\tilde Q$ are local by construction. The finite
+iteration and its squared norm use just sums, products
+and summation over input indices. Therefore the squared
+norm is local as a function of $j$ at a fixed radius
+depending on $A$. At every fixed radius all gates
+have the same rooted neighborhood for sufficiently
+large $d$. Indeed the neighborhoods are trees, and
+at each new gate the degree of the incoming bit
+is deleted once from the common multiset to give
+the degrees of the four outgoing bits. Hence the
+norms agree as claimed. Since $|z_j^*|=\lambda/\lambda_j'$
+this proves the required height estimate.
+
+\subsection{Completion of the extension}
+For $q\ge(\log d)^\xi$ use $A>2/\xi$. Thus the
+maximum of $|D|$ within each cap is
+$\mu_j=1+O((\log d)^{-2})$, taking $\mu_j=1$
+in the transitive case. This is the only change
+to Lemma~\ref{lem:peak}. In the cap integral,
+$J_\emptyset$ has expansion
+$\mu_j^{-2}(1+z^\top M z+O(|z|^3))$ in the tangent
+coordinates there. This replaces $R_v^2$ in that
+calculation by $R_v^2/\mu_j$, a change of $o(1)$.
+All determinant bounds are uniform since only
+boundedly many neighbors contribute to the initial
+template Hessian. Consequently \eqref{eq:prob} still
+holds for every gate with common bounds.
+
+The arguments of Sections~\ref{sec:insertion}
+and~\ref{sec:transfer} now apply with no further
+change. They use the cap estimates, fit bounds,
+smooth tests, bounded degree, and overlap in at
+most one bit. The last property ensures the
+old-gradient cancellation in \eqref{eq:forcing}.
+The tangent comparison in Section~\ref{sec:tangent}
+uses only bounded dependence between gates and their
+orthogonality, which still hold. This completes
+Theorem~\ref{th:general}.\hfill$\square$
+
+\section{An observable stopping rule}
+
+We prove Corollary~\ref{cor:stop}. In either theorem,
+\eqref{eq:prob} gives the following sharper version
+of the initial localization with high probability:
+\[
+       \left|\min_i B_{ij}-v_0\right|\le .3W\quad
+        \text{for all }j,\qquad
+             \min_{i,j}B_{ij}\le v_0-.1W .
+\]
+Indeed $m F_j(v_0\pm .3W)\asymp q^{\pm 3/2}$ by
+Taylor expansion of the exponent. This suffices
+for a union bound on the $q$ minima. For the
+last inequality, $m F_j(v_0-.1W)\asymp q^{-1/2}$
+and the caps are disjoint, so the probability of
+no such candidate is at most $\exp(-c\sqrt q)$.
+
+By the initial comparison and the speed estimate
+$-\dot s=1+O(q^{-2})$ until a gate is won in
+Section~\ref{sec:insertion}, the first ideal win
+occurs between $v_0-.3W-o(W)$ and $v_0-.1W$.
+The last occurs by $v_0+.3W+o(W)$. To check the latter,
+use the initial fastest candidate on each gate if
+it has not already been won. The error in its
+remaining time at the first switch, from replacing
+$J_\emptyset$ by one, is $O(Wq^{-2})$ by
+\eqref{eq:smallJ}, and the subsequent speed error
+is of the same integrated order.
+
+Before the first discovery every hidden row has
+moved $o(1)$ in norm, by the bulk comparison,
+including the initial transient as in \cite{clean}.
+By the end of that discovery, its winner is within
+$o(1)$ of a weight vector of length $\sqrt5\log 2>1$
+on the five relevant bits, where its initial norm was
+$o(1)$ by the simultaneous Gaussian bounds. The
+switch errors, durations and restart intervals in
+Section~\ref{sec:transfer} are $o(W)$ in normalized
+time. Thus $t_1/T$ differs from the first ideal win
+by $o(W)$. In particular $t_1\asymp qd^2/(\log m)^2$
+and $\log\widehat q=\log q+O(1)$. It follows that
+\[
+              v_0+.4W \le \widehat t/T \le v_0+.8W
+\]
+with high probability. Throughout this interval all
+discoveries and their relaxations are complete,
+the induction in Section~\ref{sec:transfer} still
+applies, and the time cap is inactive. This proves
+the corollary.\hfill$\square$

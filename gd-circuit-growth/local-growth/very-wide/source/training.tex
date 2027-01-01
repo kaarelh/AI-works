@@ -1,0 +1,147 @@
+\section{The entire nonlinear trajectory}\label{sec:training}
+
+Denote the sample vector of output errors at step $j$ by $e_j$
+and put
+\[
+          \gamma=\eta m/n,\qquad
+          J_\theta(x)=\nabla_\theta F_\theta(x)/\sqrt m.
+\]
+Thus $\mathsf J_{\theta^0}=\mathsf J$ on the sample.
+By \eqref{eq:sampleK} and the character Gram estimate,
+for some deterministic $b=n d^{-k}/A_*$ we have
+\begin{equation}\label{eq:gap}
+ \begin{gathered}
+   |\mathsf J v|^2\ge b|v|^2\quad(v\in\operatorname{range}P_n),
+    \qquad \mathsf J^\top\mathsf J\succeq(\alpha-o(\alpha))I_n,\\
+   \|\mathsf J\|^2\le(1+o(1))(H+1)n/d .
+ \end{gathered}
+\end{equation}
+Indeed the lower bounds follow from \eqref{eq:lambda},
+and every low eigenvalue of $K$ is at most $(H+1)/d$ since
+it is repeated at least $d$ times and the trace is at most
+$H+1$. We take $b$ small enough within the stated scale so
+that $b\le(H+1)n/d$. In particular $b$ exceeds $\alpha$ by
+a polynomial factor.
+
+\subsection{Perturbations on a ball}
+
+We show uniformly on $|\theta-\theta^0|\le 2R$, with
+$R=A_*\sqrt{n/m}$ and any prescribed factor $A_*=d^{o(1)}$,
+that
+\begin{align}
+    \|\mathsf J_\theta-\mathsf J\|&=O(d^{-c}),\notag\\
+    F_\theta&=F_0+\sqrt m\,J^\top(\theta-\theta^0)+g_\theta,
+     \qquad \|g_\theta\|_2+\|g_\theta\|_n=O(d^{-c}) ,
+                                                 \label{eq:ball}
+\end{align}
+where $\|\cdot\|_n$ is empirical RMS. The event has high
+probability. In bounds below factors $A_*$ may increase by
+fixed powers of the prescribed factor.
+
+Write $\Delta=\theta-\theta^0$ and $\delta z_i,\delta h_i$
+for changes from initialization. Pointwise the forward recursion
+gives
+\[
+         |\delta z_i|+|\delta h_i|\le A_*\sqrt m\,|\Delta|.
+\]
+Indeed each direct change is bounded by $|\Delta|\sqrt m$
+and propagation uses the bounded upper norms.
+At each fixed input the original $s_i$ of
+Lemma~\ref{lem:pairs} is a linear image of the independent
+Gaussian readout, by a matrix with norm bounded by $C^H$.
+Thus simultaneously on the sample, and off a set of population
+measure smaller than any prescribed inverse polynomial,
+\[
+                    \max_i\|s_i\|_\infty\le A_*/\sqrt m .
+\]
+Use the Gaussian coordinate tails and a union bound, and
+for the population integrate and apply Markov.
+
+On such inputs the changes in $p_i$ and $s_i$ have lengths
+at most $A_*|\Delta|$. For a mask change use
+$\|s_i\|_\infty|\delta z_i|$ times a fixed constant, and
+propagate differences through the new bounded masks and
+matrices. The first-order source at each weight change uses
+the initial backward vector of length at most $C^H$.
+The products $p_i h_{i-1}^\top/\sqrt m$ and $h_H/\sqrt m$
+therefore change by at most $A_*|\Delta|$ in Euclidean
+length. Summing over columns gives Jacobian error at most
+$A_*\sqrt n R$, which is small since $n/\sqrt m\le d^{-\delta/2}$.
+Integrating along the parameter segment gives Taylor error
+at most $A_*\sqrt m R^2$, also small. On the exceptional
+population inputs even the pointwise bound $A_*\sqrt m$
+on the output and linear approximation suffices by choosing
+the exceptional measure small enough. This proves
+\eqref{eq:ball}.
+
+\subsection{Descent and finite path length}
+
+Let $J_j=\mathsf J_{\theta_j}$ and let $\widetilde J_j$
+be the average of the sample Jacobian along the step.
+The exact recursions are
+\begin{equation}\label{eq:steps}
+       \theta_{j+1}-\theta_j=-(\gamma/\sqrt m)J_j e_j,\qquad
+       e_{j+1}=e_j-\gamma\widetilde J_j^\top J_j e_j .
+\end{equation}
+Choose a deterministic high probability bound
+$|e_0|\le A_0\sqrt n$ with $A_0=d^{o(1)}$ using \eqref{eq:alias}.
+Use the ball estimates with
+$R=100 A_0\sqrt{n/(m\alpha)}$.
+If the current state lies within $R$ and $|e_j|\le|e_0|$,
+the step length is at most $A_*\sqrt{d/m}=o(R)$ by
+\eqref{eq:gap} and \eqref{eq:window}. Thus \eqref{eq:ball}
+holds throughout the segment. In particular
+\[
+     |J_j e_j|^2\ge \alpha|e_j|^2/2,\qquad
+     \gamma\|\widetilde J_j\|^2\le 1/4,\qquad
+     |(\widetilde J_j-J_j)e_j|\le o(1)|J_j e_j|.
+\]
+Expanding \eqref{eq:steps} now gives
+\begin{align}
+       |e_j|^2-|e_{j+1}|^2&\ge\gamma |J_j e_j|^2,\notag\\
+ |\theta_{j+1}-\theta_j|&\le
+        \frac{4}{\sqrt{m\alpha}}(|e_j|-|e_{j+1}|). \label{eq:descent}
+\end{align}
+The second estimate follows by dividing the first by
+$|J_j e_j|$ and using the singular value bound, with zero
+error handled directly. Summation closes the induction for
+all steps. This proves convergence of the parameters and
+\begin{equation}\label{eq:decay}
+               |e_j|\le e^{-\alpha\gamma j/4}|e_0|.
+\end{equation}
+In particular the training error tends to zero.
+
+\subsection{Faster decay on the sample characters}
+
+Write $v_j=P_n e_j$, $w_j=e_j-v_j$. We claim
+\begin{equation}\label{eq:lowstep}
+  |v_{j+1}|^2\le(1-\gamma b/2)|v_j|^2+\gamma A_* |e_j|^2 .
+\end{equation}
+Indeed $|\mathsf J w_j|\le A_*|e_j|$ by
+\eqref{eq:sampleK}, and both $J_j e_j$ and
+$\widetilde J_j v_j$ are within $A_* |e_j|$ of
+$\mathsf J v_j$ by \eqref{eq:ball}. Hence their inner product
+is at least $\tfrac34|\mathsf J v_j|^2-A_*|e_j|^2$ by
+Young's inequality. The quadratic term in the expansion for
+$|v_{j+1}|^2$ is bounded by
+\[
+  \gamma^2\|\widetilde J_j\|^2 |J_j e_j|^2
+       \le (\gamma/4)(2|\mathsf J v_j|^2+A_* |e_j|^2).
+\]
+These bounds and \eqref{eq:gap} prove \eqref{eq:lowstep}.
+
+A geometric sum using \eqref{eq:decay} and $b\gg\alpha$ yields
+\begin{equation}\label{eq:lowdecay}
+     |v_j|\le
+       \big(e^{-\gamma b j/4}+
+         A_* b^{-1/2} e^{-\alpha\gamma j/4}\big)|e_0| .
+\end{equation}
+Indeed after factoring $e^{-\alpha\gamma j/2}$ in the
+squared error sum the ratio is at most $1-\gamma b/4$
+for large $d$. In particular
+\[
+       \gamma\sum_{j\ge0}|v_j|=O(d^{-c})\sqrt n,\qquad
+       \gamma\sum_{j\ge0}|e_j|\le A_*\sqrt n ,
+\]
+and $|v_j|/\sqrt n$ is small for $j\eta\ge d^{k+\epsilon}/m$
+since then $\gamma b j\ge d^\epsilon/A_*$.

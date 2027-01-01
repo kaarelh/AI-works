@@ -1,0 +1,227 @@
+\section{Transfer to the trained network}
+\label{sec:transfer}
+
+We finish the proof of Theorem~\ref{th:learn} by
+checking the inputs to the empirical argument and
+the transition analysis of \cite{clean}. We give
+the details of the dependencies because the gate
+weights need not be symmetric, a single fitted
+gate leaves a residual and the observed labels may
+be random. In what follows $d^{-c}$ denotes a fixed
+inverse power which may vary between estimates.
+
+\paragraph{Empirical inputs.}
+Use the sections on empirical quantities and joint
+transition equations in \cite{clean}, with support
+$I$ of size $pq$ and the fit of Lemma~\ref{lem:joint}.
+The residual label in those sections is the full
+sample label minus the output of the physical
+stationary list. Its absolute value is $O(\sqrt q)$,
+its population high part on odd tests is $\gamma r_\act$
+and its cubic is $\gamma Q_\act$. The full population
+gradient in the fitted coordinates vanishes and
+the physical projected loss Hessian there is bounded
+between $c/q$ and $C$, by scaling the normalized
+readouts in Lemma~\ref{lem:joint}. This Hessian
+includes the residual second derivative term.
+All population derivative tests needed near that
+list are bounded in normalized coordinates by the
+smooth pairing bound in the proof of that lemma.
+The uniform sample comparisons are unchanged.
+Indeed for either link the observations are
+independent pairs with a bounded label. Subtracting
+the population linear part of the residual first
+allows truncation at $N^2$ by the same subgaussian
+bound. The products for the fixed-label value and
+first two derivatives then have subexponential
+norm at most a logarithmic power. The row tests
+conditional on the sample use only the omitted
+Gaussian initial rows, independent of the labels.
+The number of choices in the schedule and deletion
+bounds is still $\exp(O(q N))$. The additional
+derivative estimates on the span of $I$ and one
+fresh initial row use nets of log size $O(q N)$
+as well.
+
+Thus the local empirical fit and reduced path
+comparison there apply with exactly the same powers.
+In particular the total Gronwall exponent per
+comparison is $O(q^{12}\log N)$ from the envelope
+in Section~\ref{sec:timing}. With $b=d^{3/2}$, scaled
+bulk readouts by $b$, and scaled input weights by
+$\sqrt d$, the bulk rows track the scheduled
+reference to inverse-power accuracy in maximum
+row norm, and each scaled bulk readout tracks
+$c_3 S/\sigma^2$ to inverse-power accuracy outside
+the short relaxation intervals. For a growing
+row, the old variables are translated by the
+empirical fitted displacement, of norm at most
+$d^{0.54}/b$. In particular the hypotheses for the
+joint transition equations use the stationary point,
+not the placed templates, as the old center.
+
+\paragraph{Single discovery.}
+At a scheduled crossing write the fresh weight as
+$(x\theta,v_*)$ on $I,I^c$, $|\theta|=1$. Orient
+the neuron by simultaneous sign change. Initially
+$\sqrt d\,x=K+O(d^{-c})$, its direction tends to
+the placed $\theta_0$ of the winning block $j$,
+and $A_*/x^3\to c_3\lambda/\sigma^2$ by the bulk
+comparison and \eqref{eq:active}. The nuisance
+vector $v_*$ is within $d^{-c}/\sqrt d$ of its
+off-$I$ initial vector, which has norm $1+o(1)$
+and coordinate maximum at most $N/\sqrt d$.
+The translated normalized old list starts within
+$d^{-c}/b$ of $\omega^\act$. These are exactly the
+starting data in the discovery argument of \cite{clean}.
+In time $\xi=\gamma^2 t$ the joint normalized loss
+for that argument is
+\[
+   \tfrac12\|P_0-F_\act(\omega)-A_*\Phi(x\theta,v_*)\|_2^2
+\]
+with rates $\gamma^{-2}$ on readouts and one on
+weights. For clarity the joint transition estimates
+there give additive errors in gradient units, through
+a small fixed $x=s$, at most constants times
+\begin{align*}
+      &d^{-c}/b+d^{-0.80}x^3 &&\text{on old parameters},\\
+      &x^3(d^{-0.46}+N^3/y) &&\text{on the fresh readout},\\
+      &x^5(d^{-0.46}+d^{-c}/y+N^3/y^2)
+                 &&\text{on fresh inputs},\qquad y=\sqrt d\,x .
+\end{align*}
+The late-phase bound is $O(d^{-0.80})$ for all.
+The provisional assumptions on small and large
+growth in that argument are verified as follows.
+
+First, at the old stationary list the coupling
+$|DF_\act(\omega^\act)^*\Phi(x\theta,v_*)|$ is
+$O(x^2(|\theta-\theta_0|+q^{-1}))$, using $\theta_0$
+in the orientation of block $j$. Indeed its value
+and first derivative at $x=0$ vanish for any old
+list supported on $I$ by projection and symmetry.
+At the placed template and $\theta_0$ it vanishes
+identically by disjointness. Use \eqref{eq:shifts}
+and the uniform second-derivative bounds. Thus
+the damping estimate there gives old displacement
+\[
+    O\big(x^5(\sup|\theta-\theta_0|+q^{-1})
+                        +d^{-0.80}x^3+d^{-c}/b\big)
+\]
+from $\omega^\act$ for increasing small $x$.
+
+Second, at this old stationary list the fresh
+correlation divided by $x^3$ equals
+\[
+     x^{-3}\E r_\act\phi((x\theta,v_*)^\top X)
+       =-\E\phi'''(v_*^\top X_{I^c})Q_\act(\theta)+O(x)
+\]
+with the same estimates in angular and nuisance
+derivatives as in \cite{clean}. This uses the
+smooth test bound and cancellation through order
+two, since $r_\act$ is odd, supported on $I$
+and orthogonal to linear functions. The angular
+field contracts near $\theta_0$ by the first gate
+condition, the disjoint sum and the $o(1)$ cubic
+perturbation after \eqref{eq:shifts}. Gaussian
+replacement on the span of $I$ and the initial
+nuisance direction, including the perpendicular
+and mixed derivative tests, costs $O(d^{-0.48})$
+as there. It uses the same bound on the largest
+nuisance coordinate, fixed derivatives and at most
+logarithmic powers of $q$.
+
+Third, compare at the ideal solution on \emph{the
+entire block} $j$, with its Gaussian direction
+lifted along the initial nuisance. Replacing the
+old list by its template costs $O(q^{-1})$ also
+in the normalized Taylor tests by the same
+cancellations. On this block the projected target
+is $U_q$, at distance $O(\rho_q)$ from $U$, with
+the difference orthogonal through degree two.
+For a derivative in any other supported bit $l$,
+the conditional test of the template residual
+times $X_l$ on block $j$ has coefficients
+$O(q^{-2})$ by \eqref{eq:char}. These use even
+degrees at least two within the block, since the
+linear coefficient is removed. Hence the external
+gradient of the fresh test costs $O(q^{-3/2}x^2)$
+in norm by Taylor expansion and summing squares.
+This proves $o(1)$ agreement in the normalized
+value and derivative tests along the ideal path.
+At bounded scales the corresponding old gradients
+agree with zero to $o(1)$ since the single new
+neuron remains on its own block and the Gaussian
+direction. In particular none of these comparisons
+requires exact single-block interpolation.
+
+These checks give the small-growth estimates of
+\cite{clean}. The total distance perpendicular to
+the indicated span stays below $d^{-0.44}$, by the
+same estimates on the perpendicular old and fresh
+gradients. The angle, scaled amplitude and nuisance
+vector compare to \eqref{eq:seed} at equal radius
+with $c=\gamma$. To make explicit the change from
+a symmetric ideal path, the ideal angle now moves
+by $O(x)$ and stays supported on block $j$. In
+the three differential inequalities of the discovery
+comparison, let $D_1,D_2,D_3$ denote the angular,
+amplitude and nuisance differences from that path,
+and take $H=\sup D_1$. The old displacement bound
+uses $\sup|\theta-\theta_0|\le C H+O(x)$, which
+alone could leave a fixed error at $s$. Instead
+use the distance of $\theta$ to the \emph{block}
+in that bound. At the template the coupling vanishes
+for every angle supported on $j$, so the same
+Taylor bound uses only $C H$, with no $O(x)$ term.
+In the clock $\log x$ the upper derivatives are
+therefore bounded by
+\begin{align*}
+ D_1'&\le-c_0D_1+Cx(D_2+D_3)+Cx^3 H+o(1),\\
+ D_2'&\le\gamma^{-2}x^{-4}
+               (-c_0D_2+C(D_1+D_3+x^2H)+o(1)),\\
+ D_3'&\le Cx^2(D_1+D_2+D_3+x^2H)+x\,o(1).
+\end{align*}
+These use the same contractions as in the proof of
+Lemma~\ref{lem:gate}, with an arbitrary Gaussian
+weight direction. Damping and absorption at fixed
+small $s$ give $o(1)$ errors. They also give the
+required positive speed $\dif x/\dif\xi\asymp x^5$,
+fresh movement $O(x)$ and normalized velocity
+bounds $O(\gamma^{-2}(x^3+d^{-c}/b))$ during growth.
+The third gate condition supplies uniform bounded
+time for entry into the joint convexity ball from
+$s$, using the positive variance for the readout
+comparison and \eqref{eq:localfit} for the center.
+The strong-convexity argument then gives distance
+$O(d^{-0.795})$ to $\omega^{\act\cup\{j\}}$ after
+$C\log d$ further time in $\xi$, exactly as in
+\cite{clean}. These estimates verify the provisional
+bounds in the empirical argument up to that point.
+
+\paragraph{Completion.}
+The assembly argument of \cite{clean} now applies
+to the prefix ending at $v_e$. Each discovery and
+relaxation costs $O(N^2 K^{-4}+qN/T)=o(\Delta)$
+in $v$ time. At each switch the new old center is
+the updated joint stationary point. The restart
+bounds there use only the absolute terminal accuracy
+just obtained, the empirical translation bound and
+the norms and coordinate bounds on the previous
+and new fits. Inverse powers remain uniform as
+$\exp(O(q^{13}\log N))=d^{o(1)}$ over all restarts.
+The endpoint is separated from the last discovery
+by the spacing estimate. The same prediction
+calculation gives
+\[
+                F=\Pi f+\gamma F_\act(\omega^\act)
+                                         +o_{L^2}(1).
+\]
+Here $\|\Pi f\|_2=O(q^{-1})$. At most $o(q)$ gates
+are missing, and the error from \eqref{eq:localfit}
+in joint parameter norm is $O(\sqrt q\,\rho_q)=o(1)$.
+Together with \eqref{eq:shifts} this proves the
+parameter and prediction conclusions, using disjoint
+orthogonal gate outputs of bounded variance. The
+standard central limit theorem for $Z_q$ gives
+vanishing sign error and $\E|Z_q|\to\sqrt{2/\pi}$.
+This proves Theorem~\ref{th:learn}.\hfill$\square$

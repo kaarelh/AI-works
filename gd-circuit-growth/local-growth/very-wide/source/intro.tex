@@ -1,0 +1,165 @@
+\begin{abstract}
+We compute the test prediction of a fully connected tanh network
+trained by gradient descent on independent fair bits with an
+arbitrary Boolean target. All entries receive independent
+Gaussian fan-in initialization and are trained with the same
+step size. Take a sample size between the $k$th and $(k+2)$nd
+powers of the input dimension for a fixed odd $k$, with
+polynomial gaps, and width polynomially above the square of
+the sample size. The network fits every example in the limit.
+From a specified polynomial number of steps onward, its test
+prediction combines the odd Fourier levels through $k$ of the
+target with the remaining levels of the initial random function.
+
+At fixed depth the surviving random component prevents vanishing
+mean squared error, even on a single input bit and even with
+early stopping. This obstruction disappears if the number of
+hidden layers tends to infinity more slowly than the logarithm
+of the input dimension. In that case vanishing test error is
+equivalent to vanishing Fourier mass outside the indicated
+levels. For example a network with $\lceil\log\log d\rceil$
+hidden layers can learn three-bit parity. The proof gives a
+uniform approximation by the initial derivative throughout
+training.
+\end{abstract}
+
+\section{Learning and interpolation}
+
+The number of trainable parameters in a very wide network can
+be much larger than the number of examples. In such a regime,
+a model can fit every example and still generalize on some
+tasks. We determine which tasks for a particular family of
+networks, including the effect of keeping the random output
+at initialization. We work with a single trained network and
+measure its numerical test error.
+
+Let $X$ be uniform on $\{-1,1\}^d$, with target $Y=f(X)$
+for an arbitrary deterministic function into $\{-1,1\}$
+that may vary with dimension. Consider the network
+\[
+ h_0=X,\qquad z_i=W_i h_{i-1},\qquad h_i=\phi(z_i)
+       \quad(1\le i\le H),\qquad F=a^\top h_H,\qquad\phi=\tanh .
+\]
+Set $m_0=d$, $m_i=m$ for $1\le i\le H$. Initialize all
+entries independently, with
+\[
+     W^0_{i,jl}\sim N(0,1/m_{i-1}),\qquad a_j^0\sim N(0,1/m).
+\]
+Draw one sample of $n$ independent labeled examples. Write
+$\Emp$ for its average, $\theta=(W_1,\ldots,W_H,a)$ for the
+parameter and $F_j$ for the network at step $j$. Use
+\[
+          \theta_{j+1}=\theta_j-\eta\nabla L(\theta_j),\qquad
+                   L=\tfrac12\Emp(F-Y)^2 .
+\]
+These are simultaneous updates of the displayed weights.
+There are no biases or additional output multipliers. Elapsed
+time at step $j$ is $j\eta$.
+
+For $S\subseteq\{1,\ldots,d\}$ let $\chi_S(X)=\prod_{i\in S}X_i$.
+For a fixed odd integer $k\ge1$ write $P$ for orthogonal
+projection onto the span of all characters with odd $|S|\le k$,
+and set $Q=I-P$. Every predictor of the network is odd.
+Throughout, $\|\cdot\|_2$ denotes the population RMS on a
+fresh input conditional on initialization and training.
+For any function $g$,
+\[
+           \|Qg\|_2^2=\sum_{|S|\ {\rm even}\ \text{or}\ |S|>k}
+                              (\E_X g(X)\chi_S(X))^2 .
+\]
+
+\begin{theorem}[From early stopping through interpolation]
+\label{thm:main}
+Fix $0<\delta<1$. Take
+\begin{equation}\label{eq:window}
+ \begin{gathered}
+  d^{k+\delta}\le n\le d^{k+2-\delta},\qquad
+  n^2 d^\delta\le m\le d^B,\qquad 1\le H=o(\log d),\\
+                 0<\eta\le\frac{d}{8(H+1)m},
+ \end{gathered}
+\end{equation}
+for fixed $B$. For every sequence of targets, with probability
+tending to one, the iterates converge and the limiting training
+error is zero. Moreover, in probability,
+\begin{align}
+   \sup_{j\ge0}\|Q(F_j-F_0)\|_2&=o(1),\notag\\
+   \sup_{j\eta\ge d^{k+\epsilon}/m}
+                   \|F_j-P f-Q F_0\|_2&=o(1)
+                         \qquad\text{for every fixed }\epsilon>0.
+                                                   \label{eq:prediction}
+\end{align}
+There is a positive number $v_{H,k}$ depending only on depth
+and cutoff such that
+\begin{equation}\label{eq:mse}
+ \inf_{j\ge0}\|F_j-f\|_2^2=\|Q f\|_2^2+v_{H,k}+o_{\Pp}(1).
+\end{equation}
+The same expression gives the error uniformly at the later
+steps in \eqref{eq:prediction}. For fixed $k$ one has
+$v_{H,k}\to0$ as $H\to\infty$.
+\end{theorem}
+
+In particular, vanishing test mean squared error in this
+regime is possible exactly when $H\to\infty$ and
+$\|Q f\|_2\to0$. Taking $\eta$ at its displayed upper bound
+requires only polynomially many updates to reach the second
+line of \eqref{eq:prediction}. For instance at $n=d^4$,
+$m=d^9$ and $H=\lceil\log\log d\rceil$, a parity of three
+unknown bits is learned to vanishing error. A parity of five
+bits has test error at least $1-o(1)$ throughout. At fixed
+depth the same sample and width recover the cubic coefficient
+of three-bit parity, but a positive test error remains from
+the other components of the initialized network.
+
+\begin{corollary}[Classification]\label{cor:sign}
+For any $\epsilon>0$, uniformly at $j\eta\ge d^{k+\epsilon}/m$,
+\[
+ \Pp_X\{\operatorname{sign}(F_j(X))\ne f(X)\}
+       =\E_X\Phi\left(-\frac{f(X)(P f)(X)}{\sqrt{v_{H,k}}}\right)
+                          +o_{\Pp}(1),
+\]
+where $\Phi$ is the standard normal distribution function.
+Either convention for ties gives the same estimate.
+\end{corollary}
+
+If $P f=f$, as for three-bit parity with $k=3$, the leading
+term is $\Phi(-1/\sqrt{v_{H,k}})$. It can be extremely small
+even at fixed depth. For example numerical quadrature in
+\eqref{eq:noise} gives $v_{1,3}\approx0.00538$ and a limiting
+classification error of about $1.3\cdot10^{-42}$. The theorem
+provides no such numerical guarantee in a specific finite
+dimension.
+
+\paragraph{Why depth matters here.}
+The quantity $v_{H,k}$ is the limiting variance above the low
+Fourier levels in the initial random function at depth $H$.
+We give a formula in Section~\ref{sec:kernel}. At the specified
+Gaussian variance, tanh contracts the second moment as the
+number of layers increases. At the same time the signal at
+each fixed odd degree decays slowly enough to be learned in
+our window. This mechanism does not require gradient descent
+to discover new hidden features. In fact our analysis shows
+that the entire trajectory stays close to initialization.
+The degree cutoff is expensive for high-order interactions:
+the required sample size scales with their degree even when
+the target has a small circuit.
+
+\paragraph{Proof strategy.}
+The matrices of inner products of the initial derivatives
+are approximated by a deterministic kernel. On the sample
+its lower-degree part has large eigenvalues on the corresponding
+characters. Its remaining part is close to a scalar matrix.
+That scalar gives a lower bound on all eigenvalues, making the
+total distance moved by gradient descent small. On the training
+sample the higher-degree response can still be large enough
+to fit all the examples. We separate its projections on the
+sample characters from the rest to prove the prediction claim.
+
+We use Euclidean lengths $|\cdot|$ including on parameter
+space, Frobenius norms $\|\cdot\|_\Fr$ and operator norms
+$\|\cdot\|$ on matrices. High probability means probability
+tending to one. A small quantity is $O(d^{-c})$ for some
+fixed $c>0$. Write $A_*$ for a positive deterministic
+$d^{o(1)}$ bound, allowed to grow by fixed powers and to
+include fixed powers of logarithms. In particular $C^H$
+for fixed $C$ is allowed. Finite products of such bounds
+with small quantities are still small.

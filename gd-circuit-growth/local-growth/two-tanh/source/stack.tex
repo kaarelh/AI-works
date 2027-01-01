@@ -1,0 +1,93 @@
+\section{Derivative features}\label{sec:stack}
+Changes in a second-layer preactivation that come from the
+linear modes of $h^0$ can be much larger than the row change
+in $V$. The following estimates keep track of their polynomial
+degrees. Put $M_i(x)=\phi'(z_i^0(x))-\kappa$, using $M_i$ for
+a row function and $M=m/d$ for the scalar scale.
+
+\begin{lemma}\label{lem:stack}
+Stack over $i$ all entries of each row block in the following
+lists:
+\[
+ M_i\frac X{\sqrt d},\quad
+ \phi''(z_i^0)\frac{X^{\otimes2}}d,\quad
+ \phi'''(z_i^0)\frac{X^{\otimes3}}{d^{3/2}},\quad
+ M_i\frac{\chi_3}{d^{3/2}} ,
+\]
+where $\chi_3$ lists degree-three characters.
+For each resulting matrix $U$ of functions,
+$\|L_U\|\lesssim1$ and the operator norm of $P^\perp U$
+is $\sm$ for both function norms.
+Also $\|(M_i)_i\|/\sqrt m\le\sm$ on both spaces.
+\end{lemma}
+\begin{proof}
+The covariance contributed by one row block, conditional on
+$W^0$, is the product of the conditional kernel of its scalar
+factor with $\rho,\rho^2,\rho^3$ or
+\[
+ R_3=d^{-3}\chi_3(x)^\top\chi_3(x')
+       =(\rho^3-(3/d-2/d^2)\rho)/6
+\]
+respectively. We verify upper bounds $O(d^{-j})$ on
+levels $j=1,3$ and $m^{-1}\sm$ on the remaining space.
+Expand as in \eqref{eq:K}, with multipliers constant up to
+$O(|b_0|)$. Terms of total order at least seven in covariance
+and $\rho$ cost $\pl d^{-7/2}$ in Hilbert--Schmidt norm
+(count $R_3$ as order three). At order five, substituting
+$K_1$ for $Q_0$ costs $\pl d^{-2}/\sqrt m$. The deterministic
+terms are covered by \eqref{eq:cube}; multipliers varying by
+$O(|b_0|)$ are handled just as there using \eqref{eq:K}'s
+block argument.
+
+At order three the only products to check for the three
+tensor lists are $\rho Q_0^2$, $\rho^2 Q_0$ and $\rho^3$.
+In the first use $2\rho K_1 Q_0-\rho K_1^2+\rho E^2$,
+with last term of norm $\pl d^{-1/2}/m$. Apply
+\eqref{eq:prod} to the random terms. The conditional mean of
+the centered mask is $b_1$ from the preceding section. Its
+kernel multiplied by $\rho$ or $R_3$ is bounded in norm
+by $O(\poly/(md))$ using the fourth moments of $b_1$ on
+these polynomial spaces. This exhausts the lower orders by
+parity of the scalar factors.
+
+A single block has squared operator norm at most $C/d$
+even without taking expectations: multiplication by its
+bounded scalar factor costs a constant and the tensor kernels
+alone have this bound by the repeated-coordinate count.
+Use the trace convention on the high space and matrix
+concentration on each low space. The pointwise squared norm
+of the whole list is $O(m)$, and this remains true on
+subtracting the low part since $\|L_U\|\lesssim1$. Hence
+matrix Bernstein with respect to the sample gives the
+empirical assertion. Finally the centered mask alone has
+conditional kernel of Hilbert--Schmidt norm $\sm$ by the
+expansion starting at $b_1(x)b_1(x')$ and the second power
+of $Q_0$. The same concentration arguments for the stack
+scaled by $1/\sqrt m$ apply.
+\end{proof}
+
+\paragraph{A consequence for changing many rows.}
+For a coefficient matrix $D_0$ of low modes let
+$p_i=(D_0\Lambda\chi)_i$. Suppose all $l_i=\sqrt m|(D_0)_i|$
+are at most a fixed constant. Then for
+\[
+ U_i=\phi(z_i^0+p_i)-\phi(z_i^0)-\kappa p_i
+\]
+and any $v\in\R^m$,
+\begin{equation}\label{eq:pTaylor}
+ \|P^\perp(v^\top U)\|_\sq\le\sm|v|,\qquad
+ |L_U^\top v|\lesssim\left(\sum_i v_i^2 l_i^2\right)^{1/2}.
+\end{equation}
+Indeed retain through order three in the linear modes of
+$p_i$, and the first order in the cubic modes. These are
+contractions of the displayed stacks by coefficient vectors
+of norm at most $C l_i$ in each row block. The discarded
+terms are bounded by a constant times
+$|p_{i,1}|^4+|p_{i,1}p_{i,3}|+p_{i,3}^2$ pointwise, by
+first expanding in the cubic part. Their norm on either space
+is $O(l_i d^{-2})$ by the empirical convention above.
+Summing against $v$ costs at most
+$C\sqrt m\,d^{-2}(\sum_i v_i^2 l_i^2)^{1/2}$.
+The same bound controls projection onto the low modes in
+either norm, since the empirical norm of a low polynomial
+is equivalent to its population norm.

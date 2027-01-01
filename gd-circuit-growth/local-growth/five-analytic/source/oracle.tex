@@ -1,0 +1,290 @@
+\section{Accuracy near the teacher, including misspecified labels}
+\label{sec:oracle}
+
+The result persists in a fixed neighborhood of the teacher.
+In fact the network there achieves the best possible error
+of a single neuron with \emph{any} linear correction. We
+allow arbitrary conditional means in this neighborhood,
+including targets whose best approximation still has
+positive error.
+
+On the cube write $P_X=I-\Pi_X$ where $\Pi_X$ projects onto
+the span of the bits. Put
+\[
+  f_0=c\phi(h S),\qquad
+  \mathcal E_*(f)=
+    \inf_{\substack{a\in\R\\w,l\in\R^d}}
+        \|f-a\phi(w^\top X)-l^\top X\|_2^2 .
+\]
+For this section take any fixed $h,c>0$ for which the
+conclusion of Corollary~\ref{cor:seed} holds at
+$\delta=c^2$. Thus we require convergence to the exact
+teacher uniformly in the starting scale after reset at each
+sufficiently small fixed radius. No other property specific
+to large $h$ or small $c$ will be used.
+
+\begin{theorem}[Best one-neuron error near a five-bit vote]
+\label{th:oracle}
+Use the network of Theorem~\ref{th:network}, with reference
+parameters $h,c$ as just specified. Allow any sequence of
+conditional means $f$ satisfying
+\[
+               \|P_X(f-f_0)\|_2\le \epsilon_0
+\]
+for a sufficiently small constant $\epsilon_0>0$ independent
+of $d$. Use the same width, sample, learning rate and stopping
+rule with a sufficiently small fixed radius. Then
+\[
+        \loss=\mathcal E_*(f)+o_{\Pp}(1).
+\]
+The infimum is attained at a unique $(a_f,w_f,l_f)$
+up to simultaneous negation of $a_f,w_f$. With high probability
+the selected row and its readout at the end are within $o(1)$
+of $w_f,a_f$ in Euclidean norm up to the same sign.
+\end{theorem}
+
+In particular, the result allows perturbing all five weights
+and the readout by sufficiently small fixed amounts. One can
+also add a vector of small Euclidean norm on arbitrarily many
+other bits, and allow an additional linear correction whenever
+the resulting mean still lies in $[-1,1]$. For exactly
+representable targets in this neighborhood the error goes
+to zero. We prove a global identifiability estimate to rule
+out better fits far from the teacher.
+
+\subsection{Why all accurate fits are close in parameters}
+
+\begin{lemma}\label{lem:global}
+Fix $h,c>0$. Along any sequence in arbitrary dimensions,
+if $a>0$ and
+\[
+          \|P_X(a\phi(w^\top X)-c\phi(h S))\|_2\to0 ,
+\]
+then $a\to c$ and $|w-h\mathbf1_{[5]}|\to0$.
+\end{lemma}
+\begin{proof}
+After restricting all bits but the five active ones at
+suitable values, the two neurons agree up to an affine
+function on these five signs, with uniformly vanishing
+error. This follows by averaging the squared discrepancy
+after choosing the optimal linear correction. It works
+even if we require the restricted bits to belong to any
+chosen event of probability bounded below. Write $B$ for
+the contribution to the student's preactivation from the
+restricted bits and $w_1,\ldots,w_5$ for its active weights.
+
+For a pair $i,j$, take the mixed discrete derivative,
+using half-difference in each variable. If the pair has
+weights $u,v$ and the remaining preactivation is $t$,
+the derivative of $\phi$ is
+\[
+ -\frac{\sinh(2t)\sinh(2u)\sinh(2v)}
+ {(\cosh(2t)+\cosh(2(u+v)))
+   (\cosh(2t)+\cosh(2(u-v)))} .
+\]
+This follows by grouping antipodal shifts of $t$.
+The teacher derivative is nonzero with sign opposite to
+the majority of the remaining three bits. The affine
+correction disappears, so eventually the student has all
+the same signs and the scaled absolute derivatives are
+bounded above and away from zero uniformly on this finite
+cube.
+
+In particular no weight is zero and for every pair
+$i,j$,
+\[
+   \sign\left(B+\sum_{l\ne i,j}w_l X_l\right)
+          =\sign(w_i w_j)\operatorname{Maj}(X_l:l\ne i,j).
+\]
+Since each of the three bits can be pivotal in majority,
+its weight must have sign $\sign(w_iw_j)$. Thus every
+triple of weights has positive product, forcing all the
+weights positive. Order them $w_1\le\cdots\le w_5$.
+For every triple the largest weight plus $|B|$ is strictly
+less than the sum of the other two. In particular
+$w_2>w_5/2$ and $|B|\le w_5$.
+
+If $w_5\to\infty$ on a subsequence, take the pair $1,2$
+and compare the absolute derivatives at remaining arguments
+of magnitudes
+\[
+        t=|B|+w_3+w_4+w_5,\qquad t'=t-2w_3\ge w_3.
+\]
+Both are attained by sign choices. For either argument the
+ratio of the hyperbolic sine in that argument to the second
+denominator factor is bounded above and away from zero,
+since $t'\ge w_2-w_1$ and $t'\to\infty$. Therefore the
+ratio of the derivative at $t$ to that at $t'$ in absolute
+value is at most a constant times
+\[
+           \exp\big(-2(t-\max(t',w_1+w_2))\big)\to0.
+\]
+This contradicts the derivative bounds. Thus the weights
+and $B$ remain bounded.
+
+With bounded weights, for each pair $i,j$ choose the other
+three signs aligned with $B$. The formula now gives
+$a w_iw_j w_5\asymp1$, since the remaining magnitude is
+comparable to $w_5$ for every pair. Hence all five weights
+are comparable to $w_5$, and $a w_5^3\asymp1$.
+If $a$ diverged on a subsequence, $w_5$ would tend to zero
+and the fifth coefficient could have magnitude at most
+$C a w_5^5=o(1)$ by the mixed derivative formula of order
+five, or repeated integration of the bounded fifth derivative.
+But the teacher coefficient is $c v_h>0$ by \eqref{eq:rho}.
+Thus $a$ and all five weights lie in compact positive intervals.
+
+Take limits on a subsequence. The limiting neuron agrees
+exactly with the teacher up to an affine function.
+If two weights were unequal, compare the two assignments
+with opposite signs on that pair. The teacher values agree,
+so the difference in the student's values must be constant
+in the other three signs. But
+$\phi(t+u)-\phi(t-u)$ with $u>0$ strictly decreases with
+$|t|$, and the remaining argument has nonconstant magnitude.
+Indeed its square has nonzero pair coefficients.
+Thus all five weights are equal. Comparing sums at antipodal
+points shows $B=0$ by the same strict decrease, since
+$\phi(B+t)+\phi(B-t)$ would otherwise vary with $|t|$.
+Now the strictly increasing ratio $\theta(s,0)$ in
+\eqref{eq:rho} forces the common weight to be $h$ and
+then $a=c$.
+
+This proves the required limits on the five bits. If
+the bias contribution from the remaining random bits
+failed to tend to zero in probability, we could perform
+the restriction on a subsequence where it has magnitude
+bounded below with probability bounded below. This would
+contradict the conclusion $B\to0$. A sign sum tending to
+zero in probability has vanishing second moment, by the
+bound on its fourth moment by three times the square of
+its second moment and the Paley--Zygmund inequality.
+This finishes the proof.
+\end{proof}
+\subsection{Persistence of the local fit under perturbations}
+
+\begin{proof}[Proof of Theorem~\ref{th:oracle}]
+Use $\mathcal X=(X,G)$ and $P=I-\Pi$ on this larger space.
+Consider the deterministic objective in physical units
+\[
+      J_f(a,p)=\tfrac12\|P(f-a\phi(p^\top\mathcal X))\|_2^2,
+      \qquad z_0=(c,h\mathbf1_{[5]},0).
+\]
+The Hessian at $z_0$ for $f=f_0$ has a dimension-independent
+strict positive lower bound, by the Hessian argument in
+Theorem~\ref{th:scalar}. That argument uses only
+$\theta_s(h,0)>0$ and holds for every $h,c>0$.
+In a fixed bounded region, derivatives through order
+three are uniformly bounded in operator norm, by
+Cauchy--Schwarz and bounded moments of unit linear forms.
+Changing $f_0$ to $f$ changes the first two derivatives
+by $O(\epsilon_0)$ by the same reasoning. Thus there is
+a fixed-radius ball about $z_0$ on which $J_f$ has Hessian
+bounded below by a fixed positive multiple of identity.
+The gradient at the center is $O(\epsilon_0)$, so for
+sufficiently small $\epsilon_0$ the unique minimizer in
+the ball is interior, within $O(\epsilon_0)$ of $z_0$,
+by the quadratic lower bound. Its $G$ entry is zero by
+reflection symmetry. Once the gradient flow enters the
+concentric half-ball it stays in the ball and converges
+exponentially at a uniform rate, by differentiating squared
+distance to the minimizer.
+
+This minimum equals $\mathcal E_*(f)/2$. Indeed optimizing
+over $l$ gives the same objective on $p_G=0$. Any competitor
+with no worse loss than the center has projected distance
+at most $2\epsilon_0$ from $P_X f_0$ by the triangle
+inequality. Its readout cannot be zero for small enough
+$\epsilon_0$. By Lemma~\ref{lem:global} it must belong to
+the stated ball after possible sign change, uniformly in
+dimension for sufficiently small $\epsilon_0$. Otherwise
+a sequence with $\epsilon_0\to0$ would contradict the
+lemma. This proves the asserted equality and uniqueness,
+including the optimal $l$ by orthogonal projection.
+
+It remains to ensure that the deterministic comparison
+trajectory of \cite{first} enters the half-ball.
+The degree-three polynomial changes by $O(\epsilon_0)$
+in value and the first two derivatives on the ball of
+radius two by Parseval and tensor Cauchy--Schwarz.
+Consequently it retains a unique positive maximizing
+direction with uniform quadratic gap, within $O(\epsilon_0)$
+of the original one. To see this, outside a fixed small
+neighborhood use the previous gap. In local coordinates
+inside that neighborhood the strict negative Hessian
+persists uniformly, and the gradient at the old maximum
+is $O(\epsilon_0)$.
+
+For clarity we check stability over the long interval
+from initial radius $d^{-1/2}$ up to the fixed radius
+$\rho$. In the two deterministic flows write
+$p=e_G+x\theta$, $u=a/x^3$, and parametrize by $\log x$
+as in the isolated maximum proof of \cite{first}.
+At the same initial radius the corresponding directions
+and amplitudes differ by $O(\epsilon_0)$ by the preceding
+paragraph. Put
+\[
+   M_f=x^{-3}\E (P f)\phi((e_G+x\theta)^\top\mathcal X),
+   \qquad q=\|P\phi((e_G+x\theta)^\top\mathcal X)\|_2^2 .
+\]
+In $M_f$ the Taylor terms before order three vanish,
+since $P f$ depends only on $X$, is orthogonal to the
+bits and the activation is odd. In the second-order term,
+for example, terms with one factor of $G$ test a bit
+coefficient, and those with no $G$ or two factors vanish
+by oddness in $G$. Thus $M_f-M_{f_0}=O(\epsilon_0)$
+through two directional derivatives on $|\theta|\le2$,
+by Taylor expansion and uniform sign and Gaussian moments.
+The coefficient $q$ is unchanged.
+
+More explicitly, put $L=\nabla_\theta M_f-u\nabla_\theta q/2$
+and $V=\theta^\top L$. The angular and scaled amplitude
+equations in the logarithmic clock are
+\[
+     \theta'=L/V-\theta,\qquad
+     u'=x^{-4}(M_f-u q)/(uV)-3u.
+\]
+On the small-radius portions of both trajectories,
+$u,V$ are bounded above and away from zero by the local
+seed estimates in \cite{first}. In the angular field the
+leading term has a strictly negative symmetric derivative
+near the original maximizer, by the negative spherical
+Hessian and the radial derivative $-2$. The derivative
+in $u$ costs $O(x)$ since $\nabla_\theta q=O(x)$.
+The derivative of $(M_f-uq)/(uV)$ in $u$ is bounded above
+by a negative constant since its main term is
+$-M_f/(u^2 V)$. All these estimates are uniform for
+small enough $\rho,\epsilon_0$.
+Thus the differences $A=|\Delta\theta|$ and $D=|\Delta u|$
+obey, in upper derivative form,
+\[
+       A'\le-c_1 A+CxD+C\epsilon_0,\qquad
+       D'\le x^{-4}(-c_1D+C A+C\epsilon_0)
+\]
+for some $c_1>0$. Integrating the two inequalities gives
+$\sup D\lesssim\epsilon_0+\sup A$ and
+$\sup A\lesssim\epsilon_0+\rho\sup D$.
+Taking $\rho$ small gives $O(\epsilon_0)$ differences
+through the reset. For uniformity in the choice of
+sufficiently small fixed reset radius, carry this comparison
+to one fixed small radius $\rho_0\ge\rho$. The time between
+the two radii is bounded for each fixed $\rho>0$, since
+$\dot x=x^5uV$ is bounded below by a positive multiple
+of $x^5$.
+
+The deterministic flow for $f_0$ enters the concentric
+quarter-ball in a uniformly bounded additional time by
+the assumed seed convergence. The comparison on this
+fixed interval costs $O(\epsilon_0)$ by ordinary continuous
+dependence, using the uniform derivative bounds and bounded
+path lengths from dissipation. Taking $\epsilon_0$ sufficiently
+small, the perturbed flow therefore enters the half-ball.
+This proves convergence to the minimizer within $o(1)$ at
+the stated additional time. The network conclusions follow
+by the same isolated-maximum comparison as in
+Theorem~\ref{th:network}, since the limiting fitted Gaussian
+coefficient vanishes. If the maxima of the perturbed cubics
+vary with $d$, apply the comparison on subsequences along
+which their values converge, using the uniform positive
+lower bound and quadratic gap.
+\end{proof}

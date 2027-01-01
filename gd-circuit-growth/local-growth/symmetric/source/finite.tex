@@ -1,0 +1,100 @@
+\section{A restriction test for a single neuron}\label{sec:finite}
+
+Assume condition 3. Choose approximants
+$F_1=a\phi(w^\top X)+l^\top X$ with vanishing error.
+Put $g(N)=\sgn\E[Y\mid N]$, using $+1$ at zero.
+Vanishing squared error implies $1-\E f^2=o(1)$.
+Together with approximate symmetry this gives
+$1-\E(\E[Y\mid N])^2=o(1)$, so $\Pp(Y\ne g(N))=o(1)$.
+It follows that
+\begin{equation}\label{eq:approx}
+      \|F_1-g(N)\|_2=o(1),\qquad
+            \Pp(g(N)\ne-g(k-N))=o(1)
+\end{equation}
+by oddness of $F_1$. In particular $\Pp(S=0)=o(1)$.
+
+\begin{lemma}[Interior monotonicity]\label{lem:shape}
+On $q\ge4$ bits $Z_i$ suppose
+\[
+   a\phi\Big(b+\sum_{i=1}^q u_i Z_i\Big)+c+\sum_{i=1}^q l_i Z_i
+\]
+is within strictly less than $1/4$ pointwise of the sign
+function $g(j)$ of the number $j$ of positive bits. Then
+$g(1),\ldots,g(q-1)$ is monotone in one of the two orders.
+\end{lemma}
+\begin{proof}
+Take the mixed derivative in the first two bits, meaning
+the successive half-differences between the two choices.
+The affine part disappears. At remaining argument
+$t=b+\sum_{i>2}u_i Z_i$ the derivative is
+\begin{equation}\label{eq:mixed}
+ -\frac{a\sinh(2t)\sinh(2u_1)\sinh(2u_2)}
+ {(\cosh(2t)+\cosh(2(u_1+u_2)))
+  (\cosh(2t)+\cosh(2(u_1-u_2)))} .
+\end{equation}
+This follows by pairing opposite shifts of $t$ in the
+four values, as in the identifiability proof of \cite{analytic}.
+With $j$ positive bits among the remaining $q-2$, the
+target mixed derivative is
+$(g(j+2)-2g(j+1)+g(j))/4$. Whenever this is nonzero it has
+magnitude at least $1/2$. Thus \eqref{eq:mixed} has the
+same strict sign for every assignment at that count.
+
+If any such derivative is nonzero then $a u_1 u_2\ne0$.
+The sign of $t$ on each of the indicated slices is
+therefore determined. The average of $t$ on a slice is
+an affine function of $j$, so these signs can change
+at most once. This holds also for the sequence of nonzero
+second differences of $g$.
+
+Consequently the first differences are nondecreasing
+then nonincreasing, or the reverse, allowing either piece
+to be empty. In the first case a difference of $-2$
+can occur only at the first or last position. Indeed
+these differences belong to $\{-2,0,2\}$ and consecutive
+differences of $-2$ are impossible. In the second case
+use the same argument for $+2$. The assertion follows.
+\end{proof}
+
+\paragraph{Fixed size.}
+Pass to any subsequence with $k$ fixed. By
+\eqref{eq:approx}, $g$ is eventually odd under $j\mapsto k-j$,
+so $k$ is odd. Fix all bits outside the chosen subset
+at suitable values. The uniform error on the remaining
+cube can be taken $o(1)$ by averaging the squared error
+and using the fixed number of configurations. This
+gives an affine correction and a shift as in
+Lemma~\ref{lem:shape}. The cases $k=1,3$ are immediate
+by enumerating odd sign profiles. For $k\ge5$, the lemma
+and oddness force majority on the interior counts after
+an output sign change. Only reversal at both unanimous
+inputs is still possible.
+
+We exclude this reversal at $k\ge7$. Write $k=2n+1$
+with $n\ge3$. For each pair of bits the target mixed
+derivative is positive when the remaining sum is $-1$,
+negative at $+1$. By oddness of the activation we may
+take $a>0$ in the restricted representation, negating
+all its input weights and its shift if needed. Thus on
+these two slices the sign of the remaining argument $t$
+equals the sign of the remaining sum times
+$\sgn(u_i u_j)$ for the chosen pair $i,j$. Each of the
+other bits can change the remaining sum from $-1$ to
+$+1$. Its weight must therefore have sign $\sgn(u_i u_j)$.
+Every triple of weights has positive product, so all
+weights are positive.
+
+Keeping one pair fixed, consider configurations of the
+remaining bits along a chain increasing their sum
+from $1$ to $k-2$, one bit flip at a time. The argument
+$t$ is positive and strictly increases. The mixed
+derivative at both endpoints has magnitude $1/2$ for
+the reversed rule, whereas at sum $3$ it vanishes.
+This is impossible for vanishing uniform error. Indeed
+the logarithm of the absolute value of \eqref{eq:mixed}
+is concave for $t>0$. Its varying terms are
+$\log\sinh(2t)$ and the negatives of two functions of
+the form $\log(\cosh(2t)+C)$ with $C>0$, all concave
+as signed. Thus the intermediate magnitude is bounded
+below by the smaller of the endpoint magnitudes.
+This proves condition 4 along every fixed-size subsequence.

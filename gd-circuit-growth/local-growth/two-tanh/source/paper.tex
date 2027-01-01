@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning cubic targets with two overparameterized tanh layers},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sech}{sech}
+\title{Learning cubic targets with two overparameterized tanh layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\barh}{\overline h}
+\newcommand{\bV}{\overline V}
+\newcommand{\ba}{\overline a}
+\newcommand{\bt}{\overline\theta}
+\newcommand{\br}{\overline R}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\sm}{\mathfrak s}
+\newcommand{\sq}{\square}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\capo}{\operatorname{clip}}
+\newcommand{\bd}{\mathsf b}
+\newcommand{\tst}{\mathcal T}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\diagop}{\operatorname{diag}}
+\begin{abstract}
+We prove that full-batch gradient descent learns every odd
+cubic polynomial with Boolean values on the uniform cube using
+a fully connected network with two equally wide tanh layers.
+The weights have independent Gaussian fan-in initialization,
+the output has no scale factor, and every layer trains at the
+same step size on one reused sample. We allow polynomially more
+parameters than examples. After a fast initial fit, training
+removes the high-degree part of the random initial prediction.
+A matrix gradient flow describes this process and the motion
+of the second hidden matrix. Our proof compares the loss and
+its derivative along a moving reference path. This avoids
+requiring all the hidden units to stay close to their initial
+preactivations.
+\end{abstract}
+
+\section{What is learned}
+Let $X$ be uniform on $\{-1,1\}^d$ and let $Y=f(X)$ take
+values in $\{-1,1\}$. Use $\phi=\tanh$ and
+\[
+ h=\phi(WX),\qquad z=Vh,\qquad F_\theta=a^\top\phi(z),
+ \qquad\theta=(W,V,a).
+\]
+There are two hidden layers of the same width $m$.
+All entries start independently normal with zero means and
+variances $1/d,1/m,1/m$ in $W,V,a$, respectively. There are
+no biases. Draw $n$ independent examples once and minimize
+$L_n=\Emp(F_\theta-Y)^2/2$ by simultaneous updates
+$\theta\leftarrow\theta-\eta\nabla L_n$ of the physical
+entries. Use elapsed time $t$ equal to steps times $\eta$.
+
+Let $P$ denote orthogonal projection onto the span of the
+degree-one and degree-three Walsh characters, and $P^\perp=I-P$.
+Thus $PY$ is the best odd polynomial approximation of degree
+at most three in population mean square.
+
+\begin{theorem}\label{th:main}
+Take $m=\lceil d^{13/4}\rceil$, $n\ge d^{25/4}$ and
+$0<\eta\le d^{-100}$, with $n,\eta^{-1}$ polynomial in $d$.
+Suppose $\|P^\perp Y\|_2=o(1)$. At every diverging sequence
+of elapsed times through $d^{1/100}$ the test mean squared
+error tends to zero in probability. More precisely, for any
+$T_d\to\infty$, with $T_d\le d^{1/100}$,
+\[
+ \sup_{T_d\le t\le d^{1/100}}\E_X (F_{\theta(t)}(X)-f(X))^2
+ \ \xrightarrow{\Pp}\ 0 ,
+\]
+where the supremum is over iterates.
+\end{theorem}
+
+For example, the target can be the parity or majority of any
+three unknown signed bits. Another example uses a selector:
+\[
+ Y=x_1\big((x_2+x_3)x_4+(x_2-x_3)x_5\big)/2.
+\]
+The sample allows $m^2/n$ of order $d^{1/4}$, and we can
+alter the labels on any fixed set of vanishing measure.
+These are sufficient powers chosen to make the estimates
+transparent. The theorem does not claim a sample advantage
+over explicitly fitting degree-three polynomials.
+
+\paragraph{Why waiting matters.}
+At this width there are already enough random features to fit
+a cubic using small coefficients. But the initial prediction
+has a high-degree component of nonvanishing size, and all
+parameters train together. An accurate short-time fit to the
+cubic coefficients alone is insufficient. We show that training
+also removes the initial high-degree component. A nonlinear
+matrix evolution gives the leading squared error at fixed
+positive times. In particular the second hidden matrix moves by
+order one in Frobenius norm. We make no claim that this movement
+is required for vanishing error.
+
+\input{strategy}
+\input{frames}
+\input{stack}
+\input{path}
+\input{test}
+\input{direction}
+\input{comparison}
+\input{generalization}
+
+\begin{thebibliography}{9}
+\bibitem{bousquet}
+O.~Bousquet, A Bennett concentration inequality and its application
+to suprema of empirical processes, \emph{C. R. Math.} 334 (2002),
+495--500.
+\bibitem{tropp}
+J.~A. Tropp, \emph{An Introduction to Matrix Concentration
+Inequalities}, Foundations and Trends in Machine Learning 8
+(2015), 1--230.
+\end{thebibliography}
+\end{document}

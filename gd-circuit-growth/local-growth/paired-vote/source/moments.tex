@@ -1,0 +1,234 @@
+\section{Correlations of the Boolean label}\label{sec:mom}
+
+Let $Y^\circ$ be the odd part of the label, using zero
+at ties. Every projected neural test in the population
+gradient is odd. We analyze
+\[
+          p=P Y^\circ/\gamma,\qquad
+          R=p-\sum_j G_j .
+\]
+The full $Y$ is still used for training.
+
+\subsection{Interactions between nearby blocks}
+
+Join two input bits when a gate uses both. For a fixed
+bounded number of bits $D\subset I$ group them into
+clusters, the connected components obtained by joining
+bits in $D$ at graph distance at most five. Define
+\[
+      \nu(1)=3,\qquad
+      \nu(k)=2\ \ (k\text{ even},\ k\ge2),\qquad
+      \nu(k)=1\ \ (k\text{ odd},\ k\ge3).
+\]
+For a prescribed number of clusters $l$ there are
+$O(q^l)$ choices of $D$, since the graph has bounded
+degree.
+
+\begin{lemma}\label{lem:moments}
+For any nonempty $D$ as above, with cluster sizes
+$k_1,\ldots,k_l$,
+\begin{align}
+ |\E Y^\circ\chi_D|
+    &\lesssim q^{-(\nu(k_1)+\dots+\nu(k_l))/2},\notag\\
+ \E Y^\circ\chi_D&=
+         \gamma\sum_j \E G_j\chi_D+O(q^{-3/2}).
+ \label{eq:mom}
+\end{align}
+Consequently $\|\Pi Y\|_2=O(q^{-1})$, all fixed-degree
+coefficients of $R$ are $O(q^{-1})$, and on multiple
+clusters those of $R$ are bounded by the first line
+times $1/\gamma$.
+\end{lemma}
+
+\begin{proof}
+Put $H=\sum_j W_j$. All its values have the parity of
+$q$. For integer $k$ of this parity,
+\begin{equation}\label{eq:kernel}
+ \sgn_0(k)=\frac1\pi\int_{-\pi/2}^{\pi/2}
+                   \sin(kt)\,K_q(t)\,\dif t,\qquad
+ K_q(t)=
+ \begin{cases}
+     \cot t & q\ \text{even},\\
+     1/\sin t & q\ \text{odd}.
+ \end{cases}
+\end{equation}
+Here $\sgn_0(0)=0$. The formula follows by writing the
+integrand for positive $k$ as a sum of cosines of even
+frequencies with constant term one.
+
+Condition on the shared bits. The votes are then
+independent and each has mean zero, since every character
+in $W_j$ uses at least one private bit. Each conditional
+law has lattice span two and variance bounded below.
+For the cycle, fixing the two shared bits positive
+gives possible values $-1109,1109,47,-2359$. For opposite
+signs the support is $\{\pm47,\pm1109\}$. The other
+cases follow by symmetry or averaging, and the greatest
+common divisor of the differences in each list is two.
+Thus the conditional characteristic functions have
+magnitude at most $\exp(-c t^2)$ on $|t|\le\pi/2$, by
+compactness away from zero and expansion near zero.
+
+For a cluster $D_i$ take $B_i$ to contain every bit
+at distance at most two from it. Let $J_i$ consist
+of the votes touching $B_i$, and add to $B_i$ the private
+bits of all those votes. This adds no new touched votes.
+The $J_i$ are disjoint by the distance condition, as are
+the $B_i$. Average first over the $B_i$. The resulting
+factor for cluster $i$ is
+\[
+      \E_{B_i}\chi_{D_i}
+            \exp\Big(it\sum_{j\in J_i}W_j\Big).
+\]
+It is $O(|t|^{\nu(k_i)})$. The constant term vanishes.
+Every vote involving $D_i$ has its entire support in
+$B_i$, so the linear coefficient is exactly
+$i_{\rm c}\sum_{j\in J_i}\E\chi_{D_i} W_j$ where
+$i_{\rm c}=\sqrt{-1}$. For odd $k_i$ the quadratic
+coefficient vanishes too. Indeed one of the two tested
+votes must touch $D_i$. If the other touches $D_i$ or
+intersects the first, both have full support in $B_i$
+and parity gives zero. Otherwise the second averages
+to zero on its private bits.
+The cluster factors depend outside the $B_i$ only on
+shared bits. The remaining private bits give decay
+$\exp(-c q t^2)$ by the conditional estimate, since
+only boundedly many votes were removed. This proves
+the first bound by \eqref{eq:kernel}.
+
+For multiple clusters the second bound now follows
+by parity and the first bound, since any odd $D$ on
+more than one cluster has total $\nu$ at least three.
+For a single odd cluster we retain its linear coefficient,
+the remainder costing $O(q^{-3/2})$. For the characteristic
+function of the remaining votes the real part equals
+\[
+     \exp(-q\sg^2t^2/2)
+      +O\left((t^2+qt^4+q^2t^6)\exp(-c q t^2)\right).
+\]
+To verify this, the sum $V$ of their conditional variances
+has mean $q\sg^2+O(1)$ and variance $O(q)$ by the bounded
+number of neighbors of any gate. It is between $c q$
+and $Cq$. For small $t$ the real part of the logarithm
+of the product is $-Vt^2/2+O(qt^4)$, and its phase
+is $O(q|t|^3)$. Taking the cosine, then expanding
+$\exp(-Vt^2/2)$ about its mean variance through first
+order, gives the claimed bound. The region away from
+zero uses exponential decay. As $t K_q(t)=1+O(t^2)$,
+Gaussian integration gives the leading coefficient
+$\sqrt{2/\pi}\sum_j\E W_j\chi_D/(\sg\sqrt q)$.
+This proves the lemma.
+\end{proof}
+
+\subsection{Smooth tests on all bits}
+
+\begin{lemma}\label{lem:tests}
+For a product $U$ of a fixed number of linear forms
+and activation derivatives of fixed orders, including
+order zero, evaluated on such forms, with all coefficient
+norms bounded, we have $|\E p U|\lesssim 1$.
+The forms may also use an independent standard Gaussian
+$G$. The bound holds as well with $p$ replaced by the
+sum of any subset of the $G_j$.
+\end{lemma}
+
+\begin{proof}
+We give the argument for real tests. We will use the
+following smoothing estimate for $|t|\le\pi/2$ and
+each fixed $M>0$:
+\begin{equation}\label{eq:smooth}
+ \left|\E U B \exp\Big(it\sum_{j\notin J} W_j\Big)\right|
+        \le C_M(1+\sqrt q\,|t|)^{-M}.
+\end{equation}
+Here $B$ is any bounded function of a bounded number
+of input bits, $J$ has bounded size, and the estimate
+allows fixed bounded shifts in the arguments of the
+smooth functions.
+
+To prove it, condition on all shared bits, and on all
+variables except the private bits of gates outside $J$
+that do not meet the support of $B$. In particular
+at least $q-O(1)$ gates retain their private bits.
+The squared Fourier coefficients of the exponential
+on those bits form a probability distribution, factoring
+over these gates. The number of gates hit by a random
+character dominates a binomial count with success
+probability $c t^2$, since the squared constant
+coefficient on each gate is at most $\exp(-c' t^2)$.
+Thus when $qt^2$ is large, the squared Fourier mass
+at degree below $c''qt^2$ is exponentially small in
+$qt^2$ by the binomial tail bound.
+
+On the other hand the Fourier mass of $U$ above degree
+$k$ on the same bits, averaged over the conditioning,
+is $O_r(k^{-r})$ for every fixed positive integer $r$.
+Indeed write $s_i$ for the sum of the absolute
+coefficients of the forms on bit $i$. Mixed differences
+in any $r$ distinct bits have second norm bounded by
+$C_r\prod s_i$ over those bits' indices, by integrating
+the mixed derivative on $[-1,1]^r$ and using bounded
+moments of unit linear forms also after this replacement.
+The sum of squared norms is bounded since
+$\sum_i s_i^2\lesssim1$. It counts a squared coefficient
+of degree $k$ with multiplicity $\binom{k}{r}$.
+Now split the pairing at degree $c''qt^2$ and use
+Cauchy--Schwarz, choosing $r$ large. This proves
+\eqref{eq:smooth}.
+
+Put $\Psi(t)=\E U e^{itH}$. We claim
+\begin{equation}\label{eq:stein}
+       |\Psi'(t)+q\sg^2 t\Psi(t)|
+                  \lesssim_M(1+\sqrt q\,|t|)^{-M}
+\end{equation}
+for every fixed $M$. For each $j$ let $H_j$ be the sum
+of $W_j$ and the votes meeting it, and put
+$H_j^-=H-H_j$. Expand the derivative test as
+\[
+ i\E U W_j e^{itH}
+      =i\E U W_j e^{itH_j^-}
+        -t\E U W_j H_j e^{itH_j^-}
+             +O_M\big(t^2(1+\sqrt q\,|t|)^{-M}\big)
+\]
+by \eqref{eq:smooth}, since the remainder after division
+by $t^2$ is bounded on these local bits.
+Write $b_j$ for the sum of the $s_i$ on all bits
+in $H_j$, so $\sum_j b_j^2\lesssim1$.
+The first test has size at most
+$C_M b_j^3(1+\sqrt q\,|t|)^{-M}$. Indeed expand
+$U$ in the contributions to its linear forms from
+$I_j$ through order two. These terms vanish by
+independence from $H_j^-$ and the absence of degrees
+through two in $W_j$. The integral remainder is a
+sum of the same types of smooth products with bounded
+local multipliers of order $O(b_j^3)$, so
+\eqref{eq:smooth} applies. This Taylor argument
+without the exponential also gives the assertion
+of the lemma for sums of the $G_j$.
+
+In the second test one can replace $W_j H_j$ by
+$\E W_j H_j=\sg^2$ and the exponential by $e^{itH}$
+at total cost
+$C_M(b_j+|t|)(1+\sqrt q\,|t|)^{-M}$ before the
+outside factor $t$. Indeed for both tests delete
+from the exponent all votes touching the bits of
+$H_j$ and set the coefficients on those bits in
+$U$ to zero. These changes cost the stated bound
+by \eqref{eq:smooth}, using a first-order integral
+remainder for $U$. The remaining factors are independent
+of $W_j H_j$. Since $\sum b_j^3\lesssim1$ and
+$\sum b_j\lesssim\sqrt q$, summing these estimates
+with a larger $M$ proves \eqref{eq:stein}.
+
+Now $\Psi(0)$ is real. Integrating \eqref{eq:stein}
+gives
+\[
+        |\operatorname{Im}\Psi(t)|
+             \lesssim_M |t|(1+\sqrt q\,|t|)^{-M}.
+\]
+For example for $t>0$ the integrating kernel from $s$
+to $t$ is $\exp(-q\sg^2(t^2-s^2)/2)$, so split at
+$t/2$. Using \eqref{eq:kernel} we obtain
+$|\E Y^\circ U|\lesssim q^{-1/2}$. The linear projection
+costs only $O(q^{-1})$ by Lemma~\ref{lem:moments}.
+This proves the first assertion.
+\end{proof}

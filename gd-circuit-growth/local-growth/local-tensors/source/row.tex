@@ -1,0 +1,168 @@
+\section{A single neuron with an adaptive shift}
+
+Throughout the proof constants may depend on fixed degrees
+and exponents. They are independent of the test function.
+For a single standard normal row $g$, put $w=g/\sqrt d$.
+Use $f_u(X)=\phi(u^\top X)$, and abbreviate
+$D_A=\|P_A(g)\|_{L^p(g)}$. Write $\osc$ for supremum
+minus infimum.
+
+\begin{lemma}\label{lem:single}
+On any fixed positive odd level $l$, uniformly in deterministic
+$A=\Pi_lA$,
+\begin{align}
+ \left\|\sup_{|h|\le\delta}|\ip{A}{f_{w+h}}|\right\|_{L^2(g)}
+                &\lesssim d^{-l/2} D_A, \label{eq:free}\\
+ \left\|\sup_{|h|\le\delta}|\ip{A}{f_{w+h}-f_w}|\right\|_{L^2(g)}
+                &\lesssim \min(1,R)d^{-l/2} D_A,\label{eq:move}\\
+ \E_g\osc_{|h|\le\delta}\ip{A}{f_{w+h}}
+                &\gtrsim \min(1,R)d^{-l/2} D_A,\label{eq:osc}\\
+ \E_g\sup_{|h|\le\delta}|\ip{A}{f_{w+h}}|
+                &\gtrsim d^{-l/2}D_A. \label{eq:freelow}
+\end{align}
+\end{lemma}
+
+\subsection{Gaussian shifts of a multilinear polynomial}
+
+First replace $\ip{A}{f_{w+h}}$ throughout by $P_A(w+h)$.
+Removing $d^{-l/2}$ amounts to studying $P=P_A$ on the
+radius-$R$ ball about $g$. For $0\le r\le l$ put
+\[
+     W_r(g)=\sup_{|v|\le1}|D^rP(g)[v,\ldots,v]|/r!.
+\]
+The supremum of $|P|$ on that ball is comparable to
+$\sum_{r=0}^l R^r W_r(g)$. Its oscillation and maximum
+absolute change are comparable to the sum from $r=1$.
+Indeed one direction follows by expansion and the other
+by recovering coefficients of $P(g+tRv)$, or its change,
+from finitely many evaluations at $t\in[-1,1]$.
+
+For all $R$, with $g'$ an independent copy, multilinearity
+and exponential tilting give
+\[
+  P(g+y)=\E_{g'}P(g+g')\exp(y^\top g'-|y|^2/2).
+\]
+By H\"older the absolute value for $|y|\le R$ is bounded
+by $e^{1/2}(\E_{g'}|P(g+g')|^p)^{1/p}$ since
+$R^2\le p-1$. Taking the outer second norm gives at most
+$e^{1/2}2^{l/2}D_A$ by homogeneity.
+
+For $R\ge1$, the expected supremum of $|P|$ on the ball,
+denoted by $b_0$, is also at least $c_l D_A$. The set of
+centers where this supremum is at most $2b_0$ has Gaussian
+measure at least half. At distance $t$ from this set,
+$|P|$ is bounded by $C_l b_0(1+(t/R)^l)$ by univariate
+polynomial extrapolation from the nearest center. By Gaussian
+isoperimetry the distance has $q$th norm $O(\sqrt q)$ for
+$q\ge2$, giving the claim at $q=lp$. The expected oscillation
+controls $b_0$ as well. It suffices to absorb
+$\E|P(g)|\le\|A\|_2$ by $\E W_1(g)$.
+Indeed $\E W_1^2=l\|A\|_2^2$ by orthogonality, and
+$\|W_1\|_4\lesssim\|A\|_2$ by Gaussian hypercontractivity
+on each component and the triangle inequality on the squares.
+
+If $R\le1$ then $p=2$. Every $W_r$ has second norm at most
+$C_l\|A\|_2$ by the Frobenius norm and orthogonality, so the
+change costs at most $C_l R\|A\|_2$. The lower bound uses
+$\E W_1$ as above. The unshifted absolute first moment of
+$P$ is comparable to $\|A\|_2$ by hypercontractivity.
+This proves all the polynomial claims.
+
+\subsection{Passing through tanh}
+
+We prove that the four estimates persist for $f_{w+h}$,
+including the smaller scale for the change. The needed
+comparison is to $c_l P_A(w+h)$ with
+$c_l=\E\phi^{(l)}(G)\ne0$, $G\sim N(0,1)$.
+
+Use the representation
+\[
+    \tanh x =\int_0^\infty
+                 \frac{\sin(tx)}{\sinh(\pi t/2)}\,\dd t .
+\]
+For instance the Fourier transform of $\operatorname{sech}^2 x$ is
+$\pi t/\sinh(\pi t/2)$ by the beta integral with $y=e^{2x}$.
+Integrate Fourier inversion from zero. In particular
+\[
+ c_l=(-1)^{(l-1)/2}
+       \int_0^\infty\frac{t^l e^{-t^2/2}}{\sinh(\pi t/2)}\,\dd t .
+\]
+At $u=w+h$, the pairing of $\sin(tu^\top X)$ with $A$ equals
+\begin{equation}\label{eq:factor}
+ (-1)^{(l-1)/2}t^l C_t(u) P_A(a_t(u)),\quad
+ C_t(u)=\prod_j\cos(tu_j),\quad
+ (a_t(u))_j=\tan(tu_j)/t
+\end{equation}
+when the cosines are nonzero, by expanding the exponential.
+
+Restrict to $0<t\le(\log d)^2$ and to the event
+\[
+     \max_j|g_j|\le\log d,\qquad
+       \big||w|^2-1\big|\le d^{-1/2}(\log d)^2 .
+\]
+The omitted errors in the comparisons are smaller in second
+norm than any fixed inverse power times $\|A\|_2$.
+Indeed for high frequencies bound the sine pairing by $\|A\|_2$
+and use exponential decay. For the exceptional rows use the
+same bound on the tanh pairing, the polynomial growth
+$|P_A(u)|\le\|A\|_2 |u|^l$, and Gaussian tails and moments.
+These errors suffice even for the movement scale since
+$\delta$ is inverse polynomial.
+
+On the event and frequency range, uniformly for $|h|\le\delta$,
+\begin{align*}
+  C_t(u)&=e^{-t^2/2}+o(1),&
+  C_t(u)-C_t(w)&=O((\log d)^4\delta),\\
+  \sqrt d\,a_t(w)&=(I+\Delta)g,&
+  |a_t(u)-a_t(w)-h|&=o(\delta),
+\end{align*}
+where $\Delta$ is diagonal, depends only on the magnitudes
+of $g$, and has norm $o(1)$. These follow from the small
+argument expansions of log cosine, tangent and its derivative,
+using $t^4\sum_j u_j^4=o(1)$. The cosine difference bound
+uses the gradient of $C_t$ on the segment.
+
+We record why the coordinate perturbation $\Delta$ causes
+only a relative $o(1)$ error despite possible cancellations
+in $P_A$. For the $r$th derivative tensor use the norm
+given by diagonal evaluation on the unit ball, divided by
+$r!$. For any diagonal matrix $B$ of norm at most one depending
+only on magnitudes, we have
+\[
+  \|W_r(Bg)\|_{L^2(g)}\le\|W_r(g)\|_{L^2(g)} .
+\]
+Indeed, condition on the magnitudes. Multilinearity writes
+the tensor at $Bg$ as an average of tensors after multiplying
+the input coordinates by independent signs of means $B_{jj}$.
+After averaging over the original signs the claim follows
+by Jensen. Extend $\Delta$ by zero off the event. Write
+$\Delta=\epsilon B$ with deterministic $\epsilon=o(1)$
+and $\|B\|\le1$. Along $(I+xB)g$, $|x|\le1$, the same
+bound holds with factor $2^{l-r}$ by homogeneity. Interpolate
+the tensor, a polynomial in $x$ of degree at most $l-r$,
+at a fixed number of points of $[-1,1]$. Its change from
+$x=0$ to $x=\epsilon$ has second norm in the stated tensor
+norm at most $C_l\epsilon\|W_r(g)\|_{L^2(g)}$.
+
+Now expand $P_A(\sqrt d\,a_t(u))$ about $(I+\Delta)g$.
+At orders $r\ge1$ the shift is $\sqrt d\,h+o(R)$, of
+norm $O(R)$. Replacing it by $\sqrt d\,h$ costs an
+$o(1)$ multiple of $R^r W_r((I+\Delta)g)$ uniformly,
+since polarization bounds the multilinear norm by
+a fixed multiple of the diagonal norm. By the tensor
+estimate, replacing the base point by $g$ costs an
+$o(1)$ multiple of $R^r\|W_r(g)\|_{L^2(g)}$ in second
+norm of the supremum. Thus the error on the change of
+polynomial has second norm $o(\min(1,R) D_A)$ by the
+polynomial estimates, and that on the base value is
+$o(D_A)$. Multiplication by $C_t(u)$ preserves these
+comparisons to the product with $e^{-t^2/2}$, since
+$(\log d)^4\delta=o(\min(1,R))$.
+
+Integrating in \eqref{eq:factor} uses the finite integral
+of $t^l/\sinh(\pi t/2)$. Hence for the original pairing
+the error relative to $c_lP_A(w+h)$ is $o(d^{-l/2}D_A)$
+in second norm of the supremum, and for the change from
+$h=0$ it is $o(\min(1,R)d^{-l/2}D_A)$. Together with the
+polynomial estimates this proves Lemma~\ref{lem:single}.
+\hfill$\square$

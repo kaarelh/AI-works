@@ -1,0 +1,248 @@
+\section{Comparing directions at equal displacement}\label{sec:clock}
+Each possible initial row gives a linear map
+\[
+             L(b,r)=b+r w^0,\qquad b\in\R^d,\quad r\in\R.
+\]
+We first explain why $\nabla T$ can be compared to $L\nabla\TT$
+despite the fact that $L$ is not an isometry in operator norm.
+
+\begin{lemma}[Gaussian substitution]\label{lem:lifting}
+Let $\psi(X,t)$ have two derivatives in $t$, with the function
+and these derivatives bounded by a constant times a fixed
+polynomial in $|t|$ and in the absolute values of a fixed
+number of deterministic unit linear forms in $X$. For
+$w^0\sim N(0,I_d/d)$, the differences
+\begin{align*}
+ &\E_X\psi(X,(w^0)^\top X)-\E\psi(X,G),\\
+ &\E_X X\psi(X,(w^0)^\top X)-L\E\XX\psi(X,G)
+\end{align*}
+are $\pl d^{-1/2}$ in absolute value and vector norm
+respectively, with arbitrarily high polynomial probability.
+Polylogarithmic factors in the hypothesis are allowed.
+\end{lemma}
+\begin{proof}
+For $|w^0|\le2$ the scalar function of $w^0$ has bounded
+Lipschitz constant, up to logs, by testing its derivative
+in a unit direction and using sign moment bounds. Its mean
+is the claimed value since $|X|=\sqrt d$. The vector
+function has the same Lipschitz bound: test the Jacobian
+on two unit vectors. Write $H=\E_{X,G}\psi_t(X,G)=
+\E_{X,G}G\psi(X,G)$.
+The vector difference has zero mean and Jacobian
+\[
+ \E_X XX^\top\psi_t(X,(w^0)^\top X)-H I.
+\]
+The sum of the squares of the off-diagonal entries is bounded
+by twice the second moment in $X$ of the scalar derivative,
+by Parseval. For a diagonal entry the second moment in $w^0$
+is $\pl 1/d$ by Gaussian Poincar\'e applied to the scalar
+derivative average. The input moment estimates for the ball
+above hold outside the ball with additional factors polynomial
+in $|w^0|$, integrable uniformly. Hence the expected squared
+Frobenius norm of the Jacobian is at most polylogarithmic.
+Gaussian Poincar\'e again gives the claimed vector second
+moment. Gaussian Lipschitz concentration for the norm of the
+difference proves the tail bound, and gives the scalar one
+directly. For concentration one can compose with projection
+onto the ball; the mean changes by an exponentially small
+amount by the same moment bounds.
+\end{proof}
+
+\paragraph{The equations in the radial clock.}
+For the deterministic flow use $p=e_G+x\theta$, $a=x^3 u$,
+$\clock=\log x$. Put
+\[
+ M_x(\theta)=x^{-3}\TT(e_G+x\theta),\qquad
+ Q_x(\theta)=\QQ(e_G+x\theta).
+\]
+For the physical leader use $w=w^0+x\theta$ with the
+analogues $M_x=x^{-3}T(w^0+x\theta)$ and $Q_x=q(w^0+x\theta)$.
+We use subscripts $\rm pop$ and $\rm row$ when distinguishing
+these definitions. Define
+\[
+ D_x=\nabla_\theta M_x-\tfrac12 u\nabla_\theta Q_x,\quad
+ B_x=\theta^\top D_x,\qquad
+ U_x=\frac{M_x-uQ_x}{u B_x}.
+\]
+For the deterministic flow, exact differentiation gives
+\begin{equation}\label{eq:clock}
+  \dot x=u x^5 B_x,\qquad
+  \frac{\dif\theta}{\dif\clock}=\frac{D_x}{B_x}-\theta,
+  \qquad \frac{\dif u}{\dif\clock}=x^{-4}U_x-3u .
+\end{equation}
+For the physical leader, while $u,B_x$ are bounded away
+from zero and bounded above, \eqref{eq:motion} gives errors
+of order $E_y$ in $B_x$ in the first equation, in the second
+right side, and in $U_x$ in the third.
+
+
+Uniformly on $|\theta|\le2$ in value and first two derivatives
+in operator norm we have
+\begin{align}
+ M_{x,\rm pop}(\theta)&=P(\theta)+O(x),&
+ Q_{x,\rm pop}(\theta)&=\sigma^2+O(x),\notag\\
+ M_{x,\rm row}(\theta)&=P(\theta)+O(x+N/y),&
+ Q_{x,\rm row}(\theta)&=\sigma^2+O(x+N/\sqrt d).
+ \label{eq:taylor}
+\end{align}
+Here $N$ is a fixed power of $\log d$ independent of $A_0$,
+and we take $K\gg N$. For the first line, the terms of
+orders zero through two in the label expansion vanish by
+independence and the zero linear moments, and the third is
+$P$. Directional remainders are bounded by sign and Gaussian
+moment estimates. For the second line expand $d^{3/2}T$
+through order three at the scaled initial row using the
+derivative approximation in Section~\ref{sec:reduction}.
+The lower three terms cost $O(N/y)$ after rescaling by
+$y^{-3}$, and the third derivative error is $O(N/\sqrt d)$.
+The fourth directional remainder contributes $O(x)$,
+including derivatives in $\theta$. The statement for $q$
+uses the initial diagonal estimate of \cite{sample} in
+population and bounded derivatives.
+
+\paragraph{Stability of the deterministic equation.}
+In a sufficiently small fixed neighborhood of
+$(\theta_0,\mu/\sigma^2)$ with small $x$ and $N/y$,
+both equations have $u,B_x$ bounded above and away from
+zero. The bounds can be chosen uniformly for $l\ge l_0$.
+Use $\theta_0$ without its last coordinate in the row space.
+We have
+\begin{equation}\label{eq:contract}
+ \partial_u U_x\le-c,\qquad \|\nabla_\theta U_x\|\lesssim1,
+ \qquad |\partial_u(D_x/B_x)|\lesssim x .
+\end{equation}
+Also the largest eigenvalue of the symmetric part of
+$\partial_\theta(D_x/B_x-\theta)$ is at most
+\begin{equation}\label{eq:rate}
+        -1+C(|\theta-\theta_0|+x+N/y)
+\end{equation}
+with the $N/y$ term omitted in the population equation.
+Indeed the leading map is $\nabla P/(3P)-\theta$,
+whose derivative at $\theta_0$ is minus identity minus
+orthogonal projection onto the three leading directions.
+The estimates follow from \eqref{eq:taylor}. The last
+bound of \eqref{eq:contract} uses
+$\nabla_\theta Q_x=O(x)$ in both cases.
+
+Let $(\bar\theta,\bar u)$ denote the deterministic solution.
+Since it starts at $(\theta_0,\mu/\sigma^2)$,
+\eqref{eq:rate} gives $|\bar\theta-\theta_0|\lesssim x$
+by integrating the contracting equation with $O(x)$ forcing.
+Then \eqref{eq:contract} gives
+$|\bar u-\mu/\sigma^2|\lesssim x$: on either boundary at
+a large constant times $x$, the term multiplied by $x^{-4}$
+points inward and dominates the bounded remaining term.
+This justifies the estimates up to a sufficiently small fixed
+radius and proves that radius is attained. Its curve has
+polynomial covering numbers by \eqref{eq:clock}, since
+$x\ge d^{-1/2}$. These bounds also hold if the flow is
+continued to twice that small radius.
+
+\paragraph{Lifting the curve to the original inputs.}
+Set $\theta^\dagger=L\bar\theta$. On this curve
+$M_{x,\rm row}(\theta^\dagger)$ and
+$Q_{x,\rm row}(\theta^\dagger)$ agree with their population
+counterparts at $\bar\theta$ up to $O(N/y)$ for $x\ge x_0$,
+including their gradients after applying $L$ to the population
+gradients. Increase $N$ by fixed logarithmic powers as needed.
+
+For $Q$ apply Lemma~\ref{lem:lifting} to $\phi^2$ and
+its derivative, and to the vector of linear coefficients
+of $\phi$. For the gradient of the squared length of that
+vector, write $\ell=\E\XX\phi(p^\top\XX)$.
+Its row analogue differs from $L\ell$ by $\pl d^{-1/2}$.
+Using $L\ell$ in the gradient costs that much by the
+operator bound on the derivative of the linear projection.
+Apply the vector assertion to
+$2(\ell^\top\XX)\phi'(p^\top\XX)$.
+The lengths and inner products of any polynomial list of
+deterministic bounded vectors change by $\pl d^{-1/2}$ under
+$L$ by ordinary Gaussian concentration.
+
+
+For $M$ expand before normalization to second order in
+the displacement. The three lower terms cost $O(N/y)$
+on the row side by the initial estimates above and vanish
+in population. For the integral remainder apply
+Lemma~\ref{lem:lifting} to
+\[
+ \nu f(X)\phi'''((e_G+t x\bar\theta)^\top\XX)
+                         (\bar\theta^\top\XX)^j,\qquad 0\le t\le1.
+\]
+Use $j=3$ for the value and $j=2$ in the vector assertion
+for the gradient, expanding the gradient through order one.
+The scaling powers then cancel. Polynomial grids in $\clock,t$
+suffice in all these applications by \eqref{eq:clock},
+the bounds on moments and polynomial Lipschitz constants.
+They can begin at $x=K/\sqrt d$, so no grid depends on
+the choice of leader or its crossing time. In particular
+the bounds apply to all possible initial rows and orientations.
+
+It follows that $(\theta^\dagger,\bar u)$ satisfies the
+row version of the last two equations of \eqref{eq:clock}
+with errors $O(N/y)$ in the angular field and in $U_x$.
+For the denominator $B_x$ this uses the inner-product
+estimate on $L$. The norm of $\theta^\dagger$ need not
+equal one exactly; \eqref{eq:contract}--\eqref{eq:rate}
+hold on the entire ambient neighborhood.
+
+\paragraph{Tracking on the growing phase.}
+Condition on the successful initial estimates; the following
+is a deterministic continuation argument. Prescribe the
+comparison curve $w^0+x\theta^\dagger(x)$ for the tube of
+Section~\ref{sec:reduction}. With upper derivatives put
+$A=|\theta-\theta^\dagger|$ and $V=|u-\bar u|$.
+On the provisional interval the estimates give
+\begin{align*}
+ A'&\le(-1+C(x+N/y+A))A+CxV+C e_y,\\
+ V'&\le x^{-4}(-c V+C A+C e_y),
+        \qquad e_y=N/y+d^{-0.46},
+\end{align*}
+where prime denotes $\dif/\dif\clock$. At the initial
+clock value $\clock_0=\log x_0$ both differences are $o(1)$.
+To retain the precise rate one in the first inequality,
+first replace the coefficient of $A$ by $-1/2$ on a small
+fixed neighborhood. The second inequality bounds
+$\sup V$ by $V(\clock_0)+C(\sup A+\sup e_y)$.
+Thus $\sup A+\sup V=o(1)$ for small fixed $s$, since
+$\int x\,\dif\clock\le s$ and
+$\int e_y\,\dif\clock=O(N/K+d^{-0.46}\log d)=o(1)$.
+Integration also gives $\int A\,\dif\clock=o(1)$.
+
+More precisely both differences are bounded by a constant
+times
+\begin{equation}\label{eq:barrier}
+ \frac{x_0}{x}(A(\clock_0)+V(\clock_0))+
+        \frac N y(1+\log(x/x_0))+d^{-0.46}.
+\end{equation}
+To see this, bound $A$ by a scalar barrier $B$ starting
+above $A(\clock_0)+V(\clock_0)+e_{y_0}$,
+$y_0=\sqrt d x_0$, and solving
+\[
+ B'=\big(-1+C_1(x+N/y+A)\big)B+C_1e_y .
+\]
+Use $V\le C_2 B$ with sufficiently large $C_2$, then choose
+$C_1$ large enough. Since $B\ge e_y$, $B'\ge-B$, the
+second differential inequality points strictly inside this
+bound for small $s$. The first one does as well. The integral
+of the correction to $-1$ is bounded, so variation of constants
+proves \eqref{eq:barrier}.
+
+In particular $x A\lesssim d^{-0.46}+d^{-1/2}\poly$.
+Thus the $d^{-0.44}$ tube is respected strictly and
+\eqref{eq:prov} follows with slack from \eqref{eq:clock}
+and \eqref{eq:motion}. As usual the initial estimates in
+\cite{sample} give the pointwise equations at entry, and
+one chooses loose velocity bounds before closing the stop;
+their constants enter only errors tending to zero.
+The time from $x_0$ to $s$ is $O(d^2/K^4)$.
+The other rows stay below the observed displacement levels
+$d^{-b}$ of Theorem~\ref{th:eq}. The estimates and
+\eqref{eq:predict}, with the projection comparison above,
+prove that theorem through the crossing. Indeed the change
+of the empirical leader's population feature under a
+physical row displacement is bounded in $L^2$ by that
+displacement, and the lifted linear coefficients have the
+stated accuracy. The initial and final rounding of times
+has negligible cost by the gradient interpolation bound in
+\cite{sample}.

@@ -1,0 +1,235 @@
+\section{Covariance estimates at initialization}\label{sec:frames}
+We give the probabilistic details because the scaling
+$m\gg d^3$ amplifies some small covariances. For kernels use
+population measure in both variables. Products of kernels
+without composition symbols below are pointwise. Write
+$\rho=x^\top x'/d$ and let $P_j$ denote degree $j$.
+For a function $K$ smooth near zero and bounded on $[-1,1]$
+the invariant kernel $K(\rho)$ is diagonal in the Walsh basis.
+If $K$ is odd, then
+\begin{align}
+ \|P_j K P_j\|&=O(d^{-j})\quad(j=1,3),&
+ \|P^\perp K P^\perp\|&=O(d^{-5}).\label{eq:cube}
+\end{align}
+Indeed Taylor expand through order nine. The remainder is
+$O(d^{-5})$ in Hilbert--Schmidt norm by sign moments. The
+eigenvalues of $\rho^l$ are the probabilities of the products
+of $l$ uniformly drawn coordinates, with replacement, reducing
+to each particular character. On level $j\le l$ each is
+$O_l(d^{-(j+l)/2})$ by pairing the repeated indices.
+The low trace on level $j$ tends to the coefficient of $t^j$
+in $K(t)$, with inverse-power accuracy, by the same calculation
+or a longer expansion. We also use
+\[
+ \|\rho\|_{L^p(x,x')}\lesssim_p d^{-1/2}
+\]
+for every fixed finite $p$.
+
+For a function $\psi$ of two correlated standard Gaussian
+arguments of unit variance, write
+$k_\psi(t)=\E\psi(Z)\psi(tZ+\sqrt{1-t^2}Z')$ with independent
+$Z,Z'$. Its Taylor coefficients at zero are squared normalized
+Hermite coefficients. This follows by differentiating the
+bivariate Gaussian density at zero correlation, or by expanding
+in the orthonormal Hermite basis. Put
+\[
+ K_1(t)=k_\phi(t),\qquad
+ \psi(v)=\phi(\sqrt{q_1} v)-\kappa\sqrt{q_1}v,\qquad
+ K_2(t)=k_\psi(K_1(t)/q_1).
+\]
+For $i=1,2$ define
+$\sigma_i^2=K_i(1)-K_i'(0)-K_i'''(0)/6$.
+Both are positive since the two series have nonnegative
+coefficients and positive weight above degree three.
+For $K_1$ both degrees one and three have positive coefficients,
+by Gaussian integration by parts and the strictly positive
+Fourier transform of $\phi'=\sech^2$.
+
+\begin{lemma}\label{lem:frame}
+With high probability the following assertions hold.
+\begin{enumerate}
+ \item $\|B\|+\|C\|+\|G_1\|+\|G_2\|=O(1)$ and $B,C$ have
+ smallest singular values bounded below. The lower bound
+ for $C$ persists after removing any sufficiently small
+ constant fraction of its rows.
+ \item For $i,j=1,2$,
+ \begin{equation}\label{eq:gram}
+ m^{-1/2}|G_iG_j^\top-\ind_{i=j}\sigma_i^2 I|=\sm .
+ \end{equation}
+ \item For $r=1,2,3$,
+ $\sup_x |G_i(x)|\le\sqrt m\,\poly$, and
+ \[
+ \left\|m^{-1} h^0(x)^\top h^0(x')-K_1(\rho)\right\|_{L^r}
+       \pl m^{-1/2}.
+ \]
+ The last estimate holds for any fixed finite list of moments,
+ also at $x=x'$ with one input variable.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Matrix concentration convention.}
+We use matrix Bernstein and Chernoff bounds \cite{tropp}.
+For independent positive operators $0\le A_i\le K I$ with
+$U=\sum\E A_i$ of polynomial trace, the trace Laplace inequality
+applied after subtracting the identity gives
+\[
+ \Pp\{\|\textstyle\sum A_i\|>b\}\le
+ \frac{u e^{u\|U\|}\tr U}{e^{\theta b}-1},\qquad
+ u=(e^{\theta K}-1)/K .
+\]
+Indeed the trace of the expected exponential is at most
+$\tr\exp(uU)$. This allows exponential ambient dimension.
+In particular for $K=O(1)$ and $\|U\|\le\sm$ the sum has
+bounded norm, taking $\theta$ a sufficiently small multiple
+of $\log d$. When $\|U\|\lesssim1$ and $K\le\sm$ the
+same conclusion follows at $\theta=1/K$.
+
+\paragraph{First layer.}
+The first-layer single-row kernel is exactly $K_1(\rho)$.
+For $B^\top B$ apply matrix concentration with row squared
+norm at most $1/N$ and \eqref{eq:cube}. For $G_1$ use the
+covariance of the projected rows, of norm $O(d^{-5})$, and
+the trace convention. The row norms of $G_1$ concentrate
+around their limiting root second moment by Gaussian
+concentration with Lipschitz constant $1/\sqrt d$: $X$
+has identity covariance. Squared off-diagonal inner products
+have expectation $O(d^{-5})$. This proves \eqref{eq:gram}
+for $G_1$. The moment statements for
+\[
+ Q_0(x,x')=m^{-1}h^0(x)^\top h^0(x'),\qquad
+ E=Q_0-K_1(\rho),\qquad b_0(x)=Q_0(x,x)-q_1
+\]
+are elementary by averaging independent bounded variables
+and Markov with logarithmic slack. Uniformly on the cube
+$|b_0|\lesssim\sqrt{d/m}$ by a union bound. The pointwise
+norm of the low part is bounded by $C\sqrt m$ since
+$|\Lambda\chi(x)|=O(\sqrt m)$.
+
+\paragraph{A useful product bound.}
+If $A(\rho)$ is one of $\rho^2,K_1(\rho)^2,\rho K_1(\rho)$,
+it is a positive kernel of norm $O(1/d)$ by its
+Hilbert--Schmidt norm. Then
+\begin{equation}\label{eq:prod}
+ \|P^\perp(AQ_0)P^\perp\|\pl (md)^{-1}+d^{-5}.
+\end{equation}
+Indeed $m A Q_0$ is a sum of independent copies of $A$
+multiplied on both sides by one first-layer feature. Each
+term has norm $O(1/d)$ and trace at most a constant, and
+the expectation after projection has norm $O(d^{-5})$ by
+\eqref{eq:cube}. Use the trace inequality. For $P_1,P_3$
+in place of $P^\perp$ the corresponding bounds are
+$O(d^{-1}),O(d^{-3})$, respectively, by matrix concentration
+on the low-dimensional spaces. The logarithms can be dropped
+on these two levels because the individual term bound divided
+by $m$ is polynomially smaller than $d^{-3}$.
+
+\paragraph{Second-layer covariance.}
+Condition on $W^0$. A row of $z^0$ is a Gaussian process with
+kernel $Q_0$. Let $K$ be the conditional covariance of
+$\phi(z_i^0)-\kappa z_i^0$. We claim
+\begin{equation}\label{eq:K}
+ \|P^\perp K P^\perp\|\le m^{-1}\sm,\quad
+ \|P_j K P_j\|\lesssim d^{-j}\ (j=1,3),\qquad
+ \|K-K_2(\rho)\|_{\Fr}\le m^{-1/2}\sm .
+\end{equation}
+In the last bound the norm is that of kernels in $L^2(x,x')$.
+
+For detail, expand in the conditional covariance $Q_0(x,x')$
+at zero through order five. Gaussian integration by parts
+gives the odd terms
+\[
+ b_l(x)b_l(x')Q_0^l/l!,\qquad l=1,3,5,\qquad
+ b_l(x)=\E(\phi-\kappa\,\id)^{(l)}
+                (\sqrt{q_1+b_0(x)}Z).
+\]
+The remainder is bounded by a constant times $|Q_0|^7$
+by bounded higher derivatives, also at the endpoints by
+continuity. It costs $O(d^{-7/2}\poly)$ in Hilbert--Schmidt
+norm. The term $l=1$ has $b_1=O(|b_0|)$. The kernel
+$Q_0$ is dominated in positive order by a constant times
+\[
+               d^{-1}P_1+d^{-3}P_3+m^{-1}P^\perp
+\]
+by the first layer bounds. Multiplying by $b_1$ on both sides
+gives operator norm $\pl 1/(md)$, using
+$\|b_1 p\|_2\pl m^{-1/2}\|p\|_2$ for polynomials of degree
+at most three by H\"older and cube hypercontractivity, and
+the uniform bound on $b_1$ for the remainder.
+
+For $l=3$, write $Q_0^3=3K_1^2 Q_0-2K_1^3+
+3K_1 E^2+E^3$. The last two terms cost
+$\pl d^{-1/2}/m$ in Hilbert--Schmidt norm. The other terms
+are covered by \eqref{eq:prod} and \eqref{eq:cube}.
+For $l=5$ one may replace $Q_0$ by $K_1$ with
+Hilbert--Schmidt error $\pl d^{-2}/\sqrt m$.
+The bounded multipliers $b_l$ have constant parts plus
+$O(|b_0|)$ variations. To check these preserve the diagonal
+block bounds, the unprojected cubic and fifth powers are
+dominated by a constant times
+$d^{-2}P_1+d^{-3}P_3+m^{-1}\sm P^\perp$
+using positivity, the diagonal bounds just proved and
+Cauchy--Schwarz across blocks. Here the improved $d^{-2}$ on
+level one follows from the same pairing count for functions
+beginning at the third power and the low version of
+\eqref{eq:prod} with that improved mean. Apply the preceding
+multiplication estimate and Cauchy--Schwarz again.
+For the Hilbert--Schmidt comparison to $K_2$ use the moment
+bounds directly: replacing the powers by those of $K_1$ costs
+$\pl d^{-1}/\sqrt m$ or less, the multiplier variations cost
+$\pl d^{-3/2}/\sqrt m$ on the cubic and fifth terms, and
+the first term costs $\pl d^{-1/2}/m$. This proves
+\eqref{eq:K}.
+
+
+\paragraph{Completing the proof of Lemma~\ref{lem:frame}.}
+The conditional trace of $K$ tends to $K_2(1)$ with
+inverse-power error by $b_0$. Its low trace converges to
+the corresponding low trace of $K_2$ by
+\eqref{eq:K} and $\sqrt{\rank P}\lesssim d^{3/2}$.
+Each projected innovation row has bounded norm with high
+probability, with norm concentrated about $\sigma_2$ to
+inverse-power accuracy by Gaussian concentration: the
+Lipschitz constant is $O(\|h^0\|/\sqrt m)=O(d^{-1/2})$.
+Truncate above a sufficiently large constant for matrix
+concentration using \eqref{eq:K}. This gives $\|G_2\|=O(1)$.
+Conditional second moments of inner products between distinct
+innovation rows, and with any row of $G_1$, are bounded by
+$m^{-1}\sm$ by \eqref{eq:K}. Markov proves \eqref{eq:gram}.
+
+For $C$, \eqref{eq:K} and the first-layer result imply
+$\|\E C^\top C\|\lesssim1$ conditionally. The rows have
+squared norm at most $1/N$, so $\|C\|=O(1)$.
+Their Gaussian linear component as functions of the original
+second-layer Gaussian row is the low projection of
+$(\kappa+b_1(x))z_i^0(x)$ with the usual normalization by
+$\Lambda$. For a fixed unit vector $u$, the linear component
+of $\sqrt m (Cu)_i$ therefore has standard deviation bounded
+below. Indeed the constant multiplier gives standard deviation
+$\kappa |Bu|$, and the $b_1$ multiplier gives $o(1)$ by
+the first-term bound after \eqref{eq:K}. Its full second
+moment is bounded. Pairing with the normalized Gaussian linear
+component and truncating that normal at a sufficiently large
+constant shows $\E|\sqrt m(Cu)_i|\gtrsim1$. By Cauchy--Schwarz,
+the probability of exceeding a fixed positive threshold in
+absolute value is bounded below. A binomial bound, followed by
+a fixed fine net of size $\exp(O(d^3))$ and the operator bound
+on $C$, proves the uniform lower bound even with a sufficiently
+small fraction deleted. Finally the bounded low matrices and
+$\|V^0\|=O(1)$ bound the pointwise norm of $G_2$.
+\hfill$\square$
+
+\paragraph{Useful empirical convention.}
+All the rows of the concatenated feature list
+$(\chi,G_1,G_2)$ have joint empirical Gram matrix differing
+from the population one in operator norm by $\sm$. Indeed the
+pointwise squared column norm is $O(m)$, the population
+operator norm is bounded, and $n\gg m$ by a power. This
+follows by matrix Bernstein, conditional on the weights.
+Products of polynomials of degree at most three have degree at
+most six. The same argument on the Walsh basis through degree
+six gives equivalence of empirical and population second
+moments there, since $n\gg d^6$. In particular for polynomials
+of degree at most three the fourth moment bound by a constant
+times the fourth power of the population $L^2$ norm holds on
+both spaces. In addition, if $p$ is linear,
+$\|p^4\|_\sq\lesssim \|p\|_2^4$.

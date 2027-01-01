@@ -1,0 +1,179 @@
+\section{Transfer to the network}\label{sec:training}
+
+We explain how the path comparison in \cite[section on
+full-batch training]{relay} applies. That argument uses
+the reduced small-row estimates of \cite{seq} and the
+joint transition estimates of \cite{vote}. The input
+dimension of the fitted model and number of transitions
+are now $5q$ and $q$, both fixed. We give the details
+of the changed hypotheses, in particular the derivative
+bound over the whole sequence. All estimates involving
+the random gaps can first be made on the compact events
+of Section~\ref{sec:time} with arbitrarily small excluded
+probability.
+
+\paragraph{The small-row comparison.}
+The reference evolution uses $\zeta=\sqrt d(w_i^0)_I$
+at initialization, $y=\zeta/R$, and time
+$\tau=t/d^2=v/(12\kappa R^4)$. Its polynomial is
+$S(\zeta)=U_r(\zeta)-\ell^\top\zeta$, with
+$\ell=(\E\zeta\zeta^\top)^{-1}\E\zeta U_r(\zeta)$
+computed on the population of evolving rows without
+removals. As in \cite{relay}, use a smooth cutoff on
+initial norm and displacement between $2K$ and $3K$.
+In $\tau$ units the field before cutoff is
+$\kappa S\nabla S$. Up to the bounded $v$ endpoint
+of our schedule $|\ell|=O(L^{-2})$ with bounded
+$\tau$ derivative within each stage. Indeed the
+initial mixed moment is zero for every multilinear
+cubic $U_r$. For initial radii below $L^{1/8}$ the
+movement is $O(L^{-2}(1+|\zeta(0)|^5))$ while
+$|\ell|\le1$, by the velocity bound, and above
+that threshold the cutoff times Gaussian tails
+makes every required moment negligible. Applying
+this to each of the finitely many cubics proves
+the assertion by continuation. Thus $l=\ell/R^2$
+satisfies \eqref{eq:shift}. After the last fit
+the reference field vanishes.
+
+For retained rows we need an envelope $h_0\ge1$ such
+that in unit neighborhoods
+\[
+        \|\nabla^j S\|\lesssim h_0^{3-j}\quad(0\le j\le3),
+                      \qquad
+             \int h_0^4\,\dif\tau=O(\log L).
+\]
+Before the first switch take $h_0$ a constant times
+$R$ times one plus the largest radius in $y$ coordinates.
+Near the first arrival the radii are bounded by
+$C\min(K/R,(v_{\rm hit}-v)^{-1/4})$ by the radial
+speed bound in the caps, allowing a bounded term
+away from the caps. The integral costs $O(\log L)$
+including truncation at $K/R$. During the delay the
+other radii are at most $O(L^2)$ for time at most
+$L^{-20}$. In later stages replace the largest radius
+by the largest $M(y)$ from Section~\ref{sec:time}.
+The cubic bound there, $|y|\le M(y)/a$ and
+$|l|\lesssim L^{-3}$ give the required differential
+bounds, including the linear perturbation.
+The excluded ranks have $M(y)=O(aL^{1/4})$ over
+$v$ time $O(1/(La^4))$, at cost $O(1)$.
+For the finitely many remaining competitors the
+same estimate holds when the scaled states are
+bounded. During a turn with $u=|z|\ge M$ we have
+$M(y)\lesssim a\rho_i u$ until $u=a^{-2}$.
+Integration of $\dot u\asymp u^5$ in $s$ time
+costs $O(\log(1/a))$ in the envelope, since
+$\rho_i^4\asymp L$. The final full cone again costs
+$O(\log L)$. These estimates sum over the fixed
+number of stages. After the final switch take $h_0=1$.
+
+The remaining inputs to the empirical comparison
+of \cite{relay} are unchanged. Specifically the
+labels at each stage are $Y-\Psi(\Omega_r(a))$,
+uniformly bounded, with projected conditional mean
+on the fixed set $I$. There are finitely many centers
+with the Hessian bounds proved in Section~\ref{sec:residual}.
+Rounding each switch to integer physical time gives
+only polynomially many schedules, also after choosing
+the omitted rows. The sample bounds for weights in
+the span of $I$ and one diffuse initial direction use
+a polynomial-sized net since $q$ is fixed. Hence the
+reduced empirical flow, obtained by fitting the bulk
+readouts and the old neurons near these centers, tracks
+the scaled reference rows to inverse-power accuracy
+in Frobenius norm. The Gronwall loss is a fixed power
+of $L$ by the envelope. The no-growing-row estimates
+of \cite{relay} give the same accuracy for the
+physical trajectory after the initial and restart
+relaxations, with scaled readout
+\[
+ d^{3/2}u_i=
+     \frac{-\E\phi'''(G)}{\E\phi(G)^2-(\E\phi'(G))^2}
+                          S(\zeta_i)+O(d^{-\rho})
+\]
+for some $\rho>0$. Outside the transitions this gives
+test prediction $\Pi f_a+P\Psi(\Omega_r(a))$ to
+inverse-power accuracy. The stationary parameters
+differ from the first $r$ disjoint teachers by $O(a)$,
+as used in Theorem~\ref{th:order}.
+
+\paragraph{Growth and restart.}
+At each crossing the winning direction, after possibly
+negating both parameters, is within $o(1)$ of the
+nondegenerate positive local peak of $U_r$ near
+$e_{r+1}$. The growth argument in \cite{relay} needs
+only contraction near that peak, never global
+maximality. For clarity its disjoint comparison here
+is the one-neuron flow with target
+$c_{r+1}\phi(hS_{r+1})$, with the previous $r$
+disjoint neurons fixed. At $a=0$ the omitted terms
+on the other groups and their first tests against this
+flow vanish after linear projection since they use
+at least three bits in their own groups. The previous
+neurons stay stationary along the flow, by the same
+derivative supports. This remains true after adjoining
+one independent normal coordinate representing the
+diffuse part of the growing row. For small $a$ the
+perturbation of the population tests is $O(a)$,
+including the normalized correlation divided by
+the cube of the internal radius and its first
+derivative divided by the square. This follows by
+Taylor expansion through degree two against the
+odd projected residual, as in \cite{relay}.
+
+In detail let $x$ be the growing radius on $I$,
+from $K/\sqrt d$ to a small fixed radius. Derivatives
+of the old list at its stationary point have no linear
+part after projection. Their pairings with the growing
+projected feature vanish through first order in $x$.
+A derivative in the extra normal direction can contribute
+already at second order. In the population comparison
+with internal direction $\theta$, these pairings are
+$O(x^2(a+|\theta-e_{r+1}|))$. Indeed after division
+by $x^2$ the integral Taylor remainder has bounded
+first derivatives in $a$ and $\theta$ by the fixed
+moment bounds, and the pairings vanish identically
+for the disjoint comparison. With readout $O(x^3)$
+the resulting old force is $O(x^5(a+|\theta-e_{r+1}|))$.
+The bounds on the old error in \cite{relay}
+therefore hold with the perturbation size $O(a)$ and
+the same empirical terms. Its equal-radius comparison,
+using angular contraction in log radius and amplitude
+damping, gives $O(a)+o(1)$ errors upon reaching a
+small fixed radius. The time cost is $O((R/K)^4)$
+in $v$ units. No estimate here requires a uniform lower
+bound on gaps between the $c_j$.
+
+The disjoint trajectory enters a fixed strictly convex
+neighborhood of the next fit in bounded additional
+physical time by \cite{five}, valid at each of the
+finitely many strengths. Finite-time continuity and
+the uniform Hessian bounds put the perturbed list
+in the corresponding neighborhood of $\Omega_{r+1}(a)$.
+As in \cite{relay}, relaxation for $C\log d$ physical
+time yields parameter error at most $d^{-0.795}$
+after translating by the empirical fit correction
+of order $d^{-0.96}$. The scaled restart bounds are
+then $d^{0.71}$ on the old error and on the maximum
+readout error, and $d^{1.08}$ on the bulk readout
+and low error norms. The next relaxation costs
+another $C\log d$. All constants can depend on $q$
+and on the fixed teachers. The total delay at each
+switch is less than $L^{-20}$ in $v$ units, well
+inside the separation proved in Section~\ref{sec:time}.
+
+This completes the induction. The actual displacement
+records agree with the calculated times to
+$O((R/K)^4)$ by bracketing the winner's radius from
+$K/(2R)$ to $2K/R$, since the initial scaled radii
+are bounded and all other rows stay far smaller.
+Widening the transition intervals by that amount
+preserves the stated length bound and the joint
+limit. The final zero field and stable fit allow
+continuation through $t=d^2$. When the compact events
+are removed the inverse-power bounds still hold with
+a fixed smaller exponent, since the event-dependent
+losses in the comparisons are constants or fixed
+powers of $\log d$. This proves both theorems.
+\hfill$\square$

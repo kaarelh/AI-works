@@ -1,0 +1,97 @@
+\section{Stability near a tetrahedron}\label{sec:near}
+
+\begin{lemma}\label{lem:close}
+If $D$ is a supported tetrahedron rule and $\|G-D\|_2$
+is sufficiently small, then $L(D)\lesssim\eps$.
+\end{lemma}
+
+\begin{proof}
+Put $H=G-D$ and $\delta=\|H\|_2^2$. This is the
+projection of $Z=Y-D$ onto $\mathcal V$, with $|Z|\le2$.
+Write $H=\ell+\sum_i V_i$, with $V_i$ its nonlinear
+terms, and $\lambda_i=\|V_i\|_2^2$. We have
+$\|\ell\|_2^2+\sum_i\lambda_i=\delta$. The single-block
+and product estimates \eqref{eq:single}--\eqref{eq:group}
+apply with $V_i,\lambda_i$. In particular
+\begin{equation}\label{eq:H}
+                 \E H^4\lesssim\delta .
+\end{equation}
+Indeed, for the fourth moment of the sum of the $V_i$,
+one distinct index costs $O(\sum_i\lambda_i)$, and
+$a\ge2$ distinct indices cost $O(\delta^{a/2})$
+by \eqref{eq:group}. The fourth moment of $\ell$ is
+$O(\delta^2)$.
+
+We claim
+\begin{equation}\label{eq:cubicH}
+         |\E D H^3|\le \tfrac34\delta+O(\delta^{5/4}).
+\end{equation}
+The terms involving $\ell$ have total absolute
+contribution $O(\delta^{5/4})$ by H\"older with
+$\|\ell\|_4=O(\sqrt\delta)$ and \eqref{eq:H}.
+Three distinct indices in $\E D(\sum_i V_i)^3$
+cost $O(\delta^{3/2})$ by \eqref{eq:group}.
+For two distinct indices, one squared and one single,
+we improve \eqref{eq:D} for the squared factors.
+By duality and \eqref{eq:hc},
+\[
+   \|\Pi_{\le10} V_i^2\|_2\lesssim\|V_i^2\|_{4/3}
+                                      \lesssim\lambda_i^{3/4}.
+\]
+The last estimate uses $|v|^{8/3}\le v^2+v^4$ and
+\eqref{eq:single}. With $D_{i,2}$ now formed from
+$V_i^2$, the proof of \eqref{eq:D} gives
+\[
+       \left\|\sum_i D_{i,2}\right\|_2^2
+             \lesssim\sum_i\lambda_i^{3/2}+\delta^2
+             \lesssim\delta^{3/2}.
+\]
+The single factors still have bound $O(\sqrt\delta)$
+in second norm. Thus the two-index terms cost
+$O(\delta^{5/4})$ by the proof of \eqref{eq:group}.
+
+Finally $\E[D\mid X_{I_i}]$ vanishes except for the
+four blocks containing the triples, and has absolute
+value $1/2$ on each of them. On those four blocks
+$|V_i|\le 3/2+|\ell_i|$ by conditioning $Y-D$
+and taking odd parts. Hence
+\[
+   |\E D V_i^3|\le\tfrac34\lambda_i+
+         \tfrac12\|\ell_i\|_4\|V_i\|_{8/3}^2
+        \le\tfrac34\lambda_i+O(\delta^{5/4}).
+\]
+This proves \eqref{eq:cubicH}. Using $D^2=Y^2=1$ we have
+\[
+       2\delta+\E D H^3
+          =\ip{G^2-1}{D H}
+          \le \sqrt\eps\,\|(G+Y)H\|_2
+          \lesssim\sqrt{\eps\delta}
+\]
+by \eqref{eq:H} and $|G+Y|\le2+|H|$. For small enough
+$\delta$, \eqref{eq:cubicH} gives $\delta\lesssim\eps$.
+Orthogonality gives $L(D)=\|Y-G\|_2^2+\delta$, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $\eps$ above a fixed small constant take $F_1=0$,
+so assume it is sufficiently small. If $\mu\le\eps$,
+\eqref{eq:keep} suffices. Otherwise suppose first that
+$\beta\le\mu/16$. By \eqref{eq:large} and \eqref{eq:eff}
+we have $\mu\beta\lesssim\eps$. Thus $\beta\lesssim\sqrt\eps$
+and $\tau\beta\lesssim\eps$ by \eqref{eq:lin}, so again
+\eqref{eq:keep} gives the desired conclusions.
+
+If $\beta>\mu/16$, equations \eqref{eq:B} and \eqref{eq:eff}
+give $\nu\lesssim\sqrt\eps$. Hence $\Pi_{\le3}G$ fits
+$Y$ with mean squared error at most $\eps+\nu$.
+Lemma~\ref{lem:round} gives a Boolean cubic $g\in\mathcal V$
+with
+\[
+                        \|G-g\|_2^2\lesssim\sqrt\eps .
+\]
+If the triples of $g$ lie in at most one block,
+$\beta\le\|G-g\|_2^2$, so $\mu\le16\beta\lesssim\sqrt\eps$.
+Now use \eqref{eq:keep} and \eqref{eq:lin}.
+Otherwise Lemma~\ref{lem:cubic} makes $g$ a supported
+tetrahedron rule and Lemma~\ref{lem:close} applies.
+\end{proof}

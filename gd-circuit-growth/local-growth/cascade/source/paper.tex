@@ -1,0 +1,156 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How weak links control the order of learning in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How weak links control the order of learning in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Suppose a teacher sums several tanh neurons with different
+strengths on disjoint sets of bits. Gradient descent in a
+wide student learns the neurons in order of strength, with
+time proportional to inverse squared strength. We show
+that adding vanishingly small input weights to the strongest
+teacher can put the rest in \emph{any prescribed order},
+and bring all discovery times down to the first one to
+leading order. The student neurons that learn the other
+rules are precisely those that came closest to learning
+the strongest one. We calculate the joint distribution of
+the shorter delays between discoveries.
+
+The student starts at independent Gaussian fan-in
+initialization. All weights train at one fixed rate on
+squared loss, using a single sample. The result holds
+for any fixed number of teachers in a family of five-bit
+rules. The labels can be real or random signs with the
+specified conditional mean.
+\end{abstract}
+
+\section{Why can a weaker rule be learned first?}
+
+Consider training a neural network to predict a weighted
+sum of hidden rules. If the rules act on separate inputs,
+a natural expectation is that the predictions improve most
+quickly on the strongest rules. For an example where
+this is provably the case, take each rule to be a tanh
+of a sum of five bits. When the first rule is learned,
+the neurons that came close to learning it lose their
+advantage, and other neurons win the subsequent
+competitions \cite{seq}.
+
+Consider instead giving the first rule a few weak connections
+to each of the other groups of inputs. Now every candidate
+for the first rule has already increased its weights on
+the other groups. In the case of two rules this can save
+most of the wait for the second discovery \cite{relay}.
+With many rules a further issue arises. Every discovery
+changes the residual, hence the direction of every candidate.
+Will one group retain its lead? Can these successive changes
+be predicted from the initial connections?
+
+We give a family where the answer to both questions is yes.
+After the first fit, the order is determined by the
+\emph{product} of the strength of a rule and the weight of
+its connection to the first rule. Even a rule too weak to
+be learned for a very long time on its own can go next.
+The calculation uses the change in all previously fitted
+neurons each time a new neuron joins them. Simply removing
+the terms already learned from the teacher sum would
+yield a different prediction for the candidates' motion.
+
+\input{statement}
+\input{residual}
+\input{time}
+\input{training}
+
+\begin{thebibliography}{9}
+\bibitem{seq} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh network
+learns one hidden rule after another}}.
+\bibitem{relay} Same authors,
+\href{../relay/paper.pdf}{\emph{How a near miss speeds up
+the next discovery in a tanh network}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{vote} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a
+sum of hidden five-bit rules}}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,141 @@
+\section{The two parts of the sample kernel}\label{sec:sample}
+
+Let $\chi$ be the column of low characters in $P$, of length
+$D\asymp d^k$. Denote by $X_s$ the independent sample inputs.
+Use $U$ for the $D\times n$ matrix with columns $\chi(X_s)$
+and $P_n$ for the orthogonal projector onto its row space.
+For a vector-valued function $Z$ let $\mathsf Z$ have columns
+$Z(X_s)$. We write $J_+=QJ$ with the projection applied
+coordinatewise, $\Lambda=\diag(\lambda_S(K))$ on the low
+indices and $\alpha=\alpha_K$.
+
+\begin{lemma}\label{lem:sample}
+With high probability $UU^\top/n=I+O_{\op}(d^{-c})$ and
+\begin{align}
+ \mathsf J^\top\mathsf J
+     &=U^\top\Lambda U+\alpha I_n+O_{\op}(d^{-c}),\notag\\
+ \mathsf J_+^\top\mathsf J
+     &=\alpha I_n+O_{\op}(d^{-c}) .                \label{eq:sampleK}
+\end{align}
+Moreover
+\begin{equation}\label{eq:plusbounds}
+          \|\mathsf J_+\|\le A_*,\qquad
+          n\|\E_X J_+J_+^\top\|=O(d^{-c}).
+\end{equation}
+Here and below $c>0$ can be reduced by a fixed factor between
+estimates.
+\end{lemma}
+
+\subsection{The deterministic kernel on random examples}
+
+The first assertion follows by matrix Bernstein \cite{tropp}
+on the independent character columns, each isotropic with
+squared length $D$, since $n/D$ grows by a positive power.
+We show that the matrix of $K$ itself on the sample is
+$U^\top\Lambda U+\alpha I_n$ up to small operator error.
+Its low part is exact. For the remaining part the diagonal
+is constant $\alpha$ by sign symmetry.
+
+First consider any fixed odd degree $k<l\le L$, with $L$
+as in Section~\ref{sec:kernel}. Form a matrix $Y_l$ whose
+columns contain the degree-$l$ characters at each sample
+point divided by $\sqrt N$, where $N=\binom dl$.
+Each column has length one and second moment $I_N/N$.
+We claim
+\begin{equation}\label{eq:degree}
+                 \|Y_l^\top Y_l-I_n\|=O(d^{-c})
+\end{equation}
+with high probability. For a fixed split of the sample into
+$I,J$, condition on the columns $Y_I$ in $I$. With high
+probability $\|Y_I\|\le A_*$ by matrix Bernstein on their
+outer products, since $n/N$ is small. For an independent
+column $y$ the vector $v=Y_I^\top y$ has conditional second
+moment of norm at most $A_*/N$. Each entry is a polynomial
+of degree $l$ in fair bits with second moment $1/N$.
+By hypercontractivity \cite{od} its $p$th moment norm is
+at most $(p-1)^{l/2}/\sqrt N$ for $p\ge2$. Take $p$ of
+order $\log d$ and truncate $|v|^2$ at $A_* n/N$, with
+negligible probability of changing any column. The conditional
+sum of the expected truncated outer products has norm at
+most $A_* n/N$. Matrix Bernstein therefore bounds the squared
+norm of $Y_I^\top Y_J$ by $A_* n/N$ with high probability.
+
+To pass from a split to the full off-diagonal matrix $Z$,
+split randomly by independent fair signs. The zero-extended
+$I,J$ block has conditional mean $Z/4$ over this split and
+norm at most $\|Z\|$. Thus, when $\|Z\|>0$, a fixed positive
+fraction of splits give block norm at least $\|Z\|/8$.
+The bound just proved is uniform in the choice of a fixed
+split, which proves \eqref{eq:degree}.
+
+Apply this to the polynomial part of the kernel through
+power $L$. At every remaining character degree the off-diagonal
+estimate is multiplied by its trace contribution, at most
+$H+1$. For the higher power tail with the low characters
+removed, the expected squared off-diagonal Frobenius norm
+is at most $A_* n^2 d^{-L}$ by the Hilbert--Schmidt bound.
+This proves the assertion about $K$.
+
+\subsection{The derivative kernel}
+
+Lemma~\ref{lem:pairs} implies that $K_m-K$ on the sample has
+expected squared Frobenius norm at most $A_* n^2/m$. The same
+bound applies off the diagonal when $Q$ acts on the first
+argument of the error, by contraction on the product input
+space. On a diagonal point $(x,x)$, the subtracted projection
+in the first argument costs at most $D$ times the expected
+squared error bound for a pair. Indeed
+\[
+ |(P g)(x)|^2\le D\|g\|_2^2
+\]
+for any scalar function $g$, applied with the second argument
+fixed at $x$. Thus the total additional expected squared error
+is at most $A_* nD/m$. All these errors are small. Applying
+Markov gives \eqref{eq:sampleK}, since projecting $K$ on the
+first argument by $Q$ simply removes the low part.
+
+The population operator in \eqref{eq:plusbounds} has norm equal
+to that of $QK_m Q$ as an integral operator, by taking the two
+Gram operators of the same map. Thus \eqref{eq:lambda},
+Lemma~\ref{lem:pairs} and Markov on the squared Hilbert--Schmidt
+error give the bound $A_*(d^{-k-2}+m^{-1/2})$, which is small
+after multiplication by $n$. Also $|J(x)|\le A_*$ for every
+input with high probability, by the chain rule, bounded
+activation and derivatives, and bounded norms of all the
+initialized matrices above the first layer and of the readout.
+Here and below the simultaneous norm bounds by a fixed constant
+follow from Gaussian norm concentration \cite{versh}.
+Conditional on such weights, the Euclidean length of
+$P J$ has $p$th moment norm at most $A_*(p-1)^{k/2}$
+by hypercontractivity on each coordinate and Minkowski on
+squared lengths. Thus we can truncate $|J_+|$ at $A_*$
+without changing any sample value with high probability.
+Matrix Bernstein on the independent truncated outer products,
+in the polynomial-dimensional parameter space, proves the
+first bound of \eqref{eq:plusbounds}. This proves
+Lemma~\ref{lem:sample}.
+
+\subsection{The initial random output}
+
+We will use the following high probability estimates:
+\begin{align}
+    \|Q F_0\|_2^2 &=v_{H,k}+O(d^{-c}),&
+        |\E_X (Q F_0)(Qf)|&=O(d^{-c}),\label{eq:initial}\\
+    \left|\Emp \chi\,Q(F_0-f)\right|&=O(d^{-c}),&
+         \Emp(F_0-Y)^2&\le A_* .                      \label{eq:alias}
+\end{align}
+Indeed, conditional on the hidden layers $QF_0$ is a centered
+Gaussian vector in $L^2(X)$ with covariance $Q C_m Q$. Its
+operator norm is small by \eqref{eq:lambda} and the same
+Hilbert--Schmidt error estimate as for $QK_mQ$. Its trace
+is within small error of $\alpha_{\Sigma_H}$: use
+Lemma~\ref{lem:pairs} on the diagonal for the full trace,
+and subtract the low trace with error bounded by $\sqrt D$
+times the Hilbert--Schmidt error. The Gaussian squared norm
+has variance at most twice the product of this trace and
+operator norm. This and the variance in direction $Qf$
+prove \eqref{eq:initial} using \eqref{eq:noise}. Conditional on
+initialization the first empirical vector in \eqref{eq:alias}
+has mean zero and expected squared length
+$D\|Q(F_0-f)\|_2^2/n$. The initial loss has bounded expectation
+over the Gaussian readout. Markov proves \eqref{eq:alias}.

@@ -1,0 +1,96 @@
+\section{Training with growing gates}
+\label{sec:training}
+
+We prove Theorem~\ref{th:learn} by extending the
+fixed-dimensional disjoint-gate theorem in \cite{general}.
+That proof establishes the empirical and trajectory
+comparisons via \cite{clean}. We give the estimates that
+allow the block dimension to grow and check the changes
+to those arguments below. In particular we need uniform
+estimates on \emph{whole groups} of Walsh coefficients.
+Counting the coefficients separately would give losses
+depending on $2^p$ in some of the estimates.
+
+\subsection{Uniform single-gate dynamics}\label{sec:local}
+
+For a function $U$ define
+\[
+   Q_U(z)=-\sum_{i<j<k}\E[U X_iX_jX_k]z_i z_j z_k,\qquad
+        \lambda=\max_{|z|=1} Q_U(z),
+\]\[
+        c_3=-\E\phi'''(G),\qquad
+        \sigma^2=\|P\phi(G)\|_2^2,\qquad \kappa=c_3^2/\sigma^2 ,
+\]
+where $G$ is an independent standard normal, included
+in the linear span removed by $P$ when present. By
+bounded derivatives, $U$ is within $b$ in second norm
+of the fixed five-bit gate at $b=0$. Its norm $v_l$
+is bounded above and away from zero for small $b$.
+Hence $g_l$ has bounded moments of all fixed orders,
+uniformly in $l$, by the bounded activation and the
+subgaussian linear projection. At $b=0$ the cubic has
+a unique positive maximum at the equal positive
+direction on the five bits, with strictly negative
+spherical Hessian there, as shown in \cite{general}.
+The gap from this maximum outside any small fixed cap
+is uniform in the added coordinates by projecting onto
+the five bits and using homogeneity. Since coefficient
+second norm bounds the polynomial and fixed derivatives
+on the unit ball, $Q_U$ has a unique positive maximizer
+$\theta_0$ with uniform curvature and gap outside a
+small cap, and $\lambda$ is bounded away from zero.
+
+Here and below the words positive maximum refer to
+the maximum of $Q_U$ itself, the negative direction
+giving the opposite extremum. For the projected
+single-gate loss
+\[
+ J(A,v,z)=\tfrac12\|U-A P\phi(v^\top X+zG)\|_2^2
+\]
+the Hessian at $(1,w,0)$ is bounded above and uniformly
+positive definite. This holds at $b=0$ by the five-bit
+derivative Gram calculation of \cite{general}. The extra
+derivatives are orthogonal of the same positive norm,
+since each is an independent coordinate multiplied by
+the centered derivative of the original gate.
+The loss derivatives of every fixed order on bounded
+parameter balls have dimension-independent operator
+bounds by H\"older and bounded moments of all unit
+linear forms. These facts prove the assertion by
+perturbation in Euclidean distance.
+
+We also use the third local condition of \cite{general}.
+In the equations
+\[
+       A'=-c^{-2}J_A,\quad (v,z)'=-\nabla_{v,z}J,\qquad
+     (A,v,z)(0)=(c_3\lambda x_0^3/\sigma^2,x_0\theta_0,1)
+\]
+for small $c,x_0>0$, count time from the first crossing
+of $|v|=s$ for sufficiently small fixed $s$. Entry into
+any fixed neighborhood of $(1,w,0)$ then takes bounded
+time, with bounded parameters and projected activation
+norm bounded below on the intervening segment.
+These bounds are uniform in $l$. To verify this last
+uniformity, use the persistence proof of the single-gate
+lemma in \cite{general}. The leading angular field in
+$\log|v|$ is $\nabla_{\rm sph}\log Q_U/3$ with a
+uniform contraction on a cap. The Taylor remainders
+there and their first directional derivatives have
+bounds independent of $l$ by the moment estimates above.
+Comparing to the five-bit solution with zeros appended,
+the angular, normalized readout $A/|v|^3$ and noise
+coordinate discrepancies therefore stay $O(b)$ to
+the fixed radius. The amplitude damping has a fixed
+lower bound times $c^{-2}|v|^{-4}$. The five-bit
+trajectory reaches a small fixed convexity ball in
+bounded additional time, with positive projected
+variance along the way, by the same lemma. Comparison
+on that segment costs $O(b)$ by ordinary Gronwall on
+the weights and damping at rate at least a constant
+times $c^{-2}$ on the readout. All constants again
+use only the moment and variance bounds. Entering
+a sufficiently small ball gives uniform exponential
+loss decay there, since the minimum learning rate
+is one and the Hessian is uniformly positive.
+This proves the local condition for one choice of
+sufficiently small fixed $b$ and all smaller $b>0$.

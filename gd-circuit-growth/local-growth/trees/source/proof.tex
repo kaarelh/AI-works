@@ -1,0 +1,134 @@
+\section{Comparison with the sum over trees}\label{sec:proof}
+For $v\ge0$ coordinatewise put
+\[
+ \Wo_i(v)=\sum_{I\ni i} b_I\prod_{j\in I\setminus\{i\}}v_j.
+\]
+This is a vector polynomial with nonnegative coefficients.
+The Euclidean norm and Lipschitz constant of $\Wo$ on the
+unit ball are bounded in terms of $h$ alone. Indeed on each
+fixed degree the polynomial $\sum b_I\prod_{j\in I}v_j$
+has a symmetric coefficient tensor of Frobenius norm at most
+one, so directional derivatives up through order two are
+bounded. Thus the equation
+\begin{equation}\label{eq:tree}
+                  R'(t)=\Wo(R(t)),\quad R(0)=0
+\end{equation}
+has a solution on a fixed interval. Picard iteration from
+zero converges there. Each iteration adds one allowed level
+of trees: multiplying the child terms and integrating the
+result from zero to $t$ divides by the total number of
+nodes in the new tree. All terms are nonnegative, proving
+\eqref{eq:sum} and its convergence. In particular each
+$R_i$ is nondecreasing and
+$R_i(t)\le t\,\Wo_i(R(t))$.
+
+\paragraph{The physical force.}
+All constants below can depend on $h,k,l_0$.
+Write $P_A=\prod_{i=1}^{k-1}p_{A_i}$. A central difference
+in each participating coordinate gives
+\begin{equation}\label{eq:forces}
+ \ttau(p)=P_A\sum_{I\in\cI}\delta_I b_I C_I(p)
+                                             \prod_{i\in I}u_i,
+ \qquad 0<c\le C_I(p)\le C,\qquad
+ |\partial_{u_i} C_I(p)|\le C |u_i|.
+\end{equation}
+For a term of total degree $j=k-1+|I|$,
+$C_I$ is $\epsilon_j$ times the expectation of $\phi^{(j)}$
+with the $j$ selected input signs replaced by independent
+uniform $[-1,1]$ variables. Indeed
+$\epsilon_k\epsilon_{|I|}=\epsilon_j$.
+At $p=e_G$ this is $|\E\phi^{(j)}(G)|>0$ by the positive
+Fourier transform of $\phi'$. The expectation is even in
+every input weight and has bounded first two directional
+derivatives by the sign and Gaussian moment bounds. There
+are only finitely many derivative orders. This proves
+\eqref{eq:forces} for sufficiently small $s$.
+
+The same evenness and derivative bounds give
+$|\partial_{u_i}\qq|\lesssim |u_i|$; use invariance of the
+projection under sign flips. Also
+$\sum_I b_I\prod_{i\in I}|u_i|\lesssim x$ by Cauchy--Schwarz
+and $|u|\le x$. Thus from the gradient equation
+$\dif u_i/\dif x=(\partial_{u_i}\ttau-
+a\partial_{u_i}\qq/2)/D_*$ we obtain
+\begin{equation}\label{eq:ui}
+ \frac{\dif u_i}{\dif x}=
+     \sum_{I\ni i}\delta_I b_I c_I(x)
+                                 \prod_{j\in I\setminus\{i\}}u_j
+                     +e_i(x)u_i,\quad
+ c\le c_I(x)\le C,\quad |e_i(x)|\le Cx .
+\end{equation}
+The last term includes all differentiation of $C_I$ and
+the self-interaction. Its bound follows from
+$P_A/D_*\asymp1$ and $a/D_*=O(x)$ in \eqref{eq:pop}.
+At a zero of $u_i$ the remainder vanishes and we may set
+$e_i=0$ there.
+
+\paragraph{Two comparisons.}
+Multiply $u_i$ by $\exp(-\int_{x_0}^x e_i(t)\dif t)$,
+getting a vector $v$. The new multipliers in each product
+are still between two positive constants since the degree
+is bounded. Initially $v_i=x_0 b_i/(l\sqrt k)$.
+For the absolute values,
+$\dif |v_i|/\dif x\le C\Wo_i(|v|_{\rm coord})$
+almost everywhere, where the argument consists of the
+coordinatewise magnitudes. In the compatible case the
+nonnegative orthant is preserved and
+$\dif v_i/\dif x\ge c\Wo_i(v)$. These comparisons hold
+also with coefficients depending on the original trajectory:
+regard them as bounded measurable functions of time after
+fixing that trajectory. The vector field with nonnegative
+multipliers is monotone on the orthant, and a coordinate
+starting at zero cannot cross below zero. Formally one
+can truncate the arguments below at zero, obtaining a
+nonnegative solution, and use uniqueness. For the comparison
+of two solutions apply Gronwall to the positive part of
+their difference, using monotonicity and local Lipschitz
+bounds.
+
+Since $R_i(C x_0)\ge C x_0 b_i$ for large enough $C$,
+comparison from $x_0$ with \eqref{eq:tree} gives
+$|u_i(x)|\le C R_i(Cx)$. For compatible signs,
+comparison with the equation started at zero at $x_0$
+gives $u_i(s)\ge c R_i(c(s-x_0))\ge c R_i(c' s)$.
+The fixed interval of convergence contains $Cs$ by the
+smallness choice for $s$. Lemma~\ref{lem:transfer} proves
+\eqref{eq:upper} and \eqref{eq:lower}.
+
+
+\paragraph{What does the added variable buy?}
+For $H=H_{p(s)}$, the population risk difference is
+\begin{equation}\label{eq:erase}
+  2a\,\E f(I-P_W)H-a^2\|(I-P_W)H\|_2^2.
+\end{equation}
+The first expectation equals \eqref{eq:forces} restricted
+to $I$ touching $W$. Indeed $\Pi_+$ commutes with $P_W$,
+the label is orthogonal to its range, and averaging removes
+exactly the Fourier terms touching $W$. (Here the range is
+that of $\Pi_+$.) The squared norm in \eqref{eq:erase} is
+at most $\sum_{i\in W}u_i^2$. Drop the orthogonal projection
+off the low degrees and bound the remaining conditional
+variance by half the mean squared difference under independent
+replacement, using that tanh is 1-Lipschitz.
+
+In particular the absolute alignment term is at most
+$C s^{2k-1} B_W(Cs)$. For the variance term, with $R=R(Cs)$,
+\[
+  \sum_{i\in W} u_i^2
+       \le C\sum_{i\in W} R_i^2
+       \le C s\sum_{i\in W} R_i\Wo_i(R)
+       \le C s h B_W(Cs).
+\]
+This gives \eqref{eq:upgain} by Lemma~\ref{lem:transfer}.
+For compatible signs the integrating-factor variables $v_i$
+are nondecreasing, so integrating their equations up to $s$
+and including the initial term gives
+$u_i(s)\le C s\Wo_i(u(s))$. Put
+$B=\sum_{I\cap W\ne\varnothing}b_I\prod_{i\in I}u_i(s)$.
+Then $\sum_{i\in W}u_i^2\le C s h B$, while the first term
+in \eqref{eq:erase} is at least $c s^{2k-1}B$.
+The subtracted term is at most $C s^{2k+1}h B$, so
+for small enough $s$ the difference is at least
+$c' s^{2k-1}B$. The coordinate lower bounds give
+$B\ge c'' B_W(cs)$. Another application of the lemma,
+decreasing $\xi$ if necessary, proves \eqref{eq:gain}.

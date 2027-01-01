@@ -1,0 +1,253 @@
+\section{Comparison with the full trained network}\label{sec:early}
+
+\subsection{Population identities and transferable bounds}
+
+We now compare the paths above with training. The notation
+in this section is chosen to make the estimates that transfer
+from \cite{three} explicit. Use dots for elapsed time
+$\tau=d^2\sigma$. Let $\psi_w=\phi(w^\top X)-b(w)^\top X$,
+stack $b(w_i)^\top$ as rows of $B$, and set
+\[
+ R_{ij}=\E\psi_{w_i}\psi_{w_j},\qquad
+ K_{ij}=\E\psi_{w_j}\nabla_{w_i}\psi_{w_i},\qquad U=B^\top a.
+\]
+The scalar horizon denoted by $B$ in Section~\ref{sec:field}
+will no longer be needed. For $t=(t(w_i))_i$,
+the population objective and flow are
+\begin{align}
+ 2\jj&=\E(F-Y)^2=1-2a^\top t+|U|^2+a^\top R a,\notag\\
+ \dot a&=t-B U-R a,\qquad
+ \dot w_i=a_i\left(\nabla t(w_i)-Db(w_i)^\top U-
+                                      \sum_j K_{ij}a_j\right).
+                                                       \label{eq:pop}
+\end{align}
+The flow exists globally by energy dissipation.
+Call rows regular when each entry, row norm discrepancy
+from one, and pairwise inner product between distinct rows
+is $\tf(d^{-1/2})$. At initialization this holds with high
+probability. The singular values of $W^0$ are then
+comparable to $\sqrt M$ with high probability by Gaussian
+singular value bounds, also with any one row deleted.
+For regular rows within Frobenius distance $o(\sqrt M)$ of
+initialization, the singular values of $B$ are comparable
+to $\sqrt M$ by the slope argument following \eqref{eq:refmom}.
+
+We use the following label-independent estimates from
+\cite[Section~2]{three}. On regular rows, for $i\ne j$,
+\[
+ |R_{ij}|\le\tf(d^{-3/2}),\quad |K_{ij}|\le\tf(d^{-1}),\quad
+    \|D^2 R_{ij}\|\le\tf(d^{-1/2}),
+       \qquad R_{ii}=\rho+\tf(d^{-1/2}).
+\]
+Here both row arguments are differentiated. All derivatives
+of fixed order of $b(w)$ and $\psi_w$ into Euclidean space
+and $L^2$ respectively are bounded in operator norm.
+Consequently $R-\rho I$ has absolute row sums
+$\tf(M/\sqrt d)=o(1)$, and for two regular states at
+Frobenius distance $D_W$ in hidden weights,
+\begin{equation}\label{eq:R}
+ \|\Delta B\|_\Fr\le C D_W,\quad
+  |\Delta R\,v|\le(C\|v\|_\infty+\tf(\sqrt{M/d})|v|)D_W .
+\end{equation}
+A delta denotes difference. The stationary readout $a_*$
+and $U_*=B^\top a_*$ satisfy $R a_*+B U_*=t$.
+More generally, elimination for the system
+\[
+  R e+B V=f_0,\qquad V=B^\top e+h_0
+\]
+gives
+\begin{equation}\label{eq:eliminate}
+   |e|+\sqrt M|V|\le C(|f_0|+|h_0|/\sqrt M)
+\end{equation}
+by $R\asymp I$ and the singular value bounds.
+
+\subsection{Early comparison}
+
+Fix $\xi>0$ with
+$1000\xi<\min(\beta,1/2-\beta,3\beta/2-1/2)$.
+Work simultaneously on the full list and all one-row
+deletions. On each list stop at the end of its interval
+in Lemma~\ref{lem:extreme}. With high probability the
+population flow on that list satisfies for
+$\tau\ge\tau_0=K_0 L$ up to this stop,
+\begin{align}
+ \max_i|\sqrt d\, w_i-z_i|&\le d^{-2\xi},\qquad
+ |U-U^{\rm ref}|\le d^{-1-10\xi},\notag\\
+ \max_i\left| a_i-\frac{\nu}{\rho d^{3/2}}
+       \left(P(\sqrt d\, w_i)-\ell^\top\sqrt d\,w_i\right)\right|
+       &\le d^{-3/2-3\xi},\qquad |a-a_*|\le d^{-2.1}.
+                                                       \label{eq:compare}
+\end{align}
+The states are regular with singular values as above,
+$|a|\le C\sqrt M/d$, $\|a\|_\infty\le C Z^3/d^{3/2}$
+and $|U|\le C/d$. Here $K_0$ is a sufficiently large constant.
+We give the proof, including how to use the row concentration
+argument of \cite{three} with the nonzero correction.
+
+\paragraph{The initial transient.}
+On $[0,\tau_0]$ the initial-transient lemma and stability
+bounds of \cite[Section~4]{three} apply verbatim after
+replacing its bounds on the label by Lemma~\ref{lem:jet}.
+Specifically, until maximum readout $d^{-1/2-50\xi}$
+one has $|w_i-w_i^0|\le\tf(d^{-1/2-50\xi})$ by bounded
+loss, and on these sets $t,\nabla t,\nabla^2 t$ on each
+row have sizes $\tf(d^{-3/2}),\tf(d^{-1}),\tf(d^{-1/2})$.
+The resulting first and second bounds on label differences
+between two states follow by integration if the row difference
+is at most $d^{-1/2}$ and by endpoint bounds otherwise.
+These are the only label inputs in the proof there, including
+the comparison of different initializations. We therefore
+obtain, with high probability,
+\[
+ \max_i|w_i-w_i^0|\le\tf(d^{-1/2-50\xi}),\qquad
+ \|W-W^0\|_\Fr\le C\sqrt L,\qquad
+ |a(\tau_0)-a_*(\tau_0)|=o(d^{-2.1}).
+\]
+The last strict slack follows from the estimate
+$\tf(M^{3/2}/d^3)$ on the derivative of $a_*$ during the
+second half of the interval and constant damping. Initial
+conditions have $|a^0|+|U^0|=O(1)$ and maximum readout
+$O(L/\sqrt m)$ with high probability by Gaussian tails.
+For two paths at normalized Gaussian initialization distance
+$h$, the total parameter distance at any time in this
+interval is $\le C h/\sqrt d$ on the stopped sets, by
+the same stability estimate.
+
+\paragraph{Bounds to be continued.}
+Starting at $\tau_0$ impose
+\begin{align}
+ D_0:=\|W-\bar W\|_\Fr&\le d^{-20\xi}\sqrt M,\quad
+ \max_i|\sqrt d\,w_i-z_i|\le1,\quad |a-a_*|\le d^{-2.1},
+ \notag\\
+ \max_i|b(w_i)^\top (U_*-U^{\rm ref})|&\le d^{-3/2-4\xi}.
+                                                       \label{eq:stops}
+\end{align}
+Except for the last bound these hold initially by the
+preceding estimates and the cutoff velocity in
+\eqref{eq:field}. Under the first two bounds regularity
+and the singular value bounds hold. From
+\eqref{eq:typical}, Lemma~\ref{lem:jet} and Taylor expansion
+of the cubic at $u$, for $j=0,1,2$ we have
+\begin{equation}\label{eq:localt}
+      \|D^jt(w_i)\|\le C (Z/\sqrt d)^{3-j}.
+\end{equation}
+These hold with larger constants throughout radius
+$Z/\sqrt d$ of each such point, since $H(u)\le L^{1/4}$.
+Use endpoint bounds for row differences larger than that
+radius to obtain Lipschitz estimates also between two
+different paths with the larger envelope. In particular
+$|t-\bar t|\le C Z^2 D_0/d$ and $|t|\le C\sqrt M/d$.
+
+At the reference configuration we have
+\[
+ |\bar t-\bar R a^{\rm ref}-\bar B U^{\rm ref}|
+      \le \tf\left(\frac{\sqrt M}{d}
+                  \left(d^{-1/2}+\frac{M}{\sqrt d}\right)\right).
+\]
+Indeed the entrywise error in $\bar t$ from \eqref{eq:jet}
+is $\tf(d^{-2})$. Also
+$b(\bar w_i)^\top\ell=c\bar w_i^\top\ell+\tf(d^{-1})$
+since $\bar w_i^\top\ell=\tf(d^{-1/2})$ and the slope
+error is $\tf(d^{-1/2})$. Use the bound on $\bar R-\rho I$
+for the remaining term.
+Subtracting the stationary equations from this comparison
+and using \eqref{eq:refmom}, \eqref{eq:R} and
+\eqref{eq:eliminate} gives
+\begin{equation}\label{eq:UU}
+  |a_*-a^{\rm ref}|+\sqrt M|U_*-U^{\rm ref}|
+        \le d^{-1-100\xi}\sqrt M+C Z^2 D_0/d .
+\end{equation}
+Here $|\Delta R\,a^{\rm ref}|\le C D_0/d$ by the cutoff
+and $\|a^{\rm ref}\|_\infty\le\tf(d^{-3/2})$.
+In particular $|U_*-U^{\rm ref}|\le d^{-1-15\xi}$.
+With the last stopping bound the stationary readout equation
+now implies the readout formula of \eqref{eq:compare}
+by absolute row sums of $R-\rho I$ and the same slope
+estimate at $w_i$. The norm bounds following
+\eqref{eq:compare} hold up to stopping.
+
+\paragraph{Stability and concentration.}
+For two paths satisfying these bounds, let $D_*^2=D_W^2+
+|\Delta a|^2$. We have
+\begin{equation}\label{eq:lip}
+   \tfrac12 (D_*^2)^{\boldsymbol{\cdot}}
+      \le -c_0|\Delta a|^2-|\Delta U|^2+
+                              C d^{-2} Z^4 D_W^2.
+\end{equation}
+This is the early stability estimate of
+\cite[Section~5]{three}. Its proof uses only the same
+regularity estimates on $R,K,B$, the three bounds
+$\|a\|_\infty\le C Z^3/d^{3/2}$, $|a|\le C\sqrt M/d$,
+$|U|\le C/d$, and the label estimates \eqref{eq:localt}.
+Indeed the label terms contribute at most
+$C Z^2|\Delta a|D_W/d+C Z^4 D_W^2/d^2$ by the Lipschitz
+bounds just verified. All remaining terms are independent
+of the label. Thus $D_*\le\tf(h/\sqrt d)$ by
+\eqref{eq:envelope}, since the larger of two envelopes has
+fourth-power integral bounded by the sum.
+
+Even without the last stopping bound at the endpoint we
+have $\|a_*\|_\infty\le C/d$ by the stationary equation.
+Using \eqref{eq:R} and \eqref{eq:eliminate} on the stationary
+differences gives $|\Delta U_*|\le\tf(D_W/(d\sqrt M))$.
+Consequently $b(w_i)^\top(U_*-U^{\rm ref})$ has Lipschitz
+constant at most $d^{-3/2-10\xi}$ in normalized Gaussian
+distance, including at $\tau_0$. It is odd under negating
+the initial hidden row and its readout, and the stopped
+sets can all be taken invariant under this transformation.
+Here $z(-g)=-z(g)$ and $\ell$ is deterministic.
+Extend the observable with the same Lipschitz constant and
+take its odd part, as in \cite[Section~4]{three}.
+Gaussian concentration and a union bound on a mesh of
+spacing $d^{-10}$ over all lists, rows and times through
+$d^2$ show with high probability a bound $d^{-3/2-8\xi}$
+at every reached mesh point. The derivative in elapsed time
+between mesh points is bounded by a constant by the
+stationary difference estimate and Lemma~\ref{lem:field}.
+This proves strict slack in the last stopping bound, including
+at the initial check.
+
+\paragraph{Velocity comparison.}
+We have
+\begin{equation}\label{eq:Db}
+       Db(w_i)^\top\ell=c\ell+\tf(d^{-1/2}).
+\end{equation}
+Indeed the diagonal of $Db$ is $\E\phi'(w_i^\top X)$ and
+off-diagonal entries $j,l$ equal
+$(w_i)_j(w_i)_l\E\phi'''(w_i^\top X)$ up to
+$\tf(d^{-1})|(w_i)_j(w_i)_l|$ by two symmetric differences.
+Now use $|w_i^\top\ell|\le\tf(d^{-1/2})$.
+Also $\max_i|\sum_j K_{ij}a_j|\le\tf(M/d^{3/2})$.
+Thus $\|\dot W\|_\Fr\le C\sqrt M Z^2/d^2$, and tracking
+of $a_*$ has strict slack by the same derivative estimate
+as during the transient.
+
+The reference velocity is
+\[
+      \dot{\bar w}_i=a_i^{\rm ref}
+               \left(\nu\nabla P(\bar w_i)-\nu\ell/d\right).
+\]
+Subtract from \eqref{eq:pop}. The readout difference costs
+$C Z^2/d$ times the right side of \eqref{eq:UU} plus
+tracking error times $C Z^2/d$. The gradient difference of
+the label costs $C Z^4 D_0/d^2+\tf(\sqrt M/d^{5/2})$
+by \eqref{eq:jet}, \eqref{eq:localt} and the maximum readout.
+The term with $U-U^{\rm ref}$ costs
+$C\sqrt M|U-U^{\rm ref}|/d$, controlled by
+\eqref{eq:UU}. The remaining errors use \eqref{eq:Db}
+and the bound on $K$. We obtain
+\[
+      \dot D_0\le C Z^4 D_0/d^2+d^{-2-90\xi}\sqrt M
+\]
+in upper right derivatives. Gronwall with \eqref{eq:envelope}
+gives strict slack. Finally, for each individual row the
+velocity in $\sigma$ of $\sqrt d\,w_i$ differs from the
+uncut right side of \eqref{eq:field} at that point by
+at most $d^{-5\xi/2}$. Indeed the readout error costs
+$C Z^2 d^{-3\xi}$ and \eqref{eq:jet}, \eqref{eq:Db},
+\eqref{eq:UU} and the bound on $K$ give smaller powers
+for the other terms. The initial discrepancy at $\tau_0$
+is at most $d^{-40\xi}$ and the Lipschitz constant along
+the joining segment is at most $C Z^4$. Another application
+of Gronwall proves \eqref{eq:compare} and completes the
+continuation.

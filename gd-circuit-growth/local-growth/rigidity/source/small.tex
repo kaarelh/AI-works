@@ -1,0 +1,116 @@
+\section{Diverging readout and a cubic approximation}\label{sec:small}
+Assume $a\to\infty$. By \eqref{eq:basic},
+\begin{equation}\label{eq:linear}
+      \|H\|_2\to0,\qquad
+       \|f-H/\|H\|_2\|_2\to0.
+\end{equation}
+This is the regime in which subtracting the linear part can
+leave an arbitrarily small signal. We need approximations
+whose errors are small relative to that signal.
+
+\begin{lemma}\label{lem:positive}
+Let $P$ have $\|P\|_2=1$, $\|P\|_6=O(1)$ and Walsh
+coefficients all of one sign, after possible sign changes
+of the inputs. If $P$ is at $o(1)$ distance in $L^2$ from
+a Boolean function, then the largest absolute coefficient
+of $P$ tends to one.
+\end{lemma}
+\begin{proof}
+Interpolation gives $o(1)$ distance in $L^4$, hence
+$\|P^2-1\|_2=o(1)$. Change input signs as necessary.
+In the square, every unordered pair of distinct characters
+contributes twice its coefficient product to a nonconstant
+coefficient, without cancellation. Therefore
+\[
+             \|P^2-1\|_2^2\ge
+           2\left(1-\sum_I\widehat P(I)^4\right).
+\]
+Use $\sum_I\widehat P(I)^2=1$ to conclude.
+\end{proof}
+In particular, if a cubic homogeneous polynomial with
+coefficients of one sign approximates $H$ with relative
+$o(1)$ error in $L^2$, we are done. Normalize it and use
+\eqref{eq:linear} and Lemma~\ref{lem:positive}, noting
+the uniform sixth moment bound by hypercontractivity
+\cite{od}.
+
+\paragraph{Three Taylor estimates.}
+We will use that for any collection of subsets $J$, summing
+$\|\partial_J R\|_2^2$ over that collection counts each
+squared Walsh coefficient of $R$ once per subset of its
+index in the collection. Here $\partial_J$ is the product
+of the discrete derivatives on $J$. Also
+\[
+ \partial_J g=\left(\prod_{i\in J}w_i\right)
+       \E_V\phi^{(|J|)}
+       \left(\sum_{i\notin J}w_i X_i+\sum_{i\in J}w_i V_i\right)
+\]
+with independent uniforms on $[-1,1]$ by centered differences.
+
+\begin{enumerate}
+\item If $|w|\to0$, take
+\[
+         P=\phi'''(0)\sum_{i<j<l}w_i w_j w_l X_i X_j X_l .
+\]
+For every triple the norm of the corresponding derivative
+of $g-P$ is at most $C |w| w_iw_jw_l$ by bounded fourth
+derivative and the second moment of the input. Summing
+squares controls $\|H-P\|_2^2$, since $H$ is odd and
+supported above degree one. This gives relative $o(1)$
+error as $\phi'''(0)=-2$.
+
+\item If $w_1$ has a positive finite limit and
+$|w_{>1}|\to0$, take
+\[
+         P=\phi''(w_1)X_1\sum_{2\le i<j}w_iw_j X_i X_j .
+\]
+Every coefficient above degree one in $g$ uses two or
+more of the remaining bits. The corresponding two-bit
+derivatives of $g-P$ have norms bounded by
+$C|w_{>1}|w_iw_j$ by the same argument, using oddness of
+$\phi''$. Since $\phi''(w_1)$ stays bounded away from
+zero in magnitude we again have relative $o(1)$ error.
+
+\item If $|w_{>2}|\to0$ and
+\[
+           D_*=\tfrac12(\phi'(w_1+w_2)-\phi'(w_1-w_2))
+\]
+stays bounded away from zero in magnitude, take
+$P=D_* X_1 X_2\sum_{i>2}w_i X_i$. Indeed the first-order
+Taylor expansion in the remaining sum has remainder of
+norm $O(|w_{>2}|^2)$ by bounded second derivative and
+the fourth moment of a sign sum. The constant term in that
+expansion is a linear form on the first two bits by oddness.
+The derivative term is a linear form plus $P$ by evenness
+of $\phi'$, proving the desired relative error.
+\end{enumerate}
+
+\paragraph{Bounded weight norm.}
+Suppose $|w|$ tends to a finite positive limit. Apply
+Lemma~\ref{lem:compact} to the coefficients $l/a$ of
+$\Pi_1 g$ by \eqref{eq:linear} and $|g|\le1$. Their
+limiting norm is positive, since $w^\top X$ has bounded
+fourth moment and second moment bounded below, hence
+$\|g\|_2$ is bounded below. Thus its first limiting
+coefficient is positive. Pass to a limit of $w_1$,
+necessarily positive since $l_1/a\le w_1$.
+Now $\partial_1 g$ converges in $L^2$ to a constant
+since $\|H\|_2\to0$. It equals the strictly decreasing
+function of $|T|$, $T=\sum_{i>1}w_i X_i$, given by
+\[
+            \tfrac12(\phi(T+w_1)-\phi(T-w_1)).
+\]
+The changing $w_1$ may be replaced by its limit with
+uniformly vanishing error. Tightness of $T$ and strict
+decrease imply $|T|$ concentrates at one value.
+The bounded moments of all fixed orders give
+\[
+            4\sum_{2\le i<j}w_i^2 w_j^2
+                     =\operatorname{Var}(T^2)\to0 .
+\]
+If $|w_{>1}|\not\to0$ pass to a positive limiting norm.
+Using $\sum_{i>1}w_i^4\le w_2^2 |w_{>1}|^2$, we see
+$|w_{>2}|\to0$ with $w_2$ bounded away from zero.
+This meets the third Taylor condition. Otherwise the
+second condition applies. The first covers a limit of
+zero for $|w|$. Only $|w|\to\infty$ remains.

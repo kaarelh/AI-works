@@ -1,0 +1,152 @@
+\section{The residual after several neurons have fitted}
+\label{sec:residual}
+
+For $1\le r<q$ use the local minimum of
+\[
+              \tfrac12\|P(f_a-\Psi(\Omega))\|_2^2
+\]
+near the first $r$ terms, with $\Psi$ the sum of $r$
+neurons. Write the fitted parameters as $\Omega_r(a)$,
+the projected residual as $g_r$ and $U_r=Q_{g_r}$.
+For $r=0$ use $U_0=Q_{f_a}$ and for $r=q$ use the exact
+teacher, $U_q=0$.
+
+At $a=0$ the projected derivatives of different teachers
+are orthogonal. Every character of a derivative has at
+least two bits of its own block and at most one outside.
+The Hessian term testing a second derivative against the
+remaining teachers vanishes since two outside bits do not
+suffice. Each projected derivative Gram matrix is positive
+definite by the five-bit calculation in \cite{seq}.
+Thus there is an analytic local minimum on $I$ for all
+small $a$. It stays stationary, with Hessian uniformly
+positive in a small ball, even on adding all $d-5q$
+exterior inputs and a bounded number of independent
+standard normal coordinates. This follows as in \cite{relay}
+since the additional derivatives form identical transverse
+blocks and the third derivatives have bounded operator
+norm by the fixed moment bounds on unit linear forms.
+The stationary weights are constant within each group
+by uniqueness and permutation invariance.
+
+The initial cubic has a unique positive maximizer
+$\theta_a$ on the sphere, and
+\begin{equation}\label{eq:peak}
+ \theta_a=e_1+a\tau_*\sum_{j>1} b_j e_j+O(a^2).
+\end{equation}
+In fact at zero coupling, on each group the maximum
+comes from equal positive entries by pairwise averaging.
+The spherical Hessian is negative definite there. The
+initial maximum is confined to the first group by the
+strict difference of strengths and $\sum t_i^3\le1$ for
+nonnegative $t_i$ of unit Euclidean norm. Thus the initial
+maximum persists, and each $U_r$ also has a nondegenerate
+local maximum near $e_j$ for each $j>r$. For the derivative
+in \eqref{eq:peak}, the maximum is stationary on the
+sphere and the tangent Hessian at $e_1$ acts as a scalar
+on the other groups. The forcing is additive over $j$
+by differentiation in $a$, giving exactly the
+two-group constant $\tau_*$ in each component.
+
+For clarity the two-group constants can be defined by
+taking $q=2$, $b_2=1$, $c_2=1/4$ in these same formulas.
+Use $\tau_*=\left.\partial_a\langle \theta_a,e_2\rangle
+\right|_{a=0}$. Define $D_0,D_1,D_3$ by
+\[
+ \lim_{a\downarrow0} a^{-3}U_1(e_1+at e_2)
+              =H(t)=\frac{D_0+D_1t+D_3t^3}{5\sqrt5}.
+\]
+The two-group calculation \cite[section on the signal after
+the first fit]{relay} proves existence and
+\[
+ 1.72<\tau_*<1.74,\quad -4.54<D_0<-4.51,\quad
+       0.68<D_1<0.70,\quad 0.18<D_3<0.19,
+       \quad H(\tau_*)<0.
+\]
+The file \href{verification/constants.py}{constants.py}
+reproduces the bounds by rational arithmetic.
+
+\begin{lemma}[Remaining groups]\label{lem:res}
+In coordinates $y=(p,az)$, $p$ on group one and $z$
+on the other groups, the cubic
+\[
+                   D_{a,r}(p,z)=a^{-3}U_r(p,az)
+\]
+converges coefficientwise as $a\downarrow0$, for every
+$1\le r<q$. Its limit $D_{*,r}$ satisfies
+\begin{equation}\label{eq:sum}
+           D_{*,r}\left(e_1,\sum_{j>1} z_j e_j\right)
+                   =\sum_{j>r} H_j(z_j).
+\end{equation}
+Thus the fitted groups $2,\ldots,r$ disappear from
+this formula regardless of the sizes of their fixed $z_j$.
+\end{lemma}
+
+\begin{proof}
+Use as the base point the actual first $r$ teacher
+parameters, including the coupling. Before adjusting them
+the residual is $g=\sum_{j>r} c_j P\phi(h S_j)$,
+independent of $a$. By symmetry work in the fixed
+coordinates of a readout and one input weight per
+group for each neuron. Write $J(a)$ for the derivative
+of the projected sum at the base point. Its first
+neuron has internal columns $X(a)$ for the readout
+and weight on group one, and external columns $T_j(a)$
+for the weights on the remaining groups. Write
+$T_j=T_j(0)$, $X=X(0)$. All other neurons have constant
+columns. At zero the internal Gram matrix is a separate
+block, and the $T_j$ are mutually orthogonal and orthogonal
+to every other column.
+
+The stationary displacement from this base point is
+$O(a^2)$ since $J(a)^* g=O(a^2)$ and the Hessian
+is invertible. Indeed, a column first pairs with $g$
+when it includes at least three occurrences of the same
+unfitted group. Only $T_j(a)$ with $j>r$ can do so at
+order two. Its pairing then uses the square of the
+coupling on $j$ alone. The displacement therefore equals
+\[
+          a^2\sum_{j>r} Z_j^*\,{\bf e}_{T_j}
+                                 +a^3 w+O(a^4),
+       \qquad
+       Z_j^*=\frac{\langle T_j''(0),g\rangle}
+                            {2\|T_j\|_2^2},
+\]
+where $\mathbf e_{T_j}$ denotes its parameter coordinate.
+Consequently
+\[
+ g_r=g-a^2\sum_{j>r} Z_j^* T_j
+           -a^3\left(\sum_{j>r} Z_j^*T_j'(0)+J(0)w\right)+O(a^4).
+\]
+
+Only the part of the third-order term supported on the
+first group can contribute to the scaled limit.
+Among the columns of $J(0)$ only the two internal ones
+of the first neuron have such a projection. Their
+displacement coefficients $w_X$ solve
+\[
+ X^*X w_X = X'''(0)^*g/6
+       -\sum_{j>r} Z_j^*
+                  \big(X'(0)^*T_j+ X^* T_j'(0)\big).
+\]
+To check this, test the residual against the internal
+columns at the adjusted point. The displacement of
+these columns in pairing with $g$ contributes only
+$O(a^4)$, because such a pairing starts cubically in
+the external weights. Their change in pairing with the
+order-two residual correction is also $O(a^4)$.
+These are the order-three stationarity equations.
+
+In $X'''(0)^*g$ only terms using one group three times
+survive, and in the other two products only the coupling
+on $j$ survives by centering. Hence the surviving
+terms at order three add exactly the two-group
+contributions, linear in $c_j$ and cubic in $b_j$.
+The order-two term uses a single variable from group
+$j$, with coefficient proportional to $c_j b_j^2$.
+The unadjusted residual has its cubic entirely in the
+unfitted groups. Thus the coefficientwise limit exists
+and restriction to the symmetric subspace gives precisely
+$4c_j b_j^3 H(z_j/b_j)$ from each such group. This proves
+\eqref{eq:sum}.
+\end{proof}

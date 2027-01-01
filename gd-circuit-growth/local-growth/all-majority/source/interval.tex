@@ -1,0 +1,205 @@
+\section{Verification of the Gaussian inequalities}\label{sec:cert}
+
+We give the proof of Lemma~\ref{lem:cert}. The accompanying
+programs \texttt{verification/grid.py}, \texttt{heat.py} and
+\texttt{check.py} use rigorous real and complex balls from
+Arb via python-flint 0.8.0. All center locations, widths
+and subdivision endpoints passed as floating-point numbers
+are exactly represented dyadics. Decimal constants in
+comparisons are enclosed as balls. The command
+\texttt{python3 verification/check.py} runs the full check.
+We explain how the finite enclosures cover the entire
+domain.
+
+\paragraph{Quantities evaluated.}
+For $i=1,2$ let
+\[
+   F_i(z,w)=\E(1-\phi(z+\sqrt w G))^i .
+\]
+Primes or derivative superscripts in this appendix mean
+$z$ derivatives. Thus
+\[
+   m=1-F_1,\quad M=-F_1',\quad H_0=F_1'',\quad
+   U_0=F_2-F_1^2,\quad F_2=2F_1+F_1'.
+\]
+Variance derivatives act as $\partial_z^2/2$ on the
+$F_i$. Put $y=-(1+\alpha_0)F_1'-w F_1'''$. Then
+\[
+       W=F_2''/2-F_1 F_1''-y^2/(4\alpha_0).
+\]
+On $0<w\le1/8$ we check $W_w>0$. Where a box touches
+$w=0$, it suffices instead to check $W_{ww}>0$ throughout
+the box. Direct substitution gives
+\[
+       W(z,0)=0,\qquad W_w(z,0)=4\tanh^2 z\,\sech^4 z
+                   \ge0
+\]
+using $\alpha_0=1$. In these boxes
+$y_w=-2F_1'''-w F_1^{(5)}/2$ and
+$y_{ww}=-3F_1^{(5)}/2-w F_1^{(7)}/4$.
+At larger $w$ we test $W$ and the other inequalities
+directly. For the last inequality of \eqref{eq:barW}
+we first test $wmH_0\le\nu$, which suffices when true.
+
+\paragraph{Large shifts.}
+This part needs only integer arithmetic and one elementary
+bound on a numerical constant. For integer $j\ge0$ define
+polynomials recursively by
+\[
+   P_{i,0}=1,\qquad P_{i,j+1}(x)=(1-x^2)P'_{i,j}(x)
+                              -i(1+x)P_{i,j}(x).
+\]
+The $j$th derivative of $(1-\tanh z)^i$ equals
+$(1-\tanh z)^iP_{i,j}(\tanh z)$.
+For $z\ge6w+15$, put $u_i=2^i e^{-2iz+2i^2w}$,
+so $u_2=e^{4w}u_1^2$. We have, for $0\le j\le5$,
+\[
+      |F_i^{(j)}-(-2i)^j u_i|<10^{-6}u_i .
+\]
+Indeed at a real argument $x$ use
+$P_{i,j}(1)=(-2i)^j$, $1-\tanh x\le2 e^{-2x}$ and
+$0\le1-(1+e^{-2x})^{-i}\le i e^{-2x}$.
+After averaging, the relative error is bounded by
+\[
+  (2L_{i,j}+i(2i)^j)e^{-2z+(4i+2)w}
+             \le(2L_{i,j}+i(2i)^j)e^{-30},
+\]
+where $L_{i,j}$ is the sum of absolute coefficients of
+$P_{i,j}'$. The routine \texttt{tail\_constant} checks
+these constants.
+
+Writing $u=u_1$, we get for $1/8\le w\le22$
+\[
+  W/u^2\ \ge\
+       7.999 e^{4w}-4.001-(1+\alpha_0+4w+.001)^2/\alpha_0>0 .
+\]
+Use $e^{4w}\ge1+4w+8w^2$, with $\alpha_0=1$ up to $1/2$,
+then with $1+\alpha_0\le1.5$ and $\alpha_0\ge.42$.
+The resulting quadratics are positive and increasing on
+the respective intervals. For $0\le w\le1/8$ we get
+\[
+  W_w/u^2\ge63.99 e^{4w}-16.01
+                  -2(2+4w+.001)(8+8w+.001)>0 .
+\]
+Integrate from zero at fixed $z$. For $w\ge9$ the bound
+on $W/u^2$ exceeds $10^4$ using $e^{4w}\ge e^{36}$.
+Since $1-m\le2u$, $H_0\le5u$ and $\nu\ge0$, this
+implies both parts of \eqref{eq:barW}. At $w=9$ use
+$M\le3u$ and $\nu\ge0$ for \eqref{eq:barD}.
+
+\paragraph{Values on a grid.}
+We cover $0\le z\le6w+15$ with rectangular cells,
+specifying center spacings and derivative order $N$ by
+\[
+  \begin{array}{c|ccc}
+    \text{range}&\text{$w$ spacing}&\text{$z$ spacing}&N\\\hline
+    [0,1/8]&1/128&1/8&27\\
+    {[1/8,22]}&1/32&1/4&24
+  \end{array}
+\]
+The $w$ centers are midpoints of successive intervals
+from the left endpoint, with an additional row at $w=9$
+for \eqref{eq:barD}. The $z$ centers start at zero and
+continue until at least $6w_{\max}+15$ where $w_{\max}$
+is the upper end of that row. Half-widths are half the
+spacings, with zero $w$ half-width in the additional
+row. When using $m\in[0,1]$ we need only the part of the
+cell with $z\ge0$.
+
+We evaluate $m^{(j)}$ at centers for $0\le j\le N$
+by periodization, as in \cite{nine}. Let $P$ be the
+period, $\Delta=2\pi/P$, $t_l=l\Delta$. For a cutoff
+index $J$ use
+\begin{equation}\label{eq:dft}
+ \frac{2}{P}({\bf1}_{j=0}z+{\bf1}_{j=1})
+ +\Delta\sum_{l=1}^J
+    \frac{\sin(t_l z+j\pi/2)\,t_l^j e^{-w t_l^2/2}}
+         {\sinh(\pi t_l/2)} .
+\end{equation}
+Indeed the Fourier transform of $\sech^2$ at angular
+frequency $t$ is $\pi t/\sinh(\pi t/2)$, by substituting
+$e^{2x}$ in the beta integral. Periodize $m'$ and
+use its Fourier series with this multiplier times
+$e^{-w t^2/2}$. Integrate from zero for $j=0$, and
+differentiate for $j>1$.
+
+Let $Z_0$ be the largest grid point in the row.
+For $Z_0<P/2$, $P\ge128$, the total error from translated
+copies is at most
+\[
+        2000\,N!\,(1+Z_0)e^{2w-2(P-Z_0)}.
+\]
+For real $x$ and complex $|\xi|\le1$ we have
+$|\sech^2(x+\xi)|\le4(\cos1)^{-2}e^{2-2|x|}$.
+Use Cauchy's derivative estimate on that disk, then take
+Gaussian expectations using the sign of the untranslated
+center plus the period shift in the exponential bound.
+Sum over nonzero shifts as geometric series, multiplying
+by at most $Z_0$ for the integral case.
+For $T=t_J\ge1$ with $1.5+wT-N/T>1$, the series tail
+is bounded by
+\[
+                  3 T^N e^{-1.5 T-wT^2/2}.
+\]
+Indeed the summand without $\Delta$ is bounded for
+$t\ge T$ by $3 t^N e^{-1.5t-wt^2/2}$, whose logarithmic
+derivative is at most $-1$. Compare the right sum with
+the integral from $T$.
+
+The routine \texttt{centers} increases $P$ and the
+frequency cutoff until both bounds are sufficiently
+small and includes both errors in the balls. The sums
+are evaluated by a complex discrete Fourier transform with
+negative phase. The four successive choices of component
+for $j\bmod 4$ are negative imaginary, real, imaginary,
+negative real. Precision at this stage is
+$256+32\lfloor w+1\rfloor$ bits and subsequently 96 bits.
+We obtain $F_i^{(j)}$ through $j=N-1$ by the identities
+above.
+
+\paragraph{Continuous enclosures.}
+On $[-1,1]$ compute an upper bound $C_{i,j}$ on
+$|P_{i,j}|$ by taking twice the maximum absolute value
+on the grid of spacing $1/j^2$, with $C_{i,0}=1$.
+Indeed Markov's polynomial inequality bounds the derivative
+by $j^2$ times the true maximum, and every argument is
+within $1/(2j^2)$ of a grid point. The grid calculation
+is by integer arithmetic. Thus
+\[
+       |F_i^{(j)}|\le C_{i,j} F_i,\quad
+       |\partial_z\log F_i|\le2i,\quad
+       |\partial_w\log F_i|\le2i^2 .
+\]
+For the last two bounds use the first two polynomials
+directly, with $P_{i,2}(x)=i^2(1+x)^2-i(1-x^2)$.
+
+For half-widths $b_z,b_w$ expand first in $w$ at the
+central $z$. For derivative order $p$, use terms with
+$p+2j<N$, namely
+$F_i^{(p+2j)}(\delta w/2)^j/j!$ at the center.
+At the first omitted $j$ bound the remainder by
+\[
+     F_i(\text{center}) e^{2i^2 b_w}
+                 C_{i,p+2j}(b_w/2)^j/j!.
+\]
+Next expand each required derivative of order $p$ in
+$z$ through order $N-1-p$ with these shifted coefficients.
+Bound this remainder by
+\[
+     F_i(\text{center})e^{2i^2 b_w+2i b_z}
+            C_{i,N} b_z^{N-p}/(N-p)! .
+\]
+These bounds are Taylor's theorem with the preceding
+logarithmic estimates. The routine \texttt{Heat} evaluates
+both polynomials by Horner's rule with interval arguments
+and adds the errors.
+
+The program tests each cell with these enclosures.
+Inconclusive cells are bisected recursively using the
+same center and the smaller intervals of offsets, with
+failure at depth 28 if still inconclusive. All cells
+passed. The five successive variance ranges cut at
+$0,1/8,1/2,8,9,22$ used respectively
+$34\,299$, $36\,325$, $51\,020$, $9\,825$ and $239\,312$
+terminal boxes. The additional row used 294. This
+completes the proof of Lemma~\ref{lem:cert}.

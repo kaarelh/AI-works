@@ -1,0 +1,69 @@
+\section{A local rule for the strength of a discovery}
+For each input $i$ form all finite rooted trees by the
+following recursion. A node labelled $i$ chooses a set
+$I\ni i$ from $\cI$ and makes one child for each
+$j\in I\setminus\{i\}$, labelled $j$. In particular a
+leaf requires a singleton. Child positions are specified
+by their labels, with no extra permutations. A coordinate
+label may be used again, even along one branch. Let $n_v$
+be the size of the subtree at node $v$ including that node,
+and $I_v$ the chosen set. Define
+\begin{equation}\label{eq:sum}
+ R_i(t)=\sum_{\text{trees rooted at }i}
+              t^{\#\text{nodes}}\prod_v\frac{b_{I_v}}{n_v}.
+\end{equation}
+For sufficiently small fixed $t\ge0$ this series converges.
+In time order the children must contribute before their
+parent can use them. Indeed $1/\prod_v n_v$ is the fraction
+of all orders of the nodes in which this happens, by
+conditioning on the root coming last and applying the same
+calculation in each subtree.
+
+For any set $W$ of the $Z$ coordinates put
+\[
+ B_W(t)=\sum_{I\cap W\ne\varnothing} b_I\prod_{i\in I}R_i(t),
+ \qquad
+ P_W F(X)=\E_{Z'_W}F(X_{\setminus W},Z'_W),
+\]
+using independent replacement signs. The label in the risk
+is always computed on the original input.
+
+\begin{theorem}[Weights and test error]\label{th:trees}
+There are dimension-independent constants $0<c<C$ and
+$\xi>0$ such that for sufficiently small fixed $s$,
+with probability tending to one, the stop succeeds and
+simultaneously for all $i$ and all $|W|\le d^{1/4}$,
+\begin{align}
+ D_i&\le C R_i(Cs)+d^{-\xi},\label{eq:upper}\\
+ |\loss(P_W F)-\loss(F)|
+      &\le C s^{2k-1} B_W(Cs)+d^{-\xi}.
+ \label{eq:upgain}
+\end{align}
+If the signs are compatible, also
+\begin{align}
+ D_i&\ge c R_i(cs)-d^{-\xi},\label{eq:lower}\\
+ \loss(P_W F)-\loss(F)
+      &\ge c s^{2k-1}B_W(cs)-d^{-\xi}.\label{eq:gain}
+\end{align}
+All constants can depend on $k,h,l_0$ and the fixed training
+exponents. The observation time is of order
+$(d/\log d)^{k-1}$.
+\end{theorem}
+
+This gives a particularly simple criterion when the interaction
+system is fixed as $d$ grows and the signs are compatible.
+Mark all singleton bits. Whenever all but one member of a
+set are marked, mark the last one. At termination a bit
+is marked precisely if it has a finite tree. The bounds
+say that precisely those bits have nonvanishing displacements
+and nonvanishing benefits to test prediction at the stated
+stop. If $n_i$ is the smallest tree size for a marked bit,
+then $R_i(t)=\Theta(t^{n_i})$ as $t\downarrow0$.
+In the successive limits of large dimension and small $s$,
+the corresponding benefit of bit $i$ is of order
+$s^{2k-2+2n_i}$. Indeed
+$n_i=1+\min_{I\ni i}\sum_{j\in I\setminus\{i\}}n_j$,
+with infinite size for an unmarked bit. The same recursion
+implies the smallest exponent in $B_{\{i\}}$ is $2n_i-1$.
+For a growing system, mere existence of a tree does not
+bound its quantitative contribution.

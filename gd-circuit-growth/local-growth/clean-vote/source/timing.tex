@@ -1,0 +1,179 @@
+\section{Timing the discoveries}\label{sec:timing}
+
+We first analyze a deterministic schedule of changes
+to the cubic. The physical gradient dynamics will be
+compared to this system later. Let
+\[
+ \Lambda_q=\max_{|\theta|=1} Q_\emptyset(\theta),\qquad
+ T=\frac{d^2}{12\kappa R_0^4\gamma^2\Lambda_q^2},\qquad
+              \tau=t/d^2,\qquad v=t/T.
+\]
+In particular $\Lambda_q=\lambda+o(1)$, $T\sim t_*$
+and $\gamma\Lambda_q$ is exactly the maximum of the
+signed cubic from the Boolean labels. Define the stop by
+\begin{equation}\label{eq:end}
+ v_0=\left(1-\frac{\log R_0}{\log m}\right)^{-2},
+ \qquad W=\frac{10\log q}{\log m},\qquad
+ t_{\rm end}=T(v_0+W),\qquad
+                     \Delta=\frac{q^{-5/2}}{\log m}.
+\end{equation}
+The small time correction matters in the proof. We
+need only follow the trajectory for a short time after
+the last discovery. The maximum used to set the time
+depends on the known vote family and $q$, independently
+of where the blocks are hidden. It can also be evaluated
+to $O(N^{-2})$ accuracy by enumeration of the $2^{5q}$
+votes and a sphere net in dimension $5q$ of mesh
+$N^{-3}$. This uses $d^{o(1)}$ points and the resulting
+time error is negligible compared to $\Delta T$.
+
+\subsection{A competition using the initial cubic}
+
+Put $D_\act=Q_\act/\Lambda_q$, $D=D_\emptyset$.
+These polynomials are on $\R^I$. First take the homogeneous
+field in $v$ time
+\begin{equation}\label{eq:race}
+                     \dot y=D(y)\nabla D(y)/12 .
+\end{equation}
+There are $q$ pairs of signed peaks of $D$ in small
+fixed disjoint caps about the signed equal directions
+on individual blocks. Here we count the absolute
+maxima. They have the same absolute height one by
+symmetry. Their angular Hessians for $-\log|D|$ have
+eigenvalues uniformly bounded above and below by
+positive constants. In detail, for the sum of disjoint
+unit-maximum cubics these statements follow from
+$\sum |y_j|^3\le\max|y_j|$ on the unit sphere
+($y_j$ is the part on block $j$) and strict curvature
+on each block. Outside fixed smaller caps the height
+is separated below one by a uniform gap. The cubic
+perturbation estimates above imply persistence of
+the gap and of strict concavity on the caps. Denote
+the positive maximizing direction in cap $j$ by
+$\theta_j$. It is within $O(q^{-3/2})$ of the equal
+direction by the transverse gradient bound and
+strict concavity. We always take caps small enough
+for the following uniform local estimates.
+
+Along \eqref{eq:race} for $y=r\theta$ one has
+$\dot r=r^5 D(\theta)^2/4$. For $u$ the logarithm
+of the ratio of current radius to starting radius, the
+angular motion satisfies
+$\theta'(u)=\nabla_{\rm sph}\log|D|/3$.
+It contracts toward the peak in its cap. Therefore
+the remaining time to infinite radius from that cap is
+\begin{equation}\label{eq:pure}
+ \mathcal B(r\theta)=r^{-4}J(\theta),\qquad
+  J(\theta)=\int_0^\infty
+     4e^{-4u}D(\theta(u))^{-2}\,\dif u,\qquad
+                          \theta(0)=\theta .
+\end{equation}
+At an extremum $e$ using normal coordinates $z$ there,
+\[
+ J=1+z^\top M z+O(|z|^3),\qquad
+      M=H(I+H/6)^{-1},\qquad H=-\nabla_{\rm sph}^2\log|D|(e).
+\]
+Indeed the linearized angular motion is $e^{-Hu/3}z$
+and $D^{-2}=1+z^\top H z+O(|z|^3)$. These expansions
+are uniform in dimension: in the small chart the field
+has negative definite symmetric derivative part and
+bounded derivatives up to order three by the bounded
+cubic norm. Differentiating its flow once through three
+times gives a contracting homogeneous equation at each
+order with bounded forcing from lower derivatives.
+In particular $|\nabla_{\rm sph} J|\le C|z|$.
+
+\begin{lemma}\label{lem:tail}
+For $g\sim N(0,\mathrm{Id}_{5q})$, let $F_j(v)$
+be the probability that $g$ points into either of
+the two caps for block $j$ and $\mathcal B(g/R_0)\le v$.
+Uniformly for $|v-v_0|\le 2W$,
+\begin{equation}\label{eq:tail}
+             F_j(v)\asymp R_0^{-1}
+                      \exp(-R_0^2 v^{-1/2}/2).
+\end{equation}
+Moreover $F'_j(v)\lesssim N F_j(v)$ on this interval.
+\end{lemma}
+\begin{proof}
+First check that the determinant of $M/2$ is bounded
+above and below by positive constants. For the disjoint
+cubic at the unperturbed peak $H=3\,\mathrm{Id}$ in
+directions outside the block, giving $M/2=\mathrm{Id}$
+there. There are only four other tangent directions.
+The perturbation changes $H$ in operator norm by
+$O(1/q)$ or less: the cross-block cubic has coefficients
+$O(q^{-2})$ of type $2+1$ and $O(q^{-4})$ of type
+$1+1+1$, hence Frobenius norm $O(1/q)$. Single-block
+cubics differ from their limits by a common $O(1/q)$
+multiple. Moving the peak and transporting the tangent
+plane costs $O(q^{-3/2})$. Thus the sum of logarithms
+of eigenvalues of $M/2$ stays bounded.
+
+Here are details of the Gaussian integration. Write
+$g=ue+z$ with $z\perp e$, and $R=R_0 v^{-1/4}$.
+For $|z|\le N^{1/10}$ the event in this cap consists
+of $u$ above a threshold satisfying
+\[
+      u^2=R^2+z^\top(M/2-\mathrm{Id})z+O(|z|^3/R).
+\]
+Indeed solve $|g|^2=R^2 J(g/|g|)^{1/2}$ by the
+preceding expansion, using angular coordinate
+$z/R+O(|z|^2/R^2)$. The left minus right side increases
+strictly near and beyond $u\sim R$, and $|g|\ge R$
+is necessary. The error in the exponent is $o(1)$.
+The one-dimensional Gaussian tail contributes a
+factor comparable to $R^{-1}$ times the exponential
+of minus half the threshold squared. Integrating
+over $z$ gives the stated order since the remaining
+quadratic form is $M/2$, with bounded determinant
+as just proved and bounded inverse norm, and the
+cutoff exceeds the typical norm.
+
+To bound the discarded part, $J(\theta)\ge
+1+c|\theta-e|^2$ throughout this cap by positive
+curvature and the uniform remainder. The portion
+with $|g|>2R$ is negligible, and the remaining
+discarded points require $|g|^2\ge R^2+c N^{1/5}$.
+A chi-square tail bounds their probability by
+$\exp(-R^2/2-c' N^{1/5}+O(q\log N))$. Finally, at
+each direction the radial threshold is comparable
+to $R_0$, with derivative $O(R_0)$ in $v$. Integrating
+the radial density over a length $1/R_0$ just above
+the threshold shows that its value there is at most
+$C R_0$ times the tail, since $q=o(N)$. This proves
+the derivative estimate.
+\end{proof}
+
+Use the $m$ independent initial rows in $I$ as $g$,
+scaled by $\sqrt d$ from the actual initialization.
+Let $B_j$ be the minimum of the times in cap pair $j$,
+with winner $i_j$. With probability tending to one,
+\begin{align}
+ |B_j-v_0|&\le W/2,\qquad
+         |B_j-B_l|\ge10\Delta\quad(j\ne l),\notag\\
+ B_{ij}&\ge B_j+10\Delta\quad(i\ne i_j),
+ \qquad \max_i |g_i|/R_0\le1+C q\log N/N ,
+ \label{eq:gap}
+\end{align}
+where $B_{ij}=\infty$ outside that cap pair.
+The winners are necessarily distinct. In fact
+$m F_j(v_0\pm W/2)\asymp q^{\pm 5/2}$ by
+\eqref{eq:tail}. This proves the localization, and
+the norm assertion is a chi-square tail. For spacing
+within a cap pair, condition on the minimum among the
+other rows. The chance of winning within $10\Delta$
+below that minimum is at most $C N\Delta$ times the
+chance of winning, on the localized interval enlarged
+by $10\Delta$. Summing gives $O(q N\Delta)$ plus the
+localization failure probability. For different pairs
+the two minima on the localized interval have joint
+density
+\[
+ m(m-1)F'_j(u)F'_l(v)
+                  (1-F_j(u)-F_l(v))^{m-2},
+\]
+since the caps are disjoint. This is bounded by
+$C N m F'_j(u)\exp(-m F_j(u)/2)$ for large $m$,
+using the derivative estimate for $l$. Integrating
+over $|u-v|\le10\Delta$ costs $O(N\Delta)$ per pair,
+and $q^2 N\Delta=o(1)$.

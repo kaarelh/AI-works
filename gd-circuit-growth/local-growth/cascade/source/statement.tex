@@ -1,0 +1,179 @@
+\subsection{Family of prediction problems}
+
+Let $X$ consist of $d$ independent fair signs. Choose any
+fixed $q\ge2$ disjoint groups $I_1,\ldots,I_q$ of five
+bits each. Write $S_j$ for the sum of the bits in group
+$j$, allowing arbitrary sign reversals. For $\phi=\tanh$
+and $h=\log 2$ let
+\begin{equation}\label{eq:teacher}
+ f_a=\frac12\phi\left(h S_1+a\sum_{j=2}^q b_j S_j\right)
+                         +\sum_{j=2}^q c_j\phi(hS_j).
+\end{equation}
+Take fixed $0<c_j<1/2$ with $\sum_{j>1}c_j\le1/2$
+and fixed $b_j>0$. Index the groups after the first so
+that
+\[
+                  c_2b_2>c_3b_3>\cdots>c_q b_q .
+\]
+The parameter $a=a_d$ tends to zero, as specified below.
+Use the label $Y=f_a$ or a random sign $Y$ of conditional
+mean $f_a$. Only the examples $(X,Y)$ are given. In
+particular the groups and their signs are hidden.
+
+The student and initial weights are
+\[
+ F(X)=\sum_{i=1}^m u_i\phi(w_i^\top X),\qquad
+ u_i^0\sim N(0,1/m),\quad w_i^0\sim N(0,I_d/d),
+\]
+all independent. Train every entry simultaneously by
+full-batch gradient descent on half the average squared
+loss on one fixed sample of $n$ independent pairs. Use
+one constant step size $\eta$. For fixed
+$0<\alpha\le1/100$ and $\epsilon>0$ take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+       \qquad 0<\eta\le d^{-600},\qquad
+                      n,\eta^{-1}=d^{O(1)} .
+\]
+Write $L=\log m$, $R=\sqrt{2L}$ and assume
+\begin{equation}\label{eq:scale}
+                   a\to0,\qquad L a^4\to\infty,\qquad a>0.
+\end{equation}
+One example is $a=L^{-1/8}$. The sizes are asymptotic.
+In particular $d$ may have to be extremely large when
+some of the strengths or gaps are small.
+
+\subsection{Order and recovery}
+
+Write $I=\bigcup_j I_j$ and absorb the true signs into the
+input coordinates. Denote by $e_j$ the positive constant unit
+vector on $I_j$, padded by zeros. Let $\Pi$ project onto
+the linear functions of the bits with no intercept, and
+$P=1-\Pi$. For a function $g$ on $I$ define
+\[
+ Q_g(y)=-\sum_{i<j<k\ \mathrm{in}\ I}
+                \E[g X_iX_jX_k]y_i y_j y_k,\qquad
+ T(a)=\left(\max_{|y|=1}Q_{f_a}(y)\right)^{-2}.
+\]
+For $G$ standard normal put
+\[
+ \kappa=\frac{(\E\phi'''(G))^2}
+                   {\E\phi(G)^2-(\E\phi'(G))^2},
+ \qquad t_0=\frac{d^2}{12\kappa R^4}.
+\]
+Measure elapsed time $t$ in steps times $\eta$, and use
+$v=t/t_0$. Record a neuron the first time its row has
+moved a distance of at least $K/\sqrt d$ from initialization, with
+$K=(\log d)^{200}$. Write $v_1,v_2,\ldots$ for these
+record times in order.
+
+Independently of the training, define a ranking from the
+initial conditions. For each neuron start
+$y_i=\sqrt d(w_i^0)_I/R$ and compute the time to infinite
+radius in
+\begin{equation}\label{eq:race}
+                \frac{\dif y}{\dif v}=\frac{D(y)\nabla D(y)}{12},
+                       \qquad D=Q_{f_a}.
+\end{equation}
+Use infinity if the solution stays finite. Rank the rows by
+increasing times and break ties by index. This calculation
+is used in the theorem only. All actual weights stay finite.
+
+\begin{theorem}[Order of the discoveries]\label{th:order}
+With probability tending to one there are precisely $q$
+records through $t=d^2$. The $j$th is the neuron of rank $j$
+in the initial calculation. It learns the $j$th term of
+\eqref{eq:teacher}, in the following sense.
+\begin{enumerate}
+\item All record times are $T(0)+o(1)$ in $v$ units.
+The first is $T(a)+O_{\Pp}(\log L/L)$.
+\item By time $t=d^2$ the $q$ recorded neurons recover
+their respective teacher parameter pairs up to simultaneous
+negation, with error bounded by an inverse power of $d$ in
+Euclidean norm. All other input rows have vanishing
+displacement. The test mean squared error against $f_a$
+tends to zero.
+\item Apart from intervals of length at most $L^{-15}$
+in $v$ units containing the respective records, from
+$C\log d\le t\le d^2$ the predictor after $r$ discoveries
+equals
+\[
+       \Pi f_a+P\sum_{j=1}^r c_j\phi(hS_j)+o(1)
+\]
+in test root mean square, with $c_1=1/2$. Its error against
+$f_a$ in mean square is
+$\|P\phi(hS_1)\|_2^2\sum_{j>r}c_j^2+o(1)$.
+\end{enumerate}
+\end{theorem}
+
+For example, take $c_2=1/32$, $c_3=1/4$, $b_2=10$ and
+$b_3=1$. At $a=0$ the three times in group order are
+asymptotic to $T(0)$, $256T(0)$ and $4T(0)$ by \cite{seq,five}.
+Under \eqref{eq:scale} the weakest term comes second.
+For any distinct fixed strengths, choosing the $b_j$
+lets us realize every permutation of the last $q-1$ terms.
+The difference between the two conditional means $f_a$
+and $f_0$ tends to zero uniformly.
+
+
+\subsection{The joint law of the waiting times}
+\label{sec:law}
+
+Let $H(t)=(D_0+D_1t+D_3t^3)/(5\sqrt5)$ and $\tau_*$ be
+the constants of the two-group expansion in \cite{relay}.
+Equivalently the coefficients $D_i$ are defined in
+Section~\ref{sec:residual} below. We use
+\[
+ H(\tau_*)<0,\quad H'>0,\quad D_3>0,\quad
+ H_j(z)=4c_j b_j^3 H(z/b_j)\quad (j>1).
+\]
+For each $j>1$ let $Z_j$ solve
+\begin{equation}\label{eq:aux}
+ Z_j(0)=b_j\tau_*,\qquad Z_j'(x)=-H'_j(Z_j(x)).
+\end{equation}
+Each decreases to $-\infty$ at
+\[
+          \sigma_j=\frac{1}{4c_jb_j}
+                       \int_{-\infty}^{\tau_*}\frac{\dif t}{H'(t)} .
+\]
+In particular $\sigma_2<\cdots<\sigma_q$. For $2\le j\le q$
+define the continuous increasing function on $[0,\sigma_j]$
+\begin{equation}\label{eq:clock}
+ M_j(x)=\int_0^x\frac{12\,\dif z}
+                          {-\sum_{k=j}^q H_k(Z_k(z))}.
+\end{equation}
+The integrand is positive in the interior and vanishes
+at the upper endpoint. Let $S_i'$ be successive partial
+sums of independent rate-one exponential variables, and
+put $W_i=2\log(S_i'/S_1')$ for all $i\ge2$.
+
+The following procedure uses just those random numbers.
+Each candidate $i\ge2$ starts at $x_i=0$. Start $s_1=0$.
+For $j=2,\ldots,q$ in succession, set
+\begin{align}
+ s_j-s_{j-1}&=W_j\big[M_j(\sigma_j)-M_j(x_j)\big],
+                                                   \label{eq:delay}\\
+ x_i&\ \leftarrow\
+     M_j^{-1}\big(M_j(x_i)+(s_j-s_{j-1})/W_i\big)
+                                  \qquad (i>j). \label{eq:update}
+\end{align}
+At the start of each round the remaining $x_i$ are
+nonincreasing in $i$ and strictly below $\sigma_j$.
+This follows by induction since $W_i$ are strictly
+increasing. Thus the updates exist and all delays
+are finite and strictly positive.
+
+\begin{theorem}[Waiting times]\label{th:time}
+For the actual network, jointly,
+\[
+           \big(La^4(v_j-v_1)\big)_{j=2}^q
+                              \Longrightarrow (s_j)_{j=2}^q .
+\]
+Use arbitrary times if a record is missing.
+\end{theorem}
+
+The source of the randomness is which initial neurons come
+closest to learning the strongest rule. Given those gaps,
+all subsequent timing in the limit follows from the scalar
+equations above. For $q=2$, $b_2=1$, $c_2=1/4$ this gives
+the single exponential delay of \cite{relay}.

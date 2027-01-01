@@ -1,0 +1,412 @@
+\section{Empirical dynamics with overlapping rules}\label{sec:tracking}
+
+We transfer the preceding order estimates to the actual
+sample and network. We use the analysis of \cite{seq},
+giving the modifications to the local fitting, tracking
+and fast-variable estimates. In particular the less
+favorable coupling of the new row to the earlier ones
+will be kept explicitly.
+
+\paragraph{Notation for the fit.}
+The bulk consists of all rows except the previously
+fitted ones and at most one growing row. Write $\act$
+for the set of fitted rules, previously denoted $A$
+in \eqref{eq:res}. In the remaining proof, $A$ denotes
+the bulk readout vector times $b=d^{3/2}$, $Z$ denotes
+the bulk input rows times $\sqrt d$ and $W$ denotes
+the fitted displacement from $\Omega_\act^0$ times $b$.
+Put $Y_0=Y-\Psi_\act(\Omega_\act^0)$.
+For empirical averages $\Emp$ put
+\[
+ \Gm=\Emp XX^\top,\quad \pi_n u=\Gm^{-1}\Emp Xu,\quad
+          P_n u=u-X^\top\pi_n u,\qquad
+ h(z)=\phi(z^\top X/\sqrt d).
+\]
+Use the normalizations
+\[
+ M=m/d,\quad B^2=m\E_{g^0}(\E_X X_1 h(g^0))^2\asymp M,
+ \quad J_0=B^{-2}\Gm^{-1},\qquad g^0\sim N(0,I_d).
+\]
+Define $H=P_n h(Z)$ and $L=B^{-1}\pi_n h(Z)$ row by row,
+and $H_*,L_*$ for the growing row. Matrices of functions
+have functions as rows. Products in the sample variable
+use empirical inner product and $^*$ denotes the appropriate
+adjoint. Put
+\begin{align*}
+ \Psi_W&=b(\Psi_\act(\Omega_\act^0+W/b)-\Psi_\act(\Omega_\act^0)),\\
+ T(W)&=P_n\Psi_W,\qquad C(W)=B^{-1}\pi_n\Psi_W,\qquad
+       \mathsf A(W)=T'(W),\\
+ y_0&=b B^{-1}\pi_nY_0,\quad
+ \mathcal D_W=(L^\top,C'(W)),\qquad
+ \mathcal B(A,W)=H^\top A+T(W)-b P_nY_0 .
+\end{align*}
+The prime on a map of $W$ denotes its derivative.
+At fixed $Z$ the local fit $(U,V,p_0)$, excluding the
+growing row, satisfies
+\begin{align}
+    \binom{H}{\mathsf A(V)^*}\mathcal B(U,V)
+                     +\mathcal D_V^* p_0&=0,
+          &L^\top U+C(V)-J_0 p_0&=y_0.
+ \label{eq:fit}
+\end{align}
+In the first equation the pair denotes stacking the two
+outputs $H\mathcal B$ and $\mathsf A(V)^*\mathcal B$.
+
+\paragraph{Local fit and reduced path.}
+We use the profile and reduced paths lemmas of \cite{seq}
+with \eqref{eq:ref}. We recall the bounds to be used.
+On the high probability sample events and in the region
+of the prescribed paths the fit is locally well-defined,
+with
+\[
+       |U|+|p_0|\pl\sqrt m,\qquad |V|\le d^{0.54}.
+\]
+Define the reduced path starting at the initial rows by
+$Z'=\mathcal V(Z)$ in $\tau$ time, where
+\begin{align*}
+ G(z)&=-\ip{P_n h(z)}{\mathcal B(U,V)}_n
+                         -(B^{-1}\pi_n h(z))^\top p_0,\\
+              \mathcal V_i&=U_i\nabla_z G(z_i).
+\end{align*}
+The fit and matrices are held fixed in the scalar test
+$G$. On lists as in Lemma~\ref{lem:order}, with switches
+at integer physical times, and a bounded number of
+additional deletions, the estimates are
+\begin{align}
+ \max_i |z_i-\zeta_i|+\max_i |U_i-c_3 S(z_i)/\sigma^2|
+           + m^{-1/2}|p_0-c_3\sqrt m\,\ell|&\le d^{-c},
+                        \notag\\
+ \max_i\|\nabla^l(G-c_3 S)(z_i)\|&\le d^{-c}\quad (l=1,2).
+ \label{eq:red}
+\end{align}
+Use operator norm on Hessians. These fit estimates persist
+on sufficiently short inverse-power segments about the
+path, with differential bounds
+\begin{equation}\label{eq:lip}
+ |\delta(U,V,p_0)|\lesssim h_0^2|\delta Z|,\qquad
+         |\delta\mathcal V|\lesssim h_0^4|\delta Z|.
+\end{equation}
+Here and below matrix lengths $|\cdot|$ mean Frobenius
+norms. One additional permanent deletion affects the
+remaining path and fit by at most $d^{-0.46}$.
+
+Here is the verification of the hypotheses and changes
+to the proofs in \cite{seq}.
+\begin{itemize}
+ \item All bulk sample frame, derivative stack and
+ independent held-out row estimates are unchanged.
+ They apply for arbitrary fixed logarithmic movements
+ of the individual scaled rows. In particular
+ \[
+     \|HH^\top-\sigma^2 I\|+\|H_1\|\lesssim d^{-0.48},
+       \qquad \|L_1\|\lesssim1 ,
+ \]
+ with derivative stacks in scaled coordinates and
+ bounded low frames. The low derivative stack remains
+ bounded when weighted by $1+|S(z_i)|$ on the prescribed
+ paths and neighborhoods, since for typical rows the
+ weight is at most a fixed polynomial of their original
+ norm on $I$. Indeed on the initial set with this
+ norm at most $N^{1/8}$ the reference movement is $o(1)$
+ and \eqref{eq:red} is bootstrapped on unit neighborhoods.
+ The low frame has spectrum bounded away from zero by
+ the same estimates using the $o(1)$ typical movement
+ of the reference path and provisional small movement
+ from that path.
+ \item The sample estimates for the signal with the
+ deterministic low correction require bounded labels, the
+ cubic of $Y_0$ and control of $\ell$ and its time derivative.
+ Here the cubic is exactly the sum in \eqref{eq:ref}
+ since $R$ has no degree-three term. The centering
+ equation $\E\zeta S(\zeta)=0$ holds on every schedule.
+ There are polynomially many lists and schedules since
+ $q$ is fixed. The proof of \cite{seq} estimates all
+ before choosing one, using independently specified
+ paths with an extra row deleted from the start.
+ \item At $W=0$ the projection of $P_nY_0$ on the fitted
+ tangent has norm $\pl\sqrt{d/n}$ in the sense that
+ $|\mathsf A(0)^*P_nY_0|$ has this bound. The Hessian
+ on $W$ of $\|\mathcal B(0,W)\|_n^2/2$ is uniformly
+ positive definite there. Indeed use Lemma~\ref{lem:geom}
+ and the same empirical net estimates for directional
+ derivatives as in \cite{seq}. The pairing of $P_nY_0$
+ with $b T''(0)$ can have order one for a forest.
+ Its inclusion in the Hessian is precisely the
+ residual term of that lemma. The cross estimate
+ $\|H\mathsf A(0)\|\lesssim d^{-0.48}$ uses only
+ bounded teacher derivatives and the empirical
+ held-out row estimates. These facts give exactly the
+ positive diagonal and small mixed blocks needed in
+ the Schur complement and contraction proof of the
+ profile lemma, including its improved $V$ estimate.
+ \item In the reduced paths lemma, the only change to
+ the reference envelope is the last bound in
+ \eqref{eq:env}. The Lipschitz constant of $S\nabla S$
+ is still $O(h_0^4)$. In differentiating $\mathcal V$
+ one needs $|U_i|\,\|\nabla^2 G(z_i)\|\lesssim h_0^4$,
+ which follows from \eqref{eq:env} even with unit
+ provisional errors in \eqref{eq:red} for the coefficient
+ and derivative tests. The differential bound on the fit
+ itself uses just $|\nabla G|\lesssim h_0^2$ and the
+ weighted low derivative stack. All higher derivative
+ and Taylor tests in the short segment and deletion
+ comparisons use only logarithmic bounds on the
+ reference derivatives. Thus \eqref{eq:lip} and
+ \eqref{eq:red} follow by the same argument with
+ Gronwall cost $\exp(C\int h_0^4\dif\tau)=N^{O(1)}$.
+ This includes continuation through $\tau=1$ once
+ the reference field vanishes.
+\end{itemize}
+
+\subsection{The previously fitted rows keep moving}
+
+Use physical time for a dot, $\tau$ time for a prime
+on a trajectory. Linearly interpolate the discrete
+steps. We omit errors bounded by $d^{-80}$ below,
+using the same interpolation estimate as in \cite{seq}.
+Indeed the physical parameter norm stays below $d^{12}$
+through time $d^2$ by the loss decrease and Cauchy--Schwarz
+bound on length. Single-sample derivatives through order
+two on this ball cost at most $d^{60}$, and the common
+step is at most $d^{-600}$.
+
+Let the growing row have physical parameters $(a_*,w_*)$,
+$A_*=ba_*$. When absent set its terms to zero. Use
+\[
+ p=J_0^{-1}(L^\top A+C(W)+L_* A_*-y_0),\quad
+ E=(E_b,E_o)=(A-U,W-V),\qquad Q_0=p-p_0 .
+\]
+The physical fast-variable equations are
+\begin{equation}\label{eq:phys}
+       (\dot A,\dot W)=
+        -\nabla_{A,W}\tfrac12\|\mathcal B(A,W)+H_*A_*\|_n^2
+          -\mathcal D_W^*p .
+\end{equation}
+
+We use the growing-row hypotheses of \cite{seq}. Up to
+a small fixed radius $s$, let $x=|(w_*)_{I_j}|$ and
+$y=\sqrt d\, x$ on its assigned block, now using $y$
+as a scalar. Starting at $y=K+O(d^{-c})$, suppose
+\begin{equation}\label{eq:hyp}
+    y'\asymp y^5,\qquad |A_*|+|\dot A_*|\lesssim y^3,
+       \qquad |w_*-w_*^0|\lesssim x,\qquad |\dot w_*|\lesssim1.
+\end{equation}
+After this passage we allow $O(\log d)$ physical time
+with uniformly bounded parameters and velocities.
+Put $J_*=y^3$ during growth and $J_*=b$ thereafter, or
+zero with no growing row. Let
+\[
+     \mathcal S_j=\operatorname{span}\{e_l:l\in I_j\}
+                          +\R w_*^0,\qquad
+     P_*(t)=\sup_{t'\le t}\operatorname{dist}
+                        (w_*(t'),\mathcal S_j),
+\]
+where $t'$ ranges from the start of this episode.
+Suppose provisionally $P_*\le d^{-0.23}$, with $P_*=0$
+when the row is absent.
+
+\begin{lemma}\label{lem:fast}
+Given these hypotheses, start within inverse powers
+in $|E|,|Q_0|$ and in bulk Frobenius distance from the
+reduced path with this row omitted. During growth to
+$x=s$ the bulk distance stays inverse polynomial and
+\begin{align}
+ |E_b|+|Q_0|&\lesssim d^{-c}+J_* d^{-0.44},\notag\\
+ |E_o|&\lesssim d^{-c}+J_*(P_*+d^{-0.48}).\label{eq:fast}
+\end{align}
+After $x=s$ the bulk distance estimate and first line
+continue to hold provided $|E_o|\le b d^{-0.23}$.
+All estimates are within the range of the reduced path.
+If the extra row is absent, one may start instead at
+$d^{1.08}$ in all the fast errors, adding a constant
+multiple of this allowance with exponential decay in
+physical time to both right sides. The bulk distance
+still stays inverse polynomial.
+\end{lemma}
+
+\begin{proof}
+We give some detail because a displacement of order
+$d^{-0.23}$ would spoil the tracking proof if used
+throughout in place of the smaller tube bound in
+\cite{seq}.
+We will use the cross estimates
+\begin{align}
+ |HH_*|&\lesssim d^{-0.44},&
+ \|H\nabla_{w_*}H_*\|&\lesssim d^{-0.23},\notag\\
+ \max_i|\nabla_{z_i}\ip{H_i}{H_*}_n|
+       &\lesssim d^{-0.72},&
+ |L_*|+\|\nabla_{w_*}L_*\|&\lesssim M^{-1/2}.
+ \label{eq:cross}
+\end{align}
+Here $H_i=P_n h(z_i)$. On bounded portions of the
+span $\mathcal S_j$ both high quantities in the first
+line are $O(d^{-0.47})$. Indeed these are the bulk
+estimates in the fitted-row section of \cite{seq},
+obtained by a grid on this fixed-dimensional span at
+each possible initial row. Moving off the span by
+$P_*$ costs $O(P_*)$ for the derivative test by the
+bounded second physical derivative in sample norm.
+Taylor expansion thus costs
+$O(d^{-0.47}P_*+P_*^2)$ in the value test. For the
+single-row derivative, the same grid and the held-out
+test of \cite{seq} give $\pl d^{-1}$ at the initial
+bulk point on the span, using a scaled derivative.
+Logarithmic movements of the scaled bulk row cost
+$\pl d^{-1}$ by the bounded second physical derivative.
+The displacement off the span costs
+$O(d^{-1/2}P_*)$ by Cauchy--Schwarz. The low estimate
+follows directly from the normalization.
+
+For the older fitted neurons we have
+\begin{equation}\label{eq:oldcross}
+                     |\mathsf A(0)^*H_*|
+                        \lesssim P_*+d^{-0.48}.
+\end{equation}
+Take one old block and set all weights of $w_*$ on it
+outside $I_j$ to zero. At this altered state the
+population test is zero since each projected old
+derivative uses at least two old bits. The change costs
+$O(P_*+N/\sqrt d)$ by the initial coordinate bound
+and bounded directional moments. This population bound
+passes to the empirical one by the net test of \cite{seq}
+with error $\pl\sqrt{d/n}$, uniformly in bounded $w_*$.
+
+\paragraph{Averaged Hessian and subtraction.}
+Let $\mathcal G$ be the Hessian in $(A,W)$ of
+\[
+      \tfrac12\|\mathcal B(A,W)+H_* A_*\|_n^2
+                  +p_0^\top(L^\top A+C(W))
+\]
+averaged between the fit and the actual state.
+Up to provisional bounds
+\[
+     |E_b|+|Q_0|\le 2d^{1.08},\qquad |E_o|\le 2d^{1.27}
+\]
+and within inverse powers of the reduced path, we have
+\[
+   \mathcal G_{bb}=HH^\top,\qquad
+   \|\mathcal G_{bo}\|\lesssim d^{-0.23},\qquad
+                     \|\mathcal G_{oo}\|\lesssim1 .
+\]
+Indeed $|W|/b=O(d^{-0.23})$ suffices for the mixed block
+by the cross bound at zero and bounded second derivatives.
+During growth to $s$, and with no growing row,
+$\mathcal G_{oo}\succeq cI$ by Lemma~\ref{lem:geom} and
+its empirical version above. Changes due to $W/b$,
+$|A|/b$ and $|p_0|/b$ are $o(1)$ and the extra Hessian
+term due to $H_* A_*$ is at most $C|a_*|=O(s^3)$ by
+\eqref{eq:hyp}. Take $s$ small. We do not need this
+lower bound once $x=s$ is reached.
+
+Put $U_0=(U,V)$ and
+$\mathcal F=(HH_*,\mathsf A(V)^*H_*) A_*$.
+Then subtraction in \eqref{eq:phys} gives
+\begin{align*}
+ \dot E&=-\mathcal G E-\mathcal D_W^*Q_0
+                              -\mathcal F-\dot U_0,\\
+ J_0 Q_0&=L^\top E_b+C(W)-C(V)+L_*A_* .
+\end{align*}
+The bulk part of $\mathcal F$ has norm at most
+$C J_*d^{-0.44}$. Its old part has norm at most
+$C J_*(P_*+d^{-0.48})$ by \eqref{eq:oldcross} and
+$|V|\le d^{0.54}$.
+
+\paragraph{The velocity estimate.}
+For the slow velocity we use
+\begin{align}
+ |Z'-\mathcal V(Z)|\pl\ %
+  &|E_b|+|Q_0|+d^{-0.48}(J_*+|E_o|)+d^{-70}\notag\\
+  &+ |E_b|\left(d^{-0.48}|E|+d^{-1}|Q_0|
+                                  +J_*d^{-0.72}\right).
+ \label{eq:vel}
+\end{align}
+To check it, the actual row velocity is
+\[
+   A_i\left(\nabla G(z_i)
+        -\nabla_{z_i}\ip{H_i}{H^\top E_b+T(W)-T(V)+H_*A_*}_n
+        - (\nabla L_i)^\top Q_0\right),
+\]
+where the tested vector is held fixed. Subtract the
+fitted velocity and expand $A_i=U_i+(E_b)_i$.
+All terms except products of $(E_b)_i$ with test
+errors use \eqref{eq:red}, the high derivative stack
+$H_1$ and the weighted low stack. In the products
+use also $|\nabla L_i|\lesssim (dM)^{-1/2}$ in
+operator norm, and crucially the \emph{individual}
+scaled derivative estimate of \eqref{eq:cross} against
+the growing row. This proves \eqref{eq:vel}.
+Under our provisional bounds
+$|\dot Z|\pl d^{-2}(\sqrt m+d^{1.87})$, since for
+instance $1.08+1.27-0.48=1.87$. Thus
+\[
+            |\dot U_0|+\|\dot L\|\lesssim d^{-0.10}
+\]
+by \eqref{eq:lip} and the low derivative stack.
+
+\paragraph{Damping.}
+Differentiate the low equation and use the first as
+in \cite{seq}, obtaining
+\begin{align*}
+ J_0\dot Q_0={}&-\mathcal D_W\mathcal D_W^* Q_0
+    -\mathcal D_W(\mathcal G E+\mathcal F+\dot U_0)
+    +\dot L^\top E_b\\
+    &+(\mathcal D_W-\mathcal D_V)\dot U_0
+                              +(L_*A_*)^{\boldsymbol\cdot}.
+\end{align*}
+The term $\mathcal D_W\mathcal G E$ is
+\[
+    \sigma^2 J_0 Q_0+
+     O(d^{-0.48}|E_b|+d^{-0.23}|E_o|+J_* M^{-1/2}),
+\]
+by the block estimates, the low equation, and
+$\|C'(W)\|\lesssim M^{-1/2}$. Also
+$|(L_*A_*)^{\boldsymbol\cdot}|\lesssim J_*M^{-1/2}$
+and $\mathcal D_W\mathcal D_W^*\succeq cI$.
+Measuring $Q_0$ by
+$q_0=\sqrt M|J_0^{1/2}Q_0|\asymp |Q_0|$, we get
+\begin{align*}
+ \dot q_0&\le M[-c q_0+C(d^{-0.10}|E_b|+
+                   d^{-0.23}|E_o|+J_*d^{-0.44}+d^{-0.10})],\\
+ \frac{\dif |E_b|}{\dif t}&\le-c|E_b|+
+              C(q_0+d^{-0.23}|E_o|+J_*d^{-0.44}+d^{-0.10}).
+\end{align*}
+During growth to $s$ or with the extra row absent,
+\[
+ \frac{\dif |E_o|}{\dif t}\le-c|E_o|+
+  C\left(d^{-0.23}|E_b|+M^{-1/2}q_0+
+            J_*(P_*+d^{-0.48})+d^{-0.10}\right).
+\]
+Take suprema with a small positive exponential weight,
+integrating the last inequalities from the start of
+the interval as in \cite{seq}. The forcing envelopes
+$J_*,P_*$ are nondecreasing. Absorb the small couplings
+between the three variables. In the first two inequalities
+the contribution from the old forcing costs at most
+$C J_* d^{-0.46}$, and in the third the bulk forcing
+costs at most $C J_* d^{-0.67}$. This proves
+\eqref{eq:fast}, including the exponential relaxation
+when the extra row is absent. These estimates improve
+the provisional ones, allowing a larger fixed multiplier
+for the initial allowances when there is no growing row.
+For the old bound during growth one uses
+$J_*\le s^3 b$ with $s$ small enough. After growth
+the first two inequalities suffice, using the hypothesis
+on $|E_o|$ and $J_*=b$.
+
+Finally the integrated cost in \eqref{eq:vel} is
+inverse polynomial. During an episode the additional
+terms are bounded up to logarithms by
+\[
+ \int_{K/2}^{C\sqrt d}(y^3d^{-0.44}+y^6 d^{-1.15})
+                                    \,y^{-5}\dif y
+      +d^{-2}(b d^{-0.44}+b^2d^{-1.15}) .
+\]
+Here $0.44+0.23+0.48=1.15$. For a large starting
+error followed by relaxation the extra cost is at
+most $\pl d^{-2+1.68}$, using $2(1.08)-0.48=1.68$.
+The remaining costs are inverse polynomial since the
+slow horizon is at most one. Use \eqref{eq:lip} and
+the logarithmic integral of $h_0^4$ to close the distance
+estimate by Gronwall. This proves the lemma by
+continuation.
+\end{proof}

@@ -1,0 +1,104 @@
+\section{Understanding the escape test}\label{sec:test}
+
+Write $\Pi=I_r-ee^\top$ and use $\tau=\exp(t)$ temporarily.
+For a real $b$ put $D=\sqrt\tau V_b(\tau)$ with $V_b(0)=be$.
+Equation \eqref{eq:test}, allowing this more general starting
+amplitude, becomes
+\begin{align}
+ V_b'&=-\frac{\Pi V_b}{4\tau}+N(\tau,V_b),\notag\\
+ N(\tau,V)&=a[P(V)e+(e^\top V)\nabla P(V)]
+                       +4a^2\tau P(V)\nabla P(V).       \label{eq:V}
+\end{align}
+In integral form,
+\[
+ V_b(\tau)=be+
+   \int_0^\tau [ee^\top+(u/\tau)^{1/4}\Pi]N(u,V_b(u))\,\dd u .
+\]
+This is a contraction on a sufficiently short interval
+in a fixed sup norm ball about $be$. Conversely the integral
+equation is forced by boundedness and the stated initial
+condition. Ordinary uniqueness applies thereafter. By scaling,
+$V_b(\tau)=b V_1(b^2\tau)$ for $b\ne0$, and $V_0=0$.
+This explains why the largest absolute initial amplitude
+will be decisive.
+
+For $D$ from \eqref{eq:test} write $R_0=|D|$, $\theta=D/R_0$,
+and $g=F_0(D)/R_0=e^\top\theta+4aR_0^2 P(\theta)$.
+The radius is initially positive, and with derivatives now
+in $t$,
+\[
+ \frac{\dot R_0}{R_0}=\tfrac14[1+g(3g-2e^\top\theta)]
+                       \ge \tfrac16,\qquad
+ \dot\theta=\tfrac14 g\nabla_{\mathbb S}g ,
+\]
+where the spherical gradient holds $R_0$ fixed. Whenever
+$|g|>1$,
+\[
+          \frac{\dd}{\dd t}(|g|-1)
+                \ge 2\frac{\dot R_0}{R_0}(|g|-1) .
+\]
+Indeed the angular part of the derivative of $|g|$ is
+nonnegative. Thus $|g|\gtrsim R_0^2$ from then on,
+and for large radii $\dot R_0\asymp R_0^5$.
+This forces finite escape. Conversely $|g|\le1$ throughout
+would give at most exponential growth. At finite escape
+we have, for some $c_1>0$ and all sufficiently late times,
+\begin{equation}\label{eq:asym}
+       |P(\theta)|\ge c_1,\qquad
+                     R_0\asymp(t_*-t)^{-1/4}.
+\end{equation}
+The same statements hold for $V_1/|V_1|$ and $|V_1|$ in
+the variable $\tau$ near $\exp(t_*)$.
+
+If $\nabla P(e)=0$ then $P(e)=0$ by homogeneity, and
+$V_1=e$ is the solution. If $P(e)>0$ then
+$g=1+4aP(e)\tau+O(\tau^2)$ initially. When $P(e)=0$
+but $\nabla P(e)\ne0$, the integral equation gives
+$\theta=e+(4a/5)\tau\nabla P(e)+O(\tau^2)$ with a nonzero
+tangential increment. Since $e^\top\theta=1-|\theta-e|^2/2$,
+\[
+      g=1+\tfrac{72}{25}a^2|\nabla P(e)|^2\tau^2
+                                              +O(\tau^3).
+\]
+Finally when $\nabla P(e)$ is parallel to $e$ and $P(e)<0$,
+$\theta=e$ stays fixed. Then $g=1+4aR_0^2 P(e)$ eventually
+passes below $-1$ since $R_0$ increases at least exponentially
+until escape. This proves the consequences given above.
+
+\paragraph{The scalar transition can depend strongly on the sign.}
+When $\nabla P(e)$ is parallel to $e$ and $P(e)\ne0$,
+set $k=4aP(e)$, $s=\sign k$ and $w=|k|R_0^2$. Then
+\[
+    \dot w=wQ(w)/2,\qquad Q(w)=2+4sw+3w^2,\qquad
+        t=\log(w/|k|)+o(1)\quad(w\downarrow0).
+\]
+Since $2/(wQ)=1/w-Q'/(2Q)-2s/Q$, integration gives
+\[
+ \exp(t_*)=
+   \frac{\sqrt{2/3}}{|k|}
+       \exp\left(-s\sqrt2\left[\pi/2-\arctan(s\sqrt2)\right]\right).
+\]
+For example, three-bit majority has $P(e)>0$ and
+$\exp(t_*)\approx1.71$. For five-bit majority with the
+answer reversed when the sum has magnitude one, we have
+$p=\sqrt5/8$ and all ten third-level coefficients equal
+$1/8$. Hence $P(e)<0$ and $\exp(t_*)\approx387.43$.
+The two directions are fixed by permutation symmetry.
+
+\paragraph{A selector that reveals a new bit.}
+As a variation on the selector of Section~1, take
+\[
+ Y=
+ \begin{cases}
+ X_1,& X_4X_5=1,\\
+ X_2,& X_4X_5=-1,\ X_6X_7=1,\\
+ X_1X_2X_3,& X_4X_5=-1,\ X_6X_7=-1 .
+ \end{cases}
+\]
+Here $p e=(1/2,1/4,0,\ldots,0)$ and
+$\wh f(\{1,2,3\})=1/4$. No other cubic coefficient involves
+both $X_1$ and $X_2$. Thus $P(e)=0$ but $\nabla P(e)$ is
+a nonzero multiple of the third coordinate vector.
+The initial direction alone contains no cubic signal,
+yet \eqref{eq:V} turns a row towards $X_3$ and the theorem
+gives a constant improvement.

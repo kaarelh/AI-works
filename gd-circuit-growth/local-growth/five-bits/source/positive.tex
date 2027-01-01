@@ -1,0 +1,164 @@
+\section{Four convergent flows}
+
+For each rule below combine coordinates of equal
+initial weights into groups. Let $n=(n_1,\ldots,n_l)$
+be the group sizes, $x=(x_1,\ldots,x_l)$ the sums of
+their signs. Use the following order, where the weight
+column gives the fitted common weight in each group.
+The final column gives the direction maximizing the
+cubic, before unit normalization.
+\begin{equation}\label{eq:group}
+\begin{array}{c|c|c|c|c}
+ &n&g&\text{weights}&\text{direction}\\\hline
+\mathrm T &(4,1)&
+   \text{reversed unanimity, ties by }x_2
+   &(s,t)&(1,(\sqrt{17}-3)/2)\\
+\mathrm H &(2,3)&\sgn(2x_1+x_2)&(t,s)&(1,1/\sqrt2)\\
+\mathrm P_3 &(3,2)&2\sgn_0(2x_1+x_2)-x_1
+   &(s,t)&(1,(\sqrt5-1)/2)\\
+\mathrm P_2 &(2,1,2)&2\sgn_0(3x_1+2x_2+x_3)-x_1-x_2
+   &(s,b,t)&(1,7/\sqrt{60},3/\sqrt{60})
+\end{array}
+\end{equation}
+Here $\sgn_0$ is zero on a tie. We have permuted the
+coordinates of $\mathrm H$ for this table.
+The expressions for $\mathrm P_j$ follow by checking
+when the weighted sum of the first three bits ties
+the two other bits. Equivalently use the realizations
+in \cite{static}.
+
+\paragraph{Maximizers.}
+For clarity, denote the signed coordinates in the
+groups by $A,B,C$ in order, and write $e_i(A)$ for
+the elementary symmetric polynomial in the first
+group, with the same notation for the others. In
+the following table the entries of the arguments of
+$Q$ may be real. The formulas follow by expansion of
+the four rules, with $g_0=-Q(X)+q_5\chi_{[5]}/8$.
+\[
+\begin{array}{c|l|c}
+ & 8Q & q_5 \\\hline
+ \mathrm T &3e_3(A)+e_2(A)e_1(B)&3\\
+ \mathrm H &2(e_2(A)e_1(B)+e_3(B))&2\\
+ \mathrm P_3 &5e_3(A)+e_2(A)e_1(B)+e_1(A)e_2(B)&3\\
+ \mathrm P_2 &2\big(e_2(A)(3e_1(B)+e_1(C))+e_1(B)e_2(C)\big)&2
+\end{array}
+\]
+All coefficients in the cubic are nonnegative.
+At fixed group norms the maximum is attained at
+equal positive entries within each nonzero group,
+by absolute values and the elementary symmetric mean
+inequality. For the first three cases restrict first
+to two positive group weights, with $u$ the ratio of
+the second to the first. The respective objectives
+for $8Q$ are
+\[
+  \frac{12+6u}{(4+u^2)^{3/2}},\qquad
+  \frac{2(3u+u^3)}{(2+3u^2)^{3/2}},\qquad
+  \frac{5+6u+3u^2}{(3+2u^2)^{3/2}} .
+\]
+Differentiation gives the unique maxima in
+\eqref{eq:group}, with strictly negative second
+derivative, also beating zero group weights.
+
+For $\mathrm P_2$ maximize $3s^2 b+2s^2t+b t^2$
+under $2s^2+b^2+2t^2=1$. At $s=0$ the best value
+is $1/(3\sqrt3)$, less than the value
+$1/\sqrt3$ at $s=b=1/\sqrt3,t=0$. A maximizer
+with $s>0$ must have $b,t>0$ by the positive
+one-sided derivatives at zero. Eliminate $s^2$.
+The critical equations reduce to $s^2=2bt+2t^2$ and
+$7(t/b)^2+4(t/b)-3=0$, giving the last row in
+\eqref{eq:group}. The Hessian in $(b,t)$ after
+elimination has diagonal $-9b-2t,-4b-12t$ and
+off-diagonal $-2b-4t$, so is negative definite
+at that point.
+
+For every row, each group has a positive-degree term
+with positive coefficient at this maximum. Thus unequal
+magnitudes lose strictly, with negative spherical
+curvature in all zero-sum directions by fixing the
+norm of two equal entries and rotating them. Both
+their sum and product decrease to second order.
+Permutation symmetry makes each zero-sum Hessian
+block scalar with no mixed terms. Equality of signs
+in the absolute bound requires the product on every
+displayed triple to be positive. For $\mathrm T$ and
+$\mathrm P_3$ this forces all signs positive. For
+$\mathrm H$ the last three are positive and the first
+two agree. For $\mathrm P_2$ first note that the
+products from both first-group entries and any one
+of the last three must be positive. So the last three
+agree, and their own product forces positivity.
+The first two again agree. Reversing the first two
+together preserves both the cubic and quintic whenever
+this freedom occurs. Hence it preserves $g_0$.
+It suffices in each case to study the positive direction.
+
+\paragraph{Equations.}
+Let $\theta$ denote the group weights in
+\eqref{eq:group}. Permutation symmetry of $g_0$ gives
+equal weights within each group in \eqref{eq:flow}.
+Write
+\[
+ H=P\phi(\theta^\top x+rG),\qquad
+ Y_2=\|g_0\|_2^2,\quad D=\|H\|_2^2,\quad
+ T=\ip{g_0}{H},\quad J=(Y_2-2aT+a^2 D)/2.
+\]
+Use $w=r^2$ as variance. The grouped flow is
+\begin{equation}\label{eq:field}
+ \begin{split}
+ \dot\theta_j &=a(T_{\theta_j}-a D_{\theta_j}/2)/n_j,
+ \qquad \dot r=a r(2T_w-aD_w),\\
+ \dot a&=T-aD.
+ \end{split}
+\end{equation}
+The metric is ordinary Euclidean in
+$(\sqrt{n_1}\theta_1,\ldots,\sqrt{n_l}\theta_l,r,a)$.
+The noise coordinate stays positive for finite time.
+
+\paragraph{Coordinates for saturation.}
+The exact fits used below involve diverging weights.
+Define new coordinates by the following table, omitting
+unused columns. The symbols $z,y$ denote exponential
+coordinates, and $v$ denotes a bounded activation.
+\begin{equation}\label{eq:saturate}
+\begin{array}{c|c|c|c|c|c}
+ & z & y &v& v_0 &a_0\\\hline
+ \mathrm T & e^{-4s}&-&\tanh t&1/3&3\\
+ \mathrm H & e^{-2s}& e^{-2(2t-3s)}&-&-&1\\
+ \mathrm P_3 & e^{-2s}&-&\tanh(s-2t)&0&2\\
+ \mathrm P_2 & e^{-2b}&e^{-2(2s-b-2t)}&\tanh(b-2t)&0&2
+\end{array}
+\end{equation}
+The weights are recovered smoothly for positive
+$z,y$ and $|v|<1$. For the closure we allow $z,y$
+to be zero. When $r=0$, the hidden activation on
+each assignment extends continuously to that closure,
+and at the corner $z=y=0,v=v_0$ it agrees after
+projection with $g_0/a_0$. Indeed at this corner only
+the bounded logits giving value $v$ or $-v$ avoid
+saturation. We give the precise formulas below.
+
+\begin{lemma}[Entry]\label{lem:entry}
+For \eqref{eq:flow} with any of the positive directions
+above and sufficiently large $d$, the trajectory reaches
+the interior of the indicated box, with $0<r<10^{-5}$,
+$a>0$ and $\sqrt{2J}<\epsilon_0$. The time needed from
+reset to entry is bounded independently of $d$.
+\begin{equation}\label{eq:box}
+\begin{array}{c|c|c|c|c}
+ &z&y&v&\epsilon_0\\ \hline
+ \mathrm T &[0,.04]&-&[.25,.4]&.02\\
+ \mathrm H &[0,.32]&[0,.32]&-&.08\\
+ \mathrm P_3 &[0,.14]&-&[-.18,.18]&.065\\
+ \mathrm P_2 &[0,.18]&[0,.18]&[-.16,.16]&.08
+\end{array}
+\end{equation}
+\end{lemma}
+
+The proof of Lemma~\ref{lem:entry} uses interval
+enclosures of \eqref{eq:field}. Details are given
+in the appendix. A small error here by itself would
+only give a fixed tolerance. We next prove that the
+error tends to zero.

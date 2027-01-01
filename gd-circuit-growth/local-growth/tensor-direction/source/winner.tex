@@ -1,0 +1,228 @@
+\section{Feedback when one row separates}\label{sec:winner}
+
+Assume $\lambda>0$. Let $t_0=D\tau_0$ and use $*$ to
+denote the first row of Lemma~\ref{lem:race}. Write
+$w=w_*$, $w^0=w_*^0$, $a_*$ for its physical readout,
+$H_*=H(\sqrt d\,w)$ and $L_*=L(\sqrt d\,w)$.
+Define
+\[
+ x=|w-w^0|,\quad y=\sqrt d\,x,\quad
+ \theta=(w-w^0)/x,\quad u=a_*/x^k,\quad x_b=Y_0/\sqrt d .
+\]
+Flipping both $w,w^0$ and $a_*$ if necessary, we can assume
+at $t_0$ that
+\begin{equation}\label{eq:start}
+ x\sim x_b,\qquad Q(\theta)=\lambda_d-o(1),\qquad
+          u=\nu Q(\theta)/\sigma^2+o(1).
+\end{equation}
+Indeed by \eqref{eq:track1}--\eqref{eq:track2} the initial
+displacement in $z$ is within $d^{-c}$ of $\zeta_*-g_*$.
+For the readout, Taylor expand $Q(g_*+y\theta)$ and
+$q_\ell(g_*+y\theta)$ at $g_*$. With high probability
+$[Q](g_i)+\sup_\tau[q_\ell](g_i)\le N^{C_0}$ for a
+constant independent of $A_0$. This follows from Gaussian
+hypercontractivity on a polynomial mesh using $|\ell'|\le C$
+to interpolate. Take $A_0$ sufficiently large so the degree-$k$
+term dominates. We can include both possible orientations in
+all conditional estimates below.
+
+From now on use $Z,H,L,A$ for the other rows, the bulk.
+Use $U,P$ for their optimum from \eqref{eq:saddle} ignoring
+the selected row, $\bar Z$ for their reduced path with it
+omitted from initialization, and retain $p$ for the full
+system variable in \eqref{eq:actual}. By
+Proposition~\ref{prop:track} we start with
+\[
+      |Z-\bar Z|+|A-U|+|p-P|\le d^{-c}
+                              \qquad(t=t_0).
+\]
+Our goal is to reach a small fixed $x=\delta>0$, with
+$\theta$ still nearly optimal.
+
+\subsection{A conditional estimate for large rows}
+
+Fix $0<\xi<\min(1-\beta,3\beta-2)/100$ and let
+$\mathcal W_i$ be any specified list of at most
+$\exp(C N^2)$ bounded physical vectors depending on the
+initial hidden row $g_i$ and deterministic data only.
+The following estimates hold with high probability
+simultaneously for all possible choices of the omitted
+index $i$, for the bulk within a small fixed inverse power
+of its reduced path in $Z$, and for $w$ within distance
+$d^{-1/2+\xi}$ of $\mathcal W_i$:
+\begin{align}
+    |H H_*^\top|+\|H\,\partial_w H_*^\top\|&\pl d^{-1/2+\xi},
+    & |H H_*^\top|_\infty&\pl d^{-1+2\xi},\notag\\
+    |L_*|+\|\partial_w L_*\|&\lesssim M^{-1/2},
+    & |H_1 H_*^\top|&\pl d^{-1/2}.
+                                                       \label{eq:tube}
+\end{align}
+Here we only require the bulk comparison when the reference
+rows have at most logarithmic displacements. Its other bounds
+are used below for the actual choice $i=*$.
+
+To verify the estimates, condition on $g_i$ and hold a list
+vector fixed. For the initial bulk the high column has
+entries $\tf(b^{-1})$ by \eqref{eq:random}. For the
+derivative matrix in physical $w$, each initial bulk row
+has length $\tf(\sqrt d/b)$ by the same bound on each
+coordinate. Its second moment operator has norm $O(b^{-2})$
+by the directional derivative bound and the second moment
+version of \eqref{eq:random}. Truncate the rows at the
+indicated threshold and apply matrix Chernoff to the sum
+of their outer products, increasing the threshold by a
+power of $N$ so that failure probability is at most
+$\exp(-N^3)$. This gives operator norm
+$\tf((\sqrt m+\sqrt d)/b)$. The truncations have still
+smaller failure probability by \eqref{eq:random}.
+For the initial entrywise bound also use that both physical
+gradients of a single tested entry have norm
+$\tf(\sqrt d/b)$, by \eqref{eq:random} including $H_1$.
+All these estimates admit a union bound over the lists.
+Then as in \cite[Section~7]{parity}, moving the bulk costs
+$\tf(d^{-1/2})$ for the operator estimates by \eqref{eq:stacks}
+and moving the leader costs $O(d^{-1/2+\xi})$ by bounded
+directional derivatives. For individual entries use Taylor
+expansion in the two physical rows through first order with
+bounded second derivatives. The last line of \eqref{eq:tube}
+uses \eqref{eq:matrix} and \eqref{eq:stacks} directly.
+
+\subsection{Effective equations inside the tube}
+
+Suppose for now that $w$ stays in the indicated tube around
+a list to be constructed. Work with
+$x_b/2\le x\le\delta\le1$ and the provisional bounds
+\begin{equation}\label{eq:hyp}
+ \dot x\asymp x^{2k-1},\quad c_0\le u\le C_0,\quad
+ |\dot a_*|\le C_0 x^k,\qquad |\dot w|\le C_0 ,
+\end{equation}
+taking fixed constants with slack. The elapsed time of such
+an interval from $t_0$ is $O(x_b^{-2k+2})$, within
+$D\Delta/2$. Then with $E=A-U$, $V=p-P$ we have
+\begin{align}
+ |Z-\bar Z|&\le d^{-c},\qquad
+ |E|+|V|\pl d^{-c}+y^k/\sqrt M,\qquad
+       |E|_\infty\pl d^{-c}+y^k/M .
+                                                       \label{eq:bulk}
+\end{align}
+For this we apply the bulk feedback estimate of
+\cite[Section~7]{parity}. The hypotheses needed there are
+$y'\asymp y^{2k-1}$, $|A_*|+|\dot A_*|\lesssim y^k$,
+bounded $|\dot w|$, the estimates \eqref{eq:tube},
+and the reduced-path derivative, stability and tracking
+estimates of Section~\ref{sec:tracking}. These hold here
+with displacement $x$ replacing their signal length.
+In particular the bulk equations there use the exact $P$,
+and when bounding the gradient of a fitted row we use
+the identity with $\mathcal R_\tau,\widetilde P$.
+No time derivative of the shift is needed.
+
+For clarity, the estimates close as follows. The equations
+for the readout errors, up to negligible interpolation
+errors, are
+\begin{align*}
+ \dot E&=-HH^\top E-L V-H H_*^\top A_*-\dot U,\qquad
+          L^\top E=J_0 V-L_*^\top A_* ,\\
+ J_0\dot V&=-L^\top L V-L^\top(HH^\top E+H H_*^\top A_*+\dot U)
+         +\dot L^\top E+(L_*^\top A_*)^{\boldsymbol\cdot}.
+\end{align*}
+By \eqref{eq:stacks}, \eqref{eq:tube} and the fitted derivative
+bounds,
+\[
+ |Z'-\mathcal V(Z)|\pl
+      (1+|E|_\infty)(|E|+|V|+y^k d^{-1/2}).
+\]
+With an extra $d^{a}$ factor in the provisional readout
+bounds this gives
+\[
+ |\dot Z|\pl d^{2a} D^{-1}
+       \left(\sqrt m+1+y^k/\sqrt M+y^{2k}/M^{3/2}\right)
+       \le d^{-c_1},
+\]
+since $D^{-1} b^2/M^{3/2}=d/M^{3/2}$ decays by a fixed
+power. Thus $|\dot U|+\|\dot L\|\le d^{-c_2}$ for some
+$c_2>0$ independent of small $a$. In the $V$ equation
+replace $L^\top HH^\top E$ by $\sigma^2(J_0 V-L_*^\top A_*)$
+with error $\tf(d^{-1/2})|E|$.
+Use $L^\top L=I+o(1)$ and convolution against
+$J_0^{-1}\exp(-tJ_0^{-1})$, whose integrated operator norm
+is bounded by the number of distinct diagonal entries.
+This preserves the bound on $|V|$, absorbing $o(1)|V|$
+and using the polynomial savings multiplying $|E|$.
+Constant-rate damping gives the bound on $|E|$. Keeping
+only $\sigma^2 I$ as damping costs per entry at most
+$\tf(d^{-1/2}|E|+M^{-1/2}|V|+d^{-1+2\xi}y^k+d^{-c_2})$,
+which gives the last bound of \eqref{eq:bulk}. Finally
+the bulk velocity error integrated in slow time costs
+at most
+\[
+ \tf(d^{-c})+\tf(1)
+       \int_{Y_0/2}^{C\sqrt d}
+         \left(\frac{y^k}{\sqrt M}+\frac{y^{2k}}{M^{3/2}}\right)
+                             \frac{\dd y}{y^{2k-1}}
+       \pl d^{-c}+M^{-1/2}+d/M^{3/2}.
+\]
+The differential estimate \eqref{eq:diff} with
+\eqref{eq:envelope} closes the comparison by Gronwall as in
+the cited proof. Take the bulk distance stop sufficiently
+loose among fixed inverse powers and the readout exponent
+$c$ smaller than $c_2$ and the initial exponent.
+
+\paragraph{The prediction tested at the moving row.}
+Write $\Psi(z)=H(z)H^\top U+L(z)P$ using the current bulk.
+We need a bound valid even with the nonzero low adjustment.
+For $z=\sqrt d\,w=g_*+y\theta$ with $y\ge Y_0/2$,
+\begin{equation}\label{eq:psi}
+   |\Psi(z)|/y^k+|\partial\Psi(z)|/y^{k-1}
+           \le C\big(d^{-1/2}+N^{C_1}/y^2\big).
+\end{equation}
+Here and below $C_1$ may increase a fixed number of times
+but is independent of $A_0$. First use the deleted
+reference path. For the high part use \eqref{eq:missing}
+and Taylor expansion at $g_*$ through total derivative
+order $k-1$. The order-$k$ remainder has directional bound
+$C d^{-k/2}|H^\top U|\pl\sqrt m/b$. This proves a bound
+$\tf(\sqrt m/b)=o(d^{-1/2})$ after division by the
+displayed powers of $y$. For the low part we now have
+only $|P|\lesssim\sqrt m$, by \eqref{eq:track1} and
+$|\ell|\le C$. At $g_*$ all needed derivatives of the
+low term are at most $N^{C_1}$: use \eqref{eq:missing} for
+$\widetilde P$ and \eqref{eq:random} on a polynomial
+mesh for the deterministic $\Pa$. The constants for the
+latter can be chosen independently of $A_0$ since
+$|\ell|+|\ell'|\le C$. Expand through order $k-3$ and
+use the directional remainder of total order $k-2$,
+bounded by $C d^{-(k-2)/2} M^{-1/2}\sqrt m=O(1)$.
+This gives $O(N^{C_1}/y^2)$ after division, also for
+the gradient, taking one free index by duality.
+Finally, the changes in $H^\top U,P$ on returning to
+the actual bulk are $d^{-c}$ by \eqref{eq:bulk},
+\eqref{eq:diff} and \eqref{eq:stacks}. Their contributions
+are absorbed in \eqref{eq:psi} by \eqref{eq:matrix}.
+
+Put
+\[
+   T(w)=\E Y\phi(w^\top X),\qquad q(w)=|H(\sqrt d\,w)|^2,\qquad
+       \mathcal E_y=d^{-1/2}+N^{C_1}/y^2 .
+\]
+The selected equations on the empirical interpolation are
+therefore
+\begin{align}
+  \dot a_* &=T(w)-q(w)a_*+O(x^k\mathcal E_y),\notag\\
+  \dot w&=a_*\left(\nabla T(w)-\tfrac12 a_*\nabla q(w)
+                             +O(x^{k-1}\mathcal E_y)\right).
+                                                       \label{eq:effective}
+\end{align}
+Indeed in addition to \eqref{eq:psi} the scaled row test
+has the two terms $H_* H^\top E+L_* V$.
+After normalization their values and physical derivatives
+are bounded by
+\[
+   \tf\left((d^{-1/2+\xi}|E|+M^{-1/2}|V|)
+              (y^{-k}+d^{-1/2} y^{1-k})\right)
+\]
+by \eqref{eq:tube}. Inserting \eqref{eq:bulk} gives
+$o(d^{-1/2})+o(y^{-2})$ since $\beta>2/3$ and
+$y\lesssim\sqrt d$. The interpolation errors are negligible
+on these scales. This establishes the effective equations,
+subject to verifying the tube and the growth hypotheses.

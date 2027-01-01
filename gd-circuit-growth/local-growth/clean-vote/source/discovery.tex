@@ -1,0 +1,373 @@
+\section{From a growing direction to a new joint fit}
+\label{sec:discovery}
+We now prove the provisional bounds of
+Section~\ref{sec:transition} from its effective equations.
+The old neurons remain close to their \emph{joint} optimum
+until the new neuron reaches macroscopic size. At that
+point the whole list relaxes to a different joint optimum.
+Throughout this section primes on parameters refer to
+$\xi$ time.
+
+Suppose the fresh neuron is directed toward an unlearned
+block $j$ and write
+\[
+ w_*=(x\theta,v)\quad\text{on } I,\ I^c,\qquad
+ |\theta|=1,\qquad A_*=\beta x^3,\qquad
+ e_j^+=\one_{I_j}/\sqrt5 .
+\]
+Let $e$ be the unit direction of the initial weight off
+$I$, so $\mathcal S=\R^I+\R e$. We start at
+$x_0=(K+O(d^{-c}))/\sqrt d$, with
+\[
+ \theta=e_j^++o(1),\quad \beta=c_3\lambda/\sigma^2+o(1),
+ \quad |v-e|=o(1),\quad |e|_\infty\le 2N/\sqrt d .
+\]
+The change of $v$ from the initial off-$I$ weight is
+at most $d^{-c}/\sqrt d$. Write
+$D_o=|\omega-\omega^\act|$ for the distance of the
+normalized, translated old list to its stationary point.
+Initially $D_o\le d^{-c}/b$. Section~\ref{sec:assembly}
+verifies these hypotheses. Until a small fixed $x=s$
+we stop provisionally when $\theta,\beta,v$ leave
+small fixed neighborhoods of their starting values,
+or $D_o$ becomes larger than a small constant.
+
+\subsection{Old motion during small growth}
+
+The derivatives of $\mathcal J$ of orders two and three
+are uniformly bounded in operator norm here, and more
+generally as long as the old list is in its fixed ball
+and the fresh neuron stays bounded. Indeed the estimates
+in Lemmas~\ref{lem:test} and~\ref{lem:joint} apply with
+one additional bounded neuron. In particular the
+old Hessian stays uniformly positive for small $s$.
+
+We use the following elementary damping estimate.
+Let $z=(z_A,z_w)$ satisfy
+\[
+   M_0 z'=-H z+f,\qquad M_0=\diag(\gamma^2 I,I),
+                         \qquad cI\le H\le CI .
+\]
+Then $|z|$ is bounded by a constant times its initial
+size plus the running supremum of $|f|$, uniformly in
+$\gamma\le1$ and even for varying $H$. Indeed
+$(z^\top M_0z)'\le-c|z|^2+C|f|^2$ bounds $|z_w|$.
+Use next the upper derivative
+$|z_A|'\le\gamma^{-2}(-c|z_A|+C|z_w|+|f|)$.
+For constant forcing bounds the same proof gives
+exponential decay of the initial contribution with
+a fixed positive rate, by integrating the second
+inequality with a slightly smaller rate.
+
+At the old stationary point the forcing from the
+new neuron is controlled by
+\[
+  |DF_\act(\omega^\act)^*\Phi(w_*)|
+      \lesssim x^2(|\theta-e_j^+|+q^{-1}).
+\]
+To see this, any old list supported in $I$ gives zero
+pairing at $x=0$ and zero first $x$ derivative there.
+An old internal test after projection uses $I$ only
+and is orthogonal to the linear forms. An external
+test is a linear form outside $I$ times a centered
+even function of $I$. These give the two cancellations
+by independence and symmetry. At the template list
+and $\theta=e_j^+$ the pairing vanishes identically,
+by the disjoint blocks and the two internal signs
+required in every old test. The result follows by
+Taylor expansion through the second derivative,
+using \eqref{eq:shifts}. Its Lipschitz bounds in
+$\theta$ and the list follow from the bounded first
+two derivatives of $F_\act$ into $L^2$ and fixed
+linear-form moments.
+
+Set $H_\theta(x)=\sup_{x_0\le t\le x}|\theta(t)-e_j^+|$
+using $x$ as clock under the provisional positive speed.
+The damping estimate with \eqref{eq:error} gives
+\begin{equation}\label{eq:odist}
+ D_o\lesssim x^5(H_\theta+q^{-1})+d^{-0.80}x^3+d^{-c}/b .
+\end{equation}
+In particular the old perturbation divided by $x^3$
+is at most $C x^2 H_\theta+o(1)$.
+
+\subsection{Fresh tests and the nuisance direction}
+
+At the stationary old list set
+\[
+  S=x^{-3}\ip{r_\act}{\Phi(x\theta,v)},\qquad
+           D=\|\Phi(x\theta,v)\|_2^2 .
+\]
+The Taylor coefficients before division in $S$ vanish
+through order two by oddness, linear projection and
+support on $I$. The integral remainder and
+Lemma~\ref{lem:test} give uniformly bounded derivatives
+through any fixed order, with
+\[
+  S=-\E[\phi'''(v^\top X_{I^c})]Q_\act(\theta)+O(x),
+             \qquad D=\sigma^2+O(x+|v-e|)+o(1).
+\]
+Here the expansion of $S$ holds also with derivatives
+in $\theta,v$. Define, taking the $u$ gradient at
+$u=x\theta$ with $v$ fixed,
+\[
+ B=x^{-2}\big(\nabla_u(x^3S)-\tfrac12 x^3\beta\nabla_u D\big),
+          \qquad V_r=\theta^\top B .
+\]
+Thus $B=-\E[\phi'''(v^\top X_{I^c})]\nabla Q_\act(\theta)
++O(x)$, also through first derivatives in $\theta,v$ and
+$\beta$. In particular $V_r$ is close to $3c_3\lambda>0$
+in the small neighborhoods under consideration.
+
+Here are details of two approximation statements
+used below.
+\begin{itemize}
+\item On $\mathcal S$ one can replace $e^\top X_{I^c}$
+by a standard Gaussian, also in the linear projection,
+with error $O(d^{-0.48})$ in these tests and their
+first derivatives. The same bound holds for the
+gradient and Hessian of the joint loss on this
+subspace. A test with one derivative orthogonal to
+$\mathcal S$ and other directions in $\mathcal S$
+is itself $O(d^{-0.48})$.
+
+Indeed, condition on $I$ and replace the signs
+successively by Gaussians, matching moments through
+order two. For fixed products of tests on $\mathcal S$
+the cost is at most $C\sum_k|e_k|^3$ times a fixed
+polynomial in $q$, by Taylor's theorem, bounded
+derivatives and fixed moment bounds. For an orthogonal
+test use, for $\eta=e^\top X_{I^c}$,
+\[
+   \E_{I^c}[X_k f(\eta)]
+       = e_k\E_{I^c}f'(\eta)+O(C_f e_k^2),
+\]
+by conditioning on the other bits. Here $C_f$ can
+include a fixed polynomial in $q$ and moments of
+$\eta$, for the same smooth products. Pairing with
+any unit vector perpendicular to $e$ costs at most
+$C_f |e|_\infty$. For projected inner products,
+split the vectors of linear coefficients into their
+$\mathcal S$ and perpendicular parts. A test with no
+orthogonal derivative has small perpendicular part,
+and a test with one such derivative has small parallel
+part; the other norms are bounded by fixed powers of
+$q$ by Bessel's inequality. This proves the claims,
+including in operator norm since all tests use unit
+directions and there are at most $q+1$ neurons.
+For $S$ and $B$ apply this argument to the Taylor
+remainder after the vanishing terms have been removed.
+\item At $\theta=e_j^+$, $v=\nu e$ with $\nu$ bounded,
+the tests $S,D,B$ and $\nabla_v S,\nabla_v D$ agree
+up to $o(1)$ with those of the Gaussian single neuron
+for target $G_j$, extending its vectors by zero
+in the other blocks and lifting its Gaussian coordinate
+along $e$. First replacing the old point by its
+template costs $O(q^{-1})$ by \eqref{eq:shifts} and
+the same Taylor cancellations. On block $j$ alone
+the target then agrees with $P V_{j,h_q}$, up to
+the linear terms killed by projection. Other blocks
+can affect only the external gradient on
+$I\setminus I_j$. For each such bit $l$ the
+coefficients of
+$\E[r_\act X_l\mid X_{I_j}]$ at the template
+are $O(q^{-2})$ by \eqref{eq:label}, and have
+internal order two or four. Their pairing with
+$\phi'(w_*^\top X)$ costs $O(q^{-2}x^2)$ by
+Taylor expansion. Thus even after division in
+$B$ the total error here is $O(q^{-3/2})$.
+Finally $h_q\to h$ and the preceding Gaussian
+comparison applies.
+\end{itemize}
+
+\paragraph{Staying in the tube.}
+Let $P_o,P_*$ be the Euclidean norms of the old and
+fresh weights perpendicular to $\mathcal S$. For
+\[
+ E_y^w=d^{-0.46}+d^{-c}/y+N^3/y^2,\qquad
+ E_y^a=d^{-0.46}+N^3/y,
+\]
+we first bound the perpendicular errors using only
+the input part of \eqref{eq:eff}. Project the old
+list to $\mathcal S$, keeping the readouts fixed.
+The perpendicular old gradient of $L_\act$ there is
+$O(d^{-0.48}D_o)$ by stationarity and integration of
+the mixed Hessian bound. The fresh interaction adds
+$O(x^3(P_*+d^{-0.48}))$ there, by projection of the
+fresh weights and the one-derivative estimate.
+Strong convexity in the old variables gives
+\[
+ P_o'\le-cP_o+C\big(d^{-0.48}D_o+
+       x^3(P_*+d^{-0.48})+d^{-c}/b+d^{-0.80}x^3\big).
+\]
+In particular $P_o\lesssim x^3(\sup P_*+d^{-0.48})+d^{-c}/b$
+by \eqref{eq:odist}, with running suprema.
+For the fresh weights the stationary-old contribution
+is at most $C x^6(P_*+d^{-0.48})$ by the bounds
+on $\nabla_v S,\nabla_v D$. The additional term is
+at most
+\[
+ C x^3\big(P_o+D_o(P_*+d^{-0.48})\big).
+\]
+Indeed project the old list first, then integrate
+the old derivative of the test against a transverse
+fresh derivative, projecting the fresh input also
+at cost $O(P_*)$ in this derivative. Thus, using
+$x'\asymp x^5$ provisionally,
+\[
+  \frac{\dif P_*}{\dif x}
+       \le C\left(x\sup P_*+E_y^w+\frac{d^{-c}}{b x^2}\right).
+\]
+Integration and Gronwall give
+$P_*\lesssim N^3/\sqrt d+x d^{-0.46}$, because
+$y=\sqrt d\,x\ge K/2$. This and the old estimate
+improve the tube stop with a power to spare.
+
+\subsection{Comparison at equal radius}
+
+Use $\ell=\log x$ as clock during small growth.
+From \eqref{eq:eff} and \eqref{eq:error}, writing
+$\delta_w=D_o/x^2+E_y^w$ and $\delta_a=D_o/x^3+E_y^a$,
+\begin{align*}
+ x'&=\beta x^5(V_r+O(\delta_w)),\\
+ \frac{\dif\theta}{\dif\ell}&=B/V_r-\theta+O(\delta_w),\\
+ \frac{\dif\beta}{\dif\ell}
+   &=\gamma^{-2}x^{-4}\left(
+          \frac{S-\beta D}{\beta V_r}+O(\delta_a+\delta_w)
+                                      \right)-3\beta,\\
+ \frac{\dif v}{\dif\ell}
+   &=x^2\frac{\nabla_v S-\beta\nabla_v D/2}{V_r}
+                                            +O(x\delta_w).
+\end{align*}
+Here old displacement costs $O(D_o)$ in the correlation
+and its derivative by the bounded feature derivatives.
+Equation \eqref{eq:odist} implies the positive speed
+with uniform slack, i.e.\ $\dif y/\dif\tau\asymp y^5/q$.
+
+Compare to the symmetric Gaussian trajectory for one
+neuron with target $G_j$, the same rates as
+\eqref{eq:eff} and no errors. Start it at $x=x_0$,
+$\theta=e_j^+$, $\beta=c_3\lambda/\sigma^2$ and
+Gaussian coefficient one. This is the trajectory
+of \cite{five} with physical scale $\gamma$ and
+rescaled clock. Symmetry preserves its direction,
+and for small $s$ the noise coefficient stays
+$1+O(x^2)$ and $\beta$ stays arbitrarily close
+to its initial value. Indeed the last equation
+gives the noise bound on a fixed neighborhood,
+and in the third equation $S-\beta D$ points
+strictly inward at the two fixed $\beta$ boundaries
+for small enough $s$ by the initial Taylor formulas.
+The $-3\beta$ term is absorbed by the $x^{-4}$
+factor. This also proves continuation of the
+ideal path up to $s$.
+
+For the actual angular equation the leading field is
+$\nabla_{\rm sph}\log Q_\act/3$. It is uniformly
+contracting in a small neighborhood of $e_j^+$:
+the one-block maximum is nondegenerate on its sphere,
+unused directions have strictly negative spherical
+Hessian there by homogeneity, and the perturbation
+is $O(q^{-1})$ through two derivatives. Here one
+can work in orthogonal projection coordinates onto
+the tangent space at $e_j^+$, where the derivative
+at the unperturbed maximum is symmetric negative
+definite and nearby derivatives have the same
+strict upper bound on their symmetric part by
+uniform smoothness. The rest of the angular field
+is $O(x)$ with the same bound on first derivatives
+in $\theta,\beta,v$. In the amplitude equation
+$(S-\beta D)/(\beta V_r)$ has strictly negative
+$\beta$ derivative in this neighborhood, since
+$S,D,V_r$ are positive and $\partial_\beta V_r=O(x)$.
+
+Let $D_1,D_2,D_3$ be differences from the lifted ideal
+in angular coordinates, amplitude and nuisance vector,
+respectively, measured in Euclidean norm. By the two
+approximation statements above, \eqref{eq:odist},
+and the displayed equations, their upper derivatives
+satisfy
+\begin{align*}
+ \frac{\dif D_1}{\dif\ell}
+   &\le-cD_1+Cx(D_2+D_3)+Cx^3H_\theta+o(1),\\
+ \frac{\dif D_2}{\dif\ell}
+   &\le\gamma^{-2}x^{-4}
+       \big[-cD_2+C(D_1+D_3+x^2H_\theta)+o(1)\big],\\
+ \frac{\dif D_3}{\dif\ell}
+   &\le Cx^2(D_1+D_2+D_3+x^2 H_\theta)+x\,o(1).
+\end{align*}
+The $o(1)$ terms are uniform over the whole interval.
+All three initial discrepancies are $o(1)$ and
+$H_\theta\lesssim\sup D_1$. Integrating the second
+inequality with damping bounds $\sup D_2$ by
+$C\sup(D_1+D_3)+o(1)$. The other two then yield
+$\sup(D_1+D_3)=o(1)$ by absorption for fixed small
+$s$, using $\int x\,\dif\ell\le s$ and damping for
+the uniform angular error. This closes the small
+neighborhood stops. The nuisance equation gives
+$|v-v(x_0)|\lesssim x^2+x\,o(1)$, so the total
+weight movement is $O(x)$.
+By \eqref{eq:odist}, the gradient bounds and
+\eqref{eq:eff}, old displacement and all normalized
+velocities are at most $C\gamma^{-2}(x^3+d^{-c}/b)$.
+This verifies \eqref{eq:old} with slack. The time
+used is $O(qK^{-4})$ in $\tau$.
+
+\subsection{Macroscopic growth and relaxation}
+
+From $s$ onward the symmetric Gaussian trajectory
+enters any fixed small neighborhood of its exact
+fit $(A,w)=(1,h\one_{I_j})$ in bounded $\xi$ time,
+uniformly in $0<\gamma\le1$. We use here the
+uniform-basin argument in \cite{many} from the
+one-neuron theorem of \cite{five}. To recall why
+the time is uniform, the scalar trapping bounds
+of that theorem keep the normalized readout
+positive and bounded away from zero from a fixed
+radius, using $\gamma^{-2}(S x^3-A D)$ in the
+readout equation. They give positive input speed
+through the intermediate range in $\xi$ time.
+In the resulting compact region only the exact
+fit is stationary. The loss decreases at least
+as fast as the squared gradient norm for the
+unaccelerated metric, which proves the assertion.
+The projected variance $D$ stays bounded below
+throughout this passage.
+
+Use as comparison the old stationary point held fixed
+and this ideal path lifted along $e$. The joint
+gradient at the comparison path agrees up to $o(1)$
+with its ideal gradient, including zero in the old
+coordinates. For the fresh part use the two test
+comparisons, now at bounded scale. For the old part
+use disjointness at the templates, the fact that
+$DF_\act$ is uniformly Lipschitz and \eqref{eq:shifts}.
+The joint readout Gram is uniformly positive along
+the comparison by the same disjointness and the
+variance lower bound. Thus within a small neighborhood
+the readout and weight distances $R_a,R_w$ satisfy
+\[
+ R_a'\le\gamma^{-2}(-cR_a+C R_w+o(1)),\qquad
+                  R_w'\le C(R_a+R_w)+o(1).
+\]
+Damping and Gronwall prove $o(1)$ distance on this
+bounded interval. The joint perpendicular norm
+$P_{\rm all}$ has upper derivative at most
+$C(P_{\rm all}+d^{-0.48})$ by the projected derivative
+estimate and \eqref{eq:error} at fixed scale.
+Consequently the tube still has slack.
+
+The actual list has now entered a small fixed ball
+about $\omega^{\act\cup\{j\}}$ by \eqref{eq:shifts}
+and $h_q\to h$. In the larger fixed ball of
+Lemma~\ref{lem:joint}, apply the damping estimate
+to the joint displacement from this stationary
+point with forcing $O(d^{-0.80})$. Starting sufficiently
+close prevents exit, and after $C\log d$ in $\xi$
+time the distance is at most $d^{-0.795}$. Meanwhile
+$P_{\rm all}'\le-cP_{\rm all}+C d^{-0.48}$ by strong
+convexity and the same projected derivative estimate.
+The bounds persist for an extra unit of physical time
+for rounding. During this fixed-scale phase the
+normalized displacements are bounded and velocities
+are $O(\gamma^{-2})$, so all provisional stops are
+verified, and the physical time is $O(q\log d)$.

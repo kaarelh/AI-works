@@ -1,0 +1,170 @@
+\section{Estimates on random features}\label{sec:k}
+For a row $u$ put
+\[
+ h(u)=\phi(u^\top X),\quad C(u)=\E Xh(u),\quad
+ H(u)=h(u)-C(u)^\top X,\]\[ \bn(u)=\E Yh(u),
+ \quad K(u,v)=\E H(u)H(v).
+\]
+Use $C,H,\bn$ for the corresponding lists of rows, $K$ for
+their Gram matrix $HH^\top$, and $q=C^\top a$.
+The nonlinear target has zero linear part. Thus
+\begin{align}
+ L&=\tfrac12(1+|q|^2+a^\top K a-2\bn^\top a),\notag\\
+ \dot a&=\bn-Ka-Cq,\quad
+ (G_U)_i=a_i\left(\nabla\bn(u_i)-C'(u_i)^\top q
+                     -\sum_j a_j\nabla_1 K(u_i,u_j)\right).
+                                                        \label{eq:loss}
+\end{align}
+The partial derivative includes $j=i$. All fixed-order
+directional derivatives of these individual feature maps
+are bounded uniformly on bounded directions, including in
+$L^2$ for the random functions. This follows from H\"older's
+inequality and the Rademacher moment bounds.
+
+Call a list regular if
+\begin{equation}\label{eq:reg}
+ \max_i\big(\big||u_i|-1\big|+|u_i|_\infty\big)
+      +\max_{i\ne j}|u_i^\top u_j|\pl d^{-1/2},
+ \qquad \|U\|\lesssim\sqrt M .
+\end{equation}
+In all uniform assertions fix the logarithmic powers in advance.
+
+\begin{lemma}\label{lem:rows}
+On regular lists, with $c(u)=\E\phi'(u^\top X)$,
+\begin{align}
+ C(u)&=c(u)u+O_{\log}(d^{-1}),&
+ |c(u)-c|+|K(u,u)-\sigma^2|&\pl d^{-1/2}, \notag\\
+ R(z)&:=b\,\bn(z/\sqrt d),\quad b=d^{3/2},&
+ r(z)&:=\gamma z_1z_2z_3,\notag
+ \end{align}\begin{equation}\label{eq:R}\left|R-r\right|+|\partial(R-r)|+\|\partial^2(R-r)\|\pl d^{-1/2},\qquad z=\sqrt d\,u.
+\end{equation}
+Here $O_{\log}$ permits the same factors as $\pl$, and
+$\partial$ is the $z$ derivative. We have $\gamma>0$ and
+$\sigma^2>0$. For distinct rows and directions $x,y$,
+\begin{align}
+ |K(u,v)|&\pl d^{-3/2},\qquad
+ |x^\top\nabla_1 K(u,v)|\pl d^{-1}|v^\top x|+d^{-3/2}|x|,
+                                                    \label{eq:K}\\
+ |\nabla^2 K(u,v)[(x,y),(x,y)]|
+   &\pl d^{-1}(|x|^2+|y|^2)
+            +d^{-1/2}(|v^\top x|^2+|u^\top y|^2).       \notag
+\end{align}
+Consequently with $D=\sqrt m/d^{3/2}$, for any vector $f$
+and row increment matrix $E$,
+\begin{align}
+ |\delta K[E]f|&\pl (|f|_\infty+D|f|)|E|,\notag\\
+ \max_i\big|\textstyle\sum_j f_j\nabla_1 K(u_i,u_j)\big|
+    &\pl |f|_\infty+D|f|,\notag\\
+ |f^\top\delta^2 K[E,E]f|
+    &\pl \left[(1+M/\sqrt d)|f|_\infty^2+
+           (\sqrt m/d)|f|_\infty |f|\right]|E|^2 .
+                                                    \label{eq:stack}
+\end{align}
+\end{lemma}
+\begin{proof}
+We detail the estimates, which also appear in a related form
+in \cite{majority}. Taking a centered difference in coordinate
+$j$ gives $C_j=u_j c(u)+O(|u_j|^3)$.
+Replacing signs by Gaussians in a smooth bounded expectation
+costs $O(\sum |u_j|^4)$ by matching three moments and Taylor
+expansion. These facts prove the first line, and three centered
+differences give $R=-z_1z_2z_3 \E\phi'''(u^\top X')$ where
+$X'$ has the first three signs replaced by independent uniforms
+on $[-1,1]$. The expectation differs from $-\gamma$ by
+$O_{\log}(d^{-1/2})$ and its directional derivatives of order
+$j$ in $z$ are $O(d^{-j/2})$. Positivity follows from
+$\E\phi'''(G)=\E G\phi''(G)<0$ and strict nonlinearity.
+
+For \eqref{eq:K} use
+$\tanh x=\int_0^\infty\sin(tx)/\sinh(\pi t/2)\,\dd t$,
+for instance by the partial fractions from the product for
+cosh. Truncate the two frequencies at $(\log d)^2$, with
+superpolynomially small error also for derivatives. Before
+the hyperbolic denominators, the covariance integrand is
+\[
+ \prod_l\cos(tu_l)\cos(sv_l)
+ \left[\exp\left(-\sum_{j\ {\rm even},\,j\ge2}P_j/j\right)
+ \sinh\left(\sum_{j\ {\rm odd},\,j\ge1}P_j/j\right)-P_1\right],
+ \]where\[ P_j=\sum_l(\tan(tu_l)\tan(sv_l))^j.
+\]
+Indeed this keeps products of at least three distinct matched
+signs of odd cardinality in the two sine expansions.
+Bounds on the power sums and derivatives retain a factor
+$\min(1,t)\min(1,s)$ at the origin. For unit directions,
+$|P_1|\pl d^{-1/2}$,
+$|\delta P_1|\pl |v^\top x|+|u^\top y|+d^{-1}$,
+$|\delta^2 P_1|\pl1$, by Taylor expansion.
+For $j\ge2$ all three bounds are at most
+$d^{-1} C(\log d)^C(C(\log d)^C/d)^{j-2}$
+by the coordinate maxima and bounded lengths.
+The coefficient of $\delta P_1$ in the first derivative
+of the bracket is $O_{\log}(d^{-1})$, that of
+$(\delta P_1)^2$ in its second derivative is
+$O_{\log}(d^{-1/2})$. Coefficients of the even power sums
+in the first derivative are $O_{\log}(d^{-1/2})$.
+The cosine product and its derivatives are bounded up to
+logarithms, proving \eqref{eq:K}. The off-diagonal derivative
+matrix then has Frobenius norm at most
+$O_{\log}(D)|E|$, using
+$\sum_j|u_j^\top x|^2\lesssim M|x|^2$.
+The same estimate on a single row and summing the Hessian
+bound prove \eqref{eq:stack}.
+\end{proof}
+
+\begin{lemma}\label{lem:geom}
+At initialization, and uniformly over lists moved by at most
+$O_{\log}(1/\sqrt d)$ per row and $O_{\log}(\sqrt M)$ in
+Frobenius norm, the coordinate, length and pair bounds of
+\eqref{eq:reg} hold. Provided also that $\|U\|\lesssim\sqrt M$,
+\[
+                   \|K-\sigma^2 I\|=o(1).
+\]
+At initialization $U^\top U=(1+o(1))M I$ in relative operator
+norm. This last bound and $C^\top C=(c^2+o(1))M I$
+persist for total movement $o(\sqrt M)$. A single deletion
+is allowed.
+\end{lemma}
+\begin{proof}
+In the factored case $S^0/M=I+O(M^{-1/2})$ in operator norm,
+$\|T^0\|\lesssim1$, by Gaussian net bounds. Conditional on
+$W^0$, write $U^0=Z(S^0/M)^{1/2}/\sqrt d$ with $Z$ an array
+of independent standard normals. Use the identity factor for
+direct training. The row and Gram estimates follow from Gaussian
+tails, including on the segment joining this array of rows
+to $Z/\sqrt d$. More explicitly $\tr(S^0/M)/d=1+O_{\log}(d^{-1})$
+by the chi-square bound, and the mean squared row length along
+the segment changes by at most $O_{\log}(d^{-1})+O(1/M)$
+since the change of the square root from identity is
+$O(M^{-1/2})$. The actual squared lengths and cross products
+concentrate to $O_{\log}(d^{-1/2})$ by the Gaussian quadratic
+form bound, uniformly by their quadratic dependence on the
+interpolation parameter. Length on this segment in Frobenius
+norm is $O(\sqrt d)$. Hence the off-diagonal part of $K$
+changes there by $O_{\log}(D\sqrt d)=o(1)$, and by at most
+$O_{\log}(D\sqrt M)=o(1)$ on the subsequent movement given
+in the statement. Apply Lemma~\ref{lem:rows} on each segment
+and use the approximation to $C$, whose row errors have total
+norm $O_{\log}(\sqrt m/d)$.
+
+For completeness, at $Z/\sqrt d$ the nonlinear rows $H$ have
+second moment operator bounded by $O(d^{-3})I$ on function
+space. Sign symmetry diagonalizes it in the Walsh basis,
+and each coefficient of degree at least three is bounded by
+a constant times the product of any three of its weights by
+centered differences. Split the rows independently into two
+colors with equal probabilities. Conditional on the red rows,
+the columns of the red-blue Gram block are independent with
+second moment operators bounded by $C d^{-3}\|K_{\rm red}\|I$.
+Truncate columns of norm above $D(\log d)^C$ by zeroing them,
+inactive except with arbitrarily small polynomial probability
+by \eqref{eq:K} with Gaussian tails. Matrix Bernstein on the
+sum of outer products \cite{tropp} gives conditional expected
+squared norm of the truncated block at most
+$O_{\log}(D^2)(1+\|K_{\rm red}\|)$, using the column cap squared
+times the mean sum norm for the variance. Each block always
+has norm at most $m$. For a fixed Gram matrix the off-diagonal
+norm is at most twice the expected block norm by Jensen's
+inequality, since each distinct pair survives with probability
+half. If $J$ is its expected off-diagonal norm we therefore have
+$J\pl D\sqrt{2+J}+d^{-1}$, proving the claim by Markov.
+\end{proof}

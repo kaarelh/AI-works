@@ -1,0 +1,139 @@
+\begin{abstract}
+Take any fixed odd $k$ and a hidden collection of disjoint
+$k$-bit parities. A two-hidden-layer tanh network trained by
+ordinary gradient descent on squared loss learns a weighted
+vote over these parities from $d^{k+\epsilon}$ examples, for
+arbitrarily small fixed $\epsilon>0$. The input consists
+of $d$ independent fair signs and no single gate carries
+more than an inverse polynomial fraction of the voting weight.
+Neither the sets of bits nor the weights are given to the
+learner. The result extends to overlapping gates under a
+matrix norm condition.
+
+The first hidden layer has width $d^{k+\beta}$ for a small
+constant $\beta>0$. The second has one neuron. All weights
+have Gaussian fan-in initialization and the same fixed
+step size throughout a run. Independent label flips are allowed.
+Test mean squared error against the conditional mean tends to
+zero, whereas every prediction in the affine linearization
+at initialization has relative squared error at least
+$1-2/\pi-o(1)$. The bottleneck neuron learns to saturate
+in the direction of the entire vote. The proof follows the
+training dynamics across the different time scales of the
+low Fourier degrees.
+\end{abstract}
+
+\section{What is learned}
+Let $X$ be uniform on $\{-1,1\}^d$, and write
+$\chi_I(X)=\prod_{i\in I}X_i$. The clean target is
+\begin{equation}\label{eq:vote}
+     Y=\sign S,\qquad S=\sum_{|I|=k}e_I\chi_I(X),
+                 \qquad \sum_I e_I^2=1 .
+\end{equation}
+Use either fixed sign at zero. For example $S$ may be
+a normalized sum of an unknown subset of disjoint triples
+of bits multiplied together within each triple, with
+arbitrary choices of sign.
+
+For a vector $b=(b_I)_{|I|=j}$ define the matrices
+\[
+   A_r(b)_{D,E}=
+       \begin{cases}
+          b_{D\cup E}&D\cap E=\varnothing,\\
+          0&\text{otherwise},
+       \end{cases}
+  \qquad |D|=j-r,\quad |E|=r,\qquad 1\le r<j .
+\]
+Use Euclidean length $|\cdot|$ on vectors and arrays, including
+Frobenius norms on matrices, and operator norm $\|\cdot\|$.
+Put
+\[
+ \mu(b)=
+   \begin{cases}
+       \max_{1\le r<j}\|A_r(b)\| &j>1,\\
+       \max_i |b_{\{i\}}| &j=1 .
+    \end{cases}
+\]
+Our restriction on \eqref{eq:vote} is $\mu(e)\le d^{-\gamma}$
+for a fixed $\gamma>0$.
+If the sets in the support are disjoint, every row and
+column of every matrix contains at most one nonzero entry,
+so this just requires $\max_I |e_I|\le d^{-\gamma}$.
+If each bit occurs in at most $D_0$ sets then
+$\mu(e)\le D_0\max_I |e_I|$ by the row and column sum bounds.
+The condition also allows all the sets to overlap.
+For instance it holds for any fixed $\gamma<1/2$ with high
+probability for a uniform random coefficient vector on the
+unit sphere, as shown below.
+
+The training label $\widetilde Y$ is $Y$ with its sign flipped
+independently with probability $(1-\nu)/2$ for fixed
+$0<\nu\le1$. Let $\phi=\tanh$. Train
+\[
+ F=a\phi(z),\qquad z=v^\top h,\qquad h=\phi(WX),
+ \qquad W\in\R^{m\times d},\quad v\in\R^m,\quad a\in\R .
+\]
+There are no biases. Initialize entries of $W,v,a$
+independently with centered Gaussians of variances $1/d,1/m,1$
+respectively. On one sample of $n$ independent labeled inputs,
+subtract from all entries simultaneously $\eta$ times the
+gradient of the sample average of $(F-\widetilde Y)^2/2$
+at every update. Write $t=p\eta$ after $p$ updates.
+
+\begin{theorem}\label{thm}
+Fix odd $k\ge1$, $0<\gamma\le1/2$, $\epsilon>0$ and a
+sequence of votes as in \eqref{eq:vote} with
+$\mu(e)\le d^{-\gamma}$. Choose a fixed
+$0<\beta\le\min(\gamma,\epsilon)/200$ and take
+\[
+ m=\lceil d^{k+\beta}\rceil,\qquad M=m/d^k,\qquad
+ n\ge d^{k+\epsilon},\qquad 0<\eta\le d^{-100k},
+\]
+with $n,\eta^{-1}$ polynomial in $d$. For every diverging
+time sequence $t_d\le M$, uniformly over all iterates
+with $t_d\le t\le M$,
+\[
+                \E_X(F(X)-\nu Y)^2\to0
+                       \quad\text{in probability}.
+\]
+The expectation is over an independent test point, conditional
+on the run. In particular the sign error on the clean labels
+tends to zero.
+
+With probability tending to one every predictor in the affine
+linearization of the initial network has squared error against
+$Y$ at least $1-2/\pi-o(1)$. Against $\nu Y$ multiply this
+lower bound by $\nu^2$.
+\end{theorem}
+
+For $\epsilon<1$ the permitted sample can be much smaller
+than the number of trainable parameters. The sample exponent
+is close to $k$ even for sparse disjoint gates. We do not
+obtain a cost proportional to the size of a sparse circuit,
+nor do we recover the individual gates as hidden neurons.
+The network uses a wide first layer which already spans
+approximations to degree-$k$ features. The important change
+is in the \emph{second} layer. Its input grows along $S$,
+suppressing random nuisance terms as the neuron saturates.
+This fits the high-degree part of the vote that is inaccessible
+to the tangent model.
+
+\paragraph{Proof outline.}
+Our proof uses two properties of the signal. It is
+approximately normal, and it is approximately independent
+of every orthogonal test polynomial of degree at most $k$.
+We establish this uniform form of the normal approximation
+in Section~\ref{sec:signals}. We then give estimates on the
+initial random features and empirical gradients, and use
+them to follow the dynamics. The degree-$j$ part of $z$
+changes on the scale $d^j/m$ for odd $j\le k$.
+We separate these clocks, show that the directions
+perpendicular to the vote decay and control the growth of
+the vote coefficient. A scalar argument then rules out
+all approximately stationary states with positive excess error.
+
+We use $\|\cdot\|_p$ for population $L^p$, and $u\pl v$ or
+$u=O_{\log}(v)$ for $|u|\le C(\log d)^C v$.
+Unless indicated otherwise constants can depend on all
+fixed parameters of the theorem. All estimates are as
+$d\to\infty$.

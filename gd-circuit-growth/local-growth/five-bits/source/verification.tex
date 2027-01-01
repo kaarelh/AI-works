@@ -1,0 +1,175 @@
+\section{Interval proof of entry}\label{sec:appendix}
+
+The computation is reproduced by
+\texttt{python3 verification/check.py}. It uses Arb
+via python-flint for interval arithmetic. SciPy and
+NumPy suggest paths and matrix bounds. None of their
+solver error estimates are used. The validation method
+is the one proved in the appendix of \cite{four}.
+We give the substitutions and numerical bounds here.
+
+\paragraph{Moments and fields.}
+Denote $M_j(z,w)=\E_G\phi^{(j)}(z+\sqrt w G)$.
+Set $z=\theta^\top x$, $w=r^2$ and abbreviate averaging
+over the atoms by brackets. The equations needed for
+\eqref{eq:field} are
+\[
+ T=\langle g_0 M_0\rangle,\quad
+ m=\langle M_1\rangle,\quad
+ b_i=\langle x_i M_0\rangle,\quad
+ D=1-m-wm^2-\sum_i b_i^2/n_i .
+\]
+Indeed $\phi^2=1-\phi'$ and $\E_G G\phi=r M_1$.
+The program \texttt{terms.py} differentiates these
+expressions using $\partial_z M_j=M_{j+1}$ and
+$\partial_w M_j=M_{j+2}/2$. It uses opposite atoms
+together by symmetry. The projected labels are
+obtained by subtracting from $g$ the following
+respective linear parts, in table order
+$\mathrm T,\mathrm H,\mathrm P_3,\mathrm P_2$,
+\[
+ \frac{x_1+3x_2}{8},\qquad
+ \frac{4x_1+2x_2}{8},\qquad
+ \frac{-x_1+3x_2}{8},\qquad
+ \frac{-2x_2+2x_3}{8}.
+\]
+An independent enumeration in the driver verifies
+the linear cancellations and all cubic and quintic
+formulas.
+
+The table in \texttt{heat.py} uses a period of 80,
+spatial grid $z=i/32$ through 18 and variance grid
+$w=j/128$ through $134/128$. With $\Delta=2\pi/80$
+and $t_i=i\Delta$, compute $M_h$ for $0\le h\le19$
+using
+\[
+ \frac2{80}\big(\mathbf1_{h=0}z+\mathbf1_{h=1}\big)
+ +\Delta\sum_{i=1}^{1279}
+    \frac{t_i^h\sin(t_i z+h\pi/2)\exp(-w t_i^2/2)}
+                                      {\sinh(\pi t_i/2)}
+\]
+with error at most $10^5 h!e^{-112}+5\cdot100^h e^{-150}$.
+This is the periodized calculation of \cite{four}.
+The nearest translated copy is now at distance at
+least 62. In detail, periodize the derivative in
+\eqref{eq:sine}, then integrate from zero or differentiate.
+For the translates, use the radius-one Cauchy bound on
+$\phi'$ from $|\phi'(t+v)|\le4(\cos1)^{-2}e^{2-2|t|}$
+for real $t$, $|v|\le1$, and average with
+$\E e^{2\sqrt w G}=e^{2w}$. Summing both tails and
+allowing integration length 18 gives the stated first
+term. Omitted frequencies cost at most the integral of
+$3t^h e^{-1.5t}$ after 100, giving the second term.
+Interpolate by Taylor expansion first in $w/2$ then
+in $z$, retaining through derivative index 19, using
+$|M_h|\le4 h!/(1.5)^{h+1}$ on the first omitted terms
+by \eqref{eq:sine} for $h\ge1$ or boundedness for
+$h=0$. As in \cite{four}, the actual variance intervals
+only use nonnegative values. At variance above $.9$
+the elementary Hermite bound $|M_h|\le\sqrt{h!/w^h}$
+is also used for Taylor expansion at $z=0$ through
+index 12, after removing the lowest monomials in
+derivative tests against $g_0$ that vanish by
+orthogonality to linear terms.
+
+\paragraph{Barriers from small starting weights.}
+Take the first group weight $t_*=\theta_1$ as clock,
+and use $u_i=\theta_i/t_*$ for $i\ge2$ and
+$B_*=a/t_*^3$. These variables $u_i$ are distinct
+from the ray parameter in Section~\ref{sec:basin}.
+Put
+\[
+  P_i=(2T_{\theta_i}/t_*^2-B_*t_*D_{\theta_i})/n_i,
+  \qquad Z=P_1,\qquad
+  W=2T_w/t_*^3-B_*D_w,\qquad L=T/t_*^3.
+\]
+These extend continuously to $t_*=0$ by parity and
+linear projection. When $B_*,Z>0$,
+\[
+ \frac{\dd u_i}{\dd\log t_*}=\frac{P_i-u_iZ}{Z},\quad
+ \frac{\dd w}{\dd(t_*^2)}=\frac{2wW}Z,\quad
+ \frac{\dd B_*}{\dd\log t_*}
+ =\frac{2(L-B_*D)-3B_*^2 t_*^4 Z}{B_*t_*^4 Z}.
+\]
+At $t_*=0$ with the ratios in \eqref{eq:group} and
+$w=1$, write $B_0=L/D$. This is the initial amplitude
+ratio by the cubic expansion at the Gaussian input.
+Use its computed midpoint as center, verifying that
+the true value lies in the interior of the amplitude
+interval. Let $w_1$ be the slope $2wW/Z$ there with
+that center.
+
+For $0\le t_*\le.0025$ use intervals of radii $.00025$
+around the initial weight ratios and $.09$ around the
+computed amplitude center. Use the full variance strip
+$1+(w_1-.05)(.0025)^2\le w\le1$. On these boxes
+\texttt{seed.py} checks $B_*,Z>0$, $w_1+.05<0$,
+$|2w W/Z-w_1|<.05$ and strictly inward signs for
+each ratio at its two boundary values. The powers
+of $t_*$ cancel before evaluation by Taylor expansion
+in $z$ about zero, through derivative index 12 and
+using the Hermite bound at index 13. For $\mathrm P_2$
+the other weight ratio at a face is subdivided into
+four intervals. Hence all sufficiently small initial
+weights give continuation to $t_*=.0025$ in the strip
+with
+\[
+               w\in1+(.0025)^2[\,w_1-.05,w_1+.05\,].
+\]
+Indeed strict bounds on the compact strip allow for
+the omitted initial interval of length
+$t_*(0)^2$ in the variance equation. As
+$\dot t_*=B_* t_*^5 Z/2$, the elapsed time from
+the fixed small reset radius is uniformly bounded.
+Here $|r-1|=O(t_*^2)$, so $t_*$ is comparable to
+that radius at reset.
+
+\paragraph{Moving clock and physical time.}
+Continue with $t_*$ as clock up to $.7$, then use
+physical flow time for 200 additional units in rule
+$\mathrm H$, and 120 in the other three cases.
+On each slab \texttt{enclose.py} proposes a path
+$p$ of degree at most five in each coordinate.
+Enclose its residual as in \cite{four}, with a
+Taylor expansion of order four in the normalized
+slab coordinate on $[-1,1]$ and a fifth-order
+remainder enclosed on the whole slab. This uses
+truncated series and the derivative recursion
+$M_j'=M_{j+1} z'+M_{j+2}w'/2$. Include each possible
+jump of the approximants in the starting error of
+the next slab.
+
+In the first clock, the first coordinate is exact.
+Write $V$ for physical velocity. Check $V_1>0$ on
+a rectangular tube and enclose the residuals
+$V_i(p)-p_i' V_1(p)$. The absolute errors satisfy
+scalar differential inequalities with coefficients
+from the matrix
+\[
+                 \frac{\partial_j V_i-p_i'\partial_j V_1}{V_1}
+                           \quad(i,j\ne1)
+\]
+by the mean value theorem. Take upper bounds on
+diagonal entries and absolute bounds off diagonal.
+The forcing is the absolute residual bound divided
+by the lower bound for $V_1$. Given proposed tube
+radii, replace each off-diagonal error by its radius
+and solve the resulting constant-coefficient scalar
+inequalities. Strict enclosure of both initial and
+final bounds in the radii prevents exit by monotonicity
+of each scalar comparison solution.
+
+In physical time the same argument uses one scalar
+distance in the weighted norm of \eqref{eq:field}
+and the residual $V(p)-p'$. The growth coefficient
+is an upper bound on the largest eigenvalue of the
+symmetric velocity Jacobian in orthonormal coordinates.
+The program uses positive elimination pivots to
+certify the proposed bound for a symmetric midpoint
+matrix, then adds a maximum absolute row sum for
+interval errors. The resulting endpoint enclosures
+are tested in \texttt{check.py} against
+\eqref{eq:box}. For the error test compute the
+projected norm at zero noise and add $a|r|$ by
+Lipschitz continuity. All checks succeed, proving
+Lemma~\ref{lem:entry}.

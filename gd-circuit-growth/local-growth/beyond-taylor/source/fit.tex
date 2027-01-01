@@ -1,0 +1,149 @@
+\subsection{A joint equilibrium after each discovery}
+\label{sec:fit}
+
+We detail how the estimates for the changing target
+in \cite{general} extend to our block sizes. Use
+$U_q$ from Lemma~\ref{lem:sign}, and the single-block
+minimizer $(A_q,v_q)$ close to $(1,w)$ for the loss
+against $U_q$ instead of $U$. Its parameter and fit
+errors relative to $(1,w),U$ are $O(q^{-1})$ by
+uniform positive curvature. For a subset $\act$ of
+blocks take its placed copies as the template list
+$\omega^0$. The normalized projected fit and loss
+for a list $\omega=(A_j,v_j)_{j\in\act}$, with inputs
+in all coordinates, are
+\[
+ F_\act(\omega)=\sum_{j\in\act} A_j P\phi(v_j^\top X),
+ \qquad J_\act=\tfrac12\|P_0-F_\act(\omega)\|_2^2 .
+\]
+The physical readout corresponding to $A_j$ is
+$\gamma A_j$.
+
+\paragraph{Uniform tests.}
+Pairing $P_0$ against any product of a fixed number
+of unit linear forms and bounded smooth activation
+derivatives on bounded linear forms costs $O(1)$.
+For this, reveal the blocks in a random order.
+With $n$ still unseen after a revelation, the label
+increment on revealing block $j$ has components of
+the three costs bounded in conditional second norm
+as in Lemma~\ref{lem:sign}. If the tested linear
+forms have sum of coefficient norms $s_j$ on this
+block, the corresponding test components, in
+unconditional second norm, are bounded by
+$C s_j,C s_j^2,C s_j^3$ respectively. This follows
+by Taylor expansion in the forms from this block,
+using the moment bound for a linear form and
+independence. Cauchy--Schwarz and averaging over
+$n$ uniform on $\{0,\ldots,q-1\}$ give total cost
+for $f$ at most
+\[
+   C\sum_j \big(s_j/q+s_j^2(\log q)/q+s_j^3/\sqrt q\big)
+                                        \lesssim q^{-1/2}
+\]
+since $\sum s_j^2\lesssim1$. The linear part of $f$
+has norm $O(q^{-1})$ by the singleton estimate.
+Divide by $\gamma$ to conclude. This proof works also
+with an independent Gaussian direction. The template
+prediction satisfies the same test bound directly
+by orthogonality on each block through degree two
+and summing $C s_j^3$.
+
+\paragraph{Curvature and motion.}
+The following bounds hold for a unique stationary
+point $\omega^\act$ in a fixed small ball of the
+template, with Hessian between $cI$ and $CI$
+throughout this ball:
+\begin{equation}\label{eq:shifts}
+  |\omega^\act-\omega^0|\lesssim q^{-1},\qquad
+  \max_i|\omega_i^\act-\omega_i^0|\lesssim q^{-3/2},\qquad
+  \max_{i\ne j}|(v_i^\act)_{I_j}|\lesssim q^{-2}.
+\end{equation}
+Its support is contained in $I=\bigcup_j I_j$ by
+independence. We verify the bounds to avoid losses
+from the number of inputs per block.
+
+The derivative Gram of $F_\act$ at the template
+separates by row. Internal derivatives use at least
+three bits from their block, and derivatives in
+external directions are centered even functions on
+their block times the external coordinate. The Gram
+is bounded and uniformly positive by Section~\ref{sec:local}.
+For each row include the second derivative test against
+the single-block residual in its Hessian, a perturbation
+of norm $O(q^{-1})$ since contraction into any two
+unit directions is bounded in second norm. Denote the
+result by $H_0$. External directions still have a scalar
+diagonal block and zero coupling with internal directions.
+
+The template gradient vanishes internally. In an
+external block $j$ the gradient of row $i$ has
+Euclidean norm $O(q^{-2})$ by Lemma~\ref{lem:sign}
+using costs $2,3$ and division by $\gamma$. Test
+against a unit vector on the whole block and use
+the bounded second norm of the centered even factor.
+This gives $O(q^{-3/2})$ per row and $O(q^{-1})$
+in total. In the remaining Hessian terms only the
+row-diagonal second derivatives enter. One external
+direction costs $O(q^{-2})$ per external block in
+operator norm by the same argument. Two directions
+in the same external block use their product with
+its mean removed, a centered even factor of bounded
+second norm. The internal odd factor has cost at least
+one, giving $O(q^{-1})$ per diagonal block. Two
+different external blocks use costs at least $1,3,3$,
+giving $O(q^{-3})$ per pair. These bounds are operator
+bounds by testing on arbitrary units in the respective
+blocks. Summing the block row bounds shows that the
+Hessian differs from $H_0$ by $O(q^{-1})$. The
+bounds on third derivatives nearby are uniform by
+the test estimate, summing products of row direction
+norms by Cauchy--Schwarz, and bounded operator norm
+of the first derivative into second norm at the
+template. This proves the ball assertion by strong
+convexity. Inverting $H_0$ on the template gradient
+gives the displacement up to $O(q^{-2})$ in total
+norm by Taylor's theorem. Its block structure gives
+\eqref{eq:shifts}.
+
+\paragraph{Remaining cubic.}
+Write
+\[
+      Q_\act=Q_{P_0-F_\act(\omega^\act)},\qquad
+                       Q_j^0=Q_{U_q}\ \text{on block } j.
+\]
+The cross-block coefficient norm in $Q_\emptyset$
+is $O(q^{-1})$. The $2+1$ groups have second norms
+$O(q^{-2})$ each and the $1+1+1$ groups $O(q^{-4})$
+by Lemma~\ref{lem:sign}. The external gradient
+of this cross term at any unit supported on one
+block has norm $O(q^{-3/2})$. Also
+$Q_\act-\sum_{j\notin\act}Q_j^0$ has coefficient
+norm $O(q^{-1/2})$ by the single-block error,
+orthogonality and \eqref{eq:shifts}.
+As in \cite{general}, for a unit vector $z$ put
+$u=|z_{I\setminus I_j}|$, restricting to $\R^I$.
+A fitted row on $i\ne j$ contributes cubic value
+$O(t_i^3)$ and gradient norm $O(t_i^2)$, where
+\[
+ t_i=\sum_a |(v_i^\act)_a z_a|
+       \lesssim |z_{I_i}|+q^{-2}+u q^{-3/2}.
+\]
+Indeed central differences bound each triple coefficient
+by a constant times the absolute weight product.
+Thus $\sum_{i\ne j} t_i^2\lesssim u^2+q^{-3}$ for
+the fitted rows off $j$. It follows that
+\begin{align*}
+ j\notin\act,\ u\lesssim q^{-3/2}:\quad&
+  |Q_\act-Q_\emptyset|\lesssim q^{-9/2},\quad
+                |\nabla(Q_\act-Q_\emptyset)|\lesssim q^{-3},\\
+ j\in\act,\ u\le q^{-9/10}:\quad&
+    |Q_\act|\lesssim q^{-1},\qquad
+                   |\nabla_{\rm out}Q_\act|\lesssim q^{-3/2}.
+\end{align*}
+For the last bound the single-block fit error has no
+external derivative. The row's shift costs $O(q^{-3/2})$,
+the other disjoint terms $O(u^2)$, and the cross
+gradient costs $O(q^{-3/2}+u/q)$. These are exactly
+the active and removed block estimates of \cite{general}
+with its $\rho_q=O(q^{-1})$.

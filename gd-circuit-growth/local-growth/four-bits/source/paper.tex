@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns every odd rule on four hidden bits},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Gradient descent learns every odd rule on four hidden bits}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A wide tanh network trained by gradient descent learns
+any odd Boolean function of four unknown bits among
+many independent fair signs. With a trainable hidden
+bias it learns every Boolean function of three unknown
+bits. The guarantee is vanishing test mean squared
+error, even if a vanishing fraction of labels are
+corrupted. The weights have independent Gaussian
+fan-in initialization and all are trained at a common
+fixed step size on one reused polynomial sample.
+
+We use a companion theorem describing the first
+nonlinear feature to move. After a linear regression,
+a single neuron learns the remaining rule. The odd
+four-bit targets lead to four new projected learning
+problems. In one of them two cubic coefficients must
+stay nonzero while two others vanish. No finite
+positive symmetric weights solve this problem, yet
+gradient flow drives the error to zero. The proof
+combines analytic convergence arguments with certified
+finite-time enclosures of the four trajectories.
+\end{abstract}
+
+\section{Unknown local rules}
+Let $X$ consist of $d$ independent fair signs with
+a binary label $Y\in\{-1,1\}$. The task is to learn a
+rule depending on very few inputs, without knowing
+which inputs those are or what rule to apply.
+For instance, if $X_3=X_4$ take $Y=X_1$, otherwise
+take $Y=X_2$. This can be hidden among any number
+of irrelevant bits and the order of all bits can
+be arbitrary. The best linear predictor
+$(X_1+X_2)/2$ misses half the squared signal.
+We will show that a wide tanh network learns the
+rest during its first nonlinear transition, including
+the comparison of the two bits that have no individual
+label correlation.
+
+For $k\le d$ write $\mathcal H_k$ for all sign-valued
+rules on at most $k$ of the bits and $\mathcal O_k$
+for the odd members, meaning $f(-X)=-f(X)$.
+The law of $(X,Y)$ may change with $d$. Our assumption
+for the bias-free network is
+\begin{equation}\label{eq:hyp}
+                \min_{g\in\mathcal H_4}\Pp(Y\ne g(X))=o(1).
+\end{equation}
+No information about $g$ is supplied.
+
+\paragraph{Network and time.}
+
+Use $\phi=\tanh$ and the bias-free network
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+all independent. On one sample of $n$ independent pairs
+apply full-batch gradient descent on half the mean squared
+error, updating every entry at the same fixed step size
+$\eta$. For fixed $0<\alpha\le1/100$ and $\epsilon>0$
+take
+\[
+   m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+   \qquad 0<\eta\le d^{-600},
+\]
+where $n,\eta^{-1}$ are polynomial in $d$.
+Time is steps times $\eta$, rounded to a step.
+For standard normal $G$ independent of all bits put
+\[
+      \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+                      c_3=-\E\phi'''(G).
+\]
+Both constants are positive by nonlinearity and the
+strictly negative covariance of $G^2$ with $\phi'(G)$.
+
+We use the first-feature stopping rule of \cite{first}.
+Fix $B>9\sigma^2/c_3^2$, sufficiently large $A$ and
+sufficiently small $\rho>0$, all constants. Monitor
+$x_{\max}=\max_i|w_i-w_i^0|$ in Euclidean norm.
+\begin{enumerate}
+  \item Train until $x_{\max}$ reaches $(\log d)^A/\sqrt d$.
+    If it does not reach this by $t_B=B(d/(2\log m))^2$,
+    stop at $t_B$.
+  \item On crossing, continue until $x_{\max}$ reaches
+    $\rho$, then train for an additional $\log\log d$
+    units of time. Cap total time at $2t_B$.
+\end{enumerate}
+Write $L(F)=\E[(F(X)-Y)^2\mid F]$ for test error
+using a fresh pair.
+
+\begin{theorem}\label{thm:learn}
+Under \eqref{eq:hyp} the following are equivalent.
+\begin{enumerate}
+ \item $L(F)\to0$ in probability at the stopping time.
+ \item The least $L(F)$ among steps through the stopping
+ time tends to zero in probability.
+ \item $\min_{g\in\mathcal O_4}\Pp(Y\ne g(X))\to0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Hidden biases]\label{cor:bias}
+Add a constant input equal to one. Include its weight
+in every hidden row in the initialization, training
+and stopping rule, using $d+1$ throughout the
+parameter and time choices. There is no output bias.
+If $\min_{g\in\mathcal H_3}\Pp(Y\ne g(X))\to0$, then
+$L(F)\to0$ in probability at the stopping time.
+\end{corollary}
+\begin{proof}
+Multiply both $(1,X)$ and $Y$ in each example by
+an independent fair sign $Z$. The inputs $(Z,ZX)$ are
+independent fair signs, and the new label is close to the
+odd rule $(z,u)\mapsto z g(z u)$ on at most four bits.
+The sample loss as a function of all parameters is
+unchanged since the network is odd. This applies also
+to test error, giving the result by Theorem~\ref{thm:learn}.
+\end{proof}
+
+Every odd rule on four bits can be approximated in
+mean square by one tanh neuron and a linear correction
+by a small-weight cubic expansion \cite{static}.
+Theorem~\ref{thm:learn} says that actual gradient
+descent reaches vanishing error. In the selector
+example the nonlinear neuron uses a different limiting
+mechanism, suppressing two unwanted cubic terms.
+
+The theorem concerns one specific observation time.
+For instance the selector at the start of this section
+has no improvement by a constant over linear regression
+on the earlier window of \cite{junta}, with width just
+below $d^2$ and elapsed time a fixed multiple of width
+divided by log width. Here width is just above $d^2$
+and the learning time is of order $d^2/\log^2 d$.
+Both quantities have changed.
+
+Oddness gives the easy direction. If $g\in\mathcal H_4$
+is not odd, it has a pair of opposite assignments with
+the same label. Every odd real predictor has root mean
+squared error against $g$ bounded below by a positive
+absolute constant, since the remaining bits are uniform
+and may be paired by negation. Under \eqref{eq:hyp}
+this proves $2\Rightarrow3$ by the triangle inequality.
+As $1\Rightarrow2$ is immediate, we prove $3\Rightarrow1$.
+
+\input{reduction}
+\input{cases}
+\input{pairs}
+\appendix
+\input{certificate}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{sym} Same authors.
+\href{../symmetric/paper.pdf}{\emph{Which symmetric Boolean
+rules does gradient descent learn first?}}
+\bibitem{rigid} Same authors.
+\href{../rigidity/paper.pdf}{\emph{Which Boolean rules can
+a wide tanh network learn in its first nonlinear transition?}}
+\bibitem{static} Same authors.
+\href{../necessary/paper.pdf}{\emph{Boolean limits of one tanh
+neuron plus a linear function}}.
+\bibitem{junta} Same authors.
+\href{../juntas/paper.pdf}{\emph{When does gradient descent
+improve on the linear part of a Boolean junta?}}
+\end{thebibliography}
+\end{document}

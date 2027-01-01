@@ -1,0 +1,164 @@
+\section{A moment estimate uniform in the overlap pattern}
+
+The inequality $\|G-Y\|_2\le\sqrt\eps$ does not directly
+control $\|G^2-1\|_2$. We will test against $B$ and prove
+\begin{equation}\label{eq:target}
+          \|GB\|_2^2\lesssim\mu\beta
+                 \qquad(\eps\le\mu).
+\end{equation}
+Here $\lesssim$ uses absolute constants. In particular,
+the proof allows a single bit to belong to all the blocks.
+
+\subsection{Low degrees and single-block tails}
+
+For a polynomial $P$ of degree $\le k$ and even integer
+$r\ge2$ we use
+\begin{equation}\label{eq:hc}
+             \|P\|_r\le(r-1)^{k/2}\|P\|_2 .
+\end{equation}
+Indeed, for real $a,b$, averaging $(a\pm b)^r$ gives at
+most $(a^2+(r-1)b^2)^{r/2}$ by comparing binomial
+coefficients. Apply this with $P=A+X_d B'$ and use the
+triangle inequality in $L^{r/2}$ to get
+$\|P\|_r^2\le\|A\|_r^2+(r-1)\|B'\|_r^2$, then induct
+on $d$ with degrees $k,k-1$.
+
+For later use, if $P$ has bounded degree and
+$\|P\|_2\le1$, then
+\begin{equation}\label{eq:bi}
+       \|P^2-1\|_2\lesssim_k\|P-Y\|_2 .
+\end{equation}
+Pair $(P-Y)(P+Y)$ with $P^2-1$ and use
+Cauchy--Schwarz and \eqref{eq:hc} on $P$ and $P^2-1$
+in fourth norm. With $P=\ell$, put $a_*$ for the
+index of its largest absolute coefficient and
+$r_0=\ell-b_{a_*}X_{a_*}$. It follows that
+\begin{equation}\label{eq:lin}
+             \|r_0\|_2^2+\tau\lesssim\mu+\eps .
+\end{equation}
+Indeed $\|\ell-Y\|_2^2\le\mu+\eps$ and
+$2\|\ell\|_2^2\|r_0\|_2^2\le4\sum_{a<b} b_a^2 b_b^2
+\le\|\ell^2-1\|_2^2$. If $\mu+\eps$ is small this gives
+$1-b_{a_*}^2\lesssim\mu+\eps$, which also bounds
+$2(1-|b_{a_*}|)=\tau$ up to a factor two. Otherwise
+the estimate is immediate.
+
+Here and in Section~\ref{sec:near}, the nonlinear parts
+may more generally come from projecting a variable $Z$
+with $|Z|\le2$, linear projection $\ell$ of norm at most
+one, and $\mu\le1$. In block $i$ we have
+\[
+         U_i=h_i-\ell_i,\qquad
+    \ell_i=\sum_{a\in I_i} b_a X_a,\qquad |h_i|\le2 ,
+\]
+where $h_i$ is the odd part of $\E[Z\mid X_{I_i}]$.
+For every fixed integer $s\ge2$,
+\begin{equation}\label{eq:single}
+                  \E |U_i|^s\lesssim_s\mu_i .
+\end{equation}
+To prove this, expose the partial sums of $\ell_i$
+until the first time their absolute value reaches
+three. At that time it is at most four. Conditional
+on such a crossing, the remaining sum is symmetric,
+with all fixed moments bounded by \eqref{eq:hc}
+since its coefficient norm is at most one.
+With probability at least half its sign agrees with
+the crossing or it is zero. Hence $|\ell_i|\ge3$
+and $|U_i|\ge1$ with conditional probability at least
+half. The crossing probability is at most $2\mu_i$,
+and the conditional $s$-th moment of $U_i$ on crossing
+is bounded. Off the crossing event $|U_i|\le5$,
+proving \eqref{eq:single}.
+
+\subsection{Products with many distinct blocks}
+
+For $1\le s\le6$ let $D_{i,s}$ be the polynomial
+obtained by keeping the terms of degree at most ten
+of $U_i^s$ and replacing every coefficient by its
+absolute value. For any collection $J$ of blocks,
+\begin{equation}\label{eq:D}
+         \left\|\sum_{i\in J}D_{i,s}\right\|_2^2
+                          \lesssim\sum_{i\in J}\mu_i .
+\end{equation}
+The diagonal terms use \eqref{eq:single}. Distinct
+blocks share at most the constant and one singleton
+coefficient. Both are zero for $s=1$ and of absolute
+value $\lesssim\mu_i$ for $s\ge2$. This proves
+\eqref{eq:D} since $\mu\le1$.
+
+To apply this bound, consider products of at most
+six factors $U_i$ and possibly one extra polynomial
+$P$ of degree at most four. Group by equal indices.
+In an expectation involving $a$ distinct blocks, any
+character selected from $U_i^s$ must use only bits
+present in the chosen character from $P$ or in one
+of the $a-1$ other blocks. Its degree is at most
+$4+a-1\le9$. Therefore the absolute expectation is
+bounded by the expectation after replacing each power
+by $D_{i,s}$ and $P$ by its polynomial $P^+$ of
+absolute coefficients. All such expectations are
+nonnegative. For a fixed multiplicity pattern
+$s_1,\ldots,s_a$ we can thus drop the requirement of
+distinct indices when summing and apply H\"older,
+\eqref{eq:hc} and \eqref{eq:D}. For specified collections
+$J_1,\ldots,J_a$ this gives
+\begin{equation}\label{eq:group}
+ \sum_{\substack{i_j\in J_j\\\text{distinct}}}
+ \left|\E\left[P\prod_{j=1}^a U_{i_j}^{s_j}\right]\right|
+ \lesssim \|P\|_2
+           \prod_{j=1}^a\left(\sum_{i\in J_j}\mu_i\right)^{1/2}.
+\end{equation}
+We can require that each $J_j$ excludes a fixed largest
+block except at one position, summing over the at most
+$a$ choices of that position. The right side then becomes
+$O(\|P\|_2\sqrt\mu\,\beta^{(a-1)/2})$.
+All multiplicity patterns here have bounded size.
+
+\subsection{Testing with the sum of pairs}
+
+First consider $\E[(\sum_i U_i)^2 B^2]$. Each product
+of six factors uses at least two distinct blocks.
+With $a\ge4$ distinct blocks, \eqref{eq:group} gives
+$O(\sqrt\mu\,\beta^{3/2})=O(\mu\beta)$. With $a=2,3$,
+all contributing characters in the powers $U_i^s$
+use at most two specified bits from intersections
+with the other blocks. A block with multiplicity one
+then gives zero. For all other multiplicities each
+coefficient costs $O(\mu_i)$ by \eqref{eq:single},
+and each block has at most four possible characters.
+Summing products of these bounds over distinct indices
+costs $O(\mu\beta)$, since the sum for any two
+distinct indices costs at most $2\mu\beta$.
+
+To bound $\E[\ell^2 B^2]$, the term in the largest
+linear coefficient is controlled by \eqref{eq:B}.
+It remains by the triangle inequality to bound
+$\E[r_0^2 B^2]$. If at least three blocks occur in
+a term of $B^2$, apply \eqref{eq:group} with
+$\|P\|_2=\|r_0^2\|_2\lesssim\mu$ by \eqref{eq:hc}
+and \eqref{eq:lin} for $\eps\le\mu$. This costs
+$O(\mu\sqrt\mu\,\beta)$ in all. The case of exactly
+two blocks has the form
+\[
+                    \E[r_0^2 U_i^2 U_j^2]
+                                \lesssim\mu_i\mu_j .
+\]
+Indeed, split $r_0$ into its restrictions to the two
+exclusive parts, the intersection, and the outside,
+bounding the square by four times the sum of squares.
+For the restriction to $I_i\setminus I_j$, the conditional
+expectation of $U_j^2$ given $X_{I_i}$ is $\mu_j$,
+by oddness and at most one shared bit. That restriction
+of $r_0$ differs from $\ell_i$ by at most two, hence
+is bounded by $4+|U_i|$ in absolute value.
+Apply \eqref{eq:single}. The other exclusive part is
+identical, the shared term has bounded square, and
+the outside term is independent. This proves the last
+estimate and establishes \eqref{eq:target}.
+
+Since $Y^2=1$, we conclude from \eqref{eq:B} that
+\begin{equation}\label{eq:eff}
+     2\|B\|_2^2=\ip{G-Y}{(G+Y)B}
+                       \lesssim\sqrt{\eps\mu\beta}
+                         \qquad(\eps\le\mu).
+\end{equation}

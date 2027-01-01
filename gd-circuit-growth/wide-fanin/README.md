@@ -37,7 +37,7 @@ Suppose $\lVert u\rVert$ stays bounded away from zero. The network amplifies tha
 
 The exponent of the matrix norm halves at each successive layer. Every matrix changes by order its displayed size over this interval, while the change of every individual row tends to zero. The [three-layer analysis](continued-growth/) also gives directions and magnitudes of the individual gradient steps on an earlier polynomial window.
 
-These are improvements in the smaller terms of the error. A well-chosen readout on the initial random features can already recover the leading linear prediction. The results leave open when ordinary tanh training goes on to learn nonlinear structure in the labels.
+These are improvements in the smaller terms of the error. A well-chosen readout on the initial random features can already recover the leading linear prediction. At [larger widths or longer times](../local-growth/), gradient descent can also learn nonlinear structure and recover individual gates.
 
 ## Seven papers
 
@@ -51,6 +51,6 @@ These are improvements in the smaller terms of the error. A well-chosen readout 
 | [Too few examples](too-few/) · [PDF](too-few/paper.pdf) | When can the network interpolate the sample yet have a positive test error at every step, even on a single bit? |
 | [Training three quadratic layers](quadratic/) · [PDF](quadratic/paper.pdf) | What changes with a quadratic activation and width of order $d^8$ or larger? The answer is a cutoff at Fourier degree eight. |
 
-The last three papers change the step size, the relation between width and sample size, or the activation. A characterization needs these choices. For example, with $n$ polynomially below $\sqrt{md}$, polynomially superlinear width and $\eta\le m^{-2}$, the [small-sample theorem](too-few/) gives a positive test error floor for every target throughout training. The precise sample threshold is open.
+The last three papers change the step size, the relation between width and sample size, or the activation. A characterization needs these choices. For example, with $n$ polynomially below $\sqrt{md}$, polynomially superlinear width and $\eta\le m^{-2}$, the [small-sample theorem](too-few/) gives a positive test error floor for every target throughout training. A [stronger obstruction](../local-growth/sign-floor/) holds at every fixed depth for polynomially fewer examples than neurons and sufficiently small steps. It also rules out vanishing classification error.
 
 These papers are research drafts. The [verification record](verification/) describes the proof reviews, finite checks and build instructions. See also [other equal-width regimes](../comparable-width/) and [other single-rate results](../single-rate/).

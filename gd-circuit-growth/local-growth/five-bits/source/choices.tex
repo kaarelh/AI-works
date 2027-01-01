@@ -1,0 +1,157 @@
+\section{Reducing to seven cases}
+
+By passing to subsequences and relabeling bits, we may
+fix one prototype $g$ on the first five bits. Vanishing
+test error requires that $g$ be odd by pairing opposite
+inputs. For noisy labels throughout the proof,
+$\|f-g\|_2\le2d^{-c/2}$ for $f=\E[Y\mid X]$ and
+$\E\Var(Y\mid X)=o(1)$. Thus it suffices to track
+prediction error against $g$.
+
+\paragraph{The static obstruction.}
+By the first-feature theorem \cite{first} and the
+classification in \cite{static}, condition 2 implies
+that $g$ is approximable with vanishing disagreement
+by a rule on a specific list. On at most five essential
+bits the list consists precisely of
+\begin{itemize}
+ \item homogeneous strict thresholds, without ties,
+ \item odd rules on four or fewer bits,
+ \item the two reversed-unanimity rules in our list,
+ \item $\mathrm P_j$ for $j=1,2,3$, extending our
+ definition to $j=1$.
+\end{itemize}
+Here and below we retain all the signed permutations.
+To justify restricting to five bits, a sequence of
+approximating thresholds can be restricted on the other
+bits to have error less than $1/32$ and hence zero.
+If a fixed offset remains, evaluating at opposite
+assignments shows the threshold is exact also with
+offset zero. For rules of bounded support vanishing
+disagreement gives exact equality eventually by counting
+atoms. The only other family in \cite{static} uses
+the minority exception when \emph{all} of an unbounded
+number of additional bits agree with the minority.
+Such rules are within vanishing error of a signed
+three-bit parity. If they use a fixed number $p>5$
+of inputs, all the $p-3$ additional bits are essential
+by the exception test, as are the three original bits
+by taking these additional bits mixed. This also
+explains why no such fixed larger rule is needed.
+
+For a threshold using all five bits take the weights
+positive and increasing weakly. Call a subset winning
+if its weight exceeds half the total. No singleton wins,
+since that would give a dictator. The winning pairs
+form an intersecting family. If nonempty they share
+one common vertex or form a triangle, by considering
+two intersecting pairs. A triangle gives just majority
+of three. In a star the center can be taken to be the
+largest weight and the leaves the next largest, by
+monotonicity under replacing a bit by a heavier one.
+The winning pairs determine all labels by complementation.
+Zero pairs gives majority. One, two and four pairs
+give weights $(1,1,1,2,2)$, $(1,1,2,2,3)$,
+$(1,1,1,1,3)$ respectively. With three pairs, assignment
+of the fifth, isolated vertex is irrelevant. Indeed
+a losing pair on the other four vertices still loses
+on adding that vertex, by complementation.
+
+Sufficiency on up to four bits, majority and majority
+with reversed unanimity is proved in \cite{four,sym},
+also under vanishing perturbations. Thus we have four
+remaining positive cases $\mathrm T,\mathrm H,\mathrm P_2,
+\mathrm P_3$ and three candidate failures $\mathrm P_1$
+and the two thresholds with final weight three.
+
+\paragraph{The dynamical test.}
+We specify how we use \cite{first,choice}. Let $P$ be
+orthogonal projection off the linear span of the input
+bits, including $G$ when adjoined. For $g_0=Pg$ write
+\[
+    \chi_D=\prod_{i\in D}X_i,\qquad
+    Q(v)=-\sum_{|D|=3}\E[g\chi_D]\prod_{i\in D}v_i,\qquad
+    \lambda=\max_{|v|=1}Q(v).
+\]
+In each of the seven cases the maximum is attained on
+a fixed finite set of unit vectors $e$ with strictly
+negative definite spherical Hessian. This is verified
+below. The same holds in all unused directions, since
+the maximum is positive and the spherical correction
+there is $-3\lambda$. The gap outside any fixed
+neighborhood is uniform by compactness of the closed
+unit ball on the five coordinates and homogeneity.
+Also $\lambda\ge1/(8\sqrt{27})$ by testing a triple
+with nonzero coefficient, which has magnitude at least
+$1/8$ by oddness. Thus $B>\sigma^2/(12c_3^2\lambda^2)$.
+
+For each $e$ use Euclidean gradient flow in the hidden
+weights $(v,r)$ and readout $a$ with loss
+\begin{equation}\label{eq:flow}
+ \begin{split}
+    J&=\tfrac12\|g_0-aP\phi(v^\top X+rG)\|_2^2,\\
+    v(0)&=e/\sqrt d,\qquad r(0)=1,\qquad
+                a(0)=c_3\lambda/(\sigma^2 d^{3/2}).
+ \end{split}
+\end{equation}
+Here $G$ is an independent standard normal. Reset the
+clock to zero at $\sqrt{|v|^2+(r-1)^2}=\rho$.
+For exact labels the isolated-peak comparison of
+\cite{choice} gives, with probability tending to one,
+a choice among these flows describing the network
+test loss up to $o(1)$ at $\log\log d$ after reset,
+with $2J$ the predicted error. The cap $2t_B$ leaves
+room for this by the time and growth results of
+\cite{first}. By the best-iterate corollary there,
+vanishing error through observation is equivalent to
+vanishing error at observation. Unused coordinates
+stay zero in \eqref{eq:flow} by independence.
+The flow exists globally by energy dissipation, which
+bounds its length on every bounded time interval.
+
+We detail why inverse-power perturbations of the label
+do not change the comparison. The coefficient norm of
+the cubic perturbation is $O(d^{-c/2})$ by Parseval.
+Consequently its derivatives through order three
+on the unit ball are of that order by contraction.
+The direction selected at the first crossing tends to
+the finite maximizing set by the general first-feature
+theorem applied to the perturbed label. Orient it by
+simultaneously reversing the readout and input if needed.
+At equal displacement radius $x$ use the isolated-maximum
+comparison of \cite{first} with the nearest of our fixed
+flows. Relative to the estimates for that comparison
+the normalized correlation, angular gradient and
+angular Hessian acquire errors $O(d^{-c/2})$ in the
+Gaussian equation. Indeed the projected residual is
+orthogonal through order two in the terms of the
+Taylor expansion at $rG$ by projection and parity,
+so after the small-radius division by $x^3$ this
+follows from bounded directional moments. The same
+argument applies to the angular derivatives by
+differentiating the Taylor remainder. The comparison
+from a Gaussian input to the initial row in
+\cite{first} uses the actual perturbed label and
+the fixed finite set of reference paths. Its original
+errors are therefore unchanged.
+
+For precision, in clock $\log x$ the angular and scaled
+readout discrepancies $D_1,D_2$ satisfy the upper
+derivative estimates from that proof,
+\begin{align*}
+ D_1'&\le-c_0D_1+C xD_2+C E(x),\\
+ D_2'&\le x^{-4}(-c_0D_2+C D_1+C E(x)),\\
+ E(x)&=d^{-c/2}+d^{-0.46}
+                      +(\log d)^{A_0}/(\sqrt d\,x),
+\end{align*}
+for fixed $A_0<A$ and $c_0>0$. Both discrepancies start
+at $o(1)$ in probability. The extra constant term in
+$E$ contributes $O(d^{-c/2})$ to the final errors
+by damping and taking suprema with the $O(\rho)$
+feedback absorbed. The other terms and starting
+errors give inverse-power accuracy at reset as there,
+using the exponentially weighted estimates in $\log x$.
+After reset the cost of comparison over $\log\log d$
+units is $d^{o(1)}$ by the same proof. These arguments
+justify the use of all the fixed flows also for the
+perturbed case.

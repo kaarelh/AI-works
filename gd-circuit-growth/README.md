@@ -2,6 +2,18 @@
 
 These papers and [research notes](#research-notes) study how gradient descent acquires and reuses intermediate computations. Most learning results use independent fair bits as inputs and a single final label.
 
+## When does a wide tanh network discover hidden gates?
+
+[**Reading guide**](local-growth/) · [Local optimization and training](local-growth/local-gain/paper.pdf) · [The first feature](local-growth/wider/paper.pdf) · [Which functions are nearby?](local-growth/local-tensors/paper.pdf) · [Learning a hidden graph](local-growth/ballots/paper.pdf) · [Which gate comes next?](local-growth/choice/paper.pdf) · [Two equally wide layers](local-growth/two-powers/paper.pdf)
+
+For the first nonlinear improvement there is an [equivalence](local-growth/local-gain/) between what gradient descent achieves on examples and what a local optimizer with the entire truth table could achieve. Both tests ask whether a single power of a weighted sum of bits correlates with the residual after fitting lower degrees. The equivalence concerns a constant gain in squared error in a specified training window.
+
+Hide several five-by-five arrays among the input bits. Each row and column takes a majority vote, reversing its answer if the entries are unanimous. Give the network one bit per example telling it whether the rows or the columns cast more positive votes altogether. **Gradient descent recovers every row and column.** A growing number of hidden units specialize, one at a time, and the sign of the trained prediction has vanishing test error.
+
+The learner has one fully connected tanh layer, independent Gaussian fan-in weights and a linear readout. It trains all entries together on squared loss with one fixed step size. In related models one can [predict the distribution of the entire discovery order](local-growth/choice/), or [change that order with vanishingly small connections](local-growth/cascade/). For an example where even the numerical values converge, see [parity on three, five or seven unknown bits](local-growth/sample-size/).
+
+These are results for specific width, sample and time scales. When each hidden layer is polynomially wider than the sample, [even reading one bit can fail at every iterate](local-growth/sign-floor/).
+
 ## What do wide hidden layers keep learning?
 
 [**Reading guide**](wide-fanin/) · [Any fixed depth](wide-fanin/all-depths/paper.pdf) · [The matrix approximation](wide-fanin/projection/paper.pdf) · [Learning above the stability threshold](wide-fanin/stability/paper.pdf)

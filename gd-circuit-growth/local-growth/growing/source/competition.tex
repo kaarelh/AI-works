@@ -1,0 +1,153 @@
+
+\section{Separating a growing number of discoveries}
+\label{sec:race}
+We prove Theorem~\ref{th:growing} by modifying the proof
+of \cite{successive}. The number of events and the small
+readouts require quantitative estimates. We supply those
+and explain exactly where \eqref{eq:cond} replaces
+additivity. We use $\pl$ for an upper bound up to
+$N^{O(1)}$, and $d^{-c}$ for fixed inverse powers, with
+$c$ allowed to decrease. Constants are uniform in $q$.
+
+Write $R_0=\sqrt{2\log m}$, $D=d^2$, $\tau=t/D$,
+$v=t/t_*$, $\mu=b_q\lambda/\sqrt q$ and use
+\[
+                  K=N^{200},\qquad \Delta=N^{-1.20}.
+\]
+For each block take the cubic of $g_j$ defined as in
+\cite{successive} and divide by $\lambda$ to get
+$Q_j$, with positive maximum one on the sphere and
+a unique maximizing direction with strictly negative
+spherical Hessian. This uses the five-bit coefficient
+calculation there. The full reference cubic is
+$Q=\mu\sum_{j\notin\act} Q_j$, where $\act$ is
+the set of completed blocks on the schedule.
+
+Use the independent reference paths of \cite{successive}
+in $z=\sqrt d\,w$ coordinates from standard Gaussian
+rows. In $\tau$ time, before cutoff, the reference field
+is $\kappa S\nabla S$ with $S=Q-\ell^\top z$ and
+$\ell$ given by least squares under the current row
+law as in that paper. The law keeps running at every
+switch, with a fresh fit of $\ell$ for the new $Q$.
+Only the $5q$ block coordinates move. On $0\le v\le2$,
+\[
+                      |\ell|\le N^{-1.9}
+\]
+and between switches its derivative in $\tau$ is at
+most a logarithmic power. Indeed use the same cutoff
+at $2K,3K$ on displacement and initial block norm.
+The total $\tau$ length is $O(q/N^2)$ and the cubic
+and its derivatives in operator norm are bounded by
+$C(1+|z_{\rm blocks}|^3)$, with the corresponding
+lower powers for derivatives, by disjointness. While
+$|\ell|\le1$ and initial block norm is at most $N^{1/8}$,
+the displacement is $O(q N^{-2}(1+|z^0_{\rm blocks}|^5))$
+as before, hence $o(1)$. The complement has probability
+smaller than every inverse logarithm and the cutoff
+bounds the displacement there. By Cauchy--Schwarz and
+the Gaussian moments in dimension $5q$, the changes in
+the Gram and all cross expectations $\E z_{\rm blocks}Q(z)$
+are $O(N^{-2}q^5)$, even with switches: the cross test
+has derivative at most $C(1+|z_{\rm blocks}|^3)$.
+Initially the cross moments vanish. These estimates
+continue the centered field and give the asserted bounds.
+With all blocks removed the field is zero.
+
+\paragraph{Times without mixing.}
+Apply the pure explosion test of \cite{successive} to
+each block in $v$ time, using its initial coordinates
+divided by $R_0$ and the vector field
+$Q_j\nabla Q_j/12$. In each block take the minimum
+time $B_j$ among the rows. With high probability,
+\begin{itemize}
+\item $|B_j-1|\le C\log N/N$ simultaneously,
+\item all minima from different blocks are separated
+by $10\Delta$ and the next time on each block exceeds
+its minimum by $10\Delta$ or more.
+\end{itemize}
+The Gaussian radial and cap bounds there are on a
+fixed five-dimensional space and allow failure probability
+$N^{-10}$ for the first claim. The spacing bound costs
+$O(q^2 N\Delta)=o(1)$ apart from these tail exceptions.
+The norm of every initial row on the union of blocks,
+divided by $R_0$, is at most $1+Cq\log N/N$ by the
+chi-square tail in $5q$ dimensions. Thus the winning
+rows are distinct.
+
+\paragraph{Why one block dominates.}
+Use $y=z_{\rm blocks}/R_0$. In $v$ time the polynomial
+in the field, now with factor $1/12$, is
+\[
+ \tilQ(y)=\sum_{j\notin\act} Q_j(y_j)-l^\top y,\qquad
+                     |l|=|\ell|/(\mu R_0^2)\le N^{-2.8}.
+\]
+Take the same schedule convention as in the successive
+crossings lemma of \cite{successive}, with times within
+$2\Delta$ of $B_j$, omitting the crossing row.
+All switches take place within $O(\log N/N)$ of one
+in $v$ time. This gives a direct replacement for the
+fixed-dimensional compactness argument.
+
+For $r=|y|$ the upper radial derivative is at most
+$r^5/4+C N^{-2.8}(1+r^5)$, since the absolute cubic
+on the unit sphere is at most
+$\sum |y_j/r|^3\le\max_j |y_j/r|$. Thus to reach
+any sufficiently large fixed radius by time $1+o(1)$
+one must start in a small fixed neighborhood of a
+signed maximizing direction on one block, the size
+of this neighborhood selectable by increasing the
+fixed radius. In detail, outside those neighborhoods
+the initial radius is separated below one, or
+the absolute cubic on the normalized starting row
+is at most $1-c$ for some fixed $c>0$ by the preceding
+inequality and the fixed five-dimensional gap. In
+the latter case this persists with half the deficit
+on a fixed initial interval by bounded speed on a
+bounded ball, when the radius is close to one.
+Integrating the radial upper bound then puts the time
+to a sufficiently large fixed radius above $1+c'$
+in either case. There are no switches in this short
+initial interval.
+
+Near one signed maximizing direction use the proof
+of the same crossings lemma with $r=|y_j|$ and
+$b_0=|y_{\ne j}(0)|$. All its bounds are dimension
+independent: the other polynomial and gradient have
+bounds $C|y_{\ne j}|^3,C|y_{\ne j}|^2$ by disjointness.
+The error in remaining pure time before removal is
+$O(b_0^3+N^{-2.8})$, by integrating the derivative
+of the pure time function of order $O(r^{-5})$
+against the vector field error. A row reaching
+$r=N^{0.32}$ by time $1+O(\log N/N)$ must have
+\[
+ b_0^2\lesssim q\log N/N,\qquad b_0^3+N^{-2.8}=o(\Delta),
+\]
+since the remaining pure time is $O(N^{-1.28})$
+and the initial pure time is at least
+$1+c b_0^2-Cq\log N/N$. This sharper error applies
+also to each pure winner. After its block's removal,
+a surviving competitor on that block has radius at
+most $C\Delta^{-1/4}$ there. The removed component
+can then enter the equation only through the small
+linear correction, and its other components stay
+small, exactly as in the crossings lemma.
+Thus the order stays the same and each crossing
+of $K$ in $z$ is at $B_j+o(\Delta)$. All assertions
+are uniform and apply also with any extra deletions
+up to the endpoints for the original list.
+
+For use below the derivative envelope $h_0$ for $S$
+in that lemma can be chosen with
+\begin{equation}\label{eq:int}
+   \int h_0^4\,\dif\tau\lesssim 1+q^2\log N,
+   \qquad \sup h_0\le C K .
+\end{equation}
+Indeed the cost of one piece in $v$ time after dividing
+the envelope by $R_0$ is $O(\log N)$ by the radial
+speed bound through cutoff. The time conversion
+costs $O(q)$ and there are $O(q)$ pieces. The
+derivative bounds through order three in Frobenius
+norm still have sizes $C h_0^{3-l}$ because of the
+factor $\mu$ on the disjoint cubic sum. Use $h_0=1$
+after the last removal up to $\tau=1$.

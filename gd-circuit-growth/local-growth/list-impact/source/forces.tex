@@ -1,0 +1,154 @@
+\section{How a stage drives the next weight}\label{sec:forces}
+From now on primes on path variables indicate differentiation
+in $x$. For a block sum $S$ and its local functions $U,A$,
+define
+\begin{align*}
+ \Gamma(t)&=\E e^{itS}=\cos^8 t,\qquad
+ B(t)=\E A\sin(tS)=\tfrac7{16}\sin(2t),\\
+ P(t)&=\E U e^{itS}
+       =\tfrac1{256}(70+2\cos(8t)-16\cos(6t)-56\cos(4t)).
+\end{align*}
+Use $B_j=B,\Gamma_j=\Gamma$ for ordinary blocks in this section and
+$B_{L+1}(t)=\sin t,\Gamma_{L+1}(t)=\cos t$ at the terminal bit.
+The crucial fact is that the characteristic factor of every
+continuation is \emph{nonnegative}:
+\begin{equation}\label{eq:P}
+ c_0\sin^2 t\le P(t)\le\min\{9/16,C_0 t^2\},\qquad
+ P(t)=p_* t^2+O(t^4),\quad p_*=\tfrac{21}{8}.
+\end{equation}
+Indeed $1-\cos(8t)\le4(1-\cos(4t))$, and
+$|\sin t|\le|\sin(3t)|+|\sin(2t)|$. The upper bound $9/16$
+is the probability of continuation.
+
+Write $K_r(t)=e^{-r^2t^2/2}/\sinh(\pi t/2)$ and define
+\[
+ g_j(x)=\frac{1}{x^2}\int_0^\infty
+      t K_r(t)\sin^2(\alpha t)\prod_{i<j}P(tu_i)\,\dif t,
+ \qquad W_j=\prod_{i<j}u_i^2.
+\]
+In particular $g_j\ge0$. We will use the following estimates,
+where $\eta_d=d^{-c}$ can be enlarged by decreasing $c>0$.
+\begin{lemma}\label{lem:force}
+Throughout the growing interval $x_0\le x\le\delta$,
+after choosing $\delta$ small enough, there is a constant $K>1$
+such that
+\begin{align}
+ (x/K)^{p_j}-K^{p_j}\eta_d
+      &\le u_j\le (Kx)^{p_j}+K^{p_j}\eta_d,\label{eq:size}\\
+ T_j:=\E Y_j H(w)
+      &=B_j'(0)x^2 u_j g_j(1+O(\delta^2))+O(\eta_d).
+                                                    \label{eq:gain}
+\end{align}
+For $j\ge2$,
+\begin{equation}\label{eq:force}
+ u_j'=\kappa_j g_j(1+O(\delta^2)+o(1))
+                 +O(x|u_j|+\eta_d),\qquad
+ \kappa_j=\frac{B_j'(0)}{n_j C_3\lambda}>0 .
+\end{equation}
+The constants in these estimates can be chosen uniformly
+over sufficiently small $\delta$.
+\end{lemma}
+\begin{proof}
+Replace the nuisance sum by $rG$ and use the means within
+each group, including the outer pair. This costs $O(d^{-c})$
+in $T_j$ by smooth replacement and the symmetry estimate.
+For a mean derivative of $T$ on level $j\ge2$ it costs
+$O(d^{-c}x^2)$: the cubic term in \eqref{eq:third} has no
+derivative on these blocks, and the remaining Hessian is
+$O(x^3)$. For Gaussian replacement with this extra factor,
+Taylor expand the derivative in the named entries before
+applying the replacement bound. The terms through order one
+vanish by the absence of degrees below three, including
+after any fixed number of nuisance derivatives.
+
+The identity
+$\phi(s)=\int_0^\infty\sin(st)/\sinh(\pi t/2)\,\dif t$
+follows by integrating the Fourier inversion formula for
+$\phi'$, whose transform $\pi t/\sinh(\pi t/2)$ is obtained
+by the beta integral. In particular it gives $C_3>0$.
+Independence and the minus sign in \eqref{eq:list} give
+the following expression for the symmetrized Gaussian
+version of $T_j$:
+\begin{equation}\label{eq:integral}
+ \int_0^\infty K_r(t)\sin^2(\alpha t)
+    \Big(\prod_{i<j}P(tu_i)\Big)\,
+    B_j(tu_j)\prod_{l>j}\Gamma_l(tu_l)\,\dif t .
+\end{equation}
+Here $Y_j$ is orthogonal to linear functions. All the
+differentiations below are justified by the moment bounds
+and integrable tails. We always have
+\begin{equation}\label{eq:rough}
+ c_1^j W_j\le g_j\le C_1^j (j+2)!\,W_j ,
+\end{equation}
+also with $t$ in the integrand replaced by $t^3$.
+Restrict to $[1,2]$ for the lower bound, using $|h|\lesssim x$
+and $\alpha\asymp x$, and integrate the bound
+$C^j W_j t^{2j+3}K_r(t)$ for the upper bound with $t^3$.
+The constants $c_1,C_1$ here are absolute bounds.
+
+In calculating the mean derivative for block $j\ge2$, all
+terms other than the derivative on its own $B_j$ cost
+$O(x^3|u_j|)$ in total. Indeed they differentiate either
+$\Gamma_j$ or $P$, at cost $O(t^2|u_j|)$. The outer sine square
+costs $O(x^2t^2)$, every stopping factor costs $O(tx)$, and
+the remaining continuations give a geometric sum by
+\eqref{eq:P}. The derivative on $B_j$ is at most
+$C x^2 g_j$ in absolute value. Divide the mean derivative
+by $n_jD_*$ in \eqref{eq:motion}, since the derivative in a
+shared weight is the sum over the group. The $Q$ term costs
+$O(x|u_j|+d^{-c})$. We obtain
+\begin{equation}\label{eq:roughupper}
+ |u_j'|\le C\big(C_1^j(j+2)!\, W_j+x|u_j|+d^{-c}\big).
+\end{equation}
+
+This already proves the upper bound in \eqref{eq:size},
+including for $|u_j|$. To give details, take $\eta_d$ at
+least the initial magnitudes at $x_0$ and all fixed power
+errors. From \eqref{eq:roughupper} and Gronwall we can
+take bounds
+\[
+ |u_j|\le R_j(x^{p_j}+\eta_d),\qquad
+ R_j=C_2^j(j+4)!\prod_{i<j}R_i^2
+\]
+for a sufficiently large fixed $C_2$. Indeed $u_1\asymp x$,
+and telescoping the product after factoring out the $R_i^2$
+gives the upper bound $x^{p_j-1}+2j\eta_d$ on the remaining
+product since $2\sum_{i<j}p_i=p_j-1$.
+The recursion gives $\log R_j=O(p_j)$ by summing
+$\sum_{i\ge1}3^{-i}i\log(i+2)<\infty$.
+
+Return to \eqref{eq:integral}. Replacing $B_j(tu_j)$
+by $B_j'(0)tu_j$ and the later factors by one costs at most
+\[
+ C |u_j| x^2 C_1^j(j+2)!\,W_j\sum_{l\ge j}u_l^2 .
+\]
+The same bound without $|u_j|$ holds for the derivative on
+$B_j$. By the upper bound just proved the sum is
+$\lesssim(Kx)^{2p_j}+d^{-c}$ after possibly decreasing
+the exponent $c$, since $p_{L+1}\le(\log d)^{1/10}$.
+By \eqref{eq:rough} these errors relative to the leading
+terms are $O(x^2)+O(d^{-c})$, uniformly, on decreasing
+$\delta$ once. This uses that
+$(C_1/c_1)^j(j+2)!(Kx)^{2p_j}\lesssim x^2$ there.
+If a product vanishes the corresponding absolute error is
+zero. As $D_*/x^2=C_3\lambda+O(x^2)+o(1)$ this proves
+\eqref{eq:gain} and \eqref{eq:force}, even with $x^2$ in
+place of $\delta^2$ in the latter.
+
+For the lower bound use an integrating factor bounded above
+and below by constants to absorb a term bounded in magnitude
+by $C x |u_j|$ in \eqref{eq:force}. It follows that
+\[
+ u_j(x)\ge c_2^j\int_{x_0}^x W_j(s)\,\dif s-C\eta_d .
+\]
+Using the positive parts of the previously obtained lower
+bounds inside the product gives inductively
+$u_j\ge r_j x^{p_j}-R_j\eta_d$ with
+$r_j=c_3^j p_j^{-1}\prod_{i<j}r_i^2$, $c_3>0$ sufficiently
+small. Indeed the product is at least
+$x^{p_j-1}\prod r_i^2-2j\eta_d\prod R_i^2$ by the same
+telescoping calculation. The omitted initial integral is
+absorbed by $R_j\eta_d$ after ensuring $\eta_d\ge x_0$
+and increasing $C_2$ as needed. Now
+$-\log r_j=O(p_j)$ as well. This proves the lemma.
+\end{proof}

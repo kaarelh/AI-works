@@ -1,0 +1,112 @@
+\section{The training path}\label{sec:path}
+The same argument will work with arbitrarily many
+fixed hidden layers. It suffices to control the gradient
+in the \emph{second} matrix, even though all matrices
+are trained.
+
+At initialization let $H_1$ be the matrix of first-layer
+activations with sample points as columns.
+With high probability
+\begin{equation}\label{eq:first}
+                        H_1^\top H_1\succeq c m I_n .
+\end{equation}
+Indeed by a union bound all pairwise normalized overlaps
+of distinct sample indices are $O(\sqrt{\log d/d})$.
+In $K_1$ on the sample, the term of any sufficiently
+large fixed odd Taylor order is a fixed positive
+coefficient times a matrix within $o(1)$ of identity in
+operator norm by the off-diagonal row sums. All remaining
+terms are positive semidefinite. This bounds the
+conditional covariance of a first-layer feature below
+by $cI_n$. Whiten its sample vector by that covariance.
+The squared length is $O(n)$ and the second moment
+is identity. Apply matrix Chernoff over the independent
+rows since $m/n\ge d^\epsilon$.
+
+Set $R_*=(\log d)^2\sqrt{n/m}$. On the whole parameter
+ball of radius $R_*$ about initialization the first-layer
+sample matrix changes in Frobenius norm by
+$O(\sqrt n R_*)=o(\sqrt m)$, by Lipschitz continuity and
+the empirical input covariance. Hence \eqref{eq:first}
+persists with a smaller constant. For a single hidden
+layer this already bounds the sample Jacobian below,
+using just the readout parameters.
+
+For $H\ge2$ put
+\[
+ D_l(x)=\diag\phi'(z_l(x)),\quad
+ b_H=D_Ha,\quad b_l=D_l V_{l+1}^\top b_{l+1}
+                                    \quad(2\le l<H).
+\]
+These are the gradients with respect to the corresponding
+preactivations. We claim that uniformly on the same ball
+and all sample inputs,
+\begin{equation}\label{eq:back}
+                              |b_2(x)|\gtrsim1 .
+\end{equation}
+First, with high probability every $V_l^0$, $l\ge2$, has
+bounded norm and at least $(1-\gamma)m$ singular values
+bounded below by a fixed positive number for small fixed
+$\gamma>0$. For the lower bound take a submatrix with
+$\lceil(1-\gamma)m\rceil$ columns and use the rectangular
+Gaussian singular value bound \cite{versh} and interlacing.
+For every input, $|z_l^0|\lesssim\sqrt m$ for $l\ge2$.
+Thus all but $\gamma m$ entries of each $D_l^0$ are
+bounded below by a positive constant depending on
+$\gamma$, since $\phi'$ is strictly positive on compact
+intervals. Take $\gamma<1/(5H)$. The product mapping
+$a^0$ to $b_2^0(x)$ then has at least $m/2$ singular
+values bounded below. Indeed require at each factor that
+its input lie in the good singular subspace, imposing
+at most $\gamma m$ linear constraints per factor.
+Conditional Gaussian concentration now gives
+$|b_2^0(x)|\gtrsim1$ simultaneously on the sample.
+
+The vectors entering each $D_l^0$ are bounded linear
+images of $a^0$ conditional on the hidden weights.
+Their maximum entries are therefore $\pl1/\sqrt m$
+on all sample points. On the ball, at each point,
+\[
+       |z_l-z_l^0|+|h_l-h_l^0|\lesssim R_*\sqrt m,\qquad
+                 |D_l-D_l^0|\lesssim R_*\sqrt m .
+\]
+These follow by induction using $|X|=\sqrt d\le\sqrt m$,
+the operator norms above the first layer and bounded
+derivatives. At a diagonal factor the error applied to
+its initial input is consequently $\pl R_*$. At a matrix
+or readout the error is $O(R_*)$. Telescoping through
+bounded upper-layer operator norms proves \eqref{eq:back}.
+
+Let $J$ be the Jacobian of the vector of raw sample
+predictions, with sample points as columns. For the
+coordinates in $V_2$ its Gram matrix is
+\[
+    (H_1(\theta)^\top H_1(\theta))\circ
+                    \big(b_2(X_i)^\top b_2(X_j)\big)_{ij},
+\]
+where $H_1(\theta)$ is the current first-layer matrix.
+By Schur multiplication of \eqref{eq:first} and
+\eqref{eq:back}, we obtain $J^\top J\succeq c m I_n$
+throughout the ball.
+
+Let $\ell_j=\tfrac12\|F_j-f\|_n^2$. The squared norm
+of the full gradient is at least $c(m/n)\ell_j$.
+The initial loss is bounded by Section~\ref{sec:cov}.
+Throughout a unit ball, loss gradient and Hessian norms
+are at most $m^{10}$ for large $d$. Indeed on unit
+parameter directions the first and second derivatives
+of each feature vector have length $O_H(\sqrt m)$
+and $O_H(m)$ respectively by the chain rule and the
+bounded operator norms above the first layer.
+The step bound gives decrease in loss by at least
+half the step size times the squared gradient norm.
+Consequently $\ell_j\le C\exp(-c j\eta m/n)$.
+On any consecutive interval of $\lceil n/(\eta m)\rceil$
+steps, Cauchy--Schwarz and descent bound the length by
+$C\sqrt{n/m}$ times the square root of the starting loss.
+Summing geometrically proves the bound of
+Theorem~\ref{th:fit}. These estimates hold through any
+first exit step, ruling out exit from the ball. The
+finite total length and loss decay prove convergence
+to an interpolator.
+\hfill$\square$

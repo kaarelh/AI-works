@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When can a sum of overlapping gates fit Boolean labels?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{When can a sum of overlapping gates fit Boolean labels?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a predictor on independent fair signs formed by summing
+arbitrary odd functions of subsets of the inputs, together with
+a linear correction. Suppose any two subsets share at most one
+bit. If the mean squared error against Boolean labels is $\eps$,
+one can keep just one of the functions, adjust the linear term
+and achieve error $O(\sqrt\eps)$, with a single exception up to
+symmetries. The exception is a sum of four parities on the six
+edges of a tetrahedron, and then the labels are within $O(\eps)$
+of that rule in mean square. All constants are independent of
+the number and size of the subsets and of how many times each
+input is used. The square-root bound improves to linear away
+from single-bit rules and is sharp in general, even for two
+tanh gates. As a consequence, allowing arbitrarily many tanh
+neurons under this overlap condition adds exactly one rule to
+the Boolean approximation class of a single neuron with a
+linear correction.
+\end{abstract}
+
+\section{One gate or four parities}
+
+A network that discovers many relevant groups of inputs can learn
+to predict the sign of a vote among the groups \cite{vote}.
+To approximate a Boolean target in mean square, the raw output
+itself must be close to one of the two label values. This imposes
+much stricter conditions. We study the case where any two
+groups of inputs used by nonlinear gates have at most one
+bit in common. Even a small amount of overlap makes a difference.
+
+Label the six edges of a tetrahedron by independent fair signs.
+At each of the four vertices take the product of the signs
+on its incident edges, giving four parities. Their product
+is always one. Negate one of them, add the four and divide
+by two. The answer is always a sign, since the four summands
+contain an odd number of negative signs. In coordinates the rule is
+\begin{equation}\label{eq:pasch}
+   D(X)=\tfrac12\big(
+    X_1X_2X_3+X_1X_4X_5+X_2X_4X_6-X_3X_5X_6
+                    \big).
+\end{equation}
+The system of four triples here is known as a Pasch configuration.
+We call any such rule, allowing permutations and reversals
+of input signs, an output sign change and unused bits,
+a \emph{tetrahedron rule}.
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y\in\{-1,1\}$ a possibly
+random label and $L(F)=\E(Y-F(X))^2$. Write
+\[
+        \tau=\min_{a\in[d],\,s=\pm1}L(sX_a).
+\]
+Consider an arbitrary finite family of subsets
+$I_i\subseteq[d]$ satisfying
+\begin{equation}\label{eq:linear}
+               |I_i\cap I_j|\le1\quad(i\ne j).
+\end{equation}
+Allow a linear form $l$ and any real-valued odd functions
+$f_i$ on their respective blocks. Odd means
+$f_i(-x)=-f_i(x)$. Set
+\[
+       F=l(X)+\sum_i f_i(X_{I_i}).
+\]
+A tetrahedron rule is \emph{supported} if each of its
+four triples lies in a different block.
+
+\begin{theorem}\label{thm:main}
+If $L(F)\le\eps$, at least one of the following holds
+with an absolute constant $C$.
+\begin{enumerate}
+ \item One can retain at most one summand $f_i$ unchanged
+       and replace $l$ by another linear form to obtain
+       a predictor $F_1$ satisfying
+       \[
+          L(F_1)\le C\sqrt\eps,\qquad
+                          \tau L(F_1)\le C\eps .
+       \]
+ \item Some supported tetrahedron rule $D$ satisfies
+       $L(D)\le C\eps$.
+\end{enumerate}
+\end{theorem}
+
+Thus even when many gates use the same input bit, a single
+gate with a linear correction suffices for vanishing error
+unless there are four blocks with six distinct pairwise
+intersection bits. The bounds above also give a necessary
+condition for any learning process whose output is close
+in mean square to such a sum. The next consequence uses
+the classification of a single tanh neuron from \cite{one}.
+
+\paragraph{Tanh gates.}
+Let $\mathcal T_d$ be the following list of Boolean rules.
+Allow the same symmetries as in \eqref{eq:pasch}.
+\begin{enumerate}
+ \item $\sgn(w^\top X)$ with no ties.
+ \item All odd Boolean rules on at most four bits.
+ \item Majority on five bits with the answer reversed
+       when all five agree.
+ \item Majority on four bits with ties decided by a fifth,
+       reversing the answer when the first four agree.
+ \item For any $5\le p\le d$ and nonempty $J\subseteq\{1,2,3\}$,
+       use $-X_1X_2X_3$. Reverse the answer when a bit indexed
+       by $J$ is the unique minority among the first three and
+       all $p-3$ other bits agree with that minority.
+ \item The tetrahedron rule \eqref{eq:pasch}.
+\end{enumerate}
+
+\begin{corollary}\label{cor:tanh}
+For arbitrary sequences of label laws as $d\to\infty$,
+\[
+ \inf_{F}L(F)\to0
+       \quad\Longleftrightarrow\quad
+             \min_{g\in\mathcal T_d}\Pp\{Y\ne g(X)\}\to0.
+\]
+The infimum uses arbitrary finite lists of
+$f_i=a_i\tanh(w_i^\top X)$ with the supports of $w_i$
+satisfying \eqref{eq:linear}, plus an arbitrary linear form.
+The last entry of the list is separated by an absolute
+positive distance from all earlier entries.
+\end{corollary}
+
+\begin{proof}
+The first five entries give the equivalence for one gate
+by Theorem 1 of \cite{one}. Apply that result whenever
+the first alternative of Theorem~\ref{thm:main} holds,
+passing to subsequences if needed. Conversely the
+tetrahedron has an exact four-gate realization. The
+coefficient of $X_1X_2X_3$ in $\tanh(t(X_1+X_2+X_3))$
+is $(\tanh(3t)-3\tanh t)/4\ne0$ for $t>0$, and the
+other terms are linear. Scale each copy on its triple
+and subtract the linear terms.
+
+To see separation, $D$ has no linear part. For unit $w$,
+$\E|w^\top X|\ge1/\sqrt3$ by the fourth moment bound
+$\E(w^\top X)^4\le3$ and interpolation. The inner product
+with $w^\top X$ separates $D$ from its threshold.
+Any rule missing one of the six bits has squared distance at
+least $1/2$ by the two coefficients of $D$ using that bit.
+Finally for $p\ge6$ the modified parity has a coefficient
+of magnitude at least $1-4|J|/2^p\ge13/16$, while those of
+$D$ have magnitude at most $1/2$.
+\end{proof}
+
+These statements concern the existence of fits. They leave
+open which fits gradient descent reaches. Also, the block
+restriction must concern the nonlinear functions themselves.
+For instance, approximating a trained network by one of
+these sums requires control of the \emph{combined} error
+of any discarded weights.
+
+\input{products}
+\input{moments}
+\input{rounding}
+\input{stability}
+\input{sharp}
+
+\begin{thebibliography}{9}
+\bibitem{vote} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../beyond-taylor/paper.pdf}{\emph{Beyond every fixed Taylor order
+in a wide tanh network}}.
+\bibitem{one} Same authors.
+\href{../necessary/paper.pdf}{\emph{Boolean limits of one
+tanh neuron plus a linear function}}.
+\end{thebibliography}
+\end{document}

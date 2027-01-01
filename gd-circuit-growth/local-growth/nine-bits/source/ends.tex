@@ -1,0 +1,146 @@
+\section{Checks at small and large margins}\label{sec:ends}
+
+This section verifies the first and third regions of
+Proposition~\ref{prop:trap}. The calculations in
+\texttt{ends.py} use enclosing balls in Arb at 128-bit
+precision. Decimal endpoints in all tests denote exact
+rationals. The code encloses each endpoint, forms boxes,
+and bisects cyclically whenever the interval test is
+inconclusive. Each child includes the common boundary.
+The two regions need 12 and 33 terminal boxes respectively.
+
+\subsection{Starting with an arbitrarily small signal}
+
+Introduce ratios
+\[
+ p_2=P^2,\qquad h=a/P^3,\qquad d_0=D/P,\qquad
+ k_0=(1-w)/P^2 .
+\]
+With $q$ the critical ratio from Section~2, initially
+\[
+ k_0=0,\qquad d_0=\frac{8-6q}{16q+15},\qquad
+ h=\frac{c_3(8q^3+90q^2+80q+30)}{64(16q+15)^3\sigma^2}.
+\]
+The interval $1.03\le q\le1.05$ suffices to check the initial
+box using the heat moments $c_3=-M_3(0,1)$ and
+$\sigma^2=1-M_1(0,1)-M_1(0,1)^2$.
+
+To remove the small factors before interval evaluation, write
+$\xi=(n+5d_0e)/109$, $Z=P\xi$, $m_j=M_j(0,w)$ and
+\[
+ N_0=\frac{M_0-Zm_1}{P^3},\qquad
+ N_1=\frac{M_1-m_1}{P^2},\qquad
+ N_2=\frac{M_2-Zm_3}{P^3}.
+\]
+Put $U_0=\xi m_1+p_2 N_0$, $U_2=\xi m_3+p_2 N_2$,
+$b_0=\av{n U_0}$, $c_0=\av{e U_0}$, $L=(n b_0+5e c_0)/109$.
+Thus $b=P b_0$, $c=P c_0$. Use $M=\av{m_1+p_2N_1}$.
+By $\av{Bn}=\av{Be}=0$, the following are the normalized
+right sides of \eqref{eq:field}:
+\begin{align*}
+ A&=\dot a/P^3=\av{B N_0}-h\mathcal Q,\\
+ S_0&= B N_1+h p_2(L M_1+(1+2wM)U_2/2),\\
+ g&=\dot P/(aP^2)=\av{n S_0},\qquad
+ j=\dot D/(aP^2)=\av{e S_0},\\
+ V&=\dot w/(awP^3)
+       =2hM^2+\av{2B N_2+2h p_2 L U_2+h(1+2wM)M_3}.
+\end{align*}
+We check $g>0$ and the following inward signs on the
+box in part 1 of the proposition, including $0\le p_2\le1$.
+A plus means the displayed quantity is strictly positive.
+\[
+\begin{array}{c|c|cc}
+\text{face variable}&\text{quantity}&\text{lower}&\text{upper}\\ \hline
+h &A-3h^2p_2^2 g&+&-\\
+d_0 & j-d_0g &+&-\\
+k_0 & wV+2k_0g &-&+
+\end{array}
+\]
+These expressions have the signs of $\dot h,\dot d_0,-\dot k_0$
+respectively. The speed and the last two tests are affine in
+$h$, so evaluations at its endpoints suffice.
+
+Here $w=1-k_0p_2\in[.98,1]$. We calculate $m_j$ for odd
+$j\le11$ by Taylor expansion in $(w-1)/2$ through index 11,
+using coefficients $M_{j+2l}(0,1)/l!$ from the certified
+table described below. The next index is 13. For every
+$Z$ in this region,
+\[
+          |M_{13}(Z,w)|\le\sqrt{13!/.98^{13}}
+\]
+by integration by parts against the Gaussian density and
+the norm of the thirteenth Hermite polynomial. Expanding
+$M_j(Z,w)$ in $Z$ through degree $12-j$ uses the same
+bound on the first omitted derivative. Terms of even
+total index vanish by oddness of $\phi$. After removing
+the factors in $N_0,N_1,N_2$, all terms and the absolute
+remainder bounds use nonnegative integer powers of $p_2$.
+The calculation thus covers $p_2=0$ by continuity.
+
+\subsection{The saturated region}
+
+Direct use of \eqref{eq:field} would subtract nearly equal
+numbers here. Instead set
+\[
+ z=e^{-2x},\qquad u=e^{-2D},\qquad A=(a-1)/z,\qquad
+ K=z^{n-1}u^{m_0}.
+\]
+Part 3 of the proposition gives $0<z\le .36$,
+$.16\le u\le .50$ and $0\le K\le1$. For a noise argument
+$\tau=rG$ define
+\[
+ C=\frac{1-\phi(Z+\tau)}{z}=
+       \frac{2K e^{-2\tau}}{1+zK e^{-2\tau}},\qquad
+ h=-C'=2C-zC^2 .
+\]
+A prime denotes differentiation in $\tau$; then
+$h'=-2(1-zC)h$ and $h''=(4-6zh)h$.
+In this subsection include $G$ in $\av{\cdot}$. Put
+\[
+       b_*=\av{n C},\quad c_*=\av{e C},\quad
+       M_*=\av h,\quad R_*=-A B-a(n b_*+5e c_*)/109 .
+\]
+On positive states the residual in \eqref{eq:loss}, divided
+by $z$, is $R_*+a(C+rM_*G)$ by projection and
+$\E_G GC=-r\E_G h$. Its inner products with the derivatives
+of the unprojected neuron therefore give
+\begin{align*}
+ S_*&=R_*h+a(C h+w M_* h'),\\
+ g&=\dot P/(az^2)=\av{n S_*},\qquad
+ j=\dot D/(az^2)=\av{e S_*},\\
+ V&=\dot w/(awz^2)
+      =2a M_*^2+2\av{R_* h'+a(C h'+w M_* h''-h^2)},\\
+ \dot A&=\av{R_*(1-zC)+a(C-z C^2+w z M_*h)}
+                   + 2A z^2 a(g-70j)/109.
+\end{align*}
+For example the $w$ equation uses
+$\E_G G C h=r\E_G(C h'-h^2)$ and
+$\E_G G^2 h=\E_G(h+w h'')$. The last term in $\dot A$
+comes from differentiating $1/z$.
+
+We enclose the speed and face tests on the closed box
+$z\in[0,.36]$, $u\in[.16,.50]$, $0\le w\le2\cdot10^{-7}$.
+We require $g>0$, $V<0$, and $\dot A$ positive at $A=0$
+and negative at $.30$. On $D=.35$ and $.90$ we use the
+corresponding $u=e^{-2D}$, requiring $j>0$ and $j<0$
+respectively. The $g,j,V$ tests are affine in $A$, so we
+check both endpoints. The field extends continuously to
+the entire box by the displayed expressions.
+
+For each function in the table, Gaussian expectation is
+enclosed by its value at zero with absolute error
+$(w/2)C_*(3K)^l$.
+\[
+\begin{array}{c|rrrrrrrr}
+ F&C&h&h'&h''& C^2&C h&C h'&h^2\\ \hline
+ l&1&1&1&1&2&2&2&2\\
+ C_*&4&8&32&200&16&32&80&64
+\end{array}
+\]
+Indeed $|\partial_\tau^2F|\le C_* C^l$ by the derivative
+identities, $|1-zC|\le1$ and $zh\le1$. For the highest
+orders use $h'''=(4-12zh)h'$ and its derivative.
+At any variance between zero and $w$ the mean of $C^l$
+is at most $(2K)^l\exp(2l^2w)\le(3K)^l$. Integrate the
+variance derivative of the Gaussian expectation to obtain
+the error. These bounds remain valid as $z$ tends to zero.

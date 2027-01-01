@@ -1,0 +1,198 @@
+
+\section{Tracking the bulk through changes of the fit}
+\label{sec:track}
+Define the scalar row test with the fitting variables and
+matrix list held fixed:
+\begin{align}
+ G(z)&=R(z)-\ip{H(z)}{H^\top U+T(V)}_n-L(z)^\top p_0,
+       \notag\\
+          \mathcal V_i(Z)&=U_i\nabla_z G(z_i).
+ \label{eq:slow}
+\end{align}
+Call $Z'=\mathcal V(Z)$ the reduced path, with the prime
+denoting $\tau$ as in \eqref{eq:ref}. At a scheduled
+change we keep the rows and replace the local fit by
+\eqref{eq:saddle} with the enlarged set $\act$. We can
+also omit rows permanently, including from time zero.
+The predictions of this system during a switch are
+only auxiliary.
+
+\begin{lemma}[Reduced paths]\label{lem:track}
+Follow any of the lists and intervals of
+Lemma~\ref{lem:order}, with block switch times on the
+integer physical-time grid, allowing any bounded number
+of extra row omissions from the start. On the path from
+the initial bulk rows,
+\begin{align}
+ \max_i|z_i-\zeta_i|+\max_i|U_i-c_3 S(z_i)/\sigma^2|
+              +m^{-1/2}|p_0-p_\tau|&\le d^{-c},\notag\\
+       \max_i|\nabla^l(G-c_3 S)(z_i)|&\le d^{-c},
+                                       \quad l=1,2 .
+ \label{eq:fitbound}
+\end{align}
+Use operator norm on the Hessian in this assertion.
+The estimates for the fit persist up to inverse powers
+in a Frobenius neighborhood of radius a sufficiently
+small inverse power. There
+\begin{equation}\label{eq:lip}
+  |(\delta U,\delta V,\delta p_0)|\lesssim h^2|\delta Z|,
+  \qquad |\delta\mathcal V|\lesssim h^4|\delta Z|
+\end{equation}
+for differentials in the entering rows. One more permanent
+deletion changes the reduced path of the other rows in
+Frobenius norm by at most $d^{-0.46}$, and likewise their
+current fitted readouts, $V$ and $p_0$.
+The conclusions continue after the last removal to
+$\tau=1$, taking $h=1$ on that interval.
+\end{lemma}
+\begin{proof}
+We give the proof to handle the dependence of the new
+fitted rows on the entire sample and on earlier winners.
+First work with omissions fixed from initialization,
+in particular omitting from the start any rows already
+discarded at the observation time. The number of such
+lists and switch schedules is polynomial, since the
+number of blocks is fixed. Our estimates for held-out
+rows will be imposed for all these possibilities
+before choosing the schedule.
+
+As long as rows are close to the reference in maximum
+norm and the coefficient and derivative bounds in
+\eqref{eq:fitbound} hold provisionally with right side
+one, we have
+\begin{align}
+ |U-c_3 S(Z)/\sigma^2|+|V|+|p_0-p_\tau|
+      &\lesssim h^2 |Z-\zeta|+\sqrt m\,d^{-c},\notag\\
+ |\mathcal V(Z)-\zeta'|
+      &\lesssim h^4|Z-\zeta|+\sqrt m\,d^{-c}.
+ \label{eq:meanfit}
+\end{align}
+For the first line use the candidate
+$(c_3 S(Z)/\sigma^2,0,p_\tau)$ in \eqref{eq:saddle}.
+At $Z=\zeta$ the first and last equations have residual
+at most $\sqrt m\,d^{-c}$ by \eqref{eq:frames},
+\eqref{eq:shift} and $|J_0 p_\tau|\lesssim \sqrt m/M$.
+The middle one satisfies this bound by \eqref{eq:tangent}
+and $\|\mathsf C(0)\|\lesssim M^{-1/2}$. The changes in
+$S(Z)$ cost at most $C h^2 |Z-\zeta|$, and those in
+$L^\top S(Z)$ use also the bounded low derivative stack
+weighted by $|S(z_i)|$. The latter bound follows from
+the refinement after \eqref{eq:frames}, since the
+weight on typical rows is bounded by a fixed polynomial
+in their initial block norm and it is polylogarithmic
+on the exceptional rows. The high Gram and high
+cross estimates already hold at the changed state.
+Use the bounded inverse argument of Lemma~\ref{lem:profile}.
+This first estimate does not need the provisional
+coefficient bounds. The second uses the fitted derivative
+bound $|\nabla G(z_i)|\lesssim h^2$, the local Lipschitz
+constant $O(h^4)$ of $S\nabla S$, and the term with
+$p_0-p_\tau$ tested on the weighted low derivative stack.
+The high derivative stack costs $\pl d^{-0.48}\sqrt m$
+including $T(V)$.
+
+Differentiating the fit with respect to $Z$ gives right
+sides
+\[
+ (\nabla G(z_i)\cdot\delta z_i)_i-H(\delta H)^\top U,
+ \qquad -\mathsf A(V)^*(\delta H)^\top U,\qquad
+                         -(\delta L)^\top U .
+\]
+Thus the same stack estimates prove the first part
+of \eqref{eq:lip}. Differentiating the velocity uses
+also $|U_i|\lesssim h^3$,
+$|\nabla^2 G(z_i)|\lesssim h$ and the same two weighted
+first derivative stacks, giving the second part. These
+differential estimates persist on a segment of
+Frobenius length $d^{-\rho}$ for any fixed $\rho>0$
+with doubled provisional bounds on the first two derivatives. Indeed the coefficients
+change by $\pl d^{-\rho}$. Changes of the evaluation
+point in the Hessian are controlled by the third
+directional derivative estimates following
+\eqref{eq:held}, times $O(\sqrt m\,\poly)$, hence
+bounded by $d^{-c}$ in operator norm. Apply these
+to the two tests in $G$, and use \eqref{eq:shift}
+for the target and explicit low correction. The
+gradient is then controlled by the Hessian on the
+segment, giving the stated continuation by a first
+exit argument.
+By Gronwall and \eqref{eq:env}, \eqref{eq:meanfit}
+gives $|Z-\zeta|+|p_0-p_\tau|\le\sqrt m\,d^{-c}$
+up to the stopping boundary, with only logarithmic
+loss throughout a bounded number of intervals.
+
+
+To improve the coordinate estimates, delete one more
+row. For each of these independently specified paths
+stop at broad spectral bounds with slack, or scaled
+row displacement $10K$. Stop with zero tests on failure
+to initialize. The fits of Lemma~\ref{lem:profile} exist
+throughout the stops on the required events, with
+polynomial size and polynomial Lipschitz constants in
+time between the fixed switches by implicit differentiation.
+The stopping and conventions on failure can be defined
+using only the retained rows and the sample, for example
+by testing the contraction, inverse bounds and derivative
+bounds with fixed polynomial slack, on top of the
+spectral and displacement stops. Thus \eqref{eq:held}
+applies on a fine polynomial grid. There is no conditioning
+on the actual order of winners.
+
+At the current fixed state, removing a bulk row while
+keeping the other fitted variables incurs residual at most
+$\pl d^{-0.48}|U_i|$ in the retained equations, by the
+off-diagonal high Gram column, the single low row norm and
+\eqref{eq:tangent}, using $|V|/b\le d^{-0.96}$.
+The resulting change in fitted variables and in the
+remaining reduced velocities is $\pl d^{-0.48}$ under
+the provisional bounds, using the derivative stacks
+on the removed feature and on the fit changes.
+Consequently the independent deleted path stays
+within $\pl d^{-0.48}$ in Frobenius norm by
+\eqref{eq:lip} on the short segments and Gronwall.
+One may stop this comparison at $d^{-0.4}$, which is
+excluded by the bound. At each switch the inputs to
+the next path are continuous, and the same fixed-state
+argument applies to the new fit. The independent path
+has not reached its broad stops by the frame estimates.
+
+The held-out estimates for this path against the omitted
+row's initial derivatives now have sizes bounded up to logarithms by
+\begin{align}
+  b^{-1}\|H^\top U+T(V)\|_n
+                 &\lesssim d^{-0.48},&
+  m^{-1/2}|p_0-p_\tau|&\lesssim d^{-c}.
+ \label{eq:omitted}
+\end{align}
+Here and in the sequel estimates with $\pl$ allow
+logarithmic factors on the displayed sizes. They
+extend to its current location by Taylor expansion.
+Bringing back the other rows from the deletion path
+costs $\pl d^{-0.48}$, by the differential estimates
+and the frame bounds. Restoring the removed term itself
+costs $O(d^{-1/2}|U_i|)$ for positive-order derivatives
+and contributes $(\sigma^2+O(d^{-0.48}))U_i$ in order
+zero. The first equation of \eqref{eq:saddle} now
+improves the bound for $U_i$ by \eqref{eq:shift}, then
+the derivative tests improve as asserted. Thus the row
+velocity is $\kappa S(z_i)\nabla S(z_i)+O(d^{-c})$.
+Rowwise Gronwall with the same envelope proves
+\eqref{eq:fitbound}. At initialization and at the
+instant after a switch the provisional estimates for
+the new fit are started by the first line of
+\eqref{eq:meanfit} and these same held-out tests.
+In this use allow an extra factor $|U_i|$ for the
+fixed-state deletion error, absorbed as $o(1)|U_i|$
+in the restored order-zero equation.
+
+These are strict inverse-power improvements, giving
+continuation. They hold also for lists obtained by
+successive permanent omissions, by comparison to the
+list with the same omissions from initialization.
+Indeed each change costs $\pl d^{-0.48}$ on the
+other rows, propagated by \eqref{eq:lip} with only
+logarithmic loss, for a fixed number of changes.
+After the last removal $S=0$, so $h=1$ suffices
+in \eqref{eq:meanfit} and \eqref{eq:lip}, and the
+integral on the remaining interval is bounded.
+\end{proof}

@@ -1,0 +1,111 @@
+\section{Two clocks and two parts of the predictor}\label{sec:model}
+Write $S=[k]$ after permuting the coordinates. The sign of the
+target may be chosen by changing the sign of the initial readout.
+Let $\chi=\prod_{j\in S}X_j$, $\epsilon_k=(-1)^{(k-1)/2}$ and
+$Y=\epsilon_k\chi$. We allow $\phi(x)=\tanh(\lambda x)$ with fixed
+$\lambda>0$ throughout. Define
+\[
+ m=\lceil d^{k-2+\beta}\rceil,\quad 2/3<\beta<1,\qquad
+ M=m/d^{k-2},\quad b=d^{k/2},\quad D=d^{k-1}.
+\]
+The input rows, the hidden features and the predictor are
+\[
+ w_i=z_i/\sqrt d,\qquad h(z_i)=\phi(w_i^\top X),\qquad
+ F=\sum_{i=1}^m a_i h(z_i),\qquad A_i=b a_i .
+\]
+Initially the $z_i$ are independent standard Gaussian vectors and
+$a_i$ are independent $N(0,1/m)$, independently of the rows.
+Time $t$ counts gradient steps times the step size, with gradients
+taken in $(w,a)$. A dot denotes $\dif/\dif t$. The slower time
+$\tau=t/D$ will have its own derivatives, denoted by a prime.
+
+\paragraph{Conventions.}
+All function spaces use population mean square on independent
+uniform signs. A matrix of functions has its functions as rows,
+so $HH^\top$ is a Gram matrix and $H^\top v$ a function. We use
+$|\cdot|$ for Euclidean or Hilbert norm (including Frobenius norm
+of a parameter increment) and $\|\cdot\|$ for operator norm. Write
+$u\pl v$ for $u\le\poly v$, with fixed exponents allowed to
+depend on $k,\lambda,\beta$. Positive exponents $c$ in $d^{-c}$
+may decrease between estimates. All estimates with logarithmic
+losses below are uniform in the indicated ranges, with probability
+tending to one. All list sizes and training times used in the
+proof are polynomial in $d$.
+
+\paragraph{Normalizing the low degrees.}
+Let $\Pi$ project onto the Walsh characters of odd degrees
+$1,3,\ldots,k-2$. In this basis set
+\[
+ B^2=m\,\E_{z\sim N(0,I)}[(\Pi h(z))(\Pi h(z))^\top],
+ \qquad J=B^{-2},\quad L(z)=B^{-1}\Pi h(z),\quad
+ H(z)=(I-\Pi)h(z).
+\]
+We identify vectors and their transposes when stacking rows.
+$B$ is the positive diagonal square root, constant on each level.
+We will use $\|J\|\lesssim M^{-1}$. Set
+\[
+ R(z)=b\,\ip{h(z)}Y,\quad
+ c_k=\epsilon_k\E\phi^{(k)}(G)>0,\quad
+ r(z)=c_k\prod_{j\le k} z_j,\qquad G\sim N(0,1).
+\]
+The symbol $R$ will also stand for the vector of the $R(z_i)$.
+The population loss takes the form
+\[
+ \frac12\E(F-Y)^2=\frac12+
+ b^{-2}\left(\frac12|H^\top A|^2+
+ \frac12|B L^\top A|^2-\ip{A}R\right).
+\]
+For a list of rows $Z$ introduce the best readout $U$ in scaled
+coordinates and the vector $P$ of scaled low-degree predictions:
+\begin{equation}\label{eq:saddle}
+ HH^\top U+LP=R,\qquad L^\top U-JP=0 .
+\end{equation}
+These equations are well conditioned when the eigenvalues of
+$HH^\top,L^\top L$ stay between positive constants. Indeed
+$L^\top(HH^\top)^{-1}L+J$ then has a bounded inverse. This
+observation applies to any right hand sides and to deleting a row.
+
+\paragraph{Two differential equations.}
+Use $\partial$ for differentiation in the argument $z$, so a
+derivative costs $1/\sqrt d$ relative to physical weights. Define
+\[
+ g_i(z;V,p)=R(z)-\ip{H(z)}{H^\top V}-\ip{L(z)}p .
+\]
+The index indicates that this expression, with the list $H$ and
+the two arguments $V,p$ held fixed, will be evaluated at row $i$.
+Population gradient flow is exactly
+\begin{equation}\label{eq:flow}
+ \dot A=R-HH^\top A-Lp,\qquad Jp=L^\top A,\qquad
+ z_i'= A_i\,\partial g_i(z_i;A,p).
+\end{equation}
+The equation obtained by always fitting the readout will be called
+the reduced equation:
+\begin{equation}\label{eq:reduced}
+ z_i'=\mathcal V_i(Z):=U_i\,\partial g_i(z_i;U,P).
+\end{equation}
+It is used for comparison, with no change to the training rule.
+
+\paragraph{Training on a finite sample.}
+One can use \eqref{eq:flow} with additive errors at most $d^{-100k}$
+in the Euclidean norms of the two differential equations.
+Here and below the algebraic equation for $p$ is exact. To see
+this, linearly interpolate the empirical updates in physical time.
+On $|(w,a)|\le d^{4k}$ the output, its first two derivatives, and
+the first two derivatives of the individual squared losses are
+bounded by $d^{20k}$, directly by the chain rule, $|X|=\sqrt d$
+and bounded activation derivatives. The number of parameters is at
+most $d^{2k}$. A Euclidean net of mesh $d^{-200k}$, coordinatewise
+Hoeffding bounds and a union bound give uniform empirical gradient
+error and loss error at most $d^{-150k}$ for $n\ge d^{600k}$.
+Interpolation costs at most $\eta d^{40k}$ in the physical vector
+field. Thus $\eta\le d^{-200k}$ suffices even after rescaling. On
+the same event the empirical loss decreases by at least
+$\eta|\g L_n|^2/2$ per step inside the ball. The initial loss is
+bounded with high probability by the estimates below. Over
+$t\le d^k$ the path length is consequently $O(d^{k/2})$, which
+justifies staying in the ball by stopping at the first exit.
+In particular the population loss is nonincreasing up to a uniform
+$o(1)$, including between steps. We suppress additive errors of
+this size in the vector fields when absorbed by larger bounds.
+The large sample exponent makes the comparison uniform and is
+not an estimate of a necessary sample size.

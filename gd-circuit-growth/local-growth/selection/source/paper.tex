@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which feature wins in a wide tanh network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Which feature wins in a wide tanh network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+
+\newcommand{\peak}{\mathcal M}
+\newcommand{\intr}{\mathcal E}
+\newcommand{\nx}{\mathcal N}
+\newcommand{\om}{\omega}
+\newcommand{\prb}{\mathbb P}
+\begin{abstract}
+When gradient descent in a wide tanh network begins
+to learn a nonlinear feature, how likely is it to
+choose each possible feature? We give an explicit
+probability law. The leading statistic is the height
+of a peak of a polynomial formed from the label
+correlations. At close heights a second effect becomes
+visible. Each peak is weighted by its dimension and
+a determinant computed from its curvature. A continuous
+family can win against a slightly higher isolated peak.
+We give the limiting distribution of the discovery
+time and a test for strong learning that averages the
+subsequent loss over the selected directions.
+
+The network has a single hidden layer. Full-batch
+gradient descent trains all entries from Gaussian
+fan-in initialization on a reused sample of uniform
+bits. Our result requires a regular set of competing
+peaks. Their directions can depend on all input
+coordinates. The probabilities describe a local
+choice by the optimizer given the labels.
+\end{abstract}
+
+\section{A probability law for a local choice}
+
+Suppose the first useful correlations in a learning
+problem are of third order. A neuron can pick up a
+product of three bits by growing in the direction of
+their sum. If several overlapping triples are useful,
+a whole family of linear combinations of the bits can
+start growing equally well. Which combination should
+one expect to see? This question matters because once
+a direction has grown, the neuron can respond to higher
+correlations that differ across those combinations.
+
+We study this choice for any fixed odd order $k\ge3$.
+Lower orders are allowed in the label. In the regime
+here, their odd part has already been fitted by the
+time the choice is made. A reduction in \cite{first}
+shows that one neuron discovers a direction nearly
+maximizing a certain degree-$k$ polynomial. We compute
+the distribution over those directions. The formula
+involves only the geometry of the polynomial, even
+though the population equation in that reduction also
+contains a time-dependent correction for the lower
+orders.
+
+\input{law}
+\input{examples}
+\input{row}
+\input{tail}
+\input{prediction}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{tensor} Same authors,
+\href{../tensor-direction/paper.pdf}{\emph{Which high-degree
+correlations can a wide tanh network learn?}}
+\bibitem{od} R.~O'Donnell, \emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,178 @@
+\section{Tracking training on the reused sample}\label{sec:training}
+
+We work on the events of Lemmas~\ref{lem:features}
+and~\ref{lem:flow}. We can also assume that $L(\theta^0)\le C$
+with high probability. Indeed $b^0$ is independent of the first
+layer with $|b^0|\le C$, and the entries of $\Phi$ are
+independent centered bounded random variables at each fixed
+input. For a high probability bound with a fixed constant,
+condition on $W^0$ and on $|b^0|$. The direction of $b^0$ is
+uniform on the sphere. The matrix $A$ has
+$\|A\|_\Fr^2\le m$ and $\|A\|^2\le C m/d$ by the scaled
+Gram estimate in the proof of \eqref{eq:low}. Thus
+$|A^\top b^0|\le C$ with high probability by spherical
+concentration. Use the empirical moment bounds for the rest.
+
+Interpolate the iterates by line segments in elapsed time and
+work until time $T$ or the first time
+\begin{equation}\label{eq:stop}
+        D_*:=|U-\bar U|+\|W-W^0\|_\Fr=d^{-a}
+\end{equation}
+for a small fixed $a>0$ to be chosen. In particular the upper
+norms are bounded. For any input, the output and its first
+two directional derivatives in unit directions are bounded
+by $C\sqrt m,C\sqrt m,Cm$, respectively. This follows by
+the chain rule using the bounded activation and derivatives,
+$|X|=\sqrt d$ and \eqref{eq:J}. Therefore
+$|\nabla L|\le C m$ and $\|\nabla^2 L\|\le C m^{3/2}$.
+Along each segment the gradient changes by at most
+$C\eta m^{3/2}$ times its starting norm, so $L$ is nonincreasing
+and
+\begin{equation}\label{eq:descent}
+  \int (|\theta'|^2+|\nabla L|^2)\,\dd\tau\le C,\qquad
+  \theta'=-\nabla L+O(m^{-2})
+\end{equation}
+almost everywhere for the second statement. This also applies
+if the stopping time is inside a segment.
+
+\subsection{Removing the large gradient}
+
+Write $v_i$ for row $i$ of $W-W^0$ as a column in this section.
+Put $E=\phi(WX)-\Phi$, $e=F-Y$, and
+$\rho=\Lambda S^\top b-u$. We have
+\begin{equation}\label{eq:residual}
+   e=\chi^\top\rho+Q^\top b-Y_++E^\top b,\qquad
+     \big\||E|\big\|_n+\big\||E|\big\|_2\le C D_* .
+\end{equation}
+Indeed the last bound uses the input second moments. It
+follows that $|\rho|\le C$ by the loss and feature bounds,
+and $|S^\top b|\le C/r$. With $z=\Lambda\Emp\chi e$,
+\[
+          \nabla_U L=J^\top\big(S z+\Emp (Q+E)e\big).
+\]
+The second term inside the parentheses is bounded and
+$J^\top S$ is bounded below in singular value. Thus
+$|z|\le C(1+|\nabla L|)$. From \eqref{eq:residual} and the
+empirical moments,
+\begin{equation}\label{eq:rho}
+        |\rho|\le C D_* |b|+C d^{-c}(1+|\theta'|) .
+\end{equation}
+In fact $\Emp\chi e$ is $\rho$ up to a small error and
+$O(D_*|b|)$, and has length at most $C|z|/r$.
+
+The vector $\Emp (Q+E)e$ is close to $\sigma^2 b$. For
+$Q$ use the empirical moments and note that the term in
+$E^\top b$ costs $O(D_* |b|)$. The term $\Emp E e$ has
+the same bound up to $O(D_*|\rho|)$ and the term with $Y_+$.
+Taylor expansion and \eqref{eq:masks} give
+\[
+      |\Emp E Y_+|\le C d^{-c}D_*+P D_*^2.
+\]
+Indeed the $i$th entry costs at most
+$|v_i|\max_j|\Emp D_jY_+|+P|v_i|^2$, using the sample
+maximum of $|Y_+|$. Consequently \eqref{eq:descent} and
+\eqref{eq:rho} give
+\begin{equation}\label{eq:U}
+ |U'+J^\top S z+\nabla R(U)|\le
+      C|\bar b|D_*+P D_*^2+C d^{-c}(1+|\theta'|)=:Z_* ,
+\end{equation}
+using $|b-\bar b|\le C D_*$.
+
+We next check
+\begin{equation}\label{eq:W}
+                      \|W'\|_\Fr\le Z_*
+\end{equation}
+after increasing the constants and reducing $c$ if necessary.
+The $i$th gradient row is $b_i\Emp\phi'((w_i+v_i)^\top X)X e$.
+Changing the derivative to its initial value costs at most
+$C|b_i|(\sqrt{d/n}+P|v_i|)$ by \eqref{eq:maskchange} and
+bounded residual RMS. Summing squares uses
+$\|b\|_\infty\le P/\sqrt m+C D_*$. The parts of
+\eqref{eq:residual} in $\chi^\top\rho$ and $E^\top b$ together
+cost at most $C|b|(|\rho|+D_* |b|)$, by $[X]_n\le C$.
+The label term uses \eqref{eq:masks}. For $Q^\top b$, split
+the outside factor $b_i$ into $\bar b_i$ and $b_i-\bar b_i$.
+The latter part costs at most $C D_* |b|$ since each derivative
+block has bounded operator norm in empirical RMS.
+For the former the centered derivative contributes at most
+\[
+      (P/\sqrt m)[D_c]_n\,\|Q^\top b\|_n ,
+\]
+which is small by the proof of \eqref{eq:masks}. The constant
+derivative uses $|\Emp X Q^\top b|$ small since the individual
+bits occur in $\chi$. This proves \eqref{eq:W}.
+
+Define the corrected upper state
+\[
+                    \widetilde U=U-N(U)S^\top b .
+\]
+Thus $|\widetilde U-U|\le C/r$. By the chain rule,
+\[
+       \widetilde U'=\Pi(U) U' + O(|\theta'|/r)
+                =-\Pi(U)\nabla R(U)+O(Z_*)
+\]
+by \eqref{eq:U}, since $\Pi J^\top S=0$.
+We have eliminated $z$ without summing its length over time.
+
+\subsection{Stability and prediction}
+
+Put $w=\widetilde U-\bar U$ and $G(U)=\Pi(U)\nabla R(U)$.
+We show the one-sided estimate
+\begin{equation}\label{eq:onesided}
+   -\langle w,G(\widetilde U)-G(\bar U)\rangle
+                \le C(|\bar b|+|w|)|w|^2+C d^{-c}|w| .
+\end{equation}
+Indeed at a point $U_*$ on this short segment,
+\[
+       \nabla^2 R(U_*)=\sigma^2 J(U_*)^\top J(U_*)+
+                                O_{\op}(|\bar b|+|w|)
+\]
+since the product map has bounded derivatives.
+The derivative falling on $\Pi$ costs only
+$O(|\bar b|+|w|)$ in the derivative of $G$.
+For the first term, applying $\Pi(U_*)$ to the positive
+operator on the left can lose positivity, but
+\[
+    |(I-\Pi(U_*))w|
+       \le C |S^\top J(U_*) w|
+       \le C(|S^\top b(\widetilde U)|+|S^\top \bar b|+|w|^2)
+       \le C(d^{-c}+|w|^2).
+\]
+Here the last step uses the size of the correction and
+\eqref{eq:reference}. Pairing with $w$ and integrating along
+the segment proves \eqref{eq:onesided}.
+
+Let $D=|w|+\|W-W^0\|_\Fr$ for the next estimate only.
+By \eqref{eq:onesided}, \eqref{eq:W}, bounded derivatives
+of $G$, and $|\bar U'+G(\bar U)|$ small,
+\[
+    D'\le (C|\bar b|+P d^{-a})D+
+                         C d^{-c}(1+|\theta'|).
+\]
+This holds almost everywhere, also by the norm inequality
+at points of zero difference. We used $D_*\le D+C/r$,
+reducing $c$ if necessary independently of $a$. Initially
+$D\le C/r$. Choose $a$ smaller than $c/4$ and $\delta/8$,
+then choose $\kappa$ sufficiently small. By \eqref{eq:integral}
+the exponential of the integrated coefficient is at most
+$d^a$, since $P d^{-a}T=o(1)$. Also
+$\int|\theta'|\le C\sqrt T$ by \eqref{eq:descent}.
+Gronwall's inequality gives $D_*=o(d^{-a})$, so the stopping
+condition \eqref{eq:stop} never occurs within the stated time.
+
+We obtain uniformly on the window, with small errors,
+\begin{align}
+       2 L&=\|Y_+\|_2^2+|\rho|^2+2R(\bar U)+O(d^{-c}),\notag\\
+       \|F-Y\|_2^2&=\|Y_+\|_2^2+|\rho|^2+2R(\bar U)+O(d^{-c}),
+                                                 \label{eq:tests}\\
+       \|F-f_{\rm low}\|_2^2&=|\rho|^2+2R(\bar U)+O(d^{-c}) .
+                                                            \notag
+\end{align}
+Indeed apply both moment comparisons to \eqref{eq:residual}.
+For $\tau\ge1$ the integral of $|\rho|^2$ over the preceding
+unit interval is small by \eqref{eq:rho} and
+\eqref{eq:descent}. At some point there $|\rho|^2$ is small.
+Monotonicity of $L$ and Lemma~\ref{lem:flow} then give
+$|\rho|^2+2R(\bar U)\le C/\tau+O(d^{-c})$.
+This proves Theorem~\ref{thm:main} and the first assertion
+of Theorem~\ref{thm:changes}.

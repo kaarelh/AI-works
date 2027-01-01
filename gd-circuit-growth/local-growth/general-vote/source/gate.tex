@@ -1,0 +1,192 @@
+\section{Local conditions on one gate}\label{sec:gate}
+
+We use the following three conditions. The dimension
+$p$ is fixed here. Adjoin an independent standard Gaussian
+input $G$ and include it in the projection off linear
+functions, writing
+\[
+ \Phi(v,r)=P\phi(v^\top X+rG),\qquad
+       J(A,v,r)=\tfrac12\|U-A\Phi(v,r)\|_2^2.
+\]
+\begin{enumerate}
+\item The maximum $\lambda$ is positive, with a unique
+maximizer $\theta_0$ on the sphere and negative definite
+spherical Hessian.
+\item The Hessian of $J$ at $(1,w,0)$ is positive definite.
+\item Consider the trajectory
+\begin{equation}\label{eq:seed}
+ A'=-c^{-2}\partial_A J,\qquad
+ (v,r)'=-\nabla_{v,r}J,\qquad
+ (A,v,r)(0)=(c_3\lambda x_0^3/\sigma^2,x_0\theta_0,1)
+\end{equation}
+for $c,x_0>0$ both sufficiently small. From the first
+crossing of $|v|=s$, for every sufficiently small fixed
+$s>0$, it enters each fixed neighborhood of $(1,w,0)$
+in bounded additional time. The trajectory up to entry
+from this crossing stays in a bounded region with
+$\|\Phi(v,r)\|_2$ bounded below. All these bounds are
+uniform as $c,x_0\to0$ and may depend on $s$ and the
+neighborhood.
+\end{enumerate}
+The factor $c^{-2}$ results from writing the physical
+readout as $cA$ and time as $c^2$ times physical time.
+This is a condition on the local trajectory used in the
+proof. The network has a single learning rate.
+
+\begin{lemma}\label{lem:gate}
+These conditions hold throughout the neighborhoods in
+Theorem~\ref{th:learn}.
+\end{lemma}
+
+\begin{proof}
+At \eqref{eq:base} the cubic is a positive multiple
+of the elementary symmetric cubic on the first five
+bits. Its unique maximizing direction is equal and
+positive on those bits, zero elsewhere, with negative
+definite spherical Hessian. Indeed taking absolute
+values and averaging two unequal positive coordinates
+at fixed squared sum increases the polynomial when
+there are other positive coordinates. Equality at a
+maximizer requires all triple products to have the
+same positive sign. At the equal direction the
+Euclidean Hessian restricted to zero-sum variations
+is a negative multiple of identity, and spherical
+restriction subtracts $3\lambda$ from every tangent
+eigenvalue. The Gram of the derivatives of $A\Phi$
+is positive definite there at the exact parameters by
+the Hessian computation of \cite{ana}, which works
+for every $h>0$. Extra sign and Gaussian coordinates
+give orthogonal derivatives of equal positive norm,
+since each is the extra variable times the centered
+$\phi'$ of the first five inputs. Thus both curvature
+conditions persist by continuity, with the maximizing
+direction depending smoothly on $w$ by the implicit
+function theorem and compactness.
+
+\paragraph{Near zero.}
+Here we verify the first crossing and its stability,
+also for small perturbations of the gate. With
+$x=|v|$, $\theta=v/x$, $a=A/x^3$, write
+\[
+  M=x^{-3}\E U\phi(v^\top X+rG),\quad
+  D=\|\Phi(v,r)\|_2^2,\quad
+  B=x^{-2}\left(\nabla_v(x^3 M)-\tfrac12 x^3 a\nabla_v D\right),
+                         \quad V=\theta^\top B .
+\]
+Orthogonality to degrees zero through two gives
+$M=-\E\phi'''(rG)\,\Cq_U(\theta)+O(x)$ by Taylor
+expansion, with the same error through bounded orders
+of differentiation in $\theta,r$ and the teacher
+weights. Similarly $D=\sigma^2+O(x+|r-1|)$ and
+$B=-\E\phi'''(rG)\nabla\Cq_U(\theta)+O(x)$.
+In a small neighborhood of the starting ratios
+$a,V$ stay positive and bounded away from zero.
+Then $x'=a x^5 V$ and in the clock $\ell=\log x$
+the equations are
+\begin{align*}
+ \theta_\ell&=B/V-\theta,\qquad
+ r_\ell=x^2(\partial_r M-a\partial_r D/2)/V,\\
+ a_\ell&=c^{-2}x^{-4}(M-aD)/(aV)-3a.
+\end{align*}
+The leading angular field is $\nabla_{\rm sph}\log
+\Cq_U/3$, contracting in a small chart at the
+maximum, and the error including its first derivatives
+is $O(x)$. Thus the angular displacement is $O(x)$
+and $r-1=O(x^2)$. The amplitude equation points
+inward on fixed close boundaries around $c_3\lambda/\sigma^2$
+for $x$ sufficiently small. These observations prove
+continuation to a small fixed $s$.
+
+For two gates differing by $\epsilon_0$ in weight,
+compare at equal $x$ with the same $c,x_0$. The
+angular, amplitude and Gaussian-coordinate distances
+$D_1,D_2,D_3$ satisfy in upper derivatives
+\begin{align*}
+ (D_1)_\ell&\le -c_0 D_1+Cx(D_2+D_3)+C\epsilon_0,\\
+ (D_2)_\ell&\le c^{-2}x^{-4}
+                 (-c_0 D_2+C(D_1+D_3+\epsilon_0)),\\
+ (D_3)_\ell&\le Cx^2(D_1+D_2+D_3+\epsilon_0).
+\end{align*}
+Indeed $\partial_a((M-aD)/(aV))=-M/(a^2 V)+O(x)<-c_0$
+for a fixed $c_0>0$. The initial errors are
+$O(\epsilon_0)$, so taking suprema after integration
+with damping gives all errors $O(\epsilon_0)$, absorbing
+the terms with $\int x\,\dif\ell\le s$.
+
+\paragraph{The reference trajectories.}
+For $h=\log2$ the bounds of \cite{five} on the
+symmetric trajectory are uniform as $c\downarrow0$
+in the clock of \eqref{eq:seed}, as noted in \cite{clean}.
+Specifically from $s$ to the compact trapping region
+the signal speed has a positive lower bound. The scalar
+readout equation $A'=c^{-2}(x^3M-AD)$ keeps $A$
+bounded below on this range by positivity of the
+correlation. In the compact region the only stationary
+point is the exact fit, and the loss decreases at rate
+at least the squared norm of its unscaled gradient.
+This gives uniform bounded time to a prescribed small
+ball and positive projected variance along the way.
+
+For sufficiently large fixed $h$ the analytic proof
+of \cite{ana} gives the same uniform statement after
+one additional observation. Write $u=x/\sqrt5$
+for the common weight. The Gaussian weight $r$ and
+$u$ stay in the fixed trapping rectangle of that proof
+for all sufficiently small $c$, with its parameter
+$\delta=c^2$. The seed has strictly positive improvement
+over zero by the leading Taylor term. On $0<u\le u_1$
+the proof there gives a nondecreasing quantity
+\[
+                B_0(u)-c^2 A^2/2,\qquad
+           B_0(u)=\int_0^u 5t/\beta_0(t)\,\dif t
+\]
+where $\beta_0$ is positive and tends to three.
+After crossing a fixed small $s$, this quantity is
+bounded below by a fixed positive constant while
+$u\le u_1$, uniformly for small enough $c$. Indeed
+at the crossing $A$ is bounded, and on every return
+through $u=u_1$ loss decrease and positive variance
+there give a uniform bound for $A$. Thus $u$ stays
+bounded away from zero thereafter. The projected
+variance is positive throughout this compact part of
+the rectangle, by the variance bounds of \cite{ana},
+so the readout stays bounded as well. Its unique
+stationary point is the exact fit. The unscaled
+gradient bound on loss dissipation again gives the
+uniform time assertion.
+
+\paragraph{Persistence under perturbation.}
+On the resulting fixed intervals, compare the perturbed
+and reference trajectories with the clock reset at
+the same small $s$. In a small neighborhood of the
+reference segment the readout distance $R$ and weight
+distance $W$ satisfy
+\[
+ R'\le c^{-2}(-c_0 R+C W+C\epsilon_0),\qquad
+ W'\le C(R+W+\epsilon_0)
+\]
+using the variance lower bound and smoothness.
+Damping and Gronwall give $O(\epsilon_0)$ distance
+there, excluding exit for sufficiently small fixed
+$\epsilon_0$. Thus the perturbed trajectory reaches
+a fixed small ball of its exact fit. In a slightly
+larger ball the Hessian is uniformly positive, the
+loss controls squared distance and it decays
+exponentially with a rate bounded away from zero.
+This proves entry into every prescribed neighborhood.
+If one starts timing at a smaller fixed $s$ than
+used in this argument, the initial growth bound gives
+a uniform additional time to the chosen radius.
+\end{proof}
+
+To check the seven-bit example, take the mixed central
+difference in the last two signs and divide by $w_6 w_7$.
+As $M\to\infty$ the resulting top coefficient of $U$,
+after this division, tends to
+\[
+   \E\left[\chi_{\{1,\ldots,5\}}
+     \phi''\left((\log2)\sum_{i=1}^5 X_i\right)\right]
+              =-\frac{1049956053372}{2365928703125}.
+\]
+The value follows from $\phi''=-2\phi(1-\phi^2)$ by
+grouping the 32 inputs according to their sum.

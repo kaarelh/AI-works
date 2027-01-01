@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which higher-degree feature does a wider tanh network learn?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Which higher-degree feature does a wider tanh network learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+\begin{abstract}
+Fix an odd degree $k\ge3$. At widths between $d^{k-1}$
+and $d^k$ with polynomial gaps, one neuron of a fully
+connected tanh network can learn a new feature beyond
+all the lower Fourier degrees. We give a necessary and
+sufficient condition for a constant improvement in mean
+squared error on this training window. We also treat smaller widths
+when the preceding odd level has sufficiently little
+weight, including all powers strictly between $k-2$ and
+$k$ for parity. The condition uses
+the maximum of the degree-$k$ polynomial of label
+correlations on the unit sphere. We also give a sharp
+onset time and a one-neuron test for vanishing error.
+
+The results extend a characterization available in
+a smaller width range. Near the upper end of the range,
+the combined movement of other neurons can be large
+in the coordinates that describe the initial competition.
+We control it instead in physical weights relative to the
+growing neuron's displacement, by comparing two actual
+training runs.
+\end{abstract}
+
+\section{A wider range of training problems}
+
+Take independent uniform signs $X\in\{-1,1\}^d$ and
+a signed label $Y$ with any conditional mean $f(X)$.
+Train the network
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi(z)=\tanh(\gamma z)
+\]
+at any fixed slope $\gamma>0$, with ordinary tanh given
+by $\gamma=1$. Use independent Gaussian initial weights
+$w_i^0\sim N(0,I_d/d)$ and $a_i^0\sim N(0,1/m)$.
+Train all entries simultaneously by full-batch gradient
+descent on half mean squared loss on a fixed sample of
+$n$ independent examples at one fixed step size $\eta$.
+For fixed odd $k\ge3$, $0<\delta<1/2$ and $\epsilon>0$ take
+\begin{equation}\label{eq:regime}
+ d^{k-1+\delta}\le m\le d^{k-\delta},\qquad
+           n\ge d^{k+\epsilon},\quad 0<\eta\le d^{-200k},
+           \qquad n,\eta^{-1}=d^{O(1)}.
+\end{equation}
+In particular one may use almost $d^{k+1}$ parameters
+in the sense of powers, and just over $d^k$ examples.
+
+Write $\Pi$ for orthogonal projection onto the odd
+Fourier levels strictly below $k$, $f_<=\Pi f$ and
+$L_0=\|f-f_<\|_2^2$ on fresh inputs. Define
+\[
+ Q(z)=(-1)^{(k-1)/2}\sum_{|I|=k}
+       \E\left[Y\prod_{j\in I}X_j\right]\prod_{j\in I}z_j,
+                  \qquad
+ \lambda_d=\max_{|\theta|=1}Q(\theta).
+\]
+For $G$ standard normal let $\sigma^2$ be the squared
+error of approximating $\phi(G)$ by polynomials of
+degree below $k$. Put
+\[
+ c_k=|\E\phi^{(k)}(G)|,\qquad \kappa=c_k^2/\sigma^2,
+ \qquad t(B)=B(d/(2\log m))^{k-1}.
+\]
+Time counts updates times $\eta$, rounded to a step.
+For a fixed budget $B>0$ run to $t(B)$, watching for
+a row displacement from initialization of at least
+$K/\sqrt d$, where $K=(\log d)^{A_0}$ for sufficiently
+large fixed $A_0$. If this happens by the budget,
+continue until the maximum displacement reaches a
+small fixed $s>0$, then for an additional $\log\log d$
+units of elapsed time. Cap the entire run at $2t(B)$.
+The constants can be chosen independently of the label law.
+
+\begin{theorem}\label{th:main}
+If $\lambda_d\to\lambda$ write
+$B_*=(2k(k-1)\kappa\lambda^2)^{-1}$, infinite at zero.
+With probability tending to one the following hold.
+\begin{enumerate}
+\item For $B<B_*$ there is no crossing, the prediction
+at the budget is $f_<+o(1)$ in test root mean square,
+and no earlier iterate has squared error against $f$
+below $L_0-o(1)$.
+\item For $B>B_*$ a single row reaches both thresholds
+at times asymptotic to $t(B_*)$. The direction $\theta$
+of its initial threshold displacement has
+$|Q(\theta)|=\lambda_d-o(1)$. At the second threshold and
+at the end the squared error is at most $L_0-c$ for
+some constant $c>0$. At each fixed positive fraction
+below $t(B_*)$ the conclusions of part 1 about prediction
+and earlier risk hold.
+\end{enumerate}
+For all budgets, including the boundary, the final
+prediction agrees up to $o(1)$ in test root mean square
+with the one-row population prescription in
+\cite[section on the population criterion]{first}.
+The strong learning criterion, the criterion for the
+best iterate and the isolated maximum theorem there
+all hold under \eqref{eq:regime}.
+\end{theorem}
+
+In particular a constant improvement for some fixed budget
+is equivalent by subsequences to $\liminf\lambda_d>0$.
+The population test can be implicit. It chooses the first
+of $m$ independent initial rows to reach a threshold in a
+deterministic field. It then fits one neuron while allowing
+the lower degrees to be refitted. We specify the comparison
+below. In the special case of parity on three, five or
+seven unknown bits, ordinary tanh gives vanishing error
+for $B>B_*$ by the one-neuron conclusions in
+\cite{sample,mono}. For any fixed odd $k$ the same holds
+at sufficiently small fixed slope. The parity example
+has several maximizing directions, related by bit flips
+preserving the label.
+
+\paragraph{How much width is required?}
+Section~\ref{sec:boundary} removes the polynomial
+gap at the lower endpoint and extends the theorem to
+\[
+       d^{k-2+\delta}\le m\le d^{k-\delta},\qquad
+        \|\Pi_{k-2}f\|_2\le C m/d^{k-1}
+\]
+for a fixed constant $C$, where $\Pi_{k-2}$ projects
+onto just degree $k-2$. Only the population prescription
+changes, to reflect the cost of fitting this level.
+The timing and gain criterion are unchanged.
+In particular at every fixed width power between
+$1$ and $3$, three-bit parity is learned at the same
+leading time formula using $n\ge d^{3+\epsilon}$.
+
+\paragraph{The change in the proof.}
+The first-feature argument of \cite{first} proves these
+results for $m=\lceil d^{k-1+\alpha}\rceil$ with
+$0<\alpha\le0.01$. Its initial competition analysis
+persists for \eqref{eq:regime}. During subsequent growth
+one cannot directly use its small bound on the sum of
+squared displacements of the remaining scaled rows.
+Instead we use a comparison in which their physical
+distance from a second trajectory is small \emph{relative}
+to the growing radius $x$. The error in their readout
+is then small relative to $x^k$. These orders match the
+order $x^{2k-1}$ of the leading radial speed.
+
+\input{before}
+\input{relative}
+\input{end}
+\input{endpoint}
+\input{narrow-all}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{time} Same authors,
+\href{../time-window/paper.pdf}{\emph{How long does a wide
+tanh network follow a degree cutoff?}}.
+\bibitem{sample} Same authors,
+\href{../sample-size/paper.pdf}{\emph{How many examples
+does a tanh network need to learn parity?}}.
+\bibitem{mono} Same authors,
+\href{../monotonicity/paper.pdf}{\emph{Learning parity on
+five and seven bits}}.
+\bibitem{tensor} Same authors,
+\href{../tensor-direction/paper.pdf}{\emph{Which high-degree
+correlations can a wide tanh network learn?}}.
+\end{thebibliography}
+\end{document}

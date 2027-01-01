@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Every stage of a hidden decision list improves the prediction},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\pa}{\partial}
+\newcommand{\slow}{\mathcal B}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\law}{\mathcal D}
+\newcommand{\bits}{\mathcal I}
+\newcommand{\ot}{o_{\Pp}(1)}
+
+\title{Every stage of a hidden decision list improves the prediction}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We train a fully connected tanh network to predict a Boolean
+label given by a sequence of local decisions on unknown signed
+bits. Only the first stage is visible in the cubic coefficients
+of the labels. At a stopping time determined by hidden-weight
+movement, even the last stage of this growing list measurably
+improves the network's own squared error. Averaging out any
+nonempty set of stages from the prediction makes the error
+worse. The benefit falls doubly exponentially with the index
+of the first stage removed. We give a limiting differential
+equation for test error and prove a constant improvement over
+the zero predictor. The argument analyzes one neuron selected
+during gradient descent. Its learned weights on earlier stages
+create successively weaker forces on later stages. This establishes
+use of a growing sequence of interactions, with quantitative
+limits on how much of the label the network has learned.
+\end{abstract}
+
+\section{Prediction without decoding}
+Consider the following task on $d$ independent fair signs $X$.
+An unknown set of signed input coordinates is organized into
+two outer bits $X_a,X_b$, a sequence of blocks of eight signs
+each and one last bit. All positions are distinct. The block
+sums are $S_1,\ldots,S_L$, and $V$ is the last signed bit.
+At block $j$ apply this rule:
+\begin{itemize}
+ \item At $|S_j|=2$, stop and return $\sgn S_j$.
+ \item At $|S_j|=0,8$, return the answer of the next stage.
+ \item At $|S_j|=4,6$, return the negative of that answer.
+\end{itemize}
+Use $V$ as the answer at stage $L+1$. Negate the result and multiply it
+by the two outer bits. More formally, write $A_j$ for the
+value returned on stopping and zero otherwise, and $U_j$ for
+the multiplier of the next answer, zero on stopping. Set
+$A_{L+1}=V$. The training label is
+\begin{equation}\label{eq:list}
+ Y=\sum_{j=1}^{L+1}Y_j,\qquad
+ Y_j=-X_a X_b A_j\prod_{i<j}U_i .
+\end{equation}
+The minus sign is an arbitrary convention since all the
+inner signs can be negated. Each $U_i$ is even with mean zero
+and each $A_i$ is odd. Thus $Y_j$ has minimum Walsh degree
+$2j+1$. In particular there is no indication of any later
+block in the projection of $Y$ onto degrees up to three.
+
+For sufficiently large $d$, take
+\[
+ L=\left\lfloor\frac{\log\log d}{10\log 3}\right\rfloor,\qquad
+ m=\lceil d^{7/4}\rceil,\qquad n=\lceil d^{1800}\rceil .
+\]
+Initialize a one-hidden-layer network and train all entries
+simultaneously by full-batch gradient descent:
+\[
+ F=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+independently. Use a single sample of $n$ independent labeled
+points, half mean squared error and learning rate $\eta=d^{-600}$.
+The large exponents isolate the dynamics. Our result concerns
+the use of higher-order interactions, and makes no sample
+efficiency claim.
+
+Stop at the first iterate with
+$\max_i |w_i-w_i^0|\ge\varepsilon$, where $|\cdot|$ denotes
+Euclidean norm, capping elapsed time (steps times $\eta$)
+at $d^2$. The displacement threshold $\varepsilon>0$
+is fixed independently of dimension. For any subset $D$ of
+the stages $1,\ldots,L+1$, write $P_D F$ for the prediction
+averaged over fresh fair signs on all the stages in $D$,
+leaving the other inputs unchanged. Keep the original labels
+in measuring test mean squared error
+$\risk(F)=\E_X (F-Y)^2$, conditional on the run.
+
+Put $C_3=-\E\phi'''(G)>0$,
+$\sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0$,
+$\lambda=7/(8\sqrt8)$ for $G$ standard normal, and
+$p_j=3^{j-1}$.
+\begin{theorem}\label{th:main}
+For all sufficiently small fixed $\varepsilon>0$, with
+probability tending to one the threshold is reached at time
+\[
+ (1+o(1))\frac{9\sigma^2 d^2}{16 C_3^2\lambda^2\log^2 m}.
+\]
+The network's own test error converges in probability to a
+deterministic limit $R(\varepsilon)$ specified in
+Section~\ref{sec:limit}. As $\varepsilon\downarrow0$,
+\[
+ R(\varepsilon)=1-\frac{C_3^2\lambda^2}{27\sigma^2}
+                    \varepsilon^6+O(\varepsilon^8).
+\]
+Furthermore there are constants $0<c_\varepsilon<C_\varepsilon$
+such that with probability tending to one, simultaneously for
+every nonempty set $D$ of stages and $j=\min D$,
+\begin{equation}\label{eq:impact}
+ e^{-C_\varepsilon p_j}\le
+      \risk(P_D F)-\risk(F)\le e^{-c_\varepsilon p_j}.
+\end{equation}
+These statements apply to every fixed choice of positions,
+signs and order independent of the data and initialization.
+\end{theorem}
+
+The effect of any fixed stage thus stays bounded below, and
+the effect of the final bit is $d^{-o(1)}$. An uninformative
+dependence on later inputs would make averaging them out
+\emph{help}. The opposite inequality requires both alignment
+with the label and a bound on the added prediction variance.
+The decision at a block stops the list with probability $7/16$,
+so this family admits accurate approximations by fixed prefixes
+when the desired accuracy is fixed. The test gain here is small.
+The theorem does not imply vanishing squared error or
+a fixed-size advantage attributable to a growing depth.
+
+\paragraph{Relation to earlier dynamics.}
+A companion analysis \cite{chain} shows how a family-specific
+decoder can recover a growing decision list at a time when
+the prediction still has vanishing norm. Here we choose a
+different local rule and follow training to a fixed scale.
+At this scale a small-weight Taylor expansion of each
+successive gradient, with constants depending on the number
+of stages, would fail to give the uniform sign information
+needed in \eqref{eq:impact}. We instead use a positive integral
+associated with continuation and estimate how fast that integral
+grows. The eventual test-error comparison uses the unmodified
+prediction.
+
+\input{leader}
+\input{forces}
+\input{growth}
+\input{limit}
+
+\begin{thebibliography}{9}
+\bibitem{parity}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../parity/paper.pdf}{\emph{How a tanh neuron learns parity}},
+companion manuscript.
+\bibitem{chain}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../chain/paper.pdf}{\emph{How gradient descent discovers a hidden decision list}},
+companion manuscript.
+\end{thebibliography}
+\end{document}

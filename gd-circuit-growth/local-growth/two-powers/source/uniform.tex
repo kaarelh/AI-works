@@ -1,0 +1,213 @@
+\section{A uniform law at sample size just above width}
+\label{sec:law}
+
+Write $\nu=Y-f(X)$. Its population inner product
+with every odd function is zero. In this section put
+$B=d^\rho$ for $0<\rho<\min(1,\epsilon)/1000$ and use
+the three parameter balls
+\[
+       |W-W^0|,\ |V-V^0|,\ |a|\ \le 2B .
+\]
+Superscript zero means the initial value.
+\begin{lemma}\label{lem:law}
+Uniformly on the balls, with high probability,
+\[
+    |(\Emp-\E)|F_\theta-f||+
+                        |\Emp \nu F_\theta|\le\sm .
+\]
+The same holds replacing $F_\theta$ by a scalar
+linear combination of the first hidden layer with
+coefficient norm at most $2B$.
+\end{lemma}
+
+A direct cover of the first matrix uses $md$
+parameters. We show that the first-layer nonlinear
+changes can be handled in two ways, depending on
+whether a second-layer neuron has a large readout.
+
+\subsection{Restriction to a small set of rows}
+
+Write $D_1=\diag\phi'(W^0X)$, $D_2=\diag\phi'(z^0)$,
+$c=\E\phi'(G)$ for a standard normal $G$. Work in
+either population or empirical second norm. A matrix
+of functions has aggregate norm given by the square
+root of the sum of its squared row norms, denoted
+$\|\cdot\|_{\rm agg}$. With high probability
+$\|V^0\|\le C$ and the empirical input covariance
+is bounded. Write $U=W-W^0$, $\Delta h=h-h^0$.
+We claim, simultaneously for subsets $S$ of at most
+$m d^{-1/3}$ rows,
+\begin{equation}\label{eq:sparse}
+ \left\|\big(V^0(\Delta h-cUX)\big)_S\right\|_{\rm agg}
+                              \le C B d^{-1/12}.
+\end{equation}
+
+First use $D_1 U X$ in place of $\Delta h$.
+Define $B_j u=(D_{1,jj}-c)u^\top X$ as a map
+from $\R^d$ to functions, with $\|B_j\|\le C$.
+Then, in either space,
+\[
+                 \left\|m^{-1}\sum_j B_j B_j^*\right\|
+                                     \le d^{-1/3}
+\]
+with high probability. Indeed the kernel of this
+average is $x^\top x'$ times an average of bounded
+products of centered derivatives. For
+$r=x^\top x'/d$ the mean of a product is $O(r^2)$
+by evenness and smoothness of the Gaussian covariance
+kernel. On independent inputs the expected squared
+Hilbert--Schmidt norm is $O(d^{-1}+d/m)$ by the
+sixth and second moments of $r$. On the sample there
+is also $O(d^2/n)$ from the diagonal. Markov proves
+the estimate.
+
+Condition on the first matrix and sample. For fixed
+$S$ with $s$ rows, the squared operator norm of
+\[
+     U\longmapsto \left(\sum_j V^0_{ij}B_j U_j\right)_{i\in S}
+\]
+is the norm of
+$\sum_j v_j v_j^\top\otimes B_j B_j^*$, where
+$v_j=(V^0_{ij})_{i\in S}$. Each term is positive
+and bounded after truncating $|v_j|^2$ at
+$C(s+\log^2 d)/m$, an event of negligible failure
+probability. Its expected sum has norm at most
+$d^{-1/3}$ by the preceding bound. The operators
+act on a space of dimension at most $smd$ by
+restricting to the spans of all ranges. Matrix
+Chernoff \cite{tropp} gives norm at most
+$d^{-1/4}$ with high probability for fixed $S$,
+since the bound on each summand is $O(d^{-1/3})$.
+The original map's norm, before squaring, is Lipschitz
+as a function of the standard Gaussian entries
+$\sqrt m\,V^0$ with constant $C/\sqrt m$, by
+$\sup\|B_j\|\le C$. Gaussian concentration about
+the median therefore gives norm at most
+$2d^{-1/12}$ simultaneously for all $S$ by a union
+bound over at most $\exp(O(m d^{-1/3}\log d))$ choices.
+
+For the nonlinear remainder, let $J$ consist of
+rows with $|U_j|>d^{-1/8}$. Then $|J|\le4B^2 d^{1/4}$,
+where $|J|$ denotes cardinality. Off $J$ the
+aggregate Taylor remainder is $O(Bd^{-1/8})$
+by bounded fourth moments of unit linear forms.
+These hold also on the sample by matrix Bernstein
+on the Walsh frame through degree two. On $J$ the
+aggregate remainder is $O(B)$, while simultaneously
+\[
+          \|V^0_{S,J}\|\lesssim
+             \sqrt{(|S|+|J|)\log d/m}\le d^{-1/8}
+\]
+by Gaussian nets and a union bound. This proves
+\eqref{eq:sparse}.
+
+\subsection{Uniform approximation and symmetrization}
+Put $\Delta V=V-V^0$ and
+\[
+       P_0=\Delta V h+c V^0 U X,\qquad
+       H_0=V^0(\Delta h-cUX),\qquad
+       z=z^0+P_0+H_0 .
+\]
+With $M=m/d$ the aggregate norms of $P_0,H_0$
+are at most $C B^2\sqrt M, C B$ respectively.
+Indeed the function matrix of $h^0$ has operator
+norm $O(\sqrt M)$ by the initial frame estimate
+proved below, and $\|\Delta h\|_{\rm agg}\lesssim B$.
+Take $S=\{i:|a_i|>d^{1/5}/\sqrt m\}$, which meets
+the size bound above. Uniformly in both second norms
+we may replace the network by
+\begin{equation}\label{eq:approx}
+      a^\top\phi(z^0+P_0)+u^\top D_2 H_0,\qquad
+                           u=a\,\one_{S^c}
+\end{equation}
+at error $\sm$. On $S$ use \eqref{eq:sparse} and
+Cauchy--Schwarz. Off $S$ expand in $H_0$ and move
+the derivative to $z^0$. In both spaces,
+\[
+         \||H_0|\|_4\lesssim B,\qquad
+         \||P_0|\|_4\lesssim B^2 \sqrt m\,d^{-1/4}.
+\]
+Indeed $|H_0|\lesssim|UX|$ pointwise. Sum the squared
+linear-form fourth norms using Minkowski. For $P_0$
+interpolate its aggregate second norm with the pointwise
+bound $C B\sqrt m$ from bounded activations and $|X|=\sqrt d$.
+Thus the second norm of the Taylor error is bounded by
+\[
+ C |u|_\infty \||H_0|\|_4
+       (\||H_0|\|_4+\||P_0|\|_4)
+                       \lesssim B^3d^{-1/20}.
+\]
+This argument needs no fourth moment of a unit
+degree-$k$ polynomial on the sample.
+
+We bound the empirical Rademacher complexity of
+\eqref{eq:approx}, allowing arbitrary $u$ of norm
+at most $2B$. All suprema below use absolute values.
+First, the class $v^\top h$ for $|v|\le1$ has
+complexity $\pl \sqrt{m/n}+B\sqrt{d/n}$.
+For $h^0$ this is Jensen and $|h^0|\le\sqrt m$.
+For the changes use $\sum_j |v_j||U_j|\le2B$,
+grouping the nonzero changes by dyadic radii
+$r\in[d^{-20k},4B]$, rounding upward. The class
+\[
+        r^{-1}\big(\phi((W^0_j+r w)^\top X)
+                              -\phi((W^0_j)^\top X)\big),
+                              \quad |w|\le1
+\]
+has complexity $O(\sqrt{d/n})$ by scalar contraction.
+Taking the maximum over $j,r$ costs logarithmic factors
+by bounded differences in the random signs, using
+the pointwise bound $\sqrt d$. Smaller changes cost
+at most a negligible fixed inverse power. We suppress
+such additive truncation errors below.
+
+Apply the same argument to the first term of
+\eqref{eq:approx}, at fixed base $z^0$, grouping
+by the row lengths of the pair $(\Delta V,cV^0 U)$.
+Their squared sum is $O(B^2)$. After contraction
+the individual normalized class is
+$v^\top h+w^\top X$ with $|v|,|w|\le1$, and its
+envelope is $O(\sqrt m)$. Thus the first term has
+complexity $\pl B^3\sqrt{m/n}$.
+
+For the second term use again $J$ as in the preceding
+proof. Replace $\Delta h$ by $D_1 U X$ everywhere
+and add the remainder back on $J$ alone. The omitted
+terms have empirical and population second norm at
+most $C B^2 d^{-1/8}$, so we may make this change
+in the approximating class, allowing arbitrary $J$
+of the indicated size. For the linearized term each
+sample point gives the matrix
+\[
+     U\longmapsto D_2 V^0 (D_1-c\,\mathrm{Id})U X
+\]
+of operator norm at most $C\sqrt d$. By matrix
+Bernstein the expected norm of its random signed
+average is $\pl\sqrt{d/n}$. This costs
+$\pl B^2\sqrt{d/n}$ after testing by $u,U$.
+For each $j\in J$ the extra term uses the vector
+$D_2 V^0_{\cdot j}$ times a scalar remainder bounded
+by $CB\sqrt d$. On a $d^{-20k}$ net for $U_j$
+with log size $O(d\log d)$ the expected maximum norm
+of the signed averages over $j,U_j$ is
+$\pl B d/\sqrt n$ by bounded differences and Jensen.
+Interpolation costs a negligible power by Lipschitz
+continuity. Multiplying by $2B|J|$ gives at most
+$\pl B^4 d^{5/4}/\sqrt n$, an inverse power since
+$k\ge3$.
+
+These estimates imply the lemma by symmetrization,
+contraction for the absolute value and bounded
+multiplication by $\nu$, and the uniform first-norm
+approximation. More precisely, use the approximating
+class on the initialization event $\|V^0\|\le C$
+and condition on the initialization. The displayed
+complexity bounds for this class use only that event
+and pointwise bounds on inputs and activations, so
+hold for arbitrary samples. Markov gives uniform
+deviations of inverse-power order. Then impose the
+population and sample approximation events to transfer
+the conclusion. All approximants are odd, and the
+same contraction argument for $v^\top h$ directly
+proves the last assertion.
+\hfill$\square$

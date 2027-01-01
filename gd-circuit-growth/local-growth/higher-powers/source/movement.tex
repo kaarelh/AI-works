@@ -1,0 +1,81 @@
+\section{The action of individual layers}
+\label{sec:movement}
+
+\begin{proof}[Proof of the upper-layer assertions of Theorem~\ref{thm:changes}]
+First consider a fixed $t_0>0$. Along the auxiliary flow the
+squared Frobenius norm of each upper matrix has derivative
+$-4R$. Since $|b^0|\to 1$ and the speed is bounded, each
+squared norm drops by at least a fixed positive amount before
+time $t_0$. Hence the nuclear norm of
+$D_i(\tau)=\bar U_i(\tau)-U_i^0$ is bounded below for all
+$\tau\ge t_0$, by pairing it with $\bar U_i(\tau)+U_i^0$ of
+bounded operator norm.
+
+These differences can be approximated in nuclear norm to
+any fixed tolerance by matrices of rank bounded independently
+of dimension and time. In fact $\bar U_i'$ has rank at most
+one by \eqref{eq:J}. Lemma~\ref{lem:flow} bounds the integrated
+nuclear norm of this derivative after any sufficiently large
+fixed time by the desired tolerance. On the preceding bounded
+interval the derivative is Lipschitz in nuclear norm by the
+outer product formula and bounded speeds. Riemann sums of
+bounded rank therefore suffice, uniformly over endpoints.
+If $Q$ projects onto the column space of a rank-$l$ approximant
+of nuclear error $\epsilon$, then the nuclear norm of $D_i$
+is at most $l\|D_i\|+\epsilon$, by splitting at $Q$. Taking
+$\epsilon$ small proves the operator lower bound and the
+parameter comparison transfers it to training.
+
+For the label change consider either sign on a size-$k$ parity.
+Write $J_0=J(U^0)$ and $N_0=N(U^0)$.
+Throughout $r^{-7/4}\le\tau\le r^{-5/4}$ we claim
+$|\rho|=o(1)$. The proof of \eqref{eq:rho} more precisely gives
+\[
+                  |\rho|\le C d^{-c}+ (C/r)|\theta'| .
+\]
+Thus the average of $|\rho|^2$ over $[0,\tau]$ is at most
+$C d^{-2c}+C/(r^2\tau)=o(1)$. In \eqref{eq:tests} the
+penalty changes by $O(\tau)$ over this interval. Monotonicity
+of $L$ proves the claim.
+
+The displacement over $[0,\tau]$ is at most $C\sqrt\tau$
+by \eqref{eq:descent}, so a first-order expansion of $b$
+has error $O(\tau)=o(1/r)$. The projection of $U-U^0$
+on the kernel of $S^\top J_0$ is also $O(\tau)$.
+Indeed by \eqref{eq:U} its velocity after projecting is
+bounded by $C+C\sqrt\tau\,|z|$ on this interval, using the
+gradient decomposition before \eqref{eq:rho} with
+$|\Emp(Q+E)e|\le C$ and $\Pi(U^0)J_0^\top S=0$.
+Integrate using $|z|\le C(1+|\theta'|)$ and \eqref{eq:descent}.
+It follows that
+\[
+       U-U^0=N_0(\Lambda^{-1}u-S^\top b^0)+o(1/r)
+\]
+since $S^\top b=\Lambda^{-1}(u+\rho)$.
+By \eqref{eq:J}, initial lengths $|b_i^0|=1+o(1)$ and
+the approximate isometries $B_i^0 S$ give
+$S^\top J_0 J_0^\top S=H I_D+o_{\op}(1)$.
+Subtracting the expressions for $u=e_S$ and $u=-e_S$ gives
+\[
+       \Delta U_i=\frac2H b_i^0
+                 (B_{i-1}^0 S\Lambda^{-1} e_S)^\top+o_\Fr(1/r).
+\]
+Finally
+\[
+       \E_X h_{i-1}^+[j](X)\chi_S(X)
+                    =B_{i-1}^0 S\Lambda e_S+o(r),
+\]
+by the small displacement, \eqref{eq:residual} and
+\eqref{eq:low}. Multiply the two displays. The approximate
+isometry and $|\Lambda e_S|\,|\Lambda^{-1}e_S|=O(1)$ make
+the scalar contraction $1+o(1)$. This proves the last claim.
+\end{proof}
+
+The two conclusions about upper layers describe different
+effects. Their order-one movement in operator norm is already
+present along a flow that never sees the labels. The smaller
+changes induced by the parity labels act on a feature
+direction of growing length and have an order-one effect
+in that direction. Neither calculation supplies a mechanism
+to learn small circuits of high Fourier degree from much
+less data than the degree cutoff suggests.

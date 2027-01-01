@@ -1,0 +1,177 @@
+\section{Comparing alignment and added variance}\label{sec:growth}
+For each stage we need a lower bound on the current force
+relative to the weight accumulated over its history.
+The gap between the two estimates in \eqref{eq:rough}
+grows with $j$. In particular simply dividing a lower bound
+in \eqref{eq:gain} by an upper bound for $u_j^2$ from
+\eqref{eq:size} would lose the comparison at large $j$.
+
+\begin{lemma}\label{lem:grow}
+After decreasing the fixed $\delta$ if necessary, uniformly
+on each fixed compact subinterval of $0<x\le\delta$,
+\[
+                    xg_j(x)\gtrsim u_j(x)>0
+           \qquad (1\le j\le L+1)
+\]
+for all sufficiently large $d$. The comparison constant is
+independent of the subinterval.
+\end{lemma}
+\begin{proof}
+Use $b_d=\eta_d^{1/(4p_{L+1})}$. Throughout $b_d\le x\le\delta$
+we can absorb every additive $\eta_d$ error into a vanishing
+relative error against $u_j$ and $g_j$ by
+\eqref{eq:size} and \eqref{eq:rough}. More precisely for a
+fixed $K_1$ large enough,
+\begin{equation}\label{eq:crude}
+ K_1^{-p_j}\le u_j/x^{p_j}\le K_1^{p_j},\qquad
+ K_1^{-p_j}\le g_j/x^{p_j-1}\le K_1^{p_j}.
+\end{equation}
+In particular $|x u_j'/u_j|\le \exp(Cp_j)$ by
+\eqref{eq:force} and the bounded derivative of $u_1$.
+All derivative assertions are almost everywhere.
+
+Fix $\rho=7/5$. We prove, with $\Lambda>1$ a sufficiently
+large constant,
+\begin{equation}\label{eq:relative}
+ \frac{x u_j'}{u_j}\ge \tfrac12\rho^{j-1}
+       \qquad\text{for }b_j^*:=\Lambda^j b_d\le x\le\delta.
+\end{equation}
+Even $b_{L+1}^*\to0$. For any fixed finite number of
+stages the claim follows, on decreasing $\delta$, from
+\[
+ u_j=k_j x^{p_j}(1+O_j(x^2)+o(1)),\qquad
+ x u_j'/u_j=p_j+O_j(x^2)+o(1)
+\]
+with positive constants $k_j$ on $[b_d,\delta]$.
+For detail, $u_1=z/\sqrt8$ satisfies these estimates by
+Section~\ref{sec:leader}. For fixed $j$ expanding the sine
+square and $P$ factors in the integral gives
+$g_j=\gamma_j W_j(1+O_j(x^2)+o(1))$ with $\gamma_j>0$,
+since $\alpha/x=1+O(x^2)+o(1)$ and $r=1+O(x^2)+o(1)$.
+Use the moment bounds on $K_r$ for the remainders.
+Substitute this in \eqref{eq:force} and integrate, using
+$|u_j|=O_j(x^{p_j}+\eta_d)$ in the additive term.
+Inductively the same formulas before division by $x^{p_j}$
+hold down to $x_0$ with an extra $O_j(\eta_d)$ additive
+error in $u_j$ and $x u_j'$. This gives
+$k_j=\kappa_j\gamma_j\prod_{i<j} k_i^2/p_j$ for $j\ge2$
+and the stated estimates on $[b_d,\delta]$.
+
+\paragraph{A logarithmic derivative for large $j$.}
+Suppose \eqref{eq:relative} holds for every preceding stage.
+Work first on $[b_{j-1}^*,\delta]$. Choose
+$J=\lceil\log_3(C_4\log j)\rceil$, with $C_4$ a sufficiently
+large fixed constant. Throughout the interval, for
+$J<i<j$ we have $u_i\le j^{-8}$ by \eqref{eq:crude},
+taking $K_1\delta<1/2$. In estimating the derivative of the
+integral for $g_j$ the late factors $i>J$ therefore give
+positive contributions over the important range of integration.
+We claim that
+\begin{equation}\label{eq:log}
+ \frac{xg_j'}{g_j}
+ \ \ge\ 1.9\sum_{J<i<j}\frac{x u_i'}{u_i}
+       -\exp\big(C_5\log j\log\log j\big)
+\end{equation}
+for all sufficiently large $j$.
+
+To prove this, factor out
+$(\alpha/x)^2 p_*^{j-1}W_j$ from $g_j$. The remaining
+integrand is
+\[
+ w_j(t) F_0(\alpha t)\prod_{i<j}F_1(tu_i),\quad
+ w_j(t)=t^{2j+1}K_r(t),\quad
+ F_0(z)=\frac{\sin^2z}{z^2},\quad F_1(z)=\frac{P(z)}{p_* z^2}.
+\]
+Both normalized factors are nonnegative and bounded, equal
+to $1+O(z^2)$ at zero, with bounded $zF_i'(z)$.
+The integral of this product is at least
+\begin{equation}\label{eq:normalizer}
+ \exp(-C\log j\log\log j)\int_0^\infty w_j(t)\,\dif t .
+\end{equation}
+Indeed the mode $t_j$ of $w_j$ satisfies $t_j\asymp\sqrt j$
+by differentiation. Its log second derivative is at most
+$-r^2$ since $z^2/\sinh^2 z\le1$, and is bounded below by
+a fixed negative constant on $[t_j,t_j+1]$. Hence on that
+interval $w_j$ is comparable to its total integral.
+For each $u\in\{\alpha,u_1,\dots,u_J\}$ discard points where
+$|\sin(ut)|<u j^{-3}$. The discarded length per weight is
+$O(j^{-3})$ because $0<u\le1$, the zeros are separated by
+at least $\pi$ and the sine has simple zeros. On the
+remaining set each of these factors is at least $c j^{-7}$
+by \eqref{eq:P}. For $i>J$ the factors are $1+O(j^{-12})$
+even through $t\le j^2$. This proves \eqref{eq:normalizer}.
+
+Differentiate the \emph{original} integral for $g_j$ one
+factor at a time. After the same normalization, a
+derivative on a continuation factor, with the multiplier
+$x u_i'/u_i$ set aside, replaces $F_1(z)$ by
+$2F_1(z)+z F_1'(z)$. For $i>J$ this is at least
+$(2-O(j^{-12}))F_1(z)$ on $t\le j^2$. Beyond this cutoff
+the integral with any one such replacement, in absolute
+value, is at most $C^j e^{-c j^4}\int w_j$ by the curvature
+bound. The same is true without a replacement.
+Thus the coefficient of each $x u_i'/u_i$ with $i>J$
+is at least $1.9$ by \eqref{eq:normalizer}; these derivatives
+are positive by induction. For the earlier factors and
+the outer sine, the corresponding normalized integrals
+cost at most $C^{J+1}\int w_j$ plus the same tail.
+The multipliers $|x u_i'/u_i|$ for $i\le J$ are at most
+$\exp(C3^J)$ by \eqref{eq:crude}, a fixed power of $j$.
+We have $|x\alpha'/\alpha|\lesssim1$, $|x r'|\lesssim1$.
+Differentiating $K_r$ costs at most an additional factor
+$O(j^4)$ on $t\le j^2$ and an immaterial change to the
+tail bound. Including the prefactor $x^{-2}$ and dividing by
+\eqref{eq:normalizer} now proves \eqref{eq:log}.
+
+\paragraph{Closing the induction.}
+For sufficiently large $j$, \eqref{eq:log} gives
+$x g_j'/g_j\ge1.5\rho^{j-1}$ by summing the geometric
+progression in \eqref{eq:relative}. The threshold on $j$
+is independent of further decreases in $\delta$, so choose
+$\delta$ small enough for the finitely many earlier cases.
+For $x\ge b_j^*$ we get
+\[
+ \int_{b_{j-1}^*}^x g_j(s)\,\dif s
+    \le \frac{x g_j(x)}{1+1.5\rho^{j-1}},\qquad
+ \frac{u_j(b_{j-1}^*)}{x g_j(x)}
+    \le (K_1^2/\Lambda)^{p_j}.
+\]
+Choose $\Lambda$ large so the last term is at most
+$0.01\kappa_j/(1+1.5\rho^{j-1})$. The $\eta_d$ error in
+\eqref{eq:force} is uniformly $o(g_j)$ on this interval.
+Integration with factor $\exp(O(\delta^2))$ for the
+$O(x|u_j|)$ error yields
+\[
+ 0<u_j(x)\le 1.1\kappa_j\frac{x g_j(x)}{1+1.5\rho^{j-1}} .
+\]
+Then \eqref{eq:force} gives $u_j'\ge0.9\kappa_j g_j$
+on this range, proving \eqref{eq:relative}. This upper bound
+on $u_j$ proves the lemma for all large $j$, and
+\eqref{eq:crude} suffices for the finitely many others.
+\end{proof}
+
+\paragraph{Effect of deleting stages.}
+We now prove \eqref{eq:impact} for any observation with
+$x$ comparable to a sufficiently small fixed $\varepsilon$.
+For $D\ne\varnothing$, $j=\min D$, centering at each stage
+gives $(I-P_D)Y=\sum_{l\ge j}Y_l$. By the norm estimate
+in \eqref{eq:motion} and orthogonality of conditional
+expectation,
+\begin{align*}
+ \risk(P_D F)-\risk(F)
+  &= 2a\sum_{l\ge j} T_l-a^2\|(I-P_D)H(w)\|_2^2+O(d^{-c}).
+\end{align*}
+Since $P_D$ commutes with $\Pi$ and $\phi$ is 1-Lipschitz,
+\[
+ \|(I-P_D)H(w)\|_2^2
+ \le\sum_{l\in D}n_l u_l^2+O(d^{-c}).
+\]
+Indeed compare to setting all those weights to zero.
+The two lemmas give $T_l\gtrsim x u_l^2$ uniformly,
+as all fixed power errors are negligible against these
+quantities. Since $a\asymp x^3$ the difference in risk is
+at least $c x^4 u_j^2$. It is also at most
+$C x^5\sum_{l\ge j} u_l+O(d^{-c})$ since $g_l\lesssim1$
+directly from its integral. Applying \eqref{eq:size}
+to these bounds proves \eqref{eq:impact} on decreasing the
+fixed upper bound for $\varepsilon$.

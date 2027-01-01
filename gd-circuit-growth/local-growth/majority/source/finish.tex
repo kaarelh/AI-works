@@ -1,0 +1,200 @@
+\section{The growth and final motion of the large row}\label{sec:finish}
+
+It remains to show that the large row actually goes through
+the growth assumed in \eqref{eq:ramp} and then learns the
+missing cubic coefficient. Its exact equations are
+\begin{align}
+ \dot l&=B_*-D l+\kappa^\top q-r^\top a,\notag\\
+ (\dot u,\dot v)&=l\left[\nabla B_*-\tfrac l2 \nabla D
+                         +\kappa'^{\,\top} q-r'^{\,\top} a\right].
+                                                       \label{eq:one}
+\end{align}
+Here derivatives are in the large row.
+
+\paragraph{Gaussian approximation in a single row.}
+For $G$ an independent standard normal put
+\[
+ f_{u,\nu}=\tanh(u^\top X_A+\nu G),\qquad
+ B(u,\nu)=-\tfrac12\E\chi f_{u,\nu},\qquad
+ D(u,\nu)=\E(\Pi f_{u,\nu})^2 ,
+\]
+where $\Pi$ removes the linear projections on $X_A,G$.
+The value of $D$ without arguments still denotes the large
+row residual variance. For $|u|,|v|$ bounded,
+$|v|_\infty\le P_0\mu$, the functions $B_*,D$ and their
+gradients differ from $B(u,|v|),D(u,|v|)$ and their gradients
+by $O(P_0\mu^2)$. For $B_*$ in the region $|u|\le C_*s$
+with $s$ small the errors are $O(P_0\mu^2 s^3)$ for the
+value and $v$ gradient, $O(P_0\mu^2 s^2)$ for the $u$ gradient.
+Indeed condition on the three active bits and replace the
+nuisance signs by Gaussians in smooth expectations as in
+Lemma~\ref{lem:kernel}. For the $v$ gradient of a smooth
+expectation use the symmetric difference giving
+$v_j \E\phi''$ plus $O(|v_j|^3)$ when differentiating an
+expectation of $\phi$, and likewise for all other functions
+here. For the nuisance projection term of $D$, one can use
+$\kappa_B=v\,\E\phi'+O(P_0\mu^2)$ with the same derivative
+accuracy as in \eqref{eq:linear}. The additional powers of
+$s$ follow from taking the three active differences first.
+These estimates include $v=0$ since the Gaussian functions
+are smooth in $|v|^2$ on bounded intervals. Equivalently
+all the approximate $v$ gradients are scalar multiples of
+$v$ with bounded coefficients.
+
+\paragraph{Controlling the error terms.}
+Under \eqref{eq:ramp} and \eqref{eq:vnear},
+\eqref{eq:baseline} and Lemma~\ref{lem:compare} imply
+\begin{align}
+ |\kappa^\top q|+|r^\top a|
+        &\le P_0(\mu^2s+\mu^3)+d^{-5/3+O(\eps)}
+                                      +C_*d^{-4/5}s^3,\notag\\
+ |\kappa'^{\,\top}q|+|r'^{\,\top}a|
+        &\le P_0\mu^2+C_*d^{-4/5}s^3 .                  \label{eq:smallerr}
+\end{align}
+For the first line, $\kappa_A=O(s)$ by symmetric differences
+and $\kappa_B$ is a bounded scalar times $v$ up to
+$O(P_0\mu^2)$. Use the last estimate of \eqref{eq:baseline}
+and $|\zeta|\le\mu$. For $r^\top a$, use \eqref{eq:rare} and
+bound the error by
+\[
+ P_0\mu^2\|W-\bar W\|_\Fr|\bar a|
+                    +P_0\mu^3\sqrt m\,|a-\bar a|.
+\]
+For the second line use \eqref{eq:inter} and
+\eqref{eq:rnorm}. Here $1/R=L\mu^2$ and
+$P_0\mu^2\sqrt{R/M}=o(d^{-4/5})$ for sufficiently small
+$\eps$. The two lines of \eqref{eq:smallerr} are respectively
+$o(s^3)$ and $o(s^2)$ by \eqref{eq:largeinitial} and the
+choice of $J$.
+
+\begin{proposition}\label{prop:ramp}
+For some sufficiently small fixed $b_1>0$, the large row
+reaches $s=b_1$ at a time $t_1=t_0+O(s_0^{-4})$. The bounds
+\eqref{eq:ramp} and \eqref{eq:vnear} hold up to this time with
+$|\zeta|=o(\mu)$. At $t_1$ all three $u_i=b_1+o(1)$,
+$|v|=1+O(b_1^2)+o(1)$, and
+\begin{equation}\label{eq:strict}
+ \tfrac12\left(1/4-2l B(u,|v|)+l^2 D(u,|v|)\right)
+                                      \le 1/8-c_* b_1^6.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $b_*=3\sqrt3 g>0$. For $u_i/s$ near one and $|v|$
+near one, the Gaussian approximation gives
+\[
+ B_*=(b_*+O(|\,|v|-1|+s^2)+o(1))u_1u_2u_3,\qquad
+ D=\sigma^2+O(|\,|v|-1|+s^2)+o(1).
+\]
+For the $i$th active derivative of $B_*$ the analogous formula
+holds with the other two factors $u_j u_k$ in place of the
+product. These follow from the symmetric differences and
+evenness of the remaining factor in every $u_i$.
+First keep $u_i/s$ within a small fixed tolerance of one,
+$l/s^3$ within a factor $1\pm1/4$ of $b_*/\sigma^2$,
+and $|v|$ sufficiently close to one. Also use loose bounds
+in \eqref{eq:ramp} and \eqref{eq:vnear}. These conditions
+hold initially by \eqref{eq:largeinitial} and \eqref{eq:one};
+at the starting time use the initial comparisons in the
+proof of Lemma~\ref{lem:compare}.
+
+Since $\nabla_u D=O(s)$, \eqref{eq:one} and
+\eqref{eq:smallerr} give $\dot s\asymp s^5$ with room in
+the loose constants. They give $|\dot l|\le C_*s^3$
+and bounded hidden velocities. The readout cannot exit its
+interval: the derivative of either boundary is $O(s^7)$,
+whereas at a boundary $B_*-D l$ points inward by $c_*s^3$
+for small enough tolerances and $b_1$.
+For the nuisance vector we have
+\[
+ \dot v=\beta(t)v+\mathfrak e(t),\qquad
+ |\beta|\le C_*s^6,\qquad
+ |\mathfrak e|\le C_*s^3(P_0\mu^2+d^{-4/5}s^3).
+\]
+This uses the radial Gaussian gradients and the $O(s^3)$
+factor in the $v$ gradient of $B$. The integrals of the
+two bounds are $O(b_1^2)$ and
+$O(P_0\mu^2/s_0+d^{-4/5})=o(\mu)$, respectively.
+Start $\nu$ at one and solve $\dot\nu=\beta\nu$ in
+\eqref{eq:vnear}. We get $|\zeta|=o(\mu)$ and
+$|v|=1+O(b_1^2)+o(1)$.
+
+We check that the three active coordinates stay equal to
+leading order. In the main product term, $u_i\partial_i B$
+is independent of which factor was differentiated.
+More quantitatively write $B=u_1u_2u_3 H_1$ with $H_1$
+smooth symmetric in the squares $u_i^2$. The Gaussian $D$
+is also smooth symmetric in the squares, by sign symmetry
+and smoothness. Thus for $J_{ij}=u_i^2-u_j^2$,
+\[
+ |\dot J_{ij}|\le C_* s^6 |J_{ij}|+
+                    C_*s^4(P_0\mu^2+d^{-4/5}s^3).
+\]
+For example the terms with derivatives of $H_1$ involve
+$u_i^2\partial_{u_i^2}H_1-u_j^2\partial_{u_j^2}H_1$,
+bounded by $C_*|J_{ij}|$. The same rule applies to $D$.
+Divide the integrated bound by the current $s^2$ and
+use \eqref{eq:ints}. Gronwall gives
+\[
+ \frac{|J_{ij}|}{s^2}
+   \le C_*\left(o(1)+\frac{P_0\mu^2\log(1/s_0)}{s_0^2}
+                                    +d^{-4/5} s\right)=o(1)
+\]
+for $J$ sufficiently large. Hence all $u_i/s=1+o(1)$.
+This closes the provisional conditions. Choose $C_5$ larger
+than twice the upper constant in the time-to-$b_1$ estimate
+from $\dot s\ge c_*s^5$. Then the growth fits within
+\eqref{eq:window}. At $s=b_1$ the readout interval and the
+formulas for $B_*,D$ give \eqref{eq:strict}.
+\end{proof}
+
+\subsection{After the row reaches fixed size}
+
+Continue for any fixed additional physical time $S>0$.
+The assertions of Lemma~\ref{lem:compare} continue to hold
+with $p_0=1$ on this extra interval. Indeed \eqref{eq:window}
+still contains it, the energy estimate bounds the parameters
+of the large row by constants depending on $S$, and their
+velocities are bounded by \eqref{eq:one} or by
+Cauchy--Schwarz with the bounded loss. In the proof of
+the lemma the additional costs in \eqref{eq:ints} are
+bounded by $S$, with $p_0$ nondecreasing across the change.
+The nuisance gradient is still radial up to
+$O_S(P_0\mu^2+d^{-4/5})=o(\mu)$ by
+\eqref{eq:inter}--\eqref{eq:rnorm} and the comparison
+bounds. Hence \eqref{eq:vnear} persists by continuation
+with $|\zeta|=o(\mu)$ and a larger fixed bound on $|\nu|$.
+In particular
+\[
+             |\bar q|+|q|+|a|=o(1).
+\]
+The full half squared loss equals
+\[
+ \mathcal J(l,u,\rho)=
+       \tfrac12\big(1/4-2l B(u,\rho)+l^2 D(u,\rho)\big)
+\]
+at $\rho=|v|$, up to $o(1)$, by \eqref{eq:loss} and
+\eqref{eq:rnorm}. The large-row equations converge uniformly
+on this interval to gradient flow for $\mathcal J$ in
+$(l,u,\rho)$. Indeed the linear and bulk terms in
+\eqref{eq:one} vanish and the Gaussian estimates apply.
+For the radial derivative use $\dot\rho=v^\top\dot v/|v|$
+while $|v|>0$; the scalar limiting equation preserves a
+strictly positive radius over each fixed interval by smoothness
+and evenness, so the comparison holds by Gronwall.
+
+By Proposition~\ref{prop:ramp} the possible limiting initial
+states at $t_1$ form a subset of a compact set of symmetric
+states with $u_i=b_1$ and $\mathcal J<1/8$.
+The limiting equations preserve this symmetry.
+The convergence theorem for one corrected neuron
+\cite[Theorem~1]{single} now applies. In its notation take
+$k=3$, $a=2l$, $s=u_i$, $r=\rho$ and relative rate
+$\delta=1/4$. Its loss is $4\mathcal J$ since the residual
+target here is $-\chi/2$. Thus $\mathcal J$ tends to zero
+uniformly over these limiting starts. Equivalently, for
+each fixed tolerance, first choose a large fixed $S$ and
+then take $d$ large. With probability tending to one the
+test error at $t_1+S$ is below the tolerance. Since
+$s_0^{-4}=O(R^2 L^{-4J})$, this time is
+$(\tau_*+o(1))R^2$.

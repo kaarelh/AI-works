@@ -1,0 +1,335 @@
+\section{The majority vote saturates}\label{sec:escape}
+At $s_c=b_0 M^{-1/4}$ the readout is of order $M^{-3/4}$.
+We now show that the active weights reach every fixed large
+size while $l$ is still $O(1/\sqrt M)$. This is where the
+factored parametrization has a particularly pronounced effect.
+
+\subsection{Uniform control of the remaining rows}
+Fix a desired readout level $2-\delta_0$ with $0<\delta_0<1$.
+In this section constants can depend on $\delta_0$.
+Write $\rho=M^{-49/100}$. Use a provisional bounded interval
+of physical time starting at $s_c$, with loose fixed bounds
+\begin{align}
+ &s\ \text{increasing},\quad s\le 2\log M,\quad
+ |w_j-s|\le 1/10,\quad v=\alpha v_0+\zeta,\quad
+ |v|\le C,\quad |\zeta|\le\rho,\notag\\
+ &0<l\le 2-\delta_0,\qquad
+ l\le C e^s/\sqrt M,\quad |\dot l|+l|\dot u_*|\le C,
+ \qquad \int|G_*|\,\dd t\le C\log M/M.                 \label{eq:post}
+\end{align}
+The duration and bounds will be chosen with room after the
+proof. The following estimates hold throughout:
+\begin{align}
+ |a|&\lesssim M^{-1/2},\quad
+ |a|_\infty+|q|\lesssim M^{-1},\quad
+ |G_b|\pl M^{-1/2}\rho^2,\notag\\
+ |a|&\lesssim M^{-98/100}\quad
+                    \text{while }s\text{ is bounded},       \label{eq:postbulk}\\
+ &\|S/M-I\|\lesssim M^{-1/2},\qquad \|T\|\lesssim1.\notag
+\end{align}
+Here and below constants in a bounded $s$ region may depend
+on its chosen upper endpoint.
+
+First stop at bulk movement $d^{-1/2}$ in each row,
+a small fixed Frobenius movement overall, or at loose operator
+bounds for $S,T$. All previous bulk regularity estimates apply.
+We need a length bound on $l r_*$ better than a direct sum
+over entries. At $\zeta=0$ the bound in \eqref{eq:cross}
+gives $|r_*|\pl D$ uniformly in $w$.
+For $|w_j-s|\le1/10$ the $L^2$ norm of any unit directional
+derivative of the winning feature is $O(e^{-2s})$.
+Indeed $|\sum w_j X_j|\ge s-3/10$ and
+$\phi'(x)\le4e^{-2|x|}$, so H\"older's inequality and the
+uniform exponential moments of a bounded-length projection
+give the bound. Using $\|H\|\lesssim1$ on integrating the
+derivative in $\zeta$, we obtain
+\begin{equation}\label{eq:readcross}
+ |r_*|\le O_{\log}(D)+C e^{-2s}\rho,\qquad
+ |l r_*|\lesssim M^{-1/2}.
+\end{equation}
+
+Start with provisional $|a|\le C_7/\sqrt M$.
+At $s_c$ the stronger bounds
+$|a|\lesssim M^{-98/100}$, $|a|_\infty+|q|\lesssim1/M$
+follow from Lemma~\ref{lem:late}, using
+$D=d^{-11/16}(1+o(1))$ and $M=d^{5/8}(1+o(1))$.
+The bulk equations read
+\begin{align}
+ \dot a&=\bn-Ka-Cq-l r_*,\qquad
+ \dot U=G_b S+T_bG_b+T_{b*}G_*,\notag\\
+ G_b&=-\mathcal D^\top q+G_0,\quad
+ |G_0|\pl |a|\big(d^{-1}+|a|_\infty+D|a|+\rho^2\big),
+                                                       \label{eq:bulkODE}
+\end{align}
+by \eqref{eq:cross}, using $\mathcal D$ as in the initial
+interval. The last bound holds also rowwise with the outside
+factor replaced by $|a_i|$.
+Differentiating $q=C^\top a+l\kappa_*$ gives
+\begin{align*}
+ \dot q={}&-(C^\top C+\mathcal D\PP_b\mathcal D^\top)q
+       +C^\top(\bn-Ka-l r_*)\\
+      &+\mathcal D(\PP_b(G_0)+T_{b*}G_*)
+                       +(l\kappa_*)^{\boldsymbol\cdot},
+\end{align*}
+where $\PP_b$ is the bulk operator. Its positive damping
+has rate at least $c_2 M$. The first forcing term is bounded
+by $C(1+C_7)$ by \eqref{eq:readcross}, since
+$|l|e^{-2s}\rho=o(M^{-1/2})$.
+The second is $o(1)$ even with the coarse bound
+$|a|_\infty\le C_7/\sqrt M$, and the last is bounded by
+\eqref{eq:post}. This gives
+$|q|\lesssim(1+C_7)/M$. Each equation for $a_i$ is now
+forced by at most $C(1+C_7)/M$ besides its diagonal damping:
+the off-diagonal part costs $O_{\log}(D)|a|$ and
+$|l r_*|_\infty\pl\rho^3=o(M^{-1})$.
+This proves the individual bound and the bound on $G_b$.
+
+To close the length estimate, the projection of $a$ on the
+range of $C$ has length at most
+$C(|q|+l)/\sqrt M$, since $C^\top a=q-l\kappa_*$.
+The complementary projection $Q_0$ has speed
+$\|\dot Q_0\|\lesssim|\dot U|/\sqrt M$, by differentiating
+$Q_0 C=0$ and $Q_0^2=Q_0$. This speed is $o(1)$ by
+\eqref{eq:bulkODE} and $|G_*|\lesssim 1$ from
+\eqref{eq:star}. In
+\[
+ (Q_0 a)^{\boldsymbol\cdot}
+     =Q_0(\bn-Ka-lr_*)+\dot Q_0 a
+\]
+use the fixed damping on the complement, the length estimate
+on the parallel component, and \eqref{eq:readcross}.
+The resulting upper bound is at most $(C+o(1)C_7)/\sqrt M$
+with $C$ independent of $C_7$.
+Choose $C_7$ large. For bounded $s$ we moreover have
+$l\lesssim M^{-1/2}$, so the parallel component,
+$|\bn|$, $|l r_*|$ and the initial length are all
+$O(M^{-98/100})$. The same argument improves $|a|$
+to this order as long as $s$ is bounded.
+
+Finally the bulk movement in Frobenius norm is at most
+$O_{\log}(\sqrt M\,\rho^2+\log M/M)=o(1)$,
+and per row $O_{\log}(\rho^2+\log M/M)=o(d^{-1/2})$,
+using \eqref{eq:bulkODE} and the integral in \eqref{eq:post}.
+Likewise the changes in $S,T$ are $o(1)$ from
+\eqref{eq:effective} and $\|U\|+|u_*|\lesssim\sqrt M$.
+These strict improvements prove \eqref{eq:postbulk}.
+
+\subsection{Growth to a large fixed size}
+For a small fixed $s_1>0$, impose first that $s_c\le s\le s_1$,
+$w_j/s$ near one and $|v|$ near one.
+In this interval,
+\begin{equation}\label{eq:small}
+ |\dot l|\lesssim s^3,\quad \dot s\asymp M l s^2,\quad
+                 l\asymp s/\sqrt M .
+\end{equation}
+Here is a continuation proof. Start with the last comparison
+using loose bounds from $s_c$. In \eqref{eq:star} the
+bulk terms in the brackets and in the readout forcing are
+$O(M^{-98/100})$ by \eqref{eq:postbulk} and the fixed
+feature bounds. They are $o(s^3)$ even at $s_c$.
+The active gradient satisfies, for each $j$,
+\[
+ \frac{w_j(G_*)_j}{l}=B_*+O(s^5+l s^2)+O(M^{-98/100}s).
+\]
+The readout forcing $B_*$ is comparable to $s^3$.
+Thus $|\dot l|\lesssim s^3$, since
+$l/s^3\lesssim 1/(\sqrt M s_c^2)=O(1)$.
+In the active gradient the relative error is
+$O(s^2+l/s)+o(1)$, giving $\dot s\asymp M l s^2$.
+Replacing $\dot u_*$ by $MG_*$ costs at most
+$O_{\log}(M^{-1/2})$ relative to this speed by
+\eqref{eq:postbulk} since $M l s^2\gtrsim M^{-1/4}$.
+A sufficiently low barrier $l=c_6 s/\sqrt M$ points inward:
+there $\dot l\ge c_7s^3$ with $c_7>0$ independent of small
+$c_6$, whereas $c_6\dot s/\sqrt M\lesssim c_6^2s^3$.
+For the upper bound integrate
+$\dd(l^2)/\dd s\le C s/M$, using just $\dot l\le C s^3$
+from $D_*\ge0$. This proves \eqref{eq:small}.
+
+To check the other conditions divide the equations by $\dot s$.
+The errors in the resulting hidden motion due to the bulk
+and to replacing $\dot u_*$ by $M G_*$ have total variation
+bounded by
+\[
+ \int_{s_c}^{s_1}
+      O_{\log}(M^{-1/2}+M^{-98/100}/s^2)\,\dd s
+                                      =o(\rho).
+\]
+The radial coefficient in the nuisance equation is
+$O(s+l/s^2)$ by \eqref{eq:radial}, with nonradial error
+$O((s+l/s^2)|v|_\infty^2)$. Thus
+$|v|=1+O(s_1^2)+o(1)$ and
+$\operatorname{dist}(v,\R v_0)=o(\rho)$.
+For the active balance, if $f$ is either $D_*$ or
+$B_*/(w_1w_2w_3)$, then
+$|w_i\partial_i f-w_j\partial_j f|\lesssim|w_i^2-w_j^2|$
+by evenness, symmetry and the mean value theorem.
+Hence the upper derivative of $|w_i^2-w_j^2|$ in $s$
+is at most
+\[
+ C(s+l/s^2)|w_i^2-w_j^2|
+       +O_{\log}(M^{-1/2}s+M^{-98/100}/s).
+\]
+Integration and division by $s^2$ give $w_i/s=1+o(1)$
+uniformly. These estimates close the stops for small fixed
+$s_1$. The physical time is $O(1)$ since
+$\dot s\gtrsim\sqrt M\,s^3$. Also
+$l|\dot u_*|\lesssim M l^2s^2\lesssim1$ and the integral
+of $|G_*|$ is $O(1/M)$.
+
+Next take any fixed $s_2>s_1$. In the Gaussian approximation
+on the symmetric row $w_i=s$, the target coefficient
+is
+\[
+ \frac{3 f(s)-f(3s)}4,\qquad f(x)=\E\phi(x+|v|G).
+\]
+Its derivative in $s$ is strictly positive because
+$f'=\E\phi'(x+|v|G)$ decreases strictly for $x>0$
+by symmetry and strict decrease of $\phi'$ on this half-line.
+For instance pair opposite arguments in the convolution of
+$\phi''$ with the Gaussian density; the claim also holds at
+$|v|=0$. Its derivative in $|v|$ is nonpositive:
+it is $|v|(3 f''(s)-f''(3s))/4$, which is negative for
+positive radius. To verify the sign, $\phi'$ is twice the
+density of a Gaussian scale mixture. Indeed
+$\phi'/2$ has characteristic function
+$(\pi t/2)/\sinh(\pi t/2)=\prod_{n\ge1}(1+t^2/(4n^2))^{-1}$
+by the beta integral and the sine product, so the random
+variance can be taken as a sum of independent exponentials
+of rates $2n^2$. For every Gaussian density $p$ this gives
+$3p'(s)-p'(3s)<0$ on $s>0$. The sum is finite almost surely
+and has all negative moments by using finite partial sums.
+
+It follows by compactness and \eqref{eq:radial} that, from
+$s_1$ to $s_2$, $\dot s\asymp M l$, $\dot l\asymp1$ and
+$l\asymp M^{-1/2}$. Indeed keep the active weights near
+equality and $|v|$ in a fixed bounded interval provisionally.
+The readout stays of this order by integrating
+$\dd(l^2)/\dd s=O(1/M)$, and $D_*l=o(1)$.
+The active differences satisfy a Lipschitz bound in $s$
+plus $o(1)$ by symmetry and bounded derivatives, hence
+remain $o(1)$. The radial coefficient is bounded above
+by $o(1)$ by the Gaussian sign calculation.
+The perpendicular component of $v$ remains $o(\rho)$:
+the nonradial error after division by $\dot s$ is
+$O_{\log}(M^{-1/2}+\rho^2)$ by \eqref{eq:radial}
+and \eqref{eq:postbulk}, with bounded radial coefficients.
+This proves continuation on the fixed interval, with $|v|\le2$
+if $s_1$ was small enough. The physical duration is
+$O(M^{-1/2})$, and the two velocity conditions of
+\eqref{eq:post} follow as above.
+
+\subsection{Motion in the saturation region}
+Choose $s_2$ sufficiently large, depending on $\delta_0$.
+We work until $l=2-\delta_0$, still using the loose conditions
+\eqref{eq:post} with $|v|\le 3$.
+Write $h_\infty=\operatorname{sign}(X_1+X_2+X_3)$.
+The same exponential moment estimate used for
+\eqref{eq:readcross} gives
+\[
+ \|h(u_*)-h_\infty\|_{L^2}\lesssim e^{-2s},\quad
+ B_*=\tfrac12+O(e^{-2s}),\qquad D_*=\tfrac14+O(e^{-2s}).
+\]
+By \eqref{eq:star}, $\dot l=(2-l)/4+O(e^{-2s})+o(1)$.
+The winner gradient admits the more precise form
+\begin{equation}\label{eq:saturated}
+ G_*=l\left[(1-l/2)\nabla B_*
+      + O\big(e^{-2s}(e^{-2s}+C_8 M^{-1/2})\big)\right].
+\end{equation}
+Indeed $\tfrac12\nabla D_*$ is the gradient of the feature
+tested against $H(u_*)=Y/2+O_{L^2}(e^{-2s})$.
+The other two terms use \eqref{eq:postbulk} and the derivative
+bound in $L^2$. The constant multiplying $e^{-4s}$ here
+depends only on the bounds on $|v|,|w_j-s|,l$. The constants
+of bulk comparison may enter $C_8$.
+
+Let $\ell_i=\sum_j w_j-2w_i$, $d_i=\E\phi'(\ell_i+v^\top X_{I^c})$
+and $d_4=\E\phi'(\sum_j w_j+v^\top X_{I^c})$.
+Enumeration of the three signs gives
+\[
+ \partial_{w_j}B_*=\frac14\left(\sum_{i\le3}d_i-2d_j-d_4\right),
+ \qquad
+ d_i=4 e^{-2\ell_i}\E e^{-2v^\top X_{I^c}}+O(e^{-4s}),
+ \quad d_4=O(e^{-6s}).
+\]
+The expansion follows from
+$|\phi'(x)-4e^{-2x}|\le8 e^{-4x}$ and exponential moments.
+In particular the mean of these derivatives is comparable
+to $e^{-2s}$, and a larger $w_j$ has smaller derivative up
+to $O(e^{-4s})$. Since $s$ is the root mean square, its
+gradient uses weights $w_j/(3s)$, differing from $1/3$ by
+$O(1/s)$.
+
+Consequently
+\begin{equation}\label{eq:tail}
+ \dot s\asymp M l e^{-2s},\qquad
+ \dot l\asymp1,\qquad l\asymp e^s/\sqrt M .
+\end{equation}
+For detail, the last relation follows from the first two
+by integrating $\dd(l^2)/\dd s\asymp e^{2s}/M$ from $s_2$.
+To justify the first impose the upper bound on $l$ from
+\eqref{eq:post} provisionally. Then $M l e^{-2s}$ is bounded
+below away from zero: from $l\le C e^s/\sqrt M$ alone this
+need not follow, so also impose $l\ge c_9 e^s/\sqrt M$,
+initially valid. Since $l\le 2$, the two-sided comparison
+indeed gives this lower bound. Thus $T_{*b}G_b$ is negligible
+even on the scale of the speed, and replacing $\dot u_*$
+by $M G_*$ costs $O_{\log}(M^{-1/2})$ relative to the speed.
+The constants in the resulting bounds on $\dot s,\dot l$
+are independent of the loose comparisons, so the integration
+just given closes these comparisons as well.
+
+For the active differences,
+\eqref{eq:saturated} and the order of the derivatives give
+an upper derivative for their absolute values in $s$ of at most
+$C_{\delta_0}e^{-2s}+O_{\log}(M^{-1/2})$.
+This keeps $|w_j-s|<1/10$ with strict slack for large $s_2$.
+In the nuisance equation after division by $\dot s$ we have
+\[
+ \frac{\dd v}{\dd s}=\alpha_1 v+O_{\log}(\rho^2+M^{-1/2}),
+ \qquad \alpha_1\le C_{\delta_0}e^{-2s}+O_{\log}(M^{-1/2}).
+\]
+To see the precision of the radial estimate, the main bracket
+in \eqref{eq:star} is $\nabla B_*-l\nabla D_*/2$.
+Its nuisance part equals
+$(1-l/2)\nabla_v B_*$ minus $l$ times the nuisance derivative
+of the feature tested against
+$H(u_*)-Y/2$. This last function is the high part of
+$h(u_*)-h_\infty$. The second contribution has radial
+coefficient $O(e^{-4s})$ and nonradial remainder
+$O(e^{-4s}|v|_\infty^2)$: apply \eqref{eq:radial} to
+half the squared norm of this high part. In detail, its
+unprojected second moment uses $(\phi-h_\infty)^2$ whose
+derivatives of all required orders are bounded by a constant
+times $e^{-4s+4|v^\top X_{I^c}|}$. The active linear
+coefficients and nuisance projection use $\phi-h_\infty$
+with bound $C e^{-2s+2|v^\top X_{I^c}|}$, also for derivatives,
+and are squared in the norm. Thus the same centered differences
+with exponential moments give the stated factors.
+For $\nabla_v B_*$ the coefficient is
+$\E Y\phi''(u_*^\top X)$ up to remainder
+$O(e^{-2s}|v|_\infty^2)$ in the vector. This coefficient
+is at most $C e^{-4s}$: the three positive margins give
+negative leading terms $-8 e^{-2\ell_i}\E e^{-2v^\top X_{I^c}}/4$
+and the remaining margin contributes $O(e^{-6s})$.
+This proves the radial inequality.
+
+Integrating up to $2\log M$ preserves $|v|<3$ and
+$\operatorname{dist}(v,\R v_0)=o(\rho)$, by the integrable
+upper bound on $\alpha_1$. Equation \eqref{eq:tail} implies
+$s\le\tfrac12\log M+O(1)$ and the readout deadline is
+attained in bounded time. It gives
+$l|\dot u_*|\lesssim M l^2 e^{-2s}\lesssim1$
+and $\int |G_*|\,\dd t\lesssim \log M/M$.
+This completes the continuation of \eqref{eq:post}.
+One first chooses the constant duration and velocity bounds
+strictly larger than those derived from the main terms in
+each region; constants depending on these choices in the bulk
+estimates multiply terms that vanish with $d$.
+
+At $l=2-\delta_0$ we have $s\to\infty$ by
+\eqref{eq:tail}. The prediction is
+$q^\top X+H^\top a+l H(u_*)$, so by \eqref{eq:postbulk}
+its mean squared error tends to $\delta_0^2/4$. This
+arbitrary tolerance is attained in time
+$D_t(\tau_0+O(B_1^{-4}))+O_{\delta_0}(1)$, asymptotic to $t_*$.

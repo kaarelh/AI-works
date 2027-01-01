@@ -1,0 +1,106 @@
+\section{From the Gaussian seed to the trained network}
+
+We give the entry estimate explicitly so that the scalar
+result can be used independently of the network argument.
+Define
+\[
+ \sigma^2=Q(0,1)=\E\phi(G)^2-(\E\phi'(G))^2>0,\qquad
+ c_3=-\E\phi'''(G)>0,\qquad L=10b_h c_3/\sigma^2 .
+\]
+Positivity of $c_3$ follows from Gaussian integration by
+parts since $\phi'$ is strictly decreasing in $|G|$.
+Start \eqref{eq:flow} at
+\begin{equation}\label{eq:seed}
+        s=t_0,\qquad r=1,\qquad a=L t_0^3,\qquad
+                         t_0>0,\quad t_0\to0 .
+\end{equation}
+For any fixed allowed $\delta$, reset time to zero at the
+first displacement
+\[
+                         (5s^2+(r-1)^2)^{1/2}=\rho
+\]
+for a sufficiently small fixed $\rho>0$.
+
+\begin{corollary}\label{cor:seed}
+The reset is reached for every sufficiently small $t_0$.
+After resetting, the convergence of Theorem~\ref{th:scalar}
+is uniform in these starting scales.
+\end{corollary}
+\begin{proof}
+Near $s=0,r=1$, expansion in $s$ gives
+\[
+ T=s^3(10b_h c_3+O(s^2+|r-1|)),\qquad
+ Q=\sigma^2+O(s^2+|r-1|).
+\]
+Indeed the triple coefficient comes from the third
+derivative of tanh averaged over $G$. The quintic
+coefficient is $O(s^5)$. These bounds admit differentiation
+in $s$, and $T_r=O(s^3)$. In particular the initial loss
+is strictly better than zero prediction.
+As long as $s$ is sufficiently small, $|r-1|$ sufficiently
+small and $L/2\le a/s^3\le 3L/2$, the equations give
+$\dot s\asymp\delta s^5$ and $|\dot r|\lesssim\delta s^6$.
+Therefore $|r-1|\lesssim s^2$ after integration in $s$.
+The readout bounds are preserved since the force $T-aQ$
+points inward at either boundary with magnitude comparable
+to $s^3$, whereas either boundary moves at speed
+$O(\delta s^7)$. Also $r\le1$ since $Q_r(0,1)>0$ and
+$T_r\le0$. These strict estimates continue to the desired
+displacement where $s\asymp\rho$. The gain there,
+$2aT-a^2Q$, is bounded below by a constant times $\rho^6$.
+Thus the reset states belong to a compact set of the
+kind specified in Theorem~\ref{th:scalar}, proving the
+corollary.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:network}]
+The cubic polynomial of \cite{first} is
+\[
+      c b_h\sum_{1\le i<j<l\le 5} z_i z_j z_l .
+\]
+Its maximum on the unit sphere is
+$\lambda=10c b_h/5^{3/2}$, uniquely at the equal positive
+unit vector on the five coordinates. To see this, take
+absolute values, then average each pair at fixed sum
+of squares, strictly improving any unequal pair at a
+nonnegative maximizer. There must be at least three positive
+coordinates, and every product must have positive sign at
+equality. On the tangent directions within the five bits
+the ordinary Hessian is negative since all off-diagonal
+entries in this block are the same positive number and
+all diagonal entries are zero. The sphere constraint
+subtracts $3\lambda$ times identity on the full tangent
+space. Consequently the uniform quadratic maximum gap of
+\cite[Theorem 4]{first} holds by compactness after combining
+all unused coordinates into one.
+
+Apply the first-improvement and isolated-maximum results
+of \cite{first} with degree three, slope one and any fixed
+budget larger than $\sigma^2/(12 c_3^2\lambda^2)$.
+The fixed displacement is reached at time asymptotic to
+\[
+              \frac{\sigma^2}{12 c_3^2\lambda^2}
+                         \left(\frac{d}{2\log m}\right)^2 .
+\]
+Only one row reaches that displacement, with the remaining
+rows moving $o(1)$ by the bulk estimates there. By symmetry
+the deterministic flow in the comparison has the five
+equal weights $s$, coefficient $r$ on $G$, and readout
+$ca$. The initial weights in the comparison are exactly
+\eqref{eq:seed} for $t_0=1/\sqrt{5d}$, with $\delta=c^2$.
+Projection off all linear functions gives precisely
+the loss $c^2J$.
+
+At matching times since the reset through $\log\log d$
+the network error agrees with $2c^2J$ up to $o(1)$ with
+high probability. The parameter comparison in the proof
+there also gives, up to negating the selected row and
+readout simultaneously, readout $ca+o(1)$ and row
+$s\mathbf1_{[5]}+r w^0+o(1)$ in Euclidean norm, where
+$w^0$ is the oriented initial row and $\mathbf1_{[5]}$
+has ones on the five signed coordinates in our convention.
+The initial row has bounded norm with high probability
+simultaneously over all possible choices. Thus
+Corollary~\ref{cor:seed} transfers both loss and parameter
+convergence at the stated endpoint.
+\end{proof}

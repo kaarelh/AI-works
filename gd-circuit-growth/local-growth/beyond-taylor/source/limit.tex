@@ -1,0 +1,102 @@
+\section{The degree needed for the vote}
+\label{sec:limit}
+
+\paragraph{One block.}
+Let $H$ be a standard normal independent of the first
+five bits. In each fixed moment the linear forms
+$(S,H_l)$ converge in law and moments to $(S,H)$.
+The coefficients of the linear projection in the
+basis $x_1,\ldots,x_5,H_l$ therefore converge,
+by boundedness of tanh and uniform integrability.
+In particular $v_l$ tends to the positive norm used
+to define $g_\infty$. For any fixed integer $r$,
+\begin{equation}\label{eq:levels}
+       a_{r,l}=\|P_{\le r} g_l\|_2
+          \longrightarrow a_r=\|P_{\le r}g_\infty\|_2<1.
+\end{equation}
+Indeed, symmetry among the last $l$ bits restricts
+the projection there to the normalized elementary
+symmetric polynomials through degree $r$. The
+degree-$j$ one differs by $o(1)$ in any fixed moment
+from the normalized probabilists' Hermite polynomial
+at $H_l$, by expanding
+$\prod_i(1+t x_i/\sqrt l)$ over the last $l$ bits.
+In its formal logarithm the linear and quadratic
+terms are $tH_l-t^2/2$, all higher fixed coefficients
+tend to zero in moments. Tensor with characters of
+the first five bits. This proves the limit by moment
+convergence, and strict inequality follows because
+$\phi(h S+b H)$ conditional on the five bits is a
+bounded nonconstant function of $H$, hence cannot
+agree with a polynomial. The cubic norm stays
+bounded below by the local maximum estimate.
+
+\paragraph{Polynomial thresholds.}
+Here and for the witness below we detail the uniform
+extension of the fixed-block argument in \cite{general}.
+Take first $r\ge3$, put $a=a_r$, $a'=a_{r,l}$,
+$b'=\sqrt{1-(a')^2}$ and split a normalized gate into
+\[
+          g_l=a' U'+b' V',\qquad
+    U'=P_{\le r}g_l/a',\qquad V'=(g_l-a'U')/b'.
+\]
+They are centered, orthogonal, of unit variance and
+have uniformly bounded moments of each fixed order.
+For $U'$ this follows by cube hypercontractivity and
+for $V'$ by subtraction and \eqref{eq:levels}. Let
+$A',B'$ be their respective sums over blocks divided
+by $\sqrt q$. They converge jointly in law and all
+fixed moments to independent standard normals $G,H$.
+
+For a polynomial score $B$ of degree at most $r$,
+apply the bounded-query lemma of \cite{tan} as in
+\cite{general}. For each $\epsilon>0$, after querying
+at most a fixed number of input bits, outside leaves
+of total probability at most $\epsilon$ the score
+is constant or can be positively rescaled to second
+norm one with $\Pp(|B|\le c_\epsilon)\le\epsilon$
+on that leaf, for fixed $c_\epsilon>0$. This statement
+applies on the individual bits regardless of the block
+partition. Omit from the sums the bounded number of
+blocks hit by the queries. The unqueried blocks are
+independent and the omitted terms have bounded second
+moments on a leaf, since the leaf has probability at
+least two to the negative query bound. Thus the
+omission changes the vote with probability $o(1)$.
+
+As in the replacement proof of \cite{general}, in
+smooth tests of the triple $(B,A',B')$ on a good
+leaf, the remaining sum $B'$ can be replaced by an
+independent standard normal at cost $o(1)$. For detail
+replace its summands one at a time by normals with
+matching variance. The third-order remainders sum
+to $O(q^{-1/2})$. For the term linear in $V_j'$,
+expand the test derivative around the score averaged
+over block $j$ and the sum $A'$ without $j$.
+The constant and first-order parts vanish by degree
+and orthogonality. The remaining cost is at most
+\[
+   C q^{-1/2}\sum_j
+         \big(\|B-\E_j B\|_4^2+q^{-1}\|U'_j\|_4^2\big)
+                                                  \lesssim q^{-1/2}
+\]
+by hypercontractivity and
+$\sum_j\|B-\E_j B\|_2^2\le r\|B\|_2^2$ from counting
+blocks hit by each character. For the quadratic term,
+testing at the same averaged arguments costs
+$O(q^{-1}\sum_j(\|B-\E_j B\|_2+q^{-1/2}))=O(q^{-1/2})$
+by uniform fourth moments, and the variances then
+cancel. This proves the replacement despite the
+growing range of a single vote.
+
+Smooth the signs off small intervals, using the good
+leaf bound for the score and normal convergence for
+the vote. With independent last normal the best
+classification uses the sign of $A'$ since $a'>0$.
+Its limiting error by rotational symmetry is
+$\arccos(a)/\pi$. Letting $\epsilon$ decrease to zero
+gives the lower bound. The sign of $A'$ attains it
+on the original vote by the joint limit. For $r<3$
+omit $U'$ throughout, as $a'=a=0$ exactly.
+The independent normal gives error one half,
+attained asymptotically by a constant.

@@ -1,0 +1,68 @@
+\section{The population equation}\label{sec:model}
+Let $\XX=(X,G)$ with independent $G$ and let
+$e_G=(0,\ldots,0,1)$. For $p\in\R^{d+1}$ define
+\[
+ \begin{aligned}
+ H_p&=\phi(p^\top\XX)-\XX^\top\E\XX\phi(p^\top\XX),\\
+ \TT(p)&=\nu\E f\phi(p^\top\XX),\qquad
+ \QQ(p)=\E H_p^2,\\
+ \red(a,p)&=\tfrac12(\nu^2-2a\TT(p)+a^2\QQ(p)).
+ \end{aligned}
+\]
+In the order $A,B,Z,G$, write $\theta_0=(1,1,v/l,0)/\sqrt3$,
+$\mu=\Cthree\nu l/(3\sqrt3)$.
+Start the gradient flow of $\red$ in its physical
+coordinates $(a,p)$ at
+\[
+     p=e_G+d^{-1/2}\theta_0,\qquad
+     a=d^{-3/2}\mu/\sigma^2 .
+\]
+During growth parametrize by $x=|p-e_G|$, until $x=s$.
+From then on revert to the flow's own time $u$, measured
+from that crossing. No claim is made that its earlier time
+matches the actual training time.
+
+\begin{theorem}[Prediction formula]\label{th:eq}
+With probability tending to one, uniformly for
+$0\le u\le\log\log d$,
+\[
+ \loss(t_s+u)=2\red(a(u),p(u))+O(d^{-c})
+\]
+for some fixed $c>0$. There is also a comparison during
+the growth phase. For any fixed $0<b<1/2$, at the first
+hidden displacement reaching $x$, $d^{-b}\le x\le s$,
+the risk differs from $2\red$ at the same radius by
+$O(d^{-c_b})$, uniformly for a fixed $c_b>0$.
+
+More precisely one initial row $w^0$ supplies the extra
+Gaussian in the predictor. Replace $G$ in $aH_p$ by
+$(w^0)^\top X$, keeping the displayed population coefficients
+unchanged. The resulting function equals the trained
+predictor up to $O(d^{-c_b})$ in test root mean square,
+subject to the sign symmetries described below. The comparison
+extends through $t_f$.
+\end{theorem}
+
+\paragraph{Choosing signs.}
+There are eight choices of initial direction according to
+the three signs of the distinguished row along the two
+outer bits and $v$. One can flip $A$, $B$, or the entire
+block $Z$ to make the projections positive and multiply the
+readout and labels by the product of the three flips.
+The transformed rule then has the same odd part as $f$:
+if $Z$ was flipped, $g(Z)$ is replaced by $-g(-Z)$.
+The population moments and risk are unchanged because
+predictions are odd. Thus the predictor statement uses
+the same coordinate and output transformations on both
+the network and the distinguished row, working with the
+positive seed. All estimates are simultaneous over these
+finitely many choices.
+
+\paragraph{Interpretation.}
+One can evaluate the equation knowing just the joint law
+of $X,f(X)$. The coefficient $\nu v$ selects the initial
+direction. Thereafter the whole label distribution enters
+through the gradient of $\TT$. In particular, if $g$ depends
+on later inputs through products with earlier ones, at small
+$x$ the order at which their coefficients become visible
+can depend on a sequence of such products.

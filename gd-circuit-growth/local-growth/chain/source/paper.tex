@@ -1,0 +1,229 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How gradient descent discovers a hidden decision list},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{How gradient descent discovers a hidden decision list}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\bits}{\mathcal I}
+\newcommand{\ak}{\mathcal A}
+\newcommand{\W}{\mathcal W}
+\newcommand{\comp}{\mathcal C}
+\newcommand{\slow}{\mathcal B_d}
+\newcommand{\pa}{\partial}
+\newcommand{\gap}{d^{-c}}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\rr}{\mathfrak r}
+
+\begin{abstract}
+We construct Boolean decision lists of growing length on
+unknown signed bits and train an ordinary fully connected tanh
+network on the final label. Only the first block is visible in
+the three-bit correlations of the labels. In the trained
+network all the blocks become visible in three-bit correlations
+of the \emph{predictions}. Sorting these coefficients suffices
+to recover the whole rule, including its signs and stopping
+conditions. The proof follows one neuron through a sequence of
+feature changes. Each pair of newly learned literals allows a
+higher-degree term of the target to drive the next block. The
+result uses a decoder that knows the family and requires no
+further labels. At the observation time the raw test mean
+squared error still tends to one. Without such adaptive access
+to the label signal, even a weak classification advantage on
+this family can be difficult. A polynomial number of statistical
+queries at inverse-polynomial precision requires order the length
+of the list in adaptive rounds.
+\end{abstract}
+
+\section{A computation hidden in the labels}
+Suppose the labels are usually the parity of many unknown bits,
+but a small fraction of exceptions give clues to the individual
+bits. Can gradient descent make use of the clues in sequence?
+We study this question on independent uniform signs, with one
+hidden tanh layer and a linear output. Training uses the same
+squared loss on a single sample throughout. All weights start
+as ordinary Gaussian fan-in weights. There are no labels for
+intermediate steps.
+
+Here is the local rule. At stage $j$ there are two signed input
+bits $b_j,c_j$ and $q$ more signed bits $z_{j,1},\ldots,z_{j,q}$.
+A signed bit is a coordinate or its negation. Put
+\[
+ E_j=\ind\{\text{all but at most one of the $q$ signs agree}\},
+ \qquad t_j=\sgn\Big(\sum_{\nu=1}^q z_{j,\nu}\Big).
+\]
+The value of $t_j$ off $E_j$ is immaterial. On $E_j$, stop
+with the majority of $b_j,c_j,t_j$. Otherwise ask the next
+stage for its answer and multiply it by $-b_jc_j$.
+For $L$ such stages, let the final answer at stage $L+1$
+be one more signed bit $v$. In symbols,
+\begin{equation}\label{eq:list}
+ A_j=E_j\operatorname{Maj}(b_j,c_j,t_j),\quad
+ U_j=-(1-E_j)b_jc_j,\qquad
+ g_{L+1}=v,\quad g_j=A_j+U_j g_{j+1}.
+\end{equation}
+Finally multiply $g_1$ by two outer bits $x_a,x_b$:
+\[
+                         Y=x_ax_b\,g_1.
+\]
+All the named positions are distinct. Their identities, the
+partition into stages, the roles in each stage, and all the inner
+signs are unknown. An overall label sign can be absorbed by
+negating every inner literal, so the two outer bits can be taken
+unsigned. The local gates have simple bounded fan-in Boolean
+implementations of total size $O(Lq)$: a scan keeps track of
+whether at least two of either sign have occurred.
+
+Take, for sufficiently large $d$,
+\begin{equation}\label{eq:parameters}
+ L=\left\lfloor\frac{\log\log d}{10\log 3}\right\rfloor,\qquad
+ q=4+\lceil 3\log_2(L+2)\rceil,\qquad p=\Pp(E_j)=2(q+1)2^{-q}.
+\end{equation}
+These slow growth rates are chosen for a proof with slack.
+Since $Lp\to0$, the label agrees with
+$(-1)^L x_a x_b v\prod_{j\le L} b_j c_j$ except on a
+vanishing fraction of inputs. The exceptions will be crucial.
+
+\paragraph{Training and observation.}
+For $m=\lceil d^{7/4}\rceil$ set
+\[
+ F(X)=\sum_{i=1}^m a_i\tanh(w_i^\top X),\qquad
+ a_i^0\sim N(0,1/m),\qquad w_i^0\sim N(0,I_d/d),
+\]
+all independently. Use $n=\lceil d^{1800}\rceil$ independent
+labeled examples. Update all entries by full-batch gradient
+descent at rate $\eta=d^{-600}$ on half the empirical mean
+squared error. Observe the network at the first step for which
+\begin{equation}\label{eq:stop}
+                 \max_i|w_i-w_i^0|\ge
+                 \varepsilon=\exp(-(\log d)^{1/3}).
+\end{equation}
+Cap elapsed time (steps times $\eta$) at $d^2$. Only
+polynomial resources are used. The exponents for sample size
+and step count serve to separate feature learning from
+statistical and discretization errors.
+
+\begin{theorem}[Decoding the list]\label{th:result}
+With probability tending to one, the stopping condition is met
+before the cap. From the cubic coefficients
+\[
+       \wh F_{ijh}=\E_X X_iX_jX_h F(X)
+          \qquad(i,j,h\text{ distinct})
+\]
+at that step, known to additive error at most $d^{-1/100}$,
+a deterministic polynomial-time procedure knowing only $d$ and
+the family recovers the entire target rule. It uses no labels.
+Polynomially many independent uniform test inputs and evaluations
+of $F$ suffice to estimate all the coefficients. The conclusion
+holds for every choice of the hidden list independent of training.
+\end{theorem}
+
+The decoder recovers the pairs and the sets of auxiliary bits
+up to order within each, which is irrelevant. Thus it gives
+an exact prediction algorithm with a family-specific final
+step. The network's own prediction still has vanishing
+root mean square at observation, so its mean squared error tends
+to one. Its output has nevertheless changed in a way that
+directly benefits prediction. We prove below that the
+coefficient of the long parity that usually gives the label has
+the correct sign and magnitude $d^{-o(1)}$. Random features
+and the initial tangent space have little overlap with this
+parity, and the labels have \emph{zero} cubic coefficients
+involving any later block.
+
+\begin{theorem}[Adaptive rounds]\label{th:sq}
+For this family a statistical query algorithm with polynomially
+many bounded queries and inverse-polynomial tolerance needs
+$\Omega(L)$ adaptive rounds to guarantee any fixed positive
+classification advantage with probability at least $2/3$.
+The implicit constant can depend on the resource exponents.
+With $O(L)$ rounds exact recovery is possible.
+\end{theorem}
+This theorem concerns the standard worst-case tolerance oracle.
+It does not bound the number of ordinary labeled examples for
+an unrestricted algorithm. The gradient algorithm reuses examples
+and makes many more than $L$ updates.
+
+\input{reduction}
+\input{cascade}
+\input{readout}
+\input{queries}
+
+\begin{thebibliography}{9}
+\bibitem{parity}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../parity/paper.pdf}{\emph{How a tanh neuron learns parity}},
+companion manuscript.
+\end{thebibliography}
+\end{document}

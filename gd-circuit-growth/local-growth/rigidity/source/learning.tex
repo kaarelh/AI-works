@@ -1,0 +1,76 @@
+\subsection{Which rules can gradient descent learn this way?}
+
+The following statement applies to a network trained in the
+ordinary weight coordinates. We include the observation rule
+because subsequent phases of training may discover additional
+features.
+
+Let $d\to\infty$, and let $Y$ be a sign with any conditional
+distribution given $X$. Put $f(X)=\E[Y\mid X]$. Suppose that
+the best linear predictor has vanishing norm, so
+\[
+                   \|\Pi_1 f\|_2=|\E XY|=o(1).
+\]
+The main example is a deterministic rule with all its linear
+coefficients zero. Fix $\gamma>0$ and use
+\[
+ \phi_\gamma(t)=\tanh(\gamma t),\quad
+ F(X)=\sum_{i=1}^m a_i\phi_\gamma(w_i^\top X),\quad
+ w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m)
+\]
+independently. Use full-batch gradient descent on half the
+mean squared error on one sample of $n$ independent pairs,
+with the same step size $\eta$ on every entry. For fixed
+$0<\alpha\le1/100$ and $\varepsilon>0$ take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\varepsilon},
+ \qquad 0<\eta\le d^{-600}
+\]
+with $n,\eta^{-1}$ polynomial in $d$.
+Write $G$ for a standard normal, and set
+\[
+ \sigma^2=\Var(\phi_\gamma(G))-(\E G\phi_\gamma(G))^2,\qquad
+ c_3=|\E\phi_\gamma'''(G)|,\qquad
+ B_3=\frac{27\sigma^2}{12 c_3^2}.
+\]
+Both $\sigma^2$ and $c_3$ are strictly positive, the latter
+by $\E\phi_\gamma'''(G)=\E(G^2-1)\phi_\gamma'(G)<0$.
+
+Use elapsed time equal to steps times $\eta$, rounding to
+a step. Choose fixed $B>B_3$, sufficiently large fixed $A$
+and sufficiently small fixed $s>0$. Track
+$x_{\max}=\max_i|w_i-w_i^0|$.
+\begin{enumerate}
+ \item Train until $x_{\max}$ reaches
+ $(\log d)^A/\sqrt d$. If it does not do so by the budget
+ $t_B=B(d/(2\log m))^2$, stop at $t_B$.
+ \item If it does, continue until $x_{\max}$ reaches $s$,
+ then train for another $\log\log d$ units. Cap the total
+ time at $2t_B$.
+\end{enumerate}
+This is the first-feature observation rule of \cite{first}.
+The constants $A,s$ can be chosen independently of the target.
+For each iterate use the conditional test error on a fresh
+pair $(X,Y)$ given the training sample and initialization.
+
+\begin{theorem}[Strong learning at the first nonlinear transition]
+\label{th:strong}
+Under these assumptions the following conditions are equivalent:
+\begin{enumerate}
+  \item The test mean squared error at the stopping time
+        tends to zero in probability.
+  \item The least test mean squared error through the
+        stopping time tends to zero in probability.
+  \item $\displaystyle\min_{|I|=3,\ \epsilon=\pm1}
+                     \Pp(Y\ne\epsilon\chi_I(X))\to0$.
+\end{enumerate}
+\end{theorem}
+
+The characterization is for strong learning. Many other
+targets yield a constant improvement on predicting zero.
+The proof in Section~\ref{sec:class} uses the network
+comparison of \cite{first}, the parity convergence theorem
+of \cite{scalar} and Theorem~\ref{thm}. We first prove the
+approximation theorem independently of the training result.
+
+\section{Reducing the approximation problem}

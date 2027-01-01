@@ -1,0 +1,145 @@
+\section{Proof with one hidden layer}
+
+Let $\mathcal H_+$ denote the $m$ initial high features
+as functions in population $L^2$. The trace concentration
+bound recalled in \cite{two} gives
+\begin{equation}\label{eq:pop}
+ \|\mathcal H_+\|^2\lesssim
+                \log d + m/d^{k+2}.
+\end{equation}
+Indeed each row has squared length at most one, the
+expected sum of outer products has norm
+$O(m/d^{k+2})$ and trace at most $m$. Apply the
+trace bound with a constant exponential parameter.
+Thus over the whole path the population high
+prediction changes by at most
+\[
+              C\sqrt{n/m}\,(1+\|\mathcal H_+\|)=\sm.
+\]
+Here the change of hidden features has aggregate
+population norm bounded by the movement in $W$,
+by Lipschitz continuity and input isotropy.
+
+\paragraph{Empirical low modes.}
+Let $\mathsf J_j$ be the Jacobian of the sample
+prediction vector, divided by $\sqrt m$, with sample
+points as columns. The readout part differs from
+$H/\sqrt m$ in norm by at most $C\sqrt{n/m}R_*$.
+The hidden part has norm $O(\sqrt{n/m})$ since
+the readout is bounded in norm and the empirical
+input covariance is bounded. The same holds along
+update segments. Thus
+\[
+        e_{j+1}=e_j-\alpha
+           (A+v_{1,k}\mathrm{Id}+D E_j D)e_j,\qquad
+                                           \|E_j\|\le\sm .
+\]
+This uses \eqref{eq:feature} and the product of the
+averaged Jacobian on the segment with the starting
+one, both normalized on the right by $D^{-1}$.
+Moreover
+\begin{equation}\label{eq:integral}
+   \alpha\sum_{j\ge0}|D e_j|\lesssim 1,\qquad
+               \alpha\sum_{j\ge0}|D e_j|^2\lesssim1.
+\end{equation}
+In fact the readout gradient lower bound in the
+descent argument improves to $c\sqrt{m/n}\,|D e_j|$.
+Sum its square and again use Cauchy--Schwarz on
+the geometric time intervals of \eqref{eq:path}.
+
+In the recursion use variation of constants relative
+to $B=\mathrm{Id}-\alpha(A+v_{1,k}\mathrm{Id})$.
+The accumulated perturbation has norm $\sm$, since
+for every unit $u$,
+\[
+ \alpha\sum_{l\ge0}|D B^l u|^2\lesssim1
+\]
+by geometric sums on the eigenvalues, and we may
+use Cauchy--Schwarz against the second bound of
+\eqref{eq:integral}. Thus $\Pi e_j$ has norm $\sm$
+once $j\eta\ge d^{k+\delta}/m$ by decay on the
+low modes. Also
+$\alpha\sum_j|\Pi e_j|\lesssim\sqrt{d^k/n}$
+by the first bound of \eqref{eq:integral}.
+
+The vector of empirical high changes, divided by
+$\sqrt n$, is
+\[
+   -\alpha\sum_{i<j} (H_+^\top H_i/m)e_i+O(\sm),
+\]
+where $H_i$ denotes the full feature matrix at step
+$i$. This follows by summing the readout updates.
+The change of hidden weights contributes only
+$O(R_*)$ in empirical norm, including after subtracting
+its population low projection by \eqref{eq:kernel}.
+We may replace each matrix in the sum by
+$v_{1,k}\mathrm{Id}$ at total cost $\sm$, by
+\eqref{eq:feature}, \eqref{eq:integral} and the
+movement bound on $H_i$. Thus $\Pi$ applied to
+the displayed high change gives $\sm$ uniformly.
+The projection of the initial high residual
+$(Q(F_0-f))_{\rm sample}/\sqrt n$ is also $\sm$,
+by conditioning on initialization and testing the
+low coefficients with variance sum
+$O(d^k/n)\|Q(F_0-f)\|_2^2$. The latter function norm
+is bounded with high probability by the Gaussian
+readout and \eqref{eq:pop}. Therefore
+$\|P(F_j-f)\|_2$ is bounded throughout training and
+inverse polynomial after the stated time, by
+\eqref{eq:kernel}. This proves the prediction formula.
+
+\paragraph{Squared and sign errors.}
+Write $Z=QF_0$. Conditional on $W^0$ it is Gaussian,
+with covariance operator norm at most
+$C(\log d/m+d^{-k-2})$ by \eqref{eq:pop}. Its
+pointwise variance $C(x,x)$ satisfies
+\[
+                \E_X|C(X,X)-v_{1,k}|\le\sm
+\]
+with high probability. Indeed each diagonal is
+the average of $m$ independent squared high features,
+whose fourth moments before squaring are bounded
+in input average by hypercontractivity of the low
+part. Their common expected square is constant on
+the cube by sign symmetry and equals $v_{1,k}+\sm$
+by the trace estimate in \eqref{eq:kernel}.
+It follows that $\|Z\|_2^2=v_{1,k}+\sm$ and
+$\ip Zf=\sm$ with high probability by the Gaussian
+second and fourth moment identities. Together
+with high persistence and the late prediction formula
+this proves the squared error assertion.
+
+For any fixed bounded-norm low polynomial $p$ and
+fixed bounded Lipschitz $\psi$, the statistic
+$\E_X\psi(f(X)(p(X)+Z(X)))$ concentrates about
+its conditional mean with tail for any fixed
+positive error bounded by
+\[
+          2\exp\big(-c_\psi/(\log d/m+d^{-k-2})\big)
+\]
+where the constant also depends on that error.
+This follows by Gaussian concentration in the
+standardized readout and \eqref{eq:pop}. A fixed
+precision net on a bounded second-norm ball of
+low polynomials costs only $\exp(O(d^k))$, so
+convergence to the conditional mean holds uniformly
+by Lipschitz continuity. The mean can use a normal
+of constant variance $v_{1,k}$ throughout, by the
+variance estimate. Smooth the indicator of a negative
+margin between upper and lower Lipschitz bounds
+with transition bands of width tending to zero
+after taking the dimension limit. The fixed normal
+has bounded density. The same bounds allow any
+perturbation vanishing in second norm by the
+Lipschitz estimate at fixed bandwidth. Consequently
+at all steps, with $p=P F_j$,
+\[
+          \Pp_X\{\sgn F_j\ne f\}
+           =\E_X\Phi(-f p/\sqrt{v_{1,k}})+o(1)
+\]
+uniformly. Use the late estimate for $p$ to conclude.
+For the uniform positive floor note that the proof
+gives $\|p\|_2\le C$ by an absolute constant from
+$\|P f\|_2\le1$, $\sup|e_j|\le3$ and the projection
+estimates. On at least half of inputs $|p|\le 2C$.
+This proves Theorem~\ref{th:one}.

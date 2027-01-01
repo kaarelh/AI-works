@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a smooth vote on five hidden bits by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\diagop}{\operatorname{diag}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\opnorm}[1]{\|#1\|_{\op}}
+\newcommand{\ve}[1]{\left|#1\right|}
+\newcommand{\frnorm}[1]{\|#1\|_{\Fr}}
+\newcommand{\normtwo}[1]{\|#1\|_2}
+\newcommand{\low}[1]{P_{\le #1}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\bg}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\bn}{\mathfrak b}
+\newcommand{\La}{\mathscr{L}}
+\newcommand{\hv}{\widehat}
+\newcommand{\so}{\mathsf S}
+\newcommand{\toh}{\mathsf T}
+\newcommand{\cc}{\mathscr C}
+\newcommand{\ssc}{\lambda}
+\newcommand{\da}{\mathcal D}
+\newcommand{\f}{\mathcal F}
+\newcommand{\p}{\mathcal P}
+\newcommand{\z}{\mathcal Z}
+\newcommand{\N}{\mathcal N}
+\newcommand{\bbeta}{\mathrm b}
+\newcommand{\vt}{\mathcal V}
+\newcommand{\ub}{\mathfrak u}
+\newcommand{\av}{\mathbb A}
+\newcommand{\Dstar}{\mathcal E}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\avf}[1]{\langle #1\rangle}
+\title{Learning a smooth vote on five hidden bits by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On the uniform discrete cube, consider a regression function
+$c\tanh(h\sum_{i=1}^5 X_i)$ where the relevant inputs and
+their signs are unknown. For all sufficiently large fixed
+$h$ and sufficiently small fixed $c>0$ we show that a wide
+tanh network trained by full-batch gradient descent on noisy
+binary labels learns this function to vanishing test mean
+squared error. The hidden width is slightly above the
+square of the input dimension. We use Gaussian fan-in
+initialization, one common step size, and one sample of
+$d^{3+\varepsilon}$ examples for arbitrarily small fixed
+$\varepsilon>0$.
+
+The network first fits the linear part of the target.
+A single neuron then learns both the third and fifth
+degrees, approaching the exact finite parameters of the
+teacher. Our main result is an analytic convergence theorem
+for the projected population flow of this neuron. We
+control the coefficient on an additional Gaussian input
+using a monotonicity property of a variance ratio.
+A separate estimate near saturation prevents the
+weights from diverging. The proof of the network result
+uses a companion theorem on the first nonlinear feature
+learned by gradient descent.
+
+We also prove a guarantee for misspecified targets.
+In a fixed, dimension-independent neighborhood of a smooth
+five-bit vote, after linear terms are removed, the final
+test error matches the best possible error of any tanh
+neuron with any linear correction, up to a vanishing term.
+The comparison permits unbounded weights.
+\end{abstract}
+
+\input{model}
+\input{ratio}
+\input{large}
+\input{flow}
+\input{network}
+\input{oracle}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{scalar} Same authors.
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron
+finish learning parity?}}
+\end{thebibliography}
+\end{document}

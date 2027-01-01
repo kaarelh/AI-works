@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which symmetric Boolean rules does gradient descent learn first?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which symmetric Boolean rules does gradient descent learn first?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize strong learning in the first nonlinear
+transition of a wide tanh network for all Boolean targets
+that are approximately symmetric in some set of signed
+input bits. The subset, signs and target are unknown.
+For a growing subset the only strongly learned rules are
+those approaching a signed majority. For fixed size the
+list also includes three-bit parity and one exceptional
+five-bit rule, majority reversed on unanimous inputs.
+Equivalently the target must be approximable in mean
+square by one tanh neuron plus a linear function.
+
+The network uses Gaussian fan-in initialization, width
+slightly above the square of the input dimension and
+one common gradient descent rate on all weights. We use
+a companion comparison theorem for its first transition.
+The converse rests on a restriction argument for one
+neuron and a counting identity on arithmetic progressions.
+For sufficiency we combine convergence results for majority
+and parity with a computer-assisted proof for the
+five-bit exception. There the neuron learns finite weights
+and a readout larger than six.
+\end{abstract}
+
+\section{The classification}
+
+Consider independent fair signs $X=(X_1,\ldots,X_d)$
+and a sign label $Y$, with $f(X)=\E[Y\mid X]$.
+For each $d$ choose an arbitrary subset of $k=k(d)$ bits,
+$1\le k\le d$, and any signs on them. Denote the signed
+bits by $X_1,\ldots,X_k$ after reorientation and let
+\[
+       S=\sum_{i=1}^k X_i,\qquad
+       N=(S+k)/2,\qquad
+           \|f-\E[f\mid S]\|_2=o(1)
+                    \quad(d\to\infty).
+\]
+The last condition is our only assumption on the rule.
+It includes all functions of the count $N$, and allows
+arbitrary perturbations tending to zero in population
+root mean square. None of the subset, signs or function
+is given to the learner. We measure error against the
+label on a fresh example. Thus vanishing error also
+requires vanishing noise.
+
+Here is the list $\mathcal H_k$ of sign rules in our result.
+Take both output signs of each applicable row.
+\[
+\begin{array}{c|l}
+  k&\text{rule}\\\hline
+  \text{any}&\text{majority }M=\sgn S\quad
+                         (\text{choose }+1\text{ at zero})\\
+  3& X_1 X_2 X_3\\
+  5& R=M(1-2{\bf1}_{\{|S|=5\}})
+\end{array}
+\]
+For $k=1$ majority is a single bit. We charge the mass
+of ties separately because the learner is odd under
+negating all inputs. In particular no rule depending
+only on the count for a fixed even $k$ is strongly
+learnable in this setting.
+
+\paragraph{Network and observation time.}
+Use $\phi=\tanh$ and the bias-free network
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+all independent. On one sample of $n$ independent pairs
+apply full-batch gradient descent on half the mean squared
+error, updating every entry at the same fixed step size
+$\eta$. For fixed $0<\alpha\le1/100$ and $\epsilon>0$
+take
+\[
+   m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+   \qquad 0<\eta\le d^{-600},
+\]
+where $n,\eta^{-1}$ are polynomial in $d$.
+Time is steps times $\eta$, rounded to a step.
+For standard normal $G$ independent of all bits put
+\[
+      \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+                      c_3=-\E\phi'''(G).
+\]
+Both constants are positive by nonlinearity and the
+strictly negative covariance of $G^2$ with $\phi'(G)$.
+
+We use the first-feature stopping rule of \cite{first}.
+Fix $B>9\sigma^2/c_3^2$, sufficiently large $A$ and
+sufficiently small $\rho>0$, all constants. Monitor
+$x_{\max}=\max_i|w_i-w_i^0|$ in Euclidean norm.
+\begin{enumerate}
+  \item Train until $x_{\max}$ reaches $(\log d)^A/\sqrt d$.
+    If it does not reach this by $t_B=B(d/(2\log m))^2$,
+    stop at $t_B$.
+  \item On crossing, continue until $x_{\max}$ reaches
+    $\rho$, then train for an additional $\log\log d$
+    units of time. Cap total time at $2t_B$.
+\end{enumerate}
+Write $L(F)=\E[(F(X)-Y)^2\mid F]$ for test error
+using a fresh pair.
+
+\begin{theorem}\label{thm:main}
+The following four conditions are equivalent.
+\begin{enumerate}
+  \item Test error at the stopping time tends to zero
+    in probability.
+  \item The least test error over all steps through the
+    stopping time tends to zero in probability.
+  \item A single neuron with a linear correction can
+    approximate the target, in the sense that
+    \[
+      \inf_{a\in\R,\ w,l\in\R^d}
+        \E(Y-a\phi(w^\top X)-l^\top X)^2\to0 .
+    \]
+  \item The tie mass vanishes and the rule approaches
+    the list above, that is,
+    \[
+        \Pp(S=0)+\min_{g\in\mathcal H_k}\Pp(Y\ne g)\to0 .
+    \]
+\end{enumerate}
+\end{theorem}
+
+In particular, when $k\to\infty$, strong learning is
+equivalent to agreement with majority, up to a possible
+output sign and a vanishing fraction of examples. The
+criterion concerns squared prediction error. The best
+linear predictor already gives all the signs of an odd
+majority correctly. The same first-feature convention
+appears in a companion result for labels with vanishing
+linear coefficients \cite{rigid}. The time window matters.
+Subsequent stages may learn more features.
+
+For the equivalence of the first two conditions and the
+implication from the first to the third, we apply the
+prediction comparison and best-iterate corollary of
+\cite{first} with degree parameter three. Both apply to
+arbitrary label laws here. In that result the endpoint
+predictor is within $o_{\Pp}(1)$ in test root mean square
+of a single tanh neuron plus a linear function, with
+zero readout allowed. Use also that every test error
+against the conditional mean increases by the same
+$1-\E f^2$ when evaluated against $Y$.
+
+Sections~\ref{sec:finite}--\ref{sec:large} prove the
+implication from the third condition to the fourth, with
+no use of training dynamics. Section~\ref{sec:positive}
+proves sufficiency, using the five-bit result in
+Section~\ref{sec:five}. The exceptional rule needs
+a sizable neuron contribution and a linear correction
+of opposite sign. The proof that the dynamics reach
+these values includes a finite interval calculation.
+
+\input{finite}
+\input{large}
+\input{positive}
+\input{five}
+\appendix
+\input{verification}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{maj} Same authors.
+\href{../all-majority/paper.pdf}{\emph{The learning curve of
+a hidden majority vote}}.
+\bibitem{rigid} Same authors.
+\href{../rigidity/paper.pdf}{\emph{Which Boolean rules can
+a wide tanh network learn in its first nonlinear transition?}}
+\bibitem{scalar} Same authors.
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron
+finish learning parity?}}
+\bibitem{five} Same authors.
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit tanh
+teacher at every readout scale up to one}}.
+\bibitem{analytic} Same authors.
+\href{../five-analytic/paper.pdf}{\emph{Learning a smooth
+vote on five hidden bits by gradient descent}}.
+\bibitem{successive} Same authors.
+\href{../successive/paper.pdf}{\emph{How a wide tanh network learns one hidden rule after another}}.
+\end{thebibliography}
+\end{document}

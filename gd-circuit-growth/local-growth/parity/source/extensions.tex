@@ -1,0 +1,74 @@
+\section{The boundaries of the transition}\label{sec:other}
+Here are three checks on the interpretation of the result.
+
+\paragraph{Initial tangent space.}
+The image of the initial derivative of $F$, including the
+initial output itself by the linear readout, has dimension
+at most $m(d+1)$. This random subspace has a distribution
+invariant under input permutations. Thus the expected squared
+projection of a fixed degree-$k$ parity is at most
+$m(d+1)/\binom dk=O(d^{\beta-1})$, by summing over orthogonal
+characters. Markov's inequality gives the stated lower bound for
+the best predictor in the entire space. This includes any refit
+on the initial features.
+
+\paragraph{Lower parities.}
+In fact, if $Y$ is any unit target in the range of $\Pi$, the
+test error is $o(1)$ by $t=\log d$ for bounded labels.
+Over this interval the physical weight displacement is at most
+$O(\sqrt{\log d})$ by descent. It changes $L$ in operator norm by
+at most $O(\sqrt{\log d/M})$ by the row bound, and changes $H$
+by at most $O(\sqrt{\log d})$. Thus at each time a comparison
+readout $\alpha=L(L^\top L)^{-1}B^{-1}Y$ has norm
+$O(1/\sqrt M)$ and gives prediction error of order at most
+$\sqrt{(1+\log d)/M}$ in root mean square.
+Let $g_a$ be the population readout gradient. We have
+\[
+ \tfrac12\frac{\dif}{\dif t}|a|^2
+ =-\ip{a-\alpha}{g_a}-\ip{\alpha}{g_a}+o(1)
+ \le -\|F-Y\|_{L^2}^2+o(1)+O(M^{-1/2})|g_a|.
+\]
+The population loss is bounded throughout, and
+$\int |g_a|^2=O(1)$ by the interpolation and descent estimates.
+Integrating and dividing by $\log d$ proves the assertion by
+approximate loss monotonicity. There is no derivative of
+$\alpha$ in this argument.
+
+\paragraph{Higher degrees.}
+If all odd Fourier coefficients through degree $k$ vanish, the
+test error of any iterate through $2D\tau_c$ is at least
+$1-o(1)$ and at the deadline it is $1+o(1)$ for signed labels.
+Here is how the preceding proof applies to a possibly changing
+target. Since every prediction is odd, only the odd part of $Y$
+enters the equations. Apply Lemma~\ref{lem:row} to projection
+onto odd degrees at least $k+2$ in the definition of $R$. Its
+proof is unchanged with $k+2$ in the high-degree moment bound.
+At the original rows, $R$ and its derivatives of every required
+fixed order are $O(d^{-1}\poly)$, since the multiplier is
+still $b=d^{k/2}$. Taylor expansion as in
+Lemma~\ref{lem:mat} makes this uniform under logarithmic row
+displacements, using a sufficiently large fixed order that
+$b d^{-a_j}=O(d^{-2})$ for the remainder. Use $r=0$,
+$\zeta=Z^0$ and $h=1$ instead of \eqref{eq:scalar}.
+The reference projection in \eqref{eq:refsmall} vanishes,
+\eqref{eq:RE} holds with the stronger error, and the integral
+in \eqref{eq:gron} is bounded on $[0,2\tau_c]$.
+Consequently the proofs of Lemmas~\ref{lem:reduced}--\ref{lem:track}
+hold without a separating row throughout the interval. This
+includes every larger parity, even when its degree grows with
+$d$. For even parities the lower bound also follows immediately
+by oddness.
+
+\begin{thebibliography}{9}
+\bibitem{neuron}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron finish
+learning parity?}}, companion manuscript.
+\bibitem{mono}
+Same authors,
+\href{../monotonicity/paper.pdf}{\emph{Learning parity on five and seven bits}}.
+\bibitem{tropp}
+J.~A. Tropp,
+\emph{An Introduction to Matrix Concentration Inequalities},
+Foundations and Trends in Machine Learning 8 (2015), 1--230.
+\end{thebibliography}

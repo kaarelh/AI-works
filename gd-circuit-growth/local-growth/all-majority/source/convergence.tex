@@ -1,0 +1,151 @@
+\section{Convergence of the gradient flow}\label{sec:escape}
+
+At a critical point with $s,a>0$, necessarily $a=T/D$.
+For this readout the loss is $(F_*-q^2)/2$, where
+$q=T/\sqrt D$. Its partial derivatives in $s,r$ are
+those of the original loss at this readout by
+$\partial_a\loss=0$. If $0<w\le22$, \eqref{eq:monotone}
+gives a direction of improvement, by decreasing $r$ in
+magnitude. At $w=0$, $D=D_0$, and increasing $s$ gives
+strict improvement by Lemma~\ref{lem:mean}. Thus there
+is no finite critical point in this region.
+
+\paragraph{Excluding escape at the origin.}
+The remaining difficulty is that $D$ can be tiny if
+$(s,r)$ is close to the origin. In principle one might
+have $a\to\infty$ and the product $aH$ converge to a
+cubic predictor. We prove that the trajectories stay
+a uniform positive distance from the origin. We may take
+$r\ge0$ by symmetry and uniqueness of the flow.
+Use polar coordinates
+\[
+         s=\rho\cos\theta,\qquad r=\rho\sin\theta,
+                   \qquad 0\le\theta<\pi/2.
+\]
+All estimates in this section are uniform over the compact
+family of reset states and laws, including $1/k=0$.
+From $2\loss\le F_*-\eta_0$ and $q\le\sqrt{F_*}$ we have
+\[
+      q\ge\sqrt{\eta_0},\qquad c\le a\sqrt D\le C.
+\]
+
+Writing $y=\cos\theta$, Taylor expansion at $\rho=0$ gives
+\begin{align}
+ T/\rho^3&=t_3(\theta)+O(\rho^2),\qquad
+     t_3(\theta)=p_k(1-1/k)y^3/3,\notag\\
+ D/\rho^6&=d_3(\theta)+O(\rho^2),\qquad
+    d_3(\theta)=\tfrac23(1-3y^4/k+2y^6/k^2).
+                      \label{eq:radial}
+\end{align}
+Indeed the leading neuron is $-(I-\Pi)(yS+G\sin\theta)^3/3$.
+Its squared norm follows by expanding in Walsh characters
+and Hermite polynomials. In the cube of a unit linear form
+on independent signs and a Gaussian, the squared norm
+of the cubic part after projection is six times the
+probability that three independent draws with probabilities
+equal to the squared coefficients have no repeated sign
+coordinate. Repeated Gaussian coordinates are allowed,
+since the order-$j$ monic Hermite polynomial has squared
+norm $j!$. This gives $9d_3$ by inclusion-exclusion,
+and \eqref{eq:coeff} gives $t_3$. We have $d_3\ge c>0$.
+All expansions here hold also through the next term in
+$\rho^2$ with $O(\rho^4)$ remainders after the displayed
+normalizations, including after applying $\rho\partial_\rho$
+or up to two angular derivatives. This follows by Taylor's
+formula, bounded derivatives of $\phi$ and the uniform
+moment bounds. Coefficients vary continuously in $1/k$.
+
+For small $\rho$ we thus have $a\asymp\rho^{-3}$ and
+$y\ge c$ by the positive lower bound on $q$.
+In these coordinates
+\[
+   \dot\rho=a T_\rho-\tfrac12 a^2 D_\rho,\qquad
+   \rho^2\dot\theta=a T_\theta-\tfrac12 a^2 D_\theta .
+\]
+On this range $t_3'(\theta)\le-c\theta$ and
+$d_3'(\theta)\ge0$. Angular derivatives of the remainders
+in \eqref{eq:radial} are $O(\theta\rho^2)$ by evenness
+in $\theta$. Consequently
+\begin{equation}\label{eq:turn}
+    |\dot\rho|\le C/\rho,\qquad
+  -C\theta/\rho^2\le\dot\theta\le-c\theta/\rho^2 .
+\end{equation}
+During any visit to $\rho\le\rho_0$ for small fixed
+$\rho_0$ below the reset radii, the radius can therefore
+decrease only by a bounded factor before $\theta$ reaches
+a prescribed small $\theta_0>0$. Indeed on $\theta\ge\theta_0$
+the integral of $\rho^{-2}$ is bounded by
+$c^{-1}\log(\pi/(2\theta_0))$, and
+$|\dd\log\rho/\dd t|\le C/\rho^2$.
+
+We need the following two signs for small $\theta$ and
+$\rho$:
+\begin{equation}\label{eq:next}
+     \rho q_\rho\ge c\rho^2,\qquad
+              -C\rho^2\le \rho D_\rho/(2D)-3<0.
+\end{equation}
+At $\theta=0$, put $b_3=-(I-\Pi)S^3/3$ and
+$b_5=2(I-\Pi)S^5/15$. Then $H/\rho^3=b_3+\rho^2 b_5+
+O_{L^2}(\rho^4)$. We have $\ip{b_3}{b_5}<0$ since the
+degree-three coefficients are of opposite signs.
+The component of $b_5$ perpendicular to $b_3$ is exactly
+\[
+        \frac{16}{k^{5/2}}\sum_{|J|=5}\prod_{i\in J}X_i
+\]
+on the selected signs, by symmetry and expansion. Its inner
+product with $Y$ is positive by \eqref{eq:coeff}, hence the
+coefficient of $\rho^2$ in $q$ is positive. Both signs
+persist in the Gaussian limit by the explicit fifth-order
+inner product and the Gaussian identity
+$S^5=\mathrm{He}_5(S)+10\mathrm{He}_3(S)+15S$
+for monic Hermite polynomials. Compactness and continuity
+give \eqref{eq:next}.
+
+Write $u=aD/T$, bounded above and below by positive
+constants. We have the identity
+\[
+       \frac{\dd}{\dd t}\frac{\rho^2-3a^2}{2}
+        =a\sqrt D\,\rho q_\rho+
+              \left(\frac{\rho D_\rho}{2D}-3\right)a\dot a .
+\]
+For $u\ge1-\zeta$ this is positive if $\zeta>0$ is a
+small fixed number, by \eqref{eq:next} and
+$a\dot a=aT(1-u)$. For $u\le1-\zeta$, \eqref{eq:radial}
+gives $\dot\rho\ge c\zeta/\rho$ at sufficiently small
+radius. On the common boundary,
+\[
+        \frac{\dd}{\dd t}\log u
+        =\frac{\dot a}{a}+(3+O(\rho^2))\frac{\dot\rho}{\rho}
+                  +O(\theta)\dot\theta>0
+\]
+by \eqref{eq:turn}, first decreasing $\theta_0$ and then
+$\rho_0$ if necessary. Thus once $\theta\le\theta_0$
+the radius cannot decrease before $u\ge1-\zeta$.
+Afterwards, for the rest of this visit,
+$\rho^2-3a^2$ increases, bounding $a$ above and hence
+$\rho$ below. The constants apply to every visit. This
+proves a uniform positive lower bound on the radius.
+
+\paragraph{Convergence.}
+We have $D>0$ away from the origin for $s\ge0$, since
+a nonzero Gaussian component gives a nonlinear function
+of $G$, and at $r=0$ we can use Lemma~\ref{lem:mean}.
+Also as $s\to\infty$, $H\to Y_0$ in $L^2$ uniformly
+in $k$ and $|r|\le\sqrt{22}$. For instance take any
+subsequence with fixed $k$ or $k\to\infty$, and use that
+the corresponding limiting law of $S$ has no atom at
+zero. It follows that $D$ is bounded below throughout
+the trajectories. Thus $a$ is bounded too.
+
+The integral of the squared gradient is finite by energy
+dissipation. Along a sequence of times tending to infinity
+the gradient must tend to zero. Bounded $s$ along a
+subsequence would give a finite critical point in the
+closed strip, with $s,a$ positive by the loss gap.
+So $s\to\infty$ on this sequence. Then $T,D\to F_*$,
+and $\dot a\to0$ forces $a\to1$. We conclude
+$\loss\to0$ by monotonicity. This convergence is uniform
+on the compact set of reset data by continuity at each
+fixed time and monotonicity. In particular $s\to\infty$
+uniformly as well. Otherwise a bounded subsequence would
+give a finite point of zero loss and thus a critical point.

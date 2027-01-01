@@ -1,0 +1,61 @@
+\section{Taylor expansion with many low degrees}
+\label{sec:Taylor}
+
+We need both a population and a sample version
+of a polynomial moment estimate. For each integer
+$l\le2k$, the operator norm of the full Walsh
+list through $l$ into empirical $L^2$ is
+\[
+                  \pl 1+\sqrt{d^l/n}
+\]
+by matrix Bernstein, since its pointwise squared
+length is $O(d^l)$ and its population Gram is the
+identity. On the low space through $k$ the two norms
+are equivalent, with relative error $\sm$. Thus
+for a fixed number of population unit polynomials
+of total degree sum $l\le2k$ the second norm of
+their product on either space is
+$\pl1+\sqrt{d^l/n}$ by population hypercontractivity.
+This bound allows losses for $l>k$.
+
+Let $p=D_0\Lambda\chi$ for a coefficient matrix $D_0$,
+with $l_i=\sqrt m |(D_0)_i|\le C$ for each row under
+consideration. Put
+\[
+ \mathcal U_i=\phi(z_i^0+p_i)-\phi(z_i^0)-\kappa p_i .
+\]
+As in the derivative-feature step of \cite{cubic},
+for every coefficient vector $v$ we have
+\begin{equation}\label{eq:Taylor}
+ \|P^\perp(v^\top\mathcal U)\|_\sq\le\sm |v|,\qquad
+      |L_{\mathcal U}^\top v|
+                 \lesssim\left(\sum_i v_i^2 l_i^2\right)^{1/2},
+\end{equation}
+where the square denotes either function norm.
+
+Here is the expansion for general $k$. Write $p_i$
+as the sum of its parts of degrees $j$. Each is
+$d^{-j/2}$ times a polynomial of second norm at most
+$l_i$. Keep all Taylor monomials with sum of degrees
+at most $k$. A product with sum $l$ of $r$ parts
+contracts \eqref{eq:stack} with coefficients of
+Euclidean norm at most $C l_i^r$ per row block,
+using one fixed ordered tuple for each character.
+For $r=1$ the centered mask is exactly what remains.
+Apply Lemma~\ref{lem:mask}. For precision on the
+remainder, expand by adding one degree at a time,
+starting with the highest degree. In each retained
+term continue to expand the scalar derivative in
+the remaining lower parts, stopping when the next
+power of the current part would give total degree
+above $k$. Integral remainders are bounded by fixed
+constants times absolute products of parts of degree
+sum $k<l\le2k$. Their norms therefore cost
+$\pl l_i(d^{-(k+1)/2}+1/\sqrt n)$ per row.
+The aggregate estimate after summation against $v$
+is of inverse-power size times
+$(\sum_i v_i^2 l_i^2)^{1/2}$, since $m\ll d^{k+1},n$
+by fixed powers. Projection onto the low degrees
+preserves this bound by the population estimate
+and equivalence of low norms. This proves
+\eqref{eq:Taylor}.

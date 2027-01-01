@@ -1,0 +1,115 @@
+\section{Tracking, and prediction on new inputs}
+
+At the actual list evaluate $U,P$ from \eqref{eq:saddle} and set
+\[
+ E=A-U,\qquad Q=p-P=J^{-1}L^\top E .
+\]
+Throughout a sufficiently small inverse-power neighborhood of the
+fitted flow, with $\xi$ the interpolation error,
+\begin{align}
+ \dot E&=-(C+LJ^{-1}L^\top)E-\dot U+\xi,\qquad |\xi|\le d^{-90K},
+ \label{eq:E}\\
+ J\dot Q&=-L^\top LQ-L^\top C E-L^\top\dot U+
+               \dot L^\top E+L^\top\xi .\label{eq:Q}
+\end{align}
+
+\paragraph{Eliminating the initial error.}
+Through $t_0$ both lists stay within inverse powers of their initial
+list in Euclidean norm, by Lemma~\ref{lem:trans} and the fitted
+speed $\pl\sqrt m/D$ in physical time. Thus the bounds of
+Lemma~\ref{lem:red} apply to the actual list and in particular
+$\int_0^{t_0}|\dot U|\,dt\le d^{-c}$.
+The damping in \eqref{eq:E} is at least
+$\lambda=\sigma^2/2>0$, so
+\begin{equation}\label{eq:initerr}
+ |E(t)|\le e^{-\lambda t}|E(0)|+d^{-c},\qquad |E(0)|\lesssim b .
+\end{equation}
+Choose $C_0$ sufficiently large that $|E|\le d^{-c}$ throughout
+$[t_0/2,t_0]$. We may increase this constant below.
+
+For any times in the neighborhood with $|E|\le1$, the stacked
+equations give
+\begin{equation}\label{eq:speed}
+ |\dot Z|+|\dot U|+\|\dot L\|\pl (\sqrt m+|Q|)/D .
+\end{equation}
+Indeed $\max |A_i|\pl1$, the fitted gradient stack has length
+$\pl\sqrt m$, and the difference stack has norm bounded by
+$\|H_1\|\|H\|\,|E|+\|L_1\|\,|Q|$. Apply the derivative estimates
+of Lemma~\ref{lem:red}. Thus \eqref{eq:Q} takes the form
+\[
+ J\dot Q=-Q+e,\qquad
+ |e|\le o(1/\log d)|Q|+C'|E|+d^{-c}
+\]
+by \eqref{eq:low}, \eqref{eq:scales} and
+$\rho\le 2(\log d)^{-4}$. In particular this holds on the second
+half of the initial interval. Since $\|J\|\to0$ and the condition
+number is polynomial,
+\[
+ \int_0^\infty e^u\|J^{-1}e^{-uJ^{-1}}\|\,du=O(\log d).
+\]
+For example, on each dyadic band of eigenvalues of $J^{-1}$
+the corresponding integral is bounded by an absolute constant,
+and there are $O(\log d)$ bands. Apply variation of constants
+from $t_1=t_0/2$ and bound the running supremum of
+$e^{t-t_1}|Q(t)|$. The first term in the bound for $e$
+is absorbed, giving
+\[
+ |Q(t)|\le 2e^{-(t-t_1)}|Q(t_1)|+d^{-c}\qquad(t_1\le t\le t_0).
+\]
+Here the inverse power absorbs the logarithm from the integral.
+The crude bound $|Q(t_1)|\lesssim\|J^{-1}\||E(t_1)|$ is polynomial,
+so $|Q(t_0)|\le d^{-c}$ for the specified large $C_0$.
+
+\paragraph{Long times.}
+Continue provisionally while $|E|,|Q|\le1$ and
+$|Z(t)-\bar Z(t/D)|\le d^{-\beta}$ for a sufficiently small
+fixed $\beta>0$. Equation \eqref{eq:speed} gives
+$|\dot U|\pl\sqrt m/D\le d^{-c}$ there. Damping in
+\eqref{eq:E} preserves an inverse-power bound on $|E|$.
+Applying the same integral argument from $t_0$, now with
+unweighted supremum, gives $|Q|\le d^{-c}$. Consequently
+\[
+ |D\dot Z-V(Z)|\pl |E|+|Q|+D d^{-90K}\le d^{-c}
+\]
+by the derivative stack bounds and the fitted row tests.
+In the scaled time $t/D$, Gronwall with the local logarithmic
+Lipschitz bound of Lemma~\ref{lem:red} gives
+$|Z(t)-\bar Z(t/D)|\le d^{-c}$ through $T$, increasing $A_*$
+if needed. The resulting exponent can be taken independent
+of the provisional $\beta$, since the derivative bounds on
+every such neighborhood use the same logarithmic powers.
+Taking $\beta$ smaller closes continuation.
+
+\paragraph{Loss and transfer.}
+We finish the proof of Theorem~\ref{thm:cutoff}. On $[t_0,T]$
+we have
+\[
+ |a|\pl\sqrt m/b,\qquad
+ \pi_n F=\pi_nY+b^{-1}\Gamma^{-1}B^{-1}p,\qquad |p|\pl\sqrt m,
+\]
+so the empirical prediction converges to $f$ by the high
+Gram bound and \eqref{eq:scales}. To cover earlier times as well,
+observe uniformly on $[0,T]$ that $|a|\lesssim1$ and
+$|\pi_nF|\lesssim1$ by descent and the high Gram bound.
+Therefore
+\begin{align}
+ \|F-f\|_n^2 &= \|F-f\|_2^2+o(1),\label{eq:transfer}\\
+ \Emp (F-Y)^2 &=\|F-f\|_n^2+\E(f-Y)^2+o(1),\notag\\
+ \E (F-Y)^2 &=\|F-f\|_2^2+\E(f-Y)^2+o(1).\notag
+\end{align}
+For the first equality the two high squared norms both equal
+$\sigma^2|a|^2+o(1)$ and the low coefficients differ by $o(1)$
+by \eqref{eq:high}. For the second use
+$\Emp Y^2=\E Y^2+o(1)$, the low Gram and label estimates, and
+$|a^\top R|/b\pl\sqrt m/b=o(1)$ for the high cross term. The
+population cross term is likewise small by \eqref{eq:held} for
+the population regression function.
+
+If $t_d<t_0$, \eqref{eq:intp} supplies a time in
+$[t_d/2,t_d]$ with $|p|/b\lesssim1$. At that time $|a|=o(1)$
+by \eqref{eq:initerr} and the bound on $U$, and the low
+coefficient error is $o(1)$ since $\|B^{-1}\|\lesssim M^{-1/2}$.
+The empirical prediction thus converges to $f$ there. By descent
+and \eqref{eq:transfer} this persists to $T$ also in test norm.
+Together with the uniform lower bound on risk and the established
+displacement bounds this proves all claims. \hfill$\square$

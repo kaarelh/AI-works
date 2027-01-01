@@ -1,0 +1,300 @@
+\section{Order, spacing and near competitors}\label{sec:order}
+
+Choose disjoint neighborhoods of the signed directions,
+taking for each a small spherical cap and a radial interval
+$(1-\eta_0,1+\eta_0)$. Call these the inner neighborhoods.
+They are fixed after choosing the coefficients and small
+enough for \eqref{eq:gradtime}--\eqref{eq:lower} to apply.
+Also choose slightly larger outer neighborhoods for which
+\eqref{eq:cone} and \eqref{eq:cap} hold, reducing the
+inner ones further if needed. The outer neighborhoods
+can be fixed uniformly small independently of the gaps
+between unequal strengths. Put $B_{ij}=B_j(y_i(0))$
+when the initial row is in either inner neighborhood of rule
+$j$, and infinity otherwise. Denote its minimum over
+$i$ by $B_j^{\min}$ and the corresponding index by $i_j$.
+
+\begin{lemma}\label{lem:order}
+With probability tending to one the following hold for
+all $j$.
+\begin{enumerate}
+\item $|B_j^{\min}-T_j|\lesssim\Lambda$.
+The minima for different rules are separated by
+$10\delta$ or more, as is the second smallest finite
+time for each rule from its own minimum.
+\item In increasing order of these minima, suppose that
+each of some prefix of rules has been removed within
+$2\delta$ of its minimum, with its winner
+omitted no later than its first crossing or the removal
+of the rule, whichever comes first. Continue the remaining paths without further
+removals up to the next crossing of a block norm $K$ in
+$\zeta$. It occurs on the next rule $j$ at
+$v=B_j^{\min}+o(\delta)$, on row $i_j$ with normalized
+direction on that block tending to $\pm\theta_j$.
+The coordinates of this row in $I\setminus I_j$ have
+norm $O(N^{16})$ in $\zeta$. With the row omitted one may
+continue for $2\delta$ further in $v$ without another
+crossing. Bounds up to these endpoints also hold with
+any additional row deletions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The total normalized initial radius on $I$ for each of
+the $m$ draws is at most $1+C\Lambda$ with high probability
+by the Gaussian tail in fixed dimension. On each rule
+there is a draw within $O(1/N)$ of $(1-C\Lambda)$
+times the maximizing direction, for $C$ large. Indeed
+the Gaussian mass of a ball of radius $1/R_0$ about
+the corresponding point before division by $R_0$,
+times $m$, tends to infinity by the density formula.
+Use \eqref{eq:lower} and bounded derivatives for the
+claim on minimum times.
+
+For the gaps, condition on which draws lie in each pair
+of neighborhoods, leaving the positions independent with
+the corresponding conditional laws. The minima for
+different rules are now independent. For a single such
+draw in group $j$ write $F_j$ for the conditional
+distribution function of its finite time. In a small fixed
+interval around $T_j$, for $0<h\le 20\delta$, the mass
+of $[t,t+h]$ from samples with normalized radius in
+$[1-\eta_0/2,1+\eta_0/2]$ is at most
+\[
+                            C N h F_j(t).
+\]
+Indeed at each angle the time decreases in radius at a
+rate bounded above and away from zero. The strip has
+length $O(h)$ and, if it meets the indicated interval,
+there is room in the original radial range to integrate
+outward beyond the time-$t$ contour over length $1/N$.
+The conditional radial density varies by a bounded factor
+over these distances. This proves the estimate by
+integration in angle. The relevant near-minimal rows
+automatically satisfy the smaller radial restriction
+on the high probability event above, by the strict
+radial derivative and minimum on the unit sphere.
+
+With $m_j$ draws in the group, the chance of the minimum
+in such an interval with its row in that radial range
+is at most
+\[
+         CN h\,m_j F_j(t)(1-F_j(t))^{m_j-1}=O(N h).
+\]
+For the second smallest time near the first take $t$ to
+be the minimum among all other rows and sum over the
+candidate second rows. The sum of the expected $F_j(t)$
+is one by counting each possible strict winner. The
+empty or singleton cases need no gap bound. These estimates
+also give the bound between minima by conditioning on one
+of them. Since $N\delta=o(1)$ they prove part 1, including
+the case of equal strengths.
+
+\paragraph{Away from the signed maxima.}
+Rows starting outside all outer neighborhoods stay
+bounded in $y$ until all rules are removed. To see this
+first use the reference parameters with $\xi=0,L=0$,
+removing each term at its own exact time $T_j$.
+For the private reference family, by the mixed-start
+comparison of \cite[Section on mixing]{seq}, all these
+starting points in the unit ball give bounded paths.
+The possible inactive coordinates then stay fixed.
+
+For a forest all reference times coincide. We claim
+that the absolute maximum of $Q$ on the unit sphere
+is precisely the common $\lambda_j$ and occurs only at
+the stated signed directions. Take absolute values of all
+coordinates, dropping all signs of coefficients too,
+and divide by the common absolute triple coefficient.
+On one block the resulting elementary symmetric cubic
+has maximum $2/\sqrt5$ with five equal coordinates,
+by the elementary symmetric mean inequality. Equality
+in the absolute bound on the signed problem on that
+block requires all signed triple products to agree in
+sign and thus the five oriented coordinates to have
+the same sign. Different connected components use
+separate sets of bits, and by homogeneity a maximum
+places all the norm on one component.
+
+Within a component having a shared bit, fix its
+nonnegative weight $a$. Removing that bit from the
+incidence tree gives several components with disjoint
+bit sets. Let $t_i$ be the squared norm used in the
+$i$th component. For fixed directions within each
+component, the objective is
+\[
+       \sum_i (A_i t_i^{3/2}+a B_i t_i),
+          \qquad A_i,B_i\ge0,\qquad \sum_i t_i=1-a^2 .
+\]
+Here $A_i$ comes from triples not using the removed bit
+and $B_i$ from the remaining pairs. If two or more
+components have positive $t_i$, every such $A_i$ must be
+zero at a maximum. Otherwise varying that $t_i$ against
+another gives strict convexity. But the pairs through
+the shared bit use disjoint groups of four, and their
+sum for nonnegative weights is at most
+$\frac32(1-a^2)$ by Cauchy--Schwarz. This yields at most
+$\frac32a(1-a^2)\le1/\sqrt3<2/\sqrt5$. Hence only one
+of the components can carry positive norm at a maximum.
+Keep it and restore the shared bit, which now occurs in
+just one retained block. No discarded triple contributes,
+and this smaller tree must itself maximize on its unit
+sphere. Iteration proves the claim.
+
+By the radial equation used in \eqref{eq:cap}, with no
+error term, a path starting in the unit ball cannot
+explode by this common time unless it starts exactly
+at one of the signed maxima. Any strict initial deficit
+in radius or absolute cubic makes the reciprocal fourth
+power stay positive through that time. The zero path
+stays fixed. This proves the required boundedness for
+the forest reference family as well.
+
+The bound is uniform on the
+compact set separated from the exceptional directions,
+by continuous dependence. It persists if the initial
+ball is enlarged by $o(1)$, if the times change by small
+amounts, and under the small coefficient perturbations.
+In detail one can take neighborhoods smaller than the
+ones used in the cap test to define this compact set at
+the reference values. On each fixed bounded ball the
+fields change by $O(\xi+N^{-3})$ away from time mismatches,
+and at time mismatches are bounded. Their Lipschitz
+constants there are bounded, so Gronwall gives the
+assertion after decreasing $\xi$. When a schedule is
+only partly specified, use this argument up to the next
+expected switch plus $O(\delta)$, extending the schedule
+arbitrarily within the specified bounds thereafter.
+
+For a row in the outer neighborhood of $j$ but outside
+its inner neighborhood, \eqref{eq:cap} gives bounded
+radius up to removal of $j$ or $T_j+O(\Lambda)$,
+whichever comes first. Indeed the initial radial or
+angular deficit has a fixed positive lower bound for
+these coefficients. The continuation after removal
+will use only the outer neighborhood estimates.
+
+\paragraph{Comparing arrival times.}
+Now take a row in the inner neighborhood for $j$. Up to its
+crossing or the switch of $j$, as relevant, the actual
+reference path satisfies
+\begin{equation}\label{eq:diff}
+ \left|v+D_j(v,y(v))-B_{ij}\right|
+      \le C\left(N^{-3}+\Lambda (b_0+N^{-3})^2\right).
+\end{equation}
+Here we follow each still active candidate only to
+$T_j+O(\Lambda)$ at most, and never past the next
+scheduled switch by more than the indicated extension.
+The derivative of $v+D_j$ vanishes along the comparison
+equation. The field perturbation from $L$ is
+$O(N^{-3}r^3)$ by \eqref{eq:cone}, hence costs $O(N^{-3})$
+by \eqref{eq:gradtime}. The actual and comparison schedules
+can differ in other active terms on intervals of total
+length $O(\Lambda)$, including the removal of rules tied
+with $j$. The field differences in $u,z$ then have sizes
+$O(r^3|z|^2),O(r^4 |z|)$ respectively by \eqref{eq:mix}.
+Testing against \eqref{eq:gradtime} gives
+$O(|z|^2/r^2)=O((b_0+N^{-3})^2)$. This proves
+\eqref{eq:diff} including all previous switches.
+The bounds on the comparison tube apply here by
+\eqref{eq:cone} and the fixed gap to stronger groups.
+
+Suppose a candidate reaches $r=N^{0.30}$ by
+$T_j+O(\Lambda)$. Then $D_j=O(N^{-1.20})$, so
+\eqref{eq:lower} and \eqref{eq:diff} give
+$b_0^2=O(\Lambda)$ by absorption. Its timing error
+in \eqref{eq:diff} is now $o(\delta)$. The same
+sharper error holds for every minimizing candidate
+directly by \eqref{eq:lower}. Thus, keeping rule $j$
+active, the minimizing row must reach $K/R_0$ by
+$B_j^{\min}+o(\delta)$ since $D_j$ is nonnegative.
+At this radius $D_j=o(\delta)$ so there is no earlier
+crossing by more than $o(\delta)$. The first part of
+the lemma excludes all other candidates through the
+stated extension. The direction claim and the estimate
+on the other coordinates follow from \eqref{eq:cone}
+since
+\[
+             R_0\sqrt\Lambda (K/R_0)^{\zeta_0}\lesssim N^{16} .
+\]
+Here the crossing is of the assigned block. Shrinking
+the neighborhoods and $\xi$ ensures that any single
+shared coordinate contributes less than half this
+radius to another block throughout a candidate's growth,
+since each shared coordinate there has absolute
+value at most $1/\sqrt5$ in the forest family and zero
+in the private family. The external part of each other
+block can be made arbitrarily small compared with
+the assigned radius by \eqref{eq:cone}. No retained path encounters the cutoff.
+
+\paragraph{What happens to the other rows after a switch?}
+We verify the continuation needed for these statements
+inductively. At the removal of $j$ every other row in
+its outer neighborhoods has $r\le C\delta^{-1/4}$. Indeed
+rows reaching $N^{0.30}$ would have remaining time
+at least a constant times $\delta$ by the timing
+estimate and the gap, and for all others the same
+conclusion follows directly if $r\le\delta^{-1/4}$.
+For the intermediate range $\delta^{-1/4}<r<N^{0.30}$,
+use the same absorption giving $b_0^2=O(\Lambda)$
+since $D_j=O(\delta)$. This gives $o(\delta)$ timing
+error there too and the claimed bound.
+
+At this removal \eqref{eq:cap} and \eqref{eq:cone}
+give for all these rows,
+\[
+       b_0^2\lesssim r^{-4}+\Lambda,\qquad
+       r |z|\lesssim r^{-1+\zeta_0}
+                + r^{1+\zeta_0}\sqrt\Lambda .
+\]
+The last term tends uniformly to zero since
+$r\lesssim N^{1.15/4}$. We can therefore make $r|z|$
+uniformly small, taking first a large fixed lower
+threshold on $r$, then using \eqref{eq:cone} and small
+outer neighborhoods for the remaining bounded $r$.
+These choices use only uniform cone and local curvature
+bounds. They can be made before the compactness
+argument away from the maxima which fixes the perturbation size.
+Let $r_*$ be the value at removal, bounded below by a
+positive constant. As long as $r$ remains comparable to
+$r_*$ and $r_* (|z|+N^{-1})$ is small, \eqref{eq:mix}
+on the remaining cubic gives
+\[
+     |z'|\le C r_*^2(|z|+N^{-1})^3,\qquad
+     |u'|\le C r_* (|z|+N^{-1})^4
+\]
+in $v$ time. The $N^{-1}$ terms absorb the centering
+correction. Integrating the first inequality on the
+fixed remaining horizon keeps $r_* (|z|+N^{-1})$
+within a factor two of its initial small bound. The
+second keeps $r$ comparable to $r_*$. This excludes
+any later crossing of these rows and proves the lemma.
+\end{proof}
+
+\paragraph{Derivative bounds near retained rows.}
+On each segment use a positive envelope $h_0$ with
+$R_0\le h_0\lesssim K$ and
+$\int h_0^4\,\dif\tau=O(\log N)$ over all segments until
+the last switch. As in \cite{seq}, for active candidates
+take a sufficiently large constant times
+\[
+     R_0(1+\min(K/R_0,(v_{\rm end}-v)^{-1/4})).
+\]
+The lower radial speed bounds $r$ by this envelope divided
+by $R_0$, since the remaining time to the segment endpoint
+is at most $C r^{-4}$. The fourth power integral is
+logarithmic in $K$, hence logarithmic in $N$. Use the
+extended endpoint for a list with the next winner omitted.
+In unit neighborhoods of the retained $\zeta$ we have
+\begin{equation}\label{eq:env}
+ |S|\lesssim h_0^3,\quad |\nabla S|\lesssim h_0^2,\qquad
+ (1+|S|)\|\nabla^2 S\|\lesssim h_0^4 .
+\end{equation}
+For a candidate for a removed rule the preceding bounds
+give $r|z|=O(1)$ and $r=O(N^{1.15/4})$, still true in
+these neighborhoods since the normalized movement is
+at most $1/R_0$. By \eqref{eq:mix} the value of the
+remaining cubic on $y$ is $O(1/r)$, the gradient is $O(1)$
+and the Hessian is $O(r)$. Rescaling proves \eqref{eq:env},
+including the small centering term. For all other rows
+it follows directly by homogeneity. When no rule remains,
+$S=0$ and one may set $h_0=1$ through $\tau=1$.

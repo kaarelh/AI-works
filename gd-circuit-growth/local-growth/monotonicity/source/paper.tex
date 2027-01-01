@@ -1,0 +1,474 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning parity on five and seven bits},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Learning parity on five and seven bits}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\J}{\mathcal J}
+\newcommand{\sech}{\operatorname{sech}}
+\begin{abstract}
+Can a tanh neuron learn to ignore an independent Gaussian input
+when predicting the parity of five or seven bits? We study
+squared loss with the best polynomial correction of total
+degree below the parity degree. We prove convergence to zero
+loss from a region that includes the starting points arising in
+a wide neural network with ordinary Gaussian fan-in initialization.
+The proof uses a curve in the plane of signal and noise that
+the gradient cannot cross outwards. We verify inequalities on a
+compact rectangle using ball arithmetic and give analytic bounds
+elsewhere. Combined with a separate reduction, this proves a
+sharp transition for simultaneous gradient descent on all weights
+with the ordinary unit-slope tanh activation.
+\end{abstract}
+
+\section{A neuron and its noise}
+Take $k=5$ or $7$, independent fair signs $X_1,\ldots,X_k$
+and an independent standard normal $G$. Set
+\[
+ S=\sum X_i,\qquad Y=(-1)^{(k-1)/2}\prod X_i,\qquad
+ h=\tanh(s S+rG).
+\]
+Let $\Pi$ project onto polynomials of total degree at most
+$k-2$ in these variables. Write
+\[
+ T=\E Y h,\qquad R=h-\Pi h-TY,\qquad N=\E R^2,\qquad q=T^2+N .
+\]
+For the predictor $a h$ with the best additive polynomial
+correction the loss is
+\[
+ \J=\tfrac12(1-2aT+a^2 q).
+\]
+Consider the differential equations, for a fixed $\delta>0$,
+\begin{equation}\label{eq:flow}
+ \dot a=T-aq,\quad
+ k\dot s=\delta a(T_s-aq_s/2),\quad
+ \dot r=\delta a(T_r-aq_r/2).
+\end{equation}
+The factor $k$ accounts for updating the equal input weights
+separately. The Gaussian variable represents the combined
+contribution of many irrelevant bits in a high-dimensional
+prediction problem.
+
+\begin{theorem}\label{th:main}
+Suppose $0<s(0)\le 1/4$, $0\le r(0)\le\sqrt{9/8}$ and
+$\J(0)<1/2$. For both five and seven bits the loss tends to
+zero, uniformly over compact sets of such initial conditions
+and positive relative rates.
+\end{theorem}
+
+\begin{corollary}\label{cor:net}
+In Theorem 1 of \cite{network} the vanishing error conclusion
+holds at $k=5,7$ for every $0<\lambda<\sqrt{9/8}$, including
+$\lambda=1$. In particular let $m=\lceil d^{k-2+\beta}\rceil$,
+$2/3<\beta<1$, and initialize a fully connected tanh network
+with one hidden layer and a linear readout by independent
+Gaussians of variance reciprocal to fan-in, with no biases.
+Use a single polynomial sample of at least $d^{600k}$ independent
+examples of an unknown $k$-bit parity on $d$ fair signs and
+simultaneous full-batch gradient descent on half squared error
+at a common step $\eta=d^{-200k}$. At unit slope the transition
+time in steps times $\eta$ is
+\[
+ t_c=\frac{\sigma^2 d^{k-1}}{2(k-1)(\E\tanh^{(k)}(G))^2}
+      \left(\frac{k}{2\log m}\right)^{k-1}.
+\]
+Here $\sigma^2$ is the squared error of projecting $\tanh(G)$
+onto polynomials of degree less than $k$. At every fixed factor
+in $(0,1)$ times $t_c$ the test mean squared error tends to one,
+and at every fixed factor greater than one it tends to zero,
+in probability.
+\end{corollary}
+\begin{proof}
+Sections on the one-row limit in \cite{network} give
+\eqref{eq:flow} with $\delta=\lambda^2$, initial
+$s=\lambda\varepsilon$ and $r=\lambda(1+O_\lambda(\varepsilon^2))$
+at the crossing of any sufficiently small fixed signal
+$\varepsilon>0$. All limiting starting points there have loss
+strictly below $1/2$. Choose $\varepsilon$ small enough for
+Theorem~\ref{th:main}. The finite-time comparison and monotonicity
+argument of that paper then give the conclusion. The reduction
+and time bounds do not depend on a prior convergence claim at
+these slopes.
+\end{proof}
+
+\section{A comparison curve}
+The following lemma lists the compact inequalities used in the
+proof. Section~\ref{sec:verify} gives the computer-assisted proof.
+Every derivative divided by $r$ uses its continuous extension at
+zero. Set $r_0=\sqrt{9/8}$.
+\begin{lemma}\label{lem:boxes}
+On $0\le s\le 1/4$, $0\le r\le r_0$, away from the origin,
+$N_r/r>0$. On the upper edge $r=r_0$ also $q_r>0$.
+On $1/4\le s\le5/2$, $0\le r\le r_0$ we have
+\begin{equation}\label{eq:cone}
+ c=-T_r/(rT_s),\qquad k c>11s/5,\qquad
+ N_r/r+c N_s>0 .
+\end{equation}
+\end{lemma}
+We use the analytic facts $T_s>0$ for $s>0$ and $T_r<0$ for
+$s,r>0$, proved in \cite[Lemma 2]{scalar}. Briefly, logistic
+noise with density $\tfrac12\sech^2$ is a normal variance mixture
+by Euler's product for $\sinh$. Conditional on its variance $V$,
+$T$ is a function of $s/\sqrt{V+r^2}$, with positive derivative
+in this argument. Indeed the derivative is a positive multiple of
+the order-$(k-1)/2$ divided difference of $e^{-s^2 z/(2(V+r^2))}$
+at the squared positive values of $S$, multiplied by
+$(-1)^{(k-1)/2}$. This also shows $T>0$.
+
+\begin{lemma}\label{lem:tail}
+For $s\ge5/2$ and $0\le r\le1/500$ we have
+$0<c\le10$ and $N_r/r+cN_s>0$.
+\end{lemma}
+\begin{proof}
+Write $b=e^{-2s}$. For $t=\tanh$,
+$|t'(x)|\le4e^{-2|x|}$ and $|t''(x)|\le8e^{-2|x|}$.
+The two central counts $|S|=1$ have total probability at least
+$35/64$ and positive $YS$. Thus
+$T_s(s,0)\ge (35/64)4b/(1+b)^2-28 b^3\ge2b$.
+For $0\le r\le1/500$ the following elementary normal bounds
+are useful:
+\[
+ \E e^{2r|G|}\le2.01,\qquad
+ \|G e^{2r|G|}\|_2<1.5,\qquad
+ \|G^2 e^{2r|G|}\|_2<3 .
+\]
+They follow by bounding the exponential by the sum of the
+two exponentials of opposite signs and differentiating the
+normal moment generating function. Consequently
+$T_s(s,r)\ge(2-8\cdot7\cdot1.5 r)b\ge1.8b$ and
+$|T_r/r|=|\E Y t''(sS+rG)|\le 8\cdot 2.01 b$ by integration
+by parts. Strict positivity of $c$ at zero also follows from
+the mixture formula.
+
+At $r=0$, $R=0$ and $B=R_r(s,0)$ is $G$ times the Walsh
+level $k-1$ of $t'(sS)$. Symmetry gives
+$|B|_2=T_s(s,0)/\sqrt k\ge 0.75 b$, since $Y S$ is a
+signed sum of these $k$ characters. Using that projection
+contracts the norm,
+\[
+ \|R_r-B\|_2\le24rb,\quad
+ \|R/r-B\|_2\le12rb,\quad
+ \|R_s\|_2\le 84rb,\quad \|B\|_2\le4b.
+\]
+Here we integrate the two mixed or second derivatives from
+$r=0$ and use the normal bounds above. Hence
+$N_r/r=2\ip{R/r}{R_r}\ge 1.7\|B\|_2^2$ and
+$|N_s|\le 2\cdot5\cdot84 r^2 b^2$. These estimates imply the
+result.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+We may take $r>0$ until a limiting time by symmetry and
+uniqueness, treating $r=0$ separately below. Positive $s,a$
+persist because $\J<1/2$ forces $aT>0$.
+Let $f(s)=r_0$ through $1/4$, and for $s>1/4$ define
+\[
+ f'(s)=k\,T_r(s,f(s))/T_s(s,f(s)).
+\]
+The curve is decreasing. It remains positive on compact
+intervals by smoothness and $T_s(s,0)>0$. By
+Lemma~\ref{lem:boxes},
+\[
+ f(5/2)\le r_0
+ \exp\big(-11((5/2)^2-(1/4)^2)/10\big)<1/500.
+\]
+Thus Lemma~\ref{lem:tail} applies in the rest of the region
+$0\le r\le f(s)$.
+
+On the horizontal boundary $\dot r<0$ by $T_r<0$ and
+$q_r>0$. On the other boundary the terms in the vector
+field linear in $a$ cancel:
+\[
+ \dot r-f'(s)\dot s
+   =-\frac{\delta a^2}2\left(q_r-\frac{T_r}{T_s}q_s\right)
+   =-\frac{\delta a^2 r}2\left(N_r/r+cN_s\right)<0 .
+\]
+Both inward inequalities hold on their respective sides of
+the corner. Hence the path stays below the curve. In particular
+a stationary point with $s,r>0$ is impossible on the right,
+including the interior below the curve, by the same cancellation
+using the local slope $kT_r/T_s$. On the left,
+$\partial_r(N/T^2)>0$ by Lemma~\ref{lem:boxes}. At a
+stationary point $a=T/q$, so this derivative would have to
+vanish as well.
+
+For completeness we handle possible escape. Solutions exist
+for all positive times by energy dissipation. Along a sequence
+of times tending to infinity,
+$(1+|(a,s,r)|)|\nabla\J|\to0$: the squared gradient is
+integrable and the distance traveled by time $t$ is $O(\sqrt t)$.
+If the loss tends to $J_*\in(0,1/2)$, then $a\J_a\to0$
+on this sequence, whence
+\[
+ aT\to b=1-2J_*,\quad a^2 q\to b,\quad
+ N/T^2\to b^{-1}-1\in(0,\infty).
+\]
+For $s\to\infty$, bounded $r$ gives the majority of the bits
+in mean square. Its parity coefficient is nonzero and $N\to0$.
+For $s$ bounded away from zero and infinity take a limiting
+point. It cannot have $r=0$ because $N=0$ there, and otherwise
+it would be a stationary point. If $s\to0$ and $r$ stays
+bounded away from zero, then $T\to0$ with $N$ bounded below
+since $\tanh(rG)$ is not a polynomial.
+
+Finally when $s,r\to0$, $T=C s^k(1+O(s^2+r^2))$ with $C>0$
+and
+\[
+ N=\sum_{j=1}^k C_j s^{2(k-j)}r^{2j}
+       +O(r^2(s+r)^{2k}),\qquad C_j>0 .
+\]
+These expansions admit $r\partial_r$ with the same remainder
+bounds. Indeed the leading surviving term of the tanh series
+has degree $k$. Each of the displayed squares comes from a
+choice of $j$ Gaussian factors in that power, taking the top
+Hermite degree, and $k-j$ distinct signs. Lower total degrees
+vanish under projection, and parity itself is removed from
+$R$. Taylor's theorem and symmetry give the errors as in
+\cite{scalar}. The required finite positive limit of $N/T^2$
+forces $r/s$ bounded above and away from zero. Consequently
+$r\partial_r(N/T^2)$ stays positive and bounded away from
+zero, contradicting $r\J_r\to0$ since $rT_r/T$ is bounded
+and $a\J_a\to0$. This also excludes positive limiting loss
+for paths starting at $r=0$, for which $N$ stays zero.
+Compact uniformity follows by continuity at finite times and
+monotone decrease.
+\end{proof}
+
+\section{Certificate for the compact inequalities}\label{sec:verify}
+The finite calculation uses the supplied
+\texttt{verification/certify.py}, with real and complex balls
+from Python-FLINT 0.8.0 at 192 bits. It uses an interval
+comparison for each required strict inequality. The proof
+below specifies the elementary error bounds and the encoding
+so that the computation can be audited separately.
+
+\paragraph{Scalar formulas.}
+Set $u=r^2$ and $M_i(y,u)=\E\tanh^{(i)}(y+\sqrt u G)$.
+For $j$ fixed distinct bits let $C_{j,l}$ denote the average
+of their product times $M_l(sS,u)$. An extra factor $S$
+in this average is indicated by a superscript $+$. Grouping
+by $h$ positive bits gives the binomial weights
+$2^{-k}\sum_i(-1)^{j-i}\binom ji\binom{k-j}{h-i}$.
+All the nonzero averages required have equal contributions from
+opposite counts. Gaussian integration by parts gives
+$\partial_u M_l=M_{l+2}/2$, also by continuity at zero, and
+\[
+ N=1-\E M_1(sS,u)-
+ \sum_{(j,l)\in I}\binom kj\frac{u^l}{l!} C_{j,l}^2 ,
+\]
+where $I$ consists of all nonnegative pairs of odd total
+degree at most $k-2$, together with $(k,0)$. Indeed
+$\tanh^2=1-\tanh'$ and the remaining terms are squared
+Walsh--Hermite coefficients. Thus
+\begin{align*}
+ F:=N_r/r&=-\E M_3-
+ 2\sum_I\frac{\binom kj}{l!}
+      \left(l u^{l-1} C_{j,l}^2+u^l C_{j,l} C_{j,l+2}\right),\\
+ N_s&=-\E S M_2-2\sum_I\frac{\binom kj}{l!}
+                   u^l C_{j,l} C^+_{j,l+1}.
+\end{align*}
+Omit the first summand in parentheses at $l=0$.
+Use $(-1)^{(k-1)/2}$ times
+$C_{k,0},C^+_{k,1},C_{k,2}$ for $T,T_s,T_r/r$, respectively.
+
+\paragraph{Grid and Taylor bounds.}
+There are 80 equal intervals for $s$ of length $1/32$ from
+zero to $5/2$. In $u$ use 16 intervals of length $1/1024$
+from zero to $1/64$, then 16 equal parts of each successive
+doubling interval up to one and two equal intervals up to $9/8$.
+The interval centers are $s_0,u_0$ with half-widths $h,b$.
+At each positive count $v$ and each required $i$ represent
+$M_i(vs,u)$ by its Taylor polynomial in the two normalized
+offsets, through total order $p=14$ ($17$ on the second variance
+band). Coefficient $(a,j)$ is
+\[
+ \frac{(v h)^a (b/2)^j}{a!\,j!} M_{i+a+2j}(v s_0,u_0).
+\]
+The error is bounded by the sum of absolute bounds at total
+order $p+1$ on the rectangle by Taylor on a segment. Use
+\[
+ |M_l(y,u)|\le
+ \min\{4l!/(3/2)^{l+1},\sqrt{l!/u^l}\}.
+\]
+The first bound follows for $l\ge1$ by integrating the absolute
+Fourier transform, using
+$\int_0^\infty t^l/\sinh(\pi t/2)\,\dif t
+=2l!(2/\pi)^{l+1}\sum_{j\ge0}(2j+1)^{-l-1}$,
+and directly for $l=0$. The second bound, used only for
+positive $u$, follows by Gaussian integration by parts and
+Cauchy--Schwarz. Enlarge the constant term by the error ball.
+
+\paragraph{Center evaluations.}
+Use period $P=96$, step $h_0=2\pi/P$ and $t_n=n h_0$.
+The value of $M_l(y,u)$ is enclosed by adding to
+\[
+ \frac{2}{P}(y\ind_{l=0}+\ind_{l=1})+
+ h_0\sum_{n=1}^{2560}
+ \frac{t_n^l e^{-u t_n^2/2}}{\sinh(\pi t_n/2)}
+ \sin(t_n y+l\pi/2)
+\]
+a symmetric ball of radius
+\[
+ 4\cdot165^l e^{-3\cdot165/2}+10^4 l!\, e^{-2(P-23)} .
+\]
+Indeed periodize $M_1$. Its Fourier transform is
+$\pi t e^{-u t^2/2}/\sinh(\pi t/2)$, including the value two
+at zero. Differentiate the absolutely convergent series or
+integrate from zero. For $l\le48$ and $t\ge165$ the logarithmic
+derivative of $t^l e^{-3t/2}$ is at most $-1$, so the omitted
+sum is bounded by the first term of the radius by an integral
+comparison. For the other copies, by Cauchy's estimate on the
+unit circle about a real $x$,
+$|\tanh^{(l)}(x)|\le 4 e^2 l! e^{-2|x|}$ for $l\ge1$:
+subtract the nearer constant sign and use
+$|\mathrm{Im}\,z|\le1$ in the elementary exponential formula
+for tanh. Gaussian averaging costs at most $e^{2u}$
+using one signed exponential. Sum over the nonzero translates
+with $|y|\le23$, $u\le9/8$ and integrate over length at most
+23 for $l=0$. This gives the second bound. The code evaluates
+the sums simultaneously by a length-$64P$ discrete Fourier
+transform. At the requested centers $y=i/64$, the
+transform of the sequence with positive frequencies in
+slots $1,\ldots,2560$ and zero elsewhere has factors
+$\exp(-2\pi\mathrm i n i/(64P))$. Its negative imaginary
+part gives the sine sum and its real part the cosine sum.
+The code cycles the signs and the two components according
+to $l$ modulo four. Only the positive frequencies are stored.
+
+\paragraph{Polynomial ranges.}
+For the two output derivatives above encode coefficient $(a,j)$
+in univariate slot $a+(2p+1)j$. There is no carry since each
+expression multiplies at most two Taylor polynomials, apart
+from powers of the variance variable. Bound a polynomial on
+the normalized square by its constant ball enlarged by the
+sum of absolute values of all other coefficients. For inconclusive
+tests bisect in alternating coordinates up to depth 12, composing
+the two polynomial arguments with the affine maps to the
+subrectangle before applying the same bound. Failure to prove
+a strict inequality at the depth limit stops the check. The
+code tests $F>0$ on the left, and on the variance band abutting
+the upper edge there it also tests $F+2T(T_r/r)>0$. On the
+right it checks $T_s>0$ and \eqref{eq:cone}.
+
+\paragraph{The corner.}
+The first rectangle at the origin uses $h=1/32$ and the
+nonnegative variables $x=s/h$, $y=u/h^2$. The lower orders
+of $F$ cancel there. Expand each $M_l$ by Taylor in the scalar
+input $sv+rG$ through degree 31, average the powers, and use
+the resulting polynomial in $x,y$ with weights one and two
+respectively. Its coefficients are given by the preceding
+Taylor formula at zero with $b=h^2$, now retaining $a+2j\le31$.
+The remainder is at most
+\[
+ \max(x^{32},y^{16})\,\frac{4(l+32)!}{(3/2)^{l+33}}
+ \sum_{a+2j=32}\frac{(v h)^a(h^2/2)^j}{a!\,j!}.
+\]
+Indeed the order 32 moment is even. Do two tests, adding
+this error in the slot for $x^{32}$ or $y^{16}$ according
+to which is larger. Use stride $65$ to avoid carries.
+The derivatives at zero are integers from $t'=1-t^2$ for
+$t=\tanh$.
+
+Terms below weight $2k-2$ vanish exactly in $F$ by the expansion
+of $N$ in the proof of Theorem~\ref{th:main}; the code also
+checks that their coefficient balls contain zero. The leading
+terms are $x^{2i}y^{k-1-i}$, $0\le i\le k-1$, by evenness.
+For each higher term $x^a y^j$ with a possibly negative
+coefficient charge its absolute bound to the leading term with
+$i=\min(k-1,\lfloor a/2\rfloor)$. This dominates the monomial
+because $a\ge2i$, $j\ge k-1-i$. The test requires each leading
+coefficient to exceed all its charges combined, proving strict
+positivity off the origin.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 verification/certify.py} with the version
+of Python-FLINT specified above. The accompanying transcript
+records the checks of both corners and all 114 bands. This is
+a computer-assisted proof. It relies on the stated enclosures,
+the correctness of the program and the underlying ball
+arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{network}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../parity/paper.pdf}{\emph{How a tanh neuron learns parity}},
+companion manuscript.
+\bibitem{scalar}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron finish
+learning parity?}}, companion manuscript.
+\end{thebibliography}
+\end{document}

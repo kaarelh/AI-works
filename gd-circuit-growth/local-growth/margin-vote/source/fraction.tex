@@ -1,0 +1,108 @@
+\section{Changing labels near the threshold}
+
+Fix a large constant $C_0$ to be chosen below and take
+\[
+       \rho=C_0q^{-1/4},\qquad
+       Y_0=\sgn(Z)\one_{\{|Z|>\rho\}} .
+\]
+We first allow real labels as placeholders for the mean
+of a Boolean label. The multiplier $b_q$ will be chosen
+close to $b_0=\E ZY_0$. By \eqref{eq:slab},
+$b_0=\sqrt{2/\pi}+O_{C_0}(q^{-1/2})$.
+Take $t_q$ to be a nearest multiple of $2^{8-5q}$ to
+$b_0/(\sigma\sqrt q)$, and set
+\[
+           b_q=t_q\sigma\sqrt q,\qquad
+           F=b_q Z=t_q\sum_j W_j .
+\]
+This changes $b_0$ by less than $2^{-q}$ for large $q$.
+
+\begin{lemma}\label{lem:mean}
+For all sufficiently large $q$ there is an odd
+$\mu:\{-1,1\}^{5q}\to[-1,1]$ invariant under block
+permutations and permutations within each block, with
+\[
+   \proj\mu=F,\quad
+   \mu=Y_{\rm vote}\quad(|Z|>\rho),\qquad
+   |\mu|\le1/2\quad(|Z|\le\rho).
+\]
+\end{lemma}
+
+\begin{proof}
+By the symmetries it suffices to match ten tests. Use the
+vector
+\begin{equation}\label{eq:U}
+ U=\left(\bar L,\bar T,\bar L\bar R,\bar L\bar M,
+ \bar T\bar R,\bar L^3,\bar T\bar L^2,
+              Z/\rho, Z\bar R/\rho, Z\bar L^2/\rho\right)^\top .
+\end{equation}
+To verify sufficiency, symmetrize each character on
+\eqref{eq:list} over the permutation groups. Even total
+degrees have zero correlation by oddness. The possible
+nonempty block sizes at odd total degree are, up to order,
+\[
+ (1),(3),(5),\quad
+ (2,1),(4,1),(3,2),(5,2),\quad (1,1,1),(3,1,1),(5,1,1).
+\]
+Their orbit averages are proportional to sums of products
+of the indicated $K_k$ on distinct blocks. The one-block
+averages span $\bar L,\bar T,Z$. For two blocks multiply
+the corresponding averages and subtract the diagonal,
+which lies in the one-block span. For three blocks
+multiply the three averages and subtract the terms with
+repeated indices. These use only the earlier spans, since
+$K_1^2=5+2K_2$ and a product of two odd block functions
+is a linear combination of $1,K_2,K_4$. An odd block
+function here means an odd function of the count.
+The change of basis from $K_3,K_5$ to $g,T$ is invertible.
+This proves that all required tests lie in the span of
+\eqref{eq:U} after symmetrization.
+
+The discrepancy vector satisfies
+\begin{equation}\label{eq:error}
+              |\E U(F-Y_0)|\le C_1 q^{-1/2}/\rho
+\end{equation}
+with an absolute $C_1$ for $0<\rho\le1$. Indeed the first
+seven entries are polynomials of $D$ with zero Gaussian
+mean. The leading term of \eqref{eq:lattice} thus gives
+zero, and the integrated correction is $O(q^{-1/2})$,
+using $|F-Y_0|\le C(1+|Z|)$. In the last three entries
+first consider $Z$ times $1,\bar R,\bar L^2$, respectively,
+before dividing by $\rho$. Subtract the Gaussian mean of
+each polynomial of $D$ as the constant part contributes
+only that mean times $\E Z(F-Y_0)=b_q-b_0$. The same
+lattice bound applies with one more factor of $Z$.
+
+We next show for fixed large enough $A$ that the restricted
+Gram matrix obeys
+\[
+     \Gamma=\E UU^\top\one_{\{|Z|\le\rho,\ |U|\le A\}}
+                         \succeq c_0\rho I ,
+\]
+where $c_0>0$ is independent of $C_0$. By
+\eqref{eq:lattice}, for each fixed polynomial $P$ and
+nonnegative integer $k$,
+\[
+ \frac1\rho\E[P(D)(Z/\rho)^k\one_{\{|Z|\le\rho\}}]
+          \ \longrightarrow\
+       \varphi(0)\E P(N_4)\int_{-1}^1 x^k\,\dd x .
+\]
+This follows by a Riemann sum since $\Delta/\rho\to0$.
+Therefore without the restriction on $|U|$, the Gram
+matrix divided by $\rho$ has a positive definite limit.
+The ten distinct monomials are linearly independent on
+an open set in these five variables. The same moment
+limit for $|U|^4$ shows that excluding $|U|>A$ changes
+the divided matrix in norm by at most $C/A^2$.
+Take $A$ large enough.
+
+Now set
+\[
+   \mu=Y_0+\one_{\{|Z|\le\rho,\ |U|\le A\}}\,
+                    U^\top\Gamma^{-1}\E[U(F-Y_0)].
+\]
+The correction has the required symmetry, is odd and
+achieves the moments. Its absolute value is at most
+$A C_1/(c_0\sqrt q\,\rho^2)=A C_1/(c_0 C_0^2)$.
+Fix $C_0$ large enough to make this at most $1/2$.
+\end{proof}

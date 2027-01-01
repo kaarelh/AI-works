@@ -1,0 +1,152 @@
+\section{Selecting the first row}
+
+For a row with reference time $\tau_K$ let
+$V=\tfrac12(b_*/\tau_K)^{2/p}$, zero on failure, and
+put $u=\log m+\log W+x$ with $x$ fixed. Since at least
+one peak has height $\lambda_*$ and all dimensions are
+bounded, $|\log W|=O(\log R)$. We will compute the tail
+of $V$ with a mark equal to the corresponding point $e$.
+
+\paragraph{Localization.}
+Up to a total probability $o(1)$ for the $m$ draws,
+every row with $V\ge u$ has, after a possible sign
+change, coordinates $s_0 e+h$ as in Section~\ref{sec:row}
+with $s_0/R\to1$ and $|P_E h|/R\to0$.
+Here and below all coordinates are obtained from the
+initial vector alone.
+
+For detail, use the typical-set argument of
+\cite[section on the first separating row]{tensor}.
+Its typical set of initial vectors $z$ with the norms
+of the derivative tensors of $Q,q_{\ell'(t)}$ at most
+$N^{1/4}$, uniformly in $t$, still has Gaussian
+probability tending to one if we require
+$|P_E z|\le N^{1/4}$. Gaussian isoperimetry and a union
+bound give simultaneous decompositions $g=z+v$ with
+$|v|\le(1+N^{-1/8})R$. Write $r=|\zeta-z|$ and
+$\theta=(\zeta-z)/r$. The radial bound there is
+\[
+    (r+N^{3/8})'\le (k\kappa\lambda_*^2+o(1))
+                                       (r+N^{3/8})^{p+1}.
+\]
+A crossing with $V\ge u$ needs $|v|\sim R$ by integration
+to $r\ge K-|v|$. For $r\asymp R$ the leading term in
+$r'$ is $k\kappa Q(\theta)^2 r^{p+1}$ up to $o(R^{p+1})$,
+and $|\theta'|=O(R^p)$. A fixed deficit in the initial
+$|Q|$ would therefore lose a fixed fraction of the
+available time on an initial interval of length
+$c R^{-p}$. Thus $v/|v|$ approaches the union of the
+signed peaks, by the gap assumption. Projection onto
+$E$ proves the localization by the tubular neighborhood
+theorem on its sphere.
+
+Explicitly the coordinates are given by nearest point
+on a signed peak to $P_E g/|P_E g|$, followed by the
+orthogonal splitting along that point. Reverse the
+sign for a negative peak. The ordinary volume element
+in these coordinates is
+\begin{equation}\label{eq:tube}
+         s_0^{r_j}\big(1+O(|P_E h|/s_0)\big)
+             \,\dif s_0\,\dif\mathrm{vol}_j(e)\,\dif h .
+\end{equation}
+Indeed the directions in $E^\perp$ are unchanged.
+The differential in orthonormal peak tangent
+coordinates, projected to the tangent space, is
+$s_0 I+O(|P_E h|)$ from the bounded derivatives
+of the normal frame in finitely many charts in $E$.
+The remaining columns are orthonormal and perpendicular
+to this space. This proves the formula also for
+zero-dimensional peaks.
+
+All bad-row probabilities in this localization are
+$o(1/m)$ for one draw, by independence. For example one
+can first use any sufficiently small fixed tube and
+$|s_0/R-1|<\epsilon_0$ with $\epsilon_0>0$ fixed
+arbitrarily small. For any fixed $\delta>0$ the total
+contribution there with $L>\delta s_0$ is negligible
+when $\epsilon_0$ is small enough. Indeed the one-row
+probability times $m$ is bounded, using
+\eqref{eq:tube} and \eqref{eq:L}, by a polynomial in
+$R$ times
+\[
+  m\exp\big(-(1/2+c\delta^2)(1-\epsilon_0)^2 R^2\big)
+                                     \longrightarrow 0 .
+\]
+
+\paragraph{Integration in the tube.}
+Equation~\eqref{eq:score} translates $V\ge u$ into
+\[
+        s_0^2\ \ge\ 2\rho_j u-h^\top C_e h+O(L^3/s_0).
+\]
+This notation gives upper and lower thresholds for
+bounded $L$, and a necessary lower threshold for
+$L\le\delta s_0$. For $L$ bounded by a fixed constant,
+the lower limit of radial integration is thus
+$(2\rho_j u-h^\top C_e h+o(1))^{1/2}$, in the sense of
+two enclosing limits. This is inside the tube with
+$s_0/R\to1$. For either sign, the Gaussian density
+in the $s_0,e$ variables unaccounted for by the
+standard Gaussian on $\nx_e$ has normalization
+$(2\pi)^{-(r_j+1)/2}$. The elementary Gaussian tail
+integral with the power in \eqref{eq:tube} yields
+\[
+  (2\pi)^{-(r_j+1)/2}
+  (2\rho_j u)^{(r_j-1)/2}
+              e^{-\rho_j u} \exp(h^\top C_e h/2)(1+o(1))
+\]
+per unit peak volume and unit Gaussian measure
+on $\nx_e$. The errors are uniform for bounded $L$.
+
+To remove the bound, the necessary threshold above
+is at least $2\rho_j u-h^\top C_e h-C\delta L^2$
+in squared units, which is comparable to $R^2$ if
+$\delta$ is small. Thus the contribution with $L>A$
+is at most a constant times
+\[
+  R^{r_j-1}e^{-\rho_j u}
+      \E\left[\ind_{\{L>A\}}
+           \exp\big(h^\top C_e h/2+C\delta L^2\big)\right].
+\]
+By H\"older and \eqref{eq:det}--\eqref{eq:L} this
+expectation tends uniformly to zero as $A\to\infty$
+after choosing $\delta$ small. Summing both signs
+and integrating now gives the determinant in
+\eqref{eq:weights}.
+
+If $(\rho_j-1)\log m$ is at most a sufficiently large
+constant times $\log R$, then
+$m e^{-\rho_j u}=(1+o(1))m^{1-\rho_j} e^{-x}/W$.
+The remaining peaks have negligible contribution to
+both formulas since $W$ and $1/W$ are at most polynomial
+in $R$. We have proved, uniformly in measurable sets of
+peak points $A$,
+\begin{equation}\label{eq:pp}
+    m\,\Pp(V\ge u,\ e\in A)=e^{-x}\mu(A)+o(1).
+\end{equation}
+Use an arbitrary mark off the tubes. The same tail
+estimates imply that $L$ of the winning row is tight.
+
+\paragraph{The maximum.}
+For clarity the coupling claim follows even if the
+measures $\mu$ do not converge. For a fixed finite grid
+in $x$ on a bounded interval, divide the scores
+$V-\log m-\log W$ into bins, also keeping the upper
+tail. By independence and \eqref{eq:pp}, the bin counts
+can be coupled, with probability tending to one, to
+independent Poisson counts with means $\int e^{-x}\dif x$
+on each bin. This follows directly from the multinomial
+probabilities. Conditional on the bin memberships the
+marks are independent, with laws within $o(1)$ in total
+variation of $\mu$ in each retained bin. Couple these
+to independent draws of law $\mu$. The top point of
+the Poisson process has distribution function
+$\exp(-e^{-x})$, with independent mark. The probability
+of missing the top point or of two points in the
+highest occupied bin can be made arbitrarily small
+by taking a large interval and a fine grid. A diagonal
+choice proves the coupling with error $o_{\Pp}(1)$ in
+the score and an exact match of the marks with
+probability tending to one. By \eqref{eq:score} and
+tightness of $L$, the reference displacement direction
+is within $O_{\Pp}(R^{-1})$ of this mark. The network
+comparison proves Theorem~\ref{th:law}.

@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={An exponential choice rule for the gates learned by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{An exponential choice rule for the gates learned by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compute the distribution of the whole order in which
+a wide tanh network discovers the hidden gates of a Boolean
+vote. At each choice in the limiting experiment the remaining
+gates are sampled with probabilities proportional to
+$\exp(\xi_j)$, where $1+\xi_j/\log m$ is gate $j$'s weight
+in the vote and $m$ is the network width. Thus a relative
+difference of order $1/\log m$ changes the odds by a
+constant factor. The approximation holds in total variation
+even as the number of gates grows. We also calculate the
+fraction of learned gates and the test error across the
+discovery window.
+
+The network starts from Gaussian fan-in weights. One rate
+trains all parameters on squared loss using one fixed sample.
+The gates have five strong inputs and a growing number of
+weak ones, on unknown disjoint sets of fair signs.
+The choice law describes a local bias in the learning
+algorithm given a task. It is not a Bayesian prior on all
+Boolean circuits.
+\end{abstract}
+
+\section{A law for the order of discoveries}
+
+Suppose the only feedback on many hidden calculations is
+a single bit, the sign of their weighted sum. Does gradient
+descent recover the calculations in decreasing order of
+importance? We find a range in which the order is random
+and its distribution has a simple form. The distribution
+is the Plackett--Luce model of a ranking. It is determined
+by the small differences in the weights of the hidden
+gates even though those differences change the observed
+label on a vanishing fraction of inputs.
+
+Two sources of error might be expected to overwhelm
+such a preference. First, discretization of the vote
+can hide differences much smaller than the inverse
+number of gates. Second, fitting a gate changes the
+residual presented to the rest of the network.
+We use a diffuse group of signs within each gate to
+control the first effect. For the second we use a
+comparison between actual discovery times and times
+computed from the initial cubic correlations. The
+proof extends the case of equal weights in \cite{beyond}
+and the timing estimates of \cite{general,clean}.
+We give the new estimates below, including the precision
+needed to compare two nearly equal strengths and to pass
+from one comparison to an entire random permutation.
+
+\input{model}
+\input{signal}
+\input{times}
+\input{fit}
+
+\begin{thebibliography}{9}
+\bibitem{beyond} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../beyond-taylor/paper.pdf}{\emph{Beyond every fixed
+Taylor order in a wide tanh network}}.
+\bibitem{general} Same authors,
+\href{../general-vote/paper.pdf}{\emph{High-degree Boolean
+votes learned from a cubic signal}}.
+\bibitem{clean} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of
+a sum of hidden five-bit rules}}.
+\bibitem{race} Same authors,
+\href{../selection/paper.pdf}{\emph{Which feature wins in
+a wide tanh network?}}
+\bibitem{plackett} R.~L.~Plackett, The analysis of permutations,
+\emph{Applied Statistics} 24 (1975), 193--202.
+\end{thebibliography}
+\end{document}

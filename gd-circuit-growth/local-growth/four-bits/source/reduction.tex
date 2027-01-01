@@ -1,0 +1,191 @@
+\section{Reduction to four small flows}\label{sec:red}
+
+Write $P$ for orthogonal projection off the span of
+the input bits, also removing the independent standard
+normal $G$ when it is adjoined. For an odd prototype
+$g\in\mathcal O_4$ put
+\[
+ Q_g(z)=-\sum_{i<j<l}\E[g X_iX_jX_l]z_i z_j z_l,
+              \qquad \lambda_g=\max_{|z|=1} Q_g(z).
+\]
+We may pass to a subsequence with one fixed prototype
+on the first four bits after permutations and sign
+changes. We have $\|\E[Y\mid X]-g\|_2=o(1)$ and
+$\E\Var(Y\mid X)=o(1)$ by condition 3.
+
+\paragraph{Canonical forms.}
+An odd rule on four bits has only linear and cubic
+terms. Arbitrary signed permutations of the four
+triples can be realized by signed permutations of
+the bits. Indeed to prescribe signs $r_i$ on the
+triples omitting bit $i$, multiply bit $i$ by
+$r_i\prod_j r_j$. Make all nonzero cubic coefficients
+negative. Up to permutation, the possible magnitudes
+are
+\[
+ (0,0,0,0),\quad (b,0,0,0)\ (b=\tfrac12\text{ or }1),
+\]
+and the following four more cases. Put
+$S=\sum_{i=1}^k X_i$, $U=\sum_{i=k+1}^4 X_i$,
+$l=4-k$, $\chi=X_1 X_2 X_3 X_4$, and write
+\begin{equation}\label{eq:q}
+        g_0=Pg=-\chi(c S+b U).
+\end{equation}
+Then $c$ is the magnitude on each triple omitting a bit
+of the first group, $b$ on each triple omitting a bit
+of the second group.
+\begin{equation}\label{eq:table}
+\begin{array}{c|cccc|c}
+ \text{case}& k&l&c&b&u_0\\\hline
+ \mathrm{E}&2&2&1/4&1/4&1\\
+ \mathrm{P}&2&2&1/2&0&1/\sqrt2\\
+ \mathrm{A}&1&3&3/4&1/4&(\sqrt{33}-3)/4\\
+ \mathrm{B}&3&1&1/2&0&\sqrt{2/3}
+\end{array}
+\end{equation}
+This short list follows by taking all $2^8$ assignments
+on $X_4=1$. For each, average its product with the four
+triple characters on that slice, take magnitudes and
+sort. The check is in \texttt{verification/check.py}.
+The selector is case P after sign changes.
+
+In the zero case the rule is linear and hence a signed
+bit, by comparing coefficients in its square. For a
+single triple we can use the projected three-bit result
+of \cite{sym} (parity for $b=1$, majority for $b=1/2$).
+In fact a variable outside this triple could appear only
+linearly, which by conditioning on the others would
+force the entire function to be that signed variable.
+On three bits an odd sign rule is a signed bit,
+a signed parity or a majority of signed bits, by the
+16 choices on one slice. Thus these cases are already
+settled. We work with \eqref{eq:table} from now on.
+
+\paragraph{Maximizing directions.}
+The positive maximizing vector of $Q_g$ has value
+$u_0 t_0$ on each bit of the first group, $t_0$ on
+each of the second, and zero elsewhere, where
+\[
+        t_0=(ku_0^2+l)^{-1/2},\qquad
+ \lambda_g=t_0^3 u_0^{k-1}(kc+lb u_0)
+                  >1/(2\sqrt{27}).
+\]
+To see this first take absolute values. For fixed
+positive group norms, maximize the sum of products by
+taking all entries in each group equal. This follows
+by Cauchy--Schwarz for the sums and the elementary
+symmetric mean inequality for the pairs and products.
+Equivalently, with $z_i\ge0$, the cubic is a sum of
+two terms, each an elementary symmetric polynomial
+on the first group times one on the second. In every
+group of size at least two a positive term has
+positive degree there. Maximizing
+$u^{k-1}(kc+lb u)/(ku^2+l)^{3/2}$ over $u\ge0$
+gives exactly the indicated unique $u_0$ by differentiation,
+including comparison with the boundary values.
+The second derivative is strictly negative at $u_0$.
+Within each group of size at least two there is also
+strictly negative spherical curvature in the zero-sum
+directions. For any pair in that group the pair's
+sum and product each decrease to second order under a
+norm-preserving rotation away from equal positive
+values, and at least one enters with a positive
+coefficient. Symmetry makes the Hessian scalar on
+these directions with no cross terms to the other
+subspaces. Unused coordinates have spherical curvature
+$-3\lambda_g$. Thus all maxima are nondegenerate.
+The possible sign choices must preserve every nonzero
+triple and hence preserve $g_0$. They take each
+maximizing direction to the indicated positive one.
+
+\paragraph{What the network comparison gives.}
+Apply the first nonlinear feature theorem of
+\cite{first} with the finite-direction comparison
+of \cite{rigid,sym}. It suffices to analyze the
+gradient flow in $(a,p)$ of
+\begin{equation}\label{eq:Gaussian}
+ J=\tfrac12\|g_0-aP\phi(p^\top(X,G))\|_2^2,\qquad
+   p(0)=e_G+d^{-1/2}e,\qquad
+               a(0)=d^{-3/2}c_3\lambda_g/\sigma^2,
+\end{equation}
+where $e_G$ is the Gaussian axis and $e$ is the
+positive maximizing vector above. The required
+conclusion is convergence to zero loss after resetting
+at $|p-e_G|=\rho$, uniformly for all sufficiently
+large $d$. More precisely, for each tolerance the
+loss should fall below it in a bounded amount of time
+from reset.
+
+Here we justify the finite-direction application.
+The proof for the three-bit case in the section on
+perturbations in \cite{sym} applies verbatim to a fixed
+finite set of nondegenerate maxima, with a possibly
+different number of identical projected flows. Its
+requirements are a fixed gap away from their small
+neighborhoods, strict local curvature, bounded label,
+vanishing $L^2$ perturbation of the target, and
+$B>\sigma^2/(12c_3^2\lambda_g^2)$. They hold by the
+calculation above and the hypothesis on $B$.
+In more detail, the first-feature prescription selects
+a direction tending to this finite set. After simultaneous
+orientation of its readout and input, use the nearest
+maximizer as reference. Up to reset compare at equal
+displacement radius $x$ from the base axis. In the
+$\log x$ clock the angular variable $(p-e_G)/x$
+is strictly damped by the negative spherical Hessian
+at $e$ in the leading field $\nabla Q_g/(3Q_g)-\theta$
+at direction $\theta$. The amplitude $a/x^3$ is
+damped at rate of order $x^{-4}$ and enters the
+angular equation at order $x$. The Gaussian substitution
+and perturbation errors in these two normalized equations
+are, after division by the respective rates,
+\[
+ O\left(\|\E[Y\mid X]-g\|_2+
+                  (\log d)^{A_0}/(\sqrt d\,x)\right)
+\]
+for some fixed $A_0<A$, as in \cite{rigid,sym}.
+The substitution estimates there are simultaneous for
+any fixed number of reference curves. Taking suprema
+from $x=(\log d)^A/\sqrt d$ to reset and integrating
+the damped inequalities gives $o(1)$ discrepancies
+by absorbing an $O(\rho)$ feedback. All maximizing
+directions here have exactly the same projected loss
+curve by sign symmetry. On any bounded time from
+reset we thus obtain $o(1)$ loss error by continuous
+dependence. The comparison of \cite{first} and
+monotonicity of its population loss through the
+additional $\log\log d$ time give the stated sufficiency
+test. The additional variance of the label vanishes.
+
+\paragraph{The reduced equations.}
+In \eqref{eq:Gaussian} unused coordinates stay zero by
+independence. Permutation symmetry preserves equal
+weights in each group. Denote these two weights by
+$s,t$, the Gaussian weight by $r$, and put
+\[
+ H=P\phi(sS+tU+rG),\qquad
+       T=\E g_0 H,\qquad D=\|H\|_2^2,\qquad
+ J=\tfrac12\|g_0-aH\|_2^2 .
+\]
+Thus $2J=\|g_0\|_2^2-2aT+a^2D$. The flow is
+\begin{equation}\label{eq:flow}
+  \dot s=\frac a{2k}(2T_s-aD_s),\quad
+  \dot t=\frac a{2l}(2T_t-aD_t),\quad
+  \dot r=\frac a2(2T_r-aD_r),\quad
+  \dot a=T-aD .
+\end{equation}
+It is Euclidean gradient flow in
+$z=(\sqrt k\,s,\sqrt l\,t,r,a)$, which we use
+for distances and gradients. It exists globally
+because energy dissipation bounds its length on
+finite intervals. The noise coordinate remains
+nonnegative by symmetry and uniqueness. Initially
+\[
+  t=\tau=t_0/\sqrt d,\qquad s=u_0\tau,\qquad r=1,\qquad
+            a=b_0\tau^3,\qquad
+     b_0=c_3 u_0^{k-1}(kc+lb u_0)/\sigma^2.
+\]
+By Taylor expansion $T=\sigma^2 b_0\tau^3+O(\tau^5)$,
+$D=\sigma^2+O(\tau^2)$. Thus the initial loss is
+strictly below $\|g_0\|_2^2/2$ for sufficiently small
+$\tau$, and $a$ stays positive.

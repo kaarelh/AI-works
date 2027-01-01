@@ -1,0 +1,110 @@
+
+\section{The growing neuron learns its own rule}
+\label{sec:isolate}
+
+Take the start of a growth episode at the reference
+crossing of $K$ on block $j$. We assume
+\eqref{eq:fitbound} and inverse-power tracking.
+Simultaneously negate its row and readout if necessary.
+Writing $w_*=(u,v_*)$ on and off the chosen block,
+$x=|u|$, $y=\sqrt d\,x$, we have at entry
+\begin{equation}\label{eq:start}
+ y=K+O(d^{-c}),\quad u/x=\theta_j+o(1),\qquad
+ \frac{a_*}{x^3}=c_3\lambda_j/\sigma^2+o(1),\qquad
+ |v_*-v_*^0|\lesssim N/\sqrt d .
+\end{equation}
+Indeed $S(z_*)$ has leading term $K^3\lambda_j$
+by Lemma~\ref{lem:order}, and all other block coordinates
+are $O(\sqrt{\log N})$ before dividing by $\sqrt d$.
+The nuisance norm starts at $1+o(1)$ and the coordinates
+of $v_*^0$ have magnitude at most $N/\sqrt d$ with high
+probability. The remaining list can be compared to its
+reduced path with this one row omitted. The fixed-state
+deletion error and the path error of Lemma~\ref{lem:track}
+are inverse polynomial. The definition of the actual
+$p$ has not changed since the omitted feature is
+explicit in it. Hence the starting conditions of
+Lemma~\ref{lem:fast} hold.
+
+\paragraph{The effective objective.}
+Put
+\[
+       T_R(w)=\E f_R\phi(w^\top X),\qquad
+       q(w)=\|P\phi(w^\top X)\|_2^2 .
+\]
+Under the provisional conditions of Lemma~\ref{lem:fast},
+during growth the effective equations are
+\begin{align}
+ \dot a_* &= T_R(w_*)-a_*q(w_*)+O(x^3 e_y),\notag\\
+ \dot w_* &=a_*\big(\nabla T_R(w_*)-
+                          \tfrac12 a_*\nabla q(w_*)+
+                                   O(x^2 e_y)\big)+O(d^{-80}),
+ \qquad e_y=d^{-0.46}+C N^2/y .\label{eq:effective}
+\end{align}
+On the subsequent bounded-parameter portion the additive
+errors in both equations are $O(d^{-0.46})$.
+
+To prove this, the empirical target and self-interaction
+estimates of \cite{sample,first} give
+\begin{align*}
+  \frac{|R(z_*)-b T_R(w_*)|}{y^3}
+   +\frac{|\nabla_z(R(z_*)-b T_R(w_*))|}{y^2}
+       &\lesssim d^{-0.48}+d^{-c}/y,\\
+  \left|\|H_*\|_n^2-q(w_*)\right|
+     +\left|\nabla_{w_*}(\|H_*\|_n^2-q(w_*))\right|
+       &\lesssim d^{-0.48}.
+\end{align*}
+For the first line use $Y_0$ with its population
+linear part subtracted. Its scaled empirical target
+errors at the initial row are inverse polynomial by
+the centered single-row estimate. The error in the
+unprojected physical gradient is $\pl\sqrt{d/n}$ by
+the net bound. After multiplication by $b/\sqrt d$ it
+is inverse polynomial. Taylor expansion through degree
+two for the empirical low correction uses the initial
+estimates and third derivative cost $O(b d^{-3/2})$
+times the error in the low target coefficients. This
+gives the display. Use $y=\sqrt d$ for these estimates
+after growth.
+
+The contribution of the reduced fit to be subtracted
+in the scaled equation is
+\[
+  \ip{H(z)}{H^\top U+T(V)}_n + L(z)^\top p_0
+\]
+at $z=z_*$. For $p_0-p_\tau$ and the high term
+the tests of the reduced path at the omitted initial
+row obey \eqref{eq:omitted}, also in the needed
+derivatives. This is why the fitted variables were
+included in the deletion argument. The fit at the
+actual bulk state changes these tests by $d^{-c}$,
+and in the first derivative by $d^{-1/2-c}$, by
+\eqref{eq:lip}, the weighted stacks and the single-row
+derivative bounds. Expand the high test through order
+two and the low test through order one. Their directional
+remainder coefficients cost respectively
+$\pl d^{-3/2}\sqrt m$ and
+$\pl d^{-1}M^{-1/2}\sqrt m$, both $O(d^{-0.48})$.
+One may leave a direction free for a first derivative
+estimate. Thus in the same value and derivative norms
+as in the first line above their contribution is
+$O(d^{-0.48}+d^{-c}/y)$. For $L^\top p_\tau$, at the
+initial row the value is $O(N)$ by the low vector
+approximation in \eqref{eq:shift}, and throughout
+the physical gradient after division by $b$ is
+$O(\sqrt m/(b\sqrt M))=O(d^{-1})$.
+This contributes $O(N/y^2)$ to the two normalized tests.
+
+Finally the difference from the reduced fit due to
+$E,Q_0$ costs, after division by $b$ in physical
+value and gradient,
+\[
+    C b^{-1}
+   (d^{-0.44}|E_b|+ M^{-1/2}|Q_0|+|E_o|),
+\]
+by \eqref{eq:cross} and bounded empirical derivatives.
+Substitution of \eqref{eq:fast} proves
+\eqref{eq:effective}. The term $|E_o|$ for a
+growing $y$ costs at most
+$\pl(d^{-c}+y^3d^{-0.82})/b$, absorbed even after
+dividing by $x^3$, using $y\ge K/2$.

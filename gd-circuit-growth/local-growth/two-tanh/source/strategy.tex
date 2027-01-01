@@ -1,0 +1,82 @@
+\section{The comparison}\label{sec:plan}
+A list of functions is a matrix with the functions as rows,
+in the population $L^2$ space unless a subscript $n$ indicates
+the empirical inner product. For a scalar function write
+$\|\cdot\|_2,\|\cdot\|_n$ for the two norms. A bound with
+$\|\cdot\|_\sq$ means both. Use $|\cdot|$ for vector or
+Frobenius norm, $\|\cdot\|$ for operator norm, and specify
+the underlying function norm if needed. Write $A\pl B$ if
+$A\le(\log d)^{O(1)}B$. We use $\sm$ for an error bounded
+by $d^{-c}$ for some fixed $c>0$, allowing the exponent to
+decrease between occurrences. Uniform statements below hold
+on events of probability tending to one. The time interval
+for all comparison estimates is $[0,T]$ for an arbitrary
+\emph{fixed} $T$.
+
+\paragraph{Separating the high degrees.}
+Write $h^0=\phi(W^0 X)$, $z^0=V^0 h^0$. For standard Gaussian
+$Z$ set $q_1=\E\phi(Z)^2$, $\kappa=\E\phi'(\sqrt{q_1}Z)$.
+Define two fixed families
+\[
+ G_1=P^\perp h^0,\qquad
+ G_2=P^\perp\big(\phi(z^0)-\kappa z^0\big),\qquad
+ S(\theta)=G_2^\top a+\kappa G_1^\top V^\top a.
+\]
+The constants $\sigma_1^2,\sigma_2^2$ are the respective
+limiting squared norms of a row, given explicitly in
+Section~\ref{sec:frames}. They are strictly positive.
+We compare to
+\begin{equation}\label{eq:ell}
+ \ell(\theta)=\tfrac12\left(\sigma_2^2 |a|^2+
+                  \kappa^2\sigma_1^2|V^\top a|^2\right).
+\end{equation}
+The reference flow $\bt=(W^0,\bV,\ba)$ starts at initialization
+and solves $\dot{\bt}=-\nabla\ell(\bt)$. Put
+$D=\dot{\bt}$, $R=S(\bt)$, $\dot R=S'(\bt)D$.
+In particular $\dot{\bV}=-\kappa^2\sigma_1^2\ba(\bV^\top\ba)^\top$.
+This is a high-degree comparison only. The low degrees are
+fit rapidly with a small change of readout.
+
+\begin{theorem}[Finite-time description]\label{th:track}
+Under the hypotheses of Theorem~\ref{th:main}, on $[0,T]$,
+$\sup|\theta-\bt|\to0$ in probability. For every $0<t_0<T$,
+\[
+ \sup_{t_0\le t\le T}
+ \left(\|F_\theta-Y-R\|_n+
+          |L_n(\theta)-\ell(\bt)|\right)\ \xrightarrow{\Pp}\ 0 .
+\]
+At some fixed $t>0$ the Frobenius distance $|V(t)-V^0|$
+is bounded below by a positive constant with high probability.
+\end{theorem}
+Since $|\ba|\le|\ba^0|e^{-\sigma_2^2 t}$ and
+$\|\bV\|\le\|V^0\|$, the reference loss decays exponentially.
+We transfer the resulting small empirical loss to the test
+distribution in Section~\ref{sec:gen}.
+
+\paragraph{Why compare energies?}
+Within a small parameter ball a few rows can change their
+preactivations substantially. A uniform comparison of all
+gradients in this ball would be demanding. We need only scalar
+tests with $R,\dot R$ and a derivative along the moving reference.
+For $\Delta=\theta-\bt$ and $\delta=|\Delta|$ define
+\[
+ \mathcal E=L_n(\theta)-\ell(\bt)-\ip{\nabla\ell(\bt)}\Delta .
+\]
+The scalar tests will show
+$\mathcal E=\tfrac12\|F_\theta-Y-R\|_n^2+O(\delta^2)+o(1)$.
+Differentiating $\mathcal E$ leaves the negative square of
+the velocity difference and a single directional derivative
+to bound. We construct a direction close to $D$ that makes
+almost no change to the fitted low degrees. We can do so by
+omitting the few rows with large preactivation changes from
+the readout part of that direction.
+
+Write $\chi$ for the column of all distinct Walsh characters
+in degrees one and three. Let $\Lambda$ have diagonal value
+$\sqrt{m/d^j}$ on degree $j$, and set
+$M=m/d$, $N=m/d^3$. For a matrix of functions $u$ write
+$Pu=L_u\Lambda\chi$, so $L_u$ denotes its normalized low
+coefficients. In particular $B=L_{h^0}$ and
+$C=L_{\phi(z^0)}$. These matrices will be well conditioned,
+including on removal of any sufficiently small fraction of
+the rows of $C$.

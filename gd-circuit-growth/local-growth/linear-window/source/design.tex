@@ -1,0 +1,132 @@
+\section{The fast and slow variables}
+Write $|\cdot|$ for Euclidean length including on lists
+and derivative tensors, $\|\cdot\|$ for operator norm,
+and $\|\cdot\|_n$ for the empirical second norm. Put
+$N=\log d$. The notation $\pl$ allows fixed powers
+of $N$ independent of $A_*$. We use $d^{-c}$ for a
+bound by an inverse power with exponent that may
+decrease at each use. Let
+\[
+ b=\sqrt{d D},\qquad M=m/d,\qquad s=b/\sqrt m,\qquad
+ A=b a .
+\]
+In particular $s\ge d^{\delta/2}$,
+$s\le\sqrt M$ and $D=M s^2$. Write $\Emp$ for
+sample expectation and $\pi_n h=\Gamma^{-1}\Emp X h$
+for the linear coefficient, where $\Gamma=\Emp XX^\top$.
+For each row use the features
+\[
+ H(z)=h(z)-X^\top\pi_n h(z),\qquad
+ L(z)=M^{-1/2}\pi_n h(z),\qquad R(z)=b\Emp H(z)Y .
+\]
+Write $H,L$ for their stacks, with rows acting by
+empirical inner product and ordinary inner product
+respectively. Transposes denote adjoints. Write $R$
+for the list of $R(z_i)$, with context distinguishing
+function and list. Define
+\begin{align*}
+ C&=HH^\top,\qquad J=M^{-1}\Gamma^{-1},\qquad
+ y_0=b M^{-1/2}\pi_n Y,\qquad p=J^{-1}(L^\top A-y_0),\\
+ G(z)&=R(z)-H(z)H^\top A-L(z)^\top p .
+\end{align*}
+The differentiation in $G$ holds the list fixed. Thus
+$G(z)=-b\Emp h(z)(F-Y)$. Interpolate updates linearly
+in physical time. Dropping additive errors of at most
+$d^{-150}$ in norm, the equations are
+\begin{equation}\label{eq:physical}
+      \dot A=R-C A-Lp,\qquad
+                  D\dot z_i=A_i\nabla G(z_i).
+\end{equation}
+The same equations hold after deleting one neuron
+throughout training, without changing any normalizations.
+For the interpolation claim use the descent argument
+of \cite[section on the initial transient]{time} with
+$k=1$. On the physical ball of radius $d^{30}$ the
+first two loss derivatives are at most $d^{120}$ by
+direct differentiation. Initial loss is bounded with
+high probability as there, by the design estimates
+below. Descent along the steps bounds the total integral
+of squared speed by a constant, excluding exit up to
+$T$ by Cauchy--Schwarz. The change in gradients during
+a step times any of the scaling factors in \eqref{eq:physical}
+is far smaller than the stated error. Such errors may
+be included in all the estimates below.
+
+\subsection{Design estimates}
+
+Let $Z$ denote the list of scaled rows. Subscripts on
+$H,L,R$ denote orders of differentiation with respect
+to $z$, stacking over rows and flattening all derivative
+indices. We use the following estimates uniformly within
+$\max_i|z_i-z_i^0|\le N^{-2}$, including deletions.
+They hold with high probability for each fixed finite
+set of derivative orders.
+\begin{enumerate}
+\item $\|\Gamma-I\|+|\pi_n Y-\E XY|\le d^{-c}$.
+The spectra of $C$ and $L^\top L$ stay in a fixed
+compact subinterval of $(0,\infty)$. In fact for a
+constant $\sigma^2>0$, $\|C-\sigma^2 I\|\le d^{-c}$.
+The same is true for the population high Gram matrix,
+and the stacked coefficient error $(\pi_n-\pi)h$ has
+operator norm at most $d^{-c}$ with $\pi h=\E Xh$.
+\item $\|H_j\|+\|L_j\|\lesssim1$ at every order. At a
+single row, $\|L(z)\|\lesssim M^{-1/2}$ and
+$\|H_j(z)\|+\sqrt M\|L_j(z)\|\lesssim d^{-1/2}$ for
+$j\ge1$.
+\item For a deleted row $i$, uniformly at $|z-z_i^0|\le1$,
+and for polynomially many vectors $u,v$ independent
+of $z_i^0$ conditionally on the other rows and the data,
+\begin{equation}\label{eq:held}
+  |H_j(z)u|\pl b^{-1}\|u\|_n,\qquad
+                    |L_j(z)v|\pl m^{-1/2}|v|,\qquad j\ge0 .
+\end{equation}
+In particular every $|R_j(z)|\pl1$. The analogous
+high test holds for the population conditional mean.
+\end{enumerate}
+
+These follow from the design lemma of \cite{time} with
+$k=1$ and first remaining degree three. To verify this
+specialization, its diagonal normalization on the low
+space is now a scalar comparable to $\sqrt M$, so we
+replaced it by $\sqrt M$. The kernel bounds use
+$1/b^2=\max(1/n,d/m^2,d^{-3})$,
+$m/d^3\le d^{-\delta}$, $d/m\le d^{-\delta}$ and
+$m/n\le d^{-\delta}$. The positive-order single-row
+operator bound uses only the empirical covariance,
+via Schur multiplication by the correlation matrix
+of the inputs. The higher derivative used to terminate
+the Taylor and moment estimates can have order $50$
+here. The high Gram argument and the sampling of
+joint stacks require only the indicated polynomial
+gaps. In particular no empirical uniform fourth-moment
+bound for linear functions, nor any condition on
+$d/\sqrt m$ or $\sqrt m/D$, is used in these design
+estimates. In \eqref{eq:held} take paths of the deleted
+run on a deterministic polynomial mesh and interpolate,
+using the crude polynomial bounds above. This works
+also for the vectors $(H^-)^\top A^-$ and $p^-$ from
+that run, simultaneously for every deletion, with a
+negligible additive $d^{-100}$ allowed. The superscript
+minus always refers to the deleted run.
+
+\subsection{Envelopes}
+Choose fixed small positive $\lambda,\mu$. Define
+\[
+        w(t)=1+s e^{-\lambda t},\qquad
+        v(t)=s\sqrt M e^{-\mu Mt},\qquad u(t)=w(t)+v(t).
+\]
+Here $w(t)$ is scalar, distinct from an input weight
+$w_i$. For fixed $c_0>0$ determined by the lower
+spectral bounds take both rates below $c_0/4$. We
+will use the convolution estimates
+\begin{equation}\label{eq:conv}
+  \int_0^t e^{-c_0(t-z)}u(z)\dif z\lesssim w(t),\qquad
+  \int_0^t M e^{-c_0M(t-z)}u(z)\dif z\lesssim u(t).
+\end{equation}
+These follow by integrating the exponentials. Also
+\begin{equation}\label{eq:small}
+ \max_{[0,T]} w u /D\lesssim M^{-1/2},\quad
+ w^2/D\lesssim 1/M,\quad
+             \int_0^T w u /D\lesssim N^{-A_*}+M^{-1}.
+\end{equation}
+Constants can be fixed before $A_*$.

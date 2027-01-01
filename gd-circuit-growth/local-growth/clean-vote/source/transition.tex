@@ -1,0 +1,276 @@
+\section{The joint transition equations}\label{sec:transition}
+A difficulty in applying the disjoint-rule analysis
+directly is that the old parameters now move by much
+more than the scale of sampling errors. We let them
+move and control their effect on the bulk by
+\eqref{eq:tube}. We also translate the old coordinates
+by the small empirical correction $V/b$. This cancels
+a forcing term that could otherwise dominate the
+earliest stages of growth.
+
+Use linear interpolation between steps, with dot
+denoting physical time derivative. On the polynomial
+parameter bounds used here the vector fields below have
+additive errors at most $d^{-90}$ from interpolation.
+Indeed the crude sample derivative bounds on a ball of
+radius $d^{12}$ in \cite{seq} are $d^{60}$ through
+second order for the loss. The step assumption absorbs
+these and the polynomial changes of coordinates.
+
+Let $\mathfrak a$ be the bulk readout multiplied
+by $b$, $W_o=b(\Omega-\Omega_0)$, and put
+\begin{align*}
+ E_b&=\mathfrak a-U,\qquad E_o=W_o-V,\qquad
+      \bar\Omega=\Omega_0+E_o/b=\Omega-V/b,\\
+ J_0 Q_0&=L^\top E_b+C(W_o)-C(V)+b L_*a_* .
+\end{align*}
+Here $L_*$ denotes the low feature of the growing row
+and $H_*=D(w_*)$ its high feature. The actual low
+variable is $p_0+Q_0$. Use $x=|(w_*)_I|$, $y=\sqrt d x$,
+and on growth up to a fixed small $x=s$ set
+$J_*=y^3$, then $J_*=b$. The following are provisional
+bounds for the growing episode:
+\begin{itemize}
+\item $y$ starts at $K+O(d^{-c})$ and grows with
+$\dif y/\dif\tau\asymp y^5/q$ up to $x=s$.
+After that allow $O(q\log d)$ physical time.
+\item The old translated rows and fresh row are bounded
+and their input weights have total Euclidean distance
+at most $d^{-0.44}$ from the subspace $\mathcal S$
+in the product of the row spaces. Until $s$ we have
+$|w_*-w_*^0|\lesssim x$.
+\item For a fixed logarithmic power,
+\begin{equation}\label{eq:old}
+ |E_o|+|\dot E_o|+b(|a_*|+|\dot a_*|)
+           \pl J_*+d^{-c},\qquad |\dot w_*|\pl1.
+\end{equation}
+For instance the estimates below allow $q^{10}$ times
+these scales in normalized coordinates.
+\end{itemize}
+All powers in loose stops are taken large enough
+to contain the strict estimates established below.
+
+\begin{lemma}\label{lem:motion}
+Suppose at entry all three errors $E_b,E_o,Q_0$ and
+the Frobenius distance to the reduced path on the
+omitted list are at most $e_0\le d^{-c}$.
+Under the provisional bounds, the bulk distance
+remains inverse polynomial and
+\begin{equation}\label{eq:fast}
+     |E_b|+|Q_0|\pl d^{-c}+J_*d^{-0.44},\qquad
+     |E_b|_\infty\pl d^{-c}+J_*d^{-0.84}.
+\end{equation}
+The constants on the initial errors when included
+in $d^{-c}$ cost at most
+$\exp(O(q^{12}\log N))$.
+\end{lemma}
+
+\begin{proof}
+Subtract \eqref{eq:fit} in the actual bulk equations,
+keeping old motion as an external input. Write
+$\mathcal T=T(W_o)-T(V)+bH_*a_*$,
+$\mathcal C=C(W_o)-C(V)+b L_*a_*$.
+Then
+\begin{align}
+ \dot E_b&=-HH^\top E_b-L Q_0-H\mathcal T-\dot U,\notag\\
+ J_0\dot Q_0&=-L^\top LQ_0-L^\top(HH^\top E_b+
+                 H\mathcal T+\dot U)+\dot L^\top E_b+
+                          \dot{\mathcal C}.\label{eq:bulk}
+\end{align}
+By \eqref{eq:tube} on the whole segment and
+\eqref{eq:old} we have
+\[
+ |H\mathcal T|\pl J_*d^{-0.44},\quad
+ |H\mathcal T|_\infty\pl J_*d^{-0.88},\quad
+ |\mathcal C|+|\dot{\mathcal C}|
+        \pl M^{-1/2}J_*(1+|\dot V|/b).
+\]
+In the derivative of $C(W_o)-C(V)$ use
+$\dot E_o$ and the derivative difference times $\dot V$.
+The segment stays in the tube because $|V|/b\le d^{-0.96}$.
+
+Subtracting the reduced velocity in $\tau$ time
+gives
+\begin{equation}\label{eq:vel}
+ |Z'-\mathcal V(Z)|\pl
+ (1+|E_b|_\infty)(|E_b|+|Q_0|+J_*d^{-0.48})+d^{-80}.
+\end{equation}
+Indeed the extra high term is at most the norm of
+the first high derivative stack times
+$\|\mathcal T\|_n\pl J_*$. The other terms use
+the weighted low derivative stack, $U_i$ and
+$\nabla G(z_i)$ as in \cite{seq}. Provisionally stop
+at $|E_b|+|Q_0|\le 2d^{1.08}$,
+$|E_b|_\infty\le2 d^{0.71}$ and a sufficiently small
+inverse-power distance from the reduced path.
+Then $|\dot Z|\pl d^{-2}(\sqrt m+d^{1.79})$,
+giving $|\dot U|+|\dot V|+\|\dot L\|\le d^{-0.18}$
+by the differential bounds.
+
+For the two coupled inequalities use
+$HH^\top=\sigma^2\mathrm{Id}+O(d^{-0.48})$ and
+$L^\top E_b=J_0 Q_0-\mathcal C$. With
+$q_0=\sqrt M|J_0^{1/2}Q_0|\asymp |Q_0|$ the upper
+derivatives satisfy
+\begin{align*}
+  \dot q_0&\le M[-c q_0+C d^{-0.17}(1+|E_b|)
+                                 +N^C J_*d^{-0.44}],\\
+  \frac{\dif |E_b|}{\dif t}
+      &\le-c|E_b|+C(q_0+d^{-0.17})+N^C J_*d^{-0.44}.
+\end{align*}
+Integrating with the nondecreasing envelope and
+absorbing the small coupling proves the first bound
+in \eqref{eq:fast}. In each bulk coordinate, after
+scalar damping the forcing is at most
+\[
+    C(d^{-0.48}|E_b|+M^{-1/2}|Q_0|+d^{-0.17})
+                                 +N^C J_*d^{-0.88}.
+\]
+This proves the second. Integrating \eqref{eq:vel}
+in $\tau$ time costs, beyond inverse-power terms
+from the starting errors, at most logarithmic factors
+times
+\[
+ \int_{K/2}^{C\sqrt d}(y^3d^{-0.44}+y^6 d^{-1.28})
+                    y^{-5}\,\dif y+
+            d^{-2}(b d^{-0.44}+b^2d^{-1.28}).
+\]
+This is inverse polynomial. The Gronwall exponent
+for the bulk distance is $O(q^{12}\log N)$
+by \eqref{eq:env}. These estimates improve the
+provisional bulk stops with slack and prove the lemma.
+\end{proof}
+
+\subsection{Accuracy of the population equations}
+
+Use normalized coordinates $\omega$ for the translated
+old parameters $\bar\Omega$, and $(A_*,w_*)=(a_*/\gamma,w_*)$
+for the growing row. Put
+\[
+ \mathcal J=\tfrac12\|p-F_\act(\omega)-A_*\Phi(w_*)\|_2^2,
+                      \qquad \xi=\gamma^2 t .
+\]
+Here $p$ denotes the target in \eqref{eq:template}.
+In $\xi$ time each normalized parameter obeys
+\begin{equation}\label{eq:eff}
+    A'_i=\gamma^{-2}(-\partial_{A_i}\mathcal J+e_{A_i}),
+           \qquad w'_i=-\nabla_{w_i}\mathcal J+e_{w_i}.
+\end{equation}
+Under the hypotheses of Lemma~\ref{lem:motion},
+the errors through $x=s$ satisfy
+\begin{align}
+ |e_{A_*}|&\lesssim x^3(d^{-0.46}+N^3/y),\notag\\
+ |e_{w_*}|&\lesssim x^5(d^{-0.46}+d^{-c}/y+N^3/y^2),
+       \qquad
+ |e_{\rm old}|\lesssim d^{-c}/b+d^{-0.80}x^3 .
+ \label{eq:error}
+\end{align}
+For the remaining bounded-parameter phase all errors
+are $O(d^{-0.80})$. The normalization costs at most
+fixed powers of $q$, with one factor $\gamma^{-1}$
+for the readout gradient and two for the input gradient.
+
+\paragraph{Old rows.}
+In physical units subtraction of the fit from the
+actual old equations gives
+\begin{align*}
+ \frac{\dot E_o}b={}&
+  -\mathsf A(W_o)^*
+          \big(H^\top E_b+\mathcal T\big)/b
+  -(\mathsf A(W_o)-\mathsf A(V))^*\mathcal B(U,V)/b\\
+ &-\left(\mathsf C(W_o)^*Q_0+
+         (\mathsf C(W_o)-\mathsf C(V))^*p_0+\dot V\right)/b
+\end{align*}
+up to interpolation errors. The first term involving
+$E_b$ is bounded by $\pl d^{-0.44}|E_b|/b$ by
+\eqref{eq:tube}. In the second term the contribution
+of $H^\top U$ is bounded by
+$\pl d^{-0.44} |E_o| |U|/b^2$ by the same estimate
+through second derivatives. That of $T(V)$ is at
+most $\pl |E_o||V|/b^2$. The low terms cost
+$\pl M^{-1/2}(|Q_0|+|E_o||p_0|/b)/b$, and
+$|\dot V|\le d^{-0.18}$. Thus all these errors fit
+\eqref{eq:error}, using $|U|+|p_0|\pl d^{1.005}$.
+
+The remaining expression is
+\[
+ -\mathsf A(W_o)^*\mathcal T/b
+       +(\mathsf A(W_o)-\mathsf A(V))^* P_nY_0 .
+\]
+Its population version with the translation removed
+from both endpoints of the increments ($W_o,V$
+replaced by $E_o,0$) is precisely minus the projected
+old physical gradient. This uses stationarity at
+$\Omega_0$. The translation error costs
+$\pl (|V|/b)(J_*+d^{-c})/b$ by bounded derivatives
+and \eqref{eq:old}. The sample error is at most
+$\pl\sqrt{d/n}(J_*+d^{-c})/b$: in the second
+term integrate the fixed-label Hessian estimate
+along the segment. For the first term involving
+the old output increment, one also needs products
+of two first derivatives, whose unprojected moments
+have at most two linear forms and hence the same
+net bound. Terms involving $a_*$ use the value and
+first derivative bounds. This proves the old part
+of \eqref{eq:error} including the late phase.
+
+\paragraph{Growing row.}
+First retain only the reduced fit, target $Y_0$ and
+the growing row itself. The omitted-row estimates
+in the effective equation of \cite{seq} bound the
+difference of the driving scalar from the population
+target test $\E[\gamma r_\act\phi(w_*^\top X)]$ by
+\[
+       x^3 O(d^{-0.48}+d^{-c}/y+N/y^2)
+\]
+and the corresponding derivative error by $x^2$
+times the same bound inside $O(\cdot)$. Here
+the population self-interaction is kept in the
+gradient, with value and derivative errors
+$\pl\sqrt{d/n}$ times $|a_*|$. To recall the
+omitted-row calculation, use
+$H^\top U+T(V)$ and $p_0-c_3\sqrt m\,\ell$ as the
+high and low tests at the omitted initial row.
+Their Taylor coefficients in $z$ through order
+two and one respectively cost $d^{-c}$ by the
+independent deletion estimates. After division
+by $b$, the remainders use the directional third
+and second derivative bounds
+$\pl\sqrt m\,d^{-3/2}$ and
+$\pl\sqrt m\,M^{-1/2}d^{-1}$ in $z$ before this
+division. These also give the differentiated error
+on the move $|z_*-z_*^0|\lesssim y$. The deterministic
+shift costs $O(N)$ at the initial row before dividing by $b$, and
+$O(d^{-1})$
+in physical gradient after dividing by $b$.
+The initial empirical target error is $d^{-c}/b$,
+and its physical gradient error $\pl\sqrt{d/n}$.
+These are exactly the estimates in that calculation;
+the new label $Y_0$ is allowed by the sample bounds
+above. In particular the explicit shift is small
+because $|\ell|\le N^{-1.9}$ and its support has
+only $5q$ coordinates.
+
+Add back the high term due to $E_b$ and the low
+term due to $Q_0$. By \eqref{eq:tube} these cost
+\[
+    \pl (d^{-0.44}|E_b|+M^{-1/2}|Q_0|)/b
+\]
+in value and physical test derivative. The old
+output change $(T(W_o)-T(V))/b$ is kept in the
+population equation. Replacing it by the translated
+population increment has cost
+$\pl(|V|/b+\sqrt{d/n})(J_*+d^{-c})/b$ by the same
+first derivative product estimates as above.
+This gives \eqref{eq:error} by \eqref{eq:fast}
+and the factor $|a_*|\lesssim\gamma x^3$ in the
+input equation, with the latter bound imposed as
+a loose stop during growth. Even \eqref{eq:old}
+alone suffices if fixed powers of $q$ in the shift
+term are taken as in the stated $q^{10}$ allowance,
+since $q\le N^{1/100}$. In the late phase simply
+bound the entire bulk by
+$\pl d^{-0.44}(|U|+|E_b|)/b$ and the low error
+by $\pl M^{-1/2}(|p_0|+|Q_0|)/b$. The teacher,
+self and old terms use the direct bounded-parameter
+estimates. This gives the stronger late accuracy.

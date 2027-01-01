@@ -1,0 +1,146 @@
+\section{Putting the transitions together}
+\label{sec:assembly}
+We complete the proof of Theorem~\ref{th:learn}.
+The first transient and all intervals with no
+growing neuron use the bulk argument in \cite{seq,many}.
+We specify the induction because fitted parameters in
+different intervals refer to different stationary points.
+
+After $C\log d$ physical time the scaled bulk list is
+within inverse-polynomial Frobenius error of the
+initial reduced list, and $E_b,Q_0$ are inverse
+polynomial. This is the linear transient estimate of
+\cite{first} used also in \cite{seq}. The label is
+bounded, and there are no old neurons yet.
+During each period with no growing neuron the
+fast-variable argument in \cite{many} applies with
+the new fit \eqref{eq:fit}. The old block of the
+Hessian has lower bound $c/q$ at the fit by
+Lemma~\ref{lem:joint} and the sample comparison, with
+perturbations at most inverse polynomial as long as
+the scaled old displacement stays below $2d^{1.08}$.
+Its cross term with bulk readouts is inverse polynomial
+by \eqref{eq:tube} at the center and the derivative
+bounds. Thus the damping of the old errors is at
+rate at least $c'/q$ and the couplings to be absorbed
+are inverse polynomial, just as in \cite{many}.
+The allowed starting errors at such a restart are
+\begin{equation}\label{eq:restart}
+ |E_b|+|E_o|+|Q_0|\le d^{1.08},\qquad
+               |E_b|_\infty+|E_o|\le d^{0.71}.
+\end{equation}
+They become inverse polynomial within $Cq\log d$
+physical time, while the bulk distance stays inverse
+polynomial by the integrated velocity estimate
+of that proof and \eqref{eq:env}.
+
+At a reference crossing of $K$ in
+Lemma~\ref{lem:schedule}, omit the winner for the
+analysis and continue the reduced bulk on the smaller
+list, with the old optimum still unchanged. The fit
+changes by at most $d^{-0.46}$ in the retained variables.
+The actual low variable is unchanged since it includes
+the growing row explicitly. Thus all hypotheses on
+initial errors hold for Lemma~\ref{lem:motion}, and
+the translated old parameters start within
+$d^{-c}/b$ of the physical old optimum. In particular
+their normalized initial error also has this order
+with a possibly smaller fixed exponent.
+The fresh weight on $I$ has norm
+$x=(K+O(d^{-c}))/\sqrt d$ and is directed within
+$o(1)$ of the equal direction on $I_j$, orienting
+the sign pair as needed. Outside $I$ the initial
+coordinates change by at most $d^{-c}/\sqrt d$ in
+norm since the reference does not move them. The
+Gaussian initial nuisance norm is $1+o(1)$ and
+its coordinate maximum at most $N/\sqrt d$
+simultaneously for all candidates. Finally
+\[
+           \frac{a_*}{\gamma x^3}
+                 = c_3\lambda/\sigma^2+o(1)
+\]
+by the reduced-path estimates and
+\eqref{eq:active}. These are the initial data for
+the transition argument. Applying it simultaneously
+with Lemma~\ref{lem:motion}, stopping provisionally
+at the loose bounds there, validates the comparison
+until the new joint fit is reached.
+
+The total cost in $v$ time of this growth and capture
+is $O(N^2 K^{-4}+q N/T)=o(\Delta)$ by integrating
+$\dif y/\dif\tau\asymp y^5/q$ and allowing $O(qN)$
+physical time at fixed scale. Round up to an integer
+physical time within the final relaxation. By
+\eqref{eq:gap} and Lemma~\ref{lem:schedule} the switch
+is within the allowed range and the retained list
+can be followed so far. At the switch enlarge $\act$
+and use the new stationary point and fit. The actual
+joint parameters are within $O(d^{-0.795})$ of the
+new physical optimum since the translation is
+$O(d^{-0.96})$. Multiplying by $b$ gives
+$O(d^{0.705})$ and the new $V$ is at most $d^{0.54}$.
+The bulk and low differences before the switch satisfy
+\eqref{eq:fast}, the low variable itself is continuous
+across the change of reference, and the two fits
+have readouts bounded coordinatewise by logarithmic
+powers and total norms $\pl\sqrt m$. These facts
+give \eqref{eq:restart} with slack.
+
+After the second relaxation of $Cq\log d$ physical
+time end the discovery interval and repeat. Even
+the last relaxation ends before $t_{\rm end}$ by
+\eqref{eq:gap}. The inverse powers are uniform:
+the entering bulk distance and fast errors at each
+crossing obey the recurrence
+\[
+        e_{\rm next}\le \exp(C q^{12}\log N)
+                                (e_{\rm now}+d^{-c_0})
+\]
+for some fixed $c_0>0$. Indeed the profile
+differentials, the damped inequalities and the
+integrated velocity error are linear in small
+starting errors up to the displayed factor. The
+product in \eqref{eq:vel} has only bounded extra
+factors on such errors or contributes the integrable
+growing terms in the proof of Lemma~\ref{lem:motion}.
+The new old-row error at each restart uses the
+absolute terminal accuracy of the joint relaxation.
+Thus the $O(q)$ restarts cost $d^{o(1)}$. This
+also allows a single looser inverse-power exit
+boundary for the bulk comparison throughout.
+
+\paragraph{Prediction.}
+Outside the discovery intervals after the initial
+transient the test output is
+\[
+                \Pi Y+\gamma F_\act(\omega^\act)+O(d^{-c})
+                         \quad\text{in second norm}.
+\]
+In fact the bulk high norm is $O(|\mathfrak a|/b)$
+by the population high frame, and the empirical
+linear coefficient vector equals
+$\pi_nY+\Gm^{-1}(p_0+Q_0)/(bB)$.
+Its transfer to population uses the bulk low frame
+comparison in \cite{seq} and the bounded-weight
+coefficient tests on old rows. Lemma~\ref{lem:schedule}
+and the inverse-power distance bound give only
+$\pl d^{-1/2}$ input-weight displacements in the
+bulk, including the initial transient by \cite{seq}.
+
+Here $\|\Pi Y\|_2=O(q^{-1})$. At the final time
+\eqref{eq:shifts} and $h_q-h=O(q^{-1})$ give the
+asserted joint parameter recovery, including
+$\gamma/\gamma_0=1+O(q^{-1})$. The bounded derivative
+of the projected sum near its template gives
+\[
+             \gamma F_\act(\omega^\act)
+                =\gamma_0\sum_j G_j+o(1)
+                =\sqrt{2/\pi}\,Z_q+o(1)
+\]
+in second norm. Since $Z_q$ converges in distribution
+to a standard normal, its probability of being near
+zero tends to zero as the neighborhood shrinks.
+Also $\E |Z_q|\to\sqrt{2/\pi}$ by bounded second
+moment. These two facts give respectively the sign
+and squared errors claimed in the theorem.
+\hfill$\square$

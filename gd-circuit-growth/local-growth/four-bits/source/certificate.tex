@@ -1,0 +1,279 @@
+\section{Certificate for Lemma~\ref{lem:entry}}
+
+The command \texttt{python3 verification/check.py}
+runs the entire interval proof. It uses Arb via
+python-flint for rigorous real balls. SciPy and
+NumPy propose untrusted polynomial curves, step
+sizes and matrix bounds. No error estimate from a
+numerical integrator is used. The checks of finite
+algebra also use exact rational and symbolic operations
+(Python and SymPy).
+
+There are three phases. First, interval barriers from
+the infinitesimal initial conditions give a box at
+$t=.005$, using $t$ for the second group's weight
+as in \eqref{eq:flow}. To handle the long time and
+rapid readout relaxation, we keep using $t$ as clock
+through $t=.7$. Scalar differential inequalities
+certify enclosures on this interval. After this
+point we use ordinary flow time and bound the distance
+to an approximate path by the largest eigenvalue of
+the velocity derivative.
+
+\subsection{Gaussian moments and loss derivatives}
+
+Put $M_j(z,w)=\E\phi^{(j)}(z+\sqrt w\,G)$.
+We use $\partial_z M_j=M_{j+1}$ and
+$\partial_w M_j=M_{j+2}/2$ with continuous
+right derivatives at $w=0$. At $z=sS+tU$, $w=r^2$
+let brackets denote averaging over $S,U$ using
+binomial probabilities. Thus the quantities used in
+\texttt{terms.py} are
+\[
+ m=\langle M_1\rangle,\quad
+ u=\langle S M_0\rangle,\quad v=\langle U M_0\rangle,\quad
+ T=\langle g_0 M_0\rangle,\qquad
+ D=1-m-u^2/k-v^2/l-r^2 m^2 .
+\]
+Average opposite assignments together by symmetry.
+Differentiate in $s,t,r$ using the two identities
+to evaluate \eqref{eq:flow} and its Jacobian.
+Only $M_0,\ldots,M_3$ are needed for the field
+and through $M_5$ for the Jacobian.
+
+\paragraph{Enclosing the moments.}
+Here are details of \texttt{heat.py}. The method
+is the Fourier table calculation of \cite{sym}, with
+period $64$, spatial grid $z=i/32$ through $7$,
+and variance grid $w=j/128$ through $134/128$.
+For $0\le h\le19$, $\Delta=2\pi/64$, $t_j=j\Delta$
+use
+\[
+ \frac2{64}\big({\bf1}_{h=0}z+{\bf1}_{h=1}\big)+
+ \Delta\sum_{j=1}^{1023}
+    \frac{t_j^h\sin(t_j z+h\pi/2)\exp(-w t_j^2/2)}
+                                      {\sinh(\pi t_j/2)}
+\]
+with absolute error at most
+\[
+                 10^5 h! e^{-112}+5\cdot 100^h e^{-150}.
+\]
+Indeed, periodize $M_1$ and use the Fourier transform
+$\pi t/\sinh(\pi t/2)$ of $\phi'$. Integrate from
+zero or differentiate as needed. For the translated
+copies, use Cauchy's inequality on radius-one disks with
+$|\phi'(x+v)|\le4(\cos1)^{-2}e^{2-2|x|}$ for real
+$x$, $|v|\le1$, by the formula for $\cosh$. Average
+over the Gaussian using $\E e^{2\sqrt w G}=e^{2w}$,
+then sum in both directions starting at distance at
+least 57, allowing an integration length of seven.
+This gives the first error bound. For the omitted
+frequencies bound the sum by the integral after 100
+of $3t^h e^{-1.5t}$, with logarithmic derivative
+at most $-1.31$. The program evaluates all grid
+entries by discrete Fourier transforms with 104-bit
+Arb arithmetic.
+
+From a grid point interpolate first in $w/2$, using
+the next derivative two indices higher for each power,
+then in $z$, keeping through index 19 at each step
+and bounding the first unused derivative for the Taylor
+remainder. The bounds
+\[
+       |M_h|\le C_h=4h!/(1.5)^{h+1}
+\]
+follow for $h\ge1$ from integration of
+$t^h/\sinh(\pi t/2)$ over $(0,\infty)$, expanding
+the reciprocal hyperbolic sine as a geometric series.
+Indeed $2\sum_{j\ge0}(2j+1)^{-(h+1)}\le4$,
+and $\pi/2>1.5$. For $h=0$ use $|M_0|\le1$.
+Reflect a negative argument by parity. The interpolation
+uses intervals for increments and requires only the
+grid point itself within the table. When an interval
+for $r^2$ extends below zero due to interval rounding
+or dependency, only its nonnegative values occur.
+All Taylor derivative bounds apply on the segment
+from the grid point to each actual value.
+
+For positive variance we also have the bound
+$\sqrt{h!/w^h}$ by differentiating the Gaussian
+density and using the Hermite norm. To tighten the
+interval field and Jacobian calculations when the
+lower bound on $w$ is greater than $.9$, we remove
+terms from tests against $g_0$ that vanish by
+orthogonality to $S,U$. In
+$\langle g_0 S M_j\rangle,\langle g_0 U M_j\rangle$
+for $j=1,3$ remove $M_j(0,w)$. In
+$\langle g_0 M_j\rangle$ for $j=2,4$ remove
+$z M_{j+1}(0,w)$. Use Taylor expansion in $z$
+through derivative index 12 (the even indices
+vanish at zero), bounding the remainder at index 13
+by the Gaussian estimate. These changes concern
+only the indicated tests, never the terms from $D$.
+
+\subsection{Starting box}
+
+For $t>0$ use $u=s/t$, $b_*=a/t^3$, $w=r^2$.
+Here $u$ now denotes the ratio of the hidden weights.
+Put
+\[
+  \mathcal L=T/t^3,\quad
+  P_s=2T_s/t^2-b_* tD_s,\quad
+  Z=2T_t/t^2-b_* tD_t,\quad
+  W=2T_w/t^3-b_*D_w .
+\]
+From \eqref{eq:flow}, provided $Z>0$,
+\begin{align*}
+ \frac{\dd u}{\dd\log t}&=(lP_s/k-uZ)/Z,\qquad
+ \frac{\dd w}{\dd(t^2)}=2lw W/Z,\\
+ \frac{\dd b_*}{\dd\log t}&=
+ \frac{2l(\mathcal L-b_*D)-3b_*^2 t^4 Z}{b_*t^4 Z}.
+\end{align*}
+All tested expressions other than the last denominator
+extend continuously to $t=0$. Let $w_1$ be the
+second right hand side at $t=0,u=u_0,w=1,b_*=b_0$.
+Here $b_0$ was given after \eqref{eq:flow} and is also
+$\mathcal L/D$ at this base point.
+
+\texttt{seed.py} certifies the following on $0\le t\le.005$
+with $u,b_*$ within $.00025,.06$ respectively of
+$u_0,b_0$, and $1+(w_1-.05)(.005)^2\le w\le1$.
+\begin{itemize}
+ \item $Z>0$, $w_1+.05<0$ and
+                   $|2lw W/Z-w_1|<.05$.
+ \item The numerator for each of $u,b_*$ is strictly
+ positive at its lower boundary and strictly negative
+ at its upper boundary.
+\end{itemize}
+For precision the program uses the computed midpoint
+for $b_0$ as center. Its interval evaluation of the
+true $b_0$ is checked strictly inside the interval
+used, and the slope center is evaluated at the
+computed center. Thus the above tests can equivalently
+be read with this computed center throughout.
+The computations use the same Taylor expansion at zero
+through index 12 with index 13 bounded using $w\ge.98$.
+Remove vanishing terms as above, also removing
+$z M_1(0,w)$ from $T$. Substitute $z=t(uS+U)$ and
+cancel powers before interval evaluation so no
+division by a vanishing quantity is needed.
+
+The inequalities give continuation from the initial
+$t=\tau$ to $t=.005$. Indeed the direction and
+amplitude have inward barriers, and $w$ remains
+between the two slope bounds integrated from
+$w(\tau)=1$. Strictness on a compact box gives
+\[
+     w(.005)\in 1+(.005)^2[\,w_1-.05,w_1+.05\,]
+\]
+for all sufficiently small $\tau$ by absorbing the
+omitted initial time $\tau^2$. The speed
+$\dot t=b_* t^5 Z/(2l)$ lies between positive
+constant multiples of $t^5$. Since
+$|r-1|=O(t^2)$, a sufficiently small fixed reset
+radius is reached at $t$ comparable to that radius,
+giving uniformly bounded time from reset to the box.
+
+\subsection{Testing approximate curves}
+
+The remaining integration uses \texttt{enclose.py}.
+On each slab in either clock, write its variable as
+$c+h u$ with $-1\le u\le1$. A proposed curve $p(u)$
+has degree at most five on each coordinate. For the
+first clock the second weight is exactly $c+hu$.
+The approximate coefficients are taken as input
+numbers with Arb enclosures. Include any jump between
+successive pieces in the new initial error.
+Write $V$ for the right hand side of \eqref{eq:flow}
+in the original variables and $\dot p=p'(u)/h$.
+For the two clocks respectively we need bounds on
+\[
+      V_i(p)-\dot p_i V_t(p),\qquad
+      V_i(p)-\dot p_i .
+\]
+Here $V_t$ refers to the velocity of the second weight.
+For each expression use its Taylor coefficients
+through degree four at $u=0$ and enclose the Taylor
+coefficient of order five on the entire slab for the
+remainder. The sum of the five absolute coefficient
+bounds and this remainder bound suffices. For this
+purpose the program uses truncated univariate series,
+including evaluation at an interval of centers to
+bound the last derivative. The coefficients of
+$M_j(z(u),w(u))$ are computed recursively by
+\[
+ \frac{\dd M_j}{\dd u}=z' M_{j+1}+\tfrac12 w' M_{j+2}
+\]
+up to order five, starting with the moment bounds
+above through index 13.
+
+\paragraph{First clock.}
+For the three coordinates $s,r,a$ let $e_i$ denote
+the absolute error between the true and proposed
+curves at equal $t$. On a proposed rectangular tube
+around $p$ we verify $V_t>0$ and bound the matrix
+\[
+                 B_{ij}=\frac{\partial_j V_i-
+                                      \dot p_i\partial_j V_t}{V_t}.
+\]
+Use the upper bounds $b_i$ on its diagonal, upper
+bounds $C_{ij}$ on absolute off-diagonal entries,
+and divide the first residual bounds above by the
+lower bound on $V_t$, obtaining $d_i$. In these
+bounds the denominator interval may be taken independently
+of the numerator. Thus the mean value theorem on a segment
+from the curve to the true state gives, in upper
+derivatives,
+\[
+            \frac{\dd e_i}{\dd t}\le b_i e_i+
+                            \sum_{j\ne i}C_{ij}e_j+d_i .
+\]
+In particular large \emph{negative} diagonal entries
+can be retained. For initial bounds $e_i^0$, trial
+upper bounds $R_i$ and duration $H=2h$ form
+\[
+  f_i(H)= e^{H b_i} e_i^0+
+            \left(\int_0^H e^{u b_i}\dd u\right)
+              \left(\sum_{j\ne i} C_{ij}R_j+d_i\right).
+\]
+The program verifies $e_i^0,f_i(H)<R_i$ and that
+$R_i$ lie within the tube. The scalar comparison
+function is monotone in elapsed time, so the solution
+cannot exit these bounds. Its final errors are at most
+$f_i(H)$. Apply this successively to $t=.7$.
+Each slab takes bounded physical time since the
+clock velocity has a strict positive lower bound
+there. The number of slabs is finite and the
+starting box is independent of $\tau$.
+
+\paragraph{Physical time.}
+Use the weighted Euclidean norm with factors
+$(\sqrt k,\sqrt l,1,1)$. The velocity Jacobian in
+these orthonormal coordinates is symmetric. On a
+proposed tube bound its largest eigenvalue by taking
+a symmetric midpoint matrix and adding to its
+eigenvalue bound the maximum absolute row sum of the
+errors. The proposed upper bound on the midpoint
+matrix is checked by positive elimination pivots
+after subtracting that matrix from the bound times
+identity. Call the resulting full bound $L$.
+The distance $e$ in the weighted norm satisfies
+\[
+                       \dot e\le Le+d
+\]
+where $d$ is the weighted norm of the physical
+residual bounds. This follows by differentiating
+squared distance along the segment between the two
+states and using the symmetric matrix bound, with
+the direct derivative inequality at distance zero.
+Use the same scalar comparison as above, verifying
+that initial and final bounds stay strictly within
+the tube. The program encloses the weighted ball by
+allowing its radius in each original coordinate for
+the Jacobian computation.
+
+For all four cases the tests succeed on all accepted
+slabs. The last check uses the distance of the
+approximate endpoint to the stated center plus
+the certified final error. It verifies the bounds
+of Lemma~\ref{lem:entry}, completing the proof.

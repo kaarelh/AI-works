@@ -1,0 +1,222 @@
+\section{Following the candidates through every switch}
+\label{sec:time}
+
+The following analysis allows a small common perturbation
+from refitting linear terms. Start the rows as in
+\eqref{eq:race}. After $r$ switches use
+\begin{equation}\label{eq:shift}
+ \frac{\dif y}{\dif v}
+       =\frac1{12}(U_r(y)-l^\top y)(\nabla U_r(y)-l),
+            \qquad |l|\le C L^{-3}.
+\end{equation}
+At radius $K/R$ remove the first row to arrive, and
+switch the field for all others after any delay at most
+$L^{-20}$, during which the others continue in the old
+field. After $q$ switches set $l=0$. These removals and
+changes of field describe the comparison only. We show
+that the hitting times satisfy the two theorems'
+timing and rank conclusions, uniformly over these
+perturbations and delays.
+
+\subsection{State when the first rule has been learned}
+
+Write $B_i$ in increasing order for the unperturbed
+initial explosion times of \eqref{eq:race}, and use rank
+as the row index. Let $v_*$ be the first switch time.
+The initial calculation of \cite[section on the schedule
+of arrivals]{relay} gives, with high probability, the
+first arrival from rank one and
+\[
+ v_*=B_1+O(L^{-3}),\qquad B_1=T(a)+O_{\Pp}(\log L/L).
+\]
+For each fixed number of subsequent ranks the following
+limits hold jointly:
+\begin{align}
+   \left(L(B_i-B_1)/T(a)\right)_{i\ge2}
+                          &\Longrightarrow (W_i)_{i\ge2},
+                                                       \label{eq:law}\\
+ y_i(v_*)&=\rho_i(\theta_a+O_{\Pp}(\sqrt{\log L/L})),\qquad
+   W_i^{(d)}=L/\rho_i^4=L(B_i-B_1)/T(a)+o_{\Pp}(1).
+                                                       \label{eq:state}
+\end{align}
+Here $\rho_i=|y_i(v_*)|$ and we orient by the sign of
+the initial cubic, using odd symmetry. The perturbation
+preserves that symmetry for each fixed common $l$.
+
+To recall the calculation, the time from radius $r$
+and direction $\theta$ is $r^{-4}J(\theta)$, with $J$
+smooth near the signed peaks and a nondegenerate minimum
+$T(a)$ there. Indeed the angular equation in log radius
+is $\nabla_{\rm sph}\log|U_0|/3$, contracting in these
+caps, and the time integral uses weight $4e^{-4x}$
+and integrand $1/U_0(\theta(x))^2$. Outside the caps
+the initial deficit in radial speed gives a uniform
+gap. The Gaussian radial density is proportional to
+$R^{5q}r^{5q-1}\exp(-L r^2)$. Integrating from
+$r=(J/v)^{1/4}$ upwards costs a factor of order
+$L^{5q/2-1}$ before the exponential. The angular
+integral near the minima gives $L^{-(5q-1)/2}$
+by the substitution of $\sqrt L$ times tangent
+coordinates and dominated convergence. The resulting
+single-row probability multiplied by $m$ is
+\[
+      (1+o(1))C_a L^{-1/2}
+                    \exp\{L(v-T(a))/(2T(a))\},
+                        \qquad C_a\asymp 1
+\]
+for $|v-T(a)|\le C\log L/L$. Binomial counts in
+disjoint small intervals give the partial sums of
+exponentials in \eqref{eq:law}. In the caps the
+remaining time changes at rate $-1+O(L^{-3})$
+along \eqref{eq:shift}, by its derivative bound
+$O(r^{-5})$. All initial radii are at most
+$1+C\log L/L$ with high probability, so angular
+contraction and the quadratic gap give \eqref{eq:state}.
+These arguments need only a fixed dimension and the
+uniform peak conditions established above.
+
+\subsection{Why only finitely many ranks matter}
+
+Use the rescaled time $s=La^4(v-v_*)$. Fix any finite
+horizon $s\le B$. With probability arbitrarily close to
+one, only a bounded number of initial ranks can cross
+on this horizon, even when the fields change.
+Indeed away from small fixed neighborhoods of the
+initial signed unit peaks the radii stay bounded
+through $v_*$ by the strict initial gap. The remaining
+$v$ horizon tends to zero.
+
+In the neighborhoods put $u_i=B_i-B_1$. For the rows
+with $u_i\ge D/L$ the remaining-time calculation gives
+$\rho_i\le C u_i^{-1/4}$ and an angle to the signed
+peak at most $C\sqrt{u_i+\log L/L}$. Hence the quantity
+$M(y)=a|y_{I_1}|+|y_{I\setminus I_1}|$ satisfies
+\[
+ M(y_i(v_*))\le C\big(a(L/D)^{1/4}
+                +u_i^{1/4}+L^{-1/4}\sqrt{\log L}\big).
+\]
+By Lemma~\ref{lem:res}, for all later fields and $j\le3$,
+$|\nabla^j U_r(y)|\le C M(y)^{3-j}$ in operator norm.
+While $|y|\le L$, the velocity is bounded by
+$C(M(y)+L^{-1/2})^5$ including the perturbation.
+Thus $M+L^{-1/2}$ stays below twice its starting value
+for a time at least a fixed constant times the inverse
+fourth power of that value. The bound $|y|\le L$
+persists on that time interval by integration, starting
+at radius $O(L^{1/4})$. Taking $D$ sufficiently large
+depending on $B$ excludes all these rows since
+$aL^{1/4}\to\infty$. The number with $u_i<D/L$
+is tight by \eqref{eq:law} and divergence of the
+partial sums of exponentials. Before the first switch
+the same estimates, with the full norm and the initial
+cap calculation, exclude any additional crossing.
+
+\subsection{The limiting motion of a fixed rank}
+
+For each of the finitely many competing ranks use its
+own fixed $\rho_i$ and write $y_i=\rho_i(p,az)$.
+From \eqref{eq:peak} and \eqref{eq:state},
+\[
+       (p,z)\longrightarrow
+              \left(e_1,\tau_*\sum_{k>1}b_k e_k\right)
+\]
+in probability. This uses $\sqrt{\log L/L}=o(a)$.
+Equation~\eqref{eq:shift} in $s$ time reads
+\begin{equation}\label{eq:rescaled}
+ \dot p=\frac{a^2\widetilde D\nabla_p\widetilde D}{12W_i^{(d)}},
+ \qquad
+ \dot z=\frac{\widetilde D\nabla_z\widetilde D}{12W_i^{(d)}},
+ \qquad
+ \widetilde D=D_{a,r}-
+            \frac{l^\top(p,az)}{a^3\rho_i^2}.
+\end{equation}
+On compact positive ranges of $W_i^{(d)}$
+the perturbation coefficients tend to zero uniformly
+by \eqref{eq:scale}. On bounded sets the fields
+therefore converge with bounded Lipschitz constants.
+
+In the limit $p=e_1$ stays fixed and $z$ stays symmetric
+within each group by permutation invariance. During
+round $j=r+1$ its remaining coordinates satisfy
+\[
+        \dot z_k=\frac{\sum_{l\ge j} H_l(z_l)}{12W_i}
+                        H_k'(z_k),\qquad k\ge j,
+\]
+and the others stay fixed. The solution is
+$z_k=Z_k(x_i)$ with
+$\dif M_j(x_i)/\dif s=1/W_i$.
+This proves the proposed evolution up to the next
+singularity. The first singularity belongs to rank $j$
+on coordinate $j$ by \eqref{eq:delay}--\eqref{eq:update}.
+All remaining ranks have finite states strictly before
+their singularities. Switching there leaves those states
+unchanged and replaces their clocks by $M_{j+1}$,
+which proves the induction in the limiting equations.
+
+\subsection{From a singularity to a learned direction}
+
+We justify convergence at each singularity. Work first
+on compact events with the finitely many $W_i$ bounded
+above and below away from zero, strictly separated from
+one another, and the other states bounded at the proposed
+switches. Such events exhaust the limiting law. The
+calculations below are uniform on them. Equivalently
+one may take convergent subsequences of initial data
+there and prove the deterministic limit for each
+subsequence.
+
+Follow the limiting winner in round $j$ to a large
+fixed norm $M$ of $z$. Its direction approaches $-e_j$
+as $M\to\infty$ since all the other coordinates stay
+bounded. Up to this norm ordinary continuous dependence
+applies, also for slightly changed switch times.
+For the rest of the episode the pure $z$ cubic of
+$D_{a,r}$ tends to the sum of the remaining disjoint
+cubics. Near $-e_j$ it is bounded away from zero in
+absolute value on the sphere and its angular equation
+is strictly contracting toward $-e_j$ in the limit.
+It is enough here that the peak is a strict nondegenerate
+\emph{local} maximum of the absolute value.
+
+More explicitly put $u=|z|$. While $|p|/u$ is small,
+the normalized cubic in \eqref{eq:rescaled} divided by
+$u^3$ and its first two angular derivatives differ
+from the pure limiting ones by $O(|p|/u)+o(1)$,
+uniformly for $u\ge M$. Consequently in this cone,
+\[
+       \dot u\asymp u^5,\qquad
+       \left|\frac{\dif p}{\dif\log u}\right|\lesssim a^2 u .
+\]
+Integration gives $|p|/u\lesssim 1/u+a^2$,
+so contraction keeps the direction in the cone by
+first exit, first choosing $M$ large and then $d$
+large. By $u=a^{-2}$ the original direction
+$y_i/|y_i|$ lies in a contracting cap of the full
+residual cubic near $-e_j$, since $|p|/(au)=O(a)$.
+This happens before the cutoff because $\rho_i=O(L^{1/4})$
+and $1/a\le L^{1/4}$ eventually. Thereafter the
+full angular equation in log radius contracts to
+the nearby peak up to a vanishing perturbation, and
+the ratio of the cutoff radius to the entry radius diverges.
+Thus the arriving direction tends to $-e_j$ and in fact
+is $o(1)$ from that signed local peak. The remaining
+$s$ time from $M$ to cutoff is $O(M^{-4})$.
+This follows directly by integrating the displayed
+speed up to $a^{-2}$ and the radial lower speed
+$c|y|^5$ in $v$ time thereafter.
+
+All other competing ranks remain bounded in their
+$(p,z)$ variables on the additional short interval,
+by strict separation in the limiting calculation.
+The maximum allowed delay is $o(1)$ in $s$ units.
+Letting $M$ increase proves convergence of the
+hitting time and of the surviving states at the next
+switch. Induction now gives the joint law and the
+ranks. To remove the finite horizon, take $B$ large
+enough that $s_q<B$ except with arbitrarily small
+probability, then apply the finite-rank reduction and
+let that probability decrease to zero. The argument
+also shows that, with probability tending to one,
+no two competitors arrive within $L^{-15}$ in $v$
+time and all the other radii during a winner's
+final approach are $O(L^2)$.

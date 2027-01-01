@@ -1,0 +1,269 @@
+\section{Control before a row separates}\label{sec:early}
+
+Besides majority, we will use \eqref{eq:loss} for $Y=X_1$
+with $p=1,e=e_1,b=0$, and $Y=-\chi$ with $p=0$ and $b$
+twice that in \eqref{eq:cub}. We keep $A=\{1,2,3\}$.
+We work on time intervals of length at most $T R^2$.
+Small constants in estimates below can be chosen uniformly
+for these three rules.
+
+\subsection{Relaxation of the readout}
+
+In addition to \eqref{eq:rows}, suppose the following estimates
+hold for a fixed $c_0>0$ and fixed powers in $P$:
+\begin{equation}\label{eq:regular}
+ \begin{gathered}
+ \|K-\sigma^2 I\|=o(1),\quad C^\top C\succeq c_0 M I,
+ \quad \|W-W^0\|_\Fr\le P\sqrt R,\qquad
+ \max_i |w_{i,B}-w_{i,B}^0|\le P/\sqrt d.
+ \end{gathered}
+\end{equation}
+For stopping arguments one can replace $o(1)$ by a small fixed
+constant. The connecting segments to initialization satisfy
+\eqref{eq:rows} with an increased $P$, by the last condition
+and the bound on the three special coordinates. Thus the
+first estimate follows from the others by Lemma~\ref{lem:init}.
+Also $\|C\|\le P\sqrt R$ by \eqref{eq:linear}.
+
+At fixed $W$ let $a_*,q_*$ denote the minimizer over $a$ and
+its corresponding linear error. Then
+\begin{equation}\label{eq:ridge}
+ a_*=K^{-1}(Cq_*+b),\quad
+ q_*=(I+C^\top K^{-1}C)^{-1}(pe-C^\top K^{-1}b).
+\end{equation}
+The following estimates hold throughout such a path:
+\begin{align}
+ |a_*|&\le P/\sqrt M,\qquad |a_*|_\infty+|q_*|\le P/M,
+                                                         \notag\\
+ |\partial a_*|&\le P/M,\qquad |\partial q_*|\le P/M^{3/2}
+                         \qquad(\|\partial W\|_\Fr\le1). \label{eq:ridgebd}
+\end{align}
+Indeed $\|b\|_2\le P\mu^3\sqrt m\le P/\sqrt M$
+and $\|b'\|\le P\mu^2$. For
+$J=K+CC^\top$, we have $\|J^{-1}\|\le C_*$,
+$\|J^{-1}C\|\le C_*/\sqrt M$ by whitening with $K$
+and taking singular values. This proves the length estimates
+for $a_*,q_*$. The individual readout bound follows from the
+first equation of \eqref{eq:ridge} since each off-diagonal
+row of $K$ has length at most $P\sqrt m/d^{3/2}$.
+Differentiating gives
+\[
+ J\partial a_*=(\partial C) q_*+\partial b-(\partial K)a_*
+                                      -C(\partial C)^\top a_* .
+\]
+Use \eqref{eq:matrix} and the same bounds on the inverses,
+then differentiate $Cq_*=Ka_*-b$ for $\partial q_*$.
+These are also difference estimates between states if the
+same conditions hold on the segment.
+
+With high probability the initial loss is bounded by a
+constant, by conditioning on $W^0$, using \eqref{eq:loss}
+and the Gaussian readout. For instance the initial linear
+coefficient vector conditional on $W^0$ has covariance
+bounded by $C_* I/d$. Energy and $K\succeq c_* I$ then
+give $|a|+|q|\le C_*$. If $D=|a-a_*|$, the flow obeys
+\[
+ \|\dot W\|_\Fr\le (P/\sqrt M+D)(P/M+P\sqrt R D),
+ \qquad \dot D\le -c_*D+(P/M)\|\dot W\|_\Fr .
+\]
+For the first inequality insert $q=q_*-C^\top(a-a_*)$ in
+\eqref{eq:flow}, using \eqref{eq:matrix}. For the second use
+$\dot a=-J(a-a_*)$ and \eqref{eq:ridgebd}; at zero take an
+upper derivative. Since $D$ is bounded and $\eps$ small,
+\begin{equation}\label{eq:track}
+                D\le C_*e^{-c_*'t}+P/M^{5/2}.
+\end{equation}
+
+\paragraph{The initial interval.}
+Let $t_b=C_b L$ with $C_b$ sufficiently large to make the
+exponential in \eqref{eq:track} at most $d^{-10}$.
+Through $t_b$, the energy bound gives
+$\|W-W^0\|_\Fr\le C_*\sqrt L$. While the row and regularity
+conditions hold,
+\[
+        \int_0^{t_b}|q|^2\,\dd t\le P/M
+\]
+by $\sqrt{c_0 M}|q|\le|\dot a|+|b|+\|K\||a|$.
+Consequently $\max_i|a_i|\le P/\sqrt M$ from \eqref{eq:flow}
+by integrating the forcing in each readout equation, using
+the off-diagonal row bound on $K$ and the initial Gaussian
+maximum. Thus $\max_i|w_i-w_i^0|\le P/M$ by \eqref{eq:flow}
+and \eqref{eq:matrix}. These estimates persist through $t_b$
+by continuation: for instance one may first stop at a row
+change $d^{-3/4}$. The initial singular values of $C$ are
+$(c+o(1))\sqrt M$ by Lemma~\ref{lem:init}
+and the expansion $C(w)=c(w)w+O(P\mu^2)$. Their change
+here is at most $C_*\|W-W^0\|_\Fr$.
+
+\subsection{Stability and concentration}
+
+We give details of the concentration step. A norm bound on
+the linear error $q$ alone would allow one neuron to feel a
+large spurious signal from the $d-3$ unrelated coordinates.
+
+For two paths write $\Delta$ for their difference and set
+$D_\theta^2=|\Delta a|^2+\|\Delta W\|_\Fr^2$.
+On a segment in parameter space satisfying \eqref{eq:rows}
+and $K\succeq c_* I$, let $b_0$ denote the larger of the two
+endpoint maxima of $|w_{i,A}|$. Use endpoint maxima also
+in the following expression:
+\begin{align}
+ \Theta={}& |q|^2+b_0^4+|a|_\infty b_0+|a|_\infty^2
+                      +P D_0^2 |a|^2\notag\\
+       &+P\left[\frac{\sqrt m}{d}|a|_\infty |a|
+                      +\frac{R}{\sqrt d}|a|_\infty^2\right].
+                                                        \label{eq:theta}
+\end{align}
+Then
+\begin{equation}\label{eq:stability}
+ \tfrac12(D_\theta^2)^{\displaystyle\cdot}
+     \le -c_*|\Delta a|^2+C_*\Theta\|\Delta W\|_\Fr^2 .
+\end{equation}
+To see this, in the linear loss part write the difference
+of gradients paired with $\Delta\theta$ as
+$|\Delta q|^2$ plus the two first-order Taylor remainders
+of $q$ paired with the endpoint errors. These remainders
+have length bounded by
+$C_*(|\Delta a|\|\Delta W\|_\Fr+
+ |a|_\infty\|\Delta W\|_\Fr^2)$ by rowwise differentiation.
+This step avoids including possibly large intermediate values
+of $q$ in \eqref{eq:theta}.
+For the other terms integrate the Hessian on the segment.
+The readout block supplies $c_*|\Delta a|^2$.
+The mixed block has norm at most
+$C_*(b_0^2+|a|_\infty+P D_0|a|)$ by \eqref{eq:cub}
+and \eqref{eq:matrix}, and the weight block uses the last
+line of \eqref{eq:matrix} and $|\nabla^2 b|\le C_*b_0$
+on the scale of \eqref{eq:cub} (also directly from the three
+symmetric differences). Absorb mixed terms by the readout
+block. All logarithmic factors go in the terms marked $P$
+in \eqref{eq:theta}. The same argument bounds the negative
+part of the smallest Hessian eigenvalue by $C_*\Theta$
+at a single state.
+
+We will use this estimate up to stopping conditions, including
+\eqref{eq:rows}, \eqref{eq:regular}, and
+\begin{equation}\label{eq:budget}
+               \int\Theta\,\dd t\le C_0\eps L+C_1\log L .
+\end{equation}
+Here $C_0$ is a sufficiently large absolute constant and $C_1$
+can depend on fixed logarithmic powers. The integral in the
+initial interval is $o(1)$ by the estimates just proved.
+The scale of the bound after that interval will follow from
+the scalar equations below.
+
+Let $Z$ be the full vector of independent standard normals
+used in the initialization. On the subset of initializations
+where the stated bounds hold up to a given time, for any
+$Z,\widetilde Z$ at distance at most $L^2$ we have
+\begin{equation}\label{eq:lipschitz}
+     D_\theta\le P d^{C_2\eps}|Z-\widetilde Z|/\sqrt d
+\end{equation}
+for fixed $C_2$. Indeed the two endpoints have nuisance vectors
+within $P/\sqrt d$ rowwise, by \eqref{eq:regular} and the
+bound on the initial distance. Their three distinguished
+coordinates are at most $P\mu$. Thus the segments satisfy
+\eqref{eq:rows}, and the kernel estimate persists by
+Lemma~\ref{lem:init}, using the first path's initialization.
+Apply \eqref{eq:stability} and Gronwall, increasing the constants
+in the budget by fixed factors when using endpoint maxima.
+Make $\eps$ sufficiently small. The Gram condition for $C$
+then holds on these segments with a smaller $c_0$ since
+$C$ is Lipschitz in Frobenius norm.
+
+Here is the probabilistic use of such a restricted Lipschitz
+bound. Suppose a scalar observable on a subset of Gaussian
+space changes sign under a Gaussian symmetry preserving the
+subset. If its Lipschitz bound for pairs at distance at most
+$L^2$ is $D_1$, then except on a set of probability smaller
+than any inverse polynomial its absolute value on this subset
+is at most $L D_1$. Indeed the positive and negative bad sets
+have equal measure and separation at least $2L$. Gaussian
+isoperimetry gives the assertion. No lower bound on the
+probability of the subset is needed. We use this observation
+on a time mesh of inverse polynomial spacing. It applies also
+to polynomially many choices of subsets. The estimates extend
+up to a first contact by using the previous mesh time, since
+all variables and time derivatives involved are polynomially
+bounded by \eqref{eq:flow}, \eqref{eq:ridgebd} and the scales
+in the proof. All conditions used here can be taken invariant
+under the sign and coordinate symmetries in question.
+
+\paragraph{Estimates on the scaled variables.}
+For $t\ge t_b$ write
+\begin{equation}\label{eq:var}
+    \tau=(t-t_b)/R^2,\quad
+    X_i^a=w_{i,A}/\mu,\quad x_i=e^\top w_i/\mu,\quad
+    \alpha=R a/\mu,\quad U=R q,\quad h=e^\top U .
+\end{equation}
+For parity take $e=e_1$ just for notation and use $U$ itself
+in place of $U-he$ in the next estimates.
+Equation \eqref{eq:track} permits replacing $\alpha,U$ by
+$\alpha_*=R a_*/\mu,U_*=R q_*$ with Euclidean errors
+$P d^{-1+O(\eps)}$ and $P d^{-1+O(\eps)}$, respectively,
+also after division of the second by $\mu$ with error
+$P d^{-1/2+O(\eps)}$.
+By \eqref{eq:ridgebd} and \eqref{eq:lipschitz} the restricted
+Lipschitz constants of $\alpha_*,U_*$ in Euclidean norm are
+at most $P d^{O(\eps)},P d^{-1+O(\eps)}$.
+The coordinates on $B$ of $U_*$ are odd under flips of the
+corresponding input bit. For majority use differences of the
+three active coordinates, odd under swaps. For a bit use
+flips of the other two bits. For parity use flips of pairs
+of active bits. Consequently, on the indicated paths, with
+high probability,
+\begin{equation}\label{eq:noise}
+ |U-he|\le d^{-1/3},\qquad
+           \max_i \mu^{-1}|C(w_i)^\top(U-he)|\le d^{-1/4}.
+\end{equation}
+For the second estimate work on the subset with the first
+one (allowing a factor two) and use the row sign symmetry
+$(w_i^0,a_i^0)\mapsto(-w_i^0,-a_i^0)$. Indeed the scalar
+restricted Lipschitz bound for the starred version is
+$P d^{O(\eps)}(d^{-1/3}+d^{-1/2})$ by the product rule for
+differences. Choose $\eps$ small depending on the absolute
+constant in the exponent. For later use the same argument
+gives, for $p>0$,
+\begin{equation}\label{eq:cross}
+  \left| (I-ee^\top)W^\top We/R\right|\le d^{-1/3}.
+\end{equation}
+Its vector Lipschitz bound is $P d^{-1+O(\eps)}$, and the
+coordinate symmetries are the same as for $U$.
+
+We also need a row estimate for $K\alpha$. Suppose
+$|\alpha|\le P\sqrt{m/\lambda_0}$ and $|\alpha|_\infty
+\le P/\sqrt{\lambda_0}$. Then with high probability
+\begin{equation}\label{eq:rowK}
+                 \max_i |(K\alpha)_i-\sigma^2\alpha_i|
+                            \le d^{-\eps/6}.
+\end{equation}
+The diagonal is immediate by \eqref{eq:linear}. In the
+off-diagonal sum first replace the focal row $w_i$ by $w_i^0$.
+By \eqref{eq:pair} this costs at most
+\[
+         P D_0 \mu\sqrt{m/\lambda_0}\le P d^{-\eps/4}.
+\]
+The modified sum with $\alpha_*$ is odd under the focal row
+flip. For clarity, in estimating its restricted Lipschitz
+constant we bound separately the variations of the three
+arguments:
+\[
+ \begin{array}{ll}
+ w_i^0 & P D_0\sqrt{m/\lambda_0}/\sqrt d,\\
+ (w_j)_{j\ne i} & P d^{-1}\sqrt{m/\lambda_0}
+                                     d^{-1/2+O(\eps)},\\
+ \alpha_* & P\sqrt m\, d^{-3/2+O(\eps)} .
+ \end{array}
+\]
+The first uses \eqref{eq:matrix}, the second the individual
+derivative bound $P/d$ and Cauchy--Schwarz, the third the
+row length. The first is at most $P d^{-\eps/2}$ and the
+other two at most $d^{-1/3}$ for small $\eps$. This proves
+\eqref{eq:rowK} by the same concentration argument.
+All these conclusions remain valid on a path from which a
+specified row is removed at a prescribed time, provided the
+remaining path satisfies the same estimates. The removed
+row has zero effect after removal, and \eqref{eq:lipschitz}
+continues since deletion contracts Euclidean distance. In
+this version \eqref{eq:track} must be checked separately
+at the change of system.

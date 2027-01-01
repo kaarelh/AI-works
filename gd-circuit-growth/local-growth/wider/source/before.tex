@@ -1,0 +1,180 @@
+\section{Through the initial selection}
+
+Use the notation of \cite{first}, recalling the details
+needed for the extension. Put $N=\log d$, $b=d^{k/2}$,
+$D=d^{k-1}$, $\tau=t/D$, $M=m/d^{k-2}$ and $z_i=\sqrt d\,w_i$.
+Length $|\cdot|$ is Euclidean, including on lists. We
+write $\|\cdot\|$ for operator norm, $\pl$ to allow
+powers of $N$, and $d^{-c}$ for an inverse power with
+exponent allowed to decrease. Write $\chi$ for the list
+of odd characters of degrees below $k$, and $\pi_n$
+for the coefficient map of empirical projection onto
+their span. Let $\Gamma=\Emp\chi\chi^\top$ be their
+empirical Gram matrix and $B_L$ diagonal with squares
+$m$ times the second moments of their population coefficients
+in one initial feature. Thus $B_L^2$ is comparable to
+$m/d^j$ on level $j$. Write
+\begin{align*}
+ H(w)&=\phi(w^\top X)-\chi^\top\pi_n\phi(w^\top X),&
+ L(w)&=B_L^{-1}\pi_n\phi(w^\top X),\\
+ J&=B_L^{-1}\Gamma^{-1} B_L^{-1},&
+ y_0&= B_L^{-1}\pi_n Y .
+\end{align*}
+In this paper arguments of $H,L$ are physical vectors.
+Stacks $H,L$ have one row per neuron and use the
+empirical function space inner product for $H$.
+For a network set $p=J^{-1}(L^\top a-y_0)$.
+Both $p,y_0$ here are in physical units, $1/b$ times
+the variables in \cite{first}. For any test row write
+\begin{equation}\label{eq:G}
+  G(w)=\Emp H(w)Y-H(w)H^\top a-L(w)^\top p,\qquad
+           \dot a_i=G(w_i),\qquad
+              \dot w_i=a_i\nabla G(w_i).
+\end{equation}
+Derivatives in the test argument hold the network fixed.
+Linear interpolation gives errors of norm at most
+$d^{-90k}$ in these physical-time equations, by the
+descent and step estimates in \cite{sample} using
+$m\le d^k$.
+
+\paragraph{Reference paths.}
+Let $\mathcal M(z)$ consist of monomials in the same
+index list as $\chi$, signed on level $j$ by
+$(-1)^{(j-1)/2}$. Each scaled row in the reference
+competition starts at its actual standard Gaussian $g_i$
+and follows the deterministic equation
+\[
+ \zeta'=\kappa\omega S_\tau(\zeta)\nabla S_\tau(\zeta),
+ \qquad S_\tau(z)=Q(z)-\ell(\tau)^\top\mathcal M(z).
+\]
+Here prime means $\tau$ derivative, $\ell$ regresses $Q$
+on $\mathcal M$ under the current population law of
+$\zeta$, and $\omega$ is the cutoff outside the needed
+range from \cite[section on the population criterion]{first}.
+If no row reaches displacement $K$ by $t(B)$, output $f_<$.
+Otherwise take the first row to do so, at $\tau_0$, with
+initial physical weight $w^0$. Set
+\begin{align}
+ w_*=\zeta(\tau_0)/\sqrt d,\quad
+ a_*&=c_k S_{\tau_0}(\zeta(\tau_0))/(b\sigma^2),\notag\\
+ h_w=(1-\Pi)\phi(w^\top X),\quad q(w)&=\E h_w^2,\quad
+ T_\tau(w)=\E f h_w-c_k\ell(\tau)^\top\mathcal M(\sqrt d w)/b,
+                                                   \notag\\
+ \dot a_*&=T_\tau(w_*)-a_* q(w_*),\notag\\
+ \dot w_*&=a_*\big(\nabla T_\tau(w_*)-\tfrac12 a_*\nabla q(w_*)\big).
+                                              \label{eq:one}
+\end{align}
+At displacement $s$ replace $T_\tau(w)$ by $\E f h_w$
+and continue for $\log\log d$ time. The prescribed
+predictor is $f_<+a_*h_{w_*}$. Below we use the same
+star for the actual winning neuron when comparing
+these equations with its motion.
+
+\paragraph{The estimates at selection.}
+By subsequences suppose $\lambda_d$ converges.
+The independent competition lemma in \cite{first}
+uses only $\log m\asymp N$ and unchanged polynomial
+data. The conclusions on the reference timing, threshold
+direction, and separation from both the next crossing and
+the budget by $N^{-(k+2)}$ in $\tau$ therefore apply.
+Even at equality there is such separation with high
+probability, with no assertion about which side wins.
+The reference paths of all other rows until
+$\tau_0+N^{-(k+2)}/2$ have displacements at most
+$C N^{(k+2)/(2k-2)}$, independently of $A_0$.
+
+We detail why the empirical comparison through selection
+in \cite[section on the low modes]{first} persists. It
+gives inverse-power accuracy for the scaled initial
+competition, the criterion for a crossing and the risk
+conclusions before it. The following are the size changes.
+\begin{itemize}
+\item The high Gram error and all fixed positive derivative
+stack norms in scaled coordinates are $O(d^{-c})$
+instead of $O(d^{-0.48})$. Indeed they cost up to logs
+$d^{-1/2}+\sqrt m/b+\sqrt{m/n}$, by the design lemma
+of \cite{time} with top low degree $k-2$.
+For the positive derivative stacks apply matrix Bernstein
+to each stack separately using its small population
+covariance. The squared empirical operator norm is then
+bounded up to logs by the population squared norm plus
+$m/n$ since each squared pointwise length is $O(m)$. The low stacks
+have bounded norms and $\|L^\top L-I\|=o(1/N)$:
+on the typical set $W(g)\le N^{1/4}$ of \cite{first}
+the velocity is $O(N^{1/2})$ in $\tau$ so the movement
+is $O(N^{3/2-k})$, and the exceptional low stacks cost
+arbitrary inverse logarithms by the same moment and
+matrix concentration argument. The weighted first
+low derivative stack remains bounded as there.
+\item In the shifted saddle equations of \cite{first},
+$b|y_0|/\sqrt m\lesssim d^{k-1}/m\le d^{-\delta}$.
+The sample and polynomial approximations use $n\ge
+d^{k+\epsilon}$ and are unchanged. The empirical correction
+in a normalized low test now costs, up to logs,
+$\sqrt m/(b\sqrt M)=d^{-1}$. The held-out high tests
+and the cost of deleting one fitted row use
+$\sqrt m/b\le d^{-\delta/2}$ and the high stack bounds.
+All are still inverse powers. Thus the mean estimates,
+the differential bound $O(h^{2k-2})$ for the fitted
+flow with envelope $h$, and the two successive deletion
+arguments apply with smaller inverse powers. Their
+Gronwall loss remains polylogarithmic by the envelope
+integral. This gives the same reduced-path estimates
+also for a deleted network, through the extended interval
+above. These arguments use the shifted low polynomial
+in bounding the fitted gradients, exactly as in \cite{first}.
+\item For the actual flow use the initial transient
+argument of \cite{time}, here with $d/\sqrt m\le d^{-\delta/2}$
+and $\sqrt m/D\le d^{-c}$. Its proof of the
+$O((d/\sqrt m)\poly)$ total scaled motion up to
+$C\log d$ uses the empirical fourth moment bound,
+available since $n\ge d^{k+\epsilon}$, and the single-row
+and deletion estimates just stated. It works also
+for low degree one in this range. Tracking the fitted
+readout thereafter uses the same two small quantities
+and $\|L^\top L-I\|=o(1/N)$ to absorb the low convolution.
+For the input tracking use the preceding integrable
+differential bound instead of the short-time bound in
+\cite{time}. Thus all scaled tracking errors are inverse
+powers. The prediction transfer before the crossing
+uses only $\sqrt m/b=o(1/\poly)$ and the projection
+estimates. The arguments hold at any fixed slope since
+the derivative and Gram bounds there change by constants.
+\end{itemize}
+
+On a crossing, compare the remaining neurons to the
+actual run with the winner deleted at initialization,
+using the original normalizations. Use bars for that
+run. At physical time $D\tau_0$ we have
+\begin{equation}\label{eq:start}
+  \sqrt d\,|W-\bar W|+
+             b(|a-\bar a|+|p-\bar p|)\le d^{-c}.
+\end{equation}
+Here and below $W,a$ omit the winner while $p$ includes
+it. This follows from the scaled fit estimates and
+fixed-state deletion in \cite{first}. In particular
+it compares the low \emph{error} variables directly,
+without multiplying the readout estimate by $J^{-1}$.
+The winner's scaled input and scaled readout are within
+an inverse power of the prescribed ones. For the whole
+extended interval, with some fixed $C$ independent of
+$A_0$, the deleted run satisfies
+\begin{align}
+ \max_i(|\bar a_i|+|\dot{\bar a}_i|)&\le N^C/b,\qquad
+       |\bar a|+|\bar p|\le N^C\sqrt m/b,\notag\\
+ \max_i|\dot{\bar w}_i|&\le N^C\sqrt d/b^2,\qquad
+ \max_i|\nabla^j\bar G(\bar w_i)|_{\Fr}
+                 \le N^C d^{j/2}/b\quad (0\le j< k).
+                                                  \label{eq:bars}
+\end{align}
+Indeed the fitted tests at these rows use the deleted
+envelope bound above and the low coefficient estimates,
+and the errors are inverse powers. Taylor expansion
+of the high and low stacks uses displacements bounded
+by the same power of $N$ on this list. In particular
+their fixed-order scaled derivative operator norms
+are bounded, the high ones for positive orders by
+an inverse power. All finite statements involving a
+deleted trajectory are made simultaneously over all
+possible deletions, imposing its required bounds by
+stopping before using independence.

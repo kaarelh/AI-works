@@ -1,0 +1,121 @@
+\begin{abstract}
+A fully connected network with two tanh hidden layers can
+learn a weighted majority of unknown input bits from
+$d^{1+\epsilon}$ examples, for arbitrarily small fixed
+$\epsilon>0$. We take the first layer wider than the input
+and the second to consist of a single neuron. All weights
+start at Gaussian fan-in scale and train at one constant rate
+by full-batch gradient descent on squared loss. The inputs are
+independent fair signs. No bit may carry more than an inverse
+polynomial fraction of the weight in the vote.
+
+For clean labels the test mean squared error tends to zero. In contrast
+every predictor in the affine linearization at initialization
+has error at least $1-2/\pi-o(1)$. The network must therefore
+do more than fit the correct linear direction. We show how
+the bottleneck neuron learns to saturate in that direction
+despite random higher-degree terms in its input. Independent
+label flips at any fixed rate below one half are allowed, with vanishing test error against the conditional mean.
+\end{abstract}
+
+\section{Learning a vote with one bottleneck neuron}
+Let $X$ be uniform on $\{-1,1\}^d$. The target is
+\[
+                       Y=\sign(e^\top X)
+\]
+for an unknown unit vector $e$. Use either fixed sign at zero.
+The training label $\widetilde Y$ is $Y$ with its sign flipped
+independently with probability $(1-\nu)/2$, with $0<\nu\le1$
+fixed. We use $\phi=\tanh$ and predict
+\[
+ F=a\phi(z),\qquad z=v^\top h,\qquad h=\phi(WX),
+ \qquad W\in\R^{m\times d},\quad v\in\R^m,\quad a\in\R.
+\]
+There are no biases. The entries of $W,v,a$ start independently
+Gaussian with zero mean and variances $1/d,1/m,1$ respectively.
+On a single sample of $n$ independent labeled inputs, ordinary
+gradient descent updates all entries simultaneously by
+subtracting $\eta$ times the gradient of the sample average
+of $(F-\widetilde Y)^2/2$. Write $t=j\eta$ after $j$ steps.
+
+\begin{theorem}\label{thm}
+Fix $0<\gamma\le1/2$ and $\epsilon>0$. Suppose
+$|e|_\infty\le d^{-\gamma}$. Choose a fixed
+$0<\beta\le\min(\gamma,\epsilon)/200$ and take
+\[
+ m=\lceil d^{1+\beta}\rceil,\qquad M=m/d,\qquad
+ n\ge d^{1+\epsilon},\qquad 0<\eta\le d^{-100},
+\]
+with $n,\eta^{-1}$ polynomial in $d$. For every diverging
+time sequence $t_d\le M$, uniformly over all iterates
+with $t_d\le t\le M$,
+\[
+                \E_X(F(X)-\nu Y)^2\to0
+                       \quad\text{in probability}.
+\]
+The expectation is over an independent test point, conditional
+on the run. When $\nu=1$ this gives vanishing test squared
+error on the vote itself. In every case $\sign(F)$ has
+vanishing probability of disagreement with $Y$.
+
+With probability tending to one every predictor in the affine
+linearization of the initial network has squared error against
+$Y$ at least $1-2/\pi-o(1)$. Against $\nu Y$ multiply this
+lower bound by $\nu^2$.
+\end{theorem}
+
+For example, the weights may be equal in magnitude on any
+unknown subset of at least $d^{2\gamma}$ bits and zero
+elsewhere, with arbitrary signs. For small $\epsilon$ the
+permitted sample is much smaller than the number of parameters.
+The proof uses a small width exponent above one and a very
+small step size. It gives a sufficient polynomial budget.
+The architecture has a genuine width-one bottleneck and the
+proof uses it.
+
+\paragraph{Why nonlinear learning is needed.}
+Write $S=e^\top X$. The best linear approximation to $Y$
+is $\sqrt{2/\pi}\,S+o_{L^2}(1)$. Indeed
+$\E SY\to\E|G|=\sqrt{2/\pi}$ for standard normal $G$ by the
+central limit theorem. The remaining linear coefficients
+have vanishing Euclidean norm by the comparison in
+Section~\ref{sec:gauss}, which shows uniformly for every unit
+$\theta\perp e$ that $(\theta^\top X,S)$ can be replaced
+in this expectation by $(\theta^\top X,G)$ with $G$ independent.
+By sign and permutation symmetry the expected orthogonal
+projector onto the span of the initial network and all
+first derivatives is diagonal in the Walsh characters
+$\chi_D(X)=\prod_{j\in D}X_j$, with equal diagonal entries
+on each degree. Its trace is at most $md+m+2$, so each
+entry at degrees $3,\ldots,d-3$ is $o(1)$.
+Even degrees have zero projection by oddness.
+The sum of degree times squared Fourier coefficient of $Y$
+equals its total influence by Parseval. This is at most
+$\sqrt d$: after signing the inputs so that $Y$ is monotone,
+the influence in each coordinate is $\E X_j Y$, and one
+uses Cauchy--Schwarz on their sum. Thus the Fourier mass
+above $d-3$ vanishes as well. Applying Markov's inequality
+to the squared projection of the part orthogonal to linear
+functions proves the lower bound.
+
+\paragraph{How the bottleneck learns.}
+The input $z$ to the final tanh consists of a linear form
+and a random higher-degree part. The linear form changes at
+a rate of order $M$, much faster than the last readout.
+Its component perpendicular to $e$ is driven down by the
+vote. The higher-degree part of $z$ initially has order-one
+size. On bounded time intervals it acts, to leading order,
+like the same Gaussian noise with a changing amplitude.
+We control both assertions simultaneously, including when
+the linear coefficient in the vote direction has grown as
+large as $M^{1/3}$. A final argument rules out all
+approximately stationary states with positive excess error.
+
+\paragraph{Conventions.}
+Euclidean lengths, including Frobenius norms on matrices,
+are $|\cdot|$; operator norms are $\|\cdot\|$. Use
+$\|\,\cdot\,\|_p$ for population $L^p$. An estimate
+$u\pl v$ means $u\le C(\log d)^C v$ for fixed constants
+which can change between occurrences. All asymptotics are for
+fixed exponents. Constants on bounded physical time intervals
+may depend on the chosen interval but not on dimension.

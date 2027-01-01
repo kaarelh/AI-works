@@ -1,0 +1,228 @@
+\section{Empirical quantities between discoveries}\label{sec:bulk}
+
+We detail how to use the empirical estimates of
+\cite{seq,many} with an evolving equilibrium. The
+large group of rows still near initialization will be
+called the bulk. The old rows are those already assigned
+to blocks, and there may also be one growing row,
+indicated by a star. These designations are for the
+proof. All rows are updated on every step.
+
+\subsection{The local fit at a fixed bulk state}
+
+Use the notation of the local fit in \cite{seq}.
+We recall it to specify the comparison precisely.
+Write $b=d^{3/2}$, $M=m/d$, $\Gm=\Emp XX^\top$,
+$\pi_n f=\Gm^{-1}\Emp X f$, $P_n f=f-X^\top\pi_n f$.
+Let $H(z)=P_n\phi(z^\top X/\sqrt d)$ and
+$L(z)=B^{-1}\pi_n\phi(z^\top X/\sqrt d)$, with
+$B^2=m\,\E_{g^0}(\E_X X_1\phi((g^0)^\top X/\sqrt d))^2
+\asymp M$ for a standard Gaussian $g^0$.
+Put $J_0=B^{-2}\Gm^{-1}$. For bulk list $Z$ write
+$H,L$ for the matrices of corresponding rows, using
+empirical inner products on the sample functions.
+
+Write $\Omega$ for concatenated old parameters in
+physical units, $\Psi(\Omega)$ for their output,
+$\Omega_0$ for the population solution $\omega^\act$
+in physical units and $Y_0=Y-\Psi(\Omega_0)$.
+Then $P Y_0=\gamma r_\act$ on odd functions, meaning
+equality of their odd parts. For a scaled displacement
+$V$ define
+\[
+ \Psi_V=b(\Psi(\Omega_0+V/b)-\Psi(\Omega_0)),\quad
+ T(V)=P_n\Psi_V,\qquad C(V)=B^{-1}\pi_n\Psi_V.
+\]
+Here $T(V)$ denotes an output change, distinct from
+the time constant $T$ in Section~\ref{sec:timing}.
+Denote derivatives by $\mathsf A=T'$ and
+$\mathsf C=C'$. At fixed $Z$, excluding the growing
+row, define a local fit with scaled bulk readout $U$,
+old displacement $V$ and low error coordinate $p_0$
+by
+\begin{align}
+ H\mathcal B(U,V)+L p_0&=0,\notag\\
+ \mathsf A(V)^*\mathcal B(U,V)+\mathsf C(V)^*p_0&=0,
+  &\mathcal B(U,V)&=H^\top U+T(V)-bP_nY_0,\label{eq:fit}\\
+ L^\top U+C(V)-J_0 p_0&=b B^{-1}\pi_nY_0.\notag
+\end{align}
+This is empirical stationarity on the specified
+variables. The corresponding bulk motion in $\tau$
+time is $Z'=\mathcal V(Z)$, where
+\[
+ \mathcal V_i(Z)=U_i\nabla G(z_i),\qquad
+ G(z)=-\ip{H(z)}{\mathcal B(U,V)}_n-L(z)^\top p_0.
+\]
+The test derivative holds the list and fit fixed.
+At switches the reduced path stays continuous in
+$Z$ and uses the new fit immediately.
+
+\paragraph{Consequences of the empirical comparison.}
+We use the reduced-path and omission estimates of
+\cite{seq}, with the uniform bounds in \cite{many}.
+On retained lists in Lemma~\ref{lem:schedule} with
+switch times on the integer physical-time grid they
+give the following estimates, including in the presence
+of up to $O(q)$ further omissions made at initialization.
+\begin{enumerate}
+\item The local solution is smooth in the region
+of the comparison. We have $|U|+|p_0|\pl\sqrt m$,
+$|V|\le d^{0.54}$. The path from the initial rows
+differs from $\zeta$ by $d^{-c}$ in maximum row
+norm, and
+\[
+        |U_i-c_3 S(z_i)/\sigma^2|+
+    \sum_{l=1}^2 \|\nabla^l(G-c_3 S)(z_i)\|\le d^{-c}
+\]
+using operator norm for Hessians.
+\item The fit bounds persist to inverse-power accuracy
+in a small inverse-power Frobenius neighborhood of the
+path, with differential estimates
+\[
+ |(\delta U,\delta V,\delta p_0)|\lesssim q^4 h_0^2|\delta Z|,
+ \qquad |\delta\mathcal V|\lesssim q^8 h_0^4|\delta Z|.
+\]
+Omitting another row changes the other reduced paths
+and their fit by at most $d^{-0.46}$ in Euclidean norm.
+The independent tests against an omitted row used in
+the effective equation of \cite{seq} hold unchanged.
+\end{enumerate}
+
+Here is a check of the hypotheses and losses. The
+label $Y_0$ for each of at most $2^q$ sets of old
+rows is bounded by $C\sqrt q$, its high cubic is
+$\gamma Q_\act$, and the physical fitted Hessian in
+population is between $c/q$ and $C$ in quadratic form
+by the equilibrium result. This last estimate is on
+the full Hessian, including the residual test against
+second derivatives. In the fit argument one uses this
+estimate directly in place of an estimate by the Gram
+matrix alone. The projected first variation is zero.
+The uniform sample value and first derivative tests
+have error $\pl\sqrt{d/n}$ and the old Hessian error
+is $o(1/q)$ by the same nets as in \cite{seq}, or the
+sharper test below. The cross map $H\mathsf A(0)$
+has norm at most $d^{-0.48}$, as also verified below.
+Consequently the Schur complement and contraction
+argument for \eqref{eq:fit} is unchanged: the inverse
+costs $O(q)$, and the second equation gives
+\[
+       |V|\pl b\sqrt{d/n}+d^{-0.48}|U|+M^{-1/2}|p_0|.
+\]
+Location on all of $I$ causes no dimension factor
+except logarithms.
+
+The sample and mean estimates in \cite{many} use
+a bounded physical cubic tensor, movements confined
+to $I$ for the reference, the centering in
+\eqref{eq:ref} and the bounds on typical initial
+norms. All four hold here. In particular the low
+derivative stack weighted by $1+|S|$ has norm $O(q^2)$
+by the same typical-row fourth moment estimate,
+and all unions over $\exp(O(qN))$ lists and schedules
+use failure probabilities $\exp(-N^2)$ for conditional
+tests. The low frame stays normalized on the retained
+list by the small displacement of typical rows.
+The differential and mean bounds therefore have the
+same $q^4,q^8$ factors, from the inverse and at most
+two weighted stack bounds, as in that proof. The
+Gronwall exponent is now $O(q^{12}\log N)$ by
+\eqref{eq:env}. Even after $O(q)$ restarts its
+exponential is $d^{o(1)}$. This proves applicability
+of both the mean comparison and its coordinate version
+by independent omissions, including the final segment
+with a nonzero residual cubic.
+
+
+\subsection{Extra estimates for moving fitted neurons}
+
+Let $\mathcal S$ be the span of the coordinates in $I$
+and one possible growing row's initial vector.
+We use a tube of radius $2d^{-0.44}$ around bounded
+parts of $\mathcal S$. For $D(w)=P_n\phi(w^\top X)$
+the following bounds hold throughout this tube,
+uniformly over all choices of the omitted row and up
+to the bounded logarithmic powers of scaled bulk motion
+above:
+\begin{align}
+ \|H D^{(l)}(w)\|&\pl d^{-0.44}\quad(0\le l\le2),\notag\\
+ \max_i\|\ip{H_i}{D^{(l)}(w)}_n\|
+             &\pl d^{-0.88}\quad(0\le l\le1).
+ \label{eq:tube}
+\end{align}
+The first norm is the supremum of the Euclidean
+output norm over unit derivative directions. On
+$\mathcal S$ itself the first bound improves to
+$d^{-0.48}$. We give the details since the estimate
+with two derivatives will be used for the motion
+of the old rows.
+
+On the span use a fine inverse-polynomial net,
+with log cardinality $O(qN)$, conditional on the
+sample and the omitted independent initial vector.
+In derivative order $l=0,1,2$ every directional test
+is a bounded-norm combination of the at most $C d^l$
+functions
+\[
+        P_n[\phi^{(l)}(w^\top X)\chi_D(X)],\qquad
+                                |D|\le l.
+\]
+For $l=2$ the repeated index contributes one scalar
+inner product and distinct indices have bounded squared
+coefficient sum. The map from coefficient space to
+sample functions has bounded norm because the empirical
+Walsh frame through degree two has bounded norm
+by matrix Bernstein ($n\gg d^2\log d$). Thus at
+initialization a tested row of this whole array has
+norm $\pl d^{l/2}/b$ by the held-out estimate of
+\cite{seq}. Its conditional covariance has norm
+$O(b^{-2})$ from the same estimate in second moment.
+Truncation and matrix Bernstein for independent
+row outer products give the bound
+$\pl(\sqrt m+d^{l/2})/b$ for the tested stack,
+as in the fitted derivative argument of \cite{seq}.
+Bounds extend over the bulk motions by integrating
+the first high derivative stack of norm at most
+$d^{-0.48}$ with power slack. Specifically its
+underlying bound is
+$\pl(d^{-1/2}+\sqrt m/b+\sqrt{m/n})$.
+For the individual row bounds after movement use
+the same held-out estimates for its first two scaled
+derivatives, and Taylor expansion with third directional
+derivative bounded by $C d^{-3/2}$. This gives
+$\pl d^{l/2}/b$ on the span, including for $l=2$.
+
+All required derivative norms through order three
+are bounded by the uniform sixth input moment
+estimate of \cite{sample}. This fills the nets
+and extends the stack bound to the tube by the
+mean value theorem. For an individual row, Taylor
+expansion of the order-one test in the normal direction
+costs $\pl d^{-1/2-0.44}+O(d^{-0.88})$ by the order-two
+test on the span and bounded third derivative. This
+also suffices for order zero, proving \eqref{eq:tube}.
+
+\paragraph{Sample comparisons.}
+The value and first derivative of the empirical
+projected inner product of two features at any
+bounded weights agree with population to
+$\pl\sqrt{d/n}$. This follows by the bounded-parameter
+net argument of \cite{seq} using products with at
+most two linear forms. The same bound holds when
+one feature is the fixed $Y_0$ and the other has
+up to two derivatives. For clarity, in the latter
+case subtract the \emph{population} linear part of
+$Y_0$ first. The centered label is bounded by $N^2$
+on all samples with high probability, simultaneously
+for all old sets, by the subgaussian linear tail.
+Truncation at this level has negligible population
+cost. Multiplying the truncated label by a bounded
+factor and two directional linear forms has
+subexponential norm $\pl1$, so Bernstein on nets
+of log size $O(d\log d)$ proves the bound.
+The remaining empirical projection correction
+costs $\pl\sqrt{d/n}$ by the centered label's
+empirical low coefficient norm and the bounded
+empirical norm of the directional derivative.
+Only logarithmic factors arise on sums over
+the old rows.

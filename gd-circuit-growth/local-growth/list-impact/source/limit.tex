@@ -1,0 +1,161 @@
+\section{A deterministic curve of test errors}\label{sec:limit}
+We specify a differential equation with a boundary condition
+at zero and prove that it describes the limit. Use countably
+many independent blocks, with signed coordinates collected in
+$\mathsf X$ together with the two outer bits. Let $Y_\infty$
+be \eqref{eq:list} with infinitely many stages and no terminal
+bit. The first stop occurs almost surely. Let $G$ be an
+independent standard normal, and let $\Pi_\infty$ project on
+the closed linear span of $\mathsf X,G$. For $b\in\ell^2$
+and $r>0$ put
+\begin{align*}
+ \mathsf T(b,r,x)&=x^{-3}\E Y_\infty
+                     \phi(x b^\top\mathsf X+rG),\\
+ \mathsf Q(b,r,x)&=\|(I-\Pi_\infty)
+                     \phi(x b^\top\mathsf X+rG)\|_2^2 .
+\end{align*}
+Decompose $b$ orthogonally into the three leading coordinates
+$l(b)$ and all others. Write $N(b)$ for the vector equal to
+$l(b)/3$ on these three axes and zero elsewhere. Use
+\[
+ J=\nabla_b\mathsf T-\tfrac12 q\nabla_b\mathsf Q,\qquad
+ B_*=\ip{N(b)}J .
+\]
+Consider the system
+\begin{align}
+ x b'&=J/B_*-b,\notag\\
+ r'&=x(\pa_r\mathsf T-\tfrac12q\pa_r\mathsf Q)/B_*,
+                                                  \label{eq:ode}\\
+ x^5 q'&=\mathsf T/(q B_*)-\mathsf Q/B_*-3x^4q .\notag
+\end{align}
+As $x\downarrow0$, require $b\to b_0$, $r\to1$,
+$q\to q_0$, where $b_0$ equals one on each of the three
+leading axes and zero elsewhere and $q_0=C_3\lambda/\sigma^2$.
+On this solution let $x_\varepsilon$ solve
+\[
+ x^2|b|^2+(r-1)^2=\varepsilon^2 .
+\]
+Then the limit in Theorem~\ref{th:main} is
+\begin{equation}\label{eq:R}
+ R(\varepsilon)=1+x_\varepsilon^6
+                 (-2q\,\mathsf T+q^2\mathsf Q)
+                       \big|_{x=x_\varepsilon}.
+\end{equation}
+
+\paragraph{Obtaining the system from finite dimension.}
+Use the actual $b=h/x$, embedding the terminal bit in
+the first coordinate of the next block and padding by zeros.
+On each compact subinterval of $(0,\delta]$, the path of
+$(b,r,q)$ is uniformly bounded and equicontinuous by
+\eqref{eq:motion} and the estimates of Section~\ref{sec:leader}.
+It is also precompact in the uniform norm. Indeed the
+$\ell^2$ tail of $b$ can be made uniformly small for large
+$d$ by \eqref{eq:size} and the bound on deviations from the
+block means. Take a convergent subsequence, diagonally on
+compact subintervals. The limit obeys the stated boundary
+conditions, in fact
+\[
+ b=b_0+O(x^2),\qquad r=1+O(x^2),\qquad q=q_0+O(x^2),
+\]
+by the same bounds.
+
+On these compact intervals the selected-row quantities
+$x^{-3}T,Q$, and their derivatives in $b,r$ (for $r$ use
+the direction $v/r$), differ from $\mathsf T,\mathsf Q$
+and their derivatives by $o(1)$. Here are details for the
+normal replacement and varying list. In the nuisance sum
+use $v^\top X_{\rm rest}=rV_*$, $V_*=\sum_i v_i X_i/r$.
+For the row and its derivatives the tested expectations
+involve bounded smooth functions of this sum, with at most
+fixed powers of $V_*$ and unit linear forms in the named
+coordinates. Replacing the nuisance signs one at a time by
+normals costs $O(|v|_\infty)$ by Taylor expansion to second
+order, uniform moment bounds and $\sum_i |v_i|^3\lesssim
+|v|_\infty$. For the projected energy one must also account
+for the many nuisance linear coefficients. The vector of
+these coefficients differs in norm from
+$v\,\E\phi'(w^\top X)$ by $O(|v|_\infty)$, as in
+Section~\ref{sec:leader}. The same error holds after one
+derivative in $r$ or in a unit named direction: differentiate
+the central difference expression
+\[
+ v_i\,\E\phi'(w^\top X-v_i X_i+v_i V_i),
+ \qquad V_i\sim{\rm Unif}[-1,1]
+\]
+with $v/r$ held fixed, and use the $O(|v_i|)$ change of
+the scalar average and its derivatives on undoing the
+replacement. After Gaussian replacement, the resulting
+length squared is $(r\,\E\phi'(x b^\top\mathsf X+rG))^2$,
+exactly the squared Gaussian coefficient by integration by
+parts. The named coefficients and their derivatives converge
+in the required norms by testing against arbitrary unit
+linear forms. Finally the labels on the common space differ
+in second norm by at most $2(9/16)^{L/2}$. The bounds apply
+to gradients in the enlarged space as well, as derivatives
+outside the active coordinates vanish for the finite model.
+
+With these replacements $D_*/x^2=B_*+o(1)$, strictly
+positive on the interval. Passing to the limit in the
+integrated equations for $h/x$, $r$ and $a/x^3$ from
+\eqref{eq:motion} gives \eqref{eq:ode}. For instance
+$\dot x=q x^5 B_*+o(1)$ and
+$\dot q=\mathsf T-(\mathsf Q+3\dot x/x)q+o(1)$ there.
+
+\paragraph{Uniqueness at the singular endpoint.}
+All fixed directional derivatives of the expectations before
+division by $x^3$ are bounded on bounded parameter sets by
+the moment bounds on sums of independent signs. In particular
+Taylor expansion at $x=0$ gives
+\[
+ \mathsf T=-\E\phi'''(rG)\lambda\prod_{i=1}^3 l_i(b)+O(x^2),
+ \qquad \mathsf Q=\mathsf Q(0,r,0)+O(x^2)
+\]
+with the same bounds through two derivatives in $b,r$.
+In the second expansion the odd term vanishes by symmetry.
+Thus $B_*$ stays bounded below near the boundary data.
+The first right hand side in \eqref{eq:ode} is
+$1/l_i(b)-l_i(b)$ in each leading component and minus the
+component on the complement, up to $O(x^2)$ in value and
+first derivatives. The second right hand side is $O(x)$
+in the same sense. The last is smooth there with derivative
+in $q$ strictly negative at $x=0$ because
+$\mathsf T/B_*=1$ there.
+
+For two solutions in this neighborhood use $U_b,U_r,U_q$
+for suprema of their differences in norm on $(0,x]$. The
+first equation, tested against the normalized difference,
+has strictly negative linear rate for the $b$ difference
+in the clock $\log x$. Integrating the scalar inequality
+from zero gives
+\[
+ U_b\lesssim x^2(U_r+U_q),\qquad
+ U_r\lesssim x^2(U_b+U_r+U_q),\qquad U_q\lesssim U_b+U_r .
+\]
+The second estimate uses direct integration. The last
+follows by the negative linear rate in the clock
+$-1/(4x^4)$, with forcing bounded by $C(U_b+U_r)$.
+One may integrate first from a positive starting point
+and let it tend to zero, since the differences are bounded.
+For small $x$ the inequalities force all three differences
+to vanish. Ordinary uniqueness continues this to $\delta$.
+Thus the subsequential limit is deterministic, giving
+convergence in probability by applying the argument to
+arbitrary paths satisfying the simultaneous high probability
+estimates.
+
+\paragraph{The observed iterate.}
+By the nuisance tube, the finite squared displacement
+converges uniformly on compact subintervals to
+$x^2|b|^2+(r-1)^2=3x^2+O(x^4)$. Its limiting derivative
+is $6x+O(x^3)$ by \eqref{eq:ode}. The limit is strictly
+increasing after decreasing $\delta$. Earlier displacements
+were at most $O(x)$ on the growing interval and $o(1)$
+before it, with all other rows moving by $o(1)$ throughout.
+The iterate spacing costs $o(1)$ in $x$ by the velocity
+bound. Thus at the observed step $x\to x_\varepsilon$ in
+probability with $x_\varepsilon=\varepsilon/\sqrt3+
+O(\varepsilon^3)$, proving the time claim and justifying
+the range used for \eqref{eq:impact}. The prediction bound
+of \eqref{eq:motion} gives \eqref{eq:R}. Substituting the
+boundary expansions gives the claimed test-error expansion.
+This proves Theorem~\ref{th:main}.\hfill$\square$

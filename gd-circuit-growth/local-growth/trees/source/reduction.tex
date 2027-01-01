@@ -1,0 +1,126 @@
+\section{Reduction to an equation on input coefficients}
+Write $G$ for an independent standard Gaussian, $\XX=(X,G)$,
+and $\Pi_+$ for projection onto odd polynomials of total
+degree less than $k$ in $\XX$. Set
+\[
+ \phi=\tanh,\quad H_p=(I-\Pi_+)\phi(p^\top\XX),\quad
+ \ttau(p)=\E f\phi(p^\top\XX),\quad \qq(p)=\E H_p^2.
+\]
+By \eqref{eq:model} there are no odd label coefficients below
+degree $k$. The degree-$k$ polynomial in the first-feature
+theorem \cite{first} is exactly
+\[
+ Q(z)=\Big(\prod_{i=1}^{k-1}z_{A_i}\Big)\sum_{j=1}^r b_j z_{Z_j}.
+\]
+Its maximum on the unit sphere is $\lambda=l k^{-k/2}$.
+One maximizing unit vector is
+$\theta_0=(1,\ldots,1,(b_i)_i/l,0,0)/\sqrt k$, with zeros
+on $U$ and $G$. All others have the corresponding equal
+magnitudes with signs on the $k$ factors whose product is
+positive. These assertions follow by the arithmetic and
+geometric mean inequality. At each maximum the spherical
+Hessian is strictly negative with a uniform gap. Indeed on
+the span of the $k$ directions, the ambient Hessian of
+$\log Q$ there is $-k$ times identity in those coordinates,
+and on the full tangent space restriction to the sphere
+subtracts $k$ times identity.
+
+Let $c_k=|\E\phi^{(k)}(G)|$ and let $\sigma^2$ be the squared
+residual of $\phi(G)$ after projection onto polynomials of
+degree less than $k$. Consider the population flow in $(a,p)$
+on $\tfrac12\|f-a H_p\|_2^2$, with unit relative rates, from
+\[
+       p=e_G+x_0\theta_0,\qquad
+       a=c_k\lambda x_0^k/\sigma^2,\qquad x_0=d^{-1/2}.
+\]
+Use $x=|p-e_G|$ as independent variable up to $x=s$.
+For the $Z$ positions put $u_i(x)=p_{Z_i}(x)$.
+The $U$ entries stay zero by \eqref{eq:model}: the target
+derivatives in them vanish and $\qq$ is even in each
+coordinate. Thus the motion uses only \eqref{eq:g}.
+
+\begin{lemma}\label{lem:transfer}
+Throughout this deterministic growth,
+\begin{align}
+ p&=e_G+x\theta_0+O(x^2),&
+ a&=x^k(c_k\lambda/\sigma^2+O(x)),\notag\\
+ D_*&=\dot x/a=x^{k-1}(k c_k\lambda+O(x)),\label{eq:pop}
+\end{align}
+where the dot refers to physical flow time.
+For some $\xi_0>0$, with probability tending to one,
+$|D_i-|u_i(s)||\le d^{-\xi_0}$ simultaneously and the
+actual risk differences in Theorem~\ref{th:trees} differ
+from
+\[
+        \|P_W(aH_p)-f\|_2^2-\|aH_p-f\|_2^2
+\]
+at $x=s$ by at most $d^{-\xi_0}$, uniformly for
+$|W|\le d^{1/4}$. Here $P_W$ leaves $G$ unchanged.
+\end{lemma}
+\begin{proof}
+Use the isolated-direction proof in \cite{first}. We give
+the details concerning multiple signs and risk differences.
+The near-maximizing unit direction there is $o(1)$ from one
+of this fixed number of maxima, uniformly by the product
+formula. One can negate the selected row and its readout
+together, change signs of anchors and simultaneously negate
+the whole inner block, with the output sign adjusted to keep
+the averaged rule fixed. These transformations move the
+selected maximum to $\theta_0$ and preserve the model
+assumptions and the comparisons under averaging. The
+possibly changed $U$ dependence has zero value and first
+derivatives in the target comparison after averaging over
+$U$. All probability estimates can be taken simultaneously
+over these finitely many orientations.
+
+In the proof in \cite{first}, uniqueness is used to put the
+initial direction in a neighborhood with a fixed contraction
+rate. The verified separation into finitely many such
+neighborhoods gives exactly that after the sign choice.
+Equivalently, the limiting angular field is
+$\nabla Q/(kQ)-\theta$, with differential minus identity
+minus projection onto the $k$ directions at $\theta_0$.
+The seed estimate there gives \eqref{eq:pop}, with
+dimension-independent constants. Take a fixed large time
+budget there since $\lambda\ge l_0 k^{-k/2}$. The first row
+reaches $s$ within the cap and all others move $o(1)$.
+The comparison in that proof gives at $s$, for some
+$c_0>0$ and selected signed initial row $w^0$,
+\[
+ |w-w^0-(p_X+(p_G-1)w^0)|\le d^{-c_0},\qquad
+ \|F-a H_p^\flat\|_2\le d^{-c_0},
+\]
+where $p_X$ omits the Gaussian coordinate and the superscript
+$\flat$ substitutes $(w^0)^\top X$ for $G$ after population
+projection. The second estimate is the predictor comparison
+there with the bound for the lifted polynomial projection.
+The maximum Gaussian entry bound gives the claim on $D_i$.
+
+
+For the risk comparisons first replace $P_W(H_p^\flat)$ by
+$(P_W H_p)^\flat$. The difference is whether the substituted
+Gaussian also changes on replacing the signs. Its change has
+fourth norm $O(|w^0_W|)$, which is $O(d^{-3/8}\log d)$
+uniformly on the sets in question. The derivative of $H_p$
+in the Gaussian coordinate along the joining segment has
+bounded fourth norm on the event $|w^0|\le 2$ by bounded
+activation derivatives and polynomial moment bounds.
+Indeed each coefficient of the projected polynomial in
+powers of $G$ has bounded second norm on the signs by
+equivalence of norms for the fixed univariate degree, and
+hence bounded fixed higher norms by hypercontractivity.
+H\"older gives the same inverse-power bound in second norm
+for the change. Next apply scalar Gaussian substitution to
+the squared residual of $aP_W H_p$ with $G$ held in common.
+The mean over a Gaussian row is its displayed population
+value since the input has length $\sqrt d$. The expectation
+over inputs as a function of the row is Lipschitz with a
+uniform constant on the ball of radius two: test its
+derivative in a unit direction and apply the same moment
+bounds. Hence the error is at most $d^{-1/4}$ except with
+probability $O(\exp(-c\sqrt d))$ by Gaussian concentration,
+projecting to the ball and absorbing the negligible tail.
+A union over $\exp(O(d^{1/4}\log d))$ sets, all possible
+initial rows and the sign choices suffices. Averaging is a
+contraction, so these estimates prove the lemma.
+\end{proof}

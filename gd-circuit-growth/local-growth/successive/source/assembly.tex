@@ -1,0 +1,136 @@
+
+\section{Putting the episodes together}
+\label{sec:finish}
+
+We verify the induction, beginning before any neuron has
+been selected. We use only the first transient estimate
+of \cite{first}, in the same degree-three scaling.
+At $C\log d$ physical time, $Z$ is within $d^{-c}$ in
+Frobenius norm of the initial list and $|E|+|Q_0|\le
+d^{-c}$. The same argument applies to a bounded real
+label. The transient proof uses boundedness in
+concentration and loss descent, and the Gaussian
+initial estimates do not involve the label. In more
+detail, the normalized low prediction $p/b$ has
+integrated norm $\pl M^{-1/2}$ by differentiating
+the low equation and using the low frame. The readout
+differs from $e^{-\sigma^2 t}a^0$ in Euclidean norm
+by $\pl d^{-0.48}$, with coordinate maximum at most
+$O(d^{-0.92})$ using conditional Gaussian bounds on
+the initial high Gram error times $a^0$. The scaled
+bulk movement is at most, up to logarithms,
+\[
+     d(b^{-1}+d^{-0.92}d^{-0.48})
+                     +\sqrt d\,M^{-1/2}d^{-0.48}.
+\]
+These are the estimates in the initial-readout proof
+of \cite{sample}, with $y_0/b=O(M^{-1/2})$ as in
+\cite{first}. The final fit estimate there follows by
+constant-rate damping. The reduced path itself has
+moved an inverse power by then by \eqref{eq:slow}
+and \eqref{eq:fitbound}. This starts the comparison
+and proves the assertion on individual small
+readouts and movements in the transient.
+
+Between discoveries use Lemma~\ref{lem:fast} with no
+growing row. It transfers the tracking estimates to
+the next scheduled reference crossing, applying
+Lemma~\ref{lem:order} to the prefix already determined.
+At this time omit the winner from the bulk for the
+analysis. As checked at \eqref{eq:start}, the tracking
+and fast-variable estimates start also on the list
+with the winner deleted. Section~\ref{sec:isolate}
+takes the new row into its attracting ball and
+through the first relaxation. Extend that relaxation
+to the next integer in physical time and switch
+the local fit to include the new row. This time
+is within $o(\delta)$ in $v$ of $B_j$, since growth
+costs $O(R_0^4 K^{-4})$ on that scale and relaxation
+costs $O(\log d/t_0)$. Integer rounding makes the
+number of possible schedules polynomial, as used in
+the proofs. There is no switch in the training algorithm.
+
+The reduced bulk state is continuous across the switch.
+Equivalently use the reduced path with the winner omitted
+from initialization and with the same schedule, by
+Lemma~\ref{lem:track}. The actual $p$ is unchanged by
+the switch, since the scaled residual did not change.
+For the new fit the errors satisfy
+\[
+   |E|+|Q_0|\le d^{1.08},\qquad
+            |E_b|_\infty\le d^{0.71},\qquad
+                             |E_o|\le d^{1.08}.
+\]
+The first two follow from \eqref{eq:fast} just before
+the switch and Lemmas~\ref{lem:profile}--\ref{lem:track}
+on both sides. The new fitted component initially
+has size $O(b d^{-0.46})$ in scaled units. We
+explain how to ensure the stronger $d^{0.71}$ initial
+bound on $E_o$ in Lemma~\ref{lem:fast}.
+
+
+In fact in the last, bounded-parameter part of the
+relaxation the additive errors in \eqref{eq:effective}
+improve to $O(d^{-0.81})$. To see this, at fixed physical
+scale do not Taylor expand against the initial row.
+Bound the \emph{entire} bulk term and its first derivative
+by \eqref{eq:cross} times $|A|/b\pl d^{-0.44}$.
+This gives $\pl d^{-0.88}$. The entire low term costs
+$O(M^{-1/2})|p|/b\pl d^{-0.94}$. The old rows
+cost $O((|V|+|E_o|)/b)\pl d^{-0.82}$.
+The target and self-interaction estimates for bounded
+$w_*$ in physical variables cost $\pl\sqrt{d/n}$,
+including the gradient: for the linear coefficients
+and their first derivative, test in unit directions,
+giving at most two linear factors times a bounded
+function and use Bernstein on nets as in
+\eqref{eq:tangent}. Thus the same strong convexity
+inequality puts the row within $O(d^{-0.81})$ of
+its exact parameters after increasing the constant
+multiplying $\log d$ before switching. This gives
+$|E_o|\le d^{0.71}$ at the switch, as required.
+
+Now apply the relaxation assertion of Lemma~\ref{lem:fast}
+with no growing row. After another $C\log d$ physical
+time both error bounds are inverse polynomial, while
+the bulk displacement error has stayed inverse polynomial.
+Define the discovery interval to start at the reference
+crossing and end here. Rounding out by one step is
+harmless by interpolation. These intervals are disjoint
+with the stated spacing by \eqref{eq:spacing}, since
+$\delta\gg N^{-5/4}$. This proves the induction. After
+the last discovery the same estimates apply until
+$t=D$. In particular during later episodes the
+previously fitted parameters stay within $o(1)$
+of their limiting values by \eqref{eq:fast}, and
+input rows still in the bulk have displacements
+$\pl d^{-1/2}$ in physical units and small readouts.
+
+Outside the discovery intervals after the transient,
+the high part of the bulk predictor in population
+norm is $O(|A|/b)=O(d^{-c})$ by the population frame.
+The fitted rows produce $P\Psi(\Omega_0)+O(d^{-c})$
+in high norm. The full empirical low coefficient
+vector is $\pi_n Y+\Gm^{-1}B^{-1}p/b$, and is within
+an inverse power of the population target coefficients.
+The sample-population change for the predictor's
+coefficients is inverse polynomial by
+\eqref{eq:frames} and its cross estimate on the bulk
+and the uniform linear coefficient estimate on the
+bounded fitted rows. This proves the uniform claim
+for $F_S$. The remaining high parts are mutually
+orthogonal by disjointness and zero mean, giving the
+risk formula in Theorem~\ref{th:main}.\hfill$\square$
+
+\paragraph{Limitations.}
+The time needed to add a rule is governed by a local
+cubic statistic. Long after its discovery, its continued
+accuracy is governed by local curvature. Neither argument
+gives an algorithm for finding a globally shortest circuit.
+Disjointness, fixed block dimensions and the stability
+of the individual solutions play explicit roles in the
+proof. There is no guarantee here for an arbitrary
+composition of the same gates or for a number of terms
+that grows with dimension. The sample and time exponents
+describe an asymptotic regime. In particular the
+step-size restriction is very conservative.

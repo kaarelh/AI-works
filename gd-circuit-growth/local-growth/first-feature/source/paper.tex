@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The first nonlinear feature learned by a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{The first nonlinear feature learned by a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+\begin{abstract}
+Consider full-batch gradient descent on uniform bits, with one
+tanh hidden layer, Gaussian fan-in initialization, a linear
+readout, squared loss and a single learning rate for all
+entries. Fix an odd degree $k\ge3$. At widths slightly above
+$d^{k-1}$ and with $d^{k+\epsilon}$ examples, the network first
+fits the odd Fourier levels below $k$. The spectral norm of
+the degree-$k$ Fourier tensor determines the time of the first
+constant improvement beyond that fit. A neuron moves in a
+direction maximizing the associated polynomial.
+
+We give a population rule for the resulting predictor, valid
+for arbitrary Boolean targets, including noisy labels. It uses
+a competition governed by the degree-$k$ coefficients followed
+by the evolution of one neuron against the full residual
+target. The test error of this rule characterizes vanishing
+test mean squared error through a specified training procedure.
+For an isolated nondegenerate maximizing direction the rule
+simplifies to a deterministic gradient flow with an extra
+Gaussian input. The sample can be smaller than the parameter
+count. The result concerns the first nonlinear transition,
+leaving the possibility of further discoveries on later clocks.
+\end{abstract}
+
+\section{From a Fourier level to one new feature}
+Small interactions among input bits can provide a starting
+point for learning a more complicated Boolean rule. For example,
+if $Y=-X_1X_2 g(X_3,\ldots,X_d)$, the linear coefficients vanish.
+The cubic coefficients give a direction made of the first two
+bits and the best linear predictor of $g$. A neuron moving
+in that direction then encounters gradients that depend on
+higher interactions inside $g$. This can even reveal variables
+that are absent from every cubic coefficient.
+
+We analyze this mechanism with no structural assumptions on
+the label. There are three parts to the description:
+\begin{enumerate}
+ \item A linear fit in a fixed space of low-degree odd
+ polynomials describes the first stage.
+ \item A competition among random initial directions selects a
+ feature, if the time budget permits. The relevant statistic is
+ the largest value of a homogeneous polynomial on a sphere.
+ The sum of squared correlations alone does not give the test.
+ \item The feature then evolves in the presence of the
+ continually refitted low polynomials. A population equation
+ predicts its contribution to test error, even after that
+ contribution has become order one.
+\end{enumerate}
+
+For instance a parity of $k$ disjoint large majorities can
+have arbitrarily small individual degree-$k$ coefficients
+but a nonvanishing maximum in the second step. A majority
+of a growing number of disjoint $k$-bit parities has vanishing
+maximum even though its degree-$k$ Fourier weight stays
+bounded away from zero. In both cases the first step gives
+zero. This difference can be computed without training any
+network.
+
+We build on the independent-row analysis of \cite{tensor},
+the empirical estimates of \cite{sample} and the one-neuron
+comparison of \cite{masked}. The proofs below detail how to
+combine them. In particular the lower Fourier levels of the
+target can now be arbitrary. We retain their effect on the
+network and take account of their fitted coefficients when
+approximating the later dynamics. We specify an observation
+rule so that the prediction comparison also covers ties and
+sequences at the boundary of the time budget.
+
+\input{model}
+\input{reference}
+\input{competition}
+\input{empirical}
+\input{growth}
+\input{comparison}
+\input{limit}
+\input{discussion}
+
+\begin{thebibliography}{9}
+\bibitem{tensor}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../tensor-direction/paper.pdf}{\emph{Which high-degree
+correlations can a wide tanh network learn?}}
+\bibitem{sample}
+Same authors,
+\href{../sample-size/paper.pdf}{\emph{How many examples
+does a tanh network need to learn parity?}}
+\bibitem{masked}
+Same authors,
+\href{../masked/paper.pdf}{\emph{When does one emerging
+feature suffice for strong learning?}}
+\bibitem{parity}
+Same authors,
+\href{../parity/paper.pdf}{\emph{How a tanh neuron learns parity}}.
+\bibitem{list}
+Same authors,
+\href{../chain/paper.pdf}{\emph{How gradient descent
+discovers a hidden decision list}}.
+\bibitem{impact}
+Same authors,
+\href{../list-impact/paper.pdf}{\emph{Every stage of a hidden
+decision list improves the prediction}}.
+\end{thebibliography}
+\end{document}

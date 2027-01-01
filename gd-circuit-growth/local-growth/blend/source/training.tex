@@ -1,0 +1,214 @@
+\section{Estimates for the actual training path}\label{sec:path}
+We first work on a fixed interval $[0,T_0]$ in elapsed time.
+Let superscript $0$ denote initialization and use
+$(v,a)\mapsto(-v,-a)$ to take $a^0>0$. Restrict to
+$C_0^{-1}\le a^0\le C_0$ and $|v^0|\le C_0$ for an
+arbitrarily large fixed $C_0$. Constants may depend on
+$T_0,C_0$. We state the estimates from \cite{gates} that
+are used and verify the changes needed for a sum of signals.
+
+\subsection{Coefficients of the bottleneck input}
+Put $z=v^\top h$, and define
+\[
+ C=\E h\chi^\top,\qquad C_i=\E h\chi_i^\top,\qquad
+ H=h-C\chi,\qquad Hf=\E H(X)f(X).
+\]
+Here $H$ is a feature stack, separate from the scalar in
+\eqref{eq:formula}. Write
+\[
+ c_i=\E\phi^{(i)}(G),\qquad
+ \sigma^2=\E\phi(G)^2-\sum_{i\in\mathcal I}c_i^2/i!>0,
+ \qquad M_i=m\,\E_{W^0}(C^0_{1,J})^2
+          \sim c_i^2 m/d^i\quad(|J|=i)
+\]
+with $C^0_{1,J}$ the entry in the first row. Each $c_i$ is
+nonzero. Let $P_{<i}$ project onto the joint range of
+$C_j$ for $j<i$. Use the corrected coefficients
+\[
+ u_i=C_i^\top(I-P_{<i})v,\qquad
+ u=\sum_{j\in\mathcal J}p_j e_j+b,\qquad b\perp e_j .
+\]
+We have padded all vectors by zeros outside the corresponding
+levels. Write $y=|b|$, $b_i$ for the level-$i$ block,
+and use $\rho,h_\perp,L$ as in Section~\ref{sec:curv}
+for this $p$.
+
+The following estimates hold with probability tending to
+one. Interpolate the iterates linearly. The empirical loss
+decreases along the path and differs by $o(1)$ from
+$(1-\nu^2+\E_X(F-\nu Y)^2)/2$ uniformly through time $M$.
+Also
+\begin{equation}\label{eq:energy}
+      \int_0^M (|\dot W|^2+|\dot v|^2+|\dot a|^2)\dd t
+                                                 \le C(C_0).
+\end{equation}
+On $[0,T_0]$, $|W-W^0|,|v|,|a|$ are bounded. Writing
+$f=f_a(Y,z)$, $g=\E\chi f$, $g_i=\E\chi_i f$,
+the equations are, with errors of length at most $M^{-9}$
+each,
+\begin{equation}\label{eq:eq}
+ \begin{split}
+  \dot v&=C(a g+\Delta_1)+a Hf+\Delta_2,\\
+  \dot W_l&=a v_l\E X\phi'(W_l^\top X) f+(\Delta_3)_l,\\
+  \dot a&=\E(\nu Y-a\phi(z))\phi(z)+\Delta_4 .
+ \end{split}
+\end{equation}
+Here $W_l$ denotes a row. Furthermore
+\begin{align}
+ |u-C^\top v|&\lesssim d^{-1}|u|,\qquad
+     |\dot u_k|\lesssim 1+\sqrt M|\dot v|,\notag\\
+ \dot u_i/M_i&=a g_i+
+ O_{\log}\big(M^{-1/2}(|g|+|Hf|)+M^{-1}\big),
+                                                        \label{eq:proj}\\
+ \int |g|&\lesssim M^{-1/2}
+                     \quad\text{while }a\ge c>0 .\notag
+\end{align}
+These are \cite[Sections~3, 4 and 6]{gates}, specifically
+the estimates through (16) and the first part of (20).
+We detail the inputs. Concentration on the ball of radius
+$M$ in the entries, with the norm on $W$ measured relative
+to $W^0$, uses only independent bounded labels with the
+stated conditional mean. It controls the empirical errors
+in \eqref{eq:eq} by separating the term multiplied by $C$.
+Small step size and descent then give \eqref{eq:energy}
+and the loss comparison. The first-layer estimates use
+only the odd degrees through $k$ and initialization.
+The columns of $C$ divided by $\sqrt{M_i}$ on each block
+have Gram matrix within $O_{\log}(M^{-1/2})$ of identity.
+The correction in $u_i$ eliminates the effect of the
+larger $M_j$ for $j<i$ on the right of \eqref{eq:eq}.
+Differentiating the projection costs $O(1)$ before
+division by $M_i$ since $|\dot W|$ is bounded and the
+previous columns have least singular value
+$\gtrsim\sqrt{M_{i-2}}$. This gives \eqref{eq:proj} with
+the same errors as there. Finally $\|H^\top\|_{2\to4}$
+is bounded, so the integral estimate follows by applying a
+left inverse of $C$ of norm $O(M^{-1/2})$ in \eqref{eq:eq}.
+
+\paragraph{Initial directions.}
+Initially $p=o(1)$ and with high probability we can write
+\begin{equation}\label{eq:random}
+       b_i(0)=\alpha_i q_i+o(1),\quad
+       \alpha_i=|c_i|/\sqrt{i!},\quad
+       |q_i|=1,\quad q_i\perp e_j\ \text{for all }j,
+       \quad\mu(q_i)\le C d^{-\gamma/2}.
+\end{equation}
+Use the maximum absolute coordinate for $\mu$ on degree one.
+This is the coupling of \cite[Section~7, (24)]{gates}.
+Conditional on $W^0$, $(C^0)^\top v^0$ is Gaussian with
+covariance $(C^0)^\top C^0/m$. By the normalized Gram bound,
+removing its small discrepancy in the square root of the
+normalized covariance changes this vector by $o(1)$ in mean
+square. Indeed the sum of the diagonal variance scales is
+bounded. The new directions are uniform on their block
+spheres. By the Gaussian net estimate in \cite[Section~2]{gates},
+their $\mu$ is $O_{\log}(d^{-1/2})$. Their component along
+any fixed unit vector in the block is also
+$O_{\log}(d^{-1/2})$. Removing it and renormalizing preserves
+this bound on $\mu$, by the Frobenius norm in
+\eqref{eq:mu}. This proves \eqref{eq:random}.
+
+\subsection{Noise from the higher degrees}
+Let $\xi_0=(v^0)^\top H^0$ and let $P$ be the orthogonal
+projection off the initial columns of $C^0$. Define
+\begin{equation}\label{eq:r}
+ \begin{split}
+ r(0)&=1,\qquad
+ \dot r=a\sigma^2 r\E\partial_z f_a(\sign T,p^\top Z+r\sigma G),\\
+ \mathcal D&=|W-W^0|+|P(v-r v^0)|.
+ \end{split}
+\end{equation}
+This scalar solution is positive and bounded above and below
+on $[0,T_0]$ by boundedness of the coefficient. We will work
+up to any stop with
+\begin{equation}\label{eq:hyp}
+ \begin{gathered}
+ a\ge c>0,\quad \mathcal D\le M^{-3/20},\quad
+ |b|\le C,\\ -o(1)\le s_j=p_j/\omega_j,\quad
+ \max s_j-\min s_j\le K_0,\quad L\le C_1 M^{1/3}.
+ \end{gathered}
+\end{equation}
+We allow a deterministic vanishing slack in the lower bound
+on $s_j$ to include the initial values. The constants will
+be chosen in the continuation argument.
+
+Set $z_1=p^\top A+b^\top\chi+r\xi_0$ and
+$f_0=f_a(Y,p^\top A+r\xi_0)$. With
+$E=C_2(\mathcal D+L/\sqrt M)$ for a sufficiently large
+fixed $C_2$, one has
+\begin{align}
+ \|z-z_1\|_4&\le E\le M^{-7/50},\qquad
+ |g|+|Hf|\lesssim L^{-7/10},\notag\\
+ \|f-f_0\|_2&\lesssim E+y L^{-2/5},\notag\\
+ |\dot W|+|P(\dot v-\dot r v^0)|
+       &\lesssim |g|+\mathcal D+E+yL^{-2/5}+M^{-2}.
+                                                     \label{eq:noise}
+\end{align}
+For any unit test $V$ in $\chi$,
+\begin{align}
+ \E V f&=\E V f_a(Y,p^\top A+b^\top\chi+r\sigma G)
+                  +O(E L^{-7/10})+O_{\log}(M^{-1/2}),\notag\\
+ \E S f&=\E S f_a(Y,p^\top A+b^\top\chi+r\sigma G)
+                  +O(E L^{-17/10})+O_{\log}(M^{-1/2}/L).
+                                                       \label{eq:tests}
+\end{align}
+The $G$ on the right is independent of the cube. The same
+comparison without a multiplier for bounded smooth tests
+of the logit times $1$ or $Y$ has error $o(1)$.
+
+Here is a verification of these statements from
+\cite[Sections~3, 5--7]{gates}.
+\begin{itemize}
+\item The low coefficients in \eqref{eq:proj} are of length
+$O(L)$ by \eqref{eq:hyp}. The component of $v-r v^0$ in the
+initial column space has length $O(L/\sqrt M)$ by the
+least singular value bound. Thus the fourth norm estimate
+for $H^\top$ and its Lipschitz dependence on $W$ in
+\cite[(4)--(5)]{gates} give the $z-z_1$ bound as in (19)
+there.
+\item In the proof of \cite[(11)]{gates} use
+$z_1=\rho S+h_\perp^\top A+b^\top\chi+r\xi_0$.
+All terms besides $\rho S$ have bounded moments of any
+required fixed order by hypercontractivity and the initial
+noise estimate in that paper. The small-interval estimate
+\eqref{eq:small} suffices since $\delta=o(1/L)$.
+Thus throughout interpolation from $z_1$ to $z$ the mean
+of $\exp(-c'|\mathrm{logit}|)$ is $O(L^{-0.98})$
+for any fixed $c'>0$. Indeed discard $|S|\le C L^{-0.99}$,
+other terms exceeding $L^{0.01}$ and $|z-z_1|>1$ as
+there. This argument also applies upon varying $b$ between
+zero and its current value with the other coefficients held
+fixed. H\"older then gives the bounds on $g,Hf,f-f_0$
+and the terms with $E$ in \eqref{eq:tests}, using the same
+extra factor $1/L$ for $S$ from
+$\rho S=z_1-h_\perp^\top A-b^\top\chi-r\xi_0$.
+\item To replace $\xi_0$ by $\sigma G$ in tested averages,
+condition on $W^0$ and use the Gaussian concentration
+argument of \cite[Section~5]{gates}. The error is uniform
+by the nets on at most two unit coefficient vectors and
+the bounded number of scalar variables. The test with $S$
+gains $1/L$ up to logarithms by truncating to
+$|S|\le(\log d)^{k+2}/L$ as there. This uses only the
+hypercontractive tails of $h_\perp^\top A+b^\top\chi$
+and the initial Gaussian tails. At this point the vote on
+the right of \eqref{eq:tests} still uses the actual cube.
+\item For \cite[(7)]{gates}, use $p^\top A$ in $f_0$.
+Omission of one initial row, Taylor expansion and the three
+row tests (8) there give
+\[
+ \left|H^0 f_0-\sigma^2 r v^0
+          \E\partial_z f_a(\sign T,p^\top Z+r\sigma G)\right|
+  +\max_l|\E X(\phi'((W_l^0)^\top X)-c_1) f_0|
+          \lesssim M^{-2}.
+\]
+The only label-specific step is the comparison of the
+averaged derivative with its normal expectation, now
+justified by Lemma~\ref{lem:lift} and \eqref{eq:small} on
+a polynomial mesh in the fixed number of scalar parameters.
+Applying this display in \eqref{eq:eq} as in
+\cite[Section~7]{gates} proves the last line of
+\eqref{eq:noise}. Indeed the constant $c_1$ gives only a
+level-one contribution of size $O(|g|)$, and applying $P$
+to the $C$ term costs $O(\mathcal D)$. The remaining leading
+term cancels by \eqref{eq:r}.
+\end{itemize}

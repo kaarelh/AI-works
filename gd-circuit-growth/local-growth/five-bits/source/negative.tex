@@ -1,0 +1,171 @@
+\section{Three rules that the neuron misses}\label{sec:neg}
+
+Each remaining candidate failure has a unique maximizing
+direction after orienting the readout. The projected
+loss imposes symmetries on the trajectory that the
+unprojected rule need not have. We give lower bounds
+on the loss for \emph{every} choice of the parameters
+respecting these symmetries.
+
+\subsection{A near dictator}
+
+Use the threshold
+$g=\sgn(3X_5-X_1-X_2-X_3-X_4)$. It equals $X_5$
+except when all five bits agree. After projecting,
+\[
+        g_0=-\tfrac18\left(\sum_{|D|=3}\chi_D+
+                                          \chi_{[5]}\right).
+\]
+Indeed the two exceptional assignments subtract
+$1/8$ from every odd coefficient. The elementary
+symmetric cubic has a unique positive maximum on
+the sphere, at all entries equal. Take absolute
+values and then use the elementary symmetric mean
+inequality and Cauchy--Schwarz. For equality the
+product of the signs on every triple must be
+positive, forcing all signs positive. The spherical
+Hessian is strictly negative there, since the Euclidean
+Hessian has constant positive off-diagonal entries
+and hence is negative on the zero-sum subspace.
+
+Thus \eqref{eq:flow} maintains equal input weights
+$s$ on the five bits by permutation symmetry. Its
+cubic and quintic coefficients on these bits can
+never have the same nonzero sign. Indeed the sine
+representation
+\begin{equation}\label{eq:sine}
+  \E_G\phi(x+rG)=\int_0^\infty
+      \frac{\sin(tx)e^{-r^2t^2/2}}{\sinh(\pi t/2)}\,\dd t
+\end{equation}
+follows from the Fourier transform
+$\pi t/\sinh(\pi t/2)$ of $\phi'$ by integration
+from zero, as in \cite{four}. Pairing with an odd
+character of degree $j$ replaces $\sin(tx)$ by
+\[
+          (-1)^{(j-1)/2}\sin(st)^j\cos(st)^{5-j}.
+\]
+For $s>0$ the integral after dropping the prefactor
+is strictly positive. Group successive half-periods
+of $\sin(st)$ in pairs and use the strictly decreasing
+positive factor multiplying the sine and cosine powers.
+For $s<0$ both signs reverse. Linear projection does
+not affect the tested coefficients. Regardless of the
+readout, at least one coefficient differs from its
+target by $1/8$ or more. This bounds $2J$ below
+by $1/64$.
+
+The same obstruction works with any fixed $p\ge5$
+in place of five. Take
+$\sgn((p-2)X_p-\sum_{i<p}X_i)$. If $p$ is odd,
+the identical proof with $\cos(st)^{p-j}$ gives
+a squared error lower bound $(2^{2-p})^2$ at the
+population flow. For even $p$ group the integral
+into intervals of length $\pi/s$. In each interval
+the two halves have opposite contributions of equal
+magnitude before the decreasing weight, with the
+positive part first. The product has period $\pi/s$,
+so its integral is again strictly positive. For
+these larger cases choose the time budget $B$ above
+the threshold for their respective cubic maxima.
+
+\subsection{Two signed profiles with the same obstruction}
+
+Write $x=(X_1,X_2,X_3)$, $y=(X_4,X_5)$ and let $e_i$
+in this subsection denote an elementary symmetric
+polynomial. For $m_0=3$ take
+\[
+             g=\sgn(-2X_1-2X_2+3X_3-X_4-X_5),
+\]
+a signed permutation of the threshold with weights
+$(1,1,2,2,3)$. For $m_0=7$ use $\mathrm P_1$ after
+reversing bits $2,3,4,5$. By expansion on the 32
+assignments, in both cases
+\begin{equation}\label{eq:neg}
+    g_0=\tfrac18\chi_{[5]}-Q(X),\qquad
+    8Q(x,y)=m_0 e_3(x)+e_2(x)e_1(y)-e_1(x)e_2(y).
+\end{equation}
+
+\begin{lemma}\label{lem:signed}
+For $m_0=3,7$, $Q$ in \eqref{eq:neg} has a unique
+maximum on the unit sphere. The entries are equal and
+positive within each group. Its spherical Hessian is
+negative definite.
+\end{lemma}
+\begin{proof}
+For real arguments write $x=u\mathbf1+\delta$,
+$\sum_i\delta_i=0$, $|\delta|=t$ and $y=(v+w,v-w)$.
+Then $3u^2+2v^2+t^2+2w^2=1$. The product of the
+three entries of $\delta$ is at most $t^3/(3\sqrt6)$,
+by maximizing at two equal entries via multipliers.
+Consequently
+\[
+  8Q\le F+3u w^2-(m_0u/2+v)t^2+m_0 t^3/(3\sqrt6),
+        \qquad F=m_0u^3+6u^2v-3uv^2 .
+\]
+Write $l=1-3u^2-2v^2$. The bound is convex in $t^2$
+at fixed $u,v$, so it suffices to consider the two
+endpoints $t^2=0,l$.
+
+For $m_0=3,7$ respectively, the maximum with $t=w=0$
+is above $.81,1.50$, by taking $v/u=.4,.27$.
+Both endpoint bounds are strictly below the corresponding
+number if $u\le.5$ or $v\le0$. This last elementary
+inequality is checked by intervals in
+\texttt{verification/peaks.py}. On the rectangle
+$[-.58,.58]\times[-.71,.71]$ discard boxes with
+$l<0$ or with $u>.5$ and $v>0$. On the rest bound
+$F+3ul/2$ and $F-l(m_0u/2+v)+m_0 l^{3/2}/(3\sqrt6)$
+by interval substitution, using the upper endpoint
+of $l$ for the last power. Bisect alternately in
+each direction until both tests succeed or the box
+is discarded. The check takes fewer than 300 terminal
+boxes in each case.
+
+Thus at a maximizer $l<1/4$, $v>0$, and the $t^2$
+term dominates the positive cubic in $t$. With $M$
+the maximum of $F$ under $t=w=0$, we obtain
+\[
+ 8Q\le M(1-l)^{3/2}+\sqrt3\,w^2
+         \le M(1-1.3 l)+\sqrt3\,w^2.
+\]
+The last inequality uses the chord bound on $[0,1/4]$.
+As $M>.81$, this is a strict quadratic loss in $t,w$.
+For equal weights within each group maximize
+\[
+       \frac{m_0+6b-3b^2}{(3+2b^2)^{3/2}},\qquad b=v/u .
+\]
+Here $0<b<1$ by $u>.5$ and the norm constraint.
+The derivative has the sign of
+$b^3-4b^2-(m_0+3)b+3$, strictly decreasing with a
+unique simple zero in $(0,1)$. This gives uniqueness
+and strictly negative curvature in the remaining
+direction. Mixed Hessian terms vanish by permutation
+symmetry, proving the lemma.
+\end{proof}
+
+The flow keeps the form $aP\phi(sS+tU+rG)$ with
+$S=e_1(x)$ and $U=e_1(y)$. Average over $G$ and
+put $h(z)=\E_G\phi(z+rG)$. This function is odd and
+concave for $z\ge0$. Indeed pair the two halves of
+the integral for $h''(z)$, using $\phi''<0$ on the
+positive half-line and the larger Gaussian density
+on the side nearer $z$. At $r=0$ the claim follows
+directly.
+
+On this two-variable table of values consider the
+linear tests
+\[
+     f(3,0)-3f(1,0),\qquad
+     f(3,2)+f(3,-2)-2f(3,0).
+\]
+They vanish on linear corrections. Applied to
+$a h(sS+tU)$ they have the same weak sign. For $a,s$
+positive both are nonpositive by concavity, using for
+the second test that $h'$ is even and nonincreasing
+with absolute argument. The other signs follow by
+symmetry. In contrast \eqref{eq:neg} gives
+$-(m_0+1)/2$ and $2$ respectively. Each tested point
+has fixed positive probability. Thus the squared error
+of the averaged flow output is bounded away from zero,
+and Jensen gives the same conclusion for $2J$.
+This finishes the necessity argument.

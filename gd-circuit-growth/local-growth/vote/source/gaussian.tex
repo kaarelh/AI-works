@@ -1,0 +1,177 @@
+\section{A comparison uniform in the linear direction}\label{sec:gauss}
+Write $L=1+|s|$ in the next estimates. For an arbitrary unit
+$\theta\perp e$ let $U=\theta^\top X$. We compare
+\[
+ z_1=s S+y U+r\xi_0,\qquad
+ Z_1=s Z+y U+r\sigma G,
+\]
+where $Z,G$ are independent standard normals independent of
+$X$. We use bounded $y,r,a$ and $|s|\le M^{2/5}$.
+Importantly $U$ need not be Gaussian. All assertions are
+uniform in $\theta$.
+
+\paragraph{Replacing a diffuse vote.}
+Test expectations may contain $Y$ and $\phi,\phi'$ or
+their fixed derivatives at $sS+yU+r\sigma G$, times
+$1,U$ or $S$. Replacing $S,Y$ by $Z,\sign Z$ costs at most
+$M^{-4}$, even for $|s|\le M$. The same holds for fixed
+products of these bounded functions.
+Smooth the sign at distance $d^{-\gamma/10}$, with
+derivatives of order $j$ bounded by $C_j d^{\gamma j/10}$.
+This costs $O(d^{-\gamma/20})$ by Cauchy--Schwarz and
+Berry--Esseen, since $\sum|e_i|^3\le d^{-\gamma}$
+and the near-zero mass is $O(d^{-\gamma/10})$.
+For the smooth test $g(S,U)$ interpolate its first argument
+as $S_\lambda=\sqrt\lambda S+\sqrt{1-\lambda} Z$.
+The derivative of its expectation is
+\[
+ \frac1{2\sqrt\lambda}\sum_i e_i\E X_i g_1(S_\lambda,U)
+                      -\frac12\E g_{11}(S_\lambda,U)
+\]
+by Gaussian integration by parts. In the $i$th expectation
+use centered differences to replace it by
+$\sqrt\lambda e_i\E g_{11}+\theta_i\E g_{12}$ up to
+$C M^3 d^{3\gamma/10}(|e_i|+|\theta_i|)^2$.
+Indeed Taylor expansion uses only third derivatives, and
+the possible linear factors have uniformly bounded first
+moments even with the $i$th sign replaced by a bounded
+variable. Since $e^\top\theta=0$, the main terms cancel.
+Sum the errors with $|e_i|\le d^{-\gamma}$ and integrate
+$\lambda^{-1/2}$. The choice of $\beta$ gives the claim.
+This also proves the linear approximation used in the
+introduction with the test $U Y$.
+
+\paragraph{Averaging $\xi_0$ uniformly.}
+For the same bounded tests of $Y,z_1$, multiplied by $1$ or
+$U$, comparison with $\sign Z,Z_1$ costs
+$O_{\log}(M^{-1/2})$ with high probability. For multiplication
+by $S$ and a smooth factor bounded along with its derivative
+by $C e^{-c_2|z_1|}$, the error is
+$O_{\log}(M^{-1/2}/L)$.
+To see this, use the conditional Gaussian argument of
+Section~\ref{sec:features} and a net of mesh $d^{-10}$
+in all the scalar parameters and $\theta$, with log
+cardinality $O(d\log d)$. The Lipschitz bound in the normals
+$\sqrt m v^0$ is $O(1/\sqrt m)$ by \eqref{eq:geometry},
+also with the extra factor $U$ of norm one. This gives the
+first assertion by the union bound and the just-proved
+replacement. The conditional mean comparison uses the
+population $L^2$ variance bound, by Cauchy--Schwarz with
+the extra factor. Net extensions use the bounded derivatives
+and population second moments. For the second assertion
+truncate to $|S|\le (\log d)^2/L$ for $|s|\ge1$.
+The Lipschitz bound improves by this factor.
+The discarded tails cost less than any required fixed inverse
+power uniformly in $\theta$, by subgaussian tails of $U$
+and the conditional pointwise Gaussian variance bound for
+$\xi_0$. For the latter use Markov's inequality on the fraction
+of inputs with $|\xi_0|>c_3(\log d)^2$ for a fixed sufficiently
+small $c_3$; no union bound over $\theta$ is needed. The same
+argument works for the conditional averages. Within the
+net argument one may use a smooth cutoff supported on twice
+the indicated interval, with polynomially bounded derivatives.
+The conditional mean and vote replacement costs are already
+smaller than the required bound.
+
+\paragraph{A perturbation in fourth moment.}
+Let $z=z_1+\Delta$ with $\|\Delta\|_4\le E\le M^{-7/50}$,
+allowing arbitrary dependence. In this paragraph take
+$L\le C M^{1/3}$. Then for
+$f=f_a(Y,z)$ and $f_1=f_a(Y,z_1)$ we have
+\begin{align}
+ \|f\|_{4/3}&\lesssim L^{-7/10},\qquad
+ \|f-f_1\|_2\lesssim E,\qquad
+ \|f_1-f_0\|_2\lesssim |y| L^{-2/5},\notag\\
+ |\E X(f-f_1)|&\lesssim E L^{-7/10},\qquad
+ |\E S(f-f_1)|\lesssim E L^{-17/10}.                     \label{eq:rare}
+\end{align}
+All constants may depend on fixed uniform bounds for the
+scalar parameters other than $s$. For the estimates first note
+that for any fixed $c_4>0$ and $0\le t\le1$,
+\[
+                  \E e^{-c_4 |z_1+t\Delta|}
+                                  \lesssim L^{-98/100}.
+\]
+Indeed, remove $|S|\le C L^{-1+1/100}$ at that cost by
+Berry--Esseen. The other terms $yU+r\xi_0$ have bounded moments
+of any required fixed order, so values above $L^{1/100}$
+have the same probability bound by taking a sufficiently high
+moment. For $\Delta$ use $\Pp(|\Delta|>1)\le E^4\lesssim
+L^{-168/100}$. Outside these events the exponent is at most
+$-c_5 L^{1/100}$ for large $L$.
+The observation also applies without $\Delta$ when interpolating
+$y$ from zero.
+
+Now $f_a$ and its derivatives decay exponentially. Apply
+H\"older's inequality, using $\Delta$ in fourth moment and
+arbitrary unit linear tests in, for example, moment $100$.
+The remaining factor for the vector test has reciprocal
+exponent $1-1/4-1/100$, giving more than the required
+power $7/10$. For the $S$ test use
+\[
+ L|S|\le |S|+|z_1+t\Delta|+|y U+r\xi_0|+|\Delta|.
+\]
+The first three terms work the same way, absorbing the
+logit into its exponential. The last term costs
+$O(E^2 L^{-49/100})=O(E L^{-7/10})$ before division by $L$.
+These bounds prove \eqref{eq:rare}.
+
+\subsection{Forces in the two directions}
+For the Gaussian comparison define
+\[
+ G_s=\E Z f_a(\sign Z,Z_1),\qquad
+ G_y=\E U f_a(\sign Z,Z_1).
+\]
+We use $0\le y\le C$ and $a$ bounded above and bounded away
+from zero. For $s\ge0$,
+\begin{equation}\label{eq:forces}
+ |G_s|\lesssim L^{-2},\qquad
+ G_y\le-c_6 y/L,\qquad
+ G_s\ge c_6\quad\text{for }0\le s\le c_6
+\end{equation}
+with a sufficiently small constant $c_6>0$ depending on
+the scalar bounds. The last estimate and the transverse
+bound also hold for slightly negative $s$.
+The first follows by integration in $Z$ with the substitution
+$sZ=t$ for $s\ge1$, since $f_a$ decays exponentially and
+$y U+r\sigma G$ has bounded first moment. The last follows
+from strict positivity at zero and uniform continuity.
+
+For the transverse inequality condition on $U$, and write
+$t=y U$. The function
+\[
+             \E_{Z,G}\sign Z\,\phi(sZ+r\sigma G+t)
+\]
+is even and nonincreasing for $t\ge0$, by pairing $Z,-Z$
+and using that the Gaussian convolution of the even
+function $\phi'$ is decreasing on the positive half-line.
+Also $\E_{Z,G}\phi(sZ+r\sigma G+t)^2$ is even and
+nondecreasing by the same argument for $1-\phi^2=\phi'$.
+Thus the two terms in $G_y$ have the desired sign.
+To quantify it, restrict to $|U|\le B$ for a large fixed
+$B$ with $\E U^2\mathbf1_{|U|\le B}\ge1/2$ by the uniform
+fourth moment. On bounded $s,r,t$, the derivative in $t$
+of the second expectation divided by $t$ is bounded below
+by a positive constant. Indeed for a Gaussian convolution
+of $1-\phi^2$ pair opposite arguments in the integral of
+its derivative, using the strictly decreasing Gaussian
+density on the positive half-line. At $t=0$ strict negativity
+of the second derivative follows by integration by parts
+against the Gaussian density. The zero variance case follows
+directly from $\phi$.
+
+For $s$ large and $0\le t\le C B$, put
+$P(x)=\E_G\phi'(x+r\sigma G)$.
+The negative derivative of the first expectation is
+\[
+ \int_0^\infty [P(x-t)-P(x+t)]
+                 \frac{\exp(-x^2/(2s^2))}{s\sqrt{2\pi}}\,\dd x .
+\]
+On any fixed interval $x\in[CB+1,CB+2]$ the bracket is
+bounded below by a constant times $t$, uniformly by strict
+negativity of $P'$ on compact subintervals of $(0,\infty)$.
+This proves the transverse estimate. For slightly negative
+$s$ use the same strict bound from the second expectation
+and continuity, since the first derivative in $t$ of the
+first expectation vanishes identically at $s=0$
+and its derivative in $s$ is $O(|t|)$ by symmetry.

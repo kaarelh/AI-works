@@ -1,0 +1,85 @@
+\section{Threshold degree and learning from examples}
+
+\subsection{A sharp width threshold for a fixed rule}
+
+Suppose $Y$ is a fixed odd Boolean function on a fixed
+number of relevant bits, padded by unused inputs.
+The threshold degree $r$ of $Y$ is the least degree of
+a polynomial $P$ with $YP>0$ everywhere. An odd such
+polynomial suffices by replacing $P(X)$ by
+$(P(X)-P(-X))/2$. Then both ordinary classification
+and classification with a margin as in \eqref{eq:margin}
+have the same sharp width condition
+\[
+                    m s^2(p/d)^r\longrightarrow\infty .
+\]
+For sufficiency, take any such odd polynomial with minimum
+margin at least one. Each character on level $l$ is a
+product of $l$ unit factors, so the fixed expansion costs
+$O(p^{-l/2})$ there. This gives \eqref{eq:H} since
+$p/d\to0$.
+
+Conversely suppose this width condition fails, and take a
+subsequence where $m s^2(p/d)^r$ is bounded. For $H$ in
+Theorem~\ref{th:sign}, every level $l\ge r$ then has
+vanishing second norm, by the bound
+$\|\Pi_l H\|_2\lesssim_l p^{l/2} B_l(\Pi_l H)$.
+Average $H$ conditionally on each assignment of the
+relevant bits. The resulting polynomial has signed margin
+bounded below by a positive constant at every assignment.
+Indeed on each such restriction $YH\ge1$ except with
+probability $o(1)$, so the second norm there is at least
+$1-o(1)$. The first absolute moment is at least a fixed
+multiple of that norm by bounded degree and hypercontractivity.
+The contribution from the negative part is $o(1)$ times
+the same norm by Cauchy--Schwarz. Since only finitely many
+assignments occur, dropping levels $l\ge r$ after averaging
+changes the conditional means uniformly by $o(1)$.
+This contradicts the definition of $r$.
+
+Thus for $0<\beta<1/2$ the classification threshold is
+$m/d^{2\beta r}\to\infty$. In contrast, for vanishing
+squared error the same calculation uses the full Fourier
+degree of $Y$ by \cite{tensors}. In the seven-bit
+example the threshold degree is exactly three since
+$Y$ is orthogonal to every polynomial of smaller degree,
+while the full degree is seven.
+
+\subsection{A sample bound for a constrained learner}
+
+Suppose $H$ satisfies the sign criterion of
+Theorem~\ref{th:sign}. Set
+\[
+     T=1+s^{-1}\sum_{l\text{ odd}} d^{l/2} B_l(\Pi_l H).
+\]
+Then $T=o(\sqrt m)$. Indeed the sum has boundedly many
+terms and $m$ must tend to infinity, since otherwise
+on a subsequence every level of $H$ would vanish in
+second norm. Observe $n$ independent labeled examples,
+independently of the initialization. Fit by empirical
+squared loss with outputs clipped to $[-1,1]$, under the
+original constraints and the additional bound
+$|b|\le C T/\sqrt m$ for a sufficiently large fixed $C$.
+If
+\[
+                   n/(T^2(1+d\delta^2))\to\infty ,
+\]
+any fit within $o(1)$ of the empirical infimum has vanishing
+test sign error in probability. This bound depends on the
+target via the chosen polynomial and has no extra width
+factor. It does not give an efficient optimization procedure.
+
+Indeed the independent-row construction of \cite{tensors}
+has a mixing multiplier bounded by a constant times $T$.
+The resulting readout satisfies the displayed constraint
+with high probability, using $|a|\to1$ for scaled readouts.
+The raw score approximates $H$ in absolute second norm,
+even if $\|H\|_2$ grows. After clipping, its squared error
+against $Y$ is bounded by the squared approximation error
+plus $4\Pp_X(YH<1)$ by the Lipschitz property of clipping.
+The uniform sampling estimate in \cite[section on a
+constrained fit]{tensors} bounds the expected supremum
+discrepancy of clipped squared risks by
+$O_C(T(1+\sqrt d\,\delta)/\sqrt n)$ for this class.
+Thus the population clipped squared loss vanishes for
+the stated fits, and this bounds the sign error.

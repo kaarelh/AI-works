@@ -1,0 +1,107 @@
+\section{Products of lower-degree functions}\label{sec:partitions}
+
+What does the Gaussian moment criterion say about the structure
+of a function? One can express it using just additions,
+multiplications and the removal of lower Fourier levels.
+We show that the product cost in \eqref{eq:prod}
+is comparable to the dual norm introduced above.
+\begin{proposition}\label{prop:partitions}
+Uniformly for $p\ge2$ and in the dimension,
+\[
+          B_l(H)\asymp_l
+     \min_{\eqref{eq:prod}}\sum_i |c_i|p^{-r_i/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+For a level-$l$ test $A$ put
+$T(i_1,\ldots,i_l)=A_{\{i_1,\ldots,i_l\}}/l!$
+on distinct indices and zero on repetitions.
+For a partition $\pi$ of the $l$ slots put
+\[
+   |T|_\pi=\sup\left|\sum_{i_1,\ldots,i_l}
+       T(i_1,\ldots,i_l)\prod_{B\in\pi}u_B((i_j)_{j\in B})\right|,
+          \qquad \sum_{i_B}u_B(i_B)^2\le1
+                      \quad(B\in\pi).
+\]
+Lata\l a's Gaussian chaos moment theorem \cite{lat} gives
+\[
+     \|P_A(g)\|_p\asymp_l
+                 \sum_\pi p^{|\pi|/2}|T|_\pi .
+\]
+To see the convention, that theorem applies to the multilinear
+form $T(g_1,\ldots,g_l)$ on independent standard Gaussian
+vectors. Conditional on $g=l^{-1/2}\sum_jg_j$ its mean is
+$l^{-l/2}P_A(g)$ since all surviving indices are distinct
+and the coordinate groups remain independent. Conversely,
+polarization expresses the form as the average of
+$(\prod_j\varepsilon_j)P_A(\sum_j\varepsilon_jg_j)/l!$
+over independent fair signs. These two comparisons cost
+only constants depending on $l$.
+
+By symmetry and the zeros on repetitions, each $u_B$ can
+be symmetrized and set to zero on repeated indices without
+changing the contraction or increasing its length.
+For $a=|B|$ convert this array to a level-$a$ function
+whose coefficient on each $a$-set is $\sqrt{a!}$ times
+the corresponding entry. The function has the same
+second norm as the array's Euclidean length. Counting the
+$a!$ orderings in each block gives
+\[
+     |T|_\pi=\frac{\prod_{B\in\pi}\sqrt{|B|!}}{l!}
+          \sup_{f_B}\left|\ip{A}{\Pi_l\prod_{B\in\pi} f_B}\right|,
+\]
+with unit factors of levels $|B|$. There are only boundedly
+many partitions, so the sum over them is comparable to the
+maximum. This maximum, up to constants depending only on $l$,
+is the support function of the convex hull of the products
+in \eqref{eq:prod} scaled by $p^{r_i/2}$. This hull is
+compact, symmetric and spanning. Taking duals gives its
+gauge, the displayed minimum, proving the proposition.
+\end{proof}
+
+\subsection{Three different thresholds on level three}
+
+Take $0<\beta\le1/2$, so $s=1$ and $p\asymp d^{1-2\beta}$.
+The following table gives the necessary and sufficient
+width for vanishing squared error. Here $m\gg a$ means
+$m/a\to\infty$, $q\asymp d$, and distinct letters and indices
+denote distinct independent bits. Use as many total inputs
+as the displayed rule requires, with unused bits allowed.
+\[
+\begin{array}{ll}
+  \text{Target }Y & \text{Width condition} \\[3pt]
+  X_1X_2X_3 & m\gg d^{6\beta} \\[3pt]
+  X_1 q^{-1/2}\sum_{j=1}^q U_j V_j
+                        & m\gg d^{1+4\beta} \\[3pt]
+  q^{-1/2}\sum_{j=1}^q U_j V_j W_j
+                        & m\gg\min(d^{2+2\beta},d^{1+6\beta}) .
+\end{array}
+\]
+Thus for every $0<\beta<1/2$ the thresholds are strictly
+ordered. The last two functions have the same number and
+magnitudes of nonzero Fourier coefficients. In the middle
+row a single input multiplies the entire quadratic sum.
+
+For the proof, the costs from \eqref{eq:prod} are at most
+$p^{-3/2}$, $p^{-1}$ and $\min(p^{-1/2},\sqrt q\,p^{-3/2})$
+respectively. In the last row one can use either the entire
+target as one factor or each triple separately.
+For matching lower bounds, test against $A=Y$.
+The three Gaussian moment norms are at most constant multiples of
+\[
+      p^{3/2},\qquad p,\qquad
+                      \sqrt p+p^{3/2}/\sqrt q .
+\]
+The first is immediate. In the second, independence gives
+a factor $O(\sqrt p)$ from the first bit and the quadratic
+sum has norm $O(\sqrt p+p/\sqrt q)$ by the two-slot estimate,
+with $p=O(q)$. For the last, each matrix separating one
+slot from the other two has operator norm $O(1/\sqrt q)$
+since its nonzero rows have disjoint supports and length
+$O(1/\sqrt q)$. The three-factor test is bounded by the
+same norm. This gives the stated last estimate.
+The lower bounds apply also to approximants with vanishing
+second-norm error, since their inner products with these
+unit targets tend to one. Comparing each cost to
+$\sqrt m\,d^{-3/2}$ yields the three width conditions.

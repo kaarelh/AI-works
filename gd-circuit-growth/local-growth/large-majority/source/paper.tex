@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When gradient descent learns nonlinear functions of a hidden vote},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\HH}{\mathcal H}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\real}{\mathbb R}
+\newcommand{\pol}{\operatorname{polylog}}
+\newcommand{\qq}{\mathfrak q}
+\newcommand{\sub}{\mathrm{sub}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\ini}{\mathrm{in}}
+\newcommand{\bulk}{\mathrm{b}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\crd}{\mathrm{crit}}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\row}{\mathrm{row}}
+\newcommand{\sg}{\mathrm{s}}
+\newcommand{\maxa}{\mathrm{max}}
+\newcommand{\noise}{\mathrm{n}}
+\newcommand{\aux}{\mathrm{aux}}
+\newcommand{\eqm}{\mathrm{eq}}
+\newcommand{\opp}{o_{\mathbb P}}
+\newcommand{\Thp}{\Theta_{\mathbb P}}
+\newcommand{\Log}{L}
+\newcommand{\Ag}{\mathsf A}
+\newcommand{\Bg}{\mathsf B}
+\newcommand{\dotm}{\mathbin{\cdot}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\Expo}{\mathcal T}
+\newcommand{\orth}{\perp}
+\newcommand{\Ff}{\mathcal F}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{When gradient descent learns nonlinear functions of a hidden vote}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We train a fully connected network with one wide tanh hidden
+layer by ordinary gradient descent on squared loss. A Boolean
+target depends on an unknown signed sum of input bits through
+a fixed odd step function. What determines whether training
+improves on the best linear prediction? For independent fair
+bits and Gaussian fan-in initialization, two numbers suffice
+in the training window we study. Both the first and the
+third Gaussian Hermite coefficients of the step function
+must be nonzero. Their product determines the sharp time
+at which the test error first drops by a constant below
+the linear error.
+
+For majority the test error falls all the way to zero. This
+includes majority over all the input bits or over a hidden
+subset of any polynomially growing size. Every predictor in
+the initial tangent space still has error at least
+$1-2/\pi-o(1)$. We use width slightly below the square of
+the input dimension, one learning rate for all parameters
+and a large polynomial number of examples.
+\end{abstract}
+
+\section{A test for learning beyond the linear predictor}
+
+Take $d$ independent fair signs $X$. Fix $\gamma>0$ and let
+$k$ be any odd number with $d^\gamma\le k\le d$. On some $k$
+coordinates choose signs and let $e$ have those signed entries
+divided by $\sqrt k$, with zeros elsewhere. Set
+\[
+      S=e^\top X,\qquad Y=f(S),
+\]
+where $f$ is a fixed odd function on $\R\setminus\{0\}$
+taking values in $\{-1,1\}$ and constant on the intervals
+separated by finitely many points. The values at the points
+may be chosen subject to oddness. The learner is given only
+examples of $(X,Y)$.
+
+Consider
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       \phi=\tanh,\qquad m=\lceil d^{2-\epsilon}\rceil.
+\]
+All entries start independently as $w_{ij}\sim N(0,1/d)$,
+$a_i\sim N(0,1/m)$. At each step subtract $\eta$ times
+the gradient of the sample average of $(F-Y)^2/2$ from
+all entries simultaneously. Reuse one sample of $n$
+independent examples. There are no biases or output factors.
+Let $\loss_j=\E_X(F_j(X)-Y)^2$ denote test error after $j$
+steps given training, and put
+\[
+            L=\log d,\qquad
+            j(\tau)=\left\lfloor\tau m/(\eta L)\right\rfloor.
+\]
+Thus $\tau$ measures the elapsed time $j\eta$ in units of
+$m/\log d$.
+
+For a standard normal $G$, define
+\[
+      p=\E G f(G),\qquad h_3=\E (G^3-3G)f(G).
+\]
+In the orthonormal Hermite basis the corresponding coefficients
+are $p$ and $h_3/\sqrt6$. By symmetry and the central limit
+theorem the best linear predictor is $p_d S$ with
+$p_d=\E S Y\to p$. Its squared error tends to $1-p^2$.
+
+\begin{theorem}\label{thm:main}
+Take any sufficiently small fixed $\epsilon>0$ depending on
+$\gamma,f$. For each fixed $T>0$ take $n\ge d^A$ and
+$0<\eta\le d^{-A}$ with $A$ sufficiently large, and take
+$n,\eta^{-1}$ polynomial in $d$.
+\begin{enumerate}
+\item If $p h_3=0$, then $\loss_{j(\tau)}\to 1-p^2$
+in probability for every $0<\tau\le T$.
+\item If $p h_3\ne0$, there is a constant $\tau_*>0$ given
+in \eqref{eq:critical} such that
+\[
+ \begin{array}{lll}
+      \loss_{j(\tau)}\to 1-p^2 & \text{in probability}
+                          & (0<\tau<\tau_*),\\
+      \loss_{j(\tau)}\le1-p^2-c_f & \text{with high probability}
+                          & (\tau>\tau_*),
+ \end{array}
+\]
+within $0<\tau\le T$, for some $c_f>0$.
+For $f=\operatorname{sign}$ the second conclusion strengthens to
+$\loss_{j(\tau)}\to0$ in probability.
+\item All the statements hold uniformly on compact subintervals
+of the indicated ranges. Before the transition, including the
+case with no transition, no earlier iterate improves on the
+linear limit by a constant. With high probability every
+predictor in the affine linearization at initialization
+has squared error at least $1-p^2-o(1)$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{How long does it take?}
+Write $c=\E\phi'(G)$, $\sigma^2=\E\phi(G)^2-c^2$ and
+\[
+          g=\frac{h_3}{6}\E\phi'''(G),\qquad
+          a_0=\frac{4pg}{c},\qquad
+                   \theta_0=\arctan(1/\sqrt2).
+\]
+Since $\E\phi'''(G)=\E G\phi''(G)<0$, the sign of $a_0$
+is opposite that of $p h_3$. The critical time is
+\begin{equation}\label{eq:critical}
+ \tau_*=\frac{\sqrt{2/3}}{(4-2\epsilon)|a_0|}
+      \begin{cases}
+          \exp(-\sqrt2\,\theta_0),&p h_3<0,\\
+          \exp(\sqrt2(\pi-\theta_0)),&p h_3>0.
+      \end{cases}
+\end{equation}
+For the same magnitude of $p h_3$, the second time is
+$\exp(\pi\sqrt2)$ times as large. Thus a cubic term with the
+less favorable sign still helps the network discover a feature.
+
+For majority $p=\sqrt{2/\pi}$ and $h_3=-p$. The network
+first approaches $pS$, with squared error $1-2/\pi$.
+The sign of this prediction alone already classifies most
+examples correctly. Achieving vanishing \emph{squared}
+error requires a further change of the predictions by
+order one. The theorem addresses this latter question.
+The large sample is used to follow the dynamics closely.
+The result gives no competitive sample or computational bound
+for learning a vote.
+
+\paragraph{Idea and relation to prior work.}
+The companion analysis of three-bit majority \cite{maj}
+finds that training amplifies one common direction across
+the hidden layer. A row with an unusually large initial
+projection grows fast enough that its own cubic response
+becomes important. That row separates from the rest. Here
+we prove that this mechanism persists when the direction
+can involve all the input bits. We use the estimates for
+the network and the bulk of the rows from \cite{maj}.
+The new ingredients are uniform Boolean estimates for
+derivatives along and perpendicular to a growing vote, the
+criterion for the first nonlinear improvement, and convergence
+of the limiting one-neuron equations for Gaussian majority.
+
+\paragraph{Why the affine linearization cannot suffice.}
+Let $\mathcal V$ be the span of the initial output, all its
+first derivatives and all linear functions. The expected
+orthogonal projector onto $\mathcal V$ is diagonal in the
+Walsh characters $\chi_D(X)=\prod_{i\in D}X_i$, by sign
+symmetry of the initialization, with the same eigenvalue
+at every set of a given size by permutation symmetry.
+Its trace is at most $m(d+1)+d+1$, so its eigenvalues on
+degrees $3,\ldots,d-3$ are $O(d^{-\epsilon})$.
+For $Y$ the sum of degree times squared Fourier coefficient
+equals the sum of probabilities of changing its sign by
+flipping each input, by orthogonality. This is $O(\sqrt k)$
+since a change requires the sum on $k-1$ bits to lie within
+one of finitely many intervals of bounded unnormalized length,
+each of probability $O(1/\sqrt k)$. Thus the Fourier mass
+above $d-3$ is negligible. The even coefficients vanish.
+The expected squared projection of $Y-p_d S$ on $\mathcal V$
+is consequently $o(1)$. Markov's inequality gives the last
+claim of the theorem.
+
+\input{estimates}
+\input{discovery}
+\input{separate}
+\input{majority}
+
+\begin{thebibliography}{9}
+\bibitem{maj}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../majority/paper.pdf}{How gradient descent finds a three-bit majority gate}.
+Companion manuscript.
+\bibitem{sw}
+A. Saumard and J. A. Wellner. Log-concavity and strong
+log-concavity: a review. \emph{Statistics Surveys} 8 (2014),
+45--114.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,195 @@
+\section{A small class of changes in prediction}
+\label{sec:class}
+
+For a probability measure $\nu$ on inputs write $\G_\nu$
+for an isonormal Gaussian process, so that
+$\E\G_\nu(u)\G_\nu(v)=\ip uv_{L^2(\nu)}$. Put
+\[
+               w_\nu(\calT)=\E\sup_{h\in\calT}|\G_\nu(h)|.
+\]
+Write $w$ for the population measure and $w_n$ for the
+empirical one. This normalization gives the usual
+Gaussian complexity on a sample after division by
+$\sqrt n$.
+
+Take the deterministic radius $R=C_0\sqrt{n/m}$ of
+Theorem~\ref{th:fit}, increasing the fixed constant as
+needed. The following is the only step of the proof
+that requires \eqref{eq:deep} for $H\ge3$.
+
+\begin{lemma}\label{lem:class}
+Under the hypotheses of Theorem~\ref{th:formula},
+there are classes $\calT_0\subseteq\calT$ determined by
+initialization alone, with $\calT$ determined by just
+the hidden weights, having the following three properties with high
+probability.
+\begin{enumerate}
+\item For every $\theta$ in the radius $R$ ball,
+$F_\theta-F_0$ is within $d^{-c}$ in both population
+and empirical second norms of some $h\in\calT_0$.
+\item $w(\calT)\pl\sqrt n$.
+\item Uniformly for $h\in\calT_0$,
+$\|h\|_1\le\Emp |h|+C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All classes below are bounded subsets of functions on
+the finite cube. Their members $h$ obey
+\begin{equation}\label{eq:env}
+      \|h\|_\infty\le C\sqrt n,\qquad
+                        \|h\|_2^2\le C n/d .
+\end{equation}
+We verify this on good initialization events together
+with the bound
+\begin{equation}\label{eq:ew}
+                    \E_{\rm sample} w_n(\calT_0)\lesssim\sqrt n ,
+\end{equation}
+conditional on initialization. This implies the last
+item of the lemma. Indeed symmetrization and contraction
+for absolute values bound the expected uniform deviation
+by $C\E_{\rm sample}w_n(\calT_0)/\sqrt n$. To pass from
+signs to Gaussians use Jensen on the independent Gaussian
+magnitudes. Bousquet's inequality \cite{bousquet}
+for the one-sided deviation then gives a constant bound
+with high probability. With parameter $\log d$ the excess
+over the expectation is at most a constant times
+\[
+   \sqrt{(n/d+\sqrt n)\log d/n}+\sqrt n\log d/n=o(1)
+\]
+by \eqref{eq:env}. It suffices in \eqref{eq:ew} to show
+$w_n(\calT_0)\lesssim\sqrt n$ on the high-probability
+sample operator events at the end of Section~\ref{sec:cov}.
+The envelope bounds the width on any sample by $O(n)$
+by Cauchy--Schwarz on the $n$ standard Gaussians.
+
+Write $\Delta$ for a change from initialization. In all
+depths include in the class a summand
+\[
+             u^\top h_H^0,\qquad |u|\le R.
+\]
+This gives the linear change of readout. It satisfies
+\eqref{eq:env} by Lemma~\ref{lem:cov} and the pointwise
+feature bound, and both Gaussian widths are at most
+$R\sqrt m$ by Jensen. We may throughout restore $V_1$
+to initialization at cost $O(R)$ in both second norms,
+since the aggregate change in the first layer is bounded by
+the second norm of $|\Delta V_1 X|$ and every subsequent
+map is Lipschitz with bounded constant. This already
+proves the lemma for $H=1$.
+
+\paragraph{Two hidden layers.}
+Here $\calT_0=\calT$. Add to the preceding readout term
+the functions
+\begin{equation}\label{eq:row}
+       b^\top\{\phi(z_2^0+U h_1^0)-\phi(z_2^0)\},
+                    \qquad |b|\le2,\qquad |U|\le R.
+\end{equation}
+This represents the entire remaining change exactly
+by taking $b=a$, $U=\Delta V_2$, since $|a|\le2$ with
+high probability on the ball. The bounds
+\eqref{eq:env} follow from $2|U h_1^0|$ pointwise.
+
+For either $\nu$, consider
+\[
+ T_{i,r,v}=r^{-1}\{\phi(z_{2,i}^0+r v^\top h_1^0)-
+                            \phi(z_{2,i}^0)\},\qquad |v|\le 1 .
+\]
+For fixed $i,r>0$ the centered Gaussian process over $v$
+has increments dominated in mean square by those of
+$\G_\nu(v^\top h_1^0)$, by Lipschitz continuity.
+The Gaussian comparison inequality \cite{versh} bounds
+the expected absolute supremum by $2\sqrt m$, using
+both signs and that $v=0$ gives zero. Round each nonzero
+row norm of $U$ upward to the nearest dyadic $r\le2R$.
+To handle the infinitely many small scales, put
+$T_{i,0,v}=\phi'(z_{2,i}^0)v^\top h_1^0$.
+Then for $r\le m^{-10}$, $T_{i,r,v}-T_{i,0,v}$ as a
+function of $v^\top h_1^0$ has Lipschitz constant
+at most $C r\sqrt m$ on the range $[-\sqrt m,\sqrt m]$.
+Gaussian comparison bounds the width for fixed $i,r$
+by $C r m$. Summing even over all $i$ and these $r$
+costs $O(m^{-8})$.
+
+For the remaining list including zero, each supremum
+is Lipschitz in the standard Gaussian vector of
+$\G_\nu$ with constant at most
+$\sup_{|v|\le1}\|v^\top h_1^0\|_{L^2(\nu)}\pl\sqrt{m/d}$
+by the operator events. Gaussian concentration thus
+bounds the expected maximum over $O(m\log m)$ choices
+of $i,r$ by
+\[
+                  2\sqrt m+\poly\sqrt{m/d}=O(\sqrt m).
+\]
+In \eqref{eq:row} the sum of the absolute mixing
+coefficients is at most $2\sum_i |b_i|\,|U_i|\le4R$,
+where $U_i$ is row $i$. This proves both width bounds.
+The absence of a logarithmic loss in \eqref{eq:ew}
+keeps the classification lower bound constant.
+
+\paragraph{At least three hidden layers.}
+Here use \eqref{eq:deep}. Let $B_l(x)$ be the bounded
+operator taking $a^0$ to $b_l^0(x)$ in
+Section~\ref{sec:path}. Add to the readout term the sum
+\begin{equation}\label{eq:linear}
+       \sum_{l=2}^H (B_l b)^\top U_l h_{l-1}^0,\qquad
+                           |U_l|\le R .
+\end{equation}
+Take $b=a^0$ in $\calT_0$ and allow any $|b|\le2$ in
+$\calT$. Again \eqref{eq:env} follows from the operator
+and pointwise bounds. For fixed $b$ each term is
+linear in $U_l$ with pointwise coefficient norm at
+most $C\sqrt m$. This gives \eqref{eq:ew} directly.
+For variable $b$ consider the rectangular matrix
+\[
+              U\longmapsto B_l(x)^\top U h_{l-1}^0(x)
+\]
+of norm at most $C\sqrt m$. Its Gaussian series in
+$L^2(X)$ has expected operator norm $O(\sqrt{m\log m})$
+by the matrix Gaussian inequality \cite{tropp}, since the
+dimensions are polynomial and both variance norms
+are $O(m)$ by the pointwise bound. Testing against $b$
+and $U_l$ gives $w(\calT)\pl\sqrt n$ as required.
+
+It remains to check the approximation by
+\eqref{eq:linear}. Keep $V_1=V_1^0$. For either function
+norm the aggregate root mean square of each
+$|\Delta z_l|,|\Delta h_l|$ is
+$\pl R\sqrt{m/d}$. Indeed at layer $l$ the direct
+change $\Delta V_l h_{l-1}^0$ has this bound by the
+initial operator estimate, and propagation costs
+a bounded factor. Pointwise the corresponding bounds
+are $O(R\sqrt m)$.
+
+Expand the feature change at each layer as
+\[
+ \Delta h_l=D_l^0(V_l^0\Delta h_{l-1}+
+                \Delta V_l h_{l-1}^0)
+               +D_l^0\Delta V_l\Delta h_{l-1}+E_l,
+     \qquad |E_{l,i}|\le C|\Delta z_{l,i}|^2 .
+\]
+The cross terms in weights, including
+$\Delta a^\top\Delta h_H$, cost
+$\pl R^2\sqrt{m/d}$ in either second norm
+after linear propagation. For $E_l$, the propagated
+term is its scalar product with the vector entering
+$D_l^0$ in the initial backward calculation. This
+vector has maximum entry $\pl1/\sqrt m$ on the sample
+and outside a set of arbitrarily small inverse-polynomial
+population probability, simultaneously with high
+probability. For the population statement condition on
+hidden weights, integrate the fixed-input Gaussian
+tail, then apply Markov. On the exceptional set use
+the polynomial pointwise bounds. Elsewhere the scalar
+product costs in second norm at most logarithmic factors
+times
+\[
+       m^{-1/2}\,\||\Delta z_l|\|_\infty
+                  \,\||\Delta z_l|\|_{L^2(\nu)}
+                        \pl R^2\sqrt{m/d}=O(n/\sqrt{md}).
+\]
+All the remainders vanish by an inverse power by
+\eqref{eq:deep}. The remaining linear terms are exactly
+the class with $U_l=\Delta V_l$ and $u=\Delta a$,
+proving the lemma.
+\end{proof}

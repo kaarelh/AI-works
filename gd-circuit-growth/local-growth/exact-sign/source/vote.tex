@@ -1,0 +1,215 @@
+\section{How much of a vote can the score use?}\label{sec:vote}
+
+For a function $F$ and a block $I_j$ let $\E_j$ denote
+averaging over that block alone. Given a subset
+$\mathcal U$ of block indices, write
+\[
+        \mathcal D_{\mathcal U} F
+                      =\sum_{j\in\mathcal U}\lambda_j \E_j[V_j F].
+\]
+When some signs have been queried we let $\mathcal U$
+consist of the blocks untouched by those queries.
+Use $A',B'$ for the corresponding sums over untouched
+blocks.
+
+\paragraph{A normal approximation used below.}
+The statistics $A',B'$ are asymptotically jointly
+Gaussian on any subsequence where their variances
+converge. The same holds when considering a pair of
+inputs with independent coordinate pairs of a given
+correlation, whenever the covariance matrix converges.
+Indeed, the graph joining intersecting blocks has
+bounded degree. In any fixed linear combination of
+these statistics each summand depends only on one
+block and is bounded by $C|\lambda_j|$. In a joint
+cumulant of order $r\ge3$ only connected tuples
+contribute, counting repetitions as joined. This
+follows by differentiating the logarithm of the
+moment generating function, which adds for independent
+groups. Each joint cumulant on such a tuple is bounded
+by $C_r\prod_{v=1}^r|\lambda_{j_v}|$, by expansion
+of that logarithm. Each block occurs in at most
+$O_r(1)$ connected tuples since their graph diameter
+is bounded. Using the arithmetic-geometric mean
+inequality on the $r$th powers, the sum is
+$O_r(\sum_j|\lambda_j|^r)=o(1)$. Hence moments
+converge to those of the Gaussian by exponentiating
+the formal series. Gaussian moment determinacy proves
+the claim, including the degenerate case.
+
+\begin{proposition}\label{prop:transfer}
+Consider any family of scores in $\mathcal H_{k,t}$
+with $k,t,M$ fixed, $m\le d^M$, on the geometric events
+of \eqref{eq:regularbank}. Suppose that, uniformly after
+any bounded number of sign restrictions, every nonzero
+restricted score satisfies
+\begin{equation}\label{eq:interaction}
+      \|\mathcal D_{\mathcal U} F\|_2=o(1)\|F\|_2 .
+\end{equation}
+Then the classification error against $Y$ of every
+score in the family is at least $\arccos(\sigma)/\pi-o(1)$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:tree} for a fixed $\zeta>0$.
+Discarding the hit blocks changes $Z$ by
+$O(J\max_j|\lambda_j|)=o(1)$ pointwise, since every
+bit occurs a bounded number of times and each block
+has bounded size. On each leaf the untouched blocks
+have their original joint law. In particular $A'+B'$
+tends in distribution to a standard normal,
+uniformly over the leaves. The sign change thus costs
+$o(1)$ in probability. We handle good nonzero leaves
+with the score rescaled to unit second norm.
+
+Let $G$ be a centered normal of variance
+$\sum_{j\in\mathcal U}\lambda_j^2\E V_j^2$ independent
+of all inputs. For any fixed bounded smooth test $h$
+on three variables with bounded derivatives through
+order three,
+\begin{equation}\label{eq:replace}
+       \E h(F,A',B')=\E h(F,A',G)+o(1).
+\end{equation}
+We rotate the entire high component at once, so the
+linear error involves the single sum in
+\eqref{eq:interaction}. Put $B_\theta=B'\cos\theta+
+G\sin\theta$, $0\le\theta\le\pi/2$, and let
+$W=\partial_3 h(F,A',B_\theta)$, with $W_l$ denoting
+the next derivative in argument $l$. For an untouched
+block let $J_j$ be the union of all untouched blocks
+that meet $I_j$, including $I_j$ itself. Let $\mathcal N_j$
+be all untouched blocks intersecting $J_j$. Put
+\[
+      R_j=\sum_{i\in J_j}I_i(F)+
+                   \sum_{v\in\mathcal N_j}\lambda_v^2 .
+\]
+The sum of these bounds is $O(1)$ by bounded incidence
+and \eqref{eq:energy}. Expand $W$ to first order around
+the three arguments averaged over the bits of $J_j$.
+Write a bar for evaluation of the derivatives at that
+point. The sum of expected squared increments in this
+expansion is $O(R_j)$ by the Fourier expression for
+influences and bounded size of the neighborhoods.
+In the term involving the change in $F$ one can first
+average against $V_j$ over $I_j$. Every other voter
+disjoint from $I_j$ has zero contribution after averaging
+against $V_j$, since the barred derivatives are independent
+of the bits in $J_j$. Any voter meeting $I_j$ lies
+inside $J_j$, and its low and high parts can be tested
+against $V_j$ by ordinary orthogonality. Hence
+\[
+    \E[V_j W]
+       =\E\big[\overline W_1\,\E_j(V_j F)\big]
+         +\lambda_j\cos\theta\,\E V_j^2\,\E\overline W_3
+         +O_h(R_j).
+\]
+Replacing $\overline W_l$ by $W_l$ costs $O_h(R_j)$
+in this equation by Cauchy--Schwarz, using
+$\|\E_j(V_j F)\|_2\le C\sqrt{R_j}$.
+Multiply by $\lambda_j$ and sum. The errors total
+$o(1)$ and the first term is $o(1)$ by
+\eqref{eq:interaction}. Thus
+\[
+   \E B' W=\cos\theta\, \E G^2\,\E W_3+o(1),\qquad
+   \E G W=\sin\theta\, \E G^2\,\E W_3 ,
+\]
+the second by Gaussian integration by parts.
+Consequently $\partial_\theta\E h(F,A',B_\theta)=o(1)$
+uniformly, proving \eqref{eq:replace}.
+
+Take smooth sign approximations for the first argument
+and the sum of the last two, equal to sign outside
+small fixed intervals and valued in $[-1,1]$.
+The error in testing disagreement can be made
+$O(\zeta)+o(1)$ by the good leaf bound and the central
+limit theorem. Indeed $A'+G$ also tends in law to a
+standard normal, by the same infinitesimal-summand
+argument or by passing to subsequences on which $\sigma$
+converges. On an identically zero leaf use the fixed
+predicted sign. After replacement even observing all
+the remaining bits gives no information about $G$.
+The best prediction of $\sg(A'+G)$ is $\sg A'$.
+Along any subsequence with $\sigma\to\sigma_*\in(0,1)$
+its error tends to $\arccos(\sigma_*)/\pi$ by the joint
+Gaussian limit and rotation invariance. At $\sigma_*=0$
+the error tends to $1/2$ since $A'$ tends to zero in
+second norm. At $\sigma_*=1$ the lower bound is automatic.
+These arguments are uniform over the leaves. Include
+the discarded leaves, let $\zeta$ tend to zero, and
+use $\Pp(Y\ne\sg Z)=o(1)$.
+\end{proof}
+
+\paragraph{Small interaction at subcritical width.}
+We give the operator estimate for each derivative
+order separately. Define the map
+\[
+       T_{ir} Q= Q(X)\phi^{(r)}(w_i^\top X),
+                                \qquad \deg Q\le r,
+\]
+between population $L^2$ spaces. Use $\mathcal D$ for
+$\mathcal D_{\mathcal U}$ on the original full list.
+For any fixed $r$ we claim
+\begin{equation}\label{eq:rowhs}
+              \E_w\|\mathcal D T_{ir}\|_{\HS}^2\le C d^{r-k},
+\end{equation}
+where the norm is Hilbert--Schmidt. On the Walsh
+basis element $\chi_S$ in the domain, the output
+$T_{ir}\chi_S$ has uncorrelated Fourier coefficients
+in the sense of zero cross second moments, by
+independent sign symmetry of $w_i$.
+Indeed its coefficient on $D'$ is that of
+$\phi^{(r)}(w_i^\top X)$ on $D'\triangle S$.
+When applying $\mathcal D$ to a single character
+$\chi_{D'}$, nonzero contributions from different
+blocks have different remaining supports $D'\setminus I_j$.
+This follows from disjointness in the first setting.
+In the second, a nonzero term requires $I_j\subseteq D'$
+and the sets are distinct. Thus the expected squared norm after applying $\mathcal D$
+is the sum of the expected squared norms for the
+individual blocks with weights $\lambda_j^2$.
+
+Fix one block and let $u=|S\cap I_j|$. The squared
+norm for this block without the weight is bounded by
+the Fourier mass of $\phi^{(r)}(w_i^\top X)$ on
+characters containing at least $(k-u)_+$ bits of
+$I_j$, by Cauchy--Schwarz on the block and
+$\|V_j\|_2\le1$. Its expectation is
+$O(d^{-(k-u)_+})$. Indeed the mass on sets containing
+any fixed $l$ specified indices is the squared norm of
+the corresponding iterated derivative. By the integral
+difference formula this is at most $C_l$ times the
+product of the $l$ squared weights, and the block
+size is bounded. There are $O(d^{r-u})$ sets $S$ of
+size at most $r$ with this intersection size. Sum first
+over those sets and then over block weights, proving
+\eqref{eq:rowhs}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+By \eqref{eq:rowhs}, Markov and the width bound, with
+high probability the sum of squared Hilbert--Schmidt
+norms over all $i,r$ is $o(1)$. This remains true
+uniformly on omitting any bounded number of blocks
+from $\mathcal D$. Indeed each single unweighted
+block has squared Hilbert--Schmidt norm at most
+$C(\log d)^{2k}d^{r-k}$ per row by the same calculation
+with the maximum coordinate bound in
+\eqref{eq:regularbank}. The single-block bound needs
+no averaging over the weights.
+
+On a leaf, lift each restricted polynomial $Q_{ir}$
+to the full cube by ignoring the fixed bits, which
+preserves its norm. Apply the full-cube map using only
+the untouched blocks and then set the queried bits
+to their prescribed values. These operations commute,
+and restriction increases the norm by at most $2^{J/2}$.
+The polynomial $p$ contributes zero. By Cauchy--Schwarz
+over the coefficients and \eqref{eq:coef}, the result
+satisfies \eqref{eq:interaction}. This proves the lower
+bound by Proposition~\ref{prop:transfer}.
+
+For the upper bound when $\sigma$ has a positive limit,
+use the score $A$ and the joint central limit theorem
+for $(A,Z)$ with their covariance $\sigma^2$.
+If $\sigma\to0$, a constant prediction has error
+$1/2+o(1)$. Subsequences give the assertion without
+any convergence assumption on $\sigma$.
+\end{proof}

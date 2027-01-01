@@ -1,0 +1,135 @@
+\subsection{Separating the rows of a linear response}
+
+A change at an early layer affects many later neurons through
+the same matrix. We show that the first-order responses can
+instead be represented by separate linear forms, allowing a
+small coordinate error on the list of inputs.
+
+\begin{lemma}\label{lem:frames}
+Let $\mathcal X$ be a list of $N=(L+1)n$ inputs independent
+of initialization, with $L\ge 1$ fixed. For matrices
+$u=(u_2,\ldots,u_H)$ of total Euclidean norm
+$|u|\le C_0\sqrt n$, define
+\[
+ t_1=0,\qquad
+ t_l(x)=V_l^0 D_{l-1}^0(x)t_{l-1}(x)
+                         +u_l h_{l-1}^0(x)/\sqrt m
+                           \quad (2\le l\le H).
+\]
+There are vectors $\eta_l(x)$ of length at most one,
+determined by initialization alone, with the following
+property with high probability. For every $u$ as above
+there are vectors $\beta_{li}$ with
+\[
+    \sum_{l,i}|\beta_{li}|^2\le C n,\qquad
+    \max_{x\in\mathcal X,l,i}|t_{l,i}(x)-\beta_{li}^\top\eta_l(x)|
+                                                       \le d^{-c}
+\]
+for some $c>0$. The constants can be chosen independently of $L$.
+\end{lemma}
+
+\begin{proof}
+Write $\delta=\min(\epsilon,1)/10$ and fix a layer $l\ge2$.
+Condition on the list and on the earlier layers, where all
+the initial matrices above layer one have bounded operator
+norm. Let $B(x)$ be the linear map $u\mapsto
+D_{l-1}^0(x)t_{l-1}(x)$. It has bounded operator norm by
+induction, since $|h_j^0|\le\sqrt m$ for $j\ge1$.
+View vectors of parameters as columns by flattening them.
+Set $e_*(x)=m^{-1/2}\operatorname{vec} B(x)$, of bounded
+length as $B$ has $m$ rows.
+
+For real test coefficients $\alpha_{ix}$ with
+$\sum_{ix}|\alpha_{ix}|\le1$, define a linear map on
+standard Gaussian matrices $G=\sqrt m V_l^0$ by
+\[
+          C_\alpha G=m^{-1/2}\sum_{i,x}\alpha_{ix}
+                                     B(x)^\top G_i^\top ,
+\]
+where $G_i$ is row $i$. Its squared Frobenius norm,
+treating the map as a matrix, is
+\begin{equation}\label{eq:kernel-frame}
+       |C_\alpha|^2=\E|C_\alpha G|^2
+                  =\sum_i\left|\sum_x\alpha_{ix}e_*(x)\right|^2 .
+\end{equation}
+The operator norm for a single test entry is
+$O(1/\sqrt m)$. We show with high probability,
+simultaneously for these tests, that
+\begin{equation}\label{eq:kmr}
+                |C_\alpha G|\lesssim |C_\alpha|
+                              +m^{-1/2}d^\delta .
+\end{equation}
+By dividing $B$ by a fixed constant we may assume
+the single-entry maps have operator norm at most
+$1/\sqrt m$ and Frobenius norm at most one.
+
+Here are the details of the Gaussian estimate, following
+the method of \cite{kmr}. For each $t\in[m^{-1/2},1]$
+consider the subfamily $\mathcal C_t$ of these maps with
+Frobenius norm at most $t$. Its operator norm covering
+numbers at radii $2^{-j}/\sqrt m$, $j\ge1$, have
+logarithms $O(4^j\log^2 m)$. Indeed each map is in the
+convex hull of zero and the signed single entries.
+Averaging $k$ independent draws representing it gives
+expected operator error at most $C\sqrt{\log m/(km)}$
+by symmetrization and the matrix sign series inequality
+\cite{tropp}. Take $k$ of order $4^j\log m$ with
+large constant and count all ordered lists. There are
+$O(mN)$ atoms and $N\le m$ eventually. Replacing the
+resulting external net points by representatives in
+$\mathcal C_t$ costs at most a factor two in radius.
+
+Set $Z=\E\sup_{C\in\mathcal C_t}\big||CG|^2-|C|^2\big|$.
+An independent copy $G'$ and a Gaussian sum and difference
+rotation give
+\[
+          Z\le2\E\sup_{C\in\mathcal C_t}|\ip{CG}{CG'}|.
+\]
+Approximate $C$ successively by the nets through
+$j=\lceil10\log_2 m\rceil$, starting at zero. Telescope
+the inner product, putting a single net increment on
+one side and an endpoint on the other. Conditional on
+the Gaussian on the endpoint side, each term at level
+$j$ is centered normal with standard deviation at most
+\[
+      C'2^{-j}m^{-1/2}\sup_{E\in\mathcal C_t}|EG'|,
+\]
+or the same expression with $G$. The expected maximum
+over adjacent net pairs costs another factor
+$O(2^j\log m)$ by the net count. The final remainder
+is $O(m^{-8})$ in expectation by the operator distance
+and $\E|G|^2=m^2$. This yields
+\[
+      Z\lesssim m^{-1/2}(\log m)^2\sqrt{t^2+Z}+m^{-8}.
+\]
+In particular $Z\lesssim t m^{-1/2}(\log m)^4$.
+Apply Markov with multiplier $d^\delta$ simultaneously
+for $O(\log m)$ dyadic $t$ down to $m^{-1/2}$, including
+that last endpoint. For each map take the least such
+upper bound on its Frobenius norm. Absorb logarithms
+in $d^\delta$, and use $2ab\le a^2+b^2$ to conclude
+\eqref{eq:kmr}.
+
+Testing $V_l^0 B(x)u$ against $\alpha$ now costs at most
+\[
+       |u|\,|C_\alpha G|
+           \le C\sqrt n\left(\sum_i
+                   \left|\sum_x\alpha_{ix}e_*(x)\right|^2\right)^{1/2}
+                    +C\sqrt{n/m}\,d^\delta .
+\]
+The last summand is smaller than $d^{-\delta}$ eventually.
+The first term is the support function of all arrays
+$(W e_*(x))_{i,x}$ with $|W|\le C\sqrt n$, and
+the error for general $\alpha$ is at most
+$d^{-\delta}\sum|\alpha_{ix}|$. Finite-dimensional
+separation puts the array of responses in the sum of this
+compact convex family and the coordinate error box.
+Adjoin $h_{l-1}^0/\sqrt m$ to $e_*$ to handle the term
+from $u_l$, and divide the combined vector by a fixed
+constant to get $\eta_l$ of length at most one. If needed
+one may clip the length on the exceptional initialization
+event. The rows of the combined coefficient matrix,
+rescaled by the same constant, give the $\beta_{li}$.
+A union bound over the fixed number of layers proves
+the lemma.
+\end{proof}

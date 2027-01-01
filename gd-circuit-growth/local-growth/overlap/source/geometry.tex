@@ -1,0 +1,189 @@
+\section{Local fits and their stability}\label{sec:fits}
+
+Extend each weight by zero on unused coordinates.
+For $A\subseteq\{1,\ldots,q\}$ write
+\[
+ \Psi_A(\Omega)=\sum_{j\in A} a_j\phi(v_j^\top X),\qquad
+ \Omega_A^0=((c_j,w_j))_{j\in A}.
+\]
+Here all $v_j$ may vary over $\R^d$. The set $A$ will
+be the rules already learned.
+
+\begin{lemma}\label{lem:geom}
+Each perturbed rule on its expanded set satisfies the
+three reference tests. Moreover, the loss
+\[
+                  J_A(\Omega)=\tfrac12\|P(f-\Psi_A(\Omega))\|_2^2
+\]
+has a stationary point at $\Omega_A^0$, and its Hessian
+is bounded below by a fixed positive multiple of identity
+on a fixed ball there, uniformly in dimension.
+\end{lemma}
+\begin{proof}
+Consider the first derivatives of a projected neuron at
+its teacher parameters. Internal derivatives use only
+its own bits, of odd degrees at least three. A derivative
+with respect to an external input $Z$ is
+\[
+        c_j Z(\phi'(w_j^\top X)-\E\phi'(w_j^\top X)).
+\]
+Thus every first derivative contains at least two bits
+of its own set. The residual
+\begin{equation}\label{eq:res}
+      f_A=P(f-\Psi_A(\Omega_A^0))=
+                   R+\sum_{l\notin A}P g_l
+\end{equation}
+is orthogonal to all such derivatives by the overlap
+condition and \eqref{eq:extra}. This gives stationarity.
+Second derivatives involve at most two external bits and
+so are orthogonal to $R$ too.
+
+For the private reference family the derivative spaces
+at the unperturbed parameters are mutually orthogonal.
+The internal Gram matrix in each group is positive
+definite by the reference test. Additional input
+derivatives are orthogonal to the internal ones and
+each other, with the same strictly positive norm as for
+the Gaussian input. Each second derivative is orthogonal
+to each remaining rule by disjointness. Thus the Hessian
+at the reference parameters is uniformly positive.
+
+For the forest family first check the Gram matrix of
+the projected derivatives at the reference parameters.
+Within each block the internal derivatives are independent
+by the reference test. A linear combination of all
+derivatives equal to zero would have to have all
+external coefficients zero. Indeed each external derivative
+on a block, say with respect to bit $k$ outside it,
+has a nonzero coefficient on a product of four of its
+bits and $X_k$, as checked below. No other derivative
+can have this character, since a derivative of a
+different rule has at most two of the given block's
+bits. The remaining internal derivative spaces are
+mutually orthogonal. This proves positivity, uniform
+in $d$ since beyond the finite union of all blocks
+every new bit adds an identical independent set of
+derivatives orthogonal to the preceding ones.
+
+There is also a Hessian contribution from the remaining
+unfitted rules. For an old rule $j$ it can involve
+only second derivatives with respect to two different
+external bits $k,l$ of an unlearned neighbor $i$
+meeting $j$ in a bit $p$. Only the character on $p,k,l$
+can contribute. The sets $I_i\setminus\{p\}$ of these
+external coordinates are disjoint over such neighbors,
+by acyclicity. Moreover the first derivatives in these
+coordinates at rule $j$ are orthogonal to all other
+derivatives. Indeed for a nonzero cross term with a
+different old rule $j'$, the two old blocks must
+intersect, and $k$ would have to belong to $I_{j'}$.
+That would give a cycle through $i,j,j'$ if the
+intersection is distinct from $p$, and a double
+intersection with $i$ otherwise.
+
+To compute these blocks of the Hessian let
+$S=\sum_{r=1}^5 X_r$ on five independent signs, and put
+\[
+ V=\operatorname{Var}(\phi'(hS)),\quad
+ C_2=\E X_1\phi''(hS),\quad C_3=\E X_1X_2X_3\phi(hS),\quad
+ C_4=\E X_1X_2X_3X_4\phi'(hS).
+\]
+Each block has diagonal $c^2 V$ and three off-diagonal
+entries per row of magnitude $c^2|C_2 C_3|$. For either
+listed $h$,
+\[
+        V>0.08,\qquad 3|C_2 C_3|<0.03,\qquad C_4>0.05 .
+\]
+These bounds follow by substitution on the 32 assignments,
+using $\phi(t h)=((1+u)^t-(1-u)^t)/((1+u)^t+(1-u)^t)$
+for integer $t$, with $u=3/5$ or
+$\sqrt{2/\sqrt3-1}$, and $\phi'=1-\phi^2$,
+$\phi''=-2\phi\phi'$. In particular $C_4$ gives the
+nonzero test used above, up to signs and the readout.
+Diagonal dominance gives the required positive bound.
+All remaining directions use the Gram matrix alone.
+
+In both families this argument includes every subset $A$.
+Changing
+the parameters and the target rules by $O(\xi)$ changes
+these Hessians by $O(\xi)$, since derivatives through order
+three are uniformly bounded as multilinear operators into
+$L^2$, by bounded moments of unit linear forms. Uniform
+bounds on third derivatives of $J_A$ give the fixed ball
+assertion. The same proof gives the one-rule Hessian
+condition with additional Gaussian input.
+
+For the other one-rule conditions first note that the
+unique maximum of each original cubic persists on padding
+by zeros, with a strict negative spherical Hessian in
+the extra directions by homogeneity. The two-derivative
+perturbation is $O(\xi)$ on bounded sets. Compactness and
+the strict Hessian give a unique maximizer of the new
+cubic within $O(\xi)$ of the original, and a uniform
+quadratic gap. Write this new direction as $\theta_j$.
+
+To treat the flow, choose a small fixed displacement
+$\rho_0$. The perturbation costs $O(\xi)$ up to this
+displacement when compared at equal radius, as in the
+proof of the local approximation theorem in \cite{analytic}.
+Here are the details needed for arbitrary reference
+rules. Write $p=e_G+x\theta$, $U=a/x^3$ and let
+\[
+ M=x^{-3}\E(Pg)\phi(p^\top(X,G)),\qquad
+ D=\|P\phi(p^\top(X,G))\|_2^2 .
+\]
+Taylor expansion, using the removal of linear terms and
+oddness, gives $M=c_3 Q_g(\theta)+O(x)$ and
+$D=\sigma^2+O(x)$ through two angular derivatives, with
+the cubic ignoring the Gaussian entry. Here $g$ denotes
+either rule. The change of $M$ between rules is $O(\xi)$
+in these norms down to $x=0$ since the Taylor terms before
+order three vanish. For ambient gradients put
+$L=\nabla_\theta M-U\nabla_\theta D/2$, $V=\theta^\top L$.
+In the clock $\log x$ the equations are
+\[
+ \theta'=L/V-\theta,\qquad
+ U'=x^{-4}(M-UD)/(UV)-3U,\qquad
+                     \dot x=x^5 U V
+\]
+where the dot denotes ordinary time.
+The leading angular field $\nabla Q_g/(3Q_g)-\theta$
+has strictly negative symmetric derivative at the maximum,
+by the spherical Hessian and radial eigenvalue $-2$.
+The dependence on $U$ costs $O(x)$. The derivative in $U$
+of $(M-UD)/(UV)$ is $-M/(U^2 V)+O(x)$, strictly negative
+near the starting amplitude. Thus the trajectories stay
+near the maximizing directions and starting amplitudes
+until $x=\rho_0$. Indeed the angular error is $O(x)$ by
+damping, and $M/D$ is within $O(x)$ of the initial
+amplitude, giving inward amplitude barriers on either side.
+Both $U,V$ stay between fixed positive bounds.
+
+For the differences $d_1=|\Delta\theta|$ and
+$d_2=|\Delta U|$ the same estimates give, in upper
+derivatives,
+\[
+ d_1'\le-c d_1+Cx d_2+C\xi,\qquad
+ d_2'\le x^{-4}(-c d_2+C d_1+C\xi).
+\]
+Both start at $O(\xi)$, so integrating gives
+$\sup d_1\le C(\xi+\rho_0\sup d_2)$ and
+$\sup d_2\le C(\xi+\sup d_1)$. Taking $\rho_0$ small
+proves the comparison. From there the reference flow
+enters an arbitrarily small fixed ball of its exact
+parameters in bounded time. The new coordinates at zero
+in the reference problem stay there by independence.
+Ordinary continuous dependence ensures entry of the
+perturbed flow into the strong convexity ball of its own
+zero-loss fit, giving uniform exponential convergence from
+then on. Earlier fixed resets require only bounded extra
+time to $\rho_0$ by the displayed lower speed. This proves
+the lemma.
+\end{proof}
+
+In particular the stated local minimum in
+Theorem~\ref{th:main} equals $\|R\|_2^2$. The linear
+correction amounts exactly to applying $P$. For each
+subset the summands on the right of \eqref{eq:res}
+are mutually orthogonal, proving the corresponding risk
+formula once prediction convergence is established.

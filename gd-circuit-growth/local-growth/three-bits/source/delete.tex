@@ -1,0 +1,163 @@
+\section{Removing the first row to separate}\label{sec:delete}
+
+\subsection{A reference for the other rows}
+
+From here on use $\tau_b$ of the full system and call the
+rows other than $i_*$ the bulk. Write $w=(u,v)$ and $A$
+for the selected row and its readout, and reuse $W,a$ for
+the bulk matrices. Superscript $\circ$ refers to the population
+path with row $i_*$ deleted from initialization. It is important
+to distinguish this path from the bulk of the full trajectory.
+
+On the event of Lemma~\ref{lem:extreme} and
+Proposition~\ref{prop:early} the deleted path has the following
+bounds through
+\[
+     \tau_e=\tau_b+\tfrac12 d^2 L^{-5}.
+\]
+Indeed the gap ensures that this is earlier than its own
+stopping time $\tau_b$ as defined in Section~\ref{sec:profile}.
+On $[\tau_b,\tau_e]$ its rows are regular and
+\begin{align}
+ \max_i |u_i^\circ|&\le C L^{5/4}/\sqrt d,&
+ \|a^\circ\|_\infty&\le C L^{15/4}/d^{3/2},\notag\\
+ |a^\circ|&\le C\sqrt M/d,& |U^\circ|&\le d^{-1-10\xi}.
+                                                       \label{eq:bulkref}
+\end{align}
+Crucially the logarithmic exponents in its regularity bounds
+can be taken independent of $D$. Its envelope on
+$[\tau_0,\tau_e]$ is at most $C L^{5/4}$ by the gap, so
+integrating the velocity bound $|\dot w_i^\circ|\le
+C Z^5/d^{5/2}$ gives this assertion. The constants in the
+estimates for this path can be chosen before $D$ is fixed.
+
+We also have with high probability
+\begin{equation}\label{eq:indep}
+     |(v^0)^\top (U^\circ)_{\rm rest}|\le d^{-3/2-8\xi}
+                           \quad (\tau_b\le\tau\le\tau_e).
+\end{equation}
+Indeed for each possible deletion condition on the retained
+initialization. The omitted Gaussian vector is independent
+of the retained trajectory. Use its one-dimensional Gaussian
+tail on a grid of mesh $d^{-10}$ at all deterministic times
+up to $d^2$ where $|U^\circ|\le2d^{-1-10\xi}$.
+Apply a union bound over deletions before selecting the omitted
+row. Interpolation uses the bounded velocities of the deleted
+path on the interval, or the grid points inside it.
+
+\paragraph{Equations with the selected row.}
+Use $B,R,K,t$ for the bulk as before, now writing
+\[
+  b=b(w),\quad t_w=t(w),\quad
+  \rho_w=\E\psi_w^2,\quad C_i=\E\psi_{w_i}\psi_w,\qquad
+  U=B^\top a+b A .
+\]
+Write $C_{\rm cross}$ for the vector with entries $C_i$.
+In addition to the bulk equations
+\begin{align}
+   \dot a&=t-B U-Ra-A C_{\rm cross},\notag\\
+   \dot w_i&=a_i\Big(\nabla t(w_i)-Db(w_i)^\top U
+                -\sum_j K_{ij}a_j-A\nabla_{w_i} C_i\Big),
+                                                      \label{eq:bulk}
+\end{align}
+we have
+\begin{align}
+   \dot A&=t_w-b^\top U-\rho_w A-C_{\rm cross}^\top a,\notag\\
+   \dot w&=A\left(\nabla t_w-Db(w)^\top U
+           -\tfrac12 A\nabla \rho_w-\sum_i a_i\nabla_w C_i\right).
+                                                       \label{eq:select}
+\end{align}
+Set $D_W=\|W-W^\circ\|_\Fr$, $e=a-a^\circ$ and $V=U-U^\circ$.
+
+\begin{lemma}\label{lem:deleted}
+At $\tau_b$ the full population path and the deleted path
+satisfy
+\[
+      D_W\le d^{-1/2-30\xi},\qquad
+         |e|+\sqrt M |V|\le d^{-3/2-20\xi}.
+\]
+\end{lemma}
+
+\begin{proof}
+Up to $\tau_0$ compare the two paths by the argument of
+\eqref{eq:burnLip}. The selected row introduces a forcing of
+size $O(|A||a|)$ in the bulk weights, and
+$-A(Bb+C_{\rm cross})$ in the readout. In the derivative
+of $(D_W^2+|e|^2)/2$ we can absorb the term
+$|A||b^\top B^\top e|$ using
+\[
+      |B^\top e|\le |B^\top a-U^\circ|+C |a^\circ|D_W
+\]
+and the negative square $-|B^\top a-U^\circ|^2$ retained
+from the output difference. The other terms are bounded by
+$C|A|(D_W+|e|)$ since $|C_{\rm cross}|\le C$ by
+\eqref{eq:off}. Thus by Young's inequality with coefficient
+$1/L$ on the squared differences and Gronwall,
+\[
+      D_W+|e|\le\tf(d^{-1/2-50\xi})\quad\text{at }\tau_0 ,
+\]
+using \eqref{eq:burn} and identical initial bulk entries.
+The output norms of the bulk alone needed in this comparison
+are bounded by the full output norm plus $|A|$.
+
+\paragraph{Compensate the linear part.}
+On $[\tau_0,\tau_b]$ set
+\[
+    h=B(B^\top B)^{-1} b A,\qquad a^\dagger=a+h .
+\]
+Then $B^\top a^\dagger=U$ exactly. Removing one bounded
+row does not affect the order of the singular values of $B$.
+By Proposition~\ref{prop:early},
+\[
+   |h|+|\dot h|\le\tf(d^{-3/2}/\sqrt M),\qquad
+                      \|h\|_\infty\le C|A|/M .
+\]
+Indeed $|\dot A|\le C M d^{-2.1}$ from the tracking bound
+on the full readout, and
+$\|\dot B\|+|\dot b|\le\tf(\sqrt M/d^2)$ by the velocity
+estimates in Section~\ref{sec:early}. Differentiate
+$B(B^\top B)^{-1}$, whose derivative in operator norm is
+bounded by $C\|\dot B\|/M$.
+
+Compare $(W,a^\dagger)$ with $(W^\circ,a^\circ)$ by
+\eqref{eq:earlyLip}. Both satisfy \eqref{eq:stablebounds}
+with the full envelope up to constant factors.
+The modified readout has the usual field plus
+$Rh-A C_{\rm cross}+\dot h$, of norm
+$\tf(d^{-3/2}/\sqrt M)$ by \eqref{eq:off}. The hidden
+weights have the usual field plus a term of Frobenius norm
+$\tf(d^{-5/2}/\sqrt M)$. Indeed the change $h$ multiplying
+$\nabla t-Db^\top U$ costs $\tf(|h|/d)$.
+The changes in $\mathcal K$ have the same or smaller order
+by the estimates in the proof of \eqref{eq:earlyLip}.
+Finally the term with $\nabla_{w_i} C_i$ costs at most
+$\tf(|A||a|/d)$, which suffices since $M\le\sqrt d$.
+In the squared-distance inequality absorb the readout
+forcing against the negative readout square and use
+Young's inequality with coefficient $d^{-2}$ for the
+weight forcing. The integrated added error through $\tau_b$
+is at most
+\[
+          \tf\big(d^2 d^{-3}/M+d^4 d^{-5}/M\big)
+                             =\tf(1/(d M)).
+\]
+By \eqref{eq:envelope} the Gronwall factor costs only a
+power of $L$. This proves the asserted bound on $D_W$.
+
+\paragraph{Recover the actual readout.}
+Write $\Delta$ for the bulk quantity minus its deleted
+counterpart. At $\tau_b$ we have
+\begin{align*}
+   R e+B V&=\Delta t-\Delta R\, a^\circ-\Delta B\, U^\circ
+                    -A C_{\rm cross}+O(M d^{-2.1}),\\
+   V&=B^\top e+\Delta B^\top a^\circ+b A ,
+\end{align*}
+by the tracking bounds for both paths. The right hand side
+of the first line is of norm at most
+$\tf(D_W/d+M d^{-2.1}+d^{-3/2}/\sqrt M)$ by
+\eqref{eq:Rdelta} and the regularity bounds.
+The last two terms of the second line together have norm
+at most $C(\sqrt M D_W/d+|A|)$. Eliminate $e$ as in
+\eqref{eq:schur}, using the singular values of $B$.
+This gives the claimed estimate on $|e|+\sqrt M |V|$.
+\end{proof}

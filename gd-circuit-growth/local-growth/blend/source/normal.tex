@@ -1,0 +1,166 @@
+\section{How other polynomial features depend on the vote}
+Let $\chi$ concatenate $\chi_i$ over the set $\mathcal I$
+of all odd $1\le i\le k$. We identify coefficient vectors
+with their Walsh polynomials when taking inner products.
+Projection onto the space spanned by $\chi$ will play a
+special role.
+
+Consider a fixed number of orthonormal homogeneous
+polynomials $A_l$ of odd degrees $j_l>k/2$ at most $k$.
+Repeated degrees are allowed here. Suppose each coefficient
+vector has $\mu\le C d^{-\gamma/2}$. These can include all
+of \eqref{eq:target} and additional orthogonal polynomials.
+Write $Z_l$ for independent standard normals.
+
+\begin{lemma}\label{lem:lift}
+For each odd polynomial $U$ of degree at most $i\le k$
+and norm $\|U\|_2\le1$ orthogonal to the $A_l$, there is
+a representation
+\[
+          U=U_0+\sum_{j_l<i} A_l V_l .
+\]
+The polynomials $U_0,V_l$ are centered, have degree at
+most $i,i-j_l$ respectively and bounded moments of every
+fixed order. In joint tests of $A_l$ and a fixed number of
+such $U$'s we can replace
+\[
+          A_l\to Z_l,\qquad
+          U\to \widetilde U=U_0+\sum_{j_l<i} Z_l V_l ,
+\]
+keeping $U_0,V_l$ distributed as on the cube, independently
+of the normals. For a smooth test whose derivatives through
+order three are bounded by $K$ times a fixed polynomial
+in the argument lengths, the expectation error is
+$O(K d^{-\gamma/2})$. Constants are uniform in the tests
+$U$. In particular $\E(\widetilde U\mid Z)=0$ and
+\[
+          \|U_0\|_2^2+\sum_{j_l<i}\|V_l\|_2^2
+                    =\|U\|_2^2+O(d^{-\gamma/2}).
+\]
+\end{lemma}
+\begin{proof}
+Let $\partial_b$ denote the multilinear derivative in bit
+$b$ and put
+\[
+        D_l(U)=\frac1{j_l}\sum_b\partial_b A_l\,\partial_b U .
+\]
+For every polynomial $U$ of degree $\le k$ we have
+\begin{equation}\label{eq:single}
+ D_l(U)=V_l(U)+O_{L^2}\big(d^{-\gamma/2}\|U\|_2\big),\qquad
+ \widehat{V_l(U)}(B)=\sum_{|J|=j_l,\,J\cap B=\varnothing}
+                       \widehat A_l(J)\widehat U(J\cup B).
+\end{equation}
+Indeed the displayed sum is the contribution from products
+of characters where all $j_l$ indices of the first are among
+those of the second. For an overlap of size $r$ with
+$1\le r<j_l$ and a fixed degree $h$ of the second character,
+the remaining terms are formed by multiplying the matrix
+in \eqref{eq:mu} for $A_l$ by the transpose of the analogous
+matrix of degree-$h$ coefficients of $U$, and scaling by
+$r/j_l$. Allow an empty row index when $h=r$. The product
+has Frobenius norm $O(d^{-\gamma/2}\|U\|_2)$ since the
+second matrix has squared Frobenius norm $\binom hr$ times
+the squared level norm. Keep disjoint row indices and group
+the entries by their union. This adds bounded multiplicity
+and proves \eqref{eq:single} by Parseval.
+
+For $U$ as in the statement, put $V_l=V_l(U)$, which
+vanishes if $j_l\ge i$ since the constant coefficient is
+zero by orthogonality. Its norm is bounded by a constant
+by Cauchy--Schwarz and bounded multiplicity in
+\eqref{eq:single}. Set $U_0=U-\sum_l A_l V_l$. Since the
+$V_l$ contain only even degrees, $U_0$ is odd. All required
+moments are bounded by hypercontractivity \cite{od} and
+H\"older. For any $l,h$,
+\[
+       D_l(A_h)=\mathbf1_{l=h}+O_{L^2}(d^{-\gamma/2}),
+       \qquad D_l(V_h)=O_{L^2}(d^{-\gamma/2}).
+\]
+For the first assertion with $j_h>j_l$, the nonconstant
+part in \eqref{eq:single} is small by applying the matrix
+in \eqref{eq:mu} for $A_h$ to the unit vector of $A_l$.
+The second uses $\deg V_h\le k-j_h<j_l$.
+
+The multilinear derivative of a product is
+$\partial_b(PQ)=P\partial_b Q+Q\partial_b P
+                         -2X_b\partial_b P\partial_b Q$.
+In applying $D_l$ to $A_h V_h$, the additional term has
+$L^2$ norm at most
+\[
+ C\max_b\|\partial_b A_l\|_2
+            \sum_b\|\partial_b A_h\|_2\|\partial_b V_h\|_2
+                     \lesssim d^{-\gamma/2}.
+\]
+Here use H\"older and hypercontractivity, the row bound
+from \eqref{eq:mu}, and the bounded sums of squared derivative
+norms. Therefore $D_l(U_0)=O_{L^2}(d^{-\gamma/2})$ for
+all $l$.
+
+For completeness, substitute the representation into a
+smooth test $g$ and interpolate just the $A_l$ by
+$A_l(s)=\sqrt s\, A_l+\sqrt{1-s}\,Z_l$. Denote the resulting
+test of these arguments and the auxiliary polynomials
+$P=(U_0,V_l,\ldots)$ by $\psi$. It obeys the same derivative
+hypothesis with a possibly larger polynomial. Differentiating
+its expectation, integrating the normals by parts and using
+homogeneity gives
+\[
+ \sum_l \frac{1}{2j_l\sqrt s}\sum_b
+      \E (\partial_b A_l)X_b\, \psi_l
+        -\frac12\sum_l \E \psi_{ll} .
+\]
+Here subscripts on the test denote partial derivatives.
+Taking centered differences in bit $b$ gives the leading
+terms from the first sum
+\[
+ \frac12\sum_{l,h}\E D_l(A_h)\psi_{lh}
+     +\frac{1}{2\sqrt s}\sum_{l,P_i}
+                          \E D_l(P_i)\psi_{l,P_i}.
+\]
+The error is at most $C K d^{-\gamma/2}/\sqrt s$.
+Indeed Taylor expansion uses third derivatives, and after
+H\"older and hypercontractivity the sum costs at most a
+constant times $K/\sqrt s$ times the maximum
+$\|\partial_b A_l\|_2$ times the sum of squared derivative
+norms of all the arguments. The same moment bounds hold
+with one bit in $[-1,1]$ by convexity. The estimates on
+$D_l$ now give the same error for the entire derivative
+after cancellation. Integration proves the comparison.
+Applying it to $U^2$ gives the final statement.
+\end{proof}
+
+\paragraph{Consequences for signs.}
+For the signals \eqref{eq:target} take $T=\omega^\top Z$.
+With $\delta=d^{-\gamma/20}$,
+\begin{equation}\label{eq:small}
+  \Pp(|S|\le h)\lesssim h+\delta\qquad(h\ge0).
+\end{equation}
+Apply the lemma with a smooth cutoff of transition width
+$\delta$. In particular we may include $\sign S$ in
+bounded smooth tests, replacing it by $\sign T$, at cost
+at most $M^{-4}$ even in the presence of fixed polynomial
+multipliers in the arguments and linear combinations with
+coefficients of order $M$ inside bounded activations with
+bounded derivatives. Here the multipliers have fixed bounded
+coefficients. Smooth the sign on $[-\delta,\delta]$ at
+cost $O(\sqrt\delta)$ by Cauchy--Schwarz on the cube and
+for the normals. The lemma costs $O(M^3\delta^{-3}
+d^{-\gamma/2})$, which suffices by the choice of $\beta$.
+Independent normal noise can be averaged inside the test.
+
+The best approximation to $Y$ from $\chi$ is therefore
+$\sqrt{2/\pi}\,S+o_{L^2}(1)$. Indeed
+$\E A_j Y=\sqrt{2/\pi}\,\omega_j+o(1)$, while the orthogonal
+part has vanishing norm by testing against any unit $U$
+and using $\E(\widetilde U\mid Z)=0$. Also each bit has
+vanishing influence on $Y$ uniformly, by \eqref{eq:small}
+and $\max_b\|\partial_b S\|_2\lesssim d^{-\gamma}$.
+As in \cite[Section~2]{gates}, the mass above degree
+$d-k-2$ vanishes by the total influence identity. The
+expected projector onto the initial output and derivative
+span is Walsh diagonal by sign symmetry and constant on
+levels by permutation symmetry. Its trace is at most
+$md+m+2$, so on levels $k+2$ through $d-k-2$ its entries
+are uniformly $o(1)$. The span is odd. Markov's inequality
+for the squared projection above degree $k$ proves the
+tangent part of Theorem~\ref{thm}.

@@ -1,0 +1,90 @@
+
+\section{An example and a separation from the initial features}
+\label{sec:examples}
+Here is a concrete family. On each of $q$ disjoint sets of
+five bits choose unknown signs and form
+\begin{equation}\label{eq:example}
+          g_j(X_{I_j})=c_j\tanh\left(h_j\sum_{i\in I_j}
+                                             s_i X_i\right),
+   \qquad s_i\in\{-1,1\},\quad c_j>0.
+\end{equation}
+The local flow condition for this example is established
+in \cite{five,anal} for the parameter ranges there.
+One may take $h_j=\log 2$ with any $0<c_j\le1$.
+One may also use sufficiently large fixed $h_j$
+and sufficiently small fixed $c_j>0$ depending on $h_j$.
+Any fixed number of copies can be used at once. The
+coefficients can be unequal, and may be chosen to sum
+to at most one to give signed labels when $\ell_0=0$.
+
+For example, take an odd number $q$ of groups with common
+$h,c$. To generate a training label, choose one group uniformly
+and generate a sign of conditional mean $qc\tanh(h S_j)$,
+where $S_j$ is its signed bit sum. The learner only sees
+$X$ and this one label. As soon as $q(1-\tanh h)<1$, the
+sign of the overall mean is majority of the $q$ group
+majorities, with a fixed positive margin. Thus the sign
+of the trained network recovers this Boolean rule with
+vanishing test error. This example uses a particular
+stochastic label model. Training on the noiseless majority
+of majorities itself would have a different conditional
+mean.
+
+\paragraph{Checking the local geometry.}
+Write $S=\sum_{i=1}^5 X_i$ after orienting all signs.
+The two high Fourier coefficients of one neuron, constant
+on each of levels 3 and 5, are
+\[
+ t_3=\frac{\tanh(5h)-\tanh(3h)-2\tanh h}{16},
+ \qquad
+ t_5=\frac{\tanh(5h)-5\tanh(3h)+10\tanh h}{16}.
+\]
+With $x=\tanh h$ and $D_x=(1+3x^2)(1+10x^2+5x^4)$,
+the addition formulas give
+\[
+      t_3=-2x^3(1+x^2)^2/D_x,\qquad
+      t_5/t_3=-4x^2(2+x^2)/(1+x^2)^2 .
+\]
+Thus the maximum in \eqref{eq:Q} is at the positive
+constant unit vector. Indeed take absolute values, then
+average any unequal pair at fixed sum of squares, strictly
+increasing the polynomial when the starting value is positive.
+Equality of signs in all triple products forces all signs
+positive. The ambient Hessian has zero diagonal and equal
+positive off-diagonal entries, hence is negative definite
+on the zero-sum space, and the sphere correction is strictly
+negative as well.
+
+At $(c,h\one,0)$ the loss vanishes and its Hessian is the
+Gram matrix of the projected prediction derivatives.
+The common input direction and readout are independent by
+the strict derivative of $t_5/t_3$. The zero-sum input
+directions are orthogonal to those two by symmetry, with
+Gram matrix a positive scalar on the zero-sum space:
+for the direction $e_1-e_2$, the function
+$(X_1-X_2)\phi'(hS)$ cannot be linear since at $X_1=-X_2$
+the derivative varies with the other three bits. More
+explicitly its odd part under swapping $X_1,X_2$ could
+only be a multiple of $X_1-X_2$ if it were linear.
+The Gaussian direction gives
+$cG(\phi'(hS)-\E\phi'(hS))$, of positive variance and
+orthogonal to the others. These facts prove the Hessian
+condition. Only the one-block flow needs \cite{five,anal}.
+
+\paragraph{What changes with training.}
+In \eqref{eq:example}, the sum at Fourier level five has
+squared norm $\sum_j c_j^2 t_5(h_j)^2>0$. Any linear
+combination of the initial features and all first
+derivatives at initialization has test squared error
+against $f$ at least this constant minus $o(1)$ with
+high probability. Indeed project that space onto level
+five. Its dimension is at most $m(d+1)=o(d^5)$ and its
+law is invariant under permutations and sign flips.
+The expected orthogonal projector is a scalar multiple
+of identity on that level, by sign flips for the
+off-diagonal entries and permutations on the diagonal.
+The scalar is $o(1)$ by the trace bound. Markov's inequality
+proves the claim. The affine linearization belongs to
+this space by linearity in the readout. This comparison
+is in squared error against the mean. It need not imply
+a classification gap.

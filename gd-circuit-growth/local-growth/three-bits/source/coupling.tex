@@ -1,0 +1,191 @@
+\section{Keeping the other hidden weights small}
+\label{sec:couple}
+
+Until the end of the proof we allow an additive perturbation
+of norm at most $d^{-40}$ almost everywhere in the full
+system's velocity field. The path is absolutely continuous.
+At $\tau_b$ it may also start within distance $d^{-40}$ of
+the population state there. Thus Lemma~\ref{lem:deleted}
+holds with, say, an extra factor of two.
+The deleted path remains the exact reference path. This
+formulation will let us use the estimates directly for
+gradient descent.
+
+Set
+\[
+    p_b=(4\kappa)^{-1/4}L^D/\sqrt d,\qquad
+      D_v=\operatorname{dist}(v,\operatorname{span}(v^0)).
+\]
+In this section $P=P(\tau)$ denotes a nondecreasing positive
+bound that can be chosen afresh on each interval considered.
+All estimates start at $\tau_b$. Suppose until the time of
+interest that
+\begin{align}
+   &p_b/2\le P\le C,\qquad |u|\le C P,\quad |v|\le C,
+      \qquad |A|+|\dot A|+|\dot w|\le C P^3,\notag\\
+   &D_v\le d^{-1/2+\xi}+d^{-\beta+\xi} P^2,\qquad
+     D_W\le d^{-1/2-2\xi},\qquad |e|+|V|\le1 .
+                                                       \label{eq:boots}
+\end{align}
+Constants in estimates can depend on the fixed $C$.
+We use $\mathcal P=L^{C_1}$ with a sufficiently large fixed
+exponent independent of $D$. Enlargements of that exponent
+can all be made before fixing $D$.
+
+\subsection{Cross terms}
+
+We claim
+\begin{align}
+  \max_i \left(|C_i|+|\nabla_{w_i} C_i|\right)
+       &\le d^{-10\xi}/M,\notag\\
+  |C_{\rm cross}|&\le
+       \sqrt M\left(d^{-1+5\xi}+d^{-3\beta+5\xi}P^6\right)
+                   \le d^{-10\xi}/\sqrt M,\notag\\
+  \left(\sum_i|\nabla_w C_i|^2\right)^{1/2}
+       &\le d^{-10\xi}/\sqrt M .                        \label{eq:cross}
+\end{align}
+Indeed the bulk is regular by \eqref{eq:bulkref} and
+\eqref{eq:boots}, with $\|B\|,\sigmin(B)\asymp\sqrt M$.
+Each $v_i$ has inner product $\tf(d^{-1/2})$ with $v^0$:
+use regularity at initialization and the displacement bound
+for the deleted path. Write $v=\lambda v^0+v_\perp$ with
+$\lambda$ bounded and $|v_\perp|=D_v$. We have
+$\sum_i |v_i^\top v_\perp|^2\le C M D_v^2$.
+Here $\|W\|\le C\sqrt M$ by the reference comparison for
+the deleted path and the bound on $D_W$.
+Thus in \eqref{eq:offwinner} we may take
+$b_0=\beta-2\xi$ and
+\[
+       D_i\le \tf(d^{-1/2})+|v_i^\top v_\perp| .
+\]
+For $j=2,3$ the $\ell^2$ norm of the vector of $D_i^j$
+is bounded by
+$\tf(\sqrt m\,d^{-j/2})+C\sqrt M D_v^j$.
+These estimates and \eqref{eq:small} give \eqref{eq:cross}.
+
+\subsection{The readout difference and its linear prediction}
+
+Write $\widehat D_W$ for the running supremum of $D_W$
+from $\tau_b$, and set
+\[
+       f_0=d^{-3/2-10\xi}+\mathcal P \widehat D_W/d.
+\]
+We prove
+\begin{equation}\label{eq:coupling}
+       |e|\le C(f_0+P^3/\sqrt M),\quad
+       |V|\le C(f_0/\sqrt M+P^3/M),\quad
+       \|e\|_\infty\le C(f_0+P^3/M).
+\end{equation}
+The gain of $\sqrt M$ between the first two bounds is
+important. First we record two differential estimates,
+suppressing the perturbation of size $d^{-40}$ except
+where indicated:
+\begin{align}
+   \dot e&=-R e-B V+f,\qquad
+       f=\Delta t-\Delta B\,U^\circ-\Delta R\,a^\circ
+                     -A C_{\rm cross}+O(d^{-40}),\notag\\
+   |f|&\le C(f_0+P^3/\sqrt M),\qquad
+       \|f\|_\infty\le C(f_0+P^3/M) .                     \label{eq:ef}
+\end{align}
+These follow directly from \eqref{eq:bulk}, \eqref{eq:Rdelta}
+and \eqref{eq:cross}. Next set $J_W=\|\dot W-\dot W^\circ\|_\Fr$.
+Then
+\begin{align}
+ J_W\le{}& C\mathcal P\left(D_W/d^2+
+                        (|e|+\sqrt M|V|)/d\right)+d^{-40}\notag\\
+ &+C|e|\left(|V|+\|e\|_\infty+
+                            \mathcal P \sqrt{M/d}\,|e|\right)
+      +C(P^3/M)\big(\sqrt M/d+|e|\big).
+                                                        \label{eq:Wdiff}
+\end{align}
+To see this subtract the hidden equations in \eqref{eq:bulk}.
+The label gradient and $Db$ terms in the first line cost
+at most the stated amount by the size of $u_i,U^\circ$,
+the bounds in \eqref{eq:bulkref}, and the derivative estimates
+of Lemma~\ref{lem:features}. The product of $e$ and $V$
+costs $C|e||V|$. For $\mathcal K$ apply the estimates in
+the proof of \eqref{eq:earlyLip} for the change of configuration
+and for all terms with an $a^\circ$ factor. For two $e$
+factors use
+$C|e|\|e\|_\infty+\tf(\sqrt{M/d})|e|^2$ by \eqref{eq:off}.
+The last term follows from \eqref{eq:cross}.
+
+Let $\widehat E,\widehat V$ be the running suprema of
+$|e|,|V|$. Using $V=B^\top e+\Delta B^\top a^\circ+b A$
+and the current column projection $P_B$, we have
+\[
+      |P_B e|\le C\big(\widehat V/\sqrt M+
+                                  f_0+P^3/\sqrt M\big).
+\]
+By \eqref{eq:Wdiff}, $\|\dot W\|_\Fr\le C$ under the
+stopping conditions, so $\|\dot P_B\|\le C/\sqrt M$.
+Project \eqref{eq:ef} off the columns. The term $B V$
+disappears and the damping rate is bounded below by a
+positive constant. Integrating the norm inequality and
+using the preceding bound on $P_B e$ gives
+\[
+      \widehat E\le C\big(\widehat V/\sqrt M+
+                              f_0+P^3/\sqrt M\big),
+\]
+after absorbing $C\widehat E/\sqrt M$ due to the moving
+projection. Here we used the initial bounds of
+Lemma~\ref{lem:deleted}.
+
+For the converse inequality differentiate $V$:
+\begin{align*}
+  \dot V={}&-B^\top B V+B^\top(f-R e)+\dot B^\top e\\
+       &+(\Delta\dot B)^\top a^\circ+
+                 \Delta B^\top\dot a^\circ+(b A)' .
+\end{align*}
+The rate of damping is at least $c_0 M$. The remaining
+terms have total norm at most
+\[
+    C\big(\sqrt M (f_0+\widehat E)+P^3+\widehat V\big).
+\]
+Indeed $|\dot a^\circ|\le C M d^{-2.1}$, and
+$\|\Delta\dot B\|\le C(J_W+D_W\|\dot W^\circ\|_\Fr)$
+by bounded derivatives of $b$. Use \eqref{eq:Wdiff} and
+$|\dot w|+|\dot A|\le C P^3$. Integrating and absorbing
+$C\widehat V/M$ gives
+\[
+       \widehat V\le C\left((f_0+\widehat E)/\sqrt M+P^3/M\right).
+\]
+Combining proves the first two parts of \eqref{eq:coupling}.
+For the last, use the individual rows of \eqref{eq:ef}
+with diagonal damping. The off-diagonal row norms of $R$
+are $\tf(\sqrt M/d)=o(1/\sqrt M)$, and
+$\max_i |(B V)_i|\le C |V|$. This proves \eqref{eq:coupling}.
+
+\subsection{Integrated cost of the adjustment}
+
+Substituting \eqref{eq:coupling} into \eqref{eq:Wdiff},
+with possible enlargement of $\mathcal P$, gives
+\begin{equation}\label{eq:drift}
+       J_W\le C\mathcal P
+                \left(d^{-5/2-10\xi}+\frac{\widehat D_W}{d^2}
+                            +\frac{P^3}{d\sqrt M}\right)
+                        + C\frac{P^6}{M^{3/2}} .
+\end{equation}
+In particular for the quadratic terms we used
+$\mathcal P\sqrt{M/d}=o(1/\sqrt M)$, which is where
+$\beta<1/2$ is useful.
+Fix $D$ sufficiently large in terms of the exponents in
+$\mathcal P$. On intervals from $\tau_b$ satisfying
+\begin{equation}\label{eq:timecost}
+   \tau-\tau_b\le C p_b^{-4},\qquad
+         \int_{\tau_b}^\tau P^3\le C/p_b,\qquad
+         \int_{\tau_b}^\tau P^6\le C ,
+\end{equation}
+integration gives
+\[
+    \widehat D_W\le 2d^{-1/2-30\xi}
+            +\tf(d^{-1/2-10\xi}+d^{-1/2}/\sqrt M)
+            +C M^{-3/2}+o(1)\widehat D_W .
+\]
+The last coefficient is small because
+$\mathcal P p_b^{-4}/d^2=O(\mathcal P L^{-4D})=o(1)$.
+Thus $D_W\le d^{-1/2-5\xi}$, strictly inside its stopping
+bound, using $3\beta/2>1/2$. We also have $|e|+|V|=o(1)$.
+These estimates hold on the intersection with
+$[\tau_b,\tau_e]$; \eqref{eq:timecost} ensures that the
+interval fits there for large $d$.

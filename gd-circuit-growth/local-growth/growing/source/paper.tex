@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a growing collection of hidden five-bit rules},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Learning a growing collection of hidden five-bit rules}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+\begin{abstract}
+We give a sufficient condition for a tanh network to recover
+a growing number of hidden rules from one final label.
+The rules use disjoint, unknown groups of five input bits.
+The learner sees their aggregate signal through a specified
+list of label correlations. Higher correlations outside
+the list can be arbitrary. Each rule is learned by a
+different neuron, at a time predicted from the strength
+of one rule. Training all layers continues throughout the
+discoveries at a common rate.
+
+We construct deterministic Boolean labels satisfying the
+condition. Their sign agrees on all but a vanishing
+fraction of inputs with a threshold of the sum of the
+hidden rules. In this example the network's own sign
+achieves vanishing error, and we calculate its remaining
+squared error. A corresponding regression example has
+vanishing squared error. The proof extends a fixed-number
+composition theorem, controlling the cumulative tracking
+error and the cost of small readouts as the number of
+rules grows.
+\end{abstract}
+
+\section{From one vote to many}
+A neuron in a wide network can learn more than the
+low-degree correlations that originally made it move.
+Can many such discoveries be used together? We study
+a single hidden layer of tanh units, trained by gradient
+descent on squared loss on the uniform cube. Each
+discovery starts with a third-degree correlation and
+ends with a function containing fifth-degree terms.
+We obtain guarantees for a number of such discoveries
+growing as a power of $\log d$, with $d$ the input
+dimension. No supervision for intermediate features
+is needed. The label can include interactions of
+arbitrarily high degree among the rules.
+
+The main assumption is a condition on moments. It
+specifies all the low correlations on each hidden block,
+and certain correlations across blocks. We give the
+condition first, then show how to meet it even with
+deterministic Boolean labels on a growing number of
+bits. Our proof builds on the disjoint-rule calculation
+of \cite{successive}, including its comparison to
+a local fit, and a computer-assisted proof of the
+single-block differential equation in \cite{five}.
+\input{model}
+\input{construction}
+\input{competition}
+\input{fit}
+\input{rates}
+\input{conclusion}
+
+\begin{thebibliography}{9}
+\bibitem{successive} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh network
+learns one hidden rule after another}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{sample} Same authors,
+\href{../sample-size/paper.pdf}{\emph{How many examples does
+a tanh network need to learn parity?}}
+\bibitem{first} Same authors,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,284 @@
+\section{The first large row}\label{sec:exit}
+
+We now use the estimates of Section~\ref{sec:early} in
+\eqref{eq:flow}. First take majority. Primes in this section
+denote derivatives in $\tau$. Define the positive function
+$\lambda$ and the coordinates $z_i,y_i$ by
+\begin{equation}\label{eq:lambda}
+ \lambda(0)=\lambda_0,\qquad
+ \frac{\lambda'}{2\lambda}=\frac{c^2 h^2}{\sigma^2},\qquad
+ x_i=\sqrt\lambda\,z_i,\qquad X_i^a=e_A x_i+y_i .
+\end{equation}
+The initial interval and the Gaussian initialization give
+\[
+ z_i(0)=Z_i+O(P\sqrt d/M),\qquad
+             \max_i|y_i(0)|\le C_*\sqrt{\lambda_0 L}
+\]
+with high probability, where $Z_i=\sqrt d\,e^\top w_i^0$
+are independent standard normals.
+
+\begin{proposition}\label{prop:exit}
+For any sufficiently large fixed $J$ let $\tau_0$ be the
+first time $\max_i |z_i|/\sqrt L=L^J$. With probability
+tending to one it exists and
+\begin{align}
+ \tau_0&=\tau_*+o(1),\qquad
+ \lambda h=H+o(1),\qquad
+ (\lambda^2)'=4c^2 H^2/\sigma^2+o(1),                \label{eq:bulk}\\
+ \max_i |y_i|&\le P\sqrt{\lambda_0},\qquad
+ \max_i|w_{i,B}-w_{i,B}^0|\le P\mu d^{-\eps/2}.      \label{eq:small}
+\end{align}
+The path satisfies \eqref{eq:rows}, \eqref{eq:regular} and
+\eqref{eq:budget} through this time. Just one index $i_*$ attains
+the maximum at $\tau_0$, and all other $|z_i|$ are at most
+$L^2$ there. The test squared loss is $1/4+o(1)$ throughout
+$[0,\tau_0]$ on the shifted clock.
+\end{proposition}
+
+\begin{proof}
+We detail the stopping argument so the use of concentration
+at random times is unambiguous. Work through the first exit
+from the small-row and regularity bounds, the budget, the
+displayed maximum cutoff or time $T$. Also impose
+\[
+ \tfrac12 H\le\lambda h\le2H,\qquad
+ \max_i |y_i|\le L^{C_3}\sqrt{\lambda_0},
+ \qquad
+ \max_i|w_{i,B}-w_{i,B}^0|\le\mu d^{-3\eps/8}.
+\]
+Here $C_3$ will be large depending on $J,T$, and the constants
+in \eqref{eq:budget} can be taken large after these choices.
+The first inequality implies
+$\lambda\asymp(\lambda_0^2+\tau)^{1/2}$.
+We show these imposed bounds are strict up to the cutoff,
+which occurs before $T$. All probabilistic estimates are
+applied on the subsets described in Section~\ref{sec:early},
+with fixed powers large enough to cover the stopping bounds.
+
+\paragraph{Row equations.}
+The length bound on $\alpha$ for \eqref{eq:rowK} follows
+from \eqref{eq:ridgebd} and \eqref{eq:track}. In that estimate
+the off-diagonal part did not use the bound on
+$|\alpha|_\infty$. We may first keep $K_{ii}$ on the left
+of the readout equation. In detail, scale the first equation
+of \eqref{eq:ridge} by $R/\mu$ and use \eqref{eq:track},
+\eqref{eq:noise} and the off-diagonal estimate. This gives
+\begin{equation}\label{eq:alpha}
+ K_{ii}\alpha_i=c h x_i+
+      \frac{3\sqrt3 g}{L}X_{i1}^a X_{i2}^a X_{i3}^a+
+                                      O(d^{-\eps/6}).
+\end{equation}
+The approximation of the active component of $C$ costs
+$P\mu|h|$, negligible even with $|h|\le P/\lambda_0$
+from \eqref{eq:ridgebd}. Thus $|\alpha_i|\le P/\sqrt\lambda$
+and $|a|\le P/\sqrt{R\lambda}$ on the stopped interval.
+For initialization of the bound on $\lambda h$, at $\tau=0$
+use \eqref{eq:alpha} with $|h|\le P/\lambda_0$ and the
+initial Gaussian estimates in the linear fit identity
+\begin{equation}\label{eq:linearfit}
+    p=h/R+\frac{1}{m}\sum_i (e^\top C(w_i)/\mu)\alpha_i .
+\end{equation}
+They give $\lambda_0 h(0)=H+o(1)$ since
+$m^{-1}\sum_i x_i(0)^2\sim\lambda_0$ and the cubic
+term contributes $O(P\lambda_0^2)=o(1)$. This application
+requires the budget only on the initial interval.
+
+Using \eqref{eq:matrix} in the hidden equation gives
+\begin{equation}\label{eq:act}
+ (w_i/\mu)'=\alpha_i
+ \left[c h e+\frac{3\sqrt3 g}{L}
+     \nabla\big(X_{i1}^a X_{i2}^a X_{i3}^a\big)
+                      +O(P d^{-\eps/2}/\sqrt\lambda)\right].
+\end{equation}
+The gradient is in the three scaled coordinates, extended
+by zero. For instance $R D_0 |a|\le P d^{-\eps/2}/\sqrt\lambda$,
+$R |a_i|\le P\mu/\sqrt\lambda$, and
+$|C'(w_i)^\top U-c h e|\le C_*d^{-1/3}+P\mu |h|$
+by \eqref{eq:linear} and \eqref{eq:noise}.
+Integration of the error on the nuisance coordinates uses
+$\int_0^T\lambda^{-1}\,\dd\tau\le C_*$ and proves the second
+bound in \eqref{eq:small}.
+
+Substitution of $X_i^a=e_A x_i+y_i$ gives, in the active
+direction,
+\begin{align}
+ \alpha_i&=(c h x_i+g x_i^3/L)/\sigma^2+O(d^{-\eps/8}),
+                                                     \notag\\
+ x_i'&=\alpha_i(c h+3g x_i^2/L+O(d^{-\eps/8})).
+                                                        \label{eq:scalar}
+\end{align}
+Indeed the omitted products contain $y_i$ and are bounded
+by $P\sqrt{\lambda_0}$. The error in replacing $K_{ii}$ by
+$\sigma^2$ is also smaller than the displayed tolerance.
+Thus $v_i=z_i/\sqrt L$ satisfies
+\begin{equation}\label{eq:v}
+ v_i'=\underbrace{(4cg\lambda h/\sigma^2)}_{A_0}v_i^3+
+       \underbrace{(3g^2\lambda^2/\sigma^2)}_{B_0}v_i^5+
+                             O(d^{-\eps/9}/\lambda^2).
+\end{equation}
+The integrated error is $O(d^{-\eps/10})$, since
+$\int\lambda^{-2}\,\dd\tau=O(1+\eps L)$.
+Both leading coefficients are common to the rows.
+
+\paragraph{The maximum and the bulk.}
+We record estimates needing only the bounds on $\lambda h$.
+The maximum $V_m=\max_i |v_i|$ starts at
+$\sqrt{4-2\eps}+o(1)$ in probability. The gap in absolute
+value to the second largest is at least $L^{-3}$ with high
+probability. For instance, conditional on the maximum $u$
+of the absolute $Z_i$, the others are truncated at $u$.
+With high probability $u\asymp\sqrt L$ and
+$m\,\Pp(|G|>u)\le\log L$, by the uniform order statistic.
+The conditional chance of another point within $2L^{-5/2}$
+is then $O(L^{-2}\log L)$ by the Gaussian tail bounds.
+The initial errors do not close the gap.
+
+All $v_i$ stay bounded on a fixed short initial interval
+by comparison with $C_*(v^3+v^5)$ for nonnegative $v$
+and the integrated error. On the remaining interval
+$B_0$ is bounded below. Whenever $V_m\ge1$, \eqref{eq:v}
+applies almost everywhere to the maximum with the same
+error bound. It follows that
+\begin{equation}\label{eq:maxint}
+          \int_0^{\tau_0\wedge T} V_m^4\,\dd\tau\le C_J\log L
+\end{equation}
+up to the stopping time, by integrating the lower bound on
+$(\log V_m)'$ when $V_m\ge1$. Here and below the notation
+means through any earlier stop as well.
+To check separation, compare the largest two candidates
+using $u_i=|v_i|^{-4}$ while $|v_i|\ge1$. Then
+\[
+              u_i'=-4 A_0\sqrt{u_i}-4 B_0
+                             +O(d^{-\eps/9}/\lambda^2).
+\]
+For the difference of two such equations, the coefficient
+$4 A_0/(\sqrt{u_i}+\sqrt{u_j})$ is at most $C_* V_m^2$,
+whose integral is $O(\sqrt{\log L})$ by \eqref{eq:maxint}.
+Thus the gap in $u_i$ for any other candidate from the
+initial leader stays at least $L^{-4}$ until cutoff,
+by the integrating factor formula. A candidate entering
+through $|v_i|=1$ starts with a fixed gap since the leader
+stays above $3/2$. These arguments also prevent a change of
+leader. Hence $|z_i|\le L^2$ for all other rows.
+
+For any sufficiently small constant $b_1>0$, rows with
+$|Z_i|\le b_1\sqrt L$ satisfy
+\[
+ |z_i-Z_i|\le C_*(1+|Z_i|^3)/L
+\]
+by \eqref{eq:v} up to $T$ or the earlier stop. To see this,
+first keep $|z_i|\le 2(1+|Z_i|)$, integrate the cubic and
+quintic terms in the $z_i$ equation, and take $b_1$ small.
+The fraction of excluded rows is at most $d^{-c_*}$ with
+high probability by Gaussian tails and Markov, and all rows
+satisfy the logarithmic cutoff. Therefore
+\[
+                 \frac1m\sum_i z_i^2=1+o(1),
+             \qquad \frac1m\sum_i z_i^4=O(1).
+\]
+In \eqref{eq:linearfit}, \eqref{eq:scalar} now gives
+$p=(c^2/\sigma^2)h\lambda(1+o(1))+O(1/L)+o(1)$.
+This proves the sharper estimates for $\lambda h$
+and $(\lambda^2)'$ in \eqref{eq:bulk}.
+
+\paragraph{The other directions.}
+The projection of the cubic gradient in \eqref{eq:act}
+orthogonal to $e$ vanishes at $y_i=0$. Thus
+\[
+ |y_i'|\le C_*|\alpha_i|
+        \left[(|x_i|+|y_i|)|y_i|/L+
+                      P d^{-\eps/2}/\sqrt\lambda\right].
+\]
+By \eqref{eq:scalar} the coefficient of $|y_i|$
+has a controlled integral. The leading terms with $|x_i|$
+cost at most
+$C_*(v_i^2+\lambda^2 v_i^4)$, and those with $|y_i|$
+are bounded by the same expression plus
+$C_*|y_i|^2/(\lambda L)+C_*|y_i|^4/L^2$.
+To avoid a dependence on the provisional logarithmic bound
+in the integral, use $|y_i|\le L^{C_3}\sqrt{\lambda_0}$
+only in these last two terms. Their integrals are $o(1)$
+since $\int\lambda^{-1}\le C_*$. Gronwall and
+\eqref{eq:maxint} give $|y_i|\le L^{C_4}\sqrt{\lambda_0}$
+with $C_4$ independent of $C_3$. Take $C_3>C_4$.
+For $|Z_i|\le L^{1/8}$ the integral of the coefficient is
+$o(1)$ by the bulk estimate on $z_i$.
+The remaining fraction is smaller than every inverse power
+of $L$ with high probability. Hence
+$\sum_i |y_i-y_i(0)|^2=o(m\lambda_0)$.
+
+It follows that $W(I-ee^\top)$ remains within $o(\sqrt M)$
+in Frobenius norm of its initial value, using also
+\eqref{eq:small} and the initial interval. Its singular
+values on $e^\perp$ are $(1+o(1))\sqrt M$.
+The length $|We|$ is $(1+o(1))\sqrt{R\lambda}$ and
+\eqref{eq:cross} bounds the cross block of the Gram matrix by
+$R d^{-1/3}=o(M)$. This proves the required singular value
+bound on $W$, hence on $C$ by \eqref{eq:linear}, with room
+to spare for small $c_0$. The other row and displacement
+conditions follow from the same estimates.
+
+\paragraph{Stability budget.}
+In \eqref{eq:theta} the integral of $|q|^2$ costs
+$C_*(1+\eps L)$ since $|U|\le C_*/\lambda$.
+Also $R b_0^2\le C_*\lambda V_m^2+P\lambda_0/L$
+using the transverse estimate (with the last term
+$P\lambda_0/L=o(1)$).
+The integral of $b_0^4$ therefore costs $O_J(\log L)$,
+and the integral of $|a|_\infty b_0$ has the same bound by
+\eqref{eq:scalar}. Indeed
+$R^2 |a_i||w_{i,A}|\le C_*(v_i^2+\lambda^2 v_i^4)+o(1)$
+up to the integrable terms with $y_i$ above, and the same
+calculation applies to maxima. For the remaining terms use
+$|a|_\infty\le P\mu/(R\sqrt\lambda)$ and
+$|a|\le P/\sqrt{R\lambda}$. Their integrals tend to zero
+since $R D_0^2\le P d^{-\eps}$,
+$\sqrt m\,\mu\sqrt R/d=R/d$ and
+$R\mu^2/\sqrt d=1/(L\sqrt d)$.
+Thus \eqref{eq:budget} holds strictly with constants chosen
+as stated.
+
+This closes all stopping conditions except time and cutoff.
+By \eqref{eq:bulk} the common coefficients in \eqref{eq:v}
+converge uniformly to those in \eqref{eq:blowup}.
+On every fixed interval ending before $\tau_*$ the leading
+absolute coordinate converges to $V$ by continuous dependence
+and the integrated error bound. Once this coordinate is larger
+than a fixed large $B_1$, it reaches the logarithmic cutoff
+within time $O(B_1^{-4})$ by the positive quintic coefficient.
+Hence the cutoff is reached at $\tau_*+o(1)$.
+Finally $|a|+|q|+|b|=o(1)$ throughout by the preceding bounds.
+Apply \eqref{eq:loss} to finish the proof.
+\end{proof}
+
+\paragraph{Bit and parity controls.}
+For a signed bit take $e=e_1,p=1,g=0$ in the argument.
+The cubic and quintic terms vanish, the two other active
+coordinates evolve like nuisance coordinates, and
+$z_i=Z_i+o(1)$ uniformly by the integrated error in
+\eqref{eq:v}. There is no cutoff before $T$ and the error
+is $o(1)$ after $t_b$.
+
+For parity $p=0$ we spell out a shorter continuation.
+Stop after $t_b$ if any row changes by more than
+$L^2/\sqrt d$ from initialization or if the Frobenius change
+reaches $\sqrt M/10$ (take a smaller constant if necessary).
+Impose also \eqref{eq:budget}. The row, kernel and singular
+value estimates hold up to this stop. By \eqref{eq:noise}
+with $U$ in place of $U-he$ and the off-diagonal estimate
+of \eqref{eq:rowK}, the readout equation gives
+$|\alpha|_\infty\le C_*(P\lambda_0^{3/2}+d^{-\eps/6})$,
+since $|X_i^a|\le P\sqrt{\lambda_0}$.
+The right side of the scaled hidden equation is bounded by
+\[
+ C_*|\alpha_i|
+       (d^{-1/3}+P\lambda_0+P d^{-\eps/2}/\sqrt{\lambda_0}),
+\]
+using the cubic bound and \eqref{eq:matrix}.
+Thus each row changes by $o(\mu\sqrt{\lambda_0})=o(1/\sqrt d)$,
+and the Frobenius change is $o(\sqrt M)$. In \eqref{eq:theta}
+the integral from $t_b$ is $o(1)$ by the same estimates.
+This proves the claims through $T$, with squared error
+$1+o(1)$ by \eqref{eq:loss}.
+In both controls the minimum through the entire interval
+is attained at its endpoint by monotonicity.

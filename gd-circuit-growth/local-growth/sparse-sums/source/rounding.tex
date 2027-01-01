@@ -1,0 +1,105 @@
+\section{A reduction to Boolean cubics}
+
+\begin{lemma}\label{lem:round}
+If $P\in\mathcal V$ has degree at most three,
+$\|P\|_2\le1$ and $\delta=\|P-Y\|_2^2$ is sufficiently
+small, then there is an odd Boolean $g$ using only
+characters present in $P$ with
+$\|g-Y\|_2^2\lesssim\delta$.
+\end{lemma}
+
+\begin{proof}
+For each bit write $P=A_i+X_i B_i$ where $A_i,B_i$
+do not depend on $X_i$, and let $\alpha_i=\|B_i\|_2^2$.
+Counting each coefficient by its degree gives
+$\sum_i\alpha_i\le3$. Applying the same count to
+$P^2-1$ and using \eqref{eq:bi} gives
+\[
+   4\sum_i\|A_i B_i\|_2^2\le6\|P^2-1\|_2^2\lesssim\delta,
+     \qquad \|A_i^2+B_i^2-1\|_2\lesssim\sqrt\delta .
+\]
+Pair the latter expression with $B_i^2$ and use
+\eqref{eq:hc}. We get
+\[
+      \alpha_i\le\|A_iB_i\|_2^2+
+                  C\alpha_i^2+C\sqrt\delta\,\alpha_i .
+\]
+Hence the sum of the $\alpha_i$ below a small enough
+fixed threshold is $O(\delta)$. Keep only characters
+of $P$ entirely on the remaining bits, obtaining $P'$.
+There are at most a fixed number $k_0$ of such bits and
+$\|P-P'\|_2^2\lesssim\delta$. Round $P'$ to its nearest
+sign $g$. For small enough $\delta$, no ties occur,
+since they would force error at least $2^{-k_0}$ against
+$Y$ in mean square for $P'$. Thus $g$ is odd,
+$\|g-P'\|_2^2\lesssim\delta$, and any nonzero coefficient
+of $g$ has absolute value at least $2^{-k_0}$. Decreasing
+the allowed constant for $\delta$ ensures all these
+characters are present in $P'$.
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+Let $g\in\mathcal V$ be Boolean of degree at most three.
+If its nonzero triples occur in more than one block,
+it is a supported tetrahedron rule.
+\end{lemma}
+
+\begin{proof}
+Call a block active if it contains a triple with nonzero
+coefficient. Take any two such triples from distinct
+blocks. Their product in $g^2=1$ must cancel. By
+Lemma~\ref{lem:collision} it cannot cancel against
+terms involving linear characters or two triples within
+one block. The only possibility is completion to the
+four triples on a tetrahedron. In particular, every
+two triples from distinct blocks intersect.
+
+Every active block belongs to such a tetrahedron, by
+pairing it with any other active block. Thus every
+active block has just one nonzero triple, since that
+triple must contain all three distinct intersections
+with the other three blocks of the tetrahedron.
+
+Fix one such tetrahedron, labeling the triples as in
+\eqref{eq:pasch}. A triple in an additional active block must
+meet all four triples of the tetrahedron. Among the
+six edge labels it cannot contain two incident edges,
+as those lie together in a block. It must therefore
+use two opposite edges and one fresh bit. At most one
+block can use each pair of opposite edges. Since distinct pairs of opposite
+edges are disjoint, if there are several additional
+active blocks, their triples must all use the same
+fresh bit.
+
+Consequently all nonzero triples occur among
+\[
+                123,\ 145,\ 246,\ 356,\ 167,\ 257,\ 347 ,
+\]
+where we may adjoin a dummy seventh bit. These are
+the seven lines of the Fano plane. There is no nonzero
+linear coefficient. Otherwise choose one and an original
+triple missing that bit. Their product has degree four
+and contains a line. No other linear term times a triple
+can produce the same character, since distinct lines meet
+in just one bit. The symmetric difference of two lines
+contains no line, as neither of those two is contained
+and any third line meets each at most once. Thus the
+product cannot cancel in $g^2$.
+
+Multiply $g$ by $\chi_{\{1,\ldots,7\}}$. Its characters
+now have supports among the seven complements of lines,
+which together with the empty set form a group under
+symmetric difference. This can be verified directly from
+the displayed list. Choosing a basis over $\mathbb F_2$
+gives three independent fair signs, since the product on
+any nonempty subset of the basis is a nonconstant
+character. Our new function is balanced Boolean on those
+three signs. Its inner product with any nonconstant
+character is a multiple of $1/2$, since two balanced
+signs on eight inputs differ on an even number of them.
+Parseval and the four original triples therefore give
+exactly those four coefficients, each $\pm1/2$.
+Their signs multiply to $-1$, as is seen by evaluating
+at the all-positive input. Permuting the vertices
+and reversing the output if needed gives \eqref{eq:pasch}.
+\end{proof}

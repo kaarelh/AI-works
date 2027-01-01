@@ -1,0 +1,193 @@
+\section{A residual cubic after each local fit}\label{sec:fit}
+
+We use the projected population fit of \cite{clean}.
+Unlike the special gate there, the new $U_q$ need
+not be represented exactly by a single neuron.
+For a set $\act$ of previously assigned blocks
+define normalized parameters $\omega_i=(A_i,v_i)$,
+where the physical readout is $\gamma A_i$. Write
+\[
+  \Phi(v)=P\phi(v^\top X),\qquad
+  F_\act(\omega)=\sum_{i\in\act}A_i\Phi(v_i),\qquad
+     J_\act=\tfrac12\|P_0-F_\act(\omega)\|_2^2 .
+\]
+On a single block choose the unique local minimizer
+$\omega_q=(A_q,v_q)$ near $(1,w)$ of
+$\|U_q-A\Phi(v)\|_2^2/2$ restricted to this block.
+It exists by the positive Hessian in
+Section~\ref{sec:gate} and the implicit function theorem,
+and
+\begin{equation}\label{eq:localfit}
+     |\omega_q-(1,w)|+
+         \|U_q-A_q\Phi(v_q)\|_2\lesssim\rho_q .
+\end{equation}
+Let $\omega^0$ denote the placed oriented copies of
+$\omega_q$ on $\act$.
+
+\begin{lemma}\label{lem:joint}
+The loss $J_\act$ has a unique stationary point
+$\omega^\act$ in a fixed ball around $\omega^0$,
+with Hessian between $cI$ and $CI$ throughout the
+ball for uniform positive constants. Its weights
+are supported on $I$ and
+\begin{equation}\label{eq:shifts}
+ |\omega^\act-\omega^0|\lesssim q^{-1},\qquad
+ \max_i|\omega^\act_i-\omega_i^0|\lesssim q^{-3/2},
+ \qquad |\omega^\act-\omega^0|_\infty\lesssim q^{-2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We detail the changes from the joint fit in \cite{clean}.
+First, $P_0$ has bounded pairing with a product of
+any fixed number of unit linear forms and bounded
+activation derivatives on bounded linear forms,
+even with an extra independent Gaussian input.
+To verify this, reveal blocks in a random order.
+On revealing a block with $n$ still unseen, the
+martingale increment of $f$ has character coefficients
+of orders one, two and higher bounded by
+\[
+      C(n+1)^{-3/2},\qquad C(n+1)^{-1},\qquad
+      C(n+1)^{-1/2}
+\]
+respectively. This is the shifted finite difference
+bound of Section~\ref{sec:label} and polynomial
+subtraction in the new block. The bound on the
+highest range uses just order one differences.
+For a smooth link use the corresponding Taylor
+bounds with $q\ge n+1$. If $s_j$ is the sum of
+the coefficient norms of the tested forms on block
+$j$, then $\sum s_j^2\le C$. Taylor expand the
+test to order two in this block. The respective
+terms cost at most $Cs_j,Cs_j^2,Cs_j^3$ in expected
+absolute coefficients or remainder by bounded
+moments, and the constant cancels. Averaging over
+the order puts $n$ uniformly in $\{0,\ldots,q-1\}$
+for each block. Summing gives $O(q^{-1/2})$ using
+$\sum s_j\lesssim\sqrt q$. The linear projection of
+$f$ has norm $O(q^{-1})$ by \eqref{eq:char}.
+Dividing by $\gamma$ proves the test bound.
+It holds also for the sum of any template neurons,
+as each projected term is orthogonal through degree
+two and $\sum s_j^3\le C$.
+
+At $\omega^0$ the projected first-derivative Gram
+is uniformly positive and bounded. Each internal
+derivative uses at least three internal signs,
+and each external derivative is the external input
+times a centered even function of the block. Thus
+different rows are orthogonal. Within one row use
+the second gate condition and \eqref{eq:localfit}.
+The external derivatives are mutually orthogonal
+and orthogonal to the internal ones.
+The gradient at the template vanishes internally by
+single-block stationarity. Its external entries are
+$O(q^{-2})$ by \eqref{eq:char}, since an external
+singleton costs three and an even nonempty block
+character costs two in that formula, before division
+by $\gamma$. Unused directions outside $I$ cost zero.
+
+In the Hessian, first include with the Gram matrix
+the second derivative test in each row against its
+own single-block residual $U_q-A_q\Phi(v_q)$.
+This changes the operator by $O(\rho_q)$ and
+preserves the diagonal structure on external
+coordinates, including zero coupling to internal
+ones, by independence. Call this matrix $H_0$.
+The rest of the Hessian at the template is
+$O(q^{-1})$ in operator norm. Indeed in each row
+only tests involving an external variable remain.
+One such variable costs $O(q^{-2})$ as for the
+gradient. Two distinct ones give a test against
+an odd function on the internal block. By
+\eqref{eq:char} the entries are $O(q^{-1})$ if
+the two are in the same external block, $O(q^{-3})$
+if in different ones, and zero if an unused bit
+occurs. A repeated external index contributes zero
+here because the single-block residual was included
+in $H_0$. These bounds suffice by absolute row sums.
+
+On a fixed ball the first derivative of $F_\act$
+is bounded by the Gram at the center and bounded
+second derivatives. For every fixed order at least
+two use Cauchy--Schwarz on the directional norms
+across rows and the bounded moments of the input
+forms. The same argument with the smooth test
+bound above gives bounded third derivative of the
+loss, splitting off the prediction change from
+the template, which is bounded in second norm.
+Hence the Hessian stays uniformly positive on a
+small fixed ball. The gradient has length $O(q^{-1})$
+at the center, so minimization gives a stationary
+point within $O(q^{-1})$. One may restrict first
+to $I$ by independence on unused coordinates.
+In the stationarity equation replacing the integrated
+Hessian by $H_0$ costs $O(q^{-2})$ in total length.
+Multiplication by $H_0^{-1}$ preserves the sparsity
+and orders of the external gradient entries. This
+proves \eqref{eq:shifts}.
+\end{proof}
+
+\paragraph{The signal left for the other neurons.}
+Put
+\[
+       r_\act=P_0-F_\act(\omega^\act),\qquad
+                Q_\act=\Cq_{r_\act},\qquad Q^0=\Cq_{U_q}.
+\]
+We write $Q_j^0$ for the placed copy of $Q^0$.
+The cross-block coefficients of $Q_\emptyset$ have
+sizes $O(q^{-2})$ for type $2+1$, and $O(q^{-4})$
+for three singletons, by \eqref{eq:char}. Their
+combined coefficient norm is $O(q^{-1})$.
+For any $\act$, the difference
+\[
+           Q_\act-\sum_{j\notin\act}Q_j^0
+\]
+has coefficient norm $O(q^{-1}+\sqrt q\,\rho_q)=o(1)$,
+by \eqref{eq:localfit}, \eqref{eq:shifts} and Parseval.
+The polynomial and its derivatives in operator norm
+are therefore bounded on the unit ball, using
+$\sum_j|z_{I_j}|^3\le1$ there for the disjoint sum.
+
+For a unit direction $z$ in $\R^I$, fix block $j$,
+let $u=|z_{I\setminus I_j}|$ and write $\nabla_{\rm out}$
+for the Euclidean derivative in these external
+coordinates. We need the following sharper bounds,
+uniformly over $\act$:
+\begin{align}
+ j\notin\act,\quad u\le C q^{-3/2}:\quad
+ |Q_\act-Q_\emptyset|&\lesssim q^{-9/2},&
+ |\nabla(Q_\act-Q_\emptyset)|&\lesssim q^{-3},
+                                               \label{eq:active}\\
+ j\in\act,\quad u\le q^{-9/10}:\quad
+ |Q_\act|&\lesssim \rho_q,&
+ |\nabla_{\rm out}Q_\act|&\lesssim q^{-3/2}.
+                                               \label{eq:removed}
+\end{align}
+To see this, the cubic and gradient from a fitted
+row $i\ne j$ are bounded by $C t_i^3,C t_i^2$,
+where $t_i=\sum_l |(v_i^\act)_l z_l|$. This uses
+successive central differences on three signs and
+bounded teacher weight norm. By \eqref{eq:shifts},
+\[
+ t_i\lesssim |z_{I_i}|+q^{-2}+u q^{-3/2},
+       \qquad \sum_{i\in\act\setminus\{j\}}t_i^2
+                              \lesssim u^2+q^{-3}.
+\]
+This proves \eqref{eq:active}. For \eqref{eq:removed}
+the sum over those rows costs $O(q^{-27/10})$ in
+value and $O(q^{-9/5})$ in gradient.
+The gradient of $Q_\emptyset-Q_j^0$ at a vector
+supported on $I_j$ has size $O(q^{-3/2})$ by the
+individual cross coefficients. At distance $u$ from
+that coordinate space it is $O(q^{-3/2}+q^{-1}u+u^2)$
+by the cross coefficient norm and disjoint sum,
+and the value is bounded by $u$ times this order.
+Finally the difference between fitted row $j$ and
+its template costs $O(q^{-3/2})$ in cubic gradient
+and value by \eqref{eq:shifts}. The single-block
+residual from \eqref{eq:localfit} has size $O(\rho_q)$
+but \emph{zero external derivative}. The distinction
+between full and external derivatives will allow
+motion within an already learned block.

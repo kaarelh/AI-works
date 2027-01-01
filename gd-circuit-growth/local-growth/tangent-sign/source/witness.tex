@@ -1,0 +1,65 @@
+\section{From projections to sign errors}
+
+Let $\Pi$ be the orthogonal projector onto $\cH_k$.
+For a fixed bounded function $W$ with Fourier support
+on levels at most $d-k$ and $\|P_{<k}W\|_2=o(1)$,
+\begin{equation}\label{eq:orth}
+                 \|\Pi W\|_2=o(1)
+\end{equation}
+with high probability. In fact $\E\Pi$ is diagonal with
+a constant on each level by sign and permutation symmetry.
+Its trace is at most $m(d+1)+\sum_{j<k}\binom dj$, so
+every eigenvalue between levels $k$ and $d-k$ inclusive
+is $o(1)$ by division by $\binom dk$. Take expectation of
+the squared norm and use Markov's inequality.
+
+If $\sgn W=s$ with $1\le|W|\le C$, for a unit second-norm
+score $F$ in the class,
+\[
+   o(1)\ \ge\ \E WF\ \ge\
+      \|F\|_1-(C+1)\sqrt{\Pp\{\sgn F\ne s\}}.
+\]
+Together with Lemma~\ref{lem:norm} this proves a positive
+error lower bound. The zero score is harmless since
+$\E W=o(1)$ and $|W|\ge1$ imply both signs have probability
+bounded below. Taking $W=\chi_D$ proves
+Theorem~\ref{th:parity}.
+
+For the vote, $s$ itself has a substantial projection onto
+level three. Instead weight the rare disagreements between
+$s$ and $\sgn A$ more heavily. For independent standard
+normals $G,H$, write $S=\sgn(aG+bH)$ and set
+\[
+    C_0=\frac{\E SG}{\E[|G|\one_{SG<0}]}>0,\qquad
+    W=s(1+C_0\one_{sA<0}).
+\]
+The numerator is $a\sqrt{2/\pi}$ and the denominator is
+positive since $b>0$. In the normal limit this witness has
+mean and first moment against $G$ equal to zero.
+
+We justify that $\|P_{\le4} W\|_2=o(1)$. Approximate
+$S(1+C_0\one_{SG<0})$ in Gaussian second norm by a finite
+sum of products of probabilists' Hermite polynomials
+$\mathrm{He}_r(G)\mathrm{He}_u(H)$, omitting $(r,u)=(0,0)$
+and $(1,0)$. At $(A,B)$ the approximation to $W$ has
+the same error up to $o(1)$ by the multivariate central
+limit theorem, bounded moments and the null probability
+of the discontinuity lines in the limit.
+
+For fixed $r,u$ the same Hermite product at $(A,B)$
+is within $o(1)$ in second norm of $r!u!$ times the
+coefficient of $v^r t^u$ in
+\[
+             \prod_{j=1}^q(1+(vU_j+tV_j)/\sqrt q).
+\]
+Indeed the formal logarithm has linear part $vA+tB$,
+quadratic part converging in every fixed moment to
+$-(v^2+t^2)/2$, and higher fixed coefficients tending
+uniformly to zero. Exponentiating proves the comparison
+by bounded moments. Each character in that coefficient
+has degree $3r+5u$ because the blocks are distinct.
+For all retained pairs this exceeds four. Let the
+approximation error decrease to zero. Since $W$ depends
+on at most $5q\le d/2$ inputs, \eqref{eq:orth} applies
+with $k=5$. Transferring the resulting error bound from
+$s$ to $Y$ proves part 2 of Theorem~\ref{th:vote}.

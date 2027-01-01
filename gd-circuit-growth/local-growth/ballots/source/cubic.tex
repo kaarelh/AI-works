@@ -1,0 +1,115 @@
+\section{A sharp bound on the cubic signal}
+\label{sec:cubic}
+
+The analysis builds on the proof for overlapping votes
+in \cite{graph}. There the labels are thresholds of
+integer scores on five bits and a bit has the same
+sign at each use. That result on graphs without private
+bits uses growing girth. Here opposite signs give
+Boolean gates, and the following inequality allows
+arbitrarily many four-cycles, as in the array example.
+
+On the edges take a real vector $z$ of norm one.
+At each vertex list its five incident weights with
+arbitrary signs, which can differ across uses.
+Let $C(z)$ be the sum over vertices of the third
+elementary symmetric polynomial on those lists.
+
+\begin{lemma}\label{lem:sharp}
+On any simple triangle-free five-regular graph,
+\[
+ |C(z)|^2\le\frac45-
+        \frac15\sum_{\{e,f\}\ \mathrm{disjoint}}z_e^2 z_f^2,
+\]
+where the sum uses unordered pairs of edges.
+The maximum absolute value is $2/\sqrt5$, attained
+only on the five edges incident to one vertex, with
+equal weights in its own signs up to a common reversal.
+Outside any fixed neighborhoods of these points
+there is a uniform positive gap over all such graphs.
+\end{lemma}
+
+\begin{proof}
+For a vertex $j$ write $g_{je}$ for the derivative
+of its cubic in incident edge $e$ and put
+$M_j=\sum_{e\ni j} z_e^2$. This derivative is, up to
+sign, the sum of the six pair products on the other
+four edges. Cauchy--Schwarz gives
+\[
+ \sum_{e\ni j}g_{je}^2\le18
+       \sum_{\{e,f\}\text{ at }j} z_e^2z_f^2
+       \le (36/5) M_j^2 .
+\]
+The second inequality uses $\sum_{e\ni j} z_e^4\ge M_j^2/5$.
+Let $D$ be the sum over disjoint pairs and $S=\sum z_e^4$.
+Since two incident edges share a unique vertex,
+summing the first bound gives
+\[
+             \sum_{j,e} g_{je}^2\le 9(1-S-2D).
+\]
+We claim that
+\[
+                      S+\tfrac45 D\ge\tfrac15 .
+\]
+To see this, minimize the left side over probability
+vectors $u_e=z_e^2$. The minimum is at most $1/5$
+by equal mass on a star. At a minimizer the derivatives
+on the positive support coincide, so by homogeneity
+for each supported edge $e$ we have
+\[
+       2u_e+\tfrac45\sum_{f\text{ disjoint from }e}u_f
+                         \le\tfrac25 .
+\]
+Choose a heaviest edge $e$. If $f$ in the support
+were disjoint from $e$, the total mass on edges
+meeting both would be at least $\tfrac52(u_e+u_f)$
+by adding these inequalities and using the union
+bound. But at most two edges meet both, by absence
+of triangles, and each has mass at most $u_e$.
+Thus the support meets $e$ throughout. With $s,t$
+the masses on the two endpoint stars excluding $e$,
+all pairs across the sides are disjoint. Hence
+\[
+ S+\tfrac45 D\ge u_e^2+\tfrac14(s^2+t^2)+\tfrac45 st
+       \ge u_e^2+\tfrac14(1-u_e)^2\ge\tfrac15 .
+\]
+This proves the claim, giving
+$\sum_{j,e}g_{je}^2\le 36/5-(54/5)D$.
+
+For the cross terms in $|\nabla C|^2$, if $e=ij$ then
+\[
+         2|g_{ie}g_{je}|
+       \le \tfrac92(M_i-z_e^2)(M_j-z_e^2)
+\]
+by the four-coordinate pair bound. In each product
+the two contributing edges are disjoint, by absence
+of triangles. Two disjoint edges have at most two
+connecting edges, since the connections form a
+matching between their endpoints. Thus the cross
+terms add at most $9D$. Use
+$9 C(z)^2=(z^\top\nabla C)^2\le|\nabla C|^2$
+to obtain the asserted bound.
+
+Near equality $D=o(1)$. Some edge has weight squared
+bounded away from zero, since for two independent
+draws with probabilities $z_e^2$ the probability of
+meeting is $1-2D$, and each edge meets at most nine
+edges including itself. All but $o(1)$ mass lies on
+the edges meeting this heavy edge. Edges at its two
+different ends other than the edge itself are disjoint
+across ends, so at most one end has nonvanishing
+additional mass. The vector is therefore close to
+one supported on a single star. Discarding $o(1)$
+in norm changes $C$ by $o(1)$ by the gradient bound.
+On a star only its own cubic contributes, and equality
+in the pair estimates or direct averaging at fixed
+norm requires all five magnitudes equal, with all
+ten signed triple products of the same sign. This
+forces the stated orientations. Compactness on five
+coordinates proves the uniform gap. Conversely each
+of these vectors attains the bound.
+\end{proof}
+
+This argument works for any incidence signs. In the
+learning problem we use opposite ones so that the
+next cancellation is exact.

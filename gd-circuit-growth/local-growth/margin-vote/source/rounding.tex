@@ -1,0 +1,157 @@
+\section{Exact rounding by changes on subcubes}
+
+We finish item 1 of Theorem~\ref{th:main}. We will keep
+a polynomial number of points in reserve to repair the
+last discrepancies by integer changes. The rest of the
+rounding must then be accurate to within polynomially
+many points out of $2^{5q}$. We achieve this using small
+permutation groups. The group argument is needed only
+for the circuit size bound.
+
+\subsection{The integer counts to be matched}
+
+For $A\in\F$ put
+\[
+    m_A(x)=\prod_{i\in A}\frac{1+x_i}{2},\qquad
+                n_A=\sum_x m_A(x)\frac{1+F(x)}2 .
+\]
+The numbers $n_A$ are integers. Indeed $m_A$ selects points
+where the bits in $A$ are positive. Summing a character
+on these points gives $2^{5q-|A|}$ if its support is
+contained in $A$ and zero otherwise. All coefficients
+of $F$ are integer multiples of $2^{8-5q}$ and $|A|\le7$.
+The family $\F$ is closed under subsets, so its characters
+and the $m_A$ span the same space. By Lemma~\ref{lem:mean}
+we get the same $n_A$ using $\mu$. Our task is to choose
+signs $Y(x)$ realizing these counts, meaning exactly
+$n_A$ positive labels among the inputs with $m_A=1$.
+
+For a given $A$ an $A$-cube fixes all input bits outside
+$A$ and varies those inside $A$ freely. Suppose its labels
+are all given by $\chi_A$. Reversing every label on the cube
+changes the count for $A$ by $-1$. It leaves the count
+for every $B\not\supseteq A$ unchanged, since at least
+one of the varying signs cancels in the sum against $m_B$.
+For $B\supseteq A$ the change is either $-1$ or zero.
+An initial pattern $-\chi_A$ gives the opposite changes.
+These statements include the single-point cubes for
+$A=\varnothing$. Thus we can repair integer discrepancies
+in increasing order of $|A|$ if we have enough disjoint
+cubes with each pattern.
+
+\subsection{A polynomial number of exceptional points}
+
+Use the asymptotic three-primes theorem of
+Vinogradov \cite{vin} to partition the $q$ block positions
+into three groups of sizes $p_i+1$, with each $p_i$ prime,
+and at most one singleton. Indeed for even $q$ write
+$q-3$ as the sum of three primes, and for odd $q$ do this
+for $q-4$. On each group of size $p+1$ use the action
+of $\mathrm{PGL}(2,p)$ on the projective line over
+$\mathbb F_p$. This action is transitive on ordered
+triples of distinct elements. A fractional linear
+transformation can map any given triple to
+$(\infty,0,1)$, by sending the first two points to
+$\infty,0$ and then rescaling. The only transformation
+fixing this triple is the identity. The group therefore
+has $(p+1)p(p-1)$ elements. Let $\mathcal G$ be the
+product of the three permutation groups, fixing any
+singleton. Then $|\mathcal G|\le q^9$.
+For the special sequence $q=2^r+1$ one can instead use
+the same action on the projective line over the field
+of size $2^r$, without a partition or the primes theorem.
+
+An input is a string of $q$ symbols from a 32-letter
+alphabet of sign patterns. Record the symbol histogram
+in each of the groups separately, including any
+singleton. There are at most $(q+1)^{128}$ possible
+records. The fractional probability $(1+\mu)/2$ is
+constant for a given record, since $\mu$ is symmetric
+in the blocks. Crucially, so is the average of each $m_A$
+over a $\mathcal G$ orbit. In fact each $A$ touches at
+most three blocks. Under a uniform group element their
+images within each group form a uniform ordered sample
+without replacement, independently across the groups.
+The expected product therefore depends only on the
+record. This argument also applies when a string has a
+nontrivial stabilizer, since a uniform group element
+gives a uniform element of its orbit.
+
+Reserve $J=q^{1000}$ candidate $A$-cubes for each
+$A\in\F$, all pairwise disjoint over all $A$, entirely
+in $|Z|\le\rho$. There are enough of them. The lattice
+estimate gives at least $c\rho 2^{5q}$ points with
+$|Z|\le\rho/2$. Changing seven input bits moves $Z$ by
+$O(q^{-1/2})$, so a cube of any required type through
+such a point stays in the larger band. For each $A$
+there are at least $c\rho 2^{5q}/128$ different candidate
+cubes of this type and they are disjoint within that
+type. Greedy selection thus succeeds after excluding
+cubes meeting any earlier choice, since $|\F|=O(q^3)$.
+Let $\mathcal R$ be the union of the $\mathcal G$ orbits
+of the selected vertices. It remains in $|Z|\le\rho$,
+and $|\mathcal R|\le C q^{12}J$.
+
+\subsection{Rounding and repair}
+
+Off $\mathcal R$, work separately within each record.
+Order its remaining orbits by their lexicographically
+least representative. Give label $+1$ to an initial
+segment of whole orbits, and $-1$ to the rest, matching
+the fractional number of positives to within
+$|\mathcal G|$. This is possible since each orbit has
+at most that size. For a fractional probability zero or
+one choose none or all exactly, so in particular the
+vote is respected outside the band. By the common
+orbit-average property, the error on each count in this
+record is at most $|\mathcal G|$ as well. The sum of
+these errors over all records is at most $q^{140}$ for
+large $q$.
+
+On $\mathcal R$ independently round to positive labels
+with probabilities $(1+\mu(x))/2\in[1/4,3/4]$. There
+is a choice for which all the following hold.
+\begin{itemize}
+\item Each count restricted to $\mathcal R$ differs from
+its fractional value by at most $q^{10}\sqrt J$. This
+holds with probability tending to one by Hoeffding's
+inequality, $|\mathcal R|\le C q^{12}J$ and a union bound.
+\item For every $A$ each of the two patterns $\pm\chi_A$
+occurs on at least $4^{-128}J/2$ of its reserved cubes.
+Each individual pattern has probability at least
+$4^{-128}$, and cubes are disjoint. Concentration and
+a union bound again suffice.
+\end{itemize}
+At this stage the maximum count discrepancy is at most
+$D_0=q^{140}+q^{10}\sqrt J$. Repair in the order already
+specified. At one size level the discrepancies there do
+not interact, and every used cube can change any later
+discrepancy by at most one. After all eight levels
+the number of cubes used is at most
+$(1+|\F|)^8 D_0=o(J)$, by the geometric bound on the
+growth of the maximum discrepancy. This justifies each
+repair and produces an exact Boolean labeling. All
+changes were inside the permitted band. The final labels
+need not preserve the permutation symmetries.
+
+\subsection{Circuit size}
+
+The exceptional set $\mathcal R$ and its final labels can
+be stored by a polynomial-size table. Elsewhere store
+one cutoff representative per record with flags for
+empty or full initial segments. A constant-depth
+threshold circuit can recognize each record by counting
+symbols and can compare the input after each of the
+$|\mathcal G|$ permutations to the stored cutoff. Each
+lexicographic comparison uses an OR over the first
+differing position with an AND of earlier equalities.
+Thus the least representative is at most the cutoff
+exactly when some comparison succeeds. Membership in
+the exceptional table uses a disjunction of equality
+tests. All these tests can be combined with a constant
+number of layers of unbounded fan-in threshold gates and
+polynomial size. The choices of records, permutation
+lists, cutoffs and repaired points are nonuniform.
+The construction proves existence and gives no efficient
+algorithm for finding the tables. This completes the proof
+of Theorem~\ref{th:main}.

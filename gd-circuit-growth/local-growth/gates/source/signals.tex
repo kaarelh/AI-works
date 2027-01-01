@@ -1,0 +1,150 @@
+\section{Normal approximation with orthogonal tests}\label{sec:signals}
+Write $\chi_j$ for the vector of characters of degree $j$,
+$\chi$ for the concatenation over odd $1\le j\le k$ and
+$\mathcal I$ for this list of degrees. We identify coefficient
+vectors with their Walsh polynomials when taking function
+inner products, and embed $e$ in the full coefficient space
+by padding it with zeros. The usual hypercontractive inequality
+on the cube \cite{od} gives $\|P\|_p\le C_{k,p}\|P\|_2$ for
+every polynomial of degree at most $k$ and fixed $p\ge2$.
+
+\begin{lemma}\label{lem:stein}
+Let $A=b^\top\chi_j$, $|b|=1$, $j\in\mathcal I$.
+Let $U=(U_1,\ldots,U_q)$ be a fixed number of polynomials
+of degrees at most $j$, with $\|U_l\|_2\le1$ and
+$\E A U_l=0$. For $Z$ standard normal independent of $X$,
+\[
+        |\E g(A,U)-\E g(Z,U)|\le C K\mu(b)
+\]
+whenever the derivatives of $g$ through order three are
+bounded by $K$ times a fixed polynomial in the lengths of
+the arguments. The constant $C$ may depend on this polynomial
+and $q$. The bound allows any choices of the orthogonal
+tests, uniformly.
+\end{lemma}
+\begin{proof}
+Use $\partial_i$ for the derivative of the multilinear
+extension in bit $i$. First for any polynomial $P$ of
+degree at most $j$ with $\|P\|_2\le1$,
+\begin{equation}\label{eq:cov}
+ \left\|\sum_i\partial_i A\,\partial_i P-j\,\E AP\right\|_2
+    \lesssim\mu(b),\qquad
+  \max_i\|\partial_i A\|_2\le\mu(b).
+\end{equation}
+The second estimate uses the rows of $A_{j-1}(b)$ when $j>1$.
+The constant coefficient in the sum is $j\,\E AP$.
+For a level $l\le j$ of $P$ with vector $p$, each product
+of characters on sets $I,J$ contributes to the coefficient at
+$I\triangle J$ with multiplier $r=|I\cap J|$. For nonempty
+output and nonzero multiplier, $1\le r<j$.
+For fixed $l,r$, first sum over the common set with
+$D=I\setminus J$, $D'=J\setminus I$ held fixed. The
+coefficients before grouping by $D\cup D'$ are the entries
+of
+\[
+              r A_r(b) A_r(p)^\top
+\]
+on disjoint row indices, allowing $A_l(p)$ to have a single
+row indexed by the empty set. This matrix has Frobenius norm
+$O(\mu(b))$ by $|A_r(p)|^2=\binom lr |p|^2$.
+Grouping adds only bounded multiplicity. Summing over $l,r$
+and using Parseval proves \eqref{eq:cov}, including $j=1$
+when the nonconstant part is empty.
+
+Interpolate $A_\lambda=\sqrt\lambda A+\sqrt{1-\lambda}Z$.
+Write $g_1$ for differentiation in the first argument.
+The derivative of $\E g(A_\lambda,U)$ is
+\[
+ \frac1{2j\sqrt\lambda}\sum_i
+       \E (\partial_i A) X_i g_1(A_\lambda,U)
+          -\frac12\E g_{11}(A_\lambda,U),
+\]
+using homogeneity and Gaussian integration by parts.
+In the first expectation take a centered difference in
+$X_i$, since $\partial_i A$ is independent of $X_i$.
+This replaces $X_i g_1$ inside the expectation by
+\[
+  \sqrt\lambda(\partial_i A)g_{11}
+                   +\sum_l(\partial_i U_l)g_{1,l+1}
+\]
+up to a total error in the sum of expectations bounded by
+\[
+  C K\sum_i\|\partial_i A\|_2
+                   \left(\|\partial_i A\|_2^2+
+                          \sum_l\|\partial_i U_l\|_2^2\right)
+                  \lesssim K\mu(b).
+\]
+Indeed the arguments vary affinely with this bit, so
+Taylor's theorem uses only third derivatives. Apply
+H\"older and hypercontractivity to all factors, noting the
+same moment bounds hold when one sign is replaced by any
+number in $[-1,1]$ by convexity. The squared derivative
+norms of each polynomial sum to at most $j$. In the main
+terms \eqref{eq:cov} and Cauchy--Schwarz give cancellation
+up to $O(K\mu(b))$ before the prefactor.
+Integration of $\lambda^{-1/2}$ proves the lemma.
+\end{proof}
+
+\paragraph{Signs and independent normals.}
+Put $\delta=d^{-\gamma/10}$. The lemma applied to smooth
+upper approximations of interval indicators, with transition
+width $\delta$, gives
+\begin{equation}\label{eq:small}
+              \Pp(|S|\le h)\lesssim h+\delta\qquad(h\ge0).
+\end{equation}
+Consequently we can replace $(S,Y)$ by $(Z,\sign Z)$
+in expectations with any fixed number of orthogonal tests
+as in the lemma, with the following accuracy.
+Allow fixed products of bounded smooth functions with bounded
+derivatives through order three of linear combinations of
+these variables and independent normals, with coefficients
+$O(M)$. The product may include the sign itself and a factor
+of $S$ or a test. The error is at most $M^{-4}$.
+Indeed smooth the sign on $[-\delta,\delta]$ at cost
+$O(\delta^{1/2})$ by Cauchy--Schwarz, using
+\eqref{eq:small} and the normal bound. The derivative cost
+in Lemma~\ref{lem:stein} is $O(M^3\delta^{-3})$ after
+averaging over independent normals. Both errors are smaller
+than claimed by the choice of $\beta$.
+If several mutually orthogonal unit polynomials have
+$\mu(b)=o(1)$ and are homogeneous at different or equal
+degrees, they can in turn be replaced by independent
+normals in bounded-parameter smooth tests, in order of
+\emph{decreasing} degree. At each replacement all remaining
+polynomials must have degree no larger than the current one.
+An extra orthogonal polynomial factor of at most the smallest
+degree is allowed throughout. We will first replace $(S,Y)$
+and then use this observation.
+
+For a random unit vector on a single level,
+$\mu(b)\pl d^{-1/2}$ with high probability. For $j=1$
+this follows from Gaussian tails. For $j>1$ use independent
+standard normal entries divided by $\sqrt{\binom d j}$ and
+then normalize. Before normalization, each unit bilinear
+test of $A_r$ is Gaussian with variance $O(d^{-j})$
+by bounded multiplicity. Nets of radius $1/4$ on the two
+unit spheres have log cardinalities at most
+$O(d^{j-r}+d^r)$. The Gaussian maximum bound and the
+standard net inequality give operator norm $O(d^{-1/2})$
+for each $r$. Normalizing costs a bounded factor with
+high probability.
+
+\paragraph{The tangent lower bound.}
+The projection of $Y$ onto $\chi$ is
+$\sqrt{2/\pi}\,S+o_{L^2}(1)$, by normal replacement with
+$S$ itself or any unit perpendicular test as multiplier.
+By sign and permutation symmetry the expected orthogonal
+projector onto the span of the initial network and its
+derivatives is diagonal in the Walsh characters, constant on
+each level. Its trace is at most $md+m+2$, so all its entries
+on degrees $k+2,\ldots,d-k-2$ tend uniformly to zero.
+Even degrees have zero projection by oddness.
+The Fourier mass of $Y$ on degrees above $d-k-2$ vanishes.
+Indeed each bit flip changes the sign only if $|S|\le\delta$
+or $2|\partial_i S|\ge\delta$, a probability tending to
+zero uniformly by \eqref{eq:small}, \eqref{eq:cov} and
+Markov's inequality. Thus the total influence is $o(d)$,
+and equals the sum of degree times squared coefficient by
+Parseval. Markov's inequality on the projected squared
+norm of the part of $Y$ above degree $k$ proves the lower
+bound in Theorem~\ref{thm}.

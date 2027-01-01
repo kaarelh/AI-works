@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning higher odd degrees with two wide tanh layers},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Learning higher odd degrees with two wide tanh layers}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+
+\newcommand{\sm}{\mathfrak s}
+\newcommand{\sq}{\square}
+\newcommand{\bV}{\overline V}
+\newcommand{\ba}{\overline a}
+\newcommand{\bt}{\overline\theta}
+\begin{abstract}
+For any fixed odd $k\ge3$, consider a Boolean function
+on independent fair signs that is close in mean square
+to an odd polynomial of degree at most $k$. A fully
+connected tanh network with two equal hidden widths
+learns to predict its sign with vanishing error.
+Width and sample size can both be arbitrarily small
+fixed powers of the dimension above $d^k$, with
+the sample polynomially larger than the width.
+Every weight is initialized by the Gaussian fan-in
+rule and trained by gradient descent at one rate.
+We allow independent label flips.
+
+We prove convergence of test predictions in mean
+square, including for the raw output of the network.
+The proof extends a cubic matrix-flow calculation to
+higher degrees. To work close to the width in sample
+size we show how to control changes in the first
+layer even through a trained second matrix with
+many more entries than examples.
+\end{abstract}
+
+\section{The learning result}
+Take a uniform input $X\in\{-1,1\}^d$ and $Y\in[-1,1]$.
+Write $f$ for the odd part of $\E[Y\mid X]$, namely half
+the difference between its values at $X$ and $-X$.
+Write $\chi_D=\prod_{i\in D}X_i$ and $P_j$ for projection
+in test $L^2$ onto all $\chi_D$ with $|D|=j$.
+For fixed odd $k\ge3$ put
+\[
+ P=\sum_{j=1,3,\ldots,k}P_j,\qquad
+ P^\perp=\mathrm{Id}-P .
+\]
+Use a network
+\[
+       h=\phi(WX),\qquad z=Vh,\qquad
+ F_\theta=a^\top\phi(z),\qquad \phi=\tanh .
+\]
+Here $W,V$ have sizes $m\times d,m\times m$ and $a$
+has length $m$. Entries start independently Gaussian
+with zero means and variances $1/d,1/m,1/m$ respectively.
+Update all entries of $\theta=(W,V,a)$ simultaneously
+on a sample of $n$ iid pairs, independent of initialization, by
+$\theta\gets\theta-\eta\nabla L_n(\theta)$, where
+$L_n=\Emp(F_\theta-Y)^2/2$ and $\Emp$ denotes the
+sample average. Time $t$ means number of steps times
+$\eta$. All test norms and probabilities concern
+a fresh input conditional on training.
+
+\begin{theorem}\label{th:main}
+Let $0<\beta\le1/4$ and $\epsilon>0$ be fixed.
+Suppose
+\[
+     m=\lceil d^{k+\beta}\rceil,\qquad
+              n\ge m d^\epsilon,\qquad
+                    0<\eta\le d^{-100k}
+\]
+with $n,\eta^{-1}$ polynomial.
+If $\|P^\perp f\|_2=o(1)$, then for a constant
+$\rho>0$ depending on the fixed exponents, and every
+$T_d\to\infty$ with $T_d\le d^\rho$,
+\[
+        \sup_{T_d\le t\le d^\rho}
+          \E_X|F_{\theta(t)}(X)-f(X)|^2
+                            \xrightarrow{\Pp}0 .
+\]
+We take suprema over update times.
+\end{theorem}
+
+For example the label may be any odd Boolean rule on
+$k$ unknown coordinates, with independent flips of
+fixed probability $p<1/2$. Then $f$ is $1-2p$ times
+the clean rule. The sign of the raw network output has
+vanishing error with respect to that rule since an error
+costs at least $1-2p$ in absolute deviation. The
+conclusion persists if the clean rule is changed
+arbitrarily on a vanishing fraction of inputs.
+For $k=3$ one can use $m=\lceil d^{3.01}\rceil$,
+$n=\lceil d^{3.02}\rceil$ for raw mean squared error.
+The network then has polynomially more parameters
+than examples.
+
+The proof describes a nonlinear evolution of the second
+matrix as the network suppresses its own initial output
+at high degrees. The signal is already accessible in
+the initial features at these widths. This result is
+a sufficient condition for learning. It leaves open
+what higher degrees the same network can discover and
+how much narrower it can be for structured tasks.
+
+\paragraph{Plan.}
+We extend the proof of \cite{cubic}. We give all
+changes to the covariance estimates, polynomial
+expansions and training comparison, citing the
+degree-independent steps there. A separate uniform
+law for the predictor class will let us handle
+noise and use $n$ close to $m$. We write $\sm$ for
+quantities bounded by a fixed inverse power of $d$,
+$\pl$ for an upper bound up to a fixed power of
+$\log d$, $|\cdot|$ for Euclidean or Frobenius norm
+and $\|\cdot\|$ for operator norm. A subscript $n$
+on a function norm or inner product means the
+empirical measure in place of the population measure.
+The high-probability estimates below can be imposed
+on the same events by finite intersections.
+\input{uniform}
+\input{frames}
+\input{Taylor}
+\input{path}
+\input{motion}
+\input{transfer}
+
+\begin{thebibliography}{9}
+\bibitem{cubic} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../two-tanh/paper.pdf}{\emph{Learning cubic targets
+with two overparameterized tanh layers}}.
+\bibitem{tropp} J.~A. Tropp, \emph{An introduction to matrix
+concentration inequalities}, Foundations and Trends in
+Machine Learning 8 (2015), 1--230.
+\bibitem{od} R.~O'Donnell, \emph{Analysis of Boolean
+Functions}, Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

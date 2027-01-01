@@ -1,0 +1,68 @@
+\section{Why the discoveries must be adaptive in the query model}
+We prove Theorem~\ref{th:sq}. Each query is a function
+$\psi(X,Y)\in[-1,1]$. The answer may be any number within the
+specified tolerance of the true expectation. Queries in one
+round are fixed before receiving any answer from that round.
+Write $\psi(X,Y)=\psi_0(X)+Y\psi_1(X)$, where
+$|\psi_1|\le1$. Assume at most $d^B$ queries total, with
+tolerances at least $d^{-B}$, for a fixed $B\ge1$.
+
+Choose the list by uniform distinct positions and independent
+fair inner signs. Give away the outer pair. Fix an integer $h$
+with $2h+1>3B+3$ and suppose the algorithm uses at most
+$\lfloor L/h\rfloor$ rounds. Construct a simulated transcript
+using the first $ih$ stages in the answers on round $i$.
+Specifically set the recursive answer just after those stages
+to zero and use the resulting truncated label in the affine
+query expression. This gives the query the exact contribution
+of all stops through stage $ih$.
+
+Condition on the algorithm's independent coins and the positions
+and signs through stage $(i-1)h$. This fixes the current
+simulated queries. For any one of them, the difference from
+the exact expectation is an inner product of a bounded function
+of the remaining inputs with the hidden tail
+\[
+               U_{(i-1)h+1}\cdots U_{ih}\,g_{ih+1}.
+\]
+Indeed absorb the outer pair and the earlier factors $U_j$
+into $\psi_1$ and average over those known inputs. The displayed
+tail has no terms of degree less than $2h+1$ since the blocks
+are disjoint. Its maximum degree is $O(Lq)=o(d)$ and its squared
+norm is at most one. Independent random signs on the unknown
+coordinates make distinct Walsh coefficients uncorrelated,
+and the random injection makes the second moments constant on
+each level. By Parseval the conditional second moment of the
+difference is at most
+\[
+           1/\binom{d-O(Lq)}{2h+1}=O(d^{-2h-1}).
+\]
+Thus with probability $1-o(1)$ all simulated replies are valid,
+by the second moment bound and a union bound over the queries.
+This argument conditions on the simulated past, without
+conditioning on its validity. A valid oracle can follow the
+simulation until an invalid reply would be needed and then
+give exact expectations for that and all subsequent queries.
+Equivalently fix any representation of each target used by
+the oracle. A guarantee for all valid answers would apply to
+this choice as well.
+
+The simulated output is independent of the sign of the terminal
+literal. Switching that sign changes the labels on a fraction
+$(1-p)^L=1-o(1)$ of the cube. For a fixed classifier at most
+one sign can give any specified positive advantage over half
+accuracy for large $d$. Thus success under the valid oracle is
+at most $1/2+o(1)$ on average. This proves the lower bound.
+
+Conversely the two largest cubic label coefficients in absolute
+value identify the outer pair by intersection, just as for the
+trained output. Once the first $j-1$ blocks are recovered, query
+correlations of $Y$ with the outer pair times
+$\prod_{i<j}(-b_i c_i)$ times each unused coordinate.
+The only nonzero answers are the signed linear coefficients of
+the next block times $(1-p)^{j-1}$, or the signed terminal
+coefficient with this factor. This follows from
+\eqref{eq:list} by independence. The gap separating the pair
+from the other coordinates in a block is
+$(1-p)^{j-1}p/(q+1)$, larger than $d^{-1}$ for all sufficiently
+large $d$. Thus $L+1$ rounds suffice with polynomial resources.

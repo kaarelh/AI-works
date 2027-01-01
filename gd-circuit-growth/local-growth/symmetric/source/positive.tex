@@ -1,0 +1,206 @@
+\section{Learning the listed rules}\label{sec:positive}
+
+Assume condition 4. Pass to subsequences with fixed odd
+$k$ or $k\to\infty$, and a fixed choice of rule and
+output sign as needed. Write $g$ for the prototype and
+$\delta=\|f-g\|_2=o(1)$. We also have $1-\E f^2=o(1)$.
+Let $P$ be projection off the linear span of the bits,
+including the normal coordinate in this span when one
+is adjoined.
+
+\paragraph{Selection.}
+For a function $v$ on the bits put
+\[
+       Q_v(z)=-\sum_{i<j<l}\E[v X_iX_jX_l]\,z_i z_j z_l,
+       \qquad \lambda_v=\max_{|z|=1}Q_v(z).
+\]
+The polynomials for $f,g$ differ by $O(\delta)$ through
+two derivatives on $|z|\le2$ by Parseval and tensor
+Cauchy--Schwarz. A bit has $\lambda_g=0$. Hence in this
+case the first-improvement theorem of \cite{first}
+gives the best linear predictor up to $o_{\Pp}(1)$ and
+we are done.
+
+For the remaining prototypes the maxima are
+\[
+\begin{array}{c|c}
+ g\text{ up to output sign} &\lambda_g\\\hline
+ \text{three-bit parity} & 1/\sqrt{27}\\
+ \text{odd majority},\ k\ge3 &(1-1/k)\E|S/\sqrt k|/6\\
+ R\text{ on five bits} &1/(2\sqrt5).
+\end{array}
+\]
+For growing $k$ of either parity the majority maximum
+tends to $\sqrt{2/\pi}/6$. To check, all cubic coefficients
+of a symmetric prototype are equal. The absolute maximum
+is attained at the all-equal unit vector on the selected
+bits by taking magnitudes then averaging each unequal
+pair at fixed squared norm. Use
+$6\sum_{i<j<l\le k}X_iX_jX_l=S^3-(3k-2)S$.
+This gives the growing case by the central limit theorem
+and uniform moments. For odd majority use the tie formula
+in \cite{maj} or take a discrete derivative in one bit,
+getting the indicator that the remaining sum is zero.
+Any pair of remaining bits has conditional product mean
+$-1/(k-2)$ on this event, giving the cubic coefficient.
+For $R$ it is $-1/4$ by enumeration. The odd-majority
+formula is $1/(2\sqrt{27})$ at three, and for $k\ge5$
+it exceeds this since $\E|S/\sqrt k|\ge\sqrt{2/\pi}$
+by the binomial formula.
+
+Thus in these cases $\lambda_f$ has a positive limit
+$\lambda\ge 1/(2\sqrt{27})$. Our budget satisfies
+$B>\sigma^2/(12 c_3^2\lambda^2)$, so both thresholds
+are reached with probability tending to one by \cite{first}.
+For $k\ge5$ each $Q_g$ has a unique positive maximizing
+direction with uniform quadratic gap, by the triple
+polynomial argument of \cite{maj}. This holds also for
+growing even $k$, since changing the common coefficient
+only rescales the polynomial or reverses its orientation.
+At $k=3$ there are four maximizing directions from the
+possible sign patterns with prescribed product. Each
+is strictly nondegenerate, since the negative spherical
+Hessian has eigenvalues $6\lambda_g$ on the two tangent
+directions in the block and $3\lambda_g$ on the complement.
+
+\paragraph{The deterministic flow and perturbations.}
+We spell out how we use the deterministic comparison of
+\cite{first} in the presence of errors $\delta$ that may
+tend to zero arbitrarily slowly. For each maximizing
+direction $e$ of $Q_g$ run the deterministic gradient
+flow in $a,p$ of
+\begin{equation}\label{eq:gaussian}
+  J_g(a,p)=\tfrac12\|Pg-aP\phi(p^\top(X,G))\|_2^2,\qquad
+    p(0)=e_G+d^{-1/2}e,\qquad
+    a(0)=d^{-3/2} c_3\lambda_g/\sigma^2 ,
+\end{equation}
+where $e_G$ denotes the Gaussian axis. Reset at
+$|p-e_G|=\rho$. It suffices to prove that for every
+tolerance the losses are below it after a fixed
+additional time, uniformly in these choices and all
+large $d$.
+
+Here is justification for this use of the comparison.
+For $k\ge5$ the maximum of $Q_f$ remains unique with
+a uniform quadratic gap. Outside a fixed neighborhood
+of $e$ use the previous gap and inside it the strictly
+negative spherical Hessian, uniform by the bounded
+third derivatives. The new direction differs by
+$O(\delta)$ by the gradient bound. The isolated-maximum
+theorem of \cite{first} compares the network error
+against $f$ with $2J_f$ at matched times from reset,
+where \eqref{eq:gaussian} uses $f$ and its own direction
+and maximum. We compare the two deterministic paths up
+to reset at the same radius $x=|p-e_G|$, writing
+$\theta=(p-e_G)/x$, $U=a/x^3$. At reset the parameter
+difference is $O(\delta)$.
+
+For details of this last estimate put, for $v=g,f$,
+\[
+   M_v=x^{-3}\E(Pv)\phi((e_G+x\theta)^\top(X,G)),\qquad
+   D=\|P\phi((e_G+x\theta)^\top(X,G))\|_2^2 .
+\]
+The difference of the $M_v$ is $O(\delta)$ through two
+angular derivatives since the Taylor terms before order
+three vanish by orthogonality to the bits and oddness in
+$G$. Taylor remainders use bounded moments of unit linear
+forms. Put $L_v=\nabla_\theta M_v-U\nabla_\theta D/2$,
+$V_v=\theta^\top L_v$, with ambient derivatives.
+In $\log x$ the equations are
+\[
+      \theta'=L_v/V_v-\theta,\qquad
+       U'= x^{-4}(M_v-U D)/(U V_v)-3U .
+\]
+The local seed estimates in \cite{first} keep this
+trajectory near $(e,c_3\lambda_g/\sigma^2)$, with
+$x$ strictly increasing and $U,V_v$ bounded above and
+away from zero. Indeed the leading angular field is
+$\nabla Q_v/(3Q_v)-\theta$, with $Q_v$ ignoring the
+Gaussian entry. Its symmetric derivative near $e$ is
+strictly negative by the spherical Hessian bound and
+radial eigenvalue $-2$. The derivative in $U$ of the
+angular field is $O(x)$, since $\nabla_\theta D=O(x)$.
+The derivative of $(M_v-U D)/(U V_v)$ in $U$ is
+$-M_v/(U^2 V_v)+O(x)$, bounded above by a negative
+constant. Thus the differences $A_1=|\Delta\theta|$,
+$A_2=|\Delta U|$ satisfy, in upper derivative form,
+\[
+    A_1'\le-c A_1+Cx A_2+C\delta,\qquad
+    A_2'\le x^{-4}(-c A_2+C A_1+C\delta).
+\]
+The initial differences are $O(\delta)$.
+Integration yields $\sup A_1\le C(\delta+\rho\sup A_2)$
+and $\sup A_2\le C(\delta+\sup A_1)$, proving the
+claim for sufficiently small $\rho$. On any fixed
+additional interval ordinary continuous dependence applies
+with uniform constants by bounded moments and bounded
+path length from loss dissipation. The perturbed loss
+is nonincreasing through the remaining time
+$\log\log d$, proving the sufficiency assertion.
+
+At $k=3$ use the four-direction comparison in the proof
+of the strong learning theorem of \cite{rigid}.
+We detail the change since that theorem itself assumes
+vanishing linear coefficients. The projected prototype
+is $Pg=\pm b X_1X_2X_3$ with $b=1$ for parity,
+$b=1/2$ for majority, and $\|Pf-Pg\|_2\le\delta$.
+The argument there after projection uses only the latter
+small error, the strict curvature at each of the four
+maxima and a positive lower bound on $\lambda_g$. Namely
+the population prescription of \cite{first} selects a
+direction $o(1)$ from one of the four. Compare it from
+$x=(\log d)^A/\sqrt d$ to the corresponding deterministic
+curve, lifting the extra axis to the selected initial row.
+The Gaussian substitution estimate in that proof replaces
+the additive $\delta$ in the two inequalities above by
+$O(\delta+(\log d)^{C_1}/(\sqrt d\,x))$, with fixed
+$C_1<A$. The estimates are simultaneous on the four
+deterministic curves, using only bounded derivatives,
+moments and the fixed cubic curvature bound. Replacing
+the parity polynomial by $b$ times that polynomial
+multiplies its value and derivatives by $b$ and the
+initial scaled readout by $b$, leaving all lower bounds
+positive. The initial differences are $o(1)$, so the
+same integration gives $o(1)$ up to reset, followed by
+fixed-time comparison and monotonicity of the population
+loss as in \cite{rigid}. This gives the same sufficiency
+test \eqref{eq:gaussian}.
+
+\paragraph{The three types of nonlinear rule.}
+At reset in \eqref{eq:gaussian} the displacement direction
+is $e+O(\rho)$, the readout is
+$\rho^3(c_3\lambda_g/\sigma^2+O(\rho))$, and
+\[
+             2J_g=\|Pg\|_2^2-
+                 \rho^6 c_3^2\lambda_g^2/\sigma^2+O(\rho^7)
+\]
+by the seed estimate and Taylor expansion. For parity
+and majority on three bits, orient the three signs
+according to $e$. Symmetry preserves equal weights, and
+we have exactly the projected three-bit parity problem
+of \cite{scalar} after dividing the readout by $b$ and
+using relative input rate $b^2$. The reset states lie
+in a compact set with normalized loss strictly below
+$1/2$, giving uniform convergence by its three-bit theorem.
+
+For odd majority on at least five bits the convergence
+needed here is proved in \cite{maj}, uniformly up to
+$k=d$. For growing even $k$ use the same limiting
+Gaussian problem. Explicitly, the symmetry of the flow
+gives one weight on $S/\sqrt k$ and one on $G$, with
+zero remaining weights. The reset states remain bounded
+with the same strict gain. On every bounded region the
+loss and its first derivatives converge to their values
+with $S/\sqrt k$ replaced by a standard normal and $M$
+by its sign, by the central limit theorem and uniform
+moments. The mass of ties tends to zero. Every subsequence
+of reset states has a further convergent subsequence
+in the compact small-radius set of \cite{maj}. That
+paper proves convergence to zero also throughout this
+Gaussian set. Continuous dependence on each fixed
+interval and monotonicity give the desired uniform
+fixed-time bound.
+
+Finally the rule $R$ gives the flow in the next section.
+The convergence shown there finishes the proof of
+Theorem~\ref{thm:main}.

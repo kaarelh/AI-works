@@ -1,0 +1,154 @@
+\section{An independent equation for each row}\label{sec:profile}
+
+Put $\sigma=\tau/d^2$, $g_i=\sqrt d\,u_i^0$ and consider
+the reference equations
+\begin{equation}\label{eq:row}
+      z_i(0)=g_i,\qquad
+     \frac{\dd z_{ij}}{\dd \sigma}
+             =\kappa z_{ij}\prod_{l\ne j}z_{il}^2 .
+\end{equation}
+These are three-dimensional equations with independent
+standard Gaussian starting points. The squares of the three
+entries in row $i$ increase at the same rate. Writing the
+common increase as $b$, the time at divergence is
+\begin{equation}\label{eq:blow}
+      B_i^*=\int_0^\infty
+                \frac{\dd b}{2\kappa\prod_{l=1}^3(b+g_{il}^2)} .
+\end{equation}
+Write $B_{(1)}^*,B_{(2)}^*$ for the two smallest values
+and $i_*$ for the minimizing index.
+
+\begin{lemma}\label{lem:extreme}
+With high probability,
+\begin{equation}\label{eq:orders}
+      B_{(1)}^*\sim \frac{9}{16\kappa\log^2 m},\qquad
+             B_{(2)}^*-B_{(1)}^*\ge L^{-5}.
+\end{equation}
+Here a relative asymptotic assertion on an event of high
+probability means the error is bounded by a deterministic
+sequence tending to zero on such an event.
+\end{lemma}
+
+\begin{proof}
+By the arithmetic-geometric mean inequality
+$B_i^*\ge 9/(4\kappa |g_i|^4)$, with equality when the
+squared entries are equal. Thus $V_i=(B_i^*)^{-1/2}$
+is a $\chi^2_3$ variable times an independent factor
+$A_i\in[0,2\sqrt\kappa/3]$ depending only on direction.
+The upper endpoint is in the support by continuity there.
+The maximum of $m$ independent $\chi^2_3$ variables divided
+by $2\log m$ tends to one, by their exponential tail times a
+power. The same holds after retaining an independent fixed
+positive fraction in expectation. This gives the first claim
+and also the same asymptotic for the second smallest time.
+
+For the spacing, write $F,f$ for the distribution function
+and density of $V_i$. We have $f(y)\le C(1-F(y))$ for
+all sufficiently large $y$. Indeed on
+$A_i\ge \frac12\sup A_i$ the individual scaled densities
+are bounded by a constant times their own tails.
+For smaller scales they are exponentially smaller than the
+contribution to the tail from $A_i\ge\frac34\sup A_i$.
+Conditional on the second largest observation $y$, the
+largest has law conditioned on exceeding $y$, so it lies
+within $L^{-1}$ of $y$ with probability at most $C/L$ for
+large $y$. The top two are both of order $L$. Transforming
+back yields the stated gap.
+\end{proof}
+
+\paragraph{Configurations to be compared.}
+We analyze the full population flow and also each population
+flow with one initial row and its readout entry deleted.
+The latter uses the retained entries as they were, with no
+rescaling. The following conventions apply to each list of
+rows. Use $B_{\min}^*$ for its earliest time in \eqref{eq:blow}.
+Fix a large constant $D\ge4$, to be chosen later, and set
+\[
+       \sigma_b=B_{\min}^*-L^{-4D},\qquad
+       \tau_b=d^2\sigma_b,\qquad
+       Z(\tau)=C_0\left(\sqrt L+
+                      (B_{\min}^*-\tau/d^2)^{-1/4}\right)
+                            \quad(0\le\tau\le\tau_b).
+\]
+We will refer to the full system's $\tau_b$ unless discussing
+a specific deletion. On the event of \eqref{eq:orders} the
+trajectory with row $i_*$ deleted can be used past $\tau_b$.
+
+With high probability $\max_i|g_i|\le C\sqrt L$. For $C_0$
+large enough,
+\begin{equation}\label{eq:envelope}
+      \max_i |z_i(\sigma)|\le Z(\tau)/2,\qquad
+      \int_0^{\tau_b} Z^4\,\dd\tau/d^2=O(\log L) .
+\end{equation}
+Indeed after the common increase $b$ the time left is at
+most $1/(4\kappa b^2)$ by \eqref{eq:blow}.
+Conversely it is at least $1/(4\kappa (b+\max_l g_{il}^2)^2)$.
+In particular in the full system
+\begin{equation}\label{eq:terminal}
+    |z_{i_*j}(\sigma_b)|\sim (4\kappa)^{-1/4}L^D,\qquad
+       \max_{i\ne i_*}|z_i(\sigma_b)|=O(L^{5/4}).
+\end{equation}
+
+\subsection{The reference hidden weights}
+
+Let $\bar W$ have signal weights $z_i(\sigma)/\sqrt d$ and
+the original remaining weights $v_i^0$. Bars on
+$B,t,R,a_*,U_*$ mean evaluation at $\bar W$.
+With high probability, uniformly on the indicated intervals
+in all the lists, the following hold:
+\begin{align}
+  \|\bar W-W^0\|_\Fr&=o(\sqrt M),&
+   \sigmin(\bar B),\|\bar B\|&\asymp \sqrt M,\notag\\
+   |\bar t|&\le C\sqrt M/d,&
+         |\bar U_*|&\le d^{-1-100\xi}.                \label{eq:ref}
+\end{align}
+We give details to account for the random duration of the
+interval. The initial configurations are regular with high
+probability by Gaussian tails. The initial $W^0$ has singular
+values $(1+o(1))\sqrt M$ by the Gaussian singular value
+bounds \cite{ds}. A single deletion changes the matrix Gram
+operator by $O(1)$. All $\bar W$ remain regular since only
+the three signal coordinates change and their entries are
+$\tf(d^{-1/2})$.
+For $|g_i|\le L^{1/4}$, \eqref{eq:row} gives
+$|z_i-g_i|\le C L^{-2}|g_i|^5$ by direct integration up to
+a possible first doubling. All other rows have proportion
+at most $\exp(-c_0\sqrt L)$ with high probability by Markov's
+inequality. Since all $z_i$ are bounded by a fixed power of $L$,
+this proves the displacement estimate and a uniform bound
+on the empirical sixth moment by the law of large numbers.
+Use \eqref{eq:regfeat} to conclude the singular value and
+$\bar t$ bounds. For the singular values one may use the
+more precise single difference estimate in its proof:
+the rows of $\bar B$ equal those of $\bar W$ scaled by
+$c+o(1)$ individually plus errors of lengths $\tf(1/d)$.
+
+It remains to bound the linear coefficient in \eqref{eq:ref}.
+One has
+\begin{equation}\label{eq:random}
+ \left|(\bar W)^\top t^{\rm ref}\right|=\tf(\sqrt m\,d^{-3/2}),
+   \qquad t_i^{\rm ref}=\nu d^{-3/2}\prod_l z_{il}.
+\end{equation}
+For a fixed time stop individual reference rows when
+$|z_i|$ first hits $2 C_0 L^D$, and cap the initial norms
+if necessary. This does not affect the rows under consideration.
+Each coordinate of the sum is centered by independent sign
+symmetry of the three entries, and the rows are independent.
+For the nuisance coordinates also truncate the initial entries
+symmetrically at $L/\sqrt d$.
+Hoeffding's inequality on a grid of mesh $d^{-10}$ in elapsed
+time now bounds each coordinate by $\tf(\sqrt m\,d^{-2})$,
+simultaneously including the single deletions. The derivatives
+on the stopped paths are bounded by powers of $L$ in scaled
+time, so interpolation proves \eqref{eq:random}.
+By \eqref{eq:regfeat},
+$|\bar t-t^{\rm ref}|\le\tf(\sqrt M\,d^{-3/2})$.
+Also $\|\bar B-c\bar W\|\le\tf(\sqrt{M/d})$ by the refined
+estimate above and
+$\|\bar R-\rho I\|\le\tf(M/\sqrt d)$.
+Substitution into \eqref{eq:stat} gives
+\[
+   |\bar U_*|\le\tf\left(\frac{1}{d\sqrt M}
+                       +\frac{M}{d^{3/2}}\right),
+\]
+sufficient by \eqref{eq:small}.

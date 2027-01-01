@@ -1,0 +1,350 @@
+\section{From the schedule to full-batch training}\label{sec:training}
+
+We give details of the transfer because a runner-up
+has substantial scaled coordinates on \emph{both} blocks
+when it changes direction, and the first fitted neuron
+must be allowed to adjust. We use the empirical path
+estimates for successive discoveries in \cite{seq} and
+the moving-fit estimates of \cite{vote}. We specify
+their inputs and the changes to their proofs. In this
+section $N=\log d$ and $\pl$ allows a factor $N^C$.
+An inverse-power error means $O(d^{-\rho})$ for some
+fixed $\rho>0$, possibly smaller at each use. Uniform
+bounds with constants depending on a fixed probability
+truncation in Section~\ref{sec:schedule} suffice,
+by subsequently removing that truncation.
+
+\subsection{Small rows between switches}
+
+Write $\zeta_i(0)=\sqrt d\,w_i^0$. For a given schedule
+use the reference rows from \cite{seq}:
+\[
+ \frac{\dif\zeta}{\dif\tau}=\kappa\omega S(\zeta)\nabla S(\zeta),
+ \qquad S(z)=D(z)-\ell^\top z,\quad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta D(\zeta).
+\]
+Here $D$ is the current cubic, the expectation uses
+an independent initial standard Gaussian including all
+tails and no deletions, and $\omega$ cuts off smoothly
+between $2K$ and $3K$ in initial norm on $I$ and in
+displacement. Only the ten coordinates move. Up to
+any fixed bounded $v$ and before the last switch we
+have $|\ell|\lesssim L^{-2}$, with bounded $\tau$
+derivative between switches. Indeed typical initial
+norms through $L^{1/8}$ give displacements at most
+$C L^{-2}(1+|\zeta_I(0)|^5)$ while $|\ell|\le1$,
+and on the complement the cutoff makes all fixed
+moments of the movement and velocity negligible.
+As the initial cubic is orthogonal to linear forms,
+this proves the bound on $\ell$ and bounded derivatives
+by the moment equation and continuation across the
+two switches. At the last switch $\ell$ becomes zero.
+For a retained row up to crossing, the scaling
+$y=\zeta_I/R$ gives exactly \eqref{eq:ref},
+$l=\ell_I/R^2$. Reference rows are removed for the
+analysis only, at the first crossing of $K/R$.
+
+Here are the empirical comparison details. Use the
+local fit, translated old parameter and scaled
+variables from \cite[sections on empirical quantities
+and joint transition equations]{vote}. We use the
+physical normalization $\gamma=1$ in those arguments.
+At the three stages the population old centers are
+the empty list, $\Omega_a$, and the full teacher,
+respectively. Each is stationary with positive
+Hessian in all coordinates by Section~\ref{sec:geometry}.
+With $\Psi_0$ its output, use the bounded label
+$Y_0=Y-\Psi_0$ in the local fit. The odd projected
+conditional mean of $Y_0$ is supported on $I$ and
+has cubic exactly $D$. All tested labels and
+derivatives have the same boundedness and sample
+estimates as in \cite{vote}. In particular the
+Hessian test against the residual is included in
+the positive bound. There are only three possible
+centers, and we round analytical switches to integer
+physical times, so all switch lists and choices of
+a bounded number of omitted rows form a polynomial
+family for the independent deletion estimates.
+
+Put $b_0=d^{3/2}$, and scale the readouts by $b_0$
+and the input rows by $\sqrt d$. Use the empirical
+low projection on the input bits. The local fit solves
+empirical stationarity in the bulk readouts and old
+parameters at the current bulk input rows, with
+scaled variables $U_i$ and $V=b_0(\Omega-\Omega_0)$
+respectively, where $\Omega_0$ is the old center.
+The empirical local fit gives
+\[
+    |V|\le d^{0.54},\qquad
+    U_i=(c_3/\sigma^2)S(\zeta_i)+O(d^{-\rho})
+\]
+and the reduced path of each retained row tracks
+$\zeta_i$ within an inverse power. These are the
+reduced path estimates of \cite{seq}, as extended
+to a moving old center in \cite{vote}. To verify
+their use here, the bound on the full scaled
+movements before the cutoff is a logarithmic power,
+the typical-row displacement bound above gives
+the weighted low derivative stack estimate, and
+the maximum polynomial and local differential
+bounds use \eqref{eq:env}. In particular the fit
+differential has norm $O(h_0^2)$ and the reduced
+velocity differential has norm $O(h_0^4)$.
+In that calculation the uses of $h_0$ are the
+bounds on $S,\nabla S,\nabla^2 S$, the Lipschitz
+bound of $S\nabla S$ in unit neighborhoods and
+the weighted low stack. The last uses typical
+Gaussian moments and at most logarithmic powers
+on exceptional rows. The remaining empirical
+inputs use only the full polylogarithmic displacement,
+not its fourth-power integral. Hence the smaller
+envelope after switching is sufficient. Gronwall
+costs at most fixed powers of $L$, including
+through a bounded number of omissions and restarts.
+When $D=0$ the last interval through $\tau=1$
+uses the zero field and a bounded differential.
+As in \cite{seq}, deletion of one more row changes
+the other reduced variables by at most $d^{-0.46}$
+in Euclidean norm.
+
+The no-growing-row estimates of \cite{seq,vote}
+therefore apply. After $C\log d$ physical time
+and between discovery intervals the bulk scaled
+input list is within an inverse power in Frobenius
+norm of the reduced path. Its scaled readouts,
+scaled old displacement and scaled low error
+are within inverse powers of their local fit.
+Here the initial transient is precisely the one
+in \cite{seq}, using only bounded labels. The
+predicted high component is $P\Psi_0$ up to inverse
+powers and the linear part is $\Pi f_a$ to the
+same accuracy in test norm. Indeed the high stack
+has bounded norm and $\|U\|/b_0\pl\sqrt m/b_0$,
+and the low coefficient comparison transfers to
+population as in the assembly argument there.
+
+\subsection{At the two crossings}
+
+At either scheduled crossing omit the winner from
+the bulk. Write $x=|(w_*)_I|$, $(w_*)_I=x\theta$,
+$u_*=\beta x^3$, $v_*=(w_*)_{I^c}$ for the growing
+row. Orient the signs by the current $D$. The
+rank and time argument gives
+\[
+ x_0=(K+O(d^{-\rho}))/\sqrt d,\qquad
+ \theta=\theta_{\rm peak}+o(1),\quad
+ \beta=c_3D(\theta_{\rm peak})/\sigma^2+o(1).
+\]
+Here $\theta_{\rm peak}$ is the positive maximum
+of the initial or the residual cubic respectively.
+The initial direction of $v_*$ is a unit vector $e_*$
+of coordinate maximum $O(N/\sqrt d)$ and
+$v_*=e_*+o(1)$. The off-$I$ change from its actual
+initial value is at most $d^{-\rho}/\sqrt d$.
+The translated old parameters, obtained by subtracting
+$V/b_0$ from the actual old list, enter within
+$d^{-\rho}/b_0$ of their stationary point.
+
+We justify that both growth episodes enter the new
+joint basin. The empirical motion estimates of
+\cite[section on joint transition equations]{vote}
+give the following comparison, up to the same
+provisional stops as there. For the growing row and
+the translated old list together the motion is
+unit-rate population gradient flow of
+\[
+ \tfrac12\|P(f_a-\Psi(\Omega)-u_*\phi(w_*^\top X))\|_2^2
+\]
+with additive errors through a small fixed $x=s$
+bounded respectively by
+\begin{align*}
+  &C x^3(d^{-0.46}+N^3/y),\qquad
+       C x^5(d^{-0.46}+d^{-\rho}/y+N^3/y^2),\\
+  &C (d^{-\rho}/b_0+d^{-0.80}x^3),\qquad y=\sqrt d\,x,
+\end{align*}
+for readout, input and old parameters. Thereafter
+on the bounded part of the transition all errors
+are $O(d^{-0.80})$. The provisional conditions are
+growth speed $\dot x\asymp x^5$ in physical time,
+bounded parameters, input weights within $d^{-0.44}$
+of the span of $I,e_*$, growing displacement $O(x)$,
+and old movement from stationarity and velocities
+bounded by logarithmic powers times $x^3+d^{-\rho}/b_0$
+during growth, with the fresh input velocity bounded.
+After $s$ allow $O(\log d)$ physical time at bounded
+parameters and velocities.
+
+For these estimates the high-stack tests on bounded
+weights in the indicated tube follow with the same
+proof since the dimension of the span is now fixed,
+and the label and fit hypotheses were checked above.
+The high term due to the old movement is included
+in the population gradient. This is important when
+the weights overlap. The empirical correction $V/b_0$
+at the stationary point is subtracted before testing
+that movement. The bulk errors obey the estimates of
+the same proof with $J_*=y^3$ during growth and
+$J_*=b_0$ afterwards. In particular the integrated
+scaled velocity error apart from inverse powers
+of the initial errors is bounded, up to logarithms,
+by
+\[
+ \int_{K/2}^{C\sqrt d}
+       (y^3d^{-0.44}+y^6d^{-1.28})\,y^{-5}\dif y
+                 +d^{-2}(b_0d^{-0.44}+b_0^2d^{-1.28}).
+\]
+This is inverse polynomial. The retained-list
+envelope through the delays and \eqref{eq:env}
+therefore suffice to keep the reduced and actual
+bulk lists close. Linear interpolation of gradient
+steps is justified by the step-size and empirical
+loss bounds of that proof.
+
+
+\paragraph{Closing the growth estimates.}
+For the small-coupling family, let $\delta$ denote the
+total perturbation of the teacher parameters from
+the two disjoint ones. At our displayed teacher it
+is $\sqrt5\,a$. The old optimum differs from the
+disjoint one by $O(\delta)$. At each crossing the
+appropriate peak is within $O(\delta)$ of the
+disjoint direction $e_j$, $j=A$ or $B$.
+The old parameter error $D_o$ relative to its current
+optimum obeys
+\[
+ D_o\lesssim x^5\left(\delta+\sup_{x_0\le t\le x}
+                           |\theta(t)-e_j|\right)
+             +d^{-0.80}x^3+d^{-\rho}/b_0.
+\]
+In fact the old tangent test against the new projected
+feature vanishes at $x=0$ through the first derivative
+in $x$, since internal old tests have no linear part
+and external ones have a centered even factor on $I$.
+At the disjoint point with $\theta=e_j$ the test
+vanishes identically. Taylor expansion and bounded
+directional derivatives therefore bound it by
+$C x^2(\delta+|\theta-e_j|)$. Multiply by $u_*$
+and use strong convexity in the old variables
+as in \cite[section on joint discovery]{vote}.
+The perpendicular estimates there use only these
+cancellations, support of the old stationary point
+on $I$, its full positive Hessian, the Taylor
+expansion against the residual starting at order
+three and the small maximum coordinate of $e_*$.
+In particular the new perpendicular distance is
+$O(N^3/\sqrt d+x d^{-0.46})$ and that of the old
+translated list is at most
+$C x^3$ times the running supremum of that distance
+plus $O(x^3d^{-0.48}+d^{-\rho}/b_0)$. This improves
+the tube bounds.
+
+At equal $x$ compare with the disjoint one-neuron
+flow, using one standard normal in place of the
+external direction. At $\theta=e_j$ and fixed
+external coefficient, all Taylor tests for this
+flow and their first derivatives differ from the
+corresponding ones at the stationary old list
+by $O(\delta)+o(1)$ even after the correlation
+and its internal gradient are divided by $x^3,x^2$,
+respectively. Indeed the projected residual has
+no terms before degree three, differs in second
+norm from its disjoint version by $O(\delta)$,
+and depends on the ten bits alone. Apply the
+integral Taylor remainder, and the Gaussian
+replacement for $e_*$ in \cite{vote}. For the
+first crossing the other disjoint gate and its
+first tests vanish against a row supported on
+$A$ and $e_*$ since that gate has no terms of
+degree less than three.
+
+In the $\log x$ clock the leading angular field
+is $\nabla_{\rm sph}\log D/3$, strictly contracting
+near $e_j$ for $\delta$ small. The normalized
+amplitude is damped at rate comparable to $x^{-4}$.
+For clarity, let $H_1,H_2,H_3$ be running suprema
+of the angular, amplitude and external vector errors
+from the disjoint comparison, and write
+$E_0=\delta+o(1)$. The equal-radius inequalities of
+\cite{vote}, with the old displacement just proved,
+give
+\begin{align*}
+ H_1&\lesssim E_0+s(H_2+H_3)+s^3H_1,\\
+ H_2&\lesssim E_0+H_1+H_3,\\
+ H_3&\lesssim E_0+s^2(H_1+H_2+H_3).
+\end{align*}
+The constant angular forcing $O(\delta)$ is
+integrated with contraction. In the external
+equation the forcing from the population tests
+is $O(x^2\delta)$ and that from the weight error
+in the empirical equations is integrable since
+$y\ge K/2$. Thus there is no $\delta\log d$ loss.
+Taking $s$ small and then $\delta$ small closes
+the stops with errors $O(\delta)+o(1)$.
+The positive leading radial speed in units $x^5$,
+bounded motion of the external coefficient by
+$O(x^2)+x\,o(1)$, and the damped old estimate give
+the provisional movement and velocity bounds.
+
+At $a=0$ the disjoint one-neuron flow reaches
+an arbitrarily small fixed neighborhood of its
+exact solution in bounded additional physical
+time after $s$, by \cite{five} for readout $c$
+or $e$. The old disjoint point remains stationary
+along the second such flow. The projected loss
+has bounded derivatives on the corresponding
+bounded parameter sets, and the Gaussian replacement
+on the comparison span has error $O(d^{-0.48})$
+as in \cite{vote}. Thus finite-time continuity
+keeps the joint comparison within $O(\delta)+o(1)$.
+The perpendicular error grows at most at rate a
+constant times itself plus $O(d^{-0.48})$,
+since at points in the span the normal tests vanish
+up to the Gaussian replacement error. This retains
+the tube and puts the list inside a fixed strongly
+convex ball of its new stationary point. Exponential
+relaxation for $C\log d$ physical time now gives
+distance at most $d^{-0.795}$ there, including the
+$O(d^{-0.80})$ forcing. The normal distance satisfies
+the same damping bound with $O(d^{-0.48})$ forcing
+by comparing to the orthogonal projection within
+the ball. This completes the provisional estimates.
+
+\paragraph{Restart and records.}
+As in the assembly of \cite{vote}, switch at the next
+integer physical time. The new scaled old error
+is at most $d^{0.71}$ since $b_0 d^{-0.795}=d^{0.705}$
+and the fit translation has scaled norm at most
+$d^{0.54}$. The scaled bulk readout error has norm
+at most $d^{1.08}$ and coordinate maximum at most
+$d^{0.71}$ by the growth estimates, and the low error
+coordinate has norm at most $d^{1.08}$ by continuity
+of the physical low prediction and the fit bounds.
+The no-growing-row estimate therefore restarts after
+another $C\log d$ physical time of relaxation.
+The elapsed cost in $v$ units of growth and both
+relaxations is $O(R^4 K^{-4}+(\log d)/t_0)$,
+well inside the allowed delays. In particular the
+next winner after the first switch has not yet
+crossed. This proves the two transitions in order,
+and the zero reference field permits continuation
+to physical time $d^2$.
+
+Finally the actual displacement records agree with
+the scheduled ones up to $O(R^4 K^{-4})$ in $v$
+time. A winner passes radius $K/(2R)$ and then
+$K/R$ in the reference scaling within this bound,
+with all other retained rows far smaller. The
+initial radius is bounded. The scaled approximation
+through $K/R$ and the established radial speed
+from there to $2K/R$ bracket the actual record.
+The same bounds and the transient estimates exclude
+any other records. Widening each discovery interval
+by this amount gives the stated learning curve
+and proves both theorems. For fixed $a>0$ the
+nonzero residual at the first peak and its passage
+into the contracting second basin persist under
+small changes of all weights, by Lemma~\ref{lem:turn}
+and continuity. The proof in that case uses only
+the fixed-parameter time comparison and the two
+stable fits. This gives the open family in
+Theorem~\ref{th:fixed}.\hfill$\square$

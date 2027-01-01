@@ -1,0 +1,119 @@
+
+\section{A criterion in terms of label correlations}
+\label{sec:model}
+The input $X$ consists of $d$ independent fair signs.
+Use $\Pi$ for projection onto their linear span and
+$P=I-\Pi$. For a set $A$ of indices write
+$\chi_A=\prod_{i\in A}X_i$. Take
+\[
+       N=\log d,\qquad q=q(d)\to\infty,\qquad
+                           q\le N^{1/100}.
+\]
+On each of $q$ disjoint unknown sets $I_j$ of five
+bits take unknown signs $s_i$ and use
+\begin{align}
+ h&=\log 2,\qquad V_j=\phi\left(h\sum_{i\in I_j}s_i X_i\right),
+                                      \quad\phi=\tanh,\notag\\
+ b_H&=\|P V_j\|_2>0,\qquad
+           g_j=P V_j/b_H,\qquad Z_q=q^{-1/2}\sum_j g_j .
+ \label{eq:function}
+\end{align}
+These $g_j$ are independent identically distributed
+centered unit-variance variables supported on levels
+three and five of the Fourier expansion.
+
+Define $\pr$ to be orthogonal projection onto the
+characters on the following list:
+\begin{equation}\label{eq:list}
+        |A|\le3\quad\text{or}\quad
+        |A\setminus I_j|\le2\quad\text{for some }j .
+\end{equation}
+The second test comes from the degrees seen by a
+weight derivative or Hessian at a fitted neuron on
+one block. Some of these moments involve variables
+outside all the blocks. Let $Y$ be a label,
+$f(X)=\E[Y\mid X]$, and suppose for a sequence $b_q$
+satisfying $0<c_0\le b_q\le C$,
+\begin{equation}\label{eq:cond}
+    |Y|\le C\sqrt q,\qquad
+      \|\pr(f-\Pi f-b_q Z_q)\|_2\le d^{-10}.
+\end{equation}
+Here and below one may take
+$b_q$ varying with $d$ within the indicated bounds.
+All norms of functions in the theorem are on fresh
+inputs.
+
+\paragraph{Training.}
+Let
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+         w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m)
+\]
+with all weights independent at initialization.
+Update all entries simultaneously by full-batch
+gradient descent on half the mean squared error
+on one sample of $n$ independent examples. Use
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,\quad
+ n\ge d^{3+\epsilon},\quad 0<\eta\le d^{-600}
+\]
+for fixed $\alpha,\epsilon>0$ and polynomial $n,\eta^{-1}$,
+where $\eta$ is the common fixed step size. Round time,
+measured in updates times $\eta$, to the nearest step.
+Let $\lambda$ be the positive maximum of
+$-\sum_{|A|=3}\E g_1\chi_A\prod_{i\in A}u_i$
+over the unit sphere, with the expectation only on
+$g_1\chi_A$. For standard normal $G$ put
+\[
+  \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+  \kappa=(\E\phi'''(G))^2/\sigma^2,\qquad
+  t_*=\frac{q\,d^2}{12\kappa b_q^2\lambda^2(2\log m)^2}.
+\]
+
+\begin{theorem}\label{th:growing}
+Under \eqref{eq:cond}, with probability tending to one,
+for any fixed $\delta\in(0,1)$ we have
+\begin{enumerate}
+ \item $F=\Pi f+o(1)$ in test root mean square from
+ $C_1\log d$ through $(1-\delta)t_*$;
+ \item $F=\Pi f+b_q Z_q+o(1)$ in test root mean square
+ from $(1+\delta)t_*$ through $d^2$;
+ \item during the transition, distinct neurons discover
+ all $q$ blocks one at a time. The intervals of discovery
+ have endpoints $(1+o(1))t_*$ uniformly, with intervening
+ gaps at least $t_*/N^{5/4}$. At the end of each interval
+ its neuron has readout and input weights
+ \[
+       a=\gamma_d+O(d^{-c}),\qquad
+       w=h\sum_{i\in I_j}s_i e_i+O(d^{-c}),\qquad
+       \gamma_d=\frac{b_q}{b_H\sqrt q}
+ \]
+ in Euclidean norm, up to simultaneous negation.
+ These estimates persist until $d^2$. When no neuron
+ is in a discovery interval, from $C_1\log d$ onward
+ the test prediction is
+ \[
+        \Pi f+\frac{b_q}{\sqrt q}\sum_{j\in\act} g_j
+                         +O(d^{-c})
+ \]
+ in root mean square, with $\act$ the completed blocks.
+\end{enumerate}
+Here $c>0,C_1<\infty$ are fixed. Outside their
+discovery intervals the remaining, as yet undiscovered
+neurons have only inverse-polynomial input-weight
+movements and readouts.
+\end{theorem}
+
+For example the regression labels $Y=Z_q$ give vanishing
+test mean squared error. Even with an arbitrary linear
+correction the best fit using the affine tangent space
+at initialization has error bounded away from zero.
+Indeed the norm of level five in $Z_q$ is a positive
+constant independent of $q$, and the projection of the
+tangent space onto that level has expected projector
+a scalar multiple of the identity of size
+$O(md/\binom d5)=o(1)$ by sign and permutation symmetry.
+In the theorem the term $\Pi f$ can include the small
+contributions of many neurons collectively adjusting
+the linear output. The $g_j$ themselves are not
+additional inputs to the network.

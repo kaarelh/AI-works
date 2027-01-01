@@ -1,0 +1,152 @@
+\section{Joint adjustment after growth and completion}
+
+\paragraph{Population equations on the fitted and growing rows.}
+After $x=s$ keep the provisional tube bound and
+$|E_o|\le b d^{-0.23}$, and work
+on a bounded physical parameter region. The joint dynamics
+on the old fitted rows and the new one follow Euclidean
+gradient flow of
+\[
+       \tfrac12\|P(f-\Psi_{\act}(\Omega)-
+                                      a_*\phi(w_*^\top X))\|_2^2
+\]
+up to additive gradient errors $O(d^{-0.63})$.
+Here the old rows use their \emph{actual} parameters.
+To see this, empirical tests and their derivatives on these
+boundedly many neurons differ from population by
+$\pl\sqrt{d/n}$ by Bernstein on nets for bounded parameters
+and unit directions. Products for the value and first
+derivatives of the linear coefficients have at most two
+linear factors. The low residual contributes at most
+$C M^{-1/2}|p|/b\pl d^{-0.94}$ by Lemma~\ref{lem:fast}.
+For the new neuron the high bulk contribution is at most
+$C d^{-0.23}|A|/b\pl d^{-0.67}$ by the bulk cross estimates.
+For the old rows the corresponding term is bounded by
+\[
+   C(d^{-0.48}+|W|/b)|A|/b\pl d^{-0.67},
+\]
+since $|V|\le d^{0.54}$ and $|E_o|/b\lesssim d^{-0.23}$
+on the provisional tube. These bounds prove the comparison.
+
+\paragraph{Approach to a joint fit.}
+Consider the affine subspace on which the old parameters
+are exactly $\Omega_\act^0$ and $w_*$ lies in
+$\mathcal S_j$, leaving $a_*$ free. At points of this
+subspace the component of the displayed gradient normal
+to it is $O(N/\sqrt d)$ on bounded sets. For the old
+coordinates this follows from the stationarity in
+Lemma~\ref{lem:geom} and \eqref{eq:oldcross} in population, with distances now zero.
+For the new coordinates it follows from
+\eqref{eq:other} and the radial estimate, with
+$\mu=C_0N/\sqrt d$. At those same points the projected
+field on the new coordinates agrees within $O(N/\sqrt d)$
+with the Gaussian one-rule field, using the signed coefficient
+on $v^0$ for the noise weight. The radial estimate extends
+smoothly through zero by symmetry in that weight.
+
+At the end of the small-radius passage the normal distance
+is $O(d^{-0.235})$ by \eqref{eq:tube} and \eqref{eq:fast}.
+The coefficient on $v^0$ is then positive and agrees with
+$\rho$ up to $o(1)$. For every fixed bounded time interval
+the normal distance remains $O(d^{-0.235})$ by the Lipschitz
+bound on the projected loss gradient and Gronwall.
+On the subspace the new neuron thus tracks the Gaussian
+flow to $o(1)$ on this interval. These arguments can
+be stopped on exit from the tube or a large fixed ball
+containing the comparison flow with slack. Neither exit
+can occur. In particular the normal distance bounds
+$|W|/b$ and thus $|E_o|/b$ up to $O(d^{-0.96})$,
+improving the other provisional bound as well. By Lemma~\ref{lem:geom} the flow enters an
+arbitrarily small fixed ball of the exact new parameters
+in a bounded additional time. Here using reset at $x=s$
+or at a corresponding fixed total displacement is
+immaterial, since the change of noise weight is $O(x^2)$
+on the Gaussian seed and $\dot x\asymp x^5$. All these
+bounded intervals and parameter bounds may be chosen
+uniformly over small perturbations, by the finite-time
+comparison to the original reference problem.
+
+In the resulting joint ball the Hessian is uniformly
+positive by Lemma~\ref{lem:geom} with the enlarged set of
+rules. Thus the distance to the exact joint parameters
+decreases exponentially up to $O(d^{-0.63})$. Also the
+normal distance $p_{\rm nor}$ to the affine subspace
+satisfies
+\[
+            \dot p_{\rm nor}\le-c p_{\rm nor}
+                              +C(N/\sqrt d+d^{-0.63}).
+\]
+Indeed the orthogonal projection remains in the same ball
+since the center belongs to the subspace. Apply strong
+convexity between the current point and that projection
+and use the normal gradient estimate there. This
+excludes exit through the tube or the ball and keeps the old displacement
+bound strict throughout.
+These are joint continuation estimates with
+Lemma~\ref{lem:fast}. The velocities remain bounded by
+the physical equations. After $C\log d$ physical time
+the entire fitted list, including the new neuron, is
+within $O(d^{-0.63})$ of its prescribed parameters.
+
+\paragraph{Induction on discoveries.}
+We finish as in the assembly of episodes in \cite{seq}.
+The initial transient through $C\log d$ physical time
+is unchanged. The bulk has moved by an inverse power
+in scaled Frobenius norm, and $E,Q_0$ have inverse-power
+size by the initial readout estimate there, which uses
+only bounded labels and the bulk sample tests. Apply
+Lemma~\ref{lem:fast} without an extra row to the first
+crossing in Lemma~\ref{lem:order}. On separating the
+new row use Section~\ref{sec:growth} and the joint
+adjustment above. Switch the local fit to incorporate this
+row at the next integer physical time. The schedule
+changes only in the proof.
+
+The bulk state is continuous here and the low residual
+$p$ is unchanged. By \eqref{eq:fast} and the profile
+bounds on both sides of the switch we may start the
+new estimates with $|E|+|Q_0|\le d^{1.08}$ since the scaled fitted displacement is now
+$O(b d^{-0.63})$ and $|V|\le d^{0.54}$.
+After a further $C\log d$ physical time all the fast
+errors are inverse polynomial by Lemma~\ref{lem:fast}.
+The bulk follows its reduced path with inverse-power
+error throughout. This ends the discovery interval.
+
+The full interval has length $o(\delta)$ in $v$ time,
+so the switch meets the schedule requirement and the
+next rule is still separated. Iterating in the order
+of Lemma~\ref{lem:order} proves all discoveries. There
+are finitely many iterations and each preserves fixed
+inverse powers. The old fitted rows remain within
+inverse powers of their teacher parameters, including
+during new discoveries by \eqref{eq:fast}. Rows still
+in the bulk have input movement at most $\pl d^{-1/2}$
+and small readouts, using the initial transient and
+the same estimates. Once all rules are fitted the
+reference field vanishes and the comparisons continue
+through $\tau=1$.
+
+Outside the discovery intervals after the transient,
+the high part of the bulk prediction has population
+norm $O(|A|/b)$ by the population frame, hence inverse
+polynomial. The empirical linear residual vector is
+$\Gm^{-1}B^{-1}p/b$, also inverse polynomial.
+The sample-population comparison for linear coefficients
+in \cite{seq} applies to the bulk and to each bounded
+fitted row. Thus the predictor has the asserted linear
+component and, up to vanishing errors, the sum of the
+completed projected rules. The risk and local minimum
+statements follow from Lemma~\ref{lem:geom}. This proves
+Theorem~\ref{th:main}.\hfill$\square$
+
+\paragraph{Scope.}
+The final local comparison is in a neighborhood of
+the specified implementation. Better approximations
+elsewhere are possible when a nonzero error term is
+present. The proof uses either the absence of cycles
+for the five-bit family or small shared coefficients
+for the more general rules. It also uses the restrictions
+on the missed interactions. In particular an additional cubic on
+a previously learned set could activate one of the
+large remaining rows. Determining which subsequent
+discoveries then occur is a separate question.

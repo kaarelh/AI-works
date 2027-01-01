@@ -1,0 +1,101 @@
+\section{An example with deterministic labels}\label{sec:selector}
+
+We describe a task where the network learns every hidden
+rule but misses information about which one applies. Let
+$q=2^\ell$, with $\ell\ge1$ fixed. Use $q$ groups of five
+bits each. They can be disjoint or form a forest as
+above. Put
+\[
+ H_j=\sgn(S_j)\,(1-2\one_{\{|S_j|=5\}}),\qquad
+        S_j=\sum_{i\in I_j}X_i .
+\]
+Thus $H_j$ agrees with majority except when all five bits
+agree. On $4\ell$ further bits form $\ell$ independent products
+of four bits each. Use their signs as the binary address
+of a group $J$, and let the label be $Y=H_J$. All
+coordinates, the groups and the rule are unknown during
+training.
+
+\begin{corollary}\label{cor:selector}
+At time $d^2$ the network is within $o(1)$ in test root
+mean square of $q^{-1}\sum_j H_j$, and its squared error against
+$Y$ is $R_q+o(1)$ with high probability, where
+\[
+    R_q=1-\frac1q-\frac{\#\{(j,l):j\ne l,\
+                     I_j\cap I_l\ne\varnothing\}}{16q^2}.
+\]
+One neuron per group learns its five bits and their common
+weight. Every linear combination of initial features and
+their parameter derivatives has squared error at least
+$R_q+1/(16q)-o(1)$ with high probability.
+\end{corollary}
+\begin{proof}
+Expand the selector indicators in products of the address
+signs. The constant term of each is $1/q$ and all remaining
+terms in $Y$ use at least four further bits and at least
+one group bit, giving \eqref{eq:extra}. The resulting
+remainder is orthogonal to every group function. Its squared norm
+is $R_q$ since two different votes have inner product
+zero for disjoint groups and $1/16$ when sharing one bit,
+by the single-bit coefficient $1/4$.
+
+The functions $H_j$ have triple coefficients $-1/4$ and
+quintic coefficient $1/4$. By the five-bit result of
+\cite{sym}, $H_j/q$ agrees up to a linear term with an
+admissible rule $(a_*/q)\phi(s_* S_j)$, where
+\[
+ s_*=\operatorname{arctanh}\sqrt{2/\sqrt3-1},\qquad
+ a_*=\frac1{-4\,\E[\phi(s_* S_j)X_{i_1}X_{i_2}X_{i_3}]}
+\]
+for any distinct triple in the group. Indeed that paper
+proves the required convergence for every positive scaling
+through one, and the local Hessian test follows as in
+\cite{analytic}. The linear correction can be placed in
+$l^\top X$ in \eqref{eq:target}. Theorem~\ref{th:main}
+now gives the first two conclusions.
+
+Project the initial features and derivatives simultaneously
+onto Walsh degrees at least five. Their span has dimension
+at most $m(d+1)$. By independent sign changes of inputs
+and permutation invariance in law, the expected orthogonal
+projector onto this span is diagonal in characters and
+constant on each degree. On every fixed degree at least
+five its diagonal entries are $o(1)$ by the trace bound.
+Only finitely many fixed degrees occur in $Y$, so the
+projected span captures $o(1)$ of the target in squared
+norm with high probability by Markov's inequality. The
+address-dependent terms and the $q$ quintic terms from
+the groups have total squared norm $R_q+1/(16q)$,
+proving the lower bound.
+\end{proof}
+
+This conclusion is about a particular time in training.
+It gives no upper bound on the performance of gradient
+descent with much more time. For example, the address
+information first appears at degree five, beyond the
+cubic correlations that drive the transitions below.
+
+\paragraph{Strategy of proof.}
+For disjoint rules and $R=0$ our main theorem is a case
+of \cite{seq}. Its proof uses a reference evolution
+on the coordinates relevant to the task. Each stage
+removes a cubic term from this evolution. One has to prove
+that this describes what the actual network does, with
+no imposed removal or refitting. We give a proof using
+the estimates of that paper and detail the changes
+required by shared inputs and additional label terms.
+
+The key difficulty with overlap concerns the rows which
+nearly reach a rule but are overtaken by one earlier
+row. The first success suppresses the corresponding
+cubic signal. A near competitor can still have
+unusually large weights on those bits. If the remaining
+signal were appreciable in this direction it could
+immediately draw another neuron there. The condition
+of at most one shared bit eliminates both the value
+and the first derivatives of every other cubic on a
+pure rule. We quantify what happens near these directions.
+In the actual training equations the inputs on the
+other rules can now grow by a power of dimension.
+The estimates must track this growth even on rows
+already fitted.

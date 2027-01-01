@@ -1,0 +1,178 @@
+\section{From Boolean decisions to trainable features}
+\label{sec:geometry}
+For a vertex $j$, let $K_{r,j}$ sum all products of
+$r$ distinct incident signs as seen at that vertex.
+Write $\Pi$ for linear projection on the independent
+input signs and $P=1-\Pi$. On adding an independent
+standard Gaussian the projection includes it as well.
+Substitution on the possible values of $S_j$ gives
+\begin{equation}\label{eq:representation}
+ W_j=4R(S_j)-S_j=-K_{3,j}+K_{5,j},
+ \qquad H=\sum_j W_j=4\sum_j R(S_j).
+\end{equation}
+Indeed $\sum_j S_j=0$ for each input. For $x=\tanh h$
+put
+\[
+ b=\frac{2x^3(1+x^2)^2}{(1+3x^2)(1+10x^2+5x^4)}.
+\]
+By the addition formula, as in \cite{sym}, the
+triple coefficient of $\phi(h S_j)$ is $-b$ and
+the ratio of its quintic coefficient to $b$ is
+$4(1-(1+x^2)^{-2})=1$. Thus
+\begin{equation}\label{eq:scale}
+    G_j=P\phi(h S_j)=b W_j,\qquad
+    b_H=\|G_j\|_2=b\sqrt{11},\qquad
+    \gamma=\frac{\sqrt{2/\pi}}{b_H\sqrt q}.
+\end{equation}
+Even the unprojected sum of tanh neurons equals
+$b H$, by cancellation of the linear terms.
+The $W_j$ are uncorrelated since different vertices
+have at most one common input, and each has variance
+eleven. Their dependence graph has bounded degree.
+
+\subsection{Checking the vote comparison}
+
+We apply the argument of \cite{graph}, including
+its appendix on graphs with no private inputs.
+We verify the changes needed for the signs, for
+the gate law and for the short cycles. Index the
+features in each gate's own oriented inputs.
+A simultaneous global change of sign on an edge
+just reverses the choice of its two orientations.
+
+\paragraph{The lattice.}
+For $S_j=1,3,5$ the values of $W_j$ are $3,1,-9$.
+Turning one incident sign from negative to positive
+therefore changes $W_j$ by twice a number in
+$\{3,-1,-5\}$, according as the absolute sum of
+the other four signs is $0,2,4$. The term at the
+opposite endpoint changes with the opposite sign.
+Hence $H$ has increments in $8\mathbb Z$ and lies
+in $8\mathbb Z$ since $q$ is even and
+\eqref{eq:representation} holds. Fix everything
+outside one star. For each of its edges, all three
+choices of the local increment are attainable by
+varying the four others, while the opposite endpoint
+has a fixed increment. The differences give eight,
+so the conditional span is exactly eight.
+
+In particular on $[-\pi/8,\pi/8]$ the conditional
+characteristic function has magnitude at most
+$\exp(-c t^2)$, with a uniform positive $c$ by
+the finite number of local assignments and positive
+variance. Use the sine formula for the odd sign
+with kernel $4\cot(4t)$ on this interval, since
+$H/4$ is even. Pack a constant fraction of vertices
+at pairwise graph distance at least three, and
+condition outside their stars. Every summand now
+uses at most one free star. Thus the exponential
+bound $\exp(-c' q t^2)$ holds also after excluding
+any bounded number of local terms or conditioning
+on any bounded set of bits, with the packing chosen
+to avoid them. The proof of the local Gaussian
+estimate in \cite{graph} now uses just bounded
+degree, bounded odd summands, variance $11q$ and
+this exponential bound. The same is true for its
+smooth-test estimates, using the vanishing linear
+projection of $W_j$. Only the lattice step changed.
+
+For specificity, the cluster estimates of that proof
+give, for a fixed bounded nonempty set $D$ of relevant
+bits and $\chi_D=\prod_{i\in D}X_i$,
+\[
+ \left|\E Y\chi_D\right|\lesssim q^{-\sum_l\nu(k_l)/2},
+ \qquad
+ \E Y\chi_D=\gamma\sum_j\E G_j\chi_D+O(q^{-3/2})
+\]
+when $|D|$ is odd. Here $k_l$ are cluster sizes joining
+edges within line graph distance five, and
+$\nu(1)=3$, $\nu(k)=2$ for even $k$, $\nu(k)=1$
+for odd $k\ge3$. The odd part of $Y$ vanishes
+at ties. The cancellations in the conditional
+Taylor expansion are oddness and the absence of
+linear terms, both preserved by the edge signs.
+In particular $\|\Pi Y\|_2=O(q^{-1})$.
+
+\paragraph{Curvature and overlap.}
+Use $p=P Y^\circ/\gamma$ with $Y^\circ$ the odd
+part of $Y$. At a subset of fitted vertices take
+the projected loss against $p$ in normalized
+readouts $a_i/\gamma$, with template readouts one
+and inputs $h v_i$. Its Hessian is uniformly positive
+near the template by the joint-fit proof of
+\cite{graph}. We check the numerical and geometric
+hypotheses. On a single vertex let $X_1,\ldots,X_5$
+be the five oriented signs and write $S$ for their
+sum. The internal Gram is positive because the ratio
+$4(1-(1+\tanh^2 s)^{-2})$ has nonzero derivative at
+$h$, and zero-sum weight derivatives are nonzero
+after projection, as in \cite{overlap}. For external
+directions the needed bounds are
+\begin{align*}
+ V&=\operatorname{Var}(\phi'(h S))>0.08,\\
+ C_4&=\E X_1 X_2 X_3 X_4\phi'(h S)>0.05,\\
+ 3 b\, |\E X_1\phi''(h S)| &<0.03 .
+\end{align*}
+These follow directly by the addition formula on
+the 32 assignments using $1.7320508<\sqrt3<1.7320509$,
+or the interval check accompanying this paper.
+
+The coefficient $C_4$ supplies a unique character
+for each external derivative. A residual contribution
+from an unfitted vertex couples four external weights
+of a fitted neighbor. That block has diagonal $V$
+and off-diagonal magnitudes $b\,|\E X_1\phi''(h S)|$.
+It is isolated because the graph has no triangles.
+Signs change some entries but preserve the strict
+diagonal dominance. All other curvature and inverse
+bounds use the bounded sizes of neighboring blocks.
+The cluster estimates therefore give the same
+stationary points as in the joint-fit argument,
+in the sense that for \emph{each subset} there is
+a stationary point supported on the relevant bits
+within $O(q^{-1/2})$ of the corresponding template
+list, with maximum per-row change $O(q^{-1})$.
+These are normalized readout and input distances.
+The part farther than ten steps from its gate in
+the bit graph has joint norm $O(q^{-1})$ by that
+argument.
+
+\paragraph{Peak heights.}
+The signed cubic of a function $f$ is
+$Q[f](z)=-\sum_{|D|=3}\E[f\chi_D]\prod_{i\in D}z_i$.
+The template $Q[\sum_j G_j]$ is $b C$ of
+Lemma~\ref{lem:sharp}, with maximum $\lambda=2b/\sqrt5$.
+On the sphere at $v_j/\sqrt5$, the internal tangent
+Hessian is strictly negative by the equal-coordinate
+calculation. The external ambient Hessian comes from
+neighbors acting on disjoint groups of four bits,
+each with operator norm at most $3b/\sqrt5$ by
+row sums. The spherical correction subtracts
+$3\lambda=6b/\sqrt5$. This holds for any subset of
+template vertices still containing $j$. The local
+gap and curvature are therefore uniform. These checks
+replace the use of growing girth for the initial
+maxima in \cite{graph}.
+
+The cubic $Q[p]$ is within $O(q^{-1/2})$ of the
+template in coefficient norm by the cluster bounds.
+Every graph automorphism acts by a signed input
+permutation preserving $Y$: reverse just those
+edges for which the map reverses the orientation.
+Consequently the positive local maxima in the
+vertex caps have identical heights. Strict curvature
+makes them unique within the caps. In particular
+$\Lambda=\max_{|z|=1} Q[p](z)=\lambda+O(q^{-1})$
+using the coefficient and gradient bounds at the
+centers. The corresponding residual cubic estimates
+after discoveries in \cite{graph} hold with the
+signs included. They use the absolute weight
+products on off-gate triples and the two stationary
+tests at each fitted gate, its readout and common
+oriented input variation. These tests span the
+symmetric third and fifth levels because the ratio
+has nonzero derivative. In particular the height
+change at a remaining center is $O(q^{-2})$, while
+at a fitted center the absolute height falls to
+$O(q^{-3/2})$. At both types the change from the
+respective template gradient is $O(q^{-1})$.

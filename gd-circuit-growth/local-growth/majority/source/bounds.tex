@@ -1,0 +1,217 @@
+\section{The linear and nonlinear parts of a row}\label{sec:bounds}
+
+Vectors have Euclidean length $|\cdot|$, matrices operator norm
+$\|\cdot\|$ and Frobenius norm $\|\cdot\|_\Fr$.
+The rows of $W$ are $w_i^\top$. Except when specified, constants
+are independent of $d$ and of sufficiently small fixed $\eps$.
+The letter $P$ in an estimate denotes $C L^C$, with constants
+allowed to increase finitely often. Take
+\begin{equation}\label{eq:scale}
+ \lambda_0=M/R,\qquad \mu=\sqrt{R/m}=1/\sqrt{RL}.
+\end{equation}
+In particular $\lambda_0\asymp d^{-\eps/2}\sqrt L$ and
+$\mu\sqrt{\lambda_0}=1/\sqrt d$. All limits fix $\eps$ first.
+
+For one weight vector set
+\[
+ C(w)=\E X\phi(w^\top X),\qquad
+ \xi(w)=\phi(w^\top X)-C(w)^\top X .
+\]
+Write $C$ for the matrix with rows $C(w_i)^\top$,
+$K_{ij}=K(w_i,w_j)=\E\xi(w_i)\xi(w_j)$,
+$b_i=b(w_i)=\E Y\xi(w_i)$.
+For $Y=p e^\top X-\chi/2$ the exact half squared loss is
+\begin{equation}\label{eq:loss}
+ \mathcal L=\tfrac12\big(1-p^2+|q|^2+a^\top K a-2a^\top b\big),
+                       \qquad q=p e-C^\top a.
+\end{equation}
+In particular the flow equations are
+\begin{align}
+ \dot a&=Cq+b-Ka,\notag\\
+ \dot w_i&=a_i\left[C'(w_i)^\top q+\nabla b(w_i)
+                          -\sum_j a_j \partial_1 K(w_i,w_j)\right],
+                                                     \label{eq:flow}
+\end{align}
+using gradients for the first argument, including $j=i$.
+Smoothness and the energy inequality
+$\int_0^\infty (|\dot a|^2+\|\dot W\|_\Fr^2)\,\dd t
+\le\mathcal L(0)$ give global existence.
+
+Use $A=\{1,2,3\}$ for the distinguished coordinates and $B$
+for the others. A collection of small rows in this proof satisfies
+\begin{equation}\label{eq:rows}
+ \begin{split}
+ |\,|w_i|-1|&\le P\mu,\qquad |w_{i,A}|\le P\mu,\qquad
+             |w_{i,B}|_\infty\le P/\sqrt d,\\
+ |w_i^\top w_j|&\le P/\sqrt d\quad(i\ne j),\qquad
+                           \|W\|\le P\sqrt R .
+ \end{split}
+\end{equation}
+The estimates also apply to subcollections. For derivatives in
+a row, use unit directions unless a length is displayed.
+
+\begin{lemma}\label{lem:kernel}
+For small rows,
+\begin{align}
+ C(w)&=c(w)w+O(P\mu^2),\qquad
+ C'(w)=c(w)I+w\nabla c(w)^\top+O(P\mu^2),\notag\\
+ c(w)&=\E\phi'(w^\top X)=c+O(P\mu),\qquad
+ K(w,w)=\sigma^2+O(P\mu),                              \label{eq:linear}\\
+ b(w)&=3\sqrt3 g\,w_1w_2w_3+O(P\mu^4).               \label{eq:cub}
+\end{align}
+The last remainder has first derivative $O(P\mu^3)$ and
+second derivative $O(P\mu^2)$.
+For different rows $w,v$,
+\begin{align}
+ |K(w,v)| &\le P d^{-3/2},\notag\\
+ |\partial_1 K(w,v)^\top u|
+ &\le P(d^{-1}|v^\top u|+d^{-3/2}|u|),\label{eq:pair}\\
+ |\partial^2 K[(u,z),(u,z)]|
+ &\le P\left[d^{-1}(|u|^2+|z|^2)
+                +d^{-1/2}(|v^\top u|^2+|w^\top z|^2)\right].\notag
+\end{align}
+All fixed order derivatives of $C,c(w),K,b$ are bounded in
+norm by constants, even for unrestricted rows.
+\end{lemma}
+
+\begin{proof}
+The last assertion follows by differentiating and using the
+bounded moments of every unit projection of $X$. For $C_j(w)$
+take a symmetric difference in the $j$th sign. The difference
+from $w_j c(w)$ and its directional derivative are bounded by
+$C_*|w_j|^3$ and $C_*(|w_j|^2 |u_j|+|w_j|^3 |u|)$ by Taylor's
+formula. Squaring and summing proves the first line. Replacing
+the signs by Gaussians costs $O(\sum w_j^4)$ in the mean of
+any smooth function with bounded fourth derivative, by replacing
+one variable at a time. This gives the second line. Taking
+three symmetric differences gives
+\[
+ b(w)=-\tfrac12 w_1w_2w_3\,\E\phi'''(w_B^\top X_B+w_A^\top U)
+\]
+with $U$ three independent uniforms on $[-1,1]$, independent
+of $X$. This proves \eqref{eq:cub} and its derivative estimates.
+
+For the pair estimates use the Fourier integral
+\[
+ \tanh x=\int_0^\infty\frac{\sin(tx)}{\sinh(\pi t/2)}\,\dd t .
+\]
+For example, expansion of $1/\sinh$ in exponentials gives
+the partial fractions of tanh from the product for cosh.
+Truncate both frequencies at $L^2$ at cost smaller than every
+inverse polynomial, also for the derivatives. The covariance
+kernel removes exactly the linear Walsh terms. For frequencies
+$t,s$ the remaining integrand, before the two hyperbolic
+denominators, is
+\begin{equation}\label{eq:fourier}
+ \prod_l\cos(tw_l)\cos(sv_l)\!
+       \sum_{\substack{|J|\ge3\\|J|\ {\rm odd}}}
+                         \prod_{j\in J}\tan(tw_j)\tan(sv_j).
+\end{equation}
+This follows by expanding the two sines in products of signs.
+
+Here are details of the cancellations in the sum. Put
+$P_j=\sum_l(\tan(tw_l)\tan(sv_l))^j$. Throughout the truncated
+integral suppress polynomial factors in $L$. Bounds on $P_j$
+and its derivatives retain a factor $\min(1,t)\min(1,s)$,
+sufficient at zero. Taylor expansion gives
+\[
+ |P_1|\le P d^{-1/2},\quad
+ |\partial P_1|\le P(|v^\top u|+|w^\top z|+d^{-1}),\quad
+ |\partial^2P_1|\le P
+\]
+for $|u|,|z|\le1$. In the middle bound the error uses
+$\|w^{\odot 2}\odot v\|_2+\|v^{\odot 3}\|_2\le P/d$
+and its counterpart. Similarly $P_2$ and its first derivative
+are $O(P/d)$ and its second is $O(P\mu^2)$.
+For $j\ge3$, $P_j$, its first and second derivatives are
+bounded by $P\mu^2/d$, $P\mu^2/d$, $P\mu^4$ respectively,
+with an extra factor $(P\mu^2)^{j-3}$ absorbing higher
+powers and the differentiation factors. These follow by
+summing separately over $A$ and $B$.
+The sum in \eqref{eq:fourier} is
+\[
+  \exp\left(-\sum_{j\ {\rm even}}P_j/j\right)
+           \sinh\left(\sum_{j\ {\rm odd}}P_j/j\right)-P_1 .
+\]
+The undifferentiated exponential differs from one by $O(P/d)$.
+Expansion through two derivatives gives \eqref{eq:pair}
+since the derivative coefficient of $P_1$ is $O(P/d)$
+and its second derivative coefficient $O(P/\sqrt d)$.
+The cosine products have derivatives bounded by $P$ using
+$|w|,|v|=O(1)$. If one direction is zero the first derivative
+estimate uses only the corresponding inner product.
+\end{proof}
+
+\paragraph{Consequences for matrices.}
+Write
+\[
+            D_0=\sqrt R/d+\sqrt m/d^{3/2}.
+\]
+For $E$ a matrix of row changes, \eqref{eq:pair} gives
+\begin{align}
+ \|K'[E]a\|_2
+       &\le C_*\big(|a|_\infty+P D_0 |a|\big)\|E\|_\Fr,\notag\\
+ \left|\sum_j a_j\partial_1 K(w_i,w_j)\right|
+       &\le C_*|a_i|+P D_0 |a|,                           \label{eq:matrix}\\
+ |a^\top K''[E,E]a|
+       &\le C_*\left(|a|_\infty^2+
+          P\left[\frac{\sqrt m}{d}|a|_\infty |a|
+                   +\frac{R}{\sqrt d}|a|_\infty^2\right]\right)
+                                          \|E\|_\Fr^2.\notag
+\end{align}
+Here $\|\cdot\|_2$ for a deterministic vector is Euclidean.
+Indeed the derivative of the off-diagonal matrix has
+Frobenius norm at most $P D_0\|E\|_\Fr$ by summing squares
+and using $\|W\|$. The same calculation on a single row gives
+the middle line. For the last line use $\sum_i|a_i|\le\sqrt m|a|$
+and $\sum_j|w_j^\top E_i|^2\le \|W\|^2 |E_i|^2$.
+
+\begin{lemma}[Initial geometry]\label{lem:init}
+With probability tending to one the initial rows satisfy
+\eqref{eq:rows}, the Gram matrix $(W^0)^\top W^0$ is
+$(1+o(1))M I$ in relative operator norm, and
+$\|K^0-\sigma^2 I\|=o(1)$. The last conclusion persists
+under displacements of Frobenius norm at most $P\sqrt R$
+if the connecting segment satisfies \eqref{eq:rows}.
+\end{lemma}
+
+\begin{proof}
+The row and Gram estimates are standard Gaussian tail and
+net bounds. The persistence assertion uses \eqref{eq:linear}
+on the diagonal and $P D_0\sqrt R=o(1)$ off it.
+We prove the initial spectral assertion because bounding the
+absolute row sums would be insufficient at this width.
+
+The random vector $\xi(w)$ in population $L^2$ has norm at
+most one. Its second moment operator has norm $O(d^{-3})$.
+Indeed it is diagonal in the Walsh basis by sign symmetry of
+$w$. Only odd degrees at least three occur. For each coefficient
+use the symmetric difference formula on any three of its
+coordinates, giving absolute value at most a constant times
+the product of the corresponding absolute weights.
+
+Independently color the rows red or blue with equal probabilities.
+The norm of the off-diagonal matrix is at most twice the expected
+norm of the red-blue block conditional on the rows, since keeping
+just the different-color pairs preserves half the matrix in
+expectation. Given the red rows, each blue column of this
+block is independent and has second moment matrix bounded
+above by $C_*d^{-3}\|K_{\rm red}\| I$, with $K_{\rm red}$ the
+red principal block. Cap each column by zeroing it if its
+squared norm exceeds $Pm/d^3$. By \eqref{eq:pair} and Gaussian
+tails, with a sufficiently large logarithmic power the probability
+of any change is at most $d^{-20}$. Each block has norm at most
+$m$ before or after capping.
+Matrix Bernstein \cite{tropp} applied to the sum of column
+outer products gives conditional expected squared norm at most
+\[
+          C_*m d^{-3}\|K_{\rm red}\|+Pm/d^3.
+\]
+In detail the summands are positive, bounded by $Pm/d^3$,
+so the variance bound is this cap times the norm of the mean
+sum. Integrate the Bernstein tail and absorb the square root
+term by the arithmetic-geometric mean inequality.
+Writing $J=\E\|K^0\|$, we get $J\le1+C_*\sqrt{Pm(1+J)/d^3}
++o(1)$ and hence the off-diagonal norm tends to zero in mean.
+Use \eqref{eq:linear} for the diagonal.
+\end{proof}

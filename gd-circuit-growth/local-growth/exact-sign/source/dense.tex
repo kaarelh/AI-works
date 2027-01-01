@@ -1,0 +1,170 @@
+\section{How the number of rules affects local approximation}
+\label{sec:dense}
+
+Even at the same Fourier degree, some functions admit much
+more accurate local approximations than others. Here is a
+quantitative example. We retain the classes \eqref{eq:radius},
+including $u=\infty$ for the actual network. Allow a polynomial
+number of voters in \eqref{eq:vote}, with
+\begin{equation}\label{eq:balanced}
+      q=d^{\gamma+o(1)},\qquad
+      \max_j |\lambda_j|\le d^{-\gamma/2+o(1)},
+                        \qquad 0\le\gamma\le1.
+\end{equation}
+In particular equal weights are allowed for every number of
+voters. For odd $l>0$ put
+\begin{align*}
+  A_l&=\begin{cases}
+       \alpha+1-2\beta-l &\text{fixed readouts},\\
+       \max(\alpha,\alpha+1-2\beta)-l &\text{free readouts},
+                       \end{cases}\\
+  C_l&=\alpha-l+(1-2\beta)\min(u,l)-\gamma,
+                  \qquad E_l=\max(A_l,C_l).
+\end{align*}
+Both $A_l,C_l$ decrease strictly. For the true network when
+$0<\beta\le 1/2$, $E_l$ is positive precisely below the cutoff
+\[
+                 \max\left(\alpha+1-2\beta,                         \frac{\alpha-\gamma}{2\beta}\right).
+\]
+
+\begin{theorem}[Balanced votes]\label{th:balanced}
+Let $Z$ be odd and suppose \eqref{eq:balanced} holds and no
+$E_l$ is zero. Let $k$ be the first positive odd level with
+$E_k<0$. With high probability, the best sign error in
+\eqref{eq:radius} against $Y$ is
+$\arccos(\|P_{<k}Z\|_2)/\pi+o(1)$.
+With an overall scalar allowed, the best mean squared error
+against the real score $Z$ is
+$1-\|P_{<k}Z\|_2^2+o(1)$.
+\end{theorem}
+
+For example take $m=d^{2+o(1)}$, $\beta=1/6$, and equal
+weights on disjoint five-bit parities. For $q=d^{\gamma+o(1)}$
+with $0<\gamma<1/3$ one can predict the sign of their sum
+with vanishing error by a single admissible displacement.
+For $1/3<\gamma<1$ the best error is $1/2+o(1)$.
+The signs depend on the same degree-five statistic in both
+cases. What changes is how many separate terms have to be
+represented.
+
+\subsection{An approximation valid for arbitrary coefficients}
+
+The term $A_l$ in the theorem needs no sparsity. We show that
+every prescribed polynomial supported on a fixed set of odd
+levels with $A_l>0$ and with second norm at most one can be
+approximated in second norm to error $o(1)$ by
+\eqref{eq:radius} after scaling. The probability tends to one
+for each fixed target sequence. For free readouts with
+$\beta\ge 1/2$ the frozen construction in
+Theorem~\ref{th:order} suffices. In the other cases take
+the initial readouts.
+
+Let $l_*$ be the highest allowed level. Choose $\delta>0$
+with $2\delta<\alpha+1-2\beta-l_*$. Write the target as
+$D=\sum_S\theta_S\chi_S$. For each $S$ distinguish one
+coordinate $v_S\in S$, and use the row vectors
+\[
+      (p_i)_v=\sum_{S:v_S=v}
+           \frac{\theta_S}{c_{|S|}}
+                 \prod_{j\in S\setminus\{v\}}d w_{ij}.
+\]
+The constants $c_l$ are from Theorem~\ref{th:order}.
+Gaussian integration by parts gives
+$\E[(p_i^\top X)\phi'(w_i^\top X)]=D(X)$ at every fixed input.
+Orthogonality gives $\E|p_i|^2\le C d^{l_*-1}$, and all
+fixed higher moment norms of $|p_i|$ are
+$O(d^{(l_*-1)/2})$ by polynomial hypercontractivity
+and the triangle inequality on the squared components.
+Replace $p_i$ by $p_i'$ equal to zero when
+$|p_i|>d^{(l_*-1)/2+\delta}$. The change in the expectation
+has second norm smaller than every fixed inverse power of $d$,
+by taking sufficiently high moments.
+
+Take a fixed integer $R\ge u$ for a finite order, or the
+large truncation order used earlier for $u=\infty$.
+We need a scalar $\xi_i\in[-1,1]$ such that
+\[
+     \sqrt m\,\E[a_i\xi_i^r]=c\,\mathbf1_{r=1},
+                   \qquad 0\le r\le R,\quad c>0 .
+\]
+To construct it, express the derivative at zero of a polynomial
+of degree at most $R$ as a linear combination of evaluations
+at $R+1$ distinct points of $[-1,1]$ by interpolation.
+The signed coefficients sum to zero. Conditional on the sign
+of $a_i$, use the positive or the negative part respectively,
+normalized as a probability distribution. This gives the claimed
+identity by symmetry of the readout. Use independent choices
+on different rows, independent of the hidden weights.
+
+Now set $\mu=d^{-\beta-(l_*-1)/2-\delta}$ and take
+$h_i=\mu\xi_i p_i'$. These are admissible. For a finite Taylor
+order the expected score is $c\sqrt m\,\mu(D+o(1))$ in second
+norm since all powers except the first disappear. Its
+integrated variance is bounded by independence and the
+fixed moments of $h_i^\top X$, as in \eqref{eq:row}.
+The same conclusion for approximation holds for direct
+evaluation by the uniform truncation error. Since
+$\sqrt m\,\mu\to\infty$, positive scaling gives the claim.
+
+\subsection{Proof for balanced votes}
+
+If $P_{<k}Z$ is nonzero let $l_*$ be its largest occupied level.
+When $A_{l_*}>0$ the preceding construction applies. Otherwise
+$C_{l_*}>0$ and $\beta<1/2$. Use \eqref{eq:row} with
+$s=\min(u,l)$ on each level $l\le l_*$. The sum of absolute
+coefficients on each level is at most $C\sqrt q$ by bounded
+block size and Cauchy--Schwarz. Thus the normalizing factor
+$D/\sqrt m$ in that construction is at most
+$\sum_{l\le l_*}O(d^{-C_l/2+o(1)})=o(1)$, summing over
+odd levels. This gives the upper bounds by the arguments
+of Theorem~\ref{th:radius}, again using symmetry for the
+sign bound if $\|P_{<k}Z\|_2\to0$.
+
+For the lower bounds apply the Taylor reduction and
+normalizations from Theorem~\ref{th:radius}. It suffices
+to show \eqref{eq:interaction} for the truncated score.
+Indeed Proposition~\ref{prop:transfer} then gives the sign
+bound. Before any restrictions, the inner product with
+$P_{\ge k}Z$ is the expectation of $\mathcal D F$, so the
+same bound gives the squared error claim by optimizing scale.
+
+At order zero, with free readouts use \eqref{eq:rowhs}
+and the bounded restriction argument in
+Theorem~\ref{th:main}, since $\alpha<k$ in this case.
+With fixed readouts, \eqref{eq:rowhs} and independent centering
+give $\E\|\mathcal D F_0\|_2^2=O(d^{-k})$. Removing boundedly
+many terms costs $O(\max_j |\lambda_j|\cdot\|F_0\|_2)=o_{\Pp}(1)$
+since $\E\|F_0\|_2^2=O(1)$. Restrict to the leaf afterwards,
+at a cost bounded by $2^{J/2}$ for $J$ queries.
+
+For order $r\ge1$ in one row, write $h_i=d^{-\beta}v$ with
+$|v|\le1$. Consider a degree-$l$ character in $V_j$, $l\ge k$.
+The second norm of its block average against
+$(v^\top X)^r\phi^{(r)}(w_i^\top X)$ is at most
+\[
+           C\sum_{b=0}^{\min(l,r)}
+                  |v_{I_j}|^b d^{-(l-b)/2+o(1)}.
+\]
+Indeed take the central differences on the character support
+by integrating the ordinary mixed derivative. A term where
+$b$ derivatives hit the polynomial gains the indicated
+product bound in $v$, while the remaining derivatives
+supply $l-b$ small coordinates of $w_i$. The residual
+power of the linear form has bounded second moment, also
+when the affected signs are replaced by uniforms on $[-1,1]$.
+
+Sum over blocks with weights $|\lambda_j|$.
+The sum of the factors $|v_{I_j}|^b$ with these weights
+is at most $O(\sqrt d)$ for $b=0$, at most $O(1)$ for
+$b=1$ by Cauchy--Schwarz, and at most
+$O(\max_j|\lambda_j|)$ for $b\ge2$ by bounded occurrence.
+Restoring $d^{-\beta r}$ and summing rows costs the factor
+$O(\sqrt m\,d^{-\beta r})$. For $b=0,1$ this gives at most
+$d^{A_l/2+o(1)}$. For $b\ge2$, use $r\ge b$ and maximize
+$(1-2\beta)b$ to get at most $d^{E_l/2+o(1)}$.
+For the true network the maximum uses $b\le l$ even after
+truncation. All these bounds tend to zero, uniformly over
+subsets of retained blocks. Conditioning on the queried bits
+again costs at most $2^{J/2}$. As the restricted score has
+norm bounded below, this proves \eqref{eq:interaction}
+and the theorem.\hfill$\square$

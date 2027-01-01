@@ -1,0 +1,341 @@
+\section{Finding the first large row}\label{sec:early}
+Use $z_i=\sqrt d\,u_i$ for the rows of $Z$. Set
+\[
+ D_t=d^2/N,\qquad \tau=t/D_t,\qquad
+ A=b a,\quad L_0=C/\sqrt M,\quad p=b\sqrt M\,q.
+\]
+Primes will denote slow time derivatives. In particular
+\begin{align}
+ \dot A&=R-K A-L_0p,\qquad p/M=L_0^\top A,\notag\\
+ Z'&=N^{-1}\PP(\mathcal B),\qquad
+ \mathcal B_i=A_i\,\partial_z\left[
+ R(z)-\sum_j K(z/\sqrt d,u_j) A_j
+                 -L_0(z/\sqrt d)^\top p\right]_{z=z_i}.
+                                                        \label{eq:scaled}
+\end{align}
+As in \eqref{eq:loss} only the tested row is differentiated.
+Here $L_0(u)=C(u)/\sqrt M$ for a single row.
+Thus $G_U=d^{-5/2}\mathcal B$.
+
+For fixed rows write $\hv A,\hv p$ for the optimal scaled
+readout and scaled linear error. They solve
+\begin{equation}\label{eq:saddle}
+ K\hv A+L_0\hv p=R,\qquad L_0^\top\hv A-\hv p/M=0 .
+\end{equation}
+This system has bounded inverse on the neighborhoods in
+Lemma~\ref{lem:geom} with small total movement relative to
+$\sqrt M$, by the Schur complement $L_0^\top K^{-1}L_0+I/M$.
+Use $\hv{\mathcal B}$ for the same substitution in
+\eqref{eq:scaled}.
+
+\subsection{The initial readout decays}
+For $t_b=C_b\log d$ with sufficiently large fixed $C_b$ we have
+\begin{equation}\label{eq:burn}
+ \int_0^{t_b}|G_U|\,\dd t\pl 1/M,\quad
+ \max_i |z_i(t)-z_i^0|\pl\sqrt d/M\quad(t\le t_b),\quad
+ |A-\hv A|+|p-\hv p|\le d^{-c_1}\quad(t=t_b).
+\end{equation}
+The stability integrals of Lemma~\ref{lem:stability} hold
+through $t_b$. The population squared error stays at least
+$1-o(1)$ there.
+
+To prove this, initially $|a|\lesssim1$, $|a|_\infty\pl 1/\sqrt m$,
+$|q|\lesssim1$ by Gaussian concentration conditional on $U^0$
+(for $q$ the covariance operator is $O(1/d)$ and the trace
+bounded). Work up to a maximum displacement in $Z$ of
+$d^{-1/16}$ per row, total displacement $d^{1/8}$ in $U$,
+and, in the factored case, changes $o(\sqrt M)$ in $S$ and
+$o(1)$ in $T$, using for example $d^{-1/8}$ for both change
+thresholds. All regularity bounds then hold.
+From \eqref{eq:loss} the norm obeys
+$|a|\lesssim e^{-c_4t}+O_{\log}(D)$ by $K\succeq c_2 I$
+and $|\bn|\pl D$. In particular $\int |a|\lesssim1$ here
+and $|a^\top\bn|=o(1)$, giving the loss lower bound.
+
+Write $\mathcal D[E]=(\delta C[E])^\top a$,
+$\|\mathcal D\|\lesssim |a|$, and
+$G_U=-\mathcal D^\top q+G_0$. By \eqref{eq:stack},
+\[
+ |G_0|\lesssim |a|\big(|a|_\infty+O_{\log}(D+d^{-1})\big).
+\]
+Here the diagonal term uses a fixed constant. Differentiate
+$q$ to obtain
+\[
+ \dot q=-(C^\top C+\mathcal D\PP\mathcal D^\top)q+
+             C^\top(\bn-Ka)+\mathcal D\PP(G_0).
+\]
+In the middle term isolate $-\sigma^2 q$.
+The off-diagonal estimate in the proof of Lemma~\ref{lem:geom}
+only gives $O_{\log}(D\sqrt d)$ in operator norm for the
+change from an isotropic list. We need a sharper bound on
+its action on $a$ during this short interval.
+
+Here is a direct way to get it. At initialization the off-diagonal
+row lengths of $K$ are $O_{\log}(D)$, while
+$\|K^0-\sigma^2I\|=o(1)$. By the sharper estimate in the
+proof of Lemma~\ref{lem:geom} for the isotropic list this
+operator bound is $O_{\log}(D\sqrt d)$ with high probability.
+Conditional on $U^0$ we also have
+$|(K^0-\sigma^2I)a^0|\pl D+d^{-1/2}$ from the Frobenius norm.
+The change since initialization is bounded by
+$O_{\log}(D d^{1/8}+d^{-1/2})=O_{\log}(d^{-1/2})$
+in operator norm. Put $a_0(t)=e^{-\sigma^2t}a^0$ and
+$f(t)=|(K-\sigma^2 I)a|$. Then
+\[
+ f(t)\le o(1)|a-a_0|+O_{\log}(d^{-1/2}),\quad
+ \dot a-\dot a_0=-\sigma^2(a-a_0)
+          +\bn-Cq-(K-\sigma^2 I)a.
+\]
+Integrating with the damping, up to any earlier time,
+gives $\int f\le o(1)\sqrt M\int|q|+O_{\log}(d^{-1/2})$.
+The equation for $q$, with damping at least $c_2 M$,
+now yields
+\[
+ \int_0^t |q|\lesssim O_{\log}(1/M)+
+                           \int_0^t |a|^2 |a|_\infty
+\]
+since $D=o(1/M)$ and $1/\sqrt{Md}\le 1/M$. The individual
+readouts, using the off-diagonal row bound on $K$, give
+$|a(t)|_\infty\lesssim O_{\log}(1/M)+\int_0^t |q|$.
+Gronwall thus gives
+$\sup |a|_\infty+\int(|q|+|G_U|)\pl 1/M$.
+For each row $\int|(G_U)_i|\pl M^{-2}$. Together with
+\eqref{eq:effective} these estimates close the stops for
+$U,S,T$, since the extra $TG_U$ has norm at most $C|G_U|$.
+For the stability budget $\int N|q|^2\lesssim1$ follows
+from $\sqrt M|q|\lesssim|\dot a|+|\bn|+|a|$
+and energy dissipation. Every other term in $N\Theta$ has
+$o(1)$ integral by the estimates just proved.
+
+To finish the readout estimate, throughout these neighborhoods
+of initialization we have $|\hv A|+|\hv p|\pl\sqrt m$.
+Differentiating \eqref{eq:saddle} gives
+\begin{equation}\label{eq:crudederiv}
+ |\delta\hv A|+|\delta\hv p|
+  \pl (1+|\hv A|_\infty/\sqrt d)\,|\delta Z|.
+\end{equation}
+Indeed the $\delta K$ term uses \eqref{eq:stack} with
+$D\sqrt m/\sqrt d=o(1)$ and
+$\|\delta L_0\|\lesssim|\delta Z|/\sqrt m$.
+At first use $|\hv A|_\infty\pl 1+D\sqrt m+\sqrt{m/M}\pl\sqrt d$
+from its individual equation. The error $E=A-\hv A$ satisfies
+\[
+              \dot E=-(K+CC^\top)E-\dot{\hv A}.
+\]
+Its initial value is polynomially bounded. We record a detail
+about the forcing, since a bound on maximum row displacement
+does not directly give a small Frobenius velocity.
+At $t_b/4$ and later $|a|\pl D$ for large $C_b$.
+The preceding damped equation for $q$ gives
+$|q|\pl D/\sqrt M+D^2$ on $[t_b/3,t_b]$.
+The individual readout equations then give
+$|a|_\infty\pl D/\sqrt M+D^2$ after $t_b/2$.
+Consequently
+\[
+ |\dot Z|\pl \sqrt d\,M D(D/\sqrt M+D^2)=O(d^{-c_1})
+\]
+there. This proves $|E|\le d^{-c_1}$ on the last quarter
+by \eqref{eq:crudederiv}. For $Q=p-\hv p$ use
+\begin{equation}\label{eq:fast}
+ \dot Q/M=-L_0^\top L_0 Q-L_0^\top(KE+\dot{\hv A})
+                                  +\dot L_0^\top E.
+\end{equation}
+The damping at rate $c_2 M$ gives the claimed final bound.
+
+\subsection{The scalar race}
+Take independent standard normals $\omega_{ij}$ for
+$i\le m,j\in I$, with
+$\max |z_{ij}^0-\omega_{ij}|\pl M^{-1/2}$.
+For direct training these are the initial entries themselves.
+For factored training use the first three columns of the
+standard array from Lemma~\ref{lem:geom}, by Gaussian tails
+conditional on $W^0$. Start $\zeta_{i,I}$ at these entries
+and the other coordinates at $z_{ij}^0$, and solve
+\[
+ \zeta_i'=\sigma^{-2}r(\zeta_i)\partial r(\zeta_i),\qquad
+ v_i'=\kappa\prod_{j\in I}(\omega_{ij}^2+v_i),\quad
+ \kappa=2\gamma^2/\sigma^2.
+\]
+Here $v_i(0)=0$ and $(\zeta_{ij})^2=\omega_{ij}^2+v_i$ on
+$I$. Define
+\[
+ \tau_c=(2\kappa)^{-1}(3/(2\log m))^2,\qquad
+ B_1=(\log d)^{20},
+\]
+and let $\tau_0$ be the first hitting time of $B_1^2$ by
+any $v_i$. With high probability $\tau_0\sim\tau_c$, one
+row $*$ wins, and the other rows stay below $B_1^2/100$
+through $\tau_0+\tau_c/(3(\log d)^4)$.
+On these respective intervals, with $h=1+\max_i|\zeta_{i,I}|$
+over the included rows,
+\begin{equation}\label{eq:h}
+ \int h^4\,\dd\tau=O(\log\log d),\qquad
+ \int h^2\,\dd\tau=o(1),\qquad
+ \textstyle\sum_i|\zeta_{i,I}|^6=O(m).
+\end{equation}
+
+For details, as in \cite{parity}, the explosion times are
+$T_i=\int_0^\infty \dd v/(\kappa\prod_j(\omega_{ij}^2+v))$.
+At squared radius $u$ in three dimensions their minimum is
+$(3/u)^2/(2\kappa)$, attained at equal absolute entries by
+the arithmetic-geometric mean inequality. The largest squared
+radius is $(2+o(1))\log m$, also in any fixed open cone, proving
+the time asymptotic by continuity near equal directions.
+The top two times in increasing order have gap at least
+$\tau_c/(\log d)^4$ with high probability. Indeed
+$(2\kappa T_i)^{-1/2}$ is a chi-square variable times an
+independent directional factor at most $1/3$. Both largest
+values are at least $c_5\log m$ with high probability,
+using two halves of the sample. Directions with factor below
+a sufficiently small constant produce such values with
+probability $o(1/m)$. On the remaining directions the density
+of such a value is bounded by a constant times its upper tail,
+by the bounded hazard rate of a chi-square variable. Integrate
+over directions. If $F_0$ is the full distribution function,
+the probability of a gap below $l=o(1)$ for the largest values
+in this range is at most
+$C l m(m-1)\int F_0^{m-2}(1-F_0)\,\dd F_0+o(1)=o(1)$.
+Use $l=(\log d)^{-2}$ and transform back.
+At $v=B_1^2$ the remaining time is comparable to $B_1^{-4}$,
+whereas at any positive $v$ it is at most $C/v^2$.
+These give the separation and, since
+$h^4\lesssim (\log d)^2+(\min_i T_i-\tau)^{-1}$,
+the first two integrals. For the last bound the rows starting
+below $(\log d)^{1/4}$ in length on $I$ change by $o(1)$
+by their equation. The remaining fraction beats any inverse
+logarithm by Gaussian tails, proving the moment bound.
+
+\subsection{Tracking the independent rows}
+We prove
+\begin{align}
+ \max_i |z_i-\zeta_i|+|A-\hv A|+|p-\hv p|
+       &\le d^{-c_1},\notag\\
+ \max_i|\hv A_i-r(z_i)/\sigma^2|&\le d^{-c_1},
+ \qquad |\hv p|\pl \sqrt d                                \label{eq:track}
+\end{align}
+from $t_b$ through $t=D_t\tau_0$, with probability tending
+to one. We will also need these statements with a specified
+row deleted at an integer time, using the equations
+\eqref{eq:effective} on the remaining list, deleting the
+corresponding row and column in $T$ and retaining $S$.
+At deletion reset the readout to its optimum. We require
+this version only for the winner deleted at time
+$t_0=\lfloor D_t\tau_0\rfloor$, continuing through the longer
+interval of \eqref{eq:h}. The deleted flow is auxiliary and
+provides no change to the algorithm.
+
+Here are full details of the continuation. Assume provisionally
+that the maximum row and readout errors in the first line
+of \eqref{eq:track} are below $d^{-\nu}$, for sufficiently
+small fixed $\nu>0$. Assume also
+\[
+ |\hv A|_\infty\le C h^3,\qquad
+ |\hv A|+|\hv p|\le C\sqrt m.
+\]
+The length bound follows from \eqref{eq:saddle}, \eqref{eq:R}
+and \eqref{eq:h}. The trajectory has total movement $o(\sqrt M)$
+as required for the Gram bounds: the independent rows move
+by $o(1)$ on average in squared length by the last argument
+for \eqref{eq:h}, and $\sqrt{m/d}=\sqrt M$.
+Use the usual fixed loose stops on $S,T$. In this neighborhood
+\begin{equation}\label{eq:field}
+ |\mathcal B|\lesssim \sqrt m\,h^2,\qquad
+ |\delta\hv{\mathcal B}|+|\delta\hv A|+|\delta\hv p|
+                                         \pl |\delta Z|.
+\end{equation}
+Indeed the tested gradient in \eqref{eq:scaled} has size
+$O(h^2)$, since its $K$ term is
+$O_{\log}((1+D\sqrt m)/\sqrt d)=o(1)$ and its linear term
+$O(|p|/\sqrt m)=O(1)$. Use \eqref{eq:crudederiv} and
+differentiate the field. With coefficients fixed the derivative
+of the $K$ part of the field is half the Hessian in $Z$ of
+$\hv A^\top K\hv A$, bounded by \eqref{eq:stack} divided by
+$d$. The $L_0$ terms use its single-row derivatives of orders
+one and two bounded by $C/\sqrt m$ and $C/\sqrt{md}$,
+respectively. Variations of the coefficients in the field
+cost at most their length times logarithms by the first
+bound of \eqref{eq:stack} and the same row estimates.
+The derivative assertions apply also between endpoints at
+polylogarithmic distance in $Z$ satisfying the stated bounds.
+On that segment \eqref{eq:crudederiv} with its crude bound
+first keeps $|\hv A|_\infty$ polylogarithmic, which suffices
+for the derivative estimates.
+
+Consequently $\int|G_U|\lesssim\sqrt M/N$ by
+\eqref{eq:h}, with the part after $t_b$ actually
+$o(\sqrt M/N)$. In the factored case
+$\|T-T^0\|+\|S-S^0\|=o(1)$ by \eqref{eq:effective}, referring
+to the corresponding blocks after a deletion.
+Also $\int N\Theta=O(\log\log d)$.
+Indeed $|q|\lesssim d^{-1}$,
+$x\lesssim h/\sqrt d$, $|a|_\infty\lesssim h^3/b$,
+$|a|\lesssim D$, and the terms with logarithmic losses
+in \eqref{eq:theta} are all $o(d^{-2})$. Finally
+$|\dot Z|\pl\sqrt m/D_t\le d^{-c_1}$. The contracting error
+equations of the initial interval, including \eqref{eq:fast},
+thus give improved readout tracking. For the reset the initial
+tracking error is zero.
+
+We can now use \eqref{eq:lips}. For the deleted paths impose
+the same bounds before and after the specified switch. Resetting
+the readout preserves the Lipschitz bound up to logarithms
+by \eqref{eq:crudederiv}, and there are polynomially many
+row and time choices. For each of the following concentration
+steps use just the invariant estimates needed for the Lipschitz
+bounds, with sufficiently large fixed constants and logarithmic
+powers, on the portion up to the chosen time. In particular
+one need not assume any condition on the identity of the
+winner or on $\zeta$. Use the following symmetries of the
+flow (before and after a specified switch).
+\begin{itemize}
+ \item Flipping a nuisance input coordinate, or flipping a
+ pair in $I$, preserves the labels. Each coordinate of $\hv p$
+ is odd under one such transformation, and has restricted
+ Lipschitz constant at most a logarithmic power by
+ \eqref{eq:field}. Thus $|\hv p|\pl\sqrt d$.
+ \item Flipping one row $u_i,a_i$ and the corresponding row
+ and column of $T$ preserves the predictions. On the subset
+ just obtained, $L_0(u_i)^\top\hv p$ is odd and has Lipschitz
+ bound $O_{\log}(1/\sqrt M)$ by the product rule and
+ \eqref{eq:field}. Likewise the off-diagonal quantity
+ $\sum_{j\ne i} K(u_i,u_j)\hv A_j$ is odd with Lipschitz
+ bound $O_{\log}(D+D\sqrt m/\sqrt d)$ by
+ \eqref{eq:K}--\eqref{eq:stack}. Both bounds are inverse
+ powers of $d$. The same arguments work at an omitted row
+ held fixed at its value at the switch, with only the other
+ rows in the sum. In this case use the original row flip
+ before deletion. The segment bounds continue to hold with
+ that row adjoined.
+ \item Each entry of $T\hv{\mathcal B}$ is odd under the
+ corresponding row flip. Its Lipschitz bound is
+ $O_{\log}(1)$ by \eqref{eq:lips} and \eqref{eq:field}.
+ Thus the maximum row length of $T\hv{\mathcal B}$ is
+ $O_{\log}(\sqrt d)=o(M)$ in the factored model.
+\end{itemize}
+At $t_b$ the first two tests require only
+\eqref{eq:crudederiv} with the crude bound for $|\hv A|_\infty$,
+so there is no need to assume the initial individual fitted
+coefficients small. The same applies just at a reset.
+
+The saddle equation now gives
+$|\hv A_i-r(z_i)/\sigma^2|\le d^{-c_1}$ by the diagonal
+bound in \eqref{eq:R}. In \eqref{eq:scaled} the linear gradient
+is $O_{\log}(1/\sqrt M)$ by the improved $p$ estimate,
+and the $K$ term is already polynomially small.
+Readout tracking gives $|\mathcal B-\hv{\mathcal B}|\le d^{-c_1}$
+by the coefficient estimates in \eqref{eq:field}. Since
+$\|S/M-I\|\lesssim M^{-1/2}$ in the factored case, each row
+equation thus differs from
+$\sigma^{-2}r(z_i)\partial r(z_i)$ by at most $d^{-c_1}$.
+The Lipschitz bound of this last field is $C h^4$ without
+logarithmic losses. Gronwall using \eqref{eq:h} proves
+the row tracking with a polynomial improvement for small
+enough $\nu$, closing the continuation from \eqref{eq:burn}.
+Over the initial physical interval the independent row
+displacement is $O_{\log}(1/D_t)$.
+This proves \eqref{eq:track}, including the longer deleted path.
+
+In particular $|a|+|q|=o(1)$ and $|\bn|\pl D$ between
+$t_b$ and $D_t\tau_0$ in the full system, giving squared
+error $1+o(1)$ there. This proves the early population claims
+for both networks.

@@ -1,0 +1,245 @@
+\section{The frame estimates for general degree}
+\label{sec:frames}
+A row of a matrix of functions is one scalar function.
+Its Gram matrix uses population inner products unless
+the empirical measure is specified. Let $\chi$ be the
+column of odd characters through $k$, and let $\Lambda$
+be diagonal with entry $\sqrt{m/d^j}$ at degree $j$.
+For a matrix $A$ of functions write
+$PA=L_A\Lambda\chi$. Set $M=m/d$, $N=m/d^k$.
+For independent standard normals $G,G'$ and scalar
+$\psi$ write
+\[
+ K_\psi(t)=\E\psi(G)\psi(tG+\sqrt{1-t^2}G').
+\]
+Set $q_1=\E\phi(G)^2$, $\kappa=\E\phi'(\sqrt{q_1}G)$,
+$K_1=K_\phi$, and
+\[
+ K_2(t)=K_\psi(K_1(t)/q_1),\qquad
+           \psi(u)=\phi(\sqrt{q_1}u)-\kappa\sqrt{q_1}u,\qquad
+ \sigma_i^2=K_i(1)-\sum_{j\le k}K_i^{(j)}(0)/j!.
+\]
+The series at zero have nonnegative coefficients by
+Gaussian Hermite expansion, and $\sigma_i^2>0$.
+In fact every odd Hermite coefficient of tanh is
+nonzero by integration by parts and the strictly
+positive Fourier transform of $\phi'$. Define
+\[
+ G_1=P^\perp h^0,\qquad
+ G_2=P^\perp(\phi(z^0)-\kappa z^0),\qquad
+ B_1=L_{h^0},\quad B_2=L_{\phi(z^0)} .
+\]
+The symbol $G_i$ here denotes a family of functions.
+
+\begin{lemma}\label{lem:frame}
+With high probability the $B_i,G_i$ have bounded
+operator norm. The $B_i$ have smallest singular value
+bounded below, for $B_2$ even after any sufficiently
+small constant fraction of rows is removed. Also
+\[
+ \frac1{\sqrt m}|G_iG_j^\top-
+             \one_{i=j}\sigma_i^2\mathrm{Id}|\le\sm,\qquad
+      \sup_x|G_i(x)|\lesssim\sqrt m .
+\]
+The Gram of the concatenated list $(\chi,G_1,G_2)$
+changes by at most $\sm$ in operator norm on passing
+to sample inner products.
+\end{lemma}
+
+We state the derivative estimate at the same time.
+Set $M_i=\phi'(z_i^0)-\kappa$. For $1\le r\le l\le k$,
+$r\equiv l\bmod 2$, stack the functions
+\begin{equation}\label{eq:stack}
+             \phi^{(r)}(z_i^0)\,\frac{X^{\otimes l}}{d^{l/2}}
+\end{equation}
+over the ordered tensor coordinates and all rows $i$,
+using $M_i$ for the scalar if $r=1$.
+\begin{lemma}\label{lem:mask}
+For each such stack $U$, $\|L_U\|\lesssim1$ and
+$\|P^\perp U\|\le\sm$ in population and sample
+function norms. Also $\|(M_i)_i\|/\sqrt m\le\sm$
+on both spaces.
+\end{lemma}
+
+\begin{proof}[Proof of both lemmas]
+We give the degree estimates for the argument of
+\cite{cubic}. Put $t=x^\top x'/d$ in kernels below,
+and use pointwise kernel products. For a smooth odd
+function $K(t)$ the diagonal Walsh eigenvalues are
+$O(d^{-j})$ on level $j\le k$ and $O(d^{-k-2})$
+above $k$. The trace on a fixed level $j\le k$ equals
+$K^{(j)}(0)/j!+\sm$. Indeed $\|t\|_p=O_p(d^{-1/2})$
+for every fixed finite $p$. Taylor expand to at
+least order $2k+5$ and use the Hilbert--Schmidt
+remainder. The eigenvalue of $t^a$ on level $j$ is
+zero for $a<j$, and at most $C_a d^{-(a+j)/2}$
+otherwise by pairing the unprescribed indices.
+At $a=j$ the eigenvalue is $j!/d^j$.
+This applies to the Gaussian kernels by bounded
+derivatives, with endpoint bounds obtained by
+continuity.
+
+We use matrix concentration as in \cite{cubic}.
+For independent positive operators of norm at most
+$A$ with polynomial trace of their expected sum
+$K_*$, the tail for the sum norm at $u$ is bounded by
+\[
+ \frac{v\exp(v\|K_*\|)\tr K_*}{e^{\theta u}-1},
+                  \qquad v=(e^{\theta A}-1)/A.
+\]
+This follows by subtracting the trace of the identity
+in the trace exponential inequality \cite{tropp}.
+In particular a bounded summand and inverse-power
+mean norm give bounded sum norm with high probability
+by taking $\theta$ a small multiple of $\log d$.
+For an inverse-power summand and bounded mean norm use
+$\theta=1/A$. For the first layer use the kernel $K_1$,
+that each feature is bounded, and each row of $B_1$
+has squared norm at most $1/N$. This proves the
+first-layer operator estimates, with the positive
+low eigenvalues giving the lower bound. For the
+normalized Gram estimate, off-diagonal squared
+inner products of independent high rows have
+expectation $O(d^{-k-2})$ by the high covariance norm.
+Row norms concentrate with Lipschitz constant
+$d^{-1/2}$ in a Gaussian row by input isotropy.
+In particular the full feature matrix $h^0$ has
+operator norm $O(\sqrt M)$.
+
+\paragraph{Conditional covariances.}
+Set $Q=m^{-1}h^0(x)^\top h^0(x')$, $E=Q-K_1(t)$
+and $b_0(x)=Q(x,x)-q_1$. In every needed fixed
+moment,
+\[
+       \|E\|_p+\|b_0\|_p\pl m^{-1/2},\qquad
+                  \|Q\|_p\lesssim_p d^{-1/2}
+\]
+by independent bounded summands and Markov with
+logarithmic slack. Uniformly on the cube
+$|b_0|\lesssim\sqrt{d/m}$ by a union bound.
+Consider the conditional covariance, meaning uncentered
+second moment, of a row of $\phi(z^0)-\kappa z^0$,
+or a full block in \eqref{eq:stack} contributed by
+one row. The latter kernel includes the factor $t^l$,
+and we take $l=0$ for the former. Expanding in the
+Gaussian covariance $Q$ at zero gives terms
+\begin{equation}\label{eq:type}
+             b(x)b(x')\, t^l Q^a/a!,
+\end{equation}
+where $b(x)$ is the Gaussian average of derivative
+order $a$ of the scalar factor at variance $q_1+b_0(x)$.
+It is a constant plus $O(|b_0(x)|)$.
+The bounded derivatives give this expansion with
+a remainder $O(|Q|^{2k+6})$ after order $2k+5$,
+by Gaussian integration by parts. Terms have
+$l+a$ odd. With the constant multipliers, all terms
+have $l+a\ge3$, because the first-order part was
+removed for $l=0$ and the mask centered at $l=1$.
+For the only possible terms of total order one the
+constant multiplier vanishes.
+
+Here is a convenient estimate valid for all higher
+orders. Before multipliers, every $t^l Q^a$ with
+$l+a\ge3$ odd has operator norms
+\begin{equation}\label{eq:cov}
+             O(d^{-j})\quad\text{on odd levels } j\le k,
+       \qquad m^{-1}\sm\quad\text{on the complement}
+\end{equation}
+for the corresponding diagonal blocks. For $a=0$
+use the deterministic estimate. Otherwise expand
+\[
+ t^l Q^a=a\, t^l K_1^{a-1} Q
+                   -(a-1)t^l K_1^a+\text{remainder}.
+\]
+The remainder is zero for $a=1$ and otherwise has
+Hilbert--Schmidt norm $\pl d^{-1/2}/m$ or smaller by
+the moment estimates on the two or more factors
+of $E$ and the remaining factors. The deterministic
+term obeys the bounds. For the term with $Q$ put
+$D=t^l K_1^{a-1}$. This is a positive kernel of
+norm $O(d^{-1})$ by its Hilbert--Schmidt norm.
+The kernel $m D Q$ is a sum of independent positive
+operators given by multiplying $D$ on both sides
+by a bounded feature. Each has norm $O(d^{-1})$
+and bounded trace. Apply the preceding concentration
+bound on the high block, and separately on each
+low level after scaling by $d^j/m$. The mean is
+controlled by the deterministic kernel $D K_1$.
+This proves \eqref{eq:cov}.
+
+Multipliers in \eqref{eq:type} preserve the estimates.
+In fact each positive kernel with the indicated
+bounds is dominated by a constant times
+$\sum_{j\ {\rm odd}\le k}d^{-j}P_j+m^{-1}\sm P^\perp$
+by Cauchy--Schwarz across the fixed number of blocks.
+For the two exceptional kernels $Q,t$ one has the
+same domination with $O(m^{-1})$ in place of
+$m^{-1}\sm$, by the first-layer estimate. On any
+low space multiplication by $O(|b_0|)$ has operator
+norm $\pl m^{-1/2}$ into full $L^2$, by H\"older
+and hypercontractivity \cite{od}. On the high space
+use the sup norm bound on $b_0$. Thus the quadratic
+form with both varying factors has norm $m^{-1}\sm$,
+and the terms with a single varying factor are
+handled by Cauchy--Schwarz. The Taylor remainder
+is negligible. All these kernels act on odd functions.
+
+For the unprojected second-layer innovation the
+conditional covariance differs from $K_2$ by
+$m^{-1/2}\sm$ in Hilbert--Schmidt norm. Indeed replacing
+$Q^a$ by $K_1^a$ for $a\ge3$ costs $\pl d^{-1}/\sqrt m$
+by the moment bounds, variations of multipliers at
+these orders cost still less, and the order-one term
+costs $\pl d^{-1/2}/m$. Its total trace differs by
+$\sm$ from $K_2(1)$ directly by $b_0$. Since the
+low rank is $O(d^k)$, subtracting the low trace
+gives conditional high trace $\sigma_2^2+\sm$.
+
+\paragraph{Concentration and sampling.}
+For the second-layer rows, conditional independence,
+the covariance bounds and the same trace argument
+now give the upper operator bounds. More explicitly
+before applying concentration one can truncate the
+innovation row norm at a fixed constant: the
+conditional Lipschitz constant is $O(\|h^0\|/\sqrt m)
+=O(d^{-1/2})$, so the truncation affects no sampled
+row with high probability. Treat $\kappa z^0$
+separately via $\|V^0\|\lesssim1$ when bounding
+$B_2$. The normalized Gram estimate follows by
+the same norm concentration and the conditional
+covariance bound $m^{-1}\sm$ against other high
+rows. For $B_2$'s lower bound, its row's linear
+component in the Gaussian weights is the normalized
+low projection of
+$(\kappa+O(|b_0|))z_i^0$. In every unit direction
+after multiplying by $\sqrt m$, this has standard
+deviation bounded below by the first-layer lower
+bound and the exceptional $Q$ estimate with two
+varying factors. The full second moment after
+scaling is bounded by the covariance estimates.
+Testing against the standardized Gaussian component
+truncated at a large fixed constant therefore gives
+a uniform positive lower bound on the first absolute
+moment. Cauchy--Schwarz gives a fixed small-ball
+probability. A binomial bound and a fixed fine net
+of size $\exp(O(d^k))$ prove the assertion, including
+deletion of a small fraction of rows, by the upper
+operator bound.
+
+For \eqref{eq:stack} each row block's squared operator
+norm is $O(1/d)$ before projection by the norm of
+$t^l$ and bounded scalar multiplication. The trace
+argument with \eqref{eq:cov} gives the stack bounds.
+For the mask alone the conditional kernel starts
+with the varying-mean product and then $Q^2$, of
+inverse-power Hilbert--Schmidt size. Apply the
+same argument after normalization. The pointwise
+squared lengths of all stacked lists and their
+low and high parts are $O(m)$ by the low matrix
+bounds, $\|V^0\|\lesssim1$ and $|\Lambda\chi|^2=O(m)$.
+Matrix Bernstein over the inputs therefore gives
+the asserted sample Gram estimates on the high
+lists and the unscaled $\chi$ since $n/m\ge d^\epsilon$.
+It also transfers the first-layer operator bound used
+in Section~\ref{sec:law}.
+\end{proof}

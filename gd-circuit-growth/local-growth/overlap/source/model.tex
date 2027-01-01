@@ -1,0 +1,178 @@
+\section{A class of teachers with shared inputs}
+
+Let $X$ consist of $d$ independent uniform signs, and
+$\phi=\tanh$. Consider the regression function
+\[
+ f(X)=\frac1q\sum_{j=1}^q\phi\!\left(
+      (\log 2)\Big(X_0+\sum_{i\in D_j}X_i\Big)\right).
+\]
+The $D_j$ are disjoint groups of four bits. The added bit
+$X_0$ matters just as much as any of those four, and
+matters to \emph{every} group. Fix $q$ and let the input
+dimension tend to infinity. A wide network trained on
+a single sample of binary labels with conditional mean
+$f$ learns this rule to vanishing test mean squared error
+against $f$. One neuron learns each vote, including its
+dependence on the shared bit. The learner is never told
+that there are $q$ rules, that they share an input or
+that the weights within a rule are equal.
+
+Here is the general statement. Write $\Pi$ for orthogonal
+projection in $L^2$ onto the span of the bits, $P=I-\Pi$.
+The same convention applies when adjoining an independent
+standard normal $G$, including $G$ among the linear terms.
+Use $|\cdot|$ for Euclidean length and $\|\cdot\|_2$ for
+root mean square. Define
+\[
+ c_3=-\E\phi'''(G)>0,\qquad
+ \sigma^2=\|P\phi(G)\|_2^2>0,\qquad \kappa=c_3^2/\sigma^2 .
+\]
+The signs follow by Gaussian integration by parts and
+nonlinearity. For a function $g$ of a fixed list of bits put
+\[
+ Q_g(z)=-\sum_{i<l<k}\E[g(X)X_i X_l X_k]\,z_i z_l z_k,
+ \qquad \lambda_g=\max_{|z|=1}Q_g(z).
+\]
+
+\paragraph{Reference rules.}
+Take a fixed number $q$ of fixed finite sets $I_j$
+with $|I_j\cap I_l|\le1$ for $j\ne l$. Choose a
+reference rule of the form $g=c\phi(w^\top X)$,
+$c>0$, on each, satisfying the
+following conditions from \cite{seq}.
+\begin{enumerate}
+ \item $\lambda_g>0$ with unique maximizing direction
+ $\theta$ and strictly negative spherical Hessian there.
+ \item The function
+ \[
+   J(a,p)=\tfrac12\|P(g-a\phi(p^\top(X,G)))\|_2^2
+ \]
+ has positive definite Hessian at $(c,(w,0))$.
+ \item Run Euclidean gradient flow of $J$ starting at
+ \[
+       p=e_G+r(\theta,0),\qquad a=c_3\lambda_g r^3/\sigma^2 .
+ \]
+ For every sufficiently small fixed $\rho>0$, as $r\to0^+$
+ the first crossing of $|p-e_G|=\rho$ occurs and from
+ there the flow enters each prescribed neighborhood of
+ $(c,(w,0))$ in bounded additional time, uniformly in
+ sufficiently small $r$.
+\end{enumerate}
+These are conditions on the finite reference rules alone.
+Here $e_G$ is the unit vector in the extra Gaussian
+coordinate. Two choices of $g$ on five bits, up to sign
+changes of inputs, are $c\phi(h\sum X_i)$ for $h=\log 2$
+and any $0<c\le1$, or for all sufficiently large fixed $h$
+and sufficiently small fixed $c>0$ depending on $h$.
+See \cite{analytic,five} and the example in \cite{seq}.
+
+\paragraph{Two choices of reference family.}
+We allow either of the following.
+\begin{enumerate}
+\item \textbf{Forests of five-bit votes.}
+Every $I_j$ has size five. Form the bipartite graph with
+one vertex per rule and one per bit, linking each rule
+to each of its five bits. Require that this graph have
+no cycles. A chain of rules, a tree with branching, and
+the common bit example above are all allowed. Each
+reference rule is $c\phi(h\sum_{i\in I_j}s_{ji}X_i)$
+with arbitrary signs $s_{ji}$, using the same pair
+$(c,h)$ for all rules. Choose either
+\[
+ h=\log 2,\quad 0<c\le1,\qquad\text{or}\qquad
+ h=s_*,\quad 0<c\le a_* ,
+\]
+where $s_*=\operatorname{arctanh}\sqrt{2/\sqrt3-1}$ and
+$a_*$ is the readout in Section~\ref{sec:selector}.
+The second range follows from \cite{sym} as explained
+there.
+\item \textbf{Private reference rules.}
+Allow any overlap pattern subject to the pairwise bound.
+Each reference rule uses only private bits in its set,
+meaning bits in no other set. Apart from this, any
+rules satisfying the three tests are allowed, of
+arbitrary fixed sizes and strengths.
+\end{enumerate}
+
+\paragraph{Perturbations.}
+Starting from either reference family, change each
+readout and weight vector by at most $\xi$ in
+Euclidean norm, using all the bits in $I_j$.
+Write the resulting rules as
+\[
+         g_j=c_j\phi(w_j^\top X),\qquad
+         \lambda_j=\lambda_{g_j},\qquad T_j=\lambda_j^{-2}.
+\]
+Hold all these coefficients fixed as $d\to\infty$.
+The perturbations may split any ties among the
+reference strengths.
+
+Training labels $Y$ may have any uniformly bounded law with
+\begin{equation}\label{eq:target}
+    f(X)=\E[Y\mid X]=l^\top X+\sum_{j=1}^q g_j+R.
+\end{equation}
+The linear term and positions may vary with $d$. The
+optional error $R$ has fixed coefficients on a fixed finite
+number of bits. Each Walsh monomial $\chi_A=\prod_{i\in A}X_i$
+in $R$ must satisfy
+\begin{equation}\label{eq:extra}
+                  |A|\ge5,\qquad |A\setminus I_j|\ge3
+                                           \quad\text{for all }j.
+\end{equation}
+In particular $R=0$ is allowed.
+
+\paragraph{Training.}
+Train the bias-free network with independent initial entries
+\[
+       F(X)=\sum_{i=1}^m a_i \phi(u_i^\top X),\qquad
+       u_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m).
+\]
+Use full-batch gradient descent on half the sample mean
+squared loss on one sample of $n$ independent examples,
+updating every entry at the same fixed step size $\eta$.
+For fixed $0<\alpha\le1/100$ and $\epsilon>0$, take
+\[
+   m=\lceil d^{2+\alpha}\rceil,\qquad
+   n\ge d^{3+\epsilon},\qquad 0<\eta\le d^{-600}
+\]
+with $n,\eta^{-1}$ polynomial. Time counts steps times $\eta$,
+rounded to a step. Put
+\[
+             t_0=\frac{d^2}{12\kappa(2\log m)^2}.
+\]
+
+\begin{theorem}\label{th:main}
+For sufficiently small fixed $\xi>0$ the following hold
+with probability tending to one.
+\begin{enumerate}
+ \item At each fixed $v>0$ outside $\{T_1,\ldots,T_q\}$,
+ the predicted function at time $vt_0$ differs by $o(1)$
+ in root mean square on fresh inputs from
+ \[
+           \Pi f+\sum_{j:T_j<v}P g_j.
+ \]
+ Its squared error against $f$ is
+ $\|R\|_2^2+\sum_{j:T_j>v}\|P g_j\|_2^2+o(1)$.
+ \item On disjoint time intervals with both endpoints
+ asymptotic to $T_j t_0$, one neuron per rule moves
+ from $o(1)$ readout and $o(1)$ displacement from its
+ initial input row to within $o(1)$ of $(c_j,w_j)$,
+ up to simultaneous sign. These fitted neurons remain
+ that close through $d^2$. All unselected neurons have
+ $o(1)$ readouts and $o(1)$ displacements through $d^2$.
+ \item At $d^2$ the squared error against $f$ is
+ $\|R\|_2^2+o(1)$. This matches, to $o(1)$, the minimum
+ error over predictors consisting of $q$ tanh neurons
+ and an arbitrary linear function, with the neurons in
+ a fixed Euclidean neighborhood of the teacher.
+ The neighborhood has radius independent of dimension
+ and allows all input coordinates.
+\end{enumerate}
+\end{theorem}
+Test error against $Y$ includes the additional term
+$\E\operatorname{Var}(Y\mid X)$. The theorem gives strong
+learning against $f$ when $R=0$, at a single stopping time
+independent of the label law. It places no smallness
+requirement on $R$ beyond the fixed bounds in the model.
+With $0<\epsilon<\alpha$ the number of parameters can exceed
+the number of training examples by a power of $d$.

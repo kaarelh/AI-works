@@ -1,0 +1,189 @@
+\section{Approximating the moving direction by a short list}
+\label{sec:paths}
+
+We now construct the lists used in \eqref{eq:tube}.
+This construction is only for the proof. The training
+algorithm neither knows $Q$ nor constructs any list.
+
+\paragraph{An equation using displacement as the clock.}
+For $x_b/2\le x\le\delta$ write
+\[
+    M_x(\theta)=x^{-k}T(w^0+x\theta),\qquad
+    q_x(\theta)=q(w^0+x\theta),\qquad
+          E_x=x+N^{C_1}/(\sqrt d\,x).
+\]
+On $|\theta|\le2$, in the norm of two continuous derivatives
+in $\theta$ (using operator norms),
+\begin{equation}\label{eq:taylor}
+    M_x=\nu Q+O(E_x),\qquad
+    q_x=\sigma^2+O(x+\tf(d^{-1/2})).
+\end{equation}
+For the first assertion expand $R(g_*+\sqrt d\,x\theta)$
+through total order $k$ at $g_*$ and divide by $y^k$.
+Use Lemma~\ref{lem:jet} at initialization and
+$[Q](g_*)\le N^{C_1}$ from Gaussian moments. The directional
+remainder of order $k+1$ costs $C d^{-1/2}$ before
+multiplication by $y^{k+1}$, by the moment bounds on unit
+linear forms. The same argument with up to two free unit
+directions proves the derivative estimates. For $q$ use
+\eqref{eq:stacks} at initialization and bounded physical
+derivatives. Here all logarithmic powers needed in $C_1$
+are independent of $A_0$, which we take larger than
+$C_1+10$.
+
+For a variable $u$ in a fixed compact subset of $(0,\infty)$
+define
+\begin{align}
+ F_x(\theta,u)&=\nabla_\theta M_x(\theta)-
+                          \tfrac12 u\nabla_\theta q_x(\theta),
+             &d_x(\theta,u)&=\theta^\top F_x(\theta,u),\notag\\
+ G_x(\theta,u)&=F_x(\theta,u)/d_x(\theta,u),
+             &J_x(\theta,u)&=\frac{M_x(\theta)-q_x(\theta)u}
+                                             {u\,d_x(\theta,u)} .
+                                                       \label{eq:fields}
+\end{align}
+On the region $|\theta|\le2$ and $Q(\theta)\ge\lambda/4$,
+$d_x=k\nu Q(\theta)+O(E_x)$ is bounded away from zero
+for small enough $\delta$. In the clock $s=\log(x/x_b)$,
+\eqref{eq:effective} gives
+\begin{align}
+  \dot x&=u x^{2k-1}(d_x+O(\mathcal E_y)),\notag\\
+ \frac{\dd\theta}{\dd s}&=G_x-\theta+O(\mathcal E_y),\qquad
+ \frac{\dd u}{\dd s}=x^{-2k+2}\big(J_x+O(\mathcal E_y)\big)-k u .
+                                                       \label{eq:clock}
+\end{align}
+The first line is in physical time as before. On the stated
+region $J_x$ has bounded derivatives and
+\begin{equation}\label{eq:contract}
+                    \partial_u J_x\le-c<0.
+\end{equation}
+Indeed its derivative is $-M_x/(u^2d_x)+O(x)$, since
+$\partial_u d_x=O(x)$.
+
+\paragraph{Only a bounded number of directions require resets.}
+Given a small fixed $a>0$, let $\PR$ project onto the left
+singular vectors of the flattened tensor of $Q$ with singular
+values at least $a$. Its dimension is at most $1/(k!a^2)$.
+Write $\Pro=I-\PR$. For all $|\theta|\le2$,
+\[
+       |\Pro\nabla Q(\theta)|+\|\Pro D^2Q(\theta)\|\le C_k a.
+\]
+In fact the derivatives are contractions of the tensor with
+copies of $\theta$ and unit vectors in all but the first
+slot. By \eqref{eq:taylor} and \eqref{eq:fields} we have
+\begin{align}
+ \|D_\theta G_x\|+\|D_\theta J_x\|&\le C,\qquad
+                     |\partial_u G_x|\le C x,\notag\\
+ \|\Pro D_\theta G_x\|&\le C(a+E_x).
+                                                       \label{eq:flat}
+\end{align}
+The constants are independent of $a$.
+It is the derivative of $G_x$ itself here, since the
+$-\theta$ in \eqref{eq:clock} cancels when comparing the
+physical displacements $x\theta$.
+
+\begin{lemma}\label{lem:list}
+Fix constants in \eqref{eq:hyp} and suppose a path on an
+interval starting at $t_0$ has initial data
+\eqref{eq:start} with direction within $o(1)$ of the
+oriented reference crossing direction, and obeys
+\eqref{eq:clock} with $Q(\theta)\ge\lambda/2$ and
+$x\le\delta$. There is a list of at most $\exp(CN^2)$
+vectors depending only on the initial hidden row and
+deterministic data such that the path is within distance
+$d^{-1/2+\xi/2}$ of that list. This holds for sufficiently
+small fixed $\delta$ and large $d$ on the initial-row
+events used above.
+\end{lemma}
+
+\begin{proof}
+We construct candidate paths by integrating the last two
+equations in \eqref{eq:clock} with their errors set to zero.
+They depend only on the single row $w^0$, the deterministic
+label, and the initial values and resets specified below.
+Start on a polynomial grid of possible $s$ in
+$[-1/2,1/2]$ of mesh at most $d^{-10k}$. Use the oriented
+reference crossing direction computed from this row alone
+and all grid values for $u$ of mesh $d^{-10k}$. If the
+row has no crossing, the list can be empty. Include both
+orientations. At intervals of a small fixed length $l$
+in $s$, reset $\PR\theta$ and $u$ to all possible grid
+values at the same precision, keeping $\Pro\theta$
+unchanged. The grid for $\PR\theta$ is in a fixed orthonormal
+basis of its range. Stop candidates at $x=\delta$ or upon
+leaving the broad region
+\[
+        |\theta|\le2,\qquad Q(\theta)\ge\lambda/4,\qquad
+                           c_0/2\le u\le2C_0 .
+\]
+One need not renormalize $\theta$ at a reset. Equations
+\eqref{eq:fields} and estimates \eqref{eq:contract}--\eqref{eq:flat}
+apply also off the sphere. There are $O(N)$ intervals and
+at most polynomially many choices at each reset, so there
+are at most $\exp(C N^2)$ candidates. Include physical
+vectors $w^0+x\theta$ along each candidate on a mesh of
+size $d^{-10k}$ within each interval, including the
+endpoints on both sides of any reset. The candidate
+derivatives are bounded by $C d^{k-1}$ on this region, so
+sampling costs $o(d^{-2})$ in physical distance.
+
+We show that one set of choices tracks any given path.
+Start at the closest grid point from below in the $s$ clock
+and with $u$ nearest its true initial value. Moving to the
+true starting $s$ costs $o(d^{-2})$ in $\theta,u$.
+At each reset choose values nearest the actual ones.
+For the difference between actual and candidate paths write
+\[
+     H_0=x|\Pro\Delta\theta|,\quad H_1=x|\PR\Delta\theta|,
+               \qquad H_2=x|\Delta u|,\qquad
+              e_0=C N^{C_1}/\sqrt d .
+\]
+Here $x\mathcal E_y\le e_0$ uniformly because $y\ge Y_0/2$.
+Use $\frac{\dd}{\dd s}$ in the following inequalities.
+As long as the errors in $\theta,u$ are small enough that
+the joining segment lies in the broad region, the mean
+value theorem and \eqref{eq:contract}--\eqref{eq:flat}
+give, with $a_1=a+\delta+o(1)$,
+\begin{align}
+ H_0'&\le C a_1(H_0+H_1)+C\delta H_2+C e_0,\notag\\
+ H_1'&\le C(H_0+H_1+\delta H_2+e_0),\notag\\
+ H_2'&\le x^{-2k+2}
+         \big[-c H_2+C(H_0+H_1+e_0)\big].
+                                                        \label{eq:dist}
+\end{align}
+These inequalities use upper derivatives at zero, or the
+integrated inequalities for the absolutely continuous norms.
+In the last line we discarded an additional negative term
+$-(k-1)H_2$. Although the readout equation can be very fast,
+its contribution is controlled by scalar damping.
+
+On each interval let $S_i$ denote the supremum of $H_i$
+up to the current point. The initial $H_2$ is at most
+$d^{-2}$ and
+$S_2\le C(S_0+S_1+e_0)$ by the last inequality.
+On all intervals except the first, $H_1$ starts at most
+$d^{-2}$ as well. Thus $S_1+S_2\le C'(S_0+e_0)$ by the
+second inequality if $l$ is sufficiently small. On the
+first interval add $C'H_1(\mathrm{start})=o(x_b)$.
+Integrating the first inequality, for a subinterval of
+length $l'\le l$ starting at an ordinary reset, gives
+\[
+ S_0\le H_0(\mathrm{start})+C'a_1 l' S_0+C'l'e_0 .
+\]
+Choose $a$ and $\delta$ so small that the multiplicative
+growth factor is at most $\exp(\xi l'/4)$. On the
+first interval all three suprema are $o(x_b)$ since
+the initial angular error is $o(1)$ and $e_0=o(x_b)$.
+Iterating over the intervals gives
+\[
+  \max_i H_i(s)\le
+    C\left(o(x_b)+e_0(1+s_+)\right)\exp(\xi s_+/4),
+                       \qquad s_+=\max(0,s).
+\]
+Here for the initial $o(x_b)$ one can always use $O(x_b)$
+as well. Since $x=x_b\exp(s)$, this is $o(x)$ uniformly,
+closing the segment condition and keeping the chosen paths
+inside the broad region. It is also $o(d^{-1/2+\xi/2})$
+in absolute terms since $s\le(\log d)/2$. Sampling the
+candidate paths as above proves the result.
+\end{proof}

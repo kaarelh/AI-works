@@ -1,0 +1,146 @@
+\section{Separating the different training speeds}\label{sec:flow}
+Fix $0<T<\infty$. By the symmetry $(v,a)\mapsto(-v,-a)$
+take $a^0>0$. First restrict to
+$C_0^{-1}\le a^0\le C_0$ and $|v^0|\le C_0$,
+where $C_0$ may be arbitrarily large. The preceding estimates
+are unchanged by the symmetry. On $[0,T]$ use
+\[
+  f=f_a(Y,z),\qquad g=\E\chi f,\qquad g_j=\E\chi_j f .
+\]
+The gradient equations on the interpolation are
+\begin{align}
+ \dot a&=\E(\nu Y-a\phi(z))\phi(z)+O(M^{-9}),\notag\\
+ \dot v&=C(a g+e_1)+a H f+e_2,\qquad
+             |e_1|+|e_2|\le M^{-9},\notag\\
+ \dot w_i&=a v_i\E X\phi'(w_i^\top X) f+\Delta_i,\qquad
+             |\Delta|\le M^{-9}.                         \label{eq:exact}
+\end{align}
+Here $w_i$ is row $i$ of $W$. The constants in the
+following estimates can depend on $T,C_0$. By
+\eqref{eq:energy} we have
+$|a|+|v|+|W-W^0|\le C_T$, so $|\dot W|+|\dot C|\le C_T$
+by \eqref{eq:exact}, Parseval and \eqref{eq:perturb}.
+With \eqref{eq:geometry} this gives
+\begin{equation}\label{eq:C}
+              \|B^{-1}C^\top C B^{-1}-I\|\pl M^{-1/2}
+\end{equation}
+uniformly, and $\|H^\top\|_{2\to4}\le C_T$.
+
+\paragraph{Coordinates that remove the faster forces.}
+The actual low coefficients of $z$ are $C^\top v$. If we
+differentiate them directly, the term $C^\top C g$ is
+poorly conditioned. Even a small off-diagonal error in
+\eqref{eq:C} can overwhelm the force on the last block.
+Let $P_{<j}$ project onto the combined column spaces of
+$C_i$ for $i<j$. Set
+\[
+ u_j=C_j^\top(I-P_{<j})v,\quad u=(u_j)_{j\in\mathcal I},
+ \quad s=e^\top u,\quad b=u-se,\qquad y=|b| .
+\]
+For each $j$,
+\[
+ |u_j-C_j^\top v|\le C_T d^{-1}|C^\top v|,
+ \qquad \|\dot P_{<j}\|\lesssim_T 1/\sqrt{M_{j-2}}\quad(j>1).
+\]
+The first bound follows since
+$\|C_j\|\lesssim\sqrt{M_j}$ and the preceding columns have
+least singular value $\gtrsim\sqrt{M_{j-2}}$ by \eqref{eq:C}.
+For the second differentiate $P_{<j} C_i=C_i$ and use that
+a derivative of an orthogonal projection has only cross
+blocks between range and kernel. In particular
+\begin{equation}\label{eq:u}
+ |u-C^\top v|\lesssim_T d^{-1}|u|,\qquad
+ |\dot s|\lesssim_T 1+\sqrt M|\dot v| .
+\end{equation}
+Since $(I-P_{<j})$ deletes all faster blocks in
+\eqref{eq:exact}, we have
+\begin{equation}\label{eq:uj}
+ \frac{\dot u_j}{M_j}=a g_j+
+ O_{\log}\big(M^{-1/2}|g|+ M_j^{-1/2}|H f|
+                                     +M_j^{-1}+M^{-9}\big).
+\end{equation}
+Indeed $\|P_{<j} C_j/\sqrt{M_j}\|\pl M^{-1/2}$
+by the off-diagonal bound in \eqref{eq:C} and the bounded
+condition number of the normalized earlier columns.
+Hence after projection the diagonal and off-diagonal
+estimates for the normalized columns persist. Ratios
+$\sqrt{M_l/M_j}$ for $l\ge j$ are bounded. The terms from
+differentiating $C_j,P_{<j}$ are bounded by $C_T$ before
+division by $M_j$. This proves \eqref{eq:uj}.
+
+\paragraph{The reference amplitude for the high degrees.}
+Let $P$ project onto the orthogonal complement of all columns
+of $C^0$. Define
+\begin{equation}\label{eq:r}
+  r(0)=1,\qquad \dot r=a\sigma^2 r\eta_0(s,r,a),\qquad
+  \mathcal D=|W-W^0|+|P(v-r v^0)|.
+\end{equation}
+The scalar equation has a positive solution bounded above
+and below on the interval, since $\eta_0$ is bounded there.
+We show that with high probability under the stated restriction,
+\begin{align}
+ &0<c_T\le a\le C_T,\quad -o(1)\le s\le C_T M^{1/3},
+            \quad y\le C_T,\quad
+                 \mathcal D=O_T(M^{-1/6}),\notag\\
+ & y=o(1)\quad(t\ge M^{-1/2}),\qquad
+ \dot s=a M_k\big(G_s+o_T(L^{-2})\big),\qquad L=1+|s|.
+                                                       \label{eq:claims}
+\end{align}
+Here $G_s$ is given before \eqref{eq:forces} with
+$yU=b^\top\chi$, taking any allowed test $U$ when $y=0$.
+The bounds are uniform over time and derivative estimates
+are almost everywhere.
+
+Use provisional bounds $\mathcal D\le M^{-3/20}$, $y$
+bounded by a sufficiently large fixed constant, $s$ between
+a small negative constant and a large fixed multiple of
+$M^{1/3}$, and $a\ge c_T>0$ sufficiently small.
+Then $z=sS+b^\top\chi+r\xi_0+\Delta_z$ with
+\begin{align}
+ \|\Delta_z\|_4&\le E:=C_T(\mathcal D+L/\sqrt M)
+                                        \le M^{-7/50}.    \label{eq:E}
+\end{align}
+Indeed the low coefficient error in \eqref{eq:u} costs at
+most $C_T L/d$ by hypercontractivity. For the high part
+use \eqref{eq:geometry}, \eqref{eq:perturb} and
+\[
+ |(I-P)(v-r v^0)|\lesssim M^{-1/2}|(C^0)^\top(v-r v^0)|
+   \lesssim_T M^{-1/2}(|u|+|W-W^0||v|+r|(C^0)^\top v^0|).
+\]
+It follows from \eqref{eq:rare} and H\"older that
+$|g|+|H f|\lesssim_T L^{-7/10}$.
+Using \eqref{eq:C} and \eqref{eq:exact} together with
+\eqref{eq:energy} and \eqref{eq:u}, we also have
+\begin{equation}\label{eq:int}
+         \int |g|\le C_T/\sqrt M,\qquad
+         \int|\dot s|\le C_T\sqrt M
+\end{equation}
+through any earlier stop. In the first bound apply a left
+inverse of $C$ of norm $O(M^{-1/2})$ to
+$\dot v-aHf-e_2$, using the lower bound on $a$.
+
+\paragraph{Longitudinal motion.}
+Taking the scalar product of \eqref{eq:uj} with $e$ for
+$j=k$ and using Section~\ref{sec:gauss} gives
+\[
+ \frac{\dot s}{a M_k}
+   =G_s+O_T(E L^{-17/10})+
+       O_{\log}\big(M^{-1/2} L^{-7/10}+M^{-1}+M^{-1/2}/L\big).
+\]
+All errors are $o_T(L^{-2})$ even at $L\asymp M^{1/3}$.
+Thus $s$ starts at $o(1)$ by \eqref{eq:u} and the initial
+projection estimates, moves strictly upward near zero by
+\eqref{eq:forces} and thereafter stays positive.
+While $s\ge0$, $\E Y\phi(z)\ge-o(1)$ uniformly.
+Indeed replace $z$ by $z_1$ using \eqref{eq:E}, then by
+the Gaussian model and pair opposite $Z$ in the expectation.
+The statement persists when $s$ is slightly negative with
+$|s|=o(1)$. Thus $\dot a\ge-a-o(1)$ and
+$a\ge a^0 e^{-T}-o(1)$, justifying the provisional lower
+bound. Also $\dot s\le C_T M/L^2$, hence
+\begin{equation}\label{eq:L}
+                   L\le C_T(1+Mt)^{1/3},
+\end{equation}
+strictly improving a sufficiently loose stop.
+The constants in this last bound can be chosen from the
+main terms once the provisional bound on $y$ is fixed.

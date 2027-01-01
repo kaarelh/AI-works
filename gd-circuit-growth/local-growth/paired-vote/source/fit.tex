@@ -1,0 +1,217 @@
+\section{The joint fit and the signal left by a discovery}
+\label{sec:fit}
+
+Use the normalized readout $A_i=a_i/\gamma$, so a
+neuron has parameters $\omega_i=(A_i,w_i)$. For
+a subset $\act$ of learned gates put
+\begin{align*}
+ \omega_i^0&=(1,h\hi_{I_i}),\qquad \Phi(w)=P\phi(w^\top X),\\
+ F_\act(\omega)&=\sum_{i\in\act} A_i\Phi(w_i),\qquad
+ L_\act(\omega)=\tfrac12\|p-F_\act(\omega)\|_2^2 .
+\end{align*}
+The superscript zero on $\omega$ denotes the template,
+not the learner's initialization. All $d$ coordinates
+may be used, and the same estimates hold with an
+independent Gaussian input added and included in $\Pi$.
+
+\begin{lemma}\label{lem:fit}
+On a fixed ball around the template list the Hessian
+of $L_\act$ is bounded above and below by fixed positive
+multiples of identity, and its third derivative is
+uniformly bounded. There is a unique stationary point
+$\omega^\act$ in that ball, supported on $I$, with
+\begin{equation}\label{eq:del}
+ |\omega^\act-\omega^0|\lesssim q^{-1/2},\qquad
+           \max_{i\in\act}|\omega_i^\act-\omega_i^0|
+                         \lesssim q^{-1}.
+\end{equation}
+Moreover the restriction of the first difference to
+input coefficients on bits at distance greater than
+ten from the respective gate has norm $O(q^{-1})$
+over the whole list.
+\end{lemma}
+
+\begin{proof}
+First take the ideal label $\sum_j G_j$. At the
+template its gradient is zero. Indeed all projected
+first derivatives of a neuron use at least two bits
+of its own gate and thus are orthogonal to the
+remaining gates. The Gram of the first derivatives
+is uniformly bounded above and strictly positive.
+Here are the details for uniformity over $\act$
+and $q$.
+
+Within one gate the internal Gram, including the
+readout, is positive as in \cite{clean}. The cubic
+to quintic ratio changes to first order under a common
+weight variation, and in each zero-sum weight direction
+the derivative survives linear projection. For example
+the derivative difference for two bits has the form
+$(X_i-X_j)\phi'(hS)$ for $S$ the sum of the five bits.
+On opposite assignments it varies with the other bits.
+Symmetry makes the Gram scalar on this zero-sum
+space. An external derivative is
+$X_k(\phi'(hS)-\E\phi'(hS))$ for $k$ outside the gate.
+It has a coefficient bounded away from zero at the
+product of $X_k$ and any given four of the five bits,
+a character unique to that derivative. Internal
+derivatives are orthogonal to external ones also
+across gates, by the two-bit requirement. Two external
+derivatives on different gates can pair only when
+those gates meet and each external bit belongs to
+the other gate. This gives bounded row sums and the
+positive lower bound follows from the unique characters.
+
+For the Hessian one also tests second derivatives of
+a neuron against each remaining gate. As in \cite{overlap}
+the only nonzero contributions come from two distinct
+external directions on the four other bits of a
+remaining neighboring gate. These directions are
+orthogonal in the Gram to all the others and to
+one another. In fact there is no triangle of neighboring
+gates, for $q$ large, and each shared bit occurs only
+twice. For clarity, put
+\[
+ V=\operatorname{Var}(\phi'(hS)),\quad
+ C_2=\E X_1\phi''(hS),\quad
+ C_3=\E X_1X_2X_3\phi(hS),\quad
+ C_4=\E X_1X_2X_3X_4\phi'(hS)
+\]
+on a single gate. By direct substitution on 32 assignments
+$V>0.08$, $3|C_2 C_3|<0.03$ and $C_4>0.05$.
+The last bound is the unique character test and the
+first two give strict diagonal dominance on each group
+of four, whose diagonal is $V$ and whose three off-diagonal
+entries per row have magnitude $|C_2 C_3|$.
+Thus the ideal Hessian $H_0$ is uniformly positive
+and bounded. It splits into internal blocks, isolated
+external coordinates, and bounded blocks on positions
+corresponding to edges between neighboring gates.
+Its inverse has the same structure.
+
+Now add $R$. At the template every gradient component
+is $O(q^{-1})$ by \eqref{eq:mom}, and an external
+component at distance greater than ten from the gate
+is $O(q^{-2})$, using the even centered multiplier
+and a separate singleton. There are only boundedly
+many nearby coordinates per row. Unused bits give
+zero exactly. The template gradient $b_0$ therefore
+has size $O(q^{-1})$ per row, $O(q^{-1/2})$ overall.
+The change in Hessian has operator norm $O(q^{-1})$.
+Indeed it is block diagonal in the neurons. Its test
+against two external coordinates has an odd internal
+multiplier. For fixed first coordinate, there are
+boundedly many choices of the second within distance
+ten of the first or of the gate, with bound $O(q^{-1})$.
+For every other choice there is a separate singleton,
+with the remaining nonconstant character of even degree
+and total $\nu$ at least two. This gives $O(q^{-2})$.
+Any linear term has vanished. Internal and mixed tests
+obey the same row sum bound by the gradient reasoning.
+These estimates use only a bounded number of character
+coefficients per entry.
+
+Higher derivatives of $F_\act$ of every fixed order
+at least two have bounded operator norms into $L^2$
+on a fixed ball, by bounded moments and Cauchy--Schwarz
+on the separate parameter directions. Integrate from
+the Gram bound at the center to control the first
+derivative as well. Lemma~\ref{lem:tests} then gives
+the uniform third derivative bound for $L_\act$,
+pairing $p-F_\act(\omega^0)$ against each separate
+third derivative and summing the products of directional
+lengths. In particular a fixed ball of strong convexity
+suffices. Minimizing on the ball first within $I$
+gives an interior stationary point at distance
+$O(q^{-1/2})$, since the gradient points outward on
+the boundary. The other derivatives are zero by
+independence. By Taylor's theorem,
+\[
+            \omega^\act-\omega^0=-H_0^{-1} b_0+O(q^{-1})
+\]
+in total norm. The inverse only mixes bounded sets of
+nearby coordinates, so the bounds on $b_0$ give the
+remaining conclusions. Indeed the far part of $b_0$
+has size $O(q^{-1})$ by summing $O(q^2)$ squared entries
+of order $O(q^{-4})$.
+\end{proof}
+
+\subsection{Cubic estimates}
+
+Write $r_\act=p-F_\act(\omega^\act)$ and
+$Q_\act=Q[r_\act]$, with $Q_\emptyset=Q[p]$.
+The subscript $\emptyset$ denotes the initial signal.
+These cubics involve only $I$. On the unit ball they
+are bounded with all derivatives in operator norm. To see
+this, the template cubic sum over any subset is bounded
+by $\lambda\sum |z_{I_j}|^3\le 2\lambda$ there.
+The difference
+\[
+                  Q_\act-\sum_{j\notin\act} Q[G_j]
+\]
+has coefficient Euclidean norm $O(q^{-1/2})$.
+Indeed the parameter shift has this effect by
+Lemma~\ref{lem:fit} and Parseval. Triples in $R$
+on one, two and three clusters have respective sizes
+$O(q^{-1}),O(q^{-2}),O(q^{-4})$ by \eqref{eq:mom}
+and occur $O(q),O(q^2),O(q^3)$ times. Polarization
+gives the derivative bounds.
+
+Let $e_j=\hi_{I_j}/\sqrt5$.
+We will use the following more precise estimates.
+\begin{enumerate}
+\item At either signed $e_j$ the cubic of $R$ and
+its gradient are $O(q^{-1})$ by the same count with
+two indices fixed in $I_j$. The same is true of its
+Hessian in operator norm there. For this, the two
+free indices are either both near $I_j$ with bounded
+multiplicity, or the coefficient is $O(q^{-2})$
+or smaller, giving the bound in Frobenius norm.
+\item For $j\notin\act$,
+\begin{equation}\label{eq:near}
+ \left|\big(Q_\act-Q_\emptyset\big)(\pm e_j)\right|
+  \lesssim q^{-2},\qquad
+ \left|\nabla\big(Q_\act-Q_\emptyset\big)(\pm e_j)\right|
+  \lesssim q^{-1}.
+\end{equation}
+For a fitted neuron $i$, each triple coefficient is
+bounded by a constant times the product of its three
+absolute weights by integrating mixed differences of
+$\phi$. For the boundedly many neighbors of $j$,
+only one weight on $I_j$ can be large and the rest
+there are $O(q^{-1})$. This gives the displayed bounds,
+using the bounded weight norm for a free gradient index.
+For non-neighbors use $\tau_i=|(w_i^\act)_{I_j}|$.
+These give bounds $C\tau_i^3$ and $C\tau_i^2$, with
+$\sum\tau_i^2=O(q^{-2})$ by the far estimate of
+Lemma~\ref{lem:fit} and its per-neuron estimate for
+the bounded number of other nearby gates.
+\item When $j\in\act$,
+\begin{equation}\label{eq:removed}
+       |Q_\act(\pm e_j)|\lesssim q^{-3/2},
+         \qquad |\nabla Q_\act(\pm e_j)|\lesssim q^{-1}.
+\end{equation}
+The gradient follows from items 1 and 2 applied to
+the contributions of all other rows and the size
+$O(q^{-1})$ of the change on $j$ itself. For the
+value we need a cancellation. The residual $r_\act$
+is orthogonal to the first derivatives at the fitted
+point, in particular to the readout and the common
+internal weight direction of neuron $j$. Move the
+two tests back to the template for this neuron.
+Their pairings at the template are $O(q^{-3/2})$.
+Indeed the linear Taylor term pairs the residual
+with a second derivative having one of these two
+directions. Against the sum of the remaining template
+gates the test vanishes, since at most one bit external
+to $j$ occurs in the derivative. Against $R$ it costs
+$O(q^{-1})$ in operator norm by the Hessian estimate
+above. Replacing that template residual by $r_\act$
+costs $O(q^{-1/2})$ in second norm. Multiply by the
+$O(q^{-1})$ parameter displacement and bound the
+quadratic remainder by Lemma~\ref{lem:tests} and
+the derivative estimates. This proves the claim.
+The two template tests span the symmetric projected
+odd space on five bits, hence in particular the sum
+of all triples there. This proves the value estimate.
+\end{enumerate}

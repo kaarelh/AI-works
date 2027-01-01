@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which five-bit rules does a wide tanh network learn first?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which five-bit rules does a wide tanh network learn first?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A single tanh neuron can approximate any strict
+threshold of bits by scaling its weights up. Yet
+some thresholds on just five bits are missed by
+gradient descent in a wide tanh network during the
+first nonlinear stage of training. One example
+has weights $(1,1,1,1,3)$. A threshold with weights
+$(1,1,1,2,2)$ is learned at that stage, as are
+some functions that cannot be expressed as thresholds.
+
+We give a complete list of the Boolean functions of at
+most five unknown bits predicted with vanishing test
+mean squared error by this stage. Training uses a single
+sample of uniform inputs, independent Gaussian fan-in
+initialization, squared loss and one step size for all
+parameters. The result builds on a reduction of the
+network to one neuron with a continuously fitted linear
+correction. The failures above arise when the starting
+direction of that neuron forces a symmetry incompatible
+with a good fit. The positive results include trajectories
+that fit the labels only as several weights diverge.
+Parts of the proof use certified interval computation.
+\end{abstract}
+
+\section{Learning from examples on five relevant bits}
+
+Consider two odd Boolean functions on independent fair
+signs,
+\[
+   \sgn(X_1+X_2+X_3+2X_4+2X_5),\qquad
+   \sgn(X_1+X_2+X_3+X_4+3X_5).
+\]
+A learner sees the answer and all $d$ input bits with
+these five hidden among them. Each function can be fit
+arbitrarily well by a single tanh neuron, and each has
+a substantial nonlinear signal of degree three. In a
+specified wide regime we will show that the first
+nonlinear feature learned by gradient descent suffices
+for vanishing mean squared error on the first problem,
+while the second retains a positive error at the same
+stage. We characterize exactly which Boolean functions
+of five bits behave each way.
+
+\paragraph{Setup.}
+Let $X$ be uniform on $\{-1,1\}^d$, $Y\in\{-1,1\}$.
+Use a bias-free network with $\phi=\tanh$,
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+all entries independent. Use full-batch gradient descent
+on half mean squared loss on one sample of $n$ independent
+pairs, training all entries simultaneously with a single
+fixed step size $\eta$. For fixed $0<\alpha\le1/100$
+and $\epsilon>0$, let
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad
+ n\ge d^{3+\epsilon},\qquad
+ 0<\eta\le d^{-600},\qquad n,\eta^{-1}=d^{O(1)}.
+\]
+Time is updates times $\eta$, rounded to a step. The
+sample can be polynomially smaller than the number
+of parameters. Test error is $L(F)=\E_X(F(X)-Y)^2$
+on a fresh pair conditional on training.
+
+Use the first-feature observation rule of \cite{first}.
+For a standard normal $G$ put $c_3=-\E\phi'''(G)>0$
+and $\sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0$.
+Choose $B>144\sigma^2/c_3^2$, sufficiently large fixed
+$A$ and sufficiently small fixed $\rho>0$. Put
+$t_B=B(d/(2\log m))^2$ and monitor the largest Euclidean
+displacement of any hidden weight $w_i$ from initialization.
+Train until this displacement reaches $(\log d)^A/\sqrt d$,
+stopping at $t_B$ if there is no such crossing by then.
+On crossing, continue until the displacement reaches
+$\rho$ and train for another $\log\log d$ units of time,
+capping the entire run at $2t_B$.
+
+\paragraph{The list.}
+The following rules form $\mathcal L_d$, allowing
+arbitrary permutations of the bits, reversals of
+individual input signs, reversal of the output sign
+and unused bits. Write $S_j=X_1+\cdots+X_j$.
+\begin{enumerate}
+\item All odd Boolean functions on at most four bits.
+Odd means $g(-X)=-g(X)$.
+\item Majority of five, and majority of five with the
+answer reversed whenever all five bits agree.
+\item Majority of four with ties decided by a fifth bit,
+reversing the answer whenever the first four bits agree.
+Call this rule $\mathrm T$.
+\item The threshold $\mathrm H=\sgn(S_3+2X_4+2X_5)$.
+\item Two variants of $-X_1X_2X_3$. For $j=2,3$
+call the variant $\mathrm P_j$. Reverse the answer
+if one of the first $j$ bits is the unique minority
+among the first three and the two remaining bits
+$X_4,X_5$ both agree with that minority.
+\end{enumerate}
+
+\begin{theorem}\label{thm:main}
+Suppose $Y=g_d(X)$ is any Boolean function of at most
+five of the $d$ bits. The following are equivalent.
+\begin{enumerate}
+ \item $L(F)$ tends to zero in probability at the
+       observation time.
+ \item The least $L(F)$ over the iterates through that
+       time tends to zero in probability.
+ \item $g_d\in\mathcal L_d$ for all sufficiently large $d$.
+\end{enumerate}
+The equivalence still holds if
+$\Pp\{Y\ne g_d(X)\}\le d^{-c}$ for any fixed $c>0$.
+\end{theorem}
+
+The list also gives an exact test for four relevant bits
+with a trainable hidden bias. In that case append one
+constant input, include its weight in every hidden row
+throughout initialization, training and monitoring, and
+use dimension $d+1$ in the setup. There is no output bias.
+For any four-bit rule $g_d$, check the five-bit list
+on $(z,x)\mapsto z g_d(zx)$. Indeed multiplying each
+input $(1,X)$ and its label by the same independent fair
+sign $Z$ gives this lifted problem on independent bits
+without changing the sample or test loss as functions
+of the parameters. This uses oddness of the network.
+
+We study the first nonlinear stage only. Further neurons
+can move at later times. The distinction in the opening
+example concerns squared error, which can remain positive
+even for a predictor with the correct signs.
+
+\input{choices}
+\input{negative}
+\input{positive}
+\input{basin}
+\appendix
+\input{verification}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{choice} Same authors,
+\href{../selection/paper.pdf}{\emph{Which feature wins
+in a wide tanh network?}}.
+\bibitem{static} Same authors,
+\href{../necessary/paper.pdf}{\emph{Boolean limits of one tanh
+neuron plus a linear function}}.
+\bibitem{four} Same authors,
+\href{../four-bits/paper.pdf}{\emph{Gradient descent learns
+every odd rule on four hidden bits}}.
+\bibitem{sym} Same authors,
+\href{../symmetric/paper.pdf}{\emph{Which symmetric Boolean
+rules does gradient descent learn first?}}
+\end{thebibliography}
+\end{document}

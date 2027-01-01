@@ -1,0 +1,146 @@
+\section{Verification of the inequalities}\label{sec:cert}
+
+We give the reduction of Lemmas~\ref{lem:first}
+and~\ref{lem:second} to interval checks. The entry point is
+\href{verification/check.py}{\texttt{check.py}}
+and the output is recorded in
+\href{verification/check.txt}{\texttt{check.txt}}.
+These are tests on whole sets of parameters, independent of
+any proposed trajectory or numerical integration.
+
+\paragraph{Exact formulas.}
+Reflect simultaneously the signs and the Gaussian as needed
+to take $S=1,3,5$ with probabilities $10/16,5/16,1/16$.
+Denote this average by $\av{\cdot}$. At $h=\log2$ the
+values of $\phi(hS)$ are $(4^S-1)/(4^S+1)$. The linear
+coefficient on each bit is $34017/106600$, giving the
+projected target values
+\[
+      Y=H_h\big|_{S>0}=(29943,1269,-63693)/106600.
+\]
+Put $M_j(z,w)=\E_G\phi^{(j)}(z+\sqrt{w}G)$, evaluating at
+$z=sS$ unless indicated. The first derivatives in $z,w$
+are $M_{j+1},M_{j+2}/2$ by Gaussian integration by parts.
+Write $b=\av{S M_0}$ and $M=\av{M_1}$ locally. Since
+the linear projection of the neuron is $b S/5+r M G$
+and $\phi^2=1-\phi'$,
+\[
+ T=\av{Y M_0},\qquad Q=1-M-w M^2-b^2/5 .
+\]
+Thus $T_s=\av{Y S M_1}$, $T_w=\av{Y M_2}/2$ and
+\begin{align*}
+ Q_s&=-(1+2wM)\av{S M_2}-2b\av{S^2 M_1}/5,\\
+ Q_w&=-(1+2wM)\av{M_3}/2-M^2-b\av{S M_2}/5.
+\end{align*}
+
+\paragraph{The small signal interval.}
+For region I, \href{verification/seed.py}{\texttt{seed.py}}
+uses Arb enclosing balls at 128-bit precision. Put
+$m_j=M_j(0,w)$. In the formulas for $T,T_s,T_w$, use
+$\av{Y S}=0$ to replace $M_0,M_1,M_2$ respectively by
+\[
+         M_0-sS m_1,\qquad M_1-m_1,\qquad M_2-sS m_3.
+\]
+Factor $s^3,s^2,s^3$ respectively from these differences
+and $s$ from $b,Q_s$. The script evaluates
+$T/s^3,Q,U_e/s^2,V_e/s^3,D_e/s^4$ as continuous functions
+of $s^2,w$, including $s=0$. In particular the slope tests
+are $10w V_e/s^3+5.7 U_e/s^2>0$ and
+$10w V_e/s^3+2.1 U_e/s^2<0$. The tests on $U_e,V_e$
+are affine in $e$, so use $e=0,1.01$.
+
+Compute the odd $m_j$ through index 11 by Taylor expansion
+in $(w-1)/2$ from $M_j(0,1)$, raising the index by two
+at each order through index 11. Then expand in $sS$
+from zero through index 12, where only odd total indices
+survive. The next derivative of index 13 for either
+remainder is bounded by $\sqrt{13!/.98^{13}}$ throughout
+$w\ge .995$ by integration against the differentiated
+Gaussian density and the norm of the thirteenth Hermite
+polynomial. Use the ordinary Taylor remainder after removing
+the stated powers of $s$. Recursive bisection until all
+tests hold yields 16 terminal boxes.
+
+\paragraph{The remaining inequalities.}
+The program \href{verification/check.cpp}{\texttt{check.cpp}}
+verifies all remaining tests by subdivision, using the
+following parameterizations.
+\begin{itemize}
+ \item In II write $w=1-vs^2$ for $2\le v\le5.7$.
+ Test the two slope inequalities just at $v=2,5.7$,
+ using the corresponding coefficient $v$ in
+ $10w V_e+vs U_e$. For entry check $Q B(w)-1.01T>0$.
+ \item For $\mathcal K$ use $w=v W(s)$ with $0\le v\le1$.
+ At the left vertical face, $P(A)>0$ is checked at $A=0,B(w)$,
+ at the right $P(A)<0$ at $A=L(s),C(s)$. On the upper
+ boundary of $w$, after dividing by the positive
+ $c^2 A/10$, test $20w R(A)-W'(s)P(A)<0$ at $A=L(s),C(s)$.
+ These tests are affine in $A$.
+ \item For any readout wall $A=F(s,w)$ the sign test is on
+ \[
+         T-FQ-c^2 F\big(F_s P(F)/10+2w F_w R(F)\big).
+ \]
+ It is affine in $c^2$, so the code tests values zero and one.
+ It checks both upper walls even where the other is tighter.
+ On any box whose $w$ range intersects several pieces of
+ $B(w)$, each corresponding formula is tested.
+\end{itemize}
+In each test use affine coordinates on the indicated $s,v$
+intervals, split at the specified breakpoints in $s$.
+The routine bisects the parameter cell if the interval tests
+are inconclusive. Failure at depth 38 would reject the
+certificate. The recorded verification takes 2,415 cell tests
+including parents, at maximum depth 11.
+
+\subsection{Bounds for the moment evaluations}
+
+For clarity we summarize the common moment calculation with
+\cite[Section 5]{nine}, which gives the details of the error
+bounds. The program
+\href{verification/make_table.py}{\texttt{make\_table.py}}
+uses Arb at 144-bit precision to enclose $M_j$ through index
+11 on the grid $w=l/128$ from zero to one and $z=i/32$
+from zero to ten, extended to 40 at $w=0$. For period 128
+put $\Delta=2\pi/128$ and $t_k=k\Delta$. The formula is
+\[
+ \frac{2}{128}(\mathbf1_{\{j=0\}}z+\mathbf1_{\{j=1\}})
+ +\Delta\sum_{k=1}^{2047}
+    \frac{t_k^j e^{-wt_k^2/2}\sin(t_k z+j\pi/2)}
+                          {\sinh(\pi t_k/2)}
+\]
+with absolute error at most
+$10^5 j! e^{-176}+4\cdot100^j e^{-150}$.
+It comes from periodizing the Gaussian convolution of
+$\phi'$, whose transform before convolution is
+$\pi t/\sinh(\pi t/2)$, and integrating from zero for
+$j=0$. The first error term bounds all nonzero translates
+by Cauchy's estimate on radius-one circles and
+$|\phi'(x+u)|\le4(\cos 1)^{-2}e^{2-2|x|}$ for $|u|\le1$,
+allowing integration length 40. The second bounds the
+omitted frequencies by integration of $3t^j e^{-1.5 t}$
+past 100. The integer export of each value is checked to
+lie within two units of $2^{-40}$ after rescaling to
+physical units.
+
+At a point between grid values first shift in $w/2$, then
+in $z$, retaining derivatives through index 11 and using
+the next index for each remainder. The uniform bounds for
+index $j\ge1$ are $C_j=\lceil 4j!/(1.5)^{j+1}\rceil$,
+by integration of $t^j/\sinh(\pi t/2)$ on $(0,\infty)$.
+To evaluate on a cell the code carries affine forms in
+common variables of absolute value at most one with interval
+coefficients. Products retain constant and linear terms
+and absorb the product of the two absolute deviation bounds
+in a symmetric interval. For $M_j$, $j\le3$, keep the
+first-order terms at a dyadic center and add a symmetric
+remainder of radius
+\[
+ \tfrac12(u^2 H_{j+2}+2uv H_{j+3}+v^2 H_{j+4})
+\]
+for absolute increments at most $u,v$ in $z,w/2$.
+Here $H_l$ bounds $|M_l|$ by its center bound plus
+$u C_{l+1}+v C_{l+2}$, or the global bound if smaller.
+The C++ checks use outward-rounded interval endpoints in
+units $2^{-40}$ and 128-bit intermediate products with range
+checks before narrowing. These enclosures prove the two
+lemmas, completing the verification of Theorem~\ref{th:flow}.

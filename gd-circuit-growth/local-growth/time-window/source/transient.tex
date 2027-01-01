@@ -1,0 +1,133 @@
+\section{The initial readout transient}
+
+Interpolate gradient descent linearly between updates. We first
+record global bounds for this interpolation and for every run
+deleting a single neuron from initialization. In a deleted run use
+the same step and examples, fixing the unused hidden row at its
+initial value and its readout at zero.
+
+With high probability all initial losses are bounded. In fact
+conditional on the features the initial prediction is Gaussian
+with empirical covariance of trace at most one and norm $O(1/d)$,
+by writing $h=H+LB\chi$ in stacked form and using
+$\|B\|^2\lesssim m/d$. Thus its squared norm has variance
+$O(1/d)$, and every deletion changes the prediction by at most
+$\max_i|a_i^0|\pl1/\sqrt m$. Up through $T$, on all runs,
+\begin{equation}\label{eq:descent}
+ \|r\|_n\lesssim1,\qquad \int_0^T|\dot\theta|^2\,dt\lesssim1 .
+\end{equation}
+Indeed within the parameter ball of radius $d^{10K}$ the loss
+gradient and Hessian have norm at most $d^{40K}$ by direct
+differentiation using $|X|=\sqrt d$, $m\le d^K$ and bounded
+activation derivatives. The descent lemma gives a loss decrease
+at least half the step size times the squared gradient norm,
+also up to any fraction of a step. By Cauchy--Schwarz displacement
+is $O(\sqrt{T+\eta})$, excluding exit by induction. The interpolation
+therefore satisfies the physical gradient equation with error of
+norm at most $d^{-110K}$ by comparing to the last grid point.
+In \eqref{eq:physical} and the differentiated identities below we
+can absorb these errors into terms of norm at most $d^{-90K}$
+after polynomial scaling. Loss is nonincreasing also between
+grid points, by the same Hessian estimate on the directional
+derivative.
+
+Let $t_0=C_0\log d$ for a large fixed $C_0$ to be specified.
+The initial readout coordinates in scaled units may be much
+larger than the fitted coordinates. We compare actual runs
+in physical units to control this interval.
+
+\begin{lemma}\label{lem:trans}
+With high probability for $0\le t\le t_0$,
+\[
+ \max_i |a_i(t)|\pl 1/\sqrt m,\qquad
+ \int_0^{t_0}|\dot Z|\,dt\pl d/\sqrt m.
+\]
+\end{lemma}
+\begin{proof}
+Write superscript $-i$ for a deleted run,
+$\Delta_i=|\theta-\theta^{-i}|$, and
+$\Delta=\max_i\Delta_i$. Work provisionally with
+$\Delta\le d^\zeta/\sqrt m$ for fixed $0<\zeta<\delta/8$.
+The bound starts strictly at initialization. It implies
+$|a_i|\le\Delta_i$, $|w_i-w_i^0|\le\Delta_i$, and hence all
+full and deleted rows are within $2\sqrt d\,\Delta$ in scaled
+coordinates of their initial values.
+
+For each run $|a|\lesssim1$ since the high projection of the
+prediction is $H^\top a$ and $HH^\top$ has a positive lower
+bound. The readout equation in physical units gives
+\begin{equation}\label{eq:intp}
+ |p|/b\lesssim1+|\dot a|,\qquad
+ \int_0^t|p|/b\,du\lesssim t+\sqrt t
+\end{equation}
+by \eqref{eq:descent}, since $-\dot a=Hr+Lp/b$ up to the
+interpolation error and the least singular value of $L$ is
+bounded below. For the deleted runs use retained coordinates.
+In addition
+\begin{equation}\label{eq:rdiff}
+ \|r-r^{-i}\|_n\lesssim\sqrt{m/d}\,\Delta_i\le d^{-c}.
+\end{equation}
+Indeed the stacked feature norm is $O(\sqrt{m/d})$. Varying
+the weights for fixed readout costs $O(|a|\,|\delta W|)$ in
+prediction norm by the empirical covariance bound.
+
+For each deleted run apply \eqref{eq:held} at its omitted
+initial row. Uniformly up to $t_0$,
+\begin{align}
+ |\Emp h(g_i^0)r^{-i}|&\pl (1+|p^{-i}|/b)/\sqrt m,
+       \label{eq:force}\\
+ |H_1(g_i^0)r^{-i}|&\pl1/b . \notag
+\end{align}
+Here the first low test uses $p^{-i}/b$ by the exact decomposition
+of $h$. The tests use the independent deleted trajectories on
+a deterministic inverse-polynomial mesh with interpolation
+by polynomial bounds, as for \eqref{eq:ind}. In particular
+the integral of each absolute forcing in \eqref{eq:force}
+is $\pl1/\sqrt m$ by \eqref{eq:intp}.
+
+We next bound the signed output Hessian along each segment
+joining $\theta$ to $\theta^{-i}$, paired against either endpoint
+residual $u$. For any row $\ell$ on the segment the mixed
+readout-weight block is the physical derivative of
+$\Emp h(z_\ell)u$. Its high part is bounded by
+\[
+ O(\sqrt d\,\poly/b)+O(\sqrt{m/d}\,\Delta)+O(\Delta).
+\]
+For this, start at $g_\ell^0$ against $r^{-\ell}$, use
+\eqref{eq:rdiff} and \eqref{eq:one} for changing the residual,
+and use Lipschitz continuity in physical weights for changing
+the row. The latter follows from bounded $\phi''$ and empirical
+fourth moments of linear forms, also after orthogonal projection.
+The low part is bounded by
+$C M^{-1/2}(1+|\dot a_u|)$ by \eqref{eq:one} and
+\eqref{eq:intp}, where $a_u$ corresponds to the chosen endpoint.
+The pure weight block has norm $O(\Delta)$ by the same fourth
+moment estimate and the maximal readout bound. Other blocks
+are zero. Thus the operator norm of the residual-paired output
+Hessian is at most $d^{-c}(1+|\dot a_u|)$.
+
+Pair the difference of the two parameter velocities with
+$\theta-\theta^{-i}$. Taylor expand the two output derivatives
+applied to this parameter difference at their respective endpoints
+about the common output difference $F-F^{-i}$. The two main terms
+give $-\|F-F^{-i}\|_n^2$. The deleted run lacks exactly the
+readout gradient at $i$, since the corresponding hidden gradient
+vanishes. Dropping the nonpositive term yields
+\[
+ \tfrac12(\Delta_i^2)'\le
+ d^{-c}(1+|\dot a|+|\dot a^{-i}|)\Delta_i^2+
+ (|\Emp h(g_i^0)r^{-i}|+d^{-90K})\Delta_i .
+\]
+Integrating the length inequality (or first regularizing the
+norm at zero) gives $\Delta_i\pl1/\sqrt m$ by Gronwall,
+\eqref{eq:descent} and \eqref{eq:force}. This closes the
+provisional bound.
+
+Finally the actual hidden velocity satisfies
+\[
+ |\dot Z|\le d\max_i|a_i|\big(\|H_1\|\|r\|_n+
+                   \|L_1\||p|/b\big)+d^{-90K}
+\]
+by the derivative stacks in scaled coordinates. Integrate using
+\eqref{eq:intp}.
+\end{proof}

@@ -1,0 +1,187 @@
+\section{The price of keeping the readout scale}\label{sec:raw}
+
+The rescaling in Theorem~\ref{th:mse} matters even if the
+target is identically zero. In this section the readouts
+must remain exactly at initialization. Put
+\[
+ k_1=\min\{l\ge1\text{ odd}:l>\alpha+1-2\beta\},\quad
+ v_{k_1}=\sum_{l\ge k_1}\frac{(\E\phi^{(l)}(G))^2}{l!}.
+\]
+By Gaussian Hermite expansion this series is at most
+$\E\phi(G)^2$ and strictly positive.
+
+\begin{theorem}[Unscaled squared error]\label{th:raw}
+Use the fixed readout assumptions of Theorem~\ref{th:radius},
+with $\alpha+1-2\beta$ different from every positive odd
+integer. On the class \eqref{eq:radius} with $b_i=a_i$,
+for each deterministic $Y$ of second norm at most one,
+with high probability the infimal squared error is at least
+\[
+             \|Y\|_2^2-\|P_{\mathrm{odd},<k}Y\|_2^2+v_{k_1}-o(1).
+\]
+Equality up to $o(1)$ holds whenever $Y$ is within $o(1)$
+in second norm of a function of $d^{o(1)}$ bits, or whenever
+$k_1=k$.
+\end{theorem}
+
+The first-order term alone determines which Fourier levels
+of the initial random output one can remove. Higher orders
+can simultaneously add signal on some of the levels that
+retain this initial noise.
+
+\begin{proof}
+Write $F_0$ for the initial network. For every fixed odd
+$l\ge k_1$ we claim that uniformly over all displacements,
+\begin{equation}\label{eq:persist}
+         \ip{P_lF_0}{F-F_0}=o(1)
+\end{equation}
+with high probability. We give the details since a bound
+for a typical direction would be insufficient here.
+
+First $\|P_l F_0\|_2^2$ converges in probability to
+$(\E\phi^{(l)}(G))^2/l!$. Indeed for a single row the
+expected squared Fourier mass of level $l$ is the
+coefficient of $z^l$ in its expected noise stability.
+At bit correlation $z$ that stability tends to
+$\E\phi(G)\phi(G')$ for standard normals of correlation
+$z$, by conditioning on both inputs and using convergence
+of their normalized inner product. Coefficients converge
+as in Section~\ref{sec:mse}. The Gaussian coefficients
+follow by Hermite orthogonality and integration by parts.
+For concentration, write $F_0$ as the sum of independent
+centered rows. The sum of their diagonal squared norms
+has variance $O(1/m)$ by boundedness and the fourth
+readout moment. The variance of the off-diagonal sum is
+$O(1/\binom{d}{l})$, since distinct unordered pairs are
+uncorrelated and a single projected row has scalar covariance
+on the level by signed permutations, of trace $O(1/m)$.
+This also proves $\ip{P_lF_0}{Y}=o(1)$ in probability.
+
+For each fixed order $r\ge1$, with high probability
+uniformly over $i$ and unit vectors $v$,
+\begin{equation}\label{eq:net}
+ \left|\ip{P_l F_0}{\phi^{(r)}(w_i^\top X)(v^\top X)^r}\right|
+         \le(\log d)^{O(1)}
+                      \left(d^{(1-l)/2}+m^{-1/2}\right).
+\end{equation}
+Condition on all weight magnitudes satisfying the usual
+maximum bounds $(\log d)/\sqrt d$ and $(\log d)/\sqrt m$
+respectively. Fix $i$ and also condition on its signs.
+The contribution of row $i$ to \eqref{eq:net} is
+$O_r((\log d)/\sqrt m)$ by Cauchy--Schwarz. For fixed $v$,
+each remaining row contributes an independent symmetric
+variable. A Fourier coefficient of that row on $S$,
+$|S|=l$, is the product of the readout sign and the
+weight signs on $S$, times a deterministic number of
+absolute value at most
+$A=(\log d)^{O(1)}m^{-1/2}d^{-l/2}$
+by central differences. Hence the contribution has
+$p$th norm at most $C_r A p^{l/2}$ for $p\ge2$, by
+hypercontractivity on the weight signs and the bounded
+second norm of the test function.
+
+For even $p$ the sum has $p$th norm at most
+$C_{r,l}A(\sqrt{mp}+p^{l/2})$. For $l=1$ condition on the
+readout signs and use the linear sign sum bound. For $l\ge3$
+expand its $p$th moment according to the number $b$ of
+distinct rows and multiplicities $h_j\ge2$ summing to $p$.
+Up to $(C_{r,l}A)^p$ the bound at a given multiplicity
+list is
+\[
+ \binom mb p!\prod_{j=1}^b\frac{h_j^{lh_j/2}}{h_j!}
+   \le C_l^p m^b p^{p-b+(l/2-1)(p-2b)}
+   = C_l^p m^b p^{lp/2+(1-l)b}.
+\]
+Use $p!/b!\le p^{p-b}$ and
+$h^h\le C^h p^{h-2}$ for $2\le h\le p$.
+There are at most $2^p$ lists, and the maximum over
+$0\le b\le p/2$ occurs at an endpoint. This proves the
+moment bound. Take $p$ even of order $d$. Markov's
+inequality gives \eqref{eq:net} on a sufficiently fine
+fixed-mesh unit sphere net and for all rows, since
+the net has size $\exp(O_r(d))$. For the extension off
+the net, the multilinear form of a homogeneous polynomial
+of degree $r$ has norm at most $r^r/r!$ times the diagonal
+supremum by polarization. Telescoping in its $r$ slots
+therefore costs at most half that supremum for small
+enough mesh.
+
+Taylor truncate as in Theorem~\ref{th:radius} and sum
+\eqref{eq:net} with factors $|a_i||h_i|^r/r!$.
+The resulting bound is
+\[
+   d^{o(1)}\left(d^{(\alpha+1-l)/2-\beta}
+                              +d^{-\beta}\right)+o(1)=o(1).
+\]
+This proves \eqref{eq:persist}.
+
+Put $Y'=Y-P_{\mathrm{odd},<k}Y$ and
+$B=\sum_{k_1\le l\le L}P_l F_0$ for a fixed large $L$.
+We may restrict to scores of bounded second norm since
+$F_0$ itself has bounded norm with high probability.
+For this last fact apply the concentration argument above
+to all odd levels together, using that the tail beyond
+any fixed level has arbitrarily small expected squared
+mass as the level increases, by Hermite completeness.
+The proof of Theorem~\ref{th:mse} gives
+$\ip{F}{Y'}=o(1)$ uniformly over those scores. Hence
+\[
+ \|Y-F\|_2^2
+ \ge 2\ip{Y-F}{Y'-B}-\|Y'-B\|_2^2
+ = \|Y'\|_2^2+\|B\|_2^2+o(1).
+\]
+Letting $L$ increase proves the lower bound.
+
+For the upper bound, use a third of the rows to generate
+$P_{\mathrm{odd},<k}Y-P_{\mathrm{odd},<k_1}Y$ up to $o(1)$
+as a \emph{change} of score. Omit any of the constructions
+below whose target is zero. If $k=k_1$ no such terms
+are needed. Otherwise approximate $Y$ by the function of
+$d^{o(1)}$ bits before applying the projections. For $N$
+rows in this third use the construction of \eqref{eq:row}
+independently on each row with probability $\sqrt m D/N=o(1)$
+and take zero displacement otherwise, where $D$ is the
+normalizing sum there. The mean change is the desired
+polynomial to error $o(1)$. Its integrated variance is
+$O(d^{-2\beta})$ since the second norm of each row change
+is at most $C|a_i| d^{-\beta}$ by the fixed moment estimates.
+
+Use each of the two remaining thirds to cancel the low levels
+of the other half of the bank. More precisely partition
+all rows into two sets with the two remaining thirds in
+opposite sets. For each remaining third of size $N$ put
+\[
+   D=P_{\mathrm{odd},<k_1}(Y/2-F_0^{\rm opposite}),
+\]
+where $F_0^{\rm opposite}$ is the initial score of the set
+disjoint from this third. Its norm is bounded with high
+probability by the same concentration argument. Conditional
+on $D$ use the construction of Section~\ref{sec:dense}
+for arbitrary coefficients, with
+$\mu=\sqrt m/(c N)$ in place of the larger scale there.
+Because the highest level used is strictly below
+$\alpha+1-2\beta$, these displacements obey the radius
+constraint. The mean change is $D+o(1)$ in second norm
+by the moment identities for $\xi_i$, and the integrated
+variance is again $O(d^{-2\beta})$. For the true network
+use the uniform Taylor remainder. The two conditional
+constructions therefore succeed together with high
+probability by a union bound.
+
+The final output is
+$P_{\mathrm{odd},<k}Y+P_{\ge k_1}F_0+o(1)$ in second
+norm. The finite-level concentration and tail bounds
+above give $\|P_{\ge k_1}F_0\|_2^2=v_{k_1}+o(1)$ and
+vanishing inner product with $Y'$ in probability.
+This proves sharpness.
+\end{proof}
+
+The same equality holds for the real score $Y=Z$ of a
+balanced vote under the fixed readout assumptions of
+Theorem~\ref{th:balanced}, using its cutoff $k$ and the
+same noncritical first-order threshold as above. For
+the lower bound use the high-part correlation proved
+there. For the upper bound every needed level between
+$k_1$ and $k$ has $C_l>0$, so the thinning probability
+in the first third is still $o(1)$ as shown in
+Section~\ref{sec:dense}.

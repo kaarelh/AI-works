@@ -1,0 +1,104 @@
+\section{Test predictions}\label{sec:final}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+In population the high character response is small for the
+whole trajectory. Indeed by \eqref{eq:ball} and
+\eqref{eq:plusbounds}, for $\Delta_j=\theta_j-\theta^0$,
+\[
+  \|Q(F_j-F_0)\|_2
+   \le \sqrt m\,|\Delta_j|\,\|\E_X J_+J_+^\top\|^{1/2}
+                                +O(d^{-c})=O(d^{-c}).
+\]
+On the training sample the corresponding difference need not
+be small. We need only its component in the sample character
+space. Write $[g]_n$ for the vector of values of a scalar
+function on the sample. The remainder $g_{\theta_j}$ in
+\eqref{eq:ball} satisfies
+\[
+         \|Q g_{\theta_j}\|_n
+          \le \|g_{\theta_j}\|_n + 2\|g_{\theta_j}\|_2
+          =O(d^{-c})
+\]
+by the character Gram estimate, since $P g_{\theta_j}$ is
+a low polynomial. For the linear response, \eqref{eq:sampleK},
+\eqref{eq:plusbounds} and \eqref{eq:ball} give
+\[
+         \mathsf J_+^\top J_i=\alpha I_n+O_{\op}(d^{-c})
+\]
+uniformly over all steps $i$. Thus \eqref{eq:steps} gives
+\begin{align*}
+ \left|\sqrt m\,P_n\mathsf J_+^\top\Delta_j\right|
+    &\le\alpha\gamma \sum_{i<j}|v_i|
+             +O(d^{-c})\,\gamma\sum_{i<j}|e_i|
+       = O(d^{-c'})\sqrt n
+\end{align*}
+for some $c'>0$. This controls $P_n[Q(F_j-F_0)]_n$ up to the
+small Taylor remainder. The term $P_n[Q(F_0-f)]_n$ is small
+in empirical RMS by \eqref{eq:alias} and the conditioning
+of $UU^\top/n$.
+
+It follows that the sample vector of $P(F_j-f)$ differs from
+$v_j$ by a small amount in empirical RMS. For
+$j\eta\ge d^{k+\epsilon}/m$ this gives $\|P(F_j-f)\|_2=o(1)$,
+by \eqref{eq:lowdecay} and again the character Gram estimate.
+Together with the high character estimate this proves
+\eqref{eq:prediction}. Finally \eqref{eq:initial} gives
+\[
+                \|Q(F_j-f)\|_2^2
+                    =v_{H,k}+\|Qf\|_2^2+o(1)
+\]
+uniformly for all steps. Orthogonality proves the lower
+bound throughout training and equality up to vanishing error
+at the stated later times.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sign}]
+Put $Z=QF_0$. Given the initial hidden weights it is Gaussian
+with covariance kernel $C=Q C_m Q$. We have
+\[
+       \E_X |C(X,X)-v_{H,k}|=O(d^{-c}),\qquad
+       \E_{X,X'} |C(X,X')|=O(d^{-c})
+\]
+with high probability, using an independent $X'$.
+For the first bound apply Lemma~\ref{lem:pairs} as in
+\eqref{eq:sampleK}, this time projecting on both arguments.
+On the diagonal the doubly subtracted low projection of the
+error has expected square at most $A_* D^2/m$, by applying
+the pointwise projection estimate in each argument. This is
+small since $D\le n$ and $n^2/m$ is small. The deterministic
+projected covariance has diagonal $\alpha_{\Sigma_H}$.
+For the second bound the projected deterministic kernel has
+small Hilbert--Schmidt norm by \eqref{eq:lambda} and bounded
+trace, and the random error also has small Hilbert--Schmidt
+norm by Lemma~\ref{lem:pairs}.
+
+Recall $v_{H,k}\ge 1/A_*$ by the coefficient at degree $k+2$.
+Off a set of inputs of small measure, $C(x,x)/v_{H,k}$ is
+within small error of one. Hence the mean classification error
+of $P f+Z$ over the Gaussian readout agrees with the displayed
+formula up to small error. This uses the uniform boundedness
+of $t\Phi'(t)$ to perturb the standard deviation. For two
+good inputs the covariance of their error indicators is at most
+the absolute Gaussian correlation in magnitude, by expanding
+the centered indicators in Hermite polynomials and applying
+Cauchy--Schwarz. Its input average is small by the second
+bound on $C$. The contribution of the exceptional inputs
+is small too. This proves concentration around the formula.
+
+Finally the proof of \eqref{eq:prediction} gives RMS error
+$O(d^{-c})$ uniformly at the specified times. The population
+fraction of inputs with $|P f+Z|\le d^{-c/2}$ tends to zero
+in probability by the same variance estimate, the Gaussian
+density bound and Markov's inequality. On the remaining inputs
+a sign change costs squared error at least $d^{-c}$, so can
+occur only on a vanishing fraction.
+\end{proof}
+
+The width condition in this proof is conservative. It allows
+an entrywise kernel error of order $m^{-1/2}$, up to slowly
+growing factors, to be summed over a whole sample matrix.
+The same separation makes a uniform linearization possible on
+a ball containing all iterates. Whether comparable predictions
+hold with substantially smaller widths, or where feature
+learning can outperform this degree cutoff, requires further
+analysis.

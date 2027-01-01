@@ -1,0 +1,162 @@
+\section{The simultaneous updates}
+\label{sec:motion}
+Write $H=\delta\sqrt{\log(e/\delta)}+\sm$ for
+$0<\delta\le1$, with first term zero at zero.
+Use $\ip{\cdot}{\cdot}_n$ on sample functions.
+Let $J_\theta$ be the parameter differential of $F_\theta$.
+
+\paragraph{A direction with the right prediction.}
+The direction lemma of \cite{cubic} gives a readout
+$a^\sharp$ and a direction
+$D^\sharp=(0,\dot{\bV},b^\sharp)$ such that
+\begin{align}
+ |a^\sharp-\ba|&\lesssim H,\qquad
+    \|(a^\sharp)^\top A-f-R\|_n
+                     \lesssim H+o(1),\notag\\
+ |D^\sharp-D|+\|J_\theta D^\sharp-\dot R\|_n
+                     &\lesssim H,\notag\\
+ |\ip{R}{J_\theta D^\sharp-S'(\theta)D^\sharp}_n|
+                     &\lesssim H^2+\sm.
+ \label{eq:dir}
+\end{align}
+For clarity, discard indices with
+$\sqrt m |(D_0)_i|>\zeta$ for a small fixed $\zeta$.
+The fraction removed is $O_\zeta(\delta^2+\sm)$.
+Each reference vector loses at most $O_\zeta(H)$ in
+norm, as follows by subgaussian concentration and
+a union over coordinate sets. This also bounds the
+norm weighted by $\sqrt m|(D_0)_i|$ on the remaining
+rows by allocating the worst allowed weights to
+the largest coordinates. Lemma~\ref{lem:frame} and
+\eqref{eq:Taylor} preserve a positive lower singular
+value of the normalized low coefficient matrix there,
+and a bounded high operator norm. Indeed the
+nonlinear term changes the low matrix norm by
+$O(\zeta)$ and $u$ by $O(N^{-1/2})$. Thus the
+readout correction in that lemma can prescribe any
+bounded low polynomial at cost $O_\zeta(H)$ near
+each reference vector. In testing its high part
+the changing-derivative estimate with $p_i,\bar u_i$
+uses the same sample suprema as above and population
+hypercontractivity, at cost $\pl\sqrt{M/m}$.
+Use $Pf$ for the first readout, since
+$\|f-Pf\|_n=o(1)$ by Markov. For $b^\sharp$ cancel
+the low projection of
+\[
+       Q=(a^\top\diag(\phi'(z)) b_t)\, c_t^\top h .
+\]
+The scalar direction estimate in \cite{cubic} uses
+\eqref{eq:test}, the high first-layer differential
+estimates, and the fact that
+$a^\top\diag(\phi'(z)) b_t-\kappa a^\top b_t$
+has second norm $\sm$. The latter follows by
+Lemma~\ref{lem:mask} and
+$|b_t|_\infty\sqrt M\pl d^{-1/2}$.
+The norms of $c_t^\top h^0$ are bounded in second
+moment and logarithmically bounded in fourth moment
+as in that argument. This verifies all inputs for
+\eqref{eq:dir}.
+
+\paragraph{Allowing label noise and even labels.}
+Set $r=F_\theta-f-R$, and $g=\nabla L_n(\theta)$,
+$g_*=\nabla\ell(\bt)$. By Lemma~\ref{lem:law} we have
+$|\ip{\nu}{F_\theta}_n|\le\sm$ and the same estimate
+for any bounded readout on $A$ or $h$.
+Also
+\[
+                    |\ip{\nu}{J_\theta D^\sharp}_n|\le\sm.
+\]
+For the readout term this was just stated, and for
+$Q$ use the multiplier estimate above, bounded
+$\|\nu\|_\infty$ and $\|c_t^\top h\|_n\lesssim1$.
+Finally $\ip{\nu}f_n=\sm$ by independence across
+examples and oddness of $f$.
+
+\paragraph{Relative loss.}
+The finite-time stability argument of \cite{cubic}
+now gives, on every fixed interval $[0,T]$,
+\begin{equation}\label{eq:limit}
+       \sup_{0\le t\le T}|\theta-\bt|=o_{\Pp}(1),
+ \qquad\sup_{t_0\le t\le T}\|r\|_n=o_{\Pp}(1)
+                              \quad(0<t_0<T).
+\end{equation}
+We include the calculation to identify the role of
+the noise estimates. Interpolate the iterates linearly.
+Through $d^\rho+1$, the empirical loss decreases,
+$\int|\dot\theta|^2\lesssim1$ and
+$\dot\theta=-g+O(d^{-20k})$. Indeed initial loss is
+bounded with high probability by the conditional
+second moment and Gaussian concentration of the
+initial readout, using $\|\phi(z^0)\|\lesssim\sqrt M$
+on the sample. On a ball of radius $d^k$ the loss
+has gradient and Hessian norms below $d^{20k}$
+by the chain rule, bounded derivatives and
+$|X|=\sqrt d$. The gradient variation on one step
+is at most $d^{20k}\eta$ times its speed, so descent
+and Cauchy--Schwarz prevent exit and give the estimates.
+
+Use
+\[
+    \mathcal E=L_n(\theta)-\tfrac12\|\nu\|_n^2-
+         \ell(\bt)-\ip{g_*}{\theta-\bt}.
+\]
+Up to the stop at small fixed $\delta$,
+\eqref{eq:test} and the reference Gram estimates give
+\begin{align*}
+ \ip Rr_n&=\ip{g_*}{\theta-\bt}+O(\delta^2)+o(1),\\
+ \ip{\dot R}r_n&=\ip{s'(\bt)D}{s'(\bt)(\theta-\bt)}
+                                      +O(\delta^2)+o(1).
+\end{align*}
+Here $\ip Rf_n,\ip{\dot R}f_n=o(1)$ by \eqref{eq:low}
+and the vanishing high tail of $f$. The noise terms
+above thus give
+$\mathcal E=\frac12\|r\|_n^2+O(\delta^2)+o(1)$.
+Differentiating subtracts the constant noise loss.
+In the derivative term $\ip{g-g_*}D$ substitute
+$D^\sharp$ at cost $O(H |g-g_*|)$, and use
+\eqref{eq:dir}. The new term
+$-\ip\nu{J_\theta D^\sharp}_n$ is inverse polynomial.
+The two leading terms are
+\[
+ \ip{s(\bt)}{s''[\theta-\bt,D]}+
+ \ip{s'(\bt)D}{s'(\bt)(\theta-\bt)}
+     =\ip{\nabla^2\ell(\bt)D}{\theta-\bt}.
+\]
+The error is $O(H^2+H(|g-g_*|+\|r\|_n))+o(1)$,
+by \eqref{eq:dir} and the two scalar tests above.
+This yields
+\[
+     \dot{\mathcal E}\le -\tfrac12|\dot\theta-D|^2+
+                    C(H^2+\|r\|_n^2)+o(1).
+\]
+
+As in \cite{cubic}, some time $s_d$ between
+$d^{-\alpha}$ and $1/\log d$ has $H|g|=o(1)$ for
+a sufficiently small fixed $\alpha>0$. Indeed
+$\delta\lesssim\sqrt t$ there, and the integral
+of $1/(t\log(e/t))$ on this interval diverges.
+Test the gradient against the change $a-a^\sharp$
+in readout. The change has norm $O(H)$ and prediction
+$r+o(1)$ at $s_d$. The noise pairing is negligible
+by Lemma~\ref{lem:law} on both readouts, giving
+$\ip{F_\theta-f}r_n=o(1)$. Hence $\|r\|_n=o(1)$ there.
+For a large enough constant $C_0$ add $C_0\delta^2$
+and a slowly vanishing positive constant to
+$\mathcal E$ to get a quantity $Z$ controlling
+$\delta^2+\|r\|_n^2$ and satisfying
+$\dot Z\le C Z\log(e/Z)$ while $Z\le1$.
+Integrating from $s_d$ gives \eqref{eq:limit}.
+In this argument $o(1)$ bounds on the chosen events
+may always be dominated by deterministic sequences
+tending to zero.
+
+At time $T$ the empirical residual against $f$
+therefore has second norm $O(e^{-\sigma_2^2 T})+o(1)$
+by the reference Gram bound. Over the whole polynomial
+window, the integral speed estimate keeps the
+parameters in the balls of Lemma~\ref{lem:law}.
+There $L_n-\frac12\|\nu\|_n^2$ differs from
+$\frac12\|F_\theta-f\|_n^2$ by $\sm$ uniformly.
+Descent followed by $T\to\infty$ proves vanishing
+empirical second error against $f$ on the stated
+window. We prove the corresponding test statement next.

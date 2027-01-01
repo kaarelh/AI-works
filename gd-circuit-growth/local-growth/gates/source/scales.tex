@@ -1,0 +1,228 @@
+\section{Decay of the transverse coefficients}\label{sec:scales}
+We continue under the same provisional bounds. Let
+$b_j$ denote the block of $b$ on level $j$. Denote by
+$Q_j$ the projection onto this level, deleting the direction
+$e$ for $j=k$. Section~\ref{sec:gauss},
+\eqref{eq:uj} and \eqref{eq:E} give
+\begin{align}
+ \dot b_j/M_j &= a Q_j \mathcal G(s,b,r,a)
+                   +O_T(E L^{-7/10})+O_{\log}(M^{-1/2}),
+                                                          \label{eq:trans}\\
+ \mathcal G(s,b,r,a)
+   &=\E\chi f_a(\sign Z,sZ+b^\top\chi+r\sigma G),\notag
+\end{align}
+where $Z,G$ are independent standard normals independent of
+$X$. The errors are uniformly $o(1/L)$. Given $s,r,a$,
+$\mathcal G$ is $C_T/L$-Lipschitz in $b$.
+Indeed for $|s|\ge1$, conditioning on $X,G$ gives
+$\E_Z |\partial_z f_a(\sign Z,sZ+t)|\lesssim |s|^{-1}$
+uniformly in the shift $t$ by exponential decay. Use
+Parseval or test against arbitrary unit polynomials and
+apply Cauchy--Schwarz. For bounded $s$ use the bounded
+derivative directly.
+
+\subsection{Integrated control of the noise}
+Write
+\[
+                 R_i^2=\sum_{j\le i}|b_j|^2/M_j,
+                 \qquad R=R_k .
+\]
+Sums over levels here and below use only $\mathcal I$.
+By the transverse bound in \eqref{eq:forces},
+\begin{equation}\label{eq:weighted}
+ \tfrac12 (R^2)^{\boldsymbol\cdot}
+  \le -c_T y^2/L+C_T y E L^{-7/10}+O_{\log}(y M^{-1/2}).
+\end{equation}
+Multiply by $L^{1/5}$, use the inequality for products
+to absorb half the negative term, and integrate. The
+integrated error terms are bounded by
+\[
+ C_T\int E^2 L^{-1/5}
+                +O_{\log}\left(M^{-1}\int L^{6/5}\right).
+\]
+Integration by parts on the left adds at most
+$C_T M^{-1}(1+\int|\dot s|)$ to the upper bound, since
+$R^2\lesssim_T M^{-1}$ and the terminal sign is favorable.
+Using \eqref{eq:int} and \eqref{eq:L}, for every initial
+interval up to the stop,
+\[
+          \int y^2 L^{-4/5}
+                \le C_T\left(\int \mathcal D^2+M^{-1/3}\right).
+\]
+
+From \eqref{eq:rare},
+$\|f-f_0\|_2\lesssim_T E+yL^{-2/5}$. Using
+\eqref{eq:ref}, \eqref{eq:exact}, \eqref{eq:perturb}
+and $P C^0=0$ gives
+\[
+ |\dot W|+|P(\dot v-\dot r v^0)|
+       \lesssim_T |g|+\mathcal D+E+yL^{-2/5}+M^{-2}.
+\]
+For the first term write $\phi'(w_i^\top X)$ as
+$c$ plus its centered part. The contribution of $c$
+uses level one of $g$. The change from $w_i^0$ in a unit
+linear test against the bounded $f$ costs $C_T |w_i-w_i^0|$
+by Cauchy--Schwarz. Apply the second estimate of
+\eqref{eq:ref} for $f_0$ and sum with the $v_i$ factors.
+For the second term the leading contribution from $a H^0 f_0$
+in \eqref{eq:ref} is exactly the term from \eqref{eq:r}.
+The $C$ term in $\dot v$ after projection costs
+$O_T(|W-W^0|)$ by \eqref{eq:perturb}.
+
+Integrate, use \eqref{eq:int} for the $|g|$ term and
+Cauchy--Schwarz on the others, then square.
+The integrated estimate and \eqref{eq:E} give
+\[
+       \mathcal D(t)^2\le C_T M^{-1/3}
+                           + C_T\int_0^t\mathcal D^2 .
+\]
+Gronwall proves the required $O_T(M^{-1/6})$ bound with
+strict improvement over the stop.
+
+\subsection{Why no faster block escapes}
+The estimate on $R^2$ alone is insufficient to keep $y$
+bounded, since the ratio $M_1/M_k$ grows like $d^{k-1}$.
+We use the initial randomness to follow the successive
+relaxations, and only then use dissipation at all scales.
+
+\paragraph{Initial directions.}
+With high probability we may write
+\begin{equation}\label{eq:directions}
+   b_j(0)=\alpha_j p_j+o(1),\quad
+   \alpha_j=|c_j|/\sqrt{j!},\quad |p_j|=1,\quad
+   \mu(p_j)=o(1),\quad p_j\perp e .
+\end{equation}
+To see this let $D=B^{-1}(C^0)^\top C^0 B^{-1}$.
+Conditional on $W^0$, the vector $(C^0)^\top v^0$ has law
+$m^{-1/2}B D^{1/2}\zeta$ for a standard normal $\zeta$.
+Use the corresponding coupling. The mean squared distance
+from $m^{-1/2}B\zeta$ is
+$\le m^{-1}\tr(B^2)\|D^{1/2}-I\|^2=o(1)$ by
+\eqref{eq:geometry}. Each block of the latter vector has
+length $\alpha_j+o(1)$ with high probability, and direction
+uniform on its sphere. Use Section~\ref{sec:signals} and
+\eqref{eq:u}. Projecting off $e$ before normalizing changes
+the final direction by $o(1)$, costing $o(1)$ in $\mu$ by
+the Frobenius norm bound.
+
+\paragraph{A barrier for each prefix.}
+Use $b_{\le i}$ and $b_{>i}$ for the indicated blocks.
+Suppose on some interval starting at $t_1$ we have
+\begin{equation}\label{eq:barrier}
+ \tfrac12 (R_i^2)^{\boldsymbol\cdot}\le
+   \frac{|b_{\le i}|}{L}\big(-c |b_{\le i}|+D_i\big),
+                         \qquad D_i\ge0,\quad c>0 .
+\end{equation}
+Then for $t\ge t_1$ in the interval,
+\begin{equation}\label{eq:control}
+ \sup_{[t_1,t]} |b_i|\le C\big(|b_{\le i}(t_1)|
+                                    +\sup_{[t_1,t]}D_i\big).
+\end{equation}
+Indeed $|b_i|\le\sqrt{M_i} R_i\le |b_{\le i}|$ for large
+$d$, so the derivative is nonpositive whenever
+$\sqrt{M_i}R_i$ exceeds $c^{-1}\sup D_i$.
+
+\paragraph{One relaxation.}
+Consider the levels $j=1,3,\ldots,k$ successively.
+At the start $t_1$ of the $j$th interval suppose all earlier
+$b_l$ are $o(1)$, all $b_l$ for $l\ge j$ still satisfy
+\eqref{eq:directions} and $M_jt_1=o(1)$.
+These conditions hold for $j=1$. Use the clock
+$\tau=M_j(t-t_1)$ through any fixed $\tau\le A$, or the
+provisional stop if earlier. For $l>j$,
+$b_l=\alpha_l p_l+o(1)$ since \eqref{eq:trans} gives
+$|\dot b_l|\lesssim_T M_l=o(M_j)$. The scalar $s$ is bounded
+on the interval by \eqref{eq:L} and is $o(1)$ for $j<k$
+by the bound on $\dot s$ in \eqref{eq:claims}. Write
+\[
+           b_j=\rho p_j+h_j,\qquad h_j\perp p_j .
+\]
+We claim uniformly on this interval that
+$|b_{<j}|+|h_j|=o(1)$.
+
+For $i<j$, in computing the force tested against $b_{\le i}$,
+replace $b$ in $\mathcal G$ by
+\[
+             b_{\le i}+\rho p_j+\sum_{l>j}\alpha_l p_l .
+\]
+The error in the force vector is
+$O_T(|b_{i<l<j}|+|h_j|)+o(1)$ by Lipschitz continuity,
+where $b_{i<l<j}$ is the list of intermediate blocks.
+In this replacement, in a unit test along $b_{\le i}$ we can
+replace the polynomials $p_l^\top\chi_l$ for $l\ge j$
+by independent normals at cost $o(1)$. Indeed apply
+Lemma~\ref{lem:stein} in decreasing order of $l$, keeping
+the unit test as a lower-degree factor and inside the
+activation. All coefficients and the number of tests are
+bounded for fixed $A$. The extra normals combine with
+$r\sigma G$ into one independent normal of bounded variance.
+Hence \eqref{eq:forces} gives \eqref{eq:barrier} with
+\[
+        D_i=C_A\big(|b_{i<l<j}|+|h_j|\big)+o(1).
+\]
+The force estimate applies for such variances since
+\eqref{eq:forces} allows any bounded coefficient on $G$.
+Descending in $i<j$, using \eqref{eq:control} starting
+from $i=j-2$, gives
+\[
+         \sup_{[t_1,t]} |b_{<j}|\le
+                          C_A\sup_{[t_1,t]}|h_j|+o(1).
+\]
+
+Now test the $j$th force in any unit direction perpendicular
+to $p_j$ and $e$. Set all earlier blocks and $h_j$ to zero
+in $\mathcal G$, replacing later blocks by their initial
+approximations. The resulting force in this test is $o(1)$:
+the same replacements of $p_l^\top\chi_l$ by normals apply,
+since the test now has degree $j$ and is orthogonal also
+to $p_j$. Its remaining mean is zero. The bound is uniform
+over the test direction. Thus
+\[
+ \left|\frac{\dd h_j}{\dd\tau}\right|
+       \le C_A\sup_{[t_1,t]}|h_j|+o(1).
+\]
+Together with \eqref{eq:directions} and Gronwall this proves
+the claim.
+
+Finally test in the $p_j$ direction. Drop the negligible
+terms as before and replace just the higher $p_l$'s by
+independent normals. Use \eqref{eq:forces} for the remaining
+test $p_j^\top\chi_j$, changing its sign for $\rho<0$.
+Since $L\le C_T(1+\tau)^{1/3}$ from \eqref{eq:L}, we get
+\[
+             \frac{\dd |\rho|}{\dd\tau}
+                 \le -\frac{c_T|\rho|}{(1+\tau)^{1/3}}+o(1).
+\]
+The inequality holds almost everywhere, including almost
+every time on the zero set. Here $c_T>0$ can be fixed
+independently of $A$ by the uniform version of
+\eqref{eq:forces}, although the $o(1)$ may depend on $A$.
+In particular $|\rho|\le\alpha_j+o(1)$ and
+\[
+          |\rho(A)|\le
+      \alpha_j\exp(-c'_T((1+A)^{2/3}-1))+o(1).
+\]
+Throughout the interval these estimates strictly improve
+the stop on $y$ by choosing its bound above
+$2+2\sum_j\alpha_j$. Together with the strict improvements
+on $a,s,\mathcal D$ already obtained this justifies the
+whole interval.
+
+By a diagonal choice take $A=A_d\to\infty$ sufficiently
+slowly. All conclusions persist with vanishing errors and
+$t_1+A_d/M_j=o(M^{-1/2})$. For $j<k$ we can ensure also
+$M_{j+2}(t_1+A_d/M_j)=o(1)$. This establishes the required
+starting conditions for the next level. There are only
+finitely many levels, so we obtain $y=o(1)$ at a time
+$o(M^{-1/2})$.
+
+\paragraph{The remaining interval.}
+From that time \eqref{eq:barrier} holds for every prefix
+with $D_i=C_T|b_{>i}|+o(1)$. Indeed set $b_{>i}$ to zero
+in the force, using the $C_T/L$ Lipschitz bound, and then
+use \eqref{eq:forces} directly with the normalized remaining
+polynomial. The errors in \eqref{eq:trans} are $o(1/L)$.
+Apply \eqref{eq:control} first to $i=k$ and then downwards.
+This gives $y=o(1)$ uniformly up to any stop, proving the
+final strict improvement. Thus \eqref{eq:claims} holds
+through $T$.

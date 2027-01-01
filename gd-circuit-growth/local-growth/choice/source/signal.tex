@@ -1,0 +1,181 @@
+\section{How much do two peaks differ?}
+
+The signal we need to resolve is $L^{-1}$, much smaller
+than the $q^{-1}$ accuracy of the individual gate fit.
+To get this precision we \emph{exchange} two weights
+inside the same voting problem.
+
+\subsection{Smoothing a weighted sum}
+
+Write $f$ for the odd part of the label, so ties are
+set to zero. We first record how to extend the
+conditional expectation estimates of \cite{beyond}.
+Use block functions of three kinds, assigned the
+following costs:
+\[
+\begin{array}{c|c}
+ \text{space}&\text{cost}\\\hline
+ \text{linear}&3\\
+ \text{centered even}&2\\
+ \text{odd orthogonal to linear}&1
+\end{array}
+\]
+These are lower bounds on the first power of $g$
+that can have nonzero projection, by parity and
+orthogonality. By a product of spaces we mean the
+tensor product on the specified blocks, constant
+on all others.
+
+For any $1\le n'\le q$ and any sum $S'$ of $n'$
+of the independent weighted gates, the function
+$\E\sgn(S'+u)$ with ties valued zero differs uniformly
+by $O((n')^{-2500})$ from a smooth odd function $H(u)$
+satisfying
+\begin{equation}\label{eq:smooth}
+ \|H^{(a)}\|_\infty\lesssim_a (n')^{-a/2}\quad(a\ge1),
+ \qquad H'(0)=\frac{\beta}{(\sum' s_i^2)^{1/2}}
+                                         +O((n')^{-3/2}).
+\end{equation}
+For detail, the characteristic function $\psi$ of
+a gate has modulus at most $\exp(-c t^2)$ near zero
+and at most $1-c$ for $t_0\le|t|\le 2q^{3000}$ with
+$t_0$ a small fixed constant. This uses the finite
+difference calculation of \cite{beyond} with order
+$16000$ in place of $160$. At fixed first five
+positive bits the gate is a tanh of the normalized
+sum on $l$ signs, minus an affine function of it,
+with a bounded normalization bounded away from zero.
+Its derivative of this fixed order has constant sign
+and magnitude between positive constants on a fixed
+subinterval. Use step a sufficiently small multiple of
+$|t|^{-1/16000}$ rounded to its nearest multiple of
+$2/\sqrt l$. The relative rounding error is $o(1)$
+since $3000/16000<1/4$. Multiplying the high difference
+by $t$ gives magnitude between a fixed positive constant
+and one. Thus on each progression at least one phase
+is a fixed distance from any prescribed phase. Counting
+these progressions in the inner subinterval and using
+the binomial masses proves the claim as in that proof.
+All constants can depend on $b,h$.
+
+The product $\prod'\psi(s_i t)$ therefore has the
+stated near-zero Gaussian bound with exponent $-c n't^2$
+and is exponentially small in $n'$ from a small fixed
+frequency to $(n')^{3000}$. Use the smoothing proof
+of \cite{beyond} with bandwidth $(n')^{3000}$:
+a band-limited smooth noise divided by this bandwidth
+changes the expectation of the sign by
+$O((n')^{-3000}(n')^{-1/2}+e^{-c n'})$ by the
+interval concentration estimate there. The high
+frequency contribution to its odd primitive is
+$O(e^{-c n'}\log(2n'))$. The low frequency primitive
+gives \eqref{eq:smooth} by
+$\log\psi(s_i t)=-s_i^2t^2/2+O(t^4)$.
+In particular, if a bounded number of blocks are
+held out from $S'$, with all others included,
+\[
+                  H'(0)=\beta/\sqrt q+O(q^{-3/2}).
+\]
+Here $\sum_i s_i^2=q+O(q/L^2)$ by centering the offsets.
+
+Taylor expansion as in \cite{beyond} now bounds the
+second norm of the projection of $f$ on any product
+of the three spaces on at most three blocks, of
+total cost $a$, by $O(q^{-a/2})$. The corresponding
+one-block estimates after holding previous gates
+fixed with $n'$ others left use $O((1+n')^{-a/2})$.
+Indeed terms through order $a-1$ vanish by the costs,
+and the moments of all fixed orders of $g$ are
+bounded uniformly. With $U_j$ the placed copy of $U$,
+\begin{equation}\label{eq:block}
+        U_{q,j}=\E[P f/\gamma\mid X_{I_j}]
+                         =U_j+O_{L^2}(q^{-1})
+\end{equation}
+by the derivative at zero, oddness and $1/L\ll1/q$.
+
+\subsection{Exchange of two weights}
+
+Let $\pi$ interchange blocks $i,j$, including their
+orientations, and put $f^\pi=f\circ\pi$, $Q^\pi=Q\circ\pi$.
+Use matched coordinates so that this is just a swap.
+Let $Q_j^U$ denote the signed cubic of $U_j$ without
+the factor $1/\gamma$.
+We claim in Euclidean coefficient norm
+\begin{equation}\label{eq:swap}
+       Q-Q^\pi=(s_i-s_j)(Q_i^U-Q_j^U)+O((qL)^{-1}).
+\end{equation}
+For an internal cubic on $i$ or $j$ condition on
+both gates. Up to error $O(q^{-2500})$ the difference
+of conditional means is
+\[
+ H(s_i g_i+s_j g_j)-H(s_j g_i+s_i g_j)
+   =\frac{\beta}{\sqrt q}(s_i-s_j)(g_i-g_j)
+                          +O_{L^2}(|s_i-s_j|q^{-3/2}).
+\]
+Use $H''(0)=0$ and \eqref{eq:smooth} along the segment
+of exchanged strengths. Dividing by $\gamma$ and
+projecting proves the internal claim. Other internal
+cubics are unchanged.
+
+For a group of cross coefficients of total cost $a$,
+condition on the blocks it uses together with $i,j$.
+Replace both conditional means by the same smooth
+function of the respective weighted sums on those
+blocks, with errors $O(q^{-2500})$. Interpolate the
+two strengths along the segment. The derivative of
+the smooth expression is $(s_i-s_j)(g_i-g_j)$ times
+$H'$ at the interpolated sum. Expand $H'$ at zero
+through order $a-2$. All polynomial terms then vanish
+under projection because their total power of the
+gates, including the factor $g_i-g_j$, is below $a$.
+The remaining second norm after division by $\gamma$
+is
+\[
+        O\big(|s_i-s_j|q^{(1-a)/2}+q^{-2499}\big).
+\]
+For groups meeting two blocks $a=5$ and there are
+$O(q^2)$ groups. For three blocks $a=9$ and there
+are $O(q^3)$. Sum the squares to get \eqref{eq:swap},
+using $L=O(q^{1000})$. This argument explains why
+an individual central limit estimate without the
+exchange would be inadequate.
+
+\paragraph{Consequences for the peaks.}
+Let $\lambda$ be the height of the maximum of $Q_i^U$
+on its own unit sphere. It is independent of $i$ and
+bounded away from zero. By the single-gate estimates
+of \cite{beyond}, these maxima have uniform negative
+spherical curvature and a uniform global gap outside
+the small caps. The disjoint sum preserves the gap
+since $\sum_j |z_{I_j}|^3\le\max_j |z_{I_j}|$.
+By \eqref{eq:block} the sum of single-block perturbations
+is $O(q^{-1})$ in operator derivatives on the unit ball,
+using disjointness. The cross perturbation is
+$O(q^{-1})$ even in coefficient norm, with gradient
+$O(q^{-3/2})$ at a unit vector on one block, by the
+cost estimates. Thus the maxima $e_i$ exist, are unique
+in their caps, and lie $O(q^{-1})$ from their respective
+unperturbed maximizers and $O(q^{-3/2})$ from the
+maximizers for $U_{q,i}$. In particular
+$\bar\Lambda=\lambda+O(q^{-1})$.
+
+Evaluate \eqref{eq:swap} both at $e_i$ and at $\pi e_j$.
+The two differences bracket $\Lambda_i-\Lambda_j$,
+and the leading expression at either is
+$\lambda(s_i-s_j)+O(1/(qL))$. Averaging gives
+\begin{equation}\label{eq:rho}
+          \rho_j=\bar\Lambda/\Lambda_j
+                  =1-\xi_j/L+O(1/(qL)).
+\end{equation}
+The determinant argument of \cite{beyond} still gives
+$C_j\asymp1$ uniformly. Indeed $H_j-3I_{\rm tan}$ has
+trace six by multilinearity and bounded Frobenius norm
+by the block Hessian bounds at a unit vector.
+Also $e_i-\pi e_j=O(1/L)$ by \eqref{eq:swap} and strong
+concavity in a cap. After orthogonal identification
+the Hessians differ in operator norm by $O(1/L)$,
+again by \eqref{eq:swap}. Their spectra are in a
+fixed compact subinterval of $(0,\infty)$, so
+\begin{equation}\label{eq:det}
+               \log(C_j/C_1)=O(p q/L)=o(q^{-1}).
+\end{equation}

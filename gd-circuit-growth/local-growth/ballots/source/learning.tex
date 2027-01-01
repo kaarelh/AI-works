@@ -1,0 +1,177 @@
+\section{Discovery, training and error}\label{sec:learning}
+
+\paragraph{Competition.}
+Write $c_3=-\E\phi'''(G)$,
+$\sigma^2=\E\phi(G)^2-(\E\phi'(G))^2$ for a standard
+normal $G$, and $\kappa=c_3^2/\sigma^2$.
+Use the clock of \cite{graph}:
+\[
+ R_0=\sqrt{2\log m},\qquad
+ T=\frac{d^2}{12\kappa R_0^4\gamma^2\Lambda^2},\qquad
+ v_0=\left(1-\frac{\log R_0}{\log m}\right)^{-2},
+                    \qquad W=\frac{10\log q}{\log m}.
+\]
+For clarity we describe the results of the timing
+argument being applied. Until a vertex is discovered,
+a candidate for it follows the normalized residual
+cubic near its peak. At a discovery recompute that
+cubic using the new stationary list. The proof of
+separation in \cite{graph} uses the uniform gap,
+strict cap curvature, bounded number of neighboring
+coordinates and the estimates at the two types of
+centers just verified. The caps are separated since
+distinct center inner products have absolute value
+at most $1/5$. Absolute values also give the cubic
+bound $2\lambda$ on every subset of templates since
+each bit is used twice. The determinant estimate at
+each initial peak uses bounded-rank external Hessians
+at the templates and their small perturbations.
+Those hypotheses hold here with identical heights
+by signed transitivity. No agreement of signs
+on a shared bit enters the insertion or time
+comparison: reversing a cap and readout together
+preserves the row equations.
+
+Thus with high probability there is one distinct
+winner per vertex and every discovery occurs within
+$0.3 W+o(W)$ of $v_0$ in units $t/T$, with the
+first no later than $v_0-0.1 W+o(W)$.
+In this use the estimated probability of an arrival
+near another winner comes from conditioning on
+other candidates and varying the incoming radius,
+as in the insertion argument in \cite{graph}.
+The estimates separate the transitions on the
+scale required for the empirical comparison there.
+In particular the retained small rows are controlled
+until $v_0+W$. The empirical comparison uses
+stationarity, positive curvature, and the moment
+and smooth-test bounds of Section~\ref{sec:geometry}.
+The force on an old parameter from a new projected
+neuron at its template vanishes because each old
+derivative needs two old bits, of which at most one
+is supplied. This applies to all incidence orientations.
+
+\paragraph{Finishing the local growth.}
+It remains to verify the change in the one-neuron
+input to the transfer proof. After scaling the
+readout by $\gamma$ and time by $\gamma^2$ as
+in \cite{graph}, it requires entry into an arbitrarily
+small fixed ball of the fit $(1,h v_j)$, nuisance
+weight zero, in uniformly bounded rescaled time
+after a fixed small radial crossing. The extra
+coordinate is a standard normal representing the
+initial inputs outside the active bits.
+The single-neuron target in physical units is
+\[
+           \gamma G_j=4 b\gamma\, P R(S_j).
+\]
+Use the trapping proof for the five-bit exception
+in \cite[section on the five-bit exception]{sym},
+with scale $c=4b\gamma$. It applies for $0<c\le1$,
+as holds for large $q$. Its normalized readout
+is physical readout divided by $c$, so the two
+normalizations differ only by a fixed factor.
+The symmetric seed also agrees: the triple
+coefficient of $R$ is $-1/4$ and at common initial
+input weight $\tau$ the normalized readout in
+that proof is $(5c_3/(2\sigma^2))\tau^3$.
+The limiting readout in that normalization is
+$1/(4b)$, as required.
+
+We check uniformity as $c\to0$. In the notation
+of that proof let $s$ be common input weight, $r$
+nuisance coefficient, $w=r^2$ and $a$ normalized
+readout. In time $c^2 t$, put $H(s,r)=P\phi(s S+rG)$,
+$T_*=\langle PR,H\rangle$, $Q_*=\|H\|_2^2$.
+Then
+\[
+ a'=c^{-2}(T_*-aQ_*),\qquad
+ s'=a(2\partial_s T_*-a\partial_s Q_*)/10 .
+\]
+After resetting at a small fixed displacement,
+$s$ is bounded below in the initial regions of
+\cite{sym}. The bounds there on $aQ_*/T_*\le1.01$,
+$T_*>0$ and $2Q_*\partial_s T_*-
+1.01 T_*\partial_s Q_*>0$, together with the same
+inequality at zero in place of $1.01$, give positive
+lower bounds on $T_*$ and $2\partial_s T_*-a\partial_s Q_*$
+by compactness up to $s=0.4$. Also $Q_*$ has a
+positive minimum there as the projected feature
+is nonzero. Thus the readout stays positive and
+is bounded away from zero after at most one unit
+of this time, or the region is exited earlier.
+The time to $s=0.4$ is uniformly bounded.
+The next compact trap in \cite{sym} is invariant
+for every such $c$, with the exact fit its only
+stationary point. Outside a prescribed neighborhood
+of the fit the squared gradient has a strictly
+positive minimum. The loss dissipates at least
+a fixed multiple of that squared norm since the
+three rates are $c^{-2},1/5,1$. Hence the entrance
+time is bounded also there. This proves the required
+uniformity, since $c^2/\gamma^2$ is constant.
+This part of the proof uses the computer-assisted
+inequalities of \cite{sym}.
+
+With this input, the small-radius, moving-fit and
+joint relaxation comparison of \cite{graph} applies.
+For the comparison during growth the tangent
+coordinate on a gate uses its own oriented signs.
+The residual outside that gate has zero contribution
+to the single-gate tests at the other templates even
+after a first derivative, because every other score
+requires at least two bits outside it. The additional
+terms from the true labels and shifted old rows
+tend to zero by the cluster and joint fit bounds.
+Thus the induction over discoveries reaches the
+normalized stationary list to vanishing joint error.
+At completion the readouts and weights satisfy
+\eqref{eq:fit} by its $O(q^{-1/2})$ distance to
+the template. The only change to the observable
+stopping proof in \cite{graph} is the displacement
+threshold: before the first transition all movements
+are $o(1)$, and by its end the input weight on
+the discovered star alone has norm $\sqrt5 h+o(1)>1/2$,
+with negligible initial weight there. Therefore
+$t_1/T$ lies between $v_0-0.3 W-o(W)$ and
+$v_0-0.1W+o(W)$. As $\log\widehat q=\log q+O(1)$,
+\eqref{eq:stop} is between $T(v_0+0.4W)$ and
+$T(v_0+0.8W)$ for large $d$. This is inside the
+final interval of validity.
+
+\paragraph{Prediction.}
+The high part of the output is
+$\gamma\sum_jG_j+o(1)$ in test root mean square by
+the empirical transfer just applied. The linear
+part matches $\Pi Y$ up to $o(1)$ and has vanishing
+norm. By \eqref{eq:scale}, the displayed sum including
+$\gamma$ is $\sqrt{2/\pi}\,Z$.
+Write
+\[
+ A=-\frac1{\sqrt{10q}}\sum_j K_{3,j},\qquad
+ B=\frac1{\sqrt q}\sum_j K_{5,j},\qquad
+       Z=\sqrt{10/11}\, A+B/\sqrt{11}.
+\]
+The bounded-degree pairing argument of \cite{graph}
+gives joint convergence of $A,B$ in all moments to
+independent standard normals. Indeed every component
+of interacting summands of bounded total multiplicity
+has $O(q)$ choices of placements, singleton components
+have mean zero, and pairings contribute only with
+identical vertices and identical levels. Thus $Z$
+has vanishing probability in shrinking intervals
+about zero and $\E|Z|\to\sqrt{2/\pi}$. This proves
+both error formulas.
+
+For the tangent bound apply the last comparison of
+\cite{graph} with these $A,B$ and coefficients.
+Its hypotheses are precisely the same bounded
+dependence, orthogonality and level support. In
+particular the sign witness gives larger weight to
+examples where $Y$ and $\sgn A$ differ, eliminating
+the limiting linear correlation with $A$. Replacing
+fixed Hermite products by sums on noninteracting
+vertices shows that all its levels through four
+vanish in norm. The projection and first-moment
+estimates of \cite{tangent} give the positive error
+bound. This proves Theorem~\ref{th:main}.\hfill$\square$

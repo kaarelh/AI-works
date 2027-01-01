@@ -1,0 +1,143 @@
+\section{Scalar tests without deleting any rows}\label{sec:test}
+Let $A=\phi(z)$ denote the current last hidden layer,
+$A_* =G_2+\kappa V G_1$ its high-degree comparison,
+and take $\delta=|\theta-\bt|$ at most a small constant.
+For $R_0=R,\dot R$, use the empirical inner product in this
+section. If the first argument is a matrix of functions the
+output is the vector of row inner products.
+
+\begin{lemma}\label{lem:test}
+Uniformly over these parameters, time and reference vectors $b$,
+\begin{align}
+ |\ip{A-A_*}{R_0}_n|&\lesssim\delta+\sm,\label{eq:vtest}\\
+ |\ip{b^\top(A-A_*)}{R_0}_n|&\lesssim\delta^2+\sm.\label{eq:stest}
+\end{align}
+\end{lemma}
+At initialization of the matrices, $A-A_*=C\Lambda\chi$.
+Its row test norm is at most $O(\sqrt M)\cdot\sqrt{m/n}$
+up to logarithms, which is $\sm$, by matrix Bernstein in
+the empirical convention of Section~\ref{sec:frames}.
+Here and below, $R_0$ may be evaluated at any reference time.
+To treat changes, decompose
+\begin{align}
+ z-z^0&=p+u,\qquad p=D_0\Lambda\chi,\quad D_0=(V-V^0)B,\notag\\
+ u&=\bar u+e,\quad \bar u=(\bV-V^0)G_1,\quad
+ e=(V-\bV)G_1+V(h-h^0).\label{eq:split}
+\end{align}
+The path $\bV-V^0$ is an integral of bounded rank-one
+matrices $b_s c_s^\top$ of reference vectors with
+$b_s=-\kappa^2\sigma_1^2\ba(s)$, $c_s=\bV(s)^\top\ba(s)$.
+Thus $|D_0|\lesssim\delta+\sm$ by the first item of
+Section~\ref{sec:path}. In aggregate $L^2$ norm (square root
+of the sum of row second moments) $e$ is $O(\delta)$ on
+both spaces by the bounded input covariance, and $\bar u$
+is $O(1)$. Each row of $\bar u$ has fourth norm at most
+$\poly/\sqrt m$.
+
+\paragraph{Large low-mode changes.}
+We first prove, for $t_i=|(D_0)_i|$,
+\begin{equation}\label{eq:lowtest}
+ |\ip{\phi(z_i^0+p_i)-\phi(z_i^0)}{R_0}_n|
+      \lesssim t_i+d^{-20}.
+\end{equation}
+Condition on the sample and first two initial matrices.
+The process paired with $R_0$ has centered subgaussian
+increments with metric bounded by $C/\sqrt m$ times the
+empirical $L^2$ distance, by Section~\ref{sec:path} and the
+bounded norm of the high-feature families. By contraction,
+on $t_i\le t$ the parameter set in this metric is covered
+using the product of two Euclidean balls of radii
+$Ct\sqrt{M/m},Ct\sqrt{N/m}$ and dimensions at most $d,d^3$.
+To detail the bound, at radii $r_l=2^{-l}C't\sqrt{M/m}$
+use a singleton for each ball of radius at most $r_l$, and
+a net of size $(1+2r/r_l)^D$ for each larger ball of
+radius $r$ and dimension $D$. Connect successive approximants.
+The union bound over all edges gives total increment
+bounded by a constant times
+\[
+ \sum_{l\ge1}r_{l-1}\left(\sqrt{l}+\log d+
+     \sum_{(r,D):\,r>r_l}\sqrt{D\log(1+2r/r_l)}\right)
+ \lesssim t
+\]
+except with superpolynomially small probability. For each ball
+its contribution is $O(r\sqrt D)$ by geometric summation.
+Use continuity and take dyadic $t$ down to $d^{-30}$.
+Time grids with sufficiently small inverse-polynomial spacing
+cost less than the additive error by the Lipschitz estimates.
+This proves \eqref{eq:lowtest}.
+
+The scalar test of the same change against $b$ costs only
+$\sm$. For the linearization $b^\top D_2 p$, the constant
+part uses $\sqrt M\,|\ip{\chi}{R_0}_n|\le\sm$.
+The centered part is a contraction of the first and last
+stacks in Lemma~\ref{lem:stack} by a vector of norm at most
+$\sqrt m\,|b|_\infty |D_0|\pl 1$. Apply that lemma for
+the high part and the same estimate with $\sqrt M$ for
+the low part.
+
+For the remainder first change the degree-one coefficients,
+then the cubic ones, Taylor expanding at zero shift.
+The term quadratic in the linear coefficients uses pairings
+\[
+ \ip{\phi''(z_i^0+v)\, r_1 r_2}{R_0}_n ,
+\]
+where $v$ is linear of polynomially bounded norm and $r_1,r_2$
+are population unit linear polynomials. The terms with at least
+one cubic factor have the analogous form with $v$ of degree
+at most three and unit polynomials of the two indicated
+degrees. This follows by writing the change in the first
+derivative in the cubic direction as an integral of mixed
+derivatives. Uniformly these pairings cost at most
+$\poly\sqrt{d/m}$ in the first case and
+$\poly\sqrt{d^3/m}$ in the others. Indeed the functions being
+tested have bounded empirical norm by the fourth moment bounds.
+Condition as above and take polynomial-precision nets of
+logarithmic sizes $O(d\log d),O(d^3\log d)$, respectively.
+All interpolation errors are negligible by the polynomial
+pointwise bounds for the characters and bounded derivatives.
+Consequently after summing against $b$ the cost is at most
+\[
+ \poly\,\frac{|D_0|^2}{\sqrt m}
+ \left(M\sqrt{d/m}+(\sqrt{MN}+N)\sqrt{d^3/m}\right)=\sm .
+\]
+
+\paragraph{The remaining changes.}
+For \eqref{eq:vtest} the contribution of $e$ and of
+$\kappa(V-\bV)G_1$ costs $O(\delta)$. Taylor expand the
+change by $\bar u_i$ about $z_i^0+p_i$. The quadratic
+remainder costs $\pl 1/m$ per row by fourth moments, and
+moving the derivative back to $z_i^0$ costs
+$\pl\|p_i\|_2/\sqrt m$ by H\"older with $R_0,\bar u_i$ in
+fourth norms. Summing in Euclidean norm costs $\sm$ since
+$\sum\|p_i\|_2^2\lesssim M$. The centered linear part
+$\ip{M_i\bar u_i}{R_0}_n$ has Euclidean norm $\sm$ by
+\eqref{eq:crossmask}, the rank-one integral and
+$|b_s|_\infty\pl 1/\sqrt m$. The constant part is just
+the corresponding change in $A_*$. This proves the vector
+bound.
+
+For \eqref{eq:stest} Taylor expand in all of $u$. The scalar
+test of the quadratic remainder costs
+$O(|b|_\infty\|R_0\|_\infty)=\sm$, by the aggregate second
+moment. Moving the derivative back to $z_i^0$ costs at most
+$\poly |b|_\infty\sqrt M=\sm$ by Cauchy--Schwarz over rows,
+using fourth norms of $p_i$ and $R_0$. Again \eqref{eq:crossmask}
+controls the centered part involving $(V-V^0)G_1$ by
+Cauchy--Schwarz and $|V-V^0|=O(1)$.
+It remains to test $b^\top D_2 V(h-h^0)$.
+
+We have $h-h^0=D_1(W-W^0)X$ up to aggregate $O(\delta^2)$
+in either second norm by the linear fourth moment bound.
+Using $\bV$ instead of $V$ costs $O(\delta^2)$.
+For $V^0$ apply \eqref{eq:backward}. Each rank-one
+integrand of $\bV-V^0$ gives
+\[
+ (b^\top D_2 b_s)\, c_s^\top D_1(W-W^0)X .
+\]
+The first factor equals $\kappa b^\top b_s$ plus a bounded
+function of second norm $\sm$ by Lemma~\ref{lem:stack}
+and $|b_s|_\infty\pl1/\sqrt m$. Its fourth norm error is
+also $\sm$, so use the fourth norm of $R_0$ and the second
+norm of the second factor. For the constant part apply the
+first estimate of \eqref{eq:backward}. This completes the
+proof of Lemma~\ref{lem:test}.\hfill$\square$

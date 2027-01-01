@@ -1,0 +1,254 @@
+\section{Which neuron reaches a rule first?}\label{sec:arrival}
+
+We use the reference dynamics and conventions of \cite{seq}.
+Set
+\[
+  N=\log d,\quad R_0=\sqrt{2\log m},\quad K=N^{30},\quad
+  \delta=N^{-1.15},\quad \Lambda=\frac{\log N}{N},
+\]\[
+  \tau=t/d^2,\quad v=t/t_0=12\kappa R_0^4\tau .
+\]
+The implicit constants below can depend on the fixed rules
+and other fixed bounds. Symbols $c,C$ denote positive constants
+that may change from use to use, and $d^{-c}$ can denote
+different inverse powers in different estimates. We write
+$\pl$ for bounds up to a factor $N^C$.
+Let $I$ be the union of all sets $I_j$ and of the support
+of $R$, a set of bounded size.
+
+\paragraph{Reference dynamics.}
+For a deterministic schedule changing $A$ by adding
+rules at specified times, use
+\begin{align}
+ Q&=Q_{f_A}=\sum_{j\notin A}Q_{g_j},\quad
+ S(z)=Q(z)-\ell^\top z,\quad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta Q(\zeta),\notag\\
+       \frac{\dif\zeta}{\dif\tau}&=\kappa\omega
+                           S(\zeta)\nabla S(\zeta),\qquad
+                 \zeta(0)\sim N(0,I_d) .\label{eq:ref}
+\end{align}
+In particular the error $R$ makes no contribution to $Q$.
+Use the smooth cutoff $\omega$ of \cite{seq}, equal to
+one when the initial norm on $I$ and displacement are
+both at most $2K$ and zero if either reaches $3K$.
+The expectation always uses the original Gaussian law of
+the initial condition. We evaluate this equation on the
+$m$ initial rows $\sqrt d\,u_i^0$. Deleting a row from
+the analysis never changes the expectation.
+
+Only coordinates on $I$ move. On each fixed bounded
+$v$ horizon the coefficient satisfies
+\[
+                 |\ell|\lesssim N^{-2},\qquad
+                |\dif\ell/\dif\tau|\lesssim1
+\]
+between switches, with the first bound holding also at
+switches. The argument of \cite[Section on reference rows]{seq}
+uses just the fixed supports and vanishing initial
+$\E\zeta Q(\zeta)$ for every possible active set.
+Indeed initial norm at most $N^{1/8}$ on $I$ gives
+displacement $O(N^{-2}(1+|\zeta_I(0)|^5))$ while
+$|\ell|\le1$, and on the complement moments of fixed
+order are negligible by the cutoff and Gaussian tails.
+This gives the bounds by continuation. When no rule is
+left $\ell=0$ and the motion stops.
+
+Write $y=\zeta_I/R_0$. Away from the cutoff its equation
+is
+\begin{equation}\label{eq:scaled}
+      \frac{\dif y}{\dif v}=\tfrac1{12}
+       (Q(y)-L^\top y)(\nabla Q(y)-L),\qquad
+             L=\ell_I/R_0^2,\qquad |L|\lesssim N^{-3}.
+\end{equation}
+We will use a deterministic remaining time for each rule
+to predict the first crossing of size $K$ in the original
+scaled coordinates. The schedule of actual switches later
+depends on the same rows whose crossing times we study.
+We therefore prove the estimates uniformly over allowed
+switch times.
+
+\subsection{The dynamics near one direction}
+
+Put $Q_j=Q_{g_j}$ and decompose $y=(u,z)$ on
+$I_j,I\setminus I_j$, with $r=|u|$. When $j$ is still
+active let $F=Q-Q_j$. For any such schedule,
+\begin{align}
+ |F|&\le C(r|z|^2+|z|^3),&
+ |\nabla_u F|&\le C|z|^2,&
+ |\nabla_z F|&\le C(r|z|+|z|^2).
+ \label{eq:mix}
+\end{align}
+Indeed each other cubic contains at most one bit of $I_j$
+in any of its monomials. After $j$ is dropped the same
+estimates hold on $Q$ itself. These double zeros in
+the other coordinates are essential below.
+
+The following estimate controls how fast the external
+coordinates can grow, even with full-strength sharing:
+\begin{equation}\label{eq:ratio}
+             \frac{\|\nabla_z^2 F(\pm\theta_j,0)\|}
+                  {3\lambda_j} \le 0.505 .
+\end{equation}
+At the private reference parameters the numerator is
+zero. For the forest reference family all triples on a
+block have one common absolute coefficient $b_3$, and
+$\theta_j$ has five entries of magnitude $1/\sqrt5$.
+Thus $\lambda_j=10b_3/5^{3/2}$. A neighboring rule
+contributes a matrix on its four other bits, with
+diagonal zero and off-diagonal entries of magnitude
+$b_3/\sqrt5$. The sets of four are disjoint by acyclicity,
+so the ratio is at most $1/2$. This holds for every
+choice of remaining rules. Small fixed perturbations
+then give \eqref{eq:ratio} by continuity.
+
+Fix $\zeta_0=0.515$. In a small neighborhood of
+$(\pm\theta_j,0)$ on the unit sphere and for initial
+radii close to one, follow \eqref{eq:scaled} until $j$
+is dropped or the cutoff might intervene. We have
+\begin{equation}\label{eq:cone}
+ \frac{\dif r}{\dif v}\asymp r^5,\qquad
+        |z|\le C(b_0+N^{-3})r^{\zeta_0},
+                    \qquad b_0=|z(0)|.
+\end{equation}
+Also $u/r$ stays close to $\pm\theta_j$ and tends there
+when the attained radius tends to infinity and $d\to\infty$.
+To verify this, suppose temporarily that the angle remains
+in a small neighborhood and $|z|/r$ stays small. Then the
+radial claim follows by Euler's identity and \eqref{eq:mix}.
+Writing $R'=\log r$ as a time variable gives
+\[
+  \frac{\dif |z|}{\dif R'}\le
+       0.51 |z|+C |z|^2/r+C N^{-3}/r .
+\]
+Indeed the right side of the vector equation for $z$
+in this clock is $r(\nabla_z F-L_z)$ divided by the
+radial derivative of $Q-L^\top y$, with $u/r$ its
+internal radial direction. The operator norm of the
+coefficient linear in $z$ at either signed maximum
+with $L=0$ is bounded by \eqref{eq:ratio}, giving the
+display by continuity. Take the provisional ratio
+$|z|/r$ small so the first two terms sum to at most
+$\zeta_0|z|$. This gives the second estimate, improving the ratio
+for small enough starting neighborhoods. In the same clock
+the angular equation differs from
+$\dot\theta=\nabla_{\rm sph}\log|Q_j(\theta)|/3$
+by $O((|z|/r)^2+N^{-3}/r^2)$. The unperturbed field
+contracts in a small chart at the selected maximum,
+by its negative Hessian. The error is small and decays
+exponentially in $R'$ up to fixed factors. This proves
+all claims by continuation, uniformly over other switches.
+All differential inequalities for norms here and below
+may use upper right derivatives.
+
+\subsection{Remaining time and directional curvature}
+
+For a row starting in this neighborhood of rule $j$, define
+a deterministic comparison by setting $L=0$, dropping each
+rule with $T_l<T_j$ exactly at $T_l$ and keeping all other
+rules forever. Do not cut off this flow. Denote its explosion
+time by $B_j(y(0))$, and its remaining time from a state
+$y$ at time $v$ by $D_j(v,y)$. Thus
+$B_j(y)=D_j(0,y)$. For these fixed
+perturbed coefficients, distinct times have a fixed
+positive gap. By making the starting neighborhoods small we have
+bounded trajectories through all the prescribed switches
+in this comparison. Indeed on the pure ray $z=0$,
+$u/r=\pm\theta_j$, starting at unit norm, the explosion
+time is precisely $T_j$. The same boundedness through
+the earlier switches and a small fixed time beyond them
+holds for the nearby paths with small $L$ and switch
+time errors tending to zero, by continuous dependence.
+
+After the last of these earlier switches the comparison
+is autonomous with cubic $Q$. Its time to infinity from
+$y$ near the ray is
+\begin{equation}\label{eq:time}
+  |y|^{-4}\int_0^\infty
+             \frac{4e^{-4s}}{Q(\vartheta(s))^2}\,\dif s,\qquad
+ \vartheta(0)=y/|y|,\quad
+ \frac{\dif\vartheta}{\dif s}
+        =\tfrac13\nabla_{\rm sph}\log|Q(\vartheta)|.
+\end{equation}
+This follows by taking $s$ to be log radius relative
+to its starting value. The direction $(\pm\theta_j,0)$
+remains a strict nondegenerate extremum of the same
+absolute value by \eqref{eq:mix} and \eqref{eq:ratio}. In particular the angular field contracts near it.
+The integral is twice continuously differentiable in
+the initial angle, with continuous dependence of these
+derivatives on the coefficients. For instance the first
+variation decays exponentially by contraction and the
+second solves an equation with the same damping and
+forcing bounded by a constant times the squared first
+variation. These bounds justify differentiation in
+\eqref{eq:time}. One may integrate backwards through the
+earlier finite time pieces by composing with their bounded
+smooth flows. Thus $D_j$ is continuous across the
+specified times, is smooth in time between them, and
+has two continuous state derivatives in a tube around
+the comparison. In particular there
+\begin{equation}\label{eq:gradtime}
+ D_j\asymp r^{-4},\qquad
+ |\nabla_u D_j|\lesssim r^{-5},\qquad
+ |\nabla_z D_j|\lesssim |z| r^{-6}.
+\end{equation}
+For the last bound, the external derivative vanishes at
+$z=0$. In fact the external variation has no first-order
+effect on $u$ there by \eqref{eq:mix}. This gives the
+claim for the autonomous integral, including by
+differentiating the radial and angular equations, and
+then for each earlier piece. Now use homogeneity on the
+autonomous part and $r\asymp1$ on the others.
+
+At the unit signed direction $B_j=T_j$. As a function of
+the initial radius it has derivative $-4T_j$ there, and
+on the unit sphere it has zero gradient and strictly
+positive Hessian. The
+last two facts also follow from a radial comparison,
+which will be useful for wider caps. Near the signed
+direction, for every active set still containing $j$,
+\[
+                  |Q(\vartheta)|\le
+            \lambda_j-c|\vartheta-(\pm\theta_j,0)|^2
+\]
+on the sphere near the indicated sign. Indeed all
+mixed internal-external Hessian entries at the extremum
+vanish by \eqref{eq:mix}. The internal Hessian is
+strictly negative for the absolute value on the
+sphere, and the external one has the same property
+by \eqref{eq:ratio}, subtracting $3\lambda_j I$
+for spherical curvature. These facts hold uniformly
+for all sufficiently small perturbations, including
+ones making former strengths nearly equal.
+
+On these fixed caps the radial equation gives
+\[
+ \frac{\dif |y|^{-4}}{\dif v}
+       = -Q(y/|y|)^2+O(N^{-3})
+\]
+for the schedules in \eqref{eq:scaled} and with no
+error for the comparison. By \eqref{eq:cone} the
+trajectory stays in the indicated neighborhoods of
+directions if the starting cap is small enough. On
+some fixed short initial interval the squared distance
+in direction from the signed maximum remains bounded
+below by a constant times its initial value minus
+$O(N^{-6})$. Indeed for $L=0$ the ray is invariant and
+the angular velocity is bounded by a constant times
+this distance while the radii are bounded, for every
+choice of other active rules. Nonzero $L$ adds
+$O(N^{-3})$ in velocity. Integrate the radial equation
+until the current time $v$ in a fixed horizon before
+dropping $j$, beyond this initial interval. We obtain
+\begin{equation}\label{eq:cap}
+ |y(v)|^{-4}\ge |y(0)|^{-4}-v\lambda_j^2+
+           c|y(0)/|y(0)|-(\pm\theta_j,0)|^2-CN^{-3}.
+\end{equation}
+For the comparison run to explosion the last error
+is absent. On the unit sphere this proves the positive
+Hessian claim by the previously proved differentiability.
+In particular on the selected caps with $|y|\le1+C\Lambda$,
+\begin{equation}\label{eq:lower}
+         B_j(y)\ge T_j+c|z|^2-C'\Lambda .
+\end{equation}
+Here the derivative in radius remains strictly negative
+after shrinking the neighborhoods if needed.

@@ -1,0 +1,313 @@
+\section{Learning a nonlinear feature}\label{sec:late}
+
+Take $p>0,\ g\ne0$. Return to physical time,
+$t_0=\lfloor t_b+R^2\tau_0\rfloor$. Orient the leading
+row to have $s=w^\top e>0$ and write $w=se+v$ for this row,
+$\ell$ for its readout. Let $v_0$ be the perpendicular part
+of its initial weight in this orientation. At $t_0$,
+\begin{equation}\label{eq:start}
+ s_0=s(t_0)\asymp L^J/\sqrt R,\qquad
+ |v-v_0|=o(\mu),\qquad \ell=(g/\sigma^2+o(1))s_0^3 .
+\end{equation}
+This follows from \eqref{eq:alpha} and \eqref{eq:motion},
+since $s_0^3$ dominates the linear contribution to the
+readout and rounding changes the scaled projections by
+$o(1)$. The remaining rows, called the bulk, have
+$|s_j|\le L^3\mu$. In this section $W,C,K,b,a$ refer just
+to the bulk. Write
+\[
+ \kappa=C(w),\quad D=D(w),\quad r_j=K(w,w_j),\quad
+ \beta_*=b(w),\qquad q=p_d e-C^\top a-\ell\kappa .
+\]
+Then
+\begin{align}
+ \dot\ell&=\beta_*-D\ell+\kappa^\top q-r^\top a,\notag\\
+ \dot w&=\ell\left[\nabla\beta_*-\tfrac{\ell}{2}\nabla D+
+                     \kappa'^{\,\top}q-r'^{\,\top}a\right].
+                                                          \label{eq:one}
+\end{align}
+The primes denote derivatives in $w$. The bulk equations are
+\eqref{eq:flow} with this $q$ and $b$ replaced by $b-\ell r$.
+Use $P_0$ for logarithmic factors with exponents independent
+of $J$, and take $J$ sufficiently large after these exponents.
+
+\subsection{The response of the bulk}
+
+We verify the hypotheses of the bulk comparison in
+\cite[Section~5]{maj}. The argument treats the extra signal
+as a forcing, without assuming that the readout $\ell$ is
+positive. Consider the time interval
+$[t_0,t_0+C_5 s_0^{-4}]$, for a sufficiently large fixed $C_5$.
+
+\paragraph{Reference path.}
+At $t_0$ delete the leading row and reset the remaining
+readout to its exact optimum for the bulk weights, then
+run the population equations on the bulk alone. Denote
+this path by bars, so $\bar q=p_d e-\bar C^\top \bar a$.
+The reference estimates of \cite[Section~5]{maj} hold, namely
+\begin{align}
+ &\max_j|\bar s_j|\le L^4\mu,\qquad
+ |\bar q|\le C_*/R,\qquad |\bar a|\le C_*/\sqrt R,\qquad
+ |\bar a|_\infty\le P_0\mu/R,\notag\\
+ &|\dot{\bar a}|\le d^{-3/2+O(\epsilon)},\qquad
+ |\bar q^\top v_0|\le d^{-5/3},\qquad
+                    \|\bar W\|\le C_*\sqrt R.           \label{eq:bar}
+\end{align}
+Here are the details for applying that argument. Concentrate
+simultaneously over all prescribed integer deletion times
+and deleted indices. The reset increases the Lipschitz bound
+by a factor at most $1+P/M$ by \eqref{eq:tracking}.
+Its new readout tracking error starts at zero. As in
+\cite{maj}, the optimal $q_*$ changes by at most
+$P|\ell_*|/M$ by eliminating the deleted row in the optimum
+equations, where $\ell_*$ was its optimal readout at the
+switch. Thus $\bar U=R\bar q$ starts within $o(1)$ of $U$.
+Equation \eqref{eq:concentration} continues to apply.
+The last scalar product bound in \eqref{eq:bar} uses the
+deleted-row sign flip before choosing its orientation,
+and the restricted Lipschitz bound for
+$v_0^\top\Pi_\perp \bar U_*$ is
+$P d^{O(\epsilon)}(d^{-1/2-1/3}+d^{-1})$.
+The perpendicular projection commutes with the voter swaps.
+
+The new interval has scaled length $O(L^{-4J})$.
+Under provisional regularity, the budget, the stated cutoff
+on $\bar s_j$ and a large constant bound on $|\bar U|$,
+the scaled readouts and scaled hidden speeds in the proof
+of \eqref{eq:motion} are bounded by $P_0$.
+The terms with logarithmic exponents possibly depending
+on $J$ have an extra negative power of $d$.
+Thus $\bar x_j$ change by $o(1)$ uniformly, so the bulk
+moment estimates at $t_0$ and \eqref{eq:alpha} still give
+$\bar h=H/\lambda(\tau_0)+o(1)$ and $|\bar a|\le C_*/\sqrt R$.
+The perpendicular changes still satisfy \eqref{eq:motion}.
+These facts preserve the Gram condition, using the cross term
+estimate in \eqref{eq:concentration}. The stability cost
+is $P_0 L^{-4J}+o(1)$ and the readout derivative bound
+follows from \eqref{eq:tracking} by multiplication by
+$\|\bar K+\bar C\bar C^\top\|$. This closes the reference
+estimates.
+
+\paragraph{Interactions.}
+Use bulk configurations within $d^{-4/5}$ in Frobenius norm
+of $\bar W$. In these configurations
+\[
+ \max_j|s_j|\le 2L^4\mu,\quad
+ \max_j(|w_j|_\infty+|v_0^\top w_j|)\le P_0/\sqrt d,\qquad
+                       \|W\|\le C_*\sqrt R
+\]
+by \eqref{eq:motion} and the initial geometry. Consider
+large rows satisfying
+\begin{equation}\label{eq:near}
+      |s|\le C_*,\qquad v=\nu v_0+\zeta,\quad
+                         |\nu|\le C_*,\quad |\zeta|\le\mu .
+\end{equation}
+Their coordinates are at most $P_0\mu+C_*|s|/\sqrt k$,
+tending to zero at a polynomial rate. For each $j$ we claim
+\begin{align}
+ &|r_j|+|\partial_s r_j|\le P_0\mu^3,\quad
+       |\nabla_{w_j} r_j|\le P_0\mu^2,\quad
+               \|\nabla_{w_j}^2 r_j\|\le P_0\mu,\notag\\
+ &|z^\top\nabla_v r_j|\le
+       P_0(\mu^2 |z^\top w_j|+\mu^3 |z|)\qquad (z\perp e).
+                                                        \label{eq:inter}
+\end{align}
+To see this, expand the two activations by the Fourier integral
+as in \cite[Section~2]{maj}. At frequencies $t,t'\le L^2$
+the integrand after removing the linear terms is the product
+of all cosines times the sum of odd elementary symmetric
+polynomials of degree at least three in
+$\tan(tw_i)\tan(t'w_{j,i})$. The first power sum equals
+$tt' w^\top w_j+O(P_0/\sqrt d)=O(P_0\mu)$ since
+$\sum_i |w_i|^3 |w_{j,i}|\le P_0/\sqrt d$.
+Its derivative along a unit large-row direction $z$ is
+$tt'z^\top w_j+O(P_0/\sqrt d)$ by the same estimate for
+$\sum_i w_i^2 |z_i|\,|w_{j,i}|$.
+For each power $a\ge2$, the sum and its first large-row
+derivative are bounded by $(P_0\mu)^a$, by taking the
+small-row entries in maximum norm and using the length
+of $w$ for the remaining powers. Each of up to two
+small-row derivatives loses at most one power of $\mu$,
+also for the first power sum. This follows by taking
+each differentiated tangent of a small-row coordinate
+in maximum norm and using the same length bounds, or
+Cauchy--Schwarz for the first power sum. The generating
+function used in Section~\ref{sec:est} now gives
+\eqref{eq:inter}, since $|e^\top w_j|\le P_0\mu$.
+The cosine products have bounded derivatives up to
+logarithms and the terms retain factors
+$\min(1,t)\min(1,t')$ at zero. In particular
+\[
+        |r|\le P_0\mu^3\sqrt m,\qquad
+                  \|r'_v\|\le P_0\mu^2\sqrt R .
+\]
+At the reference path these imply the additional estimate
+\[
+         |\bar r(s,v)^\top\bar a|
+                       \le P_0(\mu^2|s|+\mu^3)
+\]
+as in \cite[Section~5]{maj}. Indeed at $s=0,v=\nu v_0$
+the scalar product with $\bar a_*$ is odd under the deleted
+row flip and has restricted Lipschitz bound
+$P_0\mu^2/\sqrt d+d^{-2+O(\epsilon)}$ by
+\eqref{eq:inter}, \eqref{eq:tracking} and \eqref{eq:bar}.
+Concentrate on a mesh also in $\nu$, use readout tracking,
+and integrate the derivative bounds for the changes $s,\zeta$.
+
+\paragraph{Comparison.}
+Suppose, provisionally through $s=\delta_1$ for a small
+fixed $\delta_1>0$, that \eqref{eq:near} holds and
+\begin{equation}\label{eq:ramp}
+       c_*s^5\le\dot s\le C_*s^5,\qquad
+       |\ell|+|\dot\ell|\le C_*s^3,\qquad |\dot w|\le C_*.
+\end{equation}
+Then the bulk comparison of \cite[Section~5]{maj} yields
+\begin{align}
+ \|W-\bar W\|_\Fr&\le d^{-4/5},\qquad
+ |a-\bar a|\le C_*s^3/\sqrt M+d^{-17/10},\notag\\
+ |a-\bar a|_\infty&\le P_0 s^3/M+d^{-17/10},\qquad
+ |q-\bar q|\le d^{-19/10}+d^{-4/5}s^3.                 \label{eq:bulk}
+\end{align}
+For precision, the proof there first fits the shift
+$-\ell\kappa$ and forcing $-\ell\bar r$ on fixed reference
+trajectories. It then compares the hidden weights by stability
+and sharpens the readout estimates by projecting off and onto
+the range of $C$. These estimates depend on the label only
+through the small-row bounds on $b,\nabla b,\nabla^2 b$
+under \eqref{eq:rows}, and the large row only through
+$\kappa,\dot\kappa$ bounded, \eqref{eq:bar},
+\eqref{eq:inter}, \eqref{eq:ramp} and the initial comparisons
+at reset. All have just been verified. In particular the
+derivative bounds on $b$ for the bulk in this interval
+are $P_0\mu^2,P_0\mu$, by Lemma~\ref{lem:short}. The
+additional part of $b_0$ in the stability estimate is
+absorbed in $P_0\mu$. At reset the initial readout
+difference has length at most $P|\ell_*|/\sqrt M+P/M^{5/2}$
+by the optimality equations, and $|q-\bar q|\le d^{-2+O(\epsilon)}$
+by the deletion bound and \eqref{eq:tracking}.
+The time integral bounds for this comparison follow from
+\eqref{eq:ramp}, in particular
+\[
+ \int s^3\,\dd t\le C_*/s_0,\qquad
+ \int s^6\,\dd t\le C_*\delta_1^2,\qquad
+                    \int s^4\,\dd t\le C_*\log(1/s_0).
+\]
+Thus no positivity of $g$ or coordinate independence between
+the vote and the perpendicular part has entered the comparison.
+
+\subsection{Growth from a vanishing projection}
+
+By \eqref{eq:near} one has $|v|_\infty\le P_0\mu$ and
+$|v_I|\le P_0\sqrt{k/d}$ since $\mu\ll\sqrt{k/d}$.
+Use \eqref{eq:radial} to obtain
+\[
+ |e^\top\kappa|\le C_*(s+P_0\mu^2+s^2/k),\quad
+ |\Pi_\perp\kappa-c(w)v|\le P_0(\mu^2+s^2/\sqrt{kd}).
+\]
+Together with \eqref{eq:bar}, \eqref{eq:inter} and
+\eqref{eq:bulk}, these estimates give
+\begin{align}
+ |\kappa^\top q|+|r^\top a|
+  &\le P_0(\mu^2s+\mu^3)+d^{-5/3+O(\epsilon)}+
+                                    C_* d^{-4/5}s^3,\notag\\
+ |\kappa'^{\,\top}q|+|r'^{\,\top}a|
+  &\le P_0\mu^2+C_* d^{-4/5}s^3 .                       \label{eq:rem}
+\end{align}
+For $\kappa^\top\bar q$ use the bound on $v_0^\top\bar q$
+and $|\zeta|\le\mu$. For $r^\top a$ the change from the
+reference scalar product costs at most
+$P_0(\mu^2\|W-\bar W\|_\Fr|\bar a|+
+\mu^3\sqrt m\, |a-\bar a|)$. Use $1/R=L\mu^2$
+and $P_0\mu^2\sqrt{R/M}=o(d^{-4/5})$ for the derivatives.
+For large enough $J$ the two lines of \eqref{eq:rem} are
+$o(s^3)$ and $o(s^2)$ respectively.
+
+When $|v|$ is close to one and $s_0\le s\le\delta_1$,
+the Taylor estimates \eqref{eq:small} and the third
+derivative estimate in Section~\ref{sec:est} give
+\begin{align*}
+ \beta_*&=(g+O(|\,|v|-1|+\delta_1)+o(1))s^3,\\
+ \partial_s\beta_*&=(3g+O(|\,|v|-1|+\delta_1)+o(1))s^2,\qquad
+                     |B_{\phi''}(s,v)|\le C_*s^3 .
+\end{align*}
+Indeed $P_0\mu/s_0=o(1)$ for all required logarithmic
+powers. Also $D=\sigma^2+O(|\,|v|-1|+\delta_1)+o(1)$
+and $\partial_s D=O(s)$ by \eqref{eq:radial}.
+Provisionally keep $|v|$ within a sufficiently small fixed
+distance of one and
+\[
+               \frac34\le\frac{\sigma^2\ell}{g s^3}
+                                                \le\frac54 .
+\]
+These conditions and \eqref{eq:ramp} with loose constants
+hold initially by \eqref{eq:start}, \eqref{eq:one} and
+the initial comparisons. As long as they hold,
+$\dot s\asymp s^5$ with positive sign since $\ell$ and
+$\partial_s\beta_*$ have the same sign. Equation
+\eqref{eq:one} gives $|\dot\ell|\le C_*s^3$ and bounded
+hidden speed. At either readout boundary the derivative
+points inward by at least $c_*s^3$, whereas the boundary
+moves at speed $O(s^7)$.
+
+For the perpendicular component, \eqref{eq:noise} with
+$\delta=\mu$, \eqref{eq:radial} and \eqref{eq:rem} give
+\[
+ \dot v=\omega v+\mathfrak e,\qquad
+ |\omega|\le C_*s^6,\qquad
+ |\mathfrak e|\le C_*s^3
+             [P_0(\mu^2+s/\sqrt{kd})+d^{-4/5}s^3] .
+\]
+Importantly, the term $s/\sqrt{kd}$ here carries a factor
+of $s$. The integral of $|\omega|$ is $O(\delta_1^2)$
+and that of $|\mathfrak e|$ is at most
+\[
+     P_0(\mu^2/s_0+L/\sqrt{kd})+C_*d^{-4/5}=o(\mu).
+\]
+Solve $\dot\nu=\omega\nu$ with initial value one.
+This preserves \eqref{eq:near} with $|\zeta|=o(\mu)$
+and gives $|v|=1+O(\delta_1^2)+o(1)$.
+This closes the provisional bounds, first choosing
+$\delta_1$ small and then $C_5$ large. At some
+$t_1=t_0+O(s_0^{-4})$ we have $s=\delta_1$.
+Since $|a|+|q|=o(1)$, the full squared error there is
+\[
+  1-p^2-2\ell\beta_*+\ell^2 D+o(1)
+                       \le 1-p^2-c_* \delta_1^6 .
+\]
+This proves a constant improvement for either sign of $g$.
+
+\subsection{Reduction to one neuron}
+
+We can follow the large row for any fixed additional physical
+time $S_1$. The comparison \eqref{eq:bulk} holds with $s^3$
+replaced by one on this extra interval, as in
+\cite[Section~6]{maj}. In fact the forcing bounds then
+cost constants depending on $S_1$, since the parameters and
+velocities of the large row are bounded by energy and
+Cauchy--Schwarz. Equations \eqref{eq:noise}, \eqref{eq:radial}
+and \eqref{eq:rem} with the same replacement give a bounded
+radial coefficient and perpendicular error
+$O_{S_1}(P_0(\mu^2+1/\sqrt{kd})+d^{-4/5})=o(\mu)$.
+Thus \eqref{eq:near} continues with $|\zeta|=o(\mu)$
+and a larger constant for $\nu$. We have $|a|+|q|=o(1)$
+throughout.
+
+With $\rho=|v|$, the half loss is consequently
+\[
+ \mathcal J(\ell,s,\rho)=
+ \tfrac12\big[1-p^2-2\ell B(s,\rho)+
+                           \ell^2 D_G(\sqrt{s^2+\rho^2})\big]
+\]
+up to $o(1)$. Equation \eqref{eq:one} converges on this
+interval to gradient flow of $\mathcal J$ in the displayed
+variables. Indeed the Gaussian approximations of
+Section~\ref{sec:est} give the values and gradients, using
+$\partial_\rho B=\rho\E(f(Z)-pZ)\phi''(sZ+\rho G)$
+for independent normals $Z,G$. The $\rho$ equation is
+smooth and preserves a strictly positive radius for each
+fixed interval from the possible limiting starts, by evenness
+at zero. Thus Gronwall gives the comparison for $\rho$
+using $\dot\rho=v^\top\dot v/|v|$.
+The limiting starts form a subset of a compact set with
+$s=\delta_1$, $\mathcal J<(1-p^2)/2$, and for majority
+$\ell>0$. We next show convergence to zero loss on this set.

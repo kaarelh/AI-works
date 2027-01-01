@@ -1,0 +1,126 @@
+\section{A direction that keeps the low modes fitted}
+Put $\omega(\delta)=\delta\sqrt{\log(e/\delta)}$ for
+$0<\delta\le1$, with $\omega(0)=0$. In this section
+$H=\omega(\delta)+\sm$, allowing the inverse-power slack to
+increase finitely many times. Write $J_\theta$ for the
+differential of $F_\theta$ in its parameters.
+
+\begin{lemma}\label{lem:direction}
+For sufficiently small fixed upper bound on $\delta$ we have:
+\begin{enumerate}
+ \item There exists a readout $a^\sharp$ with
+ $|a^\sharp-\ba|\lesssim H$ and
+ $\|(a^\sharp)^\top A-Y-R\|_n\lesssim H+o(1)$.
+ \item There exists $D^\sharp$ agreeing with $D$ on
+ $W,V$ such that
+ \begin{align*}
+ |D^\sharp-D|+\|J_\theta D^\sharp-\dot R\|_n&\lesssim H,\\
+ |\ip{R}{J_\theta D^\sharp-S'(\theta)D^\sharp}_n|
+     &\lesssim H^2+\sm.
+ \end{align*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Fix a sufficiently small constant $\zeta>0$ and retain
+rows $I$ with $l_i=\sqrt m|(D_0)_i|\le\zeta$ in
+\eqref{eq:split}. The deleted fraction is at most
+$C_\zeta(\delta^2+\sm)$. Hence for any reference vector $b$,
+\[
+ |b_{I^c}|+\left(\sum_{i\in I}b_i^2 l_i^2\right)^{1/2}
+ \lesssim_\zeta H .
+\]
+For the second term, the worst allocation of the bounded
+weights $l_i^2$ with given sum puts weight $\zeta^2$ on the
+largest squared entries first. Apply \eqref{eq:trim} to the
+resulting set, rounding its size up.
+
+On $I$, $L_A$ has smallest singular value at least a constant.
+Indeed start from $C_I$, apply Lemma~\ref{lem:frame}, and
+note that adding $\kappa p$ changes the normalized low matrix
+by $O(\delta+\sm)$. The nonlinear part from $p$ costs $O(\zeta)$
+by \eqref{eq:pTaylor} and changing by $u$ costs $O(1/\sqrt N)$
+by the aggregate norm bound. Choose $\zeta$ first, then the
+upper bound on $\delta$. On these same rows the high matrix
+$P^\perp A_I$ has bounded operator norm for both function
+norms by \eqref{eq:pTaylor} and the aggregate bound.
+Here and below any function bounded in both second norms
+retains such a bound after population projection off the low
+space by the empirical convention.
+
+For a reference vector $b$ we have
+\begin{equation}\label{eq:ret}
+ |(L_{A_I})^\top b_I|\lesssim H,\qquad
+ \left\|P^\perp(b_I^\top A_I)-b^\top
+                (G_2+\kappa\bV G_1)\right\|_\sq\lesssim H.
+\end{equation}
+For the first inequality apply the same estimates with $b_I$
+using $|C^\top b|\le\sm$ and the weighted estimate above.
+For the second, \eqref{eq:pTaylor} handles the shift $p$,
+and the aggregate estimate handles $e$. Linearize in $\bar u$
+on the retained rows. The quadratic remainder costs at most
+$\poly/\sqrt m$ after summation by the row fourth norms.
+Moving the derivative back to $z^0$ costs
+$\pl\sqrt{M/m}$ by fourth moments of $p_i$ and $\bar u_i$.
+The centered derivative contribution, integrated over $s$,
+has integrand
+\[
+ \left(\sum_{i\in I}b_i b_{s,i}M_i\right)c_s^\top G_1 .
+\]
+The first factor is bounded and has fourth norm $\sm$ by
+Lemma~\ref{lem:stack}. The second has fourth norm at most
+$\poly$. What remains is exactly the desired term restricted
+to $I$, and the cost of restoring the deleted rows in this
+term is $O(H)$.
+
+It follows that for any low polynomial $q$ of bounded second
+norm there is $b^\sharp$ supported on $I$ with
+$|b^\sharp-b|\lesssim H$, $P((b^\sharp)^\top A)=q$ and
+\[
+ \|(b^\sharp)^\top A-q-b^\top(G_2+\kappa\bV G_1)\|_\sq
+ \lesssim H .
+\]
+Indeed the prescribed normalized coefficients cost at most
+$O(1/\sqrt N)$, so solve the linear equation with the
+singular value bound and use the high operator bound.
+For $b=\ba$ take $q=PY$. This proves the first item since
+$\|P^\perp Y\|_n=o(1)$ with high probability by Markov.
+
+For $b=\dot\ba$ we also need to compensate for the
+directional derivative from $\dot{\bV}=b_t c_t^\top$,
+\[
+ Q=(a^\top\diag(\phi'(z))b_t)c_t^\top h .
+\]
+We have
+\begin{align}
+ \|Q-\kappa(a^\top b_t)c_t^\top h^0\|_\sq
+      &\lesssim\delta+\sm,\label{eq:q}\\
+ |\ip{R}{Q-\kappa(a^\top b_t)c_t^\top G_1}_n|
+      &\lesssim\delta^2+\sm.\label{eq:q2}
+\end{align}
+Indeed, $c_t^\top h^0$ has bounded second norm on both spaces.
+To see the constant bound, its expected squared norm
+conditional on the hidden matrices and inputs is $O(1)$ by
+the reference covariance and bounded features. Its norm
+concentrates by Gaussian Lipschitz constant
+$O(\sqrt{M/m})$, uniformly by time grids.
+The multiplier $a^\top\diag(\phi'(z))b_t$ differs from
+$\kappa a^\top b_t$ by a bounded function of second norm
+$\sm$: apply Lemma~\ref{lem:stack} at initialization and
+bound the change by $C|b_t|_\infty$ times the aggregate norm
+of $p+u$, which is $O(\sqrt M)$. Thus its fourth norm error
+is $\sm$ as well. Since $c_t^\top h^0$ has logarithmically
+bounded fourth norm, we can replace the multiplier at
+inverse-power cost on this term. For $c_t^\top(h-h^0)$ use
+the aggregate second moment, testing the multiplier error
+against $R$ by fourth norms in \eqref{eq:q2}. For the
+constant multiplier in that test, use \eqref{eq:backward}
+and the quadratic bound for $h-h^0-D_1(W-W^0)X$.
+The low modes of $c_t^\top h^0$ pair with $R$ up to $\sm$.
+This proves both estimates.
+
+Take $q=-PQ$ and $D^\sharp=(0,\dot{\bV},b^\sharp)$.
+Equation~\eqref{eq:q} gives the required second norm estimate
+since $|a-\ba|\le\delta$. The scalar estimate follows from
+\eqref{eq:q2} and Lemma~\ref{lem:test} applied to
+$b$ and $b^\sharp-b$, using the vector estimate for the latter.
+\end{proof}

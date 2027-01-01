@@ -1,0 +1,189 @@
+\section{Deleting one neuron throughout training}
+
+All estimates in this section are simultaneous over
+deletions. Let $B=N^{b_*}$ denote a large logarithmic power. We use $\lesssim_{B}$ to allow fixed polynomial
+factors in $B$ and powers of $N$, independent of $A_*$.
+We will specify the order of the choices below.
+Write $Z_0,A_0$ for the retained part of the full list
+when deleting $i$ and $\Delta Z=Z_0-Z^-$,
+$\Delta A=A_0-A^-$, $\Delta p=p-p^-$. Here the zero
+subscript denotes restriction at the \emph{current}
+time. Initially both list differences vanish. Work
+provisionally with
+\begin{align}
+ \max_i|A_i|&\le B w,\qquad
+ \max_i\sup_{|z-z_i^0|\le1}
+             \max_{j=1,2}|\nabla^jG(z)|\le B u, \label{eq:boot}\\
+ \max_i |z_i-z_i^0|&\le N^{-3},\qquad
+                    |\Delta Z|\le \nu=N^{-b_1},\qquad b_1>3 .
+                                                       \label{eq:boot2}
+\end{align}
+First choose $b_*$ large, then $b_1$ large depending on
+$b_*$, and finally $A_*$ large depending on both.
+We will always distinguish bounds independent of these
+three choices from ones involving $B$. The first
+derivative bound in \eqref{eq:boot} already gives
+$\max_i|\dot z_i|\lesssim_{B} wu/D$.
+
+\paragraph{Global bounds independent of the bootstrap constants.}
+The lift $P_L=L(L^\top L)^{-1}$ is bounded with
+derivative bounded by $C\max_i|\dot z_i|$, since
+$\|\dot L\|\le\|L_1\|\max_i|\dot z_i|$. Set
+$E=A-P_L y_0$. Its equation is
+\[
+  \dot E=-(C+LJ^{-1}L^\top)E+
+                R-C P_L y_0-\dot P_L y_0 .
+\]
+Here $|y_0|\lesssim\sqrt m$ by $s\le\sqrt M$, the
+coefficient is uniformly damping, and $\|\dot P_L\|=o(1)$
+by \eqref{eq:small}. Hence $|A|\pl\sqrt m\,w$, using
+$|A(0)|\lesssim b$. Moreover
+\[
+        J\dot p=-L^\top Lp+L^\top(R-CA)+\dot L^\top A.
+\]
+The variables $J^{1/2}p$ have damping at rate at least
+$c_0 M$, since $J$ is comparable to $I/M$. The condition
+number of $J$ is bounded. Initially $|p|\lesssim b\sqrt M$
+by $p/b=\sqrt M\Emp X(F-Y)$ and initial loss. Thus
+$|p|\pl\sqrt m\,u$. All occurrences of $\pl$ in this
+paragraph permit powers independent of $B,b_1,A_*$.
+These arguments also apply at time zero without
+\eqref{eq:boot}, by the stated initial bounds.
+
+\paragraph{Comparison of the two physical runs.}
+Put $H_0,L_0,R_0$ for retained stacks and $C_0=H_0H_0^\top$.
+For an arbitrary time endpoint within the provisional
+interval let
+\[
+ \mathcal A=\sup |\Delta A|/w,\qquad
+ \mathcal P=\sup |\Delta p-p_*|/u,\qquad
+ \mathcal Z=\sup D|\Delta\dot Z|/(wu)
+\]
+over the interval so far. Here $p_*$ solves
+$J\dot p_*=-(L^-)^\top L^-p_*$ with initial value
+$\Delta p(0)=J^{-1}L(z_i^0)A_i(0)$. Thus
+$|p_*|\pl v$ by the single-row bound and
+$\max_i|A_i(0)|\pl s$. Use essential suprema for
+velocities. We show
+\begin{equation}\label{eq:compare}
+        \mathcal A+\mathcal P+M^{-1}\mathcal Z
+                              \lesssim_{B} \nu+d^{-c}.
+\end{equation}
+All interpolated equations are understood to include
+the negligible discretization errors.
+
+For any derivative stack $S_j$ of $H$ or $L$ the
+following rules are useful. A change in the arguments
+of length $|\Delta Z|$ costs $O(|\Delta Z|)$ in
+operator norm by the next stack bound. In the
+transposed product against row coefficients $A_0$
+the cost is $O(Bw|\Delta Z|)$ by placing each
+$A_\ell\Delta z_\ell$ in the derivative stack and
+integrating on the segment. The same rules apply to
+a velocity in place of $\Delta Z$. In particular
+\begin{equation}\label{eq:fdelta}
+ |H^\top A-(H^-)^\top A^-|
+          \lesssim_{B} w(1+\mathcal A+\nu)
+\end{equation}
+where the length on the left is in empirical function
+space. The contribution of the deleted row by itself
+can have size $O(Bw)$.
+
+Subtract the retained readout equations and low constraints:
+\begin{align}
+ \Delta\dot A&=-C^-\Delta A-L^-\Delta p+F,\qquad
+                    C^-=H^-(H^-)^\top, \notag\\
+ J\Delta p&=(L^-)^\top\Delta A+g,\qquad
+     g=(L_0-L^-)^\top A_0+L(z_i)A_i .
+                                                     \label{eq:coupled}
+\end{align}
+The forcing obeys, with $e=\nu+d^{-c}$,
+\begin{equation}\label{eq:forcing}
+                |F|\lesssim_{B} e u,\qquad
+       |g|\lesssim_{B} e w,\qquad
+       |\dot g|\lesssim_{B} (e+M^{-1}\mathcal Z)u.
+\end{equation}
+Indeed in the retained readout equation the first
+change is evaluating the \emph{full} test $G$ along
+the short segments, at cost $Bu|\Delta Z|$.
+The change in the retained transposed high stack
+costs $O(Bw|\Delta Z|)$ after applying $H^-$.
+The deleted term costs at most $C e Bw$ since
+$\|H^-H(z_i)^\top\|\le d^{-c}+C\nu$
+by the full off-diagonal bound and the segment estimate
+(with the additional $C\nu$ included in $e$).
+The formula for $g$ gives its bound by the transposed
+rule and $|L(z_i)|\lesssim M^{-1/2}$.
+To differentiate, note that
+$\max_i|\dot A_i|\lesssim_{B} u$ provided
+$\max_i|G(z_i)|\lesssim_{B} u$. We include the bound
+\begin{equation}\label{eq:zeroboot}
+                   \max_i|G(z_i)|\le B u
+\end{equation}
+as an additional provisional condition, as justified
+below.
+The derivative of the first stack difference acting
+on $A_0$ costs
+\[
+        \lesssim B w\big(|\Delta\dot Z|+
+                          \max_i|\dot z_i|\,|\Delta Z|\big).
+\]
+Here split the difference using the full velocities
+and the derivative stack at the deleted list for
+$\Delta\dot Z$. Applying \eqref{eq:small} and the
+single-row bounds to the remaining terms gives
+\eqref{eq:forcing}.
+
+The input equations give
+\begin{equation}\label{eq:zvel}
+              \mathcal Z\lesssim_{B} 1+\mathcal A+\mathcal P.
+\end{equation}
+To see this, first change the factor $A$ multiplying
+the full gradient, costing $Bu|\Delta A|$ before
+division by $D$. Moving the test locations then costs
+$\lesssim (Bw+|\Delta A|)Bu|\Delta Z|$ by
+\eqref{eq:boot}. The remaining stacked gradient error
+has norm at most
+\[
+   C\big(|\Delta A|+Bw\nu+\|H_1^-\|Bw+|\Delta p|\big).
+\]
+Here $\|H_1^-\|\le d^{-c}$ by the high derivative
+stack estimate in the design lemma of \cite{time}.
+In this calculation we may also assume
+$\mathcal A,\mathcal P\le1$ provisionally. Thus the
+remaining factor $A^-$ costs at most $(B+1)w$.
+This proves \eqref{eq:zvel}. The constant term on the right allows for the
+initial difference $p_*$. Both extra provisional
+conditions hold strictly at initialization.
+
+\paragraph{Damping the differences.}
+Use $\Lambda=L^-((L^-)^\top L^-)^{-1}$ and set
+$\mathcal E=\Delta A+\Lambda g$. This lifts the
+mismatch in the low constraint. It gives
+\[
+  \dot{\mathcal E}=
+      -\big(C^-+L^-J^{-1}(L^-)^\top\big)\mathcal E
+              + C^-\Lambda g+ F+\dot\Lambda g+\Lambda\dot g .
+\]
+The derivative of $\Lambda$ is bounded by a constant
+times the maximum deleted row speed, which is $o(1)$
+by \eqref{eq:zvel}, the provisional bounds and
+\eqref{eq:small}. The initial error is
+$\lesssim_{B} e w(0)$. The first convolution bound of
+\eqref{eq:conv} gives
+$\mathcal A\lesssim_{B} e+M^{-1}\mathcal Z$.
+For the low difference differentiate the constraint
+in \eqref{eq:coupled}:
+\[
+ J\Delta\dot p=-(L^-)^\top L^-\Delta p
+    +(L^-)^\top(F-C^-\Delta A)+(\dot L^-)^\top\Delta A+\dot g .
+\]
+Remove $p_*$ and apply the second convolution bound.
+It gives $\mathcal P\lesssim_{B} e+\mathcal A+M^{-1}\mathcal Z$.
+This proves \eqref{eq:compare} by \eqref{eq:zvel},
+decreasing $c$ so $M^{-1}\le d^{-c}$. Taking $b_1$
+sufficiently large keeps both $\mathcal A,\mathcal P$
+below $1/2$. Integrating \eqref{eq:zvel} and the
+individual row speed with \eqref{eq:small} improves
+both displacement conditions of \eqref{eq:boot2}
+with slack when $A_*$ is sufficiently large.

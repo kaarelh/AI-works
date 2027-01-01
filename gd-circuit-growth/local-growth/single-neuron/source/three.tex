@@ -1,0 +1,124 @@
+\section{Three bits and arbitrary initial weights}
+
+We first consider a single shifted tanh on a standard normal.
+After regressing off the constant and linear terms in that
+normal, what is left becomes larger with the noise level.
+
+\begin{lemma}\label{lem:single}
+For every fixed $y\in\R$ the function
+\[
+  D(y,r)=\inf_{b,c}\E(\tanh(y+rG)-b-cG)^2
+\]
+has strictly positive derivative in $r>0$.
+\end{lemma}
+
+\begin{proof}
+Use two independent copies $V_1,V_2$ of the variance mixture
+in Lemma~\ref{lem:target}. Conditional on $V_i$, replace
+$\tanh(y+rG)$ by the conditional expectation of
+$\sign(y+rG+\sqrt{V_i} G_i)$ given $G$, using independent
+auxiliary normals. By linearity of the residual operator, $D$
+is the average cross product of the two residuals. We show
+that this cross product increases strictly for every pair
+of positive variances.
+
+Write
+\[
+  b=\frac{r^2}{r^2+V_1},\quad c=\frac{r^2}{r^2+V_2},
+     \quad p=\sqrt{bc},\quad q=b+c,\quad z=y^2/r^2 .
+\]
+The correlation of the two Gaussian arguments before taking
+signs is $p$. For the centered signs their covariance equals
+four times the integral of the bivariate standard normal
+density at $(y/\sqrt{r^2+V_1},y/\sqrt{r^2+V_2})$ as correlation
+runs from zero to $p$. Indeed the derivative of the density
+in the correlation equals its mixed spatial derivative, by
+direct differentiation. The product of the linear coefficients
+on $G$ subtracts the integral with integrand fixed at zero
+correlation, by Gaussian integration by parts. Thus up to the
+positive factor $2/\pi$ the cross product is
+\begin{equation}\label{eq:cross}
+    D_* = e^{-qz/2}\int_0^p
+             \left(\frac{\exp(g(h)z)}{\sqrt{1-h^2}}-1\right)
+                                                           \dd h,
+ \qquad  g(h)=\frac{h(2p-qh)}{2(1-h^2)} .
+\end{equation}
+
+Put $w=\sqrt{1-p^2}$ and differentiate with $r\partial_r$,
+so $r b'=2b(1-b)$, $r c'=2c(1-c)$,
+$r p'=p(2-q)$ and $r z'=-2z$. We obtain
+\begin{align*}
+ e^{qz/2}\,r\partial_r D_*
+   ={}&p(2-q)\left(\frac{e^{g(p)z}}{w}-1\right)\\
+     &+z\int_0^p\left(
+       \frac{(b^2+c^2-hpq)e^{g(h)z}}{(1-h^2)^{3/2}}
+                    -(b^2+c^2)\right)\dd h .
+\end{align*}
+Here $g(h)\ge0$ and $b^2+c^2-hpq\ge0$ since
+$hpq\le bc(b+c)\le b^2+c^2$.
+Hence the coefficients $A_j$ of $z^j$ are nonnegative
+for $j\ge2$. The first two are
+\[
+ A_0=\frac{p(2-q)(1-w)}{w}>0,\qquad
+ \frac{A_1}{A_0}=
+     \frac{(2-q)(1+w)}{2w^2}-\frac{q-b^2-c^2}{2-q}.
+\]
+For the second identity integrate the constant term in the
+integrand, using
+$\int_0^p(1-h^2)^{-3/2}\dd h=p/w$ and
+$\int_0^p h(1-h^2)^{-3/2}\dd h=1/w-1$.
+Since $2-q\ge w^2$ and $q-b^2-c^2\le 2-q$, we have
+$A_1/A_0\ge -(1-w)/2$. Also
+\[
+  \frac{A_2}{A_0}\ge\frac{g(p)^2}{2(1-w)}
+             \ge\frac{1-w}{8},\qquad
+  g(p)=\frac{(2-q)p^2}{2w^2}.
+\]
+It follows that the derivative divided by the positive
+prefactors is at least $1-(1-w)z/2+(1-w)z^2/8>0$.
+The negative moment bounds on $V_i$ justify averaging the
+derivative, for example by differentiating the two conditional
+Gaussian distribution functions before forming \eqref{eq:cross}.
+\end{proof}
+
+\begin{proposition}\label{prop:mono}
+For $k=3$, $s,r>0$ we have $\partial_r(N/T^2)>0$.
+\end{proposition}
+
+\begin{proof}
+Write $m_r(y)=\E\sech^2(y+rG)$. At fixed bits, the mean
+of the neuron over $G$ is an odd function of the three bits.
+It lies entirely in the span of the linear terms and $Y$.
+The linear coefficient in $G$ is $r m_r(sS)$.
+Subtracting the unconditional linear coefficient on $G$
+leaves its conditional variation. Thus
+\begin{align}
+    N &= \E_S D(sS,r)+r^2\Var_S(m_r(sS))
+          =\E_S D(sS,r)+r^2 T_s^2/3 .                 \label{eq:split}
+\end{align}
+Indeed $T_s=3(m_r(s)-m_r(3s))/4$.
+The first term divided by $T^2$ has positive derivative by
+the preceding lemmas.
+
+For the second term we show that $T_s/T$ is nondecreasing
+in $r$. The mixture formula gives $T_s$ as a positive
+constant times
+\[
+  \int_0^\infty K(s,v) f_V(v-r^2)\,\dd v,\qquad
+  K(s,v)=v^{-1/2}\left(e^{-s^2/(2v)}-e^{-9s^2/(2v)}\right),
+\]
+where the density is extended by zero to nonpositive arguments.
+Both kernels have nonnegative two-by-two determinants for
+increasing arguments. For the first this follows because
+$\partial_{\log s}\log K=-2u+16u/(e^{8u}-1)$ with
+$u=s^2/(2v)$ is increasing in $v$. For the second it is
+log-concavity of the density. The property persists under
+composition: expand the determinant of the integrals and
+pair the terms for $v_1<v_2$ with the ones in the reverse
+order. This expresses the determinant as the integral over
+$v_1<v_2$ of the product of the two determinants.
+It follows that for $0<w<s$, the ratio
+$T_s(w,r)/T_s(s,r)$ is nonincreasing in $r$. Integrate
+from $w=0$ to $w=s$ to get the claim. In particular
+$r^2(T_s/T)^2$ has strictly positive derivative.
+\end{proof}

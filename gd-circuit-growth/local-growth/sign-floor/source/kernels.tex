@@ -1,0 +1,181 @@
+\section{Covariance at initialization}\label{sec:cov}
+Interpret a kernel as an integral operator on the cube
+with uniform probability. For $1\le l\le H$ put
+\[
+ C_l(x,y)=m^{-1}h_l^0(x)^\top h_l^0(y),\qquad
+ K_l(x,y)=\Sigma_l(x^\top y/d),\qquad
+                     \mu=d^{-k-2}+\log d/m .
+\]
+Define $C_0=K_0=x^\top y/d$. We will use
+\begin{equation}\label{eq:small}
+         \mu(n+d^k)\le d^{-c}
+\end{equation}
+by \eqref{eq:reg} and \eqref{eq:cut}.
+Conditionally on all hidden weights $F_0$ is a centered
+Gaussian in $L^2$ with covariance $C_H$.
+
+\begin{lemma}\label{lem:cov}
+With high probability, for all layers
+\[
+ \|C_l\|\lesssim1/d,\qquad \|Q C_l Q\|\lesssim\mu,\qquad
+ \E_X\big|(Q C_H Q)(X,X)-v\big|\le d^{-c}.
+\]
+Also $\|F_0\|_2^2\le 2$, $\|Z\|_2^2=v+o(1)$ and
+$\ip{Z}f=o(1)$ with high probability.
+\end{lemma}
+
+\begin{proof}
+Every $\Sigma_l$ is odd, smooth on $[-1,1]$, and has
+nonnegative power series coefficients by Gaussian Hermite
+expansion. For $l\ge1$ all odd coefficients are positive.
+Indeed each odd Gaussian Hermite coefficient of tanh
+at positive scale is nonzero. Integration by parts
+expresses it up to a positive factor as a Gaussian average
+of an even derivative of $\phi'$. In Fourier variables
+this has constant strict sign off zero since the
+transform of $\operatorname{sech}^2$ is
+$\pi u/\sinh(\pi u/2)$. Composition preserves positivity.
+Smoothness up to the endpoints follows by differentiating
+Gaussian covariances, using bounded derivatives.
+
+We recall three elementary estimates for any fixed smooth
+odd kernel $A(t)$, $t=x^\top y/d$. Its operator norm
+is $O(1/d)$, the norm above $k$ is $O(d^{-k-2})$,
+and its trace on $P$ is
+$\sum_{i\le k}A^{(i)}(0)/i!+O(1/d)$.
+Indeed the Walsh characters diagonalize it. Taylor expand
+through order $2k+5$. The remainder has Hilbert--Schmidt
+norm $O(d^{-k-3})$ by the moments of $t$, hence negligible
+trace on the space of rank $O(d^k)$.
+For $t^a$ the eigenvalue at degree $j$ is the probability
+that the indices occurring an odd number of times among
+$a$ uniform draws from $[d]$ equal a prescribed $j$-set.
+It vanishes for $j>a$, equals $j!/d^j$ for $j=a$
+and is $O_a(d^{-(a+j)/2})$ otherwise by pairing repeated
+indices. Odd kernels vanish on the even degrees.
+
+For each fixed $b\ge2$ we have, with logarithmic slack,
+\begin{equation}\label{eq:pair}
+ \|C_l-K_l\|_{L^b(X,X')}\pl m^{-1/2},\qquad
+ \sup_x|C_l(x,x)-\Sigma_l(1)|\lesssim \sqrt{d/m},
+\end{equation}
+where $X'$ is independent. Indeed conditional on the
+preceding hidden layer, the empirical covariance at any
+pair is an average of $m$ independent bounded products.
+Its conditional expectation is Lipschitz in the preceding
+two variances and covariance by Gaussian interpolation.
+Fixed-pair bounds $O_b(m^{-1/2})$ in $b$th moment norm
+over initialization follow by induction starting with
+$C_0$. Integrate and apply Markov. For uniform diagonal
+control use bounded-variable concentration and a union
+bound over $2^d$ points at each layer.
+
+\paragraph{An operator estimate by entrywise products.}
+We prove by induction that
+\[
+                 C_l\preceq A_l+C\mu\,\mathrm{Id}
+\]
+in positive order, for a fixed smooth odd positive
+semidefinite kernel $A_l(t)$, with high probability.
+Start with $A_0(t)=t$. In particular the induction
+hypothesis implies both norm estimates of the lemma
+at the preceding layer. For clarity, if $C\preceq A+
+\eta\,\mathrm{Id}$ for two positive kernels of bounded
+diagonal then, writing powers entrywise,
+\begin{equation}\label{eq:schur}
+                 C^{\circ a}\preceq
+                 A^{\circ a}+O_a(\eta)\,\mathrm{Id}
+\end{equation}
+for fixed integer $a\ge1$. Replace one factor at a time,
+taking the Schur product with the remaining positive
+factors, whose diagonal is still bounded. This also
+works with the normalization of the uniform measure
+since the Schur product with the identity operator is
+multiplication by that diagonal.
+
+Take $C=C_{l-1}$ in this calculation. Given the preceding
+layers, the mean of $C_l$ is the covariance kernel of
+one new feature. Write $r(x)=C(x,x)$ and
+$\bar C(x,y)=C(x,y)/\sqrt{r(x)r(y)}$. In a Hermite
+expansion the contribution of odd order $a$ is
+\[
+             b_a(x) C(x,y)^a b_a(y),
+\]
+where $b_a$ is the normalized Hermite coefficient
+of $\phi(\sqrt{r(x)}\,\cdot)$ divided by $r(x)^{a/2}$.
+It is a constant plus $O_a(\sqrt{d/m})$ uniformly by
+\eqref{eq:pair}. By \eqref{eq:schur} the kernel $C^{\circ a}$
+has norm $O_a(1/d)$. Splitting the multiplier into
+constant and varying parts, then bounding the square
+of their sum by twice the sum of their squares in the
+positive quadratic form, costs $O_a(1/m)$ in the
+varying term. Thus each such order is dominated by
+a fixed multiple of $A_{l-1}^{\circ a}$ plus
+$O_a(\mu)\,\mathrm{Id}$.
+
+For orders at least $L=2k+6$ the absolute value of the
+whole tail at a pair is at most $|\bar C(x,y)|^L$ by
+Cauchy--Schwarz and bounded activation. We have
+$\|\bar C\|_{L^{2L}(X,X')}\lesssim d^{-1/2}$ by
+\eqref{eq:pair}, $m\ge d^{1+\epsilon}$ and the moments
+of $t$. Thus the tail has Hilbert--Schmidt norm
+$O(d^{-k-3})$. This proves the required domination
+for the conditional expectation of $C_l$.
+
+To pass to $C_l$, let $A$ denote this conditional mean
+and $\eta=C_*\log d/m$ for a sufficiently large fixed
+constant. Whiten each new row by applying
+$(A+\eta\,\mathrm{Id})^{-1/2}$ as an operator on $L^2$.
+The sum of outer products of the whitened rows divided
+by $m$ has conditional expected norm in the sense
+$\|\E[\text{sum}]\|\le1$, expected trace at most
+$1/\eta$, and summands of norm at most $1/(m\eta)$.
+The sum has bounded norm with high probability. For
+detail, the matrix exponential bound of \cite{tropp}
+for a sum $S$ of such independent positive summands gives
+\[
+  \Pp(\|S\|\ge u)\le
+   \frac{\tr(\exp((e-1)m\eta\,\E S)-\mathrm{Id})}
+        {\exp(m\eta u)-1}
+   \le \frac{(e-1)m\eta\,e^{(e-1)m\eta}\tr\E S}
+        {\exp(m\eta u)-1}.
+\]
+The first bound uses the trace-exponential inequality
+with the dimension subtracted from both sides.
+Taking a large constant $u$ suffices, since $m$ is
+polynomially bounded. Undoing the whitening yields
+$C_l\preceq u(A+\eta\,\mathrm{Id})$ and completes the
+induction by enlarging the fixed coefficients.
+
+Finally for $D=C_H-K_H$, the mean absolute diagonal
+of $Q D Q$ is bounded by
+\[
+ \E_X|D(X,X)|+3\sqrt{\mathrm{rank}\,P}\,\|D\|_{\mathrm{HS}}
+                                                    \le d^{-c}.
+\]
+Indeed expand $Q=\mathrm{Id}-P$ and use Cauchy--Schwarz
+on the kernels with a low projector on one side.
+Use \eqref{eq:pair} and \eqref{eq:cut}. The diagonal
+of $Q K_H Q$ is constant by sign symmetry, and equals
+$v+O(1/d)$ by the trace calculation. This proves the
+last kernel estimate. The assertions for the Gaussian
+functions follow by the norm bounds, using that the
+variance of squared length is at most twice covariance
+norm times covariance trace, with $\tr C_H\le1$.
+\end{proof}
+
+For later use, on the sample the operator norm of
+$b\mapsto b^\top h_l^0$ from Euclidean space into
+empirical second norm is $\pl\sqrt{m/d}$ with high
+probability. Conditional on the hidden weights satisfying
+the lemma, the population squared operator norm is
+$O(m/d)$. Apply matrix Bernstein to the sampled outer
+products of $h_l^0$ of norm at most $m$, using $n\ge d$.
+The failure probability conditional on those weights can
+be made smaller than any prescribed inverse polynomial
+by increasing the logarithmic factor. Also the empirical
+input covariance has bounded norm by the subgaussian
+matrix bound \cite{versh}. Conditional on the hidden
+weights and sample inputs, the initial readout therefore
+gives $\|F_0\|_n^2\le 2$ with high probability by the
+same Gaussian variance bound.

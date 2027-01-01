@@ -1,0 +1,160 @@
+\section{Why test predictions cannot all become large}
+\label{sec:mass}
+
+To use the Gaussian sign formula it suffices to show
+that a fixed positive fraction of test predictions stay
+bounded. This is weaker than a first-moment bound, but
+the difference is useful at greater depth. In the rest
+of the paper we assume only \eqref{eq:reg}.
+
+\begin{proposition}\label{prop:mass}
+For some constants $A<\infty$ and $\rho>0$, with high
+probability,
+\[
+                 \inf_{j\ge0}\Pp_X(|F_j(X)|\le A)\ge\rho.
+\]
+\end{proposition}
+
+Indeed, together with $\|Z\|_2^2\le2$ this gives
+$|g_j|\le A+2/\sqrt\rho$ on a set of probability at
+least $\rho/2$ for each $j$. The Gaussian formula of
+Theorem~\ref{th:all} then gives Theorem~\ref{th:sign}.
+
+Here is the idea. A trained network is close to the
+initialization in parameter space. Given a list of inputs,
+we will describe a noisy approximation to its predictions
+at a relative entropy cost at most $Cn$. A description with
+this cost can single out the training examples in a list of
+$2n$ points. Instead we mix the training sample into a much
+longer list, hiding which $n$ points served for training.
+If bounded predictions were very rare on fresh examples,
+a successful description would identify most of those
+hidden points. The cost of doing so can be made arbitrarily
+large compared with $n$.
+
+The description from Section~\ref{sec:compression}
+costs $O(n/\tau^2)$. For the present argument one needs
+a constant in place of $\tau$. The main difficulty is
+the bias created by applying tanh to a noisy linear
+measurement. We will separate the linearized change of
+each hidden preactivation from the rest. We encode the
+linear part with a noise law that allows exact correction
+of the bias. For the nonlinear part we use a different
+description by quadratic forms. It attains small
+coordinate errors even though the decoder only has
+noisy information about the intermediate activations.
+
+\subsection{A description on a list of inputs}
+Fix an arbitrary integer $L\ge1$ and an ordered list
+$\mathcal X$ of $N=(L+1)n$ inputs independent of the
+initialization. Repetitions are allowed. A description
+will consist of real-valued random variables and finite
+messages. The \emph{reference law} and decoder may use
+only initialization, the list and deterministic
+hyperparameters. For each network a \emph{comparison law}
+may depend in addition on that network. The cost of
+a law is its relative entropy with respect to the
+reference law. Thus a choice of one of $M$ messages in
+place of a uniform draw costs at most $\log M$. All
+costs use natural logarithms. The decoder is the same
+under both laws.
+
+\begin{lemma}[Description lemma]\label{lem:description}
+Fix $C_0$. With high probability there are a reference
+law and decoder giving a real prediction $\widehat F$
+at each position in $\mathcal X$ with the following
+property. For each choice of weights with
+\begin{equation}\label{eq:descball}
+                  V_1=V_1^0,\qquad
+                  |\theta-\theta^0|\le C_0\sqrt{n/m},
+\end{equation}
+there is a comparison law of cost at most $C_1 n$.
+Under that law an initial part of the description is
+good with probability at least $9/10$. Conditional on
+any such good part,
+\begin{equation}\label{eq:descerr}
+              \E_{\rm code}|\widehat F(x)-F(x)|^2\le C_2
+                              \quad (x\in\mathcal X).
+\end{equation}
+The constants $C_1,C_2$ can be chosen independently of $L$.
+\end{lemma}
+
+We prove this lemma in the remaining sections. The
+possibility of conditioning on a good part just permits
+one preliminary approximation to fail with small
+probability. No independence of the errors at different
+positions is required.
+
+\begin{proof}[Proof of Proposition~\ref{prop:mass} from
+Lemma~\ref{lem:description}]
+Work on the high probability events for initialization
+and training in Theorem~\ref{th:fit}. For each iterate
+restore the input matrix to initialization, obtaining
+predictions $F_j^*$. This changes each prediction by at most
+$C|(V_1-V_1^0)X|$ since all subsequent weight operators
+are bounded. Hence both the empirical and population
+second norms of the change are $O(\sqrt{n/m})$ by
+the input covariance estimates. In particular,
+$\Emp |F_j^*|^2\le B$ for a fixed $B$ by descent, and
+\eqref{eq:descball} holds with fixed $C_0$.
+
+Choose $0<\gamma<1/10$ small, then $L$ large with
+$1/L\le\gamma$. Choose a fixed $T$ large enough that
+$B/T^2\le 1/10$ and $C_2/T^2\le \gamma/100$.
+If any iterate has $\Pp_X(|F_j^*|\le3T)<\gamma$,
+take the first such iterate. Adjoin $Ln$ independent
+new examples and randomly permute the combined list.
+Except with probability $o(1)$, at most $2\gamma Ln$
+new examples have $|F_j^*|\le3T$, by conditional
+concentration. The list has the law of independent
+inputs, with the set of $n$ training positions uniform
+and independent of the ordered list and initialization.
+In particular Lemma~\ref{lem:description} applies
+except on an event of probability $o(1)$.
+
+Call a position marked if $|\widehat F|\le2T$.
+For this iterate the comparison law marks at least
+$0.8n$ training positions and at most $3\gamma Ln$
+new ones simultaneously with probability at least
+$1/2$. Indeed use the good part and apply Markov's
+inequality to the two fractions of errors exceeding
+$T$ in magnitude. Hence with probability at least
+$\exp(-2C_1 n-2\log2)$ under the reference law there
+are at most $4\gamma N$ marks in total with at least
+$0.8n$ of them on training positions, by binary relative
+entropy.
+
+Conditional on initialization and the ordered list,
+draw the description from its reference law, independently
+of the training positions. For any fixed set of at most
+$4\gamma N$ marks, the probability of at least $0.8n$
+training marks is at most
+\[
+                            2^n(4\gamma)^{0.8n}
+\]
+by sampling without replacement and a union bound. Choose
+$\gamma$ so small that this is $o(\exp(-2C_1 n))$.
+Comparing the two bounds after averaging shows that
+the probability of a failing iterate is $o(1)$.
+This argument uses the unconditional uniform split,
+before restricting to any good training events.
+Reversing the input matrix restoration gives the
+proposition with $A=3T+1$ and $\rho=\gamma/2$.
+\end{proof}
+
+\subsection{Notation for hidden changes}
+Throughout the description proof work on \eqref{eq:descball}.
+Set $u_l=\sqrt m(V_l-V_l^0)$ for $2\le l\le H$
+and concatenate these matrices into $u$. Thus
+$|u|\le C_0\sqrt n$. Write
+\[
+  \delta_l=z_l-z_l^0,\quad \Delta h_l=h_l-h_l^0,\qquad
+  t_1=0,\qquad
+  t_l=V_l^0D_{l-1}^0t_{l-1}+u_l h_{l-1}^0/\sqrt m
+                                  \quad(l\ge2).
+\]
+Here $t_l$ is the linearization of $\delta_l$ at the
+initial weights. The Euclidean lengths of $\delta_l$,
+$\Delta h_l$ and $t_l$ are bounded by $C\sqrt n$ on
+every input. This follows by induction using the
+operator bounds and $|h_l|\le\sqrt m$.

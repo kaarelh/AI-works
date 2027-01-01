@@ -1,0 +1,123 @@
+\section{Stability along descent}\label{sec:comp}
+Interpolate the gradient iterates by line segments. On
+$0\le t\le d^{1/100}+1$ we have, with high probability,
+\begin{equation}\label{eq:energy}
+ L_n(t)\le L_n(0)\lesssim1,\qquad
+ \int|\dot\theta|^2\lesssim 1,\qquad
+ \dot\theta=-\nabla L_n(\theta)+O(d^{-30})
+\end{equation}
+almost everywhere for the last assertion. Initially the
+$L^2_n$ norm of $F$ is bounded by the same conditional
+second moment and concentration argument as for $c_t^\top h^0$
+in the last section. In the ball of radius $d^5$ around
+initialization the first and second
+parameter differentials of $z$ have norm at most $d^8$
+by bounded tanh derivatives, $|X|=\sqrt d$ and the matrix
+norm bounds. Those of $F$ have norms at most $d^{14}$ and
+$d^{23}$ respectively, and $|F|\le d^8$. Hence the loss
+gradient and Hessian have norms at most $d^{24}$ and $d^{33}$
+on the ball. The gradient variation along one segment until
+exit is bounded by $d^{33}\eta$ times its speed. Thus the
+loss decreases at rate at least half the squared speed,
+giving the integral bound. Cauchy--Schwarz prevents exit, and
+the gradient variation bound also gives the last estimate.
+
+Work now through fixed $T$ until $\delta$ reaches the small
+constant in Lemma~\ref{lem:direction}. Write $g=\nabla L_n$,
+$g_*=\nabla\ell(\bt)$, $H_*=\nabla^2\ell(\bt)$, and
+$r=F_\theta-Y-R$. The reference flow has $D=-g_*$.
+By \eqref{eq:rep}, testing $S(\theta)$ against $R$ or
+$\dot R$ gives, up to $\sm$, the Euclidean inner products
+obtained by treating $G_1,G_2$ as orthogonal with respective
+squared row lengths $\sigma_1^2,\sigma_2^2$. The same applies
+to $S'(\theta)$ in bounded directions. Denote the parameter
+map realizing this last geometry by
+\[
+ s(\theta)=(\sigma_2 a,\kappa\sigma_1 V^\top a),\qquad
+ \ell=\tfrac12 |s|^2 .
+\]
+Then Lemma~\ref{lem:test}, first with $\ba$ and then with
+$a-\ba$, gives
+\begin{align}
+ \ip{R}r_n&=\ip{g_*}\Delta+O(\delta^2)+o(1),\label{eq:rtest}\\
+ \ip{\dot R}r_n&=\ip{s'(\bt)D}{s'(\bt)\Delta}
+                   +O(\delta^2)+o(1).
+ \label{eq:drtest}
+\end{align}
+Indeed the omitted low part of $Y$ pairs with either
+reference function to inverse-power accuracy, and the
+remaining target has vanishing empirical norm. We used
+the bounded quadratic remainder of $s$. In particular
+\begin{equation}\label{eq:Etest}
+ \mathcal E=L_n-\ell(\bt)-\ip{g_*}\Delta
+       =\tfrac12\|r\|_n^2+O(\delta^2)+o(1).
+\end{equation}
+All $o(1)$ terms here and below can be bounded on the chosen
+events by deterministic sequences tending to zero, uniformly
+up to the stopping time.
+
+\paragraph{The derivative.}
+The direction constructed above gives
+\begin{align*}
+ \ip{g-g_*}D
+   &=\ip{R}{J_\theta D^\sharp}_n-\ip{g_*}{D^\sharp}
+      +\ip r{\dot R}_n
+      +O\big(H(\|r\|_n+|g-g_*|)\big)\\
+   &=\ip{s(\bt)}{s''[\Delta,D]}
+      +\ip{s'(\bt)\Delta}{s'(\bt)D}
+      +O\big(H^2+H(\|r\|_n+|g-g_*|)\big)+o(1).
+\end{align*}
+In the second equality use the scalar estimate of
+Lemma~\ref{lem:direction}, then \eqref{eq:rep} and subtract
+the linearization at $\bt$ in direction $D^\sharp$.
+Replacing $D^\sharp$ by $D$ in the second differential costs
+$O(H\delta)$. The two leading terms sum to $\ip{H_*D}\Delta$.
+Consequently
+\[
+ \dot{\mathcal E}
+  =\ip{g-g_*}{\dot\Delta}+\ip{g-g_*}D-\ip{H_*D}\Delta
+  \le-\tfrac12|\dot\Delta|^2+
+     C\big(\omega(\delta)^2+\|r\|_n^2\big)+o(1)
+\]
+by \eqref{eq:energy} and Young's inequality. For a sufficiently
+large constant $K$, add $K\delta^2$ and a sufficiently slowly
+vanishing deterministic positive constant to $\mathcal E$,
+forming $Z$. By \eqref{eq:Etest}, $Z$ controls
+$\delta^2+\|r\|_n^2$ from below up to a constant factor,
+and for $Z\le1$,
+\begin{equation}\label{eq:Osg}
+ \dot Z\le C'Z\log(e/Z).
+\end{equation}
+Indeed $2K\delta|\dot\Delta|$ is absorbed by the velocity
+square and $O_K(\delta^2)$, and the added constant may
+dominate all vanishing errors.
+
+\paragraph{Removing the initial low modes.}
+We need one time $s_d\to0$ with $Z(s_d)\to0$.
+By \eqref{eq:energy}, $\delta(t)\lesssim\sqrt t$ at small
+times. Fix $\alpha>0$ small enough that
+$H\lesssim\sqrt{t\log(e/t)}$ for
+$d^{-\alpha}\le t\le1/\log d$. There exists $s_d$ in this
+interval with $H|g|=o(1)$, since $\int|g|^2$ is bounded
+and $\int \dif t/(t\log(e/t))$ over this interval diverges.
+Test the readout gradient against $a-a^\sharp$ from
+Lemma~\ref{lem:direction}. The test is $o(1)$, and the
+prediction difference is $r$ up to $o(1)$ in empirical norm.
+Thus $\ip{F_\theta-Y}r_n=o(1)$. By \eqref{eq:rtest},
+$\ip Rr_n=o(1)$, proving the claim.
+
+Integrating \eqref{eq:Osg} gives
+$\log(e/Z(t))\ge e^{-C'T}\log(e/Z(s_d))$ thereafter up
+to the stopping time. Thus neither stopping boundary can
+be reached for large $d$. This proves the tracking and loss
+statements of Theorem~\ref{th:track}, also using the early
+bound on $\delta$. Finally $|a^0|,|(V^0)^\top a^0|$ both
+converge to one in probability, so $|\dot{\bV}(0)|$ is
+bounded below, with bounded acceleration on a fixed interval.
+A sufficiently small fixed time gives the claimed movement.
+\hfill$\square$
+
+Since $\ell(\bt)$ decays exponentially, empirical loss tends
+uniformly to zero over the times of Theorem~\ref{th:main}
+by first taking $T$ large and fixed, using tracking at $T$,
+and using descent thereafter.

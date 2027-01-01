@@ -1,0 +1,282 @@
+\section{What a single gate contributes to the label}
+\label{sec:label}
+
+Let $f$ be the odd part of the conditional label mean,
+so ties have value zero in the sign case. All network
+outputs and parameter derivatives are odd. Write
+$I=\bigcup_j I_j$ and put
+\[
+      P_0=P f/\gamma,\qquad U_q=\E[P_0\mid X_{I_1}],
+          \qquad \rho_q=q^{-1}+\|U_q-U\|_2
+\]
+in the orientation and ordering of the first block.
+Analogous restrictions are identical on every block.
+For a positive integer $k$ let $\nu(1)=3$,
+$\nu(k)=2$ for even $k$ and $\nu(k)=1$ for odd $k\ge3$.
+
+\begin{lemma}\label{lem:label}
+If $D$ meets a fixed bounded number of blocks in
+$k_1,\ldots,k_l$ bits each, with no outside bits, then
+\begin{equation}\label{eq:char}
+       |\E f\chi_D|\lesssim q^{-\sum_i\nu(k_i)/2}.
+\end{equation}
+Also $\rho_q=o(q^{-1/2})$. For smooth links or gates
+whose values are commensurate, $\rho_q=O(q^{-1})$.
+For almost every weight vector with $b_H>0$ we have
+$\rho_q=O(q^{-1/2-\delta})$ for some $\delta>0$.
+\end{lemma}
+
+The estimate on a single block must be sharper than
+a central limit theorem with $O(q^{-1/2})$ error even
+after rescaling by $1/\gamma$. For real gate values
+we will use the lattice of \emph{all} their rationally
+independent components.
+
+\subsection{Smooth links}
+
+For an odd smooth $L$ the conditional test of $l$ blocks
+has the form
+\[
+  H(v)=\E L\left((v+\textstyle\sum_{i=1}^{q-l}g_i)/\sqrt q\right)
+\]
+with independent unobserved blocks. Its derivative of
+order $a$ is bounded by $C_a q^{-a/2}$ uniformly.
+On each selected block its character is orthogonal to
+powers of $g$ of degree below $\nu(k)$, by oddness,
+centering and $\Pi g=0$. Taylor expansion thus gives
+\eqref{eq:char}. For $l=1$, $H$ is odd, and
+$H'(0)=q^{-1/2}(\E L'(G)+O(q^{-1}))$.
+Indeed replacing the independent normalized summands
+by normals matches moments through three, with a total
+error $O(q^{-1})$ by bounded fifth derivative. Adding
+the missing normal costs $O(q^{-1})$. Thus
+$H(v)=\beta v/\sqrt q+O(q^{-3/2})$ on bounded $v$ by
+Gaussian integration by parts. This proves the claims
+for smooth links.
+
+\subsection{The lattice for a sign link}
+
+Absorb the fixed scale $\zeta$ for now by taking
+$\zeta=1$. There is an odd finite-valued vector $B(X)$
+of dimension $r$ and a vector $\lambda_0$ with rationally
+independent entries such that
+\[
+ g=\lambda_0^\top B,\qquad
+       B\in b_0+\mathbb Z^r,\qquad 2b_0\in\mathbb Z^r ,
+\]
+and the differences of support points generate
+$\mathbb Z^r$. To construct these objects, choose
+a basis for the rational span of the finitely many
+gate values. Clear denominators in their coefficients
+and then use a lattice basis for the group of
+differences. This group has full rank since opposite
+points are in the support. In particular
+$\Sigma=\E BB^\top$ is positive definite and
+$\lambda_0^\top\Sigma\lambda_0=1$. We also have
+$\E X_i B=0$ for every bit. Indeed each component
+of this expectation is rational and the linear
+combination with $\lambda_0$ vanishes.
+Consequently each nonempty block character is
+orthogonal to every polynomial in $B$ of total
+degree less than $\nu(k)$.
+
+Let $S_n$ be the sum of $n$ independent copies of $B$,
+and set
+\[
+ H_n(v)=\E\sgn(\lambda_0^\top(S_n+v)),
+\]
+with zero on equality. For integer directions the
+finite differences of order $a$ of $H_n$ are uniformly
+$O_a((n+1)^{-a/2})$ for each fixed choice of directions.
+Here a first difference means $H_n(v+u)-H_n(v)$.
+We include the proof and the needed refinement at the
+center.
+
+\paragraph{Local lattice estimate.}
+Let $\varphi$ denote the centered normal density with
+covariance $\Sigma$, and set $h_n=n^{-1/2}$. On
+$z\in nb_0+\mathbb Z^r$ write
+\begin{equation}\label{eq:local}
+ \Pp(S_n=z)=h_n^r\big[
+       \varphi(h_n z)+h_n^2 R_n(h_n z)\big]+e_n(z).
+\end{equation}
+All fixed derivatives of $R_n$ decay faster than any
+fixed inverse power, uniformly in $n$. The absolute
+sum of $e_n$ is exponentially small. Here are details
+to justify these estimates. Fourier inversion uses the
+characteristic function $\psi(t)=\E e^{it^\top B}$
+to power $n$ on $[-\pi,\pi]^r$. Its modulus is below
+one away from zero by the difference lattice. Take a
+smooth cutoff supported in a small ball at zero and
+equal to one in a smaller ball. On the remaining
+portion the Fourier coefficients have absolute sum
+$O(e^{-cn})$: integrate by parts to order $r+2$,
+using that the phase combined with $\psi^n$ is
+periodic on the indicated lattice. Each fixed
+derivative costs only a polynomial in $n$ multiplying
+the exponential bound.
+
+On the cutoff portion change variables to $t=h_n u$.
+The logarithm of $\psi$ is real and even near zero and
+equals $-t^\top\Sigma t/2+O(|t|^4)$. The difference
+between the cutoff integrand and $e^{-u^\top\Sigma u/2}$
+is bounded through each fixed derivative by
+$C h_n^2(1+|u|)^C e^{-c|u|^2}$. Indeed the exponent
+difference, through those derivatives, is bounded by
+$C h_n^2(1+|u|)^4$ by Taylor expansion. Interpolate
+between the exponents, both at most $-c|u|^2$,
+and use exponential decay at the cutoff boundary.
+Fourier inversion and integration by parts give the
+asserted bounds on $R_n$. Thus the absolute sum of
+any fixed order-$a$ lattice differences of the mass
+function is $O(h_n^a)$ by integrating derivatives in
+\eqref{eq:local}. This gives the same bound for
+$H_n$ without differentiating the sign.
+
+On any bounded set of shifts from a single lattice
+coset the difference bound approximates $H_n$ by
+a polynomial of total degree less than $a$ with
+error $O(h_n^a)$. This holds uniformly in the
+location of the bounded set. Indeed a finite box
+of lattice points admits the iterated Newton expansion
+in products of binomial polynomials about its lower
+corner. Discard all terms involving differences
+of total order at least $a$. Applying this with
+$n=q-l$ and $a=\sum_i\nu(k_i)$ to the sum of the
+selected block vectors gives \eqref{eq:char} by
+orthogonality.
+
+\paragraph{The linear term.}
+For $v$ in the support of $B$, oddness allows us
+to take half the difference between the tests at
+$v$ and $-v$. Both shifts use the same lattice.
+Write $h_n=h'$ in the next display. On
+$\mathcal L=(n+1)b_0+\mathbb Z^r$ we obtain
+\begin{equation}\label{eq:leading}
+ H_n(v)=-h' \sum_{z\in\mathcal L}(h')^r
+             \sgn(\lambda_0^\top z)\,v^\top\nabla\varphi(h'z)
+                                     +O((h')^3) .
+\end{equation}
+Indeed subtract \eqref{eq:local} at $z-v$ and $z+v$
+and use its uniform derivative bounds.
+The corresponding integral with the minus sign is
+$\sqrt{2/\pi}\,\lambda_0^\top v$, by Gaussian
+integration by parts or conditioning on
+$\lambda_0^\top G_\Sigma$ for $G_\Sigma\sim N(0,\Sigma)$.
+
+For $r=1$ the sum approximates the integral to
+$O((h')^2)$ because $\varphi'(0)=0$.
+For $r\ge2$ the error is $o(h')$, and even
+$O((h')^{1+\delta})$ for some $\delta>0$ if the
+basis can be chosen with a ratio
+$\alpha_0=(\lambda_0)_2/(\lambda_0)_1$ satisfying
+\begin{equation}\label{eq:type}
+     \operatorname{dist}(m\alpha_0,\mathbb Z)\ge c m^{-s}
+                       \quad(m\ge1)
+\end{equation}
+for some $c,s>0$. We give the quadrature argument
+next. Taking $n=q-1$ in \eqref{eq:leading} then gives
+the claimed estimates on $\rho_q$ after projection,
+since $g=U/b_H$. Commensurate gate values mean $r=1$;
+in particular all gate values before normalization
+are rational if all $e^{2w_i}$ are rational.
+
+\subsection{Quadrature at the boundary}
+
+For a rapidly decreasing smooth function $D$ on the
+line, mesh $h'>0$, offset $b$ and jump location $a$,
+the quadrature of $\sgn(t-a)D(t)$ at points
+$t=h'(j+b)$, $j\in\mathbb Z$, differs from its
+integral by
+\[
+   2h' B_1(a/h'-b)D(a)+
+     O\left((h')^2(\|D'\|_\infty+\|D''\|_1)\right).
+\]
+Here $B_1(u)=\{u\}-1/2$ away from integers and zero
+at integers. Integrate over cells centered at the grid
+points. Cells without a jump use the midpoint error
+bound by the integrated second derivative. In the
+exceptional cell replace $D$ by $D(a)$ at the stated
+cost and integrate the step function. This includes
+the zero convention at a grid point. It proves also
+the assertion for $r=1$.
+
+Apply this formula along coordinate one, orienting
+$(\lambda_0)_1$ positively. Summing the errors over
+the remaining mesh with its volume factor costs
+$O((h')^2)$ by rapid decay of the Gaussian derivatives.
+The one-coordinate integral is a smooth rapidly
+decreasing function of the remaining coordinates,
+since its splitting point is linear. The ordinary
+midpoint rule for these directions therefore costs
+$O((h')^2)$ as well. After division by a constant
+times $h'$, the remaining error has the form
+\begin{equation}\label{eq:osc}
+ (h')^{r-1}\sum_{k\in\mathbb Z^{r-1}}
+       B_1(\alpha^\top k+b')D_1(h'(k+b'')),
+\end{equation}
+where $D_1$ is smooth and rapidly decreasing, the
+first coefficient of $\alpha$ is $-\alpha_0$, and
+the offsets can be taken bounded.
+
+For a nonzero Fourier frequency $m$ in place of $B_1$
+the absolute value of this sum is at most
+$C h'/\operatorname{dist}(m\alpha_0,\mathbb Z)$,
+by summation by parts in the first remaining coordinate.
+Indeed the sum of absolute mesh differences of $D_1$
+there, with the volume factor, is $O(h')$.
+The zero frequency costs $O(1)$. Since $\alpha_0$
+is irrational, \eqref{eq:osc} tends to zero. For
+detail, bracket $B_1$ by periodic Lipschitz functions
+equal to it except within distance $\epsilon$ of its
+jumps, with Lipschitz constants $O(1/\epsilon)$,
+bounded absolute values and means $O(\epsilon)$.
+Use linear interpolation to the upper or lower
+endpoint at each jump. Use these bounds separately
+on the positive and negative parts of $D_1$, which
+also satisfy the mesh-difference bound. Approximating
+each bracket by its Fej\'er mean of order $M$ costs
+$O(\log(2M)/(M\epsilon))$ uniformly. This follows by
+integrating the Lipschitz bound against the kernel,
+bounded at distance $t$ from an integer by
+$C\min(M,1/(Mt^2))$. Taking the mesh to zero, then
+$M$ large and $\epsilon$ small proves the assertion.
+Under \eqref{eq:type} the nonzero frequencies cost
+at most $C h'M^{s+1}$ together. Choosing
+$M=\lfloor(h')^{-1/(2s+2)}\rfloor$ and
+$\epsilon=M^{-1/3}$ proves the power saving.
+
+\paragraph{Generic weights.}
+Almost every real number satisfies \eqref{eq:type}
+with $s=2$, by summing the lengths of the exceptional
+intervals on each bounded set. The ratio of two
+fixed gate values is a real analytic quotient of $w$
+where the denominator is nonzero. Choose the ratio
+for one minus sign among the first five versus all
+plus, keeping any extra signs fixed. It is nonconstant,
+as is seen already on equal first five weights $h$
+and zero extras. There the ratio is
+$(2-\theta(h))/(-10+\theta(h))$, with
+$\theta(h)=4(1-(1+\tanh^2 h)^{-2})$ by evaluating
+the three positive block sums. The denominator and
+the numerator of some partial derivative of the ratio
+are nonzero real analytic functions before division.
+Their zero sets have measure zero. Thus the ratio
+has the stated approximation bound for almost every
+$w$, by a local change of coordinates.
+
+To see that a lattice basis suffices, take the two
+difference vectors obtained by subtracting the
+opposite points for these two values. The ratio
+of their linear images is the same irrational
+number, so the vectors are linearly independent.
+By integer basis changes put the denominator vector
+in the form $(k,0,\ldots)$ and the numerator vector
+in the form $(l,m,0,\ldots)$ with $km\ne0$.
+This follows by the Euclidean algorithm, first on
+all coordinates and then on the last $r-1$.
+The ratio is then $(l+m\alpha_0)/k$.
+Its bound \eqref{eq:type} implies the same bound
+for $\alpha_0$ by testing multiples of $k$.
+This completes the proof of Lemma~\ref{lem:label}.
+\hfill$\square$

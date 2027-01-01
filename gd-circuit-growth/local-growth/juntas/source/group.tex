@@ -1,0 +1,403 @@
+\section{Comparing a group of rows to the remaining network}
+\label{sec:group}
+
+On the interval
+\[
+          t_0\le t\le t_b+R^2(\tau_*+c_6\delta)
+\]
+we compare the true bulk to a reference path with all
+candidates deleted. We will use $C_*$ for constants in
+the leading estimates independent of $\delta,\delta_1$
+for these sufficiently small. Error estimates with fixed
+inverse powers of $d$ or logarithmic factors can have
+constants depending on both. The size of a logarithmic
+factor can always be absorbed by a strictly weaker power
+bound as $d\to\infty$ after the choices.
+
+\subsection{The reference path}
+
+At $t_0$ retain just the bulk hidden weights and reset the
+bulk readout to its optimum for those weights. Denote this
+population path by bars, with
+$\bar q=pe-\bar C^\top\bar a$. With high probability the
+small-row estimates continue to the end of the displayed
+interval for this path. In particular
+\begin{align}
+ &\|\bar W_I\|\le C_*\sqrt R,\qquad
+ \|\bar W_{I^c}\|\le C_*\sqrt M,\qquad
+ \max_j|\bar u_j|\le C_\delta/\sqrt R,\notag\\
+ &|\bar q|\le C_*/R,\quad
+   |\bar q_{I^c}|\le d^{-1/3}/R,\quad
+ |\bar a|\le C_*/\sqrt R,\quad
+             |\bar a|_\infty\le C_\delta R^{-3/2},\notag\\
+ & |\dot{\bar a}|+\|\dot{\bar C}\|
+       \le d^{-3/2+O(\epsilon)} .
+                                                        \label{eq:ref}
+\end{align}
+We give details on the random deletion because a union
+bound over arbitrary sets of this size would be inappropriate.
+
+First, at the switch the full optimal readout restricted to
+the bulk differs from its reset by at most
+\[
+ C_*\sum_{i\in\rowidx}|a_{*,i}|
+             (M^{-1/2}+|r_i|),\qquad
+          r_i=(K(w_i,w_j))_{j\notin\rowidx}.
+\]
+Indeed the difference is a sum of responses
+$-(\bar K+\bar C\bar C^\top)^{-1}
+       (\bar C C(w_i)+r_i)a_{*,i}$. The inverse composed
+with $\bar C$ has norm $O(M^{-1/2})$ by whitening with
+$\bar K$ and taking singular values.
+For the change in optimal $q_*$ use the formula
+\[
+ \sum_{i\in\rowidx}a_{*,i}
+  (I+\bar C^\top\bar K^{-1}\bar C)^{-1}
+           (C(w_i)-\bar C^\top\bar K^{-1}r_i)
+\]
+for new minus old. These estimates, \eqref{eq:ridge},
+$|r_i|\pl\sqrt m/d^{3/2}$ by the small-row pair bound
+of \cite{maj}, and \eqref{eq:entry} show that the readout
+and linear error changes are at most $d^{-2+O(\epsilon)}$.
+Here and later the $O(\epsilon)$ in a dimension exponent
+has a fixed absolute constant, with the smaller powers
+in \eqref{eq:smallpowers} included.
+
+Second, concentration persists across the switch. Condition
+on the indices in $\rowidx$ and the signs of $b_i$ for
+$i\in\rowidx$. After an orthogonal change in each projected
+input row the standard Gaussian entries are independent,
+with the selected longitudinal coordinates truncated to
+intervals or half-lines. Each conditional coordinate is
+a $1$-Lipschitz increasing function of a standard Gaussian.
+For example its quantile map $S$ satisfies
+$\log S'=\text{constant}+(S^2-x^2)/2$.
+At a maximum with $S'>1$ the second derivative of this
+logarithm would be positive, an impossibility. At finite
+truncation endpoints $S'$ tends to zero, and at unbounded
+ends it tends to one by the normal tail ratio.
+Thus the restricted Gaussian concentration argument of
+Section~\ref{sec:setup} still works for the nuisance and
+bulk sign symmetries, which preserve the conditioning.
+The reset increases the restricted parameter Lipschitz
+bound by at most a factor $1+\lgp/M$ by \eqref{eq:ridge}.
+Averages still divide by $m$. The removed rows change
+the empirical moments at the switch by
+$O(\lgp d^\beta/m)$ and $Y_0$ by at most
+$d^{-1+O(\epsilon)}$, by \eqref{eq:barrier} and
+the definition of $\widehat Q$. Continue $\lambda$
+without a jump. The argument in Section~\ref{sec:cov}
+remains valid, with the extra initial term in
+\eqref{eq:adj} at the switch absorbed in \eqref{eq:smallY}.
+The same empirical lower bound there applies to the surviving
+rows. The continued readout tracking starts at zero error.
+All the deterministic conclusions of Sections~\ref{sec:cov}
+and \ref{sec:escape} are now available, with the maximum
+bound on the bulk from the last paragraph of
+Section~\ref{sec:escape}. This proves \eqref{eq:ref},
+using $|\dot{\bar a}|\le\|\bar K+\bar C\bar C^\top\|
+|\bar a-\bar a_*|$ with \eqref{eq:ridge}, and
+\eqref{eq:flow} for $\dot{\bar C}$. As always the initial
+geometry and moment bounds are imposed on high probability
+events before conditioning. The conditional concentration
+bounds are uniform on the subsets where their hypotheses hold.
+
+We will need two more estimates for every deleted row:
+\begin{equation}\label{eq:refproj}
+ |(v_i^0)^\top\bar q_{I^c}|\le d^{-5/3},\qquad
+ \left|\sum_{j\notin\rowidx}\bar a_j K((0,v_i^0),\bar w_j)\right|
+                                           \le d^{-3/2+\epsilon/4}.
+\end{equation}
+For the first, use $R\bar q_*$ in the scalar product before
+dividing by $R$. Its restricted Lipschitz bound is at most
+$\lgp d^{O(\epsilon)}(d^{-1/2-1/3}+d^{-1})$ as in
+\cite[Section~5]{maj}. For the second use the optimal
+reference readout and freeze the first kernel argument at
+$(0,v_i^0)$. These are small-row pairs, since the projections
+of the initial nuisance vectors on each other are
+$O(\lgp/\sqrt d)$ and \eqref{eq:motion} holds on the bulk.
+The restricted Lipschitz bound from varying $v_i^0$ is
+\[
+ \lgp D_0 |\bar a_*|/\sqrt d \pl d^{-3/2}
+\]
+by the pair derivative estimate in \cite[Section~2]{maj}.
+The other arguments contribute at most
+\[
+  \lgp d^{O(\epsilon)}
+    (d^{-1}|\bar a_*|d^{-1/2}
+                 +\sqrt m\, d^{-3/2}d^{-3/2})
+\]
+by individual pair derivatives, the length of the row of
+pair values and \eqref{eq:ridge}. Readout tracking gives
+negligible errors in both scalar products.
+
+For clarity, these two observables change sign under a
+simultaneous flip of the original weight and readout of the
+deleted row, which also flips its conditioned sign.
+Here is how to apply concentration. Restrict to
+$\max_i\sqrt L |b_i|\le C\sqrt L$ as allowed by Gaussian
+tails. Within one conditioning component, let $A$ be a
+positive bad set where the observable exceeds $L$ times
+its restricted Lipschitz bound. Reflect all the underlying
+standard Gaussians of that row except the longitudinal one.
+The reflected set has the same conditional measure. It is
+at distance at least $L$ from $A$ in the underlying standard
+Gaussian space. Otherwise genuine full reflection of the
+corresponding original point in $A$ produces a point with
+opposite bad value at distance at most $L+O(\sqrt L)$ from
+another point of $A$ in the original initialization variables.
+Both have the same deleted indices, with all restricted
+bounds preserved, and so the Lipschitz inequality gives
+a contradiction. Apply Gaussian isoperimetry, and likewise
+for the negative bad set. This proves \eqref{eq:refproj}
+on the same polynomial time meshes as before.
+
+\subsection{Bounds on interactions with the bulk}
+
+Write $W,a,C,K$ now for the true bulk only and $\ell_i$
+for a candidate readout. Put
+\[
+ R_1=d^{-1/2+\xi},\quad
+  \kappa_i=C(w_i),\qquad
+  r_i=(K(w_i,w_j))_{j\notin\rowidx},\qquad
+  q=pe-C^\top a-\sum_{i\in\rowidx}\ell_i\kappa_i .
+\]
+The symbol $q$ continues to denote the full error.
+Use bulk states with $\|W-\bar W\|_\Fr\le d^{-4/5}$ and
+candidate rows with
+\begin{equation}\label{eq:cone}
+ \begin{gathered}
+  B_*/\sqrt R\le s_i\le c_7,\qquad |w_i-w_i^0|\le C_* s_i,\qquad
+  |v_i|_\infty+\max_{j\notin\rowidx}|v_i^\top v_j|
+                                                        \le R_1 .
+ \end{gathered}
+\end{equation}
+Here $B_*$ is a sufficiently large fixed constant and $c_7$
+a sufficiently small one. We will check these conditions by
+continuation. With $t_i=R_1+s_i/\sqrt R$, we have
+\begin{align}
+ |r_{ij}|&\pl t_i^3,\qquad
+ |\nabla_{w_j} r_{ij}|\pl t_i^2,\qquad
+ \|\nabla^2_{w_j} r_{ij}\|\pl t_i,\notag\\
+ |\nabla_{u_i}r_{ij}|&\pl t_i^2/\sqrt R,\qquad
+ |z^\top\nabla_{v_i}r_{ij}|
+       \pl t_i^2|z^\top v_j|+t_i^3|z| .               \label{eq:cross}
+\end{align}
+The estimates also hold for the straight segment from
+$(0,v_i^0)$ to $w_i$ with the same $t_i$. In particular
+\begin{equation}\label{eq:op}
+ \|r'_{i,v}\|\pl t_i^2\sqrt M+t_i^3\sqrt m,\qquad
+                 \|r'_{i,u}\|\pl t_i^2\sqrt{m/R}.
+\end{equation}
+Here the primes are in the indicated parts of the candidate.
+
+To verify the bounds, use the sine integral for tanh
+as in \cite[Section~5]{maj}. It expresses the covariance
+after linear subtraction as a double integral. At frequencies
+$t,t'$ the numerator is a sum over odd sets of matched
+sine factors of size at least three, with cosines at the
+other positions. The denominator is
+$\sinh(\pi t/2)\sinh(\pi t'/2)$. On the active coordinates
+each matched pair costs $O(tt' s_i/\sqrt R)$ since the
+bulk entry is $O_\delta(1/\sqrt R)$. On the nuisance
+coordinates, at frequencies up to $L^2$, divide through by
+the cosine products. The power sums of
+$\tan(tv_{i,l})\tan(t'v_{j,l})$ have size at most
+$\lgp R_1$ for the first and
+$(\lgp)^b R_1^{2b-2}$ for order $b\ge2$
+by Taylor expansion, coordinate maxima and bounded lengths.
+The first sum differentiated along $z$ in $v_i$ costs
+$\lgp(|z^\top v_j|+R_1^2|z|)$, while higher sums obey
+the same value bounds times $|z|$.
+The generating function for elementary symmetric polynomials,
+or the even and odd expansions of \cite{maj}, therefore
+bounds the required tails starting at one, two and three
+by $\lgp$ times the corresponding power of $R_1$.
+Each bulk derivative loses at most one factor of $t_i$
+in the total estimate, since a nuisance derivative loses
+at most one power of $R_1$ in the differentiated factor
+and an active derivative removes at most one active pair.
+A candidate active derivative of a matched sine costs
+$O_\delta(tt'/\sqrt R)$ instead of the pair.
+The derivatives of cosine products are bounded by frequency
+powers. Terms retain factors $\min(1,t)\min(1,t')$ at zero
+and the omitted frequency tails are negligible for all
+these derivatives. This proves \eqref{eq:cross}, and
+summing squares using \eqref{eq:ref} proves \eqref{eq:op}.
+
+
+\subsection{The forced bulk equations}
+
+Let $s_i^+(t)=\max_{t_0\le u\le t}s_i(u)$ and
+$A_0(t)=\sum_{i\in\rowidx}(s_i^+(t))^3$.
+We will check the provisional bounds \eqref{eq:cone} and
+\begin{align}
+ &\sum_{i\in\rowidx}(|\ell_i|+|\dot\ell_i|)
+             \le C_* A_0,\qquad \max_{i\in\rowidx}|\dot w_i|\le C_*,
+                                                        \notag\\
+ & A_0\le d^\beta,\qquad
+       \int A_0\,\dd t\le C_*d^\beta\sqrt R,\qquad
+                  \int A_0^2\,\dd t\le C_* d^{2\beta}.
+                                                       \label{eq:A0}
+\end{align}
+Up to these stops, the bulk satisfies
+\begin{align}
+ \|W-\bar W\|_\Fr&\le d^{-4/5},\qquad
+   |a-\bar a|\le \lgp A_0/\sqrt M+d^{-17/10},\notag\\
+ |a-\bar a|_\infty&\le \lgp A_0/M+d^{-17/10},\qquad
+               |q-\bar q|\le d^{-19/10}+d^{-4/5} A_0 .
+                                                         \label{eq:compare}
+\end{align}
+These are the comparison estimates from
+\cite[Section~5]{maj} with the single forcing replaced by
+the sum of candidate contributions. We verify the extension
+because the interval has length of order $R^2$ and the
+number of candidates can increase.
+
+Put $k_0=\sum\ell_i\kappa_i$, $r_0=\sum\ell_i r_i$,
+summing over candidates. The bulk equations have the
+linear target shifted by $-k_0$ and $b$ shifted by $-r_0$.
+In these equations the large rows are treated as fixed
+functions of time. We have
+\[
+ |k_0|+|\dot k_0|\le C_* A_0,\qquad
+ |r_0|\pl \sqrt m R^{-3/2} A_0=o(A_0/\sqrt M),
+ \qquad |r_0|_\infty\pl A_0 R^{-3/2}.
+\]
+The first two bulk row derivatives of the corresponding entry
+of $r_0$ are bounded by $\lgp A_0/R$ and $\lgp A_0/\sqrt R$
+by \eqref{eq:cross}. Use $\bar r_0$ at the reference weights.
+
+As in \cite{maj}, first correct just the reference readout
+by adding $h_b$, with
+\[
+ z=\bar C^\top h_b+k_0,\qquad
+ \dot h_b=-\bar K h_b-\bar C z-\bar r_0,\quad h_b(t_0)=0 .
+\]
+Then
+\begin{align}
+ |h_b|&\le C_* A_0/\sqrt M,\qquad
+                 |h_b|_\infty\pl A_0/M,\notag\\
+ |z|&\le \lgp A_0/M+C_* A_0(t_0)e^{-c_*M(t-t_0)}.
+                                                        \label{eq:correct}
+\end{align}
+For detail, the operator $\mathcal S$ of
+$\dot z=-\bar C^\top\bar C z$ obeys
+\[
+ \left|\int_{t_0}^t\mathcal S(t,j)\bar C(j)^\top f(j)\,\dd j\right|
+     \le C_* M^{-1/2}\sup_{j\le t}|f(j)|.
+\]
+Test on a unit terminal vector and use the adjoint's
+squared norm derivative $-2|\bar C z_{\rm adj}|^2$ in
+reverse time and exponential decay, applying Cauchy--Schwarz
+on successive intervals of length $1/M$.
+Differentiate $z$ and use this bound with
+$f=-\bar K h_b-\bar r_0$, and ordinary contraction for
+$\dot{\bar C}^\top h_b+\dot k_0$. This gives the asserted
+$z$ estimate under a provisional length bound on $h_b$
+with a large constant. Its component in the range of
+$\bar C$ has length at most $C_*(|z|+|k_0|)/\sqrt M$.
+The complementary component contracts at fixed rate under
+the projected $\bar K$, forced by the parallel component,
+$\bar r_0$ and the projection derivative of norm
+$O(\|\dot{\bar C}\|/\sqrt M)$. This closes the length
+bound since the provisional constant reappears multiplied
+by $o(1)$. The individual equations and the row norm
+$\lgp\sqrt m/d^{3/2}$ of the off-diagonal $\bar K$ give
+the entrywise bound, using monotonicity of $A_0$ throughout.
+
+The pair $(\bar W,\tilde a)$ with $\tilde a=\bar a+h_b$
+now solves the forced bulk system except for a hidden
+weight error of norm at most
+\[
+ \lgp\left[\frac{A_0+A_0^2}{M^{3/2}}+
+          \frac{A_0(t_0)}{\sqrt M} e^{-c_*M(t-t_0)}\right].
+\]
+Indeed the change in the readout prefactor costs
+$\lgp|h_b|/R$. The change in the gradient bracket of
+\eqref{eq:flow} costs $O(|z|)+
+\lgp(|h_b|_\infty+D_0|h_b|+A_0/R)$ by \eqref{eq:kernel}.
+For the exponential part use $|\tilde a|\lesssim
+1/\sqrt R+A_0/\sqrt M$. If $A_0$ is large the additional
+product $A_0 A_0(t_0)/\sqrt M$ is absorbed by
+$A_0/M^{3/2}$ since $A_0(t_0)\le d^{-3/2+O(\epsilon)}$.
+
+Write $E=W-\bar W$, $b_a=a-\tilde a$ and stop temporarily
+at $\|E\|_\Fr=d^{-4/5}$ or $|b_a|=d^{-17/10}$.
+The initial errors are at most $d^{-2+O(\epsilon)}$ by
+the switch estimates. The stability estimate with the
+same forcing in both systems adds at most
+$\lgp(A_0^2/R^2+|a|_\infty A_0/\sqrt R)$ to $\Theta$
+by the derivatives of $r_0$, with endpoint maxima.
+To check the integrated cost use
+\begin{align*}
+ |a|&\lesssim 1/\sqrt R+A_0/\sqrt M,\qquad
+ |a|_\infty\le C_\delta R^{-3/2}+\lgp A_0/M,\\
+ |q|&\lesssim R^{-1}+\lgp A_0/M+d^{-6/5+O(\epsilon)}.
+\end{align*}
+Here $|q-(\bar q-z)|\lesssim \sqrt R |b_a|+
+|\tilde a|\|E\|_\Fr$ and the initial exponential in $z$
+is $o(1/R)$. Terms independent of $A_0$ cost $O_\delta(1)$
+as for the reference path, using $b_0\le C_\delta/\sqrt R$
+on the bulk. Terms involving $A_0$ cost $o(1)$ by
+\eqref{eq:A0}, for instance
+$\int\lgp A_0/(M\sqrt R)\,\dd t\pl d^\beta/M$.
+Hence Gronwall gives
+\[
+         \|E\|_\Fr+|b_a|\le d^{-1+O(\epsilon)}
+\]
+from the integrated forcing.
+
+For clarity we specify the sharper readout estimate.
+Put $\rho=C^\top b_a+(C-\bar C)^\top\tilde a$.
+Then
+\[
+ \dot b_a=-K b_a-C\rho+G_b,\qquad
+            |G_b|\pl (1+A_0)M^{-1}\|E\|_\Fr
+                                \le d^{-2+O(\epsilon)}.
+\]
+This uses the changes in $C,b,K,r_0$ along the segment,
+as in the comparison proof of \cite{maj}.
+Also $\|\dot C\|+\|\dot{\bar C}\|\le d^{-3/2+O(\epsilon)}$
+by the hidden equations, and
+$|\dot{\tilde a}|\le d^{-1/2+O(\epsilon)}$ by
+\eqref{eq:correct}. Differentiating $\rho$ gives damping
+$-C^\top C\rho$ with forcing
+\[
+ C^\top(G_b-K b_a)+\dot C^\top b_a+
+ (\dot C-\dot{\bar C})^\top\tilde a+(C-\bar C)^\top\dot{\tilde a}.
+\]
+The provisional bound gives
+$|\rho|\le d^{-3/2+O(\epsilon)}e^{-c_*M(t-t_0)}
+                  +d^{-11/5+O(\epsilon)}$.
+Thus the projection of $b_a$ onto the range of $C$ has
+length at most
+$C_*(|\rho|+|\tilde a|\|E\|_\Fr)/\sqrt M\le d^{-2+O(\epsilon)}$.
+The complementary component has fixed damping with forcing
+of the same order, so $|b_a|\le d^{-2+O(\epsilon)}$.
+This closes both stops.
+
+Finally differentiate $q-\bar q$ directly. Its damping
+is $-C^\top C(q-\bar q)$ and the forcing has the form
+$C^\top f+g$ where
+\[
+ |f|\le d^{-2+O(\epsilon)}+\lgp A_0/\sqrt M,\qquad
+ |g|\le d^{-2+O(\epsilon)}+\lgp A_0.
+\]
+Indeed $f$ consists up to signs of
+$(C-\bar C)\bar q,b-\bar b,K(a-\bar a),(K-\bar K)\bar a,r_0$
+and $g$ comes from $\dot k_0$ and
+$(C-\bar C)^\top\dot{\bar a},\dot C^\top(a-\bar a),
+(\dot C-\dot{\bar C})^\top\bar a$. Use the adjoint
+bound above with $C$ and the initial change in $q$.
+This proves \eqref{eq:compare}.
+
+All the comparisons just made also allow additive errors
+of norm $d^{-50}$ in the differential equations and in the
+full state at $t_0$. They add at most $d^{-40}$ to the
+bounds before integration, since differentiating $q,\rho$
+uses only first derivatives of parameters and
+$\|C\|=O(\sqrt R)$. All the integrals have polynomial
+length $O(d^2)$ with at most constant Gronwall factors
+in dimension, or are contracting. We use this observation
+for the discrete transfer below.

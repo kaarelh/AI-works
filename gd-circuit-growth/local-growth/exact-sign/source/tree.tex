@@ -1,0 +1,202 @@
+\section{Removing atoms on the cube}\label{sec:tree}
+
+\subsection{Regular scores}
+
+For a vector-valued function $H$ write
+$I_j(H)=\E|\partial_j H|^2$. This definition includes
+scalar functions. We call a score regular along a
+sequence if
+\begin{equation}\label{eq:reg}
+           \|F\|_2=1,\qquad
+          \max_j\big(I_j(F)+I_j(Q)\big)\longrightarrow0.
+\end{equation}
+The weights may be any sequence satisfying the geometric
+bounds of Section~\ref{sec:deriv} after bounded restrictions.
+
+First recall an elementary fact for vector-valued
+polynomials $P$ of bounded degree. If $\E |P|^2=1$
+and $\max I_j(P)\to0$, then for every $a_d\to0$,
+\begin{equation}\label{eq:polyball}
+                         \Pp(|P|\le a_d)=o(1).
+\end{equation}
+Here the number of components may grow. To verify this,
+replace the signs by independent standard normals,
+one at a time. For any fixed smooth cutoff on a ball,
+equal to a smooth compactly supported function of
+$|P|^2$, the third derivative as a function on Euclidean
+space has bounded operator norm independently of
+dimension. Taylor expansion in one input variable
+gives error $O(I_j(P)^{3/2})$ since the first two
+moments match. Indeed by multilinearity the derivative
+is independent of that variable and its second moment
+is unchanged under any pattern of replacements.
+Its fourth moment is at most $C I_j(P)^2$. This follows
+by applying the scalar hypercontractive bound componentwise
+and using Cauchy--Schwarz for products. The bound for
+mixed inputs follows by approximating each normal by a
+normalized sum of fresh signs and taking limits in fixed
+moments. The replacement errors sum to $o(1)$ since
+$\sum I_j(P)$ is bounded by the degree.
+
+For Gaussian inputs the second moment is still one,
+and the same fourth moment bound gives a fixed positive
+chance of $|P|\ge1/2$. For arbitrary $\eta>0$ take
+a fixed number $s\ge2$ of independent Gaussian inputs
+$G_1,\ldots,G_s$ so the chance of missing this event
+on all of them is below $\eta$. At an independent uniform
+point $u$ on the unit sphere in $\R^s$, the input
+$\sum u_iG_i$ has the original Gaussian law. Except on
+the stated failure event the scalar polynomial
+$|P(\sum u_iG_i)|^2$ on this sphere has supremum at least
+$1/4$. The small-ball probabilities of all such
+polynomials tend uniformly to zero with the radius.
+Indeed normalize to unit supremum, pass to a uniformly
+convergent subsequence in the fixed finite-dimensional
+space, and use the measure-zero zero set of a nonzero
+analytic function on a connected sphere. Taking
+$\eta$ arbitrarily small and using fixed smooth cutoffs
+in the replacement argument proves \eqref{eq:polyball}.
+
+\begin{lemma}\label{lem:small}
+Regular scores satisfy $\Pp(|F|\le a_d)\to0$ for every
+$a_d\downarrow0$.
+\end{lemma}
+\begin{proof}
+Take any subsequence, and pass further so that $z$
+converges, using \eqref{eq:coef}. If its limit is zero
+then $P_{<K}F$ has second norm tending to one and
+inherits the low influences. Apply \eqref{eq:polyball}
+and the second-norm approximation of \eqref{eq:coef}.
+Otherwise $Q/z$ satisfies \eqref{eq:polyball}.
+By Lemma~\ref{lem:norm} it suffices to prove that
+on $E_d=\{|F|\le a_d\}$ the derivatives through order
+$L$ go to zero in probability, meaning
+$\ind_{E_d}|\nabla^\ell F|\to0$ in probability.
+
+Here is a discrete integration by parts argument.
+For $Y=\nabla^j F$, $0\le j<L$, put
+$\mathcal L Y=\sum_i X_i\partial_i Y$. It multiplies
+a character by its degree. Thus
+$\E|\mathcal L Y|^2\le C$ by \eqref{eq:energy}.
+For each fixed $u>0$ we also have
+\begin{equation}\label{eq:tails}
+       \sum_i \E\left[|\partial_iY|^2
+                         \ind_{\{|\partial_iY|>u\}}\right]=o(1).
+\end{equation}
+To check this, truncate $F$ to degrees at most $M_1$
+with $M_1$ large and fixed. The discarded derivatives
+$\partial_i\nabla^j P_{>M_1}F$ have total second
+moment $O(1/M_1)$ by \eqref{eq:energy}. Each retained
+derivative has second moment at most $M_1^j I_i(F)$
+and these moments have bounded sum. The sum of fourth
+moments therefore tends to zero by hypercontractivity,
+as in the polynomial argument. Use
+$|x+y|^2\ind_{\{|x+y|>u\}}\le C(|x|^4/u^2+|y|^2)$
+and then let $M_1$ grow.
+
+For fixed $a>0$ let $T$ project onto the Euclidean ball
+of radius $2a$. Then
+\[
+     \sum_i\E\ip{\partial_i T(Y)}{\partial_iY}
+          =\E\ip{T(Y)}{\mathcal L Y}\le C a .
+\]
+The identity follows by averaging the two signs in
+each coordinate. Every left integrand is nonnegative
+by monotonicity of the projection. On
+$|Y|\le a$ and $|\partial_iY|\le a/2$ the neighbor
+obtained by reversing bit $i$ also has length at most
+$2a$, so the integrand is exactly $|\partial_iY|^2$.
+Consequently
+\[
+       \E\left[\ind_{\{|Y|\le a\}}|\nabla^{j+1}F|^2\right]
+                                      \le C a+o(1)
+\]
+by \eqref{eq:tails}. If $\ind_{E_d}|Y|\to0$ in probability,
+this proves the same for $\ind_{E_d}|\nabla^{j+1}F|$
+by first taking the limit and then sending $a$ to zero.
+The induction starts at $j=0$. Now
+$\ind_{E_d}|Q|\to0$ in probability by Lemma~\ref{lem:norm},
+so \eqref{eq:polyball} for $Q/z$ forces
+$\Pp(E_d)\to0$.
+\end{proof}
+
+\subsection{A bounded number of questions}
+
+\begin{lemma}\label{lem:tree}
+For each $\zeta>0$ there exist $J<\infty$ and $a>0$
+such that, for all sufficiently large $d$ satisfying
+\eqref{eq:regularbank}, every score admits a decision
+tree querying at most $J$ signs on any path. Outside
+leaves of total probability at most $\zeta$, the
+restricted score either vanishes identically or has
+\[
+                      \Pp(|F|\le a\|F\|_2)\le\zeta
+\]
+on its remaining signs.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:small} there are constants $a,\tau>0$
+for which a unit score with all $I_i(F)+I_i(Q)\le\tau$
+has the desired property. Otherwise take a contradicting
+sequence with both thresholds going to zero. We work
+with the geometric bounds allowing shifts of size
+$\delta$, so these constants also apply after any fixed
+number of queries.
+
+At an unresolved node rescale the score and coefficients
+to $\|F\|_2=1$. The combined influences have bounded
+sum by \eqref{eq:coef}, \eqref{eq:energy} and bounded
+degree of $Q$. Reveal every bit whose combined
+influence exceeds $\nu$, at most $C/\nu$ bits for a
+small fixed $\nu>0$. The squared norm $D_0$ of the
+resulting restriction has expectation one. With at
+least fixed positive probability $D_0\ge c_0>0$.
+Indeed $\E\sqrt{D_0}\ge\E|F|\gtrsim1$. To see the
+latter bound, take a fixed low-degree truncation $G$
+with $\E FG\ge1/2$ by \eqref{eq:energy}. Since
+$\|G\|_4\le C$, we have
+$\E FG\le R\|F\|_1+C^2/R$ by Cauchy--Schwarz.
+Choose a fixed large $R$, then use $\E D_0=1$.
+
+With high enough constant probability, all remaining
+combined influences after restriction, before rescaling,
+are at most $c_0\tau$. In detail, truncate $F$ at
+a large fixed degree $M_1\ge t$. The expected sum of
+influences of the discarded part after restriction
+is $O(1/M_1)$ by \eqref{eq:energy} and averaging.
+For the retained part and $Q$, the expected sum of the
+squares of the remaining conditional influences is
+at most $C_{M_1}\sum_{i:\,I_i(F)+I_i(Q)\le\nu}
+(I_i(F)+I_i(Q))^2\le C'_{M_1}\nu$, by Jensen and
+the polynomial fourth moment estimate. Use Markov's
+inequality, first taking $M_1$ large and then $\nu$
+small, so that the failure probability is less than
+half the lower bound for $\Pp(D_0\ge c_0)$. Here one
+uses the squared triangle inequality to combine
+retained and discarded derivatives.
+
+Thus on a fixed positive fraction of branches the
+rescaled score meets the criterion. Stop also on
+zero restrictions, and repeat on failed leaves for
+a bounded number of rounds to make their remaining
+total probability at most $\zeta$. The number of
+queries is now bounded in terms of fixed constants,
+so the geometric estimates apply at every node.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:parity}]
+Use Lemma~\ref{lem:tree} with fixed $\zeta$. On a good
+nonzero leaf rescale to second norm one. By
+\eqref{eq:energy} some unqueried bit of $S$ has
+$I_i(F)\le C/(|S|-J)$. Reverse that bit. Except on
+a set of probability at most
+$\zeta+4C/(a^2(|S|-J))$, the score has magnitude above
+$a$ and its change is smaller than $a$, so its sign
+does not change. The parity always changes sign.
+Pair the two inputs in each such reversal. The absolute
+correlation of the predictions and the parity is
+bounded by the probability of changing prediction.
+On zero leaves the prediction is constant, hence
+uncorrelated. Include the exceptional leaves and send
+$\zeta$ to zero.
+\end{proof}

@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The slowest first discoveries on hidden pairs of bits},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{The slowest first discoveries on hidden pairs of bits}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider Boolean rules built from $k$ hidden pairs of bits
+such that every Fourier term picks one bit from each pair.
+For any fixed odd $k\ge3$ we identify exactly the rules for
+which gradient descent in a wide tanh network takes longest
+to discover its first nonlinear feature. They are normalized
+real parts of products of $k$ complex numbers, each with its
+real and imaginary parts supplied by one pair. The delay
+relative to a single parity is $2^{k-1}$. For $k=3$ the
+same upper bound applies to all homogeneous Boolean cubics,
+without any assumption on pairing. The first learned
+direction is asymptotically uniform on a $(k-1)$-dimensional
+torus. A single such direction determines all the hidden
+pairs and the entire Boolean rule with high probability.
+For three pairs the network itself retains positive squared
+error throughout this stage even though one neuron already
+encodes the answer. The proof uses existing laws for the
+time and direction of the first discovery.
+\end{abstract}
+
+\section{An extremal problem for learning a local rule}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and fix an odd integer
+$k\ge3$. Select $k$ disjoint pairs of coordinates, writing
+the chosen bits as $(x_j,y_j)$ for $1\le j\le k$.
+The learner does not know which bits are used or how they
+are paired. For any Boolean rule $h$ on $k$ signs, define
+\begin{equation}\label{eq:target}
+    f(X)=x_1\cdots x_k\, h(x_1y_1,\ldots,x_ky_k).
+\end{equation}
+This includes a single parity $x_1\cdots x_k$ and rules
+depending on all $2k$ bits. Equivalently, $f$ is any
+Boolean function whose multilinear expansion picks one
+bit in each pair in every term. Indeed the expansion of
+$h$ gives this form, and setting all $x_j=1$ recovers
+$h$.
+
+A distinguished example uses $\mathrm i^2=-1$ and
+\begin{equation}\label{eq:complex}
+        D(X)=2^{-(k-1)/2}\operatorname{Re}
+                          \prod_{j=1}^k(x_j+\mathrm i y_j).
+\end{equation}
+Each factor has modulus $\sqrt2$ and argument an odd
+multiple of $\pi/4$. Thus $D$ is Boolean. It has
+$2^{k-1}$ Fourier terms, of equal magnitude, choosing
+$y_j$ an even number of times. For three pairs the
+rule is
+\[
+       \tfrac12(x_1x_2x_3-x_1y_2y_3-y_1x_2y_3-y_1y_2x_3),
+\]
+a signed copy of the tetrahedron rule in \cite{sparse}.
+Throughout, copies allow coordinate permutations,
+changes of individual input signs and reversal of
+the output sign.
+
+\paragraph{Network and observation.}
+A label $Y$ equals $f(X)$, optionally flipped with
+fixed independent probability $(1-\rho)/2$ where
+$0<\rho\le1$. Test loss is
+$\mathcal E(F)=\E_X(F(X)-\rho f(X))^2$. The network
+has no biases and uses independent Gaussian initialization,
+\[
+   F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad \phi=\tanh,
+ \qquad w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m).
+\]
+Train by simultaneous full-batch gradient descent on
+half mean squared loss on one sample of $n$ independent
+examples. Use one common step $\eta$ for all entries,
+with time measured in updates times $\eta$.
+For fixed $0<\alpha\le1/100$ and $\epsilon>0$ take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\qquad
+ n\ge d^{k+\epsilon},\quad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}=d^{O(1)}.
+\]
+Observe the first time $T$ a row reaches input-weight
+displacement $K/\sqrt d$ from initialization, with
+$K=(\log d)^A$ for sufficiently large fixed $A$.
+As in \cite{first}, continue until a row reaches a
+sufficiently small fixed displacement $s>0$, then
+for an additional $\log\log d$ units of time. One can
+cap the entire run at $d^{k-1}$, an asymptotically
+inactive cap.
+
+For $G$ standard normal let $c_k=|\E\phi^{(k)}(G)|$,
+$\sigma^2$ the squared error of projecting $\phi(G)$
+onto polynomials of degree less than $k$, and
+$\kappa=c_k^2/\sigma^2$. Set
+\[
+     b_{\rm par}=\frac{k^k}{2k(k-1)\kappa\rho^2},
+       \qquad t(b)=b\left(\frac d{2\log m}\right)^{k-1}.
+\]
+Here $b_{\rm par}$ is the constant for a single parity.
+
+\begin{theorem}[Time to the first feature]\label{thm:main}
+For each fixed rule \eqref{eq:target}, allowing arbitrary
+placement of its bits, $T/t(b_f)\to1$ in probability for
+a constant satisfying
+\[
+           b_{\rm par}\le b_f\le 2^{k-1}b_{\rm par}.
+\]
+The left equality holds exactly for signed parities.
+The right equality holds exactly for copies of $D$.
+The test loss stays at least $\rho^2-o(1)$ through any
+fixed fraction below $t(b_f)$, and falls below $\rho^2$
+by a fixed amount by the fixed-displacement crossing,
+with probability tending to one.
+\end{theorem}
+
+\begin{theorem}[Decoding the slowest rules]\label{thm:decode}
+For a copy of $D$, with probability tending to one the
+first row crossing at $T$ is unique. From that row's
+input weights and the sign of its readout at $T$ alone,
+one can identify the $k$ pairs and recover $f$ exactly
+with probability tending to one. No examples or initial
+weights are needed by the decoder. In the case $k=3$,
+with probability tending to one the network's own
+test loss stays above a positive constant through the
+end of the observation interval.
+\end{theorem}
+
+The decoder is told $k$ and that the rule belongs to the
+slowest family. For known $\rho$, the elapsed time can
+also test membership within \eqref{eq:target} since
+there are only finitely many $h$ for fixed $k$. The
+recovery theorem is about information in the weights.
+It does not require that the raw network output be
+accurate. Neither result assumes a network with
+paired connectivity.
+
+\begin{theorem}[Bounds without paired inputs]\label{thm:cubic}
+For any Boolean function $f$ supported entirely at
+Fourier level $k$, the first discovery obeys the
+time and loss conclusions of Theorem~\ref{thm:main}
+with $b_f\ge b_{\rm par}$, equality only for signed
+parities. At $k=3$ one always has $b_f\le4b_{\rm par}$,
+a sharp bound even with no pairing assumption.
+\end{theorem}
+
+We do not claim that the tetrahedron is the unique
+slowest rule among all homogeneous Boolean cubics.
+Our characterization of the slowest rules uses the
+pair structure of \eqref{eq:target}.
+
+\input{extremes}
+\input{direction}
+\input{cubic}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{law} Same authors.
+\href{../selection/paper.pdf}{\emph{Which feature wins
+in a wide tanh network?}}
+\bibitem{sparse} Same authors.
+\href{../sparse-sums/paper.pdf}{\emph{When can a sum of
+overlapping gates fit Boolean labels?}}
+\bibitem{one} Same authors.
+\href{../necessary/paper.pdf}{\emph{Boolean limits of one
+tanh neuron plus a linear function}}.
+\end{thebibliography}
+\end{document}

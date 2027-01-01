@@ -1,0 +1,163 @@
+\section{Proof with two hidden layers}
+
+We prove the singular-value hypothesis of
+\eqref{eq:path}. A perturbation of the second
+weight matrix may now induce large changes on
+selected neurons. We show that the sample retains
+a well-conditioned list even after discarding them.
+
+\paragraph{Conditional covariance and small balls.}
+Let $A^0$ denote the $m$ by $n$ matrix of second-layer
+features at initialization. Given $H$, a preactivation
+row has Gaussian covariance $C=H^\top H/m$, comparable
+in positive order to $D^2$ by \eqref{eq:feature}.
+Its diagonal is $\Sigma_1(1)+O(\log d/\sqrt m)$
+and its off-diagonal entries are $\pl d^{-1/2}$ by
+concentration over first-layer rows and a union
+bound on input overlaps. Normalize to correlation
+matrix $\bar C$. Diagonal multiplication by a constant
+plus $O(\log d/\sqrt m)$ has bounded norm in the
+metric $|D u|$ and a vanishing perturbation from
+the constant there, since $\|D\|\lesssim\sqrt n$.
+Thus $\bar C$ is comparable to $K$ in positive
+order as well.
+
+For a second-layer feature row the conditional
+second moment matrix is bounded above by $C_1 D^2$.
+Indeed in the Hermite expansion on standard
+normals, a fixed odd order $l$ contributes the
+entrywise power $\bar C^{\circ l}$ multiplied on
+both sides by diagonal coefficients which are
+constant up to $O_l(\log d/\sqrt m)$ by smoothness.
+Schur multiplication preserves positive order
+when the multiplier is positive semidefinite,
+so $\bar C^{\circ l}\preceq C_l K^{\circ l}$.
+Use the kernel bound following \eqref{eq:kernel}.
+The diagonal of the tail is at most one, and each
+off-diagonal tail is bounded by the corresponding
+absolute correlation to the power of the cutoff
+by Cauchy--Schwarz. Take cutoff $4k+10$ to bound
+the tail operator by two. Moreover the order-one
+term alone dominates $cD^2$ since its limiting
+coefficient is strictly positive.
+
+For every $u$ with $|D u|=1$, the linear Gaussian
+component of the scalar product of this feature row
+with $u$ thus has standard deviation bounded below.
+The scalar product itself has bounded second moment.
+Testing it against the standardized linear component
+truncated at a large fixed level gives first absolute
+moment bounded below, hence a fixed positive probability
+of exceeding a small constant in absolute value.
+Row independence and a net of inverse-polynomial
+precision with log size $O(n\log d)=o(m)$ prove
+simultaneously
+\begin{equation}\label{eq:rob}
+     |A^0_J u|\gtrsim\sqrt m |D u|
+       \quad\text{for every list $J$ missing
+                 at most $c_0m$ rows}
+\end{equation}
+with some $c_0>0$. Net interpolation uses bounded
+entries and $\|D^{-1}\|\le1$. Matrix Bernstein on
+the full normalized rows of squared length at most
+$n$ also gives $\|A^0 D^{-1}\|\lesssim\sqrt m$.
+This justifies the initial prediction bound used
+in \eqref{eq:path}.
+
+\paragraph{Perturbation after trimming.}
+Write $G_1=Q\phi(W^0 X)$ in function notation and
+$P\phi(W^0 X)=B_1\Lambda_0\chi$, with
+$(\Lambda_0)_{SS}=\sqrt{m/d^{|S|}}$ and $\chi$
+the column of low characters. Write the new
+second-layer preactivation as
+\[
+ z=z^0+p+r,\qquad
+ p=D_0\Lambda_0\chi,\quad D_0=(V-V^0)B_1,\qquad
+ r=(V-V^0)G_1+V(\phi(WX)-\phi(W^0 X)).
+\]
+By the population frame estimates of \cite{two},
+$\|B_1\|$ and $\|G_1\|$ are bounded.
+On the sample $\|H_+\|\lesssim\sqrt m$ by
+\eqref{eq:feature}. Thus within the radius $R_*$
+the Frobenius norm of $r$ on the sample, without
+dividing by $\sqrt n$, is $O(\sqrt m R_*)$.
+By Lipschitz continuity it suffices to treat $p$.
+
+Discard rows with $l_i=\sqrt m |(D_0)_i|>\zeta$
+for $\zeta=d^{-\epsilon/4}$. Since
+$|D_0|\lesssim R_*$, only $o(m)$ rows are discarded.
+On the remaining list $J$ we have
+\begin{equation}\label{eq:change}
+       \|(\phi(z^0+p)-\phi(z^0))_J D^{-1}\|=o(\sqrt m)
+\end{equation}
+on the unnormalized sample matrices. For detail,
+use the derivative stacks in the Taylor argument
+of \cite{two}. Each matrix $U_l$ there has bounded
+normalized low coefficient matrix, bounded population
+high operator norm and high pointwise squared norm
+at most $C m$, all from its population proof which
+requires no sample. Its unnormalized sample high
+matrix has operator norm $\pl\sqrt m$ by matrix
+Bernstein on the outer products of the $n$ sample
+columns, since $n\le m$. For the low matrix use
+$\|\Lambda_0 U D^{-1}\|\lesssim\sqrt m$ by the
+level eigenvalue bounds in \eqref{eq:kernel}.
+This also handles the constant part of the first
+derivative. Thus each Taylor term of total degree
+sum at most $k$ contributes $\pl\zeta\sqrt m$,
+because the blockwise contractions have norm
+$O(\zeta)$ on $J$.
+
+For the Taylor remainders use the empirical
+polynomial product estimate of \cite{two}. For a
+product with degree sum $k<l\le2k$ this bounds
+the unnormalized row norm by
+$\pl l_i(1+\sqrt{n/d^l})$, also when multiplied
+by bounded integral remainders. Since $n\le m\ll
+d^{k+1}$, the Frobenius norm over $J$ is
+$\pl\zeta\sqrt m$, proving \eqref{eq:change}.
+Now \eqref{eq:rob} on $J$ proves the required
+singular-value bound on the whole ball. Thus
+\eqref{eq:path} holds.
+
+\paragraph{Persistence in population.}
+Use $R=QF_0$ and the population version of the
+scalar-test estimates in \cite{two,cubic} at
+reference time zero. We specify the needed version
+since the sample here is smaller. Write
+\[
+    G_2=Q(\phi(z^0)-\kappa z^0),\qquad
+    \kappa=\E\phi'(\sqrt{\Sigma_1(1)}G).
+\]
+For all parameters within distance $R_*$ we have
+\[
+    \left|\ip{\phi(z)-G_2-\kappa V G_1}{R}\right|
+                       \lesssim R_*+\sm .
+\]
+This requires only the \emph{vector} estimate in the
+scalar-test argument. Indeed the shift $p$ tests
+against $R$ with Euclidean cost $O(|D_0|)+\sm$
+by the dyadic covering of the low coefficient balls
+there. In population the needed conditional increment
+metric is bounded by $C/\sqrt m$ times population
+second distance directly, since
+$R=(a^0)^\top(G_2+\kappa V^0G_1)$ and the two
+high matrices have bounded operator norms.
+The initial low test vanishes. The remaining $r$
+has aggregate population norm $O(R_*)$.
+This proves the display without empirical estimates.
+Changes of the readout and of $V$ in the high
+comparison also cost $O(R_*)$ in second norm.
+Finally $\|R\|_2^2=v_{2,k}+o(1)$ and
+$\ip Rf=o(1)$ by the population Gram and trace
+estimates of \cite{two}. Explicitly the high trace
+per row of the second-layer activation tends to
+the high trace of its covariance kernel $\Sigma_2$:
+for the innovation it is $\sigma_2^2$ there, with
+additional term $\kappa^2 v_{1,k}$ since
+$|V^0|^2/m\to1$ and the mixed high Gram has
+Frobenius norm $o(\sqrt m)$. The conditional
+readout covariance has operator norm $O(1/m)$.
+Cauchy--Schwarz against $R$ now proves
+Theorem~\ref{th:two}.
+\hfill$\square$

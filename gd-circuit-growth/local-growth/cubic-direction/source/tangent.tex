@@ -1,0 +1,93 @@
+\section{Why the initial linearization cannot match the improvement}
+\label{sec:tangent}
+
+It remains to justify the tangent-model claim at degrees near
+$d$. We give a direct argument that the tangent features
+already have a uniformly positive Gram lower bound at much
+smaller degrees. This prevents large coefficients from making
+the highest levels visible.
+
+For a standard normal $G$ put $c_j=\E\phi^{(j)}(G)$.
+There are two fixed odd integers $j\ge 9$ for which the two
+vectors
+\[
+                 (c_j,\, j c_j+c_{j+2})
+\]
+are linearly independent. Otherwise a nonzero combination
+of $\phi(x)$ and $x\phi'(x)$ would have zero Gaussian
+Hermite coefficients at all sufficiently large degrees,
+by Gaussian integration by parts. It would be a polynomial
+by completeness. It is bounded and odd so would have to
+vanish identically, which is impossible by taking the limit
+at positive infinity and then evaluating at one.
+
+For each regular initial row $w$, and scalar $b$ and vector
+$h$ with $b^2+|h|^2\le1$, let
+\[
+           V_w=b\phi(w^\top X)+(h^\top X)\phi'(w^\top X).
+\]
+At either selected degree $j$ its vector of Walsh coefficients
+has entries
+\begin{equation}\label{eq:tangent}
+   (b c_j+(h^\top w)c_{j+2})\prod_{i\in J}w_i+
+       c_j\sum_{l\in J}h_l\prod_{i\in J\setminus\{l\}}w_i
+\end{equation}
+up to an error of Euclidean norm $o(1)$, uniformly over rows
+and unit parameters. Indeed use the symmetric difference
+on $J$ as in \eqref{eq:finite} above with activation $\phi$,
+then differentiate the resulting expression. Its factor
+multiplying the product converges uniformly to $c_j$ and
+the directional derivative of that factor to
+$c_{j+2} h^\top w$, up to $o(1)$. For the latter, take a
+centered difference on each coordinate outside $J$ and use
+the Gaussian replacement estimate. The omitted $J$ entries
+contribute $O_j(\|w\|_\infty)$ since their conditional
+uniform variables are centered. The products and their
+directional derivatives have bounded $\ell^2$ norms, by
+summing over ordered tuples.
+
+The squared norm in \eqref{eq:tangent} is
+\[
+   \frac1{j!}\left[(b c_j+(h^\top w)(j c_j+c_{j+2}))^2+
+          j c_j^2\big(|h|^2-(h^\top w)^2\big)\right]+o(1).
+\]
+To see this, allow all ordered tuples in the sum of squares
+and divide by $j!$. Tuples with repetitions contribute
+$o(1)$ since every repeated pair in the square of a product
+with at most one $h$ factor includes a $w$ factor and
+$\|w\|_\infty=o(1)$. Apply Cauchy--Schwarz for the mixed
+products and use $|w|=1+o(1)$. The formula now follows by
+tensor multiplication. Summing over the two chosen degrees
+therefore gives a uniform positive lower bound on the Gram
+operator for one row's $d+1$ features.
+
+For different rows the Gram block after projecting onto
+all degrees at least nine has norm
+$\tf(d^{-7/2})$. This is the power-sum calculation of
+\cite[Section~2]{three} with starting cardinality nine in
+place of three. More explicitly, in the product of two sine
+features at frequencies $\le C\log d$, the size-$j$
+elementary symmetric function of
+$\tan(tw_{il})\tan(t'w_{i'l})$ over $l$ and its derivatives
+of order $a=0,1,2$ are bounded by
+$(C L^C)^j d^{-(j-a)/2}$. The products of cosines have
+bounded derivatives up to logarithmic factors. Integrate
+against the tanh Fourier weights, retaining factors $tt'$
+at zero, and take $C$ large to discard the frequency tail.
+Differentiating once in either or both rows gives the
+asserted block estimate. Since $m\tf(d^{-7/2})=o(1)$ the
+full Gram operator has a positive lower bound.
+
+For any fixed Walsh character of degree at least $d-2$,
+the coefficient in each of the original $m(d+1)$ features
+is at most $\tf(d^{-5})$. Take ten symmetric differences
+on distinct coordinates outside any differentiated
+coordinate, using $\max_i\|w_i\|_\infty=\tf(d^{-1/2})$.
+The squared projection of the character onto the feature
+span thus tends uniformly to zero on the regularity event
+by the Gram lower bound. This span contains the tangent
+model. Taking expectations and using the sign and permutation
+symmetries in the introduction proves the tangent assertion
+for every $Y$ with $\E XY=0$. The zero predictor itself
+belongs to the affine linearization by varying the readout
+alone.

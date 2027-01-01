@@ -1,0 +1,117 @@
+\section{The shape of the mean response}\label{sec:shape}
+
+Write $w=r^2$ for the noise variance and
+\[
+     m(z,w)=\E_G\phi(z+\sqrt w G),\qquad M(z,w)=m_z(z,w).
+\]
+Here $m$ is a scalar function, separate from the network
+width. We suppress the second argument when fixed.
+Gaussian integration by parts gives $m_w=m_{zz}/2$,
+including the right derivative at zero. In what follows
+$T,D$ of \eqref{eq:loss} are functions of $s,w$.
+With $U=|S|$, $z=sU$, $B=\E M(z)$ and
+$A=\E U m(z)$ we have
+\begin{align}
+ T&=\E m(z)-p_k A,\qquad D=D_0+V,\notag\\
+ D_0&=\E m(z)^2-A^2,\qquad
+ V=\E\Var_G(\phi(z+\sqrt w G))-wB^2,\qquad
+       D=1-B-A^2-wB^2 .                              \label{eq:split}
+\end{align}
+Indeed the linear coefficients along $S,G$ are $A,rB$,
+by oddness and normal integration by parts, and
+$\phi^2=1-\phi'$. The term $D_0$ is the squared norm of
+the conditional mean of $H$. The remaining variance $V$
+is nonnegative and vanishes at $w=0$.
+
+\begin{lemma}\label{lem:mean}
+For $s>0$ and $w\ge0$ one has $T,D_0>0$, $T_w<0$ and
+\[
+      \partial_w(T/\sqrt{D_0})<0 .
+\]
+At $w=0$ we also have $\partial_s(T/\sqrt{D_0})>0$.
+\end{lemma}
+\begin{proof}
+First, $M(z)>0$ is even and strictly decreasing for $z>0$,
+and $-m_{zz}(z)/z$ is positive and strictly decreasing
+there. For the latter assertion at $w=0$ use
+$-\phi''(z)=2\tanh z\,\sech^2 z$ and strict decrease
+of $\tanh z/z$. For $w>0$ convolution with the Gaussian
+on an odd function uses on the positive half-line the kernel
+\[
+      K_w(z,t)=\frac{1}{\sqrt{2\pi w}}\left(
+       e^{-(z-t)^2/(2w)}-e^{-(z+t)^2/(2w)}\right).
+\]
+It is positive for $z,t>0$. Also for $z_2>z_1>0$,
+$K_w(z_2,t)/K_w(z_1,t)$ is strictly increasing in $t$:
+the varying factor is the ratio of the two hyperbolic
+sines, and $u\coth u$ increases for $u>0$.
+Thus convolution of two odd functions, the denominator
+positive on the half-line, preserves a strictly monotone
+ratio. Indeed the new ratio is a weighted mean of the old,
+with weights tilted toward larger arguments when $z$
+increases. Apply this to $-\phi''$ and $t$, noting the
+latter is unchanged by Gaussian convolution. This proves
+the assertions on $M$ as well.
+
+Another monotone ratio will be important. Put
+\[
+           h(z)=m(z)-z M(z)=\int_0^z t(-m_{zz}(t))\,\dd t .
+\]
+Then $h>0$ for $z>0$, and $h_w/h$ is strictly increasing
+in $z$. At $w=0$ the ratio
+$(\partial_w m_{zz})/m_{zz}$ equals
+$\phi^{(4)}/(2\phi'')=2-6\sech^2 z$.
+Its strict increase persists under convolution by the same
+argument with denominator $-\phi''$. The ratio $h_w/h$
+is its average on the initial interval with positive
+weight $t(-m_{zz}(t))$, so it too increases strictly.
+
+Now change the law of $U$ by the probability weight $U^2$
+and denote covariance and variance under this law by
+$\Cov_*,\Var_*$. Put $Y'=1/U$ and define on $y>0$
+\[
+                   P(y)=y m(s/y).
+\]
+Then
+\[
+       T=\Cov_*(Y',P(Y')),\qquad D_0=\Var_*(P(Y')).
+\]
+We have $P'(y)=h(s/y)>0$ and $P$ is strictly concave.
+Therefore $T,D_0$ are positive. Also $P_w$ decreases
+strictly in $y$ by the monotonicity of $-m_{zz}(z)/z$,
+so $T_w<0$.
+
+For a variation $R$ of $P$ the sign of the derivative of
+$T/\sqrt{D_0}$ is that of
+\[
+       \Var_*(P)\Cov_*(Y',R)-\Cov_*(Y',P)\Cov_*(P,R).
+\]
+By expanding determinants this is $1/6$ times the expected
+product of two determinants, with columns $(1,P,Y')$
+and $(1,P,R)$ on three independently drawn rows.
+Thus the expression is positive if $R$ is strictly convex
+as a function of $P$, and negative if strictly concave.
+Indeed $Y'$ is strictly convex in $P$, and there is
+positive probability of three distinct arguments.
+All moments used are finite under the changed law.
+
+For $R=P_w$, the derivative with respect to $P$ is
+$h_w(s/y)/h(s/y)$, strictly decreasing in $y$.
+For $R=P_s$ at $w=0$ that derivative is
+$z h'(z)/(s h(z))$ at $z=s/y$. It is strictly increasing
+in $y$. In fact $h'(z)=2z\tanh z\,\sech^2 z$ and
+\[
+    \frac{z h''(z)}{h'(z)}
+           =1+\frac{2z}{\sinh(2z)}-2z\tanh z
+\]
+is strictly decreasing. Hence
+$h(z)/(z h'(z))=\int_0^1 h'(tz)/h'(z)\,\dd t$
+is strictly increasing in $z$ by differentiating the
+ratios. This gives both desired derivative signs.
+\end{proof}
+
+The deterministic response alone therefore favors removing
+noise, and with zero noise it favors increasing $s$.
+We next prove that including the conditional variance
+preserves the first conclusion over the range needed by
+the dynamics.

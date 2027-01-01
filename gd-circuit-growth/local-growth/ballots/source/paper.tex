@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning a hidden graph from a majority of local Boolean decisions},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\act}{\mathcal L}
+\newcommand{\Gm}{\Gamma}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cA}{\mathcal A}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Learning a hidden graph from a majority of local Boolean decisions}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sg}{\sigma_W}
+\newcommand{\hi}{\mathbf 1}
+\newcommand{\e}{\mathrm e}
+
+\begin{abstract}
+Consider many hidden five-by-five arrays of fair signs.
+For each row and column take the majority of its five
+entries, reversing the answer on unanimity. Which side
+has more positive decisions in total, rows or columns?
+Only this final bit is given to a learner. Even the
+positions of the array entries among the input bits
+are unknown.
+
+We prove that a wide tanh network trained on squared
+loss recovers every row and column and predicts the
+answer with vanishing sign error. The network has
+one hidden layer, independent Gaussian fan-in weights,
+and one learning rate for all parameters. The same
+result holds for votes on a family of hidden regular
+graphs. Each vertex makes a Boolean decision, and no
+gate has a private input. The proof uses a cancellation
+across the two ends of an edge and a sharp cubic
+inequality on triangle-free graphs.
+\end{abstract}
+
+\section{A vote over a hidden graph}
+
+Each edge of a graph sends a positive sign to one
+endpoint and a negative sign to the other. At a
+vertex of degree five let $S$ be the sum of the
+five signs received. The following is a Boolean rule:
+\[
+ R(S)=\begin{cases}
+          \sgn S,& |S|<5,\\
+          -\sgn S,& |S|=5.
+       \end{cases}
+\]
+The final answer is the majority of the vertex answers.
+This example uses a counting rule with an exception.
+The exception permits a finite-weight tanh implementation
+and a local minimum with strictly positive curvature.
+Ordinary majority at each vertex is a different question.
+
+Take any sequence of simple, triangle-free, vertex-transitive
+five-regular graphs, possibly disconnected. Write $q$ for
+the number of vertices, with
+\[
+                  q\to\infty,\qquad
+                          q\le(\log d)^{1/100}.
+\]
+Vertex-transitive means that any vertex can be carried
+to any other by a graph automorphism. For example,
+take any number of disjoint copies of the complete
+bipartite graph $K_{5,5}$. Each copy gives the array
+in the abstract. Row vertices receive the entries of
+the array and column vertices receive their negatives.
+Reversal of every input reverses a local decision.
+Thus the majority over vertices compares the numbers
+of positive decisions on rows and columns of the
+original arrays.
+
+Let $X\in\{-1,1\}^d$ be uniform. Assign distinct
+unknown input bits to the $5q/2$ edges, and at each
+edge use fixed opposite signs at its two ends. Write
+$v_j\in\{-1,0,1\}^d$ for the vector indicating the
+five incident edges of vertex $j$ with those signs.
+Set
+\begin{equation}\label{eq:label}
+   S_j=v_j^\top X,\qquad
+ Z=\frac{4}{\sqrt{11q}}\sum_j R(S_j),\qquad
+             Y=\sgn Z .
+\end{equation}
+Choose either fixed sign at ties. No graph,
+permutation, intermediate answer or count is supplied.
+
+\paragraph{Training.}
+Use a fully connected network with one hidden layer,
+no biases and independent initialization:
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\quad w_i^0\sim N(0,I_d/d),\quad
+                         a_i^0\sim N(0,1/m).
+\]
+Take one sample of $n$ independent examples, updating
+all parameters on half the mean squared loss by
+full-batch gradient descent at the same constant
+step $\eta$. Fix $0<\alpha\le1/100,\epsilon>0$ and take
+\[
+       m=\lceil d^{2+\alpha}\rceil,\qquad
+      n\ge d^{3+\epsilon},\qquad 0<\eta\le d^{-600},
+           \qquad n,\eta^{-1}=d^{O(1)}.
+\]
+Time means steps times $\eta$. At the first time
+$t_1$ some $|w_i-w_i^0|\ge 1/2$, put
+\begin{equation}\label{eq:stop}
+     \widehat q=\max\{2,t_1(\log m)^2/d^2\},\qquad
+     t_{\rm end}=t_1\left(1+
+                       8\log\widehat q/\log m\right).
+\end{equation}
+Stop there, rounding to a step and capping the whole
+procedure at $d^3$. All weight norms are Euclidean,
+and test norms use a fresh input conditional on training.
+
+\begin{theorem}\label{th:main}
+With probability tending to one training discovers
+the $q$ vertices one at a time, all at elapsed times
+asymptotic to $t_1\asymp qd^2/(\log m)^2$. At the stop
+there are distinct rows $i_j$ such that, up to
+simultaneous sign change of each row and its readout,
+\begin{align}
+ \sum_{j=1}^q\left[
+      |w_{i_j}-h v_j|^2+|a_{i_j}/\gamma-1|^2
+             \right]&=o(1), \label{eq:fit}\\
+   \|F-\sqrt{2/\pi}\,Z\|_2&=o(1),\notag\\
+   \Pp_X\{\sgn F\ne Y\}&=o(1),\qquad
+         \E_X(F-Y)^2=1-2/\pi+o(1).\notag
+\end{align}
+Here $h=\operatorname{arctanh}\sqrt{2/\sqrt3-1}$
+and $\gamma$ is given in \eqref{eq:scale}.
+Other rows have $o(1)$ input displacement uniformly.
+At the same initialization every classifier formed
+by taking the sign of an arbitrary linear combination
+of the initial values and parameter derivatives,
+plus any polynomial of degree at most four, has error
+bounded below by a fixed positive constant.
+\end{theorem}
+
+\begin{corollary}\label{cor:recover}
+The final weights determine the exact signed circuit
+with probability tending to one, up to the order
+of the vertices. In particular a decoder using only
+the final parameters and the tie convention recovers
+the function on \emph{every} input.
+\end{corollary}
+\begin{proof}
+Orient each row by its readout sign, round all
+coordinates below $1/4$ in absolute value to zero
+and the rest to their signs, and discard empty rows.
+Since $h>0.4$ and the maximum initial coordinate is
+$o(1)$ with high probability, \eqref{eq:fit} gives
+precisely the vectors $v_j$. Apply \eqref{eq:label}.
+\end{proof}
+
+The raw network can make errors on exceptional inputs.
+The decoder is used only for the stronger conclusion
+about the entire truth table. The sample and width
+bounds are in the ambient dimension. The permitted
+growth of $q$ is very slow.
+
+\input{cubic}
+\input{geometry}
+\input{learning}
+
+\begin{thebibliography}{9}
+\bibitem{graph} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../paired-vote/paper.pdf}{\emph{Learning a Boolean
+vote with shared inputs}}.
+\bibitem{sym} Same authors,
+\href{../symmetric/paper.pdf}{\emph{Which symmetric Boolean
+rules does gradient descent learn first?}}.
+\bibitem{overlap} Same authors,
+\href{../overlap/paper.pdf}{\emph{Learning overlapping
+rules one neuron at a time}}.
+\bibitem{clean} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a
+sum of hidden five-bit rules}}.
+\bibitem{tangent} Same authors,
+\href{../tangent-sign/paper.pdf}{\emph{What the initial
+tangent space misses in a Boolean vote}}.
+\end{thebibliography}
+\end{document}

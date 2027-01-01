@@ -1,0 +1,224 @@
+\section{Measuring the disturbance relative to the new feature}
+\label{sec:relative}
+
+Write $x=|w_*-w^0|$, $y=\sqrt d\,x$. Orient by simultaneous
+sign change so $Q((w_*-w^0)/x)$ is positive at entry.
+Assume provisionally until $x=s$ that
+\[
+ \dot x\asymp x^{2k-1},\quad |a_*|+|\dot a_*|\lesssim x^k,
+                  \quad |\dot w_*|\lesssim1 .
+\]
+Take a small fixed $\rho>0$ and write $e=d^{-\rho}$.
+Assume also that the winner is within $e$ of its
+prescribed vector at the same $x$ (using the starting
+point for a possible initial mismatch of radii).
+We will prove
+\begin{equation}\label{eq:rel}
+   |W-\bar W|\le e^{3/4} x,\qquad
+   |a-\bar a|+|p-\bar p|\le e^{3/4}x^k ,
+\end{equation}
+and that the winner tracks its prescription more closely
+than $e$. Choose $\rho$ sufficiently small throughout,
+so every fixed inverse-power input estimate obtained
+before these provisional assumptions is $o(e^{10})$.
+We work up to any first exit. All below holds uniformly
+until then. Use $N^C$ for fixed powers that can increase
+at each use but are independent of $A_0$.
+
+\paragraph{The effect of the winner on the remaining features.}
+Let $H_*=H(w_*)$, $L_*=L(w_*)$. Products of empirical
+functions indicate inner products. We have
+\begin{equation}\label{eq:cross}
+     e^{-1/4}|H H_*|+\|H\nabla H_*\|\lesssim e^{3/4},\qquad
+                  |L_*|+\|\nabla L_*\|\lesssim M^{-1/2}.
+\end{equation}
+Indeed for a vector on the prescribed path, condition on the
+sample and the initial winning row, for each possible choice
+of that row separately. The prescribed path for this draw
+depends only on the draw and population information.
+Against the other initial rows, Gaussian tests give
+$|H^0 H_*|\pl\sqrt m/b$ and
+$\|H^0\nabla H_*\|\pl(\sqrt m+\sqrt d)/b$.
+The latter estimate uses a matrix sum of independent row
+outer products, with row lengths $\pl\sqrt d/b$ and
+directional second moments $\pl b^{-2}$, as in
+\cite[section on separation]{sample}. Use polynomial
+grids on the prescribed path, which has polynomial velocity
+on the required bounded portion. The change to $\bar H$
+costs an inverse power by scaled Taylor expansion at
+initialization and the positive derivative stack bounds.
+The change to $H$ costs $C|W-\bar W|$ in operator norm
+by empirical covariance, even when the scaled movement is
+large. For the undifferentiated cross term this cost
+improves to $C e^{3/4}|W-\bar W|$. Indeed at every
+initial retained row the norm of the physical derivative
+of its pairing with a prescribed $H_*$ is
+$\pl\sqrt d/b$ by the Gaussian derivative tests.
+Along each segment it is $O(e^{3/4})$ by bounded
+second derivatives, since the initial to deleted
+movement is $\pl d^{-1/2}$, the additional row
+movement is $O(e^{3/4})$, and the leader perturbation
+costs $O(e)$. The $e$ perturbation of the winner at the deleted list costs $O(e)$
+by the bounded first two physical derivatives as operators
+on unit directions. The low estimate is immediate from
+$\|B_L^{-1}\|\lesssim M^{-1/2}$. This proves \eqref{eq:cross}.
+Individual physical directional derivatives of all features
+through order $k$ have bounded empirical second norms,
+since the input moments through order $2k$ are bounded
+in unit directions by the sample Gram matrix on characters
+through degree $k$. This uses $n\ge d^{k+\epsilon}$.
+
+\paragraph{Tests along the short segments.}
+Write $\Delta W=W-\bar W$, $E=a-\bar a$, $P=p-\bar p$,
+and let $Z_i'$ in this paragraph denote a physical row
+anywhere on the segment between $\bar w_i$ and $w_i$.
+We claim
+\begin{align}
+ \max_i|\nabla\bar G(Z_i')|
+                     &\le N^{-6}x^{k-1},\label{eq:short}\\
+  \|\operatorname{diag}(\bar a)\partial H\|+
+  \|\operatorname{diag}(\bar a)\partial L\|
+                     &\le N^{-6}x^{k-1}.
+                                                \label{eq:weighted}
+\end{align}
+In the second line take the physical first derivative
+stacks at these rows with coefficients repeated over
+derivative indices. One may replace $\bar a$ by
+$\dot{\bar a}$. Taylor expansion of the first line at
+the deleted rows using \eqref{eq:bars} gives at most
+\[
+ C x^{k-1}\left[
+       N^C\sum_{j=1}^{k-1} y^{j-k}(e^{3/4})^{j-1}
+                                      +(e^{3/4})^{k-1}\right].
+\]
+The last term uses the uniform $k$th directional
+derivative bound and the bounded empirical residual.
+For the second line a Taylor term at derivative order
+$j<k$ costs at most
+$N^C b^{-1}d^{j/2}|\Delta W|^{j-1}$ by the scaled
+stack bounds at the deleted rows. To see it, contract
+the higher derivative with the repeated row increments
+before taking the stacked operator norm. At the final
+remainder use the single-row directional derivative
+bound and sum squares over rows. Testing the derivative
+output in each row by its own maximizing direction
+gives the bound $C|\bar a|\,|\Delta W|^{k-1}$ for
+the operator, with $|\dot{\bar a}|$ instead if needed.
+Thus both inequalities follow by choosing $A_0$ large
+since $y\ge K/2$.
+
+In particular for $S=H,L$,
+\begin{equation}\label{eq:trans}
+  |(S-\bar S)^\top\bar a|+
+   |(S-\bar S)^\top\dot{\bar a}|
+                        \le 2N^{-6}x^{k-1}|\Delta W|.
+\end{equation}
+The high transposed sum uses empirical norm. The stacks
+themselves remain bounded in operator norm and their
+high and low Gram estimates persist, with
+$\|L^\top L-I\|=o(1/N)$ and
+$\|HH^\top-\sigma^2 I\|\le d^{-c}$ by the displacement
+bound and covariance.
+
+\paragraph{The input weights.}
+Subtract the two input equations of \eqref{eq:G}.
+The change from $\bar G$ to $G$ comes from the
+high function and low variable
+\[
+        V=H^\top E+(H-\bar H)^\top\bar a+a_*H_*,
+                       \qquad P .
+\]
+In the product against $E$ the maximum gradient of
+$G$ at the actual rows is at most
+$N^{-6}x^{k-1}+C e^{3/4} x^k$ by \eqref{eq:short},
+\eqref{eq:trans} and the individual derivative
+bound against $H_*$ just proved. In the product against $\bar a$ use
+\eqref{eq:weighted} to test $V,P$. There is also the
+change of $\nabla\bar G$ in its argument, bounded after
+multiplication by $\bar a$ in list norm by
+$N^{-6} x^{2k-1}$ times an inverse power as follows.
+Its Hessian has norm at most $C x^{k-2}$ along the
+segments by the same expansion as \eqref{eq:short}.
+Multiplying by $|\bar a|_\infty\le N^C/b$,
+we obtain the complete estimate
+\begin{align}
+ |\Delta\dot W|
+ &\lesssim (N^{-6}+e^{3/4}x)x^{k-1}|E|
+       +N^{-6}x^{k-1}(\|V\|_n+|P|)
+       +N^C b^{-1}x^{k-2}|\Delta W|+d^{-80k}.
+                                             \label{eq:move}
+\end{align}
+We need a small factor for the term $a_*H_*$ in
+\eqref{eq:move}. At the deleted rows the first positive
+scaled high derivative stack has inverse-power norm,
+so the zeroth Taylor term of
+$\operatorname{diag}(\bar a)\partial H$ costs
+$d^{-c} N^C\sqrt d/b$. All later terms in that estimate
+contain a factor $e^{3/4}$, by the displacement bound.
+Thus the high stack in \eqref{eq:weighted} actually
+has norm at most $O(e^{3/4}N^{-6}x^{k-1})$.
+
+
+Using this improvement for $V$ in \eqref{eq:move}
+and $N^C/(b x^k)\le N^{-8}$, we get
+\begin{equation}\label{eq:move2}
+                  |\Delta\dot W|\lesssim N^{-6}e^{3/4}x^{2k-1}.
+\end{equation}
+By \eqref{eq:start} and $\dot x\asymp x^{2k-1}$ this
+improves the first provisional bound in \eqref{eq:rel}.
+
+\paragraph{The readout and the low constraint.}
+The difference equations are
+\begin{align}
+ \dot E&=-HH^\top E-LP+F,\qquad
+        JP=L^\top E+g,\notag\\
+      g&=(L-\bar L)^\top\bar a+a_* L_* .
+                                                \label{eq:fast}
+\end{align}
+Here $F$ consists of evaluating $\bar G$ at the
+new rather than deleted rows, subtracting
+$H(H-\bar H)^\top\bar a$ and subtracting $a_* H H_*$.
+We claim
+\begin{equation}\label{eq:fg}
+       |F|+|g|+|\dot g|\lesssim N^{-6}e^{3/4}x^k.
+\end{equation}
+For the first two terms use \eqref{eq:short},
+\eqref{eq:trans}, and the $O(e)$ bound on
+$|H H_*|$ in \eqref{eq:cross}. For $\dot g$
+use \eqref{eq:trans} with $\dot{\bar a}$ and
+the low bound of \eqref{eq:cross} for the winner.
+The remaining terms have bounds
+\[
+ N^{-6}x^{k-1}|\Delta\dot W|
+   + C M^{-1/2}|\bar a|_\infty
+                    |\dot{\bar W}|\,|\Delta W|.
+\]
+For the first, apply \eqref{eq:weighted}. For the
+second, apply the individual physical second-derivative
+bound to the change of derivative acting on the old
+velocities, then Cauchy--Schwarz. By \eqref{eq:bars},
+$|\dot{\bar W}|\le N^C\sqrt{md}/b^2$, which proves
+\eqref{eq:fg}. Also $\|\dot L\|\lesssim M^{-1/2}|\dot W|=o(1)$.
+
+Lift the low mismatch by
+$\Lambda=L(L^\top L)^{-1}$, $\mathcal E=E+\Lambda g$.
+Then
+\[
+ \dot{\mathcal E}=-(HH^\top+LJ^{-1}L^\top)\mathcal E
+                   +F+HH^\top\Lambda g+(\Lambda g)^{\cdot}.
+\]
+The matrix damps at a fixed positive rate and
+$\Lambda,\dot\Lambda$ are bounded. The right-side
+forcing is $O(N^{-6}e^{3/4}x^k)$, so $|E|$ has
+this bound by \eqref{eq:start} and monotonicity of $x$.
+For the low variable use
+\[
+ J\dot P=-P+(I-L^\top L)P+
+               \dot L^\top E+L^\top(F-HH^\top E)+\dot g .
+\]
+The convolution kernel $J^{-1}\exp(-tJ^{-1})$
+has integral of its operator norm $O(N)$ by summing
+over dyadic eigenvalue ranges. Since
+$\|I-L^\top L\|=o(1/N)$, taking running suprema
+gives $|P|\lesssim N^{-5} e^{3/4}x^k$.
+This improves the remaining bound of \eqref{eq:rel}.

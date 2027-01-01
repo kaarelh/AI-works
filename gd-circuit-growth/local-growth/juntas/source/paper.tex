@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does gradient descent improve on the linear part of a Boolean junta?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\HH}{\mathcal H}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\real}{\mathbb R}
+\newcommand{\pol}{\operatorname{polylog}}
+\newcommand{\qq}{\mathfrak q}
+\newcommand{\sub}{\mathrm{sub}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\ini}{\mathrm{in}}
+\newcommand{\bulk}{\mathrm{b}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\crd}{\mathrm{crit}}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\row}{\mathrm{row}}
+\newcommand{\sg}{\mathrm{s}}
+\newcommand{\maxa}{\mathrm{max}}
+\newcommand{\noise}{\mathrm{n}}
+\newcommand{\aux}{\mathrm{aux}}
+\newcommand{\eqm}{\mathrm{eq}}
+\newcommand{\opp}{o_{\mathbb P}}
+\newcommand{\Thp}{\Theta_{\mathbb P}}
+\newcommand{\Log}{L}
+\newcommand{\Ag}{\mathsf A}
+\newcommand{\Bg}{\mathsf B}
+\newcommand{\dotm}{\mathbin{\cdot}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\Expo}{\mathcal T}
+\newcommand{\orth}{\perp}
+\newcommand{\Ff}{\mathcal F}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+
+
+\newcommand{\supp}{I}
+\newcommand{\bb}{b_{\rm top}}
+\newcommand{\wa}{\mathcal A}
+\newcommand{\mul}{\mathrm{rms}}
+\newcommand{\cur}{\mathcal K}
+\newcommand{\lp}{\lesssim_{\log}}
+\newcommand{\tz}{\tau_{\rm s}}
+\newcommand{\er}{\mathfrak e}
+\newcommand{\hl}{\mathfrak h}
+\newcommand{\rowidx}{\mathcal D}
+\newcommand{\wl}{\mathcal B}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\dlt}{\delta}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\lgp}{L^{O(1)}}
+\newcommand{\yd}{\mathcal Y}
+\title{When does gradient descent improve on the linear part of a Boolean junta?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a test for when a wide tanh network trained by ordinary
+gradient descent achieves a constant improvement over linear
+prediction of a Boolean function of any fixed number of unknown
+input bits. The training window is a fixed multiple of the
+width divided by its logarithm. The answer depends only on
+the first and third levels of the target's Fourier expansion.
+We start a low-dimensional differential equation in the linear
+direction and ask whether its solution escapes to infinity
+in finite time. Its escape time determines the training time
+for the first constant improvement. The test includes functions
+whose cubic term vanishes in the linear direction but has a
+nonzero derivative there. For these rules the network finds
+a direction missing from the linear prediction.
+For a different family with a single cubic coefficient,
+we find a sharp threshold in the overlap of that coefficient's
+support with the linear signal.
+
+The result uses one hidden layer, Gaussian fan-in initialization,
+a common step size for all parameters and one large polynomial
+sample of independent uniform inputs. The width is slightly
+below the square of the input dimension. Even the best possible
+predictor in the initial tangent space cannot achieve such
+a nonlinear improvement.
+\end{abstract}
+
+\section{A test in the number of relevant variables}
+
+Let $X$ consist of $d$ independent fair signs and let
+$Y=f(X_I)$ be a sign depending on a fixed number $r$ of the
+bits. Such a rule is called a Boolean junta. Their positions
+$I$ may vary with $d$ and are unknown. Fix the truth table
+and write, in its own $r$ coordinates,
+\[
+ p e=\E Y X_I,\qquad p=|\E Y X_I|,\qquad
+        P(v)=\E\phi'''(G)\sum_{\substack{J\subseteq I\\|J|=3}}
+                 \wh f(J)\prod_{j\in J} v_j ,
+\]
+where $\phi=\tanh$, $G$ is standard normal and
+$\wh f(J)=\E Y\prod_{j\in J}X_j$. Take $e$ of unit length
+when $p>0$. The best linear predictor without intercept is
+$p e^\top X_I$, of mean squared error $1-p^2$.
+We ask for a nonvanishing improvement on this error.
+
+\paragraph{The network.}
+Use
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ m=\lceil d^{2-\epsilon}\rceil,\qquad
+ w_{ij}^0\sim N(0,1/d),\qquad a_i^0\sim N(0,1/m),
+\]
+all entries independent. There are no biases or output
+multipliers. On one sample of $n$ independent labeled
+examples update all entries simultaneously by gradient
+descent on half the sample mean squared error with a common
+step size $\eta$. Write $\loss_j$ for the test mean squared
+error at update $j$ on a fresh input, conditional on training.
+Observe the network at
+\[
+                j(\tau)=\lfloor\tau m/(\eta\log d)\rfloor.
+\]
+The elapsed time (step size times step count) is thus about
+$\tau m/\log d$.
+
+\paragraph{The test.}
+Set $c=\E\phi'(G)$, $\sigma^2=\E\phi(G)^2-c^2>0$.
+If $p=0$, set $\tau_*=\infty$. Otherwise let
+\[
+         a=p/c,\qquad  F_0(D)=e^\top D+4aP(D)
+                        \quad (D\in\R^r).
+\]
+Use the solution of
+\begin{equation}\label{eq:test}
+ \frac{\dd D}{\dd t}=\tfrac14[D+F_0(D)\nabla F_0(D)],\qquad
+          e^{-t/2}D(t)\longrightarrow e\quad(t\to-\infty),
+\end{equation}
+where the exponential in the initial condition is scalar.
+This is gradient ascent on $(|D|^2+F_0(D)^2)/8$.
+The independent variable $t$ in this test is a logarithmic
+time, unrelated to physical units. The incoming condition
+specifies a unique solution, as proved below. If its maximal
+time is $t_*$ (possibly infinite), put
+\[
+                      \tau_*=\frac{\exp(t_*)}{4-2\epsilon}.
+\]
+
+\begin{theorem}\label{thm:main}
+For each fixed Boolean junta, take any sufficiently small
+fixed $\epsilon>0$. For any fixed $T>0$ take $n\ge d^A$,
+$0<\eta\le d^{-A}$, with $A$ sufficiently large and
+$n,\eta^{-1}$ polynomial in $d$.
+\begin{enumerate}
+ \item At each $0<\tau<\tau_*$ up to $T$,
+ \[
+   \loss_{j(\tau)}\to1-p^2,\qquad
+        \min_{j\le j(\tau)}\loss_j\to1-p^2
+ \]
+ in probability.
+ \item If $\tau_*<T$, there is $c_f>0$ such that at each
+ $\tau_*<\tau\le T$ with probability tending to one
+ \[
+                         \loss_{j(\tau)}\le 1-p^2-c_f .
+ \]
+ \item These conclusions hold uniformly on compact
+ subintervals of the indicated ranges. With high probability
+ every predictor in the affine linearization at initialization
+ has squared error at least $1-p^2-o(1)$.
+\end{enumerate}
+\end{theorem}
+
+Thus improvement at some fixed multiple of $m/\log d$ is
+equivalent to finite escape in \eqref{eq:test}. The theorem
+leaves open the value exactly at the transition. The target
+may have even Fourier coefficients. Those are inaccessible
+to this network because all its predictors are odd.
+A constant improvement need not mean vanishing error.
+The sample and step exponents here allow accurate comparison
+with population dynamics and give no statistical advantage
+over fitting low-degree polynomials.
+
+The tangent assertion is immediate. Add all linear functions
+to the affine span of the initial predictions and their
+derivatives. The expected orthogonal projector onto the
+resulting linear space is diagonal in the Walsh basis by
+input sign symmetry, and constant on each level by
+permutation symmetry. Its rank bound $m(d+1)+d+1$ gives
+diagonal entries $O(d^{-\epsilon})$ on all levels from
+three through $r$. Even levels vanish. Apply Markov's
+inequality to the squared projection of $Y-p e^\top X_I$.
+
+\paragraph{Some consequences.}
+For $p>0$ one can often decide the test just at $e$.
+\begin{itemize}
+\item If $\nabla P(e)=0$ there is no transition.
+\item If $P(e)>0$, or $P(e)=0$ but $\nabla P(e)\ne0$,
+there is a transition.
+\item For either sign of $P(e)\ne0$, if $\nabla P(e)$ is
+parallel to $e$ there is a transition. In the general test
+any occurrence of $|F_0(D)|>|D|$ is necessary and sufficient
+for finite escape.
+\end{itemize}
+The derivative case means the cubic polynomial can turn
+the neuron towards new bits. For example, take two independent
+bits $X_1,X_2$ and an independent pair $X_4,X_5$.
+On $X_4 X_5=1$ return $X_1$, and on $X_4 X_5=-1$ return
+$X_2$. This simple selector has $P(e)=0$ and
+$\nabla P(e)=0$, so the test rules out a gain in this window.
+We give a contrasting example with a nonzero derivative below.
+
+\paragraph{Relation to other discovery mechanisms.}
+Three-bit majority is the scalar case studied in \cite{maj}.
+For it and for majority on polynomially many bits \cite{large},
+the first nonlinear feature suffices for vanishing error.
+A rule without linear signal can still see an improvement
+through a different mechanism on the longer time scale
+$d^2/\log^2 d$, governed by the largest magnitude of its
+cubic on the unit sphere \cite{cubic}. Here the linear signal
+selects an incoming direction and changes the time scale.
+Our proof uses the small-row and stability estimates of
+\cite{maj}. Two issues arise even when $r$ is small.
+The linear error need not point along $e$, and several rows
+might become large together. We control the first issue
+through the empirical covariance of the active coordinates.
+For the second, we follow a group of candidate rows until
+their total contribution improves the loss. A separation
+between the first two arrival times is unnecessary.
+
+\input{test}
+\input{overlap}
+\input{setup}
+\input{covariance}
+\input{escape}
+\input{group}
+\input{interaction}
+\input{collective}
+\input{transfer}
+
+\begin{thebibliography}{9}
+\bibitem{maj}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../majority/paper.pdf}{How gradient descent finds a three-bit majority gate}.
+Companion manuscript.
+\bibitem{large}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../large-majority/paper.pdf}{When gradient descent learns nonlinear functions of a hidden vote}.
+Companion manuscript.
+\bibitem{cubic}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../cubic-direction/paper.pdf}{Which cubic features does gradient descent find first?}
+Companion manuscript.
+\end{thebibliography}
+\end{document}

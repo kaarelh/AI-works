@@ -1,0 +1,77 @@
+\section{A witness to classification error}
+
+We finish Theorem~\ref{th:sep}. For fixed $A,r$ choose
+an integer $k>\max(4,A+r+2)$. Use \eqref{eq:levels}
+and the two normalized sums $A',B'$ of Section~\ref{sec:limit}
+with degree cutoff $k-1$ in place of $r$.
+Write $a=a_{k-1}$ and $b_0=\sqrt{1-a^2}$, both positive.
+The following construction from \cite{general} produces
+a uniformly bounded function $W$ of the bits in $I$ with
+\begin{equation}\label{eq:witness}
+           \sgn W=Y,\quad |W|\ge1,\qquad
+                         \|P_{<k} W\|_2=o(1).
+\end{equation}
+
+For independent standard normals $G,H$ let
+$S=\sgn(aG+b_0 H)$, and let $H_j$ denote the
+probabilists' Hermite polynomials. Choose $k$ disjoint
+bounded intervals $D_i$ with matrix
+$\E[H_j(G)\ind_{\{G\in D_i\}}]$ invertible for
+$0\le j<k$, by taking intervals sufficiently short
+about distinct points and using the Vandermonde
+determinant. Choose constants $c_i$ such that
+$S+\sum_i c_i\ind_{\{G\in D_i\}}$ is orthogonal to
+all those polynomials. Modify $S$ on $D_i$ by
+multiplying it by
+\[
+       1+|c_i|\frac{\ind_{\{S=\sgn c_i\}}}
+                  {\Pp(S=\sgn c_i\mid G)}
+\]
+when $c_i\ne0$. This gives a bounded function
+$\mathcal W$ with the desired conditional expectation
+and unchanged sign. Take its absolute value at
+$(A',B')$ multiplied by $Y$ to get $W$. The boundary
+as $l$ varies has limiting Gaussian measure zero,
+and $Y$ differs from $\sgn(a A'+b_0 B')$ with
+probability $o(1)$ by the joint normal limit.
+
+In Gaussian second norm, $\mathcal W$ is approximated
+arbitrarily closely by finite sums of Hermite products
+$H_i(G)H_j(H)$ with either $i\ge k$ or $j\ge1$.
+The same approximations at $(A',B')$ hold for $W$
+up to $o(1)$ by weak and moment convergence.
+Each such product at the sums differs by $o(1)$ in
+second norm from $i!j!$ times the coefficient of
+$t^i s^j$ in
+\[
+          \prod_{h=1}^q\left(1+
+                \frac{t U'_h+s V'_h}{\sqrt q}\right).
+\]
+Indeed in the formal logarithm the linear term is
+$tA'+sB'$, the quadratic tends to $-(t^2+s^2)/2$
+in all fixed moments and each higher fixed coefficient
+tends to zero there by uniform moments and block
+independence. This is the Hermite generating formula.
+Each selected term uses $k$ or more distinct blocks
+with centered factors, or one block with all its
+degrees at least $k$. The coefficient therefore has
+zero projection below $k$. This proves \eqref{eq:witness}.
+
+Let $\Pi_*$ be the orthogonal projection onto the
+random score space \eqref{eq:class}. By signed permutation
+invariance $\E\Pi_*$ is diagonal and constant on
+each Walsh level. Its trace is $O(d^{A+r})$.
+Thus on levels $k$ through $d-k$ its operator norm
+is at most $O(d^{A+r}/\binom dk)=o(1)$. The witness
+uses at most $pq\le d-k$ bits and is independent of
+the random rows. Hence $\|\Pi_* W\|_2=o(1)$ with
+high probability by \eqref{eq:witness} and Markov.
+On this event and that of Lemma~\ref{lem:norm}, for
+every score of second norm one,
+\[
+ o(1)\ge \E W F\ge
+      c-(1+\|W\|_\infty)\sqrt{\Pp_X(\sgn F\ne Y)} .
+\]
+A zero score has error tending to one half.
+This proves the positive error floor and completes
+the proof.

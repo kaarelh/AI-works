@@ -1,0 +1,93 @@
+\section{Which cubic limits can be binary?}\label{sec:cubic}
+
+We turn to $a\to\infty$. A useful preliminary step
+classifies several cubic approximants. For nonnegative
+weights $u_i$ on a set of bits, define
+\[
+ E_j(u,X)=\sum_{|I|=j}\prod_{i\in I}u_i X_i,\qquad
+ M_j(u)=\|E_j(u,X)\|_2^2=\sum_{|I|=j}\prod_{i\in I}u_i^2 .
+\]
+
+\begin{lemma}\label{lem:cubic}
+Suppose $Y$ differs by $o(1)$ in $L^2$ from
+\begin{equation}\label{eq:cubic}
+         L(X)-b\chi_A E_j(u,X),\qquad
+               j=1,2,3,\quad |A|=3-j,\quad b>0 ,
+\end{equation}
+where $L$ is linear and the indices of $u$ are disjoint
+from $A$. Assume the cubic part has norm bounded below
+by a positive constant. All parameters may vary with $d$.
+Then $Y$ is within $o(1)$ in probability of an odd rule
+on at most four bits.
+\end{lemma}
+\begin{proof}
+Both the linear and cubic parts have bounded norms by
+orthogonality. Normalize $|u|=1$ by changing $b$.
+Take limits of the scalars on subsequences. We first
+reduce to $M_j(u)$ bounded below. If $M_j(u)\to0$,
+order the weights decreasingly. We have
+\[
+           j!M_j(u)\ge
+                  \Big(\sum_{i\ge j}u_i^2\Big)^{j-1}.
+\]
+Indeed the left side is the probability that $j$ draws
+from the masses $u_i^2$ are all distinct. At each draw
+after the first the remaining mass is at least the sum
+on the right. Here $j\ge2$ and so $\sum_{i\ge j}u_i^2\to0$
+and $u_1$ is bounded below. The terms omitting the first
+coordinate have squared norm, before multiplying by $b^2$,
+at most
+\[
+       M_j(u_{>1})\le
+             \left(\sum_{i\ge j}u_i^2\right)M_{j-1}(u_{>1})
+                       =o(u_1^2 M_{j-1}(u_{>1})) .
+\]
+For the inequality remove an index at least $j$ from
+each product. Thus we may keep only the terms including
+the first coordinate to relative $o(1)$ error. Include
+this coordinate in $A$, reduce $j$ by one and renormalize.
+At most two such steps suffice since $M_1(u)=1$.
+
+Now $b$ has a finite positive subsequential limit.
+Keep the coordinates in $A$ fixed and apply
+Lemma~\ref{lem:sum} jointly to $S=\sum u_i X_i$ and
+the remainder of $L$. The elementary identities
+\[
+          E_2=(S^2-1)/2,\qquad
+      E_3=(S^3-3S+2\sum u_i^3 X_i)/6
+\]
+give a limit in law for \eqref{eq:cubic}. The extra
+sum with cubed weights converges in $L^2$ to the sum
+with limiting weights, by the uniform tail bound
+$\sum_{i>K}u_i^6\le C/K^2$ in the joint ordering.
+In the limit the conditional polynomial on the Gaussian
+part must be constant, as it is binary. For $j\ge2$
+the highest power of $S$ forces the Gaussian component
+of $S$ to vanish. For $j=1$ the same follows by using
+both signs of $\chi_A$, since the Gaussian parts of
+the two linear forms are independent of those bits.
+The Gaussian component of $L$ must then vanish as well.
+We therefore have $L^2$ convergence of the polynomials,
+using the bounded moments of all fixed orders of the
+linear forms. The cubic norm remains positive.
+
+In the limit, any bit used only in the linear part
+would force the whole rule to be that signed bit,
+since conditioning on the other bits leaves two
+distinct possible values. This contradicts the cubic
+norm. Let $n$ count the positive limiting $u_i$.
+For $j=1$ the derivative in one bit of $A$, with
+the other fixed, is a constant plus a nonzero multiple
+of $S$. Its three possible values $-1,0,1$ imply
+$n\le2$. For $j=2$, differentiate in a bit with
+$u_i>0$ and fix the bit of $A$. The varying part
+is a nonzero multiple of the sum on the remaining
+$n-1$ weighted bits, so $n\le3$. Both cases use at
+most four bits in all. For $j=3$ the derivative
+in any positive-weight bit is a constant minus
+a positive multiple of the square of the remaining
+sum, by the formula for $E_2$. Lemma~\ref{lem:levels}
+applies. Its five-bit possibility has a nonzero
+quintic coefficient, impossible here. This proves
+the lemma.
+\end{proof}

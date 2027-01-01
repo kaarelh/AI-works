@@ -1,0 +1,152 @@
+\section{Controlling the noise variance}\label{sec:barrier}
+
+Define the conditional variance and its linearly corrected
+version at a fixed shift by
+\[
+  U_0(z,w)=\Var_G\phi(z+\sqrt w G),\qquad
+             \nu(z,w)=U_0(z,w)-w M(z,w)^2 .
+\]
+We have $\nu\ge0$ by projection onto $G$. We will use
+\begin{equation}\label{eq:noise}
+      V=\E\nu+w\Var(M),\qquad
+      V_w=\E\partial_w U_0-B\,\E(M+2w M_w).
+\end{equation}
+We isolate the scalar estimates in the proof. They concern
+only $\tanh$ and Gaussian convolution, independently of $k$
+and the law of $U$.
+
+\begin{lemma}[Scalar inequalities]\label{lem:cert}
+For $z\ge0$ and $0<w\le22$ define
+\[
+  \alpha_0=\begin{cases}
+     1&0<w<1/2,\\
+     1/2&1/2\le w<8,\\
+     21/50&8\le w\le22
+  \end{cases}
+ \quad\text{and}\quad
+ W=\partial_w U_0-
+             \frac{((1+\alpha_0)M+2w M_w)^2}{4\alpha_0}.
+\]
+Then $W>0$. At $w=9$,
+\begin{equation}\label{eq:barD}
+        \nu+9(.095-M)_+^2>.07.
+\end{equation}
+On $9\le w\le22$, write $H_0=-m_{zz}(z,w)$. Then
+\begin{align}
+ 4w W&>\min\{ m(1-m)-\nu,\,m(1-m)^2\},\notag\\
+ 4w m^2 W&\ge(w m H_0-\nu)_+^2 .                       \label{eq:barW}
+\end{align}
+\end{lemma}
+The appendix gives a computer-assisted proof by interval
+arithmetic, including the unbounded range of $z$ and the
+endpoint $w\downarrow0$.
+
+By \eqref{eq:noise}, the mean of the square subtracted
+in $W$ dominates $B\,\E(M+2w M_w)$, by Jensen and a
+square completion. Thus $V_w\ge\E W>0$ for $0<w\le22$.
+Combining this with Lemma~\ref{lem:mean} gives
+\begin{equation}\label{eq:monotone}
+               \partial_w(T/\sqrt D)<0
+                 \qquad (s>0,\ 0<w\le22).
+\end{equation}
+Here $T_w<0$ and $V\ge0$, so both added terms in the
+derivative numerator have the correct sign.
+
+\begin{proposition}\label{prop:barrier}
+The flows starting in the compact reset set of
+Section~\ref{sec:reduction}, including the Gaussian limit,
+satisfy $a,s>0$ and $0\le w<22$ at all subsequent times.
+\end{proposition}
+\begin{proof}
+The flow preserves $2\loss\le F_*-\eta_0$ by descent.
+At $s=0$ or $a=0$ the loss would be at least $F_*/2$,
+so both stay positive. The equations give
+\[
+        \dot a=T-aD,\qquad
+        \dot w=2aw(2T_w-aD_w).
+\]
+We claim that on $9\le w\le22$ one has
+\begin{equation}\label{eq:inward}
+        \frac{\dd}{\dd t}\big[w+(a-1)_+^2\big]\le0 .
+\end{equation}
+The sign of \eqref{eq:monotone} alone would control the
+noise velocity at the optimal readout $a=T/D$. The extra
+term here accounts for readout lag.
+
+For $a\ge1$, put $\lambda=1-1/a\in[0,1)$ and $c=1/w$.
+Dividing the negative derivative in \eqref{eq:inward}
+by $2a^2w$ gives
+\begin{equation}\label{eq:face}
+   D_w-2(1-\lambda)T_w+c\lambda(D-(1-\lambda)T).
+\end{equation}
+By \eqref{eq:noise} its contribution from $V$ is at least
+$\E(W+c\lambda\nu)$. We show this compensates all
+possible negative terms from $D_0,T$.
+
+In the law of $z=sU$ let $\mathcal P$ be orthogonal
+projection off the single function $z$. Then
+$D_0=\|\mathcal P m\|_2^2$ and $T=\ip{\mathcal P1}{m}$.
+Hence the remaining part of \eqref{eq:face} is
+\[
+       \ip{\mathcal P(m-(1-\lambda))}{2m_w+c\lambda m}.
+\]
+For functions $b,d$ of $z$ and an independent copy $z'$
+we have the identity
+\[
+  \ip{\mathcal P b}{d}=
+    \frac{\E[(z'b(z)-zb(z'))(z'd(z)-zd(z'))]}
+                  {2\E z^2}.
+\]
+For a pair $0<z<z'$, write
+\[
+  l=z/z',\quad J=1-l,\quad R=m(z)-l m(z'),\quad
+  L=J-R,\quad H_1=H_0(z)-l H_0(z').
+\]
+Then $0\le R\le J m(z)$ by concavity and monotonicity,
+$0\le L\le1-m(z)$, and $0\le H_1\le H_0(z)$ by the
+monotonicity of $H_0(z)/z$ from Lemma~\ref{lem:mean}.
+With a factor $(z')^2$ removed, the negative of the numerator
+product for this ordered pair is
+\[
+                  (\lambda J-L)(H_1-c\lambda R).
+\]
+We bound this by $W(z)+c\lambda\nu(z)$.
+
+If both factors are nonnegative, put $v=\lambda J-L$.
+We have $v\le\lambda R\le\lambda m(z)$, so the product
+minus $c\lambda\nu$ is at most
+\[
+ v(H_0-cv-c\nu/m)\le
+                  (H_0-c\nu/m)_+^2/(4c)\le W
+\]
+by \eqref{eq:barW}. If both factors are nonpositive, the
+product is at most $c\lambda R(L-\lambda J)$.
+Using $L\le J$, this is at most
+$c\lambda(1-\lambda)m(1-m)$. Subtracting $c\lambda\nu$
+gives a bound by $c(m(1-m)-\nu)_+/4$.
+Alternatively maximize the quadratic in $\lambda$ to
+bound the product itself by $c R L^2/(4J)\le
+c m(1-m)^2/4$. Use the smaller bound with
+\eqref{eq:barW} and $W>0$. Opposite signs need no estimate.
+
+Equal pairs contribute zero. By symmetry we may now
+integrate over $z<z'$ and omit the factor two. For each
+smaller argument $z$ the integral of $(z')^2$ on $z'>z$
+is at most $\E z^2$, proving nonnegativity of
+\eqref{eq:face}. This proves \eqref{eq:inward} for $a\ge1$.
+For $a\le1$ use $2T_w-D_w\le0$ from the case $\lambda=0$,
+and $T_w<0$.
+
+At any entrance to this strip through $w=9$ we have
+$D\ge .07$. Indeed if $B\le .095$, then $A\le p_k$
+and \eqref{eq:p} with \eqref{eq:split} suffices.
+If $B>.095$, then $\Var M\ge\E(.095-M)_+^2$, so apply
+\eqref{eq:barD} in \eqref{eq:noise}. Cauchy--Schwarz
+and $2\loss<F_*$ give $a<2\sqrt{F_*/D}$. Hence at entry
+\[
+ w+(a-1)_+^2\le
+       9+\left(2\sqrt{(1-2/\pi)/.07}-1\right)^2<22 .
+\]
+Since $w$ starts below nine, \eqref{eq:inward} excludes
+reaching 22.
+\end{proof}

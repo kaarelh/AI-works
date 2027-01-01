@@ -1,0 +1,89 @@
+\section{Solutions near finite parameters}
+
+The following is the computer-assisted part of the
+argument. Decimal constants in the proof are exact.
+In the table the center uses the original coordinates
+$(s,t,r,a)$, and the distance bound uses the weighted
+coordinates $z$ of Section~\ref{sec:red}.
+
+\begin{lemma}[Entry]\label{lem:entry}
+For sufficiently small $\tau>0$, after resetting at
+any sufficiently small fixed $\rho>0$, the solutions
+reach $t=.7$ in bounded additional time uniformly in
+$\tau$. At the listed elapsed time \emph{from that
+crossing} each solution is within $.0001$ of the
+specified point. In cases E and P it also has $r\le10^{-5}$.
+\[
+\begin{array}{c|r|rrrr}
+   &\text{time}&s&t&r&a\\\hline
+  \mathrm{E}&36&.93436&.93436&0&2.03288\\
+  \mathrm{P}&36&.71630&1.47566&0&2.29769\\
+  \mathrm{A}&165&.91437&1.25605&0&3.13058\\
+  \mathrm{B}&165&1.11416&1.46507&0&3.12464
+\end{array}
+\]
+\end{lemma}
+
+The appendix gives the interval proof including the
+treatment of arbitrarily small starting scales. We now
+prove analytically that these enclosures suffice.
+
+\paragraph{Cases A and B.}
+Let $z_*$ be the corresponding center of
+Lemma~\ref{lem:entry}. Define
+$h(z)=aH-g_0$ and $D_*=Dh(z_*)$.
+The image of $D_*$ is the span of the two cubic
+sums $\chi S,\chi U$ and the derivative in $r$.
+Moreover
+\begin{equation}\label{eq:sing}
+  \|h(z_*)\|_2<.0001,\quad
+  \|\partial_r h(z_*)\|_2>1.2,\quad
+     \sigma_{\min}^+(D_*)>.24 ,
+\end{equation}
+where $\sigma_{\min}^+$ denotes the least nonzero
+singular value. To verify, at $r=0$ the residual
+belongs to the stated two-dimensional cubic span by
+oddness and symmetry. In its orthonormal basis
+$(\chi S/\sqrt k,\chi U/\sqrt l)$ the derivative
+matrix in the three coordinates other than $r$
+consists of the inner products of these basis
+functions with
+\[
+  \left(a\phi'(s S+t U)\, S/\sqrt k,\
+        a\phi'(s S+t U)\, U/\sqrt l,\
+                     \phi(s S+t U)\right).
+\]
+The remaining derivative is the orthogonal function
+$a G(\phi'(s S+t U)-\E\phi'(s S+t U))$.
+Substituting on the sixteen assignments gives
+\eqref{eq:sing}. The check in \texttt{check.py}
+uses the positive principal minors after subtracting
+$.24^2 I$ from the two-by-two row Gram.
+
+Throughout $|z-z_*|\le .01$ we have $\|Dh\|\le 5$,
+$\|D^2h\|\le8$ by $|a|<3.5$, the bounds by one on
+the first two derivatives of $\phi$, and the fourth
+moment bound of three for any unit input form. Indeed
+the term using two input directions has norm at most
+$3.5\sqrt3$, and the mixed readout terms cost at most
+one together by Cauchy--Schwarz. Therefore
+$\|Dh-D_*\|\le .08$. By integrating in $r$ from zero,
+\[
+          h(z)=u+r\partial_r h(z_*)+v,\qquad
+        u\in\operatorname{span}(\chi S,\chi U),\qquad
+                     \|v\|_2\le .08|r|.
+\]
+Orthogonality and \eqref{eq:sing} imply $|r|\le\|h\|_2$.
+The orthogonal projection of $h$ onto the range of
+$D_*$ thus has norm at least $.92\|h\|_2$. It follows
+that
+\[
+        |\nabla J|=|Dh^* h|\ge (.24\cdot.92-.08)\|h\|_2
+                         \ge .13\|h\|_2 .
+\]
+At entry $\|h\|_2<.0006$ by the derivative bound.
+Since $\dot J=-|\nabla J|^2$, the remaining length
+until any exit is at most $.0006/.13$, by integrating
+$-\dd\|h\|_2/\dd t_{\rm flow}\ge .13|\nabla J|$
+when $\|h\|_2>0$. Hence there is no exit, and loss
+decays exponentially at a uniform rate.

@@ -1,0 +1,114 @@
+\section{What can cancel in the square?}
+
+For $S\subseteq[d]$ put $\chi_S=\prod_{a\in S}X_a$.
+These characters are an orthonormal basis under the
+input law. For any random variable $Z$ write
+$\wh Z(S)=\E[Z\chi_S]$. All our projections select
+sets of these characters. Denote by $\mathcal V$
+the space spanned by all linear forms and all
+$\chi_S$ of odd degree $|S|\ge3$ with $S\subseteq I_i$
+for some $i$. This $i$ is unique by \eqref{eq:linear}.
+Project $Y$ orthogonally onto $\mathcal V$ to obtain
+\[
+ G=\ell+\sum_i U_i,\qquad \ell=\sum_a b_a X_a,\quad
+ b_a=\wh Y(\{a\}),
+\]
+where $U_i$ consists of the nonlinear terms of block $i$.
+By orthogonality,
+\begin{equation}\label{eq:proj}
+ \|Y-G\|_2^2+\|G-F\|_2^2=L(F)\le\eps,\qquad
+                  \|\ell\|_2^2+\sum_i\|U_i\|_2^2\le1 .
+\end{equation}
+Use the notation
+\[
+   \mu_i=\|U_i\|_2^2,\qquad
+       \mu=\sum_i\mu_i,\qquad
+       \beta=\mu-\max_i\mu_i,\qquad
+   \nu=\sum_i\|\Pi_{\ge5} U_i\|_2^2 ,
+\]
+where $\Pi$ selects degrees in the indicated range.
+An empty family satisfies the first conclusion immediately,
+so we assume at least one block. If $i$ maximizes $\mu_i$,
+keep $f_i$ and adjust the linear term to give total linear
+part $\ell$. The resulting predictor satisfies
+\begin{equation}\label{eq:keep}
+                      L(F_1)\le\eps+\beta
+\end{equation}
+by \eqref{eq:proj}, since its nonlinear terms in block $i$
+are precisely those of $F$ in that block.
+
+Our strategy is to use $Y^2=1$ to control all pairwise
+products
+\[
+                          B=\sum_{i<j}U_i U_j .
+\]
+The key observation is that most terms of these products
+have nowhere to cancel in $G^2$. In what follows, a
+\emph{pair} of characters uses distinct blocks and odd
+sets of size at least three in each block.
+
+\begin{lemma}\label{lem:collision}
+For any pair $\chi_S,\chi_T$ in blocks $i,j$, the support
+$A=S\triangle T$ of its product has at least two bits
+outside any one block. Within the same block pair $i,j$,
+the product determines the two characters uniquely. If
+two different pairs give the same product, their four
+blocks are distinct and their characters are the four
+triples of a supported tetrahedron rule. Any fixed product
+comes from at most three pairs.
+\end{lemma}
+
+\begin{proof}
+Both $S\setminus I_j$ and $T\setminus I_i$ have size
+at least two. A third block can take at most two of
+the bits of $A$ since it meets each of $I_i,I_j$ at
+most once. Within blocks $i,j$, the bits away from
+their possible intersection are forced by $A$, and
+odd parity then decides membership of the shared bit.
+If another pair used $i$ but a different second block,
+that block would have to take the at least two bits of
+$A$ outside $I_i$ in $I_j$, contrary to \eqref{eq:linear}.
+
+For a collision the four blocks are therefore distinct.
+The second pair covers at most two bits of each block
+of the first pair. Hence the first two sets each contribute
+exactly two bits outside the other, and they must be
+triples including their common bit. The same holds for
+the second pair. The four bits of $A$ account for the
+four distinct intersections across the pairs, since
+each such intersection contains at most one bit. Neither
+of the two within-pair intersections belongs to $A$,
+and they cannot coincide as that would also give
+a second intersection across pairs. This gives the
+six edges of \eqref{eq:pasch}. Finally a collision
+uses $|A|=4$ with a partition of $A$ into two
+two-element subsets. Each subset determines its block
+by \eqref{eq:linear}. There are only three partitions.
+\end{proof}
+
+\begin{corollary}\label{cor:B}
+We have
+\begin{align}
+     &\ip{G^2-1}{B}=2\|B\|_2^2,\qquad
+                 \tfrac12\beta\nu\le\|B\|_2^2\le3\mu\beta ,
+                                               \label{eq:B}\\
+     &\beta\le\mu/16\quad\Longrightarrow\quad
+                      \|B\|_2^2\ge\mu\beta/4.   \label{eq:large}
+\end{align}
+\end{corollary}
+\begin{proof}
+Every term in $G^2-2B$ has support with at most one
+bit outside some single block, or degree at most two,
+which proves the identity. The sum of squares of the
+individual product coefficients before combining them
+is $\sum_{i<j}\mu_i\mu_j\le\mu\beta$ by separating a
+largest block. The multiplicity bound gives the upper
+estimate. All products involving degree at least five
+are unique, so their squared mass is at least
+$\tfrac12\sum_i\|\Pi_{\ge5}U_i\|_2^2(\mu-\mu_i)$,
+giving the lower estimate. For \eqref{eq:large} the
+terms involving a fixed largest block have norm
+$\sqrt{(\mu-\beta)\beta}$ since they cannot collide
+among themselves. The other terms have norm at most
+$\sqrt{3/2}\,\beta$. Apply the triangle inequality.
+\end{proof}

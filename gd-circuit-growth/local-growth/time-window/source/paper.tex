@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How long does a wide tanh network follow a degree cutoff?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{How long does a wide tanh network follow a degree cutoff?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm F}
+\newcommand{\tr}{\operatorname{tr}}
+\begin{abstract}
+On independent fair bits a single wide tanh layer can initially
+learn a whole range of Fourier degrees at once. How long does
+the resulting predictor survive when training continues on the
+same examples? For each fixed odd $k\ge3$, at widths $m$ between
+$d^k$ and $d^{k+2}$ with polynomial gaps, we prove convergence
+to the odd projection through degree $k$ from any diverging
+elapsed time up to
+$\min(n/d,m^2/d^{k+1},d^{k+1})$ divided by a fixed power of
+$\log d$. Here $n$ exceeds the width by a polynomial factor.
+The result applies to arbitrary bounded responses, including
+noisy labels, with simultaneous squared-loss gradient descent on
+all entries from Gaussian fan-in initialization. At sufficiently large widths and sample sizes we also locate
+the first displacement above the Gaussian scale, with its sharp
+time constant and direction determined by the next Fourier tensor. As an application the sign learns
+true majorities of arbitrarily many disjoint $k$-bit parities,
+even when the raw mean squared error stays bounded away from zero.
+\end{abstract}
+
+\section{The time window}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $|Y|\le1$.
+Both the regression function and the conditional law may vary with $d$.
+Write $\chi$ for the column of all products of distinct bits of odd
+degrees through $k$, and $f=\chi^\top\E[\chi Y]$. Consider
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad \phi=\tanh,\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m)
+\]
+with independent initialization and one independent sample of
+$n$ iid pairs. With $\Emp$ the sample average, update all entries of
+$\theta=(a,W)$ together by
+\[
+ \theta_{j+1}=\theta_j-\eta\nabla_\theta
+    \tfrac12\Emp(F_j-Y)^2 .
+\]
+Time is $t=j\eta$. Test norms $\|\cdot\|_2$ and test expectations
+are on a fresh pair conditional on training.
+
+\begin{theorem}\label{thm:cutoff}
+Fix an odd integer $k\ge3$ and $0<\delta<1$. Assume
+\[
+ d^{k+\delta}\le m\le d^{k+2-\delta},\qquad
+ n\ge m d^\delta,\qquad
+ 0<\eta\le d^{-200(k+2)},
+\]
+with $n,\eta^{-1}$ polynomial in $d$. For a sufficiently large
+fixed $A_*$ put
+\[
+ D=\min\{n/d,m^2/d^{k+1},d^{k+1}\},
+ \qquad T=D/(\log d)^{A_*}.
+\]
+For any deterministic $t_d\to\infty$ with nonempty grid in
+$[t_d,T]$, in probability over sample and initialization,
+\begin{align*}
+ \max_{t_d\le j\eta\le T}\|F_j-f\|_2&=o(1),\\
+ \min_{0\le j\eta\le T}\E(F_j-Y)^2&=\E(f-Y)^2+o(1),\\
+ \max_{0\le j\eta\le T}\max_{i\le m}\sqrt d\,|w_i^j-w_i^0|&=o(1).
+\end{align*}
+\end{theorem}
+
+For Boolean labels the exact criterion for achieving vanishing raw
+test error in this window is that Fourier weight outside the specified
+odd levels tends to zero. For noisy regression the same criterion
+on the conditional mean characterizes vanishing excess risk over the
+Bayes mean squared error. The theorem is pointwise in sequences of
+label laws. Its step-size condition is conservative.
+
+The earlier degree cutoff in \cite{higher} covers a shorter polynomial
+window, also with extra trained linear layers and a less restrictive
+step-size bound. Here the large time scale comes from three possible
+sources of a typical fitted readout coordinate. Sampling error costs
+$n^{-1/2}$, representing a low target on the least abundant low level
+costs $d^{k/2}/m$, and the first remaining degree costs
+$d^{-(k+2)/2}$. The square of the largest scale times $d$ is $1/D$.
+The proof controls this estimate along the adaptive trajectory by
+removing one neuron at a time.
+
+For instance, at $m$ of order $d^{k+1+\alpha}$ for small fixed
+$\alpha>0$ and $n\ge d^{k+2+\epsilon}$ with $\epsilon>0$,
+the guarantee lasts to $d^{k+1}$ up to logarithms.
+For parity of $k+2$ bits the first nonlinear feature results
+\cite{sample,first} give a departure at order
+$(d/\log d)^{k+1}$ in their parameter range. Thus one cannot
+raise this time exponent uniformly. We do not claim sharpness
+of the other two branches of the minimum.
+
+\begin{corollary}[Votes by unknown subsets]\label{cor:vote}
+Let $g_1,\ldots,g_q$ be products of $k$ disjointly grouped bits
+with arbitrary signs, where $q$ is odd and $qk\le d$. Let
+$Y_*=\sgn\sum_\ell g_\ell$ and independently flip each label
+with fixed probability $0\le p<1/2$ to obtain $Y$. Throughout
+the late window $[t_d,T]$ of Theorem~\ref{thm:cutoff},
+\[
+ \Pp(\sgn F_j\ne Y_*)=o(1),\qquad
+ \E(F_j-Y_*)^2=1-(1-4p^2)q c_q^2+o(1),
+ \qquad c_q=2^{1-q}\binom{q-1}{(q-1)/2}.
+\]
+\end{corollary}
+\begin{proof}
+The $g_\ell$ are independent signs. Their majority has first-order
+coefficients $c_q$ by conditioning on the remaining votes, and
+every higher product has degree greater than $k$ on the original
+bits. Thus $f=(1-2p)c_q\sum g_\ell$, proving the squared-error
+formula by orthogonality. For bounded $q$ the margin has a positive
+lower bound. For $q\to\infty$, $\sqrt q\,c_q\to\sqrt{2/\pi}$
+by Stirling's formula and the normalized sum converges to a standard
+Gaussian. In either case the probability of a margin below $u$ goes
+uniformly to zero as $u\downarrow0$, by subsequences. A sign error
+outside this set costs at least $u^2$ in squared distance to $f$.
+\end{proof}
+
+Even for noiseless votes the raw error tends to $1-2/\pi$ if
+$q$ grows. The conclusion exploits information already accessible
+to random features at this width. It gives no mechanism for
+learning such votes with fewer than $d^k$ hidden units.
+
+\input{design}
+\input{reduced}
+\input{transient}
+\input{tracking}
+\input{boundary}
+
+\begin{thebibliography}{9}
+\bibitem{higher} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../higher-powers/paper.pdf}{Which degrees does a wide tanh layer learn with a trained linear head?}
+\bibitem{parity} Same authors.
+\href{../parity/paper.pdf}{How a tanh neuron learns parity.}
+\bibitem{sample} Same authors.
+\href{../sample-size/paper.pdf}{How many examples does a tanh network need to learn parity?}
+\bibitem{first} Same authors.
+\href{../first-feature/paper.pdf}{The first nonlinear feature learned by a wide tanh network.}
+\bibitem{tensor} Same authors.
+\href{../tensor-direction/paper.pdf}{Which high-degree correlations can a wide tanh network learn?}
+\bibitem{tropp} J. A. Tropp. User-friendly tail bounds for sums of random matrices.
+\emph{Foundations of Computational Mathematics} 12 (2012), 389--434.
+\end{thebibliography}
+\end{document}

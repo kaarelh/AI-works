@@ -1,0 +1,176 @@
+\section{What a lower-degree or linearized classifier misses}
+\label{sec:gap}
+
+We prove Theorem~\ref{th:gap}. Put $b=\sqrt{1-a^2}>0$,
+and decompose a gate as
+\[
+        g=a U_1+b V_1,\qquad
+          V_1=(g-P_{<k}g)/b,\qquad U_1=P_{<k}g/a
+\]
+when $a>0$. Both terms are centered, orthogonal and
+of unit variance, with $V_1$ supported on levels
+at least $k$. If $a=0$ omit the $U_1$ terms throughout.
+Use independent copies $U_j,V_j$ on the blocks and
+write
+\[
+           A=q^{-1/2}\sum_j U_j,\qquad
+           B=q^{-1/2}\sum_j V_j,\qquad Z_q=aA+bB .
+\]
+Then $(A,B)$ tends in law to independent normals
+$(G,H)$ with all fixed moments converging.
+
+\subsection{The best polynomial threshold}
+
+The argument for degree four in \cite{tan} works for
+any fixed degree $k-1$ with one modification for the
+possibly nonconstant squares $V_j^2$. We include the
+details. For any $\epsilon>0$ one may first query at
+most a fixed number $J$ of input bits adaptively so
+that, outside leaves of total mass at most $\epsilon$,
+a given polynomial score $F$ of degree below $k$ is
+constant or can be normalized by a positive multiple to
+have $\|F\|_2=1$ and $\Pp(|F|\le r)\le\epsilon$ on
+the leaf, for fixed $r>0$. This is the decision-tree
+lemma of \cite{tan}; its proof uses only fixed degree.
+Specifically the total influence bound becomes
+$\sum_i\|\partial_i F\|_2^2\le k-1$ after normalization.
+The Gaussian replacement cost for low maximum influence
+$\tau$ in smooth tests is $O_k(\sqrt\tau)$ times the
+third derivative bound by hypercontractivity, and
+compactness on the fixed-dimensional sphere in the
+Gaussian small-ball argument holds for degree $k-1$.
+In the query step the sum of fourth moments of the
+unqueried derivatives is $O_k(\nu)$ for influence
+threshold $\nu$, so the same positive-probability
+improvement and bounded iteration apply.
+
+On a good leaf delete from the two sums the blocks
+meeting any queried bit. This changes the sign with
+probability $o(1)$ uniformly, since the omitted terms
+are $O(J/\sqrt q)$ and the untouched blocks still
+satisfy the central limit theorem. Denote the remaining
+sums, still normalized by $\sqrt q$, by $A',B'$.
+For any smooth bounded test $D$ with bounded derivatives
+through order three and any normalized restricted
+polynomial,
+\[
+             \E D(F,A',B')=\E D(F,A',H)+o(1)
+\]
+with $H$ now an independent normal. Replace each
+remaining $V_j/\sqrt q$ successively by a fresh
+normal divided by $\sqrt q$. The cubic remainders
+sum to $O(q^{-1/2})$. In the linear term expand the derivative with respect
+to the last variable, $\partial_3 D$, to first order in
+$F-\E_j F$ and $U_j/\sqrt q$, with $\E_j$ averaging
+over block $j$. The constant and first-order terms
+vanish against $V_j$ by its degree support. The rest
+costs at most
+\[
+       C q^{-1/2}\sum_j(\|F-\E_j F\|_2^2+1/q)
+              =O(q^{-1/2}),
+\]
+since the sum of block influences is at most $k-1$.
+For the second-order term replace $F,A'$ in the
+derivative by $\E_j F,A'-U_j/\sqrt q$. The sum of
+costs is at most
+\[
+        C q^{-1}\sum_j(\|F-\E_j F\|_2+q^{-1/2})
+                       =O(q^{-1/2})
+\]
+by boundedness of $V_j$ and Cauchy--Schwarz. Now
+the quadratic terms cancel by the variance. The
+new normal sum has variance $1-O(J/q)$, proving
+the comparison.
+
+Approximate both signs in the disagreement test by
+smooth functions equal to the sign outside fixed
+small intervals. The polynomial sign uses the
+radius $r$ above or its constant answer. The second
+sign uses the normal limit on both sides. The total
+error on good leaves can be made $O(\epsilon)+o(1)$.
+After replacement even knowing all remaining bits
+cannot improve on the sign of $A'$ since $H$ is
+independent. The limiting optimal error is
+$\Pp(\sgn G\ne\sgn(aG+bH))=\arccos(a)/\pi$ by
+rotation invariance. If $a=0$ the error is $1/2$.
+Let $\epsilon\to0$ for the lower bound. The threshold
+of $A$, or a constant if $a=0$, gives the matching
+upper bound.
+
+\subsection{Adding the tangent space}
+
+We construct a bounded witness $W$ of sign $s_q$,
+with $|W|\ge1$ and $\|P_{<k}W\|_2=o(1)$. For
+$a>0$ put $S=\sgn(aG+bH)$ and let $P_j$ denote
+the probabilists' Hermite polynomial of degree $j$
+in the next construction. Choose $k$ small disjoint
+bounded intervals $I_i'$ with distinct centers such
+that the matrix
+\[
+            M_{ji}=\E[P_j(G)\one_{\{G\in I_i'\}}],
+             \qquad 0\le j<k,\quad 1\le i\le k
+\]
+is invertible. This holds for small enough intervals
+by dividing each column by the interval probability
+and using the Vandermonde determinant. Solve
+$M c=-(\E[S P_j(G)])_{0\le j<k}$. On interval $I_i'$
+with $c_i\ne0$ define
+\[
+  \mathcal W(G,H)=S\left(1+
+    \frac{|c_i|\one_{\{S=\sgn c_i\}}}
+         {\Pp(S=\sgn c_i\mid G)}\right)
+\]
+and put $\mathcal W=S$ elsewhere. Since $b>0$ the
+denominator is bounded below on the compact intervals.
+The change to the conditional expectation on each
+interval is exactly $c_i$. Thus $\mathcal W$ is
+orthogonal to the first $k$ Hermite polynomials of
+$G$, including the constant. When $a=0$ use
+$\mathcal W=\sgn H$.
+
+Set $W=\mathcal W(A,B)$, using the chosen tie sign.
+Approximate $\mathcal W$ in Gaussian second norm
+by a finite Hermite sum. All retained products
+$P_i(G)P_j(H)$ may be taken with $j\ge1$ or
+$i\ge k$ by the orthogonality just proved. At
+$(A,B)$ the approximations have the same errors
+up to $o(1)$ by moment bounds and weak convergence,
+since discontinuities have zero Gaussian measure.
+As in \cite{tan}, each fixed Hermite product at
+$(A,B)$ differs by $o(1)$ in second norm from
+$i!j!$ times the coefficient of $t^i u^j$ in
+\[
+     \prod_{\ell=1}^q\left(1+
+                 \frac{t U_\ell+u V_\ell}{\sqrt q}\right).
+\]
+This follows by taking the formal logarithm. Linear
+terms are $tA+uB$, quadratic ones converge in every
+fixed moment to $-(t^2+u^2)/2$, and higher fixed
+coefficients tend to zero. In the case $a=0$ use
+only the $u$ variable. Each selected product involves
+distinct blocks and has degree at least $k$ in
+every character, since a $V_\ell$ uses at least
+$k$ bits and a $U_\ell$ at least one. Taking the
+approximation error arbitrarily small proves the
+witness property.
+
+Finally let $\Pi_*$ project onto the random score
+space in Theorem~\ref{th:gap}. The expectation of
+$\Pi_*$ is diagonal in the Walsh basis and constant
+on each level by signed permutation invariance.
+Its trace is at most
+$m(d+1)+\sum_{j<k}\binom dj=o(\binom dk)$.
+Thus $\|\Pi_* W\|_2=o(1)$ with high probability by
+Markov's inequality, since $W$ uses at most
+$pq\le d-k$ bits for large $d$. The uniform
+first-moment lemma of \cite{tan} applies at this
+same width, giving $\|F\|_1\ge c_{k,\delta}\|F\|_2$
+throughout the score space with high probability.
+For any such score normalized to unit second norm,
+\[
+  o(1)\ge\E W F\ge\|F\|_1-
+       (1+\|W\|_\infty)\sqrt{\Pp(\sgn F\ne s_q)}.
+\]
+The zero score has limiting error one half.
+This proves the claimed positive lower bound and
+Theorem~\ref{th:gap}.\hfill$\square$

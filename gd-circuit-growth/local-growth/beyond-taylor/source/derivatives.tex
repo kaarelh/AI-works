@@ -1,0 +1,177 @@
+\section{Uniform control of the Taylor scores}
+\label{sec:norm}
+
+We need a property of \eqref{eq:class} independent of
+the target. It prevents a classifier from putting
+nearly all its score magnitude on a tiny set where
+its sign is wrong.
+
+\begin{lemma}\label{lem:norm}
+For fixed $A,r$ there exists $c>0$ such that with
+probability tending to one over the rows,
+\[
+                 \|F\|_1\ge c\|F\|_2
+                   \quad\text{for every score in \eqref{eq:class}.}
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\mathcal P_r$ for the Walsh polynomials of degree
+at most $r$ and $T_z$ for the map
+\[
+     \mathcal P_r^{r+1}\to L^2,\qquad
+       u=(P_0,\ldots,P_r)\longmapsto
+                 \sum_{a=0}^r P_a(X)\phi^{(a)}(z^\top X).
+\]
+The domain uses the sum of the squared second norms
+as its squared norm. This local notation $P_a$ denotes
+the polynomials themselves. The operator norm is bounded
+by $C_r$ and the squared Hilbert--Schmidt norm by
+$C_r d^r$. We follow the level argument in \cite{tan},
+giving a different proof of the lower bound for a
+single row to handle arbitrary derivative order.
+
+\paragraph{Upper bound on the high degrees.}
+Write $M=\E_z T_z T_z^*$. Signed permutation invariance
+makes it diagonal in the Walsh basis, constant on each
+level. For each fixed $j>r$ we have
+\begin{equation}\label{eq:op}
+            \|P_{\ge j} M P_{\ge j}\|\lesssim_j d^{r-j}.
+\end{equation}
+Indeed the kernel for derivative order $a$ is
+\[
+    K_a(X^\top X'/d)\sum_{|S|\le r}\chi_S(X)\chi_S(X'),
+\]
+where $K_a(t)$ is the expected product of $\phi^{(a)}$
+on two standard normals of correlation $t$.
+Its derivatives of every fixed order are bounded by
+Gaussian integration by parts. Expand through degree
+$2j$ at zero. The remainder has Hilbert--Schmidt norm
+$O(d^r d^{-(2j+1)/2})$ by sign moments. For the
+polynomial part the kernel is supported on levels
+at most $2j+r$. The full kernel $M$ is positive with
+trace $O(d^r)$, so its eigenvalues at levels $j$
+through $2j+r$ are at most $C_j d^{r-j}$ by their
+multiplicities. Higher levels use just the remainder.
+This proves \eqref{eq:op}.
+
+Choose a fixed integer $j>2(A+r)+4$. Then with
+probability tending to one
+\begin{equation}\label{eq:upper}
+       \left\|P_{\ge j}\sum_i T_{z_i} u_i\right\|_2
+               \lesssim\left(\sum_i|u_i|^2\right)^{1/2}
+                         \quad\text{for all }u_i .
+\end{equation}
+Indeed the square of the operator norm is the norm of
+the sum of positive operators
+$P_{\ge j}T_{z_i}T_{z_i}^*P_{\ge j}$. Their expected
+sum has trace $O(d^{A+r})$ and norm $O(d^{A+r-j})$.
+For completeness, rescale the summands to be bounded
+above by identity, and call their expected sum $M_0$.
+The trace exponential inequality \cite{tropp}, with
+the dimension subtracted on both sides, bounds the
+probability that the sum norm exceeds $t$ by
+\[
+        \frac{(e^\theta-1)\tr M_0\,
+              \exp((e^\theta-1)\|M_0\|)}
+                     {e^{\theta t}-1}.
+\]
+Take $\theta=\log d$ and a sufficiently large
+fixed $t$.
+
+\paragraph{One row cannot cancel across orders.}
+There exists a fixed integer $J\ge j$ such that,
+as $|z|\to1$ and $|z|_\infty\to0$,
+\begin{equation}\label{eq:lower}
+          \|P_{[j,J]} T_z u\|_2\ge c |u|
+\end{equation}
+uniformly for sufficiently large $d$. Here $[j,J]$
+denotes the sum of the indicated degree spaces.
+To prove it, first take standard Gaussian inputs and
+put $V=z^\top X/|z|$ in that space. Complete to
+orthogonal Gaussian coordinates. Conditional on the
+Hermite index in the other variables, each coefficient
+polynomial in front of $\phi^{(a)}(|z|V)$ is univariate
+of degree at most $r$. At $|z|=1$, no nonzero tuple
+of these polynomials can make the sum a polynomial.
+Indeed the meromorphic function $\tanh$ has infinitely
+many simple poles at $i\pi(n+1/2)$ for integer $n$.
+A polynomial identity on the real axis extends away
+from these poles. The highest nonzero derivative order
+would give the unique highest order pole at all but
+finitely many of them. This is impossible.
+
+Consequently the Gaussian high-degree projection
+retaining univariate orders $\ge j$ is bounded below
+on this finite-dimensional tuple space by compactness.
+The same holds through a sufficiently large finite
+upper order, by convergence on a basis, and for all
+$|z|$ close to one by continuity. Orthogonal summation
+over the remaining Hermite indices, each of total
+degree at most $r$, gives the Gaussian version of
+\eqref{eq:lower}, increasing the top level by $r$.
+It holds in particular for the multilinear Gaussian
+polynomials obtained by using the very same coefficients
+as on the cube.
+
+Here is the transfer back to the cube, uniform even
+when a polynomial is concentrated on a single bit.
+Embed the Walsh basis isometrically into the Gaussian
+basis by mapping a character to its square-free monomial.
+This map $L$ preserves total degrees. For every Walsh
+polynomial $P_*$ of degree at most $b_0$ we have
+\begin{equation}\label{eq:squarefree}
+ \big\|L((z^\top X)P_*)-(z^\top X)L(P_*)\big\|_{2,G}
+              \le\sqrt{2b_0}\,|z|_\infty\|P_*\|_2 ,
+\end{equation}
+where the second product uses Gaussian inputs.
+Indeed the only difference comes from a repeated index
+$i$ in a character $S$, giving the extra factor
+$X_i^2-1$ on $S\setminus\{i\}$ in the Gaussian
+product. All such terms for distinct pairs $(S,i)$
+are orthogonal. Multiplication by the linear form
+has bounded operator norm in either space on bounded
+degree, by fourth moments and hypercontractivity.
+Iterating \eqref{eq:squarefree} proves a vanishing
+commutation error for multiplication by any fixed
+polynomial of the form $p(z^\top X)$.
+
+Finally approximate each $\phi^{(a)}$ in fourth
+Gaussian norm by a univariate polynomial, to an
+arbitrarily small fixed error. Polynomial density
+here follows for example by duality: any annihilating
+function in $L^{4/3}$ gives a measure with entire
+Laplace transform and all moments zero, hence the
+zero measure. The same approximations work up to
+$o(1)$ under the Gaussian of variance $|z|^2$ and
+the law of the linear form on the cube, by the
+central limit theorem and uniform moment bounds.
+After multiplication by the coefficient polynomials
+the second norm cost is arbitrarily small on unit
+tuples, by H\"older and fourth moment bounds in
+degree $r$. This proves \eqref{eq:lower}. The
+hypotheses on $z$ hold simultaneously for all
+polynomially many rows with high probability.
+
+\paragraph{Putting the rows together.}
+For different rows the expected squared Frobenius
+norm of the cross Gram block is
+\[
+       \E\|T_{z_i}^*P_{[j,J]}T_{z_h}\|_{\Fr}^2
+          =\tr((P_{[j,J]} M P_{[j,J]})^2)
+                     \lesssim d^{2r-j}.
+\]
+The sum over all pairs is $o(1)$ by choice of $j$.
+Thus with high probability the whole off-diagonal
+operator norm tends to zero, so \eqref{eq:lower}
+bounds the corresponding band of the sum below by
+$c(\sum_i|u_i|^2)^{1/2}$ with adjusted $c$. The free
+polynomial does not affect the band. By \eqref{eq:upper}
+the projection $D=P_{\le J}F$ has second norm at least
+a constant times $\|F\|_2$. Normalize $\|F\|_2=1$.
+Then $\|D\|_4\le3^{J/2}$ by cube hypercontractivity, and
+\[
+        c^2\le \E F D\le R\|F\|_1+\|D\|_4^2/R .
+\]
+Choose $R$ a large enough constant. This proves the lemma.
+\end{proof}

@@ -1,0 +1,126 @@
+
+\section{How far along a hidden path can an input matter?}
+Take $r=L+2$ and rename the variables $Z_*,Z_0,\ldots,Z_L$.
+Use
+\begin{align}
+ \E_U g&=p Z_0+q Z_*- Z_*\sum_{i=1}^L
+                                     \beta_i Z_{i-1}Z_i ,
+ \label{eq:path}\\
+ \beta_i&=2^{-4-2\lceil\log_2 i\rceil},\qquad
+ q=\tfrac14,\qquad p=1-q-\sum_i\beta_i .\notag
+\end{align}
+Here $L\ge1$ can grow, subject to the available bits.
+All signs are compatible and
+$0.6<p<0.75$. Use fair address bits for the probabilities
+$p,q,\beta_i$, which are dyadic with common denominator
+$2^{4+2\lceil\log_2 L\rceil}$. On the chosen address, output
+the corresponding signed monomial of \eqref{eq:path} as $g$.
+Make each address bit the product of a fresh pair of bits
+in $U$. This gives a deterministic Boolean label with
+\eqref{eq:model} since the address is independent of each
+single control bit. The construction works for any averaged
+rule whose absolute coefficients are dyadic with sum at
+most one, using a fair choice between opposite signs for
+any surplus probability.
+
+Write $\Delta_i=\loss(P_{\{i\}}F)-\loss(F)$. The following
+estimate makes both the reach of a favorable interaction
+path and its attenuation explicit.
+
+\begin{corollary}\label{cor:path}
+In \eqref{eq:path}, for sufficiently small fixed $s$ there
+are $C_s<\infty$ and $\xi>0$ such that with probability
+tending to one, simultaneously for $1\le i\le L$,
+\begin{align*}
+ \exp(-3i\log(i+1)-C_s(i+1))-d^{-\xi}
+  &\le D_i\le
+ \exp(-3i\log(i+1)+C_s(i+1))+d^{-\xi},\\
+ \exp(-6i\log(i+1)-C_s(i+1))-d^{-\xi}
+  &\le \Delta_i\le
+ \exp(-6i\log(i+1)+C_s(i+1))+d^{-\xi}.
+\end{align*}
+For a sufficiently small constant $c_1>0$, when
+$L\le c_1\log d/\log\log d$, the ordered path and signed
+averaged label rule can be read from the selected row's
+displacement and readout with probability tending to one,
+given $k,L$. At distances greater than
+$C_1\log d/\log\log d$ for sufficiently large $C_1$, both
+the displacement and benefit are at most the polynomial
+comparison error up to a constant.
+\end{corollary}
+
+\begin{proof}
+Let $M$ be the symmetric adjacency matrix on vertices
+$0,\ldots,L$, with weights $\beta_i$ on edges $(i-1,i)$.
+For the vector $R_{\rm path}$ excluding $*$ the tree
+equation becomes
+\[
+      R_{\rm path}'=p e_0+R_*(t)M R_{\rm path},\qquad
+      q t\le R_*(t)\le C t .
+\]
+A nonnegative cubic term in the polynomial of interaction
+magnitudes contributes the product of the two other
+coordinates to each derivative. This explains why the
+third bit $*$ turns the equation into linear propagation
+on the path with a common change of time. In particular
+\[
+ R_i(t)=p\int_0^t
+       \left[\exp\Big(M\int_y^t R_*(z)\dif z\Big)\right]_{i,0}
+                \dif y .
+\]
+For $0\le y\le t/2$ keep the term of order $i$ in the
+exponential. The shortest path contributes exactly
+$\beta_1\cdots\beta_i$ to $(M^i)_{i,0}$.
+Every longer walk must still cross those edges and the
+number of walks of length $n$ is at most $2^n$. Consequently
+\[
+    c t\frac{(c t^2)^i}{i!}\prod_{j=1}^i\beta_j
+       \ \le\ R_i(t)\
+       \le C t\frac{(C t^2)^i}{i!}\prod_{j=1}^i\beta_j .
+\]
+Since $\beta_j\asymp j^{-2}$, the logarithm at a fixed
+small positive time equals $-3i\log(i+1)+O_t(i+1)$.
+The gain sum is
+$R_*R_i(\beta_i R_{i-1}+\beta_{i+1}R_{i+1})$,
+omitting the last summand at the endpoint.
+Its logarithm is $-6i\log(i+1)+O_t(i+1)$.
+Theorem~\ref{th:trees} gives the estimates.
+
+For recovery one needs separation, which the logarithmic
+bounds alone do not give. Use the positive solution of
+\eqref{eq:ui}. We proved
+$u_i\le C s\Wo_i(u)$, hence
+\[
+ u_i\le C s^2(\beta_i u_{i-1}+\beta_{i+1}u_{i+1})
+                   \quad (1\le i\le L).
+\]
+Working from the end of the path and absorbing the second
+term gives $u_i\le 2 C s^2\beta_i u_{i-1}$ by backward
+induction. From \eqref{eq:pop}, by absolute displacement,
+the anchors come first, then $Z_0$, then $Z_*$, with fixed
+gaps at fixed $s$. Indeed the respective leading multiples
+of $s/\sqrt k$ are $1,p/l,q/l$ with $l=\sqrt{p^2+q^2}$.
+The path variables follow in order. For the indicated
+shorter lengths even the last one has displacement
+well above the uniform comparison error by choosing $c_1$
+small. The proof of Lemma~\ref{lem:transfer} bounds all the
+other displacements on the control and unused coordinates
+by that error as well.
+
+Orient the recovered variables so that all the indicated
+displacements are positive. In these coordinates the
+averaged label is exactly \eqref{eq:model} with
+\eqref{eq:path}, multiplied by the sign of the readout.
+Indeed in the signed coordinates of \eqref{eq:model} the
+$Z$ displacements have one common sign. That sign times
+the product of the anchor displacement signs equals
+the readout sign by the orientation at selection and
+\eqref{eq:pop}. The inner rule is odd under simultaneous
+negation. This proves the decoding assertion.
+\end{proof}
+
+Recovery concerns the conditional mean after averaging
+the address variables. This need not specify the Boolean
+address circuit. The input weights of the learned network
+themselves carry the path, and the erasure bounds apply
+to its own output without decoding.

@@ -1,0 +1,65 @@
+\section{Inputs, labels and the learning algorithm}
+The $d$ input coordinates are independent uniform signs.
+Use signed coordinates, meaning that one may permute the
+inputs and negate any of them. Write
+\[
+ X=(A_1,\ldots,A_{k-1},Z_1,\ldots,Z_r,U),
+ \qquad \epsilon_j=(-1)^{(j-1)/2}\quad(j\text{ odd}),
+\]
+with fixed odd $k\ge3$. Neither the positions nor the signs
+are given to the learner. We call the $A$ bits anchors.
+The optional block $U$ will let us implement examples
+by deterministic Boolean labels. The signed training
+label $Y$ satisfies
+\begin{equation}\label{eq:model}
+ f=\E[Y\mid X]=\epsilon_k\Big(\prod_i A_i\Big) g(Z,U),
+ \qquad \E_U U_i g(Z,U)=0\quad\text{for every } i,Z.
+\end{equation}
+The averaged rule is an odd polynomial of bounded degree $h$,
+\begin{equation}\label{eq:g}
+ \E_U g(Z,U)=\sum_{I\in\cI}
+       \epsilon_{|I|}\delta_I b_I\prod_{i\in I}Z_i ,
+ \qquad 1\le|I|\le h,\quad |I|\text{ odd}.
+\end{equation}
+Here $b_I>0$, $\delta_I=\pm1$, and all sets in $\cI$
+are distinct. Put $b_i=b_{\{i\}}$, or zero for an absent
+singleton, and take the signed coordinates so
+$\delta_{\{i\}}=1$. We assume
+$l=(\sum b_i^2)^{1/2}\ge l_0>0$. The number of remaining
+bits $r$ and the size of $\cI$ can grow with $d$. Parseval
+gives $\sum_I b_I^2\le1$. The signs are called
+\emph{compatible} if the coordinates can be oriented so that
+all $\delta_I=1$. The alternation from $\epsilon_{|I|}$
+in \eqref{eq:g} comes from the derivatives of tanh.
+
+For example, let $k=3$ and take
+$\E_U g=b_1 Z_1+b_2 Z_2-b_{123}Z_1 Z_2 Z_3$ with positive
+weights summing to one. Only the first two of these three
+bits appear at the first nonzero degree of $f$. The product
+lets their weights drive the third. A deterministic Boolean
+implementation of such an average is given below.
+One may also use $U$ empty and draw a noisy signed label
+with the stated conditional mean.
+
+\paragraph{Network.}
+For $m=\lceil d^{k-1+\alpha}\rceil$, $0<\alpha\le1/100$,
+use
+\[
+     F(X)=\sum_{j=1}^m a_j\tanh(w_j^\top X),
+       \qquad w_j^0\sim N(0,I_d/d),\quad
+                       a_j^0\sim N(0,1/m).
+\]
+All weights start independently and are updated at one
+constant learning rate $\eta$ by full-batch gradient descent
+on half the mean squared error on one reused sample of
+$n$ independent examples. Assume $n\ge d^{k+\varepsilon}$
+and $0<\eta\le d^{-200k}$ with fixed $\varepsilon>0$ and
+$n,\eta^{-1}$ polynomial in $d$. Stop at the first iterate
+where some $|w_j-w_j^0|\ge s$ in Euclidean norm, with a
+sufficiently small fixed $s>0$ and cap $d^{k-1}$ in
+elapsed time (steps times $\eta$).
+For each $i$ write $D_i$ for the absolute displacement
+on $Z_i$ of the first row crossing the threshold.
+Measure risk by $\loss(F)=\E_X(F(X)-f(X))^2$ conditional
+on the run. Differences of this risk also give differences
+of squared error on fresh noisy labels.

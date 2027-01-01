@@ -1,0 +1,222 @@
+\section{A Gaussian component forces mass near zero}
+
+We first prove a claim that uses no labels. We abbreviate
+$f_u(X)=\phi(u^\top X)$, and write $\Pi_{\ge k}$ or
+$\Pi_{<k}$ for sums of level projections.
+
+\begin{lemma}\label{lem:diffuse}
+Fix any $\epsilon>0$. With probability tending to one over
+the Gaussian bank, every allowed score of bounded second norm
+and $\Pp_X(|F|<1)=o(1)$ satisfies
+\[
+                |b|=O(1),\qquad
+                \sum_{i:\ |b_i|\le d^{-\epsilon}}b_i^2=o(1).
+\]
+These statements are uniform for any fixed upper bound on
+the norm and deterministic vanishing tolerance on the
+probability.
+\end{lemma}
+
+\begin{proof}
+We work with any sequence of banks satisfying the
+high-probability estimates below. The argument is by
+subsequences, allowing simultaneous estimates for every
+fixed degree by imposing them through a sufficiently
+slowly growing degree.
+
+\paragraph{Removing the shifts on high levels.}
+We recall the estimates in \cite[section on detecting
+coefficients by high derivatives]{exact}. For a polynomial
+$p_0$ of any fixed bounded degree and a score
+\[
+  D=p_0+\sum_{i=1}^m\sum_{r=0}^u Q_{ir}(X)\phi^{(r)}(w_i^\top X),
+  \qquad \deg Q_{ir}\le r ,
+\]
+at any fixed order $u$, there is a fixed $K$ such that
+\[
+  \|\Pi_{\ge K}D\|_2^2\lesssim
+      \sum_{i,r}\|Q_{ir}\|_2^2\lesssim\|D\|_2^2,
+     \qquad
+  \sum_{j\ge0}(1+j)\|\Pi_jD\|_2^2\lesssim \|D\|_2^2 .
+\]
+These estimates hold uniformly, with constants depending
+on the degree bounds and $M$. Take $p_0=0$ and expand $F$
+in the shifts through order $u$ with $\beta(u+1)>M/2$.
+Here $Q_{ir}=b_i(h_i^\top X)^r/r!$ after multilinear
+reduction, with second norm at most $C_u |b_i|\delta^r$
+by moment bounds on linear forms in signs. The summed
+Taylor remainder has second norm $O(\sqrt m\,|b|\delta^{u+1})$
+by the same argument and bounded derivatives. The order-zero
+coefficients give $|b|\lesssim\|F\|_2+o(|b|)$.
+Thus $|b|=O(1)$. Applying the high-level bound to just the
+terms with $r>0$ gives, with the same $K$,
+\begin{equation}\label{eq:high}
+     G=\Pi_{<K}F+\sum_i b_i\Pi_{\ge K} f_{w_i},
+             \qquad \|F-G\|_2=o(1).
+\end{equation}
+Using the estimates again, with $u=0$ and $p_0$ of degree
+below $K$, shows that $\sum_j(1+j)\|\Pi_jG\|_2^2=O(1)$.
+
+\paragraph{One Fourier level as an array.}
+Fix an odd $t>\max(K,4M+4)$. For any fixed level $q$
+and function $U$, let $T_q(U)$ be the symmetric tensor
+whose entry at $(i_1,\ldots,i_q)$ is
+$\widehat U(\{i_1,\ldots,i_q\})/\sqrt{q!}$ on distinct
+indices and zero on repeated indices. Its Frobenius norm
+is $\|\Pi_qU\|_2$. For every fixed $q\ge t$,
+uniformly in vectors $z$ of bounded length, we have
+\begin{equation}\label{eq:approx}
+   T_q\left(\sum_i z_i f_{w_i}\right)
+     =\gamma_q\sum_i z_i w_i^{\otimes q}+o(1)
+             \quad\text{in Frobenius norm},\qquad
+   \gamma_q=\frac{\E\phi^{(q)}(Z)}{\sqrt{q!}},\quad Z\sim N(0,1).
+\end{equation}
+In particular $\gamma_t\ne0$ since the Fourier transform of
+$\phi'$ is positive, as in \cite{tensors}.
+
+To verify \eqref{eq:approx}, with high probability
+$\max_i||w_i|-1|$, $\max_i|w_i|_\infty$ and
+$\max_{i\ne j}|w_i^\top w_j|$ are all
+$O((\log d)/\sqrt d)$ by Gaussian concentration.
+On a single row the claim follows from the central
+difference identity
+\[
+  \widehat f_w(S)
+   =\Big(\prod_{j\in S}w_j\Big)\E\phi^{(q)}(w^\top X^{(S)}),
+                 \qquad |S|=q ,
+\]
+where $X^{(S)}$ replaces those coordinates by independent
+uniform variables on $[-1,1]$. The expectation tends
+uniformly to $\E\phi^{(q)}(Z)$ by the central limit theorem
+for infinitesimal bounded summands with total variance
+tending to one. The squared mass of $w^{\otimes q}$
+on repeated indices is $O_q(|w|_\infty^2)$ for bounded $|w|$.
+
+For two distinct rows, pair any two of their tensors in
+\eqref{eq:approx}. Pairing the two tensor powers costs
+$O(((\log d)/\sqrt d)^q)$. If at least one of the two arrays
+is a Fourier tensor then only distinct indices occur.
+Conditionally on the magnitudes the pairing is a homogeneous
+multilinear polynomial of degree $q$ in the independent signs
+of the coordinatewise products of the two rows. Indeed the
+expectation in the difference identity depends only on
+magnitudes. The polynomial has second norm at most
+$C_q d^{q/2}((\log d)/\sqrt d)^{2q}$ on the coordinate
+bound above. Hypercontractivity at order $C\log d$
+and a union bound over pairs give costs at most
+$d^{-q/2}(\log d)^{O_q(1)}$ simultaneously. Consequently
+the errors in the single-row approximations have Gram
+matrix of operator norm $o(1)$ by absolute row sums, since
+$m\le d^M$. This proves \eqref{eq:approx}.
+
+\paragraph{Flattening and contraction estimates.}
+Set
+\[
+    c_i=b_i\mathbf1_{|b_i|\le d^{-\epsilon}},\qquad
+    W=\sum_i c_i\Pi_t f_{w_i},\qquad
+    V=G-W .
+\]
+Pass to a subsequence with $|c|\to a$. Suppose for a
+contradiction that $a>0$. The Gram matrix of the powers
+$w_i^{\otimes t}$ is $I+o(1)$ in operator norm by the
+inner product bounds. Therefore
+\[
+  \|W\|_2^2\to v=\gamma_t^2 a^2>0,\qquad
+  \ip{W}{V}=o(1),
+\]
+where the last estimate uses $c^\top(b-c)=0$.
+
+Splitting the $t$ slots of $T_t(W)$ into any two nonempty
+groups gives a matrix of operator norm $o(1)$. Indeed, by
+\eqref{eq:approx}, up to the scalar and a negligible error
+it is a product $U_r\diag(c)U_{t-r}^\top$, where
+$U_j$ has columns $w_i^{\otimes j}$ and we may assume
+$t-r\ge t/2$. The matrix $U_{t-r}$ has bounded norm by
+the same Gram argument since $t>4M+4$. For unit $u$,
+\[
+  |U_r\diag(c)u|^2
+    \le C_t \max_i |c_i|^2+
+    O_t((\log d)/\sqrt d)\Big(\sum_i|c_i u_i|\Big)^2=o(1).
+\]
+This proves the claim uniformly. In particular, writing
+$\partial_j$ for the half difference on bit $j$,
+$\max_j\|\partial_j W\|_2=o(1)$, since the squared row
+norm in the one-slot flattening is
+$\|\partial_j W\|_2^2/t$.
+
+Contracting $r$ slots of $T_t(W)$ against $r$ slots
+of $T_q(V)$ or of $T_t(W)$ itself means identifying
+and summing those indices. Whenever $1\le r<t$ the
+result has Frobenius norm $o(1)$ by the preceding
+operator bound and bounded Frobenius norm of the
+other tensor. For $r=t<q$, use \eqref{eq:approx}
+on both tensors. The errors again cost $o(1)$ since
+contraction is bounded by the product of Frobenius norms.
+Apart from constants, what remains is
+\[
+       \sum_{i,j} c_i b_j(w_i^\top w_j)^t
+                           w_j^{\otimes(q-t)}.
+\]
+The off-diagonal norm is
+$O_{q,t}(m((\log d)/\sqrt d)^t)=o(1)$ by
+Cauchy--Schwarz. The diagonal part is $U_{q-t}\diag(c)$
+applied to a bounded vector, again $o(1)$ by the
+same weighted estimate, valid at any fixed positive order.
+The scalar contractions at $r=t=q$ are exactly the
+inner products given above.
+
+\paragraph{Gaussian independence.}
+For any fixed $J\ge t$, let $V_J=\Pi_{\le J} V$.
+The preceding contractions imply
+\begin{equation}\label{eq:der}
+    \sum_j(\partial_j W)^2=t v+o(1),\qquad
+    \sum_j\partial_j W\partial_j V_J=o(1)
+                    \quad\text{in second norm}.
+\end{equation}
+Here is the discrete calculation. For another polynomial $D_q$
+on level $q$, the sum of derivative products with $W$
+is
+\[
+   \sum_{|I|=t,\,|L|=q}|I\cap L|\,
+                 \widehat W(I)\widehat D_q(L)\chi_{I\triangle L}.
+\]
+Group by $r=|I\cap L|\ge1$. For each ordered split of
+the output set into $I\setminus L,L\setminus I$ of the
+required sizes, the sum over the common indices is a
+tensor contraction up to a fixed factorial factor.
+Repeated indices contribute zero, and the two groups of
+remaining indices must be disjoint. Thus by Cauchy--Schwarz
+over the bounded number of splits, its second norm is
+bounded by a fixed multiple of the contraction's Frobenius
+norm. The constant term for $q=t$ is
+$t\ip{W}{D_q}$ exactly. This proves \eqref{eq:der}.
+
+For real $u,z$ set $D=uW+zV_J$. Walsh orthogonality gives
+\[
+  \E W e^{iD}=\frac1t\sum_j\E (\partial_jW)\partial_j(e^{iD}).
+\]
+Replace the last derivative by $i e^{iD}\partial_jD$.
+The error is bounded by a constant times
+\[
+    \sum_j\E|\partial_jW|\,|\partial_jD|^2
+    \le \max_j\|\partial_jW\|_2\sum_j\|\partial_jD\|_4^2=o(1).
+\]
+Indeed the one-bit Taylor error is at most
+$C|\partial_j D|^2$, and the last sum is bounded by
+fixed-degree hypercontractivity and Parseval. By
+\eqref{eq:der}, for $\psi(u,z)=\E e^{iD}$,
+\[
+          \partial_u\psi=-uv\psi+o(1)
+\]
+uniformly on compact intervals. Integrating gives
+$\psi(u,z)=e^{-u^2v/2}\psi(0,z)+o(1)$.
+Since $\|V-V_J\|_2\lesssim J^{-1/2}$ by \eqref{eq:high}
+and the following energy estimate, we can let $J$ grow
+after taking the limit in dimension. Every weak subsequential
+limit of $(W,V)$ therefore has first coordinate $N(0,v)$
+independent of the second. Such limits exist by bounded
+second moments. Hence the sum has strictly positive probability
+in $(-1/2,1/2)$ in any such limit, contradicting
+$\Pp_X(|F|<1)=o(1)$ and \eqref{eq:high}. This proves
+the lemma.
+\end{proof}

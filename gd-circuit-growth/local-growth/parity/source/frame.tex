@@ -1,0 +1,200 @@
+\section{Random rows and their derivatives}\label{sec:frame}
+The estimates in this section are independent of the training
+algorithm. They also explain the usefulness of the width range.
+The low degrees have many representatives. The remaining
+features are nearly orthogonal, even in operator norm.
+
+For $j\ge0$ write $H_j(z)=\partial^j H(z)$, with the derivative
+indices put in a single Euclidean tensor space. Thus $H_j(z)$ is
+an operator from the high-degree function space to that tensor
+space. Define $L_j(z)$ likewise. Without an argument these
+operators are stacked over the rows under consideration. Norms
+of contracted derivative tensors will be Hilbert--Schmidt unless
+specified otherwise. Put $a_0=0$, $a_j=\lceil j/2\rceil/2$ for $j>0$.
+All derivative orders in the proof are fixed independently of $d$.
+
+\begin{lemma}[One row]\label{lem:row}
+The entry of $B^2$ on a fixed odd level $\ell<k$ is comparable
+to $m/d^\ell$. For every $z$,
+\begin{equation}\label{eq:rowop}
+ \|H_j(z)\|\lesssim d^{-a_j},\qquad
+ \|L_j(z)\|\lesssim M^{-1/2}d^{-a_j}.
+\end{equation}
+With $z$ standard Gaussian and $v,u$ deterministic, except with
+probability at most $d^{-C}$ for any prescribed $C$,
+\begin{equation}\label{eq:rowmom}
+ |H_j(z)v|\pl b^{-1}|v|,\qquad
+ |L_j(z)u|\pl m^{-1/2}|u| .
+\end{equation}
+The same estimates hold in second moment without the logarithms.
+For contractions against $j$ unit vectors in place of an arbitrary
+unit tensor in \eqref{eq:rowop}, $a_j$ can be replaced by $j/2$.
+\end{lemma}
+\begin{proof}
+For a set $T$ of fixed cardinality $\ell$ the coefficient at
+$\chi_T$ is exactly
+\begin{equation}\label{eq:difference}
+ d^{-\ell/2}\left(\prod_{\nu\in T}z_\nu\right)
+ \E\phi^{(\ell)}\left(
+   \sum_{\nu\notin T}w_\nu X_\nu+
+   \sum_{\nu\in T}w_\nu V_\nu\right)
+\end{equation}
+with independent uniform $[-1,1]$ variables $V_\nu$, by repeated
+central differences. At a Gaussian row the expectation inside
+converges in probability to $\E\phi^{(\ell)}(G)$ by the central
+limit theorem, and boundedness gives convergence of second
+moments after multiplying by the fixed Gaussian monomial.
+For odd $\ell$ the limiting factor is nonzero with sign
+$(-1)^{(\ell-1)/2}$. Indeed the Fourier transform of
+$\lambda\operatorname{sech}^2(\lambda x)$ equals
+$(\pi t/\lambda)/\sinh(\pi t/(2\lambda))>0$ (by the beta
+integral). Differentiating an even number of times and averaging
+against a Gaussian gives the sign. Symmetry under signs and
+permutations proves the assertion about $B$.
+
+The unprojected $j$th derivative contracted with a function $v$
+lists $d^{-j/2}$ times the coefficients of
+$v(X)\phi^{(j)}(w^\top X)$ at all products of $j$ bits, with
+repetitions allowed. The maximum multiplicity of a character in
+this list is $O_j(d^{\lfloor j/2\rfloor})$, giving
+\eqref{eq:rowop} by Parseval. For unit vectors the directional
+bound follows by H\"older's inequality and the Rademacher moment
+bounds. In addition, the squared Hilbert--Schmidt norm of the
+unprojected derivative as an operator is $O_j(1)$, by summing
+over its $d^j$ indices.
+
+The expected squared operator (the expectation of $H_j^\top
+H_j$ for a single row) is diagonal by sign symmetry, constant
+on levels by permutation symmetry. For $k\le\ell\le d-k$ each
+entry is $O(d^{-k})$ by the trace bound. The uppermost levels
+are harmless. For a smooth function $\psi(w^\top X)$ the total
+Fourier weight above $d/2$ is $O_r(d^{-r}|w|^{2r})$ for every
+fixed $r$ with $\psi^{(r)}$ bounded. Indeed summing the squared
+$r$-fold differences over distinct coordinates counts level $\ell$
+with multiplicity $\binom{\ell}{r}$ when using unordered sets, and
+\eqref{eq:difference} with the undifferenced bits held fixed bounds
+the sum. Multiplication by $j$ bits shifts degree by at most $j$.
+This proves the high-degree second moment estimate. On each low
+level the same trace argument before dividing by $B$ gives
+$O(d^{-\ell})$, hence $O(1/m)$ afterwards.
+
+For clarity, the second moment bounds yield the required tails
+even for the nonpolynomial activation. For a Hilbert-valued
+function $f$ of a standard Gaussian,
+\[
+ \||f|\|_{L^{2p}}\le \||f|\|_{L^2}
+       +C p\,\||\partial f|_{\Fr}\|_{L^{2p}}
+ \qquad(p=2^j,\ j\ge0).
+\]
+This follows by Gaussian Poincar\'e on $|f|^p$, H\"older, and
+iteration on dyadic powers, using a smooth approximation at
+zero. Apply this successively to the derivative tensors up to
+an order greater than $2k+4$. At the last order
+\eqref{eq:rowop} is sufficient even deterministically. Taking
+$p$ comparable to $\log d$ and using Markov's inequality gives
+\eqref{eq:rowmom}.
+\end{proof}
+
+\begin{lemma}[Stability of the random matrices]\label{lem:mat}
+There is a constant $\sigma^2>0$ such that simultaneously on
+every row list with
+$\max_i|z_i-z_i^0|\le(\log d)^C$, for any fixed $C$,
+\begin{align}
+ \|L^\top L-I\|&\pl 1,&
+ \|HH^\top-\sigma^2 I\|&\pl d^{-1/2}, \label{eq:grams}\\
+ \|L_j\|&\pl 1,&
+ \|H_j\|&\pl d^{-1/2}\qquad (j\ge1).\label{eq:stacks}
+\end{align}
+The estimates include any single deletion. Here $\sigma^2$ is
+the squared error of the best polynomial approximation of
+$\phi(G)$ of degree less than $k$ in Gaussian mean square.
+Moreover, when $|z-z_i^0|\pl1$,
+\begin{equation}\label{eq:RE}
+ |R(z)-r(z)|+
+ |\partial(R-r)(z)|+|\partial^2(R-r)(z)|_{\Fr}
+ \pl d^{-1/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At initialization apply the matrix Bernstein inequality to
+$L^\top L$, using \eqref{eq:rowop} and $\E L^\top L=I$.
+For a stack with $j\ge1$ apply the same inequality, or matrix
+Chernoff, to the sum of the positive squared operators of single
+rows. For $H_j$ the norm of its expectation is at most
+$Cm/b^2\le C/d$ and the single-row bound is $C/d$. For $L_j$
+they are $O(1)$ and $O(M^{-1})$, so in fact
+$\|L_j^0\|\lesssim1$. For the exponentially large high-degree
+space we use the intrinsic-dimension version of matrix Chernoff.
+Equivalently, the trace Laplace bound applied to
+$\tr(\exp(\theta\sum X_i)-I)$ for independent
+$0\le X_i\le K I$ is at most
+\[
+ u\exp(u\|\textstyle\sum\E X_i\|)\,\tr(\textstyle\sum\E X_i),
+ \qquad u=(e^{\theta K}-1)/K .
+\]
+This follows from the matrix Laplace transform bound
+\cite{tropp} by subtracting the dimension. Here the trace is
+polynomial and $\theta=1/K$ suffices. For the low stacks, an
+ordinary dimension factor is polynomial and Chernoff at a large
+constant threshold gives exponentially small probability.
+
+We give the off-diagonal argument for $H^0$ since replacing the
+operator bound by a sum over a row would lose high powers of $d$.
+Let $T$ be the off-diagonal Gram matrix. Use a random partition
+$I,I^c$ with independent fair membership. Conditional on the rows
+in $I$, each cross column has second moment bounded by
+$C b^{-2}\|H^0_I\|^2 I_{\rm id}$ by Lemma~\ref{lem:row}. Truncate
+columns with norm above $\sqrt m\, b^{-1}\poly$, an event of
+arbitrarily small polynomial probability by the same lemma and
+a union bound. Applying matrix Chernoff to the sum of outer
+products gives, except with arbitrarily small polynomial
+probability,
+\[
+ \|T_{I,I^c}\|\pl (\sqrt m/b)(1+\|H^0_I\|).
+\]
+For a fixed $T$, $\|T\|\le 4\E_I\|T_{I,I^c}\|$ by padding with
+zeros. With high probability over the rows the conditional bad
+partition probability is at most $d^{-10k}$ by Markov, and
+$\|T\|\le 2m$ always. Using $\|H^0_I\|\le(1+\|T\|)^{1/2}$
+now gives $\|T\|\pl\sqrt m/b$.
+
+At every initial row $|w|=1+O(d^{-1/2}\poly)$ and
+$|w|_\infty\pl d^{-1/2}$. Replacing signs by Gaussians one at
+a time in expectations of smooth functions costs
+$O(\sum |w_j|^3)$ by Taylor's theorem. By
+\eqref{eq:difference} the total weight on each fixed odd level
+$\ell<k$ equals $(\E\phi^{(\ell)}(G))^2/\ell!$ up to
+$O(d^{-1/2}\poly)$, using the multinomial expansion and bounding
+repeated indices by $O_\ell(|w|_\infty^2)$.
+The total weight is $\E\phi(G)^2$ to the same precision. This
+gives the diagonal claim by the Gaussian Hermite expansion and
+$\sigma^2>0$ since $\phi$ is not a polynomial.
+
+Taylor expansion gives the uniform statements. For instance the
+order-$r$ term in $H_j-H_j^0$, applied to any vector $v$, has
+norm at most $\max_i|z_i-z_i^0|^r |H_{j+r}^0 v|/r!$.
+At a sufficiently high fixed order the deterministic remainder
+using \eqref{eq:rowop} separately at each row and losing
+$\sqrt m$ is negligible. The same argument applies to $L$.
+Finally \eqref{eq:difference} for $S$ gives \eqref{eq:RE}:
+the scalar factor multiplying the monomial differs from $c_k$
+by $O(d^{-1/2}\poly)$, and its first and second derivatives
+have Hilbert--Schmidt norms $O(d^{-1/2})$ by the same multiplicity
+estimate as in \eqref{eq:rowop} (replace $k$ signs by bounded
+uniform variables, conditioning on them).
+\end{proof}
+
+We record a useful refinement. Suppose that rows move by at most
+a fixed power of $\log d$, and that outside a subset specified by
+$|(z_i^0)_S|\ge (\log d)^{1/4}$ their movements are $o(1)$
+uniformly. Then
+\begin{equation}\label{eq:locframe}
+ \|L^\top L-I\|=o(1),\qquad \|L_j\|\lesssim1 .
+\end{equation}
+Indeed the initial $L_j$ stacks restricted to this subset have
+norm smaller than any inverse logarithm. For the mean of their
+squares use Cauchy--Schwarz, the fourth moment proof of
+Lemma~\ref{lem:row} with fixed $p$, and the Gaussian tail.
+Matrix Chernoff with the same single-row bound as before gives
+the claim. Apply the preceding Taylor argument on the two sets
+separately. A deletion costs $O(M^{-1})$ in the low Gram matrix.

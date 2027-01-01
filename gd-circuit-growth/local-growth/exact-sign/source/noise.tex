@@ -1,0 +1,152 @@
+\section{When a random part of a target behaves like noise}
+\label{sec:noise}
+
+At some movement radii a sparse polynomial score can be
+learned perfectly while the sign of a dense polynomial of
+the same degree is unpredictable. We prove this by allowing
+an arbitrary deterministic part of a target and adding a
+random function. All coefficients of this function are
+revealed to the classifier. They are drawn only once.
+
+Let $A$ be any deterministic score and put
+\[
+       Z=A+U,\qquad Y=\sg Z ,
+\]
+where $U$ is a centered Gaussian field on the cube,
+independent of initialization, with variance one at each
+point. Assume its covariance as an operator on $L^2(X)$ has
+norm at most $d^{-\rho+o(1)}$ for fixed $\rho>0$.
+Thus $\E_U\ip{U}{f}^2\le d^{-\rho+o(1)}\|f\|_2^2$ for
+every $f$. For example $U$ can have independent Gaussian
+Fourier coefficients with variances summing to one and
+each at most $d^{-\rho+o(1)}$.
+
+\begin{theorem}[Noise comparison]\label{th:noise}
+Consider the radius class \eqref{eq:radius}, including direct
+evaluation, with $m=d^{\alpha+o(1)}$ and $\beta>0$.
+Suppose $\rho>\alpha+1-2\beta$ and, for free readouts,
+$\rho>\alpha$. With high probability, uniformly in all
+admissible scores $F$,
+\[
+ \Pp_X(\sg F\ne Y)
+   =\E_X\Phi\big(-(\sg F)A\big)+o(1),
+\]
+where $\Phi$ is the standard normal distribution function.
+In particular the best error is at least
+$\E_X\Phi(-|A|)-o(1)$. This is sharp if $A$ can be
+approximated in second norm after positive scaling.
+\end{theorem}
+
+For $A=0$ and $U$ with equal coefficient variances on the
+full odd level $l$ and zero elsewhere, we can take $\rho=l$.
+The sign error is $1/2+o(1)$ if $A_l<0$ in the notation of
+Section~\ref{sec:dense}. If $A_l>0$, the dense approximation
+there gives vanishing sign error. Indeed condition on $U$,
+whose second norm tends to one in probability by independence.
+The constructed score approaches it after scaling, and the
+expected mass of points with $|U|\le\epsilon$ is $O(\epsilon)$
+by the one-point normal law. Thus in the example of
+Section~\ref{sec:dense}, at width $d^2$ and radius $d^{-1/6}$,
+a random full degree-five score is unpredictable in sign
+even though votes among $d^{1/4}$ disjoint five-bit
+parities can be predicted with vanishing error.
+
+\begin{proof}
+Normalize each nonzero readout vector to unit length.
+Handle the zero predictor as a separate constant decision.
+Uniformly over these normalized scores and along every
+sequence of banks satisfying \eqref{eq:regularbank},
+\[
+        \lim_{\epsilon\downarrow0}\limsup_{d\to\infty}
+             \sup_F \Pp_X(|F|\le\epsilon)=0
+\]
+by the good leaf argument of Theorem~\ref{th:radius}.
+The
+coefficient at order zero gives a uniform lower bound
+on each restricted second norm by Lemma~\ref{lem:norm},
+and the uniform Taylor remainder tends to zero. This
+argument does not require a noncritical exponent.
+
+For a class $\mathcal C$ of scores write
+\[
+  w(\mathcal C)=
+       \E_W\sup_{F\in\mathcal C}\ip{W}{F}
+\]
+where $W$ is standard normal in $L^2(X)$, with identity
+covariance. We use Gaussian comparison in the following form.
+For two centered Gaussian processes on the same index set,
+if all pairwise squared distances in expectation are smaller
+for the first, its expected supremum is smaller as well.
+For completeness, on a finite set interpolate independent
+copies by $\sqrt t\,G_{\rm larger}+\sqrt{1-t}\,G_{\rm smaller}$
+and use $\lambda^{-1}\log\sum_i e^{\lambda x_i}$ in place
+of the maximum. By Gaussian integration by parts its mean
+derivative is $\lambda/4$ times the expected sum of the
+pairwise distance increases weighted by $p_ip_j$, where
+$p_i=e^{\lambda x_i}/\sum e^{\lambda x_j}$. This proves
+the claim on sending $\lambda$ to infinity. Finite nets
+suffice here by continuity and compactness.
+
+For the normalized radius class $\mathcal C$ we have
+\[
+ w(\mathcal C)\lesssim
+ \begin{cases}
+    \sqrt m\,d^{1/2-\beta}&\text{fixed readouts},\\
+    \sqrt m(1+d^{1/2-\beta})&\text{free readouts}.
+ \end{cases}
+\]
+Indeed for one row its output map from $h_i$ to $L^2(X)$
+is Lipschitz with fixed constant on the unit ball by fixed
+moments of linear forms. The supremum of the absolute
+Gaussian pairing with the change from zero displacement
+has second norm $O(d^{1/2-\beta})$. To see this, telescope
+between nets in the displacement ball of mesh
+$2^{-j}d^{-\beta}$, starting at zero. There are at most
+$\exp(Cjd)$ pairs of consecutive approximants at step
+$j\ge1$ and each Gaussian increment has standard deviation
+$O(2^{-j}d^{-\beta})$. The second norm of the maximum
+absolute increment costs at most an extra $O(\sqrt{jd})$
+by Gaussian tails. Sum over $j$ and apply Cauchy--Schwarz
+in the readouts. At zero displacement the expected
+supremum is zero for fixed readouts and at most $\sqrt m$
+for free readouts.
+
+Replace both signs by a smooth odd function $\psi$ bounded
+by one and agreeing with sign outside $[-\epsilon,\epsilon]$.
+For fixed $\epsilon$ consider the centered process
+\[
+       \ip{\psi(F)}{\psi(A+U)-\E_U\psi(A+U)} .
+\]
+Its expected supremum is at most
+$C_\epsilon d^{-\rho/2+o(1)}w(\mathcal C)$.
+Indeed subtract an independent copy inside the supremum,
+which can only increase its expectation by Jensen.
+Interpolate from the copy to $U$ by rotation through a
+quarter circle. At each angle the rotated field and its
+velocity are independent copies. By integrating the derivative
+and taking suprema inside the integral, it suffices to bound
+the expected supremum of
+\[
+         \ip{\psi(F)}{\psi'(A+U)U'}
+\]
+where $U'$ is independent. Conditional on $U$, this centered
+Gaussian process has root mean squared increments bounded by
+$C_\epsilon d^{-\rho/2+o(1)}\|F-F'\|_2$ by the covariance
+assumption and Lipschitz continuity. Gaussian comparison
+proves the asserted bound.
+
+The bound tends to zero by hypothesis. To control absolute
+values, fix one normalized score and bound the absolute
+value there by $O_\epsilon(d^{-\rho/2+o(1)})$ in expectation
+by the same rotation. The expected range is bounded by
+twice the supremum estimate by applying it to both signs.
+The constant decision is handled in the same way.
+Undo smoothing using uniform small-ball control of $F$ and
+the expected $O(\epsilon)$ mass of $|A+U|\le\epsilon$.
+Taking $\epsilon$ to zero proves the uniform comparison,
+since for a fixed decision the error averaged over $U$
+is given by $\Phi$. Finally the cost of choosing the wrong
+sign of $A$ in the comparison is at most
+$|2\Phi(A)-1|\lesssim |A|$, hence is bounded in expectation
+by a constant times the second-norm approximation error.
+\end{proof}

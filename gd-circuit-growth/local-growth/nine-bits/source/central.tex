@@ -1,0 +1,141 @@
+\section{Checking the finite passage}\label{sec:central}
+
+The remaining part of Proposition~\ref{prop:trap} concerns
+$1\le P\le120$. The 279 rows of \texttt{tube.dat} specify
+278 intervals. Each row gives $16P$ and then lower and upper
+bounds for each of $a,D,w$, in that order, scaled by $10^9$.
+Between neighboring knots interpolate each bound linearly.
+Only the inequalities these integers satisfy are used in
+the proof. In particular the method for proposing the integers
+plays no role.
+
+\paragraph{What is checked.}
+Write $g=\dot P/a$, $j=\dot D/a$, $V=\dot w/(aw)$ using
+the expressions in \eqref{eq:field} after cancellation.
+Verify $g>0$ everywhere. For a face specified by $y=B_0(P)$,
+verify the corresponding expression in the table is positive
+at the lower boundary or negative at the upper:
+\[
+\begin{array}{c|l}
+ y&\text{expression at its boundary}\\ \hline
+ a&\mathcal T-a\mathcal Q-a g B_0'\\
+ D& j-g B_0'\\
+ w& wV-g B_0'
+\end{array}
+\]
+At a constant positive $w$ boundary test $V$; constant
+$w=0$ is invariant. The $a$ bounds are positive. For
+every test except the $a$ boundary, the expression is affine
+in $a$ so both endpoints suffice. Each test thus involves
+at most three independent parameters in $[0,1]$:
+the fractional position along a knot interval and the
+fractions between the bounds for each free variable among
+$D,w$. The program \href{verification/tube.cpp}{\texttt{tube.cpp}}
+checks the inequalities by recursive bisection. If any test
+is inconclusive at depth 36 the verification fails.
+There are 28,164 cell tests including parents, reaching
+depth nine.
+
+\subsection{Enclosing the Gaussian moments}
+
+For the numerical checks we need rigorous bounds for
+$M_j(Z,w)$ on boxes in two variables.
+\href{verification/make_table.py}{\texttt{make\_table.py}}
+first encloses all derivatives through index 11 on a grid.
+Use $w=0,1/128,\ldots,1$ with $Z=0,1/32,\ldots,10$,
+extended to 40 when $w=0$. Reflection gives negative $Z$.
+The table generator uses Arb at 144-bit precision, exporting
+each value as an integer in units $2^{-40}$ and checking that
+the error is smaller than two such units.
+
+Here are the Fourier series and absolute error bounds used
+for this step. The Fourier transform of $\phi'=\sech^2$
+is $\pi t/\sinh(\pi t/2)$. For example integrate
+$e^{-itz}\sech^2 z$ on a rectangle shifted up by $i\pi$;
+the double pole at $i\pi/2$ has residue $it e^{\pi t/2}$
+and the vertical edges vanish in the limit. Average over
+Gaussian translations to insert $e^{-wt^2/2}$, then
+periodize with period 128. Integrating the derivative
+series from zero for index 0 and differentiating it for
+higher indices gives
+\[
+ \frac{2}{128}\big(\mathbf1_{\{j=0\}}Z+\mathbf1_{\{j=1\}}\big)
+ +\Delta\sum_{l\ge1}
+    \frac{t_l^j e^{-w t_l^2/2}}{\sinh(\pi t_l/2)}
+        \sin(t_lZ+j\pi/2),\qquad
+ \Delta=2\pi/128,\quad t_l=l\Delta .
+\]
+The index-zero expression uses oddness. For $j\ge1$ the
+difference from $M_j$ is the sum of nonzero translated
+copies. For $j=0$ integrate the corresponding error for $j=1$.
+
+At real $y$ and complex $|u|\le1$,
+$|\phi'(y+u)|\le4(\cos 1)^{-2} e^{2-2|y|}$.
+Cauchy's estimate gives the same bound times $(j-1)!$
+for the real derivative of index $j\ge1$. Gaussian translation
+of variance at most one costs at most $e^2$ on this envelope.
+Summing over both directions at distances at least $128l-40$
+for $l\ge1$, and allowing length 40 for the integral at
+index 0, bounds the error by
+\[
+                  10^5 j!\,e^{-2(128-40)} .
+\]
+For computation truncate at $l=2047$, so $t_{2047}>100$.
+The omitted sum in absolute value is at most
+$4\cdot100^j e^{-150}$ by comparison to the integral of
+$3t^j e^{-1.5t}$ from 100, whose logarithmic derivative is
+less than $-1$ there for $j\le11$. Both errors are added to
+the enclosing ball of the finite sum computed by a length
+4096 discrete Fourier transform.
+
+\paragraph{Between grid points.}
+For every $j\ge1$ and $w\ge0$ we use the uniform bound
+\[
+    |M_j(Z,w)|\le C_j=\left\lceil4j!/(1.5)^{j+1}\right\rceil .
+\]
+Indeed the inverse Fourier integral is bounded by the
+integral on $(0,\infty)$ of $t^j/\sinh(\pi t/2)$. Expanding
+the denominator reciprocally as a geometric series and
+summing inverse $(j+1)$st powers of odd integers gives the
+display. For index zero $|\phi|\le1$ suffices.
+
+For a point $(Z,w)$ used as expansion center in a cell,
+the checker takes the nearest grid point, verifying its
+indices. First shift the tabulated derivatives in the
+variance coordinate by Taylor expansion in $(w-w_{\rm grid})/2$.
+Each order raises the derivative index by two. Stop at
+the last index at most 11 and use the global bound $C_j$
+for the next index in the remainder. Then shift in $Z$,
+raising the index by one each time through 11 and using
+$C_{12}$ for the remainder. This yields $M_j$ at the
+center through index seven.
+
+\subsection{Tracking shared variables in the inequalities}
+
+Inside a cell the checker uses affine forms
+$c+\sum_{i=1}^3 b_i t_i$ with $|t_i|\le1$ and interval
+coefficients. In a product retain the constant and linear
+terms and add to the constant interval a symmetric error
+bounded by the product of the two sums of absolute linear
+coefficient bounds. This encloses the quadratic terms
+and avoids losing cancellation in the first-order terms.
+
+To return $M_j$ for $0\le j\le3$ in this form, expand to
+first order at the center just described. If $u,v$ bound
+the absolute increments in $Z,w/2$, the additional radius is
+\[
+ \tfrac12(u^2 H_{j+2}+2uv H_{j+3}+v^2 H_{j+4}),
+\]
+where $H_l$ bounds $|M_l|$ over the cell by the center
+value in absolute value plus $u C_{l+1}+v C_{l+2}$,
+or the global bound if smaller. The variance center is
+checked to lie in $[0,1]$, as does every true variance
+in the cell.
+
+All interval endpoints in the finite passage are integers
+times $2^{-40}$, with 128-bit intermediate products and
+outward rounding using signed integer division. Range
+checks precede narrowing to 64 bits. Thus the tests give
+enclosures of the exact field of \eqref{eq:field}.
+Together with Section~\ref{sec:ends} they prove
+Proposition~\ref{prop:trap}.\hfill$\square$

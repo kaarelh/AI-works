@@ -1,0 +1,157 @@
+\section{The competition between rows}\label{sec:early}
+Without coupling through the fitted output, the leading equation
+for each row is
+\begin{equation}\label{eq:scalar}
+ \zeta_i'=\sigma^{-2}r(\zeta_i)\partial r(\zeta_i),\qquad
+ \zeta_i(0)=z_i^0 .
+\end{equation}
+Only the $k$ coordinates in $S$ change. Each preserves its sign,
+and their squares increase by the same amount $v$. Write
+$\gamma=2c_k^2/\sigma^2$. Up to explosion,
+\begin{equation}\label{eq:explode}
+ v'=\gamma\prod_{j\le k}((z_{ij}^0)^2+v),\qquad
+ T_i=\gamma^{-1}\int_0^\infty
+ \frac{\dif v}{\prod_{j\le k}((z_{ij}^0)^2+v)} .
+\end{equation}
+Let
+\[
+ \tau_c=\frac1{\gamma(k-1)}
+       \left(\frac{k}{2\log m}\right)^{k-1},
+ \qquad B_0=(\log d)^{20}.
+\]
+The following facts hold with probability tending to one.
+\begin{enumerate}
+\item The smallest $T_i$ is $(1+o(1))\tau_c$. It is unique,
+and the gap to the second smallest is at least
+$\tau_c/(\log d)^4$.
+\item Let $\tau_0$ be the first time any $v$ reaches $B_0^2$.
+Its row $*$ is the unique minimizer above. Every other row has
+$|(\zeta_i)_S|< B_0/10$ through
+$\tau_0+\tau_c/(3(\log d)^4)$.
+\item Put $h(\tau)=1+\max_i|(\zeta_i(\tau))_S|$.
+Then
+\begin{equation}\label{eq:gron}
+ \int_0^{\tau_0} h^{2k-2}\,\dif\tau=O(\logp).
+\end{equation}
+The corresponding assertion holds after removing row $*$
+through the longer interval in item 2. The rows with
+$|(z_i^0)_S|\le(\log d)^{1/4}$ have $o(1)$ displacement in either
+case.
+\end{enumerate}
+For item 1 use polar coordinates on $\R^k$. By arithmetic versus
+geometric mean, $T_i$ is minimized on each sphere at equal
+absolute coordinates, and its minimum at squared radius $u$ is
+$(k/u)^{k-1}/(\gamma(k-1))$. The maximum of $m$ independent
+$\chi^2_k$ variables is $(2+o(1))\log m$, also in any fixed open
+cone. Continuity around an equal direction proves the first claim.
+For the spacing, put $V_i=(\gamma(k-1)T_i)^{-1/(k-1)}$. It is
+$u$ times a function of direction in $(0,1/k]$ almost surely.
+For $V_i\ge c\log m$, the directions where this factor is below
+a sufficiently small fixed constant occur with probability
+$o(1/m)$ by the chi-square tail. On the remaining directions
+the density of $V_i$ there is at most a constant times its upper
+tail, by the bounded hazard of the chi-square distribution.
+Integrating over these directions gives the same bound for the
+restricted density in terms of the full upper tail. Thus the
+chance of two top values within $\varepsilon=o(1)$, with the
+second above $c\log m$ and both directions retained, is
+$O(\varepsilon)$. Indeed with $F$ the distribution function, an
+upper bound is
+$C\varepsilon m(m-1)\int F^{m-2}(1-F)\,\dif F$.
+If only the top exceeds the cutoff take the cutoff smaller,
+using the same maximum estimate for two disjoint halves of the
+sample. This proves the stated gap.
+For item 2 the remaining time after reaching $v$ is at most
+$1/(\gamma(k-1)v^{k-1})$, whereas all initial coordinates are
+$O(\sqrt{\log d})$. Conversely at $B_0^2$ it is at least a
+constant times $B_0^{-2k+2}$. Hence before $\tau_0$,
+$h^{2k-2}\lesssim(\log d)^{k-1}+1/(\min T_i-\tau)$,
+which gives item 3. The final displacement assertion follows
+by integrating \eqref{eq:scalar} with the initial bound, doubling
+it as a stopping threshold.
+
+\paragraph{Control of the reference path.}
+We will stop each independent row of \eqref{eq:scalar} when its
+$v$ reaches $B_0^2$ to evaluate expressions even past its
+explosion. In the interval $[0,2\tau_c]$,
+\begin{equation}\label{eq:refsmall}
+ |L(\zeta)^\top r(\zeta)|\pl \sqrt{m/M}.
+\end{equation}
+Indeed each summand has zero mean by the signs in $S$: every
+low character misses at least one of those signs. By
+\eqref{eq:rowop}, $|L_i|\lesssim1/\sqrt M$ and $|r_i|\pl1$.
+One may cap the initial norm on $S$ by $\log d$, a sign-invariant
+truncation inactive with high probability. The second moment
+bound for the sum and bounded differences for its norm prove
+\eqref{eq:refsmall}, uniformly by a polynomial time grid and
+the polynomial derivative bounds. The estimate survives any one
+deletion.
+
+\paragraph{A neighborhood of the reference path.}
+In this section one can work with all rows through $\tau_0$, or
+with the winning row omitted through the longer interval.
+In formulas involving $h$ take the maximum over the included
+rows. Consider states with $\max_i|z_i-\zeta_i|\le d^{-\nu}$
+for an arbitrarily small fixed $\nu>0$. Then \eqref{eq:locframe}
+holds. We shall also use
+\begin{equation}\label{eq:weighted}
+ \|\diag(q)L_1\|\lesssim h^{k-1}\quad\hbox{if }
+ |q_i|\lesssim 1+|(\zeta_i)_S|^k .
+\end{equation}
+Here $\diag(q)$ weights entire row blocks. To verify it, on
+the exceptional set from \eqref{eq:locframe} the stack beats
+every logarithmic power. On its complement $|(\zeta_i)_S|\le
+2|(z_i^0)_S|$. The proof of \eqref{eq:locframe} works with
+the weight $1+|(z_i^0)_S|^k$ as well, using Cauchy--Schwarz to
+bound the second moment by $C/m$ on unit vectors, and truncating
+at $|(z_i^0)_S|\le \log d$. This in fact gives a constant bound
+there. The same argument works on line segments in the
+neighborhood.
+
+For states satisfying also
+\begin{equation}\label{eq:bootstrapjets}
+ \max_i\left|U_i-\sigma^{-2}r(z_i)\right|\le 1,\qquad
+ \max_i\left|\partial^j\left[
+ H(z)H^\top U+L(z)P\right]_{z=z_i}\right|\le 1
+ \quad(1\le j\le 4k+4),
+\end{equation}
+we have the bounds
+\begin{align}
+ |P|+|U-\sigma^{-2}r(Z)|
+ &\lesssim h^{k-1}|Z-\zeta|+\sqrt m\, M^{-1/2}\poly ,
+ \label{eq:avg1}\\
+ |\mathcal V(Z)-\zeta'|
+ &\lesssim h^{2k-2}|Z-\zeta|+\sqrt m\, M^{-1/2}\poly .
+ \label{eq:avg2}
+\end{align}
+To see the first, insert $(\sigma^{-2}r(Z),0)$ into
+\eqref{eq:saddle}. Use \eqref{eq:RE}, \eqref{eq:grams} and
+\eqref{eq:refsmall}. The difference of $L^\top r$ between
+$Z$ and $\zeta$ is bounded by the mean value theorem and
+\eqref{eq:weighted} since, for example,
+$|(\delta L)^\top q|\le\|\diag(q)L_1\||\delta Z|$.
+For the second use \eqref{eq:avg1} on the term containing
+$U-\sigma^{-2}r$, with the gradient bounded by $O(h^{k-1})$.
+The derivatives of the high predictions contribute at most
+$\max|U_i|\|H_1\|\|H\||U|\pl\sqrt{m/d}$.
+The low derivatives contribute at most
+$\|\diag(U)L_1\||P|$. Finally \eqref{eq:scalar} has local
+Lipschitz bound $O(h^{2k-2})$.
+
+\paragraph{Differential bounds.}
+At the same states the derivatives satisfy
+\begin{equation}\label{eq:lips}
+ |\delta U|+|\delta P|\lesssim h^{k-1}|\delta Z|,
+ \qquad |\delta\mathcal V|\lesssim h^{2k-2}|\delta Z|.
+\end{equation}
+Indeed the right sides for the differentiated saddle system are
+\[
+ (\partial g_i\cdot\delta z_i)_i-H(\delta H)^\top U,\qquad
+ -(\delta L)^\top U .
+\]
+Use \eqref{eq:weighted} and the high derivative bound as above.
+Differentiating $U_i\partial g_i$ then uses the same bounds
+for $\delta U,\delta P,(\delta H)^\top U$, and the local Hessian
+of $g_i$, of size $O(h^{k-2})$. These estimates still hold
+with fixed enlargements of the constants in
+\eqref{eq:bootstrapjets}.

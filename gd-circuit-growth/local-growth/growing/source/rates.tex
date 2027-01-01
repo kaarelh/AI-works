@@ -1,0 +1,284 @@
+
+\section{Following a small-readout neuron with interactions}
+\label{sec:rates}
+
+The remaining task is to justify each growth episode.
+The admissible one-neuron trajectory for the scale
+$\gamma_d$ must remain accurate despite the other
+label correlations allowed in \eqref{eq:cond}.
+We first control those correlations for arbitrary
+dependence on all $d$ inputs.
+
+\begin{lemma}[The unseen part of the target]\label{lem:orth}
+Fix one block $I_j$ and a function $W(X)$ of second
+norm at most $C\sqrt q$ whose projection onto all characters
+with at most two variables outside this block has
+norm $\le d^{-10}$. For each initial row let $e$
+denote its unit direction outside the block. Write
+$w=(u,r e+v)$, $v\perp e$, with $u,r$ in a fixed
+bounded ball. Put $B_W(w)=\E W\phi(w^\top X)$.
+Simultaneously over the initial rows and any polynomial
+number of fixed choices of $j,W$, with high probability,
+for $0\le l\le2$,
+\[
+ \|\nabla^l B_W(w)\|\le
+    C_1 N^{40}\big(d^{-(3-l)/2}
+             +|v|^{3-l}\big)+C_1 d^{-10}.
+\]
+The power 40 can be replaced by any sufficiently
+large fixed power with the corresponding increase in
+$K$. In the proof it suffices that
+$\|W\|_2\le C\sqrt q$.
+\end{lemma}
+\begin{proof}
+Assume the last norm bound and remove the exceptional
+projection, whose tests cost $O(d^{-10})$ by directional
+sign moments. Use a standard Gaussian vector $g$ in
+$p=d-5$ coordinates and replace $re$ by $t g/\sqrt p$;
+a fixed larger bounded range of $t$ covers all $r$
+since $|g|/\sqrt p$ is near one. Freeze the five signs.
+The resulting test on the remaining signs has no
+coefficients in degrees zero through two. Its norm is
+at most $2^{5/2}\|W\|_2$. For the scalar function
+$\psi(s)=\phi(v_0+t s)$ or a fixed derivative in
+$v_0$, test $\psi(g^\top X_{\rm out}/\sqrt p)$
+against this function of the outside signs.
+
+Here is the Gaussian-row bound for this use, where
+the activation need not be odd. The squared norm in
+expectation of the order-$l$ Gaussian derivative
+of the test, including all ordered tensor indices,
+is bounded by $C_l p^{-3}\|W\|_2^2$ for each fixed
+$l$. Indeed its kernel is a smooth Gaussian
+covariance function of the overlap $x^\top x'/p$
+multiplied by its $l$th power. Taylor expansion at
+zero through order five has a remainder with
+Hilbert--Schmidt norm $O(p^{-3})$ by overlap
+moments, including overlaps bounded away from zero
+using boundedness. Each lower power has eigenvalues
+$O(p^{-3})$ on levels at least three, by counting
+products of signs with replacement. The covariance
+kernel uses $\psi^{(l)}$ on the two normal arguments,
+so the constants are uniform on bounded parameter
+ranges. In order six the test derivative has norm
+$O(p^{-3/2}\|W\|_2)$ even pointwise in $g$, since
+the kernel $(x^\top x'/p)^6$ alone has operator
+norm $O(p^{-3})$ on the whole space and the two
+multipliers are bounded.
+
+Iterate Gaussian Poincar\'e on powers of the norm,
+as in \cite{sample}, up to that sixth derivative
+with dyadic moment comparable to $N^2$. Each step
+costs at most $C N^2$. Thus at the row the test
+and its first two Gaussian derivatives are at most
+$O(N^{14}p^{-3/2}\|W\|_2)$ except with probability
+$\exp(-c N^2)$. To convert to physical derivatives
+use the same kernel and proof with $\phi^{(l)}$
+and $l$ explicit factors of $X_{\rm out}/\sqrt p$
+before differentiating in $g$, then multiply by
+$p^{l/2}$. This avoids any division by $t$. Derivatives
+in the five fixed coordinates use just additional
+bounded scalar derivatives and fixed signs.
+A fine polynomial grid on $v_0,t$ suffices by the
+polynomial pointwise bounds. This proves the claim
+at $v=0$. Taylor expansion in $v$ up to order
+two, with third directional derivatives bounded
+by $C\|W\|_2$, proves the displayed bound by the
+arithmetic and geometric mean inequality.
+\end{proof}
+
+In the application take $W=f_R-\gamma_d P V_j$
+where $f_R$ is the high target with completed high
+predictions subtracted. Every other unfinished rule
+is supported entirely on at least three outside
+coordinates, and \eqref{eq:cond} gives the required
+orthogonality up to $d^{-10}$. There are only
+$\exp(O(q))$ choices. The same proof works with
+this number of tests. Notice that the variance
+of $W$ need not be small.
+
+\paragraph{Entry and growth.}
+Let $x=|u|$, $y=\sqrt d\,x$ for the moving row
+on the selected block. Orient the readout so that
+the block direction starts near the positive
+maximizer, and write $\gamma=\gamma_d$, $A=a/\gamma$.
+Use time $\xi=\gamma^2 t$ for the hidden weights.
+At separation the initial radius is $(K+O(d^{-c}))/\sqrt d$.
+The direction differs by $o(1)$ from the block
+maximizer, $A/x^3$ differs by $o(1)$ from the
+corresponding seed ratio for the unscaled $V_j$, and
+$p_\perp=|v|\le N^2/\sqrt d$ with the notation of
+Lemma~\ref{lem:orth}. These estimates use the
+competition bounds and the held-out fit as in
+\cite{successive}. In particular the norm of the
+other block coordinates at separation in scaled units
+is $O(\sqrt{q\log N})$.
+
+Use the tube $p_\perp\le N^4/\sqrt d+d^{-0.44}x$
+and the same provisional positive speed and amplitude
+bounds as in the growth proof of \cite{successive},
+now with $\dif x/\dif\xi\asymp x^5$ and $A\asymp x^3$.
+Since the normalized force on the input weights
+uses $f_R/\gamma$, Lemma~\ref{lem:orth} bounds
+the additional error in the normalized value
+after dividing by $x^3$, and in gradient after
+dividing by $x^2$, by
+\[
+                  C (N^{60}/y^2+d^{-0.80}).
+\]
+For the value the bound uses $y\ge K/2$.
+The remaining effective-equation errors of
+\cite{successive} have the same bounds up to
+logarithmic factors in inverse powers. More
+explicitly, after these divisions use
+\begin{equation}\label{eq:errors}
+            C(d^{-0.455}+d^{-c}/y+N^{60}/y^2)
+\end{equation}
+in the normalized equations, before multiplying
+by the rate for the $A$ equation. Indeed the
+unscaled held-out fit terms and low shift there
+cost $O(d^{-0.48}+d^{-c}/y+N/y^2)$ in these
+norms, and all factors from $\gamma^{-1}$ and
+the extra factors on the shift are at most
+$O(N)$ here. The fast errors \eqref{eq:fast} cost
+only logarithmic losses in terms with fixed
+inverse powers. The uniform population comparisons
+for the selected block and the self interaction
+use the same radial projection, retaining the
+$O(|r e+v|_\infty)$ error before the tube improvement.
+
+
+We spell out uniformity in the small readout scale.
+The ideal loss on the block and a Gaussian coordinate
+is
+\[
+     J(A,p)=\tfrac12\|P(V_j-A\phi(p^\top(X_{I_j},G)))\|_2^2,
+\]
+where the linear projection includes $G$. In $\xi$
+time the input rate is one and the readout rate
+is $\gamma^{-2}$. In the logarithmic radius comparison
+of \cite{successive}, the large damping multiplier
+on the difference in $A/x^3$ now equals
+$\gamma^{-2} x^{-4}$. It multiplies the forcing
+in this equation as well, leaving the same supremum
+bound. For precision, for the angular difference
+$D_1$, amplitude ratio difference $D_2$, and noise
+norm difference $D_3$ from the symmetric seed, the
+upper derivative bounds in $\log x$ are
+\begin{align*}
+ D_1'&\le -c D_1+ Cx(D_2+D_3)+C E_y,\\
+ D_2'&\le \gamma^{-2}x^{-4}
+                      (-cD_2+C(D_1+D_3+E_y)),\\
+ D_3'&\le Cx^2(D_1+D_2+D_3)+Cx E_y ,
+\end{align*}
+with $E_y$ as in \eqref{eq:errors}. The constants
+are uniform since the normalized target is fixed.
+As in \cite{successive}, the perpendicular bound
+is obtained first by
+\[
+    \frac{\dif p_\perp}{\dif x}
+      \le Cx(p_\perp+N/\sqrt d)+C E_y.
+\]
+This gives $p_\perp\le C(N^2/\sqrt d+d^{-0.455}x)$
+since $\int N^{60}y^{-2}\dif x\le
+C N^{60}/(K\sqrt d)$. This also absorbs the radial
+approximation error in the angular bounds. The
+leading angular field and the strict amplitude barriers
+are unchanged by the readout acceleration.
+These inequalities give the continuation and $o(1)$
+comparison at a small fixed block radius exactly by
+the absorption with $\int x\,\dif\log x$ in that proof.
+The cost of this phase is $O(q K^{-4})$ in $\tau$,
+hence $o(\Delta)$ in $v$ time.
+
+\paragraph{Entering a uniform basin.}
+We need a consequence of \cite{five} uniform as
+$\gamma\downarrow0$. In the variables used here,
+its trapping inequalities at $h=\log 2$ are
+independent of $0<\gamma\le1$. The positive
+lower speed from a small fixed block radius to
+its compact region holds on the $\xi$ clock,
+since the scalar input speed in physical time
+there has the factor $\gamma^2$. In detail,
+away from initial radius zero the quantities
+$T,Q,U_e$ of its small and intermediate weights
+lemma have positive lower bounds in the indicated
+ranges, and the initial normalized readout after
+the small-radius passage is bounded below.
+The equation $A_\xi=\gamma^{-2}(T-AQ)$ supplies
+a positive lower barrier thereafter. Thus the
+time in $\xi$ to its compact region is bounded.
+In that region the stationary point is unique,
+with $(A,p)$ equal to $(1,h(s_i)_{i\in I_j},0)$
+in the evident block and noise coordinates. Loss
+dissipation is at least the squared gradient
+norm in the original unaccelerated metric. By
+compactness this gives entry into any fixed small
+neighborhood in uniformly bounded $\xi$ time:
+outside a smaller loss sublevel the gradient norm
+has a positive lower bound.
+
+Over this fixed $\xi$ interval the comparison to the
+ideal trajectory is uniform. The projected neuron
+variance $Q$ is bounded below along the symmetric
+path, so in a small neighborhood the readout error
+has upper derivative at most
+$\gamma^{-2}(-c|\Delta A|+C|\Delta p|+o(1))$.
+The input equation has bounded Lipschitz constant.
+Integrating the first inequality and applying Gronwall
+to the second proves the claim by stopping at the
+neighborhood boundary. The perpendicular inequality
+in the same interval is $\dot p_\perp\le C(p_\perp+
+d^{-0.455})$ in $\xi$ time within the tube, by
+Lemma~\ref{lem:orth} and radial approximation.
+Thus the tube still has slack and the actual row
+enters a small fixed ball about the fitted parameters.
+
+\paragraph{Longer relaxation.}
+Use the normalized population loss with the \emph{full}
+target $f_R/\gamma$. Within the ball and tube, the
+additional Hessian from the remainder $W/\gamma$
+is $o(1)$ by Lemma~\ref{lem:orth} with $l\le2$.
+The single-block Hessian in $(A,w)$ has a fixed
+positive lower bound by the one-block Gram argument,
+uniform over dimensions in a fixed small ball by
+bounded third derivatives. At the center the full
+gradient is $O(d^{-10}/\gamma)$ by the moment
+hypothesis. In the bounded-parameter region of
+\cite{successive} the effective equation errors in
+gradient units are $O(d^{-0.80})$ after rescaling:
+use the stronger comparison from the last section
+of that paper with \eqref{eq:fast}, absorbing the
+logarithmic losses in the exponent slack.
+
+The different rates require some care here.
+Along the actual trajectory normalized loss decreases
+in $\xi$ time at least at rate
+\[
+               \tfrac12|\nabla J_{\rm full}|^2
+                              -C\gamma^{-2}d^{-1.60}.
+\]
+On the convex intersection of the tube and ball,
+the loss relative to the value at the center is
+at most $C|\nabla J_{\rm full}|^2$ by strong convexity.
+It bounds squared distance below up to a constant
+factor and $O(d^{-19})$ by the small gradient at the
+center. This preserves a sufficiently small ball
+with slack after entry inside a smaller one.
+At projection onto the block and initial nuisance
+direction, the perpendicular gradient component
+is $O(d^{-0.46})$ by the radial estimate and
+Lemma~\ref{lem:orth}. Thus by the same convexity
+applied at fixed $A$,
+$\dot p_\perp\le-c p_\perp+C d^{-0.46}$ in $\xi$
+time. The two estimates exclude exit through either
+boundary. After $C\log d$ in $\xi$ time the parameter
+distance is $O(d^{-0.795})$ by scalar exponential
+decay, which is sufficient for the initial error
+allowance $d^{0.71}$ in scaled coordinates since
+$b=d^{3/2}$. The physical time is $O(q\log d)$
+as allowed. The estimates on the growing parameters
+and their velocities used for \eqref{eq:fast}
+are now verified, including boundedness of the
+velocities in physical time by the effective
+equations.

@@ -1,0 +1,490 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What can gradient descent learn by finding a single local rule?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{What can gradient descent learn by finding a single local rule?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When can a wide tanh network improve on its fit to the
+lower Fourier degrees? We compare full-batch gradient
+descent to the best network one can make by moving
+each hidden row by at most $m^{-1/(2k)}$, where $m$
+is width and $k$ is the next odd degree. Under the
+width and data conditions below, one gives a constant
+improvement in squared error if and only if the other
+does. The local optimization even permits unrestricted
+readouts and full knowledge of the target.
+Its leading residual correlation determines the time
+of the first nonlinear improvement in training.
+One construction spreads the work over many small
+changes, while gradient descent concentrates it in
+one neuron.
+\end{abstract}
+
+\section{Two ways of improving the prediction}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $Y$ a sign with
+arbitrary conditional mean $f(X)$. Take odd $k\ge3$
+fixed and $d^{k-2+\delta}\le m\le d^{k-\delta}$ for
+fixed $0<\delta<1$. Write $P$ for the projection of
+$f$ onto the odd Fourier degrees below $k$, and put
+$A=f_{\rm odd}-P$, with $f_{\rm odd}(x)=(f(x)-f(-x))/2$.
+Use uniform second norms and inner products on the cube.
+Let
+\[
+ Q(v)=\sum_{|S|=k}\E\left[Y\prod_{j\in S}X_j\right]
+                         \prod_{j\in S}v_j,\qquad
+ \lambda_d=\max_{|v|=1}|Q(v)|.
+\]
+In particular $\lambda_d$ is bounded by Cauchy--Schwarz.
+The polynomial represents the incremental correlation
+of a single power of a weighted sum:
+$\ip{A}{(v^\top X)^k}=k!Q(v)$.
+This rule multiplies $k$ copies of one linear form.
+For unit $v$ its second norm is bounded in terms of $k$.
+
+Use independent Gaussian hidden rows $w_i\sim N(0,I_d/d)$
+and write
+\[
+ F_{b,h}(X)=\sum_{i=1}^m b_i\phi((w_i+h_i)^\top X),
+                \qquad \phi=\tanh .
+\]
+For $r\ge0$ restrict every $|h_i|\le r$ in Euclidean
+norm. Define the local correlation and improvement by
+\begin{align*}
+ H(r)&=\sup_{|b|\le1,h}|\ip{A}{F_{b,h}}|,\\
+ D(r)&=\|f-P\|_2^2-\inf_{b,h}\|f-F_{b,h}\|_2^2 .
+\end{align*}
+In $D$ the readout $b$ can be arbitrary. Both optima
+may depend on the entire truth table and the random
+initialization. The word local refers to the hidden rows.
+
+\begin{theorem}\label{th:radius}
+Put $r_*=m^{-1/(2k)}$ and $c_k=|\E\phi^{(k)}(G)|>0$
+for $G$ standard normal. For every deterministic sequence
+$0\le u\le1$,
+\[
+ H(ur_*)=c_k u^k\lambda_d+o_{\Pp}(1),\qquad
+ c u^{2k}\lambda_d^2-o_{\Pp}(1)
+ \le D(ur_*)\le C u^{2k}\lambda_d^2+o_{\Pp}(1)
+\]
+for fixed $0<c<C$. In particular no radius $o(r_*)$
+allows a constant improvement.
+\end{theorem}
+
+\paragraph{Comparison with actual training.}
+Now also initialize the readout independently as
+$N(0,I_m/m)$. Train all entries by full-batch gradient
+descent at one common fixed rate $\eta$ on half mean
+squared error on $n$ iid examples, reusing the sample.
+Take $n\ge d^{k+\epsilon}$ for fixed $\epsilon>0$,
+$0<\eta\le d^{-200k}$ and $n,\eta^{-1}$ polynomial.
+For the comparison assume
+\[
+              \|\Pi_{k-2}f\|_2\le C_0 m/d^{k-1},
+\]
+where $\Pi_j$ selects just level $j$. This holds for
+arbitrary targets when $m\gtrsim d^{k-1}$ and throughout
+our range for parity on $k$ inputs.
+
+\begin{corollary}\label{cor:time}
+The following are equivalent.
+\begin{enumerate}
+\item For some constant $c'>0$, $D(r_*)\ge c'$ with
+probability tending to one.
+\item $\liminf_d\lambda_d>0$.
+\item For some fixed $B,c'>0$, with probability tending
+to one, gradient descent beats $P$ in test squared error
+by at least $c'$ by elapsed time $B(d/(2\log m))^{k-1}$.
+Time is the update count times $\eta$.
+\end{enumerate}
+If $H(r_*)\to h>0$ in probability, the transition time
+in the third statement is asymptotic to
+\[
+   \frac{\sigma^2}{2k(k-1)h^2}
+            \left(\frac{d}{2\log m}\right)^{k-1}
+\]
+where $\sigma^2$ is the squared error of approximating
+$\tanh(G)$ by polynomials in $G$ of degree below $k$.
+\end{corollary}
+
+Indeed Theorem~\ref{th:radius} proves the first equivalence.
+The second and the transition time follow from the
+wider-network theorem \cite{wider}, including its smaller
+width extension. More precisely, at any fixed fraction
+below the displayed time no previous iterate gains a
+constant. By any fixed fraction above it the first row
+to reach a sufficiently small fixed displacement has
+reached it and the network there has gained a constant.
+The displacement is observable. Neither the theorem nor
+the comparison requires gradient descent to stay in the
+local ball, or to optimize the local squared loss.
+
+\section{A uniform correlation estimate}
+
+For $0\le j\le k$ and one initial row $w$ form the tensor
+\[
+           T_j(w)=\E_X A(X)X^{\otimes j}\phi^{(j)}(w^\top X).
+\]
+For $j<k$ its mean is zero. We claim
+\[
+ \E_w\|T_j-\E_w T_j\|_{\Fr}^2
+     \le C_k\begin{cases}
+                   d^{j-k}&j<k,\\
+                   d^{-1}&j=k .
+             \end{cases}
+\]
+Here the Frobenius norm sums over ordered indices,
+including repeated indices.
+
+To see this, use the orthonormal Hermite coefficients
+$a_s$ of $\phi^{(j)}$ under a standard Gaussian. For
+independent cube points $X,X'$ set $\rho=X^\top X'/d$.
+The two Gaussian arguments have correlation $\rho$.
+The mean squared norm in question equals
+\[
+       d^j\sum_{s\ge1} a_s^2
+                    \E_{X,X'} A(X)A(X')\rho^{s+j}.
+\]
+This uses the Gaussian covariance identity for Hermite
+polynomials. The sum is absolutely convergent by Parseval.
+The kernel $\rho^t$ is diagonal in characters. Its
+eigenvalue on $S$ is the probability that $t$ uniform
+independent coordinate draws have exactly $S$ as the
+set occurring an odd number of times. Only $|S|\ge k$
+matter. Below $t=k$ the eigenvalues vanish there. At
+$t=k$ they are at most $k!d^{-k}$. For $k<t<2k+2$
+they are $O_k(d^{-k-1})$: after reserving one occurrence
+of each prescribed index the remaining draws must pair,
+giving at most $C_k d^{(t-|S|)/2}$ lists if the parity
+matches. For every $t\ge2k+2$ the absolute value of
+each eigenvalue is bounded by $\E|\rho|^{2k+2}\lesssim_k
+d^{-k-1}$ by the moment bound for sums of signs.
+This proves the claim since $s+j>k$ when $j=k$.
+
+Taylor expansion through order $k$ therefore gives
+\begin{equation}\label{eq:row}
+ \ip{A}{\phi((w+h)^\top X)}
+       = \E\phi^{(k)}(G)\,Q(h)+e_w(h),
+ \qquad m\,\E_w\sup_{|h|\le r_*}|e_w(h)|^2=o(1).
+\end{equation}
+Indeed the mean tensor of order $k$ gives the displayed
+term by the identity for $Q$. For $j<k$ the squared
+error after multiplication by $m$ is at most a constant
+times
+$m r_*^{2j}d^{j-k}=(d r_*^2)^{j-k}=o(1)$,
+using $d r_*^2\ge d^{\delta/k}$.
+For $j=k$ it is $O(1/d)$. The Taylor remainder in the
+pairing is $O_k(r_*^{k+1})$ by Cauchy--Schwarz,
+bounded derivatives and the moment bound for $h^\top X$.
+Its squared contribution times $m$ is $O_k(r_*^2)$.
+
+By Markov's inequality and Cauchy--Schwarz the error
+in the summed formula is $o_{\Pp}(1)|b|$ simultaneously
+for all shifts and readouts. The leading absolute
+correlation for unit readout length is bounded by
+$c_k\sqrt m (ur_*)^k\lambda_d$. It is attained in the
+leading expression by using identical shifts towards one
+maximizer and identical readouts. This proves the
+formula for $H$. For positivity of $c_k$ see the
+sine integral in \cite{local}.
+
+\section{From correlation to actual squared loss}
+
+For any allowed $F=F_{b,h}$ the gain is
+\[
+           2\ip{A}{F}-\|F-P\|_2^2.
+\]
+With probability tending to one, simultaneously for
+all these choices, $|b|\le C_1\|F-P\|_2$.
+This is the readout bound in \cite[section on high
+degrees and the size of the readout]{local}. It applies
+with any fixed degree cutoff above the degree of $P$,
+width at most $d^k$, and radius
+$d^{-(k-2+\delta)/(2k)}\ge r_*$. Hence the gain
+is at most $C_1^2 H(ur_*)^2$ by maximizing a quadratic.
+The high-degree bound is important here because the
+optimization in $D$ has no readout constraint.
+
+\paragraph{Fitting the lower degrees.}
+Use the first $M=\lfloor m/2\rfloor$ rows without shifts.
+Write $Z_w(X)=\phi(w^\top X)$ and let
+$K=\E_w Z_w\otimes Z_w$ be the second moment operator.
+Its eigenvalues on each odd level $l<k$ are at least
+$c d^{-l}$ for fixed $c>0$. Indeed the kernel expansion
+above for $j=0$ contains the term $(c_l^2/l!)\rho^l$,
+with $c_l=|\E\phi^{(l)}(G)|>0$ by Gaussian integration
+by parts and the same sine integral, and all remaining
+terms are positive semidefinite. Thus
+\[
+       F_0=M^{-1}\sum_{i=1}^M
+                        \ip{K^{-1}P}{Z_{w_i}} Z_{w_i}
+\]
+has mean $P$ and expected squared deviation at most
+$\ip{P}{K^{-1}P}/M=O(d^{k-2}/m)=o(1)$.
+The inverse is taken just on the lower odd levels.
+This uses $\|Z_w\|_2\le1$.
+
+\paragraph{Adding the new rule.}
+Choose a unit $v$ attaining $|Q(v)|=\lambda_d$.
+Use $k+1$ more groups of
+$N=\lfloor(m-M)/(k+1)\rfloor$ rows each. Take
+distinct $t_i\in[-1,1]$, $0\le i\le k$, and fixed real
+numbers $\alpha_i$ with
+$\sum_i\alpha_i t_i^j=\mathbf1_{j=k}$ for $0\le j\le k$
+by Vandermonde inversion. Put $r=ur_*$ and let $V$
+sum the shifted rows in group $i$ with shift $rt_i v$
+and readout $\alpha_i\sqrt m/N$ per row, over all groups.
+Expanding in $r$ and averaging first over the initial
+weights gives
+\[
+     \E V=\frac{\E\phi^{(k)}(G)}{k!}u^k(v^\top X)^k
+                    +O_{L^2}(r_*) .
+\]
+The cancellation of powers below $k$ controls the
+size of $V$. Equation~\eqref{eq:row} also gives
+$|\ip{A}{V}|=c_k u^k\lambda_d+o_{\Pp}(1)$.
+
+There is a fixed $C_2$ with $\|V\|_2^2\le C_2$ with
+probability tending to one. To verify this, write
+$V-\E V=\sum_s b_s Z'_s$ with independent centered
+rows of norm at most two and $\sum_s b_s^2=O(1)$.
+The covariance of each has operator norm at most $1/d$
+by the Gaussian Poincar\'e inequality. Indeed pairing a
+shifted row against a unit test is one-Lipschitz in $w$
+by isotropy of the inputs. In the squared norm of
+the sum the diagonal terms are bounded deterministically.
+The cross terms have mean zero and variance $O(1/d)$
+since distinct unordered pairs are uncorrelated and
+$\E\ip{Z'_s}{Z'_t}^2\le4/d$ for distinct rows.
+Together with the bounded norm of the mean this proves
+the assertion.
+
+Use $F_0+\theta V$ with
+$\theta=\ip{A}{V}/C_2$ on this event. Replacing $F_0$
+by $P$ changes the gain by $o_{\Pp}(1)$ since $V$
+and $\theta$ are bounded there. The resulting gain
+is at least $\ip{A}{V}^2/C_2$, proving the lower bound
+and completing Theorem~\ref{th:radius}. \hfill$\square$
+
+\section{Keeping the initial readout up to a common factor}
+
+There is little need to adjust the readouts individually.
+Let $a_i\sim N(0,1/m)$ independently of each other and of
+the hidden bank. Restrict the readout to $b=\tau a$ with
+one common real number $\tau$. Denote the resulting
+optima by $H_a,D_a$.
+
+\begin{proposition}
+Under the conditions of Theorem~\ref{th:radius},
+\[
+ H_a(ur_*)=\sqrt{2/\pi}\,c_k u^k\lambda_d+o_{\Pp}(1).
+\]
+The upper bound for $D$ holds also for $D_a$. If $\liminf u>0$, both bounds hold for $D_a$,
+possibly with different constants.
+\end{proposition}
+
+\begin{proof}
+Equation~\eqref{eq:row} gives the first conclusion since
+the optimal leading term uses the signs of $a_i$ to
+orient the shifts, and
+$\sum_i|a_i|/(\sqrt m |a|)\to\sqrt{2/\pi}$ in probability.
+The upper bound on $D_a$ follows by inclusion.
+
+For the lower bound use the signed interpolation method
+of \cite[section on arbitrary coefficients]{exact}.
+We give the details since the absolute size of the
+prediction now matters. For the lower bound assume $\liminf u>0$. We can pass to subsequences
+on which $u,\lambda_d$ converge. We first treat positive
+limits. We will take $\tau>0$ bounded above and below
+along such a subsequence. For any $1\le j\le k$, choose
+a random scalar $\xi_i\in[-1,1]$ conditional only on the
+sign of $a_i$, with
+\[
+    \sqrt m\,\E a_i\xi_i^l=\gamma_j\mathbf1_{l=j},
+          \qquad 0\le l\le k,\qquad \gamma_j>0 .
+\]
+Indeed interpolate the coefficient of the $j$th power
+on $k+1$ distinct nodes. Its signed weights sum to zero.
+Sample the normalized positive part at positive sign
+and the normalized negative part at negative sign.
+Use independent randomness for each row. A successful
+random construction proves existence.
+
+On the first $M$ rows take $j=1$. Write
+$P=\sum_S p_S\chi_S$ and choose $s(S)\in S$. Define
+\[
+ (z_i)_v=\sum_{S:s(S)=v}
+    \frac{p_S}{\E\phi^{(|S|)}(G)}
+                   \prod_{j\in S\setminus\{v\}}d w_{ij}.
+\]
+Gaussian integration by parts gives
+$\E(z_i^\top X)\phi'(w_i^\top X)=P(X)$ pointwise in $X$.
+The second moment of $|z_i|$ is $O(d^{k-3})$ by
+orthogonality. Every fixed moment norm is
+$O(d^{(k-3)/2})$ by Gaussian polynomial hypercontractivity
+on each component and the triangle inequality on their
+squares. Set $z_i'=0$ when $|z_i|>d^{(k-3)/2+\nu}$,
+retaining it otherwise, for a small fixed $\nu>0$.
+This costs less than any inverse polynomial in the
+expectation in second norm, by taking high moments.
+Use
+\[
+             h_i=\frac{\sqrt m}{\tau M\gamma_1}\xi_i z_i'.
+\]
+This is within radius $ur_*$ since
+$m r_*^2/d^{k-3}\ge d^{2/k+\delta(1-1/k)}$.
+On the other $m-M$ rows take $j=k$ and
+$h_i=ur_* \xi_i v$, orienting the maximizing $v$ so
+$\E\phi^{(k)}(G)Q(v)\ge0$.
+
+Let $Z=\sum_i a_i Z_{w_i}$ be the unmodified prediction.
+The new score is
+\[
+ F_{\tau a,h}=P+\tau(Z+U)+o_{\Pp,L^2}(1),\qquad
+ U=\frac{m-M}{m}\frac{\gamma_k}{k!} u^k
+                  \E\phi^{(k)}(G)(v^\top X)^k .
+\]
+Here the error tends to zero in second norm in probability.
+Indeed expand the change from $Z$ to order $k$.
+Only the indicated orders survive in expectation, and
+the expected remainder is $O(\sqrt m r_*^{k+1})$ before
+multiplying by $\tau$. The integrated variance of the
+change is $O(r_*^2)$ before scaling since the rows are
+independent and the second norm of each activation change
+is at most $r_*$.
+
+We have $\|Z+U\|_2^2\le C_3$ with probability tending
+to one for a fixed $C_3$. For $Z$ this follows by the
+same diagonal and cross-term argument as for $V$,
+conditional on $a$ with $|a|\le2$. Also $\ip{A}{Z}=o_{\Pp}(1)$
+by \eqref{eq:row} at zero shift. Thus taking
+$\tau=\ip{A}{U}/C_3$, a positive constant times
+$u^k\lambda_d$ up to rounding, gives gain at least
+$\ip{A}{U}^2/C_3-o_{\Pp}(1)$.
+
+Finally when $\lambda_d\to0$, use the first group with
+$\tau=1/\log d$ and leave the second group unchanged.
+The same estimates give $F_{\tau a,h}=P+o_{\Pp,L^2}(1)$.
+\end{proof}
+
+At zero radius a common multiple of the initial random
+prediction generally cannot fit $P$. This explains why
+we restricted $u$ in the last lower bound.
+
+\section{What this says about circuit learning}
+
+Take the parity of $k$ unknown signs. The maximum of
+$|Q|$ is $k^{-k/2}$ by the arithmetic-geometric mean
+inequality, and every maximizer has equal absolute
+coordinates on exactly those signs. With high probability
+a constant gain is possible at radius $r_*$ and impossible
+at every polynomially smaller radius, even with full
+knowledge of the relevant signs. At $m\asymp d^2$
+and $k=3$, for example, the scale is $d^{-1/3}$.
+This is a constraint on any training algorithm in the
+given architecture. Gradient descent itself eventually
+moves one row by a constant and attains vanishing error
+for $k=3,5,7$ under the hypotheses of Corollary~\ref{cor:time}
+by \cite{wider}.
+
+The criterion can distinguish targets with identical
+Fourier weight at each degree \cite{spect}. It concerns
+the first constant improvement. Later improvements can
+depend on the geometry of earlier fits, and the proof
+provides no probability distribution on general circuits
+or guarantee for all small circuits.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{wider} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../wider/paper.pdf}{\emph{Which higher-degree feature
+does a wider tanh network learn?}}
+\bibitem{local} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../local-tensors/paper.pdf}{\emph{Which functions are
+near a random tanh network?}}
+\bibitem{exact} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../exact-sign/paper.pdf}{\emph{What Taylor expansions
+of a random tanh network can learn}}.
+\bibitem{spect} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../spectrum/paper.pdf}{\emph{Equal Fourier weights,
+different learning curves}}.
+\end{thebibliography}
+\end{document}

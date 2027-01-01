@@ -1,0 +1,182 @@
+\section{Testing against the moving reference}
+\label{sec:path}
+
+On a fixed time interval $[0,T]$ use the reference
+$\bt=(W^0,\bV,\ba)$ of \cite{cubic}. It starts at
+initialization and solves gradient flow on
+\[
+ \ell(\theta)=\tfrac12|s(\theta)|^2,\qquad
+ s(\theta)=(\sigma_2 a,\kappa\sigma_1 V^\top a).
+\]
+Write $S(\theta)=G_2^\top a+\kappa G_1^\top V^\top a$,
+$R=S(\bt)$, $D=\dot{\bt}$ and $\dot R=S'(\bt)D$.
+Both $\|\bV\|$ and $|\ba|$ are nonincreasing and
+$|\ba|$ decays at least as $e^{-\sigma_2^2 t}$.
+In particular $\dot{\bV}=b_t c_t^\top$ with
+$b_t=-\kappa^2\sigma_1^2\ba$, $c_t=\bV^\top\ba$.
+
+We detail the extensions of the scalar and directional
+estimates in \cite{cubic}. As there, reference vectors
+are the bounded linear combinations of $\ba,\dot\ba$,
+$c_t,\dot c_t$ and their products with a fixed number
+of the initial or reference second matrices and
+transposes needed in the proof. Given the hidden
+matrices at initialization they are odd and uniformly
+Lipschitz in the initial readout on $|a^0|\le2$.
+Extend by radial projection off that ball. Hence
+linear forms have subgaussian scale $C/\sqrt m$
+for unit test vectors, including conditionally on
+the sample. This gives
+$|b|_\infty\pl1/\sqrt m$ for every reference vector
+$b$, and the same bound for the row coordinates
+of $\bar u=(\bV-V^0)G_1$ on every sample point,
+by the rank-one integral. The corresponding
+fourth norms have these bounds up to logarithms
+also in population, by the same calculation using
+the pointwise frame bounds and integration.
+All estimates hold uniformly on the time interval,
+as in \cite{cubic}, by polynomial grids for exponential
+tails and bounded time derivatives or their moment
+bounds for the other estimates.
+
+For $R_0=R,\dot R$, on both function spaces,
+\[
+     G_i R_0=\sigma_i^2 b_i+\sm
+              \quad\text{if }R_0=G_1^\top b_1+G_2^\top b_2
+\]
+in Euclidean norm, using reference vectors. Indeed
+use the normalized Gram and $O(1/m)$ conditional
+covariance as in the reference-vector estimates of
+\cite{cubic}. In addition,
+\begin{equation}\label{eq:low}
+                   |\Lambda\ip{\chi}{R_0}_n|\le\sm .
+\end{equation}
+Using the separate level scales is important when
+$n$ is near $m$. In population the mean is zero,
+and conditional on the weights the expected squared
+norm of this empirical average is at most
+$C(m/n)\|R_0\|_2^2$ since $|\Lambda\chi|^2\le C m$.
+The same bound for its first time derivative
+gives the uniform version by integration.
+
+The other random-reference estimates of \cite{cubic}
+also hold. In the bounds for projection of the
+reference vectors onto the two low coefficient
+matrices, use $\rank P=O(d^k)=o(m)$.
+For the mask estimate
+\begin{equation}\label{eq:mask}
+            m^{-1}\sum_i |G_1(M_i R_0)|^2\le\sm,
+\end{equation}
+the kernel $G_1(x)^\top G_1(x')$ has population
+fourth norm $\pl\sqrt m$. Its centered part has
+this bound by independence and hypercontractivity
+of the low projections, and the mean is bounded by
+$O(m d^{-(k+2)/2})$ by Taylor expansion of $K_1$
+through $k$ and projecting off those degrees.
+The empirical diagonal in the squared kernel estimate
+there costs $O(m^2/n)=m\,\sm$. These are the two
+degree and sample requirements of that calculation.
+For the two high first-layer differential estimates
+there, the kernel involving $x^\top x'$ still has
+multiplier differing from a constant by
+$\pl d^{-1}+m^{-1/2}\poly$ in fourth norm.
+The additional squared empirical diagonal cost is
+$O(d^2/n)=\sm$. Projection removes the same linear
+term. Thus the operator estimates by Gaussian
+integration by parts apply unchanged, using the
+empirical high projection for the empirical version.
+In pairing them against $R_0$ the deleted low
+components cost $\sm$ by \eqref{eq:low} and
+equivalence of low norms.
+
+\subsection{Tests at a nearby parameter}
+
+Let $\delta=|\theta-\bt|$ be at most a small constant,
+$A=\phi(z)$ and $A_*=G_2+\kappa V G_1$. We claim
+\begin{equation}\label{eq:test}
+ |\ip{A-A_*}{R_0}_n|\lesssim\delta+\sm,\qquad
+ |\ip{b^\top(A-A_*)}{R_0}_n|\lesssim\delta^2+\sm
+\end{equation}
+for reference vectors $b$. In particular these
+are uniform tests with no rows removed.
+At the initial hidden matrices use \eqref{eq:low}.
+Write
+\[
+ z-z^0=p+u,\qquad
+ p=(V-V^0)B_1\Lambda\chi=D_0\Lambda\chi,\qquad
+ u=\bar u+(V-\bV)G_1+V(h-h^0).
+\]
+Here $|D_0|\lesssim\delta+\sm$ since $B_1^\top c_t$
+is inverse polynomial, and
+$\|u-\bar u\|_{\rm agg}\lesssim\delta$.
+
+For the large shifts $p$, the vector estimate for
+$\phi(z^0+p)-\phi(z^0)$ tested against $R_0$ follows
+by the covering argument of \cite{cubic}. Conditional
+on the first two matrices and the sample, on
+$|(D_0)_i|\le t$ the increment metric is bounded
+by the product metric with radii $Ct d^{-j/2}$
+in at most $d^j$ dimensions for each odd $j\le k$.
+This uses empirical low norm equivalence and the
+conditional subgaussian estimate. Thus the sum
+of radii times square roots of dimensions is $O_k(t)$.
+Successive dyadic nets give the bound $C_k t$
+per row, with a negligible additive $d^{-10k}$
+using dyadic $t$ down to $d^{-20k}$; the extra
+logarithmic tail factor times the largest radius
+is $o(t)$. Sum in squared norm.
+
+For the scalar estimate with $b$, the linearization
+uses \eqref{eq:stack} at $r=1$ and \eqref{eq:low}.
+Indeed its centered part contracts the stacks
+with coefficient norm at most
+$\sqrt m |b|_\infty |D_0|\pl1$ and the uncentered
+part has low coefficient matrix norm $O(|D_0|)$
+after testing against $b$. For the second-order
+remainder add parts of $p$ one degree at a time in
+\emph{increasing} order. Expanding at the current
+partial sum and integrating the derivative back
+to zero uses the tests
+\[
+    \ip{\phi''(z_i^0+v) r_j r_l}{R_0}_n,\qquad
+                       j\le l\le k ,
+\]
+where $v$ has degree at most $l$ and polynomially
+bounded norm, and $r_j,r_l$ are unit polynomials
+of the indicated degrees. Their absolute values are
+\[
+                 \pl \sqrt{d^l/m}\left(1+\sqrt{d^{j+l}/n}\right).
+\]
+Use the product bound of Section~\ref{sec:Taylor} and
+the conditional subgaussian test on nets of log size
+$O_k(d^l\log d)$, filling the nets at sufficiently
+fine polynomial precision by the pointwise polynomial
+bounds. Summing the Taylor coefficients against $b$
+therefore costs at most logarithmic factors times
+\[
+ \frac{|D_0|^2}{\sqrt m}
+ \sqrt{\frac m{d^j}}\sqrt{\frac m{d^l}}\sqrt{\frac{d^l}m}
+ \left(1+\sqrt{d^{j+l}/n}\right)
+          =|D_0|^2\left(d^{-j/2}+\sqrt{d^l/n}\right)=\sm .
+\]
+This is the point where a uniform empirical fourth
+moment bound on all degree-$k$ polynomials would
+require more examples.
+
+For $u$ use the remaining-changes proof of
+\cite{cubic}, with \eqref{eq:mask} and the two
+high first-layer differential estimates just checked.
+Where that calculation uses fourth norms of $p_i$
+together with $\bar u_i$ or $R_0$, on the sample
+use second norms of $p_i$ and the sample suprema
+$\pl1/\sqrt m,\pl1$ of $\bar u_i,R_0$. Thus the
+cost of moving a derivative back past $p_i$ in
+the vector test of $\bar u_i$ is
+$\pl\sqrt{M/m}$ in Euclidean norm. The corresponding
+scalar test with $u$ costs
+$\pl |b|_\infty\sqrt M$ by the aggregate second
+norm bound. All these costs are inverse polynomial.
+The quadratic remainder in replacing $h-h^0$ by
+$D_1(W-W^0)X$ uses only the fourth moment of unit
+linear forms, available as $n\gg d^2$. This proves
+\eqref{eq:test}.

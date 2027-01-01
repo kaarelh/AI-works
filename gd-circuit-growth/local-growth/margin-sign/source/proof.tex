@@ -1,0 +1,118 @@
+\section{Averaging over initializations}
+
+We now prove Theorem~\ref{th:main}. We use three results
+of \cite{tensors}. For a level-$l$ function $A$, write
+\[
+     D_A=\left\|\sum_{|S|=l}\widehat A(S)\prod_{j\in S}g_j
+                                 \right\|_{L^p(g)},\qquad
+                                    g\sim N(0,I_d).
+\]
+First, the dual norm comparison is
+\begin{equation}\label{eq:dual}
+       B_l(H_l)\asymp_l \sup_{A\ne0,\,\Pi_l A=A}
+                       \frac{\ip{A}{H_l}}{D_A}.
+\end{equation}
+Second, with $w=g/\sqrt d$ and $l$ fixed positive odd,
+the single-row estimates are
+\begin{align}
+ \left\|\sup_{|h|\le\delta}|\ip{A}{f_{w+h}}|\right\|_{L^2(g)}
+       &\lesssim d^{-l/2}D_A,\notag\\
+ \left\|\sup_{|h|\le\delta}|\ip{A}{f_{w+h}-f_w}|\right\|_{L^2(g)}
+       &\lesssim \min(1,R)d^{-l/2}D_A.\label{eq:row}
+\end{align}
+Third, for a sufficiently large fixed $q$, for any deterministic
+unit test $U$ on levels at least $q$,
+\begin{equation}\label{eq:tail}
+ \left\|\sup_{|h|\le\delta}|\ip{U}{f_{w+h}}|\right\|_{L^2(g)}
+                              =o(1/\sqrt m)
+\end{equation}
+uniformly in such tests. All three statements use exactly
+the movement, width and initialization assumptions made here.
+The supremum in the last two estimates is over one row's
+movement, with the test held fixed.
+
+\paragraph{Necessity.}
+Suppose \eqref{eq:margin} holds. Select an allowed score
+measurably on the good event, setting it to zero otherwise.
+For instance approximate the parameters by a countable dense
+list after doubling the readout, allowing an enlarged norm
+bound. The domain is finite, so a sufficiently close choice
+retains every previously successful inequality. Impose the
+high-probability bank conditions of Lemma~\ref{lem:diffuse}
+as well. Then for any one fixed
+$0<\epsilon<\min(\beta/4,1/8)$ we have, uniformly,
+\[
+  |b|=O(1),\qquad
+  |c|=o(1),\qquad c_i=b_i\mathbf1_{|b_i|\le d^{-\epsilon}} .
+\]
+The deterministic average score $U_0=\E_{\rm init} F$
+has bounded second norm and
+\[
+     \E_X(1-YU_0)_+
+       \le \E_{\rm init}\E_X(1-YF)_+=o(1)
+\]
+by convexity and Cauchy--Schwarz. In particular
+$\Pp_X(Y U_0<1/2)=o(1)$.
+
+We can discard the large readouts in this average with
+$o(1)$ error in second norm. Indeed
+$\sum_{i:\ |b_i|>d^{-\epsilon}}|b_i|\le d^\epsilon|b|^2$.
+For every deterministic unit test $A$ on the whole
+cube,
+\[
+       \E_{\rm init}\max_i\sup_{|h|\le\delta}
+                          |\ip{A}{f_{w_i+h}}|
+         \lesssim \delta+\sqrt{\log(2m)/d}.
+\]
+To see this, the unshifted pairing is centered by oddness
+and $1$-Lipschitz in $w_i$ by Cauchy--Schwarz, isotropy
+of $X$ and the Lipschitz property of tanh. Use Gaussian
+concentration, a union bound and the same Lipschitz bound
+for the shifts. Taking the supremum over unit tests
+\emph{after} averaging proves the assertion.
+
+For free readouts, put
+$U_1=\E_{\rm init}\sum_i c_i f_{w_i+h_i}$.
+The first estimate in \eqref{eq:row} gives
+\[
+        |\ip{A}{U_1}|\le o(\sqrt m\,d^{-l/2})D_A
+\]
+uniformly over level-$l$ tests, by Cauchy--Schwarz over
+the rows and then expectation, using the bound on $|c|$.
+Likewise $\|\Pi_{\ge q}U_1\|_2=o(1)$ by \eqref{eq:tail}.
+
+For scaled readouts we may assume $m>d^{3\epsilon}$
+eventually. Otherwise on a subsequence $U_0$ has
+vanishing norm by the same Lipschitz estimate applied
+with $\sum_i|b_i|\lesssim\sqrt m$, contradicting its
+margin. Restrict the good event also to
+$|a|\ge1/2$ and $\max_i|a_i|\le
+(\log d)/\sqrt m$, losing negligible probability.
+Then $|\lambda|=O(1)$, hence every readout is at most
+$d^{-\epsilon}$ in absolute value for large $d$.
+Consequently $b=c$ and $|\lambda|=o(1)$ on that event.
+Take $\lambda=0$ on failure. We may thus put
+\[
+      U_1=\E_{\rm init}\sum_i b_i(f_{w_i+h_i}-f_{w_i}).
+\]
+Indeed $\|U_0-U_1\|_2=o(1)$ by Cauchy--Schwarz since
+$\E_{\rm init}\|\sum_i a_i f_{w_i}\|_2^2\le1$.
+Now \eqref{eq:row} gives
+$|\ip{A}{U_1}|\le o(s\sqrt m\,d^{-l/2})D_A$
+and again \eqref{eq:tail} gives
+$\|\Pi_{\ge q}U_1\|_2=o(1)$.
+
+In either case take $H=4\Pi_{<q}U_1$. It is odd, and
+$\|H-4U_0\|_2=o(1)$ implies the claimed margin.
+Equation~\eqref{eq:dual} gives the required costs.
+
+\paragraph{Sufficiency.}
+For any $H$ satisfying \eqref{eq:H}, the local approximation
+theorem of \cite{tensors} gives allowed scores approximating
+$2H$ to vanishing second-norm error in probability. Indeed
+one may divide $2H$ by any fixed upper bound on its norm,
+apply that theorem using this same polynomial as its own
+approximant, and rescale the resulting readout. These scores
+have bounded norms and $YF\ge1$ except where $YH<1$ or
+$|F-2H|>1$. This proves \eqref{eq:margin}.
+\hfill$\square$

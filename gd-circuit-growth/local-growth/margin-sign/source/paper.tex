@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.90in,bottom=.90in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which Boolean functions can a random tanh network classify after small movements?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Mm}{\mathcal M}
+\newcommand{\Op}{\mathrm{op}}
+\title{Which Boolean functions can a random tanh network classify after small movements?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\ddim}{\operatorname{dim}}
+\newcommand{\HS}{\mathrm{HS}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize vanishing classification error on uniform
+bits after small movements of the hidden neurons of a
+random tanh network. At every polynomial width and
+inverse-polynomial movement radius, the criterion is the
+existence of a bounded-degree odd polynomial classifier
+with unit margin on almost all inputs and low cost as a
+sum of products. We allow freely chosen readouts or
+Gaussian readouts with only one common adjustable scale.
+If we also require the network to have a fixed margin
+relative to its root mean square output, we need only
+add a bound on the second norm of the polynomial.
+
+A high Fourier level of the score can contribute
+asymptotically independent Gaussian noise. To understand
+which scores can learn the same labels despite this noise,
+we compare two independent initializations, including after
+fixing a bounded number of input bits.
+\end{abstract}
+
+\section{The classification criterion}
+
+Let $X$ be uniform on $\{-1,1\}^d$ with any deterministic
+label $Y=Y_d(X)\in\{-1,1\}$. Use a network
+\[
+ F(X)=\sum_{i=1}^m b_i\phi((w_i+h_i)^\top X),\qquad
+   \phi=\tanh,\quad w_i\sim N(0,I_d/d),\quad a_i\sim N(0,1/m).
+\]
+All the Gaussian draws are independent. Allow $1\le m\le d^M$
+for fixed $M>0$. Take $|h_i|\le\delta=d^{-\beta}$ for
+fixed $\beta>0$, where $|\cdot|$ denotes Euclidean length.
+Readouts are either free, allowing any $b_i$, or scaled,
+requiring $b_i=\lambda a_i$ with one common scalar $\lambda$.
+Every choice may depend on the whole initialization and target.
+
+Our main result, Theorem~\ref{th:sign}, concerns prediction
+by the sign of the output. To state it we first give the
+version with an additional margin requirement. The answer
+for ordinary classification is the same criterion with one
+norm condition removed.
+
+Write $\|\cdot\|_2$ for the second norm on the cube. We ask
+whether there is a constant $C$ such that, with probability
+tending to one over initialization, an allowed score satisfies
+\begin{equation}\label{eq:margin}
+   \|F\|_2\le C,\qquad \Pp_X(YF<1)=o(1).
+\end{equation}
+Here the error tolerance can be any deterministic sequence
+tending to zero for which the assertion holds. Both families
+permit global rescaling, so this is equivalently a fixed
+positive margin relative to root mean square output on all
+but a vanishing fraction of inputs. We study what the
+network can represent, leaving open how to find these
+weights during training.
+
+Write $\Pi_l$ for projection onto Walsh level $l$, the span
+of $\chi_S=\prod_{j\in S}X_j$ over $|S|=l$. Write $\widehat U(S)=\E_X U(X)\chi_S(X)$.
+Set
+\[
+   R=\sqrt d\,\delta,\qquad p=\max(2,1+R^2),\qquad
+   s=\begin{cases}1&\text{free},\\ \min(1,R)&\text{scaled}.\end{cases}
+\]
+For $H_l=\Pi_l H_l$ and $l>0$ define $B_l(H_l)$ as the minimum
+of $\sum_i|c_i|p^{-r_i/2}$ over representations
+\[
+     H_l=\sum_i c_i\Pi_l\prod_{j=1}^{r_i}f_{ij},
+    \qquad \Pi_{l_{ij}}f_{ij}=f_{ij},\quad\|f_{ij}\|_2\le1,
+    \quad l_{ij}>0,\quad\sum_j l_{ij}=l .
+\]
+The projection removes terms where some input bit occurs
+twice or more. The cost rewards splitting a product into
+more factors.
+
+\begin{theorem}\label{th:main}
+Property~\eqref{eq:margin} holds if and only if there exist
+deterministic odd polynomials $H=H_d$ on the cube, of degree
+bounded independently of $d$, with
+\begin{equation}\label{eq:H}
+   \|H\|_2=O(1),\qquad \Pp_X(YH<1)=o(1),\qquad
+   B_l(\Pi_l H)=o(s\sqrt m\,d^{-l/2})
+\end{equation}
+at every positive odd level $l$.
+\end{theorem}
+
+For ordinary sign prediction, with no constraint on the
+scale of correct predictions, drop $\|H\|_2=O(1)$ in
+\eqref{eq:H}. This is the exact criterion for vanishing
+error with a nonzero readout, as proved in
+Section~\ref{sec:sign}. Ties can be broken either way.
+
+The product costs in this theorem are the same ones that
+govern approximation of a real-valued target in squared
+error \cite{tensors}. Here only the sign and margin of $H$
+are prescribed. In particular $H$ can take a wide range of
+values on either class.
+
+\paragraph{Example.}
+Take $Y=X_1\operatorname{sign}(X_2X_3+X_4X_5+X_6X_7)$.
+For $0<\beta<1/2$, condition~\eqref{eq:margin} holds exactly
+when $m/d^{6\beta}\to\infty$. For sufficiency use
+$H=X_1(X_2X_3+X_4X_5+X_6X_7)$, of cost at most $3p^{-3/2}$
+on level three. Conversely $Y$ has Fourier support on levels
+three and seven by the three-input majority formula. Any $H$
+as in \eqref{eq:H} has $\ip{Y}{H}\ge1-o(1)$ by
+Cauchy--Schwarz. On level $l$ the second norm is at most
+$C_l p^{l/2}B_l$ by H\"older and hypercontractivity on
+the factors. Thus along any subsequence with $m=O(d^{6\beta})$
+both levels would have vanishing second norm in $H$.
+By comparison, vanishing squared error against $Y$ requires
+and suffices to have $m/d^{14\beta}\to\infty$ by
+\cite{tensors} and the nonzero level-seven coefficient.
+
+\paragraph{Why require a margin?}
+For majority on a growing odd number $d$ of inputs, a linear score has perfect
+sign. Yet no bounded-degree $H$
+of bounded second norm can have margin one on almost all
+inputs. Indeed, average such a polynomial over permutations.
+The result is $P_d(Z)$ for $Z=d^{-1/2}\sum_i X_i$ and
+a univariate polynomial of bounded degree, since symmetric
+multilinear monomials summed on a level are polynomials
+in the sum of the bits. Its second norm stays bounded.
+By convexity the expected hinge loss $\E(1-YP_d(Z))_+$
+tends to zero since this holds before averaging by
+Cauchy--Schwarz. The coefficients have a convergent
+subsequence since the moment Gram matrices converge
+to the positive definite Gaussian ones. The central limit
+theorem and uniform integrability now give a limiting
+polynomial with $\operatorname{sign}(z)P(z)\ge1$ almost
+everywhere for a standard normal $z$, impossible by
+continuity at zero.
+
+\input{noise}
+\input{proof}
+\input{plain}
+\input{applications}
+\begin{thebibliography}{9}
+\bibitem{exact} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../exact-sign/paper.pdf}{\emph{What Taylor expansions of a random
+tanh network can learn}}.
+\bibitem{tensors} Same authors,
+\href{../local-tensors/paper.pdf}{\emph{Which functions are near a random
+tanh network?}}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,136 @@
+\section{Growing subsets and arithmetic progressions}\label{sec:large}
+
+Now suppose $k\to\infty$. Pointwise accuracy on a cube
+of $k$ bits need not hold. We use just four variable
+groups to test the shape of the count function. Let
+\[
+        x_j=(2j-k)/\sqrt k,\qquad
+        e_j=\Pp(|F_1-g(N)|\ge1/4\mid N=j).
+\]
+For every fixed $R>0$, Stirling's formula gives masses
+$\Pp(N=j)\asymp_R k^{-1/2}$ for $|x_j|\le R$.
+Thus $\sum_{|x_j|\le R}e_j=o(\sqrt k)$ by
+\eqref{eq:approx}.
+
+\begin{lemma}\label{lem:ap}
+For each fixed $R>0$ there are $o(k)$ pairs of integers
+$i,l$ with $|x_i|,|x_l|\le R$ and $i+l$ even such that
+\[
+                   g(i)=g(l)\ne g((i+l)/2).
+\]
+\end{lemma}
+\begin{proof}
+Take $i<l$ and put $h=(l-i)/2$. Choose four disjoint
+groups of $h$ bits uniformly in the subset. In each group
+set every bit to a common variable, one variable per group.
+Fix the other bits in the subset uniformly subject to
+having $i-h$ positive ones. This is possible for large
+$k$ since $i=k/2+O_R(\sqrt k)$ and $h=O_R(\sqrt k)$.
+Keep the outside bits at independent fair signs.
+Each of the 16 assignments with $r$ positive groups
+gives a uniform point conditional on $N=i+(r-1)h$,
+by symmetry. If the indicated alternation occurs, at
+least one of these assignments must have approximation
+error at least $1/4$ by Lemma~\ref{lem:shape}, since
+the three interior counts give $i,(i+l)/2,l$.
+Thus the indicator of alternation is bounded by
+\[
+                  \sum_{r=0}^4\binom4r e_{i+(r-1)h}.
+\]
+The extended counts have $|x_j|\le 2R$. For each $r$
+each count occurs only $O_R(\sqrt k)$ times, since
+a choice of $h$ determines $i$. Summation proves the lemma.
+\end{proof}
+
+We give the compactness argument that turns this count into
+a global shape constraint. It must rule out rapid changes
+of sign on the lattice.
+
+For parity $\epsilon=0,1$ take the signed counting measure
+\[
+      \mu_{k,\epsilon}=
+            \frac4{\sqrt k}\sum_{j\equiv\epsilon\bmod2}
+                                g(j)\,\delta_{x_j}
+\]
+on the real line. On any subsequence, extract a further
+subsequence on which both measures converge weakly on
+compactly supported continuous tests, to densities
+$u_\epsilon(x)$ of magnitude at most one. Indeed the
+corresponding unsigned grid measures converge to Lebesgue
+measure, giving compactness locally and the domination
+of the limits. Write $u=(u_0+u_1)/2$. By reflection
+in \eqref{eq:approx}, $u(-x)=-u(x)$ almost everywhere,
+using the central binomial lower bounds on every bounded
+interval.
+
+On the same-parity pairs $(i,l)$ of Lemma~\ref{lem:ap},
+write $a=g(i), b=g((i+l)/2), c=g(l)$. The key identity is
+\[
+             4\,{\bf1}_{\{a=c\ne b\}}=1-ab-bc+ac .
+\]
+It allows the limit to be computed using only products
+of two measures. In detail, sum against a compactly
+supported continuous test of $(x_i,x_l)$ with weight $8/k$.
+The left side goes to zero. On the right the constant
+term converges to the integral of the test. The $ac$
+term is integration against one half of the sum of the
+two product measures $\mu_{k,\epsilon}\otimes\mu_{k,\epsilon}$.
+For $ab$ change variables from $(i,l)$ to $(i,j)$,
+$j=(i+l)/2$. The new indices are unrestricted integers
+in the central range, and $x_l=2x_j-x_i$. The weight is
+twice the product spacing of the full grid, canceled by
+the Jacobian when changing variables back. Thus $ab$
+uses the product of the full-grid limits, as does $bc$.
+Product convergence here follows by approximation by
+finite sums of separated continuous tests, with uniformly
+bounded local total variation. It follows that for almost
+every $x,z$,
+\begin{equation}\label{eq:pair}
+   1-(u(x)+u(z))u((x+z)/2)
+           +\tfrac12\sum_{\epsilon=0}^1 u_\epsilon(x)u_\epsilon(z)=0 .
+\end{equation}
+
+Take both $x,z$ in a small interval centered at a common
+Lebesgue point $t$ of the densities and average
+\eqref{eq:pair}. The midpoint has density bounded by
+twice the uniform density there. Letting the interval
+shrink gives
+\[
+  0=1-2u(t)^2+\tfrac12(u_0(t)^2+u_1(t)^2)
+                         \ge1-u(t)^2\ge0 .
+\]
+Hence $u_0=u_1=u\in\{-1,1\}$ almost everywhere.
+Equation \eqref{eq:pair} now forbids opposite-colored
+midpoints between same-colored endpoints for almost every
+pair.
+
+In fact the density points of each sign form an interval.
+If $x,z$ are density points of one sign, take independent
+uniform points in intervals of radius $\delta$ about them.
+The midpoint has that sign with probability $1-o(1)$
+as $\delta\to0$, and its density on the interval of radius
+$\delta/2$ about $(x+z)/2$ is at least $1/(2\delta)$.
+Thus the density points are closed under midpoints.
+A measurable midpoint-closed set of positive measure is
+an interval. To see this, intersect it with a bounded
+interval retaining positive measure. The convolution
+of the indicator of the intersection with itself is
+continuous and positive on some open interval, hence the
+original set contains an open interval by midpoint closure.
+Between a point of that interval and any other point of
+the set, dyadic convex combinations of the entire interval
+with the other point cover the open segment. This proves
+the assertion.
+
+By oddness the two signs therefore give $u(x)=\pm\sgn x$
+almost everywhere, with a single global choice. On each
+bounded interval the grid fraction disagreeing with this
+rule tends to zero by weak convergence, splitting at zero
+and using the bound on the unsigned measures.
+The binomial upper bound $O(k^{-1/2})$ converts this to
+vanishing probability on the interval. The remaining
+probability can be made arbitrarily small by increasing
+the interval, since $\E(S/\sqrt k)^2=1$.
+Every subsequence admits this argument, with either
+output sign. Using $\Pp(Y\ne g(N))=o(1)$ proves condition
+4 in full.

@@ -1,0 +1,102 @@
+\section{Bounded readout and bounded input norm}\label{sec:bounded}
+
+First consider a genuinely finite neuron. The same
+argument will later control certain cubic limits.
+
+\begin{lemma}\label{lem:levels}
+Suppose an almost surely Boolean function $F$ on
+finitely or countably many signs has the following
+property. There is a set $I$ of at least three
+indices with positive square-summable weights $w_i$.
+For each $i\in I$ the half-difference $D_i F$ in bit
+$i$ is a strictly decreasing function of
+\[
+                     \left|\sum_{j\in I\setminus\{i\}}
+                                      w_j X_j\right| .
+\]
+Assume $F$ is odd and its dependence on the remaining
+bits is an additive linear function. Then it is either
+an odd function of at most four bits or the third
+rule on the list.
+\end{lemma}
+\begin{proof}
+The half-difference takes values only in $\{-1,0,1\}$.
+Thus the sum inside the absolute value has at most
+six possible values. By the support observation
+$|I|\le6$. If any additive outside coefficient is
+nonzero, conditioning on its sign shows the rest of
+the function is identically zero and the coefficient
+is a sign. This cannot happen here, since an inside
+derivative varies.
+
+If $|I|=6$, omitting each bit leaves five positive
+weights giving just six distinct signed sums. This
+requires all five equal. Indeed begin with any two
+unequal weights, which give four sums, and each
+additional positive weight increases the number
+of sums by at least one. Thus all six weights
+are equal. Each derivative must take the three
+values $1,0,-1$ in order of increasing magnitude of
+the remaining sum. In particular the derivatives
+transform into one another under permutations, so
+$F$ is symmetric. This last implication follows since
+the difference between a permuted $F$ and $F$ has
+all derivatives zero and mean zero. An odd symmetric
+sign is impossible on the tie slice.
+
+Suppose $|I|=5$. Among any four weights either they
+are equal or three are equal and one is double.
+For if two are unequal, begin with their four subset
+sums. The total number of subset sums, equal to the
+number of signed sums, is at most six. Each new weight
+must then add exactly one value. A finite set $A$
+and its translate $A+t$ for $t>0$ can have union
+of size $|A|+1$ only if $A$ is an arithmetic progression
+of step $t$, by following each chain of increments $t$.
+The four initial values $0,u,v,u+v$ with $0<u<v$
+therefore have $v=2u$ and the next two weights are
+$u$. Applying this to all four-element subsets gives
+either five equal weights or four equal and one double.
+
+For both possibilities every derivative has three
+distinct values, in the order already found.
+In the unequal case the all-positive input has value
+$-1$ and each input with exactly one negative bit
+has value $+1$, by the minimum derivative. Now
+negate one light and one heavy bit. Starting from
+the negative light bit alone, the heavy derivative
+has the middle value zero, since the four light
+bits sum to two units. Starting from the negative
+heavy bit alone the light derivative has value one,
+since the remaining weighted sum is one unit.
+The two required outputs disagree. In the equal case
+the same derivative values yield exactly majority
+with unanimous inputs reversed. This proves the lemma.
+\end{proof}
+
+Take $a\to a_0\in(0,\infty)$ and bounded $|w|$.
+The norm of $l$ is bounded since $\phi$ is bounded.
+Apply Lemma~\ref{lem:sum} jointly to the two forms.
+There can be no Gaussian part in the limit. Indeed
+conditionally on the sign sums the resulting continuous
+function of a Gaussian vector is binary almost surely,
+so is constant on its linear support. Along any line
+there a bounded tanh cannot cancel a nonconstant
+linear term identically. Its argument in turn must
+be constant by injectivity. Thus we have an $L^2$
+limit of the stated form, writing $w,l$ now for the
+limiting coefficients.
+
+If at most two weights of $w$ are nonzero, the tanh
+itself is linear on the bits by oddness, contradicting
+\eqref{eq:nontrivial}. Otherwise for each positive
+weight
+\[
+    D_i F=l_i+\tfrac12 a_0
+          \big(\phi(T+w_i)-\phi(T-w_i)\big),\qquad
+                     T=\sum_{j\ne i} w_j X_j .
+\]
+This is strictly decreasing in $|T|$ since $\phi'$
+is even and strictly decreasing on the positive
+half-line. Lemma~\ref{lem:levels} proves the claim
+in this case.

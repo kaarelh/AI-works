@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How long does a wide tanh network predict a linear function?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How long does a wide tanh network predict a linear function?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Train a single hidden layer of tanh neurons on uniform
+bits, updating every entry from Gaussian fan-in
+initialization at one fixed rate. At widths $m$ between
+dimension $d$ and $d^3$, with polynomial gaps, the
+prediction approaches the best linear function and
+remains there through elapsed time
+$\min\{n/d,(m/d)^2,d^2\}$ divided by a fixed power of
+$\log d$. The number $n$ of independent examples need
+only exceed width by a polynomial factor. This holds
+for every bounded label law. At some widths the time
+exponent is sharp, since three-bit parity can be learned
+soon afterwards.
+
+We compare the training trajectory with trajectories
+omitting one neuron. The key estimate tracks these
+differences throughout training even when the combined
+motion of the other neurons is large. The comparison
+takes account of the fast relaxation of both the readout
+and its projection onto linear functions.
+\end{abstract}
+
+\section{Which training times give the linear prediction?}
+
+Consider a fully connected neural network
+\[
+ F(X)=\sum_{i=1}^m a_i h(z_i),\qquad
+ h(z)=\tanh(z^\top X/\sqrt d),\qquad z_i=\sqrt d\,w_i .
+\]
+Use independent Gaussian entries, with $w_i^0$ of
+covariance $I_d/d$ and $a_i^0$ of variance $1/m$,
+all centered. The input $X$ has $d$ independent uniform
+signs, and the conditional distribution of $Y\in[-1,1]$
+is arbitrary. Train the physical weights $(a_i,w_i)$
+simultaneously by full-batch gradient descent on half
+mean squared loss on a single independent sample of $n$
+pairs. Use a common step $\eta$ and denote elapsed time
+by $t=j\eta$ at step $j$. Use $\|\cdot\|_2$ and $\E$
+on a fresh pair conditional on training.
+
+\begin{theorem}\label{th:main}
+Fix $0<\delta<1$ and take
+\[
+   d^{1+\delta}\le m\le d^{3-\delta},\qquad
+      n\ge m d^\delta,\qquad 0<\eta\le d^{-600},
+            \qquad n,\eta^{-1}=d^{O(1)}.
+\]
+Put $f(X)=X^\top\E XY$. For a sufficiently large
+fixed $A_*$ let
+\[
+ D=\min\{n/d,m^2/d^2,d^2\},\qquad
+                   T=D/(\log d)^{A_*}.
+\]
+For any $t_d\to\infty$ with a nonempty time grid
+in $[t_d,T]$, in probability,
+\begin{align*}
+ \max_{t_d\le j\eta\le T}\|F_j-f\|_2&=o(1),\\
+ \min_{0\le j\eta\le T}\E(F_j-Y)^2&=\E(f-Y)^2+o(1),\\
+ \max_{0\le j\eta\le T}\max_{i\le m}
+                      \sqrt d\,|w_i^j-w_i^0|&=o(1).
+\end{align*}
+\end{theorem}
+
+For example, at width $\lceil d^{2.01}\rceil$ with
+$n\ge d^{3+\epsilon}$, $\epsilon>0$ fixed, this gives
+a linear prediction through $d^2/(\log d)^{A_*}$.
+Yet at time of order $d^2/(\log d)^2$ a single neuron
+can learn the three bits of a hidden parity, reducing
+mean squared error from one to zero in the limit
+\cite{sample}. The power of $d$ in the upper endpoint
+cannot generally be increased. For other powers of $m$
+and $n$ the stated window need not be sharp.
+
+An analogous result for the projections through any
+higher odd degree $k$ holds between widths $d^k$
+and $d^{k+2}$ \cite{time}. Its proof approximates
+the trajectory of all hidden rows together by a flow
+in which the readout is fitted exactly at each instant.
+Here that approximation can cost too much in the total
+Euclidean norm of the scaled rows. We instead delete
+a neuron in the actual training equations through the
+entire time interval. With the right normalization
+the effect of that deletion on the other rows remains
+small even in this norm.
+
+\input{design}
+\input{comparison}
+\input{finish}
+
+\begin{thebibliography}{9}
+\bibitem{time} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../time-window/paper.pdf}{\emph{How long does a wide
+tanh network follow a degree cutoff?}}.
+\bibitem{sample} Same authors,
+\href{../sample-size/paper.pdf}{\emph{How many examples
+does a tanh network need to learn parity?}}.
+\end{thebibliography}
+\end{document}

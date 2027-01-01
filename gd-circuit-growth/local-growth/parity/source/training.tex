@@ -1,0 +1,131 @@
+\section{The initial transient and the actual training path}\label{sec:fast}
+We next justify using the best readout during most of the
+competition. This approximation will be dropped for the leader
+itself in the next section.
+
+Two elementary estimates will be helpful. First,
+$\|H_1^0\|\le C/\sqrt d$ without a logarithm. In the trace bound
+of Lemma~\ref{lem:mat} use $K=C_0/d$ and
+$\theta K=\frac12(1-\beta)\log d$, exploiting the mean bound
+$O(d^{-2+\beta})$. The exponent $u\|\sum\E X_i\|$ stays bounded
+and a sufficiently large constant threshold times $1/d$ absorbs
+the polynomial prefactor. This estimate persists in a ball
+$|Z-Z^0|\le d^{-\alpha}$ for fixed $\alpha>0$, by
+\eqref{eq:stacks} for the second derivative.
+
+Second, for $J\dot q=-q+f$ we have the convolution formula
+\begin{equation}\label{eq:conv}
+ q(t)=e^{-J^{-1}(t-s)}q(s)+
+ \int_s^t J^{-1}e^{-J^{-1}(t-u)} f(u)\,\dif u .
+\end{equation}
+The integral of the operator norm of the kernel is at most
+the number of distinct diagonal entries, here at most $k$.
+Thus the estimate works in time $L^1$ or $L^\infty$ with a
+constant factor, and absorbs terms $o(1)|q|$ in $f$. The same
+holds in a supremum norm with a factor $e^{c(t-s)}$ for any
+fixed $c>0$ and large $d$. For the initial term the $L^1$
+bound is $k|Jq(s)|$.
+
+\begin{lemma}[End of the initial transient]\label{lem:burn}
+For $t_b=C\log d$ with a sufficiently large constant,
+\[
+ \int_0^{t_b}|\dot Z|\,\dif t\le d^{-c},\qquad
+ |A(t_b)-U(Z(t_b))|+|p(t_b)-P(Z(t_b))|\le d^{-c}.
+\]
+Throughout this interval the test mean squared error is at least
+$1-o(1)$.
+\end{lemma}
+\begin{proof}
+Initially $|a|\le2$, $|a|_\infty\pl m^{-1/2}$ and
+$|L^\top a|\pl M^{-1/2}$ by Gaussian moments conditional on
+the rows. Moreover $\E F^2=O(1)$ with high probability:
+the high part uses \eqref{eq:grams}, the expected squared low
+part over $a$ is at most one, and its conditional variance is
+$O(1/d)$ by $\|B\|^2=O(m/d)$ and \eqref{eq:locframe}.
+
+Stop if $|Z-Z^0|$ exceeds $d^{-\alpha}$ for a small fixed
+$\alpha>0$. The saddle estimates and
+\eqref{eq:lips} apply by the initial case and ball argument of
+Lemma~\ref{lem:reduced}. In particular
+$|U|\pl\sqrt m$, $|\dot U|\pl|\dot Z|$. Taking the scalar
+product in the $a$ equation and using positivity of the low
+Gram matrix gives
+$|a(t)|\lesssim e^{-c_0t}+(\sqrt m/b)\poly$ for a constant $c_0>0$.
+The integrated norm of the physical velocity is $O(\sqrt{\log d})$
+by the descent estimate of Section~\ref{sec:model}.
+
+Let $q=p/b$. Differentiate $Jq=L^\top a$ to obtain
+\begin{equation}\label{eq:burnq}
+ J\dot q=-L^\top Lq-\sigma^2Jq+
+ L^\top(R/b-(HH^\top-\sigma^2 I)a)+\dot L^\top a .
+\end{equation}
+The last term is at most $C M^{-1/2}|\dot w||a|$ by the
+single-row directional bound in physical variables.
+By \eqref{eq:conv}, \eqref{eq:locframe} and
+\eqref{eq:grams}, $\int|q|\pl M^{-1/2}$.
+The off-diagonal part of $HH^\top$ has norm bounded by
+$C(\sqrt m\, b^{-1}\poly+|w-w^0|)$, using the initialization
+proof and the Frobenius bound on the change of $H$.
+Integrate the individual readout equations, keeping the
+diagonal damping, and use the Euclidean bound on $a$ to get
+\[
+ |a(t)|_\infty\lesssim
+ \rho+\int_0^t|w-w^0||a|\,\dif u,\qquad
+ \rho=(m^{-1/2}+M^{-1}+\sqrt m/b)\poly .
+\]
+The high part of the physical weight gradient is bounded by
+$C|a|_\infty|a|$ using the sharpened derivative stack estimate.
+The low part has norm at most $CM^{-1/2}|q||a|$ by
+\eqref{eq:rowop}. The target part has norm at most
+$d^{-(k-1)/2}\poly |a|$ by \eqref{eq:RE}. As
+$\int |a|\lesssim1$, Gronwall gives
+$\sup |a|_\infty+\int|\dot w|\lesssim\rho$.
+Here $\sqrt d\,\rho\le d^{-c}$, so the stopping threshold is
+never met if $\alpha$ is small. The overlap with $Y$ is at
+most $|a||R|/b=o(1)$ as claimed.
+
+Put $E=A-U$ and $Q=p-P$. The equation for $E$ is
+\[
+ \dot E=-(HH^\top+LJ^{-1}L^\top)E-\dot U .
+\]
+Its homogeneous part contracts at a constant rate and
+$\int|\dot U|\le d^{-c}$, proving $|E|\le d^{-c}$ throughout
+the second half of the interval. On that half
+\[
+ J\dot Q=-L^\top L Q-L^\top HH^\top E-L^\top\dot U+
+              \dot L^\top E .
+\]
+By \eqref{eq:flow} and \eqref{eq:jets}, with the ball estimate
+near initialization, $|\dot Z|\pl
+ D^{-1}(\sqrt m+1+|Q|)$ there. Indeed the additional low
+derivative term is bounded by
+$\|\diag(A)L_1\||Q|\pl |Q|$. Thus the terms beyond the leading
+one are bounded by $d^{-c}(1+|Q|)$. Apply \eqref{eq:conv}
+with a growing exponential weight to remove the initial value
+(which is polynomial in $d$). More explicitly one may divide
+by $d^{-c}+e^{-(t-t_b/2)}(1+|Q(t_b/2)|)$ in the supremum
+bound. Increasing $C$ proves the desired estimate.
+\end{proof}
+
+\begin{lemma}[Tracking]\label{lem:track}
+Throughout $t_b\le t\le D\tau_0$ we have
+\[
+ |Z-\bar Z|+|A-U(Z)|+|p-P(Z)|\le d^{-c}.
+\]
+The test mean squared error is $1+o(1)$ there.
+\end{lemma}
+\begin{proof}
+The displacement of $\bar Z$ through $t_b$ is at most
+$D^{-1}\sqrt m\,\poly$ by \eqref{eq:slow}--\eqref{eq:jets}.
+Work until one of the three errors reaches a small inverse
+power of $d$. Then $|\dot Z|\pl\sqrt m/D$ by
+\eqref{eq:flow} and the ball estimate. The contracting equation
+for $E$ and convolution bound for $Q$ in the preceding proof
+keep these errors below $d^{-c}$ for some fixed $c$ independent
+of the stopping exponent. Their forcing in \eqref{eq:reduced}
+has Frobenius norm at most $(|E|+|Q|)\poly$ by
+\eqref{eq:stacks}. Use \eqref{eq:lips} and \eqref{eq:gron}
+for the difference from $\bar Z$. This closes the stop for
+sufficiently small exponent. Finally
+$\|F\|_{L^2}\le b^{-1}(\|H\||A|+\|B^{-1}\||p|)\pl\sqrt m/b$.
+\end{proof}

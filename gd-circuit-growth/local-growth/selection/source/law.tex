@@ -1,0 +1,169 @@
+\subsection{Model}
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y$ a possibly
+noisy sign and $f(X)=\E[Y\mid X]$. Use the network
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+             \phi=\tanh,\quad
+   w_i^0\sim N(0,\mathrm{Id}_d/d),\quad a_i^0\sim N(0,1/m)
+\]
+with independent initialization and no biases.
+Use simultaneous gradient descent on half mean
+squared error on one fixed sample of $n$ independent
+pairs at a common step $\eta$. As in \cite{first},
+assume
+\[
+           m=\lceil d^{k-1+\alpha}\rceil,\qquad
+  0<\alpha\le1/100,\qquad
+         n\ge d^{k+\epsilon},\qquad \eta\le d^{-200k},
+\]
+with fixed $\alpha,\epsilon>0$ and positive polynomially
+bounded $n,\eta^{-1}$. Time is updates times $\eta$.
+Use the multilinear polynomial
+\[
+ Q(z)=(-1)^{(k-1)/2}\sum_{|S|=k}
+           \widehat f(S)\prod_{i\in S}z_i,\qquad
+           \widehat f(S)=\E Y\prod_{i\in S}X_i .
+\]
+Its coefficient norm is at most one, and
+$\lambda_*=\max_{|e|=1}Q(e)$ is assumed to converge
+to a positive number. Test loss means
+$\|F-f\|_2^2$ on fresh inputs.
+
+\paragraph{Geometry.}
+Assume that there is a fixed finite list of compact
+smooth submanifolds $\peak_j$ of the unit sphere,
+without boundary, of dimensions $r_j$ including
+possibly zero. We call them peaks. We impose the
+following uniform conditions as $d$ varies:
+\begin{itemize}
+ \item The peaks lie in a common linear space $E$
+ of bounded dimension. Within $E$ they have fixed
+ shapes up to rotations, and they and their negatives
+ are pairwise separated by a fixed positive distance.
+ A finite set of isolated directions can always use
+ its own span.
+ \item On $\peak_j$ the spherical gradient of $Q$
+ vanishes and $Q=\lambda_j$ is constant, with
+ $\lambda_j/\lambda_*\to1$. At every $e\in\peak_j$
+ the spherical Hessian of $\log Q$ is at most
+ $-c\,\mathrm{Id}$ on the normal space within the
+ sphere, for some fixed $c>0$.
+ \item Outside any fixed positive neighborhood of the
+ listed positive peaks, $Q$ lies below $\lambda_*$
+ by a positive amount uniform in $d$.
+\end{itemize}
+In particular peaks with different heights may compete
+if the difference shrinks with $d$. Directions $e$
+and $-e$ give the same oriented feature by flipping the
+readout. We record only the positive peaks.
+
+Let $G$ be standard normal. Set
+$c_k=|\E\phi^{(k)}(G)|$ and $\kappa=c_k^2/\sigma^2$,
+where $\sigma^2$ is the squared distance of
+$\phi(G)$ from polynomials of degree below $k$ in
+Gaussian second norm. Let $p=2(k-1)$ and
+\[
+       b_*=\frac1{p k\kappa\lambda_*^2},\qquad
+          R=\sqrt{2\log m},\qquad K=(\log d)^{A_0}.
+\]
+Use $A_0$ sufficiently large as in \cite{first}.
+Record the first time $T$ a row has input-weight
+displacement at least $K/\sqrt d$ and its unit
+displacement direction $\Theta$, oriented so that
+$Q(\Theta)\ge0$. With high probability the time
+exists and the row is unique. It suffices to run
+through twice $d^{k-1} b_* R^{-p}$ to observe it.
+
+\subsection{Weights and times}
+
+At $e\in\peak_j$ take the subspace
+$\nx_e=(\R e+T_e\peak_j)^\perp$ of $\R^d$, and use
+the ordinary Euclidean Hessian to define
+\[
+ B_e=\left.\frac{\nabla^2 Q(e)}{k\lambda_j}\right|_{\nx_e},
+ \qquad
+ C_e=(k-1)B_e(k\,\mathrm{Id}-B_e)^{-1},\qquad
+      D_e=\det(\mathrm{Id}-C_e)^{-1/2}.
+\]
+These are positive determinants since $B_e$ has
+all eigenvalues uniformly below one. Despite the
+ambient dimension, $D_e$ is bounded above and
+below by fixed positive constants, as we will show.
+Put
+\begin{equation}\label{eq:weights}
+ \begin{split}
+   \rho_j&=(\lambda_*/\lambda_j)^{2/(k-1)},\\
+   \dif W_j(e)&=
+      2(2\pi)^{-(r_j+1)/2} R^{r_j-1}
+          m^{\,1-\rho_j}\,D_e\,\dif\mathrm{vol}_j(e),\\
+   W&=\sum_j W_j(\peak_j),\qquad \mu=W^{-1}\sum_j W_j .
+ \end{split}
+\end{equation}
+Use counting measure for points and ordinary induced
+volume on positive-dimensional peaks.
+
+\begin{theorem}\label{th:law}
+One can couple the training experiment with a point
+$e$ of law $\mu$ and an independent variable $Z$ of
+distribution function $\exp(-e^{-x})$ so that, in
+probability,
+\[
+   |\Theta-e|\longrightarrow0,\qquad
+      \frac12\left(\frac{b_* d^{k-1}}{T}\right)^{2/p}
+           -\log m-\log W-Z\longrightarrow0 .
+\]
+In particular the law of the peak index has total
+variation distance $o(1)$ from the weights in
+\eqref{eq:weights} normalized to sum to one.
+\end{theorem}
+
+The factor $m^{1-\rho_j}$ penalizes lower peaks.
+One extra dimension earns a factor $\sqrt{2\log m}$
+up to constants. Even among isolated peaks of equal
+height there is a bias from transverse curvature.
+This is a distribution on possible new features
+conditional on the label law and the training regime.
+It does not assign probabilities to entire Boolean
+functions before observing any labels.
+
+\subsection{From a direction to a prediction}
+Write $\Pi$ for projection onto odd characters below
+degree $k$, and $\Pi_+$ for projection onto odd
+polynomials of total degree below $k$ on $\XX=(X,G)$
+with $G$ an additional independent standard normal.
+For each direction $e$ start a unit-rate gradient
+flow in $(a,u)$ with objective
+\begin{equation}\label{eq:loss}
+ \begin{split}
+   J_e&=\tfrac12\|f-\Pi f-
+           a(\mathrm{Id}-\Pi_+)\phi(u^\top\XX)\|_2^2,\\
+   u(0)&=e_G+d^{-1/2}e,\qquad
+   a(0)=c_k\lambda_j d^{-k/2}/\sigma^2 ,
+ \end{split}
+\end{equation}
+with $e_G$ the Gaussian coordinate and $e$ extended
+by a zero there. Reset the time of this flow to zero
+at $|u-e_G|=s$ for a sufficiently small fixed $s>0$.
+Reset the network time to zero at the first displacement
+of size $s$ by the winning row.
+
+\begin{theorem}\label{th:prediction}
+The coupling of Theorem~\ref{th:law} can be chosen
+so that the difference between test loss and $2J_e$
+at the respective reset clocks tends to zero in
+probability, uniformly up to any elapsed time
+$u_d=o(\sqrt{\log\log d})$ with $u_d\ge0$. If all peaks
+are isolated, one may take $u_d=\log\log d$.
+In particular vanishing test loss at $u_d$ is
+equivalent to
+\[
+                    \int 2J_e(u_d)\,\dif\mu(e)\to0 .
+\]
+\end{theorem}
+
+The extra Gaussian input represents the part of
+the initial weight unrelated to the selected signal.
+The formula separates selection by the order-$k$
+correlations from subsequent learning by the full
+residual. Both steps are necessary for the criterion.

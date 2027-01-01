@@ -1,0 +1,257 @@
+
+\section{A local fit including the previously learned rules}
+\label{sec:fit}
+
+We now compare the reference description with the actual
+algorithm. There are three kinds of rows in the analysis.
+The many rows near initialization will be called the
+bulk. One row at a time can be growing from small weights
+on the important bits to a fixed alignment with a block.
+Finally, the rows that have completed this process are
+called fitted rows. They are still trained. On the slow
+clock they readjust almost immediately, as do the readout
+coefficients of the bulk. In particular, simply freezing
+a completed row at its limiting value could give an
+incorrect approximation on the slow clock.
+
+\paragraph{Notation for the sample.}
+Use empirical inner product and norm $\ip{\cdot}{\cdot}_n$
+and $\|\cdot\|_n$. Matrices of functions have the functions
+as rows and products use this inner product.
+All matrix norms without subscripts are operator norms,
+with $|\cdot|$ for vector and Frobenius norms. Set
+\[
+ b=d^{3/2},\qquad M=m/d,\qquad
+ \Gm=\Emp XX^\top,\quad
+ \pi_n h=\Gm^{-1}\Emp Xh,\quad P_n h=h-X^\top\pi_n h.
+\]
+Let $h(z)=\phi(z^\top X/\sqrt d)$ and use
+\begin{align*}
+ B^2&=m\,\E_{g^0}(\E_X X_1 h(g^0))^2\asymp M,
+ & J_0&=B^{-2}\Gm^{-1},\\
+ H(z)&=P_n h(z),& L(z)&=B^{-1}\pi_n h(z)
+\end{align*}
+with $B>0$. For the list $Z$ of current bulk rows write
+$H,L$ for the corresponding matrices. Denote the stacks of
+order-$l$ derivatives in $z$ by $H_l,L_l$, exposing all
+ordered derivative indices as rows. A tilde refers to
+population versions. We identify row and column vectors
+in inner products when unambiguous.
+
+The fitted rows have parameters $\Omega=(a_j,w_j)_{j\in\act}$
+in physical units, oriented by the simultaneous sign
+freedom. Their output is $\Psi(\Omega)$. Let $\Omega_0$
+be the concatenated zero-padded solutions in the local test.
+Write $Y_0=Y-\Psi(\Omega_0)$,
+\[
+ R(z)=b\ip{H(z)}{Y_0}_n,\qquad
+       y_0=b B^{-1}\pi_n Y_0.
+\]
+The population high part of this label is precisely
+$f_R=\sum_{j\notin\act} P g_j$. Use scaled displacements
+$V=b(\Omega-\Omega_0)$ and put
+\[
+  \Psi_V=b(\Psi(\Omega_0+V/b)-\Psi(\Omega_0)),\quad
+  T(V)=P_n\Psi_V,\qquad
+  C(V)=B^{-1}\pi_n\Psi_V,\]\[
+  \mathsf A(V)=T'(V),\quad\mathsf C(V)=C'(V).
+\]
+Here derivatives of maps are in their arguments and
+$^*$ denotes adjoint. For a proposed fit $(U,V)$, in which
+$U$ is the bulk readout times $b$, the scaled high
+prediction increment is $H^\top U+T(V)$. Define
+$\mathcal D_V=(L^\top,\mathsf C(V))$ as a map on
+concatenated vectors.
+The local fit and auxiliary variable $p_0$ solve
+\begin{align}
+ HH^\top U+H T(V)+L p_0&=R,\notag\\
+ \mathsf A(V)^*(H^\top U+T(V)-b P_nY_0)
+                                +\mathsf C(V)^*p_0&=0,
+ \label{eq:saddle}\\
+ L^\top U+C(V)-J_0p_0&=y_0.\notag
+\end{align}
+Eliminating $p_0$ gives the stationarity equations of
+empirical least squares, with $Z$ fixed. All variables in
+the second line disappear on the empty set. The fit
+used in \eqref{eq:saddle} excludes the one growing row
+if present.
+
+\paragraph{Sample estimates.}
+We record the inputs from \cite[Sections on the sample
+and the empirical path]{sample} and \cite[Section on
+fitting low modes]{first}, specialized to degree three.
+They hold uniformly over arbitrary fixed logarithmic
+powers bounding every bulk displacement in scaled
+coordinates. We use only a fixed finite number of
+derivative orders, for instance through order 60.
+\begin{align}
+ \|HH^\top-\sigma^2 I\|+\|H_l\|&\lesssim d^{-0.48}
+                 \quad(l\ge1),&
+ \|L_l\|&\pl1\quad(l\ge0),\label{eq:frames}\\
+ |y_0|&\lesssim\sqrt m\,d^{-\alpha},&
+ \|\Gm-I\|&\pl d^{-1-\epsilon/2}.\notag
+\end{align}
+The high bounds hold in population as well, and the
+stack of sample-population changes in $\pi_n h$ has norm
+$O(d^{-0.48})$. When displacements are uniformly $o(1)$
+on rows with initial block norm $\le N^{1/8}$, we
+have $\|L^\top L-I\|=o(1)$ and the first derivative
+stack of $L$ weighted by any fixed polynomial in initial
+block norm has bounded operator norm. These refinements
+use bounded Gaussian moments and negligible tails beyond
+$N^{1/8}$ in the same proof. Any logarithmic weights
+on the exceptional rows are allowed.
+
+For a held-out initial Gaussian row, independently of
+a test pair $(u,v)$ conditional on the sample, the bounds
+\begin{equation}\label{eq:held}
+   |H_l(g^0)u|\pl b^{-1}\|u\|_n,\qquad
+   |L_l(g^0)v|\pl m^{-1/2}|v|
+\end{equation}
+hold also for $l=0$, with arbitrarily small polynomial
+failure probability. For clarity, $H_l(g^0)u$ denotes
+all tests against a single row's derivatives, so its
+norm is Frobenius. The proof uses the high-feature kernel
+on the sample (operator norm $O(1/b^2)$), Gaussian
+Poincar\'e iterated on powers of a norm, and the
+uniform bound for order 50 derivatives from
+\cite{sample}. That bound is $b^{-1}d^{-c}$ in operator
+norm even with all ordered indices, and also bounds
+$\sqrt M$ times the low derivative. One can increase
+the high order for tests of higher orders. Taylor
+expansion therefore extends \eqref{eq:held} with
+logarithmic losses to logarithmic moves for the needed
+low orders. A directional derivative of order $l\le3$
+has single-row norm $O(d^{-l/2})$, with an additional
+factor $M^{-1/2}$ for $L$ by the input moment bound
+through degree six in \cite{sample}. The order-one
+individual operator bounds also follow from input
+covariance.
+
+Uniformly for the bulk and for any scheduled field of
+Section~\ref{sec:order}, set
+$p_\tau=c_3\sqrt m\,\ell$. Then through the needed
+orders,
+\begin{align}
+ \left|\nabla^l(R-Lp_\tau-c_3 S)(z)\right|
+       &\le d^{-c},&
+    |L(\zeta)^\top S(\zeta)|&\le\sqrt m\,d^{-c}.
+ \label{eq:shift}
+\end{align}
+For the first estimate, apply the target and low shift
+estimates in \cite{first} with $Y_0$ in place of the
+label and $Q$ its cubic. Its proof only needs bounded
+labels with bounded moments of their linear component,
+and $\ell$ deterministic with bounded norm and time
+derivative on each piece. For the second, on replacing
+$\sqrt m\,\widetilde L$ by the linear vector in $\zeta$
+the mean of its product with $S$ is zero by
+\eqref{eq:ref}. The replacement error tested in any
+fixed unit direction has second norm $\pl d^{-1/2}$
+by the same proof. The centered fluctuations cost
+$\pl\sqrt{m/M}$ by independence after truncating
+logarithmic tails and the sample change is bounded by
+\eqref{eq:frames} and its cross estimate. One may
+delete any bounded number of rows, taking the estimate
+on retained lists with polylogarithmically bounded
+entries. Mesh in time and union over polynomially many
+schedules suffice. In particular these estimates use
+the law in \eqref{eq:ref} across the switches, with
+no fresh initialization.
+
+
+\paragraph{Additional estimates for fitted rows.}
+For $|V|/b$ in a fixed small ball all derivatives of
+$\Psi_V$ of orders one through three are bounded in
+empirical and population norm by $C b^{1-l}$ in order
+$l$, as multilinear operators. This follows from the
+input moment bound. In particular $\|\mathsf C(V)\|
+\lesssim M^{-1/2}$. At zero we have
+\begin{align}
+ \mathsf A(0)^*\mathsf A(0)&\succeq c I,\qquad
+ |\mathsf A(0)^*P_nY_0|\pl\sqrt{d/n},\notag\\
+ \big\|b\,\ip{P_nY_0}{T''(0)}_n\big\|&=o(1),\qquad
+                   \|H\mathsf A(0)\|\lesssim d^{-0.48}.
+ \label{eq:tangent}
+\end{align}
+For the first three assertions use their population
+versions and a net of unit directions. Each unprojected moment
+uses bounded factors times at most two linear forms,
+hence is subexponential, and the uniform errors are
+$\pl\sqrt{d/n}$ by Bernstein and a net of
+log cardinality $O(d\log d)$.
+The empirical projections satisfy the same estimates
+by the formula for $\pi_n$. In this step testing the low
+coefficients of a second derivative can involve three
+linear forms. The variance stays bounded by the sixth
+moments and the absolute bound is $C d^{3/2}$, so
+Bernstein still gives $\pl\sqrt{d/n}+d^{5/2}\poly/n=o(1)$.
+This suffices for the Hessian test. The first derivative
+and value comparisons retain $\pl\sqrt{d/n}$. In population the high
+derivatives on a block have Gram bounded below by
+admissibility, also in all extra coordinates. Each
+external derivative is a fresh sign times an even
+centered function of that block, so all these new
+directions are mutually orthogonal within a block
+and have the same norm as the Gaussian derivative.
+Between blocks the first derivative spaces are orthogonal:
+an external derivative contains at least two signs
+of its own block and only one external sign. The
+internal derivatives after projection are supported
+on the block. All first and second derivatives are
+orthogonal to $f_R$ since they contain at most two
+outside variables and $f_R$ has no terms below degree
+three. This proves the population assertions.
+
+For the last bound in \eqref{eq:tangent}, at initialization
+test against $\mathsf A(0)$ on each basis vector by
+\eqref{eq:held}, giving row norms $\pl\sqrt d/b$.
+The conditional second moment on any unit vector is
+$O(b^{-2})$ by the same held-out estimate before its
+tail bound. Truncation and matrix Bernstein for sums
+of rank-one matrices give operator norm
+$\pl(\sqrt m+\sqrt d)/b$ for the stack. Bulk movement
+costs $\pl d^{-0.48}$ by the derivative stack, absorbing
+logarithms here by using the underlying estimate
+$\pl(d^{-1/2}+\sqrt m/b+\sqrt{m/n})$ in \eqref{eq:frames}.
+
+\begin{lemma}[Profile of the empirical loss]\label{lem:profile}
+On the above events, in the region of bounded normalized
+low frame with spectrum bounded away from zero, there is
+a smooth local solution of \eqref{eq:saddle} with
+\[
+   |U|+|p_0|\pl\sqrt m,\qquad |V|\le d^{0.54}.
+\]
+It is unique in this region of coefficient sizes and
+the linearized system has uniformly bounded inverse.
+\end{lemma}
+\begin{proof}
+Linearizing at zero, the top two by two block on $(U,V)$
+is positive definite with spectrum in a fixed positive
+interval, by \eqref{eq:frames}, \eqref{eq:tangent} and
+the vanishing cross norm. The coupling to $p_0$ is
+$\mathcal D_0^*$ and $\mathcal D_0$ has its nonzero
+singular values bounded on both sides with full row
+rank by the low frame. The Schur complement is therefore
+uniformly invertible, since $J_0$ is positive.
+Within radius $\sqrt m$ times a sufficiently large
+fixed logarithmic power on all three variables the
+differential changes by $o(1)$. Indeed the new terms
+are bounded by a constant times the radius divided
+by $b$, using the three derivative bounds, the bounded
+Gram operators and $\|P_nY_0\|_n=O(1)$. The residual at
+zero has norm $\pl\sqrt m$ by \eqref{eq:shift},
+\eqref{eq:tangent} and \eqref{eq:frames}. Iterating
+subtraction of the initial inverse times the residual
+is a contraction on this ball and maps it into itself.
+The second equation, integrated from zero along the
+segment to the solution, gives the improved bound
+\[
+       |V|\lesssim b\,\sqrt{d/n}\,\poly
+           +d^{-0.48}|U|+ M^{-1/2}|p_0|,
+\]
+where the coefficient of $V$ remains positive definite
+and one can use $\mathsf A(0)$ in the cross term by
+absorbing $O(|U||V|/b)$. This gives the stated exponent.
+Smoothness follows by implicit differentiation.
+\end{proof}

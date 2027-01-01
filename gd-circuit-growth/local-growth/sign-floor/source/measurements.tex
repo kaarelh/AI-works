@@ -1,0 +1,171 @@
+\section{Noisy measurements with small bias}\label{sec:meas}
+
+Fix a small $\alpha>0$ with $\alpha<\epsilon/20$.
+Use Lemma~\ref{lem:frames} with $\alpha$ sufficiently
+small that for all positions in the list,
+\begin{equation}\label{eq:betas}
+   b_{li}(x)=\beta_{li}^{\top}\eta_l(x),\qquad
+   |t_{li}(x)-b_{li}(x)|\le d^{-\alpha},\qquad
+   \sum_{l,i}|\beta_{li}|^2\le C n,\qquad
+   |\eta_l(x)|\le1.
+\end{equation}
+The letter $b$ here denotes scalar measurements of
+the linearized changes, unrelated to backpropagation.
+Let
+\[
+                              \xi_l=\delta_l-t_l .
+\]
+For now suppose that the decoder knows a table $c_l$
+approximating $\xi_l$ through layer $r$ with
+\begin{equation}\label{eq:center}
+      \max_{2\le l\le r,\; i,\;x\in\mathcal X}
+                         |c_{li}(x)-\xi_{li}(x)|\le d^{-\alpha}.
+\end{equation}
+In particular $|\delta_{li}-b_{li}-c_{li}|\le2d^{-\alpha}$.
+We construct this table one layer at a time in the
+next section. It is zero for layer two. Conditional on
+any successful construction so far, we may use new
+random variables with the table held fixed. All
+estimates below are uniform in tables satisfying
+\eqref{eq:center}.
+
+For the known $z=z_{li}^0(x)$ and an increment $w$,
+define three scalar functions
+\[
+ A_z(w)=\phi(z+w),\quad
+ S_z(w)=\frac{\phi(z+w)-\phi(z)}w,\quad
+ T_z(w)=\frac{\phi(z+w)-\phi(z)-w\phi'(z)}{w^2}.
+\]
+Use smooth continuations at zero. For every fixed
+$j\ge0$ the bounds
+\begin{equation}\label{eq:decay}
+   |\partial^j A_z(w)|+
+        (1+|w|)\big(|\partial^j S_z(w)|+|\partial^j T_z(w)|\big)
+                         \le C_j
+\end{equation}
+hold uniformly in $w,z$. Use the integral Taylor
+formulas for $|w|\le1$ and differentiate the fractions
+elsewhere. We use $S_l,T_l$ for the vectors of these
+functions at $w=\delta_{li}$ and $z=z_{li}^0$.
+
+\begin{lemma}\label{lem:read}
+With the table through layer $r$ given, the decoder
+can produce estimates of $h_l,S_l,T_l$, $2\le l\le r$,
+at cost $Cn$. For any one of these vectors $Y$ let
+$\widehat Y$ be its estimate. Put $W=I$ for $h_l$ and
+$W=\diag(1+|\delta_{li}|)$ for $S_l,T_l$.
+Under the comparison law, for each position,
+\begin{align}
+       |\E\widehat Y-Y|&\le m^{-30},\label{eq:smallbias}\\
+       \big(\E|v^\top W(\widehat Y-\E\widehat Y)|^q\big)^{1/q}
+                      &\le C_q |v| \quad(q\ge2) .\label{eq:weak}
+\end{align}
+Here $q$ is any fixed moment and $v$ any deterministic
+vector. A fixed number of independent copies is allowed
+by changing the constant in the cost.
+\end{lemma}
+
+\begin{proof}
+All expectations in the proof are under the comparison
+law. Whenever using a noisy vector in the description
+we take its mean to be zero or its stated initial value
+under the reference law and shift to the specified mean
+under the comparison law. We use fresh independent
+copies for distinct factors, except where joint use is
+explicit. A shift by $w$ of a standard Gaussian vector
+costs $|w|^2/2$. In particular a copy of all $V_l$, $l\ge2$,
+with independent Gaussian noise of variance $1/m$ per
+entry costs at most $C_0^2 n/2$, and a copy of the
+$\beta_{li}$ with standard Gaussian noise costs $O(n)$.
+
+\paragraph{An exact scalar correction.}
+In another kind of copy of each $\beta_{li}$, draw an
+independent positive variable $U$ of density $s e^{-s}$
+on $s>0$, then use Gaussian noise of covariance
+$2U I$ for this vector. Both laws have the same $U$
+marginal. Each shift costs $|\beta_{li}|^2/4$ on
+averaging the conditional cost, since $\E U^{-1}=1$.
+For a fixed position, applying the noisy vector to
+$\eta_l(x)$ gives $b_{li}+Z_{li}$. With $a=|\eta_l(x)|$
+the characteristic function of $Z_{li}$ is
+$(1+a^2t^2)^{-2}$. For any smooth function $g$ with
+bounded derivatives through order four,
+\begin{equation}\label{eq:laplace}
+       \E\left[((1-a^2\partial^2)^2g)(s+Z_{li})\right]=g(s).
+\end{equation}
+Indeed for $a>0$ this noise is a sum of two independent
+variables of density $e^{-|u|/a}/(2a)$, and applying
+$1-a^2\partial^2$ to this density gives a unit point
+mass by integration by parts. The identity also holds
+at $a=0$.
+
+Take $s=b_{li}+c_{li}$ and $g$ any fixed derivative
+of $A_z,S_z,T_z$. The decoder can evaluate the expression
+inside \eqref{eq:laplace}. In the last two cases its
+absolute value times $1+|\delta_{li}|$ is at most
+$C(1+|Z_{li}|)$ by \eqref{eq:decay} and
+$|s-\delta_{li}|\le2d^{-\alpha}$. Thus all its fixed
+moments, with the indicated scaling, are bounded.
+These errors are independent over $i$ at fixed $x$,
+so the scaled errors obey \eqref{eq:weak}. For instance,
+expand any even moment of the centered linear combination.
+Only multiplicities at least two survive, and their
+absolute coefficient sums are bounded by $C_q|v|^q$.
+
+\paragraph{Products of independent estimates.}
+We record why the projection bounds survive the use
+of products. Suppose independent random vectors have
+centered projection bounds as in \eqref{eq:weak} with
+$W=I$ and their means have bounded maximum coordinate.
+Their coordinatewise product has the same properties.
+For two vectors $Y_1,Y_2$, first center $Y_1$ and use
+its projection bound conditional on $Y_2$ with test
+vector $v\odot Y_2$, where $\odot$ means entrywise
+product. By Minkowski's inequality,
+\[
+    \big(\E|v\odot Y_2|^q\big)^{2/q}
+        \le\sum_i v_i^2(\E|Y_{2,i}|^q)^{2/q}\le C_q |v|^2.
+\]
+The other centered term has the bounded deterministic
+multiplier $\E Y_1$. Iterate for any fixed number of
+factors. A diagonal scaling $W$ of the result can
+be placed on one factor.
+
+\paragraph{Induction over layers.}
+Use $\widehat h_1=h_1^0$ and take a fresh matrix $G_l$
+of independent $N(0,1/m)$ entries. A raw estimate of
+$\delta_l$ is
+\[
+      (V_l+G_l)\widehat h_{l-1}-z_l^0 .
+\]
+Its bias is the preceding bias multiplied by $V_l$,
+and its centered projections have bounded moments as
+in \eqref{eq:weak} with $W=I$. Indeed apply the operator
+bound to the preceding errors and condition on
+$\widehat h_{l-1}$ for the Gaussian term, using the
+bounded fixed moments of $|\widehat h_{l-1}|/\sqrt m$
+from the coordinate bounds. Subtract $c_l$ and the
+ordinary Gaussian estimate of $b_l$ to obtain an
+estimate $D$ of the small difference $\delta_l-b_l-c_l$.
+Its means are bounded coordinatewise and the same
+projection bounds hold.
+
+Choose a fixed integer $p$ large enough that
+$\sqrt m(2d^{-\alpha})^p\le m^{-40}$. For each of the
+three functions $g=A_z,S_z,T_z$, use the Taylor
+polynomial of order $p-1$ from $b_{li}+c_{li}$ to
+$\delta_{li}$. Estimate its coefficients by
+\eqref{eq:laplace} and each power of the increment
+by the product of that many independent copies of $D$,
+independent of the coefficient. Each new vector has
+\eqref{eq:weak} by the product calculation and
+\eqref{eq:decay}. Its mean is the Taylor polynomial
+with increment $\E D$. In Euclidean norm the new bias
+is bounded by $C\sqrt m(2d^{-\alpha})^p$ plus $C$
+times the preceding bias, by bounded derivatives
+and the bounded coordinates of the increments.
+Induction through fixed depth gives \eqref{eq:smallbias}.
+Only a fixed number of copies, depending on $H,p$, have
+been used. The chain rule for relative entropy gives
+the asserted cost.
+\end{proof}

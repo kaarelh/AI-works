@@ -1,0 +1,257 @@
+
+\section{The reference rows and the order of discovery}
+\label{sec:order}
+Write
+\[
+ N=\log d,\quad R_0=\sqrt{2\log m},\quad
+ D=d^2,\quad \tau=t/D,\quad v=12\kappa R_0^4\tau,\quad
+ K=N^{30},\quad \delta=N^{-1.15}.
+\]
+We return to scaled rows $z=\sqrt d\,w$, starting at standard
+Gaussian vectors $g_i^0=\sqrt d\,w_i^0$.
+Throughout the proof $C,c$ denote positive constants
+that can change at each use. In particular $d^{-c}$
+can be any fixed inverse power, decreasing the exponent
+at later uses. The notation $\pl$ allows a multiplicative
+factor $N^C$. Estimates on random arrays hold with
+probability tending to one.
+
+\paragraph{Scheduled reference paths.}
+Fix a schedule that at given times removes blocks from
+the cubic, and rows from the list. We will need only
+polynomially many possible schedules. Let $\act$ be the
+set of removed blocks, and use $Q=\sum_{j\notin\act}Q_{g_j}$
+on the original coordinates. The independent reference rows
+before deletion solve, with a prime now denoting $\tau$,
+\begin{equation}\label{eq:ref}
+ \zeta'=\kappa \omega S(\zeta)\nabla S(\zeta),\qquad
+ S(z)=Q(z)-\ell^\top z,\qquad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta Q(\zeta).
+\end{equation}
+The expectation uses a fresh initial standard Gaussian
+without conditioning on any outcomes or deletions. The
+coefficient is deterministic for each schedule. Use a smooth
+cutoff $\omega$ equal to one for initial norm on the union
+of the blocks and displacement each at most $2K$, vanishing
+at $3K$ for either. Only the coordinates on this union move.
+Indeed, solve for these alone; the independent centered
+Gaussian remainder makes all other entries of $\ell$ zero.
+Keep the paths continuous at switches, changing $S$ and
+$\ell$ immediately.
+
+On a fixed bounded $v$ interval we have
+$|\ell|\lesssim N^{-2}$ and $|\ell'|\lesssim1$ between
+switches. Here are details for the cutoff. With the Gram
+matrix within $1/2$ of identity, solve first on a short
+interval in the space of bounded displacements with the
+supremum norm. The cutoff bounds the initial coordinates
+in the vector field and all fixed Gaussian moments exist,
+so the field is locally Lipschitz. The displacement never
+exceeds $3K$. While $|\ell|\le1$, initial block norm at
+most $N^{1/8}$ gives displacement at most
+$C N^{-2}(1+|g_{\rm blocks}^0|^5)=o(1)$ by integration up
+to first displacement one. On the complement all fixed
+moments of the displacement and speed are negligible by
+Gaussian tails and the cutoff. Thus the Gram discrepancy
+and all cross moments $\E\zeta Q(\zeta)$ for every subset
+are $O(N^{-2})$ since the initial cross moments vanish.
+Differentiation between switches gives the asserted
+derivative bound. These strict estimates continue the
+solution through the switches. Once no block is left
+there is no motion.
+
+\paragraph{Independent times for the individual blocks.}
+For block $j$ and each initial row, take that block's
+entries divided by $R_0$ and compute the explosion time
+$B_{ij}$ in \eqref{eq:race} with that one block kept
+forever. Put $B_j=\min_i B_{ij}$, and $i_j$ for the
+minimizing row. No correction is used in these times.
+With high probability, simultaneously,
+\begin{equation}\label{eq:spacing}
+ \begin{aligned}
+ |B_j-T_j|&\le C\log N/N,\qquad
+ B_{ij}\ge B_j+10\delta\quad(i\ne i_j),\\
+ |B_j-B_l|&\ge10\delta\quad(j\ne l),\qquad
+                     i_j\ne i_l\quad(j\ne l).
+ \end{aligned}
+\end{equation}
+To see this, the norm of every row on the union of blocks
+divided by $R_0$ is at most $1+C\log N/N$ by the fixed
+dimensional Gaussian tail. Near either maximizing direction
+in one block, the remaining pure time from $r\theta$ is
+\begin{equation}\label{eq:pure}
+ {\cal B}_j(r\theta)=r^{-4}\int_0^\infty
+           \frac{4e^{-4u}}{Q_{g_j}(\theta(u))^2}\,\dif u ,
+ \qquad
+  \theta'(u)=\tfrac13\nabla_{\rm sph}\log|Q_{g_j}(\theta(u))|,
+ \qquad\theta(0)=\theta .
+\end{equation}
+Use $u$ equal to the logarithm of the radius relative to
+its starting value. The angular equation contracts in
+a small neighborhood, by strict negative curvature in
+local orthonormal coordinates at the maximum, so the time
+is smooth there with bounded angular first derivative
+after factoring out $r^{-4}$. For arbitrary directions
+the radial inequality gives time at least $r^{-4}T_j$.
+With high probability some initial normalized row in each
+block is within $O(1/N)$ of the maximizing direction times
+$1-C\log N/N$, for large $C$. This follows by integrating
+the Gaussian density on a ball of radius $1/R_0$ in
+unscaled coordinates; its probability times $m$ diverges.
+The bounds give the first estimate. Any winner must use
+$1-o(1)$ of the available norm in its block, giving the
+distinctness assertion.
+
+For spacing, in a fixed compact positive time interval
+the single-row distribution function $F_j$ satisfies
+\[
+       F_j(t+h)-F_j(t)\le C N h F_j(t)
+                          \qquad (0<h\le 10\delta)
+\]
+when the direction is restricted to a sufficiently small
+fixed cap about either signed maximum, with $F_j$ on the
+right unrestricted. More precisely the probability of
+being in the cap and in this time interval of length $h$
+obeys the bound. Along each such direction time is
+proportional to radius to power $-4$. The endpoint radii
+are comparable to $R_0$ before normalization and differ
+by $O(h R_0)$. The radial Gaussian density there changes
+by a bounded factor over distance $1/R_0$. Comparing with
+the radial tail beyond the larger radius proves the claim.
+Any near-minimum time in \eqref{eq:spacing} must come from
+these caps, since elsewhere the lower bound for time is
+strict by a uniform amount at unit radius, by compactness.
+To bound the probability of a close second, take $t$ equal
+to the minimum among the other rows and sum the strict
+winning probabilities over the rows. This costs $O(N\delta)$.
+For the minimum in a fixed interval of length $10\delta$
+about its possible values, one obtains the same bound
+from $C N\delta\,m F_j(t)(1-F_j(t))^{m-1}$ with $t$ the
+lower endpoint. The minima on different blocks are independent,
+giving the remaining spacing claim. Finite ties have
+probability zero by the continuous radii.
+
+
+\begin{lemma}[Successive crossings]\label{lem:order}
+Order the blocks by $B_j$. Consider any prefix of switches
+removing each block $j$ within $2\delta$ of $B_j$ in $v$
+time, omitting its winning row from the retained list by
+the time it reaches block norm $K$ in $\zeta$.
+For the next block $j$, continue \eqref{eq:ref} with no
+further switches. The first retained row reaching block
+norm $K$ is $i_j$, on that block, at
+$v=B_j+o(\delta)$, approaching a signed maximizing
+direction there. Its other block coordinates are
+$O(\sqrt{\log N})$ in $\zeta$. With that row omitted
+the remaining list can be followed for another $2\delta$
+in $v$ with no crossing. The same bounds apply to
+arbitrary further deletions, up to the indicated endpoint,
+with a crossing absent if its winner was omitted.
+
+There is an envelope $h\ge R_0$, bounded by $C K$ and
+satisfying $\int h^4\dif\tau=O(\log N)$ through these
+segments, such that in unit neighborhoods of retained
+rows
+\begin{equation}\label{eq:env}
+     |\nabla^l S(z)|\le C h^{3-l}\quad(0\le l\le3).
+\end{equation}
+Derivatives here use the Frobenius norm. Outside the
+crossing periods of winners all retained displacements
+are at most $N^2$, except that the bound may need to be
+$CK$ within $2\delta$ of a still retained winner's time.
+After the last removal the reference paths no longer move.
+\end{lemma}
+
+\begin{proof}
+On the union of the blocks use $y=\zeta/R_0$ and $v$ time.
+Its field is \eqref{eq:race} with the scheduled times
+and with $Q(y)$ replaced by $Q(y)-L^\top y$,
+$|L|=|\ell|/R_0^2\lesssim N^{-3}$. We never need
+a cutoff on a retained row. The last paragraph of
+Section~\ref{sec:scalar} applies outside small fixed
+neighborhoods of the finitely many signed block maximizers
+at unit radius. Indeed every initial $y$ is within $o(1)$
+of the unit ball, and the times are within $o(1)$ of the
+prescribed times. For a prefix continued without switches
+use the argument only to the next removal time plus $o(1)$.
+The resulting rows stay bounded in the $y$ coordinates.
+
+Consider a row near a signed maximizer on block $j$. Put
+$r=|y_j|$ and $b_0=|y_{\ne j}(0)|$, writing $y_{\ne j}$
+for all the other blocks. Until removal of $j$ or
+crossing, $r$ starts close to one, increases with
+$\dif r/\dif v\asymp r^5$, and
+\[
+ |y_{\ne j}|\lesssim b_0+N^{-3},\qquad
+ \left|\frac{\dif y_j}{\dif v}
+     -\tfrac1{12}Q_{g_j}(y_j)\nabla Q_{g_j}(y_j)\right|
+       \lesssim r^2 (b_0+N^{-3})^3+ N^{-3}r^3 .
+\]
+For the first estimate the other speed is bounded by
+$C r^3(|y_{\ne j}|^2+N^{-3})$ while small, and
+$\int r^3\dif v\le C$ by the radial lower bound.
+This closes the smallness assumption for sufficiently
+small starting neighborhoods. The second follows by
+expanding the polynomial. The radial bound and persistence
+in the angular neighborhood follow jointly. In the
+$\log r$ variable the contracting angular equation
+in \eqref{eq:pure} has additive perturbation
+$O((b_0+N^{-3})^3 r^{-3}+N^{-3}r^{-2})$, small enough to
+keep the direction inside. The estimates are unchanged
+by switches of other blocks. In particular on reaching
+$K/R_0$ the direction tends to the corresponding extremum.
+
+Since $|\nabla{\cal B}_j|\lesssim r^{-5}$ on this cone
+and the derivative along the pure flow is $-1$, we obtain
+\begin{equation}\label{eq:diff}
+  |v+{\cal B}_j(y_j(v))-B_{ij}|
+                       \lesssim b_0^3+N^{-3}.
+\end{equation}
+This implies a sharper estimate for every possible
+early crossing. If $r$ reaches $N^{0.30}$ by
+$T_j+O(\log N/N)$, then $\mathcal B_j(y_j)\lesssim N^{-1.20}$.
+At the start
+\[
+  B_{ij}\ge T_j\,r(0)^{-4}\ge
+                 T_j+c b_0^2-C\log N/N
+\]
+using the Gaussian norm bound. The cubic error in
+\eqref{eq:diff} is absorbed for a small enough cone.
+Thus $b_0^2\lesssim\log N/N$, and the error in
+\eqref{eq:diff} becomes $o(\delta)$. Conversely for
+a pure winning row this smallness follows directly
+from \eqref{eq:spacing}. Its corrected path, continued
+while its block is kept, must reach $K/R_0$ by
+$B_j+o(\delta)$, since the remaining pure time is
+nonnegative in \eqref{eq:diff}. These facts and
+\eqref{eq:spacing} identify the first crossing and
+exclude all competitors up to the indicated extension.
+In particular all nonwinning radii on block $j$ before
+its removal are $O(\delta^{-1/4})$.
+
+After removing $j$, such a row still has small remaining
+blocks and a frozen block of size $O(\delta^{-1/4})$
+up to a small change. In fact the removed coordinates
+have speed bounded by $C N^{-3}|Q(y)-L^\top y|$.
+The remaining speed in the small ball is at most
+$C(|y_{\ne j}|^2+N^{-3})(|y_{\ne j}|^3+N^{-2})$.
+These bounds keep the other blocks small on the fixed
+$v$ horizon if the starting cone was sufficiently small.
+This also shows why the large coordinates on completed
+blocks do not enter the active derivative estimates.
+
+For the envelope, one can directly use
+\[
+ r\le C\left(1+\min\{K/R_0,(v_j-v)^{-1/4}\}\right)
+\]
+for the active block up to the next retained crossing
+endpoint $v_j$, or its extended endpoint on the deleted
+list. Indeed the radial lower speed bound gives a remaining
+time at most $C r^{-4}$ to that endpoint since the block is
+kept until then. This applies on each constant-schedule
+segment. Previously removed blocks contribute only $o(1)$ in
+$L^\top y$. Taking $h$ equal to $R_0$ times this envelope
+and using $\dif\tau=\dif v/(12\kappa R_0^4)$ gives
+\eqref{eq:env} and the logarithmic integral. After the
+last removal use the zero field directly.
+\end{proof}

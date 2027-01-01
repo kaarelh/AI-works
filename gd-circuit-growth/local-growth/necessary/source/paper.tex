@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Boolean limits of one tanh neuron plus a linear function},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Boolean limits of one tanh neuron plus a linear function}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which Boolean functions on the uniform cube can a single
+tanh neuron approximate in mean square if one is also
+allowed an arbitrary linear correction? We give a list
+that is both necessary and sufficient, allowing the
+dimension, input weights, readout and correction to vary
+without bounds. Besides homogeneous threshold functions,
+the list consists of odd functions on at most four bits,
+two exceptional five-bit rules and a family of three-bit
+parities modified on at most three pairs of opposite
+inputs in an arbitrarily large set of bits. The last
+family arises from a neuron that saturates on most inputs
+and has an exact tie on the exceptions.
+
+The list gives a necessary condition for strong learning
+in the first nonlinear transition of a wide tanh network
+trained by gradient descent on squared loss, for arbitrary
+binary labels on the uniform cube. The connection is a
+companion theorem identifying the transition predictor
+with a single neuron plus a fitted linear function.
+\end{abstract}
+
+\section{The list}
+
+Let $X$ consist of $d$ independent uniform signs,
+$Y\in\{-1,1\}$ a possibly random label, and $\phi=\tanh$.
+We allow sequences of such problems with $d\to\infty$.
+All errors below are on a fresh pair, with the distribution
+of $Y$ conditional on $X$ allowed to vary with $d$.
+
+Define a class $\mathcal C_d$ of Boolean functions by
+the following list. In every entry allow arbitrary
+permutations and sign changes of the input coordinates,
+an output sign change, and unused bits. A rule on $p$
+bits uses distinct coordinates, with $p\le d$.
+\begin{enumerate}
+ \item \textbf{Halfspaces.} All rules $\sgn(w^\top X)$
+       with no tie on any input.
+ \item \textbf{Up to four bits.} All odd Boolean functions
+       on at most four bits. Odd means $g(-X)=-g(X)$.
+ \item \textbf{Five-bit majority with exceptions.}
+       Use majority of five except when the five bits
+       agree, in which case reverse the answer.
+ \item \textbf{A tie-breaking bit.}
+       Use majority of four with ties decided by a fifth
+       bit. Reverse the answer whenever the first four
+       bits agree.
+ \item \textbf{Parity with exceptions.} Use $p\ge5$
+       bits. Start with $-X_1X_2X_3$. Choose a nonempty
+       $J\subseteq\{1,2,3\}$. Reverse the answer just
+       when the following two conditions hold.
+       \begin{itemize}
+        \item The first three bits have a unique minority
+          bit and its index belongs to $J$.
+        \item All the other $p-3$ bits agree with that
+          minority bit.
+       \end{itemize}
+\end{enumerate}
+In the last family there are $2|J|$ modified assignments
+of the $p$ bits. The number $p$ can be any fixed size or
+grow with dimension.
+
+\begin{theorem}[Boolean approximation]\label{thm:main}
+For arbitrary label laws the following are equivalent:
+\begin{align}
+      &\inf_{a\in\R,\,w,l\in\R^d}
+          \E\big(Y-a\phi(w^\top X)-l^\top X\big)^2\to0 ,
+                                      \label{eq:rigid}\\
+      &\min_{g\in\mathcal C_d}\Pp(Y\ne g(X))\to0 .
+                                      \label{eq:class}
+\end{align}
+\end{theorem}
+
+For example, any sequence of odd targets that stays a
+positive distance from all halfspaces and from functions
+of any fixed number of bits fails \eqref{eq:rigid}.
+In fact one can use just five bits for the latter
+comparison if one also excludes the displayed exceptional
+parities. Some elements of the list require diverging
+parameters in the approximation. In particular, proximity
+to the list by itself gives no control over the norm of
+a good fit.
+
+\paragraph{Application to gradient descent.}
+Consider the bias-free network with independent Gaussian
+initial entries
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+          a_i^0\sim N(0,1/m),\quad w_i^0\sim N(0,I_d/d).
+\]
+Apply full-batch gradient descent on half the mean squared
+error, using one repeated sample of $n$ independent pairs
+and a single constant step size $\eta$ for all entries.
+For fixed $0<\alpha\le1/100$ and $\eps>0$ take
+\[
+  m=\lceil d^{2+\alpha}\rceil,\qquad
+  n\ge d^{3+\eps},\qquad 0<\eta\le d^{-600},
+\]
+with $n,\eta^{-1}$ polynomial. Time counts steps times
+$\eta$, rounding to a step. Use the first-feature
+observation rule of \cite{first}. Choose fixed $B>0$,
+sufficiently large fixed $A$ and sufficiently small
+fixed $s>0$. Run until the largest Euclidean displacement
+of a hidden row reaches $(\log d)^A/\sqrt d$, stopping at
+$t_B=B(d/(2\log m))^2$ if this does not happen by then.
+If it does, continue until the largest displacement
+reaches $s$ and then for another $\log\log d$ units of
+time, capping the entire run at $2t_B$.
+
+\begin{corollary}\label{cor:network}
+If test mean squared error tends to zero in probability
+at this stopping time, or if the least such error among
+the iterates up to this time tends to zero in probability,
+then \eqref{eq:class} holds.
+\end{corollary}
+\begin{proof}
+The prediction comparison and best-iterate corollary
+of \cite{first} at degree three apply to every such
+sequence of laws. They show that either assumption
+implies vanishing terminal error and that the final
+prediction differs in population root mean square by
+$o_{\Pp}(1)$ from a predictor of the form in
+\eqref{eq:rigid}. For errors against fresh labels add
+$1-\|\E[Y\mid X]\|_2^2$ to the conditional-mean errors
+in that result. Thus the deterministic infimum in
+\eqref{eq:rigid} tends to zero.
+\end{proof}
+
+The corollary concerns a particular phase of training.
+Additional neurons can contribute at later times.
+Also, existence of an accurate one-neuron predictor
+does not establish that the training dynamics will
+find it. Companion results give sufficiency for several
+subfamilies, including arbitrary odd majorities,
+the three-bit parity and the five-bit majority with
+reversed unanimity \cite{sym}. The present proof builds
+on the analysis of vanishing linear coefficients in
+\cite{rigid}. Allowing a general linear term creates new
+possibilities both for saturation and for cancellations
+when the readout diverges.
+
+\input{realizations}
+\input{compact}
+\input{bounded}
+\input{saturation}
+\input{cubic}
+\input{divergent}
+\input{product}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{sym} Same authors.
+\href{../symmetric/paper.pdf}{\emph{Which symmetric Boolean
+rules does gradient descent learn first?}}
+\bibitem{rigid} Same authors.
+\href{../rigidity/paper.pdf}{\emph{Which Boolean rules can
+a wide tanh network learn in its first nonlinear transition?}}
+\end{thebibliography}
+\end{document}

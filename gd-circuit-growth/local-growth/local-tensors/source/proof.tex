@@ -1,0 +1,184 @@
+\section{From one neuron to a whole network}
+
+\subsection{High degrees and the size of the readout}
+
+Two estimates explain why the theorem requires little-$o$
+cost. The first is that whenever a deterministic target is
+approximated with vanishing error, the Euclidean length of the
+effective readout must vanish too. The second is that there
+is a fixed degree beyond which such a target has vanishing
+Fourier mass. We prove both now.
+
+For any fixed integer $q$, with high probability uniformly
+over readouts, shifts and polynomials $H$ of degree below $q$,
+\begin{equation}\label{eq:independence}
+                    |b|\lesssim\|F-H\|_2 .
+\end{equation}
+To see this, replace $\phi((w_i+h_i)^\top X)$ by
+\[
+      T_i=\sum_{r=0}^t\frac{(h_i^\top X)^r}{r!}
+                                    \phi^{(r)}(w_i^\top X)
+\]
+at a fixed order $t$ with $\beta(t+1)>M/2$.
+The remainder has second norm at most $C_t\delta^{t+1}$
+by bounded derivatives and fixed moments of linear forms
+in the signs. The summed error is $o(|b|)$ by
+Cauchy--Schwarz. Apply the coefficient bound of
+\cite[section on detecting coefficients by high derivatives]{exact}.
+It states that for degree below $q$ in the added polynomial,
+and polynomials of degree at most $r$ multiplying
+$\phi^{(r)}(w_i^\top X)$ for $0\le r\le t$, the sum of
+squared second norms of the multiplying polynomials over
+all rows and orders is bounded by a fixed constant times
+the squared second norm of the resulting score. Its
+hypotheses are precisely the Gaussian initialization and
+polynomial width here, with arbitrary fixed $q,t$. The
+order-zero coefficients alone contribute $|b|^2$. Absorb
+the Taylor error to obtain \eqref{eq:independence}.
+
+Next, for sufficiently large fixed $q$, uniformly over
+deterministic unit $U$ supported on levels $\ge q$,
+\begin{equation}\label{eq:tail}
+ \left\|\sup_{|h|\le\delta}|\ip{U}{f_{w+h}}|\right\|_{L^2(g)}
+                              =o(1/\sqrt m).
+\end{equation}
+The uniformity is in the estimates for each fixed test,
+with the supremum over shifts inside the norm.
+Use the same Taylor approximation and take $q>M+t+2$.
+For the part of $U$ on levels from $q$ through $d/2$,
+project it onto the span of
+$\chi_I\phi^{(r)}(w^\top X)$ for $|I|\le r\le t$.
+This span has dimension $O(d^t)$ and law invariant
+under bit flips and permutations. The expected projector
+is therefore diagonal in characters with entries constant
+on each level. The expected squared length projected is
+at most $O(d^t/\binom d q)=o(1/m)$ by the trace bound.
+This controls the pairing since the Taylor polynomial has
+bounded second norm.
+
+For the remaining part use that the squared mass of
+$f_{w+h}$ above degree $d/2$ is at most
+$C_j d^{-j}|w+h|^{2j}$ at every fixed order $j$.
+Indeed the sum over ordered distinct $j$-tuples of squared
+second norms of iterated half differences multiplies
+the Fourier mass on level $k$ by the falling factorial
+$(k)_j$. Each such difference is bounded by a constant
+times the product of the corresponding weight magnitudes
+by integrating the mixed derivative. Sum the squares
+and take $j>M$. This proves \eqref{eq:tail} using
+bounded moments of $|w|$.
+
+Suppose now that $F$ approximates $Y$ in second norm to
+$o_{\Pp}(1)$. One may choose measurable approximate minimizers
+by using a countable dense list of parameter choices.
+Equation~\eqref{eq:independence} gives $|b|=O_{\Pp}(1)$.
+For $U=\Pi_{\ge q}Y$ we have $\ip{F}{U}=o_{\Pp}(1)$ by
+\eqref{eq:tail}, since the sum of squares of the $m$ row
+suprema tends to zero in expectation. This forces
+$\|\Pi_{\ge q}Y\|_2=o(1)$. Apply \eqref{eq:independence}
+again, now with $H=\Pi_{<q}Y$, to obtain
+\begin{equation}\label{eq:vanish}
+                            |b|=o_{\Pp}(1).
+\end{equation}
+The even part of $Y$ also tends to zero by oddness of $F$.
+
+\subsection{Necessity of low product cost}
+
+On each fixed positive odd level $l$ set
+$\rho_l=s\sqrt m\,d^{-l/2}$. For any deterministic unit
+test $A$ there, Lemma~\ref{lem:single} and
+\eqref{eq:vanish} give
+\begin{equation}\label{eq:test}
+          |\ip{F}{A}|
+               \le o_{\Pp}(1)\big(1+\rho_l D_A\big).
+\end{equation}
+For free readouts, use Cauchy--Schwarz in the row index,
+\eqref{eq:free} and Markov. For scaled readouts use
+\eqref{eq:move} on the change. The initial contribution
+before scaling, $\sum_i a_i\ip{A}{f_{w_i}}$, has second
+moment at most one by independence and centering. The
+scale is $o_{\Pp}(1)$ since $|a|^{-1}=O_{\Pp}(1)$
+by the Gaussian law, even if $m$ stays bounded.
+
+For every fixed $\epsilon>0$, the distance in second norm
+from $\Pi_lY$ to the ball $B_l\le\epsilon\rho_l$
+therefore tends to zero. Otherwise, along a subsequence
+there would be deterministic unit witnesses $A$ with
+$\ip{A}{Y}\ge c+\epsilon\rho_l D_A$ for a fixed $c>0$,
+by convex separation and the definition of $B_l$.
+This contradicts \eqref{eq:test} and approximation of $Y$.
+Send $\epsilon$ slowly to zero by taking a diagonal sequence.
+There are only finitely many levels below $q$ to consider,
+which proves the necessary condition.
+
+\subsection{Sufficiency via an average of independent rows}
+
+We show that each low-cost level can be implemented without
+introducing appreciable output at other levels. For a single
+row use the following randomized choices, made independently
+of $X$. For scaled readouts let $a^\circ\sim N(0,1)$
+independent of $g$, and take
+\[
+              V(X)=a^\circ f_{w+h}(X)
+\]
+with $|h|\le\delta$ allowed to depend on $g,a^\circ$
+and auxiliary randomness. For free readouts instead take
+$V(X)=u f_{w+h}(X)$ with $u\in[-1,1]$ and both choices
+allowed to depend on $g$ and auxiliary randomness.
+
+Consider the closed convex body of attainable expectations
+$\Pi_l\E V$, taking closures in the finite-dimensional
+level space. Randomization makes this a convex set.
+It is symmetric since one can reverse $u$ or interchange
+the two signs of $a^\circ$ when choosing $h$.
+For free readouts its support at $A$ equals the left side
+of \eqref{eq:freelow}. For scaled readouts it is
+$\E|a^\circ|/2$ times the left side of \eqref{eq:osc},
+by maximizing and minimizing respectively on the two
+readout signs. Finite nets of shifts suffice to approach
+these extrema measurably. Thus in either case the body
+contains the ball
+\[
+                    B_l\le c\, s\, d^{-l/2}
+\]
+for a constant $c>0$ by Lemma~\ref{lem:single}.
+It follows that every sequence $H_l$ satisfying the
+dual budget can be approximated up to $o(1)$ by
+$t_l\Pi_l\E V_l$ with $0\le t_l=o(\sqrt m)$ and
+a suitable single-row rule $V_l$.
+
+To remove the projection, choose $q$ as in \eqref{eq:tail}
+larger also than the degree of $H$. For $\theta\in[-1,1]$
+let $T_\theta$ replace $X$ by $X$ multiplied coordinatewise
+by independent random signs of mean $\theta$ and average.
+This multiplies level $j$ by $\theta^j$. Each
+$T_\theta \E V_l$ is attainable as a row expectation.
+Indeed draw the mask independently, apply the rule to the
+masked Gaussian input weights and then apply the same mask
+to its chosen shift. The input weights retain their law
+and the shift norm is preserved.
+
+Take $q$ distinct values of $\theta$. A fixed linear
+combination of these operators agrees with $\Pi_l$ on
+levels below $q$, by polynomial interpolation. Applied to
+$t_l\E V_l$, the resulting error has norm $o(1)$ on higher
+levels by \eqref{eq:tail}. Indeed test the expectation
+against any deterministic unit function there and use
+Cauchy--Schwarz in the row randomness. All the coefficients
+of the interpolation are constants independent of $d$.
+
+Sum over the finitely many levels. By sign reversal
+and mixing with probabilities proportional to the
+absolute coefficients we get one admissible row rule $V$
+and $t_*=o(\sqrt m)$ with
+$\|Y-t_*\E V\|_2=o(1)$. Use that rule independently
+on the $m$ initialized rows and output
+\[
+                       \frac{t_*}{m}\sum_{i=1}^m V_i .
+\]
+For scaled readouts take $a_i^\circ=\sqrt m\,a_i$, so
+the output uses precisely one common scale $t_*/\sqrt m$.
+The integrated variance is at most $t_*^2/m=o(1)$
+since $\E\|V\|_2^2\le1$. This proves the desired
+approximation in probability and hence Theorem~\ref{th:main}.
+\hfill$\square$

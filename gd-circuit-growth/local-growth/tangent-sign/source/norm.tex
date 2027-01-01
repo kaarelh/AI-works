@@ -1,0 +1,148 @@
+\section{A uniform first-moment bound}
+\begin{lemma}\label{lem:norm}
+For fixed $k\ge1$, $\epsilon>0$, $m\le d^{k-1-\epsilon}$,
+with probability tending to one,
+\[
+             \|F\|_1\ge c_{k,\epsilon}\|F\|_2
+                         \qquad(F\in\cH_k)
+\]
+for a positive constant independent of dimension.
+\end{lemma}
+
+\begin{proof}
+Denote by $T_i$ the map from $z_i=(r_i,b_i)$ to the
+$i$th summand in \eqref{eq:class}. Its operator norm is
+at most $\sqrt2$ by boundedness and isotropy, and its
+squared Hilbert--Schmidt norm is $O(d)$. The proof will
+bound the whole high part of the score from above and
+two fixed levels of it from below, in terms of
+$|z|=(\sum_i|z_i|^2)^{1/2}$.
+
+\paragraph{Upper bound.}
+The mean $M=\E T_iT_i^*$ commutes with signed permutations,
+so is diagonal in the Walsh basis with a scalar on each
+level. For any fixed $j\ge1$,
+\begin{equation}\label{eq:mean}
+               \|P_{\ge j} M P_{\ge j}\|=O_j(d^{1-j}).
+\end{equation}
+Indeed for $\rho=x^\top x'/d$ the kernel is
+$K_\phi(\rho)+d\rho K_{\phi'}(\rho)$, where
+$K_\psi$ is the expectation of $\psi$ on two standard
+normals of correlation $\rho$, multiplied together
+inside the expectation. Derivatives of each $K$ of every
+fixed order are bounded by Gaussian integration by parts,
+which replaces $\psi$ by the corresponding derivative
+in each argument. Taylor expand the two functions through
+degree $2j$ at zero. The remainder in the kernel costs
+$O_j(d^{1-j})$ even in Hilbert--Schmidt norm since
+$\|\rho\|_{4j+2}=O_j(d^{-1/2})$. For fixed $h$ the
+eigenvalue of $\rho^h$ on level $l$ is zero for $l>h$,
+and otherwise at most $C_h d^{-(h+l)/2}$. Every prescribed
+index must occur an odd number of times and the other
+indices occur in pairs. This proves \eqref{eq:mean}.
+
+Apply matrix concentration to
+$A_i=P_{\ge k}T_iT_i^*P_{\ge k}$. For clarity, the trace
+exponential inequality for independent positive matrices
+$A_i\le2I$ \cite{tropp}, followed by subtraction of the
+trace of the identity, gives for $\theta,u>0$ with
+$u=(e^{2\theta}-1)/2$ and $M_*=\sum_i\E A_i$
+\[
+ \Pp\{\|\textstyle\sum_i A_i\|>t\}\le
+    \frac{u\,e^{u\|M_*\|}\tr M_*}{e^{\theta t}-1}.
+\]
+Indeed $\tr(\exp(uM_*)-I)\le u e^{u\|M_*\|}\tr M_*$.
+Here $\tr M_*=O(md)$ and $\|M_*\|=O(d^{-\epsilon})$.
+Taking $\theta=(\epsilon/4)\log d$ and a large constant
+$t$ proves with high probability that
+$\|P_{\ge k} F\|_2\lesssim |z|$ simultaneously for all
+coefficients.
+
+\paragraph{Two high levels.}
+For a standard normal $G$ put $c_l=\E\phi^{(l)}(G)$.
+There are two distinct fixed levels $l>2k+2$ for which
+the vectors
+\begin{equation}\label{eq:span}
+                 (c_l,\,l c_l+c_{l+2})
+\end{equation}
+are linearly independent. Otherwise a nontrivial linear
+combination of $\phi(G)$ and $G\phi'(G)$ would have
+no sufficiently high Hermite coefficients. Indeed
+integration by parts gives exactly these two unnormalized
+coefficients. It would be a polynomial, and hence zero
+by boundedness and oddness. The two functions are
+independent by their limits at infinity and their
+nonzero derivatives at zero.
+
+We check the action of one row $w=w_i$ on any fixed such
+level. Uniformly for all rows, $|w|=1+o(1)$ and
+$\|w\|_\infty=o(1)$ with high probability. On these
+events the level-$l$ coefficient tensor of $T_i(r,b)$,
+indexed by ordered tuples of distinct indices and
+extended by zero on repetitions, equals
+\begin{equation}\label{eq:tensor}
+ (r c_l+c_{l+2} w^\top b)\,w^{\otimes l}
+     +c_l\sum_{u=1}^l
+          w^{\otimes(u-1)}\otimes b\otimes w^{\otimes(l-u)}
+      +o(1)
+\end{equation}
+in Frobenius norm, uniformly for $|r|+|b|\le1$.
+The squared norm of this coefficient tensor is $l!$
+times that of the level projection.
+
+To verify the approximation, the coefficient for a set
+$D$ of $l$ indices in $\phi(w^\top X)$ is
+\[
+    \Big(\prod_{v\in D} w_v\Big)\E\phi^{(l)}(w^\top X'),
+\]
+where $X'$ replaces the signs in $D$ by independent
+uniform variables on $[-1,1]$. This follows by iterated
+central differences. The expectation is $c_l+o(1)$,
+uniformly, by Gaussian replacement (third-order error
+$O_l(\sum|w_v|^3)$ for the signs, with the $l$ replaced
+coordinates negligible). Differentiate this formula in
+direction $b$. In differentiating the expectation we get
+\[
+  \E[(b^\top X')\phi^{(l+1)}(w^\top X')]
+      =c_{l+2} w^\top b+o(1).
+\]
+For indices outside $D$ take one further central difference
+and use $\sum|b_v w_v|\le |b||w|$. The terms on $D$
+are $O_l(\|w\|_\infty)$ by centering and bounded
+derivatives. The errors summed in squared norm over
+distinct tuples still vanish since each product array
+with at most one $b$ has bounded Frobenius norm. On
+repeated tuples each displayed tensor on the right
+of \eqref{eq:tensor} has squared mass
+$O_l(\|w\|_\infty^2)$ by summing over a repeated pair.
+
+Write $b=\beta w/|w|+b_\perp$. In \eqref{eq:tensor}
+the resulting radial part and the $l$ parts containing
+$b_\perp$ are orthogonal. Thus the squared norm is
+\[
+     (r c_l+\beta(l c_l+c_{l+2}))^2
+         + l c_l^2 |b_\perp|^2+o(1).
+\]
+Summing over the two levels proves a positive uniform
+lower bound on unit parameter vectors for each row.
+Off-diagonal Gram blocks do not remove this bound.
+For $i\ne h$,
+\[
+ \E\|T_i^*P_l T_h\|_{\Fr}^2
+       =\tr((P_l M P_l)^2)=O_l(d^{2-l})
+\]
+by \eqref{eq:mean} and the trace bound. Summing over
+$m^2$ pairs still gives $o(1)$. Markov's inequality
+therefore controls their total operator norm by $o(1)$.
+
+\paragraph{Conclusion.}
+For $L$ the larger of the two levels and $Q=P_{\le L}F$,
+we have $\|Q\|_2\gtrsim |z|$ and $\|Q\|_2\ge\|P_{<k}F\|_2$.
+Thus $\|Q\|_2\gtrsim\|F\|_2$. If $\|F\|_2=1$, cube
+hypercontractivity \cite{od} gives $\|Q\|_4\le3^{L/2}$.
+Consequently
+\[
+     0<c\le \E FQ\le R\|F\|_1+\|Q\|_4^2/R .
+\]
+Take $R$ a large enough constant.
+\end{proof}

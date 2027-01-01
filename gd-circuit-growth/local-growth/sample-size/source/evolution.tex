@@ -1,0 +1,268 @@
+\section{Competition on the empirical path}\label{sec:comp}
+Use the reference trajectory with independent rows
+$\zeta_i'=\sigma^{-2}r(\zeta_i)\partial r(\zeta_i)$,
+$\zeta_i(0)=z_i^0$. The $k$ relevant squared entries increase
+by the same amount $v$, with
+\[
+ v'=\frac{2\nu^2 c_k^2}{\sigma^2}
+           \prod_{j\le k}((z_{ij}^0)^2+v).
+\]
+Let $B_0=(\log d)^{20}$ and $\tau_0$ the first time
+$v=B_0^2$ for any row. Call this row $*$. The independent
+competition estimate of \cite{parity} gives the following
+facts, unchanged by the factor $\nu^2$:
+\begin{itemize}
+ \item $D\tau_0=(1+o(1))t_c$. All remaining reference
+ rows stay below $B_0/10$ in relevant norm through
+ $\tau_1=\tau_0+t_c/(3D\log^4 d)$.
+ \item For $h_*=1+\max_i|(\zeta_i)_{[k]}|$, on the whole
+ list through $\tau_0$ or the remaining list through $\tau_1$,
+ $\int h_*^{2k-2}\dif\tau=O(\log\log d)$.
+ \item Rows with initial relevant norm below $(\log d)^{1/4}$
+ move by $o(1)$ uniformly.
+\end{itemize}
+Indeed on each sphere in the relevant coordinates the earliest
+explosion is at equal absolute entries by the arithmetic and
+geometric mean inequality. Extreme Gaussian radii in every
+fixed cone are $(1+o(1))\sqrt{2\log m}$. The spacing and
+integral estimates in that argument use only polynomial
+width with positive exponent.
+
+\begin{lemma}\label{lem:slow}
+On either list let $\bar Z$ be the reduced empirical path
+in \eqref{eq:saddle}, starting from the specified initial
+rows. On its interval,
+\begin{align}
+ \max_i|\bar z_i-\zeta_i|+
+ \max_i|U_i-\sigma^{-2}r(\bar z_i)|&\le d^{-c},&
+ |P|&\le\sqrt m\,d^{-c},\label{eq:red}\\
+ \max_{i,1\le j\le 4k+4}
+ |H_j(\bar z_i)H^\top U+L_j(\bar z_i)P|&\le d^{-c}.
+ \label{eq:jets}
+\end{align}
+One more deletion changes the other rows' path in Frobenius
+norm by $d^{-c}$ or less. Along a deleted path, testing
+$H^\top U,P$ at the omitted initial row by the high and
+low derivatives separately costs at most $d^{-0.48}$ and
+$d^{-c}$ respectively, including order zero.
+\end{lemma}
+\begin{proof}
+We spell out the stability estimates because the empirical
+error in an individual target derivative can be as large as
+$d^{-\epsilon/2}$ up to logarithms. The proof uses no lower
+bound on $\epsilon$ beyond positivity.
+
+First truncate the independent reference rows when $v=B_0^2$,
+and cap initial relevant norm at $\log d$ if needed.
+Then $|\widetilde L(\zeta)^\top r(\zeta)|\pl\sqrt{m/M}$.
+The summands are centered by flipping a missing coordinate of
+the target parity in each low coefficient, have norms
+$\pl1/\sqrt M$, and are independent. Use bounded differences
+and a polynomial grid. By \eqref{eq:agreement} the empirical
+bound is also $\pl\sqrt{m/M}$, including any single deletion.
+For states with $\max_i |z_i-\zeta_i|\le d^{-\xi}$ for any
+small fixed $\xi>0$ the refinement after \eqref{eq:agreement}
+holds. In particular $\|\diag(q)L_1\|\lesssim h_*^{k-1}$
+for $|q_i|\lesssim 1+|(\zeta_i)_{[k]}|^k$, where a scalar
+weights an entire row block. Indeed on the typical set the
+initial weight bound there applies up to a constant. On the
+exceptional set the stack beats all inverse logarithms.
+
+Assume provisionally the two maximum bounds in
+\eqref{eq:red}--\eqref{eq:jets} with right hand side one.
+Then for some fixed $\xi_0>0$, independent of $\xi$,
+\begin{align}
+ |P|+|U-\sigma^{-2}r(Z)|
+    &\lesssim h_*^{k-1}|Z-\zeta|+\sqrt m\,d^{-\xi_0},\notag\\
+ |\mathcal V(Z)-\zeta'|
+    &\lesssim h_*^{2k-2}|Z-\zeta|+\sqrt m\,d^{-\xi_0},\label{eq:avg}\\
+ |\delta U|+|\delta P|&\lesssim h_*^{k-1}|\delta Z|,\qquad
+ |\delta\mathcal V|\lesssim h_*^{2k-2}|\delta Z|.\notag
+\end{align}
+Here $\delta$ denotes differentiation and the first line
+needs no provisional coefficient estimates. Substitute
+$(\sigma^{-2}r(Z),0)$ into the linear system, using the
+weighted bound for the derivative of $L^\top r$,
+\eqref{eq:frames}, \eqref{eq:target}, and
+$|y_0|\pl\sqrt m\,d^{-1}$ up to the width correction
+$d^{-\alpha}$ by \eqref{eq:y}. In the second line the high
+derivative term costs $\pl d^{-0.48}\sqrt m$ and the
+low one $O(h_*^{k-1}|P|)$. The fitted gradient has size
+$O(h_*^{k-1})$ per row. For the differential bounds the
+right sides in the linear system are
+$(\partial g_i\cdot\delta z_i)_i-H(\delta H)^\top U$
+and $-(\delta L)^\top U$. Apply the same estimates and
+use the local Hessian bound $O(h_*^{k-2})$ in differentiating
+$U_i\partial g_i$. These estimates persist on segments of
+Frobenius length $d^{-\xi'}$ for any fixed $\xi'>0$ from
+such a state, allowing doubled thresholds. Indeed the
+coefficients change by at most $d^{-\xi'}\poly$ by continuity
+and the differential estimates. For changes of evaluation
+point Taylor expand the tested derivatives through total
+order $4k+4$, or through a higher fixed order if necessary.
+For total order $4k+5$ the bound in \eqref{eq:last}
+already holds with $b^{-1}d^{-c}$ by its proof, so even
+times $\sqrt m\,\poly$ the remainder is small.
+
+
+For each choice of one or two omitted rows, stop the reduced
+system if the Gram matrices leave fixed spectral bounds with
+slack at initialization, or if any row moves by $(\log d)^{30}$.
+Set the coefficients to zero for an initially bad system.
+The stopped coefficients are of polynomial size and have
+polynomial Lipschitz constants in time, by differentiation
+of \eqref{eq:saddle}. Conditional on the sample, initial
+rows are independent of any system omitting them. By
+\eqref{eq:held} on a polynomial grid the tests of such a
+system at an omitted initial row are bounded by
+\[
+ \poly\big(b^{-1}\|H^\top U\|_n+d^{-10k}\big),\qquad
+ \poly\big(m^{-1/2}|P|+d^{-10k}\big)
+\]
+respectively through order $10k+20$, simultaneously for all
+choices. No independence conditional on the identity of the
+leader is required.
+
+Under the provisional estimates, Gronwall in \eqref{eq:avg}
+costs only logarithms, giving
+$|Z-\zeta|+|P|\le\sqrt m\,d^{-c}$. Delete a row at a
+fixed state. In the remaining linear equations retaining
+$P$ and the other $U_i$ gives an error
+$\pl d^{-0.48}$ by the off-diagonal column bound and
+$|L_i|\lesssim M^{-1/2}$. Restoring the solution costs
+as much. The reduced velocity of all remaining rows
+changes by at most this order in aggregate, by
+\eqref{eq:frames} on the removed feature and on the
+coefficient changes. Hence by the short-segment differential
+bound and Gronwall, the independently evolved deletion path
+differs from these rows by at most $d^{-0.48}\poly$.
+One may stop this comparison at $d^{-0.4}$, which the bound
+excludes, and the deleted path therefore stays within the
+spectral and displacement limits.
+
+This proves the improved omitted tests at the initial row
+since $\|H^\top U\|_n\pl\sqrt m$ and $|P|\le\sqrt m\,d^{-c}$
+on the deleted path as well. They persist at its displaced
+position up to order $4k+4$ with logarithmic factors, by Taylor
+expansion and \eqref{eq:last}. Moving the other rows from their
+independent paths and restoring the fitted coefficients changes
+these tests by $\pl d^{-0.48}$ by \eqref{eq:avg} and the
+stack bounds. The diagonal contribution to the positive-order
+tests costs $O(d^{-1/2}|U_i|)$ by the single-row bound.
+Isolating the diagonal in the order-zero equation gives
+$U_i=\sigma^{-2}r(z_i)+O(d^{-c})$ by \eqref{eq:target}.
+The row equation therefore differs from the independent
+one at its own argument by $O(d^{-c})$. Rowwise Gronwall
+gives the maximum displacement estimate. At initialization
+the same argument starts directly from the first line of
+\eqref{eq:avg} on each list: in the restoration estimate allow
+an extra factor $|U_i|$ and absorb the resulting
+$o(1)|U_i|$ in the order-zero equation before testing the
+derivatives. All improvements hold with fixed inverse powers
+independent of the provisional exponent $\xi$, so taking
+it small proves the lemma by continuation.
+\end{proof}
+
+\paragraph{Why the initial readout is harmless.}
+We next prove for $t_b=C\log d$ with sufficiently large $C$,
+\begin{equation}\label{eq:burn}
+ \int_0^{t_b}|\dot Z|\dif t\le d^{-c},\qquad
+ |A(t_b)-U|+|p(t_b)-P|\le d^{-c}.
+\end{equation}
+The initial empirical loss is bounded with high probability:
+by \eqref{eq:frames} the high part has bounded norm,
+and conditionally on the rows the low prediction is Gaussian
+of bounded expected squared norm with covariance of operator
+norm $O(1/d)$ by the normalized low frame. We also have
+$|a^0|\le2$, $|a^0|_\infty\pl m^{-1/2}$ and
+$|L^\top a^0|\pl M^{-1/2}$.
+Stop at $|Z-Z^0|=d^{-\xi}$ for sufficiently small $\xi>0$
+and work up to $t_b$. The empirical loss and
+\eqref{eq:frames} give $|a|\lesssim1$.
+Put $q=p/b$, $G_H=HH^\top$. Differentiate the low equation:
+\[
+ J\dot q=-L^\top Lq-\sigma^2 Jq+
+ L^\top\big(R/b-(G_H-\sigma^2 I)a\big)
+       -\sigma^2 y_0/b+\dot L^\top a .
+\]
+The last term is bounded by $C M^{-1/2}|\dot w||a|$ in
+physical variables, by the empirical input covariance.
+Descent gives $\int|\dot w|\lesssim\sqrt{t_b}$. Consequently
+\eqref{eq:conv} and the low frame refinement give
+$\int |q|\pl d^{-0.48}$. Thus
+$|a(t)-e^{-\sigma^2t}a^0|\pl d^{-0.48}$ by integrating
+the readout equation.
+
+
+For the sharper coordinate estimate condition on the initial
+rows and sample. Then
+$|(G_H^0-\sigma^2 I)a^0|_\infty\pl d^{-0.48}/\sqrt m$
+by Gaussian tails. Uniformly inside the stop we also have
+\[
+ |(G_H-G_H^0)a^0|_\infty\lesssim d^{-0.94}.
+\]
+Indeed $|(H-H^0)^\top a^0|\pl m^{-1/2}d^{-0.48}$
+by integrating the derivative stack against the row
+displacements, using $|a^0|_\infty$. At one row tested
+against $(H^0)^\top a^0$, the first derivative at initialization
+has norm $\pl m^{-1/2}$ by conditional Gaussian moments:
+the squared Hilbert--Schmidt norm of the single-row derivative
+is bounded by the pointwise tensor norm before projection.
+The second directional derivative costs $O(1/d)$ uniformly
+by the input estimates. This proves the display. Integrating
+the equation for $a$ with damping $\sigma^2$ now gives
+$|a(t)|_\infty\lesssim d^{-0.92}$. Indeed for
+$(G_H-\sigma^2 I)a$ use the just proved bounds on the
+exponentially decaying part and the product of the two
+$d^{-0.48}$ estimates on the remainder. The low forcing at
+each row costs $\pl M^{-1/2}d^{-0.48}$ in integrated norm
+and the target forcing $\pl b^{-1}$.
+It follows that
+\[
+ \int_0^{t_b}|\dot Z|\dif t
+ \pl d\big(b^{-1}+d^{-0.92}d^{-0.48}\big)
+        +\sqrt d\, M^{-1/2} d^{-0.48}\le d^{-c},
+\]
+using the target derivatives, high derivative stack, and
+individual low derivative bound in \eqref{eq:joint}.
+Thus there is no stop. This extra use of the randomness of
+$a^0$ avoids losing control when $m>d^{k-1}$.
+
+Let $E=A-U(Z)$, $Q=p-P(Z)$. Throughout the comparison
+before separation we have, up to the negligible step errors,
+\begin{align}
+ \dot E&=-(G_H+LJ^{-1}L^\top)E-\dot U,\notag\\
+ J\dot Q&=-L^\top LQ-L^\top(G_HE+\dot U)+\dot L^\top E .
+ \label{eq:EQ}
+\end{align}
+By the short-segment differential estimates at initialization
+$\int|\dot U|\le d^{-c}$ through $t_b$. Hence $E$ is
+$d^{-c}$ on the second half of this interval by contraction
+of the first equation at constant rate. There
+$|\dot Z|\pl D^{-1}(\sqrt m+1+|Q|)$ from \eqref{eq:joint},
+by \eqref{eq:jets} on the short segments and the stack bounds.
+The forcing beyond $-L^\top LQ$ in the second equation is
+bounded by $d^{-c}(1+|Q|)$ since $\sqrt m/D\le d^{-c}$.
+Use \eqref{eq:conv} with weight given by the reciprocal of
+$d^{-c}+e^{-(t-t_b/2)}(1+|Q(t_b/2)|)$, decreasing the exponent
+$c$ if necessary, to conclude \eqref{eq:burn}.
+
+\paragraph{Following the reduced path.}
+On $[t_b,D\tau_0]$ one now has
+\begin{equation}\label{eq:track}
+ |Z-\bar Z|+|E|+|Q|\le d^{-c}.
+\end{equation}
+The reduced displacement up to $t_b$ costs $\pl\sqrt m/D$.
+Stop when any error reaches a small inverse power. The same
+velocity estimate gives $|\dot Z|\pl\sqrt m/D$ until then.
+By \eqref{eq:avg} and \eqref{eq:EQ} with \eqref{eq:conv}
+this keeps $E,Q$ at inverse-power size independent of the
+stopping exponent. Thus $|Z'-\mathcal V(Z)|\pl |E|+|Q|$
+up to the negligible step error by \eqref{eq:frames} and the
+fitted tests. Apply the last line of \eqref{eq:avg} and
+Gronwall as before to exclude the stop. In this interval
+$\|F\|_2\le d^{-c}$ by $|A|+|p|\pl\sqrt m$,
+\eqref{eq:y}, \eqref{eq:agreement} and the empirical residual
+formula. During the initial transient the population target
+overlap is $O(|a|\sqrt m\,\poly/b)=o(1)$ by the population
+row estimate. This proves the early risk statement.

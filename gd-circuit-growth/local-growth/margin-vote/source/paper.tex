@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Boolean vote learned one gate at a time},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\proj}{\mathcal P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\wh}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A Boolean vote learned one gate at a time}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A companion theorem gives a moment condition under which
+gradient descent in a wide tanh network learns many disjoint
+five-bit functions in succession. We construct deterministic
+Boolean labels satisfying that condition exactly. Each label
+agrees with a vote of $q$ such functions except in a band
+of width $O(q^{-1/4})$ around the threshold, in units of the
+standard deviation. There are no auxiliary input bits, and
+the labels have polynomial-size constant-depth threshold
+circuits. Training recovers the gates and yields vanishing
+classification error.
+
+Why modify the vote? The exact sign of the sum has a
+correlation of order $q^{-1/2}$ with a polynomial involving
+two different gates. The moment condition requires a much
+smaller correlation. This obstruction gives a matching
+lower bound on the width of the band where labels may
+change. It concerns the sufficient condition for learning.
+A separate argument in \href{../clean-vote/paper.pdf}{\emph{Learning
+the sign of a sum of hidden five-bit rules}} proves that
+gradient descent also learns the unmodified vote.
+\end{abstract}
+
+\section{Boolean targets with prescribed moments}
+
+Take $q$ blocks of five independent fair signs each. On a
+block write $\chi_A=\prod_{i\in A}X_i$ and
+$K_k=\sum_{|A|=k}\chi_A$ for $1\le k\le5$. Use the gate
+\[
+ W=-289 K_3+531 K_5,\qquad \sigma^2=\E W^2=1117171,\qquad
+                        g=W/\sigma .
+\]
+This gate occurs naturally after removing the best linear
+fit of a tanh neuron. Indeed
+\begin{equation}\label{eq:tan}
+    \tanh((\log 2)K_1)
+         =\frac{34017}{106600}K_1+\frac{27}{106600} W .
+\end{equation}
+For verification, at $K_1=1,3,5$ the values of $W$ are
+$1109,47,-2359$. Use
+$\tanh((\log 2)s)=(4^s-1)/(4^s+1)$ and oddness.
+These three positive-input margins have probabilities
+$10/32,5/32,1/32$, respectively.
+Write $I_j$ for block $j$, use a subscript $j$ for a gate
+on that block, and define
+\[
+       Z=q^{-1/2}\sum_{j=1}^q g_j,\qquad
+                 Y_{\rm vote}=\sgn Z ,
+\]
+with either fixed choice of sign at zero. The score $Z$
+has variance one.
+
+Use the characters on all $5q$ bits. Let $\proj$ denote
+orthogonal projection onto the span of the list
+\begin{equation}\label{eq:list}
+ \F=\{A:\ |A|\le3 \ \text{or}\
+                   |A\setminus I_j|\le2\ \text{for some } j\}.
+\end{equation}
+It includes all the characters of a gate times up to two
+additional bits. Such characters appear in tests of a
+learned neuron and its first two weight derivatives.
+
+\begin{theorem}[Exact Boolean realization]\label{th:main}
+There are absolute constants $C,c>0$ with the following
+properties for all sufficiently large $q$.
+\begin{enumerate}
+\item There is a deterministic $Y:\{-1,1\}^{5q}\to\{-1,1\}$
+ with
+ \begin{align*}
+     Y&=Y_{\rm vote}\quad\text{when }|Z|>Cq^{-1/4},\\
+     \proj Y&=b_q Z,\qquad b_q=\sqrt{2/\pi}+O(q^{-1/2}).
+ \end{align*}
+ It can be computed by a nonuniform family of constant-depth
+ threshold circuits of size polynomial in $q$.
+\item Write $\proj_\times$ for projection onto characters of
+ degrees three or five on one block times degree two on a
+ different block. Then
+ \[
+  \|\proj_\times Y_{\rm vote}\|_2\ge c q^{-1/2}.
+ \]
+ Even a real label $|Y|\le1$ agreeing with the vote for
+ $|Z|>c q^{-1/4}$ satisfies
+ $\|\proj_\times Y\|_2\ge c q^{-1/2}$, after reducing $c$
+ if necessary.
+\end{enumerate}
+\end{theorem}
+
+Thus the exponent of the required band is sharp. The lower
+bound still applies if one is allowed to prescribe arbitrary
+within-block moments and linear terms, since none have
+support in $\proj_\times$. It gives no lower bound on
+the classification error of a trained network.
+
+\paragraph{Application to training.}
+We use the main theorem of \cite{growing}. The statement
+below is conditional only on the results proved there.
+
+\begin{corollary}\label{cor:network}
+Embed the $5q$ bits in arbitrary positions among $d$
+independent fair bits with arbitrary sign changes and take
+$q\to\infty$, $q\le(\log d)^{1/100}$. Use the label of
+Theorem~\ref{th:main}, item 1. Train
+\[
+       F(X)=\sum_{i=1}^m a_i\tanh(w_i^\top X),\qquad
+       w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m)
+\]
+with independent initial values. Use full-batch gradient
+descent on half the mean squared error on one sample of $n$
+independent examples, with a common step size $\eta$ on all
+parameters. For fixed $0<\alpha\le1/100$, $\epsilon>0$ take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+            \qquad 0<\eta\le d^{-600}
+\]
+with $n,\eta^{-1}$ polynomial in $d$. With probability
+tending to one, training discovers all $q$ gates in succession
+as in \cite{growing}. At time $d^2$ in units of steps times
+$\eta$, rounding to a step, the predictor satisfies on a
+fresh input
+\[
+ \|F-b_q Z\|_2=o(1),\qquad
+ \Prb(\sgn F\ne Y)=o(1),\qquad
+                     \E(F-Y)^2=1-2/\pi+o(1).
+\]
+\end{corollary}
+\begin{proof}
+Equation~\eqref{eq:tan} identifies the normalized projected
+gate in \cite{growing}. The condition there holds with zero
+linear part and zero moment discrepancy. Additional
+characters in \eqref{eq:list} using the other inputs have
+zero coefficient by independence. Thus the cited theorem
+gives the discovery and predictor assertions. For any
+fixed $\eta_0>0$ the probability of $|Z|\le\eta_0$ tends
+to the corresponding normal probability. Outside this
+band the two labels agree for large $q$, and sign errors
+require $|F-b_q Z|\ge b_q\eta_0$. Take $\eta_0$ arbitrarily
+small. Finally $\E ZY=b_q$ gives the squared error.
+\end{proof}
+
+The construction has three parts. A lattice estimate
+exhibits the obstruction and controls moments near zero.
+We then solve a fixed-dimensional system for a real
+conditional mean agreeing with the vote at clear margins.
+Finally we round to deterministic signs, preserving the
+moments exactly. The circuit argument keeps the label
+description polynomial even in the number of gates alone.
+
+\input{lattice}
+\input{fraction}
+\input{rounding}
+
+\begin{thebibliography}{9}
+\bibitem{growing} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../growing/paper.pdf}{\emph{Learning a growing collection
+of hidden five-bit rules}}.
+\bibitem{vin} I.~M.~Vinogradov, \emph{Representation of an odd
+number as a sum of three primes}, Doklady Akademii Nauk SSSR,
+1937.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,126 @@
+
+\section{A local test and a composition theorem}
+\label{sec:statement}
+Use $\phi=\tanh$. On independent fair signs let $\Pi$
+project orthogonally onto their linear span and let
+$P=I-\Pi$. The same notation applies on adjoining
+an independent standard Gaussian $G$, with $G$ included
+in the linear span. Write
+\[
+   c_3=-\E\phi'''(G)>0,\qquad \sigma^2=\E(P\phi(G))^2,\qquad
+   \kappa=c_3^2/\sigma^2.
+\]
+Here $\E\phi'''(G)=\E(G^2-1)\phi'(G)<0$ by strict negative
+covariance. Norms $\|\cdot\|_2$ of functions use the
+population distribution, and $|\cdot|$ is Euclidean norm.
+
+\paragraph{The test on one block.}
+Let $g$ be a fixed real function on $p$ signs $X$. Define
+\begin{align}
+ Q_g(z)&=-\sum_{i<j<k}\E[g(X)X_iX_jX_k]z_i z_j z_k,
+   & \lambda_g&=\max_{|z|=1}Q_g(z), \label{eq:Q}\\
+ J(a,w)&=\tfrac12\|P(g-a\phi(w^\top(X,G)))\|_2^2 .
+ \label{eq:rule}
+\end{align}
+We call $g$ admissible if the following conditions hold.
+\begin{enumerate}
+\item $\lambda_g>0$ with a unique maximizing unit vector
+ $\theta$ and strictly negative spherical Hessian there.
+\item At some $(a_*,w_*)$ with $w_*=(u_*,0)$ the loss
+ $J$ vanishes and its Hessian is positive definite.
+\item Run gradient flow of $J$ in all $p+2$ variables
+ with equal rates, starting at
+ \[
+ w=e_G+r(\theta,0),\qquad
+             a=c_3\lambda_g r^3/\sigma^2 .
+ \]
+ As $r\downarrow0$ these paths enter a fixed small
+ neighborhood of $(a_*,w_*)$ where $J$ is strongly convex,
+ within a uniformly bounded time after reaching any
+ sufficiently small fixed radius $|w-e_G|=s$.
+ More precisely, an open ball on which the Hessian has a
+ positive lower bound suffices, with entry into its
+ concentric half-ball. The time bound may depend on $s$.
+\end{enumerate}
+The choice of a particular representative under
+$(a,w)\mapsto(-a,-w)$ is part of the test. In the last
+condition one may equivalently require entry into every
+fixed smaller ball, by contraction. The extra Gaussian
+accounts for the weight outside the block, which initially
+has length close to one.
+
+\paragraph{Learning problem.}
+Let $X$ now consist of $d$ independent fair signs and let
+$(X,Y)$ have a uniformly bounded real label with
+\begin{equation}\label{eq:f}
+    f(X)=\E[Y\mid X]=\ell_0^\top X+\sum_{j=1}^q g_j(X_{I_j}).
+\end{equation}
+Here $q$ is any fixed positive integer, $I_j$ are disjoint
+unknown ordered sets of bits and the $g_j$ are fixed
+admissible functions. The positions and the vector $\ell_0$
+may vary with $d$. No label decomposition or side information
+is supplied. Signed labels with the indicated means are
+allowed when $|f|\le1$.
+
+Use the network and initialization
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       w_i^0\sim N(0,I_d/d),\quad
+       a_i^0\sim N(0,1/m),
+\]
+all independent. On one sample of $n$ independent examples
+use full-batch gradient descent on half the mean squared
+loss, with the same fixed step size $\eta$ for all entries
+throughout a run. Take
+\begin{equation}\label{eq:scales}
+   m=\lceil d^{2+\alpha}\rceil,\qquad
+    0<\alpha\le1/100,\qquad
+   n\ge d^{3+\epsilon},\qquad
+     0<\eta\le d^{-600}
+\end{equation}
+for fixed $\alpha,\epsilon>0$, with $n,\eta^{-1}$ polynomial.
+Elapsed time $t$ counts updates times $\eta$, rounded to a
+step. Put
+\[
+ t_0=\frac{d^2}{12\kappa(2\log m)^2},\qquad
+ T_j=\lambda_{g_j}^{-2},\qquad
+             F_S=\Pi f+\sum_{j\in S} P g_j.
+\]
+
+\begin{theorem}[Successive discovery]\label{th:main}
+Under \eqref{eq:f}--\eqref{eq:scales}, the following hold
+with probability tending to one.
+\begin{enumerate}
+ \item At time $u t_0$, for each fixed $u>0$ outside
+ $\{T_1,\ldots,T_q\}$, the predictor is $F_{\{j:T_j<u\}}+o(1)$
+ in test root mean square. In particular its squared error
+ against $f$ is
+ \[
+                   \sum_{j:T_j>u}\|P g_j\|_2^2+o(1).
+ \]
+ \item There are disjoint training intervals, one for
+ each rule $j$, both endpoints asymptotic to $T_j t_0$.
+ In its interval one previously small-readout neuron moves
+ to within $o(1)$ of $(a_{*,j},u_{*,j})$ up to simultaneous
+ sign, with zero padding outside $I_j$. It remains there
+ through $d^2$. All other neurons outside their own or
+ past discovery intervals have $o(1)$ displacement in
+ their input row and $o(1)$ absolute readout. Even when
+ times agree to leading order the intervals are separated
+ by at least $t_0/(\log d)^{5/4}$.
+ \item Outside these intervals from $C\log d$ through $d^2$,
+ $F=F_S+o(1)$ uniformly in test root mean square, where $S$
+ is the set of completed rules. In particular at the
+ target-independent time $d^2$ the test error against
+ the conditional mean vanishes.
+\end{enumerate}
+\end{theorem}
+
+The errors can be taken inverse polynomial for the
+prediction and parameter approximations outside the
+intervals. The time formula itself only claims relative
+$o(1)$. One can stop between fixed separated times and
+retain a strict subset of the terms. If two strengths
+coincide, their random order within the tied group need
+not be predicted. The ordinary test squared error against
+$Y$ adds $\E\operatorname{Var}(Y\mid X)$ to the displayed formula.

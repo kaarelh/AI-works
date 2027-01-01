@@ -1,0 +1,190 @@
+\section{Rows and polynomial approximations}\label{sec:labels}
+
+\subsection{Notation and equations}
+
+Put $N=\log d$ and write $u\pl v$ for a bound by $v$ times
+a fixed power of $N$ and a constant. We use $\tf(v)$ the
+same way. Constants may depend on the fixed parameters.
+A power saving $d^{-c}$ uses some fixed $c>0$ which may
+decrease in subsequent estimates. Norms $|\cdot|$ on arrays
+are Euclidean, including the Frobenius norm on tensors, while
+$\|\cdot\|$ denotes operator norm. Functions on the cube
+use the population $L^2$ inner product. As in
+\cite[Section~2]{parity}, write
+\[
+  b=d^{k/2},\quad D=d^{k-1},\quad M=m/d^{k-2},
+       \quad w_i=z_i/\sqrt d,\quad A_i=b a_i,\quad\tau=t/D .
+\]
+Here $b$ is an output normalization, separate from the
+argument of $t(\cdot)$ in the theorem. A prime denotes
+a derivative in $\tau$ and a dot in $t$. Derivatives
+$\partial$ in row variables act on $z$, unless specified
+otherwise.
+
+For $h(z)=\phi(z^\top X/\sqrt d)$ let $\Pi$ project onto
+the span of $\chi_J$ for $\mathcal I=\{J:|J|<k,\ |J|
+\ \mathrm{odd}\}$. Identify low projections with vectors
+of Walsh coefficients. For $g$ standard Gaussian in
+$\R^d$ define
+\begin{align*}
+  B^2&=m\,\E_g[(\Pi h(g))(\Pi h(g))^\top],\quad J_0=B^{-2},
+  &R(z)&=b\,\ip{h(z)}Y,\\
+  L(z)&=B^{-1}\Pi h(z),\qquad H(z)=(I-\Pi)h(z),
+  &\cM(z)_I&=\epsilon_{|I|}\prod_{i\in I} z_i\quad(I\in\mathcal I).
+\end{align*}
+Take $B$ positive diagonal, constant on each level by sign
+and permutation symmetries. Stack $H,L,R,z$ as rows of
+matrices $H,L,R,Z$ with row transposes understood.
+$H_j(z),L_j(z)$ denote their $j$th row derivatives, mapping
+a function or low vector to its tensor of tested derivatives.
+Without arguments these derivatives are stacked over the rows.
+
+For each list of rows the best readout $U$ in scaled units
+and its low prediction variable $P$ solve
+\begin{equation}\label{eq:saddle}
+            HH^\top U+L P=R,\qquad L^\top U-J_0 P=0 .
+\end{equation}
+The system for these variables has bounded inverse when
+the eigenvalues of $HH^\top$ and $L^\top L$ are bounded
+and bounded away from zero, by elimination. The scaled
+equations for the actual path are
+\begin{align}
+   \dot A &= R-HH^\top A-Lp,\qquad L^\top A=J_0 p,\notag\\
+   z_i'&=A_i\partial\big[R(z)-H(z)H^\top A-L(z)p\big]_{z=z_i}.
+                                                      \label{eq:actual}
+\end{align}
+These hold exactly on population flow. As shown in
+\cite[Section~2]{parity}, on the piecewise linear
+interpolation of the empirical iterates we can include
+Euclidean errors at most $d^{-100k}$ on the differential
+equations almost everywhere through time $d^k$, with high
+probability. The algebraic equation defining $p$ is exact.
+The proof is uniform on a polynomial ball by a net and
+Hoeffding's inequality, using only $|Y|\le1$. The population
+loss cannot increase by more than $o(1)$ over any interval
+of those times, by the uniform loss comparison and empirical
+descent. We absorb the interpolation errors below.
+The reduced path solves
+\begin{equation}\label{eq:reduced}
+   z_i'=\mathcal V_i(Z)=
+      U_i\partial\big[R(z)-H(z)H^\top U-L(z)P\big]_{z=z_i} .
+\end{equation}
+
+\subsection{Approximating the correlations and the low projections}
+
+Write $D^j$ for the $j$th derivative of a scalar function
+of $z$. We first prove two approximations at a random row.
+The derivative orders here and throughout are any needed
+fixed orders independent of $d$.
+\begin{lemma}\label{lem:jet}
+For $g\sim N(0,I_d)$ and any deterministic vector $u$ on
+$\mathcal I$ with $|u|\le1$, put $q_u(z)=\cM(z)^\top u$.
+Then
+\begin{equation}\label{eq:jet}
+ |D^j(R-\nu Q)(g)|+
+   |D^j(\sqrt m\,L(\cdot)u-q_u)(g)|\pl d^{-1/2}
+\end{equation}
+except with probability at most $d^{-C}$ for any prescribed
+fixed $C$. These estimates also hold in $L^2$ up to
+logarithms, and uniformly for $|z-g|\pl1$ in place of $g$
+for any prescribed power of the logarithm.
+\end{lemma}
+
+\begin{proof}
+An entry of $D^j R$ indexed by a tuple $I$ of length $j$
+has contribution from a Walsh set $T$ equal to
+\[
+    \widehat f(T)\,d^{(k-j)/2}
+       \E_X\chi_{T\triangle A(I)}(X)
+                \phi^{(j)}(z^\top X/\sqrt d),
+\]
+where $A(I)$ contains the indices occurring an odd number
+of times. Only odd $|T|\ge k$ occur. Given the magnitudes
+of $g$, these contributions at $g$ are orthogonal over
+the weight signs by symmetry. Work with
+$\max_i|g_i|\le N$, $||g|^2-d|\le\sqrt d\, N$.
+For any fixed set of coordinates in the character we may
+take a central difference in each, gaining
+$\prod_{i}(|g_i|/\sqrt d)$ with one factor $|g_i|/\sqrt d$
+per coordinate. The expectation becomes one of the
+corresponding derivative with the selected signs replaced
+by independent uniforms on $[-1,1]$.
+
+For fixed $|T|=l$ put $h_0=(l+j-|T\triangle A(I)|)/2$.
+There are $O_{j,l}(d^{j-h_0})$ tuples of this type:
+$h_0$ counts removals of an active index starting from $T$,
+each with bounded choices. After squaring, summing over
+such tuples and omitting $\widehat f(T)^2$, the bound is
+$\tf(d^{k-l-j+h_0})$. It is $\tf(d^{-1})$ or smaller
+unless $l=k$ and $I$ consists of distinct members of $T$.
+In this case the remaining expectation of $\phi^{(k)}$
+is $\epsilon_k\nu+\tf(d^{-1/2})$ by matching three moments
+of signs with normals by Taylor expansion, using the norm
+condition and the bounded number of uniform replacements.
+The leading term is precisely canceled by $\nu D^j Q$.
+
+For $l$ larger than a fixed threshold, take differences
+on just $r$ indices of $T\triangle A(I)$, for arbitrarily
+large fixed $r$ and threshold at least $r+j$.
+This tail has conditional mean squared norm at most
+$\tf(d^{k-r})$ by orthogonality and Parseval, sufficient
+for any prescribed polynomial failure probability. All
+remaining terms, summed before taking their norms, have
+bounded degree in the Gaussian signs. Hypercontractivity
+at moment $2\lceil N\rceil$ \cite{odonnell}, with the
+triangle inequality for the sum of squares of the entries,
+upgrades the second moment estimate to \eqref{eq:jet}.
+The discarded exceptional magnitudes cost negligibly in
+second moments by bounded activation derivatives and
+Gaussian moments.
+
+For each low level $l$ apply the same calculation with
+$k$ replaced by $l$ and the label coefficients on that
+level replaced by $u_I$. At level $l$ the scalar
+$B_{II} d^{l/2}/\sqrt m$ is
+$|\E\phi^{(l)}(G)|+\tf(d^{-1/2})$, by the second moment
+estimate on one monomial. This proves the assertion for
+$L$, after summing the fixed number of levels. In particular
+$\|J_0\|\lesssim M^{-1}$.
+Taylor expansion gives the uniform assertion on logarithmic
+balls. For the last remainder one can differentiate to fixed
+total order $s$ large enough that
+$d^{k/2-\lceil s/2\rceil/2}\le d^{-1}$, using the deterministic
+bound in \eqref{eq:matrix} below also for an arbitrary
+unit label. The finite Taylor sum uses \eqref{eq:jet} for
+the extra derivative orders.
+\end{proof}
+
+\paragraph{Matrix estimates used below.}
+We list the label-independent estimates of
+\cite[Section~3]{parity}. For an individual row, set
+$a_j=\lceil j/2\rceil/2$. Then
+\begin{equation}\label{eq:matrix}
+       \|H_j(z)\|\lesssim d^{-a_j},\qquad
+       \|L_j(z)\|\lesssim M^{-1/2}d^{-a_j}.
+\end{equation}
+For contractions with unit vectors on all derivative slots
+one can replace $a_j$ by $j/2$. At a Gaussian row, for
+fixed $v,u$,
+\begin{equation}\label{eq:random}
+      |H_j(g)v|\pl b^{-1}|v|,\qquad
+      |L_j(g)u|\pl m^{-1/2}|u|
+\end{equation}
+with arbitrarily high polynomial probability. These hold
+without logarithms in second moment. The estimates with
+logarithms can also have failure probability
+$\exp(-N^4)$ by taking dyadic moment order comparable to
+$N^4$ instead of $N$ in the iterated Gaussian Poincar\'e
+argument there.
+
+With high probability uniformly for row displacements
+$\max_i|z_i-z_i^0|\pl1$ and any one or two deletions,
+\begin{align}
+ \|HH^\top-\sigma^2 I\|&\pl d^{-1/2},\quad
+           \|H_j\|\pl d^{-1/2}\quad(j\ge1),\notag\\
+ \|L_j\|&\pl1\quad(j\ge0),\qquad
+                     \|(L^0)^\top L^0-I\|=o(1).
+                                                     \label{eq:stacks}
+\end{align}
+Here $L^0$ denotes the initial matrix. The low estimates
+will be sharpened on the trajectories used below.

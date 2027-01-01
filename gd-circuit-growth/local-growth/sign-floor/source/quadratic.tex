@@ -1,0 +1,257 @@
+\section{Describing the nonlinear changes by quadratic forms}
+\label{sec:quadratic}
+
+We now construct \eqref{eq:center}. A useful feature of
+tanh is that a first-order expansion leaves a quadratic
+factor with a bounded scalar coefficient, even for an
+arbitrarily large preactivation change. The coefficient
+is unknown to the decoder. We will estimate it with
+noise. The key is to insert \emph{actual} parameter
+changes into the resulting noisy quadratic forms.
+We can communicate all of their values at small cost.
+
+\subsection{A finite description for quadratic forms}
+We use the following elementary version of matrix
+multiplicative weights.
+
+\begin{lemma}\label{lem:mmw}
+Suppose the decoder knows a list of $J$ real $p$ by $p$
+matrices of operator norm at most $M$. Given a vector
+$u$ with $|u|^2\le R_0$, one can specify all the values
+$u^\top A u$ on this list up to additive error $\nu>0$
+using a message from an alphabet whose log size is at
+most
+\[
+       C\big(1+(R_0 M/\nu)^2\big)
+                             \log(p+1)\log(2J+2).
+\]
+\end{lemma}
+\begin{proof}
+Take symmetric parts and discard the trivial case
+$R_0M\le\nu$. Scale matrices to norm at most one,
+pad by a zero coordinate, and put
+$\zeta=\nu/(R_0M)$. The target values after division by
+$R_0M$ are expectations $\tr(\rho A)$ in a common
+positive matrix $\rho$ of trace one, using $uu^\top/R_0$
+with the remaining trace on the last coordinate.
+
+Start with $Y=0$ and use predictions given by
+$\sigma=\exp(Y)/\tr\exp(Y)$. If a prediction is wrong
+by more than $\zeta$, send that index and sign so that
+the signed matrix $B$ has $\tr((\rho-\sigma)B)>\zeta$.
+Set $Y\gets Y+sB$, $s=\zeta/2$. The potential
+$\log\tr\exp(Y)-\tr(\rho Y)$ starts at $\log(p+1)$
+and is nonnegative by the top eigenvalue bound. It drops
+by at least $\zeta^2/4$ at each update. Indeed
+Golden--Thompson and
+$\exp(sB)\preceq I+sB+s^2 I$ give log trace increase
+at most $s\tr(\sigma B)+s^2$. Thus the list of updates
+and a stop symbol suffice, giving the count.
+\end{proof}
+
+\subsection{The forms that need to be described}
+Take $2\le j\le l$ and put
+\[
+ P_{lj}=V_l^0D_{l-1}^0\cdots V_{j+1}^0D_j^0,\qquad
+                         P_{jj}=I.
+\]
+These matrices depend on the position $x$. They have
+bounded norm, and with high probability
+\begin{equation}\label{eq:diffuse}
+        \max_{l\ge j,\,i,k}\max_{x\in\mathcal X}
+                    |(P_{lj}V_j^0)_{ik}|\pl m^{-1/2}
+                               \qquad(j\ge2),
+\end{equation}
+where the positions in the list may repeat. For $l=j$ this is Gaussian concentration
+for entries. For $l>j$ condition on all layers below
+$l$ and apply $V_l^0$ to the columns of the remaining
+product, of bounded length. Use a union bound over
+polynomially many choices.
+
+For each $l$, expanding the recurrence for $\xi_l$
+using \emph{initial} linear propagation gives exactly
+\begin{equation}\label{eq:sources}
+ \xi_l=\sum_{j=2}^l P_{lj}
+       \left[\frac{u_j}{\sqrt m}\Delta h_{j-1}
+         +V_j^0\big(T_{j-1}\odot\delta_{j-1}^{\odot2}\big)\right].
+\end{equation}
+Here the $j=2$ bracket is zero. Indeed
+$\Delta h_s=D_s^0\delta_s+T_s\odot\delta_s^{\odot2}$
+and $\delta_j=V_j^0\Delta h_{j-1}+u_j h_{j-1}/\sqrt m$.
+Thus we need accurate coordinates of each of the
+two source terms in \eqref{eq:sources}, after propagation.
+
+There is a second useful representation of a change at
+a fixed network. Write $\delta_s=B_s u$ and
+$\Delta h_s=C_s u$ for the linear maps in a dummy input
+$w$ given by
+\begin{equation}\label{eq:operators}
+  C_1=0,\qquad
+  B_s w= V_s^0 C_{s-1}w+w_s h_{s-1}/\sqrt m,\qquad
+  C_s w= S_s\odot(B_s w).
+\end{equation}
+Here $w_s$ is the matrix block of $w$ at layer $s$.
+These identities at $w=u$ use the actual activations
+and secants. All the maps have bounded operator norm.
+The decoder does not know their coefficients.
+
+\subsection{Estimating the coefficients}
+Suppose \eqref{eq:center} has already been achieved
+through $l-1$. In \eqref{eq:operators} replace $h_{s-1}$
+and $S_s$ at each step through $s=l-1$ by fresh
+independent estimates from Lemma~\ref{lem:read}, holding
+the table fixed. Use $h_1=h_1^0$ exactly.
+This gives maps $\widehat B_s,\widehat C_s$ known to
+the decoder. We establish the following bounds under
+the comparison law. For any fixed $b>0$, with high
+probability uniformly over the list, these maps have
+operator norms at most $d^b$. The same holds for the
+diagonal operators of any fixed number of fresh
+estimates $\widehat T_s$. This follows from the fixed
+moments of each entry of $\widehat S_s,\widehat T_s,
+\widehat h_s$ and a union bound. Indeed each of the
+finitely many factors may first be bounded by a
+sufficiently small power of $d$, using arbitrarily
+high fixed moments.
+
+More importantly, for each position and each estimate
+$Y=\widehat B_s u$ or $\widehat C_s u$, with target
+$y=B_s u$ or $C_s u$, we have
+\begin{equation}\label{eq:two}
+      |\E Y-y|\le m^{-20},\qquad
+      \|\operatorname{Cov}Y\|\le C,\qquad
+                                  \E |Y|^2\le C n .
+\end{equation}
+The last bound is much smaller than the $O(m)$ obtained
+by summing a constant error per coordinate.
+
+To see this, the direct term
+$u_s\widehat h_{s-1}/\sqrt m$ has bias at most
+$C m^{-30}$ and covariance trace at most
+$C|u_s|^2/m=O(n/m)$ by \eqref{eq:weak}. Its true length
+is $O(\sqrt n)$. Multiplication by $V_s^0$ preserves
+the required bounds up to constants.
+For the secant multiplication let $U=\widehat B_s u$
+and condition first on the independent $\widehat S_s$.
+In a test direction $v$ the expected conditional
+variance is at most $C\E |v\odot\widehat S_s|^2\le C'|v|^2$.
+The conditional mean is $\widehat S_s\odot\E U$. Its
+variance in this direction is also bounded by $C|v|^2$
+because \eqref{eq:weak} permits the multiplier
+$1+|\delta_{si}|$ and $|(\E U)_i|\le|\delta_{si}|+1$.
+The second moment of total length remains $O(n)$ by
+independence and bounded coordinate second moments of
+$\widehat S_s$. Biases propagate linearly up to bounded
+factors, with an added $O(\sqrt n\,m^{-30})$ for a
+secant estimate by \eqref{eq:smallbias}. Induction gives
+\eqref{eq:two}.
+
+\subsection{Reading off a new table}
+Skip the identically zero bracket at $j=2$.
+For a fixed position and coordinate in \eqref{eq:sources},
+let $q^\top$ be the corresponding row of $P_{lj}$ and
+$p^\top=q^\top V_j^0$. Set $s=j-1$. The decoder constructs
+two quadratic forms in the dummy variable $w$,
+\begin{align}
+   &\frac{1}{\sqrt m}\,q^\top w_j\,\widehat C_s w ,
+                                                  \label{eq:cross}\\
+   &\sum_i p_i \widehat T_{si}
+                 (\widehat B_s w)_i(\widehat B_s' w)_i ,
+                                                  \label{eq:quad}
+\end{align}
+using independent estimates for the three random
+factors of \eqref{eq:quad}. The prime denotes a fresh
+copy. The coefficient matrices of both quadratic
+forms have operator norms bounded by
+$M=d^{\epsilon/10}/\sqrt m$ simultaneously with high
+probability. For \eqref{eq:cross} use $|q|\le C$ and
+the bound on $\widehat C_s$. For \eqref{eq:quad} use
+\eqref{eq:diffuse} and take $b$ sufficiently small in
+the operator bounds above.
+
+Evaluated at the actual $w=u$, these forms have
+bias at most $m^{-10}$ relative to their respective
+source terms, and variance $\pl n/m$.
+For \eqref{eq:cross} this follows from \eqref{eq:two}
+and $|q^\top u_j|\le C\sqrt n$. For \eqref{eq:quad}
+put $U=\widehat B_s u$, $U'=\widehat B_s' u$.
+Independence and the bias bounds give the asserted
+bias by direct multiplication, since $|\delta_s|\le C\sqrt n$.
+Condition on $\widehat T_s$. By first conditioning also
+on $U'$ and using \eqref{eq:two}, the conditional
+variance is at most
+\[
+       C\sum_i p_i^2\widehat T_{si}^2
+                              \big(\E (U'_i)^2+(\E U_i)^2\big).
+\]
+Its expectation is $O(n\max_i p_i^2)$.
+The variance of the conditional mean is at most
+\[
+          C\sum_i p_i^2
+          \frac{(\E U_i)^2(\E U'_i)^2}{(1+|\delta_{si}|)^2}
+                                   \le C'n\max_i p_i^2
+\]
+by \eqref{eq:weak} and \eqref{eq:two}.
+This is the point of using a decaying bound on the
+coefficient errors and controlling both the covariance
+operator and the total second moment.
+
+Repeat a fixed odd number of times independently
+conditional on the previous table. For a single
+quadratic value the probability of error larger than
+$\nu=d^{-\alpha}/(10H)$ is at most $d^{-\epsilon/2}$
+eventually, since $n/m\le d^{-\epsilon}$.
+Taking sufficiently many repetitions makes a majority
+of the values accurate for every query at once with
+probability $1-o(1)$ by a union bound. Here the list,
+all coordinates and all layer indices give only
+polynomially many queries. The repetitions are fixed
+independently of $L$ since $N\le m$ eventually.
+
+Apply Lemma~\ref{lem:mmw} to the full list of noisy
+forms at this stage, including all repetitions.
+The decoder knows their matrices from the preceding
+messages and noisy data. For definiteness replace
+any matrix above the norm bound by zero before
+encoding, an operation unnecessary on the good event.
+Use $R_0=C_0^2 n$, the above $M$ and accuracy $\nu$.
+The log alphabet size is bounded by
+\[
+       C \left(1+\frac{n^2}{m}
+                    d^{\epsilon/5+2\alpha}\right)(\log d)^2
+                                                      =o(n).
+\]
+Under the reference law take a uniform message in
+an alphabet of this size in logarithm, with a fixed
+default interpretation for unused strings. Under the
+comparison law send the message from the lemma using
+the actual $u$. This step is what allows the two
+factors of $u$ in each form to be exact, even though
+coefficient estimates are noisy.
+
+Take the median of the decoded values for each source
+term and add them as in \eqref{eq:sources} to define
+$c_l$. Each median has error at most $2\nu$ on the
+good event, so \eqref{eq:center} now holds through
+layer $l$. Repeating over fixed depth gives a good
+table with probability $1-o(1)$. All probabilities
+were bounded uniformly conditional on preceding good
+tables. Even on a failure the same laws for noisy data
+and bounded alphabets may be used. By the conditional
+chain rule the total cost is $O(n)$.
+
+\begin{proof}[Completion of Lemma~\ref{lem:description}]
+Use this table construction as the initial part of the
+description. For $H=1,2$ the needed tables are empty
+or zero. Given a good table through $H$, use a fresh
+estimate $\widehat h_H$ from Lemma~\ref{lem:read}
+or $h_1^0$ if $H=1$. Use an independent noisy readout
+$a+G$, with entries of $G$ of law $N(0,1/m)$, centered
+at $a^0$ under the reference law. This costs at most
+$C_0^2 n/2$. Output $(a+G)^\top\widehat h_H$. Since
+$|a|\le2$, the bias and second-moment estimates of
+Lemma~\ref{lem:read} and
+$\E|\widehat h_H|^2/m\le C$ prove \eqref{eq:descerr}.
+All costs and error constants can be chosen independently
+of the fixed integer $L$, as required.
+\end{proof}

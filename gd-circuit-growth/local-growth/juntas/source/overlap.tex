@@ -1,0 +1,134 @@
+\subsection{A transition in the alignment of two Fourier levels}
+\label{sec:overlap}
+
+Even a nonzero cubic value in the initial direction need
+not suffice for a nonlinear gain. The example below has
+just one nonzero cubic coefficient. Its strength affects
+the time of a possible escape, but whether escape occurs
+depends on how much of the linear prediction is supported
+on the same three bits.
+
+Use selectors independent of $X_1,\ldots,X_4$, each a parity
+on four fresh bits, all disjoint. According to their outcomes
+choose one of $X_1,X_2,X_3$ with probability $u$ each, $X_4$
+with probability $v$, and $X_1 X_2 X_3$ with probability
+$1-3u-v$. Take $u>0$, $v\ge0$, $3u+v<1$ dyadic so this
+choice uses finitely many selectors. The rule is a deterministic
+function of all input bits. Every nonconstant Fourier term
+in the selectors has degree at least four, so
+\[
+        pe=(u,u,u,v,0,\ldots,0),\qquad
+  P(z)=\E\phi'''(G)(1-3u-v)z_1z_2z_3 .
+\]
+Here $\E\phi'''(G)=\E(G^2-1)\phi'(G)<0$ by integration
+by parts and strict decrease of $\phi'$ in $|G|$.
+
+\begin{proposition}\label{prop:overlap}
+There is a universal $A_c\in(1/2,1)$ such that this family
+has finite escape in \eqref{eq:test} if and only if
+\[
+           A=\frac{3u^2}{3u^2+v^2}>A_c.
+\]
+In particular $P(e)<0$ on both sides of the transition.
+\end{proposition}
+
+\begin{proof}
+By symmetry and uniqueness the test stays in the plane
+spanned by the unit vector on the first three coordinates
+with equal positive entries and the fourth basis vector.
+Write $x,y$ for its two coordinates, and
+$\alpha=\sqrt A$, $\beta_0=\sqrt{1-A}$. Then on this plane
+\[
+          F_0=\alpha x+\beta_0 y-k x^3,\qquad k>0.
+\]
+Use variables
+\[
+   X=x\sqrt{k/\alpha},\quad
+   W=\beta_0 y\sqrt{k\alpha},\quad
+   Y=A(X-X^3)+W,\quad h=1-3X^2 .
+\]
+Here the capitals denote scalars only in this proof.
+The equations are
+\begin{align*}
+ 4\dot X&=X+hY,\qquad 4\dot W=W+(1-A)Y,\\
+ 4\dot Y&=-2A X^3+(2-A+Ah^2)Y .
+\end{align*}
+We have $X>0$ initially and $G_1=Y/X\to1$ as $t\to-\infty$.
+Changing $k$ only translates time in these equations, since
+$X\sim\sqrt{k\alpha}\exp(t/2)$.
+
+Follow the branch $Y>0$, $\dot X>0$. Escape is equivalent
+to reaching $Y=0$ before $\dot X=0$. In fact $W$ is
+nonnegative on this branch, by its initial asymptotics for
+$A<1$, and it vanishes identically for $A=1$. Thus $Y=0$
+requires $X\ge1$, where $Y$ crosses down with strictly
+negative derivative. From then on $X$ increases, $Y$
+decreases and $\dot X$ eventually dominates a positive
+constant times $X^2$, forcing escape. Conversely $\dot X=0$
+with $Y>0$ requires $X>1/\sqrt3$. For $A<1$ we have
+$\dot W>0$ there, so $\dot Y>0$ and $\ddot X<0$.
+As $X$ decreases above $1/\sqrt3$, $W$ and $Y$ keep
+increasing and a second turn is impossible by the same
+derivative test. The trajectory stays above $1/\sqrt3$
+since $\dot X>0$ at that value. Hence $X$ stays bounded
+and $W$ grows at most exponentially. For $A=1$ the scalar
+case already gives escape and $\dot X>0$ throughout. Finally
+if neither event occurs, $4\dot X\le X$ above $1/\sqrt3$,
+also ruling out finite escape by the linear equation for $W$.
+
+For $A\le1/2$ there is no escape. In fact, while the branch
+persists,
+\[
+     \frac{\dd}{\dd t}\left(\frac W X\right)
+        =\frac{G_1}{4}\left(1-A-h\,\frac W X\right).
+\]
+Since $W/X\to1-A$, we have $W/X>1-A$ by the integrating
+factor for the difference (the forcing is strictly positive
+and the damping tends to $1/4$ at $-\infty$).
+At $X=1$ this would give $4\dot X=1-2W<0$.
+A turn must occur even for $A=1/2$, since otherwise
+$W$ eventually grows past any fixed bound and $X$
+is bounded, increasing and bounded away from $1/\sqrt3$
+on its upper side after crossing that value. Such a
+crossing occurs since $4\dot X\ge X$ below it.
+
+It remains to prove monotonicity of escape. On an increasing
+branch write
+\begin{equation}\label{eq:ratio}
+ \frac{\dd G_1}{\dd \log X}
+ =\frac{G_1-hG_1^2-A X^2[2+3(2-3X^2)G_1]}{1+hG_1}.
+\end{equation}
+Initially $G_1=1+(3-8A)X^2/5+O(X^4)$.
+For instance the integral equation for $V_1$ gives the
+expansion in powers of $\exp(t)$ through first order
+with quadratic remainder. Substituting in the equation
+for $G_1$ gives the coefficient above, or it follows by
+integrating the linearization of \eqref{eq:ratio} at $X=0$.
+
+Along any branch that reaches $Y=0$ first, the bracket
+multiplying $-AX^2$ in \eqref{eq:ratio} remains positive.
+If it became nonpositive, we would have $X^2>2/3$ and
+the right side would be strictly positive. Thus $G_1$
+would keep increasing and the bracket would decrease,
+precluding $Y=0$. Now increase $A$. The new $G_1$
+starts strictly lower and cannot cross the escaping
+branch upwards by \eqref{eq:ratio}. Its denominator
+$1+hG_1$ stays positive while $G_1\ge0$, by comparison
+where $h<0$ and directly elsewhere. In particular its
+speed in $X$ is bounded below on compact positive
+$X$-intervals up to the original crossing. It must
+therefore reach zero at least as soon in $X$.
+
+Both kinds of finite crossings are open in $A$ by the
+strict derivatives and continuous dependence, using the
+integral equation near the incoming endpoint and setting
+$k=1$ by time translation. The turn at $A=1/2$ and escape
+at $A=1$ prove the claimed strict bounds for the threshold,
+and openness excludes escape at the threshold itself.
+\end{proof}
+
+Numerical integration of these two scalar equations suggests
+$A_c\approx0.87642$. The proof uses no numerical estimate.
+For $u=1/8$ and $v=1/4$, for example, the overlap is
+$3/7<1/2$ so the theorem rules out a constant gain on
+this entire window despite a nonzero cubic along $e$.

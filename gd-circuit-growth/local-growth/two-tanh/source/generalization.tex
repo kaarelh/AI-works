@@ -1,0 +1,131 @@
+\section{From training loss to test loss}\label{sec:gen}
+By \eqref{eq:energy} the parameter displacement is at most
+$B_*=d^{1/100}$ for all the relevant times, with high
+probability. Condition on initialization and use the product
+of the three balls of radius $B_*$ about the initial parameters.
+Write $F$ for an arbitrary member of this class and $F^0_W$
+for the same function with $W$ restored to $W^0$, leaving
+$V,a$ unchanged. Put
+\[
+ U_*=\sqrt M\,d^{1/20},\qquad
+ l(F)=\min\{(F-Y)^2,U_*^2\}.
+\]
+We prove, uniformly on these balls, with high probability,
+\begin{equation}\label{eq:trans}
+ |(\E-\Emp)l(F)|\le\sm(1+\E l(F)),\qquad
+ \E(F-Y)^2\le\E l(F)+\sm.
+\end{equation}
+
+\paragraph{Contraction at fixed $W$.}
+On any sample, the expected supremum of the absolute
+Rademacher averages of $F$ over $a,V$ at fixed $W$ is
+$\pl B_*^2\sqrt{m/n}$, up to an additive $d^{-10}$.
+Indeed apply Cauchy--Schwarz to $a^\top\phi(V^0 h)$ and use
+the bounded coordinates. For the remaining term the sum of
+$|a_i|\,|V_i-V_i^0|$ is $O(B_*^2)$. Group the row changes
+by dyadic radii $r$ in $[d^{-30},2B_*]$, dropping smaller
+rows at negligible cost by Lipschitz continuity. Bound the
+supremum of the averages of
+\[
+ r^{-1}\left(\phi(V_i^0 h+r v^\top h)-\phi(V_i^0 h)\right),
+ \qquad |v|\le1 ,
+\]
+over $i,r,v$. For fixed $i,r$ the contraction inequality gives
+$O(\sqrt{m/n})$ by $|h|\le\sqrt m$. The maximum over the
+polynomial list of $i,r$ costs only logarithms by bounded
+differences in the signs, since the display is bounded by
+$\sqrt m$. This proves the assertion (the actual row length
+is between $r/2$ and $r$).
+By contraction once more, subtracting the value at zero
+and including the constant separately, the absolute
+Rademacher bound for $l(F)$ is
+\[
+ \pl U_* B_*^2\sqrt{m/n}+U_*d^{-10}\le\sm.
+\]
+Symmetrization gives the same bound for expected uniform
+deviation. In particular the first inequality in
+\eqref{eq:trans} holds even with just $\sm$ on the right
+for all $F^0_W$ by Markov.
+
+\paragraph{Changing $W$.}
+Take a $d^{-30}$-net of the first matrix ball of log size
+$O(md\log d)$. For each net point the expected deviation
+supremum of $D_l=l(F)-l(F^0_W)$ is at most $\sm$ by the
+preceding argument. Moreover
+\[
+ \|F-F^0_W\|_\infty\lesssim B_*^3\sqrt d=:D_*,
+ \qquad\|F-F^0_W\|_2\lesssim B_*^3
+\]
+by the input covariance and the operator norm bounds.
+Writing $D_l$ as the difference of two squared clipped
+absolute residuals gives
+\[
+ |D_l|\lesssim U_*D_*,
+ \qquad \E D_l^2\lesssim D_*^2(\E l(F)+B_*^6).
+\]
+Indeed the clipped residual itself is 1-Lipschitz.
+Apply Bousquet's inequality \cite{bousquet} to the class and
+its negatives on each stratum
+$A/2\le1+\E l(F)\le A$, for dyadic $A$ through
+$2(1+U_*^2)$. With a union bound over strata and net
+points, the deviations are bounded by a constant times
+\[
+ \sm+D_*\sqrt{(A+B_*^6)\,md\log d/n}
+             +U_*D_*\,md\log d/n\le\sm A.
+\]
+Here a square-root term involving the expected supremum
+was absorbed by the first and last terms by Young's inequality.
+Indeed $md/n\lesssim d^{-2}$, $D_*=d^{0.53}$ up to constants
+and $U_*\lesssim d^{1.175}$. Lipschitz continuity extends
+this to the entire ball with negligible error. This proves
+the first inequality of \eqref{eq:trans}.
+
+\paragraph{Removing the cutoff.}
+For every fixed large power of two $p$, with high probability
+at initialization, uniformly over unit vectors $b$,
+\begin{equation}\label{eq:mom}
+ \|b^\top h^0\|_{L^p}+\|b^\top\phi(z^0)\|_{L^p}
+      \pl \sqrt M .
+\end{equation}
+Here the norms are population norms. We give details because
+an estimate based only on bounded activations would lose
+a power of $d$. For an odd scalar function $g$ use
+\[
+ \|g\|_{L^p}\lesssim_p
+ \left\|\left(\textstyle\sum_j |g(x)-g(x^{(j)})|^2
+                     \right)^{1/2}\right\|_{L^p},
+\]
+where $x^{(j)}$ flips bit $j$. For $p=2$ this is cube
+Poincar\'e. For powers of two apply it to $g^{p/2}$,
+use the bound on the difference of powers, symmetry under
+the bit flip and H\"older. This gives an upper bound on
+$\|g\|_{L^p}^p$ by $\|g\|_{L^{p/2}}^p$ plus a constant
+times $\|g\|_{L^p}^{p-2}$ times the squared right hand norm,
+proving the estimate by induction.
+
+The matrix of first-layer differences with columns
+$\Delta_j h^0=h^0(x)-h^0(x^{(j)})$ has leading part
+$2 D_1 W^0\diag(x)$ of norm $O(\sqrt M)$ and remainder of
+Frobenius norm $\pl\sqrt M$ uniformly, by Taylor expansion
+and the maximum Gaussian entry bound. For the second layer
+the linearized differences multiply this matrix by $D_2 V^0$.
+The remainder has squared Frobenius norm bounded by
+$C\sum_{ij}|(V^0\Delta_j h^0)_i|^4$. Conditional on the first
+layer, each entry here before taking powers is Gaussian of
+variance at most $C/d$ since the column norms of $W^0$ are
+$O(\sqrt M)$. By Minkowski in the joint $(V^0,X)$ space,
+the square root of that sum has $L^p$ norm $O_p(\sqrt M)$.
+Apply Markov with logarithmic slack and then the cube
+inequality. This proves \eqref{eq:mom}.
+
+Use Lipschitz continuity and Cauchy--Schwarz over the rows of
+$V-V^0$ to conclude
+\[
+ \|F-Y\|_{L^p}\pl B_*^2\sqrt M+D_*+1.
+\]
+Hence the second assertion in \eqref{eq:trans} holds by
+bounding the omitted tail by
+$\|F-Y\|_{L^p}^p U_*^{2-p}$ with e.g.\ $p=256$.
+Together with the empirical guarantee of
+Section~\ref{sec:comp} this proves Theorem~\ref{th:main}.
+\hfill$\square$

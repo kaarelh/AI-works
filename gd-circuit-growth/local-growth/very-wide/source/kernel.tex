@@ -1,0 +1,174 @@
+\section{The kernels at initialization}\label{sec:kernel}
+
+For an input pair $x,y$ write $t=x^\top y/d$. Define
+$\Sigma_0(t)=t$ and, successively, use Gaussian pairs $(Z,Z')$
+of common variance $q_{i-1}=\Sigma_{i-1}(1)$ and covariance
+$\Sigma_{i-1}(t)$ to set
+\[
+     \Sigma_i(t)=\E\phi(Z)\phi(Z'),\qquad
+      D_i(t)=\E\phi'(Z)\phi'(Z').
+\]
+Thus $q_0=1$ and $q_i=\E\tanh^2(\sqrt{q_{i-1}}G)$ for a
+standard normal $G$. These numbers decrease strictly to zero,
+since $|\tanh z|<|z|$ for $z\ne0$.
+
+Our two deterministic kernels on the cube are $\Sigma_H(t)$
+and
+\begin{equation}\label{eq:kernel}
+          K(t)=\Sigma_H(t)+
+          \sum_{i=2}^H\Sigma_{i-1}(t)\prod_{l=i}^H D_l(t).
+\end{equation}
+Define $J(x)=\nabla_\theta F_{\theta^0}(x)/\sqrt m$, a
+parameter column. The corresponding random kernels are
+\[
+        C_m(x,y)=m^{-1}h_H^0(x)^\top h_H^0(y),\qquad
+                  K_m(x,y)=J(x)^\top J(y).
+\]
+
+\begin{lemma}[Pairs of inputs]\label{lem:pairs}
+Uniformly in fixed $x,y$ (including $x=y$),
+\[
+     \E_{\theta^0}\left[
+         |C_m(x,y)-\Sigma_H(t)|^2+|K_m(x,y)-K(t)|^2\right]
+                                               \le A_*/m .
+\]
+\end{lemma}
+\begin{proof}
+In this proof all weights are at initialization. Conditional
+on the previous pair of feature vectors, each layer produces
+independent preactivation pairs with covariance given by the
+previous normalized inner products. Their empirical activation
+products and derivative products have RMS errors at most
+$1/\sqrt m$ about their conditional means. Those means are
+uniformly Lipschitz in the three covariance entries. Indeed
+interpolating two Gaussian covariances gives a derivative
+using one half the contraction with the expected Hessian
+of the integrand, whose entries are bounded. This follows by
+Gaussian integration by parts, with degenerate covariances
+obtained by continuity. Thus by induction the normalized
+feature inner products and
+\[
+       d_i(x,y)=m^{-1}\phi'(z_i(x))^\top\phi'(z_i(y))
+\]
+are within $C^i/\sqrt m$ in RMS of $\Sigma_i(t)$ and $D_i(t)$,
+respectively. Apply the same calculation to each of the two
+diagonal pairs. The RMS bounds also hold in fourth moment
+norm by the fourth moment bound for averages of independent
+bounded variables.
+
+For the backward calculation let $s_i$ and $p_i$ be the
+gradients of $F$ with respect to $h_i$ and $z_i$ at one
+input. Thus
+\[
+    s_H=a,\qquad p_i=M_i s_i,\qquad
+        s_{i-1}=W_i^\top p_i,\qquad M_i=\diag(\phi'(z_i)).
+\]
+For $i\ge1$ these vectors have every fixed moment of their
+lengths bounded by $A_*$, since the upper matrices and readout
+have bounded fixed moments in operator norm by Gaussian norm
+bounds \cite{versh}, the layers are independent, and
+$\|M_i\|\le1$. Put $u_i=p_i(x)^\top p_i(y)$.
+We claim
+\[
+       u_H=d_H(x,y)+O_{\rm RMS}(A_*/\sqrt m),\qquad
+       u_i=d_i(x,y)u_{i+1}+O_{\rm RMS}(A_*/\sqrt m)
+                \quad(i<H).
+\]
+The top layer follows by conditioning on the features and
+using the Gaussian readout.
+
+For $i<H$ let $L$ be projection onto the span of $h_i(x)$
+and $h_i(y)$. The part $L s_i$ has fourth moment norm of
+its length at most $A_*/\sqrt m$ at both inputs. Indeed
+condition on all hidden weights. The vector $s_i$ is a
+linear image of the independent Gaussian readout by a matrix
+of norm at most the product of upper weight norms, and the
+projection has rank at most two.
+For the remaining parts, condition on the lower layers,
+$W_{i+1} L$, the higher layers and the readout, leaving
+$W_{i+1}(I-L)$ unobserved. This fixes both $p_{i+1}$ vectors.
+The components $(I-L)s_i$ are now jointly Gaussian with
+cross covariance $u_{i+1}(I-L)/m$, with analogous variances.
+The conditional mean of their bilinear product against
+$M_i(x)M_i(y)$ differs from $d_i(x,y)u_{i+1}$ by at most
+$2|u_{i+1}|/m$. Its conditional variance is at most
+$C|p_{i+1}(x)|^2|p_{i+1}(y)|^2/m$ by the Gaussian fourth
+moment formula. The terms involving $L s_i$ are controlled
+by Cauchy--Schwarz in fourth moments. This proves the claim.
+
+Iterating gives $u_i=\prod_{l=i}^H D_l(t)+
+O_{\rm RMS}(A_*/\sqrt m)$, using $|d_i|\le1$ to propagate
+errors. Finally the contribution of layer $i\ge2$ to $K_m$
+is $u_i$ times the normalized feature inner product of the
+preceding layer. The readout contributes $C_m$. The first
+layer contributes $u_1 dt/m$, with RMS at most $A_*/\sqrt m$
+since $d^2\le m$. This explains why \eqref{eq:kernel} starts
+its sum at layer two and proves the lemma.
+\end{proof}
+
+\subsection{Character eigenvalues}
+
+For $G$ equal to $\Sigma_H$ or $K$, use $\lambda_S(G)$ for
+the eigenvalue of its integral operator under the uniform
+cube measure at $\chi_S$. The kernel is diagonal in this
+basis by simultaneous sign symmetry. Introduce
+\[
+              G(t)=\sum_{j\ge0}g_j t^j.
+\]
+Only odd coefficients occur, they are nonnegative and
+$\sum_jg_j=G(1)\le H+1$. Indeed for positive variance $q$
+the bivariate Gaussian expectation of an activation product
+is the sum of its squared orthonormal Hermite coefficients
+at variance $q$ times powers of the correlation
+\cite{jan}. Apply this identity recursively, including to the
+even derivative, using $\Sigma_{i-1}(t)/q_{i-1}$ as correlation.
+The linear power of the covariance in the activation product
+has coefficient $(\E\phi'(\sqrt q\,Z))^2$ with $Z$ standard
+normal, bounded below by a fixed positive constant on $0\le q\le1$.
+
+For every fixed odd $j$ the first activation product has
+strictly positive coefficient of $t^j$. In fact the corresponding
+Hermite coefficient of $\phi$ equals $\E\phi^{(j)}(Z)/\sqrt{j!}$.
+The Fourier transform of $\phi'(x)=\operatorname{sech}^2 x$
+is nonnegative and positive near zero: substitution $u=e^{2x}$
+and the beta integral give
+\[
+            \int\phi'(x)e^{itx}\,\dd x=2|\Gamma(1+it/2)|^2.
+\]
+Applying Fourier inversion of the Gaussian density and moving
+the remaining $j-1$ derivatives to it shows that the Hermite
+coefficient has sign $(-1)^{(j-1)/2}$ and is nonzero.
+By propagating the linear power at every subsequent layer
+we obtain $g_j\ge 1/A_*$ for any fixed odd $j$, for both
+kernels.
+
+Expanding $(x^\top y/d)^j$, the eigenvalue at $S$ of this
+power is the probability that the set of indices drawn an odd
+number of times in $j$ uniform draws is $S$. For fixed $j$
+and $l=|S|$ the probability is zero for $j<l$, is $l!d^{-l}$
+for $j=l$ and is $O_j(d^{-l-1})$ for $j>l$. In the last
+case a nonzero contribution requires all $l$ specified
+indices and at least one extra pair of draws agreeing. To
+control the infinite series, fix $L=4k+12$. The tail past
+degree $L$ is bounded by $(H+1)|t|^L$, so its Hilbert--Schmidt
+norm is at most $A_* d^{-L/2}$ by sign moments. In particular
+\begin{align}
+ \lambda_S(G)&=l!g_l d^{-l}+O(A_*d^{-l-1})
+                                    &&(l\le k+2\text{ odd}),\notag\\
+ \|QGQ\|&\le A_* d^{-k-2}.                       \label{eq:lambda}
+\end{align}
+Here $G$ inside the norm denotes the integral operator.
+The second line follows from the same finite calculation
+and tail bound. Denote the remaining trace by
+\[
+         \alpha_G=G(1)-\sum_{S:\,\chi_S\in\operatorname{range} P}
+                           \lambda_S(G).
+\]
+It is between $1/A_*$ and $H+1$, using the degree $k+2$
+contribution for the lower bound. The constant of the theorem
+is
+\begin{equation}\label{eq:noise}
+ v_{H,k}=\sum_{j>k}[t^j]\Sigma_H(t),\qquad
+       \alpha_{\Sigma_H}=v_{H,k}+O(A_*/d).
+\end{equation}
+It is positive for each fixed $H$ and at most $q_H$.

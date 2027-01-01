@@ -1,0 +1,133 @@
+\subsection{The effect of conditioning on a few blocks}
+\label{sec:sign}
+
+Let $f$ be the odd part of the conditional mean of the
+training label. For clean labels it is $Y$ with ties
+set to zero. Flips multiply this by $1-2\delta$, which
+cancels in $P_0=P f/\gamma$. We work with clean labels
+in this calculation. Write $\E_j$ for averaging over
+one block. For a block use the decompositions into
+constants, linear functions, centered even functions
+and odd functions orthogonal to linear functions.
+Assign the last three spaces costs $3,2,1$ respectively.
+These are the first possible powers of $g_l$ having
+nonzero projection there, by parity, centering and
+orthogonality.
+
+\begin{lemma}\label{lem:sign}
+The projection of $f$ onto a product of nonconstant
+spaces of costs $a_1,\ldots,a_s$ on at most three
+specified blocks, constant elsewhere, has second norm
+$O(q^{-\sum_i a_i/2})$. In addition, on any block $j$,
+\[
+            U_q=\E[P_0\mid X_{I_j}]=U+O_{L^2}(q^{-1})
+\]
+in block coordinates. If the sum of an arbitrary
+set of already revealed votes is fixed and $n$ votes
+remain after revealing one more, the three nonconstant
+projections of the conditional label onto this next
+block have second norms $O((n+1)^{-a/2})$ for their
+respective costs $a$, uniformly in the revealed sum.
+\end{lemma}
+
+\begin{proof}
+First we show for $\psi(t)=\E e^{it g_l}$ and some
+fixed $t_0,c>0$ that
+\begin{equation}\label{eq:cf}
+ |\psi(t)|\le
+ \begin{cases}
+  e^{-c t^2}& |t|\le t_0,\\
+  1-c& t_0\le |t|\le q^{30}.
+ \end{cases}
+\end{equation}
+The first bound follows from unit variance and bounded
+fourth moment. For the second fix the first five signs
+all positive. As a function of $u=H_l$, the gate then
+has form
+\[
+       G_l(u)=v_l^{-1}\{\phi(5h+b u)-A_l-B_l u\}.
+\]
+Fix the integer $a=160$. On a nonempty bounded interval
+the $a$th derivative has constant sign with magnitude
+between two fixed positive constants independent of
+$l$. Indeed this derivative of tanh is analytic and
+not identically zero. On an inner subinterval of
+positive length use the $a$th forward difference with
+step $s$ equal to a positive multiple of $2/\sqrt l$
+nearest to $\eta_0|t|^{-1/a}$. The rounding has
+relative error $o(1)$ since $\sqrt l\ge q^{1/4}$ and
+$30/a<1/4$. Choose the fixed $\eta_0>0$ small enough
+that all points of the difference remain in the first
+interval and, by the integral difference formula,
+\[
+                   c_0\le |t\,\Delta_s^a G_l(u)|\le1
+\]
+for some $c_0>0$. Thus among these $a+1$ phases
+$e^{itG_l(u+i s)}$ at least one stays a fixed distance
+from any prescribed unit complex number. Otherwise
+the product with integer binomial exponents, whose sum
+is zero, would be too close to one. Each grid point
+in the fixed interval has probability comparable to
+$1/\sqrt l$ by the binomial formula and Stirling's
+bounds. Each point can appear from at most $a+1$
+starting points. A fixed positive mass of phases
+is therefore separated from any common phase, proving
+\eqref{eq:cf}. The constants in this step can be small.
+
+Let $S_n$ be the sum of $n$ independent gates, $1\le n\le q$,
+and put $T=q^{30}$. The elementary concentration bound
+\[
+  \sup_z \Pp(|S_n-z|\le T^{-1})
+     \lesssim T^{-1}\int_{-T}^T|\psi(t)|^n\,\dif t
+       \lesssim T^{-1} n^{-1/2}+e^{-c'n}
+\]
+follows by majorizing the interval by a constant times
+$\operatorname{sinc}^2(T(S_n-z)/2)$ where
+$\operatorname{sinc}(x)=\sin(x)/x$. Smooth the sign by
+adding independent noise $D/T$ where $D$ has an even
+Schwartz density with Fourier transform supported in
+$[-1,1]$. Such a density is obtained by squaring and
+normalizing the inverse transform of a real even
+smooth bump of half this support. Cover the crossing
+interval by $O(1+|D|)$ intervals of the displayed length.
+The resulting smooth function
+\[
+           H_n(u)=\E\sgn(S_n+u+D/T)
+\]
+differs from the unsmoothed expectation by
+$O(T^{-1}n^{-1/2}+e^{-c'n})$ uniformly, including
+at atoms. Split its derivative by Fourier inversion
+at frequency $t_0$. The high frequency part has an
+antiderivative, zero at zero, bounded by $O(e^{-c'n}
+\log T)$ by integrating $1/|t|$.
+For uniformity in $n$ use $T_n=\max(1,n^{30})$
+in place of $T$ throughout this paragraph.
+Then the sum of smoothing and high frequency errors
+is $O(n^{-20})$. The low frequency primitive $L_n$,
+zero at zero, is odd and satisfies
+\[
+       \|L_n^{(a)}\|_\infty\lesssim_a n^{-a/2}
+                    \quad(a\ge1),\qquad
+       L_n'(0)=\sqrt{2/(\pi n)}+O(n^{-3/2}).
+\]
+Indeed the derivative is twice the smoothed density
+with transform restricted to $|t|\le t_0$. Integrate
+$|t|^{a-1}e^{-cnt^2}$ for the first claim. For the
+second use $\log\psi(t)=-t^2/2+O(t^4)$ by symmetry
+near zero and the smoothing multiplier
+$1+O((t/T_n)^2)$. The integrated error is bounded
+by $C\int(nt^4+t^2)e^{-cnt^2}\dif t=O(n^{-3/2})$.
+
+Consequently the shifted one-block contrast satisfies
+the stated estimates by Taylor expansion through order
+$a-1$ and bounded gate moments. At $n=0$ use boundedness.
+For $s$ specified blocks use $n=q-s$ and expand in the
+sum of their gates through order $\sum_i a_i-1$.
+Every monomial vanishes under at least one of the
+projections. The remainder has second norm of the
+stated size by the moment bounds. Finally use oddness
+and the derivative at zero for a single block. Its
+conditional mean is $\sqrt{2/(\pi q)}g_l+O_{L^2}(q^{-3/2})$.
+Projecting off the linear part and dividing by $\gamma$
+proves the remaining assertion.
+\end{proof}

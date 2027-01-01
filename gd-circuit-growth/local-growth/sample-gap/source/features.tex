@@ -1,0 +1,109 @@
+\section{Feature matrices and interpolation}
+
+Use $|\cdot|$ for vector or Frobenius length, $\|\cdot\|$
+for operator norm, and a subscript $n$ for the empirical
+measure. We write $\sm$ for an inverse-power bound
+$d^{-c}$, where $c>0$ may decrease a fixed number of
+times. The relation $\pl$ allows fixed logarithmic
+factors. All assertions are on events of probability
+tending to one.
+
+Let $U$ have the low characters as rows and sample
+points as columns. Write $\Pi$ for projection in
+$\R^n$ onto its row space. Define
+\[
+       A=U^\top\Lambda U,\qquad
+       D=(\mathrm{Id}+A)^{1/2},
+\]
+where $\Lambda$ is diagonal with the low eigenvalues
+of the kernel $\Sigma_1(X^\top X'/d)$. The deterministic
+kernel estimates in the sample section of \cite{wide}
+give
+\begin{equation}\label{eq:kernel}
+ UU^\top/n=\mathrm{Id}+O(\sm),\qquad
+    K=A+v_{1,k}\mathrm{Id}+O(\sm)
+\end{equation}
+in operator norm, with $K$ the kernel on the sample.
+In particular $K$ is bounded above and below by constant
+multiples of $D^2$. To recall the degree calculation,
+the level-$l$ eigenvalue of an odd smooth kernel is
+$O(d^{-l})$ for fixed odd $l$, and of this order if
+its Taylor coefficient there is positive. The high
+population norm above $k$ is $O(d^{-k-2})$ by Taylor
+expansion and pairing repeated indices. Each fixed
+higher degree contributes its trace times identity
+up to $\sm$ in the sample kernel, by the off-diagonal
+character bound of \cite{wide} since $n\ll d^{k+2}$
+by a power. A sufficiently high Taylor remainder
+costs $\sm$ by the off-diagonal Frobenius bound.
+These facts hold for any fixed smooth odd positive
+kernel of the inner product, with the corresponding
+trace. In particular we use the same upper bound
+$O(D^2)$ in positive order for fixed odd pointwise
+powers of $K$. The least eigenvalue of $A$ on
+$\Pi$ is $\gtrsim n/d^k$.
+
+Let $H$ be the $m$ by $n$ matrix of first-layer
+features at initialization on the sample, with
+$H_+$ its population high part evaluated there.
+Then
+\begin{align}
+ \|D^{-1}(H^\top H/m-K)D^{-1}\|&\le\sm,\notag\\
+ \|(H_+^\top H/m-v_{1,k}\mathrm{Id})D^{-1}\|
+   +\|H_+^\top H_+/m-v_{1,k}\mathrm{Id}\|&\le\sm .
+ \label{eq:feature}
+\end{align}
+Indeed apply matrix Bernstein to the concatenated
+rows of $(H D^{-1},H_+)$ conditional on the sample.
+Their uncentered second moment is bounded by
+\eqref{eq:kernel}, since the expected high-high
+and high-full products for one row are exactly
+$K-A$ before normalization. Their squared lengths
+are $\pl n$ with negligible failure probability.
+For $H_+$ use boundedness of tanh and cube
+hypercontractivity of its population low part,
+of second norm at most one, on each independent
+sample input with moment order $(\log d)^2$.
+This permits truncation conditional on a typical
+sample by Markov, since all original bounds are
+polynomial pointwise. Now $m\gg n$ by a power.
+
+\paragraph{A path length estimate.}
+For either network suppose every parameter within
+distance $R_*=\log^2 d\sqrt{n/m}$ of initialization
+has last hidden feature matrix with least singular
+value at least $c\sqrt m$ on the sample. With
+$e_j=(F_j-f)_{\rm sample}/\sqrt n$ and
+$\alpha=\eta m/n$ we then have
+\begin{equation}\label{eq:path}
+ |e_j|\le C e^{-c'\alpha j},\qquad
+       \sum_{j\ge0}|\theta_{j+1}-\theta_j|
+                   \le C\sqrt{n/m}.
+\end{equation}
+Indeed $|e_0|\le C$ with high probability:
+conditional on the hidden matrices the initial prediction
+is Gaussian with bounded empirical second moment in
+expectation and covariance operator norm $o(1)$ in
+empirical space. For the first layer this follows from
+\eqref{eq:feature} and $\|D\|^2\lesssim n/d$, and
+for the second it follows from the bounds below.
+The norm of the readout gradient is at least
+$c\sqrt{m/n}\,|e_j|$. Loss descent by at least half
+the step times the squared gradient norm follows
+from the step bound: the loss Hessian and gradient
+norms in the unit ball are at most $m^{10}$ by
+bounded derivatives, $|X|=\sqrt d$ and bounded
+second matrix operator norm. This proves geometric
+decay. Summing the lengths on intervals of
+$\lceil1/\alpha\rceil$ steps by Cauchy--Schwarz
+and descent proves the length bound. These estimates
+hold up to and including a possible exiting step,
+excluding exit, so the parameters converge and the
+training loss tends to zero.
+
+With one hidden layer the required singular-value
+bound is immediate. The empirical input covariance
+is bounded by \eqref{eq:kernel}, so the change
+in $H$ has Frobenius norm $O(\sqrt n R_*)=o(\sqrt m)$,
+and $H^\top H/m$ dominates a constant times
+identity by \eqref{eq:feature}.

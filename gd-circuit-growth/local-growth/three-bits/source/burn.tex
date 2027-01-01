@@ -1,0 +1,134 @@
+\section{The initial transient}
+
+We work on the high-probability event of the preceding section.
+We also have $|a^0|+|(B^0)^\top a^0|\le C$ and
+$\|a^0\|_\infty\le L/\sqrt m$ in all lists with high
+probability. For the linear coefficient condition on $B^0$
+and use its singular value bound. Deleting one row changes it
+by at most $O(L/\sqrt m)$.
+
+\paragraph{Odd observables on a restricted set.}
+We use the following form of Gaussian concentration twice.
+Normalize the initial entries to independent standard normals.
+Suppose a scalar observable is $K$-Lipschitz on some subset
+of the initializations, and both the subset and observable
+respect the sign symmetry that negates one hidden row and
+its readout entry. Here the observable is to be \emph{odd}
+under this symmetry. Extend it with the same Lipschitz
+constant to the full space and take the odd part under the
+symmetry. Its values on the subset are unchanged. Gaussian
+concentration \cite{ledoux} therefore bounds the probability
+of being in the subset and having magnitude above $K L$
+by $2\exp(-L^2/2)$. This does not require a lower bound on
+the probability of the subset.
+
+\begin{lemma}\label{lem:burn}
+Let $\tau_0=K_0 L$ for sufficiently large fixed $K_0$.
+With high probability all the population paths up to $\tau_0$
+are regular with
+\begin{align}
+ \|a\|_\infty&\le d^{-1/2-50\xi},&
+ \max_i|w_i-w_i^0|&\le\tf(d^{-1/2-50\xi}),\notag\\
+ |U|^2+a^\top Ra&\le C e^{-c_0\tau}+\tf(M/d^2),&
+ \|W-W^0\|_\Fr&\le C\sqrt L .                        \label{eq:burn}
+\end{align}
+At $\tau_0$, $|a-a_*|\le d^{-2.1}$.
+\end{lemma}
+
+\begin{proof}
+First stop if the first bound in \eqref{eq:burn} fails.
+Population loss is bounded by monotonicity, so
+$|\dot w_i|\le C|a_i|$ directly from the gradient and
+$\|W-W^0\|_\Fr\le C\sqrt L$ by energy. This proves the row
+bound and regularity up to stopping. The singular values of
+$B$ stay comparable to $\sqrt M$ by \eqref{eq:Rdelta}.
+Set $E=|U|^2+a^\top Ra$. While the bounds hold,
+\[
+      |\nabla_a\jj|^2\ge c_0 E-C |t|^2,\qquad
+      \tfrac14 E-C|t|^2\le\jj-\tfrac12\le E+C|t|^2,
+\]
+using $R\succeq c_0 I$. Since $|t|\le\tf(\sqrt M/d)$,
+energy dissipation proves the remaining estimates
+\eqref{eq:burn}. In particular
+$\int_0^{\tau_0}(|a|+|U|)\,\dd\tau\le C$ up to the stop.
+We also need the stronger bound
+\begin{equation}\label{eq:intU}
+      \int |U|\,\dd\tau\le C/\sqrt M .
+\end{equation}
+Indeed
+$\dot U=-B^\top B U+B^\top(t-Ra)+\dot B^\top a$.
+The damping rate is at least $c_0 M$ and
+$\|\dot B\|\le C\|\dot W\|_\Fr\le C|a|$.
+Integrate the norm inequality with these bounds.
+
+\paragraph{Dependence on the initial entries.}
+Consider two paths obeying the stopped bounds up to a
+fixed time. Use $\Delta$ and tildes as in \eqref{eq:schur},
+and set $D_W=\|\Delta W\|_\Fr$,
+$D_*^2=D_W^2+|\Delta a|^2$. We claim
+\begin{equation}\label{eq:burnLip}
+    D_*(\tau)\le C D_*(0),\qquad
+    |\Delta a(\tau)|\le C\big(|\Delta a(0)|+
+                         D_*(0)/\sqrt M\big) .
+\end{equation}
+For the first claim write the part of the objective without
+the label as $\|F\|_2^2/2$. In the derivative of $D_*^2/2$
+this contributes $-\|\Delta F\|_2^2$ plus terms bounded by
+\[
+ C(\|F\|_2+\|\tilde F\|_2)
+ \left(D_W|\Delta a|+(\|a\|_\infty+\|\tilde a\|_\infty)D_W^2\right).
+\]
+Indeed expand $F$ to first order at each endpoint and use
+the row derivative bounds. The label term contributes at
+most $\tf(d^{-1})D_*^2$, by \eqref{eq:regfeat} and the
+bounds along the segment of signal coordinates. Apply
+Gronwall using \eqref{eq:burn}.
+
+For the second claim let $P_B$ project onto the columns of
+$B$. We have
+$\|\dot P_B\|\le C\|\dot B\|/\sqrt M\le C/\sqrt M$
+by differentiating the projection formula. The readout
+difference satisfies
+\begin{align}
+    \Delta\dot a
+       &=-(BB^\top+R)\Delta a-B\Delta B^\top\tilde a+f,\notag\\
+    f&=\Delta t-\Delta R\,\tilde a-\Delta B\,\tilde U .
+                                                           \label{eq:readDelta}
+\end{align}
+By \eqref{eq:Rdelta},
+$|f|\le C(\tf(\sqrt{M/d})+|\tilde U|)D_W$.
+For $P_B\Delta a$ there is damping at rate at least $c_0 M$
+and all other terms, including the derivative of the projection,
+are bounded by $C\sqrt M D_*(0)$.
+Thus $|P_B\Delta a|\le|\Delta a(0)|+C D_*(0)/\sqrt M$.
+For $(I-P_B)\Delta a$ the two terms with a left factor
+$B$ disappear. The remaining damping has rate at least $c_0$,
+with forcing bounded by
+$C|P_B\Delta a|+C D_*(0)/\sqrt M+|f|$.
+Use \eqref{eq:intU} and $\tf(\sqrt{M/d})=o(1/\sqrt M)$
+to get the second claim.
+
+Each readout entry is thus $C/\sqrt m$-Lipschitz as a
+function of the normalized initial entries on the stopped
+set. This set is invariant under any row sign flip, and the
+population flow respects the flips since $\phi$ is odd.
+Apply the odd observable argument on a mesh of size $d^{-10}$
+in elapsed time to all rows, lists and mesh points.
+With high probability at all points reached before stopping,
+$\|a\|_\infty\le C L/\sqrt m$. Between these points
+$|\dot a|\le C\sqrt M$, excluding a first stop by
+\eqref{eq:small}.
+
+\paragraph{Tracking the stationary readout.}
+On the second half of the interval, \eqref{eq:burn} gives
+$|a|+|U|\le\tf(\sqrt M/d)$ by choosing $K_0$ large.
+Thus $\|\dot W\|_\Fr\le\tf(M/d^2)$ by \eqref{eq:pop}
+and \eqref{eq:off}. From \eqref{eq:stat},
+\eqref{eq:schur} and \eqref{eq:Rdelta},
+\[
+        |\dot a_*|\le \tf(\sqrt M/d)\|\dot W\|_\Fr
+                    \le\tf(M^{3/2}/d^3).
+\]
+The actual readout obeys $\dot a=-(BB^\top+R)(a-a_*)$
+with damping at least $c_0$, proving the claim at $\tau_0$.
+\end{proof}

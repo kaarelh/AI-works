@@ -1,0 +1,188 @@
+\section{Gaussian forces and curvature}\label{sec:curv}
+The following comparison uses independent standard normals
+$Z=(Z_j)_{j\in\mathcal J},G$, with $T=\omega^\top Z$.
+For $a>0$, $R\ge0$ and $p\in\R^{\mathcal J}$ write
+\[
+ \rho=\omega^\top p,\qquad h_\perp=p-\rho\omega,\qquad
+ L=1+|\rho|,\qquad z_*=p^\top Z+R G,\qquad
+ f_a(Y,z)=(\nu Y-a\phi(z))\phi'(z).
+\]
+Define the scalar and its gradient by
+\[
+ B=\E\sign T\,\phi(z_*),\qquad D=\E\phi(z_*)^2,\qquad
+ \Psi(p,R,a)=\nu B-aD/2,\qquad
+ \nabla_p\Psi=\E Z f_a(\sign T,z_*).
+\]
+These letters $B,D$ are reserved for scalar functions here.
+In this section $a$ lies in a fixed compact subinterval of
+$(0,\infty)$ and $R$ in a bounded interval. We start with
+$p\ge0$ coordinatewise.
+
+\subsection{Explicit identities and alignment}
+There is a positive random variable $U$ with all positive
+and negative moments finite such that, setting $V=R^2+U$,
+$H^2=|h_\perp|^2+V$ and $J=|p|^2+V=\rho^2+H^2$,
+\begin{equation}\label{eq:formula}
+ B=\frac2\pi\E\arctan(\rho/H),
+       \qquad D=1-\sqrt{2/\pi}\,\E J^{-1/2}.
+\end{equation}
+In fact $\phi(x)=\E\sign(x+\sqrt U G')$ for an independent
+standard normal $G'$. The density $\phi'/2$ has Fourier
+transform
+\[
+        \frac{\pi t/2}{\sinh(\pi t/2)}
+                   =\prod_{l\ge1}(1+t^2/(4l^2))^{-1}
+\]
+by the beta integral and Euler's product. Thus one may
+take $U$ to be a sum of independent exponentials of means
+$1/(2l^2)$, by taking the Laplace transform at $t^2/2$.
+It has a finite exponential moment, and comparison with
+arbitrarily long finite partial sums gives the inverse
+moments. The angle formula for two Gaussian signs gives
+$B$ by conditioning on $U$. For $D$ use $1-\phi^2=\phi'$
+and the Gaussian density at zero. These moment bounds also
+justify differentiating the identities.
+
+Set $b_0=1/\sqrt{2\pi}$. Differentiation or integration by
+parts gives
+\begin{align}
+ \nabla_p\Psi&=\lambda_0\omega-\lambda p,\qquad
+ \lambda_0=\frac{2\nu}{\pi}\E H^{-1},\notag\\
+ \lambda&=-\E\partial_z f_a(\sign T,z_*)=
+       \frac{2\nu}\pi\rho\,\E(JH)^{-1}
+                      +a b_0\E J^{-3/2}>0.              \label{eq:force}
+\end{align}
+For the second identity differentiate in $R$ to obtain
+$\partial_R\Psi=R\E\partial_z f_a$ by normal integration
+by parts, then use continuity at zero. For any fixed bound
+on $|h_\perp|$ we have
+\begin{equation}\label{eq:bounds}
+       \lambda\asymp L^{-1},\qquad
+       |\omega^\top\nabla_p\Psi|\lesssim L^{-2}
+\end{equation}
+by \eqref{eq:formula}--\eqref{eq:force}.
+
+The normalized coordinates $s_j=p_j/\omega_j$ will move
+at different speeds. Their common constraints will be
+\begin{equation}\label{eq:cone}
+            s_j\ge0,\qquad \max_j s_j-\min_j s_j\le K_0 .
+\end{equation}
+For all sufficiently large fixed $K_0$, on a face with
+$s_j=0$ the $j$th gradient component is strictly positive.
+When the range equals $K_0$, every maximizing component of
+$s$ has strictly negative gradient component and every
+minimizing one strictly positive. Each strict bound has
+magnitude at least $c/L$ for some $c>0$ depending also on
+$K_0$. To see this, use
+\begin{equation}\label{eq:range}
+ \omega_j^{-1}\partial_j\Psi=
+  \frac{2\nu}\pi\E\frac{V+\sum_l\omega_l^2 s_l(s_l-s_j)}
+                                  {JH}
+        - a b_0 s_j\E J^{-3/2}.
+\end{equation}
+At zero use \eqref{eq:force} and $s_l\le K_0$.
+When the range equals $K_0$, $|h_\perp|\asymp K_0$
+since all the weights are positive and fixed, and
+$L\asymp \max s_l\gtrsim K_0$. Thus
+$\E(JH)^{-1}\asymp L^{-2}/K_0$ and
+$\E J^{-3/2}\asymp L^{-3}$, with constants independent
+of large $K_0$. The contribution from $V$ is
+$O(L^{-2}/K_0)$. At a minimum the sum contributes at
+least $c_1/L$, which dominates the negative term. At a
+maximum it contributes at most $-c_2(\min s_l)/L^2$.
+Adding the negative term gives at most
+$-c_3(1+\min s_l)/L^2$ for large $K_0$, sufficient since
+$K_0$ is then fixed. The same inward bounds with slack hold
+near the corresponding faces, allowing vanishing violations
+of the lower bounds. This follows from the same estimates
+or continuity on bounded sets and \eqref{eq:range} at infinity.
+
+\subsection{Negative curvature at partial stationary points}
+We need a stronger fact than the sign of the gradient.
+Fix $K_0$ in \eqref{eq:cone}. A proper prefix $I$ of
+$\mathcal J$ consists of all its indices up through some
+degree below $k$. Write $\nabla_I$ and $\nabla_I^2$ for
+the gradient and Hessian in its coordinates alone.
+
+\begin{lemma}\label{lem:curv}
+There are constants $\delta_0,c_0>0$ such that for every
+nonempty proper prefix, on \eqref{eq:cone},
+\[
+  |\nabla_I\Psi|\le\delta_0
+              \quad\Longrightarrow\quad
+          \nabla_I^2\Psi\preceq -(c_0/L)\,\mathrm{Id}.
+\]
+For all sufficiently large $\rho$ the curvature bound holds
+regardless of the prefix gradient.
+\end{lemma}
+\begin{proof}
+For $\rho$ large and a unit direction $w$ supported on $I$,
+write $\bar w=w-\omega(\omega^\top w)$. Then
+$|\bar w|\ge\omega_k$. From \eqref{eq:formula},
+\[
+ \partial_w^2\Psi
+ =-\frac{2\nu}{\pi\rho}\E
+       \frac{H^2|\bar w|^2-(h_\perp^\top \bar w)^2}{H^3}
+       + O(\rho^{-2}).
+\]
+Indeed use $\arctan(\rho/H)=\pi/2-\arctan(H/\rho)$
+and differentiate twice, using the moment bounds for
+$H,H^{-1}$. The numerator is at least $V|\bar w|^2$
+and $|h_\perp|$ is bounded. This proves the large-$\rho$
+assertion.
+
+It remains by compactness to prove strict negative
+definiteness at any finite point with $\nabla_I\Psi=0$.
+Put $b=|\omega_I|$ and $w=\omega_I/b$ as a vector supported
+on $I$. Equation \eqref{eq:force} gives $p_I=x w$ with
+$x>0$. In directions in $I$ orthogonal to $w$ the Hessian
+acts as $-\lambda$ times the identity, since those directions
+change neither $\rho$ nor $|p|^2$ to first order.
+We check the curvature along $w$.
+
+Write $T=bZ_0+Q$, $z_*=xZ_0+N$ where $Z_0=w^\top Z$ is
+standard normal independent of the centered normal pair
+$(Q,N)$, and $\E QN\ge0$ by nonnegativity of the remaining
+coefficients. Vary $x$ keeping this pair fixed. Define
+\[
+    l(u)=\E\phi'(u+N),\quad
+    h(u)=-l'(u)/l(u),\quad
+    m(z,u)=\frac{\E\sign(bz+Q)\phi'(u+N)}{l(u)} .
+\]
+The score $h$ is strictly increasing on the real line
+and is odd. Indeed it is the mean of $2\tanh(u+N)$ under
+the tilt by $\phi'(u+N)$. For positive normal variance the
+tilted distribution of $u+N$ is strictly increasing in
+the likelihood ratio order as $u$ increases. For zero
+variance use the explicit formula.
+The function $m$ is nondecreasing in $z$ and nonincreasing
+in $u$. For the latter assertion the conditional mean of
+$\sign(bz+Q)$ given $N$ increases weakly in $N$, and the
+tilted distribution of $N$ decreases in likelihood ratio
+order as $u$ increases by log concavity of $\phi'$.
+Both order comparisons follow by taking density ratios
+and applying the covariance inequality.
+
+Pair $Z_0$ with $-Z_0$ and use $\phi^2=1-\phi'$ to get
+\[
+ \frac{2B'(x)}{D'(x)}
+    =2\,\frac{\E m(U_x/x,U_x)}{\E h(U_x)},\qquad
+ \text{density of }U_x\ \propto\
+                    u l(u)\exp(-u^2/(2x^2))\quad(u>0).
+\]
+In particular $D'(x)>0$. As $x$ increases the distribution
+of $U_x$ increases in likelihood ratio order, whereas the
+distribution of $U_x/x$ decreases in that order. The second
+claim follows from the densities proportional to
+$z\exp(-z^2/2)l(xz)$, since $x h(xz)$ increases with $x$
+for $z>0$. Couple all $U_x$ by the same uniform quantile.
+Then $U_x$ increases, $U_x/x$ decreases, and the numerator
+in the ratio is nonincreasing. The denominator has strictly
+positive derivative
+$x^{-3}\operatorname{Cov}(h(U_x),U_x^2)$.
+All expectations are differentiable, as also follows from
+the original normal integrals for the numerator before
+normalization. At a stationary point the ratio is $a/\nu>0$,
+so its derivative is strictly negative. Therefore
+$\Psi''(x)<0$ as required.
+\end{proof}

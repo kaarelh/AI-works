@@ -1,0 +1,263 @@
+\section{Tracking the independent equations}\label{sec:tracking}
+
+This section explains precisely how the comparison arguments of
+\cite[Sections~4--6]{parity} apply with a common correction and
+a general label. The essential change is to use the shifted
+variable
+\[
+                      \widetilde P=P-\Pa .
+\]
+The fitted equations become
+\begin{equation}\label{eq:shift}
+ HH^\top U+L\widetilde P=\mathcal R_\tau(Z),\qquad
+ L^\top U-J_0\widetilde P=J_0\Pa .
+\end{equation}
+In the derivative in \eqref{eq:reduced} one can likewise use
+$\mathcal R_\tau,\widetilde P$ in place of $R,P$.
+We never differentiate this shift in physical time when
+tracking readouts. In particular the original fitted variables
+$U,P$ are functions of $Z$ alone.
+
+\begin{proposition}\label{prop:track}
+On the high-probability events above, with additional events
+of probability tending to one, the following estimates hold.
+Let $\bar Z$ be the reduced path initialized at $Z^0$.
+Through $\tau_0$,
+\begin{align}
+  \max_i|\bar z_i-\zeta_i|+
+  \max_i|U_i(\bar Z)-\sigma^{-2}r_\tau(\bar z_i)|
+          &\le d^{-c},\notag\\
+ |\widetilde P|+|\bar Z-\zeta|&\pl\sqrt{m/M},\notag\\
+ \max_{i,\,1\le j\le4k+4}
+       |H_j(\bar z_i)H^\top U+L_j(\bar z_i)\widetilde P|
+          &\le d^{-c}.
+                                                      \label{eq:track1}
+\end{align}
+At any row deleted from initialization the analogous estimates
+for the derivative tests there are
+\begin{equation}\label{eq:missing}
+ |H_j(g_i)H_-^\top U_-|\pl\sqrt m/b,\qquad
+          |L_j(g_i)\widetilde P_-|\pl M^{-1/2}
+                            \qquad(0\le j\le 10k+20).
+\end{equation}
+Here a minus denotes the reduced path without that row.
+Deletion changes the reduced path on all other rows by at
+most $d^{-c}$ in Frobenius norm, and changes the fitted pair
+on those rows by at most $d^{-c}$ in Euclidean norm.
+The bounds \eqref{eq:track1} hold also with the first row
+deleted through $\tau_0+\Delta/2$ when $\lambda>0$,
+with \eqref{eq:missing} at its initial point on the full
+extended interval.
+
+For the actual path, from $t_b=C\log d$ for a sufficiently
+large fixed $C$ through $D\tau_0$,
+\begin{equation}\label{eq:track2}
+ |Z-\bar Z|+|A-U(Z)|+|p-P(Z)|\le d^{-c}.
+\end{equation}
+At all these times the test squared error is $1+o(1)$.
+\end{proposition}
+
+\begin{proof}
+We give the estimates needed to invoke the comparison proofs,
+including the changes to their centering and derivative
+bounds.
+
+\paragraph{The weighted low stack.}
+Work within maximum row distance $d^{-a}$ from $\zeta$ for
+a sufficiently small fixed $a>0$. Uniformly there,
+\begin{equation}\label{eq:weighted}
+   \|L^\top L-I\|=o(1),\qquad
+   \|\diag(v)L_1\|\lesssim h^{k-1}
+       \quad\text{if } |v_i|\le C(1+|r_\tau(z_i)|).
+\end{equation}
+In fact the latter norm is bounded by a constant. To prove
+this, set $W_i=W(g_i)$ as in Lemma~\ref{lem:field} using
+the full horizon in its integral. On $W_i\le N^{1/4}$
+the displacement from initialization is uniformly $o(1)$
+by that proof, and $|r_\tau(z_i)|\le C W_i$.
+On the exceptional set all displacements and weights are
+bounded by fixed logarithmic powers, simultaneously with high
+probability, by the cutoffs and Gaussian polynomial moments
+on a grid in time. The initial low derivative stacks at
+any needed order restricted to this set have norm smaller
+than any specified inverse logarithm with high probability.
+Indeed for a fixed unit test vector, the expected squared
+norm per row is at most $C m^{-1}\Pp(W_i>N^{1/4})^{1/2}$
+by Cauchy--Schwarz and the fourth moment version of
+\eqref{eq:random}. The latter follows by the same fixed
+dyadic moment proof as in \cite[Section~3]{parity}.
+Apply matrix Chernoff using the single-row squared operator
+bound $C/M$ and arbitrarily high fixed moments of $W_i$.
+On the ordinary set the initial stacks weighted by $W_i$
+have bounded norm, by the same argument with
+$\E W_i^4\le C$ and single-row bound $C N^{1/2}/M$.
+Taylor expansion of the stacks as in \cite[Section~3]{parity}
+now gives \eqref{eq:weighted}: the change outside the
+exceptional set costs $o(1)$ there, and any fixed logarithmic
+factor on the exceptional set is harmless. For a high enough
+fixed order the deterministic remainder uses
+\eqref{eq:matrix} with a loss of $\sqrt m$. The same estimates
+hold on short joining segments.
+
+\paragraph{Mean and differential estimates.}
+Temporarily assume the two maximum estimates on the fitted
+terms in \eqref{eq:track1} with right hand sides one.
+For the first equation in \eqref{eq:shift}, insertion of
+$(\sigma^{-2}r_\tau(Z),0)$ produces residual
+$\tf(\sqrt{m/d})$ by \eqref{eq:stacks} and
+\eqref{eq:jetref}. In the low equation
+$|J_0\Pa|\lesssim\sqrt m/M$ and \eqref{eq:lowcenter}
+bounds the term at $\zeta$. Moving to $Z$ costs
+$C h^{k-1}|Z-\zeta|$ by \eqref{eq:weighted} and
+\eqref{eq:local}, since
+$|(\delta L)^\top v|\le\|\diag(v)L_1\||\delta Z|$.
+Eliminating the variables and then using
+\eqref{eq:reduced} gives
+\begin{align}
+  |\widetilde P|+|U-\sigma^{-2} r_\tau(Z)|
+       &\le C h^{k-1}|Z-\zeta|+\tf(\sqrt{m/M}),\notag\\
+   |\mathcal V(Z)-\zeta'|
+       &\le C h^{2k-2}|Z-\zeta|+\tf(\sqrt{m/M}).
+                                                      \label{eq:mean}
+\end{align}
+In the second line the terms involving tested derivatives
+of the high and low predictions cost respectively
+$\tf(\sqrt{m/d})$ by \eqref{eq:stacks} and
+$C h^{k-1}|\widetilde P|$ by \eqref{eq:weighted}.
+The remaining row equation is \eqref{eq:field} without a
+cutoff, active here, with local Lipschitz bound
+$C h^{2k-2}$. The first line uses no fitted-term assumptions.
+
+At fixed time differentiate \eqref{eq:shift}. With
+$G_i(z)=\mathcal R_\tau(z)-H(z)H^\top U-L(z)\widetilde P$
+evaluated at $z_i$, the two right sides for the variations
+are
+\[
+   (\partial G_i\cdot\delta z_i)_i-H(\delta H)^\top U,\qquad
+                         -(\delta L)^\top U .
+\]
+Here $|\partial G_i|\lesssim h^{k-1}$ and
+$|\partial^2 G_i|\lesssim h^{k-2}$ by the fitted-term
+assumptions, \eqref{eq:jetref} and \eqref{eq:local}.
+Therefore
+\begin{equation}\label{eq:diff}
+   |\delta U|+|\delta P|\lesssim h^{k-1}|\delta Z|,\qquad
+       |\delta\mathcal V|\lesssim h^{2k-2}|\delta Z|.
+\end{equation}
+The first estimate uses \eqref{eq:weighted} and
+$\|H_1\|\pl d^{-1/2}$. The second follows by differentiating
+$U_i\partial G_i$ with the same estimates, including
+$\max_i|U_i|\lesssim h^k$. As in
+\cite[Section~5]{parity}, the conditions on the tested
+derivatives continue on Frobenius balls of any fixed inverse
+power radius with additive error $\tf(1)$ times that radius.
+Expand the row arguments through total derivative order
+$4k+4$, using \eqref{eq:matrix} times $O(\sqrt m\,\poly)$
+for the remainder. Control the changes of $U,P,H^\top U$
+by \eqref{eq:diff} up to doubled thresholds on the segment.
+The same holds for the fitted readout condition. This
+justifies integrating the differential estimates on such
+short segments.
+
+\paragraph{Deletion and pointwise estimates.}
+The deletion proof in \cite[Section~5]{parity} now applies
+to \eqref{eq:shift}. We detail the passage from mean
+to maximum errors, as a large unshifted $P$ would spoil
+this step. On an interval satisfying the provisional bounds,
+\eqref{eq:mean} and \eqref{eq:envelope} give
+$|\widetilde P|+|\bar Z-\zeta|\pl\sqrt{m/M}$ by Gronwall.
+Deleting row $i$ at fixed remaining rows introduces saddle
+errors at most
+\[
+         |U_i|\big(|H_{\setminus i}H(\bar z_i)^\top|
+                              +|L(\bar z_i)|\big)\pl M^{-1/2}.
+\]
+This uses \eqref{eq:stacks} for the off-diagonal column.
+The forcing $J_0\Pa$ does not change. Hence both fitted
+variables change by $\tf(M^{-1/2})$ on the other rows,
+and the aggregate reduced velocity on them changes by at
+most this amount using \eqref{eq:stacks}. Comparing with
+the path deleted from initialization, \eqref{eq:diff} and
+\eqref{eq:envelope} give path and fitted-pair discrepancies
+$\tf(M^{-1/2})$. The comparison starts at identical bulk
+rows and stops at distance $M^{-1/4}$, safely within the
+ball argument with enlarged bounds.
+
+For a specified deletion, $g_i$ is independent of the
+deleted system, including the deterministic shift. Applying
+\eqref{eq:random} conditionally gives
+\[
+ |H_j(g_i)H_-^\top U_-|\pl b^{-1}|H_-^\top U_-|+d^{-10k},
+ \qquad |L_j(g_i)\widetilde P_-|\pl
+             m^{-1/2}|\widetilde P_-|+d^{-10k}.
+\]
+For uniformity use the fixed stopping regions of
+\cite[Section~5]{parity} with the logarithmic row displacement
+bound enlarged to $N^{A_0+2}$, and a polynomial time grid.
+These regions require only Gram bounds and row displacements
+in the deleted system. The variables and time derivatives
+on them are polynomially bounded, including those of $\Pa$.
+Thus there is no conditioning on selection of the winner.
+The same events can include a second deletion. The preceding
+mean and deletion estimates give \eqref{eq:missing}.
+
+Expand from $g_i$ to $\bar z_i$ through order $10k+20$
+in these estimates and bound the last remainder by
+\eqref{eq:matrix}. The result is $\tf(M^{-1/2})$ for
+all derivative tests through order $4k+4$. Restoring the
+row changes the predictions from other rows and the low
+variable by $\tf(M^{-1/2})$ by the deletion bounds and
+\eqref{eq:diff}. The diagonal high term at positive
+derivative orders is $\tf(d^{-1/2})$ by \eqref{eq:matrix}.
+For the zeroth order isolate the diagonal in
+\eqref{eq:shift}. By \eqref{eq:jetref} this gives
+$|U_i-\sigma^{-2}r_\tau(\bar z_i)|\pl M^{-1/2}$.
+The individual row equation thus differs from the uncut
+reference equation at its own argument by $\tf(M^{-1/2})$.
+Using \eqref{eq:envelope} and \eqref{eq:local} gives
+$\max_i|\bar z_i-\zeta_i|\pl M^{-1/2}$, closing the
+provisional bounds for $a<\beta/4$.
+
+At initialization the first line of \eqref{eq:mean} applies
+also to each deleted state without provisional conditions.
+The same conditional estimates therefore apply there.
+On restoring one initial row, the change of the other
+fitted variables is $\tf(M^{-1/2})|U_i|$. The $i$th
+equation first gives $|U_i|\pl1$ by absorbing this error,
+then the improved individual estimates above. This initializes
+the continuation. Running the argument with the winning
+row omitted and allowing one more deletion proves the
+extended estimates.
+
+\paragraph{Tracking by actual gradient descent.}
+Apply the transient and tracking proofs of
+\cite[Section~6]{parity} in the unshifted variables.
+For clarity, their label inputs during the transient are
+$|R|\pl\sqrt m$, $\max_i(|R_i|+|\partial R_i|)\pl1$
+in a small ball around initialization and the local
+differential bounds on $U,P$. These follow from
+Lemma~\ref{lem:jet}, Gaussian polynomial moments and
+\eqref{eq:diff}. The label-free estimates
+$\|H_1^0\|\lesssim1/\sqrt d$ without a logarithm,
+$\|L^\top L-I\|=o(1)$ and the low convolution bound are
+unchanged. Thus at time $t_b$ the total displacement
+$|Z-Z^0|$ and the actual readout errors $|A-U|,|p-P|$
+are at most $d^{-c}$.
+On the subsequent comparison the homogeneous equations
+for these errors and forcing from $\dot U$ are unchanged.
+In estimating the reduced gradient, its expression with
+$\mathcal R_\tau,\widetilde P$ gives the needed logarithmic
+per-row bound, by \eqref{eq:track1}. In particular while the
+errors stay below a small inverse power,
+$|\dot Z|\pl\sqrt m/D$ and
+$|\dot U|\pl\sqrt m/D\le d^{-c}$.
+The contracting readout equation and convolution estimate
+therefore preserve errors at most $d^{-c}$ as in the
+cited proof. Their contribution to $Z'$ is at most
+$\tf(1)(|A-U|+|p-P|)$ by \eqref{eq:stacks}.
+Use \eqref{eq:diff} and \eqref{eq:envelope} for the
+distance from the reduced path. This proves
+\eqref{eq:track2}. The prediction has norm bounded by
+$b^{-1}(\|H\||A|+\|B^{-1}\||p|)\pl\sqrt m/b=o(1)$
+since even $|P|\pl\sqrt m$. This proves the loss assertion.
+\end{proof}

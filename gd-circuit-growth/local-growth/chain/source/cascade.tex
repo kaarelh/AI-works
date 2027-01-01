@@ -1,0 +1,201 @@
+\section{Each block creates the gradient for the next}\label{sec:cascade}
+We first control the scale $x$, then derive equations for
+the much smaller entries on later blocks.
+
+\paragraph{Two useful derivative estimates.}
+For a planted set $I$ of odd size $j$ consider
+\[
+ B_I(w)=\E\chi_I(X)\phi(w^\top X)=
+           \Big(\prod_{\nu\in I}u_\nu\Big)D_I(u,v),
+\]
+where a single coordinate subscript is used in products.
+By the central difference identity, $D_I$ is an expectation
+of $\phi^{(j)}$ with the signs indexed by $I$ replaced by
+uniform $[-1,1]$ entries, all independent.
+For $|u|=O(x)$, $||v|-1|\lesssim x+d^{-1/2}\slow$,
+\begin{equation}\label{eq:factors}
+ D_I=(-1)^{(j-1)/2}C_j+
+ O\big(\slow(x+|v|_\infty+d^{-1/2})\big),
+ \qquad |\pa_{u_\nu}D_I|\le\slow |u_\nu| .
+\end{equation}
+These bounds follow by Gaussian replacement on the irrelevant
+coordinates and evenness in each individual weight.
+The nuisance gradient of $D_I$ has size at most $\slow$
+and is a bounded multiple (up to $\slow$) of $v$ plus an
+error of norm $\slow |v|_\infty$. Indeed its $i$th entry is
+$v_i$ times a smooth expectation with the $i$th sign replaced
+by a uniform variable. Undoing this replacement costs
+$O(\slow v_i^2)$ in that entry. On the entire range of interest,
+$Q=\sigma^2+O(\slow(x+|v|_\infty+d^{-1/2}))$,
+$|\pa_{u_\nu}Q|\lesssim |u_\nu|$, and its nuisance gradient
+also has this radial form. Use the radial approximation of
+\cite{parity} with projection onto linear functions, or expand
+$q_{\rm total}=\E\phi^2$ and subtract the squared linear
+coefficients, applying the same replacement argument. In this
+case it suffices to sum the planted coefficients individually
+and use
+$\sum_i v_i^2=O(1)$ for the remaining linear coefficients and
+their differentiated products. All planted-coordinate errors,
+even summed over the $2^{|\bits|}$ possible terms, still carry
+only a $\slow$ factor.
+
+\paragraph{Checking the growing portion.}
+Put $x_0=x(t_0)$ and let $P_0=\alpha\omega z$.
+By \eqref{eq:factors}, the cubic target projection and the fact
+that the remaining terms have degree at least five,
+\begin{align}
+ T&=C_3\lambda P_0+O(\slow(x+\gap)x^3),\notag\\
+ \nabla_u T&=C_3\lambda\nabla_u P_0+O(\slow(x+\gap)x^2),
+ \qquad |\nabla_v T|\le \slow x^3.\label{eq:T}
+\end{align}
+Here we work under \eqref{eq:provisional} in a fixed small
+relative neighborhood of equal positive leading coordinates
+and their initial readout ratio. In that region $|u|\lesssim x$,
+since the other planted components start at most
+$O(\sqrt{|\bits|\log d/d})=o(x_0)$ and
+$|w-w^0|\lesssim x$. The tube gives $|v|_\infty\le d^{-c}$.
+Write $D_*=\dot x/a_*$. Then
+\begin{equation}\label{eq:x}
+ D_* =C_3\lambda \frac{P_0}{x}+
+                 O(\slow(x+\gap)x^2) .
+\end{equation}
+This follows by contracting \eqref{eq:leader2} with the
+derivative of $x$. The derivatives of the squares of
+$\alpha,\omega,z$ have common leading term $2a_* C_3\lambda P_0$.
+Their pairwise differences, integrated with $x$ as variable,
+are bounded by their initial differences plus
+$O(\slow(x+\gap)x^2)$, because
+$D_*\asymp\lambda x^2$. In particular
+\begin{equation}\label{eq:balance}
+ \max_{u'\in\{\alpha,\omega,z\}}|u'/x-1|
+     \le o(1)(x_0/x)^2+\slow(x+\gap).
+\end{equation}
+The quantity $a_*/(\lambda x^3)$ obeys
+\[
+ \frac{\dif}{\dif t}\frac{a_*}{\lambda x^3}
+ = C_3(1+o(1))-
+      \left(Q+3\dot x/x\right)\frac{a_*}{\lambda x^3}.
+\]
+It stays at $C_3/\sigma^2+o(1)$ since $x\le2\varepsilon$.
+This verifies the bounds on $\dot x,a_*,\dot a_*$ with slack.
+
+Equation \eqref{eq:leader2} gives $|\dot w|\lesssim \dot x$,
+and $|v-v^0|\le d^{-1/2-c}+\slow(x+\gap)x$ by integrating
+in $x$. To check the tube, use the stronger error bound on the
+leader weight equation in the section on the separated row in
+\cite{parity}. After dividing by $a_*$ it is
+$\slow x^2(d^{-1/2}+ M^{-1/2}/y)$ by the same estimates as in
+Lemma~\ref{lem:escape}. The radial form above and the factor
+$x^3$ from the planted product in every term of $T$ give,
+for $p_v=\mathrm{dist}(v,\R v^0)$, the upper derivative bound
+\[
+ \frac{\dif p_v}{\dif x}\le
+ \slow\left(x(p_v+|v|_\infty)+d^{-1/2}+M^{-1/2}/y\right).
+\]
+As $|v|_\infty\le p_v+d^{-1/2}\slow$ and
+$\slow\varepsilon=o(1)$, Gronwall yields $p_v\le d^{-1/2}\slow$.
+As usual start with loose fixed constants in
+\eqref{eq:provisional}. The estimates just obtained improve
+them strictly for large $d$. At $t_0$ they follow by evaluating
+the same equations with the initial tracking errors, so
+continuation proves the claims through $2\varepsilon$.
+The time spent is $O(D\lambda^{-2} B_0^{-4})=o(t_0)$.
+
+\paragraph{A triangular differential equation.}
+Denote the two pair entries in $u_i$ by $u_{i,1},u_{i,2}$ and put
+$P_j=\prod_{i<j} u_{i,1}u_{i,2}$ for $1\le j\le L+1$.
+For each $j$, including the terminal stage, the precise
+driving term in \eqref{eq:T} is
+\begin{equation}\label{eq:forcing}
+ \nabla_{u_j} T =
+ C_{2j+1}(1-p)^{j-1}\alpha\omega P_j v_j
+ +O\left(\slow\left[(x+\gap)x^2|P_j|+x^3|u_j|\right]\right).
+\end{equation}
+To verify it expand the decision list by its stopping stage.
+Whenever a derivative hits a smooth factor $D_I$ the second
+bound of \eqref{eq:factors} gives the term $O(\slow x^3|u_j|)$.
+For a derivative hitting a planted monomial, all previous blocks
+must have continued, so both entries of every previous pair are
+necessary. In a term stopping at $j$, taking just these pairs
+and one linear coefficient in block $j$ gives the displayed term.
+Indeed $-1$ from $Y_-$, $(-1)^{j-1}$ from the continuations
+and $(-1)^j$ from the derivative give a positive product.
+Every additional term stopping there has at least two extra
+coordinates. A term stopping \emph{later} must have one
+remaining coordinate of block $j$ and at least one coordinate
+from a later block. Both kinds are smaller by a factor
+$O(\slow x^2)$ before the error in \eqref{eq:factors}.
+This proves \eqref{eq:forcing}, including when some of the
+entries are zero. The compulsory pair in a continuation is
+what makes a local sequence of discoveries possible.
+
+Define the exponents $p_j^*=3^{j-1}$ and the vectors
+\begin{equation}\label{eq:coeff}
+ K_j=\frac{C_{2j+1}(1-p)^{j-1}}{C_3\lambda},\qquad
+ A_j^*=\frac{K_j}{p_j^*}v_j
+              \prod_{i<j} A^*_{i,1}A^*_{i,2}.
+\end{equation}
+In particular $A_1^*=e$. All entries are positive.
+\begin{lemma}\label{lem:hierarchy}
+Uniformly at $\varepsilon/4\le x\le2\varepsilon$,
+\[
+ u_{j,l}=A_{j,l}^* x^{p_j^*}(1+o(1/q))
+                 \qquad(1\le j\le L+1).
+\]
+The smallest magnitude in this formula is $d^{-o(1)}$.
+\end{lemma}
+\begin{proof}
+Divide the weight equation by $\dot x$. Equations
+\eqref{eq:x}--\eqref{eq:forcing} and the bound on
+$\nabla_{u_j}Q$ give
+\begin{equation}\label{eq:ddx}
+ \left|\frac{\dif u_j}{\dif x}-K_j P_j v_j\right|
+ \le \slow\left((x+\gap+(x_0/x)^2)|P_j|
+                  +x|u_j|+\gap\right).
+\end{equation}
+The factor $(x_0/x)^2$ allows for the small inequality among the
+three initial projections. Its integral against any bounded
+$P_j$ is $O(x_0)$. The sum $1+2\sum_{i<j}p_i^*$ equals
+$p_j^*$, yielding the exponents by integration.
+
+For detail on uniformity over the growing list, choose a fixed
+bound $B$ of the form $\slow$, at least $100(L+q+1)^4$ and
+large enough to dominate the previous constants, $K_j$ and
+the reciprocal of every nonzero coefficient of $K_j v_j$.
+Decrease $c>0$ so $x_0$ and the starting block norms are at
+most $d^{-2c}$, and take the fixed power errors above at most
+$d^{-2c}$. Inductively take
+$B_j=B^{10}\prod_{i<j} B_i^{2}$.
+The coordinates in \eqref{eq:coeff} and their reciprocals
+are bounded by $B_j$ directly. We can ensure, throughout the
+interval starting at $x_0$,
+\begin{align*}
+ |u_j|&\le B_j(x^{p_j^*}+d^{-c}),\\
+ |u_j-A_j^*x^{p_j^*}|&\le B_j(x^{p_j^*+1}+d^{-c}).
+\end{align*}
+Indeed each earlier coordinate and its approximation are
+bounded by $B_i$ for large $d$, since $x^{p_i^*}+d^{-c}<1$.
+In products one may bound the absolute value of each by
+$B_i(x^{p_i^*}+d^{-c})$. Expanding these bounds costs no
+exponential factor on the leading term: the difference from
+the product without the $d^{-c}$ terms is at most $2L d^{-c}$
+by telescoping, after factoring out the $B_i$'s. Likewise the
+error of replacing $P_j$ by its leading monomial is bounded by
+\[
+ (2L+1)^2\Big(\prod_{i<j} B_i^2\Big)
+              (x^{p_j^*}+d^{-c}).
+\]
+Use these bounds in the integral of \eqref{eq:ddx}, first for
+the size and then for the error. The term $Bx|u_j|$ costs a
+Gronwall factor at most two for the size, and for the error
+one can put the leading monomial in this term explicitly and
+apply the same Gronwall bound to the difference. The initial
+values and the missing integrals below $x_0$ are absorbed by
+$d^{-c}$ with the displayed prefactors. This proves the two
+inequalities with the stated $B_j$.
+
+Finally $\log B_j=10\cdot3^{j-1}\log B$. Thus
+$B_j^2(\varepsilon+d^{-c}(\varepsilon/4)^{-p_j^*})=o(1/q)$
+uniformly by \eqref{eq:parameters}. Dividing the second bound
+by the leading term proves the result.
+\end{proof}

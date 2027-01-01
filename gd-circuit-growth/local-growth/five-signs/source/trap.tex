@@ -1,0 +1,136 @@
+\section{A bounded region for the trajectory}\label{sec:trap}
+
+The first part of the argument uses increasing signal $s$ as
+a clock. The trajectory then enters a compact region where
+we can work directly with loss descent and stationary points.
+All decimal constants are exact.
+
+\subsection{The initial growth of a small input weight}
+
+Use the ratio $e=AQ/T$ whenever $T,Q>0$. Define
+\[
+ U_e=2Q T_s-e T Q_s,\qquad V_e=2Q T_w-e T Q_w,\qquad
+ D_e=(Q T_s-T Q_s)U_e+20w(Q T_w-T Q_w)V_e .
+\]
+Thus $P(A)=U_e/Q$, $R(A)=V_e/Q$, and
+\begin{equation}\label{eq:e}
+ \dot e=Q(1-e)-e\,\frac{\dd}{\dd t}\log(T/Q),\qquad
+ \frac{\dd}{\dd t}\log(T/Q)=\frac{c^2 e}{10Q^3}D_e .
+\end{equation}
+
+\begin{lemma}[Small and intermediate weights]\label{lem:first}
+In the two regions
+\[
+\begin{array}{ll}
+ \mathrm{I}:& 0<s\le .025,\quad .995\le w\le1,\\
+ \mathrm{II}:& .025\le s\le .4,\quad
+                            1-5.7s^2\le w\le1-2s^2 ,
+\end{array}
+\]
+we have $T,Q>0$, $U_e>0$ for $0\le e\le1.01$ and
+$D_{1.01}>0$. On the same range of $e$,
+\[
+\begin{array}{ll}
+ \mathrm{I}:& -5.7<10w V_e/(sU_e)<-2.1,\\
+ \mathrm{II}:&
+  10w V_e/(sU_e)>-5.7\ \text{on the lower boundary},\\
+ &10w V_e/(sU_e)<-2\ \text{on the upper boundary}.
+\end{array}
+\]
+\end{lemma}
+We give the computer-assisted verification of this and the
+next lemma in Section~\ref{sec:cert}.
+
+At the seed \eqref{eq:seed},
+$T=10 b_h c_3\,\tau^3+O(\tau^5)$ and
+$Q=\sigma^2+O(\tau^2)$ by Taylor expansion, so $e=1+o(1)$.
+For the first formula the linear coefficient vanishes
+after projection and the cubic term uses the ten triples.
+Equation~\eqref{eq:e} and Lemma~\ref{lem:first} preserve
+$0<e<1.01$. Hence $\dot s>0$ and
+$\dd w/\dd s=20w V_e/U_e$. Up to $s=.025$ we have
+\[
+     1-5.7(s^2-\tau^2)\le w\le 1-2.1(s^2-\tau^2).
+\]
+This stays in region I and enters region II for sufficiently
+small $\tau$. The two boundary tests then keep the trajectory
+in II through $s=.4$. Any intermediate value of $s$ through
+$.4$ is reached in finite time. Indeed on these regions away
+from $s=0$, $T$ and $U_e$ are bounded below, and $\dot A=T-AQ$
+keeps $A$ positive and eventually bounded away from zero.
+
+For the uniform assertion in Theorem~\ref{th:flow} take
+$\rho$ small enough to reset in region I.
+There $|r-1|\le 5.7s^2$, so $s\asymp\rho$ at the reset.
+From this point $T$ has a positive lower bound and $Q$ an
+upper bound depending at most on $\rho$. Even if $A$ starts
+arbitrarily small, within one unit of time it has a uniform
+positive lower bound or the next region has already been
+reached. The same argument and the lower bound for $U_e$
+then give a uniform upper bound on time to $s=.4$ for
+$c$ bounded away from zero.
+
+\subsection{The compact region}
+
+Define a continuous upper bound $W$ for $w$ on
+$.35\le s\le .9$ by $W(s)=1-2s^2$ up to $.5$. After
+that interpolate linearly between adjacent entries in the
+table
+\[
+\begin{array}{c|rrrrrrrrrr}
+ s&.5&.55&.6&.65&.7&.75&.8&.83&.85&.9\\ \hline
+ W&.5&.4&.28&.17&.09&.045&.022&.018&.015&.015 .
+\end{array}
+\]
+Use three piecewise linear readout bounds
+\begin{align*}
+ L(s)&=\min(1.6(s-.35),.768),\\
+ C(s)&=\max(2.3-4(s-.4),1.1),\\
+ B(w)&=\max(1.3,\min(2.08,2.175-2.5w)).
+\end{align*}
+The compact region $\mathcal K$ is
+\begin{equation}\label{eq:trap}
+   .4\le s\le .9,\qquad
+   0\le w\le W(s),\qquad
+   L(s)\le A\le\min\{C(s),B(w)\}.
+\end{equation}
+
+\begin{lemma}[Entry, boundaries and stationary points]\label{lem:second}
+At all breakpoints the following inequalities hold on each
+incident piece, with its own one-sided slope. Dots in tests
+stand for \eqref{eq:flow}.
+\begin{enumerate}
+ \item In region II with $s\ge .35$, at $A=L(s)$,
+ $\dot A-L'(s)\dot s>0$. At $s=.4$ in II,
+ $1.01 T/Q<B(w)$.
+ \item In $\mathcal K$, $\dot s>0$ at $s=.4$ and $\dot s<0$
+ at $s=.9$. At $w=W(s)$ we have $\dot w-W'(s)\dot s<0$.
+ \item In $\mathcal K$ at $A=L(s)$,
+ $\dot A-L'(s)\dot s>0$. At $A=C(s)$,
+ $\dot A-C'(s)\dot s<0$, and at $A=B(w)$,
+ $\dot A-B'(w)\dot w<0$.
+ \item Throughout $\mathcal K$, $T,Q>0$ and
+ $2Q T_w-T Q_w<0$.
+\end{enumerate}
+\end{lemma}
+
+Since $A>0=L(.35)$ at $s=.35$, the first test keeps
+$A\ge L(s)$ through the passage to $.4$.
+There $B(w)\le 2.08<C(.4)$, so we enter $\mathcal K$.
+The other face tests exclude any first exit, using invariance
+of $w=0$ for its lower boundary. In the original variables
+$r$ stays nonnegative by symmetry and uniqueness.
+
+On the resulting compact set the gradient of $J$ tends
+to zero. Indeed it has finite squared integral by
+\eqref{eq:gd} and is uniformly continuous in time there.
+Thus every limit point has $A=T/Q$. If $r>0$ this contradicts
+part 4 of Lemma~\ref{lem:second} since $\dot w$ would be
+negative. At $r=0$ equation~\eqref{eq:shape} forces $s=h$,
+and $A=1$. This proves convergence to the unique stationary
+point in the region. Convergence of the loss is uniform
+on $\mathcal K$ and on compact sets of allowed scales $c$,
+by continuous dependence at each fixed time, monotonicity
+and compactness. The zero of the loss is unique there, so
+parameter convergence is uniform as well. This proves
+Theorem~\ref{th:flow} subject to the two lemmas.

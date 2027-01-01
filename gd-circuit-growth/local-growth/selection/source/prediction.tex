@@ -1,0 +1,186 @@
+\section{Stability after selecting the direction}
+
+We prove Theorem~\ref{th:prediction}. We give details
+of the extension from the isolated-maximum proof of
+\cite{first}, because the time spent growing from a
+small displacement diverges. A uniform positive
+angular expansion bound, even a very small one, would
+lose our logarithmic accuracy.
+
+\paragraph{The population paths.}
+By the prediction comparison in \cite{first}, it is
+enough to compare \eqref{eq:loss} to the single selected
+population row after $K$. For that row orient $w^0$
+and the readout according to the choice of sign above.
+Write its weight as $w^0+x\theta$, its readout as
+$x^k v$, and use $\xi=\log(x\sqrt d/K)$, $y=x\sqrt d$.
+This population path uses the correlation with
+$f-\Pi f$ corrected by the polynomial
+$c_k d^{-k/2} q_{\ell(\tau)}(\sqrt d\, w)$ up to radius
+$s$. The squared feature norm uses $\mathrm{Id}-\Pi$.
+After the reset the correction is removed. For
+\eqref{eq:loss} use the same variables with $e_G$ in
+place of $w^0$ and with the additional coordinate.
+In both cases the equations in the increasing radius,
+proved in \cite{first}, are
+\[
+ \theta_\xi=\mathcal A,\qquad
+ v_\xi=x^{-p}\mathcal U-kv,\quad
+ \mathcal A=\frac{\mathcal D}{\theta^\top\mathcal D}-\theta,\quad
+ \mathcal U=\frac{M-vq}{v\theta^\top\mathcal D},\qquad
+ \mathcal D=\nabla_\theta M-\tfrac12 v\nabla_\theta q,
+\]
+where $M$ is the corresponding correlation divided by
+$x^k$ and $q$ the squared feature norm. In the Gaussian
+equation $Q$ ignores the last coordinate. On a fixed
+neighborhood of the peaks and for $v$ near the initial
+$c_k\lambda_j/\sigma^2$, these equations satisfy
+\begin{align*}
+ \mathcal A&=g(\theta)+O(x+N^C/y),\qquad
+       g(\theta)=\frac{\nabla Q(\theta)}{k Q(\theta)}-\theta,\\
+ |\partial_v\mathcal A|&\lesssim x,\qquad
+ \partial_v\mathcal U\le-c,\qquad
+        |\partial_\theta\mathcal U|\lesssim1 .
+\end{align*}
+The first estimate holds also in first angular derivatives.
+Here $M=c_k Q+O(x+N^C/y)$ and
+$q=\sigma^2+O(x+N^C/\sqrt d)$. In the Gaussian equation
+all $N$-dependent errors can be omitted. The positive
+radial speed follows from $v$ and
+$\theta^\top\mathcal D$ bounded below, and the amplitude
+stays in the stated neighborhood by the damping toward
+$M/q$ for small $x$ and directions near the peak.
+
+\paragraph{Neutral directions.}
+At a peak point $e$, $g(e)=0$. Its ambient derivative
+$H_e$ is symmetric negative semidefinite, with kernel
+exactly $T_e\peak_j$ and spectrum elsewhere bounded away
+from zero. Indeed the radial eigenvalue is $-2$ and
+on the sphere the derivative is the spherical Hessian
+of $\log Q$ divided by $k$. An added Gaussian coordinate
+contributes $-1$. Write $n(\theta)$ for distance to this
+peak in the ambient space. Near the peak,
+\begin{equation}\label{eq:neutral}
+   \ip{g(\theta)-g(\til\theta)}{\theta-\til\theta}
+     \le C(n(\theta)+n(\til\theta))|\theta-\til\theta|^2 .
+\end{equation}
+To see this, write $\theta=e+h,\til\theta=e'+h'$ at their
+nearest points. Projection is uniformly Lipschitz on a
+small tube. Subtract the linear approximations
+$H_e h,H_{e'}h'$. The difference of remainders is
+$O((|h|+|h'|)|\theta-\til\theta|)$ by bounded third
+derivatives of $g$, or its integral Taylor formula.
+Replacing $H_{e'}$ by $H_e$ costs $O(|e-e'||h'|)$.
+The linear term paired with $h-h'$ is nonpositive,
+and the term paired with $e-e'$ is at most
+$C|e-e'|^2|h-h'|$ since the normal component of the
+chord has quadratic size. This proves \eqref{eq:neutral}.
+
+For the Gaussian trajectory starting at the mark $e$,
+the distance to $e$ is $O(x)$ and
+$v=c_k\lambda_j/\sigma^2+O(x)$ up to a sufficiently
+small fixed $s$. Indeed \eqref{eq:neutral} bounds
+the upper derivative of the distance by $C$ times
+its square plus $Cx$, which admits a barrier at
+a sufficiently large multiple of $x$ since $x_\xi=x$.
+The amplitude follows from its damping or a similar
+barrier. For the selected row the initial direction
+error at $K$ is $O_{\Pp}(1/R)$, and the amplitude
+error is of that order by its initial value
+$c_k S_{\tau_K}(\zeta)/(\sigma^2 K^k)$ and the same
+Taylor estimates as in \cite{first}. In particular the
+initial $Q$ and correction there can be evaluated on
+the displacement direction with error $O(N^C/K)$
+by Taylor expansion at the initial Gaussian vector.
+For this row the upper derivative of $n$ satisfies
+\[
+                 n_\xi\le-c n+C(x+N^C/y).
+\]
+Use $H_e$ on the nearest normal displacement and absorb
+the quadratic remainder. Thus the integral of $n$ in
+$\xi$ is $O_{\Pp}(1/R)+O(s+N^C/K)$, and the row
+stays in the tube for small $s$ with high probability.
+
+\paragraph{Comparing the two paths.}
+Use the substitution $L(z,r)=z+r w^0$ for the Gaussian
+coordinate as in the last section of \cite{first}.
+We recall the accuracy needed here. On the Gaussian
+trajectory, applying $L$ to its angular equation gives
+the physical angular equation at the lifted point up
+to an additive error
+\[
+                      E(y)=C(N^C/y+d^{-0.46}).
+\]
+The error for the amplitude equation is bounded by
+$x^{-p} E(y)$. This is exactly the Gaussian substitution
+estimate of \cite{first}. It compares correlation values
+and gradients by Taylor expansion through order $k-1$
+before the small-radius division, and compares the
+projection norms by the Walsh--Hermite expansion. Those
+estimates apply for deterministic test points with
+arbitrarily high polynomial probability. The lift may
+change the length of a tested direction by at most
+$O(d^{-0.46})$. The comparison uses the ambient
+equations and allows this error.
+
+Here we need the estimates simultaneously over all
+possible marks, since the chosen one depends on $w^0$.
+The deterministic trajectories have polynomial covering
+numbers to any inverse polynomial accuracy. Indeed the
+angular Lipschitz bound is constant before reset, and
+the amplitude difference has derivative bounded above
+in absolute-distance comparison by $x^{-p}$ times a
+negative constant times that difference plus $C x^{-p}$
+times the angular difference. Damping and Gronwall in
+a clock of length $O(\log d)$ cost only a polynomial.
+Velocities in this clock are at most polynomial as well.
+After reset the physical Lipschitz cost is $d^{o(1)}$
+as detailed below. Cover the fixed-dimensional peaks
+and the two time intervals by sufficiently fine polynomial
+meshes. All coefficients and their derivatives used
+in the substitution have at most polynomial bounds on
+these paths, even after division. This justifies the
+simultaneous estimates by a union bound over the meshes
+and all initial rows in both orientations.
+
+Write $A$ for the distance between the two directions
+after lifting, and $U$ for the amplitude discrepancy,
+at the same $x$. The lifted Gaussian direction is at
+distance $O(x)$ from $e$ by bounded norm of $L$ and
+$Le=e$. Therefore by \eqref{eq:neutral},
+\[
+  A_\xi\le C(n+x+N^C/y) A+C x U+C E(y),\qquad
+  U_\xi\le x^{-p}(-cU+C A+C E(y)).
+\]
+Use upper derivatives. Both errors start at
+$O_{\Pp}(1/R)$ at $y=K$. The supremum of $U$ is
+controlled by the initial error and the suprema of $A,E$.
+The integral of the coefficient of $A$ in its inequality
+is bounded, and the integral and supremum of $E$ are
+$o(1/R)$ for $A_0$ sufficiently large. Gronwall on
+running suprema gives $A+U=O_{\Pp}(1/R)$ at $s$ and
+throughout the interval. This also justifies the
+neighborhood restrictions by continuation, taking $s$
+small. With isolated peaks the leading angular derivative
+is strictly negative in the entire neighborhood, so
+the weighted comparison of \cite{first} gives an inverse
+power of $d$ at $s$. It uses only this local bound
+after localization of the winning direction.
+
+After the reset both population flows have bounded
+initial loss. By energy dissipation their parameters
+have size $O(1+\sqrt u)$ at elapsed time $u$. The
+Lipschitz constant of either physical vector field
+is $O(1+u)$ there by bounded activation derivatives,
+projector contraction and bounded fourth moments
+of unit linear forms. Substitution on the Gaussian
+path gives field and loss discrepancies $O(d^{-0.46})$
+as in \cite{first}. Gronwall and the loss comparison
+cost at most $\exp(C(1+u)^2)$, preserving vanishing
+error for the times stated. Applying the network
+comparison proves the test loss assertion. The Gaussian
+loss is uniformly bounded by its initial value by
+dissipation. Therefore convergence in probability to
+zero is equivalent to convergence of its expectation,
+which is the integral against $\mu$. This completes
+the proof.

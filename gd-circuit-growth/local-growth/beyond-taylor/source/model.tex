@@ -1,0 +1,173 @@
+\subsection{A hidden circuit}
+
+Take $X$ uniform on $\{-1,1\}^d$, $\phi=\tanh$ and
+$N=\log d$. For concreteness let
+\[
+ N^{1/1000}\le q\le N^{1/400},\qquad
+                   \sqrt q\le l\le q,\qquad p=5+l
+\]
+with $q,l$ integers. The growth rates are deliberately
+slow. Use $q$ disjoint ordered blocks of $p$ unknown bits.
+Each input to a block can be negated independently.
+On one block with signs $x_i$, define
+\begin{align*}
+  S&=x_1+\cdots+x_5,\quad H_l=l^{-1/2}\sum_{i=6}^p x_i,\\
+  w&=(h,h,h,h,h,b/\sqrt l,\ldots,b/\sqrt l),\\
+  U&=P\phi(h S+b H_l),\qquad
+  v_l=\|U\|_2,\qquad g_l=U/v_l .
+\end{align*}
+Here $P$ removes the linear projection in the independent
+coordinates. Thus $P F=F-\sum_i x_i\E x_i F$.
+We use $h=\log 2$ or any sufficiently large fixed $h$,
+and any sufficiently small fixed $b>0$, depending on $h$.
+In particular the extra coordinates together have a
+\emph{fixed} strength. The first choice of $h$ uses a
+computer-assisted inequality in the single-gate proof
+cited below. The second has an analytic proof.
+
+Write $g_{l,j}$ for the placed copies and set
+\[
+       Z=q^{-1/2}\sum_{j=1}^q g_{l,j},\qquad
+                  Y=\sgn Z .
+\]
+Either fixed sign may be used on ties. This is a small
+circuit even with ordinary Boolean gates. Both projections
+subtracted within the gate are linear combinations of
+$S,H_l$ by symmetry. Count the signs in the two groups
+and tabulate which of $6(l+1)$ possibilities occurs.
+The final answer is a linear threshold on the resulting
+histogram. For an exact finite Boolean implementation,
+take the original weights with a tiny tie-breaking bias
+on this finite set of counts, and rescale so all signed
+margins are at least one. These linear inequalities have
+integer coefficients bounded by $q+1$. Splitting variables
+into positive and negative parts admits a basic feasible
+solution, and clearing its determinant gives integer weights
+of bit length $O(l\log(ql))$ by Cramer's rule. Thus
+ordinary addition and comparison suffice with size
+polynomial in $q,l$, independently of the ambient dimension
+apart from choosing the input wires.
+
+\subsection{What training achieves}
+
+Train
+\[
+          F(X)=\sum_{i=1}^m a_i\phi(u_i^\top X),
+       \qquad u_i^0\sim N(0,I_d/d),\qquad
+                      a_i^0\sim N(0,1/m)
+\]
+with independent initialization, independent of one
+reused sample of $n$ iid pairs. Use full-batch gradient
+descent on half the mean squared loss, with one step
+size $\eta$ on all entries and no biases. Let
+\[
+    m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+   \qquad n\ge d^{3+\epsilon},\qquad
+                  0<\eta\le d^{-600},
+\]
+for fixed $\alpha,\epsilon>0$, with $n$ and $\eta^{-1}$
+polynomial in $d$. Time is steps times $\eta$, rounded
+to a step. Take the first time $t_1$ when
+$\max_i|u_i-u_i^0|\ge 2 N^{200}/\sqrt d$. Stop at
+\begin{equation}\label{eq:stop}
+          t_{\rm end}=t_1\left(1+
+                    \frac{100\log N}{\log m}\right)
+\end{equation}
+with a cap of $d^2$ on the entire run including the
+search for $t_1$. This rule uses neither the gate law
+nor the block sizes.
+
+\begin{theorem}[Learning]\label{th:learn}
+With probability tending to one,
+$t_1\asymp qd^2/(\log d)^2$, and at the stop
+\[
+  \|F-\sqrt{2/\pi}\, Z\|_2=o(1),\qquad
+   \Pp_X(\sgn F\ne Y)=o(1),\qquad
+         \E_X(F-Y)^2=1-2/\pi+o(1).
+\]
+There are distinct neurons $i_j$, one for each block,
+such that, up to simultaneous reversal of the two
+weights of each neuron,
+\[
+  \sum_{j=1}^q
+    \left(|u_{i_j}-w_j|^2+
+              |a_{i_j}/\gamma-1|^2\right)=o(1),
+       \qquad \gamma=\frac{\sqrt{2/\pi}}{v_l\sqrt q},
+\]
+where $w_j$ is the corresponding signed and zero-padded
+copy of $w$. All remaining input rows have displacement
+$o(1)$ uniformly. The same conclusions hold under
+independent label flips of fixed probability $\delta<1/2$
+if $\sqrt{2/\pi}$ in the prediction and $\gamma$ is
+replaced by $(1-2\delta)\sqrt{2/\pi}$, with clean
+classification error still vanishing and clean squared
+error tending to $1-(1-4\delta^2)2/\pi$.
+\end{theorem}
+
+\begin{corollary}[Exact recovery of the wiring]
+With probability tending to one the final parameters
+reveal every ordered pair of groups in the hidden gates,
+including all input signs, up to reordering of the gates
+and of the bits within either group. This requires no
+additional labeled data or gate parameters.
+\end{corollary}
+\begin{proof}
+By the proof below, in particular \eqref{eq:shifts} and
+the uniform single-block error, the input weights of
+each recovered row differ from their target by $O(1/q)$
+in Euclidean norm. The other rows have only
+polylogarithmic factors times $d^{-1/2}$ displacement.
+Select rows with a coordinate of magnitude above
+$1/2$, orient them
+to have positive readout and let $\widehat q$ be their
+count. This selects exactly the recovered rows since
+their five core entries alone have norm $\sqrt5 h$,
+and the initial coordinates are uniformly $o(1)$.
+Take entries above $h_*=1/2$ in magnitude as the core.
+Among the rest take entries above $\widehat q^{-3/4}$
+in magnitude as the diffuse group. The separation
+follows from $b/\sqrt l\ge b/\sqrt q$ and $l\to\infty$.
+Both thresholds retain the correct signs.
+\end{proof}
+
+\subsection{What a fixed expansion misses}
+
+Take \emph{any} fixed $A>0$ and integer $r\ge0$.
+Draw up to $d^A$ independent rows $z_i\sim N(0,I_d/d)$.
+Allow every score
+\begin{equation}\label{eq:class}
+   B(X)+\sum_i\sum_{a=0}^r
+               P_{ia}(X)\phi^{(a)}(z_i^\top X),
+          \qquad \deg B,\deg P_{ia}\le r .
+\end{equation}
+The polynomials can depend arbitrarily on the target,
+the data and all rows. This includes every linear
+combination of partial derivatives of the initialized
+network through order $r$, including its value. Taking
+$r$ larger also allows an arbitrary fixed degree of
+free polynomial correction.
+
+\begin{theorem}[Separation]\label{th:sep}
+For each $A,r$ there is a constant $c>0$ such that with
+probability tending to one every score in \eqref{eq:class}
+has sign error at least $c$ against $Y$. The constant
+may depend also on $h,b$. For polynomial thresholds alone,
+the best error at degree at most $r$ tends to
+\[
+                   \frac1\pi\arccos\|P_{\le r}g_\infty\|_2>0 ,
+\]
+where $g_\infty$ uses a standard normal in place of
+$H_l$ in the gate, including in its linear projection
+and normalization. Here $P_{\le r}$ keeps polynomial
+degrees through $r$, using total Walsh--Hermite degree.
+\end{theorem}
+
+In particular no fixed polynomial width and constant
+Taylor order give vanishing error, even with arbitrary
+coefficients. We make no claim about expansions of
+growing order. For each desired fixed positive error
+a sufficiently large constant degree can already
+approximate this vote. Section~\ref{sec:kernels} adds
+predictors using kernel sections at the training inputs
+and gives a separate Boolean example for raw mean
+squared error.

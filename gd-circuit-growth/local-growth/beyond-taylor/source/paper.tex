@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Beyond every fixed Taylor order in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Beyond every fixed Taylor order in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We exhibit one sequence of Boolean rules that gradient
+descent learns to vanishing classification error, while
+all fixed-order Taylor models about Gaussian initialization
+have error bounded away from zero. The comparison allows
+arbitrary polynomial width, arbitrary recombination of the
+derivatives, kernel scores on the training inputs,
+a free polynomial of any fixed degree, and
+unlimited data. Its error floor can depend on these powers.
+
+The trained network uses one hidden layer of ordinary tanh
+units, width just above the square of input dimension, and
+one sample of size just above its cube. Gaussian fan-in
+initialization and one common learning rate are used for
+all parameters. A single stopping rule works across the
+family. The labels are the sign of a sum of hidden gates.
+The number of gates and the number of inputs per gate both
+grow. One neuron learns each gate, starting from its cubic
+correlations. The raw squared error stays positive.
+\end{abstract}
+
+\section{What does movement away from initialization buy?}
+A polynomial in the input bits can use interactions up to
+its degree. A linearization of a neural network in its
+parameters already contains functions of all input degrees.
+One can go further by including derivatives through a
+higher order. We ask whether some fixed order, with a
+large enough polynomial number of neurons, can always
+match the classification accuracy of a trained network.
+
+We give a negative answer on independent fair signs.
+The same family works for \emph{every} fixed choice of
+the two powers. The point of the order of quantifiers is
+that a positive result for each separately chosen fixed
+gate size could leave a polynomial expansion large enough
+to handle that gate. We instead grow the gates, keeping
+a nonzero amount of the decision in the part beyond any
+given degree. The learning proof builds on the analysis
+of disjoint fixed-size votes \cite{general,clean}.
+We use a diffuse group of bits inside each vote. It
+produces a limiting nonpolynomial signal and lets us
+estimate the effect of the discontinuous label on every
+block. The comparison with Taylor models uses a uniform
+lower bound for the norm of a random derivative expansion,
+including all possible cancellations across its orders.
+
+\input{model}
+\input{gate}
+\input{sign}
+\input{fit}
+\input{train}
+\input{limit}
+\input{derivatives}
+\input{gap}
+\input{kernels}
+
+\begin{thebibliography}{9}
+\bibitem{general} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../general-vote/paper.pdf}{\emph{High-degree Boolean
+votes learned from a cubic signal}}.
+\bibitem{clean} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of
+a sum of hidden five-bit rules}}.
+\bibitem{tan} Same authors,
+\href{../tangent-sign/paper.pdf}{\emph{What the initial
+tangent space misses in a Boolean vote}}.
+\bibitem{weighted} Same authors,
+\href{../weighted-votes/paper.pdf}{\emph{How a wide tanh
+network learns a weighted vote}}.
+\bibitem{od} R.~O'Donnell, \emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014.
+\bibitem{tropp} J.~A. Tropp, \emph{An introduction to matrix
+concentration inequalities}, Foundations and Trends in
+Machine Learning 8 (2015), 1--230.
+\end{thebibliography}
+\end{document}

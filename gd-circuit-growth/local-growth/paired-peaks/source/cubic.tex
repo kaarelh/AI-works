@@ -1,0 +1,139 @@
+\section{Timing bounds without a pairing}\label{sec:cubic}
+
+We prove Theorem~\ref{thm:cubic}. Now $f$ is any Boolean
+function with all its Fourier mass at level $k$. Write
+$\Lambda=\max_{\|z\|=1}|f(z)|$, using the multilinear
+extension as before. Then $\lambda=\rho\Lambda$ and
+the first equality of \eqref{eq:time} still holds by
+\cite{first}. The constants are uniform for fixed $k$.
+Indeed every coefficient is an integer multiple of
+$2^{1-k}$, by averaging against its character on its
+$k$ bits at a fixed setting of all other bits. This
+works because there are no higher degrees. Therefore
+there are at most $4^{k-1}$ terms by Parseval, giving
+only finitely many rules up to placement.
+
+\subsection{Parity is fastest at every degree}
+
+The extension of $f$ is bounded by one on $[-1,1]^d$
+by successive linear interpolation. It follows that
+for every real $y$,
+\begin{equation}\label{eq:outside}
+               |f(y)|\le\prod_{i:\,|y_i|>1}|y_i|.
+\end{equation}
+Indeed extrapolating an affine function from $\pm1$
+to $t$ costs at most a factor $|t|$ when $|t|>1$,
+by the sum of the absolute interpolation weights.
+
+Fix a unit $z$ with at least $k$ nonzero coordinates.
+Choose $u>0$ so
+$\sum_i\min(1,z_i^2/u^2)=k$, possible by continuity.
+With $J=\{i:|z_i|>u\}$ and $r=|J|$, homogeneity and
+\eqref{eq:outside} give
+\[
+       |f(z)|\le u^{k-r}\prod_{i\in J}|z_i|
+                     \le k^{-k/2}.
+\]
+The $k$ factors have squared lengths summing to one.
+If $r=k$, the defining equation forces every other
+coordinate to vanish, so the estimate still holds.
+With fewer than $k$ nonzero coordinates $f(z)=0$.
+
+For equality the $k$ lengths must all be $1/\sqrt k$,
+and $\max_i|z_i|\le1/\sqrt k$. The value
+$f(\sqrt k\,z)$ must have magnitude one. This is
+the mean of $f$ on independent signs with the
+indicated means. All assignments extending the
+deterministic coordinates must therefore give the
+same answer. At least $k$ signs must be deterministic,
+since the conditional mean on fewer signs is zero.
+As the sum of squared means is $k$, exactly $k$ are
+deterministic. Their Fourier coefficient has magnitude
+one, proving the parity assertion.
+
+\subsection{The slowest possible cubic time}
+
+It remains to show $\Lambda\ge1/(6\sqrt3)$ at $k=3$.
+If any coefficient has magnitude at least $1/2$,
+support the unit vector equally on its three bits.
+Otherwise there are exactly sixteen triples with
+coefficients $\pm1/4$.
+
+Call a bit active if it occurs. For each active $i$,
+let $\Gamma_i$ be the signed graph with edge $ab$ for
+each triple $iab$, carrying the sign of that coefficient.
+Write
+\[
+ G_i(X)=\tfrac14\sum_{ab\in\Gamma_i}s_{iab}X_a X_b,\qquad
+                         s_{iab}\in\{-1,1\}.
+\]
+It is half the difference of $f$ at $X_i=1,-1$, hence
+takes values in $\{-1,0,1\}$. If the signed adjacency
+matrix of any $\Gamma_i$ has operator norm at least two,
+a unit vector $v$ off $i$ gives $|G_i(v)|\ge1/4$.
+At $z=\pm e_i/\sqrt3+\sqrt{2/3}\,v$, choose the sign
+so the terms involving $i$ add in magnitude to the rest.
+Then $|f(z)|\ge1/(6\sqrt3)$.
+
+Suppose instead that all these norms are less than two.
+Every vertex in each graph has even degree, since flipping
+that bit changes $G_i$ by an integer equal to a sum of
+one signed half per incident edge. Degrees are at most
+three by the norm bound on a matrix row, so every
+nontrivial component is a cycle. On a cycle of positive
+sign product one can switch signs at the vertices to
+make all edges positive, giving eigenvalue two.
+An odd cycle with negative product can similarly have
+all edges negative, giving eigenvalue minus two. Thus
+every cycle is even with negative sign product.
+
+On such a cycle of length $a$ one can make all but
+one edge contribute positively to $G_i$, for a sum
+$(a-2)/4$. Do this on every component simultaneously.
+The total must equal one since it is a positive integer
+at most one. Thus each graph consists of one six-cycle
+or two four-cycles, ignoring isolated vertices. There
+are at most eight active bits since the numbers of
+edges in these graphs sum to $3\cdot16=48$. Two
+four-cycles would require nine active bits including
+$i$. Hence there are exactly eight active bits, each
+with a six-cycle.
+
+\paragraph{Why the six-cycles cannot occur together.}
+Join two bits when they occur in a common triple.
+Each bit has six neighbors and one opposite bit among
+the other seven. Each joined pair occurs in exactly
+two triples, by degree two in a link graph.
+Fix opposite bits $u,v$. Each other bit $j$ occurs in
+two triples with $u$, two with $v$, and two with
+neither. Call the four triples avoiding $u,v$ the
+remaining triples.
+
+The cycles $\Gamma_u$ and $\Gamma_v$ on the other
+six bits cannot have identical neighbor sets at $j$.
+Otherwise the pairs of $j$ with both of those neighbors
+would already occur twice. Apart from $u,v$, this
+leaves only two other neighbors for $j$, forcing its
+two remaining triples to coincide. Thus at least one
+of the two edges at $j$ in $\Gamma_u$ is absent from
+$\Gamma_v$. It must occur in a remaining triple.
+
+On the other hand, the coefficient of $X_u X_j$ in
+$f^2=1$ is zero. Its summands correspond to common
+edges of $\Gamma_u$ and $\Gamma_j$, all with equal
+absolute value. The number of such edges is even.
+These common edges are precisely the opposite sides
+to $j$ in its two remaining triples that belong to
+$\Gamma_u$. If either side belongs to $\Gamma_u$,
+both must. In that case neither remaining triple
+can contain any further edge of $\Gamma_u$. Indeed,
+two sides of a remaining triple lying in $\Gamma_u$
+would produce a triangle in the link graph at their
+common vertex. This contradicts the required edge at
+$j$ in a remaining triple. Thus neither opposite side
+belongs to $\Gamma_u$. Applying this to every $j$
+shows there is no edge of $\Gamma_u$ in any remaining
+triple, the final contradiction.
+
+This proves the universal cubic bound. It is attained
+by \eqref{eq:complex} for $k=3$.

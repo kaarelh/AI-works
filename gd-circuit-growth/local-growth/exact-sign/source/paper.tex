@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What Taylor expansions of a random tanh network can learn},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Mm}{\mathcal M}
+\newcommand{\Op}{\mathrm{op}}
+\title{What Taylor expansions of a random tanh network can learn}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\calI}{\mathcal I}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\Ex}{\mathbb E_X}
+\newcommand{\epsi}{\varepsilon}
+\begin{document}
+\maketitle
+\begin{abstract}
+A wide tanh network can learn the sign of a vote among
+many hidden five-bit rules by gradient descent. At the
+same width we find that the best classifier in the span
+of the initial network and all its first and second
+derivatives still incurs about $16.8\%$ error. Third
+derivatives suffice for vanishing error. These statements
+allow coefficients chosen with full knowledge of the label law.
+
+For votes of bounded local complexity we give the
+exact asymptotic error as a function of width and
+Taylor order away from critical powers. For balanced votes we also determine the
+best error of the actual network subject to a bound
+on the movement of each hidden row. The answer depends
+on the variance below a Fourier degree cutoff.
+The number of local rules can matter even at the
+same degree. At one radius a vote of $d^{1/4}$
+disjoint five-bit parities admits vanishing error,
+while a dense random quintic threshold has optimal
+accuracy tending to chance.
+The proof requires control of decisions at arbitrarily
+small margins. We obtain it by differentiating scores many
+times on the Boolean cube. The high derivatives detect
+the contributions from different random neurons separately.
+We also show that a polynomial number of neurons and any
+fixed order of derivatives cannot predict a parity on
+a growing set of bits with better than chance accuracy.
+\end{abstract}
+
+\section{The comparison}
+
+At initialization a fully connected network has many
+features that already correlate with the labels. To tell
+whether training discovers new features it is useful
+to give these initial features the best possible chance.
+Consider the network
+\[
+   N_\theta(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+      \qquad \phi=\tanh,\qquad
+      w_i\sim N(0,I_d/d),\quad a_i\sim N(0,1/m)
+\]
+with independent initialization. The $d$ input bits
+$X$ are independent uniform signs. A classifier can
+use the sign of any linear combination of the initial
+network and its parameter derivatives up to order $t$,
+with a fixed convention for the sign at zero. It can
+choose that combination after seeing the weights and
+the full distribution of labeled examples.
+
+We first give a lower bound for a larger class of scores.
+For integers $k\ge1$ and $t\ge0$ put
+\begin{equation}\label{eq:class}
+  \mathcal H_{k,t}=\left\{
+       p(X)+\sum_{i=1}^m\sum_{r=0}^t
+         Q_{ir}(X)\phi^{(r)}(w_i^\top X)
+            \ \bigg|\ \deg p<k,\quad \deg Q_{ir}\le r
+                          \right\}.
+\end{equation}
+We use multilinear polynomials on signs and include
+$\phi^{(0)}=\phi$. The extra polynomial $p$ gives the
+classifier all the features of degree below $k$ for free.
+
+\paragraph{Targets.}
+Write $P_l$ for orthogonal projection onto Fourier level
+$l$, spanned by $\chi_S(X)=\prod_{j\in S}X_j$ with
+$|S|=l$. Use $P_{<k}$ and $P_{\ge k}$ for sums of
+level projections. Take sets $I_j$ of at most $D$ bits each for a fixed
+$D$. We allow either of the following two settings.
+\begin{itemize}
+\item The sets are disjoint and each $f_j$ on its block
+is a real function of mean zero and variance one.
+\item The sets are distinct and nonempty, each bit
+belongs to at most $D$ sets, and $f_j=\chi_{I_j}$.
+\end{itemize}
+In particular the voters are pairwise uncorrelated.
+Put
+\begin{equation}\label{eq:vote}
+    Z=\sum_j\lambda_j f_j(X_{I_j}),\qquad
+    \sum_j\lambda_j^2=1,\qquad
+                \max_j|\lambda_j|\longrightarrow0 .
+\end{equation}
+Thus every individual voter has vanishing weight.
+Block placements, functions and weights may change
+with $d$ and are fixed independently of initialization.
+Let $Y$ be a sign label agreeing with $\sg Z$ with
+probability $1-o(1)$. Set
+\[
+    U_j=P_{<k}f_j,\quad V_j=P_{\ge k} f_j,\quad
+    A=P_{<k}Z,\quad B=Z-A,\quad \sigma=\|A\|_2 .
+\]
+All function norms and errors use the population law
+of fresh inputs.
+
+\begin{theorem}[Optimal error with low degrees included]\label{th:main}
+Let $0\le t<k$ be fixed. For any fixed $\epsilon>0$ and
+$m\le d^{k-t-\epsilon}$, with probability tending to one,
+\[
+     \min_{F\in\mathcal H_{k,t}}\Pp_X(\sg F(X)\ne Y)
+                       =\frac{\arccos(\sigma)}{\pi}+o(1).
+\]
+\end{theorem}
+
+The sign of $A$ gives the matching upper bound when
+$\sigma$ is bounded away from zero. The lower bound
+says that even the best use of the random neurons
+and their derivatives gives no additional limiting
+accuracy in this range. No bound on the sizes of
+the coefficients or the margins is imposed.
+
+For an odd $Z$ the best classification error using only
+the span of the initial neurons and derivatives through
+order $t$ has an especially simple form. Write
+$m=d^{\alpha+o(1)}$ with $\alpha>0$. Away from odd
+integer values of $\alpha+t$, the limiting accuracy
+uses precisely the Fourier levels below $\alpha+t$
+in the formula of Theorem~\ref{th:main}.
+Section~\ref{sec:upper} gives the matching construction.
+
+A separate comparison asks how much a single change
+of weights can achieve. Suppose the vote uses $d^{o(1)}$
+bits and $Z$ is odd. For the \emph{actual network}
+with fixed readouts, when each hidden weight vector
+can move by at most $d^{-\beta}$ with $0<\beta\le1/2$,
+the corresponding cutoff is $\alpha/(2\beta)$, again
+excluding odd integer values. Section~\ref{sec:radius}
+gives the full dependence on the radius, including
+free readouts and finite Taylor orders. We prove
+analogous results for mean squared error in
+Section~\ref{sec:mse}. Section~\ref{sec:dense} shows how the
+movement threshold changes with the number of voters.
+For example, at width $d^2$ and radius $d^{-1/6}$, the
+sign of a sum of $d^\gamma$ disjoint five-bit parities can
+be predicted with vanishing error if $0<\gamma<1/3$,
+but the best accuracy tends to chance if $1/3<\gamma<1$.
+Section~\ref{sec:raw} determines how much noise from
+initialization survives when the readouts are held fixed.
+Section~\ref{sec:noise} compares sparse rules with dense
+random targets.
+
+\begin{theorem}[Growing parities]\label{th:parity}
+For any fixed $k,t$ and any $m\le d^M$ with $M$ fixed,
+with probability tending to one every score in
+$\mathcal H_{k,t}$ has classification error
+$1/2+o(1)$ against $\chi_S$ whenever $|S|\to\infty$.
+This applies even to the parity of all $d$ bits.
+\end{theorem}
+
+\paragraph{Five-bit votes.}
+For a block of five signs let $K_{l,j}$ be the sum
+of all its level-$l$ characters. Take $q$ such blocks,
+$q\to\infty$, and use
+\begin{equation}\label{eq:clean}
+       f_j=\frac{-289K_{3,j}+531K_{5,j}}{\sqrt{1117171}},
+                  \qquad \lambda_j=q^{-1/2}.
+\end{equation}
+These are the normalized nonlinear parts of
+$\tanh((\log2)K_{1,j})$, as one can check on
+$K_{1,j}=1,3,5$ using oddness. Arbitrary fixed reversals
+of input signs are allowed. For $k=5$,
+$\sigma=289\sqrt{10}/\sqrt{1117171}$. Thus the best
+error with \emph{all} fourth-degree and lower polynomials
+included is about $16.8\%$ for $t=1$ and $m\le d^{4-\epsilon}$,
+and also for $t=2$ and $m\le d^{3-\epsilon}$.
+
+For comparison, take $q\le(\log d)^{1/100}$ diverging,
+$m=\lceil d^{2+\alpha}\rceil$ with fixed
+$0<\alpha\le1/100$ and $n\ge d^{3+\epsilon}$
+independent training examples labeled by the vote.
+The learning result of \cite{clean} gives vanishing
+classification error at its stopping time for ordinary
+gradient descent on half mean squared loss with one
+fixed step size $\eta\le d^{-600}$, with $n,\eta^{-1}$
+polynomial. This gives a separation from every second
+order score. We address the expressive power of higher
+Taylor orders separately below. Statements about such
+scores concern the existence of good coefficients.
+They do not assert that a particular fitting procedure
+finds them.
+
+\paragraph{Voting over a graph.}
+Put independent signs on the edges of a simple
+five-regular graph with $q\to\infty$ vertices. Each edge
+appears with opposite orientations at its endpoints. Each
+vertex takes the majority of its five oriented signs,
+reversing the result on unanimity. Take the majority of the
+vertex answers, with a fixed tie convention. On five signs
+four times the local answer equals $K_1-K_3+K_5$, where
+$K_j$ denotes the sum of the degree-$j$ characters.
+The linear terms cancel in the sum over vertices. Distinct
+vertices share at most one bit, so the ten triples and
+one quintuple per vertex all have different supports.
+Thus the normalized score is
+$\sum_v(-K_{3,v}+K_{5,v})/\sqrt{11q}$, and a cutoff
+$k=5$ gives optimal error $\arccos(\sqrt{10/11})/\pi$.
+In particular the first and second derivative spans have
+this limiting error at the same width $m=\lceil d^{2+\alpha}\rceil$
+as above. For a family of graphs where ordinary gradient descent
+achieves vanishing error, see \cite{ballots}.
+
+\paragraph{Proof strategy.}
+For the vote in \eqref{eq:clean}, \cite{tangent}
+determines the optimum of degree-four polynomial
+thresholds and proves a positive error floor for the
+tangent space. We will show that the two optima agree
+and extend the argument to higher derivatives and
+other votes. On smooth tests, the high-degree part $B$
+of the vote can be replaced by independent Gaussian
+noise. To apply this to signs, we must handle scores
+which are nearly zero on many inputs. Conditioning on
+a few influential bits removes this difficulty, provided
+the remaining score obeys a uniform small-ball estimate.
+We prove that estimate directly on the cube by combining
+discrete integration by parts with high derivative
+tensors and the analytic independence of derivatives
+of tanh.
+
+Throughout, constants may depend on the fixed powers,
+orders and block size. We write $|\cdot|$ for Euclidean
+or Frobenius norm. All polynomial degrees below are
+fixed unless indicated otherwise.
+\input{derivatives}
+\input{tree}
+\input{vote}
+\input{upper}
+\input{dense}
+\input{raw}
+\input{noise}
+\begin{thebibliography}{9}
+\bibitem{tangent} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../tangent-sign/paper.pdf}{\emph{What the initial
+tangent space misses in a Boolean vote}}.
+\bibitem{clean} Same authors,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign of a
+sum of hidden five-bit rules}}.
+\bibitem{ballots} Same authors,
+\href{../ballots/paper.pdf}{\emph{Learning a hidden graph
+from a majority of local Boolean decisions}}.
+\bibitem{od} R.~O'Donnell, \emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

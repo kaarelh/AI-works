@@ -1,0 +1,99 @@
+\section{From a diffuse vote to a corrected boundary}
+
+We finish the proof of Theorem~\ref{th:main}. We first
+show entry into the region of Proposition~\ref{prop:local}
+for the mixed flow. Start our comparisons at the fixed
+displacement $s_0$ of Lemma~\ref{lem:seed}. Initialize
+the mixed and normal flows by projecting the bits weight
+onto $V_M$ and $V_N$, respectively, leaving $a$ unchanged.
+For small enough $E_N$ the normal initial state $(a,z,r)$,
+where $p=z e_Z+r e_G$ in the normal coordinates, lies
+in a fixed compact set with
+\[
+      a,z>0,\qquad 2\cJ<1-2/\pi .
+\]
+This uses the positive gain and the two positive lower
+bounds in Lemma~\ref{lem:seed}, together with the loss
+comparison and $|\E XY|^2=2/\pi+O(E_N)$. Fix $s_0$
+before decreasing the bound on $E_N$.
+
+We use the Gaussian gradient-flow result proved in the
+section \emph{Why a single neuron finishes learning
+majority} of \cite{maj}. It applies to precisely the normal
+loss of \eqref{eq:loss}. For the compact initial states just
+specified the loss decreases to zero uniformly. The same
+proof bounds $a$ above and below by fixed positive
+constants. In particular its small-radius barrier is
+uniform since the initial gain and $z/|p|$ are bounded
+below.
+
+Consequently, uniformly over this compact set,
+\begin{equation}\label{eq:normal}
+        a\to1,\qquad z\to+\infty,\qquad r/z\to0 .
+\end{equation}
+Indeed a subsequence with bounded $|p|$ would give a
+finite representation of $\sgn Z$ by a smooth tanh
+plus a linear form, impossible on a measure with
+positive density on the plane. On a subsequence with
+$|p|\to\infty$ pass to limits of the direction and
+readout. Dominated convergence gives equality after
+projection of $\sgn Z$ and a positive multiple of the
+sign along that direction. The unprojected difference is
+bounded, hence cannot be a nonzero linear form of
+independent normals. Thus the direction and readout must
+limit to $e_Z$ and one, proving \eqref{eq:normal}.
+
+At a sufficiently large \emph{fixed} elapsed time $T$,
+the lifted normal state in the mixed model therefore
+satisfies
+\[
+      b=z/\sqrt{1+|h|^2},\qquad
+      \omega=(r/b)e_G,\qquad
+      \beta+|\omega|+|\delta|\le\rho_0/2 ,
+\]
+with $e_G$ here in the transverse block. This choice is
+uniform for $|h|\le H$. On $[0,T]$ all three flows
+have bounded parameter norms by the initial bounds and
+energy dissipation. The lifted mixed state and the lifted
+normal state are both close to the bits state, to errors
+$C_T E_M$ and $C_T E_N$ respectively. This is Gronwall's
+inequality using the initial projection errors and the
+gradient estimates after \eqref{eq:replace}. Hence, for
+sufficiently small $E_N$ and $E_M$, the actual mixed
+state at $T$ satisfies the hypothesis of
+Proposition~\ref{prop:local} with a fixed upper bound on
+$|p|$. We can ensure this for large $d$ by a small enough
+fixed $\varepsilon_H$ in Theorem~\ref{th:main}. All
+choices used $s_0$ rather than the possibly smaller
+observation radius $s$.
+
+For any fixed additional interval the bits and mixed
+states agree to $o(1)$ by the same comparison, since
+$E_M\to0$. By Proposition~\ref{prop:local} this makes the
+bits loss arbitrarily small at a sufficiently late fixed
+time, uniformly for large $d$. Monotonicity in the bits
+flow and \eqref{eq:network} give part 2, using the bounded
+time between $s$ and $s_0$ and the tangent bound already
+proved.
+
+Under the power assumption of part 3 we have
+$E_M\le 2 d^{-\gamma/32}$. Continue the bits-to-mixed
+comparison throughout the remaining time through
+$\log\log d$. Parameter norms grow at most as
+$O(1+\sqrt{\log\log d})$ by energy dissipation. Since the
+replacement and Lipschitz bounds grow only polynomially in
+these norms, the resulting Gronwall error is
+$d^{o(1)} E_M$. This and the comparison error in
+\eqref{eq:network} are negligible at the precision of
+\eqref{eq:rate}. Changing the origin of elapsed time by
+$O_s(1)$ has no effect at this precision. We conclude
+part 3 from Proposition~\ref{prop:local}.
+
+The smallness condition on the largest persistent weight
+entered through two comparisons with a Gaussian vote.
+It ensured an isolated cubic maximizer and controlled
+the short passage from a fixed small displacement to the
+local region. The late-time analysis itself permits any
+bounded norm of the persistent weights. A remaining
+question is which larger individual weights allow that
+passage.

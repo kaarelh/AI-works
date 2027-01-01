@@ -1,0 +1,382 @@
+\section{The first rows to move beyond the Gaussian scale}
+\label{sec:boundary}
+
+When $m\gtrsim d^{k+1}$ and $n\gtrsim d^{k+2}$, we can
+locate a much sharper boundary. For a standard Gaussian
+$G_0$ let $c_K=\E\phi^{(K)}(G_0)$ and
+$\kappa=c_K^2/\sigma^2$. With $K=k+2$ put
+\[
+ Q_*(z)=\sum_{|I|=K}\E\!\left[Y\prod_{\ell\in I}X_\ell\right]
+                              \prod_{\ell\in I}z_\ell,\qquad
+ \lambda_d=\max_{|\theta|=1}|Q_*(\theta)|.
+\]
+The bound $\lambda_d\le1/\sqrt{K!}$ follows by Cauchy--Schwarz.
+Use
+\[
+ N=\log d,\qquad R_0=\sqrt{2\log m},\qquad
+ h_*=N^{1/2+1/(100K)},\qquad
+ t(u)=u(d/(2\log m))^{K-1}.
+\]
+
+\begin{theorem}[Sharp onset of larger motion]\label{thm:onset}
+Use the learner of Theorem~\ref{thm:cutoff} with
+$0<\eta\le d^{-200(k+2)}$ and polynomial $n,\eta^{-1}$.
+For fixed odd $k\ge1$ and $0<\delta<1$ take
+\[
+ d^{k+1}\lesssim m\le d^{k+2-\delta},\qquad n\gtrsim d^{k+2} .
+\]
+Suppose $\lambda_d\to\lambda$. Set
+\[
+ u_*=\frac{1}{2K(K-1)\kappa\lambda^2}
+\]
+with $u_*=\infty$ when $\lambda=0$. Fix a finite budget $u>0$
+different from $u_*$. Stop at $t(u)$ or at the first grid time
+with some $|w_i-w_i^0|\ge h_*/\sqrt d$, whichever comes first.
+With probability tending to one the following hold.
+\begin{enumerate}
+\item If $u<u_*$ there is no crossing. All displacements are
+$O(\sqrt{\log d/d})$.
+\item If $u>u_*$ the first crossing time is
+$(1+o(1))t(u_*)$. For every row crossing then, the direction
+$\theta=(w_i-w_i^0)/|w_i-w_i^0|$ satisfies
+$|Q_*(\theta)|=\lambda_d-o(1)$.
+\item The prediction and minimum risk conclusions of
+Theorem~\ref{thm:cutoff} hold through this stop. For the late
+prediction take any diverging starting time with a nonempty
+remaining grid with high probability.
+\end{enumerate}
+\end{theorem}
+
+The crossing here is a displacement larger than the largest
+initial projection onto any one predetermined unit vector.
+Its physical size still tends to zero. At the crossing the
+test error is still that of the degree cutoff. In a narrower
+width range \cite{first} carries the trajectory further and
+proves a positive gain in test risk after growth. Our statement
+extends the timing and direction calculation, including the
+width $d^{k+1}$ and much larger widths.
+It does not establish a subsequent gain throughout this range.
+
+\subsection{Refinements of the design bounds}
+
+Here take $b=d^{K/2}$ and $D=d^{K-1}$, even if this changes
+the previous scaling by a bounded factor. Up to constant
+factors \eqref{eq:scales} holds except that $d/\sqrt m$
+can now be of constant order for $k=1$. The transient
+adjustment below takes care of this. Work in balls
+$|z-g_i^0|\le 4h_*$. The high estimates
+\eqref{eq:high}, the held-out tests \eqref{eq:held} and the
+individual estimates \eqref{eq:one} persist by the same Taylor
+argument, allowing fixed logarithmic powers. In this section we
+use operator norm for Hessians in individual tests. This is
+sufficient to control variations of the gradients on line
+segments. The derivative stacks themselves still use all
+ordered indices.
+
+\paragraph{Polynomial approximation and sampling error.}
+Write $\mathcal R(z)=b\E Y\wt H(z)$ for the population target
+test. Uniformly in the balls through any fixed number of derivatives,
+with high probability,
+\begin{equation}\label{eq:precise}
+ |\partial^j(\mathcal R-c_K Q_*)(z)|\le d^{-c}.
+\end{equation}
+For each held-out vector $v$ independent of the initial
+row conditional on the sample, with arbitrary polynomial failure
+control, in the same balls
+\begin{equation}\label{eq:preciselow}
+ |L_j(z)v|+|\wt L_j(z)v|\lesssim
+   \big(h_*^{k-j}{\bf1}_{j\le k}+d^{-c}\big)|v|/\sqrt m .
+\end{equation}
+These follow from the polynomial approximations in
+\cite[section on rows and polynomial approximations]{tensor}
+and their empirical versions in \cite[section on fitting the
+low modes]{first}. In population the former result approximates
+$b\E Y\wt H(z)$ by $c_K Q_*(z)$ and
+$\sqrt m\,\wt L(z)^\top v$ by a multilinear polynomial with
+coefficients $\pm v_I$ on the low list, up to derivative errors
+$\pl d^{-1/2}$ times the respective label or vector norms.
+Its proof takes central differences of Gaussian rows in each
+fixed Walsh coefficient, using sign orthogonality for the sum
+of squared derivative errors and high derivatives for the
+Taylor remainder. After scaling, these estimates are independent
+of $m$ and require only bounded sum of squared coefficients.
+At a Gaussian row the $j$th derivative of the low polynomial
+has second moment at most $C_k|v|^2$ by multilinearity, and
+Gaussian hypercontractivity at moment of order $N$ gives
+norm $O(R_0^{k-j}|v|)$ for $j\le k$ with the required probability.
+Taylor expansion gives the power of $h_*$ in the whole ball.
+The empirical correction in the low test, multiplied by $\sqrt m$,
+costs $\pl\sqrt m/(b\sqrt M)|v|=d^{-1}\poly|v|$ by the
+held-out test of the unprojected tilded high stack in
+Lemma~\ref{lem:design}.
+
+When $n$ is only of order $d^K$ we must retain the sampling
+errors. Put $Y'=Y-f(X)$ and define
+\[
+ e(z)=b(\Emp-\E)Y'h(z),\qquad v_0=bB\Emp\chi Y'.
+\]
+Since $\E\chi Y'=0$, the exact decomposition is
+\begin{equation}\label{eq:noise}
+ R(z)=\mathcal R(z)+e(z)-\wt L(z)^\top v_0
+             -b\Emp\wt H(z)\chi^\top\pi_nY'.
+\end{equation}
+The last term and its first two derivatives are inverse powers
+by the empirical tilded tests and $|\pi_nY'|\le d^{-c}$.
+Moreover
+\[
+ |v_0|+\Big(\sum_i|e(g_i^0)|^2\Big)^{1/2}
+                    \lesssim\sqrt m\,N^{1/16}
+\]
+with high probability by second moments and Markov's inequality,
+since $|B\chi|^2\lesssim m$, $\E(Y')^2\le1$ and $b^2/n=O(1)$.
+Simultaneously,
+\begin{equation}\label{eq:noisebounds}
+ \max_i|e(g_i^0)|\lesssim\sqrt N,\qquad
+ \sup_{i,\ |z-g_i^0|\le4h_*}|\nabla e(z)|\lesssim1,\qquad
+ \sup_{|z|\le 2\sqrt d}\|\nabla^2 e(z)\|\pl d^{-1/2}.
+\end{equation}
+
+Here are details of the concentration. The low polynomial has
+$\|f\|_{L^p}\le(p-1)^{k/2}$ for $p\ge2$ by cube
+hypercontractivity. Truncating $Y'$ at a large fixed logarithmic
+power costs arbitrarily small polynomial bias and with high
+probability changes no sample value. At initial rows scalar
+Bernstein gives the value bound. For the gradient in a unit
+direction $u$ the unscaled summand has variance $O(1/d)$
+by fourth moments of $Y'$ and $u^\top X$, and absolute value
+at most a logarithmic power. Thus at a sufficiently large
+constant threshold for the scaled gradient test the Bernstein
+exponent is at least $C d$ for an arbitrarily large prescribed
+$C$, using $b\ge d^{3/2}$ and $n\gtrsim b^2$. A fixed-mesh
+sphere net and a union bound give the initial gradient bound.
+For the Hessian quadratic test the summand is
+$Y'\phi''(z^\top X/\sqrt d)(u^\top X)^2/d$. Its centered
+$L^p$ norms are bounded by $C p N^{C'}/d$ since $u^\top X$
+is subgaussian and we truncated $Y'$. Exponential Bernstein
+therefore gives the displayed Hessian estimate on a net with
+logarithmic size $O(d\log d)$ by taking a large logarithmic
+factor. Use a fixed mesh for the direction and a fine
+polynomial mesh for $z$, interpolating by the crude polynomial
+third derivative bound. Integrating this Hessian estimate in
+each ball gives \eqref{eq:noisebounds}.
+
+
+\paragraph{Typical rows.}
+Let $\mathcal G$ be the set of vectors where all derivative
+norms of $Q_*$ through order $K$, including its value, sum to
+at most $N^{1/16}$. Call an index typical if $g_i^0\in\mathcal G$.
+The exceptional probability is smaller than any inverse logarithm
+by bounded Gaussian moments of every fixed order. Suppose
+\begin{equation}\label{eq:box}
+ \max_i|z_i-g_i^0|\le 3h_*,\qquad
+ \max_{i\ \mathrm{typical}}|z_i-g_i^0|\le 2N^{-6/5}.
+\end{equation}
+Then $\|L^\top L-I\|=O(N^{-6/5})$ and $\|L_j\|\lesssim1$.
+On the exceptional rows alone the low stacks have norm below
+any prescribed inverse logarithm. Indeed at initialization
+the single-row population bound for a fixed unit test in
+fourth moment is $O(m^{-1/2})$ in fourth-root units, by the
+one-row argument in Lemma~\ref{lem:design}. Cauchy--Schwarz
+makes the restricted squared expectation $o(N^{-C}/m)$ for
+every $C$, and matrix Chernoff with single-row squared bound
+$O(1/M)$ gives the initial exceptional stack assertion. Taylor
+expansion and the empirical corrections preserve it. On typical
+rows use their smaller movement in Taylor expansion. The
+exceptional fraction is also below any prescribed inverse
+logarithm by Markov.
+
+By Gaussian isoperimetry, with high probability each $g_i^0$
+has a decomposition
+\begin{equation}\label{eq:decomp}
+ g_i^0=u_i+y_i^0,\qquad u_i\in\mathcal G,\qquad
+             |y_i^0|\le (1+N^{-1/8})R_0 ,
+\end{equation}
+as the Gaussian measure of $\mathcal G$ is at least half.
+For $\lambda>0$, fix a maximizing unit vector $\theta_*$. With
+high probability some row also admits this decomposition with
+$y_i^0=(1-N^{-1/8})R_0\theta_*$. Indeed translate the part of
+$\mathcal G$ with $|\langle u_i,\theta_*\rangle|\le N^{1/4}$
+by this vector. Its translated Gaussian probability is at least
+$(1-o(1))\exp(-|y_i^0|^2/2-|y_i^0|N^{1/4})\gg1/m$,
+and the initial rows are independent. Use this choice for one
+such row. These are the Gaussian distance estimates used in
+\cite{tensor}.
+
+\subsection{Keeping the comparison accurate}
+
+Consider the fitted path through $s=t(u)/D$ or its first
+displacement $2h_*$, whichever comes first. We show that
+\eqref{eq:box} holds and that on this path
+\begin{align}
+ \sigma^2 U_i &= R(z_i)-L(z_i)^\top P+O(d^{-c}),\label{eq:statu}\\
+ |\partial_z^j G(z_i;U,P)-
+          \partial^j(R-L(\cdot)^\top P)(z_i)|&\le d^{-c}
+                      &&(j=1,2),\label{eq:statg}\\
+ |L_j(z_i)P|&\lesssim
+       N^{1/16}\big(h_*^{k-j}{\bf1}_{j\le k}+d^{-c}\big)+d^{-c}
+                      &&(0\le j\le2).\label{eq:statl}
+\end{align}
+We give details since an arbitrary logarithmic loss in the
+velocity differential could spoil this comparison.
+
+Keep typical displacements provisionally below $N^{-6/5}$.
+In the resulting region \eqref{eq:precise}, \eqref{eq:decomp}
+and Taylor expansion give $|\partial^j\mathcal R|\lesssim h_*^{K-j}$
+for $0\le j\le2$ on all rows. On typical rows these population
+derivatives are $O(N^{1/16})$. Equations
+\eqref{eq:preciselow} and \eqref{eq:noise}--\eqref{eq:noisebounds}
+give the same all-row bound for $R$ and a typical-row bound of
+$O(N^{1/16}h_*^{k-j})$ for $R$ at orders zero and one.
+Indeed $h_*\ge\sqrt N$, $k\ge1$ and the gradient of $e$ is bounded.
+For the full list $|R|\lesssim\sqrt m\,N^{1/16}$ by the
+exceptional fraction estimate, the initial second-norm bound for
+$e$, its gradient bound and the bounded tilded stack acting
+on $v_0$. Thus
+$|U|+|P|\lesssim\sqrt m\,N^{1/16}$. The same estimates apply
+to independent deleted paths stopped on exit from \eqref{eq:box},
+with the typical set defined on retained rows alone.
+Use \eqref{eq:ind} with \eqref{eq:preciselow} for the low term
+and $\pl\sqrt m/b\le d^{-c}$ for the high term. These tests
+hold on the whole $4h_*$ balls, including along the paths by
+the same time grid argument.
+
+Provisionally bound $|U_i|$ and the first and second derivative
+tests of $G$ by large fixed multiples of $h_*^K,h_*^{K-1},
+h_*^{K-2}$ respectively, using tests within distance one of the
+current row. On typical rows bound $|U_i|$ also by a large
+multiple of $N^{1/16}h_*^k$. The differential argument of
+Lemma~\ref{lem:red} now yields
+\begin{equation}\label{eq:sharpdiff}
+ \|\partial U\|+\|\partial P\|\lesssim h_*^{K-1},
+ \qquad \|\partial V\|\lesssim h_*^{2K-2}.
+\end{equation}
+Indeed the first derivative stacks weighted by $U_i$ have norm
+$O(h_*^{K-1})$: for $H_1$ use the inverse power, for $L_1$
+use the typical coefficient bound and the exceptional stack
+bound. Thus both the saddle derivative and the last term in
+differentiating the velocity use these smaller norms. The
+Hessian test multiplied by $U_i$ costs $O(h_*^{2K-2})$.
+All estimates persist with slack in inverse-power Euclidean
+neighborhoods by the local estimates of Lemma~\ref{lem:red},
+using the derivative tests on the stated unit balls for rows
+on the connecting segments.
+
+Repeat the retained-list comparison in Lemma~\ref{lem:red}.
+The forcing and coefficient errors there remain inverse powers.
+The Gronwall factor is now
+\[
+ \exp\{O(h_*^{2K-2}N^{1-K})\}=\exp\{O(N^{1/50})\}=d^{o(1)},
+\]
+so the deleted paths still differ from the retained locations
+by inverse powers, and cannot stop first. Restoring the independent
+tests proves \eqref{eq:statu}--\eqref{eq:statl} using
+$C_{ii}=\sigma^2+O(d^{-c})$ and
+$\|H_j(z)\|\lesssim d^{-1/2}$ for $j\ge1$.
+At initialization use the same absorption of $d^{-c}|U_i|$
+as in Lemma~\ref{lem:red}. These estimates strictly improve
+the provisional coefficient and derivative bounds, since the
+positive-order tests apply also in the unit balls. A typical
+row therefore moves by at most
+\[
+ O\big(N^{1-K}N^{1/8} h_*^{2k-1}\big)=o(N^{-6/5}).
+\]
+This closes continuation.
+
+The transient needs one refinement for $k=1$ near $m=d^2$.
+The proof of Lemma~\ref{lem:trans} still applies, since
+$n\gtrsim d^3$ supplies the empirical fourth moments. It gives
+$\int_0^{t_0}|\dot Z|\,dt\pl1$, and maximal displacement
+$\pl\sqrt{d/m}$ by the deletion estimate.
+We improve the integral to an inverse power. Differentiate the
+low constraint, obtaining
+\[
+ J(\dot p/b)=-L^\top L(p/b)+L^\top(R/b-Ca)+\dot L^\top a
+\]
+up to negligible interpolation error. Now
+$|L^\top a|\lesssim M^{-1/2}$ by bounded empirical prediction
+and $\|C-\sigma^2 I\|\le d^{-c}$, so
+$|L^\top(R/b-Ca)|\le d^{-c}$. Further,
+$|\dot L^\top a|\lesssim\max_i|a_i|\,|\dot Z|$ has
+inverse-power integral. Here $J$ has eigenvalues comparable
+to $1/M$, $|p(0)|/b\lesssim\sqrt M$ and $L^\top L$ is
+uniformly positive definite. Damping the length of
+$J^{1/2}p/b$ at rate $cM$ and integrating thus gives
+$\int_0^{t_0}|p|/b\,dt\le d^{-c}$.
+In the last velocity bound of Lemma~\ref{lem:trans} use this
+and $\|H_1\|\le d^{-c}$ to obtain the claimed improvement.
+
+The physical comparison now holds through the fitted stop.
+During tracking,
+$\|L^\top L-I\|=O(N^{-6/5})=o(1/\log d)$ is enough to absorb
+the integral in \eqref{eq:Q}, and \eqref{eq:sharpdiff} costs
+$d^{o(1)}$ in the final Gronwall estimate. Thus actual and fitted
+displacements differ by inverse powers in scaled coordinates,
+and the prediction and risk estimates follow through this
+interval as before.
+
+\subsection{Locating the crossing}
+
+Write $y_i=\bar z_i-u_i$, $r=|y_i|$, and when $r>0$ put
+$\theta=y_i/r$. Let $h_-=N^{1/2-1/(100K)}$. In scaled time $s=t/D$ the fitted equations
+give
+\begin{equation}\label{eq:sharpfield}
+ y_i'=\kappa Q_*(y_i)\nabla Q_*(y_i)+
+                    O\big(N^{1/4}(r+h_-)^{2K-2}\big).
+\end{equation}
+Indeed Taylor expansion about $u_i$ leaves only the homogeneous
+top term and lower terms bounded for orders $j=0,1$ by
+$C N^{1/16}(1+r)^{K-1-j}$ for the population test.
+The low contributions in \eqref{eq:statl} and \eqref{eq:noise}
+and the error $e$ of \eqref{eq:noisebounds} are bounded by
+$C N^{1/16}h_*^{K-2-j}\lesssim N^{1/8}(r+h_-)^{K-2-j}$
+because $(h_*/h_-)^K=N^{1/50}$. Inserting these errors
+in the velocity gives \eqref{eq:sharpfield}.
+
+Euler's identity and the radial derivative give
+\[
+ (r+h_-)' \le
+  (K\kappa\lambda_d^2+o(1))(r+h_-)^{2K-1}.
+\]
+The bound holds also at zero for the upper right derivative.
+Integration from $r(0)+h_-\le(1+o(1))R_0$ shows that every
+radius is $O(R_0)$ up to any fixed budget below $u_*$, and
+that no radius can reach $h_*/2$ before
+$(u_*-o(1))R_0^{-2K+2}$ when $\lambda>0$.
+
+Suppose now $u>u_*$. For $r\ge R_0/2$, on the unit sphere,
+\begin{align*}
+ r'&=K\kappa Q_*(\theta)^2 r^{2K-1}+O(N^{1/4}r^{2K-2}),\\
+ \theta'&=\kappa r^{2K-2}Q_*(\theta)\nabla_{\rm sph}Q_*(\theta)
+                               +O(N^{1/4}r^{2K-3}).
+\end{align*}
+All fixed derivatives of $Q_*$ are bounded there by its
+coefficient norm. The translated row in \eqref{eq:decomp}
+starts at a maximum. While $|Q_*(\theta)|\ge\lambda/2$
+its radial speed is comparable to $r^{2K-1}$ and
+$(Q_*(\theta)^2)'\ge-C N^{1/4}r^{2K-3}$. Thus possible loss in
+squared value is at most $C N^{1/4}/R_0=o(1)$ by integration
+against radius. This keeps the row near the maximum, so the
+first fitted displacement $2h_*$ occurs by
+$(u_*+o(1))R_0^{-2K+2}$, using this row unless another stops
+the comparison sooner.
+
+Conversely any row reaching $h_*/2$ in radius by that time
+must have $r(0)/R_0\to1$ by the integrated radial bound.
+It must also have $|Q_*(\theta(0))|=\lambda_d-o(1)$.
+A fixed deficit would persist over an initial time
+$c R_0^{-2K+2}$ by the angular speed bound, since the radius
+remains between $R_0/2$ and $2R_0$ there for small $c$.
+This would leave a fixed relative deficit in the integral of
+the radial coefficient, excluding that arrival time. The same
+nondecrease estimate as for the translated row now proves
+the directional assertion at arrival and thereafter.
+
+At the fitted stop a physical displacement exceeds $h_*/\sqrt d$
+by the tracking bound. Rounding to a grid time costs an inverse
+power in scaled displacement by the gradient and step bounds.
+Every row crossing the physical threshold by then has fitted
+radius at least $h_*/2$ at its crossing, and its displacement
+direction differs from the fitted radial direction by $o(1)$
+since $R_0/h_*\to0$. The prediction result therefore holds
+uniformly through the stated stop. This proves
+Theorem~\ref{thm:onset}. \hfill$\square$

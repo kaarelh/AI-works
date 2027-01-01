@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which inputs does gradient descent discover next?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Which inputs does gradient descent discover next?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\XX}{\mathsf X}
+\newcommand{\Wo}{\mathsf W}
+\newcommand{\an}{\mathcal A}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\Te}{\mathcal T}
+\newcommand{\Sy}{\mathcal S}
+\newcommand{\mask}{\mathcal D}
+\newcommand{\ttau}{\mathsf T}
+\newcommand{\qq}{\mathsf q}
+\newcommand{\En}{\mathcal E}
+\newcommand{\wm}{\mathord{-}}
+\newcommand{\aerr}{\mathfrak e}
+\begin{abstract}
+A hidden variable can be useful to gradient descent through
+an interaction with variables the network has already found.
+We give a quantitative version for a wide tanh network trained
+on uniform bits by squared loss. Its first emerging neuron
+acquires input weights bounded by sums over rooted trees
+of Fourier interactions. When the signs are compatible we
+get both upper and lower bounds. The same local rule predicts
+which inputs improve the network's own test error, measured by
+averaging those inputs out of its prediction. The sample can
+be polynomially smaller than the number of trainable weights.
+
+In one family, discovery progresses along a hidden chain.
+The benefit of the $j$th step is $\exp(-\Theta(j\log(j+1)))$.
+This allows order $\log d/\log\log d$ successive discoveries
+at inverse-polynomial resolution. We also construct a clean
+Boolean example in which two shortest routes to a variable
+cancel exactly.
+\end{abstract}
+
+\section{How can an interaction reveal a new input?}
+Suppose $Z_i$ is useful only in the product $Z_i Z_j Z_h$.
+A neuron already sensitive to $Z_j,Z_h$ can receive a gradient
+toward $Z_i$. The resulting small coefficient can in turn help
+to reveal another variable. Which such paths can gradient
+descent follow? Do the new coefficients benefit prediction,
+or do they just record information about the training data?
+
+We study the first nonlinear transition in an ordinary
+Gaussian-initialized network with one tanh hidden layer.
+The labels expose some inputs through their lowest-degree
+correlations. They can also contain higher-degree interactions
+among unknown sets of bits. The main results are:
+\begin{itemize}
+ \item A rule for computing upper and lower bounds on
+ individual learned weights. It counts trees of interactions,
+ with a factor for the strength of each correlation and a
+ penalty for the order in which the interactions must be used.
+ \item A test of whether an input contributes to prediction.
+ In particular it is possible to certify the benefit of a
+ later variable without fitting a separate model that lacks it.
+ \item An example with an ordered chain of discoveries,
+ including matching bounds on the reach of the mechanism.
+\end{itemize}
+Our proof uses a reduction of the gradient trajectory to one
+neuron with a refitted low-degree polynomial \cite{first}.
+The combinatorial estimates here concern the actual
+uncorrected network trained with a single final label.
+They need a condition on how the interaction signs fit
+together for lower bounds. They are statements about
+prediction at a specified time, with no claim that training
+recovers arbitrary small circuits.
+
+\input{model}
+\input{statement}
+\input{reduction}
+\input{proof}
+\input{graph}
+\input{applications}
+
+\begin{thebibliography}{9}
+\bibitem{first}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{masked}
+Same authors,
+\href{../masked/paper.pdf}{\emph{When does one emerging
+feature suffice for strong learning?}}
+\bibitem{chain}
+Same authors,
+\href{../chain/paper.pdf}{\emph{How gradient descent
+discovers a hidden decision list}}.
+\bibitem{impact}
+Same authors,
+\href{../list-impact/paper.pdf}{\emph{Every stage of a hidden
+decision list improves the prediction}}.
+\end{thebibliography}
+\end{document}

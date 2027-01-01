@@ -1,0 +1,267 @@
+\section{The first layer}\label{sec:features}
+Define the arrays
+\[
+ C=\E h\chi^\top,\quad C_j=\E h\chi_j^\top,\quad
+ H=h-C\chi,\qquad c_j=\E\phi^{(j)}(G),\quad c=c_1,\quad
+ \sigma^2=\E\phi(G)^2-\sum_{j\in\mathcal I} c_j^2/j!
+\]
+with $G$ standard normal. $\sigma^2>0$ by Hermite expansion,
+since tanh is not a polynomial. Each $c_j$ for odd $j$
+is nonzero, since the Fourier transform
+$\pi t/\sinh(\pi t/2)$ of $\phi'$ is strictly positive
+and differentiation in pairs multiplies this transform
+by $-t^2$. This transform follows by the beta integral with
+$u=\exp(2x)$. For a scalar function $f$ we write
+$Hf=\E H(X)f(X)$, with transpose $H^\top u=u^\top H(X)$.
+Products of operators use the population $L^2$ inner product.
+
+Let superscript $0$ denote initialization. By sign and
+permutation symmetries
+\[
+ B^2=\E_{W^0}(C^0)^\top C^0
+              =\diag_{j\in\mathcal I}(M_j I),\qquad
+ M_j=\frac{m}{d^j}\big(c_j^2+O_{\log}(d^{-1/2})\big).
+\]
+Indeed centered differences give for a set $J$ of size $j$
+and an initial row $w$,
+\[
+ \E \chi_J\phi(w^\top X)=
+ \Big(\prod_{i\in J} w_i\Big)\E\phi^{(j)}
+       \Big(\sum_{i\notin J}w_i X_i+\sum_{i\in J} w_i V_i\Big),
+\]
+using independent uniform variables $V_i$ on $[-1,1]$.
+With arbitrarily high polynomial probability, $|w|_\infty\pl
+d^{-1/2}$ and $|w|=1+O_{\log}(d^{-1/2})$. The derivative
+average differs from $c_j$ by $O_{\log}(d^{-1/2})$,
+by replacing the $j$ bounded terms and then the remaining
+signs by normals using Taylor's theorem and
+$\sum|w_i|^3\pl d^{-1/2}$. Squaring and taking the weight
+expectation proves the formula, since the exceptional rows
+cost negligibly by Gaussian moments. In particular the
+expected squared residual of a single row is
+$\sigma_d^2=\sigma^2+O_{\log}(d^{-1/2})$ by orthogonality.
+
+Let $B$ denote the positive square root. With high probability,
+\begin{align}
+ \|B^{-1}(C^0)^\top C^0 B^{-1}-I\|&\pl M^{-1/2},\qquad
+ \|(H^0)^\top u\|_4\lesssim |u|\quad\text{for all }u .
+                                              \label{eq:geometry}
+\end{align}
+The first bound follows by matrix Bernstein \cite{tropp}
+since each row of $C^0 B^{-1}$ has squared length at most
+$O(1/M)$ by Parseval and $M_k\asymp M$. Hence also
+$|H^0(X)|\lesssim\sqrt m$ pointwise, since
+$\|C_j^0\||\chi_j(X)|\lesssim\sqrt m$ on each level.
+For later use,
+\begin{equation}\label{eq:perturb}
+ |C-C^0|\lesssim |W-W^0|,\qquad
+ \|(H-H^0)^\top u\|_4\lesssim |W-W^0|\,|u|
+\end{equation}
+by the Lipschitz property rowwise, hypercontractivity on
+the projected polynomials and Cauchy--Schwarz.
+
+\paragraph{A fourth moment bound uniform in the coefficients.}
+We need this bound when the bottleneck has saturated and
+only a small fraction of inputs still contribute to its gradient.
+Omit the initial superscript in this paragraph.
+The covariance operator of one row $\E_W H_i^\top H_i$ is
+at most $C_*d^{-k-2}I$. Indeed sign symmetry diagonalizes
+it in Walsh characters and only degrees $\ge k+2$ contribute.
+For any such coefficient take centered differences on $k+2$
+of its indices and use Gaussian moments.
+Hence $\|H\|\lesssim1$ with arbitrarily high polynomial
+probability by matrix Chernoff. To specify the dimension
+factor here and below, for independent $0\le X_j\le K I$
+the matrix Laplace bound \cite{tropp} implies
+\[
+ \E\tr(\exp(\theta\textstyle\sum X_j)-I)
+ \le u\exp(u\|\textstyle\sum\E X_j\|)
+               \tr(\textstyle\sum\E X_j),
+ \qquad u=(e^{\theta K}-1)/K .
+\]
+Subtract the ambient dimension and use $e^x-1\le x e^x$
+on the mean matrix. For the rows one can take $K=1$ and
+$\theta=c_*\log d$ with a small fixed positive $c_*$,
+since $m d^{-k-2}$ is polynomially small and the trace
+polynomial.
+
+The degrees up to $p-1$ of $H^\top u$, for $p=5k+6$,
+therefore have fourth norm $O(|u|)$ by hypercontractivity.
+Let $R$ be the remaining stack of degrees at least $p$.
+Each row has bounded fourth moment by the same inequality
+on the removed degrees. Its covariance
+$T=\E_W R_i^\top R_i$ satisfies $\|T\|\lesssim d^{-p}$
+as above. In addition $T^{1/2}$ has norm at most one
+from $L^2$ to $L^\infty$ since the squared pointwise
+norm equals $\E_W R_i(X)^2=\tr T\le1$ by sign symmetry.
+Thus $T^{1/2}$ has norm $O(d^{-p/4})$ from $L^2$ to $L^4$.
+
+Let $A$ be the norm of $R^\top$ from Euclidean space into
+$L^4$. Split the indices independently and uniformly into
+two colors $I,J$. For fixed $R$, estimate the cross terms
+in $(R^\top u)^2$ by the matrix $D_{I,J}$ with rows
+$R_i R_j$ for $i\in I,j\in J$, using pointwise multiplication.
+Each ordered pair of distinct indices appears with probability
+$1/4$, so the triangle inequality and the diagonal bound give
+\begin{equation}\label{eq:split}
+                  A^2\le C_*+4\E_{I,J}\|D_{I,J}\| .
+\end{equation}
+Condition on $I,J$ and the rows of color $I$. For the other
+indices the positive operators
+\[
+        X_j=\sum_{i\in I}(R_i R_j)^\top(R_i R_j)
+\]
+are independent. Their mean sum has norm at most
+$C_*m^2 d^{-p/2}$. Indeed each pair contributes the
+squared operator of $T^{1/2}$ followed by pointwise
+multiplication by $R_i$, whose composition has norm
+$O(d^{-p/4})$ by H\"older. The trace of the mean sum is
+polynomial by the row fourth moments.
+
+By H\"older each $X_j$ has norm at most $C_* A_I^2$,
+where $A_I$ is the analogous $L^4$ norm on the conditioned
+sublist. Indeed a linear combination of $R_i R_j$ for
+this $j$ has $L^2$ norm controlled by the product of the
+two $L^4$ norms. Apply the same trace bound now with
+$K=C_*(1+A_I^2)$ and $\theta=c_*(\log d)/K$,
+using that $m^2 d^{-p/2}$ decays by a power of $d$. Thus
+$\|D_{I,J}\|\lesssim 1+A_I$ except with arbitrarily small
+polynomial probability. Since $A_I\le A$ and always
+$\|D_{I,J}\|\lesssim m$, Markov's inequality on the bad
+partition probability conditional on all rows gives
+$A^2\lesssim 1+A$ with high probability by \eqref{eq:split}.
+This proves \eqref{eq:geometry}.
+
+\subsection{The random term at initialization}
+Define
+\[
+ \xi_0=(H^0)^\top v^0,\qquad
+ f_a(Y,z)=(\nu Y-a\phi(z))\phi'(z).
+\]
+For deterministic scalars $s,r,a$, write
+\[
+ f_0=f_a(Y,sS+r\xi_0),\quad
+ \eta_0=\E\partial_z f_a(\sign Z,sZ+r\sigma G),
+\]
+where $Z,G$ are independent standard normals. The coefficient
+$\eta_0$ is unrelated to the step size $\eta$.
+With high probability, uniformly over $|s|\le M$ and bounded
+$r,a$,
+\begin{align}
+ |H^0 f_0-\sigma^2 r\eta_0 v^0|&\le M^{-2},\notag\\
+ \max_i|\E X(\phi'((w_i^0)^\top X)-c) f_0|
+                        &\le M^{-2}.                       \label{eq:ref}
+\end{align}
+Also $\xi_0$ has bounded moments of every fixed order needed
+below with high probability, and $| (C^0)^\top v^0|\lesssim1$,
+$|e^\top(C^0)^\top v^0|\pl 1/\sqrt d$.
+We prove these estimates next.
+
+\paragraph{One independent row.}
+For an initial row $w$ independent of a deterministic
+function $F$ of norm at most a constant in $L^2$, with
+arbitrarily high polynomial probability,
+\begin{align}
+ |\E H(w)F|&\pl d^{-(k+2)/2},&
+ |\E X(\phi'(w^\top X)-c)F|&\pl d^{-1/2},\notag\\
+ |\E H(w)^2 F-\sigma^2 \E F|&\pl d^{-1/2}
+                                   \quad\text{if }|F|\le C_* .
+                                                        \label{eq:leave}
+\end{align}
+Here the first and last expectations use a single scalar row
+and the square is pointwise.
+For the middle estimate, the covariance operator of the centered
+mask $\phi'(w^\top X)-c$ is Walsh diagonal. Its entries are
+zero at odd degrees, $O(d^{-2})$ at positive even degrees
+by two centered differences, and $O(1/d)$ at degree zero
+by Gaussian Poincar\'e in $\sqrt d\,w$. The mean of this mask
+over $w$ is zero at each $X$. Summing the resulting second moment
+bound for $X_i F$ gives $O(1/d)$ since the singleton
+coefficients of $F$ have bounded squared sum.
+The tested vector is $O(1/\sqrt d)$-Lipschitz in
+$\sqrt d\,w$ by Cauchy--Schwarz with two unit linear forms
+and the Rademacher moment bounds. Apply Gaussian concentration.
+The same Lipschitz argument works for the last estimate.
+By sign symmetry $\E_w H(w)(X)^2=\sigma_d^2$ independent of
+$X$, and $\sigma_d^2=\sigma^2+O_{\log}(d^{-1/2})$
+by the preceding approximation to $C$ and
+$\E_{w,X}h(w)^2=\E\phi(G)^2$.
+
+For the first estimate use the $O(d^{-k-2})$ second moment
+bound also for any fixed derivative tensor with respect to
+$\sqrt d\,w$, summing over its indices. Indeed the squared
+operators averaged over $w$ are again diagonal by sign
+symmetry. At a character of degree at least $k+2$, the
+order-$j$ derivative entries are $d^{-j/2}$ times
+coefficients of $\phi^{(j)}(w^\top X)$ at the character
+multiplied by $j$ bits. Fix $k+2$ indices in the character.
+If $l$ of the $j$ slots hit those indices there are
+$O_j(d^{j-l})$ choices and at least $(k+2-l)_+$ of the
+chosen bits remain. Centered differences give the bound
+after summing squares. Lower degrees vanish identically.
+The derivative tensor of order $2k+4$ applied to $F$ has
+deterministic Hilbert--Schmidt norm $O(d^{-(k+2)/2})$ by
+Parseval and maximum multiplicity $O(d^{k+2})$ of any
+character among products of $2k+4$ bits, projecting $F$
+onto degrees above $k$ first. For a Hilbert-valued
+function $g$ of a standard Gaussian, Gaussian Poincar\'e on
+$|g|^p$ and H\"older give by dyadic iteration
+\[
+ \||g|\|_{2p}\le \||g|\|_2+C_* p\,\||\nabla g|_\Fr\|_{2p},
+                   \qquad p\text{ a power of two}.
+\]
+Indeed the single step from $p$ to $2p$ costs at most
+$p\||\nabla g|_\Fr\|_{2p}$ by subtracting the $p$th moment
+squared from the $2p$th moment. Apply this through the $2k+4$
+derivative orders with $p$ comparable to $\log d$, and use
+Markov's inequality.
+
+\paragraph{Averaging the initial noise.}
+Conditional on $W^0$, the variance of $\xi_0(X)$ at a fixed
+input is $m^{-1}|H^0(X)|^2$. Its difference from $\sigma^2$
+has population $L^2$ norm at most $d^{-1/3}$ with high
+probability: use the preceding expectation $\sigma_d^2$,
+independence of the rows, their bounded fourth moments and
+Markov's inequality. The variance is also uniformly bounded
+above on \eqref{eq:geometry}. Thus for any fixed moment order
+the conditional mean of $\|\xi_0\|_p$ is bounded. For high
+probability with a fixed constant, apply Gaussian concentration
+to this norm as a function of $\sqrt m v^0$.
+Its Lipschitz constant is $O_p(m^{-1/p})$ for $p\ge2$
+by interpolation of the $L^2$ operator bound and the
+pointwise $O(\sqrt m)$ row-list bound. The assertions about
+$(C^0)^\top v^0$ follow by Gaussian moments and concentration.
+
+For fixed $s,r,a$, the average $\E\partial_z f_a(Y,sS+r\xi_0)$
+has conditional Lipschitz constant $O(1/\sqrt m)$ in the
+same Gaussian coordinates by \eqref{eq:geometry}.
+Its conditional mean agrees with the one obtained by
+replacing $\xi_0$ by $\sigma G$ up to $O(d^{-1/3})$ by
+coupling the normals (use $\sigma>0$). Replacing $S$ by $Z$
+then costs at most $M^{-4}$ by the smoothing estimate in
+Section~\ref{sec:signals}. Hence this tested average differs
+from $\eta_0$ by at most $2 M^{-4}$ with high probability,
+uniformly on a sufficiently fine polynomial mesh.
+
+Omit row $i$ from $\xi_0$ inside $f_0$, writing $f_{-i}$
+for the result. The corresponding change in any bounded
+smooth tested average is $O_{\log}(m^{-1/2})$ by
+$|v^0|_\infty\pl m^{-1/2}$.
+Taylor expansion gives
+\[
+ \E H_i^0 f_0
+  =\E H_i^0 f_{-i}
+    +r v_i^0 \E (H_i^0)^2\partial_z f_{-i}
+    +O((v_i^0)^2).
+\]
+The omitted quantities are independent of the row $w_i^0$.
+Apply \eqref{eq:leave} to both terms, then sum squares.
+The error in length is
+$O_{\log}(\sqrt m\,d^{-(k+2)/2}+d^{-1/2})+O(M^{-4})$.
+The middle bound of \eqref{eq:leave} with the same omission,
+and Cauchy--Schwarz for restoring it, prove the second
+assertion of \eqref{eq:ref}. These arguments apply on
+polynomial meshes of the three scalars with arbitrarily small
+polynomial failure probabilities conditional on the geometry
+and variance events when appropriate. Polynomial Lipschitz
+bounds then extend the estimates off the mesh.

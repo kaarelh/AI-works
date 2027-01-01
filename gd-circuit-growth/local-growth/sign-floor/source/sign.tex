@@ -1,0 +1,75 @@
+\section{Uniform comparison with Gaussian noise}\label{sec:gauss}
+
+Condition on the hidden weights on the events of
+Lemma~\ref{lem:cov} and the population width bound
+of Lemma~\ref{lem:class}. Enlarge $\calT$ to
+\[
+  \mathcal B=\calT+\{p:Pp=p,\ \|p\|_2\le2\}.
+\]
+This contains the initial low part plus any allowed
+change with high probability, up to the approximation
+error. By Jensen on the low-dimensional Gaussian
+coordinates and \eqref{eq:small},
+\begin{equation}\label{eq:entropy}
+          w(\mathcal B)\pl\sqrt n+\sqrt{d^k},\qquad
+                          \sqrt\mu\, w(\mathcal B)\le d^{-c}.
+\end{equation}
+
+The Gaussian process $b\mapsto\ip Zb$ has increment
+variance at most $C\mu\|b-b'\|_2^2$ since $Z$ has
+covariance $Q C_H Q$. Gaussian comparison, including
+both signs of the class, gives
+\[
+    \E_{a^0}\sup_{b\in\mathcal B}|\ip Zb|
+                      \lesssim\sqrt\mu\,w(\mathcal B)=o(1).
+\]
+For the actual trajectory $g_j$ is uniformly within
+$d^{-c}$ in second norm of this class by
+Theorem~\ref{th:fit} and Lemmas~\ref{lem:cov}
+and~\ref{lem:class}. Thus
+$\sup_j|\ip{Z}{g_j}|=o(1)$ with high probability.
+Together with the other estimates of
+Lemma~\ref{lem:cov} this proves the squared error
+formula. Moreover, the change in prediction is bounded
+in empirical second norm by descent and the initial
+loss bound. Its approximant in $\calT_0$ is therefore
+bounded in empirical first norm. Item 3 of
+Lemma~\ref{lem:class}, the population approximation
+and $\|P F_0\|_2\le2$ now give the claimed first norm
+bound for $g_j$.
+
+Let $\psi$ be any fixed bounded Lipschitz function.
+For fixed $b\in\mathcal B$ the statistic
+\[
+                  \E_X\psi(f(X)(b(X)+Z(X)))
+\]
+concentrates about its conditional expectation over
+$a^0$ with tail at any fixed positive accuracy at most
+$2\exp(-c_\psi/\mu)$, allowing the constant to depend
+on that accuracy. Indeed as a function of the standardized
+Gaussian readout its Lipschitz constant is
+$O_\psi(\sqrt\mu)$ by the covariance bound.
+The population $L^2$ covering number of $\mathcal B$
+at fixed radius $r>0$ has logarithm at most
+$C w(\mathcal B)^2/r^2$ by Sudakov minoration
+\cite{versh}. This is $o(1/\mu)$ by \eqref{eq:entropy}.
+Apply a union bound on a sufficiently fine fixed net
+and use Lipschitz continuity to deduce uniform
+concentration. In each conditional expectation replace
+the pointwise Gaussian standard deviation by $\sqrt v$
+at uniform cost $o(1)$, using Lemma~\ref{lem:cov} and
+$|\sqrt u-\sqrt v|\le\sqrt{|u-v|}$.
+
+Consequently in these statistics $Z$ may be replaced
+uniformly by an independent $N(0,v)$ variable. The
+comparison extends to the $g_j$ by their second-norm
+approximation. Sandwich the indicator of negative
+margin, with any convention for ties, between Lipschitz
+functions with transition bands of small fixed width
+around zero. After Gaussian replacement the expected
+difference is at most a constant times this width
+by bounded normal density, uniformly in $g_j$.
+Taking arbitrarily small fixed widths gives the sign
+formula in probability uniformly over the whole path.
+This completes Theorem~\ref{th:formula} and hence Theorem~\ref{th:sign} for this range.
+\hfill$\square$

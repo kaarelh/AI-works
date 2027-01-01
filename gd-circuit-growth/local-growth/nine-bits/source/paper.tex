@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning the exceptions to majority with one emerging tanh feature},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sech}{\operatorname{sech}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Learning the exceptions to majority with one emerging tanh feature}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a weighted vote of nine hidden bits. It agrees with ordinary
+majority except when the first four agree and the other five
+unanimously oppose them. The best linear least-squares predictor
+misclassifies exactly these cases. Even the best cubic least-squares
+predictor has a nonzero classification error.
+
+We show that full-batch gradient descent learns this vote to
+vanishing test mean squared error with a single wide tanh layer,
+ordinary Gaussian fan-in initialization and one rate for all
+weights. The degree-three correlations start a neuron moving in
+a direction that would still misclassify the exceptional cases.
+The neuron then changes direction and fits the entire vote.
+We use a companion theorem reducing the dynamics to a population
+flow. A computer-assisted proof with interval bounds certifies
+the change of direction and convergence of this flow. We also
+give a lower bound for every predictor in the network's tangent
+space at initialization.
+\end{abstract}
+
+\section{A small change in the rule}
+
+Choose any nine distinct input coordinates and any signs on them.
+Call the resulting bits $X_1,\ldots,X_9$ after relabeling and
+sign changes. The full input $X$ is uniform on $\{-1,1\}^d$.
+Define
+\[
+ T=X_1+\cdots+X_4,\qquad U=X_5+\cdots+X_9,\qquad
+ Y=f(X)=\sgn(4T+3U).
+\]
+The margin $4T+3U$ is odd. Comparing with $\sgn(T+U)$, we see
+a difference precisely when $(T,U)=(4,-5)$ or $(-4,5)$.
+These two states together have probability $1/256$.
+The learner is given only ordinary labeled examples.
+
+With $\phi=\tanh$ take
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m)
+\]
+with independent initial values. Use full-batch gradient descent
+on half the mean squared error on a single sample of $n$
+independent pairs $(X,Y)$, updating every entry at the same
+rate $\eta$. Fix $0<\alpha\le 1/100$ and $\epsilon>0$. Take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+ \qquad 0<\eta\le d^{-600},
+\]
+with $n,\eta^{-1}$ polynomial. For example $0<\epsilon<\alpha$
+allows fewer examples than parameters. Write $t$ for steps times
+$\eta$, rounding to a step, and $L(F)=\E(F(X)-Y)^2$ on a fresh
+input. All high-probability claims refer to the joint sample and
+initialization as $d$ tends to infinity.
+
+For a standard Gaussian $G$, put
+\[
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+ c_3=-\E\phi'''(G)>0,\]
+\[
+ Q(\theta)=-\sum_{i<j<k}\E[YX_iX_jX_k]\,\theta_i\theta_j\theta_k,
+ \qquad \lambda=\max_{|\theta|=1}Q(\theta).
+\]
+Here and below $|\cdot|$ on vectors denotes Euclidean length.
+The time scale in the theorem is
+\[
+             t_*=\frac{\sigma^2 d^2}{48c_3^2\lambda^2\log^2 m}.
+\]
+
+\begin{theorem}\label{th:main}
+Let $t_s$ be the first time $\max_i|w_i-w_i^0|\ge s$, with
+$s>0$ fixed and sufficiently small. With probability tending
+to one, the following hold.
+\begin{enumerate}
+ \item $t_s=(1+o(1))t_*$. At any fixed fraction in $(0,1)$
+ of $t_*$, $F$ differs in test root mean square by $o(1)$
+ from $(18T+17U)/64$. The classification error there is
+ $1/256+o(1)$, and no earlier step has test mean squared
+ error below $1355/4096-o(1)$.
+ \item At time $t_s+\log\log d$,
+ \[
+                L(F)=\Theta(1/\log\log d).
+ \]
+ In particular the classification error tends to zero.
+ \item Every function in the affine tangent space at the
+ network's initialization has test mean squared error at
+ least $819/4096-o(1)$.
+\end{enumerate}
+\end{theorem}
+
+One can cap training at $d^2$ units of physical time without
+affecting these claims. The theorem is about this training
+procedure and its real-valued prediction. The rule itself
+is a linear threshold, so there is no representational lower
+bound here against thresholding a suitable linear function.
+
+\paragraph{The two least-squares comparisons.}
+The optimal fit of degree at most $k$ retains the Walsh
+coefficients $\E[Y\prod_{i\in S}X_i]$ for $|S|\le k$.
+Bits outside the selected nine and even levels contribute
+zero. Every singleton coefficient is $18/64$ on the first
+four bits or $17/64$ on the other five. Each triple coefficient
+is $-2/64$ if the triple contains an odd number of the first
+four and $-3/64$ otherwise. For example, the singleton and
+triple coefficients of plain nine-bit majority are $35/128$
+and $-5/128$. Flipping its two exceptional values adds
+$(-1)^{|S\cap\{5,\ldots,9\}|}/128$ at every odd level.
+Summing the squares gives the residuals below. Substitution
+at the $5\cdot 6$ possible pairs $(T,U)$ gives the last column.
+The accompanying exact enumeration checks all 512 inputs.
+\[
+\begin{array}{c|c|c|c}
+ k&\text{test MSE}&\text{least signed margin}&
+      \text{errors, up to global sign}\\ \hline
+ 1&1355/4096&-13/64&(4,-5)\\
+ 3&819/4096&-51/64&(4,5)
+\end{array}
+\]
+
+\begin{proof}[Proof of the tangent bound]
+Let $\mathcal A$ span the initial output and its first
+parameter derivatives. Project it onto Walsh levels at least
+five and call the orthogonal projector onto this new space
+$P$. Its trace is at most $1+m(d+1)$. Sign and permutation
+invariance of initialization make $\E P$ diagonal in Walsh
+coordinates and constant on each level. Indeed flipping one
+input separates any two distinct monomials differing at
+that input. On levels $5,7,9$ the diagonal is at most
+$(1+m(d+1))/\binom d5=o(1)$ for large $d$. Thus for $f_{>3}$
+the omitted part of the cubic fit, $\E\|P f_{>3}\|_2^2=o(1)$.
+By Markov's inequality even the best fit of these high
+levels by the projected space leaves
+$\|f_{>3}\|_2^2-o(1)=819/4096-o(1)$ with high probability.
+\end{proof}
+
+\section{The direction selected by the cubic correlations}
+
+All monomials in $Q$ on the nine active coordinates have strictly
+positive coefficients. A positive maximum has no component
+outside them, by normalization. Taking absolute values cannot
+decrease $Q$. At a nonnegative maximizer every active entry
+is positive, since adding a missing coordinate would give
+a strictly positive first derivative from the other entries.
+Equality on taking absolute values requires every triple
+product positive, which forces every sign positive.
+All coordinates within a group are equal. Indeed averaging
+two unequal ones at fixed sum of squares strictly increases
+both their sum and their product, with positive coefficients
+in $Q$.
+
+Write the ratio of first-group to second-group weight as $q$.
+Then
+\[
+ \lambda=\max_{q>0}
+ \frac{8q^3+90q^2+80q+30}{64(4q^2+5)^{3/2}},
+ \qquad
+              -360q^3-520q^2+540q+400=0
+\]
+at the maximum. The polynomial on the right is the derivative
+numerator, has one sign change and has opposite signs at
+$1.03$ and $1.05$. Its unique positive root is simple.
+Thus the maximizer $\theta_*$ is unique and its spherical
+Hessian is strictly negative. To see the latter in the other
+directions, decompose the tangent space into the group-ratio
+direction, the zero-sum directions within each group and
+the unused coordinates. There are no cross terms by symmetry.
+On a zero-sum space the ordinary Hessian is a negative scalar
+because the diagonal is zero and the off-diagonal entries
+within the group are equal and positive. The sphere constraint
+further subtracts $3\lambda I$ on the whole tangent space.
+In particular $Q(\theta_*)-Q(\theta)\ge c|\theta-\theta_*|^2$
+on the unit sphere with a dimension-independent $c>0$ by
+compactness, combining the unused coordinates into one.
+
+\paragraph{Input from the first-feature theorem.}
+We use the First improvement and Isolated maximum theorems
+of \cite{first} with degree three and unit tanh slope.
+Their hypotheses are the data, scaling and isolated maximum
+just checked. Take the budget parameter there larger than
+$\sigma^2/(12c_3^2\lambda^2)$. Both displacement thresholds
+there are reached with high probability, at times asymptotic
+to $t_*$. The earlier predictor and error assertion of
+Theorem~\ref{th:main} follows directly, since the linear
+predictor has no zero margin. The first moving row at the
+smaller threshold has displacement direction approaching
+$\theta_*$ up to sign. A vote in this direction alone would
+still fail at $(4,-5)$, since $4q-5<0$.
+
+For the later prediction take the independent Gaussian $G$
+and the nine bits as a single input $\mathsf X$. Let $\Pi$
+project in $L^2$ onto their linear span. Use the deterministic
+one-neuron loss
+\begin{equation}\label{eq:loss}
+ \mathcal J(a,p)=\tfrac12\|(I-\Pi)(Y-a\phi(p^\top\mathsf X))\|_2^2 .
+\end{equation}
+Run ordinary gradient flow of $\mathcal J$ in $(a,p)$ from
+\begin{equation}\label{eq:init}
+ p=e_G+d^{-1/2}\theta_*,\qquad a=d^{-3/2}c_3\lambda/\sigma^2
+\end{equation}
+where $e_G$ is the Gaussian axis. Set the time origin of this
+flow at its first $|p-e_G|=s$. The cited theorem gives for
+some fixed $\nu>0$, uniformly for $0\le t\le\log\log d$,
+\[
+        L(F(t_s+t))=2\mathcal J(t)+O(d^{-\nu})
+\]
+with high probability. Projection in \eqref{eq:loss} accounts
+for the linear fit continually adjusted by the other neurons.
+All that remains is a finite-dimensional flow problem.
+
+\input{flow}
+\input{ends}
+\input{central}
+
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}, companion paper.
+\end{thebibliography}
+\end{document}

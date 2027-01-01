@@ -1,0 +1,228 @@
+\section{Events for one reused sample}\label{sec:design}
+Use $H_j,L_j$ for derivatives of order $j$ in $z$, with
+all ordered indices flattened into a single Euclidean index.
+For a list this gives a stack over rows. A tilde denotes the
+population definitions obtained by replacing $\pi_n$ by $\pi$.
+We use $d^{-0.48}$ as the basic frame error.
+
+\paragraph{Input and row estimates.}
+By matrix Bernstein on all characters of degrees through
+$k$ the empirical Gram matrix differs from the identity
+by $d^{-c}$. For the smaller list
+\begin{equation}\label{eq:y}
+ \|\Gram-I\|+|\pi_n Y|\pl d^{-1-\epsilon/2},
+ \qquad |y_0|\lesssim b M^{-1/2}d^{-1}.
+\end{equation}
+Use $\E\chi Y=0$ and bounded differences of the Euclidean
+norm for the second term in the first bound. For a sufficiently
+high fixed order $j$,
+\begin{equation}\label{eq:last}
+ \|H_j(z)\|+\sqrt M\|L_j(z)\|\le b^{-1}d^{-c}
+\end{equation}
+uniformly at arbitrary rows, where $H_j$ uses the empirical
+inner product. Indeed for the unprojected derivative the
+operator squared is the kernel
+$(x^\top x'/d)^j$ times bounded multipliers on the two sides.
+Off the diagonal, $|x^\top x'|/d\pl d^{-1/2}$ simultaneously
+on the polynomial sample; on the diagonal the contribution
+to operator norm is $O(1/n)$. Take $j\ge 10k+20$.
+For any fixed $j\ge1$ the corresponding norm bound is
+$O_j(d^{-1/2})$ since the degree-one tensor covariance has
+norm $O(1/d)$ and Schur multiplication by a correlation
+matrix is a contraction in operator norm. For $j=0$ the
+bound is constant. Here we used the row estimates of
+\cite{parity} giving $B^2\asymp m/d^l$ on level $l$.
+When testing derivatives in $j\le k$ unit directions the
+bound improves to $O(d^{-j/2})$ by the empirical Gram bound
+on degree-$k$ polynomials applied to products of linear forms.
+All these bounds apply in population as well to the tilded
+operators, by the corresponding one-row estimates.
+
+\paragraph{A held-out Gaussian row.}
+Conditional on a typical sample, for a standard Gaussian $z$
+independent of that sample and given test vectors $u,v$ in
+the empirical and low coefficient spaces, respectively,
+\begin{equation}\label{eq:held}
+ |H_j(z)u|\pl b^{-1}\|u\|_n,\qquad
+ |L_j(z)v|\pl m^{-1/2}|v|
+\end{equation}
+except with arbitrarily small polynomial probability. This
+is needed for any fixed finite list of orders. For the second
+moments, first consider the population kernel
+\[
+ K_j(x,x')=\E_z\ip{\widetilde H_j(z)(x)}
+                               {\widetilde H_j(z)(x')},
+\]
+where the inner product sums all derivative indices.
+Its operator norm is $O(b^{-2})$ by the random-row lemma in
+\cite{parity} and its diagonal is bounded by sign symmetry and
+the trace bound there. Its empirical operator norm on the
+sample is $O(b^{-2})$ with high probability: take the feature
+map of this positive kernel and apply matrix Chernoff to the
+average of the outer products. The individual norms are
+$O(1/n)$ after division and $n/b^2$ grows by a power.
+For completeness the large ambient dimension is harmless:
+for independent $0\le X_i\le K I$, $U=\sum\E X_i$, trace
+Laplace concentration \cite{tropp} gives
+\[
+ \Pp\{\|\textstyle\sum X_i\|>s\}\le
+ \frac{u e^{u\|U\|}\tr U}{e^{\theta s}-1},
+ \qquad u=(e^{\theta K}-1)/K ,
+\]
+by subtracting the identity inside the trace. Use $\theta=1/K$
+and $s=C/b^2$. Projecting off the empirical low space only
+decreases the operator bound. For $L_j$ use the population
+bound for $\widetilde L_j$ plus the test of $\widetilde H_j$
+against $\chi^\top\Gram^{-1}B^{-1}v$, with second moment at
+most $C b^{-2}M^{-1}|v|^2$. Thus the second moments in
+\eqref{eq:held} have the claimed scales without logarithms.
+To get the tails apply Gaussian Poincar\'e to powers of the
+norm: for dyadic $p$,
+$\||g|\|_{2p}\le\||g|\|_2+C p\,\||\partial g|_{\Fr}\|_{2p}$
+as in \cite{parity}. Iterate up to a fixed high derivative
+order using \eqref{eq:last} there, and take $p$ of order
+$\log d$. The same reasoning gives these bounds for
+$\widetilde H_j$ on the sample before empirical projection.
+
+
+\paragraph{High and low stacks.}
+For any fixed power of $\log d$ bounding
+$\max_i|z_i-z_i^0|$ one has
+\begin{equation}\label{eq:frames}
+ \|HH^\top-\sigma^2 I\|\lesssim d^{-0.48},\qquad
+ \|H_j\|\lesssim d^{-0.48}\quad(j\ge1),\qquad
+ \|L_j\|\pl1\quad(j\ge0).
+\end{equation}
+The high bounds hold also in population for the tilded
+features. We detail the estimates for this width and sample.
+At initialization the proof of the frame lemma in \cite{parity}
+gives population off-diagonal Gram bound
+$\pl\sqrt m/b$ (random partition and column concentration),
+diagonal error $\pl d^{-1/2}$, and derivative stack bounds
+$\pl d^{-1/2}+\sqrt m/b$ by the trace inequality.
+It gives $\|\widetilde L_j\|\lesssim1$ and
+$\|\widetilde L^\top\widetilde L-I\|\pl M^{-1/2}$.
+These estimates use the actual bound $\sqrt m/b$ before the
+specialization to the narrower widths of that paper.
+
+To transfer the stacks to the sample, the squared pointwise
+norm of each stack of tilded high features is $O(m)$:
+unprojected derivatives have bounded squared sum per row,
+and the low part is bounded by
+$\|\widetilde L_j\|\,|B\chi|\lesssim\sqrt m$.
+Thus on each stack, jointly with the low characters, the
+empirical Gram matrix changes by at most $\pl\sqrt{m/n}$ by
+matrix Bernstein. For a high derivative stack alone its
+empirical operator norm is at most its population bound plus
+$O(\sqrt{m/n}\,\poly)$, by applying Bernstein with the actual
+smaller population variance (the Gram error is of order
+$\poly(\|\widetilde H_j\|_{\rm pop}\sqrt{m/n}+m/n)$).
+Projection costs no increase. The empirical low stack
+correction has operator norm $\pl\sqrt{m/n}/\sqrt M$, since
+it is the empirical cross product of tilded high features
+and $\chi$ times $\Gram^{-1}B^{-1}$.
+Taylor expansion in the rows, contracting each higher stack
+against the individual row changes, proves \eqref{eq:frames}
+since $\sqrt m/b,d^{-1/2},M^{-1/2}\lesssim d^{-0.495}$,
+using \eqref{eq:last} for the remainder with a $\sqrt m$
+factor. It also proves, in the whole logarithmic neighborhood,
+\begin{equation}\label{eq:agreement}
+ \|\Emp\widetilde H\chi^\top\|\lesssim d^{-0.48},\qquad
+ \|(\pi_n-\pi)h\|_{\rm stack}\lesssim d^{-0.48}.
+\end{equation}
+Here the first expression denotes the matrix of empirical
+cross products with the low basis and the second the matrix
+of changes to the row coefficients before dividing by $B$.
+
+We shall use the refinement $\|L^\top L-I\|=o(1)$ and
+$\|L_j\|\lesssim1$ when all but rows with
+$|(z_i^0)_{[k]}|\ge(\log d)^{1/4}$ move by uniformly $o(1)$.
+On the exceptional set the initial population low stacks
+have norm smaller than any inverse logarithm by
+Cauchy--Schwarz, Gaussian tail, the fourth moment version of
+the random-row bound and matrix Chernoff. On its complement
+use the $o(1)$ movement in Taylor expansion. Likewise for
+the stack of first low derivatives weighted by
+$1+|(z_i^0)_{[k]}|^k$ on this complement the bound is constant:
+the squared mean on each unit vector is $O(1/m)$ per row by
+Cauchy--Schwarz, and the individual squared operator bound
+after logarithmic truncation is $\pl1/M$. The empirical
+changes above preserve all these estimates. They apply with
+any one or two rows deleted.
+
+
+\paragraph{Target derivatives.}
+Write $c_k=|\E\phi^{(k)}(G)|$ and $r(z)=\nu c_k\prod_{j\le k}z_j$.
+In the same logarithmic neighborhoods,
+\begin{equation}\label{eq:target}
+ |R-r|+|\partial(R-r)|+|\partial^2(R-r)|_{\Fr}\le d^{-c}.
+\end{equation}
+The population version follows by central differences as
+in \cite{parity}. At the initial rows the difference between
+$b\Emp Y\widetilde H_j$ and its population value is
+$\pl b/\sqrt n$ in tensor norm for every needed order.
+Indeed at a fixed row the tilded high feature tensor has
+bounded $L^2$ norm and supremum $\lesssim d^{(k-2)/2}$
+by the size of the low list. Apply rectangular matrix
+Bernstein to the column of all derivative coefficients.
+For the projection correction test $b\widetilde H_j$
+against $\chi^\top\pi_n Y$. This costs $\pl|\pi_n Y|$
+by the unprojected version of \eqref{eq:held}.
+Taylor expansion with \eqref{eq:last} gives the uniform
+claim, applying the same high-order bound to both population
+and empirical versions before multiplication by $b$.
+
+\paragraph{The same tests for a growing row.}
+We record two uniform bounds for later use, with $w$ in
+any fixed polynomial ball and derivatives in physical
+coordinates. First,
+\begin{equation}\label{eq:Ry}
+ \sup_w\big(|\mathcal B(w)|+|\nabla_w\mathcal B(w)|\big)
+       \pl\sqrt{d/n},\qquad
+ \mathcal B(w)=(\Emp-\E)Y\phi(w^\top X).
+\end{equation}
+Use a polynomial-mesh net of logarithmic size $O(d\log d)$
+on the row and unit direction. Each directional derivative
+is subgaussian by boundedness of $Y,\phi'$ and the sign
+linear form. Polynomial pointwise Lipschitz bounds handle
+interpolation. For
+$q_n(w)=\|H(\sqrt d w)\|_n^2$ and
+$q(w)=\|\widetilde H(\sqrt d w)\|_2^2$, we also have
+\begin{equation}\label{eq:q}
+ \sup_w\left(|q_n-q|+|\nabla(q_n-q)|
+                +|(\pi_n-\pi)\phi(w^\top X)|\right)
+        \lesssim d^{-0.48}.
+\end{equation}
+For this estimate the scalar second moment and gradient
+are covered by the same net argument. For the low coefficient
+vector and its Jacobian use rectangular matrix Bernstein at
+each net point. The summand for the Jacobian is
+$\chi\phi'(w^\top X)X^\top$, with norm $O(d^{(k-1)/2})$
+and both matrix variances bounded by $O(d^{k-2})$ since
+$\E XX^\top=I$, $\E\chi\chi^\top=I$. The low coefficient
+summand has no greater bounds. Thus the errors are
+$\pl\sqrt{d^{k-1}/n}+d^{(k+1)/2}/n$ after the union bound.
+Apply \eqref{eq:y} and the projection formula.
+
+
+Finally set $T(w)=\nu\E_X f(X)\phi(w^\top X)$.
+For $|z-z_i^0|\lesssim y$, $1\le y\lesssim\sqrt d$,
+one has
+\begin{align}
+ |R(z)-b T(w)|&\lesssim d^{-c}y^k,\notag\\
+ |\partial(R(z)-b T(w))|
+   &\lesssim d^{-c} y^{k-2}+d^{-0.48} y^{k-1}.
+ \label{eq:Rlarge}
+\end{align}
+For the unprojected difference use the initial value estimate
+and \eqref{eq:Ry}, converting the derivative by $b/\sqrt d$.
+For the subtracted part $b\Emp h(z)\chi^\top\pi_nY$
+each needed derivative has norm at most $d^{-c}$ at
+initialization: subtract the two estimates for $b\Emp YH_j$
+and $b\Emp Y\partial^j h$ about their identical population
+values. Expand this part through order $k-1$.
+The remainder tested on unit directions in order $k$ costs
+$O(bd^{-k/2}|\pi_n Y|)\lesssim d^{-1}$, including when
+one direction is left free by duality. This proves the
+display. The extra factor $1/y$ in the first derivative
+error of order $d^{-c}$ will be needed for direction control.

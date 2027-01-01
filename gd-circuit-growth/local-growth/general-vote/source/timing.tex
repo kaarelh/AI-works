@@ -1,0 +1,230 @@
+\section{Time window and competitors}\label{sec:timing}
+
+Let $N=\log d$, $R_0=\sqrt{2\log m}$, $K=N^{200}$,
+$\Lambda_q=\max_{|z|=1} Q_\emptyset(z)$ and define
+\begin{align*}
+ T&=\frac{d^2}{12\kappa R_0^4\gamma^2\Lambda_q^2},
+ & \tau&=t/d^2,\qquad v=t/T,\\
+ v_0&=\left(1-\frac{\log R_0}{\log m}\right)^{-2},
+ & W&=\frac{10\log q}{\log m},\qquad
+                   \Delta=\frac{q^{-5/2}}{\log m},\\
+ S_q&=\min\{10\log q,(q\rho_q^2)^{-1/4}\},
+ & v_e&=v_0+\frac{S_q}{\log m},\qquad t_{\rm end}=T v_e .
+\end{align*}
+Since $\Lambda_q\to\lambda$ and $S_q\to\infty$,
+this time has the stated asymptotic. The shorter
+window when $\rho_q$ decays slowly will allow us
+to learn all but a vanishing fraction of the gates.
+
+\subsection{Initial arrival times}
+
+Write $D=Q_\emptyset/\Lambda_q$. For each block
+consider two small fixed caps about the signed
+maximizers of its single-block cubic $Q_j^0$.
+Each cap contains a unique maximum of $|D|$, with
+height one. Indeed $Q^0$ is $O(\rho_q)$ close to
+$\Cq_U$ in coefficient norm. The disjoint sum has
+uniformly negative angular curvature at its absolute
+maxima, with a strict gap away from their caps since
+$\sum |z_{I_j}|^3\le\max |z_{I_j}|$ on the sphere.
+The cross perturbation is $O(q^{-1})$ through bounded
+derivatives, and its gradient at each single-block
+maximum is $O(q^{-3/2})$. Thus the peaks move by
+$O(q^{-3/2})$, and their heights agree by symmetry
+across copies. The caps may be chosen disjoint.
+
+For the $m$ independent initial Gaussian vectors
+$\sqrt d\,v_i^0$ restricted to $I$ and divided by $R_0$,
+run the homogeneous equation
+$\dot y=D(y)\nabla D(y)/12$ in $v$ time.
+Give row $i$ time $B_{ij}$ equal to its time to reach
+infinite radius if it starts in one of the two caps
+for $j$, and infinity otherwise. Put
+$B_j=\min_i B_{ij}$ and let $F_j$ be the distribution
+function for one row's time in these caps. Uniformly
+for $|v-v_0|\le 2W$,
+\begin{equation}\label{eq:tail}
+       m F_j(v)\asymp \exp((v-v_0)\log(m)/2),
+                  \qquad F'_j(v)\lesssim N F_j(v).
+\end{equation}
+We recall the hypotheses behind this estimate from
+the Gaussian timing lemma in \cite{clean}. Writing
+$y=r\theta$, the remaining time in a cap is
+\[
+ \mathcal B(y)=r^{-4}J(\theta),\qquad
+ J(\theta)=\int_0^\infty
+        \frac{4e^{-4u}}{D(\theta(u))^2}\,\dif u,\qquad
+   \theta'(u)=\tfrac13\nabla_{\rm sph}\log|D|,\quad
+                                         \theta(0)=\theta.
+\]
+Here $u$ is the logarithm of relative radius.
+At a cap maximum the quadratic term of $J-1$ in
+tangent coordinates is given by
+$M=H(I+H/6)^{-1}$, where
+$H=-\nabla_{\rm sph}^2\log|D|$. The estimate uses
+uniform strict curvature, bounded derivatives, the
+dimension $pq\ll N^{1/10}$ and upper and lower
+positive bounds on $\det(M/2)$. For this determinant
+compare with the \emph{current} disjoint sum
+$\sum Q_j^0$, for which $H=3\,\mathrm{Id}$ off the
+block and only $p-1$ other tangent eigenvalues occur.
+Changing to $D$ and transporting the tangent plane
+costs $O(q^{-1})$ in operator norm. This proves
+the determinant bounds without any factor $q\rho_q$.
+Thus the Gaussian estimate in \cite{clean} gives
+$F_j\asymp R_0^{-1}\exp(-R_0^2v^{-1/2}/2)$ and the
+derivative bound, yielding \eqref{eq:tail}.
+
+As in that lemma, with probability tending to one,
+\begin{enumerate}
+ \item All initial radii are at most $1+Cq\log N/N$.
+ Each $B_j$ is within $W/2$ of $v_0$. The $B_j$ are
+ mutually separated by $10\Delta$, and every other
+ time in each cap pair is at least $B_j+10\Delta$.
+ \item No $B_j$ is within $10\Delta$ of $v_e$.
+ The number with $B_j>v_e$ is $o(q)$. It is zero
+ if $\rho_q=O(q^{-1/2-\delta})$ for some $\delta>0$.
+\end{enumerate}
+For clarity, the first item uses the chi-square
+bound, \eqref{eq:tail} and disjointness of the caps.
+The spacing probabilities are $O(N\Delta)$ per
+pair of blocks and per within-block minimum on
+the localized interval by the same density argument.
+The density of $B_j$ there is bounded by
+$C N m F_j\exp(-mF_j/2)\lesssim N$, proving separation
+from $v_e$. Also
+$\Pp(B_j>v_e)\le\exp(-c\exp(S_q/2))$.
+Use Markov's inequality on the missing fraction, or
+a union bound when $S_q=10\log q$.
+
+\paragraph{A larger gap where it matters.}
+For every $B_j\le v_e$ we additionally have with
+probability tending to one
+\begin{equation}\label{eq:gap}
+  B_{ij}-B_j\ge
+       h_j:=\frac{v_e-B_j+1/\log m}{q S_q^2}
+                   \quad\text{for all nonwinning rows }i .
+\end{equation}
+This uses only $q$ within-block comparisons.
+Condition on the winning value $B_j=v$ in the
+localized interval, and its row. The remaining
+times in this pair are independent with the one-row
+law truncated from below at $v$. Writing
+$h(v)=(v_e-v+1/\log m)/(q S_q^2)$, we have
+$N h(v)=o(1)$ there when $v\le v_e$. Thus the
+conditional failure probability is at most
+$C N h(v)\,m F_j(v)$ by \eqref{eq:tail}.
+On the localized interval the expectation of
+$m F_j(B_j)$ is bounded since its upper tail at
+$u$ is at most $e^{-u}$ for $u$ in the finite range.
+Also
+\[
+   N(v_0-v)_+ m F_j(v)\le C
+\]
+there by \eqref{eq:tail}. Consequently the probability
+of any such failure is $O(1/S_q)$ plus the localization
+failure probability. This proves \eqref{eq:gap}.
+
+\subsection{Why a fitted gate does not immediately win again}
+
+Use the schedule and reference process of \cite{clean}
+with the new $Q_\act$. In scaled weights $z=\sqrt d\,v_i$
+the reference row $\zeta$ follows, with a smooth cutoff,
+\[
+  \frac{\dif\zeta}{\dif\tau}=\kappa S(\zeta)\nabla S(\zeta),
+  \qquad S(z)=\gamma Q_\act(z)-\ell^\top z,\qquad
+  \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta\gamma Q_\act(\zeta).
+\]
+The expectation uses a fresh standard Gaussian starting
+row, without conditioning on the order. The cutoff is
+one for initial norm on $I$ and displacement at most
+$2K$, zero beyond $3K$. The schedule adds blocks in
+order of their $B_j$ below $v_e$, each within $2\Delta$
+of its time, with winning row omitted from the retained
+list by both its crossing and the corresponding switch.
+These are comparisons only. The network continues to
+update every entry. For $y=\zeta_I/R_0$ in time $v$
+the same polynomial field as in the homogeneous
+calculation now uses $Q_\act/\Lambda_q-L_0^\top y$,
+$|L_0|\le N^{-2.8}$. Indeed the proof of the centering
+bound in \cite{clean} needs only a bounded physical
+cubic norm, Gaussian moments in $O(q)$ coordinates and
+$\tau=O(q/N^2)$, all unchanged.
+
+The schedule lemma of \cite{clean} now holds up to
+$v_e$. We detail the verification, particularly
+after removing a term. Before $v_0-W$ the comparison
+with $v+\mathcal B$ costs $O(N^{-2.8})$ in the
+contracting caps and the other rows stay bounded
+by their initial radial or angular gap. Rows of
+radius at most $c W^{-1/4}$ at $v_0-W$, for small
+enough $c$, stay $O(W^{-1/4})$ to the end by the
+uniform radial upper bound. All other rows are
+within $O(\sqrt{q\log N/N})$ of their initial
+cap peak at the start of this short interval,
+by the radius bound and quadratic growth of $J$.
+This is $o(q^{-3/2})$. Hence their directions
+are within $C q^{-3/2}$ of the single-block
+maximizer of $Q_j^0$. As long as block $j$ remains
+active, \eqref{eq:active} implies persistence by
+contraction in log radius, with angular perturbation
+$O(q^{-3}+N^{-2.8})$. The gradient of $J$ has
+size $O(q^{-3/2})$ there, so the time error in
+$v+\mathcal B$ is
+\[
+                 O(N^{-2.8}+Wq^{-9/2})=o(\Delta).
+\]
+Thus the first retained row reaching $|\zeta_I|=K$
+is the next winner at $B_j+o(\Delta)$ in a direction
+tending to the signed copy of $\theta_0$, and the
+remaining list can continue through $B_j+2\Delta$.
+This argument is applied to each prefix before making
+its next switch, with no unplanned late crossing by
+$v_e$ because of the endpoint separation.
+
+For the inductive continuation consider a competitor
+for $j$ at the instant when $j$ is removed.
+If it was in the large-radius group, then
+$r^{-4}\gtrsim h_j$ at removal by \eqref{eq:gap}
+and the time estimate. Here $r=|y|$ and
+$h_j/\Delta\to\infty$ uniformly. The remaining
+horizon is at most $C q S_q^2 h_j$. Let
+$u=|y_{I\setminus I_j}|/r$. We have $u=O(q^{-3/2})$
+initially. While $u\le q^{-9/10}$ and $r\ge1$,
+\eqref{eq:removed} and the field equation give
+\[
+ \left|\frac{\dif r^{-4}}{\dif v}\right|
+      \lesssim \rho_q^2,\qquad
+ \frac{\dif u}{\dif v}
+      \le C r^4(\rho_q q^{-3/2}+\rho_q^2 u).
+\]
+The first estimate uses Euler's identity. For the
+second, project the velocity onto the outside
+coordinates and differentiate the denominator.
+The centering error is absorbed since $\rho_q\ge q^{-1}$
+and $q\le N^{1/100}$. Both estimates allow arbitrary
+angular motion \emph{within} block $j$.
+By the choice of endpoint,
+\[
+         q S_q^2\rho_q^2=o(1),\qquad
+             q S_q^2\rho_q q^{-3/2}\le q^{-1}.
+\]
+Thus the change of $r^{-4}$ is $o(h_j)$, and
+integration and Gronwall keep $u=O(q^{-1})$,
+closing the provisional bounds. If $r$ drops below
+one the bounded-radius comparison suffices. This
+prevents a second crossing in a fitted block,
+uniformly across all subsequent switches.
+
+In particular the envelope of \cite{clean} is valid:
+one can take $R_0\le h_0\lesssim K$ bounding the
+retained norms on $I$, with
+$\int h_0^4\,\dif\tau\lesssim q^4\log N$.
+The same integration uses $r\lesssim\Delta^{-1/4}$
+for removed competitors and $\dot r\asymp r^5$
+for large active ones. Derivatives of $S$ through
+order three have Frobenius norms $O(h_0^{3-l})$
+in order $l$ in unit neighborhoods, by boundedness
+of the physical cubic coefficient norm. All estimates
+apply to additional deletions from the lists, omitting
+a crossing if its winner was deleted.

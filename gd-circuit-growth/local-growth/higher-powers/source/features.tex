@@ -1,0 +1,223 @@
+\section{The low and high parts of the random features}
+\label{sec:features}
+
+Use $\Phi=\phi(W^0X)$. Decompose the vector in population
+Fourier levels:
+\[
+            A=\E_X\Phi\chi^\top,\qquad Q=\Phi-A\chi .
+\]
+For a subscript $i$ on these vectors let $w_i$ denote row $i$
+of $W^0$, written as a column. Define
+\[
+            D_i(X)=\phi'(w_i^\top X)X,\qquad
+            c_1=\E\phi'(G),\qquad
+            D_c(X)=(D_i(X)-c_1 X)_{1\le i\le m}
+\]
+where the last vector has length $md$ and $G$ is standard normal.
+For a vector-valued function $v$ put
+$[v]=\sup_{|b|\le1}\|b^\top v\|_2$, and use $[v]_n$ for the
+empirical analogue. Denote empirical RMS by $\|\cdot\|_n$.
+We will use both population and sample bounds. In the proof
+we use the standard Gaussian concentration and Gaussian matrix
+norm estimates \cite{versh}, the Boolean hypercontractive
+inequality \cite{od}, and matrix Bernstein and Rademacher
+series bounds \cite{tropp}.
+
+\begin{lemma}\label{lem:features}
+With high probability $A$ has a polar factorization
+$A=S\Lambda$ with $S^\top S=I_D$ and
+$\Lambda=(A^\top A)^{1/2}$ satisfying
+\begin{equation}\label{eq:low}
+     \Lambda\succeq c r I,\qquad
+     |\Lambda e_S|\le C r\quad (|S|=k),
+\end{equation}
+where $e_S$ is the corresponding character coordinate vector.
+For a constant $\sigma^2>0$, the population and empirical second
+moment matrices of
+\[
+                   (\chi,Q,Y_+)
+\]
+are within small operator error of
+$\diag(I_D,\sigma^2 I_m,\|Y_+\|_2^2)$.
+The following quantities are also small:
+\begin{equation}\label{eq:masks}
+ m^{-1/2}[D_c]_n,\qquad
+       \max_i|\Emp D_i Y_+| .
+\end{equation}
+In addition $[X]_n\le C$, $\max_{\rm sample}|Y_+|\le P$
+and, simultaneously for all $v\in\R^d$,
+\begin{equation}\label{eq:maskchange}
+ [\min(1,|v^\top X|)X]_n
+                      \le C\sqrt{d/n}+P|v| .
+\end{equation}
+\end{lemma}
+
+\subsection{Fourier eigenvalues}
+
+For a Gaussian row $w$ and $g_w(X)=\phi(w^\top X)$, the
+population covariance operator $\E_w g_w\otimes g_w$ on
+$L^2(X)$ is diagonal in the Walsh characters by sign symmetry
+of the row. Its eigenvalue at $S$ is
+$\lambda_S=\E_w \langle g_w,\chi_S\rangle^2$.
+Write $a_j$ for the orthonormal Hermite coefficients of
+$\phi$ under the standard Gaussian measure. Then
+\begin{equation}\label{eq:spectrum}
+ \lambda_S=\sum_{j\ge0}a_j^2\,\Pp(\text{the set of indices
+ drawn an odd number of times is }S)
+\end{equation}
+where the summand uses $j$ independent uniform draws from
+$\{1,\ldots,d\}$. Indeed the kernel at $x,y$ is
+$\sum_j a_j^2(x^\top y/d)^j$ by the Gaussian Hermite
+identity \cite{jan}. Expanding the power gives
+\eqref{eq:spectrum}.
+
+All even coefficients vanish. For odd $j$, $a_j\ne0$.
+Integration by parts gives $\sqrt{j!}\,a_j=\E\phi^{(j)}(G)$.
+To see why this is nonzero, write $\phi'(x)=\operatorname{sech}^2 x$.
+Its Fourier transform is nonnegative and positive near zero,
+since substitution $u=e^{2x}$ and the beta integral give
+\[
+    \int_{\R}\phi'(x)e^{itx}\,\dd x
+       =2\int_0^\infty\frac{u^{it/2}}{(1+u)^2}\,\dd u
+       =2|\Gamma(1+it/2)|^2 .
+\]
+Move the remaining $j-1$ derivatives to the Gaussian density.
+Fourier inversion of that density gives an integral with sign
+$(-1)^{(j-1)/2}$ and nonzero absolute value. Also
+$\sum_j (1+j)^p a_j^2<\infty$ for every fixed $p$, by the
+Hermite derivative identity applied to the bounded derivatives
+of $\phi$.
+
+For odd $l=|S|\le k$ the term with $j=l$ in
+\eqref{eq:spectrum} is $l!a_l^2 d^{-l}$. When $j\ge l+2$,
+the event requires the $l$ given indices and at least two
+additional draws equal to one another. A union bound over
+the positions gives probability at most $j^{l+2}d^{-l-1}$.
+For odd $|S|>k$ simply require the occurrence of $k+2$ specified
+indices. Thus
+\begin{align}
+     \lambda_S&=l!a_l^2d^{-l}+O(d^{-l-1})
+                          &&(l\le k\text{ odd}),\notag\\
+     \lambda_S&\le C d^{-k-2} &&(|S|>k).
+                                                  \label{eq:lambda}
+\end{align}
+In particular the expected squared length of the projection
+of $g_w$ outside the low space is $\sigma^2+O(1/d)$ with
+$\sigma^2=\sum_{j>k}a_j^2>0$.
+
+Each row of $A$ has norm at most one. After scaling the
+columns by $\lambda_S^{-1/2}$ the rows are isotropic and
+have squared norm bounded by $C d^k$. Matrix Bernstein gives
+the normalized Gram matrix of these rows within small operator
+error of identity since $m\ge d^{k+\delta}$. This proves
+\eqref{eq:low}.
+
+\subsection{Population estimates for many rows}
+
+We use the following simple device for covariance bounds when
+the ambient space can be exponentially large. If $Z_i$ are
+independent positive operators of rank bounded by a polynomial,
+$\|Z_i\|\le C$, and $Z=\sum_i Z_i$ with polynomially many
+terms, then
+\begin{equation}\label{eq:psd}
+        \E\|Z\|\le 2\|\E Z\|+C'\log d .
+\end{equation}
+Indeed symmetrization bounds the expected centered norm by
+$2\E\|\sum_i\epsilon_i Z_i\|$, with independent random signs
+\cite{lt}. Given the summands, their ranges together span at
+most polynomial dimension. The matrix Rademacher series bound
+on that span and $Z_i^2\preceq C Z_i$ give an upper bound
+$C'\sqrt{\log d}\sqrt{\E\|Z\|}$ for the expected centered norm.
+This proves \eqref{eq:psd}.
+
+Apply this to $Q_i\otimes Q_i$ for any fixed subset of rows,
+where $Q_i$ is viewed as a vector in $L^2(X)$. By
+\eqref{eq:lambda} the sum of the expectations has norm at
+most $C m d^{-k-2}$. Thus $[Q]\le P$ with high probability
+by Markov. Moreover the diagonal entries of $\E_X QQ^\top$
+are simultaneously within small error of $\sigma^2$, by
+Gaussian concentration since the map $w\mapsto g_w$ is
+$1$-Lipschitz to $L^2(X)$. For the label term,
+$\E_{W^0}|\E_X QY_+|^2\le C m d^{-k-2}$ as well.
+
+We show that the off-diagonal part $Z$ of $\E_X QQ^\top$
+has small norm. Split the index set randomly into two parts
+$I,J$ by independent fair signs. The $I,J$ block norm is at
+most $\|Z\|$ and its conditional mean over splits is at least
+$\|Z\|/4$: averaging the zero-extended blocks gives $Z/4$.
+Consequently when $\|Z\|>0$ at least a fixed fraction of
+splits have block norm at least $\|Z\|/8$. It suffices to prove
+a high probability bound for a fixed split with estimates
+uniform in its choice.
+
+Condition on the rows in $I$, with $[Q_I]\le P$. The columns
+of the block are independent vectors $v=\E_X Q_I Q_j$ for
+$j\in J$. The conditional second moment of $v$ has norm
+at most $P d^{-k-2}$ by \eqref{eq:lambda}, and trace at most
+$P m d^{-k-2}$. Also $|v|$ is $P$-Lipschitz in the row $w_j$.
+Truncate these lengths at
+$P(\sqrt{m d^{-k-2}}+1/\sqrt d)$, increasing $P$ as necessary.
+Gaussian concentration gives negligible probability of changing
+any column. Matrix Bernstein applied to the sum of the truncated
+outer products gives small operator norm, since both the
+summand bound and the sum of the expected matrices in norm
+are $O(Pd^{-\delta})$. This bounds the squared block norm
+and proves the claim.
+
+For the derivative estimate, let $D(w,X)=(\phi'(w^\top X)-c_1)X$.
+For each row the map $g\mapsto \E_X D(w,X)g(X)$ has operator
+norm at most $C$ by the input covariance. The expected
+Gram operator of this map on $L^2(X)$ has kernel bounded
+at $x,y$ by
+\[
+              C d\,|x^\top y/d|^3 .
+\]
+Indeed the centered derivative is even and has no Hermite
+component below degree two. The input inner product supplies
+the last power. The Hilbert--Schmidt norm of the kernel is
+$O(d^{-1/2})$ by sign moments. Thus \eqref{eq:psd} yields
+$[D_c]^2\le P(1+m/\sqrt d)$ with high probability. Also
+$\E_w|\E_X D(w,X)Y_+|^2\le C d^{-1/2}$.
+The length inside this expectation is $C$-Lipschitz in $w$.
+Indeed test against a unit input direction and use the bounded
+second derivative of $\phi$, Cauchy--Schwarz and the fourth
+moments of two linear forms in $X$. Since $\E_X XY_+=0$,
+Gaussian concentration proves that $\max_i|\E_X D_iY_+|$
+is small.
+
+\subsection{Transfer of the estimates to one sample}
+
+Conditional on these initial features, the row projections
+of $A\chi$ and $u^\top\chi$ have $p$th moment norms bounded
+by $(p-1)^{k/2}$ for $p\ge2$, by hypercontractivity and their
+$L^2$ bounds. Truncating them at a sufficiently large $P$
+therefore has negligible effect on population moments and on
+all sample values with high probability. Here one may take
+$p$ of order $\log d$ to get any required inverse polynomial
+tail, and all functions are polynomially bounded pointwise.
+On this event the squared length of $(\chi,Q,Y_+)$ is at most
+$P m$. Its population second moment has bounded norm, so matrix
+Bernstein gives small operator error of its empirical moment
+since $n\ge m d^\delta$. For $D_c$ the squared length bound is
+$C m d$ and the population second moment norm is at most
+$P(1+m/\sqrt d)$. The same argument gives
+$[D_c]_n^2\le P(1+m/\sqrt d + m d/n)$.
+Concentration of each vector mean $\Emp D_i Y_+$ follows
+from the squared length bound $P d$ after truncation, for
+instance by rectangular matrix Bernstein and a union bound.
+This proves \eqref{eq:masks}.
+
+Finally, uniformly over subsets $I$ of the sample, with
+high probability
+\[
+          \|\Emp {\bf1}_I XX^\top\|\le C(d+|I|\log d)/n .
+\]
+For each subset use a quarter-net of the unit sphere of
+cardinality at most $9^d$ and the exponential moment of the
+square of a unit projection. Union bound over the subsets of
+each size, then extend the quadratic estimate from the net.
+For the full sample alone the net argument gives $[X]_n\le C$.
+Apply the subset estimate to
+$I=\{x:\min(1,|v^\top x|)^2>t\}$ and integrate from zero to
+one, using $\Emp |v^\top X|^2\le C|v|^2$.
+This proves \eqref{eq:maskchange} and Lemma~\ref{lem:features}.

@@ -1,0 +1,187 @@
+\section{The five-bit exception}\label{sec:five}
+
+This section concerns only $k=5$ and the prototype
+$R$, taking the positive majority sign except at unanimity.
+Let
+\[
+  H(s,r)=P\phi(s S+rG),\qquad Y_0=PR=R-S/4,\qquad
+              J(a,s,r)=\tfrac12\|Y_0-aH(s,r)\|_2^2 .
+\]
+By symmetry the deterministic path in \eqref{eq:gaussian}
+uses five equal weights $s$, a Gaussian weight $r$ and
+readout $a$, starting at
+\begin{equation}\label{eq:seed}
+  s=\tau,\quad r=1,\quad a=(5c_3/(2\sigma^2))\tau^3,
+                        \qquad \tau=1/\sqrt{5d}.
+\end{equation}
+More generally allow a target $cR$ with $0<c\le1$
+and use $ca$ for the physical readout. Then $J$ is
+multiplied by $c^2$ and \eqref{eq:seed} is unchanged
+in the normalized variables. The rates on $a,s,r$
+for gradient flow of $J$ are respectively $1,c^2/5,c^2$
+by the chain rule, since five separate equal entries
+are trained. We use $c=1$ in Theorem~\ref{thm:main}.
+
+The triple and quintic coefficients of $R$ are respectively
+$-1/4,1/4$. The same coefficients of $\phi(s S)$ at $s>0$
+are $-b(s),v(s)$ where, with $x=\tanh s$,
+\[
+    b(s)=\frac{2x^3(1+x^2)^2}{(1+3x^2)(1+10x^2+5x^4)},
+       \qquad \frac{v(s)}{b(s)}=4\big(1-(1+x^2)^{-2}\big).
+\]
+These follow by counting the 32 inputs and using the
+addition formula, as in \cite{five}. The ratio has strictly
+positive derivative and equals one at
+\[
+          s_*=\operatorname{arctanh}\sqrt{2/\sqrt3-1}.
+\]
+Hence $Y_0=a_* H(s_*,0)$ with $a_*=1/(4b(s_*))$.
+In particular $6<a_*<6.1$ by substitution, using for
+example $1.7320508<\sqrt3<1.7320509$.
+The corresponding linear correction for $R$ is negative,
+since $a_*\phi(s_*)>1$ at $S=1$.
+
+\begin{proposition}\label{prop:five}
+For every $0<c\le1$ the flow from \eqref{eq:seed} for every sufficiently small
+$\tau>0$ converges to $(a_*,s_*,0)$. After resetting
+at $5s^2+(r-1)^2=\rho^2$ for a sufficiently small fixed
+$\rho>0$, the convergence is uniform over all sufficiently
+small starting scales and $c$ in any fixed compact subset of $(0,1]$.
+\end{proposition}
+
+We prove this by adapting the trapping argument of
+\cite{five}. The larger readout and smaller hidden
+weight here require different boundaries.
+Set $w=r^2$ and define
+\begin{align*}
+ T(s,w)&=\E Y_0 H(s,r),&Q(s,w)&=\|H(s,r)\|_2^2,\\
+ P_a&=2T_s-a Q_s,& R_a&=2T_w-a Q_w .
+\end{align*}
+The derivatives at $w=0$ are right derivatives.
+The equations in these coordinates are
+\begin{equation}\label{eq:flow}
+      \dot a=T-aQ,\qquad \dot s=c^2 a P_a/10,\qquad
+                         \dot w=2c^2 aw R_a.
+\end{equation}
+The original flow is global by loss descent bounding
+the path length on every bounded interval.
+We have $r\ge0$ by symmetry and uniqueness.
+
+\paragraph{Growth to $s=.4$.}
+Put $e=aQ/T$ where $T,Q>0$ and define
+\[
+ U_e=2Q T_s-eT Q_s,\quad V_e=2Q T_w-eT Q_w,\qquad
+ D_e=(Q T_s-T Q_s)U_e+20w(Q T_w-T Q_w)V_e .
+\]
+Then $P_a=U_e/Q$, $R_a=V_e/Q$, and
+\[
+          \dot e=Q(1-e)-c^2 e^2 D_e/(10Q^3).
+\]
+All decimals in the proof are exact rationals.
+
+\begin{lemma}\label{lem:start}
+In both regions
+\[
+ \begin{array}{ll}
+  \mathrm I&0<s\le.025,\qquad .995\le w\le1,\\
+  \mathrm{II}&.025\le s\le.4,\qquad
+                          1-5.7s^2\le w\le1-2s^2
+ \end{array}
+\]
+we have $Q,T>0$, $D_{1.01}>0$, and for every $0\le e\le1.01$
+we have $U_e>0$. For these $e$ the ratio $10wV_e/(sU_e)$
+lies strictly between $-5.7$ and $-2.1$ in I.
+In II it is greater than $-5.7$ on the lower boundary
+and less than $-2$ on the upper boundary.
+\end{lemma}
+
+The appendix gives the computer-assisted proof of this
+and the next lemma. At the start
+$T=(5c_3/2)\tau^3+O(\tau^5)$ and
+$Q=\sigma^2+O(\tau^2)$ by Taylor expansion and the ten
+triple coefficients. Thus $e=1+o(1)$.
+The lemma keeps $0<e<1.01$ and $\dot s>0$ on the two
+regions. Since $\dd w/\dd s=20w V_e/U_e$, in I we have
+\[
+      1-5.7(s^2-\tau^2)\le w\le1-2.1(s^2-\tau^2).
+\]
+These bounds keep $w$ in I and give entry to II at
+$s=.025$ for small $\tau$. Then the two boundary tests
+keep $w$ in II through $s=.4$.
+Every intermediate value is reached in finite time.
+Indeed for $s$ bounded away from zero in these regions,
+$T$ and $U_e$ are bounded below and $Q$ is bounded
+above, so $\dot a=T-aQ$ gives a positive lower bound
+for $a$ after one unit of time. This works uniformly
+for $c$ bounded away from zero after the reset in I since there $|1-r|\le5.7s^2$
+and hence the reset has $s\asymp\rho$.
+
+\paragraph{The compact trapping region.}
+For $.35\le s\le1.1$ put $W(s)=1-2s^2$ through $.5$,
+then interpolate linearly in the following table.
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ s& .5&.55&.6&.65&.7&.75&.8&.85&.9&1&1.1\\\hline
+ W& .5&.43&.35&.27&.20&.14&.10&.07&.05&.03&.02
+\end{array}
+\]
+Define three readout bounds
+\begin{align*}
+ L(s)&=1.8(\min(s,.65)-.35)+3.2(\min(s,1.05)-.65)_+,\\
+ C(s)&=\max(2.25,6.397-7.54(s-.45)_+),\\
+ B(w)&=\max(3.8,6.397-5w).
+\end{align*}
+Our compact region $\mathcal K$ is given by
+\[
+   .4\le s\le1.1,\qquad
+   0\le w\le W(s),\qquad L(s)\le a\le\min(C(s),B(w)).
+\]
+\begin{lemma}\label{lem:trap}
+Using the vector field \eqref{eq:flow}, with each
+incident slope at a breakpoint, the following hold.
+\begin{enumerate}
+  \item In II for $s\ge.35$, $\dot a-L'\dot s>0$
+    on $a=L(s)$. At $s=.4$ in II, $1.01T/Q<B(w)$.
+  \item In $\mathcal K$, $\dot s>0$ on $s=.4$,
+    $\dot s<0$ on $s=1.1$, and
+    $\dot w-W'\dot s<0$ on $w=W(s)$.
+  \item In $\mathcal K$ we have $\dot a-L'\dot s>0$
+    on $a=L(s)$, $\dot a-C'\dot s<0$ on $a=C(s)$
+    and $\dot a-B'\dot w<0$ on $a=B(w)$.
+  \item Throughout $\mathcal K$, $T,Q>0$ and
+                      $2Q T_w-T Q_w<0$.
+\end{enumerate}
+\end{lemma}
+
+Since $a>0=L(.35)$ at $s=.35$, the first test ensures
+$a\ge L(s)$ through $s=.4$. There $a<1.01 T/Q<B(w)\le C(s)$,
+so the trajectory enters $\mathcal K$. The other tests
+keep it there, using invariance for $w=0$.
+The gradient in the original variables tends to zero
+by boundedness, uniform continuity and finite integral
+of its squared norm. Every limit point has $a=T/Q$,
+which forces $r=0$ by the last test. At $r=0$ the
+minimized loss is $(\|Y_0\|_2^2-T^2/Q)/2$ with
+\[
+               Q/T^2=\frac{16(10+\theta^2)}{(10+\theta)^2},
+                   \qquad \theta=v(s)/b(s).
+\]
+Its derivative vanishes only at $\theta=1$, giving
+$s=s_*$ and $a=a_*$. Loss convergence on $\mathcal K$
+is uniform over compact sets of allowed $c$ by compactness,
+continuity at each fixed time
+and monotonicity. The unique zero there gives uniform
+parameter convergence as well. Combined with the bounded
+time from reset to entry, this proves
+Proposition~\ref{prop:five}.
+
+
+In particular $cR$ also satisfies the local test of
+\cite{successive} for every fixed $0<c\le1$. The
+cubic maximum is unique and strictly nondegenerate
+as above. The unrestricted Hessian at the fit is
+positive definite by the five-bit computation in
+\cite{analytic}, since the ratio $v/b$ has strictly
+positive derivative at $s_*$ and the exact projected
+readout $ca_*$ is nonzero. The convergence just proved
+is the remaining condition.

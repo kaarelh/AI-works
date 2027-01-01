@@ -1,0 +1,132 @@
+\section{From small training error to small test mean square}
+\label{sec:transfer}
+
+The first norm estimate in Lemma~\ref{lem:law} does
+not by itself exclude large errors on a small set.
+We now prove that on the same parameter balls, with
+high probability,
+\begin{equation}\label{eq:transfer}
+           \|F_\theta-f\|_2\le\|F_\theta-f\|_n+\sm .
+\end{equation}
+The point is that the approximation in the proof of
+Lemma~\ref{lem:law} was already in second norm. Its
+approximating class has controlled Rademacher averages
+on \emph{arbitrary} point sets. We give the short
+relative-deviation argument to specify precisely which
+bounds on the class are needed.
+
+\paragraph{The class.}
+Condition on the initial matrices with $\|V^0\|\le C$.
+Let $\mathcal H$ be the approximating class from
+\eqref{eq:approx} with the restriction of the nonlinear
+remainder to $J$ in the second term, translated by
+$-f$. For each $F_\theta-f$ there is one $h\in\mathcal H$
+within $\sm$ in both second norms simultaneously, on
+the approximation events. The pointwise envelope of
+$\mathcal H$ is at most
+$D=C B^2\sqrt m$. Indeed the first term in
+\eqref{eq:approx} costs $O(B\sqrt m)$ and the
+linearized and retained remainder terms cost at
+most $C B^2\sqrt d$ by the operator norm and
+$|X|=\sqrt d$. On any list of $1\le l\le 2n$ points
+the estimates for arbitrary samples above give
+\begin{equation}\label{eq:radany}
+ \E_{\varepsilon}
+   \sup_{h\in\mathcal H}\left|
+       l^{-1}\sum_{i=1}^l \varepsilon_i h(x_i)\right|
+        \le A/\sqrt l,\qquad
+      A=C B^4\sqrt m\,(\log d)^{C'}
+\end{equation}
+for independent fair signs $\varepsilon_i$. Use
+$d^{5/4}\le\sqrt m$, enlarge $A$ for the translation,
+and take the negligible mesh and truncation sizes there
+as small inverse powers of $nd$ if necessary. The
+exponent in the logarithm is fixed. In particular $D\le A$
+and $A/\sqrt n$ is inverse polynomial.
+
+\paragraph{A supremum norm cover.}
+On any list of $2n$ points, for $d^{-10k}\le t\le 2D$,
+the log covering number in maximum norm at radius $t$
+is at most
+\begin{equation}\label{eq:fat}
+                         C(A/t)^2\log^2 d .
+\end{equation}
+This also holds for every subclass with centers in the
+subclass. To check it, take a finite $t$-separated set
+of its evaluation vectors. A witness is a subset of
+positions with a threshold at each from a grid of mesh
+$t/8$ in $[-2D,2D]$, such that all choices of being
+above or below these thresholds with margin $t/4$
+are realized. A witness of size $l>0$ implies
+$t/4\le A/\sqrt l$ by taking the sign test
+\eqref{eq:radany} on its positions and subtracting the
+thresholds, whose signed expectation is zero.
+
+At any node of size $b\ge2$ in a recursive partition of
+the separated set, each pair is separated with this
+margin at some position and grid threshold. There are
+at most $P=C n(1+D/t)$ such tests. Some test separates
+at least $b^2/(4P)$ pairs, so both children, formed
+by retaining just vectors on the two sides with this
+margin, have size at least $b/(4P)$. Count witnesses
+including the empty one. Their number for the parent
+is at least the sum for the children. Indeed common
+witnesses cannot involve the split position, and each
+can also be augmented by that position with the split
+threshold, yielding distinct witnesses in neither child.
+Thus with $b_0$ initial vectors there are at least
+$2^{\lfloor\log b_0/\log(4P)\rfloor}$ witnesses, by
+continuing a full binary tree to that depth. There
+are at most $(1+P)^{1+16 A^2/t^2}$ by the size bound.
+This proves \eqref{eq:fat} by a maximal separated set.
+
+\paragraph{A paired comparison.}
+Take two independent samples of $n$ inputs, and write
+$\|\cdot\|_n'$ for the second empirical norm.
+Condition on the pooled list, then independently switch
+each pair of corresponding examples with probability
+one half. We show that except with probability $o(1)$
+\[
+ \sup_{h\in\mathcal H}
+                 \big|\|h\|_n-\|h\|_n'\big|
+                             \le C A(\log d)^2/\sqrt n+O(d^{-10k}).
+\]
+Indeed let $\mathcal H_r$ restrict the pooled second
+norm to at most $r$. For two functions $h,g$ in this
+class differing by at most $t$ in maximum norm, the
+difference of their two signed squared-norm discrepancies
+is conditionally subgaussian with scale $C r t/\sqrt n$.
+This follows by summing squares of the coefficients of
+the independent signs, using $|h^2-g^2|\le t(|h|+|g|)$
+at each point. Use successive nets of radii $2D, D,
+D/2,\ldots$ down to between $d^{-10k}$ and $2d^{-10k}$,
+beginning with the zero function added to the class.
+For each consecutive pair of nets take all pairs
+within three times the larger mesh $t$. By
+\eqref{eq:fat} and the subgaussian bound, all their
+discrepancy increments are bounded by
+$C r A\log d/\sqrt n$ except with probability
+$\exp(-c\log^2 d)$ per level, increasing $C$ if needed.
+The leftover increment is $O(r d^{-10k})$ by
+Cauchy--Schwarz. Sum over $O(\log d)$ levels, and
+take $r$ on a dyadic grid from $2D$ down to
+$d^{-10k}$. Divide the squared-norm comparison by
+$\|h\|_n+\|h\|_n'$, which is at least a constant times
+the chosen $r$ except where both norms are already
+$O(d^{-10k})$. This proves the claim. Switching
+preserves the joint sample law.
+
+Finally, for any $h$ chosen on the first sample, the
+conditional variance of its second-sample mean square
+is at most $D^2\|h\|_2^2/n$. Hence with conditional
+probability at least $3/4$,
+$\|h\|_n'\ge\|h\|_2-2D/\sqrt n$. If the desired
+one-sided comparison for the class failed with
+nonvanishing probability, taking a violating function
+on the first sample would contradict the paired bound.
+One may select from a countable dense subset, since the
+domain is finite. Transferring through the two approximation
+bounds proves \eqref{eq:transfer}. Applying it to the
+empirical conclusion of Section~\ref{sec:motion} finishes
+the proof of Theorem~\ref{th:main}.
+\hfill$\square$

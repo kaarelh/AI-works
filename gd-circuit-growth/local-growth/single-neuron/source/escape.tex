@@ -1,0 +1,152 @@
+\section{Convergence of the flow}
+
+\subsection{Controlling nearly stationary sequences}
+
+Energy dissipation and Cauchy--Schwarz show that for a fixed
+trajectory $|z(t)|\le C(1+\sqrt t)$, where $z=(a,s,r)$,
+and $\int_0^\infty|\nabla J|^2\,\dd t<\infty$.
+Consequently there are times tending to infinity with
+\begin{equation}\label{eq:weighted}
+        (1+|z|)|\nabla J(z)|\to0 .
+\end{equation}
+Otherwise the integral would diverge logarithmically.
+
+Suppose for contradiction that the limiting loss $J_*$ belongs
+to $(0,1/2)$. Along any such sequence of times, since
+$aJ_a=a^2Q-aT$, the identities \eqref{eq:J} give
+\begin{equation}\label{eq:partial}
+       aT\to 1-2J_*=b\in(0,1),\quad a^2 Q\to b,\quad
+                       N/T^2\to b^{-1}-1 .
+\end{equation}
+Moreover $rJ_r\to0$, so
+\begin{equation}\label{eq:ratio}
+       r\partial_r(N/T^2)\to0
+       \qquad\text{provided } |r T_r/T|\text{ stays bounded}.
+\end{equation}
+To see this, write $2J=1-2aT+(aT)^2(1+N/T^2)$
+and use \eqref{eq:partial}.
+
+\paragraph{If the hidden weights approach zero.}
+As $s+r\to0$, the lowest power in the Taylor expansion of
+$\tanh(sS+rG)$ surviving projection is $k$. Indeed all lower
+odd powers vanish under $\Pi$, and the degree-$k$ term has
+nonzero coefficient by Lemma~\ref{lem:target}.
+In the product basis of Walsh characters and normalized
+Hermite polynomials this gives, for positive constants $C_j$,
+\begin{align}
+    T&=s^k(c_k(0)+O((s+r)^2)),\notag\\
+    N&=\sum_{j=1}^k C_j s^{2(k-j)} r^{2j}
+                      +O(r^2(s+r)^{2k}).                 \label{eq:small}
+\end{align}
+In fact the term of Hermite degree $j$ and Walsh degree
+$k-j$ comes from choosing $j$ factors $rG$ and $k-j$
+distinct bits in the $k$th power. The remaining powers
+after expanding in this basis have lower total degree.
+The parity of the basis elements precludes total degree $k-1$.
+The remainders admit differentiation in $r$ with the corresponding
+power bounds, in particular the remainder derivative for $N$
+is $O(r(s+r)^{2k})$. This follows by Taylor expansion under
+the Gaussian expectation and evenness in $r$, using
+$N(s,0)=0$. By Lemma~\ref{lem:target}, $|T_r/T|\le Cr$
+in this region.
+
+Thus \eqref{eq:partial} would require $r/s$ to stay bounded
+above and away from zero. But then \eqref{eq:small} makes
+$r\partial_r(N/T^2)$ bounded below by a positive constant.
+This rules out approach to zero for every odd $k$.
+
+\paragraph{If the hidden weights remain bounded.}
+Pass to a subsequence with $s,r$ converging. If the limiting
+$s$ is zero and the limiting $r$ is positive, then $T\to0$
+but $N$ stays positive, since $\tanh(rG)$ is not a polynomial.
+If the limiting $r$ is zero and the limiting $s$ is positive,
+$N/T^2\to0$. Both alternatives contradict \eqref{eq:partial}.
+At a finite positive pair we have bounded $rT_r/T$ and need
+$\partial_r(N/T^2)=0$ by \eqref{eq:ratio}. For three bits
+Proposition~\ref{prop:mono} excludes this.
+
+\paragraph{Escape of the hidden weights for three bits.}
+Pass to a subsequence along which $s+r\to\infty$ and $s/r$
+has a limit in $[0,\infty]$. If this limit is infinity then
+the neuron converges in $L^2$ to $\sign S$, with nonzero
+parity coefficient and zero $N$. For zero limit the neuron
+converges to $\sign G$, with zero parity coefficient and
+positive $N$. Both contradict \eqref{eq:partial}.
+
+For a finite positive limit $y$ we have $r\to\infty$,
+and the neuron converges to $\sign(yS+G)$.
+We justify passing to the limit in the necessary derivative.
+The identities
+\begin{equation}\label{eq:dilate}
+   rT_r=\E (G^2-1)YF,\qquad
+   rN_r=\E(G^2-1)R^2
+\end{equation}
+follow by integration by parts in $G$. For the second, note
+that $r\partial_r F=G\partial_G F$ and $G\partial_G$
+preserves the span of the lower degrees and parity, so
+$\langle R,G\partial_G F\rangle=\langle R,G\partial_G R\rangle$.
+These expectations converge by dominated convergence and
+finite-dimensionality of the removed polynomial space.
+The limiting $T$ is strictly positive by the divided-difference
+calculation with variance one. The limit of $r T_r$ is
+strictly negative: it is $-y$ times the derivative in $y$ of
+$\E Y\sign(yS+G)$, by integrating the normal density or by
+rescaling $G$. The same calculation as in
+Lemma~\ref{lem:target} gives strict positivity of that derivative.
+
+In \eqref{eq:split} the first term tends to a positive limit
+since a shifted sign is not affine in $G$. It has nonnegative
+$r$ derivative, and the second term divided by $T^2$ also
+has nonnegative derivative. Thus
+\[
+       r\partial_r(N/T^2)
+           \ge -2(rT_r/T)\,\E_S D(sS,r)/T^2
+\]
+has strictly positive lower limit. This contradicts
+\eqref{eq:ratio}, completing the proof for three bits.
+
+\subsection{Every fixed odd number of bits at small initial scale}
+
+By \eqref{eq:small} and Lemma~\ref{lem:target}, there is a
+small fixed $s_*>0$ such that on $0<s,r\le 2s_*$,
+\begin{equation}\label{eq:smallmono}
+    Q_r=N_r+2T T_r\ge c r(s+r)^{2k-2}>0 .
+\end{equation}
+Indeed $|T T_r|\le C r s^{2k}$ and the terms $j=1,k$
+in \eqref{eq:small} suffice. Thus $r$ is nonincreasing
+in this square because
+$\dot r=\delta(a T_r-a^2 Q_r/2)$. Also
+$\partial_r(N/T^2)=\partial_r(Q/T^2)>0$ there.
+If we start with $s,r<s_*$ and $s$ never reaches $s_*$,
+the preceding argument for bounded hidden weights applies
+and proves convergence to zero loss.
+
+Suppose instead that $s$ first reaches $s_*$ and restart
+the clock there, writing $r_*$ for the current $r$.
+Until $s$ leaves $[s_*/2,2s_*]$ the value of $r$ remains
+at most $r_*$. In this strip $T$ is bounded below, $a$ is
+bounded above by $2/T$ from $J<1/2$, and $a$ is bounded
+below by a positive constant after one time unit by
+$\dot a=T-aQ$. Hence
+\[
+        r(t)\le r_* e^{-c\delta (t-1)_+},\qquad
+                       |\dot r|\le C\delta r
+\]
+by \eqref{eq:smallmono} and smoothness. Set $b=1-aT$.
+Here $N,|N_s|\le C r^2$, $|T_r|\le C r$, and
+\[
+    |\dot s|\le C\delta(|b|+r^2),\qquad
+    \dot b=-T^2 b+aTN-a(T_s\dot s+T_r\dot r).
+\]
+For sufficiently small fixed $\delta$ this gives
+$\frac{\dd}{\dd t}|b|\le-c|b|+Cr^2$ with upper right
+derivatives at zero. Consequently, throughout the strip,
+\[
+        \int_0^t |\dot s|\le C\delta
+             \left(1+\int_0^t r^2\right)\le C'(\delta+r_*^2).
+\]
+Taking the initial $r$ and $\delta$ sufficiently small makes
+this less than $s_*/2$, so the strip is never left.
+It follows that $r,b\to0$, proving Theorem~\ref{thm:main}.
+Uniformity on compact sets in both parts follows by continuity
+at each fixed time and monotone decrease of the loss.

@@ -1,0 +1,252 @@
+\section{Why the error keeps falling}\label{sec:basin}
+
+It remains to prove uniform convergence from the sets
+in Lemma~\ref{lem:entry}. There are two issues at
+infinity. First, a gradient in the physical weights
+can be small even with a large derivative in the
+exponential coordinates. Second, for the threshold
+$\mathrm H$ all inputs ultimately saturate. Thus
+the loss becomes insensitive to Gaussian noise and
+a uniform lower bound on its derivative in the
+variance $w$ would fail. We will bound the total
+possible growth of $r$ by the remaining loss.
+
+\subsection{Three inequalities on the compact boxes}
+
+Use rays from the corner in \eqref{eq:saturate} to
+the outer faces of \eqref{eq:box}. On these rays write
+\[
+            z=u Z,\quad y=u Y',\quad v=v_0+u V,
+                           \qquad 0\le u\le1.
+\]
+Use only faces where $z$ or $y$ is at its upper
+endpoint, or $v$ is at either endpoint. Omitted
+coordinates in the tables are dropped throughout.
+Write $\delta=u$ for $\mathrm H$ and $\delta=1$
+otherwise.
+
+\begin{lemma}\label{lem:region}
+At zero noise on each of these rays we have $T>.12$,
+and the following three conclusions.
+\begin{enumerate}
+\item At $u=1$, $\|g_0-aH\|_2>\epsilon_0+.002$
+for all $a$.
+\item For $0<u\le1$,
+$\partial_u(D/T^2)>0$.
+\item With subscripts $w$ denoting derivatives at
+zero variance,
+\begin{equation}\label{eq:noise}
+             D_w-2D T_w/T>.001\,\delta^2+
+                                   (T_w/T)^2/50
+                            \qquad (0<u\le1).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We detail the interval check in
+\texttt{verification/basin.py}. Keep one atom $x$ per
+pair of opposite group sums by requiring the first
+nonzero entry to be positive. Give it probability
+$\prod_j\binom{n_j}{(n_j+x_j)/2}/16$. All values of
+odd functions on these atoms are extended by oddness,
+so that their inner products are ordinary averages
+with the stated probabilities. Write $h$ for the
+unprojected activation at $r=0$. Put $K=(1+v)/(1-v)$,
+taking $K=1$ when $v$ is absent. Each value of $h$
+is either $v$ or $(1-L)/(1+L)$ where $L=z^j y^k K^l$,
+according to the table below. This follows by expressing
+$e^{-2\theta^\top x}$ in \eqref{eq:saturate}.
+\[
+\begin{array}{c|c|r|r|r}
+  &\text{atoms}& j & k & l\\\hline
+ \mathrm T &x_1>0&x_1/2&0&-x_2\\
+ \mathrm H &x_1=0&x_2&0&0\\
+ \mathrm H &x_1=2&3+x_2&1&0\\
+ \mathrm P_3 &x_1+x_2/2>0&x_1+x_2/2&0&x_2/2\\
+ \mathrm P_2 &x_1=0,\ x_3>-2&1+x_3/2&0&x_3/2\\
+ \mathrm P_2 &x_1=2&2+x_2+x_3/2&1&1+x_3/2
+\end{array}
+\]
+On the remaining atoms take $h=v$. Thus $j+k\ge1$
+in every exponential term. The same table applies with
+noise by replacing $L$ by $L e^{-2rG}$ on the chosen
+atoms and replacing $v$ by $\phi(\operatorname{arctanh}v+rG)$.
+Reflect $G$ as well for the opposite atoms. These
+formulas give continuous functions and first derivatives
+in the compact coordinates into $L^2$ by domination
+by Gaussian exponentials.
+
+At zero noise let $h_0$ be the corner values, and
+form the secant $b=(h-h_0)/u$ and the derivative
+$c=\partial_u h$. On the bounded atoms both equal
+$V$. On the other atoms they are
+\[
+ b=\frac{-2L/u}{1+L},\qquad
+ c=\frac{-2(L/u)(j+k+2ulV/(1-v^2))}{(1+L)^2},
+\]
+where $L/u$ uses the integer power $u^{j+k-1}$.
+Here and below take the term with $V$ to be zero
+when $v$ is absent. Write
+\[
+   R=P b-g_0\ip{g_0}{b}/Y_2,\qquad E=\|R\|_2^2.
+\]
+In the program $R$ is evaluated by a fixed projection
+matrix. Its entry in row $i$, column $j$ is the
+Kronecker delta minus the probability of atom $j$
+times
+\[
+  \sum_l x_{il}x_{jl}/n_l+g_0(x_i)g_0(x_j)/Y_2 ,
+\]
+where $x_i$ here denotes an entire atom. This uses
+symmetry within each group for the linear projection.
+We have
+\[
+    Ph=g_0 T/Y_2+uR,\qquad D=T^2/Y_2+u^2 E .
+\]
+Thus the minimum squared error at $u=1$ is $Y_2 E/D$.
+For the second assertion the program verifies
+\[
+                T\ip{R}{c}-u E\ip{g_0}{c}>0
+\]
+using $\partial_u(uR)$ equal to the same projection
+applied to $c$. This test extends through $u=0$.
+
+Let $h_1=1-h^2$, $h_2=-2h h_1$. At $w=0$ use
+\[
+ T_w=\ip{g_0}{h_2}/2,\qquad
+ D_w-2D T_w/T=\Var(h_1)+u\ip{R-u g_0 E/T}{h_2}.
+\]
+The variance term comes from the squared norm of
+the projected first derivative in $r$, namely
+$G(h_1-\E h_1)$, and the other term uses the
+second derivative. For $\mathrm H$ divide
+\eqref{eq:noise} by $u^2$ before testing it. Here
+$h_1/u=-b(1+h)$ and $h_2/u=-2h(h_1/u)$, so the test
+again extends continuously through $u=0$.
+
+For each face use intervals in its free coordinates
+and $u$, fixing $u=1$ for the boundary check.
+Subdivide any failing box in a least subdivided
+nonconstant coordinate until all tests pass. The
+two sets of tests combined take fewer than 700
+terminal boxes per rule.
+\end{proof}
+
+\subsection{Controlling Gaussian noise}
+
+Let $0\le r\le10^{-4}$ and set $w=r^2$. We claim
+that on the same boxes $T>.11$ and
+\begin{equation}\label{eq:perturb}
+         D_w-2D T_w/T\ \ge\ .0005\,\delta^2+
+                                             (T_w/T)^2/100 .
+\end{equation}
+We give numerical bounds to fix the scale of the
+perturbation. Use $H_j=\phi^{(j)}(\theta^\top x+rG)$
+here for derivatives of the unprojected activation,
+$P_X$ for projection off the linear span of bits alone
+and $m=\E H_1$. Denote evaluation at $r=0$ by a bar.
+Differentiation of Gaussian averages gives
+\begin{align*}
+ T_w &=\ip{g_0}{H_2}/2,\qquad
+ D=\|P_X H_0\|_2^2-w m^2 ,\\
+ D_w-2D T_w/T&=\Var(H_1)+\ip{A}{H_2}-w m\E H_3 ,
+      \qquad A=P_X H_0-g_0 D/T.
+\end{align*}
+Indeed the derivative of the unprojected second
+moment is $\E(H_1^2+H_0 H_2)$, and $\E G H_0=r m$.
+
+For $j=1,2,3,4$ we have
+$|\phi^{(j)}|\le C_j\phi'$ with $C_j=1,2,4,16$
+respectively by direct differentiation. Thus
+$\|H_j\|_2,\|G H_j\|_2\le2 C_j\delta$. For
+$\mathrm H$ use $\phi'(\theta^\top x+rG)\le
+4 L e^{-2rG}$ on each representative where
+$L\le .32u$, then Gaussian moments
+$\E (1+G^2)e^{-4rG}=(2+16r^2)e^{8r^2}$.
+For all other cases use $\phi'\le1$. It follows for
+$j=0,1,2$ that
+\[
+ \|H_j-\bar H_j\|_2\le 2 C_{j+1}r\delta,\qquad
+ \|\E_G H_j-\bar H_j\|_2\le C_{j+2}w\delta .
+\]
+The first bound integrates the $r$ derivative and the
+second integrates the $w$ derivative of the mean.
+In particular $|T-\bar T|\le2w\delta$ and
+$|D-\bar D|\le12w\delta$ by expanding the square.
+Hence $T>.11$, $|D/T-\bar D/\bar T|\le300w\delta$
+and
+\[
+         |T_w/T-\bar T_w/\bar T|\le400w\delta .
+\]
+Also $\|\bar A\|_2\le 10\delta$. For $\mathrm H$ this
+uses $\|\bar H_0-h_0\|_2\le .64u$, so
+$|\bar D-\bar T|=|\ip{P_X\bar H_0}{\bar H_0-h_0}|
+\le .64u$ since $P_X h_0=g_0$. In the other cases
+use $\bar D\le1$.
+
+The variance changes by at most $32w\delta^2$, by
+expanding as squared norm after centering and using
+the mean bound for its linear term. The pairing
+$\ip{A}{H_2}$ changes by at most $1500w\delta^2$.
+Indeed the changes of $\E_G A$ and $\E_G H_2$ have
+norms at most $302w\delta$ and $16w\delta$ respectively,
+and the product of their centered fluctuations costs
+at most $16w\delta^2$ by the first bound on changes.
+The final term $w m\E H_3$ costs at most
+$16w\delta^2$. Thus the left side of
+\eqref{eq:perturb} changes by at most $2000w\delta^2$.
+Using $(x+y)^2\le2x^2+2y^2$ for the ratio on the
+right now proves \eqref{eq:perturb} by
+Lemma~\ref{lem:region}.
+
+\subsection{Trapping and convergence}
+
+Starting at entry, while in the box with $r\le10^{-4}$,
+we have
+\begin{align*}
+  \frac{\dd}{\dd t}\log r
+    &=-a^2(D_w-2D T_w/T)+2a(T_w/T)(T-aD)\\
+    &\le 100(T-aD)^2\le -100\dot J .
+\end{align*}
+The last step uses dissipation of the physical gradient
+flow. Thus $r\le10^{-5}\exp(100\epsilon_0^2/2)<10^{-4}$.
+Moreover $T>.11$ gives $a>0$ by the readout equation
+and $a\le10$ by $\|H\|_2\ge T$ and the error bound.
+At an outer face setting the noise to zero would
+increase the root mean squared error by at most
+$10r\le.001$, contradicting Lemma~\ref{lem:region}.
+The exponential coordinates stay positive at finite
+times. This proves continuation in the box for all time.
+
+Consider any limit point in the closed box with
+$r\in[0,10^{-4}]$, $a\in[0,10]$ and with all
+\emph{physical} gradients tending to zero. They are
+continuous functions in these compact coordinates.
+In particular the readout derivative gives $a=T/D$.
+By \eqref{eq:field} and \eqref{eq:perturb}, $r$ must
+vanish unless $\delta=0$. This exception requires
+$\mathrm H$ at its exact corner and already gives
+zero error since every atom is saturated.
+
+For $r=0$, vanishing physical weight derivatives
+gives $z J_z=y J_y=J_v=0$, omitting missing
+coordinates. Indeed the linear maps from physical
+weights to the logarithms of exponential coordinates
+and the remaining logit are invertible by
+\eqref{eq:saturate}, and $1-v^2$ is bounded below.
+Along a ray with $u>0$ these conditions imply
+$\partial_u J=0$, even when one exponential coordinate
+is zero. But at $a=T/D$ this derivative equals the
+derivative of $(Y_2-T^2/D)/2$, strictly positive
+by Lemma~\ref{lem:region}. The only possibility is
+the corner $u=0$, giving zero error.
+
+Finally on the compact set in question with $J$
+above any fixed positive tolerance the physical
+gradient norm therefore has a positive lower bound.
+Energy dissipation proves a uniform bound on the time
+until the loss is below that tolerance. Together with
+Lemma~\ref{lem:entry} and the diverging observation
+window after reset this proves sufficiency and
+Theorem~\ref{thm:main}.

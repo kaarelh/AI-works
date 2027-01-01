@@ -1,0 +1,161 @@
+\section{A four-variable flow}\label{sec:flow}
+
+Symmetry and uniqueness for the smooth flow imply a preactivation
+$s_1 T+v U+rG$. Use the coordinates
+\[
+     P=16s_1+15v,\qquad D=8v-6s_1,\qquad w=r^2 .
+\]
+Here $P$ measures alignment with the target weights and $w$
+now denotes a scalar variance. The margins at the two positive
+states with $4T+3U=1$ are
+\[
+       x=4s_1-5v=\frac{P-70D}{109},
+       \qquad 3v-2s_1=x+D.
+\]
+The sign of $x$ is initially wrong.
+
+By reflection we can average over states with positive label,
+retaining a standard normal noise coordinate. For
+$i=0,\ldots,4$ and $j=0,\ldots,5$, keep $(T,U)=(2i-4,2j-5)$
+when $n=4T+3U>0$. The resulting 15 states have masses
+$\binom4i\binom5j/256$. Denote expectation by $\av{\cdot}$.
+Within each state set
+\[
+ e=(16U-15T)/10,\qquad m_0=(5T+4U)/2,\qquad
+ B=1-(18T+17U)/64 .
+\]
+The integer $m_0$ is nonnegative on the list. The preactivation
+without noise is
+\[
+         Z=(Pn+5De)/109=nx+m_0D .
+\]
+Since $n,e$ are orthogonal linear forms of squared norms
+$109,109/5$ and $\av{Bn}=\av{Be}=0$, these coordinates
+diagonalize the metric on group-symmetric weights:
+\[
+        \dot P=-109\,\mathcal J_P,\qquad
+        \dot D=-(109/5)\,\mathcal J_D,\qquad
+        \dot w=-4w\,\mathcal J_w,\qquad \dot a=-\mathcal J_a .
+\]
+Indeed the original velocities are
+$-\mathcal J_{s_1}/4,-\mathcal J_v/5,-\mathcal J_r,-\mathcal J_a$
+from the multiplicities of equal entries.
+
+For $j\ge0$ put $M_j(Z,w)=\E_G\phi^{(j)}(Z+\sqrt w G)$.
+The moment derivatives in $Z,w$ are $M_{j+1},M_{j+2}/2$
+respectively, by Gaussian integration by parts, including
+right derivatives at $w=0$. Set
+\begin{align*}
+ b&=\av{n M_0},\qquad c=\av{e M_0},\qquad M=\av{M_1},\\
+ \mathcal T&=\av{B M_0},\qquad
+ \mathcal Q=1-M-wM^2-(b^2+5c^2)/109 .
+\end{align*}
+Then $2\mathcal J=\av{B^2}-2a\mathcal T+a^2\mathcal Q$.
+In fact the linear projection of the neuron is
+$(bn+5ce)/109+rMG$, and its unprojected second moment
+is $1-M$ by $\phi^2=1-\phi'$.
+Putting $R=B+a(bn+5ce)/109$, $H=a(1+2wM)/2$ and
+$S=RM_1+HM_2$, we obtain
+\begin{equation}\label{eq:field}
+ \begin{aligned}
+ \dot a&=\mathcal T-a\mathcal Q,&
+ \dot P&=a\av{nS},&\dot D&=a\av{eS},\\
+ \dot w&=aw\big(2\av{RM_2+HM_3}+2aM^2\big).
+ \end{aligned}
+\end{equation}
+All formulas refer to the physical time of the one-neuron
+flow. It exists globally by energy dissipation, which bounds
+the length traveled on every finite interval by Cauchy--Schwarz.
+
+\subsection{A certificate of convergence}
+
+The rest of the proof uses strict differential inequalities,
+including on the faces of three regions. The numerical part
+checks these inequalities on entire boxes. The files
+\href{verification/check.py}{\texttt{verification/check.py}}
+and \href{verification/check.txt}{\texttt{check.txt}}
+give the entry point and the recorded output. We give the
+equations and enclosure arguments so that the certificate
+can be audited independently.
+
+\begin{proposition}\label{prop:trap}
+Starting at \eqref{eq:init} for all large $d$, $P$ increases
+strictly through the following regions and the solution
+stays within the stated bounds.
+\begin{enumerate}
+ \item For $P\le1$,
+ \[
+    .001\le a/P^3\le .002,\qquad
+    .05\le D/P\le .063,\qquad
+    0\le (1-w)/P^2\le .02.
+ \]
+ Moreover $\dot P/(aP^2)$ is bounded above and away from
+ zero uniformly.
+ \item For $1\le P\le120$, the three variables $a,D,w$
+ are between the piecewise linear bounds in
+ \href{verification/tube.dat}{\texttt{tube.dat}}, described
+ in Section~\ref{sec:central}. Here $\dot P$ is bounded
+ above and away from zero uniformly.
+ \item For $P\ge120$ put $z=\exp(-2x)$. Then
+ \[
+   0\le(a-1)/z\le .30,\qquad
+   .35\le D\le .90,\qquad 0\le w\le2\cdot10^{-7}.
+ \]
+ Moreover $\dot P/(az^2)$ is bounded above and away
+ from zero uniformly.
+\end{enumerate}
+\end{proposition}
+
+Before verifying the proposition, we show how it implies
+the result. Since $D\le .90$ in the last region, we have
+$x>0$ there. The neuron has corrected the sign on the two
+exceptional inputs in its noiseless direction. As
+$P\to\infty$ the ratio $s_1/v$ tends to $4/3$. In this
+region $\dot P\asymp e^{-4P/109}$, so
+$z^2\asymp1/(1+t')$ in time $t'$ since entry.
+Because $n\ge1$ and $m_0\ge0$,
+\[
+  0\le 1-\phi(Z+rG)\le 2z e^{-2rG}.
+\]
+This has $L^2$ norm $O(z)$ uniformly. Since $a=1+O(z)$
+and projection is contractive, $2\mathcal J=O(z^2)$.
+
+There is also a matching lower bound for small $z$.
+Otherwise extract a sequence $z\to0$ with
+$2\mathcal J=o(z^2)$ and take limits $D_*,r_*,A_*$ of
+$D,r,(a-1)/z$ by compactness. On positive states
+$(1-a\phi(Z+rG))/z$ converges in $L^2$ to
+\[
+        2\mathbf1_{\{n=1\}}\exp(-2m_0D_*-2r_*G)-A_*
+\]
+by the bound above. The limit would be a linear combination
+of $n,e,G$ by the assumed small projected loss and symmetry.
+On states $n>1$ it is the constant $-A_*$. The coefficient
+of $G$ vanishes, and using the three noncollinear states
+$(4,5),(2,5),(4,3)$ forces both other coefficients and
+$A_*$ to vanish. But the value at $(4,-5)$ cannot then be
+represented. Thus $2\mathcal J\asymp z^2$.
+
+In the first region $|p-e_G|\asymp P$ by the linear
+coordinate change and $|1-r|\le .02 P^2$ with $r>0$.
+For small fixed $s$ the time reset at $|p-e_G|=s$
+therefore occurs at $P\asymp s$. The subsequent time to
+$P=120$ is bounded uniformly in $d$ by the speed bounds
+of Proposition~\ref{prop:trap}. Hence at the required
+$\log\log d$ time after reset the two-sided loss estimate
+is $\Theta(1/\log\log d)$. The error $O(d^{-\nu})$ from
+the first-feature theorem is negligible. This proves
+Theorem~\ref{th:main} subject to the proposition.
+
+\paragraph{Verification principle.}
+On each interval we check $\dot P>0$ and that the vector
+field points strictly inward at the bounding faces. When
+a lower bound is the exact solution $w=0$, positivity
+follows directly from \eqref{eq:field}. These tests exclude
+a first exit. At a piecewise linear knot either adjacent
+segment can be checked separately since $P$ is increasing.
+Strict speed inequalities on compact sets after the changes
+of variables give the uniform bounds claimed. Inclusion of
+the entering and exiting faces at the two joins is checked
+in \href{verification/ends.py}{\texttt{ends.py}} by direct
+inequalities on the endpoint data.

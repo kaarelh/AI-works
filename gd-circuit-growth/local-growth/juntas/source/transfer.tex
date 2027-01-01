@@ -1,0 +1,71 @@
+\section{Training on one sample}
+
+We complete the proof for the stated gradient descent
+algorithm. On a ball of radius $d^5$ around zero in parameter
+space, the losses of individual inputs and their derivatives
+through order three are bounded by fixed polynomials in $d$.
+This follows by the chain rule since the inputs have length
+$\sqrt d$, $m\le 2d^2$ and tanh has bounded derivatives.
+For any fixed $B$ the empirical loss and gradient differ
+uniformly from their population counterparts by at most
+$d^{-B}$ with high probability for sufficiently large $A$.
+Indeed take a net of sufficiently small inverse polynomial
+mesh, of log cardinality $O_B(d^3\log d)$, and apply
+Hoeffding's inequality to each scalar loss and derivative
+on the net.
+
+Linearly interpolate the updates in physical time. For $A$
+large enough this gives the population equations with an
+additive error at most $2d^{-B}$ in norm since the interpolation
+changes the vector field by at most $\eta$ times a fixed
+polynomial. All paths used remain inside the ball by
+energy dissipation for the population flow and empirical
+descent for the iterates. More precisely up to first exit
+from half the ball the step segments stay in the larger
+ball and the empirical loss decreases by at least
+$\eta/2$ times the squared empirical gradient norm at
+each step. Cauchy--Schwarz bounds total displacement by
+$O(\sqrt{T R^2})$ since the initial loss is bounded with
+high probability. This proves the ball assertion and shows
+the population loss along training is nonincreasing up to a
+uniform $o(1)$ error.
+
+For comparison before the switch, the integral of the
+negative part of the least population Hessian eigenvalue
+along the population path is at most $C_*\epsilon L+C_1'$
+by \eqref{eq:budget}. The coefficient of $L$ can be chosen
+independently of all cutoff constants. Up to distance
+$d^{-B_1}$ from this path, the loss Hessian changes by at
+most $d^{C_8-B_1}$ by the third derivative bound for some
+fixed $C_8$. Take $B_1>C_8+60$. The derivative of distance
+is bounded above by the current distance times the sum of
+this change and the negative curvature bound, plus $2d^{-B}$.
+By Gronwall the distance is bounded by
+$2d^{-B}O(T R^2)\exp(C_1'+1)d^{C_*\epsilon}$, which strictly
+improves the stop for large enough fixed $B$. This proves
+tracking to the switch time, or to any prescribed earlier
+time before the transition, with a choice of exponents
+independent of how close that time is to $\tau_*$.
+In the absence of a transition the same argument applies
+through the full interval.
+
+After the switch the bulk and group arguments already
+allow the resulting errors of size at most $d^{-50}$.
+The finite-sample path keeps the achieved test loss upper
+bound to within $o(1)$ by empirical descent and uniform
+loss concentration. The same monotonicity and the earlier
+population estimates exclude any transient improvement
+by a constant before the stated window. The initial time
+shift $t_b/R^2$ vanishes, and rounding times to updates
+costs $o(1)$ by the same derivative bounds. Taking endpoints
+of compact subintervals gives the claimed uniformity.
+This proves Theorem~\ref{thm:main}.\hfill$\square$
+
+The test uses a differential equation in the number of
+relevant bits regardless of the ambient dimension. This
+is a characterization of the first nonlinear gain in a
+particular training window. Even for fixed truth tables
+it leaves open how later features interact, when training
+eventually reproduces the entire rule, and whether one
+can give a simpler algebraic criterion for all signs of
+the cubic projection.

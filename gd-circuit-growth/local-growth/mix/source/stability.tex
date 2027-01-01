@@ -1,0 +1,116 @@
+\section{Stability for the factored gradients}\label{sec:stab}
+On a regular segment with $K\succeq c_2 I$ the endpoint
+gradients satisfy
+\begin{equation}\label{eq:negative}
+ -\langle\Delta\nabla L,\Delta(a,U)\rangle
+       \le -c_3|\Delta a|^2+C \Theta|\Delta U|^2
+\end{equation}
+for fixed $c_2,c_3>0$ (choosing $c_3$ small enough).
+Here $\Delta$ takes differences, $x=\max_i |u_{i,I}|$,
+and we use endpoint maxima in
+\begin{align}
+ \Theta={}&|q|^2+x^4+|a|_\infty x+
+  C(\log d)^C\big[(1+M/\sqrt d)|a|_\infty^2+
+   D^2|a|^2+(\sqrt m/d)|a|_\infty|a|\big].
+                                                        \label{eq:theta}
+\end{align}
+Indeed the contribution from the linear fit to the ordinary
+gradient difference paired with the parameter difference is
+$|\Delta q|^2$ plus its two endpoint first-order Taylor
+remainders for $q$ paired with endpoint values of $q$.
+These remainders are bounded by
+$C(|\Delta a||\Delta U|+|a|_\infty|\Delta U|^2)$.
+For the other terms integrate the Hessian on the segment.
+The readout block is $K$, the remaining blocks use
+\eqref{eq:stack} and the bounds $O(x^2),O(x)$ on the first
+two derivatives of $\bn$ from centered differences.
+Absorb mixed terms by the readout block. This explains the
+absence of logarithmic losses in the first three terms.
+
+\begin{lemma}\label{lem:stability}
+Consider two solutions of \eqref{eq:effective} on which
+\[
+ \|\PP\|\lesssim N,\quad \PP\succeq c_2 N\,\id,\quad
+ \|U\|\lesssim\sqrt M,\qquad
+ \int N\Theta\,\dd t=O(\log\log d),\quad
+ \int |G_U|\,\dd t\lesssim\sqrt M/N .
+\]
+Assume the segment between the two solutions satisfies the
+hypotheses of \eqref{eq:negative} throughout. In the
+factored model, if initially
+\[
+ |\Delta a|+M^{-1/2}|\Delta U|+
+         M^{-1}|\Delta S|+|\Delta T|\le B,
+\]
+the same expression is $O_{\log}(B)$ throughout. In direct
+training the assertion holds for $|\Delta a|+|\Delta U|$.
+\end{lemma}
+\begin{proof}
+The direct claim is Gronwall applied to \eqref{eq:negative}.
+For the factored model take
+$E^2=|\Delta a|^2+\langle\Delta U,\PP^{-1}\Delta U\rangle$
+using the first path in the metric, and denote the second by
+tildes. Write $R_0=|\Delta S|+|\Delta T|$ and
+$g=|G_U|+|\widetilde G_U|$, using $\widetilde G_U$ for the
+second gradient. Then $|\dot S|+|\dot T|\lesssim\sqrt M\,g$
+and
+\[
+ \dot E\le C(M\Theta+g/\sqrt M)E+C R_0 g/\sqrt M .
+\]
+This follows by differentiating and using
+$\Delta\dot U=\PP(\Delta G_U)+\Delta\PP(\widetilde G_U)$.
+Norm derivative bounds include upper right derivatives at zero.
+
+One must bound the variation of $S,T$ without integrating
+a large Lipschitz bound for the gradient. Write
+$\mathcal A_U(H)=(U^\top H+H^\top U,UH^\top+HU^\top)$
+and set
+\[
+ B_0=(\Delta S,\Delta T)-\mathcal A_U(\PP^{-1}\Delta U).
+\]
+Differentiation cancels the term in $\Delta G_U$, giving
+\[
+ |\dot B_0|\lesssim \sqrt M\,g E+g R_0/\sqrt M .
+\]
+Here $|\dot U|\lesssim M g$ and
+$\|\frac{\dd}{\dd t}\PP^{-1}\|\lesssim g/M^{3/2}$.
+Since $R_0\lesssim |B_0|+E$, applying Gronwall to
+$E+|B_0|/M$ gives $E+R_0/M\pl B$. The integral estimate on
+$g$ then gives $|B_0(t)-B_0(0)|\pl B$, hence $|\Delta T|\pl B$,
+as required.
+\end{proof}
+
+\paragraph{Gaussian concentration on paths.}
+Use as coordinates the original independent standard Gaussians,
+before scaling. Two starts at distance $l$ in these variables
+satisfy the initial bounds of Lemma~\ref{lem:stability} with
+$B=C l/\sqrt m$ for factored training, $B=C l/\sqrt d$
+for direct training, by the initial operator bounds.
+For pairs with $l\le(\log d)^2$, as long as both paths are
+in the neighborhoods of Lemma~\ref{lem:geom} with the stated
+row movements and total movement $o(\sqrt M)$, the segment
+between states satisfies the same bounds on regularity
+and $K$ by that lemma using the first initialization.
+Consequently with $Z=\sqrt d\, U$, in both cases
+\begin{equation}\label{eq:lips}
+ |\Delta Z|\pl l,\qquad |\Delta T|\pl l/\sqrt m .
+\end{equation}
+Here and below the fixed matrix in direct training has zero
+variation.
+
+We use the following observation from the argument of
+\cite{majority}. On any sign-invariant subset of Gaussian
+space where a scalar observable is odd under that symmetry
+and has Lipschitz bound $L_0$ for pairs at distance at most
+$(\log d)^2$, its magnitude on the subset is at most
+$L_0\log d$ outside a superpolynomially small exceptional
+set. Indeed its two tail sets have equal probability and
+are at distance at least $2\log d$ so Gaussian isoperimetry
+applies. No probability lower bound on the subset is needed.
+We use polynomially many such estimates, including on a time
+grid of sufficiently small inverse polynomial mesh. The
+bounds extend up to a first stop by using the preceding grid
+time, since all variables in the stopped systems, their
+time derivatives and the inverses of the matrices used below
+have polynomial bounds. We impose all stopping conditions
+invariant under the indicated symmetry.

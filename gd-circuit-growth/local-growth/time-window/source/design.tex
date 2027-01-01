@@ -1,0 +1,221 @@
+\section{Coordinates and random design}
+
+Use Euclidean lengths $|\cdot|$ for vectors and for lists of
+vectors, the ordinary Frobenius length for derivative tensors, and
+operator norm $\|\cdot\|$ for linear maps. The empirical function
+space has norm $\|\cdot\|_n$ using $\Emp$.
+A row which is a function acts by empirical inner product,
+and transposes below are adjoints for the indicated norms.
+Write $u\pl v$ for $u\lesssim(\log d)^C v$ with a fixed power
+and $d^{-c}$ for an inverse power whose positive exponent can
+decrease between occurrences. The powers in logarithmic estimates
+below can be chosen independently of $A_*$.
+
+Put $K=k+2$, $z_i=\sqrt d\,w_i$, $g_i^0=z_i^0$ and
+\[
+ b=\min\{\sqrt n, m/d^{k/2},d^{K/2}\},\qquad
+ M=m/d^k,\qquad D=b^2/d,\qquad A_i=b a_i.
+\]
+In particular
+\begin{equation}\label{eq:scales}
+ \frac{\sqrt m}b\le d^{-\delta/2},\qquad
+ \frac{b}{\sqrt M}\le\sqrt m,\qquad
+ \frac{\sqrt m}{D}+\frac d{\sqrt m}\le d^{-c}.
+\end{equation}
+Define
+\[
+\begin{gathered}
+ h(z)=\phi(z^\top X/\sqrt d),\quad
+ \pi h=\E\chi h,\quad \Gamma=\Emp\chi\chi^\top,\quad
+ \pi_n h=\Gamma^{-1}\Emp\chi h,\\
+ B^2=m\E_g\big[(\pi h(g))(\pi h(g))^\top\big]
+\end{gathered}
+\]
+where $g$ is a fresh standard Gaussian vector. Use the positive square
+root. For the list $Z=(z_i)$ use row stacks $H,L$ and a vector $R$
+with entries
+\[
+ H(z)=h(z)-\chi^\top\pi_n h(z),\quad
+ L(z)=B^{-1}\pi_n h(z),\quad R(z)=b\Emp H(z)Y .
+\]
+In products we regard $L(z)$ as a column, so the corresponding row
+of $L$ is $L(z)^\top$. A tilde replaces $\pi_n$ by $\pi$.
+A subscript $j$ denotes a $z$ derivative of order $j$, flattening
+all ordered indices and stacking over the rows unless a single
+argument is supplied. Set
+\[
+ J=B^{-1}\Gamma^{-1}B^{-1},\qquad y_0=bB^{-1}\pi_nY,\qquad
+ p=J^{-1}(L^\top A-y_0).
+\]
+For $r=F-Y$ we have $p/b=B\Emp\chi r$.
+At a given list define the scalar function
+\begin{equation}\label{eq:G}
+ G(z;U,P)=R(z)-H(z)H^\top U-L(z)^\top P .
+\end{equation}
+Gradients in $z$ hold the list and coefficients fixed.
+In continuous physical time the negative gradient in these coordinates
+is
+\begin{equation}\label{eq:physical}
+ \dot A=R-HH^\top A-Lp,\qquad
+ D\dot z_i=A_i\nabla G(z_i;A,p).
+\end{equation}
+Indeed $G(z;A,p)=-b\Emp h(z)r$. We allow tiny additive errors
+when interpolating discrete descent.
+
+\subsection{Uniform bounds}
+
+We give the details of adapting the random matrix estimates of
+\cite{parity,sample} since here the width or the sample size may
+come much closer to a cutoff. All events in the next lemma hold
+with probability tending to one, for any fixed finite number of
+derivative orders.
+\begin{lemma}\label{lem:design}
+$B^2$ is diagonal with entries comparable to $m/d^\ell$ at level
+$\ell$. We have
+\[
+ \|\Gamma-I\|+|\pi_nY-\E\chi Y|\le d^{-c},\qquad
+ \|J\|\lesssim M^{-1},\qquad |y_0|\lesssim\sqrt m.
+\]
+Throughout the region $\rho=\max_i|z_i-g_i^0|\le1$,
+\begin{align}
+ \|HH^\top-\sigma^2 I\|+\|H_j\|+
+ \|(\pi_n-\pi)h\|_{\rm stack}&\le d^{-c} &&(j\ge1),\label{eq:high}\\
+ \|L_j\|&\lesssim1 &&(j\ge0),\notag\\
+ \|L^\top L-I\|&\le d^{-c}+C\rho .\label{eq:low}
+\end{align}
+Here $\sigma^2>0$ is the squared $L^2$ error of approximating
+$\tanh$ by polynomials through degree $k$ under a standard
+Gaussian. The same stack estimates hold in population with tildes
+and with any one row omitted. Individually,
+\begin{equation}\label{eq:one}
+ \|H_j(z)\|+\sqrt M\|L_j(z)\|\lesssim d^{-1/2}\quad(j\ge1),
+\end{equation}
+with a constant on the right for $j=0$.
+
+Conditionally on typical data, for any fixed $u,v$ in the empirical
+and coefficient spaces independent of $g_i^0$, respectively,
+\begin{equation}\label{eq:held}
+ |H_j(z)u|\pl b^{-1}\|u\|_n,\qquad
+ |L_j(z)v|\pl m^{-1/2}|v| \quad (j\ge0)
+\end{equation}
+uniformly on $|z-g_i^0|\le1$ except with arbitrarily small
+polynomial probability. This includes the corresponding population
+tests. In particular $|R_j(z)|\pl1$ on each such ball.
+\end{lemma}
+\begin{proof}
+The estimates for $\Gamma$ and $\pi_nY$ follow from matrix Bernstein
+and the second moment of the sample vector using $|\chi|^2=O(d^k)$.
+The empirical covariance of $X$ is bounded, and all fourth moments of
+linear forms are bounded by a constant times the fourth power of the
+coefficient norm, by the analogous Gram bound on characters through
+degree two. The claims for $J,y_0$ follow from the estimate on $B$
+and \eqref{eq:scales}.
+
+Use the one-row estimates of \cite{parity} with its first remaining
+degree set to $K$. We recall their inputs. For a set of $\ell$
+bits the Fourier coefficient of $h(g)$ equals
+$d^{-\ell/2}\prod_{i\in S}g_i$ times the mean of
+$\phi^{(\ell)}$ with the bits in $S$ replaced by independent
+uniform $[-1,1]$ variables. This follows by repeated central differences.
+For fixed odd $\ell$ the last factor tends in probability to
+$\E\phi^{(\ell)}(G_0)\ne0$ for $G_0\sim N(0,1)$, by the central
+limit theorem and positivity of the Fourier transform of
+$\sech^2$. Sign and permutation symmetry then give the claim
+about $B$. The one-row proof gives
+\[
+ \|\E_g\wt H_j(g)^\top\wt H_j(g)\|_{\rm pop}\lesssim d^{-K},
+ \qquad \|\E_g\wt L_j(g)^\top\wt L_j(g)\|\lesssim1/m.
+\]
+Indeed before normalization the trace is bounded by summing squared
+derivatives, and the matrices are diagonal and constant on levels.
+Levels from $K$ through $d-K$ have multiplicity at least of order
+$d^K$. Levels near $d$ have negligible mass by summing squared
+fixed-order coordinate differences, as in \cite{parity}. Derivatives
+multiply a smooth ridge function by a fixed number of bits, so the
+same argument applies. The high kernel diagonal is bounded by the
+trace and sign symmetry.
+
+For the empirical single-row bounds the unprojected $j$-derivative
+has squared operator given by the kernel $(X^\top X'/d)^j$ with
+bounded multipliers. For $j\ge1$ Schur multiplication by a
+correlation matrix is a contraction, giving \eqref{eq:one} by the
+covariance bound. For any sufficiently high fixed $j$, say
+$j\ge10K+20$, the operator norm of this derivative is $\pl1/b$
+uniformly in $z$. Indeed the sample diagonal contributes $O(1/n)$
+to the squared norm and every distinct pair satisfies
+$|X^\top X'/d|\pl d^{-1/2}$. In population the same conclusion
+follows by row sums with Rademacher moments. Empirical projection
+does not enlarge norms and $\pi_n$ is bounded.
+
+For \eqref{eq:held}, the kernel $\E_g\wt H_j(g)^\top\wt H_j(g)$
+restricted to the sample has empirical norm $\pl b^{-2}$.
+To see this, use a feature map of the positive kernel and sum
+the outer products at the sample points divided by $n$. Their
+norms are $O(1/n)$, the expected sum has norm $O(d^{-K})$ and
+bounded trace. For independent positive matrices $X_i\le aI$ and
+$U=\sum\E X_i$, the trace Laplace inequality \cite{tropp} with
+the identity subtracted gives
+\[
+ \Pp(\|\textstyle\sum X_i\|>s)\le
+ \frac{u\exp(u\|U\|)\tr U}{\exp(s/a)-1},\qquad u=(e-1)/a .
+\]
+This permits exponential ambient dimension and works also when
+$b=\sqrt n$, by taking $s=C(d^{-K}+(\log d)/n)$.
+Empirical high projection can only decrease this bound.
+The correction in testing $L_j$ against $v$ tests $\wt H_j$ on
+$\chi^\top\Gamma^{-1}B^{-1}v$, at second moment cost
+$\pl b^{-2}M^{-1}|v|^2\le (\log d)^{O(1)} |v|^2/m$.
+For tails use the Gaussian Poincar\'e iteration of \cite{parity},
+\[
+ \||u(g)|\|_{2p}\le \||u(g)|\|_2+
+ Cp\,\||\nabla u(g)|_{\Fr}\|_{2p}
+\]
+for dyadic $p$, obtained by applying Poincar\'e to powers of the
+norm. Iterate with $p$ of order $\log d$ through a sufficiently
+high fixed derivative order, using the uniform estimate there.
+Markov's inequality and Taylor expansion to the same high order
+give \eqref{eq:held}. This proof requires only a polynomial
+number of tests, with any prescribed fixed power.
+
+For clarity, the population stack argument in \cite{parity}
+before specializing width gives initial high Gram error and high
+derivative norms
+\[
+ \pl d^{-1/2}+\sqrt{m/d^K}.
+\]
+For positive derivative order the squared single-row operator is
+bounded by $C/d$, so the trace inequality above applies.
+For the zeroth order diagonal, replacing signs by Gaussians costs
+$\pl d^{-1/2}$ by Taylor expansion since
+$\max |g_i^0|_\infty\pl1$ and $|g_i^0|^2/d=1+O(d^{-1/2}\poly)$
+simultaneously. Apply the central difference formula also on each
+fixed low level, summing the squared monomials, to obtain diagonal
+$\sigma^2$ up to this error by the Gaussian Hermite expansion.
+For the off-diagonal matrix $T_0$ split the rows randomly into
+$I,I^c$ by fair coins. Given $I$ and its rows, cross columns have
+second moment matrices bounded by $Cd^{-K}\|\wt H_I\|^2 I_{\rm id}$,
+and may be truncated at length $\sqrt{m/d^K}\poly$ by the
+population one-row tests with $b=d^{K/2}$. The trace inequality
+on the column outer products gives cross norm
+$\pl\sqrt{m/d^K}(1+\|\wt H_I\|)$. Use
+$\|T_0\|\le4\E_I\|(T_0)_{I,I^c}\|$ by zero padding, discard
+partitions of arbitrarily small polynomial probability by Markov
+and the crude bound $O(m)$, and use
+$\|\wt H_I\|^2\lesssim1+\|T_0\|$ to close the estimate.
+The low stacks have bounded norm and initial Gram error
+$\pl M^{-1/2}$ at order zero by matrix Bernstein with squared
+row bound $C/M$.
+
+Finally sample the tilded high stacks jointly with $\chi$ as in
+\cite{sample}. Their squared pointwise lengths are $O(m)$ since
+the unprojected derivative tensors have bounded length per row
+and the subtracted part is bounded using
+$\|\wt L_j\|\,|B\chi|\lesssim\sqrt m$. Matrix Bernstein changes
+each such Gram matrix by $\pl\sqrt{m/n}$ in norm. This controls
+both the empirical high operators and the cross terms with $\chi$
+giving the coefficient corrections. Taylor expansion in each row
+now proves \eqref{eq:high}--\eqref{eq:low}. Each order-$s$ term is
+bounded by the corresponding higher stack norm times $\rho^s/s!$,
+and the high-order remainder costs $\pl\sqrt m/b$. Deleting one
+row costs $O(M^{-1})$ in the low Gram matrix.
+\end{proof}

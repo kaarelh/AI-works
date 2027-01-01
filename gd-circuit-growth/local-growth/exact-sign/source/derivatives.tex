@@ -1,0 +1,219 @@
+\section{Detecting coefficients by high derivatives}\label{sec:deriv}
+
+For now allow any fixed $t,k,M$ and $m\le d^M$.
+With probability tending to one we have
+\begin{equation}\label{eq:regularbank}
+  \max_i\big||w_i|-1\big|,\quad
+  \max_i\|w_i\|_\infty,\quad
+  \max_{i\ne j}|w_i^\top w_j|
+                  \ \le\ (\log d)/\sqrt d .
+\end{equation}
+Use Gaussian norm and coordinate tails, conditioning
+on one vector for each inner product. After fixing
+any bounded number $J$ of input signs, the remaining
+weights, still denoted $w_i$, satisfy the same bounds
+with $\delta=(\log d)^2/\sqrt d$. The arguments of
+tanh are now $s_i=\eta_i+w_i^\top X$ with
+$|\eta_i|\le\delta$. All estimates in this section
+are uniform under these restrictions. Their constants
+do not depend on $J$, though how large $d$ must be
+may depend on $J$.
+
+Use the notation of \eqref{eq:class} also for
+the restricted score with these shifted arguments.
+Write
+\[
+     z^2=\sum_{i,r}\|Q_{ir}\|_2^2,\qquad
+                  Q(X)=(Q_{ir}(X))_{i,r}.
+\]
+These coefficients are the ones \emph{after} restriction.
+The cube derivative $\partial_j$ takes half the difference
+of the values at $X_j=1,-1$. Use $\nabla^\ell F$ for
+the tensor of iterated cube derivatives, over all ordered
+tuples and with zero on repetitions. In particular
+$\nabla^0 F=F$. On polynomials represented in multilinear
+form this agrees with ordinary differentiation. With
+$\widehat F(S)=\E F\chi_S$, Parseval gives
+\begin{equation}\label{eq:diffnorm}
+  \E|\nabla^\ell F|^2=\sum_S (|S|)_\ell\widehat F(S)^2,
+\end{equation}
+where $(a)_\ell$ is the falling factorial.
+
+\begin{lemma}\label{lem:norm}
+There are fixed integers $K>k$ and $L\ge K$ with
+the following properties.
+\begin{enumerate}
+\item Uniformly in the score,
+\begin{align}
+       z^2&\le C\|F\|_2^2,\qquad
+       \|P_{\ge K}F\|_2^2\le C z^2, \label{eq:coef}\\
+       \sum_S (1+|S|)^{L+3}\widehat F(S)^2
+                                             &\le C\|F\|_2^2 .
+                                                     \label{eq:energy}
+\end{align}
+\item If $z\le C_0$ for a fixed constant, then along any
+sequence of events $E_d$ such that
+\[
+        \ind_{E_d}|\nabla^\ell F|\longrightarrow0
+        \quad\text{in probability for } K\le\ell\le L,
+\]
+we have $\ind_{E_d}|Q(X)|\to0$ in probability as well.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $R$ be a fixed integer above $2M+10$, then choose
+$K>k+2R+4t+4M+30$. Set $N=(t+1)(t+2)/2$ and
+$L=K+N-1$. For $K\le\ell\le L+3$ we compare the
+cube derivative to the tensor obtained by ordinary
+differentiation of the displayed formula for the
+score as a smooth function. Put
+\[
+       b_i(X)=\sum_{r=0}^t\sum_{v=0}^r
+                                 |\nabla^v Q_{ir}(X)|,\qquad
+                     b^2=\sum_i b_i^2 .
+\]
+Equation~\eqref{eq:diffnorm} gives $\E b^2\le C z^2$.
+For row $i$ the ordinary derivative tensor is
+\begin{equation}\label{eq:continuous}
+  H_{i,\ell}=
+  \sum_{r=0}^t\ \sum_{\substack{J'\subseteq[\ell]\\ |J'|\le r}}
+       \phi^{(\ell+r-|J'|)}(s_i)
+          \big(\nabla^{|J'|}Q_{ir}\otimes_{J'}
+                          w_i^{\otimes(\ell-|J'|)}\big).
+\end{equation}
+The subscript places the first tensor in the slots $J'$
+and the copies of $w_i$ on the remaining slots. The
+polynomial $p$ contributes zero. We claim pointwise
+and uniformly in all coefficients that
+\begin{equation}\label{eq:diagonal}
+          |\nabla^\ell F|^2=\sum_i |H_{i,\ell}|^2+o(1)b^2 .
+\end{equation}
+
+\paragraph{Why the tensors separate.}
+Each summand in \eqref{eq:continuous} has length at most
+$C b_i$. The inner product of two summands from distinct
+rows is bounded by $C b_i b_j\delta^{\ell-2t}$, since
+at least $\ell-2t$ slots have untouched factors $w_i,w_j$.
+Use Cauchy--Schwarz on the remaining slots. Summing over
+rows costs at most a factor $m$ relative to $b^2$.
+The tensors on repeated tuples in the sum over $i$
+also have negligible squared norm. Restrict first to
+tuples equating two specified slots. For one summand
+this either gives zero by multilinearity of $Q_{ir}$
+or costs a factor $O(\delta)$ in length, since at
+least one of the equated slots has a $w_i$ factor.
+The cross terms have at least $\ell-2t-2$ untouched
+slots. Sum over all pairs of equated slots.
+
+\paragraph{From real to cube derivatives.}
+On a tuple of distinct coordinates $(j_1,\ldots,j_\ell)$,
+iterating the fundamental theorem of calculus gives the
+cube derivative as the average of the ordinary derivative
+on replacing the corresponding signs by independent
+uniform variables $U_a$ on $[-1,1]$. Write
+$e_a=U_a-X_{j_a}$. Expand each derivative of $\phi$ in
+\eqref{eq:continuous} to order $R$ in the shift
+$\sum_a w_{i,j_a}e_a$. The scalar remainder is
+$O(\delta^{R+1})$ by bounded derivatives.
+Also expand the polynomial factor exactly in the $e_a$.
+A term adding $u$ derivative slots to the polynomial
+inserts $\nabla^{|J'|+u}Q_{ir}(X)$ into those enlarged
+slots, times the product of the corresponding $e_a$.
+All the new slots still carry a factor $w_{i,j_a}$
+from the original tensor. Slots already differentiated
+cannot occur again by multilinearity.
+
+For clarity, a term of Taylor order $v$ from the
+activation distributes $v$ extra factors $w_{i,j_a}e_a$
+over the $\ell$ slots. After averaging, every power of
+$e_a$ gives a bounded function of the single coordinate
+$X_{j_a}$. Each term therefore extends to a tensor on
+all tuples, with length at most
+$C\delta^{u+v} b_i$. There are at least $\ell-t-R$
+untouched slots carrying $w_i$. When $u+v>0$, summing
+this term over rows gives squared length at most
+\[
+             C(\delta^2+m\delta^{\ell-2t-2R})b^2=o(b^2)
+\]
+by the same inner product calculation, before restricting
+to distinct tuples. The Taylor remainders on distinct
+tuples have total length at most
+$C\delta^{R+1}\sum_i b_i=o(b)$ by the triangle
+inequality and the polynomial expansion. The finitely
+many terms with $u=v=0$ give the original tensors.
+This proves \eqref{eq:diagonal}.
+
+\paragraph{A finite set of tests on a single row.}
+The upper bound $\E|\nabla^\ell F|^2\le C z^2$ is now
+immediate. For a lower bound contract $H_{i,\ell}$ against
+$w_i^{\otimes\ell}$ and divide by $|w_i|^{2\ell}$. This
+gives the linear measurement
+\[
+     \sum_{r=0}^t\sum_{v=0}^r
+       \binom\ell v\phi^{(\ell+r-v)}(s_i)
+           \frac{\ip{\nabla^v Q_{ir}}{w_i^{\otimes v}}}{|w_i|^{2v}}
+\]
+of $N$ numbers including all $Q_{ir}(X)$ at $v=0$.
+Its magnitude is at most $C|H_{i,\ell}|$.
+
+The $N$ by $N$ matrix
+\[
+      W(s)_{\ell,(r,v)}
+              =\binom\ell v\phi^{(\ell+r-v)}(s),
+                    \qquad K\le\ell\le L,\quad 0\le v\le r\le t
+\]
+is invertible outside a set of measure zero. It is the
+matrix of derivatives of orders $K$ through $L$,
+evaluated at $x=s$, of the functions
+$(x-s)^v\phi^{(r)}(x)/v!$. Replacing $(x-s)^v$ by
+$x^v$ is a triangular column change with unit diagonal.
+The latter functions are independent modulo polynomials.
+Indeed any relation would give a polynomial combination
+of derivatives of tanh equal to a polynomial. At the
+infinitely many complex poles of tanh, the polynomial
+multiplier of the highest remaining derivative would
+have to vanish, by its strictly higher pole order.
+Thus that multiplier is zero. Continue downward.
+The $K$th derivatives of the functions are therefore
+independent, so their analytic Wronskian does not
+vanish identically. For the last assertion, take linear
+combinations of their Taylor series with distinct
+leading degrees. The leading Wronskian coefficient is
+then a nonzero multiple of a Vandermonde determinant.
+
+Call a row good at a point if the smallest singular
+value of $W(s_i)$ exceeds $\nu$. For any $\eta>0$
+we can take a fixed $\nu>0$ small enough that the
+probability over $X$ of being bad for any specified
+row is at most $\eta$ for large $d$. Indeed
+$s_i$ tends in distribution to a standard normal
+uniformly over rows by \eqref{eq:regularbank} and
+the central limit theorem for infinitesimal summands.
+Use continuity and the null zero set just proved.
+No union bound over the rows is needed. We obtain
+\begin{align}
+   \sum_{\ell=K}^L|\nabla^\ell F|^2
+     &\ge c\nu^2\sum_{i\ {\rm good}}\sum_r Q_{ir}(X)^2
+                                                 -o(1)b^2 ,
+                                                \label{eq:jets}\\
+   \E\sum_{i\ {\rm bad}}\sum_r Q_{ir}(X)^2
+     &\le C_t\sqrt\eta\, z^2 .                  \label{eq:badrow}
+\end{align}
+For the second bound use Cauchy--Schwarz and the
+degree-$t$ fourth moment bound by cube hypercontractivity
+\cite{od}. If $z$ is bounded, first fix $\eta$, apply
+\eqref{eq:jets} on the events in part 2, then let
+$\eta$ decrease using \eqref{eq:badrow}. This proves
+that part.
+
+Finally fix $\eta$ small enough for the expected bad
+mass to be at most $z^2/2$. By \eqref{eq:jets} the sum
+on the left has expectation at least $c' z^2$. Its
+contribution from Fourier levels above $M_0>L+3$ is at
+most $C M_0^{-3} z^2$ by \eqref{eq:diffnorm} and the
+upper bound at order $L+3$. Taking $M_0$ large and fixed
+gives $z^2\le C\|F\|_2^2$ from the remaining levels.
+The upper bounds at orders $K,L+3$ and
+\eqref{eq:diffnorm} give the other claims.
+\end{proof}

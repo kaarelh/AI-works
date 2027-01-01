@@ -1,0 +1,142 @@
+\section{Which neuron moves?}\label{sec:reduction}
+We use the empirical single-neuron comparison of \cite{sample}.
+Here we specify the estimates needed, including their extension
+to an unrestricted inner rule. We write $|\,\cdot\,|$ for
+Euclidean, Frobenius or Hilbert norm, $\|\cdot\|$ for operator
+norm and $\pl$ for inequalities up to fixed powers of $\log d$.
+An error $d^{-c}$ allows different positive constant exponents.
+Everything below holds simultaneously with probability tending
+to one. Write, in physical row variables,
+\[
+ \begin{aligned}
+ h_w&=\phi(w^\top X)-X^\top\E X\phi(w^\top X),\\
+ T(w)&=\nu\E f\phi(w^\top X),\qquad q(w)=\E h_w^2,\\
+ P(z)&=\Cthree\nu\,z_Az_B(v^\top z_Z).
+ \end{aligned}
+\]
+We extend $P$ to one more variable by ignoring that variable.
+
+\paragraph{Initial dynamics.}
+At a time
+\[
+ t_0\sim\frac{9\sigma^2 d^2}{16\Cthree^2\nu^2l^2\log^2m}
+\]
+there is a distinguished row $w$ with initial value $w^0$.
+If $K=(\log d)^{A_0}$ for a sufficiently large fixed
+$A_0$, and $a$ denotes the row's physical readout, then in
+the positive orientation of Section~\ref{sec:model}
+\begin{equation}\label{eq:start}
+ x_0=|w-w^0|\sim\sqrt3 K/\sqrt d,\quad
+ (w-w^0)/x_0=(\dir)_{1:d}+o(1),\quad
+ a/x_0^3=\mu/\sigma^2+o(1).
+\end{equation}
+Until $t_0$ all rows move by at most $d^{-1/2}\poly$ and
+the risk is at least $\nu^2-o(1)$.
+
+Here are the inputs to this assertion from the competition
+proof in \cite{sample}. The low moments $\E XY$ vanish.
+The leading polynomial of the scaled population correlation
+$d^{3/2} T(z/\sqrt d)$ is $P(z)$. At every initial row
+$z^0=\sqrt d\,w^0$ the error and each of its required
+fixed-order derivatives have Euclidean tensor norm
+$\pl d^{-1/2}$ by the correlation approximation lemma in
+\cite{tensor}. That lemma holds for arbitrary bounded signed
+labels with zero odd moments below degree three. It applies
+to the clean label times $\nu$. The empirical error and the
+change due to empirical low-mode projection cost $d^{-c}$
+as in the target derivative estimates of \cite{sample}, which
+only use bounded labels and zero low moments. These bounds
+extend to logarithmic displacements in $z$ by Taylor expansion
+as there. The gradient of the independent comparison
+$z'=\sigma^{-2}P(z)\nabla P(z)$ in time $t/d^2$ moves
+just the three independent standard normal projections
+on $A,B,v/l$. Their squares grow by a common increment.
+The time above is the first crossing of increment $K^2$,
+with an extra factor $l^{-2}$ compared to parity. For the
+bound on the average low prediction of independently moving
+rows in \cite{sample}, each linear coefficient is centered
+after multiplication by $P$ by flipping a missing outer bit.
+The exceptional initial rows in the weighted linear frame
+estimate are defined using the same three projections. Their
+tail and fourth moment bounds are unchanged. These are all
+target-specific inputs up to the first crossing. The
+competition, deletion, transient and tracking estimates
+therefore apply, giving \eqref{eq:start}. Increasing $A_0$
+from 20 only changes fixed logarithmic powers: the independent
+trajectory integral still costs $O(\log\log d)$ and the
+post-crossing time needed below is even shorter.
+
+\paragraph{Motion of the distinguished row.}
+Use its displacement $x=|w-w^0|$ for the clock, and put
+$y=\sqrt d\,x$. In growth from $x_0$ to $s$ the estimates
+we need are
+\begin{align}
+ \dot a&=T(w)-a q(w)+O(x^3 E_y),\notag\\
+ \dot w&=a\big(\nabla T(w)-a\nabla q(w)/2+O(x^2 E_y)\big),
+       \qquad E_y=d^{-0.46}+d^{-c}/y,\label{eq:motion}\\
+ \|F-a h_w\|_2&\le d^{-c}.\label{eq:predict}
+\end{align}
+The second line absorbs negligible discretization errors
+while $a\asymp x^3$. For another $\log\log d$ units of
+time after this phase the two differential equations have
+additive errors $O(d^{-0.45})$ and \eqref{eq:predict}
+persists. The other rows still move by at most
+$d^{-1/2}\poly$. These conclusions are provisional while
+\begin{equation}\label{eq:prov}
+ \dot x\asymp x^5,\quad a\asymp x^3,\quad
+ |\dot a|\lesssim x^3,\quad|\dot w|\lesssim1
+\end{equation}
+on the growing phase, and while the row is within
+$d^{-0.44}$ of a prescribed curve on both phases. For each
+possible distinguished row the curve can depend on $w^0$
+and the target, and must have polynomial covering numbers
+at every fixed inverse-polynomial precision. The last
+phase needs only polylogarithmic bounds on the distinguished
+parameters and velocities.
+
+
+To verify this formulation of the comparison, in the
+separation proof of \cite{sample} replace the restricted set
+of rows $(u,\rho e)$ by the curve. Conditional on the
+possible distinguished row the same missing-row moment
+bounds and the same union over grid points apply. This is
+the only use of the restricted set in that proof. All bulk
+estimates take as hypotheses the speed and amplitude bounds
+and the upper bound $|w-w^0|\lesssim x$, now an identity.
+The stronger readout error in \eqref{eq:motion} follows
+directly from the estimates before the last simplifications
+there, as follows.
+\begin{itemize}
+ \item The target test at the leader in $d^{3/2}$ units
+ differs from its population value by
+ $O(d^{-c}(1+y^2)+d^{-1}y^3)$. Indeed the unprojected
+ difference has derivative $O(d^{-c})$ in $z$ by the
+ uniform label-gradient bound and has that scale initially.
+ The subtracted empirical linear projection has derivatives
+ $O(d^{-c})$ up to order two initially and costs $O(d^{-1})$
+ in third directional derivatives, as in the growing-row
+ estimate there.
+ \item The fitted bulk prediction tested at the leader
+ costs $O(d^{-c}(1+y)+d^{-0.47} y^3)$ in the same units.
+ Use the Taylor expansions in the paragraph on testing
+ the unperturbed fit in \cite{sample}. The high part has
+ coefficients through order two bounded by $d^{-0.48}$
+ up to logarithms and third directional remainder bounded
+ by $\poly\sqrt m/d^{3/2}$. The low term through order
+ one costs $d^{-c}(1+y)$ and its second directional
+ remainder coefficient costs $d^{-1/2}\poly$. Transferring
+ from the reduced to actual bulk changes the test by $d^{-c}$.
+ \item The additional coefficient errors in the bulk
+ comparison are $\pl d^{-c}+y^3 d^{-0.44}$ in total norm
+ and are multiplied by cross terms of size $O(d^{-0.44})$.
+ The empirical self interaction and gradient differ from the
+ population ones by $O(d^{-0.48})$ in physical units.
+\end{itemize}
+These imply the displayed readout bound. The weight error
+uses the derivative estimates of that same proof unchanged.
+The bounds on the final phase use $y=\sqrt d$ in the error
+terms and absorb logarithms, without dividing the additive
+discretization error by $a$. The population prediction
+estimate uses the empirical and population linear coefficient
+comparison in \cite{sample}. All these estimates refer to
+linear interpolation of the updates.

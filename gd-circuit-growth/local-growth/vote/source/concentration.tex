@@ -1,0 +1,91 @@
+\section{Uniform control with fewer examples than parameters}
+We compare with the population loss
+$\mathcal L=\E_X(F-\nu Y)^2/2$, differing from the population
+loss on training labels by a constant. Superscript $0$ denotes
+initialization. Conditional on $W^0$ assume
+$\|\E h^0(h^0)^\top\|\lesssim M$, as proved below.
+On the ball
+\begin{equation}\label{eq:ball}
+                |W-W^0|+|v|+|a|\le M
+\end{equation}
+the empirical and population losses on training labels and
+their gradients differ by at most $M^{-10}$ uniformly with
+probability tending to one.
+
+Here are details of the sample bound. For a scalar function
+class use the expected supremum of the absolute value of
+$n^{-1}\sum_j \epsilon_j f(X_j,\widetilde Y_j)$ with
+independent fair signs $\epsilon_j$. Standard symmetrization
+bounds the expected uniform error by twice this complexity.
+We use contraction for Lipschitz functions and the consequent
+product bound for bounded classes: for classes bounded by
+$A,B$ respectively the complexity of their products is at most
+a universal constant times $B$ times the first complexity plus
+$A$ times the second. This follows by rescaling and using
+the difference of squares with contraction \cite{lt}.
+
+For unit $\theta$ and $|w|\le 2M$ the classes
+$\theta^\top X$ and $(\theta^\top X)\phi'(w^\top X)$
+have complexity $O(\sqrt{d\log d/n})$ up to an additional
+$d^{-10}$ term. Indeed for fixed arguments each summand is
+subgaussian with constant scale by domination by
+$|\theta^\top X|$. Use nets of mesh $d^{-20}$ with log
+cardinality $O(d\log d)$, the subgaussian maximum bound,
+and $|X|=\sqrt d$ for the net error. For
+$u^\top h^0$, $|u|\le1$, the complexity is at most
+$\sqrt{m/n}$ by the second moment. A single row change is
+the length of that change times an average of functions
+$(\theta^\top X)\phi'(w^\top X)$ by the fundamental theorem
+of calculus. The sum of these lengths weighted by $|u_i|$
+is at most $M$ by Cauchy--Schwarz. Consequently the complexity
+of $u^\top h$, $|u|\le1$, on \eqref{eq:ball} is bounded by
+\[
+ C\big(\sqrt{m/n}+M\sqrt{d\log d/n}+Md^{-10}\big)\le M^{-90}.
+\]
+Here the Gaussian starting rows have length at most two
+with high probability. The class of $z$ costs an extra factor
+$M$. The classes $\phi(z),\phi'(z)$ and their products with
+each other and with the label thus have complexity at most
+$M^{-85}$ by contraction (a constant term costs $O(n^{-1/2})$).
+
+For the gradient we must also multiply by either $u^\top h$
+or $(\theta^\top X)\phi'(w^\top X)$. The population and
+empirical second moments of these multipliers are $O(M^2)$
+uniformly with high probability. Indeed the empirical covariance
+operators of $X,h^0$ have norms $O(1),O(M)$ by matrix
+Chernoff \cite{tropp}, since squared lengths are at most
+$d,m$ and $n$ exceeds $m$ by a polynomial factor.
+For $h-h^0$ use the Lipschitz property of tanh rowwise
+and the covariance bound for $X$. Truncate the multipliers
+at magnitude $M^{25}$, costing $O(M^{-23})$ in either average
+against a bounded term. Apply contraction and the product
+bound to the truncated classes. Markov's inequality gives
+simultaneous uniform errors at most $M^{-18}$ for all the
+indicated products including the truncation cost, and for
+the bounded terms alone. This proves the assertion by
+the chain rule: testing the $v$ gradient against unit vectors
+uses $u^\top h$, and the $W$ gradient uses the row tests
+weighted by $v_i$ with $|v|\le M$.
+The factors involving the readout cost at most $O(M^2)$.
+
+\paragraph{Time interpolation.}
+Restrict initially to $|a^0|,|v^0|\le C_0$ for a fixed $C_0$.
+Inside \eqref{eq:ball} the individual losses and their
+first two derivatives are bounded by $d^{20}$ by direct
+differentiation, $|X|=\sqrt d$ and bounded activation
+derivatives. Thus the empirical loss decreases by at least
+$\eta/2$ times squared gradient norm per step.
+Cauchy--Schwarz gives total movement $O(\sqrt M)$ through
+time $M$, closing the ball bound by stopping on first exit.
+Use linear interpolation between the iterates.
+On this path the population loss is nonincreasing up to a
+uniform $o(1)$ and
+\begin{equation}\label{eq:energy}
+ \int_0^M \big(|\dot a|^2+|\dot v|^2+|\dot W|^2\big)\,\dd t
+   \le C(C_0),\qquad
+ (\dot a,\dot v,\dot W)=-\nabla\mathcal L+O(M^{-9})
+\end{equation}
+almost everywhere. In fact the interpolation cost in the
+vector field is at most $\eta d^{40}$.
+On any fixed interval of length $T$ the displacement has
+a bound depending only on $C_0,T$.

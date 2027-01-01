@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Recovering a five-bit tanh teacher at every readout scale up to one},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\dd}{\mathrm d}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Recovering a five-bit tanh teacher at every readout scale up to one}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $S$ sum five unknown signed input bits. A learner sees
+random signs of conditional mean $c\tanh((\log 2) S)$.
+For every fixed $0<c\le1$, full-batch gradient descent
+on a wide tanh network with Gaussian fan-in initialization
+recovers this conditional mean in test mean square. One
+hidden row converges to the teacher's weights and readout,
+up to simultaneous negation. The proof uses a companion
+theorem reducing the problem to a projected one-neuron
+flow. We prove convergence of this flow with the readout
+and hidden coordinates trained simultaneously at unit rate.
+The proof is computer-assisted. Explicit barriers keep
+the whole trajectory in a bounded region with only one
+stationary point, and interval enclosures certify the
+inequalities on the boundaries and in the interior.
+\end{abstract}
+
+\section{A projected neuron with a Gaussian input}
+
+A tanh unit on five signs has two kinds of interactions left
+after a linear correction. The ratio of the fifth to the
+third degree coefficient determines the scale of equal input
+weights, even when a free readout can rescale the prediction.
+Can gradient descent actually recover that scale if the
+initial weights point almost entirely in an unrelated
+direction?
+
+Let $X_1,\ldots,X_5$ be independent uniform signs, $S$ their
+sum and $G$ an independent standard Gaussian. Put $\phi=\tanh$,
+$h=\log 2$, and let $\Pi$ project orthogonally in $L^2$ onto
+the linear span of all six inputs. Take
+\[
+ H(s,r)=(I-\Pi)\phi(s S+rG),\qquad H_h=H(h,0),\qquad
+ J(a,s,r)=\tfrac12\|cH_h-a H(s,r)\|_2^2 .
+\]
+This is the half mean squared error against $c\phi(hS)$
+with the best linear correction to the predictor.
+Train the readout $a$ and every input weight at unit rate.
+In the symmetric subspace the equations are
+\begin{equation}\label{eq:gd}
+       \dot a=-J_a,\qquad \dot s=-J_s/5,\qquad \dot r=-J_r .
+\end{equation}
+The factor $1/5$ accounts for five equal weights moving
+simultaneously. Define
+\[
+ b_h=-\E[\phi(hS)X_1X_2X_3],\quad c_3=-\E\phi'''(G),\quad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2 .
+\]
+All three constants are positive, by the coefficient calculation
+below, Gaussian integration by parts and strict nonlinearity.
+
+\begin{theorem}\label{th:flow}
+For every $0<c\le1$ take
+\begin{equation}\label{eq:seed}
+       s(0)=\tau,\qquad r(0)=1,\qquad
+       a(0)=c\,\frac{10 b_h c_3}{\sigma^2}\,\tau^3 .
+\end{equation}
+For all sufficiently small $\tau>0$, the solution of
+\eqref{eq:gd} converges to $(a,s,r)=(c,h,0)$.
+For any sufficiently small fixed $\rho>0$, reset time to
+zero at the first
+\[
+                     5s^2+(r-1)^2=\rho^2.
+\]
+This point is reached, and convergence after the reset
+is uniform over all sufficiently small $\tau>0$ and $c$
+in any fixed compact subset of $(0,1]$.
+\end{theorem}
+
+The Gaussian input models the contribution of unrelated
+bits in a wide network. Section~\ref{sec:network} deduces
+the learning result with this limit from \cite{first}.
+The related paper \cite{analytic} gives an analytic method
+for large teacher weights and sufficiently small readouts.
+Here we use explicit inequalities that cover the entire
+readout range at a particular teacher weight.
+
+\subsection{The field and its stationary points without noise}
+
+Use $A=a/c$, $w=r^2$, and
+\[
+   T(s,w)=\E H_h H(s,r),\qquad Q(s,w)=\|H(s,r)\|_2^2 .
+\]
+Both are smooth for $w\ge0$ by the heat equation, using
+right derivatives at zero. Subscripts indicate partial
+derivatives. Define
+\[
+       P(A)=2 T_s-A Q_s,\qquad R(A)=2T_w-A Q_w .
+\]
+Suppress their dependence on $s,w$. Equation~\eqref{eq:gd}
+becomes
+\begin{equation}\label{eq:flow}
+ \dot A=T-AQ,\qquad \dot s=c^2 A P(A)/10,\qquad
+ \dot w=2c^2w A R(A).
+\end{equation}
+The original flow is globally defined, since the decrease
+of $J$ bounds the squared speed integral and hence the path
+length on any bounded time interval by Cauchy--Schwarz.
+
+For $s>0$ the triple and quintic Walsh coefficients of
+$\phi(sS)$ are $-b(s)$ and $v(s)$, given by
+\begin{align*}
+ 16 b(s)&=2\phi(s)+\phi(3s)-\phi(5s),\\
+ 16 v(s)&=10\phi(s)-5\phi(3s)+\phi(5s).
+\end{align*}
+These follow by counting the sign patterns. With $t=\tanh s$
+the addition formulas give
+\[
+ b(s)=\frac{2t^3(1+t^2)^2}{(1+3t^2)(1+10t^2+5t^4)},
+ \qquad
+ \theta(s)=\frac{v(s)}{b(s)}
+          =4\big(1-(1+t^2)^{-2}\big).
+\]
+Thus $b(s)>0$ and $\theta'(s)>0$. At $w=0$,
+\begin{equation}\label{eq:shape}
+ \frac{Q}{T^2}
+        =\frac{10+\theta(s)^2}{(10 b(h)+v(h)\theta(s))^2}.
+\end{equation}
+Its $s$ derivative vanishes only at $s=h$. Since the
+minimized loss at $A=T/Q$ is
+$c^2(\|H_h\|_2^2-T^2/Q)/2$, the only stationary point
+with $s>0,r=0$ is the desired one.
+
+\input{trap}
+\input{certificate}
+\input{network}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{analytic} Same authors, \href{../five-analytic/paper.pdf}{\emph{Learning a smooth vote on five hidden bits by gradient descent}}.
+\bibitem{nine} Same authors,
+\href{../nine-bits/paper.pdf}{\emph{Learning the exceptions
+to majority with one emerging tanh feature}}.
+\end{thebibliography}
+\end{document}

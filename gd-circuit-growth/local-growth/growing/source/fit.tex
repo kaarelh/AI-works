@@ -1,0 +1,260 @@
+
+\section{Uniformity of the empirical comparison}
+\label{sec:fit}
+We give details of the error accounting in the argument
+of \cite{successive}. We use its equation names and
+notation for the sample matrices. In particular
+$H=P_n\phi(ZX/\sqrt d)$ is the stack of bulk features
+off the empirical linear space, $L$ is their matrix
+of linear coefficients divided by $B\asymp\sqrt{m/d}$,
+$b=d^{3/2}$ scales the readout, and the local fit
+$(U,V,p_0)$ solves the three saddle equations of its
+section on local fits. The variable $V$ equals $b$
+times the displacement of previously fitted neurons
+from their exact templates. None of these fitted
+values are supplied to the training algorithm.
+
+\paragraph{Permitted losses.}
+For this section we use
+\[
+            L_d=\exp(C q^{12}\log N)=d^{o(1)}
+\]
+with $C$ a sufficiently large constant. Even a product
+of $O(q)$ such factors is $d^{o(1)}$. Powers of $N$
+are therefore harmless outside exponents. We track
+the factors inside Gronwall exponents separately.
+
+\paragraph{Data and omissions.}
+All the sample estimates of \cite{successive} continue
+to hold with at most logarithmic losses in inverse-power
+errors. Indeed the frames are unchanged and the
+sample labels and finitely subtracted teacher terms are
+bounded by $O(\sqrt q)$. The added correlations of
+size at most $d^{-10}$ on \eqref{eq:list} change
+the scaled degree-three tests by $O(b d^{-10})$ in
+value and the needed derivatives by the same amount,
+by Cauchy--Schwarz. The remaining label after subtracting
+completed terms has exactly the required cubic up to
+these errors. Its linear projection is treated explicitly
+as in \cite{first}. In particular each error with a
+positive power from the assumptions $\alpha,\epsilon>0$
+still has a fixed inverse power.
+
+There are now $\exp(O(qN))$ schedules on the integer
+physical-time grid, including choices of omitted rows,
+block sets, and initial sign orientations. Use
+$\exp(-N^2)$ failure bounds in the corresponding union
+bounds. This changes only logarithmic powers: for
+the held-out row tests of \cite{sample} use dyadic
+moments of order $N^2$ in the iterated Gaussian
+Poincar\'e estimate, and in the conditional matrix
+bounds truncate at the corresponding thresholds.
+For concentration of empirical averages over rows
+or samples use the same Bernstein and bounded
+differences arguments with $N^2$ in the tail
+parameter. Bounds with unnecessarily weak polynomial
+tails that concern just the initial frame or sample
+are imposed only once, before any omissions. Frame
+upper bounds persist by deletion, and deleting
+$O(q)$ rows changes the low Gram by $O(qd/m)$.
+Time grids on each piece still have polynomial size,
+using stopped polynomial derivative bounds.
+These observations also justify union bounds over
+a fixed power of $N$ signal choices per block.
+
+\paragraph{The local fit.}
+At the exact templates the population fitted Hessian
+has least eigenvalue at least $c/q$. Indeed scale
+each hidden derivative by $\gamma_d^{-1}$ and use
+the positive Gram calculation for one neuron in
+\cite{successive}. The same orthogonality of internal
+and external derivatives holds across all blocks.
+The remaining target paired with any first or second
+derivative at the templates has size $O(d^{-10})$
+in physical directional norms up to logarithms by
+\eqref{eq:list}: such a derivative has at most two
+variables outside its own block. The net estimate
+therefore gives the same inverse-power bounds for
+these tests as in \cite{successive}. Nets for the
+joint fitted derivatives have log size $O(q d\log d)$,
+or one may sum the separate block estimates. The
+derivatives of order at least two of the combined
+teacher map have bounded multilinear norm after
+removing the scale factors, by Cauchy--Schwarz on
+the separate blocks of parameters. First derivatives
+before projection have norm $O(\sqrt q)$.
+
+The inverse of the linearized saddle system has norm
+$O(q)$ throughout the small ball of the profile lemma.
+For detail, the subsystem of the bulk and low
+variables has bounded inverse by the same Schur
+complement as before. The fitted diagonal block has
+inverse norm $O(q)$ and its cross norm with this
+subsystem is inverse polynomial by the high cross
+test and $O(\sqrt q/B)$ for the low term. The perturbation
+of the linearized system on the prescribed ball is
+inverse polynomial. The contraction proof therefore
+gives
+\[
+       |U|+|p_0|\pl\sqrt m,\qquad |V|\le d^{0.54},
+\]
+where the unrounded exponent for the latter before
+logarithms is at most $1.005-0.48=0.525$.
+
+\paragraph{Mean and rowwise estimates.}
+For clarity let $h_0$ be the time envelope of
+\eqref{eq:int} and $\zeta$ the reference matrix.
+The low derivative stack weighted by
+$1+|S(z_i)|$ has norm $O(q^2)$, using the refinement
+of the sample estimates in \cite{successive}. To
+verify the dependence on $q$, on the typical set
+the weight is bounded by $C(1+|z^0_{\rm blocks}|^3)$.
+The fourth root of the fourth moment of this bound
+is $O(q^{3/2})$. Cauchy--Schwarz in the mean matrix
+bound with the fourth-moment held-out test and matrix
+concentration give the assertion. For this use the
+fixed fourth moment bound without logarithms in
+\cite{sample}, obtained by Gaussian Poincar\'e at
+fixed order. Exceptional rows have probability
+$\le\exp(-c N^{1/4})$, and every fixed logarithmic
+power in the stack bound is allowed on them by
+truncation. The same estimate applies with weights
+$1+|U_i|$ under the provisional unit test bounds
+of the reduced-path lemma.
+
+Using the differential equations and provisional
+bounds of that lemma, the two mean inequalities
+and two differential bounds can now be taken as
+\begin{align}
+ |U-c_3 S(Z)/\sigma^2|+|V|+|p_0-p_\tau|
+   &\le C q^4 h_0^2|Z-\zeta|+\sqrt m\,d^{-c},\notag\\
+ |\mathcal V(Z)-\zeta'|
+   &\le C q^8 h_0^4|Z-\zeta|+\sqrt m\,d^{-c},\label{eq:mean}\\
+ |(\delta U,\delta V,\delta p_0)|
+   &\le C q^4 h_0^2|\delta Z|,\qquad
+ |\delta\mathcal V|\le C q^8 h_0^4|\delta Z|.\notag
+\end{align}
+Here $\mathcal V$ is the reduced bulk velocity,
+$p_\tau=c_3\sqrt m\,\ell$ and $\delta$ in this
+display indicates a differential. Indeed in the
+fit equations the largest new factors are one
+weighted stack bound and one inverse. The high
+stack is inverse polynomial, so extra logarithms
+there cost no growing constant. Differentiating
+the velocity uses one more weighted low stack
+and the fitted local Hessian bound $O(h_0)$.
+The deterministic centering estimate used in
+the first inequality still follows from
+$\E\zeta S(\zeta)=0$ for the continuously evolved
+reference law, with polylogarithmic row movements
+under cutoff. The resulting Gronwall exponent is
+$O(q^{10}\log N)$ by \eqref{eq:int}. The same
+estimates on short segments thus imply that the
+independent deletion error is at most $d^{-0.46}$,
+since a single fixed-state deletion still costs
+$\pl d^{-0.48}$. One can retain the other rows with
+all earlier omissions from initialization, as in
+that argument.
+
+The rest of the coordinate proof uses the high and
+low held-out tests against such independent deletions
+and isolates the diagonal. These steps cost fixed
+logarithmic powers, giving the same inverse-power
+accuracy since $|U|+|p_0|\pl\sqrt m$ and the
+mean bound gives $|p_0-p_\tau|\le\sqrt m\,d^{-c}$.
+Thus the individual row velocity agrees with
+$\kappa S\nabla S$ at its own location to a fixed
+inverse power. Its field has Lipschitz constant
+$O(h_0^4)$ in the unit neighborhoods, so this
+closes the rowwise comparison. The instantaneous
+changes of the reference centering and of the
+fitted variables at the prescribed switches are
+handled by restarting the same fixed-state tests
+at the continuous bulk state, as in \cite{successive}.
+
+
+\paragraph{Fast variables.}
+Use $E=(E_b,E_o)$ for the actual scaled bulk readout
+and fitted displacements minus the local fit, $Q_0$
+for the low error, and $J_*$ for the forcing envelope
+of the one growing row, as in the fast-variable lemma
+of \cite{successive}. We use the same hypotheses with
+the following changes. For the block radius $x$,
+$y=\sqrt d\,x$ grows at speed comparable to $y^5/q$
+in $\tau$ time. On reaching small fixed $x$ we allow
+up to $C q\log d$ in physical time. The tube radius
+is again $d^{-0.44}$ about the span of the block and
+the initial row. The cross estimate for old fitted
+derivatives still holds: the $O(q)$ choices of block
+are absorbed in the slack between $d^{-0.88}$ and
+$d^{-0.86}$, with the old-coordinate Taylor error
+quadratic because the old and new blocks are disjoint.
+
+In the two damping inequalities of that lemma, the
+coefficient on the scaled low error remains bounded
+below after division by $m/d$, and the high damping
+on $|E|$ and $|E_o|$ is at least $c/q$ by the
+Hessian bound. The additional forcing in the
+fitted Hessian from the growing row is inverse
+polynomial just as in that proof. Every coupling
+that needs to be absorbed is inverse polynomial
+even after a logarithmic loss. Thus weighted
+suprema with exponential decay rate $c'/q$
+in physical time give, for growth beginning with
+fast fit error $e_0\le d^{-c}$,
+\begin{align}
+ |E|+|Q_0|&\pl e_0+d^{-c}+J_*d^{-0.44},\notag\\
+         |E_b|_\infty+|E_o|&\pl e_0+d^{-c}+J_*d^{-0.82}.
+ \label{eq:fast}
+\end{align}
+The proof of the fast-variable lemma uses
+$|\dot Z|\le d^{-0.18}$ under the loose stops,
+where the dot denotes physical time. No change
+of this bound is required since the unrounded
+power before slack is at most $1.08+0.71-2$.
+The initial relaxation without a growing row
+now takes $O(q\log d)$ from the same $d^{1.08}$
+and $d^{0.71}$ bounds. The integrated cost of
+\eqref{eq:fast} in the slow velocity inequality
+is enlarged by logarithmic factors only. For
+example the two integrations in $y$ are bounded by
+\[
+ C q\int_{K/2}^{C\sqrt d}
+      (y^3 d^{-0.44}+y^6 d^{-1.26})y^{-5}\dif y
+        \pl d^{-0.26}.
+\]
+These bounds apply through the deleted-list interval
+and all subsequent relaxation segments provided
+the growing-row hypotheses hold.
+
+In particular all powers can be chosen uniformly
+over the $q$ restarts. More explicitly, at a start
+just before separating a row use a single error
+bound $e_0$ on the Frobenius distance to the
+reduced path and on the two fast errors. Deletion
+adds at most $d^{-0.46}$ times logarithms. Equations
+\eqref{eq:mean} and \eqref{eq:fast}, the just
+computed integral and the analogous initial
+relaxation term $\pl d^{-0.21}$ yield a bound at
+the next such start of the form
+\[
+                      L_d(e_0+d^{-c_0})
+\]
+for some fixed $c_0>0$. There is no fractional power
+of $e_0$ in these estimates: the fast error
+inequalities are linear, the velocity bound uses a
+product $(1+|E_b|_\infty)(|E|+|Q_0|+J_*d^{-0.48})$
+up to logarithms, and $e_0\le1$. At switches one
+uses the large initial error allowance with
+exponential decay. All profile comparisons on
+joining segments use linear differential bounds.
+The initialization estimates with labels of size
+$O(\sqrt q)$ also change at most by logarithmic
+factors: the empirical loss and its integral
+speed bound are $O(q)$ and the readout estimates
+in the initial transient are unchanged up to such
+factors. Thus the iteration starts with an inverse
+power and remains within a fixed inverse power,
+since $L_d^{O(q)}=d^{o(1)}$. These estimates can
+all be imposed up to a looser fixed inverse-power
+exit boundary and then exclude that boundary.

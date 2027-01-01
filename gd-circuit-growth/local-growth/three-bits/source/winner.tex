@@ -1,0 +1,243 @@
+\section{The selected hidden unit}\label{sec:winner}
+
+At time $\tau_b$ we can take the three entries of $u$ positive.
+Indeed flip the corresponding bits as needed, transforming all
+the input weights and, if the sign of the label changes, all
+readout entries to keep the target $-X_1X_2X_3$. These are
+isometries of the equations. By \eqref{eq:terminal} and
+Proposition~\ref{prop:early},
+\begin{equation}\label{eq:seed}
+ u_j\sim p_b,\qquad A\sim (\nu/\rho)p_b^3,\qquad
+              |v-v^0|=\tf(d^{-1/2}).
+\end{equation}
+
+\subsection{What the selected row sees}
+
+We first record some one-row estimates. Write $r=|v|$ and
+$\chi=\|v\|_\infty^2$. On bounded sets of $u,v$ with $r$
+bounded away from zero, replacing $v^\top X_{\rm rest}$ by
+$rG$ and the linear nuisance features by $G$ gives
+\begin{align}
+ t_w &= T(u,r)+O(\chi),\qquad
+      T(u,r)=\E Y\phi(u^\top X_{1:3}+rG),\notag\\
+ \rho_w &= Q(u,r)+O(\chi),\qquad
+      Q(u,r)=\inf_{h\in\R^3,b'\in\R}
+       \E\left(\phi(u^\top X_{1:3}+rG)-
+                      h^\top X_{1:3}-b'G\right)^2 .      \label{eq:gauss}
+\end{align}
+The estimates hold also for first derivatives, with gradient
+of a radial function in $v$ understood as its $r$ derivative
+times $v/r$. They follow from the same moment replacements
+as \eqref{eq:regfeat}. More explicitly, for a fixed smooth
+function $f$ with bounded derivatives the expectation
+$\E f(x+v^\top X_{\rm rest})$ has Gaussian replacement error
+$O(\sum_j v_j^4)=O(\chi)$. Its derivative in $v_i$ is
+$v_i\E f''(x+v^\top X_{\rm rest})+O(|v_i|^3)$ by a centered
+difference, giving the stated vector error.
+In particular
+\begin{equation}\label{eq:bgauss}
+ b(w)_{\rm rest}=v\,\E\phi'(w^\top X)+O(\chi),\qquad
+                       |b(w)_{1:3}|\le C |u| .
+\end{equation}
+For the derivative of its squared length, write the individual
+remainders as $v_i^3$ times smooth functions with bounded first
+derivatives in Euclidean norm. This follows by Taylor expansion
+with integral remainder and the row derivative bounds.
+Differentiating their scalar products with $v$ and with each
+other therefore costs $O(\chi)$, as required in \eqref{eq:gauss}.
+
+For small $p=|u|/\sqrt3$ and $1/2\le r\le2$, put
+\[
+   \nu(r)=-\E\phi'''(rG),\qquad
+   \rho(r)=\E\phi(rG)^2-r^2(\E\phi'(rG))^2 .
+\]
+Both are positive by the argument of \eqref{eq:const}.
+The product formula for $t_w$ in Lemma~\ref{lem:features}
+and the symmetries in $u$ give
+\begin{align}
+  t_w&=u_1 u_2 u_3\big(\nu(r)+O(p^2+\chi)\big),&
+       \rho_w&=\rho(r)+O(p^2+\chi),\notag\\
+  \partial_{u_j}t_w&=\nu(r)\prod_{l\ne j}u_l+
+                                  O(p^4+\chi p^2),&
+       |\nabla_u\rho_w|&\le C p .                        \label{eq:tform}
+\end{align}
+Furthermore $|\nabla_v t_w|\le C p^3$ and its component
+perpendicular to $v$ is bounded by $C p^3\chi$, by applying
+the derivative version of the moment replacement to the
+expectation multiplying $u_1u_2u_3$. The corresponding
+perpendicular component of $\nabla_v\rho_w$ is $O(\chi)$.
+
+\paragraph{Errors caused by other rows.}
+Suppose \eqref{eq:boots} holds and $p\asymp P$, with
+$p\le1$. Then \eqref{eq:coupling}, \eqref{eq:bulkref} and
+\eqref{eq:cross} imply, uniformly,
+\begin{align}
+    |U|+\left|\sum_i a_i\nabla_w C_i\right|
+              &\le C(d^{-1-5\xi}+P^3/M)=o(p^2),\notag\\
+       |b^\top U|+|C_{\rm cross}^\top a|&=o(p^3).
+                                                       \label{eq:errs}
+\end{align}
+For the first line use $|a|\le C(\sqrt M/d+P^3/\sqrt M)$.
+The same readout estimate and the more precise middle line
+of \eqref{eq:cross} give $|C_{\rm cross}^\top a|=o(p^3)$,
+since $M d^{-2+5\xi}=o(d^{-3/2})$.
+Also $|V|=o(p^3)$ by \eqref{eq:coupling}.
+For $b^\top U^\circ$ use \eqref{eq:bgauss} and
+\eqref{eq:indep}. The resulting bound is
+\[
+   C\left(d^{-3/2-8\xi}+
+                (D_v+\chi+p)d^{-1-10\xi}\right)=o(p^3),
+\]
+since $\chi\le C(d^{-1}L^C+D_v^2)$ by initial regularity,
+and $p\ge c_0 p_b$. This last inner product needs the
+independence of the deleted path and the omitted initial row.
+
+\subsection{Growing to a fixed strength}
+
+\begin{lemma}\label{lem:grow}
+For any sufficiently small fixed $p_0>0$, the selected unit
+reaches $p=p_0$ at some $\tau_c\le\tau_b+C p_b^{-4}$.
+At that time
+\[
+  \max_j|u_j-p_0|=o(1),\quad 1/2\le r\le2,\qquad
+    1-2A t_w+A^2\rho_w\le 1-c_0 p_0^6
+\]
+for a constant $c_0>0$. The bounds
+\eqref{eq:boots}, \eqref{eq:coupling} hold up to this time
+with $P=p$, and $D_v=o(d^{-1/2+\xi}+d^{-\beta+\xi}p^2)$.
+\end{lemma}
+
+\begin{proof}
+Until $p=p_0$, impose by continuation the bounds
+\begin{equation}\label{eq:growboot}
+   p/2\le u_j\le2p,\qquad 1/2\le r\le2,\qquad
+    c_1p^3\le A\le C_1p^3,\qquad c_2p^5\le\dot p\le C_2p^5,
+\end{equation}
+and \eqref{eq:boots} with $P=p$.
+Use small lower and large upper constants, first for $A$,
+then for $\dot p$ and finally for $|\dot A|+|\dot w|$.
+For an almost-everywhere perturbation one imposes the
+derivative bounds on the continuous right hand sides of
+\eqref{eq:select}, allowing an additional $O(d^{-40})$ in
+the actual derivatives. All arguments give strict slack.
+The initial bounds follow from \eqref{eq:seed} and
+Lemma~\ref{lem:deleted}. For the initial derivatives,
+\eqref{eq:errs} at $\tau_b$ uses just the initial difference
+bounds and \eqref{eq:indep}, before using any velocity bound.
+
+The lower bound on $\dot p$ implies \eqref{eq:timecost} by
+integration, with $\int P^6\le C p^2$ up to the current time.
+Thus the coupling estimates are available on the continuation
+interval, with slack in $D_W$ and $|e|+|V|$.
+From \eqref{eq:select}, \eqref{eq:tform} and \eqref{eq:errs},
+\begin{align}
+  \dot A &=t_w-\rho_w A+o(p^3),\notag\\
+  \dot u_j&= A\left(\nu(r)\prod_{l\ne j}u_l+
+                                 O(p^4)+o(p^2)\right).
+                                                     \label{eq:smallgrow}
+\end{align}
+The last equation gives the claimed bounds on $\dot p$,
+and the two equations in \eqref{eq:select} imply the velocity
+bound in \eqref{eq:boots}. The equation for $A$ at the upper
+and lower boundaries in \eqref{eq:growboot} points strictly
+inward, since $t_w\asymp p^3$ and
+$\dd(p^3)/\dd\tau=O(p^7)$. The smallness requirement on $p_0$
+can be imposed after choosing these constants.
+
+To control symmetry, at fixed $v$ the remainder in
+$\partial_{u_j}t_w-\nu(r)\prod_{l\ne j}u_l$ has derivative
+in $u$ bounded by $C(p^3+\chi p)$, by the product formula.
+The entries permute when the three coordinates are permuted.
+Hence for any distinct $i,j,l\in\{1,2,3\}$,
+\[
+   \frac{\dd}{\dd\tau}(u_j-u_i)=
+       -A\big(\nu(r)u_l+O(p^3+\chi p)\big)(u_j-u_i)+o(Ap^2).
+\]
+Here $\nabla_u\rho_w$ has bounded derivative and is also
+permutation equivariant. The displayed damping is nonnegative
+for small $p_0$. Since $\int A p^2\le C p$, the initial
+agreement to $o(p_b)$ gives $u_j-u_i=o(p)$ uniformly.
+
+For the noise part, $|\dot v|\le C p^3(p^3+d^{-1-5\xi})$
+from the first line of \eqref{eq:errs}, giving
+$|r-1|\le C p^2+o(1)$. Projecting off the initial direction
+and using the bounds on the components perpendicular to the
+current $v$ gives
+\[
+  \dot D_v\le C p^6 D_v+
+       C p^3\big(d^{-1-5\xi}+p^3/M+\chi p^3\big).
+\]
+Since $\chi=o(1/M)$ on the continuation interval, and
+$\int p^3\le C/p_b$, Gronwall bounds $D_v$ by
+$\tf(d^{-1/2})+C p^2/M$. This gives the claimed slack
+and closes the continuation. All these inequalities hold
+also at zero norms in the upper derivative sense.
+
+Finally, while $p$ grows,
+$|\dd(t_w/\rho_w)/\dd\tau|\le C p^7$
+by \eqref{eq:tform} and the velocity estimates.
+The first line of \eqref{eq:smallgrow} and positive lower
+bound on $\rho_w$ imply
+\[
+          |A-t_w/\rho_w|\le C p^7+o(p^3)
+\]
+by scalar damping, using \eqref{eq:seed} at the start.
+Completing the square in $A$ proves the strict improvement
+at $p_0$.
+\end{proof}
+
+\subsection{The limiting finite-time dynamics}
+
+For any further interval of fixed length after $\tau_c$,
+the comparison with the deleted path persists. More precisely
+\eqref{eq:boots} and \eqref{eq:coupling} apply with $P=p$
+up to $\tau_c$ and $P=1$ afterward, allowing constants that
+depend on the interval length. To justify continuation, the
+parameters $A,w$ and their velocities stay bounded on such
+intervals. Indeed the full perturbed gradient system has
+$\dot\jj\le-|\nabla\jj|^2/2+O(d^{-80})$, so displacement
+on a fixed interval is bounded. The gradient formulas in
+terms of the full prediction give the velocity bounds from
+bounded loss and bounded $A$. We still have
+\eqref{eq:timecost}. To continue $D_v$, the perpendicular
+derivative estimates used in \eqref{eq:gauss} for bounded
+$u$ give, on the same stopping set,
+\[
+       \dot D_v\le C D_v+C\big(d^{-1-5\xi}+1/M+\chi\big).
+\]
+This estimate does not need $r$ bounded below: before dividing
+by $r$ the Gaussian derivatives in $v$ are a bounded scalar
+times $v$, as in the proof of \eqref{eq:gauss}. The same
+applies to $Q$ and $T$. Thus $D_v=o(d^{-\beta+\xi})$
+throughout by Gronwall. This proves the continuation.
+
+Consequently along this interval $|a|+|U|\to0$ for the bulk
+readout and full linear coefficient, respectively.
+By \eqref{eq:gauss}, \eqref{eq:cross} and \eqref{eq:select},
+the selected parameters $(A,u,r)$ follow the gradient field
+of
+\begin{equation}\label{eq:reduced}
+       J(A,u,r)=\tfrac12(1-2A T(u,r)+A^2 Q(u,r))
+\end{equation}
+up to a uniformly vanishing error. For the radial coordinate,
+one may first use $r>0$. The limiting scalar field has
+$r=0$ invariant, and $r$ initially bounded away from zero
+at $\tau_c$, so finite-time comparison on a compact set
+by Gronwall keeps the actual $r$ bounded away from zero.
+The actual loss differs from \eqref{eq:reduced} by $o(1)$
+as well, by expanding the population equations and using
+$|a|\to0$, $|t|\le\tf(\sqrt M/d)$ and $\|R\|\le C$.
+
+Every limit point at $\tau_c$ has $u=(p_0,p_0,p_0)$.
+The symmetric subspace is invariant under the limiting field.
+On it, with $u_j=s$, this is exactly the flow of
+\cite[Theorem~1]{single} with $k=3,\delta=1$:
+the $s$ velocity equals $-1/3$ times the derivative with
+respect to the common value. All initial limit points form
+a subset of a compact set with $J<1/2$ by
+Lemma~\ref{lem:grow}. By that theorem the limiting loss
+tends to zero uniformly on this compact set. Therefore
+for every fixed tolerance $\epsilon_0>0$ there is a
+constant $T_0<\infty$ such that, with high probability,
+the full perturbed path has loss below $\epsilon_0$
+by $\tau_c+T_0$.

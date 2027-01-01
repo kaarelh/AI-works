@@ -1,0 +1,153 @@
+\subsection{The learning problem}
+
+Let $X$ be $d$ independent uniform signs and $N=\log d$.
+Use $q$ disjoint blocks $I_j$ of $p=5+l$ bits each,
+where
+\[
+      N^{1/1000}\le q\le N^{1/400},\qquad
+                               \sqrt q\le l\le q .
+\]
+These slow growth rates keep the timing analysis
+separate from errors in comparing the trained weights
+to population equations. The input positions in each
+block and arbitrary sign changes of these bits can
+be unknown. Use $\phi=\tanh$ and let $P$ subtract
+the orthogonal projection onto the span of the bits.
+On a single block in its own orientation put
+\[
+  U=P\phi\left(h\sum_{i=1}^5 X_i+
+                    \frac b{\sqrt l}\sum_{i=6}^{p}X_i\right),
+   \qquad v_l=\|U\|_2,\qquad g=U/v_l .
+\]
+Here $h=\log 2$ or any sufficiently large fixed number
+and $b>0$ is a sufficiently small fixed constant
+depending on $h$, as in \cite{beyond}. The first choice
+uses a computer-assisted single-gate result there.
+The second choice uses an analytic one. Denote the
+placed signed copies of $g$ by $g_j$. Set
+\[
+       L=\log m,\qquad
+     Y=\sgn\left(\sum_{j=1}^q s_j g_j\right),
+       \qquad s_j=1+\xi_j/L,\qquad
+       \max_j|\xi_j|\le C,\quad \sum_j \xi_j=0,
+\]
+where $m$ is the learner width, $C$ is fixed and
+either fixed sign is used on ties. The offsets $\xi_j$
+are arbitrary deterministic numbers subject to these
+bounds. Write $\beta=\sqrt{2/\pi}$.
+
+Train the network
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+      \qquad w_i^0\sim N(0,I_d/d),\qquad
+                   a_i^0\sim N(0,1/m)
+\]
+with independent initialization and no biases. Use one
+independent sample of $n$ iid pairs. Use simultaneous
+full-batch gradient descent on half mean squared error
+with common step size $\eta$ on every entry. Take
+\[
+     m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+     \qquad n\ge d^{3+\epsilon},\qquad
+           0<\eta\le d^{-600},
+\]
+where $\alpha,\epsilon$ are fixed positive constants
+and $n,\eta^{-1}$ are polynomial in $d$. Time is
+steps times $\eta$, rounded to a step.
+
+Record each row at its first displacement from initialization
+of size at least $2N^{200}/\sqrt d$. Stop the network at
+\begin{equation}\label{eq:stop}
+         t_{\rm end}=\left(1+\frac{100\log N}{L}\right)
+              \times\text{time of first record},
+\end{equation}
+with an overall cap $d^2$. Read a recorded row at the
+stop by orienting its readout positively and taking
+coordinates of magnitude above $1/2$ as strong inputs
+and the remaining ones of magnitude above
+$\widehat q^{-3/4}$ as weak inputs, with their signs,
+where $\widehat q$ counts the records. This identifies
+the learned gate. There is no need to compute the
+cubic correlations used in the analysis.
+
+\begin{theorem}[Order]\label{th:order}
+With probability tending to one there are exactly $q$
+records, in distinct steps, one recovering each gate
+with all input signs. The stop is of order $q d^2/L^2$.
+The final sign error tends to zero and the final mean
+squared error to $1-2/\pi$, in probability.
+
+The total variation distance between the record order
+and the following distribution tends to zero. Starting
+with all gates available, repeatedly select a remaining
+gate $j$ with probability
+\begin{equation}\label{eq:pl}
+                   \frac{\exp(\xi_j)}
+                        {\sum_{i\text{ remaining}}\exp(\xi_i)}
+\end{equation}
+and delete it. Use an arbitrary permutation on failure.
+\end{theorem}
+
+For two specified gates, for instance, the probability
+of learning the first earlier is
+$(1+\exp(\xi_2-\xi_1))^{-1}+o(1)$, irrespective of
+the other strengths. The statement about the entire
+law controls events even when they involve all the
+gates. It does not give small relative errors on
+individual exponentially unlikely histories.
+
+\subsection{The transition in test error}
+
+The time scale can be calibrated from the population
+cubic. Let $I=\bigcup_j I_j$, $\gamma=\beta/(v_l\sqrt q)$
+and on $\R^I$ put
+\[
+     Q(z)=-\frac1\gamma\sum_{a<b<c}
+          \E[Y X_a X_b X_c] z_a z_b z_c .
+\]
+In each block take a small spherical cap about the
+unit direction equal and positive on its five strong
+coordinates, zero elsewhere, with signs adjusted to
+the block. For small enough fixed $b$ there is a
+unique local maximum $e_j$ in each such cap by the
+analysis below. Write
+\[
+ \Lambda_j=Q(e_j),\quad
+ \bar\Lambda=q^{-1}\sum_j\Lambda_j,\quad
+ H_j=-\nabla_{\rm sph}^2\log Q(e_j),\]\[
+ C_j=\frac{2}{\sqrt{2\pi}}\det\!\left(
+          \frac{H_j}{2}(I_{\rm tan}+H_j/6)^{-1}
+                                \right)^{-1/2}.
+\]
+The determinant uses the tangent plane of the sphere,
+with identity $I_{\rm tan}$. Let $G$ be standard normal
+and $\kappa=(\E\phi'''(G))^2/\E(\phi(G)-G\E\phi'(G))^2$.
+Define
+\begin{align}
+ R_0&=\sqrt{2L},\qquad
+ T=\frac{d^2}{12\kappa R_0^4\gamma^2\bar\Lambda^2},\qquad
+ v_0=\left(1-\frac{\log R_0}{L}\right)^{-2},\notag\\
+ t(x)&=T\left(v_0+\frac{2(x-\log C_1)}{L}\right),\qquad
+ p_j(x)=1-\exp(-\exp(x+\xi_j)),\quad
+                 a(x)=q^{-1}\sum_j p_j(x).
+                                                   \label{eq:time}
+\end{align}
+Any index can replace the first in $C_1$.
+
+\begin{theorem}[Learning curve]\label{th:curve}
+At each fixed real $x$, the set of recorded gates
+at time $t(x)$ is within $o(1)$ in total variation
+of including each gate independently with probability
+$p_j(x)$. With probability tending to one the fraction
+recorded is $a(x)+o(1)$, and
+\[
+   \Pp_X(\sgn F\ne Y)
+      =\frac{\arccos\sqrt{a(x)}}{\pi}+o(1),\qquad
+   \E_X(F-Y)^2=1-\frac{2}{\pi}\,a(x)+o(1).
+\]
+The joint law of the order and the sets at any fixed
+finite list of times is given to the same accuracy by
+independent exponential variables $E_j$ of rate one.
+Sort the gates by increasing $e^{-\xi_j} E_j$ and
+keep those with this quantity at most $e^x$ at time $t(x)$.
+\end{theorem}

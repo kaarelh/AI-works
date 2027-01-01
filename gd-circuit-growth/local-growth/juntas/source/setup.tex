@@ -1,0 +1,289 @@
+\section{Estimates while all rows are small}\label{sec:setup}
+
+We work first with gradient flow on population half squared
+loss in physical time $t$, using $\dot{\ }$ for differentiation.
+Put
+\[
+ L=\log d,\quad M=m/d,\quad R=\sqrt{m/L},\quad
+ \mu=\sqrt{R/m}=\frac1{\sqrt{RL}},\quad
+                     \lambda_0=M/R .
+\]
+Thus $\lambda_0\asymp d^{-\epsilon/2}\sqrt L$ and
+$\mu\sqrt{\lambda_0}=1/\sqrt d$.
+Use $|\cdot|$ for Euclidean length, $\|\cdot\|$ for operator
+norm and $\|\cdot\|_\Fr$ for Frobenius norm. In estimates
+$u\pl v$ means $u\le C L^C v$ with fixed powers allowed
+to increase a finite number of times. The constants may
+depend on $f$ and a fixed upper bound on $\tau$.
+We extend $e$ by zeros to the other coordinates as necessary.
+
+Write $w_i=(u_i,v_i)$ with $u_i\in\R^r$ on $I$ (the active
+coordinates) and $v_i$ on $I^c$ (the nuisance coordinates).
+Use
+\begin{align*}
+ C(w)&=\E X\phi(w^\top X),&
+ \xi(w)&=\phi(w^\top X)-C(w)^\top X,\\
+ b(w)&=\E Y\xi(w),&
+ K(w,z)&=\E\xi(w)\xi(z).
+\end{align*}
+For the list of rows $W$ use $C,b,K$ for the corresponding
+matrix, vector and Gram matrix. In network equations use $a$
+for the vector of readouts, distinguishing it by context from
+the scalar $p/c$ in \eqref{eq:test}. Then
+\begin{align}
+ q&=pe-C^\top a,\qquad
+ \mathcal L=\tfrac12(1-p^2+|q|^2+a^\top K a-2a^\top b),
+                                                        \notag\\
+ \dot a&=Cq+b-K a,\qquad
+ \dot w_i=a_i\left[C'(w_i)^\top q+\nabla b(w_i)-
+                         \sum_j a_j\partial_1 K(w_i,w_j)\right],
+                                                      \label{eq:flow}
+\end{align}
+with $\partial_1$ acting only on the first row, even for
+diagonal terms. The flow exists globally by energy dissipation.
+
+\subsection{Small rows and stability}
+
+We use the estimates of \cite[Sections~2--3]{maj}.
+We give their precise roles and the changes for the new
+label. Provisional small-row bounds are
+\begin{align}
+ &\max_i(|u_i|+|\,|w_i|-1|)\pl\mu,\qquad
+ \max_i(|v_i|_\infty+|v_i-v_i^0|)+
+               \max_{i\ne j}|w_i^\top w_j|\pl d^{-1/2},\notag\\
+ &\|W\|+\|W-W^0\|_\Fr\pl \sqrt R,\qquad
+                    C^\top C\succeq c_0 M I_d              \label{eq:rows}
+\end{align}
+with small fixed $c_0>0$. The estimates are used through an
+interval of length $O(R^2)$, stopped at first contact with
+the bounds for sufficiently generous logarithmic powers.
+In \cite{maj} three entries were exceptional in a row.
+The proofs for $C$ and $K$ there hold verbatim with $r$
+such entries. Indeed the pair estimates sum separately
+over the exceptional coordinates with a fixed factor
+depending on their number. In particular
+\begin{align}
+ C(w)&=c(w)w+O(\lgp\mu^2),\qquad
+       C'(w)=c(w)I_d+w\nabla c(w)^\top+O(\lgp\mu^2),
+                                                         \notag\\
+ c(w)&=\E\phi'(w^\top X)=c+O(\lgp\mu),\qquad
+        |K(w,w)-\sigma^2|\pl\mu,\notag\\
+ |\textstyle\sum_j a_j\partial_1 K(w_i,w_j)|
+        &\le C_*|a_i|+\lgp D_0 |a|,\qquad
+                D_0=\sqrt R/d+\sqrt m/d^{3/2}.           \label{eq:kernel}
+\end{align}
+Here and below $C_*$ denotes fixed constants.
+The initial geometry of \cite[Section~2]{maj} gives
+$(W^0)^\top W^0=(1+o(1))M I_d$ in relative operator norm
+and, throughout \eqref{eq:rows}, with high probability
+\begin{equation}\label{eq:spec}
+                    \|K-\sigma^2 I_m\|\pl d^{-\epsilon/2}.
+\end{equation}
+For the rate in this last assertion, the proof there gives
+initial expected off-diagonal operator norm
+$O(\lgp\sqrt m\,d^{-3/2})+O(d^{-2})$ by random splitting
+and the column cap with failure probability $d^{-20}$.
+Use Markov and the off-diagonal derivative bound
+$\lgp D_0\|\partial W\|_\Fr$, integrated on the segment
+from initialization, whose rows satisfy the same bounds.
+Here $D_0\sqrt R\pl d^{-\epsilon/2}$.
+
+The label estimates needed in place of the majority
+calculation are
+\begin{align}
+ b(w)&=P(u)+O(\lgp\mu^4),\qquad
+          \nabla b(w)=(\nabla P(u),0)+O(\lgp\mu^3),\notag\\
+ |b(w)|&\le C_*|u|^3,\quad |\nabla b(w)|\le C_*|u|^2,
+                \qquad \|\nabla^2 b(w)\|\le C_*|u| .    \label{eq:label}
+\end{align}
+For each odd coefficient of degree $j\ge3$, take centered
+differences at the corresponding bits. This gives the
+product of their weights times the expectation of
+$\phi^{(j)}$ with these signs replaced by independent
+uniforms on $[-1,1]$. All fixed directional derivatives
+of this factor are bounded by the moment bounds for sign
+sums. For $j=3$ the factor differs from $\E\phi'''(G)$ by
+$O(\lgp\mu)$ by smooth Gaussian replacement on $I^c$ and
+the norm bounds. This proves \eqref{eq:label}, whose second
+line also holds for all bounded rows.
+
+At fixed $W$, the optimal readout $a_*$ and corresponding
+$q_*$ are
+\[
+ a_*=K^{-1}(Cq_*+b),\qquad
+ q_*=(I_d+C^\top K^{-1}C)^{-1}(p e-C^\top K^{-1}b).
+\]
+The relaxation estimates of \cite[Section~3]{maj} give
+\begin{align}
+ &|a_*|\pl M^{-1/2},\qquad
+           |a_*|_\infty+|q_*|\pl M^{-1},\notag\\
+ &|\partial a_*|\pl M^{-1},\qquad |\partial q_*|\pl M^{-3/2}
+           \quad(\|\partial W\|_\Fr\le1),\notag\\
+ &|a-a_*|\le C_*\exp(-c_*t)+\lgp M^{-5/2}.               \label{eq:ridge}
+\end{align}
+Their proof uses the label through
+$|b|\pl\sqrt m\mu^3,\ \max_i|\nabla b(w_i)|\pl\mu^2$
+and $p\le1$. It also proves that with high probability
+the bounds persist through $t_b=C_b L$ with $C_b$ large
+enough to make the exponential below $d^{-10}$. Up to
+this time $\max_i |w_i-w_i^0|\pl 1/M$ and
+$\|W-W^0\|_\Fr\le C_*\sqrt L$.
+
+Impose also the stability budget
+\begin{align}
+ \int\Theta\,\dd t&\le C_0\epsilon L+C_1,\qquad b_0=\max_i|u_i|,
+                                                     \label{eq:budget}\\
+ \Theta&=|q|^2+b_0^4+|a|_\infty b_0+|a|_\infty^2+
+                  \lgp\left[
+           D_0^2|a|^2+\frac{\sqrt m}{d}|a|_\infty |a|
+                     +\frac{R}{\sqrt d}|a|_\infty^2\right].
+                                                        \notag
+\end{align}
+The first constant will depend only on the fixed rule, the
+second can depend on all fixed stopping bounds. As in
+\cite[Section~3]{maj} the initial interval costs $o(1)$.
+For two nearby paths use endpoint maxima in $\Theta$. Half
+the derivative of the squared Euclidean parameter distance
+is at most $C_*\Theta$ times the squared weight distance.
+At one point the Hessian has lower bound $-C_*\Theta I$.
+Indeed the only label contributions to the stability proof
+there are precisely the last two derivative bounds in
+\eqref{eq:label}. In particular along the stopped paths
+the parameter vector has Lipschitz bound
+$O(d^{-1/2+C_2\epsilon})$ as a function of the standard
+Gaussian entries of the initialization, restricted to pairs
+at distance at most $L^2$. The connecting segments satisfy
+the row bounds since each $v_i$ has moved by at most
+$O(\lgp/\sqrt d)$ and $|u_i|\pl\mu$ at both endpoints.
+The Gram bounds apply on the short segments as well.
+We take $\epsilon$ small depending on the resulting $C_2$.
+
+\subsection{Scaled equations and concentration}
+
+For $t\ge t_b$ set
+\[
+ \tau=(t-t_b)/R^2,\quad X_i^* =u_i/\mu,\qquad
+ \alpha_i=R a_i/\mu,\qquad U=R q,\qquad Q=U_I .
+\]
+In row calculations abbreviate $X_i^*$ to $X_i$,
+distinguishing these $r$-vectors from the random input by
+context. Primes on paths denote $\tau$ derivatives. With
+high probability throughout the stopped interval we have
+\begin{align}
+ |U_{I^c}|&\le d^{-1/3},\qquad
+     \max_i \mu^{-1}|C(w_i)_{I^c}^\top U_{I^c}|\le d^{-1/4},
+                                                     \notag\\
+ \|W_{I^c}^\top W_I/R\|&\le d^{-1/3},\qquad
+       \max_i|\textstyle\sum_{j\ne i} K_{ij}\alpha_j|
+                                      \le d^{-\epsilon/6}.
+                                                     \label{eq:conc}
+\end{align}
+The matrix subscripts restrict columns.
+These are the nuisance and individual-row estimates of
+\cite[Section~3]{maj}. For the first and third use flips of
+the nuisance signs, for the second and fourth the simultaneous
+sign flip of the weight and readout of a row. No symmetry
+within $I$ is used. To recall the estimates, first replace
+$a,q$ by $a_*,q_*$ in the scaled variables by \eqref{eq:ridge},
+with errors $d^{-1+O(\epsilon)}$. The corresponding restricted
+Lipschitz bounds for $\alpha_*,U_*$ are
+$\lgp d^{O(\epsilon)}$ and $\lgp d^{-1+O(\epsilon)}$.
+The same bound as for $U_*$ holds for the normalized Gram
+cross term. For the off-diagonal sum freeze $w_i$ in the
+kernel at initialization. This costs at most
+$\lgp D_0\mu\sqrt{m/\lambda_0}\pl d^{-\epsilon/4}$ using
+$|\alpha_*|\pl\sqrt{m/\lambda_0}$. The restricted Lipschitz
+bound for the resulting sum in \cite{maj} is at most
+$\lgp d^{-\epsilon/2}+d^{-1/3}$. These arguments give
+\eqref{eq:conc} by Gaussian isoperimetry on a polynomial
+time mesh. Indeed the two opposite tails beyond $L$ times
+a restricted Lipschitz bound are equally likely and
+separated by distance at least $2L$. This works on
+symmetry-invariant subsets where the stopped estimates
+hold, with no lower bound on their probability. All
+derivatives used to pass from the previous mesh time to
+a first contact are polynomially bounded. We apply the
+concentration argument on such subsets, independently of
+any extra nonsymmetric stopping conditions in the analysis.
+
+For $p>0$ introduce
+\[
+ H=p\sigma^2/c^2,\qquad h=e^\top Q,\qquad
+ \lambda(0)=\lambda_0,\qquad
+                   \lambda'=2c^2 h^2\lambda/\sigma^2 .
+\]
+Write $\avg{\cdot}$ for the sum over rows divided by $m$,
+and $|\cdot|_{\mul}=\avg{|\cdot|^2}^{1/2}$.
+Provisionally take
+\begin{equation}\label{eq:provisional}
+ H/2\le\lambda h\le 2H,\quad
+ \lambda|Q|\le 3H,\qquad \max_i |X_i|\le B\sqrt{\lambda L}
+\end{equation}
+for a sufficiently large fixed $B$.
+Then $\lambda\asymp(\lambda_0^2+\tau)^{1/2}$.
+We claim
+\begin{align}
+ \sigma^2\alpha_i&= c Q^\top X_i+P(X_i)/L+\xi_i,\notag\\
+ X_i'&=\alpha_i(c Q+\nabla P(X_i)/L+\Delta_i),
+                                                            \label{eq:row}\\
+ \max_i|\xi_i|&\le d^{-\epsilon/8},\qquad
+ |\xi|_{\mul}+\max_i|\Delta_i|\pl d^{-\epsilon/2}/\sqrt\lambda,
+                                                        \notag\\
+ \max_i|v_i-v_i^0|&\pl \mu d^{-\epsilon/2},\qquad
+            |p e-c\avg{\alpha_i X_i}|\le d^{-1/3}.        \label{eq:motion}
+\end{align}
+Here $\xi_i$ denotes a scalar error, distinct from the
+residual function $\xi(w_i)$.
+
+To see this, multiply the optimum readout equation by $R/\mu$
+and use \eqref{eq:ridge}, \eqref{eq:conc}, \eqref{eq:label}
+and $R\mu^2=1/L$. The active approximation for $C$ costs
+at most $\lgp\mu |Q|$. Initially keeping $K_{ii}$ on
+the left, one obtains
+$|\alpha|_\infty\pl1/\sqrt\lambda$, whence
+$|a|\pl1/\sqrt{R\lambda}$. Now use \eqref{eq:kernel}
+for the diagonal and \eqref{eq:spec} for the root mean square
+error of $K\alpha$. The scaled hidden equation follows from
+\eqref{eq:flow} since
+\[
+ R D_0 |a|\pl d^{-\epsilon/2}/\sqrt\lambda,\qquad
+ R|a_i|\pl\mu/\sqrt\lambda,\qquad
+ |C'(w_i)^\top U-c(Q,0)|\pl d^{-1/3}+\mu|Q| .
+\]
+The same error as for $\Delta_i$ applies in the nuisance
+coordinates with no main term. Integrate using
+$\int\lambda^{-1}\dd\tau=O(1)$. The fit identity in
+\eqref{eq:motion} follows from $q=pe-C^\top a$
+and \eqref{eq:kernel}.
+At $\tau=0$ the same argument uses just $|Q|\pl1/\lambda_0$
+from \eqref{eq:ridge}. The empirical second moment of
+$X_i/\sqrt{\lambda_0}$ is $I_r+o(1)$ by the Gaussian
+initialization and the initial interval, with bounded fixed
+higher moments. Thus the fit gives $\lambda_0 Q=H e+o(1)$,
+starting \eqref{eq:provisional}. More precisely the error is
+$O(\lambda_0^2/L)+d^{-\epsilon/6}$ by the root mean square
+bound on $\xi$, the Gaussian moment bounds with polynomial
+precision and the initial displacement.
+
+\paragraph{If $p=0$.}
+The argument for parity in \cite[Section~4]{maj} works
+here with one change. Impose the budget and stop if any
+row moves $L^2/\sqrt d$ from initialization, or if the
+total Frobenius displacement reaches $\sqrt M/10$.
+Then $|b|\pl\sqrt m\,d^{-3/2}$. Instead of active sign
+symmetries use the optimum equation, which gives
+$|U|\pl R|b|/\sqrt M+d^{-1+O(\epsilon)}\pl d^{-\epsilon/2}$.
+The off-diagonal and nuisance bounds \eqref{eq:conc} yield
+$|\alpha|_\infty\pl\lambda_0^{3/2}+d^{-\epsilon/6}$, since
+$|X_i|\pl\sqrt{\lambda_0}$. The scaled speed of $w_i/\mu$
+is at most
+\[
+ \lgp|\alpha_i|
+        (d^{-\epsilon/2}+\lambda_0+d^{-\epsilon/2}/\sqrt{\lambda_0})
+\]
+by \eqref{eq:kernel}, \eqref{eq:label} and \eqref{eq:ridge}.
+Every displacement is thus $o(1/\sqrt d)$ and the Frobenius
+displacement is $o(\sqrt M)$. The extra budget cost is
+$o(1)$ by the same estimates. This proves persistence
+through any fixed $\tau$, with squared error $1+o(1)$
+after $t_b$ by \eqref{eq:flow}. Henceforth $p>0$.

@@ -1,0 +1,244 @@
+\section{The nonlinear part of a wide layer}\label{sec:features}
+Write
+\[
+ C=\E h X^\top,\quad H=h-CX,\quad
+ c=\E\phi'(G),\quad \sigma^2=\E\phi(G)^2-c^2>0
+\]
+for $G$ standard normal. For a scalar function $f$ we use
+$Hf=\E H(X)f(X)$, with transpose $H^\top u=u^\top H(X)$.
+In products of operators the function space uses population
+mean square. The following estimates hold with high probability:
+\begin{equation}\label{eq:geometry}
+ \|(C^0)^\top C^0/M-c^2I\|\lesssim M^{-1/2},
+ \qquad \|(H^0)^\top u\|_4\lesssim |u|
+                                      \quad\text{for all }u .
+\end{equation}
+In particular the covariance assumption in the previous
+section holds. We also have
+\begin{equation}\label{eq:perturb}
+ |C-C^0|\lesssim |W-W^0|,\qquad
+ \|(H-H^0)^\top u\|_4\lesssim |W-W^0|\,|u|
+\end{equation}
+by the Lipschitz property rowwise, the Rademacher fourth
+moment and Cauchy--Schwarz.
+
+For the first assertion in \eqref{eq:geometry}, on a row $w$
+we have $C_j(w)=w_j\E\phi'(w^\top X)+O(|w_j|^3)$ by centered
+differences. At all initial rows $|w|=1+O_{\log}(d^{-1/2})$,
+$|w|_\infty\pl d^{-1/2}$ by Gaussian tails, with the same
+accuracy for $\E\phi'(w^\top X)-c$ by replacing signs by
+Gaussians with Taylor's theorem. Here $O_{\log}$ allows the
+factors in $\pl$. Apply the usual Gaussian singular value bounds
+\cite{versh} to $W^0$, noting that the cubic row errors have
+total Frobenius norm $O_{\log}(\sqrt m/d)$.
+
+\paragraph{A fourth-moment bound uniform in the coefficients.}
+We give the details because the output of a single neuron
+later saturates on most examples. A second-moment perturbation
+bound alone would give too little control on the examples
+that still contribute to its gradient.
+
+Omit the initial superscript in this paragraph. Each row
+$H_i$ has fourth moment bounded by a constant, since the
+linear projection has coefficient vector of length at most one.
+The covariance operator $\E_{W} H_i^\top H_i$ is at most
+$C_*d^{-3}I$. Indeed sign symmetry diagonalizes it in Walsh
+characters and only degrees at least three contribute.
+The coefficient at a set of size at least three is bounded
+by a constant times the product of any three corresponding
+absolute weights by successive centered differences.
+Also $\|H\|\lesssim1$ with arbitrarily high polynomial
+probability by matrix Chernoff. To specify the dimension
+factor here and below, for independent $0\le X_j\le K I$
+the matrix Laplace bound \cite{tropp} implies
+\[
+ \E\tr(\exp(\theta\textstyle\sum X_j)-I)
+ \le u\exp(u\|\textstyle\sum\E X_j\|)
+               \tr(\textstyle\sum\E X_j),
+ \qquad u=(e^{\theta K}-1)/K .
+\]
+Subtract the ambient dimension and use $e^x-1\le x e^x$
+on the mean matrix. For the rows one can take $K=1$ and
+$\theta=c_1\log d$ with a small fixed positive $c_1$,
+since $m/d^3$ is polynomially small and the trace polynomial.
+
+Let $A$ be the norm of $H^\top$ from Euclidean space into
+$L^4$. Split the indices independently and uniformly into
+two colors $I,J$. For fixed $H$, the contribution of the
+cross terms in $(H^\top u)^2$ can be estimated by the matrix
+$B_{I,J}$ with rows $H_i H_j$ for $i\in I,j\in J$.
+Indeed each ordered pair has probability $1/4$ to appear,
+so the triangle inequality and the diagonal bound give
+\begin{equation}\label{eq:split}
+                  A^2\le C_*+4\E_{I,J}\|B_{I,J}\| .
+\end{equation}
+Condition on $I,J$ and the rows of color $I$. For the other
+indices the positive operators
+\[
+        X_j=\sum_{i\in I}(H_i H_j)^\top(H_i H_j)
+\]
+are independent. Their mean sum has norm at most $C_*m^2/d^3$
+by the one-row covariance, since for any test $f$,
+$\sum_{i\in I}\|H_i f\|_2^2\lesssim m \|f\|_2^2$.
+Here and only in this product estimate $H_i f$ means pointwise
+multiplication. To justify the displayed inequality with an
+unbounded linear projection, observe pointwise that
+\[
+ \sum_i H_i(X)^2\le 2m+2|CX|^2\lesssim m
+\]
+by the bound on $\|C\|$, applied to the conditioned sublist.
+If its bound fails we may count the partition as bad; this can
+happen only if the full bound fails. The trace of the mean sum
+is polynomial.
+
+By H\"older each $X_j$ has norm at most $C_* A_I^2$,
+where $A_I$ is the analogous $L^4$ norm on the conditioned
+sublist. Indeed a linear combination of $H_i H_j$ for this
+$j$ has $L^2$ norm controlled by the product of the two
+$L^4$ norms. Apply the same trace bound now with
+$K=C_*(1+A_I^2)$ and $\theta=c_1(\log d)/K$,
+using $m^2/d^3\lesssim d^{-1+2\beta}$. Thus
+$\|B_{I,J}\|\lesssim 1+A_I$ except with arbitrarily small
+polynomial probability. Since $A_I\le A$ and always
+$\|B_{I,J}\|\lesssim m$, Markov's inequality on the bad
+partition probability conditional on all rows gives
+$A^2\lesssim 1+A$ with high probability by \eqref{eq:split}.
+This proves \eqref{eq:geometry}.
+
+\subsection{The random term at initialization}
+Define
+\[
+ \xi_0=(H^0)^\top v^0,\qquad
+ f_a(Y,z)=(\nu Y-a\phi(z))\phi'(z).
+\]
+For deterministic scalars $s,r,a$, write
+\[
+ f_0=f_a(Y,sS+r\xi_0),\quad
+ g_0=\E X f_0,\qquad
+ \eta_0=\E\partial_z f_a(\sign Z,sZ+r\sigma G),
+\]
+where $Z,G$ are independent standard normals. The coefficient
+$\eta_0$ is unrelated to the step size $\eta$.
+With high probability, uniformly over $|s|\le M$ and bounded
+$r,a$,
+\begin{align}
+ |H^0 f_0-\sigma^2 r\eta_0 v^0|&\le M^{-2},\notag\\
+ \max_i|\E X(\phi'((w_i^0)^\top X)-c) f_0|
+                        &\le M^{-2}.                       \label{eq:ref}
+\end{align}
+Also $\xi_0$ has bounded moments of every fixed order needed
+below with high probability, and $| (C^0)^\top v^0|\lesssim1$,
+$|e^\top(C^0)^\top v^0|\pl 1/\sqrt d$.
+We prove these estimates next.
+
+\paragraph{One independent row.}
+For an initial row $w$ independent of a deterministic
+function $F$ of norm at most a constant in $L^2$, with
+arbitrarily high polynomial probability,
+\begin{align}
+ |\E H(w)F|&\pl d^{-3/2},&
+ |\E X(\phi'(w^\top X)-c)F|&\pl d^{-1/2},\notag\\
+ |\E H(w)^2 F-\sigma^2 \E F|&\pl d^{-1/2}
+                                   \quad\text{if }|F|\le C_* .
+                                                        \label{eq:leave}
+\end{align}
+Here the first and last expectations use a single scalar row
+and the square is pointwise.
+For the middle estimate, the covariance operator of the centered
+mask $\phi'(w^\top X)-c$ is Walsh diagonal. Its entries are
+zero at odd degrees, $O(d^{-2})$ at positive even degrees
+by two centered differences, and $O(1/d)$ at degree zero
+by Gaussian Poincar\'e in $\sqrt d\,w$. The mean of this mask
+over $w$ is zero at each $X$. Summing the resulting second moment
+bound for $X_i F$ gives $O(1/d)$ since the singleton
+coefficients of $F$ have bounded squared sum.
+The tested vector is $O(1/\sqrt d)$-Lipschitz in
+$\sqrt d\,w$ by Cauchy--Schwarz with two unit linear forms
+and the Rademacher moment bounds. Apply Gaussian concentration.
+The same Lipschitz argument works for the last estimate.
+By sign symmetry $\E_w H(w)(X)^2=\sigma_d^2$ independent of
+$X$, and $\sigma_d^2=\sigma^2+O_{\log}(d^{-1/2})$
+by the preceding approximation to $C$ and
+$\E_{w,X}h(w)^2=\E\phi(G)^2$.
+
+For the first estimate use the $O(d^{-3})$ second moment bound
+also for the first three derivative tensors with respect to
+$\sqrt d\,w$, summing over their indices. To see this,
+their squared operators averaged over $w$ are again diagonal
+by sign symmetry. At a character of degree at least three
+the order-$j$ derivative entries are $d^{-j/2}$ times
+coefficients of $\phi^{(j)}(w^\top X)$ at the character
+multiplied by $j$ bits. If $l$ of those $j$ indices belong
+to a chosen triple of the original set, there are
+$O_j(d^{j-l})$ choices and at least $3-l$ of the chosen
+bits remain; centered differences give the bound after
+summing squares. Lower degrees vanish identically.
+The fourth derivative tensor applied to $F$ has deterministic
+Hilbert--Schmidt norm $O(d^{-1})$ by Parseval and
+multiplicity of the products of four signs. For a sufficiently
+small final bound one can continue instead through order six:
+the same count gives the second moment estimate for
+$j=4,5$ as well (use zero remaining bits for $l>3$), and
+the order-six deterministic norm is $O(d^{-3/2})$
+by maximum multiplicity $O(d^3)$. For a Hilbert-valued
+function $g$ of a standard Gaussian, Gaussian Poincar\'e on
+$|g|^p$ and H\"older give by dyadic iteration
+\[
+ \||g|\|_{2p}\le \||g|\|_2+C_* p\,\||\nabla g|_\Fr\|_{2p},
+                   \qquad p\text{ a power of two}.
+\]
+Indeed the single step from $p$ to $2p$ costs at most
+$p\||\nabla g|_\Fr\|_{2p}$ by subtracting the $p$th moment
+squared from the $2p$th moment. Apply this through the six
+derivative orders with $p$ comparable to $\log d$, and use
+Markov's inequality.
+
+\paragraph{Averaging the initial noise.}
+Conditional on $W^0$, the variance of $\xi_0(X)$ at a fixed
+input is $m^{-1}|H^0(X)|^2$. Its difference from $\sigma^2$
+has population $L^2$ norm at most $d^{-1/3}$ with high
+probability: use the preceding expectation $\sigma_d^2$,
+independence of the rows, their bounded fourth moments and
+Markov's inequality. The variance is also uniformly bounded
+above on \eqref{eq:geometry}. Thus for any fixed moment order
+the conditional mean of $\|\xi_0\|_p$ is bounded. For high
+probability with a fixed constant, apply Gaussian concentration
+to this norm as a function of $\sqrt m v^0$.
+Its Lipschitz constant is $O_p(m^{-1/p})$ for $p\ge2$
+by interpolation of the $L^2$ operator bound and the
+pointwise $O(\sqrt m)$ row-list bound. The assertions about
+$(C^0)^\top v^0$ follow by Gaussian moments and concentration.
+
+For fixed $s,r,a$, the average $\E\partial_z f_a(Y,sS+r\xi_0)$
+has conditional Lipschitz constant $O(1/\sqrt m)$ in the
+same Gaussian coordinates by \eqref{eq:geometry}.
+Its conditional mean agrees with the one obtained by
+replacing $\xi_0$ by $\sigma G$ up to $O(d^{-1/3})$ by
+coupling the normals (use $\sigma>0$). Replacing $S$ by $Z$
+then costs at most $M^{-4}$ by the smoothing estimate in
+Section~\ref{sec:gauss}. Hence this tested average differs
+from $\eta_0$ by at most $2 M^{-4}$ with high probability,
+uniformly on a sufficiently fine polynomial mesh.
+
+Omit row $i$ from $\xi_0$ inside $f_0$, writing $f_{-i}$
+for the result. The corresponding change in any bounded
+smooth tested average is $O_{\log}(m^{-1/2})$ by
+$|v^0|_\infty\pl m^{-1/2}$.
+Taylor expansion gives
+\[
+ \E H_i^0 f_0
+  =\E H_i^0 f_{-i}
+    +r v_i^0 \E (H_i^0)^2\partial_z f_{-i}
+    +O((v_i^0)^2).
+\]
+The omitted quantities are independent of the row $w_i^0$.
+Apply \eqref{eq:leave} to both terms, then sum squares.
+The error in length is
+$O_{\log}(\sqrt m\,d^{-3/2}+d^{-1/2})+O(M^{-4})$.
+The middle bound of \eqref{eq:leave} with the same omission,
+and Cauchy--Schwarz for restoring it, prove the second
+assertion of \eqref{eq:ref}. These arguments apply on
+polynomial meshes of the three scalars with arbitrarily small
+polynomial failure probabilities conditional on the geometry
+and variance events when appropriate. Polynomial Lipschitz
+bounds then extend the estimates off the mesh.

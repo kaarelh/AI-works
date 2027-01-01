@@ -1,0 +1,327 @@
+\section{A single neuron takes the lead}\label{sec:late}
+From now on we use the factored network. At $t_0$ set the
+winning row aside, calling the other rows the bulk.
+Write $u_*=(w,v)$, $w\in\R^3$, $l=a_*$, and set
+\[
+ s=|w|/\sqrt3,\qquad v_0=v(t_0),\qquad
+ \kappa_*=C(u_*),\, r_*=(K(u_i,u_*))_{i\ne *},
+ \, D_*=K(u_*,u_*),\, B_*=\bn(u_*).
+\]
+Use $a,U,T_b,K,C,L_0,A,\hv A,\hv p$ for the bulk lists,
+operators and fitted coefficients, keeping $p=b\sqrt M\,q$
+for the full model, $q=C^\top a+l\kappa_*$. Denote by bars the
+auxiliary deleted path from Section~\ref{sec:early}.
+By flipping signs of the relevant coordinates and the readout
+when needed, we may keep $Y=-X_1X_2X_3$ and take the active
+weights of the winning row positive. All estimates above hold
+under these finitely many changes. By \eqref{eq:track} and the
+scalar equations, at the switch
+\begin{equation}\label{eq:start}
+ s_0=s(t_0)=(1+o(1)) B_1/\sqrt d,\quad
+ w_j/s_0=1+o(1),\quad l/s_0^3=\gamma/\sigma^2+o(1).
+\end{equation}
+Rounding to integer time here costs a polynomially small amount
+in $Z$ from the velocity bound in Section~\ref{sec:early}.
+
+The comparison below allows additive errors of size $d^{-50}$
+in the differential equations \eqref{eq:effective}, and a change
+of this size in all the parameters at the switch, in Euclidean
+norm. These errors will cover the finite sample and discrete
+time in Section~\ref{sec:final}. They are smaller than all
+polynomial error bounds used below, also after the explicit
+rescalings and integrations.
+
+\paragraph{Cross terms.}
+We record estimates for use in both phases of the growth.
+Suppose the bulk rows satisfy \eqref{eq:reg}, with
+$\max_i|(u_i)_{I^c}^\top v_0|\pl d^{-1/2}$,
+$|v_0|_\infty\pl d^{-1/2}$, and let
+$v=\alpha v_0+\zeta$, $|\alpha|\le C$,
+$|\zeta|\le\rho$, where $d^{-1/2}\le\rho\le d^{-1/4}$.
+Then for arbitrary $w$,
+\begin{align}
+ |r_{*i}|&\pl \rho^3,\qquad
+ |\nabla_{u_i} r_{*i}|\pl \rho^2,\qquad
+ \|r_*'\|\pl \rho^2\sqrt M+\rho^3\sqrt m ,
+                                                     \label{eq:cross}
+\end{align}
+where $r_*'$ is the derivative in the winning row.
+To see this, in the Fourier proof of \eqref{eq:K} separate
+the three active coordinates. A matched sine pair there costs
+$O_{\log}(d^{-1/2})$ also on differentiating in $w$, since
+the other row is small. For the nuisance power sums
+$P_1=O_{\log}(\rho)$ and $P_j=O_{\log}(\rho^{2j-2})$ for
+$j\ge2$, with the same geometric convention as before.
+The even tail from size two, the odd tail from size one
+and that from size three have orders $\rho^2,\rho,\rho^3$
+up to logarithms by the cosh and sinh expansions.
+Together with the active pairs this gives the first bound.
+A derivative in the bulk row loses at most one power of
+$\rho$. In a nuisance direction $z$ of the winner the
+$P_1$ derivative is bounded by
+$O_{\log}(|z^\top (u_i)_{I^c}|+\rho^2 |z|)$, and the
+$P_j$ derivatives for $j\ge2$ by
+$O_{\log}(\rho^{2j-2}|z|)$ using coordinate maxima and
+bounded nuisance lengths. Thus the derivative of $r_{*i}$
+in this direction is bounded by
+$O_{\log}(\rho^2 |z^\top (u_i)_{I^c}|+\rho^3|z|)$.
+Summing squares proves the last estimate.
+
+\subsection{The readout still follows the row}
+We first follow $s$ to $s_c=b_0 M^{-1/4}$, where $b_0>0$
+is a sufficiently small fixed number. We will verify the
+following loose assumptions by continuation, using
+$\rho=d^{-7/16}$ in \eqref{eq:cross}:
+\begin{equation}\label{eq:ramp}
+ \dot s\asymp M s^5,\quad |l|+|\dot l|\lesssim s^3,\quad
+ |(G_U)_*|\lesssim s^5,\quad |\dot u_*|\lesssim M s^5,
+ \quad |u_*-u_*(t_0)|\lesssim s,\quad |\zeta|\le\rho.
+\end{equation}
+The duration in slow time is $O(B_1^{-4})$, within the
+longer interval for the deleted path. Write
+$y=\sqrt d\,s$, $J=y^3=b s^3$. In this part $\mathcal B_b$
+denotes the bulk block in \eqref{eq:scaled} with the extra
+term from the winner, and $G_b=d^{-5/2}\mathcal B_b$.
+Use $T_{*b}$ for the cross block of $T$.
+
+\begin{lemma}\label{lem:late}
+Under \eqref{eq:ramp} the bulk errors satisfy
+\begin{align}
+ |Z-\bar Z|&\le d^{-c_1},&
+ |A-\hv A|+|p-\hv p|&\pl d^{-c_1}+J/\sqrt M, \notag\\
+ |A-\hv A|_\infty&\pl d^{-c_1}+J/M,&
+ |\mathcal B_b-\bar{\mathcal B}|&\pl
+     d^{-c_1}+J/\sqrt M+J^2/M^{3/2}.                  \label{eq:late}
+\end{align}
+Also $\|S/M-I\|\lesssim M^{-1/2}$,
+$\|T\|\lesssim1$, and
+\begin{equation}\label{eq:extraterm}
+ |T_{*b} \mathcal B_b|\pl
+                \sqrt d+J/\sqrt M+J^2/M^{3/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Initially $E=A-\hv A$, $Q=p-\hv p$ are polynomially
+small by \eqref{eq:track}. In fact restricting the previous
+optimum to the bulk incurs residuals of norm at most
+$|\hv A_*|(|r_*|+|\kappa_*|/\sqrt M)$ in \eqref{eq:saddle},
+with $\hv A_*$ the original winning coefficient and
+$|\hv A_*|\pl1$. Use the inverse bound.
+Stop when $|Z-\bar Z|=d^{-\nu}$ for small $\nu>0$, with
+loose bounds $\|S/M-I\|\lesssim M^{-1/2}$, $\|T\|\lesssim1$.
+The regularity including the nuisance products in
+\eqref{eq:cross} follows from the per-row bound of
+Lemma~\ref{lem:geom} and the corresponding bound for the
+deleted path. The fitted bulk pair obeys \eqref{eq:field}
+and $|\hv p|\pl\sqrt d$ by comparison to that path.
+
+The exact error equations, suppressing interpolation errors,
+are
+\begin{align}
+ \dot E&=-K E-L_0Q-r_* b l-\dot{\hv A},\qquad
+ L_0^\top E=Q/M-\kappa_* b l/\sqrt M,\notag\\
+ \dot Q/M&=-L_0^\top L_0 Q-
+     L_0^\top(K E+r_* b l+\dot{\hv A})
+     +\dot L_0^\top E+(\kappa_* b l)^{\boldsymbol\cdot}/\sqrt M .
+                                                        \label{eq:errors}
+\end{align}
+Subtracting the optimal field at the current bulk gives
+\begin{equation}\label{eq:field2}
+ |\mathcal B_b-\hv{\mathcal B}|\pl
+     (1+|E|_\infty)(|E|+|Q|+J/\sqrt M).
+\end{equation}
+Indeed the tested gradient at each fitted row is logarithmically
+bounded. The extra high gradients stacked over the rows cost
+at most $O_{\log}((1+D\sqrt m)|E|/\sqrt d)$ by transposing
+the estimate for the one-sided row derivatives used in
+\eqref{eq:stack}. Explicitly the diagonal blocks are bounded,
+and each off-diagonal row block has norm at most
+$O_{\log}(D)$ in physical variables. The low gradients cost
+$O(|Q|)$. The winner contribution uses
+$\sqrt{m/d}\rho^2\pl M^{-1/2}$ from \eqref{eq:cross}.
+
+Assume provisionally the bounds on $E,Q$ in \eqref{eq:late}
+with an extra factor $d^\alpha$ for small $\alpha>0$.
+From \eqref{eq:field2} we get
+\[
+ |\dot Z|\pl d^{2\alpha}D_t^{-1}
+     (\sqrt m+J/\sqrt M+J^2/M^{3/2})+\sqrt d\,s^5
+                     \le d^{-c_2}.
+\]
+For the largest terms use
+$D_t^{-1}b^2 s_c^6/M^{3/2}\lesssim d/M^2$
+and $\sqrt d\,s_c^5\lesssim \sqrt d/M^{5/4}$.
+Thus $|\dot{\hv A}|+\|\dot L_0\|\le d^{-c_3}$ with
+$c_3$ independent of small $\alpha$.
+In the $Q$ equation replace
+$L_0^\top K E$ by $\sigma^2(Q/M-\kappa_* b l/\sqrt M)$
+with error $o(1)|E|$.
+Since $|r_*|\pl\sqrt m\rho^3\le d^{-c_1}/\sqrt M$,
+the damping at rate $c_2 M$ gives on every initial subinterval
+\[
+ \sup |Q|\lesssim O_{\log}(d^{-c_3}+|Q(t_0)|+J/\sqrt M)
+                                  +o(1)\sup |E|.
+\]
+Here $J$ is evaluated at the right endpoint, and
+$|\dot u_*|\lesssim 1$. Constant-rate damping in the first
+equation gives the same estimate for $\sup|E|$ with
+$C\sup |Q|$ and the initial error included, proving the
+length bounds by absorption. Keeping the diagonal as damping
+in the individual equations costs
+$O_{\log}(D|E|+|Q|/\sqrt M+\rho^3 J+d^{-c_3})$,
+giving the maximum bound as well. These strictly improve
+the provisional estimates for a sufficiently small fixed
+exponent in the additive error.
+
+To close the bulk comparison note that both
+$\int (J/\sqrt M+J^2/M^{3/2})\,\dd\tau$ and
+$\int\sqrt d\,s^5\,\dd t$ are polynomially small:
+$\dd\tau\lesssim\dd y/y^5$, so the first integral is
+$O(M^{-1/2}+d/M^2)$ and the second is $O(\sqrt d\,s_c/M)$.
+This gives the final estimate in \eqref{eq:late} up to the
+stop by \eqref{eq:field} and readout tracking of the
+deleted path. Differences of $S$ and of the bulk $T_b$
+from that path are $O_{\log}(1/M+1/\sqrt m)$.
+Indeed the integral of $|G_b-\bar G_U|$ is bounded by
+$O_{\log}(1/(M\sqrt d))$ by the preceding comparison.
+Multiply by $O(\sqrt M)$ in \eqref{eq:effective}, add
+$O(\int s^5\,\dd t)=O(s_c/M)$ in $S$, and use
+$|U-\bar U|\le 1/\sqrt d$ with
+$\int|\bar G_U|\lesssim1/\sqrt M$.
+The cross block $T_{*b}$ changes by $O(1/\sqrt M)$ using
+$\int|G_b|\lesssim1/\sqrt M$ and
+$\sqrt M\int s^5\,\dd t\lesssim1/\sqrt M$.
+These estimates keep the loose operator bounds strict.
+
+In the $Z$ comparison, multiplying the preceding $S,T_b$
+differences by $O_{\log}(\sqrt m/M)$ still gives a
+polynomially small error. The direct contribution from
+$(G_U)_*$ has just been integrated. The Lipschitz bound
+for the reduced bulk field $\hv{\mathcal B}$ in \eqref{eq:field}
+can here be taken at most $C(\log d)^{12}$. To check this,
+the other independent rows have active entries
+$O((\log d)^2)$ by the gap estimate and the remaining
+time bound. The fitted coefficients are then
+$O((\log d)^6)$ individually and $O(\sqrt m)$ in length
+by \eqref{eq:track} and the derivative bounds on a
+$d^{-\nu}$ ball. In the differentiated saddle system
+$\delta R$ costs $C(\log d)^4$, the $L_0$ terms a constant,
+and $\delta K\hv A$ costs $o(1)$ by \eqref{eq:stack}.
+In the field, the terms with $\delta\hv A,\delta\hv p$
+thus cost at most $C(\log d)^{10}$, the target Hessian
+$C(\log d)^8$ and the $K$ Hessian $o(1)$ by \eqref{eq:stack}.
+The fixed-coefficient $L_0$ Hessian is bounded by
+$C(\log d)^6/\sqrt d$. Gronwall over slow duration
+$O(B_1^{-4})$ now proves the improved bulk movement bound
+for small $\nu$.
+
+Finally $|T_{*b}(t_0)\bar{\mathcal B}|\pl\sqrt d$ by
+the concentration proof after \eqref{eq:field}, with the
+deleted cross block frozen at its switch value. Each entry
+changes sign under the deleted row flip and the restricted
+Lipschitz estimate is the same, using \eqref{eq:lips}
+at the switch and readout tracking as before.
+The change of this block costs $O_{\log}(\sqrt{m/M})$
+against the reference field. This proves \eqref{eq:extraterm}.
+\end{proof}
+
+\subsection{Justification of the growth assumptions}
+In unscaled variables the exact winner equations are
+\begin{align}
+ \dot l&=B_*-lD_*-\kappa_*^\top q-r_*^\top a,\notag\\
+ G_*&:=(G_U)_*=l\left[\nabla B_*-\tfrac l2\nabla D_*
+               -(\kappa_*')^\top q-(r_*')^\top a\right], \label{eq:star}\\
+ \dot u_*&=G_* S+T_{**}G_*+T_{*b} G_b .\notag
+\end{align}
+Use the transpose of a row where necessary.
+Under the assumptions of Lemma~\ref{lem:late}, for some
+fixed $\eta_1>0$,
+\begin{align}
+ |\kappa_*^\top q+r_*^\top a|&\le d^{-\eta_1}s^3,\notag\\
+ |(\kappa_*')^\top q|+|(r_*')^\top a|
+              &\pl d^{-1-\eta_1}+s^3/M.                    \label{eq:force}
+\end{align}
+Indeed the errors $E,Q$ in the readout contribute at most
+$O_{\log}((d^{-c_1}+J/\sqrt M)/(b\sqrt M))$ in either
+estimate, since $|r_*|+\|r_*'\|\pl d^{-1/2}$ by
+\eqref{eq:cross}. The fitted lists differ from the deleted
+optimum by $d^{-c_1}$ by \eqref{eq:field}.
+For those reference coefficients the derivative bound
+is $O_{\log}(\sqrt d/(b\sqrt M)+d^{-1/2}\sqrt m/b)$.
+The value at the switch \emph{row}, even with the reference
+optimum at the current time, is at most $d^{-c_1}/b$
+by the omitted-row tests in Section~\ref{sec:early}.
+Moving from that row to $u_*$ costs its displacement $O(s)$
+times the derivative bound, which applies along the segment.
+This proves \eqref{eq:force} since $s\ge B_1/(2\sqrt d)$.
+
+We will use two elementary estimates for the nuisance
+coordinates. If $\psi$ is smooth with bounded derivatives
+then by conditioning on the three bits, replacing signs by
+Gaussians, and using a centered difference,
+\begin{align}
+ \E\psi(w^\top X_I+v^\top X_{I^c})
+   &=\E\psi(w^\top X_I+|v|G)+O(|v|_\infty^2),\notag\\
+ \nabla_v\E\psi
+   &=v\,\E\psi''+O(|v|_\infty^2).                         \label{eq:radial}
+\end{align}
+Bounds are for bounded $|v|$ and apply also with a multiplier
+depending on the three signs. Indeed the derivative error
+in coordinate $j$ is $O(|v_j|^3)$. Thus the nuisance
+gradient of $D_*$ is radial, up to $O(|v|_\infty^2)$, with
+bounded coefficient. For its linear projection term use
+$C_{I^c}=v\E\phi'+O(|v|_\infty^2)$, also in first derivative
+by differentiating the centered difference remainder.
+The same facts apply to $B_*/(w_1w_2w_3)$ with continuous
+extension, using three centered differences first.
+
+While $w_j/s$ and $|v|$ are close to one, we have
+\[
+ B_*=(\gamma+O(s^2+||v|-1|+|v|_\infty^2))w_1w_2w_3,\qquad
+ D_*=\sigma^2+O(s^2+||v|-1|+|v|_\infty^2).
+\]
+Both $B_*/(w_1w_2w_3)$ and $D_*$ are smooth symmetric even
+functions of the three active weights with bounded second
+derivatives. Start inside the tube \eqref{eq:ramp} also
+requiring $l/s^3$ to lie between $1/2$ and $2$ times
+$\gamma/\sigma^2$. Then \eqref{eq:star} and \eqref{eq:force}
+give
+\[
+ |G_*|\lesssim s^5,\qquad
+ w_j(G_*)_j=l B_*+O(s^8)+o(s^6),\qquad
+ |\dot l|\lesssim s^3.
+\]
+The error from replacing $\dot u_*$ by $M G_*$, divided by
+$M s^5$, is bounded by
+\begin{equation}\label{eq:tilt}
+ C M^{-1/2}+O_{\log}\left(
+      \frac{\sqrt d}{M y^5}+\frac1{M^{3/2}y^2}
+                           +\frac{y}{M^{5/2}}\right)
+\end{equation}
+by \eqref{eq:extraterm}. This is uniformly $o(1)$, and
+its integral in $s$ up to $s_c$ is
+$O_{\log}(M^{-3/4}+M^{-1})=o(\rho)$.
+Thus $\dot s\asymp M s^5$ and $|u_*-u_*(t_0)|\lesssim s$.
+The boundary speeds of the interval for $l$ are $O(M s^7)$,
+at most a small constant times $s^3$ for small enough
+$b_0$. The equation for $l$ points strictly inward there.
+
+For completeness, in the variable $s$ the nuisance equation is
+\[
+ \frac{\dd v}{\dd s}=O(s)v+\mathcal R,\qquad
+ \int|\mathcal R|\,\dd s=o(\rho).
+\]
+Use \eqref{eq:radial} for the two main terms, giving an error
+$O(s|v|_\infty^2)$, and add \eqref{eq:tilt} and
+$O_{\log}(d^{-1-\eta_1}/s^2+s/M)$ from \eqref{eq:force}.
+These are integrable with the stated cost. Hence $|v|=1+o(1)$
+and $\operatorname{dist}(v,\R v_0)=o(\rho)$.
+Moreover $\dd (w_i^2-w_j^2)/\dd s=o(s)$ because the common
+main terms cancel. Thus $w_i/s=1+o(1)$ throughout by
+\eqref{eq:start}. These estimates strictly improve the stops,
+taking loose constants first in \eqref{eq:ramp}, small fixed
+tolerances on $w_j/s,|v|$, and then small $b_0$.
+At entry the same estimates follow directly from the initial
+errors in Lemma~\ref{lem:late} and the first omitted-row tests.
+This proves continuation, reaching $s_c$ within
+$O(D_t B_1^{-4})$ additional physical time.

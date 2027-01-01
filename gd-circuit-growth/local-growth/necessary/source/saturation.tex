@@ -1,0 +1,175 @@
+\section{Bounded readout and diverging input norm}
+\label{sec:saturation}
+
+Suppose $a\to a_0\in(0,\infty)$ but $|w|\to\infty$.
+Here $l$ still has bounded norm.
+
+\subsection{Saturation with probability tending to one}
+
+If $|w^\top X|\to\infty$ in probability, replace
+$\phi(w^\top X)$ by a strict homogeneous threshold
+$H$ with $o(1)$ error in $L^2$. Perturb $w$ slightly
+to remove ties while preserving every nonzero sign
+on the finite cube. Then
+\[
+                      Y=a_0 H+l^\top X+o_{L^2}(1).
+\]
+By Lemma~\ref{lem:sum} the linear form has, along a
+subsequence, an $L^2$ limit $L$ supported on at most
+the four values $\{\pm1\pm a_0\}$. It therefore uses
+at most three bits. If $a_0\ne1$, for each value of
+$L$ at most one sign $H$ can give a binary result,
+since the two possibilities differ by $2a_0$.
+Consequently $Y$ agrees up to vanishing probability
+with an odd rule on those three or fewer bits. Oddness
+follows from uniqueness and the symmetry of the possible
+values under simultaneous negation.
+
+If $a_0=1$ then $L$ is supported on $\{0,\pm2\}$.
+It is zero, twice a signed bit, or the sum of two
+signed bits. The first case gives a threshold and
+the second a single bit. In the third case let
+$L=X_1+X_2$ after reorientation. With probability
+tending to one $H=-X_1$ and $Y=X_1$ on $X_1=X_2$,
+while $Y=H$ on $X_1\ne X_2$. Thus $Y$ is close
+to the threshold obtained by replacing $(X_1,X_2)$
+in $H$ by $(-X_2,-X_1)$. The replacement preserves
+the input law, leaves opposite bits unchanged and
+negates the two equal bits.
+
+\subsection{A finite set of large weights}
+
+Otherwise pass to a subsequence where $|w^\top X|$
+is bounded with fixed positive probability. By the
+interval concentration observation of Section~\ref{sec:compact},
+$\sum_i\min(w_i^2,1)$ is bounded. After ordering and
+taking subsequences there are $p$ weights tending to
+infinity and the remaining vector has bounded norm,
+where $p$ is fixed and positive. For $x\in\{-1,1\}^p$
+write
+\[
+         B(x)=\lim\sum_{i\le p}w_i x_i
+                            \quad\text{in }[-\infty,\infty] .
+\]
+Take all these limits simultaneously. Call $x$ a tie
+if $B(x)$ is finite. Ties exist by tightness of the
+remaining form, so $p\ge2$. The all-positive pattern
+has $B=+\infty$. Changing one negative bit to positive
+at a tie makes $B=+\infty$, and changing one positive
+bit to negative makes $B=-\infty$.
+
+Write $l_i$ for the limiting first $p$ linear coefficients.
+On the remaining bits obtain limiting forms $U,L$ for
+the preactivation and the linear correction by
+Lemma~\ref{lem:sum}, provisionally including a joint
+Gaussian remainder. The limiting rule is
+\begin{equation}\label{eq:strata}
+  f(x)=a_0\phi(B(x)+U)+\sum_{i\le p}l_i x_i+L ,
+                  \qquad \phi(\pm\infty)=\pm1 .
+\end{equation}
+For each $x$ it is binary almost surely. This follows
+by convergence in law, using tightness of the tail also
+on the infinite strata. At the all-positive $x$, $L$
+must be zero or a single signed outside bit, since a
+linear form supported on at most two values is either
+zero or a multiple of a bit and the possible values
+here differ by two. At a tie, after fixing that outside
+bit if present, injectivity of $\phi$ forces the rest
+of $U$ to have at most two possible values as well.
+In particular there are no Gaussian remainders. This
+gives actual convergence in $L^2$ to \eqref{eq:strata}
+under the indicated coupling. The rule is odd.
+
+\paragraph{When one bit alone can prevent saturation.}
+Order the first $p$ weights so $w_1$ is largest.
+If flipping that bit from all positive gives $B=-\infty$,
+then it determines the sign everywhere, with no ties.
+Suppose instead the result is a tie. By monotonicity,
+apart from the two opposite ties
+$x^*=(1,-1,\ldots,-1)$ and $-x^*$, the neuron
+saturates in the direction of $x_1$.
+
+If $p=2$ the rule uses at most four bits by the preceding
+bounds on $U,L$. For $p\ge3$, a nonzero $L$ would
+force $a_0+\sum l_i x_i=0$ whenever $x_1=1$ except
+at $x^*$. Flipping each of the other bits individually
+from all positive thus gives $l_1=-a_0$ and all
+other $l_i=0$. At $x^*$ on $L=-1$ we would get a
+value strictly below $-1$ because the activation at
+a finite argument is less than one. Hence $L=0$,
+and $U$ uses at most one bit. This settles $p=3$.
+
+For $p\ge4$, on $x_1=1$ the affine function
+$a_0+\sum l_i x_i$ is binary except possibly at
+$x^*$. Its square minus one has degree at most two
+on $p-1\ge3$ bits. Such a polynomial vanishing except
+at one input vanishes everywhere, since a nonzero
+multiple of a point indicator has a nonzero coefficient
+on the full product. A binary affine function is a
+constant sign or a single signed bit, by squaring and
+comparing coefficients. Thus outside the ties the
+full rule equals $A x_j$ for some sign $A$ and
+$j\le p$, allowing $j=1$. It is a threshold. Indeed
+the linear form
+\[
+           A x_j-A x_j^*\,\frac{(x^*)^\top x}{p}
+\]
+has the right signs except at the two ties, where it
+vanishes. On $x^*$ the rule there is a constant sign
+or a single signed outside bit. Add a sufficiently
+small multiple of the corresponding signed $x_1$
+or outside bit to realize the two missing signs.
+
+\paragraph{When all single flips still saturate positively.}
+This is the only remaining case. At all positive bits
+and on every single flip, $B=+\infty$. A nonzero $L$
+would force $a_0+\sum l_i x_i=0$ on all these patterns,
+which is impossible. Let $A$ be the label of the
+all-positive pattern. Each $l_i$ is zero or $A$, by
+the single flips. If $I$ is the set of nonzero ones
+and $r=|I|$, then
+\[
+                 A=a_0+r A .
+\]
+If $A=1$ this forces $r=0$, $a_0=1$ and no tie
+is possible. Thus $A=-1$, $r\ge2$, $a_0=r-1$,
+and
+\begin{equation}\label{eq:residual}
+                f=(r-1)\phi(B(x)+U)-\sum_{i\in I}x_i .
+\end{equation}
+At $r=2$ a tie is again impossible since the sum
+is even and the activation is strictly between
+$-1$ and $1$.
+
+Flipping any pair in $I$ from the all-positive pattern
+must leave $B$ finite or negative infinite. Otherwise
+the label would be three. Consequently if $p\ge5$
+there cannot be two disjoint such pairs: the weights
+of either pair must sum to at least half the total
+of the first $p$ weights minus $O(1)$, whereas even
+one leftover weight diverges. Thus $r\ge4$ requires
+$p=r=4$. Every two-against-two pattern is then a tie
+by \eqref{eq:residual}. Since $U$ uses at most one
+bit, either the rule is on four bits or every tie
+is resolved by the same signed outside bit, by strict
+monotonicity of the activation in that bit after
+orientation. The remaining values in \eqref{eq:residual}
+give the fourth rule of our list.
+
+Finally $r=3$. At any tie, \eqref{eq:residual} forces
+the core sum $\sum_{i\in I}x_i$ to equal $\pm1$ and
+the activation to vanish identically. Hence $U=0$
+and the label is the negative of the core majority
+there. At every saturated point the direction of
+saturation must agree with the majority of the
+three, so the label equals minus their product.
+If the core sum is one at a tie, all outside signs
+among these $p$ bits must be negative: otherwise
+changing one positive outside sign to negative
+would force saturation in the wrong direction.
+The case of sum minus one follows by negation.
+The possible ties are therefore exactly the pairs
+specified by some nonempty subset of the three
+minority indices. This gives the fifth rule if
+$p\ge5$ and an odd rule on at most four bits
+otherwise. This finishes the bounded-readout cases.

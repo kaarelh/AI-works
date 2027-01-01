@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={High-degree Boolean votes learned from a cubic signal},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{High-degree Boolean votes learned from a cubic signal}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A wide tanh network can learn votes that defeat every
+polynomial threshold of a prescribed fixed degree. Its
+width, sample size and training time have exponents
+independent of this degree. The same separation holds
+against the network's initial tangent space enlarged by
+these polynomials. Each hidden vote is a tanh of an
+unknown weighted sum of bits with its linear part
+removed. We allow an open set of asymmetric real weights
+and any fixed number of inputs per vote from five upward.
+The final decision is the sign of a sum of a growing
+number of disjoint votes.
+
+We prove that full-batch gradient descent from Gaussian
+initialization learns the decision with vanishing
+classification error. Almost every gate is recovered by
+a different hidden neuron. The initial signal comes from
+degree three, but each successful neuron also learns the
+higher interactions of its gate. The proof extends the
+successive-discovery analysis of a symmetric five-bit
+example. It treats real-valued vote levels, a residual
+signal after a gate is fitted and the risk of a second
+neuron being drawn to an already learned gate.
+\end{abstract}
+
+\section{Learning a vote of identical hidden gates}
+
+Fix an integer $p\ge5$, a weight vector $w\in\R^p$
+and $\phi=\tanh$. On $p$ independent fair signs $X$
+let $\Pi$ project in $L^2$ onto the individual bits,
+$P=\mathrm{Id}-\Pi$, and set
+\[
+      U=P\phi(w^\top X),\qquad b_H=\|U\|_2,\qquad g=U/b_H .
+\]
+Assume $b_H>0$. We call $g$ a gate. To see the role of
+the projection, consider adding the same small linear
+component to each gate. A sum of these components would
+itself have fluctuations on the scale of the vote.
+We ask about learning the nonlinear part alone.
+
+Use $d$ independent fair signs, with
+$q=q(d)\to\infty$ and $q\le(\log d)^{1/100}$. Place
+copies $g_j$ of the gate on disjoint ordered sets $I_j$
+of $p$ bits each. Arbitrary input sign changes within
+each copy are allowed, and the sets and signs can depend
+on dimension. Neither the weights nor these sets and
+signs are used in the gradient updates. Define
+\[
+      Z_q=q^{-1/2}\sum_{j=1}^q g_j,\qquad s_q=\sgn Z_q .
+\]
+Either fixed tie convention is allowed. The primary
+example is training on $Y=s_q$. More generally, take
+uniformly bounded labels with
+$\E[Y\mid X]=L(Z_q)$, where either
+\begin{itemize}
+ \item $L=\zeta\,\sgn$ for fixed $\zeta>0$, including
+ independent label flips of any fixed probability below
+ one half, or
+ \item $L$ is odd, smooth and bounded with all derivatives
+ bounded, and $\beta=\E[G L(G)]>0$ for a standard normal $G$.
+\end{itemize}
+Use $\beta=\zeta\sqrt{2/\pi}$ for the sign link.
+One example of the second case is a binary label with
+conditional mean $\tanh(Z_q)$.
+
+Train a bias-free network
+\[
+  F(X)=\sum_{i=1}^m a_i\phi(v_i^\top X),\qquad
+            a_i^0\sim N(0,1/m),\quad v_i^0\sim N(0,I_d/d)
+\]
+with independent initial entries. Apply full-batch
+gradient descent to half the mean squared loss on a
+single sample of $n$ independent pairs, updating every
+entry at one fixed learning rate $\eta$. Assume
+\[
+     m=\lceil d^{2+\alpha}\rceil,\qquad 0<\alpha\le1/100,
+    \qquad n\ge d^{3+\epsilon},\qquad 0<\eta\le d^{-600}
+\]
+for fixed $\alpha,\epsilon>0$, with $n,\eta^{-1}$
+polynomial in $d$. Time means updates times $\eta$,
+rounded to a step. Test errors use independent inputs.
+When $\epsilon<\alpha$ this allows a parameter count
+larger than the sample size by a power of $d$.
+
+For a function $f$ on signs put
+\[
+  \Cq_f(z)=-\sum_{|D|=3}\E[f\chi_D]\prod_{i\in D}z_i,\qquad
+    \chi_D=\prod_{i\in D}X_i,\qquad
+  \lambda=\max_{|\theta|=1}\Cq_U(\theta).
+\]
+Define
+\[
+ c_3=-\E\phi'''(G)>0,\quad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\quad
+ \kappa=c_3^2/\sigma^2,\qquad \gamma=\frac{\beta}{b_H\sqrt q}.
+\]
+
+\begin{theorem}\label{th:learn}
+Suppose $w$ is in a sufficiently small fixed neighborhood of
+\begin{equation}\label{eq:base}
+             (h,h,h,h,h,0,\ldots,0)
+\end{equation}
+where $h=\log 2$ or $h$ is any sufficiently large fixed
+real number. More generally the conclusion holds for
+any gate meeting the local conditions in
+Section~\ref{sec:gate}. There is a deterministic time
+\[
+     t_{\rm end}\sim \frac{d^2}
+        {12\kappa(2\log m)^2\gamma^2\lambda^2}
+\]
+specified in Section~\ref{sec:timing}, independent of
+the hidden positions and signs, such that with probability
+tending to one
+\[
+      \|F-\beta Z_q\|_2=o(1),\qquad
+         \Pp_X\{\sgn F\ne s_q\}=o(1).
+\]
+For clean labels the mean squared error is $1-2/\pi+o(1)$.
+There is a set $\act$ of $q-o(q)$ gates with different
+neurons $i_j$ such that, writing $w_j$ for the placed
+signed copy of $w$,
+\[
+     \sum_{j\in\act}
+        \left[|a_{i_j}/\gamma-1|^2+|v_{i_j}-w_j|^2\right]=o(1)
+\]
+up to simultaneous sign changes in each selected neuron.
+No other neuron has moved a constant distance in input
+weight by this time. All $q$ gates are recovered for
+smooth links. The same is true for the sign link if
+all $e^{2w_i}$ are rational, and for Lebesgue-almost
+every $w$ in the indicated neighborhoods.
+\end{theorem}
+
+For the separation fix an integer $k\ge5$. Write
+$P_{<k}$ for projection onto all Fourier levels below $k$.
+
+\begin{theorem}\label{th:gap}
+For any fixed gate with $a=\|P_{<k}g\|_2<1$, the best
+classification error against $s_q$ among polynomial
+thresholds of degree below $k$ converges to
+$\arccos(a)/\pi$. Moreover, for fixed $\delta>0$
+and $m\le d^{k-1-\delta}$, with probability tending to
+one, every threshold of a score
+\[
+  b(X)+\sum_{i=1}^m\big[r_i\phi((v_i^0)^\top X)+
+                 (u_i^\top X)\phi'((v_i^0)^\top X)\big],
+                      \qquad \deg b<k ,
+\]
+has error bounded below by a positive constant.
+The coefficients may be arbitrary functions of the
+initialization and target.
+\end{theorem}
+
+The scores include every affine linearization of the
+network plus a free polynomial. Take any odd $p\ge5$
+and $k=p$. The coefficient of $\chi_{\{1,\ldots,p\}}$
+in $U$ is real analytic in the weights and not identically
+zero. Its full mixed derivative at the origin is
+$\phi^{(p)}(0)\ne0$, as follows by induction on the
+alternating nonzero odd Taylor coefficients in
+$\phi'=1-\phi^2$. Hence almost every weight vector in
+each open set of Theorem~\ref{th:learn} gives a separation
+from all degrees below $p$. In particular the raw network
+learns examples requiring arbitrarily high fixed degree,
+with the same choices of powers in the training bounds.
+The constant error lower bound can depend on the gate.
+
+For a concrete family near $h=\log 2$, take
+\[
+ e^{2w_i}=4+i/M\quad (i\le5),\qquad
+         e^{2w_i}=1+i/M\quad (i>5)
+\]
+for all sufficiently large fixed integers $M$. Each
+additional bit matters. Its projected derivative at
+weight zero is that bit times the nonconstant centered
+$\phi'$ of the other inputs. For seven bits the top
+coefficient is nonzero for all sufficiently large
+$M$, as checked in Section~\ref{sec:gate}.
+
+\paragraph{Relation to previous proofs.}
+The training argument uses the empirical tracking and
+discovery estimates of \cite{clean}, which treats the
+case $p=5$, $w=(\log2)\mathbf 1$ and a sign link.
+For that gate the single-block conditional signal can
+be fitted exactly by changing two scalars. Other gates
+leave an error even at the best nearby fit. We prove
+the new estimates needed for this case and specify how
+to apply the common parts of the proof. The comparison
+with polynomial and tangent scores extends \cite{tan}.
+The case of large $h$ uses an analytic one-neuron result
+\cite{ana}; the explicit value $h=\log2$ uses the
+computer-assisted inequalities of \cite{five}.
+
+\input{gate}
+\input{label}
+\input{fit}
+\input{timing}
+\input{transfer}
+\input{gap}
+\begin{thebibliography}{9}
+\bibitem{clean} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../clean-vote/paper.pdf}{\emph{Learning the sign
+of a sum of hidden five-bit rules}}.
+\bibitem{tan} Same authors,
+\href{../tangent-sign/paper.pdf}{\emph{What the initial
+tangent space misses in a Boolean vote}}.
+\bibitem{ana} Same authors,
+\href{../five-analytic/paper.pdf}{\emph{Learning a smooth
+vote on five hidden bits by gradient descent}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\end{thebibliography}
+\end{document}

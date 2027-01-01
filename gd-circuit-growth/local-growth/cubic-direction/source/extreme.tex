@@ -1,0 +1,237 @@
+\section{The first row to move}\label{sec:extreme}
+
+Set $R_0=\sqrt{2\log m}$. For a Gaussian starting vector
+$g$, let $T(g)$ be the first scaled time $\sigma$ when
+$|z(\sigma;g)-g|=L^D$, or infinity if this does not occur
+on our interval. Write $T_i=T(g_i)$, with order statistics
+$T_{(1)}\le T_{(2)}\le\cdots$. For $\lambda>0$ set
+\[
+      t_*=\frac{1}{12\kappa\lambda^2 R_0^4}
+                 =\frac{b_*}{\log^2 m}.
+\]
+In this case choose $B$ large enough to include $2t_*$.
+
+\begin{lemma}\label{lem:extreme}
+With probability tending to one the following hold.
+If $\lambda=0$, all displacements are $O(R_0)$ throughout
+$[0,B/L^2]$. If $\lambda>0$, then
+\[
+ T_{(1)}\sim t_*,\qquad T_{(2)}-T_{(1)}\ge L^{-5}.
+\]
+For the first row, at time $T_{(1)}$,
+$|P((z-g)/L^D)|=\lambda_d-o(1)$.
+
+For the full list, or any list with one row deleted, use
+the time interval up to the earliest retained $T_i$, capped
+at $(1+\delta)t_*$ for a sufficiently small fixed $\delta>0$
+if $\lambda>0$. There is an envelope $Z\ge R_0$ on each
+interval such that
+\begin{equation}\label{eq:envelope}
+  \max_i |z_i-g_i|\le Z,\qquad
+      \max Z\le C L^D,\qquad \int Z^4\,\dd\sigma=O(\log L).
+\end{equation}
+After deleting the first row the envelope is at most
+$C L^{5/4}$ through $T_{(1)}+\tfrac12 L^{-5}$.
+\end{lemma}
+
+\begin{proof}
+We first exhibit a set of typical vectors
+\[
+   \Gg=\left\{u:H(u)+\sup_{\sigma}|u^\top\ell'(\sigma)|
+                                                  \le L^{1/4}\right\}.
+\]
+It has Gaussian probability tending to one. For $H$ use
+its moment bounds. For the supremum use Gaussian tails,
+$|\ell'|\le C$ and the Lipschitz constant $L^{O(1)}$
+from Lemma~\ref{lem:field}. For precision, use a mesh
+$L^{-K}$ with $K$ larger than the Lipschitz exponent plus
+two, and successively halve the mesh. The Gaussian increments
+from each new point to a neighboring old one have standard
+deviation at most $L^{-2}2^{-j}$ at refinement $j$ up to
+a constant. The sum of the maxima is $o(1)$ with high
+probability by the union bound with thresholds
+$L^{-1}2^{-j/2}$. The initial grid contributes $o(L^{1/4})$.
+Thus also $\sup_\sigma|u^\top\ell|\le B L^{-7/4}$ on $\Gg$.
+
+By Gaussian isoperimetry \cite{ledoux}, with high probability
+every initial row can be written
+\begin{equation}\label{eq:typical}
+    g=u+h,\qquad u\in\Gg,\qquad |h|\le(1+L^{-1/8})R_0 .
+\end{equation}
+Indeed the failure probability per row is at most the
+standard normal upper tail at $(1+L^{-1/8})R_0$.
+Fix any such decomposition. Set
+$y=z-u$, $r=|y|$, $\theta=y/r$ where $r>0$.
+The cutoff equals one until the crossing since $H(g)=O(R_0^3)$
+and $|g^\top\ell|=o(1)$. Taylor expansion of the cubic gives
+\[
+      y'=\kappa P(y)\nabla P(y)+E,\qquad
+    |E|\le C L^{1/4}(r+L^{1/4})^4.
+\]
+This estimate also holds for $\partial_\sigma E$ with $y$
+fixed, and for $D_y E$ with exponent $3$ in place of $4$.
+Here $\partial_\sigma E$ uses the bound on $u^\top\ell'$.
+In particular, writing $\Pi_\theta=I-\theta\theta^\top$,
+for $r\ge R_0/2$,
+\begin{align}
+  r'&=3\kappa P(\theta)^2 r^5+O(L^{1/4}r^4),\notag\\
+  \theta'&=\kappa r^4 P(\theta)\Pi_\theta\nabla P(\theta)
+                                +O(L^{1/4}r^3).
+                                                      \label{eq:polar}
+\end{align}
+For all $r$ the upper radial estimate implies
+\[
+      (r+L^{3/8})'\le (3\kappa\lambda_d^2+o(1))
+                                             (r+L^{3/8})^5 .
+\]
+Integration gives the assertion for $\lambda=0$. Otherwise
+no row reaches $L^D$ displacement before $(1-o(1))t_*$.
+
+\paragraph{Matching the time.}
+Let $\theta_*$ maximize $P$. With high probability some
+row has $h=(1-L^{-1/8})R_0\theta_*$ for a decomposition
+as in \eqref{eq:typical}. Indeed the translated set of
+$u\in\Gg$ with $|u^\top\theta_*|\le L^{1/4}$ has Gaussian
+measure at least $(1-o(1))\exp(-|h|^2/2-|h| L^{1/4})$,
+which is much larger than $1/m$. Use independence.
+For this row, $P(\theta)^2$ stays within $o(1)$ of its
+maximum. While $|P(\theta)|\ge\lambda/2$ we have
+$r'\ge c_0r^5$, and by \eqref{eq:polar}
+\[
+                 (P(\theta)^2)'\ge-C L^{1/4} r^3 .
+\]
+The possible decrease is at most $C L^{1/4}/R_0=o(1)$
+by integration in $r$. This proves persistence, and the
+radial equation gives crossing by $(1+o(1))t_*$.
+
+Conversely any row crossing at $(1+o(1))t_*$ must have
+$|h|\sim R_0$ and $|P(h/|h|)|=\lambda_d-o(1)$.
+The first assertion follows from the radial upper bound.
+If the second failed by a fixed amount, the upper coefficient
+in the radial equation could be decreased by a fixed amount
+on an initial interval of length $c/R_0^4$ by \eqref{eq:polar}
+and bounded derivatives of $P$ on the unit sphere.
+Integration of the inverse fourth power would then give
+a fixed relative delay. The same argument shows that
+for sufficiently large fixed $K$ and small fixed $\delta>0$,
+a row reaching $r=K R_0$ by $(1+\delta)t_*$ has initial
+$r\ge0.9 R_0$ and $|P(\theta)|\ge0.9\lambda$.
+Indeed terminating the radial integration at $K R_0$ saves
+at most $O(K^{-4})$ of the nominal time. Such rows have
+$r'\asymp r^5$ until crossing by the same angular estimate,
+and they cross before $2t_*$ if $K$ is sufficiently large.
+This proves the assertion on the direction at crossing,
+since $z-g=r\theta-h$, and gives the envelope
+\[
+   Z=C\left(R_0+\min\{L^D,(T_{\min}-\sigma)^{-1/4}\}\right)
+\]
+where $T_{\min}$ refers to the retained rows and the second
+term is zero for $T_{\min}=\infty$. Indeed after reaching
+$K R_0$, the remaining time is at most $C/r^4$.
+Integration proves \eqref{eq:envelope}. For $\lambda=0$
+take $Z=C R_0$.
+
+\paragraph{A gap in the crossing times.}
+The following argument handles both a continuum of maximizing
+directions and a growing ambient dimension. Among rows
+satisfying \eqref{eq:typical} and $T(g)=(1+o(1))t_*$ there
+is always a deterministic unit direction $v$, chosen from
+a fixed list of bounded length, with $\ip{\theta(0)}v\ge c_1>0$.
+In fact flatten the symmetric tensor of $P$ into a map
+from vectors to matrices. Its Frobenius norm is bounded,
+and contracting against $\theta$ in all three slots has
+absolute value at least $\lambda/2$ initially.
+Consequently the projection onto the right singular space
+with singular values at least $\lambda/4$ has length bounded
+below. Use an orthonormal basis of this space and its
+negatives as the list. The list may depend on $d$ and $f$.
+We may further impose $|g^\top v|\le 3R_0$ for every such
+$v$, simultaneously for all rows with high probability.
+
+We claim for each of these rows and a corresponding $v$ that
+\begin{equation}\label{eq:trans}
+      \frac{\dd}{\dd s}T(g+sv)\le-c_2R_0^{-5}
+                                   \qquad(0\le s\le1/R_0).
+\end{equation}
+Keep $u$ fixed and replace $h$ by $h+sv$. The perturbed
+initial radii are still asymptotic to $R_0$, and the
+directions asymptotically maximize $|P|$. All previous
+estimates for these paths persist, including the angular
+conclusion uniformly through their transverse crossings.
+
+To verify the derivative, take $q=\log r$ as time and
+regard $\theta,\sigma$ as functions of $q$. By
+\eqref{eq:polar},
+\[
+     \frac{\dd\sigma}{\dd q}
+        =r^{-4}\left(\frac1{3\kappa P(\theta)^2}
+                                 +O(L^{1/4}/r)\right),\qquad
+     \frac{\dd\theta}{\dd q}
+        =\tfrac13\nabla_{\rm sph}\log |P(\theta)|
+                                 +O(L^{1/4}/r).
+\]
+The errors inside the parentheses and in the angular
+equation obey the same bounds after one derivative in
+$\theta$ or $\sigma$ by the estimates for $E$.
+Near the maximum, the spherical gradient of $\log |P|$
+is $o(1)$ and the largest eigenvalue of its spherical
+Hessian is at most $o(1)$. Both follow by Taylor expansion
+along unit-speed great circles, using dimension-independent
+bounds on the first three derivatives where $|P|\ge\lambda/2$:
+a fixed nonzero slope or fixed positive second derivative
+would yield a fixed improvement over an asymptotic maximum.
+
+Let $J=\partial_s\theta$ and $Q=\partial_s\sigma$ at fixed $q$.
+At the moving initial time $q_0=\log|h+sv|$, differentiation
+of the initial conditions gives $|J(q_0)|=O(1/R_0)$ and
+\[
+    Q(q_0)=-\frac{\ip{\theta(q_0)}v}
+           {3\kappa P(\theta(q_0))^2 |h+sv|^5}+o(R_0^{-5}).
+\]
+Using the Hessian upper bound in the derivative of $|J|$
+(the normal component does not contribute) gives
+\[
+    \frac{\dd}{\dd q}|J|\le o(1)|J|+C L^{1/4}r^{-1}|Q|,
+       \qquad
+    \left|\frac{\dd Q}{\dd q}\right|
+                    \le o(1) r^{-4}(|J|+|Q|).
+\]
+While $|Q|\le C_0R_0^{-5}$, integration of the first
+inequality gives $|J|\le C(r/R_0)/R_0$.
+The second now gives $Q=Q(q_0)+o(R_0^{-5})$, closing this
+bound for sufficiently large $C_0$.
+At the crossing, $|r\theta-h-sv|=L^D$ has $q$ derivative
+comparable to $r$, as $r\sim L^D\gg |h|$ and the angular
+velocity is bounded. Its implicit terminal $q$ derivative
+in $s$ is $O(|J|+1/r)$. Thus the correction to $Q$ in the
+terminal time derivative is at most
+$C r^{-4}(r/R_0^2+1/r)=o(R_0^{-5})$, proving
+\eqref{eq:trans}.
+
+Finally put $\Delta=L^{-5}$. Take a deterministic window
+$|T/t_*-1|\le\epsilon_d$ with $\epsilon_d\downarrow0$
+slowly enough to contain the first crossing with high
+probability. For any fixed $t$ consider the set of $g$ in
+this window also satisfying the decomposition, projection
+bounds and $T(g)\in[t-\Delta,t]$. For one choice of $v$
+translate its corresponding subset by $sv$ for
+$1/(2R_0)\le s\le1/R_0$. By \eqref{eq:trans} all images
+have $T<t$, since $\Delta R_0^6=o(1)$. Their Gaussian
+densities are comparable to the original ones. At each
+image point the set of possible translation parameters
+has length at most $C\Delta R_0^5$, again by
+\eqref{eq:trans} on the segment between any two preimages.
+Integrating the translated measures and summing over the
+bounded list thus bounds the original probability by
+\[
+                   C\Delta R_0^6\,\Pp(T(g)<t).
+\]
+One may take the subsets directly by the derivative
+condition \eqref{eq:trans} and the projection bound,
+so no choice of decomposition is needed for measurability.
+For each row take $t$ to be the smallest crossing time
+among the others, independent of this row. The sum over
+all rows of the probabilities of a strict win is at most
+one. Hence the chance of a gap less than $\Delta$ is $o(1)$,
+including ties. The last envelope bound follows at once.
+\end{proof}

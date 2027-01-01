@@ -1,0 +1,116 @@
+\section{Why bounded logits cannot be the final answer}
+Define for independent standard normals $Z,G$
+\[
+ x=\sqrt{s^2+\sigma^2 r^2},\quad
+ B(s,r)=\E\sign Z\,\phi(s Z+r\sigma G),\quad
+ D(x)=\E\phi(x Z)^2,\quad
+ B_0(x)=\E\sign Z\,\phi(x Z).
+\]
+The limiting half squared error after subtracting the training
+noise is
+\[
+          J(a,s,r)=\tfrac12(\nu^2-2a\nu B(s,r)+a^2D(x)).
+\]
+For $t\in[M^{-1/2},T]$, \eqref{eq:claims} now gives
+\begin{align}
+ \mathcal L&=J+o(1),\qquad
+ \dot a=\nu B-aD+o(1),\notag\\
+ e^\top g&=\nu B_s-a D_s/2+o(1),\qquad
+       \int_{M^{-1/2}}^T |e^\top g|\,\dd t=o(1).
+                                                     \label{eq:limit}
+\end{align}
+Here $D_s$ means the derivative of $D(x)$ in $s$.
+These follow from the Gaussian comparison, using $y=o(1)$,
+\eqref{eq:E} and the bounded derivatives, then
+\eqref{eq:int}. The coefficient in \eqref{eq:r} satisfies
+\[
+ \partial_r(\nu B-aD/2)=\sigma^2 r\eta_0
+\]
+by Gaussian integration by parts. For $s\ge0$ this derivative
+is nonpositive. Indeed $D$ increases in $x$ and the convolution
+$\E_G\phi(u+r\sigma G)$ decreases in $r>0$ for $u>0$
+by pairing the opposite arguments in the integral of
+$\phi''$, which is negative on $(0,\infty)$.
+Since $s\ge-o(1)$, this proves $r\le1+o(1)$ on fixed
+intervals.
+
+\begin{lemma}\label{lem:no}
+For $s>0$, $r\ge0$ we have $D_s>0$ and
+\[
+                   \frac{2B_s}{D_s}>\frac{B}{D}.
+\]
+\end{lemma}
+\begin{proof}
+Condition on the standard normal
+$U_*=(s Z+r\sigma G)/x$. We have $B\le B_0(x)$,
+and
+\[
+ B_s=\E |Z|\phi'(x U_*)\ge
+            (s/x)\E|U_*|\phi'(x U_*)=(s/x)B_0'(x)
+\]
+by conditional Jensen. Also $D_s=(s/x)D'(x)>0$ since
+$\phi$ is strictly increasing and odd.
+It remains to see that $B_0(x)/\sqrt{D(x)}$ is strictly
+increasing with positive derivative at each $x>0$.
+Write $V=\phi(x|Z|)$, so the ratio is $\E V/\sqrt{\E V^2}$.
+Its logarithmic derivative is the difference between the means
+of
+\[
+         \frac{\partial_x V}{V}
+                       =\frac{2|Z|}{\sinh(2x|Z|)}
+\]
+under weights proportional to $V$ and $V^2$ respectively.
+The integrand decreases strictly in $|Z|$, whereas the
+extra tilt by $V$ increases strictly. The covariance
+inequality proves strict positivity.
+\end{proof}
+
+We finish by making the order of limits explicit.
+For any fixed $T$, \eqref{eq:limit} gives
+$|\nu B_s-aD_s/2|=o(1)$ outside a subset of time of
+length $o(1)$, with a suitable vanishing tolerance.
+On the remaining times, if $a\ge\nu$, the positive part
+of $\dot a$ is $o(1)$. Indeed any sequence with positive
+limiting derivative has a subsequence on which $a,r$
+converge and $s$ has a limit in $[0,\infty]$.
+At zero, $B_s$ is strictly positive and $D_s$ vanishes.
+At a finite positive limit, the stationary condition in
+$s$ and Lemma~\ref{lem:no} give $a>\nu B/D$.
+At infinity $B,D\to1$ uniformly for bounded $r$, by dominated
+convergence. All cases contradict a positive limiting
+derivative. Since $|\dot a|$ is bounded on this interval
+and the exceptional times have vanishing length,
+\[
+                 0<a\le\max(C_0,\nu)+o(1)
+\]
+for each fixed $T$, now with the same upper bound independently
+of $T$. The short initial interval contributes $o(1)$ change
+by \eqref{eq:exact}.
+
+Fix any desired positive accuracy $\epsilon_1$.
+On the compact ranges $0\le a\le C_0+\nu+1$, $0\le r\le2$,
+if $s\ge0$ and $J\ge\epsilon_1$, at least one of
+\[
+                  |\nu B_s-aD_s/2|,\qquad |\nu B-aD|
+\]
+is at least a positive constant depending only on the indicated
+bounds, $\nu$ and $\epsilon_1$. The same subsequence argument
+applies: neither zero nor a finite positive limiting $s$
+is possible if both quantities vanish, and at infinity
+$\nu B-aD\to0$ would force $J\to0$.
+
+If the population loss stayed above $2\epsilon_1$ through
+time $T$, \eqref{eq:limit} would therefore give a fixed
+positive lower bound on $|\dot a|$ for all but a vanishing
+length of $[M^{-1/2},T]$. Here $s$ is positive after
+$M^{-1/2}$ by \eqref{eq:forces} and \eqref{eq:claims}.
+Choosing a sufficiently large \emph{fixed} $T$ contradicts
+\eqref{eq:energy}. The attained accuracy persists up to
+$o(1)$ through time $M$ by the uniform loss comparison.
+We may first take $C_0$ arbitrarily large to make the omitted
+initialization probability arbitrarily small, since $a^0$
+before taking its sign is standard normal. Then use the
+argument at any fixed $\epsilon_1$ and let $d$ grow.
+This proves convergence in probability at the stated times.
+A sign error costs squared error at least $\nu^2$, proving
+the last prediction claim.

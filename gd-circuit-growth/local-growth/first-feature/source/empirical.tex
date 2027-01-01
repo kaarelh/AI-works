@@ -1,0 +1,303 @@
+\section{Fitting the low modes on one sample}\label{sec:fit}
+We next establish closeness to \eqref{eq:row} through the
+initial competition. We use the notation of \cite{sample}
+except that its diagonal normalization matrix is denoted by
+$B_L$ to avoid confusion with the time budget. Details of the
+changes for nonzero low moments are important here.
+
+\paragraph{The empirical variables.}
+Let $\chi=(\chi_I)_{I\in\ie}$, $\Gm=\Emp\chi\chi^\top$,
+$\pi_n u=\Gm^{-1}\Emp\chi u$ and $\pi u=\E\chi u$.
+For $h(z)=\phi(z^\top X/\sqrt d)$ write
+\[
+ \begin{aligned}
+ B_L^2&=m\,\E_g(\pi h(g))(\pi h(g))^\top,\quad
+ H(z)=h(z)-\chi^\top\pi_n h(z),\qquad L(z)=B_L^{-1}\pi_n h(z),\\
+ R(z)&=b\Emp Y H(z),\quad y_0=b B_L^{-1}\pi_n Y,\quad
+ J=B_L^{-1}\Gm^{-1}B_L^{-1},\qquad M=m/d^{k-2}.
+ \end{aligned}
+\]
+$B_L$ is positive diagonal with squared entries comparable
+to $m/d^j$ on level $j$. A tilde on $H,L$ means the
+population definition, using $\pi$. Thus
+$\widetilde H(\sqrt d w)=h_w$. Stack these objects as
+rows at $z_i=\sqrt d w_i$, forming $H,L,R,Z$.
+Use empirical inner products for matrices of empirical
+features. Let $H_j,L_j$ denote derivatives of order $j$
+in $z$, stacking all ordered derivative indices.
+With $A_i=b a_i$ and $p=J^{-1}(L^\top A-y_0)$ the equations
+of \cite{sample} are
+\begin{align}
+ \dot A&=R-HH^\top A-Lp,\qquad
+ z_i'=A_i\partial_z G(z_i;A,p),\notag\\
+ G(z;V,q)&=R(z)-H(z)H^\top V-L(z)^\top q.
+ \label{eq:actual}
+\end{align}
+In $\partial_z$ hold the lists fixed. The equations hold
+on the interpolated path up to errors $d^{-100k}$, with
+empirical loss descent and the path length bound proved
+there unchanged. For the reduced dynamics use
+\begin{align}
+ HH^\top U+LP&=R,\quad L^\top U-JP=y_0,\notag\\
+ Z'&=\mathcal V(Z),\qquad
+ \mathcal V_i=U_i\partial_z G(z_i;U,P).
+ \label{eq:reduced}
+\end{align}
+
+\paragraph{Removing a low label component.}
+Write $Y'=Y-f_{<}(X)$. Then $R=b\Emp Y'H$ exactly,
+since $H$ is empirically orthogonal to the low space.
+We have
+\begin{align}
+ |\pi_n Y-\pi f|&\pl d^{-1-\epsilon/2},&
+ |y_0|&\lesssim b/\sqrt M\lesssim\sqrt m\, d^{-\alpha}.
+ \label{eq:y}
+\end{align}
+The first bound follows from the zero low moments of $Y'$
+and the argument of \cite{sample} after truncation.
+For clarity, $\|f_{<}\|_{L^p}\le(p-1)^{(k-2)/2}$
+for $p\ge2$ by cube hypercontractivity. Truncating $Y'$
+at a sufficiently large logarithmic power changes none of
+the observed values with high probability, with negligible
+effect on all population estimates by Cauchy--Schwarz.
+All fixed-order derivatives of the features on the sample
+and their low projections have at most polynomial bounds,
+so arbitrarily high polynomial truncation accuracy suffices.
+Thus all target derivative estimates of \cite{sample} apply
+with this logarithmic loss. In particular
+\begin{align}
+ |\partial^j(R(z)-c_k Q(z))|&\le d^{-c}\label{eq:R}
+\end{align}
+for the needed fixed orders in logarithmic neighborhoods
+of the initial rows. For the population part here use the
+correlation approximation of \cite{tensor}, whose proof
+uses only the squared sum of the target coefficients
+and the absence of lower odd terms. For the sample
+difference its initial vector Bernstein estimate in
+\cite{sample} uses the centered high features, and the
+low-projection correction there uses $\pi_nY'$.
+For a growing row $z=g+y\theta$, $|\theta|\le 2$,
+$1\le y\le C\sqrt d$,
+\begin{equation}\label{eq:Rlarge}
+ \frac{|R(z)-bT(w)|}{y^k}
+ +\frac{|\partial_z(R(z)-bT(w))|}{y^{k-1}}
+ \lesssim d^{-0.48}+d^{-c}/y .
+\end{equation}
+Indeed the unprojected label error in scaled coordinates
+has initial size and uniform derivative at most $d^{-c}$
+by the net argument there applied to $Y'$. The difference
+from empirical low projection has Taylor coefficients through
+order $k-1$ at most $d^{-c}$ and order-$k$ directional
+remainder coefficient $O(|\pi_nY'|)$ by the polynomial
+input moment estimate. These bounds persist up to
+$y\le\sqrt d\,\poly$ with additional logarithmic factors.
+
+
+\paragraph{Shifting the fitted variable.}
+Define the deterministic $P_\tau=c_k\sqrt m\,\ell(\tau)$,
+the shifted variable $P'=P-P_\tau$, and
+$R_\tau(z)=R(z)-L(z)^\top P_\tau$.
+Then
+\begin{equation}\label{eq:shift}
+ HH^\top U+LP'=R_\tau,\qquad
+ L^\top U-JP'=y_0+JP_\tau.
+\end{equation}
+The derivative in the reduced equation can use
+$R_\tau,P'$ in place of $R,P$ at each fixed time.
+In logarithmic neighborhoods of the initial rows,
+\begin{equation}\label{eq:jet}
+ |\partial^j(R_\tau-c_k S_\tau)|\le d^{-c}
+\end{equation}
+uniformly for all needed fixed orders. For $\widetilde L$
+this follows from the low polynomial approximation in
+\cite{tensor}. For $L-\widetilde L$ the test of
+$\partial^j\widetilde H$ against the empirical polynomial
+$\chi^\top\Gm^{-1}B_L^{-1}P_\tau$ costs
+$\pl b^{-1}\sqrt{m/M}=d^{-1}$ up to logs, by the
+held-out Gaussian estimates in \cite{sample}. Grid in time
+using the deterministic coefficient path and expand in the
+row with the high-order remainder bound there. Thus
+\eqref{eq:R} gives \eqref{eq:jet}.
+
+The other required centering is
+\begin{equation}\label{eq:mean}
+ |L(\zeta)^\top S_\tau(\zeta)|\le\sqrt m\,d^{-c}
+\end{equation}
+for the independent reference lists of Lemma~\ref{lem:ind}.
+In the argument in \cite{tensor}, replacing $\sqrt m\widetilde L$
+by $\cM$ in one row against any fixed unit test vector
+costs $\pl d^{-1/2}$ in second norm and gives mean zero
+for the product. Thus the mean contribution costs
+$\pl\sqrt{m/d}$ in norm, while the centered part costs
+$\pl\sqrt{m/M}$ by bounded differences after truncation.
+We keep both terms since $M$ can exceed $d$. A polynomial
+time grid and inverse-power precision suffice. The empirical
+change costs at most $\sqrt m\,d^{-c}$ by the cross-frame
+bound in \cite{sample}. Both assertions include boundedly
+many deletions.
+
+\begin{proposition}\label{prop:correspondence}
+Until the first reference crossing or the budget in its
+absence, the actual and independent paths satisfy
+\begin{align}
+ \max_i|z_i-\zeta_i|&\le d^{-c},\label{eq:rows}\\
+ \max_i|A_i-c_k S_\tau(z_i)/\sigma^2|+
+          m^{-1/2}|p-P_\tau|&\le d^{-c}
+                        \qquad(t\ge C\log d).\label{eq:read}
+\end{align}
+For these latter times $\|F-f_{<}\|_2\le d^{-c}$, and at all
+earlier times $\loss(F)\ge L_0-o(1)$. If the first row
+reaches $K$, then at that time the remaining scaled rows
+are within $d^{-c}$ in Frobenius norm of their own reduced
+path from initialization, and the remaining readout and
+full $p$ are within $d^{-c}$ in Euclidean norm of its
+current bulk fit $U,P$ evaluated at the actual remaining rows.
+\end{proposition}
+\begin{proof}
+We verify the quantitative inputs to the deletion comparison
+and transient estimates in \cite{sample}. In the spectral
+bounds below logarithmic powers may depend on $A_0$.
+
+On the lists in Lemma~\ref{lem:ind}, within maximum row
+error a small inverse power of $d$, the frame estimates are
+\begin{align*}
+ \|HH^\top-\sigma^2 I\|+\|H_j\|&\lesssim d^{-0.48}
+                                      \qquad(j\ge1),\\
+ \|L^\top L-I\|&=o(1),\qquad \|\diag(u)L_1\|\lesssim 1
+                  \quad\text{for } |u_i|\le1+|S_\tau(z_i)|.
+\end{align*}
+Use the stacks of \cite{sample}, including their empirical
+estimates. For the weighted low stack use the refinement
+on $W(g)\le N^{1/4}$ from the tracking proof of \cite{tensor}:
+there $|S_\tau(z_i)|\lesssim W(g_i)$ and displacements
+are uniformly $o(1)$. On the other rows the weights and
+displacements are polylogarithmic and the initial stacks
+are smaller than any prescribed inverse logarithm by the
+fixed moments of $W$ and matrix Chernoff. The empirical
+stack correction is inverse polynomial even with these
+weights. The same estimates hold on short joining segments.
+
+
+Insert $U=c_kS_\tau(Z)/\sigma^2$, $P'=0$ in
+\eqref{eq:shift}. At $Z=\zeta$ the two residuals have norm
+at most $\sqrt m\,d^{-c}$ by \eqref{eq:y}, \eqref{eq:jet},
+\eqref{eq:mean} and $|JP_\tau|\lesssim\sqrt m/M$.
+In particular the term $y_0$ now costs a power $d^{-\alpha}$
+relative to $\sqrt m$. The remainder of the comparison is
+unchanged in \emph{shifted} variables. For clarity the mean
+and differential estimates in that proof become
+\begin{align*}
+ |P'|+|U-c_k S_\tau(Z)/\sigma^2|
+     &\lesssim h^{k-1}|Z-\zeta|+\sqrt m\,d^{-c},\\
+ |\mathcal V(Z)-\zeta'|
+     &\lesssim h^{2k-2}|Z-\zeta|+\sqrt m\,d^{-c},\\
+ |\delta U|+|\delta P|&\lesssim h^{k-1}|\delta Z|,\qquad
+ |\delta\mathcal V|\lesssim h^{2k-2}|\delta Z|.
+\end{align*}
+These use the provisional bounds one on the maximum fitted
+coefficient error and the row derivative tests
+$H_j(z_i)H^\top U+L_j(z_i)P'$ for $1\le j\le4k+4$.
+The first line needs neither bound. For the first line use
+the inverse of \eqref{eq:shift}, the weighted stack and
+$|\partial S_\tau|\lesssim h^{k-1}$. In the second line
+the high stack costs $\pl d^{-0.48}\sqrt m$ and the low
+stack $O(|P'|)$, while $S_\tau\nabla S_\tau$ has local
+Lipschitz constant $O(h^{2k-2})$. For the differential
+estimates the shift is constant as $Z$ varies, so the
+right sides after differentiation are exactly
+$(\partial G_i\cdot\delta z_i)_i-H(\delta H)^\top U$ and
+$-(\delta L)^\top U$. The same bounds and
+$|\partial^2 S_\tau|\lesssim h^{k-2}$ give the result.
+The short-segment argument of \cite{sample} uses the same
+orders and bounds with $P'$ in the tests.
+
+For the reduced path, Gronwall with Lemma~\ref{lem:ind}
+gives $|P'|+|Z-\zeta|\le\sqrt m\,d^{-c}$. Deleting a row
+at a fixed state costs $\pl d^{-0.48}$ in the other fitted
+variables and velocity by the two frame estimates and the
+individual low bound $O(1/\sqrt M)$. Neither $P_\tau$ nor
+$y_0$ changes. The differential estimates then give the same
+order of error in the other rows' reduced path, up to logs.
+Testing the deleted fit at the independent omitted row
+conditionally on the sample gives, through the required
+orders, errors
+\[
+ \pl b^{-1}\|H^\top U\|_n\lesssim d^{-0.48}
+ \quad\text{and}\quad
+ \pl m^{-1/2}|P'|\le d^{-c}
+\]
+up to negligible grid errors. These are the held-out tests
+of \cite{sample}; one can stop the deleted systems at its
+Gram and displacement bounds with the latter increased to
+$N^{A_0+2}$. Taylor expansion and transferring the fit back
+to the actual list preserve inverse powers. The diagonal
+term costs $O(d^{-1/2}|U_i|)$ for positive derivatives and
+gives $\sigma^2 U_i$ up to inverse powers in order zero.
+Thus \eqref{eq:jet} improves the two provisional estimates
+to $d^{-c}$. The independent equation follows rowwise
+up to $d^{-c}$ and the local derivative bound gives
+\eqref{eq:rows} for the reduced path. Initialization, with
+the first line of the mean estimates and absorption of the
+single fitted coefficient in the restored equation, works
+as in \cite{sample}. This argument applies with the leading
+row removed through the extended interval, using one more
+deletion throughout. No tests require independence after
+conditioning on the identity of the leading row.
+
+
+For the actual trajectory return to the original $P$, without
+taking a time derivative of the shift. Apply the transient
+argument of \cite{sample}. Its initial integral estimate for
+$p/b$ uses $|L^\top a^0|$, the initial low target
+$|y_0|/b$ and a forcing proportional to $|y_0|/b$.
+All these are $\pl1/\sqrt M$, even here. Its unshifted
+target bounds $|R|\pl\sqrt m$, $\max|\partial R|\pl1$
+follow from \eqref{eq:R}. Thus the two estimates there
+\[
+ |a(t)-e^{-\sigma^2t}a^0|\pl d^{-0.48},
+ \qquad |a(t)|_\infty\lesssim d^{-0.92}
+\]
+through $C\log d$ still apply, including the improvement
+of the second estimate using conditional Gaussian tails
+for the initial readout. The integrated scaled input
+movement is $d^{-c}$, and at the end both fitted errors
+$A-U(Z),p-P(Z)$ are $d^{-c}$ in Euclidean norm by readout
+damping. In these last equations only $\dot U$ and
+$\dot L$ enter as forcing coefficients; the true fit
+depends only on $Z$. After that time the actual path remains
+within Frobenius distance $d^{-c}$ of the reduced path
+and the two fitted errors stay $d^{-c}$ by the tracking
+argument of \cite{sample}. Its speed bound
+$|\dot Z|\pl\sqrt m/D$ uses the fitted derivatives of
+$G$, bounded using the shifted representation.
+
+Finally the high overlap with $f_>$ in the transient is
+$o(1)$ since the vector of individual population correlations
+has norm $\pl\sqrt m/b$ and $|a|$ is bounded. Afterwards
+$|A|+|p|\pl\sqrt m$, and $F$ has population high part
+of norm $O(|A|/b)$. Its empirical low coefficient vector is
+$\pi_nY+b^{-1}\Gm^{-1}B_L^{-1}p$, by the definition of $p$.
+Use \eqref{eq:y} and the empirical-population low matrix
+comparison in \cite{sample} for the claim. The last statement
+of the proposition follows from the two tracking estimates
+and the fixed-state and dynamical deletion estimates.
+\end{proof}
+
+This proves the no-crossing case of Theorem~\ref{th:gain}.
+When $b_*\le B$ the decision of the two procedures agrees
+with high probability as well. At a budget at least $\Delta$
+before the reference crossing there is no previous actual
+crossing, by the smaller envelope in Lemma~\ref{lem:ind}.
+Otherwise the row will pass the threshold within
+$o(D\Delta)$ of $D\tau_0$ by the positive speed estimate
+proved below. It cannot have passed it earlier by more than
+$D\Delta$ by the same envelope. The near-maximal direction
+also holds at this first actual threshold: in the competition
+proof of \cite{tensor} any reference row reaching
+$K-o(1)$ by $\tau_0$ has the near-optimal direction there
+and needs only $o(\Delta)$ further time to reach $K$.
+Indeed its final radial speed is comparable to $K^{2k-1}$,
+also for the displacement by the $O(R_0)$ difference of
+origins in that proof. Thus the spacing bound identifies
+the same row, and the angular change across an inverse-power
+displacement error is negligible.

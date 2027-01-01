@@ -1,0 +1,142 @@
+\section{A continuum of directions encoding the same circuit}
+
+Take $f$ to be a slowest rule. Use the symmetries already
+described to put $Q$ in the form
+\[
+        Q(z)=\rho c\operatorname{Re}\prod_{j=1}^k z_j,
+\]
+in complex pair coordinates, absorbing the known sign
+$(-1)^{(k-1)/2}$ as well. Its positive maxima form
+the torus
+\begin{equation}\label{eq:peak}
+   \mathcal M=\left\{
+          z_j=k^{-1/2}e^{\mathrm i\theta_j},\quad
+       \sum_{j=1}^k\theta_j=0\bmod 2\pi,\quad
+                     z_{\rm outside}=0\right\}.
+\end{equation}
+
+\begin{proposition}\label{prop:law}
+Orient the displacement of the first row to cross at
+$T$ by multiplying it by the sign of the row's readout
+at $T$. Its unit direction can be coupled within
+$o_{\Pp}(1)$ in Euclidean norm of \eqref{eq:peak} with
+$\theta_1,\ldots,\theta_{k-1}$ independent uniform angles
+and $\theta_k$ determined by their sum. Put
+\[
+  R=\sqrt{2\log m},\qquad
+  W=2(2\pi)^{-k/2} R^{k-2}(2\pi)^{k-1} k^{1-k/2}
+    \left[\left(\frac{2k}{k+1}\right)^{k-1}
+                   \frac{k^2}{2k-1}\right]^{-1/2}.
+\]
+In the same coupling,
+\[
+   \tfrac12(b_f d^{k-1}/T)^{1/(k-1)}
+       -\log m-\log W=Z+o_{\Pp}(1),
+\]
+where $Z$ is independent of these angles and has
+distribution function $\exp(-e^{-z})$.
+\end{proposition}
+
+\begin{proof}
+We verify the hypotheses and weights in the direction
+law of \cite{law}. The torus has fixed shape, is
+separated from its negative and has a uniform gap away
+from its neighborhoods, by compactness on the unit
+ball of the $2k$ relevant coordinates. At a peak,
+choose the orthonormal basis in each pair given by
+the radius and the tangent to its circle. The ordinary
+Hessian of $Q$ divided by $k\lambda$ has zero diagonal
+and no radial-angular terms. Its radial block has
+off-diagonal entries one, the angular block minus one.
+This follows by differentiating the product on two
+different factors.
+Thus the angular directions of sum zero have eigenvalue
+one and form the tangent space to $\mathcal M$.
+On the normal space within the sphere the eigenvalues
+are $-1$ on the $k-1$ radial directions of sum zero,
+$-(k-1)$ on the common angular direction, and zero
+elsewhere. The spherical Hessian of $\log Q$ there
+is strictly negative since its eigenvalues are $k$
+times the displayed eigenvalues minus $k$.
+
+For a normal eigenvalue $b$ the determinant in the
+direction law takes a factor $k(1-b)/(k-b)$. This
+gives the bracket in $W$, independent of the angles.
+The volume element in the first $k-1$ angles is constant,
+with Gram matrix $(\mathrm{Id}+\mathbf1\mathbf1^\top)/k$,
+giving volume $(2\pi)^{k-1}k^{1-k/2}$. The formula for
+$W$ and both coupling claims now follow from Theorem 1
+of \cite{law}. Its orientation uses $Q>0$. At crossing,
+in this orientation, the readout divided by the $k$-th
+power of the displacement length equals
+$c_k\lambda/\sigma^2+o_{\Pp}(1)>0$ with high probability
+by the selected-row estimate of \cite{first}. Hence
+the observed readout implements the orientation.
+\end{proof}
+
+\paragraph{Recovering the input pairs.}
+From the crossing weights form
+$v=(\sqrt d/K)\sgn(a_i)w_i$ for the selected row $i$.
+By the Gaussian union bound over the polynomial number
+of coordinates and rows,
+$\max_{i,j}\sqrt d\,|w_{ij}^0|=O_{\Pp}(\sqrt{\log d})$.
+The displacement at first crossing is
+$(K+o_{\Pp}(1))/\sqrt d$ by \cite{first}. Thus the
+coordinatewise maximum error between $v$ and the uniform
+point in Proposition~\ref{prop:law} vanishes in probability.
+Keep the $2k$ coordinates of largest absolute value.
+Every true coordinate is nonzero almost surely in
+the limiting direction, so these are precisely the
+relevant bits with high probability.
+
+Pair the retained coordinates so as to minimize the
+largest deviation of the sum of squares in any pair
+from $1/k$. In the uniform point, any two distinct
+angles are independent and uniform since $k\ge3$.
+Therefore for every false pair the sum is different
+from $1/k$ almost surely. The finite number of gaps
+are thus all positive almost surely and the minimizing
+pairing is correct with probability tending to one.
+
+\paragraph{Recovering the rule.}
+With pairs identified, evaluate the polynomials $Q$
+for all possible copies on those pairs and choose the
+largest value at $v$. Their common factor $\rho$ can
+be omitted. In the coordinates of \eqref{eq:peak},
+the values at the exact point, divided by $\lambda$,
+are of the form
+\[
+            \cos\left(\sum_{j=1}^k\epsilon_j\theta_j
+                                     +b\pi/2\right),
+        \qquad \epsilon_j\in\{-1,1\},\quad b\in\mathbb Z.
+\]
+For mixed signs the sum is uniform modulo $2\pi$ by
+eliminating $\theta_k$. For identical signs the value
+is one only when $b=0\bmod4$, in which case the
+polynomial coincides with the true one. There are
+finitely many candidates and the true rule has a
+strict gap almost surely. The vanishing coordinate
+error therefore proves exact recovery. In particular
+the maximizer used to decode need not resemble a
+coordinate parity direction. In this example every
+coordinate on every pair is nonzero almost surely.
+
+\paragraph{What the network predicts for three pairs.}
+The tetrahedron rule is a fixed positive distance from
+the one-neuron list by \cite{sparse}. It follows from
+the approximation theorem of \cite{one} that its
+mean squared error against any one tanh neuron plus
+any linear form is bounded below by a positive constant
+uniform in $d$, by contradiction along a subsequence.
+Scaling the target by $\rho$ multiplies the infimal
+error by $\rho^2$. The comparison in \cite{first}
+approximates the network predictor after the first
+fixed-displacement crossing throughout the extra
+$\log\log d$ time by one such neuron and a linear
+form, uniformly to $o_{\Pp}(1)$ in root mean square.
+Before that crossing, the proof of its best-iterate
+corollary bounds the loss below by $\rho^2-o(1)$
+until $T$, then bounds the nonlinear part of the
+prediction in second norm by $O(s^3)+o(1)$. Take
+$s$ sufficiently small. This proves the remaining
+assertion of Theorem~\ref{thm:decode}.

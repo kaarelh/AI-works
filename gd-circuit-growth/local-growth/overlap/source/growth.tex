@@ -1,0 +1,250 @@
+\section{Growth from a nearly specialized row}
+\label{sec:growth}
+
+We prove the hypotheses used in Lemma~\ref{lem:fast}.
+Start the episode at the reference crossing of $K$ for
+rule $j$. Assume the preceding tracking and inverse-power
+error bounds. Write $w_*=(u,v_*)$ on and off $I_j$ and
+orient the neuron by simultaneous sign change so that
+\[
+ y=K+O(d^{-c}),\qquad u/x=\theta_j+o(1),\qquad
+           a_*/x^3=c_3\lambda_j/\sigma^2+o(1).
+\]
+These follow by Lemma~\ref{lem:order} and \eqref{eq:red},
+since $S$ there has leading term $\lambda_j K^3$
+and the external coordinates in $I$ have norm $O(N^{16})$.
+Also $|v_*-v_*^0|\lesssim N^{16}/\sqrt d$, since the reference
+movement is only on $I$. With high probability every
+possible $v_*^0$ has norm $1+o(1)$ and coordinate
+maximum at most $N/\sqrt d$. Deletion changes the other
+fitted variables by inverse powers and does not change
+the actual $p$ since the extra row appears explicitly in
+it. Thus Lemma~\ref{lem:fast} starts with the claimed
+errors.
+
+Define
+\[
+     T_\act(w)=\E f_\act\phi(w^\top X),\qquad
+     D(w)=\|P\phi(w^\top X)\|_2^2 ,
+\]
+where $f_\act$ is from \eqref{eq:res}. During the
+small-radius passage under the provisional assumptions of
+Lemma~\ref{lem:fast} we have, up to negligible interpolation
+errors,
+\begin{align}
+ \dot a_*&=T_\act(w_*)-a_*D(w_*)+x^3 e_0,\notag\\
+ \dot w_*&=a_*(\nabla T_\act(w_*)-
+                         a_* \nabla D(w_*)/2+x^2 e_1),\notag\\
+ |e_0|&\lesssim d^{-0.46}+N^2/y+P_* ,\notag\\
+ |e_1|&\lesssim d^{-0.46}+d^{-c}/y+N/y^2+x P_* .
+ \label{eq:errors}
+\end{align}
+To verify these orders, the effective objective calculation
+of \cite{seq} estimates the empirical target and reduced fit
+by Taylor expansion about the omitted initial row. In the
+two displayed normalizations their contributions to the
+errors are at most $C(d^{-0.48}+d^{-c}/y+N/y^2)$.
+This uses only the bounded residual label $Y_0$ with
+its linear part subtracted, its centered bulk tests and
+the fitted path estimates \eqref{eq:red}--\eqref{eq:lip}.
+In particular the deterministic low shift contributes
+$O(N/y^2)$ since its scaled value starts at $O(N)$
+and the physical gradient after dividing by $b$ is
+$O(d^{-1})$. The empirical error of the self-interaction
+and its physical gradient is $O(d^{-0.48})$. The remaining
+terms due to $E,Q_0$ cost in physical value and gradient
+at most
+\[
+     C b^{-1}\left(d^{-0.23}|E_b|+M^{-1/2}|Q_0|+|E_o|\right).
+\]
+This follows from the bulk cross estimates and bounded
+old derivatives. Substituting \eqref{eq:fast} gives
+\eqref{eq:errors}. In particular the weaker old-row
+estimate contributes $O(P_*)$ in normalized value and
+$O(x P_*)$ in normalized gradient. These estimates apply
+for $y\ge K/2$ and $|w_*-w_*^0|\lesssim x$.
+
+\subsection{Influence of the other rules}
+
+Let $v^0=v_*^0/|v_*^0|$ and
+$p_\perp=\operatorname{dist}(v_*,\R v^0)$ so that $P_*$
+is the running supremum of $p_\perp$. Set
+\[
+             \mu=P_*+C_0 N/\sqrt d
+\]
+with $C_0$ large enough that the weights in
+$I\setminus I_j$ and $|v_*|_\infty$ are bounded by
+$\mu$ on bounded parameter sets. Terms of $T_\act$
+other than the chosen block satisfy
+\begin{align}
+  |T_\act(w_*)-T_j^{\rm loc}(w_*)|
+                &\le C(x\mu^2+\mu^3),\notag\\
+  |\nabla (T_\act-T_j^{\rm loc})(w_*)|
+                &\le C(x\mu+\mu^2),\qquad
+ T_j^{\rm loc}(w)=\E (P g_j)\phi(w^\top X).
+ \label{eq:other}
+\end{align}
+Indeed the terms involving only two external coordinates
+must also use a shared bit.
+All remaining terms, in particular those of $R$, use
+at least three external coordinates. For a character
+$\chi_A$ the expectation against $\phi(w^\top X)$ is
+\[
+       \left(\prod_{i\in A}w_i\right)
+                      \E \phi^{(|A|)}(w^\top X^{(A)}),
+\]
+with independent uniforms on $[-1,1]$ replacing the
+signs in $A$, by successive integration. The expectations
+and their first derivatives are bounded, giving the
+claim.
+
+We use the same radial approximation as in \cite{seq}.
+Replace $v_*^\top X_{\rm out}$ by $\rho G$ with
+$\rho=|v_*|$ in $T_j^{\rm loc}$ and in $D$, projecting
+off the Gaussian coordinate in the latter. The value
+and gradient errors in $D$ are $O(\mu)$. The value
+and nuisance gradient errors in $T_j^{\rm loc}$ are
+$O(x^3\mu)$, and its internal gradient error is
+$O(x^2\mu)$. For the powers of $x$ use the preceding
+identity on each character of the chosen rule.
+Replacing one nuisance sign at a time through second
+order costs $O(|v_*|_\infty)$ in the smooth expectations.
+A nuisance derivative uses the corresponding weight
+times an expectation of a second derivative by a
+central difference, with the Gaussian version by
+integration by parts, giving the same bound in Euclidean
+norm. For $D$ use also that the nuisance linear
+coefficients have this form with first derivative and
+one coordinate replaced by a uniform, then sum their
+squares. This gives the claimed bounds for all bounded
+parameters.
+
+For the external gradient we need the leading constant.
+Let $z$ here be the physical vector of weights on
+$I\setminus I_j$ and $\theta=u/x$. Write
+$F=\sum_{i\notin\act,\,i\ne j}Q_i$, and
+$c_3(\rho)=-\E\phi'''(\rho G)$. Then, extending the
+matrix output by zeros,
+\begin{equation}\label{eq:leading}
+   \nabla_{v_*}(T_\act-T_j^{\rm loc})=
+      c_3(\rho)x\nabla_z^2 F(\theta,0)\,z
+                 +O(x^2\mu+\mu^2).
+\end{equation}
+Indeed the characters with just two external coordinates
+are triples. In their derivative, the leading term comes
+from differentiating one of the two external weights.
+The expectation of the third derivative in their
+character formula is $-c_3(\rho)+O(x+\mu)$ by the
+radial approximation and the $O(\mu)$ cost of replacing
+the two external signs by uniforms. The other terms
+cost $O(\mu^2)$ by that same character formula and
+bounded directional derivatives.
+
+\paragraph{Keeping the other weights small.}
+Work provisionally with positive $\dot x\asymp x^5$,
+$a_*\asymp x^3$, $\mu/x$ sufficiently small and the
+tube, velocity and movement bounds above. Also suppose
+$\theta,\rho$ and $\dot x/(a_* x^2)$ are in small fixed
+neighborhoods of $\theta_j,1,3c_3\lambda_j$ respectively.
+These conditions start strictly by the initial estimates,
+\eqref{eq:errors}, \eqref{eq:other} and the leading
+Gaussian Taylor term, as detailed just below. In
+the radial approximation the nuisance velocity from
+the chosen rule and the self-interaction is a scalar
+of order $O(x^6)$ times $v_*$. Its errors contribute
+$O(x^6\mu)$ in velocity. With $\log y$ as clock,
+\eqref{eq:errors} and \eqref{eq:leading} therefore give
+\begin{align*}
+ \frac{\dif p_\perp}{\dif\log y}
+    &\le 0.51\mu +
+        C\left(x\mu+\mu^2/x+
+                   x(d^{-0.46}+d^{-c}/y+N/y^2)\right).
+\end{align*}
+The constant $0.51$ follows from \eqref{eq:ratio},
+using $|z|\le\mu$ and continuity. More explicitly the
+factor on $|z|$ is at most
+$c_3(\rho)\|\nabla_z^2 F(\theta,0)\|/(\dot x/(a_*x^2))$.
+This retains the possible amplification of external
+weights over a logarithmically long interval.
+
+The same bound holds for the running supremum $P_*$,
+since the right side is nonnegative. With $s$ and the
+provisional bound on $\mu/x$ sufficiently small the
+coefficient on $\mu$ is at most $0.52$. Starting from
+$y\sim K$ with $\mu=O(N^{16}/\sqrt d)$ gives
+\begin{equation}\label{eq:tube}
+  \mu\lesssim \frac{N^{16}}{\sqrt d}(y/K)^{0.52}
+                     + x d^{-0.46}.
+\end{equation}
+Indeed the homogeneous growth factor from $y_0$ is
+$(y/y_0)^{0.52}$, and $x/y=1/\sqrt d$. Thus
+$\mu/x=o(1)$ throughout, and $\mu=O(d^{-0.235})$
+since $y=O(\sqrt d)$, improving the provisional tube.
+We also have
+\[
+        |\dot v_*|\lesssim x^5(x+o(1)),\qquad
+                  |\rho-1|\le Cx^2+o(1)
+\]
+by the same estimates without taking the perpendicular
+part and by integration in $x$. The resulting movement
+is $O(x)$.
+
+\subsection{Matching the one-rule flow}
+
+For clarity we finish the continuation argument. Put
+$\theta=u/x$, $a_s=a_*/x^3$ and use the Gaussian
+quantities
+\[
+ M_s=x^{-3}\E(Pg_j)\phi(x\theta^\top X_{I_j}+\rho G),
+ \quad D_s=\|P\phi(x\theta^\top X_{I_j}+\rho G)\|_2^2,
+\]
+now with the Gaussian in the projection. By
+\eqref{eq:errors}--\eqref{eq:tube} the errors in the
+Gaussian value and gradient equations in these
+normalizations are uniformly $o(1)$. Write
+\[
+  B_s=x^{-2}(\nabla_u(x^3 M_s)-x^3 a_s\nabla_u D_s/2),
+                     \qquad V_s=\theta^\top B_s,
+\]
+where $u=x\theta$ and $\rho$ is fixed in the derivatives.
+Then $\dot x=x^5 a_s(V_s+o(1))$, and in the $\log x$
+clock,
+\begin{align*}
+ \theta' &= B_s/V_s-\theta+o(1),\\
+ a_s'&=x^{-4}\left((M_s-a_s D_s)/(a_sV_s)+o(1)\right)-3a_s,\\
+ \rho'&=x^2(\partial_\rho M_s-a_s\partial_\rho D_s/2)/V_s+o(x).
+\end{align*}
+As $x\to0$, the leading signal $M_s$ is
+$-\E\phi'''(\rho G)\,Q_j(\theta)$ up to $O(x)$,
+and $D_s=\sigma^2+O(x+|\rho-1|)$ through the needed
+derivatives in angle. In particular $V_s$ is positive
+and bounded away from zero. The leading angular field
+is $\nabla_{\rm sph}\log Q_j/3$ independently of $\rho$
+near one. It contracts near $\theta_j$. Thus
+$|\theta-\theta_j|=O(s)+o(1)$ and barriers on either
+side of the initial ratio $c_3\lambda_j/\sigma^2$
+hold strictly for sufficiently small fixed $s$.
+These estimates close the speed and amplitude bounds.
+The velocities in \eqref{eq:hyp} follow from
+\eqref{eq:errors}. Together with \eqref{eq:tube} this
+proves continuation to $x=s$.
+
+Compare at the same $x$ with the exact Gaussian flow
+on the selected rule from the observed starting radius,
+with $\theta=\theta_j,\rho=1$ and
+$a_s=c_3\lambda_j/\sigma^2$. For the differences in angle,
+amplitude and Gaussian weight, denoted $d_1,d_2,d_3$,
+we have in the same clock
+\begin{align*}
+ d_1'&\le-c d_1+C x(d_2+d_3)+o(1),\\
+ d_2'&\le x^{-4}(-c d_2+C(d_1+d_3)+o(1)),\\
+ d_3'&\le C x^2(d_1+d_2+d_3)+o(x).
+\end{align*}
+Indeed the effect of $\rho$ on the angular field is
+$O(x)$ by the leading cancellation, and the amplitude
+damping follows as in Lemma~\ref{lem:geom}. The initial
+differences are $o(1)$. Integrate the first two damped
+inequalities and use $\int x\,\dif\log x\le s$ on
+the remaining terms. For small enough $s$ the suprema
+are all $o(1)$ by absorption. The cost of this phase is
+$O(K^{-4})$ in $\tau$ time and hence $o(\delta)$ in $v$.

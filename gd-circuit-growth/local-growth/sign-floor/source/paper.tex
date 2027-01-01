@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When an interpolating tanh network still misclassifies},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Mm}{\mathcal M}
+\newcommand{\Op}{\mathrm{op}}
+\title{When an interpolating tanh network still misclassifies}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take any fixed number of hidden tanh layers, each polynomially wider
+than the number of training examples. Gradient descent
+from Gaussian fan-in initialization converges to an
+interpolator, yet its classification error is bounded away
+from zero at every iterate, for every Boolean target.
+In particular, this holds for a target that reads
+a single input bit. A component of the initial
+prediction behaves like independent Gaussian noise
+on the test distribution, even when the rest of the
+predictor is chosen adaptively during training.
+
+We also give a positive lower bound on mean squared
+error. The inputs are uniform signs. All weights are
+trained simultaneously at one small step size on the
+same squared loss.
+\end{abstract}
+
+\section{Fitting the sample and predicting new labels}
+Let $X$ have $d$ independent uniform sign coordinates
+and $Y=f(X)$ for an arbitrary Boolean rule
+$f:\{-1,1\}^d\to\{-1,1\}$. Allow a new rule at every $d$.
+Let $H\ge1$ be a fixed number of hidden layers and put
+\[
+ h_0=X,\qquad z_l=V_l h_{l-1},\qquad h_l=\phi(z_l),
+       \quad 1\le l\le H,\qquad F=a^\top h_H,
+                       \qquad\phi=\tanh.
+\]
+Every hidden width is $m$. Use independent centered
+Gaussian entries at initialization, with variances $1/d$
+in $V_1$ and $1/m$ elsewhere. On a separate sample of
+$n$ independent examples, train all entries of
+$\theta=(V_1,\ldots,V_H,a)$ by full-batch gradient descent
+on half the average squared error. Use one step size $\eta$
+for all parameters and steps. Write $F_j$ for the prediction
+after $j$ steps, and use superscript zero for initialization.
+
+Fix $\epsilon>0$. Suppose throughout that
+\begin{equation}\label{eq:reg}
+    n\ge d,\qquad m\ge n d^\epsilon,\qquad
+             0<\eta\le m^{-30},
+             \qquad m,\eta^{-1}\le d^{O(1)} .
+\end{equation}
+All test probabilities and norms use a fresh input
+conditional on training, including initialization.
+The sign at zero may be fixed either way.
+
+\begin{theorem}[Interpolation]\label{th:fit}
+For every fixed $H$, with probability tending to one
+the parameter sequence converges to an interpolator and
+\[
+     \sum_{j\ge0}|\theta_{j+1}-\theta_j|\le C\sqrt{n/m}.
+\]
+The norm here is Euclidean on all parameters.
+\end{theorem}
+
+\begin{theorem}[Persistent test error]\label{th:sign}
+For every fixed $H$ there is a constant $c>0$ such that with
+probability tending to one,
+\[
+          \inf_{j\ge0}\Pp_X(\sg F_j(X)\ne f(X))\ge c .
+\]
+The constant can depend on depth and the polynomial
+exponents. It is independent of the target.
+\end{theorem}
+
+For example, set $H=2$, $m=\lceil d^{3.1}\rceil$, $\eta=d^{-400}$ and
+$f(X)=X_1X_2X_3$. With $\lceil d^{3.05}\rceil$ examples
+there is a positive test error floor throughout training.
+At $\lceil d^{3.15}\rceil$ examples the classification
+error vanishes in a polynomial training window by
+\cite{two}. The network has many more parameters than
+examples in both cases.
+
+The one-layer case has a sharper formula in \cite{gap}
+when the sample size lies strictly between consecutive
+odd powers with polynomial margins. That paper also
+gives a lower bound for mean squared error with two
+hidden layers for a range of widths. A lower bound
+on squared error alone permits perfect classification.
+We will prove an approximate Gaussian formula for
+classification. At greater depth, \cite{wide} describes
+the prediction more completely when width is
+polynomially larger than $n^2$. Theorem~\ref{th:sign}
+relaxes the width requirement for the lower bound.
+
+\subsection{A surviving Gaussian term}
+Choose an odd integer $k\ge1$ of bounded size so that
+for some fixed $\delta>0$,
+\begin{equation}\label{eq:cut}
+               d^k\le m d^{-\delta},\qquad
+                       n\le d^{k+2-\delta}.
+\end{equation}
+Taking the largest odd $k$ with $d^k\le m d^{-\epsilon/2}$
+works with $\delta=\epsilon/2$. All estimates can be
+made for each of the finitely many choices separately.
+Let $P$ be projection in population $L^2$ onto the
+characters $\prod_{i\in S}X_i$ of odd degrees $|S|\le k$,
+and let $Q=\mathrm{Id}-P$. Set
+\[
+                     Z=QF_0,\qquad g_j=F_j-Z.
+\]
+Define $\Sigma_0(t)=t$. For $l\ge1$ let
+$\Sigma_l(t)=\E\phi(G)\phi(G')$ for a centered Gaussian pair
+with both variances $\Sigma_{l-1}(1)$ and covariance
+$\Sigma_{l-1}(t)$. Set
+\[
+        v=\Sigma_H(1)-\sum_{i=0}^k\Sigma_H^{(i)}(0)/i! .
+\]
+This is strictly positive by the odd Hermite coefficients of
+tanh, as recalled below. Write $\Phi$ for the standard
+normal distribution function.
+
+We first prove a more precise result when $H\le2$ or
+when
+\begin{equation}\label{eq:deep}
+                       m\ge d^\epsilon n^2/d .
+\end{equation}
+The proof in this range also gives a first moment bound.
+
+\begin{theorem}[Prediction formula]\label{th:formula}
+Under \eqref{eq:reg}, if $H\le2$ or \eqref{eq:deep} holds, with
+probability tending to one, uniformly for $j\ge0$,
+\begin{align*}
+ \|g_j\|_1&\le C,\\
+ \Pp_X(\sg F_j\ne f)&=
+           \E_X\Phi(-f g_j/\sqrt v)+o(1),\\
+ \|F_j-f\|_2^2&=\|g_j-f\|_2^2+v+o(1).
+\end{align*}
+\end{theorem}
+
+This decomposition uses the actual trained predictor
+and leaves the function $g_j$ unspecified. It gives
+Theorem~\ref{th:sign} in this range, since on at least half of all
+inputs $|g_j|\le 2C$. The proof bounds the size of the
+entire class of possible changes in prediction in a
+small parameter ball. This class may depend on the
+initial hidden weights. For the comparison to a Gaussian
+we construct it without using the initial readout.
+A separate argument controls its first absolute moment
+by using the training sample.
+
+\begin{theorem}[All depths]\label{th:all}
+Under \eqref{eq:reg} alone, take the largest odd $k$
+with $d^k\le m d^{-\epsilon/10}$. The sign formula of
+Theorem~\ref{th:formula} still holds uniformly, and
+with probability tending to one
+\[
+                   \inf_{j\ge0}\|F_j-f\|_2^2\ge v-o(1).
+\]
+\end{theorem}
+
+Thus sign error could tend to zero along a choice of
+iterates only if $f g_j$ tended to positive infinity in
+probability on fresh inputs. We rule this out at every
+depth in Section~\ref{sec:mass} by a description of
+the predictions on a long list of inputs.
+
+An application of this description may be of independent
+interest. Consider \emph{all} the weight changes allowed by
+Theorem~\ref{th:fit}, including those unrelated to gradient
+descent. On $n$ examples, the first-order change in output can
+interpolate arbitrary Boolean labels if the constant in the
+radius is large enough. The remainder beyond first order has
+a cover of size $\exp(o(n))$ to vanishing accuracy even in
+maximum norm. Appendix~\ref{sec:remainder} gives this
+statement and a generalization bound for bounded Lipschitz
+losses. With two hidden layers we also locate the radius
+at which this remainder alone can interpolate random signs.
+It is of order $(n/m)^{1/4}$, compared with $(n/m)^{1/2}$
+for the linearized change.
+
+We write $|\cdot|$ for Euclidean or Frobenius norm and
+$\|\cdot\|$ for operator norm. A subscript $n$ denotes
+empirical measure. Constants may depend on $H$ and the
+fixed exponents. We write $\pl$ for inequalities allowing
+fixed powers of $\log d$, and $\smash{d^{-c}}$ for a fixed
+inverse power whose exponent can decrease between uses.
+All events asserted to hold with high probability have
+probability tending to one.
+
+\input{kernels}
+\input{path}
+\input{class}
+\input{sign}
+\input{compression}
+\input{mass}
+\input{frames}
+\input{measurements}
+\input{quadratic}
+\appendix
+\input{remainder}
+
+\begin{thebibliography}{9}
+\bibitem{gap} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../sample-gap/paper.pdf}{\emph{When width exceeds
+the sample size in tanh training}}.
+\bibitem{wide} Same authors,
+\href{../very-wide/paper.pdf}{\emph{Interpolation and the
+degree cutoff in very wide tanh networks}}.
+\bibitem{two} Same authors,
+\href{../two-powers/paper.pdf}{\emph{Learning higher
+odd degrees with two wide tanh layers}}.
+\bibitem{tropp} J.~A. Tropp, \emph{An introduction to matrix
+concentration inequalities}, Foundations and Trends in
+Machine Learning 8 (2015), 1--230.
+\bibitem{versh} R.~Vershynin, \emph{High-Dimensional
+Probability}, Cambridge University Press, 2018.
+\bibitem{bousquet} O.~Bousquet, A Bennett concentration
+inequality and its application to suprema of empirical
+processes, Comptes Rendus Math\'ematique 334 (2002), 495--500.
+\bibitem{kmr} F.~Krahmer, S.~Mendelson and H.~Rauhut,
+Suprema of chaos processes and the restricted isometry property,
+\emph{Communications on Pure and Applied Mathematics} 67
+(2014), 1877--1904.
+\end{thebibliography}
+\end{document}

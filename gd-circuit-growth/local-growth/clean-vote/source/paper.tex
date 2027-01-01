@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning the sign of a sum of hidden five-bit rules},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{Learning the sign of a sum of hidden five-bit rules}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+
+\begin{abstract}
+Can a wide tanh network learn an ordinary Boolean vote
+without observing the votes of the individual gates?
+We prove that gradient descent learns a threshold of a
+growing collection of disjoint five-bit rules. The inputs
+are uniform signs. Each gate is a tanh neuron with its
+linear component subtracted. Its cubic part drives the
+initial discovery. Its fifth-order part affects the final
+decision, and the network must combine information from
+a growing number of gates.
+
+We train all the weights at one learning rate from
+Gaussian fan-in initialization, on a single reused sample
+with squared loss. The trained network has vanishing sign
+error. Its squared error converges to $1-2/\pi$.
+Different neurons learn the gates in rapid succession.
+The proof tracks how the preceding discoveries perturb
+the remaining cubic signal, and how the fitted neurons
+move while a new neuron learns. Both effects are
+present even with an infinite training sample.
+\end{abstract}
+
+\section{Learning a vote}
+A sum of regression functions gives an especially clean
+example of a compositional target. Each summand adds
+its own correlations to the label. If only the sign of
+the sum is observed, the situation is different. Each
+summand also affects how the others correlate with the
+label. Those interactions can change which neurons
+learn and what they learn. We give an example in which
+they can be analyzed throughout the training process.
+
+Our proof builds on the analysis of successive discoveries
+for additive regression targets \cite{seq} and for targets
+obeying a list of moment conditions \cite{many}. In those
+settings each fitted neuron can remain at its own optimum
+as the others learn. The Boolean vote studied here violates
+the moment conditions by an amount much larger than the
+tolerated error \cite{margin}. We instead control an
+evolving joint optimum and analyze a competition with
+dependent times. This also lets us use the unmodified
+sign of the sum as the label.
+
+\subsection{Data, training and conclusion}
+Let $X$ consist of $d$ independent fair signs. Choose
+$q=q(d)$ disjoint sets $I_j$ of five indices each, with
+\[
+                  q\to\infty,\qquad q\le(\log d)^{1/100}.
+\]
+All logarithms are natural. Any fixed flips of input
+signs are allowed by symmetry, so we use positive signs
+in the formulas. Write $I=\bigcup_j I_j$,
+$\chi_D=\prod_{i\in D}X_i$, $\Pi$ for orthogonal
+projection onto the span of the individual bits and
+$P=\mathrm{Id}-\Pi$. Let $\phi=\tanh$ and define
+\begin{align}
+ h&=\log 2,\qquad V_{j,s}=\phi\left(s\sum_{i\in I_j}X_i\right),
+ \qquad G_j=P V_{j,h},\qquad b_H=\|G_j\|_2,\notag\\
+ g_j&=G_j/b_H,\qquad Z_q=q^{-1/2}\sum_j g_j,\qquad
+                         Y=\sgn Z_q .\label{eq:target}
+\end{align}
+Use either fixed tie convention. Equivalently $Y$ is
+the sign of the sum of the following integer votes, one
+per block:
+\[
+          -289\sum_{D\subset I_j,\ |D|=3}\chi_D
+                      +531\chi_{I_j}.
+\]
+Indeed $G_j$ is $27/106600$ times this expression, as
+is seen by substituting the possible block sums.
+The target has a constant-depth threshold circuit of
+size $O(q)$ apart from input nodes.
+
+Use a bias-free network with a single hidden layer,
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+              w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m),
+\]
+with independent initialization. Use full-batch gradient
+descent on half the mean squared error on one sample of
+$n$ independent pairs, updating all entries simultaneously
+at a common fixed learning rate $\eta$. Assume
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad
+ 0<\alpha\le1/100,\qquad n\ge d^{3+\epsilon},\qquad
+                          0<\eta\le d^{-600}
+\]
+for fixed $\alpha,\epsilon>0$, with $n$ and $\eta^{-1}$
+polynomial. Thus the parameter count may exceed $n$
+by a power. Time is updates times $\eta$, rounded to a
+step. Norms and errors of predictions refer to fresh
+inputs.
+
+For a standard normal $G$ set
+\[
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+ c_3=-\E\phi'''(G)>0,\qquad
+ \kappa=c_3^2/\sigma^2 .
+\]
+Let $\lambda$ denote the maximum on the unit sphere of
+$-\sum_{|D|=3}\widehat G_j(D)\prod_{i\in D}z_i$,
+where $\widehat G_j(D)=\E G_j\chi_D$.
+The peak is positive and is attained with equal positive
+coordinates on $I_j$ and zeros elsewhere.
+Define
+\[
+  \gamma_0=\frac{\sqrt{2/\pi}}{b_H\sqrt q},\qquad
+    t_*=\frac{d^2}{12\kappa(2\log m)^2\gamma_0^2\lambda^2}.
+\]
+
+\begin{theorem}\label{th:learn}
+There is a deterministic time $t_{\rm end}\sim t_*$
+depending only on $d,m,q$, specified in
+Section~\ref{sec:timing}, with the following properties
+with probability tending to one.
+\begin{enumerate}
+\item For any fixed $0<\delta<1$, at times from
+$C\log d$ through $(1-\delta)t_*$ the test prediction
+has second norm $o(1)$.
+\item There are $q$ disjoint discovery intervals with
+all endpoints asymptotic to $t_*$, ending by $t_{\rm end}$.
+Different neurons discover different blocks. At
+$t_{\rm end}$ there is an injection $j\mapsto i_j$
+with
+\[
+ \sum_{j=1}^q\left[
+   |a_{i_j}/\gamma_0-1|^2+
+     \left|w_{i_j}-h\sum_{l\in I_j}e_l\right|^2\right]=o(1)
+\]
+after simultaneous sign changes of the two parameters
+of individual neurons. No other neuron moves a constant
+distance in input weight.
+\item At $t_{\rm end}$,
+\[
+   \|F-\sqrt{2/\pi}\,Z_q\|_2=o(1),\qquad
+    \Pp_X\{\sgn F\ne Y\}=o(1),\qquad
+             \E_X(F-Y)^2=1-2/\pi+o(1).
+\]
+\end{enumerate}
+\end{theorem}
+
+This gives strong classification with the network's
+ordinary sign, while the squared loss remains positive.
+The comparison result in \cite{tangent} shows that
+every classifier obtained by thresholding an arbitrary
+affine tangent-space score at initialization, even with
+an extra polynomial of degree four, has error bounded
+below by a positive constant. The best degree-four
+threshold by itself has limiting error about $16.8\%$.
+Those bounds hold even with unlimited training data.
+The theorem here concerns a particular family of small
+circuits. It gives no conclusion for arbitrary threshold
+circuits, or for training indefinitely past the discoveries.
+
+\paragraph{Notation for the proof.}
+We put $N=\log d$, $R_0=\sqrt{2\log m}$, $K=N^{200}$.
+The notation $\pl$ allows factors $N^{O(1)}$ and $d^{-c}$
+denotes a fixed inverse power which can change between
+estimates. All Euclidean norms of arrays are Frobenius
+norms unless otherwise indicated. We work with the odd
+part of the label in population calculations, since the
+network, its derivatives and the linear projection are
+odd. The full label is used in all empirical calculations.
+
+
+\input{geometry}
+\input{timing}
+\input{switching}
+\input{background}
+\input{transition}
+\input{discovery}
+\input{assembly}
+
+\begin{thebibliography}{9}
+\bibitem{seq} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh network
+learns one hidden rule after another}}.
+\bibitem{many} Same authors,
+\href{../growing/paper.pdf}{\emph{Learning a growing collection
+of hidden five-bit rules}}.
+\bibitem{margin} Same authors,
+\href{../margin-vote/paper.pdf}{\emph{A Boolean vote
+learned one gate at a time}}.
+\bibitem{tangent} Same authors,
+\href{../tangent-sign/paper.pdf}{\emph{What the initial
+tangent space misses in a Boolean vote}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{sample} Same authors,
+\href{../sample-size/paper.pdf}{\emph{How many examples does
+a tanh network need to learn parity?}}
+\bibitem{first} Same authors,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\end{thebibliography}
+\end{document}

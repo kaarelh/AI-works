@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When width exceeds the sample size in tanh training},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{When width exceeds the sample size in tanh training}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\whp}{\mathrm{whp}}
+\newcommand{\red}{\mathcal J}
+\newcommand{\mC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\XX}{\mathsf X}
+\newcommand{\CE}{\mathcal E}
+\newcommand{\rT}{\mathsf T}
+\newcommand{\rQ}{\mathsf Q}
+\newcommand{\prj}{\Pi}
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\frc}{\mathcal F}
+\newcommand{\gW}{W_{\mathrm{G}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ie}{\mathcal I}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bfr}{\mathbf r}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\ctr}{\mathrm{cen}}
+\newcommand{\tp}{\mathsf p}
+\newcommand{\lp}{\mathfrak l}
+\newcommand{\qQ}{\mathfrak q}
+\newcommand{\aT}{\mathfrak t}
+\newcommand{\Gm}{\mathsf G}
+
+\newcommand{\Pop}{\mathrm{pop}}
+\newcommand{\Qs}{\mathfrak s}
+\newcommand{\act}{\mathcal A}
+\newcommand{\nor}{\mathcal N}
+\newcommand{\oL}{\mathcal L}
+\newcommand{\ts}{\mathfrak t}
+\newcommand{\scal}{\mathsf s}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\ele}{\mathsf e}
+\newcommand{\Hun}{\mathcal H}
+\newcommand{\res}{\mathsf R}
+\newcommand{\FJ}{\mathsf J}
+\newcommand{\Kc}{\mathsf K}
+\newcommand{\yn}{\mathsf Y}
+\newcommand{\bG}{\mathsf B}
+\newcommand{\Nn}{\mathsf N}
+
+\newcommand{\nc}{\mathcal N}
+\newcommand{\mix}{\mathcal W}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pr}{\mathsf P}
+\newcommand{\hyp}{\mathcal Y}
+\newcommand{\kO}{\mathsf O}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\mse}{\mathrm{MSE}}
+\newcommand{\little}{\mathfrak d}
+\newcommand{\gC}{\mathsf C}
+\newcommand{\tilQ}{\mathcal Q}
+
+\newcommand{\sm}{\mathfrak s}
+\begin{abstract}
+For a fully trained tanh network with one hidden layer
+polynomially wider than the training sample, we determine
+which predictions survive interpolation. With uniform
+sign inputs, the sample size sets a cutoff at an odd
+Fourier degree. The predictor fits the corresponding
+low part of the target. Above that degree the initial
+random prediction persists. We calculate the test
+squared error and classification error and give lower
+bounds uniform over all iterates.
+
+For two equally wide tanh layers we give a related
+obstruction in a range of widths just above the sample
+size. The second network also interpolates, yet every
+iterate retains correlation with the random initial
+prediction at high degrees. The proofs quantify the
+difference between having many more trainable parameters
+than samples and having many more neurons per layer
+than samples.
+\end{abstract}
+
+\section{Training regimes}
+
+Let $X$ consist of $d$ independent uniform signs and
+$Y=f(X)\in\{-1,1\}$ be arbitrary. For $\phi=\tanh$ use
+one or two hidden layers of width $m$ and a linear
+readout, respectively
+\[
+       F=a^\top\phi(WX)
+       \quad\text{or}\quad
+       F=a^\top\phi(V\phi(WX)).
+\]
+All entries start independently centered Gaussian,
+with variance $1/d$ in $W$ and $1/m$ elsewhere.
+Use full-batch gradient descent on half the average
+squared loss on one sample of $n$ independent pairs.
+Use the same step size $\eta$ for all entries and
+steps, with no other multiplier. Write $F_j$ for
+the result after $j$ steps.
+
+For a fixed odd integer $k\ge1$ let $P$ be projection
+onto the span of all characters $\chi_S=\prod_{i\in S}X_i$
+with odd $|S|\le k$, and write $Q=\mathrm{Id}-P$.
+Test norms are conditional on training. Let
+$\Sigma_1(u)=\E\phi(G)\phi(G')$ for standard normals
+of correlation $u$, and $\Sigma_2(u)$ the same
+quantity with both variances $\Sigma_1(1)$ and
+covariance $\Sigma_1(u)$. Define
+\[
+           v_{H,k}=\Sigma_H(1)-
+                   \sum_{l=0}^k\Sigma_H^{(l)}(0)/l!>0,
+                         \quad H=1,2.
+\]
+Both kernels have nonnegative Taylor coefficients,
+with all odd coefficients positive by Gaussian
+Hermite expansion and the positive Fourier transform
+of $\phi'$. Let $\Phi$ be the standard normal
+distribution function. Fix $\epsilon>0$ and assume
+\begin{equation}\label{eq:reg}
+  d^{k+\epsilon}\le n\le d^{k+2-\epsilon},\qquad
+  m\ge n d^\epsilon,\qquad 0<\eta\le m^{-30},
+\end{equation}
+where $m,\eta^{-1}$ are polynomially bounded.
+
+\begin{theorem}[One hidden layer]\label{th:one}
+With probability tending to one, the parameter
+sequence converges to an interpolator.
+Uniformly for all steps,
+\[
+                \|Q(F_j-F_0)\|_2=o(1).
+\]
+For each fixed $\delta>0$, uniformly once
+$j\eta\ge d^{k+\delta}/m$,
+\begin{align*}
+ \|F_j-P f-Q F_0\|_2&=o(1),\\
+ \Pp_X\{\sgn F_j\ne f\}
+     &=\E_X\Phi\left(-f(X)(P f)(X)/\sqrt{v_{1,k}}\right)+o(1).
+\end{align*}
+Furthermore
+\[
+ \inf_{j\ge0}\|F_j-f\|_2^2
+             =\|Q f\|_2^2+v_{1,k}+o(1),\qquad
+ \inf_{j\ge0}\Pp_X\{\sgn F_j\ne f\}\ge c_k>0.
+\]
+The sign convention at zero can be chosen either way.
+\end{theorem}
+
+\begin{theorem}[Two hidden layers]\label{th:two}
+In addition to \eqref{eq:reg} take $k\ge3$ and
+$m=\lceil d^{k+\beta}\rceil$ for fixed $0<\beta\le1/4$.
+With probability tending to one, the parameters
+converge to an interpolator and
+\[
+ \sup_{j\ge0}|\ip{QF_0}{F_j-F_0}|=o(1),\qquad
+ \inf_{j\ge0}\|F_j-f\|_2^2\ge v_{2,k}-o(1).
+\]
+The inner product is in population $L^2$.
+\end{theorem}
+
+For example take two hidden layers, width
+$\lceil d^{3.1}\rceil$ and any odd three-bit rule.
+A sample of $\lceil d^{3.05}\rceil$ gives an error
+floor at every step in Theorem~\ref{th:two}. With
+$\lceil d^{3.15}\rceil$ examples the raw test mean
+squared error tends to zero in the training window
+of \cite{two}. Both networks with and without the
+obstruction have polynomially more parameters than
+examples. In one hidden layer, \cite{degree} and
+Theorem~\ref{th:one} give opposing conclusions in
+raw mean squared error on either side of the width
+for the same low-degree tasks. The sample sizes within
+subpolynomial factors of the width remain outside
+this comparison.
+
+The predictions in Theorem~\ref{th:one} agree with
+the very wide regime of \cite{wide}. That theorem
+allows more layers, and requires width polynomially
+larger than the square of sample size. Here we use
+matrix concentration in coordinates normalized
+differently on different degrees. This avoids
+requiring small absolute operator error of the entire
+sample kernel.
+\input{features}
+\input{one}
+\input{two}
+
+\begin{thebibliography}{9}
+\bibitem{wide} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../very-wide/paper.pdf}{\emph{Interpolation and the
+degree cutoff in very wide tanh networks}}.
+\bibitem{degree} Same authors,
+\href{../higher-powers/paper.pdf}{\emph{Which degrees
+does a wide tanh layer learn with a trained linear head?}}
+\bibitem{two} Same authors,
+\href{../two-powers/paper.pdf}{\emph{Learning higher
+odd degrees with two wide tanh layers}}.
+\bibitem{cubic} Same authors,
+\href{../two-tanh/paper.pdf}{\emph{Learning cubic targets
+with two overparameterized tanh layers}}.
+\bibitem{tropp} J.~A. Tropp, \emph{An introduction to matrix
+concentration inequalities}, Foundations and Trends in
+Machine Learning 8 (2015), 1--230.
+\end{thebibliography}
+\end{document}

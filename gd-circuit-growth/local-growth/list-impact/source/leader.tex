@@ -1,0 +1,220 @@
+\section{A selected neuron reaches fixed scale}\label{sec:leader}
+Use piecewise linear interpolation of the iterates. All
+probabilistic bounds below are simultaneous on events of
+probability tending to one. The symbol $d^{-c}$ denotes any
+fixed inverse-power bound, allowing the exponent to decrease
+between estimates. Constants in $\lesssim$ are independent of
+the list length and dimension. We may take the named bits to
+be ordinary input coordinates by symmetry.
+
+For a single row $w=(h,v)$ let $h$ be its vector on all
+the named positions, including the outer pair, and $v$ the
+remaining weights. Let $\Pi$ project on the span of all
+linear functions in population mean square. Write
+\[
+ H(w)=(I-\Pi)\phi(w^\top X),\quad Q(w)=\E H(w)^2,\quad
+ T(w)=\E Y\phi(w^\top X),\quad r=|v|.
+\]
+Use $\alpha_1,\alpha_2$ for the outer weights and $z$ for
+the projection on the unit all-ones vector in the first block.
+Put
+\[
+ l=(\alpha_1,\alpha_2,z),\qquad
+ x=|l|/\sqrt3,\qquad y=\sqrt d\,x,\qquad B_0=(\log d)^{20}.
+\]
+In block $j$ let $u_j$ denote the arithmetic mean of the
+weights, with $n_j=8$ entries for $j\le L$ and $n_{L+1}=1$
+entry at the terminal bit. Thus $u_1=z/\sqrt8$.
+
+\paragraph{Input from the single-row analysis.}
+We use the escape and separation estimates in
+\cite[Sections on the reduced system and the separated row]{parity}
+and \cite[Section on how one neuron takes the lead]{chain}.
+Here is the precise form needed. One row, with physical
+readout denoted by $a$, reaches $y=(1+o(1))B_0$ at time $t_0$
+with the asymptotics for time in Theorem~\ref{th:main}.
+Up to $t_0$ all hidden rows move at most
+$d^{-1/2}\mathcal B$, where
+$\mathcal B=\exp((\log\log d)^{O(1)})$. We may use the signs
+of the three initial projections to orient the problem so
+\[
+ l_i/x=1+o(1),\qquad a/x^3=C_3\lambda/\sigma^2+o(1)
+ \quad\text{at }t_0.
+\]
+Indeed flipping either outer bit or simultaneously flipping
+all inner bits changes the sign of $Y$, compensated if needed
+by negating the readout and labels. These transformations
+preserve the test-error comparisons. The part of the selected
+row orthogonal to the three leading directions has moved by
+at most $d^{-1/2-c}$.
+
+Subsequently, with $M=m/d$, we have
+\begin{align}
+ \dot a &= T-aQ+O(d^{-c}x^3),\notag\\
+ \dot w &= a\big(\nabla T-\tfrac12 a\nabla Q+E\big),
+ & |E|&\le \mathcal B x^2(d^{-1/2}+M^{-1/2}/y),\label{eq:motion}\\
+ \|F-a H(w)\|_2&\le d^{-c},\notag
+\end{align}
+and the other hidden rows still move by at most
+$d^{-1/2}\mathcal B$. These estimates hold during a growing
+portion under the provisional bounds
+\begin{equation}\label{eq:stop}
+ \begin{gathered}
+ a\asymp x^3,\quad |\dot a|\lesssim x^3,\quad
+ \dot x\asymp x^5,\quad |\dot w|\lesssim1,\quad
+ |w-w^0|\lesssim x,\\
+ \dist(v,\R v^0)\le d^{-1/2+\xi},
+ \qquad x\le\delta ,
+ \end{gathered}
+\end{equation}
+for a fixed sufficiently small $\xi>0$ and small fixed
+$\delta>0$. We verify these bounds below.
+
+For clarity we detail the applicability of the cited estimates.
+The first block coefficients of $A_1$ are all $7/64$, since
+$\E S_1 A_1=7/8$, giving length $\lambda$. The cubic projection
+of $Y$ is precisely $-\lambda X_a X_b S_1/\sqrt8$. All its
+other terms have degree at least five and every term includes
+the outer pair. In the normalization $Z=\sqrt d\,w$,
+$d^{3/2}T$ therefore has the leading polynomial
+$C_3\lambda Z_a Z_b(\sum_{i\in\text{block }1} Z_i/\sqrt8)$.
+For logarithmic displacements in $Z$ the errors in value
+and the first two derivatives in Euclidean tensor norm are
+$\le d^{-1/2}\mathcal B$, by the central differences in
+\cite{chain}. Indeed the same expansion has only
+$2^{8L+3}$ terms, each of order $j$ costing at most
+$d^{(3-j)/2}\mathcal B$ from the $j$ factors and the derivatives
+of $\phi$, with Gaussian replacement for degree three.
+The three directions are orthonormal and the initial projections
+are independent standard normals. The two outer flips still give
+the centering in the stopped-row argument of \cite{chain}.
+These are all the label-dependent inputs there before separation.
+The concentration and time interpolation estimates hold for
+bounded labels.
+
+After separation the grid in that proof uses only the number
+of named bits, here $8L+3$, and the tube in \eqref{eq:stop}.
+The bounds for feedback on the other rows in \cite{parity}
+allow any fixed compact bound on the selected weights and
+use $|Z-Z^0|\lesssim y$. Specifically the slow clock is
+$t/d^2$, the scaled readout is $d^{3/2}a$, and the envelope
+for it and its physical derivative is $O(y^3)$. Then
+$\dif y/\dif(t/d^2)\asymp y^5$ as required. The feedback
+integral in that proof through $y\le C\sqrt d$ costs at most
+$\mathcal B(d^{-c}+M^{-1/2}+d/M^{3/2})$, an inverse power.
+The slow duration $O(B_0^{-4})$ lies within the comparison
+interval there. Thus passing from the vanishing threshold
+in \cite{chain} to fixed $\delta$ changes none of these
+estimates. The effective loss calculation in \cite{parity}
+gives \eqref{eq:motion}, including the sharper weight error
+needed for the tube. The norm estimate for $F$ follows there
+by bounding the remaining high part and the total linear
+part, including the compensation of the leading row's
+linear prediction.
+
+\paragraph{Uniform derivatives.}
+We use the following elementary bounds. For $|h|\lesssim x$
+and $1/2\le r\le2$, put $c(v)=-\E\phi'''(v^\top X_{\rm rest})$,
+where $X_{\rm rest}$ is the vector of unnamed signs. Then
+\begin{equation}\label{eq:third}
+ T=\lambda c(v)\alpha_1\alpha_2 z+O(x^5),\qquad
+ c(v)=C_3+O(|r-1|+|v|_\infty).
+\end{equation}
+The first remainder differentiated in $h$ once or twice
+costs $O(x^4)$ or $O(x^3)$ respectively. Indeed Taylor
+expand in the named entries. The projection onto degree
+three gives the displayed term, and $Y$ is odd. All fixed
+directional derivatives have dimension-free bounds by
+H\"older and the moment bounds on sums of independent signs.
+The last estimate uses replacement by normals with third
+order remainder. For $Q$ all derivatives of fixed order
+are bounded in operator norm by the same reasoning, since
+$I-\Pi$ contracts the second norm. The function $Q$ is even
+in every weight, so $|\pa_{h_i}Q|\lesssim |h_i|$.
+
+The nuisance gradients of $T,Q$ are multiples of $v$,
+up to errors at most $C x^3 |v|_\infty,C|v|_\infty$
+respectively. The multipliers are $O(x^3),O(1)$.
+For $T$, average over the named signs first. The resulting
+function of the remaining scalar input has derivatives
+of each fixed order bounded by $C x^3$ by Taylor expansion
+and the absence of degrees below three. In each gradient
+entry, taking the central difference in the corresponding bit
+gives $v_i$ times the same expectation of the second derivative
+up to $O(x^3 v_i^2)$, by undoing the uniform replacement on
+that bit. The same argument covers the unprojected
+second moment for $Q$. For the removed linear energy put
+$b=\E X\phi(w^\top X)$. A nuisance derivative of $|b|^2/2$
+is
+\[
+ \E X_i(b^\top X)\phi'(w^\top X)
+  =v_i\left((\E\phi'(w^\top X))^2+
+                \E(b^\top X)\phi''(w^\top X)\right)+O(v_i^2).
+\]
+Indeed split off $b_i X_i$, use
+$b_i=v_i\E\phi'(w^\top X)+O(v_i^2)$, and take the central
+difference on the rest, using $|b|\le1$.
+Also $Q=\sigma^2+O(x^2+|r-1|+|v|_\infty)$ by evenness,
+Gaussian replacement at $h=0$ and the same linear-coefficient
+calculation.
+
+\paragraph{Continuing the growth.}
+Initially impose loose constants in \eqref{eq:stop}, and keep
+$l_i/x$ near one and $a/x^3$ near $q_0=C_3\lambda/\sigma^2$.
+Write $x_0=x(t_0)$. The named entries other than the three
+projections start with norm $o(x_0)$ by the initial Gaussian
+bounds and the escape estimates. Thus $|h|\lesssim x$,
+$|r-1|\lesssim x+d^{-c}$ and $|v|_\infty\le d^{-c}$.
+Writing $D_*=\dot x/a$, \eqref{eq:motion} gives
+\[
+ D_*=\lambda c(v)\alpha_1\alpha_2 z/x
+                 +O((x^2+d^{-c})x^2)\asymp x^2 .
+\]
+The derivatives in physical time of $l_i^2$ have the same
+leading term $2a\lambda c(v)\alpha_1\alpha_2 z$. Subtract
+in pairs and integrate in $x$ to obtain
+\[
+ \max_i|l_i/x-1|
+    \le o(1)(x_0/x)^2+O(x^2+d^{-c}).
+\]
+We have $|\dif w/\dif x|\lesssim1$ and
+$|\dif v/\dif x|\lesssim x+d^{-c}$ by the derivative bounds.
+In particular $|r-1|\lesssim x^2+d^{-c}$. For
+$q=a/x^3$ use
+\[
+ \dot q=T/x^3-(Q+3\dot x/x)q+O(d^{-c})
+\]
+to conclude $q=q_0+O(x^2)+o(1)$ by constant-rate damping
+and monotonicity of $x$. These estimates improve all the
+loose bounds except possibly the tube. In choosing the
+constants one can first bound $\dot x/x^5$, $|\dot a|/x^3$
+and $|\dif w/\dif x|$ by their leading terms plus fixed
+slack, choose a larger displacement constant, then decrease
+$\delta$ so the remainders are small.
+
+For $p=\dist(v,\R v^0)$ the sharper error and radial
+estimates above give
+\[
+ \frac{\dif p}{\dif x}\le
+ C x(p+|v|_\infty)+\mathcal B(d^{-1/2}+M^{-1/2}/y).
+\]
+Since $|v|_\infty\le p+\mathcal B d^{-1/2}$, Gronwall
+gives $p\le\mathcal B d^{-1/2}$. This strictly improves
+the tube bound. The same estimates hold at the starting
+point by the initial tracking bounds, so continuation
+proves \eqref{eq:motion} through $x=\delta$, in additional
+time $O(d^2 B_0^{-4})$.
+
+\paragraph{Symmetry inside a block.}
+Let $\alpha=(\alpha_1+\alpha_2)/2$. The two outer entries
+differ by at most $d^{-c}$ throughout, and in each block
+each weight differs from its mean $u_j$ by at most $d^{-c}$.
+To see this, subtract the two corresponding equations in
+$x$. The cubic gradient difference is zero within each
+block and is $-\lambda c(v)z(\alpha_1-\alpha_2)$ on the
+outer pair. The remaining differences, before division
+by $D_*$, are at most $C x^3$ times the weight difference
+plus $d^{-c}x^2$, by exchange symmetry and the Hessian
+bounds. Integrate the resulting absolute-value inequality
+from the initial $d^{-c}$ differences. This proves the
+claim, including in Euclidean norm since $L=O(\log\log d)$.

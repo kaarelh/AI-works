@@ -1,0 +1,134 @@
+\subsection{Learner and teacher}
+Let $X$ consist of $d$ independent fair signs. Choose two
+disjoint sets $A,B$ of five input bits each, with arbitrary
+fixed sign reversals. Write $S_A,S_B$ for the sums of the
+signed bits. Put
+\[
+ \phi=\tanh,\quad h=\log 2,\quad c=1/2,\quad e=1/4,
+ \qquad
+ f_a=c\phi(h S_A+a S_B)+e\phi(h S_B).
+\]
+Observe one fixed sample of $n$ independent pairs $(X,Y)$,
+where $Y$ is a sign of conditional mean $f_a$. Only the
+final label is given, with no information about the two
+groups or their signs. One can also use $Y=f_a(X)$ directly.
+The learner is
+\[
+  F(X)=\sum_{i=1}^m u_i\phi(w_i^\top X),\quad
+       u_i^0\sim N(0,1/m),\quad w_i^0\sim N(0,I_d/d),
+\]
+with independent initialization. Use full-batch gradient
+descent on half the mean squared error, all entries updated
+simultaneously with the same fixed step size $\eta$. Take
+\[
+   m=\lceil d^{2+\alpha}\rceil,\quad
+   0<\alpha\le1/100,\qquad n\ge d^{3+\epsilon},\quad
+   0<\eta\le d^{-600}
+\]
+with fixed $\alpha,\epsilon>0$ and polynomial $n,\eta^{-1}$.
+Time $t$ counts updates times $\eta$, rounded to a step.
+All probabilities and norms for testing use a fresh $X$
+conditional on training.
+
+Let $\Pi$ project onto linear forms of $X$, $P=I-\Pi$.
+Write $G$ for a standard normal and put
+\[
+ c_3=-\E\phi'''(G)>0,\quad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\quad
+ \kappa=c_3^2/\sigma^2,\qquad
+\]\[ L=\log m,\quad R=\sqrt{2L},\quad
+       t_0=\frac{d^2}{12\kappa R^4}.
+\]
+In units $v=t/t_0$, record each row once when
+$|w_i-w_i^0|\ge K/\sqrt d$, $K=(\log d)^{200}$.
+Denote the first two times by $v_1,v_2$, in increasing
+order. The two recorded neurons have only just started to
+move. Their subsequent growth to macroscopic size takes
+negligible additional $v$ time.
+
+Choose coordinates in $I=A\cup B$ with the signs absorbed.
+For a function $f$ define its cubic
+\[
+ Q_f(z)=-\sum_{i<j<k\ \mathrm{in}\ I}
+      \E[f X_i X_j X_k]z_i z_j z_k .
+\]
+Write $e_A,e_B$ for the two positive constant unit vectors
+on the respective groups, zero elsewhere. Put
+\[
+ \lambda_A=Q_{f_0}(e_A),\quad\lambda_B=Q_{f_0}(e_B),
+ \quad T_A=\lambda_A^{-2},\qquad T_B=\lambda_B^{-2}=4T_A.
+\]
+
+\begin{theorem}[Discovery times]\label{th:main}
+Let $a=a_d\ge0$ tend to zero, with $La^4\to b\in[0,\infty]$.
+The first record time converges in probability to $T_A$.
+For a positive finite constant $J$ given in
+\eqref{eq:J} and a rate-one exponential $E$,
+\[
+        v_2\ \Longrightarrow\
+           \min\{T_B,\, T_A+2J E/b\}.
+\]
+Use infinite waiting time if $b=0$, and zero if
+$b=\infty$. When $b=\infty$ we have the sharper conclusion
+\[
+                 La^4(v_2-v_1)\ \Longrightarrow\ 2J E .
+\]
+The probability that the second record comes from the
+runner-up for the first feature, defined below, tends to
+$1-\exp[-b(T_B-T_A)/(2J)]$.
+
+With probability tending to one these are the only two
+records through $t=d^2$. Distinct rows recover the two
+physical teacher parameter pairs up to simultaneous sign,
+with error $o(1)$ in Euclidean norm. At $d^2$ the test
+mean squared error against $f_a$ tends to zero.
+\end{theorem}
+
+\begin{theorem}[Fixed overlap]\label{th:fixed}
+For any sufficiently small \emph{fixed} $a>0$ both record
+times converge to $T(a)=(\max_{|z|=1}Q_{f_a}(z))^{-2}$.
+The runner-up supplies the second record with high
+probability. There is a finite constant $J_a>0$ such that
+\[
+                  L(v_2-v_1)\ \Longrightarrow\ 2J_a E,
+                         \qquad a^4 J_a\to J
+                                      \quad(a\downarrow0).
+\]
+The same recovery and test conclusions hold as in
+Theorem~\ref{th:main}. For each such $a$ this fixed-parameter
+result persists in an open neighborhood of the two teacher
+neurons on $I$, with the corresponding maximum and time
+constant. In particular both neurons can use all ten bits.
+\end{theorem}
+
+\paragraph{Identifying the runner-up.}
+Set $Q=Q_{f_a}$. Rank the initial vectors
+$y_i=\sqrt d(w_i^0)_I/R$ by their times to infinite radius
+in the auxiliary equation
+\begin{equation}\label{eq:race}
+               \dot y=Q(y)\nabla Q(y)/12 .
+\end{equation}
+Take infinite time for a solution which stays bounded.
+The first two places are well defined with high probability.
+The winner supplies the first record and the second place
+is the runner-up. The actual weights always stay finite.
+
+\paragraph{Learning curve.}
+Outside two intervals containing the records, each of
+length $o(L^{-1})$ in $v$ time, from $C\log d$ in physical
+time through $d^2$, the successive predictions to $o(1)$
+in test root mean square are
+\[
+          \Pi f_a,\qquad
+          \Pi f_a+P\Psi(\Omega_a),\qquad f_a .
+\]
+Here $\Psi(\Omega_a)$ denotes the local one-neuron fit
+constructed below. As $a\to0$ the two nonzero squared
+errors tend to $(c^2+e^2)V$ and $e^2 V$ with
+$V=\|P\phi(h S_A)\|_2^2$. Thus for $T_A<v<T_B$
+the probability of having reached the final fit tends
+to $1-\exp[-b(v-T_A)/(2J)]$. At a record the neuron has
+not yet reached its final state. The statement uses
+the separation between the intervals and the indicated
+fixed observation time. Testing instead against another
+noisy label adds $\E(1-f_a^2)$ to squared risk.

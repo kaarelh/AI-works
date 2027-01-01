@@ -1,0 +1,194 @@
+\section{Controlling both signal and perturbation}\label{sec:ctrl}
+We first give estimates for an interval of the path where
+the low logit has the following form:
+\begin{equation}\label{eq:decomp}
+        u^\top\chi=p^\top A+
+              \sum_{i\in I_*}\theta_i q_i^\top\chi_i
+                                  +P_1+P_2 .
+\end{equation}
+Here $I_*$ is either empty or a final segment of the degrees
+beginning at $j$. The directions $q_i$ are from
+\eqref{eq:random}. All scalars $\theta_i$ are bounded.
+The polynomial $P_1$ is a perturbation of small bounded
+norm, orthogonal to all signals and the displayed random
+directions. If $I_*$ is nonempty it has degree at most $j$.
+The term $P_2$ has norm $o(1)$ and is orthogonal to the
+signals. When $I_*=\varnothing$ we
+will take $P_1=b^\top\chi$ and $P_2=0$.
+Use the effective variance
+\[
+               R^2=r^2\sigma^2+\sum_{i\in I_*}\theta_i^2 .
+\]
+On intervals with $I_*\ne\varnothing$ we will only need
+estimates on fixed bounded ranges of $L$.
+
+\subsection{Forces in this decomposition}
+We spell out the normal replacements used with
+\eqref{eq:tests}. First omit $P_2$ at cost $o(1)$ on
+bounded ranges by Cauchy--Schwarz. When $I_*=\varnothing$
+this cost is zero. In addition to signal tests, consider
+unit tests $V$ orthogonal to all signals and displayed
+$q_i$, of degree at most $j$ when $I_*\ne\varnothing$.
+Then after replacing the vote and the random directions
+by normals the resulting tested force on such a $V$ is
+\begin{equation}\label{eq:F}
+         \mathcal F(V,P_1)=\E\widetilde V
+         f_a(\sign T,p^\top Z+R G+\widetilde P_1).
+\end{equation}
+Here the tildes are as in Lemma~\ref{lem:lift} for the
+signals only. For a signal coordinate the test is instead
+$Z_l$. If testing along the random direction $q_j$, keep
+its standard normal as multiplier and its associated
+summand separate in $R G$.
+
+Indeed for $I_*=\varnothing$ this is Lemma~\ref{lem:lift}
+with error $O(M^{-4})$. For $j>k/2$ apply that lemma to
+the signals and all displayed random directions together,
+using their exact orthogonality and \eqref{eq:random}.
+The representations of $P_1,V$ have no terms involving
+the latter normals because the degrees $i\in I_*$ are
+at least those of the test polynomials.
+For $j\le k/2$ first apply the lemma to the signals and
+all random directions of degrees above $k/2$, keeping
+lower degrees and tests unchanged. The smaller random
+directions can now be replaced in decreasing order of
+degree, by \cite[Lemma~2]{gates}. The remaining tests
+have degree at most $j$ and are orthogonal to these directions.
+All replacements on bounded ranges cost $o(1)$ uniformly,
+since the label has already become $\sign T$ on replacing
+the signals. This justifies the claim, including random
+direction tests. For the signal and random-direction
+averages with $P_1=0$ we obtain $\nabla_p\Psi$ and
+$-\lambda\theta_j$ respectively, the latter by integration
+by parts using \eqref{eq:force}.
+
+We give estimates for \eqref{eq:F} on \eqref{eq:hyp}.
+They apply for the displayed bounds on $a,R$, for fixed
+$K_0$, and with $L$ possibly large when no random directions
+are present.
+\begin{enumerate}
+ \item The force and its first two derivatives in $P_1$
+ are $O(1/L)$ on bounded balls, testing against $V$,
+ any unit linear form of $Z$, or a displayed random normal.
+ For the special multiplier $T$ the estimate is $O(1/L^2)$.
+ The derivatives are in unit directions in the allowed
+ polynomial subspace.
+ \item For the transverse unit tests $V$,
+ $\mathcal F(V,0)=0$. If $V$ is supported on levels at
+ most $i$, let $I_i=\{l\in\mathcal J:l<i\}$. Writing
+ $\widetilde V=V_0+\sum_{l\in I_i} Z_l V_l$, we have
+ \begin{equation}\label{eq:quad}
+ \left.\frac{\dd}{\dd t}\mathcal F(V,tV)\right|_{t=0}
+ =-\lambda\E V_0^2+
+   \sum_{l,h\in I_i}(\partial_l\partial_h\Psi)\E V_l V_h .
+ \end{equation}
+\end{enumerate}
+
+For the first assertion the multiplier and derivative factors
+are polynomials with moments of all fixed orders uniformly
+bounded. When $\rho$ is large, condition on all variables
+except $T$, using $Z=\omega T+Z^\perp$ with independent
+$Z^\perp$. The logit has the form $(\rho+U)T+U'$ where
+$U,U'$ have bounded moments of all required orders,
+since $|h_\perp|$ is bounded. On $|U|>\rho/2$ the cost
+is smaller than any fixed inverse power of $L$ by moment
+bounds. Else integrate the exponentially decaying function
+of the logit in $T$, changing variables to the logit.
+This costs $O(L^{-1})$ times a fixed polynomial in the
+other factors and $|U'|$, and one more power of $L^{-1}$
+for a factor $T$. This proves the estimates, also giving
+a Lipschitz bound for changes in $P_1$.
+The zero force follows by conditional centering in
+Lemma~\ref{lem:lift}. In the derivative the terms with
+one factor $Z_l$ vanish by simultaneous sign reversal of
+$Z,G$ since $\partial_z f_a$ is even under reversing both
+arguments. The other terms give \eqref{eq:quad}.
+
+\subsection{Signal bounds for small perturbations}
+We describe the continuation choices. Fix the provisional
+bound on $|b|$ above $2+2\sum_i\alpha_i$. The upper bounds
+on $a$ and $r$ follow directly from \eqref{eq:energy}
+and \eqref{eq:r}. Use a provisional lower bound
+$a\ge c$ with $c<C_0^{-1}e^{-T_0}/2$.
+Choose $K_0$ large as in \eqref{eq:cone} for these
+parameters, allowing all effective variances from bounded
+values $|\theta_i|\le 2+2\sum_l\alpha_l$.
+Suppose $\|P_1\|_2$ is sufficiently small, with smallness
+depending on these fixed bounds. Then by \eqref{eq:proj},
+\eqref{eq:tests} and the force estimates,
+\begin{align}
+ \frac{\dot p_l}{aM_l}
+    &=\partial_l\Psi+O(\|P_1\|_2/L)+o(1/L),\notag\\
+ \left|\sum_{l\in\mathcal J}\omega_l
+              \frac{\dot p_l}{aM_l}\right|
+    &\lesssim L^{-2}.                                  \label{eq:long}
+\end{align}
+Indeed the errors $O(E L^{-7/10})+O_{\log}(M^{-1/2})$
+in ordinary tests are $o(1/L)$, and in the $S$ test the
+combined error
+\[
+     O(E L^{-17/10})+
+        O_{\log}(M^{-1/2}/L+M^{-1/2}L^{-7/10}+M^{-1})
+\]
+is $o(L^{-2})$ for $L\le C_1M^{1/3}$. The signal tests
+of $g$ alone approximate $\partial_l\Psi$ with the first
+error in \eqref{eq:long} as well.
+
+The first line and the strict inward estimates after
+\eqref{eq:range} preserve the lower bounds on $s_l$ and
+the bound on their range. Their individual speeds are
+positive multiples of the respective gradient components
+up to the indicated perturbations. At a maximizing or
+minimizing coordinate the inward signs therefore suffice
+regardless of these multiples. The second line gives
+\begin{equation}\label{eq:growth}
+          L\lesssim (1+Mt)^{1/3}.
+\end{equation}
+Indeed the quantity
+$u_*=\sum_l \omega_l (M_k/M_l)p_l$ has derivative of
+absolute value $O(M/L^2)$, and $1+|u_*|\asymp L$ on the
+stated range by the term $\omega_k p_k$.
+Integrate the bound for $(1+|u_*|)^3$. The constant comes
+from the main estimates independently of a sufficiently
+large fixed $C_1$, so this gives a strict improvement
+over the corresponding stop on $[0,T_0]$.
+For $a$ use the fact that $B\ge0$ when $\rho\ge0$.
+By the bounded smooth comparison and the replacement with
+$P_1=0$,
+$\dot a\ge-a-O(\|P_1\|_2)-o(1)$.
+We will have $\|P_1\|_2=o(1)$ on each comparison interval,
+so integration gives $a\ge C_0^{-1}e^{-T_0}-o(1)$.
+The same strict improvement holds provisionally for a
+sufficiently small fixed perturbation.
+
+\subsection{When curvature can cause growth}
+For each $l\in\mathcal J$, $l<k$, declare a time bad for
+$l$ if
+\[
+            |\nabla_{\{h\in\mathcal J:h\le l\}}\Psi|
+                            >\delta_0 ,
+\]
+using the effective variance on the interval and the
+constant of Lemma~\ref{lem:curv}. By continuity its good
+case persists, decreasing constants, under the vanishing
+slack on $p$ in \eqref{eq:hyp}. Write $B_l(t)$ for the
+indicator of these bad times and put
+\[
+                  \Lambda(t)=\sum_{l<k,\ l\in\mathcal J}M_l B_l(t).
+\]
+On the intervals in question,
+\begin{equation}\label{eq:bad}
+                        \int\Lambda(t)\,\dd t\lesssim1 .
+\end{equation}
+To prove this, take the provisional norm of $P_1$ small
+enough that a bad event forces the component of $a g+\Delta_1$
+in levels through $l$ to have length bounded below. This uses
+the comparison of $g$ just after \eqref{eq:long} and the
+lower bound on $a$. The normalized column Gram estimate in
+Section~\ref{sec:path} gives
+$|C(a g+\Delta_1)|^2\gtrsim M_l$ there. By \eqref{eq:eq},
+$|Hf|$ is bounded and \eqref{eq:energy} applies.
+Integrating and summing over the fixed number of levels
+proves \eqref{eq:bad}. Thus even growth on one of the fast
+clocks can cost only a bounded factor when attached to
+the corresponding bad times.

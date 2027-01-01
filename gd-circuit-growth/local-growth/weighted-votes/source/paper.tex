@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a wide tanh network learns a weighted vote},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\bX}{\mathsf X}
+\newcommand{\Prj}{\mathcal P}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{How a wide tanh network learns a weighted vote}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A weighted majority can involve all the input bits, with some
+individual bits retaining a fixed influence. We prove that full-batch
+gradient descent on one sample learns a class of these votes to
+vanishing test mean squared error. The network has one wide tanh
+layer, Gaussian fan-in initialization, squared loss and one step
+size for all parameters. We allow an arbitrary diffuse part of the
+vote carrying a fixed fraction of the variance. Each remaining
+weight must be sufficiently small, but need not tend to zero.
+
+A linear fit appears first. Then a neuron moves in a direction
+selected by degree-three correlations. In a simple family, both
+the linear fit and that direction misclassify a positive fraction
+of inputs, on opposite sides of the decision boundary. We show
+that training corrects the boundary. Under quantitative assumptions
+the late test error is asymptotic to an explicit multiple of
+$t^{-1/3}$ in elapsed time since the neuron first moved a fixed
+distance. We use a companion reduction to one neuron. Our proof
+gives a dimension-independent convergence region for the resulting
+projected gradient flow.
+\end{abstract}
+
+\section{Which votes are learned?}
+
+Let $X$ be uniform on $\{-1,1\}^d$. Partition the bits into
+two blocks $X_D,X_C$, and consider the rule
+\begin{equation}\label{eq:vote}
+       Y_*=\sgn(e^\top X_D+h^\top X_C),\qquad
+       |e|=1,\quad \|e\|_\infty\to0,\quad |h|\le H
+\end{equation}
+for a fixed $H<\infty$. We use Euclidean length $|\cdot|$,
+and either sign at zero. The first block is diffuse in the sense
+that no individual weight there stays large. The second block
+may have arbitrary size, and the theorem will impose a small
+\emph{fixed} bound on its individual weights. Both vectors and
+the partition can change with $d$. The learner sees only examples
+of $(X,Y)$, where $Y\in\{-1,1\}$ may be random with
+$\delta_d=\Prb(Y\ne Y_*)\to0$. In particular $Y=Y_*$ is allowed.
+
+Take a network and independent initial values
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad \phi=\tanh,\qquad
+ w_i^0\sim N(0,I_d/d),\qquad a_i^0\sim N(0,1/m).
+\]
+Train all entries simultaneously by full-batch gradient descent
+on half the mean squared error on one sample of $n$ independent
+pairs. Use a common step size $\eta$, and measure time by steps
+times $\eta$, rounding to an iterate. Fix $0<\alpha\le1/100$
+and $\epsilon>0$. Take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+        \qquad 0<\eta\le d^{-600},
+\]
+with $n$ and $\eta^{-1}$ polynomial in $d$. When
+$0<\epsilon<\alpha$ the number of parameters can exceed
+the sample size by a power of $d$. Write $L(F)=\E(F(X)-Y)^2$
+on a fresh pair, conditional on the training and initialization.
+
+Let $\varphi,\Phi$ be the standard normal density and distribution
+function. With $G$ standard normal define
+\[
+ c_3=-\E\phi'''(G)>0,\qquad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\]
+\[
+ \lambda_d=\max_{|\theta|=1}Q_d(\theta),
+\quad Q_d(\theta)=-\sum_{i<j<k}\E[YX_iX_jX_k]\theta_i\theta_j\theta_k .
+\]
+Let $t_s$ be the first time $\max_i|w_i-w_i^0|\ge s$, for
+$s$ sufficiently small and fixed. Observe the predictor after
+a further $\log\log d$ units of time. Cap the run at $d^2$.
+
+\begin{theorem}\label{th:main}
+For each $H$ there exists $\varepsilon_H>0$ such that if
+$\|h\|_\infty\le\varepsilon_H$, the following hold with
+probability tending to one.
+\begin{enumerate}
+ \item $\lambda_d$ is bounded away from zero and
+ \[
+          t_s=(1+o(1))t_*,\qquad
+          t_*=\frac{\sigma^2 d^2}{48c_3^2\lambda_d^2\log^2 m}.
+ \]
+ At any fixed positive fraction below $t_*$ the predictor is
+ within $o(1)$ in test root mean square of $(\E XY)^\top X$.
+ No step before that fixed fraction has test error below $0.3$.
+ \item The test error at the observation time tends to zero.
+ In particular the classification error tends to zero.
+ Every predictor in the affine tangent space at initialization
+ has test mean squared error at least $1/32$.
+ \item Suppose $\|e\|_\infty+\delta_d\le d^{-\gamma}$ for some
+ fixed $\gamma>0$. Put
+ \[
+   C_h=(2\log 2-1)\sqrt{1+|h|^2}\,\E\varphi(h^\top X_C).
+ \]
+ For any $t=t(d)\to\infty$ with $t\le\log\log d$,
+ \begin{equation}\label{eq:rate}
+     L(F(t_s+t))=\frac{2C_h^{2/3}}{3^{1/3}}\,t^{-1/3}
+                                      +O(t^{-2/3}).
+ \end{equation}
+\end{enumerate}
+\end{theorem}
+
+No quantitative value of $\varepsilon_H$ is asserted. In
+particular the theorem does not cover every linear threshold.
+It covers all diffuse votes with arbitrary signs and rates of
+decay of the largest weight, by taking the second block empty.
+It also covers perturbations by many weights that remain fixed.
+The analysis starts from the first-feature theorem of \cite{first}.
+A convergence result for a purely Gaussian vote from \cite{maj}
+will let us enter a region where the remaining error is localized
+near the true threshold. We analyze that region directly.
+
+\subsection{A heavy bit that the initial fits misweight}
+
+Consider a fixed $0<q\le\varepsilon_1$ on one extra bit $X_0$
+and write $S_d=e^\top X_D$. Take $Y=\sgn(S_d+qX_0)$.
+For large $d$ the limiting linear vote and the direction
+selected by the cubic correlations have different thresholds.
+Specifically the best linear fit converges, up to $o(1)$ in
+test root mean square, to
+\[
+       2\varphi(q)(S_d+q_{\rm lin} X_0),\qquad
+       q_{\rm lin}=\frac{2\Phi(q)-1}{2\varphi(q)}>q.
+\]
+The asymptotic cubic maximizing direction is proportional to
+$S_d+q_{\rm cub}X_0$, with
+\[
+       q-(1-q^2)q_{\rm cub}-2q q_{\rm cub}^2=0,
+                 \qquad 0<q_{\rm cub}<q.
+\]
+We take $\varepsilon_1<1$. Indeed the limiting cubic on the
+two directions, with coordinates $u$ on $S_d$ and $v$ on
+$X_0$, is
+\begin{equation}\label{eq:heavy}
+       \frac{2\varphi(q)}6\big((1-q^2)u^3+3qvu^2\big).
+\end{equation}
+The calculations follow from Gaussian replacement below and
+integration of the first three Hermite polynomials against
+$\sgn(S+qX_0)$, with $S$ standard normal. The cubic is maximized
+at positive $u,v$ on the unit circle, with $v/u$ the positive
+root above. Substitution of $q$ gives a strictly negative
+left side there, while $q_{\rm lin}>q$ follows by integrating
+the decreasing density on $[0,q]$.
+
+Consequently the linear vote has classification error
+$\Phi(q_{\rm lin})-\Phi(q)+o(1)$, and the vote along the first
+moving direction, oriented positively, has classification
+error $\Phi(q)-\Phi(q_{\rm cub})+o(1)$. These are disjoint
+bands of mistakes up to vanishing mass. Here the first
+direction means the displacement direction at the preliminary
+threshold $(\log d)^A/\sqrt d$ for sufficiently large fixed
+$A$ in \cite{first}. We use this direction for comparison.
+The theorem evaluates the actual network, which continues
+to adjust its weights.
+
+\input{transfer}
+\input{local}
+\input{finish}
+\begin{thebibliography}{9}
+\bibitem{first} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear
+feature learned by a wide tanh network}}.
+\bibitem{maj} Same authors,
+\href{../large-majority/paper.pdf}{\emph{When gradient descent
+learns nonlinear functions of a hidden vote}}.
+\end{thebibliography}
+\end{document}

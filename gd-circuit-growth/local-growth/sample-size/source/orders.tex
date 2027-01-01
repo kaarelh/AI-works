@@ -1,0 +1,112 @@
+\section{Discovering a growing sequence of gates}\label{sec:list}
+The empirical bounds have another use. Consider two Boolean
+families defined in \cite{list,impact}. Both multiply an odd
+decision list by two extra input bits and may negate the
+result. All named signs occupy distinct unknown coordinates,
+possibly negated. A stage either returns an answer or multiplies
+the next stage's answer by a sign. Put
+$L=\lfloor\log\log d/(10\log 3)\rfloor$ and end with a single
+bit at stage $L+1$.
+\begin{enumerate}
+ \item In \cite{list} each stage uses two signs $b_j,c_j$
+ and $q=4+\lceil3\log_2(L+2)\rceil$ auxiliary signs. If at
+ most one auxiliary sign disagrees with the others, return
+ the majority of $b_j,c_j$ and the auxiliary majority.
+ Otherwise return $-b_jc_j$ times the next answer.
+ \item In \cite{impact} let $S_j$ sum the stage's eight signs.
+ At $|S_j|=2$ return $\sign S_j$. Otherwise return the next
+ answer at $|S_j|=0,8$ and its negative at $|S_j|=4,6$.
+\end{enumerate}
+Only the first stage is visible in the cubic projection of
+the labels.
+
+\begin{corollary}\label{cor:list}
+Use Theorem~\ref{thm:main}'s parameters $k=3$, $\nu=\lambda=1$,
+including $m=\lceil d^{2+\alpha}\rceil$,
+$n\ge d^{3+\epsilon}$. Use the stopping times of the respective
+papers: first row displacement reaching
+$\exp(-(\log d)^{1/3})$ in case 1, or a sufficiently small
+fixed $s>0$ in case 2, with cap $d^2$ and no extra steps.
+Then their respective prediction and decoding conclusions
+continue to hold, with high probability.
+\begin{enumerate}
+ \item The entire first rule can be recovered in polynomial
+ time from the cubic coefficients of the prediction to
+ accuracy $d^{-1/100}$. The raw prediction has vanishing
+ norm at this time.
+ \item In the second case the raw test mean squared error
+ converges to the same limit strictly below one as in
+ \cite{impact}. If the predictor is averaged over new input
+ signs in any nonempty subset of stages and $j$ is the first
+ such stage, its test error on the original labels increases by
+ $\exp(-\Theta_s(3^{j-1}))$ simultaneously for all subsets.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Here are the changes in the proof. Let $l$ denote the length
+of the linear coefficient vector of the first stage's stopping
+answer, set to zero on continuation, and $e_1$ its unit
+direction on the first block. After orienting signs the
+leading cubic of $R$ becomes
+$c_3 l z_a z_b(e_1^\top z)$, with $a,b$ the outer positions.
+The two outer entries and this last projection are independent
+standard normals initially. The reciprocal of $l$ is bounded
+by $(\log\log d)^{O(1)}$ in the first case, and
+$l=7/(8\sqrt8)$ in the second. Each rule has only
+$(\log\log d)^{O(1)}$ named bits. Thus the population
+approximation in \eqref{eq:target} holds by the central
+differences in \cite{list}: sum over at most
+$\exp((\log\log d)^{O(1)})$ characters and charge that
+factor also for the derivative constants. All terms beyond
+the cubic have degree at least five. The empirical argument
+uses only bounded labels and zero low moments.
+
+Run the independent-row comparison in slow time $l^2\tau$,
+using the three indicated projections. The centering of
+$\widetilde L^\top r$ still holds, since each linear character
+misses one of the outer signs. In the low frame refinement
+use the three initial projections for the exceptional set;
+the same Gaussian tail and moment estimates apply. The
+Gronwall factors become at most
+$\mathcal B=\exp((\log\log d)^{O(1)})$, which preserves
+each inverse-power improvement with slightly smaller exponent.
+This gives the same initial leader asymptotics and time
+$(1+o(1))9\sigma^2 d^2/(16 c_3^2 l^2\log^2 m)$ as in
+the cited papers.
+
+
+In Section~\ref{sec:leader} use the three projections to define
+$x$, all named bits as the restricted coordinates $u$, and the
+other positions for $v$. The grid proof of \eqref{eq:cross}
+allows this dimension. The growth hypothesis becomes
+$y'\asymp l^2 y^5$, so the displacement integral for the bulk
+acquires at most the factor $l^{-2}$. The remaining time
+$O(l^{-2}B_0^{-4})$ fits within the spacing bound on this
+clock. Thus \eqref{eq:ODE}--\eqref{eq:output} apply to the
+new label moment $T$.
+
+The only change needed in the ensuing single-row analyses
+of \cite{list,impact} is the tube estimate. With
+$p=\mathrm{dist}(v,\R v^0)$ their radial argument now gives
+\[
+ \frac{\dif p}{\dif x}\le
+ C_*\left(x(p+|v|_\infty)+d^{-0.46}+d^{-c}/y\right),
+\]
+where $C_*=\mathcal B$ in the shrinking interval of case 1
+and a constant in case 2. Indeed after factoring out the
+outer projections and a third named coordinate the target
+nuisance gradient is radial up to $C_* x^3 |v|_\infty$
+as proved there. The integrated $d^{-c}/y$ term costs at
+most $d^{-1/2-c}\log d$ before the multiplier. In case 1
+$C_*\exp(-(\log d)^{1/3})=o(1)$. Thus $p\le d^{-0.46+o(1)}$
+in both cases, strictly within \eqref{eq:tube}. All remaining
+uses of these errors require only an unspecified fixed inverse
+power, since each smallest signal being compared is $d^{-o(1)}$.
+In particular the first decoder's supplied coefficient
+precision need not match the inverse power in the proof:
+both errors are smaller than all its separations. This gives
+the single-row hypotheses used for the triangular recurrence
+and readout in \cite{list} and for the force, variance and
+limiting-equation estimates in \cite{impact}, proving the
+corollary.
+\end{proof}

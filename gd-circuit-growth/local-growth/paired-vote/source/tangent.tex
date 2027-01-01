@@ -1,0 +1,105 @@
+\section{Why a linearization cannot predict the sign}
+\label{sec:tangent}
+
+We extend the bounded-witness comparison of \cite{tangent}
+to the overlapping designs. Define
+\[
+ U_j=-\frac1{\sqrt{10}}\sum_{D\subset I_j,\ |D|=3}\chi_D,
+ \quad V_j=\chi_{I_j},\quad
+ A=q^{-1/2}\sum U_j,\quad B=q^{-1/2}\sum V_j .
+\]
+Then $Z_q=aA+bB$ with $a=289\sqrt{10}/\sg$ and
+$b=531/\sg$. In this section $b$ is a constant.
+Each pair $U_j,V_j$ is centered with identity covariance,
+and different gates are uncorrelated.
+
+The joint moments of $A,B$ converge to those of
+independent standard normals $G,H$. Indeed in any
+fixed-order product expansion connect occurrences
+whose gates coincide or are neighbors. Different
+components use disjoint bits. An isolated occurrence
+has mean zero, and configurations with $l$ components
+number $O(q^l)$ by bounded degree. Thus only paired
+components contribute in the limit. Within a pair,
+only identical gates and identical types have nonzero
+expectation. For each pairing of equal types the number
+of choices for its separate, noninteracting gates
+is $q^l+O(q^{l-1})$, giving exactly the Gaussian
+moments. This proves joint convergence in law by moment
+determinacy and bounded moments of each fixed order.
+It also proves the central limit statement used above.
+
+Let $\mathcal V$ be the span of the initial features,
+initial parameter derivatives and polynomials of
+degree at most four, and $\mathcal P$ its orthogonal
+projector. The first absolute moment bound of
+\cite{tangent} at degree five gives with high probability
+\[
+              \|f\|_1\ge c\|f\|_2\qquad(f\in\mathcal V)
+\]
+since $m\le d^{4-\epsilon_0}$ for some $\epsilon_0>0$.
+For every deterministic bounded test $U$ supported
+on at most $5q$ inputs with
+$\|P_{\le4} U\|_2=o(1)$, where $P_{\le4}$ projects
+onto degrees through four, we have
+$\|\mathcal P U\|_2=o(1)$ with high probability.
+Indeed the mean projector is invariant under sign
+changes and permutations, hence diagonal with equal
+entries on each Walsh degree. Its trace is at most
+$m(d+1)+\sum_{l=0}^4\binom dl$. Division by $\binom d5$
+bounds all its diagonal entries from degree five to
+$5q$ by $o(1)$. Apply Markov's inequality to the
+squared projected norm.
+
+For $S=\sgn(aG+bH)$ put
+\[
+   C_0=\frac{\E SG}{\E[|G|\hi_{\{SG<0\}}]}>0,\qquad
+       U=Y(1+C_0\hi_{\{YA<0\}}).
+\]
+Then $1\le|U|\le 1+C_0$ and $U$ has the required low
+projection bound. To prove the latter, the analogous
+Gaussian expression has zero mean and zero first moment
+against $G$. Approximate it arbitrarily well in second
+norm by a fixed sum of products
+$\mathrm{He}_r(G)\mathrm{He}_s(H)$ of probabilists'
+Hermite polynomials, omitting $(0,0),(1,0)$.
+Evaluated at $(A,B)$ the approximation error tends
+to the same value by joint convergence, bounded moments
+and the null limiting probability of the two
+discontinuity lines.
+
+For fixed $r,s$ the Hermite product at $A,B$ is
+within $o(1)$ in second norm of
+\[
+ q^{-(r+s)/2}
+   \sum_{\substack{j_1,\ldots,j_{r+s}\ \text{distinct}\\
+                   \text{no neighboring pair}}}
+          U_{j_1}\cdots U_{j_r} V_{j_{r+1}}\cdots V_{j_{r+s}} .
+\]
+Indeed its own squared norm tends to $r!s!$. The same
+holds for the displayed sum by the pairing count:
+no two occurrences within either list can pair, leaving
+$r!s!$ matchings. For the cross inner product only the
+leading term $A^r B^s$ can contribute in the limit
+since all occurrences of the displayed sum require
+separate partners. This gives $r!s!$ again. Every
+term of the sum has degree exactly $3r+5s$, since
+the gates use disjoint inputs there. All retained
+products thus have negligible projection through
+degree four. Letting the approximation error decrease
+proves the claim on $U$.
+
+For a score $f\in\mathcal V$ with $\|f\|_2=1$,
+\[
+    o(1)\ge \E_X U f
+           \ge c-(2+C_0)\sqrt{\Pp_X\{\sgn f\ne Y\}} .
+\]
+The zero score has error tending to one half by the
+central limit theorem. This finishes Theorem~\ref{th:main}.
+\hfill$\square$
+
+The result concerns hidden rules whose linear parts
+have been removed. In particular the vote is not simply
+a majority of raw input bits. The estimates here do
+not cover arbitrary overlap patterns, heterogeneous
+gates or the later dynamics of the remaining error.

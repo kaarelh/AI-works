@@ -1,0 +1,333 @@
+\section{The joint fit after learning a subset of the gates}
+\label{sec:geometry}
+
+The fitted neurons will adjust their input weights even on
+blocks to which they were not assigned. We need the size of
+these changes both in Euclidean norm and on individual bits.
+We first derive the moment estimates underlying these bounds.
+
+\subsection{Label correlations on a fixed number of blocks}
+
+Let $W_j$ denote the integer vote displayed after
+\eqref{eq:target}, so $g_j=W_j/s_W$ with $s_W^2=\E W_j^2$.
+Write $Y^\circ$ for the odd part of $Y$, thus using zero
+at ties. For a nonempty set of $k$ signs in one block put
+\[
+     \nu(1)=3,\qquad \nu(2)=\nu(4)=2,\qquad
+                         \nu(3)=\nu(5)=1 .
+\]
+Then for $D$ meeting a bounded number of blocks, with
+nonzero intersection sizes $k_1,\ldots,k_l$,
+\begin{align}
+ |\E Y^\circ\chi_D|&\lesssim
+               q^{-(\nu(k_1)+\dots+\nu(k_l))/2},\notag\\
+ \E Y^\circ\chi_D
+   &=\sqrt{2/\pi}\,q^{-1/2}\E g_j\chi_D+O(q^{-3/2})
+                            \qquad(\varnothing\ne D\subset I_j).
+ \label{eq:label}
+\end{align}
+Characters using bits outside $I$ have zero correlation.
+
+To see this, the possible values of $W_j$ are the six
+integers $\pm2359,\pm47,\pm1109$, with greatest common
+divisor of differences equal to two. Let $B_n$ be the sum
+of $n$ independent copies, and
+$H_n(v)=\E\sgn(B_n+v)$ with zero at ties.
+On integers write $\nabla_2$ for forward difference with
+step two. For fixed $a\ge1$,
+\begin{equation}\label{eq:diff}
+       \sup_v|\nabla_2^a H_n(v)|\lesssim_a (1+n)^{-a/2}.
+\end{equation}
+The first difference is a sum of point probabilities,
+either twice the intervening mass or the sum of the
+two endpoint masses. For the remaining differences
+use lattice Fourier inversion. On the support lattice
+\[
+ \Pp(B_n=k)=\frac1\pi\int_{-\pi/2}^{\pi/2}
+               \E[e^{itW_1}]^n e^{-ikt}\,\dif t.
+\]
+The single-block characteristic function has magnitude
+at most $e^{-c t^2}$ there by its span and positive variance,
+and a difference of point masses brings a factor at most
+$2|t|$. Integration proves \eqref{eq:diff}. For fixed
+bounded $k$ on the support lattice the probability is
+$2/(s_W\sqrt{2\pi n})+O(n^{-3/2})$. Indeed the real
+even characteristic function has logarithm
+$-s_W^2 t^2/2+O(t^4)$ near zero. After replacing $e^{-ikt}$
+by $\cos(kt)$ the integration error near zero is bounded
+by the integral of $C(t^2+nt^4)e^{-cn t^2}$, and the
+rest is exponentially small. Oddness and the first
+difference formula give
+\[
+         H_n(v)=\sqrt{2/\pi}\,v/(s_W\sqrt n)+O(n^{-3/2})
+\]
+on bounded integers, proving the second line of
+\eqref{eq:label} by conditioning on block $j$.
+
+For the first line, condition on the $l$ selected blocks.
+On the finite lattice of possible shifts, $H_{q-l}$ is
+a polynomial of degree less than $a=\sum_i\nu(k_i)$
+up to $O(q^{-a/2})$ by the finite difference expansion
+from the left endpoint. Indeed all differences of order at
+least $a$ needed in that expansion have this bound.
+Each $\chi_{D\cap I_j}$ is orthogonal to powers of $W_j$
+of degree less than $\nu(|D\cap I_j|)$ on a selected block,
+by parity, centering and absence of linear terms in $W_j$.
+Thus the lower polynomial contributes zero.
+
+\paragraph{A template matching each individual block.}
+By symmetry the only coefficients within one block that
+remain after removing linear terms are the common cubic
+and the quintic. For $V_{j,s}$ write these as $-b(s),v(s)$.
+Near $s=h$, $b(s)>0$ and
+\[
+             v(s)/b(s)=4\big(1-(1+\tanh^2 s)^{-2}\big)
+\]
+by evaluating on the three positive block sums. This
+ratio has positive derivative. Consequently
+\eqref{eq:label} gives $h_q=h+O(q^{-1})$ and
+$\gamma=\gamma_0(1+O(q^{-1}))>0$ such that
+\begin{equation}\label{eq:template}
+ p=P Y^\circ/\gamma=\sum_{j=1}^q P V_{j,h_q}+R,\qquad
+      \E[R\mid X_{I_j}]=0\quad\text{for all }j .
+\end{equation}
+Indeed match the ratio first, then the cubic coefficient.
+We also have $\|\Pi Y\|_2=O(q^{-1})$ by \eqref{eq:label}.
+All functions on the right of \eqref{eq:template} are odd.
+
+\subsection{Uniform bounds on nonlinear tests}
+
+Although $\|p\|_2=O(\sqrt q)$, its pairing with smooth
+neurons has a bound independent of $q$. We will use this
+for stability in balls of fixed radius.
+
+\begin{lemma}\label{lem:test}
+Let $U$ be a product of a fixed number of linear forms
+and fixed derivatives of $\phi$ evaluated on linear forms,
+with all coefficient norms bounded by fixed constants.
+The forms can use the input bits and an independent
+standard normal $G$. Then $|\E p U|\le C$ uniformly.
+The same bound holds with $p$ replaced by
+$\sum_{j\in\act}P V_{j,h_q}$ for any subset $\act$.
+\end{lemma}
+
+\begin{proof}
+Reveal the $q$ blocks in any order and telescope the
+conditional expectations of $Y^\circ$. At the revelation
+of block $j$, with $n$ blocks still unseen, the increment
+is
+\[
+  H_n(v+W_j)-\E_j H_n(v+W_j)
+\]
+with $v$ the sum already seen, and $\E_j$ averaging on
+the new block. The increment is bounded by
+$C(n+1)^{-1/2}$, and its correlations on that block with
+linear and quadratic characters are bounded by
+$C(n+1)^{-3/2}$ and $C(n+1)^{-1}$, respectively.
+These bounds follow by \eqref{eq:diff} and the same
+polynomial subtraction on a bounded range of shifts
+about any $v$.
+
+Let $s_j$ be the sum of the norms of the coefficient
+vectors on this block, so $\sum s_j^2\le C$. Expand
+$U$ through degree two in the block contributions to
+the linear forms, conditioning on all other variables.
+The expected absolute coefficients of the linear and
+quadratic terms are bounded by $Cs_j,Cs_j^2$, and the
+remainder in first norm by $Cs_j^3$, by the fixed
+moments of the forms and bounded activation derivatives.
+The constant term cancels against the increment.
+Thus the contribution to $\E Y^\circ U$ is at most
+\[
+   C\left(s_j(n+1)^{-3/2}+s_j^2(n+1)^{-1}
+                                      +s_j^3(n+1)^{-1/2}\right)
+\]
+in absolute value. Average this estimate over a uniform
+random order. For each block $n$ is uniform from zero
+to $q-1$. Summation over the blocks gives $O(q^{-1/2})$,
+using $\sum s_j\le C\sqrt q$ and $\sum s_j^3\le C$.
+Subtracting the linear component and dividing by
+$\gamma$ proves the first claim. For the second claim
+each projected block function is orthogonal to every
+term through order two, leaving just $O(s_j^3)$.
+\end{proof}
+
+\subsection{Stationary points and coordinate bounds}
+
+Write $\omega_i=(A_i,w_i)$ for a normalized neuron,
+so its physical readout is $\gamma A_i$. For a set
+$\act$ of fitted blocks define
+\begin{align}
+ \omega_i^0&=(1,h_q\one_{I_i}),\qquad
+         \Phi(w)=P\phi(w^\top X),\notag\\
+ F_\act(\omega)&=\sum_{i\in\act} A_i\Phi(w_i),\qquad
+          L_\act(\omega)=\tfrac12\|p-F_\act(\omega)\|_2^2 .
+ \label{eq:joint}
+\end{align}
+Here $\one_{I_i}$ is the vector equal to one on the five
+bits of that block and zero elsewhere. The superscript
+zero on $\omega$ denotes the template. All input directions
+are allowed, including unused bits. We may also add an
+independent Gaussian input $G$, including $G$ in the
+linear span removed by $P$.
+
+\begin{lemma}\label{lem:joint}
+For each $\act$ the loss has a stationary point
+$\omega^\act$ with weights supported in $I$. Throughout
+a fixed ball about the template list the Hessian lies
+between $cI$ and $CI$ in the sense of quadratic forms,
+with positive constants independent of $d,q,\act$.
+The stationary point in this ball is unique, and
+\begin{equation}\label{eq:shifts}
+ |\omega^\act-\omega^0|\le C q^{-1},\qquad
+ |\omega^\act_i-\omega_i^0|\le C q^{-3/2},\qquad
+ |\omega^\act-\omega^0|_\infty\le C q^{-2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At the template, the Gram of the first derivatives of
+$F_\act$ is uniformly positive definite and bounded.
+Here are details. For a single block the readout and
+all-equal internal weight directions are independent
+by the nonzero derivative of $v(s)/b(s)$. The zero-sum
+internal subspace is orthogonal to both by symmetry
+and has scalar Gram there. It is positive since for
+a pair of signs $X_i,X_j$ the function
+$(X_i-X_j)\phi'(h_q\sum X_l)$ on the block is not linear:
+on $X_i=-X_j$ its multiplier varies with the other
+three signs. An external derivative is its external
+variable times the centered even function
+$\phi'(h_q\sum X_l)-\E\phi'(h_q\sum X_l)$, of positive
+variance. These external derivatives are orthogonal
+to the internal directions and one another. Derivative
+spaces across blocks are orthogonal too, since each
+uses at least two signs from its own block and at most
+one external variable. All bounds are uniform by
+$h_q\to h$.
+
+At the template, the gradient components vanish except
+possibly for weights on other blocks. There they are
+$O(q^{-2})$ by \eqref{eq:label}: next to one external
+bit the centered even function uses two or four internal
+bits. Thus the total gradient has norm $O(q^{-1})$.
+The Hessian differs from the Gram by a block diagonal
+matrix of operator norm $O(q^{-1})$. Indeed, in the
+second derivative test against the residual, entries
+entirely internal vanish. One external variable costs
+$O(q^{-2})$ as for the gradient. Two distinct external
+variables in the same other block cost at most $O(q^{-1})$,
+by \eqref{eq:label} with an odd internal factor. In
+distinct other blocks the bound is $O(q^{-3})$.
+A repeated external index contributes zero by integrating
+out that variable, and entries involving any unused
+variable also vanish. These estimates imply the operator
+bound by absolute row sums.
+
+On a fixed bounded ball around the template the first
+derivative of $F_\act$ has uniformly bounded operator
+norm and each higher fixed derivative is also bounded.
+For orders at least two simply sum the separate estimates
+using bounded moments and Cauchy--Schwarz on the parameter
+directions, then integrate to obtain the first derivative
+bound from its Gram at the center. Consequently
+$F_\act(\omega)-F_\act(\omega^0)$ has bounded second
+norm. Pairing $p-F_\act(\omega^0)$ with each higher
+derivative is likewise bounded by Lemma~\ref{lem:test}
+and summing products of at least two directional norms.
+Thus the third derivatives of $L_\act$ are uniformly
+bounded. This proves the Hessian bounds on a fixed
+small ball.
+
+Strong convexity and the gradient bound give a stationary
+point at distance $O(q^{-1})$, for example by minimizing
+on the closed ball where the gradient points out on the
+boundary. One may first restrict to $I$, since the
+other derivatives vanish there by independence. For
+the sharper estimates multiply the stationarity
+equation by the inverse of the template Gram.
+Replacing the Hessian on the segment by this Gram
+costs $O(q^{-2})$ in the resulting displacement, by
+the Hessian estimates and total distance. The template
+gradient is supported only on external coordinates,
+where the Gram is diagonal with entries bounded below.
+There are $O(q)$ such relevant coordinates per row.
+This proves both sharper bounds of \eqref{eq:shifts}.
+\end{proof}
+
+\subsection{What remains of the cubic signal}
+
+For a function $U$ write its signed cubic as
+\[
+ \mathcal C_U(z)=-\sum_{|D|=3}\E[U\chi_D]\prod_{i\in D}z_i .
+\]
+Set
+\[
+   r_\act=p-F_\act(\omega^\act),\qquad
+        Q_\act=\mathcal C_{r_\act},\qquad
+          Q_j^0=\mathcal C_{P V_{j,h_q}}.
+\]
+In particular $\|r_\act\|_2=O(\sqrt q)$, and
+Lemma~\ref{lem:test} applies to $r_\act$ as well, by
+\eqref{eq:shifts} and the derivative bounds on $F_\act$.
+The polynomial $Q_\act$ involves only $I$.
+Uniformly over $\act$ it differs from
+$\sum_{j\notin\act} Q_j^0$ by a cubic of coefficient
+Euclidean norm $O(q^{-1})$. Indeed the extra coefficients
+in $\mathcal C_p$ have sizes $O(q^{-2})$ for the type
+$2+1$ and $O(q^{-4})$ for $1+1+1$ by \eqref{eq:label}.
+Replacing the templates by $\omega^\act$ costs
+$O(q^{-1})$ in second norm and hence in coefficient
+norm. The resulting cubic and all its derivatives in
+operator norm are bounded on the unit ball, since the
+disjoint sum itself is bounded by $C\sum_j |z_{I_j}|^3$.
+For $Q_\emptyset$, at a unit vector on a single block,
+the additional gradient from all cross terms is
+$O(q^{-3/2})$ by the individual coefficients. This
+gradient is entirely external to the block.
+
+We record the following two finer estimates for unit
+$z$ and $u=|z_{I\setminus I_j}|$, with any fixed
+constant in the hypotheses:
+\begin{align}
+ j\notin\act,\quad u\le Cq^{-3/2}
+   &\ \Longrightarrow\
+       |(Q_\act-Q_\emptyset)(z)|\lesssim q^{-9/2},\qquad
+       |\nabla(Q_\act-Q_\emptyset)(z)|\lesssim q^{-3},
+                                                \label{eq:active}\\
+ j\in\act,\quad u\le Cq^{-0.9}
+   &\ \Longrightarrow\
+        |Q_\act(z)|\lesssim q^{-2},\qquad
+             |\nabla Q_\act(z)|\lesssim q^{-3/2}.
+                                                \label{eq:removed}
+\end{align}
+For an old neuron $i\ne j$ put
+$\tau_i=\sum_l |(w_i^\act)_l z_l|$. Its cubic and gradient
+are bounded by $C\tau_i^3,C\tau_i^2$, respectively. Indeed
+every triple coefficient is bounded by $C$ times the
+product of the three absolute weights, by successive
+central differences. Equation~\eqref{eq:shifts} gives
+\[
+     \tau_i\lesssim |z_{I_i}|+q^{-2}+q^{-3/2}u,\qquad
+       \sum_{i\in\act\setminus\{j\}}\tau_i^2
+                             \lesssim u^2+q^{-3}.
+\]
+Summing proves \eqref{eq:active}. In \eqref{eq:removed}
+the other fitted rows therefore contribute
+$O(q^{-2.7})$ to the value and $O(q^{-1.8})$ to the
+gradient. For $Q_\emptyset-Q_j^0$ the corresponding
+bounds are
+\[
+     O(u^3+u q^{-3/2}+u^2 q^{-1}),\qquad
+                   O(u^2+q^{-3/2}+u q^{-1})
+\]
+by the single-block gradient bound, the cross coefficient
+norm and the disjoint sum. Finally the fitted row $j$
+differs from its template in cubic gradient by
+$O(q^{-3/2})$ by \eqref{eq:shifts}. On the block itself
+its three-bit coefficients change only by $O(q^{-2})$.
+The changes in internal weights and readout have this
+order, and the first derivative in unused weights
+vanishes at the template by independence. This proves
+\eqref{eq:removed} by bounding the additional mixed
+value by $O(u q^{-3/2})$.

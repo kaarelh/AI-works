@@ -1,0 +1,206 @@
+\section{A Gaussian comparison at every depth}\label{sec:compression}
+
+We now work with \eqref{eq:reg} alone, without
+\eqref{eq:deep}. We prove that the same sign formula
+still holds and gives an obstruction to vanishing
+squared error. We use an explicit cover at fixed
+positive accuracy to bound complexity. It
+controls the sign formula. To obtain a classification
+lower bound we will separately control typical prediction
+sizes in Section~\ref{sec:mass}.
+
+In this section take specifically the largest odd $k$
+with $d^k\le m d^{-\epsilon/10}$. It obeys \eqref{eq:cut}
+and gives $\mu\lesssim d^{\epsilon/10}/m$.
+The new estimates concern the class
+\[
+ \mathcal D=\{b^\top(h_H-h_H^0): |b|\le2,\quad
+         V_1=V_1^0,\ |V_l-V_l^0|\le R\ (l\ge2)\}
+\]
+for $R$ as in Section~\ref{sec:class}. The input matrix
+can be restored to initialization as before.
+
+\begin{lemma}\label{lem:compression}
+On the initialization events that bound the operator
+norms of $V_l^0$ for $l\ge2$, the log covering number
+of $\mathcal D$ at every fixed positive radius in
+population $L^2$ is $o(1/\mu)$.
+\end{lemma}
+
+We first construct a randomized approximation of a fixed
+member of the class. Its parameters are noisy copies of
+the matrices. Simply adding independent Gaussian noise
+to the weights biases each activation, and a whole
+vector of such biases can be large. We use extrapolation
+at \emph{every} layer so a later matrix never sees a
+large bias at any of the retained orders.
+
+\subsection{Extrapolation on independent copies}
+Put $\tau=d^{-\epsilon/5}$. Take a sufficiently large
+fixed integer $p$ that $\sqrt m\,\tau^p\le\tau$.
+Choose fixed real coefficients $c_1,\ldots,c_p$ by
+Vandermonde interpolation so
+\[
+       \sum_{i=1}^p c_i=1,\qquad
+        \sum_{i=1}^p c_i i^j=0\quad(1\le j<p).
+\]
+For a scale $s$ define random vectors recursively by
+$\widehat h_1(s)=h_1^0$ and
+\begin{equation}\label{eq:dec}
+ \widehat h_l(s)=\sum_{i=1}^p c_i\,\phi\big(
+                (V_l+i s\,G_{l,i})\,\widehat h_{l-1,i}(i s)
+                                                \big).
+\end{equation}
+Here the lower subscript $i$ means a fresh independent
+copy of the preceding construction. Every $G_{l,i}$ is
+a fresh matrix of independent $N(0,1/m)$ entries. The
+decoder uses just the noisy matrices shown in parentheses
+and the initial first layer. The finite number of matrix
+copies depends only on $p,H$.
+
+We claim that for every fixed input and $|b|\le 2$,
+uniformly in the permitted parameters,
+\begin{equation}\label{eq:decoder}
+ \big(\E|b^\top(\widehat h_H(\tau)-h_H)|^2\big)^{1/2}
+                                                   \pl \tau ,
+\end{equation}
+where expectation uses only the added noise.
+Here is the proof. For $s$ between zero and $p^H\tau$
+we use the expansion
+\[
+  \widehat h_l(s)=h_l+
+             \sum_{j=1}^{p-1}s^j U_{l,j}+R_l(s),\qquad
+           \big(\E|R_l(s)|^2\big)^{1/2}\pl\sqrt m\,s^p ,
+\]
+using the assertion also at the fixed multiples of $s$
+that occur in the recursion. Every $U_{l,j}$ has mean
+zero. It is a polynomial of degree at most $j$ in all
+the \emph{standard} Gaussian entries used, with the
+operator norm of its Jacobian bounded by a logarithmic
+power in every fixed moment. Consequently every unit
+linear form of $U_{l,j}$ has second norm bounded up
+to logarithms by Gaussian Poincar\'e, and the same holds
+for the maximum absolute coordinate in every fixed moment.
+For the last assertion use Gaussian hypercontractivity
+on coordinates at moment $\lceil\log m\rceil$ followed
+by the maximum bound from summing those moments.
+
+We verify the expansion by induction, starting with
+zero changes in the first layer. Inside a single summand
+of \eqref{eq:dec} first expand the preactivation in
+the scale $i s$. Its coefficient of degree $j\ge1$
+below $p$ is
+\[
+              V_l U_{l-1,j}+G_{l,i}U_{l-1,j-1}
+\]
+on that copy, using $U_{l-1,0}=h_{l-1}$. It has mean
+zero by independence. Its Jacobian has the required
+bounds by the product rule. Indeed multiplication by
+$V_l$ is bounded, the Gaussian matrix has bounded
+operator norm in all fixed moments, and differentiating
+that matrix in a unit direction of its standard
+Gaussian entries gives operator norm at most
+$1/\sqrt m$. The lower coefficients have length at
+most $\sqrt m$ times a logarithmic power in each fixed
+moment. Thus these preactivation coefficients also
+have maximum absolute coordinate bounded up to
+logarithms by Poincar\'e and hypercontractivity.
+The discarded preactivation error has root mean
+squared length $\pl\sqrt m\,s^p$ by independence and
+the preceding remainder estimate.
+
+Apply the scalar activation to the retained polynomial
+at each coordinate, first using Lipschitz continuity
+to discard that error. Expand through order $p-1$
+in the increment and keep terms of total order below
+$p$ in $i s$. Bounded derivatives and the coordinate
+moment bounds just proved give remainder of second norm
+$\pl s^p$ per coordinate from this expansion. The Jacobian
+of each coefficient has operator norm bounded up to
+logarithms in each fixed moment, since a coordinatewise
+product differentiates into a sum of Jacobians
+multiplied by diagonal matrices of the other factors.
+Those diagonals are controlled by the maximum estimates.
+The polynomial degree bound is preserved by multiplication
+at the indicated total order. These coefficients after
+the activation need not be centered, but their laws are
+the same on all copies before multiplying by $i^j$.
+Summing with $c_i$ now centers every retained coefficient
+exactly. This completes the induction and proves
+\eqref{eq:decoder} by the bounds on scalar projections
+and $\sqrt m\,\tau^p\le\tau$.
+
+\subsection{A cover from a change of measure}
+Fix a radius $a>0$, and an arbitrary finite $a$-separated
+subset of $\mathcal D$. For each member choose its
+representation by $b$ and the upper matrices. Use the
+law in \eqref{eq:dec} for that choice as the comparison
+law, and the same independent noises with each matrix
+centered at its initialization as a common reference
+law. The relative entropy of any comparison law
+with respect to this reference is bounded by
+\[
+                 C m R^2/\tau^2=O(n/\tau^2)
+\]
+by the Gaussian shift formula, since each coordinate
+variance is at least $\tau^2/m$. For a given realization
+of the noisy matrices put $U=\widehat h_H(\tau)-h_H^0$,
+viewed as a vector of functions on the cube.
+Under the comparison law, with probability at least
+one half,
+\[
+   \|b^\top U-b^\top(h_H-h_H^0)\|_2\le a/4,\qquad
+        \E_X|U|^2\le C(\log d)^{C'} (m\tau^2+n).
+\]
+Indeed use \eqref{eq:decoder}, summing over the $m$
+unit tests for the second assertion, and the pointwise
+bound $|h_H-h_H^0|\lesssim R\sqrt m$.
+By binary relative entropy the same event has
+probability at least $\exp(-C n/\tau^2)$ under the
+reference law. Indeed for an event of probabilities
+$s,t$, relative entropy is at least $s\log(1/t)-\log2$.
+
+For any realization satisfying the second bound, the
+Gaussian width of $\{b^\top U: |b|\le2\}$ is at most
+$2(\E_X|U|^2)^{1/2}$ by Jensen. Members whose two
+tests succeed must have approximants separated by
+$a/2$. Sudakov minoration therefore bounds their
+number by $\exp(C_a(\log d)^{C'}(m\tau^2+n))$.
+Taking the expected count under the common reference
+law gives the bound
+\[
+             \lesssim_a (\log d)^{C'}\big(n/\tau^2+m\tau^2+n\big)
+\]
+on the logarithm of the original packing size.
+After multiplication by $\mu$ this tends to zero,
+since $n/m\le d^{-\epsilon}$ and
+$\mu m\lesssim d^{\epsilon/10}$. A maximal packing
+proves Lemma~\ref{lem:compression}.
+\hfill$\square$
+
+\subsection{Applying the cover}
+Add to $\mathcal D$ the classes of low polynomials of
+second norm at most two and of $u^\top h_H^0$ for
+$|u|\le R$. These have log covering numbers $o(1/\mu)$
+at fixed accuracy as in \eqref{eq:entropy}. Every
+$g_j=F_j-Z$ lies within $o(1)$ in population second
+norm of the sum of the three classes with high
+probability, by taking $b=a$, $u=a-a^0$, including
+$P F_0$ and restoring $V_1$. The hidden weights
+alone determine the enlarged class.
+
+The same conditional Gaussian concentration and
+fixed-net argument as in Section~\ref{sec:gauss}
+proves the sign formula uniformly. Apply it also
+to the statistic with integrand
+$\min\{(b(X)+Z(X)-f(X))^2,M\}$ for each fixed
+$M>0$. This is bounded Lipschitz in the prediction.
+For a centered normal $G_v$ of variance $v$, the
+expectation of $\min\{(G_v+r)^2,M\}$ over any
+shift $r$ is minimized at zero since each centered
+interval has largest probability there. Consequently
+the unclipped squared error is at least
+$\E\min\{G_v^2,M\}-o(1)$ uniformly. Taking $M$
+arbitrarily large gives the lower bound $v-o(1)$
+and proves the all-depth comparison.
+\hfill$\square$

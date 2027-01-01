@@ -1,0 +1,339 @@
+\section{Discovery of a direction}\label{sec:discovery}
+
+We work first with gradient flow on the population half loss.
+Write $C$ for the matrix with rows $C(w_i)^\top$, $b$ for
+the vector with entries $b(w_i)$ and
+$K_{ij}=K(w_i,w_j)=\E\xi(w_i)\xi(w_j)$. The exact loss and
+equations are
+\begin{align}
+ \mathcal L&=\tfrac12(1-p_d^2+|q|^2+a^\top K a-2a^\top b),
+                  \qquad q=p_d e-C^\top a,\notag\\
+ \dot a&=Cq+b-Ka,\notag\\
+ \dot w_i&=a_i\left[C'(w_i)^\top q+\nabla b(w_i)
+            -\sum_j a_j\partial_1 K(w_i,w_j)\right],
+                                                        \label{eq:flow}
+\end{align}
+where $\partial_1$ differentiates the first argument only.
+The dot denotes physical time. The energy bound gives global
+existence.
+
+\subsection{Which estimates transfer from three-bit majority?}
+
+We use the small-row argument of \cite[Sections~2--4]{maj},
+with a single projection on $e$ taking the place of the three
+active coordinates there. We give the hypotheses, modifications
+and conclusions needed here. They also specify the scope of
+the concentration estimates at stopping times.
+
+Write $s_i=w_i^\top e,\ v_i=\Pi_\perp w_i$. Use as provisional
+bounds
+\begin{align}
+ &\max_i(|s_i|+|\,|w_i|-1|)\le P\mu,\quad
+ \max_i(|v_i|_\infty+|v_i-v_i^0|)
+                 +\max_{i\ne j}|w_i^\top w_j|\le P/\sqrt d,
+                                                        \notag\\
+ &\|W\|+\|W-W^0\|_\Fr\le P\sqrt R,\qquad C^\top C\succeq c_0 M I
+                                                        \label{eq:rows}
+\end{align}
+with $c_0$ small. Here $W$ has rows $w_i^\top$. The rows
+have \emph{all} entries at most $P/\sqrt d$, since
+$\mu/\sqrt k\le 1/\sqrt d$. Thus the estimates for $C,K$
+in \cite[Section~2]{maj} hold unchanged, including their
+derivatives, the initial geometry and persistence of
+$\|K-\sigma^2 I\|=o(1)$. In fact the segment from initialization
+still satisfies the row bounds with increased logarithmic
+powers, by the displacement bound on each $v_i$ and
+$P\mu^2=o(1/\sqrt d)$. We use in particular
+\begin{align}
+ \big|\sum_j a_j\partial_1 K(w_i,w_j)\big|
+             &\le C_*|a_i|+P D_0 |a|,\quad
+                         D_0=\sqrt R/d+\sqrt m/d^{3/2},\notag\\
+ C'(w_i)&= c(w_i) I+w_i\nabla c(w_i)^\top+O(P/d),
+                 \qquad c(w_i)=c+O(P\mu).
+                                                        \label{eq:pair}
+\end{align}
+
+At fixed weights write $a_*,q_*$ for the minimizing readout
+and corresponding error. By \eqref{eq:flow},
+\[
+ a_*=K^{-1}(Cq_*+b),\qquad
+ q_*=(I+C^\top K^{-1} C)^{-1}(p_d e-C^\top K^{-1} b).
+\]
+The relaxation proof of \cite[Section~3]{maj} uses the label
+term only through $|p_d|\le1$, $|b|\le P\sqrt m\,\mu^3$,
+and $|\nabla b(w_i)|\le P\mu^2$. These follow from
+Lemma~\ref{lem:short}. Its estimates therefore give
+\begin{align}
+ &|a_*|\le P/\sqrt M,\qquad |a_*|_\infty+|q_*|\le P/M,
+                                                        \notag\\
+ &|\partial a_*|\le P/M,\qquad
+     |\partial q_*|\le P/M^{3/2}\qquad(\|\partial W\|_\Fr\le1),
+                                                        \notag\\
+ &|a-a_*|\le C_*\exp(-c_*t)+P/M^{5/2}.                 \label{eq:tracking}
+\end{align}
+Through $t_b=C_b L$ with $C_b$ sufficiently large, the
+provisional bounds persist with high probability,
+$\|W-W^0\|_\Fr\le C_*\sqrt L$ and
+$\max_i |w_i-w_i^0|\le P/M$. In particular we may take the
+exponential term below $d^{-10}$ after this initial interval.
+
+For stability let $b_0=\max_i |s_i|+P_1/\sqrt d$, where $P_1$
+is a fixed power of $L$ times a constant large enough to bound
+$|\nabla b(w_i)|$ and $\|\nabla^2 b(w_i)\|$ by $C_* b_0^2$
+and $C_* b_0$ respectively, using Lemma~\ref{lem:short}.
+Take the same bounds on the segments between two nearby
+paths, using endpoint maxima. The row conditions in
+\eqref{eq:rows} hold along these segments for initializations
+at distance at most $L^2$ in the standard Gaussian variables,
+by the argument for the segment from initialization.
+As in \cite[Section~3]{maj}, the stability estimate for the
+flow uses
+\begin{align*}
+ \Theta={}& |q|^2+b_0^4+|a|_\infty b_0+|a|_\infty^2+P D_0^2|a|^2\\
+    &+P\left[(\sqrt m/d)|a|_\infty |a|
+                       +(R/\sqrt d)|a|_\infty^2\right].
+\end{align*}
+Specifically, half the derivative of squared distance in
+parameters is at most $C_*\Theta$ times squared distance
+in weights, with endpoint maxima. The Hessian of $\mathcal L$
+is bounded below by $-C_*\Theta I$ at a single state. The
+label part contributes only through the two derivative bounds
+just given. Impose also
+\begin{equation}\label{eq:budget}
+          \int\Theta\,\dd t\le C_0\epsilon L+C_1\log L .
+\end{equation}
+Here $C_0$ can depend on the fixed profile but is bounded
+independently of the cutoff powers in the proof below.
+The integral through $t_b$ is $o(1)$ as in \cite{maj}.
+The stability estimate and \eqref{eq:budget} give a Lipschitz
+bound $P d^{-1/2+O(\epsilon)}$ in the standard Gaussian
+initialization variables, for pairs at distance at most $L^2$
+on the set of paths satisfying the bounds. In particular the
+Gram condition persists on the segments used for
+\eqref{eq:tracking}.
+
+For $t\ge t_b$ set
+\[
+ \tau=(t-t_b)/R^2,\quad x_i=s_i/\mu,\quad
+ \alpha=R a/\mu,\qquad U=R q,\quad h=e^\top U .
+\]
+The concentration argument of \cite[Section~3]{maj} now gives
+with high probability
+\begin{align}
+ &|U-he|\le d^{-1/3},\quad
+        \max_i\mu^{-1}|C(w_i)^\top(U-he)|\le d^{-1/4},
+ \qquad |\Pi_\perp W^\top We/R|\le d^{-1/3},              \notag\\
+ &\max_i\left|\sum_{j\ne i}K_{ij}\alpha_j\right|
+                                     \le d^{-\epsilon/6}.
+                                                       \label{eq:concentration}
+\end{align}
+To spell out the symmetries, changes of a nonvoting sign
+negate the corresponding coordinate of $U_* = R q_*$.
+Transpositions of the voting signs negate the corresponding
+differences. Their Lipschitz bounds are $P d^{-1+O(\epsilon)}$
+by \eqref{eq:tracking}. Bounding every difference bounds
+each centered coordinate by the same amount, irrespective of
+$k$. The argument for the Gram cross term is identical.
+For the second and fourth estimates use sign flips of a
+neuron, acting simultaneously on its weight and readout.
+For the fourth, the proof in \cite{maj} freezes the focal
+row at initialization inside $K_{ij}$. The needed displacement
+is at most $P\mu$, the scaled readout length is at most
+$P\sqrt{m/\lambda_0}$ by \eqref{eq:tracking}, and the
+off-diagonal argument uses no maximum bound on $\alpha$.
+All derivative and row bounds for this argument come from
+\eqref{eq:pair} and the unchanged pair estimates on $K$.
+The starred variables can be replaced by the actual ones by
+\eqref{eq:tracking}. These estimates hold until first contact
+with the provisional bounds. As in \cite{maj}, a bad set
+where a scalar exceeds $L$ times its restricted Lipschitz
+bound is separated by distance at least $2L$ from the equally
+likely negative bad set. Gaussian isoperimetry permits a union
+bound over polynomial meshes of times and choices of rows,
+without conditioning on a high probability of the provisional
+bounds. All time derivatives involved in passing off the mesh
+are polynomially bounded.
+
+\subsection{The common growth and the first large row}
+
+Take $p>0$ first. Primes below denote derivatives in $\tau$.
+Set
+\[
+ H=p\sigma^2/c^2,\qquad
+ \lambda(0)=\lambda_0,\qquad
+ \lambda'=2c^2 h^2\lambda/\sigma^2,\qquad
+ x_i=\sqrt\lambda\, z_i,\quad V_i=z_i/\sqrt L .
+\]
+In particular $z_i(0)=Z_i+O(P\sqrt d/M)$ with
+$Z_i=\sqrt d\,e^\top w_i^0$ independent standard normals.
+Fix $J$ sufficiently large. Stop at $V_m^*=\max_i|V_i|=L^J$,
+at time $T$, or at first contact with \eqref{eq:rows},
+\eqref{eq:budget} or the additional provisional bounds
+\[
+         H/2\le\lambda h\le 2H,\qquad
+       \max_i|v_i-v_i^0|\le \mu d^{-3\epsilon/8}.
+\]
+Choose fixed logarithmic powers to cover the imposed cutoff
+and initial conditions. We detail the continuation, including
+the case $g<0$ where the largest projection initially shrinks
+relative to the others' common scale.
+
+The exact fit identity and the scaled readout equation give
+\begin{align}
+ p_d&=h/R+\frac1m\sum_i (e^\top C(w_i)/\mu)\alpha_i,
+                                                        \notag\\
+ \sigma^2\alpha_i&=c h x_i+g x_i^3/L+O(d^{-\epsilon/8}).
+                                                        \label{eq:alpha}
+\end{align}
+For the latter, multiply the readout optimum equation by
+$R/\mu$, initially keeping $K_{ii}$ in place of $\sigma^2$.
+Use \eqref{eq:tracking}, \eqref{eq:concentration} and
+Lemma~\ref{lem:short}. The error for $b$ is $O(P R/d)$,
+and the parallel approximation of $C$ costs $P\mu|h|$,
+small even with the crude $|h|\le P/\lambda_0$.
+At $\tau=0$ these estimates give $\lambda_0 h(0)=H+o(1)$
+by the second Gaussian moment in the first equation, with
+cubic contribution $O(P\lambda_0^2)$. This justifies starting
+the bound on $\lambda h$. Throughout the stopped interval,
+$\lambda\asymp(\lambda_0^2+\tau)^{1/2}$,
+$|\alpha|_\infty\le P/\sqrt\lambda$ and
+$|a|\le P/\sqrt{R\lambda}$, justifying also the replacement
+of $K_{ii}$ in \eqref{eq:alpha}.
+
+The hidden equation gives
+\[
+ (w_i/\mu)'=\alpha_i\left[
+        (c h+3g x_i^2/L)e+O(P d^{-\epsilon/2}/\sqrt\lambda)\right].
+\]
+Indeed $R/d\le d^{-\epsilon/2}$ in the gradient remainder of
+Lemma~\ref{lem:short}. Equation \eqref{eq:pair} contributes
+$P R D_0 |a|+O(R|a_i|)$ and the linear gradient error
+is $O(d^{-1/3}+P\mu |h|)$.
+Integrating the perpendicular equation using
+$\int_0^T\lambda^{-1}\dd\tau=O(1)$ gives
+\begin{equation}\label{eq:motion}
+             \max_i|v_i-v_i^0|\le P\mu d^{-\epsilon/2}.
+\end{equation}
+For the parallel equation insert \eqref{eq:alpha} and divide
+out the common growth to obtain
+\begin{align}
+ V_i'&=A V_i^3+B_* V_i^5+O(d^{-\epsilon/9}/\lambda^2),
+                                                        \label{eq:V}\\
+ A&=4cg\lambda h/\sigma^2,\qquad
+ B_*=3g^2\lambda^2/\sigma^2 .\notag
+\end{align}
+The integrated error is $O(d^{-\epsilon/10})$ since
+$\int\lambda^{-2}\,\dd\tau=O(1+\epsilon L)$.
+
+If $g=0$, this already gives $z_i=Z_i+o(1)$ uniformly.
+Otherwise $B_*>0$ and is bounded below after any fixed
+positive $\tau$. By the Gaussian maximum and gap estimate
+of \cite[Section~4]{maj}, with high probability
+$V_m^*(0)=\sqrt{4-2\epsilon}+o(1)$ and the gap to the
+second largest absolute value is at least $L^{-3}$.
+The maximum remains bounded on a fixed short interval by
+comparison with $C_*(v^3+v^5)$ plus the integrated error.
+Also it stays above a constant $b>0$ through the stopped
+interval, by comparison with $-C_*v^3$ and the error.
+After the short interval, whenever the maximum exceeds a
+sufficiently large constant, its logarithmic derivative is
+at least $c_*(V_m^*)^4$ up to the error. Thus
+\[
+                     \int (V_m^*)^4\,\dd\tau=O_J(\log L).
+\]
+For any row with $|V_i|\ge b/2$,
+$u_i=|V_i|^{-4}$ satisfies
+$u_i'=-4 A\sqrt{u_i}-4 B_*+O(d^{-\epsilon/9}/\lambda^2)$.
+Until a change of leader, the difference from the initial
+leader has coefficient bounded in magnitude by $C_*(V_m^*)^2$,
+whose integral is $O_J(\sqrt{\log L})$. The integrating
+factor therefore preserves a gap of at least $L^{-4}$
+in $u_i$, using the fixed gap if entering at $b/2$.
+This prevents any change of leader and gives $|z_i|\le L^2$
+for all other rows.
+
+For $|Z_i|\le b_1\sqrt L$ with $b_1$ sufficiently small,
+\eqref{eq:V} gives $|z_i-Z_i|\le C_*(1+|Z_i|^3)/L$
+by integrating under the provisional bound
+$|z_i|\le2(1+|Z_i|)$. Only a fraction $d^{-c_*}$ of rows
+can be excluded with high probability, and these have the
+logarithmic cutoff. Hence every fixed empirical moment of
+$z_i$ tends to the corresponding Gaussian moment. Substitution
+in \eqref{eq:alpha} gives
+\begin{equation}\label{eq:scalar}
+ \lambda h=H+o(1),\qquad
+                (\lambda^2)'=4c^2H^2/\sigma^2+o(1).
+\end{equation}
+Indeed the cubic contribution to the linear fit is $O(1/L)$.
+Equation \eqref{eq:motion} gives a change of $o(\sqrt M)$
+in $W\Pi_\perp$ in Frobenius norm. The length $|We|$ is
+$(1+o(1))\sqrt{R\lambda}$ and the Gram cross term is
+$o(M)$ by \eqref{eq:concentration}. This keeps the singular
+value bound for $W$ and hence $C$, using the expansion in
+\cite[Section~2]{maj}. All row conditions hold strictly
+with sufficiently generous powers.
+For \eqref{eq:budget} the linear error costs $C_*(1+\epsilon L)$.
+We have
+\[
+ R b_0^2\le C_*\lambda(V_m^*)^2+P\lambda_0/L,\qquad
+ R^2 |a|_\infty\max_i |s_i|
+        \le C_*[(V_m^*)^2+\lambda^2(V_m^*)^4]+o(1).
+\]
+The extra $P_1/\sqrt d$ paired with $|a|_\infty$ costs $o(1)$
+by the readout bound and $\int\lambda^{-1}=O(1)$.
+Thus these terms cost $O_J(\log L)$ in all, and the remaining
+terms cost $o(1)$ by the same readout bounds and
+$R D_0^2\le P d^{-\epsilon}$, as in \cite[Section~4]{maj}.
+This closes the provisional bounds.
+
+By \eqref{eq:scalar} the coefficients in \eqref{eq:V}
+converge uniformly to $a_0$ and $3a_0^2\tau/4$.
+If $g\ne0$ the solution
+\[
+              V'=a_0 V^3+\tfrac34 a_0^2\tau V^5,\qquad
+                      V(0)=\sqrt{4-2\epsilon}
+\]
+blows up at \eqref{eq:critical}. Indeed $z=\tau V^2$ satisfies
+\[
+ \frac{\dd \log\tau}{\dd z}
+            =\frac{1}{z(1+2a_0 z+3a_0^2 z^2/2)} .
+\]
+The quadratic is positive for both signs. Integration with
+$\tau/z\to1/(4-2\epsilon)$ at zero gives \eqref{eq:critical}
+as $z\to\infty$. Continuous dependence and the integrated error
+give convergence of the maximum to $V$ before this time.
+Once the maximum reaches any sufficiently large constant $B$,
+the quintic term forces the cutoff within $O(B^{-4})$ time.
+Thus if $T>\tau_*$, the cutoff time $\tau_0$ satisfies
+$\tau_0=\tau_*+o(1)$. Up to cutoff, including the case
+$g=0$ through $T$, the squared error after $t_b$ is
+$1-p^2+o(1)$ by \eqref{eq:flow} since $|a|+|q|+|b|=o(1)$.
+We can always enlarge $T$ for the population analysis.
+
+\paragraph{Vanishing first coefficient.}
+When $p=0$ stop instead if any row displacement from
+initialization reaches $L^2/\sqrt d$, if the Frobenius
+displacement reaches $\sqrt M/10$, or at the budget.
+The regularity and concentration arguments apply. In this
+range $|b|\le P\sqrt m/d^{3/2}$ by Lemma~\ref{lem:short}
+with $\mu$ replaced by $d^{-1/2}$ in its proof.
+By the formula for $q_*$ and \eqref{eq:tracking},
+\[
+ |U|\le P R\big(|p_d|/M+|b|/\sqrt M\big)+d^{-1+O(\epsilon)}
+                                       \le P d^{-\epsilon/2}
+\]
+using the rate for $p_d$. The readout equation with
+\eqref{eq:concentration} now gives
+$|\alpha|_\infty\le P(\lambda_0^{3/2}+d^{-\epsilon/6})$,
+since $|x_i|\le P\sqrt{\lambda_0}$.
+From \eqref{eq:flow}, \eqref{eq:pair} and \eqref{eq:tracking},
+\[
+ |(w_i/\mu)'|\le P|\alpha_i|
+             \big(d^{-\epsilon/2}+\lambda_0+
+                        d^{-\epsilon/2}/\sqrt{\lambda_0}\big).
+\]
+Every row thus moves by $o(\mu\sqrt{\lambda_0})=o(1/\sqrt d)$
+over the interval after $t_b$. The Frobenius displacement
+is $o(\sqrt M)$ and the added stability cost is $o(1)$ by
+the same bounds. This closes the stops with squared error
+$1+o(1)$ through $T$ after the initial interval.

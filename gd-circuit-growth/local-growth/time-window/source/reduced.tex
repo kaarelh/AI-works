@@ -1,0 +1,138 @@
+\section{Motion with the readout fitted}
+
+Fix a list $Z$ with $\rho\le2(\log d)^{-3}$. Solve
+\begin{equation}\label{eq:saddle}
+ C U+LP=R,\qquad L^\top U-JP=y_0,\qquad C=HH^\top.
+\end{equation}
+Here and below $C$ in matrix products denotes this Gram matrix.
+This is the readout optimum in scaled coordinates. The block
+inverse has bounded norm since $C$ is uniformly positive definite
+with bounded norm and the Schur matrix $J+L^\top C^{-1}L$ has
+the same properties. Thus
+\[
+ |U|+|P|\pl\sqrt m .
+\]
+We need stronger bounds in individual rows, despite the dependence
+of $U,P$ on those same rows. Define
+\[
+ V_i(Z)=U_i\nabla G(z_i;U,P),\qquad
+ \frac{d\bar Z}{ds}=V(\bar Z),\qquad \bar Z(0)=Z^0,\qquad s=t/D .
+\]
+
+\begin{lemma}\label{lem:red}
+With high probability the fitted flow exists on
+$0\le s\le(\log d)^{-A_*}$ and satisfies
+\[
+ \max_i|\bar z_i-g_i^0|\le(\log d)^{-4},\qquad
+ \max_i |U_i|+
+ \max_{i,\ |z-g_i^0|\le1}\sum_{j=1}^2
+        |\partial^j_z G(z;U,P)|\pl1 .
+\]
+For any fixed $\beta>0$, throughout Euclidean balls of radius
+$d^{-\beta}$ about these lists the same logarithmic coefficient and
+test bounds hold and
+$\|\partial U\|+\|\partial P\|+\|\partial V\|\pl1$.
+\end{lemma}
+\begin{proof}
+We detail the stability and deletion arguments.
+
+\paragraph{Local estimates.}
+Call the coefficient and test sum in the lemma $\mathcal B(Z)$.
+Whenever $\mathcal B(Z)\le B_0$ for a fixed logarithmic power
+$B_0\ge1$, derivatives of $U,P,V$ have norm bounded by a fixed
+polynomial in $B_0$. Indeed differentiating \eqref{eq:saddle}
+in direction $\delta Z$ gives right sides
+\[
+ \big(\nabla G(z_i;U,P)^\top\delta z_i\big)_i
+             -H(\delta H)^\top U,\qquad -(\delta L)^\top U .
+\]
+The last two transposed products cost at most
+$(\|H_1\|+\|L_1\|)\max_i|U_i|\,|\delta Z|$ by contraction
+of the derivative stacks. Differentiating $V$ next uses the
+second derivative test at $z_i$ and the first derivative stacks
+against $H^\top\delta U+(\delta H)^\top U$ and $\delta P$.
+The same bounds control the variation of all tests in
+$\mathcal B$ with the test argument fixed, by \eqref{eq:one}.
+Consequently the bounds with $2B_0$ in place of $B_0$ hold
+throughout any inverse-power Euclidean neighborhood of this list
+within the stated region, by continuation along line segments.
+All assertions hold for a retained list after deletion as well.
+
+\paragraph{Independent paths.}
+For each $i$ solve the same fitted flow with row $i$ deleted
+from the start. Keep the original $b,B$ and other scales.
+Stop at maximal displacement $2(\log d)^{-3}$ and freeze
+there. These paths are independent of $g_i^0$ conditional on
+the sample and the other initial rows. To make the definition
+independent even on exceptional events, stop also if the inverse
+bounds or the polynomial bounds on coefficients and velocities
+used here fail, using a fixed large polynomial threshold.
+No such extra stopping occurs on the design event, by the
+uniform estimates and the crude $\pl\sqrt m$ coefficient bounds.
+Write $H^-,U^-,P^-$ for the corresponding quantities along
+the path omitting $i$. By \eqref{eq:held}, simultaneously for
+all $i$, times in the indicated interval and $|z-g_i^0|\le1$,
+\begin{equation}\label{eq:ind}
+ |H_j(z)(H^-)^\top U^-|
+      +|L_j(z)P^-|\pl1,\qquad 0\le j\le2.
+\end{equation}
+Indeed $\|(H^-)^\top U^-\|_n$ (in empirical norm) and $|P^-|$
+are $\pl\sqrt m$, and $\sqrt m/b$ is small. Use an inverse
+polynomial time mesh and interpolate by crude polynomial
+Lipschitz bounds from \eqref{eq:saddle} and its derivative.
+The mesh can be chosen on $[0,1]$, so the powers in
+\eqref{eq:ind} are independent of $A_*$.
+
+\paragraph{Deleting a row at the current state.}
+At a given full list compare the retained fit to the one
+recomputed after deleting $i$ but keeping every retained
+location fixed. In the retained saddle equations the residual
+of the old fit is bounded by
+\[
+  \big(|C_{-i,i}|+|L(z_i)|\big)|U_i|\le d^{-c}|U_i|
+\]
+by \eqref{eq:high} and \eqref{eq:one}. Thus the norm of the
+change in retained coefficients and in $P$ is at most
+$d^{-c}|U_i|$. In every fixed test of orders one and two in
+$\mathcal B$ the direct loss of $H(z_i)^\top U_i$ costs
+at most $Cd^{-1/2}|U_i|$ by \eqref{eq:one}. For retained
+velocities, when $\mathcal B\le B_0$, the whole Euclidean
+error is at most $d^{-c}$. In fact the loss in the stacked
+first-derivative tests costs at most $\|H_1\|\|H(z_i)\||U_i|$,
+and changes of coefficients are controlled by the bounded
+stacks and the maximum bounds on the old coefficients and tests.
+
+At time zero the recomputed retained fit is exactly the independent
+one. In the $i$th equation of \eqref{eq:saddle}, isolate
+$C_{ii}U_i$. Apply \eqref{eq:ind} at order zero, the estimate
+on $R$ and the retained coefficient comparison with error
+$d^{-c}|U_i|$. Since $C_{ii}\to\sigma^2>0$ uniformly, absorption
+gives $|U_i|\pl1$ without an initial bootstrap assumption.
+The positive-order tests then satisfy the same logarithmic
+bound by restoring the direct term.
+
+\paragraph{Continuation.}
+Choose $B_0$ a logarithmic power large enough to dominate the
+bounds just obtained, including \eqref{eq:ind}, with ample slack.
+Work up to the first full exit at $\mathcal B=B_0$ or
+$\rho=(\log d)^{-3}$. Compare each retained full trajectory
+to the corresponding independent path. At identical retained
+locations the vector fields differ by $d^{-c}$ as just shown.
+The recomputed fit satisfies the local hypotheses with $2B_0$,
+so as long as the Euclidean distance is within $d^{-c/2}$
+the field is Lipschitz with constant polynomial in $B_0$.
+For $A_*$ large enough Gronwall on the stated interval gives
+distance $O(d^{-c})$ and hence excludes even this provisional exit.
+The independent path cannot have reached its displacement stop
+under this comparison.
+
+It follows that the recomputed coefficients and the empirical
+function $(H^-)^\top U^-$ differ from their independent-path
+values by at most an inverse power, using the transposed-product
+estimate above along the segment. Repeat the argument for the
+$i$th saddle equation and positive-order tests at time zero
+with this additional error. This improves $\mathcal B$ to at
+most $B_0/2$. Each row moves by at most
+$B_0^2(\log d)^{-A_*}\le(\log d)^{-4}$, proving continuation.
+The local estimates give the remaining assertions.
+\end{proof}

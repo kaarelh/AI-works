@@ -1,0 +1,211 @@
+\section{Why the independent rows predict the first separation}
+\label{sec:early}
+
+\begin{proposition}\label{prop:early}
+For each fixed $D\ge4$, with high probability, uniformly for
+the full and deleted lists and $\tau_0\le\tau\le\tau_b$ in each,
+\begin{align}
+ \max_i|\sqrt d\,u_i-z_i(\sigma)|&\le d^{-2\xi},&
+ \max_i|v_i-v_i^0|&\le \tf(d^{-1/2}),\notag\\
+ \max_i\left|a_i-\frac{\nu}{\rho}u_{i1}u_{i2}u_{i3}\right|
+                                   &\le d^{-3/2-3\xi},&
+    |U|&\le d^{-1-10\xi}.                                \label{eq:early}
+\end{align}
+Also the configurations remain regular, the singular values of
+$B$ are comparable to $\sqrt M$, $|a|\le C\sqrt M/d$ and
+$|a-a_*|\le d^{-2.1}$.
+\end{proposition}
+
+Two estimates are needed. The total linear coefficient $U$
+must be small, and its product with each row $b(w_i)$ must be
+smaller still. The first follows from comparison in Frobenius
+distance with the independent rows. The second follows from
+the dependence on the Gaussian initialization.
+
+\subsection{A stability estimate}
+
+Here and below the estimates in \eqref{eq:envelope} need only
+hold up to the time under consideration. For two paths write
+$\Delta,D_W,D_*$ as in Lemma~\ref{lem:burn}. Suppose both
+configurations are regular and satisfy
+\begin{equation}\label{eq:stablebounds}
+ \max_i|u_i|\le C Z/\sqrt d,\quad \|a\|_\infty\le C Z^3/d^{3/2},
+  \quad |a|\le C\sqrt M/d,\qquad |U|\le C/d .
+\end{equation}
+Here use the larger of their two envelopes for $Z$.
+Then
+\begin{equation}\label{eq:earlyLip}
+ \tfrac12 (D_*^2)'
+      \le -c_0|\Delta a|^2-|\Delta U|^2+
+                         C d^{-2} Z^4 D_W^2 ,
+\end{equation}
+with a prime denoting elapsed time in this estimate.
+The constants in front of $Z^4$ are independent of the
+logarithmic factors in regularity, for large enough $d$.
+
+To prove this, the two label terms contribute at most
+$C d^{-1}Z^2|\Delta a|D_W+C d^{-2}Z^4 D_W^2$ by
+Lemma~\ref{lem:features}. For $|U|^2/2$, the same endpoint
+Taylor identities used in the burn-in proof give
+$-|\Delta U|^2$ plus an error bounded by
+\[
+     C d^{-1}\big(|\Delta a|D_W+
+                    Z^3 d^{-3/2} D_W^2\big).
+\]
+It remains to check the terms from $a^\top Ra/2$.
+The readout term is at most
+$-c_0|\Delta a|^2+\tf(M/d^{3/2})|\Delta a|D_W$
+by \eqref{eq:Rdelta}. For the hidden terms write
+\[
+          \mathcal K(W;b,c)_i=b_i\sum_j K_{ij}c_j.
+\]
+When either of the two vector arguments is an actual readout
+in \eqref{eq:stablebounds} and the other is a vector $b$, the
+Frobenius norm is at most $\tf(M/d^{3/2})|b|$.
+Use the diagonal bound and for the off-diagonal part
+$\tf(1/d)\sqrt m\,|a|\,|b|$ from \eqref{eq:off}.
+Changing just the configuration with two fixed such readouts
+changes $\mathcal K$ by at most
+$\tf(M/d^{5/2})D_W$. Indeed the diagonal costs at most
+$\tf(d^{-3})D_W$ and the off-diagonal terms are bounded by
+\[
+   \tf(d^{-1/2})
+       \big(\|a\|_\infty\sqrt m\,|a|+|a|^2\big)D_W
+\]
+when both arguments are $a$, with the same bound using
+the larger norms for two readouts. These computations use
+the endpoint Lipschitz bounds following \eqref{eq:off}.
+Absorbing the cross terms gives \eqref{eq:earlyLip} since
+$M/\sqrt d$ is polynomially small.
+
+If the paths have initial data at normalized Gaussian distance
+$h$, \eqref{eq:burnLip}, \eqref{eq:earlyLip} and
+\eqref{eq:envelope} imply $D_*\le\tf(h/\sqrt d)$.
+The integral of the larger envelope to the fourth power
+is bounded by the sum of the two integrals.
+
+\subsection{Stopping bounds and control of the linear coefficient}
+
+Starting at $\tau_0$, use the following stopping bounds:
+\begin{align}
+   D_0:=\|W-\bar W\|_\Fr&\le d^{-20\xi}\sqrt M,&
+   \max_i|u_i|&\le Z/\sqrt d,\notag\\
+   \max_i|v_i-v_i^0|&\le L^{10D+10}/\sqrt d,&
+   |a-a_*|&\le d^{-2.1},\notag\\
+    \max_i|b(w_i)^\top U_*|&\le d^{-3/2-4\xi}.          \label{eq:stops}
+\end{align}
+The first four hold initially by Lemma~\ref{lem:burn} and
+\eqref{eq:row}. We will justify the last one by concentration,
+including at $\tau_0$.
+
+The first three bounds imply regularity and the singular value
+bounds by \eqref{eq:ref} and \eqref{eq:Rdelta}. Also
+$|t-\bar t|\le C d^{-1} Z^2 D_0$, so $|t|\le C\sqrt M/d$.
+Using \eqref{eq:schur} with the reference state we get
+\begin{align}
+  |U_*| &\le d^{-1-100\xi}+
+                 C d^{-1}Z^2 D_0/\sqrt M\le d^{-1-15\xi},\notag\\
+  |a_*-\rho^{-1}t^{\rm ref}|
+         &\le C d^{-1} Z^2 D_0+C d^{-1-100\xi}\sqrt M .
+                                                     \label{eq:schurearly}
+\end{align}
+For clarity, $|\bar a_*|\le C\sqrt M/d$ and
+$\|\bar a_*\|_\infty\le C/d$ since $\bar R$ has
+bounded maximum absolute row sum for its inverse, and
+$|\bar U_*|\le d^{-1-100\xi}$. Thus
+$|(\Delta R)\bar a_*|\le C D_0/d$ by \eqref{eq:Rdelta}.
+In the second line use also
+$\|\bar R^{-1}-\rho^{-1}I\|\le\tf(M/\sqrt d)$.
+These estimates use only the first three bounds and thus hold
+even before checking the last one.
+The fourth bound transfers the estimate for $U_*$ to $U$
+since $\|B\|\le C\sqrt M$.
+With the last bound, \eqref{eq:stat} and the absolute
+row-sum estimate $\|R-\rho I\|_{\infty\to\infty}\le
+\tf(M/\sqrt d)$ give the readout approximation in
+\eqref{eq:early}. Thus \eqref{eq:stablebounds} holds up to
+the stop.
+
+\paragraph{The projection in each row.}
+On this set $b(w_i)^\top U_*$ is odd under negation of
+the initial row and its readout entry. To check its Lipschitz
+constant for the concentration argument, compare two paths
+as above. In \eqref{eq:schur} both stationary readouts have
+norm at most $C\sqrt M/d$ and maximum entry at most $C/d$,
+even without using the last stopping bound at the endpoint.
+Thus
+\[
+ |\Delta U_*|\le\tf( D_W/(d\sqrt M)),\qquad
+ |\Delta(b(w_i)^\top U_*)|
+       \le C|\Delta U_*|+C d^{-1-15\xi}D_W .
+\]
+Hence the observable is $d^{-3/2-10\xi}$-Lipschitz in
+normalized Gaussian distance for all large $d$.
+At $\tau_0$ one uses just \eqref{eq:burnLip}.
+The sets of initialization used here are invariant under
+row sign flips: all stopping inequalities, norms and the
+reference trajectory estimates are preserved.
+Apply the odd observable argument to the stopped sets on
+a deterministic mesh $d^{-10}$ in time from $\tau_0$ to
+$d^2$, with all rows and lists included.
+At every reached mesh point the observable is bounded by
+$d^{-3/2-8\xi}$ with high probability. Its derivative
+between points is bounded by a fixed constant by
+\eqref{eq:schur}, \eqref{eq:Rdelta} and $\|\dot W\|_\Fr\le C$.
+This excludes a first failure of the last stopping bound,
+including the initial check.
+
+\subsection{Closing the other bounds}
+
+By \eqref{eq:pop}, \eqref{eq:off} and
+\eqref{eq:stablebounds} we have $|H_i|\le C Z^2/d$.
+In particular $\|\dot W\|_\Fr\le C\sqrt M Z^2/d^2$.
+The tracking argument at the end of Lemma~\ref{lem:burn}
+therefore preserves $|a-a_*|\le d^{-2.1}$ with strict
+slack. Each row's displacement after $\tau_0$ is bounded
+by $C d^{-1/2}(\max Z)^5$, strictly within the stated bound
+for $v_i$.
+
+For $D_0$, the reference velocity in the signal coordinates
+is
+\[
+    \frac{t_i^{\rm ref}}{\rho}\,\nabla_{\bar u_i}
+             (\nu \bar u_{i1}\bar u_{i2}\bar u_{i3}),
+\]
+with zero velocity in the other coordinates.
+Subtract this from \eqref{eq:pop}. The label-gradient
+difference at fixed readout costs at most
+$C d^{-2}Z^4 D_0+\tf(\sqrt M/d^{5/2})$ in Frobenius norm,
+by \eqref{eq:regfeat} and the Hessian bound on $t$.
+The change of readout costs at most $C Z^2/d$ times
+the second line of \eqref{eq:schurearly} plus the tracking
+error times the same factor. The $U$ term costs at most
+$C\sqrt M |U|/d$, using the first line.
+The final term $\mathcal K$ costs at most
+$\tf(M/d^{3/2})|a|$. These estimates give
+\[
+         \dot D_0\le C d^{-2}Z^4 D_0+
+                              d^{-2-90\xi}\sqrt M
+\]
+with upper right derivatives at zero. Since
+$D_0(\tau_0)\le C\sqrt L+o(1)$, Gronwall and
+\eqref{eq:envelope} give strict slack in the first stopping
+bound.
+
+Finally in each signal coordinate, by \eqref{eq:regfeat},
+the readout estimate, the bound on $U$ and
+$|\sum K_{ij}a_j|\le\tf(M/d^{3/2})$,
+\[
+   \left|\frac{\dd(\sqrt d\,u_{ij})}{\dd\sigma}
+            -\kappa (\sqrt d\,u_{ij})\prod_{l\ne j}
+                         (\sqrt d\,u_{il})^2\right|
+                                    \le d^{-5\xi/2}.
+\]
+Here the error from the readout is at most
+$C Z^2 d^{-3\xi}$ and other errors have still smaller powers.
+Compare with \eqref{eq:row} starting at $\tau_0$.
+The initial discrepancy is at most $d^{-40\xi}$, and the
+Lipschitz coefficient in scaled time is at most $C Z^4$.
+By \eqref{eq:envelope} the discrepancy stays below
+$d^{-2\xi}$, completing the proof of
+Proposition~\ref{prop:early}.

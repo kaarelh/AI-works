@@ -1,0 +1,135 @@
+
+\section{Why mixing the rules cannot win the race}
+\label{sec:scalar}
+
+We give a deterministic comparison before proving the
+training result. Use the time variable $v=t/t_0$, and write
+$\lambda_j=\lambda_{g_j}$. In the leading equations a small
+row, restricted to the indicated blocks and divided by
+$\sqrt{2\log m}$ in standard Gaussian coordinates, will
+follow
+\begin{equation}\label{eq:race}
+  \frac{\dif z}{\dif v}=\frac1{12} Q(z)\nabla Q(z),\qquad
+  Q(z)=\sum_{j:v<T_j}Q_{g_j}(z_j).
+\end{equation}
+For this section $z_j$ is the piece in block $j$ and $z$
+denotes their concatenation. Each term is dropped at its
+predicted time. This is an equation for analysis. The
+network never drops a term by hand.
+
+A pure starting direction of length one in a block,
+maximizing the absolute value of its cubic, gives radius
+$(1-\lambda_j^2 v)^{-1/4}$ up to $T_j$. Our key assertion
+is that no mixed start of length at most one can explode
+at any of these times. This is less immediate when a weak
+rule can use a stronger one to accelerate early in training.
+The following integral estimate treats any number of
+different strengths.
+
+\begin{lemma}\label{lem:mixed}
+Let $a_j\ge0$, $\sum a_j^2\le1$, $\max a_j<1$ and
+$\lambda_j>0$. Up through the last removal time,
+the solution
+\begin{equation}\label{eq:major}
+  4s'=\sum_{j:v<1/\lambda_j^2}
+              \frac{\lambda_j a_j^3}{(1-\lambda_j a_j s)^3},
+            \qquad s(0)=0
+\end{equation}
+satisfies $s(v)<\sqrt v$ for $v>0$ and every denominator
+of an active term stays positive. Equation \eqref{eq:race}
+is bounded throughout for $|z_j(0)|=a_j$.
+\end{lemma}
+\begin{proof}
+Put $r_j=|z_j|$. By Euler's identity on an active block
+\[
+       r_j'\le\tfrac14\lambda_j r_j^2
+                   \sum_{\ell\ \mathrm{active}}\lambda_\ell r_\ell^3 .
+\]
+The bounds $r_j\le a_j/(1-\lambda_j a_j s)$ therefore
+follow by comparison until the block is dropped, since
+the right sides with equality are cooperative on the
+nonnegative orthant. A dropped block is frozen. A zero
+coordinate block stays zero by uniqueness.
+
+We prove the assertion about $s$ by barriers. All decimals
+used in the inequalities are exact rationals.
+As long as $s(t)\le c\sqrt t$ up to $v$, the contribution
+of index $j$ to $4s(v)/\sqrt v$ is at most
+\begin{equation}\label{eq:barrier}
+ \frac{a_j^3}{x}\int_0^{\min(x,1)^2}
+                      \frac{\dif u}{(1-c a_j\sqrt u)^3}
+ =
+ \frac{a_j^3\min(x,1)^2}{x(1-c a_j\min(x,1))^2},
+ \qquad x=\lambda_j\sqrt v .
+\end{equation}
+Here $0<c\le1$. If $a_j\min(x,1)\le0.765$ for every $j$,
+these inequalities prove $s(v)<0.45\sqrt v$ by first
+contact. Indeed with $c=0.45$ the right sides in sum are
+at most $0.765/(1-0.45\cdot0.765)^2<4c$, using
+$\sum a_j^2\le1$. The hypothesis persists backwards
+and $s(t)=O(t)$ initially.
+
+It remains to consider one dominant block with
+$a>0.765$. There can be only one. By rescaling time and
+$s$ we may set its strength to one. Put
+$b=\sqrt{1-a^2}<0.645$, and write $b_i,\rho_i$ for the
+initial norms and strengths of the other blocks, so
+$\sum b_i^2\le b^2$. Until time one and as long as
+$s\le\sqrt v$, differentiation gives
+\[
+  1-(1-a s(v))^4=a^4 v+
+     a\sum_i b_i^3\int_0^{\min(v,\rho_i^{-2})}
+           \rho_i\left(\frac{1-a s(t)}
+                         {1-b_i\rho_i s(t)}\right)^3\dif t .
+\]
+If $b_i\rho_i\le a$ the integral is at most $\sqrt v$.
+If $b_i\rho_i>a$, then throughout this integral
+$a\sqrt t\le a/\rho_i<b_i$. The preceding $0.45$ barrier
+applies throughout. Dropping the numerator gives the
+bound $\sqrt v/(1-0.45 b)^2$ by \eqref{eq:barrier},
+and also $1/(\rho_i(1-0.45b)^2)$.
+For the needed bound at \emph{every} $v$ we use the first,
+which is less than $2\sqrt v$.
+Hence
+\begin{equation}\label{eq:abar}
+      1-(1-a s(v))^4\le (a^4+2a b^3)\sqrt v.
+\end{equation}
+
+
+For $0.765<a\le0.84$, take $c=0.55$.
+Then $a^4+2a b^3<1-(1-ac)^4$. To check, on
+$[0.765,0.81]$ the left side is at most
+$0.81^4+2\cdot0.765\cdot0.645^3$, since $a b^3$
+decreases. On $[0.81,0.84]$ it is at most
+$0.84^4+2\cdot0.81\cdot0.587^3$. Both bounds are
+less than $1-(1-0.765\cdot0.55)^4$.
+For $0.84<a<1$ use $c=1$. Here
+\[
+ \frac{1-(1-a)^4-a^4}{b^2}
+      =1+a^2-(1-a)^3/(1+a)>1.7>2a b.
+\]
+Concavity of $u\mapsto 1-(1-a c u)^4$ on $[0,1]$
+and \eqref{eq:abar} exclude first contact with $c\sqrt v$
+through time one. After time one the dominant term has
+been removed. At any subsequent first contact,
+\[
+          4\sqrt v\,s'(v-)\le b^3/(1-b c)^3<2c,
+\]
+using respectively $b<0.645$ or $b<0.543$ in the
+two ranges. This is impossible. Thus $s<\sqrt v$ and
+the bounds keep the solution finite as claimed.
+\end{proof}
+
+In particular on the unit ball the only starts allowing
+explosion are the signed block maximizers. For a pure
+unit block in any other direction the radial inequality
+is strict on an initial subinterval, so the explosion
+cannot occur by that block's removal. By continuous
+dependence, on any closed set separated from the exceptional
+starts the bounds are uniform under sufficiently small
+changes of the switch times and uniformly small additive
+field perturbations on bounded sets. This last assertion
+follows by covering the compact set with finitely many
+bounded solution neighborhoods, applying Gronwall on
+each piece. Varying a switch by $\delta$ changes a bounded
+field only over length $|\delta|$.

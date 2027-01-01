@@ -1,0 +1,139 @@
+\section{Completing the proof}
+
+\paragraph{Continuation.}
+Use the lists of Lemma~\ref{lem:list} in the conditional
+argument for \eqref{eq:tube}. Their construction uses no
+information from the other rows. The choice of \emph{which}
+candidate is close can depend on all the data and the entire
+training history. At $t_0$ the empirical row is within the
+tube by \eqref{eq:start} and the construction of the initial
+grid.
+
+We continue the equations up to $x=\delta$, initially
+requiring $Q(\theta)\ge\lambda/2$ and \eqref{eq:hyp}.
+By \eqref{eq:effective} and \eqref{eq:taylor}, $u$ stays
+between fixed positive constants with strict slack.
+Indeed at $u=c_0$ small or $u=C_0$ large,
+$\dot a_*/x^k=M_x-u q_x+O(\mathcal E_y)$ has the required
+inward sign with a fixed margin. The derivative of either
+moving boundary in $a_*$ has size $O(x^{3k-2})$ by
+\eqref{eq:clock}. Equations \eqref{eq:clock} and
+\eqref{eq:effective} also preserve the radial and velocity
+bounds with slack. To make the order of choices explicit,
+first take loose amplitude bounds using $\lambda,\sigma^2,\nu$.
+Take the constants for the radial and velocity bounds large
+enough to contain the consequences of the equations with
+these amplitude bounds, increasing the common upper constant
+on $|\dot a_*|$ separately if needed. Then take $\delta$
+small and $A_0$ large.
+
+For the angle, since $|\theta|=1$,
+\[
+   \frac{\dd}{\dd s} Q(\theta)
+      =\frac{\nu|\Pi_\theta\nabla Q(\theta)|^2+O(E_x)}
+                    {k\nu Q(\theta)+O(E_x)}
+      \ge - C E_x .
+\]
+The integral of $E_x$ in $s$ from $x_b/2$ to $\delta$ is
+at most $\delta+O(N^{C_1-A_0})$. Thus $Q(\theta)$ stays
+above $3\lambda/4$ for sufficiently small $\delta$.
+Lemma~\ref{lem:list} now keeps the path strictly within the
+tube throughout the comparison, since its smaller radius
+is $o(d^{-1/2+\xi})$. These estimates apply up to any
+first possible exit, beginning with the equations at $t_0$
+and the initial bulk comparison. For velocity conditions on
+the interpolation one may impose stopping bounds on the
+continuous population vector field with room for the additive
+$d^{-100k}$ errors. Together with the strict bulk bounds in
+Section~\ref{sec:winner} this proves continuation.
+The row reaches $x=\delta$ by elapsed time
+$t_0+O(x_b^{-2k+2})\sim t(b_*)$.
+
+\paragraph{A fixed gain in prediction error.}
+By \eqref{eq:bulk} and the bound on $P$, both
+$|H^\top A|/b$ for the bulk and $|B^{-1}p|/b$ for the
+total low prediction tend to zero. Consequently the full
+squared error is
+\[
+             1-2 a_* T(w)+a_*^2 q(w)+o(1).
+\]
+At $x=\delta$, $a_*=T(w)/q(w)+O(\delta^{3k-2})+o(1)$.
+Indeed $\dot w=O(x^{2k-1})$ by \eqref{eq:effective} and
+\eqref{eq:taylor}, so
+$|\dd(T/q)/\dd t|\lesssim x^{3k-2}$.
+The scalar damping in \eqref{eq:effective} is bounded
+below, and the forcing error $x^k\mathcal E_y$ is $o(1)$
+uniformly. The tracking assertion follows by integration
+from \eqref{eq:start}. The error at this point is therefore
+at most
+\[
+         1-\frac{T(w)^2}{q(w)}+O(\delta^{6k-4})+o(1)
+                            \le 1-c\delta^{2k},
+\]
+since $Q(\theta)\ge3\lambda/4$ and \eqref{eq:taylor}
+holds. The constants may be chosen uniformly for $\lambda$
+bounded below by a positive constant. A move to any adjacent
+iterate changes weights by a negligible amount, since the
+single-step displacement is $O(\eta d^{20k})$ as in
+\cite[Section~2]{parity}. This also gives the directional
+claim at a step adjacent to $t_0$. The uniform empirical
+comparison following \eqref{eq:actual} preserves the
+improvement through $d^k$. Before the transition,
+Proposition~\ref{prop:track} gives squared error $1+o(1)$
+at the specified time and the same empirical comparison
+excludes any earlier fixed improvement. This proves the
+two training claims.
+
+\paragraph{Initial linearization.}
+Let $\mathcal T$ be the span of the initial output and its
+parameter derivatives. It consists of odd functions.
+The expected orthogonal projector onto this span is diagonal
+in the Walsh basis, constant on levels by the sign and
+permutation symmetries. Thus on levels $k$ through $d-k$
+its entries are at most $(m(d+1)+1)/\binom d k=o(1)$.
+
+For higher levels we use the argument of
+\cite[final section]{cubic} with a larger fixed degree cutoff.
+We recall the details to account for the increased width.
+Enlarge the span to include $\phi(w^\top X)$ and every
+$X_i\phi'(w^\top X)$ at each initial row $w$. Project
+these features onto levels at least $j_0=2k+5$.
+Each single-row Gram block has smallest eigenvalue bounded
+below with high probability uniformly over the rows.
+Indeed put $c_j=\E\phi^{(j)}(G)$ and choose two fixed
+odd $j\ge j_0$ with $(c_j,j c_j+c_{j+2})$ linearly
+independent. Otherwise a nonzero linear combination of
+$\phi(x)$ and $x\phi'(x)$ would be a polynomial by Hermite
+completeness, impossible by boundedness, oddness and their
+distinct limits at infinity. As in the cited calculation
+using central differences, the squared norm on level $j$
+of $s\phi(w^\top X)+(v^\top X)\phi'(w^\top X)$ is
+\[
+   \frac{(s c_j+(v^\top w)(j c_j+c_{j+2}))^2+
+            j c_j^2(|v|^2-(v^\top w)^2)}{j!}+o(1)
+\]
+uniformly over $s^2+|v|^2=1$. The two levels suffice since
+$|w|=1+o(1)$ and $|w|_\infty\pl d^{-1/2}$ simultaneously.
+For two different rows the projected off-diagonal block has
+norm $\tf(d^{-(j_0-2)/2})$. This follows from the same
+sine-product estimate as in \cite[final section]{cubic}:
+at frequencies $O(\log d)$ the elementary symmetric sums
+of products of tangents at size $l$ and their derivatives
+of order $a\le2$ are bounded by
+$(C N^C)^l d^{-(l-a)/2}$, since initial pair inner products
+are $\tf(d^{-1/2})$. Sum from $j_0$ and discard frequencies
+past a sufficiently large multiple of $\log d$ at cost
+$O(d^{-10k})$. These estimates work for any fixed slope
+by rescaling the frequencies.
+Since $m\,\tf(d^{-(j_0-2)/2})=o(1)$, the whole feature
+Gram matrix has a positive lower bound.
+
+For any Walsh character of degree above $d-k$, each feature
+coefficient is $\tf(d^{-2k})$ by taking $4k$ central
+differences outside any differentiated index. Its squared
+projection onto the span is thus $o(1)$ uniformly by the
+Gram lower bound and $m(d+1)\lesssim d^k$.
+The same holds in expectation. By \eqref{eq:assume} and
+Parseval the expected squared projection of $Y$ on
+$\mathcal T$ tends to zero. Markov's inequality completes
+the proof of Theorem~\ref{thm:main}.

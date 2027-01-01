@@ -1,0 +1,257 @@
+\section{Why a single neuron finishes learning majority}
+
+Take $f=\sign$ in the limiting problem. For independent
+standard normals $Z,G$ let
+\[
+ x=\sqrt{s^2+\rho^2},\qquad z=s/x,\qquad
+ T(x,z)=\E(\sign Z-pZ)\phi(x(zZ+\sqrt{1-z^2}G)).
+\]
+In this section write $D(x)=D_G(x)$. We will show that
+\[
+     \mathcal J=\tfrac12(1-p^2-2\ell T+\ell^2 D)
+\]
+tends to zero under its gradient flow in $(\ell,s,\rho)$
+from $\ell,s>0$, $\mathcal J<(1-p^2)/2$. It is important
+here that the loss removes the linear projection of the
+tanh feature. A monotonicity argument for its uncorrected
+correlation would not by itself suffice.
+
+\subsection{The shape of the projected correlation}
+
+Let $b_j$ be the orthonormal Hermite coefficients of
+$\sign Z$. They vanish in even degrees and are nonzero in
+all odd degrees, by integrating the normal density derivatives
+on each half-line. In particular $b_1=p$.
+There is a positive random variable $V$ with
+\[
+ \phi(t)=\E\sign(t+\sqrt V G),\qquad
+ V=\sum_{n\ge1}V_n,\quad
+ V_n\ \text{independent exponential of rate }2n^2 .
+\]
+Indeed the required noise has density $\tfrac12\sech^2 t$
+where $\sech t=1/\cosh t$. Its characteristic function is
+$(\pi u/2)/\sinh(\pi u/2)$ by the beta integral after setting
+$y=\exp(2t)$, and the product for $\sinh$ identifies this
+with $\E\exp(-u^2 V/2)$. The sum converges almost surely.
+Define
+\[
+ m_j(x)=\E(1+V/x^2)^{-j/2}.
+\]
+By Gaussian Hermite orthogonality for correlated normals,
+the $j$th coefficient of $\phi(xZ)$ is $b_j m_j(x)$.
+Consequently, summing over odd $j\ge3$,
+\begin{equation}\label{eq:hermite}
+       T=\sum_j b_j^2 m_j(x)z^j,\qquad
+       D=\sum_j b_j^2 m_j(x)^2 .
+\end{equation}
+These identities and their derivatives at finite positive $x$
+are justified by uniform convergence on compact $x$ intervals,
+including $0\le z\le1$. Indeed $V$ has finite inverse moments
+of every order by retaining sufficiently many summands.
+For $x$ bounded above, $m_j$ is smaller than any inverse
+power of $j$ up to a constant, by splitting at $V=j^{-1/2}$.
+Also $0<m_j'(x)\le j m_j(x)/x$.
+
+\begin{lemma}\label{lem:mono}
+For $x>0$, $T_z(x,z)>0$ on $0<z\le1$, $D'(x)>0$ and
+\[
+ \partial_x(T/\sqrt D)(x,1)>0 .
+\]
+For each $z_0>0$ this last inequality holds also at all
+$z\in[z_0,1]$ for sufficiently small positive $x$.
+\end{lemma}
+
+\begin{proof}
+The first two assertions follow from \eqref{eq:hermite}.
+We prove that $\partial_x\log m_j(x)$ increases strictly
+with $j$. The law of $V$ has density
+\[
+ h(v)=C_* e^{-2v} H(v),\qquad
+ H(v)=\Pp\left(\sum_{n\ge2}\widetilde V_n\le v\right),
+\]
+where the independent $\widetilde V_n$ have rates $2n^2-2$.
+In fact convolving the first exponential with the remaining
+sum tilts the latter by $\exp(2\sum_{n\ge2}V_n)$ up to
+normalization. Its expectation is finite by the product
+of moment generating functions, and under the tilt the finite
+marginals have the stated laws. The function $H(e^u)$
+is log-concave in $u$. For a finite sum use the joint
+log-concavity in $y,u$ of
+\[
+ \exp\Big(\sum_n[y_n-(2n^2-2)e^{y_n}]\Big)
+                    \mathbf1_{\{\log\sum_n e^{y_n}\le u\}}
+\]
+and integrate out the logarithms $y_n$ by Pr\'ekopa's
+theorem \cite{sw}. Take pointwise limits. Also $H(v)>0$
+for every $v>0$ by first controlling the tail in mean
+and then the first finitely many summands.
+
+For $i<j$, the ratio $m_j/m_i$ is the expectation of the
+strictly decreasing function $F(v)=(1+v)^{-(j-i)/2}$
+under density proportional to
+\[
+          (1+v)^{-i/2} e^{-2x^2 v} H(x^2 v).
+\]
+Increasing $x$ to $x+h$ for $h>0$ multiplies this density
+before normalization by a decreasing exponential and a
+nonincreasing ratio of the $H$ factors, the latter by
+log-concavity in the logarithm. Each tilt increases the
+expectation weakly by the covariance inequality for
+decreasing functions. The gain due to the exponential tilt
+alone has derivative at $h=0$ equal to
+$-4x\,\cov(F(v),v)>0$ under the displayed density.
+Since the full ratio is differentiable this proves the
+strict increase of the logarithmic derivatives with $j$.
+At $z=1$, $\partial_x\log(T/\sqrt D)$ is the difference
+between the means of these derivatives with weights
+proportional to $b_j^2 m_j$ and to $b_j^2 m_j^2$ respectively.
+It is strictly positive since $1/m_j$ increases with $j$.
+
+At small $x$ let $a_j=\E V^{-j/2}>0$. For each fixed $j$,
+$m_j=x^j(a_j+O(x^2))$ with the corresponding derivative
+expansion by the inverse moments. The terms $j\ge7$ in
+$T$ are $O(x^7)$ with derivative $O(x^6)$, since
+$m_j\le m_7$ and
+\[
+  m_j'=x^{-1}\E\!\left[
+   j(1+V/x^2)^{-j/2}\frac{V/x^2}{1+V/x^2}\right]
+                            \le C_*m_7/x\quad(j\ge7).
+\]
+For the inequality use the uniform bound on
+$j(1-u)u^{(j-7)/2}$ for $0\le u\le1$. Similarly the tail
+of $D$ from degree five is $O(x^{10})$ with derivative
+$O(x^9)$. Thus uniformly for $z_0\le z\le1$,
+\[
+ \frac{T}{\sqrt D}=|b_3| z^3+
+            \frac{b_5^2 a_5}{|b_3|a_3}z^5 x^2+O(x^4)
+\]
+with differentiated remainder $O(x^3)$. This gives the last
+claim.
+\end{proof}
+
+\subsection{The limiting flow}
+
+The loss stays strictly below $(1-p^2)/2$.
+Neither $s$ nor $\ell$ can cross zero, since there
+$\ell T=0$. The energy estimate gives global existence.
+In the variables above,
+\[
+ \dot\ell=T-\ell D,\qquad
+ \dot x=\ell T_x-\ell^2 D'/2,\qquad
+              \dot z=\ell(1-z^2)T_z/x^2 .
+\]
+Thus $z$ stays above its positive starting value.
+There is no finite stationary point in this region.
+Indeed the angular derivative would force $z=1$, and at
+$\ell=T/D$ the radial derivative would then be positive
+by Lemma~\ref{lem:mono}.
+
+We exclude escape through $x=0$. For small $x$ set
+$Q(x)=\int_0^x 4D(y)/D'(y)\,\dd y$, well defined since
+$D$ has positive leading term of order six. We have
+\[
+ \frac{\dd}{\dd t}(Q(x)-\ell^2)=
+        \frac{4D}{D'}\ell\sqrt D\,\partial_x(T/\sqrt D)>0
+\]
+whenever $0<x\le x_0$ for some $x_0>0$.
+The quantity $\ell\sqrt D$ is bounded above by energy
+and Cauchy--Schwarz, and bounded away from zero by the
+strict initial improvement. Thus $\ell$ is bounded at each
+entry through $x=x_0$ and stays bounded while inside by
+the displayed inequality, also if starting inside.
+This forces $x$ bounded away from zero. It follows that
+$\ell$ is bounded above and below by positive constants.
+
+There are times tending to infinity along which
+$(1+x)|\nabla\mathcal J|\to0$. In fact the integral of
+squared gradient is finite and $x=O(1+\sqrt t)$ by
+Cauchy--Schwarz, so a positive lower bound would contradict
+divergence of the logarithmic integral. No bounded subsequence
+of these states is possible by absence of a stationary point.
+Thus $x\to\infty$ on this sequence. The angular component of
+the gradient yields
+$\ell\sqrt{1-z^2}\,T_z\to0$. Since
+$T_z\ge3 b_3^2 m_3 z^2$, we get $z\to1$. By dominated
+convergence in \eqref{eq:hermite}, $D,T\to1-p^2$ and
+the readout equation forces $\ell\to1$. Consequently
+$\mathcal J\to0$ by monotonicity. This convergence is
+uniform on compact sets of the indicated initial states,
+by continuous dependence at each fixed time and monotonicity.
+Taking first $S_1$ sufficiently large and then $d$ large
+therefore gives arbitrarily small error at $t_1+S_1$
+for majority.
+
+\section{One sample and discrete training}
+
+We finish by verifying the curvature requirement for the
+transfer in \cite[Section~7]{maj}. Through the small-row
+phase the integral of the negative part of the least
+population Hessian eigenvalue is $O(\log d)$ by
+\eqref{eq:budget}. For $t_0\le t\le t_1$ the large row
+satisfies
+\[
+        |\nabla\beta_*|\le C_*s^2,\qquad
+                      \|\nabla^2\beta_*\|\le C_*s .
+\]
+For the gradient use \eqref{eq:noise} and the parallel
+Taylor estimate. At $s=0$ the gradient is $O(P_0\mu^2)$
+also after a displacement of length $\mu$ in any direction,
+by \eqref{eq:small}, \eqref{eq:noise} and bounded third
+derivatives in $s$. A difference quotient and the bounded
+third derivative in weights give a Hessian bound $P_0\mu$
+at $s=0$. Use the third derivative once more to reach the
+stated bound for $s\ge s_0$.
+Hence the mixed derivatives in $\ell,w$ of
+$-\ell\beta_*+\ell^2 D/2$ are $O(s^2)$ and the pure weight
+block is $O(s^4)$. Absorbing mixed derivatives by the positive
+readout block costs $O(\int s^4)=O(\log d)$. This block has
+a uniform gap since $D$ is close to $\sigma^2$, the bulk
+covariance has a gap and $|r|=o(1)$.
+
+The other terms in the curvature proof of \cite{maj}
+are unchanged. In detail the bulk stability terms have
+bounded integral as in \eqref{eq:bulk}. The extra linear
+term costs $O(\int |\ell||q|)=O(1)$ by \eqref{eq:bar}
+and \eqref{eq:bulk}. The interaction $\ell r^\top a$
+has mixed blocks bounded by $C_*|\ell|+P_0\mu^2\sqrt R\,|a|$
+by \eqref{eq:inter}, and pure weight block bounded by
+$C_*|\ell|\,|a|$ by bounded single-row derivatives and the
+bulk covariance bound. The square of the former and the
+latter itself have bounded integrals by \eqref{eq:ramp}
+and \eqref{eq:bulk}, using $s_0\sqrt R\asymp L^J$.
+The further fixed interval of length $S_1$ contributes
+$O_{S_1}(1)$ by bounded derivatives after discarding the
+positive quadratic form from linear fitting. In particular
+the coefficient of $\log d$ is independent of the desired
+final tolerance.
+
+The rest of the transfer uses only these curvature bounds,
+$m\le2d^2$, $|X|=\sqrt d$, $|Y|=1$ and bounded activation
+derivatives. On the parameter ball of radius $d^5$, single
+example losses have polynomial derivative bounds through
+order three. A net and Hoeffding give uniform loss and
+gradient precision $d^{-B}$ for any fixed $B$ by taking $A$
+large enough. The curvature integral bounds the product of
+the positive expansion factors for the linearized Euler
+steps along population flow by $d^{C_*}\exp(O_{S_1}(1))$.
+As in \cite[Section~7]{maj}, the Euler and gradient errors
+and quadratic Taylor remainders then give inverse polynomial
+tracking error through the comparison time, by taking $B,A$
+large enough independently of $S_1$. Empirical descent keeps
+the iterates inside the ball by the squared displacement
+bound and retains the attained test loss upper bound up to
+$o(1)$ by uniform loss concentration.
+
+Since $t_b=o(R^2)$ and $s_0^{-4}=O(R^2 L^{-4J})$, the
+times of the proved improvements are
+$(\tau_*+o(1))R^2$. The earlier loss estimates and empirical
+descent give the pretransition limits and exclude a transient
+improvement on the linear limit there. This proves
+Theorem~\ref{thm:main}.
+
+The two-coefficient criterion concerns the first constant
+gain at a particular time scale. A profile with vanishing
+first or third coefficient could still be learned by longer
+training. For a general profile passing the criterion it also
+remains open when further neurons can join the first to
+drive the error all the way to zero.

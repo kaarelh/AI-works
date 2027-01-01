@@ -1,0 +1,62 @@
+\section{Reusing a sample and taking discrete steps}\label{sec:final}
+Take linear interpolation of the actual iterates in the
+original parameters. With probability tending to one it has
+the following two properties through $t=d^2$:
+\begin{enumerate}
+ \item The population loss is nonincreasing up to a uniform
+ $o(1)$ error, also on the interpolated path.
+ \item The equations \eqref{eq:effective} hold almost everywhere
+ with additive errors at most $d^{-100}$ in Euclidean norm.
+\end{enumerate}
+Indeed on a Euclidean ball of radius $d^5$ all outputs,
+individual losses and their first two derivatives are bounded
+by fixed polynomials in $d$, by the chain rule and
+$|X|=\sqrt d$. The parameter count is $O(d^4)$.
+For an arbitrarily large fixed $C_{10}$ a Euclidean net
+with sufficiently small inverse polynomial mesh, followed by
+coordinatewise Hoeffding bounds and a union bound, gives loss
+and gradient error at most $d^{-C_{10}}$ uniformly there
+for sufficiently large $A$ in Theorem~\ref{thm}.
+The interpolation error in the physical vector field is
+bounded by $\eta$ times a fixed polynomial. These errors
+remain below $d^{-100}$ after applying the chain rule
+for $U,S,T$, by choosing $C_{10},A$ sufficiently large.
+Taylor's theorem shows a per-step decrease in empirical
+loss of at least $\eta/2$ times the squared gradient norm.
+The initial loss is bounded with high probability and
+Cauchy--Schwarz gives total movement $O(d)$, justifying
+the ball by stopping on first exit from half its radius.
+
+For the pretransition comparison use
+Lemma~\ref{lem:stability} with one path perturbed as above.
+Up to any first time of Euclidean distance $d^{-50}$ in
+$(U,a,S,T)$ from the population path, the integrals and
+regularity estimates of that lemma persist. Indeed the segment
+lies in the same row neighborhoods. The changes in $q$
+and $G_U$ are $O(d^{10}d^{-50})$ by \eqref{eq:loss}
+and bounded single-row derivatives there, so the integral
+errors are negligible. In the proof of the lemma the additive
+errors give at most $O(d^{-90})$ additional forcing in the
+inequalities for $E,B_0$ (or in the direct distance).
+The Gronwall factor is polylogarithmic, so the distance
+remains below $d^{-60}$, closing the comparison.
+This transfers the early result through $t_0$ in the factored
+case and through the corresponding early deadline in direct
+training. Sections~\ref{sec:late}--\ref{sec:escape} already
+allow the initial and path errors in the remaining phase.
+All differential inequalities used there can be integrated
+for absolutely continuous paths. In continuation estimates one
+can impose the loose velocity bounds on the continuous
+population vector field, allowing slack for the stated
+perturbations. These errors are smaller than the displayed
+bounds after at most polynomial rescalings, including division
+by $s^5$ for $s\gtrsim d^{-1/2}$ and by the lower bounds for
+the subsequent speeds. Rounding observation times to the
+mesh incurs $o(1)$ by the polynomial derivative bounds.
+
+For each fixed $\delta_0>0$ the attained error
+$\delta_0^2/4+o(1)$ persists as an upper bound through the
+later observation deadline by approximate monotonicity.
+All sample and step exponents were chosen independently of
+$\delta_0$. Taking $\delta_0$ arbitrarily small proves the
+strong learning assertion and completes Theorem~\ref{thm}.

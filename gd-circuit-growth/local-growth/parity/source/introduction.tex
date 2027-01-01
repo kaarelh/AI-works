@@ -1,0 +1,107 @@
+\begin{abstract}
+A fully connected network with one hidden layer can learn an
+unknown parity on uniform bits even when its initial tangent
+space has vanishing overlap with the target. We prove a sharp
+time transition for every fixed odd degree $k\ge3$ with
+$\tanh(\lambda x)$ at a sufficiently small constant slope,
+and for three bits at every fixed slope, including one.
+Width is $d^{k-2+\beta}$ with $2/3<\beta<1$. The network
+has independent Gaussian fan-in initialization. All weights
+train simultaneously at one rate on one sample by squared
+loss. Around time $(d/\log d)^{k-1}$ one hidden row separates
+from the others. The many remaining rows compensate its unwanted
+lower-degree terms. For the ordinary unit slope we prove a
+constant improvement at this time for every fixed odd $k$.
+A companion computer-assisted argument gives vanishing
+error also for five and seven bits at unit slope.
+\end{abstract}
+
+\section{A nonlinear transition on uniform bits}
+Suppose the only signal in the labels is the product of $k$
+unknown input bits. A random tanh unit has a very small correlation
+with this signal. Even access to the derivatives of all units
+at initialization need not give a good approximation. What can
+change during training?
+
+For three bits the useful observation is
+\[
+ \operatorname{sign}(x_1+x_2+x_3)
+   =(x_1+x_2+x_3-x_1x_2x_3)/2.
+\]
+One unit computing a majority, together with a linear correction,
+is enough. More generally, every odd function of $k$ bits has
+only one possible term above degree $k-2$ when $k$ is odd.
+We show that gradient descent exploits this fact. It selects
+a single row through an initially weak positive feedback between
+that row's readout and its relevant input weights. The rest of
+the network fits the corrections. Saturation of the selected
+neuron is not required.
+
+\paragraph{Training rule.}
+$X$ is uniform on $\{-1,1\}^d$ and $Y$ is a signed parity.
+The network, without biases, is
+$F(X)=\sum_{i=1}^m a_i\tanh(\lambda w_i^\top X)$.
+Initialize all entries independently, $w_{ij}\sim N(0,1/d)$
+and $a_i\sim N(0,1/m)$. Full-batch gradient descent updates
+all these entries at the same constant rate $\eta$ on
+half the mean squared error of a single sample of $n$
+independent examples. Write $t$ for the number of updates
+times $\eta$ and round observation times to a nearest step.
+Only the genuinely unscaled readout $a$ occurs in the predictor.
+
+\begin{theorem}\label{thm:main}
+Fix odd $k\ge3$, $2/3<\beta<1$, and $\lambda>0$.
+Take $m=\lceil d^{k-2+\beta}\rceil$, $n\ge d^{600k}$,
+$0<\eta\le d^{-200k}$, with $n,\eta^{-1}$ polynomial in $d$.
+Let $\sigma^2$ be the squared error of the best approximation
+to $\phi(G)=\tanh(\lambda G)$ by polynomials of degree less
+than $k$, for standard normal $G$. Define
+\[
+ t_c=\frac{\sigma^2 d^{k-1}}
+ {2(k-1)(\E\phi^{(k)}(G))^2}
+ \left(\frac{k}{2\log m}\right)^{k-1}.
+\]
+For a parity on any $k$ distinct bits the following statements
+hold with probability tending to one. Fix $0<\Delta<1$.
+\begin{enumerate}
+ \item Through $(1-\Delta)t_c$ the test mean squared error is
+ at least $1-o(1)$. It is $1+o(1)$ at that time.
+ \item By $(1+\Delta)t_c$ the test mean squared error is at
+ most $1-c$ for a constant $c>0$ depending only on $k,\lambda$.
+ It tends to zero if $k=3$ or if $0<\lambda\le\lambda_k$
+ for some constant $\lambda_k>0$.
+ \item Every predictor in the initial tangent space has
+ test mean squared error at least $1-o(1)$.
+\end{enumerate}
+At the later deadline all smaller odd parities are learned to
+vanishing error and every larger or even parity has test error at least
+$1-o(1)$. The bounds hold for each sequence of targets chosen
+independently of initialization and sampling.
+\end{theorem}
+
+The same vanishing-error conclusion for five and seven
+bits at unit slope follows by combining the reduction below
+with \cite{mono}. That paper proves the required inequality
+for the reduced dynamics by interval arithmetic.
+
+In particular the theorem gives an exact cutoff within the
+parities at the specified slopes. The sample and step exponents
+are deliberately generous. This is a separation in what the
+training dynamics can represent at a given width, not a claim
+of improved sample efficiency over fitting a polynomial. At
+fixed degree the resources are polynomial in dimension, with
+the exponent depending on the degree.
+
+\paragraph{Proof outline.}
+Sections~\ref{sec:model}--\ref{sec:frame} split each feature
+into a low-degree part and a remainder. In
+Sections~\ref{sec:early}--\ref{sec:fast} the product of a row's
+$k$ relevant entries almost determines its readout. Its squared
+entries then increase at nearly equal rates. The resulting
+equation has a finite explosion time, which predicts when the
+approximation fails. Sections~\ref{sec:winner}--\ref{sec:limit}
+follow the first row to leave this regime, with its true
+readout dynamics restored. Section~\ref{sec:convergence}
+identifies the limiting three-variable system and uses a
+separate convergence theorem for that system.
+Section~\ref{sec:other} proves the remaining comparisons.

@@ -1,0 +1,165 @@
+\section{Bounded readout}\label{sec:bounded}
+First we show that a limit with bounded readout can use
+only a fixed number of relevant bits. Then we classify
+the Boolean possibilities on those bits.
+
+\begin{lemma}\label{lem:compact}
+Suppose $t_i$ are nonnegative nonincreasing coefficients
+of linear forms with $\sum_i t_i^2$ bounded. If the forms
+are bounded in absolute value by a fixed constant up to
+$o(1)$ in probability, a subsequence of the coefficient
+vectors converges in $\ell^2$.
+\end{lemma}
+\begin{proof}
+Take coordinatewise limits $t_i^*$ and suppose
+$\sum t_i^2\to s^2$. The limiting law of the forms is
+\[
+    \sum_i t_i^* X_i+\sqrt{s^2-\sum_i(t_i^*)^2}\,G
+\]
+with an independent standard normal $G$. Indeed for
+each fixed frequency, after the first $N$ coefficients
+the logarithm of the product of cosines equals the
+quadratic approximation up to $O(1/N)$, since
+$\max_{i>N}t_i^2=O(1/N)$. Take limits first in the
+sequence and then in $N$. Boundedness of the limiting
+law forces the normal term to vanish. Convergence of
+the squared norms then yields the conclusion.
+\end{proof}
+
+\begin{lemma}\label{lem:variance}
+For any normalized sign sum $T$ with $\E T^2=1$ and
+any nondecreasing function $u$ taking values in $[-A,A]$,
+\[
+                \operatorname{Var}(u(T))
+                        \le C A\,\E T u(T).
+\]
+\end{lemma}
+\begin{proof}
+For a threshold with $p=\Pp(T>s)\in(0,1)$, the difference
+of the conditional means of $T$ above and below the cut
+is at least $\E|T-s|$. This follows by writing the
+difference as two distances from $s$ and weighting them
+by $p,1-p$. By symmetry $\E|T-s|\ge\E|T|$, bounded below
+by a positive constant since $\E T^4\le3$.
+Thus $\E T\mathbf1_{T>s}\ge c p(1-p)$.
+Integrating over thresholds of $u$ gives
+$\E T u(T)\ge(c/2)\E|u(T)-u(T')|$ for an independent
+copy $T'$. Now use
+$\operatorname{Var}(u(T))=\E(u(T)-u(T'))^2/2$.
+\end{proof}
+
+Assume now that $a$ has finite limit $a_*>0$.
+By \eqref{eq:basic}, $l^\top X$ is bounded up to $o(1)$
+in probability, and $|l|\le a$ in Euclidean norm.
+Take $l\to l^*$ in $\ell^2$ by Lemma~\ref{lem:compact}.
+For every $N$, condition on the first $N$ coordinates,
+and use Lemma~\ref{lem:variance} for $a g$ with the
+normalized remaining weight vector. Averaging gives
+\[
+   \E\operatorname{Var}(a g\mid X_1,\ldots,X_N)
+               \lesssim |l_{>N}|.
+\]
+Indeed the covariance on the right averages to the inner
+product of $l_{>N}$ with the unit vector of remaining
+weights. A zero remaining vector gives zero variance
+directly. Thus the limsup of the $L^2$ distance of $f$
+from its projection on the first $N$ bits tends to zero
+as $N\to\infty$, by \eqref{eq:basic}. Finite-dimensional
+compactness on these projections and diagonal extraction
+give an $L^2$ limit $f_*$ which is Boolean, odd and
+orthogonal to all individual bits.
+
+Write $\partial_i$ for the discrete derivative, half the
+difference at $X_i=1,-1$ with other inputs fixed. If a
+bit is relevant to $f_*$, then $\partial_i f_*$ takes
+the values $1$ and $-1$ with equal positive probabilities,
+since its mean vanishes. But
+$\partial_i(aH)\ge-l_i$ by monotonicity. Consequently
+$l_i^*\ge1$ at every relevant bit. There are finitely
+many such bits, and $f_*$ depends only on them by the
+Walsh expansion. Call their number $p$. Necessarily
+$p\ge3$, and $p=3$ implies signed parity by oddness and
+orthogonality. We exclude $p\ge4$ next.
+
+\subsection{A finite cube, allowing arbitrary offsets}
+Condition on the remaining bits at one choice where the
+mean squared error to $f_*$ on the relevant bits is
+$o(1)$, possible by averaging. Relabel the relevant bits
+in order of nonincreasing weight. Uniformly on their
+finite cube we have
+\begin{equation}\label{eq:bias}
+      a\phi(b+w^\top x)=
+        f_*(x)+\sum_{i\le p} l_i^* x_i+c+o(1).
+\end{equation}
+Here $w$ now lists just the $p$ relevant weights and the
+two offsets can change along the sequence. The linear
+offset $c$ is bounded by the equation, so take its limit.
+Every relevant $w_i$ is bounded away from zero. Indeed
+some derivative $\partial_i f_*=1$ forces
+$a w_i\ge 1+l_i^*+o(1)$ by Lipschitz continuity.
+
+If $|b|\to\infty$, suppose first $b\to+\infty$. At
+each antipodal pair of inputs at least one side has
+$\phi(b+w^\top x)\to1$, after extracting a subsequence
+on this finite set. Thus the odd function
+$f_*+\sum l_i^* x_i$ has constant absolute value.
+It is nonzero and increasing weakly in each bit by
+\eqref{eq:bias}. The same holds for $b\to-\infty$.
+Write it as $K G$ with $K>0$ and $G$ monotone Boolean.
+At each relevant bit
+$K\partial_i G=l_i^*+\partial_i f_*$ takes the two
+values $l_i^*\pm1$ with positive probabilities.
+Since $\partial_i G\in\{0,1\}$ we get $l_i^*=1$ and
+$K=2$. By orthogonality $4=1+p$, a contradiction.
+
+Now $b$ has a finite limit after extraction. If
+$W=\sum_{i\le p} w_i\to\infty$, the all-positive input
+and its negative show that $c\to0$ and the left side
+at the positive vertex tends to $a_*$. Suppose
+$W-2(w_p+w_{p-1})\to\infty$. Flipping the two smallest
+bits there preserves that limit, whereas the linear term
+drops by at least four, impossible. This excludes $p\ge5$
+since $w_p+w_{p-1}\le 2W/p$. For $p=4$ we may therefore
+assume $w_1+w_2-w_3-w_4$ bounded. The ordering forces all
+weights to equal $W/4+O(1)$. Each single flip preserves
+the limiting saturation, so \eqref{eq:bias} forces
+$f_*(+,+,+,+)=-1$ and value $1$ at each single flip.
+Oddness now gives $\E f_*\sum_{i\le4}X_i\ne0$ by summing
+the two extreme layers and their neighbors, a contradiction.
+
+It remains that all weights have finite positive limits.
+The limiting offset $b$ must be zero. Indeed
+$\phi(b+t)+\phi(b-t)$ is strictly monotone in $|t|$ if
+$b\ne0$ by strict decrease of $\phi'$ on the positive
+half-line. The sum at antipodal points in \eqref{eq:bias}
+is constant, but $|w^\top x|$ has at least two limiting
+values. From now on write $w_i$ for the limiting weights.
+The derivative $\partial_i f_*$ is strictly decreasing
+as a function of
+\[
+                     \left|\sum_{l\ne i} w_l X_l\right|
+\]
+on its support, again by strict decrease of $\phi'$.
+It takes only $1,0,-1$, with $1,-1$ equally frequent.
+The largest absolute sum occurs twice, so the smallest
+also occurs twice. Thus for $n=p-1\ge3$ a single middle
+absolute sum must occur $2^n-4$ times.
+
+For $n\ge4$ this is impossible. A fixed signed sum has
+at most $\binom n{\lfloor n/2\rfloor}$ realizations,
+since their positive sets form an antichain. Indeed the
+expected number met by an increasing chain in a uniform
+random order is at most one. For $n\ge5$ twice this bound
+is below $2^n-4$. For $n=4$ equality would require six
+realizations of a strictly positive signed sum. The same
+chain argument forces all six sets to have size two, which
+includes complementary sets, impossible. Finally for
+$n=3$ with ordered remaining weights $u\ge v\ge w>0$
+the four absolute sums, up to global sign, are
+\[
+           u+v+w>u+v-w\ge u-v+w\ge |u-v-w|.
+\]
+The middle two must coincide and the last inequality must
+be strict, so $u>v=w$. This cannot hold for every triple
+of four ordered weights, by removing the smallest and
+then the largest. This completes the bounded case.

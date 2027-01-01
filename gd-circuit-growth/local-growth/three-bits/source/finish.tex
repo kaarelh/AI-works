@@ -1,0 +1,84 @@
+\section{The empirical trajectory and the transition}
+
+We close the small gap between gradient descent on a single
+sample and the population analysis. The sample and step powers
+in the theorem leave ample room for crude uniform estimates.
+
+\begin{lemma}\label{lem:emp}
+With high probability the piecewise linear interpolation of
+the full empirical iterates in elapsed time satisfies
+\begin{equation}\label{eq:perturb}
+     \dot\theta=-\nabla\jj(\theta)+b(\tau),\qquad
+        |b(\tau)|\le d^{-60},\quad \theta=(W,a)
+\end{equation}
+almost everywhere through time $d^2$.
+At the full system's time $\tau_b$ it is within distance
+$d^{-40}$ of its population path.
+\end{lemma}
+
+\begin{proof}
+On the Euclidean parameter ball of radius $d^3$, every
+single-example loss and its first three derivative norms
+are bounded by $d^{12}$. This follows by differentiating
+the network, using $|X|=\sqrt d$, $m<d^2$ and bounded
+activation derivatives. On this ball
+\[
+          \sup|\nabla\jj_n-\nabla\jj|\le d^{-70}
+\]
+with high probability. Indeed apply Hoeffding's inequality
+at tolerance $d^{-75}$ to each component on a net of mesh
+$d^{-100}$, with log cardinality $O(d^3\log d)$, and
+use Lipschitz continuity. No independence of the iterates
+from the data is needed.
+
+Until the ball is left, the additional error due to linear
+interpolation is at most $\eta d^{24}$, proving
+\eqref{eq:perturb}. Thus
+$\dot\jj\le-|\nabla\jj|^2/2+d^{-120}$.
+The initial loss is bounded with high probability and
+displacement through time $d^2$ is at most $C d$ by
+integrating the squared speed and using Cauchy--Schwarz.
+Since the initial norm is less than $d^3/2$ with high
+probability, there is no exit.
+
+For the early comparison, along the exact population
+path the negative part of the smallest Hessian eigenvalue
+has integral $O(\log L)$ up to $\tau_b$.
+Indeed on $[0,\tau_0]$ its bound is
+$C(\sqrt E+\tf(d^{-1}))$, by the differential version
+of the endpoint calculation in the proof of
+\eqref{eq:burnLip}. After $\tau_0$ the bound is
+$C d^{-2} Z^4$ by \eqref{eq:earlyLip}. These inequalities
+are pointwise estimates on the vector field: take two
+states at the same time and let the second tend to the
+first along a straight line, allowing twice the constant
+bounds on the states. Integrate using \eqref{eq:burn}
+and \eqref{eq:envelope}.
+As long as the two paths are within $d^{-40}$, the
+corresponding Hessian bound on their joining segment
+increases by at most $d^{12}d^{-40}$. The distance therefore
+stays at most $d^{-60}d^2\exp(O(\log L)+o(1))$ by
+Gronwall. This is strictly below $d^{-40}$ and proves
+the claim by continuation.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+The full $\tau_b$ is $(1+o(1))\tau_*$ with high probability
+by Lemma~\ref{lem:extreme}. Before $\tau_b$, the population
+loss tends to $1/2$ uniformly from any diverging time by
+\eqref{eq:burn} and Proposition~\ref{prop:early}.
+The same holds on the interpolated trajectory by
+Lemma~\ref{lem:emp}. Since the exact population loss is
+nonincreasing, no earlier step can have a fixed improvement.
+This proves both early claims.
+
+After $\tau_b$, Lemma~\ref{lem:emp} permits the use of
+Sections~\ref{sec:couple} and~\ref{sec:winner} on the
+interpolated trajectory. The system reaches any fixed
+positive loss tolerance by time
+$\tau_b+C p_b^{-4}+T_0=(1+o(1))\tau_*$ with high
+probability. The increase of population loss at any later
+time through $d^2$ is at most $d^{-118}$ by the differential
+inequality in the proof of Lemma~\ref{lem:emp}. This proves
+the late claim.
+\end{proof}

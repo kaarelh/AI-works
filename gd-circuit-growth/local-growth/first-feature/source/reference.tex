@@ -1,0 +1,142 @@
+\section{A population criterion for strong learning}\label{sec:rule}
+A single probability law and a one-neuron equation suffice
+to describe the final test error. We specify the prescription
+even at $B=b_*$.
+
+\paragraph{The competition.}
+Let $b=d^{k/2}$, $\tau=t/D$ and write
+\[
+ \cM_I(z)=(-1)^{(|I|-1)/2}\prod_{j\in I}z_j
+   \quad(I\in\ie),\qquad q_u(z)=\cM(z)^\top u .
+\]
+For a standard normal $d$-vector $g$ define
+$\zeta(0;g)=g$ and the deterministic coefficient path
+$\ell(\tau)$ by
+\begin{align}
+ \ell&=\left(\E_g\cM(\zeta)\cM(\zeta)^\top\right)^{-1}
+                        \E_g\cM(\zeta)Q(\zeta),\notag\\
+ S_\tau&=Q-q_{\ell(\tau)},\qquad
+ \frac{\dif\zeta}{\dif\tau}=\kappa\,\omega\,S_\tau(\zeta)
+                                      \nabla S_\tau(\zeta).
+ \label{eq:row}
+\end{align}
+Thus the force uses the part of the degree-$k$ signal left
+after regressing it on lower odd monomials under the current
+law. At time zero this correction vanishes. For definiteness
+use the cutoff of \cite{tensor}: let $[U](g)$ be the sum of
+Euclidean norms of the derivatives of the polynomial $U$ at
+$g$ through order $k$, including order zero. Use a product
+of three fixed smooth cutoffs on
+$[Q](g)/K,[q_\ell](g)/K,|\zeta-g|/K$, each in $[0,1]$,
+equal to one through 2 and zero from 3 on. This prevents
+exceptional trajectories from diverging after their use.
+Use the equation through $\tau=10(B+1)N^{1-k}$.
+
+Let $\tau(g)$ be the first time $|\zeta-g|=K$, infinite
+if absent. Select the earliest of $m$ independent draws,
+breaking ties by index. If there is no crossing by
+$t(B)/D$, prescribe $F_{\rm pop}=f_{<}$.
+This prescription uses the law of a scalar minimum. For
+instance the probability that all crossing times exceed
+$u$ is $\Pp_g(\tau(g)>u)^m$.
+
+\paragraph{After selection.}
+For the selected $g$ put $\tau_0=\tau(g)$, $w^0=g/\sqrt d$,
+$z=\zeta(\tau_0;g)$ and initialize
+\begin{equation}\label{eq:init}
+ t=D\tau_0,\qquad w=z/\sqrt d,\qquad
+ a=c_k S_{\tau_0}(z)/(b\sigma^2).
+\end{equation}
+Use the following functions and physical equations:
+\begin{align}
+ h_w&=(I-\Pi)\phi(w^\top X),\qquad q(w)=\E h_w^2,\notag\\
+ T(w)&=\E f_>\phi(w^\top X),\qquad
+ T_\tau(w)=T(w)-\frac{c_k}{b}q_{\ell(\tau)}(\sqrt d\,w),
+                  \label{eq:field}\\
+ \dot a&=T_\tau(w)-a q(w),\qquad
+ \dot w=a\nabla T_\tau(w)-\tfrac12 a^2\nabla q(w).
+ \label{eq:physical}
+\end{align}
+Continue until $|w-w^0|=s$. Then replace $T_\tau$ by $T$
+and continue for $\log\log d$ units of physical time.
+Output
+\begin{equation}\label{eq:output}
+                         F_{\rm pop}= f_{<}+a h_w .
+\end{equation}
+On failure to reach this radius by $2t(B)-\log\log d$
+or of existence, use $f_{<}$; these exceptions have
+vanishing probability. The correction before the fixed
+radius retains a small angular effect of fitting the lower
+modes. The final time interval is ordinary gradient flow
+of $\|f_>-a h_w\|_2^2/2$.
+
+\begin{theorem}[Prediction comparison]\label{th:comparison}
+For every sequence of target laws, use the network's
+$g_i=\sqrt d\,w_i^0$ as the draws for the population
+prescription. With probability tending to one the two
+procedures agree on whether there is a crossing. The
+network's final predictor $F_{\rm out}$ satisfies
+\[
+                 \|F_{\rm out}-F_{\rm pop}\|_2=o_{\Pp}(1).
+\]
+On crossing there is also a uniform comparison at the same
+elapsed times since the two fixed-radius crossings, through
+$\log\log d$. The network uses only the data. The population
+prescription is an analysis of its behavior.
+\end{theorem}
+Consequently the necessary and sufficient criterion for
+vanishing error in probability is
+\begin{equation}\label{eq:test}
+ \E_{\rm selection}\min\{1,\|f-F_{\rm pop}\|_2^2\}\longrightarrow0 .
+\end{equation}
+This is an implicit test on the target. There is no training
+sample or coupled finite-width gradient dynamics in it.
+Evaluating the population expectations can be difficult.
+
+
+\begin{corollary}\label{cor:any}
+The same test is necessary and sufficient for the minimum
+test error among all the network iterates through the stopping
+time to tend to zero in probability.
+\end{corollary}
+
+\paragraph{A deterministic special case.}
+Suppose $\lambda_d\to\lambda>0$, $B>b_*$, and for the
+maximizer $\theta_d$ there is a fixed $c>0$ such that
+\begin{equation}\label{eq:gap}
+       Q(\theta_d)-Q(\theta)\ge c|\theta-\theta_d|^2
+                         \qquad (|\theta|=1).
+\end{equation}
+The positive maximizer is then unique. A fixed finite
+polynomial with a unique maximum and strictly negative
+spherical Hessian there satisfies this condition, including
+after adjoining unused coordinates. Uniqueness and negative
+curvature are needed only for this simplification.
+
+Use $\XX=(X,G)$ with independent standard Gaussian $G$.
+Let $\Pi_+$ project onto odd polynomials of total degree
+less than $k$ in $\XX$ and $H_p=(I-\Pi_+)\phi(p^\top\XX)$.
+Take $r=d^{-1/2}$, extend $\theta_d$ by a zero last entry
+and run gradient flow in $(a,p)$ on
+\begin{equation}\label{eq:J}
+ \red=\tfrac12\|f_>-a H_p\|_2^2,\qquad
+ p(0)=e_G+r\theta_d,\qquad
+ a(0)=c_k\lambda_d r^k/\sigma^2
+\end{equation}
+where $e_G$ is the unit vector on the Gaussian coordinate.
+At $|p-e_G|=s$ reset the time to zero. This radius is
+reached. All parameters of the population flow have
+unit relative rate.
+
+\begin{theorem}[Isolated maximum]\label{th:limit}
+Under \eqref{eq:gap} and the assumptions just above it, at
+every time $0\le u\le\log\log d$ after the network reaches
+the fixed radius, its test error is $2\red(u)+O(d^{-c'})$
+with high probability, uniformly in $u$, for some fixed
+$c'>0$. In particular the strong learning criterion is
+$2\red(\log\log d)\to0$. If $f$ depends on a fixed set
+of bits, the extra inputs can be dropped from \eqref{eq:J}.
+\end{theorem}
+The Gaussian coordinate starts at one. It represents the
+initial weights on directions unrelated to the learned
+feature. Its subsequent motion is essential to this rule.

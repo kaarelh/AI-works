@@ -1,0 +1,152 @@
+\section{The signal after the first fit}\label{sec:geometry}
+
+\paragraph{Two stationary points.}
+For a list of one or two neurons $\Psi(\Omega)$, use
+the projected loss
+\[
+                 \tfrac12\|P(f_a-\Psi(\Omega))\|_2^2 .
+\]
+At $a=0$ there is a stationary point at the first teacher
+for one neuron and at the full teacher for two neurons.
+Both have positive definite Hessians. Indeed the
+projected derivatives for one block have positive Gram
+matrix \cite[example of five inputs]{seq}. Derivatives
+external to the block are a centered even function of
+its bits times one outside bit. All derivatives contain
+at least two bits of their own block in every character.
+Thus the two derivative lists are mutually orthogonal.
+For the one-neuron fit the extra Hessian term vanishes
+since the remaining rule after projection uses at
+least three outside bits. The same proof works on
+adjoining independent normal inputs, including those
+inputs in the linear projection. Each additional input
+adds an identical transverse block of the Hessian.
+
+Consequently a local one-neuron stationary point
+$\Omega_a$ supported on $I$ persists analytically
+for small $a$ by the implicit function theorem.
+It is stationary also in all exterior directions
+by independence. Its Hessian and that of the exact
+joint fit stay between fixed positive multiples of
+identity in fixed neighborhoods, independently of
+dimension. This uses the previous block description
+and the uniform third derivative bound from bounded
+derivatives of tanh and bounded fixed moments of
+unit linear forms. Write
+\[
+          r_a=P(f_a-\Psi(\Omega_a)),\qquad
+                  Q=Q_{f_a},\qquad U=Q_{r_a}.
+\]
+Symmetry and local uniqueness give
+$\Psi(\Omega_a)=u\phi(s S_A+z S_B)$.
+
+\paragraph{Initial peak.}
+At $a=0$, $Q$ has a unique positive maximizer $e_A$,
+with strictly negative spherical Hessian. The assertion
+on each block separately follows by averaging pairs
+of coordinates at fixed sum of squares after taking
+absolute values, as in \cite{seq}. The two blocks
+combine by $\alpha_1^3+\alpha_2^3\le1$ on the positive
+unit quarter circle, and $\lambda_A>\lambda_B$.
+The same uniqueness and curvature hold by compactness
+for small perturbations. By symmetry the maximizing
+direction has the form
+\[
+     \theta_a=\frac{e_A+t_a e_B}{\sqrt{1+t_a^2}},
+                  \qquad t_a=\tau_* a+O(a^2).
+\]
+The positive peak of $U$ near $e_B$ has the same
+regularity, since $U$ reduces to the second cubic at
+$a=0$.
+
+\paragraph{An expansion on the two groups.}
+For any symmetric $y$ write $C_j(y)$ for the coefficient
+of $t^j$ in $5\sqrt5\,Q_y(e_A+t e_B)$. These are minus
+the four correlations of $y$ with
+\[
+ K_3(S_A),\quad K_2(S_A)S_B,\quad S_A K_2(S_B),\quad
+ K_3(S_B),\qquad
+ K_2(x)=(x^2-5)/2,\quad K_3(x)=(x^3-13x)/6 .
+\]
+In fact these four coefficients determine the whole
+cubic by symmetry, since all triples of each type
+have the same coefficient.
+
+\begin{lemma}\label{lem:coeff}
+For $a\downarrow0$,
+\begin{align*}
+ C_0(r_a)&=D_0a^3+O(a^4),&
+ C_1(r_a)&=D_1a^2+O(a^3),\\
+ C_2(r_a)&=O(a^3),&
+ C_3(r_a)&=D_3+O(a^3).
+\end{align*}
+The constants satisfy
+\[
+ 1.72<\tau_*<1.74,\quad -4.54<D_0<-4.51,\quad
+ 0.68<D_1<0.70,\quad 0.18<D_3<0.19 .
+\]
+In particular
+\begin{equation}\label{eq:H}
+    H(t)=(D_0+D_1t+D_3t^3)/(5\sqrt5)
+               \quad\text{has}\quad
+    H(\tau_*)<0,\qquad \inf_{t\in\R}H'(t)>0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $r=eP\phi(h S_B)$. Let $D_j^{[l]}$ be the $l$th
+$a$ derivative at zero of column $j$ of the following
+projected Jacobian at the first teacher:
+\[
+ P\big(\phi(h S_A+a S_B),\
+       c S_A\phi'(h S_A+a S_B),\
+       c S_B\phi'(h S_A+a S_B)\big),\qquad j=0,1,2 .
+\]
+Write $X_0,X_1,T$ for the three columns at zero,
+$T'=D_2^{[1]}$. Differentiating the one-dimensional
+maximization in $t$ gives
+$\tau_*= C_1(D_0^{[1]})/(3 C_0(X_0))$.
+
+For the local fit relative to the first teacher,
+write $(u-c,s-h,z-a)$. The first derivative of this
+vector at zero vanishes by stationarity, since
+$\langle r,D_j^{[1]}\rangle=0$ for all $j$.
+At second order the first two coordinates still have
+zero coefficient. Only column 2 differentiated twice
+can see three $B$ signs, and the other two columns
+at zero are orthogonal to $T$. Thus
+\[
+ z-a=Z a^2+O(a^3),\qquad
+ Z=\frac{\ip{r}{D_2^{[2]}}}{2\ip TT},\qquad
+            (u-c,s-h)=a^3(w_0,w_1)+O(a^4).
+\]
+With $M=(\ip{X_i}{X_j})_{i,j=0,1}$ the cubic equations
+for these two coordinates are
+\[
+ (Mw)_j=\ip r{D_j^{[3]}}/6-
+         Z\big(\ip{D_j^{[1]}}T+\ip{X_j}{T'}\big).
+\]
+Indeed in the stationarity test against $r$ a change in
+$z$ of order $a^2$ only affects the first two columns
+at order four or higher, since the first possible
+nonzero pairing uses $z^3$. The residual expansion
+through cubic order, modulo a multiple of $T$ of order
+$a^3$, is
+\[
+      r-Za^2 T-a^3(Z T'+w_0 X_0+w_1 X_1).
+\]
+This proves the assertion with
+\[
+ D_0=-C_0(Z T'+w_0 X_0+w_1 X_1),\quad
+ D_1=-Z C_1(T),\qquad D_3=C_3(r).
+\]
+For clarity, the bounds are rational calculations:
+for $x,y\in\{-5,-3,-1,1,3,5\}$ give $(S_A,S_B)=(x,y)$
+mass $2^{-10}\binom5{(5+x)/2}\binom5{(5+y)/2}$.
+Use $\phi(h x)=(4^x-1)/(4^x+1)$, and obtain derivative
+polynomials by applying $(1-t^2)\partial_t$ to $t$
+repeatedly. Substitution gives
+$-0.37<Z<-0.35$, the four intervals above, and
+$-2.45<5\sqrt5 H(\tau_*)<-2.30$.
+The accompanying exact arithmetic script
+\href{verification/check.py}{checks these inequalities}.
+\end{proof}

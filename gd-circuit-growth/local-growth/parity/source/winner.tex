@@ -1,0 +1,238 @@
+\section{One row separates from the others}\label{sec:winner}
+At $t_0=D\tau_0$ we cease eliminating the readout of row $*$.
+In this section $Z,H,L,A,U,P$ refer to the \emph{other} rows,
+called the bulk. In particular $U,P$ solve \eqref{eq:saddle}
+on the current bulk alone, with no contribution from the leader.
+Retain $p$ for the scaled low prediction of the full model.
+We compare the bulk to its own reduced path $\bar Z$, started at
+the original initialization with row $*$ absent.
+Lemmas~\ref{lem:reduced} and \ref{lem:track} and the deletion
+estimate give
+\begin{equation}\label{eq:start}
+ |Z(t_0)-\bar Z(\tau_0)|+|A(t_0)-U|+|p(t_0)-P|\le d^{-c}.
+\end{equation}
+Use the notation $H_*=H(z_*)$, $L_*=L(z_*)$ with the transpose
+understood. We work with bounded physical leader weights.
+Write $w_*=(u,v)$ for the split into relevant and remaining
+coordinates, and set
+\[
+ x=|u|/\sqrt{k},\qquad y=\sqrt d\,x,\qquad
+ e=v^0/|v^0| .
+\]
+Flipping signs of the relevant bits and, when needed, of the
+output, we may take $u$ initially positive. All the bounds used
+here are invariant under these changes. At $t_0$,
+\[
+ y=(1+o(1))B_0,\quad u_j/x=1+o(1),\quad
+ |v-v^0|\le d^{-1/2-c},\quad
+ a_*/x^k=c_k/\sigma^2+o(1).
+\]
+For the last assertion use the sign of $r$ in \eqref{eq:slow}.
+
+\subsection{Separation estimates}
+Fix a positive $\xi<\min\{1-\beta,3\beta-2\}/20$.
+Until $v$ leaves the tube
+$\mathrm{dist}(v,\R e)\le d^{-1/2+\xi}$
+and while the bulk is within a small inverse power of $d$ in
+Frobenius norm of its reduced path, the following estimates
+hold, with any fixed compact bound on $w_*$:
+\begin{align}
+ |HH_*|+\|H\partial_{w_*} H_*\|
+       &\pl d^{-1/2+\xi},&
+ |HH_*|_\infty&\pl d^{-1+2\xi}, \label{eq:cross}\\
+ |L_*|+\|\partial_{w_*}L_*\|&\lesssim M^{-1/2},&
+ |H_1 H_*|&\pl d^{-1/2}.\label{eq:crossL}
+\end{align}
+To prove \eqref{eq:cross} first hold $w_*=(u,\rho e)$
+fixed, conditioning on the initial distinguished row and
+taking a union bound over all possible choices of this row.
+Lemma~\ref{lem:row} gives the initial column bound
+$\sqrt m\,b^{-1}\poly$ in norm and $b^{-1}\poly$ entrywise.
+For the matrix of derivatives in physical leader weights each
+initial bulk row gives a vector of norm at most
+$\sqrt d\,b^{-1}\poly$ by applying \eqref{eq:rowmom} to each
+coordinate. Its second moment operator has norm $O(b^{-2})$
+by the directional derivative bound and the second moment part
+of that lemma. Truncate as in Lemma~\ref{lem:mat}. Matrix
+Chernoff gives operator norm at most
+$(\sqrt m+\sqrt d)b^{-1}\poly$ for the stack.
+A polynomial grid makes these estimates uniform on the
+bounded $(k+1)$-dimensional set. Moving to the actual weights
+costs $O(d^{-1/2+\xi}\poly)$ in operator norm, by
+\eqref{eq:stacks} for the bulk change and bounded directional
+derivatives for the leader. For the entrywise bound, Taylor
+expand each scalar product to first order in both physical rows.
+Both initial gradients have norm at most
+$\sqrt d\, b^{-1}\poly$ by the preceding argument and
+\eqref{eq:rowmom} for $H_1$. Second derivatives are bounded by
+a constant. This proves \eqref{eq:cross}.
+Equation \eqref{eq:crossL} is immediate from the row and stack
+bounds.
+
+The restricted bulk prediction at the leader has an additional
+cancellation. Put
+\[
+ \Psi(z)=H(z)H^\top U+L(z)P .
+\]
+Here and in estimating its derivatives the bulk list is fixed.
+If $y\ge B_0/2$, $|z_*-z_*^0|\lesssim y$, then
+\begin{align}
+ |\Psi(z_*)|&\le d^{-c} y^k, \label{eq:psi}\\
+ |\partial\Psi(z_*)|
+ &\pl (d^{-1/2}+M^{-1/2}/y)y^{k-1} . \label{eq:psider}
+\end{align}
+In fact first use the bulk reduced path. At $z_*^0$,
+\eqref{eq:missing} bounds every required high derivative by
+$\sqrt m\, b^{-1}\poly$ and every low derivative by
+$M^{-1/2}\poly$. Expand the high term through total derivative
+order $k-1$ at this point. The total order $k$ remainder uses
+the directional bound $C d^{-k/2}|H^\top U|$ from
+Lemma~\ref{lem:row}, with one free derivative index interpreted
+by duality if needed. For the low term expand through order
+$k-2$. The order $k-1$ bound is
+\[
+ C d^{-(k-1)/2} M^{-1/2}|P|\pl d^{-(1+\beta)/2}.
+\]
+This proves both estimates for the comparison list. Moving to
+the actual bulk changes $H^\top U,P$ by $d^{-c}$ by
+\eqref{eq:lips} and the ball estimate. For the derivative, the
+change has the extra factor $O(d^{-1/2})$ by
+\eqref{eq:rowop}. These arguments also apply with $y$ replaced
+by any $Y_0\ge B_0/2$ such that $|z_*-z_*^0|\lesssim Y_0$.
+
+
+\subsection{Feedback on the bulk}
+We give the estimates for an increasing portion of the
+trajectory, followed by an interval of bounded physical duration.
+The hypotheses on the leader will be verified by continuation.
+On the first portion assume
+\begin{equation}\label{eq:growthhyp}
+ y'\asymp y^{2k-1},\qquad |A_*|+|\dot A_*|\lesssim y^k,
+ \qquad|\dot w_*|\lesssim1,\quad |z_*-z_*^0|\lesssim y .
+\end{equation}
+Use an upper envelope $Y_0=y$ here and $Y_0\asymp\sqrt d$
+on the bounded-time portion. On the latter only the upper
+bounds in \eqref{eq:growthhyp} with $Y_0$ in place of $y$ are
+required. The envelope can be taken nondecreasing.
+The total slow duration is $O(B_0^{-2k+2}+1/D)$, within the
+longer interval of Lemma~\ref{lem:reduced}. Set
+$E=A-U$, $Q=p-P$ and $K=Y_0^k$. We claim that throughout,
+\begin{align}
+ |E|+|Q|&\pl d^{-c}+K/\sqrt M,\qquad
+ |E|_\infty\pl d^{-c}+K/M,\label{eq:E}\\
+ |Z-\bar Z|&\le d^{-c}.\label{eq:bulktrack}
+\end{align}
+The stronger entrywise estimate is what makes the condition
+$\beta>2/3$ useful.
+
+Indeed \eqref{eq:flow} and the definition of $p$ give
+\begin{align}
+ \dot E&=-HH^\top E-LQ-HH_* A_*-\dot U,
+       & L^\top E&=JQ-L_* A_* ,\label{eq:Eode}\\
+ J\dot Q&=-L^\top L Q-L^\top(HH^\top E+HH_* A_*+\dot U)
+      +\dot L^\top E+(L_* A_*)^{\boldsymbol\cdot}.
+ \label{eq:Qode}
+\end{align}
+One may include the interpolation errors of Section~\ref{sec:model};
+even differentiating the algebraic relation uses only first
+derivatives of the path. For the bulk weights,
+\begin{equation}\label{eq:errorfield}
+ |Z'-\mathcal V(Z)|\pl
+ (1+|E|_\infty)(|E|+|Q|+K d^{-1/2}) .
+\end{equation}
+For this estimate subtract the reduced equation. The coefficient
+of $E_i$ in the term with the reduced gradient is logarithmically
+bounded by \eqref{eq:jets} and the ball estimate. The extra
+gradients of high and low predictions are bounded in aggregate
+by \eqref{eq:stacks} and \eqref{eq:crossL}.
+
+Here are details closing the estimates without assuming a
+small velocity over the entire long horizon. Suppose temporarily
+that the right sides of \eqref{eq:E} bound the left sides with
+an extra factor $d^\alpha$, for a sufficiently small fixed
+$\alpha>0$, and that the bulk is in the stated tube around
+$\bar Z$. By \eqref{eq:errorfield},
+\[
+ |\dot Z|\pl d^{2\alpha} D^{-1}
+ \big(\sqrt m+1+ K/\sqrt M+K^2/M^{3/2}\big).
+\]
+Since $K\lesssim b$, $\beta>2/3$ gives
+$D^{-1} b^2/M^{3/2}=d/M^{3/2}\le d^{-c_1}$ for some $c_1>0$.
+Thus $|\dot U|+\|\dot L\|\le d^{-c_2}$ by
+\eqref{eq:lips} and \eqref{eq:rowop}, with $c_2>0$ independent
+of small $\alpha$. Take $c$ in the provisional bounds smaller
+than $c_2$ and the exponent in \eqref{eq:start}.
+
+Apply \eqref{eq:conv} to \eqref{eq:Qode}, replacing
+$L^\top HH^\top E$ by
+$\sigma^2(JQ-L_* A_*)+O(d^{-1/2}\poly |E|)$.
+The forcing other than $o(1)|Q|$ is at most
+\[
+ \poly\big(d^{-c_2}+K/\sqrt M+
+           (d^{-1/2}+d^{-c_2})|E|\big)
+\]
+by \eqref{eq:cross}--\eqref{eq:crossL}. This improves the
+bound for $Q$ upon taking suprema up to any time, since $K$
+is nondecreasing. Constant-rate damping in \eqref{eq:Eode}
+then improves the bound on $|E|$. Finally keep $\sigma^2 I$
+as damping in that equation. The errors per coordinate are
+bounded up to logarithms by
+\[
+ d^{-1/2}|E|+M^{-1/2}|Q|+d^{-1+2\xi} K+d^{-c_2},
+\]
+which gives the asserted bound on $|E|_\infty$ by convolution.
+For the bulk displacement use \eqref{eq:errorfield} now with
+the improved estimates. Up to logarithms its integral in slow
+time costs at most
+\begin{align*}
+ &d^{-c}+
+ \int_{B_0/2}^{C\sqrt d}
+ \left(\frac{y^k}{\sqrt M}+\frac{y^{2k}}{M^{3/2}}\right)
+              \frac{\dif y}{y^{2k-1}}
+ +\frac1D\left(\frac b{\sqrt M}+\frac{b^2}{M^{3/2}}\right)\\
+ &\hspace{35mm}\lesssim d^{-c}+ M^{-1/2}+d/M^{3/2}.
+\end{align*}
+The comparison \eqref{eq:lips} costs only a logarithmic power
+by \eqref{eq:gron} for the remaining rows. Stop at a distance
+$d^{-\nu}$ from $\bar Z$ with $\nu$ smaller than all the
+resulting positive exponents. The preceding strict improvements
+prove \eqref{eq:E}--\eqref{eq:bulktrack} by continuity.
+
+\subsection{The effective loss}
+Use the physical variables $a_*,u,v$. Define
+\[
+ T_d=\E Y\phi(u\cdot X_S+v\cdot X_{S^c}),\qquad
+ q_d=|H_*|^2,\qquad
+ \mathcal J_d=\tfrac12(1-2 a_*T_d+a_*^2q_d).
+\]
+The test loss differs from $\mathcal J_d$ by $o(1)$ uniformly.
+Indeed $|A|/b\pl\sqrt m/b+M^{-1/2}$ and
+$|B^{-1}p|/b\pl M^{-1/2}(\sqrt m/b+M^{-1/2})$.
+In particular the low modes of the leader are compensated.
+
+For the growing portion, the differential equations reduce to
+\begin{align}
+ \dot a_* &=T_d-a_* q_d+O(d^{-c} x^k), \label{eq:aODE}\\
+ \dot w_* &=a_*\g T_d-\tfrac12 a_*^2\g q_d+\mathcal R_*,
+ \notag\\
+ |\mathcal R_*|&\pl
+ |a_*|x^{k-1}(d^{-1/2}+M^{-1/2}/y)+d^{-50k}.
+ \label{eq:wODE}
+\end{align}
+For the bounded-time portion use $x=1$, $y=\sqrt d$ only in
+the error bounds. To verify these formulas, the extra scaled
+prediction tested against the leader is
+\[
+ \Psi(z_*)+H_*^\top H^\top E+L_*^\top Q .
+\]
+For the readout use \eqref{eq:psi}, \eqref{eq:cross},
+\eqref{eq:crossL} and \eqref{eq:E}. For $w_*$ the first term
+uses \eqref{eq:psider} with the factor $\sqrt d/b$ converting
+the derivative and output units. The remaining terms have
+physical gradient at most
+\[
+ b^{-1}\poly\left(d^{-1/2+\xi}|E|+M^{-1/2}|Q|\right).
+\]
+With \eqref{eq:E} this is bounded by the stated expression
+before multiplication by $|a_*|$. The additive interpolation
+errors are harmless on this scale.

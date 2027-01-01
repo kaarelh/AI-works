@@ -1,0 +1,121 @@
+\section{Boolean targets and learning from examples}
+
+\subsection{When a Fourier cutoff suffices}
+
+For any deterministic Boolean target $Y$ taking values in
+$\{-1,1\}$ there is a simpler criterion.
+For each positive odd $l$ put
+\[
+                T_l=s^{-1}(d/p)^{l/2}.
+\]
+Then the network outputs can achieve vanishing
+mean squared error in the sense of Theorem~\ref{th:main}
+if and only if some fixed $q$ satisfies
+\begin{equation}\label{eq:bool}
+  \left\|Y-\sum_{l\le q,\ l\ {\rm odd}}\Pi_l Y\right\|_2\to0,\qquad
+ \frac{\|\Pi_lY\|_2}{1+\sqrt m/T_l}\to0
+                 \quad(1\le l\le q,\ l\ {\rm odd}).
+\end{equation}
+In particular for $m=d^{\alpha+o(1)}$ and $0<\beta\le1/2$,
+away from odd critical levels $\alpha/(2\beta)$, all but
+vanishing Fourier mass must be on odd levels below
+$\alpha/(2\beta)$, and this is sufficient. This is a statement
+about raw squared error. Much more can be possible for signs.
+
+For necessity use $B_l(H_l)\ge p^{-l/2}\|H_l\|_2$
+from Gaussian hypercontractivity and test against $H_l$.
+To see sufficiency, let $P$ be the bounded-degree projection
+in \eqref{eq:bool}. Then $\E(P^2-1)^2\to0$, since $P-Y$
+tends to zero in second norm with bounded higher moments
+by hypercontractivity.
+
+We explain why $P$ can be approximated to arbitrary fixed
+accuracy by a function of boundedly many bits. Keep only
+bits of influence $\|\partial_iP\|_2^2>\tau$ as signs,
+where $\partial_i$ is the half difference. There are at most
+$q/\tau$ such bits by Parseval. In the multilinear formula
+replace all other inputs by independent standard normals to
+give $P'$. The fourth moment changes by at most $C_q\tau$.
+Indeed one replacement changes it by twice the fourth moment
+of the corresponding derivative since the first three moments
+match. This costs at most a constant times the squared influence
+by hypercontractivity, valid for mixed inputs by taking normalized
+sums of signs in place of normals and passing to limits of moments.
+The second moment is unchanged, so
+$\E((P')^2-1)^2=O_q(\tau)+o(1)$.
+Differentiate only the normal coordinates. The Hermite expansion
+conditionally on the retained signs gives
+\[
+  4\E (P')^2|\nabla P'|^2
+    =\E |\nabla((P')^2-1)|^2\le 2q\,\E((P')^2-1)^2 .
+\]
+Since $\E|\nabla P'|^4=O_q(1)$ by applying hypercontractivity
+componentwise, Cauchy--Schwarz gives
+$\E|\nabla P'|^2=O_q(\sqrt\tau)+o(1)$. This bounds the squared
+Fourier mass on sets touching a replaced coordinate by
+orthogonality, proving the approximation claim.
+
+On each subsequence pass further so all low level norms have
+limits. Drop those tending to zero. On every remaining level
+$\sqrt m/T_l\to\infty$ by \eqref{eq:bool}. Keep only the
+terms on the selected bits above. For fixed $\tau$ the sum of
+absolute coefficients is bounded, and each character is a
+product of $l$ unit factors. Take $\tau$ to zero sufficiently
+slowly to meet \eqref{eq:budget} and still get vanishing
+approximation error. Theorem~\ref{th:main} and the subsequence
+criterion prove sufficiency.
+
+\subsection{A sample bound using a constrained fit}
+
+There is also a statistical consequence for bounded labels.
+Let $Z\in[-1,1]$ have conditional mean $Y$, with the same
+uniform input distribution. Suppose deterministic odd $H$ of
+bounded degree approximates $Y$ in second norm to $o(1)$.
+Define
+\[
+        T=1+s^{-1}\sum_{l\ {\rm odd}}d^{l/2}B_l(\Pi_l H).
+\]
+Suppose $T=o(\sqrt m)$ and $n\gg T^2(1+d\delta^2)$.
+Use $n$ iid examples independent of the initialization.
+Minimize empirical squared loss with the outputs clipped to
+$[-1,1]$, imposing the original movement and readout conditions
+and also $|b|\le C T/\sqrt m$, where $C$ is sufficiently large
+depending on the fixed exponents and degree bound.
+One may also replace $T$ here and in the assumptions on $n,m$
+by any deterministic upper bound on $T$.
+Any fit within $o(1)$ of this infimum has vanishing test
+mean squared distance to $Y$ in probability. The sample bound
+contains no additional dependence on width. The optimization
+can be computationally difficult. For example, to learn the
+parity of a fixed odd number $l$ of bits, at $\beta\le1/2$
+one can take $T=O_l(d^{\beta l})$. This gives sufficiency
+of $m\gg d^{2\beta l}$ and $n\gg d^{1+2\beta(l-1)}$.
+
+Indeed the sufficiency proof gives $t_*\le C'T$ because all
+interpolation and support costs were bounded constants.
+Thus $|b|\le CT/\sqrt m$ with high probability using
+$|a|\to1$, and clipping preserves the approximation.
+For the uniform sampling estimate it suffices to bound the
+expected supremum of
+$n^{-1}\sum_j\epsilon_j F(X_j)$ over this class for independent
+fair signs $\epsilon_j$ conditional on the inputs and the bank.
+In a single row the absolute supremum over shifts of the
+corresponding signed sum has second norm
+$O((1+\sqrt d\,\delta)/\sqrt n)$. At zero shift this follows
+from boundedness. For the increments subtract each unshifted activation and
+apply the Rademacher contraction inequality to
+these coordinatewise one-Lipschitz maps fixing zero. The
+expected absolute supremum of the increment is at most
+\[
+       \frac{2\delta}{n}\E_\epsilon
+                    \left|\sum_j\epsilon_jX_j\right|
+                 \le 2\delta\sqrt{d/n}.
+\]
+The variance is $O(1/n)$ by bounded differences in the signs
+since the activations are bounded. Cauchy--Schwarz in the
+readout gives expected supremum $O(T(1+\sqrt d\,\delta)/\sqrt n)$.
+The clipped squared loss is four-Lipschitz in its raw prediction,
+so symmetrization and contraction give a uniform empirical
+risk discrepancy tending to zero in expectation. Population
+squared risk differs from the squared distance to $Y$ by a
+constant, proving the assertion.

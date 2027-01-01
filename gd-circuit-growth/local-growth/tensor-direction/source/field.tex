@@ -1,0 +1,138 @@
+\section{The correction for the fitted low degrees}\label{sec:field}
+
+Fix a horizon $0\le\tau\le B_0/N^{k-1}$ with $B_0$ a large
+fixed constant. For a scalar polynomial $V$ of degree at most
+$k$ write
+\[
+       [V](g)=\sum_{j=0}^k|D^j V(g)|.
+\]
+For $g$ a standard Gaussian vector define the path
+$\zeta(\tau;g)$ and a deterministic coefficient vector
+$\ell(\tau)$ on $\mathcal I$ by
+\begin{align}
+ \ell&=\left(\E\cM(\zeta)\cM(\zeta)^\top\right)^{-1}
+              \E\cM(\zeta)Q(\zeta),\quad
+                     S_\tau(z)=Q(z)-q_{\ell(\tau)}(z),\notag\\
+ \zeta(0;g)&=g,\qquad
+ \zeta'=\kappa\,\omega\,S_\tau(\zeta)\nabla S_\tau(\zeta).
+                                                       \label{eq:field}
+\end{align}
+Thus $S_\tau$ is orthogonal to the low monomials under
+the current law of $\zeta$. The scalar cutoff $\omega$ is
+a product of smooth cutoffs, equal to one when
+\[
+        [Q](g),\quad [q_\ell](g),\quad|\zeta-g|
+                   \quad\text{are all at most }2N^{A_0}
+\]
+and zero if any exceeds $3N^{A_0}$. One may replace the
+sums of norms by their equivalent Euclidean norms in the
+cutoffs, adjusting the outer constants, to make the cutoffs
+smooth in the tensors. Use derivatives uniformly bounded
+through order two. Take $A_0\ge 10k$, to be enlarged
+if needed. We use the cutoff only to control exceptional
+draws after they have ceased to be relevant.
+
+\begin{lemma}\label{lem:field}
+The prescription has a unique solution on the specified
+interval, and
+\[
+ |\ell|\lesssim N^{-(k-1)},\quad |\ell'|\lesssim1,\quad
+     \|\E\cM(\zeta)\cM(\zeta)^\top-I\|\lesssim N^{-(k-1)}.
+\]
+The derivative $\ell'$ is Lipschitz with constant $\tf(1)$.
+All fixed moments of $|\zeta'|$, $N^{k-1}\sup_\tau|\zeta-g|$
+and $[Q](\zeta)+[q_u](\zeta)$ are bounded uniformly in time
+and deterministic $|u|\le1$.
+\end{lemma}
+
+\begin{proof}
+Initially $\ell=0$ and the Gram matrix is the identity by
+orthogonality of distinct multilinear monomials. All fixed
+moments of $[Q](g)+[q_u](g)$ are bounded uniformly in
+$|u|\le1$. For second moments sum over the differentiated
+monomials using orthogonality. For higher moments use Gaussian
+hypercontractivity on each tensor component and the triangle
+inequality for sums of squares \cite{odonnell}.
+
+For fixed $d$, solve for $\zeta-g$ by the ordinary
+differential equation theorem in $L^2$.
+In the expectations smoothly truncate the displacement
+to length at most $5N^{A_0}$, leaving it unchanged up to
+$4N^{A_0}$. Polynomial growth in $g$ and Cauchy--Schwarz
+give locally Lipschitz expectations in this metric.
+On the support of the cutoffs the row equation is uniformly
+Lipschitz in $\zeta$ and in the list of tensors
+$D^j q_\ell(g)$ by Taylor expansion at $g$.
+Their $L^2$ differences cost $O(|\Delta\ell|)$.
+This gives the asserted local solution in $L^2$.
+The individual displacement cannot exceed $3N^{A_0}$
+using the radial cutoff, so the auxiliary truncation is
+immaterial and every solution is obtained this way.
+
+Temporarily assume Gram discrepancy at most $1/2$ and
+$|\ell'|\le K$ for large fixed $K$, including at the
+initial time by the same estimates below. Then $|\ell|\le1$
+and
+\[
+    W(g)=1+[Q](g)+
+       \int_0^\tau [q_{\ell'(s)}](g)\,\dd s
+\]
+has all fixed moments bounded independently of $K$ for
+large $d$. It bounds $1+[Q](g)+[q_\ell](g)$ at all times
+up to $\tau$. While $|\zeta-g|\le1$ the speed is at most
+$C W(g)^2$. Hence on $W(g)\le N^{1/4}$ the displacement
+stays below one, bounded by $C W(g)^2/N^{k-1}$.
+Off this event use the cutoff bounds by logarithmic powers
+on displacement and speed, and arbitrarily high fixed
+moments of $W$. This proves the moment estimates, including
+those at $\zeta$ by Taylor expansion at $g$.
+In particular $\|q_u(\zeta)-q_u(g)\|_{L^2}\lesssim N^{-(k-1)}$
+uniformly on unit vectors, proving the Gram estimate.
+Differentiate the defining equation for $\ell$ tested
+against arbitrary unit vectors, using the same bounds and
+Cauchy--Schwarz. This gives $|\ell'|\le C$ independently
+of large $K$. The solution continues throughout the interval.
+Differentiating the row equation gives $\|\zeta''\|_{L^p}
+\pl1$ for each fixed $p$, by the cutoffs and the moments of
+$[q_{\ell'}](g)$. A second differentiation of the expectations
+now gives the Lipschitz bound as stated.
+\end{proof}
+
+\paragraph{The reference low prediction.}
+Put
+\[
+     \Pa(\tau)=\nu\sqrt m\,\ell(\tau),\qquad
+       r_\tau(z)=\nu S_\tau(z),\qquad
+       \mathcal R_\tau(z)=R(z)-L(z)\Pa(\tau).
+\]
+From Lemma~\ref{lem:jet}, with high probability at all
+initial rows $g_i=z_i^0$ and uniformly on logarithmic
+balls around them,
+\begin{equation}\label{eq:jetref}
+  |D^j(\mathcal R_\tau-r_\tau)(z)|\pl d^{-1/2}.
+\end{equation}
+This is uniform in $\tau$ by a polynomial mesh, using
+$|\ell'|\lesssim1$ and polynomial bounds on the norms of
+the derivative tensors of $\cM$ on these balls.
+At the independent paths $\zeta_i=\zeta(\tau;g_i)$ we
+also have
+\begin{equation}\label{eq:lowcenter}
+             |L(\zeta)^\top r_\tau(\zeta)|\pl \sqrt{m/M},
+\end{equation}
+where the arguments now indicate the stacked arrays.
+For the mean of one summand, test against any deterministic
+unit vector $u$. The expectation with $\sqrt m L(\zeta_i)u$
+replaced by $q_u(\zeta_i)$ vanishes by \eqref{eq:field}.
+The error after this scaling is $\tf(d^{-1/2})$ by the
+$L^2$ estimate of Lemma~\ref{lem:jet} and the pathwise
+cutoff bound on displacement. Thus the total mean has
+length at most $\tf(\sqrt{m/d})$. The centered sum is
+$\tf(\sqrt{m/M})$ by independence, \eqref{eq:matrix} and
+bounded differences for its norm. For detail, truncate
+$|r_\tau(\zeta_i)|$ at a sufficiently large logarithmic
+power. The cutoff and Gaussian polynomial tails allow
+arbitrarily high polynomial probability and negligible
+bias. The expected squared norm of the centered truncated
+sum is $O(m/M)$, and changing one summand costs
+$\tf(M^{-1/2})$. Use a polynomial mesh in time as before.
+One or two deletions preserve these bounds.

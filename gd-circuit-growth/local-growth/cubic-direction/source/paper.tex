@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which cubic features does gradient descent find first?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\Pat}{\mathcal P}
+\newcommand{\cost}{\mathcal J}
+\newcommand{\cx}{\mathcal X}
+\newcommand{\sv}{\sigma_{\min}}
+
+\newcommand{\Var}{\operatorname{Var}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\tf}{\widetilde O}
+\newcommand{\lp}{\mathcal P}
+\newcommand{\mt}{\mathsf T}
+\newcommand{\gel}{\mathsf G}
+\newcommand{\jj}{\mathcal J}
+\newcommand{\trp}{\top}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\bn}{\mathsf b}
+\newcommand{\sigmin}{\sigma_{\min}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Et}{\mathbb E}
+\newcommand{\be}{\mathbf e}
+\newcommand{\Gg}{\mathcal G}
+\newcommand{\slc}{\mathcal S}
+\newcommand{\reg}{\mathrm{reg}}
+\title{Which cubic features does gradient descent find first?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize the first constant improvement in squared
+prediction error by a wide tanh network on independent fair
+bits. The label can be any signed Boolean function orthogonal
+to the individual bits. Training uses independent Gaussian
+fan-in initialization and full-batch gradient descent on all
+parameters at a single fixed step size. The hidden width $m$
+lies between $d^{4/3}$ and $d^{3/2}$ by fixed powers,
+where $d$ is the input dimension.
+
+The criterion is the maximum of the target's cubic Fourier
+polynomial on the Euclidean unit sphere. At times of order
+$d^2/\log^2 m$, a constant improvement is possible if and
+only if this maximum stays bounded away from zero, with a
+sharp threshold constant away from equality. A single
+neuron develops a change of weights in an asymptotically
+maximizing direction. In particular, the network can find a
+cubic feature spread over all the bits even when every
+individual cubic coefficient tends to zero. The initial
+tangent model cannot detect any of these cubic signals.
+Our theorem uses a large polynomial sample and concerns
+weak learning, which need not amount to a near-perfect fit.
+\end{abstract}
+
+\section{A local criterion for learning}
+
+Consider a Boolean label on independent fair bits, with all
+one-bit correlations zero. A nonlinear network can in principle
+learn individual parities, a nonlinear function of a weighted
+vote, or a more complicated combination. Which feature will
+it learn first? We give a criterion in terms of the best
+correlation with the cubic part of a single weighted vote.
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y=f(X)$ any deterministic
+sign with $\E XY=0$. Write $\widehat f(J)=\E Y\prod_{j\in J}X_j$
+and define the homogeneous cubic
+\begin{equation}\label{eq:cubic}
+   P(x)=-\sum_{|J|=3}\widehat f(J)\prod_{j\in J}x_j,\qquad
+   \lambda_d=\max_{|\theta|=1} P(\theta).
+\end{equation}
+Here $|\cdot|$ is Euclidean length. Equivalently
+$6\lambda_d=\max_{|\theta|=1}|\E Y(\theta^\top X)^3|$,
+since repeated indices contribute only linear terms.
+The negative sign matches the cubic coefficient of tanh and
+does not affect the maximum.
+
+Use the network
+\[
+       F=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad\phi=\tanh,
+       \qquad m=\lceil d^{1+\beta}\rceil,\qquad
+                1/3<\beta<1/2
+\]
+with fixed $\beta$. Initialize all entries independently,
+$(w_i^0)_j\sim N(0,1/d)$ and $a_i^0\sim N(0,1/m)$.
+On one sample of $n$ independent labeled inputs, subtract
+$\eta$ times the gradient of the sample mean of $(F-Y)^2/2$
+from all entries at every step. No other multipliers or
+biases are used. Take $n\ge d^{400}$ and
+$0<\eta\le d^{-100}$, with $n,\eta^{-1}$ polynomial in
+$d$. These conservative powers allow a close comparison with
+the population flow. With $F_k$ the predictor at step $k$,
+write $\loss_k=\E_X(F_k-Y)^2$ for its mean squared error on
+a fresh input given the run. Elapsed time is $\tau=k\eta$.
+
+For $G$ standard normal use
+\begin{equation}\label{eq:const}
+  c=\E\phi'(G),\quad \rho=\E\phi(G)^2-c^2,\quad
+           \nu=-\E\phi'''(G),\qquad \kappa=\nu^2/\rho .
+\end{equation}
+These are positive by nonlinearity and Gaussian integration
+by parts, since $\E G\phi''(G)<0$.
+
+\begin{theorem}\label{thm:main}
+Suppose $\lambda_d\to\lambda$ and set
+\[
+        b_*=\frac{1}{48\kappa\lambda^2}
+                \quad(\text{infinity if }\lambda=0),
+            \qquad \tau(b)=\frac{b d^2}{\log^2 m}.
+\]
+For every fixed $b>0$ away from equality:
+\begin{enumerate}
+ \item If $b<b_*$, then $\min_{0\le k\eta\le\tau(b)}
+ \loss_k\to1$ in probability.
+ \item If $b>b_*$, there is $\epsilon>0$ such that
+ with probability tending to one,
+ \[
+              \max_{\tau(b)\le k\eta\le d^2}\loss_k
+                                                        \le 1-\epsilon .
+ \]
+ Moreover, at some step $k$ with $k\eta/\tau(b_*)\to1$
+ there is a hidden row $i$ whose displacement
+ $h=w_i[k]-w_i^0$ has
+ \begin{equation}\label{eq:signal}
+        |h|\sim(\log d)^D/\sqrt d,\qquad
+                       |P(h/|h|)|=\lambda_d-o(1)
+ \end{equation}
+ for a sufficiently large fixed exponent $D$.
+ That row subsequently moves a distance bounded away from
+ zero by time $\tau(b)$.
+\end{enumerate}
+No choice of coefficients in the affine linearization at
+initialization achieves a constant improvement over one
+in mean squared error, in probability.
+\end{theorem}
+
+In particular, without assuming a limit of $\lambda_d$, there
+are fixed $b,\epsilon>0$ for which training to $\tau(b)$
+achieves test error below $1-\epsilon$ with high probability
+if and only if $\liminf_d\lambda_d>0$.
+For sufficiency choose $b$ with strict slack and pass to
+convergent subsequences of $\lambda_d$. The criterion follows
+because all constants in the improvement below can be made
+uniform for $\lambda$ bounded away from zero. Necessity
+follows by passing to a subsequence with $\lambda_d\to0$.
+The theorem does not decide the transition at exact equality
+or the ultimate accuracy on a general target.
+
+\paragraph{Examples.}
+A single three-bit parity gives $\lambda_d=1/(3\sqrt3)$,
+so $b_*=9/(16\kappa)$. In this special case the stronger
+result of \cite{three} gives vanishing error. For an example
+spread over many bits, take three disjoint blocks of $l$
+bits each with $l$ odd and tending to infinity. Let $Y$ be
+the product of their majority votes. Then $\E XY=0$ and the
+only cubic coefficients are one from each block, all equal
+to $(\E |Z_l|/\sqrt l)^3$, where $Z_l$ is the normalized
+sum of $l$ signs. Thus
+\[
+    \lambda_d=\frac{(\E |Z_l|)^3}{3\sqrt3}
+               \longrightarrow \frac{(2/\pi)^{3/2}}{3\sqrt3}
+\]
+by Cauchy--Schwarz on each block, optimization over their
+three lengths, and the central limit theorem. Every individual
+coefficient tends to zero. At the other extreme, let $Y$
+be majority on a growing odd number $l$ of disjoint three-bit
+parities. Then the cubic polynomial is a sum of disjoint
+monomials, each with coefficient $\E |Z_l|/\sqrt l$ up to
+sign. Its squared Fourier mass tends to $2/\pi$, but
+$\lambda_d=\E |Z_l|/(3\sqrt{3l})\to0$ since the sum of
+the cubes of the block lengths is at most one on the unit
+sphere. Thus the two arrangements of the same kinds of gates
+behave differently on this clock.
+
+\paragraph{The tangent model.}
+Consider the span of the initial output and all its parameter
+derivatives. This span is odd as a space of functions on the
+cube. Its expected orthogonal projector is diagonal in the
+Walsh basis by input sign symmetry and constant on levels
+by permutation symmetry. On levels of sizes $3$ through
+$d-3$ the diagonal is at most
+$(1+m(d+1))/\binom d3=o(1)$. There is a small additional
+issue for levels near $d$, whose dimensions are small.
+We address this issue separately below.
+
+\paragraph{How the criterion arises.}
+If $z=\sqrt d\, w_i$, the row's cubic correlation is
+approximately $\nu d^{-3/2}P(z)$. The same expression
+adjusted for a small common linear prediction controls the
+readout. After an initial transient, in time $\sigma=\tau/d^2$
+the effective motion is
+\[
+   z'=\kappa (P(z)-\ell^\top z)(\nabla P(z)-\ell).
+\]
+The vector $\ell$ is determined by a population of such rows
+and can be necessary even though $\E XY=0$. Among $m$
+initializations, the most favorable ones have a displacement
+about $\sqrt{2\log m}$ from a typical Gaussian vector.
+Their large components follow, to leading order, gradient
+ascent on $P^2$. The first row to reach a much larger, still
+logarithmic, scale chooses the best direction and controls
+the time at which a constant improvement becomes possible.
+
+We use estimates from the three-bit analysis \cite{three},
+stating their roles and proving the changes needed for an
+arbitrary target. The principal new points are the common
+linear adjustment, the extreme-value analysis in a growing
+dimension, and control of the first large row when its motion
+need not lie in a fixed set of coordinates.
+
+\input{signal}
+\input{field}
+\input{extreme}
+\input{early}
+\input{late}
+\input{tangent}
+
+\begin{thebibliography}{9}
+\bibitem{three}
+ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{../three-bits/paper.pdf}{A single hidden unit learns
+three-bit parity by gradient descent}. Companion paper.
+\bibitem{ledoux}
+M. Ledoux. \emph{The Concentration of Measure Phenomenon}.
+American Mathematical Society, 2001.
+\bibitem{odonnell}
+R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,137 @@
+\section{Why fitting the output preserves the leader}\label{sec:coupling}
+A small mean-square perturbation across rows could still change
+which row grows first. Here it is important that an individual
+row has little influence on the predictions of all the others.
+The comparison in this section uses a separate dynamical system
+with that row removed.
+
+\begin{lemma}[Reduced path]\label{lem:reduced}
+Let $\bar Z$ solve \eqref{eq:reduced} from the initial input rows.
+Through $\tau_0$, simultaneously for the full list, and also
+for the list without $*$ through the longer interval of
+Section~\ref{sec:early}, we have
+\begin{align}
+ \max_i|\bar z_i-\zeta_i|+
+ \max_i|U_i-\sigma^{-2}r(\bar z_i)| &\le d^{-c}, \label{eq:slow}\\
+ \max_{i,\ 1\le j\le 4k+4}
+ \big|H_j(\bar z_i)H^\top U+ L_j(\bar z_i)P\big|
+ &\le d^{-c}, \label{eq:jets}\\
+ |P|+|\bar Z-\zeta|&\pl\sqrt{m/M}. \label{eq:average}
+\end{align}
+Moreover, if $i$ is removed, the reduced path on the other
+rows differs from their full-list path by at most $d^{-c}$ in
+Frobenius norm throughout the comparison. At the unused
+initial row $z_i^0$, for that deleted system denoted by a minus,
+\begin{equation}\label{eq:testjets}
+ |H_j(z_i^0)H_-^\top U_-+L_j(z_i^0)P_-|\pl M^{-1/2},
+ \qquad 0\le j\le 4k+4 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+All the statements involving a deletion are made simultaneously
+over polynomially many choices. In particular the random
+identity of the eventual winner creates no conditioning problem.
+For each system with one or two specified rows removed, stop
+the reduced flow when either Gram matrix leaves a fixed compact
+interval of positive eigenvalues (chosen with strict slack at
+initialization), or a row moves by more than $(\log d)^{30}$.
+If necessary set the auxiliary variables to zero when the
+initialization itself is bad. Up to $2\tau_c$ the stopped
+system and its coefficients then have polynomial size and
+polynomial Lipschitz constants in time, by the saddle equations.
+Independence from a missing row and \eqref{eq:rowmom} give
+simultaneously
+\begin{equation}\label{eq:missing}
+ |H_j(z_i^0)H_-^\top U_-|+|L_j(z_i^0)P_-|
+ \pl b^{-1}|H_-^\top U_-|+m^{-1/2}|P_-|+d^{-10k}
+\end{equation}
+for $j\le 10k+20$, using a polynomial grid fine enough that
+the time error is smaller than $d^{-10k}$. We only use this
+on events where the stopped paths have not reached the bounds.
+
+Here are details ensuring that the local differential estimates
+can be used between paths. If a state satisfies
+\eqref{eq:bootstrapjets}, then throughout a ball of radius
+$d^{-\alpha}$ in Frobenius norm about it, for any fixed
+$\alpha>0$, all the bounds there persist with an additive
+$d^{-\alpha}\poly$ error. Allow the reference neighborhood to
+expand by this radius. For the derivatives at the moving row,
+expand in the row displacement up to order $4k+4-j$ with
+$H^\top U,P$ fixed. The first omitted derivative, of total order
+$4k+5$, is bounded by \eqref{eq:rowop} times
+$O(\sqrt m\,\poly)$ and is $o(1)$. Terms coming from
+changes of $U,P,H^\top$ are bounded by \eqref{eq:lips} on the
+segment with doubled thresholds. The same argument works for
+the initial condition in \eqref{eq:bootstrapjets} on $U_i$.
+Continuity proves the ball assertion. Consequently
+\eqref{eq:lips} applies on short segments with the same
+powers of $h$.
+
+Consider first an interval on which \eqref{eq:bootstrapjets}
+holds and the maximum row error from $\zeta$ is below $d^{-\nu}$
+for small fixed $\nu>0$. By \eqref{eq:avg2} and
+\eqref{eq:gron}, Gronwall costs only a power of $\log d$.
+This gives \eqref{eq:average}. At any such full state delete
+one row $i$ but keep all other rows fixed. In the saddle system
+on the remaining rows, using the old $U$ restricted to those
+rows and the old $P$ incurs errors of size
+\[
+ |U_i|\left(|H_{\setminus i}H(\bar z_i)|+|L(\bar z_i)|\right)
+ \pl M^{-1/2}.
+\]
+Here the off-diagonal column bound follows from
+\eqref{eq:grams}. In formulas of this kind a row appearing as
+the right factor denotes its transpose. The change of the fitted
+pair on deletion is therefore $O(M^{-1/2}\poly)$.
+For the derivatives at the remaining rows the loss of the term
+$H(\bar z_i) U_i$ costs at most
+$\|H_1\||H(\bar z_i) U_i|\pl d^{-1/2}$ in aggregate and the
+same bound for higher derivatives. All other changes are
+bounded using \eqref{eq:stacks}. Thus the deleted state has
+\eqref{eq:bootstrapjets} with fixed slack in the doubled bounds,
+and the reduced vector field changes by $O(M^{-1/2}\poly)$
+in aggregate. Compare its evolution to the independently
+started deletion path. Until their distance reaches
+$M^{-1/4}$ the ball assertion and \eqref{eq:lips} apply.
+Gronwall using \eqref{eq:gron} bounds the distance by
+$O(M^{-1/2}\poly)$, closing this comparison and keeping the
+deletion path inside its stopping region.
+
+It follows in particular that $|P_-|\pl\sqrt{m/M}$ and
+$|H_-^\top U_-|\pl\sqrt m$. Equation \eqref{eq:missing} now
+gives \eqref{eq:testjets} even to order $10k+20$. This bound,
+up to order $4k+4$, continues to hold if we replace $z_i^0$
+by $\bar z_i$: use Taylor expansion, the logarithmic row
+displacement, and \eqref{eq:rowop} times $\sqrt m\,\poly$
+for the remainder. Moving the deleted system back to the
+other rows of the full state changes $H_-^\top U_-$ and $P_-$
+by at most $O(M^{-1/2}\poly)$ by \eqref{eq:lips} and
+\eqref{eq:stacks}. Restoring the row changes the other
+coefficients by this much as well. Thus the off-diagonal
+contributions and the low prediction at each row, including
+their tested derivatives, are $O(M^{-1/2}\poly)$. For $j\ge1$
+the remaining diagonal term has size at most
+$O(d^{-1/2}\poly)$ by \eqref{eq:rowop}. For $j=0$ isolate the
+diagonal term in the readout equation. By \eqref{eq:grams}
+and \eqref{eq:RE} this gives
+\[
+ |U_i-\sigma^{-2}r(\bar z_i)|\pl M^{-1/2}.
+\]
+The row equation now differs from \eqref{eq:scalar} at its own
+argument by $O(M^{-1/2}\poly)$. The rowwise Lipschitz bound
+$O(h^{2k-2})$ and \eqref{eq:gron} improve every maximum row
+error to $O(M^{-1/2}\poly)$.
+
+To initialize this continuation, the mean estimate \eqref{eq:avg1}
+uses no fitted derivative bounds, as is clear from its proof.
+It holds also at each initial deleted list. Thus
+\eqref{eq:missing} applies with the asserted improved right hand
+side at time zero. Even before bounding $U_i$ the change of the
+other fitted coefficients and $P$ on restoration is at most
+$O(M^{-1/2}|U_i|)$ up to logarithms. The $i$th equation gives
+$\sigma^2 |U_i|\le\poly+o(1)|U_i|$, hence the preceding improved
+bounds at initialization. Continuity proves all assertions,
+taking $\nu<\beta/4$. For the longer interval start from a
+list with the winner removed and apply the argument with one
+additional deletion, using the same simultaneous events.
+\end{proof}

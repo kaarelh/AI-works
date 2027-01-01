@@ -1,0 +1,375 @@
+\section{Spacing under a changing order}\label{sec:insertion}
+
+We distinguish the times of an ideal switching process
+from the times in the reference dynamics that model
+gradient descent. The ideal process already uses a
+joint fit and changes the cubic after every arrival.
+Define
+\[
+     v_-=v_0-W,\qquad v_+=v_0+W,\qquad
+     \Delta=\frac{q^{-5/2}}{\log m},\quad
+     \Delta_1=\frac{q^{-11/10}}{\log m},\quad
+                 s_K=(R_0/K)^4 .
+\]
+The two gap scales are different because each gate
+has only one closest competitor for its own discovery,
+but can be almost simultaneous with any of $q-1$
+other gates.
+
+\subsection{An ideal process and its gaps}
+
+For this process use only the initial rows with
+$1/2\le|g_i|/R_0\le2$ and direction within $1/q$
+of one of the initial signed maxima $\pm\theta_j$.
+Call these candidates for $j$. Run \eqref{eq:race}
+on each candidate from $g_i/R_0$ until $v_+$.
+When the first candidate reaches $s=s_K$, it wins
+its gate $j$. Put $j$ in $\act$ immediately and
+remove all candidates for that gate from this
+process. Continue with \eqref{eq:race} on the
+remaining candidates at their current positions,
+using the new cubic. Repeat, resolving any simultaneous
+arrival arbitrarily.
+
+Each continuing candidate stays within $C/q$ of
+the corresponding $\pm e_j$ under \emph{any} schedule
+of the other gates. Indeed in the log-radius clock
+the angular field has strictly negative symmetric
+derivative part in a small chart and size $O(q^{-1})$
+at the center. A large enough multiple of $1/q$ is
+thus an invariant bound. In particular
+$-\dot s=1+O(q^{-2})$. On \eqref{eq:localized}
+the first arrival is in $[v_0-W/2-o(W),v_0+W/2]$.
+Indeed any row with $B_{ij}\le v_0+C W$ in either
+cap has angle $O(\sqrt{q\log N/N})=o(q^{-1})$
+from the signed maximum and radius $1+o(1)$, by
+\eqref{eq:localized} and the quadratic gap of
+$J_\emptyset$. Such rows qualify, and until the
+first arrival the initial remaining time is exact.
+Every gate then wins by $v_0+2W/3$, since its initial
+fastest candidate retains speed $1+O(q^{-2})$ in
+decreasing $s$ over the remaining $O(W)$ horizon.
+
+\begin{lemma}\label{lem:gaps}
+With probability tending to one all the winning times
+$T_j^{\rm win}$ in the ideal process lie within $3W/4$
+of $v_0$. They are pairwise separated by at least
+$20\Delta$. At each win all remaining candidates for
+the same gate have $s\ge20\Delta_1$.
+\end{lemma}
+
+\begin{proof}
+We establish a radial density bound that allows the
+other gates to switch at arbitrary times. Fix a candidate
+angle, keep its gate active, and impose at most $q$
+switches of other gates on a deterministic schedule.
+Treat the starting radius $\rho$ as variable in
+$[1/2,2]$. Along any trajectory up to the threshold,
+$\partial_\rho s$ is negative with magnitude bounded
+above and below by positive constants. To prove this,
+differentiate at fixed times, writing $a=\partial_\rho s$,
+$u=\partial_\rho\theta$ in a fixed smooth chart.
+The symmetric derivative of the angular numerator
+$D_\act\nabla_{\rm sph}D_\act/12$ is uniformly
+negative definite here, and that numerator has
+size $O(q^{-1})$. Thus
+\[
+         |u|'\le -c |u|/s+C q^{-1}|a|/s^2,\qquad
+               s |u|\lesssim q^{-1}\sup |a|
+\]
+on every initial interval, by also using $\dot s<0$.
+The variations themselves are continuous through
+switches, and $u$ starts at zero. On each segment
+the derivative of $sJ_\act$ in $\rho$ is constant,
+by \eqref{eq:clockJ}. It differs from $a$ by
+$O(q^{-2}\sup|a|)$ by \eqref{eq:smallJ}.
+Across all switches it therefore changes by at
+most $C q^{-1}\sup|a|$. Absorption gives
+$a=-4\rho^{-5}+O(q^{-1})$, as claimed.
+
+It follows that arrival time decreases in radius
+at a rate bounded above and away from zero. One may
+extend the schedule by holding its last state fixed
+to define arrival after the horizon as well. This
+monotonicity follows by implicit differentiation on
+each piece. At a switch the arrival time is continuous
+with the same strict one-sided bounds, by transversality
+on both sides. In particular, for any fixed
+$t\in[v_0-W,v_0+W]$ and small $l>0$ with $Nl\le1$,
+\begin{equation}\label{eq:hazard}
+ \Pp\{\text{candidate arrives in }[t-l,t]\}
+     \ \lesssim\ Nl\ \Pp\{\text{candidate arrives by }t\}.
+\end{equation}
+These probabilities are over a fresh Gaussian draw
+conditional on the specified angle, counting radius
+outside $[1/2,2]$ as failure. The time-$t$ threshold
+is near radius one by $-\dot s=1+O(q^{-2})$.
+The time strip has radial width $O(l)$. Integrate
+the radial density proportional to
+$\rho^{|I|-1}\exp(-R_0^2\rho^2/2)$ over length
+$1/N$ on the winning side of the threshold. It
+varies by bounded factors across both intervals,
+which proves \eqref{eq:hazard}.
+
+For each row $i$ now condition on all other initial
+rows and run the process without it. This fixes
+the schedule up to the time its possible gate $j$
+wins there, or $v_+$ if it does not win. Before
+this deadline the others are unchanged by inserting
+$i$ so long as it has not arrived. Hence for any
+switch time $t$ of the omitted process up to and
+including this deadline, the right-hand probability
+in \eqref{eq:hazard} is at most the conditional
+probability of $i$ winning in the full process.
+Take this assertion only for angles belonging
+to $j$, and for switch times in the indicated
+window. Conditional ties with any prescribed switch
+have probability zero by radial strictness, which
+also rules out simultaneous wins in the full process
+by deletion and a union bound.
+
+Suppose in the full process row $i$ wins and a
+different gate wins within $20\Delta$ afterwards.
+Just before $i$ arrives, that next winner has
+$s\le s_K+C\Delta$ by the speed bound. In the process
+without $i$ there must therefore be a first switch
+within $C'\Delta$ after the arrival of $i$, possibly a
+replacement win of the same gate. On the localization
+event this time is in the required window. Thus $i$
+is in a strip in \eqref{eq:hazard} for one of at most
+$q$ possible switch times, with $l=C'\Delta$.
+Integrating over its angle and the other rows, then
+summing over $i$, gives total probability at most
+$C q^2 N\Delta=o(1)$ plus localization failure.
+Here the sum of the winning probabilities is at most
+$q$. For a competitor at $s<20\Delta_1$ on the
+same gate, that gate must win in the omitted process
+within $C'\Delta_1$ after row $i$ would arrive, by
+the uniform speed even through other switches.
+Only the single deadline for $j$ is needed. The
+bound is now $C q N\Delta_1=o(1)$, proving the lemma.
+\end{proof}
+
+\subsection{The centered reference equations}
+
+For a deterministic schedule on the learned subset use
+the reference system of \cite{clean} with the present
+cubics. On all coordinates it is
+\begin{equation}\label{eq:ref}
+ \frac{\dif\zeta}{\dif\tau}=\kappa\omega S(\zeta)\nabla S(\zeta),
+ \qquad S(z)=\gamma Q_\act(z)-\ell^\top z,\qquad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta\,\gamma Q_\act(\zeta).
+\end{equation}
+The smooth cutoff $\omega$ is one when the initial
+norm on $I$ and the displacement are both at most
+$2K$, and zero beyond $3K$ for either. Use a fresh
+standard Gaussian starting vector in the expectation,
+with no removals of rows and continuous evolution
+through the prescribed switches. Evaluate the path
+on each actual scaled initial row. Removing such
+a row from the analysis does not change this expectation.
+
+Only coordinates in $I$ move. We have $|\ell|\le N^{-1.9}$
+through $v_+$ on every schedule. Indeed $\gamma Q_\act$
+has bounded coefficient norm by Parseval and
+Lemma~\ref{lem:fit}. Initially the cross expectation is
+zero for each cubic by multilinearity. While $|\ell|\le1$,
+starting norm at most $N^{1/8}$ on $I$ yields displacement
+$O(qN^{-2}(1+|\zeta_I(0)|^5))=o(1)$, since the
+$\tau$ horizon is $O(qN^{-2})$. The remaining Gaussian
+tail with cutoff costs less than any inverse power
+of $N$ in fixed moments. Hence the changes of the
+covariance and cross expectations are $O(q^5 N^{-2})$
+by Gaussian moments on $O(q)$ bits, giving the bound
+by continuation as in \cite{clean}. The derivative
+between switches costs at most logarithmic powers.
+
+Consequently $y=\zeta_I/R_0$ obeys \eqref{eq:race}
+up to cutoff with $D_\act(y)$ replaced by
+\[
+        D_\act(y)-L^\top y,\qquad
+       L=\ell_I/(\gamma\Lambda R_0^2),\qquad |L|\le N^{-2.8}.
+\]
+We will use the order of the ideal process, allowing
+a schedule tolerance
+\[
+ \delta_a=N^{-5/2+a/q^{3/2}},\qquad 0\le a\le q.
+\]
+Use $\delta_a$ around the $a$th win, numbered from one.
+These tolerances are between $N^{-5/2}$ and $N^{-2}$
+for all sufficiently large $q$.
+
+\begin{lemma}\label{lem:order}
+Work on the events \eqref{eq:localized} and
+Lemma~\ref{lem:gaps}. For any prefix of the ideal
+wins, impose the same switches in the reference
+system with errors at most their respective
+tolerances. Omit each such
+winner by its crossing of $|\zeta_I|=K$ or its gate's
+switch, whichever comes first. Continue without
+a further switch up to the next crossing. If this is the
+$a$th win, it occurs on the next ideal winner at
+time $T_j^{\rm win}+o(\delta_a)$ in $v$, within $O(q^{-1})$
+in direction of $\pm e_j$. Omitting this row allows
+continuation through $T_j^{\rm win}+2\delta_a$ with
+no further crossing. After the last switch no crossing
+occurs through $v_+$. Bounds on retained rows apply
+also with additional row omissions.
+
+Along such lists there is an envelope $R_0\le h_0\le CK$
+for the norms on $I$ with
+\[
+              \int h_0^4\,\dif\tau\lesssim q^4\log N .
+\]
+In unit neighborhoods of retained rows the Frobenius
+bounds on the derivatives of $S$ of orders $l=0,1,2,3$
+are $C h_0^{3-l}$.
+\end{lemma}
+
+\begin{proof}
+Before $v_-$ no switches occur. Outside the fixed
+caps, radii stay bounded in $y$ by the uniform gap
+in Lemma~\ref{lem:peak}. Indeed for initial radius
+near one the deficit in absolute cubic persists for
+a fixed initial time by bounded speed, giving a fixed
+saving in the integral of $-\dot s\le1+O(N^{-2.8})$
+for radii bounded below. Starting with a fixed deficit
+in radius suffices as well by the radial bound alone.
+Small radii stay bounded by $\dot r\le C(r^5+N^{-2.8})$
+on bounded intervals. In the caps for radii starting
+near one, angular contraction persists under the small
+shift. Up to $v_-$ the time error in $v+\mathcal B(y(v))$
+is $O(N^{-2.8})$ by differentiating \eqref{eq:clockJ}.
+There is therefore no crossing by $v_-$.
+
+A row with $r(v_-)\le c W^{-1/4}$ for small enough $c$
+stays below $C W^{-1/4}$ throughout the remaining
+interval of length $2W$, by $\dot r\le C(1+r^5)$.
+All remaining rows had $B_{ij}\le v_0+C W$, so are
+candidates by the observation following
+\eqref{eq:localized}. Every winner is among these
+large rows, since at its cap the initial remaining
+time at $v_-$ was $O(W)$ by its ideal arrival time
+and speed. Each such candidate stays within $C/q$
+of its signed direction until its gate is removed.
+The extra angular perturbation in the log-radius clock
+is $O(N^{-2.8}/r^2)$ there.
+
+\paragraph{Stability of the event times.}
+Compare a candidate before its win or the removal of
+its gate on both schedules. Use subscripts 1 and 2
+for the ideal and perturbed paths. In angular chart
+coordinates put
+\[
+       S_0=|s_1-s_2|,\qquad
+       U_0=s_{\min}|\theta_1-\theta_2|,\quad
+                             s_{\min}=\min(s_1,s_2).
+\]
+Work from time zero until either threshold or either
+removal of that gate. Both radii are bounded below.
+Write $J(v)$ for the indicator that some other gate
+has switched on just one of the two schedules.
+With upper derivatives, on each time segment
+\begin{align*}
+ \dot S_0&\le C q^{-1} U_0/s_{\min}
+                      +C q^{-2} J(v)+C N^{-2.8},\\
+ \dot U_0&\le-c\,U_0/s_{\min}+C q^{-1} S_0/s_{\min}
+                      +C q^{-1} J(v)+C N^{-2.8}.
+\end{align*}
+For the first use \eqref{eq:peak} for both values
+and the angular derivative. For the second compare
+the two angular fields first with the common denominator
+$s_{\min}$, using their contraction and their size
+$O(q^{-1})$ when different. The denominator change
+costs $Cq^{-1} S_0/s_{\min}$ after multiplication by
+$s_{\min}$. The linear correction has cost
+$O(N^{-2.8})$ in these weighted equations by the
+radial lower bound.
+
+Thus $E=S_0+C_1 q^{-1}U_0$ for $C_1$ large satisfies
+\[
+       \dot E\le C q^{-2} E/s_{\min}
+                          +C q^{-2}J(v)+C N^{-2.8}.
+\]
+Here $\int \dif v/s_{\min}=O(\log N)$ since $s_{\min}$
+decreases with speed bounded below down to $s_K$,
+and $\int J\,\dif v\le q\delta_{a-1}$ when
+comparing the lists before win $a$. Therefore
+\[
+  E\lesssim N^{C/q^2}\big(N^{-2.8}+q^{-1}\delta_{a-1}\big)
+                                                 =o(\delta_a).
+\]
+This is the reason for the slowly increasing tolerances.
+It works for every rate of divergence of $q$.
+
+The bound and the speed lower bound give the crossing
+time for the next winner. Indeed if one path reaches
+$s_K$ first, the other has only $o(\delta_a)$ to
+travel in $s$. Every active candidate on a different
+gate still has $s$ at least a constant times $\Delta$
+at that win in the ideal process, by the win spacing
+and the speed lower bound through its own gate's win.
+Those on the same gate are at least $20\Delta_1$
+by Lemma~\ref{lem:gaps}. These bounds transfer with
+slack, preventing any earlier crossing by such rows.
+Over the mismatch interval for the current switch
+the bounded absolute speed of $s$ preserves all these
+lower bounds up to smaller constants. This argument
+applies inductively to every prefix, since it uses
+only the schedules and applies to a candidate up to
+the first switch of its own gate. For a schedule
+removing that gate slightly early the winner has
+also been omitted by that time.
+
+\paragraph{The remaining competitors.}
+At a switch, the other large candidates of the
+removed gate have $s\gtrsim\Delta_1$ and angle
+within $C/q$ of $\pm e_j$. While that angle stays
+within $q^{-4/5}$, \eqref{eq:removed} and bounded
+higher derivatives give
+\[
+     |D_\act(\theta)|\lesssim q^{-3/2},\qquad
+           |\nabla D_\act(\theta)|\lesssim q^{-4/5}.
+\]
+Indeed the quadratic remainder in value is
+$O(q^{-8/5})$. For $r\ge1$ the total change of $s$
+is at most $C W q^{-3}=o(\Delta_1)$, and the total
+angular drift is at most
+\[
+        C W q^{-3/2-4/5}/\Delta_1
+                     =O(q^{-6/5}\log q)=o(q^{-4/5}).
+\]
+The small linear corrections fit these bounds too.
+If $r$ falls below one it remains bounded on the
+remaining short horizon. This excludes any further
+crossing by such candidates, including after all
+switches. It also verifies that the cutoff did not
+interfere with any retained row, since the initial
+norms are $O(R_0)$ and the norm stays at most $K$
+until crossing.
+
+\paragraph{Envelope.}
+Before $v_-$ the maximum radius in $y$ is bounded by
+a constant times
+$1+\min(K/R_0,(v_--v)^{-1/4})$ since all large radii
+have $\dot r\gtrsim r^5$ through that endpoint.
+Afterwards on a segment ending at $v_1$ of the
+specified list take
+\[
+        \Delta^{-1/4}+\min(K/R_0,(v_1-v)^{-1/4})
+\]
+times a large constant. Inactive candidates and the
+small rows satisfy the first bound, and active large
+rows have the same lower speed as before. Multiplying
+by $R_0$ for $h_0$ gives
+\[
+   \int h_0^4\,\dif\tau\lesssim
+       q\big((q+1)\log N+ W/\Delta\big)
+                         \lesssim q^4\log N .
+\]
+Here the $q$ factor comes from $R_0^4 T/d^2$.
+For continuations with omitted winners use the extended
+endpoints, splitting there if necessary. The derivative
+bounds follow from the bounded coefficient norm of
+$\gamma Q_\act$. This proves the lemma.
+\end{proof}

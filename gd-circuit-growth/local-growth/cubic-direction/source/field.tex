@@ -1,0 +1,139 @@
+\section{A deterministic correction in the row equation}
+\label{sec:field}
+
+Let $g$ be a vector of $d$ independent standard normals.
+Use a fixed time interval $0\le \sigma\le B/L^2$ for
+a constant $B$ large enough to include all scaled times
+under consideration. A prime denotes $\sigma$ derivative
+in this and the next section. Define the deterministic
+vector $\ell(\sigma)$ and path $z(\sigma;g)$ together by
+\begin{align}
+ z(0;g)&=g,\qquad
+ \ell=(\E zz^\top)^{-1}\E zP(z),\notag\\
+ z'&=\kappa\,\omega\,
+         (P(z)-\ell^\top z)(\nabla P(z)-\ell).
+                                                         \label{eq:field}
+\end{align}
+The expectations are in $g$ only. The scalar cutoff $\omega$
+keeps rare trajectories bounded after the times that we will
+use. Put $D\ge 10$ fixed and
+\[
+     H(g)=1+|P(g)|+|\nabla P(g)|+\|D^2 P(g)\|_\Fr .
+\]
+Take $\omega\in[0,1]$ equal to one if
+$H(g),|z-g|,|g^\top\ell|$ are all at most $2 L^D$, and
+zero if any is at least $3 L^D$. Use a product of smooth
+cutoffs on these three quantities, even in the last two
+arguments and with bounded derivatives in $z,\ell^\top g$.
+We only follow individual rows up to $|z-g|=L^D$.
+The common correction makes the effective scalar response
+$P(z)-\ell^\top z$ orthogonal to $z$ in expectation.
+
+\begin{lemma}\label{lem:field}
+For all large $d$ this prescription has a unique solution
+on the indicated interval, with
+\begin{align*}
+   |\ell|&\le C L^{-2},&|\ell'|&\le C,&
+              \|\E zz^\top-I\|&\le C L^{-2}.
+\end{align*}
+The derivative $\ell'$ is Lipschitz with constant $\tf(1)$.
+For each fixed $j\ge1$, uniformly in time,
+\[
+ \E\big(|z'|^j+|P(z)|^j+|\nabla P(z)|^j\big)\le C_j,
+       \qquad \E\sup_\sigma|z-g|^j\le C_j L^{-2j}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Parseval and multilinearity, $\|D^3P\|_\Fr$ and all
+fixed moments of $H(g)$ are bounded independently of $d$.
+For the latter, first take second moments of each tensor
+entry and sum, then use Gaussian hypercontractivity at
+fixed degree \cite{odonnell}. We also have $\E gP(g)=0$.
+
+For fixed $d$, existence and uniqueness hold locally by
+the ordinary differential equation theorem in the space of
+square-integrable vector functions of $g$. More explicitly,
+in the expectation defining $\ell$ one can replace $P(z)$
+by $P(g)$ plus the increment $P(z)-P(g)$ smoothly cut off
+outside $H(g)\le4 L^D$, $|z-g|\le4L^D$, keeping it
+unchanged within the two $3L^D$ bounds. This is a Lipschitz
+map into $L^2$, by Taylor expansion of the cubic.
+The right side of the row equation is then locally Lipschitz
+where the Gram matrix is invertible, since
+$\|g^\top\Delta\ell\|_2=|\Delta\ell|$ and on the cutoff
+all polynomial terms are bounded. Along the resulting paths
+the extra cutoff in the expectation is immaterial: if
+$H(g)\ge3 L^D$ there is no motion, and $|z-g|\le3 L^D$
+by uniqueness in the individual row equation.
+
+To get uniform estimates first require
+$\|\E zz^\top-I\|\le1/2$ and $|\ell'|\le K$ for large fixed
+$K$. The calculation below applies at time zero as well.
+Then $\ell(0)=0$, $|\ell|=o(1)$, and
+\[
+        H_1=H(g)+\int_0^\sigma |g^\top\ell'(u)|\,\dd u
+\]
+has all fixed moments bounded independently of $K$ for
+large $d$, since $K B/L^2\le1$.
+On $H_1\le L^{1/8}$, while $|z-g|\le1$, Taylor expansion
+gives $|z'|\le C H_1^5$. Thus the latter displacement
+bound persists and $|z-g|\le C B H_1^5/L^2$.
+On the exceptional set use the cutoff bounds
+$|z'|+|z-g|\le\tf(1)$, the polynomial expansion at $g$,
+and arbitrarily high fixed moments of $H_1$. This proves
+the stated moment estimates, with constants independent
+of the provisional $K$. They give
+$\|\E zz^\top-I\|\le C L^{-2}$ by Cauchy--Schwarz against
+unit projections. Differentiate the defining equation for
+$\ell$, again testing its derivative against unit vectors.
+The moment bounds on $z',P(z),\nabla P(z)$ and the bounded
+Gram operator give $|\ell'|\le C$, so large $K$ suffices.
+This proves continuation.
+Finally the cutoff equation gives $\|z''\|_{L^2}\le\tf(1)$
+by differentiation, since $g^\top\ell'$ has bounded
+second moment. Differentiating the expectations once more
+gives the asserted Lipschitz bound.
+\end{proof}
+
+\paragraph{Empirical versions.}
+Draw $m$ independent initial rows $w_i^0=g_i/\sqrt d$
+and use the same deterministic $\ell$ for all of them.
+Set $\bar w_i=z(\sigma;g_i)/\sqrt d$ and stack them as
+$\bar W$. Write $\bar B$ for the matrix with rows
+$b(\bar w_i)^\top$ and
+\[
+       t_i^{\rm ref}=\nu d^{-3/2} P(z_i),\qquad
+       U^{\rm ref}=\frac{\nu}{cd}\ell,\qquad
+       a_i^{\rm ref}=\frac{\nu}{\rho d^{3/2}}
+                            (P(z_i)-z_i^\top\ell) .
+\]
+With high probability, uniformly through the interval and
+also after deleting any one row,
+\begin{align}
+ \|\bar W-W^0\|_\Fr&=o(\sqrt M),&
+ |t^{\rm ref}|+|a^{\rm ref}|&\le C\sqrt M/d,\notag\\
+      \left|\bar B^\top a^{\rm ref}\right|
+             &\le \tf\left(\sqrt M/d+M/d^{3/2}\right).
+                                                      \label{eq:refmom}
+\end{align}
+Indeed the summands in $\sum z_i(P(z_i)-z_i^\top\ell)$
+have mean zero. The sum has norm $\tf(\sqrt{md})$
+simultaneously in time. To check this, work on a mesh of
+spacing $d^{-10}$. Each coordinate of each summand is
+bounded by $\tf(1)$ outside an event of probability smaller
+than any inverse polynomial by the cutoff, Gaussian tails
+and fixed-degree hypercontractivity. Truncate on that event,
+use Cauchy--Schwarz for the negligible bias and apply
+Hoeffding's inequality and a union bound. The same estimates
+on the squared displacement, $P(z_i)^2$ and $(z_i^\top\ell)^2$
+using Lemma~\ref{lem:field} give the first line.
+All quantities interpolate using the cutoff and polynomial
+bounds on $g_i$. A single deletion does not affect the
+estimates. Finally $\bar B=c\bar W+\tf(\sqrt{M/d})$ in
+operator norm, since a single centered difference gives
+$b(w)=w\E\phi'(w^\top X)+\tf(1/d)$ in Euclidean norm at
+these rows, whose entries and norm discrepancies are
+$\tf(1/\sqrt d)$. The scalar slope differs from $c$ by
+$\tf(1/\sqrt d)$ by Gaussian replacement. This proves
+the second line of \eqref{eq:refmom}.

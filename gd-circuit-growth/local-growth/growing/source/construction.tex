@@ -1,0 +1,145 @@
+
+\section{A Boolean example with a growing number of gates}
+\label{sec:construction}
+
+There is an explicit obstruction to using the regression
+labels unchanged for a classification problem: $Z_q$ can
+be as large as a constant times $\sqrt q$ on rare inputs.
+Here is one way to make Boolean labels that preserve
+the specified correlations. The construction is an
+existence result for a family of learning problems.
+The learner still sees only input-label pairs.
+
+\begin{corollary}\label{cor:boolean}
+For every sufficiently large $q$ there are deterministic
+Boolean rules $Y$ using the $5q$ hidden bits and $O(q)$
+additional bits, computable by Boolean circuits of size
+polynomial in $q$, with
+\[
+       \Pp\{Y\ne\sign Z_q\}=o(1).
+\]
+They obey \eqref{eq:cond} with zero linear part and
+$b_q\to\sqrt{2/\pi}$. In the regime of Theorem~\ref{th:growing},
+after the transition the network has sign error $o(1)$
+on these clean labels and squared error $1-2/\pi+o(1)$.
+Every classifier ignoring any fixed positive fraction
+of the blocks has error bounded away from zero.
+\end{corollary}
+
+\begin{proof}
+First work on just the $5q$ bits. Put $s=\sign Z_q$
+with either assignment at zero. We claim
+\begin{equation}\label{eq:herm}
+            \|\pr(s-\sqrt{2/\pi}\, Z_q)\|_2=o(1).
+\end{equation}
+For fixed $l$ let $U_l$ be $q^{-l/2}$ times the sum
+of products of the $g_j$ on ordered $l$-tuples of
+distinct blocks. Then
+\[
+         U_l=\mathrm{He}_l(Z_q)+o(1)\quad\text{in }L^2 ,
+\]
+where $\mathrm{He}_l$ are the probabilists' Hermite
+polynomials. Indeed compare coefficients through
+degree $l$ in the formal series
+$\prod_j(1+t g_j/\sqrt q)$ and $\exp(tZ_q-t^2/2)$.
+The logarithms have identical linear coefficient,
+second coefficients differing by $o(1)$ in all fixed
+moments by the law of large numbers and boundedness,
+and terms of every fixed larger order tending uniformly
+to zero. The coefficients after exponentiation thus
+differ by $o(1)$ in second norm by bounded moments of
+$Z_q$. For odd $l\ge3$, every character in $U_l$
+has at least three bits from each of at least three
+blocks. Hence $\pr U_l=0$.
+
+Approximate the normal sign function in Gaussian
+$L^2$ by a fixed odd Hermite sum with linear coefficient
+$\sqrt{2/\pi}$, using completeness of Hermite polynomials.
+The same error holds up to $o(1)$ at $Z_q$ by the
+central limit theorem and uniform integrability from
+the bounded moments. Use the preceding projection
+observation and then let the approximation error tend to
+zero. This proves \eqref{eq:herm}.
+
+\paragraph{Exact moment correction with a uniform bound.}
+Use the following elementary fact. For any degree-seven
+subspace spanned by Walsh characters, with projection
+$P_0$, and any $p$ in that space, one can correct its
+moments by a function of sup norm at most $4\cdot3^7\|p\|_2$.
+Indeed clip $p$ to the range
+$[-2\cdot3^7\|p\|_2,2\cdot3^7\|p\|_2]$.
+The removed part has second norm at most
+$\|p\|_4^2/(2\cdot3^7\|p\|_2)\le\|p\|_2/2$
+by cube hypercontractivity. Project that remainder,
+repeat and sum the clipped terms, ending with zero if
+the residual ever vanishes. The resulting function
+has projection $p$. This is the bounded-extension
+argument for these low-degree moments.
+
+Let $e_q$ denote the norm in \eqref{eq:herm}. Take
+$\rho_q=(e_q+1/q)^{1/2}$, and choose $b_q$ so that
+$b_q Z_q$ has coefficients with denominator dividing
+$2^q$ and $b_q=(1-\rho_q)\sqrt{2/\pi}+O(\sqrt q\,2^{-q})$.
+Indeed $\tanh(l\log 2)$ is rational for all integer
+$l$, so the coefficients of $P V_j$ have a fixed
+common denominator. Round $b_q/(b_H\sqrt q)$ to a
+multiple of that denominator times $2^{-q}$.
+The projection correction needed for $(1-\rho_q)s$
+to agree with $b_q Z_q$ on the list is of size
+$O(e_q+\sqrt q\,2^{-q})$ in second norm.
+The bounded construction just given adds $o(\rho_q)$
+in sup norm. Thus there is a function $f_1$ of
+sup norm at most $1-\rho_q/2$ with the exact projection.
+
+We may take $f_1$ to depend only on the histogram
+of the signed block sums, by averaging over all block
+permutations and all within-block permutations in the
+signed coordinates. These preserve the chosen subspace
+and the required projection, and also preserve closeness
+to $s$ in sup norm. There are at most $(q+1)^6$
+histograms. Round this table to multiples of $2^{-q}$
+to give $\bar f_1$, then put
+\[
+               f_2=\bar f_1+b_q Z_q-\pr\bar f_1.
+\]
+The final correction in sup norm is $O(q^7 2^{-q})$
+since there are $O(q^7)$ characters on the list and
+each coefficient error is at most $2^{-q}$. Hence
+$|f_2|\le1$, $f_2=s+o(1)$ uniformly, and $\pr f_2=b_q Z_q$.
+The values are dyadic with denominators dividing $2^{6q}$
+by the $5q$-bit average in each Fourier coefficient.
+
+Use $6q+1$ address bits to return $+1$ with conditional
+probability $(1+f_2)/2$, returning $-1$ otherwise.
+Each address bit is the product of four fresh signs,
+so every Fourier term involving the address uses at
+least four outside bits. This gives a deterministic
+Boolean rule on the expanded input with exactly the
+required moments. The histogram table, $O(q^7)$
+signed monomials, rational additions and binary
+comparison all use polynomial-size circuits with
+$O(q+\log q)$-bit numbers. The circuit claim is
+nonuniform. Conditional disagreement with $s$ is
+uniformly $o(1)$.
+
+\paragraph{Test error.}
+Theorem~\ref{th:growing} gives output $b_q Z_q+o(1)$
+in second norm. Since $Z_q$ converges in law to a
+standard normal and $b_q$ tends to a positive constant,
+the sign error against $s$ vanishes by first discarding
+a small neighborhood of zero. The squared error against
+$Y$ is $1-b_q^2+o(1)$ by the moment identity.
+Finally, if at least $\delta q$ blocks are missing,
+condition on the other blocks and all other input bits.
+With probability bounded below their observed partial
+sum divided by $\sqrt q$ is in $[-2,2]$ by Chebyshev.
+The missing normalized sum has fixed positive probabilities
+of lying above two and below minus two, uniformly for large
+$q$, by the central limit theorem and $\delta>0$.
+This bounds error on $s$ below, hence also on $Y$.
+\end{proof}
+
+The moment correction is important. The result does
+not automatically transfer to training on $s$ itself:
+even a perturbation small in $L^2$ may alter a later
+discovery after a previous one has been fitted.

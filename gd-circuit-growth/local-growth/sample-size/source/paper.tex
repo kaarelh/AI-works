@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How many examples does a tanh network need to learn parity?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\title{How many examples does a tanh network need to learn parity?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\emp}[2]{\langle #1,#2\rangle_n}
+\newcommand{\ssm}{d^{-c}}
+\newcommand{\Gram}{\mathcal G}
+\newcommand{\orth}{\mathcal Q}
+\newcommand{\Proj}{\Pi_n}
+\newcommand{\Eo}{\mathsf E}
+\newcommand{\refpath}{\zeta}
+\newcommand{\opn}{\mathrm{op}}
+\begin{abstract}
+We prove a sample bound for learning parity by full-batch
+gradient descent with Gaussian initialization. For an unknown
+product of $k$ fair bits in dimension $d$, $d^{k+\epsilon}$
+examples suffice for each fixed $\epsilon>0$.
+One tanh hidden layer, a linear readout and the same learning
+rate for every entry suffice. The network can have polynomially
+more parameters than examples. For $k=3,5,7$ we obtain vanishing
+test mean squared error, and for every fixed odd $k\ge3$ the
+same conclusion holds at a sufficiently small constant slope
+inside tanh. We allow independent label noise. We also obtain
+a nearly cubic sample bound for discovering a growing sequence
+of hidden gates from their final outputs. The proof studies
+the empirical dynamics directly, conditioning on one reused
+sample throughout the competition among neurons.
+\end{abstract}
+
+\section{A sample bound for a nonlinear transition}
+On independent fair signs $X_1,\ldots,X_d$ the clean rule
+$f$ is a product of $k$ distinct bits, possibly negated.
+Observe independent examples $(X,Y)$ with $Y\in\{-1,1\}$ and
+$\E[Y\mid X]=\nu f(X)$ for fixed $0<\nu\le1$.
+A label is incorrect with probability $(1-\nu)/2$.
+Use
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi(t)=\tanh(\lambda t),\quad
+ w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m)
+\]
+with all initial entries independent. Update the physical
+$w_i,a_i$ simultaneously at rate $\eta$ by full-batch gradient
+descent on $\Emp (F-Y)^2/2$, the half squared error on one
+sample of size $n$. Time is steps times $\eta$, rounded to a
+nearest step when necessary. Measure test error by
+$\mathcal R=\E_X(F(X)-\nu f(X))^2$. At zero noise this is the
+usual test mean squared error; in general the squared error
+against another noisy label is $1-\nu^2+\mathcal R$.
+
+\begin{theorem}\label{thm:main}
+Fix odd $k\ge3$, $\lambda>0$, $\epsilon>0$ and
+$-1/100\le\alpha\le1/100$. Take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad n\ge d^{k+\epsilon},
+ \qquad 0<\eta\le d^{-200k}
+\]
+with $n,\eta^{-1}$ polynomial in $d$. For standard normal $G$
+let $\sigma^2$ be the squared error of projecting $\phi(G)$
+on polynomials of degrees less than $k$, and put
+\[
+ t_c=\frac{\sigma^2 d^{k-1}}
+          {2(k-1)\nu^2(\E\phi^{(k)}(G))^2}
+            \left(\frac{k}{2\log m}\right)^{k-1}.
+\]
+Fix any sufficiently small constant $s>0$. Stop when
+$\max_i|w_i-w_i^0|$ first reaches $s$, then train for another
+$\log\log d$ units of elapsed time. Cap the total time at
+$d^k$. With probability tending to one:
+\begin{enumerate}
+ \item Through any fixed fraction in $(0,1)$ of $t_c$,
+ $\mathcal R\ge\nu^2-o(1)$; at that fraction
+ $\mathcal R=\nu^2+o(1)$.
+ \item The threshold is reached and the final time is
+ $(1+o(1))t_c$. At that time $\mathcal R\le \nu^2-c_0$
+ for a constant $c_0>0$.
+ \item The final $\mathcal R$ tends to zero for $k=3$
+ at any slope, for $k=5,7$ at unit slope, and for each
+ fixed odd $k\ge3$ at all sufficiently small fixed slopes.
+\end{enumerate}
+The five- and seven-bit conclusions at unit slope use a
+computer-assisted inequality in \cite{mono}.
+\end{theorem}
+
+Thus, for example, one may take $\alpha=1/100$ and
+$n=\lceil d^{k+1/200}\rceil$, with more adjustable entries
+than examples. At $\alpha<0$ even the best predictor in the
+initial tangent space has $\mathcal R\ge\nu^2-o(1)$, by
+permutation invariance and the dimension bound $m(d+1)=o(d^k)$.
+In the whole range a refit of the initial readout alone
+has the same obstruction. These arguments sum squared
+projections of the orthonormal degree-$k$ characters onto
+the random subspace and apply Markov's inequality.
+We do not claim a sample improvement over explicitly fitting
+all degree-$k$ monomials.
+
+\paragraph{Why the sample size is delicate.}
+The initial correlation that drives a typical row is only of
+order $d^{-k/2}$. At the stated sample size an estimate for
+one fixed row is accurate, but the sample is reused for a long
+adaptive trajectory. We condition on the data and compare
+systems with individual neurons deleted. This keeps the missing
+neuron independent of the other trained rows. We also separate
+the initial random readout from the much smaller coefficients
+that drive specialization. The latter step lets the width
+cross the point where the parameter count is of order $d^k$.
+
+We use the population reduction for parity in \cite{parity},
+especially its estimates for random rows and the competition
+of independent scalar equations. We provide the empirical
+bounds, the changes in the dynamical comparison, and the
+generalization argument here. Section~\ref{sec:list} applies
+the same estimates to a sequence of hidden gates. Both
+results concern specified observation times. They leave open
+the behavior at much later times.
+
+\input{setup}
+\input{sample}
+\input{evolution}
+\input{emergence}
+\input{transfer}
+\input{orders}
+
+\begin{thebibliography}{9}
+\bibitem{parity}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../parity/paper.pdf}{\emph{How a tanh neuron learns parity}}.
+\bibitem{scalar}
+Same authors,
+\href{../single-neuron/paper.pdf}{\emph{Can one tanh neuron finish
+learning parity?}}
+\bibitem{mono}
+Same authors,
+\href{../monotonicity/paper.pdf}{\emph{Learning parity on five
+and seven bits}}.
+\bibitem{list}
+Same authors,
+\href{../chain/paper.pdf}{\emph{How gradient descent discovers a hidden decision list}}.
+\bibitem{impact}
+Same authors,
+\href{../list-impact/paper.pdf}{\emph{Every stage of a hidden decision list improves the prediction}}.
+\bibitem{tropp}
+J.~A. Tropp, \emph{An Introduction to Matrix Concentration
+Inequalities}, Foundations and Trends in Machine Learning 8
+(2015), 1--230.
+\end{thebibliography}
+\end{document}

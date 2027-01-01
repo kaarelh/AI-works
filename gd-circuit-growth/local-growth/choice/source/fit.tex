@@ -1,0 +1,195 @@
+\section{Preservation of the order by training}
+
+We follow the proof of Theorem 1 of \cite{beyond}.
+We verify here the changes for unequal weights.
+In particular, the estimates below refer to the
+cubic of the actual label, not to the cubic of an
+unweighted vote.
+
+\paragraph{Control of the fit.}
+All single-gate conditions for $U$ are the same.
+Only $U_{q,j}$ now varies with $j$ in
+\eqref{eq:block}. Fit each $U_{q,j}$ at its own
+local minimizer near the single-gate parameters.
+For a set $\act$ of previously assigned blocks the
+normalized objective on those neurons is
+\[
+        \tfrac12\left\|P f/\gamma-
+               \sum_{i\in\act} A_i P\phi(u_i^\top X)\right\|_2^2 ,
+\]
+with physical readout $\gamma A_i$. The template
+consists of the placed single-gate minimizers.
+The equilibrium estimates of \cite{beyond} apply:
+the Hessian is between two positive constants on
+a fixed small ball, and the equilibrium differs
+from the template by $O(q^{-1})$ in total norm,
+$O(q^{-3/2})$ per row and $O(q^{-2})$ in the
+restriction of each row to any one external block.
+For clarity the proof uses only the single-gate
+error $O(q^{-1})$ and uniform block costs following
+\eqref{eq:smooth}. Indeed the external gradient on
+one block uses costs $2,3$, hence norm $O(q^{-2})$
+after division by $\gamma$. The residual external
+Hessian terms cost $O(q^{-1})$ for two directions
+on the same external block and $O(q^{-3})$ on two
+different external blocks. The diagonal template
+Gram and strong convexity calculation there do not
+require identical internal coefficients. The uniform
+derivative tests use the revealed-block version of
+\eqref{eq:smooth} by averaging over a random order,
+which assigns each block each position with equal
+probability independently of its strength.
+
+Write $Q_\act$ for the signed cubic of the remaining
+normalized projected residual. For a unit direction
+with length $u$ outside block $j$, the active and
+removed estimates of \cite{beyond} are therefore
+unchanged:
+\begin{align*}
+ j\notin\act,\ u\lesssim q^{-3/2}:\quad&
+  |Q_\act-Q|\lesssim q^{-9/2},\quad
+       |\nabla(Q_\act-Q)|\lesssim q^{-3},\\
+ j\in\act,\ u\le q^{-9/10}:\quad&
+  |Q_\act|\lesssim q^{-1},\qquad
+                   |\nabla_{\rm out}Q_\act|\lesssim q^{-3/2}.
+\end{align*}
+In the first line each fitted row contributes a value
+bounded by a constant times the cube of
+$|z_{I_i}|+q^{-2}+u q^{-3/2}$ on a unit vector $z$,
+and a gradient bounded by the square. For the second
+line the internal fitting error $O(q^{-1})$ has no
+external gradient. This is why gate interactions in
+the vote can shift the network prediction without
+substantially rearranging the order.
+
+\paragraph{Timing.}
+Take $W=200\log N/L$, $\Delta=q^{-5/2}/L$,
+$K=N^{200}$. The spacing estimates of \cite{general}
+hold with the times $B_j$ of the preceding section.
+For the cross-block spacings use the simultaneous
+exponential coupling. Each time $B_j$ in the window
+has density $O(L)$ under the coupled ideal law,
+so the union cost for a pair gap at most $10\Delta$
+is $O(q^2 L\Delta)=o(1)$. The same argument costs
+$O(q L\Delta)=o(1)$ to avoid any fixed finite list of
+observation times to this precision. For the within-block
+spacings, conditional on a winning time $B_j=v$ and
+its row, the other times for the same block have
+their individual distribution truncated below $v$.
+The required gap is
+\[
+          h_j=\frac{v_0+W-v+1/L}{q(200\log N)^2}.
+\]
+The failure cost is $O(L h_j m F_j(v))$ by
+\eqref{eq:tail}. On the localized interval
+$Lh_j=O(1/(q\log N))$ and the truncated expectation
+of $mF_j(B_j)$ there is at most one by the survival
+probability. This proves the required spacing
+simultaneously by summation over $j$.
+
+In the schedule comparison through $v_0+W$, the
+radial and angular fields in each initial cap now
+have height $\Lambda_j/\bar\Lambda=1+O(1/L)$.
+This affects the initial times, which we computed
+with these exact heights. The initial norm bound
+$1+O(pq\log N/N)$, the initial gap off the caps and
+angular contraction hold as in \cite{beyond}.
+Before $v_0-W$ the remaining-time function in each
+cap is $\rho_j^2 r^{-4}J(\theta)$. Its derivative
+along the corresponding homogeneous field is $-1$,
+and its angular derivative is bounded by a constant
+times $r^{-4}$ times distance from $e_j$. Thus the
+centering perturbation $O(N^{-2.8})$ has the same
+effect as in that proof. In the last window the
+large candidates are within
+$O(\sqrt{pq\log N/N})=o(q^{-3/2})$ of their peaks
+at entry by the same radial bound and quadratic
+growth of $J$. The additional relative height
+$O(1/L)$ is absorbed by $O(pq\log N/N)$ in
+that localization. In the active cap the total clock
+change due to previous discoveries and centering
+is still
+\[
+              O(N^{-2.8}+W q^{-9/2})=o(\Delta)
+\]
+by the active estimates and persistence of the
+angular bound $O(q^{-3/2})$. As in \cite{beyond},
+after removal of $j$ the competing inverse fourth
+powers start above a constant times $h_j$ and
+change at rate $O(q^{-2})$ over at most
+$O(q(\log N)^2 h_j)$ remaining time. The external
+angular speed bound
+$C r^4(q^{-5/2}+q^{-2}u)$ keeps these angles inside
+$u\le q^{-9/10}$. This verifies the schedule and
+the same integrated envelope bound.
+
+\paragraph{Reused-sample training.}
+The empirical transfer and assembly in \cite{beyond}
+now apply without further changes. Specifically the
+label remains bounded with the same support and
+$\gamma\asymp q^{-1/2}$. The residual label after
+subtracting the fitted physical neurons is bounded
+by $C\sqrt q$, with physical Hessian between $c/q$
+and $C$. The old and fresh gradient comparisons use
+the uniform test bounds above, including
+$O(q^{-3/2})$ for the external derivative vector
+along the fresh single-block path by the block
+costs. These estimates depend on no equality between
+the $U_{q,j}$. The empirical net dimensions, number
+of schedules, single-discovery time bound
+$O(N^2 K^{-4}+q N/T)=o(\Delta)$ and total stability
+exponent are unchanged. Each scheduled arrival
+therefore gives exactly one recorded neuron within
+$o(\Delta)$ in $v$ time, since the initial scaled
+length on $I$ is $O(\sqrt N)$, the reference reaches
+$K$ there, and a fixed positive displacement follows
+within this same time bound. Other bulk rows move
+by at most $(K+O(\sqrt N)+o(1))/\sqrt d$ until their
+own growth interval. The stop in \eqref{eq:stop}
+falls after all these intervals and before $T(v_0+W)$.
+The final parameter error per assigned row is
+$O(q^{-1})$ from the placed gate by \eqref{eq:block},
+the equilibrium shifts and the inverse-power tracking
+error. This proves the wiring assertion because
+$b/\sqrt l\ge b/\sqrt q$, and proves the claim
+about the order by the spacing bounds.
+
+\paragraph{Test error.}
+At every specified observation time outside the
+growth and relaxation intervals the prediction is
+within $o(1)$ in second norm of
+\[
+                        \frac{\beta}{\sqrt q}
+                            \sum_{j\in\act} g_j .
+\]
+Indeed the population linear component costs
+$O(q^{-1})$ by the singleton estimate. Internal fit
+errors have norm $O(q^{-1})$ per block before
+physical readout scaling, and the joint displacement
+has total norm $O(q^{-1})$. Use the prediction
+comparison of \cite{beyond} with the same template
+bounds for any subset. The exponential clock coupling
+and spacing prove the simultaneous assertion on the
+sets. Independence in the ideal experiment gives
+$|\act|/q=a(x)+o(1)$ in probability for each fixed
+$x$. These fractions are bounded away from zero and
+one at fixed $x$.
+
+For the fresh input the two normalized sums over
+$\act$ and its complement converge jointly to
+independent standard normals, uniformly for such
+fractions, by the bounded third moments. The full
+weighted vote differs from the unweighted score
+after normalization by $O(1/L)$ in second norm, so
+the signs agree with probability tending to one.
+In the Gaussian calculation the correlation between
+the standardized partial and full sums is
+$\sqrt{|\act|/q}$. The sign disagreement thus has
+the stated limit by rotation invariance. The inner
+product of the prediction and the label is
+$\beta^2|\act|/q+o(1)$ by conditioning on the
+full normal sum, and this also equals the second
+moment of the prediction up to $o(1)$. This gives
+the squared error. The same conclusions at the
+stop, when all gates have been fitted, follow from
+the single normal limit. This proves both theorems.

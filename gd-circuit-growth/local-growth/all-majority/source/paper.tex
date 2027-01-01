@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The learning curve of a hidden majority vote},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\epsilon}
+\newcommand{\loss}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{The learning curve of a hidden majority vote}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We analyze a fully connected tanh network trained by gradient
+descent on the majority of $k$ unknown signed input bits.
+We allow every odd $k$ from five to the full input dimension.
+Initial learning gives the best linear prediction. After a
+neuron specializes in the vote, the test mean squared error
+falls as $\min(t^{-1/3},k/t)$ in elapsed time $t$ since the
+neuron reached fixed displacement, up to $t=\log\log d$
+in dimension $d$. The change of rate occurs when the neuron
+begins to resolve the smallest nonzero margin of the vote.
+
+We use one hidden layer of width slightly above $d^2$, Gaussian
+fan-in initialization, one common step size for all entries
+and one reused sample of $d^{3+\epsilon}$ independent uniform
+inputs. A companion theorem reduces the prediction to a
+one-neuron flow with a Gaussian noise coordinate and a
+continually adjusted linear fit. We prove convergence of that
+flow and obtain matching rates uniformly in the vote size.
+The proof includes a computer-assisted verification of scalar
+inequalities for Gaussian averages.
+\end{abstract}
+
+\section{What squared-loss training learns}
+
+Let $X$ be uniform on $\{-1,1\}^d$. Pick any odd number
+$k=k(d)$ between five and $d$. Pick any $k$ distinct input
+bits and signs on them, writing them as $X_1,\ldots,X_k$
+after permutation and sign changes. Define
+\[
+             S=k^{-1/2}\sum_{i=1}^k X_i,\qquad
+             Y=\sgn S,\qquad p_k=\E|S|.
+\]
+Training sees only labeled examples. The best linear
+prediction $p_k S$ already gives every sign correctly.
+But its mean squared error $1-p_k^2$ is bounded away from
+zero. How does a network trained on squared loss go on to
+learn the \emph{values} of the vote?
+
+Take the bias-free network and initial weights
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+    \qquad \phi=\tanh,\qquad
+       w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m),
+\]
+all independent. Train all entries together by full-batch
+gradient descent on half the sample mean squared error,
+using one sample of $n$ independent pairs. Use constant
+step size $\eta$, common to all entries. For fixed
+$0<\alpha\le1/100$ and $\eps>0$ take
+\[
+       m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\eps},
+       \qquad 0<\eta\le d^{-600},
+\]
+with $n,\eta^{-1}$ polynomial in $d$.
+Elapsed time is step size times step count, rounding times
+to a step. Write $F_t$ for the predictor at time $t$ and
+$L(F_t)=\E_X(F_t(X)-Y)^2$ on a fresh input given the run.
+For a standard normal $G$, set
+\[
+  \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+  c_3=-\E\phi'''(G)>0,\qquad
+  \lambda_k=\frac{k-1}{6k}p_k,\qquad
+  t_*=\frac{\sigma^2 d^2}{48 c_3^2\lambda_k^2\log^2 m}.
+\]
+Indeed $\sigma^2>0$ by nonlinearity, and
+$\E\phi'''(G)=\E(G^2-1)\phi'(G)<0$ by strict decrease of
+$\phi'$ in $|G|$.
+
+\begin{theorem}\label{thm:main}
+Fix any sufficiently small $s_0>0$ and let $t_0$ be the
+first time any hidden row has moved Euclidean distance
+at least $s_0$ from its initialization. With probability
+tending to one the following hold.
+\begin{enumerate}
+ \item $t_0=(1+o(1))t_*$. At any fixed fraction of $t_*$
+ strictly between zero and one, $F_t=p_k S+o(1)$ in test
+ root mean square. No step up to that fixed fraction improves on $1-p_k^2$
+ by a constant.
+ \item For a sufficiently large fixed $T$ and simultaneously
+ for all $T\le t\le\log\log d$,
+ \[
+           L(F_{t_0+t})\asymp\min(t^{-1/3},\,k/t).
+ \]
+ The constants are independent of $k,d,t$.
+ \item Every prediction in the affine linearization of the
+ network at initialization has test mean squared error at
+ least $c-o(1)$ for an absolute constant $c>0$.
+\end{enumerate}
+\end{theorem}
+
+The second assertion gives vanishing error at the endpoint
+even as $k$ grows. In the limiting one-neuron problem the
+two rates cross at $t$ of order $k^{3/2}$. Only the first
+rate may be visible in the time interval of our network
+comparison. The sample size can be smaller than the number
+of network parameters, but it is large compared with the
+requirements of learning a simple vote by other methods.
+The theorem concerns what this training procedure does.
+
+We use the first-feature theorem of \cite{first}, which
+applies to arbitrary labels at these widths. We give the
+application in Section~\ref{sec:reduction}. The main issue
+is then proving that the one-neuron flow actually converges
+to zero error. The best linear fit is continually subtracted
+from the neuron. This changes both the signal and the
+penalty for dependence on the Gaussian coordinate, and can
+in principle allow a very large readout multiplying a tiny
+nonlinear signal. Sections~\ref{sec:shape}--\ref{sec:escape}
+handle these problems. Section~\ref{sec:rate} proves the
+uniform rates. We include details of the computer-assisted
+part of the proof in the appendix.
+
+\input{reduction}
+\input{profile}
+\input{barrier}
+\input{convergence}
+\input{rate}
+\appendix
+\input{interval}
+
+\begin{thebibliography}{9}
+\bibitem{first}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../first-feature/paper.pdf}{\emph{The first nonlinear feature learned by a wide tanh network}}.
+Companion manuscript.
+\bibitem{nine}
+Same authors.
+\href{../nine-bits/paper.pdf}{\emph{Learning the exceptions to majority with one emerging tanh feature}}.
+Companion manuscript.
+\end{thebibliography}
+\end{document}

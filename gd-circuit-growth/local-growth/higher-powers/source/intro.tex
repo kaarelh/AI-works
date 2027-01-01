@@ -1,0 +1,172 @@
+\begin{abstract}
+How does the width of a tanh network determine the order of
+interactions learned by gradient descent? For independent fair
+bits in dimension $d$, we obtain a sequence of cutoffs at the
+odd powers of $d$. Between $d^k$ and $d^{k+2}$, with a polynomial
+gap from both endpoints, the test prediction converges in
+mean square to the projection of the target onto the odd Fourier
+levels through $k$. This holds for every sequence of Boolean
+targets. In particular the network learns arbitrary parities of
+odd size at most $k$.
+
+The model has one tanh layer followed by a product of trainable
+linear maps. All entries receive independent Gaussian fan-in
+initialization. Full-batch gradient descent trains every entry
+with the same step size, using one sample polynomially larger
+than the width. The result covers polynomial elapsed time for
+up to three hidden layers, and diverging elapsed time for each
+fixed depth. We also compute the changes in each upper layer
+induced by reversing the labels of a parity task. The theorem
+does not address a stack of several tanh nonlinearities.
+\end{abstract}
+
+\section{Model and predictions}
+
+Let $X$ be uniform on $\{-1,1\}^d$ and $Y=f(X)$ for a deterministic
+function into $\{-1,1\}$. The function may vary with $d$.
+For a fixed number $H\ge1$ of hidden layers put
+\[
+  h_1(X)=\phi(WX),\qquad h_i(X)=U_i h_{i-1}(X)\quad(2\le i\le H),
+       \qquad F(X)=a^\top h_H(X),\qquad \phi=\tanh .
+\]
+Use width $m$ in every hidden layer. All entries are independent
+at initialization, with
+\[
+      W_{il}^0\sim N(0,1/d),\qquad U_{i,jl}^0,a_j^0\sim N(0,1/m).
+\]
+For $H=1$ this is an ordinary single-hidden-layer tanh network.
+For $H>1$ the linear maps can be combined for prediction, but
+training them separately changes the dynamics. Denote the trainable
+upper parameters by $U=(U_2,\ldots,U_H,a)$ and write
+\[
+ B_1=I,\quad B_i=U_i\cdots U_2,\qquad b=B_H^\top a,
+                     \qquad F=b^\top h_1 .
+\]
+We use $|\cdot|$ for Euclidean length, including on parameter
+tuples, $\|\cdot\|$ and $\|\cdot\|_\Fr$ for matrix operator and
+Frobenius norms, and $\|\cdot\|_2$ for the population $L^2$ norm
+on a fresh input conditional on training.
+
+Draw $n$ independent labeled examples once and let $\Emp$
+denote the sample average. Starting at the specified initialization,
+train $\theta=(W,U)$ by the simultaneous updates
+\[
+     \theta_{j+1}=\theta_j-\eta\nabla L(\theta_j),\qquad
+     L=\tfrac12\Emp(F-Y)^2 .
+\]
+Use the same step size on every entry. The elapsed time at
+iterate $j$ is $\tau=j\eta$.
+
+Fix an odd integer $k\ge1$ and a constant $0<\delta<1$.
+Assume
+\begin{equation}\label{eq:window}
+  d^{k+\delta}\le m\le d^{k+2-\delta},\qquad
+  n\ge m d^\delta,\qquad 0<\eta\le m^{-5}
+\end{equation}
+with $n,\eta^{-1}$ polynomial in $d$. These are sufficient
+conditions, including a conservative restriction on the step size.
+For instance a network with one hidden layer can have many more
+weights than examples when $n$ is near its lower bound. With
+two or more hidden layers the parameter count is of order $m^2$.
+
+Write $\chi_S(X)=\prod_{i\in S}X_i$ and
+$\widehat f(S)=\E[Y\chi_S]$. Let $\chi$ be the column of the
+$D$ characters with odd $|S|\le k$, $u=\E[\chi Y]$, and put
+\[
+                f_{\rm low}=u^\top\chi,\qquad Y_+=Y-f_{\rm low}.
+\]
+
+\begin{theorem}[Degree cutoff]\label{thm:main}
+There is a constant $\kappa>0$ such that for
+\[
+ T=\begin{cases}
+           d^\kappa,&H\le3,\\
+           (\kappa\log d)^{2(H-2)/(H-3)},&H\ge4 ,
+       \end{cases}
+\]
+the following hold in probability over initialization and sample,
+for every sequence of targets. For any deterministic $t_d\to\infty$
+within the window,
+\[
+ \max_{t_d\le j\eta\le T}\|F_j-f_{\rm low}\|_2=o(1),\qquad
+ \min_{0\le j\eta\le T}\|F_j-f\|_2^2=\|Y_+\|_2^2+o(1).
+\]
+Use a nonempty set of grid times in the maximum.
+Consequently vanishing test mean squared error is achievable in
+this window exactly when
+\[
+              \sum_{|S|\ {\rm even}\ \text{or}\ |S|>k}
+                             \widehat f(S)^2\ \longrightarrow\ 0 .
+\]
+\end{theorem}
+
+For example at width $d^4$ the learned predictor recovers
+three-bit parity, majority of three bits and any other odd
+Boolean function of three bits. Five-bit parity has test
+error at least $1-o(1)$ throughout the window. The theorem
+does not characterize the critical widths, or exclude later
+discovery of higher degree terms.
+
+\subsection{What changes in the hidden layers?}
+
+The large number of examples in \eqref{eq:window} allows us to
+track the dynamics even while the upper matrices move. There
+are two effects on different time scales. The part of the
+training that depends strongly on the labels takes place early.
+On a longer time scale the upper matrices help remove unwanted
+components of the initial random function.
+
+\begin{theorem}[Layer changes]\label{thm:changes}
+In Theorem~\ref{thm:main}, uniformly over the training window,
+$\|W-W^0\|_\Fr=o_{\Pp}(1)$. For every $2\le i\le H$ and
+each fixed $t_0>0$, there is $c>0$ such that with probability
+tending to one
+\[
+       \inf_{t_0\le j\eta\le T}\|U_i[j]-U_i^0\|\ge c ,
+\]
+where square brackets index iterates. Moreover, compare runs
+on $+\chi_S$ and $-\chi_S$ for any fixed choice of $|S|=k$
+in each dimension, with the same inputs and initialization.
+Let $r=\sqrt{m/d^k}$ and write $\Delta U_i=U_i^+[j]-U_i^-[j]$
+for their difference. Then uniformly on
+$r^{-7/4}\le j\eta\le r^{-5/4}$,
+\[
+  \left|\E_X\left[\chi_S(X)\,(\Delta U_i)
+                           h_{i-1}^+[j](X)\right]\right|
+                        =2/H+o_{\Pp}(1)\qquad(2\le i\le H).
+\]
+\end{theorem}
+
+The last test holds the input to the layer fixed across the
+two matrices. Thus changing the labels produces a detectable
+change in the action of each layer on the parity in question.
+The comparison concerns the linear layers above the tanh
+features. We do not establish an advantage over learning an
+unfactored readout or a degree cutoff beyond what those random
+features already offer. The first conclusion of
+Theorem~\ref{thm:changes} in fact bounds the population RMS length
+of the change in the entire first feature vector by $o_{\Pp}(1)$,
+using the Lipschitz activation and $\E XX^\top=I$.
+
+\subsection{Idea of the proof}
+
+At initialization the matrix of the low Fourier coefficients
+of the tanh features has smallest singular value at least
+a constant times $r$. The remaining features act approximately
+as a penalty $\sigma^2 |b|^2/2$ on the effective readout. The
+gradient of the low part can be very large. We control that
+part by projecting the dynamics onto the surface where the
+effective readout is perpendicular to the low coefficient
+space. This is accurate in parameter distance because the
+singular values there are large. The motion along that surface
+is approximated by ordinary gradient flow on the penalty
+alone, independent of the first-layer features. Its rotation
+symmetry in the first hidden layer spreads out $b$ and helps
+keep the trained $W$ close to $W^0$.
+
+We use high probability to mean probability tending to one.
+The letter $C$ denotes constants that may change and $P$ a
+fixed power of $\log d$ times a constant, allowed to increase
+finitely many times. A small error means $O(d^{-c})$ for some
+fixed $c>0$ depending only on fixed parameters. In estimates
+with several small errors we may reduce $c$ throughout.

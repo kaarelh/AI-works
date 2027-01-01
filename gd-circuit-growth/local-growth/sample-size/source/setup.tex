@@ -1,0 +1,88 @@
+\section{Eliminating the readout on the data}\label{sec:eq}
+We may choose $f=(-1)^{(k-1)/2}X_1\cdots X_k$ by symmetry.
+Use Euclidean or Frobenius norms $|\cdot|$ on finite arrays,
+$\|\cdot\|$ for operator norms and $\|\cdot\|_2,\|\cdot\|_n$
+for population and empirical $L^2$ norms. Stacks of functions
+are matrices with the functions as rows. Matrix products in
+the sample space use $\emp{\cdot}{\cdot}$. Write $u\pl v$
+for a bound by $(\log d)^{O(1)}v$. Inverse powers
+$d^{-c}$ may have different fixed $c>0$ at each occurrence.
+All estimates hold on events of probability tending to one,
+uniformly over the specified intervals.
+
+Let $\chi$ list the odd Walsh characters of degree at most
+$k-2$, and use the following scales:
+\[
+ b=d^{k/2},\quad D=d^{k-1},\quad M=m/d^{k-2},\quad
+ Z_i=z_i=\sqrt d\,w_i,\quad A_i=b a_i,\quad \tau=t/D .
+\]
+Write $h(z)=\phi(z^\top X/\sqrt d)$ and put
+$\pi u=\E_X\chi u(X)$. Let $B$ be the diagonal positive
+square root of $m\,\E_z(\pi h(z))(\pi h(z))^\top$ for a
+standard Gaussian row. Write
+\begin{align*}
+ \Gram&=\Emp\chi\chi^\top,&
+ \pi_n u&=\Gram^{-1}\Emp\chi u,&
+ H(z)&=h(z)-\chi^\top\pi_n h(z),\\
+ L(z)&=B^{-1}\pi_n h(z),&
+ R(z)&=b\emp{H(z)}Y,&
+ J&=B^{-1}\Gram^{-1}B^{-1}.
+\end{align*}
+With no argument, $H,L$ denote the lists at the current
+rows, $R$ their correlation vector. A row and its transpose
+are identified in products with unambiguous dimensions.
+Put $p=J^{-1}(L^\top A-y_0)$, $y_0=b B^{-1}\pi_n Y$.
+Then the empirical residual is exactly
+\[
+ F-Y=b^{-1}H^\top A-(Y-\chi^\top\pi_n Y)
+          +b^{-1}\chi^\top\Gram^{-1}B^{-1}p.
+\]
+Ignoring negligible step errors for the moment, the gradient
+equations are
+\begin{equation}\label{eq:joint}
+ \dot A=R-HH^\top A-Lp,\qquad
+ z_i'= A_i\partial g(z_i;A,p),\qquad
+ g(z;V,q)=R(z)-H(z)H^\top V-L(z)^\top q .
+\end{equation}
+A dot refers to $t$, a prime to $\tau$, and $\partial$
+to $z$ with the list in $g$ held fixed.
+For the reduced equation solve
+\begin{equation}\label{eq:saddle}
+ HH^\top U+LP=R,\qquad L^\top U-JP=y_0,\qquad
+ Z'=\mathcal V(Z),\quad
+ \mathcal V_i=U_i\partial g(z_i;U,P).
+\end{equation}
+The rightmost equation uses the best current readout.
+The linear system has a bounded inverse when $HH^\top,L^\top L$
+have spectra in a fixed compact subset of $(0,\infty)$,
+by eliminating $U$.
+
+For the actual algorithm linearly interpolate the iterates.
+Until the time cap the errors in \eqref{eq:joint} are at
+most $d^{-100k}$ in Euclidean norms. Indeed in the ball
+of physical parameter norm $d^{4k}$, individual losses and
+their first two differentials have norm at most $d^{20k}$
+by the chain rule. Thus the physical vector field changes
+by at most $\eta d^{40k}$ per step, sufficient after all
+rescalings. The empirical loss decreases by at least half
+the time integral of the squared physical velocity, also
+on partial steps, using the Hessian bound. The initial
+loss is bounded with high probability by conditional Gaussian
+moments as verified below. Hence total physical length is
+$O(d^{k/2})$ by Cauchy--Schwarz and there is no exit.
+
+The linear convolution bound used below is
+\begin{equation}\label{eq:conv}
+ q(t)=e^{-J^{-1}t}q(0)+\int_0^t J^{-1}e^{-J^{-1}(t-s)}
+              f(s)\,\dif s
+ \quad\text{if}\quad J\dot q=-q+f .
+\end{equation}
+Since $\|\Gram-I\|=o(1)$ and the entries of $B$ on level
+$j$ are comparable to $\sqrt{m/d^j}$, the eigenvalues of
+$J^{-1}$ belong to a fixed number of bands of bounded ratio,
+all with lower endpoint at least $cM$. The integral of the
+operator norm of the convolution kernel is bounded (sum
+over the bands), even with any fixed exponential weight for
+large $d$. The initial term has time integral in norm at
+most $C|J q(0)|$. These estimates replace the diagonal
+version used for population moments in \cite{parity}.

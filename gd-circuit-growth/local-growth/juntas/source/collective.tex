@@ -1,0 +1,305 @@
+\section{Many possible leaders, one loss decrease}\label{sec:collective}
+
+Use \eqref{eq:flow} on candidates in the form
+\begin{align}
+ \dot\ell_i&=b_i^*-D_i\ell_i+f_i-
+                    \sum_{j\ne i}\ell_j K_{ij},\notag\\
+ \dot w_i&=\ell_i\left[\nabla b_i^*-\tfrac{\ell_i}2\nabla D_i
+               +G_i-\sum_{j\ne i}\ell_j\nabla_{w_i}K_{ij}\right].
+                                                       \label{eq:candidates}
+\end{align}
+All sums in this section run over candidates unless indicated.
+We allow additive errors at most $d^{-50}$ in the equations
+as in Section~\ref{sec:group}. Constants in the leading
+terms will depend only on the fixed rule and its limiting
+trajectory near escape.
+
+\subsection{Staying in useful directions}
+
+There is a small interval $[b,b_+]\subset(0,c_5)$ such
+that on the unit sphere, wherever $b\le |P(\theta)|\le b_+$,
+the spherical gradient of $P$ is bounded below in norm by
+a positive constant. Indeed choose a regular positive
+value of $|P|$ below $c_5$ by Sard's theorem, or apply it
+to $P$ and $-P$ separately, and use compactness. If the
+interval is disjoint from the range the assertion is
+vacuous. We impose $|P(\theta_i)|\ge b$. At the switch
+all values exceed $b_+$ by \eqref{eq:entry} after choosing
+the constants small enough.
+
+It will be important to separate instantaneous readout
+perturbations from their accumulated effect. By
+\eqref{eq:forces}, write $f_i=f_i^{(1)}+f_i^{(2)}$ with
+$|f_i^{(1)}|\le\eta_0s_i^3$, $|f_i^{(2)}|\le H_0$
+using clipping. Define $e_i^a$ by
+\[
+            \dot e_i^a=-D_i e_i^a+f_i^{(2)},\qquad
+     e_i^a(t_0)=0,\qquad \tilde\ell_i=\ell_i-e_i^a .
+\]
+Since $D_i$ is bounded below and $H_0$ nondecreasing,
+$|e_i^a|\le C_*H_0$. Use as an additional provisional condition
+\begin{equation}\label{eq:read}
+                  \frac34\le
+       \frac{\sigma^2\tilde\ell_i}{P(u_i)}
+                                     \le\frac54 .
+\end{equation}
+We impose \eqref{eq:cone}, \eqref{eq:A0},
+\eqref{eq:mutual}, and $\mathcal M_6\le\zeta$ as above.
+All bounds hold initially with room by \eqref{eq:entry},
+the initial estimates, and the equations for velocities.
+For instance $d^\beta H_0=o(A_0)$ and the interaction
+estimates below give the loose bounds on the sums of the
+readout derivatives at the initial point. The latter
+can also be applied directly using the initial comparisons
+at reset in place of \eqref{eq:compare}.
+
+We record a convention on the choices. Bounds denoted by
+a freely small constant $\eta_1$ below can be made as
+small as necessary by taking $\zeta,\eta_0$ small,
+$B_*$ large and $d$ sufficiently large. The fixed constants
+on the growth rates will be independent of these choices.
+In particular $s_i\le\zeta^{1/6}$ and
+$R_1\sqrt R=o(1)$. By \eqref{eq:two} and \eqref{eq:read},
+\begin{align}
+ \textstyle\sum_{j\ne i}|\ell_j K_{ij}|
+           &\le C_*\zeta s_i^3+o(s_i^3),\notag\\
+ \textstyle\sum_{j\ne i}|\ell_j \nabla_{u_i} K_{ij}|
+           &\le C_*\zeta s_i^2+o(s_i^2).              \label{eq:charges}
+\end{align}
+Indeed $\sum |\ell_j|s_j^3\le C_*\zeta+O(H_0 A_0)$,
+$\sum|\ell_j|\le C_*A_0$, and
+$R_1^k A_0=o(s_i^k)$ for $k=2,3$ by
+\eqref{eq:smallpowers}. The same cubic bound applies
+to the coefficients of $v_i$ from the first term in the
+second line of \eqref{eq:two}.
+
+By \eqref{eq:forces}--\eqref{eq:charges} and \eqref{eq:self},
+\begin{align}
+ \dot{\tilde\ell}_i&=P(u_i)-\sigma^2\tilde\ell_i+
+                                        O(\eta_1 s_i^3),\notag\\
+ \dot u_i&=\tilde\ell_i(\nabla P(u_i)+\mathfrak b_i)+
+              \mathfrak r_i,\qquad
+ |\mathfrak b_i|\le\eta_1 s_i^2,\qquad
+ |\mathfrak r_i|\le C_*(s_i^2H_0+H_0^2)+d^{-49}.
+                                                        \label{eq:wmain}
+\end{align}
+Here the term $O(H_0)$ in the active gradient bracket is
+combined with the difference between $\ell_i$ and
+$\tilde\ell_i$. The term involving
+$\tilde\ell_i\nabla_{u_i}D_i$ in that bracket is $O(s_i^4)$.
+From \eqref{eq:A0},
+\begin{equation}\label{eq:smallacc}
+ \int\frac{|\mathfrak r_i|}{s_i}\,\dd t
+ \lesssim \int(H_0+\sqrt R H_0^2)\,\dd t+d^{-45}
+ \lesssim d^{-3/4+\beta}\sqrt R+d^{-3/2+2\beta}\sqrt R+d^{-45}
+                                                        =o(1).
+\end{equation}
+We have $|\dot u_i|/s_i\lesssim s_i^4+o(1)$ pointwise
+by the same error bounds. Thus either boundary value
+for $\tilde\ell_i$ in \eqref{eq:read} has derivative
+$O((\zeta^{2/3}+o(1))s_i^3)$. In its equation the restoring
+term points inward there with magnitude at least
+$b s_i^3/4$ before the small error. This preserves the
+readout interval with slack.
+
+For $\theta_i=u_i/s_i$, the contribution to the derivative
+of $|P(\theta_i)|$ from the main term of the second equation
+of \eqref{eq:wmain} is
+\[
+ |\tilde\ell_i| s_i
+          \big(|\nabla_{\mathbb S}P(\theta_i)|^2
+                       +O(\eta_1)|\nabla_{\mathbb S}P(\theta_i)|\big).
+\]
+Here $\tilde\ell_i$ has the sign of $P(\theta_i)$.
+This is nonnegative on the chosen interval for small
+$\eta_1$. The integrated remaining error is $o(1)$ by
+\eqref{eq:smallacc}. Therefore $|P(\theta_i)|$ cannot
+cross from $b_+$ down to $b$. This use of a regular level
+avoids accumulating a fixed angular error over an
+arbitrarily long interval.
+
+By homogeneity, $u_i^\top\nabla P(u_i)=3P(u_i)$. Thus
+\begin{equation}\label{eq:log}
+   \frac{\dd}{\dd t}\log s_i=c_i(t)s_i^4+g_i(t),\qquad
+        0<c_*\le c_i(t)\le C_*,\qquad
+                         \int |g_i(t)|\,\dd t=o(1) .
+\end{equation}
+The first term is the contribution from the term multiplied
+by $\tilde\ell_i$ in \eqref{eq:wmain}, and the error uses
+\eqref{eq:smallacc}. In particular
+$S_i=(1+o(1))s_i$ uniformly. The variable
+$s_i\exp(-\int_{t_0}^t g_i)$ is increasing with derivative
+between fixed positive multiples of its fifth power.
+Changing variables therefore gives
+\begin{align}
+ \int_{t_0}^t S_i^3\,\dd t'&\lesssim 1/s_i(t_0)\lesssim\sqrt R,
+   &\int_{t_0}^t S_i^k\,\dd t'&\lesssim S_i(t)^{k-4}
+                                               \quad(k=5,6).
+                                                        \label{eq:times}
+\end{align}
+This proves the integral bounds in \eqref{eq:A0} with slack
+in the constants, the second by Cauchy--Schwarz over rows.
+The readout equations give
+$\sum(|\ell_i|+|\dot\ell_i|)\lesssim A_0$ by the same estimates.
+The hidden speeds are bounded by fixed constants using
+\eqref{eq:two} and \eqref{eq:self}, or by the more detailed
+nuisance estimate below. The active displacement is bounded
+by $2s_i$ for large $d$ since $|u_i^0|=O(\sqrt{L/d})
+=o(1/\sqrt R)$.
+
+\subsection{The nuisance vectors may mix}
+
+For a single large row one may try to keep its nuisance
+vector close to the line through its initial value. For
+several rows it is necessary to allow interactions. We
+prove that the off-diagonal coefficients of this mixing
+are small even in total effect on each pair of rows.
+
+Under the provisional bounds the nuisance equations take
+the form
+\begin{align}
+ \dot v_i&=\gamma_{ii}v_i+\sum_{j\ne i}\gamma_{ij}v_j+
+                              \mathfrak f_i,\notag\\
+ |\gamma_{ii}|&\le C_* S_i^6,\qquad
+ |\gamma_{ij}|\le C_* S_i^5 S_j^5,\qquad
+ \int|\mathfrak f_i|\,\dd t\le d^{-1/2-\epsilon/5}.
+                                                      \label{eq:mix}
+\end{align}
+We verify the error powers. For the main coefficients
+use $\tilde\ell_i$ throughout. The self terms contribute
+$O(S_i^6)$ to the radial coefficient by the estimates
+following \eqref{eq:self}. The bulk term from $\gamma_i$
+in \eqref{eq:forces} contributes $O(S_i^4/R)=O(S_i^6)$.
+The other diagonal contributions satisfy the same bound
+by \eqref{eq:charges}. In the coefficient of $v_j$ from
+$h_{ij}$ of \eqref{eq:two}, keep the portion bounded by
+$C_*s_i^2s_j^2$ and put the rest, bounded by $C_*R_1^2$,
+in the error. This gives the off-diagonal estimate.
+The errors from replacing $\ell_i,\ell_j$ in these terms
+by their tilded versions and from the $H_0$ allowance
+in the bulk bound are at most $C_*d^\beta H_0 A_0$ in norm.
+Here the sum of readout errors can cost $d^\beta H_0$
+when replacing $\ell_j$ in pair terms.
+
+Combining all the error estimates yields
+\[
+ |\mathfrak f_i|\le
+   C_*[d^\beta H_0 A_0+R_1^2 A_0^2+
+          d^{-1-\epsilon/10}S_i^3]
+               +\lgp S_i^5/R+d^{-49}.
+\]
+Indeed the pair errors carry $R_1^2$ by \eqref{eq:two}
+and the self terms have that factor by the single-row
+nuisance bounds. Integrate by \eqref{eq:A0} and
+\eqref{eq:times}. The costs are at most a constant times
+\[
+ d^{-3/4+3\beta}+R_1^2 d^{2\beta}
+       +d^{-1-\epsilon/10}\sqrt R+\lgp/R+d^{-45},
+\]
+which proves \eqref{eq:mix} by \eqref{eq:smallpowers}.
+The same estimates give bounded velocity as claimed above.
+
+For each endpoint $t$ abbreviate
+$m_{ij}=\min(S_i^5 S_j,S_i S_j^5)$ for $i\ne j$,
+evaluating $S_i$ at that endpoint, and $m_{ii}=S_i^2$.
+By \eqref{eq:times} the integrals of $|\gamma_{ij}|$
+are at most $C_*m_{ij}$. The matrix of these majorants
+has the useful product estimate
+\[
+          \sum_k m_{ik}m_{kj}\le
+                C_*(\zeta^{1/3}+\zeta)m_{ij}.
+\]
+For three distinct indices the product is at most
+$m_{ij}S_k^6$ by taking opposite choices in the two minima.
+For $i=j\ne k$ use $S_i^2 S_k^{10}$, and diagonal factors
+cost at most $\zeta^{1/3}$. Hence for sufficiently small
+$\zeta$ the iterated integral series of the linear system
+in \eqref{eq:mix} gives, for any starting time after $t_0$,
+a propagator differing from identity entrywise by at most
+$C_*m_{ij}$. In fact each iterated absolute integral is
+bounded by the corresponding matrix product of the
+absolute integrals on the whole interval.
+
+At $t_0$ the vectors $v_i$ differ from $v_i^0$ by at most
+$\lgp\mu d^{-\epsilon/2}$. There are at most $d^\beta$
+of them. Variation of constants and \eqref{eq:mix} give
+\begin{equation}\label{eq:decomp}
+    v_i=v_i^0+\sum_j B_{ij}v_j^0+\zeta_i,\qquad
+    |B_{ij}|\le C_*m_{ij},\qquad
+                     |\zeta_i|\le d^{-1/2-\epsilon/8}.
+\end{equation}
+The initial nuisance vectors have pairwise inner products
+and individual coordinates bounded by $\lgp/\sqrt d$,
+and their Gram matrix has norm at most two since
+$d^\beta\ll\sqrt d$. We deduce
+\[
+ |v_i-v_i^0|\le C_*(S_i^2+S_i(\textstyle\sum_j S_j^{10})^{1/2})
+                                    +d^{-1/2-\epsilon/8}.
+\]
+This is small compared to $s_i$ for small $\zeta$ and
+large $d$. Hence the displacement assumption in
+\eqref{eq:cone} holds with a fixed generous constant.
+For a distinct pair, expansion of \eqref{eq:decomp} gives
+\[
+ |v_i^\top v_j|\le \lgp d^{-1/2+2\beta}
+                                +C_*m_{ij}
+                    <R_1/2+\tfrac12s_i s_j
+\]
+by the product estimate, \eqref{eq:smallpowers} and
+$\max_i S_i\le\zeta^{1/6}$. Finally the same representation
+bounds the coordinate maxima and inner products with all bulk
+nuisance vectors by $\lgp d^{-1/2+\beta}+o(R_1)=o(R_1)$,
+using \eqref{eq:motion} on the reference bulk and
+\eqref{eq:compare}. This closes \eqref{eq:cone}
+and \eqref{eq:mutual}.
+
+\subsection{The improvement in test loss}
+
+All continuations used above can be made simultaneously.
+For precision one first fixes the interval of regular values
+and loose bounds on the leading readout and growth terms,
+allowing the factors in \eqref{eq:read}. The constants on
+the main terms of \eqref{eq:log} can be chosen from these
+and the bounds for $P$, independently of the later choices.
+Take large enough bounds on velocities, integrals and
+displacement in \eqref{eq:cone} and \eqref{eq:A0}. In
+\eqref{eq:mix} the coefficients before integration are
+bounded by fixed constants from the single-row and pair
+estimates and the readout bound. Choose $\zeta$ and
+$\eta_0$ sufficiently small for all strict improvements,
+$B_*$ sufficiently large for \eqref{eq:forces}, then
+$\delta$ sufficiently small and $\delta_1$ much smaller
+still. The lower bound in \eqref{eq:entry} can thus be
+taken at least $2B_*/\sqrt R$, as required by the later
+use of \eqref{eq:log}. The error margins are strict
+for sufficiently large $d$. For estimates involving a
+derivative one may impose bounds on the continuous
+population vector field with slack for the allowed additive
+errors, integrating inequalities on absolutely continuous
+paths. In particular no differentiability at update times
+is needed.
+
+The row with largest initial $s_i$ at the switch would by
+\eqref{eq:log} become unbounded within $C_*\delta_1 R^2$
+physical time unless stopped. This fits inside the
+extended interval for the chosen $\delta_1$. Consequently
+$\mathcal M_6=\zeta$ is reached within that time.
+At this endpoint $\sum s_i^6=(1+o(1))\zeta$,
+$\sum |e_i^a|=o(1)$, $|a|+|q|=o(1)$ for the bulk readout
+and full linear error, and $\|K\|=O(1)$ for the bulk.
+The sum of the candidate residual features with their
+readouts has squared norm $O(\zeta)$, since the diagonal
+costs $O(\zeta)$ and the off-diagonal terms cost
+$O(\zeta^2)+o(1)$ by \eqref{eq:charges}.
+Thus the test mean squared error is
+\[
+  1-p^2-\sum_i(2\tilde\ell_i b_i^*-\tilde\ell_i^2 D_i)
+                                      +O(\zeta^2)+o(1).
+\]
+By \eqref{eq:read}, \eqref{eq:self} and
+$|P(\theta_i)|\ge b$, the sum subtracted is at least
+$c_*\zeta$ for some $c_*>0$ independent of the sufficiently
+small choices. Taking $\zeta$ sufficiently small in the
+continuation therefore gives an improvement of at least
+$c_*\zeta/2$. In particular this gain can be fixed before
+choosing how close $\tau_{\rm obs}$ is to $\tau_*$.

@@ -1,0 +1,190 @@
+\section{Two pairs, including the selector}
+
+It remains to treat cases E and P. Put $x=2s,y=2t$,
+$w=r^2$, and $M(z,w)=\E\phi(z+\sqrt w G)$.
+By direct enumeration the two common cubic coefficients
+of $H$ are $-A,-B$, where
+\[
+ A(x,y,w)=\frac{2M(x,w)-M(x+y,w)+M(y-x,w)}8,\qquad
+                      B(x,y,w)=A(y,x,w).
+\]
+In case P we have $T=A$. In case E the flow keeps
+$x=y$ by symmetry so $T=A$ there as well, using
+$T=(A+B)/2$ off that diagonal. We analyze the
+trajectory from the entry in Lemma~\ref{lem:entry}.
+As long as $x,y$ are positive we have $x\le y$.
+For P this follows from strict inward direction at
+equality. The norm $D$ is symmetric in $x,y$ and at
+$x=y>0$ we have
+\[
+               A_y-A_x=(M_z(0,w)-M_z(x,w))/4>0 .
+\]
+The derivative inequality follows by averaging the
+even, strictly decreasing (on the positive axis)
+function $\phi'$ against a centered Gaussian. For
+example, each of its positive superlevel intervals
+of finite nonzero length has strictly higher Gaussian
+mass when centered than when shifted. Also $x$ cannot
+reach zero because $T=0$ there contradicts the strict
+gain over the zero predictor. Thus $0<x\le y$ at
+all subsequent times.
+
+\subsection{The Gaussian component decays}
+
+First $A_w<0$ for $0<x\le y$. Indeed, put
+$u(z,w)=-M_{zz}(z,w)$. For positive $z$, $u(z,w)/z$
+is positive and strictly decreasing in $z$. At zero
+variance this follows from
+$u(z,0)=2\tanh(z)\sech^2(z)$. At positive variance
+$u(z,w)/z$ is the average of $u(v,0)/v$ over $v>0$
+with density
+\[
+              \frac vz\big(\varphi_w(v-z)-\varphi_w(v+z)\big),
+\]
+where $\varphi_w$ is the centered normal density of
+variance $w$. This integrates to one by the Gaussian
+mean. The ratio of densities for $z_2>z_1>0$ is
+a positive constant times
+$\sinh(z_2v/w)/\sinh(z_1v/w)$, strictly increasing
+since $t\coth t$ is strictly increasing on the positive
+half-line. Thus the larger $z$ averages the strictly
+decreasing function to a smaller value by the
+single crossing of densities. This proves the claim.
+In particular
+$2u(x,w)+u(y-x,w)>u(y+x,w)$, with $u(0,w)=0$.
+The heat equation $M_w=M_{zz}/2$ gives $A_w<0$.
+
+We next prove
+\begin{equation}\label{eq:Dpos}
+          D_w\ge c_0\min(y^4,1)
+      \qquad(0<x\le y,\ 0\le r\le10^{-5})
+\end{equation}
+for a constant $c_0>0$. Write $L=sS+tU+rG$,
+$R^2=\E L^2=(x^2+y^2)/2+w$.
+Direct differentiation using Gaussian integration by
+parts gives
+\begin{equation}\label{eq:noise}
+ D_w=\Var(\phi'(L))+\ip{P\phi(L)}{P\phi''(L)} .
+\end{equation}
+For example
+$D=1-m-wm^2-|\ell|^2$ where $m=\E\phi'(L)$,
+$\ell=\E X\phi(L)$. Use
+$\E G\phi(L)=r m$ in the projection and differentiate
+in $w$ using the heat equation, which also proves
+the identity at zero variance.
+
+When $y\le .16$, $\Var(L^2)\ge R^4$ by the fourth
+moment formula $2R^4-2\sum_i w_i^4$ for this variance,
+with the sum over the four bit weights. The inequality
+holds since each weight occurs in a pair.
+Using $|\phi(v)-v|\le |v|^3/3$,
+$|\phi'(v)-1+v^2|\le 2|v|^4/3$ and
+$|\phi''(v)+2v|\le 8|v|^3/3$, we have
+\[
+ \sqrt{\Var\phi'(L)}\ge R^2-7R^4,\quad
+ \|P\phi(L)\|_2\le\sqrt{15}R^3/3,\quad
+ \|P\phi''(L)\|_2\le 8\sqrt{15} R^3/3 .
+\]
+Here $\E L^{2j}\le(2j-1)!!\,R^{2j}$ by expansion.
+As $R^2<.026$, these bounds in \eqref{eq:noise}
+give \eqref{eq:Dpos}.
+
+For $y\ge .16$, set $u=\sinh^2 x$, $v=\sinh^2 y$.
+At $w=0$ the expression \eqref{eq:noise} is
+\[
+       \frac{P_0(u,v)}{16(1+u)^2(1+v)^2(1+u+v)^4}.
+\]
+Here $P_0$ is the sum of $P_1(u,v)+P_1(v,u)$ and
+a polynomial with nonnegative coefficients including
+$128u^2v^2$, where
+\[
+ P_1(u,v)=u^4\big((3v^2+4)u^2+
+      (16-8v-10v^2)u+31v^2-8v+24\big)+16u^3+4u^2 .
+\]
+To reproduce this algebra average $\phi^2,\phi^4$
+at the five margins $0,x,y,x+y,y-x$ with weights
+$(2,2,2,1,1)/8$ for the variance term. The other
+term is $4(A A_w+B B_w)$ at zero variance. Substitute
+the addition formulas in $A,B$ and use
+$\phi''/2=\phi^3-\phi$. Exact polynomial checks
+are included in the certificate.
+
+The bracket in $P_1$ is at least
+$(1+v^2)(3u^2-14u+20)\ge(1+v^2)(u^2/4+1)$.
+Consequently
+\[
+ P_0\ge(1+u^2)(v^6/4+v^4+4v^2)
+       \ge(1+u^2)v^2(1+v)^4/32 .
+\]
+Since $v\ge u$, the denominator is at most
+$512(1+u^2)(1+v)^6$. Therefore
+$D_w|_{w=0}\ge \tanh^4 y/16384>3\cdot10^{-8}$.
+Over $0\le w\le10^{-10}$ we have $|D_{ww}|<100$ by
+differentiating $1-m-wm^2-|\ell|^2$ twice, using
+Bessel's inequality and the bounds $3,5,13,43$
+for derivatives of $\phi$ of orders two through five
+(the appendix proves the derivative bounds).
+This gives \eqref{eq:Dpos} also in this range.
+
+Now $\dot r=ar(2T_w-a D_w)$. The bounds keep
+$r\le10^{-5}$ and in fact give exponential decay.
+Indeed positive gain gives $aT\ge c_1>0$ throughout
+for each fixed trajectory. By Taylor expansion and
+cancellation of the linear term,
+$|T|\le C\min(y^3,1)$. It follows that
+$a^2D_w$ is bounded below by a positive constant.
+
+\subsection{Convergence even with unbounded parameters}
+
+Write $\widetilde J$ for the loss with $r$ set to
+zero. The flow has $|z|=O(1+\sqrt{t_{\rm flow}})$
+by energy dissipation, so replacing $J$ and its
+first derivatives in $x,y,a$ by the corresponding
+quantities at zero noise costs only an exponentially
+small error. Indeed the derivative bounds cost
+at most a polynomial in $|a|$. There are times
+tending to infinity with
+\[
+                    (1+|z|)|\nabla J|\to0
+\]
+because otherwise $\int |\nabla J|^2\dd t_{\rm flow}$
+would diverge. In the following formulas take $A,B$
+at zero noise.
+
+In case E we have $A=B$ and
+$\widetilde J=2(aA-1/4)^2$. Along the indicated
+times $a\partial_a\widetilde J\to0$, and $aA$
+stays bounded below by the gain. Therefore the
+loss tends to zero. For case P the addition formulas give
+\[
+     A=\frac{\tanh x\,\sinh^2 y}
+             {4(1+\sinh^2 x+\sinh^2 y)},\qquad
+     h=B/A=\frac{\sinh(2x)}{\sinh(2y)},\qquad
+       \widetilde J=(aA-1/2)^2+(aA)^2 h^2 .
+\]
+The vector field $V=\tanh(2x)\partial_x$ satisfies
+$Vh=2h$ and $|V\log A|\le C$ by this expression.
+Thus along the same times
+\[
+    4(aA)^2 h^2=V\widetilde J-
+               (V\log A)\,a\partial_a\widetilde J\to0 .
+\]
+Again $aA$ stays bounded below, so
+$a\partial_a\widetilde J\to0$ implies $aA\to1/2$.
+This proves zero limiting loss by monotonicity.
+In case P this forces the parameters to leave every
+bounded set, since at a finite point $x=0$ would give
+$A=0$, and at $0<x\le y<\infty$ we have $B>0$.
+
+These conclusions are uniform in time from entry.
+Indeed consider the compact entry sets from the lemma,
+intersected with $x=y$ in E and $0\le r\le10^{-5}$.
+The required gain is bounded below there by direct
+substitution (also checked in the certificate).
+The proof applies to every point in these compact
+sets. By continuity on fixed time intervals and
+monotonicity of the loss, for any tolerance the
+time to reach it is uniformly bounded on these sets.
+Together with cases A and B, Lemma~\ref{lem:entry}
+and the reduction of Section~\ref{sec:red} this
+proves Theorem~\ref{thm:learn}.\hfill$\square$

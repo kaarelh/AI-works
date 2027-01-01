@@ -1,0 +1,15 @@
+# Learning a Boolean vote with shared inputs
+
+[Paper](paper.pdf) · [Source](source/paper.tex) · [Finite checks](verification/check.py) · [Output](verification/check.txt)
+
+**A wide tanh network learns an entire cycle of hidden five-bit rules from the sign of their sum.** Each rule shares one bit with its left neighbor and another with its right neighbor. The learner sees neither the positions of the bits nor any intermediate answers. One neuron learns each rule. The final classifier has vanishing test error, while every classifier obtained by thresholding an initial tangent score plus any degree-four polynomial has error bounded away from zero.
+
+Each gate first applies tanh to `log(2)` times the sum of its signed inputs, then subtracts the linear part. Up to scale the resulting vote is `1109`, `47` or `−2359` when the input sum is 1, 3 or 5, respectively. The vote changes sign when all inputs are negated. The theorem also covers disjoint pairs of gates with one shared bit per pair.
+
+**Theorem 2 includes networks of votes with no private inputs.** For example, put a bit on each edge of a five-regular graph and a gate at each vertex. Let the length of the shortest cycle grow to infinity, and assume the graph is vertex-transitive or that the number of gates is at least a fixed positive power of `log d`. Gradient descent learns the sign of the vote with the same guarantees. The theorem also includes a square grid with periodic boundary, a shared bit at each vertex and one vote per edge reading both endpoints and three private bits.
+
+The inputs are independent uniform signs. The one-hidden-layer network has Gaussian fan-in initialization and trains all parameters on squared loss with one constant step size on one reused sample. In dimension `d`, the width is `⌈d^(2+α)⌉` with fixed `0 < α ≤ 0.01`, and the sample size can be `⌈d^(3+ε)⌉` for any fixed `ε > 0`. The number of gates `q` grows to infinity with `q ≤ (log d)^0.01`. A deterministic stopping time uses the gate count and the choice of design. **Corollary 3 removes both requirements.** Watch for the first hidden row to move distance one and use that time to set the remaining duration. At either endpoint the squared error tends to `1 − 2/π`. Taking the sign gives the vanishing classification error.
+
+The proof builds on [disjoint votes](../clean-vote/) and [overlapping rules in regression](../overlap/). Fitting one gate changes the competition to learn the others. These changes can exceed the smallest gaps between discovery times. The proof temporarily removes a single neuron, conditions on the training dynamics of the remaining candidates in a reduced system, and bounds how likely the omitted candidate is to arrive near an existing discovery. This spacing estimate gives each winner enough time to finish learning its gate.
+
+Run `./build.sh` with pdfLaTeX to rebuild the paper. Run `python3 verification/check.py` with NumPy to reproduce the finite algebra checks, the small-cycle example and the conditional lattice checks with shared inputs. The proof is analytic and independent of these numerical illustrations.

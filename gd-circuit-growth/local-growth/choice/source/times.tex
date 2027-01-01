@@ -1,0 +1,136 @@
+\section{From one rare event to a distribution on rankings}
+
+Put $D=Q/\bar\Lambda$ and start independent rows at
+$y=(\sqrt d\,w_i^0)_I/R_0$. In time $v=t/T$ run
+the homogeneous equation
+\[
+                     \dot y=D(y)\nabla D(y)/12 .
+\]
+Record its time to infinite norm for gate $j$ if the
+initial direction belongs to either signed cap of
+that gate, using infinity otherwise. Write $F_j(v)$
+for the probability of arrival by $v$ for one row,
+and $B_j$ for the minimum time among the $m$ rows.
+These are initial-data quantities. No actual weight
+diverges during training.
+
+\paragraph{A relative estimate.}
+Uniformly on $|v-v_0|\le 400\log N/L$ we have
+\begin{align}
+  m F_j(v)&=(1+O(q^{-1}))\,C_1
+                \exp\big(\xi_j+L(v-v_0)/2\big),\notag\\
+      F_j'(v)&=(1+O(q^{-1}))\,\tfrac L2 F_j(v).
+                                                        \label{eq:tail}
+\end{align}
+Here we need the constant in the cap probability.
+For detail take $D_j=Q/\Lambda_j$. In the cap the
+remaining time for $D_j$ at radius $r$ and angle
+$\theta$ is $r^{-4}J(\theta)$, where
+\[
+  J(\theta)=\int_0^\infty
+      \frac{4e^{-4u}}{D_j(\theta(u))^2}\,\dif u,
+  \qquad
+   \theta'(u)=\tfrac13\nabla_{\rm sph}\log|D_j|,
+       \qquad\theta(0)=\theta .
+\]
+Indeed $u$ is the logarithm of the ratio of radii.
+The equation for $D$ has remaining time
+$\rho_j^2 r^{-4} J(\theta)$. As in \cite{clean},
+in tangent coordinates $z$ at $e_j$,
+\[
+  J=1+z^\top M_j z+O(|z|^3),\qquad
+                 M_j=H_j(I_{\rm tan}+H_j/6)^{-1}.
+\]
+This follows by integrating the linearized angular
+motion $\exp(-uH_j/3)z$ in the quadratic term of
+$D_j^{-2}$. The uniform cubic error follows from
+contraction and bounded derivatives on the caps.
+The opposite cap gives the same contribution.
+
+Write the unscaled standard normal on $I$ as
+$u_0 e_j+z$ with $z\perp e_j$ and set
+$R=R_0\rho_j^{1/2}v^{-1/4}$. For $|z|\le N^{1/10}$
+the threshold in the positive cap for $u_0$ is
+the positive root with
+\[
+       u_0^2=R^2+z^\top(M_j/2-I_{\rm tan})z+O(N^{-1/5}).
+\]
+Indeed substitute $|u_0e_j+z|^2=R^2\sqrt{J(\theta)}$
+and the angular expansion. The error $O(|z|^3/R)$
+has the stated order. Beyond that root the event holds
+by strict radial increase of the left side relative
+to the angular change. Contributions with larger
+$|z|$ are exponentially negligible relative to the
+main probability, since the squared radius must then
+exceed $R^2+cN^{1/5}$ by the uniform curvature, and
+$pq=O(N^{1/200})$. Integrating the scalar Gaussian
+tail and the transverse Gaussian density now gives
+\[
+             F_j(v)=(1+O(N^{-1/5})) C_j R^{-1}e^{-R^2/2}.
+\]
+The transverse integral uses covariance $2M_j^{-1}$
+with bounded spectrum, so its truncation is also
+negligible. Inserting \eqref{eq:rho} and \eqref{eq:det}
+gives the first line of \eqref{eq:tail}.
+
+For the density use polar integration at fixed direction.
+The radial threshold $r_0=R J(\theta)^{1/4}$ for the
+standard normal has derivative $-r_0/(4v)$ and
+$r_0\asymp R_0$ on the cap. The radial density divided
+by its upper tail there is
+$r_0(1+O(pq/r_0^2))$ by integration by parts of
+$r^{pq-1}e^{-r^2/2}$. Outside an angular distance
+$N^{1/10}/R$ from the peak the contribution is
+negligible even after multiplication by $O(N)$, by
+the same chi-square bound. Inside, $r_0^2/(4v)$
+equals $L/2$ up to relative error
+$O(N^{-4/5}+\log N/N)$. This proves the second line.
+
+\paragraph{All the clocks at once.}
+Set $x(v)=L(v-v_0)/2+\log C_1$. We claim that the
+$\exp(x(B_j))$ can be coupled to independent
+exponentials of rates $e^{\xi_j}$ with an exact
+match for every $j$ with probability tending to one.
+Restrict first to $|v-v_0|\le 10\log q/L$.
+Each $B_j$ lies in the interval with probability
+$1-O(q^{-5})-\exp(-c q^5)$ by \eqref{eq:tail}.
+On this interval and earlier, arrivals for different
+gates are disjoint alternatives for a single row.
+Replacing the $m$ independent draws up to the upper
+endpoint by independent Poisson processes of mean
+measures $m\,\dif F_j$ costs $o(1)$ in total variation.
+Indeed the probability of any arrival per row is
+$O(q^6/m)$. Couple its Bernoulli indicator to a
+Poisson count of the same mean, with mismatch
+probability $O(q^{12}/m^2)$, and use the identical
+conditional law of the time and gate when one occurs.
+Superposition and splitting give the assertion.
+
+For each Poisson process the first time in the variable
+$z=e^{x(v)}$ has density
+\[
+       e^{\xi_j}(1+O(q^{-1}))
+              \exp\{-z e^{\xi_j}(1+O(q^{-1}))\}
+\]
+on the retained interval by both estimates
+\eqref{eq:tail}, including the survival factor from
+earlier times. The integral of the squared difference
+of its square root from the square root of the ideal
+exponential density is $O(q^{-2})$. Indeed the
+pointwise difference in square roots is bounded by
+$C q^{-1}(1+z)e^{-c z}$, and the excluded tails,
+including any failure atom, cost $O(q^{-5})$ in
+the squared integral. For product measures these
+squared Hellinger distances add as an upper bound,
+by multiplying the integrals of square-root products.
+The resulting $O(1/q)$ bound implies $o(1)$ total
+variation by Cauchy--Schwarz. This proves the coupling.
+An $O(1/q)$ bound in total variation per coordinate
+alone would not suffice here.
+
+Sorting the ideal clocks gives \eqref{eq:pl} by the
+exponential minimum and memoryless properties. Thresholding
+at $z=e^x$ gives the independent inclusion probabilities
+in Theorem~\ref{th:curve}. It remains to show that the
+trained network has the same order and the same sets
+at the stated times.
