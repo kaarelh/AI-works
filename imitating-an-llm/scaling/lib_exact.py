@@ -161,10 +161,11 @@ def census32(cfg, w, Q, pool, bs=2000):
 def gen_spectrum(fac, G, top=0):
     """generalized eigenvalues of (G, H) with H = L L^T the factored Gram: eigenvalues of L^-1 G L^-T.  G: lower triangle, Fortran
     order, overwritten.  With top > 0 also returns the weight directions u_i = L^-T y_i of the 'top' largest."""
-    Lc = fac[0]; G = np.asfortranarray(G); il = np.tril_indices_from(G, -1); G[il[::-1]] = G[il]      # fill the upper triangle
+    Lc = fac[0]; G = np.asfortranarray(G); R_ = G.shape[0]
+    for i in range(0, R_, 1024):                                                                     # fill the upper triangle, in blocks
+        G[:i, i:i + 1024] = G[i:i + 1024, :i].T; D_ = np.tril(G[i:i + 1024, i:i + 1024]); G[i:i + 1024, i:i + 1024] = D_ + np.tril(D_, -1).T
     G = blas.dtrsm(1.0, Lc, G, side=0, lower=1, trans_a=0, overwrite_b=1)                             # L^-1 G
     G = blas.dtrsm(1.0, Lc, G, side=1, lower=1, trans_a=1, overwrite_b=1)                             # (L^-1 G) L^-T
-    G = (G + G.T) / 2 if G.shape[0] <= 9000 else G
     U = None
     if top:
         from scipy.sparse.linalg import eigsh

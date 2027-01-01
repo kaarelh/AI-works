@@ -189,3 +189,12 @@ So a step 5 built only on the gradient search leaves worse places unasked. The t
 * **The random control is evaluated with both searches too,** so that step 5 and the control are compared on equal terms.
 
 The evaluation after step 5 stays independent in its randomness: other fresh question sets, another pool with the three new string families, and other seeds. It is not independent in method, because both searches are now used on both sides. No search is free of blind spots, and the report says so. Any net run with the version-2.0 step 5 is rerun, except the debug run's real-copy and spare-part parts, which do not depend on step 5 and are kept.
+
+### Amendment 2.2 (same day, before any result at d ≥ 24 was looked at)
+
+**d = 32 is replaced by d = 28 in the main arm and in the decision rule**, 3 seeds, 20M characters each. The equal-budget arm gets d = 28 at 15.6M characters (790 per weight), in place of the shared d = 32.
+
+* **Why: memory.** One d = 32 run needs about 7 GB (its Gram matrix alone is 5.2 GB). Next to a d = 24 run it was killed for lack of memory. One d = 32 net at a time would have added about 9 hours. The two-thread BLAS also crashes in dsyrk at that size.
+* **A second reason, a critic's** (theory critique, point 1): d = 28 stays below V − 1 = 31. The per-position rank is then d at every size in the fit, with no change of regime at the top end.
+* **What it costs.** The largest size has ρ = 17,741 instead of 22,767. The span of log10 ρ shrinks from 1.06 to 0.95 decades.
+* **Nothing else changes.** The decision rule uses the median c_L at the largest size in the main arm, now d = 28. The d = 32 nets (already trained) run afterwards, one at a time, if time allows. They are reported separately, as a point beyond V − 1, and are not part of the fit.

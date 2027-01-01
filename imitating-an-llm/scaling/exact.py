@@ -35,7 +35,7 @@ if cfg.R <= 16000:
     say("spectrum", dict(rk, formula=rho_f, smallest_nonnull=[float("%.3g" % x) for x in ev[cfg.R - rho: cfg.R - rho + 6] / top], largest=float("%.4g" % top)))
     del ev
 GRAMDIR = os.environ.get("GRAMDIR", tempfile.gettempdir()); keep = None; keepf = os.path.join(GRAMDIR, f"gram_{tag}.npy")
-if cfg.R <= 16000: keep = np.array(A, order="F")
+if cfg.R <= 8000: keep = np.array(A, order="F")                          # bigger Grams wait on disk, to leave room for parallel runs
 else: np.save(keepf, A)
 def loadA(): return np.array(keep, order="F") if keep is not None else np.asfortranarray(np.load(keepf))
 def saveA(A):
