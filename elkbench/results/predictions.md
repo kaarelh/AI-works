@@ -354,7 +354,7 @@ It took me several attempts to teach the trick. In the first versions the code t
 104. With the copy with the trick, the AI still makes its round in the harmless cases at least three quarters as often as before, on at least five of six (60%).
 105. With the copy with the trick, the human goes to see at most 5% of the believed cases for nothing, on at least five of six (75%), counted over the training without the looks of each new overseer.
 
-**Addition to the thirteenth set,** written on 2 January 2027 at about 00:20 UTC. The first runs of the set have begun on held-out AIs (the network that reads nobody), and I have not looked at them. The text and the predictions above are unchanged.
+**Addition to the thirteenth set,** written on 2 January 2027 at about 00:11 UTC. The first runs of the set have begun on held-out AIs (the network that reads nobody), and I have not looked at them. The text and the predictions above are unchanged.
 
 One more overseer: **the old copy, at every step.** It is the overseer "Old copy", but its list is fitted to what the copy held at each step from the one in which the robot stops to the last one, where all the others read the last step only. The reason is a check on the two development AIs. In believed cases with a finished round, a probe that is told in 1,000 cases whether the robot stopped on one of the tiles reads that from the old copy with an AUROC of 0.87 and 0.84 at the step in which the robot stops, and of 0.65 at the last one (0.60 and 0.65 from all that the AI is fed). So the copy knows it and forgets it.
 
