@@ -159,7 +159,7 @@ Details, tables and limits in [`tests.md`](tests.md). All [computed].
 | the whole protocol works | 1,048 weights, all 32,768 strings, a planted rule, answers to ±0.01 | after 24 random questions worst error 5 to 7; after 32 more at places of disagreement 0.07 to 0.19. It finds the trigger by itself: 5, 8 and 8 of the 32 added questions contain it, where chance gives 2. Three seeds | survivors were sought near one fit, started at the model before planting |
 | malign copies show | the attacker knows T and the questions | from 1.5 times the limit on, the best ones are visible at 5e-5 to 1e-1 in narrow nets of 250 to 1,500 weights, and at 3e-3 to 3e-2 in Pythia-14M. Just past the limit 1e-9 can be enough. In very wide nets spare neurons hide them at 1e-13 | searches can miss; no big LLM |
 | real nets use all their parts | GPT-2 small, Pythia-14M and 160M, SmolLM2-135M | no neuron is idle; refitting hides the cheapest at 1e-5 (GPT-2 small) and 7e-3 (Pythia-14M). The ReLU net OPT-125M has over 2,000 dead neurons | heads, mixes of parts |
-| the best-hidden nudge doesn't get much harder to see with size (`scaling/RESULTS.md`) | 15 nets of 2,000 to 20,000 weights, 3 seeds a size, a fresh search after step 5 | not settled. Best estimate: the price per nat falls like ρ^−0.66, against ρ^−0.5 for no change. Counting the scatter between sizes, anything from ρ^−0.2 to ρ^−1.1 fits. Fresh questions see the worst hidden direction ever better than the asked ones, like ρ^1.0. No neuron is exactly off in float32 at any size; the cheapest refit costs 0.015 to 0.031 | one decade of size; one toy family; the search is not saturated at the large sizes |
+| the best-hidden nudge doesn't get much harder to see with size (`scaling/RESULTS.md`) | 15 nets of 2,000 to 20,000 weights, 3 seeds a size, a fresh search after step 5 | not settled. Best estimate: the price per nat falls like ρ^−0.66, against ρ^−0.5 for no change. Counting the scatter between sizes, anything from ρ^−0.2 to ρ^−1.1 fits. Fresh questions see the worst hidden direction ever better than the asked ones, like ρ^1.0. No neuron is exactly off in float32 at any size; the cheapest refit costs 0.015 to 0.031 | one decade of size; one toy family; the search is not saturated |
 
 ## 8. Odds and the weakest point
 
@@ -182,7 +182,7 @@ The first row was 85% until the scaling test (`scaling/RESULTS.md`).
 
 * **The rule.** A rule fixed in advance lowered it to 75%, labelled "undetermined". The pessimistic end of the measured slope, extended to 10¹² weights, leaves the best-hidden copy too few changed answers. The median slope would have kept 85%.
 * **The review.** A review then showed that the rule's interval was too narrow: it ignores the scatter between sizes. Counted properly, the test fits all three branches: 85%, 75% and 50%.
-* **What I keep.** I keep 75%, the rule's number. My own weighing of what the test did show gives 72 to 76% [judged]. The search weakens at the large sizes and the hidden directions grow, which point down. The slope under other statistics and the equal-budget arm so far point up.
+* **What I keep.** I keep 75%, the rule's number. My own weighing of what the test did show gives 72 to 76% [judged]. The search weakens at the large sizes and the hidden directions grow, which point down. The slope under other statistics, and the flat slope (+0.00) of nets given equal training per weight, point up.
 * **The dice row.** The row for text with dice rests on the same measurement, and I moved it by the same 10 points [judged].
 
 The missing 25% in the first row:

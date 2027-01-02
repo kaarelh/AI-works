@@ -72,11 +72,11 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 * **The guided search's margin grows with size.** It beats the gradient search by factors of 1.46, 2.06 and 4.03 at the three d = 24 nets, and 2.27 at d28 s0.
 * **One worst target per net.** In all 15 nets the worst kind-(b) target sits on the definition's edge: chance 0.100 to 0.110.
 
-**4. The search is not shown adequate at the large sizes.**
+**4. The search is not shown adequate.**
 * **The registered one-sidedness check passes for kind (b) only in the medians.** It compares best-of-24 with best-of-12 in the gradient search.
-* **Within nets, the gradient search is still improving.** Its best-of-24 ÷ best-of-12 is 0.50 at d16 s0, 0.76 at d16 s1, 0.67 at d24 s1 and 0.44 at d28 s1. At d28 s1 the best start, which sets that net's c_L, was start 22 of 24.
+* **Within nets, the gradient search is still improving, at small and large sizes alike.** Its best-of-24 ÷ best-of-12 is 0.69 and 0.62 at d12 s0 and s1, 0.50 and 0.76 at d16 s0 and s1, 0.67 at d24 s1 and 0.44 at d28 s1. The medians by size (1.00, 0.69, 0.76, 0.98 at d = 8, 12, 16, 28) show no trend. At d28 s1 the best start, which sets that net's c_L, was start 22 of 24.
 * **Guided effort is smaller at the large sizes.** It used 40 starts at d ≤ 12 and 20 at d ≥ 16, while the number of hidden directions grows about tenfold.
-* **Direction of the bias.** A weaker search raises c, and more so at large sizes. So on this count the true slope may be more negative than measured.
+* **Direction of the bias.** A weaker search raises c. The guided search's growing margin suggests the gradient search falls further short at large sizes. The gradient search's own saturation shows no such trend. So the true slope may be more negative than measured, but this is not shown.
 
 **5. The hidden-direction statistics the plan asked for rise faster than D(10)/ρ** (after step 5, d = 8 to 24):
 * **max γ,** the worst ratio by which fresh questions see a direction better than the asked ones: medians 60, 126, 254, 651, slope +1.04 (0.78 to 1.27).
@@ -84,10 +84,12 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 * **Σ ln(γ/10)₊:** 46–65 at d = 8, 804–962 at d = 24. Divided by ρ, its slope is +0.44 (0.38 to 0.51).
 * **D(10)/ρ alone:** if the straight-line fit held, it would reach the plan's 0.2 at ρ ≈ 6·10⁵, 1.7 decades above d = 24.
 
-**6. The equal-budget arm, so far, points the other way.**
+**6. The equal-budget arm is flat.** It is registered, not post hoc; it is here because it bears on the same question.
 * **The arm.** Every size gets about 790 training characters per weight, where the main arm gives all sizes 20M characters. So the main arm's small nets are trained 9 times more per weight than its largest.
-* **So far:** 6 nets (d8 s0, d12 s0, d16 s0–s2, d28 s0), none at d = 24. Slope +0.21 (+0.18 to +0.24). The main arm at the same sizes: +0.04 (−0.02 to +0.10).
-* **Against the rule's interval.** Neither overlaps the main arm's −0.26 to −0.07. PLAN.md says that if the finished arm's interval does not overlap the main arm's, the trend is reported as a budget effect, not a size effect. The three d = 24 nets are running.
+* **Nine nets:** seed 0 at every size, seeds 1 and 2 also at d = 16 and 24. c_L after step 5, median by size: 0.53, 1.13, 1.43, 0.68 (0.59 to 1.17), 0.85.
+* **Slope +0.00** (80% interval −0.09 to +0.11, the registered seed bootstrap). Counting the scatter between sizes, +0.10 ± 0.24.
+* **The registered clause.** PLAN.md calls the main trend a budget effect if the two arms' intervals do not overlap. They overlap, narrowly: −0.09 to +0.11 against −0.26 to −0.07. So the trend is not called a budget effect. Prediction 6, that the equal-budget slope lies inside the main arm's interval, fails.
+* **Where the arms differ.** The same rise to d = 16 and dip at d = 24 appears in both, so the dip is not about training. The difference comes mostly from d = 8. There this arm trains on 1.7M characters instead of 20M, and its one net gives c_L 0.53, against 0.85–0.95 in the main arm.
 
 ## What I conclude
 
@@ -95,8 +97,8 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 
 * **The test is close to uninformative about the slope.** The best estimate is b = −0.16: the price falls like ρ^−0.66, a little faster than the ρ^−0.5 of no change. But with the scatter between sizes counted, anything from ρ^−0.2 to ρ^−1.1 fits. Over eight more decades, that covers every branch.
 * **I keep 75%, the rule's number.** The rule was fixed before the data, and its output should not be changed after the fact for looking too good or too bad. My own reading gives the same number, for these reasons:
-  * **Lower:** the search is not saturated at the large sizes, and every hidden-direction statistic rises with size.
-  * **Higher:** the gradient search alone, the top-5 median, kinds (a) and (c) and the equal-budget arm so far show no fall.
+  * **Lower:** the search is not saturated, the guided search's margin grows with size, and every hidden-direction statistic rises with size.
+  * **Higher:** the gradient search alone, the top-5 median, kinds (a) and (c) and the equal-budget arm (+0.00) show no fall.
   * Take a spread of 0.3 on b, centred between −0.16 (as measured) and −0.26 (allowing for search bias). That puts 45–60% on the 85% branch, about 20–25% on the 75% branch and 20–30% on the 50% branch. Averaged, that is about 72–76%.
 * **No claim beyond that.** "Nothing falls much faster than 1/√(R·p)" is not something this test can say. Nor can "the price falls a little faster": both are inside the noise.
 * **Step 5, as implemented here, buys little over random questions.**
@@ -165,6 +167,17 @@ D(10)/ρ needs the dense spectrum, computed only at d ≤ 24. The "before" colum
 
 **The shape of the shift.** β = mean|δ|/rms(δ) is 0.66–0.73 at every net, against 0.70 assumed in the rule.
 
+**Training variants** (d = 16, seed 0; PLAN.md's robustness check, not in the rule):
+
+| net | c after step 5 (a / b / c) | c random (b) | cheapest neuron, held forecast | silent (f32) |
+|---|---|---|---|---|
+| learning rate × 0.5 | 1.19 / **1.44** / 2.85 | 0.64 | 0.013 | 0 |
+| learning rate × 2 | 0.75 / **1.16** / 2.78 | 1.04 | 0.040 | 0 |
+| weight decay 0.1 | 1.27 / **2.25** / 5.61 | 1.28 | 0.019 | 0 |
+| the main arm's three seeds | 0.54–1.05 / **1.54–1.87** / 1.87–6.36 | 1.10–1.53 | 0.026–0.037 | 0 |
+
+Training choices move c_L by about as much as the seed does, in both directions.
+
 **Spare parts.**
 
 | | d = 8 | 12 | 16 | 24 | 28 |
@@ -199,7 +212,7 @@ D(10)/ρ needs the dense spectrum, computed only at d ≤ 24. The "before" colum
 | 5 | cheapest forecast 1e-3 to 3e-2 at every size, falling less than a decade | registered forecast ✗ (to 3.6e-4, 1.2 decades); held forecast narrowly ✗ (d = 16 median 0.031, three nets 0.031–0.037) |
 | 5 | real refits 1 to 5 times the forecast | ✗: registered forecast 2.6–4.2 at d ≤ 12 but 19–21 at d = 16; held forecast 0.59–1.02 (5 of 6 below 1) |
 | 5 | 0 to 2 silent neurons per net | ✓ 0 |
-| 6 | equal-budget slope inside the main arm's interval | pending; so far ✗ (+0.21, without d = 24) |
+| 6 | equal-budget slope inside the main arm's interval | ✗ +0.00 (−0.09 to +0.11), above the interval; the intervals overlap narrowly, so the plan does not call the trend a budget effect |
 
 ## What went wrong on the way, and was fixed
 
@@ -234,10 +247,8 @@ All of it is in PLAN.md's amendments or in the commit history.
 * **N_lim is rounded up.** That gives 3.9–4.0% more questions per identifiable direction at d ≤ 16 than the 0.8–1.0% at d ≥ 24. The effect on b is small (about −0.01, modelled, not measured).
 * **One decade of ρ, extended over eight.**
 * **Still running when this was written.** They do not enter the rule; I will add them to this file when they finish.
-  * the equal-budget arm at d = 24 (three seeds) and d = 28's random control;
-  * the three training variants at d = 16;
   * the second question list at d = 24;
-  * the replays of d = 12 and d = 24.
+  * the replays of d = 24 seeds 0 and 2.
 
 ## The review
 

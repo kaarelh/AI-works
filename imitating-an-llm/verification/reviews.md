@@ -68,7 +68,7 @@ The reviewers read `scaling/RESULTS.md`, `PLAN.md`, the code and the JSON, and r
 | The negative slope comes only from the spectrum-guided search (gradient alone +0.05) and only from the single worst kind-(b) target (top-5 median +0.01) | "After review" 3 |
 | The gradient search is not saturated within nets at d ≥ 16 (best-of-24 ÷ best-of-12 down to 0.44); the guided search had 40 starts at d ≤ 12 and 20 above; the one-sidedness check flags kind (a), which was not reported | "After review" 4, verdict table, Limits |
 | The other hidden-direction statistics the plan asked for rise much faster than D(10)/ρ (max γ like ρ^1.0) | "After review" 5, note section 8 |
-| The equal-budget arm so far has slope +0.21, outside the main arm's interval; the plan then calls the trend a budget effect | "After review" 6; pending the d = 24 nets |
+| The equal-budget arm so far had slope +0.21, outside the main arm's interval; the plan then calls the trend a budget effect | "After review" 6. Finished, the arm's slope is +0.00 (−0.09 to +0.11): the intervals overlap narrowly, so it is not called a budget effect, and prediction 6 fails |
 | Line checks, staged copies and strong malice were run at the targets before step 5, not at the c_L targets | Said |
 | The "step 5 ≈ random" comparison used a step-5 search much weaker than the evaluator, and unequal guided starts at d ≤ 12 | Said, and the claim narrowed to this implementation |
 | The second question list also reseeds every search stream; with it, d8 s0 alone moves the verdict to 85% | Said |

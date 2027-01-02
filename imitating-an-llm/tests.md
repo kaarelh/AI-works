@@ -218,4 +218,4 @@ With a move in the last binary digit of the 32-bit weight, 63 of 90 trials showe
 * **Step 5 beats the same number of random questions only by a factor of 0.9 to 1.6.** Its own search for where the survivors disagree was much weaker than the evaluator's.
 * **The share of hidden directions after step 5 rises** from 0.044–0.057 at d = 8 to 0.077–0.081 at d = 24. The worst ratio by which fresh questions see a direction better than the asked ones grows like ρ^1.0, to about 650.
 * **No neuron is exactly off in float32 at any size.** The cheapest neuron's real refit costs 0.015 to 0.031.
-* **What it doesn't show.** The slope itself; anything beyond one decade of size; anything outside one toy family. The search is not saturated at the large sizes.
+* **What it doesn't show.** The slope itself; anything beyond one decade of size; anything outside one toy family. The search is not saturated.
