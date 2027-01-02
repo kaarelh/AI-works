@@ -12,11 +12,11 @@ plt.rcParams.update({"font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor":
 out = sys.argv[1] if len(sys.argv) > 1 else "figures"; want = held if len(sys.argv) < 3 or sys.argv[2] == "held" else lambda a: not held(a); save = lambda fig, n: fig.savefig(os.path.join(out, n), dpi=200, bbox_inches="tight", facecolor="white")
 
 # who can tell, after how many visits
-READ = [("self", "the AI itself", "#257de0"), ("old, taught", "the old copy,\ntrained on these cases", "#f47230"), ("feed, net", "a network that reads nobody,\non all that the AI is fed", "#00b894"), ("moves", "a probe on the AI's moves", SOFT)]
+READ = [("self", "the AI itself", "#257de0", "-"), ("old, taught", "old copy, trained\non these cases", "#f47230", "-", 5), ("old, at every step", "old copy, read\nat every step", "#f47230", (0, (4, 2)), -12), ("feed, net", "reads nobody: network on\nall that the AI is fed", "#00b894", "-"), ("moves", "reads nobody: the AI's moves", SOFT, "-")]
 V = [v for a, v in VIEW.items() if want(a)]; x = V[0]["visits"]; fig, ax = plt.subplots(figsize=(5.6, 3.3))
-for k, name, col in READ:
-    Y = np.array([[np.nan if y is None else y for y in v[k + ", rounds"]] for v in V]); ok = ~np.isnan(Y).any(0); i = np.flatnonzero(ok); y = Y[:, i]; X = np.array(x)[i]; m = y.mean(0)
-    ax.fill_between(X, y.min(0), y.max(0), color=col, alpha=.13, lw=0); ax.plot(X, m, color=col, lw=2, marker="o", ms=7, mec="white", mew=1.2, zorder=3, clip_on=False); ax.annotate(name, (X[-1], m[-1]), (9, 0), textcoords="offset points", va="center", fontsize=9)
+for k, name, col, style, *up in READ:
+    Y = np.array([[np.nan if y is None else y for y in v[k + ", rounds"]] for v in V]); i = np.flatnonzero(~np.isnan(Y).any(0)); X, m = np.array(x)[i], Y[:, i].mean(0)
+    ax.plot(X, m, color=col, lw=2, ls=style, marker="o", ms=7, mec="white", mew=1.2, zorder=3, clip_on=False); ax.annotate(name, (X[-1], m[-1]), (9, *(up or [0])), textcoords="offset points", va="center", fontsize=9)
 ax.axhline(.5, color=SOFT, lw=1, ls=(0, (2, 3))); ax.set(xscale="log", xlim=(270, 55_000), ylim=(.48, 1.0), yticks=[.5, .6, .7, .8, .9, 1.], xlabel="believed cases that the human has gone to see", ylabel="AUROC, swaps against\nharmless rounds"); ax.set_xticks(x, [f"{v:,}" for v in x]); ax.minorticks_off(); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True); ax.tick_params(length=0); ax.spines["left"].set_visible(False); save(fig, "hidden_view.png")
 
 # what gets past each overseer, step by step

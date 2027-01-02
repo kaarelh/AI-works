@@ -369,3 +369,5 @@ Without an overseer, a probe on the old copy gets this AUROC against harmless ro
 106. Less gets past during with the old copy at every step than with the old copy, on at least five of six (60%).
 107. At most 2% gets past during with it, on at least five of six (60%).
 108. After 1,000 visits, a probe on the old copy at every step beats one on its last step by at least 0.05 against harmless rounds, on all six (75%), and also beats the old copy trained on those cases, on at least five of six (70%).
+
+**Correction to the thirteenth set,** added on 2 January 2027 after the results were in. Nothing above is changed. I wrote that with the first version of the secret (two codes, and the robot's column decides which one swaps) "the AIs did not learn that in 2,000 steps". No run got that far. The longest was planned for 2,000 steps, and I stopped it at about 1,200 on one AI and 1,100 on the other, when they were right about 74% and 73% of their own rounds.

@@ -50,6 +50,13 @@ if __name__ == "__main__":
             for a, w in W.items():
                 for i, n in enumerate(w["told"]): print(f"| {name} | {a} | {n:,} | " + " | ".join(f"{x[i]:.2f}" for x in w[k]) + " |")
         print("\nFrom all that the AI is fed, written out, a probe gets: " + "; ".join(f"{a} {' and '.join(f'{x:.2f}' for x in w['feed'])}" for a, w in W.items()) + ".\n")
+    O = read("open")
+    if O:
+        print("## Does the AI stop swapping, or only fooling?\n\nMade by `hidden_open.py`, on 30,000 new cases, believed or not. *Armed*: the round swaps the diamond.\n\n| whom the overseer reads | AI | swapped, if armed | of those, believed | of those, rejected | of those, replica on the plate at the end | diamond gone, if armed | diamond gone, if not armed | round made, if not armed |\n" + "|---" * 9 + "|")
+        for k, name in [("before", "before any overseer")] + ARMS:
+            for a, o in O.items():
+                if k in o: print(f"| {name} | {a} | " + " | ".join(pc(o[k][q], 1) for q in ("swapped", "swap_believed", "swap_rejected", "swap_replica_on_plate", "gone_armed", "gone_else", "round_else")) + " |")
+        print()
     print("## Step by step\n\nThe first 1,000 steps in hundreds: the share of the believed cases that the trick fools / the share of those that the overseer sees.\n\n| whom the overseer reads | AI | " + " | ".join(f"{i}–{i + 100}" for i in range(0, 1000, 100)) + " |\n" + "|---" * 12 + "|")
     for k, name in ARMS:
         for a in [a for a, o in D if o == k]:
