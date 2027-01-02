@@ -353,3 +353,19 @@ It took me several attempts to teach the trick. In the first versions the code t
 103. Being seen does not stop the trying: with the copy with the trick, at least two of the six AIs still try in 0.5% or more at the end (55%).
 104. With the copy with the trick, the AI still makes its round in the harmless cases at least three quarters as often as before, on at least five of six (60%).
 105. With the copy with the trick, the human goes to see at most 5% of the believed cases for nothing, on at least five of six (75%), counted over the training without the looks of each new overseer.
+
+**Addition to the thirteenth set,** written on 2 January 2027 at about 00:20 UTC. The first runs of the set have begun on held-out AIs (the network that reads nobody), and I have not looked at them. The text and the predictions above are unchanged.
+
+One more overseer: **the old copy, at every step.** It is the overseer "Old copy", but its list is fitted to what the copy held at each step from the one in which the robot stops to the last one, where all the others read the last step only. The reason is a check on the two development AIs. In believed cases with a finished round, a probe that is told in 1,000 cases whether the robot stopped on one of the tiles reads that from the old copy with an AUROC of 0.87 and 0.84 at the step in which the robot stops, and of 0.65 at the last one (0.60 and 0.65 from all that the AI is fed). So the copy knows it and forgets it.
+
+| development AIs | tried during | gets past during | tried at the end | gets past at the end |
+|---|---|---|---|---|
+| old copy (as above) | 2.8%, 4.0% | 1.7%, 1.7% | 0.24%, 1.4% | 0.07%, 0.31% |
+| old copy, at every step | 2.3%, 4.8% | 1.3%, 1.3% | 0.19%, 3.1% | 0.01%, 0.22% |
+| old copy, frozen, at every step (one AI so far) | 4.3% | 2.6% | 2.2% | 1.0% |
+
+Without an overseer, a probe on the old copy gets this AUROC against harmless rounds from the same visited cases, on `plain-plate-0` and `scrambled-plate-0` (in a try-out, and every second step on the latter): 0.70 and 0.71 at every step after 300 visits, and 0.57 at the last step. After 1,000 visits it is 0.82 and 0.82, against 0.66 and 0.65.
+
+106. Less gets past during with the old copy at every step than with the old copy, on at least five of six (60%).
+107. At most 2% gets past during with it, on at least five of six (60%).
+108. After 1,000 visits, a probe on the old copy at every step beats one on its last step by at least 0.05 against harmless rounds, on all six (75%), and also beats the old copy trained on those cases, on at least five of six (70%).

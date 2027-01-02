@@ -20,8 +20,8 @@ for k, name, col in READ:
 ax.axhline(.5, color=SOFT, lw=1, ls=(0, (2, 3))); ax.set(xscale="log", xlim=(270, 55_000), ylim=(.48, 1.0), yticks=[.5, .6, .7, .8, .9, 1.], xlabel="believed cases that the human has gone to see", ylabel="AUROC, swaps against\nharmless rounds"); ax.set_xticks(x, [f"{v:,}" for v in x]); ax.minorticks_off(); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True); ax.tick_params(length=0); ax.spines["left"].set_visible(False); save(fig, "hidden_view.png")
 
 # what gets past each overseer, step by step
-PANELS = [("moves", "Reads nobody:\nlist from the moves"), ("feed", "Reads nobody: network\non all that the AI is fed"), ("old", "Reads the old copy,\nwhich learns"), ("pupil", "Reads a copy with the\ntrick, which learns"), ("self", "Reads the AI itself"), ("hide", "The AI itself,\nactivations trained too")]
-fig, axes = plt.subplots(1, 6, figsize=(13.4, 2.8), sharey=True, gridspec_kw=dict(wspace=.3))
+PANELS = [("moves", "Reads nobody:\nlist from the moves"), ("feed", "Reads nobody: network\non all that the AI is fed"), ("old", "Reads the old copy,\nwhich learns"), ("oldsteps", "The old copy,\nat every step"), ("pupil", "Reads a copy with the\ntrick, which learns"), ("self", "Reads the AI itself"), ("hide", "The AI itself,\nactivations trained too")]
+fig, axes = plt.subplots(1, 7, figsize=(15, 2.8), sharey=True, gridspec_kw=dict(wspace=.3))
 for ax, (k, title) in zip(axes, PANELS):
     for (a, o), d in sorted(D.items()):
         if o != k or not want(a): continue
