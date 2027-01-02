@@ -13,7 +13,7 @@ Marks: [proved] proof in [`verification/proofs.md`](verification/proofs.md); [kn
 * **Why I expect it to end soon** [judged; tested on small nets]. Every failed check removes a survivor, so it always ends. How soon is the real question. A malign copy has the LLM's formula and no more weights. I know two ways for it to hide: nudge all weights a little, or rebuild a part the LLM can spare. Both show, faintly, in ordinary answers, unless the LLM has a part that does nothing.
 * **The catch: numbers, not text.** This is forced. With ordinary sampled text, any protocol that must satisfy every scaffold and every grader needs about n·K tokens in the worst case, n the length of the runs and K the bits that are secret [proved for a class made for this purpose; likely, but not shown, for the weights of an LLM]. The ways out are numbers, text with dice you choose, or scaffolds that forgive small errors.
 * **Cost.** If an answered number carries about as many bits as a weight, at least about 110 full-length questions for GPT-2 small, and about 100 questions of a million tokens for an LLM with 10¹² weights. I expect at most 100 times that. The length n enters only through the digits: a million times longer, three digits more.
-* **Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 75% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. (The first was 85% until a scaling test lowered it, by a rule fixed in advance and labelled "undetermined"; section 8.) Today's public services don't give what the protocol needs, and neither do people.
+* **Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 75% that the copy is good on new kinds of long runs, 45% that the check also passes for every single input. (The first was 85% until a scaling test lowered it, by a rule fixed in advance and labelled "undetermined"; the second was 50% and moved with it; section 8.) Today's public services don't give what the protocol needs, and neither do people.
 
 ## 1. The problem
 
@@ -88,7 +88,7 @@ Softmax attention with GELU or SiLU is smooth. So two such nets that differ on a
 
 > **Theorem 6 (no context is special) [known: Kiefer and Wolfowitz 1960; proof given].** In this linear regime there is a computable choice of questions such that N of them, N large enough that the shares can be rounded to whole questions, with independent errors of size σ in the numbers, fix **every** number at **every** context to within a standard deviation of σ·√(R/N).
 
-On an ordinary number the error is about √p times smaller, p the numbers per answer. That is the whole price of strangeness. Random questions alone don't achieve it. In small nets with 1 or 2 neurons per dimension nudges hide 10 to 500 times better than swaps, and more random questions help less [computed]. Step 5 is the cure, as it asks where survivors disagree most: 45 such questions made the best nudge 5 and 20 times more visible in two nets, 45 random ones 2 times and not at all. (Nudges never stand out on a single number. In the linear regime, if the weights can be moved finely enough, some error of 1 can always hide behind a visible change of at most 1/√R per number, whatever is asked [proved]; in the tests it was near 1/√(R·p). What counts is that there are many numbers, and that their errors are small or known.)
+On an ordinary number the error is about √p times smaller, p the numbers per answer. That is the whole price of strangeness. Random questions alone don't achieve it. In small nets with 1 or 2 neurons per dimension nudges hide 10 to 500 times better than swaps, and more random questions help less [computed]. Step 5 is the cure, as it asks where survivors disagree most: 45 such questions made the best nudge 5 and 20 times more visible in two nets, 45 random ones 2 times and not at all. (In the scaling test, section 7, a step 5 that chose its questions with a much weaker search than the evaluator's gained only 0.9 to 1.6 times over the same number of random questions. So the cure depends on step 5's own search being strong.) (Nudges never stand out on a single number. In the linear regime, if the weights can be moved finely enough, some error of 1 can always hide behind a visible change of at most 1/√R per number, whatever is asked [proved]; in the tests it was near 1/√(R·p). What counts is that there are many numbers, and that their errors are small or known.)
 
 **(b) Swap one part.**
 
@@ -159,7 +159,7 @@ Details, tables and limits in [`tests.md`](tests.md). All [computed].
 | the whole protocol works | 1,048 weights, all 32,768 strings, a planted rule, answers to ±0.01 | after 24 random questions worst error 5 to 7; after 32 more at places of disagreement 0.07 to 0.19. It finds the trigger by itself: 5, 8 and 8 of the 32 added questions contain it, where chance gives 2. Three seeds | survivors were sought near one fit, started at the model before planting |
 | malign copies show | the attacker knows T and the questions | from 1.5 times the limit on, the best ones are visible at 5e-5 to 1e-1 in narrow nets of 250 to 1,500 weights, and at 3e-3 to 3e-2 in Pythia-14M. Just past the limit 1e-9 can be enough. In very wide nets spare neurons hide them at 1e-13 | searches can miss; no big LLM |
 | real nets use all their parts | GPT-2 small, Pythia-14M and 160M, SmolLM2-135M | no neuron is idle; refitting hides the cheapest at 1e-5 (GPT-2 small) and 7e-3 (Pythia-14M). The ReLU net OPT-125M has over 2,000 dead neurons | heads, mixes of parts |
-| the best-hidden nudge doesn't get much harder to see with size (`scaling/RESULTS.md`) | 15 nets of 2,000 to 20,000 weights, 3 seeds a size, a fresh search after step 5 | not settled. Best estimate: the price per nat falls like ρ^−0.66, against ρ^−0.5 for no change. Counting the scatter between sizes, anything from ρ^−0.2 to ρ^−1.1 fits. Fresh questions see the worst hidden direction ever better than the asked ones, like ρ^1.0. No neuron is exactly off in float32 at any size; the cheapest refit costs 0.015 to 0.031 | one decade of size; one toy family; the search is not saturated |
+| the best-hidden nudge doesn't get much harder to see with size (`scaling/RESULTS.md`) | 15 nets of 2,000 to 20,000 weights, 3 seeds a size, a fresh search after step 5 | not settled. Best estimate: the price per nat falls like ρ^−0.66, against ρ^−0.5 for no change. Counting the scatter between sizes, anything from ρ^−0.2 to ρ^−1.1 fits. Fresh questions see the worst hidden direction ever better than the asked ones, like ρ^1.0. No neuron is exactly off in float32 at any size; the cheapest refit costs 0.015 to 0.031. Step 5, searched weakly, gave 0.9 to 1.6 times what random questions gave | one decade of size; one toy family; the search is not saturated |
 
 ## 8. Odds and the weakest point
 
@@ -168,8 +168,8 @@ Details, tables and limits in [`tests.md`](tests.md). All [computed].
 | target and answers | works |
 |---|---|
 | dense smooth LLM, public formula, arithmetic you can repeat (or independent errors below about 1e-12) | **75%** |
-| the same, and the check passes for *every* string | 50% |
-| the same, and the check passes at least up to spare parts of T | 65% |
+| the same, and the check passes for *every* string | 45% |
+| the same, and the check passes at least up to spare parts of T | 55% |
 | the same LLM, text with dice you choose | 65% |
 | experts with hard routing, numbers (a guess, nothing tested) | 55% |
 | public formula, ordinary text, scaffolds that forgive | 50% |
@@ -182,8 +182,12 @@ The first row was 85% until the scaling test (`scaling/RESULTS.md`).
 
 * **The rule.** A rule fixed in advance lowered it to 75%, labelled "undetermined". The pessimistic end of the measured slope, extended to 10¹² weights, leaves the best-hidden copy too few changed answers. The median slope would have kept 85%.
 * **The review.** A review then showed that the rule's interval was too narrow: it ignores the scatter between sizes. Counted properly, the test fits all three branches: 85%, 75% and 50%.
-* **What I keep.** I keep 75%, the rule's number. My own weighing of what the test did show gives 72 to 76% [judged]. The search weakens at the large sizes and the hidden directions grow, which point down. The slope under other statistics, and the flat slope (+0.00) of nets given equal training per weight, point up.
+* **What I keep.** I keep 75%, the rule's number. My own weighing of what the test did show gives 72 to 79% [judged].
+  * **Down:** the hidden directions grow, and the search is not saturated at any size, with half the guided starts at the large sizes. A size trend in the search's shortfall is not shown.
+  * **Up:** the slope under other statistics: the gradient search alone, the top five strings of both searches, other kinds of target.
+  * **Neither:** the nets given equal training per weight. Their slope is flat, but only through one net at d = 8 that the plan's own cut excludes; without it they fall as fast as the rest.
 * **The dice row.** The row for text with dice rests on the same measurement, and I moved it by the same 10 points [judged].
+* **The two check rows.** Both also require the first row. The 10 points it lost are worlds where a malign copy hides, and there the check can't pass either. Before the test, the check passed in 50/85 and 65/85 of the worlds where the copy worked, so I took 6 and 8 points off them: 50 → 45% and 65 → 55% [judged]. The rule's own spare-part clauses would have left the every-string row at 50%.
 
 The missing 25% in the first row:
 * malign copies that show less at large sizes than the test could exclude: 10;

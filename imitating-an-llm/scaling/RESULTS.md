@@ -15,7 +15,7 @@ Written by Claude, 2 January 2027, after the main arm finished. Revised the same
 
 ## The outcome
 
-**By the pre-registered rule, the 85% row drops to 75%, labelled "undetermined".** The row that asks the check to pass for every string stays at 50%.
+**By the pre-registered rule, the 85% row drops to 75%, labelled "undetermined".** The rule's spare-part clauses leave the row that asks the check to pass for every string at 50%. That row, and the one for the check up to spare parts, also require the first row to hold, so the note lowers them in proportion, by judgement (note.md, section 8).
 
 **After the review, I think the test did not measure the slope.** The rule's interval is too narrow, for a reason I should have seen when I wrote the plan. With that corrected, the data fit all three branches. I keep the rule's 75% (see "What I conclude").
 
@@ -56,7 +56,7 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 | d = 28 | −0.27 (−0.44 to −0.10) | 50% / 85% (d = 24 becomes the anchor) |
 
 **2. Single nets move the verdict.**
-* **Without d12 s2,** the only target below the registered residual-ratio cut of 0.3 (PLAN.md's second fit): b = −0.12 (−0.20 to −0.04), 85% at both ends.
+* **Without d12 s2,** the only main-arm target below the registered residual-ratio cut of 0.3 (PLAN.md's second fit): b = −0.12 (−0.20 to −0.04), 85% at both ends.
 * **With d8 s0's second question list in place of its first:** b = −0.01 (−0.18 to +0.18), 85% at both ends.
 * **With d24 s0's second question list in place of its first:** b = −0.17 (−0.26 to −0.08), 75% / 85%, so still 75%. With both swapped: b = −0.02 (−0.19 to +0.17), 85% at both ends. The d = 8 swap is the one that matters (see Limits).
 
@@ -68,16 +68,18 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 | spectrum-guided search only | −0.21 | −0.29 to −0.14 |
 | random control, gradient only | +0.02 | −0.14 to +0.18 |
 | random control, guided only | −0.20 | −0.29 to −0.11 |
-| median of the top 5 distinct strings, kind (b) | +0.01 | −0.09 to +0.12 |
+| median of the top 5 distinct strings, kind (b), pooled over both searches (bounds) | +0.07 to +0.09 | +0.00 to +0.17 |
+| the same, from the search that found the worst target only | +0.01 | −0.09 to +0.12 |
 
-* **The guided search's margin grows with size.** It beats the gradient search by factors of 1.46, 2.06 and 4.03 at the three d = 24 nets, and 2.27 at d28 s0.
+* **The top-5 statistic.** PLAN.md asks for the median of the five best distinct strings, from both searches together. The runs kept the strings only for the search that found the worst target, so the pooled value is bounded: from above by the smaller of the two searches' own top-5 medians, from below by the third-best start of either search. Both bounds give a positive slope.
+* **The guided search's margin peaks at d = 24.** Gradient c ÷ guided c is 1.46, 2.06 and 4.03 at the three d = 24 nets, but 2.27, 0.95 and 1.00 at d = 28. Size medians: 0.98, 0.94, 1.42, 2.06, 1.00. The seed bootstrap gives a rising trend, +0.27 (0.14 to 0.41). Counting the scatter between sizes, it is +0.27 ± 0.19, with an 80% interval of −0.04 to +0.58 that includes no trend. The d = 28 guided directions come from a different solver (Limits).
 * **One worst target per net.** In all 15 nets the worst kind-(b) target sits on the definition's edge: chance 0.100 to 0.110.
 
 **4. The search is not shown adequate.**
 * **The registered one-sidedness check passes for kind (b) only in the medians.** It compares best-of-24 with best-of-12 in the gradient search.
 * **Within nets, the gradient search is still improving, at small and large sizes alike.** Its best-of-24 ÷ best-of-12 is 0.69 and 0.62 at d12 s0 and s1, 0.50 and 0.76 at d16 s0 and s1, 0.97 and 0.67 at d24 s0 and s1, and 0.44 at d28 s1. The medians by size (1.00, 0.69, 0.76, 0.97, 0.98 at d = 8, 12, 16, 24, 28) show no trend. At d28 s1 the best start, which sets that net's c_L, was start 22 of 24.
 * **Guided effort is smaller at the large sizes.** It used 40 starts at d ≤ 12 and 20 at d ≥ 16, while the number of hidden directions grows about tenfold.
-* **Direction of the bias.** A weaker search raises c. The guided search's growing margin suggests the gradient search falls further short at large sizes. The gradient search's own saturation shows no such trend. So the true slope may be more negative than measured, but this is not shown.
+* **Direction of the bias.** A weaker search raises c. The guided search had half the starts at d ≥ 16, and its margin is largest at d = 24, which suggests the search falls further short at large sizes. But the gradient search's own saturation shows no trend, and at d = 28 the margin is back to 1.00. So the true slope may be more negative than measured, but this is not shown.
 
 **5. The hidden-direction statistics the plan asked for rise faster than D(10)/ρ** (after step 5, d = 8 to 24):
 * **max γ,** the worst ratio by which fresh questions see a direction better than the asked ones: medians 60, 126, 254, 651, slope +1.04 (0.78 to 1.27).
@@ -85,12 +87,17 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 * **Σ ln(γ/10)₊:** 46–65 at d = 8, 804–962 at d = 24. Divided by ρ, its slope is +0.44 (0.38 to 0.51).
 * **D(10)/ρ alone:** if the straight-line fit held, it would reach the plan's 0.2 at ρ ≈ 6·10⁵, 1.7 decades above d = 24.
 
-**6. The equal-budget arm is flat.** It is registered, not post hoc; it is here because it bears on the same question.
+**6. The equal-budget arm settles nothing.** The arm and its comparison with the main arm are registered; the other checks in this point are post hoc.
 * **The arm.** Every size gets about 790 training characters per weight, where the main arm gives all sizes 20M characters. So the main arm's small nets are trained 9 times more per weight than its largest.
-* **Nine nets:** seed 0 at every size, seeds 1 and 2 also at d = 16 and 24. c_L after step 5, median by size: 0.53, 1.13, 1.43, 0.68 (0.59 to 1.17), 0.85.
-* **Slope +0.00** (80% interval −0.09 to +0.11, the registered seed bootstrap). Counting the scatter between sizes, +0.10 ± 0.24.
+* **Nine nets:** seed 0 at every size, seeds 1 and 2 also at d = 16 and 24. c_L after step 5, median by size: 0.53, 1.13, 1.53 (0.95 to 2.03), 0.68 (0.59 to 1.17), 0.85.
+* **Slope +0.00** (80% interval −0.09 to +0.11, the registered seed bootstrap). Counting the scatter between sizes, +0.10 ± 0.23 (80% interval −0.28 to +0.49).
 * **The registered clause.** PLAN.md calls the main trend a budget effect if the two arms' intervals do not overlap. They overlap, narrowly: −0.09 to +0.11 against −0.26 to −0.07. So the trend is not called a budget effect. Prediction 6, that the equal-budget slope lies inside the main arm's interval, fails.
-* **Where the arms differ.** The same rise to d = 16 and dip at d = 24 appears in both, so the dip is not about training. The difference comes mostly from d = 8. There this arm trains on 1.7M characters instead of 20M, and its one net gives c_L 0.53, against 0.85–0.95 in the main arm.
+* **The flat slope rests on one net below the registered cut.** The arm's only d = 8 net (1.7M characters instead of 20M; c_L 0.53, against 0.85–0.95 in the main arm) has its worst kind-(b) target at residual ratio 0.23. PLAN.md refits without targets below 0.3. Without it this arm gives −0.45 (−0.62 to −0.26), or −0.30 ± 0.19 (−0.66 to +0.05) counting the scatter between its four sizes. The main arm without d = 8 gives −0.46 (−0.67 to −0.25).
+* **The arms differ at more than one size.** Moving one size's nets from one arm into the other changes the slopes most at d = 24: the main arm with this arm's d = 24 nets gives −0.06, and this arm with the main arm's gives −0.18. At d = 8 the swap moves this arm to −0.06 and barely moves the main arm (−0.17).
+* **On the same nets.** Fitted on this arm's nine (d, seed) pairs only, the main arm gives −0.38 (−0.52 to −0.24), which does not overlap this arm's interval. On this arm's side, that comparison rests on the same low-norm d = 8 net.
+* **The dip at d = 24 appears in both arms,** so it is not about the training budget. But the arms share each net's question list, fresh sets, search seeds and initialisation, so their agreement cannot separate size from those shared draws. The second question list at d24 s0 (c_L 0.55 against 0.60) suggests the dip is not an artefact of that list.
+* **Kinds (a) and (c) fall in this arm:** −0.28 (−0.52 to −0.04) and −0.53 (−0.62 to −0.43), where in the main arm they rise (+0.10 and +0.18). So their flatness in the main arm may come partly from the budget, which trains the small nets more per weight.
+* **So the arm does not show whether the budget matters.** Its registered slope is flat, its refit without the low-norm net falls about as fast as the main arm without d = 8, and on the same nets the two arms differ.
 
 ## What I conclude
 
@@ -98,9 +105,10 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 
 * **The test is close to uninformative about the slope.** The best estimate is b = −0.16: the price falls like ρ^−0.66, a little faster than the ρ^−0.5 of no change. But with the scatter between sizes counted, anything from ρ^−0.2 to ρ^−1.1 fits. Over eight more decades, that covers every branch.
 * **I keep 75%, the rule's number.** The rule was fixed before the data, and its output should not be changed after the fact for looking too good or too bad. My own reading gives the same number, for these reasons:
-  * **Lower:** the search is not saturated, the guided search's margin grows with size, and every hidden-direction statistic rises with size.
-  * **Higher:** the gradient search alone, the top-5 median, kinds (a) and (c) and the equal-budget arm (+0.00) show no fall.
-  * Take a spread of 0.3 on b, centred between −0.16 (as measured) and −0.26 (allowing for search bias). That puts 45–60% on the 85% branch, about 20–25% on the 75% branch and 20–30% on the 50% branch. Averaged, that is about 72–76%.
+  * **Lower:** the search is not saturated at any size, and the guided search had half the starts at d ≥ 16 (a size trend in the search's shortfall is not shown). Every hidden-direction statistic rises with size.
+  * **Higher:** the gradient search alone (+0.05), the top-5 median pooled over both searches (+0.07 to +0.09) and kinds (a) and (c) (+0.10 and +0.18) show no fall. But the gradient search is the weaker of the two, and kinds (a) and (c) fall in the equal-budget arm.
+  * **Neither:** the equal-budget arm, whose flat slope rests on one low-norm net (point 6).
+  * **The weighing.** Take a spread of 0.3 on b. Centred at −0.16, as measured, it puts 59% on the 85% branch, 21% on the 75% branch and 20% on the 50% branch: 76% averaged. Moving the centre down by 0.1, an unquantified allowance for search bias (the computed search variants give −0.21 and −0.22), gives 72%. Moving it up by 0.1, crediting the statistics that show no fall, gives 79%. So about 72–79%.
 * **No claim beyond that.** "Nothing falls much faster than 1/√(R·p)" is not something this test can say. Nor can "the price falls a little faster": both are inside the noise.
 * **Step 5, as implemented here, buys little over random questions.**
   * **The numbers.** After one counting limit of step-5 questions, c_L is 0.90 to 1.56 times (median 1.23) what the same number of random questions gives. There is no trend with size (slope of the ratio −0.01, −0.06 to +0.04).
@@ -110,7 +118,7 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 * **The hidden directions are the result I like least.**
   * **The finding.** Fresh questions see the worst direction about 650 times better than the asked ones at d = 24, and that ratio grows like ρ.
   * **Why it matters.** Theorem 4 sums over all the hidden functions. Under the few-samples constraint, the rising count of hidden directions means more questions before the check can pass.
-* **Spare parts fall slowly in this family, if at all.** Real refits of the cheapest neurons cost 0.015–0.031 at d = 8, 12 and 16 and show no fall. The forecast that matches them falls like (neurons)^−0.11 (−0.20 to −0.02). Its lowest median, 0.019, is at d = 28. No neuron is ever exactly off in float32. Pythia's cheapest neuron falls faster, like (backbone weights)^−0.47 or (all weights)^−0.82, but stays far above the thresholds (tests.md, test 5).
+* **Spare parts fall slowly in this family, if at all.** Real refits of the cheapest neurons cost 0.015–0.031 at d = 8, 12 and 16 and show no fall. The forecast that matches them falls like (neurons)^−0.11 (−0.20 to −0.01). Its lowest median, 0.019, is at d = 28. No neuron is ever exactly off in float32. Pythia's cheapest neuron falls faster, like (backbone weights)^−0.47 or (all weights)^−0.82, but stays far above the thresholds (tests.md, test 5).
 
 ## Per net (main arm)
 
@@ -172,12 +180,12 @@ D(10)/ρ needs the dense spectrum, computed only at d ≤ 24. The "before" colum
 
 | net | c after step 5 (a / b / c) | c random (b) | cheapest neuron, held forecast | silent (f32) |
 |---|---|---|---|---|
-| learning rate × 0.5 | 1.19 / **1.44** / 2.85 | 0.64 | 0.013 | 0 |
+| learning rate × 0.5 | 1.19 / **1.44** / 2.85 | 0.64 | 0.012 | 0 |
 | learning rate × 2 | 0.75 / **1.16** / 2.78 | 1.04 | 0.040 | 0 |
 | weight decay 0.1 | 1.27 / **2.25** / 5.61 | 1.28 | 0.019 | 0 |
 | the main arm's three seeds | 0.54–1.05 / **1.54–1.87** / 1.87–6.36 | 1.10–1.53 | 0.026–0.037 | 0 |
 
-Training choices move c_L by about as much as the seed does, in both directions.
+Training choices move c_L to 0.62–1.20 times seed 0's value, in both directions. That is more than the three seeds differ at d = 16 (a factor of 1.2), and about as much as seeds differ within a size across the family (0.15 in log10, pooled).
 
 **Spare parts.**
 
@@ -191,7 +199,7 @@ Training choices move c_L by about as much as the seed does, in both directions.
 * **The registered forecast is wrong above d = 12.** It switches a neuron off by shrinking the whole residual stream, which the RMS norm makes free at first order. Along that line the real cost is 3,400 times the forecast at d = 16 (amendment 2.3).
 * **The held forecast sits closer to the real refits.** Refit ÷ forecast:
   * held forecast: 0.80–1.02 at d = 12 and 16, and 0.59–0.67 at d = 8;
-  * registered forecast: 4–21.
+  * registered forecast: 2.6–4.2 at d ≤ 12 and 19–21 at d = 16.
 
   Mean |log10| at d = 12 and 16 is 0.05 for the held forecast and 0.96 for the registered one, so the rule adopts the held forecast. It mostly overstates the real cost, so at d ≥ 24, where nothing was refitted, it is not a safe lower limit. Both forecasts extend to values far above the thresholds.
 * **The d = 8 and d = 12 refits ran before amendment 2.3,** so they picked their neurons by the registered forecast. At both sizes those are also the held forecast's two cheapest.
@@ -213,7 +221,7 @@ Training choices move c_L by about as much as the seed does, in both directions.
 | 5 | cheapest forecast 1e-3 to 3e-2 at every size, falling less than a decade | registered forecast ✗ (to 3.6e-4, 1.2 decades); held forecast narrowly ✗ (d = 16 median 0.031, three nets 0.031–0.037) |
 | 5 | real refits 1 to 5 times the forecast | ✗: registered forecast 2.6–4.2 at d ≤ 12 but 19–21 at d = 16; held forecast 0.59–1.02 (5 of 6 below 1) |
 | 5 | 0 to 2 silent neurons per net | ✓ 0 |
-| 6 | equal-budget slope inside the main arm's interval | ✗ +0.00 (−0.09 to +0.11), above the interval; the intervals overlap narrowly, so the plan does not call the trend a budget effect |
+| 6 | equal-budget slope inside the main arm's interval | ✗ +0.00 (−0.09 to +0.11), above the interval; the intervals overlap narrowly, so the plan does not call the trend a budget effect. Without its low-norm d = 8 net the arm gives −0.45 ("After review", point 6) |
 
 ## What went wrong on the way, and was fixed
 
@@ -225,7 +233,7 @@ All of it is in PLAN.md's amendments or in the commit history.
 * **The search records stored every start's c sorted, so "best of 6 / 12 / 24 starts" always equalled the best.** The one-sidedness check then meant nothing.
   * Fixed in the code (commit 4ca9ba96) for runs started afterwards.
   * For earlier runs, `replay_search.py` replays the evaluation search with the same asked set, random stream and pool. It reproduces the original best c to 3 digits at d = 8, 12, 24 and 28, and gives the start order.
-* **When the guided search won, the gradient-only record was overwritten by the final value.** This happened in 9 of the 15 nets, in the records "after_step5" (d8 s2, d12 s2, d24 s0, d24 s2, d28 s0) and "random_control" (d8 s1, d12 s0, d12 s2, d24 s0, d28 s0).
+* **When the guided search won, the gradient-only record was overwritten by the final value.** This happened in 9 of the 15 nets (d8 s1, d8 s2, d12 s0, d12 s1, d12 s2, d24 s0, d24 s2, d28 s0, d28 s1). For kind (b) it hit 7 of them, in the records "after_step5" (d8 s2, d12 s2, d24 s0, d24 s2, d28 s0) and "random_control" (d8 s1, d12 s0, d12 s2, d24 s0, d28 s0). Kind (a) adds d12 s1 and d28 s1.
   * The final value is the one the rule uses, so nothing in the decision changed.
   * The gradient-only values are printed in the run logs. `gradient_only.py` reads them from the copies in `results/logs/` into `results/gradient_only.json`. They match the replays to 4 digits where both exist.
   * The bug is fixed for later runs.
@@ -233,7 +241,7 @@ All of it is in PLAN.md's amendments or in the commit history.
 
 ## Limits
 
-* **Search.** No search is complete (see "After review", point 4). The guided search set c_L in 8 of 15 nets. Its margin over the gradient search grows with size, and it had half the starts at d ≥ 16.
+* **Search.** No search is complete (see "After review", point 4). The guided search set c_L in 8 of 15 nets. Its margin over the gradient search is largest at d = 24 and back to 1.00 at d = 28, and it had half the starts at d ≥ 16.
 * **The two arms were not searched on equal terms at d ≤ 12.** There, the guided search after step 5 had 40 starts and the random control's had 20, contrary to amendment 2.1. This lowers c_L after step 5 at small sizes, which makes b less negative and step 5 look slightly better against random. If both guided wins at d ≤ 12 came from the extra starts, b would be −0.22 (−0.32 to −0.11), still 75%.
 * **The step-5 and random-control evaluations are paired.** They share the seed, the evaluation pool (except edits of the last N_lim asked strings) and the fresh set for guided directions. The ratio range 0.9–1.6 is the spread of a paired comparison.
 * **The guided directions at d = 28 come from a matrix-free Lanczos solver** (top 10, tolerance 1e-3). At d ≤ 24 they come from the dense spectrum, as amendment 2.1 fixed. The two were never compared on one net. The jump from d = 24 to d = 28 appears also in the random control, which used Lanczos at both sizes (0.47 → 0.81).
@@ -242,7 +250,7 @@ All of it is in PLAN.md's amendments or in the commit history.
   * The 0.28 comes from a single guided start (the next best is 1.15), at a target with residual ratio 0.305, just above the cut.
   * Before step 5 the two lists agree (0.665 and 0.666).
   * At d = 24 the two lists agree after step 5: c_L 0.60 and 0.55, inside the seed spread there (0.28–0.74). The gradient search set the second list's value (best-of-24 ÷ best-of-12 = 0.93; the guided search gave 0.56). The lists differ more before step 5 (0.76 and 0.43), in the random control (0.47 and 0.29) and for kind (a) after step 5 (0.25 and 0.48). The hidden-direction statistics barely move (D(10) 1,035 and 1,091; max γ 891 and 914).
-  * So the question draw adds about as much scatter as a seed at d = 24, and much more at d8 s0. Two pairs cannot say which is typical.
+  * So at d = 24 the question draw moved c_L much less than a seed does, and the other statistics about as much as a seed. At d8 s0 it moved c_L much more. Two pairs cannot say which is typical.
 * **One toy family.**
   * Character-level, V = 32, L = 16, two layers, all trained on the same text.
   * p = L·V = 512 in every net, so the √p part of the yardstick is assumed, not tested. An LLM's p is 8 decades larger.
@@ -257,6 +265,10 @@ Four reviewers each read one part: the numbers, the decision rule, the code, and
 * The refuted one said note.md had not been updated; it had, in the working tree.
 * Every confirmed number is corrected above.
 * The findings that changed the conclusions are "After review", points 1–6, and the scoring of predictions 1, 2 and 5.
+
+A second review, of the finished write-up, used the same four parts and verifiers: 35 findings, 28 confirmed, 7 partly confirmed, none refuted (many found by more than one reviewer).
+* **The one that changed a conclusion:** the equal-budget arm's flat slope rests on a net below the registered residual-ratio cut, so the arm no longer counts as pointing up (point 6).
+* **Others:** the guided search's margin does not clearly grow with size; the top-5 median must pool both searches; the weighing's inputs are now stated; the note's spare-parts and every-string rows now move with the first row; and several numbers and wordings. All are corrected above and recorded in `verification/reviews.md`, round 5.
 
 ## To rerun
 

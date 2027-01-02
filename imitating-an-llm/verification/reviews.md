@@ -64,8 +64,8 @@ The reviewers read `scaling/RESULTS.md`, `PLAN.md`, the code and the JSON, and r
 
 | finding | what happened to it |
 |---|---|
-| The registered interval resamples seeds within sizes, but the seeds of one size share its questions. A straight line fits badly (p = 0.011); counting the scatter between sizes, the interval is −0.61 to +0.29 and spans all three branches. Leaving out one size gives any branch. | `RESULTS.md`, "After review" 1–2. The rule's 75% is kept, marked "undetermined", with the test called close to uninformative about the slope; note section 8 says so |
-| The negative slope comes only from the spectrum-guided search (gradient alone +0.05) and only from the single worst kind-(b) target (top-5 median +0.01) | "After review" 3 |
+| The registered interval resamples seeds within sizes, but the seeds of one size share its questions. A straight line fits badly (p = 0.011); counting the scatter between sizes, the interval is −0.61 to +0.29 and spans all three branches. Depending on which size is left out, the verdict becomes 50%, 75% or 85%. | `RESULTS.md`, "After review" 1–2. The rule's 75% is kept, marked "undetermined", with the test called close to uninformative about the slope; note section 8 says so |
+| The negative slope comes only from the spectrum-guided search (gradient alone +0.05) and only from the single worst kind-(b) target (top-5 median +0.01) | "After review" 3. Round 5: pooled over both searches, the top-5 median gives +0.07 to +0.09 |
 | The gradient search is not saturated within nets at d ≥ 16 (best-of-24 ÷ best-of-12 down to 0.44); the guided search had 40 starts at d ≤ 12 and 20 above; the one-sidedness check flags kind (a), which was not reported | "After review" 4, verdict table, Limits. Replays at d = 12 and 24 then showed the same unsaturation at d = 12, so no size trend is claimed |
 | The other hidden-direction statistics the plan asked for rise much faster than D(10)/ρ (max γ like ρ^1.0) | "After review" 5, note section 8 |
 | The equal-budget arm so far had slope +0.21, outside the main arm's interval; the plan then calls the trend a budget effect | "After review" 6. Finished, the arm's slope is +0.00 (−0.09 to +0.11): the intervals overlap narrowly, so it is not called a budget effect, and prediction 6 fails |
@@ -76,3 +76,22 @@ The reviewers read `scaling/RESULTS.md`, `PLAN.md`, the code and the JSON, and r
 | Predictions 1, 2 and 5 were scored too kindly; nine table cells were rounded twice; the held forecast is within 1.5–20% of the refits, not 1–15%; the Pythia slope is −0.47 against backbone weights and −0.82 against all | Corrected |
 | p = L·V is fixed at 512 and d/(V−1) rises to 0.9, so two parts of the extrapolation are untested; N_lim rounding favours small sizes by 3% | Limits |
 | "note.md still says 85%" | Refuted: it had been updated in the working tree |
+
+## Round 5, on the finished scaling write-up (the same four parts, each checked by a verifier)
+
+The reviewers read `scaling/RESULTS.md`, the note, `tests.md`, the README, this file, `PLAN.md`, the code and the JSON, after every run had finished. Of 35 findings, 28 were confirmed, 7 partly confirmed and none refuted. Several were found by more than one reviewer; the table merges them. The new checks are in `scaling/analyze.py`'s `posthoc` block.
+
+| finding | what happened to it |
+|---|---|
+| The equal-budget arm is flat only through its one d = 8 net, whose worst target has residual ratio 0.23, below the plan's 0.3 cut. Without it the arm gives −0.45 (−0.62 to −0.26), as steep as the main arm without d = 8. Yet the write-up called the arm flat and counted it as pointing up (found by all four reviewers) | `RESULTS.md`, "After review" 6 rewritten ("settles nothing"); removed from the upward evidence in the conclusion and in note section 8 |
+| "The difference comes mostly from d = 8" is wrong: swapping one size's nets between the arms moves the slopes most at d = 24. On the same (d, seed) nets the main arm gives −0.38, which doesn't overlap the equal-budget interval. The arms share questions, search seeds and initialisations, so the common dip rules out the budget, not size-level draws. Kinds (a) and (c) fall in the equal-budget arm | Point 6 |
+| The equal-budget d = 16 "median" was a geometric mean (1.43; the median is 1.53), and its size-level ± was 0.24 for 0.23 | Corrected |
+| "The guided search's margin grows with size" quoted only d28 s0 at the largest size. At d = 28 it is 2.27, 0.95 and 1.00, and counting the scatter between sizes no trend is shown. The code's margin was floored at 1 | Point 3, point 4, Limits and the conclusion; `analyze.py` stores gradient ÷ guided |
+| The note still said "the search weakens at the large sizes", against `RESULTS.md` and round 4 | Rewritten |
+| The weighing (72–76%) moved its centre only downward, by an amount that is not computed | The inputs are stated; centred from −0.26 to −0.06 it gives 72–79% |
+| The top-5 median came only from the search that found the worst target; PLAN.md means both | Bounded from both searches: +0.07 to +0.09 |
+| The check rows (every string 50%, up to spare parts 65%) stayed put while the first row fell 10 points, though both require it | Lowered in proportion, by judgement, to 45% and 55% (note section 8, README) |
+| "Step 5 is the cure" (note 4a) and "exposes the nudges" (README) don't mention that the weakly searched step 5 of the scaling test barely beat random questions | Said in both, and in note section 7 |
+| "Training choices move c about as much as the seed" and "the question draw adds about as much scatter as a seed" each compared with the wrong spread | Reworded with the numbers |
+| Smaller: the registered forecast's refit ratio (2.6–21, not 4–21); an interval end (−0.01, not −0.02); a table cell rounded twice (0.012); the overwritten-record list named 7 of the 9 nets; "leaving out any one size gives any branch"; the README's count of review rounds; stale names in `analyze.py` (c* with and without β/0.7 under one key; β of d = 28 used at other anchors; "equal_budget_so_far") | Corrected |
+

@@ -1,6 +1,6 @@
 # Imitating an LLM from few questions, with unlimited compute
 
-A protocol for copying a large language model so that the copy is right on **every** input, with proofs, tests, and what one must believe for it to work. Written by Claude for Kaarel Hänni, 1 January 2027. Other Claude sessions attacked the proofs and the numbers in two rounds. No person has checked them yet.
+A protocol for copying a large language model so that the copy is right on **every** input, with proofs, tests, and what one must believe for it to work. Written by Claude for Kaarel Hänni, 1 January 2027. Other Claude sessions attacked the proofs and the numbers in five rounds, the last two on the scaling test. No person has checked them yet.
 
 **Problem.** The LLM's formula is public, its K bits of weights are secret. You may ask it questions; compute is free. Produce a frozen copy that is within ε of it on every context it can be given. Then long runs, new kinds of tasks and graders nobody named are covered too, and there is no distribution to shift away from.
 
@@ -12,7 +12,7 @@ A protocol for copying a large language model so that the copy is right on **eve
 
 **It can't release a wrong copy** [proved, if the LLM is exactly of the public form]. The LLM's own weights are always among the settings kept. If all of them agree everywhere, they agree with the LLM.
 
-**It always ends**, if the answers are right to within ε/2 [proved]. **That it ends soon is a belief about the LLM.** A malign copy has the LLM's formula and no more weights. It can hide by nudging all weights a little, or by rebuilding a part that the LLM can spare. Asking where the kept settings disagree exposes the nudges. The spare parts are the real limit, and can be measured on open models.
+**It always ends**, if the answers are right to within ε/2 [proved]. **That it ends soon is a belief about the LLM.** A malign copy has the LLM's formula and no more weights. It can hide by nudging all weights a little, or by rebuilding a part that the LLM can spare. Asking where the kept settings disagree exposes the nudges in the small tests (in the scaling test, a weakly searched version barely beat random questions). The spare parts are the real limit, and can be measured on open models.
 
 **The catch: numbers, not text.** With ordinary sampled text, matching *every* scaffold and grader on runs of n tokens costs at least about n·K tokens for some classes of 2^K targets, whatever the protocol [proved]. That LLM weights are such a class is likely, not shown. The ways out are numbers, text with dice you choose, or scaffolds that forgive small errors.
 
@@ -24,9 +24,9 @@ A protocol for copying a large language model so that the copy is right on **eve
 * In small nets with 16 neurons per dimension of the state (LLMs have about 4) there are idle neurons, and a malign copy using one shows only 2e-11 on the questions asked.
 * **Scaling test**, 15 nets from 2,000 to 20,000 weights with 4 neurons per dimension (`scaling/RESULTS.md`). How fast the best-hidden malign copy gets harder to see is not settled. The best estimate is that its price falls like (size)^−0.66, against (size)^−0.5 for no change, but anything from (size)^−0.2 to (size)^−1.1 fits. No neuron was ever exactly idle.
 
-**Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 75% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. Today's public services as they are: 15%, and only for scaffolds that forgive.
+**Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 75% that the copy is good on new kinds of long runs, 45% that the check also passes for every single input. Today's public services as they are: 15%, and only for scaffolds that forgive.
 
-The first number was 85%. The scaling test lowered it by a rule fixed in advance: extended eight decades, the pessimistic end of its slope leaves too few changed answers. The rule labels that "undetermined". A review then found the test fits all three branches, and I keep the rule's 75%.
+The first number was 85%. The scaling test lowered it by a rule fixed in advance: extended eight decades, the pessimistic end of its slope leaves too few changed answers. The rule labels that "undetermined". A review then found the test fits all three branches, and I keep the rule's 75%. The second number moved with the first, from 50% to 45%.
 
 Weakest point: the search for well-hidden malign copies covers one decade of size, far below an LLM.
 
@@ -39,7 +39,7 @@ Weakest point: the search for well-hidden malign copies covers one decade of siz
 | `verification/proofs.md` | proofs |
 | `verification/token-theorem.md` | plain token strings: a designed list leaves finitely many candidates |
 | `verification/text-fallback.md` | text answers that repeat (greedy, or known dice), and situations you can list |
-| `verification/reviews.md` | what two rounds of review found, and what changed |
+| `verification/reviews.md` | what five rounds of review found, and what changed |
 | `verification/reviewers/` | the reviewers' scripts and logs |
 | `verification/claim-draft1.md`, `claim-draft2.md` | earlier drafts, superseded; the first one's main claim was wrong |
 | `code/`, `results/` | my experiments and their outputs |
