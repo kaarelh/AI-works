@@ -198,3 +198,42 @@ The evaluation after step 5 stays independent in its randomness: other fresh que
 * **A second reason, a critic's** (theory critique, point 1): d = 28 stays below V − 1 = 31. The per-position rank is then d at every size in the fit, with no change of regime at the top end.
 * **What it costs.** The largest size has ρ = 17,741 instead of 22,767. The span of log10 ρ shrinks from 1.06 to 0.95 decades.
 * **Nothing else changes.** The decision rule uses the median c_L at the largest size in the main arm, now d = 28. The d = 32 nets (already trained) run afterwards, one at a time, if time allows. They are reported separately, as a point beyond V − 1, and are not part of the fit.
+
+### Amendment 2.3 (next day, before any final result at d ≥ 24)
+
+**What I had seen at d ≥ 24 when writing this:**
+* the pre-registered neuron forecast at d = 24 and d = 28, seed 0 (below);
+* c before step 5 at d = 24, seed 0 (0.178 for kind (a), 0.759 for kind (b)) and at d = 28, seed 0 (0.456 / 1.67);
+* the in-loop step-5 search values of d = 24, seed 0, from a run later killed: c between 0.51 and 1.22 for kind (a) and between 0.79 and 1.39 for kind (b).
+
+No evaluation after step 5 and no random control at d ≥ 24 had been computed.
+
+**1. A second neuron forecast, beside the pre-registered one.**
+
+* **The problem.** At d ≥ 16 the pre-registered forecast gives nearly the same price to every neuron:
+  * 1.46e-3 for all 128 neurons at d = 16, to three digits;
+  * 5.1e-4 at d = 24;
+  * 3.6e-4 at d = 28.
+* **The diagnosis** (d = 16, seed 0). The optimal linear move switches the neuron off by shrinking the whole residual stream. It moves E, P, every VO and every B by 93–100% of themselves, against their own direction. The RMS norm makes that direction nearly free at first order.
+* **Along that line in the real net,** the visible rms is:
+  * 1.03× the forecast at 1% of the step;
+  * 2.1× the forecast at 10% of the step;
+  * 5.0 nats rms at the full step, 3,400× the forecast.
+* **So the forecast is right as a linear statement, but it says nothing about a neuron that is actually off.** Prediction 5 is still scored against it, as registered.
+* **The second forecast** also holds E and P fixed (`spare_forecast_holdEP`). It is computed in the run from now on, and after the fact (`spare_posthoc.py`, same asked set and ridge) for nets that finished before it existed.
+  * At d = 8, seed 0 its cheapest neuron costs 0.026, against 0.0058 for the plain forecast.
+  * The real homotopy refit of that neuron costs 0.0152, between the two.
+  * At d = 16 its cheapest neuron costs 0.031.
+* **Neither forecast bounds the real price,** so the real refits decide between them.
+  * The real refits (d = 8, 12, 16, seed 0) now switch off the two cheapest neurons by the second forecast. The plain forecast ties at d = 16.
+  * Spare-part clause (i) is computed with both forecasts. The one adopted is the forecast closer in log10 to the real refits at d = 12 and d = 16 (mean absolute log ratio over the refitted neurons). Both results are reported.
+* **Clause (ii), the float32 census, is unchanged.**
+
+**2. Memory.** Three changes:
+* the Jacobian batch is 4× smaller;
+* step 5 keeps one Cholesky factor in memory at a time;
+* Grams above 8,000 weights are written to disk in flushed chunks and dropped from the page cache. Unflushed pages count against this container's 14.3 GB limit, and several runs were killed right after writing a Gram.
+
+None of this changes a number beyond the rounding of the Gram's summation order, about 1e-16 relative.
+
+**3. Order of the runs.** The d = 24 and d = 28 nets each run in one stream of their own, next to one stream of small nets. The killed runs (d = 24, seeds 0 and 1; d = 28, seeds 0–2) start again from the beginning.

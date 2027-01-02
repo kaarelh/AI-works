@@ -30,7 +30,7 @@ class Prob:
     """target net (cfg, wT) and asked strings Q; all float64"""
     def __init__(s, cfg, wT, Q):
         s.cfg, s.wT, s.Q = cfg, np.asarray(wT, float), np.asarray(Q); s.Y = s.F(s.wT, s.Q); s.n = s.Y.size
-        s.bs = max(1, int(4e8 / (cfg.L * cfg.V * 8 * cfg.R)))
+        s.bs = max(1, int(1e8 / (cfg.L * cfg.V * 8 * cfg.R)))        # Jacobian batch: its copies on the way to dsyrk cost ~5x its size
     def F(s, w, X, bs=1000):
         w = T_(w); X = L_(X)
         with torch.no_grad(): return torch.cat([tforward(s.cfg, w, X[i:i + bs]) for i in range(0, len(X), bs)]).numpy()
@@ -375,17 +375,46 @@ def neuron_idx(cfg, l, j):
     o = layout(cfg); d = cfg.d; A = o[f"A{l}"][0]
     return np.arange(A + j * d, A + (j + 1) * d), o[f"b{l}"][0] + j, np.array([o[f"B{l}"][0] + r * cfg.m + j for r in range(d)])
 
-def obs_forecast(P, fac, batch=512):
-    """quadratic forecast of every neuron's price (optimal brain surgeon): switch off its output weights, hold its input
-    weights and bias where they are (after the switch-off they do nothing, so they must not count as free: at first order
-    they would imitate the lost output), refit everything else.  price^2 n = e^T (H^-1_EE)^-1 e, E = (B_j, A_j, b_j), e = (-B_j, 0, 0).
-    Returns a list of (forecast rms, layer, neuron), cheapest first."""
-    cfg = P.cfg; out = []; d = cfg.d; k = 2 * d + 1; per = max(1, batch // k)
+def scale_tangent(cfg, w):
+    """the near-symmetry of RMS norm: scale every contribution to the residual stream (E, P, VO_l, B_l) together"""
+    o = layout(cfg); t = np.zeros(cfg.R)
+    for n in ["E", "P"] + [f"VO{l}" for l in range(cfg.layers)] + [f"B{l}" for l in range(cfg.layers)]:
+        i = o[n][0]; k = int(np.prod(o[n][1])); t[i:i + k] = w[i:i + k]
+    return t
+
+def obs_forecast_noscale(P, fac, batch=512):
+    """the neuron forecast with one more constraint, t . delta = 0 for the scale tangent t: no first-order rescaling of the residual
+    stream (which would switch every neuron off at once, free at first order and impossible at size 1).  price^2 n = c^T (C^T H^-1 C)^-1 c,
+    C = [e_i for i in (B_j, A_j, b_j); t], c = (-B_j, 0, 0; 0)."""
+    cfg = P.cfg; out = []; d = cfg.d; k = 2 * d + 1; per = max(1, batch // k); t = scale_tangent(cfg, P.wT); Ht = solve(fac, t); tHt = float(t @ Ht)
     for l in range(cfg.layers):
         for j0 in range(0, cfg.m, per):
             js = list(range(j0, min(cfg.m, j0 + per))); E = []
             for j in js: ia, ib, iB = neuron_idx(cfg, l, j); E.append(np.concatenate([iB, ia, [ib]]))
             cols = np.concatenate(E); Ec = np.zeros((cfg.R, len(cols))); Ec[cols, np.arange(len(cols))] = 1; X = solve(fac, Ec)
+            for q, j in enumerate(js):
+                e = E[q]; S = np.zeros((k + 1, k + 1)); S[:k, :k] = X[np.ix_(e, np.arange(q * k, (q + 1) * k))]; S[:k, k] = S[k, :k] = Ht[e]; S[k, k] = tHt
+                S = (S + S.T) / 2; v = np.zeros(k + 1); v[:d] = -P.wT[e[:d]]
+                out.append(((max(v @ np.linalg.solve(S, v), 0) / P.n) ** .5, l, j))
+    return sorted(out)
+
+def embedding_hold(cfg):
+    o = layout(cfg); r = lambda n: np.arange(o[n][0], o[n][0] + int(np.prod(o[n][1])))
+    return np.concatenate([r("E"), r("P")])
+
+def obs_forecast(P, fac, batch=512, hold=None):
+    """quadratic forecast of every neuron's price (optimal brain surgeon): switch off its output weights, hold its input
+    weights and bias where they are (after the switch-off they do nothing, so they must not count as free: at first order
+    they would imitate the lost output), refit everything else.  price^2 n = e^T (H^-1_EE)^-1 e, E = (B_j, A_j, b_j), e = (-B_j, 0, 0).
+    hold: weights held fixed for every neuron (embedding_hold(cfg): E and P, which blocks the near-symmetry of scaling the whole
+    residual stream; without it the linear forecast switches a neuron off by shrinking everything, free at first order, impossible at size 1).
+    Returns a list of (forecast rms, layer, neuron), cheapest first."""
+    cfg = P.cfg; out = []; d = cfg.d; k = 2 * d + 1; per = max(1, batch // k); Hs = (lambda b: solve(fac, b)) if hold is None else _proj(fac, hold, cfg.R)
+    for l in range(cfg.layers):
+        for j0 in range(0, cfg.m, per):
+            js = list(range(j0, min(cfg.m, j0 + per))); E = []
+            for j in js: ia, ib, iB = neuron_idx(cfg, l, j); E.append(np.concatenate([iB, ia, [ib]]))
+            cols = np.concatenate(E); Ec = np.zeros((cfg.R, len(cols))); Ec[cols, np.arange(len(cols))] = 1; X = Hs(Ec)
             for t, j in enumerate(js):
                 e = E[t]; S = X[np.ix_(e, np.arange(t * k, (t + 1) * k))]; S = (S + S.T) / 2
                 v = np.zeros(k); v[:d] = -P.wT[e[:d]]

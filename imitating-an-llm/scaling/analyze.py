@@ -3,6 +3,7 @@ usage: analyze.py            reads results/exact_*.json, writes results/analysis
 import json, glob, os, math, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, "results")
+POSTHOC = json.load(open(f"{RES}/spare_holdEP_posthoc.json")) if os.path.exists(f"{RES}/spare_holdEP_posthoc.json") else {}
 
 def load_all():
     runs = []
@@ -56,6 +57,9 @@ def main():
         for h in ("hidden_before", "hidden_after"):
             if h in r: row[h + "_D10_over_rho"] = r[h]["fresh"]["D10_over_rho"]; row[h + "_max"] = r[h]["fresh"]["max"]
         if "spare_forecast" in r: row["spare_min"] = r["spare_forecast"]["cheapest"][0][0]; row["n_neurons"] = r["spare_forecast"]["n_neurons"]
+        if "spare_forecast_holdEP" in r: row["spare_min_hold"] = r["spare_forecast_holdEP"]["cheapest"][0][0]
+        elif r["file"] in POSTHOC: row["spare_min_hold"] = POSTHOC[r["file"]]["cheapest"][0][0]; row["spare_hold_posthoc"] = True
+        if "spare_refit" in r: row["spare_refit"] = min(x["refit"] for x in r["spare_refit"])
         for c in ("census_before", "census_after"):
             if c in r: row[c + "_silent"] = sum(len(x["silent"]) for x in r[c]); row[c + "_woken"] = sum(len(x["silent_woken_by_pool"]) for x in r[c]); row[c + "_lowest"] = min(min(x["lowest_max_pre"]) for x in r[c])
         if "staged_1nat_likely" in r: row["staged_ratio_likely"] = r["staged_1nat_likely"]["ratio"]; row["fresh_over_asked"] = r["staged_1nat_likely"]["fresh_over_asked"]
@@ -90,7 +94,7 @@ def main():
         big = max(r["d"] for r in rows if r["file"] in {x["file"] for x in main_arm} and r["done"] and r.get("after_likely"))
         cs = [r["after_likely"] for r in rows if r["d"] == big and r["file"] in {x["file"] for x in main_arm} and r["done"] and r.get("after_likely")]
         rhob = np.median([r["rho"] for r in rows if r["d"] == big and r["file"] in {x["file"] for x in main_arm}])
-        betas = [r["beta"] for r in rows if r["d"] == big and r.get("beta")]; beta = float(np.median(betas)) if betas else 0.7
+        betas = [r["beta"] for r in rows if r["d"] == big and r.get("beta") and r["file"] in {x["file"] for x in main_arm}]; beta = float(np.median(betas)) if betas else 0.7
         cmed = float(np.median(cs)); f = F["main_after_likely"]
         cstar = lambda b: cmed * (1e12 / rhob) ** b
         E1 = lambda N, c: 14.8 * (beta / 0.7) * N * c
@@ -100,16 +104,18 @@ def main():
                    branch_b10=branch(cstar(f["b10"]) * (beta / 0.7)), branch_b90=branch(cstar(f["b90"]) * (beta / 0.7)),
                    sigma_star=7.1e-10 * cstar(f["b10"]))
         dec["undetermined"] = dec["branch_b10"] != dec["branch_b90"]
-        low5 = [r["after_likely"] for r in rows if r["d"] == big and r["done"] and r.get("after_likely")]
+        low5 = [r["after_likely"] for r in rows if r["d"] == big and r["done"] and r.get("after_likely") and r["file"] in {x["file"] for x in main_arm}]
         dec["step5_below_0p5_at_largest"] = bool(np.median(low5) < 0.5) if low5 else None
-        hid = [r.get("hidden_after_D10_over_rho") for r in rows if r["d"] == 24 and r.get("hidden_after_D10_over_rho") is not None]
+        hid = [r.get("hidden_after_D10_over_rho") for r in rows if r["d"] == 24 and r.get("hidden_after_D10_over_rho") is not None and r["file"] in {x["file"] for x in main_arm}]
         dec["hidden_D10_over_rho_d24"] = float(np.median(hid)) if hid else None
         sl = [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(r["hidden_after_D10_over_rho"])) for r in rows if r.get("hidden_after_D10_over_rho") and r["file"] in {x["file"] for x in main_arm}]
         if len({x[0] for x in sl}) >= 2: dec["hidden_slope"] = fit(sl)
-        ex = [(r["d"], r["seed"], math.log10(r["n_neurons"]), math.log10(r["spare_min"])) for r in rows if r.get("spare_min") and r["file"] in {x["file"] for x in main_arm}]
-        if len({x[0] for x in ex}) >= 2:
-            fs = fit(ex); mins = [r["spare_min"] for r in rows if r["d"] == big and r.get("spare_min")]; nn = [r["n_neurons"] for r in rows if r["d"] == big and r.get("n_neurons")]
-            dec["spare_fit"] = fs; dec["spare_extrapolated_2p6e7_b10"] = float(np.median(mins) * (2.6e7 / np.median(nn)) ** fs["b10"])
+        mfiles = {x["file"] for x in main_arm}
+        for key, nm in (("spare_min", ""), ("spare_min_hold", "_holdEP")):          # pre-registered forecast; then the one with E, P held (see RESULTS.md)
+            ex = [(r["d"], r["seed"], math.log10(r["n_neurons"]), math.log10(r[key])) for r in rows if r.get(key) and r["file"] in mfiles]
+            if len({x[0] for x in ex}) >= 2:
+                fs = fit(ex); mins = [r[key] for r in rows if r["d"] == big and r.get(key) and r["file"] in mfiles]; nn = [r["n_neurons"] for r in rows if r["d"] == big and r.get("n_neurons") and r["file"] in mfiles]
+                dec["spare_fit" + nm] = fs; dec["spare_extrapolated_2p6e7_b10" + nm] = float(np.median(mins) * (2.6e7 / np.median(nn)) ** fs["b10"])
         sil = [(r["file"], r.get("census_after_silent", 0), r.get("census_after_woken", 0)) for r in rows if r.get("census_after_silent")]
         dec["silent_after_step5"] = sil
         sr = [r.get("best_of_24") / r.get("best_of_12") for r in rows if r.get("best_of_24") and r.get("best_of_12")]
@@ -118,12 +124,12 @@ def main():
     json.dump(out, open(f"{RES}/analysis.json", "w"), indent=1, default=str)
 
     # markdown tables
-    md += ["## Per net", "", "| net | ρ | c before (a / b) | c after step 5 (a / b / c) | c random control (a / b) | found by | β | residual ratio | D(10)/ρ before → after | cheapest neuron | silent (f32) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    md += ["## Per net", "", "| net | ρ | c before (a / b) | c after step 5 (a / b / c) | c random control (a / b) | found by | β | residual ratio | D(10)/ρ before → after | cheapest neuron: forecast plain / E,P held / real refit | silent (f32) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     fmt = lambda x: "–" if x is None else (f"{x:.3g}" if isinstance(x, float) else str(x))
     for r in sorted(rows, key=lambda r: (r["tag"], r["qseed"], r["d"], r["seed"])):
         md.append(f"| d{r['d']} s{r['seed']}{r['tag']}{' q' + str(r['qseed']) if r['qseed'] else ''}{'' if r['done'] else ' (running)'} | {r['rho']} | {fmt(r.get('before_any'))} / {fmt(r.get('before_likely'))} | "
                   f"{fmt(r.get('after_any'))} / {fmt(r.get('after_likely'))} / {fmt(r.get('after_text'))} | {fmt(r.get('random_any'))} / {fmt(r.get('random_likely'))} | {r.get('found_by', '–')} | "
-                  f"{fmt(r.get('beta'))} | {fmt(r.get('resid_ratio'))} | {fmt(r.get('hidden_before_D10_over_rho'))} → {fmt(r.get('hidden_after_D10_over_rho'))} | {fmt(r.get('spare_min'))} | {r.get('census_after_silent', r.get('census_before_silent', '–'))} |")
+                  f"{fmt(r.get('beta'))} | {fmt(r.get('resid_ratio'))} | {fmt(r.get('hidden_before_D10_over_rho'))} → {fmt(r.get('hidden_after_D10_over_rho'))} | {fmt(r.get('spare_min'))} / {fmt(r.get('spare_min_hold'))} / {fmt(r.get('spare_refit'))} | {r.get('census_after_silent', r.get('census_before_silent', '–'))} |")
     md += ["", "## Fits (slope b of log10 c against log10 ρ; α = 0.5 − b is the slope of the price)", "", "| fit | points | b | b 10% | b 50% | b 90% |", "|---|---|---|---|---|---|"]
     for k, f in F.items(): md.append(f"| {k} | {f['n_points']} | {f['b']:+.3f} | {f['b10']:+.3f} | {f['b50']:+.3f} | {f['b90']:+.3f} |")
     md += ["", "## Decision (PLAN.md version 2)", "", "```", json.dumps(dec, indent=1, default=str), "```"]

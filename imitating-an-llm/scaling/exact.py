@@ -35,12 +35,23 @@ if cfg.R <= 16000:
     say("spectrum", dict(rk, formula=rho_f, smallest_nonnull=[float("%.3g" % x) for x in ev[cfg.R - rho: cfg.R - rho + 6] / top], largest=float("%.4g" % top)))
     del ev
 GRAMDIR = os.environ.get("GRAMDIR", tempfile.gettempdir()); keep = None; keepf = os.path.join(GRAMDIR, f"gram_{tag}.npy")
+def _raw(A): return memoryview(np.asfortranarray(A).reshape(-1, order="F")).cast("B")
+def _save_raw(fn, A):                                                   # chunked, flushed and dropped from the page cache: dirty pages count
+    buf = _raw(A); step = 1 << 27                                       # against this container's memory limit and got runs killed
+    with open(fn, "wb") as f:
+        for i in range(0, len(buf), step): f.write(buf[i:i + step]); f.flush(); os.fsync(f.fileno()); os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+def _load_raw(fn, R):
+    A = np.empty((R, R), order="F"); buf = _raw(A); step = 1 << 27
+    with open(fn, "rb") as f:
+        for i in range(0, len(buf), step): f.readinto(buf[i:i + step]); os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+    return A
+keepf = keepf.replace(".npy", ".raw")
 if cfg.R <= 8000: keep = np.array(A, order="F")                          # bigger Grams wait on disk, to leave room for parallel runs
-else: np.save(keepf, A)
-def loadA(): return np.array(keep, order="F") if keep is not None else np.asfortranarray(np.load(keepf))
+else: _save_raw(keepf, A)
+def loadA(): return np.array(keep, order="F") if keep is not None else _load_raw(keepf, cfg.R)
 def saveA(A):
     if keep is not None: keep[...] = A
-    else: np.save(keepf, A)
+    else: _save_raw(keepf, A)
 fac = factor(A, lam); del A; say("factor_done", round(time.time() - t0))
 
 KIND = {"any": 0.0, "likely": 0.1, "text": 0.1}
@@ -113,16 +124,20 @@ fc = obs_forecast(P, fac); fl = lambda l: [f for f, ll, _ in fc if ll == l]
 say("spare_forecast", dict(cheapest=[(float("%.3g" % f), l, j) for f, l, j in fc[:6]], n_neurons=len(fc),
                            per_layer={l: dict(q01=float(np.quantile(fl(l), .01)), q10=float(np.quantile(fl(l), .1)), q50=float(np.median(fl(l))), min=float(min(fl(l))))
                                       for l in range(cfg.layers)}))
+fch = obs_forecast(P, fac, hold=embedding_hold(cfg)); flh = lambda l: [f for f, ll, _ in fch if ll == l]
+say("spare_forecast_holdEP", dict(cheapest=[(float("%.3g" % f), l, j) for f, l, j in fch[:6]], note="E and P held: blocks the rescaling near-symmetry that makes the plain forecast degenerate",
+                                  per_layer={l: dict(q01=float(np.quantile(flh(l), .01)), q10=float(np.quantile(flh(l), .1)), q50=float(np.median(flh(l))), min=float(min(flh(l)))) for l in range(cfg.layers)}))
 if a_.refit:
     spr = []
-    for f, l, j in fc[:2]:
+    for f, l, j in fch[:2]:
         ia, ib, iB = neuron_idx(cfg, l, j); fixed = np.concatenate([iB, ia, [ib]]); w, r, h = homotopy_refit(P, wT, iB, fixed)
-        spr.append(dict(layer=l, neuron=j, forecast=f, refit=r, ratio=r / f, fresh=P.rms(w, fr)))
+        spr.append(dict(layer=l, neuron=j, forecast_holdEP=f, forecast_plain=[x for x, ll, jj in fc if (ll, jj) == (l, j)][0], refit=r, ratio_to_holdEP=r / f, fresh=P.rms(w, fr)))
     say("spare_refit", spr)
 
 # ---------------- step 5 and the random control ----------------
 if not a_.nostep5:
     traj = [dict(added=0, c_any=S["any"]["c"], c_likely=S["likely"]["c"])]; Qw = P.Q.copy(); rng5 = np.random.default_rng(500 + seed + 17 * a_.qseed); facA = fac
+    del fac                                                                  # one factor in memory at a time (facA holds it now)
     while len(Qw) - N < Nl:
         P5 = Prob(cfg, wT, Qw); seen = {tuple(q) for q in Qw}; new = []; rnd = len(traj)
         X5 = pool_strings(cfg, rng5, 2000, held); gv5, U5 = top_gen_dirs(facA, P5, fresh(cfg, len(Qw), seed=300 + 17 * a_.qseed + rnd), k=4); T5 = P5.F(wT, X5)
