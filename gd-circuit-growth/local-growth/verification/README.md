@@ -23,4 +23,6 @@ python3 -B check_collection.py --examples --rebuild
 
 The first command checks the inventory, PDF digests, presence of the source files, coverage in the guide and local link paths. It ignores web URLs and fragments within files. The second also runs the local verification programs and compares their standard output against the saved records. It rebuilds each PDF in isolation using the [repository build checker](../../../neural-network-generalization/verify_collection.py), compares extracted text, and checks for LaTeX warnings and unresolved references. The PDF digests apply to the distributed files. Independently rebuilt PDFs can carry different timestamps. Use `--jobs 1` to reduce parallelism.
 
+The guide also has a [scalar illustration](scalar_delay.py) of the delay between two discoveries. Run `python3 -B scalar_delay.py` separately to reproduce the [quantile table](scalar_delay.txt). It uses floating-point integration for a simplified model. No proof depends on it.
+
 The reference run used Python 3.12, NumPy 2.3.5, SciPy 1.17.0, python-flint 0.8.0 and SymPy 1.14.0, with pdfLaTeX, Poppler and a compiler supporting C++17, C++20 and `__int128`. Exact printed numerical output can depend on library versions. To check one result, use the commands in that paper's README.

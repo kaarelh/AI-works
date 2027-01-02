@@ -81,6 +81,20 @@ Yes. A [Boolean example](degree-return/) gives three successive constant gains w
 
 The last neuron is the runner-up from the degree-five competition with probability tending to one. The last delay has a random leading factor. The example works for every fixed pair of odd degrees $3\le k<l$ in the order $k,l,k$. It proves three improvements and leaves open the eventual accuracy on the whole truth table.
 
+**Why does the return to degree three save a factor of $\sqrt{\log m}$?** Consider a neuron growing along a maximizing direction. Write $r$ for its signal length divided by $\sqrt{2\log m/d}$. In the leading equation for degree $j$, the remaining time is proportional to $r^{-(2j-2)}$ in that degree's time units. At the first degree-five arrival the runner-up would need only about $1/\log m$ more of the degree-five time unit to arrive. So $r^{-8}$ is of order $1/\log m$. Switch to the cubic equation in the same direction and its remaining time in cubic units is proportional to
+
+$$
+r^{-4}=\sqrt{r^{-8}},
+$$
+
+which explains the speedup. The [proof for the network](degree-return/source/race.tex) also controls the directions, the other candidates and the time taken by the intervening fit.
+
+One can see how slowly this asymptotic can set in even in a scalar model. Start $m$ independent candidates at radii $|G_i|/\sqrt{2\log m}$ with standard Gaussian $G_i$. Normalize the degree-five and cubic times to be exactly $r^{-8}$ and $r^{-4}$. If $T_1,T_2$ are the two smallest degree-five times, the normalized return delay is $\sqrt{(\log m)(T_2-T_1)}$. In the limit it has the law of $2\sqrt E$ for a unit exponential $E$.
+
+To see this, transform each $|G_i|$ to its upper-tail probability. The two smallest such probabilities $U_1<U_2$ are the first two order statistics of independent uniforms, so $U_1/U_2$ is uniform and $mU_2$ stays of constant order in probability. Expanding the Gaussian tail at these two points gives $(\log m)(T_2-T_1)=4\log(U_2/U_1)+o(1)$ in probability. Taking the square root gives the limit.
+
+The [numerically calculated median](verification/scalar_delay.txt) of the normalized delay is 2.37 at a million candidates and 1.67 in the limit. The [calculation](verification/scalar_delay.py) integrates the Gaussian order statistics. It illustrates the scale of the effect without simulating network training.
+
 The [recursion with changing degrees](degree-return/source/tree.tex) gives a broader test. At each fit and each odd $i$ from $k$ through $l$, ask whether **any** residual level from $k$ through $i$ is nonzero. This is equivalent to a constant local improvement at radius $m^{-1/(2i)}$ and to a constant gain from training in additional time $O((d/\log m)^{i-1})$. Here each readout may also change by the stated radius. The example allows free readouts. The theorem requires cancellations among lower coefficients as well as conditions on the directions and joint fits. It uses $n\ge d^{l+\epsilon}$ examples, **more than the parameter count**.
 
 An [increase in degree](changing-degrees/) can change the role of the first near misses. Even a [singular zero](singular-reuse/) can give a logarithmic speedup, with every fixed losing rank having a positive limiting chance to win next. The second field grows faster with radius at the higher degree, which can outweigh the small angular error left after the first competition. At the [boundary](singular-boundary/) a large near miss and a new candidate can both have a chance to win on the same time scale.
